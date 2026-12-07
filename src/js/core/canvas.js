@@ -5,7 +5,7 @@ import {
 import { SESSION_TYPES } from './constants.js';
 import { formatGermanDate, formatGermanDecimal } from './format.js';
 import {
-  describeFormat, describeScoring, getRingMax, getScoreUnit, getSessionType, getTileStyle
+  describeFormatLong, describeScoring, getRingMax, getRoundLabel, getScoreUnit, getSessionType, getTileStyle
 } from './scoring.js';
 import { computeStatistics, getCurrentRounds, getDisplayRow } from './stats.js';
 
@@ -376,14 +376,18 @@ export function drawHeader(c, targetState) {
   c.textBaseline = 'alphabetic';
   c.fillText(weaponTitle, leftX, 110);
 
-  const distText = `DISTANZ: ${(targetState.distance || '–').trim()}`;
-  c.font = '500 44px "Barlow Condensed", "Arial Narrow", sans-serif';
-  c.fillStyle = '#B89B72';
-  c.fillText(distText, leftX, 162);
-  const distWidth = c.measureText(distText).width;
+  // Distanz nur bei Ring-/Punktewertung (bei IPSC ohne Bedeutung)
+  let distWidth = 0;
+  if (targetState.scoringMode !== 'ipsc') {
+    const distText = `DISTANZ: ${(targetState.distance || '–').trim()}`;
+    c.font = '500 44px "Barlow Condensed", "Arial Narrow", sans-serif';
+    c.fillStyle = '#B89B72';
+    c.fillText(distText, leftX, 162);
+    distWidth = c.measureText(distText).width + 26;
+  }
   c.restore();
 
-  const badgeX = leftX + distWidth + 26;
+  const badgeX = leftX + distWidth;
   const badgeW = drawSessionTypeBadge(c, badgeX, 126, targetState);
 
   // Name des Bewerbs neben dem Badge (bis vor das Datum, notfalls gekürzt)
@@ -534,7 +538,7 @@ export function drawSummaryBox(c, stats, targetState) {
   c.fillText(formatGermanDecimal(stats.avgPerSeriesExact), c3X, valY);
   c.font = '600 32px "Barlow Condensed", "Arial Narrow", sans-serif';
   c.fillStyle = '#9A9FA6';
-  c.fillText(`Ø ${unit.canvasLong} / SERIE`, c3X, lblY);
+  c.fillText(`Ø ${unit.canvasLong} / ${isIpsc ? 'ZIEL' : 'SERIE'}`, c3X, lblY);
 
   const c4X = x + colW * 3.5;
   c.font = '700 84px "Barlow Condensed", "Arial Narrow", sans-serif';
@@ -673,6 +677,7 @@ export function computeGridLayout(roundsCount, shotsPerRound) {
 export function drawRoundsGrid(c, stats, targetState) {
   const rounds = getCurrentRounds(targetState);
   const unitLabel = getScoreUnit(targetState).canvasShort;
+  const roundWord = getRoundLabel(targetState).toUpperCase();
   const ringMax = getRingMax(targetState);
   const shotsPerRound = rounds.length ? rounds[0].length : 0;
   if (!rounds.length || !shotsPerRound) return;
@@ -720,7 +725,7 @@ export function drawRoundsGrid(c, stats, targetState) {
     c.stroke();
 
     const centerY = ry + rowH / 2;
-    const roundLabel = `RUNDE ${String(i + 1).padStart(2, '0')}`;
+    const roundLabel = `${roundWord} ${String(i + 1).padStart(2, '0')}`;
     c.font = font(500, 41);
     c.fillStyle = '#F3F4F6';
     c.textAlign = 'left';
@@ -809,7 +814,7 @@ export function layoutCompetitionReport(c, targetState) {
 
   const meta = [
     formatPlacement(targetState),
-    `${describeFormat(targetState)} Schuss`,
+    describeFormatLong(targetState),
     describeScoring(targetState),
     targetState.ammo, targetState.location, targetState.position
   ].map(v => String(v || '').trim()).filter(Boolean).join('  •  ');

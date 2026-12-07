@@ -3,7 +3,7 @@ import { dbClearSessions } from '../core/db.js';
 import { createEmptyRounds, createNewEditorState, getTodayIso } from '../core/model.js';
 import { getRingMax, getRoundsCount, getShotsPerRound } from '../core/scoring.js';
 import { store } from '../store.js';
-import { closeAmmoForm, isAmmoFormOpen, renderAmmoPresetsUI, selectAmmoPreset } from './ammo.js';
+import { closeAmmoForm, isAmmoFormOpen, selectAmmoById } from './ammo.js';
 import { exportCsv, exportJsonBackup, importJsonBackup, linkLocalBackupFile, writeBackupToLinkedFile } from './backup.js';
 import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
 import { applyFormat, applyRingMax, setSessionType, updateCompetitionField } from './discipline.js';
@@ -67,15 +67,11 @@ export function bindEvents() {
   document.getElementById('btnKeyNextRound').addEventListener('click', handleNextRound);
 
   document.getElementById('btnClearAll').addEventListener('click', () => {
-    const modeLabel = store.state.scoringMode === 'ipsc' ? 'IPSC-Treffer' : 'Treffer';
-    const slots = getRoundsCount(store.state) * getShotsPerRound(store.state);
     openConfirm(
       'Alle Treffer leeren?',
-      `Möchtest du alle ${slots} ${modeLabel} im aktuellen Formular leeren?`,
+      'Möchtest du alle eingetragenen Treffer dieser Aktivität leeren?',
       () => {
-        const empty = createEmptyRounds(getRoundsCount(store.state), getShotsPerRound(store.state));
-        if (store.state.scoringMode === 'ipsc') store.state.ipscRounds = empty;
-        else store.state.ringRounds = empty;
+        store.state.rounds = createEmptyRounds(getRoundsCount(store.state), getShotsPerRound(store.state));
         store.activeRound = 0; store.activeShot = 0;
         markDirty(); renderAllEditorUI();
         showToast('Treffer geleert');
@@ -132,22 +128,19 @@ export function bindEvents() {
     showToast('Heutiges Datum gesetzt');
   });
 
-  // Tagebuch-Details Inputs
-  ['inputAmmo', 'inputLocation', 'inputPosition', 'inputNotes'].forEach(id => {
-    const propMap = { inputAmmo: 'ammo', inputLocation: 'location', inputPosition: 'position', inputNotes: 'notes' };
+  // Protokoll (Stand, Anschlag, Notizen)
+  [['inputLocation', 'location'], ['inputPosition', 'position'], ['inputNotes', 'notes']].forEach(([id, key]) => {
     document.getElementById(id).addEventListener('input', (e) => {
-      store.state[propMap[id]] = e.target.value;
+      store.state[key] = e.target.value;
       markDirty();
       renderCanvasMetaSummary();
-      if (id === 'inputAmmo') renderAmmoPresetsUI();
     });
   });
 
+  // Munition (Setup)
   document.getElementById('selectAmmoPreset').addEventListener('change', (e) => {
-    const rec = store.customAmmo.find(a => a.id === e.target.value);
-    if (!rec) return;
-    selectAmmoPreset(rec);
-    showToast(`${rec.name} gewählt`);
+    if (e.target.value === '__current__') return;
+    selectAmmoById(e.target.value);
   });
 
   // Tagebuch-Filter

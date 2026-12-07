@@ -3,7 +3,7 @@ import { DEFAULT_RING_MAX, IPSC_POINTS, IPSC_SORT_WEIGHT } from './constants.js'
 import { getRingMax } from './scoring.js';
 
 export function getCurrentRounds(targetState) {
-  return targetState.scoringMode === 'ipsc' ? targetState.ipscRounds : targetState.ringRounds;
+  return targetState.rounds;
 }
 
 export function getShotValueForMode(token, mode, ipscFactor, ringMax = DEFAULT_RING_MAX) {

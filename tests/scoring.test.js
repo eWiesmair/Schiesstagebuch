@@ -3,7 +3,7 @@ import { computeGridLayout } from '../src/js/core/canvas.js';
 import { RING_TILE_STYLES } from '../src/js/core/constants.js';
 import { createNewEditorState } from '../src/js/core/model.js';
 import {
-  describeFormat, describeScoring, getRingTokens, getScoreUnit, getSessionTypeLabel, getTileStyle, isStandardFormat
+  describeFormat, describeFormatLong, describeScoring, getRingTokens, getRoundLabel, getScoreUnit, getSessionTypeLabel, getTileStyle, isStandardFormat
 } from '../src/js/core/scoring.js';
 import { computeStatistics, getDisplayRow, getShotValueForMode } from '../src/js/core/stats.js';
 
@@ -41,7 +41,7 @@ describe('Frei wählbarer Höchstwert', () => {
 describe('Statistik mit eigenem Ablauf', () => {
   it('rechnet 4 × 3 mit Wertung 0–11', () => {
     const st = createNewEditorState({ roundsCount: 4, shotsPerRound: 3, ringMax: 11 });
-    st.ringRounds = [['11', '10', '10'], ['11', '11', '9'], ['10', '10', '8'], ['11', '10', 'X']];
+    st.rounds = [['11', '10', '10'], ['11', '11', '9'], ['10', '10', '8'], ['11', '10', 'X']];
     const stats = computeStatistics(st);
     expect(stats.maxTotal).toBe(4 * 3 * 11);
     expect(stats.totalScore).toBe(31 + 31 + 28 + 32);
@@ -51,10 +51,11 @@ describe('Statistik mit eigenem Ablauf', () => {
     expect(stats.avgPerSeriesExact).toBe(30.5);
   });
 
-  it('rechnet IPSC mit eigenem Ablauf', () => {
-    const st = createNewEditorState({ scoringMode: 'ipsc', roundsCount: 2, shotsPerRound: 6 });
-    st.ipscRounds[0] = ['A', 'A', 'C', 'D', 'M', 'A'];
-    expect(computeStatistics(st)).toMatchObject({ maxTotal: 60, totalScore: 19, totalShots: 6 });
+  it('rechnet IPSC mit eigener Zielanzahl (Schuss je Ziel fest 2)', () => {
+    const st = createNewEditorState({ scoringMode: 'ipsc', roundsCount: 3, shotsPerRound: 6 });
+    expect(st.shotsPerRound).toBe(2);
+    st.rounds = [['A', 'A'], ['C', 'D'], ['M', 'A']];
+    expect(computeStatistics(st)).toMatchObject({ maxTotal: 30, totalScore: 19, totalShots: 6 });
   });
 });
 
@@ -63,6 +64,14 @@ describe('Beschriftungen', () => {
     expect(getScoreUnit({ scoringMode: 'rings', ringMax: 10 }).canvasTotal).toBe('GESAMTRINGE');
     expect(getScoreUnit({ scoringMode: 'rings', ringMax: 11 }).canvasTotal).toBe('GESAMTPUNKTE');
     expect(getScoreUnit({ scoringMode: 'ipsc' }).short).toBe('Pkt');
+  });
+
+  it('beschreibt IPSC über Ziele', () => {
+    const st = createNewEditorState({ scoringMode: 'ipsc', roundsCount: 12 });
+    expect(describeFormat(st)).toBe('12 Ziele');
+    expect(describeFormatLong(st)).toBe('12 Ziele à 2 Treffer');
+    expect(getRoundLabel(st)).toBe('Ziel');
+    expect(isStandardFormat(createNewEditorState({ scoringMode: 'ipsc' }))).toBe(true);
   });
 
   it('beschreibt Ablauf, Wertung und Art', () => {
@@ -99,6 +108,15 @@ describe('Grafik-Layout', () => {
         expect(L.startY + gridH).toBeLessThanOrEqual(AREA.y + AREA.h + 0.01);
         expect(L.tileW).toBeGreaterThan(14);
       }
+    }
+  });
+
+  it('passt bei IPSC bis zu 30 Ziele à 2 Treffer in den Grafikbereich', () => {
+    for (let t = 1; t <= 30; t++) {
+      const L = computeGridLayout(t, 2);
+      expect(L.cols * L.rows).toBeGreaterThanOrEqual(t);
+      expect(L.startY + L.rows * L.rowH + (L.rows - 1) * L.rowGap).toBeLessThanOrEqual(AREA.y + AREA.h + 0.01);
+      expect(L.tileH).toBeGreaterThan(20);
     }
   });
 });

@@ -101,7 +101,7 @@ const CSV_BASE_HEADER = [
   'Datum', 'Art', 'Waffe', 'Distanz', 'Modus', 'Faktor',
   'Gesamt', 'Maximum', 'Schuesse', 'Innenzehner_X',
   'Schnitt_Serie', 'Schnitt_Schuss', 'Munition', 'Stand', 'Anschlag', 'Notizen',
-  'Runden', 'Schuss_pro_Runde', 'Hoechstwert',
+  'Runden_bzw_Ziele', 'Schuss_pro_Runde_bzw_Ziel', 'Hoechstwert',
   'Bewerb', 'Platz', 'Teilnehmer', 'Bewerbsbericht'
 ];
 

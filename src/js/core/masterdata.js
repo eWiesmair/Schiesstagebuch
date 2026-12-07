@@ -1,6 +1,6 @@
 // Stammdaten: Waffen und Wertungsmodi. Sie bestimmen Waffen-Icon bzw. Wertung & Zielscheiben-Icon.
 import { extractCaliberFromWeaponName } from './ammo.js';
-import { createId } from './model.js';
+import { cloneSessionToEditor, createId } from './model.js';
 
 export const WEAPON_TYPES = [
   { id: 'pistol', label: 'Pistole' },
@@ -104,30 +104,13 @@ export function sanitizeScoringProfileList(list) {
 
 const profileKey = (mode, factor, target) => `${mode}|${mode === 'ipsc' ? factor : ''}|${target}`;
 
-// Wertungsmodus eines Eintrags: gespeicherte ID, sonst passende Kombination aus Modus/Faktor/Ziel.
+// Wertungsmodus einer Aktivität: gespeicherte ID, sonst passende Kombination aus Modus/Faktor/Ziel.
 export function findProfileForState(profiles, state) {
   const list = profiles || [];
   const byId = state.scoringProfileId && list.find(p => p.id === state.scoringProfileId);
   if (byId) return byId;
   const key = profileKey(state.scoringMode === 'ipsc' ? 'ipsc' : 'rings', state.ipscFactor, state.targetType || 'target');
   return list.find(p => profileKey(p.mode, p.ipscFactor, p.targetType) === key) || null;
-}
-
-// Erzeugt Wertungsmodi für alle Kombinationen, die in gespeicherten Einträgen vorkommen (Migration).
-export function deriveProfilesFromSessions(existing, sessions) {
-  const result = [...existing];
-  (sessions || []).forEach(s => {
-    const state = { scoringMode: s.scoringMode, ipscFactor: s.ipscFactor, targetType: s.targetType || (s.scoringMode === 'ipsc' ? 'ipsc' : 'target') };
-    if (findProfileForState(result, state)) return;
-    const mode = state.scoringMode === 'ipsc' ? 'ipsc' : 'rings';
-    const target = TARGET_TYPES.find(t => t.id === state.targetType);
-    const name = mode === 'ipsc'
-      ? `IPSC ${state.ipscFactor === 'major' ? 'Major' : 'Minor'}${state.targetType !== 'ipsc' ? ` (${target ? target.label : ''})` : ''}`
-      : `Ringwertung (${target ? target.label : 'Zielscheibe'})`;
-    const p = sanitizeScoringProfile({ name, mode, ipscFactor: state.ipscFactor, targetType: state.targetType, sortRoundHitsDesc: s.sortRoundHitsDesc, showXCount: s.showXCount });
-    if (p && !result.some(x => x.name.toLowerCase() === p.name.toLowerCase())) result.push(p);
-  });
-  return result;
 }
 
 export function describeProfile(p) {
@@ -145,13 +128,26 @@ export function applyWeaponToState(state, weapon) {
   return state;
 }
 
+// Übernimmt Wertung, Zielscheiben-Icon und Darstellung. Wechselt dabei die Wertungsart
+// (Ringe <-> IPSC), passen die Treffer nicht mehr: Ablauf und Treffer starten neu.
 export function applyProfileToState(state, profile) {
   if (!profile) return state;
+  const modeChanged = (state.scoringMode === 'ipsc' ? 'ipsc' : 'rings') !== profile.mode;
   state.scoringProfileId = profile.id;
   state.scoringMode = profile.mode;
   state.ipscFactor = profile.ipscFactor;
   state.targetType = profile.targetType;
   state.sortRoundHitsDesc = profile.sortRoundHitsDesc;
   state.showXCount = profile.showXCount;
-  return state;
+  if (modeChanged) {
+    state.rounds = [];
+    state.roundsCount = undefined;
+    state.shotsPerRound = undefined;
+  }
+  return Object.assign(state, cloneSessionToEditor(state));
+}
+
+// Anzahl eingetragener Treffer
+export function countHits(rounds) {
+  return (rounds || []).reduce((acc, row) => acc + row.filter(Boolean).length, 0);
 }

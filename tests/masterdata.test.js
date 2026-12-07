@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildBackupObject } from '../src/js/core/backup.js';
 import {
-  applyProfileToState, applyWeaponToState, DEFAULT_SCORING_PROFILES, deriveProfilesFromSessions, describeProfile,
+  applyProfileToState, applyWeaponToState, countHits, DEFAULT_SCORING_PROFILES, describeProfile,
   findProfileForState, findWeaponByName, getWeaponCaliber, sanitizeScoringProfile, sanitizeScoringProfileList,
   sanitizeWeapon, sanitizeWeaponList
 } from '../src/js/core/masterdata.js';
@@ -57,14 +57,20 @@ describe('Wertungsmodi', () => {
     expect(findProfileForState(list, { scoringMode: 'rings', targetType: 'wild' })).toBeNull();
   });
 
-  it('legt für alte Einträge fehlende Modi an', () => {
-    const sessions = [
-      { scoringMode: 'rings', targetType: 'wild' },
-      { scoringMode: 'ipsc', ipscFactor: 'major', targetType: 'ipsc' },
-      { scoringMode: 'rings', targetType: 'target' }
-    ];
-    const names = deriveProfilesFromSessions(sanitizeScoringProfileList(DEFAULT_SCORING_PROFILES), sessions).map(p => p.name);
-    expect(names).toEqual(['Ringwertung', 'IPSC Minor', 'Ringwertung (Wildscheibe)', 'IPSC Major']);
+  it('setzt beim Wechsel Ringe -> IPSC Ablauf, Treffer und Distanz zurück', () => {
+    const st = createNewEditorState({ distance: '25m', roundsCount: 4, shotsPerRound: 3 });
+    st.rounds[0] = ['10', '9', '8'];
+    applyProfileToState(st, sanitizeScoringProfile({ name: 'IPSC', mode: 'ipsc' }));
+    expect(st).toMatchObject({ scoringMode: 'ipsc', distance: '', roundsCount: 10, shotsPerRound: 2 });
+    expect(countHits(st.rounds)).toBe(0);
+  });
+
+  it('behält Treffer bei Wechsel innerhalb der Ringwertung', () => {
+    const st = createNewEditorState({ distance: '50m' });
+    st.rounds[0][0] = '10';
+    applyProfileToState(st, sanitizeScoringProfile({ name: 'Wild', targetType: 'wild' }));
+    expect(st).toMatchObject({ targetType: 'wild', distance: '50m' });
+    expect(countHits(st.rounds)).toBe(1);
   });
 
   it('beschreibt Modi verständlich', () => {

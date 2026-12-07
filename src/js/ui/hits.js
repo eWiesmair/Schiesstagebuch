@@ -1,6 +1,6 @@
 // Treffer-Raster, Tastenfeld und Treffer-Eingabe.
 import { IPSC_POINTS, IPSC_TILE_STYLES } from '../core/constants.js';
-import { getRingMax, getRingTokens, getRoundsCount, getShotsPerRound, getTileStyle } from '../core/scoring.js';
+import { getRingMax, getRingTokens, getRoundLabel, getRoundsCount, getShotsPerRound, getTileStyle } from '../core/scoring.js';
 import { computeStatistics, getCurrentRounds } from '../core/stats.js';
 import { store } from '../store.js';
 import { markDirty } from './draft.js';
@@ -12,6 +12,7 @@ export function renderRoundsUI() {
   const stats = computeStatistics(store.state);
   const shotsPerRound = getShotsPerRound(store.state);
   const ringMax = getRingMax(store.state);
+  const isIpscMode = store.state.scoringMode === 'ipsc';
   // Bis 10 Schuss in einer Zeile, darüber auf zwei Zeilen verteilt
   const slotCols = shotsPerRound <= 10 ? shotsPerRound : Math.ceil(shotsPerRound / 2);
   container.innerHTML = '';
@@ -35,7 +36,7 @@ export function renderRoundsUI() {
     lbl.type = 'button';
     lbl.className = 'text-xs font-bold font-condensed tracking-wide w-8 text-left shrink-0 ' +
       (isCurrentRound ? 'text-gold-400' : 'text-slate-400');
-    lbl.textContent = `R${String(r + 1).padStart(2, '0')}`;
+    lbl.textContent = `${isIpscMode ? 'Z' : 'R'}${String(r + 1).padStart(2, '0')}`;
     lbl.addEventListener('click', () => selectSlot(r, 0));
     row.appendChild(lbl);
 
@@ -80,7 +81,8 @@ export function renderRoundsUI() {
   }
 
   document.getElementById('activeSlotLabel').textContent =
-    `Runde ${String(store.activeRound + 1).padStart(2, '0')} / ${String(rounds.length).padStart(2, '0')} • Schuss ${store.activeShot + 1} / ${shotsPerRound}`;
+    `${getRoundLabel(store.state)} ${String(store.activeRound + 1).padStart(2, '0')} / ${String(rounds.length).padStart(2, '0')} • ${isIpscMode ? 'Treffer' : 'Schuss'} ${store.activeShot + 1} / ${shotsPerRound}`;
+  document.getElementById('btnKeyNextRoundLabel').textContent = isIpscMode ? 'Nächstes Ziel' : 'Nächste Runde';
 }
 
 export function renderKeypadUI() {

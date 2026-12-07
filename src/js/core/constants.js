@@ -4,12 +4,10 @@ export const DB_VERSION = 1;
 export const STORE_SESSIONS = 'sessions';
 export const STORE_META = 'meta';
 
-export const LEGACY_STORAGE_KEY = 'shooting_gen_v2';
-
-export const DRAFT_STORAGE_KEY = 'shooting_logbook_draft_v1';
+export const DRAFT_STORAGE_KEY = 'schiesstagebuch_draft_v3';
 
 // Version des Datensatz-Formats eines Trainings (für spätere Migrationen)
-export const SESSION_SCHEMA_VERSION = 2;
+export const SESSION_SCHEMA_VERSION = 3;
 
 // Ablauf eines Trainings: Anzahl Runden (Serien) × Schuss je Runde, frei wählbar.
 export const DEFAULT_ROUNDS_COUNT = 10;
@@ -18,6 +16,12 @@ export const MIN_ROUNDS = 1;
 export const MAX_ROUNDS = 20;
 export const MIN_SHOTS_PER_ROUND = 1;
 export const MAX_SHOTS_PER_ROUND = 20;
+
+// IPSC: Ziele statt Runden, je Ziel 2 Treffer (A/C/D/M).
+export const DEFAULT_IPSC_TARGETS = 10;
+export const MIN_TARGETS = 1;
+export const MAX_TARGETS = 30;
+export const IPSC_HITS_PER_TARGET = 2;
 
 // Ringwertung: Werte 0 (Fehlschuss) bis Höchstwert, X zählt wie der Höchstwert.
 export const DEFAULT_RING_MAX = 10;

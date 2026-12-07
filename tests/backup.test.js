@@ -9,14 +9,14 @@ import { computeStatistics } from '../src/js/core/stats.js';
 
 function sampleSession(overrides = {}) {
   const st = createNewEditorState({ date: '2026-11-02', weaponName: 'CZ SHADOW 2 - 9×19', distance: '15m', ...overrides });
-  st.ringRounds[0] = ['X', '10', '9', '8', '7'];
+  st.rounds[0] = ['X', '10', '9', '8', '7'];
   return toStoredSession(st, { id: 'id-1', createdAt: '2026-11-02T10:00:00.000Z', updatedAt: '2026-11-02T10:00:00.000Z' });
 }
 
 describe('Gespeichertes Format', () => {
   it('rundet die Kennzahlen auf zwei Stellen', () => {
     const st = createNewEditorState();
-    st.ringRounds[0] = ['10', '9', '9', '', ''];
+    st.rounds[0] = ['10', '9', '9', '', ''];
     expect(buildSummary(computeStatistics(st))).toEqual({
       totalScore: 28, maxTotal: 500, totalShots: 3, xCount: 0, avgSeries: 28, avgShot: 9.33
     });
@@ -76,7 +76,7 @@ describe('CSV-Export', () => {
 
   it('richtet die Rundenspalten nach dem längsten Ablauf aus', () => {
     const short = createNewEditorState({ date: '2026-11-29', sessionType: 'competition', roundsCount: 4, shotsPerRound: 3, ringMax: 11 });
-    short.ringRounds[0] = ['11', '10', '9'];
+    short.rounds[0] = ['11', '10', '9'];
     const long = sampleSession({ roundsCount: 12, shotsPerRound: 5 });
     const lines = buildCsv([toStoredSession(short, { id: 'k' }), long]).slice(1).split('\r\n');
     expect(lines[0].endsWith(';R11;R12')).toBe(true);

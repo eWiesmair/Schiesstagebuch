@@ -1,6 +1,6 @@
 // Wertungsregeln: Höchstwert, gültige Eingaben, Farben, Einheiten und Beschriftungen.
 import {
-  DEFAULT_RING_MAX, DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND, IPSC_TILE_STYLES,
+  DEFAULT_IPSC_TARGETS, DEFAULT_RING_MAX, DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND, IPSC_TILE_STYLES,
   MAX_RING_MAX, MIN_RING_MAX, RING_TILE_STYLES, SESSION_TYPES
 } from './constants.js';
 
@@ -61,9 +61,27 @@ export function getShotsPerRound(state) {
   return (state && state.shotsPerRound) || DEFAULT_SHOTS_PER_ROUND;
 }
 
-// "10 × 5"
+export function isIpsc(state) {
+  return state && state.scoringMode === 'ipsc';
+}
+
+// "Runde" bzw. bei IPSC "Ziel"
+export function getRoundLabel(state) {
+  return isIpsc(state) ? 'Ziel' : 'Runde';
+}
+
+// Kurz: "10 × 5" bzw. "10 Ziele"
 export function describeFormat(state) {
-  return `${getRoundsCount(state)} × ${getShotsPerRound(state)}`;
+  const n = getRoundsCount(state);
+  return isIpsc(state) ? `${n} ${n === 1 ? 'Ziel' : 'Ziele'}` : `${n} × ${getShotsPerRound(state)}`;
+}
+
+// Lang: "10 Runden × 5 Schuss" bzw. "10 Ziele à 2 Treffer"
+export function describeFormatLong(state) {
+  const n = getRoundsCount(state);
+  return isIpsc(state)
+    ? `${n} ${n === 1 ? 'Ziel' : 'Ziele'} à ${getShotsPerRound(state)} Treffer`
+    : `${n} ${n === 1 ? 'Runde' : 'Runden'} × ${getShotsPerRound(state)} Schuss`;
 }
 
 // "Ringe 0–10", "Punkte 0–11", "IPSC Minor"
@@ -73,9 +91,10 @@ export function describeScoring(state) {
 }
 
 export function isStandardFormat(state) {
+  if (isIpsc(state)) return getRoundsCount(state) === DEFAULT_IPSC_TARGETS;
   return getRoundsCount(state) === DEFAULT_ROUNDS_COUNT &&
     getShotsPerRound(state) === DEFAULT_SHOTS_PER_ROUND &&
-    (state.scoringMode === 'ipsc' || getRingMax(state) === DEFAULT_RING_MAX);
+    getRingMax(state) === DEFAULT_RING_MAX;
 }
 
 export function getSessionType(state) {

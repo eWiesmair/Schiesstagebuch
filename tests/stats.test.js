@@ -3,7 +3,7 @@ import { createNewEditorState } from '../src/js/core/model.js';
 import { computeStatistics, getDisplayRow, getShotValueForMode } from '../src/js/core/stats.js';
 
 const rings = (...rows) => {
-  const r = createNewEditorState().ringRounds;
+  const r = createNewEditorState().rounds;
   rows.forEach((row, i) => { r[i] = row; });
   return r;
 };
@@ -36,7 +36,7 @@ describe('computeStatistics', () => {
 
   it('summiert Ringe, zählt X und berechnet Schnitte über aktive Serien', () => {
     const state = createNewEditorState({
-      ringRounds: rings(['X', '10', '9', '8', '7'], ['9', '9', '', '', ''])
+      rounds: rings(['X', '10', '9', '8', '7'], ['9', '9', '', '', ''])
     });
     const st = computeStatistics(state);
     expect(st.totalScore).toBe(44 + 18);
@@ -50,12 +50,14 @@ describe('computeStatistics', () => {
     expect(st.roundStats[2]).toEqual({ sum: 0, count: 0, isAboveAvg: false });
   });
 
-  it('nutzt im IPSC-Modus die IPSC-Serien und das Maximum 250', () => {
+  it('wertet IPSC über Ziele mit je 2 Treffern (Standard 10 Ziele = max. 100)', () => {
     const state = createNewEditorState({ scoringMode: 'ipsc', ipscFactor: 'major' });
-    state.ipscRounds[0] = ['A', 'C', 'D', 'M', 'A'];
-    state.ringRounds[0] = ['10', '10', '10', '10', '10']; // darf nicht mitzählen
+    expect(state.rounds).toHaveLength(10);
+    state.rounds[0] = ['A', 'C'];
+    state.rounds[1] = ['D', 'M'];
+    state.rounds[2] = ['10', 'A']; // Ringwert zählt bei IPSC nicht
     const st = computeStatistics(state);
-    expect(st.maxTotal).toBe(250);
+    expect(st.maxTotal).toBe(100);
     expect(st.totalScore).toBe(5 + 4 + 2 + 0 + 5);
     expect(st.xCount).toBe(0);
   });

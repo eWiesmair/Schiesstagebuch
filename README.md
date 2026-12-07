@@ -23,8 +23,10 @@ Details und geplante Verbesserungen: [docs/Speicherkonzept.md](docs/Speicherkonz
 Beim Start erscheint ein **Home-Screen** mit vier Bereichen:
 
 - **Aktivität** – Training oder Bewerb erfassen (*Erfassen*) und alle Einträge ansehen (*Tagebuch*)
-  - Setup: Art (Training/Bewerb), Datum, Distanz, Waffe, Wertungsmodus, Runden × Schuss und Höchstwert
-    (Standard 10 × 5, Wertung 0–10)
+  - Setup in drei Gruppen: **Art & Datum** (inkl. Bewerbsdaten), **Waffe & Munition** (Auswahl aus den
+    Stammdaten), **Wertung** (Wertungsmodus, Distanz, Ablauf)
+  - Ablauf Ringe/Punkte: Runden × Schuss und Höchstwert (Standard 10 × 5, 0–10);
+    IPSC: nur **Ziele** (Standard 10, je Ziel 2 Treffer) – ohne Distanz
   - Bewerb: Name und Platzierung erscheinen in der Grafik; der Bewerbsbericht ist ein eigenes PNG
   - Treffer per Touch-Tastenfeld oder Tastatur (0–9, T = 10, E = 11, X)
   - **Aktivität speichern** und **PNG erstellen** (Ergebnis-Grafik bzw. Bewerbsbericht teilen oder speichern)
