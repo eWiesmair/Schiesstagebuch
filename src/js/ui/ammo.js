@@ -1,12 +1,14 @@
-// Munitions-Auswahl, Kaliber-Gruppierung und Munitions-Formular.
+// Munition: Auswahl in der Aktivität, Liste & Formular in den Stammdaten.
 import { buildAmmoLabel, createAmmoId, extractCaliberFromWeaponName, normalizeBulletWeight, normalizeCaliber, sanitizeAmmoRecord } from '../core/ammo.js';
 import { COMMON_BULLET_TYPES, COMMON_CALIBERS } from '../core/constants.js';
 import { dbSetMeta } from '../core/db.js';
+import { getWeaponCaliber } from '../core/masterdata.js';
 import { store } from '../store.js';
 import { writeBackupToLinkedFile } from './backup.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { markDirty } from './draft.js';
 import { renderDatalists } from './editor.js';
+import { createMasterRow } from './master.js';
 import { renderCanvasMetaSummary } from './preview.js';
 
 /* ---------- Munitions-Datensätze: Auswahl, Kaliber-Filter, Formular ---------- */
@@ -62,46 +64,23 @@ export function selectAmmoPreset(rec) {
 }
 
 export function createAmmoChip(rec, isActive, isDimmed) {
-  const chip = document.createElement('div');
-  chip.className = [
-    'inline-flex items-center max-w-full rounded-xl border text-xs font-semibold overflow-hidden',
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = [
+    'max-w-full truncate px-2.5 py-1.5 rounded-xl border text-xs font-semibold text-left transition touch-manipulation',
     isActive
       ? 'bg-gold-500/20 border-gold-400 text-gold-300 shadow-sm shadow-gold-500/10'
       : isDimmed
-        ? 'bg-tactical-950 border-white/10 text-slate-400'
-        : 'bg-tactical-850 border-white/10 text-slate-200'
+        ? 'bg-tactical-950 border-white/10 text-slate-400 hover:bg-white/5'
+        : 'bg-tactical-850 border-white/10 text-slate-200 hover:bg-white/5'
   ].join(' ');
-
-  const btnSelect = document.createElement('button');
-  btnSelect.type = 'button';
-  btnSelect.className = 'min-w-0 truncate px-2.5 py-1.5 text-left hover:bg-white/5 transition touch-manipulation';
-  btnSelect.textContent = rec.name;
-  btnSelect.title = rec.remark ? `${rec.name} – ${rec.remark}` : rec.name;
-  btnSelect.addEventListener('click', () => {
+  btn.textContent = rec.name;
+  btn.title = rec.remark ? `${rec.name} – ${rec.remark}` : rec.name;
+  btn.addEventListener('click', () => {
     selectAmmoPreset(rec);
     showToast(`${rec.name} gewählt`);
   });
-
-  const btnEdit = document.createElement('button');
-  btnEdit.type = 'button';
-  btnEdit.className = 'shrink-0 px-2 py-1.5 text-slate-400 hover:text-gold-300 hover:bg-white/5 transition touch-manipulation';
-  btnEdit.title = 'Munitions-Datensatz bearbeiten';
-  btnEdit.setAttribute('aria-label', `${rec.name} bearbeiten`);
-  btnEdit.textContent = '✎';
-  btnEdit.addEventListener('click', () => openAmmoForm(rec.id));
-
-  const btnRemove = document.createElement('button');
-  btnRemove.type = 'button';
-  btnRemove.className = 'shrink-0 px-2 py-1.5 text-slate-400 hover:text-red-400 hover:bg-red-500/15 transition touch-manipulation';
-  btnRemove.title = 'Munitions-Datensatz entfernen';
-  btnRemove.setAttribute('aria-label', `${rec.name} entfernen`);
-  btnRemove.textContent = '×';
-  btnRemove.addEventListener('click', () => confirmRemoveAmmo(rec.id));
-
-  chip.appendChild(btnSelect);
-  chip.appendChild(btnEdit);
-  chip.appendChild(btnRemove);
-  return chip;
+  return btn;
 }
 
 export function createAmmoChipGroup(title, list, currentLower, options = {}) {
@@ -128,7 +107,7 @@ export function createAmmoChipGroup(title, list, currentLower, options = {}) {
 }
 
 export function renderAmmoPresetsUI() {
-  const weaponCaliber = extractCaliberFromWeaponName(store.state.weaponName);
+  const weaponCaliber = getWeaponCaliber(store.customWeapons, store.state.weaponName);
   const weaponCaliberKey = normalizeCaliber(weaponCaliber);
   const currentLower = (store.state.ammo || '').trim().toLowerCase();
   const sorted = getSortedAmmo();
@@ -171,7 +150,7 @@ export function renderAmmoPresetsUI() {
   if (sorted.length === 0) {
     const p = document.createElement('p');
     p.className = 'text-xs text-slate-400 leading-relaxed';
-    p.textContent = 'Noch keine Munitions-Datensätze angelegt. Über „+ Neue Munition“ legst du Hersteller, Kaliber, Geschosstyp und Gewicht einmal an und wählst die Munition danach mit einem Tipp aus.';
+    p.textContent = 'Noch keine Munition in den Stammdaten. Über „Munition verwalten“ legst du Hersteller, Kaliber, Geschosstyp und Gewicht einmal an und wählst sie hier mit einem Tipp aus.';
     wrap.appendChild(p);
   } else if (weaponCaliberKey) {
     wrap.appendChild(createAmmoChipGroup(`Passend für ${weaponCaliber}`, matching, currentLower, {
@@ -205,7 +184,7 @@ export function renderAmmoPresetsUI() {
     });
     const hint = document.createElement('p');
     hint.className = 'text-[11px] text-slate-500';
-    hint.textContent = 'Kaliber-Filter: Im Waffennamen wurde kein Kaliber erkannt (Format „Name - Kaliber“, z. B. „CZ Shadow 2 - 9×19“).';
+    hint.textContent = 'Tipp: Hinterlege bei der Waffe (Stammdaten) ein Kaliber – dann wird passende Munition zuerst angezeigt.';
     wrap.appendChild(hint);
   }
 
@@ -304,9 +283,9 @@ export function openAmmoForm(editId = null) {
   store.ammoEditId = rec ? rec.id : null;
 
   document.getElementById('ammoFormTitle').textContent = rec ? 'Munition bearbeiten' : 'Neue Munition anlegen';
-  document.getElementById('btnAmmoFormSave').textContent = rec ? 'Änderungen speichern' : 'Speichern & wählen';
+  document.getElementById('btnAmmoFormSave').textContent = rec ? 'Änderungen speichern' : 'Speichern';
   document.getElementById('ammoFormManufacturer').value = rec ? rec.manufacturer : '';
-  document.getElementById('ammoFormCaliber').value = rec ? rec.caliber : extractCaliberFromWeaponName(store.state.weaponName);
+  document.getElementById('ammoFormCaliber').value = rec ? rec.caliber : '';
   document.getElementById('ammoFormBulletType').value = rec ? rec.bulletType : '';
   document.getElementById('ammoFormWeight').value = rec ? String(rec.bulletWeight || '').replace('.', ',') : '';
   document.getElementById('ammoFormRemark').value = rec ? rec.remark : '';
@@ -359,17 +338,12 @@ export async function saveAmmoForm() {
     showToast('Munitions-Datensatz aktualisiert');
   } else {
     store.customAmmo.push(rec);
-    if (store.state.ammo !== rec.name) {
-      store.state.ammo = rec.name;
-      markDirty();
-    }
-    document.getElementById('inputAmmo').value = rec.name;
-    renderCanvasMetaSummary();
-    showToast(`${rec.name} gespeichert & gewählt`);
+    showToast(`${rec.name} angelegt`);
   }
 
   closeAmmoForm();
   renderAmmoPresetsUI();
+  renderAmmoList();
   await persistCustomAmmo();
 }
 
@@ -383,8 +357,35 @@ export function confirmRemoveAmmo(id) {
       store.customAmmo = store.customAmmo.filter(a => a.id !== id);
       if (store.ammoEditId === id) closeAmmoForm();
       renderAmmoPresetsUI();
+      renderAmmoList();
       await persistCustomAmmo();
       showToast('Munitions-Datensatz entfernt');
     }
   );
+}
+
+// Stammdaten: Liste aller Munitions-Datensätze, nach Kaliber gruppiert
+export function renderAmmoList() {
+  const wrap = document.getElementById('ammoList');
+  wrap.innerHTML = '';
+  const sorted = getSortedAmmo();
+  if (!sorted.length) {
+    const p = document.createElement('p');
+    p.className = 'text-xs text-slate-400 leading-relaxed';
+    p.textContent = 'Noch keine Munition. Über „+ Neue Munition“ anlegen.';
+    wrap.appendChild(p);
+    return;
+  }
+  groupAmmoByCaliber(sorted).forEach(g => {
+    const heading = document.createElement('div');
+    heading.className = 'pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400';
+    heading.textContent = g.caliber;
+    wrap.appendChild(heading);
+    g.items.forEach(a => wrap.appendChild(createMasterRow({
+      title: a.name,
+      subtitle: a.remark,
+      onEdit: () => openAmmoForm(a.id),
+      onRemove: () => confirmRemoveAmmo(a.id)
+    })));
+  });
 }

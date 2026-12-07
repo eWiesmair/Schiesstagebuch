@@ -9,7 +9,7 @@ import { computeStatistics, getCurrentRounds } from './stats.js';
 
 export const BACKUP_SCHEMA_VERSION = 1;
 
-export function buildBackupObject({ customWeapons, customAmmo, sessions }, now = new Date()) {
+export function buildBackupObject({ customWeapons, customAmmo, scoringProfiles = [], sessions }, now = new Date()) {
   return {
     app: 'SchiessTagebuch',
     schemaVersion: BACKUP_SCHEMA_VERSION,
@@ -17,6 +17,7 @@ export function buildBackupObject({ customWeapons, customAmmo, sessions }, now =
     exportedAt: now.toISOString(),
     customWeapons,
     customAmmo,
+    scoringProfiles,
     sessions
   };
 }

@@ -67,8 +67,24 @@ export async function sharePng() {
   }
 }
 
+// Teilen (Handy: Teilen-Menü) mit Rückfall auf Download
+async function shareOrDownloadBlob(blob, filename, title) {
+  const file = new File([blob], filename, { type: blob.type || 'image/png' });
+  if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title });
+      showToast('Geteilt');
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  triggerBlobDownload(blob, filename);
+  showToast(`Gespeichert: ${filename}`);
+}
+
 // Zusatz-Export: Bewerbsbericht als eigenes PNG im gleichen Design
-export async function exportCompetitionReport(targetState = store.state) {
+export async function exportCompetitionReport(targetState = store.state, { share = false } = {}) {
   if (!isCompetition(targetState)) return showToast('Der Bewerbsbericht ist nur bei „Bewerb“ verfügbar.');
   if (document.fonts && document.fonts.load) {
     await Promise.all([
@@ -78,20 +94,29 @@ export async function exportCompetitionReport(targetState = store.state) {
   }
   const off = document.createElement('canvas');
   off.width = 1920;
-  const ctx = off.getContext('2d');
-  const layout = layoutCompetitionReport(ctx, targetState);
+  const layout = layoutCompetitionReport(off.getContext('2d'), targetState);
   off.height = layout.height; // setzt den Kontext zurück -> danach zeichnen
   renderCompetitionReportTo(off.getContext('2d'), targetState, layout);
   const filename = buildReportFilename(targetState);
-  off.toBlob(blob => {
-    if (!blob) return showToast('Bewerbsbericht konnte nicht erstellt werden.');
-    triggerBlobDownload(blob, filename);
-    showToast(hasCompetitionReport(targetState)
-      ? `Bewerbsbericht gespeichert: ${filename}`
-      : `Bewerbsbericht ohne Text gespeichert: ${filename}`);
-  }, 'image/png');
+  const blob = await new Promise(resolve => off.toBlob(resolve, 'image/png'));
+  if (!blob) return showToast('Bewerbsbericht konnte nicht erstellt werden.');
+  if (share) return shareOrDownloadBlob(blob, filename, 'Bewerbsbericht');
+  triggerBlobDownload(blob, filename);
+  showToast(hasCompetitionReport(targetState)
+    ? `Bewerbsbericht gespeichert: ${filename}`
+    : `Bewerbsbericht ohne Text gespeichert: ${filename}`);
 }
 
 export function exportSessionReportDirect(sess) {
   return exportCompetitionReport(cloneSessionToEditor(sess));
+}
+
+// Dialog "PNG erstellen": Ergebnis-Grafik und (bei Bewerb) Bewerbsbericht
+export function openPngModal() {
+  document.getElementById('pngReportBlock').classList.toggle('hidden', !isCompetition(store.state));
+  document.getElementById('pngModal').classList.remove('hidden');
+}
+
+export function closePngModal() {
+  document.getElementById('pngModal').classList.add('hidden');
 }

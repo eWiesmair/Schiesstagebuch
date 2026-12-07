@@ -4,12 +4,14 @@ import { dbPutSessions, dbSetMeta } from '../core/db.js';
 import { buildBackupObject, buildCsv, describeImportPlan, extractBackupSessions, planImport } from '../core/backup.js';
 import { formatDateTime } from '../core/format.js';
 import { getTodayIso } from '../core/model.js';
+import { sanitizeScoringProfileList, sanitizeWeaponList } from '../core/masterdata.js';
 import { getSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
 import { renderAmmoPresetsUI } from './ammo.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { markBackupDone, renderStorageStatus } from './storage.js';
-import { renderWeaponPresetsUI } from './editor.js';
+import { renderAllEditorUI } from './editor.js';
+import { renderMasterView } from './master.js';
 import { triggerBlobDownload } from './export.js';
 import { refreshSessionsFromDb } from './sessions.js';
 
@@ -90,14 +92,13 @@ export async function importJsonBackup(file) {
   if (!incomingSessions) return showToast('Ungültiges Backup-Format.');
 
   const { toWrite, stats } = planImport(store.sessions, incomingSessions);
-  const newWeapons = Array.isArray(parsed.customWeapons) ? parsed.customWeapons.filter(w =>
-    w && typeof w.name === 'string' && w.name.trim() &&
-    !store.customWeapons.some(c => c.name.toLowerCase() === w.name.trim().toLowerCase())).length : 0;
+  const newWeapons = sanitizeWeaponList([...store.customWeapons, ...(Array.isArray(parsed.customWeapons) ? parsed.customWeapons : [])]).length - store.customWeapons.length;
+  const newProfiles = sanitizeScoringProfileList([...store.scoringProfiles, ...(Array.isArray(parsed.scoringProfiles) ? parsed.scoringProfiles : [])]).length - store.scoringProfiles.length;
   const ammoNames = new Set(store.customAmmo.map(a => a.name.toLowerCase()));
   const newAmmo = sanitizeAmmoList(parsed.customAmmo).filter(r => !ammoNames.has(r.name.toLowerCase())).length;
 
-  const extras = [newWeapons ? `${newWeapons} Waffen` : '', newAmmo ? `${newAmmo} Munitions-Datensätze` : ''].filter(Boolean).join(', ');
-  if (!toWrite.length && !newWeapons && !newAmmo) {
+  const extras = [newWeapons ? `${newWeapons} Waffen` : '', newAmmo ? `${newAmmo} Munitions-Datensätze` : '', newProfiles ? `${newProfiles} Wertungsmodi` : ''].filter(Boolean).join(', ');
+  if (!toWrite.length && !newWeapons && !newAmmo && !newProfiles) {
     return showToast(`Nichts Neues im Backup (${describeImportPlan(stats)}).`);
   }
   openConfirm(
@@ -112,15 +113,12 @@ async function applyImport(parsed, toWrite, stats) {
     if (toWrite.length) await dbPutSessions(toWrite); // alles oder nichts
 
     if (Array.isArray(parsed.customWeapons)) {
-      const existingNames = new Set(store.customWeapons.map(w => w.name.toLowerCase()));
-      parsed.customWeapons.forEach(w => {
-        const name = w && typeof w.name === 'string' ? w.name.trim().slice(0, 120) : '';
-        if (name && !existingNames.has(name.toLowerCase())) {
-          store.customWeapons.push({ name, icon: ['pistol', 'ar', 'precision'].includes(w.icon) ? w.icon : 'pistol' });
-          existingNames.add(name.toLowerCase());
-        }
-      });
+      store.customWeapons = sanitizeWeaponList([...store.customWeapons, ...parsed.customWeapons]);
       await dbSetMeta('customWeapons', store.customWeapons);
+    }
+    if (Array.isArray(parsed.scoringProfiles)) {
+      store.scoringProfiles = sanitizeScoringProfileList([...store.scoringProfiles, ...parsed.scoringProfiles]);
+      await dbSetMeta('scoringProfiles', store.scoringProfiles);
     }
 
     let importedAmmoCount = 0;
@@ -139,7 +137,8 @@ async function applyImport(parsed, toWrite, stats) {
     }
 
     await refreshSessionsFromDb();
-    renderWeaponPresetsUI();
+    renderAllEditorUI();
+    if (store.activeView === 'master') renderMasterView();
     renderAmmoPresetsUI();
     showToast(`Import: ${stats.added} neu, ${stats.updated} aktualisiert${importedAmmoCount > 0 ? ` • ${importedAmmoCount} Munitions-Datensätze` : ''}`);
   } catch (err) {

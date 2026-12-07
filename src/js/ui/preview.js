@@ -2,6 +2,7 @@
 import { renderCanvasTo } from '../core/canvas.js';
 import { formatGermanDate, formatGermanDecimal } from '../core/format.js';
 import { describeFormat, describeScoring, getSessionTypeLabel } from '../core/scoring.js';
+import { findProfileForState } from '../core/masterdata.js';
 import { store } from '../store.js';
 
 export const canvas = document.getElementById('previewCanvas');
@@ -24,6 +25,9 @@ export function renderCanvas() {
     describeFormat(store.state),
     describeScoring(store.state)
   ].join(' • ');
+
+  const profile = findProfileForState(store.scoringProfiles, store.state);
+  document.getElementById('quickScoringLabel').textContent = `${profile ? profile.name : describeScoring(store.state)} • ${describeFormat(store.state)}`;
 
   renderCanvasMetaSummary();
 }
