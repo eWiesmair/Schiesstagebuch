@@ -20,11 +20,15 @@ Details und geplante Verbesserungen: [docs/Speicherkonzept.md](docs/Speicherkonz
 
 ## Funktionen
 
-Beim Start erscheint ein **Home-Screen** mit vier Bereichen:
+Beim Start erscheint ein **Home-Screen**: oben groß **Erfassen** und **Tagebuch**, darunter kompakt
+**Stammdaten**, **Analyse** und **Daten**. Eine Navigationsleiste gibt es nicht – das Logo links oben
+führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
 
-- **Aktivität** – Training oder Bewerb erfassen (*Erfassen*) und alle Einträge ansehen (*Tagebuch*)
-  - Setup in drei Gruppen: **Art & Datum** (inkl. Bewerbsdaten), **Waffe & Munition** (Auswahl aus den
-    Stammdaten), **Wertung** (Wertungsmodus, Distanz, Ablauf)
+- **Erfassen** – Training oder Bewerb erfassen (Tabs *Treffer* und *Setup*; „+ Neu“ startet eine neue Aktivität)
+  - Setup in drei Gruppen: **Art, Datum & Stand** (inkl. Bewerbsdaten, Schießstand aus den Stammdaten mit
+    Route-Link), **Waffe & Munition** (Auswahl aus den Stammdaten; es wird **nur Munition im Kaliber der Waffe**
+    angeboten, beim Waffenwechsel wird unpassende Munition entfernt), **Wertung** (Wertungsmodus, Distanz –
+    Schnellauswahl aus den Distanzen des Schießstands –, Ablauf)
   - Ablauf Ringe/Punkte: Runden × Schuss und Höchstwert (Standard 10 × 5, 0–10);
     IPSC: **Papierziele** (Standard 10, je 1–3 Treffer A/C/D/M) und **Stahlziele** (je 1 Treffer:
     S = fällt, M = Fehler) – ohne Distanz
@@ -33,8 +37,11 @@ Beim Start erscheint ein **Home-Screen** mit vier Bereichen:
   - Bewerb: Name und Platzierung erscheinen in der Grafik; der Bewerbsbericht ist ein eigenes PNG
   - Treffer per Touch-Tastenfeld oder Tastatur (0–9, T = 10, E = 11, X; IPSC: A/C/D/M bzw. S/M)
   - **Aktivität speichern** und **PNG erstellen** (Ergebnis-Grafik bzw. Bewerbsbericht teilen oder speichern)
-- **Stammdaten** – Waffen (Name, Kaliber, Waffenart → Waffen-Icon), Munition und Wertungsmodi
-  (Ringe/Punkte oder IPSC Minor/Major, Zielscheiben-Icon, Darstellung). In der Aktivität wird nur noch ausgewählt.
+- **Tagebuch** – alle Einträge mit Suche, Filtern und Sortierung; öffnen, als Vorlage nutzen, PNG exportieren
+- **Stammdaten** – Waffen (Name, Kaliber, Waffenart → Waffen-Icon; nach Waffenart gruppiert), Munition
+  (nach Kaliber gruppiert), **Schießstände** (Adresse, Homepage, Telefon, E-Mail, Öffnungszeiten, verfügbare
+  Distanzen; „Navigation“ öffnet die Route in Google Maps) und Wertungsmodi (Ringe/Punkte oder IPSC Minor/Major,
+  Zielscheiben-Icon, Darstellung). In der Aktivität wird nur noch ausgewählt.
 - **Analyse** – Kennzahlen, Leistungsverlauf (Leistung %, Gesamt, Ø/Schuss, Hit Factor) mit Trendlinie,
   Einschätzung „besser / gleichbleibend / schlechter“ und Schussbelastung je Waffe
 - **Daten** – JSON-Backup (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau, CSV-Export,
@@ -75,7 +82,8 @@ src/
       constants.js    Presets, Farben, Wertungstabellen, Grenzen für Runden/Schuss
       scoring.js      Höchstwert, Farben, Einheiten, Training/Bewerb
       competition.js  Bewerbsname, Platzierung, Bericht, Textumbruch
-      masterdata.js   Stammdaten: Waffen & Wertungsmodi (bestimmen die Icons)
+      masterdata.js   Stammdaten: Waffen & Wertungsmodi (bestimmen die Icons), Munition zur Waffe
+      ranges.js       Stammdaten: Schießstände, Adresse, Google-Maps-Route
       trend.js        Trendlinie & Einschätzung besser/gleich/schlechter
       storage.js      Speicherort, Browser, Backup-Erinnerung
       model.js        Datenmodell eines Trainings
@@ -86,7 +94,7 @@ src/
       format.js       Datums-/Zahlenformat, Escaping, Dateinamen
       canvas.js       Zeichnen der 1920×1080-Grafik
       db.js           IndexedDB
-    ui/               Ansichten: Home, Aktivität (Editor/Tagebuch), Stammdaten, Analyse, Daten
+    ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Stammdaten, Analyse, Daten
 scripts/build.mjs     bündelt alles in eine Datei (esbuild + Tailwind CLI + Base64-Schriften) und erzeugt sw.js
 src/sw.template.js    Offline-Cache für die GitHub-Seite (Version = Prüfsumme der App)
 manifest.webmanifest, icons/   App-Installation (nur Webseite)

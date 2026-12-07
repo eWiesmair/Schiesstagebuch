@@ -5,6 +5,7 @@ import { buildBackupObject, buildCsv, describeImportPlan, extractBackupSessions,
 import { formatDateTime } from '../core/format.js';
 import { getTodayIso } from '../core/model.js';
 import { sanitizeScoringProfileList, sanitizeWeaponList } from '../core/masterdata.js';
+import { sanitizeRangeList } from '../core/ranges.js';
 import { getSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
 import { renderAmmoPresetsUI } from './ammo.js';
@@ -21,6 +22,7 @@ export function renderBackupView() {
   document.getElementById('backupCountShots').textContent = String(totalShots);
   document.getElementById('backupCountWeapons').textContent = String(store.customWeapons.length);
   document.getElementById('backupCountAmmo').textContent = String(store.customAmmo.length);
+  document.getElementById('backupCountRanges').textContent = String(store.customRanges.length);
   document.getElementById('backupLastExport').textContent = store.lastBackupAt ? formatDateTime(store.lastBackupAt) : 'Noch keines';
 
   document.getElementById('toggleAfterSaveOffer').checked = store.afterSaveOffer;
@@ -94,11 +96,15 @@ export async function importJsonBackup(file) {
   const { toWrite, stats } = planImport(store.sessions, incomingSessions);
   const newWeapons = sanitizeWeaponList([...store.customWeapons, ...(Array.isArray(parsed.customWeapons) ? parsed.customWeapons : [])]).length - store.customWeapons.length;
   const newProfiles = sanitizeScoringProfileList([...store.scoringProfiles, ...(Array.isArray(parsed.scoringProfiles) ? parsed.scoringProfiles : [])]).length - store.scoringProfiles.length;
+  const newRanges = sanitizeRangeList([...store.customRanges, ...(Array.isArray(parsed.customRanges) ? parsed.customRanges : [])]).length - store.customRanges.length;
   const ammoNames = new Set(store.customAmmo.map(a => a.name.toLowerCase()));
   const newAmmo = sanitizeAmmoList(parsed.customAmmo).filter(r => !ammoNames.has(r.name.toLowerCase())).length;
 
-  const extras = [newWeapons ? `${newWeapons} Waffen` : '', newAmmo ? `${newAmmo} Munitions-Datensätze` : '', newProfiles ? `${newProfiles} Wertungsmodi` : ''].filter(Boolean).join(', ');
-  if (!toWrite.length && !newWeapons && !newAmmo && !newProfiles) {
+  const extras = [
+    newWeapons ? `${newWeapons} Waffen` : '', newAmmo ? `${newAmmo} Munitions-Datensätze` : '',
+    newRanges ? `${newRanges} Schießstände` : '', newProfiles ? `${newProfiles} Wertungsmodi` : ''
+  ].filter(Boolean).join(', ');
+  if (!toWrite.length && !newWeapons && !newAmmo && !newRanges && !newProfiles) {
     return showToast(`Nichts Neues im Backup (${describeImportPlan(stats)}).`);
   }
   openConfirm(
@@ -115,6 +121,10 @@ async function applyImport(parsed, toWrite, stats) {
     if (Array.isArray(parsed.customWeapons)) {
       store.customWeapons = sanitizeWeaponList([...store.customWeapons, ...parsed.customWeapons]);
       await dbSetMeta('customWeapons', store.customWeapons);
+    }
+    if (Array.isArray(parsed.customRanges)) {
+      store.customRanges = sanitizeRangeList([...store.customRanges, ...parsed.customRanges]);
+      await dbSetMeta('customRanges', store.customRanges);
     }
     if (Array.isArray(parsed.scoringProfiles)) {
       store.scoringProfiles = sanitizeScoringProfileList([...store.scoringProfiles, ...parsed.scoringProfiles]);

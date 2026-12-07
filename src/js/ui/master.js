@@ -1,9 +1,12 @@
-// Stammdaten: Waffen, Munition und Wertungsmodi anlegen, bearbeiten, löschen.
+// Stammdaten: Waffen, Munition, Schießstände und Wertungsmodi anlegen, bearbeiten, löschen.
 import { dbSetMeta } from '../core/db.js';
 import {
-  applyProfileToState, describeProfile, findProfileForState, sanitizeScoringProfile, sanitizeWeapon,
-  sanitizeWeaponList, weaponTypeLabel
+  applyProfileToState, describeProfile, findProfileForState, groupWeaponsByType, sanitizeScoringProfile, sanitizeWeapon,
+  sanitizeWeaponList
 } from '../core/masterdata.js';
+import {
+  buildMapsRouteUrl, displayHomepage, formatRangeAddress, phoneHref, sanitizeRange, sanitizeRangeList
+} from '../core/ranges.js';
 import { store } from '../store.js';
 import { closeAmmoForm, openAmmoForm, renderAmmoFormDatalists, renderAmmoList, saveAmmoForm, setAmmoFormError, updateAmmoFormPreview } from './ammo.js';
 import { writeBackupToLinkedFile } from './backup.js';
@@ -44,8 +47,8 @@ function weaponIconSvg(icon) {
   return svg;
 }
 
-// Listenzeile mit Titel, Untertitel, Bearbeiten und Löschen
-export function createMasterRow({ icon, title, subtitle, onEdit, onRemove, removeTitle }) {
+// Listenzeile mit Titel, Untertitel, optionalen Details, Bearbeiten und Löschen
+export function createMasterRow({ icon, title, subtitle, details, onEdit, onRemove, removeTitle }) {
   const row = document.createElement('div');
   row.className = 'flex items-center gap-3 px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/10';
   if (icon) row.appendChild(icon);
@@ -61,6 +64,7 @@ export function createMasterRow({ icon, title, subtitle, onEdit, onRemove, remov
     st.textContent = subtitle;
     text.appendChild(st);
   }
+  if (details) text.appendChild(details);
   row.appendChild(text);
   const mk = (label, cls, aria, fn) => {
     const b = document.createElement('button');
@@ -75,6 +79,14 @@ export function createMasterRow({ icon, title, subtitle, onEdit, onRemove, remov
   row.appendChild(mk('✎', 'text-slate-400 hover:text-gold-300 hover:bg-white/5', `${title} bearbeiten`, onEdit));
   if (onRemove) row.appendChild(mk('×', 'text-slate-400 hover:text-red-400 hover:bg-red-500/15', removeTitle || `${title} löschen`, onRemove));
   return row;
+}
+
+// Zwischenüberschrift einer Gruppe (z. B. Waffenart, Kaliber)
+export function groupHeading(text) {
+  const heading = document.createElement('div');
+  heading.className = 'pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400';
+  heading.textContent = text;
+  return heading;
 }
 
 function emptyHint(text) {
@@ -109,13 +121,16 @@ export function renderWeaponList() {
     wrap.appendChild(emptyHint('Noch keine Waffen. Über „+ Neue Waffe“ anlegen – in der Aktivität wählst du sie dann nur noch aus.'));
     return;
   }
-  store.customWeapons.forEach(w => wrap.appendChild(createMasterRow({
-    icon: weaponIconSvg(w.icon),
-    title: w.name,
-    subtitle: [weaponTypeLabel(w.icon), w.caliber].filter(Boolean).join(' • '),
-    onEdit: () => openWeaponForm(w.id),
-    onRemove: () => confirmRemoveWeapon(w.id)
-  })));
+  groupWeaponsByType(store.customWeapons).forEach(g => {
+    wrap.appendChild(groupHeading(g.label));
+    g.items.forEach(w => wrap.appendChild(createMasterRow({
+      icon: weaponIconSvg(w.icon),
+      title: w.name,
+      subtitle: w.caliber,
+      onEdit: () => openWeaponForm(w.id),
+      onRemove: () => confirmRemoveWeapon(w.id)
+    })));
+  });
 }
 
 export function openWeaponForm(id = null) {
@@ -177,6 +192,126 @@ function confirmRemoveWeapon(id) {
     renderAllEditorUI();
     showToast('Waffe gelöscht');
     await persist('customWeapons', store.customWeapons);
+  });
+}
+
+/* ---------------------------- Schießstände ------------------------------- */
+
+const RANGE_FIELDS = {
+  name: 'rangeFormName', street: 'rangeFormStreet', zip: 'rangeFormZip', city: 'rangeFormCity',
+  country: 'rangeFormCountry', homepage: 'rangeFormHomepage', phone: 'rangeFormPhone', email: 'rangeFormEmail',
+  openingHours: 'rangeFormOpeningHours', distances: 'rangeFormDistances'
+};
+
+function rangeLink(label, href, title, external = true) {
+  const a = document.createElement('a');
+  a.href = href;
+  a.textContent = label;
+  a.title = title;
+  if (external) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+  a.className = 'px-2 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20 text-[11px] font-semibold text-gold-300 hover:text-gold-200 hover:bg-gold-500/20 transition';
+  a.addEventListener('click', (e) => e.stopPropagation());
+  return a;
+}
+
+function rangeDetails(r) {
+  const box = document.createElement('div');
+  box.className = 'mt-1.5 space-y-1.5';
+  const lines = [];
+  if (r.distances.length) lines.push(`Distanzen: ${r.distances.join(', ')}`);
+  if (r.openingHours) lines.push(`Öffnungszeiten: ${r.openingHours}`);
+  lines.forEach(t => {
+    const p = document.createElement('p');
+    p.className = 'text-[11px] text-slate-400 whitespace-pre-line break-words';
+    p.textContent = t;
+    box.appendChild(p);
+  });
+  const links = document.createElement('div');
+  links.className = 'flex flex-wrap gap-1.5';
+  const route = buildMapsRouteUrl(r);
+  if (route) links.appendChild(rangeLink('Navigation ↗', route, `Route zu ${r.name} in Google Maps`));
+  if (r.homepage) links.appendChild(rangeLink('Homepage ↗', r.homepage, displayHomepage(r.homepage)));
+  if (phoneHref(r.phone)) links.appendChild(rangeLink(`☎ ${r.phone}`, phoneHref(r.phone), `${r.phone} anrufen`, false));
+  if (r.email) links.appendChild(rangeLink('E-Mail', `mailto:${r.email}`, r.email, false));
+  if (links.childElementCount) box.appendChild(links);
+  return box.childElementCount ? box : null;
+}
+
+export function renderRangeList() {
+  const wrap = document.getElementById('rangeList');
+  wrap.innerHTML = '';
+  if (!store.customRanges.length) {
+    wrap.appendChild(emptyHint('Noch keine Schießstände. Über „+ Neuer Stand“ anlegen – in der Aktivität wählst du ihn dann nur noch aus.'));
+    return;
+  }
+  store.customRanges.forEach(r => wrap.appendChild(createMasterRow({
+    title: r.name,
+    subtitle: formatRangeAddress(r),
+    details: rangeDetails(r),
+    onEdit: () => openRangeForm(r.id),
+    onRemove: () => confirmRemoveRange(r.id)
+  })));
+}
+
+export function openRangeForm(id = null) {
+  const r = id ? store.customRanges.find(x => x.id === id) : null;
+  store.rangeEditId = r ? r.id : null;
+  document.getElementById('rangeFormTitle').textContent = r ? 'Schießstand bearbeiten' : 'Neuer Schießstand';
+  Object.entries(RANGE_FIELDS).forEach(([key, elId]) => {
+    const v = r ? r[key] : '';
+    document.getElementById(elId).value = Array.isArray(v) ? v.join(', ') : (v || '');
+  });
+  setError('rangeFormError', '');
+  const form = document.getElementById('rangeForm');
+  form.classList.remove('hidden');
+  form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  document.getElementById('rangeFormName').focus({ preventScroll: true });
+}
+
+export function closeRangeForm() {
+  store.rangeEditId = null;
+  document.getElementById('rangeForm').classList.add('hidden');
+}
+
+export async function saveRangeForm() {
+  const existing = store.rangeEditId ? store.customRanges.find(r => r.id === store.rangeEditId) : null;
+  const raw = Object.fromEntries(Object.entries(RANGE_FIELDS).map(([key, elId]) => [key, document.getElementById(elId).value]));
+  const email = raw.email.trim();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError('rangeFormError', 'Bitte eine gültige E-Mail-Adresse angeben.');
+  const rec = sanitizeRange({ ...raw, id: existing ? existing.id : undefined });
+  if (!rec) return setError('rangeFormError', 'Bitte einen Namen angeben.');
+  if (raw.homepage.trim() && !rec.homepage) return setError('rangeFormError', 'Bitte eine gültige Homepage angeben (z. B. www.verein.at).');
+  if (store.customRanges.some(r => r.id !== rec.id && r.name.toLowerCase() === rec.name.toLowerCase())) {
+    return setError('rangeFormError', `„${rec.name}“ ist bereits vorhanden.`);
+  }
+  if (existing) {
+    // Die gerade bearbeitete Aktivität mitziehen (Name)
+    if ((store.state.location || '').trim().toLowerCase() === existing.name.toLowerCase() && store.state.location !== rec.name) {
+      store.state.location = rec.name;
+      markDirty();
+    }
+    store.customRanges = store.customRanges.map(r => (r.id === rec.id ? rec : r));
+  } else {
+    store.customRanges.push(rec);
+  }
+  store.customRanges = sanitizeRangeList(store.customRanges);
+  closeRangeForm();
+  renderRangeList();
+  renderAllEditorUI();
+  showToast(existing ? 'Schießstand aktualisiert' : `${rec.name} angelegt`);
+  await persist('customRanges', store.customRanges);
+}
+
+function confirmRemoveRange(id) {
+  const r = store.customRanges.find(x => x.id === id);
+  if (!r) return;
+  openConfirm('Schießstand löschen?', `„${r.name}“ aus den Stammdaten löschen? Gespeicherte Aktivitäten behalten ihre Angabe.`, async () => {
+    store.customRanges = store.customRanges.filter(x => x.id !== id);
+    if (store.rangeEditId === id) closeRangeForm();
+    renderRangeList();
+    renderAllEditorUI();
+    showToast('Schießstand gelöscht');
+    await persist('customRanges', store.customRanges);
   });
 }
 
@@ -273,6 +408,7 @@ function confirmRemoveProfile(id) {
 export function renderMasterView() {
   renderWeaponList();
   renderAmmoList();
+  renderRangeList();
   renderProfileList();
   renderAmmoFormDatalists();
 }
@@ -280,7 +416,7 @@ export function renderMasterView() {
 // Aus der Aktivität direkt zum passenden Stammdaten-Bereich springen
 export function gotoMaster(section) {
   switchView('master');
-  const id = { weapons: 'masterWeapons', ammo: 'masterAmmo', profiles: 'masterProfiles' }[section];
+  const id = { weapons: 'masterWeapons', ammo: 'masterAmmo', ranges: 'masterRanges', profiles: 'masterProfiles' }[section];
   const el = id && document.getElementById(id);
   if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
 }
@@ -295,6 +431,13 @@ export function bindMasterEvents() {
   }));
   ['weaponFormName', 'weaponFormCaliber'].forEach(id => document.getElementById(id).addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); saveWeaponForm(); }
+  }));
+
+  document.getElementById('btnNewRange').addEventListener('click', () => openRangeForm());
+  document.getElementById('btnRangeFormCancel').addEventListener('click', closeRangeForm);
+  document.getElementById('btnRangeFormSave').addEventListener('click', saveRangeForm);
+  document.querySelectorAll('.range-form-input').forEach(inp => inp.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); saveRangeForm(); }
   }));
 
   document.getElementById('btnNewProfile').addEventListener('click', () => openProfileForm());

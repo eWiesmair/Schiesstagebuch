@@ -1,12 +1,13 @@
 // Navigation, Status-Anzeigen, Tabs und das Setup einer Aktivität.
-import { formatDateTime, formatShortDate } from '../core/format.js';
+import { formatShortDate } from '../core/format.js';
 import { getSessionSummary } from '../core/session.js';
 import {
   applyProfileToState, applyWeaponToState, countHits, describeProfile, findProfileForState, findWeaponByName,
-  getWeaponCaliber, weaponTypeLabel
+  getWeaponCaliber, groupWeaponsByType, weaponTypeLabel
 } from '../core/masterdata.js';
+import { buildMapsRouteUrl, findRangeByName, formatRangeAddress } from '../core/ranges.js';
 import { store } from '../store.js';
-import { renderAmmoPresetsUI } from './ammo.js';
+import { clearMismatchedAmmo, renderAmmoPresetsUI } from './ammo.js';
 import { renderBackupView } from './backup.js';
 import { openConfirm } from './dialogs.js';
 import { renderDisciplineUI } from './discipline.js';
@@ -19,8 +20,8 @@ import { renderCanvas } from './preview.js';
 import { renderStatsView } from './statsView.js';
 
 const VIEWS = ['home', 'editor', 'logbook', 'master', 'stats', 'backup'];
-const NAV_FOR_VIEW = { home: 'navBtnHome', editor: 'navBtnActivity', logbook: 'navBtnActivity', master: 'navBtnMaster', stats: 'navBtnStats', backup: 'navBtnBackup' };
-const NAV_BASE = 'nav-main-btn py-2 px-1 rounded-xl text-[11px] sm:text-sm font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 touch-manipulation';
+const VIEW_TITLES = { home: 'Schießtagebuch', editor: 'Erfassen', logbook: 'Tagebuch', master: 'Stammdaten', stats: 'Analyse', backup: 'Daten' };
+export const DEFAULT_DISTANCES = ['10m', '15m', '25m', '50m', '100m', '200m'];
 
 export function switchView(viewName) {
   store.activeView = VIEWS.includes(viewName) ? viewName : 'home';
@@ -29,22 +30,9 @@ export function switchView(viewName) {
     const cap = v.charAt(0).toUpperCase() + v.slice(1);
     document.getElementById('view' + cap).classList.toggle('hidden', v !== view);
   });
-  [...new Set(Object.values(NAV_FOR_VIEW))].forEach(id => {
-    const active = NAV_FOR_VIEW[view] === id;
-    document.getElementById(id).className = `${NAV_BASE} ${active
-      ? 'bg-tactical-800 text-gold-400 shadow-sm border border-white/10'
-      : 'text-slate-400 hover:text-slate-200'}`;
-  });
-
-  // Unternavigation "Erfassen | Tagebuch" im Bereich Aktivität
-  const inActivity = view === 'editor' || view === 'logbook';
-  document.getElementById('activitySubnav').classList.toggle('hidden', !inActivity);
-  [['subBtnEditor', 'editor'], ['subBtnLogbook', 'logbook']].forEach(([id, v]) => {
-    document.getElementById(id).className = [
-      'activity-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5',
-      v === view ? 'bg-tactical-800 text-gold-400 border border-white/10' : 'text-slate-400 hover:text-slate-200'
-    ].join(' ');
-  });
+  // Navigation nur über das Logo links oben (führt zur Startseite)
+  document.getElementById('headerHomeHint').classList.toggle('hidden', view === 'home');
+  document.getElementById('headerTitle').textContent = VIEW_TITLES[view];
   document.getElementById('headerSummaryBadge').classList.toggle('hidden', view !== 'editor');
 
   if (view === 'home') renderHomeView();
@@ -59,7 +47,6 @@ export function updateGlobalCounters() {
   const count = store.sessions.length;
   const totalShots = store.sessions.reduce((acc, s) => acc + getSessionSummary(s).totalShots, 0);
   document.getElementById('headerDbStatus').textContent = `IndexedDB • ${count} ${count === 1 ? 'Eintrag' : 'Einträge'} • ${totalShots} Schüsse`;
-  document.getElementById('navBadgeCount').textContent = String(count);
 }
 
 export function renderSessionStatusUI() {
@@ -86,7 +73,7 @@ export function renderSessionStatusUI() {
   text.textContent = label;
 }
 
-// Vorschläge für Freitextfelder (Stand, Bewerbsname) aus bisherigen Einträgen
+// Vorschläge für Freitextfelder (Bewerbsname) aus bisherigen Einträgen
 export function renderDatalists() {
   const fill = (id, values) => {
     const dl = document.getElementById(id);
@@ -95,16 +82,15 @@ export function renderDatalists() {
       const o = document.createElement('option'); o.value = v; dl.appendChild(o);
     });
   };
-  fill('locationDatalist', store.sessions.map(s => s.location));
   fill('competitionNameDatalist', store.sessions.map(s => s.competitionName));
 }
 
 export function renderTabsUI() {
   const tabs = [
     { key: 'hits', btn: 'tabBtnHits', panel: 'panelHits' },
-    { key: 'setup', btn: 'tabBtnSetup', panel: 'panelSetup' },
-    { key: 'details', btn: 'tabBtnDetails', panel: 'panelDetails' }
+    { key: 'setup', btn: 'tabBtnSetup', panel: 'panelSetup' }
   ];
+  if (!tabs.some(t => t.key === store.activeTab)) store.activeTab = 'hits';
   tabs.forEach(t => {
     const active = store.activeTab === t.key;
     document.getElementById(t.panel).classList.toggle('hidden', !active);
@@ -121,6 +107,7 @@ export function selectWeaponById(id) {
   const weapon = store.customWeapons.find(w => w.id === id) || null;
   if (id && !weapon) return;
   applyWeaponToState(store.state, weapon);
+  clearMismatchedAmmo(); // Munition eines anderen Kalibers passt nicht mehr
   markDirty();
   renderAllEditorUI();
 }
@@ -159,11 +146,16 @@ function renderWeaponSelect() {
   placeholder.value = '';
   placeholder.textContent = store.customWeapons.length ? '— Waffe wählen —' : '— Noch keine Waffen in den Stammdaten —';
   select.appendChild(placeholder);
-  store.customWeapons.forEach(w => {
-    const opt = document.createElement('option');
-    opt.value = w.id;
-    opt.textContent = w.caliber ? `${w.name} (${w.caliber})` : w.name;
-    select.appendChild(opt);
+  groupWeaponsByType(store.customWeapons).forEach(g => {
+    const og = document.createElement('optgroup');
+    og.label = g.label;
+    g.items.forEach(w => {
+      const opt = document.createElement('option');
+      opt.value = w.id;
+      opt.textContent = w.caliber ? `${w.name} (${w.caliber})` : w.name;
+      og.appendChild(opt);
+    });
+    select.appendChild(og);
   });
   if (currentName && !current) {
     const opt = document.createElement('option');
@@ -182,6 +174,73 @@ function renderWeaponSelect() {
   } else {
     info.textContent = store.customWeapons.length ? '' : 'Lege deine Waffen unter „Stammdaten“ an – danach hier auswählen.';
   }
+}
+
+export function selectRangeById(id) {
+  const range = store.customRanges.find(r => r.id === id) || null;
+  if (id && !range) return;
+  store.state.location = range ? range.name : '';
+  markDirty();
+  renderAllEditorUI();
+}
+
+function renderRangeSelect() {
+  const select = document.getElementById('selectRange');
+  const current = findRangeByName(store.customRanges, store.state.location);
+  const currentName = (store.state.location || '').trim();
+  select.innerHTML = '';
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = store.customRanges.length ? '— Kein Schießstand —' : '— Noch keine Schießstände in den Stammdaten —';
+  select.appendChild(placeholder);
+  store.customRanges.forEach(r => {
+    const opt = document.createElement('option');
+    opt.value = r.id;
+    opt.textContent = r.city ? `${r.name} (${r.city})` : r.name;
+    select.appendChild(opt);
+  });
+  if (currentName && !current) {
+    const opt = document.createElement('option');
+    opt.value = '__current__';
+    opt.textContent = `${currentName} (nicht in den Stammdaten)`;
+    select.appendChild(opt);
+  }
+  select.value = current ? current.id : (currentName ? '__current__' : '');
+
+  const info = document.getElementById('rangeInfo');
+  const text = document.getElementById('rangeInfoText');
+  const route = document.getElementById('rangeInfoRoute');
+  const routeUrl = current ? buildMapsRouteUrl(current) : '';
+  if (current) text.textContent = formatRangeAddress(current) || 'Keine Adresse hinterlegt.';
+  else if (currentName) text.textContent = 'Dieser Stand stammt aus einem älteren Eintrag. Lege ihn in den Stammdaten an, um ihn wieder auswählen zu können.';
+  else text.textContent = store.customRanges.length ? '' : 'Lege deine Schießstände unter „Stammdaten“ an – danach hier auswählen.';
+  route.classList.toggle('hidden', !routeUrl);
+  route.href = routeUrl || '#';
+  info.classList.toggle('hidden', !text.textContent && !routeUrl);
+}
+
+// Schnellauswahl Distanz: Distanzen des gewählten Stands, sonst Standardwerte
+function renderDistanceChips() {
+  const range = findRangeByName(store.customRanges, store.state.location);
+  const fromRange = Boolean(range && range.distances.length);
+  const list = fromRange ? range.distances : DEFAULT_DISTANCES;
+  const wrap = document.getElementById('distChips');
+  const current = (store.state.distance || '').trim();
+  wrap.innerHTML = '';
+  list.forEach(d => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.dist = d;
+    btn.textContent = d;
+    btn.className = [
+      'dist-chip py-2 px-1 rounded-xl border text-xs font-semibold transition active:scale-95 touch-manipulation truncate',
+      d === current ? 'bg-gold-500/20 border-gold-400 text-gold-300' : 'bg-tactical-800 hover:bg-tactical-700 border-white/10 text-slate-200'
+    ].join(' ');
+    wrap.appendChild(btn);
+  });
+  const hint = document.getElementById('distChipsHint');
+  hint.textContent = fromRange ? `Distanzen am Stand ${range.name}` : '';
+  hint.classList.toggle('hidden', !fromRange);
 }
 
 function renderProfileSelect() {
@@ -211,35 +270,12 @@ export function renderSetupUI() {
   const dateInput = document.getElementById('inputDate');
   if (document.activeElement !== dateInput) dateInput.value = store.state.date;
 
-  document.querySelectorAll('.dist-chip').forEach(btn => {
-    const active = btn.dataset.dist === (store.state.distance || '').trim();
-    btn.className = [
-      'dist-chip py-2 rounded-xl border text-xs font-semibold transition active:scale-95 touch-manipulation',
-      active ? 'bg-gold-500/20 border-gold-400 text-gold-300' : 'bg-tactical-800 hover:bg-tactical-700 border-white/10 text-slate-200'
-    ].join(' ');
-  });
-
+  renderDistanceChips();
+  renderRangeSelect();
   renderWeaponSelect();
   renderAmmoPresetsUI();
   renderProfileSelect();
   renderDisciplineUI();
-}
-
-export function renderDetailsUI() {
-  [['inputLocation', 'location'], ['inputPosition', 'position'], ['inputNotes', 'notes']].forEach(([id, key]) => {
-    const el = document.getElementById(id);
-    if (document.activeElement !== el) el.value = store.state[key] || '';
-  });
-
-  const metaCard = document.getElementById('entryMetaCard');
-  if (store.state.id) {
-    metaCard.classList.remove('hidden');
-    document.getElementById('metaEntryId').textContent = store.state.id.slice(0, 12);
-    document.getElementById('metaEntryCreated').textContent = formatDateTime(store.state.createdAt);
-    document.getElementById('metaEntryUpdated').textContent = formatDateTime(store.state.updatedAt);
-  } else {
-    metaCard.classList.add('hidden');
-  }
 }
 
 export function renderAllEditorUI() {
@@ -248,5 +284,4 @@ export function renderAllEditorUI() {
   renderRoundsUI();
   renderKeypadUI();
   renderSetupUI();
-  renderDetailsUI();
 }

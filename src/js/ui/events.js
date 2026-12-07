@@ -8,22 +8,22 @@ import { exportCsv, exportJsonBackup, importJsonBackup, linkLocalBackupFile, wri
 import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
 import { applyFormat, applyIpscFormat, applyRingMax, setSessionType, updateCompetitionField } from './discipline.js';
 import { markDirty, saveDraftToLocal } from './draft.js';
-import { renderAllEditorUI, renderSetupUI, renderTabsUI, selectScoringProfileById, selectWeaponById, switchView } from './editor.js';
+import { renderAllEditorUI, renderSetupUI, renderTabsUI, selectRangeById, selectScoringProfileById, selectWeaponById, switchView } from './editor.js';
 import { closePngModal, downloadPng, exportCompetitionReport, openPngModal, sharePng } from './export.js';
 import { getKeypadTokens, handleBackspace, setIpscTime, stepIpscPenalty, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
 import { renderLogbookView } from './logbook.js';
-import { canvas, renderCanvas, renderCanvasMetaSummary } from './preview.js';
+import { canvas, renderCanvas } from './preview.js';
 import { confirmDeleteSession, refreshSessionsFromDb, saveCurrentSession, startNewSession } from './sessions.js';
 import { renderStatsView } from './statsView.js';
 
 export function bindEvents() {
-  // Hauptnavigation & Home-Screen
+  // Navigation: Logo links oben -> Home-Screen, von dort in die Bereiche
   [
-    ['navBtnHome', 'home'], ['btnHeaderHome', 'home'], ['navBtnActivity', 'editor'], ['navBtnMaster', 'master'],
-    ['navBtnStats', 'stats'], ['navBtnBackup', 'backup'], ['subBtnEditor', 'editor'], ['subBtnLogbook', 'logbook'],
-    ['homeTileActivity', 'editor'], ['homeTileMaster', 'master'], ['homeTileStats', 'stats'], ['homeTileBackup', 'backup']
+    ['btnHeaderHome', 'home'], ['homeTileEditor', 'editor'], ['homeTileLogbook', 'logbook'],
+    ['homeTileMaster', 'master'], ['homeTileStats', 'stats'], ['homeTileBackup', 'backup']
   ].forEach(([id, view]) => document.getElementById(id).addEventListener('click', () => switchView(view)));
   document.getElementById('btnHeaderNewSession').addEventListener('click', startNewSession);
+  document.getElementById('btnLogbookNewSession').addEventListener('click', startNewSession);
 
   document.getElementById('btnSaveSession').addEventListener('click', () => saveCurrentSession(false));
   document.getElementById('btnSaveAsCopy').addEventListener('click', () => saveCurrentSession(true));
@@ -34,7 +34,6 @@ export function bindEvents() {
   // Editor-Tabs
   document.getElementById('tabBtnHits').addEventListener('click', () => { store.activeTab = 'hits'; renderTabsUI(); });
   document.getElementById('tabBtnSetup').addEventListener('click', () => { store.activeTab = 'setup'; renderTabsUI(); });
-  document.getElementById('tabBtnDetails').addEventListener('click', () => { store.activeTab = 'details'; renderTabsUI(); });
   document.getElementById('btnQuickJumpSetup').addEventListener('click', () => { store.activeTab = 'setup'; renderTabsUI(); });
 
   // Vollbild & Export
@@ -124,12 +123,19 @@ export function bindEvents() {
     store.state.distance = e.target.value;
     markDirty(); renderCanvas(); renderSetupUI();
   });
-  document.querySelectorAll('.dist-chip').forEach(btn => {
-    btn.addEventListener('click', () => {
-      store.state.distance = btn.dataset.dist;
-      document.getElementById('inputDistance').value = store.state.distance;
-      markDirty(); renderAllEditorUI();
-    });
+  // Distanz-Schnellauswahl (Chips werden je nach Schießstand neu aufgebaut)
+  document.getElementById('distChips').addEventListener('click', (e) => {
+    const btn = e.target.closest('.dist-chip');
+    if (!btn) return;
+    store.state.distance = btn.dataset.dist;
+    document.getElementById('inputDistance').value = store.state.distance;
+    markDirty(); renderAllEditorUI();
+  });
+
+  // Schießstand (aus den Stammdaten)
+  document.getElementById('selectRange').addEventListener('change', (e) => {
+    if (e.target.value === '__current__') return;
+    selectRangeById(e.target.value);
   });
 
   document.getElementById('inputDate').addEventListener('change', (e) => {
@@ -140,15 +146,6 @@ export function bindEvents() {
     document.getElementById('inputDate').value = store.state.date;
     markDirty(); renderAllEditorUI();
     showToast('Heutiges Datum gesetzt');
-  });
-
-  // Protokoll (Stand, Anschlag, Notizen)
-  [['inputLocation', 'location'], ['inputPosition', 'position'], ['inputNotes', 'notes']].forEach(([id, key]) => {
-    document.getElementById(id).addEventListener('input', (e) => {
-      store.state[key] = e.target.value;
-      markDirty();
-      renderCanvasMetaSummary();
-    });
   });
 
   // Munition (Setup)

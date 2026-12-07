@@ -36,18 +36,14 @@ export function renderCanvasMetaSummary() {
   const box = document.getElementById('canvasMetaSummary');
   const ammoEl = document.getElementById('metaSummaryAmmo');
   const locEl = document.getElementById('metaSummaryLocation');
-  const notesEl = document.getElementById('metaSummaryNotes');
 
   const hasAmmo = Boolean((store.state.ammo || '').trim());
   const hasLoc = Boolean((store.state.location || '').trim());
-  const hasNotes = Boolean((store.state.notes || '').trim());
 
-  box.classList.toggle('hidden', !hasAmmo && !hasLoc && !hasNotes);
+  box.classList.toggle('hidden', !hasAmmo && !hasLoc);
   ammoEl.classList.toggle('hidden', !hasAmmo);
   locEl.classList.toggle('hidden', !hasLoc);
-  notesEl.classList.toggle('hidden', !hasNotes);
 
   if (hasAmmo) ammoEl.querySelector('span').textContent = store.state.ammo.trim();
   if (hasLoc) locEl.querySelector('span').textContent = store.state.location.trim();
-  if (hasNotes) notesEl.textContent = store.state.notes.trim();
 }

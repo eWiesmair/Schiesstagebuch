@@ -27,11 +27,11 @@
   <!-- App-Hauptcontainer -->
   <div class="min-h-screen flex flex-col max-w-7xl mx-auto px-3 sm:px-5 pt-3 pb-8">
 
-    <!-- ================= KOPFZEILE & HAUPTNAVIGATION ================= -->
-    <header class="space-y-3 mb-4">
+    <!-- ================= KOPFZEILE (Logo führt zur Startseite) ================= -->
+    <header class="mb-3">
       <div class="flex items-center justify-between gap-3">
         <!-- App-Titel (führt zum Home-Screen) -->
-        <button id="btnHeaderHome" type="button" class="flex items-center gap-2.5 min-w-0 text-left">
+        <button id="btnHeaderHome" type="button" title="Zur Startseite" aria-label="Zur Startseite" class="flex items-center gap-2.5 min-w-0 text-left">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400/20 to-gold-600/10 border border-gold-500/30 flex items-center justify-center shrink-0">
             <svg class="w-5 h-5 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="9"></circle>
@@ -40,36 +40,13 @@
             </svg>
           </div>
           <div class="min-w-0">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">Schießtagebuch</h1>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate"><span id="headerHomeHint" class="hidden text-gold-400 font-semibold">‹ Home · </span><span id="headerTitle">Schießtagebuch</span></h1>
             <p id="headerDbStatus" class="text-[11px] sm:text-xs text-slate-400 truncate">0 Einträge</p>
           </div>
         </button>
         <div id="headerSummaryBadge" class="hidden px-3 py-2 rounded-xl bg-tactical-850 border border-white/10 text-xs font-bold text-gold-400 shrink-0">0 / 500</div>
       </div>
 
-      <!-- Hauptnavigation -->
-      <nav id="mainNav" class="grid grid-cols-5 p-1 rounded-2xl bg-tactical-900 border border-white/10 gap-1" aria-label="Hauptnavigation">
-        <button id="navBtnHome" type="button" class="nav-main-btn py-2 px-1 rounded-xl text-[11px] sm:text-sm font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 touch-manipulation">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11.5 12 4l9 7.5M5 10v10h5v-6h4v6h5V10" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span class="truncate">Home</span>
-        </button>
-        <button id="navBtnActivity" type="button" class="nav-main-btn py-2 px-1 rounded-xl text-[11px] sm:text-sm font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 touch-manipulation">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
-          <span class="truncate">Aktivität</span>
-        </button>
-        <button id="navBtnMaster" type="button" class="nav-main-btn py-2 px-1 rounded-xl text-[11px] sm:text-sm font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 touch-manipulation">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round"/></svg>
-          <span class="truncate">Stammdaten</span>
-        </button>
-        <button id="navBtnStats" type="button" class="nav-main-btn py-2 px-1 rounded-xl text-[11px] sm:text-sm font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 touch-manipulation">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 16l4-5 4 3 5-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span class="truncate">Analyse</span>
-        </button>
-        <button id="navBtnBackup" type="button" class="nav-main-btn py-2 px-1 rounded-xl text-[11px] sm:text-sm font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 touch-manipulation">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0" stroke-linecap="round"/></svg>
-          <span class="truncate">Daten</span>
-        </button>
-      </nav>
     </header>
 
     <!-- Backup-Erinnerung (erscheint nur, wenn ein Backup fällig ist) -->
@@ -85,66 +62,50 @@
     <!-- =================================================================== -->
     <!-- HOME-SCREEN                                                         -->
     <!-- =================================================================== -->
-    <main id="viewHome" class="hidden space-y-4">
+    <main id="viewHome" class="hidden space-y-3">
       <div class="grid grid-cols-2 gap-3">
-        <button id="homeTileActivity" type="button" class="home-tile group text-left rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 p-3.5 sm:p-5 transition active:scale-[0.99] touch-manipulation flex flex-col gap-2.5 min-h-[170px] sm:min-h-[180px]">
+        <button id="homeTileEditor" type="button" class="home-tile group text-left rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 p-3.5 sm:p-5 transition active:scale-[0.99] touch-manipulation flex flex-col gap-2.5 min-h-[150px] sm:min-h-[170px]">
           <div class="flex items-center justify-between gap-3">
             <div class="w-11 h-11 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div>
             <span class="text-slate-500 group-hover:text-gold-400 text-xl">›</span>
           </div>
           <div>
-            <div class="text-base sm:text-lg font-bold text-white">Aktivität</div>
-            <div class="text-[11px] sm:text-xs text-slate-400">Training oder Bewerb erfassen, Tagebuch</div>
+            <div class="text-base sm:text-lg font-bold text-white">Erfassen</div>
+            <div class="text-[11px] sm:text-xs text-slate-400">Training oder Bewerb erfassen</div>
           </div>
-          <div id="homeActivityInfo" class="mt-auto text-[11px] sm:text-xs font-semibold text-gold-300"></div>
+          <div id="homeEditorInfo" class="mt-auto text-[11px] sm:text-xs font-semibold text-gold-300"></div>
         </button>
-        <button id="homeTileMaster" type="button" class="home-tile group text-left rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 p-3.5 sm:p-5 transition active:scale-[0.99] touch-manipulation flex flex-col gap-2.5 min-h-[170px] sm:min-h-[180px]">
+        <button id="homeTileLogbook" type="button" class="home-tile group text-left rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 p-3.5 sm:p-5 transition active:scale-[0.99] touch-manipulation flex flex-col gap-2.5 min-h-[150px] sm:min-h-[170px]">
           <div class="flex items-center justify-between gap-3">
-            <div class="w-11 h-11 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round"/></svg></div>
+            <div class="w-11 h-11 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 7h8M8 11h6" stroke-linecap="round"/></svg></div>
             <span class="text-slate-500 group-hover:text-gold-400 text-xl">›</span>
           </div>
           <div>
-            <div class="text-base sm:text-lg font-bold text-white">Stammdaten</div>
-            <div class="text-[11px] sm:text-xs text-slate-400">Waffen, Munition, Wertungsmodi</div>
+            <div class="text-base sm:text-lg font-bold text-white">Tagebuch</div>
+            <div class="text-[11px] sm:text-xs text-slate-400">Alle Einträge ansehen, öffnen, exportieren</div>
           </div>
-          <div id="homeMasterInfo" class="mt-auto text-[11px] sm:text-xs font-semibold text-gold-300"></div>
+          <div id="homeLogbookInfo" class="mt-auto text-[11px] sm:text-xs font-semibold text-gold-300"></div>
         </button>
-        <button id="homeTileStats" type="button" class="home-tile group text-left rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 p-3.5 sm:p-5 transition active:scale-[0.99] touch-manipulation flex flex-col gap-2.5 min-h-[170px] sm:min-h-[180px]">
-          <div class="flex items-center justify-between gap-3">
-            <div class="w-11 h-11 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 16l4-5 4 3 5-7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <span class="text-slate-500 group-hover:text-gold-400 text-xl">›</span>
-          </div>
-          <div>
-            <div class="text-base sm:text-lg font-bold text-white">Analyse</div>
-            <div class="text-[11px] sm:text-xs text-slate-400">Verlauf, Entwicklung, Waffen-Übersicht</div>
-          </div>
-          <div id="homeStatsInfo" class="mt-auto text-[11px] sm:text-xs font-semibold text-gold-300"></div>
+      </div>
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+        <button id="homeTileMaster" type="button" class="home-tile group text-left rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 p-3 sm:p-4 transition active:scale-[0.99] touch-manipulation flex flex-col gap-2 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round"/></svg></div>
+          <div class="text-sm sm:text-base font-bold text-white truncate">Stammdaten</div>
+          <div id="homeMasterInfo" class="mt-auto text-[10px] sm:text-xs font-semibold text-gold-300 leading-snug break-words"></div>
         </button>
-        <button id="homeTileBackup" type="button" class="home-tile group text-left rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 p-3.5 sm:p-5 transition active:scale-[0.99] touch-manipulation flex flex-col gap-2.5 min-h-[170px] sm:min-h-[180px]">
-          <div class="flex items-center justify-between gap-3">
-            <div class="w-11 h-11 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0" stroke-linecap="round"/></svg></div>
-            <span class="text-slate-500 group-hover:text-gold-400 text-xl">›</span>
-          </div>
-          <div>
-            <div class="text-base sm:text-lg font-bold text-white">Daten</div>
-            <div class="text-[11px] sm:text-xs text-slate-400">Backup, Import, CSV, Speicherort</div>
-          </div>
-          <div id="homeBackupInfo" class="mt-auto text-[11px] sm:text-xs font-semibold text-gold-300"></div>
+        <button id="homeTileStats" type="button" class="home-tile group text-left rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 p-3 sm:p-4 transition active:scale-[0.99] touch-manipulation flex flex-col gap-2 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 16l4-5 4 3 5-7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="text-sm sm:text-base font-bold text-white truncate">Analyse</div>
+          <div id="homeStatsInfo" class="mt-auto text-[10px] sm:text-xs font-semibold text-gold-300 leading-snug break-words"></div>
+        </button>
+        <button id="homeTileBackup" type="button" class="home-tile group text-left rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 p-3 sm:p-4 transition active:scale-[0.99] touch-manipulation flex flex-col gap-2 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0" stroke-linecap="round"/></svg></div>
+          <div class="text-sm sm:text-base font-bold text-white truncate">Daten</div>
+          <div id="homeBackupInfo" class="mt-auto text-[10px] sm:text-xs font-semibold text-gold-300 leading-snug break-words"></div>
         </button>
       </div>
     </main>
 
-    <!-- Unternavigation im Bereich "Aktivität" -->
-    <div id="activitySubnav" class="hidden mb-3 flex items-center justify-between gap-2">
-      <div class="inline-flex p-1 rounded-xl bg-tactical-900 border border-white/10 gap-1">
-        <button id="subBtnEditor" type="button" class="activity-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Erfassen</button>
-        <button id="subBtnLogbook" type="button" class="activity-sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">Tagebuch <span id="navBadgeCount" class="px-1.5 py-0.5 rounded-md bg-white/10 text-[10px] font-bold">0</span></button>
-      </div>
-      <button id="btnHeaderNewSession" type="button" class="px-3 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-xs font-bold text-gold-300 flex items-center gap-1.5 transition active:scale-95 touch-manipulation">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
-        <span>Neue Aktivität</span>
-      </button>
-    </div>
 
     <!-- =================================================================== -->
     <!-- ANSICHT 1: ERFASSEN & GRAFIK-GENERATOR                              -->
@@ -158,6 +119,10 @@
           <span id="sessionStatusText">Neue Aktivität</span>
         </div>
         <div class="flex items-center gap-2 shrink-0">
+          <button id="btnHeaderNewSession" type="button" title="Neue Aktivität starten (Einstellungen bleiben, Treffer werden geleert)" class="px-3 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-xs font-bold text-gold-300 flex items-center gap-1.5 transition active:scale-95 touch-manipulation">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+            <span>Neu</span>
+          </button>
           <button
             id="btnSaveAsCopy"
             type="button"
@@ -233,13 +198,12 @@
             </button>
           </div>
 
-          <!-- Notiz-Vorschau unter dem Canvas (wenn Munition/Stand/Notiz gepflegt) -->
+          <!-- Kurzinfo unter dem Canvas (wenn Munition/Stand gepflegt) -->
           <div id="canvasMetaSummary" class="hidden rounded-xl bg-tactical-900/90 border border-white/10 px-3.5 py-2.5 text-xs space-y-1">
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-300">
               <span id="metaSummaryAmmo" class="hidden"><strong class="text-gold-400">Munition:</strong> <span></span></span>
               <span id="metaSummaryLocation" class="hidden"><strong class="text-gold-400">Stand:</strong> <span></span></span>
             </div>
-            <p id="metaSummaryNotes" class="hidden text-slate-400 whitespace-pre-line"></p>
           </div>
 
           <!-- Desktop-Tastatur- & Statistik-Zeile -->
@@ -249,11 +213,11 @@
           </div>
         </section>
 
-        <!-- Rechte/Untere Spalte: Bedienung per Tabs (Treffer / Setup / Details) -->
+        <!-- Rechte/Untere Spalte: Bedienung per Tabs (Treffer / Setup) -->
         <section class="lg:col-span-5 space-y-3">
 
           <!-- Tab-Navigation -->
-          <div class="grid grid-cols-3 p-1 rounded-2xl bg-tactical-900 border border-white/10 gap-1">
+          <div class="grid grid-cols-2 p-1 rounded-2xl bg-tactical-900 border border-white/10 gap-1">
             <button id="tabBtnHits" type="button" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 touch-manipulation">
               <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
@@ -269,15 +233,6 @@
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
               </svg>
               <span>Setup</span>
-            </button>
-            <button id="tabBtnDetails" type="button" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 touch-manipulation">
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <polyline points="14 2 14 8 20 8"/>
-                <line x1="16" y1="13" x2="8" y2="13"/>
-                <line x1="16" y1="17" x2="8" y2="17"/>
-              </svg>
-              <span>Protokoll</span>
             </button>
           </div>
 
@@ -360,7 +315,7 @@
 
             <!-- Karte 1: Art & Datum (+ Bewerbsdaten) -->
             <div class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-3.5">
-              <div class="text-xs font-bold uppercase tracking-wider text-gold-400">Art & Datum</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-gold-400">Art, Datum & Stand</div>
               <div class="grid grid-cols-2 gap-2">
                 <button type="button" data-session-type="training" class="session-type-btn p-3 rounded-xl border text-left transition active:scale-95 touch-manipulation">
                   <div class="text-sm font-bold">Training</div>
@@ -378,6 +333,18 @@
                   <button id="btnDateToday" type="button" class="text-xs font-semibold text-gold-400 hover:text-gold-300 px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20 transition active:scale-95">Heute</button>
                 </div>
                 <input id="inputDate" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white [color-scheme:dark]" />
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <label for="selectRange" class="text-xs font-bold uppercase tracking-wider text-slate-400">Schießstand</label>
+                  <button type="button" data-goto-master="ranges" class="goto-master-btn text-xs font-semibold text-gold-400 hover:text-gold-300 px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20 transition active:scale-95">Stammdaten</button>
+                </div>
+                <select id="selectRange" class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white"></select>
+                <div id="rangeInfo" class="hidden flex items-center justify-between gap-2">
+                  <p id="rangeInfoText" class="min-w-0 text-[11px] text-slate-400 break-words"></p>
+                  <a id="rangeInfoRoute" href="#" target="_blank" rel="noopener noreferrer" class="hidden shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20">Route ↗</a>
+                </div>
               </div>
 
               <!-- Bewerbsdaten (nur bei "Bewerb") -->
@@ -442,14 +409,8 @@
               <div id="distanceWrap" class="space-y-2">
                 <label for="inputDistance" class="text-xs font-bold uppercase tracking-wider text-slate-400">Distanz</label>
                 <input id="inputDistance" type="text" placeholder="z. B. 25m" class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
-                <div class="grid grid-cols-6 gap-1.5">
-                  <button type="button" data-dist="10m" class="dist-chip py-2 rounded-xl border text-xs font-semibold transition active:scale-95 touch-manipulation">10m</button>
-                  <button type="button" data-dist="15m" class="dist-chip py-2 rounded-xl border text-xs font-semibold transition active:scale-95 touch-manipulation">15m</button>
-                  <button type="button" data-dist="25m" class="dist-chip py-2 rounded-xl border text-xs font-semibold transition active:scale-95 touch-manipulation">25m</button>
-                  <button type="button" data-dist="50m" class="dist-chip py-2 rounded-xl border text-xs font-semibold transition active:scale-95 touch-manipulation">50m</button>
-                  <button type="button" data-dist="100m" class="dist-chip py-2 rounded-xl border text-xs font-semibold transition active:scale-95 touch-manipulation">100m</button>
-                  <button type="button" data-dist="200m" class="dist-chip py-2 rounded-xl border text-xs font-semibold transition active:scale-95 touch-manipulation">200m</button>
-                </div>
+                <div id="distChips" class="grid grid-cols-6 gap-1.5"></div>
+                <p id="distChipsHint" class="hidden text-[11px] text-slate-500"></p>
               </div>
 
               <div class="space-y-2">
@@ -495,60 +456,6 @@
             </div>
           </div>
 
-          <!-- ================= TAB 3: PROTOKOLL (STAND, ANSCHLAG, NOTIZEN) ================= -->
-          <div id="panelDetails" class="hidden space-y-3.5">
-
-            <div class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-4">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Protokoll</span>
-                <span class="text-[11px] text-slate-400">Nicht auf der PNG-Grafik</span>
-              </div>
-
-              <!-- Schießstand / Ort -->
-              <div class="space-y-1.5">
-                <label for="inputLocation" class="text-xs font-bold uppercase tracking-wider text-slate-400">Schießstand / Ort</label>
-                <input
-                  id="inputLocation"
-                  type="text"
-                  list="locationDatalist"
-                  placeholder="z. B. Schießstand Verein, 100m Stand 3"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"
-                />
-                <datalist id="locationDatalist"></datalist>
-              </div>
-
-              <!-- Anschlag / Position -->
-              <div class="space-y-1.5">
-                <label for="inputPosition" class="text-xs font-bold uppercase tracking-wider text-slate-400">Anschlag / Bedingungen</label>
-                <input
-                  id="inputPosition"
-                  type="text"
-                  placeholder="z. B. Stehend frei, Zweibein/Sandsack, Wind 3 m/s"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"
-                />
-              </div>
-
-              <!-- Notizen -->
-              <div class="space-y-1.5">
-                <label for="inputNotes" class="text-xs font-bold uppercase tracking-wider text-slate-400">Notizen (Trefferbild, Klicks, Technik)</label>
-                <textarea
-                  id="inputNotes"
-                  rows="5"
-                  placeholder="z. B. Abzugsverhalten, Klick-Verstellung (+0.2 MIL hoch), Störungen, Reinigung..."
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-500 resize-y"
-                ></textarea>
-              </div>
-            </div>
-
-            <!-- Metadaten-Box für gespeicherten Eintrag -->
-            <div id="entryMetaCard" class="hidden rounded-2xl bg-tactical-900 border border-white/10 p-4 text-xs text-slate-400 space-y-1.5">
-              <div class="font-bold uppercase tracking-wider text-slate-300">Eintrags-Metadaten</div>
-              <div class="flex justify-between"><span>Eintrags-ID:</span><span id="metaEntryId" class="font-mono text-slate-300"></span></div>
-              <div class="flex justify-between"><span>Erstellt:</span><span id="metaEntryCreated" class="text-slate-300"></span></div>
-              <div class="flex justify-between"><span>Zuletzt geändert:</span><span id="metaEntryUpdated" class="text-slate-300"></span></div>
-            </div>
-          </div>
-
         </section>
       </div>
     </main>
@@ -558,6 +465,14 @@
     <!-- =================================================================== -->
     <main id="viewLogbook" class="hidden space-y-4">
 
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-base sm:text-lg font-bold text-white">Tagebuch</h2>
+        <button id="btnLogbookNewSession" type="button" class="px-3 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-xs font-bold text-gold-300 flex items-center gap-1.5 transition active:scale-95 touch-manipulation">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+          <span>Neue Aktivität</span>
+        </button>
+      </div>
+
       <!-- Filter- & Suchleiste -->
       <div class="rounded-2xl bg-tactical-900 border border-white/10 p-3.5 space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
@@ -566,7 +481,7 @@
             <input
               id="filterSearch"
               type="search"
-              placeholder="Suche nach Waffe, Munition, Stand, Notiz..."
+              placeholder="Suche nach Waffe, Munition, Stand, Bewerb..."
               class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-500"
             />
             <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -775,10 +690,10 @@
     </main>
 
     <!-- =================================================================== -->
-    <!-- STAMMDATEN: WAFFEN, MUNITION, WERTUNGSMODI                          -->
+    <!-- STAMMDATEN: WAFFEN, MUNITION, SCHIESSSTÄNDE, WERTUNGSMODI          -->
     <!-- =================================================================== -->
     <main id="viewMaster" class="hidden space-y-4">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
 
         <!-- Waffen -->
         <section id="masterWeapons" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
@@ -876,6 +791,69 @@
                 <datalist id="bulletTypeDatalist"></datalist>
               </div>
           <div id="ammoList" class="space-y-2"></div>
+        </section>
+
+        <!-- Schießstände -->
+        <section id="masterRanges" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">Schießstände</h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">Adresse, Kontakt, Öffnungszeiten und Distanzen – mit Navigation über Google Maps.</p>
+            </div>
+            <button id="btnNewRange" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">+ Neuer Stand</button>
+          </div>
+          <div id="rangeForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
+            <div id="rangeFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neuer Schießstand</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="col-span-2 space-y-1 min-w-0">
+                <label for="rangeFormName" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Name *</label>
+                <input id="rangeFormName" type="text" maxlength="120" autocomplete="off" placeholder="z. B. SV Musterdorf – Stand 1" class="range-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="col-span-2 space-y-1 min-w-0">
+                <label for="rangeFormStreet" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Straße & Nr.</label>
+                <input id="rangeFormStreet" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Schützenweg 5" class="range-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="rangeFormZip" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">PLZ</label>
+                <input id="rangeFormZip" type="text" maxlength="12" autocomplete="off" inputmode="numeric" placeholder="z. B. 4020" class="range-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="rangeFormCity" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Ort</label>
+                <input id="rangeFormCity" type="text" maxlength="80" autocomplete="off" placeholder="z. B. Linz" class="range-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="col-span-2 space-y-1 min-w-0">
+                <label for="rangeFormCountry" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Land</label>
+                <input id="rangeFormCountry" type="text" maxlength="60" autocomplete="off" placeholder="z. B. Österreich" class="range-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="col-span-2 space-y-1 min-w-0">
+                <label for="rangeFormHomepage" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Homepage</label>
+                <input id="rangeFormHomepage" type="text" maxlength="200" autocomplete="off" inputmode="url" placeholder="z. B. www.verein.at" class="range-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="rangeFormPhone" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Telefon</label>
+                <input id="rangeFormPhone" type="text" maxlength="40" autocomplete="off" inputmode="tel" placeholder="z. B. +43 732 123456" class="range-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="rangeFormEmail" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">E-Mail</label>
+                <input id="rangeFormEmail" type="text" maxlength="120" autocomplete="off" inputmode="email" placeholder="z. B. info@verein.at" class="range-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="col-span-2 space-y-1 min-w-0">
+                <label for="rangeFormDistances" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Verfügbare Distanzen</label>
+                <input id="rangeFormDistances" type="text" maxlength="120" autocomplete="off" placeholder="z. B. 25m, 50m, 100m" class="range-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="col-span-2 space-y-1 min-w-0">
+                <label for="rangeFormOpeningHours" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Öffnungszeiten</label>
+                <textarea id="rangeFormOpeningHours" rows="3" maxlength="300" placeholder="z. B. Mi 17–21 Uhr&#10;Sa 9–13 Uhr" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500 resize-y"></textarea>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500">Die Distanzen erscheinen bei Auswahl des Stands im Setup als Schnellauswahl.</p>
+            <div id="rangeFormError" class="hidden text-xs font-semibold text-red-300"></div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnRangeFormCancel" type="button" class="py-2 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs sm:text-sm font-semibold text-slate-200 transition active:scale-95">Abbrechen</button>
+              <button id="btnRangeFormSave" type="button" class="py-2 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-xs sm:text-sm font-bold text-slate-950 transition active:scale-95">Speichern</button>
+            </div>
+          </div>
+          <div id="rangeList" class="space-y-2"></div>
         </section>
 
         <!-- Wertungsmodi -->
@@ -986,7 +964,11 @@
               <div class="text-slate-400">Munitions-Datensätze</div>
               <div id="backupCountAmmo" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
             </div>
-            <div class="col-span-2 p-3 rounded-xl bg-tactical-950 border border-white/10">
+            <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
+              <div class="text-slate-400">Schießstände</div>
+              <div id="backupCountRanges" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
               <div class="text-slate-400">Letztes JSON-Backup</div>
               <div id="backupLastExport" class="text-sm font-semibold text-slate-200 mt-1">Noch keines</div>
             </div>

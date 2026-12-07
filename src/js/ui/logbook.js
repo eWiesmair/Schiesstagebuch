@@ -59,7 +59,7 @@ export function renderLogbookView() {
     if (fMode && s.scoringMode !== fMode) return false;
     if (fType && getSessionType(s) !== fType) return false;
     if (query) {
-      const hay = [s.weaponName, s.distance, s.ammo, s.location, s.position, s.notes, s.date, formatShortDate(s.date), getSessionTypeLabel(s), s.competitionName, s.competitionReport]
+      const hay = [s.weaponName, s.distance, s.ammo, s.location, s.date, formatShortDate(s.date), getSessionTypeLabel(s), s.competitionName, s.competitionReport]
         .join(' ').toLowerCase();
       if (!hay.includes(query)) return false;
     }
@@ -111,7 +111,6 @@ export function renderLogbookView() {
     const metaBits = [];
     if (s.ammo) metaBits.push(`<span class="text-slate-300">${escapeHtml(s.ammo)}</span>`);
     if (s.location) metaBits.push(`<span>${escapeHtml(s.location)}</span>`);
-    if (s.position) metaBits.push(`<span>${escapeHtml(s.position)}</span>`);
 
     card.innerHTML = `
       <div class="flex items-start gap-3 min-w-0 flex-1 cursor-pointer log-open-trigger">
@@ -131,7 +130,6 @@ export function renderLogbookView() {
 
           ${isCompetition && (competitionName || placementText) ? `<div class="text-xs font-semibold text-gold-300">${escapeHtml([competitionName, placementText].filter(Boolean).join(' • '))}</div>` : ''}
           ${metaBits.length > 0 ? `<div class="text-xs text-slate-400 flex flex-wrap gap-x-2.5 gap-y-0.5">${metaBits.join(' • ')}</div>` : ''}
-          ${s.notes ? `<p class="text-xs text-slate-400 line-clamp-1">${escapeHtml(s.notes)}</p>` : ''}
         </div>
       </div>
 

@@ -6,6 +6,7 @@ import {
   sanitizeScoringProfileList, sanitizeWeaponList
 } from './core/masterdata.js';
 import { cloneSessionToEditor, createNewEditorState } from './core/model.js';
+import { sanitizeRangeList } from './core/ranges.js';
 import { store } from './store.js';
 import { showToast } from './ui/dialogs.js';
 import { loadDraftFromLocal } from './ui/draft.js';
@@ -25,6 +26,7 @@ export async function init() {
     await openDatabase();
     store.customWeapons = sanitizeWeaponList(await dbGetMeta('customWeapons', []));
     store.customAmmo = sanitizeAmmoList(await dbGetMeta('customAmmo', []));
+    store.customRanges = sanitizeRangeList(await dbGetMeta('customRanges', []));
     store.lastBackupAt = await dbGetMeta('lastBackupAt', null);
     store.afterSaveOffer = await dbGetMeta('afterSaveOffer', true);
     await refreshSessionsFromDb();

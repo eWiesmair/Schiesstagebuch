@@ -9,7 +9,7 @@ import { computeStatistics, getCurrentRounds } from './stats.js';
 
 export const BACKUP_SCHEMA_VERSION = 1;
 
-export function buildBackupObject({ customWeapons, customAmmo, scoringProfiles = [], sessions }, now = new Date()) {
+export function buildBackupObject({ customWeapons, customAmmo, scoringProfiles = [], customRanges = [], sessions }, now = new Date()) {
   return {
     app: 'SchiessTagebuch',
     schemaVersion: BACKUP_SCHEMA_VERSION,
@@ -18,6 +18,7 @@ export function buildBackupObject({ customWeapons, customAmmo, scoringProfiles =
     customWeapons,
     customAmmo,
     scoringProfiles,
+    customRanges,
     sessions
   };
 }
@@ -100,7 +101,7 @@ function csvEscape(value) {
 const CSV_BASE_HEADER = [
   'Datum', 'Art', 'Waffe', 'Distanz', 'Modus', 'Faktor',
   'Gesamt', 'Maximum', 'Schuesse', 'Innenzehner_X',
-  'Schnitt_Serie', 'Schnitt_Schuss', 'Munition', 'Stand', 'Anschlag', 'Notizen',
+  'Schnitt_Serie', 'Schnitt_Schuss', 'Munition', 'Stand',
   'Runden_bzw_Ziele', 'Schuss_pro_Runde_bzw_Papierziel', 'Stahlziele', 'Hoechstwert',
   'Bewerb', 'Platz', 'Teilnehmer', 'Bewerbsbericht',
   'IPSC_Zeit_s', 'IPSC_No_Shoots', 'IPSC_Verfahrensfehler', 'IPSC_Strafpunkte', 'IPSC_Hit_Factor'
@@ -127,7 +128,7 @@ export function buildCsv(sessions) {
       ed.scoringMode === 'ipsc' ? ed.ipscFactor : '',
       st.totalScore, st.maxTotal, st.totalShots, st.xCount,
       formatGermanDecimal(st.avgPerSeriesExact), formatGermanDecimal(st.avgPerShotExact),
-      ed.ammo, ed.location, ed.position, ed.notes,
+      ed.ammo, ed.location,
       ed.roundsCount, ed.shotsPerRound, ed.scoringMode === 'ipsc' ? ed.steelTargets : '', ed.scoringMode === 'ipsc' ? '' : getRingMax(ed),
       getCompetitionName(ed), isCompetition(ed) ? ed.placement : '', isCompetition(ed) ? ed.participants : '',
       isCompetition(ed) ? ed.competitionReport : '',
