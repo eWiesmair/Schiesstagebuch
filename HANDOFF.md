@@ -1,43 +1,44 @@
 # HANDOFF
-- **Datum:** 2026-12-07 | **Branch/Tag:** `ccr-f6156fba-xxupsn` (Commit `faf1e3f`, PR #5 → `main`, offen, CI grün, mergebar) | **Status:** `stabil`
+- **Datum:** 2026-12-07 | **Branch/Tag:** `ccr-f6156fba-xxupsn` (PR #5 und #6 in `main` gemergt, `main` = `24b8c11`) | **Status:** `stabil`
 
 ## Aktueller Stand
-- Single-File-App `Schiesstagebuch.html`, erzeugt aus `src/` via `npm run build`; Lint, 128 Tests, `npm run check` grün.
-- Setup: Munition nur im Kaliber der gewählten Waffe (normalisiert, 9mm = 9×19); Waffenwechsel entfernt unpassende Stammdaten-Munition; ohne Waffe/Kaliber alle Munition (nach Kaliber gruppiert).
-- Stammdaten: Waffen nach Waffenart gruppiert (Pistole, AR-Gewehr, Präzisionsgewehr), ebenso Waffen-Select im Setup (optgroups).
-- Protokoll-Tab entfernt inkl. Anschlag (`position`), Notizen (`notes`), Eintrags-Metadaten-Karte, CSV-Spalten, Tagebuch-/Suchanzeige, Bericht-Meta, Notiz unter Vorschau.
-- Neue Stammdaten „Schießstände“ (Meta-Key `customRanges`): Name, Straße, PLZ, Ort, Land, Homepage, Telefon, E-Mail, Öffnungszeiten, Distanzen; Links Navigation (Google-Maps-Route), Homepage, tel:, mailto:. In JSON-Backup und Import (Zusammenführen) enthalten; Zähler in „Daten“.
-- Setup-Karte „Art, Datum & Stand“: Schießstand-Select, Adresse + „Route ↗“; Distanz-Chips = Distanzen des Stands, sonst Standard (10/15/25/50/100/200m).
-- Hauptnavigation und Unterleiste „Erfassen | Tagebuch“ entfernt; Logo links oben → Home, Kopf zeigt „‹ Home · Bereich“. „+ Neu“ in Editor-Statuszeile, „+ Neue Aktivität“ im Tagebuch-Kopf.
-- Home: große Kacheln Erfassen, Tagebuch; kompakt Stammdaten, Analyse, Daten (Backup fällig → „⚠ Backup fällig“).
-- Per Playwright (390×844, 1400×900) verifiziert: Anlage Stammdaten, Munitionsfilter, Stand-Auswahl, Chips, Speichern, Tagebuch, JSON-Import mit Ständen; keine Konsolenfehler.
+- Single-File-App `Schiesstagebuch.html`, erzeugt aus `src/` via `npm run build`; Lint, 132 Tests, `npm run check` grün; CI grün.
+- Setup: Munition nur im Kaliber der gewählten Waffe (normalisiert, 9mm = 9×19); Waffenwechsel entfernt unpassende Stammdaten-Munition; ohne Waffe/Kaliber alle Munition.
+- Stammdaten: Waffen nach Waffenart gruppiert (auch Waffen-Select im Setup).
+- Protokoll-Tab entfernt inkl. Anschlag (`position`), Notizen (`notes`), Eintrags-Metadaten, CSV-Spalten.
+- Schießstände (Meta-Key `customRanges`, in JSON-Backup/Import):
+  - Felder: Name, Straße, PLZ, Ort, Land (Select: AT + Nachbarländer, Standard Österreich), Homepage, Telefon, E-Mail (untereinander, volle Breite).
+  - Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC; IPSC nur Info.
+  - Öffnungszeiten: Checkbox Mo–So + Von/Bis (`type="time"`), Felder erst nach Anhaken aktiv, Übernahme der Zeiten vom vorigen angehakten Tag, Prüfung Bis > Von, Hinweisfeld `openingNote`.
+  - Liste: Adresse, Distanzen, Öffnungszeiten zusammengefasst („Mo–Fr 09:00–18:00“), Links Navigation (Google-Maps-Route), Homepage, tel:, mailto:.
+- Setup „Art, Datum & Stand“: Stand-Select mit Adresse + „Route ↗“; Distanz-Chips = Meter-Distanzen des Stands, sonst Standard (10/15/25/50/100/200m).
+- Navigation nur über Logo → Home („‹ Home · Bereich“); Home: Erfassen/Tagebuch groß, Stammdaten/Analyse/Daten kompakt.
+- Per Playwright (390×844, de-AT) verifiziert: Stand anlegen/bearbeiten, Fehlerfall Bis < Von, Liste, Chips im Setup; keine Konsolenfehler.
 
 ## Relevante Dateien
-- `src/js/core/ranges.js`: NEU – sanitize/Liste, Homepage-/Distanz-Normalisierung, Adresse, `buildMapsRouteUrl`, `phoneHref`.
-- `src/js/core/masterdata.js`: `groupWeaponsByType`, `sortAmmo`, `getAmmoForWeapon` (reine Filterlogik).
-- `src/js/core/model.js`: `position`/`notes` aus `cloneSessionToEditor` entfernt; `location` = Name des Stands.
-- `src/js/core/backup.js`: `customRanges` im Backup-Objekt; CSV ohne Anschlag/Notizen.
-- `src/js/ui/editor.js`: `switchView` ohne Nav, `selectRangeById`, Range-Select, Distanz-Chips, Waffen-optgroups; `renderDetailsUI` entfernt.
-- `src/js/ui/ammo.js`: gefilterte Munitionsauswahl, `clearMismatchedAmmo`.
-- `src/js/ui/master.js`: Waffengruppen, Schießstand-Liste/-Formular, `groupHeading`, `createMasterRow({ details })`.
-- `src/js/ui/events.js`, `home.js`, `preview.js`, `backup.js`, `sessions.js`, `main.js`, `store.js` (`customRanges`, `rangeEditId`).
-- `src/index.html`: Kopf, Home, Editor-Tabs (2), Setup, Stammdaten-Abschnitt `masterRanges`, `distChips`.
-- `tests/ranges.test.js` NEU; `tests/masterdata.test.js` (Gruppen, Munitionsfilter); `model`/`backup`/`storage`-Tests angepasst.
-- `README.md`: Funktionen/Struktur aktualisiert.
+- `src/js/core/ranges.js`: `RANGE_DISTANCE_OPTIONS`, `RANGE_COUNTRIES`, `WEEKDAYS`, `sanitizeRange`, `sanitizeDistances`, `sanitizeCountry`, `normalizeTime`, `sanitizeOpeningHours`, `formatOpeningHours`, `getRangeMeterDistances`, `buildMapsRouteUrl`.
+- `src/js/ui/master.js`: `buildRangeFormControls` (Länder, Distanz-Checkboxen, Wochentag-Zeilen dynamisch), Formular lesen/füllen, Validierung, Listen-Details.
+- `src/js/ui/editor.js`: Stand-Select, Distanz-Chips über `getRangeMeterDistances`.
+- `src/index.html`: Formular-Container `rangeFormCountry` (select), `rangeFormDistances`, `rangeFormHours`, `rangeFormOpeningNote`.
+- `src/js/core/masterdata.js`: `groupWeaponsByType`, `sortAmmo`, `getAmmoForWeapon`.
+- `tests/ranges.test.js`: Länder, Distanzen, Uhrzeiten, Öffnungszeiten-Format; `tests/masterdata.test.js`: Waffengruppen, Munitionsfilter.
+- `README.md`: Funktionen aktualisiert.
 
 ## Entscheidungen & verworfene Ansätze
-- Session speichert Stand nur als Namen (`location`), Zuordnung per Name wie bei Waffen – keine `rangeId` (abwärtskompatibel).
-- Stand/Waffe/Munition aus alten Einträgen ohne Stammdaten-Treffer: Option „(nicht in den Stammdaten)“ bzw. „(passt nicht zur Waffe)“ + Warnung statt stillem Löschen.
-- Homepage nur http(s); andere Schemata verworfen. Maps-Link: `google.com/maps/dir/?api=1&destination=` (Adresse, sonst Name + Ort, sonst Name).
-- Anschlag/Notizen „restlos“ entfernt (Nutzerentscheidung); Alternative „Notizen ins Setup“ verworfen.
-- Home-Layout „2 groß + 3 kompakt“ gewählt; 2-spaltig gleich groß und 3-spaltig kompakt verworfen.
-- Munitionsfilter in Core verlagert (testbar), UI ruft nur noch auf.
+- Datenmodell Stand: `openingHours` = `{ mo: { from, to }, … }` nur geöffnete Tage, Zeiten optional; ein Zeitraum pro Tag (zwei Zeiträume verworfen).
+- Alte Freitext-Öffnungszeiten, Distanzen außerhalb der Auswahl verworfen; unbekanntes Land → Österreich (Datenverlust vom Nutzer freigegeben).
+- IPSC am Stand nur Info; Filterung der Wertungsmodi nach Stand verworfen.
+- Session speichert Stand nur als Namen (`location`), Zuordnung per Name (keine `rangeId`).
+- Länderliste „AT + Nachbarländer“ gewählt; D-A-CH und ganz Europa verworfen.
+- Formular-Steuerelemente aus Core-Konstanten generiert (eine Quelle für Werte).
+- Merges per Merge-Commit (wie bisherige PRs).
 
 ## Offene Punkte & bekannte Bugs
-- Alte Einträge verlieren `notes`/`position` erst beim erneuten Speichern bzw. Import (danach endgültig).
+- Bestehende Schießstände müssen Öffnungszeiten/Distanzen/Land neu gepflegt werden.
+- Alte Einträge verlieren `notes`/`position` beim erneuten Speichern bzw. Import.
 - Escape schließt Schießstand-Formular nicht (nur Munitionsformular).
+- Uhrzeitfelder folgen der Systemsprache (englische Geräte zeigen AM/PM, Feld dann knapp).
 - Keine automatisierten UI-/E2E-Tests im Repo (Playwright nur manuell in Sitzung).
-- PR #5 noch nicht gemergt; GitHub Pages zeigt alten Stand.
 
 ## Nächster Schritt
-- PR #5 mergen (Nutzer), danach GitHub Pages am Handy prüfen (Home, Setup-Stand, Route in Maps-App).
+- Auf GitHub Pages am Handy prüfen: Stand anlegen (Uhrzeit-Auswahl, Checkboxen), Route in Maps-App, Setup-Distanzen; bestehende Stände neu pflegen.
