@@ -2,12 +2,13 @@
 import { formatDateTime, formatShortDate } from '../core/format.js';
 import { getSessionSummary } from '../core/session.js';
 import {
-  applyProfileToState, applyWeaponToState, describeProfile, findProfileForState, findWeaponByName,
+  applyProfileToState, applyWeaponToState, countHits, describeProfile, findProfileForState, findWeaponByName,
   getWeaponCaliber, weaponTypeLabel
 } from '../core/masterdata.js';
 import { store } from '../store.js';
 import { renderAmmoPresetsUI } from './ammo.js';
 import { renderBackupView } from './backup.js';
+import { openConfirm } from './dialogs.js';
 import { renderDisciplineUI } from './discipline.js';
 import { markDirty } from './draft.js';
 import { renderKeypadUI, renderRoundsUI } from './hits.js';
@@ -85,33 +86,17 @@ export function renderSessionStatusUI() {
   text.textContent = label;
 }
 
+// Vorschläge für Freitextfelder (Stand, Bewerbsname) aus bisherigen Einträgen
 export function renderDatalists() {
-  const ammoSet = new Set();
-  const locSet = new Set();
-  store.customAmmo.forEach(a => ammoSet.add(a.name));
-  store.sessions.forEach(s => {
-    if (s.ammo && s.ammo.trim()) ammoSet.add(s.ammo.trim());
-    if (s.location && s.location.trim()) locSet.add(s.location.trim());
-  });
-
-  const ammoDl = document.getElementById('ammoDatalist');
-  ammoDl.innerHTML = '';
-  [...ammoSet].sort().forEach(v => {
-    const o = document.createElement('option'); o.value = v; ammoDl.appendChild(o);
-  });
-
-  const locDl = document.getElementById('locationDatalist');
-  locDl.innerHTML = '';
-  [...locSet].sort().forEach(v => {
-    const o = document.createElement('option'); o.value = v; locDl.appendChild(o);
-  });
-
-  const compNames = new Set(store.sessions.map(s => (s.competitionName || '').trim()).filter(Boolean));
-  const compDl = document.getElementById('competitionNameDatalist');
-  compDl.innerHTML = '';
-  [...compNames].sort().forEach(v => {
-    const o = document.createElement('option'); o.value = v; compDl.appendChild(o);
-  });
+  const fill = (id, values) => {
+    const dl = document.getElementById(id);
+    dl.innerHTML = '';
+    [...new Set(values.map(v => String(v || '').trim()).filter(Boolean))].sort().forEach(v => {
+      const o = document.createElement('option'); o.value = v; dl.appendChild(o);
+    });
+  };
+  fill('locationDatalist', store.sessions.map(s => s.location));
+  fill('competitionNameDatalist', store.sessions.map(s => s.competitionName));
 }
 
 export function renderTabsUI() {
@@ -143,9 +128,26 @@ export function selectWeaponById(id) {
 export function selectScoringProfileById(id) {
   const profile = store.scoringProfiles.find(p => p.id === id);
   if (!profile) return;
-  applyProfileToState(store.state, profile);
-  markDirty();
-  renderAllEditorUI();
+  const apply = () => {
+    applyProfileToState(store.state, profile);
+    store.activeRound = 0;
+    store.activeShot = 0;
+    markDirty();
+    renderAllEditorUI();
+  };
+  // Wechsel zwischen Ringen und IPSC: Treffer passen nicht mehr zusammen
+  const modeChanges = profile.mode !== store.state.scoringMode;
+  const hits = countHits(store.state.rounds);
+  if (modeChanges && hits > 0) {
+    renderSetupUI(); // Auswahl bis zur Bestätigung zurücksetzen
+    openConfirm(
+      'Wertungsart wechseln?',
+      `„${profile.name}“ nutzt ${profile.mode === 'ipsc' ? 'IPSC (Ziele)' : 'Ringe/Punkte (Runden)'}. Die ${hits} eingetragenen Treffer werden dabei geleert.`,
+      apply
+    );
+  } else {
+    apply();
+  }
 }
 
 function renderWeaponSelect() {
@@ -218,22 +220,16 @@ export function renderSetupUI() {
   });
 
   renderWeaponSelect();
+  renderAmmoPresetsUI();
   renderProfileSelect();
   renderDisciplineUI();
 }
 
 export function renderDetailsUI() {
-  const ammoEl = document.getElementById('inputAmmo');
-  const locEl = document.getElementById('inputLocation');
-  const posEl = document.getElementById('inputPosition');
-  const notesEl = document.getElementById('inputNotes');
-
-  if (document.activeElement !== ammoEl) ammoEl.value = store.state.ammo || '';
-  if (document.activeElement !== locEl) locEl.value = store.state.location || '';
-  if (document.activeElement !== posEl) posEl.value = store.state.position || '';
-  if (document.activeElement !== notesEl) notesEl.value = store.state.notes || '';
-
-  renderAmmoPresetsUI();
+  [['inputLocation', 'location'], ['inputPosition', 'position'], ['inputNotes', 'notes']].forEach(([id, key]) => {
+    const el = document.getElementById(id);
+    if (document.activeElement !== el) el.value = store.state[key] || '';
+  });
 
   const metaCard = document.getElementById('entryMetaCard');
   if (store.state.id) {

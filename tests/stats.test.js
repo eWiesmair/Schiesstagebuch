@@ -3,7 +3,7 @@ import { createNewEditorState } from '../src/js/core/model.js';
 import { computeStatistics, getDisplayRow, getShotValueForMode } from '../src/js/core/stats.js';
 
 const rings = (...rows) => {
-  const r = createNewEditorState().ringRounds;
+  const r = createNewEditorState().rounds;
   rows.forEach((row, i) => { r[i] = row; });
   return r;
 };
@@ -36,7 +36,7 @@ describe('computeStatistics', () => {
 
   it('summiert Ringe, zählt X und berechnet Schnitte über aktive Serien', () => {
     const state = createNewEditorState({
-      ringRounds: rings(['X', '10', '9', '8', '7'], ['9', '9', '', '', ''])
+      rounds: rings(['X', '10', '9', '8', '7'], ['9', '9', '', '', ''])
     });
     const st = computeStatistics(state);
     expect(st.totalScore).toBe(44 + 18);
@@ -50,14 +50,34 @@ describe('computeStatistics', () => {
     expect(st.roundStats[2]).toEqual({ sum: 0, count: 0, isAboveAvg: false });
   });
 
-  it('nutzt im IPSC-Modus die IPSC-Serien und das Maximum 250', () => {
+  it('wertet IPSC über Ziele mit je 2 Treffern (Standard 10 Ziele = max. 100)', () => {
     const state = createNewEditorState({ scoringMode: 'ipsc', ipscFactor: 'major' });
-    state.ipscRounds[0] = ['A', 'C', 'D', 'M', 'A'];
-    state.ringRounds[0] = ['10', '10', '10', '10', '10']; // darf nicht mitzählen
+    expect(state.rounds).toHaveLength(10);
+    state.rounds[0] = ['A', 'C'];
+    state.rounds[1] = ['D', 'M'];
+    state.rounds[2] = ['10', 'A']; // Ringwert zählt bei IPSC nicht
     const st = computeStatistics(state);
-    expect(st.maxTotal).toBe(250);
-    expect(st.totalScore).toBe(5 + 4 + 2 + 0 + 5);
+    expect(st.maxTotal).toBe(100);
+    expect(st.hitPoints).toBe(5 + 4 + 2 + 0 + 5);
+    expect(st.totalScore).toBe(16 - 10); // 1 × M = 10 Strafpunkte
     expect(st.xCount).toBe(0);
+  });
+
+  it('zieht IPSC-Strafen ab und berechnet den Hit Factor', () => {
+    const state = createNewEditorState({ scoringMode: 'ipsc', paperTargets: 3, ipscTime: '12,50', ipscNoShoots: 1, ipscProcedurals: 1 });
+    state.rounds = [['A', 'A'], ['A', 'C'], ['A', 'A']]; // 28 Punkte (Minor)
+    const st = computeStatistics(state);
+    expect(st).toMatchObject({ hitPoints: 28, misses: 0, noShoots: 1, procedurals: 1, penalties: 20, totalScore: 8, time: 12.5 });
+    expect(st.hitFactor).toBeCloseTo(0.64);
+  });
+
+  it('hat ohne Zeit keinen Hit Factor; Ringwertung hat keine Strafen', () => {
+    const ipsc = createNewEditorState({ scoringMode: 'ipsc' });
+    ipsc.rounds[0] = ['A', 'A'];
+    expect(computeStatistics(ipsc).hitFactor).toBeNull();
+    const rings = createNewEditorState({ ipscNoShoots: 5 });
+    rings.rounds[0] = ['10', 'M', '', '', ''];
+    expect(computeStatistics(rings)).toMatchObject({ penalties: 0, totalScore: 10, hitFactor: null });
   });
 });
 

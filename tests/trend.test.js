@@ -11,10 +11,10 @@ const series = (values, start = '2026-01-01', stepDays = 7) => values.map((value
 describe('Leistung %', () => {
   it('bezieht sich auf abgegebene Schüsse und den Höchstwert', () => {
     const st = createNewEditorState();
-    st.ringRounds[0] = ['10', '9', '', '', ''];
+    st.rounds[0] = ['10', '9', '', '', ''];
     expect(computeStatistics(st).performancePct).toBeCloseTo(95);
     const st11 = createNewEditorState({ roundsCount: 1, shotsPerRound: 2, ringMax: 11 });
-    st11.ringRounds[0] = ['11', 'X'];
+    st11.rounds[0] = ['11', 'X'];
     expect(computeStatistics(st11).performancePct).toBe(100);
     expect(computeStatistics(createNewEditorState()).performancePct).toBe(0);
   });

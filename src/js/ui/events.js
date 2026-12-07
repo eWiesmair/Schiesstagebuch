@@ -1,16 +1,16 @@
 // Verknüpft alle Bedienelemente mit ihren Aktionen.
 import { dbClearSessions } from '../core/db.js';
-import { createEmptyRounds, createNewEditorState, getTodayIso } from '../core/model.js';
+import { createNewEditorState, getTargetPlan, getTodayIso, normalizeRows } from '../core/model.js';
 import { getRingMax, getRoundsCount, getShotsPerRound } from '../core/scoring.js';
 import { store } from '../store.js';
-import { closeAmmoForm, isAmmoFormOpen, renderAmmoPresetsUI, selectAmmoPreset } from './ammo.js';
+import { closeAmmoForm, isAmmoFormOpen, selectAmmoById } from './ammo.js';
 import { exportCsv, exportJsonBackup, importJsonBackup, linkLocalBackupFile, writeBackupToLinkedFile } from './backup.js';
 import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
-import { applyFormat, applyRingMax, setSessionType, updateCompetitionField } from './discipline.js';
+import { applyFormat, applyIpscFormat, applyRingMax, setSessionType, updateCompetitionField } from './discipline.js';
 import { markDirty, saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI, renderSetupUI, renderTabsUI, selectScoringProfileById, selectWeaponById, switchView } from './editor.js';
 import { closePngModal, downloadPng, exportCompetitionReport, openPngModal, sharePng } from './export.js';
-import { handleBackspace, handleClearSlot, handleHitInput, handleNextRound, selectSlot } from './hits.js';
+import { getKeypadTokens, handleBackspace, setIpscTime, stepIpscPenalty, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
 import { renderLogbookView } from './logbook.js';
 import { canvas, renderCanvas, renderCanvasMetaSummary } from './preview.js';
 import { confirmDeleteSession, refreshSessionsFromDb, saveCurrentSession, startNewSession } from './sessions.js';
@@ -67,20 +67,23 @@ export function bindEvents() {
   document.getElementById('btnKeyNextRound').addEventListener('click', handleNextRound);
 
   document.getElementById('btnClearAll').addEventListener('click', () => {
-    const modeLabel = store.state.scoringMode === 'ipsc' ? 'IPSC-Treffer' : 'Treffer';
-    const slots = getRoundsCount(store.state) * getShotsPerRound(store.state);
     openConfirm(
       'Alle Treffer leeren?',
-      `Möchtest du alle ${slots} ${modeLabel} im aktuellen Formular leeren?`,
+      'Möchtest du alle eingetragenen Treffer dieser Aktivität leeren?',
       () => {
-        const empty = createEmptyRounds(getRoundsCount(store.state), getShotsPerRound(store.state));
-        if (store.state.scoringMode === 'ipsc') store.state.ipscRounds = empty;
-        else store.state.ringRounds = empty;
+        store.state.rounds = normalizeRows([], getTargetPlan(store.state));
         store.activeRound = 0; store.activeShot = 0;
         markDirty(); renderAllEditorUI();
         showToast('Treffer geleert');
       }
     );
+  });
+
+  // IPSC: Zeit & Strafen
+  document.getElementById('inputIpscTime').addEventListener('input', (e) => setIpscTime(e.target.value));
+  document.getElementById('inputIpscTime').addEventListener('change', () => renderAllEditorUI());
+  document.querySelectorAll('.ipsc-step-btn').forEach(btn => {
+    btn.addEventListener('click', () => stepIpscPenalty(btn.dataset.field, Number(btn.dataset.delta)));
   });
 
   // Setup: Art & Ablauf
@@ -94,6 +97,9 @@ export function bindEvents() {
     applyFormat(getRoundsCount(store.state), e.target.value);
   });
   document.getElementById('inputRingMax').addEventListener('change', (e) => applyRingMax(e.target.value));
+  [['inputPaperTargets', 'paperTargets'], ['inputHitsPerPaper', 'hitsPerPaper'], ['inputSteelTargets', 'steelTargets']].forEach(([id, key]) => {
+    document.getElementById(id).addEventListener('change', (e) => applyIpscFormat({ [key]: e.target.value }));
+  });
   [
     ['inputCompetitionName', 'competitionName'],
     ['inputPlacement', 'placement'],
@@ -132,22 +138,19 @@ export function bindEvents() {
     showToast('Heutiges Datum gesetzt');
   });
 
-  // Tagebuch-Details Inputs
-  ['inputAmmo', 'inputLocation', 'inputPosition', 'inputNotes'].forEach(id => {
-    const propMap = { inputAmmo: 'ammo', inputLocation: 'location', inputPosition: 'position', inputNotes: 'notes' };
+  // Protokoll (Stand, Anschlag, Notizen)
+  [['inputLocation', 'location'], ['inputPosition', 'position'], ['inputNotes', 'notes']].forEach(([id, key]) => {
     document.getElementById(id).addEventListener('input', (e) => {
-      store.state[propMap[id]] = e.target.value;
+      store.state[key] = e.target.value;
       markDirty();
       renderCanvasMetaSummary();
-      if (id === 'inputAmmo') renderAmmoPresetsUI();
     });
   });
 
+  // Munition (Setup)
   document.getElementById('selectAmmoPreset').addEventListener('change', (e) => {
-    const rec = store.customAmmo.find(a => a.id === e.target.value);
-    if (!rec) return;
-    selectAmmoPreset(rec);
-    showToast(`${rec.name} gewählt`);
+    if (e.target.value === '__current__') return;
+    selectAmmoById(e.target.value);
   });
 
   // Tagebuch-Filter
@@ -228,24 +231,14 @@ export function bindEvents() {
     if (store.activeView !== 'editor' || store.activeTab !== 'hits') return;
 
     if (e.key === 'Backspace') { e.preventDefault(); handleBackspace(); return; }
-    if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      if (store.activeShot < getShotsPerRound(store.state) - 1) selectSlot(store.activeRound, store.activeShot + 1, true);
-      else if (store.activeRound < getRoundsCount(store.state) - 1) selectSlot(store.activeRound + 1, 0, true);
-      return;
-    }
-    if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      if (store.activeShot > 0) selectSlot(store.activeRound, store.activeShot - 1, true);
-      else if (store.activeRound > 0) selectSlot(store.activeRound - 1, getShotsPerRound(store.state) - 1, true);
-      return;
-    }
+    if (e.key === 'ArrowRight') { e.preventDefault(); stepForward(); selectSlot(store.activeRound, store.activeShot, true); return; }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); stepBack(); selectSlot(store.activeRound, store.activeShot, true); return; }
     if (e.key === 'ArrowDown') { e.preventDefault(); selectSlot(store.activeRound + 1, store.activeShot, true); return; }
     if (e.key === 'ArrowUp') { e.preventDefault(); selectSlot(store.activeRound - 1, store.activeShot, true); return; }
 
     const k = e.key.toUpperCase();
     if (store.state.scoringMode === 'ipsc') {
-      if (['A', 'C', 'D', 'M'].includes(k)) { e.preventDefault(); handleHitInput(k); }
+      if (getKeypadTokens().includes(k)) { e.preventDefault(); handleHitInput(k); }
     } else {
       // Tastatur: 0–9 direkt, T/+/* = 10, E = 11 (Elf); nur Werte bis zum Höchstwert
       const ringMax = getRingMax(store.state);

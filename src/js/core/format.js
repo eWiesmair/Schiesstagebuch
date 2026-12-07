@@ -5,6 +5,15 @@ export function formatGermanDecimal(num) {
   return Number(num || 0).toFixed(1).replace('.', ',');
 }
 
+// Hit Factor mit 4 Nachkommastellen ("3,4567"), Zeit mit 2 ("18,53")
+export function formatHitFactor(value) {
+  return value === null || value === undefined || !Number.isFinite(Number(value)) ? '–' : Number(value).toFixed(4).replace('.', ',');
+}
+
+export function formatSeconds(value) {
+  return value === null || value === undefined || value === '' ? '–' : Number(value).toFixed(2).replace('.', ',');
+}
+
 export function formatGermanDate(isoDate) {
   if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return 'DATUM WÄHLEN';
   const [y, m, d] = isoDate.split('-').map(Number);

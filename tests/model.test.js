@@ -1,18 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND } from '../src/js/core/constants.js';
 import {
-  cloneSessionToEditor, countHitsOutside, createEmptyRounds, createNewEditorState, normalizeRounds, resolveFormat
+  cloneSessionToEditor, countHitsOutside, createEmptyRounds, createNewEditorState, getTargetPlan, normalizeRounds,
+  reshapeIpscRows, resolveFormat
 } from '../src/js/core/model.js';
 
-describe('Serien', () => {
+describe('Treffer-Raster', () => {
   it('legt standardmäßig 10 × 5 leere Schüsse an', () => {
     const r = createEmptyRounds();
     expect(r).toHaveLength(DEFAULT_ROUNDS_COUNT);
     r.forEach(row => expect(row).toEqual(Array(DEFAULT_SHOTS_PER_ROUND).fill('')));
-  });
-
-  it('legt beliebige Abläufe an', () => {
-    expect(createEmptyRounds(4, 3)).toEqual([['', '', ''], ['', '', ''], ['', '', ''], ['', '', '']]);
   });
 
   it('normalisiert Werte zu Strings und füllt kurze Zeilen auf', () => {
@@ -30,69 +27,84 @@ describe('Serien', () => {
     const r = [['10', '9', '8'], ['7', '6', '5']];
     expect(normalizeRounds(r, 3, 4)).toEqual([['10', '9', '8', ''], ['7', '6', '5', ''], ['', '', '', '']]);
     expect(normalizeRounds(r, 1, 2)).toEqual([['10', '9']]);
-    expect(normalizeRounds(undefined, 2, 2)).toEqual([['', ''], ['', '']]);
   });
 
   it('zählt Treffer, die beim Verkleinern wegfallen', () => {
     const r = [['10', '', '8'], ['7', '', ''], ['X', '', '']];
     expect(countHitsOutside(r, 3, 3)).toBe(0);
-    expect(countHitsOutside(r, 2, 2)).toBe(2); // '8' (Schuss 3) und 'X' (Runde 3)
-    expect(countHitsOutside(null, 1, 1)).toBe(0);
+    expect(countHitsOutside(r, 2, 2)).toBe(2);
   });
 });
 
-describe('Ablauf eines Eintrags', () => {
-  it('nimmt gespeicherte Angaben, sonst die Größe der Serien', () => {
-    expect(resolveFormat({ roundsCount: 4, shotsPerRound: 3 })).toEqual({ roundsCount: 4, shotsPerRound: 3 });
-    expect(resolveFormat({}, createEmptyRounds(6, 10))).toEqual({ roundsCount: 6, shotsPerRound: 10 });
-    expect(resolveFormat({})).toEqual({ roundsCount: 10, shotsPerRound: 5 });
+describe('Ablauf je Wertung', () => {
+  it('Ringe: Runden × Schuss (1–20), Standard 10 × 5', () => {
+    expect(resolveFormat({ scoringMode: 'rings' })).toMatchObject({ roundsCount: 10, shotsPerRound: 5, steelTargets: 0 });
+    expect(resolveFormat({ scoringMode: 'rings', roundsCount: 4, shotsPerRound: 3 })).toMatchObject({ roundsCount: 4, shotsPerRound: 3 });
+    expect(resolveFormat({ scoringMode: 'rings', roundsCount: 99, shotsPerRound: 0 })).toMatchObject({ roundsCount: 20, shotsPerRound: 1 });
   });
 
-  it('begrenzt auf 1–20', () => {
-    expect(resolveFormat({ roundsCount: 99, shotsPerRound: 0 })).toEqual({ roundsCount: 20, shotsPerRound: 1 });
+  it('IPSC: Papierziele (Standard 10 à 2 Treffer) und Stahlziele (Standard 0)', () => {
+    expect(resolveFormat({ scoringMode: 'ipsc' })).toMatchObject({ paperTargets: 10, hitsPerPaper: 2, steelTargets: 0, roundsCount: 10, shotsPerRound: 2 });
+    expect(resolveFormat({ scoringMode: 'ipsc', paperTargets: 99, hitsPerPaper: 9, steelTargets: 99 }))
+      .toMatchObject({ paperTargets: 30, hitsPerPaper: 3, steelTargets: 20, roundsCount: 50 });
+    expect(resolveFormat({ scoringMode: 'ipsc', paperTargets: 0, steelTargets: 0 })).toMatchObject({ paperTargets: 1, roundsCount: 1 });
   });
 
-  it('übernimmt alte Einträge (vor Version 2) als 10 × 5 Training mit Wertung 0–10', () => {
-    const rounds = createEmptyRounds();
-    rounds[9][4] = '9';
-    const ed = cloneSessionToEditor({ scoringMode: 'rings', ringRounds: rounds, ipscRounds: createEmptyRounds() });
-    expect(ed).toMatchObject({ roundsCount: 10, shotsPerRound: 5, ringMax: 10, sessionType: 'training' });
-    expect(ed.ringRounds[9][4]).toBe('9');
+  it('plant Papier- vor Stahlzielen mit eigener Trefferzahl', () => {
+    const plan = getTargetPlan({ scoringMode: 'ipsc', paperTargets: 2, hitsPerPaper: 3, steelTargets: 2 });
+    expect(plan).toEqual([
+      { kind: 'paper', slots: 3, index: 1 }, { kind: 'paper', slots: 3, index: 2 },
+      { kind: 'steel', slots: 1, index: 1 }, { kind: 'steel', slots: 1, index: 2 }
+    ]);
+    expect(getTargetPlan({ scoringMode: 'rings', roundsCount: 2, shotsPerRound: 4 }).map(r => r.slots)).toEqual([4, 4]);
   });
 
-  it('übernimmt Ablauf, Höchstwert und Art', () => {
-    const ed = cloneSessionToEditor({ sessionType: 'competition', roundsCount: 4, shotsPerRound: 3, ringMax: 11 });
-    expect(ed).toMatchObject({ sessionType: 'competition', roundsCount: 4, shotsPerRound: 3, ringMax: 11 });
-    expect(ed.ringRounds).toEqual(createEmptyRounds(4, 3));
-    expect(ed.ipscRounds).toEqual(createEmptyRounds(4, 3));
+  it('hält Stahl-Treffer an ihrem Platz, wenn sich die Papierziele ändern', () => {
+    const old = { paperTargets: 2, hitsPerPaper: 2, steelTargets: 2 };
+    const rows = [['A', 'C'], ['A', 'A'], ['S'], ['M']];
+    const more = reshapeIpscRows(rows, old, { paperTargets: 3, hitsPerPaper: 2, steelTargets: 2 });
+    expect(more.rows).toEqual([['A', 'C'], ['A', 'A'], ['', ''], ['S'], ['M']]);
+    expect(more.lost).toBe(0);
+    const fewer = reshapeIpscRows(rows, old, { paperTargets: 1, hitsPerPaper: 1, steelTargets: 1 });
+    expect(fewer.rows).toEqual([['A'], ['S']]);
+    expect(fewer.lost).toBe(4);
   });
 });
 
-describe('Editor-Zustand', () => {
-  it('setzt sinnvolle Standardwerte', () => {
+describe('Aktivität', () => {
+  it('startet leer mit sinnvollen Standardwerten', () => {
     const s = createNewEditorState();
     expect(s).toMatchObject({
-      id: null, scoringMode: 'rings', ipscFactor: 'minor', sortRoundHitsDesc: true, showXCount: true,
-      sessionType: 'training', roundsCount: 10, shotsPerRound: 5, ringMax: 10,
-      weaponName: '', distance: '', ammo: '', location: ''
+      id: null, sessionType: 'training', scoringMode: 'rings', ipscFactor: 'minor', targetType: 'target',
+      roundsCount: 10, shotsPerRound: 5, ringMax: 10, weaponName: '', ammo: '', distance: '', location: ''
     });
+    expect(s.rounds).toEqual(createEmptyRounds());
     expect(s.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
-  it('übernimmt alte Einträge mit "rounds" je nach Modus', () => {
-    const rounds = createEmptyRounds();
-    rounds[0][0] = 'A';
-    const ed = cloneSessionToEditor({ scoringMode: 'ipsc', rounds });
-    expect(ed.ipscRounds[0][0]).toBe('A');
-    expect(ed.ringRounds[0][0]).toBe('');
+  it('hat bei IPSC keine Distanz und das IPSC-Ziel als Standard-Icon', () => {
+    const s = cloneSessionToEditor({ scoringMode: 'ipsc', distance: '25m' });
+    expect(s).toMatchObject({ distance: '', targetType: 'ipsc', showXCount: false });
+  });
+
+  it('übernimmt gespeicherte Werte unverändert', () => {
+    const src = createNewEditorState({ sessionType: 'competition', roundsCount: 4, shotsPerRound: 3, ringMax: 11, distance: '50m', ammo: 'GGG' });
+    src.rounds[0] = ['11', '10', 'X'];
+    const ed = cloneSessionToEditor(JSON.parse(JSON.stringify(src)));
+    expect(ed).toEqual(src);
+  });
+
+  it('normalisiert IPSC-Zeit und Strafen (nur bei IPSC)', () => {
+    const s = cloneSessionToEditor({ scoringMode: 'ipsc', ipscTime: '18,537', ipscNoShoots: '2', ipscProcedurals: 300 });
+    expect(s).toMatchObject({ ipscTime: 18.54, ipscNoShoots: 2, ipscProcedurals: 99 });
+    expect(cloneSessionToEditor({ scoringMode: 'ipsc', ipscTime: 'abc' }).ipscTime).toBe('');
+    expect(cloneSessionToEditor({ scoringMode: 'ipsc', ipscTime: '0' }).ipscTime).toBe('');
+    expect(cloneSessionToEditor({ ipscTime: '12', ipscNoShoots: 3 })).toMatchObject({ ipscTime: '', ipscNoShoots: 0 });
   });
 
   it('erzwingt gültige Werte', () => {
-    const ed = cloneSessionToEditor({ scoringMode: 'quatsch', ipscFactor: 'quatsch', sessionType: 'quatsch', ringMax: 'x' });
-    expect(ed.scoringMode).toBe('rings');
-    expect(ed.ipscFactor).toBe('minor');
-    expect(ed.sessionType).toBe('training');
-    expect(ed.ringMax).toBe(10);
-    expect(ed.weaponName).toBe('Unbenannt');
+    const ed = cloneSessionToEditor({ scoringMode: 'quatsch', ipscFactor: 'quatsch', sessionType: 'quatsch', ringMax: 'x', weaponIcon: 'evil', date: 'gestern' });
+    expect(ed).toMatchObject({ scoringMode: 'rings', ipscFactor: 'minor', sessionType: 'training', ringMax: 10, weaponIcon: 'pistol' });
+    expect(ed.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });

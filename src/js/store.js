@@ -11,7 +11,6 @@ export const store = {
   weaponEditId: null,       // Stammdaten: bearbeitete Waffe (null = neu)
   profileEditId: null,      // Stammdaten: bearbeiteter Wertungsmodus (null = neu)
   ammoEditId: null,         // null = Formular für neuen Datensatz, sonst ID des bearbeiteten
-  ammoOthersExpanded: false, // "Andere Kaliber" aufgeklappt?
   lastBackupAt: null,
   isDirty: false,           // Ungespeicherte Änderungen im Editor?
   backupFileHandle: null,   // Verknüpfte Datei für Direkt-Synchronisierung

@@ -2,7 +2,7 @@
 import { sanitizeAmmoList } from './core/ammo.js';
 import { dbGetMeta, dbSetMeta, openDatabase } from './core/db.js';
 import {
-  applyProfileToState, DEFAULT_SCORING_PROFILES, deriveProfilesFromSessions, findProfileForState,
+  applyProfileToState, DEFAULT_SCORING_PROFILES, findProfileForState,
   sanitizeScoringProfileList, sanitizeWeaponList
 } from './core/masterdata.js';
 import { cloneSessionToEditor, createNewEditorState } from './core/model.js';
@@ -14,7 +14,7 @@ import { bindEvents } from './ui/events.js';
 import { bindMasterEvents } from './ui/master.js';
 import { renderCanvas } from './ui/preview.js';
 import { bindStorageEvents, renderBackupReminder, requestPersistentStorage } from './ui/storage.js';
-import { adoptWeaponsFromSessions, migrateLegacyStorageIfNeeded, refreshSessionsFromDb } from './ui/sessions.js';
+import { refreshSessionsFromDb } from './ui/sessions.js';
 
 export async function init() {
   bindEvents();
@@ -23,18 +23,14 @@ export async function init() {
 
   try {
     await openDatabase();
-    await migrateLegacyStorageIfNeeded();
     store.customWeapons = sanitizeWeaponList(await dbGetMeta('customWeapons', []));
     store.customAmmo = sanitizeAmmoList(await dbGetMeta('customAmmo', []));
     store.lastBackupAt = await dbGetMeta('lastBackupAt', null);
     store.afterSaveOffer = await dbGetMeta('afterSaveOffer', true);
     await refreshSessionsFromDb();
-    await adoptWeaponsFromSessions();
-    store.customWeapons = sanitizeWeaponList(store.customWeapons);
-    await dbSetMeta('customWeapons', store.customWeapons); // vergibt IDs für ältere Waffen-Einträge
-    // Wertungsmodi: beim ersten Start Standard-Modi + Kombinationen aus bestehenden Einträgen
+    // Wertungsmodi: beim ersten Start die Standard-Modi anlegen
     const savedProfiles = await dbGetMeta('scoringProfiles', null);
-    store.scoringProfiles = sanitizeScoringProfileList(savedProfiles || deriveProfilesFromSessions(DEFAULT_SCORING_PROFILES, store.sessions));
+    store.scoringProfiles = sanitizeScoringProfileList(savedProfiles || DEFAULT_SCORING_PROFILES);
     if (!savedProfiles) await dbSetMeta('scoringProfiles', store.scoringProfiles);
     await requestPersistentStorage();
     renderBackupReminder();
@@ -43,7 +39,7 @@ export async function init() {
     showToast('Warnung: IndexedDB blockiert – nur Sitzungsspeicher aktiv.');
   }
 
-  // Letzten Entwurf wiederherstellen oder aktuellstes Training laden
+  // Letzten Entwurf wiederherstellen oder aktuellste Aktivität laden
   const draft = loadDraftFromLocal();
   if (draft && draft.state) {
     store.state = cloneSessionToEditor(draft.state);

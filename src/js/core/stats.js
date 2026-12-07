@@ -1,9 +1,9 @@
-// Wertung und Statistik eines Trainings (Ringe mit frei wählbarem Höchstwert / IPSC Minor & Major).
-import { DEFAULT_RING_MAX, IPSC_POINTS, IPSC_SORT_WEIGHT } from './constants.js';
+// Wertung und Statistik einer Aktivität (Ringe mit frei wählbarem Höchstwert / IPSC mit Strafen & Hit Factor).
+import { DEFAULT_RING_MAX, IPSC_PENALTY_POINTS, IPSC_POINTS, IPSC_SORT_WEIGHT } from './constants.js';
 import { getRingMax } from './scoring.js';
 
 export function getCurrentRounds(targetState) {
-  return targetState.scoringMode === 'ipsc' ? targetState.ipscRounds : targetState.ringRounds;
+  return targetState.rounds;
 }
 
 export function getShotValueForMode(token, mode, ipscFactor, ringMax = DEFAULT_RING_MAX) {
@@ -63,8 +63,21 @@ export function computeStatistics(targetState) {
     return { sum, count, isAboveAvg: false };
   });
 
-  const avgPerSeriesExact = activeRoundsCount > 0 ? totalScore / activeRoundsCount : 0;
-  const avgPerShotExact = totalShots > 0 ? totalScore / totalShots : 0;
+  const hitPoints = totalScore; // Summe der Trefferwerte (vor Strafen)
+  const avgPerSeriesExact = activeRoundsCount > 0 ? hitPoints / activeRoundsCount : 0;
+  const avgPerShotExact = totalShots > 0 ? hitPoints / totalShots : 0;
+
+  // IPSC: Strafen (je M, No-Shoot, Verfahrensfehler -10), Punkte nicht unter 0, Hit Factor = Punkte / Zeit
+  let misses = 0, noShoots = 0, procedurals = 0, penalties = 0, time = null, hitFactor = null;
+  if (mode === 'ipsc') {
+    misses = rounds.reduce((acc, row) => acc + row.filter(t => t === 'M').length, 0);
+    noShoots = Number(targetState.ipscNoShoots) || 0;
+    procedurals = Number(targetState.ipscProcedurals) || 0;
+    penalties = (misses + noShoots + procedurals) * IPSC_PENALTY_POINTS;
+    totalScore = Math.max(0, hitPoints - penalties);
+    time = Number(targetState.ipscTime) > 0 ? Number(targetState.ipscTime) : null;
+    hitFactor = time ? totalScore / time : null;
+  }
 
   roundStats.forEach(rs => {
     rs.isAboveAvg = rs.count > 0 && activeRoundsCount > 0 && rs.sum > avgPerSeriesExact;
@@ -74,8 +87,15 @@ export function computeStatistics(targetState) {
     totalScore,
     maxTotal,
     maxPerShot,
-    // Leistung in % vom Höchstwert je abgegebenem Schuss – vergleichbar über alle Abläufe
+    // Leistung in % vom Höchstwert je abgegebenem Schuss – vergleichbar über alle Abläufe (IPSC: nach Strafen)
     performancePct: totalShots > 0 ? (totalScore / (totalShots * maxPerShot)) * 100 : 0,
+    hitPoints,
+    misses,
+    noShoots,
+    procedurals,
+    penalties,
+    time,
+    hitFactor,
     totalShots,
     xCount,
     activeRoundsCount,

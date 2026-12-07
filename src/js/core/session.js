@@ -12,7 +12,9 @@ export function buildSummary(stats) {
     totalShots: stats.totalShots,
     xCount: stats.xCount,
     avgSeries: Number(stats.avgPerSeriesExact.toFixed(2)),
-    avgShot: Number(stats.avgPerShotExact.toFixed(2))
+    avgShot: Number(stats.avgPerShotExact.toFixed(2)),
+    penalties: stats.penalties,
+    hitFactor: stats.hitFactor === null ? null : Number(stats.hitFactor.toFixed(4))
   };
 }
 
@@ -32,4 +34,9 @@ export function toStoredSession(editorState, meta) {
     schemaVersion: SESSION_SCHEMA_VERSION,
     summary: buildSummary(computeStatistics(editorState))
   };
+}
+
+// Zeitliche Reihenfolge: Datum, bei gleichem Datum nach Erstellung
+export function chronological(a, b) {
+  return (a.date || '').localeCompare(b.date || '') || (a.createdAt || '').localeCompare(b.createdAt || '');
 }

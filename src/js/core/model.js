@@ -1,6 +1,8 @@
 // Datenmodell eines Trainings: IDs, leere Serien, Editor-Zustand, Normalisierung.
 import {
-  DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND, MAX_ROUNDS, MAX_SHOTS_PER_ROUND, MIN_ROUNDS, MIN_SHOTS_PER_ROUND
+  DEFAULT_IPSC_HITS_PER_PAPER, DEFAULT_IPSC_PAPER_TARGETS, DEFAULT_IPSC_STEEL_TARGETS, DEFAULT_ROUNDS_COUNT,
+  DEFAULT_SHOTS_PER_ROUND, MAX_IPSC_HITS_PER_PAPER, MAX_IPSC_PAPER_TARGETS, MAX_IPSC_STEEL_TARGETS, MAX_ROUNDS,
+  MAX_IPSC_PENALTY_COUNT, MAX_IPSC_TIME, MAX_SHOTS_PER_ROUND, MIN_ROUNDS, MIN_SHOTS_PER_ROUND
 } from './constants.js';
 import { normalizeCompetitionFields } from './competition.js';
 import { clampInt, getRingMax } from './scoring.js';
@@ -50,80 +52,122 @@ export function countHitsOutside(arr, roundsCount, shotsPerRound) {
   return lost;
 }
 
-// Ablauf (Runden × Schuss) eines Eintrags: gespeicherte Angabe, sonst aus den Serien abgeleitet.
-export function resolveFormat(sess, ...roundArrays) {
-  const arrays = roundArrays.filter(Array.isArray);
-  const inferredRounds = arrays.reduce((m, a) => Math.max(m, a.length), 0);
-  const inferredShots = arrays.reduce((m, a) => a.reduce((mm, row) => Math.max(mm, Array.isArray(row) ? row.length : 0), m), 0);
-  return {
-    roundsCount: clampInt(sess.roundsCount ?? (inferredRounds || undefined), MIN_ROUNDS, MAX_ROUNDS, DEFAULT_ROUNDS_COUNT),
-    shotsPerRound: clampInt(sess.shotsPerRound ?? (inferredShots || undefined), MIN_SHOTS_PER_ROUND, MAX_SHOTS_PER_ROUND, DEFAULT_SHOTS_PER_ROUND)
-  };
-}
-
-export function createNewEditorState(base = {}) {
-  const { roundsCount, shotsPerRound } = resolveFormat(base, base.ringRounds, base.ipscRounds);
-  return {
-    id: null, // null = noch nicht im Tagebuch gespeichert
-    createdAt: null,
-    updatedAt: null,
-    sessionType: base.sessionType === 'competition' ? 'competition' : 'training',
-    ...normalizeCompetitionFields(base),
-    weaponName: base.weaponName || '',
-    distance: base.distance || '',
-    date: base.date || getTodayIso(),
-    weaponIcon: base.weaponIcon || 'pistol',
-    targetType: base.targetType || 'target',
-    scoringProfileId: typeof base.scoringProfileId === 'string' ? base.scoringProfileId : '',
-    scoringMode: base.scoringMode || 'rings',
-    ipscFactor: base.ipscFactor || 'minor',
-    roundsCount,
-    shotsPerRound,
-    ringMax: getRingMax(base),
-    sortRoundHitsDesc: base.sortRoundHitsDesc !== undefined ? Boolean(base.sortRoundHitsDesc) : true,
-    showXCount: base.showXCount !== undefined ? Boolean(base.showXCount) : true,
-    ringRounds: normalizeRounds(base.ringRounds, roundsCount, shotsPerRound),
-    ipscRounds: normalizeRounds(base.ipscRounds, roundsCount, shotsPerRound),
-    ammo: base.ammo || '',
-    location: base.location || '',
-    position: base.position || '',
-    notes: base.notes || ''
-  };
-}
-
 const WEAPON_ICONS = ['pistol', 'ar', 'precision'];
 const TARGET_TYPES = ['target', 'wild', 'ipsc'];
 const text = (v, max = 200) => (v === null || v === undefined ? '' : String(v)).slice(0, max);
 const isoDate = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
 
-export function cloneSessionToEditor(sess) {
-  const ringSource = sess.ringRounds || (sess.scoringMode !== 'ipsc' ? sess.rounds : null);
-  const ipscSource = sess.ipscRounds || (sess.scoringMode === 'ipsc' ? sess.rounds : null);
-  const { roundsCount, shotsPerRound } = resolveFormat(sess, ringSource, ipscSource);
+/**
+ * Ablauf einer Aktivität je Wertung:
+ * - Ringe/Punkte: Runden (1–20) × Schuss je Runde (1–20)
+ * - IPSC: Papierziele (0–30, je 1–3 Treffer) + Stahlziele (0–20, je 1 Treffer), mindestens 1 Ziel
+ * roundsCount/shotsPerRound beschreiben bei IPSC die Gesamtzahl Ziele bzw. die Treffer je Papierziel.
+ */
+export function resolveFormat(src) {
+  if (src.scoringMode === 'ipsc') {
+    const hitsPerPaper = clampInt(src.hitsPerPaper, 1, MAX_IPSC_HITS_PER_PAPER, DEFAULT_IPSC_HITS_PER_PAPER);
+    let paperTargets = clampInt(src.paperTargets, 0, MAX_IPSC_PAPER_TARGETS, DEFAULT_IPSC_PAPER_TARGETS);
+    const steelTargets = clampInt(src.steelTargets, 0, MAX_IPSC_STEEL_TARGETS, DEFAULT_IPSC_STEEL_TARGETS);
+    if (paperTargets + steelTargets === 0) paperTargets = 1;
+    return { roundsCount: paperTargets + steelTargets, shotsPerRound: hitsPerPaper, paperTargets, hitsPerPaper, steelTargets };
+  }
   return {
-    id: sess.id ? text(sess.id, 100) : null,
-    createdAt: sess.createdAt ? text(sess.createdAt, 40) : null,
-    updatedAt: sess.updatedAt ? text(sess.updatedAt, 40) : null,
-    sessionType: sess.sessionType === 'competition' ? 'competition' : 'training',
-    ...normalizeCompetitionFields(sess),
-    weaponName: text(sess.weaponName, 120) || 'Unbenannt',
-    distance: text(sess.distance, 40),
-    date: isoDate(sess.date) || getTodayIso(),
-    weaponIcon: WEAPON_ICONS.includes(sess.weaponIcon) ? sess.weaponIcon : 'pistol',
-    targetType: TARGET_TYPES.includes(sess.targetType) ? sess.targetType : 'target',
-    scoringProfileId: typeof sess.scoringProfileId === 'string' ? text(sess.scoringProfileId, 80) : '',
-    scoringMode: sess.scoringMode === 'ipsc' ? 'ipsc' : 'rings',
-    ipscFactor: sess.ipscFactor === 'major' ? 'major' : 'minor',
-    roundsCount,
-    shotsPerRound,
-    ringMax: getRingMax(sess),
-    sortRoundHitsDesc: sess.sortRoundHitsDesc !== undefined ? Boolean(sess.sortRoundHitsDesc) : true,
-    showXCount: sess.showXCount !== undefined ? Boolean(sess.showXCount) : true,
-    ringRounds: normalizeRounds(ringSource, roundsCount, shotsPerRound),
-    ipscRounds: normalizeRounds(ipscSource, roundsCount, shotsPerRound),
-    ammo: text(sess.ammo),
-    location: text(sess.location),
-    position: text(sess.position),
-    notes: text(sess.notes, 3000)
+    roundsCount: clampInt(src.roundsCount, MIN_ROUNDS, MAX_ROUNDS, DEFAULT_ROUNDS_COUNT),
+    shotsPerRound: clampInt(src.shotsPerRound, MIN_SHOTS_PER_ROUND, MAX_SHOTS_PER_ROUND, DEFAULT_SHOTS_PER_ROUND),
+    paperTargets: 0,
+    hitsPerPaper: 0,
+    steelTargets: 0
   };
+}
+
+/**
+ * Zeilen des Treffer-Rasters: [{ kind: 'round' | 'paper' | 'steel', slots, index }]
+ * index zählt je Art ab 1 (Runde 1…, Ziel 1…, Stahl 1…).
+ */
+export function getTargetPlan(state) {
+  const f = resolveFormat(state);
+  if (state.scoringMode !== 'ipsc') {
+    return Array.from({ length: f.roundsCount }, (_, i) => ({ kind: 'round', slots: f.shotsPerRound, index: i + 1 }));
+  }
+  return [
+    ...Array.from({ length: f.paperTargets }, (_, i) => ({ kind: 'paper', slots: f.hitsPerPaper, index: i + 1 })),
+    ...Array.from({ length: f.steelTargets }, (_, i) => ({ kind: 'steel', slots: 1, index: i + 1 }))
+  ];
+}
+
+// Treffer-Raster passend zum Plan (Treffer bleiben erhalten, soweit sie hineinpassen)
+export function normalizeRows(arr, plan) {
+  const source = Array.isArray(arr) ? arr : [];
+  return plan.map((row, r) => {
+    const src = Array.isArray(source[r]) ? source[r] : [];
+    return Array.from({ length: row.slots }, (_, s) => {
+      const v = src[s];
+      return v === null || v === undefined ? '' : String(v);
+    });
+  });
+}
+
+/**
+ * IPSC: Papier- und Stahlziele getrennt anpassen, damit Stahl-Treffer beim Ändern
+ * der Papierziel-Anzahl nicht verrutschen. Liefert neue Zeilen und Anzahl verlorener Treffer.
+ */
+export function reshapeIpscRows(rows, oldFormat, newFormat) {
+  const src = Array.isArray(rows) ? rows : [];
+  const paper = src.slice(0, oldFormat.paperTargets);
+  const steel = src.slice(oldFormat.paperTargets, oldFormat.paperTargets + oldFormat.steelTargets);
+  const newPaper = normalizeRounds(paper, newFormat.paperTargets, newFormat.hitsPerPaper);
+  const newSteel = normalizeRounds(steel, newFormat.steelTargets, 1);
+  const lost = countHitsOutside(paper, newFormat.paperTargets, newFormat.hitsPerPaper) + countHitsOutside(steel, newFormat.steelTargets, 1);
+  return { rows: [...newPaper, ...newSteel], lost };
+}
+
+// Zeit in Sekunden ("18,53" oder 18.53) -> Zahl mit 2 Nachkommastellen, sonst ''
+export function normalizeIpscTime(value) {
+  const str = String(value === null || value === undefined ? '' : value).trim().replace(',', '.');
+  if (!str) return '';
+  const n = Number(str);
+  if (!Number.isFinite(n) || n <= 0 || n > MAX_IPSC_TIME) return '';
+  return Math.round(n * 100) / 100;
+}
+
+// Bringt eine Aktivität (Entwurf, gespeicherter Eintrag oder Import) in das gültige Format.
+export function cloneSessionToEditor(src = {}) {
+  const scoringMode = src.scoringMode === 'ipsc' ? 'ipsc' : 'rings';
+  const format = resolveFormat({ ...src, scoringMode });
+  return {
+    id: src.id ? text(src.id, 100) : null,
+    createdAt: src.createdAt ? text(src.createdAt, 40) : null,
+    updatedAt: src.updatedAt ? text(src.updatedAt, 40) : null,
+    sessionType: src.sessionType === 'competition' ? 'competition' : 'training',
+    date: isoDate(src.date) || getTodayIso(),
+    ...normalizeCompetitionFields(src),
+    // Waffe & Munition (aus den Stammdaten)
+    weaponName: text(src.weaponName, 120),
+    weaponIcon: WEAPON_ICONS.includes(src.weaponIcon) ? src.weaponIcon : 'pistol',
+    ammo: text(src.ammo),
+    // Wertung (aus dem Wertungsmodus) & Ablauf
+    scoringProfileId: typeof src.scoringProfileId === 'string' ? text(src.scoringProfileId, 80) : '',
+    scoringMode,
+    ipscFactor: src.ipscFactor === 'major' ? 'major' : 'minor',
+    targetType: TARGET_TYPES.includes(src.targetType) ? src.targetType : (scoringMode === 'ipsc' ? 'ipsc' : 'target'),
+    sortRoundHitsDesc: src.sortRoundHitsDesc !== undefined ? Boolean(src.sortRoundHitsDesc) : true,
+    showXCount: src.showXCount !== undefined ? Boolean(src.showXCount) : scoringMode !== 'ipsc',
+    distance: scoringMode === 'ipsc' ? '' : text(src.distance, 40), // bei IPSC ohne Bedeutung
+    ...format,
+    ringMax: getRingMax(src),
+    // IPSC: Zeit, No-Shoot-Treffer, Verfahrensfehler (für Strafen & Hit Factor)
+    ipscTime: scoringMode === 'ipsc' ? normalizeIpscTime(src.ipscTime) : '',
+    ipscNoShoots: scoringMode === 'ipsc' ? clampInt(src.ipscNoShoots, 0, MAX_IPSC_PENALTY_COUNT, 0) : 0,
+    ipscProcedurals: scoringMode === 'ipsc' ? clampInt(src.ipscProcedurals, 0, MAX_IPSC_PENALTY_COUNT, 0) : 0,
+    rounds: normalizeRows(src.rounds, getTargetPlan({ ...format, scoringMode })),
+    // Protokoll
+    location: text(src.location),
+    position: text(src.position),
+    notes: text(src.notes, 3000)
+  };
+}
+
+// Neue, leere Aktivität (optional mit Vorgaben aus "base")
+export function createNewEditorState(base = {}) {
+  return cloneSessionToEditor({ ...base, id: null, createdAt: null, updatedAt: null });
 }

@@ -3,9 +3,10 @@ import {
   fitText, formatPlacement, getCompetitionName, getPlacementColor, getPlacementParts, wrapText
 } from './competition.js';
 import { SESSION_TYPES } from './constants.js';
-import { formatGermanDate, formatGermanDecimal } from './format.js';
+import { getTargetPlan } from './model.js';
+import { formatGermanDate, formatGermanDecimal, formatHitFactor, formatSeconds } from './format.js';
 import {
-  describeFormat, describeScoring, getRingMax, getScoreUnit, getSessionType, getTileStyle
+  describeFormatLong, describeScoring, getRingMax, getRowLabel, getScoreUnit, getSessionType, getTileStyle
 } from './scoring.js';
 import { computeStatistics, getCurrentRounds, getDisplayRow } from './stats.js';
 
@@ -376,14 +377,18 @@ export function drawHeader(c, targetState) {
   c.textBaseline = 'alphabetic';
   c.fillText(weaponTitle, leftX, 110);
 
-  const distText = `DISTANZ: ${(targetState.distance || '–').trim()}`;
-  c.font = '500 44px "Barlow Condensed", "Arial Narrow", sans-serif';
-  c.fillStyle = '#B89B72';
-  c.fillText(distText, leftX, 162);
-  const distWidth = c.measureText(distText).width;
+  // Distanz nur bei Ring-/Punktewertung (bei IPSC ohne Bedeutung)
+  let distWidth = 0;
+  if (targetState.scoringMode !== 'ipsc') {
+    const distText = `DISTANZ: ${(targetState.distance || '–').trim()}`;
+    c.font = '500 44px "Barlow Condensed", "Arial Narrow", sans-serif';
+    c.fillStyle = '#B89B72';
+    c.fillText(distText, leftX, 162);
+    distWidth = c.measureText(distText).width + 26;
+  }
   c.restore();
 
-  const badgeX = leftX + distWidth + 26;
+  const badgeX = leftX + distWidth;
   const badgeW = drawSessionTypeBadge(c, badgeX, 126, targetState);
 
   // Name des Bewerbs neben dem Badge (bis vor das Datum, notfalls gekürzt)
@@ -520,29 +525,47 @@ export function drawSummaryBox(c, stats, targetState) {
   const col1Label = showXSuffix ? `${unit.canvasTotal}  •  ${stats.xCount}× X` : unit.canvasTotal;
   c.fillText(col1Label, c1X, lblY);
 
-  const c2X = x + colW * 1.5;
-  c.font = '700 84px "Barlow Condensed", "Arial Narrow", sans-serif';
-  c.fillStyle = '#FFFFFF';
-  c.fillText(String(stats.totalShots), c2X, valY);
-  c.font = '600 32px "Barlow Condensed", "Arial Narrow", sans-serif';
-  c.fillStyle = '#9A9FA6';
-  c.fillText('SCHÜSSE GESAMT', c2X, lblY);
+  if (isIpsc) {
+    // IPSC: Strafen, Zeit und Hit Factor statt Schuss-Anzahl und Durchschnitten
+    const penaltyParts = [
+      stats.misses ? `${stats.misses} M` : '', stats.noShoots ? `${stats.noShoots} NS` : '', stats.procedurals ? `${stats.procedurals} VF` : ''
+    ].filter(Boolean).join(' • ');
+    drawSummaryColumn(c, x + colW * 1.5, valY, lblY, {
+      value: stats.penalties ? `−${stats.penalties}` : '0',
+      valueColor: stats.penalties ? '#E8836F' : '#FFFFFF',
+      label: penaltyParts ? `STRAFEN  •  ${penaltyParts}` : 'STRAFEN'
+    });
+    drawSummaryColumn(c, x + colW * 2.5, valY, lblY, {
+      value: stats.time ? formatSeconds(stats.time) : '–', suffix: stats.time ? ' s' : '', label: 'ZEIT'
+    });
+    drawSummaryColumn(c, x + colW * 3.5, valY, lblY, {
+      value: formatHitFactor(stats.hitFactor), valueColor: stats.hitFactor ? '#F0CA7A' : '#FFFFFF', label: 'HIT FACTOR', labelColor: '#C29B63'
+    });
+  } else {
+    const c2X = x + colW * 1.5;
+    c.font = '700 84px "Barlow Condensed", "Arial Narrow", sans-serif';
+    c.fillStyle = '#FFFFFF';
+    c.fillText(String(stats.totalShots), c2X, valY);
+    c.font = '600 32px "Barlow Condensed", "Arial Narrow", sans-serif';
+    c.fillStyle = '#9A9FA6';
+    c.fillText('SCHÜSSE GESAMT', c2X, lblY);
 
-  const c3X = x + colW * 2.5;
-  c.font = '700 84px "Barlow Condensed", "Arial Narrow", sans-serif';
-  c.fillStyle = '#FFFFFF';
-  c.fillText(formatGermanDecimal(stats.avgPerSeriesExact), c3X, valY);
-  c.font = '600 32px "Barlow Condensed", "Arial Narrow", sans-serif';
-  c.fillStyle = '#9A9FA6';
-  c.fillText(`Ø ${unit.canvasLong} / SERIE`, c3X, lblY);
+    const c3X = x + colW * 2.5;
+    c.font = '700 84px "Barlow Condensed", "Arial Narrow", sans-serif';
+    c.fillStyle = '#FFFFFF';
+    c.fillText(formatGermanDecimal(stats.avgPerSeriesExact), c3X, valY);
+    c.font = '600 32px "Barlow Condensed", "Arial Narrow", sans-serif';
+    c.fillStyle = '#9A9FA6';
+    c.fillText(`Ø ${unit.canvasLong} / SERIE`, c3X, lblY);
 
-  const c4X = x + colW * 3.5;
-  c.font = '700 84px "Barlow Condensed", "Arial Narrow", sans-serif';
-  c.fillStyle = '#FFFFFF';
-  c.fillText(formatGermanDecimal(stats.avgPerShotExact), c4X, valY);
-  c.font = '600 32px "Barlow Condensed", "Arial Narrow", sans-serif';
-  c.fillStyle = '#9A9FA6';
-  c.fillText(`Ø ${unit.canvasLong} / SCHUSS`, c4X, lblY);
+    const c4X = x + colW * 3.5;
+    c.font = '700 84px "Barlow Condensed", "Arial Narrow", sans-serif';
+    c.fillStyle = '#FFFFFF';
+    c.fillText(formatGermanDecimal(stats.avgPerShotExact), c4X, valY);
+    c.font = '600 32px "Barlow Condensed", "Arial Narrow", sans-serif';
+    c.fillStyle = '#9A9FA6';
+    c.fillText(`Ø ${unit.canvasLong} / SCHUSS`, c4X, lblY);
+  }
 
   // 5. Spalte: Platzierung (nur Bewerb mit eingetragenem Platz)
   if (placement) {
@@ -565,6 +588,31 @@ export function drawSummaryBox(c, stats, targetState) {
     c.fillText('PLATZIERUNG', c5X, lblY);
   }
 
+  c.restore();
+}
+
+// Eine Spalte der Statistikbox: großer Wert (+ kleiner Zusatz) und Beschriftung, zentriert
+function drawSummaryColumn(c, cx, valY, lblY, { value, suffix = '', valueColor = '#FFFFFF', label, labelColor = '#9A9FA6' }) {
+  c.save();
+  c.textBaseline = 'alphabetic';
+  c.font = '700 84px "Barlow Condensed", "Arial Narrow", sans-serif';
+  const vw = c.measureText(value).width;
+  c.font = '500 54px "Barlow Condensed", "Arial Narrow", sans-serif';
+  const sw = suffix ? c.measureText(suffix).width : 0;
+  const startX = cx - (vw + sw) / 2;
+  c.textAlign = 'left';
+  c.font = '700 84px "Barlow Condensed", "Arial Narrow", sans-serif';
+  c.fillStyle = valueColor;
+  c.fillText(value, startX, valY);
+  if (suffix) {
+    c.font = '500 54px "Barlow Condensed", "Arial Narrow", sans-serif';
+    c.fillStyle = '#8E9299';
+    c.fillText(suffix, startX + vw, valY);
+  }
+  c.textAlign = 'center';
+  c.font = '600 32px "Barlow Condensed", "Arial Narrow", sans-serif';
+  c.fillStyle = labelColor;
+  c.fillText(label, cx, lblY);
   c.restore();
 }
 
@@ -672,12 +720,13 @@ export function computeGridLayout(roundsCount, shotsPerRound) {
 
 export function drawRoundsGrid(c, stats, targetState) {
   const rounds = getCurrentRounds(targetState);
+  const plan = getTargetPlan(targetState);
   const unitLabel = getScoreUnit(targetState).canvasShort;
   const ringMax = getRingMax(targetState);
-  const shotsPerRound = rounds.length ? rounds[0].length : 0;
-  if (!rounds.length || !shotsPerRound) return;
+  const maxSlots = rounds.reduce((m, row) => Math.max(m, row.length), 0);
+  if (!rounds.length || !maxSlots) return;
 
-  const L = computeGridLayout(rounds.length, shotsPerRound);
+  const L = computeGridLayout(rounds.length, maxSlots);
   const k = L.scale;
   const font = (weight, size) => `${weight} ${size * k}px "Barlow Condensed", "Arial Narrow", sans-serif`;
 
@@ -720,19 +769,19 @@ export function drawRoundsGrid(c, stats, targetState) {
     c.stroke();
 
     const centerY = ry + rowH / 2;
-    const roundLabel = `RUNDE ${String(i + 1).padStart(2, '0')}`;
+    const roundLabel = getRowLabel(plan[i] || { kind: 'round', index: i + 1 }).long.toUpperCase();
     c.font = font(500, 41);
     c.fillStyle = '#F3F4F6';
     c.textAlign = 'left';
     c.textBaseline = 'middle';
     c.fillText(roundLabel, rx + 24 * k, centerY + 2 * k);
 
-    // Kacheln mittig im Bereich zwischen Beschriftung und Summe
+    // Kacheln im Bereich zwischen Beschriftung und Summe (kürzere Zeilen, z. B. Stahl, linksbündig)
     const tileAreaW = rowW - (GRID_BASE.labelW + GRID_BASE.rightW) * k;
     const tileStartX = rx + GRID_BASE.labelW * k + (tileAreaW - L.tilesW) / 2;
     const tileY = ry + (rowH - L.tileH) / 2;
 
-    for (let s = 0; s < shotsPerRound; s++) {
+    for (let s = 0; s < rounds[i].length; s++) {
       const tx = tileStartX + s * (L.tileW + L.tileGap);
       drawHitTile(c, tx, tileY, L.tileW, L.tileH, displayRow[s], targetState.scoringMode, ringMax);
     }
@@ -807,9 +856,11 @@ export function layoutCompetitionReport(c, targetState) {
   const title = (getCompetitionName(targetState) || 'BEWERB').toUpperCase();
   const titleLines = wrapText(title, innerW, measureWith(REPORT.titleFont)).slice(0, 3);
 
+  const reportStats = computeStatistics(targetState);
   const meta = [
     formatPlacement(targetState),
-    `${describeFormat(targetState)} Schuss`,
+    reportStats.hitFactor !== null ? `Hit Factor ${formatHitFactor(reportStats.hitFactor)}` : '',
+    describeFormatLong(targetState),
     describeScoring(targetState),
     targetState.ammo, targetState.location, targetState.position
   ].map(v => String(v || '').trim()).filter(Boolean).join('  •  ');
