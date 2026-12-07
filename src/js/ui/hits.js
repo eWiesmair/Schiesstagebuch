@@ -1,25 +1,30 @@
 // Treffer-Raster, Tastenfeld und Treffer-Eingabe.
 import { IPSC_POINTS, IPSC_TILE_STYLES } from '../core/constants.js';
-import { getRingMax, getRingTokens, getRoundLabel, getRoundsCount, getShotsPerRound, getTileStyle } from '../core/scoring.js';
+import { getTargetPlan } from '../core/model.js';
+import { getRingMax, getRingTokens, getRowLabel, getTileStyle } from '../core/scoring.js';
 import { computeStatistics, getCurrentRounds } from '../core/stats.js';
 import { store } from '../store.js';
 import { markDirty } from './draft.js';
 import { renderCanvas } from './preview.js';
 
+const rowLength = (r) => (getCurrentRounds(store.state)[r] || []).length;
+const activeRowKind = () => (getTargetPlan(store.state)[store.activeRound] || { kind: 'round' }).kind;
+
 export function renderRoundsUI() {
   const container = document.getElementById('roundsList');
   const rounds = getCurrentRounds(store.state);
+  const plan = getTargetPlan(store.state);
   const stats = computeStatistics(store.state);
-  const shotsPerRound = getShotsPerRound(store.state);
   const ringMax = getRingMax(store.state);
-  const isIpscMode = store.state.scoringMode === 'ipsc';
+  const maxSlots = rounds.reduce((m, row) => Math.max(m, row.length), 1);
   // Bis 10 Schuss in einer Zeile, darüber auf zwei Zeilen verteilt
-  const slotCols = shotsPerRound <= 10 ? shotsPerRound : Math.ceil(shotsPerRound / 2);
+  const slotCols = maxSlots <= 10 ? maxSlots : Math.ceil(maxSlots / 2);
   container.innerHTML = '';
 
   for (let r = 0; r < rounds.length; r++) {
     const rs = stats.roundStats[r];
     const isCurrentRound = r === store.activeRound;
+    const label = getRowLabel(plan[r] || { kind: 'round', index: r + 1 });
 
     const row = document.createElement('div');
     row.id = `uiRoundRow_${r}`;
@@ -35,8 +40,9 @@ export function renderRoundsUI() {
     const lbl = document.createElement('button');
     lbl.type = 'button';
     lbl.className = 'text-xs font-bold font-condensed tracking-wide w-8 text-left shrink-0 ' +
-      (isCurrentRound ? 'text-gold-400' : 'text-slate-400');
-    lbl.textContent = `${isIpscMode ? 'Z' : 'R'}${String(r + 1).padStart(2, '0')}`;
+      (isCurrentRound ? 'text-gold-400' : (plan[r] && plan[r].kind === 'steel' ? 'text-slate-300' : 'text-slate-400'));
+    lbl.textContent = label.short;
+    lbl.title = label.long;
     lbl.addEventListener('click', () => selectSlot(r, 0));
     row.appendChild(lbl);
 
@@ -44,7 +50,7 @@ export function renderRoundsUI() {
     slotsWrap.className = 'grid gap-1.5 flex-1';
     slotsWrap.style.gridTemplateColumns = `repeat(${slotCols}, minmax(0, 1fr))`;
 
-    for (let s = 0; s < shotsPerRound; s++) {
+    for (let s = 0; s < rounds[r].length; s++) {
       const token = rounds[r][s];
       const style = getTileStyle(token, store.state.scoringMode, ringMax);
       const isSelected = r === store.activeRound && s === store.activeShot;
@@ -80,9 +86,18 @@ export function renderRoundsUI() {
     container.appendChild(row);
   }
 
+  const current = plan[store.activeRound] || { kind: 'round', index: store.activeRound + 1 };
+  const isIpscMode = store.state.scoringMode === 'ipsc';
   document.getElementById('activeSlotLabel').textContent =
-    `${getRoundLabel(store.state)} ${String(store.activeRound + 1).padStart(2, '0')} / ${String(rounds.length).padStart(2, '0')} • ${isIpscMode ? 'Treffer' : 'Schuss'} ${store.activeShot + 1} / ${shotsPerRound}`;
+    `${getRowLabel(current).long} • ${isIpscMode ? 'Treffer' : 'Schuss'} ${store.activeShot + 1} / ${rowLength(store.activeRound)}`;
   document.getElementById('btnKeyNextRoundLabel').textContent = isIpscMode ? 'Nächstes Ziel' : 'Nächste Runde';
+  renderKeypadUI();
+}
+
+// Tasten je Zeile: Ringe X/Höchstwert…0, IPSC-Papier A/C/D/M, IPSC-Stahl S/M
+export function getKeypadTokens() {
+  if (store.state.scoringMode !== 'ipsc') return getRingTokens(getRingMax(store.state));
+  return activeRowKind() === 'steel' ? ['S', 'M'] : ['A', 'C', 'D', 'M'];
 }
 
 export function renderKeypadUI() {
@@ -90,24 +105,21 @@ export function renderKeypadUI() {
   grid.innerHTML = '';
 
   if (store.state.scoringMode === 'ipsc') {
-    grid.className = 'grid grid-cols-4 gap-2';
-    grid.style.gridTemplateColumns = '';
     const pts = IPSC_POINTS[store.state.ipscFactor] || IPSC_POINTS.minor;
-    [
-      { token: 'A', sub: `${pts.A} Pkt.` },
-      { token: 'C', sub: `${pts.C} Pkt.` },
-      { token: 'D', sub: `${pts.D} Pkt.` },
-      { token: 'M', sub: `${pts.M} Pkt.` }
-    ].forEach(k => {
-      const st = IPSC_TILE_STYLES[k.token];
+    const steel = activeRowKind() === 'steel';
+    const subs = { A: `${pts.A} Pkt.`, C: `${pts.C} Pkt.`, D: `${pts.D} Pkt.`, M: steel ? 'Fehler' : `${pts.M} Pkt.`, S: `fällt • ${pts.S} Pkt.` };
+    grid.className = `grid ${steel ? 'grid-cols-2' : 'grid-cols-4'} gap-2`;
+    grid.style.gridTemplateColumns = '';
+    getKeypadTokens().forEach(token => {
+      const st = IPSC_TILE_STYLES[token];
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'py-3 rounded-xl font-condensed flex flex-col items-center justify-center shadow-md transition active:scale-95 touch-manipulation select-none';
       btn.style.background = `linear-gradient(180deg, ${st.top}, ${st.bottom})`;
       btn.style.color = st.text;
       btn.style.border = `1.5px solid ${st.border}`;
-      btn.innerHTML = `<span class="text-2xl font-bold leading-none">${k.token}</span><span class="text-[11px] font-sans font-semibold opacity-80 mt-0.5">${k.sub}</span>`;
-      btn.addEventListener('click', () => handleHitInput(k.token));
+      btn.innerHTML = `<span class="text-2xl font-bold leading-none">${token}</span><span class="text-[11px] font-sans font-semibold opacity-80 mt-0.5">${subs[token]}</span>`;
+      btn.addEventListener('click', () => handleHitInput(token));
       grid.appendChild(btn);
     });
   } else {
@@ -133,8 +145,9 @@ export function renderKeypadUI() {
 }
 
 export function selectSlot(r, s, scrollIntoView = false) {
-  store.activeRound = Math.max(0, Math.min(getRoundsCount(store.state) - 1, r));
-  store.activeShot = Math.max(0, Math.min(getShotsPerRound(store.state) - 1, s));
+  const rows = getCurrentRounds(store.state).length;
+  store.activeRound = Math.max(0, Math.min(rows - 1, r));
+  store.activeShot = Math.max(0, Math.min(rowLength(store.activeRound) - 1, s));
   renderRoundsUI();
   if (scrollIntoView) {
     const rowEl = document.getElementById(`uiRoundRow_${store.activeRound}`);
@@ -142,15 +155,22 @@ export function selectSlot(r, s, scrollIntoView = false) {
   }
 }
 
+// Nächstes Feld (am Zeilenende in die nächste Zeile)
+export function stepForward() {
+  if (store.activeShot < rowLength(store.activeRound) - 1) store.activeShot += 1;
+  else if (store.activeRound < getCurrentRounds(store.state).length - 1) { store.activeRound += 1; store.activeShot = 0; }
+}
+
+export function stepBack() {
+  if (store.activeShot > 0) store.activeShot -= 1;
+  else if (store.activeRound > 0) { store.activeRound -= 1; store.activeShot = rowLength(store.activeRound) - 1; }
+}
+
 export function handleHitInput(token) {
+  if (!getKeypadTokens().includes(token)) return; // z. B. "A" auf einem Stahlziel
   const rounds = getCurrentRounds(store.state);
   rounds[store.activeRound][store.activeShot] = token;
-  if (store.activeShot < getShotsPerRound(store.state) - 1) {
-    store.activeShot += 1;
-  } else if (store.activeRound < getRoundsCount(store.state) - 1) {
-    store.activeRound += 1;
-    store.activeShot = 0;
-  }
+  stepForward();
   markDirty();
   renderCanvas();
   renderRoundsUI();
@@ -160,13 +180,8 @@ export function handleHitInput(token) {
 
 export function handleBackspace() {
   const rounds = getCurrentRounds(store.state);
-  if (rounds[store.activeRound][store.activeShot] !== '') {
-    rounds[store.activeRound][store.activeShot] = '';
-  } else {
-    if (store.activeShot > 0) store.activeShot -= 1;
-    else if (store.activeRound > 0) { store.activeRound -= 1; store.activeShot = getShotsPerRound(store.state) - 1; }
-    rounds[store.activeRound][store.activeShot] = '';
-  }
+  if (rounds[store.activeRound][store.activeShot] === '') stepBack();
+  rounds[store.activeRound][store.activeShot] = '';
   markDirty();
   renderCanvas();
   renderRoundsUI();
@@ -180,5 +195,6 @@ export function handleClearSlot() {
 }
 
 export function handleNextRound() {
-  selectSlot(store.activeRound < getRoundsCount(store.state) - 1 ? store.activeRound + 1 : 0, 0, true);
+  const rows = getCurrentRounds(store.state).length;
+  selectSlot(store.activeRound < rows - 1 ? store.activeRound + 1 : 0, 0, true);
 }

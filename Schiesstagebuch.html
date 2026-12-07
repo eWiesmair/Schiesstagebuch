@@ -443,7 +443,7 @@
                 </div>
                 <div id="formatGrid" class="grid grid-cols-3 gap-2">
                   <label class="block space-y-1">
-                    <span id="roundsCountLabel" class="block text-[11px] text-slate-400 truncate">Runden</span>
+                    <span class="block text-[11px] text-slate-400 truncate">Runden</span>
                     <input id="inputRoundsCount" type="number" inputmode="numeric" min="1" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
                   </label>
                   <label id="shotsPerRoundWrap" class="block space-y-1">
@@ -453,6 +453,20 @@
                   <label id="ringMaxWrap" class="block space-y-1">
                     <span class="block text-[11px] text-slate-400 truncate">Höchstwert</span>
                     <input id="inputRingMax" type="number" inputmode="numeric" min="1" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
+                  </label>
+                </div>
+                <div id="ipscFormatGrid" class="hidden grid grid-cols-3 gap-2">
+                  <label class="block space-y-1">
+                    <span class="block text-[11px] text-slate-400 truncate">Papierziele</span>
+                    <input id="inputPaperTargets" type="number" inputmode="numeric" min="0" max="30" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
+                  </label>
+                  <label class="block space-y-1">
+                    <span class="block text-[11px] text-slate-400 truncate">Treffer / Papier</span>
+                    <input id="inputHitsPerPaper" type="number" inputmode="numeric" min="1" max="3" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
+                  </label>
+                  <label class="block space-y-1">
+                    <span class="block text-[11px] text-slate-400 truncate">Stahlziele</span>
+                    <input id="inputSteelTargets" type="number" inputmode="numeric" min="0" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
                   </label>
                 </div>
                 <p id="formatHint" class="text-[11px] text-slate-500"></p>
@@ -1147,10 +1161,12 @@
   var MAX_ROUNDS = 20;
   var MIN_SHOTS_PER_ROUND = 1;
   var MAX_SHOTS_PER_ROUND = 20;
-  var DEFAULT_IPSC_TARGETS = 10;
-  var MIN_TARGETS = 1;
-  var MAX_TARGETS = 30;
-  var IPSC_HITS_PER_TARGET = 2;
+  var DEFAULT_IPSC_PAPER_TARGETS = 10;
+  var DEFAULT_IPSC_HITS_PER_PAPER = 2;
+  var DEFAULT_IPSC_STEEL_TARGETS = 0;
+  var MAX_IPSC_PAPER_TARGETS = 30;
+  var MAX_IPSC_STEEL_TARGETS = 20;
+  var MAX_IPSC_HITS_PER_PAPER = 3;
   var DEFAULT_RING_MAX = 10;
   var MIN_RING_MAX = 1;
   var MAX_RING_MAX = 20;
@@ -1219,16 +1235,19 @@
   };
   var IPSC_TILE_STYLES = {
     "A": { top: "#CFA02D", bottom: "#966D14", border: "#E4BA4E", text: "#111111" },
+    "S": { top: "#D7DCE3", bottom: "#8E96A2", border: "#F1F3F6", text: "#111111" },
+    // Stahl gefallen
     "C": { top: "#D97C29", bottom: "#9E4D10", border: "#EE9B48", text: "#111111" },
     "D": { top: "#6A737D", bottom: "#4B525A", border: "#8A939E", text: "#F2F4F7" },
     "M": { top: "#181B1F", bottom: "#0F1114", border: "#282D34", text: "#7C838D" }
   };
   var IPSC_POINTS = {
-    minor: { A: 5, C: 3, D: 1, M: 0 },
-    major: { A: 5, C: 4, D: 2, M: 0 }
+    minor: { A: 5, C: 3, D: 1, M: 0, S: 5 },
+    major: { A: 5, C: 4, D: 2, M: 0, S: 5 }
   };
   var IPSC_SORT_WEIGHT = {
     "A": 4,
+    "S": 4,
     "C": 3,
     "D": 2,
     "M": 1,
@@ -1283,23 +1302,41 @@
   function isIpsc(state) {
     return state && state.scoringMode === "ipsc";
   }
-  function getRoundLabel(state) {
-    return isIpsc(state) ? "Ziel" : "Runde";
+  function getRowLabel(row) {
+    const nn = String(row.index).padStart(2, "0");
+    if (row.kind === "steel") return { long: `Stahl ${nn}`, short: `S${nn}` };
+    if (row.kind === "paper") return { long: `Ziel ${nn}`, short: `Z${nn}` };
+    return { long: `Runde ${nn}`, short: `R${nn}` };
+  }
+  var plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  function ipscParts(state) {
+    const parts = [];
+    if (state.paperTargets) parts.push(plural(state.paperTargets, "Papierziel", "Papierziele"));
+    if (state.steelTargets) parts.push(plural(state.steelTargets, "Stahlziel", "Stahlziele"));
+    return parts;
   }
   function describeFormat(state) {
-    const n = getRoundsCount(state);
-    return isIpsc(state) ? `${n} ${n === 1 ? "Ziel" : "Ziele"}` : `${n} × ${getShotsPerRound(state)}`;
+    if (isIpsc(state)) {
+      return [state.paperTargets ? `${state.paperTargets} Papier` : "", state.steelTargets ? `${state.steelTargets} Stahl` : ""].filter(Boolean).join(" + ") || "–";
+    }
+    return `${getRoundsCount(state)} × ${getShotsPerRound(state)}`;
   }
   function describeFormatLong(state) {
+    if (isIpsc(state)) {
+      const [paper, steel] = [state.paperTargets ? `${ipscParts(state)[0]} à ${state.hitsPerPaper} Treffer` : "", state.steelTargets ? plural(state.steelTargets, "Stahlziel", "Stahlziele") : ""];
+      return [paper, steel].filter(Boolean).join(" + ");
+    }
     const n = getRoundsCount(state);
-    return isIpsc(state) ? `${n} ${n === 1 ? "Ziel" : "Ziele"} à ${getShotsPerRound(state)} Treffer` : `${n} ${n === 1 ? "Runde" : "Runden"} × ${getShotsPerRound(state)} Schuss`;
+    return `${plural(n, "Runde", "Runden")} × ${getShotsPerRound(state)} Schuss`;
   }
   function describeScoring(state) {
     if (state.scoringMode === "ipsc") return `IPSC ${state.ipscFactor === "major" ? "Major" : "Minor"}`;
     return `${getScoreUnit(state).long} 0–${getRingMax(state)}`;
   }
   function isStandardFormat(state) {
-    if (isIpsc(state)) return getRoundsCount(state) === DEFAULT_IPSC_TARGETS;
+    if (isIpsc(state)) {
+      return state.paperTargets === DEFAULT_IPSC_PAPER_TARGETS && state.hitsPerPaper === DEFAULT_IPSC_HITS_PER_PAPER && !state.steelTargets;
+    }
     return getRoundsCount(state) === DEFAULT_ROUNDS_COUNT && getShotsPerRound(state) === DEFAULT_SHOTS_PER_ROUND && getRingMax(state) === DEFAULT_RING_MAX;
   }
   function getSessionType(state) {
@@ -1409,9 +1446,6 @@
     const dd = String(now.getDate()).padStart(2, "0");
     return `${yyyy}-${mm}-${dd}`;
   }
-  function createEmptyRounds(roundsCount = DEFAULT_ROUNDS_COUNT, shotsPerRound = DEFAULT_SHOTS_PER_ROUND) {
-    return Array.from({ length: roundsCount }, () => Array(shotsPerRound).fill(""));
-  }
   function normalizeRounds(arr, roundsCount = DEFAULT_ROUNDS_COUNT, shotsPerRound = DEFAULT_SHOTS_PER_ROUND) {
     const source = Array.isArray(arr) ? arr : [];
     return Array.from({ length: roundsCount }, (_, r) => {
@@ -1439,19 +1473,52 @@
   var isoDate = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "";
   function resolveFormat(src) {
     if (src.scoringMode === "ipsc") {
-      return {
-        roundsCount: clampInt(src.roundsCount, MIN_TARGETS, MAX_TARGETS, DEFAULT_IPSC_TARGETS),
-        shotsPerRound: IPSC_HITS_PER_TARGET
-      };
+      const hitsPerPaper = clampInt(src.hitsPerPaper, 1, MAX_IPSC_HITS_PER_PAPER, DEFAULT_IPSC_HITS_PER_PAPER);
+      let paperTargets = clampInt(src.paperTargets, 0, MAX_IPSC_PAPER_TARGETS, DEFAULT_IPSC_PAPER_TARGETS);
+      const steelTargets = clampInt(src.steelTargets, 0, MAX_IPSC_STEEL_TARGETS, DEFAULT_IPSC_STEEL_TARGETS);
+      if (paperTargets + steelTargets === 0) paperTargets = 1;
+      return { roundsCount: paperTargets + steelTargets, shotsPerRound: hitsPerPaper, paperTargets, hitsPerPaper, steelTargets };
     }
     return {
       roundsCount: clampInt(src.roundsCount, MIN_ROUNDS, MAX_ROUNDS, DEFAULT_ROUNDS_COUNT),
-      shotsPerRound: clampInt(src.shotsPerRound, MIN_SHOTS_PER_ROUND, MAX_SHOTS_PER_ROUND, DEFAULT_SHOTS_PER_ROUND)
+      shotsPerRound: clampInt(src.shotsPerRound, MIN_SHOTS_PER_ROUND, MAX_SHOTS_PER_ROUND, DEFAULT_SHOTS_PER_ROUND),
+      paperTargets: 0,
+      hitsPerPaper: 0,
+      steelTargets: 0
     };
+  }
+  function getTargetPlan(state) {
+    const f = resolveFormat(state);
+    if (state.scoringMode !== "ipsc") {
+      return Array.from({ length: f.roundsCount }, (_, i) => ({ kind: "round", slots: f.shotsPerRound, index: i + 1 }));
+    }
+    return [
+      ...Array.from({ length: f.paperTargets }, (_, i) => ({ kind: "paper", slots: f.hitsPerPaper, index: i + 1 })),
+      ...Array.from({ length: f.steelTargets }, (_, i) => ({ kind: "steel", slots: 1, index: i + 1 }))
+    ];
+  }
+  function normalizeRows(arr, plan) {
+    const source = Array.isArray(arr) ? arr : [];
+    return plan.map((row, r) => {
+      const src = Array.isArray(source[r]) ? source[r] : [];
+      return Array.from({ length: row.slots }, (_, s) => {
+        const v = src[s];
+        return v === null || v === void 0 ? "" : String(v);
+      });
+    });
+  }
+  function reshapeIpscRows(rows, oldFormat, newFormat) {
+    const src = Array.isArray(rows) ? rows : [];
+    const paper = src.slice(0, oldFormat.paperTargets);
+    const steel = src.slice(oldFormat.paperTargets, oldFormat.paperTargets + oldFormat.steelTargets);
+    const newPaper = normalizeRounds(paper, newFormat.paperTargets, newFormat.hitsPerPaper);
+    const newSteel = normalizeRounds(steel, newFormat.steelTargets, 1);
+    const lost = countHitsOutside(paper, newFormat.paperTargets, newFormat.hitsPerPaper) + countHitsOutside(steel, newFormat.steelTargets, 1);
+    return { rows: [...newPaper, ...newSteel], lost };
   }
   function cloneSessionToEditor(src = {}) {
     const scoringMode = src.scoringMode === "ipsc" ? "ipsc" : "rings";
-    const { roundsCount, shotsPerRound } = resolveFormat({ ...src, scoringMode });
+    const format = resolveFormat({ ...src, scoringMode });
     return {
       id: src.id ? text(src.id, 100) : null,
       createdAt: src.createdAt ? text(src.createdAt, 40) : null,
@@ -1472,10 +1539,9 @@
       showXCount: src.showXCount !== void 0 ? Boolean(src.showXCount) : scoringMode !== "ipsc",
       distance: scoringMode === "ipsc" ? "" : text(src.distance, 40),
       // bei IPSC ohne Bedeutung
-      roundsCount,
-      shotsPerRound,
+      ...format,
       ringMax: getRingMax(src),
-      rounds: normalizeRounds(src.rounds, roundsCount, shotsPerRound),
+      rounds: normalizeRows(src.rounds, getTargetPlan({ ...format, scoringMode })),
       // Protokoll
       location: text(src.location),
       position: text(src.position),
@@ -1762,8 +1828,9 @@
     state.showXCount = profile.showXCount;
     if (modeChanged) {
       state.rounds = [];
-      state.roundsCount = void 0;
-      state.shotsPerRound = void 0;
+      ["roundsCount", "shotsPerRound", "paperTargets", "hitsPerPaper", "steelTargets"].forEach((k) => {
+        state[k] = void 0;
+      });
     }
     return Object.assign(state, cloneSessionToEditor(state));
   }
@@ -2668,12 +2735,12 @@
   }
   function drawRoundsGrid(c, stats, targetState) {
     const rounds = getCurrentRounds(targetState);
+    const plan = getTargetPlan(targetState);
     const unitLabel = getScoreUnit(targetState).canvasShort;
-    const roundWord = getRoundLabel(targetState).toUpperCase();
     const ringMax = getRingMax(targetState);
-    const shotsPerRound = rounds.length ? rounds[0].length : 0;
-    if (!rounds.length || !shotsPerRound) return;
-    const L = computeGridLayout(rounds.length, shotsPerRound);
+    const maxSlots = rounds.reduce((m, row) => Math.max(m, row.length), 0);
+    if (!rounds.length || !maxSlots) return;
+    const L = computeGridLayout(rounds.length, maxSlots);
     const k = L.scale;
     const font = (weight, size) => `${weight} ${size * k}px "Barlow Condensed", "Arial Narrow", sans-serif`;
     for (let i = 0; i < rounds.length; i++) {
@@ -2711,7 +2778,7 @@
       c.lineWidth = above ? 2.5 : 1.8;
       c.stroke();
       const centerY = ry + rowH / 2;
-      const roundLabel = `${roundWord} ${String(i + 1).padStart(2, "0")}`;
+      const roundLabel = getRowLabel(plan[i] || { kind: "round", index: i + 1 }).long.toUpperCase();
       c.font = font(500, 41);
       c.fillStyle = "#F3F4F6";
       c.textAlign = "left";
@@ -2720,7 +2787,7 @@
       const tileAreaW = rowW - (GRID_BASE.labelW + GRID_BASE.rightW) * k;
       const tileStartX = rx + GRID_BASE.labelW * k + (tileAreaW - L.tilesW) / 2;
       const tileY = ry + (rowH - L.tileH) / 2;
-      for (let s = 0; s < shotsPerRound; s++) {
+      for (let s = 0; s < rounds[i].length; s++) {
         const tx = tileStartX + s * (L.tileW + L.tileGap);
         drawHitTile(c, tx, tileY, L.tileW, L.tileH, displayRow[s], targetState.scoringMode, ringMax);
       }
@@ -3083,7 +3150,8 @@
     "Anschlag",
     "Notizen",
     "Runden_bzw_Ziele",
-    "Schuss_pro_Runde_bzw_Ziel",
+    "Schuss_pro_Runde_bzw_Papierziel",
+    "Stahlziele",
     "Hoechstwert",
     "Bewerb",
     "Platz",
@@ -3122,6 +3190,7 @@
         ed.notes,
         ed.roundsCount,
         ed.shotsPerRound,
+        ed.scoringMode === "ipsc" ? ed.steelTargets : "",
         ed.scoringMode === "ipsc" ? "" : getRingMax(ed),
         getCompetitionName(ed),
         isCompetition(ed) ? ed.placement : "",
@@ -3703,7 +3772,7 @@
   function applyFormat(roundsCount, shotsPerRound) {
     const st = store.state;
     const { roundsCount: rounds, shotsPerRound: shots } = resolveFormat({
-      scoringMode: st.scoringMode,
+      scoringMode: "rings",
       roundsCount: Number.isFinite(Number(roundsCount)) && String(roundsCount).trim() !== "" ? roundsCount : getRoundsCount(st),
       shotsPerRound: Number.isFinite(Number(shotsPerRound)) && String(shotsPerRound).trim() !== "" ? shotsPerRound : getShotsPerRound(st)
     });
@@ -3711,7 +3780,7 @@
       renderDisciplineUI();
       return;
     }
-    const label = isIpsc(st) ? `${rounds} ${rounds === 1 ? "Ziel" : "Ziele"}` : `${rounds} × ${shots}`;
+    const label = `${rounds} × ${shots}`;
     const apply = () => {
       st.roundsCount = rounds;
       st.shotsPerRound = shots;
@@ -3728,6 +3797,40 @@
       openConfirm(
         "Ablauf verkleinern?",
         `${lost} ${lost === 1 ? "eingetragener Treffer liegt" : "eingetragene Treffer liegen"} außerhalb von ${label} und ${lost === 1 ? "wird" : "werden"} entfernt.`,
+        apply
+      );
+    } else {
+      apply();
+    }
+  }
+  function applyIpscFormat(changes) {
+    const st = store.state;
+    const old = resolveFormat(st);
+    const num = (v, fallback) => String(v ?? "").trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : fallback;
+    const next = resolveFormat({
+      scoringMode: "ipsc",
+      paperTargets: num(changes.paperTargets, old.paperTargets),
+      hitsPerPaper: num(changes.hitsPerPaper, old.hitsPerPaper),
+      steelTargets: num(changes.steelTargets, old.steelTargets)
+    });
+    if (next.paperTargets === old.paperTargets && next.hitsPerPaper === old.hitsPerPaper && next.steelTargets === old.steelTargets) {
+      renderDisciplineUI();
+      return;
+    }
+    const { rows, lost } = reshapeIpscRows(st.rounds, old, next);
+    const apply = () => {
+      Object.assign(st, next, { rounds: rows });
+      store.activeRound = Math.min(store.activeRound, rows.length - 1);
+      store.activeShot = Math.min(store.activeShot, rows[store.activeRound].length - 1);
+      markDirty();
+      renderAllEditorUI();
+      showToast(`Ablauf: ${describeFormatLong(st)}`);
+    };
+    if (lost > 0) {
+      renderDisciplineUI();
+      openConfirm(
+        "Ziele verringern?",
+        `${lost} ${lost === 1 ? "eingetragener Treffer passt" : "eingetragene Treffer passen"} nicht mehr in den neuen Ablauf und ${lost === 1 ? "wird" : "werden"} entfernt.`,
         apply
       );
     } else {
@@ -3798,15 +3901,17 @@
     setInputValue("inputParticipants", st.participants === "" || st.participants === void 0 ? "" : st.participants);
     setInputValue("inputCompetitionReport", st.competitionReport || "");
     updateReportCounter();
-    document.getElementById("formatSummary").textContent = `${describeFormatLong(st)} = ${rounds * shots} ${isIpsc2 ? "Treffer" : "Schuss"}`;
-    document.getElementById("roundsCountLabel").textContent = isIpsc2 ? "Ziele" : "Runden";
-    document.getElementById("inputRoundsCount").max = isIpsc2 ? String(MAX_TARGETS) : String(MAX_ROUNDS);
+    const slots = getTargetPlan(st).reduce((acc, row) => acc + row.slots, 0);
+    document.getElementById("formatSummary").textContent = `${describeFormatLong(st)} = ${slots} ${isIpsc2 ? "Treffer" : "Schuss"}`;
+    document.getElementById("formatGrid").classList.toggle("hidden", isIpsc2);
+    document.getElementById("ipscFormatGrid").classList.toggle("hidden", !isIpsc2);
     setInputValue("inputRoundsCount", rounds);
     setInputValue("inputShotsPerRound", shots);
     setInputValue("inputRingMax", ringMax);
-    ["shotsPerRoundWrap", "ringMaxWrap"].forEach((id) => document.getElementById(id).classList.toggle("hidden", isIpsc2));
-    document.getElementById("formatGrid").className = `grid ${isIpsc2 ? "grid-cols-1" : "grid-cols-3"} gap-2`;
-    document.getElementById("formatHint").textContent = isIpsc2 ? `Je Ziel ${shots} Treffer (A / C / D / M). Bis ${MAX_TARGETS} Ziele.` : "Je 1–20. Höchstwert = bester Wert je Schuss (z. B. 10 oder 11); 0 = Fehlschuss, X zählt wie der Höchstwert.";
+    setInputValue("inputPaperTargets", st.paperTargets);
+    setInputValue("inputHitsPerPaper", st.hitsPerPaper);
+    setInputValue("inputSteelTargets", st.steelTargets);
+    document.getElementById("formatHint").textContent = isIpsc2 ? "Papierziele: A / C / D / M (meist 2 Treffer). Stahlziele (Popper, Platten): 1 Treffer – S = fällt (5 Pkt.), M = Fehler." : "Je 1–20. Höchstwert = bester Wert je Schuss (z. B. 10 oder 11); 0 = Fehlschuss, X zählt wie der Höchstwert.";
     document.getElementById("distanceWrap").classList.toggle("hidden", isIpsc2);
   }
   function pickDiscipline(source) {
@@ -3826,6 +3931,9 @@
       "roundsCount",
       "shotsPerRound",
       "ringMax",
+      "paperTargets",
+      "hitsPerPaper",
+      "steelTargets",
       "location"
     ];
     return Object.fromEntries(keys.map((k) => [k, source[k]]));
@@ -4818,18 +4926,21 @@
   }
 
   // src/js/ui/hits.js
+  var rowLength = (r) => (getCurrentRounds(store.state)[r] || []).length;
+  var activeRowKind = () => (getTargetPlan(store.state)[store.activeRound] || { kind: "round" }).kind;
   function renderRoundsUI() {
     const container = document.getElementById("roundsList");
     const rounds = getCurrentRounds(store.state);
+    const plan = getTargetPlan(store.state);
     const stats = computeStatistics(store.state);
-    const shotsPerRound = getShotsPerRound(store.state);
     const ringMax = getRingMax(store.state);
-    const isIpscMode = store.state.scoringMode === "ipsc";
-    const slotCols = shotsPerRound <= 10 ? shotsPerRound : Math.ceil(shotsPerRound / 2);
+    const maxSlots = rounds.reduce((m, row) => Math.max(m, row.length), 1);
+    const slotCols = maxSlots <= 10 ? maxSlots : Math.ceil(maxSlots / 2);
     container.innerHTML = "";
     for (let r = 0; r < rounds.length; r++) {
       const rs = stats.roundStats[r];
       const isCurrentRound = r === store.activeRound;
+      const label = getRowLabel(plan[r] || { kind: "round", index: r + 1 });
       const row = document.createElement("div");
       row.id = `uiRoundRow_${r}`;
       row.className = [
@@ -4838,14 +4949,15 @@
       ].join(" ");
       const lbl = document.createElement("button");
       lbl.type = "button";
-      lbl.className = "text-xs font-bold font-condensed tracking-wide w-8 text-left shrink-0 " + (isCurrentRound ? "text-gold-400" : "text-slate-400");
-      lbl.textContent = `${isIpscMode ? "Z" : "R"}${String(r + 1).padStart(2, "0")}`;
+      lbl.className = "text-xs font-bold font-condensed tracking-wide w-8 text-left shrink-0 " + (isCurrentRound ? "text-gold-400" : plan[r] && plan[r].kind === "steel" ? "text-slate-300" : "text-slate-400");
+      lbl.textContent = label.short;
+      lbl.title = label.long;
       lbl.addEventListener("click", () => selectSlot(r, 0));
       row.appendChild(lbl);
       const slotsWrap = document.createElement("div");
       slotsWrap.className = "grid gap-1.5 flex-1";
       slotsWrap.style.gridTemplateColumns = `repeat(${slotCols}, minmax(0, 1fr))`;
-      for (let s = 0; s < shotsPerRound; s++) {
+      for (let s = 0; s < rounds[r].length; s++) {
         const token = rounds[r][s];
         const style = getTileStyle(token, store.state.scoringMode, ringMax);
         const isSelected = r === store.activeRound && s === store.activeShot;
@@ -4874,31 +4986,35 @@
       row.appendChild(sumEl);
       container.appendChild(row);
     }
-    document.getElementById("activeSlotLabel").textContent = `${getRoundLabel(store.state)} ${String(store.activeRound + 1).padStart(2, "0")} / ${String(rounds.length).padStart(2, "0")} • ${isIpscMode ? "Treffer" : "Schuss"} ${store.activeShot + 1} / ${shotsPerRound}`;
+    const current = plan[store.activeRound] || { kind: "round", index: store.activeRound + 1 };
+    const isIpscMode = store.state.scoringMode === "ipsc";
+    document.getElementById("activeSlotLabel").textContent = `${getRowLabel(current).long} • ${isIpscMode ? "Treffer" : "Schuss"} ${store.activeShot + 1} / ${rowLength(store.activeRound)}`;
     document.getElementById("btnKeyNextRoundLabel").textContent = isIpscMode ? "Nächstes Ziel" : "Nächste Runde";
+    renderKeypadUI();
+  }
+  function getKeypadTokens() {
+    if (store.state.scoringMode !== "ipsc") return getRingTokens(getRingMax(store.state));
+    return activeRowKind() === "steel" ? ["S", "M"] : ["A", "C", "D", "M"];
   }
   function renderKeypadUI() {
     const grid = document.getElementById("keypadGrid");
     grid.innerHTML = "";
     if (store.state.scoringMode === "ipsc") {
-      grid.className = "grid grid-cols-4 gap-2";
-      grid.style.gridTemplateColumns = "";
       const pts = IPSC_POINTS[store.state.ipscFactor] || IPSC_POINTS.minor;
-      [
-        { token: "A", sub: `${pts.A} Pkt.` },
-        { token: "C", sub: `${pts.C} Pkt.` },
-        { token: "D", sub: `${pts.D} Pkt.` },
-        { token: "M", sub: `${pts.M} Pkt.` }
-      ].forEach((k) => {
-        const st = IPSC_TILE_STYLES[k.token];
+      const steel = activeRowKind() === "steel";
+      const subs = { A: `${pts.A} Pkt.`, C: `${pts.C} Pkt.`, D: `${pts.D} Pkt.`, M: steel ? "Fehler" : `${pts.M} Pkt.`, S: `fällt • ${pts.S} Pkt.` };
+      grid.className = `grid ${steel ? "grid-cols-2" : "grid-cols-4"} gap-2`;
+      grid.style.gridTemplateColumns = "";
+      getKeypadTokens().forEach((token) => {
+        const st = IPSC_TILE_STYLES[token];
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "py-3 rounded-xl font-condensed flex flex-col items-center justify-center shadow-md transition active:scale-95 touch-manipulation select-none";
         btn.style.background = `linear-gradient(180deg, ${st.top}, ${st.bottom})`;
         btn.style.color = st.text;
         btn.style.border = `1.5px solid ${st.border}`;
-        btn.innerHTML = `<span class="text-2xl font-bold leading-none">${k.token}</span><span class="text-[11px] font-sans font-semibold opacity-80 mt-0.5">${k.sub}</span>`;
-        btn.addEventListener("click", () => handleHitInput(k.token));
+        btn.innerHTML = `<span class="text-2xl font-bold leading-none">${token}</span><span class="text-[11px] font-sans font-semibold opacity-80 mt-0.5">${subs[token]}</span>`;
+        btn.addEventListener("click", () => handleHitInput(token));
         grid.appendChild(btn);
       });
     } else {
@@ -4922,23 +5038,34 @@
     }
   }
   function selectSlot(r, s, scrollIntoView = false) {
-    store.activeRound = Math.max(0, Math.min(getRoundsCount(store.state) - 1, r));
-    store.activeShot = Math.max(0, Math.min(getShotsPerRound(store.state) - 1, s));
+    const rows = getCurrentRounds(store.state).length;
+    store.activeRound = Math.max(0, Math.min(rows - 1, r));
+    store.activeShot = Math.max(0, Math.min(rowLength(store.activeRound) - 1, s));
     renderRoundsUI();
     if (scrollIntoView) {
       const rowEl = document.getElementById(`uiRoundRow_${store.activeRound}`);
       if (rowEl) rowEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }
-  function handleHitInput(token) {
-    const rounds = getCurrentRounds(store.state);
-    rounds[store.activeRound][store.activeShot] = token;
-    if (store.activeShot < getShotsPerRound(store.state) - 1) {
-      store.activeShot += 1;
-    } else if (store.activeRound < getRoundsCount(store.state) - 1) {
+  function stepForward() {
+    if (store.activeShot < rowLength(store.activeRound) - 1) store.activeShot += 1;
+    else if (store.activeRound < getCurrentRounds(store.state).length - 1) {
       store.activeRound += 1;
       store.activeShot = 0;
     }
+  }
+  function stepBack() {
+    if (store.activeShot > 0) store.activeShot -= 1;
+    else if (store.activeRound > 0) {
+      store.activeRound -= 1;
+      store.activeShot = rowLength(store.activeRound) - 1;
+    }
+  }
+  function handleHitInput(token) {
+    if (!getKeypadTokens().includes(token)) return;
+    const rounds = getCurrentRounds(store.state);
+    rounds[store.activeRound][store.activeShot] = token;
+    stepForward();
     markDirty();
     renderCanvas();
     renderRoundsUI();
@@ -4947,16 +5074,8 @@
   }
   function handleBackspace() {
     const rounds = getCurrentRounds(store.state);
-    if (rounds[store.activeRound][store.activeShot] !== "") {
-      rounds[store.activeRound][store.activeShot] = "";
-    } else {
-      if (store.activeShot > 0) store.activeShot -= 1;
-      else if (store.activeRound > 0) {
-        store.activeRound -= 1;
-        store.activeShot = getShotsPerRound(store.state) - 1;
-      }
-      rounds[store.activeRound][store.activeShot] = "";
-    }
+    if (rounds[store.activeRound][store.activeShot] === "") stepBack();
+    rounds[store.activeRound][store.activeShot] = "";
     markDirty();
     renderCanvas();
     renderRoundsUI();
@@ -4968,19 +5087,20 @@
     renderRoundsUI();
   }
   function handleNextRound() {
-    selectSlot(store.activeRound < getRoundsCount(store.state) - 1 ? store.activeRound + 1 : 0, 0, true);
+    const rows = getCurrentRounds(store.state).length;
+    selectSlot(store.activeRound < rows - 1 ? store.activeRound + 1 : 0, 0, true);
   }
 
   // src/js/ui/home.js
-  var plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  var plural2 = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   function renderHomeView() {
     const sessions = store.sessions;
     const latest = sessions[0];
-    document.getElementById("homeActivityInfo").textContent = sessions.length ? `${plural(sessions.length, "Eintrag", "Einträge")} • zuletzt ${formatShortDate(latest.date)}${store.isDirty ? " • ungespeicherte Aktivität offen" : ""}` : store.isDirty ? "Ungespeicherte Aktivität offen" : "Noch keine Aktivität";
+    document.getElementById("homeActivityInfo").textContent = sessions.length ? `${plural2(sessions.length, "Eintrag", "Einträge")} • zuletzt ${formatShortDate(latest.date)}${store.isDirty ? " • ungespeicherte Aktivität offen" : ""}` : store.isDirty ? "Ungespeicherte Aktivität offen" : "Noch keine Aktivität";
     document.getElementById("homeMasterInfo").textContent = [
-      plural(store.customWeapons.length, "Waffe", "Waffen"),
+      plural2(store.customWeapons.length, "Waffe", "Waffen"),
       `${store.customAmmo.length} Munition`,
-      plural(store.scoringProfiles.length, "Wertungsmodus", "Wertungsmodi")
+      plural2(store.scoringProfiles.length, "Wertungsmodus", "Wertungsmodi")
     ].join(" • ");
     const points = [...sessions].sort((a, b) => (a.date || "").localeCompare(b.date || "")).map((s) => ({ date: s.date, stats: computeStatistics(cloneSessionToEditor(s)) })).filter((p) => p.stats.totalShots > 0).map((p) => ({ date: p.date, value: p.stats.performancePct }));
     const trend = analyzeTrend(points);
@@ -5305,7 +5425,7 @@
         "Alle Treffer leeren?",
         "Möchtest du alle eingetragenen Treffer dieser Aktivität leeren?",
         () => {
-          store.state.rounds = createEmptyRounds(getRoundsCount(store.state), getShotsPerRound(store.state));
+          store.state.rounds = normalizeRows([], getTargetPlan(store.state));
           store.activeRound = 0;
           store.activeShot = 0;
           markDirty();
@@ -5324,6 +5444,9 @@
       applyFormat(getRoundsCount(store.state), e.target.value);
     });
     document.getElementById("inputRingMax").addEventListener("change", (e) => applyRingMax(e.target.value));
+    [["inputPaperTargets", "paperTargets"], ["inputHitsPerPaper", "hitsPerPaper"], ["inputSteelTargets", "steelTargets"]].forEach(([id, key]) => {
+      document.getElementById(id).addEventListener("change", (e) => applyIpscFormat({ [key]: e.target.value }));
+    });
     [
       ["inputCompetitionName", "competitionName"],
       ["inputPlacement", "placement"],
@@ -5448,14 +5571,14 @@
       }
       if (e.key === "ArrowRight") {
         e.preventDefault();
-        if (store.activeShot < getShotsPerRound(store.state) - 1) selectSlot(store.activeRound, store.activeShot + 1, true);
-        else if (store.activeRound < getRoundsCount(store.state) - 1) selectSlot(store.activeRound + 1, 0, true);
+        stepForward();
+        selectSlot(store.activeRound, store.activeShot, true);
         return;
       }
       if (e.key === "ArrowLeft") {
         e.preventDefault();
-        if (store.activeShot > 0) selectSlot(store.activeRound, store.activeShot - 1, true);
-        else if (store.activeRound > 0) selectSlot(store.activeRound - 1, getShotsPerRound(store.state) - 1, true);
+        stepBack();
+        selectSlot(store.activeRound, store.activeShot, true);
         return;
       }
       if (e.key === "ArrowDown") {
@@ -5470,7 +5593,7 @@
       }
       const k = e.key.toUpperCase();
       if (store.state.scoringMode === "ipsc") {
-        if (["A", "C", "D", "M"].includes(k)) {
+        if (getKeypadTokens().includes(k)) {
           e.preventDefault();
           handleHitInput(k);
         }

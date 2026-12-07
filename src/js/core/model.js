@@ -1,7 +1,8 @@
 // Datenmodell eines Trainings: IDs, leere Serien, Editor-Zustand, Normalisierung.
 import {
-  DEFAULT_IPSC_TARGETS, DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND, IPSC_HITS_PER_TARGET, MAX_ROUNDS,
-  MAX_SHOTS_PER_ROUND, MAX_TARGETS, MIN_ROUNDS, MIN_SHOTS_PER_ROUND, MIN_TARGETS
+  DEFAULT_IPSC_HITS_PER_PAPER, DEFAULT_IPSC_PAPER_TARGETS, DEFAULT_IPSC_STEEL_TARGETS, DEFAULT_ROUNDS_COUNT,
+  DEFAULT_SHOTS_PER_ROUND, MAX_IPSC_HITS_PER_PAPER, MAX_IPSC_PAPER_TARGETS, MAX_IPSC_STEEL_TARGETS, MAX_ROUNDS,
+  MAX_SHOTS_PER_ROUND, MIN_ROUNDS, MIN_SHOTS_PER_ROUND
 } from './constants.js';
 import { normalizeCompetitionFields } from './competition.js';
 import { clampInt, getRingMax } from './scoring.js';
@@ -59,25 +60,71 @@ const isoDate = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ?
 /**
  * Ablauf einer Aktivität je Wertung:
  * - Ringe/Punkte: Runden (1–20) × Schuss je Runde (1–20)
- * - IPSC: Ziele (1–30) mit je 2 Treffern
+ * - IPSC: Papierziele (0–30, je 1–3 Treffer) + Stahlziele (0–20, je 1 Treffer), mindestens 1 Ziel
+ * roundsCount/shotsPerRound beschreiben bei IPSC die Gesamtzahl Ziele bzw. die Treffer je Papierziel.
  */
 export function resolveFormat(src) {
   if (src.scoringMode === 'ipsc') {
-    return {
-      roundsCount: clampInt(src.roundsCount, MIN_TARGETS, MAX_TARGETS, DEFAULT_IPSC_TARGETS),
-      shotsPerRound: IPSC_HITS_PER_TARGET
-    };
+    const hitsPerPaper = clampInt(src.hitsPerPaper, 1, MAX_IPSC_HITS_PER_PAPER, DEFAULT_IPSC_HITS_PER_PAPER);
+    let paperTargets = clampInt(src.paperTargets, 0, MAX_IPSC_PAPER_TARGETS, DEFAULT_IPSC_PAPER_TARGETS);
+    const steelTargets = clampInt(src.steelTargets, 0, MAX_IPSC_STEEL_TARGETS, DEFAULT_IPSC_STEEL_TARGETS);
+    if (paperTargets + steelTargets === 0) paperTargets = 1;
+    return { roundsCount: paperTargets + steelTargets, shotsPerRound: hitsPerPaper, paperTargets, hitsPerPaper, steelTargets };
   }
   return {
     roundsCount: clampInt(src.roundsCount, MIN_ROUNDS, MAX_ROUNDS, DEFAULT_ROUNDS_COUNT),
-    shotsPerRound: clampInt(src.shotsPerRound, MIN_SHOTS_PER_ROUND, MAX_SHOTS_PER_ROUND, DEFAULT_SHOTS_PER_ROUND)
+    shotsPerRound: clampInt(src.shotsPerRound, MIN_SHOTS_PER_ROUND, MAX_SHOTS_PER_ROUND, DEFAULT_SHOTS_PER_ROUND),
+    paperTargets: 0,
+    hitsPerPaper: 0,
+    steelTargets: 0
   };
+}
+
+/**
+ * Zeilen des Treffer-Rasters: [{ kind: 'round' | 'paper' | 'steel', slots, index }]
+ * index zählt je Art ab 1 (Runde 1…, Ziel 1…, Stahl 1…).
+ */
+export function getTargetPlan(state) {
+  const f = resolveFormat(state);
+  if (state.scoringMode !== 'ipsc') {
+    return Array.from({ length: f.roundsCount }, (_, i) => ({ kind: 'round', slots: f.shotsPerRound, index: i + 1 }));
+  }
+  return [
+    ...Array.from({ length: f.paperTargets }, (_, i) => ({ kind: 'paper', slots: f.hitsPerPaper, index: i + 1 })),
+    ...Array.from({ length: f.steelTargets }, (_, i) => ({ kind: 'steel', slots: 1, index: i + 1 }))
+  ];
+}
+
+// Treffer-Raster passend zum Plan (Treffer bleiben erhalten, soweit sie hineinpassen)
+export function normalizeRows(arr, plan) {
+  const source = Array.isArray(arr) ? arr : [];
+  return plan.map((row, r) => {
+    const src = Array.isArray(source[r]) ? source[r] : [];
+    return Array.from({ length: row.slots }, (_, s) => {
+      const v = src[s];
+      return v === null || v === undefined ? '' : String(v);
+    });
+  });
+}
+
+/**
+ * IPSC: Papier- und Stahlziele getrennt anpassen, damit Stahl-Treffer beim Ändern
+ * der Papierziel-Anzahl nicht verrutschen. Liefert neue Zeilen und Anzahl verlorener Treffer.
+ */
+export function reshapeIpscRows(rows, oldFormat, newFormat) {
+  const src = Array.isArray(rows) ? rows : [];
+  const paper = src.slice(0, oldFormat.paperTargets);
+  const steel = src.slice(oldFormat.paperTargets, oldFormat.paperTargets + oldFormat.steelTargets);
+  const newPaper = normalizeRounds(paper, newFormat.paperTargets, newFormat.hitsPerPaper);
+  const newSteel = normalizeRounds(steel, newFormat.steelTargets, 1);
+  const lost = countHitsOutside(paper, newFormat.paperTargets, newFormat.hitsPerPaper) + countHitsOutside(steel, newFormat.steelTargets, 1);
+  return { rows: [...newPaper, ...newSteel], lost };
 }
 
 // Bringt eine Aktivität (Entwurf, gespeicherter Eintrag oder Import) in das gültige Format.
 export function cloneSessionToEditor(src = {}) {
   const scoringMode = src.scoringMode === 'ipsc' ? 'ipsc' : 'rings';
-  const { roundsCount, shotsPerRound } = resolveFormat({ ...src, scoringMode });
+  const format = resolveFormat({ ...src, scoringMode });
   return {
     id: src.id ? text(src.id, 100) : null,
     createdAt: src.createdAt ? text(src.createdAt, 40) : null,
@@ -97,10 +144,9 @@ export function cloneSessionToEditor(src = {}) {
     sortRoundHitsDesc: src.sortRoundHitsDesc !== undefined ? Boolean(src.sortRoundHitsDesc) : true,
     showXCount: src.showXCount !== undefined ? Boolean(src.showXCount) : scoringMode !== 'ipsc',
     distance: scoringMode === 'ipsc' ? '' : text(src.distance, 40), // bei IPSC ohne Bedeutung
-    roundsCount,
-    shotsPerRound,
+    ...format,
     ringMax: getRingMax(src),
-    rounds: normalizeRounds(src.rounds, roundsCount, shotsPerRound),
+    rounds: normalizeRows(src.rounds, getTargetPlan({ ...format, scoringMode })),
     // Protokoll
     location: text(src.location),
     position: text(src.position),

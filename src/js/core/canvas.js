@@ -3,9 +3,10 @@ import {
   fitText, formatPlacement, getCompetitionName, getPlacementColor, getPlacementParts, wrapText
 } from './competition.js';
 import { SESSION_TYPES } from './constants.js';
+import { getTargetPlan } from './model.js';
 import { formatGermanDate, formatGermanDecimal } from './format.js';
 import {
-  describeFormatLong, describeScoring, getRingMax, getRoundLabel, getScoreUnit, getSessionType, getTileStyle
+  describeFormatLong, describeScoring, getRingMax, getRowLabel, getScoreUnit, getSessionType, getTileStyle
 } from './scoring.js';
 import { computeStatistics, getCurrentRounds, getDisplayRow } from './stats.js';
 
@@ -676,13 +677,13 @@ export function computeGridLayout(roundsCount, shotsPerRound) {
 
 export function drawRoundsGrid(c, stats, targetState) {
   const rounds = getCurrentRounds(targetState);
+  const plan = getTargetPlan(targetState);
   const unitLabel = getScoreUnit(targetState).canvasShort;
-  const roundWord = getRoundLabel(targetState).toUpperCase();
   const ringMax = getRingMax(targetState);
-  const shotsPerRound = rounds.length ? rounds[0].length : 0;
-  if (!rounds.length || !shotsPerRound) return;
+  const maxSlots = rounds.reduce((m, row) => Math.max(m, row.length), 0);
+  if (!rounds.length || !maxSlots) return;
 
-  const L = computeGridLayout(rounds.length, shotsPerRound);
+  const L = computeGridLayout(rounds.length, maxSlots);
   const k = L.scale;
   const font = (weight, size) => `${weight} ${size * k}px "Barlow Condensed", "Arial Narrow", sans-serif`;
 
@@ -725,19 +726,19 @@ export function drawRoundsGrid(c, stats, targetState) {
     c.stroke();
 
     const centerY = ry + rowH / 2;
-    const roundLabel = `${roundWord} ${String(i + 1).padStart(2, '0')}`;
+    const roundLabel = getRowLabel(plan[i] || { kind: 'round', index: i + 1 }).long.toUpperCase();
     c.font = font(500, 41);
     c.fillStyle = '#F3F4F6';
     c.textAlign = 'left';
     c.textBaseline = 'middle';
     c.fillText(roundLabel, rx + 24 * k, centerY + 2 * k);
 
-    // Kacheln mittig im Bereich zwischen Beschriftung und Summe
+    // Kacheln im Bereich zwischen Beschriftung und Summe (kürzere Zeilen, z. B. Stahl, linksbündig)
     const tileAreaW = rowW - (GRID_BASE.labelW + GRID_BASE.rightW) * k;
     const tileStartX = rx + GRID_BASE.labelW * k + (tileAreaW - L.tilesW) / 2;
     const tileY = ry + (rowH - L.tileH) / 2;
 
-    for (let s = 0; s < shotsPerRound; s++) {
+    for (let s = 0; s < rounds[i].length; s++) {
       const tx = tileStartX + s * (L.tileW + L.tileGap);
       drawHitTile(c, tx, tileY, L.tileW, L.tileH, displayRow[s], targetState.scoringMode, ringMax);
     }

@@ -71,7 +71,7 @@ describe('CSV-Export', () => {
     expect(lines).toHaveLength(2);
     expect(lines[1]).toContain('2026-11-02;Training;CZ SHADOW 2 - 9×19;15m;rings;;44;500;5;1;44,0;8,8;');
     expect(lines[1]).toContain('"Wind; böig ""stark"""');
-    expect(lines[1]).toContain(';10;5;10;;;;;44 (X,10,9,8,7);0 ()');
+    expect(lines[1]).toContain(';10;5;;10;;;;;44 (X,10,9,8,7);0 ()');
   });
 
   it('richtet die Rundenspalten nach dem längsten Ablauf aus', () => {
@@ -84,7 +84,7 @@ describe('CSV-Export', () => {
     expect(new Set(cols).size).toBe(1);
     expect(lines[1]).toContain(';Bewerb;');
     expect(lines[1]).toContain(';30;132;3;0;');
-    expect(lines[1].endsWith(';4;3;11;;;;;30 (11,10,9);0 ();0 ();0 ();;;;;;;;')).toBe(true);
+    expect(lines[1].endsWith(';4;3;;11;;;;;30 (11,10,9);0 ();0 ();0 ();;;;;;;;')).toBe(true);
   });
 
   it('schreibt Bewerbsname, Platz, Teilnehmer und Bericht nur bei Bewerben', () => {
@@ -96,6 +96,6 @@ describe('CSV-Export', () => {
     const lines = buildCsv([toStoredSession(comp, { id: 'a' }), toStoredSession(training, { id: 'b' })]).slice(1).split('\r\n');
     expect(lines[0]).toContain(';Bewerb;Platz;Teilnehmer;Bewerbsbericht;R01');
     expect(lines[1]).toContain(';VM KK;3;18;"Wind; böig";');
-    expect(lines[2]).toContain(';10;5;10;;;;;');
+    expect(lines[2]).toContain(';10;5;;10;;;;;');
   });
 });

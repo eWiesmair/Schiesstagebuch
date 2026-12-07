@@ -432,7 +432,7 @@
                 </div>
                 <div id="formatGrid" class="grid grid-cols-3 gap-2">
                   <label class="block space-y-1">
-                    <span id="roundsCountLabel" class="block text-[11px] text-slate-400 truncate">Runden</span>
+                    <span class="block text-[11px] text-slate-400 truncate">Runden</span>
                     <input id="inputRoundsCount" type="number" inputmode="numeric" min="1" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
                   </label>
                   <label id="shotsPerRoundWrap" class="block space-y-1">
@@ -442,6 +442,20 @@
                   <label id="ringMaxWrap" class="block space-y-1">
                     <span class="block text-[11px] text-slate-400 truncate">Höchstwert</span>
                     <input id="inputRingMax" type="number" inputmode="numeric" min="1" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
+                  </label>
+                </div>
+                <div id="ipscFormatGrid" class="hidden grid grid-cols-3 gap-2">
+                  <label class="block space-y-1">
+                    <span class="block text-[11px] text-slate-400 truncate">Papierziele</span>
+                    <input id="inputPaperTargets" type="number" inputmode="numeric" min="0" max="30" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
+                  </label>
+                  <label class="block space-y-1">
+                    <span class="block text-[11px] text-slate-400 truncate">Treffer / Papier</span>
+                    <input id="inputHitsPerPaper" type="number" inputmode="numeric" min="1" max="3" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
+                  </label>
+                  <label class="block space-y-1">
+                    <span class="block text-[11px] text-slate-400 truncate">Stahlziele</span>
+                    <input id="inputSteelTargets" type="number" inputmode="numeric" min="0" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
                   </label>
                 </div>
                 <p id="formatHint" class="text-[11px] text-slate-500"></p>

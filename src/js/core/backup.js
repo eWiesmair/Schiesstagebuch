@@ -101,7 +101,7 @@ const CSV_BASE_HEADER = [
   'Datum', 'Art', 'Waffe', 'Distanz', 'Modus', 'Faktor',
   'Gesamt', 'Maximum', 'Schuesse', 'Innenzehner_X',
   'Schnitt_Serie', 'Schnitt_Schuss', 'Munition', 'Stand', 'Anschlag', 'Notizen',
-  'Runden_bzw_Ziele', 'Schuss_pro_Runde_bzw_Ziel', 'Hoechstwert',
+  'Runden_bzw_Ziele', 'Schuss_pro_Runde_bzw_Papierziel', 'Stahlziele', 'Hoechstwert',
   'Bewerb', 'Platz', 'Teilnehmer', 'Bewerbsbericht'
 ];
 
@@ -127,7 +127,7 @@ export function buildCsv(sessions) {
       st.totalScore, st.maxTotal, st.totalShots, st.xCount,
       formatGermanDecimal(st.avgPerSeriesExact), formatGermanDecimal(st.avgPerShotExact),
       ed.ammo, ed.location, ed.position, ed.notes,
-      ed.roundsCount, ed.shotsPerRound, ed.scoringMode === 'ipsc' ? '' : getRingMax(ed),
+      ed.roundsCount, ed.shotsPerRound, ed.scoringMode === 'ipsc' ? ed.steelTargets : '', ed.scoringMode === 'ipsc' ? '' : getRingMax(ed),
       getCompetitionName(ed), isCompetition(ed) ? ed.placement : '', isCompetition(ed) ? ed.participants : '',
       isCompetition(ed) ? ed.competitionReport : '',
       ...roundStrings

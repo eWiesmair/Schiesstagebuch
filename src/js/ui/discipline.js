@@ -1,11 +1,11 @@
 // Setup: Training/Bewerb (+ Bewerbsdaten), Runden × Schuss und Höchstwert.
 import {
-  MAX_RING_MAX, MAX_ROUNDS, MAX_TARGETS, MIN_RING_MAX, SESSION_TYPES
+  MAX_RING_MAX, MIN_RING_MAX, SESSION_TYPES
 } from '../core/constants.js';
 import { COMPETITION_REPORT_MAX, normalizePlacementNumber } from '../core/competition.js';
-import { countHitsOutside, normalizeRounds, resolveFormat } from '../core/model.js';
+import { countHitsOutside, getTargetPlan, normalizeRounds, reshapeIpscRows, resolveFormat } from '../core/model.js';
 import {
-  clampInt, describeFormatLong, getRingMax, getRoundsCount, getSessionType, getShotsPerRound, isIpsc
+  clampInt, describeFormatLong, getRingMax, getRoundsCount, getSessionType, getShotsPerRound
 } from '../core/scoring.js';
 import { store } from '../store.js';
 import { openConfirm, showToast } from './dialogs.js';
@@ -24,12 +24,12 @@ export function setSessionType(type) {
 }
 
 // Ändert den Ablauf. Treffer, die nicht mehr hineinpassen, gehen erst nach Rückfrage verloren.
-// Ändert den Ablauf (Runden × Schuss bzw. Anzahl Ziele). Treffer, die nicht mehr
+// Ringe/Punkte: Ablauf (Runden × Schuss) ändern. Treffer, die nicht mehr
 // hineinpassen, gehen erst nach Rückfrage verloren.
 export function applyFormat(roundsCount, shotsPerRound) {
   const st = store.state;
   const { roundsCount: rounds, shotsPerRound: shots } = resolveFormat({
-    scoringMode: st.scoringMode,
+    scoringMode: 'rings',
     roundsCount: Number.isFinite(Number(roundsCount)) && String(roundsCount).trim() !== '' ? roundsCount : getRoundsCount(st),
     shotsPerRound: Number.isFinite(Number(shotsPerRound)) && String(shotsPerRound).trim() !== '' ? shotsPerRound : getShotsPerRound(st)
   });
@@ -37,7 +37,7 @@ export function applyFormat(roundsCount, shotsPerRound) {
     renderDisciplineUI();
     return;
   }
-  const label = isIpsc(st) ? `${rounds} ${rounds === 1 ? 'Ziel' : 'Ziele'}` : `${rounds} × ${shots}`;
+  const label = `${rounds} × ${shots}`;
 
   const apply = () => {
     st.roundsCount = rounds;
@@ -56,6 +56,42 @@ export function applyFormat(roundsCount, shotsPerRound) {
     openConfirm(
       'Ablauf verkleinern?',
       `${lost} ${lost === 1 ? 'eingetragener Treffer liegt' : 'eingetragene Treffer liegen'} außerhalb von ${label} und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
+      apply
+    );
+  } else {
+    apply();
+  }
+}
+
+// IPSC: Papierziele, Treffer je Papierziel und Stahlziele ändern
+export function applyIpscFormat(changes) {
+  const st = store.state;
+  const old = resolveFormat(st);
+  const num = (v, fallback) => (String(v ?? '').trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : fallback);
+  const next = resolveFormat({
+    scoringMode: 'ipsc',
+    paperTargets: num(changes.paperTargets, old.paperTargets),
+    hitsPerPaper: num(changes.hitsPerPaper, old.hitsPerPaper),
+    steelTargets: num(changes.steelTargets, old.steelTargets)
+  });
+  if (next.paperTargets === old.paperTargets && next.hitsPerPaper === old.hitsPerPaper && next.steelTargets === old.steelTargets) {
+    renderDisciplineUI();
+    return;
+  }
+  const { rows, lost } = reshapeIpscRows(st.rounds, old, next);
+  const apply = () => {
+    Object.assign(st, next, { rounds: rows });
+    store.activeRound = Math.min(store.activeRound, rows.length - 1);
+    store.activeShot = Math.min(store.activeShot, rows[store.activeRound].length - 1);
+    markDirty();
+    renderAllEditorUI();
+    showToast(`Ablauf: ${describeFormatLong(st)}`);
+  };
+  if (lost > 0) {
+    renderDisciplineUI();
+    openConfirm(
+      'Ziele verringern?',
+      `${lost} ${lost === 1 ? 'eingetragener Treffer passt' : 'eingetragene Treffer passen'} nicht mehr in den neuen Ablauf und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
       apply
     );
   } else {
@@ -140,18 +176,20 @@ export function renderDisciplineUI() {
   setInputValue('inputCompetitionReport', st.competitionReport || '');
   updateReportCounter();
 
-  document.getElementById('formatSummary').textContent = `${describeFormatLong(st)} = ${rounds * shots} ${isIpsc ? 'Treffer' : 'Schuss'}`;
+  const slots = getTargetPlan(st).reduce((acc, row) => acc + row.slots, 0);
+  document.getElementById('formatSummary').textContent = `${describeFormatLong(st)} = ${slots} ${isIpsc ? 'Treffer' : 'Schuss'}`;
 
-  // Ringe/Punkte: Runden | Schuss/Runde | Höchstwert – IPSC: nur Ziele
-  document.getElementById('roundsCountLabel').textContent = isIpsc ? 'Ziele' : 'Runden';
-  document.getElementById('inputRoundsCount').max = isIpsc ? String(MAX_TARGETS) : String(MAX_ROUNDS);
+  // Ringe/Punkte: Runden | Schuss/Runde | Höchstwert – IPSC: Papierziele | Treffer/Papier | Stahlziele
+  document.getElementById('formatGrid').classList.toggle('hidden', isIpsc);
+  document.getElementById('ipscFormatGrid').classList.toggle('hidden', !isIpsc);
   setInputValue('inputRoundsCount', rounds);
   setInputValue('inputShotsPerRound', shots);
   setInputValue('inputRingMax', ringMax);
-  ['shotsPerRoundWrap', 'ringMaxWrap'].forEach(id => document.getElementById(id).classList.toggle('hidden', isIpsc));
-  document.getElementById('formatGrid').className = `grid ${isIpsc ? 'grid-cols-1' : 'grid-cols-3'} gap-2`;
+  setInputValue('inputPaperTargets', st.paperTargets);
+  setInputValue('inputHitsPerPaper', st.hitsPerPaper);
+  setInputValue('inputSteelTargets', st.steelTargets);
   document.getElementById('formatHint').textContent = isIpsc
-    ? `Je Ziel ${shots} Treffer (A / C / D / M). Bis ${MAX_TARGETS} Ziele.`
+    ? 'Papierziele: A / C / D / M (meist 2 Treffer). Stahlziele (Popper, Platten): 1 Treffer – S = fällt (5 Pkt.), M = Fehler.'
     : 'Je 1–20. Höchstwert = bester Wert je Schuss (z. B. 10 oder 11); 0 = Fehlschuss, X zählt wie der Höchstwert.';
 
   // Distanz nur bei Ring-/Punktewertung
@@ -163,7 +201,7 @@ export function pickDiscipline(source) {
   const keys = [
     'sessionType', 'competitionName', 'weaponName', 'weaponIcon', 'ammo',
     'scoringProfileId', 'scoringMode', 'ipscFactor', 'targetType', 'sortRoundHitsDesc', 'showXCount',
-    'distance', 'roundsCount', 'shotsPerRound', 'ringMax', 'location'
+    'distance', 'roundsCount', 'shotsPerRound', 'ringMax', 'paperTargets', 'hitsPerPaper', 'steelTargets', 'location'
   ];
   return Object.fromEntries(keys.map(k => [k, source[k]]));
 }

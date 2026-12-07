@@ -3,7 +3,7 @@ import { computeGridLayout } from '../src/js/core/canvas.js';
 import { RING_TILE_STYLES } from '../src/js/core/constants.js';
 import { createNewEditorState } from '../src/js/core/model.js';
 import {
-  describeFormat, describeFormatLong, describeScoring, getRingTokens, getRoundLabel, getScoreUnit, getSessionTypeLabel, getTileStyle, isStandardFormat
+  describeFormat, describeFormatLong, describeScoring, getRingTokens, getRoundLabel, getRowLabel, getScoreUnit, getSessionTypeLabel, getTileStyle, isStandardFormat
 } from '../src/js/core/scoring.js';
 import { computeStatistics, getDisplayRow, getShotValueForMode } from '../src/js/core/stats.js';
 
@@ -51,11 +51,10 @@ describe('Statistik mit eigenem Ablauf', () => {
     expect(stats.avgPerSeriesExact).toBe(30.5);
   });
 
-  it('rechnet IPSC mit eigener Zielanzahl (Schuss je Ziel fest 2)', () => {
-    const st = createNewEditorState({ scoringMode: 'ipsc', roundsCount: 3, shotsPerRound: 6 });
-    expect(st.shotsPerRound).toBe(2);
-    st.rounds = [['A', 'A'], ['C', 'D'], ['M', 'A']];
-    expect(computeStatistics(st)).toMatchObject({ maxTotal: 30, totalScore: 19, totalShots: 6 });
+  it('rechnet IPSC mit Papier- und Stahlzielen (Stahl S = 5 Punkte)', () => {
+    const st = createNewEditorState({ scoringMode: 'ipsc', ipscFactor: 'major', paperTargets: 2, hitsPerPaper: 2, steelTargets: 2 });
+    st.rounds = [['A', 'C'], ['D', 'M'], ['S'], ['M']];
+    expect(computeStatistics(st)).toMatchObject({ maxTotal: 30, totalScore: 5 + 4 + 2 + 0 + 5 + 0, totalShots: 6 });
   });
 });
 
@@ -67,10 +66,12 @@ describe('Beschriftungen', () => {
   });
 
   it('beschreibt IPSC über Ziele', () => {
-    const st = createNewEditorState({ scoringMode: 'ipsc', roundsCount: 12 });
-    expect(describeFormat(st)).toBe('12 Ziele');
-    expect(describeFormatLong(st)).toBe('12 Ziele à 2 Treffer');
+    const st = createNewEditorState({ scoringMode: 'ipsc', paperTargets: 8, steelTargets: 4 });
+    expect(describeFormat(st)).toBe('8 Papier + 4 Stahl');
+    expect(describeFormatLong(st)).toBe('8 Papierziele à 2 Treffer + 4 Stahlziele');
+    expect(describeFormatLong(createNewEditorState({ scoringMode: 'ipsc', paperTargets: 0, steelTargets: 1 }))).toBe('1 Stahlziel');
     expect(getRoundLabel(st)).toBe('Ziel');
+    expect(getRowLabel({ kind: 'steel', index: 3 })).toEqual({ long: 'Stahl 03', short: 'S03' });
     expect(isStandardFormat(createNewEditorState({ scoringMode: 'ipsc' }))).toBe(true);
   });
 
@@ -111,9 +112,9 @@ describe('Grafik-Layout', () => {
     }
   });
 
-  it('passt bei IPSC bis zu 30 Ziele à 2 Treffer in den Grafikbereich', () => {
-    for (let t = 1; t <= 30; t++) {
-      const L = computeGridLayout(t, 2);
+  it('passt bei IPSC bis zu 50 Ziele (30 Papier à 3 + 20 Stahl) in den Grafikbereich', () => {
+    for (let t = 1; t <= 50; t++) {
+      const L = computeGridLayout(t, 3);
       expect(L.cols * L.rows).toBeGreaterThanOrEqual(t);
       expect(L.startY + L.rows * L.rowH + (L.rows - 1) * L.rowGap).toBeLessThanOrEqual(AREA.y + AREA.h + 0.01);
       expect(L.tileH).toBeGreaterThan(20);

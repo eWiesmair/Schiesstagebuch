@@ -17,11 +17,13 @@ export const MAX_ROUNDS = 20;
 export const MIN_SHOTS_PER_ROUND = 1;
 export const MAX_SHOTS_PER_ROUND = 20;
 
-// IPSC: Ziele statt Runden, je Ziel 2 Treffer (A/C/D/M).
-export const DEFAULT_IPSC_TARGETS = 10;
-export const MIN_TARGETS = 1;
-export const MAX_TARGETS = 30;
-export const IPSC_HITS_PER_TARGET = 2;
+// IPSC: Papierziele (je 1–3 Treffer, A/C/D/M) und Stahlziele (je 1 Treffer: S = fällt, M = Fehler).
+export const DEFAULT_IPSC_PAPER_TARGETS = 10;
+export const DEFAULT_IPSC_HITS_PER_PAPER = 2;
+export const DEFAULT_IPSC_STEEL_TARGETS = 0;
+export const MAX_IPSC_PAPER_TARGETS = 30;
+export const MAX_IPSC_STEEL_TARGETS = 20;
+export const MAX_IPSC_HITS_PER_PAPER = 3;
 
 // Ringwertung: Werte 0 (Fehlschuss) bis Höchstwert, X zählt wie der Höchstwert.
 export const DEFAULT_RING_MAX = 10;
@@ -79,17 +81,18 @@ export const RING_TILE_STYLES = {
 
 export const IPSC_TILE_STYLES = {
   'A': { top: '#CFA02D', bottom: '#966D14', border: '#E4BA4E', text: '#111111' },
+  'S': { top: '#D7DCE3', bottom: '#8E96A2', border: '#F1F3F6', text: '#111111' }, // Stahl gefallen
   'C': { top: '#D97C29', bottom: '#9E4D10', border: '#EE9B48', text: '#111111' },
   'D': { top: '#6A737D', bottom: '#4B525A', border: '#8A939E', text: '#F2F4F7' },
   'M': { top: '#181B1F', bottom: '#0F1114', border: '#282D34', text: '#7C838D' }
 };
 
 export const IPSC_POINTS = {
-  minor: { A: 5, C: 3, D: 1, M: 0 },
-  major: { A: 5, C: 4, D: 2, M: 0 }
+  minor: { A: 5, C: 3, D: 1, M: 0, S: 5 },
+  major: { A: 5, C: 4, D: 2, M: 0, S: 5 }
 };
 
 
 export const IPSC_SORT_WEIGHT = {
-  'A': 4, 'C': 3, 'D': 2, 'M': 1, '': 0
+  'A': 4, 'S': 4, 'C': 3, 'D': 2, 'M': 1, '': 0
 };

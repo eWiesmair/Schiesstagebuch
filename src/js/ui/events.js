@@ -1,16 +1,16 @@
 // Verknüpft alle Bedienelemente mit ihren Aktionen.
 import { dbClearSessions } from '../core/db.js';
-import { createEmptyRounds, createNewEditorState, getTodayIso } from '../core/model.js';
+import { createNewEditorState, getTargetPlan, getTodayIso, normalizeRows } from '../core/model.js';
 import { getRingMax, getRoundsCount, getShotsPerRound } from '../core/scoring.js';
 import { store } from '../store.js';
 import { closeAmmoForm, isAmmoFormOpen, selectAmmoById } from './ammo.js';
 import { exportCsv, exportJsonBackup, importJsonBackup, linkLocalBackupFile, writeBackupToLinkedFile } from './backup.js';
 import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
-import { applyFormat, applyRingMax, setSessionType, updateCompetitionField } from './discipline.js';
+import { applyFormat, applyIpscFormat, applyRingMax, setSessionType, updateCompetitionField } from './discipline.js';
 import { markDirty, saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI, renderSetupUI, renderTabsUI, selectScoringProfileById, selectWeaponById, switchView } from './editor.js';
 import { closePngModal, downloadPng, exportCompetitionReport, openPngModal, sharePng } from './export.js';
-import { handleBackspace, handleClearSlot, handleHitInput, handleNextRound, selectSlot } from './hits.js';
+import { getKeypadTokens, handleBackspace, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
 import { renderLogbookView } from './logbook.js';
 import { canvas, renderCanvas, renderCanvasMetaSummary } from './preview.js';
 import { confirmDeleteSession, refreshSessionsFromDb, saveCurrentSession, startNewSession } from './sessions.js';
@@ -71,7 +71,7 @@ export function bindEvents() {
       'Alle Treffer leeren?',
       'Möchtest du alle eingetragenen Treffer dieser Aktivität leeren?',
       () => {
-        store.state.rounds = createEmptyRounds(getRoundsCount(store.state), getShotsPerRound(store.state));
+        store.state.rounds = normalizeRows([], getTargetPlan(store.state));
         store.activeRound = 0; store.activeShot = 0;
         markDirty(); renderAllEditorUI();
         showToast('Treffer geleert');
@@ -90,6 +90,9 @@ export function bindEvents() {
     applyFormat(getRoundsCount(store.state), e.target.value);
   });
   document.getElementById('inputRingMax').addEventListener('change', (e) => applyRingMax(e.target.value));
+  [['inputPaperTargets', 'paperTargets'], ['inputHitsPerPaper', 'hitsPerPaper'], ['inputSteelTargets', 'steelTargets']].forEach(([id, key]) => {
+    document.getElementById(id).addEventListener('change', (e) => applyIpscFormat({ [key]: e.target.value }));
+  });
   [
     ['inputCompetitionName', 'competitionName'],
     ['inputPlacement', 'placement'],
@@ -221,24 +224,14 @@ export function bindEvents() {
     if (store.activeView !== 'editor' || store.activeTab !== 'hits') return;
 
     if (e.key === 'Backspace') { e.preventDefault(); handleBackspace(); return; }
-    if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      if (store.activeShot < getShotsPerRound(store.state) - 1) selectSlot(store.activeRound, store.activeShot + 1, true);
-      else if (store.activeRound < getRoundsCount(store.state) - 1) selectSlot(store.activeRound + 1, 0, true);
-      return;
-    }
-    if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      if (store.activeShot > 0) selectSlot(store.activeRound, store.activeShot - 1, true);
-      else if (store.activeRound > 0) selectSlot(store.activeRound - 1, getShotsPerRound(store.state) - 1, true);
-      return;
-    }
+    if (e.key === 'ArrowRight') { e.preventDefault(); stepForward(); selectSlot(store.activeRound, store.activeShot, true); return; }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); stepBack(); selectSlot(store.activeRound, store.activeShot, true); return; }
     if (e.key === 'ArrowDown') { e.preventDefault(); selectSlot(store.activeRound + 1, store.activeShot, true); return; }
     if (e.key === 'ArrowUp') { e.preventDefault(); selectSlot(store.activeRound - 1, store.activeShot, true); return; }
 
     const k = e.key.toUpperCase();
     if (store.state.scoringMode === 'ipsc') {
-      if (['A', 'C', 'D', 'M'].includes(k)) { e.preventDefault(); handleHitInput(k); }
+      if (getKeypadTokens().includes(k)) { e.preventDefault(); handleHitInput(k); }
     } else {
       // Tastatur: 0–9 direkt, T/+/* = 10, E = 11 (Elf); nur Werte bis zum Höchstwert
       const ringMax = getRingMax(store.state);

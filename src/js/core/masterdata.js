@@ -141,8 +141,7 @@ export function applyProfileToState(state, profile) {
   state.showXCount = profile.showXCount;
   if (modeChanged) {
     state.rounds = [];
-    state.roundsCount = undefined;
-    state.shotsPerRound = undefined;
+    ['roundsCount', 'shotsPerRound', 'paperTargets', 'hitsPerPaper', 'steelTargets'].forEach(k => { state[k] = undefined; });
   }
   return Object.assign(state, cloneSessionToEditor(state));
 }

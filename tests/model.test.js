@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND, MAX_TARGETS } from '../src/js/core/constants.js';
+import { DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND } from '../src/js/core/constants.js';
 import {
-  cloneSessionToEditor, countHitsOutside, createEmptyRounds, createNewEditorState, normalizeRounds, resolveFormat
+  cloneSessionToEditor, countHitsOutside, createEmptyRounds, createNewEditorState, getTargetPlan, normalizeRounds,
+  reshapeIpscRows, resolveFormat
 } from '../src/js/core/model.js';
 
 describe('Treffer-Raster', () => {
@@ -37,14 +38,36 @@ describe('Treffer-Raster', () => {
 
 describe('Ablauf je Wertung', () => {
   it('Ringe: Runden × Schuss (1–20), Standard 10 × 5', () => {
-    expect(resolveFormat({ scoringMode: 'rings' })).toEqual({ roundsCount: 10, shotsPerRound: 5 });
-    expect(resolveFormat({ scoringMode: 'rings', roundsCount: 4, shotsPerRound: 3 })).toEqual({ roundsCount: 4, shotsPerRound: 3 });
-    expect(resolveFormat({ scoringMode: 'rings', roundsCount: 99, shotsPerRound: 0 })).toEqual({ roundsCount: 20, shotsPerRound: 1 });
+    expect(resolveFormat({ scoringMode: 'rings' })).toMatchObject({ roundsCount: 10, shotsPerRound: 5, steelTargets: 0 });
+    expect(resolveFormat({ scoringMode: 'rings', roundsCount: 4, shotsPerRound: 3 })).toMatchObject({ roundsCount: 4, shotsPerRound: 3 });
+    expect(resolveFormat({ scoringMode: 'rings', roundsCount: 99, shotsPerRound: 0 })).toMatchObject({ roundsCount: 20, shotsPerRound: 1 });
   });
 
-  it('IPSC: nur Ziele (Standard 10, max. 30), je Ziel 2 Treffer', () => {
-    expect(resolveFormat({ scoringMode: 'ipsc' })).toEqual({ roundsCount: 10, shotsPerRound: 2 });
-    expect(resolveFormat({ scoringMode: 'ipsc', roundsCount: 99, shotsPerRound: 5 })).toEqual({ roundsCount: MAX_TARGETS, shotsPerRound: 2 });
+  it('IPSC: Papierziele (Standard 10 à 2 Treffer) und Stahlziele (Standard 0)', () => {
+    expect(resolveFormat({ scoringMode: 'ipsc' })).toMatchObject({ paperTargets: 10, hitsPerPaper: 2, steelTargets: 0, roundsCount: 10, shotsPerRound: 2 });
+    expect(resolveFormat({ scoringMode: 'ipsc', paperTargets: 99, hitsPerPaper: 9, steelTargets: 99 }))
+      .toMatchObject({ paperTargets: 30, hitsPerPaper: 3, steelTargets: 20, roundsCount: 50 });
+    expect(resolveFormat({ scoringMode: 'ipsc', paperTargets: 0, steelTargets: 0 })).toMatchObject({ paperTargets: 1, roundsCount: 1 });
+  });
+
+  it('plant Papier- vor Stahlzielen mit eigener Trefferzahl', () => {
+    const plan = getTargetPlan({ scoringMode: 'ipsc', paperTargets: 2, hitsPerPaper: 3, steelTargets: 2 });
+    expect(plan).toEqual([
+      { kind: 'paper', slots: 3, index: 1 }, { kind: 'paper', slots: 3, index: 2 },
+      { kind: 'steel', slots: 1, index: 1 }, { kind: 'steel', slots: 1, index: 2 }
+    ]);
+    expect(getTargetPlan({ scoringMode: 'rings', roundsCount: 2, shotsPerRound: 4 }).map(r => r.slots)).toEqual([4, 4]);
+  });
+
+  it('hält Stahl-Treffer an ihrem Platz, wenn sich die Papierziele ändern', () => {
+    const old = { paperTargets: 2, hitsPerPaper: 2, steelTargets: 2 };
+    const rows = [['A', 'C'], ['A', 'A'], ['S'], ['M']];
+    const more = reshapeIpscRows(rows, old, { paperTargets: 3, hitsPerPaper: 2, steelTargets: 2 });
+    expect(more.rows).toEqual([['A', 'C'], ['A', 'A'], ['', ''], ['S'], ['M']]);
+    expect(more.lost).toBe(0);
+    const fewer = reshapeIpscRows(rows, old, { paperTargets: 1, hitsPerPaper: 1, steelTargets: 1 });
+    expect(fewer.rows).toEqual([['A'], ['S']]);
+    expect(fewer.lost).toBe(4);
   });
 });
 
