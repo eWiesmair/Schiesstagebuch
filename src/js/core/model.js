@@ -2,7 +2,7 @@
 import {
   DEFAULT_IPSC_HITS_PER_PAPER, DEFAULT_IPSC_PAPER_TARGETS, DEFAULT_IPSC_STEEL_TARGETS, DEFAULT_ROUNDS_COUNT,
   DEFAULT_SHOTS_PER_ROUND, MAX_IPSC_HITS_PER_PAPER, MAX_IPSC_PAPER_TARGETS, MAX_IPSC_STEEL_TARGETS, MAX_ROUNDS,
-  MAX_SHOTS_PER_ROUND, MIN_ROUNDS, MIN_SHOTS_PER_ROUND
+  MAX_IPSC_PENALTY_COUNT, MAX_IPSC_TIME, MAX_SHOTS_PER_ROUND, MIN_ROUNDS, MIN_SHOTS_PER_ROUND
 } from './constants.js';
 import { normalizeCompetitionFields } from './competition.js';
 import { clampInt, getRingMax } from './scoring.js';
@@ -121,6 +121,15 @@ export function reshapeIpscRows(rows, oldFormat, newFormat) {
   return { rows: [...newPaper, ...newSteel], lost };
 }
 
+// Zeit in Sekunden ("18,53" oder 18.53) -> Zahl mit 2 Nachkommastellen, sonst ''
+export function normalizeIpscTime(value) {
+  const str = String(value === null || value === undefined ? '' : value).trim().replace(',', '.');
+  if (!str) return '';
+  const n = Number(str);
+  if (!Number.isFinite(n) || n <= 0 || n > MAX_IPSC_TIME) return '';
+  return Math.round(n * 100) / 100;
+}
+
 // Bringt eine Aktivität (Entwurf, gespeicherter Eintrag oder Import) in das gültige Format.
 export function cloneSessionToEditor(src = {}) {
   const scoringMode = src.scoringMode === 'ipsc' ? 'ipsc' : 'rings';
@@ -146,6 +155,10 @@ export function cloneSessionToEditor(src = {}) {
     distance: scoringMode === 'ipsc' ? '' : text(src.distance, 40), // bei IPSC ohne Bedeutung
     ...format,
     ringMax: getRingMax(src),
+    // IPSC: Zeit, No-Shoot-Treffer, Verfahrensfehler (für Strafen & Hit Factor)
+    ipscTime: scoringMode === 'ipsc' ? normalizeIpscTime(src.ipscTime) : '',
+    ipscNoShoots: scoringMode === 'ipsc' ? clampInt(src.ipscNoShoots, 0, MAX_IPSC_PENALTY_COUNT, 0) : 0,
+    ipscProcedurals: scoringMode === 'ipsc' ? clampInt(src.ipscProcedurals, 0, MAX_IPSC_PENALTY_COUNT, 0) : 0,
     rounds: normalizeRows(src.rounds, getTargetPlan({ ...format, scoringMode })),
     // Protokoll
     location: text(src.location),

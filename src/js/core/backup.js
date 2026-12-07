@@ -1,7 +1,7 @@
 // JSON-Backup und CSV-Export (reine Funktionen, ohne DOM).
 import { getCompetitionName, isCompetition } from './competition.js';
 import { DEFAULT_ROUNDS_COUNT, SESSION_SCHEMA_VERSION } from './constants.js';
-import { formatGermanDecimal } from './format.js';
+import { formatGermanDecimal, formatHitFactor, formatSeconds } from './format.js';
 import { cloneSessionToEditor, createId } from './model.js';
 import { getRingMax, getSessionTypeLabel } from './scoring.js';
 import { toStoredSession } from './session.js';
@@ -102,7 +102,8 @@ const CSV_BASE_HEADER = [
   'Gesamt', 'Maximum', 'Schuesse', 'Innenzehner_X',
   'Schnitt_Serie', 'Schnitt_Schuss', 'Munition', 'Stand', 'Anschlag', 'Notizen',
   'Runden_bzw_Ziele', 'Schuss_pro_Runde_bzw_Papierziel', 'Stahlziele', 'Hoechstwert',
-  'Bewerb', 'Platz', 'Teilnehmer', 'Bewerbsbericht'
+  'Bewerb', 'Platz', 'Teilnehmer', 'Bewerbsbericht',
+  'IPSC_Zeit_s', 'IPSC_No_Shoots', 'IPSC_Verfahrensfehler', 'IPSC_Strafpunkte', 'IPSC_Hit_Factor'
 ];
 
 // Kopfzeile: feste Spalten + R01 … Rnn (nn = größte Rundenzahl, mindestens 10)
@@ -130,6 +131,9 @@ export function buildCsv(sessions) {
       ed.roundsCount, ed.shotsPerRound, ed.scoringMode === 'ipsc' ? ed.steelTargets : '', ed.scoringMode === 'ipsc' ? '' : getRingMax(ed),
       getCompetitionName(ed), isCompetition(ed) ? ed.placement : '', isCompetition(ed) ? ed.participants : '',
       isCompetition(ed) ? ed.competitionReport : '',
+      ...(ed.scoringMode === 'ipsc'
+        ? [formatSeconds(ed.ipscTime).replace('–', ''), ed.ipscNoShoots, ed.ipscProcedurals, st.penalties, st.hitFactor === null ? '' : formatHitFactor(st.hitFactor)]
+        : ['', '', '', '', '']),
       ...roundStrings
     ].map(csvEscape).join(';'));
   });

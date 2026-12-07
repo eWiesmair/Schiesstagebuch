@@ -4,6 +4,7 @@ import { cloneSessionToEditor } from '../core/model.js';
 import { computeStatistics } from '../core/stats.js';
 import { getBackupReminder } from '../core/storage.js';
 import { analyzeTrend, TREND_MIN_ENTRIES } from '../core/trend.js';
+import { chronological } from '../core/session.js';
 import { store } from '../store.js';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -22,7 +23,7 @@ export function renderHomeView() {
   ].join(' • ');
 
   const points = [...sessions]
-    .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+    .sort(chronological)
     .map(s => ({ date: s.date, stats: computeStatistics(cloneSessionToEditor(s)) }))
     .filter(p => p.stats.totalShots > 0)
     .map(p => ({ date: p.date, value: p.stats.performancePct }));

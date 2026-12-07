@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildExportFilename, escapeHtml, formatGermanDate, formatGermanDecimal, formatShortDate
+  buildExportFilename, escapeHtml, formatGermanDate, formatGermanDecimal, formatHitFactor, formatSeconds, formatShortDate
 } from '../src/js/core/format.js';
 
 describe('Formatierung', () => {
@@ -15,6 +15,13 @@ describe('Formatierung', () => {
     expect(formatGermanDate('kaputt')).toBe('DATUM WÄHLEN');
     expect(formatShortDate('2026-03-05')).toBe('05.03.2026');
     expect(formatShortDate('')).toBe('–');
+  });
+
+  it('formatiert Hit Factor und Zeit', () => {
+    expect(formatHitFactor(3.45678)).toBe('3,4568');
+    expect(formatHitFactor(null)).toBe('–');
+    expect(formatSeconds(18.5)).toBe('18,50');
+    expect(formatSeconds('')).toBe('–');
   });
 
   it('escaped HTML-Sonderzeichen', () => {

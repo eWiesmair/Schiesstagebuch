@@ -295,6 +295,33 @@
               </div>
             </div>
 
+            <!-- IPSC: Zeit & Strafen (für Punkte nach Strafen und Hit Factor) -->
+            <div id="ipscScoreCard" class="hidden rounded-2xl bg-tactical-900 border border-white/10 p-3 space-y-2.5">
+              <div class="grid grid-cols-3 gap-2">
+                <label class="block space-y-1">
+                  <span class="block text-[11px] text-slate-400 truncate">Zeit (Sek.)</span>
+                  <input id="inputIpscTime" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 18,53" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-bold text-white placeholder-slate-600" />
+                </label>
+                <div class="space-y-1">
+                  <span class="block text-[11px] text-slate-400 truncate">No-Shoots</span>
+                  <div class="flex items-center rounded-xl bg-tactical-950 border border-white/15 overflow-hidden">
+                    <button type="button" data-field="ipscNoShoots" data-delta="-1" class="ipsc-step-btn px-3 py-2.5 text-slate-300 hover:bg-white/5 text-base font-bold" aria-label="No-Shoots verringern">−</button>
+                    <span data-value-for="ipscNoShoots" class="flex-1 text-center text-sm font-bold text-white">0</span>
+                    <button type="button" data-field="ipscNoShoots" data-delta="1" class="ipsc-step-btn px-3 py-2.5 text-slate-300 hover:bg-white/5 text-base font-bold" aria-label="No-Shoots erhöhen">+</button>
+                  </div>
+                </div>
+                <div class="space-y-1">
+                  <span class="block text-[11px] text-slate-400 truncate">Verfahrensfehler</span>
+                  <div class="flex items-center rounded-xl bg-tactical-950 border border-white/15 overflow-hidden">
+                    <button type="button" data-field="ipscProcedurals" data-delta="-1" class="ipsc-step-btn px-3 py-2.5 text-slate-300 hover:bg-white/5 text-base font-bold" aria-label="Verfahrensfehler verringern">−</button>
+                    <span data-value-for="ipscProcedurals" class="flex-1 text-center text-sm font-bold text-white">0</span>
+                    <button type="button" data-field="ipscProcedurals" data-delta="1" class="ipsc-step-btn px-3 py-2.5 text-slate-300 hover:bg-white/5 text-base font-bold" aria-label="Verfahrensfehler erhöhen">+</button>
+                  </div>
+                </div>
+              </div>
+              <p id="ipscScoreSummary" class="text-xs text-slate-300"></p>
+            </div>
+
             <!-- Schnelle Waffen-Vorschau-Zeile -->
             <button
               id="btnQuickJumpSetup"
@@ -581,6 +608,7 @@
               <option value="date_asc">Datum (älteste)</option>
               <option value="score_desc">Ergebnis (höchste)</option>
               <option value="avg_desc">Ø / Schuss (höchste)</option>
+              <option value="hf_desc">Hit Factor (höchster)</option>
             </select>
           </div>
         </div>
@@ -634,9 +662,9 @@
         <div>
           <label for="statsFilterMode" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Wertungsmodus</label>
           <select id="statsFilterMode" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 text-sm text-slate-200 focus:border-gold-400 focus:outline-none">
-            <option value="rings">Ringe (0–10/X)</option>
-            <option value="ipsc">IPSC (A/C/D/M)</option>
-            <option value="">Alle Modi (nur Schusszahl)</option>
+            <option value="">Alle Wertungen</option>
+            <option value="rings">Ringe / Punkte</option>
+            <option value="ipsc">IPSC</option>
           </select>
         </div>
         <div>
@@ -702,6 +730,7 @@
             <button type="button" data-metric="percent" class="chart-metric-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">Leistung %</button>
             <button type="button" data-metric="total" class="chart-metric-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">Gesamt</button>
             <button type="button" data-metric="avgShot" class="chart-metric-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">Ø / Schuss</button>
+            <button type="button" data-metric="hitFactor" class="chart-metric-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">Hit Factor</button>
           </div>
         </div>
         <div id="trendChartContainer" class="w-full overflow-x-auto"></div>

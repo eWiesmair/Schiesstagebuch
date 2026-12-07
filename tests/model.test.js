@@ -94,6 +94,14 @@ describe('Aktivität', () => {
     expect(ed).toEqual(src);
   });
 
+  it('normalisiert IPSC-Zeit und Strafen (nur bei IPSC)', () => {
+    const s = cloneSessionToEditor({ scoringMode: 'ipsc', ipscTime: '18,537', ipscNoShoots: '2', ipscProcedurals: 300 });
+    expect(s).toMatchObject({ ipscTime: 18.54, ipscNoShoots: 2, ipscProcedurals: 99 });
+    expect(cloneSessionToEditor({ scoringMode: 'ipsc', ipscTime: 'abc' }).ipscTime).toBe('');
+    expect(cloneSessionToEditor({ scoringMode: 'ipsc', ipscTime: '0' }).ipscTime).toBe('');
+    expect(cloneSessionToEditor({ ipscTime: '12', ipscNoShoots: 3 })).toMatchObject({ ipscTime: '', ipscNoShoots: 0 });
+  });
+
   it('erzwingt gültige Werte', () => {
     const ed = cloneSessionToEditor({ scoringMode: 'quatsch', ipscFactor: 'quatsch', sessionType: 'quatsch', ringMax: 'x', weaponIcon: 'evil', date: 'gestern' });
     expect(ed).toMatchObject({ scoringMode: 'rings', ipscFactor: 'minor', sessionType: 'training', ringMax: 10, weaponIcon: 'pistol' });

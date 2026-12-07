@@ -10,7 +10,7 @@ import { applyFormat, applyIpscFormat, applyRingMax, setSessionType, updateCompe
 import { markDirty, saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI, renderSetupUI, renderTabsUI, selectScoringProfileById, selectWeaponById, switchView } from './editor.js';
 import { closePngModal, downloadPng, exportCompetitionReport, openPngModal, sharePng } from './export.js';
-import { getKeypadTokens, handleBackspace, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
+import { getKeypadTokens, handleBackspace, setIpscTime, stepIpscPenalty, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
 import { renderLogbookView } from './logbook.js';
 import { canvas, renderCanvas, renderCanvasMetaSummary } from './preview.js';
 import { confirmDeleteSession, refreshSessionsFromDb, saveCurrentSession, startNewSession } from './sessions.js';
@@ -77,6 +77,13 @@ export function bindEvents() {
         showToast('Treffer geleert');
       }
     );
+  });
+
+  // IPSC: Zeit & Strafen
+  document.getElementById('inputIpscTime').addEventListener('input', (e) => setIpscTime(e.target.value));
+  document.getElementById('inputIpscTime').addEventListener('change', () => renderAllEditorUI());
+  document.querySelectorAll('.ipsc-step-btn').forEach(btn => {
+    btn.addEventListener('click', () => stepIpscPenalty(btn.dataset.field, Number(btn.dataset.delta)));
   });
 
   // Setup: Art & Ablauf

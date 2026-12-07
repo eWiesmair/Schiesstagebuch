@@ -28,12 +28,14 @@ Beim Start erscheint ein **Home-Screen** mit vier Bereichen:
   - Ablauf Ringe/Punkte: Runden × Schuss und Höchstwert (Standard 10 × 5, 0–10);
     IPSC: **Papierziele** (Standard 10, je 1–3 Treffer A/C/D/M) und **Stahlziele** (je 1 Treffer:
     S = fällt, M = Fehler) – ohne Distanz
+  - IPSC-Wertung: Zeit, No-Shoots und Verfahrensfehler; je Fehler (M), No-Shoot und Verfahrensfehler
+    10 Punkte Abzug (nie unter 0), **Hit Factor** = Punkte ÷ Zeit – in Grafik, Tagebuch, Analyse und CSV
   - Bewerb: Name und Platzierung erscheinen in der Grafik; der Bewerbsbericht ist ein eigenes PNG
   - Treffer per Touch-Tastenfeld oder Tastatur (0–9, T = 10, E = 11, X; IPSC: A/C/D/M bzw. S/M)
   - **Aktivität speichern** und **PNG erstellen** (Ergebnis-Grafik bzw. Bewerbsbericht teilen oder speichern)
 - **Stammdaten** – Waffen (Name, Kaliber, Waffenart → Waffen-Icon), Munition und Wertungsmodi
   (Ringe/Punkte oder IPSC Minor/Major, Zielscheiben-Icon, Darstellung). In der Aktivität wird nur noch ausgewählt.
-- **Analyse** – Kennzahlen, Leistungsverlauf (Leistung %, Gesamt, Ø/Schuss) mit Trendlinie,
+- **Analyse** – Kennzahlen, Leistungsverlauf (Leistung %, Gesamt, Ø/Schuss, Hit Factor) mit Trendlinie,
   Einschätzung „besser / gleichbleibend / schlechter“ und Schussbelastung je Waffe
 - **Daten** – JSON-Backup (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau, CSV-Export,
   Backup-Erinnerung, Speicherort-/Schutzanzeige, optionale Direkt-Synchronisierung (Desktop)

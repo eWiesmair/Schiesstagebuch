@@ -1,5 +1,5 @@
 // Tagebuch-Ansicht: Filter, Sortierung, Eintragskarten.
-import { escapeHtml, formatGermanDecimal, formatShortDate } from '../core/format.js';
+import { escapeHtml, formatGermanDecimal, formatHitFactor, formatShortDate } from '../core/format.js';
 import { formatPlacement, getCompetitionName } from '../core/competition.js';
 import { cloneSessionToEditor } from '../core/model.js';
 import { describeFormat, describeScoring, getSessionType, getSessionTypeLabel, isStandardFormat } from '../core/scoring.js';
@@ -72,6 +72,7 @@ export function renderLogbookView() {
     if (fSort === 'date_asc') return (a.date || '').localeCompare(b.date || '');
     if (fSort === 'score_desc') return (sb.totalScore || 0) - (sa.totalScore || 0);
     if (fSort === 'avg_desc') return (sb.avgShot || 0) - (sa.avgShot || 0);
+    if (fSort === 'hf_desc') return (sb.hitFactor || 0) - (sa.hitFactor || 0);
     const d = (b.date || '').localeCompare(a.date || '');
     return d !== 0 ? d : (b.updatedAt || '').localeCompare(a.updatedAt || '');
   });
@@ -141,7 +142,9 @@ export function renderLogbookView() {
               ${st.totalScore}<span class="text-sm font-medium text-slate-500"> / ${st.maxTotal}</span>
             </div>
             <div class="text-[11px] text-slate-400 mt-0.5">
-              Ø ${formatGermanDecimal(avgSeries)}/S • Ø ${formatGermanDecimal(avgShot)}/Sch.${!isIpsc && st.xCount > 0 ? ` • ${st.xCount}×X` : ''}
+              ${isIpsc
+                ? `HF ${formatHitFactor(st.hitFactor)}${st.penalties ? ` • Strafen −${st.penalties}` : ''}`
+                : `Ø ${formatGermanDecimal(avgSeries)}/S • Ø ${formatGermanDecimal(avgShot)}/Sch.${st.xCount > 0 ? ` • ${st.xCount}×X` : ''}`}
             </div>
           </div>
         </div>

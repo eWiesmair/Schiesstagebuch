@@ -54,7 +54,8 @@ describe('Statistik mit eigenem Ablauf', () => {
   it('rechnet IPSC mit Papier- und Stahlzielen (Stahl S = 5 Punkte)', () => {
     const st = createNewEditorState({ scoringMode: 'ipsc', ipscFactor: 'major', paperTargets: 2, hitsPerPaper: 2, steelTargets: 2 });
     st.rounds = [['A', 'C'], ['D', 'M'], ['S'], ['M']];
-    expect(computeStatistics(st)).toMatchObject({ maxTotal: 30, totalScore: 5 + 4 + 2 + 0 + 5 + 0, totalShots: 6 });
+    // Trefferpunkte 16, zwei Fehler (M) = 20 Strafpunkte -> 0 (nie negativ)
+    expect(computeStatistics(st)).toMatchObject({ maxTotal: 30, hitPoints: 16, misses: 2, penalties: 20, totalScore: 0, totalShots: 6 });
   });
 });
 

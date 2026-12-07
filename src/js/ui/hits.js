@@ -1,6 +1,7 @@
 // Treffer-Raster, Tastenfeld und Treffer-Eingabe.
 import { IPSC_POINTS, IPSC_TILE_STYLES } from '../core/constants.js';
-import { getTargetPlan } from '../core/model.js';
+import { formatHitFactor, formatSeconds } from '../core/format.js';
+import { getTargetPlan, normalizeIpscTime } from '../core/model.js';
 import { getRingMax, getRingTokens, getRowLabel, getTileStyle } from '../core/scoring.js';
 import { computeStatistics, getCurrentRounds } from '../core/stats.js';
 import { store } from '../store.js';
@@ -92,6 +93,37 @@ export function renderRoundsUI() {
     `${getRowLabel(current).long} • ${isIpscMode ? 'Treffer' : 'Schuss'} ${store.activeShot + 1} / ${rowLength(store.activeRound)}`;
   document.getElementById('btnKeyNextRoundLabel').textContent = isIpscMode ? 'Nächstes Ziel' : 'Nächste Runde';
   renderKeypadUI();
+  renderIpscScoreCard();
+}
+
+// IPSC: Zeit, No-Shoots, Verfahrensfehler und das Ergebnis nach Strafen
+export function renderIpscScoreCard() {
+  const isIpscMode = store.state.scoringMode === 'ipsc';
+  document.getElementById('ipscScoreCard').classList.toggle('hidden', !isIpscMode);
+  if (!isIpscMode) return;
+  const timeEl = document.getElementById('inputIpscTime');
+  if (document.activeElement !== timeEl) timeEl.value = store.state.ipscTime === '' ? '' : formatSeconds(store.state.ipscTime);
+  document.querySelectorAll('[data-value-for]').forEach(el => { el.textContent = String(store.state[el.dataset.valueFor] || 0); });
+
+  const st = computeStatistics(store.state);
+  const parts = [`${st.misses} M`, `${st.noShoots} NS`, `${st.procedurals} VF`].join(' • ');
+  document.getElementById('ipscScoreSummary').innerHTML =
+    `Treffer ${st.hitPoints} − Strafen ${st.penalties} <span class="text-slate-500">(${parts})</span> = <strong class="text-gold-300">${st.totalScore} Pkt.</strong>` +
+    ` • Hit Factor <strong class="text-gold-300">${formatHitFactor(st.hitFactor)}</strong>${st.time ? '' : ' <span class="text-slate-500">(Zeit eintragen)</span>'}`;
+}
+
+export function setIpscTime(raw) {
+  store.state.ipscTime = normalizeIpscTime(raw);
+  markDirty();
+  renderCanvas();
+  renderIpscScoreCard();
+}
+
+export function stepIpscPenalty(field, delta) {
+  store.state[field] = Math.max(0, Math.min(99, (Number(store.state[field]) || 0) + delta));
+  markDirty();
+  renderCanvas();
+  renderIpscScoreCard();
 }
 
 // Tasten je Zeile: Ringe X/Höchstwert…0, IPSC-Papier A/C/D/M, IPSC-Stahl S/M

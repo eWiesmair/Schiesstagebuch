@@ -1,10 +1,11 @@
 // Statistik-Ansicht: Kennzahlen, Leistungsverlauf, Waffen-Tabelle.
-import { escapeHtml, formatGermanDecimal, formatShortDate } from '../core/format.js';
+import { escapeHtml, formatGermanDecimal, formatHitFactor, formatShortDate } from '../core/format.js';
 import { cloneSessionToEditor } from '../core/model.js';
 import { computeStatistics } from '../core/stats.js';
 import { getCompetitionName } from '../core/competition.js';
 import { getSessionType } from '../core/scoring.js';
 import { analyzeTrend, linearRegression, TREND_MIN_ENTRIES, TREND_STABLE_POINTS } from '../core/trend.js';
+import { chronological } from '../core/session.js';
 import { store } from '../store.js';
 import { populateFilterDropdowns } from './logbook.js';
 import { loadSessionIntoEditor } from './sessions.js';
@@ -39,7 +40,7 @@ export function renderStatsView() {
       return true;
     })
     .map(s => ({ session: s, stats: computeStatistics(cloneSessionToEditor(s)) }))
-    .sort((a, b) => (a.session.date || '').localeCompare(b.session.date || ''));
+    .sort((a, b) => chronological(a.session, b.session));
 
   const count = filtered.length;
   const totalShots = filtered.reduce((acc, item) => acc + item.stats.totalShots, 0);
@@ -82,12 +83,14 @@ export function renderStatsView() {
 function metricValue(item) {
   if (store.chartMetric === 'avgShot') return item.stats.avgPerShotExact;
   if (store.chartMetric === 'percent') return item.stats.performancePct;
+  if (store.chartMetric === 'hitFactor') return item.stats.hitFactor;
   return item.stats.totalScore;
 }
 
 function formatMetric(v) {
   if (store.chartMetric === 'avgShot') return formatGermanDecimal(v);
   if (store.chartMetric === 'percent') return `${formatGermanDecimal(v)} %`;
+  if (store.chartMetric === 'hitFactor') return formatHitFactor(v);
   return String(Math.round(v));
 }
 
@@ -134,19 +137,24 @@ export function renderTrendVerdict(items) {
   return trend;
 }
 
-export function renderTrendChart(items, sameMode) {
+export function renderTrendChart(allItems, sameMode) {
+  // Hit Factor gibt es nur bei IPSC-Einträgen mit Zeit
+  const items = store.chartMetric === 'hitFactor' ? allItems.filter(it => it.stats.hitFactor !== null) : allItems;
   const container = document.getElementById('trendChartContainer');
-  const comparableAcrossModes = store.chartMetric === 'percent';
+  const comparableAcrossModes = store.chartMetric === 'percent' || store.chartMetric === 'hitFactor';
   const mixedFormats = new Set(items.map(it => it.stats.maxTotal)).size > 1;
   document.getElementById('chartMixedHint').classList.toggle('hidden', !(store.chartMetric === 'total' && mixedFormats));
   document.getElementById('chartMetricHint').textContent = {
     percent: 'Leistung % = Ø Wert je Schuss im Verhältnis zum Höchstwert – Punkt anklicken zum Öffnen',
     total: 'Gesamtergebnis je Eintrag (chronologisch) – Punkt anklicken zum Öffnen',
-    avgShot: 'Ø Wert je Schuss (chronologisch) – Punkt anklicken zum Öffnen'
+    avgShot: 'Ø Wert je Schuss (chronologisch) – Punkt anklicken zum Öffnen',
+    hitFactor: 'IPSC Hit Factor = Punkte nach Strafen ÷ Zeit – nur Einträge mit Zeit'
   }[store.chartMetric] || '';
 
   if (items.length === 0) {
-    container.innerHTML = '<div class="py-10 text-center text-xs text-slate-400">Keine Trainingsdaten für die aktuelle Filterauswahl vorhanden.</div>';
+    container.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">${store.chartMetric === 'hitFactor'
+      ? 'Keine IPSC-Einträge mit Zeit für die aktuelle Filterauswahl.'
+      : 'Keine Daten für die aktuelle Filterauswahl vorhanden.'}</div>`;
     return;
   }
   if (!sameMode && !comparableAcrossModes) {
@@ -162,7 +170,7 @@ export function renderTrendChart(items, sameMode) {
 
   const values = items.map(metricValue);
   const isPct = store.chartMetric === 'percent';
-  const pad1 = store.chartMetric === 'avgShot' ? 1 : (isPct ? 5 : 20);
+  const pad1 = store.chartMetric === 'avgShot' || store.chartMetric === 'hitFactor' ? 1 : (isPct ? 5 : 20);
 
   let minV = Math.min(...values);
   let maxV = Math.max(...values);

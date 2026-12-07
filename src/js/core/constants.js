@@ -24,6 +24,10 @@ export const DEFAULT_IPSC_STEEL_TARGETS = 0;
 export const MAX_IPSC_PAPER_TARGETS = 30;
 export const MAX_IPSC_STEEL_TARGETS = 20;
 export const MAX_IPSC_HITS_PER_PAPER = 3;
+// IPSC-Strafen: je Fehler (M), No-Shoot-Treffer und Verfahrensfehler 10 Punkte Abzug
+export const IPSC_PENALTY_POINTS = 10;
+export const MAX_IPSC_TIME = 999.99;
+export const MAX_IPSC_PENALTY_COUNT = 99;
 
 // Ringwertung: Werte 0 (Fehlschuss) bis Höchstwert, X zählt wie der Höchstwert.
 export const DEFAULT_RING_MAX = 10;
