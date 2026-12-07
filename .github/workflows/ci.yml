@@ -3,6 +3,12 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch: # manuell starten (Actions → CI → Run workflow)
+
+# Ältere Läufe desselben Branches/PRs abbrechen, wenn ein neuer startet
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
