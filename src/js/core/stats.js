@@ -1,5 +1,5 @@
 // Wertung und Statistik einer Aktivität (Ringe mit frei wählbarem Höchstwert / IPSC mit Strafen & Hit Factor).
-import { DEFAULT_RING_MAX, IPSC_PENALTY_POINTS, IPSC_POINTS, IPSC_SORT_WEIGHT } from './constants.js';
+import { DEFAULT_RING_MAX, IPSC_NOT_SCORED, IPSC_PENALTY_POINTS, IPSC_POINTS, IPSC_SORT_WEIGHT } from './constants.js';
 import { getRingMax } from './scoring.js';
 
 export function getCurrentRounds(targetState) {
@@ -38,7 +38,8 @@ export function computeStatistics(targetState) {
   const factor = targetState.ipscFactor || 'minor';
   const ringMax = getRingMax(targetState);
   const maxPerShot = mode === 'ipsc' ? 5 : ringMax;
-  const shotSlots = rounds.reduce((acc, row) => acc + row.length, 0);
+  // Nicht gewertete Felder (IPSC N/A) zählen nicht zum Maximum
+  const shotSlots = rounds.reduce((acc, row) => acc + row.filter(t => !(mode === 'ipsc' && t === IPSC_NOT_SCORED)).length, 0);
   const maxTotal = shotSlots * maxPerShot;
 
   let totalScore = 0;

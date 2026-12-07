@@ -669,7 +669,12 @@ export function drawHitTile(c, x, y, w, h, token, mode, ringMax) {
   c.lineWidth = 2;
   c.stroke();
 
-  c.font = `700 ${46 * k}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+  let fontSize = 46 * k;
+  c.font = `700 ${fontSize}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+  while (c.measureText(token).width > w * 0.78 && fontSize > 12) {
+    fontSize -= 2;
+    c.font = `700 ${fontSize}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+  }
   c.fillStyle = style.text;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
