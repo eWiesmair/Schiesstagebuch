@@ -1,6 +1,6 @@
 // Offline-Cache für die installierte App (GitHub-Seite). Wird von scripts/build.mjs erzeugt:
 // Die Version ändert sich mit jedem Build, dadurch lädt der Browser Updates automatisch nach.
-const VERSION = 'e476073fb817';
+const VERSION = 'b305c205d629';
 const CACHE = `schiesstagebuch-${VERSION}`;
 const ASSETS = [
   './',

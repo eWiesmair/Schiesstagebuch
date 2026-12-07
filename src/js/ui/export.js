@@ -1,6 +1,6 @@
 // PNG-Export, Teilen und Datei-Downloads.
 import { layoutCompetitionReport, renderCompetitionReportTo } from '../core/canvas.js';
-import { hasCompetitionReport, isCompetition } from '../core/competition.js';
+import { isCompetition } from '../core/competition.js';
 import { buildExportFilename, buildReportFilename } from '../core/format.js';
 import { getWeaponLabel } from '../core/model.js';
 import { store } from '../store.js';
@@ -18,23 +18,52 @@ export function getExportTarget() {
   return { state: store.state, canvas };
 }
 
+// Datei in den Download-Ordner laden (PC, Android, iPhone: Dateien-App › Downloads).
+// Die Blob-URL bleibt bewusst lange gültig: Android-Chrome übergibt den Download an den Download-Manager,
+// der die Datei erst verzögert liest – ein frühes revokeObjectURL lässt den Download dort scheitern.
 export function triggerBlobDownload(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
+  a.rel = 'noopener';
+  a.style.display = 'none';
   document.body.appendChild(a);
   a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  setTimeout(() => {
+    a.remove();
+    URL.revokeObjectURL(url);
+  }, 60000);
 }
 
-const canvasToBlob = (c) => new Promise(resolve => c.toBlob(resolve, 'image/png'));
+function dataUrlToBlob(dataUrl) {
+  const [head, b64] = dataUrl.split(',');
+  const bin = atob(b64 || '');
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: (head.match(/data:([^;]+)/) || [])[1] || 'image/png' });
+}
 
-// Handy/Tablet mit Teilen-Funktion für Bilder (iPhone, Android): Teilen bzw. „In Fotos sichern“ statt Download
-export function prefersShare() {
-  const coarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
-  if (!coarse || typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return false;
+// toBlob liefert auf manchen Handys null (Speicher knapp) -> Rückfall auf toDataURL
+const canvasToBlob = (c) => new Promise(resolve => {
+  const fallback = () => {
+    try {
+      const url = c.toDataURL('image/png');
+      resolve(url.startsWith('data:image/png') ? dataUrlToBlob(url) : null);
+    } catch {
+      resolve(null);
+    }
+  };
+  try {
+    c.toBlob(b => (b && b.size ? resolve(b) : fallback()), 'image/png');
+  } catch {
+    fallback();
+  }
+});
+
+// Teilen von Bilddateien möglich (Handy-Browser, teils auch Desktop)? Dann zusätzlich „Teilen“ anbieten.
+export function canShareFiles() {
+  if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return false;
   try {
     return navigator.canShare({ files: [new File([new Blob([''], { type: 'image/png' })], 'test.png', { type: 'image/png' })] });
   } catch {
@@ -60,7 +89,7 @@ async function buildReport(state) {
   const layout = layoutCompetitionReport(off.getContext('2d'), state);
   off.height = layout.height; // setzt den Kontext zurück -> danach zeichnen
   renderCompetitionReportTo(off.getContext('2d'), state, layout);
-  return { blob: await canvasToBlob(off), filename: buildReportFilename(state), title: 'Bewerbsbericht', withText: hasCompetitionReport(state) };
+  return { blob: await canvasToBlob(off), filename: buildReportFilename(state), title: 'Bewerbsbericht' };
 }
 
 // Bilder vorab erzeugen (beim Öffnen von PNG-Dialog bzw. Zoom): Das Teilen-Menü startet dann ohne Wartezeit –
@@ -76,74 +105,74 @@ export function prepareExports() {
   if (isCompetition(state)) buildReport(state).then(r => { if (prepared.key === key) prepared.report = r; }).catch(() => {});
 }
 
+// Bereits vorbereitetes Bild (synchron, damit Download/Teilen direkt im Antippen-Ereignis starten)
+function getPrepared(kind) {
+  const { state } = getExportTarget();
+  return prepared.key === exportKey(state) ? prepared[kind] : null;
+}
+
 async function getGraphic() {
+  const ready = getPrepared('graphic');
+  if (ready) return ready;
   const { state, canvas: c } = getExportTarget();
-  return (prepared.key === exportKey(state) && prepared.graphic) || buildGraphic(state, c);
+  return buildGraphic(state, c);
 }
 
 async function getReport() {
   const { state } = getExportTarget();
   if (!isCompetition(state)) return null;
-  return (prepared.key === exportKey(state) && prepared.report) || buildReport(state);
+  return getPrepared('report') || buildReport(state);
 }
 
-// Teilen-Menü (am Handy u. a. „Bild sichern“ → Fotos), ohne Teilen-Funktion Download
-async function shareItem(item) {
-  if (!item || !item.blob) return showToast('PNG konnte nicht erstellt werden.');
+function saveItem(item, label) {
+  if (!item || !item.blob) return showToast(`${label} konnte nicht erstellt werden.`);
+  triggerBlobDownload(item.blob, item.filename);
+  showToast(`Im Download-Ordner gespeichert: ${item.filename}`);
+}
+
+// Teilen-Menü (WhatsApp, Mail …); ohne Teilen-Funktion wird stattdessen gespeichert
+async function shareItem(item, label) {
+  if (!item || !item.blob) return showToast(`${label} konnte nicht erstellt werden.`);
   const file = new File([item.blob], item.filename, { type: 'image/png' });
   if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: item.title }); // nur Datei + Titel: so bietet iOS „Bild sichern“ an
-      showToast('Geteilt');
+      await navigator.share({ files: [file], title: item.title });
       return;
     } catch (err) {
       if (err && err.name === 'AbortError') return;
     }
   }
-  triggerBlobDownload(item.blob, item.filename);
-  showToast(`Gespeichert: ${item.filename}`);
+  saveItem(item, label);
 }
 
-export async function sharePng() {
-  shareItem(await getGraphic());
+// Vorbereitetes Bild sofort verwenden, sonst erst erzeugen
+function withGraphic(fn) {
+  const ready = getPrepared('graphic');
+  if (ready) return fn(ready, 'PNG');
+  getGraphic().then(item => fn(item, 'PNG'), () => fn(null, 'PNG'));
 }
 
-export async function downloadPng() {
-  const item = await getGraphic();
-  if (!item || !item.blob) return showToast('PNG-Erzeugung fehlgeschlagen.');
-  triggerBlobDownload(item.blob, item.filename);
-  showToast(`PNG gespeichert: ${item.filename}`);
+function withReport(fn) {
+  if (!isCompetition(getExportTarget().state)) return showToast('Der Bewerbsbericht ist nur bei „Bewerb“ verfügbar.');
+  const ready = getPrepared('report');
+  if (ready) return fn(ready, 'Bewerbsbericht');
+  getReport().then(item => fn(item, 'Bewerbsbericht'), () => fn(null, 'Bewerbsbericht'));
 }
 
-export async function shareReport() {
-  const item = await getReport();
-  if (!item) return showToast('Der Bewerbsbericht ist nur bei „Bewerb“ verfügbar.');
-  shareItem(item);
-}
+export const downloadPng = () => withGraphic(saveItem);
+export const sharePng = () => withGraphic(shareItem);
+export const downloadReport = () => withReport(saveItem);
+export const shareReport = () => withReport(shareItem);
 
-export async function downloadReport() {
-  const item = await getReport();
-  if (!item) return showToast('Der Bewerbsbericht ist nur bei „Bewerb“ verfügbar.');
-  if (!item.blob) return showToast('Bewerbsbericht konnte nicht erstellt werden.');
-  triggerBlobDownload(item.blob, item.filename);
-  showToast(item.withText ? `Bewerbsbericht gespeichert: ${item.filename}` : `Bewerbsbericht ohne Text gespeichert: ${item.filename}`);
-}
-
-// Am Handy nur „Teilen / In Fotos sichern“, am PC zusätzlich „Speichern“ (Download-Ordner)
+// „Speichern“ (Download-Ordner) überall; „Teilen“ zusätzlich, wenn der Browser Bilder teilen kann
 export function applyShareMode() {
-  const share = prefersShare();
-  ['btnPngDownload', 'btnReportDownload', 'btnZoomDownload'].forEach(id => document.getElementById(id).classList.toggle('hidden', share));
+  const share = canShareFiles();
+  ['btnPngShare', 'btnReportShare', 'btnZoomShare'].forEach(id => document.getElementById(id).classList.toggle('hidden', !share));
   ['pngShareRow', 'reportShareRow'].forEach(id => {
     const row = document.getElementById(id);
-    row.classList.toggle('grid-cols-1', share);
-    row.classList.toggle('grid-cols-2', !share);
+    row.classList.toggle('grid-cols-1', !share);
+    row.classList.toggle('grid-cols-2', share);
   });
-  document.getElementById('btnPngShare').textContent = share ? 'Teilen / In Fotos sichern' : 'Teilen';
-  document.getElementById('btnReportShare').textContent = share ? 'Teilen / In Fotos sichern' : 'Teilen';
-  document.getElementById('btnZoomShare').textContent = share ? 'Teilen / In Fotos sichern' : 'Teilen';
-  document.getElementById('pngHint').textContent = share
-    ? 'Im Teilen-Menü „Bild sichern“ (iPhone) bzw. „Fotos“/„Galerie“ (Android) wählen – dann liegt die Grafik in deinen Fotos. Auch WhatsApp, Mail usw. sind möglich.'
-    : '„Speichern“ legt die PNG im Download-Ordner ab; „Teilen“ öffnet – falls vorhanden – das Teilen-Menü.';
 }
 
 // Dialog "PNG erstellen": Ergebnis-Grafik und (bei Bewerb) Bewerbsbericht

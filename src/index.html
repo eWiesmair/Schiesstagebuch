@@ -1087,8 +1087,8 @@
         <img id="zoomPreviewImg" src="" alt="Vollbild-Vorschau der Trainingsgrafik" class="w-full h-auto block" />
       </div>
       <div class="flex justify-end gap-2">
-        <button id="btnZoomShare" type="button" class="px-4 py-2.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-sm font-semibold text-white transition">Teilen</button>
-        <button id="btnZoomDownload" type="button" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition">PNG herunterladen</button>
+        <button id="btnZoomShare" type="button" class="hidden px-4 py-2.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-sm font-semibold text-white transition">Teilen</button>
+        <button id="btnZoomDownload" type="button" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition">Speichern</button>
       </div>
     </div>
   </div>
@@ -1114,19 +1114,19 @@
       </div>
       <div class="space-y-2">
         <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Ergebnis-Grafik (1920 × 1080)</div>
-        <div id="pngShareRow" class="grid grid-cols-2 gap-2">
-          <button id="btnPngShare" type="button" class="py-3 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-sm transition active:scale-[0.98]">Teilen</button>
-          <button id="btnPngDownload" type="button" class="py-3 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-sm transition active:scale-[0.98]">Speichern</button>
+        <div id="pngShareRow" class="grid grid-cols-1 gap-2">
+          <button id="btnPngDownload" type="button" class="py-3 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-sm transition active:scale-[0.98]">Speichern</button>
+          <button id="btnPngShare" type="button" class="hidden py-3 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-sm transition active:scale-[0.98]">Teilen</button>
         </div>
       </div>
       <div id="pngReportBlock" class="hidden space-y-2 pt-3 border-t border-white/10">
         <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Bewerbsbericht</div>
-        <div id="reportShareRow" class="grid grid-cols-2 gap-2">
-          <button id="btnReportShare" type="button" class="py-3 px-3 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-gold-300 font-bold text-sm transition active:scale-[0.98]">Teilen</button>
-          <button id="btnReportDownload" type="button" class="py-3 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-sm transition active:scale-[0.98]">Speichern</button>
+        <div id="reportShareRow" class="grid grid-cols-1 gap-2">
+          <button id="btnReportDownload" type="button" class="py-3 px-3 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-gold-300 font-bold text-sm transition active:scale-[0.98]">Speichern</button>
+          <button id="btnReportShare" type="button" class="hidden py-3 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-sm transition active:scale-[0.98]">Teilen</button>
         </div>
       </div>
-      <p id="pngHint" class="text-[11px] text-slate-500">„Teilen“ öffnet am Handy das Teilen-Menü (WhatsApp, Fotos, Mail …); ohne Teilen-Funktion wird gespeichert.</p>
+      <p id="pngHint" class="text-[11px] text-slate-500">„Speichern“ legt die PNG im Download-Ordner ab (Android: Dateien › Downloads, iPhone: Dateien-App › Downloads, PC: Downloads). „Teilen“ öffnet – falls vorhanden – das Teilen-Menü (WhatsApp, Mail …).</p>
     </div>
   </div>
 
