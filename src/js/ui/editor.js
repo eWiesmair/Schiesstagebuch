@@ -5,7 +5,7 @@ import {
   applyProfileToState, applyWeaponToState, countHits, describeProfile, findProfileForState, findWeaponByName,
   getWeaponCaliber, groupWeaponsByType, weaponTypeLabel
 } from '../core/masterdata.js';
-import { buildMapsRouteUrl, findRangeByName, formatRangeAddress } from '../core/ranges.js';
+import { buildMapsRouteUrl, findRangeByName, formatRangeAddress, getRangeMeterDistances } from '../core/ranges.js';
 import { store } from '../store.js';
 import { clearMismatchedAmmo, renderAmmoPresetsUI } from './ammo.js';
 import { renderBackupView } from './backup.js';
@@ -222,8 +222,9 @@ function renderRangeSelect() {
 // Schnellauswahl Distanz: Distanzen des gewählten Stands, sonst Standardwerte
 function renderDistanceChips() {
   const range = findRangeByName(store.customRanges, store.state.location);
-  const fromRange = Boolean(range && range.distances.length);
-  const list = fromRange ? range.distances : DEFAULT_DISTANCES;
+  const rangeDistances = getRangeMeterDistances(range);
+  const fromRange = rangeDistances.length > 0;
+  const list = fromRange ? rangeDistances : DEFAULT_DISTANCES;
   const wrap = document.getElementById('distChips');
   const current = (store.state.distance || '').trim();
   wrap.innerHTML = '';
