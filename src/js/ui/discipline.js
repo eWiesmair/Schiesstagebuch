@@ -189,7 +189,7 @@ export function renderDisciplineUI() {
   setInputValue('inputHitsPerPaper', st.hitsPerPaper);
   setInputValue('inputSteelTargets', st.steelTargets);
   document.getElementById('formatHint').textContent = isIpsc
-    ? 'Papierziele: A / C / D / M (meist 2 Treffer). Stahlziele (Popper, Platten): 1 Treffer – S = fällt (5 Pkt.), M = Fehler.'
+    ? 'Papierziele: A / C / D / M, N/A = Treffer nicht gewertet (z. B. nur 1 Treffer gefordert). Stahlziele (Popper, Platten): S = fällt (5 Pkt.), M = Fehler.'
     : 'Je 1–20. Höchstwert = bester Wert je Schuss (z. B. 10 oder 11); 0 = Fehlschuss, X zählt wie der Höchstwert.';
 
   // Distanz nur bei Ring-/Punktewertung

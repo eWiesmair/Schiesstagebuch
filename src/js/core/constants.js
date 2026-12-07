@@ -26,6 +26,8 @@ export const MAX_IPSC_STEEL_TARGETS = 20;
 export const MAX_IPSC_HITS_PER_PAPER = 3;
 // IPSC-Strafen: je Fehler (M), No-Shoot-Treffer und Verfahrensfehler 10 Punkte Abzug
 export const IPSC_PENALTY_POINTS = 10;
+// Papierziel-Treffer, der nicht gewertet wird (z. B. nur 1 Treffer gefordert): kein Schuss, kein Fehler
+export const IPSC_NOT_SCORED = 'N/A';
 export const MAX_IPSC_TIME = 999.99;
 export const MAX_IPSC_PENALTY_COUNT = 99;
 
@@ -86,6 +88,7 @@ export const RING_TILE_STYLES = {
 export const IPSC_TILE_STYLES = {
   'A': { top: '#CFA02D', bottom: '#966D14', border: '#E4BA4E', text: '#111111' },
   'S': { top: '#D7DCE3', bottom: '#8E96A2', border: '#F1F3F6', text: '#111111' }, // Stahl gefallen
+  'N/A': { top: '#262B33', bottom: '#1C2026', border: '#4A515C', text: '#9AA1AB' }, // nicht gewertet
   'C': { top: '#D97C29', bottom: '#9E4D10', border: '#EE9B48', text: '#111111' },
   'D': { top: '#6A737D', bottom: '#4B525A', border: '#8A939E', text: '#F2F4F7' },
   'M': { top: '#181B1F', bottom: '#0F1114', border: '#282D34', text: '#7C838D' }
@@ -98,5 +101,5 @@ export const IPSC_POINTS = {
 
 
 export const IPSC_SORT_WEIGHT = {
-  'A': 4, 'S': 4, 'C': 3, 'D': 2, 'M': 1, '': 0
+  'A': 4, 'S': 4, 'C': 3, 'D': 2, 'M': 1, 'N/A': 0.5, '': 0
 };

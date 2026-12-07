@@ -71,6 +71,18 @@ describe('computeStatistics', () => {
     expect(st.hitFactor).toBeCloseTo(0.64);
   });
 
+  it('wertet N/A bei Papierzielen weder als Schuss noch als Fehler und senkt das Maximum', () => {
+    const state = createNewEditorState({ scoringMode: 'ipsc', paperTargets: 3 });
+    state.rounds = [['A', 'A'], ['A', 'N/A'], ['C', 'M']];
+    const st = computeStatistics(state);
+    expect(st).toMatchObject({ maxTotal: 25, hitPoints: 18, totalShots: 5, misses: 1, penalties: 10, totalScore: 8 });
+    expect(st.roundStats[1]).toMatchObject({ sum: 5, count: 1 });
+  });
+
+  it('sortiert N/A hinter echte Treffer', () => {
+    expect(getDisplayRow(['N/A', 'M', 'A'], { sortRoundHitsDesc: true, scoringMode: 'ipsc' })).toEqual(['A', 'M', 'N/A']);
+  });
+
   it('hat ohne Zeit keinen Hit Factor; Ringwertung hat keine Strafen', () => {
     const ipsc = createNewEditorState({ scoringMode: 'ipsc' });
     ipsc.rounds[0] = ['A', 'A'];

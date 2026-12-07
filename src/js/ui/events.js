@@ -67,11 +67,15 @@ export function bindEvents() {
   document.getElementById('btnKeyNextRound').addEventListener('click', handleNextRound);
 
   document.getElementById('btnClearAll').addEventListener('click', () => {
+    const isIpscMode = store.state.scoringMode === 'ipsc';
     openConfirm(
       'Alle Treffer leeren?',
-      'Möchtest du alle eingetragenen Treffer dieser Aktivität leeren?',
+      isIpscMode
+        ? 'Alle Treffer sowie Zeit, No-Shoots und Verfahrensfehler dieser Aktivität zurücksetzen?'
+        : 'Möchtest du alle eingetragenen Treffer dieser Aktivität leeren?',
       () => {
         store.state.rounds = normalizeRows([], getTargetPlan(store.state));
+        if (isIpscMode) Object.assign(store.state, { ipscTime: '', ipscNoShoots: 0, ipscProcedurals: 0 });
         store.activeRound = 0; store.activeShot = 0;
         markDirty(); renderAllEditorUI();
         showToast('Treffer geleert');
@@ -238,7 +242,8 @@ export function bindEvents() {
 
     const k = e.key.toUpperCase();
     if (store.state.scoringMode === 'ipsc') {
-      if (getKeypadTokens().includes(k)) { e.preventDefault(); handleHitInput(k); }
+      const token = k === 'N' ? 'N/A' : k;
+      if (getKeypadTokens().includes(token)) { e.preventDefault(); handleHitInput(token); }
     } else {
       // Tastatur: 0–9 direkt, T/+/* = 10, E = 11 (Elf); nur Werte bis zum Höchstwert
       const ringMax = getRingMax(store.state);

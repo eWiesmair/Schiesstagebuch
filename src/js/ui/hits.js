@@ -1,5 +1,5 @@
 // Treffer-Raster, Tastenfeld und Treffer-Eingabe.
-import { IPSC_POINTS, IPSC_TILE_STYLES } from '../core/constants.js';
+import { IPSC_NOT_SCORED, IPSC_POINTS, IPSC_TILE_STYLES } from '../core/constants.js';
 import { formatHitFactor, formatSeconds } from '../core/format.js';
 import { getTargetPlan, normalizeIpscTime } from '../core/model.js';
 import { getRingMax, getRingTokens, getRowLabel, getTileStyle } from '../core/scoring.js';
@@ -129,7 +129,7 @@ export function stepIpscPenalty(field, delta) {
 // Tasten je Zeile: Ringe X/Höchstwert…0, IPSC-Papier A/C/D/M, IPSC-Stahl S/M
 export function getKeypadTokens() {
   if (store.state.scoringMode !== 'ipsc') return getRingTokens(getRingMax(store.state));
-  return activeRowKind() === 'steel' ? ['S', 'M'] : ['A', 'C', 'D', 'M'];
+  return activeRowKind() === 'steel' ? ['S', 'M'] : ['A', 'C', 'D', 'M', IPSC_NOT_SCORED];
 }
 
 export function renderKeypadUI() {
@@ -139,8 +139,8 @@ export function renderKeypadUI() {
   if (store.state.scoringMode === 'ipsc') {
     const pts = IPSC_POINTS[store.state.ipscFactor] || IPSC_POINTS.minor;
     const steel = activeRowKind() === 'steel';
-    const subs = { A: `${pts.A} Pkt.`, C: `${pts.C} Pkt.`, D: `${pts.D} Pkt.`, M: steel ? 'Fehler' : `${pts.M} Pkt.`, S: `fällt • ${pts.S} Pkt.` };
-    grid.className = `grid ${steel ? 'grid-cols-2' : 'grid-cols-4'} gap-2`;
+    const subs = { A: `${pts.A} Pkt.`, C: `${pts.C} Pkt.`, D: `${pts.D} Pkt.`, M: 'Fehler −10', S: `fällt • ${pts.S} Pkt.`, [IPSC_NOT_SCORED]: 'nicht gewertet' };
+    grid.className = `grid ${steel ? 'grid-cols-2' : 'grid-cols-5'} gap-1.5 sm:gap-2`;
     grid.style.gridTemplateColumns = '';
     getKeypadTokens().forEach(token => {
       const st = IPSC_TILE_STYLES[token];
@@ -150,7 +150,7 @@ export function renderKeypadUI() {
       btn.style.background = `linear-gradient(180deg, ${st.top}, ${st.bottom})`;
       btn.style.color = st.text;
       btn.style.border = `1.5px solid ${st.border}`;
-      btn.innerHTML = `<span class="text-2xl font-bold leading-none">${token}</span><span class="text-[11px] font-sans font-semibold opacity-80 mt-0.5">${subs[token]}</span>`;
+      btn.innerHTML = `<span class="${token.length > 1 ? 'text-xl' : 'text-2xl'} font-bold leading-none">${token}</span><span class="text-[10px] sm:text-[11px] font-sans font-semibold opacity-80 mt-0.5 leading-tight text-center">${subs[token]}</span>`;
       btn.addEventListener('click', () => handleHitInput(token));
       grid.appendChild(btn);
     });
