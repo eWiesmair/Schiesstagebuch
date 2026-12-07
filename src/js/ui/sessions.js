@@ -146,6 +146,7 @@ export function confirmDeleteSession(id) {
       }
       await refreshSessionsFromDb();
       renderSessionStatusUI();
+      if (store.activeView === 'entry' && store.viewEntryId === id) switchView('logbook');
       if (store.backupFileHandle) await writeBackupToLinkedFile(true);
       showToast('Eintrag gelöscht');
     }

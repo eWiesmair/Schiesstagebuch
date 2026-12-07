@@ -24,7 +24,8 @@ Beim Start erscheint ein **Home-Screen**: oben groß **Erfassen** und **Tagebuch
 **Stammdaten**, **Analyse** und **Daten**. Eine Navigationsleiste gibt es nicht – das Logo links oben
 führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
 
-- **Erfassen** – Training oder Bewerb erfassen (Tabs *Treffer* und *Setup*; „+ Neu“ startet eine neue Aktivität)
+- **Erfassen** – Training oder Bewerb erfassen (Tabs *Treffer* und *Setup*). Aktionen als Icons oben in der
+  Statusleiste: Speichern, PNG erstellen, Neu, Als Kopie, Löschen
   - Setup in drei Gruppen: **Art, Datum & Stand** (inkl. Bewerbsdaten, Schießstand aus den Stammdaten mit
     Route-Link), **Waffe & Munition** (Auswahl aus den Stammdaten; es wird **nur Munition im Kaliber der Waffe**
     angeboten, beim Waffenwechsel wird unpassende Munition entfernt), **Wertung** (Wertungsmodus, Distanz –
@@ -36,8 +37,10 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
     10 Punkte Abzug (nie unter 0), **Hit Factor** = Punkte ÷ Zeit – in Grafik, Tagebuch, Analyse und CSV
   - Bewerb: Name und Platzierung erscheinen in der Grafik; der Bewerbsbericht ist ein eigenes PNG
   - Treffer per Touch-Tastenfeld oder Tastatur (0–9, T = 10, E = 11, X; IPSC: A/C/D/M bzw. S/M)
-  - **Aktivität speichern** und **PNG erstellen** (Ergebnis-Grafik bzw. Bewerbsbericht teilen oder speichern)
-- **Tagebuch** – alle Einträge mit Suche, Filtern und Sortierung; öffnen, als Vorlage nutzen, PNG exportieren
+  - **PNG erstellen**: Ergebnis-Grafik bzw. Bewerbsbericht teilen oder speichern
+- **Tagebuch** – kompakte Liste (Datum, Art, Ergebnis, Waffe, Wertung, Stand); Suche immer sichtbar, Filter und
+  Sortierung einklappbar (Standard: eingeklappt). Antippen öffnet die **Ansicht** des Eintrags – schreibgeschützt
+  mit Grafik, Eckdaten, Bewerbsbericht und Treffern; dort Bearbeiten, PNG, Als Vorlage und Löschen
 - **Stammdaten** – Waffen (Name, Kaliber, Waffenart → Waffen-Icon; nach Waffenart gruppiert), Munition
   (nach Kaliber gruppiert), **Schießstände** (Adresse mit Länderauswahl – Standard Österreich –, Homepage,
   Telefon, E-Mail, Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC, Öffnungszeiten je Wochentag mit
@@ -85,6 +88,7 @@ src/
       competition.js  Bewerbsname, Platzierung, Bericht, Textumbruch
       masterdata.js   Stammdaten: Waffen & Wertungsmodi (bestimmen die Icons), Munition zur Waffe
       ranges.js       Stammdaten: Schießstände, Adresse, Google-Maps-Route
+      entry.js        Eintrag: Kurzfassung für die Tagebuch-Liste, Eckdaten für die Ansicht
       trend.js        Trendlinie & Einschätzung besser/gleich/schlechter
       storage.js      Speicherort, Browser, Backup-Erinnerung
       model.js        Datenmodell eines Trainings
@@ -95,7 +99,7 @@ src/
       format.js       Datums-/Zahlenformat, Escaping, Dateinamen
       canvas.js       Zeichnen der 1920×1080-Grafik
       db.js           IndexedDB
-    ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Stammdaten, Analyse, Daten
+    ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Daten
 scripts/build.mjs     bündelt alles in eine Datei (esbuild + Tailwind CLI + Base64-Schriften) und erzeugt sw.js
 src/sw.template.js    Offline-Cache für die GitHub-Seite (Version = Prüfsumme der App)
 manifest.webmanifest, icons/   App-Installation (nur Webseite)

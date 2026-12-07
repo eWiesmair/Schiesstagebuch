@@ -11,6 +11,7 @@ import { store } from './store.js';
 import { showToast } from './ui/dialogs.js';
 import { loadDraftFromLocal } from './ui/draft.js';
 import { renderAllEditorUI, renderTabsUI, switchView } from './ui/editor.js';
+import { bindEntryEvents } from './ui/entryView.js';
 import { bindEvents } from './ui/events.js';
 import { bindMasterEvents } from './ui/master.js';
 import { renderCanvas } from './ui/preview.js';
@@ -21,6 +22,7 @@ export async function init() {
   bindEvents();
   bindStorageEvents();
   bindMasterEvents();
+  bindEntryEvents();
 
   try {
     await openDatabase();

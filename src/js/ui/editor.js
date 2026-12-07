@@ -15,12 +15,13 @@ import { markDirty } from './draft.js';
 import { renderKeypadUI, renderRoundsUI } from './hits.js';
 import { renderHomeView } from './home.js';
 import { renderLogbookView } from './logbook.js';
+import { renderEntryView } from './entryView.js';
 import { renderMasterView } from './master.js';
 import { renderCanvas } from './preview.js';
 import { renderStatsView } from './statsView.js';
 
-const VIEWS = ['home', 'editor', 'logbook', 'master', 'stats', 'backup'];
-const VIEW_TITLES = { home: 'Schießtagebuch', editor: 'Erfassen', logbook: 'Tagebuch', master: 'Stammdaten', stats: 'Analyse', backup: 'Daten' };
+const VIEWS = ['home', 'editor', 'logbook', 'entry', 'master', 'stats', 'backup'];
+const VIEW_TITLES = { home: 'Schießtagebuch', editor: 'Erfassen', logbook: 'Tagebuch', entry: 'Eintrag', master: 'Stammdaten', stats: 'Analyse', backup: 'Daten' };
 export const DEFAULT_DISTANCES = ['10m', '15m', '25m', '50m', '100m', '200m'];
 
 export function switchView(viewName) {
@@ -37,6 +38,7 @@ export function switchView(viewName) {
 
   if (view === 'home') renderHomeView();
   if (view === 'logbook') renderLogbookView();
+  if (view === 'entry') renderEntryView();
   if (view === 'master') renderMasterView();
   if (view === 'stats') renderStatsView();
   if (view === 'backup') renderBackupView();
@@ -53,7 +55,7 @@ export function renderSessionStatusUI() {
   const pill = document.getElementById('sessionStatusPill');
   const dot = document.getElementById('sessionStatusDot');
   const text = document.getElementById('sessionStatusText');
-  const saveLabel = document.getElementById('btnSaveSessionLabel');
+  const saveBtn = document.getElementById('btnSaveSession');
   const saved = Boolean(store.state.id);
   document.getElementById('btnSaveAsCopy').classList.toggle('hidden', !saved);
   document.getElementById('btnDeleteCurrentSession').classList.toggle('hidden', !saved);
@@ -63,14 +65,18 @@ export function renderSessionStatusUI() {
     green: ['bg-emerald-500/15 border-emerald-500/35 text-emerald-300', 'bg-emerald-400'],
     gold: ['bg-gold-500/15 border-gold-500/35 text-gold-300', 'bg-gold-400']
   };
-  let style, label;
-  if (saved && store.isDirty) { style = styles.amber; label = `Geändert (${formatShortDate(store.state.date)})`; saveLabel.textContent = 'Änderungen speichern'; }
-  else if (saved) { style = styles.green; label = `Gespeichert (${formatShortDate(store.state.date)})`; saveLabel.textContent = 'Aktivität speichern'; }
-  else if (store.isDirty) { style = styles.amber; label = 'Ungespeicherte Aktivität'; saveLabel.textContent = 'Aktivität speichern'; }
-  else { style = styles.gold; label = 'Neue Aktivität'; saveLabel.textContent = 'Aktivität speichern'; }
-  pill.className = `inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border shrink-0 ${style[0]}`;
-  dot.className = `w-2 h-2 rounded-full ${style[1]}`;
+  const day = formatShortDate(store.state.date).slice(0, 6); // "07.12."
+  let style, label, saveTitle = 'Aktivität speichern (Strg+S)';
+  if (saved && store.isDirty) { style = styles.amber; label = `Geändert ${day}`; saveTitle = 'Änderungen speichern (Strg+S)'; }
+  else if (saved) { style = styles.green; label = `Gespeichert ${day}`; }
+  else if (store.isDirty) { style = styles.amber; label = 'Ungespeichert'; }
+  else { style = styles.gold; label = 'Neue Aktivität'; }
+  pill.className = `inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border min-w-0 ${style[0]}`;
+  pill.title = saved ? `Eintrag vom ${formatShortDate(store.state.date)}` : label;
+  dot.className = `w-2 h-2 rounded-full shrink-0 ${style[1]}`;
   text.textContent = label;
+  saveBtn.title = saveTitle;
+  saveBtn.setAttribute('aria-label', saveTitle);
 }
 
 // Vorschläge für Freitextfelder (Bewerbsname) aus bisherigen Einträgen

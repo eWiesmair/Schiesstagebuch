@@ -112,35 +112,18 @@
     <!-- =================================================================== -->
     <main id="viewEditor" class="space-y-3">
 
-      <!-- Status der Aktivität -->
-      <div class="rounded-2xl bg-tactical-900 border border-white/10 p-3 flex flex-wrap items-center justify-between gap-2.5">
-        <div id="sessionStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border shrink-0 bg-gold-500/15 border-gold-500/35 text-gold-300">
-          <span id="sessionStatusDot" class="w-2 h-2 rounded-full bg-gold-400"></span>
-          <span id="sessionStatusText">Neue Aktivität</span>
+      <!-- Status der Aktivität & Aktionen (Icons) -->
+      <div class="rounded-2xl bg-tactical-900 border border-white/10 p-2.5 flex items-center justify-between gap-2">
+        <div id="sessionStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border min-w-0 bg-gold-500/15 border-gold-500/35 text-gold-300">
+          <span id="sessionStatusDot" class="w-2 h-2 rounded-full shrink-0 bg-gold-400"></span>
+          <span id="sessionStatusText" class="truncate">Neue Aktivität</span>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="btnHeaderNewSession" type="button" title="Neue Aktivität starten (Einstellungen bleiben, Treffer werden geleert)" class="px-3 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-xs font-bold text-gold-300 flex items-center gap-1.5 transition active:scale-95 touch-manipulation">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
-            <span>Neu</span>
-          </button>
-          <button
-            id="btnSaveAsCopy"
-            type="button"
-            title="Als neuen separaten Eintrag im Tagebuch anlegen"
-            class="hidden px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-xs font-semibold text-slate-200 transition active:scale-95 touch-manipulation"
-          >Als Kopie</button>
-          <button
-            id="btnDeleteCurrentSession"
-            type="button"
-            title="Aktuellen Eintrag aus dem Tagebuch löschen"
-            class="hidden p-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-300 transition active:scale-95 touch-manipulation"
-            aria-label="Aktuelle Aktivität löschen"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="3 6 5 6 21 6"/>
-              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-            </svg>
-          </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnSaveSession" type="button" title="Aktivität speichern (Strg+S)" aria-label="Aktivität speichern (Strg+S)" class="w-9 h-9 shrink-0 rounded-xl border flex items-center justify-center transition active:scale-95 touch-manipulation bg-emerald-600 hover:bg-emerald-500 border-emerald-500 text-white"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></button>
+          <button id="btnCreatePng" type="button" title="PNG erstellen" aria-label="PNG erstellen" class="w-9 h-9 shrink-0 rounded-xl border flex items-center justify-center transition active:scale-95 touch-manipulation bg-gold-500/15 hover:bg-gold-500/25 border-gold-500/35 text-gold-300"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button id="btnHeaderNewSession" type="button" title="Neue Aktivität (Einstellungen bleiben, Treffer werden geleert)" aria-label="Neue Aktivität (Einstellungen bleiben, Treffer werden geleert)" class="w-9 h-9 shrink-0 rounded-xl border flex items-center justify-center transition active:scale-95 touch-manipulation bg-tactical-800 hover:bg-tactical-700 border-white/15 text-slate-200"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></button>
+          <button id="btnSaveAsCopy" type="button" title="Als Kopie speichern (neuer Eintrag)" aria-label="Als Kopie speichern (neuer Eintrag)" class="hidden w-9 h-9 shrink-0 rounded-xl border flex items-center justify-center transition active:scale-95 touch-manipulation bg-tactical-800 hover:bg-tactical-700 border-white/15 text-slate-200"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+          <button id="btnDeleteCurrentSession" type="button" title="Eintrag löschen" aria-label="Eintrag löschen" class="hidden w-9 h-9 shrink-0 rounded-xl border flex items-center justify-center transition active:scale-95 touch-manipulation bg-red-500/15 hover:bg-red-500/25 border-red-500/30 text-red-300"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
         </div>
       </div>
 
@@ -172,30 +155,6 @@
                 <span>Zoom</span>
               </button>
             </div>
-          </div>
-
-          <!-- Aktionsleiste: Aktivität speichern & PNG erstellen -->
-          <div class="grid grid-cols-2 gap-2.5">
-            <button
-              id="btnSaveSession"
-              type="button"
-              class="py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-900/30 transition active:scale-[0.98] touch-manipulation"
-            >
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
-              </svg>
-              <span id="btnSaveSessionLabel">Aktivität speichern</span>
-            </button>
-            <button
-              id="btnCreatePng"
-              type="button"
-              class="py-3 px-3 rounded-xl bg-gradient-to-b from-gold-400 to-gold-600 hover:from-gold-300 hover:to-gold-500 text-slate-950 font-bold text-sm shadow-lg shadow-gold-600/20 flex items-center justify-center gap-2 transition active:scale-[0.98] touch-manipulation"
-            >
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <span>PNG erstellen</span>
-            </button>
           </div>
 
           <!-- Kurzinfo unter dem Canvas (wenn Munition/Stand gepflegt) -->
@@ -473,11 +432,10 @@
         </button>
       </div>
 
-      <!-- Filter- & Suchleiste -->
-      <div class="rounded-2xl bg-tactical-900 border border-white/10 p-3.5 space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
-          <!-- Textsuche -->
-          <div class="lg:col-span-3 relative">
+      <!-- Suche (immer sichtbar) & einklappbare Filter -->
+      <div class="rounded-2xl bg-tactical-900 border border-white/10 p-3 space-y-2.5">
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1 min-w-0">
             <input
               id="filterSearch"
               type="search"
@@ -488,60 +446,45 @@
               <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35" stroke-linecap="round"/>
             </svg>
           </div>
+          <button id="btnToggleFilters" type="button" aria-expanded="false" aria-controls="logbookFilterPanel" class="shrink-0 px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 hover:border-gold-400/60 text-sm font-semibold text-slate-200 flex items-center gap-1.5 transition active:scale-95">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18l-7 8v6l-4 2v-8z" stroke-linejoin="round"/></svg>
+            <span>Filter</span>
+            <span id="filterActiveCount" class="hidden px-1.5 py-0.5 rounded-md bg-gold-500 text-slate-950 text-[10px] font-bold">0</span>
+            <svg id="filterChevron" class="w-3.5 h-3.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
 
-          <!-- Waffen-Filter -->
-          <div class="lg:col-span-2">
-            <select id="filterWeapon" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-slate-200">
-              <option value="">Alle Waffen</option>
-            </select>
-          </div>
-
-          <!-- Distanz-Filter -->
-          <div class="lg:col-span-2">
-            <select id="filterDistance" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-slate-200">
-              <option value="">Alle Distanzen</option>
-            </select>
-          </div>
-
-          <!-- Modus-Filter -->
-          <div class="lg:col-span-1">
-            <select id="filterMode" class="w-full px-2.5 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-slate-200">
-              <option value="">Modus</option>
-              <option value="rings">Ringe</option>
-              <option value="ipsc">IPSC</option>
-            </select>
-          </div>
-
-          <!-- Art-Filter (Training / Bewerb) -->
-          <div class="lg:col-span-2">
-            <select id="filterType" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-slate-200">
-              <option value="">Training & Bewerb</option>
-              <option value="training">Nur Training</option>
-              <option value="competition">Nur Bewerb</option>
-            </select>
-          </div>
-
-          <!-- Sortierung -->
-          <div class="lg:col-span-2">
-            <select id="filterSort" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-slate-200">
-              <option value="date_desc">Datum (neueste)</option>
-              <option value="date_asc">Datum (älteste)</option>
-              <option value="score_desc">Ergebnis (höchste)</option>
-              <option value="avg_desc">Ø / Schuss (höchste)</option>
-              <option value="hf_desc">Hit Factor (höchster)</option>
-            </select>
-          </div>
+        <div id="logbookFilterPanel" class="hidden grid grid-cols-2 lg:grid-cols-5 gap-2">
+          <select id="filterWeapon" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-slate-200"><option value="">Alle Waffen</option></select>
+          <select id="filterDistance" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-slate-200"><option value="">Alle Distanzen</option></select>
+          <select id="filterMode" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-slate-200">
+            <option value="">Alle Modi</option>
+            <option value="rings">Ringe</option>
+            <option value="ipsc">IPSC</option>
+          </select>
+          <select id="filterType" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-slate-200">
+            <option value="">Training & Bewerb</option>
+            <option value="training">Nur Training</option>
+            <option value="competition">Nur Bewerb</option>
+          </select>
+          <select id="filterSort" class="col-span-2 lg:col-span-1 w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-slate-200">
+            <option value="date_desc">Datum (neueste)</option>
+            <option value="date_asc">Datum (älteste)</option>
+            <option value="score_desc">Ergebnis (höchste)</option>
+            <option value="avg_desc">Ø / Schuss (höchste)</option>
+            <option value="hf_desc">Hit Factor (höchster)</option>
+          </select>
         </div>
 
         <!-- Ergebnis-Zähler & Reset -->
-        <div class="flex items-center justify-between text-xs text-slate-400 pt-0.5">
+        <div class="flex items-center justify-between text-xs text-slate-400">
           <span id="logbookFilterSummary">0 Einträge angezeigt</span>
           <button id="btnResetFilters" type="button" class="hidden text-gold-400 hover:text-gold-300 font-semibold">Filter zurücksetzen</button>
         </div>
       </div>
 
       <!-- Liste der gespeicherten Trainings -->
-      <div id="logbookList" class="space-y-2.5"></div>
+      <div id="logbookList" class="space-y-2"></div>
 
       <!-- Leerzustand -->
       <div id="logbookEmptyState" class="hidden rounded-2xl bg-tactical-900 border border-dashed border-white/15 p-8 text-center space-y-3">
@@ -557,6 +500,52 @@
         <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
           <button id="btnEmptyNewSession" type="button" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs sm:text-sm transition">Neue Aktivität erfassen</button>
         </div>
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- ANSICHT: EINTRAG (schreibgeschützt, aus Tagebuch / Analyse)         -->
+    <!-- =================================================================== -->
+    <main id="viewEntry" class="hidden space-y-3">
+      <div class="rounded-2xl bg-tactical-900 border border-white/10 p-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="btnEntryBack" type="button" title="Zurück zum Tagebuch" aria-label="Zurück zum Tagebuch" class="w-9 h-9 shrink-0 rounded-xl border flex items-center justify-center transition active:scale-95 touch-manipulation bg-tactical-800 hover:bg-tactical-700 border-white/15 text-slate-200"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div title="Ansicht – schreibgeschützt" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border bg-white/5 border-white/15 text-slate-300 min-w-0">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span id="entryStatusText" class="truncate">Ansicht</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnEntryEdit" type="button" title="Bearbeiten" aria-label="Bearbeiten" class="w-9 h-9 shrink-0 rounded-xl border flex items-center justify-center transition active:scale-95 touch-manipulation bg-gold-500/15 hover:bg-gold-500/25 border-gold-500/35 text-gold-300"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9" stroke-linecap="round"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" stroke-linejoin="round"/></svg></button>
+          <button id="btnEntryPng" type="button" title="PNG erstellen" aria-label="PNG erstellen" class="w-9 h-9 shrink-0 rounded-xl border flex items-center justify-center transition active:scale-95 touch-manipulation bg-gold-500/15 hover:bg-gold-500/25 border-gold-500/35 text-gold-300"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button id="btnEntryTemplate" type="button" title="Als Vorlage für neue Aktivität" aria-label="Als Vorlage für neue Aktivität" class="w-9 h-9 shrink-0 rounded-xl border flex items-center justify-center transition active:scale-95 touch-manipulation bg-tactical-800 hover:bg-tactical-700 border-white/15 text-slate-200"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+          <button id="btnEntryDelete" type="button" title="Eintrag löschen" aria-label="Eintrag löschen" class="w-9 h-9 shrink-0 rounded-xl border flex items-center justify-center transition active:scale-95 touch-manipulation bg-red-500/15 hover:bg-red-500/25 border-red-500/30 text-red-300"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <section class="lg:col-span-7 space-y-3">
+          <div class="relative rounded-2xl overflow-hidden bg-tactical-900 border border-white/10 shadow-2xl">
+            <div class="aspect-video w-full relative bg-[#12151a]">
+              <canvas id="entryCanvas" width="1920" height="1080" class="w-full h-full block cursor-pointer" title="Tippen für Vollbild-Vorschau"></canvas>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-gold-400">Eckdaten</div>
+            <dl id="entryDetails" class="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5 text-sm"></dl>
+          </div>
+          <div id="entryReportCard" class="hidden rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-gold-400">Bewerbsbericht</div>
+            <p id="entryReportText" class="text-sm text-slate-300 whitespace-pre-line break-words"></p>
+          </div>
+        </section>
+        <section class="lg:col-span-5 space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Treffer</span>
+            <span id="entryRoundsSummary" class="text-[11px] text-slate-400"></span>
+          </div>
+          <div id="entryRounds" class="space-y-1.5"></div>
+        </section>
       </div>
     </main>
 
