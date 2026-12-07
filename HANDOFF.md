@@ -1,42 +1,43 @@
 # HANDOFF
-- **Datum:** 2026-12-07 | **Branch/Tag:** `ccr-f6156fba-xxupsn` (PR #5–#9 in `main` gemergt, `main` = `a5dae20`) | **Status:** `stabil`
+- **Datum:** 2026-12-07 | **Branch/Tag:** `ccr-f6156fba-xxupsn` (PR #5–#11 in `main` gemergt, `main` = `2a780aa`) | **Status:** `stabil`
 
 ## Aktueller Stand
-- Single-File-App `Schiesstagebuch.html`, erzeugt aus `src/` via `npm run build`; Lint, 139 Tests, `npm run check` grün; CI grün.
-- Navigation nur über Logo → Home („‹ Home · Bereich“); Home: Erfassen/Tagebuch groß, Stammdaten/Analyse/Daten kompakt.
-- Erfassen: Statusleiste mit Icon-Aktionen Speichern (grün), PNG, Neu, Als Kopie, Löschen (Kopie/Löschen nur gespeichert); Strg+S; Tabs Treffer/Setup.
-- Setup: Munition nur im Kaliber der Waffe; Waffen nach Art gruppiert; Schießstand-Select mit Route; Distanz-Chips = Meter-Distanzen des Stands.
-- Tagebuch: Suche immer sichtbar; Filter + Sortierung einklappbar (Standard zu, Zähler aktiver Filter); kompakte Karten (3 Zeilen, keine Buttons).
-- Ansicht `entry` (aus Tagebuch und Analyse-Diagramm): schreibgeschützt, Grafik (Zoom), Eckdaten, Bewerbsbericht, Treffer je Runde (leere ausgeblendet); Icons Zurück, Bearbeiten, PNG, Als Vorlage, Löschen. Eigener Zustand `store.viewState`, Entwurf bleibt unberührt.
-- PNG/Zoom/Bewerbsbericht exportieren über `getExportTarget()` den gerade angezeigten Eintrag.
-- Schießstände: Land-Select (AT + Nachbarn, Standard AT), Telefon/E-Mail untereinander, Distanz-Checkboxen 25–300m + IPSC, Öffnungszeiten je Wochentag Von/Bis, Checkboxen „An Feiertagen geschlossen“/„Nur nach Voranmeldung“, Feld „Weitere Hinweise“.
-- Protokoll-Tab inkl. Anschlag/Notizen entfernt.
-- Per Playwright (390×844, 1400×900) verifiziert: Erfassen/Speichern, Tagebuch-Filter, Ansicht, PNG-Download, Zoom, Bearbeiten mit Warnung, Löschen aus Ansicht; keine Konsolenfehler.
+- Single-File-App `Schiesstagebuch.html`, erzeugt aus `src/` via `npm run build`; Lint, 143 Tests, `npm run check` grün; CI grün.
+- Navigation nur über Logo → Home; Home: Erfassen/Tagebuch groß, Stammdaten/Analyse/Daten kompakt.
+- Home → Erfassen: leere Aktivität (heute, Training, erster Wertungsmodus, Setup-Tab zuerst); bei ungespeicherter Aktivität Dialog „Fortsetzen“ / „Verwerfen & neu“. „+ Neu“ in Erfassen übernimmt Einstellungen.
+- Erfassen: Icon-Aktionen oben (Speichern, PNG, Neu, Als Kopie, Löschen); Strg+S.
+- Waffen mit mehreren Kalibern (`calibers[]`, z. B. Wechselsystem 9×19 + .22lr): Kaliber-Chips in Stammdaten, Kaliber-Schnellauswahl im Setup, Munitionsfilter nach gewähltem Kaliber, Eintrag speichert `weaponCaliber`; Anzeige „Waffe · Kaliber“ in Grafik/Tagebuch/Ansicht/Teilen; Filter und Analyse nach Waffe + Kaliber getrennt; CSV-Spalte „Kaliber“.
+- Tagebuch: Suche immer sichtbar, Filter einklappbar, kompakte Karten; Antippen → schreibgeschützte Ansicht (Grafik, Eckdaten, Bericht, Treffer) mit Bearbeiten/PNG/Vorlage/Löschen; eigener Zustand `store.viewState`.
+- Schießstände: Land-Select (Standard AT), Distanz-Checkboxen 25–300m + IPSC, Öffnungszeiten je Wochentag Von/Bis, Checkboxen Feiertag/Voranmeldung, weitere Hinweise; Liste zeigt jeden geöffneten Tag in eigener Zeile.
+- Per Playwright (390×844, de-AT) verifiziert: Waffe mit 2 Kalibern, Kaliberwechsel mit Munitionsfilter, Home → Erfassen leer/mit Rückfrage, Tagebuch-Filter, Öffnungszeiten-Liste; keine Konsolenfehler.
 
 ## Relevante Dateien
-- `src/js/core/entry.js`: NEU – `summarizeEntry` (Listenkarte), `describeEntryDetails` (Eckdaten), `getScoringLabel`.
-- `src/js/ui/entryView.js`: NEU – `openEntryView`, `renderEntryView`, schreibgeschützte Trefferliste, `bindEntryEvents`, `entryCanvas`.
-- `src/js/ui/logbook.js`: Filter-Panel (`renderFilterPanel`, `toggleFilterPanel`), kompakte Karten.
-- `src/js/ui/export.js`: `getExportTarget()`; `dialogs.js` (Zoom) und Bewerbsbericht-Buttons nutzen es.
-- `src/js/ui/editor.js`: View `entry`, Statusleiste (`renderSessionStatusUI` setzt Titel statt Label).
-- `src/js/ui/sessions.js`: Löschen aus Ansicht → zurück zum Tagebuch.
-- `src/js/core/ranges.js`, `src/js/ui/master.js`: Schießstand-Modell und -Formular.
-- `src/js/store.js`: `viewEntryId`, `viewState`, `logbookFiltersOpen`, `customRanges`.
-- `tests/entry.test.js`, `tests/ranges.test.js`, `tests/masterdata.test.js`.
+- `src/js/core/masterdata.js`: `sanitizeCalibers`, `sanitizeWeapon` (`calibers`, übernimmt altes `caliber`), `getActiveCaliber`, `getAmmoForWeapon(ammo, weapons, state)`, `applyWeaponToState` (setzt `weaponCaliber`).
+- `src/js/core/model.js`: `weaponCaliber`, `getWeaponLabel`.
+- `src/js/core/ranges.js`: `getOpeningRows`, `getOpeningNotes` (ersetzen `formatOpeningHours`/`describeOpeningInfo`).
+- `src/js/core/backup.js`: CSV-Spalte „Kaliber“; `canvas.js`, `entry.js`: Waffenlabel.
+- `src/js/ui/master.js`: Kaliber-Chips im Waffen-Formular, Öffnungszeiten-Raster in der Liste.
+- `src/js/ui/editor.js`: Kaliber-Schnellauswahl (`selectWeaponCaliber`), Statusleiste.
+- `src/js/ui/sessions.js`: `openCaptureFromHome`; `dialogs.js`: `openConfirm` mit `okLabel`/`cancelLabel`/`onCancel`.
+- `src/js/ui/logbook.js`, `statsView.js`: Gruppierung/Filter nach `getWeaponLabel`.
+- `src/js/ui/entryView.js`, `src/js/core/entry.js`: Ansicht und Listenkarten.
+- `tests/masterdata.test.js`, `tests/ranges.test.js`, `tests/backup.test.js`, `tests/entry.test.js`.
 
 ## Entscheidungen & verworfene Ansätze
-- Ansicht als eigene View mit eigenem Zustand statt Read-only-Flag im Editor (Entwurf darf beim Ansehen nicht verloren gehen).
-- Aktionen aus der Liste in die Ansicht verlagert; „kompakt + kleine Icons in der Liste“ verworfen.
-- Statusleiste nur Icons (Titel/aria-label als Beschriftung); „Icon + Wort“ verworfen.
-- Ansicht zeigt Treffer je Runde; „nur Grafik + Eckdaten“ verworfen.
-- Stand in Session nur als Name (`location`); Öffnungszeiten ein Zeitraum pro Tag.
+- Mehrere Kaliber je Waffe statt gleicher Namen mit getrennten Einträgen (Name/Art nur einmal pflegen).
+- Bei mehreren Kalibern wird beim Waffenwechsel das erste vorausgewählt (bzw. das bisherige behalten).
+- Auswertung nach Waffe + Kaliber getrennt; „nur nach Waffe zusammen“ verworfen.
+- Altdaten (Waffennamen mit Kaliber im Namen) nicht migriert, kein „Zusammenführen“ (Nutzerentscheidung).
+- Home → Erfassen mit Rückfrage statt stillem Verwerfen; Escape im Dialog bleibt auf Home.
+- Ansicht als eigene View mit eigenem Zustand; Stand in Session nur als Name (`location`).
 - Merges per Merge-Commit; je Thema eigener PR.
 
 ## Offene Punkte & bekannte Bugs
+- Alte Einträge mit Kaliber im Waffennamen erscheinen in Analyse/Filter getrennt von neuen.
 - Bestehende Schießstände müssen Öffnungszeiten/Distanzen/Land/Checkboxen neu gepflegt werden.
 - Escape schließt Schießstand-Formular nicht.
 - Uhrzeitfelder folgen Systemsprache (englisch: AM/PM, knapp).
 - Keine automatisierten UI-/E2E-Tests im Repo (Playwright nur manuell in Sitzung).
 
 ## Nächster Schritt
-- Auf GitHub Pages am Handy prüfen: Tagebuch (Filter, Karten), Ansicht, Icon-Leiste beim Erfassen, Schießstand-Formular.
+- Auf GitHub Pages am Handy prüfen: CZ Shadow 2 mit 9×19 + .22lr anlegen, Kaliberwahl im Setup, Home → Erfassen (leer/Rückfrage), Öffnungszeiten-Liste.
