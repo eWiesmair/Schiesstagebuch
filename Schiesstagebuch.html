@@ -1098,8 +1098,8 @@
         <img id="zoomPreviewImg" src="" alt="Vollbild-Vorschau der Trainingsgrafik" class="w-full h-auto block" />
       </div>
       <div class="flex justify-end gap-2">
-        <button id="btnZoomShare" type="button" class="px-4 py-2.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-sm font-semibold text-white transition">Teilen</button>
-        <button id="btnZoomDownload" type="button" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition">PNG herunterladen</button>
+        <button id="btnZoomShare" type="button" class="hidden px-4 py-2.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-sm font-semibold text-white transition">Teilen</button>
+        <button id="btnZoomDownload" type="button" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition">Speichern</button>
       </div>
     </div>
   </div>
@@ -1125,19 +1125,19 @@
       </div>
       <div class="space-y-2">
         <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Ergebnis-Grafik (1920 × 1080)</div>
-        <div id="pngShareRow" class="grid grid-cols-2 gap-2">
-          <button id="btnPngShare" type="button" class="py-3 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-sm transition active:scale-[0.98]">Teilen</button>
-          <button id="btnPngDownload" type="button" class="py-3 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-sm transition active:scale-[0.98]">Speichern</button>
+        <div id="pngShareRow" class="grid grid-cols-1 gap-2">
+          <button id="btnPngDownload" type="button" class="py-3 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-sm transition active:scale-[0.98]">Speichern</button>
+          <button id="btnPngShare" type="button" class="hidden py-3 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-sm transition active:scale-[0.98]">Teilen</button>
         </div>
       </div>
       <div id="pngReportBlock" class="hidden space-y-2 pt-3 border-t border-white/10">
         <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Bewerbsbericht</div>
-        <div id="reportShareRow" class="grid grid-cols-2 gap-2">
-          <button id="btnReportShare" type="button" class="py-3 px-3 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-gold-300 font-bold text-sm transition active:scale-[0.98]">Teilen</button>
-          <button id="btnReportDownload" type="button" class="py-3 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-sm transition active:scale-[0.98]">Speichern</button>
+        <div id="reportShareRow" class="grid grid-cols-1 gap-2">
+          <button id="btnReportDownload" type="button" class="py-3 px-3 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-gold-300 font-bold text-sm transition active:scale-[0.98]">Speichern</button>
+          <button id="btnReportShare" type="button" class="hidden py-3 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-sm transition active:scale-[0.98]">Teilen</button>
         </div>
       </div>
-      <p id="pngHint" class="text-[11px] text-slate-500">„Teilen“ öffnet am Handy das Teilen-Menü (WhatsApp, Fotos, Mail …); ohne Teilen-Funktion wird gespeichert.</p>
+      <p id="pngHint" class="text-[11px] text-slate-500">„Speichern“ legt die PNG im Download-Ordner ab (Android: Dateien › Downloads, iPhone: Dateien-App › Downloads, PC: Downloads). „Teilen“ öffnet – falls vorhanden – das Teilen-Menü (WhatsApp, Mail …).</p>
     </div>
   </div>
 
@@ -6078,15 +6078,39 @@
     const a = document.createElement("a");
     a.href = url;
     a.download = filename;
+    a.rel = "noopener";
+    a.style.display = "none";
     document.body.appendChild(a);
     a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    setTimeout(() => {
+      a.remove();
+      URL.revokeObjectURL(url);
+    }, 6e4);
   }
-  var canvasToBlob = (c) => new Promise((resolve) => c.toBlob(resolve, "image/png"));
-  function prefersShare() {
-    const coarse = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
-    if (!coarse || typeof navigator.share !== "function" || typeof navigator.canShare !== "function") return false;
+  function dataUrlToBlob(dataUrl) {
+    const [head, b64] = dataUrl.split(",");
+    const bin = atob(b64 || "");
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: (head.match(/data:([^;]+)/) || [])[1] || "image/png" });
+  }
+  var canvasToBlob = (c) => new Promise((resolve) => {
+    const fallback = () => {
+      try {
+        const url = c.toDataURL("image/png");
+        resolve(url.startsWith("data:image/png") ? dataUrlToBlob(url) : null);
+      } catch {
+        resolve(null);
+      }
+    };
+    try {
+      c.toBlob((b) => b && b.size ? resolve(b) : fallback(), "image/png");
+    } catch {
+      fallback();
+    }
+  });
+  function canShareFiles() {
+    if (typeof navigator.share !== "function" || typeof navigator.canShare !== "function") return false;
     try {
       return navigator.canShare({ files: [new File([new Blob([""], { type: "image/png" })], "test.png", { type: "image/png" })] });
     } catch {
@@ -6110,7 +6134,7 @@
     const layout = layoutCompetitionReport(off.getContext("2d"), state);
     off.height = layout.height;
     renderCompetitionReportTo(off.getContext("2d"), state, layout);
-    return { blob: await canvasToBlob(off), filename: buildReportFilename(state), title: "Bewerbsbericht", withText: hasCompetitionReport(state) };
+    return { blob: await canvasToBlob(off), filename: buildReportFilename(state), title: "Bewerbsbericht" };
   }
   var prepared = { key: "", graphic: null, report: null };
   var exportKey = (state) => JSON.stringify(state);
@@ -6127,63 +6151,62 @@
     }).catch(() => {
     });
   }
+  function getPrepared(kind) {
+    const { state } = getExportTarget();
+    return prepared.key === exportKey(state) ? prepared[kind] : null;
+  }
   async function getGraphic() {
+    const ready = getPrepared("graphic");
+    if (ready) return ready;
     const { state, canvas: c } = getExportTarget();
-    return prepared.key === exportKey(state) && prepared.graphic || buildGraphic(state, c);
+    return buildGraphic(state, c);
   }
   async function getReport() {
     const { state } = getExportTarget();
     if (!isCompetition(state)) return null;
-    return prepared.key === exportKey(state) && prepared.report || buildReport(state);
+    return getPrepared("report") || buildReport(state);
   }
-  async function shareItem(item) {
-    if (!item || !item.blob) return showToast("PNG konnte nicht erstellt werden.");
+  function saveItem(item, label) {
+    if (!item || !item.blob) return showToast(`${label} konnte nicht erstellt werden.`);
+    triggerBlobDownload(item.blob, item.filename);
+    showToast(`Im Download-Ordner gespeichert: ${item.filename}`);
+  }
+  async function shareItem(item, label) {
+    if (!item || !item.blob) return showToast(`${label} konnte nicht erstellt werden.`);
     const file = new File([item.blob], item.filename, { type: "image/png" });
     if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
         await navigator.share({ files: [file], title: item.title });
-        showToast("Geteilt");
         return;
       } catch (err) {
         if (err && err.name === "AbortError") return;
       }
     }
-    triggerBlobDownload(item.blob, item.filename);
-    showToast(`Gespeichert: ${item.filename}`);
+    saveItem(item, label);
   }
-  async function sharePng() {
-    shareItem(await getGraphic());
+  function withGraphic(fn) {
+    const ready = getPrepared("graphic");
+    if (ready) return fn(ready, "PNG");
+    getGraphic().then((item) => fn(item, "PNG"), () => fn(null, "PNG"));
   }
-  async function downloadPng() {
-    const item = await getGraphic();
-    if (!item || !item.blob) return showToast("PNG-Erzeugung fehlgeschlagen.");
-    triggerBlobDownload(item.blob, item.filename);
-    showToast(`PNG gespeichert: ${item.filename}`);
+  function withReport(fn) {
+    if (!isCompetition(getExportTarget().state)) return showToast("Der Bewerbsbericht ist nur bei „Bewerb“ verfügbar.");
+    const ready = getPrepared("report");
+    if (ready) return fn(ready, "Bewerbsbericht");
+    getReport().then((item) => fn(item, "Bewerbsbericht"), () => fn(null, "Bewerbsbericht"));
   }
-  async function shareReport() {
-    const item = await getReport();
-    if (!item) return showToast("Der Bewerbsbericht ist nur bei „Bewerb“ verfügbar.");
-    shareItem(item);
-  }
-  async function downloadReport() {
-    const item = await getReport();
-    if (!item) return showToast("Der Bewerbsbericht ist nur bei „Bewerb“ verfügbar.");
-    if (!item.blob) return showToast("Bewerbsbericht konnte nicht erstellt werden.");
-    triggerBlobDownload(item.blob, item.filename);
-    showToast(item.withText ? `Bewerbsbericht gespeichert: ${item.filename}` : `Bewerbsbericht ohne Text gespeichert: ${item.filename}`);
-  }
+  var downloadPng = () => withGraphic(saveItem);
+  var sharePng = () => withGraphic(shareItem);
+  var downloadReport = () => withReport(saveItem);
+  var shareReport = () => withReport(shareItem);
   function applyShareMode() {
-    const share = prefersShare();
-    ["btnPngDownload", "btnReportDownload", "btnZoomDownload"].forEach((id) => document.getElementById(id).classList.toggle("hidden", share));
+    const share = canShareFiles();
+    ["btnPngShare", "btnReportShare", "btnZoomShare"].forEach((id) => document.getElementById(id).classList.toggle("hidden", !share));
     ["pngShareRow", "reportShareRow"].forEach((id) => {
       const row = document.getElementById(id);
-      row.classList.toggle("grid-cols-1", share);
-      row.classList.toggle("grid-cols-2", !share);
+      row.classList.toggle("grid-cols-1", !share);
+      row.classList.toggle("grid-cols-2", share);
     });
-    document.getElementById("btnPngShare").textContent = share ? "Teilen / In Fotos sichern" : "Teilen";
-    document.getElementById("btnReportShare").textContent = share ? "Teilen / In Fotos sichern" : "Teilen";
-    document.getElementById("btnZoomShare").textContent = share ? "Teilen / In Fotos sichern" : "Teilen";
-    document.getElementById("pngHint").textContent = share ? "Im Teilen-Menü „Bild sichern“ (iPhone) bzw. „Fotos“/„Galerie“ (Android) wählen – dann liegt die Grafik in deinen Fotos. Auch WhatsApp, Mail usw. sind möglich." : "„Speichern“ legt die PNG im Download-Ordner ab; „Teilen“ öffnet – falls vorhanden – das Teilen-Menü.";
   }
   function openPngModal() {
     document.getElementById("pngReportBlock").classList.toggle("hidden", !isCompetition(getExportTarget().state));
