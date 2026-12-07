@@ -62,19 +62,19 @@ export function selectAmmoById(id) {
   renderAmmoPresetsUI();
 }
 
-const getAmmoForWeapon = (weaponName) => selectAmmoForWeapon(store.customAmmo, store.customWeapons, weaponName);
+const getAmmoForWeapon = () => selectAmmoForWeapon(store.customAmmo, store.customWeapons, store.state);
 
 // Nach einem Waffenwechsel: Munition aus den Stammdaten, die nicht zum neuen Kaliber passt, entfernen
 export function clearMismatchedAmmo() {
   const current = findAmmoByLabel(store.state.ammo);
   if (!current) return;
-  const { filtered, list } = getAmmoForWeapon(store.state.weaponName);
+  const { filtered, list } = getAmmoForWeapon();
   if (filtered && !list.some(a => a.id === current.id)) store.state.ammo = '';
 }
 
 // Auswahlliste im Setup: nur Munition, die zur gewählten Waffe passt
 export function renderAmmoPresetsUI() {
-  const { weaponCaliber, filtered, list } = getAmmoForWeapon(store.state.weaponName);
+  const { weaponCaliber, filtered, list } = getAmmoForWeapon();
   const currentLower = (store.state.ammo || '').trim().toLowerCase();
   const total = store.customAmmo.length;
 
@@ -139,7 +139,7 @@ export function renderAmmoFormDatalists() {
     if (key && !calibers.has(key)) calibers.set(key, text);
   };
   store.customAmmo.forEach(a => addCaliber(a.caliber));
-  store.customWeapons.forEach(w => addCaliber(w.caliber));
+  store.customWeapons.forEach(w => w.calibers.forEach(addCaliber));
   COMMON_CALIBERS.forEach(addCaliber);
 
   const calDl = document.getElementById('caliberDatalist');

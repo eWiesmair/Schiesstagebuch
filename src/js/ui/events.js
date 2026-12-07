@@ -8,20 +8,21 @@ import { exportCsv, exportJsonBackup, importJsonBackup, linkLocalBackupFile, wri
 import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
 import { applyFormat, applyIpscFormat, applyRingMax, setSessionType, updateCompetitionField } from './discipline.js';
 import { markDirty, saveDraftToLocal } from './draft.js';
-import { renderAllEditorUI, renderSetupUI, renderTabsUI, selectRangeById, selectScoringProfileById, selectWeaponById, switchView } from './editor.js';
+import { renderAllEditorUI, renderSetupUI, renderTabsUI, selectRangeById, selectScoringProfileById, selectWeaponById, selectWeaponCaliber, switchView } from './editor.js';
 import { closePngModal, downloadPng, exportCompetitionReport, getExportTarget, openPngModal, sharePng } from './export.js';
 import { getKeypadTokens, handleBackspace, setIpscTime, stepIpscPenalty, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
 import { renderLogbookView, toggleFilterPanel } from './logbook.js';
 import { canvas, renderCanvas } from './preview.js';
-import { confirmDeleteSession, refreshSessionsFromDb, saveCurrentSession, startNewSession } from './sessions.js';
+import { confirmDeleteSession, openCaptureFromHome, refreshSessionsFromDb, saveCurrentSession, startNewSession } from './sessions.js';
 import { renderStatsView } from './statsView.js';
 
 export function bindEvents() {
   // Navigation: Logo links oben -> Home-Screen, von dort in die Bereiche
   [
-    ['btnHeaderHome', 'home'], ['homeTileEditor', 'editor'], ['homeTileLogbook', 'logbook'],
+    ['btnHeaderHome', 'home'], ['homeTileLogbook', 'logbook'],
     ['homeTileMaster', 'master'], ['homeTileStats', 'stats'], ['homeTileBackup', 'backup']
   ].forEach(([id, view]) => document.getElementById(id).addEventListener('click', () => switchView(view)));
+  document.getElementById('homeTileEditor').addEventListener('click', openCaptureFromHome);
   document.getElementById('btnHeaderNewSession').addEventListener('click', startNewSession);
   document.getElementById('btnLogbookNewSession').addEventListener('click', startNewSession);
 
@@ -53,7 +54,11 @@ export function bindEvents() {
   document.getElementById('btnReportDownload').addEventListener('click', () => exportCompetitionReport(getExportTarget().state));
 
   // Confirm Modal
-  document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+  document.getElementById('btnConfirmCancel').addEventListener('click', () => {
+    const cb = store.confirmCancelCallback;
+    closeConfirm();
+    if (typeof cb === 'function') cb();
+  });
   document.getElementById('btnConfirmOk').addEventListener('click', () => {
     const cb = store.confirmCallback;
     closeConfirm();
@@ -116,6 +121,10 @@ export function bindEvents() {
   document.getElementById('selectWeapon').addEventListener('change', (e) => {
     if (e.target.value === '__current__') return;
     selectWeaponById(e.target.value);
+  });
+  document.getElementById('weaponCaliberChips').addEventListener('click', (e) => {
+    const btn = e.target.closest('.weapon-caliber-chip');
+    if (btn) selectWeaponCaliber(btn.dataset.caliber);
   });
   document.getElementById('selectScoringProfile').addEventListener('change', (e) => selectScoringProfileById(e.target.value));
 

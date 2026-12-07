@@ -80,7 +80,8 @@ describe('CSV-Export', () => {
     expect(lines[0]).toContain(';R01;');
     expect(lines[0].endsWith(';R10')).toBe(true);
     expect(lines).toHaveLength(2);
-    expect(lines[1]).toContain('2026-11-02;Training;CZ SHADOW 2 - 9×19;15m;rings;;44;500;5;1;44,0;8,8;');
+    expect(lines[1]).toContain('2026-11-02;Training;CZ SHADOW 2 - 9×19;;15m;rings;;44;500;5;1;44,0;8,8;');
+    expect(lines[0]).toContain('Datum;Art;Waffe;Kaliber;Distanz;');
     expect(lines[1]).toContain(';"SV Nord; ""Halle 2""";10;5;');
     expect(lines[0]).not.toContain('Notizen');
     expect(lines[0]).not.toContain('Anschlag');

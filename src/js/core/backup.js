@@ -99,7 +99,7 @@ function csvEscape(value) {
 }
 
 const CSV_BASE_HEADER = [
-  'Datum', 'Art', 'Waffe', 'Distanz', 'Modus', 'Faktor',
+  'Datum', 'Art', 'Waffe', 'Kaliber', 'Distanz', 'Modus', 'Faktor',
   'Gesamt', 'Maximum', 'Schuesse', 'Innenzehner_X',
   'Schnitt_Serie', 'Schnitt_Schuss', 'Munition', 'Stand',
   'Runden_bzw_Ziele', 'Schuss_pro_Runde_bzw_Papierziel', 'Stahlziele', 'Hoechstwert',
@@ -124,7 +124,7 @@ export function buildCsv(sessions) {
     const roundStrings = rounds.map((r, i) => `${st.roundStats[i].sum} (${r.filter(Boolean).join(',')})`);
     while (roundStrings.length < roundColumns) roundStrings.push('');
     lines.push([
-      ed.date, getSessionTypeLabel(ed), ed.weaponName, ed.distance, ed.scoringMode,
+      ed.date, getSessionTypeLabel(ed), ed.weaponName, ed.weaponCaliber, ed.distance, ed.scoringMode,
       ed.scoringMode === 'ipsc' ? ed.ipscFactor : '',
       st.totalScore, st.maxTotal, st.totalShots, st.xCount,
       formatGermanDecimal(st.avgPerSeriesExact), formatGermanDecimal(st.avgPerShotExact),

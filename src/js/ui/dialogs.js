@@ -14,16 +14,21 @@ export function showToast(message) {
   }, 2300);
 }
 
-export function openConfirm(title, message, onConfirm) {
+// Optionen: okLabel, cancelLabel, onCancel (nur beim Antippen von "Abbrechen", nicht bei Escape)
+export function openConfirm(title, message, onConfirm, { okLabel = 'Bestätigen', cancelLabel = 'Abbrechen', onCancel = null } = {}) {
   document.getElementById('confirmTitle').textContent = title;
   document.getElementById('confirmMessage').textContent = message;
+  document.getElementById('btnConfirmOk').textContent = okLabel;
+  document.getElementById('btnConfirmCancel').textContent = cancelLabel;
   store.confirmCallback = onConfirm;
+  store.confirmCancelCallback = onCancel;
   document.getElementById('confirmModal').classList.remove('hidden');
 }
 
 export function closeConfirm() {
   document.getElementById('confirmModal').classList.add('hidden');
   store.confirmCallback = null;
+  store.confirmCancelCallback = null;
 }
 
 export function openZoomModal() {

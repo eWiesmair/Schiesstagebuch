@@ -1,7 +1,7 @@
 // Tagebuch-Ansicht: Suche, einklappbare Filter, Sortierung, kompakte Eintragskarten.
 import { summarizeEntry } from '../core/entry.js';
 import { formatShortDate } from '../core/format.js';
-import { cloneSessionToEditor } from '../core/model.js';
+import { cloneSessionToEditor, getWeaponLabel } from '../core/model.js';
 import { getSessionType, getSessionTypeLabel } from '../core/scoring.js';
 import { getSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
@@ -23,7 +23,8 @@ export function toggleFilterPanel() {
 }
 
 export function populateFilterDropdowns() {
-  const weapons = [...new Set(store.sessions.map(s => s.weaponName).filter(Boolean))].sort();
+  // Waffe + Kaliber getrennt (z. B. „CZ Shadow 2 · 9×19“ und „CZ Shadow 2 · .22lr“)
+  const weapons = [...new Set(store.sessions.map(getWeaponLabel).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de'));
   const distances = [...new Set(store.sessions.map(s => s.distance).filter(Boolean))].sort((a, b) => {
     const na = parseFloat(a) || 9999, nb = parseFloat(b) || 9999;
     return na - nb;
@@ -73,12 +74,12 @@ export function renderLogbookView() {
   renderFilterPanel();
 
   let filtered = store.sessions.filter(s => {
-    if (fWeapon && s.weaponName !== fWeapon) return false;
+    if (fWeapon && getWeaponLabel(s) !== fWeapon) return false;
     if (fDist && s.distance !== fDist) return false;
     if (fMode && s.scoringMode !== fMode) return false;
     if (fType && getSessionType(s) !== fType) return false;
     if (query) {
-      const hay = [s.weaponName, s.distance, s.ammo, s.location, s.date, formatShortDate(s.date), getSessionTypeLabel(s), s.competitionName, s.competitionReport]
+      const hay = [s.weaponName, s.weaponCaliber, s.distance, s.ammo, s.location, s.date, formatShortDate(s.date), getSessionTypeLabel(s), s.competitionName, s.competitionReport]
         .join(' ').toLowerCase();
       if (!hay.includes(query)) return false;
     }

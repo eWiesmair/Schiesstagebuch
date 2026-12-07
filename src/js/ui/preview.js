@@ -3,6 +3,7 @@ import { renderCanvasTo } from '../core/canvas.js';
 import { formatGermanDate, formatGermanDecimal } from '../core/format.js';
 import { describeFormat, describeScoring, getSessionTypeLabel } from '../core/scoring.js';
 import { findProfileForState } from '../core/masterdata.js';
+import { getWeaponLabel } from '../core/model.js';
 import { store } from '../store.js';
 
 export const canvas = document.getElementById('previewCanvas');
@@ -17,7 +18,7 @@ export function renderCanvas() {
   const xText = store.state.scoringMode === 'rings' && stats.xCount > 0 ? ` • ${stats.xCount}× X` : '';
   desktopHint.textContent = `Ø ${formatGermanDecimal(stats.avgPerSeriesExact)} / Serie${xText}`;
 
-  document.getElementById('quickBarWeapon').textContent = (store.state.weaponName || '').trim() || 'Keine Waffe gewählt';
+  document.getElementById('quickBarWeapon').textContent = getWeaponLabel(store.state) || 'Keine Waffe gewählt';
   document.getElementById('quickBarMeta').textContent = [
     store.state.distance || '–',
     formatGermanDate(store.state.date),

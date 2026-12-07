@@ -1,6 +1,6 @@
 // Statistik-Ansicht: Kennzahlen, Leistungsverlauf, Waffen-Tabelle.
 import { escapeHtml, formatGermanDecimal, formatHitFactor, formatShortDate } from '../core/format.js';
-import { cloneSessionToEditor } from '../core/model.js';
+import { cloneSessionToEditor, getWeaponLabel } from '../core/model.js';
 import { computeStatistics } from '../core/stats.js';
 import { getCompetitionName } from '../core/competition.js';
 import { getSessionType } from '../core/scoring.js';
@@ -33,7 +33,7 @@ export function renderStatsView() {
 
   const filtered = store.sessions
     .filter(s => {
-      if (fWeapon && s.weaponName !== fWeapon) return false;
+      if (fWeapon && getWeaponLabel(s) !== fWeapon) return false;
       if (fDist && s.distance !== fDist) return false;
       if (fMode && s.scoringMode !== fMode) return false;
       if (fType && getSessionType(s) !== fType) return false;
@@ -59,7 +59,7 @@ export function renderStatsView() {
       if (scoreRatio(item.stats) > scoreRatio(bestItem.stats)) bestItem = item;
     });
     document.getElementById('kpiBest').textContent = `${bestItem.stats.totalScore} / ${bestItem.stats.maxTotal}`;
-    document.getElementById('kpiBestSub').textContent = `${formatShortDate(bestItem.session.date)} • ${bestItem.session.weaponName}`;
+    document.getElementById('kpiBestSub').textContent = `${formatShortDate(bestItem.session.date)} • ${getWeaponLabel(bestItem.session)}`;
 
     const avgSer = totalRoundsSum > 0 ? totalScoreSum / totalRoundsSum : 0;
     const avgShot = totalShots > 0 ? totalScoreSum / totalShots : 0;
@@ -225,7 +225,7 @@ export function renderTrendChart(allItems, sameMode) {
     const dateLabel = formatShortDate(s.date).slice(0, 6);
     const isComp = getSessionType(s) === 'competition';
     const compName = getCompetitionName(s);
-    const title = `${formatShortDate(s.date)}${isComp ? ` • Bewerb${compName ? ': ' + compName : ''}` : ''} • ${s.weaponName} (${s.distance}): ` +
+    const title = `${formatShortDate(s.date)}${isComp ? ` • Bewerb${compName ? ': ' + compName : ''}` : ''} • ${getWeaponLabel(s)} (${s.distance}): ` +
       `${p.item.stats.totalScore}/${p.item.stats.maxTotal} • Ø ${formatGermanDecimal(p.item.stats.avgPerShotExact)} • ${formatGermanDecimal(p.item.stats.performancePct)} %`;
     const x = p.x.toFixed(1), y = p.y.toFixed(1);
     const marker = isComp
@@ -275,7 +275,7 @@ export function renderWeaponStatsTable() {
   const byWeapon = new Map();
   store.sessions.forEach(s => {
     const st = computeStatistics(cloneSessionToEditor(s));
-    const key = s.weaponName || 'Unbenannt';
+    const key = getWeaponLabel(s) || 'Unbenannt'; // Waffe + Kaliber getrennt
     if (!byWeapon.has(key)) {
       byWeapon.set(key, {
         weapon: key,

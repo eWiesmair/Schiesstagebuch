@@ -24,7 +24,8 @@ Beim Start erscheint ein **Home-Screen**: oben groß **Erfassen** und **Tagebuch
 **Stammdaten**, **Analyse** und **Daten**. Eine Navigationsleiste gibt es nicht – das Logo links oben
 führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
 
-- **Erfassen** – Training oder Bewerb erfassen (Tabs *Treffer* und *Setup*). Aktionen als Icons oben in der
+- **Erfassen** – Training oder Bewerb erfassen (Tabs *Treffer* und *Setup*). Vom Home-Screen startet immer eine
+  leere Aktivität (bei ungespeicherter Aktivität: *Fortsetzen* oder *Verwerfen & neu*). Aktionen als Icons oben in der
   Statusleiste: Speichern, PNG erstellen, Neu, Als Kopie, Löschen
   - Setup in drei Gruppen: **Art, Datum & Stand** (inkl. Bewerbsdaten, Schießstand aus den Stammdaten mit
     Route-Link), **Waffe & Munition** (Auswahl aus den Stammdaten; es wird **nur Munition im Kaliber der Waffe**
@@ -41,10 +42,11 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
 - **Tagebuch** – kompakte Liste (Datum, Art, Ergebnis, Waffe, Wertung, Stand); Suche immer sichtbar, Filter und
   Sortierung einklappbar (Standard: eingeklappt). Antippen öffnet die **Ansicht** des Eintrags – schreibgeschützt
   mit Grafik, Eckdaten, Bewerbsbericht und Treffern; dort Bearbeiten, PNG, Als Vorlage und Löschen
-- **Stammdaten** – Waffen (Name, Kaliber, Waffenart → Waffen-Icon; nach Waffenart gruppiert), Munition
+- **Stammdaten** – Waffen (Name, ein oder mehrere Kaliber – z. B. Wechselsystem 9×19 + .22lr, im Setup per
+  Schnellauswahl; Waffenart → Waffen-Icon; nach Waffenart gruppiert), Munition
   (nach Kaliber gruppiert), **Schießstände** (Adresse mit Länderauswahl – Standard Österreich –, Homepage,
   Telefon, E-Mail, Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC, Öffnungszeiten je Wochentag mit
-  Von/Bis, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps) und Wertungsmodi (Ringe/Punkte oder IPSC Minor/Major,
+  Von/Bis – in der Liste jeder Tag eine Zeile –, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps) und Wertungsmodi (Ringe/Punkte oder IPSC Minor/Major,
   Zielscheiben-Icon, Darstellung). In der Aktivität wird nur noch ausgewählt.
 - **Analyse** – Kennzahlen, Leistungsverlauf (Leistung %, Gesamt, Ø/Schuss, Hit Factor) mit Trendlinie,
   Einschätzung „besser / gleichbleibend / schlechter“ und Schussbelastung je Waffe

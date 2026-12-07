@@ -87,40 +87,23 @@ export function sanitizeOpeningHours(raw) {
   return out;
 }
 
-const timeSpan = (d) => (d.from || d.to ? `${d.from || '?'}–${d.to || '?'}` : '');
+const timeSpan = (d) => (d.from || d.to ? `${d.from || '?'}–${d.to || '?'}` : 'geöffnet');
 
-// Kurzform, gleiche Zeiten an Folgetagen zusammengefasst: "Mo–Fr 09:00–18:00, Sa 09:00–13:00"
-export function formatOpeningHours(hours) {
-  const parts = [];
-  let run = null;
-  const flush = () => {
-    if (!run) return;
-    const days = run.start === run.end ? run.start : `${run.start}${run.count > 2 ? '–' : ', '}${run.end}`;
-    parts.push([days, run.span].filter(Boolean).join(' '));
-    run = null;
-  };
-  WEEKDAYS.forEach(({ id, short }) => {
-    const d = hours && hours[id];
-    if (!d) { flush(); return; }
-    const span = timeSpan(d);
-    if (run && run.span === span) { run.end = short; run.count += 1; return; }
-    flush();
-    run = { start: short, end: short, span, count: 1 };
-  });
-  flush();
-  return parts.join(', ');
+// Öffnungszeiten je Tag (eine Zeile pro geöffnetem Tag): [{ day: 'Mi', label: 'Mittwoch', time: '17:00–21:00' }]
+export function getOpeningRows(hours) {
+  return WEEKDAYS
+    .filter(({ id }) => hours && hours[id])
+    .map(({ id, short, label }) => ({ day: short, label, time: timeSpan(hours[id]) }));
 }
 
-// Öffnungszeiten samt Hinweisen in einer Zeile:
-// "Mi, Do 17:00–21:00 • an Feiertagen geschlossen • nur nach Voranmeldung • Hinweis"
-export function describeOpeningInfo(range) {
-  if (!range) return '';
+// Hinweise zu den Öffnungszeiten: Feiertag, Voranmeldung, weitere Hinweise
+export function getOpeningNotes(range) {
+  if (!range) return [];
   return [
-    formatOpeningHours(range.openingHours),
-    range.closedOnHolidays ? 'an Feiertagen geschlossen' : '',
-    range.appointmentOnly ? 'nur nach Voranmeldung' : '',
+    range.closedOnHolidays ? 'An Feiertagen geschlossen' : '',
+    range.appointmentOnly ? 'Nur nach Voranmeldung' : '',
     range.openingNote
-  ].filter(Boolean).join(' • ');
+  ].filter(Boolean);
 }
 
 export function sanitizeRange(raw) {

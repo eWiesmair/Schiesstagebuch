@@ -30,5 +30,6 @@ export const store = {
   chartMetric: 'percent',   // 'percent' | 'total' | 'avgShot'
 
   confirmCallback: null,
+  confirmCancelCallback: null,
   toastTimer: null,
 };
