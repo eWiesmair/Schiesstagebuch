@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { buildBackupObject } from '../src/js/core/backup.js';
 import {
   applyProfileToState, applyWeaponToState, countHits, DEFAULT_SCORING_PROFILES, describeProfile,
-  findProfileForState, findWeaponByName, getWeaponCaliber, sanitizeScoringProfile, sanitizeScoringProfileList,
-  sanitizeWeapon, sanitizeWeaponList
+  findProfileForState, findWeaponByName, getAmmoForWeapon, getWeaponCaliber, groupWeaponsByType,
+  sanitizeScoringProfile, sanitizeScoringProfileList, sanitizeWeapon, sanitizeWeaponList
 } from '../src/js/core/masterdata.js';
+import { sanitizeAmmoList } from '../src/js/core/ammo.js';
 import { cloneSessionToEditor, createNewEditorState } from '../src/js/core/model.js';
 
 describe('Waffen-Stammdaten', () => {
@@ -26,6 +27,18 @@ describe('Waffen-Stammdaten', () => {
     expect(findWeaponByName(list, 'ruger').name).toBe('Ruger');
     expect(getWeaponCaliber(list, 'Ruger')).toBe('.22lr');
     expect(getWeaponCaliber(list, 'CZ Shadow - 9×19')).toBe('9×19');
+  });
+
+  it('gruppiert Waffen nach Waffenart (Pistole, AR, Präzision)', () => {
+    const list = sanitizeWeaponList([
+      { name: 'Steyr RMS', icon: 'precision' }, { name: 'Glock 17', icon: 'pistol' },
+      { name: 'AR15', icon: 'ar' }, { name: 'CZ Shadow 2', icon: 'pistol' }
+    ]);
+    const groups = groupWeaponsByType(list);
+    expect(groups.map(g => g.label)).toEqual(['Pistole', 'AR-Gewehr', 'Präzisionsgewehr']);
+    expect(groups[0].items.map(w => w.name)).toEqual(['CZ Shadow 2', 'Glock 17']);
+    expect(groupWeaponsByType(sanitizeWeaponList([{ name: 'RMS', icon: 'precision' }])).map(g => g.type)).toEqual(['precision']);
+    expect(groupWeaponsByType([])).toEqual([]);
   });
 
   it('bestimmt das Waffen-Icon der Aktivität', () => {
@@ -82,5 +95,35 @@ describe('Wertungsmodi', () => {
     expect(cloneSessionToEditor({ scoringProfileId: 'sp_x' }).scoringProfileId).toBe('sp_x');
     const backup = buildBackupObject({ customWeapons: [], customAmmo: [], scoringProfiles: DEFAULT_SCORING_PROFILES, sessions: [] });
     expect(backup.scoringProfiles).toHaveLength(2);
+  });
+});
+
+describe('Munition zur Waffe', () => {
+  const weapons = sanitizeWeaponList([
+    { name: 'Glock 17', caliber: '9mm Luger' }, { name: 'Ruger', caliber: '.22 LR' }, { name: 'Unbekannt' }
+  ]);
+  const ammo = sanitizeAmmoList([
+    { manufacturer: 'S&B', caliber: '9×19', bulletWeight: 124, bulletType: 'FMJ' },
+    { manufacturer: 'Geco', caliber: '9x19', bulletWeight: 115 },
+    { manufacturer: 'CCI', caliber: '.22lr', bulletType: 'SV' },
+    { manufacturer: 'PPU', caliber: '.308 Win' }
+  ]);
+
+  it('zeigt nur Munition mit dem Kaliber der Waffe', () => {
+    const r = getAmmoForWeapon(ammo, weapons, 'Glock 17');
+    expect(r).toMatchObject({ weaponCaliber: '9mm Luger', filtered: true });
+    expect(r.list.map(a => a.manufacturer)).toEqual(['Geco', 'S&B']);
+    expect(getAmmoForWeapon(ammo, weapons, 'Ruger').list.map(a => a.manufacturer)).toEqual(['CCI']);
+  });
+
+  it('liefert eine leere Liste, wenn keine Munition passt', () => {
+    const r = getAmmoForWeapon(ammo, weapons, 'Steyr - 6,5 Creedmoor');
+    expect(r).toMatchObject({ filtered: true, list: [] });
+  });
+
+  it('zeigt ohne Waffe oder ohne bekanntes Kaliber alle Munition', () => {
+    expect(getAmmoForWeapon(ammo, weapons, '')).toMatchObject({ filtered: false });
+    expect(getAmmoForWeapon(ammo, weapons, '').list).toHaveLength(4);
+    expect(getAmmoForWeapon(ammo, weapons, 'Unbekannt').list).toHaveLength(4);
   });
 });

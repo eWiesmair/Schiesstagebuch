@@ -2,13 +2,13 @@
 import { buildAmmoLabel, createAmmoId, normalizeBulletWeight, normalizeCaliber, sanitizeAmmoRecord } from '../core/ammo.js';
 import { COMMON_BULLET_TYPES, COMMON_CALIBERS } from '../core/constants.js';
 import { dbSetMeta } from '../core/db.js';
-import { getWeaponCaliber } from '../core/masterdata.js';
+import { getAmmoForWeapon as selectAmmoForWeapon, sortAmmo } from '../core/masterdata.js';
 import { store } from '../store.js';
 import { writeBackupToLinkedFile } from './backup.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { markDirty } from './draft.js';
 import { renderDatalists } from './editor.js';
-import { createMasterRow } from './master.js';
+import { createMasterRow, groupHeading } from './master.js';
 import { renderCanvasMetaSummary } from './preview.js';
 
 /* ---------- Munitions-Datensätze: Auswahl, Kaliber-Filter, Formular ---------- */
@@ -19,10 +19,7 @@ export function findAmmoByLabel(label) {
 }
 
 export function getSortedAmmo() {
-  return [...store.customAmmo].sort((a, b) => {
-    const c = normalizeCaliber(a.caliber).localeCompare(normalizeCaliber(b.caliber), 'de');
-    return c !== 0 ? c : a.name.localeCompare(b.name, 'de');
-  });
+  return sortAmmo(store.customAmmo);
 }
 
 // Gruppiert (bereits sortierte) Datensätze nach Kaliber: [{ caliber, items }]
@@ -65,59 +62,71 @@ export function selectAmmoById(id) {
   renderAmmoPresetsUI();
 }
 
-// Auswahlliste im Setup: passende Munition (Kaliber der Waffe) zuerst
+const getAmmoForWeapon = (weaponName) => selectAmmoForWeapon(store.customAmmo, store.customWeapons, weaponName);
+
+// Nach einem Waffenwechsel: Munition aus den Stammdaten, die nicht zum neuen Kaliber passt, entfernen
+export function clearMismatchedAmmo() {
+  const current = findAmmoByLabel(store.state.ammo);
+  if (!current) return;
+  const { filtered, list } = getAmmoForWeapon(store.state.weaponName);
+  if (filtered && !list.some(a => a.id === current.id)) store.state.ammo = '';
+}
+
+// Auswahlliste im Setup: nur Munition, die zur gewählten Waffe passt
 export function renderAmmoPresetsUI() {
-  const weaponCaliber = getWeaponCaliber(store.customWeapons, store.state.weaponName);
-  const weaponCaliberKey = normalizeCaliber(weaponCaliber);
+  const { weaponCaliber, filtered, list } = getAmmoForWeapon(store.state.weaponName);
   const currentLower = (store.state.ammo || '').trim().toLowerCase();
-  const sorted = getSortedAmmo();
-  const matching = weaponCaliberKey ? sorted.filter(a => normalizeCaliber(a.caliber) === weaponCaliberKey) : [];
-  const others = weaponCaliberKey ? sorted.filter(a => normalizeCaliber(a.caliber) !== weaponCaliberKey) : sorted;
+  const total = store.customAmmo.length;
 
   const select = document.getElementById('selectAmmoPreset');
   select.innerHTML = '';
   const placeholder = document.createElement('option');
   placeholder.value = '';
-  placeholder.textContent = sorted.length ? '— Keine Munition —' : '— Noch keine Munition in den Stammdaten —';
+  placeholder.textContent = !total
+    ? '— Noch keine Munition in den Stammdaten —'
+    : (list.length ? '— Keine Munition —' : `— Keine Munition für ${weaponCaliber} —`);
   select.appendChild(placeholder);
 
   let selectedId = '';
-  const appendGroup = (label, list) => {
-    if (!list.length) return;
-    const og = document.createElement('optgroup');
-    og.label = label;
-    list.forEach(a => {
-      const opt = document.createElement('option');
-      opt.value = a.id;
-      opt.textContent = a.name;
-      if (a.name.toLowerCase() === currentLower) selectedId = a.id;
-      og.appendChild(opt);
-    });
-    select.appendChild(og);
+  const appendOption = (parent, a) => {
+    const opt = document.createElement('option');
+    opt.value = a.id;
+    opt.textContent = a.name;
+    if (a.name.toLowerCase() === currentLower) selectedId = a.id;
+    parent.appendChild(opt);
   };
-  if (weaponCaliberKey) appendGroup(`Passend für ${weaponCaliber}`, matching);
-  groupAmmoByCaliber(others).forEach(g => appendGroup(weaponCaliberKey ? `Anderes Kaliber: ${g.caliber}` : `Kaliber ${g.caliber}`, g.items));
+  if (filtered) {
+    list.forEach(a => appendOption(select, a));
+  } else {
+    groupAmmoByCaliber(list).forEach(g => {
+      const og = document.createElement('optgroup');
+      og.label = `Kaliber ${g.caliber}`;
+      g.items.forEach(a => appendOption(og, a));
+      select.appendChild(og);
+    });
+  }
 
-  // Munition aus einem Eintrag, die es in den Stammdaten nicht (mehr) gibt
+  // Munition aus einem Eintrag, die nicht (mehr) in den Stammdaten steht oder nicht zur Waffe passt
+  const current = findAmmoByLabel(store.state.ammo);
   if (currentLower && !selectedId) {
     const opt = document.createElement('option');
     opt.value = '__current__';
-    opt.textContent = `${store.state.ammo} (nicht in den Stammdaten)`;
+    opt.textContent = `${store.state.ammo} (${current ? 'passt nicht zur Waffe' : 'nicht in den Stammdaten'})`;
     select.appendChild(opt);
     selectedId = '__current__';
   }
   select.value = selectedId;
 
-  const current = findAmmoByLabel(store.state.ammo);
   const infoEl = document.getElementById('ammoInfo');
-  const info = current ? [current.remark] : [];
-  if (!sorted.length) info.push('Munition unter „Stammdaten“ anlegen – danach hier auswählen.');
+  const info = current && selectedId !== '__current__' ? [current.remark] : [];
+  if (!total) info.push('Munition unter „Stammdaten“ anlegen – danach hier auswählen.');
+  else if (filtered && !list.length) info.push(`Noch keine Munition im Kaliber ${weaponCaliber} – unter „Stammdaten“ anlegen.`);
+  else if (!filtered && total) info.push(store.state.weaponName ? 'Kaliber der Waffe unbekannt – alle Munition wird angezeigt.' : 'Erst Waffe wählen – dann erscheint nur passende Munition.');
   infoEl.textContent = info.filter(Boolean).join(' ');
   infoEl.classList.toggle('hidden', !infoEl.textContent);
 
   const warnEl = document.getElementById('ammoCaliberWarning');
-  const currentKey = current ? normalizeCaliber(current.caliber) : '';
-  const mismatch = current && weaponCaliberKey && currentKey && currentKey !== weaponCaliberKey;
+  const mismatch = Boolean(current && filtered && !list.some(a => a.id === current.id));
   warnEl.textContent = mismatch ? `⚠ Kaliber der Munition (${current.caliber}) passt nicht zur Waffe (${weaponCaliber}).` : '';
   warnEl.classList.toggle('hidden', !mismatch);
 }
@@ -282,10 +291,7 @@ export function renderAmmoList() {
     return;
   }
   groupAmmoByCaliber(sorted).forEach(g => {
-    const heading = document.createElement('div');
-    heading.className = 'pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400';
-    heading.textContent = g.caliber;
-    wrap.appendChild(heading);
+    wrap.appendChild(groupHeading(g.caliber));
     g.items.forEach(a => wrap.appendChild(createMasterRow({
       title: a.name,
       subtitle: a.remark,

@@ -1,4 +1,4 @@
-// Home-Screen: Einstieg in Aktivität, Stammdaten, Analyse und Daten – mit Kurzinfos.
+// Home-Screen: Einstieg in Erfassen, Tagebuch, Stammdaten, Analyse und Daten – mit Kurzinfos.
 import { formatDateTime, formatGermanDecimal, formatShortDate } from '../core/format.js';
 import { cloneSessionToEditor } from '../core/model.js';
 import { computeStatistics } from '../core/stats.js';
@@ -12,14 +12,18 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 export function renderHomeView() {
   const sessions = store.sessions;
   const latest = sessions[0]; // sortiert: neueste zuerst
-  document.getElementById('homeActivityInfo').textContent = sessions.length
-    ? `${plural(sessions.length, 'Eintrag', 'Einträge')} • zuletzt ${formatShortDate(latest.date)}${store.isDirty ? ' • ungespeicherte Aktivität offen' : ''}`
-    : (store.isDirty ? 'Ungespeicherte Aktivität offen' : 'Noch keine Aktivität');
+  const weapon = (store.state.weaponName || '').trim();
+  document.getElementById('homeEditorInfo').textContent = store.isDirty
+    ? `⚠ Ungespeicherte Aktivität offen${weapon ? ` (${weapon})` : ''}`
+    : (store.state.id ? `Geöffnet: ${formatShortDate(store.state.date)}${weapon ? ` • ${weapon}` : ''}` : 'Bereit für neue Treffer');
+
+  document.getElementById('homeLogbookInfo').textContent = sessions.length
+    ? `${plural(sessions.length, 'Eintrag', 'Einträge')} • zuletzt ${formatShortDate(latest.date)}`
+    : 'Noch keine Einträge';
 
   document.getElementById('homeMasterInfo').textContent = [
     plural(store.customWeapons.length, 'Waffe', 'Waffen'),
-    `${store.customAmmo.length} Munition`,
-    plural(store.scoringProfiles.length, 'Wertungsmodus', 'Wertungsmodi')
+    plural(store.customRanges.length, 'Stand', 'Stände')
   ].join(' • ');
 
   const points = [...sessions]
@@ -36,7 +40,7 @@ export function renderHomeView() {
   const reminder = getBackupReminder(store.lastBackupAt, sessions);
   const backupEl = document.getElementById('homeBackupInfo');
   backupEl.textContent = reminder.due
-    ? `⚠ ${reminder.reason}`
-    : (store.lastBackupAt ? `Letztes Backup: ${formatDateTime(store.lastBackupAt)}` : 'Noch keine Einträge zu sichern');
-  backupEl.className = `mt-auto text-[11px] sm:text-xs font-semibold ${reminder.due ? 'text-amber-300' : 'text-gold-300'}`;
+    ? '⚠ Backup fällig'
+    : (store.lastBackupAt ? `Backup: ${formatDateTime(store.lastBackupAt)}` : 'Noch nichts zu sichern');
+  backupEl.className = `mt-auto text-[10px] sm:text-xs font-semibold leading-snug break-words ${reminder.due ? 'text-amber-300' : 'text-gold-300'}`;
 }

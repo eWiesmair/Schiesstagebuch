@@ -9,7 +9,7 @@ import { openConfirm, showToast } from './dialogs.js';
 import { pickDiscipline } from './discipline.js';
 import { saveDraftToLocal } from './draft.js';
 import { openAfterSaveSheet, renderBackupReminder } from './storage.js';
-import { renderAllEditorUI, renderDatalists, renderDetailsUI, renderSessionStatusUI, renderTabsUI, switchView, updateGlobalCounters } from './editor.js';
+import { renderAllEditorUI, renderDatalists, renderSessionStatusUI, renderTabsUI, switchView, updateGlobalCounters } from './editor.js';
 import { renderLogbookView } from './logbook.js';
 import { renderStatsView } from './statsView.js';
 
@@ -19,7 +19,7 @@ export function buildSessionPayload(forceNewId = false) {
   const id = (!forceNewId && st.id) ? st.id : createId();
   const createdAt = (!forceNewId && st.createdAt) ? st.createdAt : nowIso;
   const trimmed = Object.fromEntries(
-    ['weaponName', 'distance', 'ammo', 'location', 'position', 'notes', 'competitionName', 'competitionReport']
+    ['weaponName', 'distance', 'ammo', 'location', 'competitionName', 'competitionReport']
       .map(k => [k, String(st[k] || '').trim()])
   );
   return toStoredSession(cloneSessionToEditor({ ...st, ...trimmed }), { id, createdAt, updatedAt: nowIso });
@@ -52,7 +52,6 @@ export async function saveCurrentSession(asCopy = false) {
 
     await refreshSessionsFromDb();
     renderSessionStatusUI();
-    renderDetailsUI();
 
     const linkedFileWritten = store.backupFileHandle ? await writeBackupToLinkedFile(true) : false;
 
@@ -101,7 +100,7 @@ export function duplicateSessionAsTemplate(id) {
   if (!found) return;
   guardUnsavedChanges(() => {
     const template = cloneSessionToEditor(found);
-    store.state = createNewEditorState({ ...pickDiscipline(template), position: template.position, date: getTodayIso() });
+    store.state = createNewEditorState({ ...pickDiscipline(template), date: getTodayIso() });
     store.isDirty = false;
     store.activeRound = 0;
     store.activeShot = 0;
@@ -116,7 +115,7 @@ export function duplicateSessionAsTemplate(id) {
 
 export function startNewSession() {
   guardUnsavedChanges(() => {
-    // Einstellungen (Art, Waffe, Munition, Wertung, Ablauf, Stand) behalten – Treffer & Notizen leeren
+    // Einstellungen (Art, Waffe, Munition, Wertung, Ablauf, Stand) behalten – Treffer leeren
     store.state = createNewEditorState({ ...pickDiscipline(store.state), date: getTodayIso() });
     store.isDirty = false;
     store.activeRound = 0;
@@ -147,7 +146,6 @@ export function confirmDeleteSession(id) {
       }
       await refreshSessionsFromDb();
       renderSessionStatusUI();
-      renderDetailsUI();
       if (store.backupFileHandle) await writeBackupToLinkedFile(true);
       showToast('Eintrag gelöscht');
     }

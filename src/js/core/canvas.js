@@ -867,7 +867,7 @@ export function layoutCompetitionReport(c, targetState) {
     reportStats.hitFactor !== null ? `Hit Factor ${formatHitFactor(reportStats.hitFactor)}` : '',
     describeFormatLong(targetState),
     describeScoring(targetState),
-    targetState.ammo, targetState.location, targetState.position
+    targetState.ammo, targetState.location
   ].map(v => String(v || '').trim()).filter(Boolean).join('  •  ');
   const metaLines = wrapText(meta, innerW, measureWith(REPORT.metaFont)).slice(0, 2);
 

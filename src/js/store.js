@@ -8,8 +8,10 @@ export const store = {
   customWeapons: [],        // In IndexedDB Meta gespeichert
   customAmmo: [],           // Munitions-Datensätze, in IndexedDB Meta gespeichert
   scoringProfiles: [],      // Wertungsmodi (Stammdaten)
+  customRanges: [],         // Schießstände (Stammdaten)
   weaponEditId: null,       // Stammdaten: bearbeitete Waffe (null = neu)
   profileEditId: null,      // Stammdaten: bearbeiteter Wertungsmodus (null = neu)
+  rangeEditId: null,        // Stammdaten: bearbeiteter Schießstand (null = neu)
   ammoEditId: null,         // null = Formular für neuen Datensatz, sonst ID des bearbeiteten
   lastBackupAt: null,
   isDirty: false,           // Ungespeicherte Änderungen im Editor?
@@ -19,7 +21,7 @@ export const store = {
   reminderDismissed: false, // Backup-Erinnerung bis zum nächsten Start ausgeblendet
 
   activeView: 'home',       // 'home' | 'editor' | 'logbook' | 'master' | 'stats' | 'backup'
-  activeTab: 'hits',        // 'hits' | 'setup' | 'details'
+  activeTab: 'hits',        // 'hits' | 'setup'
   activeRound: 0,
   activeShot: 0,
   chartMetric: 'percent',   // 'percent' | 'total' | 'avgShot'

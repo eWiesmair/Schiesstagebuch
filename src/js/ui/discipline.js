@@ -196,7 +196,7 @@ export function renderDisciplineUI() {
   document.getElementById('distanceWrap').classList.toggle('hidden', isIpsc);
 }
 
-// Für "Neue Aktivität" und "Als Vorlage": Einstellungen übernehmen, Treffer & Protokoll leeren
+// Für "Neue Aktivität" und "Als Vorlage": Einstellungen übernehmen, Treffer leeren
 export function pickDiscipline(source) {
   const keys = [
     'sessionType', 'competitionName', 'weaponName', 'weaponIcon', 'ammo',

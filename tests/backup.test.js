@@ -73,7 +73,7 @@ describe('JSON-Backup', () => {
 
 describe('CSV-Export', () => {
   it('schreibt BOM, Kopfzeile und eine Zeile je Training', () => {
-    const csv = buildCsv([sampleSession({ notes: 'Wind; böig "stark"' })]);
+    const csv = buildCsv([sampleSession({ location: 'SV Nord; "Halle 2"', notes: 'alt', position: 'alt' })]);
     expect(csv.startsWith('﻿')).toBe(true);
     const lines = csv.slice(1).split('\r\n');
     expect(lines[0]).toBe(buildCsvHeader(10).join(';'));
@@ -81,7 +81,9 @@ describe('CSV-Export', () => {
     expect(lines[0].endsWith(';R10')).toBe(true);
     expect(lines).toHaveLength(2);
     expect(lines[1]).toContain('2026-11-02;Training;CZ SHADOW 2 - 9×19;15m;rings;;44;500;5;1;44,0;8,8;');
-    expect(lines[1]).toContain('"Wind; böig ""stark"""');
+    expect(lines[1]).toContain(';"SV Nord; ""Halle 2""";10;5;');
+    expect(lines[0]).not.toContain('Notizen');
+    expect(lines[0]).not.toContain('Anschlag');
     expect(lines[1]).toContain(';10;5;;10;;;;;;;;;;44 (X,10,9,8,7);0 ()');
   });
 

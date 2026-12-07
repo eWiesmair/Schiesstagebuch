@@ -1,5 +1,5 @@
 // Stammdaten: Waffen und Wertungsmodi. Sie bestimmen Waffen-Icon bzw. Wertung & Zielscheiben-Icon.
-import { extractCaliberFromWeaponName } from './ammo.js';
+import { extractCaliberFromWeaponName, normalizeCaliber } from './ammo.js';
 import { cloneSessionToEditor, createId } from './model.js';
 
 export const WEAPON_TYPES = [
@@ -57,6 +57,30 @@ export function findWeaponByName(weapons, name) {
 export function getWeaponCaliber(weapons, weaponName) {
   const w = findWeaponByName(weapons, weaponName);
   return (w && w.caliber) || extractCaliberFromWeaponName(weaponName);
+}
+
+// Gruppiert Waffen nach Waffenart (Reihenfolge wie WEAPON_TYPES): [{ type, label, items }]
+export function groupWeaponsByType(weapons) {
+  return WEAPON_TYPES
+    .map(t => ({ type: t.id, label: t.label, items: (weapons || []).filter(w => (WEAPON_TYPE_IDS.includes(w.icon) ? w.icon : 'pistol') === t.id) }))
+    .filter(g => g.items.length);
+}
+
+// Munition nach Kaliber, dann Name sortiert
+export function sortAmmo(ammo) {
+  return [...(ammo || [])].sort((a, b) => {
+    const c = normalizeCaliber(a.caliber).localeCompare(normalizeCaliber(b.caliber), 'de');
+    return c !== 0 ? c : a.name.localeCompare(b.name, 'de');
+  });
+}
+
+// Munition zur Waffe: nur Datensätze mit dem Kaliber der Waffe (filtered = true).
+// Ohne Waffe bzw. ohne bekanntes Kaliber: alle Datensätze (filtered = false).
+export function getAmmoForWeapon(ammo, weapons, weaponName) {
+  const weaponCaliber = getWeaponCaliber(weapons, weaponName);
+  const key = normalizeCaliber(weaponCaliber);
+  const sorted = sortAmmo(ammo);
+  return { weaponCaliber, filtered: Boolean(key), list: key ? sorted.filter(a => normalizeCaliber(a.caliber) === key) : sorted };
 }
 
 export function weaponTypeLabel(icon) {

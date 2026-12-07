@@ -131,7 +131,7 @@ export function renderTrendVerdict(items) {
   const msg = {
     better: 'Du wirst besser – weiter so!',
     stable: `Deine Leistung ist stabil (Unterschied unter ${formatGermanDecimal(TREND_STABLE_POINTS)} %-Punkten).`,
-    worse: 'Zuletzt etwas schwächer – Notizen der letzten Einträge ansehen kann helfen.'
+    worse: 'Zuletzt etwas schwächer – ein Blick auf Waffe, Munition und Stand der letzten Einträge kann helfen.'
   }[trend.verdict];
   text.textContent = `${msg} ${base} Berücksichtigt die Filter oben.`;
   return trend;

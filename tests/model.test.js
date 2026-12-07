@@ -82,6 +82,13 @@ describe('Aktivität', () => {
     expect(s.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
+  it('übernimmt Anschlag und Notizen alter Einträge nicht mehr', () => {
+    const s = cloneSessionToEditor({ location: 'SV Nord', position: 'liegend', notes: 'Wind' });
+    expect(s.location).toBe('SV Nord');
+    expect(s).not.toHaveProperty('position');
+    expect(s).not.toHaveProperty('notes');
+  });
+
   it('hat bei IPSC keine Distanz und das IPSC-Ziel als Standard-Icon', () => {
     const s = cloneSessionToEditor({ scoringMode: 'ipsc', distance: '25m' });
     expect(s).toMatchObject({ distance: '', targetType: 'ipsc', showXCount: false });

@@ -55,8 +55,8 @@ describe('Import mit Zusammenführen', () => {
 
   it('ergänzt neue, aktualisiert neuere und behält neuere vorhandene Stände', () => {
     const incoming = [
-      stored('a', '2026-11-03T00:00:00.000Z', { notes: 'neuer' }), // neuer -> aktualisieren
-      stored('b', '2026-11-01T00:00:00.000Z', { notes: 'älter' }), // älter -> überspringen
+      stored('a', '2026-11-03T00:00:00.000Z', { location: 'neuer' }), // neuer -> aktualisieren
+      stored('b', '2026-11-01T00:00:00.000Z', { location: 'älter' }), // älter -> überspringen
       stored('c', '2026-11-05T00:00:00.000Z'),                     // gleich -> unverändert
       stored('d', '2026-11-06T00:00:00.000Z'),                     // neu
       'kaputt', null
@@ -64,30 +64,30 @@ describe('Import mit Zusammenführen', () => {
     const { toWrite, stats } = planImport(existing, incoming);
     expect(stats).toEqual({ added: 1, updated: 1, unchanged: 1, skippedOlder: 1, invalid: 2 });
     expect(toWrite.map(s => s.id).sort()).toEqual(['a', 'd']);
-    expect(toWrite.find(s => s.id === 'a').notes).toBe('neuer');
+    expect(toWrite.find(s => s.id === 'a').location).toBe('neuer');
     expect(describeImportPlan(stats)).toBe('1 neu • 1 aktualisiert • 1 unverändert • 1 übersprungen (älter als vorhanden) • 2 ungültig');
   });
 
   it('nimmt bei doppelten Einträgen in der Datei den neuesten Stand', () => {
     const { toWrite, stats } = planImport([], [
-      stored('x', '2026-11-02T00:00:00.000Z', { notes: 'neu' }), stored('x', '2026-11-01T00:00:00.000Z', { notes: 'alt' })
+      stored('x', '2026-11-02T00:00:00.000Z', { location: 'neu' }), stored('x', '2026-11-01T00:00:00.000Z', { location: 'alt' })
     ]);
     expect(toWrite).toHaveLength(1);
-    expect(toWrite[0].notes).toBe('neu');
+    expect(toWrite[0].location).toBe('neu');
     expect(stats).toMatchObject({ added: 1, skippedOlder: 1 });
   });
 
   it('bereinigt manipulierte Felder', () => {
     const { toWrite } = planImport([], [{
       id: 'x"><img src=x onerror=alert(1)>', weaponName: 42, date: '<script>', weaponIcon: 'evil', targetType: '?',
-      notes: { a: 1 }, updatedAt: 'kein Datum'
+      location: { a: 1 }, updatedAt: 'kein Datum'
     }], '2026-12-07T00:00:00.000Z');
     const s = toWrite[0];
     expect(typeof s.weaponName).toBe('string');
     expect(s.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(s.weaponIcon).toBe('pistol');
     expect(s.targetType).toBe('target');
-    expect(typeof s.notes).toBe('string');
+    expect(typeof s.location).toBe('string');
     expect(s.updatedAt).toBe('2026-12-07T00:00:00.000Z');
     expect(cloneSessionToEditor(s).id).toBe(s.id);
   });

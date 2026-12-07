@@ -160,10 +160,8 @@ export function cloneSessionToEditor(src = {}) {
     ipscNoShoots: scoringMode === 'ipsc' ? clampInt(src.ipscNoShoots, 0, MAX_IPSC_PENALTY_COUNT, 0) : 0,
     ipscProcedurals: scoringMode === 'ipsc' ? clampInt(src.ipscProcedurals, 0, MAX_IPSC_PENALTY_COUNT, 0) : 0,
     rounds: normalizeRows(src.rounds, getTargetPlan({ ...format, scoringMode })),
-    // Protokoll
-    location: text(src.location),
-    position: text(src.position),
-    notes: text(src.notes, 3000)
+    // Schießstand (Name aus den Stammdaten)
+    location: text(src.location)
   };
 }
 
