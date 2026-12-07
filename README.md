@@ -5,9 +5,10 @@ Ergebnisgrafik im Format 1920×1080 (PNG).
 
 ## Benutzung
 
-Online über GitHub Pages: <http://ewiesmair.github.io/Schiesstagebuch/>
+Online über GitHub Pages: <https://ewiesmair.github.io/Schiesstagebuch/>
 
-Oder lokal: `Schiesstagebuch.html` im Browser öffnen – keine Installation, kein Server nötig.
+Oder lokal: `Schiesstagebuch.html` im Browser öffnen – keine Installation, kein Server und **keine
+Internetverbindung** nötig. Die Datei kann z. B. aufs Handy kopiert und dort direkt geöffnet werden.
 Alle Daten bleiben lokal im Browser (IndexedDB). Über **Daten → JSON-Backup** lassen sie sich
 sichern und auf ein anderes Gerät übertragen.
 
@@ -23,7 +24,48 @@ sichern und auf ein anderes Gerät übertragen.
 - **Statistik:** Kennzahlen, Leistungsverlauf und Schussbelastung je Waffe
 - **Daten:** JSON-Backup/-Import, CSV-Export, optionale Direkt-Synchronisierung in eine lokale Datei
 
-## Abhängigkeiten
+## Offline & Abhängigkeiten
 
-Wird online über CDN geladen: Tailwind CSS (`cdn.tailwindcss.com`) und Google Fonts
-(Barlow Condensed, Inter).
+`Schiesstagebuch.html` ist vollständig eigenständig: JavaScript, CSS (Tailwind) und die Schriften
+Inter und Barlow Condensed (SIL Open Font License) sind eingebettet. Zur Laufzeit wird nichts aus dem
+Internet geladen.
+
+## Entwicklung
+
+Der Quellcode liegt aufgeteilt in `src/`; `Schiesstagebuch.html` wird daraus **erzeugt** und nicht
+direkt bearbeitet.
+
+```bash
+npm install        # einmalig (Node.js 20+)
+npm run build      # src/ -> Schiesstagebuch.html (Single-File)
+npm test           # Unit-Tests (Vitest)
+npm run lint       # ESLint
+npm run check      # prüft, ob Schiesstagebuch.html zum Quellcode passt
+```
+
+Nach einer Änderung in `src/` immer `npm run build` ausführen und die neue `Schiesstagebuch.html`
+mit committen. Die GitHub Action (`.github/workflows/ci.yml`) führt Lint, Tests und `check` aus.
+
+### Struktur
+
+```
+src/
+  index.html          HTML-Gerüst mit Platzhaltern für CSS und JS
+  styles.css          Tailwind-Einstieg + eigene Styles
+  js/
+    main.js           Start: Datenbank öffnen, Zustand wiederherstellen
+    store.js          gemeinsamer UI-Zustand
+    core/             reine Logik ohne DOM – per Unit-Tests abgedeckt
+      constants.js    Presets, Farben, Wertungstabellen
+      model.js        Datenmodell eines Trainings
+      stats.js        Wertung & Statistik (Ringe, IPSC Minor/Major)
+      session.js      gespeichertes Format, Kennzahlen, Schema-Version
+      backup.js       JSON-Backup, Import-Normalisierung, CSV
+      ammo.js         Munition & Kaliber-Erkennung
+      format.js       Datums-/Zahlenformat, Escaping, Dateinamen
+      canvas.js       Zeichnen der 1920×1080-Grafik
+      db.js           IndexedDB
+    ui/               Ansichten und Bedienung (Editor, Tagebuch, Statistik, Daten …)
+scripts/build.mjs     bündelt alles in eine Datei (esbuild + Tailwind CLI + Base64-Schriften)
+tests/                Vitest-Tests
+```

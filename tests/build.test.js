@@ -1,0 +1,21 @@
+import fs from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+const html = fs.readFileSync(new URL('../Schiesstagebuch.html', import.meta.url), 'utf8');
+
+describe('Schiesstagebuch.html (Build-Ergebnis)', () => {
+  it('lädt nichts aus dem Internet (offline nutzbar)', () => {
+    expect(html).not.toMatch(/<script[^>]+src=/i);
+    expect(html).not.toMatch(/<link[^>]+href=["']https?:/i);
+    expect(html).not.toMatch(/url\(\s*["']?https?:/i);
+    expect(html).not.toMatch(/@import/i);
+  });
+
+  it('enthält eingebettete Schriften, CSS und JavaScript', () => {
+    expect(html).toContain("font-family:'Inter'");
+    expect(html).toContain("font-family:'Barlow Condensed'");
+    expect(html).toContain('.bg-tactical-950');
+    expect(html).not.toContain('@inline-css');
+    expect(html).not.toContain('@inline-js');
+  });
+});

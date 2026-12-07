@@ -1,0 +1,24 @@
+import { createNewEditorState } from './core/model.js';
+
+// Gemeinsamer, veränderlicher Anwendungszustand aller UI-Module.
+// Die Kernmodule unter core/ greifen bewusst NICHT darauf zu.
+export const store = {
+  state: createNewEditorState(), // Aktuell im Editor bearbeitetes Training
+  sessions: [],             // Alle aus IndexedDB geladenen Einträge
+  customWeapons: [],        // In IndexedDB Meta gespeichert
+  customAmmo: [],           // Munitions-Datensätze, in IndexedDB Meta gespeichert
+  ammoEditId: null,         // null = Formular für neuen Datensatz, sonst ID des bearbeiteten
+  ammoOthersExpanded: false, // "Andere Kaliber" aufgeklappt?
+  lastBackupAt: null,
+  isDirty: false,           // Ungespeicherte Änderungen im Editor?
+  backupFileHandle: null,   // Verknüpfte Datei für Direkt-Synchronisierung
+
+  activeView: 'editor',     // 'editor' | 'logbook' | 'stats' | 'backup'
+  activeTab: 'hits',        // 'hits' | 'setup' | 'details'
+  activeRound: 0,
+  activeShot: 0,
+  chartMetric: 'total',     // 'total' | 'avgShot'
+
+  confirmCallback: null,
+  toastTimer: null,
+};
