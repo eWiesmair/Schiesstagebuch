@@ -20,7 +20,10 @@ export const store = {
   afterSaveOffer: true,     // Nach dem Speichern Backup & Grafik anbieten
   reminderDismissed: false, // Backup-Erinnerung bis zum nächsten Start ausgeblendet
 
-  activeView: 'home',       // 'home' | 'editor' | 'logbook' | 'master' | 'stats' | 'backup'
+  activeView: 'home',       // 'home' | 'editor' | 'logbook' | 'entry' | 'master' | 'stats' | 'backup'
+  viewEntryId: null,        // Ansicht: angezeigter Eintrag (schreibgeschützt)
+  viewState: null,          // Ansicht: Eintrag im Editor-Format (unabhängig vom Entwurf)
+  logbookFiltersOpen: false, // Tagebuch: Filter ausgeklappt?
   activeTab: 'hits',        // 'hits' | 'setup'
   activeRound: 0,
   activeShot: 0,

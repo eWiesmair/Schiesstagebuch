@@ -1,6 +1,6 @@
 // Toast-Meldungen, Bestätigungsdialog und Vollbild-Vorschau.
 import { store } from '../store.js';
-import { canvas, renderCanvas } from './preview.js';
+import { getExportTarget } from './export.js';
 
 export function showToast(message) {
   const toast = document.getElementById('toast');
@@ -27,8 +27,7 @@ export function closeConfirm() {
 }
 
 export function openZoomModal() {
-  renderCanvas();
-  document.getElementById('zoomPreviewImg').src = canvas.toDataURL('image/png');
+  document.getElementById('zoomPreviewImg').src = getExportTarget().canvas.toDataURL('image/png');
   document.getElementById('zoomModal').classList.remove('hidden');
 }
 

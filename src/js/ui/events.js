@@ -9,9 +9,9 @@ import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } f
 import { applyFormat, applyIpscFormat, applyRingMax, setSessionType, updateCompetitionField } from './discipline.js';
 import { markDirty, saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI, renderSetupUI, renderTabsUI, selectRangeById, selectScoringProfileById, selectWeaponById, switchView } from './editor.js';
-import { closePngModal, downloadPng, exportCompetitionReport, openPngModal, sharePng } from './export.js';
+import { closePngModal, downloadPng, exportCompetitionReport, getExportTarget, openPngModal, sharePng } from './export.js';
 import { getKeypadTokens, handleBackspace, setIpscTime, stepIpscPenalty, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
-import { renderLogbookView } from './logbook.js';
+import { renderLogbookView, toggleFilterPanel } from './logbook.js';
 import { canvas, renderCanvas } from './preview.js';
 import { confirmDeleteSession, refreshSessionsFromDb, saveCurrentSession, startNewSession } from './sessions.js';
 import { renderStatsView } from './statsView.js';
@@ -49,8 +49,8 @@ export function bindEvents() {
   document.getElementById('pngModal').addEventListener('click', (e) => { if (e.target.id === 'pngModal') closePngModal(); });
   document.getElementById('btnPngShare').addEventListener('click', sharePng);
   document.getElementById('btnPngDownload').addEventListener('click', downloadPng);
-  document.getElementById('btnReportShare').addEventListener('click', () => exportCompetitionReport(store.state, { share: true }));
-  document.getElementById('btnReportDownload').addEventListener('click', () => exportCompetitionReport(store.state));
+  document.getElementById('btnReportShare').addEventListener('click', () => exportCompetitionReport(getExportTarget().state, { share: true }));
+  document.getElementById('btnReportDownload').addEventListener('click', () => exportCompetitionReport(getExportTarget().state));
 
   // Confirm Modal
   document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
@@ -159,6 +159,7 @@ export function bindEvents() {
     const ev = id === 'filterSearch' ? 'input' : 'change';
     document.getElementById(id).addEventListener(ev, renderLogbookView);
   });
+  document.getElementById('btnToggleFilters').addEventListener('click', toggleFilterPanel);
   document.getElementById('btnResetFilters').addEventListener('click', () => {
     document.getElementById('filterSearch').value = '';
     document.getElementById('filterWeapon').value = '';

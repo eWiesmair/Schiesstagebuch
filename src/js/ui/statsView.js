@@ -8,7 +8,7 @@ import { analyzeTrend, linearRegression, TREND_MIN_ENTRIES, TREND_STABLE_POINTS 
 import { chronological } from '../core/session.js';
 import { store } from '../store.js';
 import { populateFilterDropdowns } from './logbook.js';
-import { loadSessionIntoEditor } from './sessions.js';
+import { openEntryView } from './entryView.js';
 
 // Anteil am Maximum – macht Ergebnisse mit unterschiedlichem Ablauf vergleichbar
 function scoreRatio(stats) {
@@ -259,7 +259,7 @@ export function renderTrendChart(allItems, sameMode) {
   `;
 
   container.querySelectorAll('.chart-node').forEach(node => {
-    node.addEventListener('click', () => loadSessionIntoEditor(node.dataset.sessionId));
+    node.addEventListener('click', () => openEntryView(node.dataset.sessionId));
   });
 }
 

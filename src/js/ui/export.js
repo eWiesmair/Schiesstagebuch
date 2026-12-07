@@ -5,7 +5,18 @@ import { buildExportFilename, buildReportFilename, formatGermanDate } from '../c
 import { cloneSessionToEditor } from '../core/model.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
+import { entryCanvas, renderEntryCanvas } from './entryView.js';
 import { canvas, renderCanvas } from './preview.js';
+
+// Was gerade exportiert wird: in der Ansicht der angezeigte Eintrag, sonst die Aktivität im Erfassen-Modus
+export function getExportTarget() {
+  if (store.activeView === 'entry' && store.viewState) {
+    renderEntryCanvas();
+    return { state: store.viewState, canvas: entryCanvas };
+  }
+  renderCanvas();
+  return { state: store.state, canvas };
+}
 
 export function triggerBlobDownload(blob, filename) {
   const url = URL.createObjectURL(blob);
@@ -19,9 +30,9 @@ export function triggerBlobDownload(blob, filename) {
 }
 
 export function downloadPng() {
-  renderCanvas();
-  const filename = buildExportFilename(store.state);
-  canvas.toBlob(blob => {
+  const { state, canvas: c } = getExportTarget();
+  const filename = buildExportFilename(state);
+  c.toBlob(blob => {
     if (!blob) return showToast('PNG-Erzeugung fehlgeschlagen.');
     triggerBlobDownload(blob, filename);
     showToast(`PNG gespeichert: ${filename}`);
@@ -45,16 +56,16 @@ export function exportSessionPngDirect(sess) {
 
 export async function sharePng() {
   try {
-    renderCanvas();
-    const filename = buildExportFilename(store.state);
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    const { state, canvas: c } = getExportTarget();
+    const filename = buildExportFilename(state);
+    const blob = await new Promise(resolve => c.toBlob(resolve, 'image/png'));
     if (!blob) return showToast('PNG konnte nicht erstellt werden.');
     const file = new File([blob], filename, { type: 'image/png' });
     if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({
         files: [file],
-        title: `Schießtraining – ${store.state.weaponName}`,
-        text: `${store.state.weaponName} (${store.state.distance}) am ${formatGermanDate(store.state.date)}`
+        title: `Schießtraining – ${state.weaponName}`,
+        text: `${state.weaponName} (${state.distance}) am ${formatGermanDate(state.date)}`
       });
       showToast('Grafik geteilt');
     } else {
@@ -113,7 +124,7 @@ export function exportSessionReportDirect(sess) {
 
 // Dialog "PNG erstellen": Ergebnis-Grafik und (bei Bewerb) Bewerbsbericht
 export function openPngModal() {
-  document.getElementById('pngReportBlock').classList.toggle('hidden', !isCompetition(store.state));
+  document.getElementById('pngReportBlock').classList.toggle('hidden', !isCompetition(getExportTarget().state));
   document.getElementById('pngModal').classList.remove('hidden');
 }
 
