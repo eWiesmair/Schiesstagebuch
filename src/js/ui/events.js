@@ -13,7 +13,7 @@ import { downloadPng, exportCompetitionReport, sharePng } from './export.js';
 import { handleBackspace, handleClearSlot, handleHitInput, handleNextRound, selectSlot } from './hits.js';
 import { renderLogbookView } from './logbook.js';
 import { canvas, renderCanvas, renderCanvasMetaSummary } from './preview.js';
-import { confirmDeleteSession, loadSessionIntoEditor, refreshSessionsFromDb, saveCurrentSession, seedSampleSessions, startNewSession } from './sessions.js';
+import { confirmDeleteSession, loadSessionIntoEditor, refreshSessionsFromDb, saveCurrentSession, startNewSession } from './sessions.js';
 import { renderStatsView } from './statsView.js';
 
 export function bindEvents() {
@@ -221,7 +221,6 @@ export function bindEvents() {
     renderLogbookView();
   });
   document.getElementById('btnEmptyNewSession').addEventListener('click', startNewSession);
-  document.getElementById('btnEmptyLoadSamples').addEventListener('click', seedSampleSessions);
 
   // Statistik-Filter & Chart-Metrik
   ['statsFilterWeapon', 'statsFilterDistance', 'statsFilterMode', 'statsFilterType'].forEach(id => {
@@ -244,7 +243,6 @@ export function bindEvents() {
   document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
   document.getElementById('btnLinkBackupFile').addEventListener('click', linkLocalBackupFile);
   document.getElementById('btnSyncNowFile').addEventListener('click', () => writeBackupToLinkedFile(false));
-  document.getElementById('btnSeedSamples').addEventListener('click', seedSampleSessions);
   document.getElementById('btnWipeDatabase').addEventListener('click', () => {
     openConfirm(
       'Gesamtes Tagebuch löschen?',

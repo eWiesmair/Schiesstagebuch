@@ -90,21 +90,26 @@ export function createNewEditorState(base = {}) {
   };
 }
 
+const WEAPON_ICONS = ['pistol', 'ar', 'precision'];
+const TARGET_TYPES = ['target', 'wild', 'ipsc'];
+const text = (v, max = 200) => (v === null || v === undefined ? '' : String(v)).slice(0, max);
+const isoDate = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
+
 export function cloneSessionToEditor(sess) {
   const ringSource = sess.ringRounds || (sess.scoringMode !== 'ipsc' ? sess.rounds : null);
   const ipscSource = sess.ipscRounds || (sess.scoringMode === 'ipsc' ? sess.rounds : null);
   const { roundsCount, shotsPerRound } = resolveFormat(sess, ringSource, ipscSource);
   return {
-    id: sess.id || null,
-    createdAt: sess.createdAt || null,
-    updatedAt: sess.updatedAt || null,
+    id: sess.id ? text(sess.id, 100) : null,
+    createdAt: sess.createdAt ? text(sess.createdAt, 40) : null,
+    updatedAt: sess.updatedAt ? text(sess.updatedAt, 40) : null,
     sessionType: sess.sessionType === 'competition' ? 'competition' : 'training',
     ...normalizeCompetitionFields(sess),
-    weaponName: sess.weaponName || 'Unbenannt',
-    distance: sess.distance || '',
-    date: sess.date || getTodayIso(),
-    weaponIcon: sess.weaponIcon || 'pistol',
-    targetType: sess.targetType || 'target',
+    weaponName: text(sess.weaponName, 120) || 'Unbenannt',
+    distance: text(sess.distance, 40),
+    date: isoDate(sess.date) || getTodayIso(),
+    weaponIcon: WEAPON_ICONS.includes(sess.weaponIcon) ? sess.weaponIcon : 'pistol',
+    targetType: TARGET_TYPES.includes(sess.targetType) ? sess.targetType : 'target',
     scoringMode: sess.scoringMode === 'ipsc' ? 'ipsc' : 'rings',
     ipscFactor: sess.ipscFactor === 'major' ? 'major' : 'minor',
     roundsCount,
@@ -114,9 +119,9 @@ export function cloneSessionToEditor(sess) {
     showXCount: sess.showXCount !== undefined ? Boolean(sess.showXCount) : true,
     ringRounds: normalizeRounds(ringSource, roundsCount, shotsPerRound),
     ipscRounds: normalizeRounds(ipscSource, roundsCount, shotsPerRound),
-    ammo: sess.ammo || '',
-    location: sess.location || '',
-    position: sess.position || '',
-    notes: sess.notes || ''
+    ammo: text(sess.ammo),
+    location: text(sess.location),
+    position: text(sess.position),
+    notes: text(sess.notes, 3000)
   };
 }

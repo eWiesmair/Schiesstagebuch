@@ -1,4 +1,4 @@
-// Tagebuch-Operationen: speichern, laden, löschen, Vorlage, Migration, Beispiele.
+// Tagebuch-Operationen: speichern, laden, löschen, Vorlage, Migration.
 import { LEGACY_STORAGE_KEY } from '../core/constants.js';
 import { dbDeleteSession, dbGetAllSessions, dbGetMeta, dbPutSession, dbSetMeta } from '../core/db.js';
 import { formatShortDate } from '../core/format.js';
@@ -12,6 +12,7 @@ import { renderBackupView, writeBackupToLinkedFile } from './backup.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { pickDiscipline } from './discipline.js';
 import { saveDraftToLocal } from './draft.js';
+import { openAfterSaveSheet, renderBackupReminder } from './storage.js';
 import { renderAllEditorUI, renderDatalists, renderDetailsUI, renderQuickSessionSelect, renderSessionStatusUI, renderTabsUI, switchView, updateGlobalCounters } from './editor.js';
 import { renderLogbookView } from './logbook.js';
 import { renderStatsView } from './statsView.js';
@@ -56,6 +57,7 @@ export async function refreshSessionsFromDb() {
     return (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || '');
   });
   updateGlobalCounters();
+  renderBackupReminder();
   renderQuickSessionSelect();
   renderDatalists();
   if (store.activeView === 'logbook') renderLogbookView();
@@ -77,14 +79,15 @@ export async function saveCurrentSession(asCopy = false) {
     renderSessionStatusUI();
     renderDetailsUI();
 
-    if (store.backupFileHandle) {
-      await writeBackupToLinkedFile(true);
-    }
+    const linkedFileWritten = store.backupFileHandle ? await writeBackupToLinkedFile(true) : false;
 
-    showToast(asCopy ? 'Als neuer Eintrag gespeichert' : 'Training im Tagebuch gespeichert');
+    const message = asCopy ? 'Als neuer Eintrag gespeichert' : 'Im Tagebuch gespeichert';
+    if (!openAfterSaveSheet(linkedFileWritten)) showToast(message);
   } catch (err) {
     console.error('Fehler beim Speichern:', err);
-    showToast('Speichern fehlgeschlagen.');
+    showToast(/nicht offen/i.test(String(err && err.message))
+      ? 'Speichern nicht möglich: Dieser Browser erlaubt hier keine Datenbank (z. B. privater Modus).'
+      : 'Speichern fehlgeschlagen – bitte Backup sichern.');
   }
 }
 
@@ -229,117 +232,6 @@ export async function migrateLegacyStorageIfNeeded() {
     console.warn('Legacy-Migration übersprungen:', err);
   }
   await dbSetMeta('legacy_v2_migrated', true);
-}
-
-export async function seedSampleSessions() {
-  const samples = [
-    {
-      date: '2026-10-12',
-      weaponName: 'CZ SHADOW 2 - 9×19',
-      distance: '15m',
-      weaponIcon: 'pistol',
-      targetType: 'target',
-      scoringMode: 'rings',
-      ammo: 'S&B 124gr FMJ',
-      location: 'Vereinsstand 15m',
-      position: 'Stehend frei beidhändig',
-      notes: 'Konstante Gruppen, ab Serie 8 leichte Ermüdung.',
-      ringRounds: [
-        ['10','9','9','8','8'], ['9','9','9','8','8'], ['10','9','8','8','7'],
-        ['10','10','9','8','8'], ['9','9','9','8','7'], ['10','9','9','9','8'],
-        ['9','8','8','8','7'], ['10','9','9','8','7'], ['9','9','8','8','7'],
-        ['9','8','8','7','7']
-      ]
-    },
-    {
-      date: '2026-11-02',
-      weaponName: 'CZ SHADOW 2 - 9×19',
-      distance: '15m',
-      weaponIcon: 'pistol',
-      targetType: 'target',
-      scoringMode: 'rings',
-      ammo: 'Geco 124gr FMJ',
-      location: 'Vereinsstand 15m',
-      position: 'Stehend frei beidhändig',
-      notes: 'Besserer Nachzug, weniger Ausreißer nach links unten.',
-      ringRounds: [
-        ['10','10','9','8','8'], ['10','9','9','9','8'], ['9','9','9','8','8'],
-        ['10','10','9','9','8'], ['10','9','9','8','8'], ['9','9','8','8','8'],
-        ['10','10','9','9','7'], ['9','9','9','8','7'], ['10','9','9','9','8'],
-        ['10','9','8','8','8']
-      ]
-    },
-    {
-      date: '2026-11-25',
-      weaponName: 'CZ SHADOW 2 - 9×19',
-      distance: '15m',
-      weaponIcon: 'pistol',
-      targetType: 'target',
-      scoringMode: 'rings',
-      ammo: 'S&B 124gr FMJ',
-      location: 'Vereinsstand 15m',
-      position: 'Stehend frei beidhändig',
-      notes: 'Sehr starke Serie 4 (49 Ringe).',
-      ringRounds: [
-        ['10','10','9','9','8'], ['9','9','9','9','7'], ['9','9','8','8','7'],
-        ['10','10','10','10','9'], ['10','10','9','9','9'], ['10','10','9','8','7'],
-        ['10','10','9','9','7'], ['9','9','8','7','7'], ['10','9','9','8','8'],
-        ['10','9','8','8','7']
-      ]
-    },
-    {
-      date: '2026-11-18',
-      weaponName: 'Steyr Arms RMS - .308',
-      distance: '100m',
-      weaponIcon: 'precision',
-      targetType: 'target',
-      scoringMode: 'rings',
-      ammo: 'GGG 168gr Sierra MatchKing',
-      location: '100m Bahn 2',
-      position: 'Liegend Zweibein + Sandsack',
-      notes: 'ZF auf 12x, +0.1 MIL Korrektur nach Serie 2.',
-      ringRounds: [
-        ['X','10','10','9','9'], ['10','10','10','9','9'], ['X','X','10','10','9'],
-        ['X','10','10','10','9'], ['10','10','9','9','9'], ['X','10','10','10','10'],
-        ['X','10','10','9','9'], ['10','10','10','9','9'], ['X','X','10','9','9'],
-        ['X','10','10','10','9']
-      ]
-    },
-    {
-      date: '2026-11-29',
-      sessionType: 'competition',
-      weaponName: 'Ruger Precision - .22lr',
-      distance: '50m',
-      weaponIcon: 'precision',
-      targetType: 'target',
-      scoringMode: 'rings',
-      roundsCount: 4,
-      shotsPerRound: 3,
-      ringMax: 11,
-      competitionName: 'Vereinsmeisterschaft KK liegend',
-      placement: 3,
-      participants: 18,
-      competitionReport: 'Start um 9:30 bei leichtem Seitenwind von links (ca. 2–3 m/s). Probeschüsse lagen sauber, ' +
-        'Runde 1 und 2 sehr ruhig. In Runde 3 nach einer Böe zu früh abgezogen – die 8 hat einen Podestplatz gekostet.\n\n' +
-        'Erkenntnis: Bei wechselndem Wind lieber die Fahnen länger beobachten und den Schuss abbrechen. ' +
-        'Nächstes Ziel: Konstanz über alle vier Runden.',
-      ammo: 'Lapua Center-X',
-      location: 'Vereinsmeisterschaft',
-      position: 'Liegend aufgelegt',
-      notes: 'Bewerb: 4 Runden je 3 Schuss, Wertung 1–11.',
-      ringRounds: [
-        ['11','10','10'], ['11','11','9'], ['10','10','8'], ['11','10','9']
-      ]
-    }
-  ];
-
-  const nowIso = new Date().toISOString();
-  for (const s of samples) {
-    const st = createNewEditorState(s);
-    await dbPutSession(toStoredSession(st, { id: createId(), createdAt: nowIso, updatedAt: nowIso }));
-  }
-  await refreshSessionsFromDb();
-  showToast(`${samples.length} Beispiel-Trainings im Tagebuch angelegt`);
 }
 
 // Einmalig nach dem Update: Die Standard-Waffenliste gibt es nicht mehr. Waffen, die in

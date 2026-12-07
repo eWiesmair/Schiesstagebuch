@@ -28,14 +28,67 @@ export function extractBackupSessions(parsed) {
   return null;
 }
 
+function validIso(v) {
+  return typeof v === 'string' && Number.isFinite(Date.parse(v)) ? v : '';
+}
+
 // Bringt einen importierten Eintrag in das aktuelle Speicherformat (null = unbrauchbar).
 export function normalizeImportedSession(raw, nowIso = new Date().toISOString()) {
   if (!raw || typeof raw !== 'object') return null;
   return toStoredSession(cloneSessionToEditor(raw), {
-    id: raw.id || createId(),
-    createdAt: raw.createdAt || nowIso,
-    updatedAt: raw.updatedAt || nowIso
+    id: (typeof raw.id === 'string' && raw.id.trim()) ? raw.id.trim().slice(0, 100) : createId(),
+    createdAt: validIso(raw.createdAt) || nowIso,
+    updatedAt: validIso(raw.updatedAt) || validIso(raw.createdAt) || nowIso
   });
+}
+
+/**
+ * Plant einen Import, ohne etwas zu schreiben: führt zusammen statt zu überschreiben.
+ * - neue ID (oder keine)          -> hinzufügen
+ * - gleiche ID, neuer bearbeitet  -> aktualisieren
+ * - gleiche ID, gleich alt        -> unverändert (übersprungen)
+ * - gleiche ID, älter             -> übersprungen (vorhandener Stand bleibt)
+ * - unbrauchbar                   -> ungültig
+ */
+export function planImport(existingSessions, incomingRaw, nowIso = new Date().toISOString()) {
+  const existing = new Map((existingSessions || []).map(s => [s.id, s]));
+  const seen = new Set();
+  const toWrite = [];
+  const stats = { added: 0, updated: 0, unchanged: 0, skippedOlder: 0, invalid: 0 };
+  const time = (v) => { const t = Date.parse(v || ''); return Number.isFinite(t) ? t : 0; };
+
+  // Doppelte IDs in der Datei: nur den neuesten Stand berücksichtigen
+  const newestById = new Map();
+  for (const raw of incomingRaw || []) {
+    const session = normalizeImportedSession(raw, nowIso);
+    if (!session) { stats.invalid += 1; continue; }
+    const prev = newestById.get(session.id);
+    if (!prev) { newestById.set(session.id, session); continue; }
+    stats.skippedOlder += 1;
+    if (time(session.updatedAt) > time(prev.updatedAt)) newestById.set(session.id, session);
+  }
+
+  for (const session of newestById.values()) {
+    if (seen.has(session.id)) continue;
+    seen.add(session.id);
+    const current = existing.get(session.id);
+    if (!current) { toWrite.push(session); stats.added += 1; continue; }
+    const diff = time(session.updatedAt) - time(current.updatedAt);
+    if (diff > 0) { toWrite.push(session); stats.updated += 1; }
+    else if (diff === 0) stats.unchanged += 1;
+    else stats.skippedOlder += 1;
+  }
+  return { toWrite, stats };
+}
+
+export function describeImportPlan(stats) {
+  const parts = [];
+  if (stats.added) parts.push(`${stats.added} neu`);
+  if (stats.updated) parts.push(`${stats.updated} aktualisiert`);
+  if (stats.unchanged) parts.push(`${stats.unchanged} unverändert`);
+  if (stats.skippedOlder) parts.push(`${stats.skippedOlder} übersprungen (älter als vorhanden)`);
+  if (stats.invalid) parts.push(`${stats.invalid} ungültig`);
+  return parts.join(' • ') || 'keine Einträge';
 }
 
 function csvEscape(value) {

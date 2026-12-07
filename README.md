@@ -7,6 +7,9 @@ Ergebnisgrafik im Format 1920×1080 (PNG).
 
 Online über GitHub Pages: <https://ewiesmair.github.io/Schiesstagebuch/>
 
+**Am Handy als App (offline):** Seite einmal online öffnen, dann iPhone: *Teilen → Zum Home-Bildschirm*,
+Android: *Chrome-Menü → App installieren*. Danach startet sie vom Home-Bildschirm auch ohne Internet.
+
 Oder lokal: `Schiesstagebuch.html` im Browser öffnen – keine Installation, kein Server und **keine
 Internetverbindung** nötig. Die Datei kann z. B. aufs Handy kopiert und dort direkt geöffnet werden.
 Alle Daten bleiben lokal im Browser (IndexedDB). Über **Daten → JSON-Backup** lassen sie sich
@@ -30,7 +33,9 @@ Details und geplante Verbesserungen: [docs/Speicherkonzept.md](docs/Speicherkonz
 - **Tagebuch:** Suche, Filter, Sortierung, Laden älterer Trainings, Vorlage für neues Training
 - **Statistik:** Kennzahlen, Leistungsverlauf (Leistung %, Gesamt, Ø/Schuss) mit Trendlinie,
   Einschätzung „besser / gleichbleibend / schlechter“ und Schussbelastung je Waffe
-- **Daten:** JSON-Backup/-Import, CSV-Export, optionale Direkt-Synchronisierung in eine lokale Datei
+- **Daten:** JSON-Backup (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau, CSV-Export,
+  Backup-Erinnerung, Speicherort-/Schutzanzeige, Angebot „Backup & Grafik“ nach dem Speichern,
+  optionale Direkt-Synchronisierung in eine lokale Datei (Desktop)
 
 ## Offline & Abhängigkeiten
 
@@ -48,7 +53,7 @@ npm install        # einmalig (Node.js 20+)
 npm run build      # src/ -> Schiesstagebuch.html (Single-File)
 npm test           # Unit-Tests (Vitest)
 npm run lint       # ESLint
-npm run check      # prüft, ob Schiesstagebuch.html zum Quellcode passt
+npm run check      # prüft, ob Schiesstagebuch.html und sw.js zum Quellcode passen
 ```
 
 Nach einer Änderung in `src/` immer `npm run build` ausführen und die neue `Schiesstagebuch.html`
@@ -68,6 +73,7 @@ src/
       scoring.js      Höchstwert, Farben, Einheiten, Training/Bewerb
       competition.js  Bewerbsname, Platzierung, Bericht, Textumbruch
       trend.js        Trendlinie & Einschätzung besser/gleich/schlechter
+      storage.js      Speicherort, Browser, Backup-Erinnerung
       model.js        Datenmodell eines Trainings
       stats.js        Wertung & Statistik (Ringe, IPSC Minor/Major)
       session.js      gespeichertes Format, Kennzahlen, Schema-Version
@@ -77,6 +83,8 @@ src/
       canvas.js       Zeichnen der 1920×1080-Grafik
       db.js           IndexedDB
     ui/               Ansichten und Bedienung (Editor, Tagebuch, Statistik, Daten …)
-scripts/build.mjs     bündelt alles in eine Datei (esbuild + Tailwind CLI + Base64-Schriften)
+scripts/build.mjs     bündelt alles in eine Datei (esbuild + Tailwind CLI + Base64-Schriften) und erzeugt sw.js
+src/sw.template.js    Offline-Cache für die GitHub-Seite (Version = Prüfsumme der App)
+manifest.webmanifest, icons/   App-Installation (nur Webseite)
 tests/                Vitest-Tests
 ```

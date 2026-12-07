@@ -12,6 +12,9 @@ export const store = {
   lastBackupAt: null,
   isDirty: false,           // Ungespeicherte Änderungen im Editor?
   backupFileHandle: null,   // Verknüpfte Datei für Direkt-Synchronisierung
+  storagePersisted: null,   // true = Browser löscht die Daten nicht von selbst
+  afterSaveOffer: true,     // Nach dem Speichern Backup & Grafik anbieten
+  reminderDismissed: false, // Backup-Erinnerung bis zum nächsten Start ausgeblendet
 
   activeView: 'editor',     // 'editor' | 'logbook' | 'stats' | 'backup'
   activeTab: 'hits',        // 'hits' | 'setup' | 'details'

@@ -6,6 +6,7 @@
 //   npm run check   -> nur prüfen, ob Schiesstagebuch.html aktuell ist (für CI)
 
 import { execFileSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +15,7 @@ import * as esbuild from 'esbuild';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const r = (...p) => path.join(root, ...p);
 const OUTPUT = r('Schiesstagebuch.html');
+const SW_OUTPUT = r('sw.js');
 
 const FONTS = [
   { family: 'Inter', pkg: 'inter', file: 'inter', weights: [400, 500, 600, 700] },
@@ -69,18 +71,26 @@ export async function buildHtml() {
     .replace('/* @inline-js */', () => `\n${js}\n`);
 }
 
+// Offline-Cache (nur für die GitHub-Seite): Version = Prüfsumme der App -> Updates werden erkannt.
+export function buildServiceWorker(html) {
+  const version = crypto.createHash('sha256').update(html).digest('hex').slice(0, 12);
+  return fs.readFileSync(r('src', 'sw.template.js'), 'utf8').replace('__VERSION__', version);
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const html = await buildHtml();
+  const sw = buildServiceWorker(html);
+  const outputs = [[OUTPUT, html, 'Schiesstagebuch.html'], [SW_OUTPUT, sw, 'sw.js']];
   if (process.argv.includes('--check')) {
-    const current = fs.existsSync(OUTPUT) ? fs.readFileSync(OUTPUT, 'utf8') : '';
-    if (current !== html) {
-      console.error('Schiesstagebuch.html ist nicht aktuell. Bitte "npm run build" ausführen und committen.');
+    const stale = outputs.filter(([file, content]) => !fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== content);
+    if (stale.length) {
+      console.error(`${stale.map(o => o[2]).join(', ')} nicht aktuell. Bitte "npm run build" ausführen und committen.`);
       process.exit(1);
     }
-    console.log('Schiesstagebuch.html ist aktuell.');
+    console.log('Schiesstagebuch.html und sw.js sind aktuell.');
   } else {
-    fs.writeFileSync(OUTPUT, html);
-    console.log(`Schiesstagebuch.html geschrieben (${(Buffer.byteLength(html) / 1024).toFixed(0)} KB).`);
+    outputs.forEach(([file, content]) => fs.writeFileSync(file, content));
+    console.log(`Schiesstagebuch.html geschrieben (${(Buffer.byteLength(html) / 1024).toFixed(0)} KB), sw.js aktualisiert.`);
   }
 }

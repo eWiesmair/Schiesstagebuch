@@ -1,13 +1,14 @@
 // Daten-Ansicht: JSON-Backup, Import, CSV, Direkt-Synchronisierung.
 import { createAmmoId, sanitizeAmmoList } from '../core/ammo.js';
-import { dbPutSession, dbSetMeta } from '../core/db.js';
-import { buildBackupObject, buildCsv, extractBackupSessions, normalizeImportedSession } from '../core/backup.js';
+import { dbPutSessions, dbSetMeta } from '../core/db.js';
+import { buildBackupObject, buildCsv, describeImportPlan, extractBackupSessions, planImport } from '../core/backup.js';
 import { formatDateTime } from '../core/format.js';
 import { getTodayIso } from '../core/model.js';
 import { getSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
 import { renderAmmoPresetsUI } from './ammo.js';
-import { showToast } from './dialogs.js';
+import { openConfirm, showToast } from './dialogs.js';
+import { markBackupDone, renderStorageStatus } from './storage.js';
 import { renderWeaponPresetsUI } from './editor.js';
 import { triggerBlobDownload } from './export.js';
 import { refreshSessionsFromDb } from './sessions.js';
@@ -19,6 +20,9 @@ export function renderBackupView() {
   document.getElementById('backupCountWeapons').textContent = String(store.customWeapons.length);
   document.getElementById('backupCountAmmo').textContent = String(store.customAmmo.length);
   document.getElementById('backupLastExport').textContent = store.lastBackupAt ? formatDateTime(store.lastBackupAt) : 'Noch keines';
+
+  document.getElementById('toggleAfterSaveOffer').checked = store.afterSaveOffer;
+  renderStorageStatus();
 
   const fsSupported = typeof window.showSaveFilePicker === 'function';
   document.getElementById('fsSyncCard').classList.toggle('hidden', !fsSupported);
@@ -38,10 +42,7 @@ export async function exportJsonBackup() {
   const blob = new Blob([jsonStr], { type: 'application/json' });
   const filename = `SchiessTagebuch_Backup_${getTodayIso()}.json`;
   triggerBlobDownload(blob, filename);
-
-  store.lastBackupAt = new Date().toISOString();
-  await dbSetMeta('lastBackupAt', store.lastBackupAt);
-  renderBackupView();
+  await markBackupDone();
   showToast(`Backup gespeichert: ${filename}`);
 }
 
@@ -61,45 +62,62 @@ export async function linkLocalBackupFile() {
 }
 
 export async function writeBackupToLinkedFile(silent = false) {
-  if (!store.backupFileHandle) return;
+  if (!store.backupFileHandle) return false;
   try {
     const writable = await store.backupFileHandle.createWritable();
     await writable.write(buildBackupJsonString());
     await writable.close();
-    store.lastBackupAt = new Date().toISOString();
-    await dbSetMeta('lastBackupAt', store.lastBackupAt);
+    await markBackupDone();
     if (!silent) showToast(`Synchronisiert: ${store.backupFileHandle.name}`);
+    return true;
   } catch (err) {
     console.warn('Direkt-Sync fehlgeschlagen:', err);
     if (!silent) showToast('Schreiben in verknüpfte Datei fehlgeschlagen.');
+    return false;
   }
 }
 
 export async function importJsonBackup(file) {
   if (!file) return;
+  let parsed;
   try {
-    const text = await file.text();
-    const parsed = JSON.parse(text);
-    const incomingSessions = extractBackupSessions(parsed);
-    if (!incomingSessions) {
-      showToast('Ungültiges Backup-Format.');
-      return;
-    }
+    parsed = JSON.parse(await file.text());
+  } catch (err) {
+    console.error('Import fehlgeschlagen:', err);
+    return showToast('Datei ist kein gültiges JSON-Backup.');
+  }
+  const incomingSessions = extractBackupSessions(parsed);
+  if (!incomingSessions) return showToast('Ungültiges Backup-Format.');
 
-    let importedCount = 0;
-    for (const raw of incomingSessions) {
-      const payload = normalizeImportedSession(raw);
-      if (!payload) continue;
-      await dbPutSession(payload);
-      importedCount += 1;
-    }
+  const { toWrite, stats } = planImport(store.sessions, incomingSessions);
+  const newWeapons = Array.isArray(parsed.customWeapons) ? parsed.customWeapons.filter(w =>
+    w && typeof w.name === 'string' && w.name.trim() &&
+    !store.customWeapons.some(c => c.name.toLowerCase() === w.name.trim().toLowerCase())).length : 0;
+  const ammoNames = new Set(store.customAmmo.map(a => a.name.toLowerCase()));
+  const newAmmo = sanitizeAmmoList(parsed.customAmmo).filter(r => !ammoNames.has(r.name.toLowerCase())).length;
+
+  const extras = [newWeapons ? `${newWeapons} Waffen` : '', newAmmo ? `${newAmmo} Munitions-Datensätze` : ''].filter(Boolean).join(', ');
+  if (!toWrite.length && !newWeapons && !newAmmo) {
+    return showToast(`Nichts Neues im Backup (${describeImportPlan(stats)}).`);
+  }
+  openConfirm(
+    'Backup importieren?',
+    `Einträge: ${describeImportPlan(stats)}.${extras ? ` Zusätzlich: ${extras}.` : ''} Vorhandene Einträge werden nur durch neuere Stände ersetzt, nichts wird gelöscht.`,
+    () => { applyImport(parsed, toWrite, stats); }
+  );
+}
+
+async function applyImport(parsed, toWrite, stats) {
+  try {
+    if (toWrite.length) await dbPutSessions(toWrite); // alles oder nichts
 
     if (Array.isArray(parsed.customWeapons)) {
       const existingNames = new Set(store.customWeapons.map(w => w.name.toLowerCase()));
       parsed.customWeapons.forEach(w => {
-        if (w && w.name && !existingNames.has(w.name.toLowerCase())) {
-          store.customWeapons.push({ name: w.name, icon: w.icon || 'pistol' });
-          existingNames.add(w.name.toLowerCase());
+        const name = w && typeof w.name === 'string' ? w.name.trim().slice(0, 120) : '';
+        if (name && !existingNames.has(name.toLowerCase())) {
+          store.customWeapons.push({ name, icon: ['pistol', 'ar', 'precision'].includes(w.icon) ? w.icon : 'pistol' });
+          existingNames.add(name.toLowerCase());
         }
       });
       await dbSetMeta('customWeapons', store.customWeapons);
@@ -123,10 +141,10 @@ export async function importJsonBackup(file) {
     await refreshSessionsFromDb();
     renderWeaponPresetsUI();
     renderAmmoPresetsUI();
-    showToast(`${importedCount} Einträge erfolgreich importiert${importedAmmoCount > 0 ? ` • ${importedAmmoCount} Munitions-Datensätze` : ''}`);
+    showToast(`Import: ${stats.added} neu, ${stats.updated} aktualisiert${importedAmmoCount > 0 ? ` • ${importedAmmoCount} Munitions-Datensätze` : ''}`);
   } catch (err) {
     console.error('Import fehlgeschlagen:', err);
-    showToast('JSON-Import fehlgeschlagen.');
+    showToast('Import fehlgeschlagen – es wurde nichts geändert.');
   }
 }
 

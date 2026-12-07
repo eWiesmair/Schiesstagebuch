@@ -118,22 +118,40 @@ Aufwand und hebt „alles bleibt lokal“ auf – sinnvoll erst, wenn Ebene 1–
 
 ---
 
-## 5. Umsetzungsplan
+## 5. Umsetzungsplan & Stand
 
-| Stufe | Inhalt | Aufwand | Nutzen |
-|---|---|---|---|
-| 1 | `persist()` + Statusanzeige + Speicherort („GitHub-Seite“ / „lokale Datei“) + Backup-Erinnerung | klein | sehr hoch |
-| 2 | Einstellung „Nach dem Speichern“ (Backup anbieten/teilen, verknüpfte Datei, Download, PNG) | klein–mittel | hoch |
-| 3 | Import mit Zusammenführen, Vorschau, Transaktion, Validierung | mittel | hoch |
-| 4 | Papierkorb + Schnappschuss vor Import/„Alles löschen“ | mittel | mittel |
-| 5 | Verknüpfte Datei dauerhaft merken (Desktop) | klein | mittel |
-| 6 | Installierbare App (Manifest + Offline-Cache) für die GitHub-Seite | mittel | hoch (iOS) |
-| 7 | Optional: echte Cloud-Synchronisierung | groß | situativ |
+| Stufe | Inhalt | Stand |
+|---|---|---|
+| 1 | `persist()` + Statusanzeige + Speicherort („GitHub-Seite“ / „lokale Datei“ + Browser) + Backup-Erinnerung | ✅ umgesetzt |
+| 2 | Nach dem Speichern: **Backup sichern** (Handy: Teilen-Menü, PC: Download) **und Grafik teilen** anbieten; abschaltbar | ✅ umgesetzt |
+| 3 | Import mit Zusammenführen, Vorschau, einer Transaktion und Validierung | ✅ umgesetzt |
+| 4 | Papierkorb + Schnappschuss vor Import/„Alles löschen“ | offen |
+| 5 | Verknüpfte Datei dauerhaft merken (Desktop) | offen |
+| 6 | Installierbare App (Manifest + Offline-Cache) für die GitHub-Seite | ✅ umgesetzt |
+| 7 | Optional: echte Cloud-Synchronisierung | offen |
 
 ---
 
-## 6. Offene Entscheidungen
+## 6. Entscheidungen
 
-1. **Hauptadresse:** GitHub-Seite als „das“ Tagebuch, lokale Datei nur als Notfall? (empfohlen)
-2. **Standard nach dem Speichern** am Handy: „Backup anbieten“ oder zusätzlich „Grafik teilen“?
-3. **Erinnerungs-Schwelle:** 14 Tage / 5 Einträge – passt das?
+1. **Hauptadressen:** Android → lokale Datei, iPhone → GitHub-Seite als installierte App (siehe 7).
+2. **Nach dem Speichern:** Backup **und** Grafik anbieten (Standard: an, abschaltbar unter „Daten“).
+3. **Beispieldaten:** komplett entfernt – jeder beginnt mit einem leeren Tagebuch.
+
+---
+
+## 7. Gerätehinweise
+
+**iPhone/iPad (Safari):** Eine lokale HTML-Datei aus der Dateien-App öffnet iOS nur als Vorschau – ohne
+dauerhaften Speicher. Deshalb die GitHub-Seite öffnen und **Teilen → „Zum Home-Bildschirm“** wählen.
+Danach startet die App vom Home-Bildschirm, funktioniert **offline** (Offline-Cache) und Safari löscht die
+Daten nicht nach 7 Tagen. Einmal online öffnen, damit der Offline-Cache geladen wird.
+
+**Android (lokale Datei):** Funktioniert je nach Browser/Dateimanager, ist aber weniger verlässlich als die
+installierte Webseite (Chrome kann lokale Dateien über eine wechselnde `content://`-Adresse öffnen – dann
+erscheint jedes Mal ein leeres Tagebuch). Test: Eintrag speichern, Browser komplett schließen, Datei erneut
+öffnen – ist der Eintrag noch da, passt es. Alternativ auch hier die GitHub-Seite über Chrome-Menü →
+„App installieren“ nutzen.
+
+**Abgleich zwischen den Geräten:** Nach dem Speichern „Backup sichern“ → z. B. in Google Drive/iCloud Drive
+ablegen → am anderen Gerät „JSON importieren“. Der Import führt zusammen, nichts geht verloren.

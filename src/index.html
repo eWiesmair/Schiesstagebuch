@@ -6,6 +6,18 @@
   <title>Schießtagebuch & Grafik-Generator</title>
 
   <meta name="theme-color" content="#0D0F13" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Schießtagebuch" />
+  <script>
+    // App-Installation (Manifest, Icon) nur auf der Webseite – als lokale Datei nicht nötig.
+    if (location.protocol === 'https:' || location.protocol === 'http:') {
+      [['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'icons/apple-touch-icon.png']].forEach(function (l) {
+        var el = document.createElement('link'); el.rel = l[0]; el.href = l[1]; document.head.appendChild(el);
+      });
+    }
+  </script>
   <!-- CSS (Tailwind, Schriften) wird beim Build eingebettet: keine Internetverbindung nötig -->
   <style>/* @inline-css */</style>
 </head>
@@ -85,6 +97,15 @@
         </button>
       </nav>
     </header>
+
+    <!-- Backup-Erinnerung (erscheint nur, wenn ein Backup fällig ist) -->
+    <div id="backupReminder" class="hidden mb-3 rounded-2xl bg-amber-500/10 border border-amber-500/35 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <p id="backupReminderText" class="text-xs sm:text-sm text-amber-200 min-w-0"></p>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnReminderBackup" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition active:scale-95">Jetzt sichern</button>
+        <button id="btnReminderLater" type="button" class="px-2.5 py-1.5 rounded-xl text-amber-200/80 hover:text-amber-100 text-xs font-semibold transition">Später</button>
+      </div>
+    </div>
 
     <!-- =================================================================== -->
     <!-- ANSICHT 1: ERFASSEN & GRAFIK-GENERATOR                              -->
@@ -765,7 +786,6 @@
         </div>
         <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
           <button id="btnEmptyNewSession" type="button" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs sm:text-sm transition">Neues Training erfassen</button>
-          <button id="btnEmptyLoadSamples" type="button" class="px-4 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-200 font-semibold text-xs sm:text-sm transition">Beispieldaten anlegen</button>
         </div>
       </div>
     </main>
@@ -939,6 +959,24 @@
             </div>
           </div>
 
+          <!-- Speicherort & Schutz -->
+          <div class="p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-2.5 text-xs">
+            <div class="flex items-start justify-between gap-3">
+              <span class="text-slate-400">Speicherort</span>
+              <span id="storageLocation" class="font-semibold text-slate-100 text-right">–</span>
+            </div>
+            <p id="storageLocationDetail" class="text-[11px] text-slate-500 -mt-1"></p>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-slate-400">Vor automatischem Löschen geschützt</span>
+              <span id="storagePersisted" class="font-semibold text-slate-300">–</span>
+            </div>
+            <p id="storagePersistHint" class="hidden text-[11px] text-amber-300"></p>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-slate-400">Belegter Speicher</span>
+              <span id="storageUsage" class="font-semibold text-slate-300">–</span>
+            </div>
+          </div>
+
           <!-- Direkte Datei-Synchronisierung (Desktop Chrome/Edge File System Access API) -->
           <div id="fsSyncCard" class="p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
@@ -960,6 +998,19 @@
             <p class="text-xs text-slate-400 mt-0.5">Sichere dein Tagebuch regelmäßig oder übertrage es zwischen Smartphone und PC.</p>
           </div>
 
+          <!-- Nach dem Speichern -->
+          <label class="flex items-center justify-between gap-3 cursor-pointer select-none p-3 rounded-xl bg-tactical-950 border border-white/10">
+            <div>
+              <div class="text-sm font-semibold text-slate-100">Nach dem Speichern Backup & Grafik anbieten</div>
+              <div class="text-[11px] text-slate-400">Zeigt nach „Im Tagebuch speichern“ Knöpfe zum Sichern (Teilen-Menü: iCloud, Google Drive, Mail …) und zum Teilen der Grafik</div>
+            </div>
+            <div class="relative shrink-0">
+                <input id="toggleAfterSaveOffer" type="checkbox" class="sr-only peer" />
+                <div class="w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></div>
+                <div class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></div>
+              </div>
+          </label>
+
           <!-- JSON Export / Import -->
           <div class="space-y-2">
             <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Vollständiges Tagebuch (JSON)</div>
@@ -979,7 +1030,7 @@
                 <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
               </label>
             </div>
-            <p class="text-[11px] text-slate-400">Beim Import werden neue Einträge sicher ergänzt und bestehende IDs aktualisiert (keine Duplikate).</p>
+            <p class="text-[11px] text-slate-400">Der Import führt zusammen: neue Einträge werden ergänzt, vorhandene nur durch neuere Stände ersetzt – nichts wird gelöscht. Vorher siehst du eine Vorschau.</p>
           </div>
 
           <!-- CSV Export -->
@@ -995,9 +1046,8 @@
             </button>
           </div>
 
-          <!-- Testdaten & Reset -->
-          <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
-            <button id="btnSeedSamples" type="button" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs font-semibold text-slate-200 transition active:scale-95">+ Beispiel-Trainings hinzufügen</button>
+          <!-- Reset -->
+          <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-end gap-2">
             <button id="btnWipeDatabase" type="button" class="px-3 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs font-semibold text-red-300 transition active:scale-95">Gesamtes Tagebuch leeren</button>
           </div>
         </div>
@@ -1032,6 +1082,26 @@
         <button id="btnConfirmCancel" type="button" class="py-2.5 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-sm font-semibold text-slate-200 transition">Abbrechen</button>
         <button id="btnConfirmOk" type="button" class="py-2.5 px-3 rounded-xl bg-red-500 hover:bg-red-400 text-sm font-bold text-white transition">Bestätigen</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ================= NACH DEM SPEICHERN ================= -->
+  <div id="afterSaveModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-md rounded-2xl bg-tactical-900 border border-gold-500/30 p-5 shadow-2xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-emerald-300 text-lg shrink-0">✓</div>
+        <div class="min-w-0">
+          <h2 id="afterSaveTitle" class="text-base font-bold text-white">Im Tagebuch gespeichert</h2>
+          <p id="afterSaveText" class="text-xs text-slate-400 mt-0.5">Jetzt noch sichern und teilen?</p>
+        </div>
+      </div>
+      <div class="grid gap-2">
+        <button id="btnAfterSaveBackup" type="button" class="py-3 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-sm transition active:scale-[0.98]">Backup sichern (JSON)</button>
+        <button id="btnAfterSaveShare" type="button" class="py-3 px-4 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-sm transition active:scale-[0.98]">Grafik teilen / speichern (PNG)</button>
+        <button id="btnAfterSaveReport" type="button" class="hidden py-3 px-4 rounded-xl bg-gold-500/10 hover:bg-gold-500/20 border border-gold-500/35 text-gold-300 font-semibold text-sm transition active:scale-[0.98]">Bewerbsbericht (PNG)</button>
+        <button id="btnAfterSaveClose" type="button" class="py-2.5 px-4 rounded-xl text-slate-400 hover:text-white text-sm font-semibold transition">Fertig</button>
+      </div>
+      <p class="text-[11px] text-slate-500">Abschaltbar unter „Daten“ → „Nach dem Speichern Backup & Grafik anbieten“.</p>
     </div>
   </div>
 

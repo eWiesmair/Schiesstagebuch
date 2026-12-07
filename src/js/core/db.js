@@ -51,6 +51,19 @@ export function dbPutSession(session) {
   });
 }
 
+// Mehrere Einträge in EINER Transaktion: entweder alle oder keiner.
+export function dbPutSessions(sessions) {
+  return new Promise((resolve, reject) => {
+    if (!db) return reject(new Error('Datenbank nicht offen'));
+    const tx = db.transaction(STORE_SESSIONS, 'readwrite');
+    const store = tx.objectStore(STORE_SESSIONS);
+    sessions.forEach(s => store.put(s));
+    tx.oncomplete = () => resolve(sessions.length);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('Import abgebrochen'));
+  });
+}
+
 export function dbDeleteSession(id) {
   return new Promise((resolve, reject) => {
     if (!db) return reject(new Error('Datenbank nicht offen'));

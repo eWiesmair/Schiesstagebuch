@@ -1,0 +1,17 @@
+{
+  "name": "Schießtagebuch",
+  "short_name": "Schießtagebuch",
+  "description": "Schießtrainings und Bewerbe erfassen, auswerten und als Grafik teilen – funktioniert offline.",
+  "lang": "de",
+  "start_url": "./Schiesstagebuch.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0D0F13",
+  "theme_color": "#0D0F13",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

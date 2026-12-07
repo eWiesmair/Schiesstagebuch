@@ -19,3 +19,18 @@ describe('Schiesstagebuch.html (Build-Ergebnis)', () => {
     expect(html).not.toContain('@inline-js');
   });
 });
+
+describe('Offline-Cache für die GitHub-Seite', () => {
+  const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  const manifest = JSON.parse(fs.readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
+
+  it('enthält eine Version und alle App-Dateien', () => {
+    expect(sw).toMatch(/const VERSION = '[0-9a-f]{12}';/);
+    for (const f of ['./Schiesstagebuch.html', './index.html', './manifest.webmanifest']) expect(sw).toContain(`'${f}'`);
+  });
+
+  it('verweist auf existierende Icons', () => {
+    expect(manifest.start_url).toBe('./Schiesstagebuch.html');
+    for (const icon of manifest.icons) expect(fs.existsSync(new URL(`../${icon.src}`, import.meta.url))).toBe(true);
+  });
+});
