@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import { describeImportPlan, planImport } from '../src/js/core/backup.js';
+import { cloneSessionToEditor, createNewEditorState } from '../src/js/core/model.js';
+import { toStoredSession } from '../src/js/core/session.js';
+import { describeStorageLocation, detectBrowser, getBackupReminder } from '../src/js/core/storage.js';
+
+const stored = (id, updatedAt, extra = {}) =>
+  toStoredSession(createNewEditorState({ weaponName: 'W', ...extra }), { id, createdAt: '2026-01-01T00:00:00.000Z', updatedAt });
+
+describe('Speicherort', () => {
+  it('unterscheidet lokale Datei, GitHub-Seite und andere Adressen', () => {
+    expect(describeStorageLocation({ protocol: 'file:', hostname: '' }).kind).toBe('file');
+    expect(describeStorageLocation({ protocol: 'https:', hostname: 'ewiesmair.github.io' }).kind).toBe('github');
+    expect(describeStorageLocation({ protocol: 'http:', hostname: 'localhost' })).toMatchObject({ kind: 'web', label: 'localhost' });
+  });
+
+  it('erkennt gängige Browser', () => {
+    const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+    const android = 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36';
+    expect(detectBrowser(iphone)).toBe('Safari');
+    expect(detectBrowser(android)).toBe('Chrome');
+    expect(detectBrowser('… SamsungBrowser/26.0 Chrome/122 …')).toBe('Samsung Internet');
+  });
+});
+
+describe('Backup-Erinnerung', () => {
+  const now = new Date('2026-12-07T12:00:00Z');
+  it('ist ohne Einträge nie fällig', () => {
+    expect(getBackupReminder(null, [], now).due).toBe(false);
+  });
+
+  it('erinnert, wenn noch nie gesichert wurde', () => {
+    const r = getBackupReminder(null, [stored('a', '2026-12-01T00:00:00Z')], now);
+    expect(r.due).toBe(true);
+    expect(r.reason).toContain('Noch kein Backup');
+  });
+
+  it('erinnert nach 14 Tagen nur bei ungesicherten Änderungen', () => {
+    const sessions = [stored('a', '2026-11-01T00:00:00Z')];
+    expect(getBackupReminder('2026-11-02T00:00:00Z', sessions, now).due).toBe(false);
+    sessions.push(stored('b', '2026-11-10T00:00:00Z'));
+    const r = getBackupReminder('2026-11-02T00:00:00Z', sessions, now);
+    expect(r).toMatchObject({ due: true, unsaved: 1, daysSince: 35 });
+  });
+
+  it('erinnert ab 5 ungesicherten Einträgen sofort', () => {
+    const sessions = ['a', 'b', 'c', 'd', 'e'].map(id => stored(id, '2026-12-06T00:00:00Z'));
+    expect(getBackupReminder('2026-12-05T00:00:00Z', sessions, now)).toMatchObject({ due: true, unsaved: 5 });
+    expect(getBackupReminder('2026-12-05T00:00:00Z', sessions.slice(0, 4), now).due).toBe(false);
+  });
+});
+
+describe('Import mit Zusammenführen', () => {
+  const existing = [stored('a', '2026-11-01T00:00:00.000Z'), stored('b', '2026-11-05T00:00:00.000Z'), stored('c', '2026-11-05T00:00:00.000Z')];
+
+  it('ergänzt neue, aktualisiert neuere und behält neuere vorhandene Stände', () => {
+    const incoming = [
+      stored('a', '2026-11-03T00:00:00.000Z', { notes: 'neuer' }), // neuer -> aktualisieren
+      stored('b', '2026-11-01T00:00:00.000Z', { notes: 'älter' }), // älter -> überspringen
+      stored('c', '2026-11-05T00:00:00.000Z'),                     // gleich -> unverändert
+      stored('d', '2026-11-06T00:00:00.000Z'),                     // neu
+      'kaputt', null
+    ];
+    const { toWrite, stats } = planImport(existing, incoming);
+    expect(stats).toEqual({ added: 1, updated: 1, unchanged: 1, skippedOlder: 1, invalid: 2 });
+    expect(toWrite.map(s => s.id).sort()).toEqual(['a', 'd']);
+    expect(toWrite.find(s => s.id === 'a').notes).toBe('neuer');
+    expect(describeImportPlan(stats)).toBe('1 neu • 1 aktualisiert • 1 unverändert • 1 übersprungen (älter als vorhanden) • 2 ungültig');
+  });
+
+  it('nimmt bei doppelten Einträgen in der Datei den neuesten Stand', () => {
+    const { toWrite, stats } = planImport([], [
+      stored('x', '2026-11-02T00:00:00.000Z', { notes: 'neu' }), stored('x', '2026-11-01T00:00:00.000Z', { notes: 'alt' })
+    ]);
+    expect(toWrite).toHaveLength(1);
+    expect(toWrite[0].notes).toBe('neu');
+    expect(stats).toMatchObject({ added: 1, skippedOlder: 1 });
+  });
+
+  it('bereinigt manipulierte Felder', () => {
+    const { toWrite } = planImport([], [{
+      id: 'x"><img src=x onerror=alert(1)>', weaponName: 42, date: '<script>', weaponIcon: 'evil', targetType: '?',
+      notes: { a: 1 }, updatedAt: 'kein Datum'
+    }], '2026-12-07T00:00:00.000Z');
+    const s = toWrite[0];
+    expect(typeof s.weaponName).toBe('string');
+    expect(s.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(s.weaponIcon).toBe('pistol');
+    expect(s.targetType).toBe('target');
+    expect(typeof s.notes).toBe('string');
+    expect(s.updatedAt).toBe('2026-12-07T00:00:00.000Z');
+    expect(cloneSessionToEditor(s).id).toBe(s.id);
+  });
+});

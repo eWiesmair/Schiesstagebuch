@@ -1,0 +1,160 @@
+// Daten-Ansicht: JSON-Backup, Import, CSV, Direkt-Synchronisierung.
+import { createAmmoId, sanitizeAmmoList } from '../core/ammo.js';
+import { dbPutSessions, dbSetMeta } from '../core/db.js';
+import { buildBackupObject, buildCsv, describeImportPlan, extractBackupSessions, planImport } from '../core/backup.js';
+import { formatDateTime } from '../core/format.js';
+import { getTodayIso } from '../core/model.js';
+import { getSessionSummary } from '../core/session.js';
+import { store } from '../store.js';
+import { renderAmmoPresetsUI } from './ammo.js';
+import { openConfirm, showToast } from './dialogs.js';
+import { markBackupDone, renderStorageStatus } from './storage.js';
+import { renderWeaponPresetsUI } from './editor.js';
+import { triggerBlobDownload } from './export.js';
+import { refreshSessionsFromDb } from './sessions.js';
+
+export function renderBackupView() {
+  const totalShots = store.sessions.reduce((acc, s) => acc + getSessionSummary(s).totalShots, 0);
+  document.getElementById('backupCountSessions').textContent = String(store.sessions.length);
+  document.getElementById('backupCountShots').textContent = String(totalShots);
+  document.getElementById('backupCountWeapons').textContent = String(store.customWeapons.length);
+  document.getElementById('backupCountAmmo').textContent = String(store.customAmmo.length);
+  document.getElementById('backupLastExport').textContent = store.lastBackupAt ? formatDateTime(store.lastBackupAt) : 'Noch keines';
+
+  document.getElementById('toggleAfterSaveOffer').checked = store.afterSaveOffer;
+  renderStorageStatus();
+
+  const fsSupported = typeof window.showSaveFilePicker === 'function';
+  document.getElementById('fsSyncCard').classList.toggle('hidden', !fsSupported);
+  if (store.backupFileHandle) {
+    document.getElementById('fsSyncBadge').textContent = `Verknüpft: ${store.backupFileHandle.name}`;
+    document.getElementById('fsSyncBadge').className = 'text-[11px] font-semibold text-emerald-400';
+    document.getElementById('btnSyncNowFile').classList.remove('hidden');
+  }
+}
+
+export function buildBackupJsonString() {
+  return JSON.stringify(buildBackupObject(store), null, 2);
+}
+
+export async function exportJsonBackup() {
+  const jsonStr = buildBackupJsonString();
+  const blob = new Blob([jsonStr], { type: 'application/json' });
+  const filename = `SchiessTagebuch_Backup_${getTodayIso()}.json`;
+  triggerBlobDownload(blob, filename);
+  await markBackupDone();
+  showToast(`Backup gespeichert: ${filename}`);
+}
+
+export async function linkLocalBackupFile() {
+  try {
+    store.backupFileHandle = await window.showSaveFilePicker({
+      suggestedName: 'SchiessTagebuch_Datenbank.json',
+      types: [{ description: 'JSON-Datenbank', accept: { 'application/json': ['.json'] } }]
+    });
+    await writeBackupToLinkedFile(false);
+    renderBackupView();
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    console.warn('Datei-Verknüpfung fehlgeschlagen:', err);
+    showToast('Datei konnte nicht verknüpft werden.');
+  }
+}
+
+export async function writeBackupToLinkedFile(silent = false) {
+  if (!store.backupFileHandle) return false;
+  try {
+    const writable = await store.backupFileHandle.createWritable();
+    await writable.write(buildBackupJsonString());
+    await writable.close();
+    await markBackupDone();
+    if (!silent) showToast(`Synchronisiert: ${store.backupFileHandle.name}`);
+    return true;
+  } catch (err) {
+    console.warn('Direkt-Sync fehlgeschlagen:', err);
+    if (!silent) showToast('Schreiben in verknüpfte Datei fehlgeschlagen.');
+    return false;
+  }
+}
+
+export async function importJsonBackup(file) {
+  if (!file) return;
+  let parsed;
+  try {
+    parsed = JSON.parse(await file.text());
+  } catch (err) {
+    console.error('Import fehlgeschlagen:', err);
+    return showToast('Datei ist kein gültiges JSON-Backup.');
+  }
+  const incomingSessions = extractBackupSessions(parsed);
+  if (!incomingSessions) return showToast('Ungültiges Backup-Format.');
+
+  const { toWrite, stats } = planImport(store.sessions, incomingSessions);
+  const newWeapons = Array.isArray(parsed.customWeapons) ? parsed.customWeapons.filter(w =>
+    w && typeof w.name === 'string' && w.name.trim() &&
+    !store.customWeapons.some(c => c.name.toLowerCase() === w.name.trim().toLowerCase())).length : 0;
+  const ammoNames = new Set(store.customAmmo.map(a => a.name.toLowerCase()));
+  const newAmmo = sanitizeAmmoList(parsed.customAmmo).filter(r => !ammoNames.has(r.name.toLowerCase())).length;
+
+  const extras = [newWeapons ? `${newWeapons} Waffen` : '', newAmmo ? `${newAmmo} Munitions-Datensätze` : ''].filter(Boolean).join(', ');
+  if (!toWrite.length && !newWeapons && !newAmmo) {
+    return showToast(`Nichts Neues im Backup (${describeImportPlan(stats)}).`);
+  }
+  openConfirm(
+    'Backup importieren?',
+    `Einträge: ${describeImportPlan(stats)}.${extras ? ` Zusätzlich: ${extras}.` : ''} Vorhandene Einträge werden nur durch neuere Stände ersetzt, nichts wird gelöscht.`,
+    () => { applyImport(parsed, toWrite, stats); }
+  );
+}
+
+async function applyImport(parsed, toWrite, stats) {
+  try {
+    if (toWrite.length) await dbPutSessions(toWrite); // alles oder nichts
+
+    if (Array.isArray(parsed.customWeapons)) {
+      const existingNames = new Set(store.customWeapons.map(w => w.name.toLowerCase()));
+      parsed.customWeapons.forEach(w => {
+        const name = w && typeof w.name === 'string' ? w.name.trim().slice(0, 120) : '';
+        if (name && !existingNames.has(name.toLowerCase())) {
+          store.customWeapons.push({ name, icon: ['pistol', 'ar', 'precision'].includes(w.icon) ? w.icon : 'pistol' });
+          existingNames.add(name.toLowerCase());
+        }
+      });
+      await dbSetMeta('customWeapons', store.customWeapons);
+    }
+
+    let importedAmmoCount = 0;
+    if (Array.isArray(parsed.customAmmo)) {
+      const existingNames = new Set(store.customAmmo.map(a => a.name.toLowerCase()));
+      const existingIds = new Set(store.customAmmo.map(a => a.id));
+      sanitizeAmmoList(parsed.customAmmo).forEach(rec => {
+        if (existingNames.has(rec.name.toLowerCase())) return;
+        if (existingIds.has(rec.id)) rec.id = createAmmoId();
+        store.customAmmo.push(rec);
+        existingNames.add(rec.name.toLowerCase());
+        existingIds.add(rec.id);
+        importedAmmoCount += 1;
+      });
+      await dbSetMeta('customAmmo', store.customAmmo);
+    }
+
+    await refreshSessionsFromDb();
+    renderWeaponPresetsUI();
+    renderAmmoPresetsUI();
+    showToast(`Import: ${stats.added} neu, ${stats.updated} aktualisiert${importedAmmoCount > 0 ? ` • ${importedAmmoCount} Munitions-Datensätze` : ''}`);
+  } catch (err) {
+    console.error('Import fehlgeschlagen:', err);
+    showToast('Import fehlgeschlagen – es wurde nichts geändert.');
+  }
+}
+
+export function exportCsv() {
+  if (store.sessions.length === 0) {
+    showToast('Keine Einträge für CSV-Export vorhanden.');
+    return;
+  }
+  const blob = new Blob([buildCsv(store.sessions)], { type: 'text/csv;charset=utf-8' });
+  const filename = `SchiessTagebuch_${getTodayIso()}.csv`;
+  triggerBlobDownload(blob, filename);
+  showToast(`CSV exportiert: ${filename}`);
+}

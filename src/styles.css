@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Dezente Scrollbars im Dark-Theme */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #0D0F13; }
+::-webkit-scrollbar-thumb { background: #2D3542; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #3E4859; }
