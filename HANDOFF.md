@@ -1,44 +1,42 @@
 # HANDOFF
-- **Datum:** 2026-12-07 | **Branch/Tag:** `ccr-f6156fba-xxupsn` (PR #5 und #6 in `main` gemergt, `main` = `24b8c11`) | **Status:** `stabil`
+- **Datum:** 2026-12-07 | **Branch/Tag:** `ccr-f6156fba-xxupsn` (PR #5–#9 in `main` gemergt, `main` = `a5dae20`) | **Status:** `stabil`
 
 ## Aktueller Stand
-- Single-File-App `Schiesstagebuch.html`, erzeugt aus `src/` via `npm run build`; Lint, 132 Tests, `npm run check` grün; CI grün.
-- Setup: Munition nur im Kaliber der gewählten Waffe (normalisiert, 9mm = 9×19); Waffenwechsel entfernt unpassende Stammdaten-Munition; ohne Waffe/Kaliber alle Munition.
-- Stammdaten: Waffen nach Waffenart gruppiert (auch Waffen-Select im Setup).
-- Protokoll-Tab entfernt inkl. Anschlag (`position`), Notizen (`notes`), Eintrags-Metadaten, CSV-Spalten.
-- Schießstände (Meta-Key `customRanges`, in JSON-Backup/Import):
-  - Felder: Name, Straße, PLZ, Ort, Land (Select: AT + Nachbarländer, Standard Österreich), Homepage, Telefon, E-Mail (untereinander, volle Breite).
-  - Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC; IPSC nur Info.
-  - Öffnungszeiten: Checkbox Mo–So + Von/Bis (`type="time"`), Felder erst nach Anhaken aktiv, Übernahme der Zeiten vom vorigen angehakten Tag, Prüfung Bis > Von, Hinweisfeld `openingNote`.
-  - Liste: Adresse, Distanzen, Öffnungszeiten zusammengefasst („Mo–Fr 09:00–18:00“), Links Navigation (Google-Maps-Route), Homepage, tel:, mailto:.
-- Setup „Art, Datum & Stand“: Stand-Select mit Adresse + „Route ↗“; Distanz-Chips = Meter-Distanzen des Stands, sonst Standard (10/15/25/50/100/200m).
+- Single-File-App `Schiesstagebuch.html`, erzeugt aus `src/` via `npm run build`; Lint, 139 Tests, `npm run check` grün; CI grün.
 - Navigation nur über Logo → Home („‹ Home · Bereich“); Home: Erfassen/Tagebuch groß, Stammdaten/Analyse/Daten kompakt.
-- Per Playwright (390×844, de-AT) verifiziert: Stand anlegen/bearbeiten, Fehlerfall Bis < Von, Liste, Chips im Setup; keine Konsolenfehler.
+- Erfassen: Statusleiste mit Icon-Aktionen Speichern (grün), PNG, Neu, Als Kopie, Löschen (Kopie/Löschen nur gespeichert); Strg+S; Tabs Treffer/Setup.
+- Setup: Munition nur im Kaliber der Waffe; Waffen nach Art gruppiert; Schießstand-Select mit Route; Distanz-Chips = Meter-Distanzen des Stands.
+- Tagebuch: Suche immer sichtbar; Filter + Sortierung einklappbar (Standard zu, Zähler aktiver Filter); kompakte Karten (3 Zeilen, keine Buttons).
+- Ansicht `entry` (aus Tagebuch und Analyse-Diagramm): schreibgeschützt, Grafik (Zoom), Eckdaten, Bewerbsbericht, Treffer je Runde (leere ausgeblendet); Icons Zurück, Bearbeiten, PNG, Als Vorlage, Löschen. Eigener Zustand `store.viewState`, Entwurf bleibt unberührt.
+- PNG/Zoom/Bewerbsbericht exportieren über `getExportTarget()` den gerade angezeigten Eintrag.
+- Schießstände: Land-Select (AT + Nachbarn, Standard AT), Telefon/E-Mail untereinander, Distanz-Checkboxen 25–300m + IPSC, Öffnungszeiten je Wochentag Von/Bis, Checkboxen „An Feiertagen geschlossen“/„Nur nach Voranmeldung“, Feld „Weitere Hinweise“.
+- Protokoll-Tab inkl. Anschlag/Notizen entfernt.
+- Per Playwright (390×844, 1400×900) verifiziert: Erfassen/Speichern, Tagebuch-Filter, Ansicht, PNG-Download, Zoom, Bearbeiten mit Warnung, Löschen aus Ansicht; keine Konsolenfehler.
 
 ## Relevante Dateien
-- `src/js/core/ranges.js`: `RANGE_DISTANCE_OPTIONS`, `RANGE_COUNTRIES`, `WEEKDAYS`, `sanitizeRange`, `sanitizeDistances`, `sanitizeCountry`, `normalizeTime`, `sanitizeOpeningHours`, `formatOpeningHours`, `getRangeMeterDistances`, `buildMapsRouteUrl`.
-- `src/js/ui/master.js`: `buildRangeFormControls` (Länder, Distanz-Checkboxen, Wochentag-Zeilen dynamisch), Formular lesen/füllen, Validierung, Listen-Details.
-- `src/js/ui/editor.js`: Stand-Select, Distanz-Chips über `getRangeMeterDistances`.
-- `src/index.html`: Formular-Container `rangeFormCountry` (select), `rangeFormDistances`, `rangeFormHours`, `rangeFormOpeningNote`.
-- `src/js/core/masterdata.js`: `groupWeaponsByType`, `sortAmmo`, `getAmmoForWeapon`.
-- `tests/ranges.test.js`: Länder, Distanzen, Uhrzeiten, Öffnungszeiten-Format; `tests/masterdata.test.js`: Waffengruppen, Munitionsfilter.
-- `README.md`: Funktionen aktualisiert.
+- `src/js/core/entry.js`: NEU – `summarizeEntry` (Listenkarte), `describeEntryDetails` (Eckdaten), `getScoringLabel`.
+- `src/js/ui/entryView.js`: NEU – `openEntryView`, `renderEntryView`, schreibgeschützte Trefferliste, `bindEntryEvents`, `entryCanvas`.
+- `src/js/ui/logbook.js`: Filter-Panel (`renderFilterPanel`, `toggleFilterPanel`), kompakte Karten.
+- `src/js/ui/export.js`: `getExportTarget()`; `dialogs.js` (Zoom) und Bewerbsbericht-Buttons nutzen es.
+- `src/js/ui/editor.js`: View `entry`, Statusleiste (`renderSessionStatusUI` setzt Titel statt Label).
+- `src/js/ui/sessions.js`: Löschen aus Ansicht → zurück zum Tagebuch.
+- `src/js/core/ranges.js`, `src/js/ui/master.js`: Schießstand-Modell und -Formular.
+- `src/js/store.js`: `viewEntryId`, `viewState`, `logbookFiltersOpen`, `customRanges`.
+- `tests/entry.test.js`, `tests/ranges.test.js`, `tests/masterdata.test.js`.
 
 ## Entscheidungen & verworfene Ansätze
-- Datenmodell Stand: `openingHours` = `{ mo: { from, to }, … }` nur geöffnete Tage, Zeiten optional; ein Zeitraum pro Tag (zwei Zeiträume verworfen).
-- Alte Freitext-Öffnungszeiten, Distanzen außerhalb der Auswahl verworfen; unbekanntes Land → Österreich (Datenverlust vom Nutzer freigegeben).
-- IPSC am Stand nur Info; Filterung der Wertungsmodi nach Stand verworfen.
-- Session speichert Stand nur als Namen (`location`), Zuordnung per Name (keine `rangeId`).
-- Länderliste „AT + Nachbarländer“ gewählt; D-A-CH und ganz Europa verworfen.
-- Formular-Steuerelemente aus Core-Konstanten generiert (eine Quelle für Werte).
-- Merges per Merge-Commit (wie bisherige PRs).
+- Ansicht als eigene View mit eigenem Zustand statt Read-only-Flag im Editor (Entwurf darf beim Ansehen nicht verloren gehen).
+- Aktionen aus der Liste in die Ansicht verlagert; „kompakt + kleine Icons in der Liste“ verworfen.
+- Statusleiste nur Icons (Titel/aria-label als Beschriftung); „Icon + Wort“ verworfen.
+- Ansicht zeigt Treffer je Runde; „nur Grafik + Eckdaten“ verworfen.
+- Stand in Session nur als Name (`location`); Öffnungszeiten ein Zeitraum pro Tag.
+- Merges per Merge-Commit; je Thema eigener PR.
 
 ## Offene Punkte & bekannte Bugs
-- Bestehende Schießstände müssen Öffnungszeiten/Distanzen/Land neu gepflegt werden.
-- Alte Einträge verlieren `notes`/`position` beim erneuten Speichern bzw. Import.
-- Escape schließt Schießstand-Formular nicht (nur Munitionsformular).
-- Uhrzeitfelder folgen der Systemsprache (englische Geräte zeigen AM/PM, Feld dann knapp).
+- Bestehende Schießstände müssen Öffnungszeiten/Distanzen/Land/Checkboxen neu gepflegt werden.
+- Escape schließt Schießstand-Formular nicht.
+- Uhrzeitfelder folgen Systemsprache (englisch: AM/PM, knapp).
 - Keine automatisierten UI-/E2E-Tests im Repo (Playwright nur manuell in Sitzung).
 
 ## Nächster Schritt
-- Auf GitHub Pages am Handy prüfen: Stand anlegen (Uhrzeit-Auswahl, Checkboxen), Route in Maps-App, Setup-Distanzen; bestehende Stände neu pflegen.
+- Auf GitHub Pages am Handy prüfen: Tagebuch (Filter, Karten), Ansicht, Icon-Leiste beim Erfassen, Schießstand-Formular.
