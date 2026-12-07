@@ -1,12 +1,17 @@
 // Einstiegspunkt: Datenbank öffnen, Zustand wiederherstellen, UI starten.
 import { sanitizeAmmoList } from './core/ammo.js';
-import { dbGetMeta, openDatabase } from './core/db.js';
+import { dbGetMeta, dbSetMeta, openDatabase } from './core/db.js';
+import {
+  applyProfileToState, DEFAULT_SCORING_PROFILES, deriveProfilesFromSessions, findProfileForState,
+  sanitizeScoringProfileList, sanitizeWeaponList
+} from './core/masterdata.js';
 import { cloneSessionToEditor, createNewEditorState } from './core/model.js';
 import { store } from './store.js';
 import { showToast } from './ui/dialogs.js';
 import { loadDraftFromLocal } from './ui/draft.js';
 import { renderAllEditorUI, renderTabsUI, switchView } from './ui/editor.js';
 import { bindEvents } from './ui/events.js';
+import { bindMasterEvents } from './ui/master.js';
 import { renderCanvas } from './ui/preview.js';
 import { bindStorageEvents, renderBackupReminder, requestPersistentStorage } from './ui/storage.js';
 import { adoptWeaponsFromSessions, migrateLegacyStorageIfNeeded, refreshSessionsFromDb } from './ui/sessions.js';
@@ -14,16 +19,23 @@ import { adoptWeaponsFromSessions, migrateLegacyStorageIfNeeded, refreshSessions
 export async function init() {
   bindEvents();
   bindStorageEvents();
+  bindMasterEvents();
 
   try {
     await openDatabase();
     await migrateLegacyStorageIfNeeded();
-    store.customWeapons = await dbGetMeta('customWeapons', []);
+    store.customWeapons = sanitizeWeaponList(await dbGetMeta('customWeapons', []));
     store.customAmmo = sanitizeAmmoList(await dbGetMeta('customAmmo', []));
     store.lastBackupAt = await dbGetMeta('lastBackupAt', null);
     store.afterSaveOffer = await dbGetMeta('afterSaveOffer', true);
     await refreshSessionsFromDb();
     await adoptWeaponsFromSessions();
+    store.customWeapons = sanitizeWeaponList(store.customWeapons);
+    await dbSetMeta('customWeapons', store.customWeapons); // vergibt IDs für ältere Waffen-Einträge
+    // Wertungsmodi: beim ersten Start Standard-Modi + Kombinationen aus bestehenden Einträgen
+    const savedProfiles = await dbGetMeta('scoringProfiles', null);
+    store.scoringProfiles = sanitizeScoringProfileList(savedProfiles || deriveProfilesFromSessions(DEFAULT_SCORING_PROFILES, store.sessions));
+    if (!savedProfiles) await dbSetMeta('scoringProfiles', store.scoringProfiles);
     await requestPersistentStorage();
     renderBackupReminder();
   } catch (err) {
@@ -48,7 +60,13 @@ export async function init() {
     store.isDirty = false;
   }
 
-  switchView('editor');
+  // Wertungsmodus der aktuellen Aktivität zuordnen (neue Aktivität: erster Modus)
+  if (!store.scoringProfiles.length) store.scoringProfiles = sanitizeScoringProfileList(DEFAULT_SCORING_PROFILES);
+  const profile = findProfileForState(store.scoringProfiles, store.state);
+  if (profile) store.state.scoringProfileId = profile.id;
+  else if (!store.state.id && !store.isDirty) applyProfileToState(store.state, store.scoringProfiles[0]);
+
+  switchView('home');
   renderTabsUI();
   renderAllEditorUI();
 

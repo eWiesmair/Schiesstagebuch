@@ -1,12 +1,11 @@
 // Speicherschutz, Speicherort, Backup-Erinnerung, Backup teilen und "Nach dem Speichern".
 import { dbSetMeta } from '../core/db.js';
-import { isCompetition } from '../core/competition.js';
 import { getTodayIso } from '../core/model.js';
 import { describeStorageLocation, detectBrowser, getBackupReminder } from '../core/storage.js';
 import { store } from '../store.js';
 import { buildBackupJsonString, renderBackupView } from './backup.js';
 import { showToast } from './dialogs.js';
-import { exportCompetitionReport, sharePng, triggerBlobDownload } from './export.js';
+import { openPngModal, triggerBlobDownload } from './export.js';
 
 // Browser bitten, die Daten nicht von selbst zu löschen (Safari: 7-Tage-Regel, Android: Speicherknappheit).
 export async function requestPersistentStorage() {
@@ -99,11 +98,9 @@ export async function setAfterSaveOffer(enabled) {
 
 export function openAfterSaveSheet(linkedFileWritten) {
   if (!store.afterSaveOffer) return false;
-  const comp = isCompetition(store.state);
   document.getElementById('afterSaveText').textContent = linkedFileWritten
-    ? 'In die verknüpfte Backup-Datei geschrieben. Grafik teilen?'
-    : 'Jetzt noch ein Backup sichern und die Grafik teilen?';
-  document.getElementById('btnAfterSaveReport').classList.toggle('hidden', !comp);
+    ? 'In die verknüpfte Backup-Datei geschrieben. PNG erstellen?'
+    : 'Jetzt noch Backup sichern und PNG erstellen?';
   document.getElementById('afterSaveModal').classList.remove('hidden');
   return true;
 }
@@ -120,8 +117,10 @@ export function bindStorageEvents() {
   });
   document.getElementById('toggleAfterSaveOffer').addEventListener('change', (e) => setAfterSaveOffer(e.target.checked));
   document.getElementById('btnAfterSaveBackup').addEventListener('click', shareOrDownloadBackup);
-  document.getElementById('btnAfterSaveShare').addEventListener('click', sharePng);
-  document.getElementById('btnAfterSaveReport').addEventListener('click', () => exportCompetitionReport());
+  document.getElementById('btnAfterSavePng').addEventListener('click', () => {
+    closeAfterSaveSheet();
+    openPngModal();
+  });
   document.getElementById('btnAfterSaveClose').addEventListener('click', closeAfterSaveSheet);
   document.getElementById('afterSaveModal').addEventListener('click', (e) => {
     if (e.target.id === 'afterSaveModal') closeAfterSaveSheet();

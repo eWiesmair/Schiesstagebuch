@@ -20,22 +20,20 @@ Details und geplante Verbesserungen: [docs/Speicherkonzept.md](docs/Speicherkonz
 
 ## Funktionen
 
-- **Treffer erfassen:** frei wählbarer Ablauf (1–20 Runden × 1–20 Schuss, z. B. 10 × 5 oder 4 × 3),
-  Ringwertung mit wählbarem Höchstwert (0–10, 0–11, 0–5 … inkl. X) oder IPSC (A/C/D/M, Minor/Major),
-  Touch-Tastenfeld und Tastatursteuerung (0–9, T = 10, E = 11, X)
-- **Training oder Bewerb:** Art des Eintrags wählbar, in Grafik, Tagebuch, Filtern und CSV sichtbar
-- **Bewerbsdaten:** Name und Platzierung (Platz x von y) erscheinen in der Grafik; der Bewerbsbericht
-  („wie ist es gelaufen?“) lässt sich als eigenes PNG im gleichen Design exportieren
-- **Grafik-Generator:** Live-Vorschau und PNG-Export/Teilen mit Waffe, Distanz, Datum, Waffen- und Zieltyp-Icon
-- **Eigene Waffen:** keine vorgegebene Liste – jeder legt seine Waffen selbst an (Start komplett leer)
-- **Munitions-Datensätze:** Hersteller, Kaliber, Geschosstyp, Gewicht (gr) und Bemerkung einmal anlegen und
-  wiederverwenden; passende Munition zum Kaliber der Waffe wird zuerst angezeigt
-- **Tagebuch:** Suche, Filter, Sortierung, Laden älterer Trainings, Vorlage für neues Training
-- **Statistik:** Kennzahlen, Leistungsverlauf (Leistung %, Gesamt, Ø/Schuss) mit Trendlinie,
+Beim Start erscheint ein **Home-Screen** mit vier Bereichen:
+
+- **Aktivität** – Training oder Bewerb erfassen (*Erfassen*) und alle Einträge ansehen (*Tagebuch*)
+  - Setup: Art (Training/Bewerb), Datum, Distanz, Waffe, Wertungsmodus, Runden × Schuss und Höchstwert
+    (Standard 10 × 5, Wertung 0–10)
+  - Bewerb: Name und Platzierung erscheinen in der Grafik; der Bewerbsbericht ist ein eigenes PNG
+  - Treffer per Touch-Tastenfeld oder Tastatur (0–9, T = 10, E = 11, X)
+  - **Aktivität speichern** und **PNG erstellen** (Ergebnis-Grafik bzw. Bewerbsbericht teilen oder speichern)
+- **Stammdaten** – Waffen (Name, Kaliber, Waffenart → Waffen-Icon), Munition und Wertungsmodi
+  (Ringe/Punkte oder IPSC Minor/Major, Zielscheiben-Icon, Darstellung). In der Aktivität wird nur noch ausgewählt.
+- **Analyse** – Kennzahlen, Leistungsverlauf (Leistung %, Gesamt, Ø/Schuss) mit Trendlinie,
   Einschätzung „besser / gleichbleibend / schlechter“ und Schussbelastung je Waffe
-- **Daten:** JSON-Backup (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau, CSV-Export,
-  Backup-Erinnerung, Speicherort-/Schutzanzeige, Angebot „Backup & Grafik“ nach dem Speichern,
-  optionale Direkt-Synchronisierung in eine lokale Datei (Desktop)
+- **Daten** – JSON-Backup (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau, CSV-Export,
+  Backup-Erinnerung, Speicherort-/Schutzanzeige, optionale Direkt-Synchronisierung (Desktop)
 
 ## Offline & Abhängigkeiten
 
@@ -72,6 +70,7 @@ src/
       constants.js    Presets, Farben, Wertungstabellen, Grenzen für Runden/Schuss
       scoring.js      Höchstwert, Farben, Einheiten, Training/Bewerb
       competition.js  Bewerbsname, Platzierung, Bericht, Textumbruch
+      masterdata.js   Stammdaten: Waffen & Wertungsmodi (bestimmen die Icons)
       trend.js        Trendlinie & Einschätzung besser/gleich/schlechter
       storage.js      Speicherort, Browser, Backup-Erinnerung
       model.js        Datenmodell eines Trainings
@@ -82,7 +81,7 @@ src/
       format.js       Datums-/Zahlenformat, Escaping, Dateinamen
       canvas.js       Zeichnen der 1920×1080-Grafik
       db.js           IndexedDB
-    ui/               Ansichten und Bedienung (Editor, Tagebuch, Statistik, Daten …)
+    ui/               Ansichten: Home, Aktivität (Editor/Tagebuch), Stammdaten, Analyse, Daten
 scripts/build.mjs     bündelt alles in eine Datei (esbuild + Tailwind CLI + Base64-Schriften) und erzeugt sw.js
 src/sw.template.js    Offline-Cache für die GitHub-Seite (Version = Prüfsumme der App)
 manifest.webmanifest, icons/   App-Installation (nur Webseite)

@@ -7,6 +7,9 @@ export const store = {
   sessions: [],             // Alle aus IndexedDB geladenen Einträge
   customWeapons: [],        // In IndexedDB Meta gespeichert
   customAmmo: [],           // Munitions-Datensätze, in IndexedDB Meta gespeichert
+  scoringProfiles: [],      // Wertungsmodi (Stammdaten)
+  weaponEditId: null,       // Stammdaten: bearbeitete Waffe (null = neu)
+  profileEditId: null,      // Stammdaten: bearbeiteter Wertungsmodus (null = neu)
   ammoEditId: null,         // null = Formular für neuen Datensatz, sonst ID des bearbeiteten
   ammoOthersExpanded: false, // "Andere Kaliber" aufgeklappt?
   lastBackupAt: null,
@@ -16,7 +19,7 @@ export const store = {
   afterSaveOffer: true,     // Nach dem Speichern Backup & Grafik anbieten
   reminderDismissed: false, // Backup-Erinnerung bis zum nächsten Start ausgeblendet
 
-  activeView: 'editor',     // 'editor' | 'logbook' | 'stats' | 'backup'
+  activeView: 'home',       // 'home' | 'editor' | 'logbook' | 'master' | 'stats' | 'backup'
   activeTab: 'hits',        // 'hits' | 'setup' | 'details'
   activeRound: 0,
   activeShot: 0,

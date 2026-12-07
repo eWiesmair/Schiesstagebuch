@@ -13,7 +13,7 @@ import { openConfirm, showToast } from './dialogs.js';
 import { pickDiscipline } from './discipline.js';
 import { saveDraftToLocal } from './draft.js';
 import { openAfterSaveSheet, renderBackupReminder } from './storage.js';
-import { renderAllEditorUI, renderDatalists, renderDetailsUI, renderQuickSessionSelect, renderSessionStatusUI, renderTabsUI, switchView, updateGlobalCounters } from './editor.js';
+import { renderAllEditorUI, renderDatalists, renderDetailsUI, renderSessionStatusUI, renderTabsUI, switchView, updateGlobalCounters } from './editor.js';
 import { renderLogbookView } from './logbook.js';
 import { renderStatsView } from './statsView.js';
 
@@ -58,7 +58,6 @@ export async function refreshSessionsFromDb() {
   });
   updateGlobalCounters();
   renderBackupReminder();
-  renderQuickSessionSelect();
   renderDatalists();
   if (store.activeView === 'logbook') renderLogbookView();
   if (store.activeView === 'stats') renderStatsView();

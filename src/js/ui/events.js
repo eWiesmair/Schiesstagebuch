@@ -1,36 +1,30 @@
 // Verknüpft alle Bedienelemente mit ihren Aktionen.
-import { dbClearSessions, dbSetMeta } from '../core/db.js';
+import { dbClearSessions } from '../core/db.js';
 import { createEmptyRounds, createNewEditorState, getTodayIso } from '../core/model.js';
 import { getRingMax, getRoundsCount, getShotsPerRound } from '../core/scoring.js';
 import { store } from '../store.js';
-import { closeAmmoForm, isAmmoFormOpen, openAmmoForm, renderAmmoPresetsUI, saveAmmoForm, selectAmmoPreset, setAmmoFormError, updateAmmoFormPreview } from './ammo.js';
+import { closeAmmoForm, isAmmoFormOpen, renderAmmoPresetsUI, selectAmmoPreset } from './ammo.js';
 import { exportCsv, exportJsonBackup, importJsonBackup, linkLocalBackupFile, writeBackupToLinkedFile } from './backup.js';
 import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
 import { applyFormat, applyRingMax, setSessionType, updateCompetitionField } from './discipline.js';
 import { markDirty, saveDraftToLocal } from './draft.js';
-import { renderAllEditorUI, renderSetupUI, renderTabsUI, renderWeaponPresetsUI, selectWeaponPreset, setScoringMode, switchView } from './editor.js';
-import { downloadPng, exportCompetitionReport, sharePng } from './export.js';
+import { renderAllEditorUI, renderSetupUI, renderTabsUI, selectScoringProfileById, selectWeaponById, switchView } from './editor.js';
+import { closePngModal, downloadPng, exportCompetitionReport, openPngModal, sharePng } from './export.js';
 import { handleBackspace, handleClearSlot, handleHitInput, handleNextRound, selectSlot } from './hits.js';
 import { renderLogbookView } from './logbook.js';
 import { canvas, renderCanvas, renderCanvasMetaSummary } from './preview.js';
-import { confirmDeleteSession, loadSessionIntoEditor, refreshSessionsFromDb, saveCurrentSession, startNewSession } from './sessions.js';
+import { confirmDeleteSession, refreshSessionsFromDb, saveCurrentSession, startNewSession } from './sessions.js';
 import { renderStatsView } from './statsView.js';
 
 export function bindEvents() {
-  // Hauptnavigation
-  document.getElementById('navBtnEditor').addEventListener('click', () => switchView('editor'));
-  document.getElementById('navBtnLogbook').addEventListener('click', () => switchView('logbook'));
-  document.getElementById('navBtnStats').addEventListener('click', () => switchView('stats'));
-  document.getElementById('navBtnBackup').addEventListener('click', () => switchView('backup'));
+  // Hauptnavigation & Home-Screen
+  [
+    ['navBtnHome', 'home'], ['btnHeaderHome', 'home'], ['navBtnActivity', 'editor'], ['navBtnMaster', 'master'],
+    ['navBtnStats', 'stats'], ['navBtnBackup', 'backup'], ['subBtnEditor', 'editor'], ['subBtnLogbook', 'logbook'],
+    ['homeTileActivity', 'editor'], ['homeTileMaster', 'master'], ['homeTileStats', 'stats'], ['homeTileBackup', 'backup']
+  ].forEach(([id, view]) => document.getElementById(id).addEventListener('click', () => switchView(view)));
   document.getElementById('btnHeaderNewSession').addEventListener('click', startNewSession);
 
-  // Session-Kontextleiste
-  document.getElementById('quickSessionSelect').addEventListener('change', (e) => {
-    const id = e.target.value;
-    if (!id) return;
-    if (id === store.state.id) return;
-    loadSessionIntoEditor(id);
-  });
   document.getElementById('btnSaveSession').addEventListener('click', () => saveCurrentSession(false));
   document.getElementById('btnSaveAsCopy').addEventListener('click', () => saveCurrentSession(true));
   document.getElementById('btnDeleteCurrentSession').addEventListener('click', () => {
@@ -50,8 +44,14 @@ export function bindEvents() {
   document.getElementById('zoomModal').addEventListener('click', (e) => { if (e.target.id === 'zoomModal') closeZoomModal(); });
   document.getElementById('btnZoomDownload').addEventListener('click', downloadPng);
   document.getElementById('btnZoomShare').addEventListener('click', sharePng);
-  document.getElementById('btnDownloadPng').addEventListener('click', downloadPng);
-  document.getElementById('btnSharePng').addEventListener('click', sharePng);
+  // PNG erstellen (Ergebnis-Grafik / Bewerbsbericht – teilen oder speichern)
+  document.getElementById('btnCreatePng').addEventListener('click', openPngModal);
+  document.getElementById('btnPngClose').addEventListener('click', closePngModal);
+  document.getElementById('pngModal').addEventListener('click', (e) => { if (e.target.id === 'pngModal') closePngModal(); });
+  document.getElementById('btnPngShare').addEventListener('click', sharePng);
+  document.getElementById('btnPngDownload').addEventListener('click', downloadPng);
+  document.getElementById('btnReportShare').addEventListener('click', () => exportCompetitionReport(store.state, { share: true }));
+  document.getElementById('btnReportDownload').addEventListener('click', () => exportCompetitionReport(store.state));
 
   // Confirm Modal
   document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
@@ -65,9 +65,6 @@ export function bindEvents() {
   document.getElementById('btnKeyBackspace').addEventListener('click', handleBackspace);
   document.getElementById('btnKeyClearSlot').addEventListener('click', handleClearSlot);
   document.getElementById('btnKeyNextRound').addEventListener('click', handleNextRound);
-
-  document.getElementById('quickModeRings').addEventListener('click', () => setScoringMode('rings'));
-  document.getElementById('quickModeIpsc').addEventListener('click', () => setScoringMode('ipsc'));
 
   document.getElementById('btnClearAll').addEventListener('click', () => {
     const modeLabel = store.state.scoringMode === 'ipsc' ? 'IPSC-Treffer' : 'Treffer';
@@ -105,37 +102,13 @@ export function bindEvents() {
   ].forEach(([id, field]) => {
     document.getElementById(id).addEventListener('input', (e) => updateCompetitionField(field, e.target.value));
   });
-  document.getElementById('btnReportPng').addEventListener('click', () => exportCompetitionReport());
 
-  // Setup
-  document.getElementById('selectWeaponPreset').addEventListener('change', (e) => {
-    const val = e.target.value;
-    if (!val || val === '__custom__') return;
-    try {
-      const parsed = JSON.parse(val);
-      if (parsed && parsed.name) {
-        selectWeaponPreset(parsed.name, parsed.icon);
-        showToast(`${parsed.name} gewählt`);
-      }
-    } catch {}
+  // Setup: Waffe & Wertungsmodus (aus den Stammdaten)
+  document.getElementById('selectWeapon').addEventListener('change', (e) => {
+    if (e.target.value === '__current__') return;
+    selectWeaponById(e.target.value);
   });
-
-  document.getElementById('inputWeaponName').addEventListener('input', (e) => {
-    store.state.weaponName = e.target.value;
-    markDirty(); renderCanvas(); renderWeaponPresetsUI(); renderAmmoPresetsUI();
-  });
-
-  document.getElementById('btnSaveCustomWeapon').addEventListener('click', async () => {
-    const name = store.state.weaponName.trim();
-    if (!name) return showToast('Bitte zuerst einen Waffennamen eingeben');
-    if (store.customWeapons.some(c => c.name.toLowerCase() === name.toLowerCase())) {
-      return showToast('Bereits gespeichert');
-    }
-    store.customWeapons.push({ name, icon: store.state.weaponIcon });
-    await dbSetMeta('customWeapons', store.customWeapons);
-    renderWeaponPresetsUI();
-    showToast('Als eigene Waffe gespeichert');
-  });
+  document.getElementById('selectScoringProfile').addEventListener('change', (e) => selectScoringProfileById(e.target.value));
 
   document.getElementById('inputDistance').addEventListener('input', (e) => {
     store.state.distance = e.target.value;
@@ -159,21 +132,6 @@ export function bindEvents() {
     showToast('Heutiges Datum gesetzt');
   });
 
-  document.querySelectorAll('.weapon-icon-btn').forEach(btn => {
-    btn.addEventListener('click', () => { store.state.weaponIcon = btn.dataset.weaponIcon; markDirty(); renderAllEditorUI(); });
-  });
-  document.querySelectorAll('.target-type-btn').forEach(btn => {
-    btn.addEventListener('click', () => { store.state.targetType = btn.dataset.targetType; markDirty(); renderAllEditorUI(); });
-  });
-
-  document.getElementById('btnModeRings').addEventListener('click', () => setScoringMode('rings'));
-  document.getElementById('btnModeIpsc').addEventListener('click', () => setScoringMode('ipsc'));
-  document.getElementById('btnFactorMinor').addEventListener('click', () => { store.state.ipscFactor = 'minor'; markDirty(); renderAllEditorUI(); });
-  document.getElementById('btnFactorMajor').addEventListener('click', () => { store.state.ipscFactor = 'major'; markDirty(); renderAllEditorUI(); });
-
-  document.getElementById('toggleSortDesc').addEventListener('change', (e) => { store.state.sortRoundHitsDesc = e.target.checked; markDirty(); renderAllEditorUI(); });
-  document.getElementById('toggleShowX').addEventListener('change', (e) => { store.state.showXCount = e.target.checked; markDirty(); renderAllEditorUI(); });
-
   // Tagebuch-Details Inputs
   ['inputAmmo', 'inputLocation', 'inputPosition', 'inputNotes'].forEach(id => {
     const propMap = { inputAmmo: 'ammo', inputLocation: 'location', inputPosition: 'position', inputNotes: 'notes' };
@@ -185,20 +143,6 @@ export function bindEvents() {
     });
   });
 
-  // Munitions-Datensätze
-  document.getElementById('btnNewAmmo').addEventListener('click', () => {
-    if (isAmmoFormOpen() && store.ammoEditId === null) closeAmmoForm();
-    else openAmmoForm(null);
-  });
-  document.getElementById('btnAmmoFormClose').addEventListener('click', closeAmmoForm);
-  document.getElementById('btnAmmoFormCancel').addEventListener('click', closeAmmoForm);
-  document.getElementById('btnAmmoFormSave').addEventListener('click', saveAmmoForm);
-  document.querySelectorAll('.ammo-form-input').forEach(inp => {
-    inp.addEventListener('input', () => { setAmmoFormError(''); updateAmmoFormPreview(); });
-    inp.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveAmmoForm(); }
-    });
-  });
   document.getElementById('selectAmmoPreset').addEventListener('change', (e) => {
     const rec = store.customAmmo.find(a => a.id === e.target.value);
     if (!rec) return;
@@ -274,6 +218,7 @@ export function bindEvents() {
       const zoomOpen = !document.getElementById('zoomModal').classList.contains('hidden');
       if (!confirmOpen && !zoomOpen && isAmmoFormOpen()) closeAmmoForm();
       closeZoomModal();
+      closePngModal();
       closeConfirm();
       return;
     }

@@ -1,7 +1,7 @@
-// Setup "Art & Ablauf": Training/Bewerb, Runden × Schuss und höchster Ringwert.
+// Setup: Training/Bewerb (+ Bewerbsdaten), Runden × Schuss und Höchstwert.
 import {
-  DEFAULT_RING_MAX, DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND, FORMAT_PRESETS, MAX_RING_MAX, MAX_ROUNDS,
-  MAX_SHOTS_PER_ROUND, MIN_RING_MAX, MIN_ROUNDS, MIN_SHOTS_PER_ROUND, RING_MAX_PRESETS, SESSION_TYPES
+  DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND, MAX_RING_MAX, MAX_ROUNDS,
+  MAX_SHOTS_PER_ROUND, MIN_RING_MAX, MIN_ROUNDS, MIN_SHOTS_PER_ROUND, SESSION_TYPES
 } from '../core/constants.js';
 import { COMPETITION_REPORT_MAX, normalizePlacementNumber } from '../core/competition.js';
 import { countHitsOutside, normalizeRounds } from '../core/model.js';
@@ -14,9 +14,6 @@ import { markDirty } from './draft.js';
 import { renderAllEditorUI } from './editor.js';
 import { renderCanvas } from './preview.js';
 
-const CHIP_BASE = 'px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition active:scale-95 touch-manipulation';
-const CHIP_ACTIVE = 'bg-gold-500/20 border-gold-400 text-gold-300';
-const CHIP_IDLE = 'bg-tactical-850 hover:bg-tactical-800 border-white/10 text-slate-200';
 
 export function setSessionType(type) {
   const next = type === 'competition' ? 'competition' : 'training';
@@ -113,19 +110,6 @@ function setInputValue(id, value) {
   if (document.activeElement !== el) el.value = String(value);
 }
 
-function renderChips(containerId, items) {
-  const wrap = document.getElementById(containerId);
-  wrap.innerHTML = '';
-  items.forEach(({ label, active, onClick, title }) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `${CHIP_BASE} ${active ? CHIP_ACTIVE : CHIP_IDLE}`;
-    btn.textContent = label;
-    if (title) btn.title = title;
-    btn.addEventListener('click', onClick);
-    wrap.appendChild(btn);
-  });
-}
 
 export function renderDisciplineUI() {
   const st = store.state;
@@ -146,7 +130,6 @@ export function renderDisciplineUI() {
   // Bewerbsdaten
   const isComp = type === 'competition';
   document.getElementById('competitionFields').classList.toggle('hidden', !isComp);
-  document.getElementById('btnReportPng').classList.toggle('hidden', !isComp);
   setInputValue('inputCompetitionName', st.competitionName || '');
   setInputValue('inputPlacement', st.placement === '' || st.placement === undefined ? '' : st.placement);
   setInputValue('inputParticipants', st.participants === '' || st.participants === undefined ? '' : st.participants);
@@ -156,30 +139,15 @@ export function renderDisciplineUI() {
   document.getElementById('formatSummary').textContent =
     `${rounds} ${rounds === 1 ? 'Runde' : 'Runden'} × ${shots} Schuss = ${rounds * shots} Schuss`;
 
-  renderChips('formatPresetChips', FORMAT_PRESETS.map(p => ({
-    label: `${p.rounds} × ${p.shots}`,
-    title: `${p.rounds} Runden je ${p.shots} Schuss`,
-    active: p.rounds === rounds && p.shots === shots,
-    onClick: () => applyFormat(p.rounds, p.shots)
-  })));
   setInputValue('inputRoundsCount', rounds);
   setInputValue('inputShotsPerRound', shots);
 
-  // Ringwertung
+  // Höchstwert nur bei Ring-/Punktewertung (gleiche Zeile wie Runden/Schuss)
   document.getElementById('ringMaxWrap').classList.toggle('hidden', isIpsc);
-  renderChips('ringMaxChips', RING_MAX_PRESETS.map(v => ({
-    label: `0–${v}`,
-    active: v === ringMax,
-    onClick: () => applyRingMax(v)
-  })));
+  document.getElementById('ringMaxHint').classList.toggle('hidden', isIpsc);
+  document.getElementById('formatGrid').className = `grid ${isIpsc ? 'grid-cols-2' : 'grid-cols-3'} gap-2`;
   setInputValue('inputRingMax', ringMax);
 
-  const slots = rounds * shots;
-  const ringWord = ringMax === DEFAULT_RING_MAX ? 'Ringe' : 'Punkte';
-  document.getElementById('modeRingsTitle').textContent = `${ringWord} (0–${ringMax} + X)`;
-  document.getElementById('modeRingsSub').textContent = `Max. ${slots * ringMax} ${ringWord} • X = ${ringMax}`;
-  document.getElementById('modeIpscSub').textContent = `Max. ${slots * 5} Punkte • Minor/Major`;
-  document.getElementById('quickModeRings').textContent = `${ringWord} (0–${ringMax}/X)`;
 }
 
 // Für "Neues Training" und "Als Vorlage": Art & Ablauf übernehmen
@@ -189,6 +157,7 @@ export function pickDiscipline(source) {
     roundsCount: source.roundsCount || DEFAULT_ROUNDS_COUNT,
     shotsPerRound: source.shotsPerRound || DEFAULT_SHOTS_PER_ROUND,
     ringMax: getRingMax(source),
+    scoringProfileId: source.scoringProfileId || '',
     competitionName: source.competitionName || ''
   };
 }
