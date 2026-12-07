@@ -38,7 +38,8 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
     10 Punkte Abzug (nie unter 0), **Hit Factor** = Punkte ÷ Zeit – in Grafik, Tagebuch, Analyse und CSV
   - Bewerb: Name und Platzierung erscheinen in der Grafik; der Bewerbsbericht ist ein eigenes PNG
   - Treffer per Touch-Tastenfeld oder Tastatur (0–9, T = 10, E = 11, X; IPSC: A/C/D/M bzw. S/M)
-  - **PNG erstellen**: Ergebnis-Grafik bzw. Bewerbsbericht teilen oder speichern
+  - **PNG erstellen**: Ergebnis-Grafik bzw. Bewerbsbericht – am Handy direkt **Teilen / In Fotos sichern**
+    (Teilen-Menü → „Bild sichern“), am PC zusätzlich **Speichern** in den Download-Ordner
 - **Tagebuch** – kompakte Liste (Datum, Art, Ergebnis, Waffe, Wertung, Stand); Suche immer sichtbar, Filter und
   Sortierung einklappbar (Standard: eingeklappt). Antippen öffnet die **Ansicht** des Eintrags – schreibgeschützt
   mit Grafik, Eckdaten, Bewerbsbericht und Treffern; dort Bearbeiten, PNG, Als Vorlage und Löschen

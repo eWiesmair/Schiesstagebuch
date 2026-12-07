@@ -9,7 +9,7 @@ import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } f
 import { applyFormat, applyIpscFormat, applyRingMax, setSessionType, updateCompetitionField } from './discipline.js';
 import { markDirty, saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI, renderSetupUI, renderTabsUI, selectRangeById, selectScoringProfileById, selectWeaponById, selectWeaponCaliber, switchView } from './editor.js';
-import { closePngModal, downloadPng, exportCompetitionReport, getExportTarget, openPngModal, sharePng } from './export.js';
+import { closePngModal, downloadPng, downloadReport, openPngModal, sharePng, shareReport } from './export.js';
 import { getKeypadTokens, handleBackspace, setIpscTime, stepIpscPenalty, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
 import { renderLogbookView, toggleFilterPanel } from './logbook.js';
 import { canvas, renderCanvas } from './preview.js';
@@ -50,8 +50,8 @@ export function bindEvents() {
   document.getElementById('pngModal').addEventListener('click', (e) => { if (e.target.id === 'pngModal') closePngModal(); });
   document.getElementById('btnPngShare').addEventListener('click', sharePng);
   document.getElementById('btnPngDownload').addEventListener('click', downloadPng);
-  document.getElementById('btnReportShare').addEventListener('click', () => exportCompetitionReport(getExportTarget().state, { share: true }));
-  document.getElementById('btnReportDownload').addEventListener('click', () => exportCompetitionReport(getExportTarget().state));
+  document.getElementById('btnReportShare').addEventListener('click', shareReport);
+  document.getElementById('btnReportDownload').addEventListener('click', downloadReport);
 
   // Confirm Modal
   document.getElementById('btnConfirmCancel').addEventListener('click', () => {
