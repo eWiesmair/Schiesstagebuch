@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildBackupObject } from '../src/js/core/backup.js';
 import {
-  buildMapsRouteUrl, DEFAULT_RANGE_COUNTRY, displayHomepage, findRangeByName, formatOpeningHours, formatRangeAddress,
+  buildMapsRouteUrl, DEFAULT_RANGE_COUNTRY, describeOpeningInfo, displayHomepage, findRangeByName, formatOpeningHours, formatRangeAddress,
   getRangeMeterDistances, normalizeHomepage, normalizeTime, phoneHref, RANGE_COUNTRIES, sanitizeCountry,
   sanitizeDistances, sanitizeOpeningHours, sanitizeRange, sanitizeRangeList
 } from '../src/js/core/ranges.js';
@@ -12,10 +12,11 @@ describe('Schießstände', () => {
       name: '  SV  Nord ', street: 'Schützenweg 5', zip: '4020', city: 'Linz', country: 'deutschland',
       homepage: 'www.sv-nord.at', phone: '+43 732 12 34', email: 'info@sv-nord.at',
       openingHours: { mi: { from: '17:00', to: '21:00' }, sa: { from: '9:00', to: '13:00' } },
-      openingNote: ' an Feiertagen  geschlossen ', distances: ['100m', '25m', 'IPSC']
+      openingNote: ' Sommerpause  im August ', distances: ['100m', '25m', 'IPSC'], closedOnHolidays: 1
     });
     expect(r).toMatchObject({
-      name: 'SV Nord', homepage: 'https://www.sv-nord.at', country: 'Deutschland', openingNote: 'an Feiertagen geschlossen',
+      name: 'SV Nord', homepage: 'https://www.sv-nord.at', country: 'Deutschland', openingNote: 'Sommerpause im August',
+      closedOnHolidays: true, appointmentOnly: false,
       openingHours: { mi: { from: '17:00', to: '21:00' }, sa: { from: '09:00', to: '13:00' } },
       distances: ['25m', '100m', 'IPSC']
     });
@@ -58,6 +59,16 @@ describe('Schießstände', () => {
     expect(normalizeTime('abc')).toBe('');
     expect(sanitizeOpeningHours({ mo: { from: '8:00', to: 'x' }, xx: { from: '1:00' }, di: 'ja' })).toEqual({ mo: { from: '08:00', to: '' } });
     expect(sanitizeOpeningHours([])).toEqual({});
+  });
+
+  it('beschreibt Öffnungszeiten samt Feiertag, Voranmeldung und Hinweis', () => {
+    const r = sanitizeRange({
+      name: 'X', openingHours: { mi: { from: '17:00', to: '21:00' } }, closedOnHolidays: true, appointmentOnly: true, openingNote: 'Sommerpause'
+    });
+    expect(describeOpeningInfo(r)).toBe('Mi 17:00–21:00 • an Feiertagen geschlossen • nur nach Voranmeldung • Sommerpause');
+    expect(describeOpeningInfo(sanitizeRange({ name: 'Y', appointmentOnly: 'ja' }))).toBe('nur nach Voranmeldung');
+    expect(describeOpeningInfo(sanitizeRange({ name: 'Z' }))).toBe('');
+    expect(describeOpeningInfo(null)).toBe('');
   });
 
   it('fasst Öffnungszeiten zusammen', () => {

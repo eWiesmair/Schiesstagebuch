@@ -111,6 +111,18 @@ export function formatOpeningHours(hours) {
   return parts.join(', ');
 }
 
+// Öffnungszeiten samt Hinweisen in einer Zeile:
+// "Mi, Do 17:00–21:00 • an Feiertagen geschlossen • nur nach Voranmeldung • Hinweis"
+export function describeOpeningInfo(range) {
+  if (!range) return '';
+  return [
+    formatOpeningHours(range.openingHours),
+    range.closedOnHolidays ? 'an Feiertagen geschlossen' : '',
+    range.appointmentOnly ? 'nur nach Voranmeldung' : '',
+    range.openingNote
+  ].filter(Boolean).join(' • ');
+}
+
 export function sanitizeRange(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const name = clean(raw.name, 120);
@@ -126,6 +138,8 @@ export function sanitizeRange(raw) {
     phone: clean(raw.phone, 40),
     email: clean(raw.email, 120),
     openingHours: sanitizeOpeningHours(raw.openingHours),
+    closedOnHolidays: Boolean(raw.closedOnHolidays),
+    appointmentOnly: Boolean(raw.appointmentOnly),
     openingNote: clean(raw.openingNote, 120),
     distances: sanitizeDistances(raw.distances)
   };
