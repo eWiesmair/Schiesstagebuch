@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildBackupObject } from '../src/js/core/backup.js';
 import {
-  buildMapsRouteUrl, DEFAULT_RANGE_COUNTRY, describeOpeningInfo, displayHomepage, findRangeByName, formatOpeningHours, formatRangeAddress,
+  buildMapsRouteUrl, DEFAULT_RANGE_COUNTRY, displayHomepage, findRangeByName, getOpeningNotes, getOpeningRows, formatRangeAddress,
   getRangeMeterDistances, normalizeHomepage, normalizeTime, phoneHref, RANGE_COUNTRIES, sanitizeCountry,
   sanitizeDistances, sanitizeOpeningHours, sanitizeRange, sanitizeRangeList
 } from '../src/js/core/ranges.js';
@@ -61,24 +61,22 @@ describe('Schießstände', () => {
     expect(sanitizeOpeningHours([])).toEqual({});
   });
 
-  it('beschreibt Öffnungszeiten samt Feiertag, Voranmeldung und Hinweis', () => {
-    const r = sanitizeRange({
-      name: 'X', openingHours: { mi: { from: '17:00', to: '21:00' } }, closedOnHolidays: true, appointmentOnly: true, openingNote: 'Sommerpause'
-    });
-    expect(describeOpeningInfo(r)).toBe('Mi 17:00–21:00 • an Feiertagen geschlossen • nur nach Voranmeldung • Sommerpause');
-    expect(describeOpeningInfo(sanitizeRange({ name: 'Y', appointmentOnly: 'ja' }))).toBe('nur nach Voranmeldung');
-    expect(describeOpeningInfo(sanitizeRange({ name: 'Z' }))).toBe('');
-    expect(describeOpeningInfo(null)).toBe('');
+  it('liefert Öffnungszeiten je Tag in eigener Zeile', () => {
+    const t = { from: '09:00', to: '18:00' };
+    expect(getOpeningRows({ so: { from: '', to: '' }, mo: t, mi: { from: '17:00', to: '' } })).toEqual([
+      { day: 'Mo', label: 'Montag', time: '09:00–18:00' },
+      { day: 'Mi', label: 'Mittwoch', time: '17:00–?' },
+      { day: 'So', label: 'Sonntag', time: 'geöffnet' }
+    ]);
+    expect(getOpeningRows({})).toEqual([]);
+    expect(getOpeningRows(null)).toEqual([]);
   });
 
-  it('fasst Öffnungszeiten zusammen', () => {
-    const t = { from: '09:00', to: '18:00' };
-    expect(formatOpeningHours({ mo: t, di: t, mi: t, do: t, fr: t, sa: { from: '09:00', to: '13:00' } }))
-      .toBe('Mo–Fr 09:00–18:00, Sa 09:00–13:00');
-    expect(formatOpeningHours({ mi: { from: '17:00', to: '21:00' }, do: { from: '17:00', to: '21:00' }, so: { from: '', to: '' } }))
-      .toBe('Mi, Do 17:00–21:00, So');
-    expect(formatOpeningHours({ mo: t, mi: t })).toBe('Mo 09:00–18:00, Mi 09:00–18:00');
-    expect(formatOpeningHours({})).toBe('');
+  it('liefert die Hinweise zu den Öffnungszeiten', () => {
+    const r = sanitizeRange({ name: 'X', closedOnHolidays: true, appointmentOnly: true, openingNote: 'Sommerpause' });
+    expect(getOpeningNotes(r)).toEqual(['An Feiertagen geschlossen', 'Nur nach Voranmeldung', 'Sommerpause']);
+    expect(getOpeningNotes(sanitizeRange({ name: 'Z' }))).toEqual([]);
+    expect(getOpeningNotes(null)).toEqual([]);
   });
 
   it('baut Telefon-Links', () => {

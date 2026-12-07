@@ -1,11 +1,11 @@
 // Stammdaten: Waffen, Munition, Schießstände und Wertungsmodi anlegen, bearbeiten, löschen.
 import { dbSetMeta } from '../core/db.js';
 import {
-  applyProfileToState, describeProfile, findProfileForState, groupWeaponsByType, sanitizeScoringProfile, sanitizeWeapon,
-  sanitizeWeaponList
+  applyProfileToState, applyWeaponToState, describeProfile, findProfileForState, groupWeaponsByType, sanitizeCalibers,
+  sanitizeScoringProfile, sanitizeWeapon, sanitizeWeaponList
 } from '../core/masterdata.js';
 import {
-  buildMapsRouteUrl, DEFAULT_RANGE_COUNTRY, describeOpeningInfo, displayHomepage, formatRangeAddress, phoneHref,
+  buildMapsRouteUrl, DEFAULT_RANGE_COUNTRY, displayHomepage, formatRangeAddress, getOpeningNotes, getOpeningRows, phoneHref,
   RANGE_COUNTRIES, RANGE_DISTANCE_OPTIONS, sanitizeRange, sanitizeRangeList, WEEKDAYS
 } from '../core/ranges.js';
 import { store } from '../store.js';
@@ -25,6 +25,7 @@ const CHOICE_ON = 'bg-gold-500/15 border-gold-400 text-gold-300';
 const CHOICE_OFF = 'bg-tactical-900 border-white/10 text-slate-300 hover:bg-tactical-800';
 
 let weaponFormType = 'pistol';
+let weaponFormCalibers = [];
 let profileFormMode = 'rings';   // 'rings' | 'ipsc-minor' | 'ipsc-major'
 let profileFormTarget = 'target';
 
@@ -115,6 +116,37 @@ function renderWeaponTypeButtons() {
   });
 }
 
+// Kaliber im Waffen-Formular als Chips (mit ✕ entfernbar)
+function renderWeaponCaliberChips() {
+  const wrap = document.getElementById('weaponFormCaliberChips');
+  wrap.innerHTML = '';
+  weaponFormCalibers.forEach((c, i) => {
+    const chip = document.createElement('span');
+    chip.className = 'inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-lg bg-gold-500/15 border border-gold-500/35 text-xs font-semibold text-gold-300';
+    chip.textContent = c;
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'px-1.5 rounded-md text-gold-300 hover:text-red-300 hover:bg-red-500/15';
+    x.textContent = '✕';
+    x.setAttribute('aria-label', `Kaliber ${c} entfernen`);
+    x.addEventListener('click', () => { weaponFormCalibers.splice(i, 1); renderWeaponCaliberChips(); });
+    chip.appendChild(x);
+    wrap.appendChild(chip);
+  });
+  wrap.classList.toggle('hidden', !weaponFormCalibers.length);
+}
+
+// Eingabefeld übernehmen; true, wenn etwas hinzugefügt wurde
+function addWeaponFormCaliber() {
+  const input = document.getElementById('weaponFormCaliber');
+  const next = sanitizeCalibers([...weaponFormCalibers, input.value]);
+  const added = next.length > weaponFormCalibers.length;
+  weaponFormCalibers = next;
+  input.value = '';
+  renderWeaponCaliberChips();
+  return added;
+}
+
 export function renderWeaponList() {
   const wrap = document.getElementById('weaponList');
   wrap.innerHTML = '';
@@ -127,7 +159,7 @@ export function renderWeaponList() {
     g.items.forEach(w => wrap.appendChild(createMasterRow({
       icon: weaponIconSvg(w.icon),
       title: w.name,
-      subtitle: w.caliber,
+      subtitle: w.calibers.join(' · '),
       onEdit: () => openWeaponForm(w.id),
       onRemove: () => confirmRemoveWeapon(w.id)
     })));
@@ -140,7 +172,9 @@ export function openWeaponForm(id = null) {
   weaponFormType = w ? w.icon : 'pistol';
   document.getElementById('weaponFormTitle').textContent = w ? 'Waffe bearbeiten' : 'Neue Waffe';
   document.getElementById('weaponFormName').value = w ? w.name : '';
-  document.getElementById('weaponFormCaliber').value = w ? w.caliber : '';
+  weaponFormCalibers = w ? [...w.calibers] : [];
+  document.getElementById('weaponFormCaliber').value = '';
+  renderWeaponCaliberChips();
   setError('weaponFormError', '');
   renderWeaponTypeButtons();
   document.getElementById('weaponForm').classList.remove('hidden');
@@ -154,10 +188,11 @@ export function closeWeaponForm() {
 
 export async function saveWeaponForm() {
   const existing = store.weaponEditId ? store.customWeapons.find(w => w.id === store.weaponEditId) : null;
+  addWeaponFormCaliber(); // noch nicht übernommenes Kaliber im Eingabefeld mitnehmen
   const rec = sanitizeWeapon({
     id: existing ? existing.id : undefined,
     name: document.getElementById('weaponFormName').value,
-    caliber: document.getElementById('weaponFormCaliber').value,
+    calibers: weaponFormCalibers,
     icon: weaponFormType
   });
   if (!rec) return setError('weaponFormError', 'Bitte einen Namen angeben.');
@@ -165,10 +200,9 @@ export async function saveWeaponForm() {
     return setError('weaponFormError', `„${rec.name}“ ist bereits vorhanden.`);
   }
   if (existing) {
-    // Die gerade bearbeitete Aktivität mitziehen (Name/Icon)
+    // Die gerade bearbeitete Aktivität mitziehen (Name, Icon, Kaliber)
     if ((store.state.weaponName || '').trim().toLowerCase() === existing.name.toLowerCase()) {
-      store.state.weaponName = rec.name;
-      store.state.weaponIcon = rec.icon;
+      applyWeaponToState(store.state, rec);
       markDirty();
     }
     store.customWeapons = store.customWeapons.map(w => (w.id === rec.id ? rec : w));
@@ -282,16 +316,46 @@ function rangeLink(label, href, title, external = true) {
 function rangeDetails(r) {
   const box = document.createElement('div');
   box.className = 'mt-1.5 space-y-1.5';
-  const lines = [];
-  if (r.distances.length) lines.push(`Distanzen: ${r.distances.join(', ')}`);
-  const opening = describeOpeningInfo(r);
-  if (opening) lines.push(`Öffnungszeiten: ${opening}`);
-  lines.forEach(t => {
+  const text = (t, cls = 'text-[11px] text-slate-400 break-words') => {
     const p = document.createElement('p');
-    p.className = 'text-[11px] text-slate-400 whitespace-pre-line break-words';
+    p.className = cls;
     p.textContent = t;
     box.appendChild(p);
-  });
+  };
+  if (r.distances.length) text(`Distanzen: ${r.distances.join(', ')}`);
+
+  // Öffnungszeiten: jeder Tag eine eigene Zeile, darunter die Hinweise
+  const rows = getOpeningRows(r.openingHours);
+  const notes = getOpeningNotes(r);
+  if (rows.length || notes.length) {
+    const block = document.createElement('div');
+    block.className = 'text-[11px] text-slate-400';
+    const head = document.createElement('div');
+    head.className = 'font-semibold text-slate-300';
+    head.textContent = 'Öffnungszeiten';
+    block.appendChild(head);
+    if (rows.length) {
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-[2rem,auto] gap-x-2 tabular-nums';
+      rows.forEach(({ day, label, time }) => {
+        const d = document.createElement('span');
+        d.textContent = day;
+        d.title = label;
+        const t = document.createElement('span');
+        t.className = 'text-slate-200';
+        t.textContent = time;
+        grid.append(d, t);
+      });
+      block.appendChild(grid);
+    }
+    notes.forEach(n => {
+      const p = document.createElement('div');
+      p.className = 'break-words';
+      p.textContent = n;
+      block.appendChild(p);
+    });
+    box.appendChild(block);
+  }
   const links = document.createElement('div');
   links.className = 'flex flex-wrap gap-1.5';
   const route = buildMapsRouteUrl(r);
@@ -517,9 +581,20 @@ export function bindMasterEvents() {
     weaponFormType = btn.dataset.weaponType;
     renderWeaponTypeButtons();
   }));
-  ['weaponFormName', 'weaponFormCaliber'].forEach(id => document.getElementById(id).addEventListener('keydown', (e) => {
+  document.getElementById('weaponFormName').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); saveWeaponForm(); }
-  }));
+  });
+  // Enter im Kaliber-Feld fügt das Kaliber hinzu (leeres Feld: speichern)
+  document.getElementById('weaponFormCaliber').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (e.target.value.trim()) addWeaponFormCaliber();
+    else saveWeaponForm();
+  });
+  document.getElementById('btnWeaponAddCaliber').addEventListener('click', () => {
+    addWeaponFormCaliber();
+    document.getElementById('weaponFormCaliber').focus();
+  });
 
   buildRangeFormControls();
   document.getElementById('btnNewRange').addEventListener('click', () => openRangeForm());

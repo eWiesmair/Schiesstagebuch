@@ -3,7 +3,7 @@ import {
   fitText, formatPlacement, getCompetitionName, getPlacementColor, getPlacementParts, wrapText
 } from './competition.js';
 import { SESSION_TYPES } from './constants.js';
-import { getTargetPlan } from './model.js';
+import { getTargetPlan, getWeaponLabel } from './model.js';
 import { formatGermanDate, formatGermanDecimal, formatHitFactor, formatSeconds } from './format.js';
 import {
   describeFormatLong, describeScoring, getRingMax, getRowLabel, getScoreUnit, getSessionType, getTileStyle
@@ -364,7 +364,7 @@ export function drawHeader(c, targetState) {
   c.restore();
 
   c.save();
-  const weaponTitle = `WAFFE: ${(targetState.weaponName || '').trim().toUpperCase() || '–'}`;
+  const weaponTitle = `WAFFE: ${getWeaponLabel(targetState).toUpperCase() || '–'}`;
   const maxTitleWidth = 1410;
   let titleFontSize = 80;
   c.font = `700 ${titleFontSize}px "Barlow Condensed", "Arial Narrow", sans-serif`;

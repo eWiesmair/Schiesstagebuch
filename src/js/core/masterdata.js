@@ -17,8 +17,24 @@ export const TARGET_TYPES = [
 const WEAPON_TYPE_IDS = WEAPON_TYPES.map(t => t.id);
 const TARGET_TYPE_IDS = TARGET_TYPES.map(t => t.id);
 const clean = (v, max) => String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
+const MAX_CALIBERS = 6;
 
 /* ------------------------------- Waffen ---------------------------------- */
+
+// Kaliber einer Waffe (z. B. Wechselsystem 9×19 + .22lr): ohne Leere und Doppelte (normalisiert verglichen)
+export function sanitizeCalibers(raw) {
+  const parts = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+  const out = [];
+  const seen = new Set();
+  parts.forEach(c => {
+    const text = clean(c, 40);
+    const key = normalizeCaliber(text);
+    if (!text || seen.has(key)) return;
+    seen.add(key);
+    out.push(text);
+  });
+  return out.slice(0, MAX_CALIBERS);
+}
 
 export function sanitizeWeapon(raw) {
   if (!raw || typeof raw !== 'object') return null;
@@ -28,7 +44,8 @@ export function sanitizeWeapon(raw) {
     id: clean(raw.id, 80) || `w_${createId()}`,
     name,
     icon: WEAPON_TYPE_IDS.includes(raw.icon) ? raw.icon : 'pistol',
-    caliber: clean(raw.caliber, 40)
+    // früher ein einzelnes Feld "caliber"
+    calibers: sanitizeCalibers(Array.isArray(raw.calibers) ? raw.calibers : raw.caliber)
   };
 }
 
@@ -53,10 +70,13 @@ export function findWeaponByName(weapons, name) {
   return key ? (weapons || []).find(w => w.name.toLowerCase() === key) || null : null;
 }
 
-// Kaliber einer Waffe: aus den Stammdaten, sonst aus dem Namen ("Name - Kaliber")
-export function getWeaponCaliber(weapons, weaponName) {
-  const w = findWeaponByName(weapons, weaponName);
-  return (w && w.caliber) || extractCaliberFromWeaponName(weaponName);
+// Kaliber einer Aktivität: gewähltes Kaliber, sonst das einzige der Waffe, sonst aus dem Namen ("Name - Kaliber")
+export function getActiveCaliber(weapons, state) {
+  const own = clean(state && state.weaponCaliber, 40);
+  if (own) return own;
+  const w = findWeaponByName(weapons, state && state.weaponName);
+  if (w) return w.calibers.length === 1 ? w.calibers[0] : '';
+  return extractCaliberFromWeaponName(state && state.weaponName);
 }
 
 // Gruppiert Waffen nach Waffenart (Reihenfolge wie WEAPON_TYPES): [{ type, label, items }]
@@ -74,10 +94,10 @@ export function sortAmmo(ammo) {
   });
 }
 
-// Munition zur Waffe: nur Datensätze mit dem Kaliber der Waffe (filtered = true).
+// Munition zur Waffe: nur Datensätze mit dem gewählten Kaliber (filtered = true).
 // Ohne Waffe bzw. ohne bekanntes Kaliber: alle Datensätze (filtered = false).
-export function getAmmoForWeapon(ammo, weapons, weaponName) {
-  const weaponCaliber = getWeaponCaliber(weapons, weaponName);
+export function getAmmoForWeapon(ammo, weapons, state) {
+  const weaponCaliber = getActiveCaliber(weapons, state);
   const key = normalizeCaliber(weaponCaliber);
   const sorted = sortAmmo(ammo);
   return { weaponCaliber, filtered: Boolean(key), list: key ? sorted.filter(a => normalizeCaliber(a.caliber) === key) : sorted };
@@ -149,6 +169,9 @@ export function describeProfile(p) {
 export function applyWeaponToState(state, weapon) {
   state.weaponName = weapon ? weapon.name : '';
   if (weapon) state.weaponIcon = weapon.icon;
+  // Kaliber behalten, wenn die Waffe es hat, sonst das erste der Waffe
+  const keep = weapon && weapon.calibers.find(c => normalizeCaliber(c) === normalizeCaliber(state.weaponCaliber));
+  state.weaponCaliber = weapon ? (keep || weapon.calibers[0] || '') : '';
   return state;
 }
 

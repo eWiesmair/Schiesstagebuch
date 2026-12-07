@@ -2,6 +2,7 @@
 import { formatPlacement, getCompetitionName, isCompetition } from './competition.js';
 import { formatGermanDecimal, formatHitFactor, formatSeconds, formatShortDate } from './format.js';
 import { findProfileForState } from './masterdata.js';
+import { getWeaponLabel } from './model.js';
 import { describeFormatLong, describeScoring, getSessionTypeLabel } from './scoring.js';
 import { computeStatistics } from './stats.js';
 
@@ -21,7 +22,7 @@ export function summarizeEntry(entry, profiles = []) {
     competition: isCompetition(entry),
     primary: ipsc ? `HF ${formatHitFactor(st.hitFactor)}` : `${st.totalScore} / ${st.maxTotal}`,
     secondary: ipsc ? `${st.totalScore} Pkt.` : `Ø ${formatGermanDecimal(st.avgPerShotExact)}`,
-    title: [(entry.weaponName || '').trim() || 'Ohne Waffe', ipsc ? '' : entry.distance, getScoringLabel(entry, profiles)]
+    title: [getWeaponLabel(entry) || 'Ohne Waffe', ipsc ? '' : entry.distance, getScoringLabel(entry, profiles)]
       .filter(Boolean).join(' · '),
     subtitle: [entry.location, getCompetitionName(entry), formatPlacement(entry)].filter(Boolean).join(' · ')
   };
@@ -36,7 +37,7 @@ export function describeEntryDetails(entry, profiles = []) {
     ['Datum', formatShortDate(entry.date)],
     ['Art', [getSessionTypeLabel(entry), competitionName].filter(Boolean).join(' – ')],
     ['Platzierung', formatPlacement(entry)],
-    ['Waffe', entry.weaponName],
+    ['Waffe', getWeaponLabel(entry)],
     ['Munition', entry.ammo],
     ['Schießstand', entry.location],
     ['Wertung', getScoringLabel(entry, profiles)],

@@ -143,6 +143,7 @@ export function cloneSessionToEditor(src = {}) {
     ...normalizeCompetitionFields(src),
     // Waffe & Munition (aus den Stammdaten)
     weaponName: text(src.weaponName, 120),
+    weaponCaliber: text(src.weaponCaliber, 40), // gewähltes Kaliber (Waffe mit mehreren Kalibern)
     weaponIcon: WEAPON_ICONS.includes(src.weaponIcon) ? src.weaponIcon : 'pistol',
     ammo: text(src.ammo),
     // Wertung (aus dem Wertungsmodus) & Ablauf
@@ -163,6 +164,13 @@ export function cloneSessionToEditor(src = {}) {
     // Schießstand (Name aus den Stammdaten)
     location: text(src.location)
   };
+}
+
+// Anzeige der Waffe: "CZ Shadow 2 · .22lr" (ohne Kaliber nur der Name)
+export function getWeaponLabel(state) {
+  const name = String((state && state.weaponName) || '').trim();
+  const caliber = String((state && state.weaponCaliber) || '').trim();
+  return name && caliber ? `${name} · ${caliber}` : name;
 }
 
 // Neue, leere Aktivität (optional mit Vorgaben aus "base")

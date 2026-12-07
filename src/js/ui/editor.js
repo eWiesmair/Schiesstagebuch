@@ -3,7 +3,7 @@ import { formatShortDate } from '../core/format.js';
 import { getSessionSummary } from '../core/session.js';
 import {
   applyProfileToState, applyWeaponToState, countHits, describeProfile, findProfileForState, findWeaponByName,
-  getWeaponCaliber, groupWeaponsByType, weaponTypeLabel
+  getActiveCaliber, groupWeaponsByType, weaponTypeLabel
 } from '../core/masterdata.js';
 import { buildMapsRouteUrl, findRangeByName, formatRangeAddress, getRangeMeterDistances } from '../core/ranges.js';
 import { store } from '../store.js';
@@ -118,6 +118,15 @@ export function selectWeaponById(id) {
   renderAllEditorUI();
 }
 
+// Waffe mit mehreren Kalibern: Kaliber wählen
+export function selectWeaponCaliber(caliber) {
+  if (store.state.weaponCaliber === caliber) return;
+  store.state.weaponCaliber = caliber;
+  clearMismatchedAmmo();
+  markDirty();
+  renderAllEditorUI();
+}
+
 export function selectScoringProfileById(id) {
   const profile = store.scoringProfiles.find(p => p.id === id);
   if (!profile) return;
@@ -158,7 +167,7 @@ function renderWeaponSelect() {
     g.items.forEach(w => {
       const opt = document.createElement('option');
       opt.value = w.id;
-      opt.textContent = w.caliber ? `${w.name} (${w.caliber})` : w.name;
+      opt.textContent = w.calibers.length ? `${w.name} (${w.calibers.join(', ')})` : w.name;
       og.appendChild(opt);
     });
     select.appendChild(og);
@@ -172,9 +181,29 @@ function renderWeaponSelect() {
   select.value = current ? current.id : (currentName ? '__current__' : '');
 
   const info = document.getElementById('weaponInfo');
+  // Kaliber-Schnellauswahl nur bei mehreren Kalibern
+  const multi = Boolean(current && current.calibers.length > 1);
+  document.getElementById('weaponCaliberWrap').classList.toggle('hidden', !multi);
+  const chips = document.getElementById('weaponCaliberChips');
+  chips.innerHTML = '';
+  if (multi) {
+    const active = getActiveCaliber(store.customWeapons, store.state);
+    current.calibers.forEach(c => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.caliber = c;
+      btn.textContent = c;
+      btn.className = [
+        'weapon-caliber-chip px-3.5 py-2 rounded-xl border text-sm font-semibold transition active:scale-95 touch-manipulation',
+        c === active ? 'bg-gold-500/20 border-gold-400 text-gold-300' : 'bg-tactical-800 hover:bg-tactical-700 border-white/10 text-slate-200'
+      ].join(' ');
+      chips.appendChild(btn);
+    });
+  }
+
   if (current) {
-    const caliber = getWeaponCaliber(store.customWeapons, current.name);
-    info.textContent = `Icon: ${weaponTypeLabel(current.icon)}${caliber ? ` • Kaliber ${caliber}` : ''}`;
+    const caliber = getActiveCaliber(store.customWeapons, store.state);
+    info.textContent = `Icon: ${weaponTypeLabel(current.icon)}${caliber && !multi ? ` • Kaliber ${caliber}` : ''}`;
   } else if (currentName) {
     info.textContent = 'Diese Waffe stammt aus einem älteren Eintrag. Lege sie in den Stammdaten an, um sie wieder auswählen zu können.';
   } else {

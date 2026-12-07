@@ -1,7 +1,8 @@
 // Tagebuch-Operationen: speichern, laden, löschen, Vorlage, Migration.
 import { dbDeleteSession, dbGetAllSessions, dbPutSession } from '../core/db.js';
 import { formatShortDate } from '../core/format.js';
-import { cloneSessionToEditor, createId, createNewEditorState, getTodayIso } from '../core/model.js';
+import { applyProfileToState } from '../core/masterdata.js';
+import { cloneSessionToEditor, createId, createNewEditorState, getTodayIso, getWeaponLabel } from '../core/model.js';
 import { toStoredSession } from '../core/session.js';
 import { store } from '../store.js';
 import { renderBackupView, writeBackupToLinkedFile } from './backup.js';
@@ -19,7 +20,7 @@ export function buildSessionPayload(forceNewId = false) {
   const id = (!forceNewId && st.id) ? st.id : createId();
   const createdAt = (!forceNewId && st.createdAt) ? st.createdAt : nowIso;
   const trimmed = Object.fromEntries(
-    ['weaponName', 'distance', 'ammo', 'location', 'competitionName', 'competitionReport']
+    ['weaponName', 'weaponCaliber', 'distance', 'ammo', 'location', 'competitionName', 'competitionReport']
       .map(k => [k, String(st[k] || '').trim()])
   );
   return toStoredSession(cloneSessionToEditor({ ...st, ...trimmed }), { id, createdAt, updatedAt: nowIso });
@@ -91,7 +92,7 @@ export function loadSessionIntoEditor(id) {
     saveDraftToLocal();
     switchView('editor');
     renderAllEditorUI();
-    showToast(`Geladen: ${formatShortDate(found.date)} • ${found.weaponName}`);
+    showToast(`Geladen: ${formatShortDate(found.date)} • ${getWeaponLabel(found)}`);
   });
 }
 
@@ -129,12 +130,36 @@ export function startNewSession() {
   });
 }
 
+// Home → Erfassen: komplett leere Maske (heute, Training, erster Wertungsmodus, sonst nichts gewählt).
+// Ist noch eine ungespeicherte Aktivität offen: fortsetzen oder verwerfen & neu.
+export function openCaptureFromHome() {
+  const fresh = () => {
+    store.state = createNewEditorState({ date: getTodayIso() });
+    if (store.scoringProfiles[0]) applyProfileToState(store.state, store.scoringProfiles[0]);
+    store.isDirty = false;
+    store.activeRound = 0;
+    store.activeShot = 0;
+    store.activeTab = 'setup'; // zuerst Waffe, Stand, Wertung wählen
+    saveDraftToLocal();
+    switchView('editor');
+    renderTabsUI();
+    renderAllEditorUI();
+  };
+  if (!store.isDirty) { fresh(); return; }
+  openConfirm(
+    'Ungespeicherte Aktivität',
+    'Es ist noch eine ungespeicherte Aktivität offen. Fortsetzen oder verwerfen und mit einer leeren Aktivität beginnen?',
+    fresh,
+    { okLabel: 'Verwerfen & neu', cancelLabel: 'Fortsetzen', onCancel: () => switchView('editor') }
+  );
+}
+
 export function confirmDeleteSession(id) {
   const found = store.sessions.find(s => s.id === id);
   if (!found) return;
   openConfirm(
     'Training löschen?',
-    `Möchtest du das Training vom ${formatShortDate(found.date)} (${found.weaponName}) unwiderruflich aus dem Tagebuch löschen?`,
+    `Möchtest du das Training vom ${formatShortDate(found.date)} (${getWeaponLabel(found)}) unwiderruflich aus dem Tagebuch löschen?`,
     async () => {
       await dbDeleteSession(id);
       if (store.state.id === id) {

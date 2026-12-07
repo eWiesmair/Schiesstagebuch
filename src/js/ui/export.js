@@ -2,7 +2,7 @@
 import { layoutCompetitionReport, renderCanvasTo, renderCompetitionReportTo } from '../core/canvas.js';
 import { hasCompetitionReport, isCompetition } from '../core/competition.js';
 import { buildExportFilename, buildReportFilename, formatGermanDate } from '../core/format.js';
-import { cloneSessionToEditor } from '../core/model.js';
+import { cloneSessionToEditor, getWeaponLabel } from '../core/model.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
 import { entryCanvas, renderEntryCanvas } from './entryView.js';
@@ -64,8 +64,8 @@ export async function sharePng() {
     if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({
         files: [file],
-        title: `Schießtraining – ${state.weaponName}`,
-        text: `${state.weaponName} (${state.distance}) am ${formatGermanDate(state.date)}`
+        title: `Schießtraining – ${getWeaponLabel(state)}`,
+        text: `${getWeaponLabel(state)} (${state.distance}) am ${formatGermanDate(state.date)}`
       });
       showToast('Grafik geteilt');
     } else {

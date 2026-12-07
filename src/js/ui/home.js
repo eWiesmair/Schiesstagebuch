@@ -1,6 +1,6 @@
 // Home-Screen: Einstieg in Erfassen, Tagebuch, Stammdaten, Analyse und Daten – mit Kurzinfos.
 import { formatDateTime, formatGermanDecimal, formatShortDate } from '../core/format.js';
-import { cloneSessionToEditor } from '../core/model.js';
+import { cloneSessionToEditor, getWeaponLabel } from '../core/model.js';
 import { computeStatistics } from '../core/stats.js';
 import { getBackupReminder } from '../core/storage.js';
 import { analyzeTrend, TREND_MIN_ENTRIES } from '../core/trend.js';
@@ -12,10 +12,10 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 export function renderHomeView() {
   const sessions = store.sessions;
   const latest = sessions[0]; // sortiert: neueste zuerst
-  const weapon = (store.state.weaponName || '').trim();
+  const weapon = getWeaponLabel(store.state);
   document.getElementById('homeEditorInfo').textContent = store.isDirty
     ? `⚠ Ungespeicherte Aktivität offen${weapon ? ` (${weapon})` : ''}`
-    : (store.state.id ? `Geöffnet: ${formatShortDate(store.state.date)}${weapon ? ` • ${weapon}` : ''}` : 'Bereit für neue Treffer');
+    : 'Startet mit leerer Maske';
 
   document.getElementById('homeLogbookInfo').textContent = sessions.length
     ? `${plural(sessions.length, 'Eintrag', 'Einträge')} • zuletzt ${formatShortDate(latest.date)}`
