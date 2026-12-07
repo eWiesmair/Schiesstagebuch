@@ -1,12 +1,8 @@
 // Zeichnet die Ergebnisgrafik (1920 × 1080) auf einen Canvas-Kontext.
-import { IPSC_TILE_STYLES, RING_TILE_STYLES, ROUNDS_COUNT, SHOTS_PER_ROUND } from './constants.js';
+import { SESSION_TYPES } from './constants.js';
 import { formatGermanDate, formatGermanDecimal } from './format.js';
+import { getRingMax, getScoreUnit, getSessionType, getTileStyle } from './scoring.js';
 import { computeStatistics, getCurrentRounds, getDisplayRow } from './stats.js';
-
-export function getTileStyle(token, mode) {
-  if (!token) return null;
-  return mode === 'ipsc' ? (IPSC_TILE_STYLES[token] || null) : (RING_TILE_STYLES[token] || null);
-}
 
 export function roundedRectPath(c, x, y, w, h, r) {
   const radius = Math.min(r, w / 2, h / 2);
@@ -379,7 +375,44 @@ export function drawHeader(c, targetState) {
   c.font = '500 44px "Barlow Condensed", "Arial Narrow", sans-serif';
   c.fillStyle = '#B89B72';
   c.fillText(distText, leftX, 162);
+  const distWidth = c.measureText(distText).width;
   c.restore();
+
+  drawSessionTypeBadge(c, leftX + distWidth + 26, 126, targetState);
+}
+
+// "TRAINING" (dezent) bzw. "BEWERB" (gold) neben der Distanz
+export function drawSessionTypeBadge(c, x, y, targetState) {
+  const type = getSessionType(targetState);
+  const isCompetition = type === 'competition';
+  const label = SESSION_TYPES[type].canvasLabel;
+  const h = 42, padX = 18;
+
+  c.save();
+  c.font = '700 30px "Barlow Condensed", "Arial Narrow", sans-serif';
+  const w = c.measureText(label).width + padX * 2;
+  roundedRectPath(c, x, y, w, h, 10);
+  if (isCompetition) {
+    const grad = c.createLinearGradient(0, y, 0, y + h);
+    grad.addColorStop(0, '#E8C277');
+    grad.addColorStop(1, '#B5893C');
+    c.fillStyle = grad;
+    c.fill();
+    c.strokeStyle = '#F0CA7A';
+  } else {
+    c.fillStyle = 'rgba(255, 255, 255, 0.06)';
+    c.fill();
+    c.strokeStyle = 'rgba(184, 155, 114, 0.55)';
+  }
+  c.lineWidth = 2;
+  c.stroke();
+
+  c.fillStyle = isCompetition ? '#141414' : '#D8B46E';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(label, x + w / 2, y + h / 2 + 1);
+  c.restore();
+  return w;
 }
 
 export function drawSummaryBox(c, stats, targetState) {
@@ -437,6 +470,7 @@ export function drawSummaryBox(c, stats, targetState) {
 
   const colW = w / 4, valY = y + 122, lblY = y + 168;
   const isIpsc = targetState.scoringMode === 'ipsc';
+  const unit = getScoreUnit(targetState);
 
   const c1X = x + colW * 0.5;
   const scoreStr = String(stats.totalScore);
@@ -462,7 +496,7 @@ export function drawSummaryBox(c, stats, targetState) {
   c.font = '600 32px "Barlow Condensed", "Arial Narrow", sans-serif';
   c.fillStyle = '#C29B63';
   const showXSuffix = !isIpsc && targetState.showXCount && stats.xCount > 0;
-  const col1Label = isIpsc ? 'GESAMTPUNKTE' : (showXSuffix ? `GESAMTRINGE  •  ${stats.xCount}× X` : 'GESAMTRINGE');
+  const col1Label = showXSuffix ? `${unit.canvasTotal}  •  ${stats.xCount}× X` : unit.canvasTotal;
   c.fillText(col1Label, c1X, lblY);
 
   const c2X = x + colW * 1.5;
@@ -479,7 +513,7 @@ export function drawSummaryBox(c, stats, targetState) {
   c.fillText(formatGermanDecimal(stats.avgPerSeriesExact), c3X, valY);
   c.font = '600 32px "Barlow Condensed", "Arial Narrow", sans-serif';
   c.fillStyle = '#9A9FA6';
-  c.fillText(isIpsc ? 'Ø PUNKTE / SERIE' : 'Ø RINGE / SERIE', c3X, lblY);
+  c.fillText(`Ø ${unit.canvasLong} / SERIE`, c3X, lblY);
 
   const c4X = x + colW * 3.5;
   c.font = '700 84px "Barlow Condensed", "Arial Narrow", sans-serif';
@@ -487,14 +521,15 @@ export function drawSummaryBox(c, stats, targetState) {
   c.fillText(formatGermanDecimal(stats.avgPerShotExact), c4X, valY);
   c.font = '600 32px "Barlow Condensed", "Arial Narrow", sans-serif';
   c.fillStyle = '#9A9FA6';
-  c.fillText(isIpsc ? 'Ø PUNKTE / SCHUSS' : 'Ø RINGE / SCHUSS', c4X, lblY);
+  c.fillText(`Ø ${unit.canvasLong} / SCHUSS`, c4X, lblY);
 
   c.restore();
 }
 
-export function drawHitTile(c, x, y, w, h, token, mode) {
-  const radius = 14;
-  const style = getTileStyle(token, mode);
+export function drawHitTile(c, x, y, w, h, token, mode, ringMax) {
+  const k = Math.min(w / 70, h / 68); // Skalierung gegenüber der Standardgröße 70 × 68
+  const radius = 14 * k;
+  const style = getTileStyle(token, mode, ringMax);
 
   c.save();
   if (!style) {
@@ -507,7 +542,7 @@ export function drawHitTile(c, x, y, w, h, token, mode) {
     c.stroke();
     c.setLineDash([]);
 
-    c.font = '600 36px "Barlow Condensed", "Arial Narrow", sans-serif';
+    c.font = `600 ${36 * k}px "Barlow Condensed", "Arial Narrow", sans-serif`;
     c.fillStyle = 'rgba(255, 255, 255, 0.22)';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
@@ -544,7 +579,7 @@ export function drawHitTile(c, x, y, w, h, token, mode) {
   c.lineWidth = 2;
   c.stroke();
 
-  c.font = '700 46px "Barlow Condensed", "Arial Narrow", sans-serif';
+  c.font = `700 ${46 * k}px "Barlow Condensed", "Arial Narrow", sans-serif`;
   c.fillStyle = style.text;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
@@ -552,29 +587,74 @@ export function drawHitTile(c, x, y, w, h, token, mode) {
   c.restore();
 }
 
+// Raster-Layout für beliebig viele Runden × Schuss. Bei 10 × 5 ergibt sich exakt das
+// ursprüngliche Layout (2 Spalten à 5 Runden, Zeilenhöhe 98 px, Kacheln 70 × 68 px).
+const GRID_AREA = { x: 50, y: 478, w: 1820, h: 554 };
+// Bei wenigen Runden dürfen Zeilen und Kacheln bis zu 30 % größer werden
+const GRID_MAX_SCALE = 1.3;
+const GRID_BASE = { rowH: 98, rowGap: 16, colGap: 36, labelW: 230, rightW: 264, tileW: 70, tileH: 68, tileGap: 12 };
+
+export function computeGridLayout(roundsCount, shotsPerRound) {
+  const B = GRID_BASE;
+  let best = null;
+  for (let cols = 1; cols <= Math.min(4, roundsCount); cols++) {
+    const rows = Math.ceil(roundsCount / cols);
+    const rowH = Math.min(B.rowH * GRID_MAX_SCALE, GRID_AREA.h / (rows + (rows - 1) * B.rowGap / B.rowH));
+    const scale = rowH / B.rowH;
+    const maxColW = (GRID_AREA.w - (cols - 1) * B.colGap) / cols;
+    const tileGap = B.tileGap * scale;
+    const tileArea = maxColW - (B.labelW + B.rightW) * scale;
+    const fitW = (tileArea - (shotsPerRound - 1) * tileGap) / shotsPerRound;
+    const tileW = Math.min(B.tileW * scale, fitW);
+    const tileH = Math.min(B.tileH * scale, tileW);
+    if (tileW <= 0) continue;
+    const candidate = { cols, rows, scale, rowH, maxColW, tileGap, tileW, tileH };
+    const better = !best ||
+      tileW > best.tileW + 0.5 ||
+      (Math.abs(tileW - best.tileW) <= 0.5 && Math.abs(rows - 5) < Math.abs(best.rows - 5));
+    if (better) best = candidate;
+  }
+
+  const { cols, rows, scale, rowH, tileGap, tileW, tileH } = best;
+  const tilesW = shotsPerRound * tileW + (shotsPerRound - 1) * tileGap;
+  const colW = Math.min(best.maxColW, (B.labelW + B.rightW) * scale + tilesW);
+  const rowGap = B.rowGap * scale;
+  const gridW = cols * colW + (cols - 1) * B.colGap;
+  const gridH = rows * rowH + (rows - 1) * rowGap;
+  return {
+    cols, rows, scale, rowH, rowGap, colW, colGap: B.colGap, tileW, tileH, tileGap, tilesW,
+    startX: GRID_AREA.x + (GRID_AREA.w - gridW) / 2,
+    startY: GRID_AREA.y + (GRID_AREA.h - gridH) / 2
+  };
+}
+
 export function drawRoundsGrid(c, stats, targetState) {
   const rounds = getCurrentRounds(targetState);
-  const isIpsc = targetState.scoringMode === 'ipsc';
-  const unitLabel = isIpsc ? 'PKT' : 'RINGE';
+  const unitLabel = getScoreUnit(targetState).canvasShort;
+  const ringMax = getRingMax(targetState);
+  const shotsPerRound = rounds.length ? rounds[0].length : 0;
+  if (!rounds.length || !shotsPerRound) return;
 
-  const colXs = [50, 978];
-  const rowW = 892, rowH = 98, rowGap = 16, startY = 478;
+  const L = computeGridLayout(rounds.length, shotsPerRound);
+  const k = L.scale;
+  const font = (weight, size) => `${weight} ${size * k}px "Barlow Condensed", "Arial Narrow", sans-serif`;
 
-  for (let i = 0; i < ROUNDS_COUNT; i++) {
-    const col = i < 5 ? 0 : 1;
-    const rowIdx = i % 5;
-    const rx = colXs[col];
-    const ry = startY + rowIdx * (rowH + rowGap);
+  for (let i = 0; i < rounds.length; i++) {
+    const col = Math.floor(i / L.rows);
+    const rowIdx = i % L.rows;
+    const rx = L.startX + col * (L.colW + L.colGap);
+    const ry = L.startY + rowIdx * (L.rowH + L.rowGap);
+    const rowW = L.colW, rowH = L.rowH;
     const rs = stats.roundStats[i];
     const above = rs.isAboveAvg;
     const displayRow = getDisplayRow(rounds[i], targetState);
 
     c.save();
     c.shadowColor = above ? 'rgba(56, 184, 106, 0.22)' : 'rgba(0, 0, 0, 0.40)';
-    c.shadowBlur = above ? 20 : 14;
-    c.shadowOffsetY = 5;
+    c.shadowBlur = (above ? 20 : 14) * k;
+    c.shadowOffsetY = 5 * k;
 
-    roundedRectPath(c, rx, ry, rowW, rowH, 18);
+    roundedRectPath(c, rx, ry, rowW, rowH, 18 * k);
     const bgGrad = c.createLinearGradient(0, ry, 0, ry + rowH);
     if (above) {
       bgGrad.addColorStop(0, 'rgba(28, 49, 36, 0.82)');
@@ -599,53 +679,56 @@ export function drawRoundsGrid(c, stats, targetState) {
 
     const centerY = ry + rowH / 2;
     const roundLabel = `RUNDE ${String(i + 1).padStart(2, '0')}`;
-    c.font = '500 41px "Barlow Condensed", "Arial Narrow", sans-serif';
+    c.font = font(500, 41);
     c.fillStyle = '#F3F4F6';
     c.textAlign = 'left';
     c.textBaseline = 'middle';
-    c.fillText(roundLabel, rx + 24, centerY + 2);
+    c.fillText(roundLabel, rx + 24 * k, centerY + 2 * k);
 
-    const tileStartX = rx + 230, tileW = 70, tileH = 68, tileGap = 12;
-    const tileY = ry + (rowH - tileH) / 2;
+    // Kacheln mittig im Bereich zwischen Beschriftung und Summe
+    const tileAreaW = rowW - (GRID_BASE.labelW + GRID_BASE.rightW) * k;
+    const tileStartX = rx + GRID_BASE.labelW * k + (tileAreaW - L.tilesW) / 2;
+    const tileY = ry + (rowH - L.tileH) / 2;
 
-    for (let s = 0; s < SHOTS_PER_ROUND; s++) {
-      const tx = tileStartX + s * (tileW + tileGap);
-      drawHitTile(c, tx, tileY, tileW, tileH, displayRow[s], targetState.scoringMode);
+    for (let s = 0; s < shotsPerRound; s++) {
+      const tx = tileStartX + s * (L.tileW + L.tileGap);
+      drawHitTile(c, tx, tileY, L.tileW, L.tileH, displayRow[s], targetState.scoringMode, ringMax);
     }
 
-    const iconX = rx + 656;
+    const rightX = rx + rowW;
+    const iconX = rightX - 236 * k;
     if (above) {
       c.fillStyle = '#38B86A';
       c.beginPath();
-      c.moveTo(iconX + 15, centerY - 12);
-      c.lineTo(iconX + 30, centerY + 11);
-      c.lineTo(iconX, centerY + 11);
+      c.moveTo(iconX + 15 * k, centerY - 12 * k);
+      c.lineTo(iconX + 30 * k, centerY + 11 * k);
+      c.lineTo(iconX, centerY + 11 * k);
       c.closePath();
       c.fill();
     } else {
       c.strokeStyle = '#9EA4AC';
-      c.lineWidth = 4.2;
+      c.lineWidth = 4.2 * k;
       c.lineCap = 'round';
       c.lineJoin = 'round';
       c.beginPath();
-      c.moveTo(iconX + 2, centerY); c.lineTo(iconX + 24, centerY);
+      c.moveTo(iconX + 2 * k, centerY); c.lineTo(iconX + 24 * k, centerY);
       c.stroke();
       c.beginPath();
-      c.moveTo(iconX + 16, centerY - 9); c.lineTo(iconX + 27, centerY); c.lineTo(iconX + 16, centerY + 9);
+      c.moveTo(iconX + 16 * k, centerY - 9 * k); c.lineTo(iconX + 27 * k, centerY); c.lineTo(iconX + 16 * k, centerY + 9 * k);
       c.stroke();
     }
 
     const sumText = rs.count > 0 ? String(rs.sum) : '–';
     c.textBaseline = 'middle';
     c.textAlign = 'right';
-    c.font = '700 45px "Barlow Condensed", "Arial Narrow", sans-serif';
+    c.font = font(700, 45);
     c.fillStyle = above ? '#38B86A' : '#C8CCD2';
-    c.fillText(sumText, rx + 754, centerY + 2);
+    c.fillText(sumText, rightX - 138 * k, centerY + 2 * k);
 
     c.textAlign = 'left';
-    c.font = '500 39px "Barlow Condensed", "Arial Narrow", sans-serif';
+    c.font = font(500, 39);
     c.fillStyle = above ? '#38B86A' : '#DFE2E6';
-    c.fillText(unitLabel, rx + 764, centerY + 2);
+    c.fillText(unitLabel, rightX - 128 * k, centerY + 2 * k);
 
     c.restore();
   }

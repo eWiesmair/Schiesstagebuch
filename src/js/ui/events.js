@@ -1,11 +1,13 @@
 // Verknüpft alle Bedienelemente mit ihren Aktionen.
-import { ALL_STANDARD_PRESETS, ROUNDS_COUNT, SHOTS_PER_ROUND } from '../core/constants.js';
+import { ALL_STANDARD_PRESETS } from '../core/constants.js';
 import { dbClearSessions, dbSetMeta } from '../core/db.js';
 import { createEmptyRounds, createNewEditorState, getTodayIso } from '../core/model.js';
+import { getRingMax, getRoundsCount, getShotsPerRound } from '../core/scoring.js';
 import { store } from '../store.js';
 import { closeAmmoForm, isAmmoFormOpen, openAmmoForm, renderAmmoPresetsUI, saveAmmoForm, selectAmmoPreset, setAmmoFormError, updateAmmoFormPreview } from './ammo.js';
 import { exportCsv, exportJsonBackup, importJsonBackup, linkLocalBackupFile, writeBackupToLinkedFile } from './backup.js';
 import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
+import { applyFormat, applyRingMax, setSessionType } from './discipline.js';
 import { markDirty, saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI, renderSetupUI, renderTabsUI, renderWeaponPresetsUI, selectWeaponPreset, setScoringMode, switchView } from './editor.js';
 import { downloadPng, sharePng } from './export.js';
@@ -69,19 +71,33 @@ export function bindEvents() {
   document.getElementById('quickModeIpsc').addEventListener('click', () => setScoringMode('ipsc'));
 
   document.getElementById('btnClearAll').addEventListener('click', () => {
-    const modeLabel = store.state.scoringMode === 'ipsc' ? 'IPSC-Treffer' : 'Ring-Treffer';
+    const modeLabel = store.state.scoringMode === 'ipsc' ? 'IPSC-Treffer' : 'Treffer';
+    const slots = getRoundsCount(store.state) * getShotsPerRound(store.state);
     openConfirm(
       'Alle Treffer leeren?',
-      `Möchtest du alle 50 ${modeLabel} im aktuellen Formular leeren?`,
+      `Möchtest du alle ${slots} ${modeLabel} im aktuellen Formular leeren?`,
       () => {
-        if (store.state.scoringMode === 'ipsc') store.state.ipscRounds = createEmptyRounds();
-        else store.state.ringRounds = createEmptyRounds();
+        const empty = createEmptyRounds(getRoundsCount(store.state), getShotsPerRound(store.state));
+        if (store.state.scoringMode === 'ipsc') store.state.ipscRounds = empty;
+        else store.state.ringRounds = empty;
         store.activeRound = 0; store.activeShot = 0;
         markDirty(); renderAllEditorUI();
         showToast('Treffer geleert');
       }
     );
   });
+
+  // Setup: Art & Ablauf
+  document.querySelectorAll('.session-type-btn').forEach(btn => {
+    btn.addEventListener('click', () => setSessionType(btn.dataset.sessionType));
+  });
+  document.getElementById('inputRoundsCount').addEventListener('change', (e) => {
+    applyFormat(e.target.value, getShotsPerRound(store.state));
+  });
+  document.getElementById('inputShotsPerRound').addEventListener('change', (e) => {
+    applyFormat(getRoundsCount(store.state), e.target.value);
+  });
+  document.getElementById('inputRingMax').addEventListener('change', (e) => applyRingMax(e.target.value));
 
   // Setup
   document.getElementById('selectWeaponPreset').addEventListener('change', (e) => {
@@ -186,7 +202,7 @@ export function bindEvents() {
   });
 
   // Tagebuch-Filter
-  ['filterSearch', 'filterWeapon', 'filterDistance', 'filterMode', 'filterSort'].forEach(id => {
+  ['filterSearch', 'filterWeapon', 'filterDistance', 'filterMode', 'filterType', 'filterSort'].forEach(id => {
     const ev = id === 'filterSearch' ? 'input' : 'change';
     document.getElementById(id).addEventListener(ev, renderLogbookView);
   });
@@ -195,6 +211,7 @@ export function bindEvents() {
     document.getElementById('filterWeapon').value = '';
     document.getElementById('filterDistance').value = '';
     document.getElementById('filterMode').value = '';
+    document.getElementById('filterType').value = '';
     document.getElementById('filterSort').value = 'date_desc';
     renderLogbookView();
   });
@@ -202,7 +219,7 @@ export function bindEvents() {
   document.getElementById('btnEmptyLoadSamples').addEventListener('click', seedSampleSessions);
 
   // Statistik-Filter & Chart-Metrik
-  ['statsFilterWeapon', 'statsFilterDistance', 'statsFilterMode'].forEach(id => {
+  ['statsFilterWeapon', 'statsFilterDistance', 'statsFilterMode', 'statsFilterType'].forEach(id => {
     document.getElementById(id).addEventListener('change', renderStatsView);
   });
   document.querySelectorAll('.chart-metric-btn').forEach(btn => {
@@ -265,14 +282,14 @@ export function bindEvents() {
     if (e.key === 'Backspace') { e.preventDefault(); handleBackspace(); return; }
     if (e.key === 'ArrowRight') {
       e.preventDefault();
-      if (store.activeShot < SHOTS_PER_ROUND - 1) selectSlot(store.activeRound, store.activeShot + 1, true);
-      else if (store.activeRound < ROUNDS_COUNT - 1) selectSlot(store.activeRound + 1, 0, true);
+      if (store.activeShot < getShotsPerRound(store.state) - 1) selectSlot(store.activeRound, store.activeShot + 1, true);
+      else if (store.activeRound < getRoundsCount(store.state) - 1) selectSlot(store.activeRound + 1, 0, true);
       return;
     }
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
       if (store.activeShot > 0) selectSlot(store.activeRound, store.activeShot - 1, true);
-      else if (store.activeRound > 0) selectSlot(store.activeRound - 1, SHOTS_PER_ROUND - 1, true);
+      else if (store.activeRound > 0) selectSlot(store.activeRound - 1, getShotsPerRound(store.state) - 1, true);
       return;
     }
     if (e.key === 'ArrowDown') { e.preventDefault(); selectSlot(store.activeRound + 1, store.activeShot, true); return; }
@@ -282,9 +299,14 @@ export function bindEvents() {
     if (store.state.scoringMode === 'ipsc') {
       if (['A', 'C', 'D', 'M'].includes(k)) { e.preventDefault(); handleHitInput(k); }
     } else {
-      if (k === 'X') { e.preventDefault(); handleHitInput('X'); }
-      else if (/^[0-9]$/.test(k)) { e.preventDefault(); handleHitInput(k); }
-      else if (k === 'T' || e.key === '+' || e.key === '*') { e.preventDefault(); handleHitInput('10'); }
+      // Tastatur: 0–9 direkt, T/+/* = 10, E = 11 (Elf); nur Werte bis zum Höchstwert
+      const ringMax = getRingMax(store.state);
+      let token = null;
+      if (k === 'X') token = 'X';
+      else if (/^[0-9]$/.test(k)) token = k;
+      else if (k === 'T' || e.key === '+' || e.key === '*') token = '10';
+      else if (k === 'E') token = '11';
+      if (token && (token === 'X' || Number(token) <= ringMax)) { e.preventDefault(); handleHitInput(token); }
     }
   });
 

@@ -14,8 +14,10 @@ sichern und auf ein anderes Gerät übertragen.
 
 ## Funktionen
 
-- **Treffer erfassen:** 10 Serien × 5 Schuss, Wertung in Ringen (0–10/X) oder IPSC (A/C/D/M, Minor/Major),
-  Touch-Tastenfeld und Tastatursteuerung
+- **Treffer erfassen:** frei wählbarer Ablauf (1–20 Runden × 1–20 Schuss, z. B. 10 × 5 oder 4 × 3),
+  Ringwertung mit wählbarem Höchstwert (0–10, 0–11, 0–5 … inkl. X) oder IPSC (A/C/D/M, Minor/Major),
+  Touch-Tastenfeld und Tastatursteuerung (0–9, T = 10, E = 11, X)
+- **Training oder Bewerb:** Art des Eintrags wählbar, in Grafik, Tagebuch, Filtern und CSV sichtbar
 - **Grafik-Generator:** Live-Vorschau und PNG-Export/Teilen mit Waffe, Distanz, Datum, Waffen- und Zieltyp-Icon
 - **Waffen-Presets:** Standardliste plus eigene Waffen
 - **Munitions-Datensätze:** Hersteller, Kaliber, Geschosstyp, Gewicht (gr) und Bemerkung einmal anlegen und
@@ -56,7 +58,8 @@ src/
     main.js           Start: Datenbank öffnen, Zustand wiederherstellen
     store.js          gemeinsamer UI-Zustand
     core/             reine Logik ohne DOM – per Unit-Tests abgedeckt
-      constants.js    Presets, Farben, Wertungstabellen
+      constants.js    Presets, Farben, Wertungstabellen, Grenzen für Runden/Schuss
+      scoring.js      Höchstwert, Farben, Einheiten, Training/Bewerb
       model.js        Datenmodell eines Trainings
       stats.js        Wertung & Statistik (Ringe, IPSC Minor/Major)
       session.js      gespeichertes Format, Kennzahlen, Schema-Version

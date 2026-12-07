@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildBackupObject, buildCsv, CSV_HEADER, extractBackupSessions, normalizeImportedSession
+  buildBackupObject, buildCsv, buildCsvHeader, extractBackupSessions, normalizeImportedSession
 } from '../src/js/core/backup.js';
 import { SESSION_SCHEMA_VERSION } from '../src/js/core/constants.js';
 import { createNewEditorState } from '../src/js/core/model.js';
@@ -65,10 +65,25 @@ describe('CSV-Export', () => {
     const csv = buildCsv([sampleSession({ notes: 'Wind; böig "stark"' })]);
     expect(csv.startsWith('﻿')).toBe(true);
     const lines = csv.slice(1).split('\r\n');
-    expect(lines[0]).toBe(CSV_HEADER.join(';'));
+    expect(lines[0]).toBe(buildCsvHeader(10).join(';'));
+    expect(lines[0]).toContain(';R01;');
+    expect(lines[0].endsWith(';R10')).toBe(true);
     expect(lines).toHaveLength(2);
-    expect(lines[1]).toContain('2026-11-02;CZ SHADOW 2 - 9×19;15m;rings;;44;500;5;1;44,0;8,8;');
+    expect(lines[1]).toContain('2026-11-02;Training;CZ SHADOW 2 - 9×19;15m;rings;;44;500;5;1;44,0;8,8;');
     expect(lines[1]).toContain('"Wind; böig ""stark"""');
-    expect(lines[1]).toContain(';44 (X,10,9,8,7);0 ()');
+    expect(lines[1]).toContain(';10;5;10;44 (X,10,9,8,7);0 ()');
+  });
+
+  it('richtet die Rundenspalten nach dem längsten Ablauf aus', () => {
+    const short = createNewEditorState({ date: '2026-11-29', sessionType: 'competition', roundsCount: 4, shotsPerRound: 3, ringMax: 11 });
+    short.ringRounds[0] = ['11', '10', '9'];
+    const long = sampleSession({ roundsCount: 12, shotsPerRound: 5 });
+    const lines = buildCsv([toStoredSession(short, { id: 'k' }), long]).slice(1).split('\r\n');
+    expect(lines[0].endsWith(';R11;R12')).toBe(true);
+    const cols = lines.map(l => l.split(';').length);
+    expect(new Set(cols).size).toBe(1);
+    expect(lines[1]).toContain(';Bewerb;');
+    expect(lines[1]).toContain(';30;132;3;0;');
+    expect(lines[1].endsWith(';4;3;11;30 (11,10,9);0 ();0 ();0 ();;;;;;;;')).toBe(true);
   });
 });

@@ -45,5 +45,6 @@ export function buildExportFilename(targetState) {
     (str || '').trim()
       .replace(/×/g, 'x').replace(/ä/gi, 'ae').replace(/ö/gi, 'oe').replace(/ü/gi, 'ue').replace(/ß/gi, 'ss')
       .replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-  return `${datePart}_${sanitize(targetState.weaponName) || 'Waffe'}_${sanitize(targetState.distance) || 'Distanz'}.png`;
+  const typePart = targetState.sessionType === 'competition' ? '_Bewerb' : '';
+  return `${datePart}${typePart}_${sanitize(targetState.weaponName) || 'Waffe'}_${sanitize(targetState.distance) || 'Distanz'}.png`;
 }

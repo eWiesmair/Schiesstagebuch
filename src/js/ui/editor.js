@@ -2,11 +2,13 @@
 import { STANDARD_WEAPON_CATEGORIES } from '../core/constants.js';
 import { dbSetMeta } from '../core/db.js';
 import { formatDateTime, formatShortDate } from '../core/format.js';
+import { getScoreUnit, getSessionType } from '../core/scoring.js';
 import { getSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
 import { renderAmmoPresetsUI } from './ammo.js';
 import { renderBackupView } from './backup.js';
 import { showToast } from './dialogs.js';
+import { renderDisciplineUI } from './discipline.js';
 import { markDirty } from './draft.js';
 import { renderKeypadUI, renderRoundsUI } from './hits.js';
 import { renderLogbookView } from './logbook.js';
@@ -95,8 +97,9 @@ export function renderQuickSessionSelect() {
     const st = getSessionSummary(s);
     const opt = document.createElement('option');
     opt.value = s.id;
-    const unit = s.scoringMode === 'ipsc' ? 'Pkt' : 'Ringe';
-    opt.textContent = `${formatShortDate(s.date)} • ${s.weaponName} (${s.distance}) — ${st.totalScore}/${st.maxTotal} ${unit}`;
+    const unit = getScoreUnit(s).short;
+    const typeMark = getSessionType(s) === 'competition' ? ' • Bewerb' : '';
+    opt.textContent = `${formatShortDate(s.date)} • ${s.weaponName} (${s.distance})${typeMark} — ${st.totalScore}/${st.maxTotal} ${unit}`;
     sel.appendChild(opt);
   });
 
@@ -355,6 +358,8 @@ export function renderSetupUI() {
 
   document.getElementById('toggleSortDesc').checked = Boolean(store.state.sortRoundHitsDesc);
   document.getElementById('toggleShowX').checked = Boolean(store.state.showXCount);
+
+  renderDisciplineUI();
 }
 
 export function renderDetailsUI() {

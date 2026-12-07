@@ -1,7 +1,8 @@
 // JSON-Backup und CSV-Export (reine Funktionen, ohne DOM).
-import { SESSION_SCHEMA_VERSION } from './constants.js';
+import { DEFAULT_ROUNDS_COUNT, SESSION_SCHEMA_VERSION } from './constants.js';
 import { formatGermanDecimal } from './format.js';
 import { cloneSessionToEditor, createId } from './model.js';
+import { getRingMax, getSessionTypeLabel } from './scoring.js';
 import { toStoredSession } from './session.js';
 import { computeStatistics, getCurrentRounds } from './stats.js';
 
@@ -41,29 +42,38 @@ function csvEscape(value) {
   return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-export const CSV_HEADER = [
-  'Datum', 'Waffe', 'Distanz', 'Modus', 'Faktor',
+const CSV_BASE_HEADER = [
+  'Datum', 'Art', 'Waffe', 'Distanz', 'Modus', 'Faktor',
   'Gesamt', 'Maximum', 'Schuesse', 'Innenzehner_X',
   'Schnitt_Serie', 'Schnitt_Schuss', 'Munition', 'Stand', 'Anschlag', 'Notizen',
-  'R01', 'R02', 'R03', 'R04', 'R05', 'R06', 'R07', 'R08', 'R09', 'R10'
+  'Runden', 'Schuss_pro_Runde', 'Hoechstwert'
 ];
+
+// Kopfzeile: feste Spalten + R01 … Rnn (nn = größte Rundenzahl, mindestens 10)
+export function buildCsvHeader(roundColumns = DEFAULT_ROUNDS_COUNT) {
+  const rounds = Array.from({ length: roundColumns }, (_, i) => `R${String(i + 1).padStart(2, '0')}`);
+  return [...CSV_BASE_HEADER, ...rounds];
+}
 
 // CSV (Semikolon-getrennt, CRLF, mit UTF-8-BOM für Excel).
 export function buildCsv(sessions) {
-  const lines = [CSV_HEADER.join(';')];
-  sessions.forEach(s => {
-    const ed = cloneSessionToEditor(s);
+  const editors = sessions.map(s => cloneSessionToEditor(s));
+  const roundColumns = Math.max(DEFAULT_ROUNDS_COUNT, ...editors.map(ed => ed.roundsCount));
+  const lines = [buildCsvHeader(roundColumns).join(';')];
+  editors.forEach(ed => {
     const st = computeStatistics(ed);
     const rounds = getCurrentRounds(ed);
     const roundStrings = rounds.map((r, i) => `${st.roundStats[i].sum} (${r.filter(Boolean).join(',')})`);
+    while (roundStrings.length < roundColumns) roundStrings.push('');
     lines.push([
-      s.date, s.weaponName, s.distance, s.scoringMode,
-      s.scoringMode === 'ipsc' ? s.ipscFactor : '',
+      ed.date, getSessionTypeLabel(ed), ed.weaponName, ed.distance, ed.scoringMode,
+      ed.scoringMode === 'ipsc' ? ed.ipscFactor : '',
       st.totalScore, st.maxTotal, st.totalShots, st.xCount,
       formatGermanDecimal(st.avgPerSeriesExact), formatGermanDecimal(st.avgPerShotExact),
-      s.ammo || '', s.location || '', s.position || '', s.notes || '',
+      ed.ammo, ed.location, ed.position, ed.notes,
+      ed.roundsCount, ed.shotsPerRound, ed.scoringMode === 'ipsc' ? '' : getRingMax(ed),
       ...roundStrings
     ].map(csvEscape).join(';'));
   });
-  return '﻿' + lines.join('\r\n');
+  return '\uFEFF' + lines.join('\r\n');
 }

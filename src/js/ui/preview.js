@@ -1,6 +1,7 @@
 // Live-Vorschau der Grafik und Kurzinfos rund um die Vorschau.
 import { renderCanvasTo } from '../core/canvas.js';
 import { formatGermanDate, formatGermanDecimal } from '../core/format.js';
+import { describeFormat, describeScoring, getSessionTypeLabel } from '../core/scoring.js';
 import { store } from '../store.js';
 
 export const canvas = document.getElementById('previewCanvas');
@@ -16,8 +17,13 @@ export function renderCanvas() {
   desktopHint.textContent = `Ø ${formatGermanDecimal(stats.avgPerSeriesExact)} / Serie${xText}`;
 
   document.getElementById('quickBarWeapon').textContent = (store.state.weaponName || 'Unbenannt').trim();
-  const modeLabel = store.state.scoringMode === 'ipsc' ? `IPSC ${store.state.ipscFactor === 'major' ? 'Major' : 'Minor'}` : 'Ringe';
-  document.getElementById('quickBarMeta').textContent = `${store.state.distance || '–'} • ${formatGermanDate(store.state.date)} • ${modeLabel}`;
+  document.getElementById('quickBarMeta').textContent = [
+    store.state.distance || '–',
+    formatGermanDate(store.state.date),
+    getSessionTypeLabel(store.state),
+    describeFormat(store.state),
+    describeScoring(store.state)
+  ].join(' • ');
 
   renderCanvasMetaSummary();
 }

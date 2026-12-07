@@ -9,10 +9,38 @@ export const LEGACY_STORAGE_KEY = 'shooting_gen_v2';
 export const DRAFT_STORAGE_KEY = 'shooting_logbook_draft_v1';
 
 // Version des Datensatz-Formats eines Trainings (für spätere Migrationen)
-export const SESSION_SCHEMA_VERSION = 1;
+export const SESSION_SCHEMA_VERSION = 2;
 
-export const ROUNDS_COUNT = 10;
-export const SHOTS_PER_ROUND = 5;
+// Ablauf eines Trainings: Anzahl Runden (Serien) × Schuss je Runde, frei wählbar.
+export const DEFAULT_ROUNDS_COUNT = 10;
+export const DEFAULT_SHOTS_PER_ROUND = 5;
+export const MIN_ROUNDS = 1;
+export const MAX_ROUNDS = 20;
+export const MIN_SHOTS_PER_ROUND = 1;
+export const MAX_SHOTS_PER_ROUND = 20;
+
+// Ringwertung: Werte 0 (Fehlschuss) bis Höchstwert, X zählt wie der Höchstwert.
+export const DEFAULT_RING_MAX = 10;
+export const MIN_RING_MAX = 1;
+export const MAX_RING_MAX = 20;
+
+// Schnellauswahl im Setup (Runden × Schuss)
+export const FORMAT_PRESETS = [
+  { rounds: 10, shots: 5 },
+  { rounds: 6, shots: 10 },
+  { rounds: 4, shots: 10 },
+  { rounds: 6, shots: 5 },
+  { rounds: 4, shots: 5 },
+  { rounds: 4, shots: 3 },
+  { rounds: 3, shots: 10 },
+  { rounds: 1, shots: 10 }
+];
+export const RING_MAX_PRESETS = [10, 11, 5];
+
+export const SESSION_TYPES = {
+  training: { label: 'Training', canvasLabel: 'TRAINING' },
+  competition: { label: 'Bewerb', canvasLabel: 'BEWERB' }
+};
 
 export const GERMAN_MONTHS = [
   'JAN', 'FEB', 'MÄR', 'APR', 'MAI', 'JUN',
@@ -95,10 +123,6 @@ export const IPSC_POINTS = {
   major: { A: 5, C: 4, D: 2, M: 0 }
 };
 
-export const RING_SORT_WEIGHT = {
-  'X': 12, '10': 11, '9': 10, '8': 9, '7': 8, '6': 7,
-  '5': 6, '4': 5, '3': 4, '2': 3, '1': 2, '0': 1, '': 0
-};
 
 export const IPSC_SORT_WEIGHT = {
   'A': 4, 'C': 3, 'D': 2, 'M': 1, '': 0

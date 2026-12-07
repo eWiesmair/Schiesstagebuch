@@ -2,9 +2,15 @@
 import { escapeHtml, formatGermanDecimal, formatShortDate } from '../core/format.js';
 import { cloneSessionToEditor } from '../core/model.js';
 import { computeStatistics } from '../core/stats.js';
+import { getSessionType } from '../core/scoring.js';
 import { store } from '../store.js';
 import { populateFilterDropdowns } from './logbook.js';
 import { loadSessionIntoEditor } from './sessions.js';
+
+// Anteil am Maximum – macht Ergebnisse mit unterschiedlichem Ablauf vergleichbar
+function scoreRatio(stats) {
+  return stats.maxTotal > 0 ? stats.totalScore / stats.maxTotal : 0;
+}
 
 export function renderStatsView() {
   populateFilterDropdowns();
@@ -12,6 +18,7 @@ export function renderStatsView() {
   const fWeapon = document.getElementById('statsFilterWeapon').value;
   const fDist = document.getElementById('statsFilterDistance').value;
   const fMode = document.getElementById('statsFilterMode').value;
+  const fType = document.getElementById('statsFilterType').value;
 
   document.querySelectorAll('.chart-metric-btn').forEach(btn => {
     const active = btn.dataset.metric === store.chartMetric;
@@ -26,6 +33,7 @@ export function renderStatsView() {
       if (fWeapon && s.weaponName !== fWeapon) return false;
       if (fDist && s.distance !== fDist) return false;
       if (fMode && s.scoringMode !== fMode) return false;
+      if (fType && getSessionType(s) !== fType) return false;
       return true;
     })
     .map(s => ({ session: s, stats: computeStatistics(cloneSessionToEditor(s)) }))
@@ -45,7 +53,7 @@ export function renderStatsView() {
   if (count > 0 && sameMode) {
     let bestItem = filtered[0];
     filtered.forEach(item => {
-      if (item.stats.totalScore > bestItem.stats.totalScore) bestItem = item;
+      if (scoreRatio(item.stats) > scoreRatio(bestItem.stats)) bestItem = item;
     });
     document.getElementById('kpiBest').textContent = `${bestItem.stats.totalScore} / ${bestItem.stats.maxTotal}`;
     document.getElementById('kpiBestSub').textContent = `${formatShortDate(bestItem.session.date)} • ${bestItem.session.weaponName}`;
@@ -194,7 +202,7 @@ export function renderWeaponStatsTable() {
     entry.shots += st.totalShots;
     entry.scoreSum += st.totalScore;
     entry.modes.add(s.scoringMode);
-    if (st.totalScore > entry.bestScore) {
+    if (entry.bestScore < 0 || scoreRatio(st) > entry.bestScore / (entry.bestMax || 1)) {
       entry.bestScore = st.totalScore;
       entry.bestMax = st.maxTotal;
     }

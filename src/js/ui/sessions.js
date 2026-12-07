@@ -3,11 +3,13 @@ import { LEGACY_STORAGE_KEY } from '../core/constants.js';
 import { dbDeleteSession, dbGetAllSessions, dbGetMeta, dbPutSession, dbSetMeta } from '../core/db.js';
 import { formatShortDate } from '../core/format.js';
 import { cloneSessionToEditor, createId, createNewEditorState, getTodayIso } from '../core/model.js';
+import { getRingMax, getRoundsCount, getSessionType, getShotsPerRound } from '../core/scoring.js';
 import { toStoredSession } from '../core/session.js';
 import { computeStatistics } from '../core/stats.js';
 import { store } from '../store.js';
 import { renderBackupView, writeBackupToLinkedFile } from './backup.js';
 import { openConfirm, showToast } from './dialogs.js';
+import { pickDiscipline } from './discipline.js';
 import { saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI, renderDatalists, renderDetailsUI, renderQuickSessionSelect, renderSessionStatusUI, renderTabsUI, switchView, updateGlobalCounters } from './editor.js';
 import { renderLogbookView } from './logbook.js';
@@ -26,6 +28,10 @@ export function buildSessionPayload(forceNewId = false) {
     targetType: store.state.targetType || 'target',
     scoringMode: store.state.scoringMode || 'rings',
     ipscFactor: store.state.ipscFactor || 'minor',
+    sessionType: getSessionType(store.state),
+    roundsCount: getRoundsCount(store.state),
+    shotsPerRound: getShotsPerRound(store.state),
+    ringMax: getRingMax(store.state),
     sortRoundHitsDesc: Boolean(store.state.sortRoundHitsDesc),
     showXCount: Boolean(store.state.showXCount),
     ringRounds: store.state.ringRounds.map(r => [...r]),
@@ -121,6 +127,7 @@ export function duplicateSessionAsTemplate(id) {
       ipscFactor: found.ipscFactor,
       sortRoundHitsDesc: found.sortRoundHitsDesc,
       showXCount: found.showXCount,
+      ...pickDiscipline(cloneSessionToEditor(found)),
       ammo: found.ammo,
       location: found.location,
       position: found.position
@@ -150,6 +157,7 @@ export function startNewSession() {
       ipscFactor: store.state.ipscFactor,
       sortRoundHitsDesc: store.state.sortRoundHitsDesc,
       showXCount: store.state.showXCount,
+      ...pickDiscipline(store.state),
       ammo: store.state.ammo,
       location: store.state.location
     });
@@ -291,6 +299,25 @@ export async function seedSampleSessions() {
         ['X','10','10','9','9'], ['10','10','10','9','9'], ['X','X','10','9','9'],
         ['X','10','10','10','9']
       ]
+    },
+    {
+      date: '2026-11-29',
+      sessionType: 'competition',
+      weaponName: 'Ruger Precision - .22lr',
+      distance: '50m',
+      weaponIcon: 'precision',
+      targetType: 'target',
+      scoringMode: 'rings',
+      roundsCount: 4,
+      shotsPerRound: 3,
+      ringMax: 11,
+      ammo: 'Lapua Center-X',
+      location: 'Vereinsmeisterschaft',
+      position: 'Liegend aufgelegt',
+      notes: 'Bewerb: 4 Runden je 3 Schuss, Wertung 1–11.',
+      ringRounds: [
+        ['11','10','10'], ['11','11','9'], ['10','10','8'], ['11','10','9']
+      ]
     }
   ];
 
@@ -300,5 +327,5 @@ export async function seedSampleSessions() {
     await dbPutSession(toStoredSession(st, { id: createId(), createdAt: nowIso, updatedAt: nowIso }));
   }
   await refreshSessionsFromDb();
-  showToast('4 Beispiel-Trainings im Tagebuch angelegt');
+  showToast(`${samples.length} Beispiel-Trainings im Tagebuch angelegt`);
 }

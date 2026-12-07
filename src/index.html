@@ -282,7 +282,7 @@
               <span class="text-[11px] font-semibold text-gold-400 shrink-0 px-2 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20">Ändern</span>
             </button>
 
-            <!-- 10-Runden-Liste -->
+            <!-- Runden-Liste -->
             <div id="roundsList" class="space-y-2 pb-1"></div>
 
             <!-- Fixiertes Touch-Tastenfeld -->
@@ -304,6 +304,40 @@
 
           <!-- ================= TAB 2: SETUP & WAFFEN-PRESETS ================= -->
           <div id="panelSetup" class="hidden space-y-3.5">
+
+            <!-- Karte 0: Art (Training/Bewerb) & Ablauf (Runden × Schuss) -->
+            <div class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Art & Ablauf</span>
+                <span id="formatSummary" class="text-[11px] text-slate-400 text-right">10 Runden × 5 Schuss</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-session-type="training" class="session-type-btn p-3 rounded-xl border text-left transition active:scale-95 touch-manipulation">
+                  <div class="text-sm font-bold">Training</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">Übung, Technik, Einschießen</div>
+                </button>
+                <button type="button" data-session-type="competition" class="session-type-btn p-3 rounded-xl border text-left transition active:scale-95 touch-manipulation">
+                  <div class="text-sm font-bold">Bewerb</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">Wettkampf – in der Grafik gold markiert</div>
+                </button>
+              </div>
+
+              <div class="pt-3 border-t border-white/10 space-y-2.5">
+                <div class="text-xs font-semibold text-slate-400">Runden × Schuss je Runde</div>
+                <div id="formatPresetChips" class="flex flex-wrap gap-1.5"></div>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="block space-y-1">
+                    <span class="text-[11px] text-slate-400">Runden (1–20)</span>
+                    <input id="inputRoundsCount" type="number" inputmode="numeric" min="1" max="20" step="1" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
+                  </label>
+                  <label class="block space-y-1">
+                    <span class="text-[11px] text-slate-400">Schuss je Runde (1–20)</span>
+                    <input id="inputShotsPerRound" type="number" inputmode="numeric" min="1" max="20" step="1" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
+                  </label>
+                </div>
+              </div>
+            </div>
 
             <!-- Karte 1: Waffen-Auswahl -->
             <div class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-3.5">
@@ -416,13 +450,24 @@
               <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Wertungsmodus & Darstellung</div>
               <div class="grid grid-cols-2 gap-2">
                 <button type="button" id="btnModeRings" class="p-3 rounded-xl border text-left transition active:scale-95 touch-manipulation">
-                  <div class="text-sm font-bold">Ringe (0–10 + X)</div>
-                  <div class="text-[11px] text-slate-400 mt-0.5">Max. 500 Ringe • X = 10</div>
+                  <div id="modeRingsTitle" class="text-sm font-bold">Ringe (0–10 + X)</div>
+                  <div id="modeRingsSub" class="text-[11px] text-slate-400 mt-0.5">Max. 500 Ringe • X = 10</div>
                 </button>
                 <button type="button" id="btnModeIpsc" class="p-3 rounded-xl border text-left transition active:scale-95 touch-manipulation">
                   <div class="text-sm font-bold">IPSC (A / C / D / M)</div>
-                  <div class="text-[11px] text-slate-400 mt-0.5">Max. 250 Punkte • Minor/Major</div>
+                  <div id="modeIpscSub" class="text-[11px] text-slate-400 mt-0.5">Max. 250 Punkte • Minor/Major</div>
                 </button>
+              </div>
+
+              <div id="ringMaxWrap" class="pt-2 border-t border-white/10 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="inputRingMax" class="text-xs font-semibold text-slate-400">Höchster Wert je Schuss</label>
+                  <span class="text-[11px] text-slate-500 text-right">0 = Fehlschuss • X zählt wie der Höchstwert</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <div id="ringMaxChips" class="flex flex-wrap gap-1.5"></div>
+                  <input id="inputRingMax" type="number" inputmode="numeric" min="1" max="20" step="1" aria-label="Höchster Wert (1–20)" class="w-20 ml-auto px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
+                </div>
               </div>
 
               <div id="ipscFactorWrap" class="hidden pt-2 border-t border-white/10 space-y-2">
@@ -603,7 +648,7 @@
       <div class="rounded-2xl bg-tactical-900 border border-white/10 p-3.5 space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
           <!-- Textsuche -->
-          <div class="lg:col-span-4 relative">
+          <div class="lg:col-span-3 relative">
             <input
               id="filterSearch"
               type="search"
@@ -616,7 +661,7 @@
           </div>
 
           <!-- Waffen-Filter -->
-          <div class="lg:col-span-3">
+          <div class="lg:col-span-2">
             <select id="filterWeapon" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-slate-200">
               <option value="">Alle Waffen</option>
             </select>
@@ -635,6 +680,15 @@
               <option value="">Modus</option>
               <option value="rings">Ringe</option>
               <option value="ipsc">IPSC</option>
+            </select>
+          </div>
+
+          <!-- Art-Filter (Training / Bewerb) -->
+          <div class="lg:col-span-2">
+            <select id="filterType" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-slate-200">
+              <option value="">Training & Bewerb</option>
+              <option value="training">Nur Training</option>
+              <option value="competition">Nur Bewerb</option>
             </select>
           </div>
 
@@ -683,7 +737,7 @@
     <main id="viewStats" class="hidden space-y-4">
 
       <!-- Statistik-Filter -->
-      <div class="rounded-2xl bg-tactical-900 border border-white/10 p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      <div class="rounded-2xl bg-tactical-900 border border-white/10 p-3.5 grid grid-cols-1 sm:grid-cols-4 gap-2.5">
         <div>
           <label for="statsFilterWeapon" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Waffe</label>
           <select id="statsFilterWeapon" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 text-sm text-slate-200 focus:border-gold-400 focus:outline-none">
@@ -702,6 +756,14 @@
             <option value="rings">Ringe (0–10/X)</option>
             <option value="ipsc">IPSC (A/C/D/M)</option>
             <option value="">Alle Modi (nur Schusszahl)</option>
+          </select>
+        </div>
+        <div>
+          <label for="statsFilterType" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Art</label>
+          <select id="statsFilterType" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 text-sm text-slate-200 focus:border-gold-400 focus:outline-none">
+            <option value="">Training & Bewerb</option>
+            <option value="training">Nur Training</option>
+            <option value="competition">Nur Bewerb</option>
           </select>
         </div>
       </div>

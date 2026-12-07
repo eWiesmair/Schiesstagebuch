@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest';
+import { computeGridLayout } from '../src/js/core/canvas.js';
+import { RING_TILE_STYLES } from '../src/js/core/constants.js';
+import { createNewEditorState } from '../src/js/core/model.js';
+import {
+  describeFormat, describeScoring, getRingTokens, getScoreUnit, getSessionTypeLabel, getTileStyle, isStandardFormat
+} from '../src/js/core/scoring.js';
+import { computeStatistics, getDisplayRow, getShotValueForMode } from '../src/js/core/stats.js';
+
+describe('Frei wählbarer Höchstwert', () => {
+  it('wertet bis zum Höchstwert, X zählt wie der Höchstwert', () => {
+    expect(getShotValueForMode('11', 'rings', 'minor', 11)).toBe(11);
+    expect(getShotValueForMode('X', 'rings', 'minor', 11)).toBe(11);
+    expect(getShotValueForMode('11', 'rings', 'minor', 10)).toBeNull();
+    expect(getShotValueForMode('6', 'rings', 'minor', 5)).toBeNull();
+  });
+
+  it('liefert die Tasten X, Höchstwert … 0', () => {
+    expect(getRingTokens(11)).toEqual(['X', '11', '10', '9', '8', '7', '6', '5', '4', '3', '2', '1', '0']);
+    expect(getRingTokens(3)).toEqual(['X', '3', '2', '1', '0']);
+  });
+
+  it('färbt bei 0–10 exakt wie bisher', () => {
+    for (let v = 0; v <= 10; v++) expect(getTileStyle(String(v), 'rings', 10)).toBe(RING_TILE_STYLES[String(v)]);
+    expect(getTileStyle('X', 'rings', 10)).toBe(RING_TILE_STYLES.X);
+  });
+
+  it('färbt den Höchstwert gold und Werte darüber gar nicht', () => {
+    expect(getTileStyle('11', 'rings', 11)).toBe(RING_TILE_STYLES['10']);
+    expect(getTileStyle('10', 'rings', 11)).toBe(RING_TILE_STYLES['9']);
+    expect(getTileStyle('1', 'rings', 11)).toBe(RING_TILE_STYLES['1']);
+    expect(getTileStyle('12', 'rings', 11)).toBeNull();
+  });
+
+  it('sortiert zweistellige Werte korrekt', () => {
+    expect(getDisplayRow(['9', '11', 'X', '10', ''], { sortRoundHitsDesc: true, scoringMode: 'rings' }))
+      .toEqual(['X', '11', '10', '9', '']);
+  });
+});
+
+describe('Statistik mit eigenem Ablauf', () => {
+  it('rechnet 4 × 3 mit Wertung 0–11', () => {
+    const st = createNewEditorState({ roundsCount: 4, shotsPerRound: 3, ringMax: 11 });
+    st.ringRounds = [['11', '10', '10'], ['11', '11', '9'], ['10', '10', '8'], ['11', '10', 'X']];
+    const stats = computeStatistics(st);
+    expect(stats.maxTotal).toBe(4 * 3 * 11);
+    expect(stats.totalScore).toBe(31 + 31 + 28 + 32);
+    expect(stats.totalShots).toBe(12);
+    expect(stats.xCount).toBe(1);
+    expect(stats.roundStats).toHaveLength(4);
+    expect(stats.avgPerSeriesExact).toBe(30.5);
+  });
+
+  it('rechnet IPSC mit eigenem Ablauf', () => {
+    const st = createNewEditorState({ scoringMode: 'ipsc', roundsCount: 2, shotsPerRound: 6 });
+    st.ipscRounds[0] = ['A', 'A', 'C', 'D', 'M', 'A'];
+    expect(computeStatistics(st)).toMatchObject({ maxTotal: 60, totalScore: 19, totalShots: 6 });
+  });
+});
+
+describe('Beschriftungen', () => {
+  it('nennt die Einheit "Ringe" nur bei 0–10, sonst "Punkte"', () => {
+    expect(getScoreUnit({ scoringMode: 'rings', ringMax: 10 }).canvasTotal).toBe('GESAMTRINGE');
+    expect(getScoreUnit({ scoringMode: 'rings', ringMax: 11 }).canvasTotal).toBe('GESAMTPUNKTE');
+    expect(getScoreUnit({ scoringMode: 'ipsc' }).short).toBe('Pkt');
+  });
+
+  it('beschreibt Ablauf, Wertung und Art', () => {
+    const st = { roundsCount: 4, shotsPerRound: 3, scoringMode: 'rings', ringMax: 11, sessionType: 'competition' };
+    expect(describeFormat(st)).toBe('4 × 3');
+    expect(describeScoring(st)).toBe('Punkte 0–11');
+    expect(describeScoring({ scoringMode: 'ipsc', ipscFactor: 'major' })).toBe('IPSC Major');
+    expect(getSessionTypeLabel(st)).toBe('Bewerb');
+    expect(getSessionTypeLabel({})).toBe('Training');
+    expect(isStandardFormat(st)).toBe(false);
+    expect(isStandardFormat(createNewEditorState())).toBe(true);
+  });
+});
+
+describe('Grafik-Layout', () => {
+  const AREA = { x: 50, y: 478, w: 1820, h: 554 };
+
+  it('ergibt für 10 × 5 exakt das bisherige Layout', () => {
+    const L = computeGridLayout(10, 5);
+    expect(L).toMatchObject({ cols: 2, rows: 5, scale: 1, rowH: 98, rowGap: 16, colW: 892, tileW: 70, tileH: 68, tileGap: 12 });
+    expect(L.startX).toBe(50);
+    expect(L.startY).toBe(478);
+  });
+
+  it('passt jede Kombination 1–20 × 1–20 in den Grafikbereich', () => {
+    for (let r = 1; r <= 20; r++) {
+      for (let s = 1; s <= 20; s++) {
+        const L = computeGridLayout(r, s);
+        const gridW = L.cols * L.colW + (L.cols - 1) * L.colGap;
+        const gridH = L.rows * L.rowH + (L.rows - 1) * L.rowGap;
+        expect(L.cols * L.rows).toBeGreaterThanOrEqual(r);
+        expect(L.startX).toBeGreaterThanOrEqual(AREA.x - 0.01);
+        expect(L.startX + gridW).toBeLessThanOrEqual(AREA.x + AREA.w + 0.01);
+        expect(L.startY + gridH).toBeLessThanOrEqual(AREA.y + AREA.h + 0.01);
+        expect(L.tileW).toBeGreaterThan(14);
+      }
+    }
+  });
+});

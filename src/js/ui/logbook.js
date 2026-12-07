@@ -1,5 +1,7 @@
 // Tagebuch-Ansicht: Filter, Sortierung, Eintragskarten.
 import { escapeHtml, formatGermanDecimal, formatShortDate } from '../core/format.js';
+import { cloneSessionToEditor } from '../core/model.js';
+import { describeFormat, describeScoring, getSessionType, getSessionTypeLabel, isStandardFormat } from '../core/scoring.js';
 import { getSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
 import { exportSessionPngDirect } from './export.js';
@@ -44,17 +46,19 @@ export function renderLogbookView() {
   const fWeapon = document.getElementById('filterWeapon').value;
   const fDist = document.getElementById('filterDistance').value;
   const fMode = document.getElementById('filterMode').value;
+  const fType = document.getElementById('filterType').value;
   const fSort = document.getElementById('filterSort').value;
 
-  const hasActiveFilter = Boolean(query || fWeapon || fDist || fMode);
+  const hasActiveFilter = Boolean(query || fWeapon || fDist || fMode || fType);
   document.getElementById('btnResetFilters').classList.toggle('hidden', !hasActiveFilter);
 
   let filtered = store.sessions.filter(s => {
     if (fWeapon && s.weaponName !== fWeapon) return false;
     if (fDist && s.distance !== fDist) return false;
     if (fMode && s.scoringMode !== fMode) return false;
+    if (fType && getSessionType(s) !== fType) return false;
     if (query) {
-      const hay = [s.weaponName, s.distance, s.ammo, s.location, s.position, s.notes, s.date, formatShortDate(s.date)]
+      const hay = [s.weaponName, s.distance, s.ammo, s.location, s.position, s.notes, s.date, formatShortDate(s.date), getSessionTypeLabel(s)]
         .join(' ').toLowerCase();
       if (!hay.includes(query)) return false;
     }
@@ -87,7 +91,9 @@ export function renderLogbookView() {
   filtered.forEach(s => {
     const st = getSessionSummary(s);
     const isCurrent = store.state.id === s.id;
-    const isIpsc = s.scoringMode === 'ipsc';
+    const ed = cloneSessionToEditor(s);
+    const isIpsc = ed.scoringMode === 'ipsc';
+    const isCompetition = getSessionType(ed) === 'competition';
     const { avgShot, avgSeries } = st;
 
     const card = document.createElement('div');
@@ -114,7 +120,8 @@ export function renderLogbookView() {
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-sm sm:text-base font-bold text-white truncate">${escapeHtml(s.weaponName)}</span>
             <span class="px-2 py-0.5 rounded-md bg-tactical-800 border border-white/10 text-[11px] font-semibold text-gold-300">${escapeHtml(s.distance)}</span>
-            <span class="px-2 py-0.5 rounded-md bg-white/5 text-[11px] font-medium text-slate-400">${isIpsc ? 'IPSC ' + (s.ipscFactor === 'major' ? 'Major' : 'Minor') : 'Ringe'}</span>
+            ${isCompetition ? '<span class="px-2 py-0.5 rounded-md bg-gold-500 text-[10px] font-bold uppercase tracking-wide text-slate-950">Bewerb</span>' : ''}
+                  <span class="px-2 py-0.5 rounded-md bg-white/5 text-[11px] font-medium text-slate-400">${escapeHtml(isStandardFormat(ed) ? (isIpsc ? describeScoring(ed) : 'Ringe') : `${describeFormat(ed)} • ${describeScoring(ed)}`)}</span>
             ${isCurrent ? '<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-bold uppercase">Aktiv</span>' : ''}
           </div>
 
