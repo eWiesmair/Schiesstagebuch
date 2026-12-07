@@ -39,8 +39,9 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
   - **Aktivität speichern** und **PNG erstellen** (Ergebnis-Grafik bzw. Bewerbsbericht teilen oder speichern)
 - **Tagebuch** – alle Einträge mit Suche, Filtern und Sortierung; öffnen, als Vorlage nutzen, PNG exportieren
 - **Stammdaten** – Waffen (Name, Kaliber, Waffenart → Waffen-Icon; nach Waffenart gruppiert), Munition
-  (nach Kaliber gruppiert), **Schießstände** (Adresse, Homepage, Telefon, E-Mail, Öffnungszeiten, verfügbare
-  Distanzen; „Navigation“ öffnet die Route in Google Maps) und Wertungsmodi (Ringe/Punkte oder IPSC Minor/Major,
+  (nach Kaliber gruppiert), **Schießstände** (Adresse mit Länderauswahl – Standard Österreich –, Homepage,
+  Telefon, E-Mail, Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC, Öffnungszeiten je Wochentag mit
+  Von/Bis plus Hinweis; „Navigation“ öffnet die Route in Google Maps) und Wertungsmodi (Ringe/Punkte oder IPSC Minor/Major,
   Zielscheiben-Icon, Darstellung). In der Aktivität wird nur noch ausgewählt.
 - **Analyse** – Kennzahlen, Leistungsverlauf (Leistung %, Gesamt, Ø/Schuss, Hit Factor) mit Trendlinie,
   Einschätzung „besser / gleichbleibend / schlechter“ und Schussbelastung je Waffe

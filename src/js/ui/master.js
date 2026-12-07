@@ -5,7 +5,8 @@ import {
   sanitizeWeaponList
 } from '../core/masterdata.js';
 import {
-  buildMapsRouteUrl, displayHomepage, formatRangeAddress, phoneHref, sanitizeRange, sanitizeRangeList
+  buildMapsRouteUrl, DEFAULT_RANGE_COUNTRY, displayHomepage, formatOpeningHours, formatRangeAddress, phoneHref,
+  RANGE_COUNTRIES, RANGE_DISTANCE_OPTIONS, sanitizeRange, sanitizeRangeList, WEEKDAYS
 } from '../core/ranges.js';
 import { store } from '../store.js';
 import { closeAmmoForm, openAmmoForm, renderAmmoFormDatalists, renderAmmoList, saveAmmoForm, setAmmoFormError, updateAmmoFormPreview } from './ammo.js';
@@ -197,11 +198,75 @@ function confirmRemoveWeapon(id) {
 
 /* ---------------------------- Schießstände ------------------------------- */
 
+// Textfelder des Formulars (Land, Distanzen und Öffnungszeiten werden eigens behandelt)
 const RANGE_FIELDS = {
   name: 'rangeFormName', street: 'rangeFormStreet', zip: 'rangeFormZip', city: 'rangeFormCity',
-  country: 'rangeFormCountry', homepage: 'rangeFormHomepage', phone: 'rangeFormPhone', email: 'rangeFormEmail',
-  openingHours: 'rangeFormOpeningHours', distances: 'rangeFormDistances'
+  homepage: 'rangeFormHomepage', phone: 'rangeFormPhone', email: 'rangeFormEmail', openingNote: 'rangeFormOpeningNote'
 };
+const TIME_INPUT = 'min-w-0 flex-1 px-2 py-1.5 rounded-lg bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white [color-scheme:dark] disabled:opacity-35';
+const CHECK_TILE = 'flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-900 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none';
+
+// Länderliste, Distanz-Checkboxen und Wochentag-Zeilen einmalig aufbauen
+function buildRangeFormControls() {
+  const country = document.getElementById('rangeFormCountry');
+  RANGE_COUNTRIES.forEach(c => {
+    const o = document.createElement('option');
+    o.value = c; o.textContent = c;
+    country.appendChild(o);
+  });
+
+  const dist = document.getElementById('rangeFormDistances');
+  RANGE_DISTANCE_OPTIONS.forEach(d => {
+    const label = document.createElement('label');
+    label.className = CHECK_TILE;
+    label.innerHTML = '<input type="checkbox" class="range-dist-cb w-4 h-4 accent-gold-500 shrink-0" />';
+    label.querySelector('input').value = d;
+    label.append(d);
+    dist.appendChild(label);
+  });
+
+  const hours = document.getElementById('rangeFormHours');
+  WEEKDAYS.forEach(({ id, short, label: dayLabel }) => {
+    const row = document.createElement('div');
+    row.className = 'flex items-center gap-2';
+    row.dataset.day = id;
+    row.innerHTML = `
+      <label class="${CHECK_TILE} w-[4.5rem] shrink-0" title="${dayLabel}">
+        <input type="checkbox" class="range-day-cb w-4 h-4 accent-gold-500 shrink-0" />${short}
+      </label>
+      <input type="time" class="range-day-from ${TIME_INPUT}" aria-label="${dayLabel} von" />
+      <span class="text-slate-500 text-sm">–</span>
+      <input type="time" class="range-day-to ${TIME_INPUT}" aria-label="${dayLabel} bis" />`;
+    const cb = row.querySelector('.range-day-cb');
+    cb.addEventListener('change', () => {
+      // Beim Ankreuzen die Zeiten des zuletzt angekreuzten Vortags übernehmen
+      if (cb.checked && !row.querySelector('.range-day-from').value && !row.querySelector('.range-day-to').value) {
+        const prev = [...hours.children].slice(0, [...hours.children].indexOf(row)).reverse()
+          .find(r => r.querySelector('.range-day-cb').checked);
+        if (prev) {
+          row.querySelector('.range-day-from').value = prev.querySelector('.range-day-from').value;
+          row.querySelector('.range-day-to').value = prev.querySelector('.range-day-to').value;
+        }
+      }
+      syncDayRow(row);
+    });
+    hours.appendChild(row);
+  });
+}
+
+function syncDayRow(row) {
+  const on = row.querySelector('.range-day-cb').checked;
+  row.querySelectorAll('input[type="time"]').forEach(inp => { inp.disabled = !on; });
+}
+
+function readRangeHours() {
+  const out = {};
+  document.querySelectorAll('#rangeFormHours [data-day]').forEach(row => {
+    if (!row.querySelector('.range-day-cb').checked) return;
+    out[row.dataset.day] = { from: row.querySelector('.range-day-from').value, to: row.querySelector('.range-day-to').value };
+  });
+  return out;
+}
 
 function rangeLink(label, href, title, external = true) {
   const a = document.createElement('a');
@@ -219,7 +284,8 @@ function rangeDetails(r) {
   box.className = 'mt-1.5 space-y-1.5';
   const lines = [];
   if (r.distances.length) lines.push(`Distanzen: ${r.distances.join(', ')}`);
-  if (r.openingHours) lines.push(`Öffnungszeiten: ${r.openingHours}`);
+  const hours = formatOpeningHours(r.openingHours);
+  if (hours || r.openingNote) lines.push(`Öffnungszeiten: ${[hours, r.openingNote].filter(Boolean).join(' • ')}`);
   lines.forEach(t => {
     const p = document.createElement('p');
     p.className = 'text-[11px] text-slate-400 whitespace-pre-line break-words';
@@ -258,8 +324,16 @@ export function openRangeForm(id = null) {
   store.rangeEditId = r ? r.id : null;
   document.getElementById('rangeFormTitle').textContent = r ? 'Schießstand bearbeiten' : 'Neuer Schießstand';
   Object.entries(RANGE_FIELDS).forEach(([key, elId]) => {
-    const v = r ? r[key] : '';
-    document.getElementById(elId).value = Array.isArray(v) ? v.join(', ') : (v || '');
+    document.getElementById(elId).value = r ? r[key] || '' : '';
+  });
+  document.getElementById('rangeFormCountry').value = r ? r.country : DEFAULT_RANGE_COUNTRY;
+  document.querySelectorAll('.range-dist-cb').forEach(cb => { cb.checked = Boolean(r && r.distances.includes(cb.value)); });
+  document.querySelectorAll('#rangeFormHours [data-day]').forEach(row => {
+    const d = r && r.openingHours[row.dataset.day];
+    row.querySelector('.range-day-cb').checked = Boolean(d);
+    row.querySelector('.range-day-from').value = d ? d.from : '';
+    row.querySelector('.range-day-to').value = d ? d.to : '';
+    syncDayRow(row);
   });
   setError('rangeFormError', '');
   const form = document.getElementById('rangeForm');
@@ -275,7 +349,17 @@ export function closeRangeForm() {
 
 export async function saveRangeForm() {
   const existing = store.rangeEditId ? store.customRanges.find(r => r.id === store.rangeEditId) : null;
-  const raw = Object.fromEntries(Object.entries(RANGE_FIELDS).map(([key, elId]) => [key, document.getElementById(elId).value]));
+  const raw = {
+    ...Object.fromEntries(Object.entries(RANGE_FIELDS).map(([key, elId]) => [key, document.getElementById(elId).value])),
+    country: document.getElementById('rangeFormCountry').value,
+    distances: [...document.querySelectorAll('.range-dist-cb:checked')].map(cb => cb.value),
+    openingHours: readRangeHours()
+  };
+  const badDay = WEEKDAYS.find(({ id }) => {
+    const d = raw.openingHours[id];
+    return d && d.from && d.to && d.from >= d.to;
+  });
+  if (badDay) return setError('rangeFormError', `${badDay.label}: „Bis“ muss nach „Von“ liegen.`);
   const email = raw.email.trim();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError('rangeFormError', 'Bitte eine gültige E-Mail-Adresse angeben.');
   const rec = sanitizeRange({ ...raw, id: existing ? existing.id : undefined });
@@ -433,6 +517,7 @@ export function bindMasterEvents() {
     if (e.key === 'Enter') { e.preventDefault(); saveWeaponForm(); }
   }));
 
+  buildRangeFormControls();
   document.getElementById('btnNewRange').addEventListener('click', () => openRangeForm());
   document.getElementById('btnRangeFormCancel').addEventListener('click', closeRangeForm);
   document.getElementById('btnRangeFormSave').addEventListener('click', saveRangeForm);
