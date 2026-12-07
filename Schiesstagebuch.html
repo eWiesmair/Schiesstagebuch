@@ -857,9 +857,13 @@
                 <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Öffnungszeiten</span>
                 <div id="rangeFormHours" class="space-y-1.5"></div>
               </div>
+              <div class="col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-900 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none"><input id="rangeFormClosedOnHolidays" type="checkbox" class="w-4 h-4 accent-gold-500 shrink-0" />An Feiertagen geschlossen</label>
+                <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-900 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none"><input id="rangeFormAppointmentOnly" type="checkbox" class="w-4 h-4 accent-gold-500 shrink-0" />Nur nach Voranmeldung</label>
+              </div>
               <div class="col-span-2 space-y-1 min-w-0">
-                <label for="rangeFormOpeningNote" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Hinweis zu den Öffnungszeiten</label>
-                <input id="rangeFormOpeningNote" type="text" maxlength="120" autocomplete="off" placeholder="z. B. an Feiertagen geschlossen, nur nach Voranmeldung" class="range-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                <label for="rangeFormOpeningNote" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Weitere Hinweise</label>
+                <input id="rangeFormOpeningNote" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Sommerpause im August" class="range-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
               </div>
             </div>
             <div id="rangeFormError" class="hidden text-xs font-semibold text-red-300"></div>
@@ -1984,6 +1988,15 @@
     flush();
     return parts.join(", ");
   }
+  function describeOpeningInfo(range) {
+    if (!range) return "";
+    return [
+      formatOpeningHours(range.openingHours),
+      range.closedOnHolidays ? "an Feiertagen geschlossen" : "",
+      range.appointmentOnly ? "nur nach Voranmeldung" : "",
+      range.openingNote
+    ].filter(Boolean).join(" • ");
+  }
   function sanitizeRange(raw) {
     if (!raw || typeof raw !== "object") return null;
     const name = clean2(raw.name, 120);
@@ -1999,6 +2012,8 @@
       phone: clean2(raw.phone, 40),
       email: clean2(raw.email, 120),
       openingHours: sanitizeOpeningHours(raw.openingHours),
+      closedOnHolidays: Boolean(raw.closedOnHolidays),
+      appointmentOnly: Boolean(raw.appointmentOnly),
       openingNote: clean2(raw.openingNote, 120),
       distances: sanitizeDistances(raw.distances)
     };
@@ -3999,8 +4014,8 @@
     box.className = "mt-1.5 space-y-1.5";
     const lines = [];
     if (r.distances.length) lines.push(`Distanzen: ${r.distances.join(", ")}`);
-    const hours = formatOpeningHours(r.openingHours);
-    if (hours || r.openingNote) lines.push(`Öffnungszeiten: ${[hours, r.openingNote].filter(Boolean).join(" • ")}`);
+    const opening = describeOpeningInfo(r);
+    if (opening) lines.push(`Öffnungszeiten: ${opening}`);
     lines.forEach((t) => {
       const p = document.createElement("p");
       p.className = "text-[11px] text-slate-400 whitespace-pre-line break-words";
@@ -4040,6 +4055,8 @@
       document.getElementById(elId).value = r ? r[key] || "" : "";
     });
     document.getElementById("rangeFormCountry").value = r ? r.country : DEFAULT_RANGE_COUNTRY;
+    document.getElementById("rangeFormClosedOnHolidays").checked = Boolean(r && r.closedOnHolidays);
+    document.getElementById("rangeFormAppointmentOnly").checked = Boolean(r && r.appointmentOnly);
     document.querySelectorAll(".range-dist-cb").forEach((cb) => {
       cb.checked = Boolean(r && r.distances.includes(cb.value));
     });
@@ -4065,6 +4082,8 @@
     const raw = {
       ...Object.fromEntries(Object.entries(RANGE_FIELDS).map(([key, elId]) => [key, document.getElementById(elId).value])),
       country: document.getElementById("rangeFormCountry").value,
+      closedOnHolidays: document.getElementById("rangeFormClosedOnHolidays").checked,
+      appointmentOnly: document.getElementById("rangeFormAppointmentOnly").checked,
       distances: [...document.querySelectorAll(".range-dist-cb:checked")].map((cb) => cb.value),
       openingHours: readRangeHours()
     };

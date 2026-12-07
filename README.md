@@ -41,7 +41,7 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
 - **Stammdaten** – Waffen (Name, Kaliber, Waffenart → Waffen-Icon; nach Waffenart gruppiert), Munition
   (nach Kaliber gruppiert), **Schießstände** (Adresse mit Länderauswahl – Standard Österreich –, Homepage,
   Telefon, E-Mail, Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC, Öffnungszeiten je Wochentag mit
-  Von/Bis plus Hinweis; „Navigation“ öffnet die Route in Google Maps) und Wertungsmodi (Ringe/Punkte oder IPSC Minor/Major,
+  Von/Bis, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps) und Wertungsmodi (Ringe/Punkte oder IPSC Minor/Major,
   Zielscheiben-Icon, Darstellung). In der Aktivität wird nur noch ausgewählt.
 - **Analyse** – Kennzahlen, Leistungsverlauf (Leistung %, Gesamt, Ø/Schuss, Hit Factor) mit Trendlinie,
   Einschätzung „besser / gleichbleibend / schlechter“ und Schussbelastung je Waffe

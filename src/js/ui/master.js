@@ -5,7 +5,7 @@ import {
   sanitizeWeaponList
 } from '../core/masterdata.js';
 import {
-  buildMapsRouteUrl, DEFAULT_RANGE_COUNTRY, displayHomepage, formatOpeningHours, formatRangeAddress, phoneHref,
+  buildMapsRouteUrl, DEFAULT_RANGE_COUNTRY, describeOpeningInfo, displayHomepage, formatRangeAddress, phoneHref,
   RANGE_COUNTRIES, RANGE_DISTANCE_OPTIONS, sanitizeRange, sanitizeRangeList, WEEKDAYS
 } from '../core/ranges.js';
 import { store } from '../store.js';
@@ -284,8 +284,8 @@ function rangeDetails(r) {
   box.className = 'mt-1.5 space-y-1.5';
   const lines = [];
   if (r.distances.length) lines.push(`Distanzen: ${r.distances.join(', ')}`);
-  const hours = formatOpeningHours(r.openingHours);
-  if (hours || r.openingNote) lines.push(`Öffnungszeiten: ${[hours, r.openingNote].filter(Boolean).join(' • ')}`);
+  const opening = describeOpeningInfo(r);
+  if (opening) lines.push(`Öffnungszeiten: ${opening}`);
   lines.forEach(t => {
     const p = document.createElement('p');
     p.className = 'text-[11px] text-slate-400 whitespace-pre-line break-words';
@@ -327,6 +327,8 @@ export function openRangeForm(id = null) {
     document.getElementById(elId).value = r ? r[key] || '' : '';
   });
   document.getElementById('rangeFormCountry').value = r ? r.country : DEFAULT_RANGE_COUNTRY;
+  document.getElementById('rangeFormClosedOnHolidays').checked = Boolean(r && r.closedOnHolidays);
+  document.getElementById('rangeFormAppointmentOnly').checked = Boolean(r && r.appointmentOnly);
   document.querySelectorAll('.range-dist-cb').forEach(cb => { cb.checked = Boolean(r && r.distances.includes(cb.value)); });
   document.querySelectorAll('#rangeFormHours [data-day]').forEach(row => {
     const d = r && r.openingHours[row.dataset.day];
@@ -352,6 +354,8 @@ export async function saveRangeForm() {
   const raw = {
     ...Object.fromEntries(Object.entries(RANGE_FIELDS).map(([key, elId]) => [key, document.getElementById(elId).value])),
     country: document.getElementById('rangeFormCountry').value,
+    closedOnHolidays: document.getElementById('rangeFormClosedOnHolidays').checked,
+    appointmentOnly: document.getElementById('rangeFormAppointmentOnly').checked,
     distances: [...document.querySelectorAll('.range-dist-cb:checked')].map(cb => cb.value),
     openingHours: readRangeHours()
   };
