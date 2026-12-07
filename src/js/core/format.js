@@ -39,12 +39,20 @@ export function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function sanitizeFilePart(str) {
+  return (str || '').trim()
+    .replace(/×/g, 'x').replace(/ä/gi, 'ae').replace(/ö/gi, 'oe').replace(/ü/gi, 'ue').replace(/ß/gi, 'ss')
+    .replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
 export function buildExportFilename(targetState) {
   const datePart = /^\d{4}-\d{2}-\d{2}$/.test(targetState.date) ? targetState.date : 'training';
-  const sanitize = (str) =>
-    (str || '').trim()
-      .replace(/×/g, 'x').replace(/ä/gi, 'ae').replace(/ö/gi, 'oe').replace(/ü/gi, 'ue').replace(/ß/gi, 'ss')
-      .replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   const typePart = targetState.sessionType === 'competition' ? '_Bewerb' : '';
-  return `${datePart}${typePart}_${sanitize(targetState.weaponName) || 'Waffe'}_${sanitize(targetState.distance) || 'Distanz'}.png`;
+  return `${datePart}${typePart}_${sanitizeFilePart(targetState.weaponName) || 'Waffe'}_${sanitizeFilePart(targetState.distance) || 'Distanz'}.png`;
+}
+
+export function buildReportFilename(targetState) {
+  const datePart = /^\d{4}-\d{2}-\d{2}$/.test(targetState.date) ? targetState.date : 'bewerb';
+  const name = sanitizeFilePart(targetState.competitionName) || sanitizeFilePart(targetState.weaponName) || 'Bewerb';
+  return `${datePart}_Bewerbsbericht_${name}.png`;
 }

@@ -73,7 +73,8 @@ describe('Editor-Zustand', () => {
     const s = createNewEditorState();
     expect(s).toMatchObject({
       id: null, scoringMode: 'rings', ipscFactor: 'minor', sortRoundHitsDesc: true, showXCount: true,
-      sessionType: 'training', roundsCount: 10, shotsPerRound: 5, ringMax: 10
+      sessionType: 'training', roundsCount: 10, shotsPerRound: 5, ringMax: 10,
+      weaponName: '', distance: '', ammo: '', location: ''
     });
     expect(s.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });

@@ -3,6 +3,7 @@ import { LEGACY_STORAGE_KEY } from '../core/constants.js';
 import { dbDeleteSession, dbGetAllSessions, dbGetMeta, dbPutSession, dbSetMeta } from '../core/db.js';
 import { formatShortDate } from '../core/format.js';
 import { cloneSessionToEditor, createId, createNewEditorState, getTodayIso } from '../core/model.js';
+import { normalizePlacementNumber } from '../core/competition.js';
 import { getRingMax, getRoundsCount, getSessionType, getShotsPerRound } from '../core/scoring.js';
 import { toStoredSession } from '../core/session.js';
 import { computeStatistics } from '../core/stats.js';
@@ -29,6 +30,10 @@ export function buildSessionPayload(forceNewId = false) {
     scoringMode: store.state.scoringMode || 'rings',
     ipscFactor: store.state.ipscFactor || 'minor',
     sessionType: getSessionType(store.state),
+    competitionName: (store.state.competitionName || '').trim(),
+    placement: normalizePlacementNumber(store.state.placement),
+    participants: normalizePlacementNumber(store.state.participants),
+    competitionReport: (store.state.competitionReport || '').trim(),
     roundsCount: getRoundsCount(store.state),
     shotsPerRound: getShotsPerRound(store.state),
     ringMax: getRingMax(store.state),
@@ -311,6 +316,13 @@ export async function seedSampleSessions() {
       roundsCount: 4,
       shotsPerRound: 3,
       ringMax: 11,
+      competitionName: 'Vereinsmeisterschaft KK liegend',
+      placement: 3,
+      participants: 18,
+      competitionReport: 'Start um 9:30 bei leichtem Seitenwind von links (ca. 2–3 m/s). Probeschüsse lagen sauber, ' +
+        'Runde 1 und 2 sehr ruhig. In Runde 3 nach einer Böe zu früh abgezogen – die 8 hat einen Podestplatz gekostet.\n\n' +
+        'Erkenntnis: Bei wechselndem Wind lieber die Fahnen länger beobachten und den Schuss abbrechen. ' +
+        'Nächstes Ziel: Konstanz über alle vier Runden.',
       ammo: 'Lapua Center-X',
       location: 'Vereinsmeisterschaft',
       position: 'Liegend aufgelegt',
@@ -328,4 +340,21 @@ export async function seedSampleSessions() {
   }
   await refreshSessionsFromDb();
   showToast(`${samples.length} Beispiel-Trainings im Tagebuch angelegt`);
+}
+
+// Einmalig nach dem Update: Die Standard-Waffenliste gibt es nicht mehr. Waffen, die in
+// gespeicherten Einträgen vorkommen, werden deshalb als eigene Waffen übernommen.
+export async function adoptWeaponsFromSessions() {
+  if (await dbGetMeta('weaponsAdoptedFromSessions', false)) return;
+  const known = new Set(store.customWeapons.map(w => w.name.toLowerCase()));
+  let added = 0;
+  store.sessions.forEach(s => {
+    const name = String(s.weaponName || '').trim();
+    if (!name || name === 'Unbenannt' || known.has(name.toLowerCase())) return;
+    store.customWeapons.push({ name, icon: s.weaponIcon || 'pistol' });
+    known.add(name.toLowerCase());
+    added += 1;
+  });
+  if (added > 0) await dbSetMeta('customWeapons', store.customWeapons);
+  await dbSetMeta('weaponsAdoptedFromSessions', true);
 }

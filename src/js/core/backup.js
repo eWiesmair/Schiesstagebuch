@@ -1,4 +1,5 @@
 // JSON-Backup und CSV-Export (reine Funktionen, ohne DOM).
+import { getCompetitionName, isCompetition } from './competition.js';
 import { DEFAULT_ROUNDS_COUNT, SESSION_SCHEMA_VERSION } from './constants.js';
 import { formatGermanDecimal } from './format.js';
 import { cloneSessionToEditor, createId } from './model.js';
@@ -46,7 +47,8 @@ const CSV_BASE_HEADER = [
   'Datum', 'Art', 'Waffe', 'Distanz', 'Modus', 'Faktor',
   'Gesamt', 'Maximum', 'Schuesse', 'Innenzehner_X',
   'Schnitt_Serie', 'Schnitt_Schuss', 'Munition', 'Stand', 'Anschlag', 'Notizen',
-  'Runden', 'Schuss_pro_Runde', 'Hoechstwert'
+  'Runden', 'Schuss_pro_Runde', 'Hoechstwert',
+  'Bewerb', 'Platz', 'Teilnehmer', 'Bewerbsbericht'
 ];
 
 // Kopfzeile: feste Spalten + R01 … Rnn (nn = größte Rundenzahl, mindestens 10)
@@ -72,6 +74,8 @@ export function buildCsv(sessions) {
       formatGermanDecimal(st.avgPerSeriesExact), formatGermanDecimal(st.avgPerShotExact),
       ed.ammo, ed.location, ed.position, ed.notes,
       ed.roundsCount, ed.shotsPerRound, ed.scoringMode === 'ipsc' ? '' : getRingMax(ed),
+      getCompetitionName(ed), isCompetition(ed) ? ed.placement : '', isCompetition(ed) ? ed.participants : '',
+      isCompetition(ed) ? ed.competitionReport : '',
       ...roundStrings
     ].map(csvEscape).join(';'));
   });

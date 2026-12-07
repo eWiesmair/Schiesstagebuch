@@ -8,7 +8,7 @@ import { loadDraftFromLocal } from './ui/draft.js';
 import { renderAllEditorUI, renderTabsUI, switchView } from './ui/editor.js';
 import { bindEvents } from './ui/events.js';
 import { renderCanvas } from './ui/preview.js';
-import { migrateLegacyStorageIfNeeded, refreshSessionsFromDb } from './ui/sessions.js';
+import { adoptWeaponsFromSessions, migrateLegacyStorageIfNeeded, refreshSessionsFromDb } from './ui/sessions.js';
 
 export async function init() {
   bindEvents();
@@ -20,6 +20,7 @@ export async function init() {
     store.customAmmo = sanitizeAmmoList(await dbGetMeta('customAmmo', []));
     store.lastBackupAt = await dbGetMeta('lastBackupAt', null);
     await refreshSessionsFromDb();
+    await adoptWeaponsFromSessions();
   } catch (err) {
     console.error('Datenbank-Initialisierung fehlgeschlagen:', err);
     showToast('Warnung: IndexedDB blockiert – nur Sitzungsspeicher aktiv.');

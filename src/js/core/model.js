@@ -2,6 +2,7 @@
 import {
   DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND, MAX_ROUNDS, MAX_SHOTS_PER_ROUND, MIN_ROUNDS, MIN_SHOTS_PER_ROUND
 } from './constants.js';
+import { normalizeCompetitionFields } from './competition.js';
 import { clampInt, getRingMax } from './scoring.js';
 
 export function createId() {
@@ -67,8 +68,9 @@ export function createNewEditorState(base = {}) {
     createdAt: null,
     updatedAt: null,
     sessionType: base.sessionType === 'competition' ? 'competition' : 'training',
-    weaponName: base.weaponName || 'CZ SHADOW 2 - 9×19',
-    distance: base.distance || '15m',
+    ...normalizeCompetitionFields(base),
+    weaponName: base.weaponName || '',
+    distance: base.distance || '',
     date: base.date || getTodayIso(),
     weaponIcon: base.weaponIcon || 'pistol',
     targetType: base.targetType || 'target',
@@ -97,8 +99,9 @@ export function cloneSessionToEditor(sess) {
     createdAt: sess.createdAt || null,
     updatedAt: sess.updatedAt || null,
     sessionType: sess.sessionType === 'competition' ? 'competition' : 'training',
+    ...normalizeCompetitionFields(sess),
     weaponName: sess.weaponName || 'Unbenannt',
-    distance: sess.distance || '15m',
+    distance: sess.distance || '',
     date: sess.date || getTodayIso(),
     weaponIcon: sess.weaponIcon || 'pistol',
     targetType: sess.targetType || 'target',

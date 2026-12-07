@@ -73,6 +73,9 @@ export function computeStatistics(targetState) {
   return {
     totalScore,
     maxTotal,
+    maxPerShot,
+    // Leistung in % vom Höchstwert je abgegebenem Schuss – vergleichbar über alle Abläufe
+    performancePct: totalShots > 0 ? (totalScore / (totalShots * maxPerShot)) * 100 : 0,
     totalShots,
     xCount,
     activeRoundsCount,

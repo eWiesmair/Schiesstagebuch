@@ -3,6 +3,7 @@ import {
   DEFAULT_RING_MAX, DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND, FORMAT_PRESETS, MAX_RING_MAX, MAX_ROUNDS,
   MAX_SHOTS_PER_ROUND, MIN_RING_MAX, MIN_ROUNDS, MIN_SHOTS_PER_ROUND, RING_MAX_PRESETS, SESSION_TYPES
 } from '../core/constants.js';
+import { COMPETITION_REPORT_MAX, normalizePlacementNumber } from '../core/competition.js';
 import { countHitsOutside, normalizeRounds } from '../core/model.js';
 import {
   clampInt, getRingMax, getRoundsCount, getSessionType, getShotsPerRound
@@ -11,6 +12,7 @@ import { store } from '../store.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { markDirty } from './draft.js';
 import { renderAllEditorUI } from './editor.js';
+import { renderCanvas } from './preview.js';
 
 const CHIP_BASE = 'px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition active:scale-95 touch-manipulation';
 const CHIP_ACTIVE = 'bg-gold-500/20 border-gold-400 text-gold-300';
@@ -91,6 +93,21 @@ export function applyRingMax(value) {
   }
 }
 
+// Eingaben zum Bewerb (Name, Platz, Teilnehmer, Bericht)
+export function updateCompetitionField(field, value) {
+  const st = store.state;
+  if (field === 'placement' || field === 'participants') st[field] = normalizePlacementNumber(value);
+  else st[field] = String(value || '');
+  markDirty();
+  if (field !== 'competitionReport') renderCanvas(); // Bericht ist nicht Teil der Standard-Grafik
+  else updateReportCounter();
+}
+
+function updateReportCounter() {
+  const len = String(store.state.competitionReport || '').length;
+  document.getElementById('competitionReportCount').textContent = `${len} / ${COMPETITION_REPORT_MAX}`;
+}
+
 function setInputValue(id, value) {
   const el = document.getElementById(id);
   if (document.activeElement !== el) el.value = String(value);
@@ -125,6 +142,16 @@ export function renderDisciplineUI() {
       active ? 'bg-gold-500/15 border-gold-400 text-white' : 'bg-tactical-950/70 border-white/10 text-slate-300 hover:bg-tactical-800'
     ].join(' ');
   });
+
+  // Bewerbsdaten
+  const isComp = type === 'competition';
+  document.getElementById('competitionFields').classList.toggle('hidden', !isComp);
+  document.getElementById('btnReportPng').classList.toggle('hidden', !isComp);
+  setInputValue('inputCompetitionName', st.competitionName || '');
+  setInputValue('inputPlacement', st.placement === '' || st.placement === undefined ? '' : st.placement);
+  setInputValue('inputParticipants', st.participants === '' || st.participants === undefined ? '' : st.participants);
+  setInputValue('inputCompetitionReport', st.competitionReport || '');
+  updateReportCounter();
 
   document.getElementById('formatSummary').textContent =
     `${rounds} ${rounds === 1 ? 'Runde' : 'Runden'} × ${shots} Schuss = ${rounds * shots} Schuss`;
@@ -161,6 +188,7 @@ export function pickDiscipline(source) {
     sessionType: getSessionType(source),
     roundsCount: source.roundsCount || DEFAULT_ROUNDS_COUNT,
     shotsPerRound: source.shotsPerRound || DEFAULT_SHOTS_PER_ROUND,
-    ringMax: getRingMax(source)
+    ringMax: getRingMax(source),
+    competitionName: source.competitionName || ''
   };
 }

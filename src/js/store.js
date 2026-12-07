@@ -17,7 +17,7 @@ export const store = {
   activeTab: 'hits',        // 'hits' | 'setup' | 'details'
   activeRound: 0,
   activeShot: 0,
-  chartMetric: 'total',     // 'total' | 'avgShot'
+  chartMetric: 'percent',   // 'percent' | 'total' | 'avgShot'
 
   confirmCallback: null,
   toastTimer: null,

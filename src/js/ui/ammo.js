@@ -1,6 +1,6 @@
 // Munitions-Auswahl, Kaliber-Gruppierung und Munitions-Formular.
 import { buildAmmoLabel, createAmmoId, extractCaliberFromWeaponName, normalizeBulletWeight, normalizeCaliber, sanitizeAmmoRecord } from '../core/ammo.js';
-import { ALL_STANDARD_PRESETS, COMMON_BULLET_TYPES, COMMON_CALIBERS } from '../core/constants.js';
+import { COMMON_BULLET_TYPES, COMMON_CALIBERS } from '../core/constants.js';
 import { dbSetMeta } from '../core/db.js';
 import { store } from '../store.js';
 import { writeBackupToLinkedFile } from './backup.js';
@@ -245,7 +245,6 @@ export function renderAmmoFormDatalists() {
   };
   addCaliber(extractCaliberFromWeaponName(store.state.weaponName));
   store.customAmmo.forEach(a => addCaliber(a.caliber));
-  ALL_STANDARD_PRESETS.forEach(p => addCaliber(extractCaliberFromWeaponName(p.name)));
   store.customWeapons.forEach(w => addCaliber(extractCaliberFromWeaponName(w.name)));
   COMMON_CALIBERS.forEach(addCaliber);
 

@@ -16,7 +16,7 @@ export function renderCanvas() {
   const xText = store.state.scoringMode === 'rings' && stats.xCount > 0 ? ` • ${stats.xCount}× X` : '';
   desktopHint.textContent = `Ø ${formatGermanDecimal(stats.avgPerSeriesExact)} / Serie${xText}`;
 
-  document.getElementById('quickBarWeapon').textContent = (store.state.weaponName || 'Unbenannt').trim();
+  document.getElementById('quickBarWeapon').textContent = (store.state.weaponName || '').trim() || 'Keine Waffe gewählt';
   document.getElementById('quickBarMeta').textContent = [
     store.state.distance || '–',
     formatGermanDate(store.state.date),

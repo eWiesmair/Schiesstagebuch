@@ -1,10 +1,11 @@
 // Tagebuch-Ansicht: Filter, Sortierung, Eintragskarten.
 import { escapeHtml, formatGermanDecimal, formatShortDate } from '../core/format.js';
+import { formatPlacement, getCompetitionName } from '../core/competition.js';
 import { cloneSessionToEditor } from '../core/model.js';
 import { describeFormat, describeScoring, getSessionType, getSessionTypeLabel, isStandardFormat } from '../core/scoring.js';
 import { getSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
-import { exportSessionPngDirect } from './export.js';
+import { exportSessionPngDirect, exportSessionReportDirect } from './export.js';
 import { confirmDeleteSession, duplicateSessionAsTemplate, loadSessionIntoEditor } from './sessions.js';
 
 export function populateFilterDropdowns() {
@@ -58,7 +59,7 @@ export function renderLogbookView() {
     if (fMode && s.scoringMode !== fMode) return false;
     if (fType && getSessionType(s) !== fType) return false;
     if (query) {
-      const hay = [s.weaponName, s.distance, s.ammo, s.location, s.position, s.notes, s.date, formatShortDate(s.date), getSessionTypeLabel(s)]
+      const hay = [s.weaponName, s.distance, s.ammo, s.location, s.position, s.notes, s.date, formatShortDate(s.date), getSessionTypeLabel(s), s.competitionName, s.competitionReport]
         .join(' ').toLowerCase();
       if (!hay.includes(query)) return false;
     }
@@ -94,6 +95,8 @@ export function renderLogbookView() {
     const ed = cloneSessionToEditor(s);
     const isIpsc = ed.scoringMode === 'ipsc';
     const isCompetition = getSessionType(ed) === 'competition';
+    const competitionName = getCompetitionName(ed);
+    const placementText = formatPlacement(ed);
     const { avgShot, avgSeries } = st;
 
     const card = document.createElement('div');
@@ -125,6 +128,7 @@ export function renderLogbookView() {
             ${isCurrent ? '<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-bold uppercase">Aktiv</span>' : ''}
           </div>
 
+          ${isCompetition && (competitionName || placementText) ? `<div class="text-xs font-semibold text-gold-300">${escapeHtml([competitionName, placementText].filter(Boolean).join(' • '))}</div>` : ''}
           ${metaBits.length > 0 ? `<div class="text-xs text-slate-400 flex flex-wrap gap-x-2.5 gap-y-0.5">${metaBits.join(' • ')}</div>` : ''}
           ${s.notes ? `<p class="text-xs text-slate-400 line-clamp-1">${escapeHtml(s.notes)}</p>` : ''}
         </div>
@@ -149,6 +153,11 @@ export function renderLogbookView() {
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
+          ${isCompetition ? `<button type="button" title="Bewerbsbericht als Bild exportieren" class="log-btn-report p-2 rounded-xl bg-gold-500/10 hover:bg-gold-500/20 border border-gold-500/30 text-gold-300 transition active:scale-95" aria-label="Bewerbsbericht exportieren">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+          </button>` : ''}
           <button type="button" title="Als Vorlage für neues Training übernehmen" class="log-btn-dup p-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-slate-200 transition active:scale-95" aria-label="Als Vorlage nutzen">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
@@ -166,6 +175,8 @@ export function renderLogbookView() {
     card.querySelector('.log-open-trigger').addEventListener('click', () => loadSessionIntoEditor(s.id));
     card.querySelector('.log-btn-open').addEventListener('click', () => loadSessionIntoEditor(s.id));
     card.querySelector('.log-btn-png').addEventListener('click', () => exportSessionPngDirect(s));
+    const reportBtn = card.querySelector('.log-btn-report');
+    if (reportBtn) reportBtn.addEventListener('click', () => exportSessionReportDirect(s));
     card.querySelector('.log-btn-dup').addEventListener('click', () => duplicateSessionAsTemplate(s.id));
     card.querySelector('.log-btn-del').addEventListener('click', () => confirmDeleteSession(s.id));
 

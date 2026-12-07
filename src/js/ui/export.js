@@ -1,6 +1,7 @@
 // PNG-Export, Teilen und Datei-Downloads.
-import { renderCanvasTo } from '../core/canvas.js';
-import { buildExportFilename, formatGermanDate } from '../core/format.js';
+import { layoutCompetitionReport, renderCanvasTo, renderCompetitionReportTo } from '../core/canvas.js';
+import { hasCompetitionReport, isCompetition } from '../core/competition.js';
+import { buildExportFilename, buildReportFilename, formatGermanDate } from '../core/format.js';
 import { cloneSessionToEditor } from '../core/model.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
@@ -64,4 +65,33 @@ export async function sharePng() {
     if (err && err.name === 'AbortError') return;
     downloadPng();
   }
+}
+
+// Zusatz-Export: Bewerbsbericht als eigenes PNG im gleichen Design
+export async function exportCompetitionReport(targetState = store.state) {
+  if (!isCompetition(targetState)) return showToast('Der Bewerbsbericht ist nur bei „Bewerb“ verfügbar.');
+  if (document.fonts && document.fonts.load) {
+    await Promise.all([
+      document.fonts.load('400 34px Inter'),
+      document.fonts.load('700 64px "Barlow Condensed"')
+    ]).catch(() => {});
+  }
+  const off = document.createElement('canvas');
+  off.width = 1920;
+  const ctx = off.getContext('2d');
+  const layout = layoutCompetitionReport(ctx, targetState);
+  off.height = layout.height; // setzt den Kontext zurück -> danach zeichnen
+  renderCompetitionReportTo(off.getContext('2d'), targetState, layout);
+  const filename = buildReportFilename(targetState);
+  off.toBlob(blob => {
+    if (!blob) return showToast('Bewerbsbericht konnte nicht erstellt werden.');
+    triggerBlobDownload(blob, filename);
+    showToast(hasCompetitionReport(targetState)
+      ? `Bewerbsbericht gespeichert: ${filename}`
+      : `Bewerbsbericht ohne Text gespeichert: ${filename}`);
+  }, 'image/png');
+}
+
+export function exportSessionReportDirect(sess) {
+  return exportCompetitionReport(cloneSessionToEditor(sess));
 }

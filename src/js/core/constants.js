@@ -47,44 +47,6 @@ export const GERMAN_MONTHS = [
   'JUL', 'AUG', 'SEP', 'OKT', 'NOV', 'DEZ'
 ];
 
-export const STANDARD_WEAPON_CATEGORIES = [
-  {
-    id: 'pistol',
-    label: 'Pistole',
-    icon: 'pistol',
-    weapons: [
-      'CZ SHADOW 2 - 9×19',
-      'CZ SHADOW 2 OR - 9×19',
-      'CZ SHADOW 2 - .22lr',
-      'Glock 17 Gen 5 - 9×19',
-      'CZ Shadow - 9×19',
-      'CZ Shadow - .22lr'
-    ]
-  },
-  {
-    id: 'ar',
-    label: 'AR-Gewehr',
-    icon: 'ar',
-    weapons: [
-      'Schmeisser AR15 - .223',
-      'Schmeisser AR15 - .22lr'
-    ]
-  },
-  {
-    id: 'precision',
-    label: 'Präzisionsgewehr',
-    icon: 'precision',
-    weapons: [
-      'Ruger Precision - .22lr',
-      'Steyr Arms RMS - .308'
-    ]
-  }
-];
-
-export const ALL_STANDARD_PRESETS = STANDARD_WEAPON_CATEGORIES.flatMap(cat =>
-  cat.weapons.map(name => ({ name, icon: cat.icon, category: cat.label }))
-);
-
 // Vorschläge für das Munitions-Formular (nur Eingabehilfe, keine Datensätze)
 export const COMMON_CALIBERS = [
   '9×19', '.22lr', '.223 Rem', '5,56×45', '.308 Win', '7,62×51', '.45 ACP',

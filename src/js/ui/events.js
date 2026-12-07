@@ -1,5 +1,4 @@
 // Verknüpft alle Bedienelemente mit ihren Aktionen.
-import { ALL_STANDARD_PRESETS } from '../core/constants.js';
 import { dbClearSessions, dbSetMeta } from '../core/db.js';
 import { createEmptyRounds, createNewEditorState, getTodayIso } from '../core/model.js';
 import { getRingMax, getRoundsCount, getShotsPerRound } from '../core/scoring.js';
@@ -7,10 +6,10 @@ import { store } from '../store.js';
 import { closeAmmoForm, isAmmoFormOpen, openAmmoForm, renderAmmoPresetsUI, saveAmmoForm, selectAmmoPreset, setAmmoFormError, updateAmmoFormPreview } from './ammo.js';
 import { exportCsv, exportJsonBackup, importJsonBackup, linkLocalBackupFile, writeBackupToLinkedFile } from './backup.js';
 import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
-import { applyFormat, applyRingMax, setSessionType } from './discipline.js';
+import { applyFormat, applyRingMax, setSessionType, updateCompetitionField } from './discipline.js';
 import { markDirty, saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI, renderSetupUI, renderTabsUI, renderWeaponPresetsUI, selectWeaponPreset, setScoringMode, switchView } from './editor.js';
-import { downloadPng, sharePng } from './export.js';
+import { downloadPng, exportCompetitionReport, sharePng } from './export.js';
 import { handleBackspace, handleClearSlot, handleHitInput, handleNextRound, selectSlot } from './hits.js';
 import { renderLogbookView } from './logbook.js';
 import { canvas, renderCanvas, renderCanvasMetaSummary } from './preview.js';
@@ -98,6 +97,15 @@ export function bindEvents() {
     applyFormat(getRoundsCount(store.state), e.target.value);
   });
   document.getElementById('inputRingMax').addEventListener('change', (e) => applyRingMax(e.target.value));
+  [
+    ['inputCompetitionName', 'competitionName'],
+    ['inputPlacement', 'placement'],
+    ['inputParticipants', 'participants'],
+    ['inputCompetitionReport', 'competitionReport']
+  ].forEach(([id, field]) => {
+    document.getElementById(id).addEventListener('input', (e) => updateCompetitionField(field, e.target.value));
+  });
+  document.getElementById('btnReportPng').addEventListener('click', () => exportCompetitionReport());
 
   // Setup
   document.getElementById('selectWeaponPreset').addEventListener('change', (e) => {
@@ -119,10 +127,7 @@ export function bindEvents() {
 
   document.getElementById('btnSaveCustomWeapon').addEventListener('click', async () => {
     const name = store.state.weaponName.trim();
-    if (!name) return;
-    if (ALL_STANDARD_PRESETS.some(p => p.name.toLowerCase() === name.toLowerCase())) {
-      return showToast('Bereits in Standard-Waffen enthalten');
-    }
+    if (!name) return showToast('Bitte zuerst einen Waffennamen eingeben');
     if (store.customWeapons.some(c => c.name.toLowerCase() === name.toLowerCase())) {
       return showToast('Bereits gespeichert');
     }

@@ -205,6 +205,18 @@
               </svg>
               <span>Teilen</span>
             </button>
+
+            <button
+              id="btnReportPng"
+              type="button"
+              class="hidden col-span-2 sm:col-span-5 py-2.5 px-4 rounded-xl bg-gold-500/10 hover:bg-gold-500/20 border border-gold-500/35 text-gold-300 font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] touch-manipulation"
+            >
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+              <span>Bewerbsbericht als Bild (PNG)</span>
+            </button>
           </div>
 
           <!-- Notiz-Vorschau unter dem Canvas (wenn Munition/Stand/Notiz gepflegt) -->
@@ -323,6 +335,33 @@
                 </button>
               </div>
 
+              <!-- Bewerbsdaten (nur bei "Bewerb") -->
+              <div id="competitionFields" class="hidden pt-3 border-t border-white/10 space-y-2.5">
+                <label class="block space-y-1">
+                  <span class="text-[11px] text-slate-400">Name des Bewerbs (in der Grafik)</span>
+                  <input id="inputCompetitionName" type="text" maxlength="80" list="competitionNameDatalist" placeholder="z. B. Vereinsmeisterschaft KK liegend" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
+                  <datalist id="competitionNameDatalist"></datalist>
+                </label>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="block space-y-1">
+                    <span class="text-[11px] text-slate-400">Platz</span>
+                    <input id="inputPlacement" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="z. B. 3" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
+                  </label>
+                  <label class="block space-y-1">
+                    <span class="text-[11px] text-slate-400">von … Teilnehmern</span>
+                    <input id="inputParticipants" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="z. B. 24" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
+                  </label>
+                </div>
+                <label class="block space-y-1">
+                  <span class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                    <span>Bewerbsbericht – wie ist der Bewerb gelaufen?</span>
+                    <span id="competitionReportCount" class="text-slate-500">0 / 3000</span>
+                  </span>
+                  <textarea id="inputCompetitionReport" rows="5" maxlength="3000" placeholder="Ablauf, Wetter, Nervosität, Probleme, Erkenntnisse …" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-500 resize-y"></textarea>
+                  <span class="block text-[11px] text-slate-500">Nicht in der Standard-Grafik – eigener Export „Bewerbsbericht“ (PNG im gleichen Design).</span>
+                </label>
+              </div>
+
               <div class="pt-3 border-t border-white/10 space-y-2.5">
                 <div class="text-xs font-semibold text-slate-400">Runden × Schuss je Runde</div>
                 <div id="formatPresetChips" class="flex flex-wrap gap-1.5"></div>
@@ -342,7 +381,7 @@
             <!-- Karte 1: Waffen-Auswahl -->
             <div class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-3.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Waffen-Auswahl & Presets</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Meine Waffen</span>
                 <span class="text-[11px] text-slate-400">Setzt Name & Icon</span>
               </div>
 
@@ -794,19 +833,43 @@
         </div>
       </div>
 
+      <!-- Entwicklung: besser / gleich / schlechter -->
+      <div id="trendVerdictCard" class="rounded-2xl bg-tactical-900 border border-white/10 p-4">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+          <div id="trendVerdictBadge" class="shrink-0 self-start px-3.5 py-2 rounded-xl border text-sm font-bold">–</div>
+          <div class="min-w-0 flex-1">
+            <h2 class="text-sm font-bold text-white">Entwicklung</h2>
+            <p id="trendVerdictText" class="text-xs text-slate-400 mt-0.5"></p>
+          </div>
+          <div class="grid grid-cols-3 gap-3 text-center shrink-0">
+            <div><div id="trendRecent" class="font-condensed text-2xl font-bold text-white">–</div><div id="trendRecentLabel" class="text-[10px] uppercase tracking-wider text-slate-400">Zuletzt</div></div>
+            <div><div id="trendPrevious" class="font-condensed text-2xl font-bold text-slate-300">–</div><div id="trendPreviousLabel" class="text-[10px] uppercase tracking-wider text-slate-400">Davor</div></div>
+            <div><div id="trendSlope" class="font-condensed text-2xl font-bold text-slate-300">–</div><div class="text-[10px] uppercase tracking-wider text-slate-400">Trend / Monat</div></div>
+          </div>
+        </div>
+      </div>
+
       <!-- Verlaufsdiagramm (SVG) -->
       <div class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-bold text-white">Leistungsverlauf</h2>
-            <p class="text-xs text-slate-400">Gesamtergebnis je Training (chronologisch) – Punkt anklicken zum Öffnen</p>
+            <p id="chartMetricHint" class="text-xs text-slate-400">Chronologisch – Punkt anklicken zum Öffnen</p>
           </div>
           <div id="chartMetricSwitch" class="flex items-center gap-1 bg-tactical-950 p-1 rounded-xl border border-white/10">
+            <button type="button" data-metric="percent" class="chart-metric-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">Leistung %</button>
             <button type="button" data-metric="total" class="chart-metric-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">Gesamt</button>
             <button type="button" data-metric="avgShot" class="chart-metric-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">Ø / Schuss</button>
           </div>
         </div>
         <div id="trendChartContainer" class="w-full overflow-x-auto"></div>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400">
+          <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-0.5 bg-gold-500 rounded"></span>Verlauf</span>
+          <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed border-sky-400"></span>Trendlinie</span>
+          <span class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-full bg-gold-500"></span>Training</span>
+          <span class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rotate-45 bg-gold-300 border border-white"></span>Bewerb</span>
+          <span id="chartMixedHint" class="hidden text-amber-300">Unterschiedliche Abläufe – „Leistung %“ ist besser vergleichbar.</span>
+        </div>
       </div>
 
       <!-- Waffen-Schusszähler & Auswertung (Wartung / Laufbelastung) -->
