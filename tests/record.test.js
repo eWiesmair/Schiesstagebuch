@@ -166,14 +166,14 @@ describe('Inhalt', () => {
     expect(html).toContain('<b>127</b><span>Schuss</span>');
     expect(html).toContain('<div class="tn-types"><div><b>1</b>Training</div><div><b>1</b>DryFire</div><div><b>1</b>Weiterbildung</div></div>');
     expect(html).not.toContain('Monate aktiv');
-    expect(html).toMatch(/Kampfrichterkurs<\/div><\/td>[\s\S]*?<td class="tn-r tn-nowrap">120 Schuss<\/td>/);
+    expect(html).toMatch(/Kampfrichterkurs<\/div><\/td>[\s\S]*?<td class="tn-r tn-nowrap tn-score">120 Schuss<\/td>/);
     // Datum mit ausgeschriebenem Wochentag darunter; Schuss und Ergebnis in einer Spalte
     expect(html).toContain('<td class="tn-nowrap">10.01.2026<div class="tn-sub">Samstag</div></td>');
-    expect(html).toContain('<th class="tn-r">Schuss / Ergebnis</th>');
-    expect(html).toContain('<td class="tn-r tn-nowrap">7 Schuss<div class="tn-sub">63 / 100</div></td>');
+    expect(html).toContain('<th class="tn-r tn-score">Schuss /<br>Ergebnis</th>');
+    expect(html).toContain('<td class="tn-r tn-nowrap tn-score">7 Schuss<div class="tn-sub">63 / 100</div></td>');
     // DryFire (ohne Schuss): leer; Siegerehrung: Ergebnis mit Platz darunter
-    expect(html).toMatch(/Ziehen<\/div><\/td>[\s\S]*?<td class="tn-r tn-nowrap"><\/td>/);
-    expect(html).toContain('<td class="tn-r tn-nowrap">1124<div class="tn-sub">Platz 2 von 30</div></td>');
+    expect(html).toMatch(/Ziehen<\/div><\/td>[\s\S]*?<td class="tn-r tn-nowrap tn-score"><\/td>/);
+    expect(html).toContain('<td class="tn-r tn-nowrap tn-score">1124<div class="tn-sub">Platz 2 von 30</div></td>');
     // Laufende Nummer nur für gezählte Termine
     expect([...html.matchAll(/<td class="tn-r">(\d+|–)<\/td>\s*<td class="tn-nowrap">/g)].map(m => m[1])).toEqual(['1', '2', '3', '–', '–']);
   });
@@ -191,9 +191,9 @@ describe('Inhalt', () => {
     expect(data.totals.shots).toBe(50);
     const html = buildRecordHtml(data, { showResults: true, showSignatureColumn: false }, {});
     expect(html).toContain('Ringe 0–10<div class="tn-sub">25m</div>');
-    expect(html).toContain('<td class="tn-r tn-nowrap">50 Schuss</td>');
+    expect(html).toContain('<td class="tn-r tn-nowrap tn-score">50 Schuss</td>');
     expect(html).not.toContain('2 × 5');
-    expect(html).toContain('<td class="tn-r tn-nowrap">Platz 2 von 9</td>');
+    expect(html).toContain('<td class="tn-r tn-nowrap tn-score">Platz 2 von 9</td>');
   });
 
   it('mehrere Aktivitäten am selben Tag: Bewerb je Name, Training je Waffe', () => {
@@ -241,7 +241,16 @@ describe('Inhalt', () => {
     const html = buildRecordHtml(data, { showResults: true, showSignatureColumn: false }, {});
     const list = html.slice(html.indexOf('<table class="tn-list">'));
     expect(list).not.toMatch(/>0 Schuss|0 \/ \d/);
-    expect([...html.matchAll(/<td class="tn-r tn-nowrap">(.*?)<\/td>/g)].map(m => m[1])).toEqual(['', '', 'HF 5,1234']);
+    expect([...html.matchAll(/<td class="tn-r tn-nowrap tn-score">(.*?)<\/td>/g)].map(m => m[1])).toEqual(['', '', 'HF 5,1234']);
+  });
+
+  it('Liste: Waffenname und Wörter mit Bindestrich ohne Umbruch', () => {
+    const sessions = [ses('2026-04-03', { sessionType: 'competition', competitionName: 'Cup', scoringMode: 'ipsc', rounds: [], manualHitFactor: '5,1234', weaponName: 'CZ SHADOW 2' })];
+    const data = buildRecordData(sessions, { from: '2026-04-01', to: '2026-04-30' });
+    data.rows[0].discipline = 'IPSC-Production (Minor)';
+    const html = buildRecordHtml(data, { showResults: true, showSignatureColumn: false }, {});
+    expect(html).toContain('<td><span class="tn-nowrap">CZ SHADOW 2</span><div class="tn-sub">');
+    expect(html).toContain('<td><span class="tn-nowrap">IPSC-Production</span> (Minor)<div class="tn-sub">');
   });
 
   it('Waffenart', () => {
@@ -275,8 +284,8 @@ describe('Dokument', () => {
   it('ohne Ergebnisse und Unterschriften', () => {
     const html = buildRecordHtml(data, { showResults: false, showSignatureColumn: false, showShooterDeclaration: false, showClubConfirmation: false }, { shooter, clubs });
     expect(html).not.toContain('63 / 100');
-    expect(html).toContain('<th class="tn-r">Schuss</th>');
-    expect(html).toContain('<td class="tn-r tn-nowrap">7 Schuss</td>');
+    expect(html).toContain('<th class="tn-r tn-score">Schuss</th>');
+    expect(html).toContain('<td class="tn-r tn-nowrap tn-score">7 Schuss</td>');
     expect(html).not.toContain('Bestätigung Standaufsicht');
     expect(html).not.toContain('Erklärung des Schützen');
     expect(html).not.toContain('tn-confirms');

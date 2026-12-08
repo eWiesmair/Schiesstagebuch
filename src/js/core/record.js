@@ -322,10 +322,14 @@ function weaponBlock(data) {
   return `<div class="tn-box tn-gap"><h2>Waffen im Zeitraum</h2><table class="tn-wtab">${rows}</table></div>`;
 }
 
+// Wörter mit Bindestrich ("IPSC-Production") nicht am Bindestrich umbrechen
+const noHyphenBreak = (html) => html.replace(/[^\s<>]*\w-\w[^\s<>]*/g, w => `<span class="tn-nowrap">${w}</span>`);
+
 function listTable(data, opts) {
   const head = [
     '<th class="tn-r">Nr.</th>', '<th>Datum</th>', '<th>Art</th>', '<th>Schießstand</th>', '<th>Waffe / Kaliber</th>',
-    '<th>Disziplin</th>', `<th class="tn-r">${opts.showResults ? 'Schuss / Ergebnis' : 'Schuss'}</th>`,
+    '<th>Disziplin</th>', // Kopf zweizeilig wie die Zelle (Schuss, darunter Ergebnis): hält die Spalte schmal
+    `<th class="tn-r tn-score">${opts.showResults ? 'Schuss /<br>Ergebnis' : 'Schuss'}</th>`,
     opts.showSignatureColumn ? '<th class="tn-sign">Bestätigung Standaufsicht</th>' : ''
   ].join('');
   // Laufende Nummer je Termin (Siegerehrung ohne Nummer); weitere Aktivitäten desselben Termins
@@ -342,9 +346,9 @@ function listTable(data, opts) {
     <td class="tn-nowrap">${formatShortDate(r.date)}<div class="tn-sub">${r.weekday}</div></td>
     <td>${label}${sub}</td>
     <td>${r.location ? e(r.location) : '–'}${r.locationPlace ? `<div class="tn-sub">${e(r.locationPlace)}</div>` : ''}</td>
-    <td>${r.weapon ? e(r.weapon) : '–'}<div class="tn-sub">${e([r.caliber, r.category].filter(Boolean).join(' · '))}</div></td>
-    <td>${r.discipline ? e(r.discipline) : '–'}<div class="tn-sub">${e([r.format, r.distance].filter(Boolean).join(' · '))}</div></td>
-    <td class="tn-r tn-nowrap">${score}</td>
+    <td>${r.weapon ? `<span class="tn-nowrap">${e(r.weapon)}</span>` : '–'}<div class="tn-sub">${e([r.caliber, r.category].filter(Boolean).join(' · '))}</div></td>
+    <td>${r.discipline ? noHyphenBreak(e(r.discipline)) : '–'}<div class="tn-sub">${e([r.format, r.distance].filter(Boolean).join(' · '))}</div></td>
+    <td class="tn-r tn-nowrap tn-score">${score}</td>
     ${opts.showSignatureColumn ? '<td class="tn-sign"></td>' : ''}
   </tr>`;
   }).join('');
