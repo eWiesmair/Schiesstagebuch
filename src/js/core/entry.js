@@ -13,96 +13,89 @@ export function getScoringLabel(entry, profiles = []) {
   return p ? p.name : describeScoring(entry);
 }
 
-// Listenkarte: 3 Zeilen – Datum · Art | Hauptwert, Waffe · Distanz · Wertung | Zweitwert, Stand · Bewerb · Platz
+// Listenkarte – für alle Arten gleich aufgebaut:
+//   Zeile 1: Datum · Art            | Hauptwert (Platz, sonst Ergebnis)
+//   Zeile 2: Titel (Name, sonst Waffe) | Zweitwert (bei Platz das Ergebnis, sonst Ø bzw. Punkte)
+//   Zeile 3: übrige Angaben in fester Reihenfolge: Waffe · Distanz · Wertung · Schießstand
 export function summarizeEntry(entry, profiles = []) {
   const type = getSessionTypeConfig(entry);
-  const base = {
+  const ipsc = entry.scoringMode === 'ipsc';
+  const name = getCompetitionName(entry);
+  const weapon = type.weapon ? (getWeaponLabel(entry) || (type.shooting ? 'Ohne Waffe' : '')) : '';
+  const details = [
+    name ? weapon : '',
+    type.shooting && !ipsc ? entry.distance : '',
+    type.shooting || type.result ? getScoringLabel(entry, profiles) : '',
+    entry.location
+  ];
+  const { result, extra } = summarizeResult(entry, type, ipsc);
+  const parts = getPlacementParts(entry);
+  return {
     date: formatShortDate(entry.date),
     type: getSessionTypeLabel(entry),
     competition: isCompetition(entry),
-    highlight: type.placement // Bewerb, Siegerehrung: Art hervorgehoben
+    highlight: type.placement, // Bewerb, Siegerehrung: Art hervorgehoben
+    primary: parts ? `${parts.rank}${parts.of}` : result,
+    secondary: parts ? result : extra,
+    title: name || weapon || type.label,
+    subtitle: details.filter(Boolean).join(' · ')
   };
-  if (!type.shooting) return { ...base, ...summarizeWithoutShots(entry, type, profiles) };
+}
+
+// Ergebnis und Zusatzwert je Art: Treffer (Training, Bewerb), Gesamtergebnis (Siegerehrung), Schusszahl (Weiterbildung)
+function summarizeResult(entry, type, ipsc) {
+  if (!type.shooting) return { result: formatAwardResult(entry) || shotCountText(entry, type), extra: '' };
   const st = computeStatistics(entry);
-  const ipsc = entry.scoringMode === 'ipsc';
-  return {
-    ...base,
-    primary: ipsc ? `HF ${formatHitFactor(st.hitFactor)}` : `${st.totalScore} / ${st.maxTotal}`,
-    // IPSC-Bewerb nur mit Hit Factor von Hand (ohne Treffer): keine Punkte
-    secondary: ipsc ? (onlyManualHf(st) ? '' : `${st.totalScore} Pkt.`) : `Ø ${formatGermanDecimal(st.avgPerShotExact)}`,
-    title: [getWeaponLabel(entry) || 'Ohne Waffe', ipsc ? '' : entry.distance, getScoringLabel(entry, profiles)]
-      .filter(Boolean).join(' · '),
-    subtitle: [entry.location, getCompetitionName(entry), formatPlacement(entry)].filter(Boolean).join(' · ')
-  };
+  if (!ipsc) return { result: `${st.totalScore} / ${st.maxTotal}`, extra: `Ø ${formatGermanDecimal(st.avgPerShotExact)}` };
+  // IPSC-Bewerb nur mit Hit Factor von Hand (ohne Treffer): keine Punkte
+  return { result: `HF ${formatHitFactor(st.hitFactor)}`, extra: onlyManualHf(st) ? '' : `${st.totalScore} Pkt.` };
 }
 
 // IPSC-Bewerb: Hit Factor von Hand, aber weder Treffer noch Strafen erfasst
 const onlyManualHf = (st) => st.hitFactorManual && st.totalShots === 0 && st.penalties === 0;
 
-// DryFire, Weiterbildung, Siegerehrung: Name statt Waffe/Wertung, Platz und Gesamtergebnis statt Treffern
-function summarizeWithoutShots(entry, type, profiles) {
-  const name = getCompetitionName(entry);
-  const weapon = type.weapon ? getWeaponLabel(entry) : '';
-  const parts = getPlacementParts(entry);
-  const award = formatAwardResult(entry);
-  const shots = shotCountText(entry, type);
-  return {
-    primary: parts ? `${parts.rank}${parts.of}` : (award || shots),
-    secondary: parts ? award : '',
-    title: name || weapon || type.label,
-    subtitle: [name ? weapon : '', type.result ? getScoringLabel(entry, profiles) : '', entry.location].filter(Boolean).join(' · ')
-  };
-}
-
 // Weiterbildung: "120 Schuss" (nur wenn eingetragen)
 const shotCountText = (entry, type) => (type.shotCount && entry.shotCount !== '' && entry.shotCount !== undefined
   ? `${getShotsFired(entry, 0)} Schuss` : '');
 
-// Eckdaten für die schreibgeschützte Ansicht: [{ label, value }] (leere Werte entfallen)
+// Eckdaten für die schreibgeschützte Ansicht: [{ label, value }] (leere Werte entfallen).
+// Für alle Arten dieselbe Reihenfolge wie auf der Karte: Datum, Art, Platzierung, Waffe, Munition, Distanz,
+// Wertung, Ablauf, Schießstand – danach das Ergebnis.
 export function describeEntryDetails(entry, profiles = []) {
   const type = getSessionTypeConfig(entry);
-  if (!type.shooting) {
-    return toDetailRows([
-      ['Datum', formatShortDate(entry.date)],
-      ['Art', [getSessionTypeLabel(entry), getCompetitionName(entry)].filter(Boolean).join(' – ')],
-      ['Platzierung', formatPlacement(entry)],
-      ['Ergebnis', formatAwardResult(entry)],
-      ['Wertung', type.result ? getScoringLabel(entry, profiles) : ''],
-      ['Waffe', type.weapon ? getWeaponLabel(entry) : ''],
-      ['Schuss', shotCountText(entry, type)],
-      ['Schießstand', entry.location]
-    ]);
-  }
-  const st = computeStatistics(entry);
   const ipsc = entry.scoringMode === 'ipsc';
-  const competitionName = getCompetitionName(entry);
   const rows = [
     ['Datum', formatShortDate(entry.date)],
-    ['Art', [getSessionTypeLabel(entry), competitionName].filter(Boolean).join(' – ')],
+    ['Art', [getSessionTypeLabel(entry), getCompetitionName(entry)].filter(Boolean).join(' – ')],
     ['Platzierung', formatPlacement(entry)],
-    ['Waffe', getWeaponLabel(entry)],
-    ['Munition', entry.ammo],
+    ['Waffe', type.weapon ? getWeaponLabel(entry) : ''],
+    ['Munition', type.shooting ? entry.ammo : ''],
+    ['Distanz', type.shooting && !ipsc ? entry.distance : ''],
+    ['Wertung', type.shooting || type.result ? getScoringLabel(entry, profiles) : ''],
+    ['Ablauf', type.shooting ? describeFormatLong(entry) : ''],
     ['Schießstand', entry.location],
-    ['Wertung', getScoringLabel(entry, profiles)],
-    ['Distanz', ipsc ? '' : entry.distance],
-    ['Ablauf', describeFormatLong(entry)]
+    ...describeResultRows(entry, type, ipsc)
   ];
+  return toDetailRows(rows);
+}
+
+function describeResultRows(entry, type, ipsc) {
+  if (!type.shooting) return [['Ergebnis', formatAwardResult(entry)], ['Schuss', shotCountText(entry, type)]];
+  const st = computeStatistics(entry);
   if (ipsc) {
-    rows.push(
+    return [
       ['Punkte', onlyManualHf(st) ? '' : `${st.totalScore} (Treffer ${st.hitPoints} − Strafen ${st.penalties})`],
       ['Strafen', st.penalties ? `${st.misses} M • ${st.noShoots} NS • ${st.procedurals} VF` : ''],
       ['Zeit', st.time ? `${formatSeconds(st.time)} s` : ''],
       ['Hit Factor', st.hitFactorManual ? `${formatHitFactor(st.hitFactor)} (von Hand)` : formatHitFactor(st.hitFactor)]
-    );
-  } else {
-    rows.push(
-      ['Ergebnis', `${st.totalScore} / ${st.maxTotal}`],
-      ['Ø je Serie', st.activeRoundsCount ? formatGermanDecimal(st.avgPerSeriesExact) : ''],
-      ['Ø je Schuss', st.totalShots ? formatGermanDecimal(st.avgPerShotExact) : ''],
-      [getXLabel(entry).long, st.xCount ? `${st.xCount}× ${getXLabel(entry).short}` : '']
-    );
+    ];
   }
-  return toDetailRows(rows);
+  return [
+    ['Ergebnis', `${st.totalScore} / ${st.maxTotal}`],
+    ['Ø je Serie', st.activeRoundsCount ? formatGermanDecimal(st.avgPerSeriesExact) : ''],
+    ['Ø je Schuss', st.totalShots ? formatGermanDecimal(st.avgPerShotExact) : ''],
+    [getXLabel(entry).long, st.xCount ? `${st.xCount}× ${getXLabel(entry).short}` : '']
+  ];
 }
 
 const toDetailRows = (rows) => rows
