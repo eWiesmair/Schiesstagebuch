@@ -41,6 +41,15 @@ test('Munition: alle Angaben pflegen, neues Los als eigener Datensatz', async ({
   await page.fill('#ammoFormLotNo', 'A2');
   await page.click('#btnAmmoFormSaveCopy');
   await expect(page.locator('#ammoForm')).toBeHidden();
+  await expect(page.locator('#ammoList')).toContainText('(Los A2)');
+
+  // Gespeichert wird nach dem Schließen des Formulars (IndexedDB) – vor dem Neuladen abwarten
+  await expect.poll(() => page.evaluate(() => new Promise((resolve) => {
+    indexedDB.open('SchiessTagebuchDB').onsuccess = (e) => {
+      const req = e.target.result.transaction('meta').objectStore('meta').get('customAmmo');
+      req.onsuccess = () => resolve((req.result && req.result.value || []).length);
+    };
+  }))).toBe(2);
 
   await page.reload();
   await page.click('#homeTileMaster');
