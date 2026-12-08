@@ -85,3 +85,37 @@ export async function persist(key, value) {
     showToast('Konnte nicht dauerhaft gespeichert werden.');
   }
 }
+
+// Auf- und zuklappbare Bereiche (Standard: zugeklappt). Der Kopf bleibt sichtbar
+// und zeigt eine Kurzinfo (z. B. Anzahl); Formular und Liste liegen im Körper.
+export function setMasterSectionOpen(sectionId, open) {
+  const section = byId(sectionId);
+  const toggle = section && section.querySelector('.master-toggle');
+  if (!toggle) return;
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.querySelector('.master-chevron').classList.toggle('rotate-90', open);
+  byId(`${sectionId}Body`).classList.toggle('hidden', !open);
+}
+
+export function expandMasterSection(sectionId) {
+  setMasterSectionOpen(sectionId, true);
+}
+
+export function isMasterSectionOpen(sectionId) {
+  const toggle = byId(sectionId)?.querySelector('.master-toggle');
+  return toggle?.getAttribute('aria-expanded') === 'true';
+}
+
+export function setMasterSummary(sectionId, text) {
+  const el = byId(sectionId)?.querySelector('.master-summary');
+  if (!el) return;
+  el.textContent = text || '';
+  el.classList.toggle('hidden', !text);
+}
+
+export function bindMasterSections() {
+  document.querySelectorAll('#viewMaster .master-toggle').forEach(toggle => {
+    const sectionId = toggle.closest('section').id;
+    toggle.addEventListener('click', () => setMasterSectionOpen(sectionId, !isMasterSectionOpen(sectionId)));
+  });
+}

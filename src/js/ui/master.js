@@ -3,6 +3,7 @@
 import { bindAmmoFormEvents, renderAmmoFormDatalists, renderAmmoList } from './ammo.js';
 import { byId } from './dom.js';
 import { switchView } from './editor.js';
+import { bindMasterSections, expandMasterSection } from './master/common.js';
 import { bindPeopleEvents, renderClubList, renderShooterView } from './master/people.js';
 import { bindProfileEvents, renderProfileList } from './master/profiles.js';
 import { bindRangeEvents, renderRangeList } from './master/ranges.js';
@@ -23,10 +24,12 @@ export function gotoMaster(section) {
   switchView('master');
   const id = { weapons: 'masterWeapons', ammo: 'masterAmmo', ranges: 'masterRanges', profiles: 'masterProfiles', shooter: 'masterShooter', clubs: 'masterClubs' }[section];
   const el = id && byId(id);
+  if (el) expandMasterSection(id);
   if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
 }
 
 export function bindMasterEvents() {
+  bindMasterSections();
   bindWeaponEvents();
   bindRangeEvents();
   bindProfileEvents();

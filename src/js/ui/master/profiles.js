@@ -7,7 +7,7 @@ import { openConfirm, showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
-import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, createMasterRow, persist, setError } from './common.js';
+import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, createMasterRow, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
 
 let profileFormMode = 'rings';   // 'rings' | 'ipsc-minor' | 'ipsc-major'
 let profileFormTarget = 'target';
@@ -25,6 +25,7 @@ function renderProfileFormButtons() {
 export function renderProfileList() {
   const wrap = byId('profileList');
   wrap.innerHTML = '';
+  setMasterSummary('masterProfiles', String(store.scoringProfiles.length));
   const current = findProfileForState(store.scoringProfiles, store.state);
   store.scoringProfiles.forEach(p => wrap.appendChild(createMasterRow({
     title: p.name + (current && current.id === p.id ? '  ✓' : ''),
@@ -45,6 +46,7 @@ export function openProfileForm(id = null) {
   byId('profileFormShowX').checked = p ? p.showXCount : true;
   setError('profileFormError', '');
   renderProfileFormButtons();
+  expandMasterSection('masterProfiles');
   byId('profileForm').classList.remove('hidden');
   byId('profileFormName').focus({ preventScroll: true });
 }

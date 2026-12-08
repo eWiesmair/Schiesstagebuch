@@ -7,7 +7,7 @@ import {
 import { store } from '../../store.js';
 import { openConfirm, showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
-import { contactLink, createMasterRow, emptyHint, persist, setError } from './common.js';
+import { contactLink, createMasterRow, emptyHint, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
 
 const SHOOTER_FIELDS = {
   name: 'shooterFormName', birthDate: 'shooterFormBirthDate', permitNo: 'shooterFormPermitNo', street: 'shooterFormStreet',
@@ -59,6 +59,7 @@ export function renderShooterView() {
   wrap.innerHTML = '';
   const s = store.shooter;
   byId('btnEditShooter').textContent = hasShooter(s) ? 'Bearbeiten' : '+ Anlegen';
+  setMasterSummary('masterShooter', hasShooter(s) ? 'erfasst' : 'leer');
   if (!hasShooter(s)) {
     wrap.appendChild(emptyHint('Noch keine Schützendaten. Name, Geburtsdatum und Anschrift erscheinen auf dem Trainingsnachweis.'));
     return;
@@ -80,6 +81,7 @@ export function openShooterForm() {
   if (!byId('shooterFormCountry').value) byId('shooterFormCountry').value = DEFAULT_RANGE_COUNTRY;
   setError('shooterFormError', '');
   const form = byId('shooterForm');
+  expandMasterSection('masterShooter');
   form.classList.remove('hidden');
   form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   byId('shooterFormName').focus({ preventScroll: true });
@@ -106,6 +108,7 @@ export async function saveShooterForm() {
 export function renderClubList() {
   const wrap = byId('clubList');
   wrap.innerHTML = '';
+  setMasterSummary('masterClubs', String(store.clubs.length));
   if (!store.clubs.length) {
     wrap.appendChild(emptyHint('Noch keine Vereine. Über „+ Neuer Verein“ anlegen – bei mehreren Mitgliedschaften jeden Verein einzeln.'));
     return;
@@ -131,6 +134,7 @@ export function openClubForm(id = null) {
   if (!c) byId('clubFormCountry').value = DEFAULT_RANGE_COUNTRY;
   setError('clubFormError', '');
   const form = byId('clubForm');
+  expandMasterSection('masterClubs');
   form.classList.remove('hidden');
   form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   byId('clubFormName').focus({ preventScroll: true });
