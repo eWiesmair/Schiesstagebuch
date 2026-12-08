@@ -25,9 +25,12 @@
 .tn-doc dt { color: #555; }
 .tn-doc dd { margin: 0; font-weight: 600; }
 .tn-blank { display: inline-block; width: 45mm; border-bottom: 1px solid #999; height: 1em; }
-.tn-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
-.tn-kpis b { display: block; font-size: 15pt; }
-.tn-kpis span { font-size: 7.5pt; color: #555; }
+.tn-kpis { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 0 14px; }
+.tn-kpi { text-align: center; min-width: 16mm; }
+.tn-kpi b { display: block; font-size: 17pt; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tn-kpi span { font-size: 7.5pt; color: #555; }
+.tn-types { border-left: 1px solid #ccc; padding-left: 12px; font-size: 8.3pt; color: #333; line-height: 1.45; }
+.tn-types b { display: inline-block; min-width: 2.2em; text-align: right; margin-right: 6px; font-variant-numeric: tabular-nums; color: #111; }
 .tn-months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; margin-top: 8px; }
 .tn-mo { border: 1px solid #bbb; border-radius: 3px; text-align: center; padding: 2px 0; font-size: 6.5pt; white-space: nowrap; overflow: hidden; }
 .tn-mo i { font-style: normal; color: #777; margin-left: 1px; }

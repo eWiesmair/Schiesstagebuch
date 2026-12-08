@@ -158,10 +158,13 @@ describe('Inhalt', () => {
 
     const html = buildRecordHtml(data, { showResults: true, showSignatureColumn: false }, {});
     expect(html).toContain('Summe: 3 Termine (1 Training, 1 DryFire, 1 Weiterbildung) · zzgl. 2 Siegerehrungen (nicht gezählt)');
-    expect(html).toContain('zählt nicht als Termin');
+    expect(html).not.toContain('zählt nicht als Termin');
     expect(html).toContain('<b>Siegerehrung</b>');
-    expect(html).toContain('<b>3</b><span>Termine<br>+ 2 Siegerehrungen</span>');
-    expect(html).toContain('<b>1 / 1 / 1</b><span>Training / DryFire / Weiterbildung</span>');
+    // Zusammenfassung: Termine und Schuss ohne Siegerehrungen/Monate aktiv, Arten als Liste
+    expect(html).toContain('<b>3</b><span>Termine</span>');
+    expect(html).toContain('<b>127</b><span>Schuss</span>');
+    expect(html).toContain('<div class="tn-types"><div><b>1</b>Training</div><div><b>1</b>DryFire</div><div><b>1</b>Weiterbildung</div></div>');
+    expect(html).not.toContain('Monate aktiv');
     expect(html).toMatch(/Kampfrichterkurs<\/div><\/td>[\s\S]*?<td class="tn-r">120<\/td>/);
     // Laufende Nummer nur für gezählte Termine
     expect([...html.matchAll(/<td class="tn-r">(\d+|–)<\/td>\s*<td class="tn-nowrap">/g)].map(m => m[1])).toEqual(['1', '2', '3', '–', '–']);
