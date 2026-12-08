@@ -8,7 +8,7 @@ import { openConfirm, showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
-import { createMasterRow, emptyHint, persist, setError } from './common.js';
+import { contactLink, createMasterRow, emptyHint, persist, setError } from './common.js';
 
 // Textfelder des Formulars (Land, Distanzen und Öffnungszeiten werden eigens behandelt)
 const RANGE_FIELDS = {
@@ -80,17 +80,6 @@ function readRangeHours() {
   return out;
 }
 
-function rangeLink(label, href, title, external = true) {
-  const a = document.createElement('a');
-  a.href = href;
-  a.textContent = label;
-  a.title = title;
-  if (external) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
-  a.className = 'px-2 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20 text-[11px] font-semibold text-gold-300 hover:text-gold-200 hover:bg-gold-500/20 transition';
-  a.addEventListener('click', (e) => e.stopPropagation());
-  return a;
-}
-
 function rangeDetails(r) {
   const box = document.createElement('div');
   box.className = 'mt-1.5 space-y-1.5';
@@ -137,10 +126,10 @@ function rangeDetails(r) {
   const links = document.createElement('div');
   links.className = 'flex flex-wrap gap-1.5';
   const route = buildMapsRouteUrl(r);
-  if (route) links.appendChild(rangeLink('Navigation ↗', route, `Route zu ${r.name} in Google Maps`));
-  if (r.homepage) links.appendChild(rangeLink('Homepage ↗', r.homepage, displayHomepage(r.homepage)));
-  if (phoneHref(r.phone)) links.appendChild(rangeLink(`☎ ${r.phone}`, phoneHref(r.phone), `${r.phone} anrufen`, false));
-  if (r.email) links.appendChild(rangeLink('E-Mail', `mailto:${r.email}`, r.email, false));
+  if (route) links.appendChild(contactLink('Navigation ↗', route, `Route zu ${r.name} in Google Maps`));
+  if (r.homepage) links.appendChild(contactLink('Homepage ↗', r.homepage, displayHomepage(r.homepage)));
+  if (phoneHref(r.phone)) links.appendChild(contactLink(`☎ ${r.phone}`, phoneHref(r.phone), `${r.phone} anrufen`, false));
+  if (r.email) links.appendChild(contactLink('E-Mail', `mailto:${r.email}`, r.email, false));
   if (links.childElementCount) box.appendChild(links);
   return box.childElementCount ? box : null;
 }

@@ -51,8 +51,10 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
   Telefon, E-Mail, Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC, Öffnungszeiten je Wochentag mit
   Von/Bis – in der Liste jeder Tag eine Zeile –, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps) und Wertungsmodi (Ringe/Punkte oder IPSC Minor/Major,
   Zielscheiben-Icon, Darstellung). In der Aktivität wird nur noch ausgewählt.
-  Außerdem **Schütze** (Name, Geburtsdatum, Anschrift, Waffendokument-Nr.) und **Vereine** (mehrere möglich: Mitglieds-Nr.,
-  Mitglied seit, Verband, Lizenz-Nr., Adresse, Ansprechperson) für den Trainingsnachweis.
+  Außerdem **Schütze** (Name, Geburtsdatum, Waffendokument-Nr., Adresse & Kontakt) und **Vereine** (mehrere möglich;
+  wie bei den Schießständen Adresse, Homepage, Telefon, E-Mail, Ansprechperson mit Navigation, dazu Mitglieds-Nr.,
+  Mitglied seit, Verband, Lizenz-Nr.) für den Trainingsnachweis – Formulare einspaltig (eine Zeile je Feld).
+  Reihenfolge: Waffen, Munition, Wertungsmodi, Schütze, Vereine, Schießstände.
 - **Analyse** – Kennzahlen, Leistungsverlauf (Leistung %, Gesamt, Ø/Schuss, Hit Factor) mit Trendlinie,
   Einschätzung „besser / gleichbleibend / schlechter“ und Schussbelastung je Waffe
 - **Daten** – **Trainingsnachweis** zum Drucken oder als PDF (z. B. für Behörde/Verband): Zeitraum (letzte 12 Monate,
