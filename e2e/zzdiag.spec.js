@@ -6,7 +6,7 @@ import { test as base } from '@playwright/test';
 
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const BLANK = '<!doctype html><title>x</title><p id="ok">ok</p>';
-base.use({ serviceWorkers: 'block' });
+base.use({ serviceWorkers: 'block', channel: 'chromium' });
 
 async function setup(page) {
   page.on('crash', () => console.log('DIAG CRASH', base.info().title));
