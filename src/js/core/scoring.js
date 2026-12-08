@@ -1,6 +1,6 @@
 // Wertungsregeln: Höchstwert, gültige Eingaben, Farben, Einheiten und Beschriftungen.
 import {
-  DEFAULT_IPSC_HITS_PER_PAPER, DEFAULT_IPSC_PAPER_TARGETS, DEFAULT_RING_MAX, DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND, IPSC_TILE_STYLES,
+  DEFAULT_IPSC_HITS_PER_PAPER, DEFAULT_IPSC_PAPER_TARGETS, DEFAULT_RING_MAX, DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND, IPSC_NOT_SCORED, IPSC_TILE_STYLES,
   DEFAULT_TARGET_FACE, MAX_RING_MAX, MIN_RING_MAX, PLATE_HIT, PLATE_MISS, RING_TILE_STYLES, SCORING_MODES, TARGET_FACE_IDS, TARGET_FACES
 } from './constants.js';
 
@@ -50,10 +50,11 @@ export function getRingMax(state) {
 // Tasten der Fallscheiben: S = getroffen (fällt), M = Fehler
 export const PLATE_TOKENS = [PLATE_HIT, PLATE_MISS];
 
-// Tasten des Tastenfelds im Ringmodus: X, Höchstwert … 0
+// Tasten des Tastenfelds im Ringmodus: X, Höchstwert … 0, N/A (Schuss nicht gewertet)
 export function getRingTokens(ringMax) {
   const tokens = ['X'];
   for (let v = ringMax; v >= 0; v--) tokens.push(String(v));
+  tokens.push(IPSC_NOT_SCORED);
   return tokens;
 }
 
@@ -72,6 +73,7 @@ export function getTileStyle(token, mode, ringMax = DEFAULT_RING_MAX) {
   if (mode === 'ipsc') return IPSC_TILE_STYLES[token] || null;
   if (mode === 'plates') return PLATE_TOKENS.includes(token) ? IPSC_TILE_STYLES[token] : null;
   if (token === 'X') return RING_TILE_STYLES.X;
+  if (token === IPSC_NOT_SCORED) return IPSC_TILE_STYLES[IPSC_NOT_SCORED];
   if (!/^\d+$/.test(token)) return null;
   const value = Number(token);
   if (value > ringMax) return null;

@@ -86,3 +86,18 @@ test('Bearbeiten aus der Ansicht: Zurück-Button und nach dem Speichern zurück 
   await page.click('#btnEntryBack');
   await visible(page, 'viewLogbook');
 });
+
+test('Zielscheibe: N/A = Schuss nicht gewertet (Taste und Tastatur N)', async ({ page }) => {
+  await captureHits(page, ['9', 'N', '8']);
+  await expect(page.locator('#keypadGrid button', { hasText: 'N/A' })).toHaveCount(1);
+  await page.locator('#keypadGrid button', { hasText: 'N/A' }).click();
+  await expect(page.locator('#uiRoundRow_0')).toContainText('N/A');
+  await expect(page.locator('#uiRoundRow_0')).toContainText('17');
+  await saveSession(page);
+  await goHome(page);
+  await page.click('#homeTileLogbook');
+  await page.locator('#logbookList > *').first().click();
+  await visible(page, 'viewEntry');
+  await expect(page.locator('#entryRounds')).toContainText('N/A');
+  await expect(page.locator('#entryRoundsSummary')).toContainText('2 Schuss gewertet');
+});

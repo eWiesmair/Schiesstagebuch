@@ -166,14 +166,16 @@ export function renderKeypadUI() {
     grid.className = 'grid gap-1.5 sm:gap-2';
     const ringMax = getRingMax(store.state);
     const tokens = getRingTokens(ringMax);
-    // Gleichmäßige Zeilen mit höchstens 7 Tasten (0–10: 2 × 6, 0–11: 2 × 7)
+    // Gleichmäßige Zeilen mit höchstens 7 Tasten (0–10 + N/A: 7 + 6, 0–11 + N/A: 2 × 7)
     const cols = Math.ceil(tokens.length / Math.ceil(tokens.length / 7));
     grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
     tokens.forEach(token => {
       const st = getTileStyle(token, 'rings', ringMax);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'h-12 rounded-xl font-condensed font-bold text-xl sm:text-2xl flex items-center justify-center shadow-md transition active:scale-95 touch-manipulation select-none';
+      const notScored = token === IPSC_NOT_SCORED;
+      btn.className = `h-12 rounded-xl font-condensed font-bold ${notScored ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl'} flex items-center justify-center shadow-md transition active:scale-95 touch-manipulation select-none`;
+      if (notScored) btn.title = 'nicht gewertet';
       btn.style.background = `linear-gradient(180deg, ${st.top}, ${st.bottom})`;
       btn.style.color = st.text;
       btn.style.border = `1.5px solid ${st.border}`;

@@ -22,6 +22,7 @@ export function getShotValueForMode(token, mode, ipscFactor, ringMax = DEFAULT_R
 
 function ringSortWeight(token) {
   if (token === 'X') return Number.MAX_SAFE_INTEGER;
+  if (token === IPSC_NOT_SCORED) return 0.5; // hinter 0, vor leeren Feldern
   if (/^\d+$/.test(token)) return Number(token) + 1;
   return 0;
 }
@@ -40,8 +41,8 @@ export function computeStatistics(targetState) {
   const factor = targetState.ipscFactor || 'minor';
   const ringMax = getRingMax(targetState);
   const maxPerShot = mode === 'ipsc' ? 5 : (mode === 'plates' ? 1 : ringMax);
-  // Nicht gewertete Felder (IPSC N/A) zählen nicht zum Maximum
-  const shotSlots = rounds.reduce((acc, row) => acc + row.filter(t => !(mode === 'ipsc' && t === IPSC_NOT_SCORED)).length, 0);
+  // Nicht gewertete Felder (N/A bei IPSC-Papier und Zielscheiben) zählen nicht zum Maximum
+  const shotSlots = rounds.reduce((acc, row) => acc + row.filter(t => !(mode !== 'plates' && t === IPSC_NOT_SCORED)).length, 0);
   const maxTotal = shotSlots * maxPerShot;
 
   let totalScore = 0;

@@ -79,6 +79,20 @@ describe('computeStatistics', () => {
     expect(st.roundStats[1]).toMatchObject({ sum: 5, count: 1 });
   });
 
+  it('wertet N/A bei Zielscheiben weder als Schuss noch als Fehlschuss und senkt das Maximum', () => {
+    const state = createNewEditorState({ roundsCount: 2, shotsPerRound: 3 });
+    state.rounds = [['10', 'N/A', '9'], ['X', '0', 'N/A']];
+    const st = computeStatistics(state);
+    expect(st).toMatchObject({ maxTotal: 40, totalScore: 29, totalShots: 4, xCount: 1, activeRoundsCount: 2 });
+    expect(st.roundStats[0]).toMatchObject({ sum: 19, count: 2 });
+    expect(st.avgPerShotExact).toBeCloseTo(29 / 4);
+    expect(st.performancePct).toBeCloseTo(29 / 40 * 100);
+  });
+
+  it('sortiert N/A bei Zielscheiben hinter 0', () => {
+    expect(getDisplayRow(['N/A', '0', '10', ''], { sortRoundHitsDesc: true, scoringMode: 'rings' })).toEqual(['10', '0', 'N/A', '']);
+  });
+
   it('sortiert N/A hinter echte Treffer', () => {
     expect(getDisplayRow(['N/A', 'M', 'A'], { sortRoundHitsDesc: true, scoringMode: 'ipsc' })).toEqual(['A', 'M', 'N/A']);
   });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeGridLayout } from '../src/js/core/canvas.js';
-import { RING_TILE_STYLES } from '../src/js/core/constants.js';
+import { IPSC_TILE_STYLES, RING_TILE_STYLES } from '../src/js/core/constants.js';
 import { createNewEditorState } from '../src/js/core/model.js';
 import {
   describeFormat, describeFormatLong, describeScoring, getRingTokens, getRoundLabel, getRowLabel, getScoreUnit, getSessionTypeLabel, getTileStyle, isStandardFormat
@@ -15,9 +15,14 @@ describe('Frei wählbarer Höchstwert', () => {
     expect(getShotValueForMode('6', 'rings', 'minor', 5)).toBeNull();
   });
 
-  it('liefert die Tasten X, Höchstwert … 0', () => {
-    expect(getRingTokens(11)).toEqual(['X', '11', '10', '9', '8', '7', '6', '5', '4', '3', '2', '1', '0']);
-    expect(getRingTokens(3)).toEqual(['X', '3', '2', '1', '0']);
+  it('liefert die Tasten X, Höchstwert … 0, N/A', () => {
+    expect(getRingTokens(11)).toEqual(['X', '11', '10', '9', '8', '7', '6', '5', '4', '3', '2', '1', '0', 'N/A']);
+    expect(getRingTokens(3)).toEqual(['X', '3', '2', '1', '0', 'N/A']);
+  });
+
+  it('färbt N/A bei Zielscheiben wie bei IPSC (nicht gewertet)', () => {
+    expect(getTileStyle('N/A', 'rings', 10)).toBe(IPSC_TILE_STYLES['N/A']);
+    expect(getShotValueForMode('N/A', 'rings', 'minor', 10)).toBeNull();
   });
 
   it('färbt bei 0–10 exakt wie bisher', () => {

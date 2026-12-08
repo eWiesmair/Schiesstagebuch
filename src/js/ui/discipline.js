@@ -283,7 +283,7 @@ export function renderDisciplineUI() {
     ? 'Papierziele: A / C / D / M, N/A = Treffer nicht gewertet (z. B. nur 1 Treffer gefordert). Stahlziele (Popper, Platten): S = fällt (5 Pkt.), M = Fehler.'
     : plates
       ? 'Je 1–20. Je Fallscheibe ein Feld: S = getroffen (fällt, 1 Treffer), M = Fehler (0).'
-      : 'Je 1–20. Höchstwert = bester Wert je Schuss (z. B. 10 oder 11); 0 = Fehlschuss, X zählt wie der Höchstwert.';
+      : 'Je 1–20. Höchstwert = bester Wert je Schuss (z. B. 10 oder 11); 0 = Fehlschuss, X zählt wie der Höchstwert, N/A = Schuss nicht gewertet.';
 
   // Distanz nur bei Ring-/Punktewertung
   byId('distanceWrap').classList.toggle('hidden', isIpsc || !cfg.shooting);
