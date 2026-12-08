@@ -1,28 +1,24 @@
 # HANDOFF
-- **Datum:** 2026-12-08 | **Branch/Tag:** `ccr-08b975c1-5n2mag` (PR gegen `main` = `11da369`, inkl. PR #60) | **Status:** `stabil`
+- **Datum:** 2026-12-08 | **Branch/Tag:** `ccr-620569f8-6yg2qq` (PR gegen `main` = `e3ab8ec`, inkl. PR #61) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **N/A bei Zielscheiben** (neu, Ringwertung): Taste `N/A` am Ende des Tastenfelds (0–10: 7 + 6 Tasten), Tastatur `N`; zählt weder als Schuss noch als Fehlschuss, senkt Maximum/Leistung-% (wie IPSC-Papier-N/A); Kachel grau wie IPSC; Sortierung hinter 0; Setup-Hinweis ergänzt. Nicht bei Fallscheiben.
-- **Wertungsmodus Fallscheiben** (PR #60, `scoringMode: 'plates'`): Runden × Fallscheiben je Runde (je 1–20), je Scheibe ein Feld: `S` = getroffen (1 Treffer), `M` = Fehler (0, **ohne Abzug**) – wie IPSC-Stahlziele.
-  - Stammdaten: Wertung „Fallscheiben“ (4. Button) + Zielscheiben-Icon „Fallscheibe“ (`targetType: 'plate'`, Platte auf Steher); Icon folgt beim Wechsel der Wertung; Sortieren für Fallscheiben standardmäßig aus.
-  - Standard-Wertungsmodus `sp_plates` „Fallscheiben“ nur für neue Installationen (bestehende: selbst anlegen).
-  - Setup: kein Höchstwert, Label „Scheiben / Runde“, Distanz bleibt; Tastenfeld S/M; Tastatur S/T/1 = Treffer, M/F/0 = Fehler.
-  - Grafik: Gesamttreffer „16 / 20“, Scheiben gesamt, Fehler, Trefferquote %; Zeilen „4 TREFFER“; Wasserzeichen Fallscheibe.
-  - Tagebuch-Karte: Ergebnis + Trefferquote; Ansicht: Ergebnis „x / y Treffer“, Fehler, Trefferquote, Ø je Runde; Filter Tagebuch/Analyse „Fallscheiben“; CSV `Modus = plates`, `Hoechstwert` leer; Siegerehrung „48 / 50 Treffer“.
-- Davor (stabil): Nachweis-Zusammenfassung (PR #59), einheitliche Tagebuch-Karten, Hit Factor von Hand, Siegerehrung-Höchstwert, Scheibenarten Präzision/Duell/LP, Arten DryFire/Weiterbildung/Siegerehrung.
-- Verifiziert: Lint, 278 Unit-Tests, 82 E2E-Tests (Desktop + Pixel 7; 6 übersprungen) lokal grün; Screenshot Tastenfeld Ringwertung mit N/A (Pixel 7) geprüft.
+- **Nachweis-Terminzählung** (neu, `recordTerminKey`/`countTermine` in `core/record.js`): mehrere Aktivitäten am selben Tag = ein Termin, außer andere Art, beim Bewerb/Weiterbildung anderer Name (ohne Groß-/Kleinschreibung), bei Training/DryFire andere Waffe (ohne Waffenname: Waffenart `weaponIcon`). Gleiche Waffe mit anderer Distanz/Disziplin zählt nicht extra.
+  - Gilt für Summe, Arten-Aufschlüsselung, Monatsband, Waffenübersicht (Termine je Waffe), Modal-Zähler, Nachweis-Seite und Startseite („x Termine in 12 Mon.“); Schuss weiter Summe aller Aktivitäten.
+  - Liste: Nr. = Termin-Nummer; weitere Aktivitäten desselben Termins tragen dieselbe Nummer grau (`.tn-repeat`); Siegerehrung „–“.
+  - Hinweis im Nachweis-Dialog (Art) ergänzt; Arten-Chips zählen weiterhin Einträge.
+  - Text „Ergebnisse dienen nur der Information.“ unter dem Nachweis entfernt (`.tn-note` gelöscht).
+- Davor (stabil): N/A bei Zielscheiben (PR #61), Wertungsmodus Fallscheiben (PR #60), Nachweis-Zusammenfassung (PR #59), einheitliche Tagebuch-Karten, Hit Factor von Hand, Siegerehrung-Höchstwert, Scheibenarten Präzision/Duell/LP, Arten DryFire/Weiterbildung/Siegerehrung.
+- Verifiziert: Lint, 279 Unit-Tests, 82 E2E-Tests (Desktop + Pixel 7; 6 übersprungen) lokal grün.
 
 ## Relevante Dateien
-- `src/js/core/constants.js`: `SCORING_MODES`, `PLATE_HIT/PLATE_MISS/PLATE_POINTS`.
-- `src/js/core/scoring.js`: `getRingTokens` + `N/A`, `getTileStyle` (Ringe: N/A-Stil); `normalizeScoringMode`, `isPlates`, `isRingMode`, `PLATE_TOKENS`; Einheit „Treffer“, `describeScoring`/`describeFormatLong`.
-- `src/js/core/stats.js`: N/A senkt Maximum in Ringen + IPSC (`shotSlots`), `ringSortWeight` N/A = 0,5; Wert S=1/M=0, `maxPerShot` 1, `misses` auch bei Fallscheiben.
-- `src/js/core/model.js`: `defaultTargetType`, `TARGET_TYPES` + `plate`; `core/masterdata.js`: Profil-Modus `plates`, `TARGET_TYPES` + Fallscheibe, `DEFAULT_SCORING_PROFILES` + `sp_plates`.
-- `src/js/core/canvas/header.js` (Spalten Fallscheiben), `canvas/icons.js` (`drawPlateShape`), `core/entry.js`, `core/format.js` (`formatPercent`), `core/backup.js`.
-- UI: `ui/hits.js`, `ui/discipline.js`, `ui/events.js`, `ui/master/profiles.js`, `ui/preview.js`, `ui/entryView.js`, `ui/editor.js`; Views `master.html`, `editor.html` (`shotsPerRoundLabel`), `logbook.html`, `stats.html`.
-- UI N/A: `ui/hits.js` (Taste), `ui/events.js` (Taste N), `ui/discipline.js` (Hinweis).
-- Tests: `tests/stats.test.js`/`scoring.test.js` (N/A Ringe), `e2e/session.spec.js` (N/A Zielscheibe), `tests/plates.test.js`, `e2e/plates.spec.js`.
+- `src/js/core/record.js`: `recordTerminKey`, `countTermine`, `buildMonthStrip`/`summarizeRecentRecord`/`buildRecordData` (Zeilen mit `terminKey`, `nr`, `repeat`), `listTable` (Nr.-Spalte), `buildRecordHtml` (ohne Hinweistext).
+- `src/styles.css`: `.tn-repeat` statt `.tn-note`; `src/views/dialogs.html`: Hinweis zur Terminzählung.
+- Tests: `tests/record.test.js` („mehrere Aktivitäten am selben Tag …“), `e2e/record.spec.js` (2 Trainings gleicher Tag/Waffe = 1 Termin).
+- Fallscheiben/N/A: `core/scoring.js`, `core/stats.js`, `core/constants.js`, `core/masterdata.js`, `ui/hits.js`, `ui/events.js`, `ui/discipline.js`; Tests `tests/plates.test.js`, `e2e/plates.spec.js`, `e2e/session.spec.js`.
 
 ## Entscheidungen & verworfene Ansätze
+- Termin-Schlüssel = Datum + Art + (Bewerb/Weiterbildung: Name | Training/DryFire: Waffenname, sonst Waffenart) (Nutzerwunsch). Bewerb mit gleichem Namen, aber anderer Waffe = ein Termin. „Art“ beim Training als Art der Aktivität bzw. Waffenart gedeutet.
+- Folgeaktivitäten eines Termins zeigen die Termin-Nummer grau statt leer (auch nicht benachbarte Zeilen eindeutig zuordenbar).
 - N/A bei Ringen nutzt dasselbe Token `'N/A'` (`IPSC_NOT_SCORED`) wie IPSC: kein neues Datenformat, Grafik/Ansicht/CSV ohne Sonderfall.
 - Fallscheiben als eigene Wertungsart statt Ringmodus mit Höchstwert 1 (klare Tasten S/M, Einheit „Treffer“, eigene Kennzahlen).
 - Tokens `S`/`M` und Kachelfarben von IPSC-Stahl übernommen (Nutzerwunsch: „wie Stahlziele bei IPSC“); Fehler ohne Strafpunkte, keine Zeit/kein Hit Factor.
@@ -38,6 +34,7 @@
 - Unverändert offen: Siegerehrung nicht mit Cup-Runden verknüpft; Federal-SV Art.-Nr. „7141“ prüfen; Import-Duplikate bei Munition unter anderem Namen; 2× „Speichern“ in Android-Chrome; abgelehnter Mehrfach-Download sperrt Tab; Escape schließt Schießstand-Formular nicht; Datumsfelder folgen Systemsprache; „Letzte 12 Monate“ meist 13 angebrochene Monate; E2E ohne Offline, Teilen-Menü, IPSC-Tastenfeld.
 
 ## Nächster Schritt
+- Nutzer: Nachweis mit mehreren Aktivitäten an einem Tag prüfen (Summe, Nr.-Spalte); klären, ob mit „Text entfernen“ evtl. auch „zzgl. x Siegerehrungen (nicht gezählt)“ in der Summenzeile gemeint war.
 - Nutzer: N/A bei einer Zielscheiben-Aktivität auf dem Handy testen.
 - Nutzer: in Stammdaten Wertungsmodus „Fallscheiben“ anlegen, auf dem Handy erfassen und Grafik prüfen.
 - Optionen: Zeitnahme für Fallscheiben; Analyse-KPIs für Fallscheiben als Trefferquote; „1.200“ als Tausenderpunkt erkennen.
