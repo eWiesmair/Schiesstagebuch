@@ -1,44 +1,43 @@
 # HANDOFF
-- **Datum:** 2026-12-08 | **Branch/Tag:** `main` nach Merge PR #48 (Branch `ccr-fdd8e8f2-otfye9`) | **Status:** `stabil`
+- **Datum:** 2026-12-08 | **Branch/Tag:** `ccr-7f728914-kc01io` (PR #45, inkl. `main` nach PR #48) | **Status:** `stabil` (lokal alle Tests grün; Merge nach grüner CI)
 
 ## Aktueller Stand
-- **HANDOFF-Regel geändert** (PR #48, nur `CLAUDE.md`): `HANDOFF.md` wird in jedem PR als letzter Commit aktualisiert (nach Merge von `main` in den Branch); Befehl „Update HANDOFF.md“ gilt zusätzlich; reine Fragen ohne Code-Änderung → kein Update.
-- **Über die App** (PR #46):
-  - Karte `#aboutCard` unter „Daten“; Startseite unten Link „Über die App · Stand TT.MM.JJJJ“ (bei Update: „Update verfügbar“), springt zur Karte.
-  - Zeigt Version (12-stellige Inhalts-Prüfsumme), Stand (Commit-Datum), Änderung (Kurz-Commit + PR, verlinkt), Update-Status, Datenformat (Einträge v4 · Backup v1 · Datenbank v1), Umgebung (Browser · installiert/Browser/lokale Datei · offline bereit).
-  - „Nach Update suchen“: vergleicht mit veröffentlichter `version.json`. Webseite: automatisch bei Start/Rückkehr, max. alle 30 Min., Hinweis `#updateBanner` mit „Neu laden“/„Später“. Lokale Datei: nur auf Knopfdruck gegen `https://ewiesmair.github.io/Schiesstagebuch/version.json`, Button „Webseite öffnen“ + Hinweis zum Ersetzen der Datei.
-  - „Infos kopieren“: Text für Fehlermeldungen (Clipboard-API, Ersatz `execCommand`); lokaler Dateipfad wird nicht kopiert.
-  - JSON-Backup enthält `appVersion`, `appBuildDate`. PNG-Dialog zeigt Version weiterhin (`#pngAppVersion`, per JS gefüllt).
-- Davor (stabil): Rückweg Editor ↔ Ansicht (PR #43), Backup-Erinnerung nach Import (PR #42), Waffensortierung Nachweis (PR #40), Stammdaten über IDs (PR #38).
-- Verifiziert: lokal Lint, 210 Unit-Tests, 58 E2E-Tests (Desktop + Pixel 7) auf Stand `main` nach PR #46 (erneut geprüft in PR #48); CI auf PR #46 grün; Screenshots Karte/Startseite/Hinweis (Pixel 7) geprüft.
+- **Bereich „Daten“ heißt „Backup“** (PR #45): Kachel, Seitentitel (`VIEW_TITLES.backup`), Hinweistexte, README, `docs/Speicherkonzept.md`.
+- **Backup-Ansicht klappbar wie Stammdaten** (PR #45): Bereiche `backupJson` (JSON-Backup & Import + „Nach dem Speichern“), `backupSync` (Direkt-Sync), `backupDb` (Zähler, Speicherort, Schutz), `backupCsv`, `backupReset`, `aboutCard` (Über die App). Standard zugeklappt, nicht persistiert; Kopf mit Kurzinfo („⚠ Backup fällig“/„Zuletzt TT.MM.JJJJ“, „Verknüpft“/„Zugriff nötig“/„⚠ Fehler“/„Nicht verfügbar“, „N Einträge“; Über-die-App: Update-Badge). Link „Über die App“ auf der Startseite klappt `aboutCard` auf.
+- **Direkt-Sync überarbeitet** (PR #45):
+  - Ursache „am Handy geht Direkt-Sync nicht“: Handle lag nur im Arbeitsspeicher → nach jedem Schließen/Neuladen weg, Schreibfehler still verschluckt.
+  - Handle (`FileSystemFileHandle`) in IndexedDB-Meta `backupFileHandle`, Status `backupFileSync` `{ at, error }`; beim Start `restoreLinkedBackupFile()` mit `queryPermission`.
+  - Freigabe nach Neustart fehlt → Knopf „Zugriff erneut erlauben“ (`requestPermission`, braucht Klick). Anzeige „Zuletzt geschrieben“, Fehlertext, „Verknüpfung lösen“.
+  - Ohne `showSaveFilePicker` (iPhone, Firefox): Hinweis statt verstecktem Bereich. Nach-dem-Speichern-Dialog/Toast meldet fehlgeschlagenes Schreiben.
+  - Absturzschutz: localStorage-Markierung `schiesstagebuch_fsHandleRestorePending` vor dem Lesen des Handles; steht sie beim Start noch → Handle ungelesen löschen + Hinweis.
+- Davor (stabil): Über die App (PR #46), HANDOFF-Regel (PR #48), Rückweg Editor ↔ Ansicht (PR #43), Backup-Erinnerung nach Import (PR #42), Stammdaten über IDs (PR #38).
+- Verifiziert lokal: Lint, 210 Unit-Tests, 70 E2E-Tests (Desktop + Pixel 7); Screenshots Backup-Ansicht (Pixel 7) geprüft. CI auf PR-#45-Stand vor HANDOFF-Commit grün.
 
 ## Relevante Dateien
-- `CLAUDE.md`: Handoff-Protokoll (automatisches Update je PR), Git-/PR-Regeln.
-- `scripts/build.mjs`: `BUILD_MARKERS`, `readGitInfo()` (git log -1: Commit, Datum, PR aus „Merge pull request #N“), `buildAll(gitInfo)` → `{ version, html, sw, versionJson }`; schreibt `dist/version.json`.
-- `src/index.html`: `<meta name="app-build" data-version/commit/date/pr>`, `#updateBanner`.
-- `src/js/core/appinfo.js` (neu): `normalizeBuildInfo`, `describeBuild`, `getUpdateUrl`, `compareBuilds` (current/update/ahead/unknown), `describeEnvironment`, `buildAppInfoText`, `REPO_URL`, `PAGES_URL`.
-- `src/js/ui/about.js` (neu): `initAppInfo`, `checkForUpdate({ silent })`, `applyUpdate`, `copyAppInfo`, `renderAboutCard`, `renderUpdateBanner`.
-- `src/sw.template.js`: `version.json` am Cache vorbei. `src/js/store.js`: `buildInfo`, `update`, `updateDismissedVersion`.
-- `src/views/backup.html` (`#aboutCard`), `home.html` (`#homeAboutLink`), `dialogs.html` (`#pngAppVersion`); `ui/backup.js`, `ui/events.js`, `main.js`, `core/backup.js`; `README.md` (Abschnitt Offline, Struktur).
-- Tests: `tests/appinfo.test.js` (neu), `tests/build.test.js`, `tests/backup.test.js`, `e2e/about.spec.js` (neu; lokale Datei mit `page.route`, Webseite über Node-HTTP-Server im Test).
+- `src/js/ui/collapsible.js` (neu): `setSectionOpen`, `isSectionOpen`, `setSectionSummary(id, text, tone)`, `bindCollapsibleSections(root)`; `ui/master/common.js` nutzt es (alte Namen als Aliase).
+- `src/views/backup.html`: neue Bereichsstruktur (Klassen `master-toggle`/`master-body`/`master-summary`).
+- `src/js/ui/backup.js`: `renderBackupView` (Kurzinfos), `renderFileSyncStatus`, `restoreLinkedBackupFile`, `linkLocalBackupFile`, `resumeLinkedBackupFile`, `unlinkBackupFile`, `writeBackupToLinkedFile(silent)`, `describeFileError`.
+- `src/js/core/db.js`: `dbDeleteMeta` (neu). `src/js/store.js`: `backupFilePermission`, `backupFileSync`.
+- `src/js/ui/sessions.js` / `ui/storage.js`: `openAfterSaveSheet(fileSync)` mit `'written' | 'failed' | null`.
+- `src/js/main.js`: `restoreLinkedBackupFile()` nach `requestPersistentStorage()`. `ui/events.js`: Klapp-Bindung, Sync-Knöpfe, About-Link öffnet Bereich.
+- Tests: `e2e/backup.spec.js` (Bereiche, Sync über Neustart, erneute Freigabe, Absturzschutz, Schreibfehler, keine Unterstützung), `e2e/about.spec.js` (JSON-Bereich aufklappen).
 
 ## Entscheidungen & verworfene Ansätze
-- Version bleibt Inhalts-Prüfsumme; Commit/Datum/PR werden erst nach der Prüfsumme eingesetzt → reine Doku-Commits (z. B. HANDOFF) ändern die Version nicht. Update-Vergleich über Version, Richtung (`ahead`) über Datum.
-- Keine manuelle SemVer-Nummer (Pflege je PR); kein Changelog „Was ist neu“ (Pflegeaufwand) – bei Bedarf nachrüsten.
-- Update-Prüfung per `version.json` statt Service-Worker-Events: funktioniert auch für die lokale Datei (GitHub Pages erlaubt CORS).
-- Lokale Datei prüft nicht automatisch (lädt ohne Knopfdruck nichts aus dem Internet).
-- Karte unter „Daten“ statt eigener Kachel (selten gebraucht).
-- `HANDOFF.md` im selben PR wie die Änderung aktualisieren statt separater Doku-PRs (wie #44/#47): HANDOFF hinkte sonst hinterher. Update erst nach Merge von `main` schreiben, sonst Konflikte bei parallelen Sessions (Datei wird komplett überschrieben).
-- Bisherige gelten: Druck über Browser-Druckdialog; `dist/` nicht committen; je Thema ein PR, Merge-Commit, kein Auto-Merge; Merge nur bei grüner CI ohne Konflikte.
+- Alle Backup-Bereiche starten zugeklappt (Konsistenz mit Stammdaten); „JSON-Backup speichern“ dadurch einen Tipp weiter.
+- Sync-E2E über OPFS-Datei auf umgeleiteter `https://app.test` (OPFS braucht sicheren Ursprung, nicht `file://`), Service Worker dort blockiert.
+- **Befund CI:** Chromium 153 (CI, Headless Shell und volles Chromium) beendet die Seite beim **Lesen** eines in IndexedDB gespeicherten FileSystemHandle (OPFS); Speichern/Neuladen allein ok; Chromium 158 lokal ok. Daher lesen die Tests das Handle nicht: Stub für `IDBObjectStore.get('backupFileHandle')` liefert frisches Handle, nur wenn der Schlüssel existiert (`getKey`). Nutzer-Entscheidung: Persistenz behalten, Tests so anpassen.
+- Verworfen: SW als Absturzursache (widerlegt); Persistenz weglassen (Handy-Fix fehlte).
+- Bisherige gelten: Druck über Browser-Druckdialog; `dist/` nicht committen; je Thema ein PR, Merge-Commit, kein Auto-Merge; Merge nur bei grüner CI ohne Konflikte; HANDOFF als letzter PR-Commit nach Merge von `main`.
 
 ## Offene Punkte & bekannte Bugs
-- „Über die App“ auf echten Geräten unverifiziert (iPhone-Standalone-Erkennung, Zwischenablage auf iOS, CORS-Abruf aus lokaler Datei gegen echte GitHub-Seite).
+- Direkt-Sync auf echtem Android unverifiziert (Chrome-Version, Cloud-Anbieter wie Google Drive über Android-Speicherzugriff, Verhalten nach Neustart). Ob echte Dialog-Handles in Chrome 153 beim Lesen abstürzen, ungeklärt (Absturzschutz greift dann).
+- „Über die App“ auf echten Geräten unverifiziert (iPhone-Standalone, Zwischenablage iOS, CORS aus lokaler Datei).
 - Live-Seite aus Cloud-Umgebung nicht erreichbar (Proxy 403) – Deploy nur über Actions-Status bestätigt.
-- Rückweg Editor ↔ Ansicht (PR #43) und Fix PR #42 beim Nutzer auf dem Gerät unverifiziert.
 - Behördenkontakte (`authorityLog`) übernehmen `updatedAt` aus Import ungeprüft; nicht druckbar/exportierbar.
 - Vor PR #38 umbenannte Stammdaten bleiben unverknüpft (Sammel-Zuordnung offen); Import: umbenannter Datensatz gleicher ID wird nicht übernommen.
-- Unverändert offen: 2× „Speichern“ in Android-Chrome; abgelehnter Mehrfach-Download sperrt Tab; Großansicht kurz `data:`; Kaliber im Waffennamen getrennt in Analyse; Escape schließt Schießstand-Formular nicht; Datumsfelder folgen Systemsprache; „Letzte 12 Monate“ meist 13 angebrochene Monate; E2E ohne Offline, Direkt-Sync, Teilen-Menü, IPSC-Tastenfeld.
+- Unverändert offen: 2× „Speichern“ in Android-Chrome; abgelehnter Mehrfach-Download sperrt Tab; Großansicht kurz `data:`; Kaliber im Waffennamen getrennt in Analyse; Escape schließt Schießstand-Formular nicht; Datumsfelder folgen Systemsprache; „Letzte 12 Monate“ meist 13 angebrochene Monate; E2E ohne Offline, Teilen-Menü, IPSC-Tastenfeld.
 
 ## Nächster Schritt
-- Nutzer-Rückmeldung: „Über die App“ auf Handy und lokaler Datei (Stand, Update-Prüfung, Infos kopieren), dazu PR #42/#43.
-- Danach: Sammel-Zuordnung unverknüpfter Namen (falls gewünscht), dann Behördenkontakte als Anhang im Trainingsnachweis drucken.
+- Nutzer-Rückmeldung Direkt-Sync am Handy: verknüpfen → App schließen → Training speichern → „Zuletzt geschrieben“ prüfen; bei Fehler Text, Gerät, Chrome-Version, Speicherort erfragen.
+- Option (nicht umgesetzt): „JSON-Backup speichern“ am Handy direkt über Teilen-Menü (`shareOrDownloadBackup`) statt Download.
+- Danach: Sammel-Zuordnung unverknüpfter Namen (falls gewünscht), Behördenkontakte als Anhang im Trainingsnachweis.
