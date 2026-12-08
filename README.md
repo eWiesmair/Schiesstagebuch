@@ -13,7 +13,7 @@ Android: *Chrome-Menü → App installieren*. Danach startet sie vom Home-Bildsc
 Oder als einzelne Datei: <https://ewiesmair.github.io/Schiesstagebuch/Schiesstagebuch.html> öffnen und im Browser
 speichern (*Seite speichern unter*). Die gespeicherte Datei läuft ohne Installation, Server und **Internetverbindung**,
 z. B. direkt vom Handy-Speicher. Für die installierte App ist sie **nicht** nötig.
-Alle Daten bleiben lokal im Browser (IndexedDB). Über **Daten → JSON-Backup** lassen sie sich
+Alle Daten bleiben lokal im Browser (IndexedDB). Über **Backup → JSON-Backup** lassen sie sich
 sichern und auf ein anderes Gerät übertragen.
 
 **Achtung:** GitHub-Seite und lokale Datei haben **getrennte** Datenbanken (ebenso jeder Browser).
@@ -22,7 +22,7 @@ Details und geplante Verbesserungen: [docs/Speicherkonzept.md](docs/Speicherkonz
 ## Funktionen
 
 Beim Start erscheint ein **Home-Screen**: oben groß **Erfassen** und **Tagebuch**, darunter kompakt
-**Stammdaten**, **Analyse** und **Daten**. Eine Navigationsleiste gibt es nicht – das Logo links oben
+**Stammdaten**, **Analyse** und **Backup**. Eine Navigationsleiste gibt es nicht – das Logo links oben
 führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
 
 - **Erfassen** – Training oder Bewerb erfassen (Tabs *Treffer* und *Setup*). Vom Home-Screen startet immer eine
@@ -70,8 +70,10 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
   Antrag/Meldung, Sonstiges), Behörde/Stelle (mit Vorschlägen), Anlass, Sachbearbeiter/Kontrollorgan, Geschäftszahl,
   Ergebnis (ohne/mit Beanstandung, offen), Frist/Wiedervorlage und Notiz; fällige Fristen werden hervorgehoben
   (auch auf der Startseite). Im JSON-Backup enthalten; der Import ergänzt neue und ersetzt nur neuere Stände.
-- **Daten** – JSON-Backup (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau, CSV-Export,
-  Backup-Erinnerung, Speicherort-/Schutzanzeige, optionale Direkt-Synchronisierung (Desktop)
+- **Backup** – JSON-Backup (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau, CSV-Export,
+  Backup-Erinnerung, Speicherort-/Schutzanzeige, optionale Direkt-Synchronisierung in eine verknüpfte Datei
+  (Chrome/Edge; Verknüpfung bleibt über Neustarts erhalten, danach ggf. „Zugriff erneut erlauben“). Alle Bereiche
+  auf- und zuklappbar (Standard: zu, Kopf zeigt Kurzinfo)
 
 ## Offline & Abhängigkeiten
 
@@ -137,7 +139,7 @@ src/
       canvas/         shapes (Hintergrund, Rundrechteck), icons (Waffen/Zielscheiben), header (Kopf + Kennzahlen),
                       grid (Treffer-Raster), report (Bewerbsbericht)
       db.js           IndexedDB
-    ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Daten
+    ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Backup
       master.js       Stammdaten-Ansicht (Einstieg)
       master/         common (Listenzeile, Speichern), weapons, ranges, profiles; Munition in ui/ammo.js
 scripts/build.mjs     baut dist/: bündelt die App in eine Datei (esbuild + Tailwind CLI + Base64-Schriften), sw.js, public/

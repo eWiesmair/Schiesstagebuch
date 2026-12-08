@@ -88,10 +88,13 @@ export async function saveCurrentSession(asCopy = false) {
       openEntryView(payload.id);
     }
 
-    const linkedFileWritten = store.backupFileHandle ? await writeBackupToLinkedFile(true) : false;
+    // Direkt-Sync: 'written' | 'failed' | null (keine Datei verknüpft)
+    const fileSync = store.backupFileHandle ? (await writeBackupToLinkedFile(true) ? 'written' : 'failed') : null;
 
     const message = asCopy ? 'Als neuer Eintrag gespeichert' : 'Im Tagebuch gespeichert';
-    if (!openAfterSaveSheet(linkedFileWritten)) showToast(message);
+    if (!openAfterSaveSheet(fileSync)) {
+      showToast(fileSync === 'failed' ? `${message} – Backup-Datei nicht beschrieben (siehe Backup → Direkt-Sync)` : message);
+    }
   } catch (err) {
     console.error('Fehler beim Speichern:', err);
     showToast(/nicht offen/i.test(String(err && err.message))
