@@ -1,125 +1,163 @@
     <!-- =================================================================== -->
-    <!-- ANSICHT 4: DATENBANK & BACKUP                                       -->
+    <!-- ANSICHT: BACKUP (Datenbank, JSON-Backup/Import, Direkt-Sync, CSV) -->
     <!-- =================================================================== -->
     <main id="viewBackup" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
 
-      <!-- Speicher-Status & Auto-Sync -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-
-        <!-- Karte 1: Lokale Datenbank (IndexedDB) -->
-        <div class="rounded-2xl bg-tactical-900 border border-white/10 p-5 space-y-4">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <h2 class="text-base font-bold text-white">Lokale Datenbank (IndexedDB)</h2>
-              <p class="text-xs text-slate-400 mt-0.5">Alle Einträge werden dauerhaft strukturiert im Browser gespeichert.</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold shrink-0">Aktiv</span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5 text-xs">
-            <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
-              <div class="text-slate-400">Gespeicherte Trainings</div>
-              <div id="backupCountSessions" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
-            </div>
-            <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
-              <div class="text-slate-400">Gesamtschüsse erfasst</div>
-              <div id="backupCountShots" class="text-xl font-condensed font-bold text-gold-400 mt-0.5">0</div>
-            </div>
-            <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
-              <div class="text-slate-400">Eigene Waffen</div>
-              <div id="backupCountWeapons" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
-            </div>
-            <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
-              <div class="text-slate-400">Munitions-Datensätze</div>
-              <div id="backupCountAmmo" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
-            </div>
-            <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
-              <div class="text-slate-400">Schießstände</div>
-              <div id="backupCountRanges" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
-            </div>
-            <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
-              <div class="text-slate-400">Letztes JSON-Backup</div>
-              <div id="backupLastExport" class="text-sm font-semibold text-slate-200 mt-1">Noch keines</div>
-            </div>
-          </div>
-
-          <!-- Speicherort & Schutz -->
-          <div class="p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-2.5 text-xs">
-            <div class="flex items-start justify-between gap-3">
-              <span class="text-slate-400">Speicherort</span>
-              <span id="storageLocation" class="font-semibold text-slate-100 text-right">–</span>
-            </div>
-            <p id="storageLocationDetail" class="text-[11px] text-slate-500 -mt-1"></p>
-            <div class="flex items-center justify-between gap-3">
-              <span class="text-slate-400">Vor automatischem Löschen geschützt</span>
-              <span id="storagePersisted" class="font-semibold text-slate-300">–</span>
-            </div>
-            <p id="storagePersistHint" class="hidden text-[11px] text-amber-300"></p>
-            <div class="flex items-center justify-between gap-3">
-              <span class="text-slate-400">Belegter Speicher</span>
-              <span id="storageUsage" class="font-semibold text-slate-300">–</span>
-            </div>
-          </div>
-
-          <!-- Direkte Datei-Synchronisierung (Desktop Chrome/Edge File System Access API) -->
-          <div id="fsSyncCard" class="p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-gold-400 uppercase tracking-wider">Lokale Backup-Datei (Direkt-Sync)</span>
-              <span id="fsSyncBadge" class="text-[11px] text-slate-400">Nicht verknüpft</span>
-            </div>
-            <p class="text-xs text-slate-400">Verknüpfe eine lokale <code class="text-slate-200">.json</code>-Datei (z. B. in OneDrive/Google Drive/NAS). Änderungen werden auf Wunsch direkt dorthin geschrieben.</p>
-            <div class="flex flex-wrap gap-2">
-              <button id="btnLinkBackupFile" type="button" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-xs font-semibold text-white transition active:scale-95">Backup-Datei verknüpfen / neu anlegen</button>
-              <button id="btnSyncNowFile" type="button" class="hidden px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/35 text-xs font-semibold text-emerald-300 transition active:scale-95">Jetzt in Datei schreiben</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Karte 2: Export & Import -->
-        <div class="rounded-2xl bg-tactical-900 border border-white/10 p-5 space-y-4">
-          <div>
-            <h2 class="text-base font-bold text-white">Backup, Import & Export</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Sichere dein Tagebuch regelmäßig oder übertrage es zwischen Smartphone und PC.</p>
-          </div>
-
-          <!-- Nach dem Speichern -->
-          <label class="flex items-center justify-between gap-3 cursor-pointer select-none p-3 rounded-xl bg-tactical-950 border border-white/10">
-            <div>
-              <div class="text-sm font-semibold text-slate-100">Nach dem Speichern Backup & PNG anbieten</div>
-              <div class="text-[11px] text-slate-400">Zeigt nach „Aktivität speichern“ Knöpfe zum Sichern (Teilen-Menü: iCloud, Google Drive, Mail …) und zum Erstellen des PNG</div>
-            </div>
-            <div class="relative shrink-0">
-                <input id="toggleAfterSaveOffer" type="checkbox" class="sr-only peer" />
-                <div class="w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></div>
-                <div class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></div>
+        <!-- JSON-Backup & Import -->
+        <section id="backupJson" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
+          <h2>
+            <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupJsonBody">
+              <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <span class="min-w-0 flex-1 truncate">JSON-Backup & Import</span>
+              <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+            </button>
+          </h2>
+          <div id="backupJsonBody" class="master-body hidden space-y-3.5">
+            <p class="text-[11px] text-slate-400">Sichere dein Tagebuch regelmäßig oder übertrage es zwischen Smartphone und PC.</p>
+            <!-- Nach dem Speichern -->
+            <label class="flex items-center justify-between gap-3 cursor-pointer select-none p-3 rounded-xl bg-tactical-950 border border-white/10">
+              <div>
+                <div class="text-sm font-semibold text-slate-100">Nach dem Speichern Backup & PNG anbieten</div>
+                <div class="text-[11px] text-slate-400">Zeigt nach „Aktivität speichern“ Knöpfe zum Sichern (Teilen-Menü: iCloud, Google Drive, Mail …) und zum Erstellen des PNG</div>
               </div>
-          </label>
+              <div class="relative shrink-0">
+                  <input id="toggleAfterSaveOffer" type="checkbox" class="sr-only peer" />
+                  <div class="w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></div>
+                  <div class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></div>
+                </div>
+            </label>
 
-          <!-- JSON Export / Import -->
-          <div class="space-y-2">
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Vollständiges Tagebuch (JSON)</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button id="btnExportJson" type="button" class="py-2.5 px-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                <span>JSON-Backup speichern</span>
-              </button>
+            <!-- JSON Export / Import -->
+            <div class="space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Vollständiges Tagebuch (JSON)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button id="btnExportJson" type="button" class="py-2.5 px-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>JSON-Backup speichern</span>
+                </button>
 
-              <label class="py-2.5 px-3.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition active:scale-95">
-                <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                <span>JSON importieren</span>
-                <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
-              </label>
+                <label class="py-2.5 px-3.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition active:scale-95">
+                  <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>JSON importieren</span>
+                  <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+                </label>
+              </div>
+              <p class="text-[11px] text-slate-400">Der Import führt zusammen: neue Einträge werden ergänzt, vorhandene nur durch neuere Stände ersetzt – nichts wird gelöscht. Vorher siehst du eine Vorschau.</p>
             </div>
-            <p class="text-[11px] text-slate-400">Der Import führt zusammen: neue Einträge werden ergänzt, vorhandene nur durch neuere Stände ersetzt – nichts wird gelöscht. Vorher siehst du eine Vorschau.</p>
-          </div>
 
-          <!-- CSV Export -->
-          <div class="pt-3 border-t border-white/10 space-y-2">
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Tabellen-Export (Excel / Auswertung)</div>
+          </div>
+        </section>
+
+        <!-- Direkt-Sync: verknüpfte Backup-Datei (File System Access API) -->
+        <section id="backupSync" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
+          <h2>
+            <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupSyncBody">
+              <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <span class="min-w-0 flex-1 truncate">Direkt-Sync (Backup-Datei)</span>
+              <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+            </button>
+          </h2>
+          <div id="backupSyncBody" class="master-body hidden space-y-3">
+            <p class="text-xs text-slate-400">Verknüpfe eine lokale <code class="text-slate-200">.json</code>-Datei (z. B. in OneDrive/Google Drive/NAS). Nach jedem Speichern wird das Backup automatisch dorthin geschrieben.</p>
+            <p id="fsSyncUnsupported" class="hidden text-xs text-amber-300">In diesem Browser nicht verfügbar (z. B. iPhone/iPad, Firefox). Nutze stattdessen „JSON-Backup speichern“ oder nach dem Speichern „Backup sichern“ (Teilen-Menü: Google Drive, iCloud, Mail …).</p>
+            <div id="fsSyncPanel" class="space-y-2.5">
+              <div class="p-3 rounded-xl bg-tactical-950 border border-white/10 space-y-1.5 text-xs">
+                <div class="flex items-start justify-between gap-3">
+                  <span class="text-slate-400">Datei</span>
+                  <span id="fsSyncBadge" class="text-right font-semibold text-slate-300 break-all">Nicht verknüpft</span>
+                </div>
+                <div class="flex items-start justify-between gap-3">
+                  <span class="text-slate-400">Zuletzt geschrieben</span>
+                  <span id="fsSyncLast" class="text-right font-semibold text-slate-300">–</span>
+                </div>
+                <p id="fsSyncError" class="hidden text-[11px] text-red-300 break-words"></p>
+              </div>
+              <p id="fsSyncMobileHint" class="hidden text-[11px] text-amber-300">Handy: Nach einem Neustart der App fragt der Browser ggf. erneut nach Zugriff („Zugriff erneut erlauben“). In Cloud-Apps (z. B. Google Drive) klappt direktes Schreiben teils nicht – „Zuletzt geschrieben“ prüfen, im Zweifel „JSON-Backup speichern“.</p>
+              <div class="flex flex-wrap gap-2">
+                <button id="btnLinkBackupFile" type="button" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-xs font-semibold text-white transition active:scale-95">Backup-Datei verknüpfen / neu anlegen</button>
+                <button id="btnResumeSyncFile" type="button" class="hidden px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs font-semibold text-amber-300 transition active:scale-95">Zugriff erneut erlauben</button>
+                <button id="btnSyncNowFile" type="button" class="hidden px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/35 text-xs font-semibold text-emerald-300 transition active:scale-95">Jetzt in Datei schreiben</button>
+                <button id="btnUnlinkBackupFile" type="button" class="hidden px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-xs font-semibold text-slate-300 transition active:scale-95">Verknüpfung lösen</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Lokale Datenbank: Umfang, Speicherort, Schutz -->
+        <section id="backupDb" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
+          <h2>
+            <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupDbBody">
+              <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <span class="min-w-0 flex-1 truncate">Lokale Datenbank</span>
+              <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+            </button>
+          </h2>
+          <div id="backupDbBody" class="master-body hidden space-y-3.5">
+            <p class="text-[11px] text-slate-400">Alle Einträge werden dauerhaft im Browser gespeichert (IndexedDB).</p>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
+                <div class="text-slate-400">Gespeicherte Trainings</div>
+                <div id="backupCountSessions" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
+              </div>
+              <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
+                <div class="text-slate-400">Gesamtschüsse erfasst</div>
+                <div id="backupCountShots" class="text-xl font-condensed font-bold text-gold-400 mt-0.5">0</div>
+              </div>
+              <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
+                <div class="text-slate-400">Eigene Waffen</div>
+                <div id="backupCountWeapons" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
+              </div>
+              <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
+                <div class="text-slate-400">Munitions-Datensätze</div>
+                <div id="backupCountAmmo" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
+              </div>
+              <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
+                <div class="text-slate-400">Schießstände</div>
+                <div id="backupCountRanges" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
+              </div>
+              <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
+                <div class="text-slate-400">Letztes JSON-Backup</div>
+                <div id="backupLastExport" class="text-sm font-semibold text-slate-200 mt-1">Noch keines</div>
+              </div>
+            </div>
+
+            <!-- Speicherort & Schutz -->
+            <div class="p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-2.5 text-xs">
+              <div class="flex items-start justify-between gap-3">
+                <span class="text-slate-400">Speicherort</span>
+                <span id="storageLocation" class="font-semibold text-slate-100 text-right">–</span>
+              </div>
+              <p id="storageLocationDetail" class="text-[11px] text-slate-500 -mt-1"></p>
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-slate-400">Vor automatischem Löschen geschützt</span>
+                <span id="storagePersisted" class="font-semibold text-slate-300">–</span>
+              </div>
+              <p id="storagePersistHint" class="hidden text-[11px] text-amber-300"></p>
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-slate-400">Belegter Speicher</span>
+                <span id="storageUsage" class="font-semibold text-slate-300">–</span>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Tabellen-Export -->
+        <section id="backupCsv" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
+          <h2>
+            <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupCsvBody">
+              <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <span class="min-w-0 flex-1 truncate">Tabellen-Export (CSV)</span>
+              <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+            </button>
+          </h2>
+          <div id="backupCsvBody" class="master-body hidden space-y-2">
+            <p class="text-[11px] text-slate-400">Für Excel oder eigene Auswertungen.</p>
             <button id="btnExportCsv" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95">
               <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -129,23 +167,39 @@
               <span>Alle Trainings als CSV exportieren</span>
             </button>
           </div>
+        </section>
 
-          <!-- Reset -->
-          <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-end gap-2">
-            <button id="btnWipeDatabase" type="button" class="px-3 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs font-semibold text-red-300 transition active:scale-95">Gesamtes Tagebuch leeren</button>
+        <!-- Zurücksetzen -->
+        <section id="backupReset" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
+          <h2>
+            <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupResetBody">
+              <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <span class="min-w-0 flex-1 truncate">Tagebuch leeren</span>
+              <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+            </button>
+          </h2>
+          <div id="backupResetBody" class="master-body hidden space-y-2">
+            <p class="text-[11px] text-slate-400">Löscht alle Trainings aus der lokalen Datenbank. Stammdaten bleiben erhalten. Vorher ein JSON-Backup sichern.</p>
+            <div class="flex justify-end">
+  <button id="btnWipeDatabase" type="button" class="px-3 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs font-semibold text-red-300 transition active:scale-95">Gesamtes Tagebuch leeren</button>
+            </div>
           </div>
-        </div>
+        </section>
       </div>
 
       <!-- Über die App: Version, Stand, Update-Prüfung -->
-      <section id="aboutCard" class="rounded-2xl bg-tactical-900 border border-white/10 p-5 space-y-4 scroll-mt-4">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <h2 class="text-base font-bold text-white">Über die App</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Schießtagebuch &amp; Grafik-Generator – läuft komplett im Browser, Daten bleiben auf diesem Gerät.</p>
-          </div>
+      <section id="aboutCard" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5 scroll-mt-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="min-w-0 flex-1">
+            <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="aboutCardBody">
+              <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <span class="min-w-0 flex-1 truncate">Über die App</span>
+            </button>
+          </h2>
           <span id="aboutUpdateBadge" class="px-2.5 py-1 rounded-lg bg-tactical-800 border border-white/15 text-slate-300 text-xs font-bold shrink-0">Nicht geprüft</span>
         </div>
+        <div id="aboutCardBody" class="master-body hidden space-y-4">
+        <p class="text-xs text-slate-400">Schießtagebuch &amp; Grafik-Generator – läuft komplett im Browser, Daten bleiben auf diesem Gerät.</p>
 
         <div class="p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-2 text-xs">
           <div class="flex items-start justify-between gap-3">
@@ -181,5 +235,6 @@
         </div>
         <p id="aboutUpdateHint" class="hidden text-[11px] text-slate-400"></p>
         <p class="text-[11px] text-slate-500">Quellcode und Änderungen: <a id="aboutRepoLink" class="text-gold-300 hover:text-white hover:underline" target="_blank" rel="noopener">GitHub</a>. „Infos kopieren“ legt Version, Stand und Umgebung in die Zwischenablage – praktisch für Fehlermeldungen.</p>
+        </div>
       </section>
     </main>

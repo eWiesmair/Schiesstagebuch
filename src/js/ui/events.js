@@ -4,7 +4,10 @@ import { createNewEditorState, getTargetPlan, getTodayIso, normalizeRows } from 
 import { getRingMax, getRoundsCount, getShotsPerRound } from '../core/scoring.js';
 import { store } from '../store.js';
 import { closeAmmoForm, isAmmoFormOpen, selectAmmoById } from './ammo.js';
-import { exportCsv, exportJsonBackup, importJsonBackup, linkLocalBackupFile, writeBackupToLinkedFile } from './backup.js';
+import {
+  exportCsv, exportJsonBackup, importJsonBackup, linkLocalBackupFile, resumeLinkedBackupFile, unlinkBackupFile, writeBackupToLinkedFile
+} from './backup.js';
+import { bindCollapsibleSections, setSectionOpen } from './collapsible.js';
 import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
 import { applyFormat, applyIpscFormat, applyRingMax, setSessionType, updateCompetitionField } from './discipline.js';
 import { byId } from './dom.js';
@@ -30,6 +33,7 @@ export function bindEvents() {
   byId('homeTileEditor').addEventListener('click', openCaptureFromHome);
   byId('homeAboutLink').addEventListener('click', () => {
     switchView('backup');
+    setSectionOpen('aboutCard', true);
     byId('aboutCard').scrollIntoView({ block: 'start' });
   });
   byId('btnHeaderNewSession').addEventListener('click', startNewSession);
@@ -201,7 +205,8 @@ export function bindEvents() {
     });
   });
 
-  // Daten & Backup
+  // Backup
+  bindCollapsibleSections('#viewBackup');
   byId('btnExportJson').addEventListener('click', exportJsonBackup);
   byId('inputImportJson').addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
@@ -211,6 +216,10 @@ export function bindEvents() {
   byId('btnExportCsv').addEventListener('click', exportCsv);
   byId('btnLinkBackupFile').addEventListener('click', linkLocalBackupFile);
   byId('btnSyncNowFile').addEventListener('click', () => writeBackupToLinkedFile(false));
+  byId('btnResumeSyncFile').addEventListener('click', resumeLinkedBackupFile);
+  byId('btnUnlinkBackupFile').addEventListener('click', () => {
+    openConfirm('Verknüpfung lösen?', 'Die Datei bleibt erhalten, wird aber nicht mehr automatisch beschrieben.', unlinkBackupFile);
+  });
   byId('btnWipeDatabase').addEventListener('click', () => {
     openConfirm(
       'Gesamtes Tagebuch löschen?',

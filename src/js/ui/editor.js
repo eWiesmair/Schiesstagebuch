@@ -23,7 +23,7 @@ import { renderProofView } from './proof.js';
 import { renderStatsView } from './statsView.js';
 
 const VIEWS = ['home', 'editor', 'logbook', 'entry', 'master', 'stats', 'proof', 'backup'];
-const VIEW_TITLES = { home: 'Schießtagebuch', editor: 'Erfassen', logbook: 'Tagebuch', entry: 'Eintrag', master: 'Stammdaten', stats: 'Analyse', proof: 'Nachweis', backup: 'Daten' };
+const VIEW_TITLES = { home: 'Schießtagebuch', editor: 'Erfassen', logbook: 'Tagebuch', entry: 'Eintrag', master: 'Stammdaten', stats: 'Analyse', proof: 'Nachweis', backup: 'Backup' };
 export const DEFAULT_DISTANCES = ['10m', '15m', '25m', '50m', '100m', '200m'];
 
 export function switchView(viewName) {

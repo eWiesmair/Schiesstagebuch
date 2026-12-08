@@ -99,11 +99,13 @@ export async function setAfterSaveOffer(enabled) {
   await dbSetMeta('afterSaveOffer', store.afterSaveOffer);
 }
 
-export function openAfterSaveSheet(linkedFileWritten) {
+// fileSync: 'written' | 'failed' | null (keine Backup-Datei verknüpft)
+export function openAfterSaveSheet(fileSync) {
   if (!store.afterSaveOffer) return false;
-  byId('afterSaveText').textContent = linkedFileWritten
-    ? 'In die verknüpfte Backup-Datei geschrieben. PNG erstellen?'
-    : 'Jetzt noch Backup sichern und PNG erstellen?';
+  byId('afterSaveText').textContent = {
+    written: 'In die verknüpfte Backup-Datei geschrieben. PNG erstellen?',
+    failed: 'Backup-Datei konnte nicht beschrieben werden (Details: Backup → Direkt-Sync). Jetzt Backup sichern und PNG erstellen?'
+  }[fileSync] || 'Jetzt noch Backup sichern und PNG erstellen?';
   byId('afterSaveModal').classList.remove('hidden');
   return true;
 }

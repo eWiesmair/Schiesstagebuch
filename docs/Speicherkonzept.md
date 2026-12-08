@@ -45,7 +45,7 @@ Jede Kombination hat ihre **eigene, getrennte Datenbank**:
 **Empfehlung:** Eine **Hauptadresse** festlegen – die GitHub-Seite – und auf dem Handy über
 „Zum Home-Bildschirm“ als App installieren. Die lokale Datei nur als Notfall-/Offline-Kopie verwenden.
 
-> Geplante Hilfe in der App: Im Bereich „Daten“ anzeigen, **wo** die aktuelle Datenbank liegt
+> Geplante Hilfe in der App: Im Bereich „Backup“ anzeigen, **wo** die aktuelle Datenbank liegt
 > („GitHub-Seite“ / „lokale Datei“ + Browser), damit man die Trennung erkennt.
 
 ---
@@ -74,7 +74,7 @@ Jede Kombination hat ihre **eigene, getrennte Datenbank**:
 
 ### Ebene 1 – Primärspeicher absichern
 - Beim Start `navigator.storage.persist()` anfordern → Browser löscht nicht mehr von selbst.
-- Status in „Daten“ anzeigen: **Geschützt** (grün) / **Nicht geschützt** (gelb + Hinweis „Zum Home-Bildschirm hinzufügen“).
+- Status in „Backup“ anzeigen: **Geschützt** (grün) / **Nicht geschützt** (gelb + Hinweis „Zum Home-Bildschirm hinzufügen“).
 - Belegten Speicher anzeigen (`navigator.storage.estimate()`).
 - Verständliche Fehlermeldung, wenn Speichern scheitert (privater Modus, Speicher voll) – mit Angebot, sofort ein Backup zu sichern.
 
@@ -94,7 +94,7 @@ Die Idee, beim Speichern automatisch zu exportieren, ist richtig – die beste U
 | **C) Bei jedem Speichern JSON herunterladen** | alle | ⚠️ nur als bewusst gewählte Option: füllt den Download-Ordner, auf iOS erscheint jedes Mal ein Dialog. |
 | **D) Erinnerung** | alle | ✅ zusätzlich: Hinweis, wenn das letzte Backup > 14 Tage alt ist oder ≥ 5 neue Einträge ungesichert sind. |
 
-**Einstellung „Nach dem Speichern“** (in „Daten“):
+**Einstellung „Nach dem Speichern“** (in „Backup“):
 
 - `Nichts tun`
 - `Backup anbieten` *(Standard am Handy)* – Variante B
@@ -135,7 +135,7 @@ Aufwand und hebt „alles bleibt lokal“ auf – sinnvoll erst, wenn Ebene 1–
 ## 6. Entscheidungen
 
 1. **Hauptadressen:** Android → lokale Datei, iPhone → GitHub-Seite als installierte App (siehe 7).
-2. **Nach dem Speichern:** Backup **und** Grafik anbieten (Standard: an, abschaltbar unter „Daten“).
+2. **Nach dem Speichern:** Backup **und** Grafik anbieten (Standard: an, abschaltbar unter „Backup“).
 3. **Beispieldaten:** komplett entfernt – jeder beginnt mit einem leeren Tagebuch.
 
 ---

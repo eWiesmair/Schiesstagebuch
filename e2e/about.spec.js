@@ -65,6 +65,7 @@ test('Infos kopieren und App-Version im Backup', async ({ page, context }) => {
   expect(text).toContain(`Version: ${info.version}`);
   expect(text).toContain('Adresse: lokale Datei');
 
+  await page.click('#backupJson .master-toggle');
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#btnExportJson')]);
   const backup = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
   expect(backup.appVersion).toBe(info.version);

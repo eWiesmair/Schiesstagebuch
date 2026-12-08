@@ -24,6 +24,7 @@ import { bindProofEvents } from './ui/proof.js';
 import { renderCanvas } from './ui/preview.js';
 import { bindStorageEvents, renderBackupReminder, requestPersistentStorage } from './ui/storage.js';
 import { refreshSessionsFromDb } from './ui/sessions.js';
+import { restoreLinkedBackupFile } from './ui/backup.js';
 
 export async function init() {
   initAppInfo();
@@ -52,6 +53,7 @@ export async function init() {
     store.scoringProfiles = sanitizeScoringProfileList(savedProfiles || DEFAULT_SCORING_PROFILES);
     if (!savedProfiles) await dbSetMeta('scoringProfiles', store.scoringProfiles);
     await requestPersistentStorage();
+    await restoreLinkedBackupFile();
     renderBackupReminder();
   } catch (err) {
     console.error('Datenbank-Initialisierung fehlgeschlagen:', err);

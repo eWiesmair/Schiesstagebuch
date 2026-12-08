@@ -2,6 +2,7 @@
 import { dbSetMeta } from '../../core/db.js';
 import { store } from '../../store.js';
 import { writeBackupToLinkedFile } from '../backup.js';
+import { bindCollapsibleSections, isSectionOpen, setSectionOpen, setSectionSummary } from '../collapsible.js';
 import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 
@@ -92,36 +93,15 @@ export async function persist(key, value) {
   }
 }
 
-// Auf- und zuklappbare Bereiche (Standard: zugeklappt). Der Kopf bleibt sichtbar
-// und zeigt eine Kurzinfo (z. B. Anzahl); Formular und Liste liegen im Körper.
-export function setMasterSectionOpen(sectionId, open) {
-  const section = byId(sectionId);
-  const toggle = section && section.querySelector('.master-toggle');
-  if (!toggle) return;
-  toggle.setAttribute('aria-expanded', String(open));
-  toggle.querySelector('.master-chevron').classList.toggle('rotate-90', open);
-  byId(`${sectionId}Body`).classList.toggle('hidden', !open);
-}
+// Auf- und zuklappbare Bereiche: gemeinsame Umsetzung in ../collapsible.js
+export const setMasterSectionOpen = setSectionOpen;
+export const isMasterSectionOpen = isSectionOpen;
+export const setMasterSummary = (sectionId, text) => setSectionSummary(sectionId, text);
 
 export function expandMasterSection(sectionId) {
-  setMasterSectionOpen(sectionId, true);
-}
-
-export function isMasterSectionOpen(sectionId) {
-  const toggle = byId(sectionId)?.querySelector('.master-toggle');
-  return toggle?.getAttribute('aria-expanded') === 'true';
-}
-
-export function setMasterSummary(sectionId, text) {
-  const el = byId(sectionId)?.querySelector('.master-summary');
-  if (!el) return;
-  el.textContent = text || '';
-  el.classList.toggle('hidden', !text);
+  setSectionOpen(sectionId, true);
 }
 
 export function bindMasterSections() {
-  document.querySelectorAll('#viewMaster .master-toggle').forEach(toggle => {
-    const sectionId = toggle.closest('section').id;
-    toggle.addEventListener('click', () => setMasterSectionOpen(sectionId, !isMasterSectionOpen(sectionId)));
-  });
+  bindCollapsibleSections('#viewMaster');
 }
