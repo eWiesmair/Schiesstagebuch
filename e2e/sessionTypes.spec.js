@@ -104,7 +104,8 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   const sheet = page.locator('#recordSheet');
   await expect(sheet).toContainText('Summe: 2 Termine (1 DryFire, 1 Weiterbildung) · zzgl. 1 Siegerehrung (nicht gezählt)');
   await expect(sheet).toContainText('Landescup KK');
-  await expect(sheet).toContainText('1124,5 / 1200 Ringe');
+  await expect(sheet).toContainText('1124,5 / 1200');
+  await expect(sheet).not.toContainText('1200 Ringe');
   await expect(sheet).toContainText('zählt nicht als Termin');
   await expect(sheet.locator('tr', { hasText: 'Kampfrichterkurs' })).toContainText('120');
 });
