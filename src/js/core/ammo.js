@@ -50,7 +50,7 @@ export function createAmmoId() {
 export function normalizeBulletWeight(value) {
   const s = String(value === null || value === undefined ? '' : value)
     .trim()
-    .replace(/\s*(grains|grain|gr)\.?$/i, '')
+    .replace(/\s*(grains|grain|grs|gr)\.?$/i, '')
     .replace(',', '.');
   if (!s) return '';
   if (!/^\d+(\.\d+)?$/.test(s)) return null;
@@ -63,23 +63,136 @@ export function formatBulletWeight(weight) {
   return weight ? `${String(weight).replace('.', ',')}gr` : '';
 }
 
-// Bezeichnung: "Hersteller Kaliber Gewicht Geschosstyp", z. B. "S&B 9×19 124gr FMJ"
+const GRAMS_PER_GRAIN = 0.06479891;
+const MS_PER_FPS = 0.3048;
+const deNumber = (n, digits) => n.toFixed(digits).replace('.', ',');
+
+// "2,59 g" aus grain ('' ohne Gewicht)
+export function formatBulletWeightGrams(weight) {
+  const n = Number(weight);
+  return weight && Number.isFinite(n) && n > 0 ? `${deNumber(n * GRAMS_PER_GRAIN, 2)} g` : '';
+}
+
+/* ------------------------- Geschwindigkeitsklasse ------------------------- */
+// Vor allem bei .22 l.f.B. wichtig (HV vs. Standard/Subsonic); short erscheint in der Bezeichnung,
+// option in der (schmalen) Auswahl des Formulars
+export const AMMO_VELOCITY_CLASSES = [
+  { id: 'subsonic', label: 'Subsonic', option: 'Subsonic', short: 'Subsonic', pattern: /subsonic|\bsub\b/i },
+  { id: 'standard', label: 'Standard Velocity (SV)', option: 'Standard (SV)', short: 'SV', pattern: /standard\s*velocity|\bsv\b/i },
+  { id: 'high', label: 'High Velocity (HV)', option: 'High (HV)', short: 'HV', pattern: /high\s*velocity|\bhv\b/i },
+  { id: 'hyper', label: 'Hyper Velocity', option: 'Hyper', short: 'Hyper', pattern: /hyper/i }
+];
+
+// Akzeptiert die ID oder übliche Schreibweisen ("HV", "High Velocity", "Standard", "Sub") -> ID oder ''
+export function normalizeVelocityClass(value) {
+  const s = String(value || '').trim().toLowerCase();
+  if (!s) return '';
+  const byId = AMMO_VELOCITY_CLASSES.find(c => c.id === s);
+  if (byId) return byId.id;
+  if (s === 'std' || s === 'standard') return 'standard';
+  const byText = AMMO_VELOCITY_CLASSES.find(c => c.pattern.test(s));
+  return byText ? byText.id : '';
+}
+
+export function velocityClassLabel(id) {
+  const c = AMMO_VELOCITY_CLASSES.find(x => x.id === id);
+  return c ? c.label : '';
+}
+
+/* --------------------------- Mündungsgeschwindigkeit ---------------------- */
+export const VELOCITY_UNITS = ['fps', 'm/s'];
+
+// Einheit aus der Angabe oder dem Text ("378 m/s") – Standard fps (wie auf den meisten Packungen)
+export function normalizeVelocityUnit(unit, text = '') {
+  const s = `${unit || ''} ${text || ''}`.toLowerCase();
+  return /m\s*\/\s*s|\bms\b|\bmps\b/.test(s) ? 'm/s' : 'fps';
+}
+
+// Liefert '' (leer), eine ganze Zahl als String oder null (ungültig)
+export function normalizeVelocity(value) {
+  const s = String(value === null || value === undefined ? '' : value)
+    .trim()
+    .replace(/\s*(fps|ft\/s|m\/s|ms|mps)\.?$/i, '')
+    .replace(/(\d)[.'\s](\d{3})$/, '$1$2') // 1.130 / 1,130 als Tausendertrennung
+    .replace(/(\d),(\d{3})$/, '$1$2')
+    .replace(',', '.');
+  if (!s) return '';
+  if (!/^\d+(\.\d+)?$/.test(s)) return null;
+  const n = Number(s);
+  if (!Number.isFinite(n) || n <= 0 || n > 5000) return null;
+  return String(Math.round(n));
+}
+
+// "1240 fps (378 m/s)" bzw. "378 m/s (1240 fps)"
+export function formatVelocity(velocity, unit) {
+  const n = Number(velocity);
+  if (!velocity || !Number.isFinite(n)) return '';
+  return unit === 'm/s'
+    ? `${n} m/s (${Math.round(n / MS_PER_FPS)} fps)`
+    : `${n} fps (${Math.round(n * MS_PER_FPS)} m/s)`;
+}
+
+// Stück pro Packung: '' (leer), ganze Zahl als String oder null (ungültig)
+export function normalizePackSize(value) {
+  const s = String(value === null || value === undefined ? '' : value).trim().replace(/\s*(stk|stück|schuss|rds|rounds)\.?$/i, '');
+  if (!s) return '';
+  if (!/^\d+$/.test(s)) return null;
+  const n = Number(s);
+  return n >= 1 && n <= 10000 ? String(n) : null;
+}
+
+/* ------------------------------ Bezeichnung ------------------------------- */
+// Kürzel der Geschwindigkeitsklasse – entfällt, wenn Produktlinie/Geschosstyp sie schon nennt
+function velocityShort(rec) {
+  const c = AMMO_VELOCITY_CLASSES.find(x => x.id === rec.velocityClass);
+  if (!c) return '';
+  return c.pattern.test(`${rec.product || ''} ${rec.bulletType || ''}`) ? '' : c.short;
+}
+
+// Bezeichnung: "Hersteller Produktlinie Kaliber Gewicht Geschosstyp Klasse (Los …)",
+// z. B. "S&B 9×19 124gr FMJ", "SK Rifle Match .22 LR SV (Los 19260/23554)".
+// Das Los gehört zur Bezeichnung, damit jedes Los ein eigener Datensatz sein kann.
 export function buildAmmoLabel(rec) {
-  return [rec.manufacturer, rec.caliber, formatBulletWeight(rec.bulletWeight), rec.bulletType]
+  const base = [rec.manufacturer, rec.product, rec.caliber, formatBulletWeight(rec.bulletWeight), rec.bulletType, velocityShort(rec)]
     .map(v => String(v || '').trim())
     .filter(Boolean)
     .join(' ');
+  const lot = String(rec.lotNo || '').trim();
+  return base && lot ? `${base} (Los ${lot})` : base;
+}
+
+// Zusatzangaben für Listen und die Auswahl: "40gr / 2,59 g · High Velocity (HV) · V0 1240 fps (378 m/s) · …"
+export function describeAmmoDetails(rec) {
+  if (!rec) return '';
+  const weight = rec.bulletWeight ? `${formatBulletWeight(rec.bulletWeight)} / ${formatBulletWeightGrams(rec.bulletWeight)}` : '';
+  const v0 = formatVelocity(rec.velocity, rec.velocityUnit);
+  return [
+    weight,
+    velocityClassLabel(rec.velocityClass),
+    v0 ? `V0 ${v0}` : '',
+    rec.articleNo ? `Art.-Nr. ${rec.articleNo}` : '',
+    rec.packSize ? `${rec.packSize} Stk./Packung` : '',
+    rec.remark
+  ].map(v => String(v || '').trim()).filter(Boolean).join(' · ');
 }
 
 export function sanitizeAmmoRecord(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const clean = (v, max) => String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
+  const velocity = normalizeVelocity(raw.velocity) || '';
   const rec = {
     id: clean(raw.id, 80) || createAmmoId(),
     manufacturer: clean(raw.manufacturer, 60),
+    product: clean(raw.product, 60),
     caliber: clean(raw.caliber, 40),
     bulletType: clean(raw.bulletType, 60),
     bulletWeight: normalizeBulletWeight(raw.bulletWeight) || '',
+    velocityClass: normalizeVelocityClass(raw.velocityClass),
+    velocity,
+    velocityUnit: normalizeVelocityUnit(raw.velocityUnit, typeof raw.velocity === 'string' ? raw.velocity : ''),
+    articleNo: clean(raw.articleNo, 40),
+    lotNo: clean(raw.lotNo, 40),
+    packSize: normalizePackSize(raw.packSize) || '',
     remark: clean(raw.remark, 160)
   };
   rec.name = buildAmmoLabel(rec);
