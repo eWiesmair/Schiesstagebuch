@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { captureHits, expect, goHome, saveSession, test, visible } from './helpers.js';
 
 // Kein Service Worker: Die Sync-Tests laden die App über eine umgeleitete https-Adresse;
-// ein dort registrierter Offline-Cache würde das Neuladen übernehmen (Absturz in CI-Chromium).
+// ein dort registrierter Offline-Cache würde das Neuladen übernehmen (für die Tests unnötig).
 test.use({ serviceWorkers: 'block' });
 
 const BACKUP_SECTIONS = ['backupJson', 'backupSync', 'backupDb', 'backupCsv', 'backupReset'];
