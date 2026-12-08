@@ -1,42 +1,42 @@
 # HANDOFF
-- **Datum:** 2026-12-08 | **Branch/Tag:** `main` nach Merge PR #43 (Branch `ccr-6a860807-vkmn0g`) | **Status:** `stabil`
+- **Datum:** 2026-12-08 | **Branch/Tag:** `main` nach Merge PR #46 (Branch `ccr-e12c76c5-k5aiph`) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Eintrag bearbeiten → Rückweg** (PR #43):
-  - Editor über „Bearbeiten“ in der Eintrag-Ansicht geöffnet → Zurück-Button links oben im Editor (`#btnEditorBack`).
-  - Ohne Änderungen: direkt zurück zur Ansicht. Mit ungespeicherten Änderungen: Rückfrage „Verwerfen“ (gespeicherter Stand in Editor/Entwurf wiederhergestellt) / „Weiter bearbeiten“.
-  - Nach Speichern (auch „Als Kopie“) → Ansicht des gespeicherten Eintrags; deren Zurück-Button führt ins Tagebuch. „Nach dem Speichern“-Fenster erscheint weiterhin über der Ansicht.
-  - Neue Erfassung/Vorlage/neue Aktivität: Button ausgeblendet.
-- **Backup-Erinnerung nach Import repariert** (PR #42): Zeitstempel in der Zukunft werden beim Import (`normalizeImportedSession`) gekürzt und beim Laden (`refreshSessionsFromDb`) auf „jetzt“ korrigiert + zurückgeschrieben; `markBackupDone` zeichnet Startseite neu.
-- **Trainingsnachweis** (PR #40): „Waffen im Zeitraum“ alphanumerisch (`localeCompare` `de`, numeric), „Ohne Waffe“ zuletzt.
-- **Stammdaten über IDs verknüpft** (PR #38): Einträge speichern `weaponId`/`ammoId`/`rangeId`; Namen als Kopie, nachgeführt; Zuordnung ID vor Name; Import-Merge per ID; `SESSION_SCHEMA_VERSION` 4.
-- Verifiziert lokal (PR #43 inkl. `main` bis PR #44): Lint, 195 Unit-Tests, 46 E2E-Tests (Desktop + Pixel 7).
+- **Über die App** (PR #46):
+  - Karte `#aboutCard` unter „Daten“; Startseite unten Link „Über die App · Stand TT.MM.JJJJ“ (bei Update: „Update verfügbar“), springt zur Karte.
+  - Zeigt Version (12-stellige Inhalts-Prüfsumme), Stand (Commit-Datum), Änderung (Kurz-Commit + PR, verlinkt), Update-Status, Datenformat (Einträge v4 · Backup v1 · Datenbank v1), Umgebung (Browser · installiert/Browser/lokale Datei · offline bereit).
+  - „Nach Update suchen“: vergleicht mit veröffentlichter `version.json`. Webseite: automatisch bei Start/Rückkehr, max. alle 30 Min., Hinweis `#updateBanner` mit „Neu laden“/„Später“. Lokale Datei: nur auf Knopfdruck gegen `https://ewiesmair.github.io/Schiesstagebuch/version.json`, Button „Webseite öffnen“ + Hinweis zum Ersetzen der Datei.
+  - „Infos kopieren“: Text für Fehlermeldungen (Clipboard-API, Ersatz `execCommand`); lokaler Dateipfad wird nicht kopiert.
+  - JSON-Backup enthält `appVersion`, `appBuildDate`. PNG-Dialog zeigt Version weiterhin (`#pngAppVersion`, per JS gefüllt).
+- Davor (stabil): Rückweg Editor ↔ Ansicht (PR #43), Backup-Erinnerung nach Import (PR #42), Waffensortierung Nachweis (PR #40), Stammdaten über IDs (PR #38).
+- Verifiziert: lokal Lint, 210 Unit-Tests, 58 E2E-Tests (Desktop + Pixel 7); CI auf PR #46 grün; Screenshots Karte/Startseite/Hinweis (Pixel 7) geprüft.
 
 ## Relevante Dateien
-- `src/js/ui/sessions.js`: `loadSessionIntoEditor(id, { fromEntry })` setzt `store.editReturnEntryId`; `saveCurrentSession` → `openEntryView` nach Speichern; `returnFromEditorToEntry` (neu); `linkSessionsToMasterData` (Verknüpfung + Zeitstempel-Korrektur).
-- `src/js/ui/editor.js`: `isEditingFromEntry()` (neu: `editReturnEntryId` gesetzt und = `store.state.id`); `renderSessionStatusUI` blendet `#btnEditorBack` ein/aus.
-- `src/js/ui/entryView.js`: „Bearbeiten“ ruft `loadSessionIntoEditor(…, { fromEntry: true })`.
-- `src/js/store.js`: `editReturnEntryId` (nicht persistiert). `src/views/editor.html`: `#btnEditorBack`. `src/js/ui/events.js`: Bindung.
-- `src/js/core/session.js` (`clampFutureTimestamps`), `core/backup.js`, `core/storage.js` (`getBackupReminder`), `ui/storage.js` (`markBackupDone`): Backup-Erinnerung.
-- `src/js/core/refs.js`, `core/record.js`: ID-Verknüpfung, Waffensortierung.
-- Tests: `e2e/session.spec.js` (neu: „Bearbeiten aus der Ansicht: Zurück-Button …“), `e2e/backupReminder.spec.js`, `tests/storage.test.js`, `tests/record.test.js`, `tests/refs.test.js`, `e2e/masterRefs.spec.js`.
+- `scripts/build.mjs`: `BUILD_MARKERS`, `readGitInfo()` (git log -1: Commit, Datum, PR aus „Merge pull request #N“), `buildAll(gitInfo)` → `{ version, html, sw, versionJson }`; schreibt `dist/version.json`.
+- `src/index.html`: `<meta name="app-build" data-version/commit/date/pr>`, `#updateBanner`.
+- `src/js/core/appinfo.js` (neu): `normalizeBuildInfo`, `describeBuild`, `getUpdateUrl`, `compareBuilds` (current/update/ahead/unknown), `describeEnvironment`, `buildAppInfoText`, `REPO_URL`, `PAGES_URL`.
+- `src/js/ui/about.js` (neu): `initAppInfo`, `checkForUpdate({ silent })`, `applyUpdate`, `copyAppInfo`, `renderAboutCard`, `renderUpdateBanner`.
+- `src/sw.template.js`: `version.json` am Cache vorbei. `src/js/store.js`: `buildInfo`, `update`, `updateDismissedVersion`.
+- `src/views/backup.html` (`#aboutCard`), `home.html` (`#homeAboutLink`), `dialogs.html` (`#pngAppVersion`); `ui/backup.js`, `ui/events.js`, `main.js`, `core/backup.js`; `README.md` (Abschnitt Offline, Struktur).
+- Tests: `tests/appinfo.test.js` (neu), `tests/build.test.js`, `tests/backup.test.js`, `e2e/about.spec.js` (neu; lokale Datei mit `page.route`, Webseite über Node-HTTP-Server im Test).
 
 ## Entscheidungen & verworfene Ansätze
-- Rückweg-Kennung nur im Speicher (`editReturnEntryId`), gültig per `state.id`-Vergleich: nach Neuladen oder Wechsel auf anderen Eintrag/neue Aktivität verschwindet der Button automatisch.
-- Zurück mit Änderungen verwirft (nach Rückfrage) statt Entwurf stehen zu lassen: sonst zeigt Ansicht alten, Editor geänderten Stand.
-- Zukunfts-Zeitstempel in den Daten korrigieren statt Sonderlogik in `getBackupReminder`; Korrektur ändert `updatedAt` bewusst (Eintrag einmalig ungesichert bis zum nächsten Backup).
-- Namen als Kopie im Eintrag (gelöschte Stammdaten lesbar); Nachführen beim Laden; Kaliber und Wertungsmodus-Eigenschaften nicht nachgeführt.
-- Bisherige gelten: Druck über Browser-Druckdialog; Stammdaten-Auf/Zu nicht persistiert; `dist/` nicht committen; je Thema ein PR, Merge-Commit, kein Auto-Merge; Merge nur bei grüner CI ohne Konflikte.
+- Version bleibt Inhalts-Prüfsumme; Commit/Datum/PR werden erst nach der Prüfsumme eingesetzt → reine Doku-Commits (z. B. HANDOFF) ändern die Version nicht. Update-Vergleich über Version, Richtung (`ahead`) über Datum.
+- Keine manuelle SemVer-Nummer (Pflege je PR); kein Changelog „Was ist neu“ (Pflegeaufwand) – bei Bedarf nachrüsten.
+- Update-Prüfung per `version.json` statt Service-Worker-Events: funktioniert auch für die lokale Datei (GitHub Pages erlaubt CORS).
+- Lokale Datei prüft nicht automatisch (lädt ohne Knopfdruck nichts aus dem Internet).
+- Karte unter „Daten“ statt eigener Kachel (selten gebraucht).
+- `HANDOFF.md` nur auf Befehl „Update HANDOFF.md“ ändern/committen (automatischer Commit wurde abgelehnt).
+- Bisherige gelten: Druck über Browser-Druckdialog; `dist/` nicht committen; je Thema ein PR, Merge-Commit, kein Auto-Merge; Merge nur bei grüner CI ohne Konflikte.
 
 ## Offene Punkte & bekannte Bugs
+- „Über die App“ auf echten Geräten unverifiziert (iPhone-Standalone-Erkennung, Zwischenablage auf iOS, CORS-Abruf aus lokaler Datei gegen echte GitHub-Seite).
+- Live-Seite aus Cloud-Umgebung nicht erreichbar (Proxy 403) – Deploy nur über Actions-Status bestätigt.
 - Rückweg Editor ↔ Ansicht (PR #43) und Fix PR #42 beim Nutzer auf dem Gerät unverifiziert.
-- Behördenkontakte (`authorityLog`) übernehmen `updatedAt` aus Import ungeprüft (wirkt nur auf Merge).
-- Einträge, deren Stammdaten vor PR #38 umbenannt wurden, bleiben unverknüpft → einzeln im Editor neu zuordnen (Sammel-Zuordnung offen, Nutzerantwort ausstehend).
-- Import: umbenannter Datensatz gleicher ID vom anderen Gerät wird nicht übernommen (lokaler Name gewinnt).
-- Live-Seite aus Cloud-Umgebung nicht erreichbar (Proxy 403) – Deploy nur über Actions-Status bestätigt; Icon/Druck/Android/iPhone/PWA auf echten Geräten unverifiziert.
-- Behördenkontakte nicht druckbar/exportierbar; Datumsfelder folgen Systemsprache; „Letzte 12 Monate“ meist 13 angebrochene Monate; Kurz-/Langwaffe hängt an Waffenart der Aktivität.
-- Unverändert offen: 2× „Speichern“ in Android-Chrome; abgelehnter Mehrfach-Download sperrt Tab; Großansicht kurz `data:`; Kaliber im Waffennamen getrennt in Analyse; Escape schließt Schießstand-Formular nicht; E2E ohne SW/Offline, Direkt-Sync, Teilen-Menü (`navigator.share`), IPSC-Tastenfeld.
+- Behördenkontakte (`authorityLog`) übernehmen `updatedAt` aus Import ungeprüft; nicht druckbar/exportierbar.
+- Vor PR #38 umbenannte Stammdaten bleiben unverknüpft (Sammel-Zuordnung offen); Import: umbenannter Datensatz gleicher ID wird nicht übernommen.
+- Unverändert offen: 2× „Speichern“ in Android-Chrome; abgelehnter Mehrfach-Download sperrt Tab; Großansicht kurz `data:`; Kaliber im Waffennamen getrennt in Analyse; Escape schließt Schießstand-Formular nicht; Datumsfelder folgen Systemsprache; „Letzte 12 Monate“ meist 13 angebrochene Monate; E2E ohne Offline, Direkt-Sync, Teilen-Menü, IPSC-Tastenfeld.
 
 ## Nächster Schritt
-- Nutzer-Rückmeldung einholen: Rückweg Editor ↔ Ansicht (PR #43) und Backup-Hinweis nach Sichern weg (PR #42)?
+- Nutzer-Rückmeldung: „Über die App“ auf Handy und lokaler Datei (Stand, Update-Prüfung, Infos kopieren), dazu PR #42/#43.
 - Danach: Sammel-Zuordnung unverknüpfter Namen (falls gewünscht), dann Behördenkontakte als Anhang im Trainingsnachweis drucken.
