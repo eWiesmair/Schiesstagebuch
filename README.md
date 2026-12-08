@@ -90,7 +90,9 @@ mit committen. Die GitHub Action (`.github/workflows/ci.yml`) führt Lint, Unit-
 
 ```
 src/
-  index.html          HTML-Gerüst mit Platzhaltern für CSS und JS
+  index.html          HTML-Gerüst mit Platzhaltern für CSS und JS, bindet die Ansichten ein
+  views/              Ansichten als Teildateien (home, editor, logbook, entry, stats, master, backup, dialogs),
+                      eingebunden per <!-- @include views/….html --> (eigene Zeile)
   styles.css          Tailwind-Einstieg + eigene Styles
   js/
     main.js           Start: Datenbank öffnen, Zustand wiederherstellen

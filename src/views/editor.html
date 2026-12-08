@@ -1,0 +1,315 @@
+    <!-- =================================================================== -->
+    <!-- ANSICHT 1: ERFASSEN & GRAFIK-GENERATOR                              -->
+    <!-- =================================================================== -->
+    <main id="viewEditor" class="space-y-3">
+
+      <!-- Status der Aktivität & Aktionen (Icons) -->
+      <div class="rounded-2xl bg-tactical-900 border border-white/10 p-2.5 flex items-center justify-between gap-2">
+        <div id="sessionStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border min-w-0 bg-gold-500/15 border-gold-500/35 text-gold-300">
+          <span id="sessionStatusDot" class="w-2 h-2 rounded-full shrink-0 bg-gold-400"></span>
+          <span id="sessionStatusText" class="truncate">Neue Aktivität</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnSaveSession" type="button" title="Aktivität speichern (Strg+S)" aria-label="Aktivität speichern (Strg+S)" class="w-9 h-9 shrink-0 rounded-xl border flex items-center justify-center transition active:scale-95 touch-manipulation bg-emerald-600 hover:bg-emerald-500 border-emerald-500 text-white"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></button>
+          <button id="btnCreatePng" type="button" title="PNG erstellen" aria-label="PNG erstellen" class="w-9 h-9 shrink-0 rounded-xl border flex items-center justify-center transition active:scale-95 touch-manipulation bg-gold-500/15 hover:bg-gold-500/25 border-gold-500/35 text-gold-300"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button id="btnHeaderNewSession" type="button" title="Neue Aktivität (Einstellungen bleiben, Treffer werden geleert)" aria-label="Neue Aktivität (Einstellungen bleiben, Treffer werden geleert)" class="w-9 h-9 shrink-0 rounded-xl border flex items-center justify-center transition active:scale-95 touch-manipulation bg-tactical-800 hover:bg-tactical-700 border-white/15 text-slate-200"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></button>
+          <button id="btnSaveAsCopy" type="button" title="Als Kopie speichern (neuer Eintrag)" aria-label="Als Kopie speichern (neuer Eintrag)" class="hidden w-9 h-9 shrink-0 rounded-xl border flex items-center justify-center transition active:scale-95 touch-manipulation bg-tactical-800 hover:bg-tactical-700 border-white/15 text-slate-200"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+          <button id="btnDeleteCurrentSession" type="button" title="Eintrag löschen" aria-label="Eintrag löschen" class="hidden w-9 h-9 shrink-0 rounded-xl border flex items-center justify-center transition active:scale-95 touch-manipulation bg-red-500/15 hover:bg-red-500/25 border-red-500/30 text-red-300"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+        </div>
+      </div>
+
+      <!-- Haupt-Layout: Mobil gestapelt, Desktop 2-spaltig -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- Linke/Obere Spalte: Live-Vorschau + Quick-Export -->
+        <section class="lg:col-span-7 lg:sticky lg:top-4 space-y-3">
+          <!-- 16:9 Live-Canvas-Vorschau -->
+          <div class="relative rounded-2xl overflow-hidden bg-tactical-900 border border-white/10 shadow-2xl">
+            <div class="aspect-video w-full relative bg-[#12151a]">
+              <canvas
+                id="previewCanvas"
+                width="1920"
+                height="1080"
+                class="w-full h-full block cursor-pointer"
+                title="Tippen für Vollbild-Vorschau"
+              ></canvas>
+              <!-- Vollbild-Zoom-Button -->
+              <button
+                id="btnOpenZoom"
+                type="button"
+                aria-label="Vollbild-Vorschau öffnen"
+                class="absolute bottom-2.5 right-2.5 px-2.5 py-1.5 rounded-xl bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/15 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition active:scale-95"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Zoom</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Kurzinfo unter dem Canvas (wenn Munition/Stand gepflegt) -->
+          <div id="canvasMetaSummary" class="hidden rounded-xl bg-tactical-900/90 border border-white/10 px-3.5 py-2.5 text-xs space-y-1">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-300">
+              <span id="metaSummaryAmmo" class="hidden"><strong class="text-gold-400">Munition:</strong> <span></span></span>
+              <span id="metaSummaryLocation" class="hidden"><strong class="text-gold-400">Stand:</strong> <span></span></span>
+            </div>
+          </div>
+
+          <!-- Desktop-Tastatur- & Statistik-Zeile -->
+          <div class="hidden lg:flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-tactical-900/80 border border-white/5 text-xs text-slate-400">
+            <span>Tastatur: <strong class="text-slate-200">0–9</strong>, <strong class="text-slate-200">T/+</strong> (=10), <strong class="text-slate-200">X</strong> bzw. <strong class="text-slate-200">A/C/D/M</strong>, <strong class="text-slate-200">⌫</strong>, <strong class="text-slate-200">Strg+S</strong></span>
+            <span id="desktopStatsHint" class="text-gold-400 font-medium"></span>
+          </div>
+        </section>
+
+        <!-- Rechte/Untere Spalte: Bedienung per Tabs (Treffer / Setup) -->
+        <section class="lg:col-span-5 space-y-3">
+
+          <!-- Tab-Navigation -->
+          <div class="grid grid-cols-2 p-1 rounded-2xl bg-tactical-900 border border-white/10 gap-1">
+            <button id="tabBtnHits" type="button" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 touch-manipulation">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+              </svg>
+              <span>Treffer</span>
+            </button>
+            <button id="tabBtnSetup" type="button" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 touch-manipulation">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+              <span>Setup</span>
+            </button>
+          </div>
+
+          <!-- ================= TAB 1: TREFFER-EINGABE ================= -->
+          <div id="panelHits" class="space-y-3">
+
+            <!-- Schnell-Leiste: Wertungsmodus & Treffer leeren -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-tactical-900 border border-white/10 rounded-2xl p-2.5">
+              <div class="min-w-0 flex items-center gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0">Wertung</span>
+                <span id="quickScoringLabel" class="px-2.5 py-1 rounded-lg bg-gold-500/15 border border-gold-500/30 text-xs font-semibold text-gold-300 truncate">–</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="btnClearAll" type="button" class="px-2.5 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs font-medium text-red-300 transition active:scale-95 touch-manipulation">Treffer leeren</button>
+              </div>
+            </div>
+
+            <!-- IPSC: Zeit & Strafen (für Punkte nach Strafen und Hit Factor) -->
+            <div id="ipscScoreCard" class="hidden rounded-2xl bg-tactical-900 border border-white/10 p-3 space-y-2.5">
+              <div class="grid grid-cols-3 gap-2">
+                <label class="block space-y-1">
+                  <span class="block text-[11px] text-slate-400 truncate">Zeit (Sek.)</span>
+                  <input id="inputIpscTime" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 18,53" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-bold text-white placeholder-slate-600" />
+                </label>
+                <div class="space-y-1">
+                  <span class="block text-[11px] text-slate-400 truncate">No-Shoots</span>
+                  <div class="flex items-center rounded-xl bg-tactical-950 border border-white/15 overflow-hidden">
+                    <button type="button" data-field="ipscNoShoots" data-delta="-1" class="ipsc-step-btn px-3 py-2.5 text-slate-300 hover:bg-white/5 text-base font-bold" aria-label="No-Shoots verringern">−</button>
+                    <span data-value-for="ipscNoShoots" class="flex-1 text-center text-sm font-bold text-white">0</span>
+                    <button type="button" data-field="ipscNoShoots" data-delta="1" class="ipsc-step-btn px-3 py-2.5 text-slate-300 hover:bg-white/5 text-base font-bold" aria-label="No-Shoots erhöhen">+</button>
+                  </div>
+                </div>
+                <div class="space-y-1">
+                  <span class="block text-[11px] text-slate-400 truncate">Verfahrensfehler</span>
+                  <div class="flex items-center rounded-xl bg-tactical-950 border border-white/15 overflow-hidden">
+                    <button type="button" data-field="ipscProcedurals" data-delta="-1" class="ipsc-step-btn px-3 py-2.5 text-slate-300 hover:bg-white/5 text-base font-bold" aria-label="Verfahrensfehler verringern">−</button>
+                    <span data-value-for="ipscProcedurals" class="flex-1 text-center text-sm font-bold text-white">0</span>
+                    <button type="button" data-field="ipscProcedurals" data-delta="1" class="ipsc-step-btn px-3 py-2.5 text-slate-300 hover:bg-white/5 text-base font-bold" aria-label="Verfahrensfehler erhöhen">+</button>
+                  </div>
+                </div>
+              </div>
+              <p id="ipscScoreSummary" class="text-xs text-slate-300"></p>
+            </div>
+
+            <!-- Schnelle Waffen-Vorschau-Zeile -->
+            <button
+              id="btnQuickJumpSetup"
+              type="button"
+              class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-tactical-900/90 hover:bg-tactical-850 border border-white/10 text-left transition active:scale-[0.99] touch-manipulation"
+            >
+              <div class="min-w-0">
+                <div id="quickBarWeapon" class="text-xs font-bold text-white truncate">CZ SHADOW 2 - 9×19</div>
+                <div id="quickBarMeta" class="text-[11px] text-slate-400 truncate">15m • 25. NOV 2026</div>
+              </div>
+              <span class="text-[11px] font-semibold text-gold-400 shrink-0 px-2 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20">Ändern</span>
+            </button>
+
+            <!-- Runden-Liste -->
+            <div id="roundsList" class="space-y-2 pb-1"></div>
+
+            <!-- Fixiertes Touch-Tastenfeld -->
+            <div class="sticky bottom-2 z-30 rounded-2xl bg-tactical-900/95 backdrop-blur-xl border border-gold-500/30 shadow-2xl shadow-black/80 p-3 space-y-2.5">
+              <div class="flex items-center justify-between text-xs px-0.5">
+                <span id="activeSlotLabel" class="font-semibold text-gold-400">Runde 01 • Schuss 1 / 5</span>
+                <span id="keypadHint" class="text-slate-400">Auto-Weiter aktiv</span>
+              </div>
+
+              <div id="keypadGrid" class="grid gap-2"></div>
+
+              <div class="grid grid-cols-3 gap-2 pt-0.5">
+                <button id="btnKeyBackspace" type="button" class="py-2.5 px-2.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs sm:text-sm font-semibold text-slate-200 flex items-center justify-center gap-1 transition active:scale-95 touch-manipulation">⌫ Zurück</button>
+                <button id="btnKeyClearSlot" type="button" class="py-2.5 px-2.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs sm:text-sm font-semibold text-slate-300 flex items-center justify-center gap-1 transition active:scale-95 touch-manipulation">Löschen</button>
+                <button id="btnKeyNextRound" type="button" class="py-2.5 px-2.5 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-xs sm:text-sm font-semibold text-gold-400 flex items-center justify-center gap-1 transition active:scale-95 touch-manipulation"><span id="btnKeyNextRoundLabel">Nächste Runde</span> ↴</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ================= TAB 2: SETUP & WAFFEN-PRESETS ================= -->
+          <div id="panelSetup" class="hidden space-y-3.5">
+
+            <!-- Karte 1: Art & Datum (+ Bewerbsdaten) -->
+            <div class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-3.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-gold-400">Art, Datum & Stand</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-session-type="training" class="session-type-btn p-3 rounded-xl border text-left transition active:scale-95 touch-manipulation">
+                  <div class="text-sm font-bold">Training</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">Übung, Technik, Einschießen</div>
+                </button>
+                <button type="button" data-session-type="competition" class="session-type-btn p-3 rounded-xl border text-left transition active:scale-95 touch-manipulation">
+                  <div class="text-sm font-bold">Bewerb</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">Wettkampf – in der Grafik gold markiert</div>
+                </button>
+              </div>
+
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <label for="inputDate" class="text-xs font-bold uppercase tracking-wider text-slate-400">Datum</label>
+                  <button id="btnDateToday" type="button" class="text-xs font-semibold text-gold-400 hover:text-gold-300 px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20 transition active:scale-95">Heute</button>
+                </div>
+                <input id="inputDate" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white [color-scheme:dark]" />
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <label for="selectRange" class="text-xs font-bold uppercase tracking-wider text-slate-400">Schießstand</label>
+                  <button type="button" data-goto-master="ranges" class="goto-master-btn text-xs font-semibold text-gold-400 hover:text-gold-300 px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20 transition active:scale-95">Stammdaten</button>
+                </div>
+                <select id="selectRange" class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white"></select>
+                <div id="rangeInfo" class="hidden flex items-center justify-between gap-2">
+                  <p id="rangeInfoText" class="min-w-0 text-[11px] text-slate-400 break-words"></p>
+                  <a id="rangeInfoRoute" href="#" target="_blank" rel="noopener noreferrer" class="hidden shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20">Route ↗</a>
+                </div>
+              </div>
+
+              <!-- Bewerbsdaten (nur bei "Bewerb") -->
+              <div id="competitionFields" class="hidden pt-3 border-t border-white/10 space-y-2.5">
+                <label class="block space-y-1">
+                  <span class="text-[11px] text-slate-400">Name des Bewerbs (in der Grafik)</span>
+                  <input id="inputCompetitionName" type="text" maxlength="80" list="competitionNameDatalist" placeholder="z. B. Vereinsmeisterschaft KK liegend" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
+                  <datalist id="competitionNameDatalist"></datalist>
+                </label>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="block space-y-1">
+                    <span class="text-[11px] text-slate-400">Platz</span>
+                    <input id="inputPlacement" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="z. B. 3" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
+                  </label>
+                  <label class="block space-y-1">
+                    <span class="text-[11px] text-slate-400">von … Teilnehmern</span>
+                    <input id="inputParticipants" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="z. B. 24" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
+                  </label>
+                </div>
+                <label class="block space-y-1">
+                  <span class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                    <span>Bewerbsbericht – wie ist der Bewerb gelaufen?</span>
+                    <span id="competitionReportCount" class="text-slate-500">0 / 3000</span>
+                  </span>
+                  <textarea id="inputCompetitionReport" rows="5" maxlength="3000" placeholder="Ablauf, Wetter, Nervosität, Probleme, Erkenntnisse …" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-500 resize-y"></textarea>
+                  <span class="block text-[11px] text-slate-500">Nicht in der Standard-Grafik – eigener Export „Bewerbsbericht“ (PNG im gleichen Design).</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Karte 2: Waffe & Munition (aus den Stammdaten) -->
+            <div class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Waffe & Munition</span>
+                <button type="button" data-goto-master="weapons" class="goto-master-btn text-xs font-semibold text-gold-400 hover:text-gold-300 px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20 transition active:scale-95">Stammdaten</button>
+              </div>
+              <div class="space-y-1.5">
+                <label for="selectWeapon" class="text-xs font-bold uppercase tracking-wider text-slate-400">Waffe</label>
+                <select id="selectWeapon" class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500"></select>
+                <p id="weaponInfo" class="text-[11px] text-slate-400"></p>
+              </div>
+              <div id="weaponCaliberWrap" class="hidden space-y-1.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Kaliber</span>
+                <div id="weaponCaliberChips" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div class="space-y-1.5">
+                <label for="selectAmmoPreset" class="text-xs font-bold uppercase tracking-wider text-slate-400">Munition</label>
+                <select id="selectAmmoPreset" class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500"></select>
+                <p id="ammoInfo" class="hidden text-[11px] text-slate-400 break-words"></p>
+                <p id="ammoCaliberWarning" class="hidden text-[11px] font-semibold text-amber-300"></p>
+              </div>
+            </div>
+
+            <!-- Karte 3: Wertung (Wertungsmodus, Distanz, Ablauf) -->
+            <div class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Wertung</span>
+                <button type="button" data-goto-master="profiles" class="goto-master-btn text-xs font-semibold text-gold-400 hover:text-gold-300 px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20 transition active:scale-95">Stammdaten</button>
+              </div>
+              <div class="space-y-1.5">
+                <label for="selectScoringProfile" class="text-xs font-bold uppercase tracking-wider text-slate-400">Wertungsmodus</label>
+                <select id="selectScoringProfile" class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500"></select>
+                <p id="profileInfo" class="text-[11px] text-slate-400"></p>
+              </div>
+
+              <div id="distanceWrap" class="space-y-2">
+                <label for="inputDistance" class="text-xs font-bold uppercase tracking-wider text-slate-400">Distanz</label>
+                <input id="inputDistance" type="text" placeholder="z. B. 25m" class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
+                <div id="distChips" class="grid grid-cols-6 gap-1.5"></div>
+                <p id="distChipsHint" class="hidden text-[11px] text-slate-500"></p>
+              </div>
+
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Ablauf</span>
+                  <span id="formatSummary" class="text-[11px] text-slate-400 text-right"></span>
+                </div>
+                <div id="formatGrid" class="grid grid-cols-3 gap-2">
+                  <label class="block space-y-1">
+                    <span class="block text-[11px] text-slate-400 truncate">Runden</span>
+                    <input id="inputRoundsCount" type="number" inputmode="numeric" min="1" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
+                  </label>
+                  <label id="shotsPerRoundWrap" class="block space-y-1">
+                    <span class="block text-[11px] text-slate-400 truncate">Schuss / Runde</span>
+                    <input id="inputShotsPerRound" type="number" inputmode="numeric" min="1" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
+                  </label>
+                  <label id="ringMaxWrap" class="block space-y-1">
+                    <span class="block text-[11px] text-slate-400 truncate">Höchstwert</span>
+                    <input id="inputRingMax" type="number" inputmode="numeric" min="1" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
+                  </label>
+                </div>
+                <div id="ipscFormatGrid" class="hidden space-y-2">
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="block space-y-1">
+                      <span class="block text-[11px] text-slate-400 truncate">Papierziele</span>
+                      <input id="inputPaperTargets" type="number" inputmode="numeric" min="0" max="30" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
+                    </label>
+                    <label class="block space-y-1">
+                      <span class="block text-[11px] text-slate-400 truncate">Treffer je Papierziel</span>
+                      <input id="inputHitsPerPaper" type="number" inputmode="numeric" min="1" max="3" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
+                    </label>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="block space-y-1">
+                      <span class="block text-[11px] text-slate-400 truncate">Stahlziele</span>
+                      <input id="inputSteelTargets" type="number" inputmode="numeric" min="0" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
+                    </label>
+                    <div class="self-end pb-2.5 text-[11px] text-slate-500">je 1 Treffer (S / M)</div>
+                  </div>
+                </div>
+                <p id="formatHint" class="text-[11px] text-slate-500"></p>
+              </div>
+            </div>
+          </div>
+
+        </section>
+      </div>
+    </main>

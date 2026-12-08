@@ -1,0 +1,83 @@
+    <!-- =================================================================== -->
+    <!-- ANSICHT 2: TAGEBUCH / ARCHIV                                        -->
+    <!-- =================================================================== -->
+    <main id="viewLogbook" class="hidden space-y-4">
+
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-base sm:text-lg font-bold text-white">Tagebuch</h2>
+        <button id="btnLogbookNewSession" type="button" class="px-3 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-xs font-bold text-gold-300 flex items-center gap-1.5 transition active:scale-95 touch-manipulation">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+          <span>Neue Aktivität</span>
+        </button>
+      </div>
+
+      <!-- Suche (immer sichtbar) & einklappbare Filter -->
+      <div class="rounded-2xl bg-tactical-900 border border-white/10 p-3 space-y-2.5">
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1 min-w-0">
+            <input
+              id="filterSearch"
+              type="search"
+              placeholder="Suche nach Waffe, Munition, Stand, Bewerb..."
+              class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-500"
+            />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <button id="btnToggleFilters" type="button" aria-expanded="false" aria-controls="logbookFilterPanel" class="shrink-0 px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 hover:border-gold-400/60 text-sm font-semibold text-slate-200 flex items-center gap-1.5 transition active:scale-95">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18l-7 8v6l-4 2v-8z" stroke-linejoin="round"/></svg>
+            <span>Filter</span>
+            <span id="filterActiveCount" class="hidden px-1.5 py-0.5 rounded-md bg-gold-500 text-slate-950 text-[10px] font-bold">0</span>
+            <svg id="filterChevron" class="w-3.5 h-3.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <div id="logbookFilterPanel" class="hidden grid grid-cols-2 lg:grid-cols-5 gap-2">
+          <select id="filterWeapon" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-slate-200"><option value="">Alle Waffen</option></select>
+          <select id="filterDistance" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-slate-200"><option value="">Alle Distanzen</option></select>
+          <select id="filterMode" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-slate-200">
+            <option value="">Alle Modi</option>
+            <option value="rings">Ringe</option>
+            <option value="ipsc">IPSC</option>
+          </select>
+          <select id="filterType" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-slate-200">
+            <option value="">Training & Bewerb</option>
+            <option value="training">Nur Training</option>
+            <option value="competition">Nur Bewerb</option>
+          </select>
+          <select id="filterSort" class="col-span-2 lg:col-span-1 w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-slate-200">
+            <option value="date_desc">Datum (neueste)</option>
+            <option value="date_asc">Datum (älteste)</option>
+            <option value="score_desc">Ergebnis (höchste)</option>
+            <option value="avg_desc">Ø / Schuss (höchste)</option>
+            <option value="hf_desc">Hit Factor (höchster)</option>
+          </select>
+        </div>
+
+        <!-- Ergebnis-Zähler & Reset -->
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span id="logbookFilterSummary">0 Einträge angezeigt</span>
+          <button id="btnResetFilters" type="button" class="hidden text-gold-400 hover:text-gold-300 font-semibold">Filter zurücksetzen</button>
+        </div>
+      </div>
+
+      <!-- Liste der gespeicherten Trainings -->
+      <div id="logbookList" class="space-y-2"></div>
+
+      <!-- Leerzustand -->
+      <div id="logbookEmptyState" class="hidden rounded-2xl bg-tactical-900 border border-dashed border-white/15 p-8 text-center space-y-3">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-tactical-850 border border-white/10 flex items-center justify-center text-gold-400">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+        </div>
+        <div class="space-y-1">
+          <h2 class="text-base font-bold text-white">Noch keine passenden Einträge</h2>
+          <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">Erfasse eine Aktivität und speichere sie oder importiere ein bestehendes JSON-Backup (Daten).</p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+          <button id="btnEmptyNewSession" type="button" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs sm:text-sm transition">Neue Aktivität erfassen</button>
+        </div>
+      </div>
+    </main>
