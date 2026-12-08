@@ -1,0 +1,98 @@
+import { captureHits, expect, goHome, saveSession, test, visible } from './helpers.js';
+
+test('Stammdaten: Schütze und mehrere Vereine anlegen', async ({ page }) => {
+  await page.click('#homeTileMaster');
+  await visible(page, 'viewMaster');
+  await expect(page.locator('#btnEditShooter')).toHaveText('+ Anlegen');
+  await page.click('#btnEditShooter');
+  await page.click('#btnShooterFormSave');
+  await visible(page, 'shooterFormError');
+  await page.fill('#shooterFormName', 'Max Mustermann');
+  await page.fill('#shooterFormBirthDate', '1987-03-14');
+  await page.fill('#shooterFormCity', 'Linz');
+  await page.click('#btnShooterFormSave');
+  await expect(page.locator('#shooterView')).toContainText('geb. 14.03.1987');
+
+  for (const [name, no] of [['SV Musterdorf', '0815'], ['IPSC Club Beispiel', 'A-77']]) {
+    await page.click('#btnNewClub');
+    await page.fill('#clubFormName', name);
+    await page.fill('#clubFormMemberNo', no);
+    await page.click('#btnClubFormSave');
+  }
+  await page.click('#btnNewClub');
+  await page.fill('#clubFormName', 'sv musterdorf');
+  await page.click('#btnClubFormSave');
+  await expect(page.locator('#clubFormError')).toContainText('bereits vorhanden');
+  await page.click('#btnClubFormCancel');
+
+  await page.reload();
+  await page.click('#homeTileMaster');
+  await expect(page.locator('#shooterView')).toContainText('Max Mustermann');
+  await expect(page.locator('#clubList')).toContainText('Mitgl.-Nr. 0815');
+  await expect(page.locator('#clubList')).toContainText('IPSC Club Beispiel');
+
+  await page.click('#clubList button[aria-label="IPSC Club Beispiel löschen"]');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#clubList')).not.toContainText('IPSC Club Beispiel');
+});
+
+test('Trainingsnachweis: Filter, Vorschau und Drucken', async ({ page }) => {
+  for (const keys of [['9', 'T'], ['8']]) {
+    await captureHits(page, keys);
+    await saveSession(page);
+    await goHome(page);
+  }
+  await page.click('#homeTileBackup');
+  await page.click('#btnOpenRecord');
+  await visible(page, 'recordModal');
+  await visible(page, 'recordShooterHint');
+  await expect(page.locator('#recordCount')).toHaveText('2 Einträge · 3 Schuss');
+
+  // Art
+  await page.click('[data-record-type="competition"]');
+  await expect(page.locator('#recordCount')).toHaveText('0 Einträge · 0 Schuss');
+  await page.click('#btnRecordPreview');
+  await expect(page.locator('#recordPreview')).toBeHidden();
+  await page.click('[data-record-type="all"]');
+
+  // Stände
+  await page.click('#btnRecordLocNone');
+  await expect(page.locator('#recordCount')).toHaveText('0 Einträge · 0 Schuss');
+  await page.click('#btnRecordLocAll');
+  await expect(page.locator('#recordCount')).toHaveText('2 Einträge · 3 Schuss');
+
+  // Zeitraum: Vorjahr enthält die heutigen Einträge nicht
+  await page.click('[data-record-period="lastYear"]');
+  await expect(page.locator('#recordCount')).toHaveText('0 Einträge · 0 Schuss');
+  await page.click('[data-record-period="12m"]');
+
+  // Inhalt: ohne Unterschriftsspalte
+  await page.uncheck('#recordShowSignatureColumn');
+  await page.click('#btnRecordPreview');
+  await visible(page, 'recordPreview');
+  const sheet = page.locator('#recordSheet');
+  await expect(sheet).toContainText('Trainingsnachweis Sportschießen');
+  await expect(sheet).toContainText('Summe: 2 Termine (2 Training, 0 Bewerb)');
+  await expect(sheet).toContainText('Erklärung des Schützen');
+  await expect(sheet).not.toContainText('Bestätigung Standaufsicht');
+
+  // Drucken: nur das Blatt, Titel als Dateiname
+  await page.evaluate(() => { window.__prints = []; window.print = () => window.__prints.push([document.title, document.body.className]); });
+  await page.click('#btnRecordPrint');
+  const [[title, bodyClass]] = await page.evaluate(() => window.__prints);
+  expect(title).toMatch(/^Trainingsnachweis_\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}$/);
+  expect(bodyClass).toContain('print-record');
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect(page.locator('body')).not.toHaveClass(/print-record/);
+
+  // Zurück: Optionen bleiben erhalten (auch nach Neuladen)
+  await page.click('#btnRecordBack');
+  await visible(page, 'recordModal');
+  await expect(page.locator('#recordShowSignatureColumn')).not.toBeChecked();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#recordModal')).toBeHidden();
+  await page.reload();
+  await page.click('#homeTileBackup');
+  await page.click('#btnOpenRecord');
+  await expect(page.locator('#recordShowSignatureColumn')).not.toBeChecked();
+});

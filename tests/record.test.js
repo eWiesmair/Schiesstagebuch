@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest';
+import { sanitizeClubList, sanitizeShooter } from '../src/js/core/people.js';
+import {
+  buildMonthStrip, buildRecordData, buildRecordHtml, buildRecordTitle, describeRecordFilter, filterRecordSessions,
+  listRecordLocations, resolveRecordPeriod, sanitizeRecordOptions, weaponCategory
+} from '../src/js/core/record.js';
+
+const ses = (date, extra = {}) => ({
+  id: `s_${date}_${extra.location || ''}`, date, createdAt: `${date}T10:00:00Z`,
+  weaponName: 'Sportpistole', weaponCaliber: '.22lr', weaponIcon: 'pistol', distance: '25m',
+  location: 'Stand A', roundsCount: 2, shotsPerRound: 5, rounds: [['10', '9', '9', '8', '7'], ['10', '10', '', '', '']],
+  ...extra
+});
+
+describe('Zeitraum', () => {
+  it('letzte 12 Monate bis heute', () => {
+    expect(resolveRecordPeriod('12m', '2026-12-08')).toEqual({ from: '2025-12-09', to: '2026-12-08' });
+    expect(resolveRecordPeriod('12m', '2028-02-29')).toEqual({ from: '2027-03-01', to: '2028-02-29' });
+  });
+
+  it('Kalenderjahre', () => {
+    expect(resolveRecordPeriod('year', '2026-12-08')).toEqual({ from: '2026-01-01', to: '2026-12-08' });
+    expect(resolveRecordPeriod('lastYear', '2026-12-08')).toEqual({ from: '2025-01-01', to: '2025-12-31' });
+  });
+
+  it('frei: tauscht vertauschte Daten, füllt Lücken', () => {
+    expect(resolveRecordPeriod('custom', '2026-12-08', { from: '2026-05-01', to: '2026-02-01' })).toEqual({ from: '2026-02-01', to: '2026-05-01' });
+    expect(resolveRecordPeriod('custom', '2026-12-08', { from: '2026-05-01' })).toEqual({ from: '2026-05-01', to: '2026-12-08' });
+  });
+});
+
+describe('Optionen', () => {
+  it('ergänzt Standardwerte und verwirft Unbekanntes', () => {
+    const o = sanitizeRecordOptions({ period: 'xyz', type: 'competition', showResults: false, from: 'gestern', excludedClubIds: ['a', 3] });
+    expect(o).toMatchObject({ period: '12m', type: 'competition', showResults: false, showSignatureColumn: true, from: '', excludedClubIds: ['a'] });
+    expect(sanitizeRecordOptions(null).excludedClubIds).toEqual([]);
+  });
+});
+
+describe('Filter', () => {
+  const sessions = [
+    ses('2026-03-01'), ses('2026-01-15', { location: 'stand a' }), ses('2026-02-01', { location: 'Stand B', sessionType: 'competition' }),
+    ses('2025-06-01'), ses('2026-04-01', { location: '' }), { id: 'kaputt', date: 'irgendwann' }
+  ];
+
+  it('Zeitraum inklusive Grenzen, chronologisch', () => {
+    const list = filterRecordSessions(sessions, { from: '2026-01-15', to: '2026-03-01' });
+    expect(list.map(s => s.date)).toEqual(['2026-01-15', '2026-02-01', '2026-03-01']);
+  });
+
+  it('Art: nur Training bzw. nur Bewerb', () => {
+    expect(filterRecordSessions(sessions, { type: 'competition' }).map(s => s.date)).toEqual(['2026-02-01']);
+    expect(filterRecordSessions(sessions, { type: 'training' })).toHaveLength(4);
+  });
+
+  it('Stände ohne Groß-/Kleinschreibung, auch „ohne Angabe“', () => {
+    expect(filterRecordSessions(sessions, { locations: ['Stand A'] })).toHaveLength(3);
+    expect(filterRecordSessions(sessions, { locations: [''] }).map(s => s.date)).toEqual(['2026-04-01']);
+    expect(filterRecordSessions(sessions, { locations: [] })).toEqual([]);
+  });
+
+  it('listet die Stände mit Anzahl, „ohne Angabe“ zuletzt', () => {
+    expect(listRecordLocations(sessions)).toEqual([
+      { name: 'Stand A', count: 3 }, { name: 'Stand B', count: 1 }, { name: '', count: 2 }
+    ]);
+  });
+
+  it('beschreibt aktive Filter', () => {
+    const all = listRecordLocations(sessions);
+    expect(describeRecordFilter({ type: 'all', locations: all.map(l => l.name) }, all)).toBe('');
+    expect(describeRecordFilter({ type: 'training', locations: ['Stand A'] }, all)).toBe('nur Training · Stand A');
+    expect(describeRecordFilter({ type: 'competition', locations: ['Stand A', 'Stand B', ''] }, [...all, { name: 'X' }])).toBe('nur Bewerbe · 3 Schießstände');
+  });
+});
+
+describe('Inhalt', () => {
+  it('Monatsband zählt je Kalendermonat', () => {
+    const strip = buildMonthStrip('2025-12-09', '2026-02-10', [ses('2025-12-20'), ses('2026-02-01'), ses('2026-02-02')]);
+    expect(strip.map(m => [m.key, m.label, m.count])).toEqual([['2025-12', 'Dez', 1], ['2026-01', 'Jän', 0], ['2026-02', 'Feb', 2]]);
+  });
+
+  it('Zeilen, Summen und Waffenübersicht', () => {
+    const sessions = [
+      ses('2026-01-10'),
+      ses('2026-02-07', { sessionType: 'competition', competitionName: 'Pokal', placement: 3, participants: 20, weaponName: 'Büchse', weaponCaliber: '.308', weaponIcon: 'precision' })
+    ];
+    const data = buildRecordData(sessions, { from: '2026-01-01', to: '2026-02-28' }, {
+      ranges: [{ name: 'Stand A', zip: '4020', city: 'Linz' }]
+    });
+    expect(data.totals).toEqual({ count: 2, training: 1, competition: 1, shots: 14, activeMonths: 2, months: 2 });
+    expect(data.rows[0]).toMatchObject({ weekday: 'Sa', location: 'Stand A', locationPlace: '4020 Linz', category: 'Kurzwaffe', shots: 7, result: '63 / 100', format: '2 × 5', distance: '25m' });
+    expect(data.rows[1]).toMatchObject({ competition: true, competitionName: 'Pokal', placement: 'Platz 3 von 20', category: 'Langwaffe' });
+    expect(data.weapons.map(w => [w.label, w.count, w.shots])).toEqual([['Büchse · .308', 1, 7], ['Sportpistole · .22lr', 1, 7]]);
+  });
+
+  it('Waffenart', () => {
+    expect(weaponCategory('pistol')).toBe('Kurzwaffe');
+    expect(weaponCategory('ar')).toBe('Langwaffe');
+  });
+});
+
+describe('Dokument', () => {
+  const data = buildRecordData([ses('2026-01-10', { location: 'Stand <A>' })], { from: '2026-01-01', to: '2026-01-31' });
+  const shooter = sanitizeShooter({ name: 'Max "M" Muster', birthDate: '1987-03-14' });
+  const clubs = sanitizeClubList([{ name: 'SV Eins', memberNo: '1' }, { name: 'SV Zwei' }]);
+  const all = { showResults: true, showSignatureColumn: true, showShooterDeclaration: true, showClubConfirmation: true };
+
+  it('enthält alle Teile und maskiert Eingaben', () => {
+    const html = buildRecordHtml(data, all, { shooter, clubs, createdIso: '2026-12-08' });
+    expect(html).toContain('Trainingsnachweis Sportschießen');
+    expect(html).toContain('01.01.2026 – 31.01.2026');
+    expect(html).toContain('Max &quot;M&quot; Muster');
+    expect(html).toContain('Stand &lt;A&gt;');
+    expect(html).not.toContain('Stand <A>');
+    expect(html).toContain('Bestätigung Standaufsicht');
+    expect(html).toContain('Erklärung des Schützen');
+    expect(html).toContain('Bestätigung SV Eins');
+    expect(html).toContain('Bestätigung SV Zwei');
+    expect(html).toContain('63 / 100');
+    // Seitenfuß (CSS-Zeichenkette) ohne Anführungszeichen aus Eingaben
+    expect(html).toMatch(/@bottom-left \{ content: "Trainingsnachweis · Max {2}M {2}Muster · 01\.01\.2026 – 31\.01\.2026"/);
+  });
+
+  it('ohne Ergebnisse und Unterschriften', () => {
+    const html = buildRecordHtml(data, { showResults: false, showSignatureColumn: false, showShooterDeclaration: false, showClubConfirmation: false }, { shooter, clubs });
+    expect(html).not.toContain('63 / 100');
+    expect(html).not.toContain('Bestätigung Standaufsicht');
+    expect(html).not.toContain('Erklärung des Schützen');
+    expect(html).not.toContain('tn-confirms');
+  });
+
+  it('Vereinsbestätigung ohne Vereine: allgemeines Feld; ohne Schütze: Leerzeilen', () => {
+    const html = buildRecordHtml(data, all, { shooter: null, clubs: [] });
+    expect(html).toContain('Bestätigung Verein / Schießstand');
+    expect(html).toContain('tn-blank');
+  });
+
+  it('Titel = Dateiname der PDF', () => {
+    expect(buildRecordTitle(shooter, '2026-01-01', '2026-01-31')).toBe('Trainingsnachweis_Max-M-Muster_2026-01-01_2026-01-31');
+    expect(buildRecordTitle(null, '2026-01-01', '2026-01-31')).toBe('Trainingsnachweis_2026-01-01_2026-01-31');
+  });
+});

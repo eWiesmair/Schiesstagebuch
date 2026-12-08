@@ -72,6 +72,81 @@
     </div>
   </div>
 
+  <!-- ================= TRAININGSNACHWEIS: OPTIONEN ================= -->
+  <div id="recordModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl bg-tactical-900 border border-gold-500/30 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Trainingsnachweis</h2>
+          <p class="text-[11px] text-slate-400">Zum Ausdrucken oder als PDF – Nachweis über deine Trainings und Bewerbe.</p>
+        </div>
+        <button id="btnRecordClose" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 text-sm font-semibold transition" aria-label="Schließen">✕</button>
+      </div>
+
+      <div id="recordShooterHint" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/35 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <p class="text-xs text-amber-200">Schützendaten fehlen – sie erscheinen sonst als leere Zeilen.</p>
+        <button type="button" data-goto-master="shooter" class="record-goto-master px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition">Jetzt anlegen</button>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Zeitraum</div>
+        <div id="recordPeriods" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="space-y-1 min-w-0"><span class="block text-[11px] text-slate-400">Von</span><input id="recordFrom" type="date" class="min-w-0 w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white [color-scheme:dark]" /></label>
+          <label class="space-y-1 min-w-0"><span class="block text-[11px] text-slate-400">Bis</span><input id="recordTo" type="date" class="min-w-0 w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white [color-scheme:dark]" /></label>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Art</div>
+        <div id="recordTypes" class="grid grid-cols-3 gap-1.5"></div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Schießstände</span>
+          <span class="flex gap-1">
+            <button id="btnRecordLocAll" type="button" class="px-2 py-0.5 rounded-lg text-[11px] font-semibold text-gold-400 hover:bg-white/5">Alle</button>
+            <button id="btnRecordLocNone" type="button" class="px-2 py-0.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:bg-white/5">Keine</button>
+          </span>
+        </div>
+        <div id="recordLocations" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Vereine auf dem Nachweis</div>
+        <div id="recordClubs" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Inhalt</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+          <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-950 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none"><input id="recordShowResults" type="checkbox" class="w-4 h-4 accent-gold-500 shrink-0" />Ergebnisse anzeigen</label>
+          <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-950 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none"><input id="recordShowSignatureColumn" type="checkbox" class="w-4 h-4 accent-gold-500 shrink-0" />Spalte „Bestätigung Standaufsicht“</label>
+          <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-950 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none"><input id="recordShowShooterDeclaration" type="checkbox" class="w-4 h-4 accent-gold-500 shrink-0" />Erklärung des Schützen</label>
+          <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-950 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none"><input id="recordShowClubConfirmation" type="checkbox" class="w-4 h-4 accent-gold-500 shrink-0" />Bestätigung Verein</label>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/10">
+        <span id="recordCount" class="text-sm font-semibold text-slate-200">–</span>
+        <button id="btnRecordPreview" type="button" class="py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-sm transition active:scale-[0.98]">Vorschau &amp; Drucken</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TRAININGSNACHWEIS: VORSCHAU (wird gedruckt) ================= -->
+  <div id="recordPreview" class="hidden fixed inset-0 z-50 bg-tactical-950 flex flex-col">
+    <div class="record-toolbar flex flex-wrap items-center gap-2 px-3 py-2.5 border-b border-white/10 bg-tactical-900">
+      <button id="btnRecordBack" type="button" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-sm font-semibold text-white transition">‹ Optionen</button>
+      <span class="mr-auto text-[11px] text-slate-400 min-w-0">Im Druckdialog „Als PDF speichern“ wählen, um eine PDF-Datei zu erhalten.</span>
+      <button id="btnRecordPrint" type="button" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition">Drucken / PDF</button>
+    </div>
+    <div id="recordScroll" class="flex-1 overflow-auto p-3 sm:p-6">
+      <div id="recordSheet" class="mx-auto w-max"></div>
+    </div>
+  </div>
+
   <!-- ================= TOAST-BENACHRICHTIGUNG ================= -->
   <div id="toast" class="pointer-events-none fixed top-4 left-1/2 -translate-x-1/2 z-50 opacity-0 -translate-y-2 transition-all duration-200">
     <div id="toastInner" class="px-4 py-2.5 rounded-xl bg-tactical-800/95 backdrop-blur-md border border-gold-500/35 text-sm font-semibold text-white shadow-2xl">
