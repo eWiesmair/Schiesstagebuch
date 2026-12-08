@@ -57,13 +57,19 @@ describe('Arten ohne Schussdaten', () => {
     expect(summarizeEntry(st, profiles).primary).toBe('HF 5,1235');
   });
 
-  it('DryFire mit Waffe, Weiterbildung ohne Waffe – ohne Ergebnis', () => {
+  it('DryFire und Weiterbildung mit Waffe; Weiterbildung mit Schusszahl', () => {
     expect(summarizeEntry(ringEntry({ sessionType: 'dryfire' }), profiles)).toMatchObject({
       type: 'DryFire', primary: '', secondary: '', title: 'Glock 17', subtitle: 'SV Nord'
     });
-    const course = cloneSessionToEditor({ sessionType: 'course', competitionName: 'Kampfrichterkurs', weaponName: 'Glock 17', location: 'LSV' });
-    expect(summarizeEntry(course, profiles)).toMatchObject({ type: 'Weiterbildung', title: 'Kampfrichterkurs', subtitle: 'LSV' });
-    expect(describeEntryDetails(course, profiles).map(r => r.label)).toEqual(['Datum', 'Art', 'Schießstand']);
+    const course = cloneSessionToEditor({ sessionType: 'course', date: '2026-12-07', competitionName: 'Kampfrichterkurs', weaponName: 'Glock 17', location: 'LSV', shotCount: 120 });
+    expect(summarizeEntry(course, profiles)).toMatchObject({
+      type: 'Weiterbildung', primary: '120 Schuss', title: 'Kampfrichterkurs', subtitle: 'Glock 17 · LSV'
+    });
+    expect(describeEntryDetails(course, profiles).map(r => [r.label, r.value])).toEqual([
+      ['Datum', '07.12.2026'],
+      ['Art', 'Weiterbildung – Kampfrichterkurs'], ['Waffe', 'Glock 17'], ['Schuss', '120 Schuss'], ['Schießstand', 'LSV']
+    ]);
+    expect(summarizeEntry(cloneSessionToEditor({ sessionType: 'course' }), profiles).primary).toBe('');
   });
 });
 

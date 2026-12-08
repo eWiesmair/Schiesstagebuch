@@ -2,7 +2,7 @@
 import {
   DEFAULT_IPSC_HITS_PER_PAPER, DEFAULT_IPSC_PAPER_TARGETS, DEFAULT_IPSC_STEEL_TARGETS, DEFAULT_ROUNDS_COUNT,
   DEFAULT_SHOTS_PER_ROUND, MAX_IPSC_HITS_PER_PAPER, MAX_IPSC_PAPER_TARGETS, MAX_IPSC_STEEL_TARGETS, MAX_ROUNDS,
-  MAX_IPSC_PENALTY_COUNT, MAX_IPSC_TIME, MAX_SHOTS_PER_ROUND, MIN_ROUNDS, MIN_SHOTS_PER_ROUND, SESSION_TYPES
+  MAX_IPSC_PENALTY_COUNT, MAX_IPSC_TIME, MAX_SHOTS_PER_ROUND, MAX_SHOT_COUNT, MIN_ROUNDS, MIN_SHOTS_PER_ROUND, SESSION_TYPES
 } from './constants.js';
 import { normalizeCompetitionFields } from './competition.js';
 import { clampInt, getRingMax } from './scoring.js';
@@ -131,6 +131,20 @@ export function normalizeIpscTime(value) {
   return Math.round(n * 100) / 100;
 }
 
+// Schusszahl von Hand: '' oder ganze Zahl 0 … 99999
+export function normalizeShotCount(value) {
+  if (value === null || value === undefined || String(value).trim() === '') return '';
+  const n = Number(String(value).trim());
+  return Number.isInteger(n) && n >= 0 && n <= MAX_SHOT_COUNT ? n : '';
+}
+
+// Abgegebene Schüsse: erfasste Treffer bzw. von Hand eingetragene Schusszahl (Weiterbildung)
+export function getShotsFired(state, totalShots) {
+  const type = SESSION_TYPES[normalizeSessionType(state && state.sessionType)];
+  if (type.shooting) return totalShots;
+  return type.shotCount ? Number(normalizeShotCount(state.shotCount)) || 0 : 0;
+}
+
 // Bringt eine Aktivität (Entwurf, gespeicherter Eintrag oder Import) in das gültige Format.
 export function cloneSessionToEditor(src = {}) {
   const scoringMode = src.scoringMode === 'ipsc' ? 'ipsc' : 'rings';
@@ -168,19 +182,22 @@ export function cloneSessionToEditor(src = {}) {
     rounds: normalizeRows(src.rounds, getTargetPlan({ ...format, scoringMode })),
     // Schießstand (aus den Stammdaten, Verknüpfung über die ID)
     rangeId: text(src.rangeId, 80),
-    location: text(src.location)
+    location: text(src.location),
+    // Schusszahl von Hand (Weiterbildung): '' oder 0 … 99999
+    shotCount: normalizeShotCount(src.shotCount)
   };
   return stripUnusedFields(out);
 }
 
 /**
  * DryFire, Weiterbildung, Siegerehrung: ohne Schussdaten (Treffer, Munition, Distanz, IPSC-Zeit/Strafen);
- * Weiterbildung ohne Waffe; Gesamtergebnis nur bei der Siegerehrung. Wertungsmodus und Ablauf bleiben
+ * Schusszahl von Hand nur bei der Weiterbildung; Gesamtergebnis nur bei der Siegerehrung. Wertungsmodus und Ablauf bleiben
  * als Einstellung erhalten (Siegerehrung: Punkte oder Hit Factor; Wechsel zurück zu Training).
  */
 function stripUnusedFields(state) {
   const type = SESSION_TYPES[state.sessionType];
   if (!type.result) state.awardResult = '';
+  if (!type.shotCount) state.shotCount = '';
   if (type.shooting) return state;
   state.rounds = state.rounds.map(row => row.map(() => ''));
   Object.assign(state, { ammoId: '', ammo: '', distance: '', ipscTime: '', ipscNoShoots: 0, ipscProcedurals: 0 });

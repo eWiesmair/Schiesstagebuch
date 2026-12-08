@@ -55,6 +55,7 @@ export const RING_MAX_PRESETS = [10, 11, 5];
  * - counted: zählt als Termin (Nachweis, Startseite); die Siegerehrung nicht – sie gehört zu
  *   einem Cup, dessen Runden schon als Bewerbe erfasst sind
  * - weapon: Waffe wählbar; named: Name/Titel; placement: Platz/Teilnehmer; result: Gesamtergebnis von Hand
+ * - shotCount: Schusszahl von Hand (ohne Treffererfassung)
  */
 export const SESSION_TYPES = {
   training: {
@@ -75,7 +76,7 @@ export const SESSION_TYPES = {
   },
   course: {
     label: 'Weiterbildung', canvasLabel: 'WEITERBILDUNG', hint: 'Kurs, Seminar, Schulung',
-    shooting: false, counted: true, weapon: false, named: true, placement: false, result: false,
+    shooting: false, counted: true, weapon: true, named: true, placement: false, result: false, shotCount: true,
     nameLabel: 'Titel der Weiterbildung (in der Grafik)', namePlaceholder: 'z. B. Kampfrichterkurs, Erste Hilfe',
     notesLabel: 'Notiz – Inhalte, Veranstalter, Dauer', notesPlaceholder: 'Veranstalter, Vortragende, Inhalte, Dauer …'
   },
@@ -90,6 +91,8 @@ export const SESSION_TYPE_IDS = Object.keys(SESSION_TYPES);
 
 // Gesamtergebnis der Siegerehrung (Punkte bzw. Hit Factor), von Hand eingetragen
 export const MAX_AWARD_RESULT = 99999;
+// Schusszahl von Hand (Weiterbildung)
+export const MAX_SHOT_COUNT = 99999;
 
 export const GERMAN_MONTHS = [
   'JAN', 'FEB', 'MÄR', 'APR', 'MAI', 'JUN',

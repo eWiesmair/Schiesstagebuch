@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND } from '../src/js/core/constants.js';
 import {
-  cloneSessionToEditor, countHitsOutside, createEmptyRounds, createNewEditorState, getTargetPlan, normalizeRounds,
-  reshapeIpscRows, resolveFormat
+  cloneSessionToEditor, countHitsOutside, createEmptyRounds, createNewEditorState, getShotsFired, getTargetPlan, normalizeRounds,
+  normalizeShotCount, reshapeIpscRows, resolveFormat
 } from '../src/js/core/model.js';
 
 describe('Treffer-Raster', () => {
@@ -139,8 +139,21 @@ describe('Arten ohne Schussdaten', () => {
     expect(st).toMatchObject({ weaponName: 'Glock 17', ammoId: '', ammo: '', distance: '', awardResult: '' });
   });
 
-  it('Weiterbildung ohne Waffe', () => {
-    expect(cloneSessionToEditor({ ...base, sessionType: 'course' })).toMatchObject({ weaponId: '', weaponName: '', weaponCaliber: '' });
+  it('Weiterbildung: Waffe und Schusszahl von Hand, keine Treffer/Munition', () => {
+    const st = cloneSessionToEditor({ ...base, sessionType: 'course', shotCount: '120' });
+    expect(st).toMatchObject({ weaponName: 'Glock 17', weaponCaliber: '9×19', shotCount: 120, ammo: '', distance: '' });
+    expect(st.rounds.flat().every(t => t === '')).toBe(true);
+    expect(getShotsFired(st, 0)).toBe(120);
+    expect(cloneSessionToEditor({ ...base, sessionType: 'course', shotCount: 'viele' }).shotCount).toBe('');
+  });
+
+  it('Schusszahl nur bei der Weiterbildung', () => {
+    ['training', 'dryfire', 'ceremony'].forEach(t => expect(cloneSessionToEditor({ ...base, sessionType: t, shotCount: 50 }).shotCount).toBe(''));
+    expect(getShotsFired({ sessionType: 'training' }, 7)).toBe(7);
+    expect(getShotsFired({ sessionType: 'dryfire', shotCount: 50 }, 0)).toBe(0);
+    expect(normalizeShotCount('-1')).toBe('');
+    expect(normalizeShotCount('1,5')).toBe('');
+    expect(normalizeShotCount(0)).toBe(0);
   });
 
   it('Siegerehrung: Platz und Gesamtergebnis, keine Treffer', () => {

@@ -3,7 +3,7 @@ import { formatAwardResult, formatPlacement, getCompetitionName, isCompetition }
 import { SESSION_TYPES, SESSION_TYPE_IDS } from './constants.js';
 import { escapeHtml, formatHitFactor, formatShortDate } from './format.js';
 import { findProfileForState } from './masterdata.js';
-import { cloneSessionToEditor, getWeaponLabel } from './model.js';
+import { cloneSessionToEditor, getShotsFired, getWeaponLabel } from './model.js';
 import { describeFederation, describeMembership } from './people.js';
 import { findRangeForState } from './ranges.js';
 import { describeFormat, describeScoring } from './scoring.js';
@@ -193,7 +193,8 @@ export function buildRecordData(sessions, { from, to }, { profiles = [], ranges 
       discipline: cfg.shooting || cfg.result ? scoring : '',
       format: cfg.shooting ? describeFormat(ed) : '',
       distance: cfg.shooting && ed.scoringMode !== 'ipsc' ? ed.distance.trim() : '',
-      shots: cfg.shooting ? st.totalShots : 0,
+      shots: getShotsFired(ed, st.totalShots), // Weiterbildung: Schusszahl von Hand
+      shotsKnown: Boolean(cfg.shooting || (cfg.shotCount && ed.shotCount !== '')),
       result: cfg.shooting ? resultText(ed, st) : formatAwardResult(ed),
       placement: formatPlacement(ed)
     };
@@ -309,7 +310,7 @@ function listTable(data, opts) {
     <td>${r.location ? e(r.location) : '–'}${r.locationPlace ? `<div class="tn-sub">${e(r.locationPlace)}</div>` : ''}</td>
     <td>${r.weapon ? e(r.weapon) : '–'}<div class="tn-sub">${e([r.caliber, r.category].filter(Boolean).join(' · '))}</div></td>
     <td>${r.discipline ? e(r.discipline) : '–'}<div class="tn-sub">${e([r.format, r.distance].filter(Boolean).join(' · '))}</div></td>
-    <td class="tn-r">${r.shooting ? r.shots : '–'}</td>
+    <td class="tn-r">${r.shotsKnown ? r.shots : '–'}</td>
     ${opts.showResults ? `<td class="tn-res tn-nowrap">${r.result ? e(r.result) : (r.placement ? '' : '–')}${r.placement ? `<div class="tn-sub">${e(r.placement)}</div>` : ''}</td>` : ''}
     ${opts.showSignatureColumn ? '<td class="tn-sign"></td>' : ''}
   </tr>`;

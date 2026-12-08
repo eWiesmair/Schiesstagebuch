@@ -38,7 +38,7 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
   - IPSC-Wertung: Zeit, No-Shoots und Verfahrensfehler; je Fehler (M), No-Shoot und Verfahrensfehler
     10 Punkte Abzug (nie unter 0), **Hit Factor** = Punkte ÷ Zeit – in Grafik, Tagebuch, Analyse und CSV
   - Bewerb: Name und Platzierung erscheinen in der Grafik; der Bewerbsbericht ist ein eigenes PNG
-  - **DryFire** (Übung, Waffe, Notiz), **Weiterbildung** (Titel, Notiz, ohne Waffe) und **Siegerehrung**
+  - **DryFire** (Übung, Waffe, Notiz), **Weiterbildung** (Titel, Waffe, Schusszahl von Hand, Notiz) und **Siegerehrung**
     (Cup/Gesamtwertung: Platz/Teilnehmer, Gesamtpunkte bzw. bei IPSC Hit Factor, Wertungsmodus, Waffe, Notiz) haben
     keine Schussdaten: ohne Treffer-Tab, Munition, Distanz und Ablauf; Treffer werden beim Wechsel nach Rückfrage
     entfernt. Die Grafik zeigt Name, Eckdaten und Notiz (Siegerehrung zusätzlich Platzierung & Gesamtergebnis).

@@ -101,12 +101,12 @@ describe('CSV-Export', () => {
       date: '2026-11-30', sessionType: 'ceremony', competitionName: 'Landescup', placement: 2, participants: 30, awardResult: '1124,5', weaponName: 'LG'
     }), { id: 'c1' });
     const ipsc = toStoredSession(createNewEditorState({ date: '2026-12-01', sessionType: 'ceremony', scoringMode: 'ipsc', awardResult: 5.5 }), { id: 'c2' });
-    const course = toStoredSession(createNewEditorState({ date: '2026-12-02', sessionType: 'course', competitionName: 'Kurs', competitionReport: 'Inhalte' }), { id: 'c3' });
+    const course = toStoredSession(createNewEditorState({ date: '2026-12-02', sessionType: 'course', competitionName: 'Kurs', competitionReport: 'Inhalte', shotCount: 80 }), { id: 'c3' });
     const lines = buildCsv([rings, ipsc, course]).slice(1).split('\r\n');
     expect(new Set(lines.map(l => l.split(';').length)).size).toBe(1);
     expect(lines[1]).toContain('2026-11-30;Siegerehrung;LG;;;rings;;1124,5;;;;;;;;;;;;Landescup;2;30;;');
     expect(lines[2]).toContain('2026-12-01;Siegerehrung;;;;ipsc;minor;;;;;;;;;;;;;;;;;;;;;5,5000');
-    expect(lines[3]).toContain('2026-12-02;Weiterbildung;;;;;;;;;;;;;;;;;;Kurs;;;Inhalte;');
+    expect(lines[3]).toContain('2026-12-02;Weiterbildung;;;;;;;;80;;;;;;;;;;Kurs;;;Inhalte;');
     expect(lines[3].endsWith(';;;;;;;;;;')).toBe(true); // keine Runden
   });
 
