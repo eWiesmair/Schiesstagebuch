@@ -79,11 +79,17 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
 
 `Schiesstagebuch.html` ist vollständig eigenständig: JavaScript, CSS (Tailwind) und die Schriften
 Inter und Barlow Condensed (SIL Open Font License) sind eingebettet. Zur Laufzeit wird nichts aus dem
-Internet geladen.
+Internet geladen (Ausnahme: „Nach Update suchen“ auf Knopfdruck, siehe unten).
 
 Auf der GitHub-Seite hält ein Service Worker die App offline bereit. Die App-Seite selbst wird bei
-Internetverbindung immer frisch geladen, Updates sind also nach einmal Neuladen sichtbar. Die aktuelle
-**App-Version** steht unten im Dialog „PNG erstellen“.
+Internetverbindung immer frisch geladen, Updates sind also nach einmal Neuladen sichtbar.
+
+**Über die App** (Startseite unten bzw. „Daten“ → „Über die App“) zeigt Version (Prüfsumme der App),
+Stand (Datum des Commits), Änderung (Commit/PR mit Link), Datenformat und Umgebung. „Nach Update suchen“
+vergleicht mit der veröffentlichten `version.json`; auf der GitHub-Seite geschieht das automatisch beim Start
+(höchstens alle 30 Minuten) und ein Hinweis bietet „Neu laden“ an. Die lokale Datei prüft nur auf Knopfdruck
+und verweist bei einer neueren Version auf die Webseite. „Infos kopieren“ liefert alle Angaben als Text für
+Fehlermeldungen. JSON-Backups enthalten die App-Version (`appVersion`, `appBuildDate`).
 
 ## Entwicklung
 
@@ -102,7 +108,8 @@ npm run icons      # nur nach Änderung an public/icons/icon.svg: erzeugt die PN
 
 Für die Oberflächentests einmalig den Browser installieren: `npx playwright install chromium`.
 Sie laufen als Desktop-Chrome und als Pixel 7 und prüfen u. a. Erfassen, Speichern, Tagebuch,
-PNG-Export (Speichern/Ansehen), Bewerbsbericht, Stammdaten, Analyse und JSON-/CSV-Export.
+PNG-Export (Speichern/Ansehen), Bewerbsbericht, Stammdaten, Analyse, JSON-/CSV-Export und „Über die App“
+(als lokale Datei und über einen kleinen Test-Server als Webseite).
 
 Lokal ansehen: `npm run build`, dann `dist/Schiesstagebuch.html` im Browser öffnen. Die GitHub Action
 (`.github/workflows/ci.yml`) führt bei jedem PR Lint, Unit-Tests und Oberflächentests aus; auf `main` zusätzlich
@@ -129,6 +136,7 @@ src/
       entry.js        Eintrag: Kurzfassung für die Tagebuch-Liste, Eckdaten für die Ansicht
       trend.js        Trendlinie & Einschätzung besser/gleich/schlechter
       storage.js      Speicherort, Browser, Backup-Erinnerung
+      appinfo.js      Über die App: Version/Stand, Update-Vergleich, Umgebung, kopierbarer Info-Text
       model.js        Datenmodell eines Trainings
       stats.js        Wertung & Statistik (Ringe, IPSC Minor/Major)
       session.js      gespeichertes Format, Kennzahlen, Schema-Version
@@ -142,7 +150,8 @@ src/
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Backup
       master.js       Stammdaten-Ansicht (Einstieg)
       master/         common (Listenzeile, Speichern), weapons, ranges, profiles; Munition in ui/ammo.js
-scripts/build.mjs     baut dist/: bündelt die App in eine Datei (esbuild + Tailwind CLI + Base64-Schriften), sw.js, public/
+scripts/build.mjs     baut dist/: bündelt die App in eine Datei (esbuild + Tailwind CLI + Base64-Schriften), sw.js,
+                      version.json (Version, Commit, Datum, PR – auch in <meta name="app-build"> der App), public/
 scripts/icons.mjs     erzeugt die PNG-App-Icons (192, 512, maskable, Apple 180) aus public/icons/icon.svg
 src/sw.template.js    Offline-Cache für die GitHub-Seite (Version = Prüfsumme der App)
 public/               unverändert veröffentlicht: index.html (Weiterleitung), manifest.webmanifest, icons/ (icon.svg = Quelle)

@@ -11,6 +11,7 @@ import { hasShooter, sanitizeClubList, sanitizeShooter } from '../core/people.js
 import { sanitizeRangeList } from '../core/ranges.js';
 import { getSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
+import { renderAboutCard } from './about.js';
 import { renderAmmoPresetsUI } from './ammo.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
@@ -33,6 +34,7 @@ export function renderBackupView() {
 
   byId('toggleAfterSaveOffer').checked = store.afterSaveOffer;
   renderStorageStatus();
+  renderAboutCard();
 
   const reminder = getBackupReminder(store.lastBackupAt, store.sessions);
   setSectionSummary('backupJson',
