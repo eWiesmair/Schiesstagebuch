@@ -10,8 +10,7 @@ import { applyFormat, applyIpscFormat, applyRingMax, setSessionType, updateCompe
 import { markDirty, saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI, renderSetupUI, renderTabsUI, selectRangeById, selectScoringProfileById, selectWeaponById, selectWeaponCaliber, switchView } from './editor.js';
 import {
-  closePngModal, downloadPng, downloadReport, downloadZoom, enableRepeatDownloads, openPngModal, openReportView,
-  sharePng, shareReport, shareZoom
+  closePngModal, downloadPng, downloadReport, downloadZoom, enableRepeatDownloads, openPngModal, openReportView
 } from './export.js';
 import { getKeypadTokens, handleBackspace, setIpscTime, stepIpscPenalty, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
 import { renderLogbookView, toggleFilterPanel } from './logbook.js';
@@ -46,15 +45,12 @@ export function bindEvents() {
   document.getElementById('btnCloseZoom').addEventListener('click', closeZoomModal);
   document.getElementById('zoomModal').addEventListener('click', (e) => { if (e.target.id === 'zoomModal') closeZoomModal(); });
   document.getElementById('btnZoomDownload').addEventListener('click', downloadZoom);
-  document.getElementById('btnZoomShare').addEventListener('click', shareZoom);
   enableRepeatDownloads();
-  // PNG erstellen (Ergebnis-Grafik / Bewerbsbericht – teilen oder speichern)
+  // PNG erstellen (Ergebnis-Grafik / Bewerbsbericht – speichern oder ansehen)
   document.getElementById('btnCreatePng').addEventListener('click', openPngModal);
   document.getElementById('btnPngClose').addEventListener('click', closePngModal);
   document.getElementById('pngModal').addEventListener('click', (e) => { if (e.target.id === 'pngModal') closePngModal(); });
-  document.getElementById('btnPngShare').addEventListener('click', sharePng);
   document.getElementById('btnPngDownload').addEventListener('click', downloadPng);
-  document.getElementById('btnReportShare').addEventListener('click', shareReport);
   document.getElementById('btnReportDownload').addEventListener('click', downloadReport);
   document.getElementById('btnPngView').addEventListener('click', () => { closePngModal(); openZoomModal(); });
   document.getElementById('btnReportView').addEventListener('click', openReportView);

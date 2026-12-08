@@ -2,7 +2,6 @@
 import { layoutCompetitionReport, renderCompetitionReportTo } from '../core/canvas.js';
 import { isCompetition } from '../core/competition.js';
 import { buildExportFilename, buildReportFilename } from '../core/format.js';
-import { getWeaponLabel } from '../core/model.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
 import { entryCanvas, renderEntryCanvas } from './entryView.js';
@@ -70,19 +69,8 @@ export function enableRepeatDownloads() {
   document.addEventListener('pointerdown', noop, { passive: true });
 }
 
-// Teilen von Bilddateien möglich (Handy-Browser, teils auch Desktop)? Dann zusätzlich „Teilen“ anbieten.
-export function canShareFiles() {
-  if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return false;
-  try {
-    return navigator.canShare({ files: [new File([new Blob([''], { type: 'image/png' })], 'test.png', { type: 'image/png' })] });
-  } catch {
-    return false;
-  }
-}
-
 async function buildGraphic(state, c) {
-  const weapon = getWeaponLabel(state);
-  return { blob: await canvasToBlob(c), filename: buildExportFilename(state), title: weapon ? `Schießtraining – ${weapon}` : 'Schießtraining' };
+  return { blob: await canvasToBlob(c), filename: buildExportFilename(state) };
 }
 
 // Bewerbsbericht als eigenes PNG im gleichen Design
@@ -98,7 +86,7 @@ async function buildReport(state) {
   const layout = layoutCompetitionReport(off.getContext('2d'), state);
   off.height = layout.height; // setzt den Kontext zurück -> danach zeichnen
   renderCompetitionReportTo(off.getContext('2d'), state, layout);
-  return { blob: await canvasToBlob(off), filename: buildReportFilename(state), title: 'Bewerbsbericht' };
+  return { blob: await canvasToBlob(off), filename: buildReportFilename(state) };
 }
 
 // Bilder vorab erzeugen (beim Öffnen von PNG-Dialog bzw. Zoom): Das Teilen-Menü startet dann ohne Wartezeit –
@@ -154,21 +142,6 @@ function saveItem(item, label) {
   showToast(`Im Download-Ordner gespeichert: ${item.filename}`);
 }
 
-// Teilen-Menü (WhatsApp, Mail …); ohne Teilen-Funktion wird stattdessen gespeichert
-async function shareItem(item, label) {
-  if (!item || !item.blob) return showToast(`${label} konnte nicht erstellt werden.`);
-  const file = new File([item.blob], item.filename, { type: 'image/png' });
-  if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: item.title });
-      return;
-    } catch (err) {
-      if (err && err.name === 'AbortError') return;
-    }
-  }
-  saveItem(item, label);
-}
-
 // Vorbereitetes Bild sofort verwenden, sonst erst erzeugen
 function withGraphic(fn) {
   const ready = getPrepared('graphic');
@@ -184,15 +157,12 @@ function withReport(fn) {
 }
 
 export const downloadPng = () => withGraphic(saveItem);
-export const sharePng = () => withGraphic(shareItem);
 export const downloadReport = () => withReport(saveItem);
-export const shareReport = () => withReport(shareItem);
 
-// Vollbild-Ansicht zeigt Grafik oder Bewerbsbericht; die Knöpfe dort richten sich danach.
+// Vollbild-Ansicht zeigt Grafik oder Bewerbsbericht; „Speichern“ dort richtet sich danach.
 // Ausweichweg, falls ein Download blockiert wird: Bild lange drücken → „Bild herunterladen“.
 const zoomKind = () => document.getElementById('zoomModal').dataset.kind || 'graphic';
 export const downloadZoom = () => (zoomKind() === 'report' ? downloadReport() : downloadPng());
-export const shareZoom = () => (zoomKind() === 'report' ? shareReport() : sharePng());
 
 let zoomUrl = null;
 export function setZoomImage(kind, src, title) {
@@ -211,26 +181,13 @@ export function openReportView() {
     if (!item || !item.blob) return showToast(`${label} konnte nicht erstellt werden.`);
     closePngModal();
     setZoomImage('report', URL.createObjectURL(item.blob), 'Bewerbsbericht');
-    applyShareMode();
     document.getElementById('zoomModal').classList.remove('hidden');
-  });
-}
-
-// „Speichern“ (Download-Ordner) überall; „Teilen“ zusätzlich, wenn der Browser Bilder teilen kann
-export function applyShareMode() {
-  const share = canShareFiles();
-  ['btnPngShare', 'btnReportShare', 'btnZoomShare'].forEach(id => document.getElementById(id).classList.toggle('hidden', !share));
-  ['pngShareRow', 'reportShareRow'].forEach(id => {
-    const row = document.getElementById(id);
-    row.classList.toggle('grid-cols-1', !share);
-    row.classList.toggle('grid-cols-2', share);
   });
 }
 
 // Dialog "PNG erstellen": Ergebnis-Grafik und (bei Bewerb) Bewerbsbericht
 export function openPngModal() {
   document.getElementById('pngReportBlock').classList.toggle('hidden', !isCompetition(getExportTarget().state));
-  applyShareMode();
   prepareExports();
   document.getElementById('pngModal').classList.remove('hidden');
 }

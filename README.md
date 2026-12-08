@@ -39,9 +39,8 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
   - Bewerb: Name und Platzierung erscheinen in der Grafik; der Bewerbsbericht ist ein eigenes PNG
   - Treffer per Touch-Tastenfeld oder Tastatur (0–9, T = 10, E = 11, X; IPSC: A/C/D/M bzw. S/M)
   - **PNG erstellen**: Ergebnis-Grafik bzw. Bewerbsbericht – **Speichern** legt die PNG auf allen Geräten im
-    Download-Ordner ab (Android: Dateien › Downloads, iPhone: Dateien-App › Downloads); **Teilen** zusätzlich,
-    wenn der Browser Bilder teilen kann; **Ansehen** zeigt das Bild groß (Ausweichweg: lange drücken →
-    „Bild herunterladen“). Mehrere Downloads nacheinander klappen auch in Android-Chrome ohne Neuladen
+    Download-Ordner ab (Android: Dateien › Downloads, iPhone: Dateien-App › Downloads); **Ansehen** zeigt das Bild groß
+    (lange drücken → „Bild herunterladen“, kopieren oder teilen)
 - **Tagebuch** – kompakte Liste (Datum, Art, Ergebnis, Waffe, Wertung, Stand); Suche immer sichtbar, Filter und
   Sortierung einklappbar (Standard: eingeklappt). Antippen öffnet die **Ansicht** des Eintrags – schreibgeschützt
   mit Grafik, Eckdaten, Bewerbsbericht und Treffern; dort Bearbeiten, PNG, Als Vorlage und Löschen
