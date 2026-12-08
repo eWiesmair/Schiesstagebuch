@@ -45,14 +45,18 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await expect(page.locator('#ammoBlock')).toBeHidden();
   await expect(page.locator('#scoringCard')).toBeHidden();
   await expect(page.locator('#placementFields')).toBeHidden();
+  await expect(page.locator('#shotCountWrap')).toBeHidden();
   await page.fill('#inputCompetitionName', 'Ziehen & erster Schuss');
   await saveSession(page);
   await goHome(page);
 
-  // Weiterbildung: ohne Waffe
+  // Weiterbildung: Waffe und Schusszahl von Hand, keine Munition/Treffer
   await startWithType(page, 'course');
-  await expect(page.locator('#weaponCard')).toBeHidden();
+  await visible(page, 'weaponCard');
+  await expect(page.locator('#ammoBlock')).toBeHidden();
+  await visible(page, 'shotCountWrap');
   await page.fill('#inputCompetitionName', 'Kampfrichterkurs');
+  await page.fill('#inputShotCount', '120');
   await saveSession(page);
   await goHome(page);
 
@@ -88,10 +92,10 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await expect(page.locator('#proofRecordCount')).toHaveText('2 Termine');
   await page.click('#btnOpenRecord');
   await visible(page, 'recordModal');
-  await expect(page.locator('#recordCount')).toHaveText('2 Termine · + 1 Siegerehrung · 0 Schuss');
+  await expect(page.locator('#recordCount')).toHaveText('2 Termine · + 1 Siegerehrung · 120 Schuss');
   await expect(page.locator('#recordTypes')).toContainText('Siegerehrung (1)');
   await page.uncheck('[data-record-type="dryfire"]');
-  await expect(page.locator('#recordCount')).toHaveText('1 Termin · + 1 Siegerehrung · 0 Schuss');
+  await expect(page.locator('#recordCount')).toHaveText('1 Termin · + 1 Siegerehrung · 120 Schuss');
   await page.check('[data-record-type="dryfire"]');
   await page.click('#btnRecordPreview');
   const sheet = page.locator('#recordSheet');
@@ -99,4 +103,5 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await expect(sheet).toContainText('Landescup KK');
   await expect(sheet).toContainText('1124,5 Ringe');
   await expect(sheet).toContainText('zählt nicht als Termin');
+  await expect(sheet.locator('tr', { hasText: 'Kampfrichterkurs' })).toContainText('120');
 });

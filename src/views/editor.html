@@ -209,6 +209,11 @@
                     <input id="inputParticipants" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="z. B. 24" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
                   </label>
                 </div>
+                <!-- Weiterbildung: Schusszahl von Hand (ohne Treffererfassung) -->
+                <label id="shotCountWrap" class="hidden block space-y-1">
+                  <span class="text-[11px] text-slate-400">Abgegebene Schuss (optional)</span>
+                  <input id="inputShotCount" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="z. B. 120" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
+                </label>
                 <!-- Siegerehrung: Gesamtergebnis von Hand (Wertungsmodus bestimmt Punkte bzw. Hit Factor) -->
                 <label id="awardResultWrap" class="hidden block space-y-1">
                   <span id="awardResultLabel" class="text-[11px] text-slate-400">Gesamtpunkte</span>

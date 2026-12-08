@@ -133,26 +133,27 @@ describe('Inhalt', () => {
     expect(data.weapons.map(x => x.label)).toEqual(['CZ Shadow 2', 'glock 17', 'Walther P2', 'Walther P10', 'Ohne Waffe']);
   });
 
-  it('Siegerehrung erscheint, zählt aber nicht; DryFire/Weiterbildung zählen ohne Schuss', () => {
+  it('Siegerehrung erscheint, zählt aber nicht; DryFire ohne, Weiterbildung mit Schusszahl', () => {
     const sessions = [
       ses('2026-01-10'),
       ses('2026-01-20', { sessionType: 'dryfire', competitionName: 'Ziehen' }),
-      ses('2026-02-07', { sessionType: 'course', competitionName: 'Kampfrichterkurs' }),
+      ses('2026-02-07', { sessionType: 'course', competitionName: 'Kampfrichterkurs', weaponName: 'Glock 17', weaponCaliber: '9×19', shotCount: 120 }),
       ses('2026-03-01', { sessionType: 'ceremony', competitionName: 'Landescup', placement: 2, participants: 30, awardResult: 1124 }),
       ses('2026-03-02', { sessionType: 'ceremony', scoringMode: 'ipsc', awardResult: '5,5' })
     ];
     const data = buildRecordData(sessions, { from: '2026-01-01', to: '2026-03-31' });
     expect(data.totals).toMatchObject({
-      count: 3, ceremonies: 2, shots: 7, activeMonths: 2, months: 3,
+      count: 3, ceremonies: 2, shots: 127, activeMonths: 2, months: 3,
       byType: { training: 1, competition: 0, dryfire: 1, course: 1, ceremony: 2 }
     });
     expect(data.months.map(m => m.count)).toEqual([2, 1, 0]);
     expect(data.rows[1]).toMatchObject({ typeLabel: 'DryFire', counted: true, shooting: false, shots: 0, result: '', discipline: '', weapon: 'Sportpistole' });
-    expect(data.rows[2]).toMatchObject({ typeLabel: 'Weiterbildung', competitionName: 'Kampfrichterkurs', weapon: '', category: '' });
+    expect(data.rows[2]).toMatchObject({ typeLabel: 'Weiterbildung', competitionName: 'Kampfrichterkurs', weapon: 'Glock 17', category: 'Kurzwaffe', shots: 120, shotsKnown: true });
+    expect(data.rows[1].shotsKnown).toBe(false);
     expect(data.rows[3]).toMatchObject({ typeLabel: 'Siegerehrung', counted: false, result: '1124 Ringe', placement: 'Platz 2 von 30' });
     expect(data.rows[4].result).toBe('HF 5,5000');
-    // Waffenübersicht ohne Weiterbildung und Siegerehrung; DryFire mit 0 Schuss
-    expect(data.weapons.map(w => [w.label, w.count, w.shots])).toEqual([['Sportpistole · .22lr', 2, 7]]);
+    // Waffenübersicht ohne Siegerehrung; DryFire mit 0 Schuss, Weiterbildung mit Schusszahl
+    expect(data.weapons.map(w => [w.label, w.count, w.shots])).toEqual([['Glock 17 · 9×19', 1, 120], ['Sportpistole · .22lr', 2, 7]]);
     expect(describeTypeBreakdown(data.totals)).toBe('1 Training, 1 DryFire, 1 Weiterbildung');
 
     const html = buildRecordHtml(data, { showResults: true, showSignatureColumn: false }, {});
@@ -161,6 +162,7 @@ describe('Inhalt', () => {
     expect(html).toContain('<b>Siegerehrung</b>');
     expect(html).toContain('<b>3</b><span>Termine<br>+ 2 Siegerehrungen</span>');
     expect(html).toContain('<b>1 / 1 / 1</b><span>Training / DryFire / Weiterbildung</span>');
+    expect(html).toMatch(/Kampfrichterkurs<\/div><\/td>[\s\S]*?<td class="tn-r">120<\/td>/);
     // Laufende Nummer nur für gezählte Termine
     expect([...html.matchAll(/<td class="tn-r">(\d+|–)<\/td>\s*<td class="tn-nowrap">/g)].map(m => m[1])).toEqual(['1', '2', '3', '–', '–']);
   });

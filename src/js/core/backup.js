@@ -2,7 +2,7 @@
 import { formatAwardResult, getCompetitionName, hasCompetitionReport } from './competition.js';
 import { DEFAULT_ROUNDS_COUNT, SESSION_SCHEMA_VERSION } from './constants.js';
 import { formatGermanDecimal, formatHitFactor, formatSeconds } from './format.js';
-import { cloneSessionToEditor, createId } from './model.js';
+import { cloneSessionToEditor, createId, getShotsFired } from './model.js';
 import { getRingMax, getSessionTypeLabel } from './scoring.js';
 import { getSessionTypeConfig } from './sessionType.js';
 import { clampFutureTimestamps, toStoredSession } from './session.js';
@@ -153,7 +153,7 @@ export function buildCsv(sessions) {
     const award = formatAwardResult(ed, { withUnit: false });
     const scoreCols = type.shooting
       ? [st.totalScore, st.maxTotal, st.totalShots, st.xCount, formatGermanDecimal(st.avgPerSeriesExact), formatGermanDecimal(st.avgPerShotExact)]
-      : [ipsc ? '' : award, '', '', '', '', ''];
+      : [ipsc ? '' : award, '', type.shotCount && ed.shotCount !== '' ? getShotsFired(ed, 0) : '', '', '', ''];
     const ipscCols = !ipsc ? ['', '', '', '', '']
       : type.shooting
         ? [formatSeconds(ed.ipscTime).replace('–', ''), ed.ipscNoShoots, ed.ipscProcedurals, st.penalties, st.hitFactor === null ? '' : formatHitFactor(st.hitFactor)]

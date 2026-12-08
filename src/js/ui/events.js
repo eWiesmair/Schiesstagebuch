@@ -124,6 +124,7 @@ export function bindEvents() {
     ['inputPlacement', 'placement'],
     ['inputParticipants', 'participants'],
     ['inputAwardResult', 'awardResult'],
+    ['inputShotCount', 'shotCount'],
     ['inputCompetitionReport', 'competitionReport']
   ].forEach(([id, field]) => {
     byId(id).addEventListener('input', (e) => updateCompetitionField(field, e.target.value));

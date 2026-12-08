@@ -2,7 +2,7 @@
 import { formatAwardResult, formatPlacement, getCompetitionName, getPlacementParts, isCompetition } from './competition.js';
 import { formatGermanDecimal, formatHitFactor, formatSeconds, formatShortDate } from './format.js';
 import { findProfileForState } from './masterdata.js';
-import { getWeaponLabel } from './model.js';
+import { getShotsFired, getWeaponLabel } from './model.js';
 import { describeFormatLong, describeScoring, getSessionTypeLabel } from './scoring.js';
 import { getSessionTypeConfig } from './sessionType.js';
 import { computeStatistics } from './stats.js';
@@ -41,13 +41,18 @@ function summarizeWithoutShots(entry, type, profiles) {
   const weapon = type.weapon ? getWeaponLabel(entry) : '';
   const parts = getPlacementParts(entry);
   const award = formatAwardResult(entry);
+  const shots = shotCountText(entry, type);
   return {
-    primary: parts ? `${parts.rank}${parts.of}` : award,
+    primary: parts ? `${parts.rank}${parts.of}` : (award || shots),
     secondary: parts ? award : '',
     title: name || weapon || type.label,
     subtitle: [name ? weapon : '', type.result ? getScoringLabel(entry, profiles) : '', entry.location].filter(Boolean).join(' · ')
   };
 }
+
+// Weiterbildung: "120 Schuss" (nur wenn eingetragen)
+const shotCountText = (entry, type) => (type.shotCount && entry.shotCount !== '' && entry.shotCount !== undefined
+  ? `${getShotsFired(entry, 0)} Schuss` : '');
 
 // Eckdaten für die schreibgeschützte Ansicht: [{ label, value }] (leere Werte entfallen)
 export function describeEntryDetails(entry, profiles = []) {
@@ -60,6 +65,7 @@ export function describeEntryDetails(entry, profiles = []) {
       ['Ergebnis', formatAwardResult(entry)],
       ['Wertung', type.result ? getScoringLabel(entry, profiles) : ''],
       ['Waffe', type.weapon ? getWeaponLabel(entry) : ''],
+      ['Schuss', shotCountText(entry, type)],
       ['Schießstand', entry.location]
     ]);
   }

@@ -3,7 +3,7 @@ import {
   MAX_RING_MAX, MIN_RING_MAX, SESSION_TYPE_IDS, SESSION_TYPES
 } from '../core/constants.js';
 import { awardResultUnit, COMPETITION_REPORT_MAX, normalizeAwardResult, normalizePlacementNumber } from '../core/competition.js';
-import { countHitsOutside, getTargetPlan, normalizeRounds, reshapeIpscRows, resolveFormat } from '../core/model.js';
+import { countHitsOutside, getTargetPlan, normalizeRounds, normalizeShotCount, reshapeIpscRows, resolveFormat } from '../core/model.js';
 import {
   clampInt, describeFormatLong, getRingMax, getRoundsCount, getSessionType, getShotsPerRound
 } from '../core/scoring.js';
@@ -180,6 +180,7 @@ export function updateCompetitionField(field, value) {
   const st = store.state;
   if (field === 'placement' || field === 'participants') st[field] = normalizePlacementNumber(value);
   else if (field === 'awardResult') st[field] = normalizeAwardResult(value);
+  else if (field === 'shotCount') st[field] = normalizeShotCount(value);
   else st[field] = String(value || '');
   markDirty();
   // Bewerbsbericht ist nicht Teil der Standard-Grafik – die Notiz ohne Schussdaten schon
@@ -228,6 +229,8 @@ export function renderDisciplineUI() {
   }
   byId('placementFields').classList.toggle('hidden', !cfg.placement);
   byId('awardResultWrap').classList.toggle('hidden', !cfg.result);
+  byId('shotCountWrap').classList.toggle('hidden', !cfg.shotCount);
+  setInputValue('inputShotCount', st.shotCount === '' || st.shotCount === undefined ? '' : st.shotCount);
   byId('awardResultLabel').textContent = isIpsc ? 'Hit Factor (Gesamtwertung)' : `Gesamt${awardResultUnit(st).toLowerCase()} (Gesamtwertung)`;
   byId('inputAwardResult').placeholder = isIpsc ? 'z. B. 5,1234' : 'z. B. 1124';
   byId('competitionReportHint').textContent = type === 'competition'
@@ -240,7 +243,7 @@ export function renderDisciplineUI() {
   setInputValue('inputCompetitionReport', st.competitionReport || '');
   updateReportCounter();
 
-  // Ohne Schussdaten: keine Munition, kein Ablauf/keine Distanz; Weiterbildung ohne Waffe;
+  // Ohne Schussdaten: keine Munition, kein Ablauf/keine Distanz (Weiterbildung: Schusszahl von Hand);
   // Wertungsmodus nur bei der Siegerehrung (Punkte oder Hit Factor)
   byId('weaponCard').classList.toggle('hidden', !cfg.weapon);
   byId('ammoBlock').classList.toggle('hidden', !cfg.shooting);

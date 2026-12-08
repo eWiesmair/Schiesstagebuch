@@ -1,7 +1,7 @@
 // Grafik für Aktivitäten ohne Schussdaten (DryFire, Weiterbildung, Siegerehrung):
 // gleicher Kopf, bei der Siegerehrung Platzierung & Gesamtergebnis, darunter Name, Eckdaten und Notiz.
 import { awardResultUnit, formatAwardResult, getCompetitionName, getPlacementColor, getPlacementParts, wrapText, fitText } from '../competition.js';
-import { getWeaponLabel } from '../model.js';
+import { getShotsFired, getWeaponLabel } from '../model.js';
 import { describeScoring } from '../scoring.js';
 import { getSessionTypeConfig } from '../sessionType.js';
 import { computeStatistics } from '../stats.js';
@@ -125,6 +125,7 @@ export function layoutActivityCard(c, state) {
   const meta = [
     type.weapon && name ? getWeaponLabel(state) : '',
     type.result ? describeScoring(state) : '',
+    type.shotCount && state.shotCount !== '' ? `${getShotsFired(state, 0)} Schuss` : '',
     state.location
   ].map(v => String(v || '').trim()).filter(Boolean).join('  •  ');
   const metaLines = meta ? wrapText(meta, innerW, measureWith(FONT.meta)).slice(0, 2) : [];
