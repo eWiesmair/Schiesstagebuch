@@ -62,6 +62,10 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
 Inter und Barlow Condensed (SIL Open Font License) sind eingebettet. Zur Laufzeit wird nichts aus dem
 Internet geladen.
 
+Auf der GitHub-Seite hält ein Service Worker die App offline bereit. Die App-Seite selbst wird bei
+Internetverbindung immer frisch geladen, Updates sind also nach einmal Neuladen sichtbar. Die aktuelle
+**App-Version** steht unten im Dialog „PNG erstellen“.
+
 ## Entwicklung
 
 Der Quellcode liegt aufgeteilt in `src/`; `Schiesstagebuch.html` wird daraus **erzeugt** und nicht

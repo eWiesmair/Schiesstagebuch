@@ -1,5 +1,5 @@
 // Offline-Cache für die installierte App (GitHub-Seite). Wird von scripts/build.mjs erzeugt:
-// Die Version ändert sich mit jedem Build, dadurch lädt der Browser Updates automatisch nach.
+// Die Version ändert sich mit jedem Build; die App-Seite kommt bei Netz immer frisch vom Server.
 const VERSION = '__VERSION__';
 const CACHE = `schiesstagebuch-${VERSION}`;
 const ASSETS = [
@@ -25,13 +25,26 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Zuerst aus dem Cache (sofort, auch ohne Netz); Seitenaufrufe ohne Treffer -> Netz, sonst App-Seite.
+// App-Seite: zuerst aus dem Netz (Updates sofort sichtbar), offline aus dem Cache.
+// Übrige Dateien (Icons, Manifest): zuerst aus dem Cache.
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).catch(() =>
-      req.mode === 'navigate' ? caches.match('./Schiesstagebuch.html') : Response.error()
-    ))
-  );
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  const isPage = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
+  if (isPage) {
+    event.respondWith(
+      fetch(req, { cache: 'no-store' })
+        .then(res => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then(cache => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match('./Schiesstagebuch.html')))
+    );
+    return;
+  }
+  event.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req)));
 });
