@@ -1,6 +1,10 @@
-## Handoff-Protokoll (`Update HANDOFF.md`)
+## Handoff-Protokoll (HANDOFF.md)
 
-Bei dem Befehl `Update HANDOFF.md` die Datei `HANDOFF.md` im Root-Verzeichnis vollständig überschreiben (ohne Schreibzugriff: kompletten Inhalt als kopierbaren Markdown-Codeblock ausgeben).
+`HANDOFF.md` im Root-Verzeichnis wird automatisch aktualisiert (vollständig überschreiben):
+- in jedem PR als letzter Commit vor dem Merge, nachdem `main` in den Branch gemergt wurde (Stand inkl. dieses PRs),
+- zusätzlich auf den Befehl `Update HANDOFF.md`.
+Ohne Schreibzugriff: kompletten Inhalt als kopierbaren Markdown-Codeblock ausgeben.
+Reine Fragen/Analysen ohne Code-Änderung lösen kein Update aus.
 
 **Stil:** Rein faktisch, Stichpunkte, maximale Informationsdichte, kein Fülltext, max. ~80 Zeilen.
 
@@ -29,7 +33,7 @@ Bei dem Befehl `Update HANDOFF.md` die Datei `HANDOFF.md` im Root-Verzeichnis vo
 **Regeln:**
 - Nur verifizierte Fakten aus Codebase und Chat übernehmen.
 - Erledigte oder veraltete Punkte aus dem Vorzustand konsequent entfernen.
-- Keine automatischen Git-Commits/-Pushes ohne explizite Anweisung.
+- Das HANDOFF-Update wird mit dem jeweiligen PR committet; sonst keine Commits/Pushes ohne explizite Anweisung.
 
 ## Git & Pull Requests
 
