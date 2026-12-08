@@ -8,7 +8,7 @@ import { byId } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
 import {
-  CHOICE_BASE, CHOICE_OFF, CHOICE_ON, createMasterRow, emptyHint, groupHeading, persist, setError
+  CHOICE_BASE, CHOICE_OFF, CHOICE_ON, createMasterRow, emptyHint, expandMasterSection, groupHeading, persist, setError, setMasterSummary
 } from './common.js';
 
 const WEAPON_ICON_PATHS = {
@@ -72,6 +72,7 @@ function addWeaponFormCaliber() {
 export function renderWeaponList() {
   const wrap = byId('weaponList');
   wrap.innerHTML = '';
+  setMasterSummary('masterWeapons', String(store.customWeapons.length));
   if (!store.customWeapons.length) {
     wrap.appendChild(emptyHint('Noch keine Waffen. Über „+ Neue Waffe“ anlegen – in der Aktivität wählst du sie dann nur noch aus.'));
     return;
@@ -99,6 +100,7 @@ export function openWeaponForm(id = null) {
   renderWeaponCaliberChips();
   setError('weaponFormError', '');
   renderWeaponTypeButtons();
+  expandMasterSection('masterWeapons');
   byId('weaponForm').classList.remove('hidden');
   byId('weaponFormName').focus({ preventScroll: true });
 }

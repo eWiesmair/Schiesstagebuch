@@ -47,7 +47,9 @@ test('Stammdaten: Schütze und mehrere Vereine anlegen', async ({ page }) => {
   await expect(page.locator('#shooterView')).toContainText('Max Mustermann');
   await expect(page.locator('#clubList')).toContainText('Mitgl.-Nr. 0815');
   await expect(page.locator('#clubList')).toContainText('IPSC Club Beispiel');
+  await expect(page.locator('#masterClubs .master-summary')).toHaveText('2');
 
+  await page.click('#masterClubs .master-toggle');
   await page.click('#clubList button[aria-label="IPSC Club Beispiel löschen"]');
   await page.click('#btnConfirmOk');
   await expect(page.locator('#clubList')).not.toContainText('IPSC Club Beispiel');
