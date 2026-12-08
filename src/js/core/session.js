@@ -36,6 +36,22 @@ export function toStoredSession(editorState, meta) {
   };
 }
 
+/**
+ * Zeitstempel (createdAt/updatedAt) in der Zukunft auf "jetzt" kürzen (verändert das Objekt). true = geändert.
+ * Solche Stände (z. B. aus einer von Hand erzeugten Importdatei) gälten sonst nach jedem Backup weiter
+ * als "seit dem letzten Backup geändert" und würden beim Import jeden späteren Stand verdrängen.
+ */
+export function clampFutureTimestamps(session, nowIso = new Date().toISOString()) {
+  if (!session) return false;
+  const now = Date.parse(nowIso);
+  let changed = false;
+  for (const key of ['createdAt', 'updatedAt']) {
+    const t = Date.parse(session[key] || '');
+    if (Number.isFinite(t) && t > now) { session[key] = nowIso; changed = true; }
+  }
+  return changed;
+}
+
 // Zeitliche Reihenfolge: Datum, bei gleichem Datum nach Erstellung
 export function chronological(a, b) {
   return (a.date || '').localeCompare(b.date || '') || (a.createdAt || '').localeCompare(b.createdAt || '');
