@@ -1,5 +1,5 @@
     <!-- =================================================================== -->
-    <!-- STAMMDATEN: WAFFEN, MUNITION, SCHIESSSTÄNDE, WERTUNGSMODI          -->
+    <!-- STAMMDATEN: WAFFEN, MUNITION, STÄNDE, WERTUNG, SCHÜTZE, VEREINE  -->
     <!-- =================================================================== -->
     <main id="viewMaster" class="hidden space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
@@ -246,6 +246,134 @@
               </div>
           </div>
           <div id="profileList" class="space-y-2"></div>
+        </section>
+
+        <!-- Schütze (eigene Person, für den Trainingsnachweis) -->
+        <section id="masterShooter" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">Schütze</h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">Deine Angaben für den Trainingsnachweis (Daten → Trainingsnachweis).</p>
+            </div>
+            <button id="btnEditShooter" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">Bearbeiten</button>
+          </div>
+          <div id="shooterForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-gold-400">Schützendaten</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="col-span-2 space-y-1 min-w-0">
+                <label for="shooterFormName" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Vor- und Nachname *</label>
+                <input id="shooterFormName" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Max Mustermann" class="shooter-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="shooterFormBirthDate" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Geburtsdatum</label>
+                <input id="shooterFormBirthDate" type="date" class="shooter-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500 [color-scheme:dark]" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="shooterFormPermitNo" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Waffendokument-Nr.</label>
+                <input id="shooterFormPermitNo" type="text" maxlength="60" autocomplete="off" placeholder="Waffenpass / WBK" class="shooter-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="col-span-2 space-y-1 min-w-0">
+                <label for="shooterFormStreet" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Straße & Nr.</label>
+                <input id="shooterFormStreet" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Beispielgasse 7" class="shooter-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="shooterFormZip" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">PLZ</label>
+                <input id="shooterFormZip" type="text" maxlength="12" autocomplete="off" inputmode="numeric" placeholder="z. B. 4020" class="shooter-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="shooterFormCity" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Ort</label>
+                <input id="shooterFormCity" type="text" maxlength="80" autocomplete="off" placeholder="z. B. Linz" class="shooter-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="col-span-2 space-y-1 min-w-0">
+                <label for="shooterFormCountry" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Land</label>
+                <select id="shooterFormCountry" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"></select>
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="shooterFormPhone" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Telefon</label>
+                <input id="shooterFormPhone" type="text" maxlength="40" autocomplete="off" inputmode="tel" placeholder="z. B. +43 660 1234567" class="shooter-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="shooterFormEmail" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">E-Mail</label>
+                <input id="shooterFormEmail" type="text" maxlength="120" autocomplete="off" inputmode="email" placeholder="z. B. max@example.at" class="shooter-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+            </div>
+            <div id="shooterFormError" class="hidden text-xs font-semibold text-red-300"></div>
+            <div class="grid grid-cols-2 gap-2">
+                <button id="btnShooterFormCancel" type="button" class="py-2 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs sm:text-sm font-semibold text-slate-200 transition active:scale-95">Abbrechen</button>
+                <button id="btnShooterFormSave" type="button" class="py-2 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-xs sm:text-sm font-bold text-slate-950 transition active:scale-95">Speichern</button>
+              </div>
+          </div>
+          <div id="shooterView" class="space-y-2"></div>
+        </section>
+
+        <!-- Vereine (Mitgliedschaften) -->
+        <section id="masterClubs" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">Vereine</h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">Deine Mitgliedschaften mit Mitglieds- und Lizenznummer – erscheinen auf dem Trainingsnachweis.</p>
+            </div>
+            <button id="btnNewClub" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">+ Neuer Verein</button>
+          </div>
+          <div id="clubForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
+            <div id="clubFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neuer Verein</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="col-span-2 space-y-1 min-w-0">
+                <label for="clubFormName" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Name *</label>
+                <input id="clubFormName" type="text" maxlength="120" autocomplete="off" placeholder="z. B. SV Musterdorf" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="clubFormMemberNo" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Mitgliedsnummer</label>
+                <input id="clubFormMemberNo" type="text" maxlength="40" autocomplete="off" placeholder="z. B. 0815" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="clubFormMemberSince" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Mitglied seit</label>
+                <input id="clubFormMemberSince" type="text" maxlength="20" autocomplete="off" placeholder="z. B. 2019" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="clubFormFederation" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Verband</label>
+                <input id="clubFormFederation" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Landesschützenverband" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="clubFormLicenseNo" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Lizenz- / Sportpass-Nr.</label>
+                <input id="clubFormLicenseNo" type="text" maxlength="40" autocomplete="off" placeholder="z. B. 12345" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="col-span-2 space-y-1 min-w-0">
+                <label for="clubFormStreet" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Straße & Nr.</label>
+                <input id="clubFormStreet" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Schützenweg 5" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="clubFormZip" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">PLZ</label>
+                <input id="clubFormZip" type="text" maxlength="12" autocomplete="off" inputmode="numeric" placeholder="z. B. 4020" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="clubFormCity" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Ort</label>
+                <input id="clubFormCity" type="text" maxlength="80" autocomplete="off" placeholder="z. B. Linz" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="col-span-2 space-y-1 min-w-0">
+                <label for="clubFormCountry" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Land</label>
+                <select id="clubFormCountry" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"></select>
+              </div>
+              <div class="col-span-2 space-y-1 min-w-0">
+                <label for="clubFormContact" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Ansprechperson</label>
+                <input id="clubFormContact" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Oberschützenmeister" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="clubFormPhone" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Telefon</label>
+                <input id="clubFormPhone" type="text" maxlength="40" autocomplete="off" inputmode="tel" placeholder="z. B. +43 732 123456" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="clubFormEmail" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">E-Mail</label>
+                <input id="clubFormEmail" type="text" maxlength="120" autocomplete="off" inputmode="email" placeholder="z. B. info@verein.at" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+            </div>
+            <div id="clubFormError" class="hidden text-xs font-semibold text-red-300"></div>
+            <div class="grid grid-cols-2 gap-2">
+                <button id="btnClubFormCancel" type="button" class="py-2 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs sm:text-sm font-semibold text-slate-200 transition active:scale-95">Abbrechen</button>
+                <button id="btnClubFormSave" type="button" class="py-2 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-xs sm:text-sm font-bold text-slate-950 transition active:scale-95">Speichern</button>
+              </div>
+          </div>
+          <div id="clubList" class="space-y-2"></div>
         </section>
       </div>
     </main>

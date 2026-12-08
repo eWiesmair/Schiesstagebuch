@@ -6,13 +6,16 @@ import {
   sanitizeScoringProfileList, sanitizeWeaponList
 } from './core/masterdata.js';
 import { cloneSessionToEditor, createNewEditorState } from './core/model.js';
+import { sanitizeClubList, sanitizeShooter } from './core/people.js';
 import { sanitizeRangeList } from './core/ranges.js';
+import { sanitizeRecordOptions } from './core/record.js';
 import { store } from './store.js';
 import { showToast } from './ui/dialogs.js';
 import { loadDraftFromLocal } from './ui/draft.js';
 import { renderAllEditorUI, renderTabsUI, switchView } from './ui/editor.js';
 import { bindEntryEvents } from './ui/entryView.js';
 import { bindEvents } from './ui/events.js';
+import { bindRecordEvents } from './ui/record.js';
 import { bindMasterEvents } from './ui/master.js';
 import { renderCanvas } from './ui/preview.js';
 import { bindStorageEvents, renderBackupReminder, requestPersistentStorage } from './ui/storage.js';
@@ -23,12 +26,16 @@ export async function init() {
   bindStorageEvents();
   bindMasterEvents();
   bindEntryEvents();
+  bindRecordEvents();
 
   try {
     await openDatabase();
     store.customWeapons = sanitizeWeaponList(await dbGetMeta('customWeapons', []));
     store.customAmmo = sanitizeAmmoList(await dbGetMeta('customAmmo', []));
     store.customRanges = sanitizeRangeList(await dbGetMeta('customRanges', []));
+    store.shooter = sanitizeShooter(await dbGetMeta('shooterProfile', null));
+    store.clubs = sanitizeClubList(await dbGetMeta('clubs', []));
+    store.recordOptions = sanitizeRecordOptions(await dbGetMeta('recordOptions', null));
     store.lastBackupAt = await dbGetMeta('lastBackupAt', null);
     store.afterSaveOffer = await dbGetMeta('afterSaveOffer', true);
     await refreshSessionsFromDb();

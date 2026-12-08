@@ -9,9 +9,13 @@ export const store = {
   customAmmo: [],           // Munitions-Datensätze, in IndexedDB Meta gespeichert
   scoringProfiles: [],      // Wertungsmodi (Stammdaten)
   customRanges: [],         // Schießstände (Stammdaten)
+  shooter: null,            // Schütze (Stammdaten, für den Trainingsnachweis)
+  clubs: [],                // Vereine (Stammdaten)
+  recordOptions: null,      // Trainingsnachweis: zuletzt gewählte Optionen
   weaponEditId: null,       // Stammdaten: bearbeitete Waffe (null = neu)
   profileEditId: null,      // Stammdaten: bearbeiteter Wertungsmodus (null = neu)
   rangeEditId: null,        // Stammdaten: bearbeiteter Schießstand (null = neu)
+  clubEditId: null,         // Stammdaten: bearbeiteter Verein (null = neu)
   ammoEditId: null,         // null = Formular für neuen Datensatz, sonst ID des bearbeiteten
   lastBackupAt: null,
   isDirty: false,           // Ungespeicherte Änderungen im Editor?

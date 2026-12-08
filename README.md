@@ -51,8 +51,15 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
   Telefon, E-Mail, Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC, Öffnungszeiten je Wochentag mit
   Von/Bis – in der Liste jeder Tag eine Zeile –, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps) und Wertungsmodi (Ringe/Punkte oder IPSC Minor/Major,
   Zielscheiben-Icon, Darstellung). In der Aktivität wird nur noch ausgewählt.
+  Außerdem **Schütze** (Name, Geburtsdatum, Anschrift, Waffendokument-Nr.) und **Vereine** (mehrere möglich: Mitglieds-Nr.,
+  Mitglied seit, Verband, Lizenz-Nr., Adresse, Ansprechperson) für den Trainingsnachweis.
 - **Analyse** – Kennzahlen, Leistungsverlauf (Leistung %, Gesamt, Ø/Schuss, Hit Factor) mit Trendlinie,
   Einschätzung „besser / gleichbleibend / schlechter“ und Schussbelastung je Waffe
+- **Daten** – **Trainingsnachweis** zum Drucken oder als PDF (z. B. für Behörde/Verband): Zeitraum (letzte 12 Monate,
+  dieses Jahr, Vorjahr, frei), Filter Training/Bewerb und Schießstände, Auswahl der Vereine; Ergebnisse,
+  Spalte „Bestätigung Standaufsicht“, Erklärung des Schützen und Vereinsbestätigung je einzeln ein-/ausblendbar.
+  Inhalt: Schütze & Vereine, Zusammenfassung mit aktiven Monaten, Waffenübersicht, Liste aller Termine. Vorschau als
+  A4-Blatt, dann „Drucken / PDF“ (im Druckdialog „Als PDF speichern“). Die gewählten Optionen bleiben gespeichert.
 - **Daten** – JSON-Backup (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau, CSV-Export,
   Backup-Erinnerung, Speicherort-/Schutzanzeige, optionale Direkt-Synchronisierung (Desktop)
 

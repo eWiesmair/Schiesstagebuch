@@ -5,6 +5,7 @@ import { buildBackupObject, buildCsv, describeImportPlan, extractBackupSessions,
 import { formatDateTime } from '../core/format.js';
 import { getTodayIso } from '../core/model.js';
 import { sanitizeScoringProfileList, sanitizeWeaponList } from '../core/masterdata.js';
+import { hasShooter, sanitizeClubList, sanitizeShooter } from '../core/people.js';
 import { sanitizeRangeList } from '../core/ranges.js';
 import { getSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
@@ -98,14 +99,17 @@ export async function importJsonBackup(file) {
   const newWeapons = sanitizeWeaponList([...store.customWeapons, ...(Array.isArray(parsed.customWeapons) ? parsed.customWeapons : [])]).length - store.customWeapons.length;
   const newProfiles = sanitizeScoringProfileList([...store.scoringProfiles, ...(Array.isArray(parsed.scoringProfiles) ? parsed.scoringProfiles : [])]).length - store.scoringProfiles.length;
   const newRanges = sanitizeRangeList([...store.customRanges, ...(Array.isArray(parsed.customRanges) ? parsed.customRanges : [])]).length - store.customRanges.length;
+  const newClubs = sanitizeClubList([...store.clubs, ...(Array.isArray(parsed.clubs) ? parsed.clubs : [])]).length - store.clubs.length;
+  const newShooter = !hasShooter(store.shooter) && hasShooter(sanitizeShooter(parsed.shooterProfile));
   const ammoNames = new Set(store.customAmmo.map(a => a.name.toLowerCase()));
   const newAmmo = sanitizeAmmoList(parsed.customAmmo).filter(r => !ammoNames.has(r.name.toLowerCase())).length;
 
   const extras = [
     newWeapons ? `${newWeapons} Waffen` : '', newAmmo ? `${newAmmo} Munitions-Datensätze` : '',
-    newRanges ? `${newRanges} Schießstände` : '', newProfiles ? `${newProfiles} Wertungsmodi` : ''
+    newRanges ? `${newRanges} Schießstände` : '', newProfiles ? `${newProfiles} Wertungsmodi` : '',
+    newClubs ? `${newClubs} Vereine` : '', newShooter ? 'Schützendaten' : ''
   ].filter(Boolean).join(', ');
-  if (!toWrite.length && !newWeapons && !newAmmo && !newRanges && !newProfiles) {
+  if (!toWrite.length && !newWeapons && !newAmmo && !newRanges && !newProfiles && !newClubs && !newShooter) {
     return showToast(`Nichts Neues im Backup (${describeImportPlan(stats)}).`);
   }
   openConfirm(
@@ -126,6 +130,15 @@ async function applyImport(parsed, toWrite, stats) {
     if (Array.isArray(parsed.customRanges)) {
       store.customRanges = sanitizeRangeList([...store.customRanges, ...parsed.customRanges]);
       await dbSetMeta('customRanges', store.customRanges);
+    }
+    if (Array.isArray(parsed.clubs)) {
+      store.clubs = sanitizeClubList([...store.clubs, ...parsed.clubs]);
+      await dbSetMeta('clubs', store.clubs);
+    }
+    // Schützendaten nur übernehmen, wenn hier noch keine angelegt sind (nichts überschreiben)
+    if (!hasShooter(store.shooter) && hasShooter(sanitizeShooter(parsed.shooterProfile))) {
+      store.shooter = sanitizeShooter(parsed.shooterProfile);
+      await dbSetMeta('shooterProfile', store.shooter);
     }
     if (Array.isArray(parsed.scoringProfiles)) {
       store.scoringProfiles = sanitizeScoringProfileList([...store.scoringProfiles, ...parsed.scoringProfiles]);
