@@ -91,6 +91,7 @@ npm run build      # src/ + public/ -> dist/ (Schiesstagebuch.html als Single-Fi
 npm test           # Unit-Tests (Vitest)
 npm run lint       # ESLint
 npm run test:e2e   # baut dist/ und startet die Oberflächentests (Playwright)
+npm run icons      # nur nach Änderung an public/icons/icon.svg: erzeugt die PNG-App-Icons neu (committen)
 ```
 
 Für die Oberflächentests einmalig den Browser installieren: `npx playwright install chromium`.
@@ -135,8 +136,9 @@ src/
       master.js       Stammdaten-Ansicht (Einstieg)
       master/         common (Listenzeile, Speichern), weapons, ranges, profiles; Munition in ui/ammo.js
 scripts/build.mjs     baut dist/: bündelt die App in eine Datei (esbuild + Tailwind CLI + Base64-Schriften), sw.js, public/
+scripts/icons.mjs     erzeugt die PNG-App-Icons (192, 512, maskable, Apple 180) aus public/icons/icon.svg
 src/sw.template.js    Offline-Cache für die GitHub-Seite (Version = Prüfsumme der App)
-public/               unverändert veröffentlicht: index.html (Weiterleitung), manifest.webmanifest, icons/
+public/               unverändert veröffentlicht: index.html (Weiterleitung), manifest.webmanifest, icons/ (icon.svg = Quelle)
 tests/                Unit-Tests (Vitest, nur core/)
 e2e/                  Oberflächentests (Playwright)
 ```
