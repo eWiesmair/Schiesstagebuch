@@ -60,7 +60,7 @@ export async function buildHtml() {
   if (/<\/script/i.test(js) || /<\/style/i.test(css)) {
     throw new Error('Eingebetteter Code enthält ein schließendes </script>/</style>-Tag.');
   }
-  for (const marker of ['/* @inline-css */', '/* @inline-js */']) {
+  for (const marker of ['/* @inline-css */', '/* @inline-js */', '__BUILD_VERSION__']) {
     if (template.split(marker).length !== 2) throw new Error(`Platzhalter ${marker} fehlt oder ist doppelt.`);
   }
 
@@ -71,16 +71,22 @@ export async function buildHtml() {
     .replace('/* @inline-js */', () => `\n${js}\n`);
 }
 
-// Offline-Cache (nur für die GitHub-Seite): Version = Prüfsumme der App -> Updates werden erkannt.
-export function buildServiceWorker(html) {
-  const version = crypto.createHash('sha256').update(html).digest('hex').slice(0, 12);
+// Version = Prüfsumme der App (vor dem Einsetzen der Version) -> Updates werden erkannt und in der App angezeigt.
+export function buildVersion(html) {
+  return crypto.createHash('sha256').update(html).digest('hex').slice(0, 12);
+}
+
+// Offline-Cache (nur für die GitHub-Seite)
+export function buildServiceWorker(version) {
   return fs.readFileSync(r('src', 'sw.template.js'), 'utf8').replace('__VERSION__', version);
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-  const html = await buildHtml();
-  const sw = buildServiceWorker(html);
+  const raw = await buildHtml();
+  const version = buildVersion(raw);
+  const html = raw.replace('__BUILD_VERSION__', version);
+  const sw = buildServiceWorker(version);
   const outputs = [[OUTPUT, html, 'Schiesstagebuch.html'], [SW_OUTPUT, sw, 'sw.js']];
   if (process.argv.includes('--check')) {
     const stale = outputs.filter(([file, content]) => !fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== content);

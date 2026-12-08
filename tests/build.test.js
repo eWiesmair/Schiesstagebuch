@@ -29,6 +29,16 @@ describe('Offline-Cache für die GitHub-Seite', () => {
     for (const f of ['./Schiesstagebuch.html', './index.html', './manifest.webmanifest']) expect(sw).toContain(`'${f}'`);
   });
 
+  it('zeigt in der App dieselbe Version wie der Offline-Cache', () => {
+    const version = sw.match(/const VERSION = '([0-9a-f]{12})';/)[1];
+    expect(html).toContain(`App-Version ${version}`);
+    expect(html).not.toContain('__BUILD_VERSION__');
+  });
+
+  it('lädt die App-Seite zuerst aus dem Netz (Updates sofort sichtbar)', () => {
+    expect(sw).toContain("fetch(req, { cache: 'no-store' })");
+  });
+
   it('verweist auf existierende Icons', () => {
     expect(manifest.start_url).toBe('./Schiesstagebuch.html');
     for (const icon of manifest.icons) expect(fs.existsSync(new URL(`../${icon.src}`, import.meta.url))).toBe(true);
