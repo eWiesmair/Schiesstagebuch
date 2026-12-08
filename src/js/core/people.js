@@ -1,6 +1,6 @@
 // Stammdaten: Schütze (eigene Person) und Vereine (Mitgliedschaften) – reine Funktionen.
 import { createId } from './model.js';
-import { sanitizeCountry } from './ranges.js';
+import { normalizeHomepage, sanitizeCountry } from './ranges.js';
 
 const clean = (v, max) => String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
 const isoDate = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.trim()) ? v.trim() : '');
@@ -44,6 +44,7 @@ export function sanitizeClub(raw) {
     zip: clean(raw.zip, 12),
     city: clean(raw.city, 80),
     country: sanitizeCountry(raw.country),
+    homepage: normalizeHomepage(raw.homepage),
     contact: clean(raw.contact, 120),
     phone: clean(raw.phone, 40),
     email: clean(raw.email, 120)

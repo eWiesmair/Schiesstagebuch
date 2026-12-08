@@ -49,6 +49,18 @@ export function createMasterRow({ icon, title, subtitle, details, onEdit, onRemo
   return row;
 }
 
+// Link-Chip (Navigation, Homepage, Telefon, E-Mail) in Listenzeilen
+export function contactLink(label, href, title, external = true) {
+  const a = document.createElement('a');
+  a.href = href;
+  a.textContent = label;
+  a.title = title;
+  if (external) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+  a.className = 'px-2 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20 text-[11px] font-semibold text-gold-300 hover:text-gold-200 hover:bg-gold-500/20 transition';
+  a.addEventListener('click', (e) => e.stopPropagation());
+  return a;
+}
+
 // Zwischenüberschrift einer Gruppe (z. B. Waffenart, Kaliber)
 export function groupHeading(text) {
   const heading = document.createElement('div');

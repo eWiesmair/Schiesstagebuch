@@ -1,11 +1,13 @@
 // Stammdaten: Schütze (eigene Person) und Vereine (Mitgliedschaften).
 import { formatShortDate } from '../../core/format.js';
 import { describeFederation, describeMembership, hasShooter, sanitizeClub, sanitizeClubList, sanitizeShooter } from '../../core/people.js';
-import { DEFAULT_RANGE_COUNTRY, formatRangeAddress, RANGE_COUNTRIES } from '../../core/ranges.js';
+import {
+  buildMapsRouteUrl, DEFAULT_RANGE_COUNTRY, displayHomepage, formatRangeAddress, phoneHref, RANGE_COUNTRIES
+} from '../../core/ranges.js';
 import { store } from '../../store.js';
 import { openConfirm, showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
-import { createMasterRow, emptyHint, persist, setError } from './common.js';
+import { contactLink, createMasterRow, emptyHint, persist, setError } from './common.js';
 
 const SHOOTER_FIELDS = {
   name: 'shooterFormName', birthDate: 'shooterFormBirthDate', permitNo: 'shooterFormPermitNo', street: 'shooterFormStreet',
@@ -14,7 +16,7 @@ const SHOOTER_FIELDS = {
 const CLUB_FIELDS = {
   name: 'clubFormName', memberNo: 'clubFormMemberNo', memberSince: 'clubFormMemberSince', federation: 'clubFormFederation',
   licenseNo: 'clubFormLicenseNo', street: 'clubFormStreet', zip: 'clubFormZip', city: 'clubFormCity', country: 'clubFormCountry',
-  contact: 'clubFormContact', phone: 'clubFormPhone', email: 'clubFormEmail'
+  homepage: 'clubFormHomepage', contact: 'clubFormContact', phone: 'clubFormPhone', email: 'clubFormEmail'
 };
 const validEmail = (v) => !v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 const readForm = (fields) => Object.fromEntries(Object.entries(fields).map(([key, id]) => [key, byId(id).value]));
@@ -28,17 +30,27 @@ function fillCountries(id) {
   });
 }
 
-function detailLines(lines) {
+// Detailzeilen und Link-Chips (wie bei den Schießständen)
+function detailLines(lines, { route = '', homepage = '', phone = '', email = '', name = '' } = {}) {
   const box = document.createElement('div');
-  box.className = 'mt-1 space-y-0.5';
+  box.className = 'mt-1.5 space-y-1.5';
   lines.filter(Boolean).forEach(t => {
     const p = document.createElement('p');
     p.className = 'text-[11px] text-slate-400 break-words';
     p.textContent = t;
     box.appendChild(p);
   });
+  const links = document.createElement('div');
+  links.className = 'flex flex-wrap gap-1.5';
+  if (route) links.appendChild(contactLink('Navigation ↗', route, `Route zu ${name} in Google Maps`));
+  if (homepage) links.appendChild(contactLink('Homepage ↗', homepage, displayHomepage(homepage)));
+  if (phoneHref(phone)) links.appendChild(contactLink(`☎ ${phone}`, phoneHref(phone), `${phone} anrufen`, false));
+  if (email) links.appendChild(contactLink('E-Mail', `mailto:${email}`, email, false));
+  if (links.childElementCount) box.appendChild(links);
   return box.childElementCount ? box : null;
 }
+
+const hasAddress = (x) => Boolean(x && (x.street || x.zip || x.city));
 
 /* -------------------------------- Schütze -------------------------------- */
 
@@ -55,10 +67,9 @@ export function renderShooterView() {
     title: s.name,
     subtitle: s.birthDate ? `geb. ${formatShortDate(s.birthDate)}` : '',
     details: detailLines([
-      formatRangeAddress(s),
-      s.permitNo ? `Waffendokument: ${s.permitNo}` : '',
-      [s.phone, s.email].filter(Boolean).join(' · ')
-    ]),
+      hasAddress(s) ? formatRangeAddress(s) : '',
+      s.permitNo ? `Waffendokument: ${s.permitNo}` : ''
+    ], { phone: s.phone, email: s.email }),
     onEdit: openShooterForm
   }));
 }
@@ -101,12 +112,12 @@ export function renderClubList() {
   }
   store.clubs.forEach(c => wrap.appendChild(createMasterRow({
     title: c.name,
-    subtitle: describeMembership(c),
+    subtitle: hasAddress(c) ? formatRangeAddress(c) : '',
     details: detailLines([
+      describeMembership(c),
       describeFederation(c),
-      formatRangeAddress(c.street || c.zip || c.city ? c : null),
-      [c.contact, c.phone, c.email].filter(Boolean).join(' · ')
-    ]),
+      c.contact ? `Ansprechperson: ${c.contact}` : ''
+    ], { route: hasAddress(c) ? buildMapsRouteUrl(c) : '', homepage: c.homepage, phone: c.phone, email: c.email, name: c.name }),
     onEdit: () => openClubForm(c.id),
     onRemove: () => confirmRemoveClub(c.id)
   })));
@@ -136,6 +147,7 @@ export async function saveClubForm() {
   if (!validEmail(raw.email)) return setError('clubFormError', 'Bitte eine gültige E-Mail-Adresse angeben.');
   const rec = sanitizeClub({ ...raw, id: existing ? existing.id : undefined });
   if (!rec) return setError('clubFormError', 'Bitte einen Namen angeben.');
+  if (raw.homepage.trim() && !rec.homepage) return setError('clubFormError', 'Bitte eine gültige Homepage angeben (z. B. www.verein.at).');
   if (store.clubs.some(c => c.id !== rec.id && c.name.toLowerCase() === rec.name.toLowerCase())) {
     return setError('clubFormError', `„${rec.name}“ ist bereits vorhanden.`);
   }

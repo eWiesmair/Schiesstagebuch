@@ -30,6 +30,11 @@ describe('Vereine', () => {
     expect(c.country).toBe('Österreich');
   });
 
+  it('Homepage wie beim Schießstand: nur http(s), ergänzt https://', () => {
+    expect(sanitizeClub({ name: 'SV', homepage: 'www.sv.at' }).homepage).toBe('https://www.sv.at');
+    expect(sanitizeClub({ name: 'SV', homepage: 'javascript:alert(1)' }).homepage).toBe('');
+  });
+
   it('entfernt doppelte Namen und IDs und sortiert', () => {
     const list = sanitizeClubList([
       { id: 'a', name: 'Zeta' }, { id: 'a', name: 'Alpha' }, { name: 'zeta' }, null, { name: '' }

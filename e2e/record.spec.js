@@ -3,6 +3,9 @@ import { captureHits, expect, goHome, saveSession, test, visible } from './helpe
 test('Stammdaten: Schütze und mehrere Vereine anlegen', async ({ page }) => {
   await page.click('#homeTileMaster');
   await visible(page, 'viewMaster');
+  // Reihenfolge: Schießstände ganz am Ende, direkt nach Schütze und Vereinen
+  const order = await page.locator('#viewMaster section').evaluateAll(list => list.map(s => s.id));
+  expect(order).toEqual(['masterWeapons', 'masterAmmo', 'masterProfiles', 'masterShooter', 'masterClubs', 'masterRanges']);
   await expect(page.locator('#btnEditShooter')).toHaveText('+ Anlegen');
   await page.click('#btnEditShooter');
   await page.click('#btnShooterFormSave');
@@ -19,6 +22,20 @@ test('Stammdaten: Schütze und mehrere Vereine anlegen', async ({ page }) => {
     await page.fill('#clubFormMemberNo', no);
     await page.click('#btnClubFormSave');
   }
+  // Wie beim Schießstand: Adresse, Homepage (geprüft) und Links
+  await page.click('#clubList button[aria-label="SV Musterdorf bearbeiten"]');
+  await page.fill('#clubFormHomepage', 'javascript:alert(1)');
+  await page.click('#btnClubFormSave');
+  await expect(page.locator('#clubFormError')).toContainText('gültige Homepage');
+  await page.fill('#clubFormHomepage', 'www.sv-musterdorf.at');
+  await page.fill('#clubFormCity', 'Linz');
+  await page.fill('#clubFormPhone', '+43 732 123456');
+  await page.click('#btnClubFormSave');
+  const club = page.locator('#clubList > div', { hasText: 'SV Musterdorf' });
+  await expect(club).toContainText('Linz, Österreich');
+  await expect(club.locator('a', { hasText: 'Homepage' })).toHaveAttribute('href', 'https://www.sv-musterdorf.at');
+  await expect(club.locator('a', { hasText: 'Navigation' })).toHaveCount(1);
+  await expect(club.locator('a[href^="tel:"]')).toHaveCount(1);
   await page.click('#btnNewClub');
   await page.fill('#clubFormName', 'sv musterdorf');
   await page.click('#btnClubFormSave');
