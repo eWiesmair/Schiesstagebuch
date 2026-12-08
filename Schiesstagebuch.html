@@ -1138,7 +1138,7 @@
         </div>
       </div>
       <p id="pngHint" class="text-[11px] text-slate-500">„Speichern“ legt die PNG im Download-Ordner ab (Android: Dateien › Downloads, iPhone: Dateien-App › Downloads, PC: Downloads). „Ansehen“ zeigt das Bild groß – lange drücken → „Bild herunterladen“, kopieren oder teilen.</p>
-      <p class="text-[10px] text-slate-600 text-right">App-Version 834fb4464afc</p>
+      <p class="text-[10px] text-slate-600 text-right">App-Version d910c3dee3be</p>
     </div>
   </div>
 
@@ -2094,59 +2094,6 @@
     toastTimer: null
   };
 
-  // src/js/core/format.js
-  function formatGermanDecimal(num) {
-    return Number(num || 0).toFixed(1).replace(".", ",");
-  }
-  function formatHitFactor(value) {
-    return value === null || value === void 0 || !Number.isFinite(Number(value)) ? "–" : Number(value).toFixed(4).replace(".", ",");
-  }
-  function formatSeconds(value) {
-    return value === null || value === void 0 || value === "" ? "–" : Number(value).toFixed(2).replace(".", ",");
-  }
-  function formatGermanDate(isoDate2) {
-    if (!isoDate2 || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate2)) return "DATUM WÄHLEN";
-    const [y, m, d] = isoDate2.split("-").map(Number);
-    const monthLabel = GERMAN_MONTHS[(m - 1 + 12) % 12] || "JAN";
-    return `${String(d).padStart(2, "0")}. ${monthLabel} ${y}`;
-  }
-  function formatShortDate(isoDate2) {
-    if (!isoDate2 || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate2)) return "–";
-    const [y, m, d] = isoDate2.split("-");
-    return `${d}.${m}.${y}`;
-  }
-  function formatDateTime(isoTs) {
-    if (!isoTs) return "–";
-    try {
-      const dt = new Date(isoTs);
-      return dt.toLocaleString("de-AT", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
-      });
-    } catch {
-      return isoTs;
-    }
-  }
-  function escapeHtml(str) {
-    return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
-  function sanitizeFilePart(str) {
-    return (str || "").trim().replace(/×/g, "x").replace(/ä/gi, "ae").replace(/ö/gi, "oe").replace(/ü/gi, "ue").replace(/ß/gi, "ss").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-  }
-  function buildExportFilename(targetState) {
-    const datePart = /^\d{4}-\d{2}-\d{2}$/.test(targetState.date) ? targetState.date : "training";
-    const typePart = targetState.sessionType === "competition" ? "_Bewerb" : "";
-    return `${datePart}${typePart}_${sanitizeFilePart(targetState.weaponName) || "Waffe"}_${sanitizeFilePart(targetState.distance) || "Distanz"}.png`;
-  }
-  function buildReportFilename(targetState) {
-    const datePart = /^\d{4}-\d{2}-\d{2}$/.test(targetState.date) ? targetState.date : "bewerb";
-    const name = sanitizeFilePart(targetState.competitionName) || sanitizeFilePart(targetState.weaponName) || "Bewerb";
-    return `${datePart}_Bewerbsbericht_${name}.png`;
-  }
-
   // src/js/core/stats.js
   function getCurrentRounds(targetState) {
     return targetState.rounds;
@@ -2238,7 +2185,7 @@
     };
   }
 
-  // src/js/core/canvas.js
+  // src/js/core/canvas/shapes.js
   function roundedRectPath(c, x, y, w, h, r) {
     const radius = Math.min(r, w / 2, h / 2);
     c.beginPath();
@@ -2283,6 +2230,261 @@
     c.fillStyle = vig;
     c.fillRect(0, 0, W, H);
   }
+
+  // src/js/core/canvas/grid.js
+  function drawHitTile(c, x, y, w, h, token, mode, ringMax) {
+    const k = Math.min(w / 70, h / 68);
+    const radius = 14 * k;
+    const style = getTileStyle(token, mode, ringMax);
+    c.save();
+    if (!style) {
+      roundedRectPath(c, x, y, w, h, radius);
+      c.fillStyle = "rgba(255, 255, 255, 0.03)";
+      c.fill();
+      c.setLineDash([5, 5]);
+      c.strokeStyle = "rgba(255, 255, 255, 0.16)";
+      c.lineWidth = 1.6;
+      c.stroke();
+      c.setLineDash([]);
+      c.font = `600 ${36 * k}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+      c.fillStyle = "rgba(255, 255, 255, 0.22)";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText("–", x + w / 2, y + h / 2 + 1);
+      c.restore();
+      return;
+    }
+    c.shadowColor = "rgba(0, 0, 0, 0.45)";
+    c.shadowBlur = 8;
+    c.shadowOffsetY = 3;
+    roundedRectPath(c, x, y, w, h, radius);
+    const grad = c.createLinearGradient(0, y, 0, y + h);
+    grad.addColorStop(0, style.top);
+    grad.addColorStop(1, style.bottom);
+    c.fillStyle = grad;
+    c.fill();
+    c.shadowColor = "transparent";
+    c.shadowBlur = 0;
+    c.shadowOffsetY = 0;
+    c.save();
+    roundedRectPath(c, x + 1, y + 1, w - 2, h - 2, radius - 1);
+    c.clip();
+    const gloss = c.createLinearGradient(0, y, 0, y + h * 0.48);
+    gloss.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+    gloss.addColorStop(1, "rgba(255, 255, 255, 0)");
+    c.fillStyle = gloss;
+    c.fillRect(x, y, w, h * 0.48);
+    c.restore();
+    roundedRectPath(c, x + 0.5, y + 0.5, w - 1, h - 1, radius);
+    c.strokeStyle = style.border;
+    c.lineWidth = 2;
+    c.stroke();
+    let fontSize = 46 * k;
+    c.font = `700 ${fontSize}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+    while (c.measureText(token).width > w * 0.78 && fontSize > 12) {
+      fontSize -= 2;
+      c.font = `700 ${fontSize}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+    }
+    c.fillStyle = style.text;
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText(token, x + w / 2, y + h / 2 + 2);
+    c.restore();
+  }
+  var GRID_AREA = { x: 50, y: 478, w: 1820, h: 554 };
+  var GRID_MAX_SCALE = 1.3;
+  var GRID_BASE = { rowH: 98, rowGap: 16, colGap: 36, labelW: 230, rightW: 264, tileW: 70, tileH: 68, tileGap: 12 };
+  function computeGridLayout(roundsCount, shotsPerRound) {
+    const B = GRID_BASE;
+    let best = null;
+    for (let cols2 = 1; cols2 <= Math.min(4, roundsCount); cols2++) {
+      const rows2 = Math.ceil(roundsCount / cols2);
+      const rowH2 = Math.min(B.rowH * GRID_MAX_SCALE, GRID_AREA.h / (rows2 + (rows2 - 1) * B.rowGap / B.rowH));
+      const scale2 = rowH2 / B.rowH;
+      const maxColW = (GRID_AREA.w - (cols2 - 1) * B.colGap) / cols2;
+      const tileGap2 = B.tileGap * scale2;
+      const tileArea = maxColW - (B.labelW + B.rightW) * scale2;
+      const fitW = (tileArea - (shotsPerRound - 1) * tileGap2) / shotsPerRound;
+      const tileW2 = Math.min(B.tileW * scale2, fitW);
+      const tileH2 = Math.min(B.tileH * scale2, tileW2);
+      if (tileW2 <= 0) continue;
+      const candidate = { cols: cols2, rows: rows2, scale: scale2, rowH: rowH2, maxColW, tileGap: tileGap2, tileW: tileW2, tileH: tileH2 };
+      const better = !best || tileW2 > best.tileW + 0.5 || Math.abs(tileW2 - best.tileW) <= 0.5 && Math.abs(rows2 - 5) < Math.abs(best.rows - 5);
+      if (better) best = candidate;
+    }
+    const { cols, rows, scale, rowH, tileGap, tileW, tileH } = best;
+    const tilesW = shotsPerRound * tileW + (shotsPerRound - 1) * tileGap;
+    const colW = Math.min(best.maxColW, (B.labelW + B.rightW) * scale + tilesW);
+    const rowGap = B.rowGap * scale;
+    const gridW = cols * colW + (cols - 1) * B.colGap;
+    const gridH = rows * rowH + (rows - 1) * rowGap;
+    return {
+      cols,
+      rows,
+      scale,
+      rowH,
+      rowGap,
+      colW,
+      colGap: B.colGap,
+      tileW,
+      tileH,
+      tileGap,
+      tilesW,
+      startX: GRID_AREA.x + (GRID_AREA.w - gridW) / 2,
+      startY: GRID_AREA.y + (GRID_AREA.h - gridH) / 2
+    };
+  }
+  function drawRoundsGrid(c, stats, targetState) {
+    const rounds = getCurrentRounds(targetState);
+    const plan = getTargetPlan(targetState);
+    const unitLabel = getScoreUnit(targetState).canvasShort;
+    const ringMax = getRingMax(targetState);
+    const maxSlots = rounds.reduce((m, row) => Math.max(m, row.length), 0);
+    if (!rounds.length || !maxSlots) return;
+    const L = computeGridLayout(rounds.length, maxSlots);
+    const k = L.scale;
+    const font = (weight, size) => `${weight} ${size * k}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+    for (let i = 0; i < rounds.length; i++) {
+      const col = Math.floor(i / L.rows);
+      const rowIdx = i % L.rows;
+      const rx = L.startX + col * (L.colW + L.colGap);
+      const ry = L.startY + rowIdx * (L.rowH + L.rowGap);
+      const rowW = L.colW, rowH = L.rowH;
+      const rs = stats.roundStats[i];
+      const above = rs.isAboveAvg;
+      const displayRow = getDisplayRow(rounds[i], targetState);
+      c.save();
+      c.shadowColor = above ? "rgba(56, 184, 106, 0.22)" : "rgba(0, 0, 0, 0.40)";
+      c.shadowBlur = (above ? 20 : 14) * k;
+      c.shadowOffsetY = 5 * k;
+      roundedRectPath(c, rx, ry, rowW, rowH, 18 * k);
+      const bgGrad = c.createLinearGradient(0, ry, 0, ry + rowH);
+      if (above) {
+        bgGrad.addColorStop(0, "rgba(28, 49, 36, 0.82)");
+        bgGrad.addColorStop(1, "rgba(17, 29, 22, 0.88)");
+      } else {
+        bgGrad.addColorStop(0, "rgba(28, 32, 39, 0.78)");
+        bgGrad.addColorStop(1, "rgba(18, 21, 26, 0.86)");
+      }
+      c.fillStyle = bgGrad;
+      c.fill();
+      c.shadowColor = "transparent";
+      c.shadowBlur = 0;
+      c.shadowOffsetY = 0;
+      if (above) {
+        c.fillStyle = "rgba(56, 184, 106, 0.08)";
+        c.fill();
+      }
+      c.strokeStyle = above ? "#38B86A" : "rgba(255, 255, 255, 0.18)";
+      c.lineWidth = above ? 2.5 : 1.8;
+      c.stroke();
+      const centerY = ry + rowH / 2;
+      const roundLabel = getRowLabel(plan[i] || { kind: "round", index: i + 1 }).long.toUpperCase();
+      c.font = font(500, 41);
+      c.fillStyle = "#F3F4F6";
+      c.textAlign = "left";
+      c.textBaseline = "middle";
+      c.fillText(roundLabel, rx + 24 * k, centerY + 2 * k);
+      const tileAreaW = rowW - (GRID_BASE.labelW + GRID_BASE.rightW) * k;
+      const tileStartX = rx + GRID_BASE.labelW * k + (tileAreaW - L.tilesW) / 2;
+      const tileY = ry + (rowH - L.tileH) / 2;
+      for (let s = 0; s < rounds[i].length; s++) {
+        const tx = tileStartX + s * (L.tileW + L.tileGap);
+        drawHitTile(c, tx, tileY, L.tileW, L.tileH, displayRow[s], targetState.scoringMode, ringMax);
+      }
+      const rightX = rx + rowW;
+      const iconX = rightX - 236 * k;
+      if (above) {
+        c.fillStyle = "#38B86A";
+        c.beginPath();
+        c.moveTo(iconX + 15 * k, centerY - 12 * k);
+        c.lineTo(iconX + 30 * k, centerY + 11 * k);
+        c.lineTo(iconX, centerY + 11 * k);
+        c.closePath();
+        c.fill();
+      } else {
+        c.strokeStyle = "#9EA4AC";
+        c.lineWidth = 4.2 * k;
+        c.lineCap = "round";
+        c.lineJoin = "round";
+        c.beginPath();
+        c.moveTo(iconX + 2 * k, centerY);
+        c.lineTo(iconX + 24 * k, centerY);
+        c.stroke();
+        c.beginPath();
+        c.moveTo(iconX + 16 * k, centerY - 9 * k);
+        c.lineTo(iconX + 27 * k, centerY);
+        c.lineTo(iconX + 16 * k, centerY + 9 * k);
+        c.stroke();
+      }
+      const sumText = rs.count > 0 ? String(rs.sum) : "–";
+      c.textBaseline = "middle";
+      c.textAlign = "right";
+      c.font = font(700, 45);
+      c.fillStyle = above ? "#38B86A" : "#C8CCD2";
+      c.fillText(sumText, rightX - 138 * k, centerY + 2 * k);
+      c.textAlign = "left";
+      c.font = font(500, 39);
+      c.fillStyle = above ? "#38B86A" : "#DFE2E6";
+      c.fillText(unitLabel, rightX - 128 * k, centerY + 2 * k);
+      c.restore();
+    }
+  }
+
+  // src/js/core/format.js
+  function formatGermanDecimal(num) {
+    return Number(num || 0).toFixed(1).replace(".", ",");
+  }
+  function formatHitFactor(value) {
+    return value === null || value === void 0 || !Number.isFinite(Number(value)) ? "–" : Number(value).toFixed(4).replace(".", ",");
+  }
+  function formatSeconds(value) {
+    return value === null || value === void 0 || value === "" ? "–" : Number(value).toFixed(2).replace(".", ",");
+  }
+  function formatGermanDate(isoDate2) {
+    if (!isoDate2 || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate2)) return "DATUM WÄHLEN";
+    const [y, m, d] = isoDate2.split("-").map(Number);
+    const monthLabel = GERMAN_MONTHS[(m - 1 + 12) % 12] || "JAN";
+    return `${String(d).padStart(2, "0")}. ${monthLabel} ${y}`;
+  }
+  function formatShortDate(isoDate2) {
+    if (!isoDate2 || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate2)) return "–";
+    const [y, m, d] = isoDate2.split("-");
+    return `${d}.${m}.${y}`;
+  }
+  function formatDateTime(isoTs) {
+    if (!isoTs) return "–";
+    try {
+      const dt = new Date(isoTs);
+      return dt.toLocaleString("de-AT", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    } catch {
+      return isoTs;
+    }
+  }
+  function escapeHtml(str) {
+    return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function sanitizeFilePart(str) {
+    return (str || "").trim().replace(/×/g, "x").replace(/ä/gi, "ae").replace(/ö/gi, "oe").replace(/ü/gi, "ue").replace(/ß/gi, "ss").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+  function buildExportFilename(targetState) {
+    const datePart = /^\d{4}-\d{2}-\d{2}$/.test(targetState.date) ? targetState.date : "training";
+    const typePart = targetState.sessionType === "competition" ? "_Bewerb" : "";
+    return `${datePart}${typePart}_${sanitizeFilePart(targetState.weaponName) || "Waffe"}_${sanitizeFilePart(targetState.distance) || "Distanz"}.png`;
+  }
+  function buildReportFilename(targetState) {
+    const datePart = /^\d{4}-\d{2}-\d{2}$/.test(targetState.date) ? targetState.date : "bewerb";
+    const name = sanitizeFilePart(targetState.competitionName) || sanitizeFilePart(targetState.weaponName) || "Bewerb";
+    return `${datePart}_Bewerbsbericht_${name}.png`;
+  }
+
+  // src/js/core/canvas/icons.js
   function drawTargetWatermark(c, targetState) {
     c.save();
     const cx = 1715;
@@ -2677,6 +2879,8 @@
     }
     c.restore();
   }
+
+  // src/js/core/canvas/header.js
   function drawHeader(c, targetState) {
     const leftX = 60;
     const rightX = 1860;
@@ -2922,215 +3126,8 @@
     c.fillText(label, cx, lblY);
     c.restore();
   }
-  function drawHitTile(c, x, y, w, h, token, mode, ringMax) {
-    const k = Math.min(w / 70, h / 68);
-    const radius = 14 * k;
-    const style = getTileStyle(token, mode, ringMax);
-    c.save();
-    if (!style) {
-      roundedRectPath(c, x, y, w, h, radius);
-      c.fillStyle = "rgba(255, 255, 255, 0.03)";
-      c.fill();
-      c.setLineDash([5, 5]);
-      c.strokeStyle = "rgba(255, 255, 255, 0.16)";
-      c.lineWidth = 1.6;
-      c.stroke();
-      c.setLineDash([]);
-      c.font = `600 ${36 * k}px "Barlow Condensed", "Arial Narrow", sans-serif`;
-      c.fillStyle = "rgba(255, 255, 255, 0.22)";
-      c.textAlign = "center";
-      c.textBaseline = "middle";
-      c.fillText("–", x + w / 2, y + h / 2 + 1);
-      c.restore();
-      return;
-    }
-    c.shadowColor = "rgba(0, 0, 0, 0.45)";
-    c.shadowBlur = 8;
-    c.shadowOffsetY = 3;
-    roundedRectPath(c, x, y, w, h, radius);
-    const grad = c.createLinearGradient(0, y, 0, y + h);
-    grad.addColorStop(0, style.top);
-    grad.addColorStop(1, style.bottom);
-    c.fillStyle = grad;
-    c.fill();
-    c.shadowColor = "transparent";
-    c.shadowBlur = 0;
-    c.shadowOffsetY = 0;
-    c.save();
-    roundedRectPath(c, x + 1, y + 1, w - 2, h - 2, radius - 1);
-    c.clip();
-    const gloss = c.createLinearGradient(0, y, 0, y + h * 0.48);
-    gloss.addColorStop(0, "rgba(255, 255, 255, 0.22)");
-    gloss.addColorStop(1, "rgba(255, 255, 255, 0)");
-    c.fillStyle = gloss;
-    c.fillRect(x, y, w, h * 0.48);
-    c.restore();
-    roundedRectPath(c, x + 0.5, y + 0.5, w - 1, h - 1, radius);
-    c.strokeStyle = style.border;
-    c.lineWidth = 2;
-    c.stroke();
-    let fontSize = 46 * k;
-    c.font = `700 ${fontSize}px "Barlow Condensed", "Arial Narrow", sans-serif`;
-    while (c.measureText(token).width > w * 0.78 && fontSize > 12) {
-      fontSize -= 2;
-      c.font = `700 ${fontSize}px "Barlow Condensed", "Arial Narrow", sans-serif`;
-    }
-    c.fillStyle = style.text;
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    c.fillText(token, x + w / 2, y + h / 2 + 2);
-    c.restore();
-  }
-  var GRID_AREA = { x: 50, y: 478, w: 1820, h: 554 };
-  var GRID_MAX_SCALE = 1.3;
-  var GRID_BASE = { rowH: 98, rowGap: 16, colGap: 36, labelW: 230, rightW: 264, tileW: 70, tileH: 68, tileGap: 12 };
-  function computeGridLayout(roundsCount, shotsPerRound) {
-    const B = GRID_BASE;
-    let best = null;
-    for (let cols2 = 1; cols2 <= Math.min(4, roundsCount); cols2++) {
-      const rows2 = Math.ceil(roundsCount / cols2);
-      const rowH2 = Math.min(B.rowH * GRID_MAX_SCALE, GRID_AREA.h / (rows2 + (rows2 - 1) * B.rowGap / B.rowH));
-      const scale2 = rowH2 / B.rowH;
-      const maxColW = (GRID_AREA.w - (cols2 - 1) * B.colGap) / cols2;
-      const tileGap2 = B.tileGap * scale2;
-      const tileArea = maxColW - (B.labelW + B.rightW) * scale2;
-      const fitW = (tileArea - (shotsPerRound - 1) * tileGap2) / shotsPerRound;
-      const tileW2 = Math.min(B.tileW * scale2, fitW);
-      const tileH2 = Math.min(B.tileH * scale2, tileW2);
-      if (tileW2 <= 0) continue;
-      const candidate = { cols: cols2, rows: rows2, scale: scale2, rowH: rowH2, maxColW, tileGap: tileGap2, tileW: tileW2, tileH: tileH2 };
-      const better = !best || tileW2 > best.tileW + 0.5 || Math.abs(tileW2 - best.tileW) <= 0.5 && Math.abs(rows2 - 5) < Math.abs(best.rows - 5);
-      if (better) best = candidate;
-    }
-    const { cols, rows, scale, rowH, tileGap, tileW, tileH } = best;
-    const tilesW = shotsPerRound * tileW + (shotsPerRound - 1) * tileGap;
-    const colW = Math.min(best.maxColW, (B.labelW + B.rightW) * scale + tilesW);
-    const rowGap = B.rowGap * scale;
-    const gridW = cols * colW + (cols - 1) * B.colGap;
-    const gridH = rows * rowH + (rows - 1) * rowGap;
-    return {
-      cols,
-      rows,
-      scale,
-      rowH,
-      rowGap,
-      colW,
-      colGap: B.colGap,
-      tileW,
-      tileH,
-      tileGap,
-      tilesW,
-      startX: GRID_AREA.x + (GRID_AREA.w - gridW) / 2,
-      startY: GRID_AREA.y + (GRID_AREA.h - gridH) / 2
-    };
-  }
-  function drawRoundsGrid(c, stats, targetState) {
-    const rounds = getCurrentRounds(targetState);
-    const plan = getTargetPlan(targetState);
-    const unitLabel = getScoreUnit(targetState).canvasShort;
-    const ringMax = getRingMax(targetState);
-    const maxSlots = rounds.reduce((m, row) => Math.max(m, row.length), 0);
-    if (!rounds.length || !maxSlots) return;
-    const L = computeGridLayout(rounds.length, maxSlots);
-    const k = L.scale;
-    const font = (weight, size) => `${weight} ${size * k}px "Barlow Condensed", "Arial Narrow", sans-serif`;
-    for (let i = 0; i < rounds.length; i++) {
-      const col = Math.floor(i / L.rows);
-      const rowIdx = i % L.rows;
-      const rx = L.startX + col * (L.colW + L.colGap);
-      const ry = L.startY + rowIdx * (L.rowH + L.rowGap);
-      const rowW = L.colW, rowH = L.rowH;
-      const rs = stats.roundStats[i];
-      const above = rs.isAboveAvg;
-      const displayRow = getDisplayRow(rounds[i], targetState);
-      c.save();
-      c.shadowColor = above ? "rgba(56, 184, 106, 0.22)" : "rgba(0, 0, 0, 0.40)";
-      c.shadowBlur = (above ? 20 : 14) * k;
-      c.shadowOffsetY = 5 * k;
-      roundedRectPath(c, rx, ry, rowW, rowH, 18 * k);
-      const bgGrad = c.createLinearGradient(0, ry, 0, ry + rowH);
-      if (above) {
-        bgGrad.addColorStop(0, "rgba(28, 49, 36, 0.82)");
-        bgGrad.addColorStop(1, "rgba(17, 29, 22, 0.88)");
-      } else {
-        bgGrad.addColorStop(0, "rgba(28, 32, 39, 0.78)");
-        bgGrad.addColorStop(1, "rgba(18, 21, 26, 0.86)");
-      }
-      c.fillStyle = bgGrad;
-      c.fill();
-      c.shadowColor = "transparent";
-      c.shadowBlur = 0;
-      c.shadowOffsetY = 0;
-      if (above) {
-        c.fillStyle = "rgba(56, 184, 106, 0.08)";
-        c.fill();
-      }
-      c.strokeStyle = above ? "#38B86A" : "rgba(255, 255, 255, 0.18)";
-      c.lineWidth = above ? 2.5 : 1.8;
-      c.stroke();
-      const centerY = ry + rowH / 2;
-      const roundLabel = getRowLabel(plan[i] || { kind: "round", index: i + 1 }).long.toUpperCase();
-      c.font = font(500, 41);
-      c.fillStyle = "#F3F4F6";
-      c.textAlign = "left";
-      c.textBaseline = "middle";
-      c.fillText(roundLabel, rx + 24 * k, centerY + 2 * k);
-      const tileAreaW = rowW - (GRID_BASE.labelW + GRID_BASE.rightW) * k;
-      const tileStartX = rx + GRID_BASE.labelW * k + (tileAreaW - L.tilesW) / 2;
-      const tileY = ry + (rowH - L.tileH) / 2;
-      for (let s = 0; s < rounds[i].length; s++) {
-        const tx = tileStartX + s * (L.tileW + L.tileGap);
-        drawHitTile(c, tx, tileY, L.tileW, L.tileH, displayRow[s], targetState.scoringMode, ringMax);
-      }
-      const rightX = rx + rowW;
-      const iconX = rightX - 236 * k;
-      if (above) {
-        c.fillStyle = "#38B86A";
-        c.beginPath();
-        c.moveTo(iconX + 15 * k, centerY - 12 * k);
-        c.lineTo(iconX + 30 * k, centerY + 11 * k);
-        c.lineTo(iconX, centerY + 11 * k);
-        c.closePath();
-        c.fill();
-      } else {
-        c.strokeStyle = "#9EA4AC";
-        c.lineWidth = 4.2 * k;
-        c.lineCap = "round";
-        c.lineJoin = "round";
-        c.beginPath();
-        c.moveTo(iconX + 2 * k, centerY);
-        c.lineTo(iconX + 24 * k, centerY);
-        c.stroke();
-        c.beginPath();
-        c.moveTo(iconX + 16 * k, centerY - 9 * k);
-        c.lineTo(iconX + 27 * k, centerY);
-        c.lineTo(iconX + 16 * k, centerY + 9 * k);
-        c.stroke();
-      }
-      const sumText = rs.count > 0 ? String(rs.sum) : "–";
-      c.textBaseline = "middle";
-      c.textAlign = "right";
-      c.font = font(700, 45);
-      c.fillStyle = above ? "#38B86A" : "#C8CCD2";
-      c.fillText(sumText, rightX - 138 * k, centerY + 2 * k);
-      c.textAlign = "left";
-      c.font = font(500, 39);
-      c.fillStyle = above ? "#38B86A" : "#DFE2E6";
-      c.fillText(unitLabel, rightX - 128 * k, centerY + 2 * k);
-      c.restore();
-    }
-  }
-  function renderCanvasTo(targetCtx, targetState) {
-    const W = 1920, H = 1080;
-    const stats = computeStatistics(targetState);
-    targetCtx.clearRect(0, 0, W, H);
-    drawBackground(targetCtx, W, H);
-    drawTargetWatermark(targetCtx, targetState);
-    drawHeader(targetCtx, targetState);
-    drawSummaryBox(targetCtx, stats, targetState);
-    drawRoundsGrid(targetCtx, stats, targetState);
-    return stats;
-  }
+
+  // src/js/core/canvas/report.js
   var REPORT = {
     boxX: 50,
     boxY: 432,
@@ -3241,6 +3238,19 @@
       c.fillText("Kein Bericht eingetragen.", x + pad, layout.bodyTop);
     }
     c.restore();
+    return stats;
+  }
+
+  // src/js/core/canvas.js
+  function renderCanvasTo(targetCtx, targetState) {
+    const W = 1920, H = 1080;
+    const stats = computeStatistics(targetState);
+    targetCtx.clearRect(0, 0, W, H);
+    drawBackground(targetCtx, W, H);
+    drawTargetWatermark(targetCtx, targetState);
+    drawHeader(targetCtx, targetState);
+    drawSummaryBox(targetCtx, stats, targetState);
+    drawRoundsGrid(targetCtx, stats, targetState);
     return stats;
   }
 

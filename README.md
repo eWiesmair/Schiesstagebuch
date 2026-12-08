@@ -110,7 +110,9 @@ src/
       backup.js       JSON-Backup, Import-Normalisierung, CSV
       ammo.js         Munition & Kaliber-Erkennung
       format.js       Datums-/Zahlenformat, Escaping, Dateinamen
-      canvas.js       Zeichnen der 1920×1080-Grafik
+      canvas.js       Zeichnen der 1920×1080-Grafik (Einstieg)
+      canvas/         shapes (Hintergrund, Rundrechteck), icons (Waffen/Zielscheiben), header (Kopf + Kennzahlen),
+                      grid (Treffer-Raster), report (Bewerbsbericht)
       db.js           IndexedDB
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Daten
 scripts/build.mjs     bündelt alles in eine Datei (esbuild + Tailwind CLI + Base64-Schriften) und erzeugt sw.js
