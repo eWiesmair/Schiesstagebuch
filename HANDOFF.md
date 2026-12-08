@@ -1,28 +1,30 @@
 # HANDOFF
-- **Datum:** 2026-12-08 | **Branch/Tag:** `ccr-bc027e3d-6ler7v` (PR „DryFire mit MantisX“) | **Status:** `stabil`
+- **Datum:** 2026-12-08 | **Branch/Tag:** `ccr-bc027e3d-6ler7v` (PR „Training mit MantisX“) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **DryFire mit MantisX** (dieser PR): Karte Wertung bei DryFire zeigt nur die Auswahl „Ohne Wertung“ (Standard) / „MantisX (Score & Zeit)“ (kein Wertungsmodus, keine Distanz, kein Ablauf).
-  - MantisX: Liste „Durchgänge“ (max. 30), je Zeile Übung (Vorschläge + bisher eingetragene), Schuss, Ø Score 0–100 (1 Nachkommastelle), Zeit in s (2 Nachkommastellen) mit Art Dauer/Ziehzeit/Split. Erster Durchgang wird beim Wählen angelegt; Abwählen mit Daten nur nach Rückfrage.
-  - Summen: Schuss gesamt; Ø Score nach Schusszahl gewichtet (fehlt bei einem bewerteten Durchgang die Schusszahl: einfacher Mittelwert); Zeit-Kennzahl = beste Ziehzeit, sonst bester Split, sonst Summe Dauer.
-  - Grafik: Kasten „ERGEBNIS“ (Ø Score · Schuss · Zeit · Durchgänge), darunter Kasten „DURCHGÄNGE“ (Titel, Meta inkl. „MantisX“, Tabelle mit Score-Balken, Notiz darunter; zu viele Zeilen → „+ N weitere“).
-  - Tagebuch-Karte: Hauptwert „Ø 84,4“, Zweitwert „26 Schuss“, „MantisX“ in den Angaben; Ansicht: Ø Score, Schuss „(trocken)“, Zeiten, „Durchgang n“-Zeilen. Editor-Kopf: „Ø Score 84,4“.
-  - Trockenschüsse zählen **nicht** als abgegebene Schuss (Nachweis, Zähler, CSV unverändert); leere Durchgänge werden beim Speichern verworfen.
-- Davor (stabil): Ablauf optional (PR #67), Nachweis-Spalte Schuss / Ergebnis (PR #68), Datum mit Wochentag, Terminzählung je Tag, Fallscheiben.
-- Verifiziert: Lint, 294 Unit-Tests, 86 E2E-Tests (Desktop + Pixel 7; 6 übersprungen) lokal grün; Eingabe (Pixel 7) und Grafik per Screenshot geprüft.
+- **Training (scharf) mit MantisX** (dieser PR): Karte Wertung beim Training (mit und ohne Ablauf) hat unten das Häkchen „MantisX-Daten (Score & Zeit)“ → gleiche Durchgänge-Liste wie DryFire, zusätzlich zu den Treffern. Abwählen mit Daten nur nach Rückfrage; Wechsel zu Bewerb/Weiterbildung/Siegerehrung nennt die entfallenden Durchgänge in der Rückfrage.
+  - Grafik mit Ablauf: Gesamtstatistik bekommt 5. Spalte „MANTISX Ø SCORE“ (nur wenn ein Score eingetragen ist; Durchgänge selbst nicht in der Grafik). Ohne Ablauf: Kasten „MANTISX“ (4 Kennzahlen) + Kasten „DURCHGÄNGE“ wie bei DryFire.
+  - Tagebuch-Karte: Ergebnis bleiben die Treffer, Angaben enthalten „MantisX Ø 89,9“; Ansicht: nach den Trefferzeilen „MantisX Ø Score“, „MantisX Schuss“, Zeiten, „Durchgang n“.
+  - MantisX-Schuss ändern weder abgegebene Schuss noch Nachweis.
+- **DryFire mit MantisX** (PR #69, in `main`): Auswahl „Ohne Wertung“ / „MantisX (Score & Zeit)“; Durchgänge (Übung, Schuss, Ø Score 0–100, Zeit mit Art Dauer/Ziehzeit/Split, max. 30); Summen Ø Score (nach Schuss gewichtet, sonst einfacher Mittelwert), Schuss, beste Ziehzeit → Split → Dauer; Grafik ERGEBNIS + DURCHGÄNGE; Karte „Ø 84,4“ / „26 Schuss“; Trockenschüsse zählen nicht.
+- Felder heißen jetzt `sensor` / `sensorRuns`; Einträge aus PR #69 (`dryfireSensor` / `dryfireRuns`) werden beim Laden übernommen.
+- Davor (stabil): Ablauf optional (PR #67), Nachweis-Spalte Schuss / Ergebnis (PR #68), Fallscheiben, Terminzählung je Tag.
+- Verifiziert: Lint, 298 Unit-Tests, 88 E2E-Tests (Desktop + Pixel 7; 6 übersprungen) lokal grün; Eingabe (Pixel 7) und Grafiken (Training mit/ohne Ablauf, DryFire) per Screenshot geprüft.
 
 ## Relevante Dateien
-- `src/js/core/dryfire.js` (neu): Normalisierung (`normalizeDryfireRuns`, Score/Zeit/Schuss), `hasDryfireSensor`, `summarizeDryfire`, `getDryfireKpis`, Texte.
-- `src/js/core/constants.js`: `sensor: true` bei DryFire; `DRYFIRE_SENSORS`, `DRYFIRE_TIME_KINDS`, `MAX_DRYFIRE_*`, `DRYFIRE_DRILL_SUGGESTIONS`.
-- `src/js/core/model.js`: Felder `dryfireSensor` ('' | 'mantisx'), `dryfireRuns`; `stripUnusedFields` leert beide außerhalb DryFire bzw. ohne Sensor.
-- `src/js/ui/dryfire.js` (neu): Auswahl, Zeilen (DOM bleibt beim Tippen erhalten), Summen, Datalist, Events.
-- `src/js/ui/discipline.js`: Sichtbarkeit `#dryfireBlock`/`#scoringProfileWrap`/`#scoringMasterBtn` über `cfg.sensor`; `pickDiscipline` übernimmt `dryfireSensor`.
-- `src/views/editor.html`: `#dryfireBlock`, `#dryfireRuns`, `#btnAddDryfireRun`, `#dryfireSummary`.
-- `src/js/core/canvas/activity.js`: `drawDryfireBox`, `drawDryfireRun`; `layoutActivityCard` liefert `runRows`, `moreRuns`, `notesTop`.
-- `src/js/core/entry.js`, `src/js/ui/preview.js`, `src/js/ui/sessions.js` (leere Durchgänge raus).
-- Tests: `tests/dryfire.test.js`, `e2e/sessionTypes.spec.js` („DryFire mit MantisX …“, DryFire-Teil des Arten-Tests angepasst).
+- `src/js/core/sensor.js` (vorher `dryfire.js`): Normalisierung, `hasSensor` (Art mit `sensor`-Flag + Sensor gewählt), `isDryfire`, `summarizeSensor`, `getSensorKpis`, Texte.
+- `src/js/core/constants.js`: `sensor: true` bei Training und DryFire; `SENSORS`, `SENSOR_TIME_KINDS`, `MAX_SENSOR_*`, `SENSOR_DRILL_SUGGESTIONS`.
+- `src/js/core/model.js`: `sensor`, `sensorRuns` (Fallback auf alte Feldnamen); `stripUnusedFields` leert sie bei Arten ohne `sensor`.
+- `src/js/ui/sensor.js` (vorher `ui/dryfire.js`): DryFire-Auswahl `#sensorButtons`, Training-Häkchen `#inputSensorTraining`, Zeilen, Summen, Hinweis je Art.
+- `src/js/ui/discipline.js`: `setSessionType` mit Rückfrage für Treffer und/oder Durchgänge; `#sensorBlock` am Ende der Karte Wertung.
+- `src/js/core/canvas/header.js`: Spalte „MANTISX Ø SCORE“ in `drawSummaryBox`; `canvas/activity.js`: `drawSensorBox` (Reiter ERGEBNIS bzw. MANTISX), `drawSensorRun`.
+- `src/js/core/entry.js`: `sensorLabel`, `sensorRows`, `describeHitRows`.
+- Tests: `tests/sensor.test.js`, `e2e/sessionTypes.spec.js` („DryFire mit MantisX …“, „Training mit MantisX (scharf) …“).
 
 ## Entscheidungen & verworfene Ansätze
+- Training: MantisX als Zusatz per Häkchen, nicht als Wertung – Treffer bleiben das Ergebnis; in der Treffergrafik nur Ø Score (kein Platz für die Durchgänge).
+- Bewerb ohne MantisX (Nutzerwunsch nur „scharfe Trainings“).
+- Allgemeine Feldnamen `sensor`/`sensorRuns` statt `dryfire*`, alte Namen werden gelesen.
 - Kein vierter Wertungsmodus „MantisX“: Wertungsmodi arbeiten Schuss für Schuss (Raster, Tastenfeld, Trefferquote); MantisX liefert Durchschnitte je Übung. Eigene Felder statt Sonderfällen in Raster/Statistik.
 - Ein Eintrag pro Abend mit mehreren Durchgängen (statt ein Eintrag je Übung) → passt zur Terminzählung.
 - Score ≠ Trefferquote (Ruhe beim Abziehen), daher eigene Bezeichnung „Ø Score“, nicht „%“.
@@ -32,7 +34,7 @@
 
 ## Offene Punkte & bekannte Bugs
 - MantisX-CSV-Import fehlt (wartet auf echten Export aus der App); Spaltenaufbau unbekannt.
-- Sensor-Durchgänge nur bei DryFire; „Scharf“-Durchgänge (MantisX beim Training) noch nicht erfassbar.
+- MantisX beim Bewerb nicht vorgesehen; Treffergrafik zeigt keine Durchgänge.
 - Analyse: kein DryFire-Bereich (Score-Verlauf, Trockenschüsse/Monat, Ziehzeit-Trend); CSV-Export enthält keine Durchgänge.
 - Training ohne Ablauf: Grafik zeigt Notiz-Kasten „Keine Notiz eingetragen.“ (Training hat kein Notizfeld).
 - Nachweis mit Unterschriftsspalte: lange Schießstand-/Bewerbs-/Waffennamen brechen um (Vorschläge A/B/C offen); Arten-Chips zählen Einträge, nicht Termine.
@@ -40,5 +42,5 @@
 - Unverändert offen: Siegerehrung nicht mit Cup-Runden verknüpft; Federal-SV Art.-Nr. „7141“ prüfen; Import-Duplikate bei Munition; 2× „Speichern“ in Android-Chrome; abgelehnter Mehrfach-Download sperrt Tab; Escape schließt Schießstand-Formular nicht; Datumsfelder folgen Systemsprache; „Letzte 12 Monate“ meist 13 angebrochene Monate; E2E ohne Offline, Teilen-Menü, IPSC-Tastenfeld, Nachweis-Layout visuell.
 
 ## Nächster Schritt
-- Nutzer: DryFire-Abend mit MantisX-Werten erfassen, Grafik und Tagebuch prüfen; echten MantisX-Export (Datei aus der App, nicht Link) liefern.
-- Optionen: MantisX-CSV-Import; Sensor-Durchgänge im Training („Scharf“); DryFire-Bereich in der Analyse.
+- Nutzer: DryFire- und scharfes Training mit MantisX-Werten erfassen, Grafik und Tagebuch prüfen; echten MantisX-Export (Datei aus der App, nicht Link) liefern.
+- Optionen: MantisX-CSV-Import; MantisX-Bereich in der Analyse (Score-Verlauf trocken vs. scharf).
