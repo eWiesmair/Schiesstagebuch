@@ -4,6 +4,7 @@ import {
 } from '../../core/masterdata.js';
 import { store } from '../../store.js';
 import { openConfirm, showToast } from '../dialogs.js';
+import { byId } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
 import {
@@ -39,7 +40,7 @@ function renderWeaponTypeButtons() {
 
 // Kaliber im Waffen-Formular als Chips (mit ✕ entfernbar)
 function renderWeaponCaliberChips() {
-  const wrap = document.getElementById('weaponFormCaliberChips');
+  const wrap = byId('weaponFormCaliberChips');
   wrap.innerHTML = '';
   weaponFormCalibers.forEach((c, i) => {
     const chip = document.createElement('span');
@@ -59,7 +60,7 @@ function renderWeaponCaliberChips() {
 
 // Eingabefeld übernehmen; true, wenn etwas hinzugefügt wurde
 function addWeaponFormCaliber() {
-  const input = document.getElementById('weaponFormCaliber');
+  const input = byId('weaponFormCaliber');
   const next = sanitizeCalibers([...weaponFormCalibers, input.value]);
   const added = next.length > weaponFormCalibers.length;
   weaponFormCalibers = next;
@@ -69,7 +70,7 @@ function addWeaponFormCaliber() {
 }
 
 export function renderWeaponList() {
-  const wrap = document.getElementById('weaponList');
+  const wrap = byId('weaponList');
   wrap.innerHTML = '';
   if (!store.customWeapons.length) {
     wrap.appendChild(emptyHint('Noch keine Waffen. Über „+ Neue Waffe“ anlegen – in der Aktivität wählst du sie dann nur noch aus.'));
@@ -91,20 +92,20 @@ export function openWeaponForm(id = null) {
   const w = id ? store.customWeapons.find(x => x.id === id) : null;
   store.weaponEditId = w ? w.id : null;
   weaponFormType = w ? w.icon : 'pistol';
-  document.getElementById('weaponFormTitle').textContent = w ? 'Waffe bearbeiten' : 'Neue Waffe';
-  document.getElementById('weaponFormName').value = w ? w.name : '';
+  byId('weaponFormTitle').textContent = w ? 'Waffe bearbeiten' : 'Neue Waffe';
+  byId('weaponFormName').value = w ? w.name : '';
   weaponFormCalibers = w ? [...w.calibers] : [];
-  document.getElementById('weaponFormCaliber').value = '';
+  byId('weaponFormCaliber').value = '';
   renderWeaponCaliberChips();
   setError('weaponFormError', '');
   renderWeaponTypeButtons();
-  document.getElementById('weaponForm').classList.remove('hidden');
-  document.getElementById('weaponFormName').focus({ preventScroll: true });
+  byId('weaponForm').classList.remove('hidden');
+  byId('weaponFormName').focus({ preventScroll: true });
 }
 
 export function closeWeaponForm() {
   store.weaponEditId = null;
-  document.getElementById('weaponForm').classList.add('hidden');
+  byId('weaponForm').classList.add('hidden');
 }
 
 export async function saveWeaponForm() {
@@ -112,7 +113,7 @@ export async function saveWeaponForm() {
   addWeaponFormCaliber(); // noch nicht übernommenes Kaliber im Eingabefeld mitnehmen
   const rec = sanitizeWeapon({
     id: existing ? existing.id : undefined,
-    name: document.getElementById('weaponFormName').value,
+    name: byId('weaponFormName').value,
     calibers: weaponFormCalibers,
     icon: weaponFormType
   });
@@ -152,25 +153,25 @@ function confirmRemoveWeapon(id) {
 }
 
 export function bindWeaponEvents() {
-  document.getElementById('btnNewWeapon').addEventListener('click', () => openWeaponForm());
-  document.getElementById('btnWeaponFormCancel').addEventListener('click', closeWeaponForm);
-  document.getElementById('btnWeaponFormSave').addEventListener('click', saveWeaponForm);
+  byId('btnNewWeapon').addEventListener('click', () => openWeaponForm());
+  byId('btnWeaponFormCancel').addEventListener('click', closeWeaponForm);
+  byId('btnWeaponFormSave').addEventListener('click', saveWeaponForm);
   document.querySelectorAll('.weapon-type-btn').forEach(btn => btn.addEventListener('click', () => {
     weaponFormType = btn.dataset.weaponType;
     renderWeaponTypeButtons();
   }));
-  document.getElementById('weaponFormName').addEventListener('keydown', (e) => {
+  byId('weaponFormName').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); saveWeaponForm(); }
   });
   // Enter im Kaliber-Feld fügt das Kaliber hinzu (leeres Feld: speichern)
-  document.getElementById('weaponFormCaliber').addEventListener('keydown', (e) => {
+  byId('weaponFormCaliber').addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
     e.preventDefault();
     if (e.target.value.trim()) addWeaponFormCaliber();
     else saveWeaponForm();
   });
-  document.getElementById('btnWeaponAddCaliber').addEventListener('click', () => {
+  byId('btnWeaponAddCaliber').addEventListener('click', () => {
     addWeaponFormCaliber();
-    document.getElementById('weaponFormCaliber').focus();
+    byId('weaponFormCaliber').focus();
   });
 }

@@ -8,12 +8,13 @@ import { cloneSessionToEditor, getTargetPlan } from '../core/model.js';
 import { getRingMax, getRowLabel, getTileStyle } from '../core/scoring.js';
 import { computeStatistics, getCurrentRounds } from '../core/stats.js';
 import { store } from '../store.js';
+import { byId } from './dom.js';
 import { switchView, renderTabsUI } from './editor.js';
 import { openPngModal } from './export.js';
 import { openZoomModal } from './dialogs.js';
 import { confirmDeleteSession, duplicateSessionAsTemplate, loadSessionIntoEditor } from './sessions.js';
 
-export const entryCanvas = document.getElementById('entryCanvas');
+export const entryCanvas = byId('entryCanvas');
 
 export function openEntryView(id) {
   const found = store.sessions.find(s => s.id === id);
@@ -28,7 +29,7 @@ export function renderEntryCanvas() {
 }
 
 function renderDetails(state) {
-  const dl = document.getElementById('entryDetails');
+  const dl = byId('entryDetails');
   dl.innerHTML = '';
   describeEntryDetails(state, store.scoringProfiles).forEach(({ label, value }) => {
     const dt = document.createElement('dt');
@@ -40,13 +41,13 @@ function renderDetails(state) {
     dl.append(dt, dd);
   });
   const hasReport = hasCompetitionReport(state);
-  document.getElementById('entryReportCard').classList.toggle('hidden', !hasReport);
-  document.getElementById('entryReportText').textContent = hasReport ? state.competitionReport.trim() : '';
+  byId('entryReportCard').classList.toggle('hidden', !hasReport);
+  byId('entryReportText').textContent = hasReport ? state.competitionReport.trim() : '';
 }
 
 // Treffer je Runde/Ziel – nur lesen
 function renderRounds(state) {
-  const wrap = document.getElementById('entryRounds');
+  const wrap = byId('entryRounds');
   wrap.innerHTML = '';
   const rounds = getCurrentRounds(state);
   const plan = getTargetPlan(state);
@@ -104,7 +105,7 @@ function renderRounds(state) {
     p.textContent = 'Keine Treffer eingetragen.';
     wrap.appendChild(p);
   }
-  document.getElementById('entryRoundsSummary').textContent = [
+  byId('entryRoundsSummary').textContent = [
     `${stats.totalShots} ${state.scoringMode === 'ipsc' ? 'Treffer' : 'Schuss'} gewertet`,
     hidden && shown.length ? `${hidden} leere ${unit} ausgeblendet` : ''
   ].filter(Boolean).join(' • ');
@@ -116,21 +117,21 @@ export function renderEntryView() {
     switchView('logbook');
     return;
   }
-  document.getElementById('entryStatusText').textContent = formatShortDate(state.date);
+  byId('entryStatusText').textContent = formatShortDate(state.date);
   renderEntryCanvas();
   renderDetails(state);
   renderRounds(state);
 }
 
 export function bindEntryEvents() {
-  document.getElementById('btnEntryBack').addEventListener('click', () => switchView('logbook'));
-  document.getElementById('btnEntryEdit').addEventListener('click', () => {
+  byId('btnEntryBack').addEventListener('click', () => switchView('logbook'));
+  byId('btnEntryEdit').addEventListener('click', () => {
     store.activeTab = 'hits';
     renderTabsUI();
     loadSessionIntoEditor(store.viewEntryId);
   });
-  document.getElementById('btnEntryPng').addEventListener('click', openPngModal);
-  document.getElementById('btnEntryTemplate').addEventListener('click', () => duplicateSessionAsTemplate(store.viewEntryId));
-  document.getElementById('btnEntryDelete').addEventListener('click', () => confirmDeleteSession(store.viewEntryId));
+  byId('btnEntryPng').addEventListener('click', openPngModal);
+  byId('btnEntryTemplate').addEventListener('click', () => duplicateSessionAsTemplate(store.viewEntryId));
+  byId('btnEntryDelete').addEventListener('click', () => confirmDeleteSession(store.viewEntryId));
   entryCanvas.addEventListener('click', openZoomModal);
 }

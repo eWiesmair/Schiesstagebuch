@@ -7,6 +7,7 @@ import { getSessionType } from '../core/scoring.js';
 import { analyzeTrend, linearRegression, TREND_MIN_ENTRIES, TREND_STABLE_POINTS } from '../core/trend.js';
 import { chronological } from '../core/session.js';
 import { store } from '../store.js';
+import { byId } from './dom.js';
 import { populateFilterDropdowns } from './logbook.js';
 import { openEntryView } from './entryView.js';
 
@@ -18,10 +19,10 @@ function scoreRatio(stats) {
 export function renderStatsView() {
   populateFilterDropdowns();
 
-  const fWeapon = document.getElementById('statsFilterWeapon').value;
-  const fDist = document.getElementById('statsFilterDistance').value;
-  const fMode = document.getElementById('statsFilterMode').value;
-  const fType = document.getElementById('statsFilterType').value;
+  const fWeapon = byId('statsFilterWeapon').value;
+  const fDist = byId('statsFilterDistance').value;
+  const fMode = byId('statsFilterMode').value;
+  const fType = byId('statsFilterType').value;
 
   document.querySelectorAll('.chart-metric-btn').forEach(btn => {
     const active = btn.dataset.metric === store.chartMetric;
@@ -48,8 +49,8 @@ export function renderStatsView() {
   const totalRoundsSum = filtered.reduce((acc, item) => acc + item.stats.activeRoundsCount, 0);
   const totalX = filtered.reduce((acc, item) => acc + item.stats.xCount, 0);
 
-  document.getElementById('kpiSessions').textContent = String(count);
-  document.getElementById('kpiShots').textContent = String(totalShots);
+  byId('kpiSessions').textContent = String(count);
+  byId('kpiShots').textContent = String(totalShots);
 
   const sameMode = fMode !== '' || (count > 0 && new Set(filtered.map(i => i.session.scoringMode)).size === 1);
 
@@ -58,20 +59,20 @@ export function renderStatsView() {
     filtered.forEach(item => {
       if (scoreRatio(item.stats) > scoreRatio(bestItem.stats)) bestItem = item;
     });
-    document.getElementById('kpiBest').textContent = `${bestItem.stats.totalScore} / ${bestItem.stats.maxTotal}`;
-    document.getElementById('kpiBestSub').textContent = `${formatShortDate(bestItem.session.date)} • ${getWeaponLabel(bestItem.session)}`;
+    byId('kpiBest').textContent = `${bestItem.stats.totalScore} / ${bestItem.stats.maxTotal}`;
+    byId('kpiBestSub').textContent = `${formatShortDate(bestItem.session.date)} • ${getWeaponLabel(bestItem.session)}`;
 
     const avgSer = totalRoundsSum > 0 ? totalScoreSum / totalRoundsSum : 0;
     const avgShot = totalShots > 0 ? totalScoreSum / totalShots : 0;
-    document.getElementById('kpiAvgSeries').textContent = formatGermanDecimal(avgSer);
-    document.getElementById('kpiAvgShot').textContent = formatGermanDecimal(avgShot);
-    document.getElementById('kpiXTotal').textContent = (filtered[0].session.scoringMode === 'rings' && totalX > 0) ? `${totalX}× Innenzehner (X)` : '';
+    byId('kpiAvgSeries').textContent = formatGermanDecimal(avgSer);
+    byId('kpiAvgShot').textContent = formatGermanDecimal(avgShot);
+    byId('kpiXTotal').textContent = (filtered[0].session.scoringMode === 'rings' && totalX > 0) ? `${totalX}× Innenzehner (X)` : '';
   } else {
-    document.getElementById('kpiBest').textContent = '–';
-    document.getElementById('kpiBestSub').textContent = count > 0 ? 'Modus für Vergleich wählen' : '';
-    document.getElementById('kpiAvgSeries').textContent = '–';
-    document.getElementById('kpiAvgShot').textContent = '–';
-    document.getElementById('kpiXTotal').textContent = '';
+    byId('kpiBest').textContent = '–';
+    byId('kpiBestSub').textContent = count > 0 ? 'Modus für Vergleich wählen' : '';
+    byId('kpiAvgSeries').textContent = '–';
+    byId('kpiAvgShot').textContent = '–';
+    byId('kpiXTotal').textContent = '';
   }
 
   renderTrendVerdict(filtered);
@@ -100,8 +101,8 @@ const formatSigned = (v) => `${v >= 0 ? '+' : '−'}${formatGermanDecimal(Math.a
 export function renderTrendVerdict(items) {
   const withShots = items.filter(it => it.stats.totalShots > 0);
   const trend = analyzeTrend(withShots.map(it => ({ date: it.session.date, value: it.stats.performancePct })));
-  const badge = document.getElementById('trendVerdictBadge');
-  const text = document.getElementById('trendVerdictText');
+  const badge = byId('trendVerdictBadge');
+  const text = byId('trendVerdictText');
   const V = {
     better: ['▲ Besser', 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'],
     stable: ['● Gleichbleibend', 'bg-sky-500/10 border-sky-500/35 text-sky-300'],
@@ -112,11 +113,11 @@ export function renderTrendVerdict(items) {
   badge.className = `shrink-0 self-start px-3.5 py-2 rounded-xl border text-sm font-bold ${V[1]}`;
 
   const n = trend.blockSize;
-  document.getElementById('trendRecent').textContent = trend.recentAvg !== null ? `${formatGermanDecimal(trend.recentAvg)} %` : '–';
-  document.getElementById('trendPrevious').textContent = trend.previousAvg !== null ? `${formatGermanDecimal(trend.previousAvg)} %` : '–';
-  document.getElementById('trendRecentLabel').textContent = n ? `Letzte ${n}` : 'Zuletzt';
-  document.getElementById('trendPreviousLabel').textContent = n ? `${n} davor` : 'Davor';
-  const slopeEl = document.getElementById('trendSlope');
+  byId('trendRecent').textContent = trend.recentAvg !== null ? `${formatGermanDecimal(trend.recentAvg)} %` : '–';
+  byId('trendPrevious').textContent = trend.previousAvg !== null ? `${formatGermanDecimal(trend.previousAvg)} %` : '–';
+  byId('trendRecentLabel').textContent = n ? `Letzte ${n}` : 'Zuletzt';
+  byId('trendPreviousLabel').textContent = n ? `${n} davor` : 'Davor';
+  const slopeEl = byId('trendSlope');
   slopeEl.textContent = trend.slopePerMonth !== null ? `${formatSigned(trend.slopePerMonth)}` : '–';
   slopeEl.className = 'font-condensed text-2xl font-bold ' + (trend.slopePerMonth === null ? 'text-slate-300'
     : trend.slopePerMonth >= 0.5 ? 'text-emerald-400' : trend.slopePerMonth <= -0.5 ? 'text-red-400' : 'text-slate-300');
@@ -140,11 +141,11 @@ export function renderTrendVerdict(items) {
 export function renderTrendChart(allItems, sameMode) {
   // Hit Factor gibt es nur bei IPSC-Einträgen mit Zeit
   const items = store.chartMetric === 'hitFactor' ? allItems.filter(it => it.stats.hitFactor !== null) : allItems;
-  const container = document.getElementById('trendChartContainer');
+  const container = byId('trendChartContainer');
   const comparableAcrossModes = store.chartMetric === 'percent' || store.chartMetric === 'hitFactor';
   const mixedFormats = new Set(items.map(it => it.stats.maxTotal)).size > 1;
-  document.getElementById('chartMixedHint').classList.toggle('hidden', !(store.chartMetric === 'total' && mixedFormats));
-  document.getElementById('chartMetricHint').textContent = {
+  byId('chartMixedHint').classList.toggle('hidden', !(store.chartMetric === 'total' && mixedFormats));
+  byId('chartMetricHint').textContent = {
     percent: 'Leistung % = Ø Wert je Schuss im Verhältnis zum Höchstwert – Punkt anklicken zum Öffnen',
     total: 'Gesamtergebnis je Eintrag (chronologisch) – Punkt anklicken zum Öffnen',
     avgShot: 'Ø Wert je Schuss (chronologisch) – Punkt anklicken zum Öffnen',
@@ -264,7 +265,7 @@ export function renderTrendChart(allItems, sameMode) {
 }
 
 export function renderWeaponStatsTable() {
-  const tbody = document.getElementById('weaponStatsTableBody');
+  const tbody = byId('weaponStatsTableBody');
   tbody.innerHTML = '';
 
   if (store.sessions.length === 0) {

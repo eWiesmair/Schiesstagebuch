@@ -1138,7 +1138,7 @@
         </div>
       </div>
       <p id="pngHint" class="text-[11px] text-slate-500">„Speichern“ legt die PNG im Download-Ordner ab (Android: Dateien › Downloads, iPhone: Dateien-App › Downloads, PC: Downloads). „Ansehen“ zeigt das Bild groß – lange drücken → „Bild herunterladen“, kopieren oder teilen.</p>
-      <p class="text-[10px] text-slate-600 text-right">App-Version aa63829ecbfa</p>
+      <p class="text-[10px] text-slate-600 text-right">App-Version b22711027bbd</p>
     </div>
   </div>
 
@@ -1873,8 +1873,8 @@
   var profileKey = (mode, factor, target) => `${mode}|${mode === "ipsc" ? factor : ""}|${target}`;
   function findProfileForState(profiles, state) {
     const list = profiles || [];
-    const byId = state.scoringProfileId && list.find((p) => p.id === state.scoringProfileId);
-    if (byId) return byId;
+    const byId2 = state.scoringProfileId && list.find((p) => p.id === state.scoringProfileId);
+    if (byId2) return byId2;
     const key = profileKey(state.scoringMode === "ipsc" ? "ipsc" : "rings", state.ipscFactor, state.targetType || "target");
     return list.find((p) => profileKey(p.mode, p.ipscFactor, p.targetType) === key) || null;
   }
@@ -2093,6 +2093,9 @@
     confirmCancelCallback: null,
     toastTimer: null
   };
+
+  // src/js/ui/dom.js
+  var byId = (id) => document.getElementById(id);
 
   // src/js/core/stats.js
   function getCurrentRounds(targetState) {
@@ -3576,10 +3579,10 @@
   }
   async function renderStorageStatus() {
     const loc = describeStorageLocation(window.location);
-    document.getElementById("storageLocation").textContent = `${loc.label} • ${detectBrowser(navigator.userAgent)}`;
-    document.getElementById("storageLocationDetail").textContent = loc.detail;
-    const el = document.getElementById("storagePersisted");
-    const hint = document.getElementById("storagePersistHint");
+    byId("storageLocation").textContent = `${loc.label} • ${detectBrowser(navigator.userAgent)}`;
+    byId("storageLocationDetail").textContent = loc.detail;
+    const el = byId("storagePersisted");
+    const hint = byId("storagePersistHint");
     const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
     if (store.storagePersisted === true) {
       el.textContent = "Ja";
@@ -3594,17 +3597,17 @@
     try {
       if (navigator.storage && navigator.storage.estimate) {
         const { usage } = await navigator.storage.estimate();
-        document.getElementById("storageUsage").textContent = formatBytes(usage);
+        byId("storageUsage").textContent = formatBytes(usage);
       }
     } catch {
     }
   }
   function renderBackupReminder() {
-    const box = document.getElementById("backupReminder");
+    const box = byId("backupReminder");
     const reminder = getBackupReminder(store.lastBackupAt, store.sessions);
     const show = reminder.due && !store.reminderDismissed;
     box.classList.toggle("hidden", !show);
-    if (show) document.getElementById("backupReminderText").textContent = `⚠ ${reminder.reason}`;
+    if (show) byId("backupReminderText").textContent = `⚠ ${reminder.reason}`;
   }
   async function markBackupDone() {
     store.lastBackupAt = (/* @__PURE__ */ new Date()).toISOString();
@@ -3637,27 +3640,27 @@
   }
   function openAfterSaveSheet(linkedFileWritten) {
     if (!store.afterSaveOffer) return false;
-    document.getElementById("afterSaveText").textContent = linkedFileWritten ? "In die verknüpfte Backup-Datei geschrieben. PNG erstellen?" : "Jetzt noch Backup sichern und PNG erstellen?";
-    document.getElementById("afterSaveModal").classList.remove("hidden");
+    byId("afterSaveText").textContent = linkedFileWritten ? "In die verknüpfte Backup-Datei geschrieben. PNG erstellen?" : "Jetzt noch Backup sichern und PNG erstellen?";
+    byId("afterSaveModal").classList.remove("hidden");
     return true;
   }
   function closeAfterSaveSheet() {
-    document.getElementById("afterSaveModal").classList.add("hidden");
+    byId("afterSaveModal").classList.add("hidden");
   }
   function bindStorageEvents() {
-    document.getElementById("btnReminderBackup").addEventListener("click", shareOrDownloadBackup);
-    document.getElementById("btnReminderLater").addEventListener("click", () => {
+    byId("btnReminderBackup").addEventListener("click", shareOrDownloadBackup);
+    byId("btnReminderLater").addEventListener("click", () => {
       store.reminderDismissed = true;
       renderBackupReminder();
     });
-    document.getElementById("toggleAfterSaveOffer").addEventListener("change", (e) => setAfterSaveOffer(e.target.checked));
-    document.getElementById("btnAfterSaveBackup").addEventListener("click", shareOrDownloadBackup);
-    document.getElementById("btnAfterSavePng").addEventListener("click", () => {
+    byId("toggleAfterSaveOffer").addEventListener("change", (e) => setAfterSaveOffer(e.target.checked));
+    byId("btnAfterSaveBackup").addEventListener("click", shareOrDownloadBackup);
+    byId("btnAfterSavePng").addEventListener("click", () => {
       closeAfterSaveSheet();
       openPngModal();
     });
-    document.getElementById("btnAfterSaveClose").addEventListener("click", closeAfterSaveSheet);
-    document.getElementById("afterSaveModal").addEventListener("click", (e) => {
+    byId("btnAfterSaveClose").addEventListener("click", closeAfterSaveSheet);
+    byId("afterSaveModal").addEventListener("click", (e) => {
       if (e.target.id === "afterSaveModal") closeAfterSaveSheet();
     });
   }
@@ -3689,7 +3692,7 @@
   var CHOICE_ON = "bg-gold-500/15 border-gold-400 text-gold-300";
   var CHOICE_OFF = "bg-tactical-900 border-white/10 text-slate-300 hover:bg-tactical-800";
   function setError(id, message) {
-    const el = document.getElementById(id);
+    const el = byId(id);
     el.textContent = message || "";
     el.classList.toggle("hidden", !message);
   }
@@ -3757,10 +3760,10 @@
     document.querySelectorAll(".profile-target-btn").forEach((btn) => {
       btn.className = `profile-target-btn ${CHOICE_BASE} ${btn.dataset.targetType === profileFormTarget ? CHOICE_ON : CHOICE_OFF}`;
     });
-    document.getElementById("profileFormShowXWrap").classList.toggle("hidden", profileFormMode !== "rings");
+    byId("profileFormShowXWrap").classList.toggle("hidden", profileFormMode !== "rings");
   }
   function renderProfileList() {
-    const wrap = document.getElementById("profileList");
+    const wrap = byId("profileList");
     wrap.innerHTML = "";
     const current = findProfileForState(store.scoringProfiles, store.state);
     store.scoringProfiles.forEach((p) => wrap.appendChild(createMasterRow({
@@ -3775,30 +3778,30 @@
     store.profileEditId = p ? p.id : null;
     profileFormMode = p ? p.mode === "ipsc" ? `ipsc-${p.ipscFactor}` : "rings" : "rings";
     profileFormTarget = p ? p.targetType : "target";
-    document.getElementById("profileFormTitle").textContent = p ? "Wertungsmodus bearbeiten" : "Neuer Wertungsmodus";
-    document.getElementById("profileFormName").value = p ? p.name : "";
-    document.getElementById("profileFormSort").checked = p ? p.sortRoundHitsDesc : true;
-    document.getElementById("profileFormShowX").checked = p ? p.showXCount : true;
+    byId("profileFormTitle").textContent = p ? "Wertungsmodus bearbeiten" : "Neuer Wertungsmodus";
+    byId("profileFormName").value = p ? p.name : "";
+    byId("profileFormSort").checked = p ? p.sortRoundHitsDesc : true;
+    byId("profileFormShowX").checked = p ? p.showXCount : true;
     setError("profileFormError", "");
     renderProfileFormButtons();
-    document.getElementById("profileForm").classList.remove("hidden");
-    document.getElementById("profileFormName").focus({ preventScroll: true });
+    byId("profileForm").classList.remove("hidden");
+    byId("profileFormName").focus({ preventScroll: true });
   }
   function closeProfileForm() {
     store.profileEditId = null;
-    document.getElementById("profileForm").classList.add("hidden");
+    byId("profileForm").classList.add("hidden");
   }
   async function saveProfileForm() {
     const existing = store.profileEditId ? store.scoringProfiles.find((p) => p.id === store.profileEditId) : null;
     const isIpsc2 = profileFormMode !== "rings";
     const rec = sanitizeScoringProfile({
       id: existing ? existing.id : void 0,
-      name: document.getElementById("profileFormName").value,
+      name: byId("profileFormName").value,
       mode: isIpsc2 ? "ipsc" : "rings",
       ipscFactor: profileFormMode === "ipsc-major" ? "major" : "minor",
       targetType: profileFormTarget,
-      sortRoundHitsDesc: document.getElementById("profileFormSort").checked,
-      showXCount: !isIpsc2 && document.getElementById("profileFormShowX").checked
+      sortRoundHitsDesc: byId("profileFormSort").checked,
+      showXCount: !isIpsc2 && byId("profileFormShowX").checked
     });
     if (!rec) return setError("profileFormError", "Bitte einen Namen angeben.");
     if (store.scoringProfiles.some((p) => p.id !== rec.id && p.name.toLowerCase() === rec.name.toLowerCase())) {
@@ -3829,9 +3832,9 @@
     });
   }
   function bindProfileEvents() {
-    document.getElementById("btnNewProfile").addEventListener("click", () => openProfileForm());
-    document.getElementById("btnProfileFormCancel").addEventListener("click", closeProfileForm);
-    document.getElementById("btnProfileFormSave").addEventListener("click", saveProfileForm);
+    byId("btnNewProfile").addEventListener("click", () => openProfileForm());
+    byId("btnProfileFormCancel").addEventListener("click", closeProfileForm);
+    byId("btnProfileFormSave").addEventListener("click", saveProfileForm);
     document.querySelectorAll(".profile-mode-btn").forEach((btn) => btn.addEventListener("click", () => {
       const wasIpsc = profileFormMode !== "rings";
       profileFormMode = btn.dataset.profileMode;
@@ -3860,14 +3863,14 @@
   var TIME_INPUT = "min-w-0 flex-1 px-2 py-1.5 rounded-lg bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white [color-scheme:dark] disabled:opacity-35";
   var CHECK_TILE = "flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-900 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none";
   function buildRangeFormControls() {
-    const country = document.getElementById("rangeFormCountry");
+    const country = byId("rangeFormCountry");
     RANGE_COUNTRIES.forEach((c) => {
       const o = document.createElement("option");
       o.value = c;
       o.textContent = c;
       country.appendChild(o);
     });
-    const dist = document.getElementById("rangeFormDistances");
+    const dist = byId("rangeFormDistances");
     RANGE_DISTANCE_OPTIONS.forEach((d) => {
       const label = document.createElement("label");
       label.className = CHECK_TILE;
@@ -3876,7 +3879,7 @@
       label.append(d);
       dist.appendChild(label);
     });
-    const hours = document.getElementById("rangeFormHours");
+    const hours = byId("rangeFormHours");
     WEEKDAYS.forEach(({ id, short, label: dayLabel }) => {
       const row = document.createElement("div");
       row.className = "flex items-center gap-2";
@@ -3981,7 +3984,7 @@
     return box.childElementCount ? box : null;
   }
   function renderRangeList() {
-    const wrap = document.getElementById("rangeList");
+    const wrap = byId("rangeList");
     wrap.innerHTML = "";
     if (!store.customRanges.length) {
       wrap.appendChild(emptyHint("Noch keine Schießstände. Über „+ Neuer Stand“ anlegen – in der Aktivität wählst du ihn dann nur noch aus."));
@@ -3998,13 +4001,13 @@
   function openRangeForm(id = null) {
     const r = id ? store.customRanges.find((x) => x.id === id) : null;
     store.rangeEditId = r ? r.id : null;
-    document.getElementById("rangeFormTitle").textContent = r ? "Schießstand bearbeiten" : "Neuer Schießstand";
+    byId("rangeFormTitle").textContent = r ? "Schießstand bearbeiten" : "Neuer Schießstand";
     Object.entries(RANGE_FIELDS).forEach(([key, elId]) => {
-      document.getElementById(elId).value = r ? r[key] || "" : "";
+      byId(elId).value = r ? r[key] || "" : "";
     });
-    document.getElementById("rangeFormCountry").value = r ? r.country : DEFAULT_RANGE_COUNTRY;
-    document.getElementById("rangeFormClosedOnHolidays").checked = Boolean(r && r.closedOnHolidays);
-    document.getElementById("rangeFormAppointmentOnly").checked = Boolean(r && r.appointmentOnly);
+    byId("rangeFormCountry").value = r ? r.country : DEFAULT_RANGE_COUNTRY;
+    byId("rangeFormClosedOnHolidays").checked = Boolean(r && r.closedOnHolidays);
+    byId("rangeFormAppointmentOnly").checked = Boolean(r && r.appointmentOnly);
     document.querySelectorAll(".range-dist-cb").forEach((cb) => {
       cb.checked = Boolean(r && r.distances.includes(cb.value));
     });
@@ -4016,22 +4019,22 @@
       syncDayRow(row);
     });
     setError("rangeFormError", "");
-    const form = document.getElementById("rangeForm");
+    const form = byId("rangeForm");
     form.classList.remove("hidden");
     form.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    document.getElementById("rangeFormName").focus({ preventScroll: true });
+    byId("rangeFormName").focus({ preventScroll: true });
   }
   function closeRangeForm() {
     store.rangeEditId = null;
-    document.getElementById("rangeForm").classList.add("hidden");
+    byId("rangeForm").classList.add("hidden");
   }
   async function saveRangeForm() {
     const existing = store.rangeEditId ? store.customRanges.find((r) => r.id === store.rangeEditId) : null;
     const raw = {
-      ...Object.fromEntries(Object.entries(RANGE_FIELDS).map(([key, elId]) => [key, document.getElementById(elId).value])),
-      country: document.getElementById("rangeFormCountry").value,
-      closedOnHolidays: document.getElementById("rangeFormClosedOnHolidays").checked,
-      appointmentOnly: document.getElementById("rangeFormAppointmentOnly").checked,
+      ...Object.fromEntries(Object.entries(RANGE_FIELDS).map(([key, elId]) => [key, byId(elId).value])),
+      country: byId("rangeFormCountry").value,
+      closedOnHolidays: byId("rangeFormClosedOnHolidays").checked,
+      appointmentOnly: byId("rangeFormAppointmentOnly").checked,
       distances: [...document.querySelectorAll(".range-dist-cb:checked")].map((cb) => cb.value),
       openingHours: readRangeHours()
     };
@@ -4078,9 +4081,9 @@
   }
   function bindRangeEvents() {
     buildRangeFormControls();
-    document.getElementById("btnNewRange").addEventListener("click", () => openRangeForm());
-    document.getElementById("btnRangeFormCancel").addEventListener("click", closeRangeForm);
-    document.getElementById("btnRangeFormSave").addEventListener("click", saveRangeForm);
+    byId("btnNewRange").addEventListener("click", () => openRangeForm());
+    byId("btnRangeFormCancel").addEventListener("click", closeRangeForm);
+    byId("btnRangeFormSave").addEventListener("click", saveRangeForm);
     document.querySelectorAll(".range-form-input").forEach((inp) => inp.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -4114,7 +4117,7 @@
     });
   }
   function renderWeaponCaliberChips() {
-    const wrap = document.getElementById("weaponFormCaliberChips");
+    const wrap = byId("weaponFormCaliberChips");
     wrap.innerHTML = "";
     weaponFormCalibers.forEach((c, i) => {
       const chip = document.createElement("span");
@@ -4135,7 +4138,7 @@
     wrap.classList.toggle("hidden", !weaponFormCalibers.length);
   }
   function addWeaponFormCaliber() {
-    const input = document.getElementById("weaponFormCaliber");
+    const input = byId("weaponFormCaliber");
     const next = sanitizeCalibers([...weaponFormCalibers, input.value]);
     const added = next.length > weaponFormCalibers.length;
     weaponFormCalibers = next;
@@ -4144,7 +4147,7 @@
     return added;
   }
   function renderWeaponList() {
-    const wrap = document.getElementById("weaponList");
+    const wrap = byId("weaponList");
     wrap.innerHTML = "";
     if (!store.customWeapons.length) {
       wrap.appendChild(emptyHint("Noch keine Waffen. Über „+ Neue Waffe“ anlegen – in der Aktivität wählst du sie dann nur noch aus."));
@@ -4165,26 +4168,26 @@
     const w = id ? store.customWeapons.find((x) => x.id === id) : null;
     store.weaponEditId = w ? w.id : null;
     weaponFormType = w ? w.icon : "pistol";
-    document.getElementById("weaponFormTitle").textContent = w ? "Waffe bearbeiten" : "Neue Waffe";
-    document.getElementById("weaponFormName").value = w ? w.name : "";
+    byId("weaponFormTitle").textContent = w ? "Waffe bearbeiten" : "Neue Waffe";
+    byId("weaponFormName").value = w ? w.name : "";
     weaponFormCalibers = w ? [...w.calibers] : [];
-    document.getElementById("weaponFormCaliber").value = "";
+    byId("weaponFormCaliber").value = "";
     renderWeaponCaliberChips();
     setError("weaponFormError", "");
     renderWeaponTypeButtons();
-    document.getElementById("weaponForm").classList.remove("hidden");
-    document.getElementById("weaponFormName").focus({ preventScroll: true });
+    byId("weaponForm").classList.remove("hidden");
+    byId("weaponFormName").focus({ preventScroll: true });
   }
   function closeWeaponForm() {
     store.weaponEditId = null;
-    document.getElementById("weaponForm").classList.add("hidden");
+    byId("weaponForm").classList.add("hidden");
   }
   async function saveWeaponForm() {
     const existing = store.weaponEditId ? store.customWeapons.find((w) => w.id === store.weaponEditId) : null;
     addWeaponFormCaliber();
     const rec = sanitizeWeapon({
       id: existing ? existing.id : void 0,
-      name: document.getElementById("weaponFormName").value,
+      name: byId("weaponFormName").value,
       calibers: weaponFormCalibers,
       icon: weaponFormType
     });
@@ -4221,28 +4224,28 @@
     });
   }
   function bindWeaponEvents() {
-    document.getElementById("btnNewWeapon").addEventListener("click", () => openWeaponForm());
-    document.getElementById("btnWeaponFormCancel").addEventListener("click", closeWeaponForm);
-    document.getElementById("btnWeaponFormSave").addEventListener("click", saveWeaponForm);
+    byId("btnNewWeapon").addEventListener("click", () => openWeaponForm());
+    byId("btnWeaponFormCancel").addEventListener("click", closeWeaponForm);
+    byId("btnWeaponFormSave").addEventListener("click", saveWeaponForm);
     document.querySelectorAll(".weapon-type-btn").forEach((btn) => btn.addEventListener("click", () => {
       weaponFormType = btn.dataset.weaponType;
       renderWeaponTypeButtons();
     }));
-    document.getElementById("weaponFormName").addEventListener("keydown", (e) => {
+    byId("weaponFormName").addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
         saveWeaponForm();
       }
     });
-    document.getElementById("weaponFormCaliber").addEventListener("keydown", (e) => {
+    byId("weaponFormCaliber").addEventListener("keydown", (e) => {
       if (e.key !== "Enter") return;
       e.preventDefault();
       if (e.target.value.trim()) addWeaponFormCaliber();
       else saveWeaponForm();
     });
-    document.getElementById("btnWeaponAddCaliber").addEventListener("click", () => {
+    byId("btnWeaponAddCaliber").addEventListener("click", () => {
       addWeaponFormCaliber();
-      document.getElementById("weaponFormCaliber").focus();
+      byId("weaponFormCaliber").focus();
     });
   }
 
@@ -4257,7 +4260,7 @@
   function gotoMaster(section) {
     switchView("master");
     const id = { weapons: "masterWeapons", ammo: "masterAmmo", ranges: "masterRanges", profiles: "masterProfiles" }[section];
-    const el = id && document.getElementById(id);
+    const el = id && byId(id);
     if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }
   function bindMasterEvents() {
@@ -4269,16 +4272,16 @@
   }
 
   // src/js/ui/preview.js
-  var canvas = document.getElementById("previewCanvas");
+  var canvas = byId("previewCanvas");
   var ctx = canvas.getContext("2d");
   function renderCanvas() {
     const stats = renderCanvasTo(ctx, store.state);
-    document.getElementById("headerSummaryBadge").textContent = `${stats.totalScore} / ${stats.maxTotal}`;
-    const desktopHint = document.getElementById("desktopStatsHint");
+    byId("headerSummaryBadge").textContent = `${stats.totalScore} / ${stats.maxTotal}`;
+    const desktopHint = byId("desktopStatsHint");
     const xText = store.state.scoringMode === "rings" && stats.xCount > 0 ? ` • ${stats.xCount}× X` : "";
     desktopHint.textContent = `Ø ${formatGermanDecimal(stats.avgPerSeriesExact)} / Serie${xText}`;
-    document.getElementById("quickBarWeapon").textContent = getWeaponLabel(store.state) || "Keine Waffe gewählt";
-    document.getElementById("quickBarMeta").textContent = [
+    byId("quickBarWeapon").textContent = getWeaponLabel(store.state) || "Keine Waffe gewählt";
+    byId("quickBarMeta").textContent = [
       store.state.distance || "–",
       formatGermanDate(store.state.date),
       getSessionTypeLabel(store.state),
@@ -4286,13 +4289,13 @@
       describeScoring(store.state)
     ].join(" • ");
     const profile = findProfileForState(store.scoringProfiles, store.state);
-    document.getElementById("quickScoringLabel").textContent = `${profile ? profile.name : describeScoring(store.state)} • ${describeFormat(store.state)}`;
+    byId("quickScoringLabel").textContent = `${profile ? profile.name : describeScoring(store.state)} • ${describeFormat(store.state)}`;
     renderCanvasMetaSummary();
   }
   function renderCanvasMetaSummary() {
-    const box = document.getElementById("canvasMetaSummary");
-    const ammoEl = document.getElementById("metaSummaryAmmo");
-    const locEl = document.getElementById("metaSummaryLocation");
+    const box = byId("canvasMetaSummary");
+    const ammoEl = byId("metaSummaryAmmo");
+    const locEl = byId("metaSummaryLocation");
     const hasAmmo = Boolean((store.state.ammo || "").trim());
     const hasLoc = Boolean((store.state.location || "").trim());
     box.classList.toggle("hidden", !hasAmmo && !hasLoc);
@@ -4416,10 +4419,10 @@
   }
   function updateReportCounter() {
     const len = String(store.state.competitionReport || "").length;
-    document.getElementById("competitionReportCount").textContent = `${len} / ${COMPETITION_REPORT_MAX}`;
+    byId("competitionReportCount").textContent = `${len} / ${COMPETITION_REPORT_MAX}`;
   }
   function setInputValue(id, value) {
-    const el = document.getElementById(id);
+    const el = byId(id);
     if (document.activeElement !== el) el.value = String(value);
   }
   function renderDisciplineUI() {
@@ -4437,24 +4440,24 @@
       ].join(" ");
     });
     const isComp = type === "competition";
-    document.getElementById("competitionFields").classList.toggle("hidden", !isComp);
+    byId("competitionFields").classList.toggle("hidden", !isComp);
     setInputValue("inputCompetitionName", st.competitionName || "");
     setInputValue("inputPlacement", st.placement === "" || st.placement === void 0 ? "" : st.placement);
     setInputValue("inputParticipants", st.participants === "" || st.participants === void 0 ? "" : st.participants);
     setInputValue("inputCompetitionReport", st.competitionReport || "");
     updateReportCounter();
     const slots = getTargetPlan(st).reduce((acc, row) => acc + row.slots, 0);
-    document.getElementById("formatSummary").textContent = `${describeFormatLong(st)} = ${slots} ${isIpsc2 ? "Treffer" : "Schuss"}`;
-    document.getElementById("formatGrid").classList.toggle("hidden", isIpsc2);
-    document.getElementById("ipscFormatGrid").classList.toggle("hidden", !isIpsc2);
+    byId("formatSummary").textContent = `${describeFormatLong(st)} = ${slots} ${isIpsc2 ? "Treffer" : "Schuss"}`;
+    byId("formatGrid").classList.toggle("hidden", isIpsc2);
+    byId("ipscFormatGrid").classList.toggle("hidden", !isIpsc2);
     setInputValue("inputRoundsCount", rounds);
     setInputValue("inputShotsPerRound", shots);
     setInputValue("inputRingMax", ringMax);
     setInputValue("inputPaperTargets", st.paperTargets);
     setInputValue("inputHitsPerPaper", st.hitsPerPaper);
     setInputValue("inputSteelTargets", st.steelTargets);
-    document.getElementById("formatHint").textContent = isIpsc2 ? "Papierziele: A / C / D / M, N/A = Treffer nicht gewertet (z. B. nur 1 Treffer gefordert). Stahlziele (Popper, Platten): S = fällt (5 Pkt.), M = Fehler." : "Je 1–20. Höchstwert = bester Wert je Schuss (z. B. 10 oder 11); 0 = Fehlschuss, X zählt wie der Höchstwert.";
-    document.getElementById("distanceWrap").classList.toggle("hidden", isIpsc2);
+    byId("formatHint").textContent = isIpsc2 ? "Papierziele: A / C / D / M, N/A = Treffer nicht gewertet (z. B. nur 1 Treffer gefordert). Stahlziele (Popper, Platten): S = fällt (5 Pkt.), M = Fehler." : "Je 1–20. Höchstwert = bester Wert je Schuss (z. B. 10 oder 11); 0 = Fehlschuss, X zählt wie der Höchstwert.";
+    byId("distanceWrap").classList.toggle("hidden", isIpsc2);
   }
   function pickDiscipline(source) {
     const keys = [
@@ -4486,9 +4489,9 @@
   var FILTER_IDS = ["filterWeapon", "filterDistance", "filterMode", "filterType"];
   function renderFilterPanel() {
     const open = store.logbookFiltersOpen;
-    document.getElementById("logbookFilterPanel").classList.toggle("hidden", !open);
-    document.getElementById("btnToggleFilters").setAttribute("aria-expanded", String(open));
-    document.getElementById("filterChevron").classList.toggle("rotate-180", open);
+    byId("logbookFilterPanel").classList.toggle("hidden", !open);
+    byId("btnToggleFilters").setAttribute("aria-expanded", String(open));
+    byId("filterChevron").classList.toggle("rotate-180", open);
   }
   function toggleFilterPanel() {
     store.logbookFiltersOpen = !store.logbookFiltersOpen;
@@ -4501,7 +4504,7 @@
       return na - nb;
     });
     ["filterWeapon", "statsFilterWeapon"].forEach((elId) => {
-      const sel = document.getElementById(elId);
+      const sel = byId(elId);
       const prev = sel.value;
       sel.innerHTML = '<option value="">Alle Waffen</option>';
       weapons.forEach((w) => {
@@ -4513,7 +4516,7 @@
       sel.value = weapons.includes(prev) ? prev : "";
     });
     ["filterDistance", "statsFilterDistance"].forEach((elId) => {
-      const sel = document.getElementById(elId);
+      const sel = byId(elId);
       const prev = sel.value;
       sel.innerHTML = '<option value="">Alle Distanzen</option>';
       distances.forEach((d) => {
@@ -4527,17 +4530,17 @@
   }
   function renderLogbookView() {
     populateFilterDropdowns();
-    const query = (document.getElementById("filterSearch").value || "").trim().toLowerCase();
-    const fWeapon = document.getElementById("filterWeapon").value;
-    const fDist = document.getElementById("filterDistance").value;
-    const fMode = document.getElementById("filterMode").value;
-    const fType = document.getElementById("filterType").value;
-    const fSort = document.getElementById("filterSort").value;
-    const activeCount = FILTER_IDS.filter((id) => document.getElementById(id).value).length + (fSort !== "date_desc" ? 1 : 0);
-    const countEl = document.getElementById("filterActiveCount");
+    const query = (byId("filterSearch").value || "").trim().toLowerCase();
+    const fWeapon = byId("filterWeapon").value;
+    const fDist = byId("filterDistance").value;
+    const fMode = byId("filterMode").value;
+    const fType = byId("filterType").value;
+    const fSort = byId("filterSort").value;
+    const activeCount = FILTER_IDS.filter((id) => byId(id).value).length + (fSort !== "date_desc" ? 1 : 0);
+    const countEl = byId("filterActiveCount");
     countEl.textContent = String(activeCount);
     countEl.classList.toggle("hidden", !activeCount);
-    document.getElementById("btnResetFilters").classList.toggle("hidden", !(query || activeCount));
+    byId("btnResetFilters").classList.toggle("hidden", !(query || activeCount));
     renderFilterPanel();
     let filtered = store.sessions.filter((s) => {
       if (fWeapon && getWeaponLabel(s) !== fWeapon) return false;
@@ -4560,9 +4563,9 @@
       const d = (b.date || "").localeCompare(a.date || "");
       return d !== 0 ? d : (b.updatedAt || "").localeCompare(a.updatedAt || "");
     });
-    document.getElementById("logbookFilterSummary").textContent = `${filtered.length} von ${store.sessions.length} ${store.sessions.length === 1 ? "Eintrag" : "Einträgen"} angezeigt`;
-    const listEl = document.getElementById("logbookList");
-    const emptyEl = document.getElementById("logbookEmptyState");
+    byId("logbookFilterSummary").textContent = `${filtered.length} von ${store.sessions.length} ${store.sessions.length === 1 ? "Eintrag" : "Einträgen"} angezeigt`;
+    const listEl = byId("logbookList");
+    const emptyEl = byId("logbookEmptyState");
     listEl.innerHTML = "";
     if (filtered.length === 0) {
       emptyEl.classList.remove("hidden");
@@ -4667,10 +4670,10 @@
   }
   function renderStatsView() {
     populateFilterDropdowns();
-    const fWeapon = document.getElementById("statsFilterWeapon").value;
-    const fDist = document.getElementById("statsFilterDistance").value;
-    const fMode = document.getElementById("statsFilterMode").value;
-    const fType = document.getElementById("statsFilterType").value;
+    const fWeapon = byId("statsFilterWeapon").value;
+    const fDist = byId("statsFilterDistance").value;
+    const fMode = byId("statsFilterMode").value;
+    const fType = byId("statsFilterType").value;
     document.querySelectorAll(".chart-metric-btn").forEach((btn) => {
       const active = btn.dataset.metric === store.chartMetric;
       btn.className = [
@@ -4690,27 +4693,27 @@
     const totalScoreSum = filtered.reduce((acc, item) => acc + item.stats.totalScore, 0);
     const totalRoundsSum = filtered.reduce((acc, item) => acc + item.stats.activeRoundsCount, 0);
     const totalX = filtered.reduce((acc, item) => acc + item.stats.xCount, 0);
-    document.getElementById("kpiSessions").textContent = String(count);
-    document.getElementById("kpiShots").textContent = String(totalShots);
+    byId("kpiSessions").textContent = String(count);
+    byId("kpiShots").textContent = String(totalShots);
     const sameMode = fMode !== "" || count > 0 && new Set(filtered.map((i) => i.session.scoringMode)).size === 1;
     if (count > 0 && sameMode) {
       let bestItem = filtered[0];
       filtered.forEach((item) => {
         if (scoreRatio(item.stats) > scoreRatio(bestItem.stats)) bestItem = item;
       });
-      document.getElementById("kpiBest").textContent = `${bestItem.stats.totalScore} / ${bestItem.stats.maxTotal}`;
-      document.getElementById("kpiBestSub").textContent = `${formatShortDate(bestItem.session.date)} • ${getWeaponLabel(bestItem.session)}`;
+      byId("kpiBest").textContent = `${bestItem.stats.totalScore} / ${bestItem.stats.maxTotal}`;
+      byId("kpiBestSub").textContent = `${formatShortDate(bestItem.session.date)} • ${getWeaponLabel(bestItem.session)}`;
       const avgSer = totalRoundsSum > 0 ? totalScoreSum / totalRoundsSum : 0;
       const avgShot = totalShots > 0 ? totalScoreSum / totalShots : 0;
-      document.getElementById("kpiAvgSeries").textContent = formatGermanDecimal(avgSer);
-      document.getElementById("kpiAvgShot").textContent = formatGermanDecimal(avgShot);
-      document.getElementById("kpiXTotal").textContent = filtered[0].session.scoringMode === "rings" && totalX > 0 ? `${totalX}× Innenzehner (X)` : "";
+      byId("kpiAvgSeries").textContent = formatGermanDecimal(avgSer);
+      byId("kpiAvgShot").textContent = formatGermanDecimal(avgShot);
+      byId("kpiXTotal").textContent = filtered[0].session.scoringMode === "rings" && totalX > 0 ? `${totalX}× Innenzehner (X)` : "";
     } else {
-      document.getElementById("kpiBest").textContent = "–";
-      document.getElementById("kpiBestSub").textContent = count > 0 ? "Modus für Vergleich wählen" : "";
-      document.getElementById("kpiAvgSeries").textContent = "–";
-      document.getElementById("kpiAvgShot").textContent = "–";
-      document.getElementById("kpiXTotal").textContent = "";
+      byId("kpiBest").textContent = "–";
+      byId("kpiBestSub").textContent = count > 0 ? "Modus für Vergleich wählen" : "";
+      byId("kpiAvgSeries").textContent = "–";
+      byId("kpiAvgShot").textContent = "–";
+      byId("kpiXTotal").textContent = "";
     }
     renderTrendVerdict(filtered);
     renderTrendChart(filtered, sameMode);
@@ -4732,8 +4735,8 @@
   function renderTrendVerdict(items) {
     const withShots = items.filter((it) => it.stats.totalShots > 0);
     const trend = analyzeTrend(withShots.map((it) => ({ date: it.session.date, value: it.stats.performancePct })));
-    const badge = document.getElementById("trendVerdictBadge");
-    const text2 = document.getElementById("trendVerdictText");
+    const badge = byId("trendVerdictBadge");
+    const text2 = byId("trendVerdictText");
     const V = {
       better: ["▲ Besser", "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"],
       stable: ["● Gleichbleibend", "bg-sky-500/10 border-sky-500/35 text-sky-300"],
@@ -4743,11 +4746,11 @@
     badge.textContent = V[0];
     badge.className = `shrink-0 self-start px-3.5 py-2 rounded-xl border text-sm font-bold ${V[1]}`;
     const n = trend.blockSize;
-    document.getElementById("trendRecent").textContent = trend.recentAvg !== null ? `${formatGermanDecimal(trend.recentAvg)} %` : "–";
-    document.getElementById("trendPrevious").textContent = trend.previousAvg !== null ? `${formatGermanDecimal(trend.previousAvg)} %` : "–";
-    document.getElementById("trendRecentLabel").textContent = n ? `Letzte ${n}` : "Zuletzt";
-    document.getElementById("trendPreviousLabel").textContent = n ? `${n} davor` : "Davor";
-    const slopeEl = document.getElementById("trendSlope");
+    byId("trendRecent").textContent = trend.recentAvg !== null ? `${formatGermanDecimal(trend.recentAvg)} %` : "–";
+    byId("trendPrevious").textContent = trend.previousAvg !== null ? `${formatGermanDecimal(trend.previousAvg)} %` : "–";
+    byId("trendRecentLabel").textContent = n ? `Letzte ${n}` : "Zuletzt";
+    byId("trendPreviousLabel").textContent = n ? `${n} davor` : "Davor";
+    const slopeEl = byId("trendSlope");
     slopeEl.textContent = trend.slopePerMonth !== null ? `${formatSigned(trend.slopePerMonth)}` : "–";
     slopeEl.className = "font-condensed text-2xl font-bold " + (trend.slopePerMonth === null ? "text-slate-300" : trend.slopePerMonth >= 0.5 ? "text-emerald-400" : trend.slopePerMonth <= -0.5 ? "text-red-400" : "text-slate-300");
     if (trend.verdict === "insufficient") {
@@ -4766,11 +4769,11 @@
   }
   function renderTrendChart(allItems, sameMode) {
     const items = store.chartMetric === "hitFactor" ? allItems.filter((it) => it.stats.hitFactor !== null) : allItems;
-    const container = document.getElementById("trendChartContainer");
+    const container = byId("trendChartContainer");
     const comparableAcrossModes = store.chartMetric === "percent" || store.chartMetric === "hitFactor";
     const mixedFormats = new Set(items.map((it) => it.stats.maxTotal)).size > 1;
-    document.getElementById("chartMixedHint").classList.toggle("hidden", !(store.chartMetric === "total" && mixedFormats));
-    document.getElementById("chartMetricHint").textContent = {
+    byId("chartMixedHint").classList.toggle("hidden", !(store.chartMetric === "total" && mixedFormats));
+    byId("chartMetricHint").textContent = {
       percent: "Leistung % = Ø Wert je Schuss im Verhältnis zum Höchstwert – Punkt anklicken zum Öffnen",
       total: "Gesamtergebnis je Eintrag (chronologisch) – Punkt anklicken zum Öffnen",
       avgShot: "Ø Wert je Schuss (chronologisch) – Punkt anklicken zum Öffnen",
@@ -4867,7 +4870,7 @@
     });
   }
   function renderWeaponStatsTable() {
-    const tbody = document.getElementById("weaponStatsTableBody");
+    const tbody = byId("weaponStatsTableBody");
     tbody.innerHTML = "";
     if (store.sessions.length === 0) {
       tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Noch keine Daten vorhanden.</td></tr>';
@@ -5073,20 +5076,20 @@
   // src/js/ui/backup.js
   function renderBackupView() {
     const totalShots = store.sessions.reduce((acc, s) => acc + getSessionSummary(s).totalShots, 0);
-    document.getElementById("backupCountSessions").textContent = String(store.sessions.length);
-    document.getElementById("backupCountShots").textContent = String(totalShots);
-    document.getElementById("backupCountWeapons").textContent = String(store.customWeapons.length);
-    document.getElementById("backupCountAmmo").textContent = String(store.customAmmo.length);
-    document.getElementById("backupCountRanges").textContent = String(store.customRanges.length);
-    document.getElementById("backupLastExport").textContent = store.lastBackupAt ? formatDateTime(store.lastBackupAt) : "Noch keines";
-    document.getElementById("toggleAfterSaveOffer").checked = store.afterSaveOffer;
+    byId("backupCountSessions").textContent = String(store.sessions.length);
+    byId("backupCountShots").textContent = String(totalShots);
+    byId("backupCountWeapons").textContent = String(store.customWeapons.length);
+    byId("backupCountAmmo").textContent = String(store.customAmmo.length);
+    byId("backupCountRanges").textContent = String(store.customRanges.length);
+    byId("backupLastExport").textContent = store.lastBackupAt ? formatDateTime(store.lastBackupAt) : "Noch keines";
+    byId("toggleAfterSaveOffer").checked = store.afterSaveOffer;
     renderStorageStatus();
     const fsSupported = typeof window.showSaveFilePicker === "function";
-    document.getElementById("fsSyncCard").classList.toggle("hidden", !fsSupported);
+    byId("fsSyncCard").classList.toggle("hidden", !fsSupported);
     if (store.backupFileHandle) {
-      document.getElementById("fsSyncBadge").textContent = `Verknüpft: ${store.backupFileHandle.name}`;
-      document.getElementById("fsSyncBadge").className = "text-[11px] font-semibold text-emerald-400";
-      document.getElementById("btnSyncNowFile").classList.remove("hidden");
+      byId("fsSyncBadge").textContent = `Verknüpft: ${store.backupFileHandle.name}`;
+      byId("fsSyncBadge").className = "text-[11px] font-semibold text-emerald-400";
+      byId("btnSyncNowFile").classList.remove("hidden");
     }
   }
   function buildBackupJsonString() {
@@ -5268,7 +5271,7 @@
     const { weaponCaliber, filtered, list } = getAmmoForWeapon2();
     const currentLower = (store.state.ammo || "").trim().toLowerCase();
     const total = store.customAmmo.length;
-    const select = document.getElementById("selectAmmoPreset");
+    const select = byId("selectAmmoPreset");
     select.innerHTML = "";
     const placeholder = document.createElement("option");
     placeholder.value = "";
@@ -5301,14 +5304,14 @@
       selectedId = "__current__";
     }
     select.value = selectedId;
-    const infoEl = document.getElementById("ammoInfo");
+    const infoEl = byId("ammoInfo");
     const info = current && selectedId !== "__current__" ? [current.remark] : [];
     if (!total) info.push("Munition unter „Stammdaten“ anlegen – danach hier auswählen.");
     else if (filtered && !list.length) info.push(`Noch keine Munition im Kaliber ${weaponCaliber} – unter „Stammdaten“ anlegen.`);
     else if (!filtered && total) info.push(store.state.weaponName ? "Kaliber der Waffe unbekannt – alle Munition wird angezeigt." : "Erst Waffe wählen – dann erscheint nur passende Munition.");
     infoEl.textContent = info.filter(Boolean).join(" ");
     infoEl.classList.toggle("hidden", !infoEl.textContent);
-    const warnEl = document.getElementById("ammoCaliberWarning");
+    const warnEl = byId("ammoCaliberWarning");
     const mismatch = Boolean(current && filtered && !list.some((a) => a.id === current.id));
     warnEl.textContent = mismatch ? `⚠ Kaliber der Munition (${current.caliber}) passt nicht zur Waffe (${weaponCaliber}).` : "";
     warnEl.classList.toggle("hidden", !mismatch);
@@ -5323,7 +5326,7 @@
     store.customAmmo.forEach((a) => addCaliber(a.caliber));
     store.customWeapons.forEach((w) => w.calibers.forEach(addCaliber));
     COMMON_CALIBERS.forEach(addCaliber);
-    const calDl = document.getElementById("caliberDatalist");
+    const calDl = byId("caliberDatalist");
     calDl.innerHTML = "";
     calibers.forEach((text2) => {
       const o = document.createElement("option");
@@ -5335,7 +5338,7 @@
       const text2 = String(t || "").trim();
       if (text2 && !types.has(text2.toLowerCase())) types.set(text2.toLowerCase(), text2);
     });
-    const typeDl = document.getElementById("bulletTypeDatalist");
+    const typeDl = byId("bulletTypeDatalist");
     typeDl.innerHTML = "";
     types.forEach((text2) => {
       const o = document.createElement("option");
@@ -5345,15 +5348,15 @@
   }
   function readAmmoForm() {
     return {
-      manufacturer: document.getElementById("ammoFormManufacturer").value,
-      caliber: document.getElementById("ammoFormCaliber").value,
-      bulletType: document.getElementById("ammoFormBulletType").value,
-      bulletWeight: document.getElementById("ammoFormWeight").value,
-      remark: document.getElementById("ammoFormRemark").value
+      manufacturer: byId("ammoFormManufacturer").value,
+      caliber: byId("ammoFormCaliber").value,
+      bulletType: byId("ammoFormBulletType").value,
+      bulletWeight: byId("ammoFormWeight").value,
+      remark: byId("ammoFormRemark").value
     };
   }
   function setAmmoFormError(message) {
-    const el = document.getElementById("ammoFormError");
+    const el = byId("ammoFormError");
     el.textContent = message || "";
     el.classList.toggle("hidden", !message);
   }
@@ -5366,34 +5369,34 @@
       bulletType: d.bulletType.replace(/\s+/g, " "),
       bulletWeight: weight || ""
     });
-    document.getElementById("ammoFormPreview").textContent = label || "–";
+    byId("ammoFormPreview").textContent = label || "–";
   }
   function isAmmoFormOpen() {
-    return !document.getElementById("ammoForm").classList.contains("hidden");
+    return !byId("ammoForm").classList.contains("hidden");
   }
   function openAmmoForm(editId = null) {
     const rec = editId ? store.customAmmo.find((a) => a.id === editId) : null;
     if (editId && !rec) return;
     store.ammoEditId = rec ? rec.id : null;
-    document.getElementById("ammoFormTitle").textContent = rec ? "Munition bearbeiten" : "Neue Munition anlegen";
-    document.getElementById("btnAmmoFormSave").textContent = rec ? "Änderungen speichern" : "Speichern";
-    document.getElementById("ammoFormManufacturer").value = rec ? rec.manufacturer : "";
-    document.getElementById("ammoFormCaliber").value = rec ? rec.caliber : "";
-    document.getElementById("ammoFormBulletType").value = rec ? rec.bulletType : "";
-    document.getElementById("ammoFormWeight").value = rec ? String(rec.bulletWeight || "").replace(".", ",") : "";
-    document.getElementById("ammoFormRemark").value = rec ? rec.remark : "";
+    byId("ammoFormTitle").textContent = rec ? "Munition bearbeiten" : "Neue Munition anlegen";
+    byId("btnAmmoFormSave").textContent = rec ? "Änderungen speichern" : "Speichern";
+    byId("ammoFormManufacturer").value = rec ? rec.manufacturer : "";
+    byId("ammoFormCaliber").value = rec ? rec.caliber : "";
+    byId("ammoFormBulletType").value = rec ? rec.bulletType : "";
+    byId("ammoFormWeight").value = rec ? String(rec.bulletWeight || "").replace(".", ",") : "";
+    byId("ammoFormRemark").value = rec ? rec.remark : "";
     renderAmmoFormDatalists();
     setAmmoFormError("");
     updateAmmoFormPreview();
-    const form = document.getElementById("ammoForm");
+    const form = byId("ammoForm");
     form.classList.remove("hidden");
     form.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    document.getElementById("ammoFormManufacturer").focus({ preventScroll: true });
+    byId("ammoFormManufacturer").focus({ preventScroll: true });
   }
   function closeAmmoForm() {
     store.ammoEditId = null;
     setAmmoFormError("");
-    document.getElementById("ammoForm").classList.add("hidden");
+    byId("ammoForm").classList.add("hidden");
   }
   async function saveAmmoForm() {
     const d = readAmmoForm();
@@ -5446,7 +5449,7 @@
     );
   }
   function renderAmmoList() {
-    const wrap = document.getElementById("ammoList");
+    const wrap = byId("ammoList");
     wrap.innerHTML = "";
     const sorted = getSortedAmmo();
     if (!sorted.length) {
@@ -5467,10 +5470,10 @@
     });
   }
   function bindAmmoFormEvents() {
-    document.getElementById("btnNewAmmo").addEventListener("click", () => openAmmoForm());
-    document.getElementById("btnAmmoFormClose").addEventListener("click", closeAmmoForm);
-    document.getElementById("btnAmmoFormCancel").addEventListener("click", closeAmmoForm);
-    document.getElementById("btnAmmoFormSave").addEventListener("click", saveAmmoForm);
+    byId("btnNewAmmo").addEventListener("click", () => openAmmoForm());
+    byId("btnAmmoFormClose").addEventListener("click", closeAmmoForm);
+    byId("btnAmmoFormCancel").addEventListener("click", closeAmmoForm);
+    byId("btnAmmoFormSave").addEventListener("click", saveAmmoForm);
     document.querySelectorAll(".ammo-form-input").forEach((inp) => {
       inp.addEventListener("input", () => {
         setAmmoFormError("");
@@ -5489,7 +5492,7 @@
   var rowLength = (r) => (getCurrentRounds(store.state)[r] || []).length;
   var activeRowKind = () => (getTargetPlan(store.state)[store.activeRound] || { kind: "round" }).kind;
   function renderRoundsUI() {
-    const container = document.getElementById("roundsList");
+    const container = byId("roundsList");
     const rounds = getCurrentRounds(store.state);
     const plan = getTargetPlan(store.state);
     const stats = computeStatistics(store.state);
@@ -5548,23 +5551,23 @@
     }
     const current = plan[store.activeRound] || { kind: "round", index: store.activeRound + 1 };
     const isIpscMode = store.state.scoringMode === "ipsc";
-    document.getElementById("activeSlotLabel").textContent = `${getRowLabel(current).long} • ${isIpscMode ? "Treffer" : "Schuss"} ${store.activeShot + 1} / ${rowLength(store.activeRound)}`;
-    document.getElementById("btnKeyNextRoundLabel").textContent = isIpscMode ? "Nächstes Ziel" : "Nächste Runde";
+    byId("activeSlotLabel").textContent = `${getRowLabel(current).long} • ${isIpscMode ? "Treffer" : "Schuss"} ${store.activeShot + 1} / ${rowLength(store.activeRound)}`;
+    byId("btnKeyNextRoundLabel").textContent = isIpscMode ? "Nächstes Ziel" : "Nächste Runde";
     renderKeypadUI();
     renderIpscScoreCard();
   }
   function renderIpscScoreCard() {
     const isIpscMode = store.state.scoringMode === "ipsc";
-    document.getElementById("ipscScoreCard").classList.toggle("hidden", !isIpscMode);
+    byId("ipscScoreCard").classList.toggle("hidden", !isIpscMode);
     if (!isIpscMode) return;
-    const timeEl = document.getElementById("inputIpscTime");
+    const timeEl = byId("inputIpscTime");
     if (document.activeElement !== timeEl) timeEl.value = store.state.ipscTime === "" ? "" : formatSeconds(store.state.ipscTime);
     document.querySelectorAll("[data-value-for]").forEach((el) => {
       el.textContent = String(store.state[el.dataset.valueFor] || 0);
     });
     const st = computeStatistics(store.state);
     const parts = [`${st.misses} M`, `${st.noShoots} NS`, `${st.procedurals} VF`].join(" • ");
-    document.getElementById("ipscScoreSummary").innerHTML = `Treffer ${st.hitPoints} − Strafen ${st.penalties} <span class="text-slate-500">(${parts})</span> = <strong class="text-gold-300">${st.totalScore} Pkt.</strong> • Hit Factor <strong class="text-gold-300">${formatHitFactor(st.hitFactor)}</strong>${st.time ? "" : ' <span class="text-slate-500">(Zeit eintragen)</span>'}`;
+    byId("ipscScoreSummary").innerHTML = `Treffer ${st.hitPoints} − Strafen ${st.penalties} <span class="text-slate-500">(${parts})</span> = <strong class="text-gold-300">${st.totalScore} Pkt.</strong> • Hit Factor <strong class="text-gold-300">${formatHitFactor(st.hitFactor)}</strong>${st.time ? "" : ' <span class="text-slate-500">(Zeit eintragen)</span>'}`;
   }
   function setIpscTime(raw) {
     store.state.ipscTime = normalizeIpscTime(raw);
@@ -5583,7 +5586,7 @@
     return activeRowKind() === "steel" ? ["S", "M"] : ["A", "C", "D", "M", IPSC_NOT_SCORED];
   }
   function renderKeypadUI() {
-    const grid = document.getElementById("keypadGrid");
+    const grid = byId("keypadGrid");
     grid.innerHTML = "";
     if (store.state.scoringMode === "ipsc") {
       const pts = IPSC_POINTS[store.state.ipscFactor] || IPSC_POINTS.minor;
@@ -5629,7 +5632,7 @@
     store.activeShot = Math.max(0, Math.min(rowLength(store.activeRound) - 1, s));
     renderRoundsUI();
     if (scrollIntoView) {
-      const rowEl = document.getElementById(`uiRoundRow_${store.activeRound}`);
+      const rowEl = byId(`uiRoundRow_${store.activeRound}`);
       if (rowEl) rowEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }
@@ -5655,7 +5658,7 @@
     markDirty();
     renderCanvas();
     renderRoundsUI();
-    const rowEl = document.getElementById(`uiRoundRow_${store.activeRound}`);
+    const rowEl = byId(`uiRoundRow_${store.activeRound}`);
     if (rowEl) rowEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
   function handleBackspace() {
@@ -5683,18 +5686,18 @@
     const sessions = store.sessions;
     const latest = sessions[0];
     const weapon = getWeaponLabel(store.state);
-    document.getElementById("homeEditorInfo").textContent = store.isDirty ? `⚠ Ungespeicherte Aktivität offen${weapon ? ` (${weapon})` : ""}` : "Startet mit leerer Maske";
-    document.getElementById("homeLogbookInfo").textContent = sessions.length ? `${plural2(sessions.length, "Eintrag", "Einträge")} • zuletzt ${formatShortDate(latest.date)}` : "Noch keine Einträge";
-    document.getElementById("homeMasterInfo").textContent = [
+    byId("homeEditorInfo").textContent = store.isDirty ? `⚠ Ungespeicherte Aktivität offen${weapon ? ` (${weapon})` : ""}` : "Startet mit leerer Maske";
+    byId("homeLogbookInfo").textContent = sessions.length ? `${plural2(sessions.length, "Eintrag", "Einträge")} • zuletzt ${formatShortDate(latest.date)}` : "Noch keine Einträge";
+    byId("homeMasterInfo").textContent = [
       plural2(store.customWeapons.length, "Waffe", "Waffen"),
       plural2(store.customRanges.length, "Stand", "Stände")
     ].join(" • ");
     const points = [...sessions].sort(chronological).map((s) => ({ date: s.date, stats: computeStatistics(cloneSessionToEditor(s)) })).filter((p) => p.stats.totalShots > 0).map((p) => ({ date: p.date, value: p.stats.performancePct }));
     const trend = analyzeTrend(points);
     const verdict = { better: "▲ Du wirst besser", stable: "● Leistung stabil", worse: "▼ Zuletzt schwächer" }[trend.verdict];
-    document.getElementById("homeStatsInfo").textContent = verdict ? `${verdict} (Ø ${formatGermanDecimal(trend.recentAvg)} %)` : `Trend ab ${TREND_MIN_ENTRIES} Einträgen (${trend.count}/${TREND_MIN_ENTRIES})`;
+    byId("homeStatsInfo").textContent = verdict ? `${verdict} (Ø ${formatGermanDecimal(trend.recentAvg)} %)` : `Trend ab ${TREND_MIN_ENTRIES} Einträgen (${trend.count}/${TREND_MIN_ENTRIES})`;
     const reminder = getBackupReminder(store.lastBackupAt, sessions);
-    const backupEl = document.getElementById("homeBackupInfo");
+    const backupEl = byId("homeBackupInfo");
     backupEl.textContent = reminder.due ? "⚠ Backup fällig" : store.lastBackupAt ? `Backup: ${formatDateTime(store.lastBackupAt)}` : "Noch nichts zu sichern";
     backupEl.className = `mt-auto text-[10px] sm:text-xs font-semibold leading-snug break-words ${reminder.due ? "text-amber-300" : "text-gold-300"}`;
   }
@@ -5708,11 +5711,11 @@
     const view = store.activeView;
     VIEWS.forEach((v) => {
       const cap = v.charAt(0).toUpperCase() + v.slice(1);
-      document.getElementById("view" + cap).classList.toggle("hidden", v !== view);
+      byId("view" + cap).classList.toggle("hidden", v !== view);
     });
-    document.getElementById("headerHomeHint").classList.toggle("hidden", view === "home");
-    document.getElementById("headerTitle").textContent = VIEW_TITLES[view];
-    document.getElementById("headerSummaryBadge").classList.toggle("hidden", view !== "editor");
+    byId("headerHomeHint").classList.toggle("hidden", view === "home");
+    byId("headerTitle").textContent = VIEW_TITLES[view];
+    byId("headerSummaryBadge").classList.toggle("hidden", view !== "editor");
     if (view === "home") renderHomeView();
     if (view === "logbook") renderLogbookView();
     if (view === "entry") renderEntryView();
@@ -5724,16 +5727,16 @@
   function updateGlobalCounters() {
     const count = store.sessions.length;
     const totalShots = store.sessions.reduce((acc, s) => acc + getSessionSummary(s).totalShots, 0);
-    document.getElementById("headerDbStatus").textContent = `IndexedDB • ${count} ${count === 1 ? "Eintrag" : "Einträge"} • ${totalShots} Schüsse`;
+    byId("headerDbStatus").textContent = `IndexedDB • ${count} ${count === 1 ? "Eintrag" : "Einträge"} • ${totalShots} Schüsse`;
   }
   function renderSessionStatusUI() {
-    const pill = document.getElementById("sessionStatusPill");
-    const dot = document.getElementById("sessionStatusDot");
-    const text2 = document.getElementById("sessionStatusText");
-    const saveBtn = document.getElementById("btnSaveSession");
+    const pill = byId("sessionStatusPill");
+    const dot = byId("sessionStatusDot");
+    const text2 = byId("sessionStatusText");
+    const saveBtn = byId("btnSaveSession");
     const saved = Boolean(store.state.id);
-    document.getElementById("btnSaveAsCopy").classList.toggle("hidden", !saved);
-    document.getElementById("btnDeleteCurrentSession").classList.toggle("hidden", !saved);
+    byId("btnSaveAsCopy").classList.toggle("hidden", !saved);
+    byId("btnDeleteCurrentSession").classList.toggle("hidden", !saved);
     const styles = {
       amber: ["bg-amber-500/15 border-amber-500/40 text-amber-300", "bg-amber-400"],
       green: ["bg-emerald-500/15 border-emerald-500/35 text-emerald-300", "bg-emerald-400"],
@@ -5764,7 +5767,7 @@
   }
   function renderDatalists() {
     const fill = (id, values) => {
-      const dl = document.getElementById(id);
+      const dl = byId(id);
       dl.innerHTML = "";
       [...new Set(values.map((v) => String(v || "").trim()).filter(Boolean))].sort().forEach((v) => {
         const o = document.createElement("option");
@@ -5782,8 +5785,8 @@
     if (!tabs.some((t) => t.key === store.activeTab)) store.activeTab = "hits";
     tabs.forEach((t) => {
       const active = store.activeTab === t.key;
-      document.getElementById(t.panel).classList.toggle("hidden", !active);
-      document.getElementById(t.btn).className = [
+      byId(t.panel).classList.toggle("hidden", !active);
+      byId(t.btn).className = [
         "py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 touch-manipulation",
         active ? "bg-tactical-800 text-gold-400 shadow-sm border border-white/10" : "text-slate-400 hover:text-slate-200"
       ].join(" ");
@@ -5828,7 +5831,7 @@
     }
   }
   function renderWeaponSelect() {
-    const select = document.getElementById("selectWeapon");
+    const select = byId("selectWeapon");
     const current = findWeaponByName(store.customWeapons, store.state.weaponName);
     const currentName = (store.state.weaponName || "").trim();
     select.innerHTML = "";
@@ -5854,10 +5857,10 @@
       select.appendChild(opt);
     }
     select.value = current ? current.id : currentName ? "__current__" : "";
-    const info = document.getElementById("weaponInfo");
+    const info = byId("weaponInfo");
     const multi = Boolean(current && current.calibers.length > 1);
-    document.getElementById("weaponCaliberWrap").classList.toggle("hidden", !multi);
-    const chips = document.getElementById("weaponCaliberChips");
+    byId("weaponCaliberWrap").classList.toggle("hidden", !multi);
+    const chips = byId("weaponCaliberChips");
     chips.innerHTML = "";
     if (multi) {
       const active = getActiveCaliber(store.customWeapons, store.state);
@@ -5890,7 +5893,7 @@
     renderAllEditorUI();
   }
   function renderRangeSelect() {
-    const select = document.getElementById("selectRange");
+    const select = byId("selectRange");
     const current = findRangeByName(store.customRanges, store.state.location);
     const currentName = (store.state.location || "").trim();
     select.innerHTML = "";
@@ -5911,9 +5914,9 @@
       select.appendChild(opt);
     }
     select.value = current ? current.id : currentName ? "__current__" : "";
-    const info = document.getElementById("rangeInfo");
-    const text2 = document.getElementById("rangeInfoText");
-    const route = document.getElementById("rangeInfoRoute");
+    const info = byId("rangeInfo");
+    const text2 = byId("rangeInfoText");
+    const route = byId("rangeInfoRoute");
     const routeUrl = current ? buildMapsRouteUrl(current) : "";
     if (current) text2.textContent = formatRangeAddress(current) || "Keine Adresse hinterlegt.";
     else if (currentName) text2.textContent = "Dieser Stand stammt aus einem älteren Eintrag. Lege ihn in den Stammdaten an, um ihn wieder auswählen zu können.";
@@ -5927,7 +5930,7 @@
     const rangeDistances = getRangeMeterDistances(range);
     const fromRange = rangeDistances.length > 0;
     const list = fromRange ? rangeDistances : DEFAULT_DISTANCES;
-    const wrap = document.getElementById("distChips");
+    const wrap = byId("distChips");
     const current = (store.state.distance || "").trim();
     wrap.innerHTML = "";
     list.forEach((d) => {
@@ -5941,12 +5944,12 @@
       ].join(" ");
       wrap.appendChild(btn);
     });
-    const hint = document.getElementById("distChipsHint");
+    const hint = byId("distChipsHint");
     hint.textContent = fromRange ? `Distanzen am Stand ${range.name}` : "";
     hint.classList.toggle("hidden", !fromRange);
   }
   function renderProfileSelect() {
-    const select = document.getElementById("selectScoringProfile");
+    const select = byId("selectScoringProfile");
     const current = findProfileForState(store.scoringProfiles, store.state);
     select.innerHTML = "";
     store.scoringProfiles.forEach((p) => {
@@ -5962,12 +5965,12 @@
       select.insertBefore(opt, select.firstChild);
     }
     select.value = current ? current.id : "";
-    document.getElementById("profileInfo").textContent = current ? describeProfile(current) : "";
+    byId("profileInfo").textContent = current ? describeProfile(current) : "";
   }
   function renderSetupUI() {
-    const distInput = document.getElementById("inputDistance");
+    const distInput = byId("inputDistance");
     if (document.activeElement !== distInput) distInput.value = store.state.distance;
-    const dateInput = document.getElementById("inputDate");
+    const dateInput = byId("inputDate");
     if (document.activeElement !== dateInput) dateInput.value = store.state.date;
     renderDistanceChips();
     renderRangeSelect();
@@ -5985,7 +5988,7 @@
   }
 
   // src/js/ui/entryView.js
-  var entryCanvas = document.getElementById("entryCanvas");
+  var entryCanvas = byId("entryCanvas");
   function openEntryView(id) {
     const found = store.sessions.find((s) => s.id === id);
     if (!found) return;
@@ -5997,7 +6000,7 @@
     if (store.viewState) renderCanvasTo(entryCanvas.getContext("2d"), store.viewState);
   }
   function renderDetails(state) {
-    const dl = document.getElementById("entryDetails");
+    const dl = byId("entryDetails");
     dl.innerHTML = "";
     describeEntryDetails(state, store.scoringProfiles).forEach(({ label, value }) => {
       const dt = document.createElement("dt");
@@ -6009,11 +6012,11 @@
       dl.append(dt, dd);
     });
     const hasReport = hasCompetitionReport(state);
-    document.getElementById("entryReportCard").classList.toggle("hidden", !hasReport);
-    document.getElementById("entryReportText").textContent = hasReport ? state.competitionReport.trim() : "";
+    byId("entryReportCard").classList.toggle("hidden", !hasReport);
+    byId("entryReportText").textContent = hasReport ? state.competitionReport.trim() : "";
   }
   function renderRounds(state) {
-    const wrap = document.getElementById("entryRounds");
+    const wrap = byId("entryRounds");
     wrap.innerHTML = "";
     const rounds = getCurrentRounds(state);
     const plan = getTargetPlan(state);
@@ -6066,7 +6069,7 @@
       p.textContent = "Keine Treffer eingetragen.";
       wrap.appendChild(p);
     }
-    document.getElementById("entryRoundsSummary").textContent = [
+    byId("entryRoundsSummary").textContent = [
       `${stats.totalShots} ${state.scoringMode === "ipsc" ? "Treffer" : "Schuss"} gewertet`,
       hidden && shown.length ? `${hidden} leere ${unit} ausgeblendet` : ""
     ].filter(Boolean).join(" • ");
@@ -6077,21 +6080,21 @@
       switchView("logbook");
       return;
     }
-    document.getElementById("entryStatusText").textContent = formatShortDate(state.date);
+    byId("entryStatusText").textContent = formatShortDate(state.date);
     renderEntryCanvas();
     renderDetails(state);
     renderRounds(state);
   }
   function bindEntryEvents() {
-    document.getElementById("btnEntryBack").addEventListener("click", () => switchView("logbook"));
-    document.getElementById("btnEntryEdit").addEventListener("click", () => {
+    byId("btnEntryBack").addEventListener("click", () => switchView("logbook"));
+    byId("btnEntryEdit").addEventListener("click", () => {
       store.activeTab = "hits";
       renderTabsUI();
       loadSessionIntoEditor(store.viewEntryId);
     });
-    document.getElementById("btnEntryPng").addEventListener("click", openPngModal);
-    document.getElementById("btnEntryTemplate").addEventListener("click", () => duplicateSessionAsTemplate(store.viewEntryId));
-    document.getElementById("btnEntryDelete").addEventListener("click", () => confirmDeleteSession(store.viewEntryId));
+    byId("btnEntryPng").addEventListener("click", openPngModal);
+    byId("btnEntryTemplate").addEventListener("click", () => duplicateSessionAsTemplate(store.viewEntryId));
+    byId("btnEntryDelete").addEventListener("click", () => confirmDeleteSession(store.viewEntryId));
     entryCanvas.addEventListener("click", openZoomModal);
   }
 
@@ -6194,9 +6197,9 @@
   }
   function showGraphicBlobInZoom() {
     getGraphic().then((item) => {
-      const modal = document.getElementById("zoomModal");
+      const modal = byId("zoomModal");
       if (!item || !item.blob || modal.classList.contains("hidden") || modal.dataset.kind !== "graphic") return;
-      setZoomImage("graphic", URL.createObjectURL(item.blob), document.getElementById("zoomTitle").textContent);
+      setZoomImage("graphic", URL.createObjectURL(item.blob), byId("zoomTitle").textContent);
     }, () => {
     });
   }
@@ -6223,39 +6226,39 @@
   }
   var downloadPng = () => withGraphic(saveItem);
   var downloadReport = () => withReport(saveItem);
-  var zoomKind = () => document.getElementById("zoomModal").dataset.kind || "graphic";
+  var zoomKind = () => byId("zoomModal").dataset.kind || "graphic";
   var downloadZoom = () => zoomKind() === "report" ? downloadReport() : downloadPng();
   var zoomUrl = null;
   function setZoomImage(kind, src, title) {
-    const img = document.getElementById("zoomPreviewImg");
+    const img = byId("zoomPreviewImg");
     if (zoomUrl) URL.revokeObjectURL(zoomUrl);
     zoomUrl = src.startsWith("blob:") ? src : null;
     img.src = src;
     img.alt = kind === "report" ? "Bewerbsbericht" : "Vollbild-Vorschau der Trainingsgrafik";
-    document.getElementById("zoomTitle").textContent = title;
-    document.getElementById("zoomModal").dataset.kind = kind;
+    byId("zoomTitle").textContent = title;
+    byId("zoomModal").dataset.kind = kind;
   }
   function openReportView() {
     withReport((item, label) => {
       if (!item || !item.blob) return showToast(`${label} konnte nicht erstellt werden.`);
       closePngModal();
       setZoomImage("report", URL.createObjectURL(item.blob), "Bewerbsbericht");
-      document.getElementById("zoomModal").classList.remove("hidden");
+      byId("zoomModal").classList.remove("hidden");
     });
   }
   function openPngModal() {
-    document.getElementById("pngReportBlock").classList.toggle("hidden", !isCompetition(getExportTarget().state));
+    byId("pngReportBlock").classList.toggle("hidden", !isCompetition(getExportTarget().state));
     prepareExports();
-    document.getElementById("pngModal").classList.remove("hidden");
+    byId("pngModal").classList.remove("hidden");
   }
   function closePngModal() {
-    document.getElementById("pngModal").classList.add("hidden");
+    byId("pngModal").classList.add("hidden");
   }
 
   // src/js/ui/dialogs.js
   function showToast(message) {
-    const toast = document.getElementById("toast");
-    document.getElementById("toastInner").textContent = message;
+    const toast = byId("toast");
+    byId("toastInner").textContent = message;
     toast.classList.remove("opacity-0", "-translate-y-2");
     toast.classList.add("opacity-100", "translate-y-0");
     clearTimeout(store.toastTimer);
@@ -6265,27 +6268,27 @@
     }, 2300);
   }
   function openConfirm(title, message, onConfirm, { okLabel = "Bestätigen", cancelLabel = "Abbrechen", onCancel = null } = {}) {
-    document.getElementById("confirmTitle").textContent = title;
-    document.getElementById("confirmMessage").textContent = message;
-    document.getElementById("btnConfirmOk").textContent = okLabel;
-    document.getElementById("btnConfirmCancel").textContent = cancelLabel;
+    byId("confirmTitle").textContent = title;
+    byId("confirmMessage").textContent = message;
+    byId("btnConfirmOk").textContent = okLabel;
+    byId("btnConfirmCancel").textContent = cancelLabel;
     store.confirmCallback = onConfirm;
     store.confirmCancelCallback = onCancel;
-    document.getElementById("confirmModal").classList.remove("hidden");
+    byId("confirmModal").classList.remove("hidden");
   }
   function closeConfirm() {
-    document.getElementById("confirmModal").classList.add("hidden");
+    byId("confirmModal").classList.add("hidden");
     store.confirmCallback = null;
     store.confirmCancelCallback = null;
   }
   function openZoomModal() {
     setZoomImage("graphic", getExportTarget().canvas.toDataURL("image/png"), "Vorschau 1920 × 1080 px (16:9)");
     prepareExports();
-    document.getElementById("zoomModal").classList.remove("hidden");
+    byId("zoomModal").classList.remove("hidden");
     showGraphicBlobInZoom();
   }
   function closeZoomModal() {
-    document.getElementById("zoomModal").classList.add("hidden");
+    byId("zoomModal").classList.add("hidden");
   }
 
   // src/js/ui/events.js
@@ -6296,61 +6299,61 @@
       ["homeTileMaster", "master"],
       ["homeTileStats", "stats"],
       ["homeTileBackup", "backup"]
-    ].forEach(([id, view]) => document.getElementById(id).addEventListener("click", () => switchView(view)));
-    document.getElementById("homeTileEditor").addEventListener("click", openCaptureFromHome);
-    document.getElementById("btnHeaderNewSession").addEventListener("click", startNewSession);
-    document.getElementById("btnLogbookNewSession").addEventListener("click", startNewSession);
-    document.getElementById("btnSaveSession").addEventListener("click", () => saveCurrentSession(false));
-    document.getElementById("btnSaveAsCopy").addEventListener("click", () => saveCurrentSession(true));
-    document.getElementById("btnDeleteCurrentSession").addEventListener("click", () => {
+    ].forEach(([id, view]) => byId(id).addEventListener("click", () => switchView(view)));
+    byId("homeTileEditor").addEventListener("click", openCaptureFromHome);
+    byId("btnHeaderNewSession").addEventListener("click", startNewSession);
+    byId("btnLogbookNewSession").addEventListener("click", startNewSession);
+    byId("btnSaveSession").addEventListener("click", () => saveCurrentSession(false));
+    byId("btnSaveAsCopy").addEventListener("click", () => saveCurrentSession(true));
+    byId("btnDeleteCurrentSession").addEventListener("click", () => {
       if (store.state.id) confirmDeleteSession(store.state.id);
     });
-    document.getElementById("tabBtnHits").addEventListener("click", () => {
+    byId("tabBtnHits").addEventListener("click", () => {
       store.activeTab = "hits";
       renderTabsUI();
     });
-    document.getElementById("tabBtnSetup").addEventListener("click", () => {
+    byId("tabBtnSetup").addEventListener("click", () => {
       store.activeTab = "setup";
       renderTabsUI();
     });
-    document.getElementById("btnQuickJumpSetup").addEventListener("click", () => {
+    byId("btnQuickJumpSetup").addEventListener("click", () => {
       store.activeTab = "setup";
       renderTabsUI();
     });
     canvas.addEventListener("click", openZoomModal);
-    document.getElementById("btnOpenZoom").addEventListener("click", openZoomModal);
-    document.getElementById("btnCloseZoom").addEventListener("click", closeZoomModal);
-    document.getElementById("zoomModal").addEventListener("click", (e) => {
+    byId("btnOpenZoom").addEventListener("click", openZoomModal);
+    byId("btnCloseZoom").addEventListener("click", closeZoomModal);
+    byId("zoomModal").addEventListener("click", (e) => {
       if (e.target.id === "zoomModal") closeZoomModal();
     });
-    document.getElementById("btnZoomDownload").addEventListener("click", downloadZoom);
+    byId("btnZoomDownload").addEventListener("click", downloadZoom);
     enableRepeatDownloads();
-    document.getElementById("btnCreatePng").addEventListener("click", openPngModal);
-    document.getElementById("btnPngClose").addEventListener("click", closePngModal);
-    document.getElementById("pngModal").addEventListener("click", (e) => {
+    byId("btnCreatePng").addEventListener("click", openPngModal);
+    byId("btnPngClose").addEventListener("click", closePngModal);
+    byId("pngModal").addEventListener("click", (e) => {
       if (e.target.id === "pngModal") closePngModal();
     });
-    document.getElementById("btnPngDownload").addEventListener("click", downloadPng);
-    document.getElementById("btnReportDownload").addEventListener("click", downloadReport);
-    document.getElementById("btnPngView").addEventListener("click", () => {
+    byId("btnPngDownload").addEventListener("click", downloadPng);
+    byId("btnReportDownload").addEventListener("click", downloadReport);
+    byId("btnPngView").addEventListener("click", () => {
       closePngModal();
       openZoomModal();
     });
-    document.getElementById("btnReportView").addEventListener("click", openReportView);
-    document.getElementById("btnConfirmCancel").addEventListener("click", () => {
+    byId("btnReportView").addEventListener("click", openReportView);
+    byId("btnConfirmCancel").addEventListener("click", () => {
       const cb = store.confirmCancelCallback;
       closeConfirm();
       if (typeof cb === "function") cb();
     });
-    document.getElementById("btnConfirmOk").addEventListener("click", () => {
+    byId("btnConfirmOk").addEventListener("click", () => {
       const cb = store.confirmCallback;
       closeConfirm();
       if (typeof cb === "function") cb();
     });
-    document.getElementById("btnKeyBackspace").addEventListener("click", handleBackspace);
-    document.getElementById("btnKeyClearSlot").addEventListener("click", handleClearSlot);
-    document.getElementById("btnKeyNextRound").addEventListener("click", handleNextRound);
-    document.getElementById("btnClearAll").addEventListener("click", () => {
+    byId("btnKeyBackspace").addEventListener("click", handleBackspace);
+    byId("btnKeyClearSlot").addEventListener("click", handleClearSlot);
+    byId("btnKeyNextRound").addEventListener("click", handleNextRound);
+    byId("btnClearAll").addEventListener("click", () => {
       const isIpscMode = store.state.scoringMode === "ipsc";
       openConfirm(
         "Alle Treffer leeren?",
@@ -6366,23 +6369,23 @@
         }
       );
     });
-    document.getElementById("inputIpscTime").addEventListener("input", (e) => setIpscTime(e.target.value));
-    document.getElementById("inputIpscTime").addEventListener("change", () => renderAllEditorUI());
+    byId("inputIpscTime").addEventListener("input", (e) => setIpscTime(e.target.value));
+    byId("inputIpscTime").addEventListener("change", () => renderAllEditorUI());
     document.querySelectorAll(".ipsc-step-btn").forEach((btn) => {
       btn.addEventListener("click", () => stepIpscPenalty(btn.dataset.field, Number(btn.dataset.delta)));
     });
     document.querySelectorAll(".session-type-btn").forEach((btn) => {
       btn.addEventListener("click", () => setSessionType(btn.dataset.sessionType));
     });
-    document.getElementById("inputRoundsCount").addEventListener("change", (e) => {
+    byId("inputRoundsCount").addEventListener("change", (e) => {
       applyFormat(e.target.value, getShotsPerRound(store.state));
     });
-    document.getElementById("inputShotsPerRound").addEventListener("change", (e) => {
+    byId("inputShotsPerRound").addEventListener("change", (e) => {
       applyFormat(getRoundsCount(store.state), e.target.value);
     });
-    document.getElementById("inputRingMax").addEventListener("change", (e) => applyRingMax(e.target.value));
+    byId("inputRingMax").addEventListener("change", (e) => applyRingMax(e.target.value));
     [["inputPaperTargets", "paperTargets"], ["inputHitsPerPaper", "hitsPerPaper"], ["inputSteelTargets", "steelTargets"]].forEach(([id, key]) => {
-      document.getElementById(id).addEventListener("change", (e) => applyIpscFormat({ [key]: e.target.value }));
+      byId(id).addEventListener("change", (e) => applyIpscFormat({ [key]: e.target.value }));
     });
     [
       ["inputCompetitionName", "competitionName"],
@@ -6390,68 +6393,68 @@
       ["inputParticipants", "participants"],
       ["inputCompetitionReport", "competitionReport"]
     ].forEach(([id, field]) => {
-      document.getElementById(id).addEventListener("input", (e) => updateCompetitionField(field, e.target.value));
+      byId(id).addEventListener("input", (e) => updateCompetitionField(field, e.target.value));
     });
-    document.getElementById("selectWeapon").addEventListener("change", (e) => {
+    byId("selectWeapon").addEventListener("change", (e) => {
       if (e.target.value === "__current__") return;
       selectWeaponById(e.target.value);
     });
-    document.getElementById("weaponCaliberChips").addEventListener("click", (e) => {
+    byId("weaponCaliberChips").addEventListener("click", (e) => {
       const btn = e.target.closest(".weapon-caliber-chip");
       if (btn) selectWeaponCaliber(btn.dataset.caliber);
     });
-    document.getElementById("selectScoringProfile").addEventListener("change", (e) => selectScoringProfileById(e.target.value));
-    document.getElementById("inputDistance").addEventListener("input", (e) => {
+    byId("selectScoringProfile").addEventListener("change", (e) => selectScoringProfileById(e.target.value));
+    byId("inputDistance").addEventListener("input", (e) => {
       store.state.distance = e.target.value;
       markDirty();
       renderCanvas();
       renderSetupUI();
     });
-    document.getElementById("distChips").addEventListener("click", (e) => {
+    byId("distChips").addEventListener("click", (e) => {
       const btn = e.target.closest(".dist-chip");
       if (!btn) return;
       store.state.distance = btn.dataset.dist;
-      document.getElementById("inputDistance").value = store.state.distance;
+      byId("inputDistance").value = store.state.distance;
       markDirty();
       renderAllEditorUI();
     });
-    document.getElementById("selectRange").addEventListener("change", (e) => {
+    byId("selectRange").addEventListener("change", (e) => {
       if (e.target.value === "__current__") return;
       selectRangeById(e.target.value);
     });
-    document.getElementById("inputDate").addEventListener("change", (e) => {
+    byId("inputDate").addEventListener("change", (e) => {
       store.state.date = e.target.value;
       markDirty();
       renderAllEditorUI();
     });
-    document.getElementById("btnDateToday").addEventListener("click", () => {
+    byId("btnDateToday").addEventListener("click", () => {
       store.state.date = getTodayIso();
-      document.getElementById("inputDate").value = store.state.date;
+      byId("inputDate").value = store.state.date;
       markDirty();
       renderAllEditorUI();
       showToast("Heutiges Datum gesetzt");
     });
-    document.getElementById("selectAmmoPreset").addEventListener("change", (e) => {
+    byId("selectAmmoPreset").addEventListener("change", (e) => {
       if (e.target.value === "__current__") return;
       selectAmmoById(e.target.value);
     });
     ["filterSearch", "filterWeapon", "filterDistance", "filterMode", "filterType", "filterSort"].forEach((id) => {
       const ev = id === "filterSearch" ? "input" : "change";
-      document.getElementById(id).addEventListener(ev, renderLogbookView);
+      byId(id).addEventListener(ev, renderLogbookView);
     });
-    document.getElementById("btnToggleFilters").addEventListener("click", toggleFilterPanel);
-    document.getElementById("btnResetFilters").addEventListener("click", () => {
-      document.getElementById("filterSearch").value = "";
-      document.getElementById("filterWeapon").value = "";
-      document.getElementById("filterDistance").value = "";
-      document.getElementById("filterMode").value = "";
-      document.getElementById("filterType").value = "";
-      document.getElementById("filterSort").value = "date_desc";
+    byId("btnToggleFilters").addEventListener("click", toggleFilterPanel);
+    byId("btnResetFilters").addEventListener("click", () => {
+      byId("filterSearch").value = "";
+      byId("filterWeapon").value = "";
+      byId("filterDistance").value = "";
+      byId("filterMode").value = "";
+      byId("filterType").value = "";
+      byId("filterSort").value = "date_desc";
       renderLogbookView();
     });
-    document.getElementById("btnEmptyNewSession").addEventListener("click", startNewSession);
+    byId("btnEmptyNewSession").addEventListener("click", startNewSession);
     ["statsFilterWeapon", "statsFilterDistance", "statsFilterMode", "statsFilterType"].forEach((id) => {
-      document.getElementById(id).addEventListener("change", renderStatsView);
+      byId(id).addEventListener("change", renderStatsView);
     });
     document.querySelectorAll(".chart-metric-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -6459,16 +6462,16 @@
         renderStatsView();
       });
     });
-    document.getElementById("btnExportJson").addEventListener("click", exportJsonBackup);
-    document.getElementById("inputImportJson").addEventListener("change", (e) => {
+    byId("btnExportJson").addEventListener("click", exportJsonBackup);
+    byId("inputImportJson").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (file) importJsonBackup(file);
       e.target.value = "";
     });
-    document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
-    document.getElementById("btnLinkBackupFile").addEventListener("click", linkLocalBackupFile);
-    document.getElementById("btnSyncNowFile").addEventListener("click", () => writeBackupToLinkedFile(false));
-    document.getElementById("btnWipeDatabase").addEventListener("click", () => {
+    byId("btnExportCsv").addEventListener("click", exportCsv);
+    byId("btnLinkBackupFile").addEventListener("click", linkLocalBackupFile);
+    byId("btnSyncNowFile").addEventListener("click", () => writeBackupToLinkedFile(false));
+    byId("btnWipeDatabase").addEventListener("click", () => {
       openConfirm(
         "Gesamtes Tagebuch löschen?",
         "Alle gespeicherten Trainings werden unwiderruflich aus der lokalen Datenbank gelöscht. Erstelle vorher ein JSON-Backup.",
@@ -6492,8 +6495,8 @@
         return;
       }
       if (e.key === "Escape") {
-        const confirmOpen = !document.getElementById("confirmModal").classList.contains("hidden");
-        const zoomOpen = !document.getElementById("zoomModal").classList.contains("hidden");
+        const confirmOpen = !byId("confirmModal").classList.contains("hidden");
+        const zoomOpen = !byId("zoomModal").classList.contains("hidden");
         if (!confirmOpen && !zoomOpen && isAmmoFormOpen()) closeAmmoForm();
         closeZoomModal();
         closePngModal();

@@ -3,13 +3,14 @@ import { dbSetMeta } from '../../core/db.js';
 import { store } from '../../store.js';
 import { writeBackupToLinkedFile } from '../backup.js';
 import { showToast } from '../dialogs.js';
+import { byId } from '../dom.js';
 
 export const CHOICE_BASE = 'p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95';
 export const CHOICE_ON = 'bg-gold-500/15 border-gold-400 text-gold-300';
 export const CHOICE_OFF = 'bg-tactical-900 border-white/10 text-slate-300 hover:bg-tactical-800';
 
 export function setError(id, message) {
-  const el = document.getElementById(id);
+  const el = byId(id);
   el.textContent = message || '';
   el.classList.toggle('hidden', !message);
 }

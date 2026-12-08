@@ -5,21 +5,22 @@ import { describeFormat, describeScoring, getSessionTypeLabel } from '../core/sc
 import { findProfileForState } from '../core/masterdata.js';
 import { getWeaponLabel } from '../core/model.js';
 import { store } from '../store.js';
+import { byId } from './dom.js';
 
-export const canvas = document.getElementById('previewCanvas');
+export const canvas = byId('previewCanvas');
 export const ctx = canvas.getContext('2d');
 
 export function renderCanvas() {
   const stats = renderCanvasTo(ctx, store.state);
 
-  document.getElementById('headerSummaryBadge').textContent = `${stats.totalScore} / ${stats.maxTotal}`;
+  byId('headerSummaryBadge').textContent = `${stats.totalScore} / ${stats.maxTotal}`;
 
-  const desktopHint = document.getElementById('desktopStatsHint');
+  const desktopHint = byId('desktopStatsHint');
   const xText = store.state.scoringMode === 'rings' && stats.xCount > 0 ? ` • ${stats.xCount}× X` : '';
   desktopHint.textContent = `Ø ${formatGermanDecimal(stats.avgPerSeriesExact)} / Serie${xText}`;
 
-  document.getElementById('quickBarWeapon').textContent = getWeaponLabel(store.state) || 'Keine Waffe gewählt';
-  document.getElementById('quickBarMeta').textContent = [
+  byId('quickBarWeapon').textContent = getWeaponLabel(store.state) || 'Keine Waffe gewählt';
+  byId('quickBarMeta').textContent = [
     store.state.distance || '–',
     formatGermanDate(store.state.date),
     getSessionTypeLabel(store.state),
@@ -28,15 +29,15 @@ export function renderCanvas() {
   ].join(' • ');
 
   const profile = findProfileForState(store.scoringProfiles, store.state);
-  document.getElementById('quickScoringLabel').textContent = `${profile ? profile.name : describeScoring(store.state)} • ${describeFormat(store.state)}`;
+  byId('quickScoringLabel').textContent = `${profile ? profile.name : describeScoring(store.state)} • ${describeFormat(store.state)}`;
 
   renderCanvasMetaSummary();
 }
 
 export function renderCanvasMetaSummary() {
-  const box = document.getElementById('canvasMetaSummary');
-  const ammoEl = document.getElementById('metaSummaryAmmo');
-  const locEl = document.getElementById('metaSummaryLocation');
+  const box = byId('canvasMetaSummary');
+  const ammoEl = byId('metaSummaryAmmo');
+  const locEl = byId('metaSummaryLocation');
 
   const hasAmmo = Boolean((store.state.ammo || '').trim());
   const hasLoc = Boolean((store.state.location || '').trim());

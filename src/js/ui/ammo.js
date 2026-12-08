@@ -6,6 +6,7 @@ import { getAmmoForWeapon as selectAmmoForWeapon, sortAmmo } from '../core/maste
 import { store } from '../store.js';
 import { writeBackupToLinkedFile } from './backup.js';
 import { openConfirm, showToast } from './dialogs.js';
+import { byId } from './dom.js';
 import { markDirty } from './draft.js';
 import { renderDatalists } from './editor.js';
 import { createMasterRow, groupHeading } from './master/common.js';
@@ -78,7 +79,7 @@ export function renderAmmoPresetsUI() {
   const currentLower = (store.state.ammo || '').trim().toLowerCase();
   const total = store.customAmmo.length;
 
-  const select = document.getElementById('selectAmmoPreset');
+  const select = byId('selectAmmoPreset');
   select.innerHTML = '';
   const placeholder = document.createElement('option');
   placeholder.value = '';
@@ -117,7 +118,7 @@ export function renderAmmoPresetsUI() {
   }
   select.value = selectedId;
 
-  const infoEl = document.getElementById('ammoInfo');
+  const infoEl = byId('ammoInfo');
   const info = current && selectedId !== '__current__' ? [current.remark] : [];
   if (!total) info.push('Munition unter „Stammdaten“ anlegen – danach hier auswählen.');
   else if (filtered && !list.length) info.push(`Noch keine Munition im Kaliber ${weaponCaliber} – unter „Stammdaten“ anlegen.`);
@@ -125,7 +126,7 @@ export function renderAmmoPresetsUI() {
   infoEl.textContent = info.filter(Boolean).join(' ');
   infoEl.classList.toggle('hidden', !infoEl.textContent);
 
-  const warnEl = document.getElementById('ammoCaliberWarning');
+  const warnEl = byId('ammoCaliberWarning');
   const mismatch = Boolean(current && filtered && !list.some(a => a.id === current.id));
   warnEl.textContent = mismatch ? `⚠ Kaliber der Munition (${current.caliber}) passt nicht zur Waffe (${weaponCaliber}).` : '';
   warnEl.classList.toggle('hidden', !mismatch);
@@ -142,7 +143,7 @@ export function renderAmmoFormDatalists() {
   store.customWeapons.forEach(w => w.calibers.forEach(addCaliber));
   COMMON_CALIBERS.forEach(addCaliber);
 
-  const calDl = document.getElementById('caliberDatalist');
+  const calDl = byId('caliberDatalist');
   calDl.innerHTML = '';
   calibers.forEach(text => {
     const o = document.createElement('option'); o.value = text; calDl.appendChild(o);
@@ -153,7 +154,7 @@ export function renderAmmoFormDatalists() {
     const text = String(t || '').trim();
     if (text && !types.has(text.toLowerCase())) types.set(text.toLowerCase(), text);
   });
-  const typeDl = document.getElementById('bulletTypeDatalist');
+  const typeDl = byId('bulletTypeDatalist');
   typeDl.innerHTML = '';
   types.forEach(text => {
     const o = document.createElement('option'); o.value = text; typeDl.appendChild(o);
@@ -162,16 +163,16 @@ export function renderAmmoFormDatalists() {
 
 export function readAmmoForm() {
   return {
-    manufacturer: document.getElementById('ammoFormManufacturer').value,
-    caliber: document.getElementById('ammoFormCaliber').value,
-    bulletType: document.getElementById('ammoFormBulletType').value,
-    bulletWeight: document.getElementById('ammoFormWeight').value,
-    remark: document.getElementById('ammoFormRemark').value
+    manufacturer: byId('ammoFormManufacturer').value,
+    caliber: byId('ammoFormCaliber').value,
+    bulletType: byId('ammoFormBulletType').value,
+    bulletWeight: byId('ammoFormWeight').value,
+    remark: byId('ammoFormRemark').value
   };
 }
 
 export function setAmmoFormError(message) {
-  const el = document.getElementById('ammoFormError');
+  const el = byId('ammoFormError');
   el.textContent = message || '';
   el.classList.toggle('hidden', !message);
 }
@@ -185,11 +186,11 @@ export function updateAmmoFormPreview() {
     bulletType: d.bulletType.replace(/\s+/g, ' '),
     bulletWeight: weight || ''
   });
-  document.getElementById('ammoFormPreview').textContent = label || '–';
+  byId('ammoFormPreview').textContent = label || '–';
 }
 
 export function isAmmoFormOpen() {
-  return !document.getElementById('ammoForm').classList.contains('hidden');
+  return !byId('ammoForm').classList.contains('hidden');
 }
 
 export function openAmmoForm(editId = null) {
@@ -197,28 +198,28 @@ export function openAmmoForm(editId = null) {
   if (editId && !rec) return;
   store.ammoEditId = rec ? rec.id : null;
 
-  document.getElementById('ammoFormTitle').textContent = rec ? 'Munition bearbeiten' : 'Neue Munition anlegen';
-  document.getElementById('btnAmmoFormSave').textContent = rec ? 'Änderungen speichern' : 'Speichern';
-  document.getElementById('ammoFormManufacturer').value = rec ? rec.manufacturer : '';
-  document.getElementById('ammoFormCaliber').value = rec ? rec.caliber : '';
-  document.getElementById('ammoFormBulletType').value = rec ? rec.bulletType : '';
-  document.getElementById('ammoFormWeight').value = rec ? String(rec.bulletWeight || '').replace('.', ',') : '';
-  document.getElementById('ammoFormRemark').value = rec ? rec.remark : '';
+  byId('ammoFormTitle').textContent = rec ? 'Munition bearbeiten' : 'Neue Munition anlegen';
+  byId('btnAmmoFormSave').textContent = rec ? 'Änderungen speichern' : 'Speichern';
+  byId('ammoFormManufacturer').value = rec ? rec.manufacturer : '';
+  byId('ammoFormCaliber').value = rec ? rec.caliber : '';
+  byId('ammoFormBulletType').value = rec ? rec.bulletType : '';
+  byId('ammoFormWeight').value = rec ? String(rec.bulletWeight || '').replace('.', ',') : '';
+  byId('ammoFormRemark').value = rec ? rec.remark : '';
 
   renderAmmoFormDatalists();
   setAmmoFormError('');
   updateAmmoFormPreview();
 
-  const form = document.getElementById('ammoForm');
+  const form = byId('ammoForm');
   form.classList.remove('hidden');
   form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  document.getElementById('ammoFormManufacturer').focus({ preventScroll: true });
+  byId('ammoFormManufacturer').focus({ preventScroll: true });
 }
 
 export function closeAmmoForm() {
   store.ammoEditId = null;
   setAmmoFormError('');
-  document.getElementById('ammoForm').classList.add('hidden');
+  byId('ammoForm').classList.add('hidden');
 }
 
 export async function saveAmmoForm() {
@@ -280,7 +281,7 @@ export function confirmRemoveAmmo(id) {
 
 // Stammdaten: Liste aller Munitions-Datensätze, nach Kaliber gruppiert
 export function renderAmmoList() {
-  const wrap = document.getElementById('ammoList');
+  const wrap = byId('ammoList');
   wrap.innerHTML = '';
   const sorted = getSortedAmmo();
   if (!sorted.length) {
@@ -302,10 +303,10 @@ export function renderAmmoList() {
 }
 
 export function bindAmmoFormEvents() {
-  document.getElementById('btnNewAmmo').addEventListener('click', () => openAmmoForm());
-  document.getElementById('btnAmmoFormClose').addEventListener('click', closeAmmoForm);
-  document.getElementById('btnAmmoFormCancel').addEventListener('click', closeAmmoForm);
-  document.getElementById('btnAmmoFormSave').addEventListener('click', saveAmmoForm);
+  byId('btnNewAmmo').addEventListener('click', () => openAmmoForm());
+  byId('btnAmmoFormClose').addEventListener('click', closeAmmoForm);
+  byId('btnAmmoFormCancel').addEventListener('click', closeAmmoForm);
+  byId('btnAmmoFormSave').addEventListener('click', saveAmmoForm);
   document.querySelectorAll('.ammo-form-input').forEach(inp => {
     inp.addEventListener('input', () => { setAmmoFormError(''); updateAmmoFormPreview(); });
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveAmmoForm(); } });

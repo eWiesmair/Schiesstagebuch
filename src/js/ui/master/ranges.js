@@ -5,6 +5,7 @@ import {
 } from '../../core/ranges.js';
 import { store } from '../../store.js';
 import { openConfirm, showToast } from '../dialogs.js';
+import { byId } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
 import { createMasterRow, emptyHint, persist, setError } from './common.js';
@@ -19,14 +20,14 @@ const CHECK_TILE = 'flex items-center gap-2 px-2.5 py-2 rounded-xl border border
 
 // Länderliste, Distanz-Checkboxen und Wochentag-Zeilen einmalig aufbauen
 function buildRangeFormControls() {
-  const country = document.getElementById('rangeFormCountry');
+  const country = byId('rangeFormCountry');
   RANGE_COUNTRIES.forEach(c => {
     const o = document.createElement('option');
     o.value = c; o.textContent = c;
     country.appendChild(o);
   });
 
-  const dist = document.getElementById('rangeFormDistances');
+  const dist = byId('rangeFormDistances');
   RANGE_DISTANCE_OPTIONS.forEach(d => {
     const label = document.createElement('label');
     label.className = CHECK_TILE;
@@ -36,7 +37,7 @@ function buildRangeFormControls() {
     dist.appendChild(label);
   });
 
-  const hours = document.getElementById('rangeFormHours');
+  const hours = byId('rangeFormHours');
   WEEKDAYS.forEach(({ id, short, label: dayLabel }) => {
     const row = document.createElement('div');
     row.className = 'flex items-center gap-2';
@@ -145,7 +146,7 @@ function rangeDetails(r) {
 }
 
 export function renderRangeList() {
-  const wrap = document.getElementById('rangeList');
+  const wrap = byId('rangeList');
   wrap.innerHTML = '';
   if (!store.customRanges.length) {
     wrap.appendChild(emptyHint('Noch keine Schießstände. Über „+ Neuer Stand“ anlegen – in der Aktivität wählst du ihn dann nur noch aus.'));
@@ -163,13 +164,13 @@ export function renderRangeList() {
 export function openRangeForm(id = null) {
   const r = id ? store.customRanges.find(x => x.id === id) : null;
   store.rangeEditId = r ? r.id : null;
-  document.getElementById('rangeFormTitle').textContent = r ? 'Schießstand bearbeiten' : 'Neuer Schießstand';
+  byId('rangeFormTitle').textContent = r ? 'Schießstand bearbeiten' : 'Neuer Schießstand';
   Object.entries(RANGE_FIELDS).forEach(([key, elId]) => {
-    document.getElementById(elId).value = r ? r[key] || '' : '';
+    byId(elId).value = r ? r[key] || '' : '';
   });
-  document.getElementById('rangeFormCountry').value = r ? r.country : DEFAULT_RANGE_COUNTRY;
-  document.getElementById('rangeFormClosedOnHolidays').checked = Boolean(r && r.closedOnHolidays);
-  document.getElementById('rangeFormAppointmentOnly').checked = Boolean(r && r.appointmentOnly);
+  byId('rangeFormCountry').value = r ? r.country : DEFAULT_RANGE_COUNTRY;
+  byId('rangeFormClosedOnHolidays').checked = Boolean(r && r.closedOnHolidays);
+  byId('rangeFormAppointmentOnly').checked = Boolean(r && r.appointmentOnly);
   document.querySelectorAll('.range-dist-cb').forEach(cb => { cb.checked = Boolean(r && r.distances.includes(cb.value)); });
   document.querySelectorAll('#rangeFormHours [data-day]').forEach(row => {
     const d = r && r.openingHours[row.dataset.day];
@@ -179,24 +180,24 @@ export function openRangeForm(id = null) {
     syncDayRow(row);
   });
   setError('rangeFormError', '');
-  const form = document.getElementById('rangeForm');
+  const form = byId('rangeForm');
   form.classList.remove('hidden');
   form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  document.getElementById('rangeFormName').focus({ preventScroll: true });
+  byId('rangeFormName').focus({ preventScroll: true });
 }
 
 export function closeRangeForm() {
   store.rangeEditId = null;
-  document.getElementById('rangeForm').classList.add('hidden');
+  byId('rangeForm').classList.add('hidden');
 }
 
 export async function saveRangeForm() {
   const existing = store.rangeEditId ? store.customRanges.find(r => r.id === store.rangeEditId) : null;
   const raw = {
-    ...Object.fromEntries(Object.entries(RANGE_FIELDS).map(([key, elId]) => [key, document.getElementById(elId).value])),
-    country: document.getElementById('rangeFormCountry').value,
-    closedOnHolidays: document.getElementById('rangeFormClosedOnHolidays').checked,
-    appointmentOnly: document.getElementById('rangeFormAppointmentOnly').checked,
+    ...Object.fromEntries(Object.entries(RANGE_FIELDS).map(([key, elId]) => [key, byId(elId).value])),
+    country: byId('rangeFormCountry').value,
+    closedOnHolidays: byId('rangeFormClosedOnHolidays').checked,
+    appointmentOnly: byId('rangeFormAppointmentOnly').checked,
     distances: [...document.querySelectorAll('.range-dist-cb:checked')].map(cb => cb.value),
     openingHours: readRangeHours()
   };
@@ -246,9 +247,9 @@ function confirmRemoveRange(id) {
 
 export function bindRangeEvents() {
   buildRangeFormControls();
-  document.getElementById('btnNewRange').addEventListener('click', () => openRangeForm());
-  document.getElementById('btnRangeFormCancel').addEventListener('click', closeRangeForm);
-  document.getElementById('btnRangeFormSave').addEventListener('click', saveRangeForm);
+  byId('btnNewRange').addEventListener('click', () => openRangeForm());
+  byId('btnRangeFormCancel').addEventListener('click', closeRangeForm);
+  byId('btnRangeFormSave').addEventListener('click', saveRangeForm);
   document.querySelectorAll('.range-form-input').forEach(inp => inp.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); saveRangeForm(); }
   }));
