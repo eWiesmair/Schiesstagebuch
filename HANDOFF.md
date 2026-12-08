@@ -1,39 +1,37 @@
 # HANDOFF
-- **Datum:** 2026-12-08 | **Branch/Tag:** `main` = `a40d4fc` (PR #54 gemergt, deployt) | **Status:** `stabil`
+- **Datum:** 2026-12-08 | **Branch/Tag:** `ccr-6e6e1ad1-vbbjid` (PR gegen `main` = `7baef0d`) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Arten der Zielscheibe im Wertungsmodus** (neu, Feld `targetFace`, nur bei Icon „Zielscheibe“; Wild/IPSC: `''`):
-  - `precision` „Präzision 26×26“ (Spiegel 7–10, kleiner 10er, X = Innenzehner, Höchstwert 10) – Standard für alte Daten.
-  - `duel` „Duell 26×26“ (großer 10er = 1,25 Ringbreiten, Innenzehner, Höchstwert 10).
-  - `lp` „Luftpistole“ (Ringe bis 11 + weiße Mitte, Höchstwert 11, X heißt „Mitte“, zählt wie 11 und wird gezählt – vom Nutzer bestätigt).
-  - Stammdaten-Formular: Auswahl „Art der Zielscheibe“ (3 Buttons mit SVG, Hinweis Höchstwert/X); `describeProfile` nennt Art + Hinweis.
-  - Wählen des Modus im Setup übernimmt den Höchstwert nur bei Wechsel der Scheibenart (von Hand geänderter Höchstwert bleibt sonst); Treffer über dem neuen Höchstwert erst nach Rückfrage „Zielscheibe wechseln?“ entfernt.
-  - `findProfileForState` unterscheidet nach Art; Grafik: eigenes Kopf-Icon und Wasserzeichen je Art; „× MITTE“ statt „× X“ in Kennzahlen, Eintrag-Details („Mitte“), Vorschau.
-- Davor (stabil): Arten DryFire/Weiterbildung/Siegerehrung (PR #52/#53), Munition erweitert (PR #51), Stammdaten teilen (PR #50).
-- Verifiziert: Lint, 259 Unit-Tests, 76 E2E-Tests (Desktop + Pixel 7; 6 übersprungen wie bisher) lokal und CI grün; Screenshot Icons/Wasserzeichen der 3 Arten geprüft.
+- **Siegerehrung – Höchstwert der Gesamtwertung** (neu, Feld `awardMax`, optional, nur ohne IPSC):
+  - Setup: neben „Gesamtringe/-punkte“ Feld „von max. Ringe/Punkte (optional)“ (`#awardMaxField`, bei IPSC ausgeblendet).
+  - Anzeige „1124,5 / 1200 Ringe“ in Tagebuch, Eintrag, Nachweis; Grafik „1124,5 / 1200“ (Höchstwert als Suffix); CSV-Spalte `Maximum`.
+- **IPSC-Bewerb – Hit Factor von Hand** (neu, Feld `manualHitFactor`, optional, nur Art Bewerb + IPSC):
+  - Setup: Feld „Hit Factor von Hand (optional)“ (`#manualHitFactorWrap`); leer = berechnen.
+  - `computeStatistics` nimmt ihn statt Punkte/Zeit (`hitFactorManual: true`) → Grafik, Liste, Sortierung, Analyse, gespeicherte `summary`; auch ohne Treffer/Zeit.
+  - Treffer-Tab „(von Hand, im Setup)“, Eintrag-Details „(von Hand)“; ohne Treffer/Strafen keine Punkte-Angabe in Liste/Details.
+- Davor (stabil): Arten der Zielscheibe Präzision/Duell/LP (PR #54/#55), Arten DryFire/Weiterbildung/Siegerehrung (PR #52/#53).
+- Verifiziert: Lint, 262 Unit-Tests, 78 E2E-Tests (Desktop + Pixel 7; 6 übersprungen wie bisher) lokal grün; Screenshot Setup + Grafik der Siegerehrung geprüft.
 
 ## Relevante Dateien
-- `src/js/core/constants.js`: `TARGET_FACES` (label, hint, ringMax, xLabel, xShort), `TARGET_FACE_IDS`, `DEFAULT_TARGET_FACE`.
-- `src/js/core/scoring.js`: `normalizeTargetFace`, `getTargetFace`, `getXLabel`.
-- `src/js/core/masterdata.js`: `targetFace` in Profil + `profileKey`; `ringMaxForProfile(state, profile)` → `{ ringMax, lost }`; `applyProfileToState` setzt Art/Höchstwert.
-- `src/js/core/model.js`: `targetFace` in `cloneSessionToEditor`.
-- `src/js/core/canvas/icons.js`: `WATERMARK_FACES`/`drawRingFaceWatermark`, `ICON_FACES`/`drawFaceIcon`; `drawTargetIcon(…, targetFace)`.
-- UI: `ui/master/profiles.js`, `views/master.html` (`#profileFormFaceWrap`), `ui/editor.js` (Rückfrage), `ui/discipline.js` (`pickDiscipline` + `targetFace`), `ui/preview.js`, `core/entry.js`, `canvas/header.js`.
-- Tests: `tests/masterdata.test.js` (4 neue), `e2e/master.spec.js` (LP-Modus → Höchstwert 11).
+- `src/js/core/competition.js`: `normalizeCompetitionFields` (+ `awardMax`, `manualHitFactor`), `getAwardResultParts`, `formatAwardResult` (mit Höchstwert), `getManualHitFactor`.
+- `src/js/core/model.js`: `stripUnusedFields` leert `awardMax` (nicht Siegerehrung/IPSC) und `manualHitFactor` (nicht IPSC-Bewerb).
+- `src/js/core/stats.js`: Hit Factor von Hand geht der Berechnung vor.
+- `src/js/core/canvas/activity.js` (`drawAwardBox`), `core/entry.js`, `core/backup.js` (CSV).
+- UI: `views/editor.html`, `ui/discipline.js`, `ui/events.js`, `ui/hits.js` (`renderIpscScoreCard`).
+- Tests: `tests/competition.test.js`, `tests/stats.test.js`, `tests/backup.test.js`, `e2e/sessionTypes.spec.js` (neuer Test IPSC-Bewerb).
 
 ## Entscheidungen & verworfene Ansätze
-- Scheibenart als Unterart von `targetType: 'target'` statt neuer Icon-Typen (Wild/IPSC unverändert, keine Migration; fehlend → Präzision).
-- Höchstwert bleibt Feld der Aktivität (`ringMax`), Scheibenart gibt ihn nur beim Wechsel vor.
-- Mitte der LP-Scheibe = Token `X` (zählt 11, wird gezählt; vom Nutzer bestätigt); Tasten/Kacheln zeigen weiter „X“.
-- Bezeichnungen „Präzision/Duell 26×26“ aus Ringgeometrie der Nutzerfotos abgeleitet (10er = Ringbreite bzw. 1,25 Ringbreiten), vom Nutzer bestätigt.
-- Bisherige gelten: Felder `competitionName`/`competitionReport` für alle Arten; Analyse nur Training/Bewerb; E2E vor `reload` per `expect.poll` auf IndexedDB warten; `dist/` nicht committen; je Thema ein PR, Merge-Commit, kein Auto-Merge, Merge nur bei grüner CI; HANDOFF als letzter PR-Commit.
+- Hit Factor von Hand als optionales Überschreib-Feld statt eigenem Modus ohne Treffererfassung (deckt beides ab; Treffer bleiben erfassbar).
+- Eigenes Feld `manualHitFactor` statt Wiederverwendung von `awardResult` (das gehört zur Siegerehrung, Formatierung/Export getrennt).
+- Höchstwert ohne Prüfung „Ergebnis ≤ Höchstwert“ (frei eintragbar).
+- Bisherige gelten: Scheibenart als Unterart von `targetType: 'target'`; Höchstwert je Schuss = Feld `ringMax`; LP-Mitte = Token `X` (11); Analyse nur Training/Bewerb; E2E vor `reload` per `expect.poll` auf IndexedDB warten; `dist/` nicht committen; je Thema ein PR, Merge-Commit, kein Auto-Merge, Merge nur bei grüner CI; HANDOFF als letzter PR-Commit.
 
 ## Offene Punkte & bekannte Bugs
-- Scheibenarten-Icons auf echten Geräten unverifiziert.
-- Bearbeiten eines gerade genutzten Modus in den Stammdaten übernimmt neue Scheibenart/Höchstwert ohne Rückfrage (wie bisher beim Wertungsart-Wechsel).
-- Analyse-KPI „× Innenzehner (X)“ unterscheidet nicht nach Scheibenart; CSV-Spalte bleibt `Innenzehner_X`.
+- Hit Factor von Hand: Grafik-Kopf zeigt bei fehlenden Treffern Punkte 0 / Zeit „–“; Grafik kennzeichnet „von Hand“ nicht.
+- Normalisierung `normalizeAwardResult` liest „1.200“ als 1,2 (Punkt = Dezimaltrenner) – gilt für alle drei Felder.
+- Scheibenarten-Icons auf echten Geräten unverifiziert; Bearbeiten eines genutzten Modus übernimmt Scheibenart/Höchstwert ohne Rückfrage; Analyse-KPI „× Innenzehner (X)“ ohne Scheibenart.
 - Unverändert offen: Siegerehrung nicht mit Cup-Runden verknüpft; Federal-SV Art.-Nr. „7141“ prüfen; Import-Duplikate bei Munition unter anderem Namen; 2× „Speichern“ in Android-Chrome; abgelehnter Mehrfach-Download sperrt Tab; Escape schließt Schießstand-Formular nicht; Datumsfelder folgen Systemsprache; „Letzte 12 Monate“ meist 13 angebrochene Monate; E2E ohne Offline, Teilen-Menü, IPSC-Tastenfeld.
 
 ## Nächster Schritt
-- Nutzer: in Stammdaten je Scheibe einen Wertungsmodus anlegen (z. B. „LP 11 + Mitte“), Aktivität erfassen, Grafik prüfen.
-- Optionen: X-Taste bei LP als „Mitte“ beschriften; Analyse nach Scheibenart filtern; Siegerehrung mit Cup-Runden verknüpfen.
+- Nutzer: Siegerehrung mit Höchstwert und IPSC-Bewerb mit Hit Factor von Hand erfassen, Grafik prüfen.
+- Optionen: „1.200“ als Tausenderpunkt erkennen; Grafik-Kopf bei Hit Factor von Hand ohne Treffer anpassen; Siegerehrung mit Cup-Runden verknüpfen.
