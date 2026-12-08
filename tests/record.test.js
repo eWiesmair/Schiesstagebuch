@@ -3,7 +3,7 @@ import { sanitizeClubList, sanitizeShooter } from '../src/js/core/people.js';
 import {
   buildMonthStrip, buildRecordData, buildRecordHtml, buildRecordTitle, describeRecordFilter, filterRecordSessions,
   describeTypeBreakdown, listRecordLocations, resolveRecordPeriod, sanitizeRecordOptions, selectedRecordTypes,
-  summarizeRecentRecord, weaponCategory
+  countTermine, recordTerminKey, summarizeRecentRecord, weaponCategory
 } from '../src/js/core/record.js';
 
 const ses = (date, extra = {}) => ({
@@ -168,6 +168,38 @@ describe('Inhalt', () => {
     expect(html).toMatch(/Kampfrichterkurs<\/div><\/td>[\s\S]*?<td class="tn-r">120<\/td>/);
     // Laufende Nummer nur für gezählte Termine
     expect([...html.matchAll(/<td class="tn-r">(\d+|–)<\/td>\s*<td class="tn-nowrap">/g)].map(m => m[1])).toEqual(['1', '2', '3', '–', '–']);
+  });
+
+  it('mehrere Aktivitäten am selben Tag: Bewerb je Name, Training je Waffe', () => {
+    const sessions = [
+      ses('2026-05-02', { distance: '25m' }),
+      ses('2026-05-02', { distance: '50m', scoringMode: 'ipsc' }), // gleiche Waffe, andere Distanz/Disziplin
+      ses('2026-05-02', { weaponName: 'Büchse', weaponCaliber: '.308', weaponIcon: 'precision' }), // andere Waffe
+      ses('2026-05-02', { sessionType: 'competition', competitionName: 'Pokal' }),
+      ses('2026-05-02', { sessionType: 'competition', competitionName: ' pokal ', weaponName: 'Büchse', weaponCaliber: '' }), // gleicher Bewerb
+      ses('2026-05-02', { sessionType: 'competition', competitionName: 'Cup' }), // anderer Bewerb
+      ses('2026-05-02', { sessionType: 'dryfire' }), // andere Art
+      ses('2026-05-02', { sessionType: 'ceremony' }),
+      ses('2026-05-03', { distance: '50m' }) // anderer Tag
+    ];
+    expect(recordTerminKey(sessions[0])).toBe(recordTerminKey(sessions[1]));
+    expect(recordTerminKey(sessions[3])).toBe(recordTerminKey(sessions[4]));
+    expect(recordTerminKey(sessions[7])).toBeNull();
+    // ohne Waffenname: Waffenart entscheidet
+    expect(countTermine([ses('2026-05-02', { weaponName: '' }), ses('2026-05-02', { weaponName: '', weaponIcon: 'ar' })])).toBe(2);
+    expect(countTermine(sessions)).toBe(6);
+    expect(summarizeRecentRecord(sessions, '2026-12-08')).toMatchObject({ count: 6, activeMonths: 1 });
+
+    const data = buildRecordData(sessions, { from: '2026-05-01', to: '2026-05-31' });
+    expect(data.totals).toMatchObject({ count: 6, ceremonies: 1, byType: { training: 3, competition: 2, dryfire: 1, course: 0, ceremony: 1 } });
+    expect(data.months.map(m => m.count)).toEqual([6]);
+    expect(data.rows.map(r => r.nr)).toEqual([1, 1, 2, 3, 3, 4, 5, 0, 6]);
+    expect(data.weapons.map(w => [w.label, w.count])).toEqual([['Büchse', 1], ['Büchse · .308', 1], ['Sportpistole · .22lr', 5]]);
+
+    const html = buildRecordHtml(data, { showResults: true, showSignatureColumn: false }, {});
+    expect(html).toContain('Summe: 6 Termine (3 Training, 2 Bewerb, 1 DryFire) · zzgl. 1 Siegerehrung (nicht gezählt)');
+    expect([...html.matchAll(/<td class="tn-r( tn-repeat)?">(\d+|–)<\/td>\s*<td class="tn-nowrap">/g)].map(m => `${m[2]}${m[1] ? '*' : ''}`))
+      .toEqual(['1', '1*', '2', '3', '3*', '4', '5', '–', '6']);
   });
 
   it('Waffenart', () => {

@@ -120,8 +120,29 @@ export function filterRecordSessions(sessions, { from, to, types = null, locatio
     .sort(chronological);
 }
 
+const norm = (v) => String(v || '').trim().toLowerCase();
+
+/**
+ * Schlüssel des Termins, zu dem eine Aktivität zählt (null = zählt nicht, Siegerehrung).
+ * Mehrere Aktivitäten am selben Tag ergeben nur dann eigene Termine, wenn sich die Art ändert oder
+ * - beim Bewerb (und der Weiterbildung) der Name,
+ * - beim Training (und DryFire) die Waffe (ohne Waffenname: die Waffenart).
+ * Dieselbe Waffe mit anderer Distanz oder Disziplin ist kein eigenes Training.
+ */
+export function recordTerminKey(s) {
+  if (!isCountedSession(s)) return null;
+  const type = getSessionType(s);
+  const what = type === 'competition' || type === 'course'
+    ? norm(s.competitionName)
+    : (norm(s.weaponName) || `art:${s.weaponIcon || ''}`);
+  return `${s.date}|${type}|${what}`;
+}
+
+// Anzahl der Termine (verschiedene Termin-Schlüssel) in einer Liste von Aktivitäten
+export const countTermine = (sessions) => new Set(sessions.map(recordTerminKey).filter(Boolean)).size;
+
 // Kalendermonate des Zeitraums: [{ key: '2026-01', label: 'Jän', year: 2026, count }]
-// Gezählt werden nur Termine (keine Siegerehrungen).
+// Gezählt werden nur Termine (keine Siegerehrungen; mehrere Aktivitäten eines Termins einmal).
 export function buildMonthStrip(from, to, allSessions) {
   const sessions = allSessions.filter(isCountedSession);
   const out = [];
@@ -130,7 +151,7 @@ export function buildMonthStrip(from, to, allSessions) {
   const [ty, tm] = to.split('-').map(Number);
   while ((y < ty || (y === ty && m <= tm)) && out.length < 120) {
     const key = `${y}-${pad(m)}`;
-    out.push({ key, label: MONTHS[m - 1], year: y, count: sessions.filter(s => s.date.startsWith(key)).length });
+    out.push({ key, label: MONTHS[m - 1], year: y, count: countTermine(sessions.filter(s => s.date.startsWith(key))) });
     m += 1;
     if (m > 12) { m = 1; y += 1; }
   }
@@ -143,7 +164,7 @@ export function summarizeRecentRecord(sessions, todayIso) {
   const { from, to } = resolveRecordPeriod('12m', todayIso);
   const list = filterRecordSessions(sessions, { from, to }).filter(isCountedSession);
   const months = buildMonthStrip(from, to, list);
-  return { from, to, count: list.length, activeMonths: months.filter(m => m.count > 0).length, months: months.length };
+  return { from, to, count: countTermine(list), activeMonths: months.filter(m => m.count > 0).length, months: months.length };
 }
 
 // Kurz- oder Langwaffe aus der Waffenart der Aktivität
@@ -165,6 +186,7 @@ const ceremonyText = (n) => `${n} ${n === 1 ? 'Siegerehrung' : 'Siegerehrungen'}
  * Liefert Zeilen, Summen, Monatsübersicht und Übersicht je Waffe.
  */
 export function buildRecordData(sessions, { from, to }, { profiles = [], ranges = [] } = {}) {
+  const terminNr = new Map(); // Termin-Schlüssel -> laufende Nummer
   const rows = sessions.map(s => {
     const ed = cloneSessionToEditor(s);
     const type = getSessionType(ed);
@@ -173,12 +195,18 @@ export function buildRecordData(sessions, { from, to }, { profiles = [], ranges 
     const range = findRangeForState(ranges, ed);
     const profile = findProfileForState(profiles, ed);
     const scoring = profile ? profile.name : describeScoring(ed);
+    const key = recordTerminKey(ed);
+    const repeat = Boolean(key) && terminNr.has(key); // weitere Aktivität eines schon gezählten Termins
+    if (key && !repeat) terminNr.set(key, terminNr.size + 1);
     return {
       date: ed.date,
       weekday: WEEKDAYS[parseIso(ed.date).getDay()],
       type,
       typeLabel: cfg.label,
       counted: cfg.counted, // Siegerehrung: nicht als Termin gezählt
+      terminKey: key,
+      nr: key ? terminNr.get(key) : 0, // laufende Nummer des Termins (0 = Siegerehrung)
+      repeat,
       shooting: cfg.shooting,
       competition: isCompetition(ed),
       competitionName: getCompetitionName(ed),
@@ -202,27 +230,33 @@ export function buildRecordData(sessions, { from, to }, { profiles = [], ranges 
   });
   const counted = rows.filter(r => r.counted);
 
+  // Je Waffe: Termine (ein Termin mit mehreren Aktivitäten derselben Waffe einmal) und Schuss
   const weapons = new Map();
   counted.filter(r => SESSION_TYPES[r.type].weapon).forEach(r => {
     const key = (r.weaponLabel || '').toLowerCase();
-    const w = weapons.get(key) || { label: r.weaponLabel || 'Ohne Waffe', category: r.category, count: 0, shots: 0 };
-    w.count += 1;
+    const w = weapons.get(key) || { label: r.weaponLabel || 'Ohne Waffe', category: r.category, termine: new Set(), shots: 0 };
+    w.termine.add(r.terminKey);
     w.shots += r.shots;
     weapons.set(key, w);
   });
 
   const months = buildMonthStrip(from, to, sessions);
-  const byType = Object.fromEntries(SESSION_TYPE_IDS.map(id => [id, rows.filter(r => r.type === id).length]));
+  const termineOf = (list) => new Set(list.map(r => r.terminKey)).size;
+  // Gezählte Arten: Termine; Siegerehrung: Anzahl der Einträge
+  const byType = Object.fromEntries(SESSION_TYPE_IDS.map(id => {
+    const list = rows.filter(r => r.type === id);
+    return [id, SESSION_TYPES[id].counted ? termineOf(list) : list.length];
+  }));
   return {
     from,
     to,
     rows,
     months,
     // Alphanumerisch nach Waffenname (Zahlen natürlich: „P2“ vor „P10“); „Ohne Waffe“ zuletzt
-    weapons: [...weapons.values()].sort((a, b) => (a.label === 'Ohne Waffe') - (b.label === 'Ohne Waffe')
+    weapons: [...weapons.values()].map(({ termine, ...w }) => ({ ...w, count: termine.size })).sort((a, b) => (a.label === 'Ohne Waffe') - (b.label === 'Ohne Waffe')
       || a.label.localeCompare(b.label, 'de', { numeric: true, sensitivity: 'base' })),
     totals: {
-      count: counted.length, // Termine (ohne Siegerehrungen)
+      count: termineOf(counted), // Termine (ohne Siegerehrungen)
       byType,
       ceremonies: rows.length - counted.length,
       shots: rows.reduce((acc, r) => acc + r.shots, 0),
@@ -299,13 +333,13 @@ function listTable(data, opts) {
     opts.showResults ? '<th>Ergebnis</th>' : '',
     opts.showSignatureColumn ? '<th class="tn-sign">Bestätigung Standaufsicht</th>' : ''
   ].join('');
-  // Laufende Nummer nur für gezählte Termine (Siegerehrung ohne Nummer)
-  let nr = 0;
+  // Laufende Nummer je Termin (Siegerehrung ohne Nummer); weitere Aktivitäten desselben Termins
+  // tragen dessen Nummer gedämpft
   const body = data.rows.map(r => {
     const label = r.type === 'competition' || r.type === 'ceremony' ? `<b>${e(r.typeLabel)}</b>` : e(r.typeLabel);
     const sub = r.competitionName ? `<div class="tn-sub">${e(r.competitionName)}</div>` : '';
     return `<tr>
-    <td class="tn-r">${r.counted ? ++nr : '–'}</td>
+    <td class="tn-r${r.repeat ? ' tn-repeat' : ''}">${r.nr || '–'}</td>
     <td class="tn-nowrap">${r.weekday} ${formatShortDate(r.date)}</td>
     <td>${label}${sub}</td>
     <td>${r.location ? e(r.location) : '–'}${r.locationPlace ? `<div class="tn-sub">${e(r.locationPlace)}</div>` : ''}</td>
@@ -363,7 +397,6 @@ export function buildRecordHtml(data, opts, { shooter = null, clubs = [], create
     ${weaponBlock(data)}
     ${listTable(data, opts)}
     ${confirmBlocks(opts, clubs)}
-    ${opts.showResults ? '<p class="tn-note">Ergebnisse dienen nur der Information.</p>' : ''}
   </div>`;
 }
 
