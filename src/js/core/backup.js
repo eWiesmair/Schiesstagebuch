@@ -9,11 +9,14 @@ import { computeStatistics, getCurrentRounds } from './stats.js';
 
 export const BACKUP_SCHEMA_VERSION = 1;
 
-export function buildBackupObject({ customWeapons, customAmmo, scoringProfiles = [], customRanges = [], shooter = null, clubs = [], authorityLog = [], sessions }, now = new Date()) {
+export function buildBackupObject({ customWeapons, customAmmo, scoringProfiles = [], customRanges = [], shooter = null, clubs = [], authorityLog = [], sessions, buildInfo = null }, now = new Date()) {
   return {
     app: 'SchiessTagebuch',
     schemaVersion: BACKUP_SCHEMA_VERSION,
     sessionSchemaVersion: SESSION_SCHEMA_VERSION,
+    // Mit welcher App-Version erstellt (hilft bei Import-Problemen); fehlt bei älteren Backups
+    appVersion: (buildInfo && buildInfo.version) || null,
+    appBuildDate: (buildInfo && buildInfo.date) || null,
     exportedAt: now.toISOString(),
     customWeapons,
     customAmmo,

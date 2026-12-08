@@ -28,6 +28,10 @@ export function bindEvents() {
     ['homeTileBackup', 'backup']
   ].forEach(([id, view]) => byId(id).addEventListener('click', () => switchView(view)));
   byId('homeTileEditor').addEventListener('click', openCaptureFromHome);
+  byId('homeAboutLink').addEventListener('click', () => {
+    switchView('backup');
+    byId('aboutCard').scrollIntoView({ block: 'start' });
+  });
   byId('btnHeaderNewSession').addEventListener('click', startNewSession);
   byId('btnLogbookNewSession').addEventListener('click', startNewSession);
 

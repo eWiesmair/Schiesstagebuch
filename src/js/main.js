@@ -12,6 +12,7 @@ import { sanitizeRangeList } from './core/ranges.js';
 import { sanitizeRecordOptions } from './core/record.js';
 import { linkSessionRefs } from './core/refs.js';
 import { store } from './store.js';
+import { bindAboutEvents, initAppInfo } from './ui/about.js';
 import { showToast } from './ui/dialogs.js';
 import { loadDraftFromLocal } from './ui/draft.js';
 import { renderAllEditorUI, renderTabsUI, switchView } from './ui/editor.js';
@@ -25,6 +26,8 @@ import { bindStorageEvents, renderBackupReminder, requestPersistentStorage } fro
 import { refreshSessionsFromDb } from './ui/sessions.js';
 
 export async function init() {
+  initAppInfo();
+  bindAboutEvents();
   bindEvents();
   bindStorageEvents();
   bindMasterEvents();
