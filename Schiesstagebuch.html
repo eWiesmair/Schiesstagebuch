@@ -1138,7 +1138,7 @@
         </div>
       </div>
       <p id="pngHint" class="text-[11px] text-slate-500">„Speichern“ legt die PNG im Download-Ordner ab (Android: Dateien › Downloads, iPhone: Dateien-App › Downloads, PC: Downloads). „Ansehen“ zeigt das Bild groß – lange drücken → „Bild herunterladen“, kopieren oder teilen.</p>
-      <p class="text-[10px] text-slate-600 text-right">App-Version d910c3dee3be</p>
+      <p class="text-[10px] text-slate-600 text-right">App-Version aa63829ecbfa</p>
     </div>
   </div>
 
@@ -3684,34 +3684,14 @@
     renderSessionStatusUI();
   }
 
-  // src/js/ui/master.js
-  var WEAPON_ICON_PATHS = {
-    pistol: ["0 0 120 70", "M10 14h84c4 0 7 2 8 5l3 3h-5v5l-4 3v5l8 27c1 3-1 5-4 5H80c-3 0-5-2-6-5l-7-22H48l-3 7c-1 2-3 3-5 3H30c-3 0-5-2-5-5v-8H14l-4-4V14zm26 19v10h11l3-10H36z"],
-    ar: ["0 0 175 70", "M4 26h14v-3h4v3h38v-4h50v-6h14v6h10l34 2v22h-6l-8-11h-26v6l5 16h-10l-7-14h-12l-5 20H88l4-20H64v-4H22v3h-4v-3H4v-7z"],
-    precision: ["0 0 185 70", "M4 27h12v-2h58v-4h4v-8H68v-4h18v-2h24v2h18v4h-10v8h12v4l46 2v22h-8l-8-10h-22l-5 15h-10l3-15h-12v10H92V37H38l-6 13h-6l6-13H16v-2H4v-8z"]
-  };
+  // src/js/ui/master/common.js
   var CHOICE_BASE = "p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95";
   var CHOICE_ON = "bg-gold-500/15 border-gold-400 text-gold-300";
   var CHOICE_OFF = "bg-tactical-900 border-white/10 text-slate-300 hover:bg-tactical-800";
-  var weaponFormType = "pistol";
-  var weaponFormCalibers = [];
-  var profileFormMode = "rings";
-  var profileFormTarget = "target";
   function setError(id, message) {
     const el = document.getElementById(id);
     el.textContent = message || "";
     el.classList.toggle("hidden", !message);
-  }
-  function weaponIconSvg(icon) {
-    const [viewBox, d] = WEAPON_ICON_PATHS[icon] || WEAPON_ICON_PATHS.pistol;
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", viewBox);
-    svg.setAttribute("class", "w-10 h-6 text-gold-400 shrink-0");
-    svg.setAttribute("fill", "currentColor");
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", d);
-    svg.appendChild(path);
-    return svg;
   }
   function createMasterRow({ icon, title, subtitle, details, onEdit, onRemove, removeTitle }) {
     const row = document.createElement("div");
@@ -3766,118 +3746,107 @@
       showToast("Konnte nicht dauerhaft gespeichert werden.");
     }
   }
-  function renderWeaponTypeButtons() {
-    document.querySelectorAll(".weapon-type-btn").forEach((btn) => {
-      btn.className = `weapon-type-btn ${CHOICE_BASE} ${btn.dataset.weaponType === weaponFormType ? CHOICE_ON : CHOICE_OFF}`;
+
+  // src/js/ui/master/profiles.js
+  var profileFormMode = "rings";
+  var profileFormTarget = "target";
+  function renderProfileFormButtons() {
+    document.querySelectorAll(".profile-mode-btn").forEach((btn) => {
+      btn.className = `profile-mode-btn ${CHOICE_BASE} ${btn.dataset.profileMode === profileFormMode ? CHOICE_ON : CHOICE_OFF}`;
     });
+    document.querySelectorAll(".profile-target-btn").forEach((btn) => {
+      btn.className = `profile-target-btn ${CHOICE_BASE} ${btn.dataset.targetType === profileFormTarget ? CHOICE_ON : CHOICE_OFF}`;
+    });
+    document.getElementById("profileFormShowXWrap").classList.toggle("hidden", profileFormMode !== "rings");
   }
-  function renderWeaponCaliberChips() {
-    const wrap = document.getElementById("weaponFormCaliberChips");
+  function renderProfileList() {
+    const wrap = document.getElementById("profileList");
     wrap.innerHTML = "";
-    weaponFormCalibers.forEach((c, i) => {
-      const chip = document.createElement("span");
-      chip.className = "inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-lg bg-gold-500/15 border border-gold-500/35 text-xs font-semibold text-gold-300";
-      chip.textContent = c;
-      const x = document.createElement("button");
-      x.type = "button";
-      x.className = "px-1.5 rounded-md text-gold-300 hover:text-red-300 hover:bg-red-500/15";
-      x.textContent = "✕";
-      x.setAttribute("aria-label", `Kaliber ${c} entfernen`);
-      x.addEventListener("click", () => {
-        weaponFormCalibers.splice(i, 1);
-        renderWeaponCaliberChips();
-      });
-      chip.appendChild(x);
-      wrap.appendChild(chip);
-    });
-    wrap.classList.toggle("hidden", !weaponFormCalibers.length);
+    const current = findProfileForState(store.scoringProfiles, store.state);
+    store.scoringProfiles.forEach((p) => wrap.appendChild(createMasterRow({
+      title: p.name + (current && current.id === p.id ? "  ✓" : ""),
+      subtitle: describeProfile(p),
+      onEdit: () => openProfileForm(p.id),
+      onRemove: store.scoringProfiles.length > 1 ? () => confirmRemoveProfile(p.id) : null
+    })));
   }
-  function addWeaponFormCaliber() {
-    const input = document.getElementById("weaponFormCaliber");
-    const next = sanitizeCalibers([...weaponFormCalibers, input.value]);
-    const added = next.length > weaponFormCalibers.length;
-    weaponFormCalibers = next;
-    input.value = "";
-    renderWeaponCaliberChips();
-    return added;
+  function openProfileForm(id = null) {
+    const p = id ? store.scoringProfiles.find((x) => x.id === id) : null;
+    store.profileEditId = p ? p.id : null;
+    profileFormMode = p ? p.mode === "ipsc" ? `ipsc-${p.ipscFactor}` : "rings" : "rings";
+    profileFormTarget = p ? p.targetType : "target";
+    document.getElementById("profileFormTitle").textContent = p ? "Wertungsmodus bearbeiten" : "Neuer Wertungsmodus";
+    document.getElementById("profileFormName").value = p ? p.name : "";
+    document.getElementById("profileFormSort").checked = p ? p.sortRoundHitsDesc : true;
+    document.getElementById("profileFormShowX").checked = p ? p.showXCount : true;
+    setError("profileFormError", "");
+    renderProfileFormButtons();
+    document.getElementById("profileForm").classList.remove("hidden");
+    document.getElementById("profileFormName").focus({ preventScroll: true });
   }
-  function renderWeaponList() {
-    const wrap = document.getElementById("weaponList");
-    wrap.innerHTML = "";
-    if (!store.customWeapons.length) {
-      wrap.appendChild(emptyHint("Noch keine Waffen. Über „+ Neue Waffe“ anlegen – in der Aktivität wählst du sie dann nur noch aus."));
-      return;
-    }
-    groupWeaponsByType(store.customWeapons).forEach((g) => {
-      wrap.appendChild(groupHeading(g.label));
-      g.items.forEach((w) => wrap.appendChild(createMasterRow({
-        icon: weaponIconSvg(w.icon),
-        title: w.name,
-        subtitle: w.calibers.join(" · "),
-        onEdit: () => openWeaponForm(w.id),
-        onRemove: () => confirmRemoveWeapon(w.id)
-      })));
-    });
+  function closeProfileForm() {
+    store.profileEditId = null;
+    document.getElementById("profileForm").classList.add("hidden");
   }
-  function openWeaponForm(id = null) {
-    const w = id ? store.customWeapons.find((x) => x.id === id) : null;
-    store.weaponEditId = w ? w.id : null;
-    weaponFormType = w ? w.icon : "pistol";
-    document.getElementById("weaponFormTitle").textContent = w ? "Waffe bearbeiten" : "Neue Waffe";
-    document.getElementById("weaponFormName").value = w ? w.name : "";
-    weaponFormCalibers = w ? [...w.calibers] : [];
-    document.getElementById("weaponFormCaliber").value = "";
-    renderWeaponCaliberChips();
-    setError("weaponFormError", "");
-    renderWeaponTypeButtons();
-    document.getElementById("weaponForm").classList.remove("hidden");
-    document.getElementById("weaponFormName").focus({ preventScroll: true });
-  }
-  function closeWeaponForm() {
-    store.weaponEditId = null;
-    document.getElementById("weaponForm").classList.add("hidden");
-  }
-  async function saveWeaponForm() {
-    const existing = store.weaponEditId ? store.customWeapons.find((w) => w.id === store.weaponEditId) : null;
-    addWeaponFormCaliber();
-    const rec = sanitizeWeapon({
+  async function saveProfileForm() {
+    const existing = store.profileEditId ? store.scoringProfiles.find((p) => p.id === store.profileEditId) : null;
+    const isIpsc2 = profileFormMode !== "rings";
+    const rec = sanitizeScoringProfile({
       id: existing ? existing.id : void 0,
-      name: document.getElementById("weaponFormName").value,
-      calibers: weaponFormCalibers,
-      icon: weaponFormType
+      name: document.getElementById("profileFormName").value,
+      mode: isIpsc2 ? "ipsc" : "rings",
+      ipscFactor: profileFormMode === "ipsc-major" ? "major" : "minor",
+      targetType: profileFormTarget,
+      sortRoundHitsDesc: document.getElementById("profileFormSort").checked,
+      showXCount: !isIpsc2 && document.getElementById("profileFormShowX").checked
     });
-    if (!rec) return setError("weaponFormError", "Bitte einen Namen angeben.");
-    if (store.customWeapons.some((w) => w.id !== rec.id && w.name.toLowerCase() === rec.name.toLowerCase())) {
-      return setError("weaponFormError", `„${rec.name}“ ist bereits vorhanden.`);
+    if (!rec) return setError("profileFormError", "Bitte einen Namen angeben.");
+    if (store.scoringProfiles.some((p) => p.id !== rec.id && p.name.toLowerCase() === rec.name.toLowerCase())) {
+      return setError("profileFormError", `„${rec.name}“ ist bereits vorhanden.`);
     }
-    if (existing) {
-      if ((store.state.weaponName || "").trim().toLowerCase() === existing.name.toLowerCase()) {
-        applyWeaponToState(store.state, rec);
-        markDirty();
-      }
-      store.customWeapons = store.customWeapons.map((w) => w.id === rec.id ? rec : w);
-    } else {
-      store.customWeapons.push(rec);
+    const usedNow = existing && findProfileForState(store.scoringProfiles, store.state)?.id === existing.id;
+    store.scoringProfiles = existing ? store.scoringProfiles.map((p) => p.id === rec.id ? rec : p) : [...store.scoringProfiles, rec];
+    if (usedNow) {
+      applyProfileToState(store.state, rec);
+      markDirty();
     }
-    store.customWeapons = sanitizeWeaponList(store.customWeapons);
-    closeWeaponForm();
-    renderWeaponList();
+    closeProfileForm();
+    renderProfileList();
     renderAllEditorUI();
-    showToast(existing ? "Waffe aktualisiert" : `${rec.name} angelegt`);
-    await persist("customWeapons", store.customWeapons);
+    showToast(existing ? "Wertungsmodus aktualisiert" : `${rec.name} angelegt`);
+    await persist("scoringProfiles", store.scoringProfiles);
   }
-  function confirmRemoveWeapon(id) {
-    const w = store.customWeapons.find((x) => x.id === id);
-    if (!w) return;
-    openConfirm("Waffe löschen?", `„${w.name}“ aus den Stammdaten löschen? Gespeicherte Aktivitäten behalten ihre Angaben.`, async () => {
-      store.customWeapons = store.customWeapons.filter((x) => x.id !== id);
-      if (store.weaponEditId === id) closeWeaponForm();
-      renderWeaponList();
+  function confirmRemoveProfile(id) {
+    const p = store.scoringProfiles.find((x) => x.id === id);
+    if (!p || store.scoringProfiles.length <= 1) return;
+    openConfirm("Wertungsmodus löschen?", `„${p.name}“ löschen? Gespeicherte Aktivitäten behalten ihre Wertung.`, async () => {
+      store.scoringProfiles = store.scoringProfiles.filter((x) => x.id !== id);
+      if (store.profileEditId === id) closeProfileForm();
+      renderProfileList();
       renderAllEditorUI();
-      showToast("Waffe gelöscht");
-      await persist("customWeapons", store.customWeapons);
+      showToast("Wertungsmodus gelöscht");
+      await persist("scoringProfiles", store.scoringProfiles);
     });
   }
+  function bindProfileEvents() {
+    document.getElementById("btnNewProfile").addEventListener("click", () => openProfileForm());
+    document.getElementById("btnProfileFormCancel").addEventListener("click", closeProfileForm);
+    document.getElementById("btnProfileFormSave").addEventListener("click", saveProfileForm);
+    document.querySelectorAll(".profile-mode-btn").forEach((btn) => btn.addEventListener("click", () => {
+      const wasIpsc = profileFormMode !== "rings";
+      profileFormMode = btn.dataset.profileMode;
+      const isIpsc2 = profileFormMode !== "rings";
+      if (isIpsc2 && !wasIpsc && profileFormTarget === "target") profileFormTarget = "ipsc";
+      if (!isIpsc2 && wasIpsc && profileFormTarget === "ipsc") profileFormTarget = "target";
+      renderProfileFormButtons();
+    }));
+    document.querySelectorAll(".profile-target-btn").forEach((btn) => btn.addEventListener("click", () => {
+      profileFormTarget = btn.dataset.targetType;
+      renderProfileFormButtons();
+    }));
+  }
+
+  // src/js/ui/master/ranges.js
   var RANGE_FIELDS = {
     name: "rangeFormName",
     street: "rangeFormStreet",
@@ -4107,98 +4076,151 @@
       await persist("customRanges", store.customRanges);
     });
   }
-  function renderProfileFormButtons() {
-    document.querySelectorAll(".profile-mode-btn").forEach((btn) => {
-      btn.className = `profile-mode-btn ${CHOICE_BASE} ${btn.dataset.profileMode === profileFormMode ? CHOICE_ON : CHOICE_OFF}`;
-    });
-    document.querySelectorAll(".profile-target-btn").forEach((btn) => {
-      btn.className = `profile-target-btn ${CHOICE_BASE} ${btn.dataset.targetType === profileFormTarget ? CHOICE_ON : CHOICE_OFF}`;
-    });
-    document.getElementById("profileFormShowXWrap").classList.toggle("hidden", profileFormMode !== "rings");
+  function bindRangeEvents() {
+    buildRangeFormControls();
+    document.getElementById("btnNewRange").addEventListener("click", () => openRangeForm());
+    document.getElementById("btnRangeFormCancel").addEventListener("click", closeRangeForm);
+    document.getElementById("btnRangeFormSave").addEventListener("click", saveRangeForm);
+    document.querySelectorAll(".range-form-input").forEach((inp) => inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        saveRangeForm();
+      }
+    }));
   }
-  function renderProfileList() {
-    const wrap = document.getElementById("profileList");
+
+  // src/js/ui/master/weapons.js
+  var WEAPON_ICON_PATHS = {
+    pistol: ["0 0 120 70", "M10 14h84c4 0 7 2 8 5l3 3h-5v5l-4 3v5l8 27c1 3-1 5-4 5H80c-3 0-5-2-6-5l-7-22H48l-3 7c-1 2-3 3-5 3H30c-3 0-5-2-5-5v-8H14l-4-4V14zm26 19v10h11l3-10H36z"],
+    ar: ["0 0 175 70", "M4 26h14v-3h4v3h38v-4h50v-6h14v6h10l34 2v22h-6l-8-11h-26v6l5 16h-10l-7-14h-12l-5 20H88l4-20H64v-4H22v3h-4v-3H4v-7z"],
+    precision: ["0 0 185 70", "M4 27h12v-2h58v-4h4v-8H68v-4h18v-2h24v2h18v4h-10v8h12v4l46 2v22h-8l-8-10h-22l-5 15h-10l3-15h-12v10H92V37H38l-6 13h-6l6-13H16v-2H4v-8z"]
+  };
+  var weaponFormType = "pistol";
+  var weaponFormCalibers = [];
+  function weaponIconSvg(icon) {
+    const [viewBox, d] = WEAPON_ICON_PATHS[icon] || WEAPON_ICON_PATHS.pistol;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", viewBox);
+    svg.setAttribute("class", "w-10 h-6 text-gold-400 shrink-0");
+    svg.setAttribute("fill", "currentColor");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", d);
+    svg.appendChild(path);
+    return svg;
+  }
+  function renderWeaponTypeButtons() {
+    document.querySelectorAll(".weapon-type-btn").forEach((btn) => {
+      btn.className = `weapon-type-btn ${CHOICE_BASE} ${btn.dataset.weaponType === weaponFormType ? CHOICE_ON : CHOICE_OFF}`;
+    });
+  }
+  function renderWeaponCaliberChips() {
+    const wrap = document.getElementById("weaponFormCaliberChips");
     wrap.innerHTML = "";
-    const current = findProfileForState(store.scoringProfiles, store.state);
-    store.scoringProfiles.forEach((p) => wrap.appendChild(createMasterRow({
-      title: p.name + (current && current.id === p.id ? "  ✓" : ""),
-      subtitle: describeProfile(p),
-      onEdit: () => openProfileForm(p.id),
-      onRemove: store.scoringProfiles.length > 1 ? () => confirmRemoveProfile(p.id) : null
-    })));
+    weaponFormCalibers.forEach((c, i) => {
+      const chip = document.createElement("span");
+      chip.className = "inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-lg bg-gold-500/15 border border-gold-500/35 text-xs font-semibold text-gold-300";
+      chip.textContent = c;
+      const x = document.createElement("button");
+      x.type = "button";
+      x.className = "px-1.5 rounded-md text-gold-300 hover:text-red-300 hover:bg-red-500/15";
+      x.textContent = "✕";
+      x.setAttribute("aria-label", `Kaliber ${c} entfernen`);
+      x.addEventListener("click", () => {
+        weaponFormCalibers.splice(i, 1);
+        renderWeaponCaliberChips();
+      });
+      chip.appendChild(x);
+      wrap.appendChild(chip);
+    });
+    wrap.classList.toggle("hidden", !weaponFormCalibers.length);
   }
-  function openProfileForm(id = null) {
-    const p = id ? store.scoringProfiles.find((x) => x.id === id) : null;
-    store.profileEditId = p ? p.id : null;
-    profileFormMode = p ? p.mode === "ipsc" ? `ipsc-${p.ipscFactor}` : "rings" : "rings";
-    profileFormTarget = p ? p.targetType : "target";
-    document.getElementById("profileFormTitle").textContent = p ? "Wertungsmodus bearbeiten" : "Neuer Wertungsmodus";
-    document.getElementById("profileFormName").value = p ? p.name : "";
-    document.getElementById("profileFormSort").checked = p ? p.sortRoundHitsDesc : true;
-    document.getElementById("profileFormShowX").checked = p ? p.showXCount : true;
-    setError("profileFormError", "");
-    renderProfileFormButtons();
-    document.getElementById("profileForm").classList.remove("hidden");
-    document.getElementById("profileFormName").focus({ preventScroll: true });
+  function addWeaponFormCaliber() {
+    const input = document.getElementById("weaponFormCaliber");
+    const next = sanitizeCalibers([...weaponFormCalibers, input.value]);
+    const added = next.length > weaponFormCalibers.length;
+    weaponFormCalibers = next;
+    input.value = "";
+    renderWeaponCaliberChips();
+    return added;
   }
-  function closeProfileForm() {
-    store.profileEditId = null;
-    document.getElementById("profileForm").classList.add("hidden");
+  function renderWeaponList() {
+    const wrap = document.getElementById("weaponList");
+    wrap.innerHTML = "";
+    if (!store.customWeapons.length) {
+      wrap.appendChild(emptyHint("Noch keine Waffen. Über „+ Neue Waffe“ anlegen – in der Aktivität wählst du sie dann nur noch aus."));
+      return;
+    }
+    groupWeaponsByType(store.customWeapons).forEach((g) => {
+      wrap.appendChild(groupHeading(g.label));
+      g.items.forEach((w) => wrap.appendChild(createMasterRow({
+        icon: weaponIconSvg(w.icon),
+        title: w.name,
+        subtitle: w.calibers.join(" · "),
+        onEdit: () => openWeaponForm(w.id),
+        onRemove: () => confirmRemoveWeapon(w.id)
+      })));
+    });
   }
-  async function saveProfileForm() {
-    const existing = store.profileEditId ? store.scoringProfiles.find((p) => p.id === store.profileEditId) : null;
-    const isIpsc2 = profileFormMode !== "rings";
-    const rec = sanitizeScoringProfile({
+  function openWeaponForm(id = null) {
+    const w = id ? store.customWeapons.find((x) => x.id === id) : null;
+    store.weaponEditId = w ? w.id : null;
+    weaponFormType = w ? w.icon : "pistol";
+    document.getElementById("weaponFormTitle").textContent = w ? "Waffe bearbeiten" : "Neue Waffe";
+    document.getElementById("weaponFormName").value = w ? w.name : "";
+    weaponFormCalibers = w ? [...w.calibers] : [];
+    document.getElementById("weaponFormCaliber").value = "";
+    renderWeaponCaliberChips();
+    setError("weaponFormError", "");
+    renderWeaponTypeButtons();
+    document.getElementById("weaponForm").classList.remove("hidden");
+    document.getElementById("weaponFormName").focus({ preventScroll: true });
+  }
+  function closeWeaponForm() {
+    store.weaponEditId = null;
+    document.getElementById("weaponForm").classList.add("hidden");
+  }
+  async function saveWeaponForm() {
+    const existing = store.weaponEditId ? store.customWeapons.find((w) => w.id === store.weaponEditId) : null;
+    addWeaponFormCaliber();
+    const rec = sanitizeWeapon({
       id: existing ? existing.id : void 0,
-      name: document.getElementById("profileFormName").value,
-      mode: isIpsc2 ? "ipsc" : "rings",
-      ipscFactor: profileFormMode === "ipsc-major" ? "major" : "minor",
-      targetType: profileFormTarget,
-      sortRoundHitsDesc: document.getElementById("profileFormSort").checked,
-      showXCount: !isIpsc2 && document.getElementById("profileFormShowX").checked
+      name: document.getElementById("weaponFormName").value,
+      calibers: weaponFormCalibers,
+      icon: weaponFormType
     });
-    if (!rec) return setError("profileFormError", "Bitte einen Namen angeben.");
-    if (store.scoringProfiles.some((p) => p.id !== rec.id && p.name.toLowerCase() === rec.name.toLowerCase())) {
-      return setError("profileFormError", `„${rec.name}“ ist bereits vorhanden.`);
+    if (!rec) return setError("weaponFormError", "Bitte einen Namen angeben.");
+    if (store.customWeapons.some((w) => w.id !== rec.id && w.name.toLowerCase() === rec.name.toLowerCase())) {
+      return setError("weaponFormError", `„${rec.name}“ ist bereits vorhanden.`);
     }
-    const usedNow = existing && findProfileForState(store.scoringProfiles, store.state)?.id === existing.id;
-    store.scoringProfiles = existing ? store.scoringProfiles.map((p) => p.id === rec.id ? rec : p) : [...store.scoringProfiles, rec];
-    if (usedNow) {
-      applyProfileToState(store.state, rec);
-      markDirty();
+    if (existing) {
+      if ((store.state.weaponName || "").trim().toLowerCase() === existing.name.toLowerCase()) {
+        applyWeaponToState(store.state, rec);
+        markDirty();
+      }
+      store.customWeapons = store.customWeapons.map((w) => w.id === rec.id ? rec : w);
+    } else {
+      store.customWeapons.push(rec);
     }
-    closeProfileForm();
-    renderProfileList();
-    renderAllEditorUI();
-    showToast(existing ? "Wertungsmodus aktualisiert" : `${rec.name} angelegt`);
-    await persist("scoringProfiles", store.scoringProfiles);
-  }
-  function confirmRemoveProfile(id) {
-    const p = store.scoringProfiles.find((x) => x.id === id);
-    if (!p || store.scoringProfiles.length <= 1) return;
-    openConfirm("Wertungsmodus löschen?", `„${p.name}“ löschen? Gespeicherte Aktivitäten behalten ihre Wertung.`, async () => {
-      store.scoringProfiles = store.scoringProfiles.filter((x) => x.id !== id);
-      if (store.profileEditId === id) closeProfileForm();
-      renderProfileList();
-      renderAllEditorUI();
-      showToast("Wertungsmodus gelöscht");
-      await persist("scoringProfiles", store.scoringProfiles);
-    });
-  }
-  function renderMasterView() {
+    store.customWeapons = sanitizeWeaponList(store.customWeapons);
+    closeWeaponForm();
     renderWeaponList();
-    renderAmmoList();
-    renderRangeList();
-    renderProfileList();
-    renderAmmoFormDatalists();
+    renderAllEditorUI();
+    showToast(existing ? "Waffe aktualisiert" : `${rec.name} angelegt`);
+    await persist("customWeapons", store.customWeapons);
   }
-  function gotoMaster(section) {
-    switchView("master");
-    const id = { weapons: "masterWeapons", ammo: "masterAmmo", ranges: "masterRanges", profiles: "masterProfiles" }[section];
-    const el = id && document.getElementById(id);
-    if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  function confirmRemoveWeapon(id) {
+    const w = store.customWeapons.find((x) => x.id === id);
+    if (!w) return;
+    openConfirm("Waffe löschen?", `„${w.name}“ aus den Stammdaten löschen? Gespeicherte Aktivitäten behalten ihre Angaben.`, async () => {
+      store.customWeapons = store.customWeapons.filter((x) => x.id !== id);
+      if (store.weaponEditId === id) closeWeaponForm();
+      renderWeaponList();
+      renderAllEditorUI();
+      showToast("Waffe gelöscht");
+      await persist("customWeapons", store.customWeapons);
+    });
   }
-  function bindMasterEvents() {
+  function bindWeaponEvents() {
     document.getElementById("btnNewWeapon").addEventListener("click", () => openWeaponForm());
     document.getElementById("btnWeaponFormCancel").addEventListener("click", closeWeaponForm);
     document.getElementById("btnWeaponFormSave").addEventListener("click", saveWeaponForm);
@@ -4222,47 +4244,27 @@
       addWeaponFormCaliber();
       document.getElementById("weaponFormCaliber").focus();
     });
-    buildRangeFormControls();
-    document.getElementById("btnNewRange").addEventListener("click", () => openRangeForm());
-    document.getElementById("btnRangeFormCancel").addEventListener("click", closeRangeForm);
-    document.getElementById("btnRangeFormSave").addEventListener("click", saveRangeForm);
-    document.querySelectorAll(".range-form-input").forEach((inp) => inp.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        saveRangeForm();
-      }
-    }));
-    document.getElementById("btnNewProfile").addEventListener("click", () => openProfileForm());
-    document.getElementById("btnProfileFormCancel").addEventListener("click", closeProfileForm);
-    document.getElementById("btnProfileFormSave").addEventListener("click", saveProfileForm);
-    document.querySelectorAll(".profile-mode-btn").forEach((btn) => btn.addEventListener("click", () => {
-      const wasIpsc = profileFormMode !== "rings";
-      profileFormMode = btn.dataset.profileMode;
-      const isIpsc2 = profileFormMode !== "rings";
-      if (isIpsc2 && !wasIpsc && profileFormTarget === "target") profileFormTarget = "ipsc";
-      if (!isIpsc2 && wasIpsc && profileFormTarget === "ipsc") profileFormTarget = "target";
-      renderProfileFormButtons();
-    }));
-    document.querySelectorAll(".profile-target-btn").forEach((btn) => btn.addEventListener("click", () => {
-      profileFormTarget = btn.dataset.targetType;
-      renderProfileFormButtons();
-    }));
-    document.getElementById("btnNewAmmo").addEventListener("click", () => openAmmoForm());
-    document.getElementById("btnAmmoFormClose").addEventListener("click", closeAmmoForm);
-    document.getElementById("btnAmmoFormCancel").addEventListener("click", closeAmmoForm);
-    document.getElementById("btnAmmoFormSave").addEventListener("click", saveAmmoForm);
-    document.querySelectorAll(".ammo-form-input").forEach((inp) => {
-      inp.addEventListener("input", () => {
-        setAmmoFormError("");
-        updateAmmoFormPreview();
-      });
-      inp.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          saveAmmoForm();
-        }
-      });
-    });
+  }
+
+  // src/js/ui/master.js
+  function renderMasterView() {
+    renderWeaponList();
+    renderAmmoList();
+    renderRangeList();
+    renderProfileList();
+    renderAmmoFormDatalists();
+  }
+  function gotoMaster(section) {
+    switchView("master");
+    const id = { weapons: "masterWeapons", ammo: "masterAmmo", ranges: "masterRanges", profiles: "masterProfiles" }[section];
+    const el = id && document.getElementById(id);
+    if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  }
+  function bindMasterEvents() {
+    bindWeaponEvents();
+    bindRangeEvents();
+    bindProfileEvents();
+    bindAmmoFormEvents();
     document.querySelectorAll(".goto-master-btn").forEach((btn) => btn.addEventListener("click", () => gotoMaster(btn.dataset.gotoMaster)));
   }
 
@@ -5462,6 +5464,24 @@
         onEdit: () => openAmmoForm(a.id),
         onRemove: () => confirmRemoveAmmo(a.id)
       })));
+    });
+  }
+  function bindAmmoFormEvents() {
+    document.getElementById("btnNewAmmo").addEventListener("click", () => openAmmoForm());
+    document.getElementById("btnAmmoFormClose").addEventListener("click", closeAmmoForm);
+    document.getElementById("btnAmmoFormCancel").addEventListener("click", closeAmmoForm);
+    document.getElementById("btnAmmoFormSave").addEventListener("click", saveAmmoForm);
+    document.querySelectorAll(".ammo-form-input").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        setAmmoFormError("");
+        updateAmmoFormPreview();
+      });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          saveAmmoForm();
+        }
+      });
     });
   }
 

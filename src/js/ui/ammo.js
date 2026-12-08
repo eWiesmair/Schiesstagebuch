@@ -8,7 +8,7 @@ import { writeBackupToLinkedFile } from './backup.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { markDirty } from './draft.js';
 import { renderDatalists } from './editor.js';
-import { createMasterRow, groupHeading } from './master.js';
+import { createMasterRow, groupHeading } from './master/common.js';
 import { renderCanvasMetaSummary } from './preview.js';
 
 /* ---------- Munitions-Datensätze: Auswahl, Kaliber-Filter, Formular ---------- */
@@ -298,5 +298,16 @@ export function renderAmmoList() {
       onEdit: () => openAmmoForm(a.id),
       onRemove: () => confirmRemoveAmmo(a.id)
     })));
+  });
+}
+
+export function bindAmmoFormEvents() {
+  document.getElementById('btnNewAmmo').addEventListener('click', () => openAmmoForm());
+  document.getElementById('btnAmmoFormClose').addEventListener('click', closeAmmoForm);
+  document.getElementById('btnAmmoFormCancel').addEventListener('click', closeAmmoForm);
+  document.getElementById('btnAmmoFormSave').addEventListener('click', saveAmmoForm);
+  document.querySelectorAll('.ammo-form-input').forEach(inp => {
+    inp.addEventListener('input', () => { setAmmoFormError(''); updateAmmoFormPreview(); });
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveAmmoForm(); } });
   });
 }

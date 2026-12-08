@@ -1,0 +1,74 @@
+// Stammdaten: gemeinsame Bausteine (Listenzeile, Gruppenüberschrift, Fehlertext, Speichern).
+import { dbSetMeta } from '../../core/db.js';
+import { store } from '../../store.js';
+import { writeBackupToLinkedFile } from '../backup.js';
+import { showToast } from '../dialogs.js';
+
+export const CHOICE_BASE = 'p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95';
+export const CHOICE_ON = 'bg-gold-500/15 border-gold-400 text-gold-300';
+export const CHOICE_OFF = 'bg-tactical-900 border-white/10 text-slate-300 hover:bg-tactical-800';
+
+export function setError(id, message) {
+  const el = document.getElementById(id);
+  el.textContent = message || '';
+  el.classList.toggle('hidden', !message);
+}
+
+// Listenzeile mit Titel, Untertitel, optionalen Details, Bearbeiten und Löschen
+export function createMasterRow({ icon, title, subtitle, details, onEdit, onRemove, removeTitle }) {
+  const row = document.createElement('div');
+  row.className = 'flex items-center gap-3 px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/10';
+  if (icon) row.appendChild(icon);
+  const text = document.createElement('div');
+  text.className = 'min-w-0 flex-1';
+  const t = document.createElement('div');
+  t.className = 'text-sm font-semibold text-white truncate';
+  t.textContent = title;
+  text.appendChild(t);
+  if (subtitle) {
+    const st = document.createElement('div');
+    st.className = 'text-[11px] text-slate-400 truncate';
+    st.textContent = subtitle;
+    text.appendChild(st);
+  }
+  if (details) text.appendChild(details);
+  row.appendChild(text);
+  const mk = (label, cls, aria, fn) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `shrink-0 px-2.5 py-1.5 rounded-lg text-sm transition ${cls}`;
+    b.textContent = label;
+    b.setAttribute('aria-label', aria);
+    b.title = aria;
+    b.addEventListener('click', fn);
+    return b;
+  };
+  row.appendChild(mk('✎', 'text-slate-400 hover:text-gold-300 hover:bg-white/5', `${title} bearbeiten`, onEdit));
+  if (onRemove) row.appendChild(mk('×', 'text-slate-400 hover:text-red-400 hover:bg-red-500/15', removeTitle || `${title} löschen`, onRemove));
+  return row;
+}
+
+// Zwischenüberschrift einer Gruppe (z. B. Waffenart, Kaliber)
+export function groupHeading(text) {
+  const heading = document.createElement('div');
+  heading.className = 'pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400';
+  heading.textContent = text;
+  return heading;
+}
+
+export function emptyHint(text) {
+  const p = document.createElement('p');
+  p.className = 'text-xs text-slate-400 leading-relaxed';
+  p.textContent = text;
+  return p;
+}
+
+export async function persist(key, value) {
+  try {
+    await dbSetMeta(key, value);
+    if (store.backupFileHandle) await writeBackupToLinkedFile(true);
+  } catch (err) {
+    console.error('Stammdaten speichern fehlgeschlagen:', err);
+    showToast('Konnte nicht dauerhaft gespeichert werden.');
+  }
+}

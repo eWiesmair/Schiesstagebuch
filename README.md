@@ -115,6 +115,8 @@ src/
                       grid (Treffer-Raster), report (Bewerbsbericht)
       db.js           IndexedDB
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Daten
+      master.js       Stammdaten-Ansicht (Einstieg)
+      master/         common (Listenzeile, Speichern), weapons, ranges, profiles; Munition in ui/ammo.js
 scripts/build.mjs     bündelt alles in eine Datei (esbuild + Tailwind CLI + Base64-Schriften) und erzeugt sw.js
 src/sw.template.js    Offline-Cache für die GitHub-Seite (Version = Prüfsumme der App)
 manifest.webmanifest, icons/   App-Installation (nur Webseite)
