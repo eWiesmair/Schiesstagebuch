@@ -21,11 +21,11 @@ export function summarizeEntry(entry, profiles = []) {
   const type = getSessionTypeConfig(entry);
   const ipsc = entry.scoringMode === 'ipsc';
   const name = getCompetitionName(entry);
-  const weapon = type.weapon ? (getWeaponLabel(entry) || (type.shooting ? 'Ohne Waffe' : '')) : '';
+  const weapon = type.weapon ? (getWeaponLabel(entry) || (type.live ? 'Ohne Waffe' : '')) : '';
   const details = [
     name ? weapon : '',
-    type.shooting && !ipsc ? entry.distance : '',
-    type.shooting || type.result ? getScoringLabel(entry, profiles) : '',
+    type.live && !ipsc ? entry.distance : '',
+    type.live || type.result ? getScoringLabel(entry, profiles) : '',
     entry.location
   ];
   const { result, extra } = summarizeResult(entry, type, ipsc);
@@ -42,7 +42,8 @@ export function summarizeEntry(entry, profiles = []) {
   };
 }
 
-// Ergebnis und Zusatzwert je Art: Treffer (Training, Bewerb), Gesamtergebnis (Siegerehrung), Schusszahl (Weiterbildung)
+// Ergebnis und Zusatzwert je Art: Treffer (Training, Bewerb), Gesamtergebnis (Siegerehrung),
+// Schusszahl (Weiterbildung, Training/Bewerb ohne Ablauf)
 function summarizeResult(entry, type, ipsc) {
   if (!type.shooting) return { result: formatAwardResult(entry) || shotCountText(entry, type), extra: '' };
   const st = computeStatistics(entry);
@@ -56,7 +57,7 @@ function summarizeResult(entry, type, ipsc) {
 // IPSC-Bewerb: Hit Factor von Hand, aber weder Treffer noch Strafen erfasst
 const onlyManualHf = (st) => st.hitFactorManual && st.totalShots === 0 && st.penalties === 0;
 
-// Weiterbildung: "120 Schuss" (nur wenn eingetragen)
+// Weiterbildung, ohne Ablauf: "120 Schuss" (nur wenn eingetragen)
 const shotCountText = (entry, type) => (type.shotCount && entry.shotCount !== '' && entry.shotCount !== undefined
   ? `${getShotsFired(entry, 0)} Schuss` : '');
 
@@ -71,9 +72,9 @@ export function describeEntryDetails(entry, profiles = []) {
     ['Art', [getSessionTypeLabel(entry), getCompetitionName(entry)].filter(Boolean).join(' – ')],
     ['Platzierung', formatPlacement(entry)],
     ['Waffe', type.weapon ? getWeaponLabel(entry) : ''],
-    ['Munition', type.shooting ? entry.ammo : ''],
-    ['Distanz', type.shooting && !ipsc ? entry.distance : ''],
-    ['Wertung', type.shooting || type.result ? getScoringLabel(entry, profiles) : ''],
+    ['Munition', type.live ? entry.ammo : ''],
+    ['Distanz', type.live && !ipsc ? entry.distance : ''],
+    ['Wertung', type.live || type.result ? getScoringLabel(entry, profiles) : ''],
     ['Ablauf', type.shooting ? describeFormatLong(entry) : ''],
     ['Schießstand', entry.location],
     ...describeResultRows(entry, type, ipsc)

@@ -90,6 +90,21 @@ describe('Arten ohne Schussdaten', () => {
   });
 });
 
+describe('ohne Ablauf', () => {
+  it('Karte und Ansicht: Distanz, Munition und Wertung, kein Ablauf, Schusszahl von Hand', () => {
+    const st = cloneSessionToEditor({
+      date: '2026-12-07', weaponName: 'Glock 17', distance: '25m', ammo: 'S&B', location: 'SV Nord', withFormat: false, shotCount: 50
+    });
+    expect(summarizeEntry(st, profiles)).toMatchObject({
+      type: 'Training', primary: '50 Schuss', secondary: '', title: 'Glock 17', subtitle: '25m · Ringwertung · SV Nord'
+    });
+    expect(describeEntryDetails(st, profiles).map(r => [r.label, r.value])).toEqual([
+      ['Datum', '07.12.2026'], ['Art', 'Training'], ['Waffe', 'Glock 17'], ['Munition', 'S&B'], ['Distanz', '25m'],
+      ['Wertung', 'Ringwertung'], ['Schießstand', 'SV Nord'], ['Schuss', '50 Schuss']
+    ]);
+  });
+});
+
 describe('Ansicht eines Eintrags', () => {
   it('listet die Eckdaten ohne leere Werte', () => {
     const rows = describeEntryDetails(ringEntry({ ammo: 'S&B 9×19' }), profiles);

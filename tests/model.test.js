@@ -156,6 +156,22 @@ describe('Arten ohne Schussdaten', () => {
     expect(normalizeShotCount(0)).toBe(0);
   });
 
+  it('Training/Bewerb ohne Ablauf: keine Treffer, Schusszahl von Hand, Munition und Distanz bleiben', () => {
+    const st = cloneSessionToEditor({ ...base, sessionType: 'training', withFormat: false, shotCount: '50' });
+    expect(st).toMatchObject({ withFormat: false, shotCount: 50, ammo: 'S&B', distance: '25m', weaponName: 'Glock 17' });
+    expect(st.rounds.flat().every(t => t === '')).toBe(true);
+    expect(getShotsFired(st, 0)).toBe(50);
+    // IPSC-Bewerb ohne Ablauf: weder Zeit/Strafen noch Hit Factor von Hand
+    const ipsc = cloneSessionToEditor({
+      sessionType: 'competition', scoringMode: 'ipsc', withFormat: false, ipscTime: '12', ipscNoShoots: 2, manualHitFactor: '5,1', placement: 3
+    });
+    expect(ipsc).toMatchObject({ withFormat: false, ipscTime: '', ipscNoShoots: 0, manualHitFactor: '', placement: 3 });
+    // fehlende Angabe (ältere Einträge) = mit Ablauf; Arten ohne Schussdaten haben kein Häkchen
+    expect(cloneSessionToEditor({ ...base }).withFormat).toBe(true);
+    expect(cloneSessionToEditor({ ...base, withFormat: true, shotCount: 50 }).shotCount).toBe('');
+    expect(cloneSessionToEditor({ sessionType: 'course', withFormat: false }).withFormat).toBe(true);
+  });
+
   it('Siegerehrung: Platz und Gesamtergebnis, keine Treffer', () => {
     const st = cloneSessionToEditor({ ...base, sessionType: 'ceremony' });
     expect(st).toMatchObject({ awardResult: 512, placement: 3, weaponName: 'Glock 17', ammo: '' });

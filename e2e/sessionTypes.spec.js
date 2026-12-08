@@ -138,3 +138,53 @@ test('IPSC-Bewerb: Hit Factor von Hand; Siegerehrung IPSC ohne Höchstwert', asy
   await visible(page, 'viewEntry');
   await expect(page.locator('#entryDetails')).toContainText('5,1234 (von Hand)');
 });
+
+test('Training ohne Ablauf: keine Treffer, Distanz bleibt, Schusszahl von Hand, Nachweis ohne Ablauf', async ({ page }) => {
+  // Treffer vorhanden -> Häkchen entfernen erst nach Rückfrage
+  await captureHits(page, ['9', '8']);
+  await page.click('#tabBtnSetup');
+  await expect(page.locator('#inputWithFormat')).toBeChecked();
+  await visible(page, 'formatDetails');
+  await expect(page.locator('#formatShotCountWrap')).toBeHidden();
+  await page.click('#inputWithFormat');
+  await visible(page, 'confirmModal');
+  await expect(page.locator('#confirmModal')).toContainText('2 eingetragene Treffer werden entfernt');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#inputWithFormat')).not.toBeChecked();
+  await expect(page.locator('#editorTabs')).toBeHidden();
+  await expect(page.locator('#formatDetails')).toBeHidden();
+  await visible(page, 'formatShotCountWrap');
+  await visible(page, 'distanceWrap');
+  await visible(page, 'ammoBlock');
+  await page.fill('#inputDistance', '25m');
+  await page.fill('#inputFormatShotCount', '50');
+  // Fallscheiben: Distanz auch ohne Ablauf
+  await page.selectOption('#selectScoringProfile', 'sp_plates');
+  await visible(page, 'distanceWrap');
+  await expect(page.locator('#inputWithFormat')).not.toBeChecked();
+  await saveSession(page);
+  await goHome(page);
+
+  await page.click('#homeTileLogbook');
+  await visible(page, 'viewLogbook');
+  const card = page.locator('#logbookList > button').first();
+  await expect(card).toContainText('50 Schuss');
+  await expect(card).toContainText('25m');
+  await card.click();
+  await visible(page, 'viewEntry');
+  await expect(page.locator('#entryRoundsSection')).toBeHidden();
+  await expect(page.locator('#entryDetails')).toContainText('25m');
+  await expect(page.locator('#entryDetails')).not.toContainText('Ablauf');
+  await goHome(page);
+
+  await page.click('#homeTileProof');
+  await page.click('#btnOpenRecord');
+  await visible(page, 'recordModal');
+  await page.click('#btnRecordPreview');
+  const row = page.locator('#recordSheet .tn-list tbody tr').first();
+  await expect(row).toContainText('Fallscheiben');
+  await expect(row).toContainText('25m');
+  await expect(row).toContainText('50 Schuss');
+  await expect(row).not.toContainText('×');
+  await expect(row).not.toContainText('/');
+});

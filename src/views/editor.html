@@ -286,43 +286,54 @@
 
               <div id="formatBlock" class="space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Ablauf</span>
+                  <!-- Training/Bewerb: ohne Ablauf keine Treffer, Schusszahl von Hand (Distanz bleibt) -->
+                  <label class="flex items-center gap-2 cursor-pointer select-none">
+                    <input id="inputWithFormat" type="checkbox" class="w-4 h-4 accent-gold-500 shrink-0" />
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Ablauf festlegen</span>
+                  </label>
                   <span id="formatSummary" class="text-[11px] text-slate-400 text-right"></span>
                 </div>
-                <div id="formatGrid" class="grid grid-cols-3 gap-2">
-                  <label class="block space-y-1">
-                    <span class="block text-[11px] text-slate-400 truncate">Runden</span>
-                    <input id="inputRoundsCount" type="number" inputmode="numeric" min="1" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
-                  </label>
-                  <label id="shotsPerRoundWrap" class="block space-y-1">
-                    <span id="shotsPerRoundLabel" class="block text-[11px] text-slate-400 truncate">Schuss / Runde</span>
-                    <input id="inputShotsPerRound" type="number" inputmode="numeric" min="1" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
-                  </label>
-                  <label id="ringMaxWrap" class="block space-y-1">
-                    <span class="block text-[11px] text-slate-400 truncate">Höchstwert</span>
-                    <input id="inputRingMax" type="number" inputmode="numeric" min="1" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
-                  </label>
-                </div>
-                <div id="ipscFormatGrid" class="hidden space-y-2">
-                  <div class="grid grid-cols-2 gap-2">
+                <label id="formatShotCountWrap" class="hidden block space-y-1">
+                  <span class="text-[11px] text-slate-400">Abgegebene Schuss (optional)</span>
+                  <input id="inputFormatShotCount" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="z. B. 50" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
+                  <span class="block text-[11px] text-slate-500">Ohne Ablauf keine Treffererfassung – im Nachweis erscheinen weder Ablauf noch Ergebnis.</span>
+                </label>
+                <div id="formatDetails" class="space-y-2">
+                  <div id="formatGrid" class="grid grid-cols-3 gap-2">
                     <label class="block space-y-1">
-                      <span class="block text-[11px] text-slate-400 truncate">Papierziele</span>
-                      <input id="inputPaperTargets" type="number" inputmode="numeric" min="0" max="30" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
+                      <span class="block text-[11px] text-slate-400 truncate">Runden</span>
+                      <input id="inputRoundsCount" type="number" inputmode="numeric" min="1" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
                     </label>
-                    <label class="block space-y-1">
-                      <span class="block text-[11px] text-slate-400 truncate">Treffer je Papierziel</span>
-                      <input id="inputHitsPerPaper" type="number" inputmode="numeric" min="1" max="3" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
+                    <label id="shotsPerRoundWrap" class="block space-y-1">
+                      <span id="shotsPerRoundLabel" class="block text-[11px] text-slate-400 truncate">Schuss / Runde</span>
+                      <input id="inputShotsPerRound" type="number" inputmode="numeric" min="1" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
+                    </label>
+                    <label id="ringMaxWrap" class="block space-y-1">
+                      <span class="block text-[11px] text-slate-400 truncate">Höchstwert</span>
+                      <input id="inputRingMax" type="number" inputmode="numeric" min="1" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
                     </label>
                   </div>
-                  <div class="grid grid-cols-2 gap-2">
-                    <label class="block space-y-1">
-                      <span class="block text-[11px] text-slate-400 truncate">Stahlziele</span>
-                      <input id="inputSteelTargets" type="number" inputmode="numeric" min="0" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
-                    </label>
-                    <div class="self-end pb-2.5 text-[11px] text-slate-500">je 1 Treffer (S / M)</div>
+                  <div id="ipscFormatGrid" class="hidden space-y-2">
+                    <div class="grid grid-cols-2 gap-2">
+                      <label class="block space-y-1">
+                        <span class="block text-[11px] text-slate-400 truncate">Papierziele</span>
+                        <input id="inputPaperTargets" type="number" inputmode="numeric" min="0" max="30" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
+                      </label>
+                      <label class="block space-y-1">
+                        <span class="block text-[11px] text-slate-400 truncate">Treffer je Papierziel</span>
+                        <input id="inputHitsPerPaper" type="number" inputmode="numeric" min="1" max="3" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
+                      </label>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <label class="block space-y-1">
+                        <span class="block text-[11px] text-slate-400 truncate">Stahlziele</span>
+                        <input id="inputSteelTargets" type="number" inputmode="numeric" min="0" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
+                      </label>
+                      <div class="self-end pb-2.5 text-[11px] text-slate-500">je 1 Treffer (S / M)</div>
+                    </div>
                   </div>
+                  <p id="formatHint" class="text-[11px] text-slate-500"></p>
                 </div>
-                <p id="formatHint" class="text-[11px] text-slate-500"></p>
               </div>
             </div>
           </div>

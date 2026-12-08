@@ -8,7 +8,7 @@ import { describeFederation, describeMembership } from './people.js';
 import { findRangeForState } from './ranges.js';
 import { describeFormat, describeScoring } from './scoring.js';
 import { chronological } from './session.js';
-import { getSessionType, isCountedSession } from './sessionType.js';
+import { getSessionType, getSessionTypeConfig, isCountedSession } from './sessionType.js';
 import { computeStatistics } from './stats.js';
 
 export const RECORD_PERIODS = [
@@ -185,7 +185,7 @@ export function buildRecordData(sessions, { from, to }, { profiles = [], ranges 
   const rows = sessions.map(s => {
     const ed = cloneSessionToEditor(s);
     const type = getSessionType(ed);
-    const cfg = SESSION_TYPES[type];
+    const cfg = getSessionTypeConfig(ed); // Training/Bewerb ohne Ablauf: shooting = false, live = true
     const st = computeStatistics(ed);
     const range = findRangeForState(ranges, ed);
     const profile = findProfileForState(profiles, ed);
@@ -211,12 +211,13 @@ export function buildRecordData(sessions, { from, to }, { profiles = [], ranges 
       caliber: ed.weaponCaliber.trim(),
       weaponLabel: getWeaponLabel(ed),
       // Waffenart nur mit Waffe (ohne Schussdaten ist die Waffe oft leer)
-      category: cfg.weapon && (cfg.shooting || ed.weaponName.trim()) ? weaponCategory(ed.weaponIcon) : '',
-      // Ohne Schussdaten: keine Disziplin/Schusszahl; Siegerehrung mit Wertung und Gesamtergebnis
-      discipline: cfg.shooting || cfg.result ? scoring : '',
+      category: cfg.weapon && (cfg.live || ed.weaponName.trim()) ? weaponCategory(ed.weaponIcon) : '',
+      // Ohne Schussdaten: keine Disziplin/Schusszahl; Siegerehrung mit Wertung und Gesamtergebnis.
+      // Ohne Ablauf: Disziplin und Distanz, aber weder Ablauf noch Ergebnis
+      discipline: cfg.live || cfg.result ? scoring : '',
       format: cfg.shooting ? describeFormat(ed) : '',
-      distance: cfg.shooting && ed.scoringMode !== 'ipsc' ? ed.distance.trim() : '',
-      shots: getShotsFired(ed, st.totalShots), // Weiterbildung: Schusszahl von Hand
+      distance: cfg.live && ed.scoringMode !== 'ipsc' ? ed.distance.trim() : '',
+      shots: getShotsFired(ed, st.totalShots), // Weiterbildung, ohne Ablauf: Schusszahl von Hand
       shotsKnown: Boolean(cfg.shooting || (cfg.shotCount && ed.shotCount !== '')),
       // Siegerehrung wie Training ohne Einheit ("1124 / 1200"), IPSC mit "HF"
       result: cfg.shooting ? resultText(ed, st) : formatAwardResult(ed, { withUnit: ed.scoringMode === 'ipsc' }),

@@ -10,15 +10,29 @@ export function getSessionType(state) {
   return normalizeSessionType(state && state.sessionType);
 }
 
+// Training/Bewerb ohne festgelegten Ablauf: keine Treffer (wie ohne Schussdaten), Schusszahl von Hand;
+// Munition, Distanz und Wertungsmodus bleiben (live)
+const WITHOUT_FORMAT = Object.fromEntries(SESSION_TYPE_IDS.map(id => [
+  id,
+  SESSION_TYPES[id].shooting ? { ...SESSION_TYPES[id], shooting: false, shotCount: true, noFormat: true } : SESSION_TYPES[id]
+]));
+
+// Art kann einen Ablauf haben (Häkchen „Ablauf festlegen“): Training, Bewerb
+export function canDefineFormat(state) {
+  return SESSION_TYPES[getSessionType(state)].shooting;
+}
+
+// Wirksame Einstellungen der Art (Training/Bewerb ohne Ablauf: shooting = false, shotCount = true)
 export function getSessionTypeConfig(state) {
-  return SESSION_TYPES[getSessionType(state)];
+  const type = getSessionType(state);
+  return state && state.withFormat === false ? WITHOUT_FORMAT[type] : SESSION_TYPES[type];
 }
 
 export function getSessionTypeLabel(state) {
   return getSessionTypeConfig(state).label;
 }
 
-// Mit Treffern, Ablauf und Munition (Training, Bewerb)
+// Mit Treffern, Ablauf und Munition (Training, Bewerb – mit festgelegtem Ablauf)
 export function isShootingSession(state) {
   return getSessionTypeConfig(state).shooting;
 }
