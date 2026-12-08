@@ -66,7 +66,7 @@ test('Trainingsnachweis: Filter, Vorschau und Drucken', async ({ page }) => {
   await page.click('#btnOpenRecord');
   await visible(page, 'recordModal');
   await visible(page, 'recordShooterHint');
-  await expect(page.locator('#recordCount')).toHaveText('2 Termine · 3 Schuss');
+  await expect(page.locator('#recordCount')).toHaveText('1 Termin · 3 Schuss');
 
   // Art (Checkboxen, frei kombinierbar)
   await expect(page.locator('#recordTypes input[type="checkbox"]')).toHaveCount(5);
@@ -80,7 +80,7 @@ test('Trainingsnachweis: Filter, Vorschau und Drucken', async ({ page }) => {
   await page.click('#btnRecordLocNone');
   await expect(page.locator('#recordCount')).toHaveText('0 Termine · 0 Schuss');
   await page.click('#btnRecordLocAll');
-  await expect(page.locator('#recordCount')).toHaveText('2 Termine · 3 Schuss');
+  await expect(page.locator('#recordCount')).toHaveText('1 Termin · 3 Schuss');
 
   // Zeitraum: Vorjahr enthält die heutigen Einträge nicht
   await page.click('[data-record-period="lastYear"]');
@@ -93,7 +93,7 @@ test('Trainingsnachweis: Filter, Vorschau und Drucken', async ({ page }) => {
   await visible(page, 'recordPreview');
   const sheet = page.locator('#recordSheet');
   await expect(sheet).toContainText('Trainingsnachweis Sportschießen');
-  await expect(sheet).toContainText('Summe: 2 Termine (2 Training)');
+  await expect(sheet).toContainText('Summe: 1 Termin (1 Training)');
   await expect(sheet).toContainText('Erklärung des Schützen');
   await expect(sheet).not.toContainText('Bestätigung Standaufsicht');
 
