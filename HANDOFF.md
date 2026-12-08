@@ -1,37 +1,41 @@
 # HANDOFF
-- **Datum:** 2026-12-08 | **Branch/Tag:** `main` = `8cd9da0` (PR #33 gemergt, HANDOFF via PR #34; Arbeits-Branch `ccr-1f7c0ce4-xsigvt`) | **Status:** `stabil` (live: Pages-Deploy von `8cd9da0` erfolgreich, Run 48015178314)
+- **Datum:** 2026-12-08 | **Branch/Tag:** PR #35 (`ccr-21b1d1b6-169lh5` → `main`, Basis `main` = `e289055`) | **Status:** `stabil` (lokal alle Tests grün; Merge von PR #35 nach grüner CI, danach Pages-Deploy)
 
 ## Aktueller Stand
-- **Stammdaten auf-/zuklappbar** (PR #33): alle 6 Bereiche (Waffen, Munition, Wertungsmodi, Schütze, Vereine, Schießstände) beim Öffnen zugeklappt.
-  - Kopf = `<h2><button class="master-toggle" aria-expanded aria-controls="<sectionId>Body">` mit Chevron (`rotate-90` offen) und Kurzinfo `.master-summary` (Anzahl; Schütze „erfasst“/„leer“); „+ Neu“/„Bearbeiten“-Knopf bleibt im Kopf.
-  - Körper `#<sectionId>Body` (`.master-body`): Beschreibung, Formular, Liste.
-  - Automatisch aufgeklappt: `open*Form` (Neu/Bearbeiten) und `gotoMaster` (Stammdaten-Knöpfe im Setup).
-  - Zustand nur im DOM (nicht gespeichert) → nach App-Start immer zugeklappt; Ansichtswechsel behält Zustand.
-- **Trainingsnachweis** (PR #29): Daten → „Trainingsnachweis erstellen“; Zeitraum/Art/Stand/Verein-Filter, Toggles, A4-Vorschau, „Drucken / PDF“ (`window.print`), Optionen in Meta `recordOptions`.
-- **Schütze** (Meta `shooterProfile`), **Vereine** (Meta `clubs`); Formulare einspaltig, Verein wie Schießstand (Homepage, Links) (PR #31); Reihenfolge: Waffen, Munition, Wertungsmodi, Schütze, Vereine, Schießstände.
-- Verifiziert: Lint, 170 Unit-Tests, 34 E2E-Tests (Desktop + Pixel 7) lokal und in CI (PR #33); Screenshots 390 px / 1280 px geprüft; Deploy von `8cd9da0` erfolgreich.
+- **Nachweis** (PR #35, neu): eigene Startseiten-Kachel `#homeTileProof` → Ansicht `viewProof` (Titel „Nachweis“).
+  - Kleine Startseiten-Kacheln: `grid-cols-2 sm:grid-cols-4` (Handy 2×2: Stammdaten, Analyse, Nachweis, Daten).
+  - Kachel-Info: „n Termine in 12 Mon. • Kontrolle dd.mm.yyyy“; bei fälliger Frist „⚠ Frist fällig“ (amber).
+  - **Trainingsnachweis**: Button `#btnOpenRecord` von „Daten“ hierher verschoben (Dialog/Ablauf unverändert); Kurzüberblick letzte 12 Monate (Termine, aktive Monate x/13); Hinweis + Link zu Schützendaten, wenn kein Schütze.
+  - **Behördenkontakte & Kontrollen** (Meta `authorityLog`): Datum*, Art (check/contact/letter/application/other), Behörde* (Datalist aus bisherigen), Anlass, Sachbearbeiter/Kontrollorgan, Geschäftszahl, Ergebnis (ok/issue/pending/leer), Frist, Notiz (mehrzeilig). Liste neueste zuerst, Bearbeiten/Löschen (Bestätigung), Escape schließt Formular; Übersicht letzte Kontrolle + nächste/fällige Frist.
+  - Fällig = Frist ≤ heute und Ergebnis ≠ „ohne Beanstandung“.
+  - JSON-Backup enthält `authorityLog`; Import: neue IDs ergänzt, vorhandene nur bei neuerem `updatedAt` ersetzt.
+- **Stammdaten auf-/zuklappbar** (PR #33): alle 6 Bereiche beim Start zugeklappt; `open*Form` und `gotoMaster` klappen auf; Zustand nicht gespeichert.
+- **Trainingsnachweis** (PR #29), **Schütze**/**Vereine** (PR #31) unverändert.
+- Verifiziert lokal (Stand Merge mit `e289055`): Lint, 179 Unit-Tests, 36 E2E-Tests (Desktop + Pixel 7); Nachweis-Seite und Startseite bei 390 px per Screenshot geprüft.
 
 ## Relevante Dateien
-- `src/views/master.html`: Sections mit Kopf-Toggle + `…Body`-Container (PR #33 umgebaut).
-- `src/js/ui/master/common.js`: neu `setMasterSectionOpen`, `expandMasterSection`, `isMasterSectionOpen`, `setMasterSummary`, `bindMasterSections`.
-- `src/js/ui/master.js`: `bindMasterEvents` ruft `bindMasterSections`; `gotoMaster` klappt Ziel auf.
-- `src/js/ui/master/{weapons,profiles,ranges,people}.js`, `src/js/ui/ammo.js`: `render*List` setzt Kurzinfo, `open*Form` klappt auf.
-- `src/js/core/record.js`, `src/js/ui/record.js`: Trainingsnachweis; `src/js/core/people.js`: Schütze/Vereine.
-- Tests: `e2e/master.spec.js` (neu: Auf-/Zuklappen, Kurzinfo, Auto-Aufklappen, Sprung aus Aktivität), `e2e/record.spec.js` (klappt Vereine nach Reload auf), `tests/record.test.js`, `tests/people.test.js`.
+- `src/js/core/authority.js` (neu): `AUTHORITY_TYPES` (mit `short`), `AUTHORITY_RESULTS`, `sanitizeAuthorityEntry/Log`, `mergeAuthorityLog`, `isFollowUpDue`, `summarizeAuthorityLog`, `listAuthorities`.
+- `src/js/ui/proof.js` (neu): `renderProofView`, Liste/Formular, `bindProofEvents`, `isAuthorityFormOpen`/`closeAuthorityForm` (Escape in `events.js`).
+- `src/views/proof.html` (neu, in `index.html` nach stats eingebunden); `src/views/home.html` (Kachel); `src/views/backup.html` (Nachweis-Block entfernt).
+- `src/js/core/record.js`: neu `summarizeRecentRecord`. `src/js/core/backup.js` / `src/js/ui/backup.js`: `authorityLog` in Export/Import.
+- `src/js/ui/editor.js` (`VIEWS`/`VIEW_TITLES` + `proof`), `src/js/ui/home.js`, `src/js/main.js`, `src/js/store.js` (`authorityLog`).
+- `src/views/master.html`, `src/js/ui/master/common.js`: klappbare Sections (PR #33); Schütze-Hinweis „Nachweis → Trainingsnachweis“.
+- Tests: `tests/authority.test.js` (neu), `tests/record.test.js`, `e2e/record.spec.js` (Nachweis-Seite, Behördenkontakte, Link zu Schützendaten), `e2e/session.spec.js` (Kacheln).
 
 ## Entscheidungen & verworfene Ansätze
-- Toggle als Button in `<h2>` (gültiges HTML, barrierefrei), nicht `<details>`: „+ Neu“-Knopf soll im Kopf bleiben und Formular öffnen.
-- Chevron-Drehung per JS-Klasse statt `aria-expanded:`-Variante (Tailwind-Variante nicht nötig/ungeprüft).
-- Auf-/Zu-Zustand bewusst nicht persistiert (Nutzerwunsch: standardmäßig zugeklappt).
-- Druck über Browser-Druckdialog statt PDF-Bibliothek; Druckinhalt im Overlay statt neuem Fenster.
-- Schießstand-Formular bleibt zweispaltig; Schütze/Verein einspaltig.
-- `dist/` nicht committen; je Thema ein PR, Merge-Commit, kein Auto-Merge; Claude merged eigene PRs erst bei grüner CI ohne Konflikte.
+- Trainingsnachweis aus „Daten“ verschoben statt dupliziert (ein Einstieg).
+- Behördenkontakte als eigene Meta-Liste mit `id`/`updatedAt` (Import-Merge wie Einträge), nicht als Stammdaten.
+- Liste zeigt Kurzlabel der Art („Kontrolle“), da Langlabel bei 390 px abgeschnitten wurde.
+- Formular einspaltig (wie Schütze/Verein); Klappbarkeit (PR #33) für Nachweis-Seite nicht übernommen (nur 2 Bereiche).
+- Bisherige gelten: Druck über Browser-Druckdialog; Stammdaten-Auf/Zu nicht persistiert; `dist/` nicht committen; je Thema ein PR, Merge-Commit, kein Auto-Merge; Merge erst bei grüner CI ohne Konflikte.
 
 ## Offene Punkte & bekannte Bugs
-- Rückmeldung Nutzer zu aufklappbaren Stammdaten am Handy offen.
-- Echter Druckdialog nicht getestet; Android/iPhone/PWA (iOS `window.print`, `afterprint`) unverifiziert; Seitenfuß-Randboxen nur in Chromium sicher.
-- „Letzte 12 Monate“ ergibt meist 13 angebrochene Monate im Band; Kurz-/Langwaffe hängt an Waffenart der Aktivität.
-- Unverändert offen: 2× „Speichern“ in Android-Chrome; abgelehnter Mehrfach-Download sperrt Tab; Großansicht kurz `data:`; Kaliber im Waffennamen getrennt in Analyse; Escape schließt Schießstand-Formular nicht; Uhrzeitfelder folgen Systemsprache; E2E ohne SW/Offline, JSON-Import, Direkt-Sync, IPSC-Tastenfeld.
+- Nutzer-Rückmeldung zur Nachweis-Seite (Handy) offen.
+- Behördenkontakte nicht druckbar/exportierbar (weder im Trainingsnachweis noch CSV).
+- Datumsfelder folgen Systemsprache (z. B. mm/dd/yyyy).
+- Echter Druckdialog ungetestet; Android/iPhone/PWA unverifiziert; Seitenfuß-Randboxen nur in Chromium sicher.
+- „Letzte 12 Monate“ meist 13 angebrochene Monate; Kurz-/Langwaffe hängt an Waffenart der Aktivität.
+- Unverändert offen: 2× „Speichern“ in Android-Chrome; abgelehnter Mehrfach-Download sperrt Tab; Großansicht kurz `data:`; Kaliber im Waffennamen getrennt in Analyse; Escape schließt Schießstand-Formular nicht; E2E ohne SW/Offline, JSON-Import, Direkt-Sync, IPSC-Tastenfeld.
 
 ## Nächster Schritt
-- Nutzer-Feedback zu aufklappbaren Stammdaten und Trainingsnachweis (Druck am Handy) einholen; neue Themen: Branch von `origin/main`, PR → grüne CI → Merge.
+- Pages-Deploy nach Merge von PR #35 prüfen (`gh api repos/eWiesmair/Schiesstagebuch/actions/runs?branch=main&per_page=3`); Nutzer-Feedback einholen; Option: Behördenkontakte als Anhang im Trainingsnachweis drucken.
