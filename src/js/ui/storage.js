@@ -72,26 +72,31 @@ export async function markBackupDone() {
   if (store.activeView === 'home') renderHomeView(); // Kachel „Backup fällig“ aktualisieren
 }
 
-// Backup über das Teilen-Menü (Handy: iCloud Drive, Google Drive, Mail …), sonst als Download.
-export async function shareOrDownloadBackup() {
-  const filename = `SchiessTagebuch_Backup_${getTodayIso()}.json`;
-  const json = buildBackupJsonString();
+// JSON-Datei über das Teilen-Menü (Handy: iCloud Drive, Google Drive, Mail, Messenger …), sonst als Download.
+// Liefert 'shared', 'downloaded' oder 'aborted' (Teilen abgebrochen).
+export async function shareOrDownloadJson(json, filename, title) {
   const file = new File([json], filename, { type: 'application/json' });
   const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   if (isTouch && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: 'Schießtagebuch-Backup' });
-      await markBackupDone();
-      showToast('Backup geteilt');
-      return;
+      await navigator.share({ files: [file], title });
+      return 'shared';
     } catch (err) {
-      if (err && err.name === 'AbortError') return;
+      if (err && err.name === 'AbortError') return 'aborted';
       // Teilen fehlgeschlagen -> Download
     }
   }
   triggerBlobDownload(new Blob([json], { type: 'application/json' }), filename);
+  return 'downloaded';
+}
+
+// Backup über das Teilen-Menü, sonst als Download.
+export async function shareOrDownloadBackup() {
+  const filename = `SchiessTagebuch_Backup_${getTodayIso()}.json`;
+  const result = await shareOrDownloadJson(buildBackupJsonString(), filename, 'Schießtagebuch-Backup');
+  if (result === 'aborted') return;
   await markBackupDone();
-  showToast(`Backup gespeichert: ${filename}`);
+  showToast(result === 'shared' ? 'Backup geteilt' : `Backup gespeichert: ${filename}`);
 }
 
 export async function setAfterSaveOffer(enabled) {
