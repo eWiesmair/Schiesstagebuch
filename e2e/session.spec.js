@@ -2,7 +2,7 @@ import { captureHits, expect, goHome, saveSession, test, visible } from './helpe
 
 test('Start zeigt den Home-Screen', async ({ page }) => {
   await expect(page.locator('#homeEditorInfo')).toContainText('leerer Maske');
-  for (const id of ['homeTileEditor', 'homeTileLogbook', 'homeTileMaster', 'homeTileStats', 'homeTileBackup']) {
+  for (const id of ['homeTileEditor', 'homeTileLogbook', 'homeTileMaster', 'homeTileStats', 'homeTileProof', 'homeTileBackup']) {
     await visible(page, id);
   }
 });

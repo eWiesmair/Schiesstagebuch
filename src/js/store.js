@@ -12,6 +12,7 @@ export const store = {
   shooter: null,            // Schütze (Stammdaten, für den Trainingsnachweis)
   clubs: [],                // Vereine (Stammdaten)
   recordOptions: null,      // Trainingsnachweis: zuletzt gewählte Optionen
+  authorityLog: [],         // Nachweis: Behördenkontakte & Kontrollen (neueste zuerst)
   weaponEditId: null,       // Stammdaten: bearbeitete Waffe (null = neu)
   profileEditId: null,      // Stammdaten: bearbeiteter Wertungsmodus (null = neu)
   rangeEditId: null,        // Stammdaten: bearbeiteter Schießstand (null = neu)
@@ -24,7 +25,7 @@ export const store = {
   afterSaveOffer: true,     // Nach dem Speichern Backup & Grafik anbieten
   reminderDismissed: false, // Backup-Erinnerung bis zum nächsten Start ausgeblendet
 
-  activeView: 'home',       // 'home' | 'editor' | 'logbook' | 'entry' | 'master' | 'stats' | 'backup'
+  activeView: 'home',       // 'home' | 'editor' | 'logbook' | 'entry' | 'master' | 'stats' | 'proof' | 'backup'
   viewEntryId: null,        // Ansicht: angezeigter Eintrag (schreibgeschützt)
   viewState: null,          // Ansicht: Eintrag im Editor-Format (unabhängig vom Entwurf)
   logbookFiltersOpen: false, // Tagebuch: Filter ausgeklappt?

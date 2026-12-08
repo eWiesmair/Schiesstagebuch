@@ -1,0 +1,93 @@
+    <!-- =================================================================== -->
+    <!-- NACHWEIS: TRAININGSNACHWEIS, BEHÖRDENKONTAKTE & KONTROLLEN          -->
+    <!-- =================================================================== -->
+    <main id="viewProof" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+
+        <!-- Trainingsnachweis (Druck / PDF) -->
+        <section id="proofRecord" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
+          <div>
+            <h2 class="text-base font-bold text-white">Trainingsnachweis</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">Liste aller Trainings und Bewerbe eines Zeitraums – z. B. als Nachweis für Behörde oder Verband. Mit Zeitraum, Filtern und Unterschriftsfeldern, zum Drucken oder als PDF.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
+              <div class="text-slate-400">Letzte 12 Monate</div>
+              <div id="proofRecordCount" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
+              <div class="text-slate-400">Aktive Monate</div>
+              <div id="proofRecordMonths" class="text-xl font-condensed font-bold text-gold-400 mt-0.5">0</div>
+            </div>
+          </div>
+          <p id="proofShooterHint" class="hidden text-[11px] text-amber-300">Tipp: Lege unter Stammdaten deine <button type="button" data-goto-master="shooter" class="goto-master-btn font-semibold text-gold-400 hover:text-gold-300 underline">Schützendaten</button> an – Name und Anschrift erscheinen dann auf dem Nachweis.</p>
+          <button id="btnOpenRecord" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
+            </svg>
+            <span>Trainingsnachweis erstellen</span>
+          </button>
+        </section>
+
+        <!-- Behördenkontakte & Kontrollen -->
+        <section id="proofAuthority" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">Behördenkontakte & Kontrollen</h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">Verwahrungskontrollen, Überprüfungen, Bescheide, Anträge und Gespräche – mit Geschäftszahl, Ergebnis und Frist.</p>
+            </div>
+            <button id="btnNewAuthority" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">+ Neuer Eintrag</button>
+          </div>
+          <div id="authoritySummary" class="hidden text-xs space-y-1"></div>
+          <div id="authorityForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
+            <div id="authorityFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neuer Eintrag</div>
+            <div class="space-y-2.5">
+              <div class="space-y-1 min-w-0">
+                <label for="authorityFormDate" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Datum *</label>
+                <input id="authorityFormDate" type="date" class="authority-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500 [color-scheme:dark]" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="authorityFormType" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Art</label>
+                <select id="authorityFormType" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"></select>
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="authorityFormAuthority" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Behörde / Stelle *</label>
+                <input id="authorityFormAuthority" type="text" maxlength="120" autocomplete="off" list="authoritySuggestions" placeholder="z. B. BH Linz-Land, Polizeiinspektion" class="authority-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <datalist id="authoritySuggestions"></datalist>
+              <div class="space-y-1 min-w-0">
+                <label for="authorityFormSubject" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Anlass / Betreff</label>
+                <input id="authorityFormSubject" type="text" maxlength="200" autocomplete="off" placeholder="z. B. Verwahrungskontrolle, Verlässlichkeitsprüfung" class="authority-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="authorityFormPerson" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Sachbearbeiter / Kontrollorgan</label>
+                <input id="authorityFormPerson" type="text" maxlength="120" autocomplete="off" placeholder="z. B. RevInsp. Huber" class="authority-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="authorityFormReference" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Geschäftszahl / Aktenzeichen</label>
+                <input id="authorityFormReference" type="text" maxlength="80" autocomplete="off" placeholder="z. B. LLS-2026-12345" class="authority-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="pt-1 text-[11px] font-bold uppercase tracking-wider text-gold-400/80">Ergebnis & Frist</div>
+              <div class="space-y-1 min-w-0">
+                <label for="authorityFormResult" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Ergebnis</label>
+                <select id="authorityFormResult" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"></select>
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="authorityFormFollowUp" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Frist / Wiedervorlage</label>
+                <input id="authorityFormFollowUp" type="date" class="authority-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500 [color-scheme:dark]" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="authorityFormNote" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Notiz</label>
+                <textarea id="authorityFormNote" rows="3" maxlength="2000" placeholder="z. B. Tresor und Munitionsschrank kontrolliert, Waffen laut WBK vorhanden" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500 resize-y"></textarea>
+              </div>
+            </div>
+            <div id="authorityFormError" class="hidden text-xs font-semibold text-red-300"></div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnAuthorityFormCancel" type="button" class="py-2 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs sm:text-sm font-semibold text-slate-200 transition active:scale-95">Abbrechen</button>
+              <button id="btnAuthorityFormSave" type="button" class="py-2 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-xs sm:text-sm font-bold text-slate-950 transition active:scale-95">Speichern</button>
+            </div>
+          </div>
+          <div id="authorityList" class="space-y-2"></div>
+        </section>
+      </div>
+    </main>

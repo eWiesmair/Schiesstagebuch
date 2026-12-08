@@ -1,5 +1,6 @@
 // Einstiegspunkt: Datenbank öffnen, Zustand wiederherstellen, UI starten.
 import { sanitizeAmmoList } from './core/ammo.js';
+import { sanitizeAuthorityLog } from './core/authority.js';
 import { dbGetMeta, dbSetMeta, openDatabase } from './core/db.js';
 import {
   applyProfileToState, DEFAULT_SCORING_PROFILES, findProfileForState,
@@ -17,6 +18,7 @@ import { bindEntryEvents } from './ui/entryView.js';
 import { bindEvents } from './ui/events.js';
 import { bindRecordEvents } from './ui/record.js';
 import { bindMasterEvents } from './ui/master.js';
+import { bindProofEvents } from './ui/proof.js';
 import { renderCanvas } from './ui/preview.js';
 import { bindStorageEvents, renderBackupReminder, requestPersistentStorage } from './ui/storage.js';
 import { refreshSessionsFromDb } from './ui/sessions.js';
@@ -27,6 +29,7 @@ export async function init() {
   bindMasterEvents();
   bindEntryEvents();
   bindRecordEvents();
+  bindProofEvents();
 
   try {
     await openDatabase();
@@ -36,6 +39,7 @@ export async function init() {
     store.shooter = sanitizeShooter(await dbGetMeta('shooterProfile', null));
     store.clubs = sanitizeClubList(await dbGetMeta('clubs', []));
     store.recordOptions = sanitizeRecordOptions(await dbGetMeta('recordOptions', null));
+    store.authorityLog = sanitizeAuthorityLog(await dbGetMeta('authorityLog', []));
     store.lastBackupAt = await dbGetMeta('lastBackupAt', null);
     store.afterSaveOffer = await dbGetMeta('afterSaveOffer', true);
     await refreshSessionsFromDb();

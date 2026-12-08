@@ -125,6 +125,14 @@ export function buildMonthStrip(from, to, sessions) {
   return out;
 }
 
+// Kurzüberblick der letzten 12 Monate (Nachweis-Seite, Startseite): { from, to, count, activeMonths, months }
+export function summarizeRecentRecord(sessions, todayIso) {
+  const { from, to } = resolveRecordPeriod('12m', todayIso);
+  const list = filterRecordSessions(sessions, { from, to });
+  const months = buildMonthStrip(from, to, list);
+  return { from, to, count: list.length, activeMonths: months.filter(m => m.count > 0).length, months: months.length };
+}
+
 // Kurz- oder Langwaffe aus der Waffenart der Aktivität
 export const weaponCategory = (icon) => (icon === 'ar' || icon === 'precision' ? 'Langwaffe' : 'Kurzwaffe');
 

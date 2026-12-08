@@ -1,5 +1,6 @@
 // Daten-Ansicht: JSON-Backup, Import, CSV, Direkt-Synchronisierung.
 import { createAmmoId, sanitizeAmmoList } from '../core/ammo.js';
+import { mergeAuthorityLog } from '../core/authority.js';
 import { dbPutSessions, dbSetMeta } from '../core/db.js';
 import { buildBackupObject, buildCsv, describeImportPlan, extractBackupSessions, planImport } from '../core/backup.js';
 import { formatDateTime } from '../core/format.js';
@@ -15,6 +16,7 @@ import { byId } from './dom.js';
 import { markBackupDone, renderStorageStatus } from './storage.js';
 import { renderAllEditorUI } from './editor.js';
 import { renderMasterView } from './master.js';
+import { renderProofView } from './proof.js';
 import { triggerBlobDownload } from './export.js';
 import { refreshSessionsFromDb } from './sessions.js';
 
@@ -101,15 +103,18 @@ export async function importJsonBackup(file) {
   const newRanges = sanitizeRangeList([...store.customRanges, ...(Array.isArray(parsed.customRanges) ? parsed.customRanges : [])]).length - store.customRanges.length;
   const newClubs = sanitizeClubList([...store.clubs, ...(Array.isArray(parsed.clubs) ? parsed.clubs : [])]).length - store.clubs.length;
   const newShooter = !hasShooter(store.shooter) && hasShooter(sanitizeShooter(parsed.shooterProfile));
+  const authorityPlan = mergeAuthorityLog(store.authorityLog, parsed.authorityLog);
+  const newAuthority = authorityPlan.added + authorityPlan.updated;
   const ammoNames = new Set(store.customAmmo.map(a => a.name.toLowerCase()));
   const newAmmo = sanitizeAmmoList(parsed.customAmmo).filter(r => !ammoNames.has(r.name.toLowerCase())).length;
 
   const extras = [
     newWeapons ? `${newWeapons} Waffen` : '', newAmmo ? `${newAmmo} Munitions-Datensätze` : '',
     newRanges ? `${newRanges} Schießstände` : '', newProfiles ? `${newProfiles} Wertungsmodi` : '',
-    newClubs ? `${newClubs} Vereine` : '', newShooter ? 'Schützendaten' : ''
+    newClubs ? `${newClubs} Vereine` : '', newShooter ? 'Schützendaten' : '',
+    newAuthority ? `${newAuthority} Behördenkontakte/Kontrollen` : ''
   ].filter(Boolean).join(', ');
-  if (!toWrite.length && !newWeapons && !newAmmo && !newRanges && !newProfiles && !newClubs && !newShooter) {
+  if (!toWrite.length && !newWeapons && !newAmmo && !newRanges && !newProfiles && !newClubs && !newShooter && !newAuthority) {
     return showToast(`Nichts Neues im Backup (${describeImportPlan(stats)}).`);
   }
   openConfirm(
@@ -140,6 +145,10 @@ async function applyImport(parsed, toWrite, stats) {
       store.shooter = sanitizeShooter(parsed.shooterProfile);
       await dbSetMeta('shooterProfile', store.shooter);
     }
+    if (Array.isArray(parsed.authorityLog)) {
+      store.authorityLog = mergeAuthorityLog(store.authorityLog, parsed.authorityLog).list;
+      await dbSetMeta('authorityLog', store.authorityLog);
+    }
     if (Array.isArray(parsed.scoringProfiles)) {
       store.scoringProfiles = sanitizeScoringProfileList([...store.scoringProfiles, ...parsed.scoringProfiles]);
       await dbSetMeta('scoringProfiles', store.scoringProfiles);
@@ -163,6 +172,7 @@ async function applyImport(parsed, toWrite, stats) {
     await refreshSessionsFromDb();
     renderAllEditorUI();
     if (store.activeView === 'master') renderMasterView();
+    if (store.activeView === 'proof') renderProofView();
     renderAmmoPresetsUI();
     showToast(`Import: ${stats.added} neu, ${stats.updated} aktualisiert${importedAmmoCount > 0 ? ` • ${importedAmmoCount} Munitions-Datensätze` : ''}`);
   } catch (err) {

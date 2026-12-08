@@ -53,15 +53,19 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
   Zielscheiben-Icon, Darstellung). In der Aktivität wird nur noch ausgewählt.
   Außerdem **Schütze** (Name, Geburtsdatum, Waffendokument-Nr., Adresse & Kontakt) und **Vereine** (mehrere möglich;
   wie bei den Schießständen Adresse, Homepage, Telefon, E-Mail, Ansprechperson mit Navigation, dazu Mitglieds-Nr.,
-  Mitglied seit, Verband, Lizenz-Nr.) für den Trainingsnachweis – Formulare einspaltig (eine Zeile je Feld).
+  Mitglied seit, Verband, Lizenz-Nr.) für den Trainingsnachweis (Nachweis) – Formulare einspaltig (eine Zeile je Feld).
   Reihenfolge: Waffen, Munition, Wertungsmodi, Schütze, Vereine, Schießstände.
 - **Analyse** – Kennzahlen, Leistungsverlauf (Leistung %, Gesamt, Ø/Schuss, Hit Factor) mit Trendlinie,
   Einschätzung „besser / gleichbleibend / schlechter“ und Schussbelastung je Waffe
-- **Daten** – **Trainingsnachweis** zum Drucken oder als PDF (z. B. für Behörde/Verband): Zeitraum (letzte 12 Monate,
+- **Nachweis** – eigene Kachel auf der Startseite. **Trainingsnachweis** zum Drucken oder als PDF (z. B. für Behörde/Verband): Zeitraum (letzte 12 Monate,
   dieses Jahr, Vorjahr, frei), Filter Training/Bewerb und Schießstände, Auswahl der Vereine; Ergebnisse,
   Spalte „Bestätigung Standaufsicht“, Erklärung des Schützen und Vereinsbestätigung je einzeln ein-/ausblendbar.
   Inhalt: Schütze & Vereine, Zusammenfassung mit aktiven Monaten, Waffenübersicht, Liste aller Termine. Vorschau als
   A4-Blatt, dann „Drucken / PDF“ (im Druckdialog „Als PDF speichern“). Die gewählten Optionen bleiben gespeichert.
+  Dazu **Behördenkontakte & Kontrollen**: Datum, Art (Kontrolle/Überprüfung, Kontakt/Gespräch, Schreiben/Bescheid,
+  Antrag/Meldung, Sonstiges), Behörde/Stelle (mit Vorschlägen), Anlass, Sachbearbeiter/Kontrollorgan, Geschäftszahl,
+  Ergebnis (ohne/mit Beanstandung, offen), Frist/Wiedervorlage und Notiz; fällige Fristen werden hervorgehoben
+  (auch auf der Startseite). Im JSON-Backup enthalten; der Import ergänzt neue und ersetzt nur neuere Stände.
 - **Daten** – JSON-Backup (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau, CSV-Export,
   Backup-Erinnerung, Speicherort-/Schutzanzeige, optionale Direkt-Synchronisierung (Desktop)
 
