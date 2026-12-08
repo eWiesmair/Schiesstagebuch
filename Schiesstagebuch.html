@@ -1099,7 +1099,6 @@
       </div>
       <div class="flex flex-wrap items-center justify-end gap-2">
         <span class="mr-auto text-[11px] text-slate-400">Download blockiert? Bild lange drücken → „Bild herunterladen“.</span>
-        <button id="btnZoomShare" type="button" class="hidden px-4 py-2.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-sm font-semibold text-white transition">Teilen</button>
         <button id="btnZoomDownload" type="button" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition">Speichern</button>
       </div>
     </div>
@@ -1125,27 +1124,21 @@
         <button id="btnPngClose" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 text-sm font-semibold transition" aria-label="Schließen">✕</button>
       </div>
       <div class="space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Ergebnis-Grafik (1920 × 1080)</div>
-          <button id="btnPngView" type="button" class="text-xs font-semibold text-gold-300 hover:text-gold-200 px-2 py-1 rounded-lg hover:bg-white/5 transition">Ansehen</button>
-        </div>
-        <div id="pngShareRow" class="grid grid-cols-1 gap-2">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Ergebnis-Grafik (1920 × 1080)</div>
+        <div class="grid grid-cols-2 gap-2">
           <button id="btnPngDownload" type="button" class="py-3 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-sm transition active:scale-[0.98]">Speichern</button>
-          <button id="btnPngShare" type="button" class="hidden py-3 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-sm transition active:scale-[0.98]">Teilen</button>
+          <button id="btnPngView" type="button" class="py-3 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-sm transition active:scale-[0.98]">Ansehen</button>
         </div>
       </div>
       <div id="pngReportBlock" class="hidden space-y-2 pt-3 border-t border-white/10">
-        <div class="flex items-center justify-between gap-2">
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Bewerbsbericht</div>
-          <button id="btnReportView" type="button" class="text-xs font-semibold text-gold-300 hover:text-gold-200 px-2 py-1 rounded-lg hover:bg-white/5 transition">Ansehen</button>
-        </div>
-        <div id="reportShareRow" class="grid grid-cols-1 gap-2">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Bewerbsbericht</div>
+        <div class="grid grid-cols-2 gap-2">
           <button id="btnReportDownload" type="button" class="py-3 px-3 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-gold-300 font-bold text-sm transition active:scale-[0.98]">Speichern</button>
-          <button id="btnReportShare" type="button" class="hidden py-3 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-sm transition active:scale-[0.98]">Teilen</button>
+          <button id="btnReportView" type="button" class="py-3 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-sm transition active:scale-[0.98]">Ansehen</button>
         </div>
       </div>
-      <p id="pngHint" class="text-[11px] text-slate-500">„Speichern“ legt die PNG im Download-Ordner ab (Android: Dateien › Downloads, iPhone: Dateien-App › Downloads, PC: Downloads). „Teilen“ öffnet – falls vorhanden – das Teilen-Menü (WhatsApp, Mail …).</p>
-      <p class="text-[10px] text-slate-600 text-right">App-Version 0eb876d521a5</p>
+      <p id="pngHint" class="text-[11px] text-slate-500">„Speichern“ legt die PNG im Download-Ordner ab (Android: Dateien › Downloads, iPhone: Dateien-App › Downloads, PC: Downloads). „Ansehen“ zeigt das Bild groß – lange drücken → „Bild herunterladen“, kopieren oder teilen.</p>
+      <p class="text-[10px] text-slate-600 text-right">App-Version 834fb4464afc</p>
     </div>
   </div>
 
@@ -6123,17 +6116,8 @@
     document.addEventListener("touchstart", noop, { passive: true });
     document.addEventListener("pointerdown", noop, { passive: true });
   }
-  function canShareFiles() {
-    if (typeof navigator.share !== "function" || typeof navigator.canShare !== "function") return false;
-    try {
-      return navigator.canShare({ files: [new File([new Blob([""], { type: "image/png" })], "test.png", { type: "image/png" })] });
-    } catch {
-      return false;
-    }
-  }
   async function buildGraphic(state, c) {
-    const weapon = getWeaponLabel(state);
-    return { blob: await canvasToBlob(c), filename: buildExportFilename(state), title: weapon ? `Schießtraining – ${weapon}` : "Schießtraining" };
+    return { blob: await canvasToBlob(c), filename: buildExportFilename(state) };
   }
   async function buildReport(state) {
     if (document.fonts && document.fonts.load) {
@@ -6148,7 +6132,7 @@
     const layout = layoutCompetitionReport(off.getContext("2d"), state);
     off.height = layout.height;
     renderCompetitionReportTo(off.getContext("2d"), state, layout);
-    return { blob: await canvasToBlob(off), filename: buildReportFilename(state), title: "Bewerbsbericht" };
+    return { blob: await canvasToBlob(off), filename: buildReportFilename(state) };
   }
   var prepared = { key: "", graphic: null, report: null, graphicPromise: null };
   var exportKey = (state) => JSON.stringify(state);
@@ -6196,19 +6180,6 @@
     triggerBlobDownload(item.blob, item.filename);
     showToast(`Im Download-Ordner gespeichert: ${item.filename}`);
   }
-  async function shareItem(item, label) {
-    if (!item || !item.blob) return showToast(`${label} konnte nicht erstellt werden.`);
-    const file = new File([item.blob], item.filename, { type: "image/png" });
-    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: item.title });
-        return;
-      } catch (err) {
-        if (err && err.name === "AbortError") return;
-      }
-    }
-    saveItem(item, label);
-  }
   function withGraphic(fn) {
     const ready = getPrepared("graphic");
     if (ready) return fn(ready, "PNG");
@@ -6221,12 +6192,9 @@
     getReport().then((item) => fn(item, "Bewerbsbericht"), () => fn(null, "Bewerbsbericht"));
   }
   var downloadPng = () => withGraphic(saveItem);
-  var sharePng = () => withGraphic(shareItem);
   var downloadReport = () => withReport(saveItem);
-  var shareReport = () => withReport(shareItem);
   var zoomKind = () => document.getElementById("zoomModal").dataset.kind || "graphic";
   var downloadZoom = () => zoomKind() === "report" ? downloadReport() : downloadPng();
-  var shareZoom = () => zoomKind() === "report" ? shareReport() : sharePng();
   var zoomUrl = null;
   function setZoomImage(kind, src, title) {
     const img = document.getElementById("zoomPreviewImg");
@@ -6242,22 +6210,11 @@
       if (!item || !item.blob) return showToast(`${label} konnte nicht erstellt werden.`);
       closePngModal();
       setZoomImage("report", URL.createObjectURL(item.blob), "Bewerbsbericht");
-      applyShareMode();
       document.getElementById("zoomModal").classList.remove("hidden");
-    });
-  }
-  function applyShareMode() {
-    const share = canShareFiles();
-    ["btnPngShare", "btnReportShare", "btnZoomShare"].forEach((id) => document.getElementById(id).classList.toggle("hidden", !share));
-    ["pngShareRow", "reportShareRow"].forEach((id) => {
-      const row = document.getElementById(id);
-      row.classList.toggle("grid-cols-1", !share);
-      row.classList.toggle("grid-cols-2", share);
     });
   }
   function openPngModal() {
     document.getElementById("pngReportBlock").classList.toggle("hidden", !isCompetition(getExportTarget().state));
-    applyShareMode();
     prepareExports();
     document.getElementById("pngModal").classList.remove("hidden");
   }
@@ -6293,7 +6250,6 @@
   }
   function openZoomModal() {
     setZoomImage("graphic", getExportTarget().canvas.toDataURL("image/png"), "Vorschau 1920 × 1080 px (16:9)");
-    applyShareMode();
     prepareExports();
     document.getElementById("zoomModal").classList.remove("hidden");
     showGraphicBlobInZoom();
@@ -6338,16 +6294,13 @@
       if (e.target.id === "zoomModal") closeZoomModal();
     });
     document.getElementById("btnZoomDownload").addEventListener("click", downloadZoom);
-    document.getElementById("btnZoomShare").addEventListener("click", shareZoom);
     enableRepeatDownloads();
     document.getElementById("btnCreatePng").addEventListener("click", openPngModal);
     document.getElementById("btnPngClose").addEventListener("click", closePngModal);
     document.getElementById("pngModal").addEventListener("click", (e) => {
       if (e.target.id === "pngModal") closePngModal();
     });
-    document.getElementById("btnPngShare").addEventListener("click", sharePng);
     document.getElementById("btnPngDownload").addEventListener("click", downloadPng);
-    document.getElementById("btnReportShare").addEventListener("click", shareReport);
     document.getElementById("btnReportDownload").addEventListener("click", downloadReport);
     document.getElementById("btnPngView").addEventListener("click", () => {
       closePngModal();
