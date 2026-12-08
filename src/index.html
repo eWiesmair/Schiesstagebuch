@@ -1080,13 +1080,14 @@
   <div id="zoomModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-6">
     <div class="w-full max-w-6xl space-y-3">
       <div class="flex items-center justify-between">
-        <span class="text-sm font-semibold text-slate-200">Vorschau 1920 × 1080 px (16:9)</span>
+        <span id="zoomTitle" class="text-sm font-semibold text-slate-200">Vorschau 1920 × 1080 px (16:9)</span>
         <button id="btnCloseZoom" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-semibold text-white transition">Schließen ✕</button>
       </div>
-      <div class="rounded-2xl overflow-hidden border border-white/15 shadow-2xl bg-[#12151a]">
+      <div class="rounded-2xl overflow-auto max-h-[75vh] border border-white/15 shadow-2xl bg-[#12151a]">
         <img id="zoomPreviewImg" src="" alt="Vollbild-Vorschau der Trainingsgrafik" class="w-full h-auto block" />
       </div>
-      <div class="flex justify-end gap-2">
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <span class="mr-auto text-[11px] text-slate-400">Download blockiert? Bild lange drücken → „Bild herunterladen“.</span>
         <button id="btnZoomShare" type="button" class="hidden px-4 py-2.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-sm font-semibold text-white transition">Teilen</button>
         <button id="btnZoomDownload" type="button" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition">Speichern</button>
       </div>
@@ -1113,14 +1114,20 @@
         <button id="btnPngClose" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 text-sm font-semibold transition" aria-label="Schließen">✕</button>
       </div>
       <div class="space-y-2">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Ergebnis-Grafik (1920 × 1080)</div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Ergebnis-Grafik (1920 × 1080)</div>
+          <button id="btnPngView" type="button" class="text-xs font-semibold text-gold-300 hover:text-gold-200 px-2 py-1 rounded-lg hover:bg-white/5 transition">Ansehen</button>
+        </div>
         <div id="pngShareRow" class="grid grid-cols-1 gap-2">
           <button id="btnPngDownload" type="button" class="py-3 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-sm transition active:scale-[0.98]">Speichern</button>
           <button id="btnPngShare" type="button" class="hidden py-3 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-sm transition active:scale-[0.98]">Teilen</button>
         </div>
       </div>
       <div id="pngReportBlock" class="hidden space-y-2 pt-3 border-t border-white/10">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Bewerbsbericht</div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Bewerbsbericht</div>
+          <button id="btnReportView" type="button" class="text-xs font-semibold text-gold-300 hover:text-gold-200 px-2 py-1 rounded-lg hover:bg-white/5 transition">Ansehen</button>
+        </div>
         <div id="reportShareRow" class="grid grid-cols-1 gap-2">
           <button id="btnReportDownload" type="button" class="py-3 px-3 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-gold-300 font-bold text-sm transition active:scale-[0.98]">Speichern</button>
           <button id="btnReportShare" type="button" class="hidden py-3 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-sm transition active:scale-[0.98]">Teilen</button>

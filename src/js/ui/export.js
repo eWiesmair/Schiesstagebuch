@@ -61,6 +61,15 @@ const canvasToBlob = (c) => new Promise(resolve => {
   }
 });
 
+// Chrome lässt pro Seite nur einen Download zu, bis der Nutzer wieder mit der Seite interagiert. Am Handy zählt
+// dafür nur ein Touch-Ereignis – und das meldet Chrome nur, wenn die Seite Touch-Listener hat. Ohne diesen
+// (leeren, passiven) Listener blockiert Android-Chrome den zweiten Download (z. B. Bericht nach Grafik) bis zum Neuladen.
+export function enableRepeatDownloads() {
+  const noop = () => {};
+  document.addEventListener('touchstart', noop, { passive: true });
+  document.addEventListener('pointerdown', noop, { passive: true });
+}
+
 // Teilen von Bilddateien möglich (Handy-Browser, teils auch Desktop)? Dann zusätzlich „Teilen“ anbieten.
 export function canShareFiles() {
   if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return false;
@@ -163,6 +172,34 @@ export const downloadPng = () => withGraphic(saveItem);
 export const sharePng = () => withGraphic(shareItem);
 export const downloadReport = () => withReport(saveItem);
 export const shareReport = () => withReport(shareItem);
+
+// Vollbild-Ansicht zeigt Grafik oder Bewerbsbericht; die Knöpfe dort richten sich danach.
+// Ausweichweg, falls ein Download blockiert wird: Bild lange drücken → „Bild herunterladen“.
+const zoomKind = () => document.getElementById('zoomModal').dataset.kind || 'graphic';
+export const downloadZoom = () => (zoomKind() === 'report' ? downloadReport() : downloadPng());
+export const shareZoom = () => (zoomKind() === 'report' ? shareReport() : sharePng());
+
+let zoomUrl = null;
+export function setZoomImage(kind, src, title) {
+  const img = document.getElementById('zoomPreviewImg');
+  if (zoomUrl) URL.revokeObjectURL(zoomUrl);
+  zoomUrl = src.startsWith('blob:') ? src : null;
+  img.src = src;
+  img.alt = kind === 'report' ? 'Bewerbsbericht' : 'Vollbild-Vorschau der Trainingsgrafik';
+  document.getElementById('zoomTitle').textContent = title;
+  document.getElementById('zoomModal').dataset.kind = kind;
+}
+
+// Bewerbsbericht in der Vollbild-Ansicht öffnen
+export function openReportView() {
+  withReport((item, label) => {
+    if (!item || !item.blob) return showToast(`${label} konnte nicht erstellt werden.`);
+    closePngModal();
+    setZoomImage('report', URL.createObjectURL(item.blob), 'Bewerbsbericht');
+    applyShareMode();
+    document.getElementById('zoomModal').classList.remove('hidden');
+  });
+}
 
 // „Speichern“ (Download-Ordner) überall; „Teilen“ zusätzlich, wenn der Browser Bilder teilen kann
 export function applyShareMode() {

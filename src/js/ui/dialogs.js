@@ -1,6 +1,6 @@
 // Toast-Meldungen, Bestätigungsdialog und Vollbild-Vorschau.
 import { store } from '../store.js';
-import { applyShareMode, getExportTarget, prepareExports } from './export.js';
+import { applyShareMode, getExportTarget, prepareExports, setZoomImage } from './export.js';
 
 export function showToast(message) {
   const toast = document.getElementById('toast');
@@ -32,7 +32,7 @@ export function closeConfirm() {
 }
 
 export function openZoomModal() {
-  document.getElementById('zoomPreviewImg').src = getExportTarget().canvas.toDataURL('image/png');
+  setZoomImage('graphic', getExportTarget().canvas.toDataURL('image/png'), 'Vorschau 1920 × 1080 px (16:9)');
   applyShareMode();
   prepareExports();
   document.getElementById('zoomModal').classList.remove('hidden');
