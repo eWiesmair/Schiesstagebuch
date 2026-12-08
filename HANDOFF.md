@@ -1,13 +1,13 @@
 # HANDOFF
-- **Datum:** 2026-12-08 | **Branch/Tag:** `ccr-620569f8-6yg2qq` (PR gegen `main` = `4e6a0f9`, inkl. PR #63) | **Status:** `stabil`
+- **Datum:** 2026-12-08 | **Branch/Tag:** `main` = `740a66b` (inkl. PR #64; veröffentlicht, CI + Deploy grün) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Keine Summenzeile unter der Liste** (neu; Nutzer: „steht ja oben schon“): Zeile „Summe: x Termine (…)“ samt Schuss-Summe entfällt (davor PR #63: nur „zzgl. x Siegerehrungen“ entfernt); Termine, Arten und Schuss nur in der Zusammenfassung oben. Siegerehrungen bleiben in der Liste (Nr. „–“), Dialog-Zähler „+ x Siegerehrung(en)“ bleibt (Nutzerwunsch).
+- **Keine Summenzeile unter der Liste** (PR #64; Nutzer: „steht ja oben schon“): Zeile „Summe: x Termine (…)“ samt Schuss-Summe entfällt (davor PR #63: nur „zzgl. x Siegerehrungen“ entfernt); Termine, Arten und Schuss nur in der Zusammenfassung oben. Siegerehrungen bleiben in der Liste (Nr. „–“), Dialog-Zähler „+ x Siegerehrung(en)“ bleibt (Nutzerwunsch).
 - **Nachweis-Terminzählung** (PR #62, vom Nutzer bestätigt, `recordTerminKey`/`countTermine` in `core/record.js`): mehrere Aktivitäten am selben Tag = ein Termin, außer andere Art, beim Bewerb/Weiterbildung anderer Name (ohne Groß-/Kleinschreibung), bei Training/DryFire andere Waffe (ohne Waffenname: Waffenart `weaponIcon`). Gleiche Waffe mit anderer Distanz/Disziplin zählt nicht extra.
-  - Gilt für Summe, Arten-Aufschlüsselung, Monatsband, Waffenübersicht (Termine je Waffe), Modal-Zähler, Nachweis-Seite und Startseite („x Termine in 12 Mon.“); Schuss weiter Summe aller Aktivitäten.
+  - Gilt für Zusammenfassung (Termine, Arten),  Monatsband, Waffenübersicht (Termine je Waffe), Modal-Zähler, Nachweis-Seite und Startseite („x Termine in 12 Mon.“); Schuss weiter Summe aller Aktivitäten.
   - Liste: Nr. = Termin-Nummer; weitere Aktivitäten desselben Termins tragen dieselbe Nummer grau (`.tn-repeat`); Siegerehrung „–“.
   - Hinweis im Nachweis-Dialog (Art) ergänzt; Arten-Chips zählen weiterhin Einträge.
-  - Text „Ergebnisse dienen nur der Information.“ unter dem Nachweis entfernt (`.tn-note` gelöscht).
+  - Text „Ergebnisse dienen nur der Information.“ unter dem Nachweis entfernt (PR #62, `.tn-note` gelöscht).
 - Davor (stabil): N/A bei Zielscheiben (PR #61), Wertungsmodus Fallscheiben (PR #60), Nachweis-Zusammenfassung (PR #59), einheitliche Tagebuch-Karten, Hit Factor von Hand, Siegerehrung-Höchstwert, Scheibenarten Präzision/Duell/LP, Arten DryFire/Weiterbildung/Siegerehrung.
 - Verifiziert: Lint, 279 Unit-Tests, 82 E2E-Tests (Desktop + Pixel 7; 6 übersprungen) lokal grün.
 
@@ -27,6 +27,7 @@
 - Bisherige gelten: Platz Hauptwert vor Ergebnis; Name ist Titel; Nachweis-Ergebnis ohne Einheit; Scheibenart Unterart von `targetType: 'target'`; LP-Mitte = `X` (11); Analyse nur Training/Bewerb; E2E vor `reload` per `expect.poll` auf IndexedDB warten; `dist/` nicht committen; je Thema ein PR, Merge-Commit, kein Auto-Merge, Merge nur bei grüner CI; HANDOFF als letzter PR-Commit.
 
 ## Offene Punkte & bekannte Bugs
+- Nachweis: Arten-Chips im Dialog zählen Einträge, nicht Termine (Zahlen weichen bei mehreren Aktivitäten je Tag von der Termin-Zahl ab); Dokument erklärt die Terminzählung nicht.
 - Fallscheiben: keine Zeitnahme; bestehende Installationen erhalten den Standard-Wertungsmodus nicht automatisch; Analyse-KPIs „Ø je Serie/Schuss“ zeigen bei Fallscheiben Dezimalwerte statt Trefferquote.
 - Kein E2E-Test prüft die Kartenzeilen im Detail (nur Unit-Tests auf `summarizeEntry`).
 - Hit Factor von Hand: Grafik-Kopf zeigt bei fehlenden Treffern Punkte 0 / Zeit „–“; Grafik kennzeichnet „von Hand“ nicht.
@@ -35,6 +36,7 @@
 - Unverändert offen: Siegerehrung nicht mit Cup-Runden verknüpft; Federal-SV Art.-Nr. „7141“ prüfen; Import-Duplikate bei Munition unter anderem Namen; 2× „Speichern“ in Android-Chrome; abgelehnter Mehrfach-Download sperrt Tab; Escape schließt Schießstand-Formular nicht; Datumsfelder folgen Systemsprache; „Letzte 12 Monate“ meist 13 angebrochene Monate; E2E ohne Offline, Teilen-Menü, IPSC-Tastenfeld.
 
 ## Nächster Schritt
+- Nutzer: gedruckten Nachweis (PDF) ohne Summenzeile prüfen.
 - Nutzer: N/A bei einer Zielscheiben-Aktivität auf dem Handy testen.
 - Nutzer: in Stammdaten Wertungsmodus „Fallscheiben“ anlegen, auf dem Handy erfassen und Grafik prüfen.
 - Optionen: Zeitnahme für Fallscheiben; Analyse-KPIs für Fallscheiben als Trefferquote; „1.200“ als Tausenderpunkt erkennen.
