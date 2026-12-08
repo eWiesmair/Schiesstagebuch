@@ -30,3 +30,10 @@ Bei dem Befehl `Update HANDOFF.md` die Datei `HANDOFF.md` im Root-Verzeichnis vo
 - Nur verifizierte Fakten aus Codebase und Chat übernehmen.
 - Erledigte oder veraltete Punkte aus dem Vorzustand konsequent entfernen.
 - Keine automatischen Git-Commits/-Pushes ohne explizite Anweisung.
+
+## Git & Pull Requests
+
+- Je Thema ein PR gegen `main`; Merge per Merge-Commit.
+- Claude darf eigene PRs selbst mergen (Merge-Commit), aber nur bei grüner CI: Auto-Merge aktivieren, wenn `main` den Check `test` als Pflicht verlangt; sonst erst nach grüner CI mergen.
+- Merge in `main` veröffentlicht die Seite automatisch (GitHub Actions → GitHub Pages); nur nach bestandenen Tests.
+- `dist/` ist Build-Ergebnis und wird nicht committet.
