@@ -28,6 +28,7 @@ export const store = {
   activeView: 'home',       // 'home' | 'editor' | 'logbook' | 'entry' | 'master' | 'stats' | 'proof' | 'backup'
   viewEntryId: null,        // Ansicht: angezeigter Eintrag (schreibgeschützt)
   viewState: null,          // Ansicht: Eintrag im Editor-Format (unabhängig vom Entwurf)
+  editReturnEntryId: null,  // Editor: aus der Ansicht dieses Eintrags geöffnet → Zurück & Speichern führen dorthin
   logbookFiltersOpen: false, // Tagebuch: Filter ausgeklappt?
   activeTab: 'hits',        // 'hits' | 'setup'
   activeRound: 0,

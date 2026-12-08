@@ -17,7 +17,7 @@ import { getKeypadTokens, handleBackspace, setIpscTime, stepIpscPenalty, handleC
 import { renderLogbookView, toggleFilterPanel } from './logbook.js';
 import { closeAuthorityForm, isAuthorityFormOpen } from './proof.js';
 import { canvas, renderCanvas } from './preview.js';
-import { confirmDeleteSession, openCaptureFromHome, refreshSessionsFromDb, saveCurrentSession, startNewSession } from './sessions.js';
+import { confirmDeleteSession, openCaptureFromHome, refreshSessionsFromDb, returnFromEditorToEntry, saveCurrentSession, startNewSession } from './sessions.js';
 import { renderStatsView } from './statsView.js';
 
 export function bindEvents() {
@@ -31,6 +31,7 @@ export function bindEvents() {
   byId('btnHeaderNewSession').addEventListener('click', startNewSession);
   byId('btnLogbookNewSession').addEventListener('click', startNewSession);
 
+  byId('btnEditorBack').addEventListener('click', returnFromEditorToEntry);
   byId('btnSaveSession').addEventListener('click', () => saveCurrentSession(false));
   byId('btnSaveAsCopy').addEventListener('click', () => saveCurrentSession(true));
   byId('btnDeleteCurrentSession').addEventListener('click', () => {
