@@ -1,0 +1,54 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expect, test as base } from '@playwright/test';
+
+const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'Schiesstagebuch.html');
+export const APP_URL = `file://${APP}`;
+
+// Jede Seite sammelt Konsolenfehler; am Testende darf keiner aufgetreten sein.
+export const test = base.extend({
+  page: async ({ page }, use) => {
+    const errors = [];
+    page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+    page.on('pageerror', err => errors.push(String(err)));
+    await page.goto(APP_URL);
+    await expect(page.locator('#viewHome')).toBeVisible();
+    await use(page);
+    expect(errors, 'Konsolenfehler').toEqual([]);
+  },
+});
+export { expect };
+
+export const visible = (page, id) => expect(page.locator(`#${id}`)).toBeVisible();
+
+export async function goHome(page) {
+  await page.click('#btnHeaderHome');
+  await visible(page, 'viewHome');
+}
+
+// Neue Aktivität öffnen und Treffer über die Tastatur eingeben
+export async function captureHits(page, keys) {
+  await page.click('#homeTileEditor');
+  await visible(page, 'viewEditor');
+  await page.click('#tabBtnHits');
+  await visible(page, 'panelHits');
+  for (const key of keys) await page.keyboard.press(key);
+}
+
+export async function saveSession(page) {
+  await page.click('#btnSaveSession');
+  await visible(page, 'afterSaveModal');
+  await page.click('#btnAfterSaveClose');
+  await expect(page.locator('#afterSaveModal')).toBeHidden();
+}
+
+// Download auslösen und prüfen, dass eine echte PNG-Datei ankommt
+export async function expectPngDownload(page, trigger, namePattern = /\.png$/) {
+  const [download] = await Promise.all([page.waitForEvent('download'), trigger()]);
+  expect(download.suggestedFilename()).toMatch(namePattern);
+  const bytes = fs.readFileSync(await download.path());
+  expect(bytes.subarray(1, 4).toString('latin1')).toBe('PNG');
+  expect(bytes.length).toBeGreaterThan(10_000);
+  return download;
+}

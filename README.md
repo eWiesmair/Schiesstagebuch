@@ -76,10 +76,15 @@ npm run build      # src/ -> Schiesstagebuch.html (Single-File)
 npm test           # Unit-Tests (Vitest)
 npm run lint       # ESLint
 npm run check      # prüft, ob Schiesstagebuch.html und sw.js zum Quellcode passen
+npm run test:e2e   # Oberflächentests (Playwright) gegen die gebaute Schiesstagebuch.html
 ```
 
+Für die Oberflächentests einmalig den Browser installieren: `npx playwright install chromium`.
+Sie laufen als Desktop-Chrome und als Pixel 7 und prüfen u. a. Erfassen, Speichern, Tagebuch,
+PNG-Export (Speichern/Ansehen), Bewerbsbericht, Stammdaten, Analyse und JSON-/CSV-Export.
+
 Nach einer Änderung in `src/` immer `npm run build` ausführen und die neue `Schiesstagebuch.html`
-mit committen. Die GitHub Action (`.github/workflows/ci.yml`) führt Lint, Tests und `check` aus.
+mit committen. Die GitHub Action (`.github/workflows/ci.yml`) führt Lint, Unit-Tests, `check` und die Oberflächentests aus.
 
 ### Struktur
 
@@ -111,5 +116,6 @@ src/
 scripts/build.mjs     bündelt alles in eine Datei (esbuild + Tailwind CLI + Base64-Schriften) und erzeugt sw.js
 src/sw.template.js    Offline-Cache für die GitHub-Seite (Version = Prüfsumme der App)
 manifest.webmanifest, icons/   App-Installation (nur Webseite)
-tests/                Vitest-Tests
+tests/                Unit-Tests (Vitest, nur core/)
+e2e/                  Oberflächentests (Playwright)
 ```
