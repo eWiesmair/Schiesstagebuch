@@ -41,6 +41,8 @@
 .tn-wtab td { padding: 1.5px 0; }
 .tn-list { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 8.5pt; }
 .tn-list th { text-align: left; font-size: 7.3pt; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #333; border-bottom: 1.5px solid #111; padding: 4px; vertical-align: bottom; }
+.tn-list th.tn-r { text-align: right; }
+.tn-list .tn-score { padding-left: 10px; }
 .tn-list td { border-bottom: 1px solid #ccc; padding: 3.5px 4px; vertical-align: top; }
 .tn-list thead { display: table-header-group; }
 .tn-list tr { break-inside: avoid; }
