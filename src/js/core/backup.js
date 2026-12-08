@@ -4,7 +4,7 @@ import { DEFAULT_ROUNDS_COUNT, SESSION_SCHEMA_VERSION } from './constants.js';
 import { formatGermanDecimal, formatHitFactor, formatSeconds } from './format.js';
 import { cloneSessionToEditor, createId } from './model.js';
 import { getRingMax, getSessionTypeLabel } from './scoring.js';
-import { toStoredSession } from './session.js';
+import { clampFutureTimestamps, toStoredSession } from './session.js';
 import { computeStatistics, getCurrentRounds } from './stats.js';
 
 export const BACKUP_SCHEMA_VERSION = 1;
@@ -52,10 +52,14 @@ function validIso(v) {
 // Bringt einen importierten Eintrag in das aktuelle Speicherformat (null = unbrauchbar).
 export function normalizeImportedSession(raw, nowIso = new Date().toISOString()) {
   if (!raw || typeof raw !== 'object') return null;
-  return toStoredSession(cloneSessionToEditor(raw), {
-    id: (typeof raw.id === 'string' && raw.id.trim()) ? raw.id.trim().slice(0, 100) : createId(),
+  const times = {
     createdAt: validIso(raw.createdAt) || nowIso,
     updatedAt: validIso(raw.updatedAt) || validIso(raw.createdAt) || nowIso
+  };
+  clampFutureTimestamps(times, nowIso); // Zeitstempel in der Zukunft -> Importzeitpunkt
+  return toStoredSession(cloneSessionToEditor(raw), {
+    id: (typeof raw.id === 'string' && raw.id.trim()) ? raw.id.trim().slice(0, 100) : createId(),
+    ...times
   });
 }
 

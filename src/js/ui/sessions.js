@@ -4,7 +4,7 @@ import { formatShortDate } from '../core/format.js';
 import { applyProfileToState } from '../core/masterdata.js';
 import { cloneSessionToEditor, createId, createNewEditorState, getTodayIso, getWeaponLabel } from '../core/model.js';
 import { linkAllSessions, linkSessionRefs } from '../core/refs.js';
-import { toStoredSession } from '../core/session.js';
+import { clampFutureTimestamps, toStoredSession } from '../core/session.js';
 import { store } from '../store.js';
 import { renderBackupView, writeBackupToLinkedFile } from './backup.js';
 import { openConfirm, showToast } from './dialogs.js';
@@ -31,12 +31,15 @@ export function buildSessionPayload(forceNewId = false) {
 const masterData = () => ({ weapons: store.customWeapons, ammo: store.customAmmo, ranges: store.customRanges });
 
 // Einträge mit den Stammdaten verknüpfen (IDs ergänzen, Namen nachführen) und Änderungen zurückschreiben.
-// Der Bearbeitungsstand (updatedAt) bleibt dabei unverändert.
+// Der Bearbeitungsstand (updatedAt) bleibt dabei unverändert – außer er liegt in der Zukunft
+// (z. B. aus einer älteren Importdatei): dann auf "jetzt", sonst gälte der Eintrag nach jedem Backup weiter als ungesichert.
 async function linkSessionsToMasterData() {
-  const changed = linkAllSessions(store.sessions, masterData());
-  if (!changed.length) return;
+  const nowIso = new Date().toISOString();
+  const changed = new Set(linkAllSessions(store.sessions, masterData()));
+  for (const s of store.sessions) if (clampFutureTimestamps(s, nowIso)) changed.add(s);
+  if (!changed.size) return;
   try {
-    await dbPutSessions(changed);
+    await dbPutSessions([...changed]);
   } catch (err) {
     console.warn('Verknüpfung mit den Stammdaten nicht gespeichert:', err);
   }

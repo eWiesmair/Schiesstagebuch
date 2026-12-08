@@ -1,0 +1,46 @@
+import fs from 'node:fs';
+import { expect, test, visible } from './helpers.js';
+
+const FUTURE = '2099-01-01T00:00:00.000Z';
+const entry = (i) => ({
+  id: `zukunft-${i}`, date: '2025-05-01', createdAt: FUTURE, updatedAt: FUTURE,
+  weaponName: 'Pistole', rounds: [['9', '10']]
+});
+
+async function backupAndExpectNoReminder(page) {
+  await expect(page.locator('#backupReminder')).toBeVisible();
+  await Promise.all([page.waitForEvent('download'), page.click('#btnReminderBackup')]);
+  await expect(page.locator('#backupReminder')).toBeHidden();
+  await expect(page.locator('#homeBackupInfo')).not.toContainText('fällig');
+  await page.reload();
+  await visible(page, 'viewHome');
+  await expect(page.locator('#backupReminder')).toBeHidden();
+}
+
+test('Import mit Zeitstempeln in der Zukunft: Backup beendet die Erinnerung', async ({ page }, testInfo) => {
+  const file = testInfo.outputPath('import.json');
+  fs.writeFileSync(file, JSON.stringify({ sessions: Array.from({ length: 6 }, (_, i) => entry(i)) }));
+  await page.click('#homeTileBackup');
+  await visible(page, 'viewBackup');
+  await page.setInputFiles('#inputImportJson', file);
+  await visible(page, 'confirmModal');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#backupCountSessions')).toHaveText('6');
+  await backupAndExpectNoReminder(page);
+});
+
+test('Bereits gespeicherte Einträge mit Zeitstempeln in der Zukunft werden beim Laden korrigiert', async ({ page }) => {
+  await page.evaluate((list) => new Promise((resolve, reject) => {
+    const req = indexedDB.open('SchiessTagebuchDB');
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const tx = req.result.transaction('sessions', 'readwrite');
+      for (const s of list) tx.objectStore('sessions').put(s);
+      tx.oncomplete = () => { req.result.close(); resolve(); };
+      tx.onerror = () => reject(tx.error);
+    };
+  }), Array.from({ length: 6 }, (_, i) => entry(i)));
+  await page.reload();
+  await visible(page, 'viewHome');
+  await backupAndExpectNoReminder(page);
+});

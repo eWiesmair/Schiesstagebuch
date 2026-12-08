@@ -1,7 +1,8 @@
 # HANDOFF
-- **Datum:** 2026-12-08 | **Branch/Tag:** `main` = `c19ed31` (Merge PR #38, Branch `ccr-e1681a13-ep2t55`) | **Status:** `stabil` (CI + Pages-Deploy für `c19ed31` grün)
+- **Datum:** 2026-12-08 | **Branch/Tag:** `main` = `dbf3c82` (Merge PR #40, Branch `ccr-b9744ebf-5h8lwq`) | **Status:** `stabil` (CI auf PR-Head grün)
 
 ## Aktueller Stand
+- **Trainingsnachweis „Waffen im Zeitraum“ alphanumerisch sortiert** (PR #40, gemergt): `buildRecordData` sortiert nach Waffenlabel mit `localeCompare(…, 'de', { numeric: true, sensitivity: 'base' })` (P2 vor P10, Groß/klein egal), „Ohne Waffe“ zuletzt; vorher nach Anzahl Termine.
 - **Stammdaten über eindeutige IDs verknüpft** (PR #38, gemergt):
   - Einträge speichern `weaponId`, `ammoId`, `rangeId` (Wertungsmodus schon vorher per `scoringProfileId`).
   - Namensfelder (`weaponName`, `weaponIcon`, `ammo`, `location`) sind Kopie; werden aus Stammdaten nachgeführt → Umbenennen/Waffenart ändern wirkt auf alle Einträge, Entwurf (`store.state`) und Ansicht (`store.viewState`).
@@ -10,9 +11,10 @@
   - Backup-Import: Stammdaten mit gleicher ID = derselbe Datensatz (lokaler bleibt, kein Duplikat); gleicher Name mit anderer ID weiterhin verworfen; danach Neuverknüpfung aller Einträge.
   - `SESSION_SCHEMA_VERSION` 3 → 4.
 - Neues App-Icon (PR #36), Nachweis-Seite (PR #35), Stammdaten klappbar (PR #33), Schütze/Vereine (PR #31), Trainingsnachweis (PR #29) unverändert.
-- Verifiziert lokal (Stand PR #38): Lint, 191 Unit-Tests, 40 E2E-Tests (Desktop + Pixel 7); CI auf PR-Head und `main` grün, Pages-Deploy erfolgreich.
+- Verifiziert lokal (Stand PR #40): Lint, 192 Unit-Tests, 40 E2E-Tests (Desktop + Pixel 7); CI auf PR-Head grün.
 
 ## Relevante Dateien
+- `src/js/core/record.js`: `buildRecordData` – Sortierung der Waffenübersicht (PR #40); Test in `tests/record.test.js`.
 - `src/js/core/refs.js` (neu): `resolveSessionRefs`, `linkSessionRefs`, `linkAllSessions`, `countSessionsUsing`.
 - `src/js/core/masterdata.js` (`findWeaponForState`, `applyWeaponToState` setzt `weaponId`), `ranges.js` (`findRangeForState`), `ammo.js` (`findAmmoByName`, `findAmmoForState`).
 - `src/js/core/model.js`: `cloneSessionToEditor` mit `weaponId`/`ammoId`/`rangeId`.

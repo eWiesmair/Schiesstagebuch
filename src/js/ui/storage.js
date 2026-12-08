@@ -7,6 +7,7 @@ import { buildBackupJsonString, renderBackupView } from './backup.js';
 import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { openPngModal, triggerBlobDownload } from './export.js';
+import { renderHomeView } from './home.js';
 
 // Browser bitten, die Daten nicht von selbst zu löschen (Safari: 7-Tage-Regel, Android: Speicherknappheit).
 export async function requestPersistentStorage() {
@@ -68,6 +69,7 @@ export async function markBackupDone() {
   await dbSetMeta('lastBackupAt', store.lastBackupAt);
   renderBackupView();
   renderBackupReminder();
+  if (store.activeView === 'home') renderHomeView(); // Kachel „Backup fällig“ aktualisieren
 }
 
 // Backup über das Teilen-Menü (Handy: iCloud Drive, Google Drive, Mail …), sonst als Download.
