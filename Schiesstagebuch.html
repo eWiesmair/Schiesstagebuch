@@ -1145,7 +1145,7 @@
         </div>
       </div>
       <p id="pngHint" class="text-[11px] text-slate-500">„Speichern“ legt die PNG im Download-Ordner ab (Android: Dateien › Downloads, iPhone: Dateien-App › Downloads, PC: Downloads). „Teilen“ öffnet – falls vorhanden – das Teilen-Menü (WhatsApp, Mail …).</p>
-      <p class="text-[10px] text-slate-600 text-right">App-Version 3282c61d7163</p>
+      <p class="text-[10px] text-slate-600 text-right">App-Version 0eb876d521a5</p>
     </div>
   </div>
 
@@ -6150,16 +6150,18 @@
     renderCompetitionReportTo(off.getContext("2d"), state, layout);
     return { blob: await canvasToBlob(off), filename: buildReportFilename(state), title: "Bewerbsbericht" };
   }
-  var prepared = { key: "", graphic: null, report: null };
+  var prepared = { key: "", graphic: null, report: null, graphicPromise: null };
   var exportKey = (state) => JSON.stringify(state);
   function prepareExports() {
     const { state, canvas: c } = getExportTarget();
     const key = exportKey(state);
-    prepared = { key, graphic: null, report: null };
-    buildGraphic(state, c).then((g) => {
+    const graphicPromise = buildGraphic(state, c).then((g) => {
       if (prepared.key === key) prepared.graphic = g;
-    }).catch(() => {
+      return g;
     });
+    graphicPromise.catch(() => {
+    });
+    prepared = { key, graphic: null, report: null, graphicPromise };
     if (isCompetition(state)) buildReport(state).then((r) => {
       if (prepared.key === key) prepared.report = r;
     }).catch(() => {
@@ -6173,7 +6175,16 @@
     const ready = getPrepared("graphic");
     if (ready) return ready;
     const { state, canvas: c } = getExportTarget();
+    if (prepared.key === exportKey(state) && prepared.graphicPromise) return prepared.graphicPromise;
     return buildGraphic(state, c);
+  }
+  function showGraphicBlobInZoom() {
+    getGraphic().then((item) => {
+      const modal = document.getElementById("zoomModal");
+      if (!item || !item.blob || modal.classList.contains("hidden") || modal.dataset.kind !== "graphic") return;
+      setZoomImage("graphic", URL.createObjectURL(item.blob), document.getElementById("zoomTitle").textContent);
+    }, () => {
+    });
   }
   async function getReport() {
     const { state } = getExportTarget();
@@ -6285,6 +6296,7 @@
     applyShareMode();
     prepareExports();
     document.getElementById("zoomModal").classList.remove("hidden");
+    showGraphicBlobInZoom();
   }
   function closeZoomModal() {
     document.getElementById("zoomModal").classList.add("hidden");

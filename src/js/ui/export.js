@@ -103,14 +103,18 @@ async function buildReport(state) {
 
 // Bilder vorab erzeugen (beim Öffnen von PNG-Dialog bzw. Zoom): Das Teilen-Menü startet dann ohne Wartezeit –
 // iPhone/Safari erlaubt es nur unmittelbar nach dem Antippen.
-let prepared = { key: '', graphic: null, report: null };
+let prepared = { key: '', graphic: null, report: null, graphicPromise: null };
 const exportKey = (state) => JSON.stringify(state);
 
 export function prepareExports() {
   const { state, canvas: c } = getExportTarget();
   const key = exportKey(state);
-  prepared = { key, graphic: null, report: null };
-  buildGraphic(state, c).then(g => { if (prepared.key === key) prepared.graphic = g; }).catch(() => {});
+  const graphicPromise = buildGraphic(state, c).then(g => {
+    if (prepared.key === key) prepared.graphic = g;
+    return g;
+  });
+  graphicPromise.catch(() => {});
+  prepared = { key, graphic: null, report: null, graphicPromise };
   if (isCompetition(state)) buildReport(state).then(r => { if (prepared.key === key) prepared.report = r; }).catch(() => {});
 }
 
@@ -124,7 +128,18 @@ async function getGraphic() {
   const ready = getPrepared('graphic');
   if (ready) return ready;
   const { state, canvas: c } = getExportTarget();
+  if (prepared.key === exportKey(state) && prepared.graphicPromise) return prepared.graphicPromise;
   return buildGraphic(state, c);
+}
+
+// Vorschau-Grafik als blob:-Bild anzeigen: Nur dafür bietet Android-Chrome beim langen Drücken
+// „Bild herunterladen“ an (bei data:-Bildern nur Kopieren/Teilen).
+export function showGraphicBlobInZoom() {
+  getGraphic().then(item => {
+    const modal = document.getElementById('zoomModal');
+    if (!item || !item.blob || modal.classList.contains('hidden') || modal.dataset.kind !== 'graphic') return;
+    setZoomImage('graphic', URL.createObjectURL(item.blob), document.getElementById('zoomTitle').textContent);
+  }, () => {});
 }
 
 async function getReport() {
