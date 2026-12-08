@@ -44,3 +44,16 @@ describe('Offline-Cache für die GitHub-Seite', () => {
     for (const icon of manifest.icons) expect(fs.existsSync(new URL(`../${icon.src}`, import.meta.url))).toBe(true);
   });
 });
+
+describe('HTML-Gerüst aus src/views/', () => {
+  it('bindet jede Ansicht genau einmal ein', async () => {
+    const { loadTemplate } = await import('../scripts/build.mjs');
+    const index = fs.readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
+    const views = fs.readdirSync(new URL('../src/views/', import.meta.url)).filter(f => f.endsWith('.html'));
+    expect(views.length).toBeGreaterThan(0);
+    for (const view of views) expect(index.split(`<!-- @include views/${view} -->`)).toHaveLength(2);
+    const template = loadTemplate();
+    expect(template).not.toContain('@include');
+    for (const id of ['viewHome', 'viewEditor', 'viewMaster', 'pngModal']) expect(template).toContain(`id="${id}"`);
+  });
+});

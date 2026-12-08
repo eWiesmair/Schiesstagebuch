@@ -5,6 +5,7 @@ import { getTargetPlan, normalizeIpscTime } from '../core/model.js';
 import { getRingMax, getRingTokens, getRowLabel, getTileStyle } from '../core/scoring.js';
 import { computeStatistics, getCurrentRounds } from '../core/stats.js';
 import { store } from '../store.js';
+import { byId } from './dom.js';
 import { markDirty } from './draft.js';
 import { renderCanvas } from './preview.js';
 
@@ -12,7 +13,7 @@ const rowLength = (r) => (getCurrentRounds(store.state)[r] || []).length;
 const activeRowKind = () => (getTargetPlan(store.state)[store.activeRound] || { kind: 'round' }).kind;
 
 export function renderRoundsUI() {
-  const container = document.getElementById('roundsList');
+  const container = byId('roundsList');
   const rounds = getCurrentRounds(store.state);
   const plan = getTargetPlan(store.state);
   const stats = computeStatistics(store.state);
@@ -89,9 +90,9 @@ export function renderRoundsUI() {
 
   const current = plan[store.activeRound] || { kind: 'round', index: store.activeRound + 1 };
   const isIpscMode = store.state.scoringMode === 'ipsc';
-  document.getElementById('activeSlotLabel').textContent =
+  byId('activeSlotLabel').textContent =
     `${getRowLabel(current).long} • ${isIpscMode ? 'Treffer' : 'Schuss'} ${store.activeShot + 1} / ${rowLength(store.activeRound)}`;
-  document.getElementById('btnKeyNextRoundLabel').textContent = isIpscMode ? 'Nächstes Ziel' : 'Nächste Runde';
+  byId('btnKeyNextRoundLabel').textContent = isIpscMode ? 'Nächstes Ziel' : 'Nächste Runde';
   renderKeypadUI();
   renderIpscScoreCard();
 }
@@ -99,15 +100,15 @@ export function renderRoundsUI() {
 // IPSC: Zeit, No-Shoots, Verfahrensfehler und das Ergebnis nach Strafen
 export function renderIpscScoreCard() {
   const isIpscMode = store.state.scoringMode === 'ipsc';
-  document.getElementById('ipscScoreCard').classList.toggle('hidden', !isIpscMode);
+  byId('ipscScoreCard').classList.toggle('hidden', !isIpscMode);
   if (!isIpscMode) return;
-  const timeEl = document.getElementById('inputIpscTime');
+  const timeEl = byId('inputIpscTime');
   if (document.activeElement !== timeEl) timeEl.value = store.state.ipscTime === '' ? '' : formatSeconds(store.state.ipscTime);
   document.querySelectorAll('[data-value-for]').forEach(el => { el.textContent = String(store.state[el.dataset.valueFor] || 0); });
 
   const st = computeStatistics(store.state);
   const parts = [`${st.misses} M`, `${st.noShoots} NS`, `${st.procedurals} VF`].join(' • ');
-  document.getElementById('ipscScoreSummary').innerHTML =
+  byId('ipscScoreSummary').innerHTML =
     `Treffer ${st.hitPoints} − Strafen ${st.penalties} <span class="text-slate-500">(${parts})</span> = <strong class="text-gold-300">${st.totalScore} Pkt.</strong>` +
     ` • Hit Factor <strong class="text-gold-300">${formatHitFactor(st.hitFactor)}</strong>${st.time ? '' : ' <span class="text-slate-500">(Zeit eintragen)</span>'}`;
 }
@@ -133,7 +134,7 @@ export function getKeypadTokens() {
 }
 
 export function renderKeypadUI() {
-  const grid = document.getElementById('keypadGrid');
+  const grid = byId('keypadGrid');
   grid.innerHTML = '';
 
   if (store.state.scoringMode === 'ipsc') {
@@ -182,7 +183,7 @@ export function selectSlot(r, s, scrollIntoView = false) {
   store.activeShot = Math.max(0, Math.min(rowLength(store.activeRound) - 1, s));
   renderRoundsUI();
   if (scrollIntoView) {
-    const rowEl = document.getElementById(`uiRoundRow_${store.activeRound}`);
+    const rowEl = byId(`uiRoundRow_${store.activeRound}`);
     if (rowEl) rowEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 }
@@ -206,7 +207,7 @@ export function handleHitInput(token) {
   markDirty();
   renderCanvas();
   renderRoundsUI();
-  const rowEl = document.getElementById(`uiRoundRow_${store.activeRound}`);
+  const rowEl = byId(`uiRoundRow_${store.activeRound}`);
   if (rowEl) rowEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 

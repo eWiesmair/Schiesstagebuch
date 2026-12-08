@@ -7,6 +7,7 @@ import { closeAmmoForm, isAmmoFormOpen, selectAmmoById } from './ammo.js';
 import { exportCsv, exportJsonBackup, importJsonBackup, linkLocalBackupFile, writeBackupToLinkedFile } from './backup.js';
 import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
 import { applyFormat, applyIpscFormat, applyRingMax, setSessionType, updateCompetitionField } from './discipline.js';
+import { byId } from './dom.js';
 import { markDirty, saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI, renderSetupUI, renderTabsUI, selectRangeById, selectScoringProfileById, selectWeaponById, selectWeaponCaliber, switchView } from './editor.js';
 import {
@@ -23,56 +24,56 @@ export function bindEvents() {
   [
     ['btnHeaderHome', 'home'], ['homeTileLogbook', 'logbook'],
     ['homeTileMaster', 'master'], ['homeTileStats', 'stats'], ['homeTileBackup', 'backup']
-  ].forEach(([id, view]) => document.getElementById(id).addEventListener('click', () => switchView(view)));
-  document.getElementById('homeTileEditor').addEventListener('click', openCaptureFromHome);
-  document.getElementById('btnHeaderNewSession').addEventListener('click', startNewSession);
-  document.getElementById('btnLogbookNewSession').addEventListener('click', startNewSession);
+  ].forEach(([id, view]) => byId(id).addEventListener('click', () => switchView(view)));
+  byId('homeTileEditor').addEventListener('click', openCaptureFromHome);
+  byId('btnHeaderNewSession').addEventListener('click', startNewSession);
+  byId('btnLogbookNewSession').addEventListener('click', startNewSession);
 
-  document.getElementById('btnSaveSession').addEventListener('click', () => saveCurrentSession(false));
-  document.getElementById('btnSaveAsCopy').addEventListener('click', () => saveCurrentSession(true));
-  document.getElementById('btnDeleteCurrentSession').addEventListener('click', () => {
+  byId('btnSaveSession').addEventListener('click', () => saveCurrentSession(false));
+  byId('btnSaveAsCopy').addEventListener('click', () => saveCurrentSession(true));
+  byId('btnDeleteCurrentSession').addEventListener('click', () => {
     if (store.state.id) confirmDeleteSession(store.state.id);
   });
 
   // Editor-Tabs
-  document.getElementById('tabBtnHits').addEventListener('click', () => { store.activeTab = 'hits'; renderTabsUI(); });
-  document.getElementById('tabBtnSetup').addEventListener('click', () => { store.activeTab = 'setup'; renderTabsUI(); });
-  document.getElementById('btnQuickJumpSetup').addEventListener('click', () => { store.activeTab = 'setup'; renderTabsUI(); });
+  byId('tabBtnHits').addEventListener('click', () => { store.activeTab = 'hits'; renderTabsUI(); });
+  byId('tabBtnSetup').addEventListener('click', () => { store.activeTab = 'setup'; renderTabsUI(); });
+  byId('btnQuickJumpSetup').addEventListener('click', () => { store.activeTab = 'setup'; renderTabsUI(); });
 
   // Vollbild & Export
   canvas.addEventListener('click', openZoomModal);
-  document.getElementById('btnOpenZoom').addEventListener('click', openZoomModal);
-  document.getElementById('btnCloseZoom').addEventListener('click', closeZoomModal);
-  document.getElementById('zoomModal').addEventListener('click', (e) => { if (e.target.id === 'zoomModal') closeZoomModal(); });
-  document.getElementById('btnZoomDownload').addEventListener('click', downloadZoom);
+  byId('btnOpenZoom').addEventListener('click', openZoomModal);
+  byId('btnCloseZoom').addEventListener('click', closeZoomModal);
+  byId('zoomModal').addEventListener('click', (e) => { if (e.target.id === 'zoomModal') closeZoomModal(); });
+  byId('btnZoomDownload').addEventListener('click', downloadZoom);
   enableRepeatDownloads();
   // PNG erstellen (Ergebnis-Grafik / Bewerbsbericht – speichern oder ansehen)
-  document.getElementById('btnCreatePng').addEventListener('click', openPngModal);
-  document.getElementById('btnPngClose').addEventListener('click', closePngModal);
-  document.getElementById('pngModal').addEventListener('click', (e) => { if (e.target.id === 'pngModal') closePngModal(); });
-  document.getElementById('btnPngDownload').addEventListener('click', downloadPng);
-  document.getElementById('btnReportDownload').addEventListener('click', downloadReport);
-  document.getElementById('btnPngView').addEventListener('click', () => { closePngModal(); openZoomModal(); });
-  document.getElementById('btnReportView').addEventListener('click', openReportView);
+  byId('btnCreatePng').addEventListener('click', openPngModal);
+  byId('btnPngClose').addEventListener('click', closePngModal);
+  byId('pngModal').addEventListener('click', (e) => { if (e.target.id === 'pngModal') closePngModal(); });
+  byId('btnPngDownload').addEventListener('click', downloadPng);
+  byId('btnReportDownload').addEventListener('click', downloadReport);
+  byId('btnPngView').addEventListener('click', () => { closePngModal(); openZoomModal(); });
+  byId('btnReportView').addEventListener('click', openReportView);
 
   // Confirm Modal
-  document.getElementById('btnConfirmCancel').addEventListener('click', () => {
+  byId('btnConfirmCancel').addEventListener('click', () => {
     const cb = store.confirmCancelCallback;
     closeConfirm();
     if (typeof cb === 'function') cb();
   });
-  document.getElementById('btnConfirmOk').addEventListener('click', () => {
+  byId('btnConfirmOk').addEventListener('click', () => {
     const cb = store.confirmCallback;
     closeConfirm();
     if (typeof cb === 'function') cb();
   });
 
   // Keypad
-  document.getElementById('btnKeyBackspace').addEventListener('click', handleBackspace);
-  document.getElementById('btnKeyClearSlot').addEventListener('click', handleClearSlot);
-  document.getElementById('btnKeyNextRound').addEventListener('click', handleNextRound);
+  byId('btnKeyBackspace').addEventListener('click', handleBackspace);
+  byId('btnKeyClearSlot').addEventListener('click', handleClearSlot);
+  byId('btnKeyNextRound').addEventListener('click', handleNextRound);
 
-  document.getElementById('btnClearAll').addEventListener('click', () => {
+  byId('btnClearAll').addEventListener('click', () => {
     const isIpscMode = store.state.scoringMode === 'ipsc';
     openConfirm(
       'Alle Treffer leeren?',
@@ -90,8 +91,8 @@ export function bindEvents() {
   });
 
   // IPSC: Zeit & Strafen
-  document.getElementById('inputIpscTime').addEventListener('input', (e) => setIpscTime(e.target.value));
-  document.getElementById('inputIpscTime').addEventListener('change', () => renderAllEditorUI());
+  byId('inputIpscTime').addEventListener('input', (e) => setIpscTime(e.target.value));
+  byId('inputIpscTime').addEventListener('change', () => renderAllEditorUI());
   document.querySelectorAll('.ipsc-step-btn').forEach(btn => {
     btn.addEventListener('click', () => stepIpscPenalty(btn.dataset.field, Number(btn.dataset.delta)));
   });
@@ -100,15 +101,15 @@ export function bindEvents() {
   document.querySelectorAll('.session-type-btn').forEach(btn => {
     btn.addEventListener('click', () => setSessionType(btn.dataset.sessionType));
   });
-  document.getElementById('inputRoundsCount').addEventListener('change', (e) => {
+  byId('inputRoundsCount').addEventListener('change', (e) => {
     applyFormat(e.target.value, getShotsPerRound(store.state));
   });
-  document.getElementById('inputShotsPerRound').addEventListener('change', (e) => {
+  byId('inputShotsPerRound').addEventListener('change', (e) => {
     applyFormat(getRoundsCount(store.state), e.target.value);
   });
-  document.getElementById('inputRingMax').addEventListener('change', (e) => applyRingMax(e.target.value));
+  byId('inputRingMax').addEventListener('change', (e) => applyRingMax(e.target.value));
   [['inputPaperTargets', 'paperTargets'], ['inputHitsPerPaper', 'hitsPerPaper'], ['inputSteelTargets', 'steelTargets']].forEach(([id, key]) => {
-    document.getElementById(id).addEventListener('change', (e) => applyIpscFormat({ [key]: e.target.value }));
+    byId(id).addEventListener('change', (e) => applyIpscFormat({ [key]: e.target.value }));
   });
   [
     ['inputCompetitionName', 'competitionName'],
@@ -116,51 +117,51 @@ export function bindEvents() {
     ['inputParticipants', 'participants'],
     ['inputCompetitionReport', 'competitionReport']
   ].forEach(([id, field]) => {
-    document.getElementById(id).addEventListener('input', (e) => updateCompetitionField(field, e.target.value));
+    byId(id).addEventListener('input', (e) => updateCompetitionField(field, e.target.value));
   });
 
   // Setup: Waffe & Wertungsmodus (aus den Stammdaten)
-  document.getElementById('selectWeapon').addEventListener('change', (e) => {
+  byId('selectWeapon').addEventListener('change', (e) => {
     if (e.target.value === '__current__') return;
     selectWeaponById(e.target.value);
   });
-  document.getElementById('weaponCaliberChips').addEventListener('click', (e) => {
+  byId('weaponCaliberChips').addEventListener('click', (e) => {
     const btn = e.target.closest('.weapon-caliber-chip');
     if (btn) selectWeaponCaliber(btn.dataset.caliber);
   });
-  document.getElementById('selectScoringProfile').addEventListener('change', (e) => selectScoringProfileById(e.target.value));
+  byId('selectScoringProfile').addEventListener('change', (e) => selectScoringProfileById(e.target.value));
 
-  document.getElementById('inputDistance').addEventListener('input', (e) => {
+  byId('inputDistance').addEventListener('input', (e) => {
     store.state.distance = e.target.value;
     markDirty(); renderCanvas(); renderSetupUI();
   });
   // Distanz-Schnellauswahl (Chips werden je nach Schießstand neu aufgebaut)
-  document.getElementById('distChips').addEventListener('click', (e) => {
+  byId('distChips').addEventListener('click', (e) => {
     const btn = e.target.closest('.dist-chip');
     if (!btn) return;
     store.state.distance = btn.dataset.dist;
-    document.getElementById('inputDistance').value = store.state.distance;
+    byId('inputDistance').value = store.state.distance;
     markDirty(); renderAllEditorUI();
   });
 
   // Schießstand (aus den Stammdaten)
-  document.getElementById('selectRange').addEventListener('change', (e) => {
+  byId('selectRange').addEventListener('change', (e) => {
     if (e.target.value === '__current__') return;
     selectRangeById(e.target.value);
   });
 
-  document.getElementById('inputDate').addEventListener('change', (e) => {
+  byId('inputDate').addEventListener('change', (e) => {
     store.state.date = e.target.value; markDirty(); renderAllEditorUI();
   });
-  document.getElementById('btnDateToday').addEventListener('click', () => {
+  byId('btnDateToday').addEventListener('click', () => {
     store.state.date = getTodayIso();
-    document.getElementById('inputDate').value = store.state.date;
+    byId('inputDate').value = store.state.date;
     markDirty(); renderAllEditorUI();
     showToast('Heutiges Datum gesetzt');
   });
 
   // Munition (Setup)
-  document.getElementById('selectAmmoPreset').addEventListener('change', (e) => {
+  byId('selectAmmoPreset').addEventListener('change', (e) => {
     if (e.target.value === '__current__') return;
     selectAmmoById(e.target.value);
   });
@@ -168,23 +169,23 @@ export function bindEvents() {
   // Tagebuch-Filter
   ['filterSearch', 'filterWeapon', 'filterDistance', 'filterMode', 'filterType', 'filterSort'].forEach(id => {
     const ev = id === 'filterSearch' ? 'input' : 'change';
-    document.getElementById(id).addEventListener(ev, renderLogbookView);
+    byId(id).addEventListener(ev, renderLogbookView);
   });
-  document.getElementById('btnToggleFilters').addEventListener('click', toggleFilterPanel);
-  document.getElementById('btnResetFilters').addEventListener('click', () => {
-    document.getElementById('filterSearch').value = '';
-    document.getElementById('filterWeapon').value = '';
-    document.getElementById('filterDistance').value = '';
-    document.getElementById('filterMode').value = '';
-    document.getElementById('filterType').value = '';
-    document.getElementById('filterSort').value = 'date_desc';
+  byId('btnToggleFilters').addEventListener('click', toggleFilterPanel);
+  byId('btnResetFilters').addEventListener('click', () => {
+    byId('filterSearch').value = '';
+    byId('filterWeapon').value = '';
+    byId('filterDistance').value = '';
+    byId('filterMode').value = '';
+    byId('filterType').value = '';
+    byId('filterSort').value = 'date_desc';
     renderLogbookView();
   });
-  document.getElementById('btnEmptyNewSession').addEventListener('click', startNewSession);
+  byId('btnEmptyNewSession').addEventListener('click', startNewSession);
 
   // Statistik-Filter & Chart-Metrik
   ['statsFilterWeapon', 'statsFilterDistance', 'statsFilterMode', 'statsFilterType'].forEach(id => {
-    document.getElementById(id).addEventListener('change', renderStatsView);
+    byId(id).addEventListener('change', renderStatsView);
   });
   document.querySelectorAll('.chart-metric-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -194,16 +195,16 @@ export function bindEvents() {
   });
 
   // Daten & Backup
-  document.getElementById('btnExportJson').addEventListener('click', exportJsonBackup);
-  document.getElementById('inputImportJson').addEventListener('change', (e) => {
+  byId('btnExportJson').addEventListener('click', exportJsonBackup);
+  byId('inputImportJson').addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
     if (file) importJsonBackup(file);
     e.target.value = '';
   });
-  document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
-  document.getElementById('btnLinkBackupFile').addEventListener('click', linkLocalBackupFile);
-  document.getElementById('btnSyncNowFile').addEventListener('click', () => writeBackupToLinkedFile(false));
-  document.getElementById('btnWipeDatabase').addEventListener('click', () => {
+  byId('btnExportCsv').addEventListener('click', exportCsv);
+  byId('btnLinkBackupFile').addEventListener('click', linkLocalBackupFile);
+  byId('btnSyncNowFile').addEventListener('click', () => writeBackupToLinkedFile(false));
+  byId('btnWipeDatabase').addEventListener('click', () => {
     openConfirm(
       'Gesamtes Tagebuch löschen?',
       'Alle gespeicherten Trainings werden unwiderruflich aus der lokalen Datenbank gelöscht. Erstelle vorher ein JSON-Backup.',
@@ -230,8 +231,8 @@ export function bindEvents() {
     }
 
     if (e.key === 'Escape') {
-      const confirmOpen = !document.getElementById('confirmModal').classList.contains('hidden');
-      const zoomOpen = !document.getElementById('zoomModal').classList.contains('hidden');
+      const confirmOpen = !byId('confirmModal').classList.contains('hidden');
+      const zoomOpen = !byId('zoomModal').classList.contains('hidden');
       if (!confirmOpen && !zoomOpen && isAmmoFormOpen()) closeAmmoForm();
       closeZoomModal();
       closePngModal();

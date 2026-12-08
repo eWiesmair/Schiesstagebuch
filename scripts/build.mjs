@@ -52,8 +52,15 @@ async function buildJs() {
   return result.outputFiles[0].text.trim();
 }
 
+// src/index.html bindet die Ansichten aus src/views/ per <!-- @include views/datei.html --> ein (eigene Zeile).
+export function loadTemplate() {
+  return fs.readFileSync(r('src', 'index.html'), 'utf8')
+    .replace(/^[ \t]*<!-- @include (\S+) -->$/gm, (_, file) => fs.readFileSync(r('src', file), 'utf8').replace(/\n$/, ''));
+}
+
 export async function buildHtml() {
-  const template = fs.readFileSync(r('src', 'index.html'), 'utf8');
+  const template = loadTemplate();
+  if (template.includes('@include')) throw new Error('Nicht aufgelöstes @include in src/index.html.');
   const css = `${buildFontCss()}\n${buildTailwindCss()}`;
   const js = await buildJs();
 

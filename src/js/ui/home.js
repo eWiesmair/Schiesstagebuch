@@ -6,6 +6,7 @@ import { getBackupReminder } from '../core/storage.js';
 import { analyzeTrend, TREND_MIN_ENTRIES } from '../core/trend.js';
 import { chronological } from '../core/session.js';
 import { store } from '../store.js';
+import { byId } from './dom.js';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
@@ -13,15 +14,15 @@ export function renderHomeView() {
   const sessions = store.sessions;
   const latest = sessions[0]; // sortiert: neueste zuerst
   const weapon = getWeaponLabel(store.state);
-  document.getElementById('homeEditorInfo').textContent = store.isDirty
+  byId('homeEditorInfo').textContent = store.isDirty
     ? `⚠ Ungespeicherte Aktivität offen${weapon ? ` (${weapon})` : ''}`
     : 'Startet mit leerer Maske';
 
-  document.getElementById('homeLogbookInfo').textContent = sessions.length
+  byId('homeLogbookInfo').textContent = sessions.length
     ? `${plural(sessions.length, 'Eintrag', 'Einträge')} • zuletzt ${formatShortDate(latest.date)}`
     : 'Noch keine Einträge';
 
-  document.getElementById('homeMasterInfo').textContent = [
+  byId('homeMasterInfo').textContent = [
     plural(store.customWeapons.length, 'Waffe', 'Waffen'),
     plural(store.customRanges.length, 'Stand', 'Stände')
   ].join(' • ');
@@ -33,12 +34,12 @@ export function renderHomeView() {
     .map(p => ({ date: p.date, value: p.stats.performancePct }));
   const trend = analyzeTrend(points);
   const verdict = { better: '▲ Du wirst besser', stable: '● Leistung stabil', worse: '▼ Zuletzt schwächer' }[trend.verdict];
-  document.getElementById('homeStatsInfo').textContent = verdict
+  byId('homeStatsInfo').textContent = verdict
     ? `${verdict} (Ø ${formatGermanDecimal(trend.recentAvg)} %)`
     : `Trend ab ${TREND_MIN_ENTRIES} Einträgen (${trend.count}/${TREND_MIN_ENTRIES})`;
 
   const reminder = getBackupReminder(store.lastBackupAt, sessions);
-  const backupEl = document.getElementById('homeBackupInfo');
+  const backupEl = byId('homeBackupInfo');
   backupEl.textContent = reminder.due
     ? '⚠ Backup fällig'
     : (store.lastBackupAt ? `Backup: ${formatDateTime(store.lastBackupAt)}` : 'Noch nichts zu sichern');

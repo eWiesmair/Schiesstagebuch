@@ -5,6 +5,7 @@ import { describeStorageLocation, detectBrowser, getBackupReminder } from '../co
 import { store } from '../store.js';
 import { buildBackupJsonString, renderBackupView } from './backup.js';
 import { showToast } from './dialogs.js';
+import { byId } from './dom.js';
 import { openPngModal, triggerBlobDownload } from './export.js';
 
 // Browser bitten, die Daten nicht von selbst zu löschen (Safari: 7-Tage-Regel, Android: Speicherknappheit).
@@ -27,11 +28,11 @@ function formatBytes(bytes) {
 
 export async function renderStorageStatus() {
   const loc = describeStorageLocation(window.location);
-  document.getElementById('storageLocation').textContent = `${loc.label} • ${detectBrowser(navigator.userAgent)}`;
-  document.getElementById('storageLocationDetail').textContent = loc.detail;
+  byId('storageLocation').textContent = `${loc.label} • ${detectBrowser(navigator.userAgent)}`;
+  byId('storageLocationDetail').textContent = loc.detail;
 
-  const el = document.getElementById('storagePersisted');
-  const hint = document.getElementById('storagePersistHint');
+  const el = byId('storagePersisted');
+  const hint = byId('storagePersistHint');
   const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
   if (store.storagePersisted === true) {
     el.textContent = 'Ja';
@@ -49,17 +50,17 @@ export async function renderStorageStatus() {
   try {
     if (navigator.storage && navigator.storage.estimate) {
       const { usage } = await navigator.storage.estimate();
-      document.getElementById('storageUsage').textContent = formatBytes(usage);
+      byId('storageUsage').textContent = formatBytes(usage);
     }
   } catch {}
 }
 
 export function renderBackupReminder() {
-  const box = document.getElementById('backupReminder');
+  const box = byId('backupReminder');
   const reminder = getBackupReminder(store.lastBackupAt, store.sessions);
   const show = reminder.due && !store.reminderDismissed;
   box.classList.toggle('hidden', !show);
-  if (show) document.getElementById('backupReminderText').textContent = `⚠ ${reminder.reason}`;
+  if (show) byId('backupReminderText').textContent = `⚠ ${reminder.reason}`;
 }
 
 export async function markBackupDone() {
@@ -98,31 +99,31 @@ export async function setAfterSaveOffer(enabled) {
 
 export function openAfterSaveSheet(linkedFileWritten) {
   if (!store.afterSaveOffer) return false;
-  document.getElementById('afterSaveText').textContent = linkedFileWritten
+  byId('afterSaveText').textContent = linkedFileWritten
     ? 'In die verknüpfte Backup-Datei geschrieben. PNG erstellen?'
     : 'Jetzt noch Backup sichern und PNG erstellen?';
-  document.getElementById('afterSaveModal').classList.remove('hidden');
+  byId('afterSaveModal').classList.remove('hidden');
   return true;
 }
 
 export function closeAfterSaveSheet() {
-  document.getElementById('afterSaveModal').classList.add('hidden');
+  byId('afterSaveModal').classList.add('hidden');
 }
 
 export function bindStorageEvents() {
-  document.getElementById('btnReminderBackup').addEventListener('click', shareOrDownloadBackup);
-  document.getElementById('btnReminderLater').addEventListener('click', () => {
+  byId('btnReminderBackup').addEventListener('click', shareOrDownloadBackup);
+  byId('btnReminderLater').addEventListener('click', () => {
     store.reminderDismissed = true; // bis zum nächsten Start
     renderBackupReminder();
   });
-  document.getElementById('toggleAfterSaveOffer').addEventListener('change', (e) => setAfterSaveOffer(e.target.checked));
-  document.getElementById('btnAfterSaveBackup').addEventListener('click', shareOrDownloadBackup);
-  document.getElementById('btnAfterSavePng').addEventListener('click', () => {
+  byId('toggleAfterSaveOffer').addEventListener('change', (e) => setAfterSaveOffer(e.target.checked));
+  byId('btnAfterSaveBackup').addEventListener('click', shareOrDownloadBackup);
+  byId('btnAfterSavePng').addEventListener('click', () => {
     closeAfterSaveSheet();
     openPngModal();
   });
-  document.getElementById('btnAfterSaveClose').addEventListener('click', closeAfterSaveSheet);
-  document.getElementById('afterSaveModal').addEventListener('click', (e) => {
+  byId('btnAfterSaveClose').addEventListener('click', closeAfterSaveSheet);
+  byId('afterSaveModal').addEventListener('click', (e) => {
     if (e.target.id === 'afterSaveModal') closeAfterSaveSheet();
   });
 }

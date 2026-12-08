@@ -9,6 +9,7 @@ import {
 } from '../core/scoring.js';
 import { store } from '../store.js';
 import { openConfirm, showToast } from './dialogs.js';
+import { byId } from './dom.js';
 import { markDirty } from './draft.js';
 import { renderAllEditorUI } from './editor.js';
 import { renderCanvas } from './preview.js';
@@ -142,11 +143,11 @@ export function updateCompetitionField(field, value) {
 
 function updateReportCounter() {
   const len = String(store.state.competitionReport || '').length;
-  document.getElementById('competitionReportCount').textContent = `${len} / ${COMPETITION_REPORT_MAX}`;
+  byId('competitionReportCount').textContent = `${len} / ${COMPETITION_REPORT_MAX}`;
 }
 
 function setInputValue(id, value) {
-  const el = document.getElementById(id);
+  const el = byId(id);
   if (document.activeElement !== el) el.value = String(value);
 }
 
@@ -169,7 +170,7 @@ export function renderDisciplineUI() {
 
   // Bewerbsdaten
   const isComp = type === 'competition';
-  document.getElementById('competitionFields').classList.toggle('hidden', !isComp);
+  byId('competitionFields').classList.toggle('hidden', !isComp);
   setInputValue('inputCompetitionName', st.competitionName || '');
   setInputValue('inputPlacement', st.placement === '' || st.placement === undefined ? '' : st.placement);
   setInputValue('inputParticipants', st.participants === '' || st.participants === undefined ? '' : st.participants);
@@ -177,23 +178,23 @@ export function renderDisciplineUI() {
   updateReportCounter();
 
   const slots = getTargetPlan(st).reduce((acc, row) => acc + row.slots, 0);
-  document.getElementById('formatSummary').textContent = `${describeFormatLong(st)} = ${slots} ${isIpsc ? 'Treffer' : 'Schuss'}`;
+  byId('formatSummary').textContent = `${describeFormatLong(st)} = ${slots} ${isIpsc ? 'Treffer' : 'Schuss'}`;
 
   // Ringe/Punkte: Runden | Schuss/Runde | Höchstwert – IPSC: Papierziele | Treffer/Papier | Stahlziele
-  document.getElementById('formatGrid').classList.toggle('hidden', isIpsc);
-  document.getElementById('ipscFormatGrid').classList.toggle('hidden', !isIpsc);
+  byId('formatGrid').classList.toggle('hidden', isIpsc);
+  byId('ipscFormatGrid').classList.toggle('hidden', !isIpsc);
   setInputValue('inputRoundsCount', rounds);
   setInputValue('inputShotsPerRound', shots);
   setInputValue('inputRingMax', ringMax);
   setInputValue('inputPaperTargets', st.paperTargets);
   setInputValue('inputHitsPerPaper', st.hitsPerPaper);
   setInputValue('inputSteelTargets', st.steelTargets);
-  document.getElementById('formatHint').textContent = isIpsc
+  byId('formatHint').textContent = isIpsc
     ? 'Papierziele: A / C / D / M, N/A = Treffer nicht gewertet (z. B. nur 1 Treffer gefordert). Stahlziele (Popper, Platten): S = fällt (5 Pkt.), M = Fehler.'
     : 'Je 1–20. Höchstwert = bester Wert je Schuss (z. B. 10 oder 11); 0 = Fehlschuss, X zählt wie der Höchstwert.';
 
   // Distanz nur bei Ring-/Punktewertung
-  document.getElementById('distanceWrap').classList.toggle('hidden', isIpsc);
+  byId('distanceWrap').classList.toggle('hidden', isIpsc);
 }
 
 // Für "Neue Aktivität" und "Als Vorlage": Einstellungen übernehmen, Treffer leeren

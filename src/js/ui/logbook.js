@@ -5,6 +5,7 @@ import { cloneSessionToEditor, getWeaponLabel } from '../core/model.js';
 import { getSessionType, getSessionTypeLabel } from '../core/scoring.js';
 import { getSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
+import { byId } from './dom.js';
 import { openEntryView } from './entryView.js';
 
 const FILTER_IDS = ['filterWeapon', 'filterDistance', 'filterMode', 'filterType'];
@@ -12,9 +13,9 @@ const FILTER_IDS = ['filterWeapon', 'filterDistance', 'filterMode', 'filterType'
 // Filter ein-/ausklappen (Standard: eingeklappt)
 export function renderFilterPanel() {
   const open = store.logbookFiltersOpen;
-  document.getElementById('logbookFilterPanel').classList.toggle('hidden', !open);
-  document.getElementById('btnToggleFilters').setAttribute('aria-expanded', String(open));
-  document.getElementById('filterChevron').classList.toggle('rotate-180', open);
+  byId('logbookFilterPanel').classList.toggle('hidden', !open);
+  byId('btnToggleFilters').setAttribute('aria-expanded', String(open));
+  byId('filterChevron').classList.toggle('rotate-180', open);
 }
 
 export function toggleFilterPanel() {
@@ -31,7 +32,7 @@ export function populateFilterDropdowns() {
   });
 
   ['filterWeapon', 'statsFilterWeapon'].forEach(elId => {
-    const sel = document.getElementById(elId);
+    const sel = byId(elId);
     const prev = sel.value;
     sel.innerHTML = '<option value="">Alle Waffen</option>';
     weapons.forEach(w => {
@@ -43,7 +44,7 @@ export function populateFilterDropdowns() {
   });
 
   ['filterDistance', 'statsFilterDistance'].forEach(elId => {
-    const sel = document.getElementById(elId);
+    const sel = byId(elId);
     const prev = sel.value;
     sel.innerHTML = '<option value="">Alle Distanzen</option>';
     distances.forEach(d => {
@@ -58,19 +59,19 @@ export function populateFilterDropdowns() {
 export function renderLogbookView() {
   populateFilterDropdowns();
 
-  const query = (document.getElementById('filterSearch').value || '').trim().toLowerCase();
-  const fWeapon = document.getElementById('filterWeapon').value;
-  const fDist = document.getElementById('filterDistance').value;
-  const fMode = document.getElementById('filterMode').value;
-  const fType = document.getElementById('filterType').value;
-  const fSort = document.getElementById('filterSort').value;
+  const query = (byId('filterSearch').value || '').trim().toLowerCase();
+  const fWeapon = byId('filterWeapon').value;
+  const fDist = byId('filterDistance').value;
+  const fMode = byId('filterMode').value;
+  const fType = byId('filterType').value;
+  const fSort = byId('filterSort').value;
 
   // Anzahl aktiver Filter (inkl. abweichender Sortierung) am eingeklappten Filter-Button
-  const activeCount = FILTER_IDS.filter(id => document.getElementById(id).value).length + (fSort !== 'date_desc' ? 1 : 0);
-  const countEl = document.getElementById('filterActiveCount');
+  const activeCount = FILTER_IDS.filter(id => byId(id).value).length + (fSort !== 'date_desc' ? 1 : 0);
+  const countEl = byId('filterActiveCount');
   countEl.textContent = String(activeCount);
   countEl.classList.toggle('hidden', !activeCount);
-  document.getElementById('btnResetFilters').classList.toggle('hidden', !(query || activeCount));
+  byId('btnResetFilters').classList.toggle('hidden', !(query || activeCount));
   renderFilterPanel();
 
   let filtered = store.sessions.filter(s => {
@@ -97,11 +98,11 @@ export function renderLogbookView() {
     return d !== 0 ? d : (b.updatedAt || '').localeCompare(a.updatedAt || '');
   });
 
-  document.getElementById('logbookFilterSummary').textContent =
+  byId('logbookFilterSummary').textContent =
     `${filtered.length} von ${store.sessions.length} ${store.sessions.length === 1 ? 'Eintrag' : 'Einträgen'} angezeigt`;
 
-  const listEl = document.getElementById('logbookList');
-  const emptyEl = document.getElementById('logbookEmptyState');
+  const listEl = byId('logbookList');
+  const emptyEl = byId('logbookEmptyState');
   listEl.innerHTML = '';
 
   if (filtered.length === 0) {

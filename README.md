@@ -76,16 +76,23 @@ npm run build      # src/ -> Schiesstagebuch.html (Single-File)
 npm test           # Unit-Tests (Vitest)
 npm run lint       # ESLint
 npm run check      # prüft, ob Schiesstagebuch.html und sw.js zum Quellcode passen
+npm run test:e2e   # Oberflächentests (Playwright) gegen die gebaute Schiesstagebuch.html
 ```
 
+Für die Oberflächentests einmalig den Browser installieren: `npx playwright install chromium`.
+Sie laufen als Desktop-Chrome und als Pixel 7 und prüfen u. a. Erfassen, Speichern, Tagebuch,
+PNG-Export (Speichern/Ansehen), Bewerbsbericht, Stammdaten, Analyse und JSON-/CSV-Export.
+
 Nach einer Änderung in `src/` immer `npm run build` ausführen und die neue `Schiesstagebuch.html`
-mit committen. Die GitHub Action (`.github/workflows/ci.yml`) führt Lint, Tests und `check` aus.
+mit committen. Die GitHub Action (`.github/workflows/ci.yml`) führt Lint, Unit-Tests, `check` und die Oberflächentests aus.
 
 ### Struktur
 
 ```
 src/
-  index.html          HTML-Gerüst mit Platzhaltern für CSS und JS
+  index.html          HTML-Gerüst mit Platzhaltern für CSS und JS, bindet die Ansichten ein
+  views/              Ansichten als Teildateien (home, editor, logbook, entry, stats, master, backup, dialogs),
+                      eingebunden per <!-- @include views/….html --> (eigene Zeile)
   styles.css          Tailwind-Einstieg + eigene Styles
   js/
     main.js           Start: Datenbank öffnen, Zustand wiederherstellen
@@ -105,11 +112,16 @@ src/
       backup.js       JSON-Backup, Import-Normalisierung, CSV
       ammo.js         Munition & Kaliber-Erkennung
       format.js       Datums-/Zahlenformat, Escaping, Dateinamen
-      canvas.js       Zeichnen der 1920×1080-Grafik
+      canvas.js       Zeichnen der 1920×1080-Grafik (Einstieg)
+      canvas/         shapes (Hintergrund, Rundrechteck), icons (Waffen/Zielscheiben), header (Kopf + Kennzahlen),
+                      grid (Treffer-Raster), report (Bewerbsbericht)
       db.js           IndexedDB
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Daten
+      master.js       Stammdaten-Ansicht (Einstieg)
+      master/         common (Listenzeile, Speichern), weapons, ranges, profiles; Munition in ui/ammo.js
 scripts/build.mjs     bündelt alles in eine Datei (esbuild + Tailwind CLI + Base64-Schriften) und erzeugt sw.js
 src/sw.template.js    Offline-Cache für die GitHub-Seite (Version = Prüfsumme der App)
 manifest.webmanifest, icons/   App-Installation (nur Webseite)
-tests/                Vitest-Tests
+tests/                Unit-Tests (Vitest, nur core/)
+e2e/                  Oberflächentests (Playwright)
 ```

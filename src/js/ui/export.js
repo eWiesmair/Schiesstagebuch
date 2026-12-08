@@ -4,6 +4,7 @@ import { isCompetition } from '../core/competition.js';
 import { buildExportFilename, buildReportFilename } from '../core/format.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
+import { byId } from './dom.js';
 import { entryCanvas, renderEntryCanvas } from './entryView.js';
 import { canvas, renderCanvas } from './preview.js';
 
@@ -124,9 +125,9 @@ async function getGraphic() {
 // „Bild herunterladen“ an (bei data:-Bildern nur Kopieren/Teilen).
 export function showGraphicBlobInZoom() {
   getGraphic().then(item => {
-    const modal = document.getElementById('zoomModal');
+    const modal = byId('zoomModal');
     if (!item || !item.blob || modal.classList.contains('hidden') || modal.dataset.kind !== 'graphic') return;
-    setZoomImage('graphic', URL.createObjectURL(item.blob), document.getElementById('zoomTitle').textContent);
+    setZoomImage('graphic', URL.createObjectURL(item.blob), byId('zoomTitle').textContent);
   }, () => {});
 }
 
@@ -161,18 +162,18 @@ export const downloadReport = () => withReport(saveItem);
 
 // Vollbild-Ansicht zeigt Grafik oder Bewerbsbericht; „Speichern“ dort richtet sich danach.
 // Ausweichweg, falls ein Download blockiert wird: Bild lange drücken → „Bild herunterladen“.
-const zoomKind = () => document.getElementById('zoomModal').dataset.kind || 'graphic';
+const zoomKind = () => byId('zoomModal').dataset.kind || 'graphic';
 export const downloadZoom = () => (zoomKind() === 'report' ? downloadReport() : downloadPng());
 
 let zoomUrl = null;
 export function setZoomImage(kind, src, title) {
-  const img = document.getElementById('zoomPreviewImg');
+  const img = byId('zoomPreviewImg');
   if (zoomUrl) URL.revokeObjectURL(zoomUrl);
   zoomUrl = src.startsWith('blob:') ? src : null;
   img.src = src;
   img.alt = kind === 'report' ? 'Bewerbsbericht' : 'Vollbild-Vorschau der Trainingsgrafik';
-  document.getElementById('zoomTitle').textContent = title;
-  document.getElementById('zoomModal').dataset.kind = kind;
+  byId('zoomTitle').textContent = title;
+  byId('zoomModal').dataset.kind = kind;
 }
 
 // Bewerbsbericht in der Vollbild-Ansicht öffnen
@@ -181,17 +182,17 @@ export function openReportView() {
     if (!item || !item.blob) return showToast(`${label} konnte nicht erstellt werden.`);
     closePngModal();
     setZoomImage('report', URL.createObjectURL(item.blob), 'Bewerbsbericht');
-    document.getElementById('zoomModal').classList.remove('hidden');
+    byId('zoomModal').classList.remove('hidden');
   });
 }
 
 // Dialog "PNG erstellen": Ergebnis-Grafik und (bei Bewerb) Bewerbsbericht
 export function openPngModal() {
-  document.getElementById('pngReportBlock').classList.toggle('hidden', !isCompetition(getExportTarget().state));
+  byId('pngReportBlock').classList.toggle('hidden', !isCompetition(getExportTarget().state));
   prepareExports();
-  document.getElementById('pngModal').classList.remove('hidden');
+  byId('pngModal').classList.remove('hidden');
 }
 
 export function closePngModal() {
-  document.getElementById('pngModal').classList.add('hidden');
+  byId('pngModal').classList.add('hidden');
 }

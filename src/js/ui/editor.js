@@ -11,6 +11,7 @@ import { clearMismatchedAmmo, renderAmmoPresetsUI } from './ammo.js';
 import { renderBackupView } from './backup.js';
 import { openConfirm } from './dialogs.js';
 import { renderDisciplineUI } from './discipline.js';
+import { byId } from './dom.js';
 import { markDirty } from './draft.js';
 import { renderKeypadUI, renderRoundsUI } from './hits.js';
 import { renderHomeView } from './home.js';
@@ -29,12 +30,12 @@ export function switchView(viewName) {
   const view = store.activeView;
   VIEWS.forEach(v => {
     const cap = v.charAt(0).toUpperCase() + v.slice(1);
-    document.getElementById('view' + cap).classList.toggle('hidden', v !== view);
+    byId('view' + cap).classList.toggle('hidden', v !== view);
   });
   // Navigation nur über das Logo links oben (führt zur Startseite)
-  document.getElementById('headerHomeHint').classList.toggle('hidden', view === 'home');
-  document.getElementById('headerTitle').textContent = VIEW_TITLES[view];
-  document.getElementById('headerSummaryBadge').classList.toggle('hidden', view !== 'editor');
+  byId('headerHomeHint').classList.toggle('hidden', view === 'home');
+  byId('headerTitle').textContent = VIEW_TITLES[view];
+  byId('headerSummaryBadge').classList.toggle('hidden', view !== 'editor');
 
   if (view === 'home') renderHomeView();
   if (view === 'logbook') renderLogbookView();
@@ -48,17 +49,17 @@ export function switchView(viewName) {
 export function updateGlobalCounters() {
   const count = store.sessions.length;
   const totalShots = store.sessions.reduce((acc, s) => acc + getSessionSummary(s).totalShots, 0);
-  document.getElementById('headerDbStatus').textContent = `IndexedDB • ${count} ${count === 1 ? 'Eintrag' : 'Einträge'} • ${totalShots} Schüsse`;
+  byId('headerDbStatus').textContent = `IndexedDB • ${count} ${count === 1 ? 'Eintrag' : 'Einträge'} • ${totalShots} Schüsse`;
 }
 
 export function renderSessionStatusUI() {
-  const pill = document.getElementById('sessionStatusPill');
-  const dot = document.getElementById('sessionStatusDot');
-  const text = document.getElementById('sessionStatusText');
-  const saveBtn = document.getElementById('btnSaveSession');
+  const pill = byId('sessionStatusPill');
+  const dot = byId('sessionStatusDot');
+  const text = byId('sessionStatusText');
+  const saveBtn = byId('btnSaveSession');
   const saved = Boolean(store.state.id);
-  document.getElementById('btnSaveAsCopy').classList.toggle('hidden', !saved);
-  document.getElementById('btnDeleteCurrentSession').classList.toggle('hidden', !saved);
+  byId('btnSaveAsCopy').classList.toggle('hidden', !saved);
+  byId('btnDeleteCurrentSession').classList.toggle('hidden', !saved);
 
   const styles = {
     amber: ['bg-amber-500/15 border-amber-500/40 text-amber-300', 'bg-amber-400'],
@@ -82,7 +83,7 @@ export function renderSessionStatusUI() {
 // Vorschläge für Freitextfelder (Bewerbsname) aus bisherigen Einträgen
 export function renderDatalists() {
   const fill = (id, values) => {
-    const dl = document.getElementById(id);
+    const dl = byId(id);
     dl.innerHTML = '';
     [...new Set(values.map(v => String(v || '').trim()).filter(Boolean))].sort().forEach(v => {
       const o = document.createElement('option'); o.value = v; dl.appendChild(o);
@@ -99,8 +100,8 @@ export function renderTabsUI() {
   if (!tabs.some(t => t.key === store.activeTab)) store.activeTab = 'hits';
   tabs.forEach(t => {
     const active = store.activeTab === t.key;
-    document.getElementById(t.panel).classList.toggle('hidden', !active);
-    document.getElementById(t.btn).className = [
+    byId(t.panel).classList.toggle('hidden', !active);
+    byId(t.btn).className = [
       'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 touch-manipulation',
       active ? 'bg-tactical-800 text-gold-400 shadow-sm border border-white/10' : 'text-slate-400 hover:text-slate-200'
     ].join(' ');
@@ -153,7 +154,7 @@ export function selectScoringProfileById(id) {
 }
 
 function renderWeaponSelect() {
-  const select = document.getElementById('selectWeapon');
+  const select = byId('selectWeapon');
   const current = findWeaponByName(store.customWeapons, store.state.weaponName);
   const currentName = (store.state.weaponName || '').trim();
   select.innerHTML = '';
@@ -180,11 +181,11 @@ function renderWeaponSelect() {
   }
   select.value = current ? current.id : (currentName ? '__current__' : '');
 
-  const info = document.getElementById('weaponInfo');
+  const info = byId('weaponInfo');
   // Kaliber-Schnellauswahl nur bei mehreren Kalibern
   const multi = Boolean(current && current.calibers.length > 1);
-  document.getElementById('weaponCaliberWrap').classList.toggle('hidden', !multi);
-  const chips = document.getElementById('weaponCaliberChips');
+  byId('weaponCaliberWrap').classList.toggle('hidden', !multi);
+  const chips = byId('weaponCaliberChips');
   chips.innerHTML = '';
   if (multi) {
     const active = getActiveCaliber(store.customWeapons, store.state);
@@ -220,7 +221,7 @@ export function selectRangeById(id) {
 }
 
 function renderRangeSelect() {
-  const select = document.getElementById('selectRange');
+  const select = byId('selectRange');
   const current = findRangeByName(store.customRanges, store.state.location);
   const currentName = (store.state.location || '').trim();
   select.innerHTML = '';
@@ -242,9 +243,9 @@ function renderRangeSelect() {
   }
   select.value = current ? current.id : (currentName ? '__current__' : '');
 
-  const info = document.getElementById('rangeInfo');
-  const text = document.getElementById('rangeInfoText');
-  const route = document.getElementById('rangeInfoRoute');
+  const info = byId('rangeInfo');
+  const text = byId('rangeInfoText');
+  const route = byId('rangeInfoRoute');
   const routeUrl = current ? buildMapsRouteUrl(current) : '';
   if (current) text.textContent = formatRangeAddress(current) || 'Keine Adresse hinterlegt.';
   else if (currentName) text.textContent = 'Dieser Stand stammt aus einem älteren Eintrag. Lege ihn in den Stammdaten an, um ihn wieder auswählen zu können.';
@@ -260,7 +261,7 @@ function renderDistanceChips() {
   const rangeDistances = getRangeMeterDistances(range);
   const fromRange = rangeDistances.length > 0;
   const list = fromRange ? rangeDistances : DEFAULT_DISTANCES;
-  const wrap = document.getElementById('distChips');
+  const wrap = byId('distChips');
   const current = (store.state.distance || '').trim();
   wrap.innerHTML = '';
   list.forEach(d => {
@@ -274,13 +275,13 @@ function renderDistanceChips() {
     ].join(' ');
     wrap.appendChild(btn);
   });
-  const hint = document.getElementById('distChipsHint');
+  const hint = byId('distChipsHint');
   hint.textContent = fromRange ? `Distanzen am Stand ${range.name}` : '';
   hint.classList.toggle('hidden', !fromRange);
 }
 
 function renderProfileSelect() {
-  const select = document.getElementById('selectScoringProfile');
+  const select = byId('selectScoringProfile');
   const current = findProfileForState(store.scoringProfiles, store.state);
   select.innerHTML = '';
   store.scoringProfiles.forEach(p => {
@@ -296,14 +297,14 @@ function renderProfileSelect() {
     select.insertBefore(opt, select.firstChild);
   }
   select.value = current ? current.id : '';
-  document.getElementById('profileInfo').textContent = current ? describeProfile(current) : '';
+  byId('profileInfo').textContent = current ? describeProfile(current) : '';
 }
 
 export function renderSetupUI() {
-  const distInput = document.getElementById('inputDistance');
+  const distInput = byId('inputDistance');
   if (document.activeElement !== distInput) distInput.value = store.state.distance;
 
-  const dateInput = document.getElementById('inputDate');
+  const dateInput = byId('inputDate');
   if (document.activeElement !== dateInput) dateInput.value = store.state.date;
 
   renderDistanceChips();

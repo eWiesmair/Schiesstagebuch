@@ -10,6 +10,7 @@ import { getSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
 import { renderAmmoPresetsUI } from './ammo.js';
 import { openConfirm, showToast } from './dialogs.js';
+import { byId } from './dom.js';
 import { markBackupDone, renderStorageStatus } from './storage.js';
 import { renderAllEditorUI } from './editor.js';
 import { renderMasterView } from './master.js';
@@ -18,22 +19,22 @@ import { refreshSessionsFromDb } from './sessions.js';
 
 export function renderBackupView() {
   const totalShots = store.sessions.reduce((acc, s) => acc + getSessionSummary(s).totalShots, 0);
-  document.getElementById('backupCountSessions').textContent = String(store.sessions.length);
-  document.getElementById('backupCountShots').textContent = String(totalShots);
-  document.getElementById('backupCountWeapons').textContent = String(store.customWeapons.length);
-  document.getElementById('backupCountAmmo').textContent = String(store.customAmmo.length);
-  document.getElementById('backupCountRanges').textContent = String(store.customRanges.length);
-  document.getElementById('backupLastExport').textContent = store.lastBackupAt ? formatDateTime(store.lastBackupAt) : 'Noch keines';
+  byId('backupCountSessions').textContent = String(store.sessions.length);
+  byId('backupCountShots').textContent = String(totalShots);
+  byId('backupCountWeapons').textContent = String(store.customWeapons.length);
+  byId('backupCountAmmo').textContent = String(store.customAmmo.length);
+  byId('backupCountRanges').textContent = String(store.customRanges.length);
+  byId('backupLastExport').textContent = store.lastBackupAt ? formatDateTime(store.lastBackupAt) : 'Noch keines';
 
-  document.getElementById('toggleAfterSaveOffer').checked = store.afterSaveOffer;
+  byId('toggleAfterSaveOffer').checked = store.afterSaveOffer;
   renderStorageStatus();
 
   const fsSupported = typeof window.showSaveFilePicker === 'function';
-  document.getElementById('fsSyncCard').classList.toggle('hidden', !fsSupported);
+  byId('fsSyncCard').classList.toggle('hidden', !fsSupported);
   if (store.backupFileHandle) {
-    document.getElementById('fsSyncBadge').textContent = `Verknüpft: ${store.backupFileHandle.name}`;
-    document.getElementById('fsSyncBadge').className = 'text-[11px] font-semibold text-emerald-400';
-    document.getElementById('btnSyncNowFile').classList.remove('hidden');
+    byId('fsSyncBadge').textContent = `Verknüpft: ${store.backupFileHandle.name}`;
+    byId('fsSyncBadge').className = 'text-[11px] font-semibold text-emerald-400';
+    byId('btnSyncNowFile').classList.remove('hidden');
   }
 }
 
