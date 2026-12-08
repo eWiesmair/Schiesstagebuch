@@ -103,3 +103,13 @@ export function dbSetMeta(key, value) {
     tx.onerror = () => reject(tx.error);
   });
 }
+
+export function dbDeleteMeta(key) {
+  return new Promise((resolve, reject) => {
+    if (!db) return resolve();
+    const tx = db.transaction(STORE_META, 'readwrite');
+    tx.objectStore(STORE_META).delete(key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}

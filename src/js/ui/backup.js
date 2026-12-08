@@ -1,7 +1,7 @@
 // Backup-Ansicht: JSON-Backup, Import, CSV, Direkt-Synchronisierung.
 import { sanitizeAmmoList } from '../core/ammo.js';
 import { mergeAuthorityLog } from '../core/authority.js';
-import { dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
+import { dbDeleteMeta, dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
 import { buildBackupObject, buildCsv, describeImportPlan, extractBackupSessions, mergeMasterList, planImport } from '../core/backup.js';
 import { formatDateTime } from '../core/format.js';
 import { getBackupReminder } from '../core/storage.js';
@@ -152,8 +152,8 @@ function hasRestoreGuard() {
 export async function restoreLinkedBackupFile() {
   if (!isFileSyncSupported()) return;
   if (hasRestoreGuard()) {
-    await dbSetMeta('backupFileHandle', null);
-    await dbSetMeta('backupFileSync', null);
+    await dbDeleteMeta('backupFileHandle');
+    await dbDeleteMeta('backupFileSync');
     setRestoreGuard(false);
     showToast('Direkt-Sync: Verknüpfung konnte nicht geladen werden – bitte Backup-Datei neu verknüpfen.');
     return;
@@ -206,8 +206,8 @@ export async function unlinkBackupFile() {
   store.backupFileHandle = null;
   store.backupFilePermission = null;
   store.backupFileSync = null;
-  await dbSetMeta('backupFileHandle', null);
-  await dbSetMeta('backupFileSync', null);
+  await dbDeleteMeta('backupFileHandle');
+  await dbDeleteMeta('backupFileSync');
   renderBackupView();
   showToast('Verknüpfung gelöst');
 }

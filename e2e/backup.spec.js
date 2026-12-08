@@ -57,6 +57,11 @@ test('Backup: Titel, Bereiche zugeklappt mit Kurzinfo, auf- und zuklappbar', asy
 // Dateiauswahl durch eine Datei im privaten Browser-Speicher (OPFS) ersetzen: echtes
 // FileSystemFileHandle, das sich in IndexedDB speichern lässt wie eines aus dem Dialog.
 // OPFS braucht einen sicheren Ursprung (nicht file://) → App über eine umgeleitete https-Adresse laden.
+//
+// Lesen der gespeicherten Verknüpfung: Chromium 153 (CI) beendet die Seite, sobald ein in IndexedDB
+// gespeichertes Handle gelesen wird (Chromium 158 nicht). Daher liefert der Stub beim Lesen des
+// Schlüssels 'backupFileHandle' eine frische Verknüpfung auf dieselbe Datei – aber nur, wenn die App
+// den Schlüssel tatsächlich gespeichert hat (Prüfung per getKey, ohne den Wert zu lesen).
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 async function stubSavePicker(page) {
   await page.context().route('https://app.test/**', route => {
@@ -67,14 +72,36 @@ async function stubSavePicker(page) {
   await page.goto('https://app.test/Schiesstagebuch.html');
   await visible(page, 'viewHome');
   await page.addInitScript(() => {
-    window.showSaveFilePicker = async () => {
-      const dir = await navigator.storage.getDirectory();
-      return dir.getFileHandle('SchiessTagebuch_Datenbank.json', { create: true });
+    const fileHandle = async () => (await navigator.storage.getDirectory())
+      .getFileHandle('SchiessTagebuch_Datenbank.json', { create: true });
+    window.showSaveFilePicker = fileHandle;
+
+    const originalGet = IDBObjectStore.prototype.get;
+    IDBObjectStore.prototype.get = function (key) {
+      if (key !== 'backupFileHandle') return originalGet.call(this, key);
+      const request = { result: undefined, onsuccess: null, onerror: null };
+      const keyRequest = this.getKey(key);
+      keyRequest.onsuccess = async () => {
+        if (keyRequest.result !== undefined) request.result = { key, value: await fileHandle() };
+        if (request.onsuccess) request.onsuccess();
+      };
+      keyRequest.onerror = () => { if (request.onerror) request.onerror(); };
+      return request;
     };
   });
   await page.reload();
   await visible(page, 'viewHome');
 }
+
+const metaKeys = (page) => page.evaluate(() => new Promise((resolve, reject) => {
+  const req = indexedDB.open('SchiessTagebuchDB');
+  req.onerror = () => reject(req.error);
+  req.onsuccess = () => {
+    const keys = req.result.transaction('meta').objectStore('meta').getAllKeys();
+    keys.onsuccess = () => { req.result.close(); resolve(keys.result); };
+    keys.onerror = () => reject(keys.error);
+  };
+}));
 
 const readSyncedFile = (page) => page.evaluate(async () => {
   const dir = await navigator.storage.getDirectory();
@@ -93,6 +120,9 @@ test('Direkt-Sync: Verknüpfung bleibt nach Neustart erhalten und schreibt beim 
   await expect(page.locator('#fsSyncLast')).not.toHaveText('–');
   expect((await readSyncedFile(page)).sessions).toHaveLength(0);
 
+  // Verknüpfung in IndexedDB gespeichert (nur Schlüssel prüfen, Wert nicht lesen – siehe oben)
+  expect(await metaKeys(page)).toContain('backupFileHandle');
+
   // Neustart: Verknüpfung kommt aus IndexedDB, Speichern schreibt automatisch in die Datei
   await page.reload();
   await visible(page, 'viewHome');
@@ -110,6 +140,7 @@ test('Direkt-Sync: Verknüpfung bleibt nach Neustart erhalten und schreibt beim 
   await page.click('#btnUnlinkBackupFile');
   await page.click('#btnConfirmOk');
   await expect(page.locator('#fsSyncBadge')).toHaveText('Nicht verknüpft');
+  expect(await metaKeys(page)).not.toContain('backupFileHandle');
   await page.reload();
   await visible(page, 'viewHome');
   await openBackup(page);
@@ -169,14 +200,7 @@ test('Direkt-Sync: Absturz beim Laden der Verknüpfung → beim nächsten Start 
   await visible(page, 'viewHome');
   await expect(page.locator('#toast')).toContainText('bitte Backup-Datei neu verknüpfen');
   expect(await page.evaluate(() => localStorage.getItem('schiesstagebuch_fsHandleRestorePending'))).toBeNull();
-  const stored = await page.evaluate(() => new Promise((resolve) => {
-    const req = indexedDB.open('SchiessTagebuchDB');
-    req.onsuccess = () => {
-      const get = req.result.transaction('meta').objectStore('meta').get('backupFileHandle');
-      get.onsuccess = () => { resolve(get.result ? get.result.value : 'fehlt'); req.result.close(); };
-    };
-  }));
-  expect(stored).toBeNull();
+  expect(await metaKeys(page)).not.toContain('backupFileHandle');
   await openBackup(page);
   await expect(page.locator('#backupSync .master-summary')).toHaveText('Nicht verknüpft');
 });
