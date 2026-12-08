@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { sanitizeClubList, sanitizeShooter } from '../src/js/core/people.js';
 import {
   buildMonthStrip, buildRecordData, buildRecordHtml, buildRecordTitle, describeRecordFilter, filterRecordSessions,
-  describeTypeBreakdown, listRecordLocations, resolveRecordPeriod, sanitizeRecordOptions, selectedRecordTypes,
+  listRecordLocations, resolveRecordPeriod, sanitizeRecordOptions, selectedRecordTypes,
   countTermine, recordTerminKey, summarizeRecentRecord, weaponCategory
 } from '../src/js/core/record.js';
 
@@ -154,10 +154,10 @@ describe('Inhalt', () => {
     expect(data.rows[4].result).toBe('HF 5,5000');
     // Waffenübersicht ohne Siegerehrung; DryFire mit 0 Schuss, Weiterbildung mit Schusszahl
     expect(data.weapons.map(w => [w.label, w.count, w.shots])).toEqual([['Glock 17 · 9×19', 1, 120], ['Sportpistole · .22lr', 2, 7]]);
-    expect(describeTypeBreakdown(data.totals)).toBe('1 Training, 1 DryFire, 1 Weiterbildung');
 
     const html = buildRecordHtml(data, { showResults: true, showSignatureColumn: false }, {});
-    expect(html).toContain('Summe: 3 Termine (1 Training, 1 DryFire, 1 Weiterbildung)</td>');
+    // keine Summenzeile unter der Liste (steht in der Zusammenfassung)
+    expect(html).not.toContain('Summe:');
     expect(html).not.toContain('zzgl.');
     expect(html).not.toContain('zählt nicht als Termin');
     expect(html).toContain('<b>Siegerehrung</b>');
@@ -198,7 +198,8 @@ describe('Inhalt', () => {
     expect(data.weapons.map(w => [w.label, w.count])).toEqual([['Büchse', 1], ['Büchse · .308', 1], ['Sportpistole · .22lr', 5]]);
 
     const html = buildRecordHtml(data, { showResults: true, showSignatureColumn: false }, {});
-    expect(html).toContain('Summe: 6 Termine (3 Training, 2 Bewerb, 1 DryFire)</td>');
+    expect(html).toContain('<b>6</b><span>Termine</span>');
+    expect(html).toContain('<div class="tn-types"><div><b>3</b>Training</div><div><b>2</b>Bewerb</div><div><b>1</b>DryFire</div></div>');
     expect([...html.matchAll(/<td class="tn-r( tn-repeat)?">(\d+|–)<\/td>\s*<td class="tn-nowrap">/g)].map(m => `${m[2]}${m[1] ? '*' : ''}`))
       .toEqual(['1', '1*', '2', '3', '3*', '4', '5', '–', '6']);
   });

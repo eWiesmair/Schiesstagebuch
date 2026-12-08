@@ -44,7 +44,6 @@
 .tn-list td { border-bottom: 1px solid #ccc; padding: 3.5px 4px; vertical-align: top; }
 .tn-list thead { display: table-header-group; }
 .tn-list tr { break-inside: avoid; }
-.tn-list tr.tn-sum td { border-top: 1.5px solid #111; border-bottom: none; font-weight: 700; }
 .tn-list .tn-sign { width: 30mm; border-left: 1px dashed #aaa; }
 .tn-list th.tn-sign { border-left: none; }
 .tn-sub { font-size: 7.3pt; color: #555; font-weight: 400; }
