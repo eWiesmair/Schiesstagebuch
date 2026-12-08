@@ -2,6 +2,7 @@
 import {
   applyProfileToState, describeProfile, findProfileForState, sanitizeScoringProfile
 } from '../../core/masterdata.js';
+import { DEFAULT_TARGET_FACE, TARGET_FACES } from '../../core/constants.js';
 import { store } from '../../store.js';
 import { openConfirm, showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
@@ -11,6 +12,7 @@ import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, createMasterRow, expandMasterSectio
 
 let profileFormMode = 'rings';   // 'rings' | 'ipsc-minor' | 'ipsc-major'
 let profileFormTarget = 'target';
+let profileFormFace = DEFAULT_TARGET_FACE; // Art der Zielscheibe (nur bei "Zielscheibe")
 
 function renderProfileFormButtons() {
   document.querySelectorAll('.profile-mode-btn').forEach(btn => {
@@ -19,6 +21,14 @@ function renderProfileFormButtons() {
   document.querySelectorAll('.profile-target-btn').forEach(btn => {
     btn.className = `profile-target-btn ${CHOICE_BASE} ${btn.dataset.targetType === profileFormTarget ? CHOICE_ON : CHOICE_OFF}`;
   });
+  document.querySelectorAll('.profile-face-btn').forEach(btn => {
+    btn.className = `profile-face-btn ${CHOICE_BASE} ${btn.dataset.targetFace === profileFormFace ? CHOICE_ON : CHOICE_OFF}`;
+  });
+  byId('profileFormFaceWrap').classList.toggle('hidden', profileFormTarget !== 'target');
+  const face = TARGET_FACES[profileFormFace];
+  byId('profileFormFaceHint').textContent = profileFormMode === 'rings'
+    ? `Höchstwert ${face.ringMax}, X = ${face.xLabel} (zählt wie der Höchstwert) – wird beim Wählen des Modus übernommen.`
+    : '';
   byId('profileFormShowXWrap').classList.toggle('hidden', profileFormMode !== 'rings');
 }
 
@@ -40,6 +50,7 @@ export function openProfileForm(id = null) {
   store.profileEditId = p ? p.id : null;
   profileFormMode = p ? (p.mode === 'ipsc' ? `ipsc-${p.ipscFactor}` : 'rings') : 'rings';
   profileFormTarget = p ? p.targetType : 'target';
+  profileFormFace = (p && p.targetFace) || DEFAULT_TARGET_FACE;
   byId('profileFormTitle').textContent = p ? 'Wertungsmodus bearbeiten' : 'Neuer Wertungsmodus';
   byId('profileFormName').value = p ? p.name : '';
   byId('profileFormSort').checked = p ? p.sortRoundHitsDesc : true;
@@ -65,6 +76,7 @@ export async function saveProfileForm() {
     mode: isIpsc ? 'ipsc' : 'rings',
     ipscFactor: profileFormMode === 'ipsc-major' ? 'major' : 'minor',
     targetType: profileFormTarget,
+    targetFace: profileFormFace,
     sortRoundHitsDesc: byId('profileFormSort').checked,
     showXCount: !isIpsc && byId('profileFormShowX').checked
   });
@@ -114,6 +126,10 @@ export function bindProfileEvents() {
   }));
   document.querySelectorAll('.profile-target-btn').forEach(btn => btn.addEventListener('click', () => {
     profileFormTarget = btn.dataset.targetType;
+    renderProfileFormButtons();
+  }));
+  document.querySelectorAll('.profile-face-btn').forEach(btn => btn.addEventListener('click', () => {
+    profileFormFace = btn.dataset.targetFace;
     renderProfileFormButtons();
   }));
 }

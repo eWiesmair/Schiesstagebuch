@@ -58,7 +58,8 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
   gehört zur Bezeichnung, „Als neue Munition speichern“ legt ein neues Los an; nach Kaliber gruppiert), **Schießstände** (Adresse mit Länderauswahl – Standard Österreich –, Homepage,
   Telefon, E-Mail, Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC, Öffnungszeiten je Wochentag mit
   Von/Bis – in der Liste jeder Tag eine Zeile –, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps) und Wertungsmodi (Ringe/Punkte oder IPSC Minor/Major,
-  Zielscheiben-Icon, Darstellung). In der Aktivität wird nur noch ausgewählt.
+  Zielscheiben-Icon, bei „Zielscheibe“ die Art: Präzision 26×26, Duell 26×26 oder Luftpistole bis 11 + Mitte – sie gibt
+  beim Wählen den Höchstwert vor, bei der Luftpistole heißt X „Mitte“ –, Darstellung). In der Aktivität wird nur noch ausgewählt.
   Einträge sind über **eindeutige IDs** mit Waffe, Munition, Schießstand und Wertungsmodus verknüpft: Wird ein Datensatz
   umbenannt (oder die Waffenart geändert), übernehmen alle Einträge die Änderung automatisch. Ältere Einträge ohne ID
   werden beim Start einmalig über den Namen zugeordnet. Gelöschte Datensätze: Einträge behalten ihre Angaben (der
