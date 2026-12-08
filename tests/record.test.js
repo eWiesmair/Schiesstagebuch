@@ -101,6 +101,13 @@ describe('Inhalt', () => {
     expect(data.weapons.map(w => [w.label, w.count, w.shots])).toEqual([['Büchse · .308', 1, 7], ['Sportpistole · .22lr', 1, 7]]);
   });
 
+  it('Waffenübersicht alphanumerisch nach Waffenname, „Ohne Waffe“ zuletzt', () => {
+    const w = (weaponName, n = 1) => Array.from({ length: n }, () => ses('2026-01-10', { weaponName, weaponCaliber: '' }));
+    const data = buildRecordData([...w('Walther P10', 3), ...w(''), ...w('glock 17'), ...w('Walther P2', 2), ...w('CZ Shadow 2')],
+      { from: '2026-01-01', to: '2026-01-31' });
+    expect(data.weapons.map(x => x.label)).toEqual(['CZ Shadow 2', 'glock 17', 'Walther P2', 'Walther P10', 'Ohne Waffe']);
+  });
+
   it('Waffenart', () => {
     expect(weaponCategory('pistol')).toBe('Kurzwaffe');
     expect(weaponCategory('ar')).toBe('Langwaffe');

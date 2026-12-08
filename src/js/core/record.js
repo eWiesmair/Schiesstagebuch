@@ -184,7 +184,9 @@ export function buildRecordData(sessions, { from, to }, { profiles = [], ranges 
     to,
     rows,
     months,
-    weapons: [...weapons.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'de')),
+    // Alphanumerisch nach Waffenname (Zahlen natürlich: „P2“ vor „P10“); „Ohne Waffe“ zuletzt
+    weapons: [...weapons.values()].sort((a, b) => (a.label === 'Ohne Waffe') - (b.label === 'Ohne Waffe')
+      || a.label.localeCompare(b.label, 'de', { numeric: true, sensitivity: 'base' })),
     totals: {
       count: rows.length,
       training: rows.length - competitions,
