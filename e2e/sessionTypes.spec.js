@@ -41,12 +41,18 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await saveSession(page);
   await goHome(page);
 
-  // DryFire: Waffe ja, Munition/Wertung nein
+  // DryFire: Waffe ja, Munition nein; Wertung nur „Ohne Wertung“ / „MantisX“ (Standard: ohne)
   await startWithType(page, 'dryfire');
   await expect(page.locator('#editorTabs')).toBeHidden();
   await visible(page, 'weaponCard');
   await expect(page.locator('#ammoBlock')).toBeHidden();
-  await expect(page.locator('#scoringCard')).toBeHidden();
+  await visible(page, 'scoringCard');
+  await visible(page, 'dryfireBlock');
+  await expect(page.locator('#scoringProfileWrap')).toBeHidden();
+  await expect(page.locator('#distanceWrap')).toBeHidden();
+  await expect(page.locator('#formatBlock')).toBeHidden();
+  await expect(page.locator('#dryfireRunsWrap')).toBeHidden();
+  await expect(page.locator('[data-dryfire-sensor=""]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#placementFields')).toBeHidden();
   await expect(page.locator('#shotCountWrap')).toBeHidden();
   await page.fill('#inputCompetitionName', 'Ziehen & erster Schuss');
@@ -67,6 +73,8 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await startWithType(page, 'training');
   await visible(page, 'editorTabs');
   await visible(page, 'scoringCard');
+  await visible(page, 'scoringProfileWrap');
+  await expect(page.locator('#dryfireBlock')).toBeHidden();
   await goHome(page);
 
   // Startseite: Siegerehrung zählt nicht als Termin
@@ -109,6 +117,55 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await expect(sheet).not.toContainText('1200 Ringe');
   await expect(sheet).not.toContainText('zählt nicht als Termin');
   await expect(sheet.locator('tr', { hasText: 'Kampfrichterkurs' })).toContainText('120');
+});
+
+test('DryFire mit MantisX: Durchgänge, Summen, Tagebuch', async ({ page }) => {
+  await startWithType(page, 'dryfire');
+  await page.click('[data-dryfire-sensor="mantisx"]');
+  await visible(page, 'dryfireRunsWrap');
+  const rows = page.locator('#dryfireRuns .dryfire-run');
+  await expect(rows).toHaveCount(1); // erster Durchgang ist sofort da
+
+  await rows.nth(0).locator('[data-field="drill"]').fill('Holster-Ziehen-Analyse');
+  await rows.nth(0).locator('[data-field="shots"]').fill('5');
+  await rows.nth(0).locator('[data-field="time"]').fill('3,01');
+  await rows.nth(0).locator('[data-field="timeKind"]').selectOption('draw');
+  await page.click('#btnAddDryfireRun');
+  await rows.nth(1).locator('[data-field="drill"]').fill('Open Training');
+  await rows.nth(1).locator('[data-field="shots"]').fill('11');
+  await rows.nth(1).locator('[data-field="score"]').fill('85,3');
+  await rows.nth(1).locator('[data-field="time"]').fill('56,3');
+  await rows.nth(1).locator('[data-field="timeKind"]').selectOption('duration');
+  await page.click('#btnAddDryfireRun');
+  await rows.nth(2).locator('[data-field="drill"]').fill('Nur Schießhand');
+  await rows.nth(2).locator('[data-field="shots"]').fill('10');
+  await rows.nth(2).locator('[data-field="score"]').fill('83,5');
+  await page.click('#btnAddDryfireRun'); // leer – wird nicht gespeichert
+  await expect(rows).toHaveCount(4);
+
+  const summary = page.locator('#dryfireSummary');
+  await expect(summary).toContainText('84,4');
+  await expect(summary).toContainText('26');
+  await expect(summary).toContainText('3,01 s');
+  await expect(page.locator('#headerSummaryBadge')).toHaveText('Ø Score 84,4');
+  await saveSession(page);
+
+  // Abwählen entfernt die Durchgänge erst nach Rückfrage
+  await page.click('[data-dryfire-sensor=""]');
+  await visible(page, 'confirmModal');
+  await expect(page.locator('#confirmModal')).toContainText('3 eingetragene Durchgänge werden entfernt');
+  await page.click('#btnConfirmCancel');
+  await expect(page.locator('[data-dryfire-sensor="mantisx"]')).toHaveAttribute('aria-pressed', 'true');
+  await goHome(page);
+
+  await page.click('#homeTileLogbook');
+  const card = page.locator('#logbookList > button', { hasText: 'DryFire' });
+  await expect(card).toContainText('Ø 84,4');
+  await expect(card).toContainText('26 Schuss');
+  await card.click();
+  await visible(page, 'viewEntry');
+  await expect(page.locator('#entryDetails')).toContainText('Open Training: 11 Schuss · Score 85,3 · 56,3 s Dauer');
+  await expect(page.locator('#entryDetails')).toContainText('26 (trocken)');
 });
 
 test('IPSC-Bewerb: Hit Factor von Hand; Siegerehrung IPSC ohne Höchstwert', async ({ page }) => {

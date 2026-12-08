@@ -1,5 +1,7 @@
 // Gespeicherter Eintrag: Kurzfassung für die Tagebuch-Liste und Eckdaten für die Ansicht (reine Funktionen).
 import { formatAwardResult, formatPlacement, getCompetitionName, getPlacementParts, isCompetition } from './competition.js';
+import { DRYFIRE_SENSORS } from './constants.js';
+import { describeDryfireRun, formatDryfireScore, formatDryfireSeconds, hasDryfireSensor, summarizeDryfire } from './dryfire.js';
 import { formatGermanDecimal, formatHitFactor, formatPercent, formatSeconds, formatShortDate } from './format.js';
 import { findProfileForState } from './masterdata.js';
 import { getShotsFired, getWeaponLabel } from './model.js';
@@ -25,7 +27,7 @@ export function summarizeEntry(entry, profiles = []) {
   const details = [
     name ? weapon : '',
     type.live && !ipsc ? entry.distance : '',
-    type.live || type.result ? getScoringLabel(entry, profiles) : '',
+    type.live || type.result ? getScoringLabel(entry, profiles) : sensorLabel(entry),
     entry.location
   ];
   const { result, extra } = summarizeResult(entry, type, ipsc);
@@ -45,6 +47,11 @@ export function summarizeEntry(entry, profiles = []) {
 // Ergebnis und Zusatzwert je Art: Treffer (Training, Bewerb), Gesamtergebnis (Siegerehrung),
 // Schusszahl (Weiterbildung, Training/Bewerb ohne Ablauf)
 function summarizeResult(entry, type, ipsc) {
+  // DryFire mit Sensor-Wertung: Ø Score, dazu die Trockenschüsse
+  if (hasDryfireSensor(entry)) {
+    const d = summarizeDryfire(entry);
+    return { result: d.avgScore === null ? '' : `Ø ${formatDryfireScore(d.avgScore)}`, extra: d.shots ? `${d.shots} Schuss` : '' };
+  }
   if (!type.shooting) return { result: formatAwardResult(entry) || shotCountText(entry, type), extra: '' };
   const st = computeStatistics(entry);
   // Fallscheiben: Trefferquote statt Ø je Schuss
@@ -58,6 +65,9 @@ function summarizeResult(entry, type, ipsc) {
 const onlyManualHf = (st) => st.hitFactorManual && st.totalShots === 0 && st.penalties === 0;
 
 // Weiterbildung, ohne Ablauf: "120 Schuss" (nur wenn eingetragen)
+// DryFire: Name der Sensor-Wertung ("MantisX"), sonst ''
+const sensorLabel = (entry) => (hasDryfireSensor(entry) ? DRYFIRE_SENSORS[entry.dryfireSensor] : '');
+
 const shotCountText = (entry, type) => (type.shotCount && entry.shotCount !== '' && entry.shotCount !== undefined
   ? `${getShotsFired(entry, 0)} Schuss` : '');
 
@@ -74,7 +84,7 @@ export function describeEntryDetails(entry, profiles = []) {
     ['Waffe', type.weapon ? getWeaponLabel(entry) : ''],
     ['Munition', type.live ? entry.ammo : ''],
     ['Distanz', type.live && !ipsc ? entry.distance : ''],
-    ['Wertung', type.live || type.result ? getScoringLabel(entry, profiles) : ''],
+    ['Wertung', type.live || type.result ? getScoringLabel(entry, profiles) : sensorLabel(entry)],
     ['Ablauf', type.shooting ? describeFormatLong(entry) : ''],
     ['Schießstand', entry.location],
     ...describeResultRows(entry, type, ipsc)
@@ -83,6 +93,17 @@ export function describeEntryDetails(entry, profiles = []) {
 }
 
 function describeResultRows(entry, type, ipsc) {
+  if (hasDryfireSensor(entry)) {
+    const d = summarizeDryfire(entry);
+    return [
+      ['Ø Score', d.avgScore === null ? '' : formatDryfireScore(d.avgScore)],
+      ['Schuss', d.shots ? `${d.shots} (trocken)` : ''],
+      ['Beste Ziehzeit', d.bestDraw === null ? '' : formatDryfireSeconds(d.bestDraw)],
+      ['Bester Split', d.bestSplit === null ? '' : formatDryfireSeconds(d.bestSplit)],
+      ['Dauer', d.duration === null ? '' : formatDryfireSeconds(d.duration)],
+      ...d.runs.map((r, i) => [`Durchgang ${i + 1}`, describeDryfireRun(r)])
+    ];
+  }
   if (!type.shooting) return [['Ergebnis', formatAwardResult(entry)], ['Schuss', shotCountText(entry, type)]];
   const st = computeStatistics(entry);
   if (ipsc) {

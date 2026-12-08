@@ -12,6 +12,7 @@ import { store } from '../store.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { markDirty } from './draft.js';
+import { renderDryfireUI } from './dryfire.js';
 import { renderAllEditorUI } from './editor.js';
 import { renderIpscScoreCard } from './hits.js';
 import { renderCanvas } from './preview.js';
@@ -301,7 +302,12 @@ export function renderDisciplineUI() {
   byId('weaponCard').classList.toggle('hidden', !cfg.weapon);
   byId('ammoBlock').classList.toggle('hidden', !cfg.live);
   byId('weaponCardTitle').textContent = cfg.live ? 'Waffe & Munition' : 'Waffe';
-  byId('scoringCard').classList.toggle('hidden', !cfg.live && !cfg.result);
+  // DryFire: Karte Wertung nur mit der Auswahl „Ohne Wertung“ / „MantisX“ und den Durchgängen
+  byId('scoringCard').classList.toggle('hidden', !cfg.live && !cfg.result && !cfg.sensor);
+  byId('scoringProfileWrap').classList.toggle('hidden', Boolean(cfg.sensor));
+  byId('scoringMasterBtn').classList.toggle('hidden', Boolean(cfg.sensor));
+  byId('dryfireBlock').classList.toggle('hidden', !cfg.sensor);
+  if (cfg.sensor) renderDryfireUI();
   byId('formatBlock').classList.toggle('hidden', !cfg.live);
   byId('inputWithFormat').checked = !cfg.noFormat;
   byId('formatDetails').classList.toggle('hidden', Boolean(cfg.noFormat));
@@ -340,7 +346,7 @@ export function pickDiscipline(source) {
   const keys = [
     'sessionType', 'competitionName', 'weaponId', 'weaponName', 'weaponCaliber', 'weaponIcon', 'ammoId', 'ammo',
     'scoringProfileId', 'scoringMode', 'ipscFactor', 'targetType', 'targetFace', 'sortRoundHitsDesc', 'showXCount',
-    'distance', 'withFormat', 'roundsCount', 'shotsPerRound', 'ringMax', 'paperTargets', 'hitsPerPaper', 'steelTargets', 'rangeId', 'location'
+    'distance', 'withFormat', 'dryfireSensor', 'roundsCount', 'shotsPerRound', 'ringMax', 'paperTargets', 'hitsPerPaper', 'steelTargets', 'rangeId', 'location'
   ];
   return Object.fromEntries(keys.map(k => [k, source[k]]));
 }
