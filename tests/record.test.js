@@ -150,7 +150,7 @@ describe('Inhalt', () => {
     expect(data.rows[1]).toMatchObject({ typeLabel: 'DryFire', counted: true, shooting: false, shots: 0, result: '', discipline: '', weapon: 'Sportpistole' });
     expect(data.rows[2]).toMatchObject({ typeLabel: 'Weiterbildung', competitionName: 'Kampfrichterkurs', weapon: 'Glock 17', category: 'Kurzwaffe', shots: 120, shotsKnown: true });
     expect(data.rows[1].shotsKnown).toBe(false);
-    expect(data.rows[3]).toMatchObject({ typeLabel: 'Siegerehrung', counted: false, result: '1124 Ringe', placement: 'Platz 2 von 30' });
+    expect(data.rows[3]).toMatchObject({ typeLabel: 'Siegerehrung', counted: false, result: '1124', placement: 'Platz 2 von 30' });
     expect(data.rows[4].result).toBe('HF 5,5000');
     // Waffenübersicht ohne Siegerehrung; DryFire mit 0 Schuss, Weiterbildung mit Schusszahl
     expect(data.weapons.map(w => [w.label, w.count, w.shots])).toEqual([['Glock 17 · 9×19', 1, 120], ['Sportpistole · .22lr', 2, 7]]);
