@@ -7,7 +7,7 @@ import { captureHits, expect, goHome, saveSession, test, visible } from './helpe
 // ein dort registrierter Offline-Cache würde das Neuladen übernehmen (für die Tests unnötig).
 test.use({ serviceWorkers: 'block' });
 
-const BACKUP_SECTIONS = ['backupJson', 'backupSync', 'backupDb', 'backupCsv', 'backupReset'];
+const BACKUP_SECTIONS = ['backupJson', 'backupSync', 'backupDb', 'backupCsv', 'backupReset', 'aboutCard'];
 
 async function openBackup(page) {
   await page.click('#homeTileBackup');

@@ -7,7 +7,7 @@ import { closeAmmoForm, isAmmoFormOpen, selectAmmoById } from './ammo.js';
 import {
   exportCsv, exportJsonBackup, importJsonBackup, linkLocalBackupFile, resumeLinkedBackupFile, unlinkBackupFile, writeBackupToLinkedFile
 } from './backup.js';
-import { bindCollapsibleSections } from './collapsible.js';
+import { bindCollapsibleSections, setSectionOpen } from './collapsible.js';
 import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
 import { applyFormat, applyIpscFormat, applyRingMax, setSessionType, updateCompetitionField } from './discipline.js';
 import { byId } from './dom.js';
@@ -33,6 +33,7 @@ export function bindEvents() {
   byId('homeTileEditor').addEventListener('click', openCaptureFromHome);
   byId('homeAboutLink').addEventListener('click', () => {
     switchView('backup');
+    setSectionOpen('aboutCard', true);
     byId('aboutCard').scrollIntoView({ block: 'start' });
   });
   byId('btnHeaderNewSession').addEventListener('click', startNewSession);
