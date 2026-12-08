@@ -3,6 +3,7 @@ import {
   MAX_RING_MAX, MIN_RING_MAX, SESSION_TYPE_IDS, SESSION_TYPES
 } from '../core/constants.js';
 import { awardResultUnit, COMPETITION_REPORT_MAX, normalizeAwardResult, normalizePlacementNumber } from '../core/competition.js';
+import { createSensorRun, isEmptySensorRun } from '../core/sensor.js';
 import { countHitsOutside, getTargetPlan, normalizeRounds, normalizeShotCount, reshapeIpscRows, resolveFormat } from '../core/model.js';
 import {
   clampInt, describeFormatLong, getRingMax, getRoundsCount, getSessionType, getShotsPerRound, isPlates
@@ -12,36 +13,44 @@ import { store } from '../store.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { markDirty } from './draft.js';
-import { renderDryfireUI } from './dryfire.js';
+import { renderSensorUI } from './sensor.js';
 import { renderAllEditorUI } from './editor.js';
 import { renderIpscScoreCard } from './hits.js';
 import { renderCanvas } from './preview.js';
 
 
-// Wechsel der Art. DryFire, Weiterbildung und Siegerehrung haben keine Treffer: eingetragene Treffer
-// gehen erst nach Rückfrage verloren.
+// Wechsel der Art. DryFire, Weiterbildung und Siegerehrung haben keine Treffer, nur DryFire und Training
+// MantisX-Daten: eingetragene Treffer bzw. Durchgänge gehen erst nach Rückfrage verloren.
 export function setSessionType(type) {
   const next = normalizeSessionType(type);
   const st = store.state;
   if (getSessionType(st) === next) return;
+  const t = SESSION_TYPES[next];
   const apply = () => {
     st.sessionType = next;
-    if (!SESSION_TYPES[next].shooting) {
+    if (!t.shooting) {
       st.rounds = st.rounds.map(row => row.map(() => ''));
       store.activeRound = 0;
       store.activeShot = 0;
     }
+    if (!t.sensor) Object.assign(st, { sensor: '', sensorRuns: [] });
     markDirty();
     renderAllEditorUI();
-    showToast(`${SESSION_TYPES[next].label} gewählt`);
+    showToast(`${t.label} gewählt`);
   };
-  const hits = st.rounds.reduce((acc, row) => acc + row.filter(Boolean).length, 0);
-  if (!SESSION_TYPES[next].shooting && hits > 0) {
+  const hits = t.shooting ? 0 : st.rounds.reduce((acc, row) => acc + row.filter(Boolean).length, 0);
+  const runs = t.sensor || !st.sensor ? 0 : (st.sensorRuns || []).filter(r => !isEmptySensorRun(createSensorRun(r))).length;
+  const lost = [
+    hits ? `${hits} ${hits === 1 ? 'eingetragener Treffer wird' : 'eingetragene Treffer werden'} entfernt.` : '',
+    runs ? `${runs} ${runs === 1 ? 'MantisX-Durchgang wird' : 'MantisX-Durchgänge werden'} entfernt.` : ''
+  ].filter(Boolean);
+  if (lost.length) {
+    const why = hits && runs ? 'hat weder Treffer noch MantisX-Daten' : (hits ? 'hat keine Treffer' : 'hat keine MantisX-Daten');
     openConfirm(
-      `${SESSION_TYPES[next].label} wählen?`,
-      `${SESSION_TYPES[next].label} hat keine Treffer. ${hits} ${hits === 1 ? 'eingetragener Treffer wird' : 'eingetragene Treffer werden'} entfernt.`,
+      `${t.label} wählen?`,
+      `${t.label} ${why}. ${lost.join(' ')}`,
       apply,
-      { okLabel: 'Treffer entfernen' }
+      { okLabel: hits ? 'Treffer entfernen' : 'Durchgänge entfernen' }
     );
   } else {
     apply();
@@ -302,12 +311,14 @@ export function renderDisciplineUI() {
   byId('weaponCard').classList.toggle('hidden', !cfg.weapon);
   byId('ammoBlock').classList.toggle('hidden', !cfg.live);
   byId('weaponCardTitle').textContent = cfg.live ? 'Waffe & Munition' : 'Waffe';
-  // DryFire: Karte Wertung nur mit der Auswahl „Ohne Wertung“ / „MantisX“ und den Durchgängen
+  // DryFire: Karte Wertung nur mit der Auswahl „Ohne Wertung“ / „MantisX“ und den Durchgängen;
+  // Training: Wertungsmodus, Distanz, Ablauf und darunter das Häkchen „MantisX-Daten“
+  const dryfire = type === 'dryfire';
   byId('scoringCard').classList.toggle('hidden', !cfg.live && !cfg.result && !cfg.sensor);
-  byId('scoringProfileWrap').classList.toggle('hidden', Boolean(cfg.sensor));
-  byId('scoringMasterBtn').classList.toggle('hidden', Boolean(cfg.sensor));
-  byId('dryfireBlock').classList.toggle('hidden', !cfg.sensor);
-  if (cfg.sensor) renderDryfireUI();
+  byId('scoringProfileWrap').classList.toggle('hidden', dryfire);
+  byId('scoringMasterBtn').classList.toggle('hidden', dryfire);
+  byId('sensorBlock').classList.toggle('hidden', !cfg.sensor);
+  if (cfg.sensor) renderSensorUI();
   byId('formatBlock').classList.toggle('hidden', !cfg.live);
   byId('inputWithFormat').checked = !cfg.noFormat;
   byId('formatDetails').classList.toggle('hidden', Boolean(cfg.noFormat));
@@ -346,7 +357,7 @@ export function pickDiscipline(source) {
   const keys = [
     'sessionType', 'competitionName', 'weaponId', 'weaponName', 'weaponCaliber', 'weaponIcon', 'ammoId', 'ammo',
     'scoringProfileId', 'scoringMode', 'ipscFactor', 'targetType', 'targetFace', 'sortRoundHitsDesc', 'showXCount',
-    'distance', 'withFormat', 'dryfireSensor', 'roundsCount', 'shotsPerRound', 'ringMax', 'paperTargets', 'hitsPerPaper', 'steelTargets', 'rangeId', 'location'
+    'distance', 'withFormat', 'sensor', 'roundsCount', 'shotsPerRound', 'ringMax', 'paperTargets', 'hitsPerPaper', 'steelTargets', 'rangeId', 'location'
   ];
   return Object.fromEntries(keys.map(k => [k, source[k]]));
 }

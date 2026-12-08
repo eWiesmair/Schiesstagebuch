@@ -1,13 +1,13 @@
-// DryFire mit Sensor-Wertung (MantisX): Durchgänge je Übung mit Schusszahl, Ø Score und Zeit.
+// Sensor-Daten (MantisX) bei DryFire und Training: Durchgänge je Übung mit Schusszahl, Ø Score und Zeit.
 // Reine Funktionen – Normalisierung, Summen und Texte für Editor, Grafik und Tagebuch.
-import { DRYFIRE_SENSORS, DRYFIRE_TIME_KINDS, MAX_DRYFIRE_RUNS, MAX_DRYFIRE_RUN_SHOTS, MAX_DRYFIRE_TIME } from './constants.js';
-import { getSessionType } from './sessionType.js';
+import { SENSORS, SENSOR_TIME_KINDS, MAX_SENSOR_RUNS, MAX_SENSOR_RUN_SHOTS, MAX_SENSOR_TIME } from './constants.js';
+import { getSessionType, getSessionTypeConfig } from './sessionType.js';
 
 const DEFAULT_TIME_KIND = 'duration';
 
 // Sensor-Wertung: '' (ohne Wertung) oder 'mantisx'
-export function normalizeDryfireSensor(value) {
-  return Object.prototype.hasOwnProperty.call(DRYFIRE_SENSORS, value) ? value : '';
+export function normalizeSensor(value) {
+  return Object.prototype.hasOwnProperty.call(SENSORS, value) ? value : '';
 }
 
 // Dezimalzahl aus Eingabe ("85,3" oder 85.3) im Bereich (min, max], gerundet; sonst ''
@@ -20,44 +20,49 @@ function decimal(value, { min = 0, max, digits, allowZero = true }) {
   return Math.round(n * f) / f;
 }
 
-export const normalizeDryfireScore = (v) => decimal(v, { max: 100, digits: 1 });
-export const normalizeDryfireTime = (v) => decimal(v, { max: MAX_DRYFIRE_TIME, digits: 2, allowZero: false });
+export const normalizeSensorScore = (v) => decimal(v, { max: 100, digits: 1 });
+export const normalizeSensorTime = (v) => decimal(v, { max: MAX_SENSOR_TIME, digits: 2, allowZero: false });
 
-export function normalizeDryfireShots(value) {
+export function normalizeSensorShots(value) {
   if (value === null || value === undefined || String(value).trim() === '') return '';
   const n = Number(String(value).trim());
-  return Number.isInteger(n) && n >= 0 && n <= MAX_DRYFIRE_RUN_SHOTS ? n : '';
+  return Number.isInteger(n) && n >= 0 && n <= MAX_SENSOR_RUN_SHOTS ? n : '';
 }
 
-export function normalizeDryfireTimeKind(value) {
-  return Object.prototype.hasOwnProperty.call(DRYFIRE_TIME_KINDS, value) ? value : DEFAULT_TIME_KIND;
+export function normalizeSensorTimeKind(value) {
+  return Object.prototype.hasOwnProperty.call(SENSOR_TIME_KINDS, value) ? value : DEFAULT_TIME_KIND;
 }
 
-export function createDryfireRun(src = {}) {
+export function createSensorRun(src = {}) {
   return {
     drill: String(src.drill === null || src.drill === undefined ? '' : src.drill).slice(0, 60),
-    shots: normalizeDryfireShots(src.shots),
-    score: normalizeDryfireScore(src.score),
-    time: normalizeDryfireTime(src.time),
-    timeKind: normalizeDryfireTimeKind(src.timeKind)
+    shots: normalizeSensorShots(src.shots),
+    score: normalizeSensorScore(src.score),
+    time: normalizeSensorTime(src.time),
+    timeKind: normalizeSensorTimeKind(src.timeKind)
   };
 }
 
-export function normalizeDryfireRuns(arr) {
+export function normalizeSensorRuns(arr) {
   return (Array.isArray(arr) ? arr : [])
     .filter(r => r && typeof r === 'object')
-    .slice(0, MAX_DRYFIRE_RUNS)
-    .map(createDryfireRun);
+    .slice(0, MAX_SENSOR_RUNS)
+    .map(createSensorRun);
 }
 
 // Durchgang ohne jede Angabe (neu angelegt, nichts eingetragen)
-export function isEmptyDryfireRun(run) {
+export function isEmptySensorRun(run) {
   return !String(run.drill || '').trim() && run.shots === '' && run.score === '' && run.time === '';
 }
 
-// DryFire mit Sensor-Wertung (MantisX)
-export function hasDryfireSensor(state) {
-  return getSessionType(state) === 'dryfire' && normalizeDryfireSensor(state && state.dryfireSensor) !== '';
+// Art mit Sensor-Daten (DryFire, Training) und Sensor gewählt
+export function hasSensor(state) {
+  return Boolean(getSessionTypeConfig(state).sensor) && normalizeSensor(state && state.sensor) !== '';
+}
+
+// DryFire: Sensor-Daten sind die Wertung (Trockenschüsse); Training: Zusatz zu den Treffern
+export function isDryfire(state) {
+  return getSessionType(state) === 'dryfire';
 }
 
 /**
@@ -67,8 +72,8 @@ export function hasDryfireSensor(state) {
  *   zählt jeder Durchgang gleich (einfacher Mittelwert)
  * - bestDraw / bestSplit: kleinste Ziehzeit bzw. Split-Zeit; duration: Summe der Dauer
  */
-export function summarizeDryfire(state) {
-  const runs = hasDryfireSensor(state) ? normalizeDryfireRuns(state.dryfireRuns).filter(r => !isEmptyDryfireRun(r)) : [];
+export function summarizeSensor(state) {
+  const runs = hasSensor(state) ? normalizeSensorRuns(state.sensorRuns).filter(r => !isEmptySensorRun(r)) : [];
   const shots = runs.reduce((acc, r) => acc + (r.shots === '' ? 0 : r.shots), 0);
   const scored = runs.filter(r => r.score !== '');
   let avgScore = null;
@@ -92,45 +97,45 @@ export function summarizeDryfire(state) {
   };
 }
 
-export function formatDryfireScore(value) {
+export function formatSensorScore(value) {
   return value === null || value === undefined || value === '' ? '–' : Number(value).toFixed(1).replace('.', ',');
 }
 
 // Sekunden: bis 2 Nachkommastellen ohne überflüssige Nullen ("3,01 s", "56,3 s", "420 s")
-export function formatDryfireSeconds(value) {
+export function formatSensorSeconds(value) {
   if (value === null || value === undefined || value === '') return '–';
   return `${String(Math.round(Number(value) * 100) / 100).replace('.', ',')} s`;
 }
 
 // Zeit eines Durchgangs mit Art: "3,01 s Ziehzeit"
-export function formatDryfireRunTime(run) {
-  return run.time === '' ? '' : `${formatDryfireSeconds(run.time)} ${DRYFIRE_TIME_KINDS[run.timeKind]}`;
+export function formatSensorRunTime(run) {
+  return run.time === '' ? '' : `${formatSensorSeconds(run.time)} ${SENSOR_TIME_KINDS[run.timeKind]}`;
 }
 
 // Kennzahl Zeit: beste Ziehzeit, sonst bester Split, sonst Gesamtdauer
-export function getDryfireTimeKpi(summary) {
-  if (summary.bestDraw !== null) return { value: formatDryfireSeconds(summary.bestDraw), label: 'Beste Ziehzeit' };
-  if (summary.bestSplit !== null) return { value: formatDryfireSeconds(summary.bestSplit), label: 'Bester Split' };
-  if (summary.duration !== null) return { value: formatDryfireSeconds(summary.duration), label: 'Dauer' };
+export function getSensorTimeKpi(summary) {
+  if (summary.bestDraw !== null) return { value: formatSensorSeconds(summary.bestDraw), label: 'Beste Ziehzeit' };
+  if (summary.bestSplit !== null) return { value: formatSensorSeconds(summary.bestSplit), label: 'Bester Split' };
+  if (summary.duration !== null) return { value: formatSensorSeconds(summary.duration), label: 'Dauer' };
   return { value: '–', label: 'Zeit' };
 }
 
 // Große Werte (Editor: die ersten drei, Grafik: alle vier)
-export function getDryfireKpis(summary) {
+export function getSensorKpis(summary) {
   return [
-    { value: formatDryfireScore(summary.avgScore), label: 'Ø Score' },
+    { value: formatSensorScore(summary.avgScore), label: 'Ø Score' },
     { value: summary.shots ? String(summary.shots) : '–', label: 'Schuss' },
-    getDryfireTimeKpi(summary),
+    getSensorTimeKpi(summary),
     { value: String(summary.runs.length), label: summary.runs.length === 1 ? 'Durchgang' : 'Durchgänge' }
   ];
 }
 
 // Ein Durchgang als Text: "Open Training: 11 Schuss · Score 85,3 · 56,3 s Dauer"
-export function describeDryfireRun(run) {
+export function describeSensorRun(run) {
   const parts = [
     run.shots !== '' ? `${run.shots} Schuss` : '',
-    run.score !== '' ? `Score ${formatDryfireScore(run.score)}` : '',
-    formatDryfireRunTime(run)
+    run.score !== '' ? `Score ${formatSensorScore(run.score)}` : '',
+    formatSensorRunTime(run)
   ].filter(Boolean).join(' · ');
   const drill = String(run.drill || '').trim() || 'Durchgang';
   return parts ? `${drill}: ${parts}` : drill;

@@ -1,7 +1,7 @@
 // Live-Vorschau der Grafik und Kurzinfos rund um die Vorschau.
 import { renderCanvasTo } from '../core/canvas.js';
 import { formatAwardResult, formatPlacement } from '../core/competition.js';
-import { formatDryfireScore, hasDryfireSensor, summarizeDryfire } from '../core/dryfire.js';
+import { formatSensorScore, hasSensor, summarizeSensor } from '../core/sensor.js';
 import { isShootingSession } from '../core/sessionType.js';
 import { formatGermanDate, formatGermanDecimal, formatPercent } from '../core/format.js';
 import { describeFormat, describeScoring, getSessionTypeLabel, getXLabel } from '../core/scoring.js';
@@ -18,10 +18,10 @@ export function renderCanvas() {
 
   // Ohne Schussdaten: Art (Siegerehrung: Platz bzw. Gesamtergebnis) statt Trefferwertung
   // DryFire mit MantisX: Ø Score
-  const dryfire = hasDryfireSensor(store.state) ? summarizeDryfire(store.state) : null;
+  const dryfire = hasSensor(store.state) ? summarizeSensor(store.state) : null;
   byId('headerSummaryBadge').textContent = isShootingSession(store.state)
     ? `${stats.totalScore} / ${stats.maxTotal}`
-    : (dryfire && dryfire.avgScore !== null ? `Ø Score ${formatDryfireScore(dryfire.avgScore)}`
+    : (dryfire && dryfire.avgScore !== null ? `Ø Score ${formatSensorScore(dryfire.avgScore)}`
       : (formatPlacement(store.state) || formatAwardResult(store.state) || getSessionTypeLabel(store.state)));
 
   const desktopHint = byId('desktopStatsHint');

@@ -74,12 +74,13 @@ export const DEFAULT_TARGET_FACE = 'precision';
  *   einem Cup, dessen Runden schon als Bewerbe erfasst sind
  * - weapon: Waffe wählbar; named: Name/Titel; placement: Platz/Teilnehmer; result: Gesamtergebnis von Hand
  * - shotCount: Schusszahl von Hand (ohne Treffererfassung)
- * - sensor: Wertung über ein Trainingsgerät (DryFire: „MantisX (Score & Zeit)“, Durchgänge von Hand)
+ * - sensor: Sensor-Daten eines Trainingsgeräts (MantisX: Durchgänge von Hand) – bei DryFire die Wertung,
+ *   beim Training (scharf) zusätzlich zu den Treffern
  */
 export const SESSION_TYPES = {
   training: {
     label: 'Training', canvasLabel: 'TRAINING', hint: 'Übung, Technik, Einschießen',
-    shooting: true, live: true, counted: true, weapon: true, named: false, placement: false, result: false
+    shooting: true, live: true, counted: true, weapon: true, named: false, placement: false, result: false, sensor: true
   },
   competition: {
     label: 'Bewerb', canvasLabel: 'BEWERB', hint: 'Wettkampf – in der Grafik gold markiert',
@@ -113,15 +114,15 @@ export const MAX_AWARD_RESULT = 99999;
 // Schusszahl von Hand (Weiterbildung)
 export const MAX_SHOT_COUNT = 99999;
 
-// DryFire: Sensor-Wertung (Ø Score 0–100 und Zeit je Durchgang, von Hand aus der App übernommen)
-export const DRYFIRE_SENSORS = { mantisx: 'MantisX' };
+// Sensor-Daten (Ø Score 0–100 und Zeit je Durchgang, von Hand aus der App übernommen)
+export const SENSORS = { mantisx: 'MantisX' };
 // Bedeutung der Zeit eines Durchgangs (je nach Übung der App)
-export const DRYFIRE_TIME_KINDS = { duration: 'Dauer', draw: 'Ziehzeit', split: 'Split' };
-export const MAX_DRYFIRE_RUNS = 30;
-export const MAX_DRYFIRE_RUN_SHOTS = 9999;
-export const MAX_DRYFIRE_TIME = 99999;
+export const SENSOR_TIME_KINDS = { duration: 'Dauer', draw: 'Ziehzeit', split: 'Split' };
+export const MAX_SENSOR_RUNS = 30;
+export const MAX_SENSOR_RUN_SHOTS = 9999;
+export const MAX_SENSOR_TIME = 99999;
 // Vorschläge für den Namen eines Durchgangs (dazu alle bisher eingetragenen)
-export const DRYFIRE_DRILL_SUGGESTIONS = [
+export const SENSOR_DRILL_SUGGESTIONS = [
   'Open Training', 'Holster-Ziehen-Analyse', 'Nur Schießhand', 'Nur schwache Hand', 'Magazinwechsel', 'Zielwechsel'
 ];
 

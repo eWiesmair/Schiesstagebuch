@@ -1,6 +1,7 @@
 // Kopfbereich (Titel, Datum, Waffe, Training/Bewerb) und Kennzahlen-Box.
 import { fitText, getCompetitionName, getPlacementColor, getPlacementParts } from '../competition.js';
-import { SESSION_TYPES } from '../constants.js';
+import { formatSensorScore, hasSensor, summarizeSensor } from '../sensor.js';
+import { SENSORS, SESSION_TYPES } from '../constants.js';
 import { formatGermanDate, formatGermanDecimal, formatHitFactor, formatSeconds } from '../format.js';
 import { getWeaponLabel } from '../model.js';
 import { getScoreUnit, getSessionType, getXLabel } from '../scoring.js';
@@ -164,7 +165,10 @@ export function drawSummaryBox(c, stats, targetState) {
   c.fillText('GESAMTSTATISTIK', x + w / 2, y + 24);
 
   const placement = getPlacementParts(targetState);
-  const colW = w / (placement ? 5 : 4), valY = y + 122, lblY = y + 168;
+  // Training mit MantisX-Daten: Ø Score als zusätzliche Spalte (hinter der Platzierung)
+  const sensorScore = hasSensor(targetState) ? summarizeSensor(targetState).avgScore : null;
+  const columns = 4 + (placement ? 1 : 0) + (sensorScore !== null ? 1 : 0);
+  const colW = w / columns, valY = y + 122, lblY = y + 168;
   const isIpsc = targetState.scoringMode === 'ipsc';
   const unit = getScoreUnit(targetState);
 
@@ -266,6 +270,13 @@ export function drawSummaryBox(c, stats, targetState) {
     c.font = '600 32px "Barlow Condensed", "Arial Narrow", sans-serif';
     c.fillStyle = '#C29B63';
     c.fillText('PLATZIERUNG', c5X, lblY);
+  }
+
+  if (sensorScore !== null) {
+    drawSummaryColumn(c, x + colW * (columns - 0.5), valY, lblY, {
+      value: formatSensorScore(sensorScore), valueColor: '#F0CA7A',
+      label: `${SENSORS[targetState.sensor].toUpperCase()} Ø SCORE`, labelColor: '#C29B63'
+    });
   }
 
   c.restore();

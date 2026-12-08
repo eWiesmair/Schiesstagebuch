@@ -2,8 +2,8 @@
 // gleicher Kopf, bei der Siegerehrung Platzierung & Gesamtergebnis, bei DryFire mit MantisX die Kennzahlen,
 // darunter Name, Eckdaten, Durchgänge (DryFire mit MantisX) und Notiz.
 import { awardResultUnit, formatPlacement, getAwardResultParts, getCompetitionName, getPlacementColor, getPlacementParts, wrapText, fitText } from '../competition.js';
-import { DRYFIRE_SENSORS } from '../constants.js';
-import { formatDryfireRunTime, formatDryfireScore, getDryfireKpis, hasDryfireSensor, summarizeDryfire } from '../dryfire.js';
+import { SENSORS } from '../constants.js';
+import { formatSensorRunTime, formatSensorScore, getSensorKpis, hasSensor, isDryfire, summarizeSensor } from '../sensor.js';
 import { getShotsFired, getWeaponLabel } from '../model.js';
 import { describeScoring } from '../scoring.js';
 import { getSessionTypeConfig } from '../sessionType.js';
@@ -112,11 +112,11 @@ function drawAwardBox(c, state, y) {
   return h;
 }
 
-// DryFire mit MantisX: Ø Score, Schuss, Zeit (beste Ziehzeit / Split / Dauer), Durchgänge
-function drawDryfireBox(c, state, y) {
+// MantisX (DryFire, Training ohne Ablauf): Ø Score, Schuss, Zeit (beste Ziehzeit / Split / Dauer), Durchgänge
+function drawSensorBox(c, state, y) {
   const h = 204;
-  drawPanel(c, y, h, 'ERGEBNIS');
-  const kpis = getDryfireKpis(summarizeDryfire(state));
+  drawPanel(c, y, h, isDryfire(state) ? 'ERGEBNIS' : SENSORS[state.sensor].toUpperCase());
+  const kpis = getSensorKpis(summarizeSensor(state));
   const colW = BOX_W / kpis.length;
   kpis.forEach((k, i) => drawValue(c, BOX_X + colW * (i + 0.5), y + 122, y + 168, {
     value: k.value,
@@ -130,7 +130,7 @@ function drawDryfireBox(c, state, y) {
 const RUN_COL = { nameW: 760, shotsR: 960, scoreR: 1100, barX: 1125, barW: 280 };
 
 // Ein Durchgang als Tabellenzeile: Übung | Schuss | Score + Balken | Zeit
-function drawDryfireRun(c, run, x, y, right) {
+function drawSensorRun(c, run, x, y, right) {
   c.save();
   c.font = FONT.body;
   c.textAlign = 'left';
@@ -143,8 +143,8 @@ function drawDryfireRun(c, run, x, y, right) {
     c.fillText(text || '–', xr, y);
   };
   dash(run.shots !== '' ? `${run.shots} Schuss` : '', x + RUN_COL.shotsR);
-  dash(run.score !== '' ? formatDryfireScore(run.score) : '', x + RUN_COL.scoreR);
-  dash(formatDryfireRunTime(run), right);
+  dash(run.score !== '' ? formatSensorScore(run.score) : '', x + RUN_COL.scoreR);
+  dash(formatSensorRunTime(run), right);
   if (run.score !== '') {
     const by = y - 24, bh = 18;
     roundedRectPath(c, x + RUN_COL.barX, by, RUN_COL.barW, bh, bh / 2);
@@ -167,7 +167,7 @@ function drawDryfireRun(c, run, x, y, right) {
  */
 export function layoutActivityCard(c, state) {
   const type = getSessionTypeConfig(state);
-  const sensor = hasDryfireSensor(state);
+  const sensor = hasSensor(state);
   const boxY = type.result || sensor ? 432 : 192;
   const innerW = BOX_W - PAD * 2;
   const measureWith = (font) => (t) => { c.font = font; return c.measureText(t).width; };
@@ -183,7 +183,7 @@ export function layoutActivityCard(c, state) {
     type.result || type.live ? describeScoring(state) : '',
     type.live ? state.ammo : '',
     type.shotCount && state.shotCount !== '' ? `${getShotsFired(state, 0)} Schuss` : '',
-    sensor ? DRYFIRE_SENSORS[state.dryfireSensor] : '',
+    sensor ? SENSORS[state.sensor] : '',
     state.location
   ].map(v => String(v || '').trim()).filter(Boolean).join('  •  ');
   const metaLines = meta ? wrapText(meta, innerW, measureWith(FONT.meta)).slice(0, 2) : [];
@@ -195,7 +195,7 @@ export function layoutActivityCard(c, state) {
   const linesFrom = (top) => Math.floor((BOTTOM - PAD + 20 - top) / LINE.body) + 1;
 
   // DryFire mit MantisX: Durchgänge zuerst (zu viele: letzte Zeile „+ N weitere“), die Notiz darunter
-  const runs = sensor ? summarizeDryfire(state).runs : [];
+  const runs = sensor ? summarizeSensor(state).runs : [];
   const maxRuns = linesFrom(bodyTop);
   const runRows = runs.length > maxRuns ? runs.slice(0, maxRuns - 1) : runs;
   const moreRuns = runs.length - runRows.length;
@@ -223,7 +223,7 @@ export function renderActivityCardTo(c, state) {
   drawTargetWatermark(c, state);
   drawHeader(c, state);
   if (type.result) drawAwardBox(c, state, 192);
-  else if (hasDryfireSensor(state)) drawDryfireBox(c, state, 192);
+  else if (hasSensor(state)) drawSensorBox(c, state, 192);
 
   const layout = layoutActivityCard(c, state);
   drawPanel(c, layout.boxY, layout.boxH, layout.runRows.length ? 'DURCHGÄNGE' : 'NOTIZ');
@@ -246,7 +246,7 @@ export function renderActivityCardTo(c, state) {
   c.lineTo(x + BOX_W - PAD, layout.dividerY);
   c.stroke();
 
-  layout.runRows.forEach((run, i) => drawDryfireRun(c, run, x + PAD, layout.bodyTop + i * LINE.body, x + BOX_W - PAD));
+  layout.runRows.forEach((run, i) => drawSensorRun(c, run, x + PAD, layout.bodyTop + i * LINE.body, x + BOX_W - PAD));
   c.font = FONT.body;
   if (layout.moreRuns) {
     c.fillStyle = '#8E9299';
