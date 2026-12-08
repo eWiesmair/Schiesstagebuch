@@ -1,40 +1,40 @@
 # HANDOFF
-- **Datum:** 2026-12-08 | **Branch/Tag:** `main` = `c21575c` (PR #24–#27 gemergt; Arbeits-Branch `ccr-2b46b6e2-csahh2` lokal = `main`, remote gelöscht) | **Status:** `stabil`
+- **Datum:** 2026-12-08 | **Branch/Tag:** `main` = `f14c17d` (PR #29 gemergt; dieser HANDOFF per eigenem PR) | **Status:** `stabil` (Pages-Deploy von `f14c17d` bei Übergabe laufend)
 
 ## Aktueller Stand
-- GitHub Pages wird per GitHub Actions veröffentlicht (Source: „GitHub Actions“); Veröffentlichungen von `17a43c3` und `bbe4186` erfolgreich; Lauf für `c21575c` (nur Doku) bei Übergabe gestartet.
-- Live-Inhalt aus Sitzung nicht abrufbar (Proxy blockt `github.io` und Artefakt-Download); erwartete App-Version `b22711027bbd`, Bestätigung durch Nutzer offen.
-- `npm run build` → `dist/` (Schiesstagebuch.html Single-File, sw.js, Inhalt von `public/`); `dist/` nicht im Repo.
-- Verifiziert: Lint, 147 Unit-Tests, 28 E2E-Tests (Desktop + Pixel 7) lokal und in CI; `dist/` per HTTP: Weiterleitung, SW aktiv, offline lauffähig.
-- Repo: nur Branch `main`; „Automatically delete head branches“ an; „Allow auto-merge“ aus; kein Ruleset/keine Pflicht-Checks.
-- Claude mergt eigene PRs direkt per API (`PUT pulls/N/merge`, Merge-Commit) nach grüner CI ohne Konflikte; erprobt mit PR #26 und #27.
-- App-Funktionen unverändert seit PR #22 (PNG-Dialog Speichern | Ansehen, Zoom als `blob:`, SW network-first).
+- Neu (PR #29, gemergt): **Trainingsnachweis** zum Drucken/PDF unter Daten → „Trainingsnachweis erstellen“.
+  - Optionen: Zeitraum (letzte 12 Monate = gleicher Tag Vorjahr +1 bis heute, dieses Jahr, Vorjahr, frei Von/Bis), Art (alle/Training/Bewerb), Standfilter (Checkboxen mit Anzahl, Alle/Keine), Vereinsauswahl, Toggles: Ergebnisse, Spalte „Bestätigung Standaufsicht“, Erklärung des Schützen, Bestätigung Verein (je gewähltem Verein ein Feld; ohne Verein ein allgemeines).
+  - Inhalt: Kopf, Schütze + Vereine (Mitgl.-Nr., Verband, Lizenz), Zusammenfassung (Termine, Training/Bewerb, aktive Monate, Schuss, Monatsband), Waffenübersicht (Kurz-/Langwaffe aus `weaponIcon`), Terminliste, Summe, Unterschriftsfelder; Seitenfuß mit Name/Zeitraum/„Seite x von y“ (CSS `@page`-Randboxen, Chrome).
+  - Ablauf: Vorschau als A4-Blatt (auf Bildschirmbreite gezoomt) → „Drucken / PDF“ (`window.print`, `document.title` = Dateiname `Trainingsnachweis_Name_von_bis`); Optionen in Meta `recordOptions` gespeichert; Escape schließt.
+- Neu: Stammdaten **Schütze** (Meta `shooterProfile`) und **Vereine** (Meta `clubs`, mehrere); im JSON-Backup (`shooterProfile`, `clubs`); Import ergänzt Vereine, Schützendaten nur wenn lokal leer.
+- Verifiziert: Lint, 169 Unit-Tests, 32 E2E-Tests (Desktop + Pixel 7) lokal und in CI von PR #29; PDF per Playwright erzeugt und visuell geprüft (Desktop + 390 px Vorschau), keine Konsolenfehler.
+- Lokaler Build-Version: `cba345ee0fb5`.
 
 ## Relevante Dateien
-- `.github/workflows/ci.yml`: Job `test` (Lint, Unit, Playwright inkl. Build; auf `main` Upload `dist/` via `upload-pages-artifact@v5`), Job `deploy` (`deploy-pages@v5`, nur `main`); Abbruch alter Läufe nur außerhalb `main`.
-- `scripts/build.mjs`: `loadTemplate` (Includes aus `src/views/`), `buildHtml`, `buildVersion`, `buildServiceWorker`, `buildAll` (im Speicher, für Tests); Hauptlauf schreibt `dist/`.
-- `public/`: `index.html` (Weiterleitung), `manifest.webmanifest`, `icons/`.
-- `src/index.html` + `src/views/*.html`; `src/sw.template.js`.
-- `src/js/core/canvas.js` + `core/canvas/` (shapes, icons, header, grid, report).
-- `src/js/ui/master.js` + `ui/master/` (common, weapons, ranges, profiles); `ui/ammo.js` (`bindAmmoFormEvents`); `ui/dom.js` (`byId`).
-- `tests/build.test.js`: baut via `buildAll`; prüft Offline-Einbettung, SW-Version, SW-Dateien in `public/`, Includes.
-- `e2e/*.spec.js`, `e2e/helpers.js` (öffnet `dist/Schiesstagebuch.html` per `file://`, Konsolenfehler → Testfehler); `package.json`: `pretest:e2e` baut.
-- `CLAUDE.md`: Abschnitt „Git & Pull Requests“ (je Thema ein PR, Merge-Commit, Claude mergt selbst nach grüner CI, kein Auto-Merge, `dist/` nicht committen).
+- `src/js/core/record.js`: Zeitraum, Optionen, Filter, Monatsband, `buildRecordData`, `buildRecordHtml` (escaped), `buildRecordTitle`.
+- `src/js/core/people.js`: `sanitizeShooter`, `hasShooter`, `sanitizeClub(List)`, `describeMembership/Federation`.
+- `src/js/ui/record.js`: Dialog, Vorschau, `fitSheet` (CSS `zoom`), `printRecord` (Klasse `print-record` am body).
+- `src/js/ui/master/people.js`: Formulare/Listen Schütze & Vereine.
+- `src/views/dialogs.html` (`#recordModal`, `#recordPreview`), `src/views/master.html` (`#masterShooter`, `#masterClubs`), `src/views/backup.html` (`#btnOpenRecord`).
+- `src/styles.css`: `.tn-*` Blattstil + `@media print` (nur `#recordPreview` sichtbar, Toolbar aus).
+- Geändert: `core/backup.js` (Backup-Felder), `ui/backup.js` (Import), `main.js` (Laden Meta), `store.js`, `ui/master.js`, `README.md`.
+- Tests: `tests/record.test.js`, `tests/people.test.js`, `e2e/record.spec.js` (stubt `window.print`).
 
 ## Entscheidungen & verworfene Ansätze
-- Build-Ergebnis nicht committen (Pages via Actions); Single-File-App bleibt (SW cacht eine Datei, lokale Nutzung möglich).
-- Installierte App = `Schiesstagebuch.html` der GitHub-Seite; lokale Datei auf dem Handy nicht nötig (vorher JSON-Backup → Import, getrennte Datenbanken).
-- Umbauten rein verschiebend, Nachweis über bytegleiche PNGs/HTML.
-- Je Thema ein PR, Merge-Commit; Commits/Pushes nur auf Anweisung.
-- Verworfen: Auto-Merge (ohne Pflicht-Checks würde GitHub sofort mergen; vom Nutzer deaktiviert); Tailwind 3 → 4; JS/CSS in Einzeldateien aufteilen.
-- Remote-Branches/Branch-Löschen per Push oder API aus Sitzung nicht möglich (403 bzw. blockiert) → erledigt GitHub automatisch nach Merge.
+- Druck über Browser-Druckdialog statt PDF-Bibliothek (keine Abhängigkeit, Single-File, offline).
+- Druckinhalt in eigenem Overlay statt neuem Fenster (Popup-Blocker, PWA).
+- Vereinsauswahl speichert abgewählte IDs (`excludedClubIds`) → neue Vereine automatisch ausgewählt.
+- Monatsband ohne Jahreszahl bei ≤ 13 Monaten (Platz); Platzierung als eigene Unterzeile.
+- Bisherige Entscheidungen gelten: `dist/` nicht committen, je Thema ein PR, Merge-Commit, kein Auto-Merge.
+- Stop-Hook verlangt Commit/Push trotz Regel „nur auf Anweisung“; Code-Commit auf Arbeits-Branch befolgt; HANDOFF-Commit ohne Zustimmung vom Berechtigungsfilter blockiert → erst nach Nutzer-OK.
 
 ## Offene Punkte & bekannte Bugs
-- App-Version der Live-Seite vom Nutzer zu bestätigen.
-- Stop-Hook meldet nach Merge „unpushed commit“, obwohl Branch = `origin/main` (vergleicht mit gelöschtem Remote-Branch) → ignorieren, nicht pushen.
-- Unverändert offen: 2× „Speichern“ nacheinander in Android-Chrome nicht explizit bestätigt; abgelehnter Mehrfach-Download sperrt Tab bis Neuladen; Großansicht kurz `data:` vor fertigem PNG; iPhone/In-App-Browser unverifiziert.
-- Alte Einträge mit Kaliber im Waffennamen getrennt in Analyse/Filter; Escape schließt Schießstand-Formular nicht; Uhrzeitfelder folgen Systemsprache.
-- E2E deckt nicht ab: Service Worker/Offline (nur manuell geprüft), JSON-Import, Direkt-Synchronisierung, IPSC-Tastenfeld.
+- Pages-Deploy von `f14c17d` (Run 48011886758) bei Übergabe nicht abgeschlossen → Ergebnis prüfen.
+- Echter Druckdialog nicht getestet; Android, iPhone, installierte PWA (iOS `window.print`, `afterprint`) unverifiziert.
+- Seitenfuß-Randboxen nur in Chromium sicher; Safari/Firefox evtl. ohne Seitenzahlen.
+- „Letzte 12 Monate“ ergibt meist 13 angebrochene Monate im Band („x/13“).
+- Kurz-/Langwaffe hängt an der Waffenart der Aktivität (Standard Pistole).
+- Unverändert offen: App-Version der Live-Seite bestätigen; 2× „Speichern“ in Android-Chrome; abgelehnter Mehrfach-Download sperrt Tab; Großansicht kurz `data:`; Kaliber im Waffennamen getrennt in Analyse; Escape schließt Schießstand-Formular nicht; Uhrzeitfelder folgen Systemsprache; E2E ohne SW/Offline, JSON-Import, Direkt-Sync, IPSC-Tastenfeld.
 
 ## Nächster Schritt
-- Neues Thema nach Nutzerwunsch: Branch `ccr-2b46b6e2-csahh2` von `origin/main`, PR → grüne CI → Claude mergt.
+- Deploy-Ergebnis prüfen (`gh api repos/eWiesmair/Schiesstagebuch/actions/runs/48011886758/jobs`); Nutzer-Rückmeldung zum Trainingsnachweis am Handy (Drucken/PDF, Android/iPhone) einholen und ggf. nachbessern.
