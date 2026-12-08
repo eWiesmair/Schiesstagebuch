@@ -3,12 +3,13 @@ import {
   buildMapsRouteUrl, DEFAULT_RANGE_COUNTRY, displayHomepage, formatRangeAddress, getOpeningNotes, getOpeningRows, phoneHref,
   RANGE_COUNTRIES, RANGE_DISTANCE_OPTIONS, sanitizeRange, sanitizeRangeList, WEEKDAYS
 } from '../../core/ranges.js';
+import { countSessionsUsing } from '../../core/refs.js';
 import { store } from '../../store.js';
 import { openConfirm, showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
-import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
-import { contactLink, createMasterRow, emptyHint, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
+import { applyMasterDataChange } from '../sessions.js';
+import { contactLink, createMasterRow, emptyHint, expandMasterSection, persist, setError, setMasterSummary, usageHint } from './common.js';
 
 // Textfelder des Formulars (Land, Distanzen und Öffnungszeiten werden eigens behandelt)
 const RANGE_FIELDS = {
@@ -206,11 +207,6 @@ export async function saveRangeForm() {
     return setError('rangeFormError', `„${rec.name}“ ist bereits vorhanden.`);
   }
   if (existing) {
-    // Die gerade bearbeitete Aktivität mitziehen (Name)
-    if ((store.state.location || '').trim().toLowerCase() === existing.name.toLowerCase() && store.state.location !== rec.name) {
-      store.state.location = rec.name;
-      markDirty();
-    }
     store.customRanges = store.customRanges.map(r => (r.id === rec.id ? rec : r));
   } else {
     store.customRanges.push(rec);
@@ -221,12 +217,17 @@ export async function saveRangeForm() {
   renderAllEditorUI();
   showToast(existing ? 'Schießstand aktualisiert' : `${rec.name} angelegt`);
   await persist('customRanges', store.customRanges);
+  // Neuen Namen in alle Einträge übernehmen, die diesen Stand verwenden (über die ID)
+  if (existing) {
+    await applyMasterDataChange();
+    renderAllEditorUI();
+  }
 }
 
 function confirmRemoveRange(id) {
   const r = store.customRanges.find(x => x.id === id);
   if (!r) return;
-  openConfirm('Schießstand löschen?', `„${r.name}“ aus den Stammdaten löschen? Gespeicherte Aktivitäten behalten ihre Angabe.`, async () => {
+  openConfirm('Schießstand löschen?', `„${r.name}“ aus den Stammdaten löschen?${usageHint(countSessionsUsing(store.sessions, 'rangeId', id))} Gespeicherte Aktivitäten behalten ihre Angabe.`, async () => {
     store.customRanges = store.customRanges.filter(x => x.id !== id);
     if (store.rangeEditId === id) closeRangeForm();
     renderRangeList();

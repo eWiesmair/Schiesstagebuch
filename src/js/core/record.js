@@ -4,7 +4,7 @@ import { escapeHtml, formatHitFactor, formatShortDate } from './format.js';
 import { findProfileForState } from './masterdata.js';
 import { cloneSessionToEditor, getWeaponLabel } from './model.js';
 import { describeFederation, describeMembership } from './people.js';
-import { findRangeByName } from './ranges.js';
+import { findRangeForState } from './ranges.js';
 import { describeFormat, describeScoring } from './scoring.js';
 import { chronological } from './session.js';
 import { computeStatistics } from './stats.js';
@@ -146,7 +146,7 @@ export function buildRecordData(sessions, { from, to }, { profiles = [], ranges 
   const rows = sessions.map(s => {
     const ed = cloneSessionToEditor(s);
     const st = computeStatistics(ed);
-    const range = findRangeByName(ranges, ed.location);
+    const range = findRangeForState(ranges, ed);
     const profile = findProfileForState(profiles, ed);
     return {
       date: ed.date,

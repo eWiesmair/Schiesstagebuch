@@ -141,10 +141,13 @@ export function cloneSessionToEditor(src = {}) {
     sessionType: src.sessionType === 'competition' ? 'competition' : 'training',
     date: isoDate(src.date) || getTodayIso(),
     ...normalizeCompetitionFields(src),
-    // Waffe & Munition (aus den Stammdaten)
+    // Waffe & Munition (aus den Stammdaten). Verknüpfung über die ID; der Name ist eine Kopie,
+    // die beim Laden aus den Stammdaten aktualisiert wird (bleibt erhalten, wenn der Datensatz gelöscht ist).
+    weaponId: text(src.weaponId, 80),
     weaponName: text(src.weaponName, 120),
     weaponCaliber: text(src.weaponCaliber, 40), // gewähltes Kaliber (Waffe mit mehreren Kalibern)
     weaponIcon: WEAPON_ICONS.includes(src.weaponIcon) ? src.weaponIcon : 'pistol',
+    ammoId: text(src.ammoId, 80),
     ammo: text(src.ammo),
     // Wertung (aus dem Wertungsmodus) & Ablauf
     scoringProfileId: typeof src.scoringProfileId === 'string' ? text(src.scoringProfileId, 80) : '',
@@ -161,7 +164,8 @@ export function cloneSessionToEditor(src = {}) {
     ipscNoShoots: scoringMode === 'ipsc' ? clampInt(src.ipscNoShoots, 0, MAX_IPSC_PENALTY_COUNT, 0) : 0,
     ipscProcedurals: scoringMode === 'ipsc' ? clampInt(src.ipscProcedurals, 0, MAX_IPSC_PENALTY_COUNT, 0) : 0,
     rounds: normalizeRows(src.rounds, getTargetPlan({ ...format, scoringMode })),
-    // Schießstand (Name aus den Stammdaten)
+    // Schießstand (aus den Stammdaten, Verknüpfung über die ID)
+    rangeId: text(src.rangeId, 80),
     location: text(src.location)
   };
 }

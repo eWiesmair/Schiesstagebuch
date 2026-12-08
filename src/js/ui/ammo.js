@@ -1,23 +1,22 @@
 // Munition: Auswahl im Setup der Aktivität, Liste & Formular in den Stammdaten.
-import { buildAmmoLabel, createAmmoId, normalizeBulletWeight, normalizeCaliber, sanitizeAmmoRecord } from '../core/ammo.js';
+import { buildAmmoLabel, createAmmoId, findAmmoForState, normalizeBulletWeight, normalizeCaliber, sanitizeAmmoRecord } from '../core/ammo.js';
 import { COMMON_BULLET_TYPES, COMMON_CALIBERS } from '../core/constants.js';
 import { dbSetMeta } from '../core/db.js';
 import { getAmmoForWeapon as selectAmmoForWeapon, sortAmmo } from '../core/masterdata.js';
+import { countSessionsUsing } from '../core/refs.js';
 import { store } from '../store.js';
 import { writeBackupToLinkedFile } from './backup.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { markDirty } from './draft.js';
 import { renderDatalists } from './editor.js';
-import { createMasterRow, expandMasterSection, groupHeading, setMasterSummary } from './master/common.js';
+import { createMasterRow, expandMasterSection, groupHeading, setMasterSummary, usageHint } from './master/common.js';
 import { renderCanvasMetaSummary } from './preview.js';
+import { applyMasterDataChange } from './sessions.js';
 
 /* ---------- Munitions-Datensätze: Auswahl, Kaliber-Filter, Formular ---------- */
-export function findAmmoByLabel(label) {
-  const key = String(label || '').trim().toLowerCase();
-  if (!key) return null;
-  return store.customAmmo.find(a => a.name.toLowerCase() === key) || null;
-}
+// Munition der aktuellen Aktivität (über die ID, ältere Einträge über die Bezeichnung)
+const currentAmmo = () => findAmmoForState(store.customAmmo, store.state);
 
 export function getSortedAmmo() {
   return sortAmmo(store.customAmmo);
@@ -55,8 +54,10 @@ export function selectAmmoById(id) {
   const rec = id ? store.customAmmo.find(a => a.id === id) : null;
   if (id && !rec) return;
   const next = rec ? rec.name : '';
-  if (store.state.ammo !== next) {
+  const nextId = rec ? rec.id : '';
+  if (store.state.ammo !== next || store.state.ammoId !== nextId) {
     store.state.ammo = next;
+    store.state.ammoId = nextId;
     markDirty();
   }
   renderCanvasMetaSummary();
@@ -67,16 +68,20 @@ const getAmmoForWeapon = () => selectAmmoForWeapon(store.customAmmo, store.custo
 
 // Nach einem Waffenwechsel: Munition aus den Stammdaten, die nicht zum neuen Kaliber passt, entfernen
 export function clearMismatchedAmmo() {
-  const current = findAmmoByLabel(store.state.ammo);
+  const current = currentAmmo();
   if (!current) return;
   const { filtered, list } = getAmmoForWeapon();
-  if (filtered && !list.some(a => a.id === current.id)) store.state.ammo = '';
+  if (filtered && !list.some(a => a.id === current.id)) {
+    store.state.ammo = '';
+    store.state.ammoId = '';
+  }
 }
 
 // Auswahlliste im Setup: nur Munition, die zur gewählten Waffe passt
 export function renderAmmoPresetsUI() {
   const { weaponCaliber, filtered, list } = getAmmoForWeapon();
-  const currentLower = (store.state.ammo || '').trim().toLowerCase();
+  const current = currentAmmo();
+  const currentName = (store.state.ammo || '').trim();
   const total = store.customAmmo.length;
 
   const select = byId('selectAmmoPreset');
@@ -93,7 +98,7 @@ export function renderAmmoPresetsUI() {
     const opt = document.createElement('option');
     opt.value = a.id;
     opt.textContent = a.name;
-    if (a.name.toLowerCase() === currentLower) selectedId = a.id;
+    if (current && a.id === current.id) selectedId = a.id;
     parent.appendChild(opt);
   };
   if (filtered) {
@@ -108,11 +113,10 @@ export function renderAmmoPresetsUI() {
   }
 
   // Munition aus einem Eintrag, die nicht (mehr) in den Stammdaten steht oder nicht zur Waffe passt
-  const current = findAmmoByLabel(store.state.ammo);
-  if (currentLower && !selectedId) {
+  if (currentName && !selectedId) {
     const opt = document.createElement('option');
     opt.value = '__current__';
-    opt.textContent = `${store.state.ammo} (${current ? 'passt nicht zur Waffe' : 'nicht in den Stammdaten'})`;
+    opt.textContent = `${currentName} (${current ? 'passt nicht zur Waffe' : 'nicht in den Stammdaten'})`;
     select.appendChild(opt);
     selectedId = '__current__';
   }
@@ -243,14 +247,7 @@ export async function saveAmmoForm() {
   if (duplicate) return setAmmoFormError(`„${rec.name}“ ist bereits als Datensatz vorhanden.`);
 
   if (existing) {
-    const oldName = existing.name;
     store.customAmmo = store.customAmmo.map(a => (a.id === rec.id ? rec : a));
-    // Wurde die gerade verwendete Munition umbenannt, das aktuelle Training mitziehen
-    if ((store.state.ammo || '').trim().toLowerCase() === oldName.toLowerCase() && store.state.ammo !== rec.name) {
-      store.state.ammo = rec.name;
-      markDirty();
-      renderCanvasMetaSummary();
-    }
     showToast('Munitions-Datensatz aktualisiert');
   } else {
     store.customAmmo.push(rec);
@@ -261,6 +258,11 @@ export async function saveAmmoForm() {
   renderAmmoPresetsUI();
   renderAmmoList();
   await persistCustomAmmo();
+  // Neue Bezeichnung in alle Einträge übernehmen, die diese Munition verwenden (über die ID)
+  if (existing) {
+    await applyMasterDataChange();
+    renderCanvasMetaSummary();
+  }
 }
 
 export function confirmRemoveAmmo(id) {
@@ -268,7 +270,7 @@ export function confirmRemoveAmmo(id) {
   if (!rec) return;
   openConfirm(
     'Munition entfernen?',
-    `„${rec.name}“ aus den Munitions-Datensätzen entfernen? Bereits gespeicherte Trainings behalten ihre Munitionsangabe.`,
+    `„${rec.name}“ aus den Munitions-Datensätzen entfernen?${usageHint(countSessionsUsing(store.sessions, 'ammoId', id))} Bereits gespeicherte Trainings behalten ihre Munitionsangabe.`,
     async () => {
       store.customAmmo = store.customAmmo.filter(a => a.id !== id);
       if (store.ammoEditId === id) closeAmmoForm();

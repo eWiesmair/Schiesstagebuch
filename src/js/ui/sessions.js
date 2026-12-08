@@ -1,8 +1,9 @@
 // Tagebuch-Operationen: speichern, laden, löschen, Vorlage, Migration.
-import { dbDeleteSession, dbGetAllSessions, dbPutSession } from '../core/db.js';
+import { dbDeleteSession, dbGetAllSessions, dbPutSession, dbPutSessions } from '../core/db.js';
 import { formatShortDate } from '../core/format.js';
 import { applyProfileToState } from '../core/masterdata.js';
 import { cloneSessionToEditor, createId, createNewEditorState, getTodayIso, getWeaponLabel } from '../core/model.js';
+import { linkAllSessions, linkSessionRefs } from '../core/refs.js';
 import { toStoredSession } from '../core/session.js';
 import { store } from '../store.js';
 import { renderBackupView, writeBackupToLinkedFile } from './backup.js';
@@ -26,8 +27,31 @@ export function buildSessionPayload(forceNewId = false) {
   return toStoredSession(cloneSessionToEditor({ ...st, ...trimmed }), { id, createdAt, updatedAt: nowIso });
 }
 
+const masterData = () => ({ weapons: store.customWeapons, ammo: store.customAmmo, ranges: store.customRanges });
+
+// Einträge mit den Stammdaten verknüpfen (IDs ergänzen, Namen nachführen) und Änderungen zurückschreiben.
+// Der Bearbeitungsstand (updatedAt) bleibt dabei unverändert.
+async function linkSessionsToMasterData() {
+  const changed = linkAllSessions(store.sessions, masterData());
+  if (!changed.length) return;
+  try {
+    await dbPutSessions(changed);
+  } catch (err) {
+    console.warn('Verknüpfung mit den Stammdaten nicht gespeichert:', err);
+  }
+}
+
+// Nach einer Änderung an Waffen, Munition oder Schießständen: Einträge, Entwurf und Ansicht nachführen.
+export async function applyMasterDataChange() {
+  const master = masterData();
+  if (linkSessionRefs(store.state, master)) saveDraftToLocal();
+  if (store.viewState) linkSessionRefs(store.viewState, master);
+  await refreshSessionsFromDb();
+}
+
 export async function refreshSessionsFromDb() {
   store.sessions = await dbGetAllSessions();
+  await linkSessionsToMasterData();
   store.sessions.sort((a, b) => {
     const d = (b.date || '').localeCompare(a.date || '');
     if (d !== 0) return d;

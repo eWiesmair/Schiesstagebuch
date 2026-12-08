@@ -70,11 +70,17 @@ export function findWeaponByName(weapons, name) {
   return key ? (weapons || []).find(w => w.name.toLowerCase() === key) || null : null;
 }
 
+// Waffe einer Aktivität: über die ID, sonst (ältere Einträge ohne ID) über den Namen
+export function findWeaponForState(weapons, state) {
+  const id = state && state.weaponId;
+  return (id && (weapons || []).find(w => w.id === id)) || findWeaponByName(weapons, state && state.weaponName);
+}
+
 // Kaliber einer Aktivität: gewähltes Kaliber, sonst das einzige der Waffe, sonst aus dem Namen ("Name - Kaliber")
 export function getActiveCaliber(weapons, state) {
   const own = clean(state && state.weaponCaliber, 40);
   if (own) return own;
-  const w = findWeaponByName(weapons, state && state.weaponName);
+  const w = findWeaponForState(weapons, state);
   if (w) return w.calibers.length === 1 ? w.calibers[0] : '';
   return extractCaliberFromWeaponName(state && state.weaponName);
 }
@@ -167,6 +173,7 @@ export function describeProfile(p) {
 /* --------------------- Übernahme in eine Aktivität ----------------------- */
 
 export function applyWeaponToState(state, weapon) {
+  state.weaponId = weapon ? weapon.id : '';
   state.weaponName = weapon ? weapon.name : '';
   if (weapon) state.weaponIcon = weapon.icon;
   // Kaliber behalten, wenn die Waffe es hat, sonst das erste der Waffe

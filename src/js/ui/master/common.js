@@ -69,6 +69,12 @@ export function groupHeading(text) {
   return heading;
 }
 
+// Zusatz im Lösch-Dialog: " In 3 Einträgen verwendet." ('' = nicht verwendet)
+export function usageHint(count) {
+  if (!count) return '';
+  return ` In ${count} ${count === 1 ? 'Eintrag' : 'Einträgen'} verwendet.`;
+}
+
 export function emptyHint(text) {
   const p = document.createElement('p');
   p.className = 'text-xs text-slate-400 leading-relaxed';
