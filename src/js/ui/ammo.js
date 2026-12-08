@@ -1,6 +1,9 @@
 // Munition: Auswahl im Setup der Aktivität, Liste & Formular in den Stammdaten.
-import { buildAmmoLabel, createAmmoId, findAmmoForState, normalizeBulletWeight, normalizeCaliber, sanitizeAmmoRecord } from '../core/ammo.js';
-import { COMMON_BULLET_TYPES, COMMON_CALIBERS } from '../core/constants.js';
+import {
+  AMMO_VELOCITY_CLASSES, createAmmoId, describeAmmoDetails, findAmmoForState, normalizeBulletWeight,
+  normalizeCaliber, normalizePackSize, normalizeVelocity, normalizeVelocityUnit, sanitizeAmmoRecord
+} from '../core/ammo.js';
+import { COMMON_AMMO_MANUFACTURERS, COMMON_BULLET_TYPES, COMMON_CALIBERS } from '../core/constants.js';
 import { dbSetMeta } from '../core/db.js';
 import { getAmmoForWeapon as selectAmmoForWeapon, sortAmmo } from '../core/masterdata.js';
 import { countSessionsUsing } from '../core/refs.js';
@@ -123,7 +126,7 @@ export function renderAmmoPresetsUI() {
   select.value = selectedId;
 
   const infoEl = byId('ammoInfo');
-  const info = current && selectedId !== '__current__' ? [current.remark] : [];
+  const info = current && selectedId !== '__current__' ? [describeAmmoDetails(current)] : [];
   if (!total) info.push('Munition unter „Stammdaten“ anlegen – danach hier auswählen.');
   else if (filtered && !list.length) info.push(`Noch keine Munition im Kaliber ${weaponCaliber} – unter „Stammdaten“ anlegen.`);
   else if (!filtered && total) info.push(store.state.weaponName ? 'Kaliber der Waffe unbekannt – alle Munition wird angezeigt.' : 'Erst Waffe wählen – dann erscheint nur passende Munition.');
@@ -153,26 +156,59 @@ export function renderAmmoFormDatalists() {
     const o = document.createElement('option'); o.value = text; calDl.appendChild(o);
   });
 
-  const types = new Map();
-  [...store.customAmmo.map(a => a.bulletType), ...COMMON_BULLET_TYPES].forEach(t => {
-    const text = String(t || '').trim();
-    if (text && !types.has(text.toLowerCase())) types.set(text.toLowerCase(), text);
+  fillTextDatalist('bulletTypeDatalist', [...store.customAmmo.map(a => a.bulletType), ...COMMON_BULLET_TYPES]);
+  fillTextDatalist('ammoManufacturerDatalist', [...store.customAmmo.map(a => a.manufacturer), ...COMMON_AMMO_MANUFACTURERS]);
+  fillTextDatalist('ammoProductDatalist', store.customAmmo.map(a => a.product));
+
+  const classSelect = byId('ammoFormVelocityClass');
+  if (!classSelect.options.length) {
+    [{ id: '', option: '— keine —' }, ...AMMO_VELOCITY_CLASSES].forEach(c => {
+      const o = document.createElement('option'); o.value = c.id; o.textContent = c.option; classSelect.appendChild(o);
+    });
+  }
+}
+
+// Vorschlagsliste ohne Duplikate (Groß/klein egal), erste Schreibweise gewinnt
+function fillTextDatalist(id, values) {
+  const unique = new Map();
+  values.forEach(v => {
+    const text = String(v || '').trim();
+    if (text && !unique.has(text.toLowerCase())) unique.set(text.toLowerCase(), text);
   });
-  const typeDl = byId('bulletTypeDatalist');
-  typeDl.innerHTML = '';
-  types.forEach(text => {
-    const o = document.createElement('option'); o.value = text; typeDl.appendChild(o);
+  const dl = byId(id);
+  dl.innerHTML = '';
+  unique.forEach(text => {
+    const o = document.createElement('option'); o.value = text; dl.appendChild(o);
   });
 }
 
+// Formularfelder <-> Datensatz-Felder
+const AMMO_FORM_FIELDS = {
+  manufacturer: 'ammoFormManufacturer',
+  product: 'ammoFormProduct',
+  caliber: 'ammoFormCaliber',
+  bulletType: 'ammoFormBulletType',
+  bulletWeight: 'ammoFormWeight',
+  velocityClass: 'ammoFormVelocityClass',
+  velocity: 'ammoFormVelocity',
+  velocityUnit: 'ammoFormVelocityUnit',
+  packSize: 'ammoFormPackSize',
+  articleNo: 'ammoFormArticleNo',
+  lotNo: 'ammoFormLotNo',
+  remark: 'ammoFormRemark'
+};
+
 export function readAmmoForm() {
-  return {
-    manufacturer: byId('ammoFormManufacturer').value,
-    caliber: byId('ammoFormCaliber').value,
-    bulletType: byId('ammoFormBulletType').value,
-    bulletWeight: byId('ammoFormWeight').value,
-    remark: byId('ammoFormRemark').value
-  };
+  return Object.fromEntries(Object.entries(AMMO_FORM_FIELDS).map(([key, id]) => [key, byId(id).value]));
+}
+
+function writeAmmoForm(rec) {
+  Object.entries(AMMO_FORM_FIELDS).forEach(([key, id]) => {
+    let value = rec ? String(rec[key] || '') : '';
+    if (key === 'bulletWeight') value = value.replace('.', ',');
+    if (key === 'velocityUnit') value = value || 'fps';
+    byId(id).value = value;
+  });
 }
 
 export function setAmmoFormError(message) {
@@ -182,15 +218,12 @@ export function setAmmoFormError(message) {
 }
 
 export function updateAmmoFormPreview() {
-  const d = readAmmoForm();
-  const weight = normalizeBulletWeight(d.bulletWeight);
-  const label = buildAmmoLabel({
-    manufacturer: d.manufacturer.replace(/\s+/g, ' '),
-    caliber: d.caliber.replace(/\s+/g, ' '),
-    bulletType: d.bulletType.replace(/\s+/g, ' '),
-    bulletWeight: weight || ''
-  });
-  byId('ammoFormPreview').textContent = label || '–';
+  // Ungültige Zahlen fallen in der Vorschau weg; der Fehler kommt beim Speichern
+  const rec = sanitizeAmmoRecord({ ...readAmmoForm(), id: 'preview' });
+  byId('ammoFormPreview').textContent = rec ? rec.name : '–';
+  const details = byId('ammoFormDetails');
+  details.textContent = rec ? describeAmmoDetails({ ...rec, remark: '' }) : ''; // z. B. Gramm und m/s umgerechnet
+  details.classList.toggle('hidden', !details.textContent);
 }
 
 export function isAmmoFormOpen() {
@@ -204,13 +237,10 @@ export function openAmmoForm(editId = null) {
 
   byId('ammoFormTitle').textContent = rec ? 'Munition bearbeiten' : 'Neue Munition anlegen';
   byId('btnAmmoFormSave').textContent = rec ? 'Änderungen speichern' : 'Speichern';
-  byId('ammoFormManufacturer').value = rec ? rec.manufacturer : '';
-  byId('ammoFormCaliber').value = rec ? rec.caliber : '';
-  byId('ammoFormBulletType').value = rec ? rec.bulletType : '';
-  byId('ammoFormWeight').value = rec ? String(rec.bulletWeight || '').replace('.', ',') : '';
-  byId('ammoFormRemark').value = rec ? rec.remark : '';
+  byId('btnAmmoFormSaveCopy').classList.toggle('hidden', !rec);
 
   renderAmmoFormDatalists();
+  writeAmmoForm(rec);
   setAmmoFormError('');
   updateAmmoFormPreview();
 
@@ -227,21 +257,26 @@ export function closeAmmoForm() {
   byId('ammoForm').classList.add('hidden');
 }
 
-export async function saveAmmoForm() {
+// asNew: bearbeiteten Datensatz als Vorlage für einen neuen nutzen (z. B. neues Los)
+export async function saveAmmoForm({ asNew = false } = {}) {
   const d = readAmmoForm();
   if (!d.manufacturer.trim()) return setAmmoFormError('Bitte einen Hersteller angeben.');
   if (!d.caliber.trim()) return setAmmoFormError('Bitte ein Kaliber angeben.');
   const weight = normalizeBulletWeight(d.bulletWeight);
   if (weight === null) return setAmmoFormError('Gewicht bitte als Zahl in grain angeben (z. B. 124 oder 40,5).');
+  const velocity = normalizeVelocity(d.velocity);
+  if (velocity === null) return setAmmoFormError('V0 bitte als Zahl angeben (z. B. 1240 fps oder 378 m/s).');
+  const packSize = normalizePackSize(d.packSize);
+  if (packSize === null) return setAmmoFormError('Stück pro Packung bitte als ganze Zahl angeben (z. B. 50).');
 
-  const editId = store.ammoEditId;
+  const editId = asNew ? null : store.ammoEditId;
   const existing = editId ? store.customAmmo.find(a => a.id === editId) : null;
   if (editId && !existing) {
     closeAmmoForm();
     return;
   }
 
-  const rec = sanitizeAmmoRecord({ ...d, id: existing ? existing.id : createAmmoId(), bulletWeight: weight });
+  const rec = sanitizeAmmoRecord({ ...d, id: existing ? existing.id : createAmmoId(), bulletWeight: weight, velocity, velocityUnit: normalizeVelocityUnit(d.velocityUnit, d.velocity), packSize });
   if (!rec) return setAmmoFormError('Bitte die Munition genauer beschreiben.');
   const duplicate = store.customAmmo.some(a => a.id !== rec.id && a.name.toLowerCase() === rec.name.toLowerCase());
   if (duplicate) return setAmmoFormError(`„${rec.name}“ ist bereits als Datensatz vorhanden.`);
@@ -299,7 +334,7 @@ export function renderAmmoList() {
     wrap.appendChild(groupHeading(g.caliber));
     g.items.forEach(a => wrap.appendChild(createMasterRow({
       title: a.name,
-      subtitle: a.remark,
+      subtitle: describeAmmoDetails(a),
       onEdit: () => openAmmoForm(a.id),
       onRemove: () => confirmRemoveAmmo(a.id)
     })));
@@ -310,9 +345,11 @@ export function bindAmmoFormEvents() {
   byId('btnNewAmmo').addEventListener('click', () => openAmmoForm());
   byId('btnAmmoFormClose').addEventListener('click', closeAmmoForm);
   byId('btnAmmoFormCancel').addEventListener('click', closeAmmoForm);
-  byId('btnAmmoFormSave').addEventListener('click', saveAmmoForm);
+  byId('btnAmmoFormSave').addEventListener('click', () => saveAmmoForm());
+  byId('btnAmmoFormSaveCopy').addEventListener('click', () => saveAmmoForm({ asNew: true }));
   document.querySelectorAll('.ammo-form-input').forEach(inp => {
     inp.addEventListener('input', () => { setAmmoFormError(''); updateAmmoFormPreview(); });
+    inp.addEventListener('change', updateAmmoFormPreview);
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveAmmoForm(); } });
   });
 }

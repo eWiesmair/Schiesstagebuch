@@ -66,8 +66,13 @@ export const COMMON_CALIBERS = [
 ];
 
 export const COMMON_BULLET_TYPES = [
-  'FMJ', 'TMJ', 'JHP', 'HP', 'HPBT', 'RN', 'LRN', 'FP', 'SP', 'Wadcutter',
-  'Sierra MatchKing', 'Match', 'Rifle Match', 'Standard'
+  'FMJ', 'FMJ-BT', 'TMJ', 'JHP', 'HP', 'HPBT', 'RN', 'LRN', 'CPRN', 'Solid', 'Solid Point', 'FP', 'SP',
+  'Wadcutter', 'Sierra MatchKing'
+];
+
+export const COMMON_AMMO_MANUFACTURERS = [
+  'S&B', 'Geco', 'RWS', 'SK', 'Lapua', 'Eley', 'CCI', 'Federal', 'PMC', 'Aguila', 'Fiocchi',
+  'Magtech', 'Hornady', 'Norma', 'Winchester', 'Remington', 'Sellier & Bellot', 'Prvi Partizan'
 ];
 
 export const RING_TILE_STYLES = {
