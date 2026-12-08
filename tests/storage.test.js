@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { describeImportPlan, planImport } from '../src/js/core/backup.js';
+import { describeImportPlan, normalizeImportedSession, planImport } from '../src/js/core/backup.js';
 import { cloneSessionToEditor, createNewEditorState } from '../src/js/core/model.js';
-import { toStoredSession } from '../src/js/core/session.js';
+import { clampFutureTimestamps, toStoredSession } from '../src/js/core/session.js';
 import { describeStorageLocation, detectBrowser, getBackupReminder } from '../src/js/core/storage.js';
 
 const stored = (id, updatedAt, extra = {}) =>
@@ -90,5 +90,32 @@ describe('Import mit Zusammenführen', () => {
     expect(typeof s.location).toBe('string');
     expect(s.updatedAt).toBe('2026-12-07T00:00:00.000Z');
     expect(cloneSessionToEditor(s).id).toBe(s.id);
+  });
+});
+
+describe('Zeitstempel in der Zukunft', () => {
+  const now = '2026-12-08T12:00:00.000Z';
+
+  it('werden auf "jetzt" gekürzt, vergangene bleiben', () => {
+    const s = { createdAt: '2027-01-01T00:00:00.000Z', updatedAt: '2030-05-05T00:00:00Z' };
+    expect(clampFutureTimestamps(s, now)).toBe(true);
+    expect(s).toEqual({ createdAt: now, updatedAt: now });
+    const past = { createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-12-08T11:59:59.000Z' };
+    expect(clampFutureTimestamps(past, now)).toBe(false);
+    expect(past.updatedAt).toBe('2026-12-08T11:59:59.000Z');
+    expect(clampFutureTimestamps({ updatedAt: 'kaputt' }, now)).toBe(false);
+  });
+
+  it('werden beim Import auf den Importzeitpunkt gesetzt', () => {
+    const imported = normalizeImportedSession({ id: 'x', weaponName: 'W', createdAt: '2027-03-01T00:00:00Z', updatedAt: '2027-03-01T00:00:00Z' }, now);
+    expect(imported).toMatchObject({ createdAt: now, updatedAt: now });
+  });
+
+  it('gelten nach einem Backup nicht mehr als ungesichert', () => {
+    const sessions = Array.from({ length: 60 }, (_, i) => normalizeImportedSession(
+      { id: `i${i}`, weaponName: 'W', createdAt: '2027-01-01T00:00:00Z', updatedAt: '2027-01-01T00:00:00Z' }, now));
+    expect(getBackupReminder(null, sessions, new Date(now)).due).toBe(true);
+    // Backup eine Minute nach dem Import
+    expect(getBackupReminder('2026-12-08T12:01:00.000Z', sessions, new Date('2026-12-08T12:02:00Z'))).toMatchObject({ due: false, unsaved: 0 });
   });
 });
