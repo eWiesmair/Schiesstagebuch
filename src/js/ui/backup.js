@@ -1,4 +1,4 @@
-// Backup-Ansicht: JSON-Backup, Import, CSV, Direkt-Synchronisierung.
+// Backup-Ansicht: JSON-Backup, Import, Stammdaten teilen, CSV, Direkt-Synchronisierung.
 import { sanitizeAmmoList } from '../core/ammo.js';
 import { mergeAuthorityLog } from '../core/authority.js';
 import { dbDeleteMeta, dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
@@ -10,13 +10,14 @@ import { sanitizeScoringProfileList, sanitizeWeaponList } from '../core/masterda
 import { hasShooter, sanitizeClubList, sanitizeShooter } from '../core/people.js';
 import { sanitizeRangeList } from '../core/ranges.js';
 import { getSessionSummary } from '../core/session.js';
+import { buildShareObject, describeSharedImport, hasSharedChanges, isShareFile, planSharedImport } from '../core/share.js';
 import { store } from '../store.js';
 import { renderAboutCard } from './about.js';
 import { renderAmmoPresetsUI } from './ammo.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { setSectionSummary } from './collapsible.js';
-import { markBackupDone, renderStorageStatus } from './storage.js';
+import { markBackupDone, renderStorageStatus, shareOrDownloadJson } from './storage.js';
 import { renderAllEditorUI } from './editor.js';
 import { renderMasterView } from './master.js';
 import { renderProofView } from './proof.js';
@@ -43,7 +44,78 @@ export function renderBackupView() {
   setSectionSummary('backupDb', `${store.sessions.length} Einträge`);
   setSectionSummary('backupCsv', '');
   setSectionSummary('backupReset', '');
+  renderShareSelection();
   renderFileSyncStatus();
+}
+
+/* ---------- Stammdaten teilen ---------- */
+
+const SHARE_COUNT_IDS = { ranges: 'shareCountRanges', ammo: 'shareCountAmmo', profiles: 'shareCountProfiles', clubs: 'shareCountClubs' };
+const SHARE_STORE_KEYS = { ranges: 'customRanges', ammo: 'customAmmo', profiles: 'scoringProfiles', clubs: 'clubs' };
+
+function getSelectedShareCategories() {
+  return [...document.querySelectorAll('input[name="shareCategory"]:checked')].map(el => el.value);
+}
+
+function countSelectedShareRecords() {
+  return getSelectedShareCategories().reduce((acc, id) => acc + (store[SHARE_STORE_KEYS[id]] || []).length, 0);
+}
+
+// Anzahl je Kategorie; Export nur mit mindestens einem Datensatz in der Auswahl
+export function renderShareSelection() {
+  Object.entries(SHARE_COUNT_IDS).forEach(([id, elId]) => {
+    byId(elId).textContent = String((store[SHARE_STORE_KEYS[id]] || []).length);
+  });
+  const count = countSelectedShareRecords();
+  byId('btnExportShared').disabled = count === 0;
+  setSectionSummary('backupShare', count ? `${count} ${count === 1 ? 'Datensatz' : 'Datensätze'}` : '');
+}
+
+export async function exportSharedMasterData() {
+  const categories = getSelectedShareCategories();
+  if (!countSelectedShareRecords()) return showToast('Keine Stammdaten in der Auswahl.');
+  const json = JSON.stringify(buildShareObject(store, categories, store.buildInfo), null, 2);
+  const filename = `SchiessTagebuch_Stammdaten_${getTodayIso()}.json`;
+  const result = await shareOrDownloadJson(json, filename, 'Schießtagebuch-Stammdaten');
+  if (result === 'shared') showToast('Stammdaten geteilt');
+  else if (result === 'downloaded') showToast(`Stammdaten gespeichert: ${filename}`);
+}
+
+function importSharedMasterData(parsed) {
+  const plan = planSharedImport(store, parsed);
+  if (!plan.length) return showToast('Die Datei enthält keine Stammdaten.');
+  if (!hasSharedChanges(plan)) return showToast(`Stammdaten sind bereits aktuell (${describeSharedImport(plan)}).`);
+  openConfirm(
+    'Stammdaten importieren?',
+    `${describeSharedImport(plan)}. Bereits vorhandene Datensätze (gleicher Name) werden auf den Stand der Datei gebracht. Trainings, Waffen und persönliche Daten bleiben unberührt.`,
+    () => { applySharedImport(plan); }
+  );
+}
+
+async function applySharedImport(plan) {
+  try {
+    for (const p of plan) {
+      if (!p.added && !p.updated) continue;
+      store[p.key] = p.list;
+      await dbSetMeta(p.key, p.list);
+    }
+    await refreshAfterMasterImport();
+    const added = plan.reduce((acc, p) => acc + p.added, 0);
+    const updated = plan.reduce((acc, p) => acc + p.updated, 0);
+    showToast(`Stammdaten: ${added} neu, ${updated} aktualisiert`);
+  } catch (err) {
+    console.error('Stammdaten-Import fehlgeschlagen:', err);
+    showToast('Import fehlgeschlagen.');
+  }
+}
+
+// Nach einem Import von Stammdaten: Einträge verknüpfen (Umbenennungen nachführen) und Ansichten neu zeichnen
+async function refreshAfterMasterImport() {
+  await applyMasterDataChange();
+  renderAllEditorUI();
+  if (store.activeView === 'master') renderMasterView();
+  if (store.activeView === 'proof') renderProofView();
+  renderAmmoPresetsUI();
 }
 
 export function buildBackupJsonString() {
@@ -261,6 +333,7 @@ export async function importJsonBackup(file) {
     console.error('Import fehlgeschlagen:', err);
     return showToast('Datei ist kein gültiges JSON-Backup.');
   }
+  if (isShareFile(parsed)) return importSharedMasterData(parsed);
   const incomingSessions = extractBackupSessions(parsed);
   if (!incomingSessions) return showToast('Ungültiges Backup-Format.');
 
@@ -330,11 +403,7 @@ async function applyImport(parsed, toWrite, stats) {
     }
 
     // Einträge (auch ältere ohne IDs) mit den zusammengeführten Stammdaten verknüpfen
-    await applyMasterDataChange();
-    renderAllEditorUI();
-    if (store.activeView === 'master') renderMasterView();
-    if (store.activeView === 'proof') renderProofView();
-    renderAmmoPresetsUI();
+    await refreshAfterMasterImport();
     showToast(`Import: ${stats.added} neu, ${stats.updated} aktualisiert${importedAmmoCount > 0 ? ` • ${importedAmmoCount} Munitions-Datensätze` : ''}`);
   } catch (err) {
     console.error('Import fehlgeschlagen:', err);

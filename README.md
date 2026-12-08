@@ -70,7 +70,9 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
   Antrag/Meldung, Sonstiges), Behörde/Stelle (mit Vorschlägen), Anlass, Sachbearbeiter/Kontrollorgan, Geschäftszahl,
   Ergebnis (ohne/mit Beanstandung, offen), Frist/Wiedervorlage und Notiz; fällige Fristen werden hervorgehoben
   (auch auf der Startseite). Im JSON-Backup enthalten; der Import ergänzt neue und ersetzt nur neuere Stände.
-- **Backup** – JSON-Backup (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau, CSV-Export,
+- **Backup** – JSON-Backup (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau,
+  **Stammdaten teilen** (nur Schießstände, Munition, Wertungsmodi, Vereine – ohne Trainings, Waffen und persönliche
+  Daten; einer pflegt, die anderen importieren: neue Datensätze kommen dazu, gleichnamige werden aktualisiert), CSV-Export,
   Backup-Erinnerung, Speicherort-/Schutzanzeige, optionale Direkt-Synchronisierung in eine verknüpfte Datei
   (nur am PC mit Chrome/Edge – am Handy abgeschaltet, Android-Chrome verweigert den Dateizugriff; Verknüpfung
   bleibt über Neustarts erhalten, danach ggf. „Zugriff erneut erlauben“). Alle Bereiche
@@ -142,6 +144,7 @@ src/
       stats.js        Wertung & Statistik (Ringe, IPSC Minor/Major)
       session.js      gespeichertes Format, Kennzahlen, Schema-Version
       backup.js       JSON-Backup, Import-Normalisierung, CSV
+      share.js        Stammdaten teilen: Export der Auswahl, Import mit Aktualisierung (ID/Name)
       ammo.js         Munition & Kaliber-Erkennung
       format.js       Datums-/Zahlenformat, Escaping, Dateinamen
       canvas.js       Zeichnen der 1920×1080-Grafik (Einstieg)

@@ -112,6 +112,12 @@ z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 - **Prüfung der Daten:** Datum, Zahlen, Texte und Symbole werden validiert (schützt auch vor manipulierten Dateien).
 - Damit funktioniert der Weg *Handy → Backup teilen → PC → Import* ohne Datenverlust in beide Richtungen.
 
+**Stammdaten teilen** (Backup → „Stammdaten teilen“): eigene Datei (`kind: "stammdaten"`,
+`SchiessTagebuch_Stammdaten_<Datum>.json`) nur mit den gewählten Listen (Schießstände, Munition, Wertungsmodi,
+Vereine ohne Mitglieds-/Lizenznummer) – keine Trainings, Waffen, Schützendaten oder Behördenkontakte. Hier gilt
+die Datei als maßgeblich: gleiche ID, sonst gleicher Name → Felder aus der Datei, eigene ID und eigene
+Mitgliedsdaten bleiben; neue Datensätze werden ergänzt, nichts wird gelöscht. Beide Import-Knöpfe erkennen die Datei.
+
 **Echte Synchronisierung** (automatisch, ohne Datei) bräuchte einen Cloud-Dienst mit Anmeldung
 (z. B. Google Drive App-Ordner, WebDAV/Nextcloud oder einen eigenen Server). Das ist deutlich mehr
 Aufwand und hebt „alles bleibt lokal“ auf – sinnvoll erst, wenn Ebene 1–4 nicht reichen.

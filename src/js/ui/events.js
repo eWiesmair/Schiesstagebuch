@@ -5,7 +5,7 @@ import { getRingMax, getRoundsCount, getShotsPerRound } from '../core/scoring.js
 import { store } from '../store.js';
 import { closeAmmoForm, isAmmoFormOpen, selectAmmoById } from './ammo.js';
 import {
-  exportCsv, exportJsonBackup, importJsonBackup, linkLocalBackupFile, resumeLinkedBackupFile, unlinkBackupFile, writeBackupToLinkedFile
+  exportCsv, exportJsonBackup, exportSharedMasterData, importJsonBackup, linkLocalBackupFile, renderShareSelection, resumeLinkedBackupFile, unlinkBackupFile, writeBackupToLinkedFile
 } from './backup.js';
 import { bindCollapsibleSections, setSectionOpen } from './collapsible.js';
 import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
@@ -213,6 +213,13 @@ export function bindEvents() {
     if (file) importJsonBackup(file);
     e.target.value = '';
   });
+  byId('btnExportShared').addEventListener('click', exportSharedMasterData);
+  byId('inputImportShared').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (file) importJsonBackup(file); // erkennt Stammdaten-Dateien selbst
+    e.target.value = '';
+  });
+  document.querySelectorAll('input[name="shareCategory"]').forEach(el => el.addEventListener('change', renderShareSelection));
   byId('btnExportCsv').addEventListener('click', exportCsv);
   byId('btnLinkBackupFile').addEventListener('click', linkLocalBackupFile);
   byId('btnSyncNowFile').addEventListener('click', () => writeBackupToLinkedFile(false));
