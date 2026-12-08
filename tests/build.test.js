@@ -53,6 +53,12 @@ describe('Offline-Cache für die GitHub-Seite', () => {
     expect(manifest.start_url).toBe('./Schiesstagebuch.html');
     for (const icon of manifest.icons) expect(fs.existsSync(publicFile(icon.src))).toBe(true);
   });
+
+  it('cacht nur existierende Icons (Offline-Cache)', () => {
+    const icons = [...sw.matchAll(/'\.\/(icons\/[^']+)'/g)].map(m => m[1]);
+    expect(icons).toContain('icons/icon.svg');
+    for (const icon of icons) expect(fs.existsSync(publicFile(icon))).toBe(true);
+  });
 });
 
 describe('HTML-Gerüst aus src/views/', () => {
