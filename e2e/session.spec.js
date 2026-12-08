@@ -50,3 +50,39 @@ test('Analyse zeigt Kennzahlen und Verlauf', async ({ page }) => {
   await expect(page.locator('#kpiSessions')).toHaveText('2');
   await expect(page.locator('#trendChartContainer svg')).toBeVisible();
 });
+
+test('Bearbeiten aus der Ansicht: Zurück-Button und nach dem Speichern zurück zur Ansicht', async ({ page }) => {
+  await captureHits(page, ['9', '8']);
+  await saveSession(page);
+  // Neu erfasste Aktivität: kein Zurück-Button
+  await expect(page.locator('#btnEditorBack')).toBeHidden();
+  await goHome(page);
+  await page.click('#homeTileLogbook');
+  await page.locator('#logbookList > *').first().click();
+  await visible(page, 'viewEntry');
+
+  // Ohne Änderung: Zurück führt direkt zur Ansicht
+  await page.click('#btnEntryEdit');
+  await visible(page, 'viewEditor');
+  await visible(page, 'btnEditorBack');
+  await page.click('#btnEditorBack');
+  await visible(page, 'viewEntry');
+
+  // Mit ungespeicherter Änderung: Rückfrage, Verwerfen stellt den gespeicherten Stand wieder her
+  await page.click('#btnEntryEdit');
+  await page.keyboard.press('7');
+  await page.click('#btnEditorBack');
+  await visible(page, 'confirmModal');
+  await page.click('#btnConfirmOk');
+  await visible(page, 'viewEntry');
+  await expect(page.locator('#entryRounds')).toContainText('17'); // 9 + 8 unverändert
+
+  // Ändern (erster Schuss 9 → 7) und speichern: zurück in der Ansicht mit neuem Stand, Zurück führt ins Tagebuch
+  await page.click('#btnEntryEdit');
+  await page.keyboard.press('7');
+  await saveSession(page);
+  await visible(page, 'viewEntry');
+  await expect(page.locator('#entryRounds')).toContainText('15');
+  await page.click('#btnEntryBack');
+  await visible(page, 'viewLogbook');
+});

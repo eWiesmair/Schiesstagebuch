@@ -11,7 +11,8 @@ import { openConfirm, showToast } from './dialogs.js';
 import { pickDiscipline } from './discipline.js';
 import { saveDraftToLocal } from './draft.js';
 import { openAfterSaveSheet, renderBackupReminder } from './storage.js';
-import { renderAllEditorUI, renderDatalists, renderSessionStatusUI, renderTabsUI, switchView, updateGlobalCounters } from './editor.js';
+import { isEditingFromEntry, renderAllEditorUI, renderDatalists, renderSessionStatusUI, renderTabsUI, switchView, updateGlobalCounters } from './editor.js';
+import { openEntryView } from './entryView.js';
 import { renderLogbookView } from './logbook.js';
 import { renderStatsView } from './statsView.js';
 
@@ -67,6 +68,8 @@ export async function refreshSessionsFromDb() {
 
 export async function saveCurrentSession(asCopy = false) {
   try {
+    // Aus der Eintrag-Ansicht bearbeitet → nach dem Speichern wieder dorthin (schreibgeschützt)
+    const returnToEntry = store.activeView === 'editor' && isEditingFromEntry();
     const payload = buildSessionPayload(asCopy);
     await dbPutSession(payload);
     store.state.id = payload.id;
@@ -77,6 +80,10 @@ export async function saveCurrentSession(asCopy = false) {
 
     await refreshSessionsFromDb();
     renderSessionStatusUI();
+    if (returnToEntry) {
+      store.editReturnEntryId = null;
+      openEntryView(payload.id);
+    }
 
     const linkedFileWritten = store.backupFileHandle ? await writeBackupToLinkedFile(true) : false;
 
@@ -105,11 +112,13 @@ export function guardUnsavedChanges(action) {
   );
 }
 
-export function loadSessionIntoEditor(id) {
+// fromEntry: aus der Eintrag-Ansicht geöffnet → Zurück-Button im Editor, nach dem Speichern zurück zur Ansicht
+export function loadSessionIntoEditor(id, { fromEntry = false } = {}) {
   const found = store.sessions.find(s => s.id === id);
   if (!found) return;
   guardUnsavedChanges(() => {
     store.state = cloneSessionToEditor(found);
+    store.editReturnEntryId = fromEntry ? id : null;
     store.isDirty = false;
     store.activeRound = 0;
     store.activeShot = 0;
@@ -118,6 +127,30 @@ export function loadSessionIntoEditor(id) {
     renderAllEditorUI();
     showToast(`Geladen: ${formatShortDate(found.date)} • ${getWeaponLabel(found)}`);
   });
+}
+
+// Editor → zurück zur Eintrag-Ansicht. Ungespeicherte Änderungen werden nach Rückfrage verworfen.
+export function returnFromEditorToEntry() {
+  const id = store.editReturnEntryId;
+  const found = store.sessions.find(s => s.id === id);
+  if (!found) return;
+  const back = () => {
+    store.editReturnEntryId = null;
+    openEntryView(id);
+  };
+  if (!store.isDirty) { back(); return; }
+  openConfirm(
+    'Änderungen verwerfen?',
+    'Die Änderungen an diesem Eintrag sind noch nicht gespeichert. Verwerfen und zurück zur Ansicht?',
+    () => {
+      store.state = cloneSessionToEditor(found);
+      store.isDirty = false;
+      saveDraftToLocal();
+      renderAllEditorUI();
+      back();
+    },
+    { okLabel: 'Verwerfen', cancelLabel: 'Weiter bearbeiten' }
+  );
 }
 
 export function duplicateSessionAsTemplate(id) {

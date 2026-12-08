@@ -54,6 +54,11 @@ export function updateGlobalCounters() {
   byId('headerDbStatus').textContent = `IndexedDB • ${count} ${count === 1 ? 'Eintrag' : 'Einträge'} • ${totalShots} Schüsse`;
 }
 
+// Editor wurde über „Bearbeiten“ in der Eintrag-Ansicht geöffnet und zeigt noch diesen Eintrag?
+export function isEditingFromEntry() {
+  return Boolean(store.editReturnEntryId) && store.state.id === store.editReturnEntryId;
+}
+
 export function renderSessionStatusUI() {
   const pill = byId('sessionStatusPill');
   const dot = byId('sessionStatusDot');
@@ -62,6 +67,7 @@ export function renderSessionStatusUI() {
   const saved = Boolean(store.state.id);
   byId('btnSaveAsCopy').classList.toggle('hidden', !saved);
   byId('btnDeleteCurrentSession').classList.toggle('hidden', !saved);
+  byId('btnEditorBack').classList.toggle('hidden', !isEditingFromEntry());
 
   const styles = {
     amber: ['bg-amber-500/15 border-amber-500/40 text-amber-300', 'bg-amber-400'],

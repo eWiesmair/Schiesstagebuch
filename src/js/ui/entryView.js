@@ -128,7 +128,7 @@ export function bindEntryEvents() {
   byId('btnEntryEdit').addEventListener('click', () => {
     store.activeTab = 'hits';
     renderTabsUI();
-    loadSessionIntoEditor(store.viewEntryId);
+    loadSessionIntoEditor(store.viewEntryId, { fromEntry: true });
   });
   byId('btnEntryPng').addEventListener('click', openPngModal);
   byId('btnEntryTemplate').addEventListener('click', () => duplicateSessionAsTemplate(store.viewEntryId));
