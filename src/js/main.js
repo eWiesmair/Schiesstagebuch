@@ -10,6 +10,7 @@ import { cloneSessionToEditor, createNewEditorState } from './core/model.js';
 import { sanitizeClubList, sanitizeShooter } from './core/people.js';
 import { sanitizeRangeList } from './core/ranges.js';
 import { sanitizeRecordOptions } from './core/record.js';
+import { linkSessionRefs } from './core/refs.js';
 import { store } from './store.js';
 import { showToast } from './ui/dialogs.js';
 import { loadDraftFromLocal } from './ui/draft.js';
@@ -63,6 +64,8 @@ export async function init() {
       store.state.id = null;
     }
     store.isDirty = Boolean(draft.isDirty);
+    // Entwurf mit den Stammdaten verknüpfen (ältere Entwürfe ohne IDs, inzwischen umbenannte Datensätze)
+    linkSessionRefs(store.state, { weapons: store.customWeapons, ammo: store.customAmmo, ranges: store.customRanges });
   } else if (store.sessions.length > 0) {
     store.state = cloneSessionToEditor(store.sessions[0]);
     store.isDirty = false;

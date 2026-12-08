@@ -33,6 +33,18 @@ export function extractBackupSessions(parsed) {
   return null;
 }
 
+/**
+ * Stammdaten aus einem Backup zusammenführen, ohne Vorhandenes zu überschreiben.
+ * Gleiche ID = derselbe Datensatz (der vorhandene bleibt, auch wenn er hier umbenannt wurde);
+ * gleicher Name mit anderer ID wird über sanitizeList ausgefiltert.
+ */
+export function mergeMasterList(existing, incoming, sanitizeList) {
+  const current = Array.isArray(existing) ? existing : [];
+  const ids = new Set(current.map(r => r && r.id).filter(Boolean));
+  const fresh = (Array.isArray(incoming) ? incoming : []).filter(r => !(r && typeof r === 'object' && ids.has(String(r.id || '').trim())));
+  return sanitizeList([...current, ...fresh]);
+}
+
 function validIso(v) {
   return typeof v === 'string' && Number.isFinite(Date.parse(v)) ? v : '';
 }

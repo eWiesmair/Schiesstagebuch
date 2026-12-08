@@ -149,6 +149,12 @@ export function findRangeByName(ranges, name) {
   return key ? (ranges || []).find(r => r.name.toLowerCase() === key) || null : null;
 }
 
+// Schießstand einer Aktivität: über die ID, sonst (ältere Einträge ohne ID) über den Namen
+export function findRangeForState(ranges, state) {
+  const id = state && state.rangeId;
+  return (id && (ranges || []).find(r => r.id === id)) || findRangeByName(ranges, state && state.location);
+}
+
 // "Straße 1, 1234 Ort, Land" (leere Teile entfallen)
 export function formatRangeAddress(range) {
   if (!range) return '';

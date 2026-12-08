@@ -2,13 +2,15 @@
 import {
   applyWeaponToState, groupWeaponsByType, sanitizeCalibers, sanitizeWeapon, sanitizeWeaponList
 } from '../../core/masterdata.js';
+import { countSessionsUsing } from '../../core/refs.js';
 import { store } from '../../store.js';
 import { openConfirm, showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
+import { applyMasterDataChange } from '../sessions.js';
 import {
-  CHOICE_BASE, CHOICE_OFF, CHOICE_ON, createMasterRow, emptyHint, expandMasterSection, groupHeading, persist, setError, setMasterSummary
+  CHOICE_BASE, CHOICE_OFF, CHOICE_ON, createMasterRow, emptyHint, expandMasterSection, groupHeading, persist, setError, setMasterSummary, usageHint
 } from './common.js';
 
 const WEAPON_ICON_PATHS = {
@@ -124,10 +126,11 @@ export async function saveWeaponForm() {
     return setError('weaponFormError', `„${rec.name}“ ist bereits vorhanden.`);
   }
   if (existing) {
-    // Die gerade bearbeitete Aktivität mitziehen (Name, Icon, Kaliber)
-    if ((store.state.weaponName || '').trim().toLowerCase() === existing.name.toLowerCase()) {
+    // Kaliber der gerade bearbeiteten Aktivität anpassen, falls es die Waffe nicht mehr hat
+    if (store.state.weaponId === existing.id) {
+      const before = store.state.weaponCaliber;
       applyWeaponToState(store.state, rec);
-      markDirty();
+      if (store.state.weaponCaliber !== before) markDirty();
     }
     store.customWeapons = store.customWeapons.map(w => (w.id === rec.id ? rec : w));
   } else {
@@ -139,12 +142,17 @@ export async function saveWeaponForm() {
   renderAllEditorUI();
   showToast(existing ? 'Waffe aktualisiert' : `${rec.name} angelegt`);
   await persist('customWeapons', store.customWeapons);
+  // Name und Waffenart in alle Einträge übernehmen, die diese Waffe verwenden (über die ID)
+  if (existing) {
+    await applyMasterDataChange();
+    renderAllEditorUI();
+  }
 }
 
 function confirmRemoveWeapon(id) {
   const w = store.customWeapons.find(x => x.id === id);
   if (!w) return;
-  openConfirm('Waffe löschen?', `„${w.name}“ aus den Stammdaten löschen? Gespeicherte Aktivitäten behalten ihre Angaben.`, async () => {
+  openConfirm('Waffe löschen?', `„${w.name}“ aus den Stammdaten löschen?${usageHint(countSessionsUsing(store.sessions, 'weaponId', id))} Gespeicherte Aktivitäten behalten ihre Angaben.`, async () => {
     store.customWeapons = store.customWeapons.filter(x => x.id !== id);
     if (store.weaponEditId === id) closeWeaponForm();
     renderWeaponList();

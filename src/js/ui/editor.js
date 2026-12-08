@@ -2,10 +2,10 @@
 import { formatShortDate } from '../core/format.js';
 import { getSessionSummary } from '../core/session.js';
 import {
-  applyProfileToState, applyWeaponToState, countHits, describeProfile, findProfileForState, findWeaponByName,
+  applyProfileToState, applyWeaponToState, countHits, describeProfile, findProfileForState, findWeaponForState,
   getActiveCaliber, groupWeaponsByType, weaponTypeLabel
 } from '../core/masterdata.js';
-import { buildMapsRouteUrl, findRangeByName, formatRangeAddress, getRangeMeterDistances } from '../core/ranges.js';
+import { buildMapsRouteUrl, findRangeForState, formatRangeAddress, getRangeMeterDistances } from '../core/ranges.js';
 import { store } from '../store.js';
 import { clearMismatchedAmmo, renderAmmoPresetsUI } from './ammo.js';
 import { renderBackupView } from './backup.js';
@@ -157,7 +157,7 @@ export function selectScoringProfileById(id) {
 
 function renderWeaponSelect() {
   const select = byId('selectWeapon');
-  const current = findWeaponByName(store.customWeapons, store.state.weaponName);
+  const current = findWeaponForState(store.customWeapons, store.state);
   const currentName = (store.state.weaponName || '').trim();
   select.innerHTML = '';
   const placeholder = document.createElement('option');
@@ -217,6 +217,7 @@ function renderWeaponSelect() {
 export function selectRangeById(id) {
   const range = store.customRanges.find(r => r.id === id) || null;
   if (id && !range) return;
+  store.state.rangeId = range ? range.id : '';
   store.state.location = range ? range.name : '';
   markDirty();
   renderAllEditorUI();
@@ -224,7 +225,7 @@ export function selectRangeById(id) {
 
 function renderRangeSelect() {
   const select = byId('selectRange');
-  const current = findRangeByName(store.customRanges, store.state.location);
+  const current = findRangeForState(store.customRanges, store.state);
   const currentName = (store.state.location || '').trim();
   select.innerHTML = '';
   const placeholder = document.createElement('option');
@@ -259,7 +260,7 @@ function renderRangeSelect() {
 
 // Schnellauswahl Distanz: Distanzen des gewählten Stands, sonst Standardwerte
 function renderDistanceChips() {
-  const range = findRangeByName(store.customRanges, store.state.location);
+  const range = findRangeForState(store.customRanges, store.state);
   const rangeDistances = getRangeMeterDistances(range);
   const fromRange = rangeDistances.length > 0;
   const list = fromRange ? rangeDistances : DEFAULT_DISTANCES;

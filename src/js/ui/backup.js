@@ -1,8 +1,8 @@
 // Daten-Ansicht: JSON-Backup, Import, CSV, Direkt-Synchronisierung.
-import { createAmmoId, sanitizeAmmoList } from '../core/ammo.js';
+import { sanitizeAmmoList } from '../core/ammo.js';
 import { mergeAuthorityLog } from '../core/authority.js';
 import { dbPutSessions, dbSetMeta } from '../core/db.js';
-import { buildBackupObject, buildCsv, describeImportPlan, extractBackupSessions, planImport } from '../core/backup.js';
+import { buildBackupObject, buildCsv, describeImportPlan, extractBackupSessions, mergeMasterList, planImport } from '../core/backup.js';
 import { formatDateTime } from '../core/format.js';
 import { getTodayIso } from '../core/model.js';
 import { sanitizeScoringProfileList, sanitizeWeaponList } from '../core/masterdata.js';
@@ -18,7 +18,7 @@ import { renderAllEditorUI } from './editor.js';
 import { renderMasterView } from './master.js';
 import { renderProofView } from './proof.js';
 import { triggerBlobDownload } from './export.js';
-import { refreshSessionsFromDb } from './sessions.js';
+import { applyMasterDataChange } from './sessions.js';
 
 export function renderBackupView() {
   const totalShots = store.sessions.reduce((acc, s) => acc + getSessionSummary(s).totalShots, 0);
@@ -98,15 +98,15 @@ export async function importJsonBackup(file) {
   if (!incomingSessions) return showToast('Ungültiges Backup-Format.');
 
   const { toWrite, stats } = planImport(store.sessions, incomingSessions);
-  const newWeapons = sanitizeWeaponList([...store.customWeapons, ...(Array.isArray(parsed.customWeapons) ? parsed.customWeapons : [])]).length - store.customWeapons.length;
-  const newProfiles = sanitizeScoringProfileList([...store.scoringProfiles, ...(Array.isArray(parsed.scoringProfiles) ? parsed.scoringProfiles : [])]).length - store.scoringProfiles.length;
-  const newRanges = sanitizeRangeList([...store.customRanges, ...(Array.isArray(parsed.customRanges) ? parsed.customRanges : [])]).length - store.customRanges.length;
-  const newClubs = sanitizeClubList([...store.clubs, ...(Array.isArray(parsed.clubs) ? parsed.clubs : [])]).length - store.clubs.length;
+  const added = (list, incoming, sanitizeList) => mergeMasterList(list, incoming, sanitizeList).length - list.length;
+  const newWeapons = added(store.customWeapons, parsed.customWeapons, sanitizeWeaponList);
+  const newProfiles = added(store.scoringProfiles, parsed.scoringProfiles, sanitizeScoringProfileList);
+  const newRanges = added(store.customRanges, parsed.customRanges, sanitizeRangeList);
+  const newClubs = added(store.clubs, parsed.clubs, sanitizeClubList);
   const newShooter = !hasShooter(store.shooter) && hasShooter(sanitizeShooter(parsed.shooterProfile));
   const authorityPlan = mergeAuthorityLog(store.authorityLog, parsed.authorityLog);
   const newAuthority = authorityPlan.added + authorityPlan.updated;
-  const ammoNames = new Set(store.customAmmo.map(a => a.name.toLowerCase()));
-  const newAmmo = sanitizeAmmoList(parsed.customAmmo).filter(r => !ammoNames.has(r.name.toLowerCase())).length;
+  const newAmmo = added(store.customAmmo, parsed.customAmmo, sanitizeAmmoList);
 
   const extras = [
     newWeapons ? `${newWeapons} Waffen` : '', newAmmo ? `${newAmmo} Munitions-Datensätze` : '',
@@ -129,15 +129,15 @@ async function applyImport(parsed, toWrite, stats) {
     if (toWrite.length) await dbPutSessions(toWrite); // alles oder nichts
 
     if (Array.isArray(parsed.customWeapons)) {
-      store.customWeapons = sanitizeWeaponList([...store.customWeapons, ...parsed.customWeapons]);
+      store.customWeapons = mergeMasterList(store.customWeapons, parsed.customWeapons, sanitizeWeaponList);
       await dbSetMeta('customWeapons', store.customWeapons);
     }
     if (Array.isArray(parsed.customRanges)) {
-      store.customRanges = sanitizeRangeList([...store.customRanges, ...parsed.customRanges]);
+      store.customRanges = mergeMasterList(store.customRanges, parsed.customRanges, sanitizeRangeList);
       await dbSetMeta('customRanges', store.customRanges);
     }
     if (Array.isArray(parsed.clubs)) {
-      store.clubs = sanitizeClubList([...store.clubs, ...parsed.clubs]);
+      store.clubs = mergeMasterList(store.clubs, parsed.clubs, sanitizeClubList);
       await dbSetMeta('clubs', store.clubs);
     }
     // Schützendaten nur übernehmen, wenn hier noch keine angelegt sind (nichts überschreiben)
@@ -150,26 +150,20 @@ async function applyImport(parsed, toWrite, stats) {
       await dbSetMeta('authorityLog', store.authorityLog);
     }
     if (Array.isArray(parsed.scoringProfiles)) {
-      store.scoringProfiles = sanitizeScoringProfileList([...store.scoringProfiles, ...parsed.scoringProfiles]);
+      store.scoringProfiles = mergeMasterList(store.scoringProfiles, parsed.scoringProfiles, sanitizeScoringProfileList);
       await dbSetMeta('scoringProfiles', store.scoringProfiles);
     }
 
     let importedAmmoCount = 0;
     if (Array.isArray(parsed.customAmmo)) {
-      const existingNames = new Set(store.customAmmo.map(a => a.name.toLowerCase()));
-      const existingIds = new Set(store.customAmmo.map(a => a.id));
-      sanitizeAmmoList(parsed.customAmmo).forEach(rec => {
-        if (existingNames.has(rec.name.toLowerCase())) return;
-        if (existingIds.has(rec.id)) rec.id = createAmmoId();
-        store.customAmmo.push(rec);
-        existingNames.add(rec.name.toLowerCase());
-        existingIds.add(rec.id);
-        importedAmmoCount += 1;
-      });
+      const before = store.customAmmo.length;
+      store.customAmmo = mergeMasterList(store.customAmmo, parsed.customAmmo, sanitizeAmmoList);
+      importedAmmoCount = store.customAmmo.length - before;
       await dbSetMeta('customAmmo', store.customAmmo);
     }
 
-    await refreshSessionsFromDb();
+    // Einträge (auch ältere ohne IDs) mit den zusammengeführten Stammdaten verknüpfen
+    await applyMasterDataChange();
     renderAllEditorUI();
     if (store.activeView === 'master') renderMasterView();
     if (store.activeView === 'proof') renderProofView();

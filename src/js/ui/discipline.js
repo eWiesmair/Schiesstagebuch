@@ -200,9 +200,9 @@ export function renderDisciplineUI() {
 // Für "Neue Aktivität" und "Als Vorlage": Einstellungen übernehmen, Treffer leeren
 export function pickDiscipline(source) {
   const keys = [
-    'sessionType', 'competitionName', 'weaponName', 'weaponCaliber', 'weaponIcon', 'ammo',
+    'sessionType', 'competitionName', 'weaponId', 'weaponName', 'weaponCaliber', 'weaponIcon', 'ammoId', 'ammo',
     'scoringProfileId', 'scoringMode', 'ipscFactor', 'targetType', 'sortRoundHitsDesc', 'showXCount',
-    'distance', 'roundsCount', 'shotsPerRound', 'ringMax', 'paperTargets', 'hitsPerPaper', 'steelTargets', 'location'
+    'distance', 'roundsCount', 'shotsPerRound', 'ringMax', 'paperTargets', 'hitsPerPaper', 'steelTargets', 'rangeId', 'location'
   ];
   return Object.fromEntries(keys.map(k => [k, source[k]]));
 }
