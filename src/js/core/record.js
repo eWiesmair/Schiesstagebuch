@@ -33,7 +33,7 @@ export const DEFAULT_RECORD_OPTIONS = {
 };
 
 const MONTHS = ['Jän', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
-const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 // Gespeicherte Optionen in gültige Form bringen (unbekannte Werte -> Standard)
@@ -170,7 +170,11 @@ export function summarizeRecentRecord(sessions, todayIso) {
 // Kurz- oder Langwaffe aus der Waffenart der Aktivität
 export const weaponCategory = (icon) => (icon === 'ar' || icon === 'precision' ? 'Langwaffe' : 'Kurzwaffe');
 
-const resultText = (ed, st) => (ed.scoringMode === 'ipsc' ? `HF ${formatHitFactor(st.hitFactor)}` : `${st.totalScore} / ${st.maxTotal}`);
+// Ohne erfasste Treffer kein Ergebnis (statt „0 / 500“); IPSC-Bewerb mit Hit Factor von Hand zeigt diesen
+const resultText = (ed, st) => {
+  if (!st.totalShots && !st.hitFactorManual) return '';
+  return ed.scoringMode === 'ipsc' ? `HF ${formatHitFactor(st.hitFactor)}` : `${st.totalScore} / ${st.maxTotal}`;
+};
 
 /**
  * Inhalt des Nachweises aus den (bereits gefilterten) Einträgen.
@@ -320,8 +324,7 @@ function weaponBlock(data) {
 function listTable(data, opts) {
   const head = [
     '<th class="tn-r">Nr.</th>', '<th>Datum</th>', '<th>Art</th>', '<th>Schießstand</th>', '<th>Waffe / Kaliber</th>',
-    '<th>Disziplin</th>', '<th class="tn-r">Schuss</th>',
-    opts.showResults ? '<th>Ergebnis</th>' : '',
+    '<th>Disziplin</th>', `<th class="tn-r">${opts.showResults ? 'Schuss / Ergebnis' : 'Schuss'}</th>`,
     opts.showSignatureColumn ? '<th class="tn-sign">Bestätigung Standaufsicht</th>' : ''
   ].join('');
   // Laufende Nummer je Termin (Siegerehrung ohne Nummer); weitere Aktivitäten desselben Termins
@@ -329,20 +332,23 @@ function listTable(data, opts) {
   const body = data.rows.map(r => {
     const label = r.type === 'competition' || r.type === 'ceremony' ? `<b>${e(r.typeLabel)}</b>` : e(r.typeLabel);
     const sub = r.competitionName ? `<div class="tn-sub">${e(r.competitionName)}</div>` : '';
+    // Schuss und Ergebnis in einer Spalte; ohne Schuss (0) bzw. ohne Ergebnis bleibt die Zeile leer
+    const shots = r.shotsKnown && r.shots > 0 ? `${r.shots} Schuss` : '';
+    const lines = [shots, ...(opts.showResults ? [r.result, r.placement] : [])].filter(Boolean);
+    const score = lines.map((t, i) => (i ? `<div class="tn-sub">${e(t)}</div>` : e(t))).join('');
     return `<tr>
     <td class="tn-r${r.repeat ? ' tn-repeat' : ''}">${r.nr || '–'}</td>
-    <td class="tn-nowrap">${r.weekday} ${formatShortDate(r.date)}</td>
+    <td class="tn-nowrap">${formatShortDate(r.date)}<div class="tn-sub">${r.weekday}</div></td>
     <td>${label}${sub}</td>
     <td>${r.location ? e(r.location) : '–'}${r.locationPlace ? `<div class="tn-sub">${e(r.locationPlace)}</div>` : ''}</td>
     <td>${r.weapon ? e(r.weapon) : '–'}<div class="tn-sub">${e([r.caliber, r.category].filter(Boolean).join(' · '))}</div></td>
     <td>${r.discipline ? e(r.discipline) : '–'}<div class="tn-sub">${e([r.format, r.distance].filter(Boolean).join(' · '))}</div></td>
-    <td class="tn-r">${r.shotsKnown ? r.shots : '–'}</td>
-    ${opts.showResults ? `<td class="tn-res tn-nowrap">${r.result ? e(r.result) : (r.placement ? '' : '–')}${r.placement ? `<div class="tn-sub">${e(r.placement)}</div>` : ''}</td>` : ''}
+    <td class="tn-r tn-nowrap">${score}</td>
     ${opts.showSignatureColumn ? '<td class="tn-sign"></td>' : ''}
   </tr>`;
   }).join('');
   // Keine Summenzeile: Termine, Arten und Schuss stehen in der Zusammenfassung oben
-  const tail = (opts.showResults ? 1 : 0) + (opts.showSignatureColumn ? 1 : 0);
+  const tail = opts.showSignatureColumn ? 1 : 0;
   const empty = data.rows.length ? '' : `<tr><td colspan="${7 + tail}" class="tn-empty">Keine Einträge im gewählten Zeitraum.</td></tr>`;
   return `<table class="tn-list"><thead><tr>${head}</tr></thead><tbody>${body}${empty}</tbody></table>`;
 }

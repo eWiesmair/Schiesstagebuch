@@ -121,7 +121,7 @@ describe('Inhalt', () => {
     expect(data.totals).toEqual({
       count: 2, byType: { training: 1, competition: 1, dryfire: 0, course: 0, ceremony: 0 }, ceremonies: 0, shots: 14, activeMonths: 2, months: 2
     });
-    expect(data.rows[0]).toMatchObject({ weekday: 'Sa', location: 'Stand A', locationPlace: '4020 Linz', category: 'Kurzwaffe', shots: 7, result: '63 / 100', format: '2 × 5', distance: '25m' });
+    expect(data.rows[0]).toMatchObject({ weekday: 'Samstag', location: 'Stand A', locationPlace: '4020 Linz', category: 'Kurzwaffe', shots: 7, result: '63 / 100', format: '2 × 5', distance: '25m' });
     expect(data.rows[1]).toMatchObject({ competition: true, competitionName: 'Pokal', placement: 'Platz 3 von 20', category: 'Langwaffe' });
     expect(data.weapons.map(w => [w.label, w.count, w.shots])).toEqual([['Büchse · .308', 1, 7], ['Sportpistole · .22lr', 1, 7]]);
   });
@@ -166,7 +166,14 @@ describe('Inhalt', () => {
     expect(html).toContain('<b>127</b><span>Schuss</span>');
     expect(html).toContain('<div class="tn-types"><div><b>1</b>Training</div><div><b>1</b>DryFire</div><div><b>1</b>Weiterbildung</div></div>');
     expect(html).not.toContain('Monate aktiv');
-    expect(html).toMatch(/Kampfrichterkurs<\/div><\/td>[\s\S]*?<td class="tn-r">120<\/td>/);
+    expect(html).toMatch(/Kampfrichterkurs<\/div><\/td>[\s\S]*?<td class="tn-r tn-nowrap">120 Schuss<\/td>/);
+    // Datum mit ausgeschriebenem Wochentag darunter; Schuss und Ergebnis in einer Spalte
+    expect(html).toContain('<td class="tn-nowrap">10.01.2026<div class="tn-sub">Samstag</div></td>');
+    expect(html).toContain('<th class="tn-r">Schuss / Ergebnis</th>');
+    expect(html).toContain('<td class="tn-r tn-nowrap">7 Schuss<div class="tn-sub">63 / 100</div></td>');
+    // DryFire (ohne Schuss): leer; Siegerehrung: Ergebnis mit Platz darunter
+    expect(html).toMatch(/Ziehen<\/div><\/td>[\s\S]*?<td class="tn-r tn-nowrap"><\/td>/);
+    expect(html).toContain('<td class="tn-r tn-nowrap">1124<div class="tn-sub">Platz 2 von 30</div></td>');
     // Laufende Nummer nur für gezählte Termine
     expect([...html.matchAll(/<td class="tn-r">(\d+|–)<\/td>\s*<td class="tn-nowrap">/g)].map(m => m[1])).toEqual(['1', '2', '3', '–', '–']);
   });
@@ -204,6 +211,21 @@ describe('Inhalt', () => {
       .toEqual(['1', '1*', '2', '3', '3*', '4', '5', '–', '6']);
   });
 
+  it('ohne Treffer: weder 0 Schuss noch „0 / 500“', () => {
+    const sessions = [
+      ses('2026-04-01', { rounds: [] }),
+      ses('2026-04-02', { sessionType: 'course', competitionName: 'Kurs', shotCount: '' }),
+      ses('2026-04-03', { sessionType: 'competition', competitionName: 'IPSC-Cup', scoringMode: 'ipsc', rounds: [], manualHitFactor: '5,1234' })
+    ];
+    const data = buildRecordData(sessions, { from: '2026-04-01', to: '2026-04-30' });
+    expect(data.rows[0]).toMatchObject({ shots: 0, result: '' });
+    expect(data.rows[2].result).toBe('HF 5,1234'); // Hit Factor von Hand bleibt
+    const html = buildRecordHtml(data, { showResults: true, showSignatureColumn: false }, {});
+    const list = html.slice(html.indexOf('<table class="tn-list">'));
+    expect(list).not.toMatch(/>0 Schuss|0 \/ \d/);
+    expect([...html.matchAll(/<td class="tn-r tn-nowrap">(.*?)<\/td>/g)].map(m => m[1])).toEqual(['', '', 'HF 5,1234']);
+  });
+
   it('Waffenart', () => {
     expect(weaponCategory('pistol')).toBe('Kurzwaffe');
     expect(weaponCategory('ar')).toBe('Langwaffe');
@@ -235,6 +257,8 @@ describe('Dokument', () => {
   it('ohne Ergebnisse und Unterschriften', () => {
     const html = buildRecordHtml(data, { showResults: false, showSignatureColumn: false, showShooterDeclaration: false, showClubConfirmation: false }, { shooter, clubs });
     expect(html).not.toContain('63 / 100');
+    expect(html).toContain('<th class="tn-r">Schuss</th>');
+    expect(html).toContain('<td class="tn-r tn-nowrap">7 Schuss</td>');
     expect(html).not.toContain('Bestätigung Standaufsicht');
     expect(html).not.toContain('Erklärung des Schützen');
     expect(html).not.toContain('tn-confirms');
