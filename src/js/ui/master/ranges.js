@@ -8,7 +8,7 @@ import { openConfirm, showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
-import { contactLink, createMasterRow, emptyHint, persist, setError } from './common.js';
+import { contactLink, createMasterRow, emptyHint, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
 
 // Textfelder des Formulars (Land, Distanzen und Öffnungszeiten werden eigens behandelt)
 const RANGE_FIELDS = {
@@ -137,6 +137,7 @@ function rangeDetails(r) {
 export function renderRangeList() {
   const wrap = byId('rangeList');
   wrap.innerHTML = '';
+  setMasterSummary('masterRanges', String(store.customRanges.length));
   if (!store.customRanges.length) {
     wrap.appendChild(emptyHint('Noch keine Schießstände. Über „+ Neuer Stand“ anlegen – in der Aktivität wählst du ihn dann nur noch aus.'));
     return;
@@ -170,6 +171,7 @@ export function openRangeForm(id = null) {
   });
   setError('rangeFormError', '');
   const form = byId('rangeForm');
+  expandMasterSection('masterRanges');
   form.classList.remove('hidden');
   form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   byId('rangeFormName').focus({ preventScroll: true });

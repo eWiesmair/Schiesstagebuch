@@ -9,7 +9,7 @@ import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { markDirty } from './draft.js';
 import { renderDatalists } from './editor.js';
-import { createMasterRow, groupHeading } from './master/common.js';
+import { createMasterRow, expandMasterSection, groupHeading, setMasterSummary } from './master/common.js';
 import { renderCanvasMetaSummary } from './preview.js';
 
 /* ---------- Munitions-Datensätze: Auswahl, Kaliber-Filter, Formular ---------- */
@@ -210,6 +210,7 @@ export function openAmmoForm(editId = null) {
   setAmmoFormError('');
   updateAmmoFormPreview();
 
+  expandMasterSection('masterAmmo');
   const form = byId('ammoForm');
   form.classList.remove('hidden');
   form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -283,6 +284,7 @@ export function confirmRemoveAmmo(id) {
 export function renderAmmoList() {
   const wrap = byId('ammoList');
   wrap.innerHTML = '';
+  setMasterSummary('masterAmmo', String(store.customAmmo.length));
   const sorted = getSortedAmmo();
   if (!sorted.length) {
     const p = document.createElement('p');

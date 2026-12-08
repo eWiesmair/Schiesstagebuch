@@ -110,3 +110,37 @@ test('Setup: Sprung zu den Stammdaten', async ({ page }) => {
   await visible(page, 'viewMaster');
   await visible(page, 'masterRanges');
 });
+
+test('Stammdaten: Bereiche sind zugeklappt und lassen sich auf- und zuklappen', async ({ page }) => {
+  await openMaster(page);
+  const sections = ['masterWeapons', 'masterAmmo', 'masterProfiles', 'masterShooter', 'masterClubs', 'masterRanges'];
+  for (const id of sections) {
+    await expect(page.locator(`#${id} .master-toggle`)).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator(`#${id}Body`)).toBeHidden();
+  }
+  await expect(page.locator('#masterWeapons .master-summary')).toHaveText('0');
+  await expect(page.locator('#masterShooter .master-summary')).toHaveText('leer');
+
+  // Kopf antippen klappt auf und wieder zu
+  await page.click('#masterRanges .master-toggle');
+  await expect(page.locator('#masterRanges .master-toggle')).toHaveAttribute('aria-expanded', 'true');
+  await visible(page, 'rangeList');
+  await page.click('#masterRanges .master-toggle');
+  await expect(page.locator('#masterRangesBody')).toBeHidden();
+
+  // „+ Neu“ klappt den Bereich automatisch auf; Anzahl im Kopf folgt
+  await page.click('#btnNewWeapon');
+  await visible(page, 'weaponForm');
+  await page.fill('#weaponFormName', 'Klapppistole');
+  await page.click('#btnWeaponFormSave');
+  await expect(page.locator('#masterWeapons .master-summary')).toHaveText('1');
+  await expect(page.locator('#masterAmmoBody')).toBeHidden();
+
+  // Sprung aus der Aktivität öffnet den passenden Bereich
+  await page.click('#btnHeaderHome');
+  await page.click('#homeTileEditor');
+  await page.click('#tabBtnSetup');
+  await page.click('[data-goto-master="ranges"]');
+  await visible(page, 'viewMaster');
+  await visible(page, 'masterRangesBody');
+});
