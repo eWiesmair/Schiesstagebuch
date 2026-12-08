@@ -1,4 +1,4 @@
-// Stammdaten: Wertungsmodi (Ringe/Punkte, IPSC Minor/Major, Zielscheiben-Icon).
+// Stammdaten: Wertungsmodi (Ringe/Punkte, IPSC Minor/Major, Fallscheiben, Zielscheiben-Icon).
 import {
   applyProfileToState, describeProfile, findProfileForState, sanitizeScoringProfile
 } from '../../core/masterdata.js';
@@ -10,7 +10,9 @@ import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
 import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, createMasterRow, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
 
-let profileFormMode = 'rings';   // 'rings' | 'ipsc-minor' | 'ipsc-major'
+let profileFormMode = 'rings';   // 'rings' | 'ipsc-minor' | 'ipsc-major' | 'plates'
+// Zielscheiben-Icon, das zur Wertung gehört (beim Wechsel der Wertung mitgewählt)
+const modeTarget = (mode) => (mode === 'plates' ? 'plate' : (mode === 'rings' ? 'target' : 'ipsc'));
 let profileFormTarget = 'target';
 let profileFormFace = DEFAULT_TARGET_FACE; // Art der Zielscheibe (nur bei "Zielscheibe")
 
@@ -48,7 +50,7 @@ export function renderProfileList() {
 export function openProfileForm(id = null) {
   const p = id ? store.scoringProfiles.find(x => x.id === id) : null;
   store.profileEditId = p ? p.id : null;
-  profileFormMode = p ? (p.mode === 'ipsc' ? `ipsc-${p.ipscFactor}` : 'rings') : 'rings';
+  profileFormMode = p ? (p.mode === 'ipsc' ? `ipsc-${p.ipscFactor}` : p.mode) : 'rings';
   profileFormTarget = p ? p.targetType : 'target';
   profileFormFace = (p && p.targetFace) || DEFAULT_TARGET_FACE;
   byId('profileFormTitle').textContent = p ? 'Wertungsmodus bearbeiten' : 'Neuer Wertungsmodus';
@@ -69,16 +71,16 @@ export function closeProfileForm() {
 
 export async function saveProfileForm() {
   const existing = store.profileEditId ? store.scoringProfiles.find(p => p.id === store.profileEditId) : null;
-  const isIpsc = profileFormMode !== 'rings';
+  const isIpsc = profileFormMode.startsWith('ipsc');
   const rec = sanitizeScoringProfile({
     id: existing ? existing.id : undefined,
     name: byId('profileFormName').value,
-    mode: isIpsc ? 'ipsc' : 'rings',
+    mode: isIpsc ? 'ipsc' : profileFormMode,
     ipscFactor: profileFormMode === 'ipsc-major' ? 'major' : 'minor',
     targetType: profileFormTarget,
     targetFace: profileFormFace,
     sortRoundHitsDesc: byId('profileFormSort').checked,
-    showXCount: !isIpsc && byId('profileFormShowX').checked
+    showXCount: profileFormMode === 'rings' && byId('profileFormShowX').checked
   });
   if (!rec) return setError('profileFormError', 'Bitte einen Namen angeben.');
   if (store.scoringProfiles.some(p => p.id !== rec.id && p.name.toLowerCase() === rec.name.toLowerCase())) {
@@ -117,11 +119,12 @@ export function bindProfileEvents() {
   byId('btnProfileFormCancel').addEventListener('click', closeProfileForm);
   byId('btnProfileFormSave').addEventListener('click', saveProfileForm);
   document.querySelectorAll('.profile-mode-btn').forEach(btn => btn.addEventListener('click', () => {
-    const wasIpsc = profileFormMode !== 'rings';
+    // Icon folgt der Wertung, solange es das zur bisherigen Wertung passende war
+    const before = modeTarget(profileFormMode);
     profileFormMode = btn.dataset.profileMode;
-    const isIpsc = profileFormMode !== 'rings';
-    if (isIpsc && !wasIpsc && profileFormTarget === 'target') profileFormTarget = 'ipsc';
-    if (!isIpsc && wasIpsc && profileFormTarget === 'ipsc') profileFormTarget = 'target';
+    if (profileFormTarget === before) profileFormTarget = modeTarget(profileFormMode);
+    // Fallscheiben: Reihenfolge der Scheiben standardmäßig behalten (nicht sortieren)
+    if (profileFormMode === 'plates' && before !== 'plate') byId('profileFormSort').checked = false;
     renderProfileFormButtons();
   }));
   document.querySelectorAll('.profile-target-btn').forEach(btn => btn.addEventListener('click', () => {

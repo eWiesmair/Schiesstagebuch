@@ -169,7 +169,7 @@ describe('Wertungsmodi', () => {
   it('wird mit der Aktivität gespeichert und ins Backup übernommen', () => {
     expect(cloneSessionToEditor({ scoringProfileId: 'sp_x' }).scoringProfileId).toBe('sp_x');
     const backup = buildBackupObject({ customWeapons: [], customAmmo: [], scoringProfiles: DEFAULT_SCORING_PROFILES, sessions: [] });
-    expect(backup.scoringProfiles).toHaveLength(2);
+    expect(backup.scoringProfiles).toHaveLength(DEFAULT_SCORING_PROFILES.length);
   });
 });
 

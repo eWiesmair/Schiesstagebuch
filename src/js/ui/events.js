@@ -279,7 +279,11 @@ export function bindEvents() {
     if (e.key === 'ArrowUp') { e.preventDefault(); selectSlot(store.activeRound - 1, store.activeShot, true); return; }
 
     const k = e.key.toUpperCase();
-    if (store.state.scoringMode === 'ipsc') {
+    if (store.state.scoringMode === 'plates') {
+      // Fallscheiben: S/T/1 = getroffen, M/F/0 = Fehler
+      const token = { S: 'S', T: 'S', 1: 'S', M: 'M', F: 'M', 0: 'M' }[k];
+      if (token) { e.preventDefault(); handleHitInput(token); }
+    } else if (store.state.scoringMode === 'ipsc') {
       const token = k === 'N' ? 'N/A' : k;
       if (getKeypadTokens().includes(token)) { e.preventDefault(); handleHitInput(token); }
     } else {

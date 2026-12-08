@@ -165,7 +165,7 @@ export function buildCsv(sessions) {
       ...scoreCols,
       ed.ammo, ed.location,
       ...(type.shooting
-        ? [ed.roundsCount, ed.shotsPerRound, ipsc ? ed.steelTargets : '', ipsc ? '' : getRingMax(ed)]
+        ? [ed.roundsCount, ed.shotsPerRound, ipsc ? ed.steelTargets : '', ed.scoringMode === 'rings' ? getRingMax(ed) : '']
         : ['', '', '', '']),
       getCompetitionName(ed), type.placement ? ed.placement : '', type.placement ? ed.participants : '',
       hasCompetitionReport(ed) ? ed.competitionReport : '',

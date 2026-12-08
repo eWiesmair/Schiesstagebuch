@@ -162,7 +162,7 @@ export function renderTrendChart(allItems, sameMode) {
     return;
   }
   if (!sameMode && !comparableAcrossModes) {
-    container.innerHTML = '<div class="py-10 text-center text-xs text-slate-400">Bitte wähle oben einen Wertungsmodus (Ringe oder IPSC) oder die Kennzahl „Leistung %“.</div>';
+    container.innerHTML = '<div class="py-10 text-center text-xs text-slate-400">Bitte wähle oben einen Wertungsmodus (Ringe, IPSC oder Fallscheiben) oder die Kennzahl „Leistung %“.</div>';
     return;
   }
 

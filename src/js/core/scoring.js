@@ -1,10 +1,24 @@
 // Wertungsregeln: Höchstwert, gültige Eingaben, Farben, Einheiten und Beschriftungen.
 import {
   DEFAULT_IPSC_HITS_PER_PAPER, DEFAULT_IPSC_PAPER_TARGETS, DEFAULT_RING_MAX, DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND, IPSC_TILE_STYLES,
-  DEFAULT_TARGET_FACE, MAX_RING_MAX, MIN_RING_MAX, RING_TILE_STYLES, TARGET_FACE_IDS, TARGET_FACES
+  DEFAULT_TARGET_FACE, MAX_RING_MAX, MIN_RING_MAX, PLATE_HIT, PLATE_MISS, RING_TILE_STYLES, SCORING_MODES, TARGET_FACE_IDS, TARGET_FACES
 } from './constants.js';
 
 export { getSessionType, getSessionTypeLabel } from './sessionType.js';
+
+// Wertungsart: 'rings' (auch Standard für Unbekanntes), 'ipsc' oder 'plates' (Fallscheiben)
+export function normalizeScoringMode(mode) {
+  return SCORING_MODES.includes(mode) ? mode : 'rings';
+}
+
+export function isPlates(state) {
+  return Boolean(state) && state.scoringMode === 'plates';
+}
+
+// Treffer/Fehler je Feld (IPSC und Fallscheiben) statt Ringwerten
+export function isRingMode(state) {
+  return normalizeScoringMode(state && state.scoringMode) === 'rings';
+}
 
 export function clampInt(value, min, max, fallback) {
   const n = Number(value);
@@ -33,6 +47,9 @@ export function getRingMax(state) {
   return clampInt(state && state.ringMax, MIN_RING_MAX, MAX_RING_MAX, DEFAULT_RING_MAX);
 }
 
+// Tasten der Fallscheiben: S = getroffen (fällt), M = Fehler
+export const PLATE_TOKENS = [PLATE_HIT, PLATE_MISS];
+
 // Tasten des Tastenfelds im Ringmodus: X, Höchstwert … 0
 export function getRingTokens(ringMax) {
   const tokens = ['X'];
@@ -53,6 +70,7 @@ function ringStyleKey(value, ringMax) {
 export function getTileStyle(token, mode, ringMax = DEFAULT_RING_MAX) {
   if (!token) return null;
   if (mode === 'ipsc') return IPSC_TILE_STYLES[token] || null;
+  if (mode === 'plates') return PLATE_TOKENS.includes(token) ? IPSC_TILE_STYLES[token] : null;
   if (token === 'X') return RING_TILE_STYLES.X;
   if (!/^\d+$/.test(token)) return null;
   const value = Number(token);
@@ -61,11 +79,14 @@ export function getTileStyle(token, mode, ringMax = DEFAULT_RING_MAX) {
 }
 
 export function isRingsCountedAsRings(state) {
-  return state.scoringMode !== 'ipsc' && getRingMax(state) === 10;
+  return isRingMode(state) && getRingMax(state) === 10;
 }
 
-// Einheit für Anzeige und Grafik ("Ringe" nur bei klassischer 10er-Wertung, sonst "Punkte")
+// Einheit für Anzeige und Grafik ("Ringe" nur bei klassischer 10er-Wertung, Fallscheiben "Treffer", sonst "Punkte")
 export function getScoreUnit(state) {
+  if (isPlates(state)) {
+    return { short: 'Treffer', long: 'Treffer', canvasShort: 'TREFFER', canvasLong: 'TREFFER', canvasTotal: 'GESAMTTREFFER' };
+  }
   if (isRingsCountedAsRings(state)) {
     return { short: 'Ringe', long: 'Ringe', canvasShort: 'RINGE', canvasLong: 'RINGE', canvasTotal: 'GESAMTRINGE' };
   }
@@ -122,12 +143,14 @@ export function describeFormatLong(state) {
     return [paper, steel].filter(Boolean).join(' + ');
   }
   const n = getRoundsCount(state);
+  if (isPlates(state)) return `${plural(n, 'Runde', 'Runden')} × ${plural(getShotsPerRound(state), 'Fallscheibe', 'Fallscheiben')}`;
   return `${plural(n, 'Runde', 'Runden')} × ${getShotsPerRound(state)} Schuss`;
 }
 
-// "Ringe 0–10", "Punkte 0–11", "IPSC Minor"
+// "Ringe 0–10", "Punkte 0–11", "IPSC Minor", "Fallscheiben"
 export function describeScoring(state) {
   if (state.scoringMode === 'ipsc') return `IPSC ${state.ipscFactor === 'major' ? 'Major' : 'Minor'}`;
+  if (isPlates(state)) return 'Fallscheiben';
   return `${getScoreUnit(state).long} 0–${getRingMax(state)}`;
 }
 

@@ -152,7 +152,7 @@ export function selectScoringProfileById(id) {
     markDirty();
     renderAllEditorUI();
   };
-  // Wechsel zwischen Ringen und IPSC: Treffer passen nicht mehr zusammen
+  // Wechsel zwischen Ringen, IPSC und Fallscheiben: Treffer passen nicht mehr zusammen
   const modeChanges = profile.mode !== store.state.scoringMode;
   const hits = countHits(store.state.rounds);
   // Andere Zielscheibe mit kleinerem Höchstwert (z. B. Luftpistole 11 -> Präzision 10)
@@ -161,7 +161,7 @@ export function selectScoringProfileById(id) {
     renderSetupUI(); // Auswahl bis zur Bestätigung zurücksetzen
     openConfirm(
       'Wertungsart wechseln?',
-      `„${profile.name}“ nutzt ${profile.mode === 'ipsc' ? 'IPSC (Ziele)' : 'Ringe/Punkte (Runden)'}. Die ${hits} eingetragenen Treffer werden dabei geleert.`,
+      `„${profile.name}“ nutzt ${{ ipsc: 'IPSC (Ziele)', plates: 'Fallscheiben (Treffer/Fehler)' }[profile.mode] || 'Ringe/Punkte (Runden)'}. Die ${hits} eingetragenen Treffer werden dabei geleert.`,
       apply
     );
   } else if (!modeChanges && lost > 0) {

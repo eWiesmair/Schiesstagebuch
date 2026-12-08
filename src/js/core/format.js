@@ -5,6 +5,11 @@ export function formatGermanDecimal(num) {
   return Number(num || 0).toFixed(1).replace('.', ',');
 }
 
+// Prozent ganzzahlig gerundet ("85 %"), z. B. Trefferquote der Fallscheiben
+export function formatPercent(value) {
+  return `${Math.round(Number(value) || 0)} %`;
+}
+
 // Hit Factor mit 4 Nachkommastellen ("3,4567"), Zeit mit 2 ("18,53")
 export function formatHitFactor(value) {
   return value === null || value === undefined || !Number.isFinite(Number(value)) ? '–' : Number(value).toFixed(4).replace('.', ',');

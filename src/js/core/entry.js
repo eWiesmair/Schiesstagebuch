@@ -1,6 +1,6 @@
 // Gespeicherter Eintrag: Kurzfassung für die Tagebuch-Liste und Eckdaten für die Ansicht (reine Funktionen).
 import { formatAwardResult, formatPlacement, getCompetitionName, getPlacementParts, isCompetition } from './competition.js';
-import { formatGermanDecimal, formatHitFactor, formatSeconds, formatShortDate } from './format.js';
+import { formatGermanDecimal, formatHitFactor, formatPercent, formatSeconds, formatShortDate } from './format.js';
 import { findProfileForState } from './masterdata.js';
 import { getShotsFired, getWeaponLabel } from './model.js';
 import { describeFormatLong, describeScoring, getSessionTypeLabel, getXLabel } from './scoring.js';
@@ -46,6 +46,8 @@ export function summarizeEntry(entry, profiles = []) {
 function summarizeResult(entry, type, ipsc) {
   if (!type.shooting) return { result: formatAwardResult(entry) || shotCountText(entry, type), extra: '' };
   const st = computeStatistics(entry);
+  // Fallscheiben: Trefferquote statt Ø je Schuss
+  if (entry.scoringMode === 'plates') return { result: `${st.totalScore} / ${st.maxTotal}`, extra: st.totalShots ? formatPercent(st.performancePct) : '' };
   if (!ipsc) return { result: `${st.totalScore} / ${st.maxTotal}`, extra: `Ø ${formatGermanDecimal(st.avgPerShotExact)}` };
   // IPSC-Bewerb nur mit Hit Factor von Hand (ohne Treffer): keine Punkte
   return { result: `HF ${formatHitFactor(st.hitFactor)}`, extra: onlyManualHf(st) ? '' : `${st.totalScore} Pkt.` };
@@ -88,6 +90,14 @@ function describeResultRows(entry, type, ipsc) {
       ['Strafen', st.penalties ? `${st.misses} M • ${st.noShoots} NS • ${st.procedurals} VF` : ''],
       ['Zeit', st.time ? `${formatSeconds(st.time)} s` : ''],
       ['Hit Factor', st.hitFactorManual ? `${formatHitFactor(st.hitFactor)} (von Hand)` : formatHitFactor(st.hitFactor)]
+    ];
+  }
+  if (entry.scoringMode === 'plates') {
+    return [
+      ['Ergebnis', `${st.totalScore} / ${st.maxTotal} Treffer`],
+      ['Fehler', st.totalShots ? String(st.misses) : ''],
+      ['Trefferquote', st.totalShots ? formatPercent(st.performancePct) : ''],
+      ['Ø je Runde', st.activeRoundsCount ? formatGermanDecimal(st.avgPerSeriesExact) : '']
     ];
   }
   return [

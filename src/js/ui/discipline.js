@@ -5,7 +5,7 @@ import {
 import { awardResultUnit, COMPETITION_REPORT_MAX, normalizeAwardResult, normalizePlacementNumber } from '../core/competition.js';
 import { countHitsOutside, getTargetPlan, normalizeRounds, normalizeShotCount, reshapeIpscRows, resolveFormat } from '../core/model.js';
 import {
-  clampInt, describeFormatLong, getRingMax, getRoundsCount, getSessionType, getShotsPerRound
+  clampInt, describeFormatLong, getRingMax, getRoundsCount, getSessionType, getShotsPerRound, isPlates
 } from '../core/scoring.js';
 import { normalizeSessionType } from '../core/sessionType.js';
 import { store } from '../store.js';
@@ -208,6 +208,7 @@ export function renderDisciplineUI() {
   const shots = getShotsPerRound(st);
   const ringMax = getRingMax(st);
   const isIpsc = st.scoringMode === 'ipsc';
+  const plates = isPlates(st);
 
   ensureSessionTypeButtons();
   document.querySelectorAll('.session-type-btn, #sessionTypeButtons > button').forEach(btn => {
@@ -262,10 +263,15 @@ export function renderDisciplineUI() {
   byId('formatBlock').classList.toggle('hidden', !cfg.shooting);
 
   const slots = getTargetPlan(st).reduce((acc, row) => acc + row.slots, 0);
-  byId('formatSummary').textContent = `${describeFormatLong(st)} = ${slots} ${isIpsc ? 'Treffer' : 'Schuss'}`;
+  byId('formatSummary').textContent = `${describeFormatLong(st)} = ${slots} ${isIpsc ? 'Treffer' : (plates ? 'Scheiben' : 'Schuss')}`;
 
   // Ringe/Punkte: Runden | Schuss/Runde | Höchstwert – IPSC: Papierziele | Treffer/Papier | Stahlziele
+  // Fallscheiben: Runden | Scheiben/Runde (ohne Höchstwert)
   byId('formatGrid').classList.toggle('hidden', isIpsc);
+  byId('formatGrid').classList.toggle('grid-cols-3', !plates);
+  byId('formatGrid').classList.toggle('grid-cols-2', plates);
+  byId('ringMaxWrap').classList.toggle('hidden', plates);
+  byId('shotsPerRoundLabel').textContent = plates ? 'Scheiben / Runde' : 'Schuss / Runde';
   byId('ipscFormatGrid').classList.toggle('hidden', !isIpsc);
   setInputValue('inputRoundsCount', rounds);
   setInputValue('inputShotsPerRound', shots);
@@ -275,7 +281,9 @@ export function renderDisciplineUI() {
   setInputValue('inputSteelTargets', st.steelTargets);
   byId('formatHint').textContent = isIpsc
     ? 'Papierziele: A / C / D / M, N/A = Treffer nicht gewertet (z. B. nur 1 Treffer gefordert). Stahlziele (Popper, Platten): S = fällt (5 Pkt.), M = Fehler.'
-    : 'Je 1–20. Höchstwert = bester Wert je Schuss (z. B. 10 oder 11); 0 = Fehlschuss, X zählt wie der Höchstwert.';
+    : plates
+      ? 'Je 1–20. Je Fallscheibe ein Feld: S = getroffen (fällt, 1 Treffer), M = Fehler (0).'
+      : 'Je 1–20. Höchstwert = bester Wert je Schuss (z. B. 10 oder 11); 0 = Fehlschuss, X zählt wie der Höchstwert.';
 
   // Distanz nur bei Ring-/Punktewertung
   byId('distanceWrap').classList.toggle('hidden', isIpsc || !cfg.shooting);

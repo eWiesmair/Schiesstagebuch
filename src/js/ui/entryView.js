@@ -100,6 +100,7 @@ function renderRounds(state) {
     wrap.appendChild(line);
   });
   const unit = state.scoringMode === 'ipsc' ? 'Ziele' : 'Runden';
+  const slotName = { ipsc: 'Treffer', plates: 'Scheiben' }[state.scoringMode] || 'Schuss';
   const hidden = rounds.length - shown.length;
   if (!shown.length) {
     const p = document.createElement('p');
@@ -108,7 +109,7 @@ function renderRounds(state) {
     wrap.appendChild(p);
   }
   byId('entryRoundsSummary').textContent = [
-    `${stats.totalShots} ${state.scoringMode === 'ipsc' ? 'Treffer' : 'Schuss'} gewertet`,
+    `${stats.totalShots} ${slotName} gewertet`,
     hidden && shown.length ? `${hidden} leere ${unit} ausgeblendet` : ''
   ].filter(Boolean).join(' • ');
 }

@@ -147,8 +147,35 @@ export function drawTargetWatermark(c, targetState) {
     c.fillText('A', 155, 210);
     c.fillText('C', 225, 210);
     c.fillText('D', 280, 210);
+
+  } else if (targetState.targetType === 'plate') {
+    drawPlateShape(c, cx, cy - 20, 120, {
+      alpha: 0.18, fill: '#8C8272', stroke: 'rgba(240, 244, 250, 0.55)', lineWidth: 3, ring: 'rgba(15, 17, 20, 0.6)'
+    });
   }
 
+  c.restore();
+}
+
+// Fallscheibe: runde Stahlplatte auf Steher mit Fuß; r = Radius der Platte
+function drawPlateShape(c, cx, cy, r, { alpha = 1, fill, stroke, lineWidth, ring }) {
+  c.save();
+  c.globalAlpha = alpha;
+  c.fillStyle = fill;
+  c.strokeStyle = stroke;
+  c.lineWidth = lineWidth;
+  c.lineJoin = 'round';
+  const stemW = r * 0.24, stemTop = cy + r * 0.9, stemBottom = cy + r * 1.75;
+  const baseW = r * 1.3, baseH = r * 0.2;
+  c.beginPath();
+  c.rect(cx - stemW / 2, stemTop, stemW, stemBottom - stemTop);
+  c.rect(cx - baseW / 2, stemBottom, baseW, baseH);
+  c.fill(); c.stroke();
+  c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2);
+  c.fill(); c.stroke();
+  c.strokeStyle = ring;
+  c.lineWidth = lineWidth * 0.8;
+  c.beginPath(); c.arc(cx, cy, r * 0.62, 0, Math.PI * 2); c.stroke();
   c.restore();
 }
 
@@ -347,6 +374,8 @@ export function drawTargetIcon(c, cx, cy, r, targetType, targetFace = 'precision
     c.strokeRect(w * 0.34, h * 0.34, w * 0.32, h * 0.40);
     c.setLineDash([]);
     c.restore();
+  } else if (targetType === 'plate') {
+    drawPlateShape(c, cx, cy - r * 0.32, r * 0.58, { fill: '#C2A478', stroke: '#2B2825', lineWidth: 2.4, ring: 'rgba(43, 40, 37, 0.75)' });
   }
 
   c.restore();
