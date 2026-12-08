@@ -10,8 +10,9 @@ Online über GitHub Pages: <https://ewiesmair.github.io/Schiesstagebuch/>
 **Am Handy als App (offline):** Seite einmal online öffnen, dann iPhone: *Teilen → Zum Home-Bildschirm*,
 Android: *Chrome-Menü → App installieren*. Danach startet sie vom Home-Bildschirm auch ohne Internet.
 
-Oder lokal: `Schiesstagebuch.html` im Browser öffnen – keine Installation, kein Server und **keine
-Internetverbindung** nötig. Die Datei kann z. B. aufs Handy kopiert und dort direkt geöffnet werden.
+Oder als einzelne Datei: <https://ewiesmair.github.io/Schiesstagebuch/Schiesstagebuch.html> öffnen und im Browser
+speichern (*Seite speichern unter*). Die gespeicherte Datei läuft ohne Installation, Server und **Internetverbindung**,
+z. B. direkt vom Handy-Speicher. Für die installierte App ist sie **nicht** nötig.
 Alle Daten bleiben lokal im Browser (IndexedDB). Über **Daten → JSON-Backup** lassen sie sich
 sichern und auf ein anderes Gerät übertragen.
 
@@ -67,24 +68,25 @@ Internetverbindung immer frisch geladen, Updates sind also nach einmal Neuladen 
 
 ## Entwicklung
 
-Der Quellcode liegt aufgeteilt in `src/`; `Schiesstagebuch.html` wird daraus **erzeugt** und nicht
-direkt bearbeitet.
+Der Quellcode liegt aufgeteilt in `src/`; die Webseite wird daraus nach `dist/` **gebaut** (nicht im Repository).
+Nach dem Merge in `main` baut GitHub Actions die Seite, testet sie und veröffentlicht `dist/` auf GitHub Pages
+(Einstellung: *Settings → Pages → Source: GitHub Actions*).
 
 ```bash
 npm install        # einmalig (Node.js 20+)
-npm run build      # src/ -> Schiesstagebuch.html (Single-File)
+npm run build      # src/ + public/ -> dist/ (Schiesstagebuch.html als Single-File, sw.js, Manifest, Icons)
 npm test           # Unit-Tests (Vitest)
 npm run lint       # ESLint
-npm run check      # prüft, ob Schiesstagebuch.html und sw.js zum Quellcode passen
-npm run test:e2e   # Oberflächentests (Playwright) gegen die gebaute Schiesstagebuch.html
+npm run test:e2e   # baut dist/ und startet die Oberflächentests (Playwright)
 ```
 
 Für die Oberflächentests einmalig den Browser installieren: `npx playwright install chromium`.
 Sie laufen als Desktop-Chrome und als Pixel 7 und prüfen u. a. Erfassen, Speichern, Tagebuch,
 PNG-Export (Speichern/Ansehen), Bewerbsbericht, Stammdaten, Analyse und JSON-/CSV-Export.
 
-Nach einer Änderung in `src/` immer `npm run build` ausführen und die neue `Schiesstagebuch.html`
-mit committen. Die GitHub Action (`.github/workflows/ci.yml`) führt Lint, Unit-Tests, `check` und die Oberflächentests aus.
+Lokal ansehen: `npm run build`, dann `dist/Schiesstagebuch.html` im Browser öffnen. Die GitHub Action
+(`.github/workflows/ci.yml`) führt bei jedem PR Lint, Unit-Tests und Oberflächentests aus; auf `main` zusätzlich
+die Veröffentlichung.
 
 ### Struktur
 
@@ -119,9 +121,9 @@ src/
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Daten
       master.js       Stammdaten-Ansicht (Einstieg)
       master/         common (Listenzeile, Speichern), weapons, ranges, profiles; Munition in ui/ammo.js
-scripts/build.mjs     bündelt alles in eine Datei (esbuild + Tailwind CLI + Base64-Schriften) und erzeugt sw.js
+scripts/build.mjs     baut dist/: bündelt die App in eine Datei (esbuild + Tailwind CLI + Base64-Schriften), sw.js, public/
 src/sw.template.js    Offline-Cache für die GitHub-Seite (Version = Prüfsumme der App)
-manifest.webmanifest, icons/   App-Installation (nur Webseite)
+public/               unverändert veröffentlicht: index.html (Weiterleitung), manifest.webmanifest, icons/
 tests/                Unit-Tests (Vitest, nur core/)
 e2e/                  Oberflächentests (Playwright)
 ```

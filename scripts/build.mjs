@@ -1,9 +1,10 @@
-// Baut aus src/ die eigenständige Datei Schiesstagebuch.html.
-// Alles (JavaScript, CSS, Schriften) wird eingebettet, damit die App ohne
-// Internetverbindung funktioniert – z. B. direkt vom Handy-Speicher geöffnet.
+// Baut die komplette Webseite nach dist/ (wird von GitHub Actions auf GitHub Pages veröffentlicht):
+//   dist/Schiesstagebuch.html  eigenständige App – JavaScript, CSS und Schriften eingebettet,
+//                              funktioniert ohne Internet, auch direkt als Datei geöffnet
+//   dist/sw.js                 Offline-Cache für die installierte App
+//   dist/…                     unveränderte Dateien aus public/ (Weiterleitung, Manifest, Icons)
 //
-//   npm run build   -> Schiesstagebuch.html neu schreiben
-//   npm run check   -> nur prüfen, ob Schiesstagebuch.html aktuell ist (für CI)
+//   npm run build
 
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -14,8 +15,7 @@ import * as esbuild from 'esbuild';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const r = (...p) => path.join(root, ...p);
-const OUTPUT = r('Schiesstagebuch.html');
-const SW_OUTPUT = r('sw.js');
+const DIST = r('dist');
 
 const FONTS = [
   { family: 'Inter', pkg: 'inter', file: 'inter', weights: [400, 500, 600, 700] },
@@ -88,22 +88,19 @@ export function buildServiceWorker(version) {
   return fs.readFileSync(r('src', 'sw.template.js'), 'utf8').replace('__VERSION__', version);
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isMain) {
+// Baut App und Offline-Cache im Speicher (ohne Dateien zu schreiben; auch für Tests)
+export async function buildAll() {
   const raw = await buildHtml();
   const version = buildVersion(raw);
-  const html = raw.replace('__BUILD_VERSION__', version);
-  const sw = buildServiceWorker(version);
-  const outputs = [[OUTPUT, html, 'Schiesstagebuch.html'], [SW_OUTPUT, sw, 'sw.js']];
-  if (process.argv.includes('--check')) {
-    const stale = outputs.filter(([file, content]) => !fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== content);
-    if (stale.length) {
-      console.error(`${stale.map(o => o[2]).join(', ')} nicht aktuell. Bitte "npm run build" ausführen und committen.`);
-      process.exit(1);
-    }
-    console.log('Schiesstagebuch.html und sw.js sind aktuell.');
-  } else {
-    outputs.forEach(([file, content]) => fs.writeFileSync(file, content));
-    console.log(`Schiesstagebuch.html geschrieben (${(Buffer.byteLength(html) / 1024).toFixed(0)} KB), sw.js aktualisiert.`);
-  }
+  return { version, html: raw.replace('__BUILD_VERSION__', version), sw: buildServiceWorker(version) };
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const { version, html, sw } = await buildAll();
+  fs.rmSync(DIST, { recursive: true, force: true });
+  fs.cpSync(r('public'), DIST, { recursive: true });
+  fs.writeFileSync(path.join(DIST, 'Schiesstagebuch.html'), html);
+  fs.writeFileSync(path.join(DIST, 'sw.js'), sw);
+  console.log(`dist/ gebaut: Schiesstagebuch.html (${(Buffer.byteLength(html) / 1024).toFixed(0)} KB), sw.js, Version ${version}.`);
 }
