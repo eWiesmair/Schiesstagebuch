@@ -9,7 +9,10 @@ import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } f
 import { applyFormat, applyIpscFormat, applyRingMax, setSessionType, updateCompetitionField } from './discipline.js';
 import { markDirty, saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI, renderSetupUI, renderTabsUI, selectRangeById, selectScoringProfileById, selectWeaponById, selectWeaponCaliber, switchView } from './editor.js';
-import { closePngModal, downloadPng, downloadReport, openPngModal, sharePng, shareReport } from './export.js';
+import {
+  closePngModal, downloadPng, downloadReport, downloadZoom, enableRepeatDownloads, openPngModal, openReportView,
+  sharePng, shareReport, shareZoom
+} from './export.js';
 import { getKeypadTokens, handleBackspace, setIpscTime, stepIpscPenalty, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
 import { renderLogbookView, toggleFilterPanel } from './logbook.js';
 import { canvas, renderCanvas } from './preview.js';
@@ -42,8 +45,9 @@ export function bindEvents() {
   document.getElementById('btnOpenZoom').addEventListener('click', openZoomModal);
   document.getElementById('btnCloseZoom').addEventListener('click', closeZoomModal);
   document.getElementById('zoomModal').addEventListener('click', (e) => { if (e.target.id === 'zoomModal') closeZoomModal(); });
-  document.getElementById('btnZoomDownload').addEventListener('click', downloadPng);
-  document.getElementById('btnZoomShare').addEventListener('click', sharePng);
+  document.getElementById('btnZoomDownload').addEventListener('click', downloadZoom);
+  document.getElementById('btnZoomShare').addEventListener('click', shareZoom);
+  enableRepeatDownloads();
   // PNG erstellen (Ergebnis-Grafik / Bewerbsbericht – teilen oder speichern)
   document.getElementById('btnCreatePng').addEventListener('click', openPngModal);
   document.getElementById('btnPngClose').addEventListener('click', closePngModal);
@@ -52,6 +56,8 @@ export function bindEvents() {
   document.getElementById('btnPngDownload').addEventListener('click', downloadPng);
   document.getElementById('btnReportShare').addEventListener('click', shareReport);
   document.getElementById('btnReportDownload').addEventListener('click', downloadReport);
+  document.getElementById('btnPngView').addEventListener('click', () => { closePngModal(); openZoomModal(); });
+  document.getElementById('btnReportView').addEventListener('click', openReportView);
 
   // Confirm Modal
   document.getElementById('btnConfirmCancel').addEventListener('click', () => {
