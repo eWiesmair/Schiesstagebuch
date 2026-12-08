@@ -128,10 +128,39 @@ async function saveFileSyncState() {
   }
 }
 
+// Absturzschutz: Manche Chrome-Versionen beenden die Seite beim Lesen einer gespeicherten
+// Verknüpfung. Steht die Markierung beim nächsten Start noch, ist das passiert → Verknüpfung
+// verwerfen (ohne sie zu lesen), statt bei jedem Start erneut abzustürzen.
+const RESTORE_GUARD_KEY = 'schiesstagebuch_fsHandleRestorePending';
+
+function setRestoreGuard(on) {
+  try {
+    if (on) localStorage.setItem(RESTORE_GUARD_KEY, '1');
+    else localStorage.removeItem(RESTORE_GUARD_KEY);
+  } catch { /* kein localStorage: ohne Schutz weiter */ }
+}
+
+function hasRestoreGuard() {
+  try {
+    return localStorage.getItem(RESTORE_GUARD_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 // Beim Start: gespeicherte Verknüpfung laden (ohne nachzufragen).
 export async function restoreLinkedBackupFile() {
   if (!isFileSyncSupported()) return;
+  if (hasRestoreGuard()) {
+    await dbSetMeta('backupFileHandle', null);
+    await dbSetMeta('backupFileSync', null);
+    setRestoreGuard(false);
+    showToast('Direkt-Sync: Verknüpfung konnte nicht geladen werden – bitte Backup-Datei neu verknüpfen.');
+    return;
+  }
+  setRestoreGuard(true);
   const handle = await dbGetMeta('backupFileHandle', null);
+  setRestoreGuard(false);
   if (!handle || typeof handle.createWritable !== 'function') return;
   store.backupFileHandle = handle;
   store.backupFileSync = (await dbGetMeta('backupFileSync', null)) || { at: null, error: null };

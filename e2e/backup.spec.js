@@ -147,6 +147,40 @@ test('Direkt-Sync: nach Neustart ohne Freigabe kein stilles Scheitern, „Zugrif
   expect((await readSyncedFile(page)).sessions).toHaveLength(1);
 });
 
+test('Direkt-Sync: Absturz beim Laden der Verknüpfung → beim nächsten Start verworfen', async ({ page }) => {
+  await stubSavePicker(page);
+  // Zustand nach einem Absturz: Verknüpfung gespeichert, Lade-Markierung noch gesetzt
+  await page.evaluate(async () => {
+    const dir = await navigator.storage.getDirectory();
+    const handle = await dir.getFileHandle('SchiessTagebuch_Datenbank.json', { create: true });
+    await new Promise((resolve, reject) => {
+      const req = indexedDB.open('SchiessTagebuchDB');
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => {
+        const tx = req.result.transaction('meta', 'readwrite');
+        tx.objectStore('meta').put({ key: 'backupFileHandle', value: handle });
+        tx.oncomplete = () => { req.result.close(); resolve(); };
+        tx.onerror = () => reject(tx.error);
+      };
+    });
+    localStorage.setItem('schiesstagebuch_fsHandleRestorePending', '1');
+  });
+  await page.reload();
+  await visible(page, 'viewHome');
+  await expect(page.locator('#toast')).toContainText('bitte Backup-Datei neu verknüpfen');
+  expect(await page.evaluate(() => localStorage.getItem('schiesstagebuch_fsHandleRestorePending'))).toBeNull();
+  const stored = await page.evaluate(() => new Promise((resolve) => {
+    const req = indexedDB.open('SchiessTagebuchDB');
+    req.onsuccess = () => {
+      const get = req.result.transaction('meta').objectStore('meta').get('backupFileHandle');
+      get.onsuccess = () => { resolve(get.result ? get.result.value : 'fehlt'); req.result.close(); };
+    };
+  }));
+  expect(stored).toBeNull();
+  await openBackup(page);
+  await expect(page.locator('#backupSync .master-summary')).toHaveText('Nicht verknüpft');
+});
+
 test('Direkt-Sync: Schreibfehler wird angezeigt statt verschwiegen', async ({ page }) => {
   await page.evaluate(() => {
     window.showSaveFilePicker = async () => ({
