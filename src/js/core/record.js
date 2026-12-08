@@ -275,12 +275,12 @@ function summaryBlock(data) {
   }).join('');
   const types = RECORD_TYPES.filter(x => x.counted && t.byType[x.id]);
   const shown = types.length ? types : RECORD_TYPES.filter(x => x.id === 'training');
+  const breakdown = shown.map(x => `<div><b>${t.byType[x.id]}</b>${x.label}</div>`).join('');
   return `<div class="tn-box"><h2>Zusammenfassung</h2>
     <div class="tn-kpis">
-      <div><b>${t.count}</b><span>Termine${t.ceremonies ? `<br>+ ${ceremonyText(t.ceremonies)}` : ''}</span></div>
-      <div><b>${shown.map(x => t.byType[x.id]).join(' / ')}</b><span>${shown.map(x => x.label).join(' / ')}</span></div>
-      <div><b>${t.activeMonths}/${t.months}</b><span>Monate aktiv</span></div>
-      <div><b>${t.shots.toLocaleString('de-AT')}</b><span>Schuss</span></div>
+      <div class="tn-kpi"><b>${t.count}</b><span>${t.count === 1 ? 'Termin' : 'Termine'}</span></div>
+      <div class="tn-kpi"><b>${t.shots.toLocaleString('de-AT')}</b><span>Schuss</span></div>
+      <div class="tn-types">${breakdown}</div>
     </div>
     ${months ? `<div class="tn-months" style="grid-template-columns: repeat(${data.months.length === 13 ? 13 : Math.min(12, data.months.length)}, 1fr)">${months}</div>` : ''}
   </div>`;
@@ -303,7 +303,7 @@ function listTable(data, opts) {
   let nr = 0;
   const body = data.rows.map(r => {
     const label = r.type === 'competition' || r.type === 'ceremony' ? `<b>${e(r.typeLabel)}</b>` : e(r.typeLabel);
-    const sub = [r.competitionName, r.counted ? '' : 'zählt nicht als Termin'].filter(Boolean).map(x => `<div class="tn-sub">${e(x)}</div>`).join('');
+    const sub = r.competitionName ? `<div class="tn-sub">${e(r.competitionName)}</div>` : '';
     return `<tr>
     <td class="tn-r">${r.counted ? ++nr : '–'}</td>
     <td class="tn-nowrap">${r.weekday} ${formatShortDate(r.date)}</td>
