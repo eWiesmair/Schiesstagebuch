@@ -1,7 +1,7 @@
 // Wertungsregeln: Höchstwert, gültige Eingaben, Farben, Einheiten und Beschriftungen.
 import {
   DEFAULT_IPSC_HITS_PER_PAPER, DEFAULT_IPSC_PAPER_TARGETS, DEFAULT_RING_MAX, DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND, IPSC_TILE_STYLES,
-  MAX_RING_MAX, MIN_RING_MAX, RING_TILE_STYLES
+  DEFAULT_TARGET_FACE, MAX_RING_MAX, MIN_RING_MAX, RING_TILE_STYLES, TARGET_FACE_IDS, TARGET_FACES
 } from './constants.js';
 
 export { getSessionType, getSessionTypeLabel } from './sessionType.js';
@@ -10,6 +10,23 @@ export function clampInt(value, min, max, fallback) {
   const n = Number(value);
   if (!Number.isFinite(n)) return fallback;
   return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+// Art der Zielscheibe: nur beim Icon "Zielscheibe" ('precision' | 'duel' | 'lp'), sonst ''
+export function normalizeTargetFace(targetType, face) {
+  if (targetType !== 'target') return '';
+  return TARGET_FACE_IDS.includes(face) ? face : DEFAULT_TARGET_FACE;
+}
+
+export function getTargetFace(state) {
+  const id = normalizeTargetFace(state && (state.targetType || 'target'), state && state.targetFace);
+  return id ? { id, ...TARGET_FACES[id] } : null;
+}
+
+// Bezeichnung des X-Treffers: Innenzehner bzw. bei der Luftpistolenscheibe "Mitte"
+export function getXLabel(state) {
+  const face = getTargetFace(state);
+  return face ? { long: face.xLabel, short: face.xShort } : { long: 'Innenzehner', short: 'X' };
 }
 
 export function getRingMax(state) {

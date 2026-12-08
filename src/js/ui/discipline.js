@@ -275,7 +275,7 @@ export function renderDisciplineUI() {
 export function pickDiscipline(source) {
   const keys = [
     'sessionType', 'competitionName', 'weaponId', 'weaponName', 'weaponCaliber', 'weaponIcon', 'ammoId', 'ammo',
-    'scoringProfileId', 'scoringMode', 'ipscFactor', 'targetType', 'sortRoundHitsDesc', 'showXCount',
+    'scoringProfileId', 'scoringMode', 'ipscFactor', 'targetType', 'targetFace', 'sortRoundHitsDesc', 'showXCount',
     'distance', 'roundsCount', 'shotsPerRound', 'ringMax', 'paperTargets', 'hitsPerPaper', 'steelTargets', 'rangeId', 'location'
   ];
   return Object.fromEntries(keys.map(k => [k, source[k]]));

@@ -3,7 +3,7 @@ import { formatAwardResult, formatPlacement, getCompetitionName, getPlacementPar
 import { formatGermanDecimal, formatHitFactor, formatSeconds, formatShortDate } from './format.js';
 import { findProfileForState } from './masterdata.js';
 import { getShotsFired, getWeaponLabel } from './model.js';
-import { describeFormatLong, describeScoring, getSessionTypeLabel } from './scoring.js';
+import { describeFormatLong, describeScoring, getSessionTypeLabel, getXLabel } from './scoring.js';
 import { getSessionTypeConfig } from './sessionType.js';
 import { computeStatistics } from './stats.js';
 
@@ -95,7 +95,7 @@ export function describeEntryDetails(entry, profiles = []) {
       ['Ergebnis', `${st.totalScore} / ${st.maxTotal}`],
       ['Ø je Serie', st.activeRoundsCount ? formatGermanDecimal(st.avgPerSeriesExact) : ''],
       ['Ø je Schuss', st.totalShots ? formatGermanDecimal(st.avgPerShotExact) : ''],
-      ['Innenzehner', st.xCount ? `${st.xCount}× X` : '']
+      [getXLabel(entry).long, st.xCount ? `${st.xCount}× ${getXLabel(entry).short}` : '']
     );
   }
   return toDetailRows(rows);

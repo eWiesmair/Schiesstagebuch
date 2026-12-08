@@ -1,11 +1,51 @@
 // Zielscheiben-Wasserzeichen, Waffen- und Zielscheiben-Icons.
 
+// Wasserzeichen der Scheibenarten mit gleichmäßigen Ringen (Präzision: eigene Zeichnung unten).
+// ten = Radius des 10ers, step = Ringbreite, black = Radius des Spiegels, inner = Innenzehner bzw. Mitte.
+const WATERMARK_FACES = {
+  // großer 10er (Radius 1,25 Ringbreiten), Spiegel bis zum 5er
+  duel: { ten: 37, step: 29, rings: 10, black: 182, inner: 18, innerFill: false },
+  // Luftpistole: kleiner Spiegel (10er, 11er) mit weißer Mitte
+  lp: { ten: 70, step: 26, rings: 10, black: 70, eleven: 48, inner: 25, innerFill: true }
+};
+
+function drawRingFaceWatermark(c, cx, cy, spec) {
+  c.globalAlpha = 0.22;
+  const radii = [];
+  for (let i = 0; i < spec.rings; i++) radii.push(spec.ten + i * spec.step); // 10er … 1er
+  const outerR = radii[radii.length - 1];
+  const discGrad = c.createRadialGradient(cx, cy, 40, cx, cy, outerR);
+  discGrad.addColorStop(0, '#6B727D');
+  discGrad.addColorStop(1, '#3A3F47');
+  c.fillStyle = discGrad;
+  c.beginPath(); c.arc(cx, cy, outerR, 0, Math.PI * 2); c.fill();
+
+  c.fillStyle = '#0D0F12';
+  c.beginPath(); c.arc(cx, cy, spec.black, 0, Math.PI * 2); c.fill();
+
+  const inner = spec.eleven ? [spec.eleven] : [];
+  [...radii, ...inner, spec.inner].forEach(r => {
+    c.beginPath();
+    c.arc(cx, cy, r, 0, Math.PI * 2);
+    c.strokeStyle = r <= spec.black ? 'rgba(220, 225, 232, 0.35)' : 'rgba(15, 17, 20, 0.65)';
+    c.lineWidth = 1.8;
+    c.stroke();
+  });
+  if (spec.innerFill) {
+    c.fillStyle = 'rgba(220, 225, 232, 0.55)';
+    c.beginPath(); c.arc(cx, cy, spec.inner, 0, Math.PI * 2); c.fill();
+  }
+}
+
 export function drawTargetWatermark(c, targetState) {
   c.save();
   const cx = 1715;
   const cy = 128;
 
-  if (targetState.targetType === 'target') {
+  const face = targetState.targetType === 'target' ? (targetState.targetFace || 'precision') : '';
+  if (face === 'duel' || face === 'lp') {
+    drawRingFaceWatermark(c, cx, cy, WATERMARK_FACES[face]);
+  } else if (targetState.targetType === 'target') {
     c.globalAlpha = 0.22;
     const outerR = 305;
     const discGrad = c.createRadialGradient(cx, cy, 40, cx, cy, outerR);
@@ -209,10 +249,38 @@ export function drawWeaponIcon(c, rightX, topY, weaponIcon) {
   c.restore();
 }
 
-export function drawTargetIcon(c, cx, cy, r, targetType) {
+// Zielscheibe je Art: Spiegel (schwarz), Ringe und Mitte als Anteil des Radius
+const ICON_FACES = {
+  duel: { outer: [0.90, 0.80], black: 0.70, inner: [0.52, 0.34], dot: 0.14, dotFill: false },
+  lp: { outer: [0.88, 0.76, 0.64, 0.52, 0.42], black: 0.32, inner: [0.22], dot: 0.12, dotFill: true }
+};
+
+function drawFaceIcon(c, cx, cy, r, spec) {
+  c.fillStyle = '#C2A478';
+  c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = 'rgba(42, 38, 35, 0.65)';
+  c.lineWidth = 1.4;
+  spec.outer.forEach(f => { c.beginPath(); c.arc(cx, cy, r * f, 0, Math.PI * 2); c.stroke(); });
+  c.fillStyle = '#2B2825';
+  c.beginPath(); c.arc(cx, cy, r * spec.black, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = 'rgba(194, 164, 120, 0.72)';
+  c.lineWidth = 1.2;
+  spec.inner.forEach(f => { c.beginPath(); c.arc(cx, cy, r * f, 0, Math.PI * 2); c.stroke(); });
+  c.beginPath(); c.arc(cx, cy, r * spec.dot, 0, Math.PI * 2);
+  if (spec.dotFill) {
+    c.fillStyle = '#E0CFAF';
+    c.fill();
+  } else {
+    c.stroke();
+  }
+}
+
+export function drawTargetIcon(c, cx, cy, r, targetType, targetFace = 'precision') {
   c.save();
 
-  if (targetType === 'target') {
+  if (targetType === 'target' && ICON_FACES[targetFace]) {
+    drawFaceIcon(c, cx, cy, r, ICON_FACES[targetFace]);
+  } else if (targetType === 'target') {
     c.fillStyle = '#C2A478';
     c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
 

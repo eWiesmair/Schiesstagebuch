@@ -5,7 +5,7 @@ import { getSessionSummary } from '../core/session.js';
 import { isShootingSession } from '../core/sessionType.js';
 import {
   applyProfileToState, applyWeaponToState, countHits, describeProfile, findProfileForState, findWeaponForState,
-  getActiveCaliber, groupWeaponsByType, weaponTypeLabel
+  getActiveCaliber, groupWeaponsByType, ringMaxForProfile, weaponTypeLabel
 } from '../core/masterdata.js';
 import { buildMapsRouteUrl, findRangeForState, formatRangeAddress, getRangeMeterDistances } from '../core/ranges.js';
 import { store } from '../store.js';
@@ -155,11 +155,20 @@ export function selectScoringProfileById(id) {
   // Wechsel zwischen Ringen und IPSC: Treffer passen nicht mehr zusammen
   const modeChanges = profile.mode !== store.state.scoringMode;
   const hits = countHits(store.state.rounds);
+  // Andere Zielscheibe mit kleinerem Höchstwert (z. B. Luftpistole 11 -> Präzision 10)
+  const { ringMax, lost } = ringMaxForProfile(store.state, profile);
   if (modeChanges && hits > 0) {
     renderSetupUI(); // Auswahl bis zur Bestätigung zurücksetzen
     openConfirm(
       'Wertungsart wechseln?',
       `„${profile.name}“ nutzt ${profile.mode === 'ipsc' ? 'IPSC (Ziele)' : 'Ringe/Punkte (Runden)'}. Die ${hits} eingetragenen Treffer werden dabei geleert.`,
+      apply
+    );
+  } else if (!modeChanges && lost > 0) {
+    renderSetupUI();
+    openConfirm(
+      'Zielscheibe wechseln?',
+      `„${profile.name}“ wertet bis ${ringMax}. ${lost} ${lost === 1 ? 'Treffer ist' : 'Treffer sind'} höher und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
       apply
     );
   } else {

@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { buildBackupObject } from '../src/js/core/backup.js';
 import {
   applyProfileToState, applyWeaponToState, countHits, DEFAULT_SCORING_PROFILES, describeProfile,
-  findProfileForState, findWeaponByName, getActiveCaliber, getAmmoForWeapon, groupWeaponsByType, sanitizeCalibers,
+  findProfileForState, findWeaponByName, getActiveCaliber, getAmmoForWeapon, groupWeaponsByType, ringMaxForProfile, sanitizeCalibers,
   sanitizeScoringProfile, sanitizeScoringProfileList, sanitizeWeapon, sanitizeWeaponList
 } from '../src/js/core/masterdata.js';
 import { sanitizeAmmoList } from '../src/js/core/ammo.js';
 import { cloneSessionToEditor, createNewEditorState, getWeaponLabel } from '../src/js/core/model.js';
+import { getXLabel } from '../src/js/core/scoring.js';
 
 describe('Waffen-Stammdaten', () => {
   it('ergänzt ID, Art und Kaliber und verwirft leere Namen', () => {
@@ -118,8 +119,51 @@ describe('Wertungsmodi', () => {
   });
 
   it('beschreibt Modi verständlich', () => {
-    expect(describeProfile(DEFAULT_SCORING_PROFILES[0])).toBe('Ringe/Punkte • Zielscheibe');
+    expect(describeProfile(DEFAULT_SCORING_PROFILES[0])).toBe('Ringe/Punkte • Zielscheibe Präzision 26×26 (Spiegel 7–10, kleiner 10er)');
+    expect(describeProfile(sanitizeScoringProfile({ name: 'LP', targetFace: 'lp' }))).toBe('Ringe/Punkte • Zielscheibe Luftpistole (Ringe bis 11 + Mitte)');
     expect(describeProfile(DEFAULT_SCORING_PROFILES[1])).toBe('IPSC Minor • IPSC-Ziel');
+  });
+
+  it('kennt drei Arten der Zielscheibe (alte Daten: Präzision, bei Wild/IPSC keine)', () => {
+    expect(sanitizeScoringProfile({ name: 'A' }).targetFace).toBe('precision');
+    expect(sanitizeScoringProfile({ name: 'A', targetFace: 'lp' }).targetFace).toBe('lp');
+    expect(sanitizeScoringProfile({ name: 'A', targetFace: 'duel' }).targetFace).toBe('duel');
+    expect(sanitizeScoringProfile({ name: 'A', targetFace: 'xyz' }).targetFace).toBe('precision');
+    expect(sanitizeScoringProfile({ name: 'A', targetType: 'wild', targetFace: 'lp' }).targetFace).toBe('');
+    expect(cloneSessionToEditor({}).targetFace).toBe('precision');
+    expect(cloneSessionToEditor({ targetFace: 'lp' }).targetFace).toBe('lp');
+    expect(cloneSessionToEditor({ scoringMode: 'ipsc', targetFace: 'lp' }).targetFace).toBe('');
+  });
+
+  it('unterscheidet Modi nach der Art der Zielscheibe', () => {
+    const list = sanitizeScoringProfileList([
+      { id: 'a', name: 'Präzision', targetFace: 'precision' },
+      { id: 'b', name: 'LP', targetFace: 'lp' }
+    ]);
+    expect(findProfileForState(list, { scoringMode: 'rings', targetType: 'target', targetFace: 'lp' }).id).toBe('b');
+    expect(findProfileForState(list, { scoringMode: 'rings', targetType: 'target' }).id).toBe('a');
+  });
+
+  it('übernimmt den Höchstwert der Zielscheibe nur bei einem Wechsel der Art', () => {
+    const lp = sanitizeScoringProfile({ name: 'LP', targetFace: 'lp' });
+    const precision = sanitizeScoringProfile({ name: 'Präzision', targetFace: 'precision' });
+    const st = applyProfileToState(createNewEditorState(), lp);
+    expect(st).toMatchObject({ targetFace: 'lp', ringMax: 11 });
+    st.ringMax = 12; // von Hand geändert: bleibt beim erneuten Wählen
+    applyProfileToState(st, lp);
+    expect(st.ringMax).toBe(12);
+    st.rounds[0] = ['X', '11', '12', '10', '9'];
+    expect(ringMaxForProfile(st, precision)).toEqual({ ringMax: 10, lost: 2 });
+    applyProfileToState(st, precision);
+    expect(st).toMatchObject({ targetFace: 'precision', ringMax: 10 });
+    expect(st.rounds[0]).toEqual(['X', '', '', '10', '9']);
+    expect(ringMaxForProfile(st, sanitizeScoringProfile({ name: 'Wild', targetType: 'wild' }))).toEqual({ ringMax: 10, lost: 0 });
+  });
+
+  it('nennt X bei der Luftpistolenscheibe "Mitte"', () => {
+    expect(getXLabel({ targetType: 'target', targetFace: 'lp' })).toEqual({ long: 'Mitte', short: 'Mitte' });
+    expect(getXLabel({ targetType: 'target' })).toEqual({ long: 'Innenzehner', short: 'X' });
+    expect(getXLabel({ targetType: 'wild' })).toEqual({ long: 'Innenzehner', short: 'X' });
   });
 
   it('wird mit der Aktivität gespeichert und ins Backup übernommen', () => {

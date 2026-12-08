@@ -3,7 +3,7 @@ import { fitText, getCompetitionName, getPlacementColor, getPlacementParts } fro
 import { SESSION_TYPES } from '../constants.js';
 import { formatGermanDate, formatGermanDecimal, formatHitFactor, formatSeconds } from '../format.js';
 import { getWeaponLabel } from '../model.js';
-import { getScoreUnit, getSessionType } from '../scoring.js';
+import { getScoreUnit, getSessionType, getXLabel } from '../scoring.js';
 import { getSessionTypeConfig } from '../sessionType.js';
 import { drawTargetIcon, drawWeaponIcon } from './icons.js';
 import { roundedRectPath } from './shapes.js';
@@ -16,7 +16,7 @@ export function drawHeader(c, targetState) {
   const targetRadius = 32;
   const targetCx = rightX - targetRadius - 4;
   const targetCy = 78;
-  drawTargetIcon(c, targetCx, targetCy, targetRadius, targetState.targetType);
+  drawTargetIcon(c, targetCx, targetCy, targetRadius, targetState.targetType, targetState.targetFace);
 
   const weaponRightX = targetCx - targetRadius - 24;
   if (type.weapon) drawWeaponIcon(c, weaponRightX, 46, targetState.weaponIcon);
@@ -192,7 +192,7 @@ export function drawSummaryBox(c, stats, targetState) {
   c.font = '600 32px "Barlow Condensed", "Arial Narrow", sans-serif';
   c.fillStyle = '#C29B63';
   const showXSuffix = !isIpsc && targetState.showXCount && stats.xCount > 0;
-  const col1Label = showXSuffix ? `${unit.canvasTotal}  •  ${stats.xCount}× X` : unit.canvasTotal;
+  const col1Label = showXSuffix ? `${unit.canvasTotal}  •  ${stats.xCount}× ${getXLabel(targetState).short.toUpperCase()}` : unit.canvasTotal;
   c.fillText(col1Label, c1X, lblY);
 
   if (isIpsc) {

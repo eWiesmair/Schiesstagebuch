@@ -5,7 +5,7 @@ import {
   MAX_IPSC_PENALTY_COUNT, MAX_IPSC_TIME, MAX_SHOTS_PER_ROUND, MAX_SHOT_COUNT, MIN_ROUNDS, MIN_SHOTS_PER_ROUND, SESSION_TYPES
 } from './constants.js';
 import { normalizeCompetitionFields } from './competition.js';
-import { clampInt, getRingMax } from './scoring.js';
+import { clampInt, getRingMax, normalizeTargetFace } from './scoring.js';
 import { normalizeSessionType } from './sessionType.js';
 
 export function createId() {
@@ -150,6 +150,7 @@ export function cloneSessionToEditor(src = {}) {
   const scoringMode = src.scoringMode === 'ipsc' ? 'ipsc' : 'rings';
   const format = resolveFormat({ ...src, scoringMode });
   const sessionType = normalizeSessionType(src.sessionType);
+  const targetType = TARGET_TYPES.includes(src.targetType) ? src.targetType : (scoringMode === 'ipsc' ? 'ipsc' : 'target');
   const out = {
     id: src.id ? text(src.id, 100) : null,
     createdAt: src.createdAt ? text(src.createdAt, 40) : null,
@@ -169,7 +170,8 @@ export function cloneSessionToEditor(src = {}) {
     scoringProfileId: typeof src.scoringProfileId === 'string' ? text(src.scoringProfileId, 80) : '',
     scoringMode,
     ipscFactor: src.ipscFactor === 'major' ? 'major' : 'minor',
-    targetType: TARGET_TYPES.includes(src.targetType) ? src.targetType : (scoringMode === 'ipsc' ? 'ipsc' : 'target'),
+    targetType,
+    targetFace: normalizeTargetFace(targetType, src.targetFace), // Art der Zielscheibe ('' bei Wild/IPSC)
     sortRoundHitsDesc: src.sortRoundHitsDesc !== undefined ? Boolean(src.sortRoundHitsDesc) : true,
     showXCount: src.showXCount !== undefined ? Boolean(src.showXCount) : scoringMode !== 'ipsc',
     distance: scoringMode === 'ipsc' ? '' : text(src.distance, 40), // bei IPSC ohne Bedeutung

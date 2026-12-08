@@ -50,6 +50,19 @@ export const FORMAT_PRESETS = [
 export const RING_MAX_PRESETS = [10, 11, 5];
 
 /**
+ * Arten der Zielscheibe (nur Zielscheiben-Icon "Zielscheibe"); Reihenfolge = Anzeige.
+ * ringMax: Höchstwert, der beim Wählen des Wertungsmodus übernommen wird;
+ * xLabel: Bezeichnung des X-Treffers (zählt wie der Höchstwert).
+ */
+export const TARGET_FACES = {
+  precision: { label: 'Präzision 26×26', hint: 'Spiegel 7–10, kleiner 10er', ringMax: 10, xLabel: 'Innenzehner', xShort: 'X' },
+  duel: { label: 'Duell 26×26', hint: 'großer 10er, Innenzehner', ringMax: 10, xLabel: 'Innenzehner', xShort: 'X' },
+  lp: { label: 'Luftpistole', hint: 'Ringe bis 11 + Mitte', ringMax: 11, xLabel: 'Mitte', xShort: 'Mitte' }
+};
+export const TARGET_FACE_IDS = Object.keys(TARGET_FACES);
+export const DEFAULT_TARGET_FACE = 'precision';
+
+/**
  * Arten einer Aktivität (Reihenfolge = Anzeige):
  * - shooting: mit Treffern, Ablauf und Munition (sonst nur Eckdaten)
  * - counted: zählt als Termin (Nachweis, Startseite); die Siegerehrung nicht – sie gehört zu

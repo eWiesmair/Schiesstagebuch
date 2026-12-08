@@ -144,3 +144,25 @@ test('Stammdaten: Bereiche sind zugeklappt und lassen sich auf- und zuklappen', 
   await visible(page, 'viewMaster');
   await visible(page, 'masterRangesBody');
 });
+
+test('Stammdaten: Wertungsmodus Luftpistole setzt Höchstwert 11 und Scheibe', async ({ page }) => {
+  await openMaster(page);
+  await page.click('#btnNewProfile');
+  await page.fill('#profileFormName', 'LP 11 + Mitte');
+  await expect(page.locator('#profileFormFaceWrap')).toBeVisible();
+  await page.click('[data-target-face="lp"]');
+  await expect(page.locator('#profileFormFaceHint')).toContainText('Höchstwert 11');
+  await page.click('[data-target-type="wild"]');
+  await expect(page.locator('#profileFormFaceWrap')).toBeHidden();
+  await page.click('[data-target-type="target"]');
+  await page.click('#btnProfileFormSave');
+  await expect(page.locator('#profileList')).toContainText('Luftpistole');
+
+  await page.click('#btnHeaderHome');
+  await page.click('#homeTileEditor');
+  await page.click('#tabBtnSetup');
+  const option = page.locator('#selectScoringProfile option', { hasText: 'LP 11 + Mitte' });
+  await page.selectOption('#selectScoringProfile', await option.getAttribute('value'));
+  await expect(page.locator('#inputRingMax')).toHaveValue('11');
+  await expect(page.locator('#profileInfo')).toContainText('Luftpistole');
+});
