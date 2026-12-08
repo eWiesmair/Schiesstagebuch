@@ -160,8 +160,8 @@ export function buildCsv(sessions) {
         ? [formatSeconds(ed.ipscTime).replace('–', ''), ed.ipscNoShoots, ed.ipscProcedurals, st.penalties, st.hitFactor === null ? '' : formatHitFactor(st.hitFactor)]
         : ['', '', '', '', award];
     lines.push([
-      ed.date, getSessionTypeLabel(ed), ed.weaponName, ed.weaponCaliber, ed.distance, type.shooting || type.result ? ed.scoringMode : '',
-      ipsc && (type.shooting || type.result) ? ed.ipscFactor : '',
+      ed.date, getSessionTypeLabel(ed), ed.weaponName, ed.weaponCaliber, ed.distance, type.live || type.result ? ed.scoringMode : '',
+      ipsc && (type.live || type.result) ? ed.ipscFactor : '',
       ...scoreCols,
       ed.ammo, ed.location,
       ...(type.shooting

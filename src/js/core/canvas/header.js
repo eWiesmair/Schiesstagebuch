@@ -48,9 +48,9 @@ export function drawHeader(c, targetState) {
   c.textBaseline = 'alphabetic';
   c.fillText(weaponTitle, leftX, 110);
 
-  // Distanz nur bei Ring-/Punktewertung (bei IPSC und ohne Schussdaten ohne Bedeutung)
+  // Distanz bei Ringen/Punkten und Fallscheiben, auch ohne Ablauf (bei IPSC und ohne Schussdaten ohne Bedeutung)
   let distWidth = 0;
-  if (type.shooting && targetState.scoringMode !== 'ipsc') {
+  if (type.live && targetState.scoringMode !== 'ipsc') {
     const distText = `DISTANZ: ${(targetState.distance || '–').trim()}`;
     c.font = '500 44px "Barlow Condensed", "Arial Narrow", sans-serif';
     c.fillStyle = '#B89B72';

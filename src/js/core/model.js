@@ -2,11 +2,11 @@
 import {
   DEFAULT_IPSC_HITS_PER_PAPER, DEFAULT_IPSC_PAPER_TARGETS, DEFAULT_IPSC_STEEL_TARGETS, DEFAULT_ROUNDS_COUNT,
   DEFAULT_SHOTS_PER_ROUND, MAX_IPSC_HITS_PER_PAPER, MAX_IPSC_PAPER_TARGETS, MAX_IPSC_STEEL_TARGETS, MAX_ROUNDS,
-  MAX_IPSC_PENALTY_COUNT, MAX_IPSC_TIME, MAX_SHOTS_PER_ROUND, MAX_SHOT_COUNT, MIN_ROUNDS, MIN_SHOTS_PER_ROUND, SESSION_TYPES
+  MAX_IPSC_PENALTY_COUNT, MAX_IPSC_TIME, MAX_SHOTS_PER_ROUND, MAX_SHOT_COUNT, MIN_ROUNDS, MIN_SHOTS_PER_ROUND
 } from './constants.js';
 import { normalizeCompetitionFields } from './competition.js';
 import { clampInt, getRingMax, normalizeScoringMode, normalizeTargetFace } from './scoring.js';
-import { normalizeSessionType } from './sessionType.js';
+import { canDefineFormat, getSessionTypeConfig, normalizeSessionType } from './sessionType.js';
 
 export function createId() {
   if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') {
@@ -141,9 +141,9 @@ export function normalizeShotCount(value) {
   return Number.isInteger(n) && n >= 0 && n <= MAX_SHOT_COUNT ? n : '';
 }
 
-// Abgegebene Schüsse: erfasste Treffer bzw. von Hand eingetragene Schusszahl (Weiterbildung)
+// Abgegebene Schüsse: erfasste Treffer bzw. von Hand eingetragene Schusszahl (Weiterbildung, ohne Ablauf)
 export function getShotsFired(state, totalShots) {
-  const type = SESSION_TYPES[normalizeSessionType(state && state.sessionType)];
+  const type = getSessionTypeConfig(state);
   if (type.shooting) return totalShots;
   return type.shotCount ? Number(normalizeShotCount(state.shotCount)) || 0 : 0;
 }
@@ -178,6 +178,8 @@ export function cloneSessionToEditor(src = {}) {
     sortRoundHitsDesc: src.sortRoundHitsDesc !== undefined ? Boolean(src.sortRoundHitsDesc) : true,
     showXCount: src.showXCount !== undefined ? Boolean(src.showXCount) : scoringMode === 'rings',
     distance: scoringMode === 'ipsc' ? '' : text(src.distance, 40), // bei IPSC ohne Bedeutung
+    // Ablauf festgelegt (Häkchen bei Training/Bewerb); ohne: keine Treffer, Schusszahl von Hand
+    withFormat: !(src.withFormat === false && canDefineFormat({ sessionType })),
     ...format,
     ringMax: getRingMax(src),
     // IPSC: Zeit, No-Shoot-Treffer, Verfahrensfehler (für Strafen & Hit Factor)
@@ -188,7 +190,7 @@ export function cloneSessionToEditor(src = {}) {
     // Schießstand (aus den Stammdaten, Verknüpfung über die ID)
     rangeId: text(src.rangeId, 80),
     location: text(src.location),
-    // Schusszahl von Hand (Weiterbildung): '' oder 0 … 99999
+    // Schusszahl von Hand (Weiterbildung, Training/Bewerb ohne Ablauf): '' oder 0 … 99999
     shotCount: normalizeShotCount(src.shotCount)
   };
   return stripUnusedFields(out);
@@ -196,19 +198,21 @@ export function cloneSessionToEditor(src = {}) {
 
 /**
  * DryFire, Weiterbildung, Siegerehrung: ohne Schussdaten (Treffer, Munition, Distanz, IPSC-Zeit/Strafen);
- * Schusszahl von Hand nur bei der Weiterbildung; Gesamtergebnis nur bei der Siegerehrung (Höchstwert nur ohne IPSC);
- * Hit Factor von Hand nur beim IPSC-Bewerb. Wertungsmodus und Ablauf bleiben
+ * Training/Bewerb ohne Ablauf: ohne Treffer und IPSC-Zeit/Strafen, Munition und Distanz bleiben.
+ * Schusszahl von Hand nur bei Weiterbildung und ohne Ablauf; Gesamtergebnis nur bei der Siegerehrung (Höchstwert nur ohne IPSC);
+ * Hit Factor von Hand nur beim IPSC-Bewerb mit Ablauf. Wertungsmodus und Ablauf bleiben
  * als Einstellung erhalten (Siegerehrung: Punkte oder Hit Factor; Wechsel zurück zu Training).
  */
 function stripUnusedFields(state) {
-  const type = SESSION_TYPES[state.sessionType];
+  const type = getSessionTypeConfig(state);
   if (!type.result) state.awardResult = '';
   if (!type.result || state.scoringMode === 'ipsc') state.awardMax = '';
-  if (state.sessionType !== 'competition' || state.scoringMode !== 'ipsc') state.manualHitFactor = '';
+  if (!type.shooting || state.sessionType !== 'competition' || state.scoringMode !== 'ipsc') state.manualHitFactor = '';
   if (!type.shotCount) state.shotCount = '';
   if (type.shooting) return state;
   state.rounds = state.rounds.map(row => row.map(() => ''));
-  Object.assign(state, { ammoId: '', ammo: '', distance: '', ipscTime: '', ipscNoShoots: 0, ipscProcedurals: 0 });
+  Object.assign(state, { ipscTime: '', ipscNoShoots: 0, ipscProcedurals: 0 });
+  if (!type.live) Object.assign(state, { ammoId: '', ammo: '', distance: '' });
   if (!type.weapon) Object.assign(state, { weaponId: '', weaponName: '', weaponCaliber: '' });
   return state;
 }

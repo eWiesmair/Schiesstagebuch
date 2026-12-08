@@ -178,6 +178,24 @@ describe('Inhalt', () => {
     expect([...html.matchAll(/<td class="tn-r">(\d+|–)<\/td>\s*<td class="tn-nowrap">/g)].map(m => m[1])).toEqual(['1', '2', '3', '–', '–']);
   });
 
+  it('ohne Ablauf: weder Ablauf noch Ergebnis, Distanz und Schusszahl von Hand bleiben', () => {
+    const sessions = [
+      ses('2026-01-10', { withFormat: false, shotCount: 50 }),
+      ses('2026-01-11', { withFormat: false, scoringMode: 'plates', distance: '15m' }),
+      ses('2026-01-12', { sessionType: 'competition', competitionName: 'Pokal', placement: 2, participants: 9, withFormat: false })
+    ];
+    const data = buildRecordData(sessions, { from: '2026-01-01', to: '2026-01-31' });
+    expect(data.rows[0]).toMatchObject({ format: '', result: '', distance: '25m', shots: 50, shotsKnown: true, discipline: 'Ringe 0–10', category: 'Kurzwaffe' });
+    expect(data.rows[1]).toMatchObject({ format: '', result: '', distance: '15m', shots: 0, shotsKnown: false });
+    expect(data.rows[2]).toMatchObject({ format: '', result: '', placement: 'Platz 2 von 9' });
+    expect(data.totals.shots).toBe(50);
+    const html = buildRecordHtml(data, { showResults: true, showSignatureColumn: false }, {});
+    expect(html).toContain('Ringe 0–10<div class="tn-sub">25m</div>');
+    expect(html).toContain('<td class="tn-r tn-nowrap tn-score">50 Schuss</td>');
+    expect(html).not.toContain('2 × 5');
+    expect(html).toContain('<td class="tn-r tn-nowrap tn-score">Platz 2 von 9</td>');
+  });
+
   it('mehrere Aktivitäten am selben Tag: Bewerb je Name, Training je Waffe', () => {
     const sessions = [
       ses('2026-05-02', { distance: '25m' }),

@@ -9,7 +9,7 @@ import {
 } from './backup.js';
 import { bindCollapsibleSections, setSectionOpen } from './collapsible.js';
 import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
-import { applyFormat, applyIpscFormat, applyRingMax, renderDisciplineUI, updateCompetitionField } from './discipline.js';
+import { applyFormat, applyIpscFormat, applyRingMax, renderDisciplineUI, setWithFormat, updateCompetitionField } from './discipline.js';
 import { byId } from './dom.js';
 import { markDirty, saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI, renderSetupUI, renderTabsUI, selectRangeById, selectScoringProfileById, selectWeaponById, selectWeaponCaliber, switchView } from './editor.js';
@@ -116,6 +116,7 @@ export function bindEvents() {
     applyFormat(getRoundsCount(store.state), e.target.value);
   });
   byId('inputRingMax').addEventListener('change', (e) => applyRingMax(e.target.value));
+  byId('inputWithFormat').addEventListener('change', (e) => setWithFormat(e.target.checked));
   [['inputPaperTargets', 'paperTargets'], ['inputHitsPerPaper', 'hitsPerPaper'], ['inputSteelTargets', 'steelTargets']].forEach(([id, key]) => {
     byId(id).addEventListener('change', (e) => applyIpscFormat({ [key]: e.target.value }));
   });
@@ -127,6 +128,7 @@ export function bindEvents() {
     ['inputAwardMax', 'awardMax'],
     ['inputManualHitFactor', 'manualHitFactor'],
     ['inputShotCount', 'shotCount'],
+    ['inputFormatShotCount', 'shotCount'],
     ['inputCompetitionReport', 'competitionReport']
   ].forEach(([id, field]) => {
     byId(id).addEventListener('input', (e) => updateCompetitionField(field, e.target.value));

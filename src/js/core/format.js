@@ -63,7 +63,7 @@ export function buildExportFilename(targetState) {
   const datePart = /^\d{4}-\d{2}-\d{2}$/.test(targetState.date) ? targetState.date : 'training';
   // DryFire, Weiterbildung, Siegerehrung: Art und Name statt Waffe und Distanz
   const type = SESSION_TYPES[targetState.sessionType];
-  if (type && !type.shooting) {
+  if (type && !type.live) {
     const name = sanitizeFilePart(targetState.competitionName) || (type.weapon ? sanitizeFilePart(targetState.weaponName) : '');
     return `${datePart}_${sanitizeFilePart(type.label)}${name ? `_${name}` : ''}.png`;
   }

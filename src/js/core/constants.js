@@ -68,6 +68,8 @@ export const DEFAULT_TARGET_FACE = 'precision';
 /**
  * Arten einer Aktivität (Reihenfolge = Anzeige):
  * - shooting: mit Treffern, Ablauf und Munition (sonst nur Eckdaten)
+ * - live: mit Munition und Distanz – auch wenn kein Ablauf festgelegt ist (Training/Bewerb ohne Ablauf:
+ *   keine Treffer, Schusszahl von Hand; siehe getSessionTypeConfig)
  * - counted: zählt als Termin (Nachweis, Startseite); die Siegerehrung nicht – sie gehört zu
  *   einem Cup, dessen Runden schon als Bewerbe erfasst sind
  * - weapon: Waffe wählbar; named: Name/Titel; placement: Platz/Teilnehmer; result: Gesamtergebnis von Hand
@@ -76,29 +78,29 @@ export const DEFAULT_TARGET_FACE = 'precision';
 export const SESSION_TYPES = {
   training: {
     label: 'Training', canvasLabel: 'TRAINING', hint: 'Übung, Technik, Einschießen',
-    shooting: true, counted: true, weapon: true, named: false, placement: false, result: false
+    shooting: true, live: true, counted: true, weapon: true, named: false, placement: false, result: false
   },
   competition: {
     label: 'Bewerb', canvasLabel: 'BEWERB', hint: 'Wettkampf – in der Grafik gold markiert',
-    shooting: true, counted: true, weapon: true, named: true, placement: true, result: false,
+    shooting: true, live: true, counted: true, weapon: true, named: true, placement: true, result: false,
     nameLabel: 'Name des Bewerbs (in der Grafik)', namePlaceholder: 'z. B. Vereinsmeisterschaft KK liegend',
     notesLabel: 'Bewerbsbericht – wie ist der Bewerb gelaufen?', notesPlaceholder: 'Ablauf, Wetter, Nervosität, Probleme, Erkenntnisse …'
   },
   dryfire: {
     label: 'DryFire', canvasLabel: 'DRYFIRE', hint: 'Trockentraining ohne Munition',
-    shooting: false, counted: true, weapon: true, named: true, placement: false, result: false,
+    shooting: false, live: false, counted: true, weapon: true, named: true, placement: false, result: false,
     nameLabel: 'Übung / Programm (in der Grafik)', namePlaceholder: 'z. B. Ziehen & erster Schuss, Magazinwechsel',
     notesLabel: 'Notiz – Übungen, Dauer, Erkenntnisse', notesPlaceholder: 'Was wurde geübt, wie lange, was ist aufgefallen …'
   },
   course: {
     label: 'Weiterbildung', canvasLabel: 'WEITERBILDUNG', hint: 'Kurs, Seminar, Schulung',
-    shooting: false, counted: true, weapon: true, named: true, placement: false, result: false, shotCount: true,
+    shooting: false, live: false, counted: true, weapon: true, named: true, placement: false, result: false, shotCount: true,
     nameLabel: 'Titel der Weiterbildung (in der Grafik)', namePlaceholder: 'z. B. Kampfrichterkurs, Erste Hilfe',
     notesLabel: 'Notiz – Inhalte, Veranstalter, Dauer', notesPlaceholder: 'Veranstalter, Vortragende, Inhalte, Dauer …'
   },
   ceremony: {
     label: 'Siegerehrung', canvasLabel: 'SIEGEREHRUNG', hint: 'Cup-Gesamtwertung – zählt nicht als Termin',
-    shooting: false, counted: false, weapon: true, named: true, placement: true, result: true,
+    shooting: false, live: false, counted: false, weapon: true, named: true, placement: true, result: true,
     nameLabel: 'Name des Cups / der Wertung (in der Grafik)', namePlaceholder: 'z. B. Landescup KK 2026 – Gesamtwertung',
     notesLabel: 'Notiz', notesPlaceholder: 'Runden, Wertungsmodus, Preise …'
   }

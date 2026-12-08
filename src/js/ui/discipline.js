@@ -7,7 +7,7 @@ import { countHitsOutside, getTargetPlan, normalizeRounds, normalizeShotCount, r
 import {
   clampInt, describeFormatLong, getRingMax, getRoundsCount, getSessionType, getShotsPerRound, isPlates
 } from '../core/scoring.js';
-import { normalizeSessionType } from '../core/sessionType.js';
+import { canDefineFormat, getSessionTypeConfig, normalizeSessionType } from '../core/sessionType.js';
 import { store } from '../store.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
@@ -39,6 +39,43 @@ export function setSessionType(type) {
     openConfirm(
       `${SESSION_TYPES[next].label} wählen?`,
       `${SESSION_TYPES[next].label} hat keine Treffer. ${hits} ${hits === 1 ? 'eingetragener Treffer wird' : 'eingetragene Treffer werden'} entfernt.`,
+      apply,
+      { okLabel: 'Treffer entfernen' }
+    );
+  } else {
+    apply();
+  }
+}
+
+// Häkchen „Ablauf festlegen“ (Training, Bewerb). Ohne Ablauf keine Treffer (Schusszahl von Hand):
+// eingetragene Treffer gehen erst nach Rückfrage verloren.
+export function setWithFormat(on) {
+  const st = store.state;
+  const next = Boolean(on);
+  if (!canDefineFormat(st) || (st.withFormat !== false) === next) {
+    renderDisciplineUI();
+    return;
+  }
+  const apply = () => {
+    st.withFormat = next;
+    if (next) {
+      st.shotCount = '';
+    } else {
+      st.rounds = st.rounds.map(row => row.map(() => ''));
+      Object.assign(st, { ipscTime: '', ipscNoShoots: 0, ipscProcedurals: 0, manualHitFactor: '' });
+      store.activeRound = 0;
+      store.activeShot = 0;
+    }
+    markDirty();
+    renderAllEditorUI();
+    showToast(next ? `Ablauf: ${describeFormatLong(st)}` : 'Ohne Ablauf – keine Treffererfassung');
+  };
+  const hits = st.rounds.reduce((acc, row) => acc + row.filter(Boolean).length, 0);
+  if (!next && hits > 0) {
+    renderDisciplineUI(); // Häkchen bis zur Bestätigung gesetzt lassen
+    openConfirm(
+      'Ohne Ablauf erfassen?',
+      `Ohne Ablauf gibt es keine Treffer. ${hits} ${hits === 1 ? 'eingetragener Treffer wird' : 'eingetragene Treffer werden'} entfernt.`,
       apply,
       { okLabel: 'Treffer entfernen' }
     );
@@ -185,7 +222,7 @@ export function updateCompetitionField(field, value) {
   else st[field] = String(value || '');
   markDirty();
   // Bewerbsbericht ist nicht Teil der Standard-Grafik – die Notiz ohne Schussdaten schon
-  if (field !== 'competitionReport' || !SESSION_TYPES[getSessionType(st)].shooting) renderCanvas();
+  if (field !== 'competitionReport' || !getSessionTypeConfig(st).shooting) renderCanvas();
   if (field === 'competitionReport') updateReportCounter();
   if (field === 'manualHitFactor') renderIpscScoreCard();
 }
@@ -222,7 +259,7 @@ export function renderDisciplineUI() {
   });
 
   // Felder je Art: Name/Titel, Platz, Gesamtergebnis, Bericht/Notiz
-  const cfg = SESSION_TYPES[type];
+  const cfg = getSessionTypeConfig(st);
   byId('competitionFields').classList.toggle('hidden', !cfg.named);
   if (cfg.named) {
     byId('competitionNameLabel').textContent = cfg.nameLabel;
@@ -232,16 +269,20 @@ export function renderDisciplineUI() {
   }
   byId('placementFields').classList.toggle('hidden', !cfg.placement);
   byId('awardResultWrap').classList.toggle('hidden', !cfg.result);
-  byId('shotCountWrap').classList.toggle('hidden', !cfg.shotCount);
-  setInputValue('inputShotCount', st.shotCount === '' || st.shotCount === undefined ? '' : st.shotCount);
+  // Schusszahl von Hand: Weiterbildung hier, ohne Ablauf beim Ablauf (Karte Wertung)
+  byId('shotCountWrap').classList.toggle('hidden', !cfg.shotCount || Boolean(cfg.noFormat));
+  const shotCount = st.shotCount === '' || st.shotCount === undefined ? '' : st.shotCount;
+  setInputValue('inputShotCount', shotCount);
+  setInputValue('inputFormatShotCount', shotCount);
   byId('awardResultLabel').textContent = isIpsc ? 'Hit Factor (Gesamtwertung)' : `Gesamt${awardResultUnit(st).toLowerCase()} (Gesamtwertung)`;
   byId('inputAwardResult').placeholder = isIpsc ? 'z. B. 5,1234' : 'z. B. 1124';
   // Höchstwert der Gesamtwertung nur bei Ringen/Punkten; Hit Factor von Hand nur beim IPSC-Bewerb
   byId('awardMaxField').classList.toggle('hidden', isIpsc);
   byId('awardResultField').classList.toggle('col-span-2', isIpsc);
   byId('awardMaxLabel').textContent = `von max. ${awardResultUnit(st)} (optional)`;
-  byId('manualHitFactorWrap').classList.toggle('hidden', !(type === 'competition' && isIpsc));
-  byId('competitionReportHint').textContent = type === 'competition'
+  byId('manualHitFactorWrap').classList.toggle('hidden', !(type === 'competition' && isIpsc && cfg.shooting));
+  // Bewerb ohne Ablauf: Grafik ohne Treffer, der Bericht steht darin wie eine Notiz
+  byId('competitionReportHint').textContent = type === 'competition' && cfg.shooting
     ? 'Nicht in der Standard-Grafik – eigener Export „Bewerbsbericht“ (PNG im gleichen Design).'
     : 'Erscheint in der Grafik (gekürzt, wenn sie zu lang ist).';
   setInputValue('inputCompetitionName', st.competitionName || '');
@@ -255,12 +296,17 @@ export function renderDisciplineUI() {
   updateReportCounter();
 
   // Ohne Schussdaten: keine Munition, kein Ablauf/keine Distanz (Weiterbildung: Schusszahl von Hand);
-  // Wertungsmodus nur bei der Siegerehrung (Punkte oder Hit Factor)
+  // Wertungsmodus nur bei der Siegerehrung (Punkte oder Hit Factor).
+  // Training/Bewerb ohne Ablauf: Munition, Wertungsmodus und Distanz bleiben, Schusszahl von Hand
   byId('weaponCard').classList.toggle('hidden', !cfg.weapon);
-  byId('ammoBlock').classList.toggle('hidden', !cfg.shooting);
-  byId('weaponCardTitle').textContent = cfg.shooting ? 'Waffe & Munition' : 'Waffe';
-  byId('scoringCard').classList.toggle('hidden', !cfg.shooting && !cfg.result);
-  byId('formatBlock').classList.toggle('hidden', !cfg.shooting);
+  byId('ammoBlock').classList.toggle('hidden', !cfg.live);
+  byId('weaponCardTitle').textContent = cfg.live ? 'Waffe & Munition' : 'Waffe';
+  byId('scoringCard').classList.toggle('hidden', !cfg.live && !cfg.result);
+  byId('formatBlock').classList.toggle('hidden', !cfg.live);
+  byId('inputWithFormat').checked = !cfg.noFormat;
+  byId('formatDetails').classList.toggle('hidden', Boolean(cfg.noFormat));
+  byId('formatSummary').classList.toggle('hidden', Boolean(cfg.noFormat));
+  byId('formatShotCountWrap').classList.toggle('hidden', !cfg.noFormat);
 
   const slots = getTargetPlan(st).reduce((acc, row) => acc + row.slots, 0);
   byId('formatSummary').textContent = `${describeFormatLong(st)} = ${slots} ${isIpsc ? 'Treffer' : (plates ? 'Scheiben' : 'Schuss')}`;
@@ -285,8 +331,8 @@ export function renderDisciplineUI() {
       ? 'Je 1–20. Je Fallscheibe ein Feld: S = getroffen (fällt, 1 Treffer), M = Fehler (0).'
       : 'Je 1–20. Höchstwert = bester Wert je Schuss (z. B. 10 oder 11); 0 = Fehlschuss, X zählt wie der Höchstwert, N/A = Schuss nicht gewertet.';
 
-  // Distanz nur bei Ring-/Punktewertung
-  byId('distanceWrap').classList.toggle('hidden', isIpsc || !cfg.shooting);
+  // Distanz bei Ringen/Punkten und Fallscheiben – auch ohne Ablauf (nicht bei IPSC)
+  byId('distanceWrap').classList.toggle('hidden', isIpsc || !cfg.live);
 }
 
 // Für "Neue Aktivität" und "Als Vorlage": Einstellungen übernehmen, Treffer leeren
@@ -294,7 +340,7 @@ export function pickDiscipline(source) {
   const keys = [
     'sessionType', 'competitionName', 'weaponId', 'weaponName', 'weaponCaliber', 'weaponIcon', 'ammoId', 'ammo',
     'scoringProfileId', 'scoringMode', 'ipscFactor', 'targetType', 'targetFace', 'sortRoundHitsDesc', 'showXCount',
-    'distance', 'roundsCount', 'shotsPerRound', 'ringMax', 'paperTargets', 'hitsPerPaper', 'steelTargets', 'rangeId', 'location'
+    'distance', 'withFormat', 'roundsCount', 'shotsPerRound', 'ringMax', 'paperTargets', 'hitsPerPaper', 'steelTargets', 'rangeId', 'location'
   ];
   return Object.fromEntries(keys.map(k => [k, source[k]]));
 }
