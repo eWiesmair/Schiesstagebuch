@@ -1,8 +1,10 @@
 // Wertungsregeln: Höchstwert, gültige Eingaben, Farben, Einheiten und Beschriftungen.
 import {
   DEFAULT_IPSC_HITS_PER_PAPER, DEFAULT_IPSC_PAPER_TARGETS, DEFAULT_RING_MAX, DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND, IPSC_TILE_STYLES,
-  MAX_RING_MAX, MIN_RING_MAX, RING_TILE_STYLES, SESSION_TYPES
+  MAX_RING_MAX, MIN_RING_MAX, RING_TILE_STYLES
 } from './constants.js';
+
+export { getSessionType, getSessionTypeLabel } from './sessionType.js';
 
 export function clampInt(value, min, max, fallback) {
   const n = Number(value);
@@ -119,12 +121,4 @@ export function isStandardFormat(state) {
   return getRoundsCount(state) === DEFAULT_ROUNDS_COUNT &&
     getShotsPerRound(state) === DEFAULT_SHOTS_PER_ROUND &&
     getRingMax(state) === DEFAULT_RING_MAX;
-}
-
-export function getSessionType(state) {
-  return state && state.sessionType === 'competition' ? 'competition' : 'training';
-}
-
-export function getSessionTypeLabel(state) {
-  return SESSION_TYPES[getSessionType(state)].label;
 }

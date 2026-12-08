@@ -1,12 +1,13 @@
-// Setup: Training/Bewerb (+ Bewerbsdaten), Runden × Schuss und Höchstwert.
+// Setup: Art (Training, Bewerb, DryFire, Weiterbildung, Siegerehrung) mit ihren Feldern, Runden × Schuss und Höchstwert.
 import {
-  MAX_RING_MAX, MIN_RING_MAX, SESSION_TYPES
+  MAX_RING_MAX, MIN_RING_MAX, SESSION_TYPE_IDS, SESSION_TYPES
 } from '../core/constants.js';
-import { COMPETITION_REPORT_MAX, normalizePlacementNumber } from '../core/competition.js';
+import { awardResultUnit, COMPETITION_REPORT_MAX, normalizeAwardResult, normalizePlacementNumber } from '../core/competition.js';
 import { countHitsOutside, getTargetPlan, normalizeRounds, reshapeIpscRows, resolveFormat } from '../core/model.js';
 import {
   clampInt, describeFormatLong, getRingMax, getRoundsCount, getSessionType, getShotsPerRound
 } from '../core/scoring.js';
+import { normalizeSessionType } from '../core/sessionType.js';
 import { store } from '../store.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
@@ -15,13 +16,56 @@ import { renderAllEditorUI } from './editor.js';
 import { renderCanvas } from './preview.js';
 
 
+// Wechsel der Art. DryFire, Weiterbildung und Siegerehrung haben keine Treffer: eingetragene Treffer
+// gehen erst nach Rückfrage verloren.
 export function setSessionType(type) {
-  const next = type === 'competition' ? 'competition' : 'training';
-  if (getSessionType(store.state) === next) return;
-  store.state.sessionType = next;
-  markDirty();
-  renderAllEditorUI();
-  showToast(`${SESSION_TYPES[next].label} gewählt`);
+  const next = normalizeSessionType(type);
+  const st = store.state;
+  if (getSessionType(st) === next) return;
+  const apply = () => {
+    st.sessionType = next;
+    if (!SESSION_TYPES[next].shooting) {
+      st.rounds = st.rounds.map(row => row.map(() => ''));
+      store.activeRound = 0;
+      store.activeShot = 0;
+    }
+    markDirty();
+    renderAllEditorUI();
+    showToast(`${SESSION_TYPES[next].label} gewählt`);
+  };
+  const hits = st.rounds.reduce((acc, row) => acc + row.filter(Boolean).length, 0);
+  if (!SESSION_TYPES[next].shooting && hits > 0) {
+    openConfirm(
+      `${SESSION_TYPES[next].label} wählen?`,
+      `${SESSION_TYPES[next].label} hat keine Treffer. ${hits} ${hits === 1 ? 'eingetragener Treffer wird' : 'eingetragene Treffer werden'} entfernt.`,
+      apply,
+      { okLabel: 'Treffer entfernen' }
+    );
+  } else {
+    apply();
+  }
+}
+
+// Buttons der Arten (einmalig aus SESSION_TYPES)
+function ensureSessionTypeButtons() {
+  const wrap = byId('sessionTypeButtons');
+  if (wrap.childElementCount) return;
+  SESSION_TYPE_IDS.forEach((id, i) => {
+    const t = SESSION_TYPES[id];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.sessionType = id;
+    btn.dataset.span = String(i === SESSION_TYPE_IDS.length - 1 && SESSION_TYPE_IDS.length % 2 === 1);
+    const title = document.createElement('div');
+    title.className = 'text-sm font-bold';
+    title.textContent = t.label;
+    const hint = document.createElement('div');
+    hint.className = 'text-[11px] text-slate-400 mt-0.5';
+    hint.textContent = t.hint;
+    btn.append(title, hint);
+    btn.addEventListener('click', () => setSessionType(id));
+    wrap.appendChild(btn);
+  });
 }
 
 // Ändert den Ablauf. Treffer, die nicht mehr hineinpassen, gehen erst nach Rückfrage verloren.
@@ -131,14 +175,16 @@ export function applyRingMax(value) {
   }
 }
 
-// Eingaben zum Bewerb (Name, Platz, Teilnehmer, Bericht)
+// Eingaben zum Bewerb (Name, Platz, Teilnehmer, Bericht) bzw. zur Siegerehrung (Gesamtergebnis)
 export function updateCompetitionField(field, value) {
   const st = store.state;
   if (field === 'placement' || field === 'participants') st[field] = normalizePlacementNumber(value);
+  else if (field === 'awardResult') st[field] = normalizeAwardResult(value);
   else st[field] = String(value || '');
   markDirty();
-  if (field !== 'competitionReport') renderCanvas(); // Bericht ist nicht Teil der Standard-Grafik
-  else updateReportCounter();
+  // Bewerbsbericht ist nicht Teil der Standard-Grafik – die Notiz ohne Schussdaten schon
+  if (field !== 'competitionReport' || !SESSION_TYPES[getSessionType(st)].shooting) renderCanvas();
+  if (field === 'competitionReport') updateReportCounter();
 }
 
 function updateReportCounter() {
@@ -160,22 +206,47 @@ export function renderDisciplineUI() {
   const ringMax = getRingMax(st);
   const isIpsc = st.scoringMode === 'ipsc';
 
-  document.querySelectorAll('.session-type-btn').forEach(btn => {
+  ensureSessionTypeButtons();
+  document.querySelectorAll('.session-type-btn, #sessionTypeButtons > button').forEach(btn => {
     const active = btn.dataset.sessionType === type;
+    btn.setAttribute('aria-pressed', String(active));
     btn.className = [
       'session-type-btn p-3 rounded-xl border text-left transition active:scale-95 touch-manipulation',
+      btn.dataset.span === 'true' ? 'col-span-2' : '',
       active ? 'bg-gold-500/15 border-gold-400 text-white' : 'bg-tactical-950/70 border-white/10 text-slate-300 hover:bg-tactical-800'
     ].join(' ');
   });
 
-  // Bewerbsdaten
-  const isComp = type === 'competition';
-  byId('competitionFields').classList.toggle('hidden', !isComp);
+  // Felder je Art: Name/Titel, Platz, Gesamtergebnis, Bericht/Notiz
+  const cfg = SESSION_TYPES[type];
+  byId('competitionFields').classList.toggle('hidden', !cfg.named);
+  if (cfg.named) {
+    byId('competitionNameLabel').textContent = cfg.nameLabel;
+    byId('inputCompetitionName').placeholder = cfg.namePlaceholder;
+    byId('competitionReportLabel').textContent = cfg.notesLabel;
+    byId('inputCompetitionReport').placeholder = cfg.notesPlaceholder;
+  }
+  byId('placementFields').classList.toggle('hidden', !cfg.placement);
+  byId('awardResultWrap').classList.toggle('hidden', !cfg.result);
+  byId('awardResultLabel').textContent = isIpsc ? 'Hit Factor (Gesamtwertung)' : `Gesamt${awardResultUnit(st).toLowerCase()} (Gesamtwertung)`;
+  byId('inputAwardResult').placeholder = isIpsc ? 'z. B. 5,1234' : 'z. B. 1124';
+  byId('competitionReportHint').textContent = type === 'competition'
+    ? 'Nicht in der Standard-Grafik – eigener Export „Bewerbsbericht“ (PNG im gleichen Design).'
+    : 'Erscheint in der Grafik (gekürzt, wenn sie zu lang ist).';
   setInputValue('inputCompetitionName', st.competitionName || '');
   setInputValue('inputPlacement', st.placement === '' || st.placement === undefined ? '' : st.placement);
   setInputValue('inputParticipants', st.participants === '' || st.participants === undefined ? '' : st.participants);
+  setInputValue('inputAwardResult', st.awardResult === '' || st.awardResult === undefined ? '' : String(st.awardResult).replace('.', ','));
   setInputValue('inputCompetitionReport', st.competitionReport || '');
   updateReportCounter();
+
+  // Ohne Schussdaten: keine Munition, kein Ablauf/keine Distanz; Weiterbildung ohne Waffe;
+  // Wertungsmodus nur bei der Siegerehrung (Punkte oder Hit Factor)
+  byId('weaponCard').classList.toggle('hidden', !cfg.weapon);
+  byId('ammoBlock').classList.toggle('hidden', !cfg.shooting);
+  byId('weaponCardTitle').textContent = cfg.shooting ? 'Waffe & Munition' : 'Waffe';
+  byId('scoringCard').classList.toggle('hidden', !cfg.shooting && !cfg.result);
+  byId('formatBlock').classList.toggle('hidden', !cfg.shooting);
 
   const slots = getTargetPlan(st).reduce((acc, row) => acc + row.slots, 0);
   byId('formatSummary').textContent = `${describeFormatLong(st)} = ${slots} ${isIpsc ? 'Treffer' : 'Schuss'}`;
@@ -194,7 +265,7 @@ export function renderDisciplineUI() {
     : 'Je 1–20. Höchstwert = bester Wert je Schuss (z. B. 10 oder 11); 0 = Fehlschuss, X zählt wie der Höchstwert.';
 
   // Distanz nur bei Ring-/Punktewertung
-  byId('distanceWrap').classList.toggle('hidden', isIpsc);
+  byId('distanceWrap').classList.toggle('hidden', isIpsc || !cfg.shooting);
 }
 
 // Für "Neue Aktivität" und "Als Vorlage": Einstellungen übernehmen, Treffer leeren

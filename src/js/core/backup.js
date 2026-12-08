@@ -1,9 +1,10 @@
 // JSON-Backup und CSV-Export (reine Funktionen, ohne DOM).
-import { getCompetitionName, isCompetition } from './competition.js';
+import { formatAwardResult, getCompetitionName, hasCompetitionReport } from './competition.js';
 import { DEFAULT_ROUNDS_COUNT, SESSION_SCHEMA_VERSION } from './constants.js';
 import { formatGermanDecimal, formatHitFactor, formatSeconds } from './format.js';
 import { cloneSessionToEditor, createId } from './model.js';
 import { getRingMax, getSessionTypeLabel } from './scoring.js';
+import { getSessionTypeConfig } from './sessionType.js';
 import { clampFutureTimestamps, toStoredSession } from './session.js';
 import { computeStatistics, getCurrentRounds } from './stats.js';
 
@@ -142,21 +143,32 @@ export function buildCsv(sessions) {
   const lines = [buildCsvHeader(roundColumns).join(';')];
   editors.forEach(ed => {
     const st = computeStatistics(ed);
+    const type = getSessionTypeConfig(ed);
     const rounds = getCurrentRounds(ed);
-    const roundStrings = rounds.map((r, i) => `${st.roundStats[i].sum} (${r.filter(Boolean).join(',')})`);
+    const roundStrings = type.shooting ? rounds.map((r, i) => `${st.roundStats[i].sum} (${r.filter(Boolean).join(',')})`) : [];
     while (roundStrings.length < roundColumns) roundStrings.push('');
-    lines.push([
-      ed.date, getSessionTypeLabel(ed), ed.weaponName, ed.weaponCaliber, ed.distance, ed.scoringMode,
-      ed.scoringMode === 'ipsc' ? ed.ipscFactor : '',
-      st.totalScore, st.maxTotal, st.totalShots, st.xCount,
-      formatGermanDecimal(st.avgPerSeriesExact), formatGermanDecimal(st.avgPerShotExact),
-      ed.ammo, ed.location,
-      ed.roundsCount, ed.shotsPerRound, ed.scoringMode === 'ipsc' ? ed.steelTargets : '', ed.scoringMode === 'ipsc' ? '' : getRingMax(ed),
-      getCompetitionName(ed), isCompetition(ed) ? ed.placement : '', isCompetition(ed) ? ed.participants : '',
-      isCompetition(ed) ? ed.competitionReport : '',
-      ...(ed.scoringMode === 'ipsc'
+    const ipsc = ed.scoringMode === 'ipsc';
+    // Ohne Schussdaten (DryFire, Weiterbildung, Siegerehrung): keine Kennzahlen; Siegerehrung: Gesamtergebnis
+    // in „Gesamt“ bzw. „IPSC_Hit_Factor“
+    const award = formatAwardResult(ed, { withUnit: false });
+    const scoreCols = type.shooting
+      ? [st.totalScore, st.maxTotal, st.totalShots, st.xCount, formatGermanDecimal(st.avgPerSeriesExact), formatGermanDecimal(st.avgPerShotExact)]
+      : [ipsc ? '' : award, '', '', '', '', ''];
+    const ipscCols = !ipsc ? ['', '', '', '', '']
+      : type.shooting
         ? [formatSeconds(ed.ipscTime).replace('–', ''), ed.ipscNoShoots, ed.ipscProcedurals, st.penalties, st.hitFactor === null ? '' : formatHitFactor(st.hitFactor)]
-        : ['', '', '', '', '']),
+        : ['', '', '', '', award];
+    lines.push([
+      ed.date, getSessionTypeLabel(ed), ed.weaponName, ed.weaponCaliber, ed.distance, type.shooting || type.result ? ed.scoringMode : '',
+      ipsc && (type.shooting || type.result) ? ed.ipscFactor : '',
+      ...scoreCols,
+      ed.ammo, ed.location,
+      ...(type.shooting
+        ? [ed.roundsCount, ed.shotsPerRound, ipsc ? ed.steelTargets : '', ipsc ? '' : getRingMax(ed)]
+        : ['', '', '', '']),
+      getCompetitionName(ed), type.placement ? ed.placement : '', type.placement ? ed.participants : '',
+      hasCompetitionReport(ed) ? ed.competitionReport : '',
+      ...ipscCols,
       ...roundStrings
     ].map(csvEscape).join(';'));
   });

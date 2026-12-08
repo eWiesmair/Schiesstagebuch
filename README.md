@@ -25,7 +25,7 @@ Beim Start erscheint ein **Home-Screen**: oben groß **Erfassen** und **Tagebuch
 **Stammdaten**, **Analyse** und **Backup**. Eine Navigationsleiste gibt es nicht – das Logo links oben
 führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
 
-- **Erfassen** – Training oder Bewerb erfassen (Tabs *Treffer* und *Setup*). Vom Home-Screen startet immer eine
+- **Erfassen** – Training, Bewerb, DryFire, Weiterbildung oder Siegerehrung erfassen (Tabs *Treffer* und *Setup*). Vom Home-Screen startet immer eine
   leere Aktivität (bei ungespeicherter Aktivität: *Fortsetzen* oder *Verwerfen & neu*). Aktionen als Icons oben in der
   Statusleiste: Speichern, PNG erstellen, Neu, Als Kopie, Löschen
   - Setup in drei Gruppen: **Art, Datum & Stand** (inkl. Bewerbsdaten, Schießstand aus den Stammdaten mit
@@ -38,6 +38,12 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
   - IPSC-Wertung: Zeit, No-Shoots und Verfahrensfehler; je Fehler (M), No-Shoot und Verfahrensfehler
     10 Punkte Abzug (nie unter 0), **Hit Factor** = Punkte ÷ Zeit – in Grafik, Tagebuch, Analyse und CSV
   - Bewerb: Name und Platzierung erscheinen in der Grafik; der Bewerbsbericht ist ein eigenes PNG
+  - **DryFire** (Übung, Waffe, Notiz), **Weiterbildung** (Titel, Notiz, ohne Waffe) und **Siegerehrung**
+    (Cup/Gesamtwertung: Platz/Teilnehmer, Gesamtpunkte bzw. bei IPSC Hit Factor, Wertungsmodus, Waffe, Notiz) haben
+    keine Schussdaten: ohne Treffer-Tab, Munition, Distanz und Ablauf; Treffer werden beim Wechsel nach Rückfrage
+    entfernt. Die Grafik zeigt Name, Eckdaten und Notiz (Siegerehrung zusätzlich Platzierung & Gesamtergebnis).
+    DryFire und Weiterbildung zählen als Termin, die **Siegerehrung nicht** (die Cup-Runden sind schon als Bewerbe
+    erfasst). Die Analyse wertet nur Training und Bewerb aus.
   - Treffer per Touch-Tastenfeld oder Tastatur (0–9, T = 10, E = 11, X; IPSC: A/C/D/M bzw. S/M)
   - **PNG erstellen**: Ergebnis-Grafik bzw. Bewerbsbericht – **Speichern** legt die PNG auf allen Geräten im
     Download-Ordner ab (Android: Dateien › Downloads, iPhone: Dateien-App › Downloads); **Ansehen** zeigt das Bild groß
@@ -64,9 +70,9 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
 - **Analyse** – Kennzahlen, Leistungsverlauf (Leistung %, Gesamt, Ø/Schuss, Hit Factor) mit Trendlinie,
   Einschätzung „besser / gleichbleibend / schlechter“ und Schussbelastung je Waffe
 - **Nachweis** – eigene Kachel auf der Startseite. **Trainingsnachweis** zum Drucken oder als PDF (z. B. für Behörde/Verband): Zeitraum (letzte 12 Monate,
-  dieses Jahr, Vorjahr, frei), Filter Training/Bewerb und Schießstände, Auswahl der Vereine; Ergebnisse,
+  dieses Jahr, Vorjahr, frei), Arten frei kombinierbar (Checkboxen) und Schießstände, Auswahl der Vereine; Ergebnisse,
   Spalte „Bestätigung Standaufsicht“, Erklärung des Schützen und Vereinsbestätigung je einzeln ein-/ausblendbar.
-  Inhalt: Schütze & Vereine, Zusammenfassung mit aktiven Monaten, Waffenübersicht, Liste aller Termine. Vorschau als
+  Inhalt: Schütze & Vereine, Zusammenfassung mit aktiven Monaten, Waffenübersicht, Liste aller Termine (Siegerehrungen ohne Nummer, „zählt nicht als Termin“). Vorschau als
   A4-Blatt, dann „Drucken / PDF“ (im Druckdialog „Als PDF speichern“). Die gewählten Optionen bleiben gespeichert.
   Dazu **Behördenkontakte & Kontrollen**: Datum, Art (Kontrolle/Überprüfung, Kontakt/Gespräch, Schreiben/Bescheid,
   Antrag/Meldung, Sonstiges), Behörde/Stelle (mit Vorschlägen), Anlass, Sachbearbeiter/Kontrollorgan, Geschäftszahl,
@@ -133,8 +139,9 @@ src/
     store.js          gemeinsamer UI-Zustand
     core/             reine Logik ohne DOM – per Unit-Tests abgedeckt
       constants.js    Presets, Farben, Wertungstabellen, Grenzen für Runden/Schuss
-      scoring.js      Höchstwert, Farben, Einheiten, Training/Bewerb
-      competition.js  Bewerbsname, Platzierung, Bericht, Textumbruch
+      scoring.js      Höchstwert, Farben, Einheiten
+      sessionType.js  Arten (Training, Bewerb, DryFire, Weiterbildung, Siegerehrung): Schussdaten, Zählung
+      competition.js  Name, Platzierung, Gesamtergebnis (Siegerehrung), Bericht/Notiz, Textumbruch
       masterdata.js   Stammdaten: Waffen & Wertungsmodi (bestimmen die Icons), Munition zur Waffe
       ranges.js       Stammdaten: Schießstände, Adresse, Google-Maps-Route
       refs.js         Verknüpfung Eintrag ↔ Stammdaten über IDs (Zuordnung älterer Einträge, Namen nachführen)
@@ -151,7 +158,7 @@ src/
       format.js       Datums-/Zahlenformat, Escaping, Dateinamen
       canvas.js       Zeichnen der 1920×1080-Grafik (Einstieg)
       canvas/         shapes (Hintergrund, Rundrechteck), icons (Waffen/Zielscheiben), header (Kopf + Kennzahlen),
-                      grid (Treffer-Raster), report (Bewerbsbericht)
+                      grid (Treffer-Raster), report (Bewerbsbericht), activity (Arten ohne Schussdaten)
       db.js           IndexedDB
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Backup
       master.js       Stammdaten-Ansicht (Einstieg)

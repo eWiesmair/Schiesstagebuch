@@ -1,5 +1,7 @@
 // Live-Vorschau der Grafik und Kurzinfos rund um die Vorschau.
 import { renderCanvasTo } from '../core/canvas.js';
+import { formatAwardResult, formatPlacement } from '../core/competition.js';
+import { isShootingSession } from '../core/sessionType.js';
 import { formatGermanDate, formatGermanDecimal } from '../core/format.js';
 import { describeFormat, describeScoring, getSessionTypeLabel } from '../core/scoring.js';
 import { findProfileForState } from '../core/masterdata.js';
@@ -13,7 +15,10 @@ export const ctx = canvas.getContext('2d');
 export function renderCanvas() {
   const stats = renderCanvasTo(ctx, store.state);
 
-  byId('headerSummaryBadge').textContent = `${stats.totalScore} / ${stats.maxTotal}`;
+  // Ohne Schussdaten: Art (Siegerehrung: Platz bzw. Gesamtergebnis) statt Trefferwertung
+  byId('headerSummaryBadge').textContent = isShootingSession(store.state)
+    ? `${stats.totalScore} / ${stats.maxTotal}`
+    : (formatPlacement(store.state) || formatAwardResult(store.state) || getSessionTypeLabel(store.state));
 
   const desktopHint = byId('desktopStatsHint');
   const xText = store.state.scoringMode === 'rings' && stats.xCount > 0 ? ` • ${stats.xCount}× X` : '';

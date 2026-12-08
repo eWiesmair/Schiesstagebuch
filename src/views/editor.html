@@ -70,7 +70,7 @@
         <section class="lg:col-span-5 space-y-3">
 
           <!-- Tab-Navigation -->
-          <div class="grid grid-cols-2 p-1 rounded-2xl bg-tactical-900 border border-white/10 gap-1">
+          <div id="editorTabs" class="grid grid-cols-2 p-1 rounded-2xl bg-tactical-900 border border-white/10 gap-1">
             <button id="tabBtnHits" type="button" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 touch-manipulation">
               <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
@@ -169,16 +169,8 @@
             <!-- Karte 1: Art & Datum (+ Bewerbsdaten) -->
             <div class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-3.5">
               <div class="text-xs font-bold uppercase tracking-wider text-gold-400">Art, Datum & Stand</div>
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" data-session-type="training" class="session-type-btn p-3 rounded-xl border text-left transition active:scale-95 touch-manipulation">
-                  <div class="text-sm font-bold">Training</div>
-                  <div class="text-[11px] text-slate-400 mt-0.5">Übung, Technik, Einschießen</div>
-                </button>
-                <button type="button" data-session-type="competition" class="session-type-btn p-3 rounded-xl border text-left transition active:scale-95 touch-manipulation">
-                  <div class="text-sm font-bold">Bewerb</div>
-                  <div class="text-[11px] text-slate-400 mt-0.5">Wettkampf – in der Grafik gold markiert</div>
-                </button>
-              </div>
+              <!-- Art: Buttons aus SESSION_TYPES (discipline.js) -->
+              <div id="sessionTypeButtons" class="grid grid-cols-2 gap-2"></div>
 
               <div class="space-y-2">
                 <div class="flex items-center justify-between">
@@ -200,14 +192,14 @@
                 </div>
               </div>
 
-              <!-- Bewerbsdaten (nur bei "Bewerb") -->
+              <!-- Bewerbsdaten (Bewerb), Übung (DryFire), Titel (Weiterbildung), Cup & Gesamtwertung (Siegerehrung) -->
               <div id="competitionFields" class="hidden pt-3 border-t border-white/10 space-y-2.5">
                 <label class="block space-y-1">
-                  <span class="text-[11px] text-slate-400">Name des Bewerbs (in der Grafik)</span>
+                  <span id="competitionNameLabel" class="text-[11px] text-slate-400">Name des Bewerbs (in der Grafik)</span>
                   <input id="inputCompetitionName" type="text" maxlength="80" list="competitionNameDatalist" placeholder="z. B. Vereinsmeisterschaft KK liegend" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
                   <datalist id="competitionNameDatalist"></datalist>
                 </label>
-                <div class="grid grid-cols-2 gap-2">
+                <div id="placementFields" class="grid grid-cols-2 gap-2">
                   <label class="block space-y-1">
                     <span class="text-[11px] text-slate-400">Platz</span>
                     <input id="inputPlacement" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="z. B. 3" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
@@ -217,21 +209,26 @@
                     <input id="inputParticipants" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="z. B. 24" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
                   </label>
                 </div>
+                <!-- Siegerehrung: Gesamtergebnis von Hand (Wertungsmodus bestimmt Punkte bzw. Hit Factor) -->
+                <label id="awardResultWrap" class="hidden block space-y-1">
+                  <span id="awardResultLabel" class="text-[11px] text-slate-400">Gesamtpunkte</span>
+                  <input id="inputAwardResult" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 1.124" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
+                </label>
                 <label class="block space-y-1">
                   <span class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
-                    <span>Bewerbsbericht – wie ist der Bewerb gelaufen?</span>
+                    <span id="competitionReportLabel">Bewerbsbericht – wie ist der Bewerb gelaufen?</span>
                     <span id="competitionReportCount" class="text-slate-500">0 / 3000</span>
                   </span>
                   <textarea id="inputCompetitionReport" rows="5" maxlength="3000" placeholder="Ablauf, Wetter, Nervosität, Probleme, Erkenntnisse …" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-500 resize-y"></textarea>
-                  <span class="block text-[11px] text-slate-500">Nicht in der Standard-Grafik – eigener Export „Bewerbsbericht“ (PNG im gleichen Design).</span>
+                  <span id="competitionReportHint" class="block text-[11px] text-slate-500">Nicht in der Standard-Grafik – eigener Export „Bewerbsbericht“ (PNG im gleichen Design).</span>
                 </label>
               </div>
             </div>
 
             <!-- Karte 2: Waffe & Munition (aus den Stammdaten) -->
-            <div class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-4">
+            <div id="weaponCard" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-4">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Waffe & Munition</span>
+                <span id="weaponCardTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Waffe & Munition</span>
                 <button type="button" data-goto-master="weapons" class="goto-master-btn text-xs font-semibold text-gold-400 hover:text-gold-300 px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20 transition active:scale-95">Stammdaten</button>
               </div>
               <div class="space-y-1.5">
@@ -243,7 +240,7 @@
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Kaliber</span>
                 <div id="weaponCaliberChips" class="flex flex-wrap gap-1.5"></div>
               </div>
-              <div class="space-y-1.5">
+              <div id="ammoBlock" class="space-y-1.5">
                 <label for="selectAmmoPreset" class="text-xs font-bold uppercase tracking-wider text-slate-400">Munition</label>
                 <select id="selectAmmoPreset" class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500"></select>
                 <p id="ammoInfo" class="hidden text-[11px] text-slate-400 break-words"></p>
@@ -252,7 +249,7 @@
             </div>
 
             <!-- Karte 3: Wertung (Wertungsmodus, Distanz, Ablauf) -->
-            <div class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-4">
+            <div id="scoringCard" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-4">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Wertung</span>
                 <button type="button" data-goto-master="profiles" class="goto-master-btn text-xs font-semibold text-gold-400 hover:text-gold-300 px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20 transition active:scale-95">Stammdaten</button>
@@ -270,7 +267,7 @@
                 <p id="distChipsHint" class="hidden text-[11px] text-slate-500"></p>
               </div>
 
-              <div class="space-y-2">
+              <div id="formatBlock" class="space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Ablauf</span>
                   <span id="formatSummary" class="text-[11px] text-slate-400 text-right"></span>

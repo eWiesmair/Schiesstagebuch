@@ -4,8 +4,9 @@ import { getTodayIso } from '../core/model.js';
 import { hasShooter } from '../core/people.js';
 import {
   buildRecordData, buildRecordHtml, buildRecordTitle, describeRecordFilter, filterRecordSessions,
-  listRecordLocations, RECORD_PERIODS, RECORD_TYPES, resolveRecordPeriod, sanitizeRecordOptions
+  listRecordLocations, RECORD_PERIODS, RECORD_TYPES, resolveRecordPeriod, sanitizeRecordOptions, selectedRecordTypes
 } from '../core/record.js';
+import { getSessionType } from '../core/sessionType.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
@@ -32,7 +33,7 @@ const selectedClubs = () => store.clubs.filter(c => !opts.excludedClubIds.includ
 function currentFilter() {
   const { from, to } = period();
   const locations = allLocations().map(l => l.name).filter(n => selectedLocations.has(n.toLowerCase()));
-  return { from, to, type: opts.type, locations };
+  return { from, to, types: selectedRecordTypes(opts), locations };
 }
 
 function chip(label, active, onClick, data) {
@@ -76,15 +77,22 @@ function renderRecordModal() {
   byId('recordFrom').value = from;
   byId('recordTo').value = to;
 
+  // Arten: frei kombinierbar, mit Anzahl im Zeitraum (unabhängig von Art- und Standfilter)
+  const allInPeriod = filterRecordSessions(store.sessions, { from, to });
   const types = byId('recordTypes');
   types.innerHTML = '';
-  RECORD_TYPES.forEach(t => types.appendChild(chip(t.label, opts.type === t.id, () => {
-    opts.type = t.id;
-    renderRecordModal();
-  }, { recordType: t.id })));
+  RECORD_TYPES.forEach(t => {
+    const n = allInPeriod.filter(s => getSessionType(s) === t.id).length;
+    types.appendChild(checkTile(`${t.label} (${n})`, !opts.excludedTypes.includes(t.id), (on) => {
+      const excluded = new Set(opts.excludedTypes);
+      if (on) excluded.delete(t.id); else excluded.add(t.id);
+      opts.excludedTypes = RECORD_TYPES.map(x => x.id).filter(id => excluded.has(id));
+      renderRecordModal();
+    }, { recordType: t.id }));
+  });
 
   // Stände: Anzahl im gewählten Zeitraum und Art (unabhängig vom Standfilter)
-  const inPeriod = filterRecordSessions(store.sessions, { from, to, type: opts.type });
+  const inPeriod = filterRecordSessions(store.sessions, { from, to, types: selectedRecordTypes(opts) });
   const locWrap = byId('recordLocations');
   locWrap.innerHTML = '';
   const locs = allLocations();
@@ -118,8 +126,12 @@ function renderRecordModal() {
 
 function renderRecordCount() {
   const list = filterRecordSessions(store.sessions, currentFilter());
-  const shots = buildRecordData(list, period()).totals.shots;
-  byId('recordCount').textContent = `${list.length} ${list.length === 1 ? 'Eintrag' : 'Einträge'} · ${shots} Schuss`;
+  const { count, ceremonies, shots } = buildRecordData(list, period()).totals;
+  byId('recordCount').textContent = [
+    `${count} ${count === 1 ? 'Termin' : 'Termine'}`,
+    ceremonies ? `+ ${ceremonies} ${ceremonies === 1 ? 'Siegerehrung' : 'Siegerehrungen'}` : '',
+    `${shots} Schuss`
+  ].filter(Boolean).join(' · ');
 }
 
 export function openRecordModal() {

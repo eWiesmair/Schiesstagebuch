@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { sanitizeClubList, sanitizeShooter } from '../src/js/core/people.js';
 import {
   buildMonthStrip, buildRecordData, buildRecordHtml, buildRecordTitle, describeRecordFilter, filterRecordSessions,
-  listRecordLocations, resolveRecordPeriod, sanitizeRecordOptions, summarizeRecentRecord, weaponCategory
+  describeTypeBreakdown, listRecordLocations, resolveRecordPeriod, sanitizeRecordOptions, selectedRecordTypes,
+  summarizeRecentRecord, weaponCategory
 } from '../src/js/core/record.js';
 
 const ses = (date, extra = {}) => ({
@@ -35,13 +36,28 @@ describe('Kurzüberblick letzte 12 Monate', () => {
     expect(summarizeRecentRecord(sessions, '2026-12-08')).toEqual({ from: '2025-12-09', to: '2026-12-08', count: 4, activeMonths: 3, months: 13 });
     expect(summarizeRecentRecord([], '2026-12-08')).toMatchObject({ count: 0, activeMonths: 0 });
   });
+
+  it('Siegerehrungen zählen nicht als Termin, DryFire und Weiterbildung schon', () => {
+    const sessions = [
+      ses('2026-03-01', { sessionType: 'ceremony' }), ses('2026-04-01', { sessionType: 'dryfire' }),
+      ses('2026-05-01', { sessionType: 'course' }), ses('2026-05-02')
+    ];
+    expect(summarizeRecentRecord(sessions, '2026-12-08')).toMatchObject({ count: 3, activeMonths: 2 });
+  });
 });
 
 describe('Optionen', () => {
   it('ergänzt Standardwerte und verwirft Unbekanntes', () => {
-    const o = sanitizeRecordOptions({ period: 'xyz', type: 'competition', showResults: false, from: 'gestern', excludedClubIds: ['a', 3] });
-    expect(o).toMatchObject({ period: '12m', type: 'competition', showResults: false, showSignatureColumn: true, from: '', excludedClubIds: ['a'] });
-    expect(sanitizeRecordOptions(null).excludedClubIds).toEqual([]);
+    const o = sanitizeRecordOptions({ period: 'xyz', excludedTypes: ['ceremony', 'xyz', 'dryfire'], showResults: false, from: 'gestern', excludedClubIds: ['a', 3] });
+    expect(o).toMatchObject({ period: '12m', excludedTypes: ['dryfire', 'ceremony'], showResults: false, showSignatureColumn: true, from: '', excludedClubIds: ['a'] });
+    expect(selectedRecordTypes(o)).toEqual(['training', 'competition', 'course']);
+    expect(sanitizeRecordOptions(null)).toMatchObject({ excludedClubIds: [], excludedTypes: [] });
+  });
+
+  it('übernimmt die frühere Art-Auswahl (nur Training / nur Bewerb)', () => {
+    expect(selectedRecordTypes(sanitizeRecordOptions({ type: 'competition' }))).toEqual(['competition']);
+    expect(selectedRecordTypes(sanitizeRecordOptions({ type: 'training' }))).toEqual(['training']);
+    expect(selectedRecordTypes(sanitizeRecordOptions({ type: 'all' }))).toHaveLength(5);
   });
 });
 
@@ -56,9 +72,13 @@ describe('Filter', () => {
     expect(list.map(s => s.date)).toEqual(['2026-01-15', '2026-02-01', '2026-03-01']);
   });
 
-  it('Art: nur Training bzw. nur Bewerb', () => {
-    expect(filterRecordSessions(sessions, { type: 'competition' }).map(s => s.date)).toEqual(['2026-02-01']);
-    expect(filterRecordSessions(sessions, { type: 'training' })).toHaveLength(4);
+  it('Arten frei kombinierbar', () => {
+    expect(filterRecordSessions(sessions, { types: ['competition'] }).map(s => s.date)).toEqual(['2026-02-01']);
+    expect(filterRecordSessions(sessions, { types: ['training'] })).toHaveLength(4);
+    expect(filterRecordSessions(sessions, { types: ['training', 'competition'] })).toHaveLength(5);
+    expect(filterRecordSessions(sessions, { types: [] })).toEqual([]);
+    const more = [...sessions, ses('2026-02-02', { sessionType: 'ceremony' }), ses('2026-02-03', { sessionType: 'dryfire' })];
+    expect(filterRecordSessions(more, { types: ['ceremony', 'dryfire'] }).map(s => s.date)).toEqual(['2026-02-02', '2026-02-03']);
   });
 
   it('Stände ohne Groß-/Kleinschreibung, auch „ohne Angabe“', () => {
@@ -75,9 +95,12 @@ describe('Filter', () => {
 
   it('beschreibt aktive Filter', () => {
     const all = listRecordLocations(sessions);
-    expect(describeRecordFilter({ type: 'all', locations: all.map(l => l.name) }, all)).toBe('');
-    expect(describeRecordFilter({ type: 'training', locations: ['Stand A'] }, all)).toBe('nur Training · Stand A');
-    expect(describeRecordFilter({ type: 'competition', locations: ['Stand A', 'Stand B', ''] }, [...all, { name: 'X' }])).toBe('nur Bewerbe · 3 Schießstände');
+    const allTypes = ['training', 'competition', 'dryfire', 'course', 'ceremony'];
+    expect(describeRecordFilter({ types: allTypes, locations: all.map(l => l.name) }, all)).toBe('');
+    expect(describeRecordFilter({ types: null, locations: null }, all)).toBe('');
+    expect(describeRecordFilter({ types: ['training'], locations: ['Stand A'] }, all)).toBe('nur Training · Stand A');
+    expect(describeRecordFilter({ types: ['competition', 'ceremony'], locations: ['Stand A', 'Stand B', ''] }, [...all, { name: 'X' }]))
+      .toBe('nur Bewerb, Siegerehrung · 3 Schießstände');
   });
 });
 
@@ -95,7 +118,9 @@ describe('Inhalt', () => {
     const data = buildRecordData(sessions, { from: '2026-01-01', to: '2026-02-28' }, {
       ranges: [{ name: 'Stand A', zip: '4020', city: 'Linz' }]
     });
-    expect(data.totals).toEqual({ count: 2, training: 1, competition: 1, shots: 14, activeMonths: 2, months: 2 });
+    expect(data.totals).toEqual({
+      count: 2, byType: { training: 1, competition: 1, dryfire: 0, course: 0, ceremony: 0 }, ceremonies: 0, shots: 14, activeMonths: 2, months: 2
+    });
     expect(data.rows[0]).toMatchObject({ weekday: 'Sa', location: 'Stand A', locationPlace: '4020 Linz', category: 'Kurzwaffe', shots: 7, result: '63 / 100', format: '2 × 5', distance: '25m' });
     expect(data.rows[1]).toMatchObject({ competition: true, competitionName: 'Pokal', placement: 'Platz 3 von 20', category: 'Langwaffe' });
     expect(data.weapons.map(w => [w.label, w.count, w.shots])).toEqual([['Büchse · .308', 1, 7], ['Sportpistole · .22lr', 1, 7]]);
@@ -106,6 +131,38 @@ describe('Inhalt', () => {
     const data = buildRecordData([...w('Walther P10', 3), ...w(''), ...w('glock 17'), ...w('Walther P2', 2), ...w('CZ Shadow 2')],
       { from: '2026-01-01', to: '2026-01-31' });
     expect(data.weapons.map(x => x.label)).toEqual(['CZ Shadow 2', 'glock 17', 'Walther P2', 'Walther P10', 'Ohne Waffe']);
+  });
+
+  it('Siegerehrung erscheint, zählt aber nicht; DryFire/Weiterbildung zählen ohne Schuss', () => {
+    const sessions = [
+      ses('2026-01-10'),
+      ses('2026-01-20', { sessionType: 'dryfire', competitionName: 'Ziehen' }),
+      ses('2026-02-07', { sessionType: 'course', competitionName: 'Kampfrichterkurs' }),
+      ses('2026-03-01', { sessionType: 'ceremony', competitionName: 'Landescup', placement: 2, participants: 30, awardResult: 1124 }),
+      ses('2026-03-02', { sessionType: 'ceremony', scoringMode: 'ipsc', awardResult: '5,5' })
+    ];
+    const data = buildRecordData(sessions, { from: '2026-01-01', to: '2026-03-31' });
+    expect(data.totals).toMatchObject({
+      count: 3, ceremonies: 2, shots: 7, activeMonths: 2, months: 3,
+      byType: { training: 1, competition: 0, dryfire: 1, course: 1, ceremony: 2 }
+    });
+    expect(data.months.map(m => m.count)).toEqual([2, 1, 0]);
+    expect(data.rows[1]).toMatchObject({ typeLabel: 'DryFire', counted: true, shooting: false, shots: 0, result: '', discipline: '', weapon: 'Sportpistole' });
+    expect(data.rows[2]).toMatchObject({ typeLabel: 'Weiterbildung', competitionName: 'Kampfrichterkurs', weapon: '', category: '' });
+    expect(data.rows[3]).toMatchObject({ typeLabel: 'Siegerehrung', counted: false, result: '1124 Ringe', placement: 'Platz 2 von 30' });
+    expect(data.rows[4].result).toBe('HF 5,5000');
+    // Waffenübersicht ohne Weiterbildung und Siegerehrung; DryFire mit 0 Schuss
+    expect(data.weapons.map(w => [w.label, w.count, w.shots])).toEqual([['Sportpistole · .22lr', 2, 7]]);
+    expect(describeTypeBreakdown(data.totals)).toBe('1 Training, 1 DryFire, 1 Weiterbildung');
+
+    const html = buildRecordHtml(data, { showResults: true, showSignatureColumn: false }, {});
+    expect(html).toContain('Summe: 3 Termine (1 Training, 1 DryFire, 1 Weiterbildung) · zzgl. 2 Siegerehrungen (nicht gezählt)');
+    expect(html).toContain('zählt nicht als Termin');
+    expect(html).toContain('<b>Siegerehrung</b>');
+    expect(html).toContain('<b>3</b><span>Termine<br>+ 2 Siegerehrungen</span>');
+    expect(html).toContain('<b>1 / 1 / 1</b><span>Training / DryFire / Weiterbildung</span>');
+    // Laufende Nummer nur für gezählte Termine
+    expect([...html.matchAll(/<td class="tn-r">(\d+|–)<\/td>\s*<td class="tn-nowrap">/g)].map(m => m[1])).toEqual(['1', '2', '3', '–', '–']);
   });
 
   it('Waffenart', () => {

@@ -14,7 +14,7 @@ function ringEntry(overrides = {}) {
 describe('Tagebuch-Karte', () => {
   it('fasst einen Ring-Eintrag in drei Zeilen zusammen', () => {
     expect(summarizeEntry(ringEntry(), profiles)).toEqual({
-      date: '07.12.2026', type: 'Training', competition: false,
+      date: '07.12.2026', type: 'Training', competition: false, highlight: false,
       primary: '44 / 500', secondary: 'Ø 8,8',
       title: 'Glock 17 · 25m · Ringwertung', subtitle: 'SV Nord'
     });
@@ -35,6 +35,35 @@ describe('Tagebuch-Karte', () => {
   it('nennt ohne passenden Wertungsmodus die Wertung selbst', () => {
     expect(getScoringLabel(ringEntry({ targetType: 'wild' }), profiles)).toBe('Ringe 0–10');
     expect(summarizeEntry(createNewEditorState()).title).toBe('Ohne Waffe · Ringe 0–10');
+  });
+});
+
+describe('Arten ohne Schussdaten', () => {
+  it('Siegerehrung: Platz und Gesamtergebnis statt Treffern, Cup als Titel', () => {
+    const st = ringEntry({ sessionType: 'ceremony', competitionName: 'Landescup', placement: 2, participants: 31, awardResult: '1124' });
+    expect(summarizeEntry(st, profiles)).toMatchObject({
+      type: 'Siegerehrung', highlight: true, competition: false,
+      primary: '2. / 31', secondary: '1124 Ringe', title: 'Landescup', subtitle: 'Glock 17 · Ringwertung · SV Nord'
+    });
+    const map = Object.fromEntries(describeEntryDetails(st, profiles).map(r => [r.label, r.value]));
+    expect(map).toEqual({
+      Datum: '07.12.2026', Art: 'Siegerehrung – Landescup', Platzierung: 'Platz 2 von 31', Ergebnis: '1124 Ringe',
+      Wertung: 'Ringwertung', Waffe: 'Glock 17', Schießstand: 'SV Nord'
+    });
+  });
+
+  it('Siegerehrung IPSC: Hit Factor', () => {
+    const st = cloneSessionToEditor({ sessionType: 'ceremony', scoringMode: 'ipsc', awardResult: '5,12345' });
+    expect(summarizeEntry(st, profiles).primary).toBe('HF 5,1235');
+  });
+
+  it('DryFire mit Waffe, Weiterbildung ohne Waffe – ohne Ergebnis', () => {
+    expect(summarizeEntry(ringEntry({ sessionType: 'dryfire' }), profiles)).toMatchObject({
+      type: 'DryFire', primary: '', secondary: '', title: 'Glock 17', subtitle: 'SV Nord'
+    });
+    const course = cloneSessionToEditor({ sessionType: 'course', competitionName: 'Kampfrichterkurs', weaponName: 'Glock 17', location: 'LSV' });
+    expect(summarizeEntry(course, profiles)).toMatchObject({ type: 'Weiterbildung', title: 'Kampfrichterkurs', subtitle: 'LSV' });
+    expect(describeEntryDetails(course, profiles).map(r => r.label)).toEqual(['Datum', 'Art', 'Schießstand']);
   });
 });
 

@@ -2,10 +2,11 @@
 import {
   DEFAULT_IPSC_HITS_PER_PAPER, DEFAULT_IPSC_PAPER_TARGETS, DEFAULT_IPSC_STEEL_TARGETS, DEFAULT_ROUNDS_COUNT,
   DEFAULT_SHOTS_PER_ROUND, MAX_IPSC_HITS_PER_PAPER, MAX_IPSC_PAPER_TARGETS, MAX_IPSC_STEEL_TARGETS, MAX_ROUNDS,
-  MAX_IPSC_PENALTY_COUNT, MAX_IPSC_TIME, MAX_SHOTS_PER_ROUND, MIN_ROUNDS, MIN_SHOTS_PER_ROUND
+  MAX_IPSC_PENALTY_COUNT, MAX_IPSC_TIME, MAX_SHOTS_PER_ROUND, MIN_ROUNDS, MIN_SHOTS_PER_ROUND, SESSION_TYPES
 } from './constants.js';
 import { normalizeCompetitionFields } from './competition.js';
 import { clampInt, getRingMax } from './scoring.js';
+import { normalizeSessionType } from './sessionType.js';
 
 export function createId() {
   if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') {
@@ -134,11 +135,12 @@ export function normalizeIpscTime(value) {
 export function cloneSessionToEditor(src = {}) {
   const scoringMode = src.scoringMode === 'ipsc' ? 'ipsc' : 'rings';
   const format = resolveFormat({ ...src, scoringMode });
-  return {
+  const sessionType = normalizeSessionType(src.sessionType);
+  const out = {
     id: src.id ? text(src.id, 100) : null,
     createdAt: src.createdAt ? text(src.createdAt, 40) : null,
     updatedAt: src.updatedAt ? text(src.updatedAt, 40) : null,
-    sessionType: src.sessionType === 'competition' ? 'competition' : 'training',
+    sessionType,
     date: isoDate(src.date) || getTodayIso(),
     ...normalizeCompetitionFields(src),
     // Waffe & Munition (aus den Stammdaten). Verknüpfung über die ID; der Name ist eine Kopie,
@@ -168,6 +170,22 @@ export function cloneSessionToEditor(src = {}) {
     rangeId: text(src.rangeId, 80),
     location: text(src.location)
   };
+  return stripUnusedFields(out);
+}
+
+/**
+ * DryFire, Weiterbildung, Siegerehrung: ohne Schussdaten (Treffer, Munition, Distanz, IPSC-Zeit/Strafen);
+ * Weiterbildung ohne Waffe; Gesamtergebnis nur bei der Siegerehrung. Wertungsmodus und Ablauf bleiben
+ * als Einstellung erhalten (Siegerehrung: Punkte oder Hit Factor; Wechsel zurück zu Training).
+ */
+function stripUnusedFields(state) {
+  const type = SESSION_TYPES[state.sessionType];
+  if (!type.result) state.awardResult = '';
+  if (type.shooting) return state;
+  state.rounds = state.rounds.map(row => row.map(() => ''));
+  Object.assign(state, { ammoId: '', ammo: '', distance: '', ipscTime: '', ipscNoShoots: 0, ipscProcedurals: 0 });
+  if (!type.weapon) Object.assign(state, { weaponId: '', weaponName: '', weaponCaliber: '' });
+  return state;
 }
 
 // Anzeige der Waffe: "CZ Shadow 2 · .22lr" (ohne Kaliber nur der Name)

@@ -1,5 +1,6 @@
 // Trainingsnachweis (Druck / PDF): Zeitraum, Filter, Kennzahlen und HTML-Dokument – reine Funktionen.
-import { formatPlacement, getCompetitionName, isCompetition } from './competition.js';
+import { formatAwardResult, formatPlacement, getCompetitionName, isCompetition } from './competition.js';
+import { SESSION_TYPES, SESSION_TYPE_IDS } from './constants.js';
 import { escapeHtml, formatHitFactor, formatShortDate } from './format.js';
 import { findProfileForState } from './masterdata.js';
 import { cloneSessionToEditor, getWeaponLabel } from './model.js';
@@ -7,6 +8,7 @@ import { describeFederation, describeMembership } from './people.js';
 import { findRangeForState } from './ranges.js';
 import { describeFormat, describeScoring } from './scoring.js';
 import { chronological } from './session.js';
+import { getSessionType, isCountedSession } from './sessionType.js';
 import { computeStatistics } from './stats.js';
 
 export const RECORD_PERIODS = [
@@ -15,17 +17,14 @@ export const RECORD_PERIODS = [
   { id: 'lastYear', label: 'Vorjahr' },
   { id: 'custom', label: 'Frei wählen' }
 ];
-export const RECORD_TYPES = [
-  { id: 'all', label: 'Alle' },
-  { id: 'training', label: 'Nur Training' },
-  { id: 'competition', label: 'Nur Bewerb' }
-];
+// Arten zum An-/Abwählen (Reihenfolge wie im Erfassen)
+export const RECORD_TYPES = SESSION_TYPE_IDS.map(id => ({ id, label: SESSION_TYPES[id].label, counted: SESSION_TYPES[id].counted }));
 
 export const DEFAULT_RECORD_OPTIONS = {
   period: '12m',
   from: '',
   to: '',
-  type: 'all',
+  excludedTypes: [], // abgewählte Arten (neue Arten sind damit automatisch ausgewählt)
   showResults: true,
   showSignatureColumn: true,
   showShooterDeclaration: true,
@@ -45,7 +44,7 @@ export function sanitizeRecordOptions(raw) {
     period: RECORD_PERIODS.some(p => p.id === src.period) ? src.period : DEFAULT_RECORD_OPTIONS.period,
     from: ISO.test(src.from || '') ? src.from : '',
     to: ISO.test(src.to || '') ? src.to : '',
-    type: RECORD_TYPES.some(t => t.id === src.type) ? src.type : DEFAULT_RECORD_OPTIONS.type,
+    excludedTypes: sanitizeExcludedTypes(src),
     showResults: bool('showResults'),
     showSignatureColumn: bool('showSignatureColumn'),
     showShooterDeclaration: bool('showShooterDeclaration'),
@@ -53,6 +52,16 @@ export function sanitizeRecordOptions(raw) {
     excludedClubIds: Array.isArray(src.excludedClubIds) ? src.excludedClubIds.filter(id => typeof id === 'string') : []
   };
 }
+
+// Abgewählte Arten; ältere Optionen hatten nur "type": 'all' | 'training' | 'competition'
+function sanitizeExcludedTypes(src) {
+  if (Array.isArray(src.excludedTypes)) return SESSION_TYPE_IDS.filter(id => src.excludedTypes.includes(id));
+  if (src.type === 'training' || src.type === 'competition') return SESSION_TYPE_IDS.filter(id => id !== src.type);
+  return [];
+}
+
+// Gewählte Arten aus den Optionen (Reihenfolge wie RECORD_TYPES)
+export const selectedRecordTypes = (opts) => SESSION_TYPE_IDS.filter(id => !(opts.excludedTypes || []).includes(id));
 
 const pad = (n) => String(n).padStart(2, '0');
 const toIso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -99,19 +108,22 @@ export function listRecordLocations(sessions) {
 
 /**
  * Einträge für den Nachweis, chronologisch.
- * filter: { from, to, type: 'all' | 'training' | 'competition', locations: null (alle) | ['Stand A', ''] }
+ * filter: { from, to, types: null (alle) | ['training', 'ceremony', …], locations: null (alle) | ['Stand A', ''] }
  */
-export function filterRecordSessions(sessions, { from, to, type = 'all', locations = null } = {}) {
+export function filterRecordSessions(sessions, { from, to, types = null, locations = null } = {}) {
   const wanted = Array.isArray(locations) ? new Set(locations.map(l => String(l).trim().toLowerCase())) : null;
+  const wantedTypes = Array.isArray(types) ? new Set(types) : null;
   return (sessions || [])
     .filter(s => ISO.test(s.date || '') && (!from || s.date >= from) && (!to || s.date <= to))
-    .filter(s => type === 'all' || (type === 'competition') === isCompetition(s))
+    .filter(s => !wantedTypes || wantedTypes.has(getSessionType(s)))
     .filter(s => !wanted || wanted.has(locationKey(s).toLowerCase()))
     .sort(chronological);
 }
 
 // Kalendermonate des Zeitraums: [{ key: '2026-01', label: 'Jän', year: 2026, count }]
-export function buildMonthStrip(from, to, sessions) {
+// Gezählt werden nur Termine (keine Siegerehrungen).
+export function buildMonthStrip(from, to, allSessions) {
+  const sessions = allSessions.filter(isCountedSession);
   const out = [];
   if (!ISO.test(from || '') || !ISO.test(to || '')) return out;
   let [y, m] = from.split('-').map(Number);
@@ -126,9 +138,10 @@ export function buildMonthStrip(from, to, sessions) {
 }
 
 // Kurzüberblick der letzten 12 Monate (Nachweis-Seite, Startseite): { from, to, count, activeMonths, months }
+// count = Termine ohne Siegerehrungen
 export function summarizeRecentRecord(sessions, todayIso) {
   const { from, to } = resolveRecordPeriod('12m', todayIso);
-  const list = filterRecordSessions(sessions, { from, to });
+  const list = filterRecordSessions(sessions, { from, to }).filter(isCountedSession);
   const months = buildMonthStrip(from, to, list);
   return { from, to, count: list.length, activeMonths: months.filter(m => m.count > 0).length, months: months.length };
 }
@@ -138,6 +151,15 @@ export const weaponCategory = (icon) => (icon === 'ar' || icon === 'precision' ?
 
 const resultText = (ed, st) => (ed.scoringMode === 'ipsc' ? `HF ${formatHitFactor(st.hitFactor)}` : `${st.totalScore} / ${st.maxTotal}`);
 
+// "9 Training, 2 Bewerb, 1 Weiterbildung" – gezählte Arten mit mindestens einem Termin
+export function describeTypeBreakdown(totals) {
+  const parts = RECORD_TYPES.filter(t => t.counted && totals.byType[t.id]).map(t => `${totals.byType[t.id]} ${t.label}`);
+  return parts.length ? parts.join(', ') : '0 Training';
+}
+
+// Siegerehrungen (zählen nicht als Termin): "1 Siegerehrung" / "2 Siegerehrungen"
+const ceremonyText = (n) => `${n} ${n === 1 ? 'Siegerehrung' : 'Siegerehrungen'}`;
+
 /**
  * Inhalt des Nachweises aus den (bereits gefilterten) Einträgen.
  * Liefert Zeilen, Summen, Monatsübersicht und Übersicht je Waffe.
@@ -145,12 +167,19 @@ const resultText = (ed, st) => (ed.scoringMode === 'ipsc' ? `HF ${formatHitFacto
 export function buildRecordData(sessions, { from, to }, { profiles = [], ranges = [] } = {}) {
   const rows = sessions.map(s => {
     const ed = cloneSessionToEditor(s);
+    const type = getSessionType(ed);
+    const cfg = SESSION_TYPES[type];
     const st = computeStatistics(ed);
     const range = findRangeForState(ranges, ed);
     const profile = findProfileForState(profiles, ed);
+    const scoring = profile ? profile.name : describeScoring(ed);
     return {
       date: ed.date,
       weekday: WEEKDAYS[parseIso(ed.date).getDay()],
+      type,
+      typeLabel: cfg.label,
+      counted: cfg.counted, // Siegerehrung: nicht als Termin gezählt
+      shooting: cfg.shooting,
       competition: isCompetition(ed),
       competitionName: getCompetitionName(ed),
       location: ed.location.trim(),
@@ -158,18 +187,21 @@ export function buildRecordData(sessions, { from, to }, { profiles = [], ranges 
       weapon: ed.weaponName.trim(),
       caliber: ed.weaponCaliber.trim(),
       weaponLabel: getWeaponLabel(ed),
-      category: weaponCategory(ed.weaponIcon),
-      discipline: profile ? profile.name : describeScoring(ed),
-      format: describeFormat(ed),
-      distance: ed.scoringMode === 'ipsc' ? '' : ed.distance.trim(),
-      shots: st.totalShots,
-      result: resultText(ed, st),
+      // Waffenart nur mit Waffe (ohne Schussdaten ist die Waffe oft leer)
+      category: cfg.weapon && (cfg.shooting || ed.weaponName.trim()) ? weaponCategory(ed.weaponIcon) : '',
+      // Ohne Schussdaten: keine Disziplin/Schusszahl; Siegerehrung mit Wertung und Gesamtergebnis
+      discipline: cfg.shooting || cfg.result ? scoring : '',
+      format: cfg.shooting ? describeFormat(ed) : '',
+      distance: cfg.shooting && ed.scoringMode !== 'ipsc' ? ed.distance.trim() : '',
+      shots: cfg.shooting ? st.totalShots : 0,
+      result: cfg.shooting ? resultText(ed, st) : formatAwardResult(ed),
       placement: formatPlacement(ed)
     };
   });
+  const counted = rows.filter(r => r.counted);
 
   const weapons = new Map();
-  rows.forEach(r => {
+  counted.filter(r => SESSION_TYPES[r.type].weapon).forEach(r => {
     const key = (r.weaponLabel || '').toLowerCase();
     const w = weapons.get(key) || { label: r.weaponLabel || 'Ohne Waffe', category: r.category, count: 0, shots: 0 };
     w.count += 1;
@@ -178,7 +210,7 @@ export function buildRecordData(sessions, { from, to }, { profiles = [], ranges 
   });
 
   const months = buildMonthStrip(from, to, sessions);
-  const competitions = rows.filter(r => r.competition).length;
+  const byType = Object.fromEntries(SESSION_TYPE_IDS.map(id => [id, rows.filter(r => r.type === id).length]));
   return {
     from,
     to,
@@ -188,9 +220,9 @@ export function buildRecordData(sessions, { from, to }, { profiles = [], ranges 
     weapons: [...weapons.values()].sort((a, b) => (a.label === 'Ohne Waffe') - (b.label === 'Ohne Waffe')
       || a.label.localeCompare(b.label, 'de', { numeric: true, sensitivity: 'base' })),
     totals: {
-      count: rows.length,
-      training: rows.length - competitions,
-      competition: competitions,
+      count: counted.length, // Termine (ohne Siegerehrungen)
+      byType,
+      ceremonies: rows.length - counted.length,
       shots: rows.reduce((acc, r) => acc + r.shots, 0),
       activeMonths: months.filter(m => m.count > 0).length,
       months: months.length
@@ -239,10 +271,12 @@ function summaryBlock(data) {
     const showYear = data.months.length > 13 && (m.label === 'Jän' || m === data.months[0]);
     return `<div class="tn-mo ${m.count ? 'tn-has' : 'tn-zero'}">${m.label}${showYear ? `<i>${String(m.year).slice(2)}</i>` : ''}<b>${m.count}</b></div>`;
   }).join('');
+  const types = RECORD_TYPES.filter(x => x.counted && t.byType[x.id]);
+  const shown = types.length ? types : RECORD_TYPES.filter(x => x.id === 'training');
   return `<div class="tn-box"><h2>Zusammenfassung</h2>
     <div class="tn-kpis">
-      <div><b>${t.count}</b><span>Termine</span></div>
-      <div><b>${t.training} / ${t.competition}</b><span>Training / Bewerb</span></div>
+      <div><b>${t.count}</b><span>Termine${t.ceremonies ? `<br>+ ${ceremonyText(t.ceremonies)}` : ''}</span></div>
+      <div><b>${shown.map(x => t.byType[x.id]).join(' / ')}</b><span>${shown.map(x => x.label).join(' / ')}</span></div>
       <div><b>${t.activeMonths}/${t.months}</b><span>Monate aktiv</span></div>
       <div><b>${t.shots.toLocaleString('de-AT')}</b><span>Schuss</span></div>
     </div>
@@ -263,20 +297,27 @@ function listTable(data, opts) {
     opts.showResults ? '<th>Ergebnis</th>' : '',
     opts.showSignatureColumn ? '<th class="tn-sign">Bestätigung Standaufsicht</th>' : ''
   ].join('');
-  const body = data.rows.map((r, i) => `<tr>
-    <td class="tn-r">${i + 1}</td>
+  // Laufende Nummer nur für gezählte Termine (Siegerehrung ohne Nummer)
+  let nr = 0;
+  const body = data.rows.map(r => {
+    const label = r.type === 'competition' || r.type === 'ceremony' ? `<b>${e(r.typeLabel)}</b>` : e(r.typeLabel);
+    const sub = [r.competitionName, r.counted ? '' : 'zählt nicht als Termin'].filter(Boolean).map(x => `<div class="tn-sub">${e(x)}</div>`).join('');
+    return `<tr>
+    <td class="tn-r">${r.counted ? ++nr : '–'}</td>
     <td class="tn-nowrap">${r.weekday} ${formatShortDate(r.date)}</td>
-    <td>${r.competition ? `<b>Bewerb</b>${r.competitionName ? `<div class="tn-sub">${e(r.competitionName)}</div>` : ''}` : 'Training'}</td>
+    <td>${label}${sub}</td>
     <td>${r.location ? e(r.location) : '–'}${r.locationPlace ? `<div class="tn-sub">${e(r.locationPlace)}</div>` : ''}</td>
     <td>${r.weapon ? e(r.weapon) : '–'}<div class="tn-sub">${e([r.caliber, r.category].filter(Boolean).join(' · '))}</div></td>
-    <td>${e(r.discipline)}<div class="tn-sub">${e([r.format, r.distance].filter(Boolean).join(' · '))}</div></td>
-    <td class="tn-r">${r.shots}</td>
-    ${opts.showResults ? `<td class="tn-res tn-nowrap">${e(r.result)}${r.placement ? `<div class="tn-sub">${e(r.placement)}</div>` : ''}</td>` : ''}
+    <td>${r.discipline ? e(r.discipline) : '–'}<div class="tn-sub">${e([r.format, r.distance].filter(Boolean).join(' · '))}</div></td>
+    <td class="tn-r">${r.shooting ? r.shots : '–'}</td>
+    ${opts.showResults ? `<td class="tn-res tn-nowrap">${r.result ? e(r.result) : (r.placement ? '' : '–')}${r.placement ? `<div class="tn-sub">${e(r.placement)}</div>` : ''}</td>` : ''}
     ${opts.showSignatureColumn ? '<td class="tn-sign"></td>' : ''}
-  </tr>`).join('');
+  </tr>`;
+  }).join('');
   const t = data.totals;
   const tail = (opts.showResults ? 1 : 0) + (opts.showSignatureColumn ? 1 : 0);
-  const sum = `<tr class="tn-sum"><td></td><td colspan="5">Summe: ${t.count} ${t.count === 1 ? 'Termin' : 'Termine'} (${t.training} Training, ${t.competition} Bewerb)</td><td class="tn-r">${t.shots}</td>${tail ? `<td colspan="${tail}"></td>` : ''}</tr>`;
+  const extra = t.ceremonies ? ` · zzgl. ${ceremonyText(t.ceremonies)} (nicht gezählt)` : '';
+  const sum = `<tr class="tn-sum"><td></td><td colspan="5">Summe: ${t.count} ${t.count === 1 ? 'Termin' : 'Termine'} (${describeTypeBreakdown(t)})${extra}</td><td class="tn-r">${t.shots}</td>${tail ? `<td colspan="${tail}"></td>` : ''}</tr>`;
   const empty = data.rows.length ? '' : `<tr><td colspan="${7 + tail}" class="tn-empty">Keine Einträge im gewählten Zeitraum.</td></tr>`;
   return `<table class="tn-list"><thead><tr>${head}</tr></thead><tbody>${body}${empty}${sum}</tbody></table>`;
 }
@@ -285,7 +326,7 @@ function confirmBlocks(opts, clubs) {
   const boxes = [];
   if (opts.showShooterDeclaration) {
     boxes.push(`<div class="tn-box tn-confirm"><h2>Erklärung des Schützen</h2>
-      <p>Ich bestätige, dass die oben aufgeführten Trainings und Bewerbe von mir persönlich durchgeführt wurden und die Angaben vollständig und richtig sind.</p>
+      <p>Ich bestätige, dass die oben aufgeführten Aktivitäten von mir persönlich durchgeführt wurden und die Angaben vollständig und richtig sind.</p>
       <div class="tn-line"><span>Ort, Datum</span><span>Unterschrift</span></div></div>`);
   }
   if (opts.showClubConfirmation) {
@@ -314,7 +355,7 @@ export function buildRecordHtml(data, opts, { shooter = null, clubs = [], create
     <div class="tn-head">
       <div><h1>Trainingsnachweis Sportschießen</h1>
         <div class="tn-period">Zeitraum <b>${period}</b>${note ? ` (${e(note)})` : ''}</div></div>
-      <div class="tn-meta">Erstellt am ${formatShortDate(createdIso)}<br>aus Schießtagebuch · ${data.totals.count} ${data.totals.count === 1 ? 'Eintrag' : 'Einträge'}</div>
+      <div class="tn-meta">Erstellt am ${formatShortDate(createdIso)}<br>aus Schießtagebuch · ${data.rows.length} ${data.rows.length === 1 ? 'Eintrag' : 'Einträge'}</div>
     </div>
     <div class="tn-grid">${shooterBlock(shooter, clubs)}${summaryBlock(data)}</div>
     ${weaponBlock(data)}
@@ -325,10 +366,11 @@ export function buildRecordHtml(data, opts, { shooter = null, clubs = [], create
 }
 
 // Hinweis auf aktive Filter (für den Kopf des Dokuments)
-export function describeRecordFilter({ type = 'all', locations = null } = {}, allLocations = []) {
+export function describeRecordFilter({ types = null, locations = null } = {}, allLocations = []) {
   const parts = [];
-  if (type === 'training') parts.push('nur Training');
-  if (type === 'competition') parts.push('nur Bewerbe');
+  if (Array.isArray(types) && types.length < RECORD_TYPES.length) {
+    parts.push(`nur ${RECORD_TYPES.filter(t => types.includes(t.id)).map(t => t.label).join(', ') || 'keine Art'}`);
+  }
   if (Array.isArray(locations) && locations.length < allLocations.length) {
     const names = locations.map(l => l || 'ohne Stand');
     parts.push(names.length <= 2 ? names.join(', ') : `${names.length} Schießstände`);

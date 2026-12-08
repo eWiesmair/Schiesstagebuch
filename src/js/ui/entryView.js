@@ -1,11 +1,12 @@
 // Ansicht eines gespeicherten Eintrags: schreibgeschützt, ohne Tastenfeld.
 // Nutzt einen eigenen Zustand (store.viewState) – der Entwurf im Erfassen-Modus bleibt unberührt.
 import { renderCanvasTo } from '../core/canvas.js';
-import { hasCompetitionReport } from '../core/competition.js';
+import { getReportTitle, hasCompetitionReport } from '../core/competition.js';
 import { describeEntryDetails } from '../core/entry.js';
 import { formatShortDate } from '../core/format.js';
 import { cloneSessionToEditor, getTargetPlan } from '../core/model.js';
 import { getRingMax, getRowLabel, getTileStyle } from '../core/scoring.js';
+import { isShootingSession } from '../core/sessionType.js';
 import { computeStatistics, getCurrentRounds } from '../core/stats.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
@@ -42,6 +43,7 @@ function renderDetails(state) {
   });
   const hasReport = hasCompetitionReport(state);
   byId('entryReportCard').classList.toggle('hidden', !hasReport);
+  byId('entryReportTitle').textContent = getReportTitle(state);
   byId('entryReportText').textContent = hasReport ? state.competitionReport.trim() : '';
 }
 
@@ -120,7 +122,10 @@ export function renderEntryView() {
   byId('entryStatusText').textContent = formatShortDate(state.date);
   renderEntryCanvas();
   renderDetails(state);
-  renderRounds(state);
+  // DryFire, Weiterbildung, Siegerehrung: keine Treffer
+  const shooting = isShootingSession(state);
+  byId('entryRoundsSection').classList.toggle('hidden', !shooting);
+  if (shooting) renderRounds(state);
 }
 
 export function bindEntryEvents() {
