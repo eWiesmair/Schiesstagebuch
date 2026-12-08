@@ -109,121 +109,138 @@ const readSyncedFile = (page) => page.evaluate(async () => {
   return JSON.parse(await file.text());
 });
 
-test('Direkt-Sync: Verknüpfung bleibt nach Neustart erhalten und schreibt beim Speichern', async ({ page }) => {
-  await stubSavePicker(page);
-  await openBackup(page);
-  await expect(page.locator('#backupSync .master-summary')).toHaveText('Nicht verknüpft');
-  await openSection(page, 'backupSync');
-  await page.click('#btnLinkBackupFile');
-  await expect(page.locator('#fsSyncBadge')).toHaveText('SchiessTagebuch_Datenbank.json');
-  await expect(page.locator('#backupSync .master-summary')).toHaveText('Verknüpft');
-  await expect(page.locator('#fsSyncLast')).not.toHaveText('–');
-  expect((await readSyncedFile(page)).sessions).toHaveLength(0);
+// Direkt-Sync nur am PC (am Handy abgeschaltet, siehe Test am Ende)
+test.describe('Direkt-Sync am PC', () => {
+  test.skip(({ isMobile }) => isMobile, 'Direkt-Sync ist am Handy abgeschaltet');
 
-  // Verknüpfung in IndexedDB gespeichert (nur Schlüssel prüfen, Wert nicht lesen – siehe oben)
-  expect(await metaKeys(page)).toContain('backupFileHandle');
+  test('Verknüpfung bleibt nach Neustart erhalten und schreibt beim Speichern', async ({ page }) => {
+    await stubSavePicker(page);
+    await openBackup(page);
+    await expect(page.locator('#backupSync .master-summary')).toHaveText('Nicht verknüpft');
+    await openSection(page, 'backupSync');
+    await page.click('#btnLinkBackupFile');
+    await expect(page.locator('#fsSyncBadge')).toHaveText('SchiessTagebuch_Datenbank.json');
+    await expect(page.locator('#backupSync .master-summary')).toHaveText('Verknüpft');
+    await expect(page.locator('#fsSyncLast')).not.toHaveText('–');
+    expect((await readSyncedFile(page)).sessions).toHaveLength(0);
 
-  // Neustart: Verknüpfung kommt aus IndexedDB, Speichern schreibt automatisch in die Datei
-  await page.reload();
-  await visible(page, 'viewHome');
-  await captureHits(page, ['9', 'T']);
-  await page.click('#btnSaveSession');
-  await visible(page, 'afterSaveModal');
-  await expect(page.locator('#afterSaveText')).toContainText('In die verknüpfte Backup-Datei geschrieben');
-  await page.click('#btnAfterSaveClose');
-  expect((await readSyncedFile(page)).sessions).toHaveLength(1);
+    // Verknüpfung in IndexedDB gespeichert (nur Schlüssel prüfen, Wert nicht lesen – siehe oben)
+    expect(await metaKeys(page)).toContain('backupFileHandle');
 
-  // Verknüpfung lösen
-  await goHome(page);
-  await openBackup(page);
-  await openSection(page, 'backupSync');
-  await page.click('#btnUnlinkBackupFile');
-  await page.click('#btnConfirmOk');
-  await expect(page.locator('#fsSyncBadge')).toHaveText('Nicht verknüpft');
-  expect(await metaKeys(page)).not.toContain('backupFileHandle');
-  await page.reload();
-  await visible(page, 'viewHome');
-  await openBackup(page);
-  await expect(page.locator('#backupSync .master-summary')).toHaveText('Nicht verknüpft');
-});
+    // Neustart: Verknüpfung kommt aus IndexedDB, Speichern schreibt automatisch in die Datei
+    await page.reload();
+    await visible(page, 'viewHome');
+    await captureHits(page, ['9', 'T']);
+    await page.click('#btnSaveSession');
+    await visible(page, 'afterSaveModal');
+    await expect(page.locator('#afterSaveText')).toContainText('In die verknüpfte Backup-Datei geschrieben');
+    await page.click('#btnAfterSaveClose');
+    expect((await readSyncedFile(page)).sessions).toHaveLength(1);
 
-test('Direkt-Sync: nach Neustart ohne Freigabe kein stilles Scheitern, „Zugriff erneut erlauben“ hilft', async ({ page }) => {
-  await stubSavePicker(page);
-  await openBackup(page);
-  await openSection(page, 'backupSync');
-  await page.click('#btnLinkBackupFile');
-  await expect(page.locator('#backupSync .master-summary')).toHaveText('Verknüpft');
-
-  // Wie am Handy nach einem Neustart: Browser verlangt erneute Freigabe
-  await page.addInitScript(() => {
-    let state = 'prompt';
-    FileSystemHandle.prototype.queryPermission = async () => state;
-    FileSystemHandle.prototype.requestPermission = async () => { state = 'granted'; return state; };
+    // Verknüpfung lösen
+    await goHome(page);
+    await openBackup(page);
+    await openSection(page, 'backupSync');
+    await page.click('#btnUnlinkBackupFile');
+    await page.click('#btnConfirmOk');
+    await expect(page.locator('#fsSyncBadge')).toHaveText('Nicht verknüpft');
+    expect(await metaKeys(page)).not.toContain('backupFileHandle');
+    await page.reload();
+    await visible(page, 'viewHome');
+    await openBackup(page);
+    await expect(page.locator('#backupSync .master-summary')).toHaveText('Nicht verknüpft');
   });
-  await page.reload();
-  await visible(page, 'viewHome');
-  await captureHits(page, ['9']);
-  await page.click('#btnSaveSession');
-  await visible(page, 'afterSaveModal');
-  await expect(page.locator('#afterSaveText')).toContainText('konnte nicht beschrieben werden');
-  await page.click('#btnAfterSaveClose');
-  expect((await readSyncedFile(page)).sessions).toHaveLength(0);
 
-  await goHome(page);
-  await openBackup(page);
-  await expect(page.locator('#backupSync .master-summary')).toHaveText('Zugriff nötig');
-  await openSection(page, 'backupSync');
-  await page.click('#btnResumeSyncFile');
-  await expect(page.locator('#backupSync .master-summary')).toHaveText('Verknüpft');
-  expect((await readSyncedFile(page)).sessions).toHaveLength(1);
-});
+  test('nach Neustart ohne Freigabe kein stilles Scheitern, „Zugriff erneut erlauben“ hilft', async ({ page }) => {
+    await stubSavePicker(page);
+    await openBackup(page);
+    await openSection(page, 'backupSync');
+    await page.click('#btnLinkBackupFile');
+    await expect(page.locator('#backupSync .master-summary')).toHaveText('Verknüpft');
 
-test('Direkt-Sync: Absturz beim Laden der Verknüpfung → beim nächsten Start verworfen', async ({ page }) => {
-  await stubSavePicker(page);
-  // Zustand nach einem Absturz: Verknüpfung gespeichert, Lade-Markierung noch gesetzt
-  await page.evaluate(async () => {
-    const dir = await navigator.storage.getDirectory();
-    const handle = await dir.getFileHandle('SchiessTagebuch_Datenbank.json', { create: true });
-    await new Promise((resolve, reject) => {
-      const req = indexedDB.open('SchiessTagebuchDB');
-      req.onerror = () => reject(req.error);
-      req.onsuccess = () => {
-        const tx = req.result.transaction('meta', 'readwrite');
-        tx.objectStore('meta').put({ key: 'backupFileHandle', value: handle });
-        tx.oncomplete = () => { req.result.close(); resolve(); };
-        tx.onerror = () => reject(tx.error);
-      };
+    // Wie am Handy nach einem Neustart: Browser verlangt erneute Freigabe
+    await page.addInitScript(() => {
+      let state = 'prompt';
+      FileSystemHandle.prototype.queryPermission = async () => state;
+      FileSystemHandle.prototype.requestPermission = async () => { state = 'granted'; return state; };
     });
-    localStorage.setItem('schiesstagebuch_fsHandleRestorePending', '1');
-  });
-  await page.reload();
-  await visible(page, 'viewHome');
-  await expect(page.locator('#toast')).toContainText('bitte Backup-Datei neu verknüpfen');
-  expect(await page.evaluate(() => localStorage.getItem('schiesstagebuch_fsHandleRestorePending'))).toBeNull();
-  expect(await metaKeys(page)).not.toContain('backupFileHandle');
-  await openBackup(page);
-  await expect(page.locator('#backupSync .master-summary')).toHaveText('Nicht verknüpft');
-});
+    await page.reload();
+    await visible(page, 'viewHome');
+    await captureHits(page, ['9']);
+    await page.click('#btnSaveSession');
+    await visible(page, 'afterSaveModal');
+    await expect(page.locator('#afterSaveText')).toContainText('konnte nicht beschrieben werden');
+    await page.click('#btnAfterSaveClose');
+    expect((await readSyncedFile(page)).sessions).toHaveLength(0);
 
-test('Direkt-Sync: Schreibfehler wird angezeigt statt verschwiegen', async ({ page }) => {
-  await page.evaluate(() => {
-    window.showSaveFilePicker = async () => ({
-      name: 'kaputt.json',
-      createWritable: async () => { throw new DOMException('Schreiben nicht erlaubt', 'NoModificationAllowedError'); }
+    await goHome(page);
+    await openBackup(page);
+    await expect(page.locator('#backupSync .master-summary')).toHaveText('Zugriff nötig');
+    await openSection(page, 'backupSync');
+    await page.click('#btnResumeSyncFile');
+    await expect(page.locator('#backupSync .master-summary')).toHaveText('Verknüpft');
+    expect((await readSyncedFile(page)).sessions).toHaveLength(1);
+  });
+
+  test('Absturz beim Laden der Verknüpfung → beim nächsten Start verworfen', async ({ page }) => {
+    await stubSavePicker(page);
+    // Zustand nach einem Absturz: Verknüpfung gespeichert, Lade-Markierung noch gesetzt
+    await page.evaluate(async () => {
+      const dir = await navigator.storage.getDirectory();
+      const handle = await dir.getFileHandle('SchiessTagebuch_Datenbank.json', { create: true });
+      await new Promise((resolve, reject) => {
+        const req = indexedDB.open('SchiessTagebuchDB');
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const tx = req.result.transaction('meta', 'readwrite');
+          tx.objectStore('meta').put({ key: 'backupFileHandle', value: handle });
+          tx.oncomplete = () => { req.result.close(); resolve(); };
+          tx.onerror = () => reject(tx.error);
+        };
+      });
+      localStorage.setItem('schiesstagebuch_fsHandleRestorePending', '1');
     });
+    await page.reload();
+    await visible(page, 'viewHome');
+    await expect(page.locator('#toast')).toContainText('bitte Backup-Datei neu verknüpfen');
+    expect(await page.evaluate(() => localStorage.getItem('schiesstagebuch_fsHandleRestorePending'))).toBeNull();
+    expect(await metaKeys(page)).not.toContain('backupFileHandle');
+    await openBackup(page);
+    await expect(page.locator('#backupSync .master-summary')).toHaveText('Nicht verknüpft');
   });
-  await openBackup(page);
-  await openSection(page, 'backupSync');
-  await page.click('#btnLinkBackupFile');
-  await expect(page.locator('#fsSyncError')).toContainText('nicht beschreibbar');
-  await expect(page.locator('#backupSync .master-summary')).toHaveText('⚠ Fehler');
+
+  test('Schreibfehler wird angezeigt statt verschwiegen', async ({ page }) => {
+    await page.evaluate(() => {
+      window.showSaveFilePicker = async () => ({
+        name: 'kaputt.json',
+        createWritable: async () => { throw new DOMException('Schreiben nicht erlaubt', 'NoModificationAllowedError'); }
+      });
+    });
+    await openBackup(page);
+    await openSection(page, 'backupSync');
+    await page.click('#btnLinkBackupFile');
+    await expect(page.locator('#fsSyncError')).toContainText('nicht beschreibbar');
+    await expect(page.locator('#backupSync .master-summary')).toHaveText('⚠ Fehler');
+  });
+
+  test('ohne Browser-Unterstützung erklärender Hinweis', async ({ page }) => {
+    await page.evaluate(() => { window.showSaveFilePicker = undefined; });
+    await openBackup(page);
+    await expect(page.locator('#backupSync .master-summary')).toHaveText('Nicht verfügbar');
+    await openSection(page, 'backupSync');
+    await visible(page, 'fsSyncUnsupported');
+    await expect(page.locator('#fsSyncPanel')).toBeHidden();
+  });
 });
 
-test('Direkt-Sync: ohne Browser-Unterstützung erklärender Hinweis', async ({ page }) => {
-  await page.evaluate(() => { window.showSaveFilePicker = undefined; });
+test('Direkt-Sync: am Handy abgeschaltet mit Hinweis auf Alternativen', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'nur Handy-Profil');
   await openBackup(page);
-  await expect(page.locator('#backupSync .master-summary')).toHaveText('Nicht verfügbar');
+  await expect(page.locator('#backupSync .master-summary')).toHaveText('Nur am PC');
   await openSection(page, 'backupSync');
-  await visible(page, 'fsSyncUnsupported');
+  await visible(page, 'fsSyncMobileOff');
+  await expect(page.locator('#fsSyncIntro')).toBeHidden();
+  await expect(page.locator('#fsSyncUnsupported')).toBeHidden();
   await expect(page.locator('#fsSyncPanel')).toBeHidden();
+  await expect(page.locator('#btnLinkBackupFile')).toBeHidden();
 });

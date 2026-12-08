@@ -72,7 +72,8 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
   (auch auf der Startseite). Im JSON-Backup enthalten; der Import ergänzt neue und ersetzt nur neuere Stände.
 - **Backup** – JSON-Backup (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau, CSV-Export,
   Backup-Erinnerung, Speicherort-/Schutzanzeige, optionale Direkt-Synchronisierung in eine verknüpfte Datei
-  (Chrome/Edge; Verknüpfung bleibt über Neustarts erhalten, danach ggf. „Zugriff erneut erlauben“). Alle Bereiche
+  (nur am PC mit Chrome/Edge – am Handy abgeschaltet, Android-Chrome verweigert den Dateizugriff; Verknüpfung
+  bleibt über Neustarts erhalten, danach ggf. „Zugriff erneut erlauben“). Alle Bereiche
   auf- und zuklappbar (Standard: zu, Kopf zeigt Kurzinfo)
 
 ## Offline & Abhängigkeiten

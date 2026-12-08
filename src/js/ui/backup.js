@@ -4,7 +4,7 @@ import { mergeAuthorityLog } from '../core/authority.js';
 import { dbDeleteMeta, dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
 import { buildBackupObject, buildCsv, describeImportPlan, extractBackupSessions, mergeMasterList, planImport } from '../core/backup.js';
 import { formatDateTime } from '../core/format.js';
-import { getBackupReminder } from '../core/storage.js';
+import { getBackupReminder, isMobileDevice } from '../core/storage.js';
 import { getTodayIso } from '../core/model.js';
 import { sanitizeScoringProfileList, sanitizeWeaponList } from '../core/masterdata.js';
 import { hasShooter, sanitizeClubList, sanitizeShooter } from '../core/people.js';
@@ -64,16 +64,23 @@ export async function exportJsonBackup() {
 // Neustart übersteht. Nach dem Neustart verlangt der Browser meist eine erneute Freigabe
 // per Klick („Zugriff erneut erlauben“) – ohne Klick darf die App nicht nachfragen.
 
+// Am Handy/Tablet abgeschaltet: Android-Chrome verweigert dort schon die Dateiauswahl
+// („Zugriff verweigert“, Nutzer-Rückmeldung) – Ersatz ist das Backup über das Teilen-Menü.
+function isMobile() {
+  return isMobileDevice(navigator.userAgent, navigator.userAgentData?.mobile);
+}
+
 export function isFileSyncSupported() {
-  return typeof window.showSaveFilePicker === 'function';
+  return typeof window.showSaveFilePicker === 'function' && !isMobile();
 }
 
 function renderFileSyncStatus() {
   const supported = isFileSyncSupported();
-  byId('fsSyncUnsupported').classList.toggle('hidden', supported);
+  const mobile = isMobile();
+  byId('fsSyncUnsupported').classList.toggle('hidden', supported || mobile);
+  byId('fsSyncMobileOff').classList.toggle('hidden', !mobile);
+  byId('fsSyncIntro').classList.toggle('hidden', mobile);
   byId('fsSyncPanel').classList.toggle('hidden', !supported);
-  const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-  byId('fsSyncMobileHint').classList.toggle('hidden', !supported || !isTouch);
 
   const handle = store.backupFileHandle;
   const needsPermission = Boolean(handle) && store.backupFilePermission !== 'granted';
@@ -95,7 +102,8 @@ function renderFileSyncStatus() {
   byId('btnUnlinkBackupFile').classList.toggle('hidden', !handle);
 
   let summary = ['Nicht verknüpft', ''];
-  if (!supported) summary = ['Nicht verfügbar', ''];
+  if (mobile) summary = ['Nur am PC', ''];
+  else if (!supported) summary = ['Nicht verfügbar', ''];
   else if (needsPermission) summary = ['Zugriff nötig', 'warn'];
   else if (handle && error) summary = ['⚠ Fehler', 'warn'];
   else if (handle) summary = ['Verknüpft', 'ok'];
