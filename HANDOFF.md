@@ -1,43 +1,38 @@
 # HANDOFF
-- **Datum:** 2026-12-08 | **Branch/Tag:** `ccr-2b46b6e2-csahh2` (PR #24 offen, `main` = `8d051e2`) | **Status:** `in Arbeit`
+- **Datum:** 2026-12-08 | **Branch/Tag:** `ccr-2b46b6e2-csahh2` (`main` = `17a43c3`, PR #24 + #25 gemergt) | **Status:** `stabil`
 
 ## Aktueller Stand
-- PR #24 „Aufräumen, Oberflächentests und Aufteilung großer Dateien“: 6 Commits, keine Funktionsänderung; CI auf GitHub grün (inkl. Playwright-Install und E2E).
-- Lokal verifiziert: Lint, 146 Unit-Tests, `npm run check`, 28 E2E-Tests (14 × Desktop-Chrome + Pixel 7) grün.
-- PNGs (Ringe, Bewerb, Bewerbsbericht, IPSC) vor/nach Umbau bytegleich (Playwright-Skript mit fester Uhrzeit, SHA-256 der Downloads).
-- Mutationsprobe: kaputte Tastatur-Eingabe bzw. fehlende Bindung „Schießstand speichern“ → E2E-Tests schlagen fehl.
-- App-Version im Build nach #24: `b22711027bbd` (vorher `834fb4464afc`; Änderung nur durch `byId`-Umbau im JS).
-- Funktionsstand der App unverändert gegenüber PR #22/#23 (PNG-Dialog Speichern | Ansehen, Zoom als `blob:`, SW network-first).
+- GitHub Pages wird per GitHub Actions veröffentlicht (Source: „GitHub Actions“); erste Veröffentlichung von `17a43c3` laut API erfolgreich.
+- Live-Inhalt aus Sitzung nicht abrufbar (Proxy blockt `github.io` und Artefakt-Download); erwartete App-Version `b22711027bbd` (Build aus identischem Quellstand), Bestätigung durch Nutzer offen.
+- `npm run build` → `dist/` (Schiesstagebuch.html Single-File, sw.js, Inhalt von `public/`); `dist/` nicht im Repo.
+- Lokal verifiziert: Lint, 147 Unit-Tests, 28 E2E-Tests (Desktop + Pixel 7); `dist/` per HTTP: Weiterleitung, SW aktiv, offline lauffähig.
+- Repo: nur Branch `main` auf GitHub; „Automatically delete head branches“ an; „Allow auto-merge“ an.
+- App-Funktionen unverändert seit PR #22 (PNG-Dialog Speichern | Ansehen, Zoom als `blob:`, SW network-first).
 
 ## Relevante Dateien
-- `e2e/helpers.js`: Fixture `page` (öffnet `file://…/Schiesstagebuch.html`, sammelt Konsolenfehler → Test schlägt fehl), `captureHits`, `saveSession`, `expectPngDownload`.
-- `e2e/session.spec.js`, `export.spec.js`, `master.spec.js`, `backup.spec.js`: Oberflächentests.
-- `playwright.config.js`: Projekte `desktop`, `pixel7`; `vitest.config.js`: Vitest nur `tests/**`.
-- `package.json`: `test:e2e`, `@playwright/test` exakt `1.63.0` (passt zum vorinstallierten Chromium der Sitzung).
-- `.github/workflows/ci.yml`: `push` nur `main`; zusätzlich `npx playwright install --with-deps chromium`, `npm run test:e2e`, Bericht-Upload bei Fehler.
-- `src/js/core/canvas.js`: nur `renderCanvasTo` + Re-Exporte; Bausteine in `core/canvas/` (shapes, icons, header, grid, report).
-- `src/js/ui/master.js`: Ansicht, `gotoMaster`, `bindMasterEvents`; Bereiche in `ui/master/` (common, weapons, ranges, profiles, je `bind*Events`); Munition-Bindungen in `ui/ammo.js` (`bindAmmoFormEvents`).
-- `src/index.html`: Gerüst + `<!-- @include views/….html -->`; Ansichten in `src/views/` (home, editor, logbook, entry, stats, master, backup, dialogs).
-- `scripts/build.mjs`: `loadTemplate()` löst Includes auf (eigene Zeile, Fehler bei Rest-`@include`); `tailwind.config.js` liest `src/views/**`.
-- `src/js/ui/dom.js`: `byId()`; ersetzt alle `document.getElementById` in `ui/`.
-- `tests/build.test.js`: neuer Test „jede Ansicht genau einmal eingebunden“.
-- `README.md`: Entwicklung (E2E), Struktur (canvas/, master/, views/, e2e/).
+- `.github/workflows/ci.yml`: Job `test` (Lint, Unit, Playwright inkl. Build; auf `main` Upload `dist/` via `upload-pages-artifact@v5`), Job `deploy` (`deploy-pages@v5`, nur `main`); Abbruch alter Läufe nur außerhalb `main`.
+- `scripts/build.mjs`: `loadTemplate` (Includes aus `src/views/`), `buildHtml`, `buildVersion`, `buildServiceWorker`, `buildAll` (im Speicher, für Tests); Hauptlauf schreibt `dist/`.
+- `public/`: `index.html` (Weiterleitung), `manifest.webmanifest`, `icons/`.
+- `src/index.html` + `src/views/*.html`; `src/sw.template.js`.
+- `src/js/core/canvas.js` + `core/canvas/` (shapes, icons, header, grid, report).
+- `src/js/ui/master.js` + `ui/master/` (common, weapons, ranges, profiles); `ui/ammo.js` (`bindAmmoFormEvents`); `ui/dom.js` (`byId`).
+- `tests/build.test.js`: baut via `buildAll`; prüft Offline-Einbettung, SW-Version, SW-Dateien in `public/`, Includes.
+- `e2e/*.spec.js`, `e2e/helpers.js` (öffnet `dist/Schiesstagebuch.html` per `file://`, Konsolenfehler → Testfehler); `package.json`: `pretest:e2e` baut.
+- `CLAUDE.md`: neuer Abschnitt „Git & Pull Requests“ (Claude darf eigene PRs nach grüner CI mergen).
 
 ## Entscheidungen & verworfene Ansätze
-- E2E gegen gebaute Datei per `file://` (kein Testserver nötig); Service Worker dadurch nicht abgedeckt.
-- Umbauten rein verschiebend; Nachweis über bytegleiche PNGs bzw. bytegleiche `Schiesstagebuch.html` (Views-Split).
-- Leerzeilen in `src/index.html` um Includes bewusst belassen (Ausgabe bytegleich).
-- Ein PR für alle Themen (nur ein Push-Branch erlaubt), je Thema ein Commit.
-- Verworfen: Tailwind 3 → 4 (kein Nutzen, große Umstellung); Generierte `Schiesstagebuch.html` aus Repo entfernen (wird von GitHub Pages + als Download gebraucht).
-- Merges per Merge-Commit; Commits/Pushes nur auf ausdrückliche Anweisung.
+- Build-Ergebnis nicht mehr committen (Pages via Actions); Single-File-App bleibt (SW cacht eine Datei, lokale Nutzung möglich).
+- Installierte App = `Schiesstagebuch.html` der GitHub-Seite; lokale Datei auf dem Handy nicht nötig (vorher JSON-Backup → Import, getrennte Datenbanken).
+- Umbauten rein verschiebend, Nachweis über bytegleiche PNGs/HTML.
+- Verworfen: Tailwind 3 → 4; JS/CSS in Einzeldateien aufteilen.
+- Je Thema ein PR, Merge-Commit; Commits/Pushes nur auf Anweisung.
 
 ## Offene Punkte & bekannte Bugs
-- Remote-Branches `ccr-493880ff-tdm5lm`, `ccr-f6156fba-xxupsn`, `claude/repo-review-kwkoxg` vollständig gemergt, aber nicht gelöscht (Push-Delete 403, API-Delete aus Sitzung blockiert) → Nutzer löscht manuell.
-- GitHub-Einstellung „Automatically delete head branches“ aus → Nutzer einschalten.
-- Lokaler Branch `main` veraltet (nur `origin/main` aktuell).
+- Keine Pflicht-Checks auf `main` (kein Ruleset) → Auto-Merge würde ohne CI mergen; Nutzer soll Ruleset „Require status checks: test“ anlegen. Bis dahin merged Claude erst nach grüner CI.
+- App-Version der Live-Seite vom Nutzer zu bestätigen.
 - Unverändert offen: 2× „Speichern“ nacheinander in Android-Chrome nicht explizit bestätigt; abgelehnter Mehrfach-Download sperrt Tab bis Neuladen; Großansicht kurz `data:` vor fertigem PNG; iPhone/In-App-Browser unverifiziert.
 - Alte Einträge mit Kaliber im Waffennamen getrennt in Analyse/Filter; Escape schließt Schießstand-Formular nicht; Uhrzeitfelder folgen Systemsprache.
-- E2E deckt nicht ab: Service Worker/Offline, JSON-Import, Direkt-Synchronisierung (Datei), IPSC-Treffereingabe per Tastenfeld.
+- E2E deckt nicht ab: Service Worker/Offline (nur manuell geprüft), JSON-Import, Direkt-Synchronisierung, IPSC-Tastenfeld.
 
 ## Nächster Schritt
-- Nutzer mergt PR #24 (CI grün); danach Branches löschen und neues Thema nach Nutzerwunsch.
+- Ruleset für `main` prüfen; danach neues Thema nach Nutzerwunsch (PR mit Auto-Merge).
