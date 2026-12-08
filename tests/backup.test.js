@@ -62,6 +62,14 @@ describe('JSON-Backup', () => {
     expect(normalizeImportedSession(backup.sessions[0])).toEqual(s);
   });
 
+  it('vermerkt die App-Version, mit der das Backup erstellt wurde', () => {
+    const buildInfo = { version: 'a3f9c01b7e22', commit: '', date: '2026-12-08T13:11:57+01:00', pr: '' };
+    expect(buildBackupObject({ customWeapons: [], customAmmo: [], sessions: [], buildInfo }))
+      .toMatchObject({ appVersion: 'a3f9c01b7e22', appBuildDate: '2026-12-08T13:11:57+01:00' });
+    expect(buildBackupObject({ customWeapons: [], customAmmo: [], sessions: [] }))
+      .toMatchObject({ appVersion: null, appBuildDate: null });
+  });
+
   it('ergänzt beim Import fehlende ID und Zeitstempel', () => {
     const imported = normalizeImportedSession({ weaponName: 'Test' }, '2026-01-01T00:00:00.000Z');
     expect(imported.id).toBeTruthy();

@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { buildAll, loadTemplate } from '../scripts/build.mjs';
+import { buildAll, loadTemplate, readGitInfo } from '../scripts/build.mjs';
 
-// Build im Speicher (dist/ muss dafür nicht existieren)
-let html, sw;
-beforeAll(async () => ({ html, sw } = await buildAll()), 60_000);
+// Build im Speicher (dist/ muss dafür nicht existieren); Git-Stand fest vorgegeben
+const GIT = { commit: 'abcdef0123456789abcdef0123456789abcdef01', date: '2026-12-08T13:11:57+01:00', pr: '45' };
+let html, sw, versionJson;
+beforeAll(async () => ({ html, sw, versionJson } = await buildAll(GIT)), 60_000);
 const publicFile = (f) => new URL(`../public/${f}`, import.meta.url);
 
 describe('Schiesstagebuch.html (Build-Ergebnis)', () => {
@@ -41,8 +42,12 @@ describe('Offline-Cache für die GitHub-Seite', () => {
 
   it('zeigt in der App dieselbe Version wie der Offline-Cache', () => {
     const version = sw.match(/const VERSION = '([0-9a-f]{12})';/)[1];
-    expect(html).toContain(`App-Version ${version}`);
-    expect(html).not.toContain('__BUILD_VERSION__');
+    expect(html).toContain(`data-version="${version}"`);
+    expect(html).not.toMatch(/__BUILD_[A-Z]+__/);
+  });
+
+  it('holt version.json immer vom Server (Update-Prüfung)', () => {
+    expect(sw).toMatch(/version\.json'\)\) return;/);
   });
 
   it('lädt die App-Seite zuerst aus dem Netz (Updates sofort sichtbar)', () => {
@@ -58,6 +63,32 @@ describe('Offline-Cache für die GitHub-Seite', () => {
     const icons = [...sw.matchAll(/'\.\/(icons\/[^']+)'/g)].map(m => m[1]);
     expect(icons).toContain('icons/icon.svg');
     for (const icon of icons) expect(fs.existsSync(publicFile(icon))).toBe(true);
+  });
+});
+
+describe('Version und Stand (Über die App)', () => {
+  it('setzt Commit, Datum und PR in die App ein', () => {
+    expect(html).toContain(`data-commit="${GIT.commit}"`);
+    expect(html).toContain(`data-date="${GIT.date}"`);
+    expect(html).toContain('data-pr="45"');
+  });
+
+  it('schreibt version.json mit denselben Angaben', () => {
+    const version = sw.match(/const VERSION = '([0-9a-f]{12})';/)[1];
+    expect(JSON.parse(versionJson)).toEqual({ version, ...GIT });
+  });
+
+  it('Version hängt nur vom Inhalt ab, nicht vom Commit', async () => {
+    const other = await buildAll({ commit: '', date: '', pr: '' });
+    expect(other.version).toBe(JSON.parse(versionJson).version);
+    expect(other.html).toContain('data-commit=""');
+  }, 60_000);
+
+  it('liest den Git-Stand (Kennung, Datum)', () => {
+    const info = readGitInfo();
+    expect(info.commit).toMatch(/^[0-9a-f]{40}$/);
+    expect(Number.isFinite(Date.parse(info.date))).toBe(true);
+    expect(info.pr).toMatch(/^\d*$/);
   });
 });
 

@@ -32,6 +32,8 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  // Update-Prüfung der App: immer direkt vom Server, nie aus dem Cache
+  if (url.pathname.endsWith('/version.json')) return;
   const isPage = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
   if (isPage) {
     event.respondWith(

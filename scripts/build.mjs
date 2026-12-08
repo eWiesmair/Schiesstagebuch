@@ -2,6 +2,7 @@
 //   dist/Schiesstagebuch.html  eigenständige App – JavaScript, CSS und Schriften eingebettet,
 //                              funktioniert ohne Internet, auch direkt als Datei geöffnet
 //   dist/sw.js                 Offline-Cache für die installierte App
+//   dist/version.json          Version und Stand der veröffentlichten App (Update-Prüfung in der App)
 //   dist/…                     unveränderte Dateien aus public/ (Weiterleitung, Manifest, Icons)
 //
 //   npm run build
@@ -67,7 +68,7 @@ export async function buildHtml() {
   if (/<\/script/i.test(js) || /<\/style/i.test(css)) {
     throw new Error('Eingebetteter Code enthält ein schließendes </script>/</style>-Tag.');
   }
-  for (const marker of ['/* @inline-css */', '/* @inline-js */', '__BUILD_VERSION__']) {
+  for (const marker of ['/* @inline-css */', '/* @inline-js */', ...Object.values(BUILD_MARKERS)]) {
     if (template.split(marker).length !== 2) throw new Error(`Platzhalter ${marker} fehlt oder ist doppelt.`);
   }
 
@@ -76,6 +77,25 @@ export async function buildHtml() {
     .replace('<!DOCTYPE html>\n', () => `<!DOCTYPE html>\n${banner}`)
     .replace('/* @inline-css */', () => `\n${css}\n`)
     .replace('/* @inline-js */', () => `\n${js}\n`);
+}
+
+// Platzhalter in src/index.html (<meta name="app-build">), werden nach der Prüfsumme eingesetzt
+export const BUILD_MARKERS = { version: '__BUILD_VERSION__', commit: '__BUILD_COMMIT__', date: '__BUILD_DATE__', pr: '__BUILD_PR__' };
+
+function git(...args) {
+  try {
+    return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return '';
+  }
+}
+
+// Stand der App: letzter Commit (Kennung, Datum) und – bei Merge-Commits aus GitHub – die PR-Nummer.
+// Ohne Git (z. B. heruntergeladenes ZIP) bleiben die Angaben leer.
+export function readGitInfo() {
+  const [commit = '', date = '', subject = ''] = git('log', '-1', '--format=%H%n%cI%n%s').split('\n');
+  const pr = (subject.match(/^Merge pull request #(\d+)/) || [])[1] || '';
+  return { commit: /^[0-9a-f]{40}$/.test(commit) ? commit : '', date, pr };
 }
 
 // Version = Prüfsumme der App (vor dem Einsetzen der Version) -> Updates werden erkannt und in der App angezeigt.
@@ -88,19 +108,25 @@ export function buildServiceWorker(version) {
   return fs.readFileSync(r('src', 'sw.template.js'), 'utf8').replace('__VERSION__', version);
 }
 
-// Baut App und Offline-Cache im Speicher (ohne Dateien zu schreiben; auch für Tests)
-export async function buildAll() {
+const escapeAttr = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+// Baut App, Offline-Cache und version.json im Speicher (ohne Dateien zu schreiben; auch für Tests)
+export async function buildAll(gitInfo = readGitInfo()) {
   const raw = await buildHtml();
   const version = buildVersion(raw);
-  return { version, html: raw.replace('__BUILD_VERSION__', version), sw: buildServiceWorker(version) };
+  const info = { version, commit: gitInfo.commit || '', date: gitInfo.date || '', pr: gitInfo.pr || '' };
+  let html = raw;
+  for (const [key, marker] of Object.entries(BUILD_MARKERS)) html = html.replace(marker, () => escapeAttr(info[key]));
+  return { version, html, sw: buildServiceWorker(version), versionJson: `${JSON.stringify(info, null, 2)}\n` };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-  const { version, html, sw } = await buildAll();
+  const { version, html, sw, versionJson } = await buildAll();
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.cpSync(r('public'), DIST, { recursive: true });
   fs.writeFileSync(path.join(DIST, 'Schiesstagebuch.html'), html);
   fs.writeFileSync(path.join(DIST, 'sw.js'), sw);
-  console.log(`dist/ gebaut: Schiesstagebuch.html (${(Buffer.byteLength(html) / 1024).toFixed(0)} KB), sw.js, Version ${version}.`);
+  fs.writeFileSync(path.join(DIST, 'version.json'), versionJson);
+  console.log(`dist/ gebaut: Schiesstagebuch.html (${(Buffer.byteLength(html) / 1024).toFixed(0)} KB), sw.js, version.json, Version ${version}.`);
 }

@@ -10,6 +10,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Schießtagebuch" />
+  <!-- Version und Stand dieser App (beim Build eingesetzt, angezeigt unter „Daten“ → „Über die App“) -->
+  <meta name="app-build" data-version="__BUILD_VERSION__" data-commit="__BUILD_COMMIT__" data-date="__BUILD_DATE__" data-pr="__BUILD_PR__" />
   <script>
     // App-Installation (Manifest, Icon) nur auf der Webseite – als lokale Datei nicht nötig.
     if (location.protocol === 'https:' || location.protocol === 'http:') {
@@ -90,6 +92,15 @@
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="btnReminderBackup" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition active:scale-95">Jetzt sichern</button>
         <button id="btnReminderLater" type="button" class="px-2.5 py-1.5 rounded-xl text-amber-200/80 hover:text-amber-100 text-xs font-semibold transition">Später</button>
+      </div>
+    </div>
+
+    <!-- Update-Hinweis (erscheint nur, wenn eine neuere Version veröffentlicht ist) -->
+    <div id="updateBanner" class="hidden mb-3 rounded-2xl bg-sky-500/10 border border-sky-500/35 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <p id="updateBannerText" class="text-xs sm:text-sm text-sky-200 min-w-0"></p>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnUpdateBannerApply" type="button" class="px-3 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-bold transition active:scale-95">Neu laden</button>
+        <button id="btnUpdateBannerLater" type="button" class="px-2.5 py-1.5 rounded-xl text-sky-200/80 hover:text-sky-100 text-xs font-semibold transition">Später</button>
       </div>
     </div>
 
