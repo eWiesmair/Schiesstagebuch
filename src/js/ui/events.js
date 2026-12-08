@@ -11,6 +11,7 @@ import { bindCollapsibleSections, setSectionOpen } from './collapsible.js';
 import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
 import { applyFormat, applyIpscFormat, applyRingMax, renderDisciplineUI, setWithFormat, updateCompetitionField } from './discipline.js';
 import { byId } from './dom.js';
+import { bindDryfireEvents } from './dryfire.js';
 import { markDirty, saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI, renderSetupUI, renderTabsUI, selectRangeById, selectScoringProfileById, selectWeaponById, selectWeaponCaliber, switchView } from './editor.js';
 import {
@@ -117,6 +118,7 @@ export function bindEvents() {
   });
   byId('inputRingMax').addEventListener('change', (e) => applyRingMax(e.target.value));
   byId('inputWithFormat').addEventListener('change', (e) => setWithFormat(e.target.checked));
+  bindDryfireEvents();
   [['inputPaperTargets', 'paperTargets'], ['inputHitsPerPaper', 'hitsPerPaper'], ['inputSteelTargets', 'steelTargets']].forEach(([id, key]) => {
     byId(id).addEventListener('change', (e) => applyIpscFormat({ [key]: e.target.value }));
   });

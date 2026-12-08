@@ -74,6 +74,7 @@ export const DEFAULT_TARGET_FACE = 'precision';
  *   einem Cup, dessen Runden schon als Bewerbe erfasst sind
  * - weapon: Waffe wählbar; named: Name/Titel; placement: Platz/Teilnehmer; result: Gesamtergebnis von Hand
  * - shotCount: Schusszahl von Hand (ohne Treffererfassung)
+ * - sensor: Wertung über ein Trainingsgerät (DryFire: „MantisX (Score & Zeit)“, Durchgänge von Hand)
  */
 export const SESSION_TYPES = {
   training: {
@@ -88,7 +89,7 @@ export const SESSION_TYPES = {
   },
   dryfire: {
     label: 'DryFire', canvasLabel: 'DRYFIRE', hint: 'Trockentraining ohne Munition',
-    shooting: false, live: false, counted: true, weapon: true, named: true, placement: false, result: false,
+    shooting: false, live: false, counted: true, weapon: true, named: true, placement: false, result: false, sensor: true,
     nameLabel: 'Übung / Programm (in der Grafik)', namePlaceholder: 'z. B. Ziehen & erster Schuss, Magazinwechsel',
     notesLabel: 'Notiz – Übungen, Dauer, Erkenntnisse', notesPlaceholder: 'Was wurde geübt, wie lange, was ist aufgefallen …'
   },
@@ -111,6 +112,18 @@ export const SESSION_TYPE_IDS = Object.keys(SESSION_TYPES);
 export const MAX_AWARD_RESULT = 99999;
 // Schusszahl von Hand (Weiterbildung)
 export const MAX_SHOT_COUNT = 99999;
+
+// DryFire: Sensor-Wertung (Ø Score 0–100 und Zeit je Durchgang, von Hand aus der App übernommen)
+export const DRYFIRE_SENSORS = { mantisx: 'MantisX' };
+// Bedeutung der Zeit eines Durchgangs (je nach Übung der App)
+export const DRYFIRE_TIME_KINDS = { duration: 'Dauer', draw: 'Ziehzeit', split: 'Split' };
+export const MAX_DRYFIRE_RUNS = 30;
+export const MAX_DRYFIRE_RUN_SHOTS = 9999;
+export const MAX_DRYFIRE_TIME = 99999;
+// Vorschläge für den Namen eines Durchgangs (dazu alle bisher eingetragenen)
+export const DRYFIRE_DRILL_SUGGESTIONS = [
+  'Open Training', 'Holster-Ziehen-Analyse', 'Nur Schießhand', 'Nur schwache Hand', 'Magazinwechsel', 'Zielwechsel'
+];
 
 export const GERMAN_MONTHS = [
   'JAN', 'FEB', 'MÄR', 'APR', 'MAI', 'JUN',
