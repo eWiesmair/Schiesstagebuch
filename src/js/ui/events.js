@@ -15,6 +15,7 @@ import {
 } from './export.js';
 import { getKeypadTokens, handleBackspace, setIpscTime, stepIpscPenalty, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
 import { renderLogbookView, toggleFilterPanel } from './logbook.js';
+import { closeAuthorityForm, isAuthorityFormOpen } from './proof.js';
 import { canvas, renderCanvas } from './preview.js';
 import { confirmDeleteSession, openCaptureFromHome, refreshSessionsFromDb, saveCurrentSession, startNewSession } from './sessions.js';
 import { renderStatsView } from './statsView.js';
@@ -23,7 +24,8 @@ export function bindEvents() {
   // Navigation: Logo links oben -> Home-Screen, von dort in die Bereiche
   [
     ['btnHeaderHome', 'home'], ['homeTileLogbook', 'logbook'],
-    ['homeTileMaster', 'master'], ['homeTileStats', 'stats'], ['homeTileBackup', 'backup']
+    ['homeTileMaster', 'master'], ['homeTileStats', 'stats'], ['homeTileProof', 'proof'],
+    ['homeTileBackup', 'backup']
   ].forEach(([id, view]) => byId(id).addEventListener('click', () => switchView(view)));
   byId('homeTileEditor').addEventListener('click', openCaptureFromHome);
   byId('btnHeaderNewSession').addEventListener('click', startNewSession);
@@ -234,6 +236,8 @@ export function bindEvents() {
       const confirmOpen = !byId('confirmModal').classList.contains('hidden');
       const zoomOpen = !byId('zoomModal').classList.contains('hidden');
       if (!confirmOpen && !zoomOpen && isAmmoFormOpen()) closeAmmoForm();
+      const recordOpen = !byId('recordModal').classList.contains('hidden') || !byId('recordPreview').classList.contains('hidden');
+      if (!confirmOpen && !recordOpen && store.activeView === 'proof' && isAuthorityFormOpen()) closeAuthorityForm();
       closeZoomModal();
       closePngModal();
       closeConfirm();

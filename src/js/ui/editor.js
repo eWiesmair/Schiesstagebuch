@@ -19,10 +19,11 @@ import { renderLogbookView } from './logbook.js';
 import { renderEntryView } from './entryView.js';
 import { renderMasterView } from './master.js';
 import { renderCanvas } from './preview.js';
+import { renderProofView } from './proof.js';
 import { renderStatsView } from './statsView.js';
 
-const VIEWS = ['home', 'editor', 'logbook', 'entry', 'master', 'stats', 'backup'];
-const VIEW_TITLES = { home: 'Schießtagebuch', editor: 'Erfassen', logbook: 'Tagebuch', entry: 'Eintrag', master: 'Stammdaten', stats: 'Analyse', backup: 'Daten' };
+const VIEWS = ['home', 'editor', 'logbook', 'entry', 'master', 'stats', 'proof', 'backup'];
+const VIEW_TITLES = { home: 'Schießtagebuch', editor: 'Erfassen', logbook: 'Tagebuch', entry: 'Eintrag', master: 'Stammdaten', stats: 'Analyse', proof: 'Nachweis', backup: 'Daten' };
 export const DEFAULT_DISTANCES = ['10m', '15m', '25m', '50m', '100m', '200m'];
 
 export function switchView(viewName) {
@@ -42,6 +43,7 @@ export function switchView(viewName) {
   if (view === 'entry') renderEntryView();
   if (view === 'master') renderMasterView();
   if (view === 'stats') renderStatsView();
+  if (view === 'proof') renderProofView();
   if (view === 'backup') renderBackupView();
   window.scrollTo({ top: 0 });
 }

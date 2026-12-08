@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { sanitizeClubList, sanitizeShooter } from '../src/js/core/people.js';
 import {
   buildMonthStrip, buildRecordData, buildRecordHtml, buildRecordTitle, describeRecordFilter, filterRecordSessions,
-  listRecordLocations, resolveRecordPeriod, sanitizeRecordOptions, weaponCategory
+  listRecordLocations, resolveRecordPeriod, sanitizeRecordOptions, summarizeRecentRecord, weaponCategory
 } from '../src/js/core/record.js';
 
 const ses = (date, extra = {}) => ({
@@ -26,6 +26,14 @@ describe('Zeitraum', () => {
   it('frei: tauscht vertauschte Daten, füllt Lücken', () => {
     expect(resolveRecordPeriod('custom', '2026-12-08', { from: '2026-05-01', to: '2026-02-01' })).toEqual({ from: '2026-02-01', to: '2026-05-01' });
     expect(resolveRecordPeriod('custom', '2026-12-08', { from: '2026-05-01' })).toEqual({ from: '2026-05-01', to: '2026-12-08' });
+  });
+});
+
+describe('Kurzüberblick letzte 12 Monate', () => {
+  it('zählt Termine und aktive Monate', () => {
+    const sessions = [ses('2025-12-08'), ses('2025-12-09'), ses('2026-03-01'), ses('2026-03-20'), ses('2026-12-08'), ses('2026-12-09')];
+    expect(summarizeRecentRecord(sessions, '2026-12-08')).toEqual({ from: '2025-12-09', to: '2026-12-08', count: 4, activeMonths: 3, months: 13 });
+    expect(summarizeRecentRecord([], '2026-12-08')).toMatchObject({ count: 0, activeMonths: 0 });
   });
 });
 

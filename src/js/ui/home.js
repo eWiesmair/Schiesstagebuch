@@ -1,6 +1,8 @@
-// Home-Screen: Einstieg in Erfassen, Tagebuch, Stammdaten, Analyse und Daten – mit Kurzinfos.
+// Home-Screen: Einstieg in Erfassen, Tagebuch, Stammdaten, Analyse, Nachweis und Daten – mit Kurzinfos.
+import { summarizeAuthorityLog } from '../core/authority.js';
 import { formatDateTime, formatGermanDecimal, formatShortDate } from '../core/format.js';
-import { cloneSessionToEditor, getWeaponLabel } from '../core/model.js';
+import { cloneSessionToEditor, getTodayIso, getWeaponLabel } from '../core/model.js';
+import { summarizeRecentRecord } from '../core/record.js';
 import { computeStatistics } from '../core/stats.js';
 import { getBackupReminder } from '../core/storage.js';
 import { analyzeTrend, TREND_MIN_ENTRIES } from '../core/trend.js';
@@ -37,6 +39,15 @@ export function renderHomeView() {
   byId('homeStatsInfo').textContent = verdict
     ? `${verdict} (Ø ${formatGermanDecimal(trend.recentAvg)} %)`
     : `Trend ab ${TREND_MIN_ENTRIES} Einträgen (${trend.count}/${TREND_MIN_ENTRIES})`;
+
+  const today = getTodayIso();
+  const authority = summarizeAuthorityLog(store.authorityLog, today);
+  const proofEl = byId('homeProofInfo');
+  proofEl.textContent = authority.dueCount
+    ? `⚠ ${authority.dueCount === 1 ? 'Frist fällig' : `${authority.dueCount} Fristen fällig`}`
+    : `${plural(summarizeRecentRecord(sessions, today).count, 'Termin', 'Termine')} in 12 Mon.`
+      + (authority.lastCheck ? ` • Kontrolle ${formatShortDate(authority.lastCheck.date)}` : '');
+  proofEl.className = `mt-auto text-[10px] sm:text-xs font-semibold leading-snug break-words ${authority.dueCount ? 'text-amber-300' : 'text-gold-300'}`;
 
   const reminder = getBackupReminder(store.lastBackupAt, sessions);
   const backupEl = byId('homeBackupInfo');

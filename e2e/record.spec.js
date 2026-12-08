@@ -59,7 +59,8 @@ test('Trainingsnachweis: Filter, Vorschau und Drucken', async ({ page }) => {
     await saveSession(page);
     await goHome(page);
   }
-  await page.click('#homeTileBackup');
+  await page.click('#homeTileProof');
+  await visible(page, 'viewProof');
   await page.click('#btnOpenRecord');
   await visible(page, 'recordModal');
   await visible(page, 'recordShooterHint');
@@ -109,7 +110,76 @@ test('Trainingsnachweis: Filter, Vorschau und Drucken', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.locator('#recordModal')).toBeHidden();
   await page.reload();
-  await page.click('#homeTileBackup');
+  await page.click('#homeTileProof');
+  await visible(page, 'viewProof');
   await page.click('#btnOpenRecord');
   await expect(page.locator('#recordShowSignatureColumn')).not.toBeChecked();
+});
+
+test('Nachweis: Behördenkontakte & Kontrollen erfassen, bearbeiten, löschen', async ({ page }) => {
+  await page.click('#homeTileProof');
+  await visible(page, 'viewProof');
+  await expect(page.locator('#headerTitle')).toHaveText('Nachweis');
+  await expect(page.locator('#proofRecordCount')).toHaveText('0 Termine');
+  await visible(page, 'proofShooterHint');
+  await expect(page.locator('#authorityList')).toContainText('Noch keine Einträge');
+
+  // Pflichtfelder: Datum ist vorbelegt, Behörde fehlt
+  await page.click('#btnNewAuthority');
+  await expect(page.locator('#authorityFormType')).toHaveValue('check');
+  await page.click('#btnAuthorityFormSave');
+  await expect(page.locator('#authorityFormError')).toContainText('Behörde');
+
+  await page.fill('#authorityFormDate', '2026-02-10');
+  await page.fill('#authorityFormAuthority', 'BH Linz-Land');
+  await page.fill('#authorityFormSubject', 'Verwahrungskontrolle');
+  await page.fill('#authorityFormPerson', 'RevInsp. Huber');
+  await page.fill('#authorityFormReference', 'LLS-2026-123');
+  await page.selectOption('#authorityFormResult', 'ok');
+  await page.fill('#authorityFormNote', 'Tresor kontrolliert');
+  await page.click('#btnAuthorityFormSave');
+  await expect(page.locator('#authorityForm')).toBeHidden();
+
+  // Zweiter Eintrag mit fälliger Frist
+  await page.click('#btnNewAuthority');
+  await page.selectOption('#authorityFormType', 'letter');
+  await page.fill('#authorityFormDate', '2026-01-05');
+  await page.fill('#authorityFormAuthority', 'BH Linz-Land');
+  await page.fill('#authorityFormSubject', 'Nachreichung Unterlagen');
+  await page.selectOption('#authorityFormResult', 'pending');
+  await page.fill('#authorityFormFollowUp', '2020-01-31');
+  await page.click('#btnAuthorityFormSave');
+
+  const rows = page.locator('#authorityList > div');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText('10.02.2026 · Kontrolle'); // neueste zuerst
+  await expect(rows.first()).toContainText('GZ: LLS-2026-123');
+  await expect(rows.first()).toContainText('Ohne Beanstandung');
+  await expect(rows.nth(1)).toContainText('⚠ Frist 31.01.2020');
+  await expect(page.locator('#authoritySummary')).toContainText('Letzte Kontrolle / Überprüfung: 10.02.2026');
+  await expect(page.locator('#authoritySummary')).toContainText('Frist fällig: 31.01.2020');
+
+  // Escape schließt das Formular
+  await page.click('#btnNewAuthority');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#authorityForm')).toBeHidden();
+
+  // Nach Neuladen vorhanden; Startseite zeigt die fällige Frist
+  await page.reload();
+  await expect(page.locator('#homeProofInfo')).toHaveText('⚠ Frist fällig');
+  await page.click('#homeTileProof');
+  await expect(rows).toHaveCount(2);
+
+  // Bearbeiten: Frist erledigt -> keine Warnung mehr
+  await rows.nth(1).locator('button[aria-label$="bearbeiten"]').click();
+  await expect(page.locator('#authorityFormTitle')).toHaveText('Eintrag bearbeiten');
+  await expect(page.locator('#authorityFormSubject')).toHaveValue('Nachreichung Unterlagen');
+  await page.selectOption('#authorityFormResult', 'ok');
+  await page.click('#btnAuthorityFormSave');
+  await expect(page.locator('#authorityList')).not.toContainText('⚠');
+
+  // Löschen
+  await page.click('#authorityList button[aria-label="Eintrag vom 05.01.2026 löschen"]');
+  await page.click('#btnConfirmOk');
+  await expect(rows).toHaveCount(1);
 });
