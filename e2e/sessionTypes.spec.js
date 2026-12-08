@@ -29,7 +29,10 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await page.fill('#inputCompetitionName', 'Landescup KK');
   await page.fill('#inputPlacement', '2');
   await page.fill('#inputParticipants', '31');
+  await visible(page, 'awardMaxField');
+  await expect(page.locator('#awardMaxLabel')).toContainText('von max. Ringe');
   await page.fill('#inputAwardResult', '1124,5');
+  await page.fill('#inputAwardMax', '1200');
   await page.fill('#inputCompetitionReport', 'Vier Runden, Streichresultat.');
   await expect(page.locator('#headerSummaryBadge')).toHaveText('Platz 2 von 31');
   // Ziffern landen nicht als Treffer
@@ -82,7 +85,7 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await page.selectOption('#filterType', '');
   await ceremony.click();
   await visible(page, 'viewEntry');
-  await expect(page.locator('#entryDetails')).toContainText('1124,5 Ringe');
+  await expect(page.locator('#entryDetails')).toContainText('1124,5 / 1200 Ringe');
   await expect(page.locator('#entryRoundsSection')).toBeHidden();
   await expect(page.locator('#entryReportTitle')).toHaveText('Notiz');
   await goHome(page);
@@ -101,7 +104,35 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   const sheet = page.locator('#recordSheet');
   await expect(sheet).toContainText('Summe: 2 Termine (1 DryFire, 1 Weiterbildung) · zzgl. 1 Siegerehrung (nicht gezählt)');
   await expect(sheet).toContainText('Landescup KK');
-  await expect(sheet).toContainText('1124,5 Ringe');
+  await expect(sheet).toContainText('1124,5 / 1200 Ringe');
   await expect(sheet).toContainText('zählt nicht als Termin');
   await expect(sheet.locator('tr', { hasText: 'Kampfrichterkurs' })).toContainText('120');
+});
+
+test('IPSC-Bewerb: Hit Factor von Hand; Siegerehrung IPSC ohne Höchstwert', async ({ page }) => {
+  await startWithType(page, 'competition');
+  await expect(page.locator('#manualHitFactorWrap')).toBeHidden(); // Ringwertung: kein Hit Factor
+  await page.selectOption('#selectScoringProfile', 'sp_ipsc');
+  await visible(page, 'manualHitFactorWrap');
+  await page.fill('#inputCompetitionName', 'Landesmeisterschaft IPSC');
+  await page.fill('#inputManualHitFactor', '5,1234');
+  await page.click('#tabBtnHits');
+  await expect(page.locator('#ipscScoreSummary')).toContainText('Hit Factor 5,1234 (von Hand');
+  await saveSession(page);
+
+  // Siegerehrung mit IPSC: Hit Factor als Ergebnis, kein Höchstwert, kein Hit Factor von Hand
+  await page.click('#tabBtnSetup');
+  await page.click('#sessionTypeButtons [data-session-type="ceremony"]');
+  await expect(page.locator('#sessionTypeButtons [data-session-type="ceremony"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#manualHitFactorWrap')).toBeHidden();
+  await visible(page, 'awardResultWrap');
+  await expect(page.locator('#awardMaxField')).toBeHidden();
+  await goHome(page);
+
+  await page.click('#homeTileLogbook');
+  const entry = page.locator('#logbookList > button', { hasText: 'Landesmeisterschaft IPSC' });
+  await expect(entry).toContainText('HF 5,1234');
+  await entry.click();
+  await visible(page, 'viewEntry');
+  await expect(page.locator('#entryDetails')).toContainText('5,1234 (von Hand)');
 });

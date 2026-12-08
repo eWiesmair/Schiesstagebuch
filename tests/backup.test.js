@@ -105,6 +105,8 @@ describe('CSV-Export', () => {
     const lines = buildCsv([rings, ipsc, course]).slice(1).split('\r\n');
     expect(new Set(lines.map(l => l.split(';').length)).size).toBe(1);
     expect(lines[1]).toContain('2026-11-30;Siegerehrung;LG;;;rings;;1124,5;;;;;;;;;;;;Landescup;2;30;;');
+    const withMax = toStoredSession(createNewEditorState({ date: '2026-11-30', sessionType: 'ceremony', awardResult: '1124', awardMax: '1200' }), { id: 'c4' });
+    expect(buildCsv([withMax]).split('\r\n')[1]).toContain('2026-11-30;Siegerehrung;;;;rings;;1124;1200;;;;;');
     expect(lines[2]).toContain('2026-12-01;Siegerehrung;;;;ipsc;minor;;;;;;;;;;;;;;;;;;;;;5,5000');
     expect(lines[3]).toContain('2026-12-02;Weiterbildung;;;;;;;;80;;;;;;;;;;Kurs;;;Inhalte;');
     expect(lines[3].endsWith(';;;;;;;;;;')).toBe(true); // keine Runden

@@ -1,6 +1,6 @@
 // Grafik für Aktivitäten ohne Schussdaten (DryFire, Weiterbildung, Siegerehrung):
 // gleicher Kopf, bei der Siegerehrung Platzierung & Gesamtergebnis, darunter Name, Eckdaten und Notiz.
-import { awardResultUnit, formatAwardResult, getCompetitionName, getPlacementColor, getPlacementParts, wrapText, fitText } from '../competition.js';
+import { awardResultUnit, getAwardResultParts, getCompetitionName, getPlacementColor, getPlacementParts, wrapText, fitText } from '../competition.js';
 import { getShotsFired, getWeaponLabel } from '../model.js';
 import { describeScoring } from '../scoring.js';
 import { getSessionTypeConfig } from '../sessionType.js';
@@ -98,10 +98,11 @@ function drawAwardBox(c, state, y) {
   drawValue(c, BOX_X + colW * 0.5, valY, lblY, placement
     ? { value: placement.rank, suffix: placement.of, color: getPlacementColor(placement.rankNumber), label: 'PLATZIERUNG' }
     : { value: '–', label: 'PLATZIERUNG' });
-  const result = formatAwardResult(state, { withUnit: false });
+  const result = getAwardResultParts(state);
   const unit = awardResultUnit(state).toUpperCase();
   drawValue(c, BOX_X + colW * 1.5, valY, lblY, {
-    value: result || '–',
+    value: result ? result.value : '–',
+    suffix: result && result.max ? ` / ${result.max}` : '',
     color: result ? '#F0CA7A' : '#FFFFFF',
     label: state.scoringMode === 'ipsc' ? unit : `GESAMT${unit}`
   });

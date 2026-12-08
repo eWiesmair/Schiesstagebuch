@@ -83,6 +83,18 @@ describe('computeStatistics', () => {
     expect(getDisplayRow(['N/A', 'M', 'A'], { sortRoundHitsDesc: true, scoringMode: 'ipsc' })).toEqual(['A', 'M', 'N/A']);
   });
 
+  it('IPSC-Bewerb: Hit Factor von Hand geht der Berechnung vor (auch ohne Treffer und Zeit)', () => {
+    const state = createNewEditorState({ sessionType: 'competition', scoringMode: 'ipsc', paperTargets: 3, ipscTime: '12,50', manualHitFactor: '6,25' });
+    state.rounds = [['A', 'A'], ['A', 'C'], ['A', 'A']];
+    expect(computeStatistics(state)).toMatchObject({ totalScore: 28, hitFactor: 6.25, hitFactorManual: true });
+    const empty = createNewEditorState({ sessionType: 'competition', scoringMode: 'ipsc', manualHitFactor: 3.5 });
+    expect(computeStatistics(empty)).toMatchObject({ totalShots: 0, hitFactor: 3.5, hitFactorManual: true });
+    // Training: nicht von Hand (Feld wird ignoriert)
+    const training = { ...state, sessionType: 'training' };
+    expect(computeStatistics(training).hitFactorManual).toBe(false);
+    expect(computeStatistics(training).hitFactor).toBeCloseTo(28 / 12.5);
+  });
+
   it('hat ohne Zeit keinen Hit Factor; Ringwertung hat keine Strafen', () => {
     const ipsc = createNewEditorState({ scoringMode: 'ipsc' });
     ipsc.rounds[0] = ['A', 'A'];

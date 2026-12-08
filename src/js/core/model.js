@@ -193,12 +193,15 @@ export function cloneSessionToEditor(src = {}) {
 
 /**
  * DryFire, Weiterbildung, Siegerehrung: ohne Schussdaten (Treffer, Munition, Distanz, IPSC-Zeit/Strafen);
- * Schusszahl von Hand nur bei der Weiterbildung; Gesamtergebnis nur bei der Siegerehrung. Wertungsmodus und Ablauf bleiben
+ * Schusszahl von Hand nur bei der Weiterbildung; Gesamtergebnis nur bei der Siegerehrung (Höchstwert nur ohne IPSC);
+ * Hit Factor von Hand nur beim IPSC-Bewerb. Wertungsmodus und Ablauf bleiben
  * als Einstellung erhalten (Siegerehrung: Punkte oder Hit Factor; Wechsel zurück zu Training).
  */
 function stripUnusedFields(state) {
   const type = SESSION_TYPES[state.sessionType];
   if (!type.result) state.awardResult = '';
+  if (!type.result || state.scoringMode === 'ipsc') state.awardMax = '';
+  if (state.sessionType !== 'competition' || state.scoringMode !== 'ipsc') state.manualHitFactor = '';
   if (!type.shotCount) state.shotCount = '';
   if (type.shooting) return state;
   state.rounds = state.rounds.map(row => row.map(() => ''));

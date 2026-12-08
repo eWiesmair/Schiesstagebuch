@@ -13,6 +13,7 @@ import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { markDirty } from './draft.js';
 import { renderAllEditorUI } from './editor.js';
+import { renderIpscScoreCard } from './hits.js';
 import { renderCanvas } from './preview.js';
 
 
@@ -175,17 +176,18 @@ export function applyRingMax(value) {
   }
 }
 
-// Eingaben zum Bewerb (Name, Platz, Teilnehmer, Bericht) bzw. zur Siegerehrung (Gesamtergebnis)
+// Eingaben zum Bewerb (Name, Platz, Teilnehmer, Bericht, IPSC: Hit Factor von Hand) bzw. zur Siegerehrung (Gesamtergebnis, Höchstwert)
 export function updateCompetitionField(field, value) {
   const st = store.state;
   if (field === 'placement' || field === 'participants') st[field] = normalizePlacementNumber(value);
-  else if (field === 'awardResult') st[field] = normalizeAwardResult(value);
+  else if (field === 'awardResult' || field === 'awardMax' || field === 'manualHitFactor') st[field] = normalizeAwardResult(value);
   else if (field === 'shotCount') st[field] = normalizeShotCount(value);
   else st[field] = String(value || '');
   markDirty();
   // Bewerbsbericht ist nicht Teil der Standard-Grafik – die Notiz ohne Schussdaten schon
   if (field !== 'competitionReport' || !SESSION_TYPES[getSessionType(st)].shooting) renderCanvas();
   if (field === 'competitionReport') updateReportCounter();
+  if (field === 'manualHitFactor') renderIpscScoreCard();
 }
 
 function updateReportCounter() {
@@ -233,13 +235,21 @@ export function renderDisciplineUI() {
   setInputValue('inputShotCount', st.shotCount === '' || st.shotCount === undefined ? '' : st.shotCount);
   byId('awardResultLabel').textContent = isIpsc ? 'Hit Factor (Gesamtwertung)' : `Gesamt${awardResultUnit(st).toLowerCase()} (Gesamtwertung)`;
   byId('inputAwardResult').placeholder = isIpsc ? 'z. B. 5,1234' : 'z. B. 1124';
+  // Höchstwert der Gesamtwertung nur bei Ringen/Punkten; Hit Factor von Hand nur beim IPSC-Bewerb
+  byId('awardMaxField').classList.toggle('hidden', isIpsc);
+  byId('awardResultField').classList.toggle('col-span-2', isIpsc);
+  byId('awardMaxLabel').textContent = `von max. ${awardResultUnit(st)} (optional)`;
+  byId('manualHitFactorWrap').classList.toggle('hidden', !(type === 'competition' && isIpsc));
   byId('competitionReportHint').textContent = type === 'competition'
     ? 'Nicht in der Standard-Grafik – eigener Export „Bewerbsbericht“ (PNG im gleichen Design).'
     : 'Erscheint in der Grafik (gekürzt, wenn sie zu lang ist).';
   setInputValue('inputCompetitionName', st.competitionName || '');
   setInputValue('inputPlacement', st.placement === '' || st.placement === undefined ? '' : st.placement);
   setInputValue('inputParticipants', st.participants === '' || st.participants === undefined ? '' : st.participants);
-  setInputValue('inputAwardResult', st.awardResult === '' || st.awardResult === undefined ? '' : String(st.awardResult).replace('.', ','));
+  const decimal = (v) => (v === '' || v === undefined ? '' : String(v).replace('.', ','));
+  setInputValue('inputAwardResult', decimal(st.awardResult));
+  setInputValue('inputAwardMax', decimal(st.awardMax));
+  setInputValue('inputManualHitFactor', decimal(st.manualHitFactor));
   setInputValue('inputCompetitionReport', st.competitionReport || '');
   updateReportCounter();
 

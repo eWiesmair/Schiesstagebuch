@@ -214,10 +214,22 @@
                   <span class="text-[11px] text-slate-400">Abgegebene Schuss (optional)</span>
                   <input id="inputShotCount" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="z. B. 120" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
                 </label>
-                <!-- Siegerehrung: Gesamtergebnis von Hand (Wertungsmodus bestimmt Punkte bzw. Hit Factor) -->
-                <label id="awardResultWrap" class="hidden block space-y-1">
-                  <span id="awardResultLabel" class="text-[11px] text-slate-400">Gesamtpunkte</span>
-                  <input id="inputAwardResult" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 1.124" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
+                <!-- Siegerehrung: Gesamtergebnis von Hand (Wertungsmodus bestimmt Punkte bzw. Hit Factor), ohne IPSC mit Höchstwert -->
+                <div id="awardResultWrap" class="hidden grid grid-cols-2 gap-2">
+                  <label id="awardResultField" class="block space-y-1">
+                    <span id="awardResultLabel" class="text-[11px] text-slate-400">Gesamtpunkte</span>
+                    <input id="inputAwardResult" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 1.124" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
+                  </label>
+                  <label id="awardMaxField" class="block space-y-1">
+                    <span id="awardMaxLabel" class="text-[11px] text-slate-400">von max. (optional)</span>
+                    <input id="inputAwardMax" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 1200" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
+                  </label>
+                </div>
+                <!-- IPSC-Bewerb: Hit Factor von Hand (geht dem aus Treffern und Zeit berechneten vor) -->
+                <label id="manualHitFactorWrap" class="hidden block space-y-1">
+                  <span class="text-[11px] text-slate-400">Hit Factor von Hand (optional)</span>
+                  <input id="inputManualHitFactor" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 5,1234" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
+                  <span class="block text-[11px] text-slate-500">Z. B. laut Auswertung – ersetzt den aus Treffern und Zeit berechneten Hit Factor. Leer = berechnen.</span>
                 </label>
                 <label class="block space-y-1">
                   <span class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
