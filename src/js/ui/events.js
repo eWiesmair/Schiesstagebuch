@@ -124,12 +124,15 @@ export function bindEvents() {
     ['inputPlacement', 'placement'],
     ['inputParticipants', 'participants'],
     ['inputAwardResult', 'awardResult'],
+    ['inputAwardMax', 'awardMax'],
+    ['inputManualHitFactor', 'manualHitFactor'],
     ['inputShotCount', 'shotCount'],
     ['inputCompetitionReport', 'competitionReport']
   ].forEach(([id, field]) => {
     byId(id).addEventListener('input', (e) => updateCompetitionField(field, e.target.value));
   });
-  byId('inputAwardResult').addEventListener('change', () => renderDisciplineUI()); // bereinigten Wert anzeigen
+  // bereinigten Wert anzeigen
+  ['inputAwardResult', 'inputAwardMax', 'inputManualHitFactor'].forEach(id => byId(id).addEventListener('change', () => renderDisciplineUI()));
 
   // Setup: Waffe & Wertungsmodus (aus den Stammdaten)
   byId('selectWeapon').addEventListener('change', (e) => {

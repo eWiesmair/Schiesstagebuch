@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  fitText, formatAwardResult, formatPlacement, getCompetitionName, getPlacementColor, getPlacementParts, getReportTitle,
+  fitText, formatAwardResult, formatPlacement, getAwardResultParts, getCompetitionName, getManualHitFactor, getPlacementColor, getPlacementParts, getReportTitle,
   hasCompetitionReport, normalizeAwardResult, normalizeCompetitionFields, normalizePlacementNumber, wrapText
 } from '../src/js/core/competition.js';
 import { buildReportFilename } from '../src/js/core/format.js';
@@ -89,6 +89,29 @@ describe('Siegerehrung & weitere Arten', () => {
     expect(formatAwardResult({ sessionType: 'ceremony', awardResult: 5.5, scoringMode: 'ipsc' }, { withUnit: false })).toBe('5,5000');
     expect(formatAwardResult({ sessionType: 'competition', awardResult: 512 })).toBe('');
     expect(formatAwardResult({ sessionType: 'ceremony', awardResult: '' })).toBe('');
+  });
+
+  it('Siegerehrung ohne IPSC: Höchstwert der Gesamtwertung (optional)', () => {
+    expect(formatAwardResult({ sessionType: 'ceremony', awardResult: 1124.5, awardMax: 1200 })).toBe('1124,5 / 1200 Ringe');
+    expect(formatAwardResult({ sessionType: 'ceremony', awardResult: 1124, awardMax: 1200 }, { withUnit: false })).toBe('1124 / 1200');
+    expect(getAwardResultParts({ sessionType: 'ceremony', awardResult: 512, awardMax: '550', ringMax: 11 })).toEqual({ value: '512', max: '550' });
+    // IPSC: kein Höchstwert; ohne Ergebnis auch kein Höchstwert
+    expect(formatAwardResult({ sessionType: 'ceremony', scoringMode: 'ipsc', awardResult: 5.5, awardMax: 9 })).toBe('HF 5,5000');
+    expect(getAwardResultParts({ sessionType: 'ceremony', awardResult: '', awardMax: 1200 })).toBeNull();
+    // Speichern: Höchstwert nur bei der Siegerehrung ohne IPSC
+    expect(cloneSessionToEditor({ sessionType: 'ceremony', awardResult: '1124', awardMax: '1200' }).awardMax).toBe(1200);
+    expect(cloneSessionToEditor({ sessionType: 'ceremony', scoringMode: 'ipsc', awardMax: '1200' }).awardMax).toBe('');
+    expect(cloneSessionToEditor({ sessionType: 'competition', awardMax: '1200' }).awardMax).toBe('');
+  });
+
+  it('Hit Factor von Hand nur beim IPSC-Bewerb', () => {
+    expect(getManualHitFactor({ sessionType: 'competition', scoringMode: 'ipsc', manualHitFactor: '5,12345' })).toBe(5.1235);
+    expect(getManualHitFactor({ sessionType: 'competition', scoringMode: 'ipsc', manualHitFactor: '' })).toBeNull();
+    expect(getManualHitFactor({ sessionType: 'training', scoringMode: 'ipsc', manualHitFactor: 5 })).toBeNull();
+    expect(getManualHitFactor({ sessionType: 'competition', manualHitFactor: 5 })).toBeNull();
+    expect(cloneSessionToEditor({ sessionType: 'competition', scoringMode: 'ipsc', manualHitFactor: '4,2' }).manualHitFactor).toBe(4.2);
+    expect(cloneSessionToEditor({ sessionType: 'training', scoringMode: 'ipsc', manualHitFactor: '4,2' }).manualHitFactor).toBe('');
+    expect(cloneSessionToEditor({ sessionType: 'competition', manualHitFactor: '4,2' }).manualHitFactor).toBe('');
   });
 
   it('Name, Platz und Notiz je Art', () => {

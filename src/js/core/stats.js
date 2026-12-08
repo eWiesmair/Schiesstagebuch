@@ -1,5 +1,6 @@
 // Wertung und Statistik einer Aktivität (Ringe mit frei wählbarem Höchstwert / IPSC mit Strafen & Hit Factor).
 import { DEFAULT_RING_MAX, IPSC_NOT_SCORED, IPSC_PENALTY_POINTS, IPSC_POINTS, IPSC_SORT_WEIGHT } from './constants.js';
+import { getManualHitFactor } from './competition.js';
 import { getRingMax } from './scoring.js';
 
 export function getCurrentRounds(targetState) {
@@ -69,7 +70,8 @@ export function computeStatistics(targetState) {
   const avgPerShotExact = totalShots > 0 ? hitPoints / totalShots : 0;
 
   // IPSC: Strafen (je M, No-Shoot, Verfahrensfehler -10), Punkte nicht unter 0, Hit Factor = Punkte / Zeit
-  let misses = 0, noShoots = 0, procedurals = 0, penalties = 0, time = null, hitFactor = null;
+  // (Bewerb: ein von Hand eingetragener Hit Factor geht der Berechnung vor)
+  let misses = 0, noShoots = 0, procedurals = 0, penalties = 0, time = null, hitFactor = null, hitFactorManual = false;
   if (mode === 'ipsc') {
     misses = rounds.reduce((acc, row) => acc + row.filter(t => t === 'M').length, 0);
     noShoots = Number(targetState.ipscNoShoots) || 0;
@@ -78,6 +80,8 @@ export function computeStatistics(targetState) {
     totalScore = Math.max(0, hitPoints - penalties);
     time = Number(targetState.ipscTime) > 0 ? Number(targetState.ipscTime) : null;
     hitFactor = time ? totalScore / time : null;
+    const manual = getManualHitFactor(targetState);
+    if (manual !== null) { hitFactor = manual; hitFactorManual = true; }
   }
 
   roundStats.forEach(rs => {
@@ -97,6 +101,7 @@ export function computeStatistics(targetState) {
     penalties,
     time,
     hitFactor,
+    hitFactorManual,
     totalShots,
     xCount,
     activeRoundsCount,

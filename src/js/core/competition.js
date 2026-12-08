@@ -22,7 +22,9 @@ export function normalizeCompetitionFields(src = {}) {
     placement: normalizePlacementNumber(src.placement),
     participants: normalizePlacementNumber(src.participants),
     competitionReport: String(src.competitionReport || '').slice(0, COMPETITION_REPORT_MAX),
-    awardResult: normalizeAwardResult(src.awardResult)
+    awardResult: normalizeAwardResult(src.awardResult),
+    awardMax: normalizeAwardResult(src.awardMax), // Siegerehrung (Ringe/Punkte): Höchstwert der Gesamtwertung
+    manualHitFactor: normalizeAwardResult(src.manualHitFactor) // IPSC-Bewerb: Hit Factor von Hand
   };
 }
 
@@ -36,14 +38,32 @@ export function normalizeAwardResult(value) {
   return Math.round(n * 10000) / 10000;
 }
 
-// Gesamtergebnis als Text: IPSC "HF 5,1234", sonst "512 Ringe" / "1024,5 Punkte"; '' ohne Ergebnis
-export function formatAwardResult(state, { withUnit = true } = {}) {
-  if (!getSessionTypeConfig(state).result) return '';
+// Gesamtergebnis in Teilen: { value: '1124', max: '1200' } (max '' ohne Höchstwert bzw. bei IPSC:
+// value = Hit Factor mit 4 Nachkommastellen); null ohne Ergebnis
+export function getAwardResultParts(state) {
+  if (!getSessionTypeConfig(state).result) return null;
   const n = normalizeAwardResult(state.awardResult);
-  if (n === '') return '';
-  if (state.scoringMode === 'ipsc') return `${withUnit ? 'HF ' : ''}${n.toFixed(4).replace('.', ',')}`;
-  const num = String(n).replace('.', ','); // ohne Tausenderpunkt (wie die übrigen Ergebnisse)
+  if (n === '') return null;
+  if (state.scoringMode === 'ipsc') return { value: n.toFixed(4).replace('.', ','), max: '' };
+  const max = normalizeAwardResult(state.awardMax);
+  const num = (v) => String(v).replace('.', ','); // ohne Tausenderpunkt (wie die übrigen Ergebnisse)
+  return { value: num(n), max: max === '' ? '' : num(max) };
+}
+
+// Gesamtergebnis als Text: IPSC "HF 5,1234", sonst "512 Ringe" / "1124 / 1200 Ringe" / "1024,5 Punkte"; '' ohne Ergebnis
+export function formatAwardResult(state, { withUnit = true } = {}) {
+  const parts = getAwardResultParts(state);
+  if (!parts) return '';
+  if (state.scoringMode === 'ipsc') return `${withUnit ? 'HF ' : ''}${parts.value}`;
+  const num = parts.max ? `${parts.value} / ${parts.max}` : parts.value;
   return withUnit ? `${num} ${awardResultUnit(state)}` : num;
+}
+
+// IPSC-Bewerb: von Hand eingetragener Hit Factor (z. B. laut Auswertung) – null, wenn keiner eingetragen ist
+export function getManualHitFactor(state) {
+  if (!state || state.scoringMode !== 'ipsc' || getSessionType(state) !== 'competition') return null;
+  const n = normalizeAwardResult(state.manualHitFactor);
+  return n === '' ? null : n;
 }
 
 // "Ringe" (klassische 10er-Wertung), sonst "Punkte"; bei IPSC "Hit Factor"

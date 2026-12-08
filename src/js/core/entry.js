@@ -28,12 +28,16 @@ export function summarizeEntry(entry, profiles = []) {
   return {
     ...base,
     primary: ipsc ? `HF ${formatHitFactor(st.hitFactor)}` : `${st.totalScore} / ${st.maxTotal}`,
-    secondary: ipsc ? `${st.totalScore} Pkt.` : `Ø ${formatGermanDecimal(st.avgPerShotExact)}`,
+    // IPSC-Bewerb nur mit Hit Factor von Hand (ohne Treffer): keine Punkte
+    secondary: ipsc ? (onlyManualHf(st) ? '' : `${st.totalScore} Pkt.`) : `Ø ${formatGermanDecimal(st.avgPerShotExact)}`,
     title: [getWeaponLabel(entry) || 'Ohne Waffe', ipsc ? '' : entry.distance, getScoringLabel(entry, profiles)]
       .filter(Boolean).join(' · '),
     subtitle: [entry.location, getCompetitionName(entry), formatPlacement(entry)].filter(Boolean).join(' · ')
   };
 }
+
+// IPSC-Bewerb: Hit Factor von Hand, aber weder Treffer noch Strafen erfasst
+const onlyManualHf = (st) => st.hitFactorManual && st.totalShots === 0 && st.penalties === 0;
 
 // DryFire, Weiterbildung, Siegerehrung: Name statt Waffe/Wertung, Platz und Gesamtergebnis statt Treffern
 function summarizeWithoutShots(entry, type, profiles) {
@@ -85,10 +89,10 @@ export function describeEntryDetails(entry, profiles = []) {
   ];
   if (ipsc) {
     rows.push(
-      ['Punkte', `${st.totalScore} (Treffer ${st.hitPoints} − Strafen ${st.penalties})`],
+      ['Punkte', onlyManualHf(st) ? '' : `${st.totalScore} (Treffer ${st.hitPoints} − Strafen ${st.penalties})`],
       ['Strafen', st.penalties ? `${st.misses} M • ${st.noShoots} NS • ${st.procedurals} VF` : ''],
       ['Zeit', st.time ? `${formatSeconds(st.time)} s` : ''],
-      ['Hit Factor', formatHitFactor(st.hitFactor)]
+      ['Hit Factor', st.hitFactorManual ? `${formatHitFactor(st.hitFactor)} (von Hand)` : formatHitFactor(st.hitFactor)]
     );
   } else {
     rows.push(

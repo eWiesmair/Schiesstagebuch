@@ -108,9 +108,11 @@ export function renderIpscScoreCard() {
 
   const st = computeStatistics(store.state);
   const parts = [`${st.misses} M`, `${st.noShoots} NS`, `${st.procedurals} VF`].join(' • ');
+  const hfNote = st.hitFactorManual ? ' <span class="text-slate-500">(von Hand, im Setup)</span>'
+    : (st.time ? '' : ' <span class="text-slate-500">(Zeit eintragen)</span>');
   byId('ipscScoreSummary').innerHTML =
     `Treffer ${st.hitPoints} − Strafen ${st.penalties} <span class="text-slate-500">(${parts})</span> = <strong class="text-gold-300">${st.totalScore} Pkt.</strong>` +
-    ` • Hit Factor <strong class="text-gold-300">${formatHitFactor(st.hitFactor)}</strong>${st.time ? '' : ' <span class="text-slate-500">(Zeit eintragen)</span>'}`;
+    ` • Hit Factor <strong class="text-gold-300">${formatHitFactor(st.hitFactor)}</strong>${hfNote}`;
 }
 
 export function setIpscTime(raw) {
