@@ -1,7 +1,11 @@
 import fs from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { buildAll, loadTemplate } from '../scripts/build.mjs';
 
-const html = fs.readFileSync(new URL('../Schiesstagebuch.html', import.meta.url), 'utf8');
+// Build im Speicher (dist/ muss dafür nicht existieren)
+let html, sw;
+beforeAll(async () => ({ html, sw } = await buildAll()), 60_000);
+const publicFile = (f) => new URL(`../public/${f}`, import.meta.url);
 
 describe('Schiesstagebuch.html (Build-Ergebnis)', () => {
   it('lädt nichts aus dem Internet (offline nutzbar)', () => {
@@ -21,12 +25,18 @@ describe('Schiesstagebuch.html (Build-Ergebnis)', () => {
 });
 
 describe('Offline-Cache für die GitHub-Seite', () => {
-  const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  const manifest = JSON.parse(fs.readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
+  const manifest = JSON.parse(fs.readFileSync(publicFile('manifest.webmanifest'), 'utf8'));
 
   it('enthält eine Version und alle App-Dateien', () => {
     expect(sw).toMatch(/const VERSION = '[0-9a-f]{12}';/);
     for (const f of ['./Schiesstagebuch.html', './index.html', './manifest.webmanifest']) expect(sw).toContain(`'${f}'`);
+  });
+
+  it('cacht nur Dateien, die es auf der Seite gibt (public/ oder gebaut)', () => {
+    const assets = [...sw.match(/const ASSETS = \[([^\]]*)\]/)[1].matchAll(/'\.\/([^']*)'/g)].map(m => m[1]);
+    for (const f of assets.filter(f => f && !['Schiesstagebuch.html', 'sw.js'].includes(f))) {
+      expect(fs.existsSync(publicFile(f)), f).toBe(true);
+    }
   });
 
   it('zeigt in der App dieselbe Version wie der Offline-Cache', () => {
@@ -41,13 +51,12 @@ describe('Offline-Cache für die GitHub-Seite', () => {
 
   it('verweist auf existierende Icons', () => {
     expect(manifest.start_url).toBe('./Schiesstagebuch.html');
-    for (const icon of manifest.icons) expect(fs.existsSync(new URL(`../${icon.src}`, import.meta.url))).toBe(true);
+    for (const icon of manifest.icons) expect(fs.existsSync(publicFile(icon.src))).toBe(true);
   });
 });
 
 describe('HTML-Gerüst aus src/views/', () => {
-  it('bindet jede Ansicht genau einmal ein', async () => {
-    const { loadTemplate } = await import('../scripts/build.mjs');
+  it('bindet jede Ansicht genau einmal ein', () => {
     const index = fs.readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
     const views = fs.readdirSync(new URL('../src/views/', import.meta.url)).filter(f => f.endsWith('.html'));
     expect(views.length).toBeGreaterThan(0);

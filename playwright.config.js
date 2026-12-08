@@ -1,4 +1,4 @@
-// Oberflächentests (E2E) gegen die gebaute Schiesstagebuch.html – vorher "npm run build".
+// Oberflächentests (E2E) gegen die gebaute dist/Schiesstagebuch.html ("npm run test:e2e" baut vorher).
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({

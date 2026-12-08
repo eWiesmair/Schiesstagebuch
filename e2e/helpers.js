@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test as base } from '@playwright/test';
 
-const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'Schiesstagebuch.html');
+const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'Schiesstagebuch.html');
 export const APP_URL = `file://${APP}`;
 
 // Jede Seite sammelt Konsolenfehler; am Testende darf keiner aufgetreten sein.
