@@ -2,6 +2,9 @@
 export default {
   content: ['./src/index.html', './src/views/**/*.html', './src/js/**/*.js'],
   darkMode: 'class',
+  // hover:-Stile nur auf Geräten mit Maus: auf dem Handy bleibt sonst nach dem Antippen
+  // ein goldener Rahmen an einer einzelnen Karte hängen
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       fontFamily: {

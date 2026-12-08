@@ -16,25 +16,41 @@ describe('Tagebuch-Karte', () => {
     expect(summarizeEntry(ringEntry(), profiles)).toEqual({
       date: '07.12.2026', type: 'Training', competition: false, highlight: false,
       primary: '44 / 500', secondary: 'Ø 8,8',
-      title: 'Glock 17 · 25m · Ringwertung', subtitle: 'SV Nord'
+      title: 'Glock 17', subtitle: '25m · Ringwertung · SV Nord'
     });
   });
 
-  it('zeigt bei Bewerben Name und Platz', () => {
+  it('zeigt bei Bewerben Name als Titel, Platz als Hauptwert und Ergebnis als Zweitwert', () => {
     const s = summarizeEntry(ringEntry({ sessionType: 'competition', competitionName: 'LM', placement: 3, participants: 24 }), profiles);
-    expect(s).toMatchObject({ type: 'Bewerb', competition: true, subtitle: 'SV Nord · LM · Platz 3 von 24' });
+    expect(s).toMatchObject({
+      type: 'Bewerb', competition: true, highlight: true,
+      primary: '3. / 24', secondary: '44 / 500', title: 'LM', subtitle: 'Glock 17 · 25m · Ringwertung · SV Nord'
+    });
+    // ohne Platz: Ergebnis und Ø wie im Training
+    expect(summarizeEntry(ringEntry({ sessionType: 'competition', competitionName: 'LM' }), profiles))
+      .toMatchObject({ primary: '44 / 500', secondary: 'Ø 8,8', title: 'LM' });
+  });
+
+  it('baut Bewerb und Siegerehrung gleich auf', () => {
+    const common = { scoringMode: 'ipsc', weaponName: 'CZ', location: 'FSV', placement: 7, participants: 9 };
+    const bewerb = cloneSessionToEditor({ ...common, sessionType: 'competition', competitionName: 'Cup', manualHitFactor: '42,09' });
+    const ceremony = cloneSessionToEditor({ ...common, sessionType: 'ceremony', competitionName: 'Cup', awardResult: '42,9' });
+    const pick = (s) => { const { primary, title, subtitle } = summarizeEntry(s, profiles); return { primary, title, subtitle }; };
+    expect(pick(bewerb)).toEqual(pick(ceremony));
+    expect(summarizeEntry(bewerb, profiles)).toMatchObject({ primary: '7. / 9', secondary: 'HF 42,0900', title: 'Cup', subtitle: 'CZ · IPSC Minor · FSV' });
+    expect(summarizeEntry(ceremony, profiles).secondary).toBe('HF 42,9000');
   });
 
   it('zeigt bei IPSC Hit Factor und Punkte, ohne Distanz', () => {
     const st = cloneSessionToEditor({ scoringMode: 'ipsc', weaponName: 'CZ', ipscTime: 10, paperTargets: 1, hitsPerPaper: 2, steelTargets: 0 });
     st.rounds[0] = ['A', 'A'];
     const s = summarizeEntry(st, profiles);
-    expect(s).toMatchObject({ primary: 'HF 1,0000', secondary: '10 Pkt.', title: 'CZ · IPSC Minor', subtitle: '' });
+    expect(s).toMatchObject({ primary: 'HF 1,0000', secondary: '10 Pkt.', title: 'CZ', subtitle: 'IPSC Minor' });
   });
 
   it('nennt ohne passenden Wertungsmodus die Wertung selbst', () => {
     expect(getScoringLabel(ringEntry({ targetType: 'wild' }), profiles)).toBe('Ringe 0–10');
-    expect(summarizeEntry(createNewEditorState()).title).toBe('Ohne Waffe · Ringe 0–10');
+    expect(summarizeEntry(createNewEditorState())).toMatchObject({ title: 'Ohne Waffe', subtitle: 'Ringe 0–10' });
   });
 });
 
@@ -50,6 +66,7 @@ describe('Arten ohne Schussdaten', () => {
       Datum: '07.12.2026', Art: 'Siegerehrung – Landescup', Platzierung: 'Platz 2 von 31', Ergebnis: '1124 Ringe',
       Wertung: 'Ringwertung', Waffe: 'Glock 17', Schießstand: 'SV Nord'
     });
+    expect(Object.keys(map)).toEqual(['Datum', 'Art', 'Platzierung', 'Waffe', 'Wertung', 'Schießstand', 'Ergebnis']);
   });
 
   it('Siegerehrung IPSC: Hit Factor', () => {
@@ -67,7 +84,7 @@ describe('Arten ohne Schussdaten', () => {
     });
     expect(describeEntryDetails(course, profiles).map(r => [r.label, r.value])).toEqual([
       ['Datum', '07.12.2026'],
-      ['Art', 'Weiterbildung – Kampfrichterkurs'], ['Waffe', 'Glock 17'], ['Schuss', '120 Schuss'], ['Schießstand', 'LSV']
+      ['Art', 'Weiterbildung – Kampfrichterkurs'], ['Waffe', 'Glock 17'], ['Schießstand', 'LSV'], ['Schuss', '120 Schuss']
     ]);
     expect(summarizeEntry(cloneSessionToEditor({ sessionType: 'course' }), profiles).primary).toBe('');
   });
@@ -81,10 +98,10 @@ describe('Ansicht eines Eintrags', () => {
       { label: 'Art', value: 'Training' },
       { label: 'Waffe', value: 'Glock 17' },
       { label: 'Munition', value: 'S&B 9×19' },
-      { label: 'Schießstand', value: 'SV Nord' },
-      { label: 'Wertung', value: 'Ringwertung' },
       { label: 'Distanz', value: '25m' },
+      { label: 'Wertung', value: 'Ringwertung' },
       { label: 'Ablauf', value: '10 Runden × 5 Schuss' },
+      { label: 'Schießstand', value: 'SV Nord' },
       { label: 'Ergebnis', value: '44 / 500' },
       { label: 'Ø je Serie', value: '44,0' },
       { label: 'Ø je Schuss', value: '8,8' },
