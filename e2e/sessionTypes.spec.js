@@ -102,8 +102,8 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await page.check('[data-record-type="dryfire"]');
   await page.click('#btnRecordPreview');
   const sheet = page.locator('#recordSheet');
-  await expect(sheet).toContainText('Summe: 2 Termine (1 DryFire, 1 Weiterbildung)');
-  await expect(sheet).not.toContainText('zzgl.');
+  await expect(sheet.locator('.tn-types')).toHaveText('1DryFire1Weiterbildung');
+  await expect(sheet).not.toContainText('Summe:');
   await expect(sheet).toContainText('Landescup KK');
   await expect(sheet).toContainText('1124,5 / 1200');
   await expect(sheet).not.toContainText('1200 Ringe');

@@ -1,8 +1,8 @@
 # HANDOFF
-- **Datum:** 2026-12-08 | **Branch/Tag:** `ccr-620569f8-6yg2qq` (PR gegen `main` = `19313e4`, inkl. PR #62) | **Status:** `stabil`
+- **Datum:** 2026-12-08 | **Branch/Tag:** `ccr-620569f8-6yg2qq` (PR gegen `main` = `4e6a0f9`, inkl. PR #63) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Summenzeile ohne Siegerehrungen** (neu): „· zzgl. x Siegerehrungen (nicht gezählt)“ entfernt (Nutzerwunsch); Siegerehrungen bleiben in der Liste (Nr. „–“), Dialog-Zähler zeigt weiter „+ x Siegerehrung(en)“.
+- **Keine Summenzeile unter der Liste** (neu; Nutzer: „steht ja oben schon“): Zeile „Summe: x Termine (…)“ samt Schuss-Summe entfällt (davor PR #63: nur „zzgl. x Siegerehrungen“ entfernt); Termine, Arten und Schuss nur in der Zusammenfassung oben. Siegerehrungen bleiben in der Liste (Nr. „–“), Dialog-Zähler „+ x Siegerehrung(en)“ bleibt (Nutzerwunsch).
 - **Nachweis-Terminzählung** (PR #62, vom Nutzer bestätigt, `recordTerminKey`/`countTermine` in `core/record.js`): mehrere Aktivitäten am selben Tag = ein Termin, außer andere Art, beim Bewerb/Weiterbildung anderer Name (ohne Groß-/Kleinschreibung), bei Training/DryFire andere Waffe (ohne Waffenname: Waffenart `weaponIcon`). Gleiche Waffe mit anderer Distanz/Disziplin zählt nicht extra.
   - Gilt für Summe, Arten-Aufschlüsselung, Monatsband, Waffenübersicht (Termine je Waffe), Modal-Zähler, Nachweis-Seite und Startseite („x Termine in 12 Mon.“); Schuss weiter Summe aller Aktivitäten.
   - Liste: Nr. = Termin-Nummer; weitere Aktivitäten desselben Termins tragen dieselbe Nummer grau (`.tn-repeat`); Siegerehrung „–“.
@@ -12,9 +12,9 @@
 - Verifiziert: Lint, 279 Unit-Tests, 82 E2E-Tests (Desktop + Pixel 7; 6 übersprungen) lokal grün.
 
 ## Relevante Dateien
-- `src/js/core/record.js`: `recordTerminKey`, `countTermine`, `buildMonthStrip`/`summarizeRecentRecord`/`buildRecordData` (Zeilen mit `terminKey`, `nr`, `repeat`), `listTable` (Nr.-Spalte, Summenzeile ohne Siegerehrungen; `ceremonyText` entfernt), `buildRecordHtml` (ohne Hinweistext).
-- `src/styles.css`: `.tn-repeat` statt `.tn-note`; `src/views/dialogs.html`: Hinweis zur Terminzählung.
-- Tests: `tests/record.test.js` („mehrere Aktivitäten am selben Tag …“, kein „zzgl.“), `e2e/record.spec.js` (2 Trainings gleicher Tag/Waffe = 1 Termin), `e2e/sessionTypes.spec.js` (Summe ohne „zzgl.“).
+- `src/js/core/record.js`: `recordTerminKey`, `countTermine`, `buildMonthStrip`/`summarizeRecentRecord`/`buildRecordData` (Zeilen mit `terminKey`, `nr`, `repeat`), `listTable` (Nr.-Spalte, keine Summenzeile; `ceremonyText`/`describeTypeBreakdown` entfernt), `buildRecordHtml` (ohne Hinweistext).
+- `src/styles.css`: `.tn-repeat` statt `.tn-note`, `.tn-sum` entfernt; `src/views/dialogs.html`: Hinweis zur Terminzählung.
+- Tests: `tests/record.test.js` („mehrere Aktivitäten am selben Tag …“, keine „Summe:“), `e2e/record.spec.js` (2 Trainings gleicher Tag/Waffe = 1 Termin, KPI), `e2e/sessionTypes.spec.js` (Arten in der Zusammenfassung, keine Summe).
 - Fallscheiben/N/A: `core/scoring.js`, `core/stats.js`, `core/constants.js`, `core/masterdata.js`, `ui/hits.js`, `ui/events.js`, `ui/discipline.js`; Tests `tests/plates.test.js`, `e2e/plates.spec.js`, `e2e/session.spec.js`.
 
 ## Entscheidungen & verworfene Ansätze

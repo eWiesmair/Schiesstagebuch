@@ -93,7 +93,8 @@ test('Trainingsnachweis: Filter, Vorschau und Drucken', async ({ page }) => {
   await visible(page, 'recordPreview');
   const sheet = page.locator('#recordSheet');
   await expect(sheet).toContainText('Trainingsnachweis Sportschießen');
-  await expect(sheet).toContainText('Summe: 1 Termin (1 Training)');
+  await expect(sheet.locator('.tn-kpi').first()).toHaveText('1Termin');
+  await expect(sheet).not.toContainText('Summe:');
   await expect(sheet).toContainText('Erklärung des Schützen');
   await expect(sheet).not.toContainText('Bestätigung Standaufsicht');
 

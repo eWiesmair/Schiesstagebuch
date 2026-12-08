@@ -172,12 +172,6 @@ export const weaponCategory = (icon) => (icon === 'ar' || icon === 'precision' ?
 
 const resultText = (ed, st) => (ed.scoringMode === 'ipsc' ? `HF ${formatHitFactor(st.hitFactor)}` : `${st.totalScore} / ${st.maxTotal}`);
 
-// "9 Training, 2 Bewerb, 1 Weiterbildung" – gezählte Arten mit mindestens einem Termin
-export function describeTypeBreakdown(totals) {
-  const parts = RECORD_TYPES.filter(t => t.counted && totals.byType[t.id]).map(t => `${totals.byType[t.id]} ${t.label}`);
-  return parts.length ? parts.join(', ') : '0 Training';
-}
-
 /**
  * Inhalt des Nachweises aus den (bereits gefilterten) Einträgen.
  * Liefert Zeilen, Summen, Monatsübersicht und Übersicht je Waffe.
@@ -347,11 +341,10 @@ function listTable(data, opts) {
     ${opts.showSignatureColumn ? '<td class="tn-sign"></td>' : ''}
   </tr>`;
   }).join('');
-  const t = data.totals;
+  // Keine Summenzeile: Termine, Arten und Schuss stehen in der Zusammenfassung oben
   const tail = (opts.showResults ? 1 : 0) + (opts.showSignatureColumn ? 1 : 0);
-  const sum = `<tr class="tn-sum"><td></td><td colspan="5">Summe: ${t.count} ${t.count === 1 ? 'Termin' : 'Termine'} (${describeTypeBreakdown(t)})</td><td class="tn-r">${t.shots}</td>${tail ? `<td colspan="${tail}"></td>` : ''}</tr>`;
   const empty = data.rows.length ? '' : `<tr><td colspan="${7 + tail}" class="tn-empty">Keine Einträge im gewählten Zeitraum.</td></tr>`;
-  return `<table class="tn-list"><thead><tr>${head}</tr></thead><tbody>${body}${empty}${sum}</tbody></table>`;
+  return `<table class="tn-list"><thead><tr>${head}</tr></thead><tbody>${body}${empty}</tbody></table>`;
 }
 
 function confirmBlocks(opts, clubs) {
