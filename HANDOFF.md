@@ -1,41 +1,48 @@
 # HANDOFF
-- **Datum:** 2026-12-08 | **Branch/Tag:** PR #35 (`ccr-21b1d1b6-169lh5` → `main`, Basis `main` = `e289055`) | **Status:** `stabil` (lokal alle Tests grün; Merge von PR #35 nach grüner CI, danach Pages-Deploy)
+- **Datum:** 2026-12-08 | **Branch/Tag:** `main` = `7aa421f` (Merge PR #36, Branch `ccr-31c1b047-d8svc7`) | **Status:** `stabil` (CI + Pages-Deploy für `7aa421f` grün)
 
 ## Aktueller Stand
-- **Nachweis** (PR #35, neu): eigene Startseiten-Kachel `#homeTileProof` → Ansicht `viewProof` (Titel „Nachweis“).
-  - Kleine Startseiten-Kacheln: `grid-cols-2 sm:grid-cols-4` (Handy 2×2: Stammdaten, Analyse, Nachweis, Daten).
-  - Kachel-Info: „n Termine in 12 Mon. • Kontrolle dd.mm.yyyy“; bei fälliger Frist „⚠ Frist fällig“ (amber).
-  - **Trainingsnachweis**: Button `#btnOpenRecord` von „Daten“ hierher verschoben (Dialog/Ablauf unverändert); Kurzüberblick letzte 12 Monate (Termine, aktive Monate x/13); Hinweis + Link zu Schützendaten, wenn kein Schütze.
-  - **Behördenkontakte & Kontrollen** (Meta `authorityLog`): Datum*, Art (check/contact/letter/application/other), Behörde* (Datalist aus bisherigen), Anlass, Sachbearbeiter/Kontrollorgan, Geschäftszahl, Ergebnis (ok/issue/pending/leer), Frist, Notiz (mehrzeilig). Liste neueste zuerst, Bearbeiten/Löschen (Bestätigung), Escape schließt Formular; Übersicht letzte Kontrolle + nächste/fällige Frist.
-  - Fällig = Frist ≤ heute und Ergebnis ≠ „ohne Beanstandung“.
-  - JSON-Backup enthält `authorityLog`; Import: neue IDs ergänzt, vorhandene nur bei neuerem `updatedAt` ersetzt.
-- **Stammdaten auf-/zuklappbar** (PR #33): alle 6 Bereiche beim Start zugeklappt; `open*Form` und `gotoMaster` klappen auf; Zustand nicht gespeichert.
-- **Trainingsnachweis** (PR #29), **Schütze**/**Vereine** (PR #31) unverändert.
-- Verifiziert lokal (Stand Merge mit `e289055`): Lint, 179 Unit-Tests, 36 E2E-Tests (Desktop + Pixel 7); Nachweis-Seite und Startseite bei 390 px per Screenshot geprüft.
+- **Neues App-Icon „Buch + Visier“** (PR #36, gemergt + deployt):
+  - Motiv: goldenes Notizbuch (−14° gekippt) hinten, flaches Fadenkreuz (segmentierte Ringe, Achsmarken) auf dunkler Scheibe vorne rechts; Hintergrund dunkel-radial, Farben wie App (`tactical`/`gold`).
+  - Quelle `public/icons/icon.svg` (`<g id="content">` = Motiv ohne Hintergrund).
+  - PNGs neu: `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` (180), `icon-maskable-512.png` (Motiv auf 84 % skaliert, Safe-Zone).
+  - `npm run icons` (`scripts/icons.mjs`, Playwright-Chromium) erzeugt alle PNGs aus `icon.svg`; Ergebnis wird committet.
+  - Kopfzeilen-Logo (`#btnHeaderHome`) = Inline-SVG desselben Motivs (IDs `logoBg`/`logoGold`/`logoGlow`), 40 px, `rounded-xl` + Goldrand; bei 390 px per Screenshot geprüft.
+  - Favicon: `<link rel="icon" href="icons/icon.svg">` (nur http/https, wie Manifest/Apple-Icon).
+  - SW-Cache (`src/sw.template.js`) enthält `./icons/icon.svg`.
+- **Nachweis-Seite** (PR #35): Trainingsnachweis + Behördenkontakte & Kontrollen (`authorityLog`), Kachel auf Startseite; Pages-Deploy von `7d3bb11` erfolgreich.
+- Stammdaten klappbar (PR #33), Schütze/Vereine (PR #31), Trainingsnachweis (PR #29) unverändert.
+- Verifiziert lokal (Stand PR #36): Lint, 180 Unit-Tests, 36 E2E-Tests (Desktop + Pixel 7); CI auf PR-Head und `main` grün.
 
 ## Relevante Dateien
-- `src/js/core/authority.js` (neu): `AUTHORITY_TYPES` (mit `short`), `AUTHORITY_RESULTS`, `sanitizeAuthorityEntry/Log`, `mergeAuthorityLog`, `isFollowUpDue`, `summarizeAuthorityLog`, `listAuthorities`.
-- `src/js/ui/proof.js` (neu): `renderProofView`, Liste/Formular, `bindProofEvents`, `isAuthorityFormOpen`/`closeAuthorityForm` (Escape in `events.js`).
-- `src/views/proof.html` (neu, in `index.html` nach stats eingebunden); `src/views/home.html` (Kachel); `src/views/backup.html` (Nachweis-Block entfernt).
-- `src/js/core/record.js`: neu `summarizeRecentRecord`. `src/js/core/backup.js` / `src/js/ui/backup.js`: `authorityLog` in Export/Import.
-- `src/js/ui/editor.js` (`VIEWS`/`VIEW_TITLES` + `proof`), `src/js/ui/home.js`, `src/js/main.js`, `src/js/store.js` (`authorityLog`).
-- `src/views/master.html`, `src/js/ui/master/common.js`: klappbare Sections (PR #33); Schütze-Hinweis „Nachweis → Trainingsnachweis“.
-- Tests: `tests/authority.test.js` (neu), `tests/record.test.js`, `e2e/record.spec.js` (Nachweis-Seite, Behördenkontakte, Link zu Schützendaten), `e2e/session.spec.js` (Kacheln).
+- `public/icons/icon.svg` (neu): Icon-Quelle.
+- `public/icons/*.png`: aus `icon.svg` erzeugt (PR #36).
+- `scripts/icons.mjs` (neu) + `package.json` Script `icons`.
+- `src/index.html`: Header-Logo als Inline-SVG; Link `icon` im Head-Script.
+- `src/sw.template.js`: `icon.svg` in `ASSETS`.
+- `tests/build.test.js`: neuer Test „cacht nur existierende Icons (Offline-Cache)“.
+- `README.md`: `npm run icons`, `scripts/icons.mjs`, `icons/ (icon.svg = Quelle)`.
+- Nachweis (PR #35): `src/js/core/authority.js`, `src/js/ui/proof.js`, `src/views/proof.html`, `src/js/core/record.js` (`summarizeRecentRecord`), Tests `tests/authority.test.js`, `e2e/record.spec.js`.
 
 ## Entscheidungen & verworfene Ansätze
-- Trainingsnachweis aus „Daten“ verschoben statt dupliziert (ein Einstieg).
-- Behördenkontakte als eigene Meta-Liste mit `id`/`updatedAt` (Import-Merge wie Einträge), nicht als Stammdaten.
-- Liste zeigt Kurzlabel der Art („Kontrolle“), da Langlabel bei 390 px abgeschnitten wurde.
-- Formular einspaltig (wie Schütze/Verein); Klappbarkeit (PR #33) für Nachweis-Seite nicht übernommen (nur 2 Bereiche).
+- Icon-Auswahl: Entwurf A7 „Buch + Visier“ vom Nutzer gewählt. Verworfen: A (Fadenkreuz mit Skala), B (Notizbuch gerade), C/C2–C5 (Trefferbild-Varianten), D (Monogramm „S“ – liest sich mit Achsmarken wie „$“), E (Schild), A2–A4, A6 (Buch mit Visier auf Einband), A8 (Buch als Kontur). A5 (flaches Fadenkreuz) ist Basis des Visiers in A7.
+- SVG als einzige Quelle, PNGs per Skript statt Handexport; maskable aus derselben SVG per Skalierung von `#content`.
+- Header-Logo inline statt `<img>`: Single-File-Datei muss offline ohne `icons/` funktionieren.
+- Kachel-Icon „Erfassen“ (Scheibe in `src/views/home.html`) bewusst nicht geändert (Funktions-Piktogramm, kein Logo).
+- SVG-Verläufe mit `gradientUnits="userSpaceOnUse"`: `objectBoundingBox` lässt exakt waagrechte/senkrechte Linien verschwinden.
 - Bisherige gelten: Druck über Browser-Druckdialog; Stammdaten-Auf/Zu nicht persistiert; `dist/` nicht committen; je Thema ein PR, Merge-Commit, kein Auto-Merge; Merge erst bei grüner CI ohne Konflikte.
 
 ## Offene Punkte & bekannte Bugs
+- Neues Icon auf echten Geräten (Android-Homescreen/maskable, iPhone „Zum Home-Bildschirm“) unverifiziert; installierte PWAs übernehmen Icon evtl. erst verzögert/nach Neuinstallation.
+- Live-Seite (`ewiesmair.github.io`) aus Cloud-Umgebung nicht erreichbar (Proxy 403) – Deploy nur über Actions-Status bestätigt.
+- Manifest enthält `icon.svg` nicht (nur PNGs).
 - Nutzer-Rückmeldung zur Nachweis-Seite (Handy) offen.
-- Behördenkontakte nicht druckbar/exportierbar (weder im Trainingsnachweis noch CSV).
+- Behördenkontakte nicht druckbar/exportierbar (weder Trainingsnachweis noch CSV).
 - Datumsfelder folgen Systemsprache (z. B. mm/dd/yyyy).
 - Echter Druckdialog ungetestet; Android/iPhone/PWA unverifiziert; Seitenfuß-Randboxen nur in Chromium sicher.
 - „Letzte 12 Monate“ meist 13 angebrochene Monate; Kurz-/Langwaffe hängt an Waffenart der Aktivität.
 - Unverändert offen: 2× „Speichern“ in Android-Chrome; abgelehnter Mehrfach-Download sperrt Tab; Großansicht kurz `data:`; Kaliber im Waffennamen getrennt in Analyse; Escape schließt Schießstand-Formular nicht; E2E ohne SW/Offline, JSON-Import, Direkt-Sync, IPSC-Tastenfeld.
 
 ## Nächster Schritt
-- Pages-Deploy nach Merge von PR #35 prüfen (`gh api repos/eWiesmair/Schiesstagebuch/actions/runs?branch=main&per_page=3`); Nutzer-Feedback einholen; Option: Behördenkontakte als Anhang im Trainingsnachweis drucken.
+- Nutzer-Feedback zum neuen Icon auf dem Handy einholen (ggf. Feinschliff in `public/icons/icon.svg` → `npm run icons` → PR).
+- Danach: Option Behördenkontakte als Anhang im Trainingsnachweis drucken.
