@@ -195,7 +195,8 @@ export function buildRecordData(sessions, { from, to }, { profiles = [], ranges 
       distance: cfg.shooting && ed.scoringMode !== 'ipsc' ? ed.distance.trim() : '',
       shots: getShotsFired(ed, st.totalShots), // Weiterbildung: Schusszahl von Hand
       shotsKnown: Boolean(cfg.shooting || (cfg.shotCount && ed.shotCount !== '')),
-      result: cfg.shooting ? resultText(ed, st) : formatAwardResult(ed),
+      // Siegerehrung wie Training ohne Einheit ("1124 / 1200"), IPSC mit "HF"
+      result: cfg.shooting ? resultText(ed, st) : formatAwardResult(ed, { withUnit: ed.scoringMode === 'ipsc' }),
       placement: formatPlacement(ed)
     };
   });
