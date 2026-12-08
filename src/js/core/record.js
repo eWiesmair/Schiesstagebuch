@@ -178,9 +178,6 @@ export function describeTypeBreakdown(totals) {
   return parts.length ? parts.join(', ') : '0 Training';
 }
 
-// Siegerehrungen (zählen nicht als Termin): "1 Siegerehrung" / "2 Siegerehrungen"
-const ceremonyText = (n) => `${n} ${n === 1 ? 'Siegerehrung' : 'Siegerehrungen'}`;
-
 /**
  * Inhalt des Nachweises aus den (bereits gefilterten) Einträgen.
  * Liefert Zeilen, Summen, Monatsübersicht und Übersicht je Waffe.
@@ -352,8 +349,7 @@ function listTable(data, opts) {
   }).join('');
   const t = data.totals;
   const tail = (opts.showResults ? 1 : 0) + (opts.showSignatureColumn ? 1 : 0);
-  const extra = t.ceremonies ? ` · zzgl. ${ceremonyText(t.ceremonies)} (nicht gezählt)` : '';
-  const sum = `<tr class="tn-sum"><td></td><td colspan="5">Summe: ${t.count} ${t.count === 1 ? 'Termin' : 'Termine'} (${describeTypeBreakdown(t)})${extra}</td><td class="tn-r">${t.shots}</td>${tail ? `<td colspan="${tail}"></td>` : ''}</tr>`;
+  const sum = `<tr class="tn-sum"><td></td><td colspan="5">Summe: ${t.count} ${t.count === 1 ? 'Termin' : 'Termine'} (${describeTypeBreakdown(t)})</td><td class="tn-r">${t.shots}</td>${tail ? `<td colspan="${tail}"></td>` : ''}</tr>`;
   const empty = data.rows.length ? '' : `<tr><td colspan="${7 + tail}" class="tn-empty">Keine Einträge im gewählten Zeitraum.</td></tr>`;
   return `<table class="tn-list"><thead><tr>${head}</tr></thead><tbody>${body}${empty}${sum}</tbody></table>`;
 }

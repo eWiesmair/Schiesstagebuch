@@ -1,8 +1,9 @@
 # HANDOFF
-- **Datum:** 2026-12-08 | **Branch/Tag:** `ccr-620569f8-6yg2qq` (PR gegen `main` = `e3ab8ec`, inkl. PR #61) | **Status:** `stabil`
+- **Datum:** 2026-12-08 | **Branch/Tag:** `ccr-620569f8-6yg2qq` (PR gegen `main` = `19313e4`, inkl. PR #62) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Nachweis-Terminzählung** (neu, `recordTerminKey`/`countTermine` in `core/record.js`): mehrere Aktivitäten am selben Tag = ein Termin, außer andere Art, beim Bewerb/Weiterbildung anderer Name (ohne Groß-/Kleinschreibung), bei Training/DryFire andere Waffe (ohne Waffenname: Waffenart `weaponIcon`). Gleiche Waffe mit anderer Distanz/Disziplin zählt nicht extra.
+- **Summenzeile ohne Siegerehrungen** (neu): „· zzgl. x Siegerehrungen (nicht gezählt)“ entfernt (Nutzerwunsch); Siegerehrungen bleiben in der Liste (Nr. „–“), Dialog-Zähler zeigt weiter „+ x Siegerehrung(en)“.
+- **Nachweis-Terminzählung** (PR #62, vom Nutzer bestätigt, `recordTerminKey`/`countTermine` in `core/record.js`): mehrere Aktivitäten am selben Tag = ein Termin, außer andere Art, beim Bewerb/Weiterbildung anderer Name (ohne Groß-/Kleinschreibung), bei Training/DryFire andere Waffe (ohne Waffenname: Waffenart `weaponIcon`). Gleiche Waffe mit anderer Distanz/Disziplin zählt nicht extra.
   - Gilt für Summe, Arten-Aufschlüsselung, Monatsband, Waffenübersicht (Termine je Waffe), Modal-Zähler, Nachweis-Seite und Startseite („x Termine in 12 Mon.“); Schuss weiter Summe aller Aktivitäten.
   - Liste: Nr. = Termin-Nummer; weitere Aktivitäten desselben Termins tragen dieselbe Nummer grau (`.tn-repeat`); Siegerehrung „–“.
   - Hinweis im Nachweis-Dialog (Art) ergänzt; Arten-Chips zählen weiterhin Einträge.
@@ -11,9 +12,9 @@
 - Verifiziert: Lint, 279 Unit-Tests, 82 E2E-Tests (Desktop + Pixel 7; 6 übersprungen) lokal grün.
 
 ## Relevante Dateien
-- `src/js/core/record.js`: `recordTerminKey`, `countTermine`, `buildMonthStrip`/`summarizeRecentRecord`/`buildRecordData` (Zeilen mit `terminKey`, `nr`, `repeat`), `listTable` (Nr.-Spalte), `buildRecordHtml` (ohne Hinweistext).
+- `src/js/core/record.js`: `recordTerminKey`, `countTermine`, `buildMonthStrip`/`summarizeRecentRecord`/`buildRecordData` (Zeilen mit `terminKey`, `nr`, `repeat`), `listTable` (Nr.-Spalte, Summenzeile ohne Siegerehrungen; `ceremonyText` entfernt), `buildRecordHtml` (ohne Hinweistext).
 - `src/styles.css`: `.tn-repeat` statt `.tn-note`; `src/views/dialogs.html`: Hinweis zur Terminzählung.
-- Tests: `tests/record.test.js` („mehrere Aktivitäten am selben Tag …“), `e2e/record.spec.js` (2 Trainings gleicher Tag/Waffe = 1 Termin).
+- Tests: `tests/record.test.js` („mehrere Aktivitäten am selben Tag …“, kein „zzgl.“), `e2e/record.spec.js` (2 Trainings gleicher Tag/Waffe = 1 Termin), `e2e/sessionTypes.spec.js` (Summe ohne „zzgl.“).
 - Fallscheiben/N/A: `core/scoring.js`, `core/stats.js`, `core/constants.js`, `core/masterdata.js`, `ui/hits.js`, `ui/events.js`, `ui/discipline.js`; Tests `tests/plates.test.js`, `e2e/plates.spec.js`, `e2e/session.spec.js`.
 
 ## Entscheidungen & verworfene Ansätze
@@ -34,7 +35,6 @@
 - Unverändert offen: Siegerehrung nicht mit Cup-Runden verknüpft; Federal-SV Art.-Nr. „7141“ prüfen; Import-Duplikate bei Munition unter anderem Namen; 2× „Speichern“ in Android-Chrome; abgelehnter Mehrfach-Download sperrt Tab; Escape schließt Schießstand-Formular nicht; Datumsfelder folgen Systemsprache; „Letzte 12 Monate“ meist 13 angebrochene Monate; E2E ohne Offline, Teilen-Menü, IPSC-Tastenfeld.
 
 ## Nächster Schritt
-- Nutzer: Nachweis mit mehreren Aktivitäten an einem Tag prüfen (Summe, Nr.-Spalte); klären, ob mit „Text entfernen“ evtl. auch „zzgl. x Siegerehrungen (nicht gezählt)“ in der Summenzeile gemeint war.
 - Nutzer: N/A bei einer Zielscheiben-Aktivität auf dem Handy testen.
 - Nutzer: in Stammdaten Wertungsmodus „Fallscheiben“ anlegen, auf dem Handy erfassen und Grafik prüfen.
 - Optionen: Zeitnahme für Fallscheiben; Analyse-KPIs für Fallscheiben als Trefferquote; „1.200“ als Tausenderpunkt erkennen.

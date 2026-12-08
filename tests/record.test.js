@@ -157,7 +157,8 @@ describe('Inhalt', () => {
     expect(describeTypeBreakdown(data.totals)).toBe('1 Training, 1 DryFire, 1 Weiterbildung');
 
     const html = buildRecordHtml(data, { showResults: true, showSignatureColumn: false }, {});
-    expect(html).toContain('Summe: 3 Termine (1 Training, 1 DryFire, 1 Weiterbildung) · zzgl. 2 Siegerehrungen (nicht gezählt)');
+    expect(html).toContain('Summe: 3 Termine (1 Training, 1 DryFire, 1 Weiterbildung)</td>');
+    expect(html).not.toContain('zzgl.');
     expect(html).not.toContain('zählt nicht als Termin');
     expect(html).toContain('<b>Siegerehrung</b>');
     // Zusammenfassung: Termine und Schuss ohne Siegerehrungen/Monate aktiv, Arten als Liste
@@ -197,7 +198,7 @@ describe('Inhalt', () => {
     expect(data.weapons.map(w => [w.label, w.count])).toEqual([['Büchse', 1], ['Büchse · .308', 1], ['Sportpistole · .22lr', 5]]);
 
     const html = buildRecordHtml(data, { showResults: true, showSignatureColumn: false }, {});
-    expect(html).toContain('Summe: 6 Termine (3 Training, 2 Bewerb, 1 DryFire) · zzgl. 1 Siegerehrung (nicht gezählt)');
+    expect(html).toContain('Summe: 6 Termine (3 Training, 2 Bewerb, 1 DryFire)</td>');
     expect([...html.matchAll(/<td class="tn-r( tn-repeat)?">(\d+|–)<\/td>\s*<td class="tn-nowrap">/g)].map(m => `${m[2]}${m[1] ? '*' : ''}`))
       .toEqual(['1', '1*', '2', '3', '3*', '4', '5', '–', '6']);
   });
