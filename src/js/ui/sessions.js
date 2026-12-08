@@ -1,6 +1,6 @@
 // Tagebuch-Operationen: speichern, laden, löschen, Vorlage, Migration.
 import { dbDeleteSession, dbGetAllSessions, dbPutSession, dbPutSessions } from '../core/db.js';
-import { createDryfireRun, isEmptyDryfireRun } from '../core/dryfire.js';
+import { createSensorRun, isEmptySensorRun } from '../core/sensor.js';
 import { formatShortDate } from '../core/format.js';
 import { applyProfileToState } from '../core/masterdata.js';
 import { cloneSessionToEditor, createId, createNewEditorState, getTodayIso, getWeaponLabel } from '../core/model.js';
@@ -27,9 +27,9 @@ export function buildSessionPayload(forceNewId = false) {
       .map(k => [k, String(st[k] || '').trim()])
   );
   // DryFire: leere Durchgänge nicht speichern, Übungsnamen ohne Leerzeichen am Rand
-  trimmed.dryfireRuns = (Array.isArray(st.dryfireRuns) ? st.dryfireRuns : [])
-    .map(r => createDryfireRun({ ...r, drill: String((r && r.drill) || '').trim() }))
-    .filter(r => !isEmptyDryfireRun(r));
+  trimmed.sensorRuns = (Array.isArray(st.sensorRuns) ? st.sensorRuns : [])
+    .map(r => createSensorRun({ ...r, drill: String((r && r.drill) || '').trim() }))
+    .filter(r => !isEmptySensorRun(r));
   return toStoredSession(cloneSessionToEditor({ ...st, ...trimmed }), { id, createdAt, updatedAt: nowIso });
 }
 

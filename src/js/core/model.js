@@ -5,7 +5,7 @@ import {
   MAX_IPSC_PENALTY_COUNT, MAX_IPSC_TIME, MAX_SHOTS_PER_ROUND, MAX_SHOT_COUNT, MIN_ROUNDS, MIN_SHOTS_PER_ROUND
 } from './constants.js';
 import { normalizeCompetitionFields } from './competition.js';
-import { normalizeDryfireRuns, normalizeDryfireSensor } from './dryfire.js';
+import { normalizeSensorRuns, normalizeSensor } from './sensor.js';
 import { clampInt, getRingMax, normalizeScoringMode, normalizeTargetFace } from './scoring.js';
 import { canDefineFormat, getSessionTypeConfig, normalizeSessionType } from './sessionType.js';
 
@@ -193,9 +193,10 @@ export function cloneSessionToEditor(src = {}) {
     location: text(src.location),
     // Schusszahl von Hand (Weiterbildung, Training/Bewerb ohne Ablauf): '' oder 0 … 99999
     shotCount: normalizeShotCount(src.shotCount),
-    // DryFire: Sensor-Wertung ('' | 'mantisx') und Durchgänge [{ drill, shots, score, time, timeKind }]
-    dryfireSensor: normalizeDryfireSensor(src.dryfireSensor),
-    dryfireRuns: normalizeDryfireRuns(src.dryfireRuns)
+    // Sensor-Daten (DryFire, Training): '' | 'mantisx' und Durchgänge [{ drill, shots, score, time, timeKind }]
+    // (bis PR #69 hießen die Felder dryfireSensor/dryfireRuns)
+    sensor: normalizeSensor(src.sensor !== undefined ? src.sensor : src.dryfireSensor),
+    sensorRuns: normalizeSensorRuns(src.sensorRuns !== undefined ? src.sensorRuns : src.dryfireRuns)
   };
   return stripUnusedFields(out);
 }
@@ -206,12 +207,12 @@ export function cloneSessionToEditor(src = {}) {
  * Schusszahl von Hand nur bei Weiterbildung und ohne Ablauf; Gesamtergebnis nur bei der Siegerehrung (Höchstwert nur ohne IPSC);
  * Hit Factor von Hand nur beim IPSC-Bewerb mit Ablauf. Wertungsmodus und Ablauf bleiben
  * als Einstellung erhalten (Siegerehrung: Punkte oder Hit Factor; Wechsel zurück zu Training).
- * Sensor-Wertung und Durchgänge nur bei DryFire (Durchgänge nur mit Sensor-Wertung).
+ * Sensor-Daten nur bei DryFire und Training (Durchgänge nur mit gewähltem Sensor).
  */
 function stripUnusedFields(state) {
   const type = getSessionTypeConfig(state);
-  if (!type.sensor) state.dryfireSensor = '';
-  if (!state.dryfireSensor) state.dryfireRuns = [];
+  if (!type.sensor) state.sensor = '';
+  if (!state.sensor) state.sensorRuns = [];
   if (!type.result) state.awardResult = '';
   if (!type.result || state.scoringMode === 'ipsc') state.awardMax = '';
   if (!type.shooting || state.sessionType !== 'competition' || state.scoringMode !== 'ipsc') state.manualHitFactor = '';
