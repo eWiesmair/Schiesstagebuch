@@ -1,37 +1,40 @@
 # HANDOFF
-- **Datum:** 2026-12-08 | **Branch/Tag:** `ccr-4ffa9660-xho4qa` (PR „Nachweis-Liste: Datum/Wochentag, Schuss + Ergebnis“) | **Status:** `stabil`
+- **Datum:** 2026-12-08 | **Branch/Tag:** `ccr-395946c7-a51v3l` (PR „Ablauf optional“) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Nachweis-Liste kompakter** (dieser PR, Nutzerwahl D1 + H + I aus Layout-Vorschlägen gegen Zeilenumbrüche):
-  - Datum-Spalte: Datum oben, Wochentag ausgeschrieben („Mittwoch“) als `.tn-sub` darunter (`WEEKDAYS` in `core/record.js` jetzt Langform; `rows[].weekday` = „Samstag“ usw.).
-  - Spalten Schuss und Ergebnis zusammengelegt: Kopf „Schuss / Ergebnis“ (ohne Ergebnisse: „Schuss“); Zeile 1 „50 Schuss“, darunter Ergebnis, dann Platz (Siegerehrung: Ergebnis oben, Platz darunter). `.tn-res` entfernt.
-  - Ohne Treffer (0 Schuss) leer statt „0“ / „0 / 500“; `resultText` gibt '' bei `totalShots = 0`, außer IPSC-Bewerb mit Hit Factor von Hand. Gilt für alle Arten: Zelle ohne Inhalt bleibt leer (kein „–“, auch DryFire).
-  - Geprüft per Rendering mit Nutzerdaten: ohne Unterschriftsspalte keine Umbrüche mehr; mit Spalte „Bestätigung Standaufsicht“ (30 mm) brechen Waffe/Schießstand weiter um.
-- Davor (stabil): keine Summenzeile unter der Liste (PR #64); Terminzählung je Tag nach Bewerbsname bzw. Waffe (PR #62, `recordTerminKey`/`countTermine`, Nr.-Spalte mit `.tn-repeat`); N/A bei Zielscheiben (PR #61); Wertungsmodus Fallscheiben (PR #60); Nachweis-Zusammenfassung (PR #59).
-- Verifiziert: Lint, 280 Unit-Tests, 82 E2E-Tests (Desktop + Pixel 7; 6 übersprungen) lokal grün.
+- **Ablauf optional** (dieser PR): Häkchen „Ablauf festlegen“ in Karte Wertung (nur Training/Bewerb, Standard an).
+  - Aus: keine Treffererfassung (Treffer-Tab weg, Rückfrage wenn Treffer vorhanden), Feld „Abgegebene Schuss (optional)“ statt Runden/Schuss; IPSC-Zeit/Strafen und Hit Factor von Hand entfallen.
+  - Munition, Wertungsmodus und Distanz bleiben (Distanz bei Ringen und Fallscheiben, nicht IPSC) – Nutzerwunsch „Distanz trotzdem anzeigen“.
+  - Nachweis: Disziplin + Distanz, aber kein Ablauf („10 × 5“) und kein Ergebnis; Schuss nur wenn von Hand eingetragen; Platz (Bewerb) bleibt.
+  - Tagebuch-Karte/Ansicht: Schusszahl als Hauptwert, kein Ablauf; Grafik = Aktivitätskarte (Distanz im Kopf, Platz · Wertung · Munition · Schuss · Stand), Bewerbsbericht erscheint dort als Notiz; Dateiname wie Training (Waffe_Distanz). Analyse ignoriert diese Einträge (wie Arten ohne Schussdaten).
+- Davor (stabil): Nachweis-Liste mit Datum/Wochentag und kombinierter Spalte Schuss / Ergebnis, leer ohne Treffer (PR #66); keine Summenzeile (PR #64); Terminzählung je Tag (PR #62); N/A bei Zielscheiben (PR #61); Fallscheiben (PR #60).
+- Verifiziert: Lint, 283 Unit-Tests, 84 E2E-Tests (Desktop + Pixel 7; 6 übersprungen) lokal grün; Setup und Grafik per Screenshot geprüft.
 
 ## Relevante Dateien
-- `src/js/core/record.js`: `WEEKDAYS` (Langform), `resultText` (leer ohne Treffer), `listTable` (Datum + Wochentag, kombinierte Spalte, `colspan` = 7 + Unterschrift).
-- `src/styles.css`: `.tn-list`-Styles; `.tn-res` entfernt.
-- `tests/record.test.js`: Datum/Wochentag, kombinierte Spalte, „ohne Treffer: weder 0 Schuss noch 0 / 500“, ohne Ergebnisse nur „Schuss“.
-- Fallscheiben/N/A: `core/scoring.js`, `core/stats.js`, `core/constants.js`, `core/masterdata.js`, `ui/hits.js`, `ui/events.js`, `ui/discipline.js`.
+- `src/js/core/sessionType.js`: `getSessionTypeConfig(state)` liefert bei `withFormat === false` die wirksame Art (`shooting: false`, `shotCount: true`, `noFormat: true`); `canDefineFormat`.
+- `src/js/core/constants.js`: neues Flag `live` je Art (Munition + Distanz; Training/Bewerb).
+- `src/js/core/model.js`: Feld `withFormat` (fehlt = true; nur bei Training/Bewerb false möglich); `stripUnusedFields`/`getShotsFired` über wirksame Art.
+- `src/js/ui/discipline.js`: `setWithFormat` (Rückfrage bei Treffern), Sichtbarkeiten über `cfg.live`/`cfg.noFormat`; `pickDiscipline` übernimmt `withFormat`.
+- `src/views/editor.html`: `#inputWithFormat`, `#formatShotCountWrap`/`#inputFormatShotCount`, `#formatDetails`.
+- `src/js/core/{record,entry,format,backup}.js`, `canvas/{header,activity}.js`: Munition/Distanz/Wertung über `live` statt `shooting`.
+- Tests: `tests/{model,record,entry}.test.js` („ohne Ablauf“), `e2e/sessionTypes.spec.js` („Training ohne Ablauf …“).
 
 ## Entscheidungen & verworfene Ansätze
-- Layout-Vorschläge an Nutzer (A feste Spaltenbreiten, B Umbruch nur an „·“/geschützte Leerzeichen, C Waffenart kürzen/weglassen, D2 Jahr kürzen, E nur Ort, F Bewerbsname über zwei Spalten, G 8 pt): nicht gewählt, weiter verfügbar.
-- Leere Zelle statt „–“ in Schuss/Ergebnis (Nutzer: „nichts anzeigen und nicht 0“); Summen (Zusammenfassung, Waffen im Zeitraum) unverändert inkl. „0 Schuss“.
-- Termin-Schlüssel = Datum + Art + (Bewerb/Weiterbildung: Name | Training/DryFire: Waffenname, sonst Waffenart); Folgeaktivitäten zeigen Termin-Nummer grau.
-- N/A bei Ringen = Token `'N/A'` wie IPSC; Fallscheiben eigene Wertungsart (Tokens `S`/`M`).
-- Bisherige gelten: Platz Hauptwert vor Ergebnis; Name ist Titel; Nachweis-Ergebnis ohne Einheit; E2E vor `reload` per `expect.poll` auf IndexedDB warten; E2E braucht vorher `npm run build`; `dist/` nicht committen; je Thema ein PR, Merge-Commit, kein Auto-Merge, Merge nur bei grüner CI; HANDOFF als letzter PR-Commit.
+- Ohne Ablauf: keine Treffer + Schusszahl von Hand (Nutzerwahl; verworfen: Treffer behalten und nur „10 × 5“ ausblenden; ganz ohne Schusszahl).
+- Eigene Eingabe `inputFormatShotCount` (gleiches Feld `shotCount`), weil `#shotCountWrap` in den nur bei benannten Arten sichtbaren Bewerbsfeldern liegt.
+- Wirksame Art statt neuer Sonderfälle: alle Stellen mit `type.shooting` behandeln „ohne Ablauf“ automatisch wie Arten ohne Treffer.
+- Bisherige gelten: leere Zelle statt „–“/„0“ in Schuss/Ergebnis; Termin-Schlüssel = Datum + Art + Name/Waffe; N/A-Token; Fallscheiben-Tokens `S`/`M`; E2E vor `reload` per `expect.poll`; E2E braucht `npm run build`; `dist/` nicht committen; je Thema ein PR, Merge-Commit, Merge nur bei grüner CI; HANDOFF als letzter PR-Commit.
+- Layout-Vorschläge Nachweis (A feste Spaltenbreiten, B Umbruch an „·“, C Waffenart kürzen, D2, E, F, G): nicht gewählt, weiter verfügbar.
 
 ## Offene Punkte & bekannte Bugs
-- Nachweis mit Unterschriftsspalte: Waffenname/Schießstand/„.223 Rem · Langwaffe“ brechen weiterhin um (Abhilfe: Vorschläge A/B/C).
-- Nachweis: Arten-Chips im Dialog zählen Einträge, nicht Termine; Dokument erklärt die Terminzählung nicht.
-- Fallscheiben: keine Zeitnahme; bestehende Installationen erhalten den Standard-Wertungsmodus nicht automatisch; Analyse-KPIs „Ø je Serie/Schuss“ zeigen Dezimalwerte statt Trefferquote.
-- Kein E2E-Test prüft die Kartenzeilen im Detail (nur Unit-Tests auf `summarizeEntry`).
-- Hit Factor von Hand: Grafik-Kopf zeigt bei fehlenden Treffern Punkte 0 / Zeit „–“; Grafik kennzeichnet „von Hand“ nicht.
-- `normalizeAwardResult` liest „1.200“ als 1,2 (Punkt = Dezimaltrenner).
-- Unverändert offen: Siegerehrung nicht mit Cup-Runden verknüpft; Federal-SV Art.-Nr. „7141“ prüfen; Import-Duplikate bei Munition unter anderem Namen; 2× „Speichern“ in Android-Chrome; abgelehnter Mehrfach-Download sperrt Tab; Escape schließt Schießstand-Formular nicht; Datumsfelder folgen Systemsprache; „Letzte 12 Monate“ meist 13 angebrochene Monate; E2E ohne Offline, Teilen-Menü, IPSC-Tastenfeld.
+- Training ohne Ablauf: Grafik zeigt Notiz-Kasten „Keine Notiz eingetragen.“ (Training hat kein Notizfeld).
+- Nachweis mit Unterschriftsspalte: Waffe/Schießstand brechen weiter um (Abhilfe A/B/C).
+- Nachweis: Arten-Chips im Dialog zählen Einträge, nicht Termine; Dokument erklärt Terminzählung nicht.
+- Fallscheiben: keine Zeitnahme; bestehende Installationen erhalten den Standard-Wertungsmodus nicht automatisch; Analyse-KPIs zeigen Dezimalwerte statt Trefferquote.
+- Hit Factor von Hand: Grafik-Kopf zeigt bei fehlenden Treffern Punkte 0 / Zeit „–“; „von Hand“ nicht gekennzeichnet.
+- `normalizeAwardResult` liest „1.200“ als 1,2.
+- Unverändert offen: Siegerehrung nicht mit Cup-Runden verknüpft; Federal-SV Art.-Nr. „7141“ prüfen; Import-Duplikate bei Munition; 2× „Speichern“ in Android-Chrome; abgelehnter Mehrfach-Download sperrt Tab; Escape schließt Schießstand-Formular nicht; Datumsfelder folgen Systemsprache; „Letzte 12 Monate“ meist 13 angebrochene Monate; E2E ohne Offline, Teilen-Menü, IPSC-Tastenfeld.
 
 ## Nächster Schritt
-- Nutzer: gedruckten Nachweis (PDF) mit neuer Datum- und Schuss/Ergebnis-Spalte prüfen; entscheiden, ob A/B/C für die Unterschriftsspalte folgen.
-- Optionen: Zeitnahme für Fallscheiben; Analyse-KPIs für Fallscheiben als Trefferquote; „1.200“ als Tausenderpunkt erkennen.
+- Nutzer: Training/Bewerb ohne Ablauf erfassen und Nachweis (PDF) prüfen; entscheiden, ob Training ohne Ablauf ein Notizfeld bekommt bzw. die Grafik ohne Notiz-Kasten auskommt.
+- Optionen: Vorschläge A/B/C für Unterschriftsspalte; Zeitnahme/Trefferquote für Fallscheiben; „1.200“ als Tausenderpunkt.
