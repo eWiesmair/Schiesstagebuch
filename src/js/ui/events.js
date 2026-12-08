@@ -287,9 +287,10 @@ export function bindEvents() {
       const token = k === 'N' ? 'N/A' : k;
       if (getKeypadTokens().includes(token)) { e.preventDefault(); handleHitInput(token); }
     } else {
-      // Tastatur: 0–9 direkt, T/+/* = 10, E = 11 (Elf); nur Werte bis zum Höchstwert
+      // Tastatur: 0–9 direkt, T/+/* = 10, E = 11 (Elf); nur Werte bis zum Höchstwert; N = nicht gewertet
       const ringMax = getRingMax(store.state);
       let token = null;
+      if (k === 'N') { e.preventDefault(); handleHitInput('N/A'); return; }
       if (k === 'X') token = 'X';
       else if (/^[0-9]$/.test(k)) token = k;
       else if (k === 'T' || e.key === '+' || e.key === '*') token = '10';
