@@ -1,5 +1,5 @@
 # HANDOFF
-- **Datum:** 2026-12-08 | **Branch/Tag:** `ccr-eeb478cd-lpmbkn` (PR gegen `main` = `a51c1dc`) | **Status:** `stabil` (lokal alle Tests grün; Merge nach grüner CI)
+- **Datum:** 2026-12-08 | **Branch/Tag:** `ccr-eeb478cd-lpmbkn` (PR #51 gegen `main` = `a51c1dc`) | **Status:** `stabil` (lokal alle Tests grün; Merge nach grüner CI)
 
 ## Aktueller Stand
 - **Munition erweitert** (neu): Felder `product` (Produktlinie), `velocityClass` (`subsonic|standard|high|hyper`), `velocity` + `velocityUnit` (`fps|m/s`), `packSize`, `articleNo`, `lotNo` zusätzlich zu Hersteller, Kaliber, Geschosstyp, Gewicht, Bemerkung.
@@ -21,6 +21,7 @@
 
 ## Entscheidungen & verworfene Ansätze
 - Los gehört zur Bezeichnung: je Los eigener Datensatz, Trainings behalten ihr Los; Los nur im Feld (ohne Bezeichnung) verworfen, da Eindeutigkeit/Namensabgleich (Share-Import, Altbestand) am Namen hängen.
+- E2E: vor `page.reload()` per `expect.poll` auf den IndexedDB-Stand warten – Formulare schließen vor dem asynchronen Speichern (CI-Fehler Pixel 7 in PR #51).
 - Kurze Optionstexte in der Klassen-Auswahl („Standard (SV)“), lange wurden am Handy abgeschnitten.
 - Importdatei nur mit aufgedruckten Angaben (+ Klassenzuordnung Federal 510 = HV, SK Rifle Match = SV, CCI Mini Mag 100 Stk.).
 - Bisherige gelten: Waffen/Schützendaten nicht teilbar; Share-Import Datei maßgeblich, Voll-Import überschreibt nichts; Direkt-Sync nur PC; `dist/` nicht committen; je Thema ein PR, Merge-Commit, kein Auto-Merge, Merge nur bei grüner CI; HANDOFF als letzter PR-Commit.
