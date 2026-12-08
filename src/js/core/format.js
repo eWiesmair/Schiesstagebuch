@@ -1,5 +1,5 @@
 // Formatierung (deutsche Zahlen/Daten), HTML-Escaping, Dateinamen.
-import { GERMAN_MONTHS } from './constants.js';
+import { GERMAN_MONTHS, SESSION_TYPES } from './constants.js';
 
 export function formatGermanDecimal(num) {
   return Number(num || 0).toFixed(1).replace('.', ',');
@@ -56,6 +56,12 @@ function sanitizeFilePart(str) {
 
 export function buildExportFilename(targetState) {
   const datePart = /^\d{4}-\d{2}-\d{2}$/.test(targetState.date) ? targetState.date : 'training';
+  // DryFire, Weiterbildung, Siegerehrung: Art und Name statt Waffe und Distanz
+  const type = SESSION_TYPES[targetState.sessionType];
+  if (type && !type.shooting) {
+    const name = sanitizeFilePart(targetState.competitionName) || (type.weapon ? sanitizeFilePart(targetState.weaponName) : '');
+    return `${datePart}_${sanitizeFilePart(type.label)}${name ? `_${name}` : ''}.png`;
+  }
   const typePart = targetState.sessionType === 'competition' ? '_Bewerb' : '';
   return `${datePart}${typePart}_${sanitizeFilePart(targetState.weaponName) || 'Waffe'}_${sanitizeFilePart(targetState.distance) || 'Distanz'}.png`;
 }

@@ -4,6 +4,7 @@ import { SESSION_TYPES } from '../constants.js';
 import { formatGermanDate, formatGermanDecimal, formatHitFactor, formatSeconds } from '../format.js';
 import { getWeaponLabel } from '../model.js';
 import { getScoreUnit, getSessionType } from '../scoring.js';
+import { getSessionTypeConfig } from '../sessionType.js';
 import { drawTargetIcon, drawWeaponIcon } from './icons.js';
 import { roundedRectPath } from './shapes.js';
 
@@ -11,13 +12,14 @@ export function drawHeader(c, targetState) {
   const leftX = 60;
   const rightX = 1860;
 
+  const type = getSessionTypeConfig(targetState);
   const targetRadius = 32;
   const targetCx = rightX - targetRadius - 4;
   const targetCy = 78;
   drawTargetIcon(c, targetCx, targetCy, targetRadius, targetState.targetType);
 
   const weaponRightX = targetCx - targetRadius - 24;
-  drawWeaponIcon(c, weaponRightX, 46, targetState.weaponIcon);
+  if (type.weapon) drawWeaponIcon(c, weaponRightX, 46, targetState.weaponIcon);
 
   c.save();
   c.font = '700 42px "Barlow Condensed", "Arial Narrow", sans-serif';
@@ -27,8 +29,13 @@ export function drawHeader(c, targetState) {
   c.fillText(formatGermanDate(targetState.date), rightX - 2, 160);
   c.restore();
 
+  // Titel: Waffe; Weiterbildung (ohne Waffe): Titel der Weiterbildung (steht dann nicht neben dem Badge)
+  const competitionName = getCompetitionName(targetState);
+  const nameAsTitle = !type.weapon;
   c.save();
-  const weaponTitle = `WAFFE: ${getWeaponLabel(targetState).toUpperCase() || '–'}`;
+  const weaponTitle = nameAsTitle
+    ? (competitionName || type.label).toUpperCase()
+    : `WAFFE: ${getWeaponLabel(targetState).toUpperCase() || '–'}`;
   const maxTitleWidth = 1410;
   let titleFontSize = 80;
   c.font = `700 ${titleFontSize}px "Barlow Condensed", "Arial Narrow", sans-serif`;
@@ -41,9 +48,9 @@ export function drawHeader(c, targetState) {
   c.textBaseline = 'alphabetic';
   c.fillText(weaponTitle, leftX, 110);
 
-  // Distanz nur bei Ring-/Punktewertung (bei IPSC ohne Bedeutung)
+  // Distanz nur bei Ring-/Punktewertung (bei IPSC und ohne Schussdaten ohne Bedeutung)
   let distWidth = 0;
-  if (targetState.scoringMode !== 'ipsc') {
+  if (type.shooting && targetState.scoringMode !== 'ipsc') {
     const distText = `DISTANZ: ${(targetState.distance || '–').trim()}`;
     c.font = '500 44px "Barlow Condensed", "Arial Narrow", sans-serif';
     c.fillStyle = '#B89B72';
@@ -55,9 +62,8 @@ export function drawHeader(c, targetState) {
   const badgeX = leftX + distWidth;
   const badgeW = drawSessionTypeBadge(c, badgeX, 126, targetState);
 
-  // Name des Bewerbs neben dem Badge (bis vor das Datum, notfalls gekürzt)
-  const competitionName = getCompetitionName(targetState);
-  if (competitionName) {
+  // Name des Bewerbs (Cups, der Übung) neben dem Badge (bis vor das Datum, notfalls gekürzt)
+  if (competitionName && !nameAsTitle) {
     c.save();
     c.font = '600 40px "Barlow Condensed", "Arial Narrow", sans-serif';
     c.fillStyle = '#E2B862';
@@ -70,10 +76,10 @@ export function drawHeader(c, targetState) {
   }
 }
 
-// "TRAINING" (dezent) bzw. "BEWERB" (gold) neben der Distanz
+// "TRAINING", "DRYFIRE", "WEITERBILDUNG" (dezent) bzw. "BEWERB", "SIEGEREHRUNG" (gold) neben der Distanz
 export function drawSessionTypeBadge(c, x, y, targetState) {
   const type = getSessionType(targetState);
-  const isCompetition = type === 'competition';
+  const isCompetition = SESSION_TYPES[type].placement;
   const label = SESSION_TYPES[type].canvasLabel;
   const h = 42, padX = 18;
 

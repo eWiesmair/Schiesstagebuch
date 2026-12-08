@@ -1,0 +1,102 @@
+import { captureHits, expect, goHome, saveSession, test, visible } from './helpers.js';
+
+// Neue Aktivität mit gewählter Art (Setup ist nach „Erfassen“ offen)
+async function startWithType(page, type) {
+  await page.click('#homeTileEditor');
+  await visible(page, 'viewEditor');
+  await page.click(`#sessionTypeButtons [data-session-type="${type}"]`);
+  await expect(page.locator(`#sessionTypeButtons [data-session-type="${type}"]`)).toHaveAttribute('aria-pressed', 'true');
+}
+
+test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ page }) => {
+  // Training mit Treffern -> Wechsel zur Siegerehrung entfernt die Treffer erst nach Rückfrage
+  await captureHits(page, ['9', 'T']);
+  await page.click('#tabBtnSetup');
+  await expect(page.locator('#sessionTypeButtons button')).toHaveCount(5);
+  await page.click('#sessionTypeButtons [data-session-type="ceremony"]');
+  await visible(page, 'confirmModal');
+  await expect(page.locator('#confirmModal')).toContainText('2 eingetragene Treffer werden entfernt');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#editorTabs')).toBeHidden();
+  await visible(page, 'panelSetup');
+  await visible(page, 'placementFields');
+  await visible(page, 'awardResultWrap');
+  await expect(page.locator('#ammoBlock')).toBeHidden();
+  await expect(page.locator('#formatBlock')).toBeHidden();
+  await expect(page.locator('#distanceWrap')).toBeHidden();
+  await expect(page.locator('#competitionNameLabel')).toContainText('Cup');
+  await expect(page.locator('#awardResultLabel')).toContainText('Gesamtringe');
+  await page.fill('#inputCompetitionName', 'Landescup KK');
+  await page.fill('#inputPlacement', '2');
+  await page.fill('#inputParticipants', '31');
+  await page.fill('#inputAwardResult', '1124,5');
+  await page.fill('#inputCompetitionReport', 'Vier Runden, Streichresultat.');
+  await expect(page.locator('#headerSummaryBadge')).toHaveText('Platz 2 von 31');
+  // Ziffern landen nicht als Treffer
+  await page.locator('#viewEditor').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('9');
+  await saveSession(page);
+  await goHome(page);
+
+  // DryFire: Waffe ja, Munition/Wertung nein
+  await startWithType(page, 'dryfire');
+  await expect(page.locator('#editorTabs')).toBeHidden();
+  await visible(page, 'weaponCard');
+  await expect(page.locator('#ammoBlock')).toBeHidden();
+  await expect(page.locator('#scoringCard')).toBeHidden();
+  await expect(page.locator('#placementFields')).toBeHidden();
+  await page.fill('#inputCompetitionName', 'Ziehen & erster Schuss');
+  await saveSession(page);
+  await goHome(page);
+
+  // Weiterbildung: ohne Waffe
+  await startWithType(page, 'course');
+  await expect(page.locator('#weaponCard')).toBeHidden();
+  await page.fill('#inputCompetitionName', 'Kampfrichterkurs');
+  await saveSession(page);
+  await goHome(page);
+
+  // Zurück zu Training: Tabs wieder da
+  await startWithType(page, 'training');
+  await visible(page, 'editorTabs');
+  await visible(page, 'scoringCard');
+  await goHome(page);
+
+  // Startseite: Siegerehrung zählt nicht als Termin
+  await expect(page.locator('#homeProofInfo')).toHaveText('2 Termine in 12 Mon.');
+
+  // Tagebuch & Eintrag-Ansicht
+  await page.click('#homeTileLogbook');
+  await visible(page, 'viewLogbook');
+  await expect(page.locator('#logbookList > button')).toHaveCount(3);
+  const ceremony = page.locator('#logbookList > button', { hasText: 'Landescup KK' });
+  await expect(ceremony).toContainText('Siegerehrung');
+  await expect(ceremony).toContainText('2. / 31');
+  await page.click('#btnToggleFilters');
+  await page.selectOption('#filterType', 'course');
+  await expect(page.locator('#logbookList > button')).toHaveCount(1);
+  await page.selectOption('#filterType', '');
+  await ceremony.click();
+  await visible(page, 'viewEntry');
+  await expect(page.locator('#entryDetails')).toContainText('1124,5 Ringe');
+  await expect(page.locator('#entryRoundsSection')).toBeHidden();
+  await expect(page.locator('#entryReportTitle')).toHaveText('Notiz');
+  await goHome(page);
+
+  // Nachweis: Arten wählbar, Siegerehrung als Zeile ohne Zählung
+  await page.click('#homeTileProof');
+  await expect(page.locator('#proofRecordCount')).toHaveText('2 Termine');
+  await page.click('#btnOpenRecord');
+  await visible(page, 'recordModal');
+  await expect(page.locator('#recordCount')).toHaveText('2 Termine · + 1 Siegerehrung · 0 Schuss');
+  await expect(page.locator('#recordTypes')).toContainText('Siegerehrung (1)');
+  await page.uncheck('[data-record-type="dryfire"]');
+  await expect(page.locator('#recordCount')).toHaveText('1 Termin · + 1 Siegerehrung · 0 Schuss');
+  await page.check('[data-record-type="dryfire"]');
+  await page.click('#btnRecordPreview');
+  const sheet = page.locator('#recordSheet');
+  await expect(sheet).toContainText('Summe: 2 Termine (1 DryFire, 1 Weiterbildung) · zzgl. 1 Siegerehrung (nicht gezählt)');
+  await expect(sheet).toContainText('Landescup KK');
+  await expect(sheet).toContainText('1124,5 Ringe');
+  await expect(sheet).toContainText('zählt nicht als Termin');
+});

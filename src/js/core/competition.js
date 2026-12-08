@@ -1,5 +1,8 @@
-// Bewerbsdaten: Name, Platzierung, Teilnehmer und Bericht.
-import { getSessionType } from './scoring.js';
+// Bewerbsdaten: Name, Platzierung, Teilnehmer und Bericht – sinngemäß auch für DryFire (Übung, Notiz),
+// Weiterbildung (Titel, Notiz) und Siegerehrung (Cup, Platz, Gesamtergebnis, Notiz).
+import { MAX_AWARD_RESULT } from './constants.js';
+import { getScoreUnit } from './scoring.js';
+import { getSessionType, getSessionTypeConfig } from './sessionType.js';
 
 export const COMPETITION_NAME_MAX = 80;
 export const COMPETITION_REPORT_MAX = 3000;
@@ -18,25 +21,58 @@ export function normalizeCompetitionFields(src = {}) {
     competitionName: String(src.competitionName || '').slice(0, COMPETITION_NAME_MAX),
     placement: normalizePlacementNumber(src.placement),
     participants: normalizePlacementNumber(src.participants),
-    competitionReport: String(src.competitionReport || '').slice(0, COMPETITION_REPORT_MAX)
+    competitionReport: String(src.competitionReport || '').slice(0, COMPETITION_REPORT_MAX),
+    awardResult: normalizeAwardResult(src.awardResult)
   };
+}
+
+// Gesamtergebnis der Siegerehrung: '' oder Zahl 0 … 99999 (max. 4 Nachkommastellen, "512,5" erlaubt)
+export function normalizeAwardResult(value) {
+  if (value === null || value === undefined) return '';
+  const str = String(value).trim().replace(/\s/g, '').replace(',', '.');
+  if (!str) return '';
+  const n = Number(str);
+  if (!Number.isFinite(n) || n < 0 || n > MAX_AWARD_RESULT) return '';
+  return Math.round(n * 10000) / 10000;
+}
+
+// Gesamtergebnis als Text: IPSC "HF 5,1234", sonst "512 Ringe" / "1024,5 Punkte"; '' ohne Ergebnis
+export function formatAwardResult(state, { withUnit = true } = {}) {
+  if (!getSessionTypeConfig(state).result) return '';
+  const n = normalizeAwardResult(state.awardResult);
+  if (n === '') return '';
+  if (state.scoringMode === 'ipsc') return `${withUnit ? 'HF ' : ''}${n.toFixed(4).replace('.', ',')}`;
+  const num = String(n).replace('.', ','); // ohne Tausenderpunkt (wie die übrigen Ergebnisse)
+  return withUnit ? `${num} ${awardResultUnit(state)}` : num;
+}
+
+// "Ringe" (klassische 10er-Wertung), sonst "Punkte"; bei IPSC "Hit Factor"
+export function awardResultUnit(state) {
+  return state.scoringMode === 'ipsc' ? 'Hit Factor' : getScoreUnit(state).long;
 }
 
 export function isCompetition(state) {
   return getSessionType(state) === 'competition';
 }
 
-// Bewerbsname nur bei Bewerben
+// Name des Bewerbs, Cups, der Übung bzw. Weiterbildung (Training hat keinen)
 export function getCompetitionName(state) {
-  return isCompetition(state) ? String(state.competitionName || '').trim() : '';
+  return getSessionTypeConfig(state).named ? String(state.competitionName || '').trim() : '';
 }
 
+// Platzierung bei Bewerb und Siegerehrung
 export function hasPlacement(state) {
-  return isCompetition(state) && normalizePlacementNumber(state.placement) !== '';
+  return getSessionTypeConfig(state).placement && normalizePlacementNumber(state.placement) !== '';
 }
 
+// Bericht (Bewerb) bzw. Notiz (DryFire, Weiterbildung, Siegerehrung)
 export function hasCompetitionReport(state) {
-  return isCompetition(state) && String(state.competitionReport || '').trim() !== '';
+  return getSessionTypeConfig(state).named && String(state.competitionReport || '').trim() !== '';
+}
+
+// Überschrift des Berichts / der Notiz
+export function getReportTitle(state) {
+  return isCompetition(state) ? 'Bewerbsbericht' : 'Notiz';
 }
 
 // { rank: '3.', of: '/ 24' } für die Grafik; of ist leer, wenn die Teilnehmerzahl fehlt

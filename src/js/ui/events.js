@@ -9,7 +9,7 @@ import {
 } from './backup.js';
 import { bindCollapsibleSections, setSectionOpen } from './collapsible.js';
 import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
-import { applyFormat, applyIpscFormat, applyRingMax, setSessionType, updateCompetitionField } from './discipline.js';
+import { applyFormat, applyIpscFormat, applyRingMax, renderDisciplineUI, updateCompetitionField } from './discipline.js';
 import { byId } from './dom.js';
 import { markDirty, saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI, renderSetupUI, renderTabsUI, selectRangeById, selectScoringProfileById, selectWeaponById, selectWeaponCaliber, switchView } from './editor.js';
@@ -108,10 +108,7 @@ export function bindEvents() {
     btn.addEventListener('click', () => stepIpscPenalty(btn.dataset.field, Number(btn.dataset.delta)));
   });
 
-  // Setup: Art & Ablauf
-  document.querySelectorAll('.session-type-btn').forEach(btn => {
-    btn.addEventListener('click', () => setSessionType(btn.dataset.sessionType));
-  });
+  // Setup: Ablauf (die Buttons der Art legt discipline.js samt Klick-Handler an)
   byId('inputRoundsCount').addEventListener('change', (e) => {
     applyFormat(e.target.value, getShotsPerRound(store.state));
   });
@@ -126,10 +123,12 @@ export function bindEvents() {
     ['inputCompetitionName', 'competitionName'],
     ['inputPlacement', 'placement'],
     ['inputParticipants', 'participants'],
+    ['inputAwardResult', 'awardResult'],
     ['inputCompetitionReport', 'competitionReport']
   ].forEach(([id, field]) => {
     byId(id).addEventListener('input', (e) => updateCompetitionField(field, e.target.value));
   });
+  byId('inputAwardResult').addEventListener('change', () => renderDisciplineUI()); // bereinigten Wert anzeigen
 
   // Setup: Waffe & Wertungsmodus (aus den Stammdaten)
   byId('selectWeapon').addEventListener('change', (e) => {

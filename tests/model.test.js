@@ -115,3 +115,37 @@ describe('Aktivität', () => {
     expect(ed.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
+
+describe('Arten ohne Schussdaten', () => {
+  const base = {
+    weaponId: 'w1', weaponName: 'Glock 17', weaponCaliber: '9×19', ammoId: 'a1', ammo: 'S&B', distance: '25m',
+    roundsCount: 2, shotsPerRound: 2, rounds: [['10', '9'], ['8', '']], awardResult: '512', placement: 3
+  };
+
+  it('unbekannte Art wird Training, bekannte bleiben erhalten', () => {
+    expect(cloneSessionToEditor({ sessionType: 'xyz' }).sessionType).toBe('training');
+    ['competition', 'dryfire', 'course', 'ceremony'].forEach(t => expect(cloneSessionToEditor({ sessionType: t }).sessionType).toBe(t));
+  });
+
+  it('Training behält Treffer und Munition, aber kein Gesamtergebnis', () => {
+    const st = cloneSessionToEditor({ ...base, sessionType: 'training' });
+    expect(st.rounds).toEqual([['10', '9'], ['8', '']]);
+    expect(st).toMatchObject({ ammo: 'S&B', distance: '25m', awardResult: '' });
+  });
+
+  it('DryFire: Waffe ja, Treffer, Munition und Distanz nein', () => {
+    const st = cloneSessionToEditor({ ...base, sessionType: 'dryfire' });
+    expect(st.rounds).toEqual([['', ''], ['', '']]);
+    expect(st).toMatchObject({ weaponName: 'Glock 17', ammoId: '', ammo: '', distance: '', awardResult: '' });
+  });
+
+  it('Weiterbildung ohne Waffe', () => {
+    expect(cloneSessionToEditor({ ...base, sessionType: 'course' })).toMatchObject({ weaponId: '', weaponName: '', weaponCaliber: '' });
+  });
+
+  it('Siegerehrung: Platz und Gesamtergebnis, keine Treffer', () => {
+    const st = cloneSessionToEditor({ ...base, sessionType: 'ceremony' });
+    expect(st).toMatchObject({ awardResult: 512, placement: 3, weaponName: 'Glock 17', ammo: '' });
+    expect(st.rounds.flat().every(t => t === '')).toBe(true);
+  });
+});

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  fitText, formatPlacement, getCompetitionName, getPlacementColor, getPlacementParts, hasCompetitionReport,
-  normalizeCompetitionFields, normalizePlacementNumber, wrapText
+  fitText, formatAwardResult, formatPlacement, getCompetitionName, getPlacementColor, getPlacementParts, getReportTitle,
+  hasCompetitionReport, normalizeAwardResult, normalizeCompetitionFields, normalizePlacementNumber, wrapText
 } from '../src/js/core/competition.js';
 import { buildReportFilename } from '../src/js/core/format.js';
 import { cloneSessionToEditor, createNewEditorState } from '../src/js/core/model.js';
@@ -70,5 +70,36 @@ describe('Textumbruch für den Bericht', () => {
   it('kürzt einzeilige Texte mit Auslassungszeichen', () => {
     expect(fitText('kurz', 10, measure)).toBe('kurz');
     expect(fitText('Vereinsmeisterschaft', 8, measure)).toBe('Vereins…');
+  });
+});
+
+describe('Siegerehrung & weitere Arten', () => {
+  it('Gesamtergebnis: Komma, Leerzeichen, Grenzen', () => {
+    expect(normalizeAwardResult('1124')).toBe(1124);
+    expect(normalizeAwardResult('1 124,5')).toBe(1124.5);
+    expect(normalizeAwardResult('5,123456')).toBe(5.1235);
+    expect(normalizeAwardResult(5.5)).toBe(5.5);
+    ['', null, undefined, 'abc', '-1', '100000'].forEach(v => expect(normalizeAwardResult(v)).toBe(''));
+  });
+
+  it('Gesamtergebnis nur bei der Siegerehrung, mit Einheit je Wertung', () => {
+    expect(formatAwardResult({ sessionType: 'ceremony', awardResult: 512 })).toBe('512 Ringe');
+    expect(formatAwardResult({ sessionType: 'ceremony', awardResult: 512, ringMax: 11 })).toBe('512 Punkte');
+    expect(formatAwardResult({ sessionType: 'ceremony', awardResult: 5.5, scoringMode: 'ipsc' })).toBe('HF 5,5000');
+    expect(formatAwardResult({ sessionType: 'ceremony', awardResult: 5.5, scoringMode: 'ipsc' }, { withUnit: false })).toBe('5,5000');
+    expect(formatAwardResult({ sessionType: 'competition', awardResult: 512 })).toBe('');
+    expect(formatAwardResult({ sessionType: 'ceremony', awardResult: '' })).toBe('');
+  });
+
+  it('Name, Platz und Notiz je Art', () => {
+    const st = (sessionType) => ({ sessionType, competitionName: ' Cup ', placement: 1, participants: 9, competitionReport: 'Text' });
+    expect(getCompetitionName(st('training'))).toBe('');
+    ['competition', 'dryfire', 'course', 'ceremony'].forEach(t => expect(getCompetitionName(st(t))).toBe('Cup'));
+    expect(formatPlacement(st('ceremony'))).toBe('Platz 1 von 9');
+    expect(formatPlacement(st('dryfire'))).toBe('');
+    expect(hasCompetitionReport(st('course'))).toBe(true);
+    expect(hasCompetitionReport(st('training'))).toBe(false);
+    expect(getReportTitle(st('competition'))).toBe('Bewerbsbericht');
+    expect(getReportTitle(st('ceremony'))).toBe('Notiz');
   });
 });

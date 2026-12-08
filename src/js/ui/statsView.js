@@ -4,6 +4,7 @@ import { cloneSessionToEditor, getWeaponLabel } from '../core/model.js';
 import { computeStatistics } from '../core/stats.js';
 import { getCompetitionName } from '../core/competition.js';
 import { getSessionType } from '../core/scoring.js';
+import { isShootingSession } from '../core/sessionType.js';
 import { analyzeTrend, linearRegression, TREND_MIN_ENTRIES, TREND_STABLE_POINTS } from '../core/trend.js';
 import { chronological } from '../core/session.js';
 import { store } from '../store.js';
@@ -32,8 +33,10 @@ export function renderStatsView() {
     ].join(' ');
   });
 
+  // Nur Training & Bewerb – DryFire, Weiterbildung und Siegerehrung haben keine Treffer
   const filtered = store.sessions
     .filter(s => {
+      if (!isShootingSession(s)) return false;
       if (fWeapon && getWeaponLabel(s) !== fWeapon) return false;
       if (fDist && s.distance !== fDist) return false;
       if (fMode && s.scoringMode !== fMode) return false;
@@ -268,13 +271,14 @@ export function renderWeaponStatsTable() {
   const tbody = byId('weaponStatsTableBody');
   tbody.innerHTML = '';
 
-  if (store.sessions.length === 0) {
+  const sessions = store.sessions.filter(isShootingSession);
+  if (sessions.length === 0) {
     tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Noch keine Daten vorhanden.</td></tr>';
     return;
   }
 
   const byWeapon = new Map();
-  store.sessions.forEach(s => {
+  sessions.forEach(s => {
     const st = computeStatistics(cloneSessionToEditor(s));
     const key = getWeaponLabel(s) || 'Unbenannt'; // Waffe + Kaliber getrennt
     if (!byWeapon.has(key)) {

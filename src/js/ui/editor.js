@@ -1,6 +1,7 @@
 // Navigation, Status-Anzeigen, Tabs und das Setup einer Aktivität.
 import { formatShortDate } from '../core/format.js';
 import { getSessionSummary } from '../core/session.js';
+import { isShootingSession } from '../core/sessionType.js';
 import {
   applyProfileToState, applyWeaponToState, countHits, describeProfile, findProfileForState, findWeaponForState,
   getActiveCaliber, groupWeaponsByType, weaponTypeLabel
@@ -106,6 +107,10 @@ export function renderTabsUI() {
     { key: 'setup', btn: 'tabBtnSetup', panel: 'panelSetup' }
   ];
   if (!tabs.some(t => t.key === store.activeTab)) store.activeTab = 'hits';
+  // DryFire, Weiterbildung, Siegerehrung: keine Treffer – nur das Setup (ohne Tab-Leiste)
+  const shooting = isShootingSession(store.state);
+  if (!shooting) store.activeTab = 'setup';
+  byId('editorTabs').classList.toggle('hidden', !shooting);
   tabs.forEach(t => {
     const active = store.activeTab === t.key;
     byId(t.panel).classList.toggle('hidden', !active);
@@ -325,6 +330,7 @@ export function renderSetupUI() {
 }
 
 export function renderAllEditorUI() {
+  renderTabsUI();
   renderSessionStatusUI();
   renderCanvas();
   renderRoundsUI();
