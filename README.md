@@ -34,7 +34,8 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
     Schnellauswahl aus den Distanzen des Schießstands –, Ablauf)
   - Ablauf Ringe/Punkte: Runden × Schuss und Höchstwert (Standard 10 × 5, 0–10);
     IPSC: **Papierziele** (Standard 10, je 1–3 Treffer A/C/D/M) und **Stahlziele** (je 1 Treffer:
-    S = fällt, M = Fehler) – ohne Distanz
+    S = fällt, M = Fehler) – ohne Distanz; **Fallscheiben**: Runden × Fallscheiben je Runde, je Scheibe
+    S = getroffen (1 Treffer) oder M = Fehler (0, ohne Abzug) – Ergebnis in Treffern, Fehler und Trefferquote
   - IPSC-Wertung: Zeit, No-Shoots und Verfahrensfehler; je Fehler (M), No-Shoot und Verfahrensfehler
     10 Punkte Abzug (nie unter 0), **Hit Factor** = Punkte ÷ Zeit – in Grafik, Tagebuch, Analyse und CSV
   - Bewerb: Name und Platzierung erscheinen in der Grafik; der Bewerbsbericht ist ein eigenes PNG
@@ -44,7 +45,8 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
     entfernt. Die Grafik zeigt Name, Eckdaten und Notiz (Siegerehrung zusätzlich Platzierung & Gesamtergebnis).
     DryFire und Weiterbildung zählen als Termin, die **Siegerehrung nicht** (die Cup-Runden sind schon als Bewerbe
     erfasst). Die Analyse wertet nur Training und Bewerb aus.
-  - Treffer per Touch-Tastenfeld oder Tastatur (0–9, T = 10, E = 11, X; IPSC: A/C/D/M bzw. S/M)
+  - Treffer per Touch-Tastenfeld oder Tastatur (0–9, T = 10, E = 11, X; IPSC: A/C/D/M bzw. S/M;
+    Fallscheiben: S/T/1 = Treffer, M/F/0 = Fehler)
   - **PNG erstellen**: Ergebnis-Grafik bzw. Bewerbsbericht – **Speichern** legt die PNG auf allen Geräten im
     Download-Ordner ab (Android: Dateien › Downloads, iPhone: Dateien-App › Downloads); **Ansehen** zeigt das Bild groß
     (lange drücken → „Bild herunterladen“, kopieren oder teilen)
@@ -57,8 +59,8 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
   Subsonic/SV/HV/Hyper, V0 in fps oder m/s mit Umrechnung, Stück je Packung, Artikel-Nr., **Los-Nr.** – das Los
   gehört zur Bezeichnung, „Als neue Munition speichern“ legt ein neues Los an; nach Kaliber gruppiert), **Schießstände** (Adresse mit Länderauswahl – Standard Österreich –, Homepage,
   Telefon, E-Mail, Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC, Öffnungszeiten je Wochentag mit
-  Von/Bis – in der Liste jeder Tag eine Zeile –, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps) und Wertungsmodi (Ringe/Punkte oder IPSC Minor/Major,
-  Zielscheiben-Icon, bei „Zielscheibe“ die Art: Präzision 26×26, Duell 26×26 oder Luftpistole bis 11 + Mitte – sie gibt
+  Von/Bis – in der Liste jeder Tag eine Zeile –, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps) und Wertungsmodi (Ringe/Punkte, IPSC Minor/Major oder Fallscheiben,
+  Zielscheiben-Icon inkl. „Fallscheibe“, bei „Zielscheibe“ die Art: Präzision 26×26, Duell 26×26 oder Luftpistole bis 11 + Mitte – sie gibt
   beim Wählen den Höchstwert vor, bei der Luftpistole heißt X „Mitte“ –, Darstellung). In der Aktivität wird nur noch ausgewählt.
   Einträge sind über **eindeutige IDs** mit Waffe, Munition, Schießstand und Wertungsmodus verknüpft: Wird ein Datensatz
   umbenannt (oder die Waffenart geändert), übernehmen alle Einträge die Änderung automatisch. Ältere Einträge ohne ID
@@ -151,7 +153,7 @@ src/
       storage.js      Speicherort, Browser, Backup-Erinnerung
       appinfo.js      Über die App: Version/Stand, Update-Vergleich, Umgebung, kopierbarer Info-Text
       model.js        Datenmodell eines Trainings
-      stats.js        Wertung & Statistik (Ringe, IPSC Minor/Major)
+      stats.js        Wertung & Statistik (Ringe, IPSC Minor/Major, Fallscheiben)
       session.js      gespeichertes Format, Kennzahlen, Schema-Version
       backup.js       JSON-Backup, Import-Normalisierung, CSV
       share.js        Stammdaten teilen: Export der Auswahl, Import mit Aktualisierung (ID/Name)

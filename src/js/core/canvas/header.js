@@ -211,6 +211,16 @@ export function drawSummaryBox(c, stats, targetState) {
     drawSummaryColumn(c, x + colW * 3.5, valY, lblY, {
       value: formatHitFactor(stats.hitFactor), valueColor: stats.hitFactor ? '#F0CA7A' : '#FFFFFF', label: 'HIT FACTOR', labelColor: '#C29B63'
     });
+  } else if (targetState.scoringMode === 'plates') {
+    // Fallscheiben: Scheiben, Fehler und Trefferquote
+    drawSummaryColumn(c, x + colW * 1.5, valY, lblY, { value: String(stats.totalShots), label: 'SCHEIBEN GESAMT' });
+    drawSummaryColumn(c, x + colW * 2.5, valY, lblY, {
+      value: String(stats.misses), valueColor: stats.misses ? '#E8836F' : '#FFFFFF', label: 'FEHLER'
+    });
+    drawSummaryColumn(c, x + colW * 3.5, valY, lblY, {
+      value: stats.totalShots ? String(Math.round(stats.performancePct)) : '–', suffix: stats.totalShots ? ' %' : '',
+      valueColor: stats.totalShots ? '#F0CA7A' : '#FFFFFF', label: 'TREFFERQUOTE', labelColor: '#C29B63'
+    });
   } else {
     const c2X = x + colW * 1.5;
     c.font = '700 84px "Barlow Condensed", "Arial Narrow", sans-serif';

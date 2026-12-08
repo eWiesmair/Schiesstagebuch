@@ -2,7 +2,7 @@
 import { IPSC_NOT_SCORED, IPSC_POINTS, IPSC_TILE_STYLES } from '../core/constants.js';
 import { formatHitFactor, formatSeconds } from '../core/format.js';
 import { getTargetPlan, normalizeIpscTime } from '../core/model.js';
-import { getRingMax, getRingTokens, getRowLabel, getTileStyle } from '../core/scoring.js';
+import { getRingMax, getRingTokens, getRowLabel, getTileStyle, isPlates, PLATE_TOKENS } from '../core/scoring.js';
 import { computeStatistics, getCurrentRounds } from '../core/stats.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
@@ -90,8 +90,9 @@ export function renderRoundsUI() {
 
   const current = plan[store.activeRound] || { kind: 'round', index: store.activeRound + 1 };
   const isIpscMode = store.state.scoringMode === 'ipsc';
+  const slotName = isIpscMode ? 'Treffer' : (isPlates(store.state) ? 'Scheibe' : 'Schuss');
   byId('activeSlotLabel').textContent =
-    `${getRowLabel(current).long} • ${isIpscMode ? 'Treffer' : 'Schuss'} ${store.activeShot + 1} / ${rowLength(store.activeRound)}`;
+    `${getRowLabel(current).long} • ${slotName} ${store.activeShot + 1} / ${rowLength(store.activeRound)}`;
   byId('btnKeyNextRoundLabel').textContent = isIpscMode ? 'Nächstes Ziel' : 'Nächste Runde';
   renderKeypadUI();
   renderIpscScoreCard();
@@ -129,8 +130,9 @@ export function stepIpscPenalty(field, delta) {
   renderIpscScoreCard();
 }
 
-// Tasten je Zeile: Ringe X/Höchstwert…0, IPSC-Papier A/C/D/M, IPSC-Stahl S/M
+// Tasten je Zeile: Ringe X/Höchstwert…0, IPSC-Papier A/C/D/M, IPSC-Stahl und Fallscheiben S/M
 export function getKeypadTokens() {
+  if (isPlates(store.state)) return PLATE_TOKENS;
   if (store.state.scoringMode !== 'ipsc') return getRingTokens(getRingMax(store.state));
   return activeRowKind() === 'steel' ? ['S', 'M'] : ['A', 'C', 'D', 'M', IPSC_NOT_SCORED];
 }
@@ -139,11 +141,14 @@ export function renderKeypadUI() {
   const grid = byId('keypadGrid');
   grid.innerHTML = '';
 
-  if (store.state.scoringMode === 'ipsc') {
+  const plates = isPlates(store.state);
+  if (store.state.scoringMode === 'ipsc' || plates) {
     const pts = IPSC_POINTS[store.state.ipscFactor] || IPSC_POINTS.minor;
-    const steel = activeRowKind() === 'steel';
-    const subs = { A: `${pts.A} Pkt.`, C: `${pts.C} Pkt.`, D: `${pts.D} Pkt.`, M: 'Fehler −10', S: `fällt • ${pts.S} Pkt.`, [IPSC_NOT_SCORED]: 'nicht gewertet' };
-    grid.className = `grid ${steel ? 'grid-cols-2' : 'grid-cols-5'} gap-1.5 sm:gap-2`;
+    const twoKeys = plates || activeRowKind() === 'steel';
+    const subs = plates
+      ? { S: 'getroffen • fällt', M: 'Fehler' }
+      : { A: `${pts.A} Pkt.`, C: `${pts.C} Pkt.`, D: `${pts.D} Pkt.`, M: 'Fehler −10', S: `fällt • ${pts.S} Pkt.`, [IPSC_NOT_SCORED]: 'nicht gewertet' };
+    grid.className = `grid ${twoKeys ? 'grid-cols-2' : 'grid-cols-5'} gap-1.5 sm:gap-2`;
     grid.style.gridTemplateColumns = '';
     getKeypadTokens().forEach(token => {
       const st = IPSC_TILE_STYLES[token];

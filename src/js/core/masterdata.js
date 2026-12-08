@@ -1,8 +1,8 @@
 // Stammdaten: Waffen und Wertungsmodi. Sie bestimmen Waffen-Icon bzw. Wertung & Zielscheiben-Icon.
 import { extractCaliberFromWeaponName, normalizeCaliber } from './ammo.js';
 import { TARGET_FACES } from './constants.js';
-import { cloneSessionToEditor, createId } from './model.js';
-import { getRingMax, normalizeTargetFace } from './scoring.js';
+import { cloneSessionToEditor, createId, defaultTargetType } from './model.js';
+import { getRingMax, normalizeScoringMode, normalizeTargetFace } from './scoring.js';
 
 export const WEAPON_TYPES = [
   { id: 'pistol', label: 'Pistole' },
@@ -13,7 +13,8 @@ export const WEAPON_TYPES = [
 export const TARGET_TYPES = [
   { id: 'target', label: 'Zielscheibe' },
   { id: 'wild', label: 'Wildscheibe' },
-  { id: 'ipsc', label: 'IPSC-Ziel' }
+  { id: 'ipsc', label: 'IPSC-Ziel' },
+  { id: 'plate', label: 'Fallscheibe' }
 ];
 
 const WEAPON_TYPE_IDS = WEAPON_TYPES.map(t => t.id);
@@ -120,15 +121,16 @@ export function weaponTypeLabel(icon) {
 
 export const DEFAULT_SCORING_PROFILES = [
   { id: 'sp_rings', name: 'Ringwertung', mode: 'rings', ipscFactor: 'minor', targetType: 'target', targetFace: 'precision', sortRoundHitsDesc: true, showXCount: true },
-  { id: 'sp_ipsc', name: 'IPSC Minor', mode: 'ipsc', ipscFactor: 'minor', targetType: 'ipsc', sortRoundHitsDesc: true, showXCount: false }
+  { id: 'sp_ipsc', name: 'IPSC Minor', mode: 'ipsc', ipscFactor: 'minor', targetType: 'ipsc', sortRoundHitsDesc: true, showXCount: false },
+  { id: 'sp_plates', name: 'Fallscheiben', mode: 'plates', ipscFactor: 'minor', targetType: 'plate', sortRoundHitsDesc: false, showXCount: false }
 ];
 
 export function sanitizeScoringProfile(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const name = clean(raw.name, 60);
   if (!name) return null;
-  const mode = raw.mode === 'ipsc' ? 'ipsc' : 'rings';
-  const targetType = TARGET_TYPE_IDS.includes(raw.targetType) ? raw.targetType : (mode === 'ipsc' ? 'ipsc' : 'target');
+  const mode = normalizeScoringMode(raw.mode);
+  const targetType = TARGET_TYPE_IDS.includes(raw.targetType) ? raw.targetType : defaultTargetType(mode);
   return {
     id: clean(raw.id, 80) || `sp_${createId()}`,
     name,
@@ -137,7 +139,7 @@ export function sanitizeScoringProfile(raw) {
     targetType,
     targetFace: normalizeTargetFace(targetType, raw.targetFace), // Art der Zielscheibe
     sortRoundHitsDesc: raw.sortRoundHitsDesc !== undefined ? Boolean(raw.sortRoundHitsDesc) : true,
-    showXCount: raw.showXCount !== undefined ? Boolean(raw.showXCount) : mode !== 'ipsc'
+    showXCount: raw.showXCount !== undefined ? Boolean(raw.showXCount) : mode === 'rings'
   };
 }
 
@@ -163,14 +165,14 @@ export function findProfileForState(profiles, state) {
   const list = profiles || [];
   const byId = state.scoringProfileId && list.find(p => p.id === state.scoringProfileId);
   if (byId) return byId;
-  const key = profileKey(state.scoringMode === 'ipsc' ? 'ipsc' : 'rings', state.ipscFactor, state.targetType || 'target', state.targetFace);
+  const key = profileKey(normalizeScoringMode(state.scoringMode), state.ipscFactor, state.targetType || 'target', state.targetFace);
   return list.find(p => profileKey(p.mode, p.ipscFactor, p.targetType, p.targetFace) === key) || null;
 }
 
 export function describeProfile(p) {
   if (!p) return '–';
   const target = TARGET_TYPES.find(t => t.id === p.targetType);
-  const mode = p.mode === 'ipsc' ? `IPSC ${p.ipscFactor === 'major' ? 'Major' : 'Minor'}` : 'Ringe/Punkte';
+  const mode = { ipsc: `IPSC ${p.ipscFactor === 'major' ? 'Major' : 'Minor'}`, plates: 'Fallscheiben (Treffer/Fehler)' }[p.mode] || 'Ringe/Punkte';
   const face = TARGET_FACES[normalizeTargetFace(p.targetType, p.targetFace)];
   return `${mode} • ${target ? target.label : ''}${face ? ` ${face.label} (${face.hint})` : ''}`;
 }
@@ -179,10 +181,10 @@ export function describeProfile(p) {
 // gibt ihren Höchstwert vor; sonst bleibt der eingestellte. lost = Treffer über dem neuen Höchstwert.
 export function ringMaxForProfile(state, profile) {
   const current = getRingMax(state);
-  const face = profile && profile.mode !== 'ipsc' ? normalizeTargetFace(profile.targetType, profile.targetFace) : '';
-  const currentFace = state.scoringMode === 'ipsc' ? '' : normalizeTargetFace(state.targetType || 'target', state.targetFace);
+  const face = profile && profile.mode === 'rings' ? normalizeTargetFace(profile.targetType, profile.targetFace) : '';
+  const currentFace = normalizeScoringMode(state.scoringMode) !== 'rings' ? '' : normalizeTargetFace(state.targetType || 'target', state.targetFace);
   const ringMax = face && face !== currentFace ? TARGET_FACES[face].ringMax : current;
-  const lost = state.scoringMode === 'ipsc' ? 0
+  const lost = normalizeScoringMode(state.scoringMode) !== 'rings' || (profile && profile.mode !== 'rings') ? 0
     : (state.rounds || []).reduce((acc, row) => acc + row.filter(t => /^\d+$/.test(t) && Number(t) > ringMax).length, 0);
   return { ringMax, lost };
 }
@@ -200,17 +202,17 @@ export function applyWeaponToState(state, weapon) {
 }
 
 // Übernimmt Wertung, Zielscheiben-Icon und Darstellung. Wechselt dabei die Wertungsart
-// (Ringe <-> IPSC), passen die Treffer nicht mehr: Ablauf und Treffer starten neu.
+// (Ringe, IPSC, Fallscheiben), passen die Treffer nicht mehr: Ablauf und Treffer starten neu.
 export function applyProfileToState(state, profile) {
   if (!profile) return state;
-  const modeChanged = (state.scoringMode === 'ipsc' ? 'ipsc' : 'rings') !== profile.mode;
+  const modeChanged = normalizeScoringMode(state.scoringMode) !== profile.mode;
   const { ringMax } = ringMaxForProfile(state, profile);
   state.scoringProfileId = profile.id;
   state.scoringMode = profile.mode;
   state.ipscFactor = profile.ipscFactor;
   state.targetType = profile.targetType;
   state.targetFace = normalizeTargetFace(profile.targetType, profile.targetFace);
-  if (profile.mode !== 'ipsc' && ringMax !== getRingMax(state)) {
+  if (profile.mode === 'rings' && ringMax !== getRingMax(state)) {
     state.ringMax = ringMax;
     state.rounds = (state.rounds || []).map(row => row.map(t => (/^\d+$/.test(t) && Number(t) > ringMax ? '' : t)));
   }

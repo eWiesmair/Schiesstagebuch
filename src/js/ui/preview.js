@@ -2,7 +2,7 @@
 import { renderCanvasTo } from '../core/canvas.js';
 import { formatAwardResult, formatPlacement } from '../core/competition.js';
 import { isShootingSession } from '../core/sessionType.js';
-import { formatGermanDate, formatGermanDecimal } from '../core/format.js';
+import { formatGermanDate, formatGermanDecimal, formatPercent } from '../core/format.js';
 import { describeFormat, describeScoring, getSessionTypeLabel, getXLabel } from '../core/scoring.js';
 import { findProfileForState } from '../core/masterdata.js';
 import { getWeaponLabel } from '../core/model.js';
@@ -22,7 +22,9 @@ export function renderCanvas() {
 
   const desktopHint = byId('desktopStatsHint');
   const xText = store.state.scoringMode === 'rings' && stats.xCount > 0 ? ` • ${stats.xCount}× ${getXLabel(store.state).short}` : '';
-  desktopHint.textContent = `Ø ${formatGermanDecimal(stats.avgPerSeriesExact)} / Serie${xText}`;
+  desktopHint.textContent = store.state.scoringMode === 'plates'
+    ? `${stats.totalShots ? formatPercent(stats.performancePct) : '–'} Trefferquote`
+    : `Ø ${formatGermanDecimal(stats.avgPerSeriesExact)} / Serie${xText}`;
 
   byId('quickBarWeapon').textContent = getWeaponLabel(store.state) || 'Keine Waffe gewählt';
   byId('quickBarMeta').textContent = [

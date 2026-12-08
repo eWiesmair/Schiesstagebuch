@@ -31,6 +31,9 @@ export const IPSC_NOT_SCORED = 'N/A';
 export const MAX_IPSC_TIME = 999.99;
 export const MAX_IPSC_PENALTY_COUNT = 99;
 
+// Wertungsarten: Ringe/Punkte, IPSC (Papier + Stahl), Fallscheiben (Treffer / Fehler)
+export const SCORING_MODES = ['rings', 'ipsc', 'plates'];
+
 // Ringwertung: Werte 0 (Fehlschuss) bis Höchstwert, X zählt wie der Höchstwert.
 export const DEFAULT_RING_MAX = 10;
 export const MIN_RING_MAX = 1;
@@ -151,6 +154,11 @@ export const IPSC_TILE_STYLES = {
   'D': { top: '#6A737D', bottom: '#4B525A', border: '#8A939E', text: '#F2F4F7' },
   'M': { top: '#181B1F', bottom: '#0F1114', border: '#282D34', text: '#7C838D' }
 };
+
+// Fallscheiben: je Scheibe ein Feld – S = getroffen (fällt, 1 Treffer), M = Fehler (0), wie IPSC-Stahlziele ohne Strafe
+export const PLATE_HIT = 'S';
+export const PLATE_MISS = 'M';
+export const PLATE_POINTS = { [PLATE_HIT]: 1, [PLATE_MISS]: 0 };
 
 export const IPSC_POINTS = {
   minor: { A: 5, C: 3, D: 1, M: 0, S: 5 },
