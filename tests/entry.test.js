@@ -24,7 +24,7 @@ describe('Tagebuch-Karte', () => {
     const s = summarizeEntry(ringEntry({ sessionType: 'competition', competitionName: 'LM', placement: 3, participants: 24 }), profiles);
     expect(s).toMatchObject({
       type: 'Bewerb', competition: true,
-      primary: '3. / 24', secondary: '44 / 500', title: 'LM', subtitle: 'Glock 17 · 25m · Ringwertung · SV Nord'
+      primary: '3 / 24', secondary: '44 / 500', title: 'LM', subtitle: 'Glock 17 · 25m · Ringwertung · SV Nord'
     });
     // ohne Platz: Ergebnis und Ø wie im Training
     expect(summarizeEntry(ringEntry({ sessionType: 'competition', competitionName: 'LM' }), profiles))
@@ -37,7 +37,7 @@ describe('Tagebuch-Karte', () => {
     const ceremony = cloneSessionToEditor({ ...common, sessionType: 'ceremony', competitionName: 'Cup', awardResult: '42,9' });
     const pick = (s) => { const { primary, title, subtitle } = summarizeEntry(s, profiles); return { primary, title, subtitle }; };
     expect(pick(bewerb)).toEqual(pick(ceremony));
-    expect(summarizeEntry(bewerb, profiles)).toMatchObject({ primary: '7. / 9', secondary: 'HF 42,0900', title: 'Cup', subtitle: 'CZ · IPSC Minor · FSV' });
+    expect(summarizeEntry(bewerb, profiles)).toMatchObject({ primary: '7 / 9', secondary: 'HF 42,0900', title: 'Cup', subtitle: 'CZ · IPSC Minor · FSV' });
     expect(summarizeEntry(ceremony, profiles).secondary).toBe('HF 42,9000');
   });
 
@@ -59,7 +59,7 @@ describe('Arten ohne Schussdaten', () => {
     const st = ringEntry({ sessionType: 'ceremony', competitionName: 'Landescup', placement: 2, participants: 31, awardResult: '1124' });
     expect(summarizeEntry(st, profiles)).toMatchObject({
       type: 'Siegerehrung', competition: false,
-      primary: '2. / 31', secondary: '1124 Ringe', title: 'Landescup', subtitle: 'Glock 17 · Ringwertung · SV Nord'
+      primary: '2 / 31', secondary: '1124 Ringe', title: 'Landescup', subtitle: 'Glock 17 · Ringwertung · SV Nord'
     });
     const map = Object.fromEntries(describeEntryDetails(st, profiles).map(r => [r.label, r.value]));
     expect(map).toEqual({
