@@ -28,7 +28,7 @@ export function normalizeCompetitionFields(src = {}) {
   };
 }
 
-// Gesamtergebnis der Siegerehrung: '' oder Zahl 0 … 99999 (max. 4 Nachkommastellen, "512,5" erlaubt)
+// Gesamtergebnis (Siegerehrung, Bewerb ohne Ablauf): '' oder Zahl 0 … 99999 (max. 4 Nachkommastellen, "512,5" erlaubt)
 export function normalizeAwardResult(value) {
   if (value === null || value === undefined) return '';
   const str = String(value).trim().replace(/\s/g, '').replace(',', '.');

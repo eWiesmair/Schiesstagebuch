@@ -112,6 +112,20 @@ describe('ohne Ablauf', () => {
       ['Wertung', 'Ringwertung'], ['Schießstand', 'SV Nord'], ['Schuss', '50 Schuss']
     ]);
   });
+
+  it('Bewerb ohne Ablauf: Gesamtergebnis von Hand wie bei der Siegerehrung', () => {
+    const base = { date: '2026-12-07', sessionType: 'competition', competitionName: 'Pokal', withFormat: false, shotCount: 60 };
+    const st = cloneSessionToEditor({ ...base, awardResult: '548', awardMax: '600' });
+    expect(summarizeEntry(st, profiles)).toMatchObject({ primary: '548 / 600 Ringe', secondary: '60 Schuss' });
+    expect(describeEntryDetails(st, profiles).map(r => [r.label, r.value])).toContainEqual(['Ergebnis', '548 / 600 Ringe']);
+    // mit Platz: Platz vorn, Ergebnis daneben
+    expect(summarizeEntry({ ...st, placement: 2, participants: 9 }, profiles)).toMatchObject({ primary: '2 / 9', secondary: '548 / 600 Ringe' });
+    // ohne Ergebnis wie bisher die Schusszahl
+    expect(summarizeEntry(cloneSessionToEditor(base), profiles)).toMatchObject({ primary: '60 Schuss', secondary: '' });
+    // Training ohne Ablauf und Bewerb mit Ablauf: kein Gesamtergebnis
+    expect(cloneSessionToEditor({ ...base, sessionType: 'training', awardResult: 548 }).awardResult).toBe('');
+    expect(cloneSessionToEditor({ ...base, withFormat: true, awardResult: 548, awardMax: 600 })).toMatchObject({ awardResult: '', awardMax: '' });
+  });
 });
 
 describe('Ansicht eines Eintrags', () => {
