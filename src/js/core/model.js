@@ -149,6 +149,12 @@ export function getShotsFired(state, totalShots) {
   return type.shotCount ? Number(normalizeShotCount(state.shotCount)) || 0 : 0;
 }
 
+// Schüsse für Summen (Nachweis, Startseite, App-Kopf): ohne Siegerehrung – deren Schusszahl ist die
+// Gesamtzahl des Cups, die Runden sind schon als Bewerbe erfasst (sonst doppelt gezählt)
+export function getCountedShots(state, totalShots) {
+  return getSessionTypeConfig(state).counted ? getShotsFired(state, totalShots) : 0;
+}
+
 // Bringt eine Aktivität (Entwurf, gespeicherter Eintrag oder Import) in das gültige Format.
 export function cloneSessionToEditor(src = {}) {
   const scoringMode = normalizeScoringMode(src.scoringMode);

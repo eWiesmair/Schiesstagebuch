@@ -3,7 +3,7 @@ import { formatAwardResult, formatPlacement, getCompetitionName, isCompetition }
 import { SESSION_TYPES, SESSION_TYPE_IDS } from './constants.js';
 import { escapeHtml, formatHitFactor, formatShortDate } from './format.js';
 import { findProfileForState } from './masterdata.js';
-import { cloneSessionToEditor, getShotsFired, getWeaponLabel } from './model.js';
+import { cloneSessionToEditor, getCountedShots, getWeaponLabel } from './model.js';
 import { describeFederation, describeMembership } from './people.js';
 import { findRangeForState } from './ranges.js';
 import { describeFormat, describeScoring } from './scoring.js';
@@ -165,8 +165,8 @@ export function summarizeRecentRecord(sessions, todayIso) {
   const all = filterRecordSessions(sessions, { from, to });
   const list = all.filter(isCountedSession);
   const months = buildMonthStrip(from, to, list);
-  // Schuss: alle Einträge im Zeitraum (wie die Summe im App-Kopf, auch Siegerehrung mit Schusszahl)
-  const shots = all.reduce((sum, s) => sum + getShotsFired(s, getSessionSummary(s).totalShots), 0);
+  // Schuss: alle Einträge im Zeitraum (wie die Summe im App-Kopf) ohne Siegerehrung (Cup-Runden sind Bewerbe)
+  const shots = all.reduce((sum, s) => sum + getCountedShots(s, getSessionSummary(s).totalShots), 0);
   return { from, to, count: countTermine(list), shots, activeMonths: months.filter(m => m.count > 0).length, months: months.length };
 }
 
@@ -220,8 +220,9 @@ export function buildRecordData(sessions, { from, to }, { profiles = [], ranges 
       discipline: cfg.live || cfg.result ? scoring : '',
       format: cfg.shooting ? describeFormat(ed) : '',
       distance: cfg.live && ed.scoringMode !== 'ipsc' ? ed.distance.trim() : '',
-      shots: getShotsFired(ed, st.totalShots), // Weiterbildung, ohne Ablauf: Schusszahl von Hand
-      shotsKnown: Boolean(cfg.shooting || (cfg.shotCount && ed.shotCount !== '')),
+      // Weiterbildung, ohne Ablauf: Schusszahl von Hand; Siegerehrung ohne Schuss (Cup-Runden sind als Bewerbe erfasst)
+      shots: getCountedShots(ed, st.totalShots),
+      shotsKnown: Boolean(cfg.counted && (cfg.shooting || (cfg.shotCount && ed.shotCount !== ''))),
       // Siegerehrung wie Training ohne Einheit ("1124 / 1200"), IPSC mit "HF"
       result: cfg.shooting ? resultText(ed, st) : formatAwardResult(ed, { withUnit: ed.scoringMode === 'ipsc' }),
       placement: formatPlacement(ed)

@@ -281,6 +281,7 @@ export function renderDisciplineUI() {
   byId('awardResultWrap').classList.toggle('hidden', !cfg.result);
   // Schusszahl von Hand: Weiterbildung und Siegerehrung hier, ohne Ablauf beim Ablauf (Karte Wertung)
   byId('shotCountWrap').classList.toggle('hidden', !cfg.shotCount || Boolean(cfg.noFormat));
+  byId('shotCountHint').classList.toggle('hidden', cfg.counted); // Siegerehrung: zählt nicht in die Summen
   const shotCount = st.shotCount === '' || st.shotCount === undefined ? '' : st.shotCount;
   setInputValue('inputShotCount', shotCount);
   setInputValue('inputFormatShotCount', shotCount);

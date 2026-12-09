@@ -1,6 +1,6 @@
 // Navigation, Status-Anzeigen, Tabs und das Setup einer Aktivität.
 import { formatShortDate } from '../core/format.js';
-import { getShotsFired } from '../core/model.js';
+import { getCountedShots } from '../core/model.js';
 import { getSessionSummary } from '../core/session.js';
 import { isShootingSession } from '../core/sessionType.js';
 import {
@@ -55,7 +55,8 @@ export function switchView(viewName, { fromHistory = false } = {}) {
 
 export function updateGlobalCounters() {
   const count = store.sessions.length;
-  const totalShots = store.sessions.reduce((acc, s) => acc + getShotsFired(s, getSessionSummary(s).totalShots), 0);
+  // Ohne Siegerehrung (Gesamtzahl des Cups – die Runden sind schon als Bewerbe erfasst)
+  const totalShots = store.sessions.reduce((acc, s) => acc + getCountedShots(s, getSessionSummary(s).totalShots), 0);
   byId('headerDbStatus').textContent = `IndexedDB • ${count} ${count === 1 ? 'Eintrag' : 'Einträge'} • ${totalShots} Schüsse`;
 }
 

@@ -53,7 +53,8 @@ verlässt sie die App.
     keine Schussdaten: ohne Treffer-Tab, Munition, Distanz und Ablauf; Treffer werden beim Wechsel nach Rückfrage
     entfernt. Die Grafik zeigt Name, Eckdaten und Notiz (Siegerehrung zusätzlich Platzierung & Gesamtergebnis).
     DryFire und Weiterbildung zählen als Termin, die **Siegerehrung nicht** (die Cup-Runden sind schon als Bewerbe
-    erfasst); ihre Schusszahl zählt aber zu den Schüssen (Nachweis-Summe, Kopfzeile). Die Analyse wertet nur Training und Bewerb aus.
+    erfasst); ihre Schusszahl (Gesamtzahl des Cups) ist nur Info in Eintrag und Grafik und zählt **nicht** zu den
+    Schüssen (Nachweis, Startseite, Kopfzeile) – sonst doppelt mit den Runden. Schuss je Cup-Runde im Bewerb pflegen. Die Analyse wertet nur Training und Bewerb aus.
   - Treffer per Touch-Tastenfeld oder Tastatur (0–9, T = 10, E = 11, X; IPSC: A/C/D/M bzw. S/M;
     Fallscheiben: S/T/1 = Treffer, M/F/0 = Fehler)
   - **PNG erstellen**: Ergebnis-Grafik bzw. Bewerbsbericht – **Speichern** legt die PNG auf allen Geräten im
