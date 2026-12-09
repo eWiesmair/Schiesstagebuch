@@ -87,8 +87,8 @@ describe('Fallscheiben – Datenmodell & Wertungsmodus', () => {
 describe('Fallscheiben – Anzeige & Export', () => {
   it('Tagebuch-Karte: Treffer / Scheiben und Trefferquote', () => {
     const s = summarizeEntry(platesEntry(), profiles);
-    expect(s).toMatchObject({ primary: '6 / 10', secondary: '67 %', title: 'CZ Shadow 2' });
-    expect(s.subtitle).toBe('10m · Fallscheiben');
+    expect(s).toMatchObject({ primary: '6 / 10', secondary: '67 %', title: 'Fallscheiben · 10m' });
+    expect(s.subtitle).toBe('CZ Shadow 2');
   });
 
   it('Eintrag-Ansicht: Ergebnis, Fehler, Trefferquote', () => {

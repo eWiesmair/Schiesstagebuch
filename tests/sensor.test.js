@@ -137,7 +137,7 @@ describe('Training mit MantisX (scharf)', () => {
 
   it('Karte: Treffer bleiben das Ergebnis, MantisX mit Ø Score bei den Angaben', () => {
     expect(summarizeEntry(training())).toMatchObject({
-      type: 'Training', primary: '46 / 50', secondary: 'Ø 9,2', subtitle: '15m · Ringe 0–10 · MantisX Ø 89,9 · SV Nord'
+      type: 'Training', primary: '46 / 50', secondary: 'Ø 9,2', title: 'Ringe 0–10 · 15m', subtitle: 'Titan 700 · MantisX Ø 89,9 · SV Nord'
     });
   });
 

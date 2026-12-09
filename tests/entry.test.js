@@ -12,23 +12,26 @@ function ringEntry(overrides = {}) {
 }
 
 describe('Tagebuch-Karte', () => {
-  it('fasst einen Ring-Eintrag in drei Zeilen zusammen', () => {
+  it('fasst einen Ring-Eintrag in drei Zeilen zusammen: Training mit Disziplin als Titel, Waffe darunter', () => {
     expect(summarizeEntry(ringEntry(), profiles)).toEqual({
-      date: '07.12.2026', type: 'Training', competition: false,
+      date: '07.12.2026', type: 'Training', competition: false, highlight: false,
       primary: '44 / 500', secondary: 'Ø 8,8',
-      title: 'Glock 17', subtitle: '25m · Ringwertung · SV Nord'
+      title: 'Ringwertung · 25m', subtitle: 'Glock 17 · SV Nord'
     });
   });
 
   it('zeigt bei Bewerben Name als Titel, Platz als Hauptwert und Ergebnis als Zweitwert', () => {
     const s = summarizeEntry(ringEntry({ sessionType: 'competition', competitionName: 'LM', placement: 3, participants: 24 }), profiles);
     expect(s).toMatchObject({
-      type: 'Bewerb', competition: true,
+      type: 'Bewerb', competition: true, highlight: true,
       primary: '3 / 24', secondary: '44 / 500', title: 'LM', subtitle: 'Glock 17 · 25m · Ringwertung · SV Nord'
     });
     // ohne Platz: Ergebnis und Ø wie im Training
     expect(summarizeEntry(ringEntry({ sessionType: 'competition', competitionName: 'LM' }), profiles))
       .toMatchObject({ primary: '44 / 500', secondary: 'Ø 8,8', title: 'LM' });
+    // ohne Name: Disziplin als Titel wie im Training
+    expect(summarizeEntry(ringEntry({ sessionType: 'competition' }), profiles))
+      .toMatchObject({ title: 'Ringwertung · 25m', subtitle: 'Glock 17 · SV Nord' });
   });
 
   it('baut Bewerb und Siegerehrung gleich auf', () => {
@@ -45,12 +48,12 @@ describe('Tagebuch-Karte', () => {
     const st = cloneSessionToEditor({ scoringMode: 'ipsc', weaponName: 'CZ', ipscTime: 10, paperTargets: 1, hitsPerPaper: 2, steelTargets: 0 });
     st.rounds[0] = ['A', 'A'];
     const s = summarizeEntry(st, profiles);
-    expect(s).toMatchObject({ primary: 'HF 1,0000', secondary: '10 Pkt.', title: 'CZ', subtitle: 'IPSC Minor' });
+    expect(s).toMatchObject({ primary: 'HF 1,0000', secondary: '10 Pkt.', title: 'IPSC Minor', subtitle: 'CZ' });
   });
 
   it('nennt ohne passenden Wertungsmodus die Wertung selbst', () => {
     expect(getScoringLabel(ringEntry({ targetType: 'wild' }), profiles)).toBe('Ringe 0–10');
-    expect(summarizeEntry(createNewEditorState())).toMatchObject({ title: 'Ohne Waffe', subtitle: 'Ringe 0–10' });
+    expect(summarizeEntry(createNewEditorState())).toMatchObject({ title: 'Ringe 0–10', subtitle: 'Ohne Waffe' });
   });
 });
 
@@ -58,7 +61,7 @@ describe('Arten ohne Schussdaten', () => {
   it('Siegerehrung: Platz und Gesamtergebnis statt Treffern, Cup als Titel', () => {
     const st = ringEntry({ sessionType: 'ceremony', competitionName: 'Landescup', placement: 2, participants: 31, awardResult: '1124' });
     expect(summarizeEntry(st, profiles)).toMatchObject({
-      type: 'Siegerehrung', competition: false,
+      type: 'Siegerehrung', highlight: true, competition: false,
       primary: '2 / 31', secondary: '1124 Ringe', title: 'Landescup', subtitle: 'Glock 17 · Ringwertung · SV Nord'
     });
     const map = Object.fromEntries(describeEntryDetails(st, profiles).map(r => [r.label, r.value]));
@@ -102,7 +105,7 @@ describe('ohne Ablauf', () => {
       date: '2026-12-07', weaponName: 'Glock 17', distance: '25m', ammo: 'S&B', location: 'SV Nord', withFormat: false, shotCount: 50
     });
     expect(summarizeEntry(st, profiles)).toMatchObject({
-      type: 'Training', primary: '50 Schuss', secondary: '', title: 'Glock 17', subtitle: '25m · Ringwertung · SV Nord'
+      type: 'Training', primary: '50 Schuss', secondary: '', title: 'Ringwertung · 25m', subtitle: 'Glock 17 · SV Nord'
     });
     expect(describeEntryDetails(st, profiles).map(r => [r.label, r.value])).toEqual([
       ['Datum', '07.12.2026'], ['Art', 'Training'], ['Waffe', 'Glock 17'], ['Munition', 'S&B'], ['Distanz', '25m'],
