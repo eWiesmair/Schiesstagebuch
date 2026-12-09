@@ -44,6 +44,9 @@ verlässt sie die App.
   - IPSC-Wertung: Zeit, No-Shoots und Verfahrensfehler; je Fehler (M), No-Shoot und Verfahrensfehler
     10 Punkte Abzug (nie unter 0), **Hit Factor** = Punkte ÷ Zeit – in Grafik, Tagebuch und Analyse
   - Bewerb: Name und Platzierung erscheinen in der Grafik; der Bewerbsbericht ist ein eigenes PNG
+  - **Ohne Ablauf** (Häkchen „Ablauf festlegen“ aus, Training/Bewerb): keine Treffer, Schusszahl von Hand; beim
+    **Bewerb** zusätzlich Gesamtergebnis von Hand wie bei der Siegerehrung (Ringe/Punkte optional „von max.“, IPSC
+    Hit Factor) – in Grafik (Kasten „Ergebnis“ mit Platzierung), Tagebuch, Ansicht und Nachweis
   - **DryFire** (Übung, Waffe, Notiz), **Weiterbildung** (Titel, Waffe, Schusszahl von Hand, Notiz) und **Siegerehrung**
     (Cup/Gesamtwertung: Platz/Teilnehmer, Gesamtpunkte (optional „von max.“) bzw. bei IPSC Hit Factor,
     Schusszahl von Hand, Wertungsmodus, Waffe, Notiz) haben
@@ -162,7 +165,7 @@ src/
       constants.js    Presets, Farben, Wertungstabellen, Grenzen für Runden/Schuss
       scoring.js      Höchstwert, Farben, Einheiten
       sessionType.js  Arten (Training, Bewerb, DryFire, Weiterbildung, Siegerehrung): Schussdaten, Zählung
-      competition.js  Name, Platzierung, Gesamtergebnis (Siegerehrung), Bericht/Notiz, Textumbruch
+      competition.js  Name, Platzierung, Gesamtergebnis (Siegerehrung, Bewerb ohne Ablauf), Bericht/Notiz, Textumbruch
       masterdata.js   Stammdaten: Waffen & Wertungsmodi (bestimmen die Icons), Munition zur Waffe
       ranges.js       Stammdaten: Schießstände, Adresse, Google-Maps-Route
       refs.js         Verknüpfung Eintrag ↔ Stammdaten über IDs (Zuordnung älterer Einträge, Namen nachführen)

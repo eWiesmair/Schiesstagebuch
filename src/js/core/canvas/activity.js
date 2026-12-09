@@ -1,7 +1,7 @@
 // Grafik für Aktivitäten ohne Schussdaten (DryFire, Weiterbildung, Siegerehrung):
-// gleicher Kopf, bei der Siegerehrung Platzierung & Gesamtergebnis, bei DryFire mit MantisX die Kennzahlen,
+// gleicher Kopf, bei Siegerehrung und Bewerb ohne Ablauf Platzierung & Gesamtergebnis, bei DryFire mit MantisX die Kennzahlen,
 // darunter Name, Eckdaten, Durchgänge (DryFire mit MantisX) und Notiz.
-import { awardResultUnit, formatPlacement, getAwardResultParts, getCompetitionName, getPlacementColor, getPlacementParts, wrapText, fitText } from '../competition.js';
+import { awardResultUnit, formatPlacement, getAwardResultParts, getCompetitionName, isCompetition, getPlacementColor, getPlacementParts, wrapText, fitText } from '../competition.js';
 import { SENSORS } from '../constants.js';
 import { formatSensorRunTime, formatSensorScore, getSensorKpis, hasSensor, isDryfire, summarizeSensor } from '../sensor.js';
 import { getShotsFired, getWeaponLabel } from '../model.js';
@@ -92,10 +92,10 @@ function drawValue(c, cx, valY, lblY, { value, suffix = '', color = '#FFFFFF', l
   c.restore();
 }
 
-// Siegerehrung: Platzierung und Gesamtergebnis (Punkte bzw. Hit Factor)
+// Siegerehrung, Bewerb ohne Ablauf: Platzierung und Gesamtergebnis (Punkte bzw. Hit Factor)
 function drawAwardBox(c, state, y) {
   const h = 204;
-  drawPanel(c, y, h, 'GESAMTWERTUNG');
+  drawPanel(c, y, h, isCompetition(state) ? 'ERGEBNIS' : 'GESAMTWERTUNG');
   const colW = BOX_W / 2, valY = y + 122, lblY = y + 168;
   const placement = getPlacementParts(state);
   drawValue(c, BOX_X + colW * 0.5, valY, lblY, placement
@@ -176,9 +176,9 @@ export function layoutActivityCard(c, state) {
   const title = (name || type.label).toUpperCase();
   const titleLines = wrapText(title, innerW, measureWith(FONT.title)).slice(0, 2);
 
-  // Training/Bewerb ohne Ablauf (live): zusätzlich Platz (Bewerb), Wertung und Munition
+  // Training/Bewerb ohne Ablauf (live): zusätzlich Wertung und Munition (Platz steht beim Bewerb im Kasten „Ergebnis“)
   const meta = [
-    type.live ? formatPlacement(state) : '',
+    type.live && !type.result ? formatPlacement(state) : '',
     type.weapon && name ? getWeaponLabel(state) : '',
     type.result || type.live ? describeScoring(state) : '',
     type.live ? state.ammo : '',
