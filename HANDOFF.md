@@ -1,14 +1,16 @@
 # HANDOFF
-- **Datum:** 2026-12-09 | **Branch/Tag:** `ccr-9edb20cd-y0ebmh` (PR „Siegerehrung: Schusszahl, Gesamtwertung-Felder bündig“) | **Status:** `stabil`
+- **Datum:** 2026-12-09 | **Branch/Tag:** `ccr-963d9c67-0pi89j` (PR „Tagebuch: Art einheitlich hervorgehoben“) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu – Siegerehrung, Formular:** Label „Gesamtringe“/„Gesamtpunkte“ ohne „(Gesamtwertung)“ (brach auf dem Handy um und verschob die Eingabe); Feldpaare Platz/Teilnehmer und Gesamt/„von max. … (optional)“ mit `items-end`, Labels `truncate`. IPSC weiter „Hit Factor (Gesamtwertung)“ über beide Spalten.
-- **Neu – Siegerehrung mit Schusszahl:** `SESSION_TYPES.ceremony.shotCount = true`; Feld „Abgegebene Schuss (optional)“ (`#shotCountWrap`, jetzt unter `#awardResultWrap`, auch für Weiterbildung). Anzeige: Grafik-Eckdaten („… • 30 Schuss“), Eintrag-Details „Schuss“, Kopfzeile „N Schüsse“, Nachweis-Summe „… Schuss“. Liste: weiterhin Platz + Gesamtergebnis (keine Schusszahl).
+- **Neu – Tagebuch-Liste:** Art (Training, DryFire, Weiterbildung, Bewerb, Siegerehrung) in Zeile 1 bei allen Karten gold/fett (bisher nur Bewerb/Siegerehrung); Feld `highlight` aus `summarizeEntry` entfernt.
+- Siegerehrung, Formular: Label „Gesamtringe“/„Gesamtpunkte“ ohne „(Gesamtwertung)“; Feldpaare mit `items-end`, Labels `truncate`. IPSC „Hit Factor (Gesamtwertung)“.
+- **Siegerehrung mit Schusszahl:** `SESSION_TYPES.ceremony.shotCount = true`; Feld „Abgegebene Schuss (optional)“ (`#shotCountWrap`, jetzt unter `#awardResultWrap`, auch für Weiterbildung). Anzeige: Grafik-Eckdaten („… • 30 Schuss“), Eintrag-Details „Schuss“, Kopfzeile „N Schüsse“, Nachweis-Summe „… Schuss“. Liste: weiterhin Platz + Gesamtergebnis (keine Schusszahl).
 - Siegerehrung zählt weiterhin **nicht** als Termin und nicht in der Waffenübersicht des Nachweises (nur gezählte Termine).
 - Einstellungen (Status-Pillen, Cloud-Abgleich manuell/automatisch, Datenbanken, Bereinigung) unverändert.
-- Verifiziert lokal: Lint, 359 Unit-Tests, 92 E2E (Desktop + Pixel 7); Screenshot Formular + Grafik (Pixel 7) geprüft.
+- Verifiziert lokal: Lint, 359 Unit-Tests, 92 E2E (Desktop + Pixel 7); Screenshot Tagebuch-Karte (Pixel 7) geprüft.
 
 ## Relevante Dateien
+- `src/js/ui/logbook.js`: Art-Span immer `text-gold-300 font-bold`; `src/js/core/entry.js`: `highlight` entfernt; `tests/entry.test.js` angepasst.
 - `src/views/editor.html`: `#awardResultWrap`/`#placementFields` (`items-end`), `#shotCountWrap` verschoben.
 - `src/js/ui/discipline.js`: Label `Gesamt${unit}`; Sichtbarkeit `shotCountWrap` über `cfg.shotCount`.
 - `src/js/core/constants.js`: `ceremony.shotCount`; `src/js/core/model.js`: Kommentare (`getShotsFired`, `stripUnusedFields`).
@@ -17,6 +19,7 @@
 - Cloud-Abgleich: `src/js/core/cloudSync.js`, `src/js/ui/cloudSync.js`, `src/js/core/db.js`, `src/js/core/journal.js`, `src/js/ui/cloud.js`; Pillen: `src/js/ui/collapsible.js`.
 
 ## Entscheidungen & verworfene Ansätze
+- Tagebuch-Karten für alle Arten gleich gestaltet (Nutzerwunsch); Unterscheidung nur über den Text der Art, nicht über Farbe.
 - Schusszahl der Siegerehrung zählt zu Schuss-Summen (tatsächlich abgegeben, z. B. Extra-Bewerb bei der Ehrung); wer Cup-Runden schon als Bewerbe erfasst hat, lässt das Feld leer (sonst doppelt).
 - Wiederverwendung von `shotCount`/`#shotCountWrap` statt eigenem Feld (gleiche Normalisierung 0 … 99999, gleiche Anzeigepfade).
 - Status-Anzeigen in Köpfen nur über `setSectionSummary`; ausstehende Änderungen nur in der Cloud-Sektion nach erstem Abgleich.
@@ -33,5 +36,5 @@
 - Unverändert offen: Training ohne Ablauf zeigt Notiz-Kasten ohne Notizfeld; Nachweis lange Namen; Fallscheiben ohne Zeitnahme; `normalizeAwardResult` liest „1.200“ als 1,2; Import-Duplikate bei Munition; 2× „Speichern“ in Android-Chrome; Escape schließt Schießstand-Formular nicht; E2E ohne Offline (Service Worker), Teilen-Menü, IPSC-Tastenfeld.
 
 ## Nächster Schritt
-- Nutzer: Siegerehrung auf dem Handy ansehen (Felder bündig? Schusszahl in Grafik/Eintrag).
+- Nutzer: Tagebuch auf dem Handy ansehen (Art bei Trainings jetzt gold wie bei Bewerben).
 - Danach: Status-Symbol im App-Kopf (`ui/cloudSync.js`, `sync.pending`), Lesezeiger über `serverTime` in `listRecords`, Abgleich als Backup werten.
