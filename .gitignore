@@ -1,4 +1,8 @@
 node_modules/
 dist/
 playwright-report/
+playwright-report-firebase/
 test-results/
+# Firebase-Emulatoren (npm run test:firebase)
+*-debug.log
+.firebase/

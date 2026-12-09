@@ -1,0 +1,194 @@
+// Cloud-Abgleich einrichten – gegen die Firebase-Emulatoren (Auth 9099, Firestore 8080).
+// Ablauf wie in docs/Firebase-Einrichtung.md: Konfiguration → Anmelden → Regeln → Sync-Passwort.
+import { expect, test as base } from '@playwright/test';
+
+const PROJECT = 'demo-schiesstagebuch';
+const AUTH = 'http://127.0.0.1:9099';
+const FIRESTORE = 'http://127.0.0.1:8080';
+const CONFIG = `const firebaseConfig = {
+  apiKey: "demo-api-key-schiesstagebuch-0000",
+  authDomain: "${PROJECT}.firebaseapp.com",
+  projectId: "${PROJECT}",
+  appId: "1:123456789:web:abcdef0123"
+};`;
+const LOGIN_PASSWORD = 'anmelde-passwort';
+const SYNC_PASSWORD = 'mein geheimes Sync-Passwort';
+const APP = '/Schiesstagebuch.html';
+
+// Abgelehnte Anfragen (Regelprüfung, falsches Passwort) meldet der Browser als „Failed to load resource“ – erwartet.
+const test = base.extend({
+  page: async ({ page }, use) => {
+    const errors = [];
+    page.on('console', msg => { if (msg.type() === 'error' && !/Failed to load resource/.test(msg.text())) errors.push(msg.text()); });
+    page.on('pageerror', err => errors.push(String(err)));
+    await use(page);
+    expect(errors, 'Konsolenfehler').toEqual([]);
+  },
+});
+
+async function api(url, { method = 'GET', body } = {}) {
+  const res = await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`${method} ${url}: ${res.status} ${JSON.stringify(json)}`);
+  return json;
+}
+
+const publishRules = (content) => api(`${FIRESTORE}/emulator/v1/projects/${PROJECT}:securityRules`, {
+  method: 'PUT', body: { rules: { files: [{ name: 'firestore.rules', content }] } }
+});
+
+async function createUser(email) {
+  const json = await api(`${AUTH}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo`, {
+    method: 'POST', body: { email, password: LOGIN_PASSWORD, returnSecureToken: true }
+  });
+  return json.localId;
+}
+
+const DENY_ALL = "rules_version = '2';\nservice cloud.firestore { match /databases/{database}/documents { match /{document=**} { allow read, write: if false; } } }";
+const ALLOW_ALL = "rules_version = '2';\nservice cloud.firestore { match /databases/{database}/documents { match /{document=**} { allow read, write: if true; } } }";
+
+async function openCloud(page) {
+  await page.goto(APP);
+  await expect(page.locator('#viewHome')).toBeVisible();
+  await page.click('#homeTileBackup');
+  await expect(page.locator('#viewBackup')).toBeVisible();
+  const toggle = page.locator('#backupCloud .master-toggle');
+  if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
+}
+
+const summary = (page) => page.locator('#backupCloud .master-summary');
+
+async function enterConfigAndSignIn(page, email, password = LOGIN_PASSWORD) {
+  await page.fill('#inputCloudConfig', CONFIG);
+  await page.click('#btnCloudConfigSave');
+  await expect(page.locator('#cloudStepLogin')).toBeVisible();
+  await expect(page.locator('#cloudProjectId')).toHaveText(PROJECT);
+  await page.fill('#inputCloudEmail', email);
+  await page.fill('#inputCloudPassword', password);
+  await page.click('#btnCloudSignIn');
+}
+
+test.beforeEach(async () => {
+  await publishRules(DENY_ALL);
+  await api(`${FIRESTORE}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
+});
+
+test('Einrichtung: Konfiguration, Anmeldung, Regeln, Sync-Passwort; zweites Gerät entsperrt', async ({ page, browser }) => {
+  const email = `schuetze-${Date.now()}@example.com`;
+  const uid = await createUser(email);
+
+  await openCloud(page);
+  await expect(summary(page)).toHaveText('Nicht eingerichtet');
+  await expect(page.locator('#cloudStepConfig')).toBeVisible();
+
+  // Ungültige Konfiguration
+  await page.fill('#inputCloudConfig', 'irgendwas');
+  await page.click('#btnCloudConfigSave');
+  await expect(page.locator('#cloudError')).toContainText('fehlt');
+
+  // Falsches Anmelde-Passwort
+  await enterConfigAndSignIn(page, email, 'falsch-falsch');
+  await expect(page.locator('#cloudError')).toHaveText('E-Mail oder Anmelde-Passwort ist falsch.');
+  await expect(summary(page)).toHaveText('Anmeldung nötig');
+
+  // Richtig anmelden → Regeln fehlen (Datenbank gesperrt wie im „Produktionsmodus“)
+  await page.fill('#inputCloudPassword', LOGIN_PASSWORD);
+  await page.click('#btnCloudSignIn');
+  await expect(page.locator('#cloudStepRules')).toBeVisible();
+  await expect(page.locator('#cloudUserEmail')).toHaveText(email);
+  await expect(page.locator('#cloudRulesStatus')).toContainText('noch nicht veröffentlicht');
+  await expect(summary(page)).toHaveText('Regeln fehlen');
+  const rules = await page.inputValue('#cloudRulesText');
+  expect(rules).toContain(`uid == '${uid}'`);
+
+  // Zu offene Regeln („Testmodus“) werden erkannt
+  await publishRules(ALLOW_ALL);
+  await page.click('#btnCloudCheckRules');
+  await expect(page.locator('#cloudRulesStatus')).toContainText('erlaubt mehr als vorgesehen');
+
+  // Vorgegebene Regeln veröffentlichen → Sync-Passwort festlegen
+  await publishRules(rules);
+  await page.click('#btnCloudCheckRules');
+  await expect(page.locator('#cloudStepCreate')).toBeVisible();
+  await expect(summary(page)).toHaveText('Sync-Passwort festlegen');
+
+  await page.fill('#inputCloudPass1', 'kurz');
+  await page.fill('#inputCloudPass2', 'kurz');
+  await page.click('#btnCloudCreateKey');
+  await expect(page.locator('#cloudError')).toContainText('mindestens 10 Zeichen');
+  await page.fill('#inputCloudPass1', SYNC_PASSWORD);
+  await page.fill('#inputCloudPass2', `${SYNC_PASSWORD}!`);
+  await page.click('#btnCloudCreateKey');
+  await expect(page.locator('#cloudError')).toContainText('stimmen nicht überein');
+  await page.fill('#inputCloudPass2', SYNC_PASSWORD);
+  await page.click('#btnCloudCreateKey');
+  await expect(page.locator('#cloudStepReady')).toBeVisible();
+  await expect(summary(page)).toHaveText('Eingerichtet');
+
+  // In der Cloud liegt nur der verschlüsselte Schlüsselbund
+  const keyring = await api(`${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/users/${uid}/meta/keyring`);
+  expect(Object.keys(keyring.fields).sort()).toEqual(['alg', 'iterations', 'iv', 'salt', 'updatedAt', 'v', 'wrapped']);
+  expect(JSON.stringify(keyring)).not.toContain(SYNC_PASSWORD);
+
+  // Nach dem Neuladen weiterhin eingerichtet (Anmeldung und Schlüssel bleiben auf dem Gerät)
+  await openCloud(page);
+  await expect(summary(page)).toHaveText('Eingerichtet');
+  await expect(page.locator('#cloudStepReady')).toBeVisible();
+
+  // Zweites Gerät: gleiches Projekt und Benutzer → Sync-Passwort eingeben
+  const context2 = await browser.newContext({ serviceWorkers: 'block' });
+  const page2 = await context2.newPage();
+  await openCloud(page2);
+  await enterConfigAndSignIn(page2, email);
+  await expect(page2.locator('#cloudStepUnlock')).toBeVisible();
+  await expect(summary(page2)).toHaveText('Sync-Passwort nötig');
+  await page2.fill('#inputCloudPassUnlock', 'falsches Sync-Passwort');
+  await page2.click('#btnCloudUnlock');
+  await expect(page2.locator('#cloudError')).toHaveText('Das Sync-Passwort ist falsch.');
+  await page2.fill('#inputCloudPassUnlock', SYNC_PASSWORD);
+  await page2.click('#btnCloudUnlock');
+  await expect(page2.locator('#cloudStepReady')).toBeVisible();
+  await context2.close();
+
+  // Abmelden → Anmeldung nötig; Projekt entfernen → Konfiguration
+  await page.click('#btnCloudSignOut');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#cloudStepLogin')).toBeVisible();
+  await expect(summary(page)).toHaveText('Anmeldung nötig');
+  await page.click('#btnCloudRemove');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#cloudStepConfig')).toBeVisible();
+  await expect(page.locator('#cloudStatus')).toBeHidden();
+  await expect(summary(page)).toHaveText('Nicht eingerichtet');
+});
+
+test('Sync-Passwort auf zwei Geräten gleichzeitig festgelegt: das zweite muss das erste übernehmen', async ({ page }) => {
+  const email = `doppelt-${Date.now()}@example.com`;
+  const uid = await createUser(email);
+  await openCloud(page);
+  await enterConfigAndSignIn(page, email);
+  await expect(page.locator('#cloudStepRules')).toBeVisible();
+  await publishRules(await page.inputValue('#cloudRulesText'));
+  await page.click('#btnCloudCheckRules');
+  await expect(page.locator('#cloudStepCreate')).toBeVisible();
+
+  // Inzwischen hat „ein anderes Gerät“ einen Schlüsselbund angelegt (hier direkt in der Datenbank)
+  await api(`${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/users/${uid}/meta?documentId=keyring`, {
+    method: 'POST',
+    body: { fields: {
+      v: { integerValue: '1' }, alg: { stringValue: 'PBKDF2-SHA256/AES-GCM-256' }, iterations: { integerValue: '100000' },
+      salt: { stringValue: 'AAAAAAAAAAAAAAAAAAAAAA==' }, iv: { stringValue: 'AAAAAAAAAAAAAAAA' },
+      wrapped: { stringValue: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' },
+      updatedAt: { timestampValue: new Date().toISOString() }
+    } }
+  });
+  await page.fill('#inputCloudPass1', SYNC_PASSWORD);
+  await page.fill('#inputCloudPass2', SYNC_PASSWORD);
+  await page.click('#btnCloudCreateKey');
+  await expect(page.locator('#cloudError')).toContainText('auf einem anderen Gerät ein Sync-Passwort festgelegt');
+  await expect(page.locator('#cloudStepUnlock')).toBeVisible();
+});

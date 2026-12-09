@@ -151,7 +151,7 @@ export async function applyUpdate() {
   location.reload();
 }
 
-async function copyText(text) {
+export async function copyText(text) {
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(text);

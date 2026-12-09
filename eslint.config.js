@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['node_modules/', 'dist/', 'playwright-report/', 'test-results/'] },
+  { ignores: ['node_modules/', 'dist/', 'playwright-report/', 'playwright-report-firebase/', 'test-results/', '*.log'] },
   js.configs.recommended,
   {
     files: ['src/**/*.js'],
@@ -17,7 +17,7 @@ export default [
     languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: globals.serviceworker },
   },
   {
-    files: ['tests/**/*.js', 'e2e/**/*.js', 'scripts/**/*.mjs', '*.config.js'],
+    files: ['tests/**/*.js', 'tests-firebase/**/*.js', 'e2e/**/*.js', 'e2e-firebase/**/*.js', 'scripts/**/*.mjs', '*.config.js'],
     languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.node, ...globals.browser } },
   },
 ];

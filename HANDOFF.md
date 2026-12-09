@@ -1,41 +1,46 @@
 # HANDOFF
-- **Datum:** 2026-12-09 | **Branch/Tag:** `ccr-065d98e2-y1if01` (PR „Cloud-Abgleich: Firebase-Konzept und Vorarbeiten“) | **Status:** `stabil`
+- **Datum:** 2026-12-09 | **Branch/Tag:** `ccr-065d98e2-y1if01` (PR „Cloud-Abgleich Stufe A“) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Cloud-Abgleich – Entscheidung Nutzer:** jeder Nutzer **eigenes Firebase-Projekt** (kein gemeinsames Projekt, Herausgeber betreibt nichts); **Verschlüsselung Pflicht**; Abgleich freiwillig, App ohne Cloud wie bisher.
-- Konzept `docs/Firebase-Sync-Konzept.md` (vollständig): direkte Verbindung App ↔ Firebase (kein Server), E-Mail+Passwort-Anmeldung, Datenmodell `users/{uid}/records/{kind:id}` (verschlüsselt), Abgleich „neuester gewinnt“, Löschung vom anderen Gerät → Papierkorb, Sicherheitsregeln mit fester Benutzer-ID, Stufen A–D.
-- Anleitung `docs/Firebase-Einrichtung.md`: Schritte in der Firebase-Konsole (Projekt, Auth, Firestore Frankfurt, Web-App); App-Schritte als „kommt mit Stufe A/C“ markiert.
-- **Vorarbeiten umgesetzt (dieser PR), noch nicht in die App eingebunden** (Build unverändert 836 KB):
-  - `core/crypto.js`: Schlüsselbund (PBKDF2-SHA-256, 600.000 Iterationen → verpackt AES-GCM-256-Datenschlüssel), `encryptJson`/`decryptJson` mit `kind:id` als Zusatzdaten, `changePassphrase`, `validatePassphrase` (≥ 10 Zeichen), `CryptoError`-Codes.
-  - `core/firebaseConfig.js`: Schnipsel aus der Konsole lesen (JS/JSON), Felder prüfen, Geräte-Code `stb1.…` (Base64url).
-  - `core/journal.js`: Abgleich-Status `y` je Eintrag; `listPendingChanges`, `markSynced`, `applyRemoteEntry` (kein Echo).
-- Gemessen: firebase 13.4.0 (`app`+`auth`+`firestore/lite`) gebündelt ≈ 263 KB (gzip ≈ 70 KB).
-- Davor (stabil, PR #71): Änderungsprotokoll (`syncJournal`) und Papierkorb (Backup → Papierkorb, 30 Tage).
-- Verifiziert: Lint, 339 Unit-Tests, 94 E2E-Tests (Desktop + Pixel 7; 6 übersprungen) lokal grün.
+- **Cloud-Abgleich – Entscheidung Nutzer:** jeder Nutzer **eigenes Firebase-Projekt** (Herausgeber betreibt nichts); **Verschlüsselung Pflicht**; Abgleich freiwillig, App ohne Cloud wie bisher. Nutzer hat sein Projekt angelegt (Konsole-Schritte 1–4).
+- **Stufe A umgesetzt (dieser PR):** Backup → „Cloud-Abgleich (Firebase)“ (`#backupCloud`), Schritte:
+  1. Konfiguration einfügen (Schnipsel JS/JSON oder `stb1.`-Code) → Meta `cloudConfig`.
+  2. Anmelden E-Mail + Anmelde-Passwort (Firebase Auth, Sitzung bleibt in IndexedDB).
+  3. Regeln mit eigener UID anzeigen/kopieren/„Prüfen“ (`probeRules`: fehlen / zu offen / keine Datenbank / offline).
+  4. Sync-Passwort festlegen (Transaktion `createKeyringIfMissing`; gewinnt anderes Gerät → muss dessen Passwort sein) bzw. eingeben (weiteres Gerät) → nicht exportierbarer Datenschlüssel in Meta `cloudKey` {projectId, uid, email, key, rulesOkAt}.
+  - „Eingerichtet“; Abmelden (löscht `cloudKey`), Projekt entfernen (löscht beides). Als file:// nur Hinweis.
+- Datenabgleich der Einträge (Stufe B) **noch nicht** vorhanden; Journal/Krypto/Config aus PR #71/#72 bereit.
+- Build: `Schiesstagebuch.html` ≈ 1,1 MB (vorher 836 KB); nur `cloud/firebase.js` wird beim Bauen minifiziert eingebettet.
+- Verifiziert lokal: Lint, 346 Unit-Tests, 96 E2E (Desktop + Pixel 7), `npm run test:firebase` (13 Regel-Tests + 2 E2E gegen Emulatoren).
 
 ## Relevante Dateien
-- `docs/Firebase-Sync-Konzept.md`, `docs/Firebase-Einrichtung.md`: Konzept bzw. Nutzeranleitung (neu).
-- `docs/SQL-Sync-Konzept.md`: zurückgestellt (Stufe 1 gilt weiter); `docs/Speicherkonzept.md` Stufe 7 → Firebase.
-- `src/js/core/crypto.js`, `src/js/core/firebaseConfig.js` (neu), `src/js/core/journal.js` (Abgleich-Status).
-- `src/js/core/db.js` (`dbUpdateJournal`, Papierkorb-Transaktionen), `src/js/ui/trash.js` (Papierkorb) – aus PR #71.
-- Tests: `tests/crypto.test.js`, `tests/firebaseConfig.test.js`, `tests/journal.test.js`, `tests/trash.test.js`, `e2e/trash.spec.js`.
+- `src/js/cloud/firebase.js` (neu): einziges Modul mit Firebase-SDK (`app`, `auth`, `firestore/lite`); `connectCloud`, `cloudSignIn/Out`, `readKeyring`, `createKeyringIfMissing`, `probeRules`; `demo-…`-Projekt → Emulatoren 127.0.0.1:9099/8080.
+- `src/js/core/cloudRules.js` (neu): `RULES_TEMPLATE`, `buildRules(uid)`, `isValidUid` – Quelle der Regeln.
+- `src/js/core/cloudSetup.js` (neu): `getCloudStep`, `describeCloudStep/RulesStatus/CloudError`, `isKnownCloudError`, `classifyProbeError`, Meta-Schlüssel.
+- `src/js/ui/cloud.js` (neu): Zustand + Aktionen; `initCloud` (main.js, verbindet im Hintergrund), `renderCloudSection` (aus `renderBackupView`), `bindCloudEvents`.
+- `src/views/backup.html`: Abschnitt `backupCloud` vor Direkt-Sync. `src/js/ui/about.js`: `copyText` exportiert.
+- `scripts/build.mjs`: Plugin `minify-vendor`. `scripts/serve.mjs`: Test-Webserver für dist/.
+- Emulator-Tests: `firebase.json`, `firebase/emulator-start.rules` (alles gesperrt), `tests-firebase/rules.test.js`, `vitest.firebase.config.js`, `e2e-firebase/cloud.spec.js`, `playwright.firebase.config.js`; Script `npm run test:firebase` (baut, `firebase emulators:exec --project demo-schiesstagebuch`).
+- CI `.github/workflows/ci.yml`: Java 21 (temurin), Cache `~/.cache/firebase/emulators`, Schritt `test:firebase`.
+- Doku: `docs/Firebase-Einrichtung.md` (Schritte 5–8 real), `docs/Firebase-Sync-Konzept.md` (Abschnitt 8 Regeln, Stufe A ✅), README.
 
 ## Entscheidungen & verworfene Ansätze
-- Eigenes Projekt je Nutzer statt gemeinsamem Projekt (keine Betreiberrolle/Haftung, eigene Kontingente).
-- E-Mail+Passwort statt Google-OAuth (kein Zustimmungsbildschirm/Prüfung, keine Popups in installierten iPhone-Apps).
-- Zwei Passwörter: Anmelde-Passwort (in Konsole rücksetzbar) und Sync-Passwort (nicht wiederherstellbar).
-- Regeln mit fester Benutzer-ID (App zeigt sie nach der Anmeldung zum Kopieren) → sperrt fremde Konten trotz öffentlicher Konfiguration.
-- Firestore Lite + eigene IndexedDB als Hauptspeicher (nicht Firestore-Offline-Cache); ein Dokument je Datensatz.
+- Eigenes Projekt je Nutzer; E-Mail+Passwort statt Google-OAuth; zwei Passwörter (Anmelde- vs. Sync-Passwort, letzteres nicht wiederherstellbar).
+- Regeln mit fester UID (App zeigt sie mit UID) → fremde Konten trotz öffentlicher Konfiguration gesperrt; App prüft aktiv auf „zu offen“.
+- Firestore Lite + eigene IndexedDB als Hauptspeicher; ein Dokument je Datensatz.
+- Firebase statisch gebündelt (Single-File, kein Nachladen); nur das Firebase-Modul minifiziert, App-Code bleibt lesbar.
+- Emulator-Tests: ein Projekt `demo-schiesstagebuch` (singleProjectMode); E2E über http-Server (Firebase unter file:// abgeschaltet); erwartete „Failed to load resource“-Konsolenmeldungen werden dort ignoriert; bekannte Fehler nicht in die Konsole.
 - Verworfen: eigener SQL-Server je Nutzer, gemeinsames Firebase-Projekt, optionale Verschlüsselung, ganze DB als ein Dokument, Google Drive/Tabellen, Home Assistant (zurückgestellt).
 - Bisherige gelten: Journal zentral in `core/db.js`; „Tagebuch leeren“ → Papierkorb; E2E braucht `npm run build`; `dist/` nicht committen; je Thema ein PR; Merge-Commit nur bei grüner CI; HANDOFF als letzter PR-Commit.
 
 ## Offene Punkte & bekannte Bugs
-- Cloud-Abgleich Stufen A–D offen; Sicherheitsregeln nur Entwurf (Emulator-Tests in Stufe A); Namensgleiche Stammdaten mit verschiedener ID beim Einspielen noch ungelöst (Konzept 7).
-- Firebase-Konsole-Bezeichnungen in der Anleitung beim ersten echten Durchlauf prüfen (UI ändert sich).
+- Noch nicht mit dem echten Projekt des Nutzers durchgespielt (nur Emulator) – Konsole-Bezeichnungen und Fehlertexte (z. B. `auth/…`-Codes) beim ersten echten Durchlauf prüfen.
+- Gespeicherter `cloudKey` wird nicht gegen einen inzwischen neu angelegten Schlüsselbund geprüft (Stufe B/C: Kontowechsel-Schutz).
+- Stufen B (Abgleich), C (Geräte-Link/QR, Passwort ändern, Cloud-Daten löschen), D offen; namensgleiche Stammdaten mit verschiedener ID beim Einspielen ungelöst (Konzept 7).
 - Papierkorb: kein „Rückgängig“ im Hinweis; Schnappschuss vor Import fehlt.
 - MantisX: CSV-Import fehlt, kein Bewerb/Analyse-Bereich, CSV ohne Durchgänge.
 - Unverändert offen: Training ohne Ablauf zeigt Notiz-Kasten ohne Notizfeld; Nachweis lange Namen; Fallscheiben ohne Zeitnahme; `normalizeAwardResult` liest „1.200“ als 1,2; Siegerehrung nicht mit Cup-Runden verknüpft; Import-Duplikate bei Munition; 2× „Speichern“ in Android-Chrome; Escape schließt Schießstand-Formular nicht; E2E ohne Offline, Teilen-Menü, IPSC-Tastenfeld.
 
 ## Nächster Schritt
-- Nutzer: eigenes Firebase-Projekt nach `docs/Firebase-Einrichtung.md` Schritte 1–4 anlegen (für Tests in Stufe A).
-- Stufe A: npm `firebase` einbinden (Build), `firebase/firestore.rules` + Emulator-Tests in der CI, Abschnitt „Cloud-Abgleich“ (Konfiguration, Anmeldung, Regeln prüfen, Sync-Passwort, Schlüsselbund in Firestore).
+- Nutzer: auf der GitHub-Seite Backup → Cloud-Abgleich mit dem eigenen Projekt einrichten (Anleitung Schritte 5–7), Rückmeldung zu Fehlern/Texten.
+- Stufe B: `core/cloudSync.js` (reine Logik: `listPendingChanges` → verschlüsseln → hochladen → `markSynced`; Einspielen via `applyRemoteEntry`, Konflikte, Löschung → Papierkorb), `ui/cloudSync.js` (Auslöser, Status-Symbol, Erstabgleich mit Vorschau), E2E gegen Emulator.

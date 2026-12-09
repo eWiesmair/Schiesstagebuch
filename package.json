@@ -10,15 +10,19 @@
     "pretest:e2e": "npm run build",
     "test:e2e": "playwright test",
     "lint": "eslint .",
-    "icons": "node scripts/icons.mjs"
+    "icons": "node scripts/icons.mjs",
+    "test:firebase": "npm run build && firebase emulators:exec --only auth,firestore --project demo-schiesstagebuch \"vitest run --config vitest.firebase.config.js && playwright test --config playwright.firebase.config.js\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@fontsource/barlow-condensed": "^5.3.1",
     "@fontsource/inter": "^5.3.1",
     "@playwright/test": "1.63.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.16.0",
+    "firebase": "^13.4.0",
+    "firebase-tools": "^15.38.1",
     "globals": "^17.15.0",
     "tailwindcss": "^3.4.19",
     "vitest": "^5.1.2"

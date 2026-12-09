@@ -7,7 +7,7 @@ import { captureHits, expect, goHome, saveSession, test, visible } from './helpe
 // ein dort registrierter Offline-Cache würde das Neuladen übernehmen (für die Tests unnötig).
 test.use({ serviceWorkers: 'block' });
 
-const BACKUP_SECTIONS = ['backupJson', 'backupShare', 'backupSync', 'backupDb', 'backupCsv', 'backupTrash', 'backupReset', 'aboutCard'];
+const BACKUP_SECTIONS = ['backupJson', 'backupShare', 'backupCloud', 'backupSync', 'backupDb', 'backupCsv', 'backupTrash', 'backupReset', 'aboutCard'];
 
 async function openBackup(page) {
   await page.click('#homeTileBackup');
@@ -231,6 +231,16 @@ test.describe('Direkt-Sync am PC', () => {
     await visible(page, 'fsSyncUnsupported');
     await expect(page.locator('#fsSyncPanel')).toBeHidden();
   });
+});
+
+test('Cloud-Abgleich: als lokale Datei nur Hinweis (Einrichtung über die Webseite)', async ({ page }) => {
+  await openBackup(page);
+  await expect(page.locator('#backupCloud .master-summary')).toHaveText('Nur über die Webseite');
+  await openSection(page, 'backupCloud');
+  await visible(page, 'cloudUnavailable');
+  for (const id of ['cloudStatus', 'cloudStepConfig', 'cloudStepLogin', 'cloudStepRules', 'cloudStepCreate', 'cloudStepUnlock', 'cloudStepReady']) {
+    await expect(page.locator(`#${id}`)).toBeHidden();
+  }
 });
 
 test('Direkt-Sync: am Handy abgeschaltet mit Hinweis auf Alternativen', async ({ page, isMobile }) => {
