@@ -40,11 +40,12 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
     10 Punkte Abzug (nie unter 0), **Hit Factor** = Punkte ÷ Zeit – in Grafik, Tagebuch und Analyse
   - Bewerb: Name und Platzierung erscheinen in der Grafik; der Bewerbsbericht ist ein eigenes PNG
   - **DryFire** (Übung, Waffe, Notiz), **Weiterbildung** (Titel, Waffe, Schusszahl von Hand, Notiz) und **Siegerehrung**
-    (Cup/Gesamtwertung: Platz/Teilnehmer, Gesamtpunkte bzw. bei IPSC Hit Factor, Wertungsmodus, Waffe, Notiz) haben
+    (Cup/Gesamtwertung: Platz/Teilnehmer, Gesamtpunkte (optional „von max.“) bzw. bei IPSC Hit Factor,
+    Schusszahl von Hand, Wertungsmodus, Waffe, Notiz) haben
     keine Schussdaten: ohne Treffer-Tab, Munition, Distanz und Ablauf; Treffer werden beim Wechsel nach Rückfrage
     entfernt. Die Grafik zeigt Name, Eckdaten und Notiz (Siegerehrung zusätzlich Platzierung & Gesamtergebnis).
     DryFire und Weiterbildung zählen als Termin, die **Siegerehrung nicht** (die Cup-Runden sind schon als Bewerbe
-    erfasst). Die Analyse wertet nur Training und Bewerb aus.
+    erfasst); ihre Schusszahl zählt aber zu den Schüssen (Nachweis-Summe, Kopfzeile). Die Analyse wertet nur Training und Bewerb aus.
   - Treffer per Touch-Tastenfeld oder Tastatur (0–9, T = 10, E = 11, X; IPSC: A/C/D/M bzw. S/M;
     Fallscheiben: S/T/1 = Treffer, M/F/0 = Fehler)
   - **PNG erstellen**: Ergebnis-Grafik bzw. Bewerbsbericht – **Speichern** legt die PNG auf allen Geräten im

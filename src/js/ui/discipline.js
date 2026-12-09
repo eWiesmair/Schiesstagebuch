@@ -279,12 +279,12 @@ export function renderDisciplineUI() {
   }
   byId('placementFields').classList.toggle('hidden', !cfg.placement);
   byId('awardResultWrap').classList.toggle('hidden', !cfg.result);
-  // Schusszahl von Hand: Weiterbildung hier, ohne Ablauf beim Ablauf (Karte Wertung)
+  // Schusszahl von Hand: Weiterbildung und Siegerehrung hier, ohne Ablauf beim Ablauf (Karte Wertung)
   byId('shotCountWrap').classList.toggle('hidden', !cfg.shotCount || Boolean(cfg.noFormat));
   const shotCount = st.shotCount === '' || st.shotCount === undefined ? '' : st.shotCount;
   setInputValue('inputShotCount', shotCount);
   setInputValue('inputFormatShotCount', shotCount);
-  byId('awardResultLabel').textContent = isIpsc ? 'Hit Factor (Gesamtwertung)' : `Gesamt${awardResultUnit(st).toLowerCase()} (Gesamtwertung)`;
+  byId('awardResultLabel').textContent = isIpsc ? 'Hit Factor (Gesamtwertung)' : `Gesamt${awardResultUnit(st).toLowerCase()}`;
   byId('inputAwardResult').placeholder = isIpsc ? 'z. B. 5,1234' : 'z. B. 1124';
   // Höchstwert der Gesamtwertung nur bei Ringen/Punkten; Hit Factor von Hand nur beim IPSC-Bewerb
   byId('awardMaxField').classList.toggle('hidden', isIpsc);

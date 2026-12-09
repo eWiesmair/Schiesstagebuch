@@ -142,7 +142,7 @@ export function normalizeShotCount(value) {
   return Number.isInteger(n) && n >= 0 && n <= MAX_SHOT_COUNT ? n : '';
 }
 
-// Abgegebene Schüsse: erfasste Treffer bzw. von Hand eingetragene Schusszahl (Weiterbildung, ohne Ablauf)
+// Abgegebene Schüsse: erfasste Treffer bzw. von Hand eingetragene Schusszahl (Weiterbildung, Siegerehrung, ohne Ablauf)
 export function getShotsFired(state, totalShots) {
   const type = getSessionTypeConfig(state);
   if (type.shooting) return totalShots;
@@ -204,7 +204,7 @@ export function cloneSessionToEditor(src = {}) {
 /**
  * DryFire, Weiterbildung, Siegerehrung: ohne Schussdaten (Treffer, Munition, Distanz, IPSC-Zeit/Strafen);
  * Training/Bewerb ohne Ablauf: ohne Treffer und IPSC-Zeit/Strafen, Munition und Distanz bleiben.
- * Schusszahl von Hand nur bei Weiterbildung und ohne Ablauf; Gesamtergebnis nur bei der Siegerehrung (Höchstwert nur ohne IPSC);
+ * Schusszahl von Hand nur bei Weiterbildung, Siegerehrung und ohne Ablauf; Gesamtergebnis nur bei der Siegerehrung (Höchstwert nur ohne IPSC);
  * Hit Factor von Hand nur beim IPSC-Bewerb mit Ablauf. Wertungsmodus und Ablauf bleiben
  * als Einstellung erhalten (Siegerehrung: Punkte oder Hit Factor; Wechsel zurück zu Training).
  * Sensor-Daten nur bei DryFire und Training (Durchgänge nur mit gewähltem Sensor).

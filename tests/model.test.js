@@ -147,8 +147,8 @@ describe('Arten ohne Schussdaten', () => {
     expect(cloneSessionToEditor({ ...base, sessionType: 'course', shotCount: 'viele' }).shotCount).toBe('');
   });
 
-  it('Schusszahl nur bei der Weiterbildung', () => {
-    ['training', 'dryfire', 'ceremony'].forEach(t => expect(cloneSessionToEditor({ ...base, sessionType: t, shotCount: 50 }).shotCount).toBe(''));
+  it('Schusszahl nur bei Weiterbildung und Siegerehrung', () => {
+    ['training', 'dryfire'].forEach(t => expect(cloneSessionToEditor({ ...base, sessionType: t, shotCount: 50 }).shotCount).toBe(''));
     expect(getShotsFired({ sessionType: 'training' }, 7)).toBe(7);
     expect(getShotsFired({ sessionType: 'dryfire', shotCount: 50 }, 0)).toBe(0);
     expect(normalizeShotCount('-1')).toBe('');
@@ -176,5 +176,9 @@ describe('Arten ohne Schussdaten', () => {
     const st = cloneSessionToEditor({ ...base, sessionType: 'ceremony' });
     expect(st).toMatchObject({ awardResult: 512, placement: 3, weaponName: 'Glock 17', ammo: '' });
     expect(st.rounds.flat().every(t => t === '')).toBe(true);
+    expect(st.shotCount).toBe('');
+    const shots = cloneSessionToEditor({ ...base, sessionType: 'ceremony', shotCount: '30' });
+    expect(shots.shotCount).toBe(30);
+    expect(getShotsFired(shots, 0)).toBe(30);
   });
 });
