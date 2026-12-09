@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeEntryDetails, getScoringLabel, summarizeEntry } from '../src/js/core/entry.js';
+import { compareEntriesByDate, describeEntryDetails, getScoringLabel, summarizeEntry } from '../src/js/core/entry.js';
 import { DEFAULT_SCORING_PROFILES, sanitizeScoringProfileList } from '../src/js/core/masterdata.js';
 import { cloneSessionToEditor, createNewEditorState } from '../src/js/core/model.js';
 
@@ -141,5 +141,35 @@ describe('Ansicht eines Eintrags', () => {
       Punkte: '0 (Treffer 13 − Strafen 20)', Strafen: '1 M • 1 NS • 0 VF', Zeit: '12,50 s', 'Hit Factor': '0,0000'
     });
     expect(map.Distanz).toBeUndefined();
+  });
+});
+
+describe('Tagebuch-Sortierung nach Datum', () => {
+  const e = (date, title, updatedAt = '') => ({ date, title, updatedAt });
+  const titles = (list, asc) => [...list].sort((a, b) => compareEntriesByDate(a, b, asc)).map(x => `${x.date} ${x.title}`);
+  const list = [
+    e('2026-12-05', 'extraBewerb - Runde 3', '2026-12-06T10:00'),
+    e('2026-12-05', 'extraBewerb - Runde 10', '2026-12-05T09:00'),
+    e('2026-12-03', 'Ringwertung · 25m'),
+    e('2026-12-05', 'ExtraBewerb - Runde 4', '2026-12-05T08:00')
+  ];
+
+  it('neu → alt: am selben Tag Titel absteigend, natürlich sortiert (Runde 10 über 4 über 3)', () => {
+    expect(titles(list, false)).toEqual([
+      '2026-12-05 extraBewerb - Runde 10', '2026-12-05 ExtraBewerb - Runde 4', '2026-12-05 extraBewerb - Runde 3',
+      '2026-12-03 Ringwertung · 25m'
+    ]);
+  });
+
+  it('alt → neu: am selben Tag Titel aufsteigend', () => {
+    expect(titles(list, true)).toEqual([
+      '2026-12-03 Ringwertung · 25m',
+      '2026-12-05 extraBewerb - Runde 3', '2026-12-05 ExtraBewerb - Runde 4', '2026-12-05 extraBewerb - Runde 10'
+    ]);
+  });
+
+  it('gleicher Tag und Titel: zuletzt bearbeitet zuerst (neu → alt)', () => {
+    const same = [e('2026-12-05', 'Glock', '2026-12-05T08:00'), e('2026-12-05', 'Glock', '2026-12-05T09:00')];
+    expect([...same].sort((a, b) => compareEntriesByDate(a, b)).map(x => x.updatedAt)).toEqual(['2026-12-05T09:00', '2026-12-05T08:00']);
   });
 });

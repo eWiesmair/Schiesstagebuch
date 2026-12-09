@@ -51,6 +51,20 @@ export function summarizeEntry(entry, profiles = []) {
   };
 }
 
+// Titel natürlich sortiert: „Runde 3“ vor „Runde 10“, Groß-/Kleinschreibung egal
+const TITLE_COLLATOR = new Intl.Collator('de', { numeric: true, sensitivity: 'base' });
+
+/**
+ * Tagebuch nach Datum: { date, title, updatedAt } – am selben Tag nach Titel (natürlich sortiert),
+ * in derselben Richtung wie das Datum (neu → alt: „Runde 4“ über „Runde 3“), danach nach Bearbeitungsstand.
+ */
+export function compareEntriesByDate(a, b, ascending = false) {
+  const dir = ascending ? 1 : -1;
+  return dir * ((a.date || '').localeCompare(b.date || '')
+    || TITLE_COLLATOR.compare(a.title || '', b.title || '')
+    || (a.updatedAt || '').localeCompare(b.updatedAt || ''));
+}
+
 // Ergebnis und Zusatzwert je Art: Treffer (Training, Bewerb), Gesamtergebnis (Siegerehrung),
 // Schusszahl (Weiterbildung, Training/Bewerb ohne Ablauf)
 function summarizeResult(entry, type, ipsc) {
