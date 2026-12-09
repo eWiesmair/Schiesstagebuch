@@ -89,9 +89,8 @@ export function renderLogbookView() {
 
   // Kartendaten einmal je Eintrag: Titel für die Sortierung am selben Tag, danach für die Anzeige
   const cards = new Map(filtered.map(s => [s, summarizeEntry(cloneSessionToEditor(s), store.scoringProfiles)]));
-  const byDate = (a, b, asc) => compareEntriesByDate(
-    { date: a.date, title: cards.get(a).title, updatedAt: a.updatedAt },
-    { date: b.date, title: cards.get(b).title, updatedAt: b.updatedAt }, asc);
+  const dateKey = (s) => ({ date: s.date, ceremony: getSessionType(s) === 'ceremony', title: cards.get(s).title, updatedAt: s.updatedAt });
+  const byDate = (a, b, asc) => compareEntriesByDate(dateKey(a), dateKey(b), asc);
   const metric = { score_desc: 'totalScore', avg_desc: 'avgShot', hf_desc: 'hitFactor' }[fSort];
   filtered.sort((a, b) => {
     if (fSort === 'date_asc') return byDate(a, b, true);

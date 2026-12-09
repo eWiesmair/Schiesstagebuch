@@ -1,7 +1,9 @@
 # HANDOFF
-- **Datum:** 2026-12-09 | **Branch/Tag:** `ccr-e8650127-lx71j5` (PR „Bewerb ohne Ablauf: Gesamtergebnis von Hand“) | **Status:** `stabil`
+- **Datum:** 2026-12-09 | **Branch/Tag:** `ccr-963d9c67-0pi89j` (PR „Tagebuch: Siegerehrung nach den Bewerben des Tages“, inkl. main nach #87) | **Status:** `stabil`
 
 ## Aktueller Stand
+- **Neu – Tagebuch-Sortierung am selben Tag:** Siegerehrung zählt als zuletzt (nach den Bewerben), dann Titel natürlich sortiert (`Intl.Collator` numeric), dann `updatedAt` – alles in Datumsrichtung (neu → alt: Siegerehrung oben, „Runde 4“ über „Runde 3“; alt → neu umgekehrt). Wert-Sortierungen bei Gleichstand nach Datum.
+- **Tagebuch-Karte (#81, #84):** Zeile 2 = Bewerbs-/Cupname bzw. beim Training (und Bewerb ohne Name) Disziplin „Wertung · Distanz“; Zeile 3 = Waffe · Distanz (nur benannte Bewerbe) · MantisX · Schießstand, keine Wertung. Art nur bei Bewerb/Siegerehrung gold. Platzierung „3 / 17“ ohne Punkt (#80, auch Grafik).
 - **Bewerb ohne Ablauf** (Häkchen „Ablauf festlegen“ aus): Gesamtergebnis von Hand wie bei der Siegerehrung – Ringe/Punkte/Treffer mit optionalem „von max.“, bei IPSC Hit Factor (ohne Höchstwert).
   - Editor: Felder `awardResultWrap` (Gesamtringe | von max. Ringe) unter Platz/Teilnehmer.
   - Grafik: Kasten „ERGEBNIS“ (Platzierung + Gesamtergebnis) oben, Platz nicht mehr doppelt in den Eckdaten.
@@ -9,9 +11,10 @@
   - „Ablauf festlegen“ wieder an: `awardResult`/`awardMax` werden geleert (Ergebnis kommt aus den Treffern); beim Speichern ohnehin entfernt.
 - Training ohne Ablauf unverändert (kein Gesamtergebnis).
 - Zurück-Taste (PR #86) und Startseite (PR #85) unverändert.
-- Verifiziert lokal: Lint, 370 Unit-Tests, 104 E2E (Desktop + Pixel 7); Grafik per Screenshot geprüft.
+- Verifiziert lokal (nach Merge von main): Lint, 371 Unit-Tests, 104 E2E (Desktop + Pixel 7); Grafik „Bewerb ohne Ablauf“ (#87) per Screenshot geprüft.
 
 ## Relevante Dateien
+- `src/js/core/entry.js`: `compareEntriesByDate({date, ceremony, title, updatedAt}, …, ascending)`, `summarizeEntry` (Titel `name || discipline || weapon`, `highlight`); `src/js/ui/logbook.js`: `dateKey` (ceremony über `getSessionType`), Map `cards`. Tests: `tests/entry.test.js` (Sortierung), `e2e/sessionTypes.spec.js` (Runde 3/4 + Siegerehrung).
 - `src/js/core/sessionType.js`: `WITHOUT_FORMAT` setzt `result: id === 'competition'` → Bewerb ohne Ablauf bekommt das Flag der Siegerehrung.
 - `src/js/core/canvas/activity.js`: `drawAwardBox` Titel „ERGEBNIS“ beim Bewerb; Meta-Zeile ohne Platz, wenn `type.result`.
 - `src/js/core/entry.js`: `summarizeResult` – Schusszahl als Zweitwert bei Bewerb ohne Ablauf mit Ergebnis.
@@ -20,6 +23,7 @@
 - Unverändert relevant: `src/js/core/navStack.js`, `src/js/ui/navHistory.js`, `src/js/ui/backButton.js` (Zurück-Taste).
 
 ## Entscheidungen & verworfene Ansätze
+- Tagebuch: am selben Tag Siegerehrung nach den Bewerben (folgt zeitlich den Runden), dann sichtbarer Titel statt Bearbeitungszeit; Startseite „Zuletzt“ weiter nach `store.sessions` (Datum + `updatedAt`). Karte: Zeile 2 = was geschossen wurde, Wertung nie in Zeile 3. Verworfen: Art bei allen Einträgen gold (#79).
 - Wiederverwendung der Siegerehrungs-Felder (`awardResult`, `awardMax`, Flag `result`) statt eigener Felder – Grafik, Tagebuch, Nachweis und Datenbereinigung (`stripUnusedFields`) greifen automatisch.
 - Nur Bewerb, nicht Training ohne Ablauf (Wunsch des Nutzers).
 - Bisherige gelten: ein Verlaufseintrag je Ansicht (nur bei Klick); Dialoge ohne eigenen Verlaufseintrag; Startseite Entwurf B + „Zuletzt“; Backup-Hinweis nur als Abzeichen; eigenes Firebase-Projekt je Nutzer, Verschlüsselung Pflicht, neuerer Stand gewinnt; E2E braucht `npm run build`; `dist/` nicht committen; je Thema ein PR; Merge-Commit nur bei grüner CI; HANDOFF als letzter PR-Commit.
@@ -28,7 +32,7 @@
 ## Offene Punkte & bekannte Bugs
 - Bewerb ohne Ablauf: Grafik-Kasten unten heißt weiterhin „NOTIZ“ (Bewerbsbericht steht darin); Ergebnis fließt nicht in die Analyse (nur Einträge mit Ablauf).
 - Zurück-Taste nicht auf echtem Android (installierte PWA) geprüft; Dialog auf der Startseite + Zurück schließt die App.
-- Startseite nur mit Testdaten geprüft.
+- Startseite nur mit Testdaten geprüft; Tagebuch-Sortierung/Karte nur per Tests bzw. Testdaten-Screenshot geprüft.
 - Siegerehrung: keine Munition wählbar; nicht mit Cup-Runden verknüpft.
 - Auto-Abgleich nicht mit echtem Projekt getestet (nur Emulator); voller Abgleich liest alle Cloud-Dokumente (kein `serverTime`-Lesezeiger).
 - Kein Status-Symbol im App-Kopf; Abgleich zählt nicht als Backup; ungespeicherter Editor-Entwurf beim Hintergrund-Abgleich nicht gesondert behandelt.

@@ -182,6 +182,16 @@ describe('Tagebuch-Sortierung nach Datum', () => {
     ]);
   });
 
+  it('Siegerehrung am selben Tag nach den Bewerben (neu → alt oben, alt → neu unten)', () => {
+    const day = [
+      { date: '2026-12-05', title: 'ExtraBewerb 2026 - Runde 4' },
+      { date: '2026-12-05', title: 'ExtraBewerb 2026', ceremony: true },
+      { date: '2026-12-05', title: 'ExtraBewerb 2026 - Runde 3' }
+    ];
+    expect(titles(day, false)).toEqual(['2026-12-05 ExtraBewerb 2026', '2026-12-05 ExtraBewerb 2026 - Runde 4', '2026-12-05 ExtraBewerb 2026 - Runde 3']);
+    expect(titles(day, true)).toEqual(['2026-12-05 ExtraBewerb 2026 - Runde 3', '2026-12-05 ExtraBewerb 2026 - Runde 4', '2026-12-05 ExtraBewerb 2026']);
+  });
+
   it('gleicher Tag und Titel: zuletzt bearbeitet zuerst (neu → alt)', () => {
     const same = [e('2026-12-05', 'Glock', '2026-12-05T08:00'), e('2026-12-05', 'Glock', '2026-12-05T09:00')];
     expect([...same].sort((a, b) => compareEntriesByDate(a, b)).map(x => x.updatedAt)).toEqual(['2026-12-05T09:00', '2026-12-05T08:00']);

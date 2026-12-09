@@ -325,9 +325,9 @@ test('Bewerb ohne Ablauf: Gesamtergebnis und Höchstwert von Hand wie bei der Si
   await expect(page.locator('#inputAwardResult')).toHaveValue('');
 });
 
-test('Tagebuch: am selben Tag nach Titel sortiert (Runde 4 über Runde 3), nicht nach Bearbeitung', async ({ page }) => {
-  for (const name of ['extraBewerb - Runde 4', 'extraBewerb - Runde 3']) {
-    await startWithType(page, 'competition');
+test('Tagebuch: am selben Tag nach Titel sortiert (Runde 4 über Runde 3), Siegerehrung nach den Bewerben', async ({ page }) => {
+  for (const [type, name] of [['competition', 'extraBewerb - Runde 4'], ['ceremony', 'extraBewerb'], ['competition', 'extraBewerb - Runde 3']]) {
+    await startWithType(page, type);
     await page.fill('#inputCompetitionName', name);
     await saveSession(page);
     await goHome(page);
@@ -335,10 +335,12 @@ test('Tagebuch: am selben Tag nach Titel sortiert (Runde 4 über Runde 3), nicht
   await page.click('#homeTileLogbook');
   await visible(page, 'viewLogbook');
   const cards = page.locator('#logbookList > button');
-  await expect(cards.nth(0)).toContainText('Runde 4');
-  await expect(cards.nth(1)).toContainText('Runde 3');
+  await expect(cards.nth(0)).toContainText('Siegerehrung');
+  await expect(cards.nth(1)).toContainText('Runde 4');
+  await expect(cards.nth(2)).toContainText('Runde 3');
   await page.click('#btnToggleFilters');
   await page.selectOption('#filterSort', 'date_asc');
   await expect(cards.nth(0)).toContainText('Runde 3');
   await expect(cards.nth(1)).toContainText('Runde 4');
+  await expect(cards.nth(2)).toContainText('Siegerehrung');
 });
