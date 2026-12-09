@@ -37,7 +37,7 @@ describe('Bewerbsdaten', () => {
 
   it('liefert Teile und Farbe für die Platzierung in der Grafik', () => {
     expect(getPlacementParts({ sessionType: 'competition', placement: 1, participants: 12 }))
-      .toEqual({ rank: '1.', of: ' / 12', rankNumber: 1 });
+      .toEqual({ rank: '1', of: ' / 12', rankNumber: 1 });
     expect(getPlacementParts({ sessionType: 'competition', placement: 7 }).of).toBe('');
     expect(getPlacementParts({ sessionType: 'competition' })).toBeNull();
     expect(getPlacementColor(1)).not.toBe(getPlacementColor(4));

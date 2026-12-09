@@ -95,12 +95,12 @@ export function getReportTitle(state) {
   return isCompetition(state) ? 'Bewerbsbericht' : 'Notiz';
 }
 
-// { rank: '3.', of: '/ 24' } für die Grafik; of ist leer, wenn die Teilnehmerzahl fehlt
+// { rank: '3', of: ' / 24' } für Liste und Grafik (ohne Punkt nach dem Platz); of ist leer, wenn die Teilnehmerzahl fehlt
 export function getPlacementParts(state) {
   if (!hasPlacement(state)) return null;
   const rank = normalizePlacementNumber(state.placement);
   const total = normalizePlacementNumber(state.participants);
-  return { rank: `${rank}.`, of: total !== '' ? ` / ${total}` : '', rankNumber: rank };
+  return { rank: String(rank), of: total !== '' ? ` / ${total}` : '', rankNumber: rank };
 }
 
 // "Platz 3 von 24" bzw. "Platz 3"

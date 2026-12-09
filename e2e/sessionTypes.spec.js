@@ -90,7 +90,7 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await expect(page.locator('#logbookList > button')).toHaveCount(3);
   const ceremony = page.locator('#logbookList > button', { hasText: 'Landescup KK' });
   await expect(ceremony).toContainText('Siegerehrung');
-  await expect(ceremony).toContainText('2. / 31');
+  await expect(ceremony).toContainText('2 / 31');
   await page.click('#btnToggleFilters');
   await page.selectOption('#filterType', 'course');
   await expect(page.locator('#logbookList > button')).toHaveCount(1);
