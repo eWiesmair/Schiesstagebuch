@@ -1,5 +1,5 @@
     <!-- =================================================================== -->
-    <!-- ANSICHT: EINSTELLUNGEN (intern „backup“: Funktionen, JSON-Backup/Import, Stammdaten teilen, Cloud-Abgleich, Datenbanken, Bereinigung) -->
+    <!-- ANSICHT: EINSTELLUNGEN (intern „backup“: Funktionen, Daten (JSON-Backup/Import, Stammdaten teilen), Cloud-Abgleich, Datenbanken, Bereinigung) -->
     <!-- =================================================================== -->
     <main id="viewBackup" class="hidden space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
@@ -28,90 +28,102 @@
           </div>
         </section>
 
-        <!-- JSON-Backup & Import -->
-        <section id="backupJson" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
+        <!-- Daten: Unterbereiche JSON-Backup & Import und Stammdaten teilen (wie „Datenbanken“ mit Lokal/Cloud) -->
+        <section id="backupData" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
           <h2>
-            <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupJsonBody">
+            <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupDataBody">
               <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-              <span class="min-w-0 flex-1 truncate">JSON-Backup & Import</span>
+              <span class="min-w-0 flex-1 truncate">Daten</span>
               <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
             </button>
           </h2>
-          <div id="backupJsonBody" class="master-body hidden space-y-3.5">
-            <p class="text-[11px] text-slate-400">Sichere dein Tagebuch regelmäßig oder übertrage es zwischen Smartphone und PC.</p>
-            <!-- Nach dem Speichern -->
-            <label class="flex items-center justify-between gap-3 cursor-pointer select-none p-3 rounded-xl bg-tactical-950 border border-white/10">
-              <div>
-                <div class="text-sm font-semibold text-slate-100">Nach dem Speichern Backup & PNG anbieten</div>
-                <div class="text-[11px] text-slate-400">Zeigt nach „Aktivität speichern“ Knöpfe zum Sichern (Teilen-Menü: iCloud, Google Drive, Mail …) und zum Erstellen des PNG</div>
-              </div>
-              <div class="relative shrink-0">
-                  <input id="toggleAfterSaveOffer" type="checkbox" class="sr-only peer" />
-                  <div class="w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></div>
-                  <div class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></div>
-                </div>
-            </label>
-
-            <!-- JSON Export / Import -->
-            <div class="space-y-2">
-              <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Vollständiges Tagebuch (JSON)</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <button id="btnExportJson" type="button" class="py-2.5 px-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                  <span>JSON-Backup speichern</span>
+          <div id="backupDataBody" class="master-body hidden space-y-3">
+            <!-- JSON-Backup & Import -->
+            <section id="backupJson" class="rounded-xl bg-tactical-950 border border-white/10 p-3 space-y-3">
+              <h3>
+                <button type="button" class="master-toggle w-full flex items-center gap-2 py-0.5 text-left text-sm font-bold text-slate-100 hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupJsonBody">
+                  <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  <span class="min-w-0 flex-1 truncate">JSON-Backup & Import</span>
+                  <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
                 </button>
-
-                <label class="py-2.5 px-3.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition active:scale-95">
-                  <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                  <span>JSON importieren</span>
-                  <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+              </h3>
+              <div id="backupJsonBody" class="master-body hidden space-y-3.5">
+                <p class="text-[11px] text-slate-400">Sichere dein Tagebuch regelmäßig oder übertrage es zwischen Smartphone und PC.</p>
+                <!-- Nach dem Speichern -->
+                <label class="flex items-center justify-between gap-3 cursor-pointer select-none p-3 rounded-xl bg-tactical-900 border border-white/10">
+                  <div>
+                    <div class="text-sm font-semibold text-slate-100">Nach dem Speichern Backup & PNG anbieten</div>
+                    <div class="text-[11px] text-slate-400">Zeigt nach „Aktivität speichern“ Knöpfe zum Sichern (Teilen-Menü: iCloud, Google Drive, Mail …) und zum Erstellen des PNG</div>
+                  </div>
+                  <div class="relative shrink-0">
+                      <input id="toggleAfterSaveOffer" type="checkbox" class="sr-only peer" />
+                      <div class="w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></div>
+                      <div class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></div>
+                    </div>
                 </label>
+
+                <!-- JSON Export / Import -->
+                <div class="space-y-2">
+                  <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Vollständiges Tagebuch (JSON)</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button id="btnExportJson" type="button" class="py-2.5 px-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      <span>JSON-Backup speichern</span>
+                    </button>
+
+                    <label class="py-2.5 px-3.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition active:scale-95">
+                      <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      <span>JSON importieren</span>
+                      <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+                    </label>
+                  </div>
+                  <p class="text-[11px] text-slate-400">Der Import führt zusammen: neue Einträge werden ergänzt, vorhandene nur durch neuere Stände ersetzt – nichts wird gelöscht. Vorher siehst du eine Vorschau.</p>
+                </div>
+
               </div>
-              <p class="text-[11px] text-slate-400">Der Import führt zusammen: neue Einträge werden ergänzt, vorhandene nur durch neuere Stände ersetzt – nichts wird gelöscht. Vorher siehst du eine Vorschau.</p>
-            </div>
+            </section>
 
-          </div>
-        </section>
-
-        <!-- Stammdaten teilen: nur allgemeine Stammdaten exportieren/importieren -->
-        <section id="backupShare" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
-          <h2>
-            <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupShareBody">
-              <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-              <span class="min-w-0 flex-1 truncate">Stammdaten teilen</span>
-              <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-            </button>
-          </h2>
-          <div id="backupShareBody" class="master-body hidden space-y-3">
-            <p class="text-[11px] text-slate-400">Exportiert nur allgemeine Stammdaten – ohne Trainings, Waffen, Schützendaten und Behördenkontakte. So pflegt einer die Daten (z. B. für den Verein) und alle anderen importieren die Datei. Beim Import werden neue Datensätze ergänzt und bereits übernommene (gleicher Name) auf den Stand der Datei gebracht.</p>
-            <fieldset class="grid grid-cols-2 gap-2">
-              <legend class="sr-only">Was teilen?</legend>
-              <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-950 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none"><input type="checkbox" name="shareCategory" value="ranges" checked class="w-4 h-4 accent-gold-500 shrink-0" /><span class="flex-1">Schießstände</span><span id="shareCountRanges" class="text-xs text-slate-400">0</span></label>
-              <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-950 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none"><input type="checkbox" name="shareCategory" value="ammo" checked class="w-4 h-4 accent-gold-500 shrink-0" /><span class="flex-1">Munition</span><span id="shareCountAmmo" class="text-xs text-slate-400">0</span></label>
-              <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-950 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none"><input type="checkbox" name="shareCategory" value="profiles" class="w-4 h-4 accent-gold-500 shrink-0" /><span class="flex-1">Wertungsmodi</span><span id="shareCountProfiles" class="text-xs text-slate-400">0</span></label>
-              <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-950 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none"><input type="checkbox" name="shareCategory" value="clubs" class="w-4 h-4 accent-gold-500 shrink-0" /><span class="flex-1">Vereine</span><span id="shareCountClubs" class="text-xs text-slate-400">0</span></label>
-            </fieldset>
-            <p class="text-[11px] text-slate-500 -mt-1">Vereine ohne Mitglieds- und Lizenznummer.</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button id="btnExportShared" type="button" class="py-2.5 px-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>
-                </svg>
-                <span>Auswahl exportieren</span>
-              </button>
-              <label class="py-2.5 px-3.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition active:scale-95">
-                <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                <span>Stammdaten importieren</span>
-                <input id="inputImportShared" type="file" accept=".json,application/json" class="hidden" />
-              </label>
-            </div>
-            <p class="text-[11px] text-slate-400">Am Handy öffnet „Auswahl exportieren“ das Teilen-Menü (WhatsApp, Mail …). Eigene Änderungen an übernommenen Datensätzen werden beim nächsten Import überschrieben; Trainings bleiben verknüpft.</p>
+            <!-- Stammdaten teilen: nur allgemeine Stammdaten exportieren/importieren -->
+            <section id="backupShare" class="rounded-xl bg-tactical-950 border border-white/10 p-3 space-y-3">
+              <h3>
+                <button type="button" class="master-toggle w-full flex items-center gap-2 py-0.5 text-left text-sm font-bold text-slate-100 hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupShareBody">
+                  <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  <span class="min-w-0 flex-1 truncate">Stammdaten teilen</span>
+                  <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                </button>
+              </h3>
+              <div id="backupShareBody" class="master-body hidden space-y-3">
+                <p class="text-[11px] text-slate-400">Exportiert nur allgemeine Stammdaten – ohne Trainings, Waffen, Schützendaten und Behördenkontakte. So pflegt einer die Daten (z. B. für den Verein) und alle anderen importieren die Datei. Beim Import werden neue Datensätze ergänzt und bereits übernommene (gleicher Name) auf den Stand der Datei gebracht.</p>
+                <fieldset class="grid grid-cols-2 gap-2">
+                  <legend class="sr-only">Was teilen?</legend>
+                  <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-900 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none"><input type="checkbox" name="shareCategory" value="ranges" checked class="w-4 h-4 accent-gold-500 shrink-0" /><span class="flex-1">Schießstände</span><span id="shareCountRanges" class="text-xs text-slate-400">0</span></label>
+                  <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-900 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none"><input type="checkbox" name="shareCategory" value="ammo" checked class="w-4 h-4 accent-gold-500 shrink-0" /><span class="flex-1">Munition</span><span id="shareCountAmmo" class="text-xs text-slate-400">0</span></label>
+                  <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-900 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none"><input type="checkbox" name="shareCategory" value="profiles" class="w-4 h-4 accent-gold-500 shrink-0" /><span class="flex-1">Wertungsmodi</span><span id="shareCountProfiles" class="text-xs text-slate-400">0</span></label>
+                  <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-900 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none"><input type="checkbox" name="shareCategory" value="clubs" class="w-4 h-4 accent-gold-500 shrink-0" /><span class="flex-1">Vereine</span><span id="shareCountClubs" class="text-xs text-slate-400">0</span></label>
+                </fieldset>
+                <p class="text-[11px] text-slate-500 -mt-1">Vereine ohne Mitglieds- und Lizenznummer.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button id="btnExportShared" type="button" class="py-2.5 px-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>
+                    </svg>
+                    <span>Auswahl exportieren</span>
+                  </button>
+                  <label class="py-2.5 px-3.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition active:scale-95">
+                    <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Stammdaten importieren</span>
+                    <input id="inputImportShared" type="file" accept=".json,application/json" class="hidden" />
+                  </label>
+                </div>
+                <p class="text-[11px] text-slate-400">Am Handy öffnet „Auswahl exportieren“ das Teilen-Menü (WhatsApp, Mail …). Eigene Änderungen an übernommenen Datensätzen werden beim nächsten Import überschrieben; Trainings bleiben verknüpft.</p>
+              </div>
+            </section>
           </div>
         </section>
 

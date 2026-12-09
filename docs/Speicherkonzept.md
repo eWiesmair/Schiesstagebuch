@@ -111,7 +111,7 @@ z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 - **Prüfung der Daten:** Datum, Zahlen, Texte und Symbole werden validiert (schützt auch vor manipulierten Dateien).
 - Damit funktioniert der Weg *Handy → Backup teilen → PC → Import* ohne Datenverlust in beide Richtungen.
 
-**Stammdaten teilen** (Einstellungen → „Stammdaten teilen“): eigene Datei (`kind: "stammdaten"`,
+**Stammdaten teilen** (Einstellungen → „Daten“ → „Stammdaten teilen“): eigene Datei (`kind: "stammdaten"`,
 `SchiessTagebuch_Stammdaten_<Datum>.json`) nur mit den gewählten Listen (Schießstände, Munition, Wertungsmodi,
 Vereine ohne Mitglieds-/Lizenznummer) – keine Trainings, Waffen, Schützendaten oder Behördenkontakte. Hier gilt
 die Datei als maßgeblich: gleiche ID, sonst gleicher Name → Felder aus der Datei, eigene ID und eigene

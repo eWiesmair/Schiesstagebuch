@@ -1,4 +1,4 @@
-// Einstellungen-Ansicht (intern „backup“): JSON-Backup, Import, Stammdaten teilen.
+// Einstellungen-Ansicht (intern „backup“): Daten (JSON-Backup, Import, Stammdaten teilen).
 import { sanitizeAmmoList } from '../core/ammo.js';
 import { mergeAuthorityLog } from '../core/authority.js';
 import { dbPutSessions, dbSetMeta } from '../core/db.js';
@@ -43,9 +43,10 @@ export function renderBackupView() {
   renderAboutCard();
 
   const reminder = getBackupReminder(store.lastBackupAt, store.sessions);
-  setSectionSummary('backupJson',
-    reminder.due ? 'Backup fällig' : (store.lastBackupAt ? `Zuletzt ${formatDateTime(store.lastBackupAt).slice(0, 10)}` : ''),
-    reminder.due ? 'warn' : '');
+  const backupSummary = reminder.due ? 'Backup fällig' : (store.lastBackupAt ? `Zuletzt ${formatDateTime(store.lastBackupAt).slice(0, 10)}` : '');
+  // Überpunkt „Daten“ zeigt den Backup-Stand, damit „Backup fällig“ auch zugeklappt auffällt
+  setSectionSummary('backupData', backupSummary, reminder.due ? 'warn' : '');
+  setSectionSummary('backupJson', backupSummary, reminder.due ? 'warn' : '');
   setSectionSummary('backupDb', `${store.sessions.length} Einträge`);
   renderShareSelection();
   renderTrashSection();
