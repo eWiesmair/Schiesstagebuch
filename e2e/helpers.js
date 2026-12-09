@@ -52,3 +52,13 @@ export async function expectPngDownload(page, trigger, namePattern = /\.png$/) {
   expect(bytes.length).toBeGreaterThan(10_000);
   return download;
 }
+
+// Einstellungen → Funktionen: MantisX freischalten (Standard: aus) und zurück zur Startseite
+export async function enableMantis(page) {
+  await page.click('#homeTileBackup');
+  await visible(page, 'viewBackup');
+  await page.click('#backupFeatures .master-toggle');
+  await page.locator('#toggleMantis').check({ force: true });
+  await expect(page.locator('#toggleMantis')).toBeChecked();
+  await goHome(page);
+}

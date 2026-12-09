@@ -1,6 +1,6 @@
 // Setup: Art (Training, Bewerb, DryFire, Weiterbildung, Siegerehrung) mit ihren Feldern, Runden × Schuss und Höchstwert.
 import {
-  MAX_RING_MAX, MIN_RING_MAX, SESSION_TYPE_IDS, SESSION_TYPES
+  MAX_RING_MAX, MIN_RING_MAX, SESSION_TYPE_PICKER_ORDER, SESSION_TYPES
 } from '../core/constants.js';
 import { awardResultUnit, COMPETITION_REPORT_MAX, normalizeAwardResult, normalizePlacementNumber } from '../core/competition.js';
 import { createSensorRun, isEmptySensorRun } from '../core/sensor.js';
@@ -94,23 +94,23 @@ export function setWithFormat(on) {
   }
 }
 
-// Buttons der Arten (einmalig aus SESSION_TYPES)
+// Auswahlpunkte der Arten (einmalig, Reihenfolge SESSION_TYPE_PICKER_ORDER; 3 Spalten, spaltenweise)
 function ensureSessionTypeButtons() {
   const wrap = byId('sessionTypeButtons');
   if (wrap.childElementCount) return;
-  SESSION_TYPE_IDS.forEach((id, i) => {
-    const t = SESSION_TYPES[id];
+  wrap.setAttribute('role', 'radiogroup');
+  SESSION_TYPE_PICKER_ORDER.forEach(id => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.sessionType = id;
-    btn.dataset.span = String(i === SESSION_TYPE_IDS.length - 1 && SESSION_TYPE_IDS.length % 2 === 1);
-    const title = document.createElement('div');
-    title.className = 'text-sm font-bold';
-    title.textContent = t.label;
-    const hint = document.createElement('div');
-    hint.className = 'text-[11px] text-slate-400 mt-0.5';
-    hint.textContent = t.hint;
-    btn.append(title, hint);
+    btn.setAttribute('role', 'radio');
+    const dot = document.createElement('span');
+    dot.className = 'session-type-dot w-3.5 h-3.5 rounded-full border-2 shrink-0 flex items-center justify-center';
+    dot.appendChild(document.createElement('span'));
+    const label = document.createElement('span');
+    label.className = 'min-w-0 truncate'; // nur auf sehr schmalen Displays gekürzt
+    label.textContent = SESSION_TYPES[id].label;
+    btn.append(dot, label);
     btn.addEventListener('click', () => setSessionType(id));
     wrap.appendChild(btn);
   });
@@ -258,40 +258,75 @@ export function renderDisciplineUI() {
   const plates = isPlates(st);
 
   ensureSessionTypeButtons();
-  document.querySelectorAll('.session-type-btn, #sessionTypeButtons > button').forEach(btn => {
+  document.querySelectorAll('#sessionTypeButtons > button').forEach(btn => {
     const active = btn.dataset.sessionType === type;
-    btn.setAttribute('aria-pressed', String(active));
+    btn.setAttribute('aria-checked', String(active));
     btn.className = [
-      'session-type-btn p-3 rounded-xl border text-left transition active:scale-95 touch-manipulation',
-      btn.dataset.span === 'true' ? 'col-span-2' : '',
-      active ? 'bg-gold-500/15 border-gold-400 text-white' : 'bg-tactical-950/70 border-white/10 text-slate-300 hover:bg-tactical-800'
+      'session-type-btn min-w-0 flex items-center gap-1.5 px-1 py-2 rounded-xl text-left text-xs max-[359px]:text-[11px] max-[359px]:gap-1 sm:text-sm font-semibold whitespace-nowrap transition active:scale-95 touch-manipulation',
+      active ? 'bg-gold-500/15 text-white' : 'text-slate-400 hover:bg-tactical-800'
     ].join(' ');
+    btn.firstElementChild.classList.toggle('border-gold-400', active);
+    btn.firstElementChild.classList.toggle('border-slate-500', !active);
+    btn.firstElementChild.firstElementChild.className = active ? 'w-2 h-2 rounded-full bg-gold-400' : 'hidden';
   });
 
-  // Felder je Art: Name/Titel, Platz, Gesamtergebnis, Bericht/Notiz
+  // Feste Reihenfolge für alle Arten: Allgemein → Waffe → Wertung → Ergebnis → MantisX → Notiz
   const cfg = getSessionTypeConfig(st);
+  // Allgemein: Name/Titel; Notiz bzw. Bewerbsbericht als letzte Karte
   byId('competitionFields').classList.toggle('hidden', !cfg.named);
+  byId('notesCard').classList.toggle('hidden', !cfg.named);
   if (cfg.named) {
     byId('competitionNameLabel').textContent = cfg.nameLabel;
     byId('inputCompetitionName').placeholder = cfg.namePlaceholder;
-    byId('competitionReportLabel').textContent = cfg.notesLabel;
+    byId('competitionReportLabel').textContent = cfg.notesTitle;
     byId('inputCompetitionReport').placeholder = cfg.notesPlaceholder;
   }
+
+  // Waffe & Munition: Munition nur mit Schussdaten (Training/Bewerb, auch ohne Ablauf)
+  byId('weaponCard').classList.toggle('hidden', !cfg.weapon);
+  byId('ammoBlock').classList.toggle('hidden', !cfg.live);
+  byId('weaponCardTitle').textContent = cfg.live ? 'Waffe & Munition' : 'Waffe';
+
+  // Wertung: Wertungsmodus bei Training, Bewerb und Siegerehrung (Punkte oder Hit Factor);
+  // Distanz und Ablauf nur Training/Bewerb; am Ende die Schusszahl von Hand (Weiterbildung,
+  // Siegerehrung, ohne Ablauf) – Weiterbildung: Karte „Schuss“ nur mit der Schusszahl. DryFire: keine Karte
+  const withProfile = cfg.live || cfg.result;
+  byId('scoringCard').classList.toggle('hidden', !withProfile && !cfg.shotCount);
+  byId('scoringCardTitle').textContent = withProfile ? 'Wertung' : 'Schuss';
+  byId('scoringProfileWrap').classList.toggle('hidden', !withProfile);
+  byId('scoringMasterBtn').classList.toggle('hidden', !withProfile);
+  byId('formatBlock').classList.toggle('hidden', !cfg.live);
+  byId('inputWithFormat').checked = !cfg.noFormat;
+  byId('formatDetails').classList.toggle('hidden', Boolean(cfg.noFormat));
+  byId('formatSummary').classList.toggle('hidden', Boolean(cfg.noFormat));
+  byId('shotCountWrap').classList.toggle('hidden', !cfg.shotCount);
+  const shotHint = cfg.noFormat
+    ? 'Ohne Ablauf keine Treffererfassung – im Nachweis erscheinen weder Ablauf noch Ergebnis.'
+    : (cfg.counted ? '' : 'Gesamtzahl des Cups – nur zur Info, zählt nicht in die Schuss-Summen (die Runden sind als Bewerbe erfasst).');
+  byId('shotCountHint').textContent = shotHint;
+  byId('shotCountHint').classList.toggle('hidden', !shotHint);
+  byId('inputShotCount').placeholder = cfg.noFormat ? 'z. B. 50' : 'z. B. 120';
+  setInputValue('inputShotCount', st.shotCount === '' || st.shotCount === undefined ? '' : st.shotCount);
+
+  // Ergebnis: Platz (Bewerb, Siegerehrung), Gesamtergebnis (Siegerehrung, Bewerb ohne Ablauf),
+  // Hit Factor von Hand (IPSC-Bewerb mit Ablauf)
+  const manualHitFactor = type === 'competition' && isIpsc && cfg.shooting;
+  byId('resultCard').classList.toggle('hidden', !cfg.placement && !cfg.result && !manualHitFactor);
   byId('placementFields').classList.toggle('hidden', !cfg.placement);
   byId('awardResultWrap').classList.toggle('hidden', !cfg.result);
-  // Schusszahl von Hand: Weiterbildung und Siegerehrung hier, ohne Ablauf beim Ablauf (Karte Wertung)
-  byId('shotCountWrap').classList.toggle('hidden', !cfg.shotCount || Boolean(cfg.noFormat));
-  byId('shotCountHint').classList.toggle('hidden', cfg.counted); // Siegerehrung: zählt nicht in die Summen
-  const shotCount = st.shotCount === '' || st.shotCount === undefined ? '' : st.shotCount;
-  setInputValue('inputShotCount', shotCount);
-  setInputValue('inputFormatShotCount', shotCount);
   byId('awardResultLabel').textContent = isIpsc ? 'Hit Factor (Gesamtwertung)' : `Gesamt${awardResultUnit(st).toLowerCase()}`;
   byId('inputAwardResult').placeholder = isIpsc ? 'z. B. 5,1234' : 'z. B. 1124';
-  // Höchstwert der Gesamtwertung nur bei Ringen/Punkten; Hit Factor von Hand nur beim IPSC-Bewerb
+  // Höchstwert der Gesamtwertung nur bei Ringen/Punkten
   byId('awardMaxField').classList.toggle('hidden', isIpsc);
   byId('awardResultField').classList.toggle('col-span-2', isIpsc);
   byId('awardMaxLabel').textContent = `von max. ${awardResultUnit(st)} (optional)`;
-  byId('manualHitFactorWrap').classList.toggle('hidden', !(type === 'competition' && isIpsc && cfg.shooting));
+  byId('manualHitFactorWrap').classList.toggle('hidden', !manualHitFactor);
+
+  // MantisX (Training, DryFire): nur wenn in den Einstellungen freigeschaltet oder schon Daten erfasst
+  const withSensor = cfg.sensor && (store.mantisEnabled || Boolean(st.sensor));
+  byId('sensorBlock').classList.toggle('hidden', !withSensor);
+  if (withSensor) renderSensorUI();
+
   // Bewerb ohne Ablauf: Grafik ohne Treffer, der Bericht steht darin wie eine Notiz
   byId('competitionReportHint').textContent = type === 'competition' && cfg.shooting
     ? 'Nicht in der Standard-Grafik – eigener Export „Bewerbsbericht“ (PNG im gleichen Design).'
@@ -305,26 +340,6 @@ export function renderDisciplineUI() {
   setInputValue('inputManualHitFactor', decimal(st.manualHitFactor));
   setInputValue('inputCompetitionReport', st.competitionReport || '');
   updateReportCounter();
-
-  // Ohne Schussdaten: keine Munition, kein Ablauf/keine Distanz (Weiterbildung: Schusszahl von Hand);
-  // Wertungsmodus nur bei der Siegerehrung (Punkte oder Hit Factor).
-  // Training/Bewerb ohne Ablauf: Munition, Wertungsmodus und Distanz bleiben, Schusszahl von Hand
-  byId('weaponCard').classList.toggle('hidden', !cfg.weapon);
-  byId('ammoBlock').classList.toggle('hidden', !cfg.live);
-  byId('weaponCardTitle').textContent = cfg.live ? 'Waffe & Munition' : 'Waffe';
-  // DryFire: Karte Wertung nur mit der Auswahl „Ohne Wertung“ / „MantisX“ und den Durchgängen;
-  // Training: Wertungsmodus, Distanz, Ablauf und darunter das Häkchen „MantisX-Daten“
-  const dryfire = type === 'dryfire';
-  byId('scoringCard').classList.toggle('hidden', !cfg.live && !cfg.result && !cfg.sensor);
-  byId('scoringProfileWrap').classList.toggle('hidden', dryfire);
-  byId('scoringMasterBtn').classList.toggle('hidden', dryfire);
-  byId('sensorBlock').classList.toggle('hidden', !cfg.sensor);
-  if (cfg.sensor) renderSensorUI();
-  byId('formatBlock').classList.toggle('hidden', !cfg.live);
-  byId('inputWithFormat').checked = !cfg.noFormat;
-  byId('formatDetails').classList.toggle('hidden', Boolean(cfg.noFormat));
-  byId('formatSummary').classList.toggle('hidden', Boolean(cfg.noFormat));
-  byId('formatShotCountWrap').classList.toggle('hidden', !cfg.noFormat);
 
   const slots = getTargetPlan(st).reduce((acc, row) => acc + row.slots, 0);
   byId('formatSummary').textContent = `${describeFormatLong(st)} = ${slots} ${isIpsc ? 'Treffer' : (plates ? 'Scheiben' : 'Schuss')}`;
@@ -360,5 +375,7 @@ export function pickDiscipline(source) {
     'scoringProfileId', 'scoringMode', 'ipscFactor', 'targetType', 'targetFace', 'sortRoundHitsDesc', 'showXCount',
     'distance', 'withFormat', 'sensor', 'roundsCount', 'shotsPerRound', 'ringMax', 'paperTargets', 'hitsPerPaper', 'steelTargets', 'rangeId', 'location'
   ];
-  return Object.fromEntries(keys.map(k => [k, source[k]]));
+  const picked = Object.fromEntries(keys.map(k => [k, source[k]]));
+  if (!store.mantisEnabled) picked.sensor = ''; // MantisX in den Einstellungen aus: nicht in neue Aktivitäten übernehmen
+  return picked;
 }
