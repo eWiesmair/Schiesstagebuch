@@ -117,46 +117,23 @@ wachsendem Abstand; Anzeige im Status.
   ein JSON-Backup angeboten.
 - Anderes Projekt/Konto als zuletzt auf diesem Gerät → ausdrückliche Rückfrage (sonst Vermischung).
 
-## 8. Sicherheitsregeln (Entwurf, Test mit Emulator in Stufe A)
+## 8. Sicherheitsregeln ✅
 
-Die App zeigt die Regeln nach der ersten Anmeldung **mit der eigenen Benutzer-ID** an („Kopieren“) und prüft,
-ob sie veröffentlicht sind. Die feste Benutzer-ID sperrt das Projekt für alle anderen – auch falls jemand die
-(nicht geheime) Konfiguration kennt und sich selbst ein Konto anlegen könnte.
+Die App zeigt die Regeln nach der ersten Anmeldung **mit der eigenen Benutzer-ID** an („Regeln kopieren“) und
+prüft, ob sie wirken (`probeRules`: eigener Schlüsselbund lesbar, fremder Bereich gesperrt, ungültiger Datensatz
+abgelehnt → sonst „fehlen“ bzw. „zu offen“). Die feste Benutzer-ID sperrt das Projekt für alle anderen – auch falls
+jemand die (nicht geheime) Konfiguration kennt und sich selbst ein Konto anlegen könnte.
 
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    function isOwner(uid) {
-      return request.auth != null && request.auth.uid == uid && uid == 'EIGENE_BENUTZER_ID';
-    }
-    function validRecord(key) {
-      let d = request.resource.data;
-      return d.keys().hasOnly(['kind', 'id', 'updatedAt', 'deletedAt', 'serverTime', 'schemaVersion', 'deviceId', 'enc'])
-        && key == d.kind + ':' + d.id
-        && d.serverTime == request.time
-        && d.updatedAt is timestamp && d.updatedAt <= request.time + duration.value(5, 'm')
-        && d.schemaVersion is int
-        && d.enc is string && d.enc.size() < 700000;
-    }
-    match /users/{uid}/meta/{doc} {
-      allow read, write: if isOwner(uid);
-    }
-    match /users/{uid}/records/{key} {
-      allow read: if isOwner(uid);
-      allow create: if isOwner(uid) && validRecord(key);
-      allow update: if isOwner(uid) && validRecord(key)
-        && request.resource.data.updatedAt > resource.data.updatedAt
-        && request.resource.data.schemaVersion >= resource.data.schemaVersion;
-      allow delete: if isOwner(uid);
-    }
-  }
-}
-```
+- Quelle: `src/js/core/cloudRules.js` (`RULES_TEMPLATE`, `buildRules(uid)`), Kennung `schiesstagebuch-regeln v1`.
+- `users/{uid}/meta/keyring`: nur Besitzer; Felder genau `v, alg, iterations, salt, iv, wrapped, updatedAt`.
+- `users/{uid}/records/{kind:id}`: nur Besitzer; Felder genau `kind, id, updatedAt, deletedAt, serverTime,
+  schemaVersion, deviceId, enc`; Dokument-ID = `kind:id`, `serverTime == request.time`, `updatedAt` ≤ jetzt + 5 min,
+  `enc` < 700.000 Zeichen; Änderung nur mit neuerem `updatedAt` und nicht kleinerer `schemaVersion`.
+- Tests: `tests-firebase/rules.test.js` gegen den Firestore-Emulator (`npm run test:firebase`, auch in der CI).
 
 ## 9. Oberfläche
 
-- **Backup → neuer Abschnitt „Cloud-Abgleich (Firebase)“**, geführt in Schritten:
+- **Backup → Abschnitt „Cloud-Abgleich (Firebase)“** (`ui/cloud.js`; Schritte 1–4 ✅), geführt in Schritten:
   1. Konfiguration einfügen (Schnipsel aus der Konsole oder Geräte-Code vom ersten Gerät) – sofortige Prüfung.
   2. Anmelden (E-Mail + Anmelde-Passwort).
   3. Regeln: anzeigen + kopieren + „Prüfen“ (bis sie wirken).
@@ -178,16 +155,16 @@ service cloud.firestore {
   betreibt nichts und hat keinen Zugriff → keine Datenschutzerklärung für einen Dienst nötig.
 - **Grenzen:** nur GitHub-Seite/installierte App; einmalige Einrichtung in der Firebase-Konsole; Sync-Passwort
   nicht wiederherstellbar; kein Live-Abgleich (Änderungen erscheinen beim nächsten Auslöser).
-- **Größe:** Gemessen (firebase 13.4.0, `app` + `auth` + `firestore/lite`, esbuild minifiziert): **≈ 263 KB**
-  (gzip ≈ 70 KB) → `Schiesstagebuch.html` wächst von ≈ 836 KB auf ≈ 1,1 MB. Lädt nur beim Öffnen; offline aus dem Cache.
+- **Größe:** firebase 13.4.0 (`app` + `auth` + `firestore/lite`), beim Bauen minifiziert eingebettet
+  (`scripts/build.mjs`, nur `cloud/firebase.js`): `Schiesstagebuch.html` wächst von ≈ 836 KB auf ≈ 1,1 MB. Lädt nur beim Öffnen; offline aus dem Cache.
 
 ## 11. Umsetzung
 
 | Stufe | Inhalt | Stand |
 |---|---|---|
 | 1 | Änderungsprotokoll (Journal) mit Grabsteinen, Geräte-ID; Papierkorb (PR #71) | ✅ |
-| Vorarbeit | `core/crypto.js` (Schlüsselbund, Ver-/Entschlüsseln, Passwort ändern), `core/firebaseConfig.js` (Schnipsel lesen, prüfen, Geräte-Code), Journal: Abgleich-Status (`listPendingChanges`, `markSynced`, `applyRemoteEntry`); Einrichtungsanleitung | ✅ (dieser Stand) |
-| A | Firebase einbinden (npm, Build), Anmeldung, Schlüsselbund in Firestore, Regeln als Datei + Emulator-Tests in der CI, Abschnitt „Cloud-Abgleich“ Schritte 1–4 | offen |
+| Vorarbeit | `core/crypto.js` (Schlüsselbund, Ver-/Entschlüsseln, Passwort ändern), `core/firebaseConfig.js` (Schnipsel lesen, prüfen, Geräte-Code), Journal: Abgleich-Status (`listPendingChanges`, `markSynced`, `applyRemoteEntry`); Einrichtungsanleitung | ✅ (PR #72) |
+| A | Firebase einbinden (npm, Build), Anmeldung, Schlüsselbund in Firestore, Regeln als Datei + Emulator-Tests in der CI, Abschnitt „Cloud-Abgleich“ Schritte 1–4 (inkl. Abmelden, Projekt entfernen, zweites Gerät per Sync-Passwort) | ✅ (dieser Stand) |
 | B | Abgleich: `core/cloudSync.js` (reine Logik: Hochladen, Einspielen, Konflikte, Namensgleichheit, Löschung → Papierkorb), `ui/cloudSync.js`, Auslöser, Status-Symbol, Erstabgleich mit Vorschau; E2E gegen den Emulator | offen |
 | C | Weiteres Gerät (Link/QR), Sync-Passwort ändern, Abmelden, Cloud-Daten löschen, Kontowechsel-Schutz, README | offen |
 | D (optional) | Live-Abgleich (volles SDK) | offen |

@@ -1,0 +1,256 @@
+// Cloud-Abgleich (eigenes Firebase-Projekt): Einrichtung in der Backup-Ansicht.
+// Schritte: Konfiguration → Anmelden → Sicherheitsregeln → Sync-Passwort → eingerichtet.
+// Siehe docs/Firebase-Sync-Konzept.md und docs/Firebase-Einrichtung.md.
+import { buildRules } from '../core/cloudRules.js';
+import {
+  CLOUD_CONFIG_META_KEY, CLOUD_KEY_META_KEY, classifyProbeError, describeCloudError, describeCloudStep,
+  describeRulesStatus, getCloudStep, isKnownCloudError
+} from '../core/cloudSetup.js';
+import { CryptoError, createKeyring, unlockKeyring, validatePassphrase } from '../core/crypto.js';
+import { dbDeleteMeta, dbGetMeta, dbSetMeta } from '../core/db.js';
+import { parseFirebaseConfig, sanitizeFirebaseConfig } from '../core/firebaseConfig.js';
+import {
+  cloudSignIn, cloudSignOut, connectCloud, createKeyringIfMissing, disconnectCloud, getCloudUser, probeRules, readKeyring
+} from '../cloud/firebase.js';
+import { copyText } from './about.js';
+import { setSectionSummary } from './collapsible.js';
+import { openConfirm, showToast } from './dialogs.js';
+import { byId } from './dom.js';
+
+const SECTION = 'backupCloud';
+const STEP_PANELS = { config: 'cloudStepConfig', login: 'cloudStepLogin', rules: 'cloudStepRules', create: 'cloudStepCreate', unlock: 'cloudStepUnlock', ready: 'cloudStepReady' };
+
+const cloud = {
+  config: null,     // Konfiguration des eigenen Projekts
+  user: null,       // { uid, email } angemeldeter Benutzer
+  localKey: null,   // { projectId, uid, email, key, rulesOkAt } entsperrter Datenschlüssel dieses Geräts
+  rules: 'unknown', // Ergebnis der Regelprüfung
+  keyring: false,   // Schlüsselbund in der Cloud vorhanden?
+  busy: false,
+  error: '',
+  connecting: null  // laufende Verbindung (Promise)
+};
+
+const isFileProtocol = () => location.protocol === 'file:';
+
+export function currentCloudStep() {
+  return getCloudStep({ fileProtocol: isFileProtocol(), ...cloud });
+}
+
+// Beim Start: gespeicherte Einrichtung laden und im Hintergrund verbinden (blockiert den Start nicht)
+export async function initCloud() {
+  cloud.config = sanitizeFirebaseConfig(await dbGetMeta(CLOUD_CONFIG_META_KEY, null)).config;
+  cloud.localKey = await dbGetMeta(CLOUD_KEY_META_KEY, null);
+  renderCloudSection();
+  if (cloud.config && !isFileProtocol()) {
+    connect().catch(err => console.warn('Cloud-Verbindung fehlgeschlagen:', err));
+  }
+}
+
+async function connect() {
+  if (!cloud.connecting) {
+    cloud.connecting = (async () => {
+      await connectCloud(cloud.config);
+      cloud.user = getCloudUser();
+      // Gerät war mit einem anderen Benutzer/Projekt eingerichtet → Schlüssel verwerfen
+      if (cloud.localKey && (!cloud.user || cloud.localKey.uid !== cloud.user.uid || cloud.localKey.projectId !== cloud.config.projectId)) {
+        await forgetLocalKey();
+      }
+      renderCloudSection();
+      if (cloud.user && currentCloudStep() !== 'ready') await refreshRemoteState();
+    })().finally(() => { cloud.connecting = null; });
+  }
+  return cloud.connecting;
+}
+
+async function forgetLocalKey() {
+  cloud.localKey = null;
+  await dbDeleteMeta(CLOUD_KEY_META_KEY);
+}
+
+// Regeln prüfen und – wenn sie passen – nachsehen, ob es schon einen Schlüsselbund gibt
+async function refreshRemoteState() {
+  cloud.rules = await probeRules(cloud.user.uid, classifyProbeError);
+  if (cloud.rules === 'ok') cloud.keyring = Boolean(await readKeyring(cloud.user.uid));
+  renderCloudSection();
+}
+
+// Aktion ausführen: Knöpfe sperren, Fehler anzeigen
+async function run(action) {
+  if (cloud.busy) return;
+  cloud.busy = true;
+  cloud.error = '';
+  renderCloudSection();
+  try {
+    await action();
+  } catch (err) {
+    if (!(err && err.userMessage) && !isKnownCloudError(err)) console.error('Cloud-Abgleich:', err);
+    cloud.error = (err && err.userMessage) || describeCloudError(err);
+  } finally {
+    cloud.busy = false;
+    renderCloudSection();
+  }
+}
+
+const userError = (message) => Object.assign(new Error(message), { userMessage: message });
+
+export function renderCloudSection() {
+  if (!byId(SECTION)) return;
+  const step = currentCloudStep();
+  const summary = describeCloudStep(step);
+  setSectionSummary(SECTION, summary.text, summary.tone);
+
+  byId('cloudUnavailable').classList.toggle('hidden', step !== 'unavailable');
+  for (const [name, id] of Object.entries(STEP_PANELS)) byId(id).classList.toggle('hidden', step !== name);
+
+  const showStatus = step !== 'unavailable' && Boolean(cloud.config);
+  byId('cloudStatus').classList.toggle('hidden', !showStatus);
+  byId('cloudProjectId').textContent = cloud.config ? cloud.config.projectId : '–';
+  byId('cloudUserRow').classList.toggle('hidden', !cloud.user);
+  byId('cloudUserEmail').textContent = cloud.user ? (cloud.user.email || cloud.user.uid) : '–';
+  byId('btnCloudSignOut').classList.toggle('hidden', !cloud.user);
+
+  if (step === 'rules') {
+    const rulesText = buildRules(cloud.user.uid);
+    if (byId('cloudRulesText').value !== rulesText) byId('cloudRulesText').value = rulesText;
+    byId('cloudRulesStatus').textContent = describeRulesStatus(cloud.rules);
+  }
+
+  const waiting = cloud.busy || Boolean(cloud.connecting);
+  byId('cloudBusy').classList.toggle('hidden', !waiting || step === 'unavailable');
+  for (const id of ['btnCloudConfigSave', 'btnCloudSignIn', 'btnCloudCheckRules', 'btnCloudCreateKey', 'btnCloudUnlock', 'btnCloudSignOut', 'btnCloudRemove']) {
+    byId(id).disabled = cloud.busy;
+  }
+  byId('cloudError').textContent = cloud.error;
+  byId('cloudError').classList.toggle('hidden', !cloud.error);
+}
+
+/* ---------- Aktionen ---------- */
+
+function saveConfig() {
+  return run(async () => {
+    const { config, error } = parseFirebaseConfig(byId('inputCloudConfig').value);
+    if (!config) throw userError(error);
+    await dbSetMeta(CLOUD_CONFIG_META_KEY, config);
+    cloud.config = config;
+    cloud.user = null;
+    cloud.rules = 'unknown';
+    cloud.keyring = false;
+    byId('inputCloudConfig').value = '';
+    await connect();
+  });
+}
+
+function signIn() {
+  return run(async () => {
+    if (cloud.connecting) await cloud.connecting;
+    await connectCloud(cloud.config);
+    cloud.user = await cloudSignIn(byId('inputCloudEmail').value, byId('inputCloudPassword').value);
+    byId('inputCloudPassword').value = '';
+    cloud.rules = 'unknown';
+    await refreshRemoteState();
+  });
+}
+
+function checkRules() {
+  return run(async () => {
+    await refreshRemoteState();
+    if (cloud.rules === 'ok') showToast('Sicherheitsregeln sind aktiv');
+  });
+}
+
+async function storeLocalKey(key) {
+  const localKey = { projectId: cloud.config.projectId, uid: cloud.user.uid, email: cloud.user.email, key, rulesOkAt: new Date().toISOString() };
+  await dbSetMeta(CLOUD_KEY_META_KEY, localKey);
+  cloud.localKey = localKey;
+}
+
+function createSyncKey() {
+  return run(async () => {
+    const pass = byId('inputCloudPass1').value;
+    const weak = validatePassphrase(pass);
+    if (weak) throw userError(weak);
+    if (pass !== byId('inputCloudPass2').value) throw userError('Die beiden Sync-Passwörter stimmen nicht überein.');
+    const { keyring, key } = await createKeyring(pass);
+    const result = await createKeyringIfMissing(cloud.user.uid, keyring);
+    let dataKey = key;
+    if (!result.created) {
+      // Inzwischen auf einem anderen Gerät festgelegt: passt das eingegebene Passwort dazu?
+      cloud.keyring = true;
+      try {
+        dataKey = await unlockKeyring(result.keyring, pass);
+      } catch (err) {
+        if (err instanceof CryptoError && err.code === 'wrong-passphrase') {
+          throw userError('Für dieses Projekt wurde inzwischen auf einem anderen Gerät ein Sync-Passwort festgelegt. Bitte dieses eingeben.');
+        }
+        throw err;
+      }
+    }
+    await storeLocalKey(dataKey);
+    byId('inputCloudPass1').value = '';
+    byId('inputCloudPass2').value = '';
+    showToast('Sync-Passwort festgelegt');
+  });
+}
+
+function unlockSyncKey() {
+  return run(async () => {
+    const keyring = await readKeyring(cloud.user.uid);
+    if (!keyring) {
+      cloud.keyring = false;
+      throw userError('In der Cloud ist kein Sync-Passwort mehr hinterlegt. Bitte neu festlegen.');
+    }
+    const key = await unlockKeyring(keyring, byId('inputCloudPassUnlock').value);
+    await storeLocalKey(key);
+    byId('inputCloudPassUnlock').value = '';
+    showToast('Cloud-Abgleich entsperrt');
+  });
+}
+
+function signOutCloud() {
+  openConfirm(
+    'Abmelden?',
+    'Die Anmeldung und der entsperrte Schlüssel werden von diesem Gerät entfernt. Die Daten in der Cloud und auf diesem Gerät bleiben erhalten.',
+    () => run(async () => {
+      await cloudSignOut();
+      await forgetLocalKey();
+      cloud.user = null;
+      cloud.rules = 'unknown';
+      cloud.keyring = false;
+    }),
+    { okLabel: 'Abmelden' }
+  );
+}
+
+function removeProject() {
+  openConfirm(
+    'Projekt entfernen?',
+    'Die Verbindung zum Firebase-Projekt wird von diesem Gerät entfernt. Die Daten in der Cloud und auf diesem Gerät bleiben erhalten.',
+    () => run(async () => {
+      await cloudSignOut().catch(() => {});
+      await disconnectCloud();
+      await forgetLocalKey();
+      await dbDeleteMeta(CLOUD_CONFIG_META_KEY);
+      Object.assign(cloud, { config: null, user: null, rules: 'unknown', keyring: false });
+    }),
+    { okLabel: 'Entfernen' }
+  );
+}
+
+async function copyRules() {
+  const ok = await copyText(byId('cloudRulesText').value);
+  showToast(ok ? 'Regeln kopiert' : 'Kopieren nicht möglich – bitte markieren und kopieren.');
+}
+
+const onSubmit = (id, handler) => byId(id).addEventListener('submit', (e) => { e.preventDefault(); handler(); });
+
+export function bindCloudEvents() {
+  onSubmit('cloudStepConfig', saveConfig);
+  onSubmit('cloudStepLogin', signIn);
+  onSubmit('cloudStepCreate', createSyncKey);
+  onSubmit('cloudStepUnlock', unlockSyncKey);
+  byId('btnCloudCheckRules').addEventListener('click', checkRules);
+  byId('btnCloudCopyRules').addEventListener('click', copyRules);
+  byId('btnCloudSignOut').addEventListener('click', signOutCloud);
+  byId('btnCloudRemove').addEventListener('click', removeProject);
+}

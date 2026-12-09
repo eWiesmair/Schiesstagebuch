@@ -40,6 +40,28 @@ function buildTailwindCss() {
   }).trim();
 }
 
+// Das Firebase-Modul (inkl. SDK) wird vorab minifiziert eingebunden; der eigene App-Code bleibt lesbar.
+const MINIFIED_MODULES = [r('src', 'js', 'cloud', 'firebase.js')];
+const minifyVendorPlugin = {
+  name: 'minify-vendor',
+  setup(build) {
+    build.onLoad({ filter: /\.js$/ }, async (args) => {
+      if (!MINIFIED_MODULES.includes(path.resolve(args.path))) return undefined;
+      const result = await esbuild.build({
+        entryPoints: [args.path],
+        bundle: true,
+        format: 'esm',
+        target: 'es2020',
+        minify: true,
+        charset: 'utf8',
+        legalComments: 'none',
+        write: false,
+      });
+      return { contents: result.outputFiles[0].text, loader: 'js', resolveDir: path.dirname(args.path) };
+    });
+  },
+};
+
 async function buildJs() {
   const result = await esbuild.build({
     entryPoints: [r('src', 'js', 'main.js')],
@@ -49,6 +71,7 @@ async function buildJs() {
     charset: 'utf8',
     legalComments: 'none',
     write: false,
+    plugins: [minifyVendorPlugin],
   });
   return result.outputFiles[0].text.trim();
 }

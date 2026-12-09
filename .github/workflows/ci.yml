@@ -31,12 +31,26 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Webseite bauen (dist/) und Oberflächentests (Playwright)
         run: npm run test:e2e
+      - name: Java für die Firebase-Emulatoren
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Firebase-Emulatoren zwischenspeichern
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('package-lock.json') }}
+      - name: Cloud-Abgleich gegen Firebase-Emulatoren (Sicherheitsregeln und Oberfläche)
+        run: npm run test:firebase
       - name: Testbericht bei Fehlern hochladen
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: playwright-report/
+          path: |
+            playwright-report/
+            playwright-report-firebase/
           retention-days: 7
       - name: Webseite für GitHub Pages bereitstellen
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

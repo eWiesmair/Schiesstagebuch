@@ -89,10 +89,10 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
   bleibt über Neustarts erhalten, danach ggf. „Zugriff erneut erlauben“), **Papierkorb** (gelöschte Einträge und
   „Tagebuch leeren“ – 30 Tage wiederherstellbar, einzeln endgültig löschen oder Papierkorb leeren). Alle Bereiche
   auf- und zuklappbar (Standard: zu, Kopf zeigt Kurzinfo)
-- **Vorbereitung Cloud-Abgleich** – ein internes Änderungsprotokoll merkt sich jede Änderung (auch Löschungen) an
-  Einträgen und Stammdaten; Verschlüsselung und Konfiguration sind vorbereitet. Geplant: Abgleich über ein
-  **eigenes, kostenloses Firebase-Projekt** je Nutzer, Ende-zu-Ende-verschlüsselt
-  ([Konzept](docs/Firebase-Sync-Konzept.md), [Einrichtung](docs/Firebase-Einrichtung.md))
+- **Cloud-Abgleich (in Arbeit)** – Backup → „Cloud-Abgleich (Firebase)“: **eigenes, kostenloses Firebase-Projekt**
+  verbinden, anmelden, Sicherheitsregeln prüfen, Sync-Passwort festlegen (Ende-zu-Ende-verschlüsselt; nur
+  Webseite/installierte App). Der Abgleich der Einträge folgt; ein internes Änderungsprotokoll merkt sich dafür
+  schon jede Änderung ([Konzept](docs/Firebase-Sync-Konzept.md), [Einrichtung](docs/Firebase-Einrichtung.md))
 
 ## Offline & Abhängigkeiten
 
@@ -122,6 +122,7 @@ npm run build      # src/ + public/ -> dist/ (Schiesstagebuch.html als Single-Fi
 npm test           # Unit-Tests (Vitest)
 npm run lint       # ESLint
 npm run test:e2e   # baut dist/ und startet die Oberflächentests (Playwright)
+npm run test:firebase  # Cloud-Abgleich gegen Firebase-Emulatoren (Regeln + Oberfläche; braucht Java 21)
 npm run icons      # nur nach Änderung an public/icons/icon.svg: erzeugt die PNG-App-Icons neu (committen)
 ```
 

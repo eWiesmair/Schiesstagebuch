@@ -26,6 +26,7 @@ import { bindStorageEvents, renderBackupReminder, requestPersistentStorage } fro
 import { refreshSessionsFromDb } from './ui/sessions.js';
 import { restoreLinkedBackupFile } from './ui/backup.js';
 import { loadTrash } from './ui/trash.js';
+import { bindCloudEvents, initCloud } from './ui/cloud.js';
 
 export async function init() {
   initAppInfo();
@@ -36,6 +37,7 @@ export async function init() {
   bindEntryEvents();
   bindRecordEvents();
   bindProofEvents();
+  bindCloudEvents();
 
   try {
     await openDatabase();
@@ -58,6 +60,7 @@ export async function init() {
     await dbUpdateJournal();
     await requestPersistentStorage();
     await restoreLinkedBackupFile();
+    await initCloud();
     renderBackupReminder();
   } catch (err) {
     console.error('Datenbank-Initialisierung fehlgeschlagen:', err);

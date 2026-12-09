@@ -1,7 +1,7 @@
 # Cloud-Abgleich einrichten: eigenes Firebase-Projekt
 
-> **Vorschau:** Der Cloud-Abgleich ist noch in Arbeit (siehe [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md)).
-> Die Schritte in der Firebase-Konsole stehen fest; die Schritte in der App kommen mit den nächsten Versionen.
+> **Stand:** Die Einrichtung (Schritte 1–7) ist in der App verfügbar. Der eigentliche Abgleich der Einträge folgt
+> mit den nächsten Versionen (siehe [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md)).
 
 Mit einem eigenen, kostenlosen Firebase-Projekt (Google) gleicht das Schießtagebuch Handy und PC ab und
 sichert alles außerhalb des Browsers. **Niemand außer dir hat Zugriff**, und alle Inhalte werden auf deinem
@@ -33,23 +33,28 @@ Du brauchst: ein Google-Konto und die App über die GitHub-Seite
 3. Den angezeigten Block `const firebaseConfig = { … };` **komplett kopieren**. Er ist kein Geheimnis, aber nur für dich nötig.
    (Später wieder zu finden unter Projekteinstellungen → Allgemein → Meine Apps.)
 
-## 5. In der App verbinden *(kommt mit Stufe A)*
-1. Schießtagebuch → **Backup → Cloud-Abgleich** → Konfiguration einfügen → **Prüfen**.
+## 5. In der App verbinden
+1. Schießtagebuch (Webseite oder installierte App) → **Backup → Cloud-Abgleich (Firebase)** →
+   Konfiguration einfügen → **Übernehmen**.
 2. Mit E-Mail und **Anmelde-Passwort** aus Schritt 2 anmelden.
 
-## 6. Sicherheitsregeln setzen *(kommt mit Stufe A)*
-1. Die App zeigt die passenden Regeln **mit deiner Benutzer-ID** an → **Kopieren**.
+## 6. Sicherheitsregeln setzen
+1. Die App zeigt die passenden Regeln **mit deiner Benutzer-ID** an → **Regeln kopieren**.
 2. Firebase-Konsole → **Firestore Database → Regeln** → gesamten Inhalt ersetzen → **Veröffentlichen**.
-3. In der App **Prüfen** (kann bis zu einer Minute dauern, bis die Regeln wirken).
+3. In der App **Prüfen** (kann bis zu einer Minute dauern, bis die Regeln wirken). Die App erkennt auch zu offene
+   Regeln (z. B. „Testmodus“) und meldet sie.
 
-## 7. Sync-Passwort festlegen *(kommt mit Stufe A)*
+## 7. Sync-Passwort festlegen
+- Zweimal eingeben → **Festlegen**. Danach zeigt der Abschnitt „Eingerichtet“.
 - Mindestens 10 Zeichen, **anders** als das Anmelde-Passwort.
 - **Gut aufbewahren** (z. B. Passwort-Manager): Es kann **nicht** zurückgesetzt werden – auch nicht von Google.
   Ohne Sync-Passwort ist die Cloud-Kopie unlesbar; die Daten auf deinen Geräten bleiben aber erhalten.
 
-## 8. Weiteres Gerät verbinden *(kommt mit Stufe C)*
-- Am ersten Gerät **Weiteres Gerät verbinden** → Link oder QR-Code am zweiten Gerät öffnen →
-  anmelden → Sync-Passwort eingeben. Fertig – ab dann gleichen beide automatisch ab.
+## 8. Weiteres Gerät verbinden
+- Jetzt schon: am zweiten Gerät Schritt 5 wiederholen (gleiche Konfiguration, gleicher Benutzer) → die App fragt
+  nach dem **Sync-Passwort** → **Entsperren**.
+- Später einfacher *(kommt mit Stufe C)*: am ersten Gerät **Weiteres Gerät verbinden** → Link oder QR-Code am
+  zweiten Gerät öffnen → anmelden → Sync-Passwort eingeben.
 
 ## Häufige Fragen
 - **Was sieht Google?** Nur verschlüsselte Datenblöcke, zufällige IDs und Zeitstempel – keine Trainings, Waffen,

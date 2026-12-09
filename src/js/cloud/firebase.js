@@ -1,0 +1,117 @@
+// Verbindung zum eigenen Firebase-Projekt (einziges Modul, das das Firebase-SDK verwendet).
+// Wird beim Bauen minifiziert eingebettet (scripts/build.mjs). Siehe docs/Firebase-Sync-Konzept.md.
+//
+// Projekte mit „demo-“ am Anfang der projectId gibt es bei Google nicht – sie laufen immer gegen die lokalen
+// Firebase-Emulatoren (Tests: npm run test:firebase).
+import { deleteApp, initializeApp } from 'firebase/app';
+import {
+  browserLocalPersistence, connectAuthEmulator, indexedDBLocalPersistence, initializeAuth,
+  signInWithEmailAndPassword, signOut
+} from 'firebase/auth';
+import { connectFirestoreEmulator, doc, getDoc, getFirestore, runTransaction, serverTimestamp, setDoc } from 'firebase/firestore/lite';
+
+const APP_NAME = 'schiesstagebuch';
+const EMULATOR_HOST = '127.0.0.1';
+const PROBE_FOREIGN_UID = 'stb-regelpruefung';
+
+let current = null; // { app, auth, db, signature }
+
+export const isEmulatorProject = (config) => /^demo-/.test(String(config && config.projectId || ''));
+
+// Mit dem Projekt verbinden (gleiche Konfiguration → bestehende Verbindung). Wartet auf die gespeicherte Anmeldung.
+export async function connectCloud(config) {
+  const signature = JSON.stringify(config);
+  if (current && current.signature === signature) return current;
+  await disconnectCloud();
+  const app = initializeApp(config, APP_NAME);
+  const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
+  const db = getFirestore(app);
+  if (isEmulatorProject(config)) {
+    connectAuthEmulator(auth, `http://${EMULATOR_HOST}:9099`, { disableWarnings: true });
+    connectFirestoreEmulator(db, EMULATOR_HOST, 8080);
+  }
+  await auth.authStateReady();
+  current = { app, auth, db, signature };
+  return current;
+}
+
+export async function disconnectCloud() {
+  if (!current) return;
+  const { app } = current;
+  current = null;
+  await deleteApp(app).catch(() => {});
+}
+
+function need() {
+  if (!current) throw Object.assign(new Error('Nicht verbunden'), { code: 'not-connected' });
+  return current;
+}
+
+export function getCloudUser() {
+  const user = current && current.auth.currentUser;
+  return user ? { uid: user.uid, email: user.email || '' } : null;
+}
+
+export async function cloudSignIn(email, password) {
+  const { auth } = need();
+  const cred = await signInWithEmailAndPassword(auth, String(email || '').trim(), String(password || ''));
+  return { uid: cred.user.uid, email: cred.user.email || '' };
+}
+
+export async function cloudSignOut() {
+  if (current) await signOut(current.auth);
+}
+
+const keyringRef = (db, uid) => doc(db, 'users', uid, 'meta', 'keyring');
+
+// Schlüsselbund lesen (null = noch keiner)
+export async function readKeyring(uid) {
+  const { db } = need();
+  const snap = await getDoc(keyringRef(db, uid));
+  return snap.exists() ? snap.data() : null;
+}
+
+/**
+ * Schlüsselbund anlegen, falls noch keiner existiert (Transaktion: zwei Geräte gleichzeitig → nur einer gewinnt).
+ * Liefert { created: true } oder { created: false, keyring: vorhandener }.
+ */
+export async function createKeyringIfMissing(uid, keyring) {
+  const { db } = need();
+  return runTransaction(db, async (tx) => {
+    const ref = keyringRef(db, uid);
+    const snap = await tx.get(ref);
+    if (snap.exists()) return { created: false, keyring: snap.data() };
+    tx.set(ref, { ...keyring, updatedAt: serverTimestamp() });
+    return { created: true };
+  });
+}
+
+/**
+ * Prüft, ob die vorgegebenen Sicherheitsregeln wirken:
+ *  1. eigener Schlüsselbund lesbar (sonst: Regeln fehlen)
+ *  2. fremder Bereich gesperrt und 3. falsch aufgebauter Datensatz abgelehnt (sonst: zu offen)
+ * Liefert 'ok' | 'missing' | 'too-open' | 'offline' | 'no-database' | 'error'.
+ */
+export async function probeRules(uid, classify) {
+  const { db } = need();
+  try {
+    await getDoc(keyringRef(db, uid));
+  } catch (err) {
+    const kind = classify(err);
+    return kind === 'denied' ? 'missing' : kind;
+  }
+  try {
+    await getDoc(keyringRef(db, PROBE_FOREIGN_UID));
+    return 'too-open';
+  } catch (err) {
+    if (classify(err) !== 'denied') return classify(err);
+  }
+  const probe = doc(db, 'users', uid, 'records', 'probe:regelpruefung');
+  try {
+    // Absichtlich ungültig (Dokument-ID passt nicht zu kind:id, Klartext-Feld) – muss abgelehnt werden
+    await setDoc(probe, { kind: 'probe', id: 'anders', klartext: 'test' });
+  } catch (err) {
+    return classify(err) === 'denied' ? 'ok' : classify(err);
+  }
+  return 'too-open';
+}

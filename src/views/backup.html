@@ -91,6 +91,91 @@
           </div>
         </section>
 
+        <!-- Cloud-Abgleich: eigenes Firebase-Projekt, Ende-zu-Ende verschlüsselt (docs/Firebase-Einrichtung.md) -->
+        <section id="backupCloud" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
+          <h2>
+            <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupCloudBody">
+              <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <span class="min-w-0 flex-1 truncate">Cloud-Abgleich (Firebase)</span>
+              <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+            </button>
+          </h2>
+          <div id="backupCloudBody" class="master-body hidden space-y-3">
+            <p class="text-[11px] text-slate-400">Gleicht das Tagebuch über ein <strong class="text-slate-200">eigenes</strong> Firebase-Projekt zwischen Handy und PC ab. Die Daten werden vor dem Hochladen auf diesem Gerät verschlüsselt – in der Cloud liegt nur Unlesbares. Einrichtung: <a class="text-gold-300 hover:text-white hover:underline" href="https://github.com/eWiesmair/Schiesstagebuch/blob/main/docs/Firebase-Einrichtung.md" target="_blank" rel="noopener">Anleitung</a>.</p>
+            <p id="cloudUnavailable" class="hidden text-xs text-amber-300">Als lokal geöffnete HTML-Datei nicht verfügbar. Bitte die Webseite bzw. die installierte App verwenden.</p>
+
+            <div id="cloudStatus" class="hidden p-3 rounded-xl bg-tactical-950 border border-white/10 space-y-1.5 text-xs">
+              <div class="flex items-start justify-between gap-3">
+                <span class="text-slate-400">Projekt</span>
+                <span id="cloudProjectId" class="text-right font-semibold text-slate-200 break-all font-mono">–</span>
+              </div>
+              <div id="cloudUserRow" class="hidden flex items-start justify-between gap-3">
+                <span class="text-slate-400">Angemeldet</span>
+                <span id="cloudUserEmail" class="text-right font-semibold text-slate-200 break-all">–</span>
+              </div>
+              <div class="flex flex-wrap justify-end gap-2 pt-1">
+                <button id="btnCloudSignOut" type="button" class="hidden px-3 py-1.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-xs font-semibold text-slate-300 transition active:scale-95">Abmelden</button>
+                <button id="btnCloudRemove" type="button" class="px-3 py-1.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-xs font-semibold text-slate-300 transition active:scale-95">Projekt entfernen</button>
+              </div>
+            </div>
+
+            <!-- Schritt 1: Konfiguration -->
+            <form id="cloudStepConfig" class="hidden space-y-2" novalidate>
+              <label for="inputCloudConfig" class="block text-xs font-semibold text-slate-200">1. Konfiguration des Projekts einfügen</label>
+              <p class="text-[11px] text-slate-400">Firebase-Konsole → Projekteinstellungen → Meine Apps → Web-App → „Konfiguration“ kopieren (das Schnipsel mit <code class="text-slate-200">apiKey</code>, <code class="text-slate-200">projectId</code> …).</p>
+              <textarea id="inputCloudConfig" rows="5" spellcheck="false" autocomplete="off" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, authDomain: &quot;…&quot;, projectId: &quot;…&quot;, appId: &quot;…&quot; };" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-xs font-mono text-white placeholder-slate-600"></textarea>
+              <button id="btnCloudConfigSave" type="submit" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 transition active:scale-95">Übernehmen</button>
+            </form>
+
+            <!-- Schritt 2: Anmelden -->
+            <form id="cloudStepLogin" class="hidden space-y-2" novalidate>
+              <p class="text-xs font-semibold text-slate-200">2. Anmelden</p>
+              <p class="text-[11px] text-slate-400">Mit dem Benutzer, den du im Projekt unter Authentication angelegt hast.</p>
+              <input id="inputCloudEmail" type="email" autocomplete="username" placeholder="E-Mail" aria-label="E-Mail" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
+              <input id="inputCloudPassword" type="password" autocomplete="current-password" placeholder="Anmelde-Passwort" aria-label="Anmelde-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
+              <button id="btnCloudSignIn" type="submit" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 transition active:scale-95">Anmelden</button>
+            </form>
+
+            <!-- Schritt 3: Sicherheitsregeln -->
+            <div id="cloudStepRules" class="hidden space-y-2">
+              <p class="text-xs font-semibold text-slate-200">3. Sicherheitsregeln veröffentlichen</p>
+              <p class="text-[11px] text-slate-400">Firebase-Konsole → Firestore Database → Regeln: den gesamten Inhalt durch diese Regeln ersetzen und „Veröffentlichen“. Sie erlauben nur deinem Benutzer den Zugriff.</p>
+              <textarea id="cloudRulesText" rows="6" readonly spellcheck="false" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 text-[11px] font-mono text-slate-300"></textarea>
+              <div class="flex flex-wrap gap-2">
+                <button id="btnCloudCopyRules" type="button" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-xs font-semibold text-white transition active:scale-95">Regeln kopieren</button>
+                <button id="btnCloudCheckRules" type="button" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 transition active:scale-95">Prüfen</button>
+              </div>
+              <p id="cloudRulesStatus" class="text-[11px] text-amber-300"></p>
+            </div>
+
+            <!-- Schritt 4a: Sync-Passwort festlegen -->
+            <form id="cloudStepCreate" class="hidden space-y-2" novalidate>
+              <p class="text-xs font-semibold text-slate-200">4. Sync-Passwort festlegen</p>
+              <p class="text-[11px] text-amber-300">Damit werden deine Daten verschlüsselt. Es wird nirgends gespeichert und kann nicht zurückgesetzt werden – ohne es sind die Cloud-Daten verloren. Bitte notieren (z. B. Passwort-Manager). Mindestens 10 Zeichen, nicht das Anmelde-Passwort.</p>
+              <input id="inputCloudPass1" type="password" autocomplete="new-password" placeholder="Sync-Passwort" aria-label="Sync-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
+              <input id="inputCloudPass2" type="password" autocomplete="new-password" placeholder="Sync-Passwort wiederholen" aria-label="Sync-Passwort wiederholen" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
+              <button id="btnCloudCreateKey" type="submit" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 transition active:scale-95">Festlegen</button>
+            </form>
+
+            <!-- Schritt 4b: Sync-Passwort eingeben (weiteres Gerät) -->
+            <form id="cloudStepUnlock" class="hidden space-y-2" novalidate>
+              <p class="text-xs font-semibold text-slate-200">4. Sync-Passwort eingeben</p>
+              <p class="text-[11px] text-slate-400">Für dieses Projekt wurde bereits ein Sync-Passwort festgelegt (z. B. auf einem anderen Gerät).</p>
+              <input id="inputCloudPassUnlock" type="password" autocomplete="current-password" placeholder="Sync-Passwort" aria-label="Sync-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
+              <button id="btnCloudUnlock" type="submit" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 transition active:scale-95">Entsperren</button>
+            </form>
+
+            <!-- Fertig -->
+            <div id="cloudStepReady" class="hidden p-3 rounded-xl bg-emerald-600/10 border border-emerald-500/30 text-xs text-emerald-300 space-y-1">
+              <p class="font-semibold">Eingerichtet – der Datenschlüssel liegt verschlüsselt in der Cloud und entsperrt auf diesem Gerät.</p>
+              <p class="text-[11px] text-slate-400">Der automatische Abgleich der Einträge folgt mit einem der nächsten Updates.</p>
+            </div>
+
+            <p id="cloudBusy" class="hidden text-[11px] text-slate-400">Bitte warten …</p>
+            <p id="cloudError" class="hidden text-[11px] text-red-300 break-words" role="alert"></p>
+          </div>
+        </section>
+
         <!-- Direkt-Sync: verknüpfte Backup-Datei (File System Access API) -->
         <section id="backupSync" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
           <h2>
