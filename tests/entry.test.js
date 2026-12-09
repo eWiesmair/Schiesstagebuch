@@ -14,7 +14,7 @@ function ringEntry(overrides = {}) {
 describe('Tagebuch-Karte', () => {
   it('fasst einen Ring-Eintrag in drei Zeilen zusammen', () => {
     expect(summarizeEntry(ringEntry(), profiles)).toEqual({
-      date: '07.12.2026', type: 'Training', competition: false, highlight: false,
+      date: '07.12.2026', type: 'Training', competition: false,
       primary: '44 / 500', secondary: 'Ø 8,8',
       title: 'Glock 17', subtitle: '25m · Ringwertung · SV Nord'
     });
@@ -23,7 +23,7 @@ describe('Tagebuch-Karte', () => {
   it('zeigt bei Bewerben Name als Titel, Platz als Hauptwert und Ergebnis als Zweitwert', () => {
     const s = summarizeEntry(ringEntry({ sessionType: 'competition', competitionName: 'LM', placement: 3, participants: 24 }), profiles);
     expect(s).toMatchObject({
-      type: 'Bewerb', competition: true, highlight: true,
+      type: 'Bewerb', competition: true,
       primary: '3. / 24', secondary: '44 / 500', title: 'LM', subtitle: 'Glock 17 · 25m · Ringwertung · SV Nord'
     });
     // ohne Platz: Ergebnis und Ø wie im Training
@@ -58,7 +58,7 @@ describe('Arten ohne Schussdaten', () => {
   it('Siegerehrung: Platz und Gesamtergebnis statt Treffern, Cup als Titel', () => {
     const st = ringEntry({ sessionType: 'ceremony', competitionName: 'Landescup', placement: 2, participants: 31, awardResult: '1124' });
     expect(summarizeEntry(st, profiles)).toMatchObject({
-      type: 'Siegerehrung', highlight: true, competition: false,
+      type: 'Siegerehrung', competition: false,
       primary: '2. / 31', secondary: '1124 Ringe', title: 'Landescup', subtitle: 'Glock 17 · Ringwertung · SV Nord'
     });
     const map = Object.fromEntries(describeEntryDetails(st, profiles).map(r => [r.label, r.value]));

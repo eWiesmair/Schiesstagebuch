@@ -37,7 +37,6 @@ export function summarizeEntry(entry, profiles = []) {
     date: formatShortDate(entry.date),
     type: getSessionTypeLabel(entry),
     competition: isCompetition(entry),
-    highlight: type.placement, // Bewerb, Siegerehrung: Art hervorgehoben
     primary: parts ? `${parts.rank}${parts.of}` : result,
     secondary: parts ? result : extra,
     title: name || weapon || type.label,
