@@ -1,8 +1,9 @@
 # HANDOFF
-- **Datum:** 2026-12-09 | **Branch/Tag:** `ccr-7c3c5275-n6xwc6` (PR „Siegerehrung: Schusszahl nicht in den Summen“, inkl. main nach #88) | **Status:** `stabil`
+- **Datum:** 2026-12-09 | **Branch/Tag:** `ccr-e1b4bf74-mm40kz` (PR #91 „App-Kopf: Statuszeile entfernt“, inkl. main nach #89) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu – Schusszahl der Siegerehrung zählt nicht mehr** (war doppelt mit den Cup-Runden): weder in Nachweis (Summe, Zeile ohne „Schuss“, Zählzeile im Dialog), Startseite (KPI 12 Monate) noch App-Kopf. Feld bleibt als Info (Eintrag, Tagebuch-Karte, Grafik); Hinweis `shotCountHint` im Editor nur bei der Siegerehrung. Schuss je Cup-Runde im Bewerb pflegen.
+- **Neu – App-Kopf ohne Statuszeile (#91):** „IndexedDB • N Einträge • N Schüsse“ unter dem Titel entfernt (alle Ansichten); Kopf zeigt nur Titel bzw. „‹ Home · Titel“. `updateGlobalCounters` gelöscht.
+- **Schusszahl der Siegerehrung zählt nicht (#89)** (war doppelt mit den Cup-Runden): weder in Nachweis (Summe, Zeile ohne „Schuss“, Zählzeile im Dialog) noch Startseite (KPI 12 Monate). Feld bleibt als Info (Eintrag, Tagebuch-Karte, Grafik); Hinweis `shotCountHint` im Editor nur bei der Siegerehrung. Schuss je Cup-Runde im Bewerb pflegen.
 - **Tagebuch-Sortierung am selben Tag (#88):** Siegerehrung zählt als zuletzt (nach den Bewerben), dann Titel natürlich sortiert (`Intl.Collator` numeric), dann `updatedAt` – alles in Datumsrichtung (neu → alt: Siegerehrung oben, „Runde 4“ über „Runde 3“; alt → neu umgekehrt). Wert-Sortierungen bei Gleichstand nach Datum.
 - **Tagebuch-Karte (#81, #84):** Zeile 2 = Bewerbs-/Cupname bzw. beim Training (und Bewerb ohne Name) Disziplin „Wertung · Distanz“; Zeile 3 = Waffe · Distanz (nur benannte Bewerbe) · MantisX · Schießstand, keine Wertung. Art nur bei Bewerb/Siegerehrung gold. Platzierung „3 / 17“ ohne Punkt (#80, auch Grafik).
 - **Bewerb ohne Ablauf** (Häkchen „Ablauf festlegen“ aus): Gesamtergebnis von Hand wie bei der Siegerehrung – Ringe/Punkte/Treffer mit optionalem „von max.“, bei IPSC Hit Factor (ohne Höchstwert).
@@ -15,7 +16,8 @@
 - Verifiziert lokal: Lint, 371 Unit-Tests, 104 E2E (Desktop + Pixel 7).
 
 ## Relevante Dateien
-- `src/js/core/model.js`: neu `getCountedShots` (0 bei nicht gezählter Art = Siegerehrung), genutzt in `core/record.js` (`summarizeRecentRecord`, `buildRecordData` Zeilen `shots`/`shotsKnown`) und `ui/editor.js` (`updateGlobalCounters`). `getShotsFired` bleibt für die Anzeige des Eintrags.
+- `src/index.html`: `headerDbStatus` entfernt; `src/js/ui/editor.js`/`ui/sessions.js`: `updateGlobalCounters` samt Aufruf entfernt (#91).
+- `src/js/core/model.js`: neu `getCountedShots` (0 bei nicht gezählter Art = Siegerehrung), genutzt in `core/record.js` (`summarizeRecentRecord`, `buildRecordData` Zeilen `shots`/`shotsKnown`). `getShotsFired` bleibt für die Anzeige des Eintrags.
 - `src/views/editor.html` + `src/js/ui/discipline.js`: `shotCountHint`. Tests: `tests/record.test.js`, `e2e/sessionTypes.spec.js` (150 → 120 Schuss). README angepasst.
 - `src/js/core/entry.js`: `compareEntriesByDate({date, ceremony, title, updatedAt}, …, ascending)`, `summarizeEntry` (Titel `name || discipline || weapon`, `highlight`); `src/js/ui/logbook.js`: `dateKey` (ceremony über `getSessionType`), Map `cards`. Tests: `tests/entry.test.js` (Sortierung), `e2e/sessionTypes.spec.js` (Runde 3/4 + Siegerehrung).
 - `src/js/core/sessionType.js`: `WITHOUT_FORMAT` setzt `result: id === 'competition'` → Bewerb ohne Ablauf bekommt das Flag der Siegerehrung.
@@ -26,6 +28,7 @@
 - Unverändert relevant: `src/js/core/navStack.js`, `src/js/ui/navHistory.js`, `src/js/ui/backButton.js` (Zurück-Taste).
 
 ## Entscheidungen & verworfene Ansätze
+- App-Kopf: keine Zähler/DB-Info mehr (Wunsch des Nutzers, irrelevant); Schuss-Summe nur noch Startseite + Nachweis.
 - Siegerehrung: Schusszahl-Feld behalten (Gesamtzahl des Cups, Wunsch des Nutzers), aber aus allen Summen raus; Nachweis-Zeile zeigt keine Schusszahl. Analyse/Waffenübersicht zählten sie ohnehin nicht.
 - Tagebuch: am selben Tag Siegerehrung nach den Bewerben (folgt zeitlich den Runden), dann sichtbarer Titel statt Bearbeitungszeit; Startseite „Zuletzt“ weiter nach `store.sessions` (Datum + `updatedAt`). Karte: Zeile 2 = was geschossen wurde, Wertung nie in Zeile 3. Verworfen: Art bei allen Einträgen gold (#79).
 - Wiederverwendung der Siegerehrungs-Felder (`awardResult`, `awardMax`, Flag `result`) statt eigener Felder – Grafik, Tagebuch, Nachweis und Datenbereinigung (`stripUnusedFields`) greifen automatisch.
