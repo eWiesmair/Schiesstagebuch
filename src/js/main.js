@@ -13,11 +13,13 @@ import { sanitizeRecordOptions } from './core/record.js';
 import { linkSessionRefs } from './core/refs.js';
 import { store } from './store.js';
 import { bindAboutEvents, initAppInfo } from './ui/about.js';
+import { bindBackButton } from './ui/backButton.js';
 import { showToast } from './ui/dialogs.js';
 import { loadDraftFromLocal } from './ui/draft.js';
 import { renderAllEditorUI, renderTabsUI, switchView } from './ui/editor.js';
 import { bindEntryEvents } from './ui/entryView.js';
 import { bindEvents } from './ui/events.js';
+import { initNavHistory } from './ui/navHistory.js';
 import { bindRecordEvents } from './ui/record.js';
 import { bindMasterEvents } from './ui/master.js';
 import { bindProofEvents } from './ui/proof.js';
@@ -101,6 +103,8 @@ export async function init() {
   else if (!store.state.id && !store.isDirty) applyProfileToState(store.state, store.scoringProfiles[0]);
 
   switchView('home');
+  initNavHistory('home');
+  bindBackButton();
   renderTabsUI();
   renderAllEditorUI();
 

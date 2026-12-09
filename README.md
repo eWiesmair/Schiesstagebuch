@@ -26,7 +26,9 @@ Trend und kleiner Kurve (antippen → Analyse), darunter groß **Erfassen** und 
 neuesten Einträge, antippen öffnet den Eintrag, „Zurück“ führt zur Startseite) und gruppiert **Auswerten** (Analyse,
 Nachweis) sowie **Verwalten** (Stammdaten, Einstellungen). Warnungen stehen als Abzeichen am Ziel („⚠ Backup“ bei
 Einstellungen, „⚠ Frist fällig“ beim Nachweis). Eine Navigationsleiste gibt es nicht – das Logo links oben
-führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
+führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte). Die Zurück-Taste des Handys bzw.
+Browsers schließt zuerst einen offenen Dialog und führt dann zur vorherigen Ansicht; erst auf dem Home-Screen
+verlässt sie die App.
 
 - **Erfassen** – Training, Bewerb, DryFire, Weiterbildung oder Siegerehrung erfassen (Tabs *Treffer* und *Setup*). Vom Home-Screen startet immer eine
   leere Aktivität (bei ungespeicherter Aktivität: *Fortsetzen* oder *Verwerfen & neu*). Aktionen als Icons oben in der

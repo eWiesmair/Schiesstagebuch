@@ -1,0 +1,43 @@
+// Zurück-Taste (Android-Navigationsleiste, Browser): erst offene Dialoge schließen, dann zur vorherigen Ansicht.
+import { store } from '../store.js';
+import { closeConfirm, closeZoomModal } from './dialogs.js';
+import { byId } from './dom.js';
+import { isEditingFromEntry, switchView } from './editor.js';
+import { openEntryView } from './entryView.js';
+import { closePngModal } from './export.js';
+import { bindNavHistory } from './navHistory.js';
+import { closeRecordModal, closeRecordPreview } from './record.js';
+import { returnFromEditorToEntry } from './sessions.js';
+import { closeAfterSaveSheet } from './storage.js';
+
+// Oberstes zuerst (Bestätigung kann über anderen Dialogen liegen)
+const OVERLAYS = [
+  ['confirmModal', closeConfirm],
+  ['zoomModal', closeZoomModal],
+  ['pngModal', closePngModal],
+  ['afterSaveModal', closeAfterSaveSheet],
+  ['recordPreview', closeRecordPreview],
+  ['recordModal', closeRecordModal]
+];
+
+function closeTopOverlay() {
+  const open = OVERLAYS.find(([id]) => !byId(id).classList.contains('hidden'));
+  if (!open) return false;
+  open[1]();
+  return true;
+}
+
+export function bindBackButton() {
+  bindNavHistory((from, to, undo) => {
+    if (closeTopOverlay()) { undo(); return; }
+    // Eintrag inzwischen gelöscht: diesen Schritt überspringen
+    if (to === 'entry' && !store.sessions.some(s => s.id === store.viewEntryId)) { history.back(); return; }
+    // Bearbeiten aus der Eintrag-Ansicht: wie der Zurück-Knopf im Editor (ungespeicherte Änderungen → Rückfrage)
+    if (from === 'editor' && to !== 'editor' && isEditingFromEntry()) {
+      if (store.isDirty) { undo(); returnFromEditorToEntry(); return; }
+      store.editReturnEntryId = null;
+      if (to === 'entry' && store.viewEntryId) { openEntryView(store.viewEntryId); return; }
+    }
+    switchView(to, { fromHistory: true });
+  });
+}
