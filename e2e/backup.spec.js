@@ -45,7 +45,8 @@ test('Einstellungen: Titel, Bereiche zugeklappt mit Kurzinfo, auf- und zuklappba
   await expect(page.locator('#backupDbCloud .master-summary')).toHaveText('Nicht eingerichtet');
   await openSection(page, 'backupDbLocal');
   await visible(page, 'storageLocation');
-  await expect(page.locator('#dbLocalLastSync')).toHaveText('Cloud nicht eingerichtet');
+  await expect(page.locator('#dbLocalRecords')).toHaveText(/^\d+$/);
+  await expect(page.locator('#dbLocalLastSyncRow')).toBeHidden(); // ohne Cloud keine Abgleich-Infos
   await openSection(page, 'backupDbCloud');
   await visible(page, 'dbCloudNotReady');
   await expect(page.locator('#btnCloudCompare')).toBeDisabled();

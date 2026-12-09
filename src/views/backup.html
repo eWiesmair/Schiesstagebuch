@@ -197,7 +197,7 @@
           <div id="backupDbBody" class="master-body hidden space-y-3">
             <p class="text-[11px] text-slate-400">Die Datenbank auf diesem Gerät ist der Hauptspeicher. Die Cloud (falls eingerichtet) ist eine verschlüsselte Kopie zum Abgleich mit anderen Geräten.</p>
 
-            <!-- Lokal: Umfang, Speicherort, Schutz, Abgleich-Stand -->
+            <!-- Lokal: Umfang, Speicherort, Schutz -->
             <section id="backupDbLocal" class="rounded-xl bg-tactical-950 border border-white/10 p-3 space-y-3">
               <h3>
                 <button type="button" class="master-toggle w-full flex items-center gap-2 py-0.5 text-left text-sm font-bold text-slate-100 hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupDbLocalBody">
@@ -253,17 +253,13 @@
                   </div>
                 </div>
 
-                <!-- Abgleich-Stand laut Änderungsprotokoll -->
+                <!-- Umfang laut Änderungsprotokoll; letzter Cloud-Abgleich nur, wenn die Cloud eingerichtet ist -->
                 <div class="p-3.5 rounded-xl bg-tactical-900 border border-white/10 space-y-2.5 text-xs">
                   <div class="flex items-center justify-between gap-3">
                     <span class="text-slate-400">Datensätze gesamt (inkl. Stammdaten)</span>
                     <span id="dbLocalRecords" class="font-semibold text-slate-100">–</span>
                   </div>
-                  <div class="flex items-center justify-between gap-3">
-                    <span class="text-slate-400">Noch nicht mit der Cloud abgeglichen</span>
-                    <span id="dbLocalPending" class="shrink-0 whitespace-nowrap font-semibold text-slate-300">–</span>
-                  </div>
-                  <div class="flex items-center justify-between gap-3">
+                  <div id="dbLocalLastSyncRow" class="hidden flex items-center justify-between gap-3">
                     <span class="text-slate-400">Letzter Cloud-Abgleich</span>
                     <span id="dbLocalLastSync" class="font-semibold text-slate-300 text-right">–</span>
                   </div>
@@ -343,15 +339,13 @@
 
       <!-- Über die App: Version, Stand, Update-Prüfung -->
       <section id="aboutCard" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5 scroll-mt-4">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="min-w-0 flex-1">
-            <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="aboutCardBody">
-              <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-              <span class="min-w-0 flex-1 truncate">Über die App</span>
-            </button>
-          </h2>
-          <span id="aboutUpdateBadge" class="px-2.5 py-1 rounded-lg bg-tactical-800 border border-white/15 text-slate-300 text-xs font-bold shrink-0">Nicht geprüft</span>
-        </div>
+        <h2>
+          <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="aboutCardBody">
+            <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            <span class="min-w-0 flex-1 truncate">Über die App</span>
+            <span id="aboutUpdateBadge" class="master-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400">Nicht geprüft</span>
+          </button>
+        </h2>
         <div id="aboutCardBody" class="master-body hidden space-y-4">
         <p class="text-xs text-slate-400">Schießtagebuch &amp; Grafik-Generator – läuft komplett im Browser, Daten bleiben auf diesem Gerät.</p>
 

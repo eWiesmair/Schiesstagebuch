@@ -262,7 +262,8 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   await expect(page.locator('#backupDbCloud .master-summary')).toHaveText('Gleicher Stand');
   await expect(page.locator('#dbCloudRows tr', { hasText: 'Einträge' })).toContainText('11');
   await openBackupSection(page, 'backupDbLocal');
-  await expect(page.locator('#dbLocalPending')).toHaveText('Keine');
+  await expect(page.locator('#dbLocalLastSyncRow')).toBeVisible();
+  await expect(page.locator('#cloudSyncInfo')).not.toContainText('ausstehend');
 
   // Gerät B: entsperren → automatischer Abgleich wartet auf Bestätigung; Vergleich zeigt Unterschiede; erster Abgleich mit Rückfrage
   const context2 = await browser.newContext({ serviceWorkers: 'block' });
@@ -291,8 +292,7 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   await page2.click('#btnHeaderHome');
   await page2.click('#homeTileBackup');
   await expect(syncResult(page2)).toHaveText('1 hochgeladen', { timeout: 15000 });
-  await openBackupSection(page2, 'backupDbLocal');
-  await expect(page2.locator('#dbLocalPending')).toHaveText('Keine');
+  await expect(page2.locator('#cloudSyncInfo')).not.toContainText('ausstehend');
   await context2.close();
 
   // Gerät A holt die Löschung: Eintrag kommt in den Papierkorb
@@ -318,14 +318,12 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   await page.click('#btnHeaderHome');
   await page.click('#homeTileBackup');
   await page.waitForTimeout(3500);
-  await openBackupSection(page, 'backupDb');
-  await openBackupSection(page, 'backupDbLocal');
-  await expect(page.locator('#dbLocalPending')).toHaveText('1 Änderung');
+  await expect(page.locator('#cloudSyncInfo')).toContainText('1 Änderung ausstehend');
   expect(await sessionDocs(uid)).toHaveLength(2);
 
   // Wieder an → holt es sofort nach; neu laden: Abgleich beim Start
   await page.locator('#inputCloudAutoSync').check();
-  await expect(page.locator('#dbLocalPending')).toHaveText('Keine', { timeout: 15000 });
+  await expect(page.locator('#cloudSyncInfo')).not.toContainText('ausstehend', { timeout: 15000 });
   expect(await sessionDocs(uid)).toHaveLength(3);
   await page.reload();
   await page.click('#homeTileBackup');

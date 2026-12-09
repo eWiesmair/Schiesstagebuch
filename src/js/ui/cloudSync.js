@@ -35,7 +35,8 @@ const sync = {
   resultTone: '',   // '' | 'ok' | 'warn' | 'error'
   compare: null,    // { at, cmp } letzter Vergleich lokal ↔ Cloud
   compareBusy: false,
-  compareError: ''
+  compareError: '',
+  pending: 0        // noch nicht hochgeladene Änderungen laut Journal (Anzeige im Cloud-Abgleich)
 };
 
 const auto = {
@@ -51,7 +52,9 @@ export async function initCloudSync() {
   sync.last = await dbGetMeta(CLOUD_SYNC_META_KEY, null);
   auto.enabled = (await dbGetMeta(AUTO_SYNC_META_KEY, true)) !== false;
   onJournalChange((journal) => {
-    if (summarizeLocalJournal(journal).pending) requestAutoSync('change');
+    const { pending } = summarizeLocalJournal(journal);
+    setPending(pending);
+    if (pending) requestAutoSync('change');
   });
   window.addEventListener('online', () => { renderCloudSyncPanel(); requestAutoSync('online'); });
   window.addEventListener('offline', () => renderCloudSyncPanel());
@@ -83,10 +86,7 @@ export function renderCloudSyncPanel(cloudBusy = false) {
   const ctx = getCloudContext();
   btn.disabled = cloudBusy || sync.busy || !isReady(ctx);
   btn.querySelector('span').textContent = sync.busy ? 'Gleiche ab …' : 'Jetzt abgleichen';
-  const last = lastSyncForContext(ctx);
-  let info = last ? `Zuletzt abgeglichen: ${formatDateTime(last.at)}` : 'Noch nicht abgeglichen';
-  if (auto.enabled && !isOnline()) info += ' · offline – Abgleich folgt bei Verbindung';
-  byId('cloudSyncInfo').textContent = info;
+  renderSyncInfo();
   byId('inputCloudAutoSync').checked = auto.enabled;
   const result = byId('cloudSyncResult');
   result.textContent = sync.result;
@@ -94,6 +94,23 @@ export function renderCloudSyncPanel(cloudBusy = false) {
   result.classList.toggle('text-emerald-300', sync.resultTone === 'ok');
   result.classList.toggle('text-amber-300', sync.resultTone === 'warn');
   result.classList.toggle('text-red-300', sync.resultTone === 'error');
+}
+
+// Stand unter „Jetzt abgleichen“: letzter Abgleich, ausstehende Änderungen, offline
+function renderSyncInfo() {
+  const el = byId('cloudSyncInfo');
+  if (!el) return;
+  const last = lastSyncForContext(getCloudContext());
+  const parts = [last ? `Zuletzt abgeglichen: ${formatDateTime(last.at)}` : 'Noch nicht abgeglichen'];
+  if (last && sync.pending) parts.push(`${sync.pending} ${sync.pending === 1 ? 'Änderung' : 'Änderungen'} ausstehend`);
+  if (auto.enabled && !isOnline()) parts.push('offline – Abgleich folgt bei Verbindung');
+  el.textContent = parts.join(' · ');
+}
+
+function setPending(pending) {
+  if (sync.pending === pending) return;
+  sync.pending = pending;
+  renderSyncInfo();
 }
 
 /* ---------- Anzeige: Datenbanken (Lokal / Cloud) ---------- */
@@ -107,12 +124,11 @@ export function renderDbSections() {
 async function renderDbLocal() {
   const ctx = getCloudContext();
   const last = lastSyncForContext(ctx);
-  byId('dbLocalLastSync').textContent = last ? formatDateTime(last.at) : (ctx.config ? 'Noch nie' : 'Cloud nicht eingerichtet');
+  byId('dbLocalLastSyncRow').classList.toggle('hidden', !ctx.config);
+  byId('dbLocalLastSync').textContent = last ? formatDateTime(last.at) : 'Noch nie';
   const { records, pending } = summarizeLocalJournal(await dbGetMeta(JOURNAL_META_KEY, null));
   byId('dbLocalRecords').textContent = String(records);
-  const pendingEl = byId('dbLocalPending');
-  pendingEl.textContent = pending ? `${pending} ${pending === 1 ? 'Änderung' : 'Änderungen'}` : 'Keine';
-  pendingEl.className = `shrink-0 whitespace-nowrap font-semibold ${pending && ctx.config ? 'text-amber-300' : 'text-slate-300'}`;
+  setPending(pending);
   setSectionSummary('backupDbLocal', `${records} Datensätze`);
 }
 

@@ -17,15 +17,22 @@ export function isSectionOpen(sectionId) {
   return toggle?.getAttribute('aria-expanded') === 'true';
 }
 
-// Kurzinfo im Kopf; tone 'warn' färbt sie gelb (z. B. „Backup fällig“).
+// Farben der Kurzinfo (Pille im Kopf): einheitlich für alle Bereiche, auch für das Update-Abzeichen „Über die App“
+const SUMMARY_TONES = {
+  '': ['bg-white/5', 'border-white/10', 'text-slate-400'],
+  ok: ['bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-300'],
+  warn: ['bg-amber-500/10', 'border-amber-500/30', 'text-amber-300'],
+  info: ['bg-sky-500/10', 'border-sky-500/30', 'text-sky-300']
+};
+
+// Kurzinfo im Kopf; tone '' (neutral) | 'ok' (grün) | 'warn' (gelb, z. B. „Backup fällig“) | 'info' (blau)
 export function setSectionSummary(sectionId, text, tone = '') {
   const el = byId(sectionId)?.querySelector('.master-summary');
   if (!el) return;
   el.textContent = text || '';
   el.classList.toggle('hidden', !text);
-  el.classList.toggle('text-amber-300', tone === 'warn');
-  el.classList.toggle('text-emerald-400', tone === 'ok');
-  el.classList.toggle('text-slate-400', tone !== 'warn' && tone !== 'ok');
+  const active = SUMMARY_TONES[tone] || SUMMARY_TONES[''];
+  Object.values(SUMMARY_TONES).flat().forEach(cls => el.classList.toggle(cls, active.includes(cls)));
 }
 
 // Alle Klapp-Knöpfe einer Ansicht verbinden (z. B. '#viewMaster').

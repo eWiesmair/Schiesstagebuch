@@ -153,11 +153,11 @@ jemand die (nicht geheime) Konfiguration kennt und sich selbst ein Konto anlegen
   Daten auf beiden Seiten → nur Hinweis, Bestätigung über „Jetzt abgleichen“. Hinweis (Toast) nur, wenn Cloud-Stände
   übernommen wurden. Journal behält `y` bei neuen Änderungen/Löschungen (Löschungen abgeglichener Datensätze werden
   so auch ohne Cloud-Lesen hochgeladen).
-- **Einstellungen → „Datenbanken“** ✅: Unterbereiche **Lokal** (Umfang, Speicherort, Schutz, nicht abgeglichene
-  Änderungen, letzter Abgleich) und **Cloud** („Cloud-Stand prüfen“: Tabelle je Datenart lokal/Cloud/↑/↓; liest nur
+- **Einstellungen → „Datenbanken“** ✅: Unterbereiche **Lokal** (Umfang, Speicherort, Schutz; letzter Abgleich nur
+  bei eingerichteter Cloud) und **Cloud** („Cloud-Stand prüfen“: Tabelle je Datenart lokal/Cloud/↑/↓; liest nur
   die unverschlüsselten Zeitstempel).
-- Danach (offen): ausstehende Änderungen im Abschnitt,
-  **„Weiteres Gerät verbinden“** (Link/QR-Code mit der Konfiguration, `encodeConfigToken` ✅), „Sync-Passwort ändern“,
+- Ausstehende Änderungen ✅: im Abschnitt „Cloud-Abgleich“ neben „Zuletzt abgeglichen“ (erst nach dem ersten Abgleich).
+- Danach (offen): **„Weiteres Gerät verbinden“** (Link/QR-Code mit der Konfiguration, `encodeConfigToken` ✅), „Sync-Passwort ändern“,
   „Abmelden“, „Cloud-Daten löschen“.
 - **Status-Symbol** oben: ✓ abgeglichen · ↑3 ausstehend · ⏸ offline (normal) · ⚠ Handlung nötig.
 - Backup-Erinnerung: erfolgreicher Abgleich in den letzten 14 Tagen zählt als Backup.

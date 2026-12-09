@@ -42,7 +42,7 @@ export function renderBackupView() {
 
   const reminder = getBackupReminder(store.lastBackupAt, store.sessions);
   setSectionSummary('backupJson',
-    reminder.due ? '⚠ Backup fällig' : (store.lastBackupAt ? `Zuletzt ${formatDateTime(store.lastBackupAt).slice(0, 10)}` : ''),
+    reminder.due ? 'Backup fällig' : (store.lastBackupAt ? `Zuletzt ${formatDateTime(store.lastBackupAt).slice(0, 10)}` : ''),
     reminder.due ? 'warn' : '');
   setSectionSummary('backupDb', `${store.sessions.length} Einträge`);
   renderShareSelection();
