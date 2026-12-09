@@ -34,6 +34,7 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await page.fill('#inputAwardResult', '1124,5');
   await page.fill('#inputAwardMax', '1200');
   await visible(page, 'shotCountWrap');
+  await visible(page, 'shotCountHint'); // zählt nicht in die Schuss-Summen
   await page.fill('#inputShotCount', '30');
   await page.fill('#inputCompetitionReport', 'Vier Runden, Streichresultat.');
   await expect(page.locator('#headerSummaryBadge')).toHaveText('Platz 2 von 31');
@@ -109,10 +110,10 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await expect(page.locator('#proofRecordCount')).toHaveText('2 Termine');
   await page.click('#btnOpenRecord');
   await visible(page, 'recordModal');
-  await expect(page.locator('#recordCount')).toHaveText('2 Termine · + 1 Siegerehrung · 150 Schuss');
+  await expect(page.locator('#recordCount')).toHaveText('2 Termine · + 1 Siegerehrung · 120 Schuss');
   await expect(page.locator('#recordTypes')).toContainText('Siegerehrung (1)');
   await page.uncheck('[data-record-type="dryfire"]');
-  await expect(page.locator('#recordCount')).toHaveText('1 Termin · + 1 Siegerehrung · 150 Schuss');
+  await expect(page.locator('#recordCount')).toHaveText('1 Termin · + 1 Siegerehrung · 120 Schuss');
   await page.check('[data-record-type="dryfire"]');
   await page.click('#btnRecordPreview');
   const sheet = page.locator('#recordSheet');

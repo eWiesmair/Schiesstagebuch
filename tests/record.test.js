@@ -45,12 +45,12 @@ describe('Kurzüberblick letzte 12 Monate', () => {
     expect(summarizeRecentRecord(sessions, '2026-12-08')).toMatchObject({ count: 3, activeMonths: 2 });
   });
 
-  it('Schuss: alle Einträge im Zeitraum, auch Siegerehrung mit Schusszahl', () => {
+  it('Schuss: alle Einträge im Zeitraum, ohne Siegerehrung (Cup-Runden sind als Bewerbe erfasst)', () => {
     const sessions = [
       ses('2025-12-08'), ses('2026-03-01'), ses('2026-03-02', { sessionType: 'ceremony', shotCount: 30 }),
       ses('2026-04-01', { sessionType: 'course', shotCount: 120 })
     ];
-    expect(summarizeRecentRecord(sessions, '2026-12-08').shots).toBe(7 + 30 + 120);
+    expect(summarizeRecentRecord(sessions, '2026-12-08').shots).toBe(7 + 120);
   });
 });
 
@@ -146,7 +146,7 @@ describe('Inhalt', () => {
       ses('2026-01-10'),
       ses('2026-01-20', { sessionType: 'dryfire', competitionName: 'Ziehen' }),
       ses('2026-02-07', { sessionType: 'course', competitionName: 'Kampfrichterkurs', weaponName: 'Glock 17', weaponCaliber: '9×19', shotCount: 120 }),
-      ses('2026-03-01', { sessionType: 'ceremony', competitionName: 'Landescup', placement: 2, participants: 30, awardResult: 1124 }),
+      ses('2026-03-01', { sessionType: 'ceremony', competitionName: 'Landescup', placement: 2, participants: 30, awardResult: 1124, shotCount: 240 }),
       ses('2026-03-02', { sessionType: 'ceremony', scoringMode: 'ipsc', awardResult: '5,5' })
     ];
     const data = buildRecordData(sessions, { from: '2026-01-01', to: '2026-03-31' });
@@ -158,7 +158,8 @@ describe('Inhalt', () => {
     expect(data.rows[1]).toMatchObject({ typeLabel: 'DryFire', counted: true, shooting: false, shots: 0, result: '', discipline: '', weapon: 'Sportpistole' });
     expect(data.rows[2]).toMatchObject({ typeLabel: 'Weiterbildung', competitionName: 'Kampfrichterkurs', weapon: 'Glock 17', category: 'Kurzwaffe', shots: 120, shotsKnown: true });
     expect(data.rows[1].shotsKnown).toBe(false);
-    expect(data.rows[3]).toMatchObject({ typeLabel: 'Siegerehrung', counted: false, result: '1124', placement: 'Platz 2 von 30' });
+    // Schusszahl der Siegerehrung weder in der Zeile noch in der Summe (sonst doppelt mit den Cup-Runden)
+    expect(data.rows[3]).toMatchObject({ typeLabel: 'Siegerehrung', counted: false, result: '1124', placement: 'Platz 2 von 30', shots: 0, shotsKnown: false });
     expect(data.rows[4].result).toBe('HF 5,5000');
     // Waffenübersicht ohne Siegerehrung; DryFire mit 0 Schuss, Weiterbildung mit Schusszahl
     expect(data.weapons.map(w => [w.label, w.count, w.shots])).toEqual([['Glock 17 · 9×19', 1, 120], ['Sportpistole · .22lr', 2, 7]]);
