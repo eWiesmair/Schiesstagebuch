@@ -15,7 +15,7 @@ import { byId } from './dom.js';
 import { markDirty } from './draft.js';
 import { renderKeypadUI, renderRoundsUI } from './hits.js';
 import { renderHomeView } from './home.js';
-import { renderLogbookView } from './logbook.js';
+import { renderLogbookView, resetLogbookPaging } from './logbook.js';
 import { renderEntryView } from './entryView.js';
 import { renderMasterView } from './master.js';
 import { recordView } from './navHistory.js';
@@ -42,7 +42,7 @@ export function switchView(viewName, { fromHistory = false } = {}) {
   byId('headerSummaryBadge').classList.toggle('hidden', view !== 'editor');
 
   if (view === 'home') renderHomeView();
-  if (view === 'logbook') renderLogbookView();
+  if (view === 'logbook') { resetLogbookPaging(); renderLogbookView(); }
   if (view === 'entry') renderEntryView();
   if (view === 'master') renderMasterView();
   if (view === 'stats') renderStatsView();

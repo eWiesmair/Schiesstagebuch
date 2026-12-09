@@ -34,6 +34,7 @@ export const store = {
   viewState: null,          // Ansicht: Eintrag im Editor-Format (unabhängig vom Entwurf)
   editReturnEntryId: null,  // Editor: aus der Ansicht dieses Eintrags geöffnet → Zurück & Speichern führen dorthin
   logbookFiltersOpen: false, // Tagebuch: Filter ausgeklappt?
+  logbookLimit: 50,         // Tagebuch: Anzahl angezeigter Karten (seitenweise, siehe ui/logbook.js)
   activeTab: 'hits',        // 'hits' | 'setup'
   activeRound: 0,
   activeShot: 0,

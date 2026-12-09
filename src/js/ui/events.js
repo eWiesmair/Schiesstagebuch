@@ -17,7 +17,7 @@ import {
   closePngModal, downloadPng, downloadReport, downloadZoom, enableRepeatDownloads, openPngModal, openReportView
 } from './export.js';
 import { getKeypadTokens, handleBackspace, setIpscTime, stepIpscPenalty, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
-import { renderLogbookView, toggleFilterPanel } from './logbook.js';
+import { FILTER_IDS, renderLogbookView, resetLogbookPaging, showMoreLogbookEntries, toggleFilterPanel } from './logbook.js';
 import { closeAuthorityForm, isAuthorityFormOpen } from './proof.js';
 import { canvas, renderCanvas } from './preview.js';
 import { confirmDeleteSession, openCaptureFromHome, returnFromEditorToEntry, saveCurrentSession, startNewSession } from './sessions.js';
@@ -184,18 +184,17 @@ export function bindEvents() {
   });
 
   // Tagebuch-Filter
-  ['filterSearch', 'filterWeapon', 'filterDistance', 'filterMode', 'filterType', 'filterSort'].forEach(id => {
+  // Neue Suche/Filter/Sortierung: wieder ab der ersten Seite anzeigen
+  ['filterSearch', ...FILTER_IDS, 'filterSort'].forEach(id => {
     const ev = id === 'filterSearch' ? 'input' : 'change';
-    byId(id).addEventListener(ev, renderLogbookView);
+    byId(id).addEventListener(ev, () => { resetLogbookPaging(); renderLogbookView(); });
   });
+  byId('btnLogbookMore').addEventListener('click', showMoreLogbookEntries);
   byId('btnToggleFilters').addEventListener('click', toggleFilterPanel);
   byId('btnResetFilters').addEventListener('click', () => {
-    byId('filterSearch').value = '';
-    byId('filterWeapon').value = '';
-    byId('filterDistance').value = '';
-    byId('filterMode').value = '';
-    byId('filterType').value = '';
+    ['filterSearch', ...FILTER_IDS].forEach(id => { byId(id).value = ''; });
     byId('filterSort').value = 'date_desc';
+    resetLogbookPaging();
     renderLogbookView();
   });
   byId('btnEmptyNewSession').addEventListener('click', startNewSession);
