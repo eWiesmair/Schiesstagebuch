@@ -122,7 +122,7 @@ export function renderLogbookView() {
 
     const l1 = line('');
     const head = span(l1, 'min-w-0 truncate text-xs font-semibold text-slate-400', `${e.date} · `);
-    span(head, 'text-gold-300 font-bold', e.type); // Art für alle Arten gleich hervorgehoben
+    span(head, e.highlight ? 'text-gold-300 font-bold' : '', e.type);
     span(l1, 'shrink-0 font-condensed text-xl font-bold leading-none text-gold-400', e.primary);
 
     const l2 = line('');

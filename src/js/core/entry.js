@@ -17,17 +17,23 @@ export function getScoringLabel(entry, profiles = []) {
 
 // Listenkarte – für alle Arten gleich aufgebaut:
 //   Zeile 1: Datum · Art            | Hauptwert (Platz, sonst Ergebnis)
-//   Zeile 2: Titel (Name, sonst Waffe) | Zweitwert (bei Platz das Ergebnis, sonst Ø bzw. Punkte)
+//   Zeile 2: Titel (Name; Training/Bewerb ohne Name: Wertung · Distanz; sonst Waffe)
+//            | Zweitwert (bei Platz das Ergebnis, sonst Ø bzw. Punkte)
 //   Zeile 3: übrige Angaben in fester Reihenfolge: Waffe · Distanz · Wertung · Schießstand
+//            (ohne das, was schon im Titel steht)
 export function summarizeEntry(entry, profiles = []) {
   const type = getSessionTypeConfig(entry);
   const ipsc = entry.scoringMode === 'ipsc';
   const name = getCompetitionName(entry);
   const weapon = type.weapon ? (getWeaponLabel(entry) || (type.live ? 'Ohne Waffe' : '')) : '';
+  const distance = type.live && !ipsc ? entry.distance : '';
+  const scoring = type.live || type.result ? getScoringLabel(entry, profiles) : sensorLabel(entry);
+  // Training (und Bewerb ohne Name): Disziplin wie „Fallscheibe · 200m“ als Titel, Waffe darunter
+  const discipline = !name && type.live ? [scoring, distance].filter(Boolean).join(' · ') : '';
   const details = [
-    name ? weapon : '',
-    type.live && !ipsc ? entry.distance : '',
-    type.live || type.result ? getScoringLabel(entry, profiles) : sensorLabel(entry),
+    name || discipline ? weapon : '',
+    discipline ? '' : distance,
+    discipline ? '' : scoring,
     type.live ? sensorLabel(entry) : '', // Training mit MantisX: "MantisX Ø 85,3"
     entry.location
   ];
@@ -37,9 +43,10 @@ export function summarizeEntry(entry, profiles = []) {
     date: formatShortDate(entry.date),
     type: getSessionTypeLabel(entry),
     competition: isCompetition(entry),
+    highlight: type.placement, // Bewerb, Siegerehrung: Art hervorgehoben
     primary: parts ? `${parts.rank}${parts.of}` : result,
     secondary: parts ? result : extra,
-    title: name || weapon || type.label,
+    title: name || discipline || weapon || type.label,
     subtitle: details.filter(Boolean).join(' · ')
   };
 }
