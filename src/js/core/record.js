@@ -165,7 +165,7 @@ export function summarizeRecentRecord(sessions, todayIso) {
   const all = filterRecordSessions(sessions, { from, to });
   const list = all.filter(isCountedSession);
   const months = buildMonthStrip(from, to, list);
-  // Schuss: alle Einträge im Zeitraum (wie die Summe im App-Kopf) ohne Siegerehrung (Cup-Runden sind Bewerbe)
+  // Schuss: alle Einträge im Zeitraum (wie die Summe der Startseite) ohne Siegerehrung (Cup-Runden sind Bewerbe)
   const shots = all.reduce((sum, s) => sum + getCountedShots(s, getSessionSummary(s).totalShots), 0);
   return { from, to, count: countTermine(list), shots, activeMonths: months.filter(m => m.count > 0).length, months: months.length };
 }
