@@ -86,8 +86,12 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
   Daten; einer pflegt, die anderen importieren: neue Datensätze kommen dazu, gleichnamige werden aktualisiert), CSV-Export,
   Backup-Erinnerung, Speicherort-/Schutzanzeige, optionale Direkt-Synchronisierung in eine verknüpfte Datei
   (nur am PC mit Chrome/Edge – am Handy abgeschaltet, Android-Chrome verweigert den Dateizugriff; Verknüpfung
-  bleibt über Neustarts erhalten, danach ggf. „Zugriff erneut erlauben“). Alle Bereiche
+  bleibt über Neustarts erhalten, danach ggf. „Zugriff erneut erlauben“), **Papierkorb** (gelöschte Einträge und
+  „Tagebuch leeren“ – 30 Tage wiederherstellbar, einzeln endgültig löschen oder Papierkorb leeren). Alle Bereiche
   auf- und zuklappbar (Standard: zu, Kopf zeigt Kurzinfo)
+- **Vorbereitung Server-Sync** – ein internes Änderungsprotokoll merkt sich jede Änderung (auch Löschungen) an
+  Einträgen und Stammdaten; Grundlage für den geplanten Abgleich mit einer eigenen SQL-Datenbank
+  ([docs/SQL-Sync-Konzept.md](docs/SQL-Sync-Konzept.md))
 
 ## Offline & Abhängigkeiten
 

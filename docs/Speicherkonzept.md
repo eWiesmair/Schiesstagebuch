@@ -58,7 +58,7 @@ Jede Kombination hat ihre **eigene, getrennte Datenbank**:
    - Manuell: „Browserdaten löschen“, Aufräum-Apps.
 2. **Nur eine Kopie** – Backups entstehen nur, wenn man daran denkt.
 3. **Import überschreibt** ältere/neuere Stände ohne Rückfrage; kein Alles-oder-nichts.
-4. **Löschen ist endgültig** (kein Papierkorb).
+4. ~~**Löschen ist endgültig**~~ → Papierkorb (30 Tage), siehe Ebene 2.
 5. **Getrennte Datenbanken** (Abschnitt 2) werden leicht verwechselt.
 
 ---
@@ -79,7 +79,7 @@ Jede Kombination hat ihre **eigene, getrennte Datenbank**:
 - Verständliche Fehlermeldung, wenn Speichern scheitert (privater Modus, Speicher voll) – mit Angebot, sofort ein Backup zu sichern.
 
 ### Ebene 2 – Interne Schnappschüsse & Papierkorb
-- **Papierkorb:** Gelöschte Einträge werden nur markiert und nach 30 Tagen endgültig entfernt; „Rückgängig“ im Hinweis nach dem Löschen.
+- **Papierkorb** ✅: Löschen und „Tagebuch leeren“ verschieben Einträge in den Papierkorb (Backup → Papierkorb); 30 Tage wiederherstellbar, danach endgültig entfernt. (Noch offen: „Rückgängig“ direkt im Hinweis nach dem Löschen.)
 - **Automatischer Schnappschuss** vor riskanten Aktionen (Import, „Alles löschen“): kompletter Stand wird intern abgelegt (die letzten 3 bleiben), Wiederherstellen mit einem Tipp.
 - Schützt vor **Fehlbedienung**, nicht vor dem Löschen durch den Browser → dafür Ebene 3.
 
@@ -131,10 +131,10 @@ Aufwand und hebt „alles bleibt lokal“ auf – sinnvoll erst, wenn Ebene 1–
 | 1 | `persist()` + Statusanzeige + Speicherort („GitHub-Seite“ / „lokale Datei“ + Browser) + Backup-Erinnerung | ✅ umgesetzt |
 | 2 | Nach dem Speichern: **Backup sichern** (Handy: Teilen-Menü, PC: Download) **und Grafik teilen** anbieten; abschaltbar | ✅ umgesetzt |
 | 3 | Import mit Zusammenführen, Vorschau, einer Transaktion und Validierung | ✅ umgesetzt |
-| 4 | Papierkorb + Schnappschuss vor Import/„Alles löschen“ | offen |
+| 4 | Papierkorb ✅ (auch für „Tagebuch leeren“); Schnappschuss vor Import offen | teilweise |
 | 5 | Verknüpfte Datei dauerhaft merken (Desktop) | offen |
 | 6 | Installierbare App (Manifest + Offline-Cache) für die GitHub-Seite | ✅ umgesetzt |
-| 7 | Optional: echte Cloud-Synchronisierung | offen |
+| 7 | Optional: echte Synchronisierung mit eigenem SQL-Server – siehe [SQL-Sync-Konzept.md](SQL-Sync-Konzept.md) (Stufe 1 umgesetzt) | in Arbeit |
 
 ---
 

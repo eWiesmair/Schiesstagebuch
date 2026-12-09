@@ -1,11 +1,12 @@
 // Tagebuch-Operationen: speichern, laden, löschen, Vorlage, Migration.
-import { dbDeleteSession, dbGetAllSessions, dbPutSession, dbPutSessions } from '../core/db.js';
+import { dbGetAllSessions, dbPutSession, dbPutSessions } from '../core/db.js';
 import { createSensorRun, isEmptySensorRun } from '../core/sensor.js';
 import { formatShortDate } from '../core/format.js';
 import { applyProfileToState } from '../core/masterdata.js';
 import { cloneSessionToEditor, createId, createNewEditorState, getTodayIso, getWeaponLabel } from '../core/model.js';
 import { linkAllSessions, linkSessionRefs } from '../core/refs.js';
 import { clampFutureTimestamps, toStoredSession } from '../core/session.js';
+import { TRASH_DAYS } from '../core/trash.js';
 import { store } from '../store.js';
 import { renderBackupView, writeBackupToLinkedFile } from './backup.js';
 import { openConfirm, showToast } from './dialogs.js';
@@ -16,6 +17,7 @@ import { isEditingFromEntry, renderAllEditorUI, renderDatalists, renderSessionSt
 import { openEntryView } from './entryView.js';
 import { renderLogbookView } from './logbook.js';
 import { renderStatsView } from './statsView.js';
+import { moveSessionsToTrash } from './trash.js';
 
 export function buildSessionPayload(forceNewId = false) {
   const nowIso = new Date().toISOString();
@@ -226,10 +228,16 @@ export function confirmDeleteSession(id) {
   const found = store.sessions.find(s => s.id === id);
   if (!found) return;
   openConfirm(
-    'Training löschen?',
-    `Möchtest du das Training vom ${formatShortDate(found.date)} (${getWeaponLabel(found)}) unwiderruflich aus dem Tagebuch löschen?`,
+    'Eintrag löschen?',
+    `Der Eintrag vom ${formatShortDate(found.date)}${getWeaponLabel(found) ? ` (${getWeaponLabel(found)})` : ''} kommt in den Papierkorb und kann dort ${TRASH_DAYS} Tage lang wiederhergestellt werden (Backup → Papierkorb).`,
     async () => {
-      await dbDeleteSession(id);
+      try {
+        await moveSessionsToTrash([id]);
+      } catch (err) {
+        console.error('Löschen fehlgeschlagen:', err);
+        showToast('Löschen fehlgeschlagen.');
+        return;
+      }
       if (store.state.id === id) {
         store.state.id = null;
         store.state.createdAt = null;
@@ -237,11 +245,10 @@ export function confirmDeleteSession(id) {
         store.isDirty = true;
         saveDraftToLocal();
       }
-      await refreshSessionsFromDb();
       renderSessionStatusUI();
       if (store.activeView === 'entry' && store.viewEntryId === id) switchView('logbook');
-      if (store.backupFileHandle) await writeBackupToLinkedFile(true);
-      showToast('Eintrag gelöscht');
-    }
+      showToast('Eintrag in den Papierkorb verschoben');
+    },
+    { okLabel: 'Löschen' }
   );
 }

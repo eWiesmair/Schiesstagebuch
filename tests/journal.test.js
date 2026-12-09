@@ -1,0 +1,158 @@
+import { describe, expect, it } from 'vitest';
+import {
+  collectSyncRecords, createJournal, hashRecord, hasShooterData, listChangesSince,
+  reconcileJournal, sanitizeJournal, stableStringify, SYNC_META_KEYS
+} from '../src/js/core/journal.js';
+
+const T0 = '2026-12-01T10:00:00.000Z';
+const T1 = '2026-12-02T10:00:00.000Z';
+const T2 = '2026-12-03T10:00:00.000Z';
+
+const session = (id, updatedAt, extra = {}) => ({ id, updatedAt, createdAt: updatedAt, date: '2026-12-01', ...extra });
+
+describe('stableStringify / hashRecord', () => {
+  it('ignoriert die Reihenfolge der Schlüssel', () => {
+    expect(stableStringify({ b: 1, a: [1, { d: 2, c: 3 }] })).toBe(stableStringify({ a: [1, { c: 3, d: 2 }], b: 1 }));
+    expect(hashRecord({ a: 1, b: 'x' })).toBe(hashRecord({ b: 'x', a: 1 }));
+  });
+
+  it('erkennt geänderte Inhalte', () => {
+    expect(hashRecord({ a: 1 })).not.toBe(hashRecord({ a: 2 }));
+    expect(hashRecord({ a: 'Glock 17' })).not.toBe(hashRecord({ a: 'Glock 19' }));
+  });
+});
+
+describe('collectSyncRecords', () => {
+  it('sammelt Einträge, Stammdaten-Listen und den Schützen', () => {
+    const records = collectSyncRecords({
+      sessions: [session('s1', T0)],
+      meta: {
+        customWeapons: [{ id: 'w1', name: 'Glock' }],
+        customAmmo: [{ id: 'a1', name: 'S&B' }],
+        customRanges: [],
+        scoringProfiles: [{ id: 'sp_rings', name: 'Ringe' }],
+        clubs: [{ id: 'c1', name: 'Verein' }],
+        authorityLog: [{ id: 'x1', updatedAt: T1 }],
+        shooterProfile: { name: 'Max', country: 'Österreich' }
+      }
+    });
+    expect(records.map(r => `${r.kind}:${r.id}`)).toEqual([
+      'session:s1', 'weapon:w1', 'ammo:a1', 'profile:sp_rings', 'club:c1', 'authority:x1', 'shooter:me'
+    ]);
+    expect(records.find(r => r.kind === 'session').updatedAt).toBe(T0);
+    expect(records.find(r => r.kind === 'authority').updatedAt).toBe(T1);
+    expect(records.find(r => r.kind === 'weapon').updatedAt).toBe('');
+  });
+
+  it('leerer Schütze (nur Land vorbelegt) zählt nicht', () => {
+    expect(hasShooterData({ name: '', country: 'Österreich' })).toBe(false);
+    expect(hasShooterData({ name: '', permitNo: '123', country: 'Österreich' })).toBe(true);
+    expect(hasShooterData(null)).toBe(false);
+    expect(collectSyncRecords({ meta: { shooterProfile: { name: '', country: 'Österreich' } } })).toEqual([]);
+  });
+
+  it('kennt die Meta-Schlüssel der synchronisierten Daten', () => {
+    expect(SYNC_META_KEYS).toEqual(['customWeapons', 'customAmmo', 'customRanges', 'scoringProfiles', 'clubs', 'authorityLog', 'shooterProfile']);
+  });
+});
+
+describe('reconcileJournal', () => {
+  const rec = (kind, id, record, updatedAt = '') => ({ kind, id, updatedAt, record });
+
+  it('erster Abgleich: alle Datensätze neu, Einträge mit eigener Bearbeitungszeit', () => {
+    const { journal, changed } = reconcileJournal(createJournal('dev1'), [
+      rec('session', 's1', session('s1', T0), T0),
+      rec('weapon', 'w1', { id: 'w1', name: 'Glock' })
+    ], T1);
+    expect(changed).toBe(2);
+    expect(journal.deviceId).toBe('dev1');
+    expect(journal.seq).toBe(2);
+    expect(journal.entries['session:s1']).toMatchObject({ u: T0, r: 1 });
+    expect(journal.entries['weapon:w1']).toMatchObject({ u: T1, r: 2 });
+  });
+
+  it('unveränderte Datensätze lassen das Journal unverändert', () => {
+    const records = [rec('weapon', 'w1', { id: 'w1', name: 'Glock' })];
+    const first = reconcileJournal(createJournal('dev1'), records, T0).journal;
+    const second = reconcileJournal(first, records, T1);
+    expect(second.changed).toBe(0);
+    expect(second.journal).toEqual(first);
+  });
+
+  it('geänderte Stammdaten bekommen „jetzt“ und eine neue Änderungsnummer', () => {
+    const first = reconcileJournal(createJournal('dev1'), [rec('weapon', 'w1', { id: 'w1', name: 'Glock' })], T0).journal;
+    const { journal, changed } = reconcileJournal(first, [rec('weapon', 'w1', { id: 'w1', name: 'Glock 17' })], T1);
+    expect(changed).toBe(1);
+    expect(journal.entries['weapon:w1']).toMatchObject({ u: T1, r: 2 });
+  });
+
+  it('bearbeiteter Eintrag übernimmt seine neue Bearbeitungszeit', () => {
+    const first = reconcileJournal(createJournal('dev1'), [rec('session', 's1', session('s1', T0), T0)], T0).journal;
+    const { journal } = reconcileJournal(first, [rec('session', 's1', session('s1', T1, { note: 'neu' }), T1)], T2);
+    expect(journal.entries['session:s1']).toMatchObject({ u: T1, r: 2 });
+  });
+
+  it('Inhalt geändert ohne neue Bearbeitungszeit (z. B. Umbenennung nachgeführt) → „jetzt“', () => {
+    const first = reconcileJournal(createJournal('dev1'), [rec('session', 's1', session('s1', T0), T0)], T0).journal;
+    const { journal } = reconcileJournal(first, [rec('session', 's1', session('s1', T0, { weaponName: 'Neu' }), T0)], T2);
+    expect(journal.entries['session:s1']).toMatchObject({ u: T2, r: 2 });
+  });
+
+  it('Bearbeitungszeit in der Zukunft wird nicht übernommen', () => {
+    const future = '2030-01-01T00:00:00.000Z';
+    const { journal } = reconcileJournal(createJournal('dev1'), [rec('session', 's1', session('s1', future), future)], T1);
+    expect(journal.entries['session:s1'].u).toBe(T1);
+  });
+
+  it('gelöschte Datensätze werden zu Grabsteinen (einmalig)', () => {
+    const first = reconcileJournal(createJournal('dev1'), [
+      rec('session', 's1', session('s1', T0), T0), rec('weapon', 'w1', { id: 'w1', name: 'Glock' })
+    ], T0).journal;
+    const { journal, changed } = reconcileJournal(first, [rec('weapon', 'w1', { id: 'w1', name: 'Glock' })], T1);
+    expect(changed).toBe(1);
+    expect(journal.entries['session:s1']).toEqual({ u: T1, h: '', r: 3, d: T1 });
+    const again = reconcileJournal(journal, [rec('weapon', 'w1', { id: 'w1', name: 'Glock' })], T2);
+    expect(again.changed).toBe(0);
+  });
+
+  it('wieder aufgetauchter Datensatz (Wiederherstellen/Import) gilt als neuer als die Löschung', () => {
+    const first = reconcileJournal(createJournal('dev1'), [rec('session', 's1', session('s1', T0), T0)], T0).journal;
+    const deleted = reconcileJournal(first, [], T1).journal;
+    // Import eines älteren Stands: Bearbeitungszeit T0 liegt vor der Löschung → „jetzt“
+    const reimported = reconcileJournal(deleted, [rec('session', 's1', session('s1', T0), T0)], T2).journal;
+    expect(reimported.entries['session:s1']).toMatchObject({ u: T2, r: 3 });
+    expect(reimported.entries['session:s1'].d).toBeUndefined();
+  });
+
+  it('verändert das übergebene Journal nicht', () => {
+    const base = createJournal('dev1');
+    reconcileJournal(base, [rec('weapon', 'w1', { id: 'w1', name: 'Glock' })], T0);
+    expect(base).toEqual(createJournal('dev1'));
+  });
+});
+
+describe('sanitizeJournal / listChangesSince', () => {
+  it('verwirft Unbrauchbares und behält die Geräte-ID', () => {
+    expect(sanitizeJournal(null, 'devX')).toEqual(createJournal('devX'));
+    expect(sanitizeJournal({ version: 99, deviceId: 'dev1' })).toEqual(createJournal('dev1'));
+    const j = sanitizeJournal({
+      version: 1, deviceId: 'dev1', seq: 1,
+      entries: { 'session:s1': { u: T0, h: 'abc', r: 5 }, 'kaputt': { u: T0, r: 1 }, 'weapon:w1': { u: 'x', r: 2 } }
+    });
+    expect(Object.keys(j.entries)).toEqual(['session:s1']);
+    expect(j.seq).toBe(5);
+  });
+
+  it('listet Änderungen nach einer Änderungsnummer in Reihenfolge', () => {
+    let j = reconcileJournal(createJournal('dev1'), [
+      { kind: 'session', id: 's1', updatedAt: T0, record: { id: 's1' } },
+      { kind: 'weapon', id: 'w:1', updatedAt: '', record: { id: 'w:1' } }
+    ], T0).journal;
+    j = reconcileJournal(j, [{ kind: 'weapon', id: 'w:1', updatedAt: '', record: { id: 'w:1' } }], T1).journal;
+    expect(listChangesSince(j, 0)).toEqual([
+      { kind: 'weapon', id: 'w:1', updatedAt: T0, deletedAt: null, rev: 2 },
+      { kind: 'session', id: 's1', updatedAt: T1, deletedAt: T1, rev: 3 }
+    ]);
+    expect(listChangesSince(j, 2)).toHaveLength(1);
+  });
+});

@@ -1,0 +1,161 @@
+// Änderungsprotokoll für den späteren Server-Sync (reine Funktionen, ohne DOM/IndexedDB).
+// Siehe docs/SQL-Sync-Konzept.md, Stufe 1.
+//
+// Das Journal merkt sich je Datensatz (Eintrag, Waffe, Munition, …) einen Fingerabdruck des Inhalts,
+// den Zeitpunkt der letzten Änderung und eine fortlaufende Änderungsnummer dieses Geräts. Gelöschte
+// Datensätze bleiben als „Grabstein“ (Löschzeitpunkt) stehen, damit ein Server sie nicht zurückbringt.
+// Die Datensätze selbst bleiben unverändert (Backups, Stammdaten-Dateien und Tests sind nicht betroffen).
+//
+// journal = { version, deviceId, seq, entries: { "kind:id": { u, h, r, d? } } }
+//   u = Änderungszeit (ISO), h = Fingerabdruck, r = Änderungsnummer, d = Löschzeit (nur bei Grabsteinen)
+
+export const JOURNAL_VERSION = 1;
+export const JOURNAL_META_KEY = 'syncJournal';
+
+// Meta-Schlüssel der synchronisierten Stammdaten-Listen → Datensatz-Art
+export const SYNC_LIST_KINDS = {
+  customWeapons: 'weapon',
+  customAmmo: 'ammo',
+  customRanges: 'range',
+  scoringProfiles: 'profile',
+  clubs: 'club',
+  authorityLog: 'authority'
+};
+export const SHOOTER_META_KEY = 'shooterProfile';
+export const SHOOTER_RECORD_ID = 'me';
+
+// Alle Meta-Schlüssel, deren Änderung das Journal betrifft
+export const SYNC_META_KEYS = [...Object.keys(SYNC_LIST_KINDS), SHOOTER_META_KEY];
+
+const validIso = (v) => (typeof v === 'string' && Number.isFinite(Date.parse(v)) ? v : '');
+const time = (v) => { const t = Date.parse(v || ''); return Number.isFinite(t) ? t : 0; };
+
+// JSON mit sortierten Schlüsseln: gleicher Inhalt → gleicher Text, unabhängig von der Reihenfolge
+export function stableStringify(value) {
+  if (value === undefined) return 'null';
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+  const keys = Object.keys(value).filter(k => value[k] !== undefined).sort();
+  return `{${keys.map(k => `${JSON.stringify(k)}:${stableStringify(value[k])}`).join(',')}}`;
+}
+
+// Fingerabdruck (cyrb53, 53 Bit) des Inhalts – nur zum Erkennen von Änderungen, kein Schutz
+export function hashRecord(record) {
+  const str = stableStringify(record);
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+
+// Schütze gilt als vorhanden, sobald irgendein Feld (außer dem vorbelegten Land) ausgefüllt ist
+export function hasShooterData(shooter) {
+  return Boolean(shooter && typeof shooter === 'object'
+    && Object.entries(shooter).some(([k, v]) => k !== 'country' && String(v === null || v === undefined ? '' : v).trim()));
+}
+
+/**
+ * Alle synchronisierten Datensätze als flache Liste: [{ kind, id, updatedAt, record }]
+ * sessions: gespeicherte Einträge; meta: { customWeapons: [...], …, shooterProfile: {...} }
+ */
+export function collectSyncRecords({ sessions = [], meta = {} } = {}) {
+  const out = [];
+  (Array.isArray(sessions) ? sessions : []).forEach(s => {
+    if (s && s.id) out.push({ kind: 'session', id: String(s.id), updatedAt: validIso(s.updatedAt), record: s });
+  });
+  Object.entries(SYNC_LIST_KINDS).forEach(([key, kind]) => {
+    const list = Array.isArray(meta[key]) ? meta[key] : [];
+    list.forEach(r => {
+      if (r && r.id) out.push({ kind, id: String(r.id), updatedAt: validIso(r.updatedAt), record: r });
+    });
+  });
+  const shooter = meta[SHOOTER_META_KEY];
+  if (hasShooterData(shooter)) out.push({ kind: 'shooter', id: SHOOTER_RECORD_ID, updatedAt: '', record: shooter });
+  return out;
+}
+
+export function createJournal(deviceId) {
+  return { version: JOURNAL_VERSION, deviceId: String(deviceId || ''), seq: 0, entries: {} };
+}
+
+// Gespeichertes Journal prüfen; Unbrauchbares wird verworfen (dann gilt beim nächsten Abgleich alles als neu)
+export function sanitizeJournal(raw, deviceIdFallback = '') {
+  if (!raw || typeof raw !== 'object' || raw.version !== JOURNAL_VERSION || !raw.entries || typeof raw.entries !== 'object') {
+    return createJournal(raw && typeof raw.deviceId === 'string' && raw.deviceId ? raw.deviceId : deviceIdFallback);
+  }
+  const entries = {};
+  let maxRev = 0;
+  Object.entries(raw.entries).forEach(([key, e]) => {
+    if (!e || typeof e !== 'object' || !/^[a-z]+:.+/.test(key)) return;
+    const r = Number.isInteger(e.r) && e.r > 0 ? e.r : 0;
+    const d = validIso(e.d);
+    const u = validIso(e.u) || d;
+    if (!r || !u) return;
+    entries[key] = d ? { u, h: '', r, d } : { u, h: String(e.h || ''), r };
+    maxRev = Math.max(maxRev, r);
+  });
+  return {
+    version: JOURNAL_VERSION,
+    deviceId: String(raw.deviceId || deviceIdFallback || ''),
+    seq: Math.max(Number.isInteger(raw.seq) ? raw.seq : 0, maxRev),
+    entries
+  };
+}
+
+/**
+ * Journal mit dem aktuellen Datenbestand abgleichen (verändert das übergebene Journal nicht).
+ * - neu oder Inhalt geändert → neue Änderungsnummer; Änderungszeit = eigene updatedAt des Datensatzes,
+ *   wenn sie neuer ist als der bisherige Stand (bzw. Grabstein), sonst „jetzt“
+ * - nicht mehr vorhanden → Grabstein mit Löschzeit „jetzt“
+ * Liefert { journal, changed } (changed = Anzahl geänderter Einträge).
+ */
+export function reconcileJournal(journal, records, nowIso = new Date().toISOString()) {
+  const base = sanitizeJournal(journal);
+  const now = time(nowIso);
+  const entries = { ...base.entries };
+  let seq = base.seq;
+  let changed = 0;
+  const seen = new Set();
+
+  (records || []).forEach(({ kind, id, updatedAt, record }) => {
+    const key = `${kind}:${id}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    const h = hashRecord(record);
+    const prev = entries[key];
+    if (prev && !prev.d && prev.h === h) return;
+    const own = time(updatedAt);
+    const prevStamp = prev ? time(prev.d || prev.u) : 0;
+    const u = own && own > prevStamp && own <= now ? updatedAt : nowIso;
+    seq += 1;
+    entries[key] = { u, h, r: seq };
+    changed += 1;
+  });
+
+  Object.entries(entries).forEach(([key, e]) => {
+    if (seen.has(key) || e.d) return;
+    seq += 1;
+    entries[key] = { u: nowIso, h: '', r: seq, d: nowIso };
+    changed += 1;
+  });
+
+  return { journal: { ...base, seq, entries }, changed };
+}
+
+// Änderungen nach einer Änderungsnummer (für den späteren Sync: „seit dem letzten Hochladen“)
+export function listChangesSince(journal, sinceRev = 0) {
+  const j = sanitizeJournal(journal);
+  return Object.entries(j.entries)
+    .filter(([, e]) => e.r > sinceRev)
+    .sort((a, b) => a[1].r - b[1].r)
+    .map(([key, e]) => {
+      const i = key.indexOf(':');
+      return { kind: key.slice(0, i), id: key.slice(i + 1), updatedAt: e.u, deletedAt: e.d || null, rev: e.r };
+    });
+}

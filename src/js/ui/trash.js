@@ -1,0 +1,136 @@
+// Papierkorb: gelöschte Einträge 30 Tage aufbewahren, wiederherstellen oder endgültig löschen.
+import { dbGetMeta, dbMoveSessionsToTrash, dbRestoreFromTrash, dbSetMeta } from '../core/db.js';
+import { summarizeEntry } from '../core/entry.js';
+import { formatShortDate } from '../core/format.js';
+import { cloneSessionToEditor } from '../core/model.js';
+import { addToTrash, daysUntilPurge, pruneTrash, restoreTrashedSession, TRASH_DAYS, TRASH_META_KEY } from '../core/trash.js';
+import { store } from '../store.js';
+import { writeBackupToLinkedFile } from './backup.js';
+import { setSectionSummary } from './collapsible.js';
+import { openConfirm, showToast } from './dialogs.js';
+import { byId } from './dom.js';
+import { refreshSessionsFromDb } from './sessions.js';
+
+// Beim Start: Papierkorb laden, Abgelaufenes und wieder Vorhandenes entfernen
+export async function loadTrash() {
+  const raw = await dbGetMeta(TRASH_META_KEY, []);
+  const trash = pruneTrash(raw, store.sessions.map(s => s.id));
+  if (!Array.isArray(raw) || trash.length !== raw.length) await dbSetMeta(TRASH_META_KEY, trash);
+  store.trash = trash;
+}
+
+// Einträge in den Papierkorb verschieben (eine Transaktion); true = erledigt
+export async function moveSessionsToTrash(ids) {
+  const wanted = new Set(ids);
+  const sessions = store.sessions.filter(s => wanted.has(s.id));
+  if (!sessions.length) return false;
+  const trash = addToTrash(store.trash, sessions);
+  await dbMoveSessionsToTrash(sessions.map(s => s.id), trash);
+  store.trash = trash;
+  await refreshSessionsFromDb();
+  if (store.backupFileHandle) await writeBackupToLinkedFile(true);
+  return true;
+}
+
+const liveIds = () => new Set(store.sessions.map(s => s.id));
+
+async function restoreItem(item) {
+  const session = restoreTrashedSession(item);
+  if (!session) return;
+  // Inzwischen wieder im Tagebuch (z. B. per Import): den aktuellen Stand nicht überschreiben
+  if (liveIds().has(item.id)) {
+    await saveTrash(store.trash.filter(t => t.id !== item.id), 'Eintrag ist bereits im Tagebuch');
+    return;
+  }
+  try {
+    const trash = store.trash.filter(t => t.id !== item.id);
+    await dbRestoreFromTrash(session, trash);
+    store.trash = trash;
+    await refreshSessionsFromDb();
+    if (store.backupFileHandle) await writeBackupToLinkedFile(true);
+    showToast('Eintrag wiederhergestellt');
+  } catch (err) {
+    console.error('Wiederherstellen fehlgeschlagen:', err);
+    showToast('Wiederherstellen fehlgeschlagen.');
+  }
+}
+
+async function saveTrash(trash, message) {
+  try {
+    await dbSetMeta(TRASH_META_KEY, trash);
+    store.trash = trash;
+    renderTrashSection();
+    showToast(message);
+  } catch (err) {
+    console.error('Papierkorb nicht gespeichert:', err);
+    showToast('Konnte nicht gespeichert werden.');
+  }
+}
+
+function confirmPurgeItem(item, label) {
+  openConfirm(
+    'Endgültig löschen?',
+    `Der Eintrag „${label}“ wird endgültig gelöscht und kann nicht mehr wiederhergestellt werden.`,
+    () => saveTrash(store.trash.filter(t => t.id !== item.id), 'Endgültig gelöscht'),
+    { okLabel: 'Endgültig löschen' }
+  );
+}
+
+export function confirmEmptyTrash() {
+  const count = store.trash.length;
+  if (!count) return;
+  openConfirm(
+    'Papierkorb leeren?',
+    `${count} ${count === 1 ? 'Eintrag wird' : 'Einträge werden'} endgültig gelöscht und ${count === 1 ? 'kann' : 'können'} nicht mehr wiederhergestellt werden.`,
+    () => saveTrash([], 'Papierkorb geleert'),
+    { okLabel: 'Endgültig löschen' }
+  );
+}
+
+function trashRow(item) {
+  const sum = summarizeEntry(cloneSessionToEditor(item.session), store.scoringProfiles);
+  const label = `${sum.date} · ${sum.type}`;
+  const days = daysUntilPurge(item);
+
+  const row = document.createElement('div');
+  row.className = 'flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/10';
+  const text = document.createElement('div');
+  text.className = 'min-w-[14rem] flex-1';
+  const title = document.createElement('div');
+  title.className = 'text-sm font-semibold text-white break-words';
+  title.textContent = [label, sum.title, sum.primary].filter(Boolean).join(' · ');
+  const sub = document.createElement('div');
+  sub.className = 'text-[11px] text-slate-400';
+  sub.textContent = `Gelöscht am ${formatShortDate(item.deletedAt.slice(0, 10))} · ${days === 1 ? 'noch 1 Tag' : `noch ${days} Tage`}`;
+  text.append(title, sub);
+
+  const restore = document.createElement('button');
+  restore.type = 'button';
+  restore.className = 'ml-auto shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/35 text-xs font-semibold text-emerald-300 transition active:scale-95';
+  restore.textContent = 'Wiederherstellen';
+  restore.setAttribute('aria-label', `${label} wiederherstellen`);
+  restore.addEventListener('click', () => restoreItem(item));
+
+  const purge = document.createElement('button');
+  purge.type = 'button';
+  purge.className = 'shrink-0 px-2.5 py-1.5 rounded-lg text-sm text-slate-400 hover:text-red-400 hover:bg-red-500/15 transition';
+  purge.textContent = '×';
+  purge.title = `${label} endgültig löschen`;
+  purge.setAttribute('aria-label', `${label} endgültig löschen`);
+  purge.addEventListener('click', () => confirmPurgeItem(item, label));
+
+  row.append(text, restore, purge);
+  return row;
+}
+
+export function renderTrashSection() {
+  const list = byId('trashList');
+  if (!list) return;
+  const live = liveIds();
+  const items = (store.trash || []).filter(t => !live.has(t.id));
+  list.replaceChildren(...items.map(trashRow));
+  byId('trashEmpty').classList.toggle('hidden', items.length > 0);
+  byId('btnEmptyTrash').disabled = items.length === 0;
+  byId('trashDays').textContent = String(TRASH_DAYS);
+  setSectionSummary('backupTrash', items.length ? `${items.length} ${items.length === 1 ? 'Eintrag' : 'Einträge'}` : '');
+}

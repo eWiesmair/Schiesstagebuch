@@ -1,5 +1,4 @@
 // Verknüpft alle Bedienelemente mit ihren Aktionen.
-import { dbClearSessions } from '../core/db.js';
 import { createNewEditorState, getTargetPlan, getTodayIso, normalizeRows } from '../core/model.js';
 import { getRingMax, getRoundsCount, getShotsPerRound } from '../core/scoring.js';
 import { store } from '../store.js';
@@ -21,7 +20,8 @@ import { getKeypadTokens, handleBackspace, setIpscTime, stepIpscPenalty, handleC
 import { renderLogbookView, toggleFilterPanel } from './logbook.js';
 import { closeAuthorityForm, isAuthorityFormOpen } from './proof.js';
 import { canvas, renderCanvas } from './preview.js';
-import { confirmDeleteSession, openCaptureFromHome, refreshSessionsFromDb, returnFromEditorToEntry, saveCurrentSession, startNewSession } from './sessions.js';
+import { confirmDeleteSession, openCaptureFromHome, returnFromEditorToEntry, saveCurrentSession, startNewSession } from './sessions.js';
+import { confirmEmptyTrash, moveSessionsToTrash } from './trash.js';
 import { renderStatsView } from './statsView.js';
 
 export function bindEvents() {
@@ -236,19 +236,26 @@ export function bindEvents() {
   });
   byId('btnWipeDatabase').addEventListener('click', () => {
     openConfirm(
-      'Gesamtes Tagebuch löschen?',
-      'Alle gespeicherten Trainings werden unwiderruflich aus der lokalen Datenbank gelöscht. Erstelle vorher ein JSON-Backup.',
+      'Gesamtes Tagebuch leeren?',
+      `Alle ${store.sessions.length} Einträge kommen in den Papierkorb und können dort 30 Tage lang wiederhergestellt werden. Stammdaten bleiben erhalten.`,
       async () => {
-        await dbClearSessions();
+        try {
+          await moveSessionsToTrash(store.sessions.map(s => s.id));
+        } catch (err) {
+          console.error('Tagebuch leeren fehlgeschlagen:', err);
+          showToast('Tagebuch leeren fehlgeschlagen.');
+          return;
+        }
         store.state = createNewEditorState();
         store.isDirty = false;
         saveDraftToLocal();
-        await refreshSessionsFromDb();
         renderAllEditorUI();
-        showToast('Datenbank geleert');
-      }
+        showToast('Tagebuch geleert – Einträge im Papierkorb');
+      },
+      { okLabel: 'Leeren' }
     );
   });
+  byId('btnEmptyTrash').addEventListener('click', confirmEmptyTrash);
 
   // Tastatursteuerung
   document.addEventListener('keydown', (e) => {
