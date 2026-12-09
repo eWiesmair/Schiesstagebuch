@@ -14,7 +14,7 @@ import { pickDiscipline } from './discipline.js';
 import { saveDraftToLocal } from './draft.js';
 import { renderHomeView } from './home.js';
 import { openAfterSaveSheet } from './storage.js';
-import { isEditingFromEntry, renderAllEditorUI, renderDatalists, renderSessionStatusUI, renderTabsUI, switchView, updateGlobalCounters } from './editor.js';
+import { isEditingFromEntry, renderAllEditorUI, renderDatalists, renderSessionStatusUI, renderTabsUI, switchView } from './editor.js';
 import { openEntryView } from './entryView.js';
 import { renderLogbookView } from './logbook.js';
 import { renderStatsView } from './statsView.js';
@@ -69,7 +69,6 @@ export async function refreshSessionsFromDb() {
     if (d !== 0) return d;
     return (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || '');
   });
-  updateGlobalCounters();
   renderDatalists();
   if (store.activeView === 'home') renderHomeView();
   if (store.activeView === 'logbook') renderLogbookView();
