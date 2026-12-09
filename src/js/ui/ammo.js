@@ -8,7 +8,6 @@ import { dbSetMeta } from '../core/db.js';
 import { getAmmoForWeapon as selectAmmoForWeapon, sortAmmo } from '../core/masterdata.js';
 import { countSessionsUsing } from '../core/refs.js';
 import { store } from '../store.js';
-import { writeBackupToLinkedFile } from './backup.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { markDirty } from './draft.js';
@@ -44,7 +43,6 @@ export function groupAmmoByCaliber(list) {
 export async function persistCustomAmmo() {
   try {
     await dbSetMeta('customAmmo', store.customAmmo);
-    if (store.backupFileHandle) await writeBackupToLinkedFile(true);
   } catch (err) {
     console.error('Munition speichern fehlgeschlagen:', err);
     showToast('Munition konnte nicht dauerhaft gespeichert werden.');

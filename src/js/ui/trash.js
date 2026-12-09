@@ -5,7 +5,6 @@ import { formatShortDate } from '../core/format.js';
 import { cloneSessionToEditor } from '../core/model.js';
 import { addToTrash, daysUntilPurge, pruneTrash, restoreTrashedSession, TRASH_DAYS, TRASH_META_KEY } from '../core/trash.js';
 import { store } from '../store.js';
-import { writeBackupToLinkedFile } from './backup.js';
 import { setSectionSummary } from './collapsible.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
@@ -28,7 +27,6 @@ export async function moveSessionsToTrash(ids) {
   await dbMoveSessionsToTrash(sessions.map(s => s.id), trash);
   store.trash = trash;
   await refreshSessionsFromDb();
-  if (store.backupFileHandle) await writeBackupToLinkedFile(true);
   return true;
 }
 
@@ -47,7 +45,6 @@ async function restoreItem(item) {
     await dbRestoreFromTrash(session, trash);
     store.trash = trash;
     await refreshSessionsFromDb();
-    if (store.backupFileHandle) await writeBackupToLinkedFile(true);
     showToast('Eintrag wiederhergestellt');
   } catch (err) {
     console.error('Wiederherstellen fehlgeschlagen:', err);

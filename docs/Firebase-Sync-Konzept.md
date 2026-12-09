@@ -144,7 +144,7 @@ jemand die (nicht geheime) Konfiguration kennt und sich selbst ein Konto anlegen
   „Abmelden“, „Cloud-Daten löschen“.
 - **Status-Symbol** oben: ✓ abgeglichen · ↑3 ausstehend · ⏸ offline (normal) · ⚠ Handlung nötig.
 - Backup-Erinnerung: erfolgreicher Abgleich in den letzten 14 Tagen zählt als Backup.
-- JSON-Backup, Import, CSV und verknüpfte Datei bleiben unverändert (Notfallweg ohne Cloud).
+- JSON-Backup und Import bleiben unverändert (Notfallweg ohne Cloud). CSV-Export und Direkt-Sync (verknüpfte Datei) wurden entfernt.
 
 ## 10. Kosten, Grenzen, Datenschutz
 

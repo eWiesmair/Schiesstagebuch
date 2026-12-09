@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { describeImportPlan, normalizeImportedSession, planImport } from '../src/js/core/backup.js';
 import { cloneSessionToEditor, createNewEditorState } from '../src/js/core/model.js';
 import { clampFutureTimestamps, toStoredSession } from '../src/js/core/session.js';
-import { describeStorageLocation, detectBrowser, getBackupReminder, isMobileDevice } from '../src/js/core/storage.js';
+import { describeStorageLocation, detectBrowser, getBackupReminder } from '../src/js/core/storage.js';
 
 const stored = (id, updatedAt, extra = {}) =>
   toStoredSession(createNewEditorState({ weaponName: 'W', ...extra }), { id, createdAt: '2026-01-01T00:00:00.000Z', updatedAt });
@@ -20,15 +20,6 @@ describe('Speicherort', () => {
     expect(detectBrowser(iphone)).toBe('Safari');
     expect(detectBrowser(android)).toBe('Chrome');
     expect(detectBrowser('… SamsungBrowser/26.0 Chrome/122 …')).toBe('Samsung Internet');
-  });
-
-  it('erkennt Handys und Tablets (Direkt-Sync dort abgeschaltet)', () => {
-    const android = 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36';
-    const desktop = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
-    expect(isMobileDevice(android)).toBe(true);
-    expect(isMobileDevice('Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)')).toBe(true);
-    expect(isMobileDevice(desktop)).toBe(false);
-    expect(isMobileDevice(desktop, true)).toBe(true);
   });
 });
 

@@ -1,7 +1,5 @@
 // Stammdaten: gemeinsame Bausteine (Listenzeile, Gruppenüberschrift, Fehlertext, Speichern).
 import { dbSetMeta } from '../../core/db.js';
-import { store } from '../../store.js';
-import { writeBackupToLinkedFile } from '../backup.js';
 import { bindCollapsibleSections, isSectionOpen, setSectionOpen, setSectionSummary } from '../collapsible.js';
 import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
@@ -86,7 +84,6 @@ export function emptyHint(text) {
 export async function persist(key, value) {
   try {
     await dbSetMeta(key, value);
-    if (store.backupFileHandle) await writeBackupToLinkedFile(true);
   } catch (err) {
     console.error('Stammdaten speichern fehlgeschlagen:', err);
     showToast('Konnte nicht dauerhaft gespeichert werden.');

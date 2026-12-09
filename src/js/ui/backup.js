@@ -1,10 +1,10 @@
-// Backup-Ansicht: JSON-Backup, Import, Stammdaten teilen, CSV, Direkt-Synchronisierung.
+// Backup-Ansicht: JSON-Backup, Import, Stammdaten teilen.
 import { sanitizeAmmoList } from '../core/ammo.js';
 import { mergeAuthorityLog } from '../core/authority.js';
-import { dbDeleteMeta, dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
-import { buildBackupObject, buildCsv, describeImportPlan, extractBackupSessions, mergeMasterList, planImport } from '../core/backup.js';
+import { dbPutSessions, dbSetMeta } from '../core/db.js';
+import { buildBackupObject, describeImportPlan, extractBackupSessions, mergeMasterList, planImport } from '../core/backup.js';
 import { formatDateTime } from '../core/format.js';
-import { getBackupReminder, isMobileDevice } from '../core/storage.js';
+import { getBackupReminder } from '../core/storage.js';
 import { getTodayIso } from '../core/model.js';
 import { sanitizeScoringProfileList, sanitizeWeaponList } from '../core/masterdata.js';
 import { hasShooter, sanitizeClubList, sanitizeShooter } from '../core/people.js';
@@ -44,10 +44,8 @@ export function renderBackupView() {
     reminder.due ? '⚠ Backup fällig' : (store.lastBackupAt ? `Zuletzt ${formatDateTime(store.lastBackupAt).slice(0, 10)}` : ''),
     reminder.due ? 'warn' : '');
   setSectionSummary('backupDb', `${store.sessions.length} Einträge`);
-  setSectionSummary('backupCsv', '');
   setSectionSummary('backupReset', '');
   renderShareSelection();
-  renderFileSyncStatus();
   renderTrashSection();
   renderCloudSection();
 }
@@ -135,199 +133,6 @@ export async function exportJsonBackup() {
   showToast(`Backup gespeichert: ${filename}`);
 }
 
-/* ---------- Direkt-Sync: verknüpfte Backup-Datei (File System Access API) ---------- */
-// Die Verknüpfung (FileSystemFileHandle) wird in IndexedDB gespeichert, damit sie einen
-// Neustart übersteht. Nach dem Neustart verlangt der Browser meist eine erneute Freigabe
-// per Klick („Zugriff erneut erlauben“) – ohne Klick darf die App nicht nachfragen.
-
-// Am Handy/Tablet abgeschaltet: Android-Chrome verweigert dort schon die Dateiauswahl
-// („Zugriff verweigert“, Nutzer-Rückmeldung) – Ersatz ist das Backup über das Teilen-Menü.
-function isMobile() {
-  return isMobileDevice(navigator.userAgent, navigator.userAgentData?.mobile);
-}
-
-export function isFileSyncSupported() {
-  return typeof window.showSaveFilePicker === 'function' && !isMobile();
-}
-
-function renderFileSyncStatus() {
-  const supported = isFileSyncSupported();
-  const mobile = isMobile();
-  byId('fsSyncUnsupported').classList.toggle('hidden', supported || mobile);
-  byId('fsSyncMobileOff').classList.toggle('hidden', !mobile);
-  byId('fsSyncIntro').classList.toggle('hidden', mobile);
-  byId('fsSyncPanel').classList.toggle('hidden', !supported);
-
-  const handle = store.backupFileHandle;
-  const needsPermission = Boolean(handle) && store.backupFilePermission !== 'granted';
-  const { at, error } = store.backupFileSync || {};
-
-  const badge = byId('fsSyncBadge');
-  badge.textContent = handle ? handle.name : 'Nicht verknüpft';
-  badge.className = `text-right font-semibold break-all ${handle ? (needsPermission ? 'text-amber-300' : 'text-emerald-400') : 'text-slate-300'}`;
-  byId('fsSyncLast').textContent = handle && at ? formatDateTime(at) : '–';
-  const errEl = byId('fsSyncError');
-  const errText = handle && needsPermission
-    ? 'Der Browser hat den Zugriff nach dem Neustart zurückgesetzt – „Zugriff erneut erlauben“ tippen.'
-    : (handle && error ? `Letzter Schreibversuch fehlgeschlagen: ${error}` : '');
-  errEl.textContent = errText;
-  errEl.classList.toggle('hidden', !errText);
-
-  byId('btnResumeSyncFile').classList.toggle('hidden', !needsPermission);
-  byId('btnSyncNowFile').classList.toggle('hidden', !handle || needsPermission);
-  byId('btnUnlinkBackupFile').classList.toggle('hidden', !handle);
-
-  let summary = ['Nicht verknüpft', ''];
-  if (mobile) summary = ['Nur am PC', ''];
-  else if (!supported) summary = ['Nicht verfügbar', ''];
-  else if (needsPermission) summary = ['Zugriff nötig', 'warn'];
-  else if (handle && error) summary = ['⚠ Fehler', 'warn'];
-  else if (handle) summary = ['Verknüpft', 'ok'];
-  setSectionSummary('backupSync', ...summary);
-}
-
-async function queryFilePermission(handle, request) {
-  if (!handle || typeof handle.queryPermission !== 'function') return 'granted';
-  try {
-    let state = await handle.queryPermission({ mode: 'readwrite' });
-    if (state === 'prompt' && request) state = await handle.requestPermission({ mode: 'readwrite' });
-    return state;
-  } catch {
-    return 'prompt';
-  }
-}
-
-function describeFileError(err) {
-  const name = err && err.name;
-  if (name === 'NotAllowedError' || name === 'SecurityError') return 'Zugriff verweigert';
-  if (name === 'NotFoundError') return 'Datei nicht gefunden (verschoben oder gelöscht?) – bitte neu verknüpfen';
-  if (name === 'NoModificationAllowedError' || name === 'InvalidStateError') return 'Datei ist gesperrt oder nicht beschreibbar (z. B. Cloud-Ordner)';
-  if (name === 'QuotaExceededError') return 'Kein Speicherplatz';
-  return `${name || 'Fehler'}${err && err.message ? `: ${err.message}` : ''}`;
-}
-
-async function saveFileSyncState() {
-  try {
-    await dbSetMeta('backupFileSync', store.backupFileSync);
-  } catch (err) {
-    console.warn('Sync-Status nicht gespeichert:', err);
-  }
-}
-
-// Absturzschutz: Manche Chrome-Versionen beenden die Seite beim Lesen einer gespeicherten
-// Verknüpfung. Steht die Markierung beim nächsten Start noch, ist das passiert → Verknüpfung
-// verwerfen (ohne sie zu lesen), statt bei jedem Start erneut abzustürzen.
-const RESTORE_GUARD_KEY = 'schiesstagebuch_fsHandleRestorePending';
-
-function setRestoreGuard(on) {
-  try {
-    if (on) localStorage.setItem(RESTORE_GUARD_KEY, '1');
-    else localStorage.removeItem(RESTORE_GUARD_KEY);
-  } catch { /* kein localStorage: ohne Schutz weiter */ }
-}
-
-function hasRestoreGuard() {
-  try {
-    return localStorage.getItem(RESTORE_GUARD_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-// Beim Start: gespeicherte Verknüpfung laden (ohne nachzufragen).
-export async function restoreLinkedBackupFile() {
-  if (!isFileSyncSupported()) return;
-  if (hasRestoreGuard()) {
-    await dbDeleteMeta('backupFileHandle');
-    await dbDeleteMeta('backupFileSync');
-    setRestoreGuard(false);
-    showToast('Direkt-Sync: Verknüpfung konnte nicht geladen werden – bitte Backup-Datei neu verknüpfen.');
-    return;
-  }
-  setRestoreGuard(true);
-  const handle = await dbGetMeta('backupFileHandle', null);
-  setRestoreGuard(false);
-  if (!handle || typeof handle.createWritable !== 'function') return;
-  store.backupFileHandle = handle;
-  store.backupFileSync = (await dbGetMeta('backupFileSync', null)) || { at: null, error: null };
-  store.backupFilePermission = await queryFilePermission(handle, false);
-}
-
-export async function linkLocalBackupFile() {
-  let handle;
-  try {
-    handle = await window.showSaveFilePicker({
-      suggestedName: 'SchiessTagebuch_Datenbank.json',
-      types: [{ description: 'JSON-Datenbank', accept: { 'application/json': ['.json'] } }]
-    });
-  } catch (err) {
-    if (err && err.name === 'AbortError') return;
-    console.warn('Datei-Verknüpfung fehlgeschlagen:', err);
-    showToast(`Datei konnte nicht verknüpft werden: ${describeFileError(err)}`);
-    return;
-  }
-  store.backupFileHandle = handle;
-  store.backupFilePermission = 'granted'; // Auswahl im Dialog gilt als Freigabe
-  store.backupFileSync = { at: null, error: null };
-  try {
-    await dbSetMeta('backupFileHandle', handle);
-  } catch (err) {
-    // Verknüpfung gilt dann nur bis zum Schließen der App
-    console.warn('Verknüpfung nicht dauerhaft gespeichert:', err);
-  }
-  await writeBackupToLinkedFile(false);
-}
-
-export async function resumeLinkedBackupFile() {
-  if (!store.backupFileHandle) return;
-  store.backupFilePermission = await queryFilePermission(store.backupFileHandle, true);
-  if (store.backupFilePermission === 'granted') await writeBackupToLinkedFile(false);
-  else {
-    renderBackupView();
-    showToast('Zugriff nicht erlaubt – Datei bleibt verknüpft, wird aber nicht beschrieben.');
-  }
-}
-
-export async function unlinkBackupFile() {
-  store.backupFileHandle = null;
-  store.backupFilePermission = null;
-  store.backupFileSync = null;
-  await dbDeleteMeta('backupFileHandle');
-  await dbDeleteMeta('backupFileSync');
-  renderBackupView();
-  showToast('Verknüpfung gelöst');
-}
-
-// Schreibt das Backup in die verknüpfte Datei. silent = automatisch nach Änderungen
-// (kein Toast, keine Rückfrage nach Zugriff). Liefert true bei Erfolg.
-export async function writeBackupToLinkedFile(silent = false) {
-  const handle = store.backupFileHandle;
-  if (!handle) return false;
-  store.backupFilePermission = await queryFilePermission(handle, !silent);
-  if (store.backupFilePermission !== 'granted') {
-    renderBackupView();
-    if (!silent) showToast('Kein Zugriff auf die Backup-Datei – „Zugriff erneut erlauben“ tippen.');
-    return false;
-  }
-  try {
-    const writable = await handle.createWritable();
-    await writable.write(buildBackupJsonString());
-    await writable.close();
-    store.backupFileSync = { at: new Date().toISOString(), error: null };
-    await saveFileSyncState();
-    await markBackupDone(); // zeichnet die Backup-Ansicht neu
-    if (!silent) showToast(`Synchronisiert: ${handle.name}`);
-    return true;
-  } catch (err) {
-    console.warn('Direkt-Sync fehlgeschlagen:', err);
-    store.backupFileSync = { at: store.backupFileSync?.at || null, error: describeFileError(err) };
-    await saveFileSyncState();
-    renderBackupView();
-    if (!silent) showToast(`Schreiben fehlgeschlagen: ${describeFileError(err)}`);
-    return false;
-  }
-}
-
 export async function importJsonBackup(file) {
   if (!file) return;
   let parsed;
@@ -413,15 +218,4 @@ async function applyImport(parsed, toWrite, stats) {
     console.error('Import fehlgeschlagen:', err);
     showToast('Import fehlgeschlagen – es wurde nichts geändert.');
   }
-}
-
-export function exportCsv() {
-  if (store.sessions.length === 0) {
-    showToast('Keine Einträge für CSV-Export vorhanden.');
-    return;
-  }
-  const blob = new Blob([buildCsv(store.sessions)], { type: 'text/csv;charset=utf-8' });
-  const filename = `SchiessTagebuch_${getTodayIso()}.csv`;
-  triggerBlobDownload(blob, filename);
-  showToast(`CSV exportiert: ${filename}`);
 }

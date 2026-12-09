@@ -21,9 +21,6 @@ export const store = {
   ammoEditId: null,         // null = Formular für neuen Datensatz, sonst ID des bearbeiteten
   lastBackupAt: null,
   isDirty: false,           // Ungespeicherte Änderungen im Editor?
-  backupFileHandle: null,   // Verknüpfte Datei für Direkt-Synchronisierung (in IndexedDB gemerkt)
-  backupFilePermission: null, // 'granted' | 'prompt' | 'denied' – Schreibzugriff auf die Datei
-  backupFileSync: null,     // { at, error } letzter Schreibversuch in die Datei
   storagePersisted: null,   // true = Browser löscht die Daten nicht von selbst
   afterSaveOffer: true,     // Nach dem Speichern Backup & Grafik anbieten
   reminderDismissed: false, // Backup-Erinnerung bis zum nächsten Start ausgeblendet

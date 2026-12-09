@@ -4,7 +4,7 @@ import { getRingMax, getRoundsCount, getShotsPerRound } from '../core/scoring.js
 import { store } from '../store.js';
 import { closeAmmoForm, isAmmoFormOpen, selectAmmoById } from './ammo.js';
 import {
-  exportCsv, exportJsonBackup, exportSharedMasterData, importJsonBackup, linkLocalBackupFile, renderShareSelection, resumeLinkedBackupFile, unlinkBackupFile, writeBackupToLinkedFile
+  exportJsonBackup, exportSharedMasterData, importJsonBackup, renderShareSelection
 } from './backup.js';
 import { bindCollapsibleSections, setSectionOpen } from './collapsible.js';
 import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
@@ -227,13 +227,6 @@ export function bindEvents() {
     e.target.value = '';
   });
   document.querySelectorAll('input[name="shareCategory"]').forEach(el => el.addEventListener('change', renderShareSelection));
-  byId('btnExportCsv').addEventListener('click', exportCsv);
-  byId('btnLinkBackupFile').addEventListener('click', linkLocalBackupFile);
-  byId('btnSyncNowFile').addEventListener('click', () => writeBackupToLinkedFile(false));
-  byId('btnResumeSyncFile').addEventListener('click', resumeLinkedBackupFile);
-  byId('btnUnlinkBackupFile').addEventListener('click', () => {
-    openConfirm('Verknüpfung lösen?', 'Die Datei bleibt erhalten, wird aber nicht mehr automatisch beschrieben.', unlinkBackupFile);
-  });
   byId('btnWipeDatabase').addEventListener('click', () => {
     openConfirm(
       'Gesamtes Tagebuch leeren?',

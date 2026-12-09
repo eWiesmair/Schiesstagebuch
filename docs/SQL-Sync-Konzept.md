@@ -60,7 +60,7 @@ abgeglichen; ist er es nicht, sammelt die App die Änderungen und schickt sie be
   - ✅ `trash`: Papierkorb (gelöschte Einträge, 30 Tage).
   - `syncConfig`: `{ url, username, token, enabled }` (Stufe 3)
   - `syncState`: `{ pushedRev, cursor, lastSyncAt, lastError }` (Stufe 3) – `pushedRev` = höchste hochgeladene Änderungsnummer.
-- Nicht synchronisiert (gerätebezogen): Entwurf (`localStorage`), `backupFileHandle`, `afterSaveOffer`,
+- Nicht synchronisiert (gerätebezogen): Entwurf (`localStorage`), `afterSaveOffer`,
   `lastBackupAt`, `recordOptions`, `syncConfig`.
 
 ### 3.2 Server (Empfehlung: PHP 8 + PDO)
@@ -207,7 +207,7 @@ Kein „Background Sync“ des Browsers (Safari/iOS kann es nicht) – Sync nur,
 - **Status-Symbol** oben (dezent): ✓ synchron · ↑3 ausstehend · ⏸ Server nicht erreichbar (normal, kein Fehler) ·
   ⚠ Handlung nötig (Schlüssel ungültig, App veraltet).
 - **Backup-Erinnerung:** erfolgreicher Sync in den letzten 14 Tagen gilt als Backup.
-- JSON-Backup, Import und verknüpfte Datei bleiben unverändert erhalten (Notfallweg ohne Server).
+- JSON-Backup und Import bleiben unverändert erhalten (Notfallweg ohne Server).
 
 ## 8. Netzwerk & Sicherheit (wichtig für „Server im Heimnetz“)
 

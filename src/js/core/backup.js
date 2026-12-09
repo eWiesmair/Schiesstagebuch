@@ -1,12 +1,7 @@
-// JSON-Backup und CSV-Export (reine Funktionen, ohne DOM).
-import { getAwardResultParts, getCompetitionName, hasCompetitionReport } from './competition.js';
-import { DEFAULT_ROUNDS_COUNT, SESSION_SCHEMA_VERSION } from './constants.js';
-import { formatGermanDecimal, formatHitFactor, formatSeconds } from './format.js';
-import { cloneSessionToEditor, createId, getShotsFired } from './model.js';
-import { getRingMax, getSessionTypeLabel } from './scoring.js';
-import { getSessionTypeConfig } from './sessionType.js';
+// JSON-Backup und Import-Normalisierung (reine Funktionen, ohne DOM).
+import { SESSION_SCHEMA_VERSION } from './constants.js';
+import { cloneSessionToEditor, createId } from './model.js';
 import { clampFutureTimestamps, toStoredSession } from './session.js';
-import { computeStatistics, getCurrentRounds } from './stats.js';
 
 export const BACKUP_SCHEMA_VERSION = 1;
 
@@ -114,64 +109,4 @@ export function describeImportPlan(stats) {
   if (stats.skippedOlder) parts.push(`${stats.skippedOlder} übersprungen (älter als vorhanden)`);
   if (stats.invalid) parts.push(`${stats.invalid} ungültig`);
   return parts.join(' • ') || 'keine Einträge';
-}
-
-function csvEscape(value) {
-  const s = String(value === null || value === undefined ? '' : value);
-  return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
-
-const CSV_BASE_HEADER = [
-  'Datum', 'Art', 'Waffe', 'Kaliber', 'Distanz', 'Modus', 'Faktor',
-  'Gesamt', 'Maximum', 'Schuesse', 'Innenzehner_X',
-  'Schnitt_Serie', 'Schnitt_Schuss', 'Munition', 'Stand',
-  'Runden_bzw_Ziele', 'Schuss_pro_Runde_bzw_Papierziel', 'Stahlziele', 'Hoechstwert',
-  'Bewerb', 'Platz', 'Teilnehmer', 'Bewerbsbericht',
-  'IPSC_Zeit_s', 'IPSC_No_Shoots', 'IPSC_Verfahrensfehler', 'IPSC_Strafpunkte', 'IPSC_Hit_Factor'
-];
-
-// Kopfzeile: feste Spalten + R01 … Rnn (nn = größte Rundenzahl, mindestens 10)
-export function buildCsvHeader(roundColumns = DEFAULT_ROUNDS_COUNT) {
-  const rounds = Array.from({ length: roundColumns }, (_, i) => `R${String(i + 1).padStart(2, '0')}`);
-  return [...CSV_BASE_HEADER, ...rounds];
-}
-
-// CSV (Semikolon-getrennt, CRLF, mit UTF-8-BOM für Excel).
-export function buildCsv(sessions) {
-  const editors = sessions.map(s => cloneSessionToEditor(s));
-  const roundColumns = Math.max(DEFAULT_ROUNDS_COUNT, ...editors.map(ed => ed.roundsCount));
-  const lines = [buildCsvHeader(roundColumns).join(';')];
-  editors.forEach(ed => {
-    const st = computeStatistics(ed);
-    const type = getSessionTypeConfig(ed);
-    const rounds = getCurrentRounds(ed);
-    const roundStrings = type.shooting ? rounds.map((r, i) => `${st.roundStats[i].sum} (${r.filter(Boolean).join(',')})`) : [];
-    while (roundStrings.length < roundColumns) roundStrings.push('');
-    const ipsc = ed.scoringMode === 'ipsc';
-    // Ohne Schussdaten (DryFire, Weiterbildung, Siegerehrung): keine Kennzahlen; Siegerehrung: Gesamtergebnis
-    // in „Gesamt“ (Höchstwert in „Maximum“) bzw. „IPSC_Hit_Factor“
-    const awardParts = getAwardResultParts(ed) || { value: '', max: '' };
-    const award = awardParts.value;
-    const scoreCols = type.shooting
-      ? [st.totalScore, st.maxTotal, st.totalShots, st.xCount, formatGermanDecimal(st.avgPerSeriesExact), formatGermanDecimal(st.avgPerShotExact)]
-      : [ipsc ? '' : award, ipsc ? '' : awardParts.max, type.shotCount && ed.shotCount !== '' ? getShotsFired(ed, 0) : '', '', '', ''];
-    const ipscCols = !ipsc ? ['', '', '', '', '']
-      : type.shooting
-        ? [formatSeconds(ed.ipscTime).replace('–', ''), ed.ipscNoShoots, ed.ipscProcedurals, st.penalties, st.hitFactor === null ? '' : formatHitFactor(st.hitFactor)]
-        : ['', '', '', '', award];
-    lines.push([
-      ed.date, getSessionTypeLabel(ed), ed.weaponName, ed.weaponCaliber, ed.distance, type.live || type.result ? ed.scoringMode : '',
-      ipsc && (type.live || type.result) ? ed.ipscFactor : '',
-      ...scoreCols,
-      ed.ammo, ed.location,
-      ...(type.shooting
-        ? [ed.roundsCount, ed.shotsPerRound, ipsc ? ed.steelTargets : '', ed.scoringMode === 'rings' ? getRingMax(ed) : '']
-        : ['', '', '', '']),
-      getCompetitionName(ed), type.placement ? ed.placement : '', type.placement ? ed.participants : '',
-      hasCompetitionReport(ed) ? ed.competitionReport : '',
-      ...ipscCols,
-      ...roundStrings
-    ].map(csvEscape).join(';'));
-  });
-  return '\uFEFF' + lines.join('\r\n');
 }

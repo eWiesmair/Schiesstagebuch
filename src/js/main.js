@@ -1,7 +1,7 @@
 // Einstiegspunkt: Datenbank öffnen, Zustand wiederherstellen, UI starten.
 import { sanitizeAmmoList } from './core/ammo.js';
 import { sanitizeAuthorityLog } from './core/authority.js';
-import { dbGetMeta, dbSetMeta, dbUpdateJournal, openDatabase } from './core/db.js';
+import { dbDeleteMeta, dbGetMeta, dbSetMeta, dbUpdateJournal, openDatabase } from './core/db.js';
 import {
   applyProfileToState, DEFAULT_SCORING_PROFILES, findProfileForState,
   sanitizeScoringProfileList, sanitizeWeaponList
@@ -24,9 +24,18 @@ import { bindProofEvents } from './ui/proof.js';
 import { renderCanvas } from './ui/preview.js';
 import { bindStorageEvents, renderBackupReminder, requestPersistentStorage } from './ui/storage.js';
 import { refreshSessionsFromDb } from './ui/sessions.js';
-import { restoreLinkedBackupFile } from './ui/backup.js';
 import { loadTrash } from './ui/trash.js';
 import { bindCloudEvents, initCloud } from './ui/cloud.js';
+
+// Entfernter Direkt-Sync (verknüpfte Backup-Datei): Reste älterer Versionen löschen.
+// Nur löschen, nie lesen – manche Chrome-Versionen stürzen beim Lesen gespeicherter Datei-Verknüpfungen ab.
+async function removeLegacyFileSync() {
+  try {
+    await dbDeleteMeta('backupFileHandle');
+    await dbDeleteMeta('backupFileSync');
+    localStorage.removeItem('schiesstagebuch_fsHandleRestorePending');
+  } catch { /* unkritisch */ }
+}
 
 export async function init() {
   initAppInfo();
@@ -59,7 +68,7 @@ export async function init() {
     // Änderungsprotokoll für den Server-Sync anlegen bzw. mit dem Datenbestand abgleichen
     await dbUpdateJournal();
     await requestPersistentStorage();
-    await restoreLinkedBackupFile();
+    await removeLegacyFileSync();
     await initCloud();
     renderBackupReminder();
   } catch (err) {
