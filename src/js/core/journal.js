@@ -6,8 +6,9 @@
 // Datensätze bleiben als „Grabstein“ (Löschzeitpunkt) stehen, damit ein Server sie nicht zurückbringt.
 // Die Datensätze selbst bleiben unverändert (Backups, Stammdaten-Dateien und Tests sind nicht betroffen).
 //
-// journal = { version, deviceId, seq, entries: { "kind:id": { u, h, r, d? } } }
-//   u = Änderungszeit (ISO), h = Fingerabdruck, r = Änderungsnummer, d = Löschzeit (nur bei Grabsteinen)
+// journal = { version, deviceId, seq, entries: { "kind:id": { u, h, r, d?, y? } } }
+//   u = Änderungszeit (ISO), h = Fingerabdruck, r = Änderungsnummer, d = Löschzeit (nur bei Grabsteinen),
+//   y = Änderungsnummer, die zuletzt mit der Cloud abgeglichen wurde (fehlt/≠ r → noch hochzuladen)
 
 export const JOURNAL_VERSION = 1;
 export const JOURNAL_META_KEY = 'syncJournal';
@@ -98,6 +99,7 @@ export function sanitizeJournal(raw, deviceIdFallback = '') {
     const u = validIso(e.u) || d;
     if (!r || !u) return;
     entries[key] = d ? { u, h: '', r, d } : { u, h: String(e.h || ''), r };
+    if (Number.isInteger(e.y) && e.y > 0 && e.y <= r) entries[key].y = e.y;
     maxRev = Math.max(maxRev, r);
   });
   return {
@@ -154,8 +156,48 @@ export function listChangesSince(journal, sinceRev = 0) {
   return Object.entries(j.entries)
     .filter(([, e]) => e.r > sinceRev)
     .sort((a, b) => a[1].r - b[1].r)
-    .map(([key, e]) => {
-      const i = key.indexOf(':');
-      return { kind: key.slice(0, i), id: key.slice(i + 1), updatedAt: e.u, deletedAt: e.d || null, rev: e.r };
-    });
+    .map(([key, e]) => ({ ...splitKey(key), updatedAt: e.u, deletedAt: e.d || null, rev: e.r }));
+}
+
+const splitKey = (key) => {
+  const i = key.indexOf(':');
+  return { kind: key.slice(0, i), id: key.slice(i + 1) };
+};
+
+// Noch nicht mit der Cloud abgeglichene Änderungen (älteste zuerst)
+export function listPendingChanges(journal) {
+  const j = sanitizeJournal(journal);
+  return Object.entries(j.entries)
+    .filter(([, e]) => e.y !== e.r)
+    .sort((a, b) => a[1].r - b[1].r)
+    .map(([key, e]) => ({ ...splitKey(key), updatedAt: e.u, deletedAt: e.d || null, rev: e.r }));
+}
+
+/**
+ * Hochgeladene Stände als abgeglichen markieren: items = [{ kind, id, rev }].
+ * Wurde ein Datensatz inzwischen erneut geändert (r ≠ rev), bleibt er ausstehend.
+ */
+export function markSynced(journal, items) {
+  const j = sanitizeJournal(journal);
+  const entries = { ...j.entries };
+  (items || []).forEach(({ kind, id, rev }) => {
+    const key = `${kind}:${id}`;
+    const e = entries[key];
+    if (e && e.r === rev) entries[key] = { ...e, y: rev };
+  });
+  return { ...j, entries };
+}
+
+/**
+ * Einen aus der Cloud eingespielten Stand eintragen: gilt sofort als abgeglichen (kein Zurückschicken).
+ * remote = { kind, id, updatedAt, deletedAt, record } – record ist der Datensatz, wie er lokal gespeichert wurde.
+ */
+export function applyRemoteEntry(journal, { kind, id, updatedAt, deletedAt = null, record = null }) {
+  const j = sanitizeJournal(journal);
+  const seq = j.seq + 1;
+  const d = validIso(deletedAt);
+  const u = validIso(updatedAt) || d;
+  if (!kind || !id || !u) return j;
+  const entry = d ? { u, h: '', r: seq, d, y: seq } : { u, h: hashRecord(record), r: seq, y: seq };
+  return { ...j, seq, entries: { ...j.entries, [`${kind}:${id}`]: entry } };
 }

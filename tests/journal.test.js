@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  collectSyncRecords, createJournal, hashRecord, hasShooterData, listChangesSince,
+  applyRemoteEntry, collectSyncRecords, createJournal, hashRecord, hasShooterData, listChangesSince, listPendingChanges, markSynced,
   reconcileJournal, sanitizeJournal, stableStringify, SYNC_META_KEYS
 } from '../src/js/core/journal.js';
 
@@ -154,5 +154,61 @@ describe('sanitizeJournal / listChangesSince', () => {
       { kind: 'session', id: 's1', updatedAt: T1, deletedAt: T1, rev: 3 }
     ]);
     expect(listChangesSince(j, 2)).toHaveLength(1);
+  });
+});
+
+describe('Abgleich-Status (Cloud)', () => {
+  const rec = (kind, id, record, updatedAt = '') => ({ kind, id, updatedAt, record });
+  const base = () => reconcileJournal(createJournal('dev1'), [
+    rec('session', 's1', { id: 's1', v: 1 }, T0),
+    rec('weapon', 'w1', { id: 'w1', name: 'Glock' })
+  ], T0).journal;
+
+  it('neue und geänderte Datensätze sind ausstehend, abgeglichene nicht', () => {
+    let j = base();
+    expect(listPendingChanges(j).map(c => `${c.kind}:${c.id}`)).toEqual(['session:s1', 'weapon:w1']);
+    j = markSynced(j, listPendingChanges(j));
+    expect(listPendingChanges(j)).toEqual([]);
+    // Änderung nach dem Abgleich → wieder ausstehend
+    j = reconcileJournal(j, [rec('session', 's1', { id: 's1', v: 2 }, T1), rec('weapon', 'w1', { id: 'w1', name: 'Glock' })], T1).journal;
+    expect(listPendingChanges(j)).toEqual([{ kind: 'session', id: 's1', updatedAt: T1, deletedAt: null, rev: 3 }]);
+    // Löschung ist ebenfalls ausstehend
+    j = markSynced(j, listPendingChanges(j));
+    j = reconcileJournal(j, [rec('session', 's1', { id: 's1', v: 2 }, T1)], T2).journal;
+    expect(listPendingChanges(j)).toEqual([{ kind: 'weapon', id: 'w1', updatedAt: T2, deletedAt: T2, rev: 4 }]);
+  });
+
+  it('während des Hochladens erneut geändert → bleibt ausstehend', () => {
+    let j = base();
+    const uploading = listPendingChanges(j);
+    j = reconcileJournal(j, [rec('session', 's1', { id: 's1', v: 9 }, T1), rec('weapon', 'w1', { id: 'w1', name: 'Glock' })], T1).journal;
+    j = markSynced(j, uploading);
+    expect(listPendingChanges(j).map(c => c.id)).toEqual(['s1']);
+  });
+
+  it('aus der Cloud eingespielte Stände gelten als abgeglichen und erzeugen kein Echo', () => {
+    let j = markSynced(base(), listPendingChanges(base()));
+    const remote = { id: 'w2', name: 'CZ Shadow 2' };
+    j = applyRemoteEntry(j, { kind: 'weapon', id: 'w2', updatedAt: T1, record: remote });
+    expect(j.entries['weapon:w2']).toMatchObject({ u: T1, y: j.entries['weapon:w2'].r });
+    expect(listPendingChanges(j)).toEqual([]);
+    // anschließender Abgleich mit dem gespeicherten Bestand: nichts ändert sich
+    const again = reconcileJournal(j, [
+      rec('session', 's1', { id: 's1', v: 1 }, T0), rec('weapon', 'w1', { id: 'w1', name: 'Glock' }), rec('weapon', 'w2', remote)
+    ], T2);
+    expect(again.changed).toBe(0);
+    // Löschung aus der Cloud
+    j = applyRemoteEntry(again.journal, { kind: 'session', id: 's1', updatedAt: T2, deletedAt: T2 });
+    expect(j.entries['session:s1']).toMatchObject({ d: T2, h: '' });
+    expect(listPendingChanges(j)).toEqual([]);
+    // unbrauchbare Angaben ändern nichts
+    expect(applyRemoteEntry(j, { kind: 'weapon', id: 'w9', updatedAt: 'nie' })).toEqual(j);
+  });
+
+  it('Abgleich-Status übersteht Speichern und Laden', () => {
+    const j = markSynced(base(), listPendingChanges(base()));
+    expect(sanitizeJournal(JSON.parse(JSON.stringify(j)))).toEqual(j);
+    const broken = sanitizeJournal({ ...j, entries: { 'weapon:w1': { u: T0, h: 'x', r: 2, y: 5 } } });
+    expect(broken.entries['weapon:w1'].y).toBeUndefined();
   });
 });
