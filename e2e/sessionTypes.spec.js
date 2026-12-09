@@ -33,6 +33,8 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await expect(page.locator('#awardMaxLabel')).toContainText('von max. Ringe');
   await page.fill('#inputAwardResult', '1124,5');
   await page.fill('#inputAwardMax', '1200');
+  await visible(page, 'shotCountWrap');
+  await page.fill('#inputShotCount', '30');
   await page.fill('#inputCompetitionReport', 'Vier Runden, Streichresultat.');
   await expect(page.locator('#headerSummaryBadge')).toHaveText('Platz 2 von 31');
   // Ziffern landen nicht als Treffer
@@ -96,19 +98,20 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await ceremony.click();
   await visible(page, 'viewEntry');
   await expect(page.locator('#entryDetails')).toContainText('1124,5 / 1200 Ringe');
+  await expect(page.locator('#entryDetails')).toContainText('30 Schuss');
   await expect(page.locator('#entryRoundsSection')).toBeHidden();
   await expect(page.locator('#entryReportTitle')).toHaveText('Notiz');
   await goHome(page);
 
-  // Nachweis: Arten wählbar, Siegerehrung als Zeile ohne Zählung
+  // Nachweis: Arten wählbar, Siegerehrung als Zeile ohne Zählung (ihre Schüsse zählen mit)
   await page.click('#homeTileProof');
   await expect(page.locator('#proofRecordCount')).toHaveText('2 Termine');
   await page.click('#btnOpenRecord');
   await visible(page, 'recordModal');
-  await expect(page.locator('#recordCount')).toHaveText('2 Termine · + 1 Siegerehrung · 120 Schuss');
+  await expect(page.locator('#recordCount')).toHaveText('2 Termine · + 1 Siegerehrung · 150 Schuss');
   await expect(page.locator('#recordTypes')).toContainText('Siegerehrung (1)');
   await page.uncheck('[data-record-type="dryfire"]');
-  await expect(page.locator('#recordCount')).toHaveText('1 Termin · + 1 Siegerehrung · 120 Schuss');
+  await expect(page.locator('#recordCount')).toHaveText('1 Termin · + 1 Siegerehrung · 150 Schuss');
   await page.check('[data-record-type="dryfire"]');
   await page.click('#btnRecordPreview');
   const sheet = page.locator('#recordSheet');

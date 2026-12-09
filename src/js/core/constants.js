@@ -102,7 +102,7 @@ export const SESSION_TYPES = {
   },
   ceremony: {
     label: 'Siegerehrung', canvasLabel: 'SIEGEREHRUNG', hint: 'Cup-Gesamtwertung – zählt nicht als Termin',
-    shooting: false, live: false, counted: false, weapon: true, named: true, placement: true, result: true,
+    shooting: false, live: false, counted: false, weapon: true, named: true, placement: true, result: true, shotCount: true,
     nameLabel: 'Name des Cups / der Wertung (in der Grafik)', namePlaceholder: 'z. B. Landescup KK 2026 – Gesamtwertung',
     notesLabel: 'Notiz', notesPlaceholder: 'Runden, Wertungsmodus, Preise …'
   }

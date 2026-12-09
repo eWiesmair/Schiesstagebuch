@@ -74,6 +74,12 @@ describe('Arten ohne Schussdaten', () => {
     expect(summarizeEntry(st, profiles).primary).toBe('HF 5,1235');
   });
 
+  it('Siegerehrung mit Schusszahl: Zeile „Schuss“', () => {
+    const st = ringEntry({ sessionType: 'ceremony', placement: 3, awardResult: '869', awardMax: '1200', shotCount: '30' });
+    const map = Object.fromEntries(describeEntryDetails(st, profiles).map(r => [r.label, r.value]));
+    expect(map).toMatchObject({ Ergebnis: '869 / 1200 Ringe', Schuss: '30 Schuss' });
+  });
+
   it('DryFire und Weiterbildung mit Waffe; Weiterbildung mit Schusszahl', () => {
     expect(summarizeEntry(ringEntry({ sessionType: 'dryfire' }), profiles)).toMatchObject({
       type: 'DryFire', primary: '', secondary: '', title: 'Glock 17', subtitle: 'SV Nord'
