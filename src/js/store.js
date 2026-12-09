@@ -23,12 +23,12 @@ export const store = {
   isDirty: false,           // Ungespeicherte Änderungen im Editor?
   storagePersisted: null,   // true = Browser löscht die Daten nicht von selbst
   afterSaveOffer: true,     // Nach dem Speichern Backup & Grafik anbieten
-  reminderDismissed: false, // Backup-Erinnerung bis zum nächsten Start ausgeblendet
   buildInfo: { version: '', commit: '', date: '', pr: '' }, // Version und Stand dieser App (aus <meta name="app-build">)
   update: { status: 'idle', remote: null, checkedAt: 0 },   // Update-Prüfung: idle | checking | current | update | ahead | error
   updateDismissedVersion: null, // Update-Hinweis für diese Version mit „Später“ ausgeblendet (bis zum nächsten Start)
 
   activeView: 'home',       // 'home' | 'editor' | 'logbook' | 'entry' | 'master' | 'stats' | 'proof' | 'backup'
+  entryBackView: 'logbook', // Ansicht: Ziel von „Zurück“ (Tagebuch bzw. Startseite)
   viewEntryId: null,        // Ansicht: angezeigter Eintrag (schreibgeschützt)
   viewState: null,          // Ansicht: Eintrag im Editor-Format (unabhängig vom Entwurf)
   editReturnEntryId: null,  // Editor: aus der Ansicht dieses Eintrags geöffnet → Zurück & Speichern führen dorthin

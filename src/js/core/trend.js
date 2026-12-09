@@ -69,3 +69,12 @@ export function analyzeTrend(points) {
   else result.verdict = 'stable';
   return result;
 }
+
+// Punkte einer kleinen Kurve (SVG-Polyline) in einem Feld w × h, 2 px Rand oben/unten; gleiche Werte: Mitte
+export function sparklinePoints(values, w, h) {
+  const min = Math.min(...values);
+  const span = Math.max(...values) - min;
+  const step = w / Math.max(values.length - 1, 1);
+  const y = (v) => (span ? h - 2 - ((v - min) / span) * (h - 4) : h / 2);
+  return values.map((v, i) => `${(i * step).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+}

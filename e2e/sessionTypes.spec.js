@@ -83,6 +83,7 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
 
   // Startseite: Siegerehrung zählt nicht als Termin
   await expect(page.locator('#homeProofInfo')).toHaveText('2 Termine in 12 Mon.');
+  await expect(page.locator('#homeKpiTermine')).toHaveText('2');
 
   // Tagebuch & Eintrag-Ansicht
   await page.click('#homeTileLogbook');

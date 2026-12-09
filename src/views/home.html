@@ -1,54 +1,93 @@
     <!-- =================================================================== -->
     <!-- HOME-SCREEN                                                         -->
+    <!-- Reihenfolge: Kennzahlen + Trend · Erfassen/Tagebuch · Zuletzt ·     -->
+    <!-- Auswerten (Analyse, Nachweis) · Verwalten (Stammdaten, Einstellungen) -->
     <!-- =================================================================== -->
-    <main id="viewHome" class="hidden space-y-3">
+    <main id="viewHome" class="hidden space-y-4">
+      <!-- Kennzahlen + Trend -->
+      <section class="rounded-2xl bg-tactical-900 border border-white/10" aria-label="Kennzahlen">
+        <div class="grid grid-cols-3 py-3 sm:py-4">
+          <div class="text-center px-1">
+            <div id="homeKpiEntries" class="font-condensed text-2xl sm:text-3xl font-bold text-white leading-tight">0</div>
+            <div class="text-[10.5px] sm:text-xs text-slate-400">Einträge</div>
+          </div>
+          <div class="text-center px-1 border-l border-white/[0.07]">
+            <div id="homeKpiShots" class="font-condensed text-2xl sm:text-3xl font-bold text-white leading-tight">0</div>
+            <div class="text-[10.5px] sm:text-xs text-slate-400">Schuss / 12 Mon.</div>
+          </div>
+          <div class="text-center px-1 border-l border-white/[0.07]">
+            <div id="homeKpiTermine" class="font-condensed text-2xl sm:text-3xl font-bold text-white leading-tight">0</div>
+            <div class="text-[10.5px] sm:text-xs text-slate-400">Termine / 12 Mon.</div>
+          </div>
+        </div>
+        <button id="homeTrendLink" type="button" class="w-full flex items-center gap-3 border-t border-white/[0.07] px-3.5 py-2.5 text-left rounded-b-2xl hover:bg-tactical-850 transition touch-manipulation">
+          <span id="homeStatsInfo" class="flex-1 min-w-0 text-xs sm:text-sm font-semibold text-slate-400 leading-snug"></span>
+          <svg id="homeTrendSpark" class="hidden w-28 h-7 shrink-0" viewBox="0 0 112 28" preserveAspectRatio="none" aria-hidden="true">
+            <polyline fill="none" stroke="#E2B862" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" points=""/>
+          </svg>
+        </button>
+      </section>
+
+      <!-- Hauptaktionen -->
       <div class="grid grid-cols-2 gap-3">
-        <button id="homeTileEditor" type="button" class="home-tile group text-left rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 p-3.5 sm:p-5 transition active:scale-[0.99] touch-manipulation flex flex-col gap-2.5 min-h-[150px] sm:min-h-[170px]">
-          <div class="flex items-center justify-between gap-3">
-            <div class="w-11 h-11 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div>
-            <span class="text-slate-500 group-hover:text-gold-400 text-xl">›</span>
-          </div>
-          <div>
-            <div class="text-base sm:text-lg font-bold text-white">Erfassen</div>
-            <div class="text-[11px] sm:text-xs text-slate-400">Training oder Bewerb erfassen</div>
-          </div>
-          <div id="homeEditorInfo" class="mt-auto text-[11px] sm:text-xs font-semibold text-gold-300"></div>
+        <button id="homeTileEditor" type="button" class="home-tile group text-left rounded-2xl bg-gradient-to-br from-gold-500/20 to-tactical-900 to-70% hover:bg-tactical-850 border border-gold-500/45 hover:border-gold-500/70 p-3.5 sm:p-5 transition active:scale-[0.99] touch-manipulation flex flex-col gap-2 min-h-[118px] sm:min-h-[140px]">
+          <div class="w-10 h-10 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div>
+          <div class="text-base sm:text-lg font-bold text-white">Erfassen</div>
+          <div id="homeEditorInfo" class="mt-auto text-[11px] sm:text-xs font-semibold text-gold-300 leading-snug"></div>
         </button>
-        <button id="homeTileLogbook" type="button" class="home-tile group text-left rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 p-3.5 sm:p-5 transition active:scale-[0.99] touch-manipulation flex flex-col gap-2.5 min-h-[150px] sm:min-h-[170px]">
-          <div class="flex items-center justify-between gap-3">
-            <div class="w-11 h-11 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 7h8M8 11h6" stroke-linecap="round"/></svg></div>
-            <span class="text-slate-500 group-hover:text-gold-400 text-xl">›</span>
-          </div>
-          <div>
-            <div class="text-base sm:text-lg font-bold text-white">Tagebuch</div>
-            <div class="text-[11px] sm:text-xs text-slate-400">Alle Einträge ansehen, öffnen, exportieren</div>
-          </div>
-          <div id="homeLogbookInfo" class="mt-auto text-[11px] sm:text-xs font-semibold text-gold-300"></div>
+        <button id="homeTileLogbook" type="button" class="home-tile group text-left rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 p-3.5 sm:p-5 transition active:scale-[0.99] touch-manipulation flex flex-col gap-2 min-h-[118px] sm:min-h-[140px]">
+          <div class="w-10 h-10 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 7h8M8 11h6" stroke-linecap="round"/></svg></div>
+          <div class="text-base sm:text-lg font-bold text-white">Tagebuch</div>
+          <div id="homeLogbookInfo" class="mt-auto text-[11px] sm:text-xs font-semibold text-gold-300 leading-snug"></div>
         </button>
       </div>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-        <button id="homeTileMaster" type="button" class="home-tile group text-left rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 p-3 sm:p-4 transition active:scale-[0.99] touch-manipulation flex flex-col gap-2 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round"/></svg></div>
-          <div class="text-sm sm:text-base font-bold text-white truncate">Stammdaten</div>
-          <div id="homeMasterInfo" class="mt-auto text-[10px] sm:text-xs font-semibold text-gold-300 leading-snug break-words"></div>
-        </button>
-        <button id="homeTileStats" type="button" class="home-tile group text-left rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 p-3 sm:p-4 transition active:scale-[0.99] touch-manipulation flex flex-col gap-2 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 16l4-5 4 3 5-7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-          <div class="text-sm sm:text-base font-bold text-white truncate">Analyse</div>
-          <div id="homeStatsInfo" class="mt-auto text-[10px] sm:text-xs font-semibold text-gold-300 leading-snug break-words"></div>
-        </button>
-        <button id="homeTileProof" type="button" class="home-tile group text-left rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 p-3 sm:p-4 transition active:scale-[0.99] touch-manipulation flex flex-col gap-2 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg></div>
-          <div class="text-sm sm:text-base font-bold text-white truncate">Nachweis</div>
-          <div id="homeProofInfo" class="mt-auto text-[10px] sm:text-xs font-semibold text-gold-300 leading-snug break-words"></div>
-        </button>
-        <button id="homeTileBackup" type="button" class="home-tile group text-left rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 p-3 sm:p-4 transition active:scale-[0.99] touch-manipulation flex flex-col gap-2 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
-          <div class="text-sm sm:text-base font-bold text-white truncate">Einstellungen</div>
-          <div id="homeBackupInfo" class="mt-auto text-[10px] sm:text-xs font-semibold text-gold-300 leading-snug break-words"></div>
-        </button>
-      </div>
-      <div class="flex justify-center pt-1">
+
+      <!-- Zuletzt: die neuesten Einträge (nur mit Einträgen sichtbar) -->
+      <section id="homeRecent" class="hidden" aria-labelledby="homeRecentTitle">
+        <div class="flex items-baseline justify-between mx-0.5 mb-1.5">
+          <h2 id="homeRecentTitle" class="text-[11px] font-bold tracking-widest uppercase text-slate-500">Zuletzt</h2>
+          <button id="homeRecentAll" type="button" class="text-xs sm:text-sm font-semibold text-gold-400 hover:text-gold-300">Alle ›</button>
+        </div>
+        <div id="homeRecentList" class="rounded-2xl bg-tactical-900 border border-white/10 divide-y divide-white/[0.06] overflow-hidden"></div>
+      </section>
+
+      <!-- Auswerten -->
+      <section aria-labelledby="homeGroupEval">
+        <h2 id="homeGroupEval" class="mx-0.5 mb-1.5 text-[11px] font-bold tracking-widest uppercase text-slate-500">Auswerten</h2>
+        <div class="rounded-2xl bg-tactical-900 border border-white/10 divide-y divide-white/[0.06] overflow-hidden">
+          <button id="homeTileStats" type="button" class="home-row w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-tactical-850 transition touch-manipulation">
+            <span class="w-9 h-9 shrink-0 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 16l4-5 4 3 5-7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="flex-1 min-w-0"><span class="block text-sm sm:text-base font-bold text-white">Analyse</span><span class="block text-xs text-slate-400 truncate">Statistik, Trend, Vergleiche</span></span>
+            <span class="text-slate-500 text-xl">›</span>
+          </button>
+          <button id="homeTileProof" type="button" class="home-row w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-tactical-850 transition touch-manipulation">
+            <span class="w-9 h-9 shrink-0 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg></span>
+            <span class="flex-1 min-w-0"><span class="block text-sm sm:text-base font-bold text-white">Nachweis</span><span id="homeProofInfo" class="block text-xs text-slate-400 leading-snug"></span></span>
+            <span id="homeProofBadge" class="hidden shrink-0 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/35"></span>
+            <span class="text-slate-500 text-xl">›</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Verwalten -->
+      <section aria-labelledby="homeGroupManage">
+        <h2 id="homeGroupManage" class="mx-0.5 mb-1.5 text-[11px] font-bold tracking-widest uppercase text-slate-500">Verwalten</h2>
+        <div class="rounded-2xl bg-tactical-900 border border-white/10 divide-y divide-white/[0.06] overflow-hidden">
+          <button id="homeTileMaster" type="button" class="home-row w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-tactical-850 transition touch-manipulation">
+            <span class="w-9 h-9 shrink-0 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round"/></svg></span>
+            <span class="flex-1 min-w-0"><span class="block text-sm sm:text-base font-bold text-white">Stammdaten</span><span id="homeMasterInfo" class="block text-xs text-slate-400 truncate"></span></span>
+            <span class="text-slate-500 text-xl">›</span>
+          </button>
+          <button id="homeTileBackup" type="button" class="home-row w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-tactical-850 transition touch-manipulation">
+            <span class="w-9 h-9 shrink-0 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+            <span class="flex-1 min-w-0"><span class="block text-sm sm:text-base font-bold text-white">Einstellungen</span><span id="homeBackupInfo" class="block text-xs text-slate-400 leading-snug"></span></span>
+            <span id="homeBackupBadge" class="hidden shrink-0 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/35" title="Backup fällig">⚠ Backup</span>
+            <span class="text-slate-500 text-xl">›</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="flex justify-center">
         <button id="homeAboutLink" type="button" class="px-3 py-1.5 rounded-lg text-[11px] text-slate-500 hover:text-gold-300 transition flex items-center gap-1.5">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
           <span id="homeAboutText">Über die App</span>

@@ -29,7 +29,7 @@ export function bindEvents() {
   [
     ['btnHeaderHome', 'home'], ['homeTileLogbook', 'logbook'],
     ['homeTileMaster', 'master'], ['homeTileStats', 'stats'], ['homeTileProof', 'proof'],
-    ['homeTileBackup', 'backup']
+    ['homeTileBackup', 'backup'], ['homeTrendLink', 'stats'], ['homeRecentAll', 'logbook']
   ].forEach(([id, view]) => byId(id).addEventListener('click', () => switchView(view)));
   byId('homeTileEditor').addEventListener('click', openCaptureFromHome);
   byId('homeAboutLink').addEventListener('click', () => {

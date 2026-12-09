@@ -170,7 +170,8 @@ test('Nachweis: Behördenkontakte & Kontrollen erfassen, bearbeiten, löschen', 
 
   // Nach Neuladen vorhanden; Startseite zeigt die fällige Frist
   await page.reload();
-  await expect(page.locator('#homeProofInfo')).toHaveText('⚠ Frist fällig');
+  await expect(page.locator('#homeProofBadge')).toHaveText('⚠ Frist fällig');
+  await expect(page.locator('#homeProofInfo')).toContainText('Kontrolle 10.02.2026');
   await page.click('#homeTileProof');
   await expect(rows).toHaveCount(2);
 

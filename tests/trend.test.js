@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createNewEditorState } from '../src/js/core/model.js';
 import { computeStatistics } from '../src/js/core/stats.js';
-import { analyzeTrend, linearRegression } from '../src/js/core/trend.js';
+import { analyzeTrend, linearRegression, sparklinePoints } from '../src/js/core/trend.js';
 
 const series = (values, start = '2026-01-01', stepDays = 7) => values.map((value, i) => {
   const d = new Date(Date.parse(`${start}T00:00:00Z`) + i * stepDays * 86400000);
@@ -52,5 +52,15 @@ describe('Trend-Analyse', () => {
     // +1 %-Punkt pro Woche = +30/7 pro Monat
     const t = analyzeTrend(series([80, 81, 82, 83, 84, 85]));
     expect(t.slopePerMonth).toBeCloseTo(30 / 7);
+  });
+});
+
+describe('Trend-Kurve (Startseite)', () => {
+  it('verteilt die Werte über die Breite, höchster Wert oben', () => {
+    expect(sparklinePoints([80, 90, 100], 100, 24)).toBe('0.0,22.0 50.0,12.0 100.0,2.0');
+  });
+
+  it('gleiche Werte liegen in der Mitte', () => {
+    expect(sparklinePoints([85, 85], 112, 28)).toBe('0.0,14.0 112.0,14.0');
   });
 });
