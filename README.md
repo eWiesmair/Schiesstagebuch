@@ -111,8 +111,8 @@ verlässt sie die App.
   hochgeladen. Offline wird nur lokal gespeichert und später abgeglichen; noch nicht hochgeladene Änderungen stehen
   unter „Jetzt abgleichen“
   ([Konzept](docs/Firebase-Sync-Konzept.md), [Einrichtung](docs/Firebase-Einrichtung.md))
-- **Datenbanken** – Einstellungen → „Datenbanken“: **Lokal** (Umfang, Speicherort, Schutz; letzter Abgleich nur
-  bei eingerichteter Cloud) und **Cloud** („Cloud-Stand prüfen“: je Datenart Anzahl lokal/Cloud und was
+- **Datenbanken** – Einstellungen → „Datenbanken“: **Lokal** (kompakte Übersicht: Tagebuch – Einträge, Schüsse, Behördenkontakte – und alle Stammdaten in der
+  Reihenfolge der Stammdaten-Ansicht; letztes Backup, letzter Abgleich nur bei eingerichteter Cloud, Speicherort, Schutz) und **Cloud** („Cloud-Stand prüfen“: je Datenart Anzahl lokal/Cloud und was
   hoch- bzw. heruntergeladen würde)
 
 ## Offline & Abhängigkeiten

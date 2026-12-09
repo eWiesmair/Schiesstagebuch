@@ -29,11 +29,19 @@ import { renderDbSections } from './cloudSync.js';
 
 export function renderBackupView() {
   const totalShots = store.sessions.reduce((acc, s) => acc + getSessionSummary(s).totalShots, 0);
-  byId('backupCountSessions').textContent = String(store.sessions.length);
-  byId('backupCountShots').textContent = String(totalShots);
-  byId('backupCountWeapons').textContent = String(store.customWeapons.length);
-  byId('backupCountAmmo').textContent = String(store.customAmmo.length);
-  byId('backupCountRanges').textContent = String(store.customRanges.length);
+  // Datenbanken → Lokal: Tagebuch, dann alle Stammdaten in der Reihenfolge der Stammdaten-Ansicht
+  const counts = {
+    backupCountSessions: store.sessions.length,
+    backupCountShots: totalShots,
+    backupCountAuthority: store.authorityLog.length,
+    backupCountWeapons: store.customWeapons.length,
+    backupCountAmmo: store.customAmmo.length,
+    backupCountProfiles: store.scoringProfiles.length,
+    backupCountClubs: store.clubs.length,
+    backupCountRanges: store.customRanges.length
+  };
+  Object.entries(counts).forEach(([id, n]) => { byId(id).textContent = n.toLocaleString('de-DE'); });
+  byId('backupCountShooter').textContent = hasShooter(store.shooter) ? 'erfasst' : 'leer';
   byId('backupLastExport').textContent = store.lastBackupAt ? formatDateTime(store.lastBackupAt) : 'Noch keines';
 
   byId('toggleAfterSaveOffer').checked = store.afterSaveOffer;

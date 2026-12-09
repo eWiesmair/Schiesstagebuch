@@ -243,41 +243,45 @@
                 </button>
               </h3>
               <div id="backupDbLocalBody" class="master-body hidden space-y-3">
-                <p class="text-[11px] text-slate-400">Alle Einträge werden dauerhaft im Browser gespeichert (IndexedDB).</p>
-                <div class="grid grid-cols-2 gap-2.5 text-xs">
-                  <div class="p-3 rounded-xl bg-tactical-900 border border-white/10">
-                    <div class="text-slate-400">Gespeicherte Trainings</div>
-                    <div id="backupCountSessions" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
+                <p class="text-[11px] text-slate-400">Dauerhaft im Browser gespeichert (IndexedDB).</p>
+                <!-- Inhalt: Tagebuch, dann Stammdaten in der Reihenfolge der Stammdaten-Ansicht -->
+                <div class="rounded-xl bg-tactical-900 border border-white/10 p-3 space-y-2 text-xs">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Tagebuch</div>
+                  <div class="grid grid-cols-2 gap-x-4 gap-y-1">
+                    <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Einträge</span><span id="backupCountSessions" class="shrink-0 font-semibold tabular-nums text-white">0</span></div>
+                    <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Schüsse</span><span id="backupCountShots" class="shrink-0 font-semibold tabular-nums text-gold-400">0</span></div>
+                    <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Behördenkontakte</span><span id="backupCountAuthority" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
                   </div>
-                  <div class="p-3 rounded-xl bg-tactical-900 border border-white/10">
-                    <div class="text-slate-400">Gesamtschüsse erfasst</div>
-                    <div id="backupCountShots" class="text-xl font-condensed font-bold text-gold-400 mt-0.5">0</div>
-                  </div>
-                  <div class="p-3 rounded-xl bg-tactical-900 border border-white/10">
-                    <div class="text-slate-400">Eigene Waffen</div>
-                    <div id="backupCountWeapons" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
-                  </div>
-                  <div class="p-3 rounded-xl bg-tactical-900 border border-white/10">
-                    <div class="text-slate-400">Munitions-Datensätze</div>
-                    <div id="backupCountAmmo" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
-                  </div>
-                  <div class="p-3 rounded-xl bg-tactical-900 border border-white/10">
-                    <div class="text-slate-400">Schießstände</div>
-                    <div id="backupCountRanges" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
-                  </div>
-                  <div class="p-3 rounded-xl bg-tactical-900 border border-white/10">
-                    <div class="text-slate-400">Letztes JSON-Backup</div>
-                    <div id="backupLastExport" class="text-sm font-semibold text-slate-200 mt-1">Noch keines</div>
+                  <div class="pt-2 border-t border-white/10 text-[10px] font-bold uppercase tracking-wider text-slate-500">Stammdaten</div>
+                  <div class="grid grid-cols-2 gap-x-4 gap-y-1">
+                    <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Waffen</span><span id="backupCountWeapons" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
+                    <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Munition</span><span id="backupCountAmmo" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
+                    <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Wertungsmodi</span><span id="backupCountProfiles" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
+                    <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Schütze</span><span id="backupCountShooter" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
+                    <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Vereine</span><span id="backupCountClubs" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
+                    <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Schießstände</span><span id="backupCountRanges" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
                   </div>
                 </div>
 
-                <!-- Speicherort & Schutz -->
-                <div class="p-3.5 rounded-xl bg-tactical-900 border border-white/10 space-y-2.5 text-xs">
-                  <div class="flex items-start justify-between gap-3">
+                <!-- Sicherung und Speicher; letzter Cloud-Abgleich nur, wenn die Cloud eingerichtet ist -->
+                <div class="rounded-xl bg-tactical-900 border border-white/10 p-3 space-y-1.5 text-xs">
+                  <div class="flex items-center justify-between gap-3">
+                    <span class="text-slate-400">Letztes JSON-Backup</span>
+                    <span id="backupLastExport" class="font-semibold text-slate-200 text-right">Noch keines</span>
+                  </div>
+                  <div id="dbLocalLastSyncRow" class="hidden flex items-center justify-between gap-3">
+                    <span class="text-slate-400">Letzter Cloud-Abgleich</span>
+                    <span id="dbLocalLastSync" class="font-semibold text-slate-300 text-right">–</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-3">
+                    <span class="text-slate-400">Datensätze gesamt (inkl. Stammdaten)</span>
+                    <span id="dbLocalRecords" class="font-semibold text-slate-100">–</span>
+                  </div>
+                  <div class="pt-1.5 border-t border-white/10 flex items-start justify-between gap-3">
                     <span class="text-slate-400">Speicherort</span>
                     <span id="storageLocation" class="font-semibold text-slate-100 text-right">–</span>
                   </div>
-                  <p id="storageLocationDetail" class="text-[11px] text-slate-500 -mt-1"></p>
+                  <p id="storageLocationDetail" class="text-[11px] text-slate-500"></p>
                   <div class="flex items-center justify-between gap-3">
                     <span class="text-slate-400">Vor automatischem Löschen geschützt</span>
                     <span id="storagePersisted" class="font-semibold text-slate-300">–</span>
@@ -286,18 +290,6 @@
                   <div class="flex items-center justify-between gap-3">
                     <span class="text-slate-400">Belegter Speicher</span>
                     <span id="storageUsage" class="font-semibold text-slate-300">–</span>
-                  </div>
-                </div>
-
-                <!-- Umfang laut Änderungsprotokoll; letzter Cloud-Abgleich nur, wenn die Cloud eingerichtet ist -->
-                <div class="p-3.5 rounded-xl bg-tactical-900 border border-white/10 space-y-2.5 text-xs">
-                  <div class="flex items-center justify-between gap-3">
-                    <span class="text-slate-400">Datensätze gesamt (inkl. Stammdaten)</span>
-                    <span id="dbLocalRecords" class="font-semibold text-slate-100">–</span>
-                  </div>
-                  <div id="dbLocalLastSyncRow" class="hidden flex items-center justify-between gap-3">
-                    <span class="text-slate-400">Letzter Cloud-Abgleich</span>
-                    <span id="dbLocalLastSync" class="font-semibold text-slate-300 text-right">–</span>
                   </div>
                 </div>
               </div>

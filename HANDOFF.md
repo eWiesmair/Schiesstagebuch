@@ -1,8 +1,9 @@
 # HANDOFF
-- **Datum:** 2026-12-09 | **Branch/Tag:** `ccr-da4fb113-d9q5qf` (PR „Einstellungen: Überpunkt Daten“, inkl. main nach #91) | **Status:** `stabil`
+- **Datum:** 2026-12-09 | **Branch/Tag:** `ccr-da4fb113-d9q5qf` (PR „Datenbanken → Lokal kompakt“, inkl. main nach #92) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu – Einstellungen → „Daten“:** Überpunkt (`#backupData`) mit Unterbereichen „JSON-Backup & Import“ (`#backupJson`) und „Stammdaten teilen“ (`#backupShare`), aufgebaut wie „Datenbanken“ (Lokal/Cloud); alle zugeklappt, unabhängig aufklappbar. Kurzinfo „Backup fällig“/„Zuletzt …“ steht am Überpunkt und am Unterbereich. Verifiziert: Lint, 371 Unit-Tests, 106 E2E, Screenshot Pixel 7.
+- **Neu – Datenbanken → Lokal kompakt:** statt 6 großer Kacheln eine Karte mit 2-spaltiger Liste: „Tagebuch“ (Einträge, Schüsse, Behördenkontakte) und „Stammdaten“ in der Reihenfolge der Stammdaten-Ansicht (Waffen, Munition, Wertungsmodi, Schütze erfasst/leer, Vereine, Schießstände); zweite Karte: Letztes JSON-Backup, Letzter Cloud-Abgleich, Datensätze gesamt, Speicherort, Schutz, Belegter Speicher. Verifiziert: Lint, 371 Unit-Tests, 106 E2E, Screenshot Pixel 7.
+- **Einstellungen → „Daten“ (#92):** Überpunkt (`#backupData`) mit Unterbereichen „JSON-Backup & Import“ (`#backupJson`) und „Stammdaten teilen“ (`#backupShare`), aufgebaut wie „Datenbanken“ (Lokal/Cloud); alle zugeklappt, unabhängig aufklappbar. Kurzinfo „Backup fällig“/„Zuletzt …“ steht am Überpunkt und am Unterbereich. Verifiziert: Lint, 371 Unit-Tests, 106 E2E, Screenshot Pixel 7.
 - **App-Kopf ohne Statuszeile (#91):** „IndexedDB • N Einträge • N Schüsse“ unter dem Titel entfernt (alle Ansichten); Kopf zeigt nur Titel bzw. „‹ Home · Titel“. Schuss-Summe nur noch Startseite + Nachweis.
 - **Setup-Reiter (#90) mit fester Kartenfolge für alle Arten** (nicht benötigte Felder/Karten fallen weg, Reihenfolge bleibt):
   Allgemein (Art, Datum, Schießstand, Name/Titel) → Waffe & Munition → Wertung (Wertungsmodus, Distanz, Ablauf; „Abgegebene Schuss“ immer am Ende; Weiterbildung: Karte „Schuss“) → Ergebnis (Platz/Teilnehmer, Gesamtergebnis, IPSC Hit Factor von Hand) → MantisX → Notiz bzw. Bewerbsbericht.
@@ -13,6 +14,7 @@
 - Entwürfe (Ist vs. A vs. B) mit dem Nutzer abgestimmt: gewählt **A (Karten nach Thema)** + Auswahlpunkte links vom Namen, untereinander.
 
 ## Relevante Dateien
+- `src/views/backup.html` (`backupDbLocalBody`): neue Zähler `backupCountAuthority`, `backupCountProfiles`, `backupCountShooter`, `backupCountClubs`; `src/js/ui/backup.js` `renderBackupView` (Zähler mit `toLocaleString('de-DE')`). E2E `share.spec.js` prüft alle Zähler.
 - `src/views/backup.html`: `backupData`/`backupDataBody` umschließt `backupJson` + `backupShare` (jetzt `h3`, Karte `bg-tactical-950`); `src/js/ui/backup.js`: `setSectionSummary('backupData', …)`. Hinweise in `dialogs.html`, README, `docs/Speicherkonzept.md` auf „Einstellungen → Daten → …“. E2E: `backup`, `share`, `about`, `backupReminder` öffnen erst „Daten“.
 - `src/index.html`: `headerDbStatus` entfernt; `src/js/ui/editor.js`/`ui/sessions.js`: `updateGlobalCounters` samt Aufruf entfernt (#91).
 - `src/views/editor.html`: `#panelSetup` neu – Karten `weaponCard`, `scoringCard` (+ `scoringCardTitle`, `shotCountWrap`), `resultCard`, `sensorBlock` (Checkbox `#inputSensor`), `notesCard` (`competitionReportLabel` = Kartentitel). `competitionFields` ist nur noch das Namensfeld. Entfernt: `inputFormatShotCount`/`formatShotCountWrap`, `sensorButtons`, `sensorToggleWrap`, `inputSensorTraining`.
