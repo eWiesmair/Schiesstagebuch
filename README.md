@@ -58,7 +58,7 @@ verlässt sie die App.
     (lange drücken → „Bild herunterladen“, kopieren oder teilen)
 - **Tagebuch** – kompakte Liste (Datum, Art, Ergebnis; Bewerbsname bzw. beim Training die Disziplin „Wertung · Distanz“; darunter Waffe und Stand); Suche immer sichtbar, Filter und
   Sortierung einklappbar (Standard: eingeklappt); mehrere Einträge eines Tages nach Titel (natürlich, „Runde 4“ über
-  „Runde 3“ bei neu → alt). Antippen öffnet die **Ansicht** des Eintrags – schreibgeschützt
+  „Runde 3“ bei neu → alt), die Siegerehrung nach den Bewerben des Tages. Antippen öffnet die **Ansicht** des Eintrags – schreibgeschützt
   mit Grafik, Eckdaten, Bewerbsbericht und Treffern; dort Bearbeiten, PNG, Als Vorlage und Löschen
 - **Stammdaten** – Waffen (Name, ein oder mehrere Kaliber – z. B. Wechselsystem 9×19 + .22lr, im Setup per
   Schnellauswahl; Waffenart → Waffen-Icon; nach Waffenart gruppiert), Munition

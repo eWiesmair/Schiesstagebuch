@@ -53,12 +53,14 @@ export function summarizeEntry(entry, profiles = []) {
 const TITLE_COLLATOR = new Intl.Collator('de', { numeric: true, sensitivity: 'base' });
 
 /**
- * Tagebuch nach Datum: { date, title, updatedAt } – am selben Tag nach Titel (natürlich sortiert),
- * in derselben Richtung wie das Datum (neu → alt: „Runde 4“ über „Runde 3“), danach nach Bearbeitungsstand.
+ * Tagebuch nach Datum: { date, ceremony, title, updatedAt } – am selben Tag zählt die Siegerehrung als zuletzt
+ * (nach den Bewerben), dann nach Titel (natürlich sortiert), danach nach Bearbeitungsstand – alles in derselben
+ * Richtung wie das Datum (neu → alt: Siegerehrung oben, „Runde 4“ über „Runde 3“).
  */
 export function compareEntriesByDate(a, b, ascending = false) {
   const dir = ascending ? 1 : -1;
   return dir * ((a.date || '').localeCompare(b.date || '')
+    || Number(Boolean(a.ceremony)) - Number(Boolean(b.ceremony))
     || TITLE_COLLATOR.compare(a.title || '', b.title || '')
     || (a.updatedAt || '').localeCompare(b.updatedAt || ''));
 }
