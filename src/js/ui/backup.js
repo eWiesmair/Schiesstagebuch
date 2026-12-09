@@ -1,4 +1,4 @@
-// Einstellungen-Ansicht (intern „backup“): JSON-Backup, Import, Stammdaten teilen.
+// Einstellungen-Ansicht (intern „backup“): Daten (JSON-Backup, Import, Stammdaten teilen).
 import { sanitizeAmmoList } from '../core/ammo.js';
 import { mergeAuthorityLog } from '../core/authority.js';
 import { dbPutSessions, dbSetMeta } from '../core/db.js';
@@ -29,11 +29,19 @@ import { renderDbSections } from './cloudSync.js';
 
 export function renderBackupView() {
   const totalShots = store.sessions.reduce((acc, s) => acc + getSessionSummary(s).totalShots, 0);
-  byId('backupCountSessions').textContent = String(store.sessions.length);
-  byId('backupCountShots').textContent = String(totalShots);
-  byId('backupCountWeapons').textContent = String(store.customWeapons.length);
-  byId('backupCountAmmo').textContent = String(store.customAmmo.length);
-  byId('backupCountRanges').textContent = String(store.customRanges.length);
+  // Datenbanken → Lokal: Tagebuch, dann alle Stammdaten in der Reihenfolge der Stammdaten-Ansicht
+  const counts = {
+    backupCountSessions: store.sessions.length,
+    backupCountShots: totalShots,
+    backupCountAuthority: store.authorityLog.length,
+    backupCountWeapons: store.customWeapons.length,
+    backupCountAmmo: store.customAmmo.length,
+    backupCountProfiles: store.scoringProfiles.length,
+    backupCountClubs: store.clubs.length,
+    backupCountRanges: store.customRanges.length
+  };
+  Object.entries(counts).forEach(([id, n]) => { byId(id).textContent = n.toLocaleString('de-DE'); });
+  byId('backupCountShooter').textContent = hasShooter(store.shooter) ? 'erfasst' : 'leer';
   byId('backupLastExport').textContent = store.lastBackupAt ? formatDateTime(store.lastBackupAt) : 'Noch keines';
 
   byId('toggleAfterSaveOffer').checked = store.afterSaveOffer;
@@ -43,9 +51,10 @@ export function renderBackupView() {
   renderAboutCard();
 
   const reminder = getBackupReminder(store.lastBackupAt, store.sessions);
-  setSectionSummary('backupJson',
-    reminder.due ? 'Backup fällig' : (store.lastBackupAt ? `Zuletzt ${formatDateTime(store.lastBackupAt).slice(0, 10)}` : ''),
-    reminder.due ? 'warn' : '');
+  const backupSummary = reminder.due ? 'Backup fällig' : (store.lastBackupAt ? `Zuletzt ${formatDateTime(store.lastBackupAt).slice(0, 10)}` : '');
+  // Überpunkt „Daten“ zeigt den Backup-Stand, damit „Backup fällig“ auch zugeklappt auffällt
+  setSectionSummary('backupData', backupSummary, reminder.due ? 'warn' : '');
+  setSectionSummary('backupJson', backupSummary, reminder.due ? 'warn' : '');
   setSectionSummary('backupDb', `${store.sessions.length} Einträge`);
   renderShareSelection();
   renderTrashSection();

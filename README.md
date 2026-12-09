@@ -13,7 +13,7 @@ Android: *Chrome-Menü → App installieren*. Danach startet sie vom Home-Bildsc
 Oder als einzelne Datei: <https://ewiesmair.github.io/Schiesstagebuch/Schiesstagebuch.html> öffnen und im Browser
 speichern (*Seite speichern unter*). Die gespeicherte Datei läuft ohne Installation, Server und **Internetverbindung**,
 z. B. direkt vom Handy-Speicher. Für die installierte App ist sie **nicht** nötig.
-Alle Daten bleiben lokal im Browser (IndexedDB). Über **Einstellungen → JSON-Backup** lassen sie sich
+Alle Daten bleiben lokal im Browser (IndexedDB). Über **Einstellungen → Daten → JSON-Backup** lassen sie sich
 sichern und auf ein anderes Gerät übertragen.
 
 **Achtung:** GitHub-Seite und lokale Datei haben **getrennte** Datenbanken (ebenso jeder Browser).
@@ -98,7 +98,7 @@ verlässt sie die App.
   Antrag/Meldung, Sonstiges), Behörde/Stelle (mit Vorschlägen), Anlass, Sachbearbeiter/Kontrollorgan, Geschäftszahl,
   Ergebnis (ohne/mit Beanstandung, offen), Frist/Wiedervorlage und Notiz; fällige Fristen werden hervorgehoben
   (auch auf der Startseite). Im JSON-Backup enthalten; der Import ergänzt neue und ersetzt nur neuere Stände.
-- **Backup** – JSON-Backup (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau,
+- **Backup** – Einstellungen → „Daten“ mit den Unterbereichen **JSON-Backup & Import** (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau,
   **Stammdaten teilen** (nur Schießstände, Munition, Wertungsmodi, Vereine – ohne Trainings, Waffen und persönliche
   Daten; einer pflegt, die anderen importieren: neue Datensätze kommen dazu, gleichnamige werden aktualisiert),
   Backup-Erinnerung (Abzeichen auf der Startseite), Speicherort-/Schutzanzeige, **Bereinigung** mit Papierkorb (gelöschte Einträge und
@@ -112,8 +112,8 @@ verlässt sie die App.
   hochgeladen. Offline wird nur lokal gespeichert und später abgeglichen; noch nicht hochgeladene Änderungen stehen
   unter „Jetzt abgleichen“
   ([Konzept](docs/Firebase-Sync-Konzept.md), [Einrichtung](docs/Firebase-Einrichtung.md))
-- **Datenbanken** – Einstellungen → „Datenbanken“: **Lokal** (Umfang, Speicherort, Schutz; letzter Abgleich nur
-  bei eingerichteter Cloud) und **Cloud** („Cloud-Stand prüfen“: je Datenart Anzahl lokal/Cloud und was
+- **Datenbanken** – Einstellungen → „Datenbanken“: **Lokal** (kompakte Übersicht: Tagebuch – Einträge, Schüsse, Behördenkontakte – und alle Stammdaten in der
+  Reihenfolge der Stammdaten-Ansicht; letztes Backup, letzter Abgleich nur bei eingerichteter Cloud, Speicherort, Schutz) und **Cloud** („Cloud-Stand prüfen“: je Datenart Anzahl lokal/Cloud und was
   hoch- bzw. heruntergeladen würde)
 
 ## Offline & Abhängigkeiten

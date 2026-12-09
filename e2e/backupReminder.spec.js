@@ -13,7 +13,11 @@ async function backupAndExpectNoReminder(page) {
   await visible(page, 'homeBackupBadge');
   await expect(page.locator('#homeBackupInfo')).toContainText('6 Einträge');
   await page.click('#homeTileBackup');
-  if (!(await page.locator('#btnExportJson').isVisible())) await page.click('#backupJson .master-toggle');
+  await expect(page.locator('#backupData > h2 .master-summary')).toHaveText('Backup fällig'); // auch zugeklappt sichtbar
+  if (!(await page.locator('#backupJsonBody').isVisible())) {
+    if (!(await page.locator('#backupDataBody').isVisible())) await page.click('#backupData > h2 .master-toggle');
+    await page.click('#backupJson .master-toggle');
+  }
   await Promise.all([page.waitForEvent('download'), page.click('#btnExportJson')]);
   await goHome(page);
   await expect(page.locator('#homeBackupBadge')).toBeHidden();

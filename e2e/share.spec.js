@@ -17,6 +17,7 @@ const FULL_BACKUP = {
 async function openShare(page) {
   await page.click('#homeTileBackup');
   await visible(page, 'viewBackup');
+  await page.click('#backupData > h2 .master-toggle');
   await page.click('#backupShare .master-toggle');
   await visible(page, 'backupShareBody');
 }
@@ -34,6 +35,10 @@ test('Stammdaten teilen: Export nur der Auswahl, Import ergänzt und aktualisier
   await visible(page, 'confirmModal');
   await page.click('#btnConfirmOk');
   await expect(page.locator('#backupCountSessions')).toHaveText('1');
+  // Datenbanken → Lokal zeigt alle Stammdaten (auch Vereine und Schütze)
+  for (const [id, text] of [['Weapons', '1'], ['Ammo', '1'], ['Profiles', /^\d+$/], ['Shooter', 'erfasst'], ['Clubs', '1'], ['Ranges', '1'], ['Authority', '0']]) {
+    await expect(page.locator(`#backupCount${id}`)).toHaveText(text);
+  }
   await expect(page.locator('#shareCountRanges')).toHaveText('1');
   await expect(page.locator('#shareCountAmmo')).toHaveText('1');
   await expect(page.locator('#backupShare .master-summary')).toHaveText('2 Datensätze');
