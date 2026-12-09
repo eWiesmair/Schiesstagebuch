@@ -66,48 +66,51 @@ export const TARGET_FACE_IDS = Object.keys(TARGET_FACES);
 export const DEFAULT_TARGET_FACE = 'precision';
 
 /**
- * Arten einer Aktivität (Reihenfolge = Anzeige):
+ * Arten einer Aktivität (Reihenfolge = Filter/Listen; im Setup siehe SESSION_TYPE_PICKER_ORDER):
  * - shooting: mit Treffern, Ablauf und Munition (sonst nur Eckdaten)
  * - live: mit Munition und Distanz – auch wenn kein Ablauf festgelegt ist (Training/Bewerb ohne Ablauf:
  *   keine Treffer, Schusszahl von Hand; siehe getSessionTypeConfig)
  * - counted: zählt als Termin (Nachweis, Startseite); die Siegerehrung nicht – sie gehört zu
  *   einem Cup, dessen Runden schon als Bewerbe erfasst sind
- * - weapon: Waffe wählbar; named: Name/Titel; placement: Platz/Teilnehmer; result: Gesamtergebnis von Hand
+ * - weapon: Waffe wählbar; named: Name/Titel und Notiz (notesTitle); placement: Platz/Teilnehmer; result: Gesamtergebnis von Hand
  * - shotCount: Schusszahl von Hand (ohne Treffererfassung)
  * - sensor: Sensor-Daten eines Trainingsgeräts (MantisX: Durchgänge von Hand) – bei DryFire die Wertung,
- *   beim Training (scharf) zusätzlich zu den Treffern
+ *   beim Training (scharf) zusätzlich zu den Treffern; im Setup nur, wenn MantisX in den Einstellungen
+ *   freigeschaltet ist (oder der Eintrag schon Daten hat)
  */
 export const SESSION_TYPES = {
   training: {
-    label: 'Training', canvasLabel: 'TRAINING', hint: 'Übung, Technik, Einschießen',
+    label: 'Training', canvasLabel: 'TRAINING',
     shooting: true, live: true, counted: true, weapon: true, named: false, placement: false, result: false, sensor: true
   },
   competition: {
-    label: 'Bewerb', canvasLabel: 'BEWERB', hint: 'Wettkampf – in der Grafik gold markiert',
+    label: 'Bewerb', canvasLabel: 'BEWERB',
     shooting: true, live: true, counted: true, weapon: true, named: true, placement: true, result: false,
     nameLabel: 'Name des Bewerbs (in der Grafik)', namePlaceholder: 'z. B. Vereinsmeisterschaft KK liegend',
-    notesLabel: 'Bewerbsbericht – wie ist der Bewerb gelaufen?', notesPlaceholder: 'Ablauf, Wetter, Nervosität, Probleme, Erkenntnisse …'
+    notesTitle: 'Bewerbsbericht', notesPlaceholder: 'Ablauf, Wetter, Nervosität, Probleme, Erkenntnisse …'
   },
   dryfire: {
-    label: 'DryFire', canvasLabel: 'DRYFIRE', hint: 'Trockentraining ohne Munition',
+    label: 'DryFire', canvasLabel: 'DRYFIRE',
     shooting: false, live: false, counted: true, weapon: true, named: true, placement: false, result: false, sensor: true,
     nameLabel: 'Übung / Programm (in der Grafik)', namePlaceholder: 'z. B. Ziehen & erster Schuss, Magazinwechsel',
-    notesLabel: 'Notiz – Übungen, Dauer, Erkenntnisse', notesPlaceholder: 'Was wurde geübt, wie lange, was ist aufgefallen …'
+    notesTitle: 'Notiz', notesPlaceholder: 'Was wurde geübt, wie lange, was ist aufgefallen …'
   },
   course: {
-    label: 'Weiterbildung', canvasLabel: 'WEITERBILDUNG', hint: 'Kurs, Seminar, Schulung',
+    label: 'Weiterbildung', canvasLabel: 'WEITERBILDUNG',
     shooting: false, live: false, counted: true, weapon: true, named: true, placement: false, result: false, shotCount: true,
     nameLabel: 'Titel der Weiterbildung (in der Grafik)', namePlaceholder: 'z. B. Kampfrichterkurs, Erste Hilfe',
-    notesLabel: 'Notiz – Inhalte, Veranstalter, Dauer', notesPlaceholder: 'Veranstalter, Vortragende, Inhalte, Dauer …'
+    notesTitle: 'Notiz', notesPlaceholder: 'Veranstalter, Vortragende, Inhalte, Dauer …'
   },
   ceremony: {
-    label: 'Siegerehrung', canvasLabel: 'SIEGEREHRUNG', hint: 'Cup-Gesamtwertung – zählt nicht als Termin',
+    label: 'Siegerehrung', canvasLabel: 'SIEGEREHRUNG',
     shooting: false, live: false, counted: false, weapon: true, named: true, placement: true, result: true, shotCount: true,
     nameLabel: 'Name des Cups / der Wertung (in der Grafik)', namePlaceholder: 'z. B. Landescup KK 2026 – Gesamtwertung',
-    notesLabel: 'Notiz', notesPlaceholder: 'Runden, Wertungsmodus, Preise …'
+    notesTitle: 'Notiz', notesPlaceholder: 'Runden, Wertungsmodus, Preise …'
   }
 };
 export const SESSION_TYPE_IDS = Object.keys(SESSION_TYPES);
+// Reihenfolge der Auswahl im Setup (3 Spalten, spaltenweise: Training/DryFire, Bewerb/Siegerehrung, Weiterbildung)
+export const SESSION_TYPE_PICKER_ORDER = ['training', 'dryfire', 'competition', 'ceremony', 'course'];
 
 // Gesamtergebnis der Siegerehrung (Punkte bzw. Hit Factor), von Hand eingetragen
 export const MAX_AWARD_RESULT = 99999;

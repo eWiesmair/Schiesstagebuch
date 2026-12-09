@@ -1,5 +1,6 @@
-// Sensor-Daten (MantisX) im Setup, Karte Wertung: bei DryFire als Wertung (ohne / MantisX),
-// beim Training per Häkchen zusätzlich zu den Treffern; Durchgänge und Summen.
+// Sensor-Daten (MantisX) im Setup, eigene Karte „MantisX“ (Training und DryFire, nur wenn in den
+// Einstellungen freigeschaltet): Häkchen „MantisX-Daten“, Durchgänge und Summen. Beim Training
+// zusätzlich zu den Treffern, bei DryFire die einzige Wertung.
 import { SENSOR_DRILL_SUGGESTIONS, SENSORS, SENSOR_TIME_KINDS, MAX_SENSOR_RUNS } from '../core/constants.js';
 import {
   createSensorRun, getSensorKpis, isDryfire, isEmptySensorRun, normalizeSensorScore, normalizeSensor,
@@ -18,8 +19,7 @@ const runs = () => {
   return store.state.sensorRuns;
 };
 
-// Sensor wählen (DryFire: Wertung, Training: Häkchen); beim Abwählen gehen eingetragene Durchgänge
-// erst nach Rückfrage verloren.
+// Sensor an/aus (Häkchen); beim Abwählen gehen eingetragene Durchgänge erst nach Rückfrage verloren.
 export function setSensor(value) {
   const st = store.state;
   const next = normalizeSensor(value);
@@ -27,7 +27,6 @@ export function setSensor(value) {
     renderSensorUI();
     return;
   }
-  const dry = isDryfire(st);
   const apply = () => {
     st.sensor = next;
     if (!next) st.sensorRuns = [];
@@ -35,14 +34,13 @@ export function setSensor(value) {
     markDirty();
     renderSensorUI();
     renderCanvas();
-    if (dry) showToast(next ? `Wertung: ${SENSORS[next]}` : 'Ohne Wertung');
-    else showToast(next ? `${SENSORS[next]}-Daten erfassen` : 'Ohne MantisX-Daten');
+    showToast(next ? `${SENSORS[next]}-Daten erfassen` : 'Ohne MantisX-Daten');
   };
   const filled = runs().filter(r => !isEmptySensorRun(createSensorRun(r))).length;
   if (!next && filled > 0) {
-    renderSensorUI(); // Häkchen bzw. Auswahl bis zur Bestätigung unverändert
+    renderSensorUI(); // Häkchen bis zur Bestätigung gesetzt
     openConfirm(
-      dry ? 'Ohne Wertung erfassen?' : 'MantisX-Daten entfernen?',
+      'MantisX-Daten entfernen?',
       `${filled} ${filled === 1 ? 'eingetragener Durchgang wird' : 'eingetragene Durchgänge werden'} entfernt.`,
       apply,
       { okLabel: 'Durchgänge entfernen' }
@@ -194,7 +192,7 @@ function renderDrillDatalist() {
   }));
 }
 
-// Sichtbarkeit (Karte Wertung) steuert renderDisciplineUI; hier Auswahl, Durchgänge und Summen.
+// Sichtbarkeit (Karte MantisX) steuert renderDisciplineUI; hier Häkchen, Durchgänge und Summen.
 const HINT_DRYFIRE = 'Werte aus der MantisX-App je Übung übernehmen. Score = Ø Score 0–100 (Ruhe beim Abziehen, keine Trefferquote); '
   + 'Summen werden berechnet. Trockenschüsse zählen nicht als abgegebene Schuss.';
 const HINT_TRAINING = 'Werte aus der MantisX-App (Modus „Scharf“) je Übung übernehmen – zusätzlich zu den Treffern. '
@@ -203,18 +201,8 @@ const HINT_TRAINING = 'Werte aus der MantisX-App (Modus „Scharf“) je Übung 
 export function renderSensorUI() {
   const sensor = normalizeSensor(store.state.sensor);
   const dry = isDryfire(store.state);
-  byId('sensorButtons').classList.toggle('hidden', !dry);
-  byId('sensorToggleWrap').classList.toggle('hidden', dry);
-  byId('inputSensorTraining').checked = Boolean(sensor);
-  ['pt-4', 'border-t', 'border-white/10'].forEach(c => byId('sensorBlock').classList.toggle(c, !dry));
+  byId('inputSensor').checked = Boolean(sensor);
   byId('sensorHint').textContent = dry ? HINT_DRYFIRE : HINT_TRAINING;
-  document.querySelectorAll('#sensorButtons [data-sensor]').forEach(btn => {
-    const active = btn.dataset.sensor === sensor;
-    btn.setAttribute('aria-pressed', String(active));
-    btn.classList.toggle('bg-gold-500', active);
-    btn.classList.toggle('text-tactical-950', active);
-    btn.classList.toggle('text-slate-400', !active);
-  });
   byId('sensorRunsWrap').classList.toggle('hidden', !sensor);
   if (!sensor) return;
 
@@ -233,10 +221,7 @@ export function renderSensorUI() {
 }
 
 export function bindSensorEvents() {
-  document.querySelectorAll('#sensorButtons [data-sensor]').forEach(btn => {
-    btn.addEventListener('click', () => setSensor(btn.dataset.sensor));
-  });
-  byId('inputSensorTraining').addEventListener('change', (e) => setSensor(e.target.checked ? 'mantisx' : ''));
+  byId('inputSensor').addEventListener('change', (e) => setSensor(e.target.checked ? 'mantisx' : ''));
   byId('btnAddSensorRun').addEventListener('click', addSensorRun);
   const container = byId('sensorRuns');
   const indexOf = (el) => Number(el.closest('[data-run-index]')?.dataset.runIndex);

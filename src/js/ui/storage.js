@@ -1,10 +1,11 @@
-// Speicherschutz, Speicherort, Backup-Erinnerung, Backup teilen und "Nach dem Speichern".
+// Speicherschutz, Speicherort, Backup-Erinnerung, Backup teilen, "Nach dem Speichern" und Funktionen (MantisX).
 import { dbSetMeta } from '../core/db.js';
 import { getTodayIso } from '../core/model.js';
 import { describeStorageLocation, detectBrowser } from '../core/storage.js';
 import { store } from '../store.js';
 import { buildBackupJsonString, renderBackupView } from './backup.js';
 import { showToast } from './dialogs.js';
+import { renderDisciplineUI } from './discipline.js';
 import { byId } from './dom.js';
 import { openPngModal, triggerBlobDownload } from './export.js';
 import { renderHomeView } from './home.js';
@@ -95,6 +96,13 @@ export async function setAfterSaveOffer(enabled) {
   await dbSetMeta('afterSaveOffer', store.afterSaveOffer);
 }
 
+// Einstellungen → Funktionen: MantisX (nur dieses Gerät, wie „Nach dem Speichern anbieten“)
+export async function setMantisEnabled(enabled) {
+  store.mantisEnabled = Boolean(enabled);
+  await dbSetMeta('mantisEnabled', store.mantisEnabled);
+  renderDisciplineUI();
+}
+
 export function openAfterSaveSheet() {
   if (!store.afterSaveOffer) return false;
   byId('afterSaveModal').classList.remove('hidden');
@@ -107,6 +115,7 @@ export function closeAfterSaveSheet() {
 
 export function bindStorageEvents() {
   byId('toggleAfterSaveOffer').addEventListener('change', (e) => setAfterSaveOffer(e.target.checked));
+  byId('toggleMantis').addEventListener('change', (e) => setMantisEnabled(e.target.checked));
   byId('btnAfterSaveBackup').addEventListener('click', shareOrDownloadBackup);
   byId('btnAfterSavePng').addEventListener('click', () => {
     closeAfterSaveSheet();

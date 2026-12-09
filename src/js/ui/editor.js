@@ -5,7 +5,7 @@ import { getSessionSummary } from '../core/session.js';
 import { isShootingSession } from '../core/sessionType.js';
 import {
   applyProfileToState, applyWeaponToState, countHits, describeProfile, findProfileForState, findWeaponForState,
-  getActiveCaliber, groupWeaponsByType, ringMaxForProfile, weaponTypeLabel
+  getActiveCaliber, groupWeaponsByType, ringMaxForProfile
 } from '../core/masterdata.js';
 import { buildMapsRouteUrl, findRangeForState, formatRangeAddress, getRangeMeterDistances } from '../core/ranges.js';
 import { store } from '../store.js';
@@ -229,14 +229,15 @@ function renderWeaponSelect() {
     });
   }
 
+  // Waffentyp (Icon) und Kaliber stehen schon in den Stammdaten bzw. im Auswahlfeld – nur Hinweise zeigen
   if (current) {
-    const caliber = getActiveCaliber(store.customWeapons, store.state);
-    info.textContent = `Icon: ${weaponTypeLabel(current.icon)}${caliber && !multi ? ` • Kaliber ${caliber}` : ''}`;
+    info.textContent = '';
   } else if (currentName) {
     info.textContent = 'Diese Waffe stammt aus einem älteren Eintrag. Lege sie in den Stammdaten an, um sie wieder auswählen zu können.';
   } else {
     info.textContent = store.customWeapons.length ? '' : 'Lege deine Waffen unter „Stammdaten“ an – danach hier auswählen.';
   }
+  info.classList.toggle('hidden', !info.textContent);
 }
 
 export function selectRangeById(id) {
