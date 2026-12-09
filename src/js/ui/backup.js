@@ -23,6 +23,7 @@ import { renderMasterView } from './master.js';
 import { renderProofView } from './proof.js';
 import { triggerBlobDownload } from './export.js';
 import { applyMasterDataChange } from './sessions.js';
+import { renderTrashSection } from './trash.js';
 
 export function renderBackupView() {
   const totalShots = store.sessions.reduce((acc, s) => acc + getSessionSummary(s).totalShots, 0);
@@ -46,6 +47,7 @@ export function renderBackupView() {
   setSectionSummary('backupReset', '');
   renderShareSelection();
   renderFileSyncStatus();
+  renderTrashSection();
 }
 
 /* ---------- Stammdaten teilen ---------- */

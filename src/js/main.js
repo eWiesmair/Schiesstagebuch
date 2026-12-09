@@ -1,7 +1,7 @@
 // Einstiegspunkt: Datenbank öffnen, Zustand wiederherstellen, UI starten.
 import { sanitizeAmmoList } from './core/ammo.js';
 import { sanitizeAuthorityLog } from './core/authority.js';
-import { dbGetMeta, dbSetMeta, openDatabase } from './core/db.js';
+import { dbGetMeta, dbSetMeta, dbUpdateJournal, openDatabase } from './core/db.js';
 import {
   applyProfileToState, DEFAULT_SCORING_PROFILES, findProfileForState,
   sanitizeScoringProfileList, sanitizeWeaponList
@@ -25,6 +25,7 @@ import { renderCanvas } from './ui/preview.js';
 import { bindStorageEvents, renderBackupReminder, requestPersistentStorage } from './ui/storage.js';
 import { refreshSessionsFromDb } from './ui/sessions.js';
 import { restoreLinkedBackupFile } from './ui/backup.js';
+import { loadTrash } from './ui/trash.js';
 
 export async function init() {
   initAppInfo();
@@ -52,6 +53,9 @@ export async function init() {
     const savedProfiles = await dbGetMeta('scoringProfiles', null);
     store.scoringProfiles = sanitizeScoringProfileList(savedProfiles || DEFAULT_SCORING_PROFILES);
     if (!savedProfiles) await dbSetMeta('scoringProfiles', store.scoringProfiles);
+    await loadTrash();
+    // Änderungsprotokoll für den Server-Sync anlegen bzw. mit dem Datenbestand abgleichen
+    await dbUpdateJournal();
     await requestPersistentStorage();
     await restoreLinkedBackupFile();
     renderBackupReminder();

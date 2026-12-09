@@ -1,6 +1,6 @@
 # Konzept: SQL-Datenbank als Sync-Ziel (Offline-first)
 
-Stand: Entwurf 2026-12-09 – noch nicht umgesetzt. Ergänzt [Speicherkonzept.md](Speicherkonzept.md) (Stufe 7 „Cloud-Synchronisierung“).
+Stand: 2026-12-09 – Stufe 1 (lokale Vorarbeiten) umgesetzt, Stufen 2–5 offen. Ergänzt [Speicherkonzept.md](Speicherkonzept.md) (Stufe 7 „Cloud-Synchronisierung“).
 
 ## 1. Ziel & Anforderungen (Nutzer)
 
@@ -54,10 +54,11 @@ abgeglichen; ist er es nicht, sammelt die App die Änderungen und schickt sie be
 
 ### 3.1 Lokal (App)
 - IndexedDB bleibt unverändert der Ort, aus dem die App liest und in den sie schreibt.
-- Neu in `meta`:
-  - `syncConfig`: `{ url, token, enabled }`
-  - `syncState`: `{ deviceId, cursor, lastSyncAt, lastError, pending }`
-  - `syncOutbox`: Liste `{ kind, id }` der seit dem letzten erfolgreichen Sync geänderten Datensätze.
+- In `meta` (✅ = vorhanden seit Stufe 1):
+  - ✅ `syncJournal`: Änderungsprotokoll mit Geräte-ID (Abschnitt 4.2) – ersetzt die ursprünglich geplante Outbox.
+  - ✅ `trash`: Papierkorb (gelöschte Einträge, 30 Tage).
+  - `syncConfig`: `{ url, username, token, enabled }` (Stufe 3)
+  - `syncState`: `{ pushedRev, cursor, lastSyncAt, lastError }` (Stufe 3) – `pushedRev` = höchste hochgeladene Änderungsnummer.
 - Nicht synchronisiert (gerätebezogen): Entwurf (`localStorage`), `backupFileHandle`, `afterSaveOffer`,
   `lastBackupAt`, `recordOptions`, `syncConfig`.
 
@@ -80,14 +81,30 @@ abgeglichen; ist er es nicht, sammelt die App die Änderungen und schickt sie be
 | `authority` | `meta.authorityLog` | hat `updatedAt` |
 | `shooter` | `meta.shooterProfile` (ein Objekt) | feste `id = "me"` |
 
-### 4.2 Notwendige lokale Vorarbeiten
-1. **`updatedAt` je Stammdatensatz** setzen (zentral beim Speichern in `ui/master/common.js`); bestehende
-   Datensätze einmalig mit „jetzt“ befüllen.
-2. **Löschen als Markierung** (`deletedAt`, „Grabstein“) statt Entfernen – sonst würde der Server einen
-   gelöschten Eintrag beim nächsten Sync wieder zurückbringen. Gleichzeitig der **Papierkorb** aus Stufe 4
-   des Speicherkonzepts (30 Tage wiederherstellbar). Grabsteine bleiben für den Sync länger erhalten.
-3. **Outbox**: jede Speicher-/Löschstelle (`dbPutSession`, `dbPutSessions`, `dbDeleteSession`,
-   `dbSetMeta` für Stammdaten) trägt `{ kind, id }` ein – am besten zentral in `core/db.js`.
+### 4.2 Lokale Vorarbeiten (Stufe 1 – umgesetzt)
+
+**Änderungsprotokoll (`core/journal.js`, Meta-Schlüssel `syncJournal`)** – statt `updatedAt` in jedem
+Stammdatensatz und einer eigenen Outbox:
+
+```
+{ version: 1, deviceId, seq, entries: { "kind:id": { u, h, r, d? } } }
+  u = Änderungszeit · h = Fingerabdruck des Inhalts · r = Änderungsnummer (seq) · d = Löschzeit (Grabstein)
+```
+
+- `core/db.js` gleicht das Journal nach **jeder** Schreiboperation auf Einträge oder synchronisierte Stammdaten
+  (`customWeapons`, `customAmmo`, `customRanges`, `scoringProfiles`, `clubs`, `authorityLog`,
+  `shooterProfile`) mit dem Datenbestand ab, außerdem beim Start (erfasst auch Änderungen älterer Versionen).
+- Geänderter Inhalt → neue Änderungsnummer; Zeit = eigene `updatedAt` des Datensatzes, wenn neuer als der
+  bisherige Stand, sonst „jetzt“ (Stammdaten, nachgeführte Umbenennungen, Wiederherstellen/Import nach Löschung).
+- Fehlt ein Datensatz → **Grabstein** mit Löschzeit; Grabsteine bleiben dauerhaft (klein).
+- Hochladen später: alle Einträge mit `r > pushedRev` (`listChangesSince`).
+- Vorteil: Datensätze, Backups und Stammdaten-Dateien bleiben unverändert; neue Speicherstellen werden
+  automatisch erfasst. Die Geräte-ID entsteht beim ersten Start.
+
+**Papierkorb (`core/trash.js`, `ui/trash.js`, Meta-Schlüssel `trash`):** Löschen und „Tagebuch leeren“
+verschieben Einträge in den Papierkorb (eine Transaktion); 30 Tage wiederherstellbar (Backup → Papierkorb),
+danach beim Start endgültig entfernt. Wiederhergestellt wird mit Bearbeitungszeit „jetzt“ (gilt damit beim Sync
+als neuer als die Löschung). Stammdaten haben keinen Papierkorb (nur Grabstein im Journal).
 
 ### 4.3 SQL-Schema (Kern)
 
@@ -214,7 +231,7 @@ Kein „Background Sync“ des Browsers (Safari/iOS kann es nicht) – Sync nur,
 
 | Stufe | Inhalt | Nutzen auch ohne Server |
 |---|---|---|
-| 1 | `updatedAt` je Stammdatensatz, Löschen als Markierung + **Papierkorb**, Outbox, `deviceId` | ✅ Papierkorb (Speicherkonzept Stufe 4) |
+| 1 ✅ | Änderungsprotokoll (Journal) mit Grabsteinen, Änderungsnummern und Geräte-ID; **Papierkorb** | ✅ Papierkorb (Speicherkonzept Stufe 4) |
 | 2 | Server: SQL-Skripte (MariaDB/MySQL + PostgreSQL), PHP-API, Sync-Konto + Anmeldung + Geräteschlüssel, Einrichtungsanleitung (NAS, Webhoster); Tests mit SQLite in der CI | – |
 | 3 | Sync-Client: `core/sync.js` (reine Logik, Unit-Tests), `ui/sync.js`, Abschnitt „Server-Sync“, Status-Symbol, Erstverbindung mit Vorschau; E2E mit simuliertem Server (Playwright `route`) | – |
 | 4 | Auswertung: Views, optional `v_shots`, Beispielabfragen | – |
@@ -228,6 +245,9 @@ Kein „Background Sync“ des Browsers (Safari/iOS kann es nicht) – Sync nur,
 - **CouchDB/PouchDB:** fertiger Sync, aber kein SQL → Ziel „Auswertung mit SQL“ verfehlt.
 - **Feldgenaues Zusammenführen (CRDT):** zu aufwendig für eine Person mit wenigen Geräten; Konflikte
   (gleicher Eintrag auf zwei Geräten offline geändert) sind selten → „neuester gewinnt“ je Datensatz.
+- **`updatedAt` in jedem Stammdatensatz + eigene Outbox** (ursprünglicher Plan für Stufe 1): hätte alle
+  Bereinigungsfunktionen, Formulare, Backups und Stammdaten-Dateien berührt und jede neue Speicherstelle
+  hätte die Outbox vergessen können → zentrales Journal mit Fingerabdrücken in `core/db.js`.
 - **Stammdaten als ganze Liste synchronisieren:** eine Änderung auf Gerät A würde eine gleichzeitige auf
   Gerät B komplett verdrängen → Sync je Datensatz.
 

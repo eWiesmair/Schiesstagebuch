@@ -13,6 +13,7 @@ export const store = {
   clubs: [],                // Vereine (Stammdaten)
   recordOptions: null,      // Trainingsnachweis: zuletzt gewählte Optionen
   authorityLog: [],         // Nachweis: Behördenkontakte & Kontrollen (neueste zuerst)
+  trash: [],                // Papierkorb: gelöschte Einträge [{ id, deletedAt, session }] (30 Tage)
   weaponEditId: null,       // Stammdaten: bearbeitete Waffe (null = neu)
   profileEditId: null,      // Stammdaten: bearbeiteter Wertungsmodus (null = neu)
   rangeEditId: null,        // Stammdaten: bearbeiteter Schießstand (null = neu)
