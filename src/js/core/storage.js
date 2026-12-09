@@ -39,12 +39,6 @@ export function detectBrowser(userAgent) {
   return 'Browser';
 }
 
-// Handy/Tablet? (Direkt-Sync ist dort abgeschaltet: der Browser verweigert den Dateizugriff)
-export function isMobileDevice(userAgent, uaDataMobile = false) {
-  if (uaDataMobile === true) return true;
-  return /Android|iPhone|iPad|iPod|Mobile/i.test(String(userAgent || ''));
-}
-
 /**
  * Soll an ein Backup erinnert werden?
  * Fällig, wenn es Einträge gibt und (noch nie gesichert) oder (älter als 14 Tage)

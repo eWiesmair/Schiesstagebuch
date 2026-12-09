@@ -8,7 +8,7 @@ import { linkAllSessions, linkSessionRefs } from '../core/refs.js';
 import { clampFutureTimestamps, toStoredSession } from '../core/session.js';
 import { TRASH_DAYS } from '../core/trash.js';
 import { store } from '../store.js';
-import { renderBackupView, writeBackupToLinkedFile } from './backup.js';
+import { renderBackupView } from './backup.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { pickDiscipline } from './discipline.js';
 import { saveDraftToLocal } from './draft.js';
@@ -95,13 +95,7 @@ export async function saveCurrentSession(asCopy = false) {
       openEntryView(payload.id);
     }
 
-    // Direkt-Sync: 'written' | 'failed' | null (keine Datei verknüpft)
-    const fileSync = store.backupFileHandle ? (await writeBackupToLinkedFile(true) ? 'written' : 'failed') : null;
-
-    const message = asCopy ? 'Als neuer Eintrag gespeichert' : 'Im Tagebuch gespeichert';
-    if (!openAfterSaveSheet(fileSync)) {
-      showToast(fileSync === 'failed' ? `${message} – Backup-Datei nicht beschrieben (siehe Backup → Direkt-Sync)` : message);
-    }
+    if (!openAfterSaveSheet()) showToast(asCopy ? 'Als neuer Eintrag gespeichert' : 'Im Tagebuch gespeichert');
   } catch (err) {
     console.error('Fehler beim Speichern:', err);
     showToast(/nicht offen/i.test(String(err && err.message))

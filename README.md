@@ -37,7 +37,7 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
     S = fällt, M = Fehler) – ohne Distanz; **Fallscheiben**: Runden × Fallscheiben je Runde, je Scheibe
     S = getroffen (1 Treffer) oder M = Fehler (0, ohne Abzug) – Ergebnis in Treffern, Fehler und Trefferquote
   - IPSC-Wertung: Zeit, No-Shoots und Verfahrensfehler; je Fehler (M), No-Shoot und Verfahrensfehler
-    10 Punkte Abzug (nie unter 0), **Hit Factor** = Punkte ÷ Zeit – in Grafik, Tagebuch, Analyse und CSV
+    10 Punkte Abzug (nie unter 0), **Hit Factor** = Punkte ÷ Zeit – in Grafik, Tagebuch und Analyse
   - Bewerb: Name und Platzierung erscheinen in der Grafik; der Bewerbsbericht ist ein eigenes PNG
   - **DryFire** (Übung, Waffe, Notiz), **Weiterbildung** (Titel, Waffe, Schusszahl von Hand, Notiz) und **Siegerehrung**
     (Cup/Gesamtwertung: Platz/Teilnehmer, Gesamtpunkte bzw. bei IPSC Hit Factor, Wertungsmodus, Waffe, Notiz) haben
@@ -83,10 +83,8 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
   (auch auf der Startseite). Im JSON-Backup enthalten; der Import ergänzt neue und ersetzt nur neuere Stände.
 - **Backup** – JSON-Backup (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau,
   **Stammdaten teilen** (nur Schießstände, Munition, Wertungsmodi, Vereine – ohne Trainings, Waffen und persönliche
-  Daten; einer pflegt, die anderen importieren: neue Datensätze kommen dazu, gleichnamige werden aktualisiert), CSV-Export,
-  Backup-Erinnerung, Speicherort-/Schutzanzeige, optionale Direkt-Synchronisierung in eine verknüpfte Datei
-  (nur am PC mit Chrome/Edge – am Handy abgeschaltet, Android-Chrome verweigert den Dateizugriff; Verknüpfung
-  bleibt über Neustarts erhalten, danach ggf. „Zugriff erneut erlauben“), **Papierkorb** (gelöschte Einträge und
+  Daten; einer pflegt, die anderen importieren: neue Datensätze kommen dazu, gleichnamige werden aktualisiert),
+  Backup-Erinnerung, Speicherort-/Schutzanzeige, **Papierkorb** (gelöschte Einträge und
   „Tagebuch leeren“ – 30 Tage wiederherstellbar, einzeln endgültig löschen oder Papierkorb leeren). Alle Bereiche
   auf- und zuklappbar (Standard: zu, Kopf zeigt Kurzinfo)
 - **Cloud-Abgleich (in Arbeit)** – Backup → „Cloud-Abgleich (Firebase)“: **eigenes, kostenloses Firebase-Projekt**
@@ -128,7 +126,7 @@ npm run icons      # nur nach Änderung an public/icons/icon.svg: erzeugt die PN
 
 Für die Oberflächentests einmalig den Browser installieren: `npx playwright install chromium`.
 Sie laufen als Desktop-Chrome und als Pixel 7 und prüfen u. a. Erfassen, Speichern, Tagebuch,
-PNG-Export (Speichern/Ansehen), Bewerbsbericht, Stammdaten, Analyse, JSON-/CSV-Export und „Über die App“
+PNG-Export (Speichern/Ansehen), Bewerbsbericht, Stammdaten, Analyse, JSON-Backup und „Über die App“
 (als lokale Datei und über einen kleinen Test-Server als Webseite).
 
 Lokal ansehen: `npm run build`, dann `dist/Schiesstagebuch.html` im Browser öffnen. Die GitHub Action
@@ -161,7 +159,7 @@ src/
       model.js        Datenmodell eines Trainings
       stats.js        Wertung & Statistik (Ringe, IPSC Minor/Major, Fallscheiben)
       session.js      gespeichertes Format, Kennzahlen, Schema-Version
-      backup.js       JSON-Backup, Import-Normalisierung, CSV
+      backup.js       JSON-Backup, Import-Normalisierung
       share.js        Stammdaten teilen: Export der Auswahl, Import mit Aktualisierung (ID/Name)
       ammo.js         Munition (Bezeichnung, HV/SV, V0, Los) & Kaliber-Erkennung
       format.js       Datums-/Zahlenformat, Escaping, Dateinamen

@@ -12,7 +12,7 @@ Das Konzept beschreibt den Ist-Zustand, die Schwachstellen und einen Umsetzungsp
 | Gespeicherte Trainings/Bewerbe | IndexedDB `SchiessTagebuchDB`, Store `sessions` | bis der Browser die Website-Daten löscht |
 | Eigene Waffen, Munition, letztes Backup | IndexedDB, Store `meta` | wie oben |
 | Aktueller Entwurf (ungespeichert) | `localStorage` | wie oben |
-| Sicherung | manuell: JSON-Datei; Desktop-Chrome/Edge: verknüpfte Datei | so lange die Datei existiert |
+| Sicherung | manuell: JSON-Datei | so lange die Datei existiert |
 
 Alle Daten liegen **nur im Browser**. Es gibt keinen Server.
 
@@ -89,7 +89,7 @@ Die Idee, beim Speichern automatisch zu exportieren, ist richtig – die beste U
 
 | Variante | Gerät | Bewertung |
 |---|---|---|
-| **A) Verknüpfte Datei automatisch überschreiben** (gibt es schon) | Desktop Chrome/Edge | ✅ ideal: unsichtbar bei jedem Speichern. Verbesserung: Verknüpfung dauerhaft merken (in IndexedDB), beim Start nur einmal bestätigen. Datei in OneDrive/Dropbox-Ordner legen → automatisch in der Cloud. |
+| **A) Verknüpfte Datei automatisch überschreiben** | Desktop Chrome/Edge | ❌ entfernt (2026-12): funktionierte nur am PC (Android-Chrome verweigert den Dateizugriff); Ersatz: Cloud-Abgleich (Firebase). |
 | **B) Nach dem Speichern „Sichern & Teilen“ anbieten** | Handy (iOS/Android) | ✅ empfohlen: kleiner Hinweis „Gespeichert – Backup sichern?“ öffnet das Teilen-Menü (iCloud Drive, Google Drive, Mail, Messenger). Ein Tipp, keine Datei-Flut. |
 | **C) Bei jedem Speichern JSON herunterladen** | alle | ⚠️ nur als bewusst gewählte Option: füllt den Download-Ordner, auf iOS erscheint jedes Mal ein Dialog. |
 | **D) Erinnerung** | alle | ✅ zusätzlich: Hinweis, wenn das letzte Backup > 14 Tage alt ist oder ≥ 5 neue Einträge ungesichert sind. |
@@ -98,7 +98,6 @@ Die Idee, beim Speichern automatisch zu exportieren, ist richtig – die beste U
 
 - `Nichts tun`
 - `Backup anbieten` *(Standard am Handy)* – Variante B
-- `In verknüpfte Datei schreiben` *(Standard am Desktop, wenn verknüpft)* – Variante A
 - `Backup herunterladen` – Variante C
 - zusätzlich ankreuzbar: `Grafik (PNG) teilen/speichern`, bei Bewerben auch `Bewerbsbericht`
 
@@ -132,7 +131,7 @@ Aufwand und hebt „alles bleibt lokal“ auf – sinnvoll erst, wenn Ebene 1–
 | 2 | Nach dem Speichern: **Backup sichern** (Handy: Teilen-Menü, PC: Download) **und Grafik teilen** anbieten; abschaltbar | ✅ umgesetzt |
 | 3 | Import mit Zusammenführen, Vorschau, einer Transaktion und Validierung | ✅ umgesetzt |
 | 4 | Papierkorb ✅ (auch für „Tagebuch leeren“); Schnappschuss vor Import offen | teilweise |
-| 5 | Verknüpfte Datei dauerhaft merken (Desktop) | offen |
+| 5 | Verknüpfte Datei dauerhaft merken (Desktop) | ❌ verworfen – Direkt-Sync entfernt |
 | 6 | Installierbare App (Manifest + Offline-Cache) für die GitHub-Seite | ✅ umgesetzt |
 | 7 | Geräte-Abgleich über das **eigene** Firebase-Projekt jedes Nutzers, Ende-zu-Ende-verschlüsselt – siehe [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md) und [Firebase-Einrichtung.md](Firebase-Einrichtung.md) (Journal, Papierkorb, Verschlüsselung vorbereitet) | in Arbeit |
 

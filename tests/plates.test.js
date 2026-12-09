@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { buildCsv } from '../src/js/core/backup.js';
 import { formatAwardResult } from '../src/js/core/competition.js';
 import { IPSC_TILE_STYLES } from '../src/js/core/constants.js';
 import { describeEntryDetails, summarizeEntry } from '../src/js/core/entry.js';
@@ -103,17 +102,5 @@ describe('Fallscheiben – Anzeige & Export', () => {
   it('Siegerehrung: Gesamtergebnis in Treffern', () => {
     expect(formatAwardResult(cloneSessionToEditor({ sessionType: 'ceremony', scoringMode: 'plates', awardResult: '48', awardMax: '50' })))
       .toBe('48 / 50 Treffer');
-  });
-
-  it('CSV: Modus „plates“, ohne Höchstwert', () => {
-    const lines = buildCsv([platesEntry()]).replace('﻿', '').split('\r\n');
-    const header = lines[0].split(';');
-    const row = lines[1].split(';');
-    const col = (name) => row[header.indexOf(name)];
-    expect(col('Modus')).toBe('plates');
-    expect(col('Gesamt')).toBe('6');
-    expect(col('Maximum')).toBe('10');
-    expect(col('Hoechstwert')).toBe('');
-    expect(col('R01')).toBe('4 (S,S,M,S,S)');
   });
 });
