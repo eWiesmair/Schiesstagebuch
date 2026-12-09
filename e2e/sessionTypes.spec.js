@@ -290,6 +290,41 @@ test('Training ohne Ablauf: keine Treffer, Distanz bleibt, Schusszahl von Hand, 
   await expect(row).not.toContainText('/');
 });
 
+test('Bewerb ohne Ablauf: Gesamtergebnis und Höchstwert von Hand wie bei der Siegerehrung', async ({ page }) => {
+  await startWithType(page, 'competition');
+  await expect(page.locator('#awardResultWrap')).toBeHidden();
+  await page.click('#inputWithFormat');
+  await expect(page.locator('#inputWithFormat')).not.toBeChecked();
+  await visible(page, 'awardResultWrap');
+  await visible(page, 'awardMaxField');
+  await expect(page.locator('#awardResultLabel')).toContainText('Gesamtringe');
+  await page.fill('#inputCompetitionName', 'Pokal ohne Ablauf');
+  await page.fill('#inputAwardResult', '548');
+  await page.fill('#inputAwardMax', '600');
+  await page.fill('#inputFormatShotCount', '60');
+  await saveSession(page);
+  await goHome(page);
+
+  await page.click('#homeTileLogbook');
+  const card = page.locator('#logbookList > button', { hasText: 'Pokal ohne Ablauf' });
+  await expect(card).toContainText('548 / 600 Ringe');
+  await expect(card).toContainText('60 Schuss');
+  await card.click();
+  await visible(page, 'viewEntry');
+  await expect(page.locator('#entryDetails')).toContainText('548 / 600 Ringe');
+  await goHome(page);
+
+  // Ablauf wieder festlegen: Ergebnis kommt aus den Treffern, Feld verschwindet
+  await startWithType(page, 'competition');
+  await page.click('#inputWithFormat');
+  await page.fill('#inputAwardResult', '500');
+  await page.click('#inputWithFormat');
+  await expect(page.locator('#inputWithFormat')).toBeChecked();
+  await expect(page.locator('#awardResultWrap')).toBeHidden();
+  await page.click('#inputWithFormat');
+  await expect(page.locator('#inputAwardResult')).toHaveValue('');
+});
+
 test('Tagebuch: am selben Tag nach Titel sortiert (Runde 4 über Runde 3), nicht nach Bearbeitung', async ({ page }) => {
   for (const name of ['extraBewerb - Runde 4', 'extraBewerb - Runde 3']) {
     await startWithType(page, 'competition');

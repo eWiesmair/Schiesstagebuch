@@ -63,7 +63,7 @@ export function compareEntriesByDate(a, b, ascending = false) {
     || (a.updatedAt || '').localeCompare(b.updatedAt || ''));
 }
 
-// Ergebnis und Zusatzwert je Art: Treffer (Training, Bewerb), Gesamtergebnis (Siegerehrung),
+// Ergebnis und Zusatzwert je Art: Treffer (Training, Bewerb), Gesamtergebnis (Siegerehrung, Bewerb ohne Ablauf),
 // Schusszahl (Weiterbildung, Training/Bewerb ohne Ablauf)
 function summarizeResult(entry, type, ipsc) {
   // DryFire mit Sensor-Wertung: Ø Score, dazu die Trockenschüsse (Training: Treffer bleiben das Ergebnis)
@@ -71,7 +71,12 @@ function summarizeResult(entry, type, ipsc) {
     const d = summarizeSensor(entry);
     return { result: d.avgScore === null ? '' : `Ø ${formatSensorScore(d.avgScore)}`, extra: d.shots ? `${d.shots} Schuss` : '' };
   }
-  if (!type.shooting) return { result: formatAwardResult(entry) || shotCountText(entry, type), extra: '' };
+  if (!type.shooting) {
+    const award = formatAwardResult(entry);
+    const shots = shotCountText(entry, type);
+    // Bewerb ohne Ablauf: Gesamtergebnis, daneben die Schusszahl
+    return award ? { result: award, extra: type.noFormat ? shots : '' } : { result: shots, extra: '' };
+  }
   const st = computeStatistics(entry);
   // Fallscheiben: Trefferquote statt Ø je Schuss
   if (entry.scoringMode === 'plates') return { result: `${st.totalScore} / ${st.maxTotal}`, extra: st.totalShots ? formatPercent(st.performancePct) : '' };

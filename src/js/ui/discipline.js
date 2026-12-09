@@ -69,7 +69,7 @@ export function setWithFormat(on) {
   const apply = () => {
     st.withFormat = next;
     if (next) {
-      st.shotCount = '';
+      Object.assign(st, { shotCount: '', awardResult: '', awardMax: '' }); // Ergebnis kommt wieder aus den Treffern
     } else {
       st.rounds = st.rounds.map(row => row.map(() => ''));
       Object.assign(st, { ipscTime: '', ipscNoShoots: 0, ipscProcedurals: 0, manualHitFactor: '' });
