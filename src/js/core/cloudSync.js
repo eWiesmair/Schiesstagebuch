@@ -267,3 +267,43 @@ export function summarizeLocalJournal(journal) {
   });
   return { records, pending };
 }
+
+/* ---------- Automatischer Abgleich ---------- */
+
+export const AUTO_SYNC_META_KEY = 'cloudAutoSync';     // false = automatischer Abgleich auf diesem Gerät aus
+export const AUTO_SYNC_DEBOUNCE_MS = 2000;              // nach dem Speichern: kurz warten (mehrere Änderungen bündeln)
+export const AUTO_SYNC_RESUME_MS = 2 * 60 * 1000;       // App wieder sichtbar: höchstens alle 2 min ein voller Abgleich
+
+/**
+ * Noch nicht abgeglichene Änderungen laut Journal – zum schnellen Hochladen ohne Lesen der Cloud.
+ * Liefert { upload: [{ kind, id, updatedAt, deletedAt, rev }], markOnly: [{ kind, id, rev }] } (älteste zuerst).
+ * Löschungen nie abgeglichener Datensätze werden nur markiert (in der Cloud gibt es sie nicht).
+ * Ist die Cloud neuer, lehnen die Regeln das Schreiben ab → dann folgt ein voller Abgleich.
+ */
+export function planPendingUpload(journal) {
+  const j = sanitizeJournal(journal);
+  const upload = [];
+  const markOnly = [];
+  Object.entries(j.entries)
+    .filter(([, e]) => e.y !== e.r)
+    .sort((a, b) => a[1].r - b[1].r)
+    .forEach(([key, e]) => {
+      const { kind, id } = splitKey(key);
+      if (e.d && !e.y) markOnly.push({ kind, id, rev: e.r });
+      else upload.push({ kind, id, updatedAt: e.u, deletedAt: e.d || null, rev: e.r });
+    });
+  return { upload, markOnly };
+}
+
+/**
+ * Soll jetzt automatisch abgeglichen werden? Liefert 'full' (Cloud lesen + abgleichen), 'push' (nur hochladen) oder null.
+ * reason: 'start' | 'setup' | 'enable' | 'online' | 'visible' | 'change'
+ * synced: auf diesem Gerät schon einmal mit diesem Projekt voll abgeglichen
+ */
+export function decideAutoSync({ reason, enabled, ready, online, synced, lastAttemptAt = 0, now = Date.now() }) {
+  if (!enabled || !ready || !online) return null;
+  // Nach dem Speichern nur hochladen – und erst, wenn der erste (ggf. bestätigte) Abgleich gelaufen ist
+  if (reason === 'change') return synced ? 'push' : null;
+  if (reason === 'visible' && now - lastAttemptAt < AUTO_SYNC_RESUME_MS) return null;
+  return 'full';
+}

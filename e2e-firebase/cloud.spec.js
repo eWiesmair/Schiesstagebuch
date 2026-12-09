@@ -193,7 +193,7 @@ test('Sync-Passwort auf zwei Geräten gleichzeitig festgelegt: das zweite muss d
   await expect(page.locator('#cloudStepUnlock')).toBeVisible();
 });
 
-/* ------------------------------ Manueller Abgleich ------------------------------ */
+/* ------------------------------ Abgleich (automatisch und manuell) ------------------------------ */
 
 async function captureAndSave(page, keys) {
   await page.click('#btnHeaderHome');
@@ -230,16 +230,20 @@ async function setUpDevice(page, email, { first }) {
 
 const syncResult = (page) => page.locator('#cloudSyncResult');
 
-test('Abgleich: hochladen, zweites Gerät holt die Daten, Löschung landet im Papierkorb, Datenbank-Vergleich', async ({ page, browser }) => {
+const sessionDocs = async (uid) => {
+  const list = await api(`${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/users/${uid}/records?pageSize=100`);
+  return (list.documents || []).filter(d => d.name.split('/').pop().startsWith('session:'));
+};
+
+test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung landet im Papierkorb, Datenbank-Vergleich', async ({ page, browser }) => {
   const email = `abgleich-${Date.now()}@example.com`;
   const uid = await createUser(email);
 
-  // Gerät A: Eintrag erfassen, Cloud einrichten, hochladen
+  // Gerät A: Eintrag erfassen, Cloud einrichten → lädt automatisch hoch
   await page.goto(APP);
   await captureAndSave(page, ['9', 'T']);
   await setUpDevice(page, email, { first: true });
-  await expect(page.locator('#cloudSyncInfo')).toHaveText('Noch nicht abgeglichen');
-  await page.click('#btnCloudSync');
+  await expect(page.locator('#inputCloudAutoSync')).toBeChecked();
   await expect(syncResult(page)).toContainText('hochgeladen');
   await expect(page.locator('#cloudSyncInfo')).toContainText('Zuletzt abgeglichen');
 
@@ -260,10 +264,11 @@ test('Abgleich: hochladen, zweites Gerät holt die Daten, Löschung landet im Pa
   await openBackupSection(page, 'backupDbLocal');
   await expect(page.locator('#dbLocalPending')).toHaveText('Keine');
 
-  // Gerät B: entsperren, Vergleich zeigt Unterschiede, erster Abgleich mit Rückfrage
+  // Gerät B: entsperren → automatischer Abgleich wartet auf Bestätigung; Vergleich zeigt Unterschiede; erster Abgleich mit Rückfrage
   const context2 = await browser.newContext({ serviceWorkers: 'block' });
   const page2 = await context2.newPage();
   await setUpDevice(page2, email, { first: false });
+  await expect(syncResult(page2)).toContainText('Erster Abgleich dieses Geräts');
   await openBackupSection(page2, 'backupDb');
   await openBackupSection(page2, 'backupDbCloud');
   await page2.click('#btnCloudCompare');
@@ -277,7 +282,7 @@ test('Abgleich: hochladen, zweites Gerät holt die Daten, Löschung landet im Pa
   await page2.click('#btnHeaderHome');
   await expect(page2.locator('#homeLogbookInfo')).toContainText('1 Eintrag');
 
-  // Gerät B löscht den Eintrag und gleicht ab
+  // Gerät B löscht den Eintrag → Löschung wird automatisch hochgeladen
   await page2.click('#homeTileLogbook');
   await page2.locator('#logbookList > *').first().click();
   await page2.click('#btnEntryDelete');
@@ -285,9 +290,9 @@ test('Abgleich: hochladen, zweites Gerät holt die Daten, Löschung landet im Pa
   await expect(page2.locator('#logbookList > *')).toHaveCount(0);
   await page2.click('#btnHeaderHome');
   await page2.click('#homeTileBackup');
-  await openBackupSection(page2, 'backupCloud');
-  await page2.click('#btnCloudSync');
-  await expect(syncResult(page2)).toHaveText('1 hochgeladen');
+  await expect(syncResult(page2)).toHaveText('1 hochgeladen', { timeout: 15000 });
+  await openBackupSection(page2, 'backupDbLocal');
+  await expect(page2.locator('#dbLocalPending')).toHaveText('Keine');
   await context2.close();
 
   // Gerät A holt die Löschung: Eintrag kommt in den Papierkorb
@@ -299,4 +304,48 @@ test('Abgleich: hochladen, zweites Gerät holt die Daten, Löschung landet im Pa
   // Nochmals: nichts mehr zu tun
   await page.click('#btnCloudSync');
   await expect(syncResult(page)).toHaveText('Alles aktuell');
+
+  // Neuer Eintrag → nach dem Speichern automatisch hochgeladen (ohne die Cloud zu lesen)
+  await captureAndSave(page, ['8']);
+  await expect.poll(async () => (await sessionDocs(uid)).length, { timeout: 15000 }).toBe(2);
+  await page.click('#btnHeaderHome');
+  await page.click('#homeTileBackup');
+  await expect(syncResult(page)).toHaveText('1 hochgeladen');
+
+  // Automatisch aus: Speichern bleibt lokal
+  await page.locator('#inputCloudAutoSync').uncheck();
+  await captureAndSave(page, ['7']);
+  await page.click('#btnHeaderHome');
+  await page.click('#homeTileBackup');
+  await page.waitForTimeout(3500);
+  await openBackupSection(page, 'backupDb');
+  await openBackupSection(page, 'backupDbLocal');
+  await expect(page.locator('#dbLocalPending')).toHaveText('1 Änderung');
+  expect(await sessionDocs(uid)).toHaveLength(2);
+
+  // Wieder an → holt es sofort nach; neu laden: Abgleich beim Start
+  await page.locator('#inputCloudAutoSync').check();
+  await expect(page.locator('#dbLocalPending')).toHaveText('Keine', { timeout: 15000 });
+  expect(await sessionDocs(uid)).toHaveLength(3);
+  await page.reload();
+  await page.click('#homeTileBackup');
+  await expect(syncResult(page)).toHaveText('Alles aktuell', { timeout: 15000 });
+  await expect(page.locator('#inputCloudAutoSync')).toBeChecked();
+});
+
+test('Abgleich ohne Verbindung: erst wenn das Gerät wieder online ist', async ({ page, context }) => {
+  const email = `offline-${Date.now()}@example.com`;
+  const uid = await createUser(email);
+  await page.goto(APP);
+  await setUpDevice(page, email, { first: true });
+  await expect(syncResult(page)).toContainText('hochgeladen');
+
+  await context.setOffline(true);
+  await expect(page.locator('#cloudSyncInfo')).toContainText('offline – Abgleich folgt bei Verbindung');
+  await captureAndSave(page, ['9']);
+  await page.waitForTimeout(3000);
+  expect(await sessionDocs(uid)).toHaveLength(0);
+
+  await context.setOffline(false);
+  await expect.poll(async () => (await sessionDocs(uid)).length, { timeout: 15000 }).toBe(1);
 });

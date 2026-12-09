@@ -176,7 +176,8 @@
                 <span id="cloudSyncInfo" class="text-[11px] text-slate-400">Noch nicht abgeglichen</span>
               </div>
               <p id="cloudSyncResult" class="hidden text-[11px] break-words" role="status"></p>
-              <p class="text-[11px] text-slate-500">Lädt Änderungen dieses Geräts verschlüsselt hoch und holt neuere Stände aus der Cloud – bei gleichen Datensätzen gewinnt der neuere Stand; anderswo gelöschte Einträge kommen hier in den Papierkorb. Der automatische Abgleich folgt mit einem der nächsten Updates.</p>
+              <label class="flex items-start gap-2 text-xs font-semibold text-slate-200 cursor-pointer select-none"><input id="inputCloudAutoSync" type="checkbox" class="mt-0.5 w-4 h-4 accent-gold-500 shrink-0" checked />Automatisch abgleichen – beim Öffnen der App, nach dem Speichern und sobald wieder eine Verbindung besteht</label>
+              <p class="text-[11px] text-slate-500">Lädt Änderungen dieses Geräts verschlüsselt hoch und holt neuere Stände aus der Cloud – bei gleichen Datensätzen gewinnt der neuere Stand; anderswo gelöschte Einträge kommen hier in den Papierkorb. Ohne Verbindung wird nur lokal gespeichert und später abgeglichen.</p>
             </div>
 
             <p id="cloudBusy" class="hidden text-[11px] text-slate-400">Bitte warten …</p>

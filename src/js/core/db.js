@@ -170,6 +170,18 @@ function putMetaRaw(key, value) {
 // Aufrufe laufen nacheinander (jede Runde liest den aktuellen Stand); Fehler bremsen das Speichern nie aus.
 let journalQueue = Promise.resolve(null);
 
+// Beobachter für lokale Änderungen (z. B. automatischer Cloud-Abgleich): listener(journal) nach jeder Änderung
+const journalListeners = new Set();
+export function onJournalChange(listener) {
+  journalListeners.add(listener);
+  return () => journalListeners.delete(listener);
+}
+function notifyJournalChange(journal) {
+  journalListeners.forEach(listener => {
+    try { listener(journal); } catch (err) { console.warn('Beobachter des Änderungsprotokolls:', err); }
+  });
+}
+
 export function dbUpdateJournal(nowIso) {
   if (!db) return Promise.resolve(null);
   const run = async () => {
@@ -178,6 +190,7 @@ export function dbUpdateJournal(nowIso) {
     if (!base.deviceId) base.deviceId = createId();
     const result = reconcileJournal(base, collectSyncRecords({ sessions, meta }), nowIso || new Date().toISOString());
     if (result.changed || !journal || journal.deviceId !== result.journal.deviceId) await putMetaRaw(JOURNAL_META_KEY, result.journal);
+    if (result.changed) notifyJournalChange(result.journal);
     return result.journal;
   };
   journalQueue = journalQueue.then(run).catch(err => {
