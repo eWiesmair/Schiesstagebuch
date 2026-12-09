@@ -21,8 +21,11 @@ Details und geplante Verbesserungen: [docs/Speicherkonzept.md](docs/Speicherkonz
 
 ## Funktionen
 
-Beim Start erscheint ein **Home-Screen**: oben groß **Erfassen** und **Tagebuch**, darunter kompakt
-**Stammdaten**, **Analyse** und **Backup**. Eine Navigationsleiste gibt es nicht – das Logo links oben
+Beim Start erscheint ein **Home-Screen**: oben Kennzahlen (Einträge, Schuss und Termine der letzten 12 Monate) mit
+Trend und kleiner Kurve (antippen → Analyse), darunter groß **Erfassen** und **Tagebuch**, dann **Zuletzt** (die drei
+neuesten Einträge, antippen öffnet den Eintrag, „Zurück“ führt zur Startseite) und gruppiert **Auswerten** (Analyse,
+Nachweis) sowie **Verwalten** (Stammdaten, Einstellungen). Warnungen stehen als Abzeichen am Ziel („⚠ Backup“ bei
+Einstellungen, „⚠ Frist fällig“ beim Nachweis). Eine Navigationsleiste gibt es nicht – das Logo links oben
 führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
 
 - **Erfassen** – Training, Bewerb, DryFire, Weiterbildung oder Siegerehrung erfassen (Tabs *Treffer* und *Setup*). Vom Home-Screen startet immer eine
@@ -86,7 +89,7 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
 - **Backup** – JSON-Backup (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau,
   **Stammdaten teilen** (nur Schießstände, Munition, Wertungsmodi, Vereine – ohne Trainings, Waffen und persönliche
   Daten; einer pflegt, die anderen importieren: neue Datensätze kommen dazu, gleichnamige werden aktualisiert),
-  Backup-Erinnerung, Speicherort-/Schutzanzeige, **Bereinigung** mit Papierkorb (gelöschte Einträge und
+  Backup-Erinnerung (Abzeichen auf der Startseite), Speicherort-/Schutzanzeige, **Bereinigung** mit Papierkorb (gelöschte Einträge und
   „Tagebuch leeren“ – 30 Tage wiederherstellbar, einzeln endgültig löschen oder Papierkorb leeren). Alle Bereiche
   auf- und zuklappbar (Standard: zu, Kopf zeigt Kurzinfo)
 - **Cloud-Abgleich (in Arbeit)** – Einstellungen → „Cloud-Abgleich (Firebase)“: **eigenes, kostenloses Firebase-Projekt**

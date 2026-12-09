@@ -17,9 +17,14 @@ import { confirmDeleteSession, duplicateSessionAsTemplate, loadSessionIntoEditor
 
 export const entryCanvas = byId('entryCanvas');
 
-export function openEntryView(id) {
+// from: Ansicht, zu der „Zurück“ führt ('logbook', 'home'); ohne Angabe bleibt das bisherige Ziel
+export function openEntryView(id, from) {
   const found = store.sessions.find(s => s.id === id);
   if (!found) return;
+  if (from) store.entryBackView = from;
+  const backLabel = store.entryBackView === 'home' ? 'Zurück zur Startseite' : 'Zurück zum Tagebuch';
+  byId('btnEntryBack').title = backLabel;
+  byId('btnEntryBack').setAttribute('aria-label', backLabel);
   store.viewEntryId = id;
   store.viewState = cloneSessionToEditor(found);
   switchView('entry');
@@ -130,7 +135,7 @@ export function renderEntryView() {
 }
 
 export function bindEntryEvents() {
-  byId('btnEntryBack').addEventListener('click', () => switchView('logbook'));
+  byId('btnEntryBack').addEventListener('click', () => switchView(store.entryBackView || 'logbook'));
   byId('btnEntryEdit').addEventListener('click', () => {
     store.activeTab = 'hits';
     renderTabsUI();

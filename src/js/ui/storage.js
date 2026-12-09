@@ -1,7 +1,7 @@
 // Speicherschutz, Speicherort, Backup-Erinnerung, Backup teilen und "Nach dem Speichern".
 import { dbSetMeta } from '../core/db.js';
 import { getTodayIso } from '../core/model.js';
-import { describeStorageLocation, detectBrowser, getBackupReminder } from '../core/storage.js';
+import { describeStorageLocation, detectBrowser } from '../core/storage.js';
 import { store } from '../store.js';
 import { buildBackupJsonString, renderBackupView } from './backup.js';
 import { showToast } from './dialogs.js';
@@ -56,20 +56,11 @@ export async function renderStorageStatus() {
   } catch {}
 }
 
-export function renderBackupReminder() {
-  const box = byId('backupReminder');
-  const reminder = getBackupReminder(store.lastBackupAt, store.sessions);
-  const show = reminder.due && !store.reminderDismissed;
-  box.classList.toggle('hidden', !show);
-  if (show) byId('backupReminderText').textContent = `⚠ ${reminder.reason}`;
-}
-
 export async function markBackupDone() {
   store.lastBackupAt = new Date().toISOString();
   await dbSetMeta('lastBackupAt', store.lastBackupAt);
   renderBackupView();
-  renderBackupReminder();
-  if (store.activeView === 'home') renderHomeView(); // Kachel „Backup fällig“ aktualisieren
+  if (store.activeView === 'home') renderHomeView(); // Abzeichen „Backup fällig“ aktualisieren
 }
 
 // JSON-Datei über das Teilen-Menü (Handy: iCloud Drive, Google Drive, Mail, Messenger …), sonst als Download.
@@ -115,11 +106,6 @@ export function closeAfterSaveSheet() {
 }
 
 export function bindStorageEvents() {
-  byId('btnReminderBackup').addEventListener('click', shareOrDownloadBackup);
-  byId('btnReminderLater').addEventListener('click', () => {
-    store.reminderDismissed = true; // bis zum nächsten Start
-    renderBackupReminder();
-  });
   byId('toggleAfterSaveOffer').addEventListener('change', (e) => setAfterSaveOffer(e.target.checked));
   byId('btnAfterSaveBackup').addEventListener('click', shareOrDownloadBackup);
   byId('btnAfterSavePng').addEventListener('click', () => {

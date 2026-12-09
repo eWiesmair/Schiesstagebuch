@@ -263,7 +263,7 @@ export function renderTrendChart(allItems, sameMode) {
   `;
 
   container.querySelectorAll('.chart-node').forEach(node => {
-    node.addEventListener('click', () => openEntryView(node.dataset.sessionId));
+    node.addEventListener('click', () => openEntryView(node.dataset.sessionId, 'logbook'));
   });
 }
 

@@ -1,10 +1,45 @@
 import { captureHits, expect, goHome, saveSession, test, visible } from './helpers.js';
 
 test('Start zeigt den Home-Screen', async ({ page }) => {
-  await expect(page.locator('#homeEditorInfo')).toContainText('leerer Maske');
+  await expect(page.locator('#homeEditorInfo')).toHaveText('Neuer Eintrag');
   for (const id of ['homeTileEditor', 'homeTileLogbook', 'homeTileMaster', 'homeTileStats', 'homeTileProof', 'homeTileBackup']) {
     await visible(page, id);
   }
+  await expect(page.locator('#homeRecent')).toBeHidden(); // ohne Einträge kein „Zuletzt“
+  await expect(page.locator('#homeKpiEntries')).toHaveText('0');
+  await expect(page.locator('#homeBackupBadge')).toBeHidden();
+});
+
+test('Startseite: Kennzahlen und „Zuletzt“ öffnen den Eintrag, „Zurück“ führt zur Startseite', async ({ page }) => {
+  for (const keys of [['9', 'T', '8'], ['7', '7']]) {
+    await captureHits(page, keys);
+    await saveSession(page);
+    await goHome(page);
+  }
+  await expect(page.locator('#homeKpiEntries')).toHaveText('2');
+  await expect(page.locator('#homeKpiShots')).toHaveText('5');
+  await expect(page.locator('#homeKpiTermine')).toHaveText('1'); // gleicher Tag, gleicher Stand = ein Termin
+  await expect(page.locator('#homeStatsInfo')).toContainText('Trend ab 6 Einträgen (2/6)');
+  await visible(page, 'homeTrendSpark');
+
+  const rows = page.locator('#homeRecentList > button');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText('14 / '); // zuletzt gespeichert zuerst
+  await expect(rows.first()).toContainText('Training');
+  await rows.first().click();
+  await visible(page, 'viewEntry');
+  await page.click('#btnEntryBack');
+  await visible(page, 'viewHome');
+
+  await page.click('#homeRecentAll');
+  await visible(page, 'viewLogbook');
+  await page.locator('#logbookList > button').first().click();
+  await page.click('#btnEntryBack');
+  await visible(page, 'viewLogbook'); // aus dem Tagebuch geöffnet: zurück ins Tagebuch
+
+  await goHome(page);
+  await page.click('#homeTrendLink');
+  await visible(page, 'viewStats');
 });
 
 test('Training erfassen, speichern und nach Neuladen im Tagebuch öffnen', async ({ page }) => {

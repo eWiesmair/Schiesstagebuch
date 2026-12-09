@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { expect, test, visible } from './helpers.js';
+import { expect, goHome, test, visible } from './helpers.js';
 
 const FUTURE = '2099-01-01T00:00:00.000Z';
 const entry = (i) => ({
@@ -7,14 +7,20 @@ const entry = (i) => ({
   weaponName: 'Pistole', rounds: [['9', '10']]
 });
 
+// Hinweis nur als Abzeichen bei „Einstellungen“ auf der Startseite
 async function backupAndExpectNoReminder(page) {
-  await expect(page.locator('#backupReminder')).toBeVisible();
-  await Promise.all([page.waitForEvent('download'), page.click('#btnReminderBackup')]);
-  await expect(page.locator('#backupReminder')).toBeHidden();
-  await expect(page.locator('#homeBackupInfo')).not.toContainText('fällig');
+  await goHome(page);
+  await visible(page, 'homeBackupBadge');
+  await expect(page.locator('#homeBackupInfo')).toContainText('6 Einträge');
+  await page.click('#homeTileBackup');
+  if (!(await page.locator('#btnExportJson').isVisible())) await page.click('#backupJson .master-toggle');
+  await Promise.all([page.waitForEvent('download'), page.click('#btnExportJson')]);
+  await goHome(page);
+  await expect(page.locator('#homeBackupBadge')).toBeHidden();
+  await expect(page.locator('#homeBackupInfo')).toContainText('Backup:');
   await page.reload();
   await visible(page, 'viewHome');
-  await expect(page.locator('#backupReminder')).toBeHidden();
+  await expect(page.locator('#homeBackupBadge')).toBeHidden();
 }
 
 test('Import mit Zeitstempeln in der Zukunft: Backup beendet die Erinnerung', async ({ page }, testInfo) => {

@@ -132,7 +132,7 @@ export function renderLogbookView() {
 
     if (e.subtitle) span(line(''), 'min-w-0 truncate text-xs text-slate-400', e.subtitle);
 
-    card.addEventListener('click', () => openEntryView(s.id));
+    card.addEventListener('click', () => openEntryView(s.id, 'logbook'));
     listEl.appendChild(card);
   });
 }

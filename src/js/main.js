@@ -22,7 +22,7 @@ import { bindRecordEvents } from './ui/record.js';
 import { bindMasterEvents } from './ui/master.js';
 import { bindProofEvents } from './ui/proof.js';
 import { renderCanvas } from './ui/preview.js';
-import { bindStorageEvents, renderBackupReminder, requestPersistentStorage } from './ui/storage.js';
+import { bindStorageEvents, requestPersistentStorage } from './ui/storage.js';
 import { refreshSessionsFromDb } from './ui/sessions.js';
 import { loadTrash } from './ui/trash.js';
 import { bindCloudEvents, initCloud } from './ui/cloud.js';
@@ -70,7 +70,6 @@ export async function init() {
     await requestPersistentStorage();
     await removeLegacyFileSync();
     await initCloud();
-    renderBackupReminder();
   } catch (err) {
     console.error('Datenbank-Initialisierung fehlgeschlagen:', err);
     showToast('Warnung: IndexedDB blockiert – nur Sitzungsspeicher aktiv.');

@@ -33,8 +33,8 @@ describe('Zeitraum', () => {
 describe('Kurzüberblick letzte 12 Monate', () => {
   it('zählt Termine und aktive Monate', () => {
     const sessions = [ses('2025-12-08'), ses('2025-12-09'), ses('2026-03-01'), ses('2026-03-20'), ses('2026-12-08'), ses('2026-12-09')];
-    expect(summarizeRecentRecord(sessions, '2026-12-08')).toEqual({ from: '2025-12-09', to: '2026-12-08', count: 4, activeMonths: 3, months: 13 });
-    expect(summarizeRecentRecord([], '2026-12-08')).toMatchObject({ count: 0, activeMonths: 0 });
+    expect(summarizeRecentRecord(sessions, '2026-12-08')).toEqual({ from: '2025-12-09', to: '2026-12-08', count: 4, shots: 28, activeMonths: 3, months: 13 });
+    expect(summarizeRecentRecord([], '2026-12-08')).toMatchObject({ count: 0, shots: 0, activeMonths: 0 });
   });
 
   it('Siegerehrungen zählen nicht als Termin, DryFire und Weiterbildung schon', () => {
@@ -43,6 +43,14 @@ describe('Kurzüberblick letzte 12 Monate', () => {
       ses('2026-05-01', { sessionType: 'course' }), ses('2026-05-02')
     ];
     expect(summarizeRecentRecord(sessions, '2026-12-08')).toMatchObject({ count: 3, activeMonths: 2 });
+  });
+
+  it('Schuss: alle Einträge im Zeitraum, auch Siegerehrung mit Schusszahl', () => {
+    const sessions = [
+      ses('2025-12-08'), ses('2026-03-01'), ses('2026-03-02', { sessionType: 'ceremony', shotCount: 30 }),
+      ses('2026-04-01', { sessionType: 'course', shotCount: 120 })
+    ];
+    expect(summarizeRecentRecord(sessions, '2026-12-08').shots).toBe(7 + 30 + 120);
   });
 });
 

@@ -7,7 +7,7 @@ import { cloneSessionToEditor, getShotsFired, getWeaponLabel } from './model.js'
 import { describeFederation, describeMembership } from './people.js';
 import { findRangeForState } from './ranges.js';
 import { describeFormat, describeScoring } from './scoring.js';
-import { chronological } from './session.js';
+import { chronological, getSessionSummary } from './session.js';
 import { getSessionType, getSessionTypeConfig, isCountedSession } from './sessionType.js';
 import { computeStatistics } from './stats.js';
 
@@ -162,9 +162,12 @@ export function buildMonthStrip(from, to, allSessions) {
 // count = Termine ohne Siegerehrungen
 export function summarizeRecentRecord(sessions, todayIso) {
   const { from, to } = resolveRecordPeriod('12m', todayIso);
-  const list = filterRecordSessions(sessions, { from, to }).filter(isCountedSession);
+  const all = filterRecordSessions(sessions, { from, to });
+  const list = all.filter(isCountedSession);
   const months = buildMonthStrip(from, to, list);
-  return { from, to, count: countTermine(list), activeMonths: months.filter(m => m.count > 0).length, months: months.length };
+  // Schuss: alle Einträge im Zeitraum (wie die Summe im App-Kopf, auch Siegerehrung mit Schusszahl)
+  const shots = all.reduce((sum, s) => sum + getShotsFired(s, getSessionSummary(s).totalShots), 0);
+  return { from, to, count: countTermine(list), shots, activeMonths: months.filter(m => m.count > 0).length, months: months.length };
 }
 
 // Kurz- oder Langwaffe aus der Waffenart der Aktivität
