@@ -1,24 +1,24 @@
 # HANDOFF
-- **Datum:** 2026-12-09 | **Branch/Tag:** `main` (nach #79–#82; HANDOFF-PR von `ccr-963d9c67-0pi89j`) | **Status:** `stabil`
+- **Datum:** 2026-12-09 | **Branch/Tag:** `ccr-963d9c67-0pi89j` (PR „Tagebuch: Wertung nicht mehr in der unteren Zeile“) | **Status:** `stabil`
 
 ## Aktueller Stand
 - **Tagebuch-Sortierung (#82):** gleiches Datum → Titel der Karte (Bewerbsname bzw. Disziplin) natürlich sortiert (`Intl.Collator` numeric, ohne Groß/klein), in Datumsrichtung (neu → alt: „Runde 4“ über „Runde 3“), danach `updatedAt`. Wert-Sortierungen (Ergebnis, Ø, HF) bei Gleichstand nach Datum.
-- **Tagebuch-Karte (#81):** Zeile 2 (Titel) = Bewerbs-/Cupname, bei Training (und Bewerb ohne Name) Disziplin „Wertung · Distanz“ (z. B. „Fallscheiben · 200m“, IPSC nur „IPSC Minor“); Zeile 3 = Waffe · (Distanz · Wertung, falls nicht im Titel) · MantisX · Schießstand. Art in Zeile 1 nur bei Bewerb/Siegerehrung gold.
+- **Tagebuch-Karte (#81):** Zeile 2 (Titel) = Bewerbs-/Cupname, bei Training (und Bewerb ohne Name) Disziplin „Wertung · Distanz“ (z. B. „Fallscheiben · 200m“, IPSC nur „IPSC Minor“); Zeile 3 = Waffe · (Distanz, falls nicht im Titel) · MantisX · Schießstand – **keine Wertung mehr** bei Bewerb/Siegerehrung (wie Training, Nutzerwunsch). Art in Zeile 1 nur bei Bewerb/Siegerehrung gold.
 - **Platzierung ohne Punkt (#80):** „3 / 17“ in Liste und Grafik (Kopf-Spalte „PLATZIERUNG“, Aktivitäts-Kachel); Text „Platz 3 von 17“ unverändert.
 - Siegerehrung: Schusszahl von Hand (`ceremony.shotCount`), Gesamtergebnis, Formular-Felder bündig; zählt **nicht** als Termin, Schusszahl zählt zu Schuss-Summen.
 - Einstellungen (Status-Pillen, Cloud-Abgleich manuell/automatisch, Datenbanken, Bereinigung) unverändert.
-- Verifiziert: Lint, 362 Unit-Tests, 94 E2E (Desktop + Pixel 7) lokal; CI grün auf #79–#82; Screenshot Tagebuch-Liste (Pixel 7) für #81 geprüft.
+- Verifiziert: Lint, 362 Unit-Tests, 94 E2E (Desktop + Pixel 7) lokal; CI grün auf #79–#83; Screenshot Tagebuch-Liste (Pixel 7) für #81 geprüft.
 
 ## Relevante Dateien
 - `src/js/core/entry.js`: `summarizeEntry` (Titel `name || discipline || weapon`, `highlight: type.placement`), `compareEntriesByDate({date,title,updatedAt}, …, ascending)`.
 - `src/js/ui/logbook.js`: Kartendaten einmal je Eintrag (Map `cards`), Sortierung, Art gold nur bei `highlight`.
 - `src/js/core/competition.js`: `getPlacementParts` → `rank: '3'` (ohne Punkt).
 - Tests: `tests/entry.test.js` (Karte, Sortierung), `tests/plates.test.js`, `tests/sensor.test.js`, `tests/competition.test.js`, `e2e/sessionTypes.spec.js` („2 / 31“, Runde 4/3).
-- Doku: README (Tagebuch-Sortierung, Siegerehrung).
+- Doku: README (Tagebuch-Karte, -Sortierung, Siegerehrung).
 - Cloud-Abgleich: `src/js/core/cloudSync.js`, `src/js/ui/cloudSync.js`, `src/js/core/db.js`, `src/js/core/journal.js`, `src/js/ui/cloud.js`; Pillen: `src/js/ui/collapsible.js`.
 
 ## Entscheidungen & verworfene Ansätze
-- Tagebuch-Karte: mittlere Zeile beschreibt *was* geschossen wurde (Name bzw. Disziplin), Waffe immer in Zeile 3 (Nutzerwunsch).
+- Tagebuch-Karte: mittlere Zeile beschreibt *was* geschossen wurde (Name bzw. Disziplin), Waffe immer in Zeile 3; Wertung nie in Zeile 3 (Nutzerwunsch). Distanz bei benannten Bewerben bleibt in Zeile 3.
 - Sortierung am selben Tag nach sichtbarem Titel statt Bearbeitungszeit; Startseite („Letzte Aktivität“) und `store.sessions` weiter Datum + `updatedAt`.
 - Verworfen: Art bei allen Einträgen gold (#79, in #81 zurückgenommen) – Nutzer wollte nur den Titel angleichen.
 - Schusszahl der Siegerehrung zählt zu Schuss-Summen; wer Cup-Runden schon als Bewerbe erfasst hat, lässt das Feld leer (sonst doppelt). Wiederverwendung von `shotCount`/`#shotCountWrap`.
