@@ -65,8 +65,9 @@ verlässt sie die App.
   - **PNG erstellen**: Ergebnis-Grafik bzw. Bewerbsbericht – **Speichern** legt die PNG auf allen Geräten im
     Download-Ordner ab (Android: Dateien › Downloads, iPhone: Dateien-App › Downloads); **Ansehen** zeigt das Bild groß
     (lange drücken → „Bild herunterladen“, kopieren oder teilen)
-- **Tagebuch** – kompakte Liste (Datum, Art, Ergebnis; Bewerbsname bzw. beim Training die Disziplin „Wertung · Distanz“; darunter Waffe und Stand); Suche immer sichtbar, Filter und
-  Sortierung einklappbar (Standard: eingeklappt); mehrere Einträge eines Tages nach Titel (natürlich, „Runde 4“ über
+- **Tagebuch** – kompakte Liste (Datum, Art, Ergebnis; Bewerbsname bzw. beim Training die Disziplin „Wertung · Distanz“; darunter Waffe und Stand); Suche immer sichtbar, Filter (Jahr, Waffe,
+  Distanz, Modus, Art) und Sortierung einklappbar (Standard: eingeklappt); zeigt je 50 Einträge, „Weitere anzeigen“ lädt
+  die nächsten 50 (Suche/Filter wirken immer auf alle Einträge); mehrere Einträge eines Tages nach Titel (natürlich, „Runde 4“ über
   „Runde 3“ bei neu → alt), die Siegerehrung nach den Bewerben des Tages. Antippen öffnet die **Ansicht** des Eintrags – schreibgeschützt
   mit Grafik, Eckdaten, Bewerbsbericht und Treffern; dort Bearbeiten, PNG, Als Vorlage und Löschen
 - **Stammdaten** – Waffen (Name, ein oder mehrere Kaliber – z. B. Wechselsystem 9×19 + .22lr, im Setup per

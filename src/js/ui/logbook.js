@@ -1,4 +1,6 @@
 // Tagebuch-Ansicht: Suche, einklappbare Filter, Sortierung, kompakte Eintragskarten.
+// Seitenweise Anzeige: Gefiltert und sortiert wird über alle Einträge (im Speicher, schnell),
+// Karten gebaut werden nur für die ersten LOGBOOK_PAGE_SIZE (weitere über „Weitere anzeigen“).
 import { compareEntriesByDate, summarizeEntry } from '../core/entry.js';
 import { formatShortDate } from '../core/format.js';
 import { cloneSessionToEditor, getWeaponLabel } from '../core/model.js';
@@ -8,7 +10,20 @@ import { store } from '../store.js';
 import { byId } from './dom.js';
 import { openEntryView } from './entryView.js';
 
-const FILTER_IDS = ['filterWeapon', 'filterDistance', 'filterMode', 'filterType'];
+export const FILTER_IDS = ['filterYear', 'filterWeapon', 'filterDistance', 'filterMode', 'filterType'];
+export const LOGBOOK_PAGE_SIZE = 50;
+
+// Anzeige wieder auf die erste Seite begrenzen (neue Suche/Filter, Wechsel ins Tagebuch)
+export function resetLogbookPaging() {
+  store.logbookLimit = LOGBOOK_PAGE_SIZE;
+}
+
+export function showMoreLogbookEntries() {
+  store.logbookLimit += LOGBOOK_PAGE_SIZE;
+  renderLogbookView();
+}
+
+const entryYear = (s) => String(s.date || '').slice(0, 4);
 
 // Filter ein-/ausklappen (Standard: eingeklappt)
 export function renderFilterPanel() {
@@ -23,6 +38,18 @@ export function toggleFilterPanel() {
   renderFilterPanel();
 }
 
+function fillSelect(elId, allLabel, values) {
+  const sel = byId(elId);
+  const prev = sel.value;
+  sel.innerHTML = '';
+  [['', allLabel], ...values.map(v => [v, v])].forEach(([value, label]) => {
+    const opt = document.createElement('option');
+    opt.value = value; opt.textContent = label;
+    sel.appendChild(opt);
+  });
+  sel.value = values.includes(prev) ? prev : '';
+}
+
 export function populateFilterDropdowns() {
   // Waffe + Kaliber getrennt (z. B. „CZ Shadow 2 · 9×19“ und „CZ Shadow 2 · .22lr“)
   const weapons = [...new Set(store.sessions.map(getWeaponLabel).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de'));
@@ -31,35 +58,18 @@ export function populateFilterDropdowns() {
     return na - nb;
   });
 
-  ['filterWeapon', 'statsFilterWeapon'].forEach(elId => {
-    const sel = byId(elId);
-    const prev = sel.value;
-    sel.innerHTML = '<option value="">Alle Waffen</option>';
-    weapons.forEach(w => {
-      const opt = document.createElement('option');
-      opt.value = w; opt.textContent = w;
-      sel.appendChild(opt);
-    });
-    sel.value = weapons.includes(prev) ? prev : '';
-  });
+  const years = [...new Set(store.sessions.map(entryYear).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
+  fillSelect('filterYear', 'Alle Jahre', years);
 
-  ['filterDistance', 'statsFilterDistance'].forEach(elId => {
-    const sel = byId(elId);
-    const prev = sel.value;
-    sel.innerHTML = '<option value="">Alle Distanzen</option>';
-    distances.forEach(d => {
-      const opt = document.createElement('option');
-      opt.value = d; opt.textContent = d;
-      sel.appendChild(opt);
-    });
-    sel.value = distances.includes(prev) ? prev : '';
-  });
+  ['filterWeapon', 'statsFilterWeapon'].forEach(elId => fillSelect(elId, 'Alle Waffen', weapons));
+  ['filterDistance', 'statsFilterDistance'].forEach(elId => fillSelect(elId, 'Alle Distanzen', distances));
 }
 
 export function renderLogbookView() {
   populateFilterDropdowns();
 
   const query = (byId('filterSearch').value || '').trim().toLowerCase();
+  const fYear = byId('filterYear').value;
   const fWeapon = byId('filterWeapon').value;
   const fDist = byId('filterDistance').value;
   const fMode = byId('filterMode').value;
@@ -74,7 +84,8 @@ export function renderLogbookView() {
   byId('btnResetFilters').classList.toggle('hidden', !(query || activeCount));
   renderFilterPanel();
 
-  let filtered = store.sessions.filter(s => {
+  const filtered = store.sessions.filter(s => {
+    if (fYear && entryYear(s) !== fYear) return false;
     if (fWeapon && getWeaponLabel(s) !== fWeapon) return false;
     if (fDist && s.distance !== fDist) return false;
     if (fMode && s.scoringMode !== fMode) return false;
@@ -87,19 +98,37 @@ export function renderLogbookView() {
     return true;
   });
 
-  // Kartendaten einmal je Eintrag: Titel für die Sortierung am selben Tag, danach für die Anzeige
-  const cards = new Map(filtered.map(s => [s, summarizeEntry(cloneSessionToEditor(s), store.scoringProfiles)]));
-  const dateKey = (s) => ({ date: s.date, ceremony: getSessionType(s) === 'ceremony', title: cards.get(s).title, updatedAt: s.updatedAt });
+  // Kartendaten und Kennzahlen nur bei Bedarf und je Eintrag höchstens einmal berechnen:
+  // Bei Datum-Sortierung braucht nur derselbe Tag den Titel, angezeigt wird nur die erste Seite.
+  const cards = new Map();
+  const card = (s) => {
+    if (!cards.has(s)) cards.set(s, summarizeEntry(cloneSessionToEditor(s), store.scoringProfiles));
+    return cards.get(s);
+  };
+  const summaries = new Map();
+  const summary = (s) => {
+    if (!summaries.has(s)) summaries.set(s, getSessionSummary(s));
+    return summaries.get(s);
+  };
+  const dateKey = (s) => ({ date: s.date, ceremony: getSessionType(s) === 'ceremony', get title() { return card(s).title; }, updatedAt: s.updatedAt });
   const byDate = (a, b, asc) => compareEntriesByDate(dateKey(a), dateKey(b), asc);
   const metric = { score_desc: 'totalScore', avg_desc: 'avgShot', hf_desc: 'hitFactor' }[fSort];
   filtered.sort((a, b) => {
     if (fSort === 'date_asc') return byDate(a, b, true);
-    if (metric) return ((getSessionSummary(b)[metric] || 0) - (getSessionSummary(a)[metric] || 0)) || byDate(a, b, false);
+    if (metric) return ((summary(b)[metric] || 0) - (summary(a)[metric] || 0)) || byDate(a, b, false);
     return byDate(a, b, false);
   });
 
-  byId('logbookFilterSummary').textContent =
-    `${filtered.length} von ${store.sessions.length} ${store.sessions.length === 1 ? 'Eintrag' : 'Einträgen'} angezeigt`;
+  const total = store.sessions.length;
+  const shown = filtered.slice(0, Math.max(LOGBOOK_PAGE_SIZE, store.logbookLimit || 0));
+  const rest = filtered.length - shown.length;
+  const count = filtered.length === total
+    ? `${total} ${total === 1 ? 'Eintrag' : 'Einträge'}`
+    : `${filtered.length} von ${total} ${total === 1 ? 'Eintrag' : 'Einträgen'}`;
+  byId('logbookFilterSummary').textContent = rest ? `${count} · ${shown.length} angezeigt` : count;
+  const moreBtn = byId('btnLogbookMore');
+  moreBtn.classList.toggle('hidden', !rest);
+  moreBtn.textContent = `Weitere ${Math.min(rest, LOGBOOK_PAGE_SIZE)} anzeigen (noch ${rest})`;
 
   const listEl = byId('logbookList');
   const emptyEl = byId('logbookEmptyState');
@@ -111,13 +140,14 @@ export function renderLogbookView() {
   }
   emptyEl.classList.add('hidden');
 
-  filtered.forEach(s => {
-    const e = cards.get(s);
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = 'w-full text-left rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 px-3.5 py-3 transition active:scale-[0.99] touch-manipulation space-y-0.5';
-    card.setAttribute('aria-label', `${e.date} ${e.title} ansehen`);
-    const line = (cls) => { const d = document.createElement('div'); d.className = `flex items-baseline justify-between gap-3 ${cls}`; card.appendChild(d); return d; };
+  const frag = document.createDocumentFragment();
+  shown.forEach(s => {
+    const e = card(s);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'w-full text-left rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 px-3.5 py-3 transition active:scale-[0.99] touch-manipulation space-y-0.5';
+    btn.setAttribute('aria-label', `${e.date} ${e.title} ansehen`);
+    const line = (cls) => { const d = document.createElement('div'); d.className = `flex items-baseline justify-between gap-3 ${cls}`; btn.appendChild(d); return d; };
     const span = (parent, cls, text) => { const el = document.createElement('span'); el.className = cls; el.textContent = text; parent.appendChild(el); return el; };
 
     const l1 = line('');
@@ -131,7 +161,8 @@ export function renderLogbookView() {
 
     if (e.subtitle) span(line(''), 'min-w-0 truncate text-xs text-slate-400', e.subtitle);
 
-    card.addEventListener('click', () => openEntryView(s.id, 'logbook'));
-    listEl.appendChild(card);
+    btn.addEventListener('click', () => openEntryView(s.id, 'logbook'));
+    frag.appendChild(btn);
   });
+  listEl.appendChild(frag);
 }
