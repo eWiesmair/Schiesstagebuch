@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { captureHits, expect, goHome, saveSession, test, visible } from './helpers.js';
 
-const BACKUP_SECTIONS = ['backupJson', 'backupShare', 'backupCloud', 'backupDb', 'backupDbLocal', 'backupDbCloud', 'backupCleanup', 'aboutCard'];
+const BACKUP_SECTIONS = ['backupData', 'backupJson', 'backupShare', 'backupCloud', 'backupDb', 'backupDbLocal', 'backupDbCloud', 'backupCleanup', 'aboutCard'];
 
 async function openBackup(page) {
   await page.click('#homeTileBackup');
@@ -20,6 +20,7 @@ test('Backup: JSON-Backup', async ({ page }) => {
   await openBackup(page);
   await expect(page.locator('#backupCountSessions')).toHaveText('1');
 
+  await openSection(page, 'backupData');
   await openSection(page, 'backupJson');
   const [json] = await Promise.all([page.waitForEvent('download'), page.click('#btnExportJson')]);
   const backup = JSON.parse(fs.readFileSync(await json.path(), 'utf8'));
@@ -36,6 +37,16 @@ test('Einstellungen: Titel, Bereiche zugeklappt mit Kurzinfo, auf- und zuklappba
     await expect(page.locator(`#${id}Body`)).toBeHidden();
   }
   await expect(page.locator('#backupDb > h2 .master-summary')).toHaveText('0 Einträge');
+
+  // Daten: Unterbereiche JSON-Backup und Stammdaten teilen, unabhängig aufklappbar
+  await openSection(page, 'backupData');
+  await expect(page.locator('#backupData > h2 .master-toggle')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#backupJsonBody')).toBeHidden();
+  await expect(page.locator('#backupShareBody')).toBeHidden();
+  await openSection(page, 'backupShare');
+  await expect(page.locator('#backupJsonBody')).toBeHidden();
+  await page.click('#backupData > h2 .master-toggle');
+  await expect(page.locator('#backupDataBody')).toBeHidden();
 
   // Datenbanken: Unterbereiche Lokal und Cloud, unabhängig aufklappbar
   await openSection(page, 'backupDb');

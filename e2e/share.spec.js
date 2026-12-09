@@ -17,6 +17,7 @@ const FULL_BACKUP = {
 async function openShare(page) {
   await page.click('#homeTileBackup');
   await visible(page, 'viewBackup');
+  await page.click('#backupData > h2 .master-toggle');
   await page.click('#backupShare .master-toggle');
   await visible(page, 'backupShareBody');
 }
