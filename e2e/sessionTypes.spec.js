@@ -1,11 +1,11 @@
-import { captureHits, expect, goHome, saveSession, test, visible } from './helpers.js';
+import { captureHits, enableMantis, expect, goHome, saveSession, test, visible } from './helpers.js';
 
 // Neue Aktivität mit gewählter Art (Setup ist nach „Erfassen“ offen)
 async function startWithType(page, type) {
   await page.click('#homeTileEditor');
   await visible(page, 'viewEditor');
   await page.click(`#sessionTypeButtons [data-session-type="${type}"]`);
-  await expect(page.locator(`#sessionTypeButtons [data-session-type="${type}"]`)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator(`#sessionTypeButtons [data-session-type="${type}"]`)).toHaveAttribute('aria-checked', 'true');
 }
 
 test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ page }) => {
@@ -44,20 +44,16 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await saveSession(page);
   await goHome(page);
 
-  // DryFire: Waffe ja, Munition nein; Wertung nur „Ohne Wertung“ / „MantisX“ (Standard: ohne)
+  // DryFire: Waffe ja, Munition nein; keine Karte Wertung; MantisX erst nach Freischalten in den Einstellungen
   await startWithType(page, 'dryfire');
   await expect(page.locator('#editorTabs')).toBeHidden();
   await visible(page, 'weaponCard');
   await expect(page.locator('#ammoBlock')).toBeHidden();
-  await visible(page, 'scoringCard');
-  await visible(page, 'sensorBlock');
-  await expect(page.locator('#scoringProfileWrap')).toBeHidden();
-  await expect(page.locator('#distanceWrap')).toBeHidden();
-  await expect(page.locator('#formatBlock')).toBeHidden();
-  await expect(page.locator('#sensorRunsWrap')).toBeHidden();
-  await expect(page.locator('[data-sensor=""]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#placementFields')).toBeHidden();
-  await expect(page.locator('#shotCountWrap')).toBeHidden();
+  await expect(page.locator('#scoringCard')).toBeHidden();
+  await expect(page.locator('#sensorBlock')).toBeHidden(); // MantisX in den Einstellungen aus
+  await expect(page.locator('#resultCard')).toBeHidden();
+  await visible(page, 'notesCard');
+  await expect(page.locator('#competitionReportLabel')).toHaveText('Notiz');
   await page.fill('#inputCompetitionName', 'Ziehen & erster Schuss');
   await saveSession(page);
   await goHome(page);
@@ -67,6 +63,9 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await visible(page, 'weaponCard');
   await expect(page.locator('#ammoBlock')).toBeHidden();
   await visible(page, 'shotCountWrap');
+  await expect(page.locator('#scoringCardTitle')).toHaveText('Schuss');
+  await expect(page.locator('#scoringProfileWrap')).toBeHidden();
+  await expect(page.locator('#resultCard')).toBeHidden();
   await page.fill('#inputCompetitionName', 'Kampfrichterkurs');
   await page.fill('#inputShotCount', '120');
   await saveSession(page);
@@ -77,9 +76,10 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await visible(page, 'editorTabs');
   await visible(page, 'scoringCard');
   await visible(page, 'scoringProfileWrap');
-  await visible(page, 'sensorToggleWrap'); // Training: Häkchen „MantisX-Daten“
-  await expect(page.locator('#sensorButtons')).toBeHidden();
-  await expect(page.locator('#sensorRunsWrap')).toBeHidden();
+  await expect(page.locator('#scoringCardTitle')).toHaveText('Wertung');
+  await expect(page.locator('#sensorBlock')).toBeHidden(); // MantisX in den Einstellungen aus
+  await expect(page.locator('#resultCard')).toBeHidden();
+  await expect(page.locator('#notesCard')).toBeHidden();
   await goHome(page);
 
   // Startseite: Siegerehrung zählt nicht als Termin
@@ -127,8 +127,11 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
 });
 
 test('DryFire mit MantisX: Durchgänge, Summen, Tagebuch', async ({ page }) => {
+  await enableMantis(page);
   await startWithType(page, 'dryfire');
-  await page.click('[data-sensor="mantisx"]');
+  await visible(page, 'sensorBlock');
+  await expect(page.locator('#sensorRunsWrap')).toBeHidden();
+  await page.check('#inputSensor');
   await visible(page, 'sensorRunsWrap');
   const rows = page.locator('#sensorRuns .sensor-run');
   await expect(rows).toHaveCount(1); // erster Durchgang ist sofort da
@@ -158,11 +161,11 @@ test('DryFire mit MantisX: Durchgänge, Summen, Tagebuch', async ({ page }) => {
   await saveSession(page);
 
   // Abwählen entfernt die Durchgänge erst nach Rückfrage
-  await page.click('[data-sensor=""]');
+  await page.click('#inputSensor');
   await visible(page, 'confirmModal');
   await expect(page.locator('#confirmModal')).toContainText('3 eingetragene Durchgänge werden entfernt');
   await page.click('#btnConfirmCancel');
-  await expect(page.locator('[data-sensor="mantisx"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#inputSensor')).toBeChecked();
   await goHome(page);
 
   await page.click('#homeTileLogbook');
@@ -176,9 +179,10 @@ test('DryFire mit MantisX: Durchgänge, Summen, Tagebuch', async ({ page }) => {
 });
 
 test('Training mit MantisX (scharf): Häkchen, Durchgänge zusätzlich zu den Treffern', async ({ page }) => {
+  await enableMantis(page);
   await captureHits(page, ['9', 'T']);
   await page.click('#tabBtnSetup');
-  await page.check('#inputSensorTraining');
+  await page.check('#inputSensor');
   await visible(page, 'sensorRunsWrap');
   const run = page.locator('#sensorRuns .sensor-run').first();
   await run.locator('[data-field="drill"]').fill('Open Training');
@@ -189,11 +193,11 @@ test('Training mit MantisX (scharf): Häkchen, Durchgänge zusätzlich zu den Tr
   await expect(page.locator('#sensorHint')).toContainText('zusätzlich zu den Treffern');
 
   // Häkchen weg: erst nach Rückfrage
-  await page.click('#inputSensorTraining'); // Häkchen bleibt bis zur Bestätigung gesetzt
+  await page.click('#inputSensor'); // Häkchen bleibt bis zur Bestätigung gesetzt
   await visible(page, 'confirmModal');
   await expect(page.locator('#confirmModal')).toContainText('MantisX-Daten entfernen?');
   await page.click('#btnConfirmCancel');
-  await expect(page.locator('#inputSensorTraining')).toBeChecked();
+  await expect(page.locator('#inputSensor')).toBeChecked();
   await visible(page, 'sensorRunsWrap');
 
   // Wechsel zum Bewerb (ohne MantisX): Rückfrage nennt die Durchgänge
@@ -201,7 +205,7 @@ test('Training mit MantisX (scharf): Häkchen, Durchgänge zusätzlich zu den Tr
   await visible(page, 'confirmModal');
   await expect(page.locator('#confirmModal')).toContainText('1 MantisX-Durchgang wird entfernt');
   await page.click('#btnConfirmCancel');
-  await expect(page.locator('#sessionTypeButtons [data-session-type="training"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#sessionTypeButtons [data-session-type="training"]')).toHaveAttribute('aria-checked', 'true');
 
   await saveSession(page);
   await goHome(page);
@@ -227,7 +231,7 @@ test('IPSC-Bewerb: Hit Factor von Hand; Siegerehrung IPSC ohne Höchstwert', asy
   // Siegerehrung mit IPSC: Hit Factor als Ergebnis, kein Höchstwert, kein Hit Factor von Hand
   await page.click('#tabBtnSetup');
   await page.click('#sessionTypeButtons [data-session-type="ceremony"]');
-  await expect(page.locator('#sessionTypeButtons [data-session-type="ceremony"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#sessionTypeButtons [data-session-type="ceremony"]')).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('#manualHitFactorWrap')).toBeHidden();
   await visible(page, 'awardResultWrap');
   await expect(page.locator('#awardMaxField')).toBeHidden();
@@ -247,7 +251,7 @@ test('Training ohne Ablauf: keine Treffer, Distanz bleibt, Schusszahl von Hand, 
   await page.click('#tabBtnSetup');
   await expect(page.locator('#inputWithFormat')).toBeChecked();
   await visible(page, 'formatDetails');
-  await expect(page.locator('#formatShotCountWrap')).toBeHidden();
+  await expect(page.locator('#shotCountWrap')).toBeHidden();
   await page.click('#inputWithFormat');
   await visible(page, 'confirmModal');
   await expect(page.locator('#confirmModal')).toContainText('2 eingetragene Treffer werden entfernt');
@@ -255,11 +259,11 @@ test('Training ohne Ablauf: keine Treffer, Distanz bleibt, Schusszahl von Hand, 
   await expect(page.locator('#inputWithFormat')).not.toBeChecked();
   await expect(page.locator('#editorTabs')).toBeHidden();
   await expect(page.locator('#formatDetails')).toBeHidden();
-  await visible(page, 'formatShotCountWrap');
+  await visible(page, 'shotCountWrap');
   await visible(page, 'distanceWrap');
   await visible(page, 'ammoBlock');
   await page.fill('#inputDistance', '25m');
-  await page.fill('#inputFormatShotCount', '50');
+  await page.fill('#inputShotCount', '50');
   // Fallscheiben: Distanz auch ohne Ablauf
   await page.selectOption('#selectScoringProfile', 'sp_plates');
   await visible(page, 'distanceWrap');
@@ -302,7 +306,7 @@ test('Bewerb ohne Ablauf: Gesamtergebnis und Höchstwert von Hand wie bei der Si
   await page.fill('#inputCompetitionName', 'Pokal ohne Ablauf');
   await page.fill('#inputAwardResult', '548');
   await page.fill('#inputAwardMax', '600');
-  await page.fill('#inputFormatShotCount', '60');
+  await page.fill('#inputShotCount', '60');
   await saveSession(page);
   await goHome(page);
 
@@ -344,4 +348,56 @@ test('Tagebuch: am selben Tag nach Titel sortiert (Runde 4 über Runde 3), Siege
   await expect(cards.nth(0)).toContainText('Runde 3');
   await expect(cards.nth(1)).toContainText('Runde 4');
   await expect(cards.nth(2)).toContainText('Siegerehrung');
+});
+
+test('Setup: Art-Auswahl in 3 Spalten, feste Kartenfolge, MantisX nur nach Freischalten', async ({ page }) => {
+  await page.click('#homeTileEditor');
+  await visible(page, 'panelSetup');
+  // Reihenfolge spaltenweise: Training/DryFire, Bewerb/Siegerehrung, Weiterbildung – ohne Beschreibungstext
+  const options = page.locator('#sessionTypeButtons button');
+  await expect(options).toHaveText(['Training', 'DryFire', 'Bewerb', 'Siegerehrung', 'Weiterbildung']);
+  await expect(page.locator('#sessionTypeButtons')).toHaveAttribute('role', 'radiogroup');
+  const box = async (type) => page.locator(`#sessionTypeButtons [data-session-type="${type}"]`).boundingBox();
+  const [training, dryfire, competition, ceremony, course] = await Promise.all(
+    ['training', 'dryfire', 'competition', 'ceremony', 'course'].map(box));
+  expect(dryfire.x).toBeCloseTo(training.x, 0);
+  expect(dryfire.y).toBeGreaterThan(training.y);
+  expect(ceremony.x).toBeCloseTo(competition.x, 0);
+  expect(ceremony.y).toBeGreaterThan(competition.y);
+  expect(competition.x).toBeGreaterThan(training.x);
+  expect(course.x).toBeGreaterThan(competition.x);
+  expect(course.y).toBeCloseTo(training.y, 0);
+
+  // Kartenfolge Bewerb: Allgemein → Waffe → Wertung → Ergebnis → Notiz
+  await page.click('#sessionTypeButtons [data-session-type="competition"]');
+  const top = async (id) => (await page.locator(`#${id}`).boundingBox()).y;
+  const order = await Promise.all(['competitionFields', 'weaponCard', 'scoringCard', 'resultCard', 'notesCard'].map(top));
+  expect([...order].sort((a, b) => a - b)).toEqual(order);
+  await expect(page.locator('#competitionReportLabel')).toHaveText('Bewerbsbericht');
+  await expect(page.locator('#weaponInfo')).not.toContainText('Icon');
+
+  // MantisX: Standard aus, nach dem Freischalten Karte bei Training und DryFire
+  await page.click('#sessionTypeButtons [data-session-type="training"]');
+  await expect(page.locator('#sensorBlock')).toBeHidden();
+  await goHome(page);
+  await enableMantis(page);
+  await page.click('#homeTileEditor');
+  await visible(page, 'confirmModal'); // Art wurde geändert: ungespeichert
+  await page.click('#btnConfirmOk'); // Verwerfen & neu (Training)
+  await visible(page, 'sensorBlock');
+  await page.check('#inputSensor');
+  await page.locator('#sensorRuns [data-field="drill"]').first().fill('Open Training');
+  await page.click('#sessionTypeButtons [data-session-type="competition"]');
+  await page.click('#btnConfirmCancel'); // Bewerb hat kein MantisX: Rückfrage abbrechen
+
+  // Wieder ausschalten: der offene Eintrag mit MantisX-Daten zeigt die Karte weiterhin
+  await goHome(page);
+  await page.click('#homeTileBackup');
+  await page.locator('#toggleMantis').uncheck({ force: true });
+  await goHome(page);
+  await page.click('#homeTileEditor');
+  await visible(page, 'confirmModal');
+  await page.click('#btnConfirmCancel'); // Fortsetzen
+  await visible(page, 'sensorBlock');
+  await expect(page.locator('#inputSensor')).toBeChecked();
 });

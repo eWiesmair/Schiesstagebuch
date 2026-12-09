@@ -23,6 +23,7 @@ export const store = {
   isDirty: false,           // Ungespeicherte Änderungen im Editor?
   storagePersisted: null,   // true = Browser löscht die Daten nicht von selbst
   afterSaveOffer: true,     // Nach dem Speichern Backup & Grafik anbieten
+  mantisEnabled: false,     // Einstellungen → Funktionen: MantisX-Daten bei Training/DryFire erfassbar
   buildInfo: { version: '', commit: '', date: '', pr: '' }, // Version und Stand dieser App (aus <meta name="app-build">)
   update: { status: 'idle', remote: null, checkedAt: 0 },   // Update-Prüfung: idle | checking | current | update | ahead | error
   updateDismissedVersion: null, // Update-Hinweis für diese Version mit „Später“ ausgeblendet (bis zum nächsten Start)

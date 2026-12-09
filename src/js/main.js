@@ -61,6 +61,7 @@ export async function init() {
     store.authorityLog = sanitizeAuthorityLog(await dbGetMeta('authorityLog', []));
     store.lastBackupAt = await dbGetMeta('lastBackupAt', null);
     store.afterSaveOffer = await dbGetMeta('afterSaveOffer', true);
+    store.mantisEnabled = (await dbGetMeta('mantisEnabled', false)) === true;
     await refreshSessionsFromDb();
     // Wertungsmodi: beim ersten Start die Standard-Modi anlegen
     const savedProfiles = await dbGetMeta('scoringProfiles', null);

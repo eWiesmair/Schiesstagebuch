@@ -37,6 +37,8 @@ export function renderBackupView() {
   byId('backupLastExport').textContent = store.lastBackupAt ? formatDateTime(store.lastBackupAt) : 'Noch keines';
 
   byId('toggleAfterSaveOffer').checked = store.afterSaveOffer;
+  byId('toggleMantis').checked = store.mantisEnabled;
+  setSectionSummary('backupFeatures', store.mantisEnabled ? 'MantisX' : '');
   renderStorageStatus();
   renderAboutCard();
 

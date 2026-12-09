@@ -1,8 +1,32 @@
     <!-- =================================================================== -->
-    <!-- ANSICHT: EINSTELLUNGEN (intern „backup“: JSON-Backup/Import, Stammdaten teilen, Cloud-Abgleich, Datenbanken, Bereinigung) -->
+    <!-- ANSICHT: EINSTELLUNGEN (intern „backup“: Funktionen, JSON-Backup/Import, Stammdaten teilen, Cloud-Abgleich, Datenbanken, Bereinigung) -->
     <!-- =================================================================== -->
     <main id="viewBackup" class="hidden space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+
+        <!-- Funktionen: optionale Bereiche der App freischalten (nur dieses Gerät) -->
+        <section id="backupFeatures" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
+          <h2>
+            <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupFeaturesBody">
+              <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <span class="min-w-0 flex-1 truncate">Funktionen</span>
+              <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+            </button>
+          </h2>
+          <div id="backupFeaturesBody" class="master-body hidden space-y-3.5">
+            <label class="flex items-center justify-between gap-3 cursor-pointer select-none p-3 rounded-xl bg-tactical-950 border border-white/10">
+              <div>
+                <div class="text-sm font-semibold text-slate-100">MantisX (Sensor-Daten)</div>
+                <div class="text-[11px] text-slate-400">Zeigt bei Training und DryFire das Häkchen „MantisX-Daten“ (Score &amp; Zeit je Durchgang). Einträge mit MantisX-Daten zeigen sie immer.</div>
+              </div>
+              <div class="relative shrink-0">
+                  <input id="toggleMantis" type="checkbox" class="sr-only peer" />
+                  <div class="w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></div>
+                  <div class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></div>
+                </div>
+            </label>
+          </div>
+        </section>
 
         <!-- JSON-Backup & Import -->
         <section id="backupJson" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">

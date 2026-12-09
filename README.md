@@ -33,10 +33,15 @@ verlässt sie die App.
 - **Erfassen** – Training, Bewerb, DryFire, Weiterbildung oder Siegerehrung erfassen (Tabs *Treffer* und *Setup*). Vom Home-Screen startet immer eine
   leere Aktivität (bei ungespeicherter Aktivität: *Fortsetzen* oder *Verwerfen & neu*). Aktionen als Icons oben in der
   Statusleiste: Speichern, PNG erstellen, Neu, Als Kopie, Löschen
-  - Setup in drei Gruppen: **Art, Datum & Stand** (inkl. Bewerbsdaten, Schießstand aus den Stammdaten mit
-    Route-Link), **Waffe & Munition** (Auswahl aus den Stammdaten; es wird **nur Munition im Kaliber der Waffe**
-    angeboten, beim Waffenwechsel wird unpassende Munition entfernt), **Wertung** (Wertungsmodus, Distanz –
-    Schnellauswahl aus den Distanzen des Schießstands –, Ablauf)
+  - Setup mit **fester Kartenfolge für alle Arten** (nicht benötigte Felder fallen weg, die übrigen behalten ihre
+    Reihenfolge): **Allgemein** (Art als Auswahlpunkte in 3 Spalten – Training/DryFire, Bewerb/Siegerehrung,
+    Weiterbildung –, Datum, Schießstand aus den Stammdaten mit Route-Link, Name/Titel) → **Waffe & Munition**
+    (Auswahl aus den Stammdaten; es wird **nur Munition im Kaliber der Waffe** angeboten, beim Waffenwechsel wird
+    unpassende Munition entfernt) → **Wertung** (Wertungsmodus, Distanz – Schnellauswahl aus den Distanzen des
+    Schießstands –, Ablauf; am Ende „Abgegebene Schuss“, wo von Hand; Weiterbildung: Karte „Schuss“) →
+    **Ergebnis** (Platz/Teilnehmer, Gesamtergebnis, IPSC Hit Factor von Hand) → **MantisX** → **Notiz** bzw. Bewerbsbericht
+  - **MantisX** (Training und DryFire, Häkchen „MantisX-Daten“) erst nach Freischalten unter **Einstellungen →
+    Funktionen** (Standard: aus, gilt je Gerät); Einträge mit MantisX-Daten zeigen die Karte immer
   - Ablauf Ringe/Punkte: Runden × Schuss und Höchstwert (Standard 10 × 5, 0–10);
     IPSC: **Papierziele** (Standard 10, je 1–3 Treffer A/C/D/M) und **Stahlziele** (je 1 Treffer:
     S = fällt, M = Fehler) – ohne Distanz; **Fallscheiben**: Runden × Fallscheiben je Runde, je Scheibe

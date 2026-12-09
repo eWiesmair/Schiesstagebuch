@@ -130,7 +130,6 @@ export function bindEvents() {
     ['inputAwardMax', 'awardMax'],
     ['inputManualHitFactor', 'manualHitFactor'],
     ['inputShotCount', 'shotCount'],
-    ['inputFormatShotCount', 'shotCount'],
     ['inputCompetitionReport', 'competitionReport']
   ].forEach(([id, field]) => {
     byId(id).addEventListener('input', (e) => updateCompetitionField(field, e.target.value));
