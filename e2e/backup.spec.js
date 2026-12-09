@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { captureHits, expect, goHome, saveSession, test, visible } from './helpers.js';
 
-const BACKUP_SECTIONS = ['backupJson', 'backupShare', 'backupCloud', 'backupDb', 'backupTrash', 'backupReset', 'aboutCard'];
+const BACKUP_SECTIONS = ['backupJson', 'backupShare', 'backupCloud', 'backupDb', 'backupDbLocal', 'backupDbCloud', 'backupCleanup', 'aboutCard'];
 
 async function openBackup(page) {
   await page.click('#homeTileBackup');
@@ -9,7 +9,7 @@ async function openBackup(page) {
 }
 
 async function openSection(page, id) {
-  await page.click(`#${id} .master-toggle`);
+  await page.locator(`#${id} .master-toggle`).first().click();
   await visible(page, `${id}Body`);
 }
 
@@ -27,21 +27,36 @@ test('Backup: JSON-Backup', async ({ page }) => {
   await expect(page.locator('#backupSync, #backupCsv, #btnExportCsv')).toHaveCount(0);
 });
 
-test('Backup: Titel, Bereiche zugeklappt mit Kurzinfo, auf- und zuklappbar', async ({ page }) => {
-  await expect(page.locator('#homeTileBackup')).toContainText('Backup');
+test('Einstellungen: Titel, Bereiche zugeklappt mit Kurzinfo, auf- und zuklappbar', async ({ page }) => {
+  await expect(page.locator('#homeTileBackup')).toContainText('Einstellungen');
   await openBackup(page);
-  await expect(page.locator('#headerTitle')).toHaveText('Backup');
+  await expect(page.locator('#headerTitle')).toHaveText('Einstellungen');
   for (const id of BACKUP_SECTIONS) {
-    await expect(page.locator(`#${id} .master-toggle`)).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator(`#${id} .master-toggle`).first()).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator(`#${id}Body`)).toBeHidden();
   }
-  await expect(page.locator('#backupDb .master-summary')).toHaveText('0 Einträge');
+  await expect(page.locator('#backupDb > h2 .master-summary')).toHaveText('0 Einträge');
 
+  // Datenbanken: Unterbereiche Lokal und Cloud, unabhängig aufklappbar
   await openSection(page, 'backupDb');
-  await expect(page.locator('#backupDb .master-toggle')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#backupDb > h2 .master-toggle')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#backupDbLocalBody')).toBeHidden();
+  await expect(page.locator('#backupDbLocal .master-summary')).toHaveText(/^\d+ Datensätze$/);
+  await expect(page.locator('#backupDbCloud .master-summary')).toHaveText('Nicht eingerichtet');
+  await openSection(page, 'backupDbLocal');
   await visible(page, 'storageLocation');
-  await page.click('#backupDb .master-toggle');
+  await expect(page.locator('#dbLocalLastSync')).toHaveText('Cloud nicht eingerichtet');
+  await openSection(page, 'backupDbCloud');
+  await visible(page, 'dbCloudNotReady');
+  await expect(page.locator('#btnCloudCompare')).toBeDisabled();
+  await expect(page.locator('#dbCloudTableWrap')).toBeHidden();
+  await page.click('#backupDb > h2 .master-toggle');
   await expect(page.locator('#backupDbBody')).toBeHidden();
+
+  // Bereinigung: Papierkorb und Tagebuch leeren in einem Bereich
+  await openSection(page, 'backupCleanup');
+  await visible(page, 'trashEmpty');
+  await visible(page, 'btnWipeDatabase');
 });
 
 const metaKeys = (page) => page.evaluate(() => new Promise((resolve, reject) => {

@@ -8,7 +8,9 @@ import {
   browserLocalPersistence, connectAuthEmulator, indexedDBLocalPersistence, initializeAuth,
   signInWithEmailAndPassword, signOut
 } from 'firebase/auth';
-import { connectFirestoreEmulator, doc, getDoc, getFirestore, runTransaction, serverTimestamp, setDoc } from 'firebase/firestore/lite';
+import {
+  collection, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore, runTransaction, serverTimestamp, setDoc, Timestamp
+} from 'firebase/firestore/lite';
 
 const APP_NAME = 'schiesstagebuch';
 const EMULATOR_HOST = '127.0.0.1';
@@ -83,6 +85,45 @@ export async function createKeyringIfMissing(uid, keyring) {
     if (snap.exists()) return { created: false, keyring: snap.data() };
     tx.set(ref, { ...keyring, updatedAt: serverTimestamp() });
     return { created: true };
+  });
+}
+
+const recordsRef = (db, uid) => collection(db, 'users', uid, 'records');
+const toIso = (ts) => (ts && typeof ts.toMillis === 'function' ? new Date(ts.toMillis()).toISOString() : '');
+
+/**
+ * Alle Datensatz-Dokumente lesen: [{ kind, id, updatedAt, deletedAt, schemaVersion, deviceId, enc }]
+ * (Zeiten als ISO-Text; Inhalt bleibt verschlüsselt).
+ */
+export async function listRecords(uid) {
+  const { db } = need();
+  const snap = await getDocs(recordsRef(db, uid));
+  return snap.docs.map(d => {
+    const data = d.data();
+    return {
+      kind: data.kind,
+      id: data.id,
+      updatedAt: toIso(data.updatedAt),
+      deletedAt: data.deletedAt ? toIso(data.deletedAt) : null,
+      schemaVersion: data.schemaVersion,
+      deviceId: data.deviceId,
+      enc: data.enc
+    };
+  });
+}
+
+// Einen Datensatz schreiben (Regeln: nur neuere Stände; enc '' bei Löschung)
+export async function putRecord(uid, { kind, id, updatedAt, deletedAt = null, schemaVersion, deviceId, enc }) {
+  const { db } = need();
+  await setDoc(doc(recordsRef(db, uid), `${kind}:${id}`), {
+    kind,
+    id,
+    updatedAt: Timestamp.fromMillis(Date.parse(updatedAt)),
+    deletedAt: deletedAt ? Timestamp.fromMillis(Date.parse(deletedAt)) : null,
+    serverTime: serverTimestamp(),
+    schemaVersion,
+    deviceId: String(deviceId || ''),
+    enc: enc || ''
   });
 }
 

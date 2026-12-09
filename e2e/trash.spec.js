@@ -47,8 +47,8 @@ test('Papierkorb: Eintrag löschen, wiederherstellen und Änderungsprotokoll', a
   // Papierkorb zeigt den Eintrag – auch nach dem Neuladen
   await page.reload();
   await visible(page, 'viewHome');
-  await openBackupSection(page, 'backupTrash');
-  await expect(page.locator('#backupTrash .master-summary')).toHaveText('1 Eintrag');
+  await openBackupSection(page, 'backupCleanup');
+  await expect(page.locator('#backupCleanup .master-summary')).toHaveText('Papierkorb: 1 Eintrag');
   await expect(page.locator('#trashList > *')).toHaveCount(1);
   await expect(page.locator('#trashList')).toContainText('noch 30 Tage');
   await page.locator('#trashList button', { hasText: 'Wiederherstellen' }).click();
@@ -67,14 +67,14 @@ test('Papierkorb: Tagebuch leeren, endgültig löschen und Papierkorb leeren', a
     await saveSession(page);
     await goHome(page);
   }
-  await openBackupSection(page, 'backupReset');
+  await openBackupSection(page, 'backupCleanup');
   await page.click('#btnWipeDatabase');
   await expect(page.locator('#confirmMessage')).toContainText('Alle 3 Einträge');
   await page.click('#btnConfirmOk');
   await expect(page.locator('#backupCountSessions')).toHaveText('0');
 
-  await page.click('#backupTrash .master-toggle');
   await expect(page.locator('#trashList > *')).toHaveCount(3);
+  await expect(page.locator('#backupCleanup .master-summary')).toHaveText('Papierkorb: 3 Einträge');
 
   // Einen Eintrag endgültig löschen
   await page.locator('#trashList button[aria-label$="endgültig löschen"]').first().click();
@@ -90,7 +90,7 @@ test('Papierkorb: Tagebuch leeren, endgültig löschen und Papierkorb leeren', a
 
   await page.reload();
   await visible(page, 'viewHome');
-  await openBackupSection(page, 'backupTrash');
+  await openBackupSection(page, 'backupCleanup');
   await visible(page, 'trashEmpty');
 });
 

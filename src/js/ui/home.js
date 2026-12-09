@@ -1,4 +1,4 @@
-// Home-Screen: Einstieg in Erfassen, Tagebuch, Stammdaten, Analyse, Nachweis und Backup – mit Kurzinfos.
+// Home-Screen: Einstieg in Erfassen, Tagebuch, Stammdaten, Analyse, Nachweis und Einstellungen – mit Kurzinfos.
 import { summarizeAuthorityLog } from '../core/authority.js';
 import { formatDateTime, formatGermanDecimal, formatShortDate } from '../core/format.js';
 import { cloneSessionToEditor, getTodayIso, getWeaponLabel } from '../core/model.js';

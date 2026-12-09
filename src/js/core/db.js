@@ -2,7 +2,8 @@
 // Jede Änderung an Einträgen oder synchronisierten Stammdaten aktualisiert danach das
 // Änderungsprotokoll (Journal, siehe journal.js) – Vorbereitung für den Server-Sync.
 import { DB_NAME, DB_VERSION, STORE_META, STORE_SESSIONS } from './constants.js';
-import { collectSyncRecords, createJournal, JOURNAL_META_KEY, reconcileJournal, sanitizeJournal, SYNC_META_KEYS } from './journal.js';
+import { planRemoteApply } from './cloudSync.js';
+import { collectSyncRecords, createJournal, JOURNAL_META_KEY, markSynced, reconcileJournal, sanitizeJournal, SYNC_META_KEYS } from './journal.js';
 import { createId } from './model.js';
 import { TRASH_META_KEY } from './trash.js';
 
@@ -128,20 +129,29 @@ export function dbDeleteMeta(key) {
 
 /* ------------------------- Änderungsprotokoll (Journal) ------------------------- */
 
-// Einträge, synchronisierte Stammdaten und Journal in einem Lesevorgang
+// Einträge, synchronisierte Stammdaten, Journal und Papierkorb innerhalb einer Transaktion lesen;
+// done(out) läuft, sobald alles gelesen ist (noch in derselben Transaktion).
+function readSyncInputsInTx(tx, done) {
+  const out = { sessions: [], meta: {}, journal: null, trash: [] };
+  let open = 0;
+  const finish = () => { open -= 1; if (!open) done(out); };
+  const read = (req, assign) => {
+    open += 1;
+    req.onsuccess = () => { assign(req.result); finish(); };
+  };
+  read(tx.objectStore(STORE_SESSIONS).getAll(), (r) => { out.sessions = r || []; });
+  const metaStore = tx.objectStore(STORE_META);
+  SYNC_META_KEYS.forEach(key => read(metaStore.get(key), (r) => { out.meta[key] = r ? r.value : null; }));
+  read(metaStore.get(JOURNAL_META_KEY), (r) => { out.journal = r ? r.value : null; });
+  read(metaStore.get(TRASH_META_KEY), (r) => { out.trash = r && Array.isArray(r.value) ? r.value : []; });
+}
+
+// Einträge, synchronisierte Stammdaten, Journal und Papierkorb in einem Lesevorgang
 function readJournalInputs() {
   return new Promise((resolve, reject) => {
     const tx = db.transaction([STORE_SESSIONS, STORE_META], 'readonly');
-    const out = { sessions: [], meta: {}, journal: null };
-    const sessionsReq = tx.objectStore(STORE_SESSIONS).getAll();
-    sessionsReq.onsuccess = () => { out.sessions = sessionsReq.result || []; };
-    const metaStore = tx.objectStore(STORE_META);
-    SYNC_META_KEYS.forEach(key => {
-      const req = metaStore.get(key);
-      req.onsuccess = () => { out.meta[key] = req.result ? req.result.value : null; };
-    });
-    const journalReq = metaStore.get(JOURNAL_META_KEY);
-    journalReq.onsuccess = () => { out.journal = journalReq.result ? journalReq.result.value : null; };
+    let out = null;
+    readSyncInputsInTx(tx, (result) => { out = result; });
     tx.oncomplete = () => resolve(out);
     tx.onerror = () => reject(tx.error);
     tx.onabort = () => reject(tx.error || new Error('Lesen abgebrochen'));
@@ -175,4 +185,62 @@ export function dbUpdateJournal(nowIso) {
     return null;
   });
   return journalQueue;
+}
+
+/* ------------------------------ Cloud-Abgleich ------------------------------ */
+
+// Aktuellen Stand für den Abgleich lesen (Journal vorher mit dem Datenbestand abgleichen)
+export async function dbReadSyncState() {
+  if (!db) throw new Error('Datenbank nicht offen');
+  await dbUpdateJournal();
+  return readJournalInputs();
+}
+
+// Aufgaben, die das Journal verändern, laufen nacheinander mit dem Journal-Abgleich (kein Überschreiben)
+function enqueueJournalTask(task) {
+  const result = journalQueue.then(task);
+  journalQueue = result.catch(() => null);
+  return result;
+}
+
+/**
+ * Entschlüsselte Cloud-Stände einspielen: Einträge, Stammdaten, Papierkorb und Journal in EINER Transaktion.
+ * Der Plan (planRemoteApply) wird erst innerhalb der Transaktion mit dem dann aktuellen Stand berechnet.
+ * Liefert das Ergebnis von planRemoteApply.
+ */
+export function dbApplyRemoteChanges(items, nowIso) {
+  if (!db) return Promise.reject(new Error('Datenbank nicht offen'));
+  return enqueueJournalTask(() => new Promise((resolve, reject) => {
+    const tx = db.transaction([STORE_SESSIONS, STORE_META], 'readwrite');
+    let plan = null;
+    readSyncInputsInTx(tx, (state) => {
+      plan = planRemoteApply(state, items, nowIso || new Date().toISOString());
+      const sessionStore = tx.objectStore(STORE_SESSIONS);
+      const metaStore = tx.objectStore(STORE_META);
+      plan.sessionDeletes.forEach(id => sessionStore.delete(id));
+      plan.sessionPuts.forEach(s => sessionStore.put(s));
+      Object.entries(plan.meta).forEach(([key, value]) => metaStore.put({ key, value }));
+      if (plan.trash) metaStore.put({ key: TRASH_META_KEY, value: plan.trash });
+      if (plan.applied) metaStore.put({ key: JOURNAL_META_KEY, value: plan.journal });
+    });
+    tx.oncomplete = () => resolve(plan);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('Einspielen abgebrochen'));
+  }));
+}
+
+// Hochgeladene Stände im Journal als abgeglichen markieren: items = [{ kind, id, rev }]
+export function dbMarkSynced(items) {
+  if (!db || !items || !items.length) return Promise.resolve();
+  return enqueueJournalTask(() => new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_META, 'readwrite');
+    const store = tx.objectStore(STORE_META);
+    const req = store.get(JOURNAL_META_KEY);
+    req.onsuccess = () => {
+      if (req.result) store.put({ key: JOURNAL_META_KEY, value: markSynced(req.result.value, items) });
+    };
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('Markieren abgebrochen'));
+  }));
 }

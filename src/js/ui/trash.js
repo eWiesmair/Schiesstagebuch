@@ -129,5 +129,5 @@ export function renderTrashSection() {
   byId('trashEmpty').classList.toggle('hidden', items.length > 0);
   byId('btnEmptyTrash').disabled = items.length === 0;
   byId('trashDays').textContent = String(TRASH_DAYS);
-  setSectionSummary('backupTrash', items.length ? `${items.length} ${items.length === 1 ? 'Eintrag' : 'Einträge'}` : '');
+  setSectionSummary('backupCleanup', items.length ? `Papierkorb: ${items.length} ${items.length === 1 ? 'Eintrag' : 'Einträge'}` : '');
 }

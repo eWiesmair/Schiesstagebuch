@@ -1,0 +1,269 @@
+// Cloud-Abgleich: Vergleich lokal ↔ Cloud und Einspielen von Cloud-Ständen (reine Funktionen, ohne DOM/IndexedDB/Netz).
+// Siehe docs/Firebase-Sync-Konzept.md, Abschnitt 7.
+//
+// Grundlage ist das Änderungsprotokoll (journal.js): je Datensatz „kind:id“ die Änderungszeit u (bzw. Löschzeit d).
+// In der Cloud liegt je Datensatz ein Dokument mit updatedAt/deletedAt (unverschlüsselt) und dem verschlüsselten Inhalt.
+// Entscheidung je Datensatz: der neuere Stand gewinnt (gleiche Zeit = gleicher Stand).
+import { SESSION_SCHEMA_VERSION } from './constants.js';
+import { applyRemoteEntry, collectSyncRecords, sanitizeJournal, SHOOTER_META_KEY, SYNC_LIST_KINDS } from './journal.js';
+import { addToTrash, sanitizeTrash } from './trash.js';
+
+// Format, mit dem diese App-Version schreibt (Regel: ein älteres Format darf ein neueres nicht überschreiben)
+export const SYNC_SCHEMA_VERSION = SESSION_SCHEMA_VERSION;
+export const CLOUD_SYNC_META_KEY = 'cloudSync'; // { projectId, uid, at, uploaded, downloaded } letzter Abgleich
+
+// Anzeigereihenfolge und Bezeichnungen der Datensatz-Arten
+export const SYNC_KINDS = ['session', 'weapon', 'ammo', 'range', 'profile', 'club', 'authority', 'shooter'];
+export const SYNC_KIND_LABELS = {
+  session: 'Einträge',
+  weapon: 'Waffen',
+  ammo: 'Munition',
+  range: 'Schießstände',
+  profile: 'Wertungsmodi',
+  club: 'Vereine',
+  authority: 'Behördenkontakte',
+  shooter: 'Schützendaten'
+};
+
+const KIND_META_KEY = Object.fromEntries(Object.entries(SYNC_LIST_KINDS).map(([key, kind]) => [kind, key]));
+
+const time = (v) => { const t = Date.parse(v || ''); return Number.isFinite(t) ? t : 0; };
+const validIso = (v) => (typeof v === 'string' && Number.isFinite(Date.parse(v)) ? v : '');
+
+const splitKey = (key) => {
+  const i = key.indexOf(':');
+  return { kind: key.slice(0, i), id: key.slice(i + 1) };
+};
+
+/**
+ * Cloud-Dokument prüfen: { kind, id, updatedAt (ISO), deletedAt (ISO|null), schemaVersion, enc } oder null.
+ */
+export function sanitizeRemoteRecord(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const kind = typeof raw.kind === 'string' ? raw.kind : '';
+  const id = typeof raw.id === 'string' ? raw.id : '';
+  const updatedAt = validIso(raw.updatedAt);
+  if (!/^[a-z]+$/.test(kind) || !id || !updatedAt) return null;
+  return {
+    kind,
+    id,
+    updatedAt,
+    deletedAt: validIso(raw.deletedAt) || null,
+    schemaVersion: Number.isInteger(raw.schemaVersion) ? raw.schemaVersion : 0,
+    enc: typeof raw.enc === 'string' ? raw.enc : ''
+  };
+}
+
+const emptyKindStats = () => ({ local: 0, cloud: 0, same: 0, upload: 0, download: 0 });
+
+/**
+ * Lokalen Stand (Journal) mit der Cloud vergleichen.
+ * Liefert {
+ *   upload:   [{ kind, id, updatedAt, deletedAt, rev }]  – hier neuer oder in der Cloud nicht vorhanden
+ *   download: [remote]                                   – in der Cloud neuer oder hier nicht vorhanden
+ *   markOnly: [{ kind, id, rev }]                        – gleicher Stand, nur noch als abgeglichen markieren
+ *   newerApp: Anzahl Cloud-Stände aus einer neueren App-Version (nicht übernommen)
+ *   byKind:   { kind: { local, cloud, same, upload, download } } – local/cloud zählen vorhandene (nicht gelöschte) Datensätze
+ *   totals:   Summen wie byKind
+ * }
+ */
+export function compareSyncState(journal, remoteList) {
+  const j = sanitizeJournal(journal);
+  const remote = new Map();
+  (remoteList || []).forEach(raw => {
+    const r = sanitizeRemoteRecord(raw);
+    if (r) remote.set(`${r.kind}:${r.id}`, r);
+  });
+
+  const result = { upload: [], download: [], markOnly: [], newerApp: 0, byKind: {}, totals: emptyKindStats() };
+  const stats = (kind) => {
+    if (!result.byKind[kind]) result.byKind[kind] = emptyKindStats();
+    return result.byKind[kind];
+  };
+  const keys = new Set([...Object.keys(j.entries), ...remote.keys()]);
+
+  [...keys].sort().forEach(key => {
+    const { kind, id } = splitKey(key);
+    const local = j.entries[key];
+    const cloud = remote.get(key);
+    const s = stats(kind);
+    if (local && !local.d) s.local += 1;
+    if (cloud && !cloud.deletedAt) s.cloud += 1;
+    const pending = local && local.y !== local.r;
+
+    if (local && !cloud) {
+      if (local.d) {
+        // Hier gelöscht, in der Cloud nie vorhanden: nichts hochzuladen
+        if (pending) result.markOnly.push({ kind, id, rev: local.r });
+        return;
+      }
+      result.upload.push({ kind, id, updatedAt: local.u, deletedAt: null, rev: local.r });
+      s.upload += 1;
+      return;
+    }
+    if (!local) {
+      if (cloud.schemaVersion > SYNC_SCHEMA_VERSION) { result.newerApp += 1; return; }
+      result.download.push(cloud);
+      if (!cloud.deletedAt) s.download += 1;
+      return;
+    }
+    const tLocal = time(local.u);
+    const tCloud = time(cloud.updatedAt);
+    if (local.d && cloud.deletedAt) {
+      // Auf beiden Seiten gelöscht: nichts zu tun
+      if (pending) result.markOnly.push({ kind, id, rev: local.r });
+    } else if (tLocal > tCloud) {
+      if (cloud.schemaVersion > SYNC_SCHEMA_VERSION) { result.newerApp += 1; return; }
+      result.upload.push({ kind, id, updatedAt: local.u, deletedAt: local.d || null, rev: local.r });
+      s.upload += 1;
+    } else if (tCloud > tLocal) {
+      if (cloud.schemaVersion > SYNC_SCHEMA_VERSION) { result.newerApp += 1; return; }
+      result.download.push(cloud);
+      s.download += 1;
+    } else {
+      s.same += 1;
+      if (pending) result.markOnly.push({ kind, id, rev: local.r });
+    }
+  });
+
+  Object.values(result.byKind).forEach(s => {
+    Object.keys(result.totals).forEach(k => { result.totals[k] += s[k]; });
+  });
+  return result;
+}
+
+// Kurztext eines Vergleichs, z. B. „3 hochladen · 2 herunterladen“ ('' = alles abgeglichen)
+export function describeSyncPlan(cmp) {
+  const parts = [];
+  if (cmp.upload.length) parts.push(`${cmp.upload.length} hochladen`);
+  if (cmp.download.length) parts.push(`${cmp.download.length} herunterladen`);
+  return parts.join(' · ');
+}
+
+// Lokalen Datensatz zu „kind:id“ finden (für das Hochladen); null = nicht (mehr) vorhanden
+export function buildLocalRecordIndex({ sessions = [], meta = {} } = {}) {
+  const index = new Map();
+  collectSyncRecords({ sessions, meta }).forEach(r => index.set(`${r.kind}:${r.id}`, r.record));
+  return index;
+}
+
+const normName = (v) => String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().toLowerCase();
+
+/**
+ * Cloud-Stände einspielen (innerhalb einer IndexedDB-Transaktion aufgerufen; prüft den Stand erneut).
+ * state = { sessions: [...], meta: { customWeapons: [...], …, shooterProfile }, journal, trash }
+ * items = [{ kind, id, updatedAt, deletedAt, record }] – record entschlüsselt (null bei Löschung)
+ * Liefert {
+ *   sessionPuts, sessionDeletes (IDs), meta (nur geänderte Schlüssel), trash (null = unverändert), journal,
+ *   applied: Anzahl übernommen, trashed: Anzahl in den Papierkorb verschoben,
+ *   skipped: [{ kind, id, reason: 'name' | 'kind' }]
+ * }
+ * Regeln: Nur wenn der Cloud-Stand neuer ist als das Journal. Gelöschte Einträge kommen in den Papierkorb,
+ * gelöschte Stammdaten werden entfernt. Stammdaten mit gleichem Namen, aber anderer ID werden nicht übernommen
+ * (sonst verwürfe die Bereinigung beim Laden einen davon stillschweigend).
+ */
+export function planRemoteApply(state, items, nowIso = new Date().toISOString()) {
+  let journal = sanitizeJournal(state.journal);
+  const sessions = new Map((state.sessions || []).filter(s => s && s.id).map(s => [String(s.id), s]));
+  const sessionPuts = new Map();
+  const sessionDeletes = new Set();
+  const lists = {};
+  const meta = {};
+  let trash = null;
+  let applied = 0;
+  let trashed = 0;
+  const skipped = [];
+
+  const listFor = (key) => {
+    if (!lists[key]) lists[key] = Array.isArray(state.meta && state.meta[key]) ? [...state.meta[key]] : [];
+    return lists[key];
+  };
+
+  (items || []).forEach(item => {
+    const { kind, id } = item;
+    const deletedAt = validIso(item.deletedAt) || null;
+    const updatedAt = validIso(item.updatedAt) || deletedAt;
+    if (!kind || !id || !updatedAt) return;
+    const current = journal.entries[`${kind}:${id}`];
+    if (current && time(current.u) >= time(updatedAt)) return; // inzwischen hier gleich oder neuer
+    const record = deletedAt ? null : item.record;
+    if (!deletedAt && (!record || typeof record !== 'object')) return;
+
+    if (kind === 'session') {
+      if (deletedAt) {
+        const local = sessionPuts.get(id) || sessions.get(id);
+        if (local) {
+          trash = addToTrash(trash || sanitizeTrash(state.trash), [local], nowIso);
+          sessionDeletes.add(id);
+          sessionPuts.delete(id);
+          trashed += 1;
+        }
+      } else {
+        sessionPuts.set(id, record);
+        sessionDeletes.delete(id);
+      }
+    } else if (KIND_META_KEY[kind]) {
+      const key = KIND_META_KEY[kind];
+      const list = listFor(key);
+      const index = list.findIndex(r => r && String(r.id) === id);
+      if (deletedAt) {
+        if (index >= 0) list.splice(index, 1);
+      } else {
+        const name = normName(record.name);
+        if (name && list.some(r => r && String(r.id) !== id && normName(r.name) === name)) {
+          skipped.push({ kind, id, reason: 'name' });
+          return;
+        }
+        if (index >= 0) list[index] = record;
+        else list.push(record);
+      }
+      meta[key] = list;
+    } else if (kind === 'shooter') {
+      meta[SHOOTER_META_KEY] = deletedAt ? null : record;
+    } else {
+      skipped.push({ kind, id, reason: 'kind' });
+      return;
+    }
+
+    journal = applyRemoteEntry(journal, { kind, id, updatedAt, deletedAt, record });
+    applied += 1;
+  });
+
+  return {
+    sessionPuts: [...sessionPuts.values()],
+    sessionDeletes: [...sessionDeletes],
+    meta,
+    trash,
+    journal,
+    applied,
+    trashed,
+    skipped
+  };
+}
+
+// Ergebnis eines Abgleichs als kurzer Text
+export function describeSyncResult({ uploaded = 0, downloaded = 0, trashed = 0, skipped = 0, failed = 0, newerApp = 0 } = {}) {
+  const parts = [];
+  if (uploaded) parts.push(`${uploaded} hochgeladen`);
+  if (downloaded) parts.push(`${downloaded} heruntergeladen`);
+  if (trashed) parts.push(`${trashed} in den Papierkorb`);
+  if (skipped) parts.push(`${skipped} nicht übernommen (gleicher Name, andere ID – bitte einen umbenennen)`);
+  if (newerApp) parts.push(`${newerApp} aus neuerer App-Version – bitte App aktualisieren`);
+  if (failed) parts.push(`${failed} fehlgeschlagen – bitte erneut abgleichen`);
+  return parts.join(' · ') || 'Alles aktuell';
+}
+
+/**
+ * Lokaler Stand laut Journal: { records: vorhandene Datensätze, pending: noch nicht abgeglichene Änderungen }.
+ * Löschungen von Datensätzen, die nie abgeglichen wurden, zählen nicht (es gibt nichts hochzuladen).
+ */
+export function summarizeLocalJournal(journal) {
+  const j = sanitizeJournal(journal);
+  let records = 0;
+  let pending = 0;
+  Object.values(j.entries).forEach(e => {
+    if (!e.d) records += 1;
+    if (e.y !== e.r && (!e.d || e.y)) pending += 1;
+  });
+  return { records, pending };
+}

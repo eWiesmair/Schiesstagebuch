@@ -72,7 +72,10 @@ const ERROR_MESSAGES = {
   'not-found': 'Im Projekt gibt es noch keine Firestore-Datenbank.',
   'wrong-passphrase': 'Das Sync-Passwort ist falsch.',
   'weak-passphrase': 'Das Sync-Passwort ist zu kurz.',
-  'bad-keyring': 'Der Schlüsselbund in der Cloud ist beschädigt oder stammt von einer neueren App-Version.'
+  'bad-keyring': 'Der Schlüsselbund in der Cloud ist beschädigt oder stammt von einer neueren App-Version.',
+  'decrypt-failed': 'Cloud-Daten lassen sich mit dem Schlüssel dieses Geräts nicht entschlüsseln. Bitte abmelden und mit dem aktuellen Sync-Passwort neu entsperren.',
+  'deadline-exceeded': 'Firebase antwortet nicht. Bitte später erneut versuchen.',
+  'resource-exhausted': 'Tageskontingent des Firebase-Projekts erreicht. Der Abgleich geht morgen wieder.'
 };
 
 /**

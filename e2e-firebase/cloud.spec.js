@@ -192,3 +192,111 @@ test('Sync-Passwort auf zwei Geräten gleichzeitig festgelegt: das zweite muss d
   await expect(page.locator('#cloudError')).toContainText('auf einem anderen Gerät ein Sync-Passwort festgelegt');
   await expect(page.locator('#cloudStepUnlock')).toBeVisible();
 });
+
+/* ------------------------------ Manueller Abgleich ------------------------------ */
+
+async function captureAndSave(page, keys) {
+  await page.click('#btnHeaderHome');
+  await page.click('#homeTileEditor');
+  await expect(page.locator('#viewEditor')).toBeVisible();
+  await page.click('#tabBtnHits');
+  for (const key of keys) await page.keyboard.press(key);
+  await page.click('#btnSaveSession');
+  await page.click('#btnAfterSaveClose');
+}
+
+async function openBackupSection(page, id) {
+  const toggle = page.locator(`#${id} .master-toggle`).first();
+  if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
+}
+
+// Gerät komplett einrichten (erstes Gerät: Regeln veröffentlichen und Sync-Passwort festlegen)
+async function setUpDevice(page, email, { first }) {
+  await openCloud(page);
+  await enterConfigAndSignIn(page, email);
+  if (first) {
+    await expect(page.locator('#cloudStepRules')).toBeVisible();
+    await publishRules(await page.inputValue('#cloudRulesText'));
+    await page.click('#btnCloudCheckRules');
+    await page.fill('#inputCloudPass1', SYNC_PASSWORD);
+    await page.fill('#inputCloudPass2', SYNC_PASSWORD);
+    await page.click('#btnCloudCreateKey');
+  } else {
+    await page.fill('#inputCloudPassUnlock', SYNC_PASSWORD);
+    await page.click('#btnCloudUnlock');
+  }
+  await expect(page.locator('#cloudStepReady')).toBeVisible();
+}
+
+const syncResult = (page) => page.locator('#cloudSyncResult');
+
+test('Abgleich: hochladen, zweites Gerät holt die Daten, Löschung landet im Papierkorb, Datenbank-Vergleich', async ({ page, browser }) => {
+  const email = `abgleich-${Date.now()}@example.com`;
+  const uid = await createUser(email);
+
+  // Gerät A: Eintrag erfassen, Cloud einrichten, hochladen
+  await page.goto(APP);
+  await captureAndSave(page, ['9', 'T']);
+  await setUpDevice(page, email, { first: true });
+  await expect(page.locator('#cloudSyncInfo')).toHaveText('Noch nicht abgeglichen');
+  await page.click('#btnCloudSync');
+  await expect(syncResult(page)).toContainText('hochgeladen');
+  await expect(page.locator('#cloudSyncInfo')).toContainText('Zuletzt abgeglichen');
+
+  // In der Cloud: ein Dokument je Datensatz, Inhalt verschlüsselt
+  const list = await api(`${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/users/${uid}/records?pageSize=100`);
+  const ids = list.documents.map(d => d.name.split('/').pop());
+  expect(ids.filter(id => id.startsWith('session:'))).toHaveLength(1);
+  expect(ids).toContain('profile:sp_rings');
+  expect(JSON.stringify(list)).not.toContain('Ringwertung');
+
+  // Datenbanken → Cloud: gleicher Stand
+  await openBackupSection(page, 'backupDb');
+  await openBackupSection(page, 'backupDbCloud');
+  await page.click('#btnCloudCompare');
+  await expect(page.locator('#dbCloudSummary')).toHaveText('Alle Daten dieses Geräts liegen aktuell in der Cloud.');
+  await expect(page.locator('#backupDbCloud .master-summary')).toHaveText('Gleicher Stand');
+  await expect(page.locator('#dbCloudRows tr', { hasText: 'Einträge' })).toContainText('11');
+  await openBackupSection(page, 'backupDbLocal');
+  await expect(page.locator('#dbLocalPending')).toHaveText('Keine');
+
+  // Gerät B: entsperren, Vergleich zeigt Unterschiede, erster Abgleich mit Rückfrage
+  const context2 = await browser.newContext({ serviceWorkers: 'block' });
+  const page2 = await context2.newPage();
+  await setUpDevice(page2, email, { first: false });
+  await openBackupSection(page2, 'backupDb');
+  await openBackupSection(page2, 'backupDbCloud');
+  await page2.click('#btnCloudCompare');
+  await expect(page2.locator('#backupDbCloud .master-summary')).toHaveText(/Unterschiede/);
+  await expect(page2.locator('#dbCloudSummary')).toContainText('in der Cloud neuer oder fehlen hier');
+  await page2.click('#btnCloudSync');
+  await expect(page2.locator('#confirmMessage')).toContainText('Hier und in der Cloud liegen bereits Daten');
+  await page2.click('#btnConfirmOk');
+  await expect(syncResult(page2)).toContainText('heruntergeladen');
+  await expect(page2.locator('#backupDbCloud .master-summary')).toHaveText('Gleicher Stand');
+  await page2.click('#btnHeaderHome');
+  await expect(page2.locator('#homeLogbookInfo')).toContainText('1 Eintrag');
+
+  // Gerät B löscht den Eintrag und gleicht ab
+  await page2.click('#homeTileLogbook');
+  await page2.locator('#logbookList > *').first().click();
+  await page2.click('#btnEntryDelete');
+  await page2.click('#btnConfirmOk');
+  await expect(page2.locator('#logbookList > *')).toHaveCount(0);
+  await page2.click('#btnHeaderHome');
+  await page2.click('#homeTileBackup');
+  await openBackupSection(page2, 'backupCloud');
+  await page2.click('#btnCloudSync');
+  await expect(syncResult(page2)).toHaveText('1 hochgeladen');
+  await context2.close();
+
+  // Gerät A holt die Löschung: Eintrag kommt in den Papierkorb
+  await page.click('#btnCloudSync');
+  await expect(syncResult(page)).toContainText('1 in den Papierkorb');
+  await expect(page.locator('#backupCountSessions')).toHaveText('0');
+  await expect(page.locator('#backupCleanup .master-summary')).toHaveText('Papierkorb: 1 Eintrag');
+
+  // Nochmals: nichts mehr zu tun
+  await page.click('#btnCloudSync');
+  await expect(syncResult(page)).toHaveText('Alles aktuell');
+});
