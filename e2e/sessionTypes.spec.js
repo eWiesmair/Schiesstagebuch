@@ -288,3 +288,21 @@ test('Training ohne Ablauf: keine Treffer, Distanz bleibt, Schusszahl von Hand, 
   await expect(row).not.toContainText('×');
   await expect(row).not.toContainText('/');
 });
+
+test('Tagebuch: am selben Tag nach Titel sortiert (Runde 4 über Runde 3), nicht nach Bearbeitung', async ({ page }) => {
+  for (const name of ['extraBewerb - Runde 4', 'extraBewerb - Runde 3']) {
+    await startWithType(page, 'competition');
+    await page.fill('#inputCompetitionName', name);
+    await saveSession(page);
+    await goHome(page);
+  }
+  await page.click('#homeTileLogbook');
+  await visible(page, 'viewLogbook');
+  const cards = page.locator('#logbookList > button');
+  await expect(cards.nth(0)).toContainText('Runde 4');
+  await expect(cards.nth(1)).toContainText('Runde 3');
+  await page.click('#btnToggleFilters');
+  await page.selectOption('#filterSort', 'date_asc');
+  await expect(cards.nth(0)).toContainText('Runde 3');
+  await expect(cards.nth(1)).toContainText('Runde 4');
+});

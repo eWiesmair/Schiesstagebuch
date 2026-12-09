@@ -1,5 +1,5 @@
 // Tagebuch-Ansicht: Suche, einklappbare Filter, Sortierung, kompakte Eintragskarten.
-import { summarizeEntry } from '../core/entry.js';
+import { compareEntriesByDate, summarizeEntry } from '../core/entry.js';
 import { formatShortDate } from '../core/format.js';
 import { cloneSessionToEditor, getWeaponLabel } from '../core/model.js';
 import { getSessionType, getSessionTypeLabel } from '../core/scoring.js';
@@ -87,15 +87,16 @@ export function renderLogbookView() {
     return true;
   });
 
+  // Kartendaten einmal je Eintrag: Titel für die Sortierung am selben Tag, danach für die Anzeige
+  const cards = new Map(filtered.map(s => [s, summarizeEntry(cloneSessionToEditor(s), store.scoringProfiles)]));
+  const byDate = (a, b, asc) => compareEntriesByDate(
+    { date: a.date, title: cards.get(a).title, updatedAt: a.updatedAt },
+    { date: b.date, title: cards.get(b).title, updatedAt: b.updatedAt }, asc);
+  const metric = { score_desc: 'totalScore', avg_desc: 'avgShot', hf_desc: 'hitFactor' }[fSort];
   filtered.sort((a, b) => {
-    const sa = getSessionSummary(a);
-    const sb = getSessionSummary(b);
-    if (fSort === 'date_asc') return (a.date || '').localeCompare(b.date || '');
-    if (fSort === 'score_desc') return (sb.totalScore || 0) - (sa.totalScore || 0);
-    if (fSort === 'avg_desc') return (sb.avgShot || 0) - (sa.avgShot || 0);
-    if (fSort === 'hf_desc') return (sb.hitFactor || 0) - (sa.hitFactor || 0);
-    const d = (b.date || '').localeCompare(a.date || '');
-    return d !== 0 ? d : (b.updatedAt || '').localeCompare(a.updatedAt || '');
+    if (fSort === 'date_asc') return byDate(a, b, true);
+    if (metric) return ((getSessionSummary(b)[metric] || 0) - (getSessionSummary(a)[metric] || 0)) || byDate(a, b, false);
+    return byDate(a, b, false);
   });
 
   byId('logbookFilterSummary').textContent =
@@ -112,7 +113,7 @@ export function renderLogbookView() {
   emptyEl.classList.add('hidden');
 
   filtered.forEach(s => {
-    const e = summarizeEntry(cloneSessionToEditor(s), store.scoringProfiles);
+    const e = cards.get(s);
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'w-full text-left rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 px-3.5 py-3 transition active:scale-[0.99] touch-manipulation space-y-0.5';
