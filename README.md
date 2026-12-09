@@ -89,9 +89,10 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
   bleibt über Neustarts erhalten, danach ggf. „Zugriff erneut erlauben“), **Papierkorb** (gelöschte Einträge und
   „Tagebuch leeren“ – 30 Tage wiederherstellbar, einzeln endgültig löschen oder Papierkorb leeren). Alle Bereiche
   auf- und zuklappbar (Standard: zu, Kopf zeigt Kurzinfo)
-- **Vorbereitung Server-Sync** – ein internes Änderungsprotokoll merkt sich jede Änderung (auch Löschungen) an
-  Einträgen und Stammdaten; Grundlage für den geplanten Abgleich mit einer eigenen SQL-Datenbank
-  ([docs/SQL-Sync-Konzept.md](docs/SQL-Sync-Konzept.md))
+- **Vorbereitung Cloud-Abgleich** – ein internes Änderungsprotokoll merkt sich jede Änderung (auch Löschungen) an
+  Einträgen und Stammdaten; Verschlüsselung und Konfiguration sind vorbereitet. Geplant: Abgleich über ein
+  **eigenes, kostenloses Firebase-Projekt** je Nutzer, Ende-zu-Ende-verschlüsselt
+  ([Konzept](docs/Firebase-Sync-Konzept.md), [Einrichtung](docs/Firebase-Einrichtung.md))
 
 ## Offline & Abhängigkeiten
 

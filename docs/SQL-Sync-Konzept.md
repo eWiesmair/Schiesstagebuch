@@ -1,6 +1,7 @@
 # Konzept: SQL-Datenbank als Sync-Ziel (Offline-first)
 
-Stand: 2026-12-09 – Stufe 1 (lokale Vorarbeiten) umgesetzt, Stufen 2–5 offen. Ergänzt [Speicherkonzept.md](Speicherkonzept.md) (Stufe 7 „Cloud-Synchronisierung“).
+Stand: 2026-12-09 – Stufe 1 (lokale Vorarbeiten) umgesetzt. **Stufen 2–5 zurückgestellt:** ein eigener Server je Nutzer ist zu viel Aufwand;
+Hauptweg ist jetzt [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md). Stufe 1 (Journal, Papierkorb) gilt dort unverändert. Ergänzt [Speicherkonzept.md](Speicherkonzept.md) (Stufe 7 „Cloud-Synchronisierung“).
 
 ## 1. Ziel & Anforderungen (Nutzer)
 

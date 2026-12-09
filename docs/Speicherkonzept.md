@@ -134,7 +134,7 @@ Aufwand und hebt „alles bleibt lokal“ auf – sinnvoll erst, wenn Ebene 1–
 | 4 | Papierkorb ✅ (auch für „Tagebuch leeren“); Schnappschuss vor Import offen | teilweise |
 | 5 | Verknüpfte Datei dauerhaft merken (Desktop) | offen |
 | 6 | Installierbare App (Manifest + Offline-Cache) für die GitHub-Seite | ✅ umgesetzt |
-| 7 | Optional: echte Synchronisierung mit eigenem SQL-Server – siehe [SQL-Sync-Konzept.md](SQL-Sync-Konzept.md) (Stufe 1 umgesetzt) | in Arbeit |
+| 7 | Geräte-Abgleich über das **eigene** Firebase-Projekt jedes Nutzers, Ende-zu-Ende-verschlüsselt – siehe [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md) und [Firebase-Einrichtung.md](Firebase-Einrichtung.md) (Journal, Papierkorb, Verschlüsselung vorbereitet) | in Arbeit |
 
 ---
 
