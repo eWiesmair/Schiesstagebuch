@@ -4,6 +4,7 @@ import {
   getUpdateUrl, normalizeBuildInfo, PAGES_URL, REPO_URL, UPDATE_CHECK_INTERVAL_MS
 } from '../core/appinfo.js';
 import { store } from '../store.js';
+import { setSectionSummary } from './collapsible.js';
 import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
 
@@ -42,13 +43,14 @@ function updateLabel() {
   }
 }
 
+// Update-Status als Kurzinfo im Kopf der Karte: [Text, Farbe wie setSectionSummary]
 const BADGES = {
-  idle: ['Nicht geprüft', 'bg-tactical-800 border-white/15 text-slate-300'],
-  checking: ['Prüfe …', 'bg-tactical-800 border-white/15 text-slate-300'],
-  current: ['Aktuell', 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'],
-  update: ['Update verfügbar', 'bg-sky-500/15 border-sky-500/35 text-sky-300'],
-  ahead: ['Neuer als Webseite', 'bg-tactical-800 border-white/15 text-slate-300'],
-  error: ['Nicht prüfbar', 'bg-amber-500/15 border-amber-500/35 text-amber-300']
+  idle: ['Nicht geprüft', ''],
+  checking: ['Prüfe …', ''],
+  current: ['Aktuell', 'ok'],
+  update: ['Update verfügbar', 'info'],
+  ahead: ['Neuer als Webseite', ''],
+  error: ['Nicht prüfbar', 'warn']
 };
 
 export function renderAboutCard() {
@@ -64,10 +66,8 @@ export function renderAboutCard() {
   byId('aboutEnvironment').textContent = currentEnvironment();
   byId('aboutRepoLink').href = REPO_URL;
 
-  const [badgeText, badgeClass] = BADGES[store.update.status] || BADGES.idle;
-  const badge = byId('aboutUpdateBadge');
-  badge.textContent = badgeText;
-  badge.className = `px-2.5 py-1 rounded-lg border text-xs font-bold shrink-0 ${badgeClass}`;
+  const [badgeText, badgeTone] = BADGES[store.update.status] || BADGES.idle;
+  setSectionSummary('aboutCard', badgeText, badgeTone);
 
   const hasUpdate = store.update.status === 'update';
   byId('btnCheckUpdate').disabled = store.update.status === 'checking';
