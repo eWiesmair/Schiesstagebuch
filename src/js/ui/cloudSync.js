@@ -1,15 +1,17 @@
-// Cloud-Abgleich: manueller Abgleich („Jetzt abgleichen“) und Datenbank-Übersicht (Lokal / Cloud) in den Einstellungen.
+// Cloud-Abgleich: manueller („Jetzt abgleichen“) und automatischer Abgleich sowie Datenbank-Übersicht (Lokal / Cloud).
+// Automatisch (abschaltbar): voller Abgleich beim Start, nach der Einrichtung, wenn das Netz zurückkommt und wenn die
+// App wieder sichtbar wird (höchstens alle 2 min); nach dem Speichern werden nur die Änderungen hochgeladen.
 // Logik: core/cloudSync.js; Firebase: cloud/firebase.js. Siehe docs/Firebase-Sync-Konzept.md, Abschnitt 7.
 import { MAX_ENC_LENGTH } from '../core/cloudRules.js';
 import { describeCloudError, isKnownCloudError } from '../core/cloudSetup.js';
 import {
-  buildLocalRecordIndex, CLOUD_SYNC_META_KEY, compareSyncState, describeSyncPlan, describeSyncResult, summarizeLocalJournal,
-  SYNC_KIND_LABELS, SYNC_KINDS, SYNC_SCHEMA_VERSION
+  AUTO_SYNC_DEBOUNCE_MS, AUTO_SYNC_META_KEY, buildLocalRecordIndex, CLOUD_SYNC_META_KEY, compareSyncState, decideAutoSync,
+  describeSyncPlan, describeSyncResult, planPendingUpload, summarizeLocalJournal, SYNC_KIND_LABELS, SYNC_KINDS, SYNC_SCHEMA_VERSION
 } from '../core/cloudSync.js';
 import { CryptoError, decryptJson, encryptJson } from '../core/crypto.js';
 import { sanitizeAmmoList } from '../core/ammo.js';
 import { sanitizeAuthorityLog } from '../core/authority.js';
-import { dbApplyRemoteChanges, dbGetMeta, dbMarkSynced, dbReadSyncState, dbSetMeta } from '../core/db.js';
+import { dbApplyRemoteChanges, dbGetMeta, dbMarkSynced, dbReadSyncState, dbSetMeta, onJournalChange } from '../core/db.js';
 import { formatDateTime } from '../core/format.js';
 import { JOURNAL_META_KEY, sanitizeJournal } from '../core/journal.js';
 import { DEFAULT_SCORING_PROFILES, sanitizeScoringProfileList, sanitizeWeaponList } from '../core/masterdata.js';
@@ -36,8 +38,26 @@ const sync = {
   compareError: ''
 };
 
+const auto = {
+  enabled: true,      // Meta cloudAutoSync (Standard: an)
+  timer: null,        // wartendes Hochladen nach dem Speichern
+  queued: null,       // 'full' | 'push': während eines laufenden Abgleichs angefordert
+  lastAttemptAt: 0    // letzter automatischer voller Abgleich (ms)
+};
+
+const isOnline = () => navigator.onLine !== false;
+
 export async function initCloudSync() {
   sync.last = await dbGetMeta(CLOUD_SYNC_META_KEY, null);
+  auto.enabled = (await dbGetMeta(AUTO_SYNC_META_KEY, true)) !== false;
+  onJournalChange((journal) => {
+    if (summarizeLocalJournal(journal).pending) requestAutoSync('change');
+  });
+  window.addEventListener('online', () => { renderCloudSyncPanel(); requestAutoSync('online'); });
+  window.addEventListener('offline', () => renderCloudSyncPanel());
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') requestAutoSync('visible');
+  });
 }
 
 // Nach Abmelden/Projekt entfernen: Vergleich verwerfen
@@ -64,7 +84,10 @@ export function renderCloudSyncPanel(cloudBusy = false) {
   btn.disabled = cloudBusy || sync.busy || !isReady(ctx);
   btn.querySelector('span').textContent = sync.busy ? 'Gleiche ab …' : 'Jetzt abgleichen';
   const last = lastSyncForContext(ctx);
-  byId('cloudSyncInfo').textContent = last ? `Zuletzt abgeglichen: ${formatDateTime(last.at)}` : 'Noch nicht abgeglichen';
+  let info = last ? `Zuletzt abgeglichen: ${formatDateTime(last.at)}` : 'Noch nicht abgeglichen';
+  if (auto.enabled && !isOnline()) info += ' · offline – Abgleich folgt bei Verbindung';
+  byId('cloudSyncInfo').textContent = info;
+  byId('inputCloudAutoSync').checked = auto.enabled;
   const result = byId('cloudSyncResult');
   result.textContent = sync.result;
   result.classList.toggle('hidden', !sync.result);
@@ -277,7 +300,8 @@ async function reloadFromDb() {
   await refreshAfterMasterImport();
 }
 
-async function executeSync(ctx, prepared = null) {
+// quiet (automatisch): Hinweis nur, wenn Cloud-Stände übernommen wurden; Cloud nicht erneut lesen (Lesekontingent)
+async function executeSync(ctx, prepared = null, { quiet = false } = {}) {
   const uid = ctx.user.uid;
   const key = ctx.localKey.key;
   const { state, cmp } = prepared || await loadComparison(ctx);
@@ -294,9 +318,13 @@ async function executeSync(ctx, prepared = null) {
     uploaded: up.uploaded, downloaded: down.applied, trashed: down.trashed, skipped: down.skipped, failed, newerApp: cmp.newerApp
   });
   sync.resultTone = failed || down.skipped || cmp.newerApp ? 'warn' : 'ok';
-  showToast(`Abgleich: ${sync.result}`);
+  if (!quiet || down.applied) showToast(`Abgleich: ${sync.result}`);
 
-  // Vergleich nach dem Abgleich auffrischen
+  // Vergleich nach dem Abgleich auffrischen (automatisch: verwerfen, „Cloud-Stand prüfen“ liest bei Bedarf neu)
+  if (quiet) {
+    sync.compare = null;
+    return;
+  }
   try {
     const after = await loadComparison(ctx);
     sync.compare = { at: new Date().toISOString(), cmp: after.cmp };
@@ -305,10 +333,11 @@ async function executeSync(ctx, prepared = null) {
   }
 }
 
-async function runSyncTask(task) {
+// background: Ergebnis des letzten Abgleichs stehen lassen, bis der neue eines liefert
+async function runSyncTask(task, { background = false } = {}) {
   if (sync.busy) return;
   sync.busy = true;
-  sync.result = '';
+  if (!background) sync.result = '';
   renderCloudSyncPanel();
   renderDbCloud();
   try {
@@ -321,7 +350,90 @@ async function runSyncTask(task) {
     sync.busy = false;
     renderCloudSyncPanel();
     renderDbSections();
+    runQueuedAutoSync();
   }
+}
+
+/* ---------- Automatischer Abgleich ---------- */
+
+/**
+ * Automatischen Abgleich anstoßen (reason siehe decideAutoSync). Ohne Verbindung passiert nichts –
+ * das Ereignis „online“ holt es nach.
+ */
+export function requestAutoSync(reason) {
+  const ctx = getCloudContext();
+  const mode = decideAutoSync({
+    reason, enabled: auto.enabled, ready: Boolean(isReady(ctx)), online: isOnline(),
+    synced: Boolean(lastSyncForContext(ctx)), lastAttemptAt: auto.lastAttemptAt, now: Date.now()
+  });
+  if (mode === 'push') {
+    clearTimeout(auto.timer);
+    auto.timer = setTimeout(() => { auto.timer = null; runAutoSync('push'); }, AUTO_SYNC_DEBOUNCE_MS);
+  } else if (mode === 'full') {
+    runAutoSync('full');
+  }
+}
+
+function runAutoSync(mode) {
+  if (!auto.enabled) return;
+  if (sync.busy) {
+    auto.queued = auto.queued === 'full' || mode === 'full' ? 'full' : 'push';
+    return;
+  }
+  const ctx = getCloudContext();
+  if (!isReady(ctx) || !isOnline()) return;
+  if (mode === 'full') auto.lastAttemptAt = Date.now();
+  runSyncTask(() => (mode === 'full' ? autoFullSync(ctx) : pushPending(ctx)), { background: true });
+}
+
+function runQueuedAutoSync() {
+  const mode = auto.queued;
+  auto.queued = null;
+  if (mode) setTimeout(() => runAutoSync(mode), 0);
+}
+
+// Voller Abgleich im Hintergrund; erster Abgleich mit Daten auf beiden Seiten braucht die Bestätigung („Jetzt abgleichen“)
+async function autoFullSync(ctx) {
+  const prepared = await loadComparison(ctx);
+  const { cmp } = prepared;
+  if (!lastSyncForContext(ctx) && cmp.upload.length && cmp.download.length) {
+    sync.result = `Erster Abgleich dieses Geräts (${describeSyncPlan(cmp)}): bitte „Jetzt abgleichen“ antippen und bestätigen.`;
+    sync.resultTone = 'warn';
+    return;
+  }
+  await executeSync(ctx, prepared, { quiet: true });
+}
+
+// Nach dem Speichern: nur die ausstehenden Änderungen hochladen (ohne die Cloud zu lesen)
+async function pushPending(ctx) {
+  await waitForCloud();
+  const state = await dbReadSyncState();
+  const plan = planPendingUpload(state.journal);
+  if (!plan.upload.length) {
+    await dbMarkSynced(plan.markOnly);
+    return;
+  }
+  const up = await uploadAll(plan, state, ctx.user.uid, ctx.localKey.key);
+  // Abgelehnt (z. B. in der Cloud inzwischen neuer): voller Abgleich klärt es
+  if (up.failed) {
+    await executeSync(ctx, null, { quiet: true });
+    return;
+  }
+  sync.result = describeSyncResult({ uploaded: up.uploaded });
+  sync.resultTone = 'ok';
+  sync.compare = null;
+}
+
+async function setAutoSync(enabled) {
+  auto.enabled = enabled;
+  if (!enabled) {
+    clearTimeout(auto.timer);
+    auto.timer = null;
+    auto.queued = null;
+  }
+  await dbSetMeta(AUTO_SYNC_META_KEY, enabled);
+  renderCloudSyncPanel();
+  if (enabled) requestAutoSync('enable');
 }
 
 /**
@@ -354,4 +466,5 @@ export function startCloudSync() {
 export function bindCloudSyncEvents() {
   byId('btnCloudSync').addEventListener('click', startCloudSync);
   byId('btnCloudCompare').addEventListener('click', checkCloudState);
+  byId('inputCloudAutoSync').addEventListener('change', (e) => setAutoSync(e.target.checked));
 }

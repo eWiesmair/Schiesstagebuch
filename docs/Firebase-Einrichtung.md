@@ -46,6 +46,9 @@ Du brauchst: ein Google-Konto und die App über die GitHub-Seite
 
 ## 7. Sync-Passwort festlegen
 - Zweimal eingeben → **Festlegen**. Danach zeigt der Abschnitt „Eingerichtet“ und den Knopf **Jetzt abgleichen**.
+  Mit „Automatisch abgleichen“ (Standard: an) gleicht die App beim Öffnen, nach dem Speichern und bei wieder
+  bestehender Verbindung selbst ab. Auf einem weiteren Gerät mit eigenen Daten den **ersten** Abgleich einmal mit
+  „Jetzt abgleichen“ bestätigen.
 - Mindestens 10 Zeichen, **anders** als das Anmelde-Passwort.
 - **Gut aufbewahren** (z. B. Passwort-Manager): Es kann **nicht** zurückgesetzt werden – auch nicht von Google.
   Ohne Sync-Passwort ist die Cloud-Kopie unlesbar; die Daten auf deinen Geräten bleiben aber erhalten.

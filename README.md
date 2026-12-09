@@ -90,7 +90,9 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
 - **Cloud-Abgleich (in Arbeit)** – Einstellungen → „Cloud-Abgleich (Firebase)“: **eigenes, kostenloses Firebase-Projekt**
   verbinden, anmelden, Sicherheitsregeln prüfen, Sync-Passwort festlegen (Ende-zu-Ende-verschlüsselt; nur
   Webseite/installierte App). **„Jetzt abgleichen“** lädt Änderungen hoch und holt neuere Stände (neuester gewinnt,
-  anderswo Gelöschtes → Papierkorb); automatischer Abgleich folgt
+  anderswo Gelöschtes → Papierkorb). **Automatisch** (abschaltbar): beim Öffnen der App, wenn wieder eine Verbindung
+  besteht und beim Zurückkehren in die App (höchstens alle 2 min); nach dem Speichern werden die Änderungen nach ~2 s
+  hochgeladen. Offline wird nur lokal gespeichert und später abgeglichen
   ([Konzept](docs/Firebase-Sync-Konzept.md), [Einrichtung](docs/Firebase-Einrichtung.md))
 - **Datenbanken** – Einstellungen → „Datenbanken“: **Lokal** (Umfang, Speicherort, Schutz, nicht abgeglichene
   Änderungen, letzter Abgleich) und **Cloud** („Cloud-Stand prüfen“: je Datenart Anzahl lokal/Cloud und was

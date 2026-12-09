@@ -1,6 +1,6 @@
 # Konzept: Geräte-Abgleich über das eigene Firebase-Projekt (Offline-first, verschlüsselt)
 
-Stand: 2026-12-09 – Einrichtung und manueller Abgleich („Jetzt abgleichen“) umgesetzt (Abschnitt 11); automatische Auslöser offen.
+Stand: 2026-12-09 – Einrichtung, manueller („Jetzt abgleichen“) und automatischer Abgleich umgesetzt (Abschnitt 11).
 Ersetzt [SQL-Sync-Konzept.md](SQL-Sync-Konzept.md) als Hauptweg. Einrichtung für Nutzer: [Firebase-Einrichtung.md](Firebase-Einrichtung.md).
 
 ## 1. Entscheidungen (Nutzer, 2026-12-09)
@@ -90,7 +90,8 @@ Ein Dokument **je Datensatz** (nicht die ganze Datenbank in einem Dokument: 1-Mi
 
 **Auslöser** (nur angemeldet, entsperrt und online): Start · 2 s nach Speichern/Löschen/Stammdaten-Änderung ·
 Netz wieder da · App wieder im Vordergrund · alle 5 min, solange offen. Fehler → stilles Wiederholen mit
-wachsendem Abstand; Anzeige im Status.
+wachsendem Abstand; Anzeige im Status. (Umgesetzt ✅: Start, Speichern → nur Hochladen, Netz wieder da, Vordergrund
+höchstens alle 2 min; offen: Timer „alle 5 min“, Wiederholen mit wachsendem Abstand, Status-Symbol.)
 
 **Eine Runde:**
 1. **Hochladen:** `listPendingChanges(journal)` ✅ → je Datensatz verschlüsseln und einzeln schreiben. Die Regeln
@@ -144,6 +145,14 @@ jemand die (nicht geheime) Konfiguration kennt und sich selbst ein Konto anlegen
   `planRemoteApply` in **einer** IndexedDB-Transaktion einspielen (`dbApplyRemoteChanges`) → lokale Änderungen
   verschlüsselt hochladen (`putRecord`) → `dbMarkSynced`. Stammdaten mit gleichem Namen, aber anderer ID werden
   vorerst **nicht** übernommen (Meldung „bitte einen umbenennen“) statt zusammengeführt.
+- **Automatischer Abgleich ✅** (Checkbox „Automatisch abgleichen“, Meta `cloudAutoSync`, Standard an;
+  Entscheidung `decideAutoSync`): voller Abgleich beim Start, nach Einrichtung/Entsperren, beim Einschalten, bei
+  `online` und bei `visibilitychange` (höchstens alle 2 min). Nach dem Speichern (`onJournalChange` in `core/db.js`)
+  nach 2 s nur **Hochladen** der ausstehenden Änderungen (`planPendingUpload`, liest die Cloud nicht); lehnen die
+  Regeln ab (Cloud neuer) → voller Abgleich. Ohne Verbindung (`navigator.onLine`) passiert nichts. Erster Abgleich mit
+  Daten auf beiden Seiten → nur Hinweis, Bestätigung über „Jetzt abgleichen“. Hinweis (Toast) nur, wenn Cloud-Stände
+  übernommen wurden. Journal behält `y` bei neuen Änderungen/Löschungen (Löschungen abgeglichener Datensätze werden
+  so auch ohne Cloud-Lesen hochgeladen).
 - **Einstellungen → „Datenbanken“** ✅: Unterbereiche **Lokal** (Umfang, Speicherort, Schutz, nicht abgeglichene
   Änderungen, letzter Abgleich) und **Cloud** („Cloud-Stand prüfen“: Tabelle je Datenart lokal/Cloud/↑/↓; liest nur
   die unverschlüsselten Zeitstempel).
@@ -173,7 +182,7 @@ jemand die (nicht geheime) Konfiguration kennt und sich selbst ein Konto anlegen
 | 1 | Änderungsprotokoll (Journal) mit Grabsteinen, Geräte-ID; Papierkorb (PR #71) | ✅ |
 | Vorarbeit | `core/crypto.js` (Schlüsselbund, Ver-/Entschlüsseln, Passwort ändern), `core/firebaseConfig.js` (Schnipsel lesen, prüfen, Geräte-Code), Journal: Abgleich-Status (`listPendingChanges`, `markSynced`, `applyRemoteEntry`); Einrichtungsanleitung | ✅ (PR #72) |
 | A | Firebase einbinden (npm, Build), Anmeldung, Schlüsselbund in Firestore, Regeln als Datei + Emulator-Tests in der CI, Abschnitt „Cloud-Abgleich“ Schritte 1–4 (inkl. Abmelden, Projekt entfernen, zweites Gerät per Sync-Passwort) | ✅ (dieser Stand) |
-| B | Abgleich: `core/cloudSync.js` (reine Logik: Hochladen, Einspielen, Konflikte, Löschung → Papierkorb), `ui/cloudSync.js`, manuell „Jetzt abgleichen“, Erstabgleich mit Rückfrage, Datenbank-Vergleich; E2E gegen den Emulator | ✅ manuell; offen: automatische Auslöser, Status-Symbol, Lesezeiger `serverTime` (liest derzeit alle Dokumente), Namensgleichheit zusammenführen |
+| B | Abgleich: `core/cloudSync.js` (reine Logik: Hochladen, Einspielen, Konflikte, Löschung → Papierkorb), `ui/cloudSync.js`, manuell „Jetzt abgleichen“, Erstabgleich mit Rückfrage, Datenbank-Vergleich; E2E gegen den Emulator | ✅ manuell + automatisch; offen: Status-Symbol im Kopf, Lesezeiger `serverTime` (liest derzeit alle Dokumente), Namensgleichheit zusammenführen |
 | C | Weiteres Gerät (Link/QR), Sync-Passwort ändern, Abmelden, Cloud-Daten löschen, Kontowechsel-Schutz, README | offen |
 | D (optional) | Live-Abgleich (volles SDK) | offen |
 

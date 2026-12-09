@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildLocalRecordIndex, compareSyncState, describeSyncPlan, describeSyncResult, planRemoteApply, sanitizeRemoteRecord,
-  summarizeLocalJournal, SYNC_SCHEMA_VERSION
+  AUTO_SYNC_RESUME_MS, buildLocalRecordIndex, compareSyncState, decideAutoSync, describeSyncPlan, describeSyncResult,
+  planPendingUpload, planRemoteApply, sanitizeRemoteRecord, summarizeLocalJournal, SYNC_SCHEMA_VERSION
 } from '../src/js/core/cloudSync.js';
 import { collectSyncRecords, createJournal, hashRecord, reconcileJournal } from '../src/js/core/journal.js';
 
@@ -181,5 +181,45 @@ describe('Hilfen', () => {
     expect(describeSyncResult({})).toBe('Alles aktuell');
     expect(describeSyncResult({ uploaded: 2, downloaded: 1, trashed: 1 })).toBe('2 hochgeladen · 1 heruntergeladen · 1 in den Papierkorb');
     expect(describeSyncResult({ failed: 1 })).toBe('1 fehlgeschlagen – bitte erneut abgleichen');
+  });
+});
+
+describe('automatischer Abgleich', () => {
+  it('planPendingUpload: ausstehende Änderungen hochladen, nie abgeglichene Löschungen nur markieren', () => {
+    const plan = planPendingUpload(journal({
+      'session:b': { u: T1, h: 'h', r: 4 },               // geändert
+      'session:a': { u: T0, h: 'h', r: 2, y: 2 },         // abgeglichen
+      'session:c': { u: T0, h: '', r: 3, d: T0 },         // nie abgeglichen und gelöscht
+      'weapon:w': { u: T2, h: '', r: 1, d: T2, y: 1 },    // nach dem Abgleich gelöscht (r = y: bereits hochgeladen)
+      'ammo:m': { u: T2, h: '', r: 5, d: T2, y: 1 }       // nach dem Abgleich gelöscht
+    }));
+    expect(plan.upload).toEqual([
+      { kind: 'session', id: 'b', updatedAt: T1, deletedAt: null, rev: 4 },
+      { kind: 'ammo', id: 'm', updatedAt: T2, deletedAt: T2, rev: 5 }
+    ]);
+    expect(plan.markOnly).toEqual([{ kind: 'session', id: 'c', rev: 3 }]);
+    expect(planPendingUpload(null)).toEqual({ upload: [], markOnly: [] });
+  });
+
+  it('decideAutoSync: aus, nicht eingerichtet oder offline → nichts', () => {
+    const base = { reason: 'start', enabled: true, ready: true, online: true, synced: true };
+    expect(decideAutoSync(base)).toBe('full');
+    expect(decideAutoSync({ ...base, enabled: false })).toBeNull();
+    expect(decideAutoSync({ ...base, ready: false })).toBeNull();
+    expect(decideAutoSync({ ...base, online: false })).toBeNull();
+    expect(decideAutoSync({ ...base, reason: 'online' })).toBe('full');
+    expect(decideAutoSync({ ...base, reason: 'setup', synced: false })).toBe('full');
+  });
+
+  it('decideAutoSync: nach dem Speichern nur hochladen, erst nach dem ersten Abgleich', () => {
+    const base = { reason: 'change', enabled: true, ready: true, online: true };
+    expect(decideAutoSync({ ...base, synced: true })).toBe('push');
+    expect(decideAutoSync({ ...base, synced: false })).toBeNull();
+  });
+
+  it('decideAutoSync: wieder sichtbar → höchstens alle 2 Minuten', () => {
+    const base = { reason: 'visible', enabled: true, ready: true, online: true, synced: true, now: 1_000_000_000 };
+    expect(decideAutoSync({ ...base, lastAttemptAt: base.now - 60_000 })).toBeNull();
+    expect(decideAutoSync({ ...base, lastAttemptAt: base.now - AUTO_SYNC_RESUME_MS })).toBe('full');
   });
 });

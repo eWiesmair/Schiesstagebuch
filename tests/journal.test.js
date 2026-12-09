@@ -178,6 +178,17 @@ describe('Abgleich-Status (Cloud)', () => {
     expect(listPendingChanges(j)).toEqual([{ kind: 'weapon', id: 'w1', updatedAt: T2, deletedAt: T2, rev: 4 }]);
   });
 
+  it('nach dem Abgleich geändert oder gelöscht: zuletzt abgeglichene Nummer bleibt erhalten', () => {
+    let j = markSynced(base(), listPendingChanges(base()));
+    j = reconcileJournal(j, [rec('session', 's1', { id: 's1', v: 2 }, T1)], T2).journal;
+    expect(j.entries['session:s1']).toMatchObject({ r: 3, y: 1 });
+    expect(j.entries['weapon:w1']).toMatchObject({ r: 4, y: 2, d: T2 });
+    // nie abgeglichen und gelöscht: ohne y
+    j = reconcileJournal(j, [rec('session', 's1', { id: 's1', v: 2 }, T1), rec('ammo', 'a1', { id: 'a1' })], T2).journal;
+    j = reconcileJournal(j, [rec('session', 's1', { id: 's1', v: 2 }, T1)], T2).journal;
+    expect(j.entries['ammo:a1'].y).toBeUndefined();
+  });
+
   it('während des Hochladens erneut geändert → bleibt ausstehend', () => {
     let j = base();
     const uploading = listPendingChanges(j);

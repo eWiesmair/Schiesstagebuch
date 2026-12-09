@@ -117,6 +117,10 @@ export function sanitizeJournal(raw, deviceIdFallback = '') {
  * - nicht mehr vorhanden → Grabstein mit Löschzeit „jetzt“
  * Liefert { journal, changed } (changed = Anzahl geänderter Einträge).
  */
+// Zuletzt abgeglichene Änderungsnummer bleibt bei einer neuen Änderung erhalten (Datensatz war schon in der Cloud –
+// wichtig für Löschungen: nur dann gibt es dort etwas zu löschen)
+const syncedRev = (prev) => (prev && prev.y ? { y: prev.y } : {});
+
 export function reconcileJournal(journal, records, nowIso = new Date().toISOString()) {
   const base = sanitizeJournal(journal);
   const now = time(nowIso);
@@ -136,14 +140,14 @@ export function reconcileJournal(journal, records, nowIso = new Date().toISOStri
     const prevStamp = prev ? time(prev.d || prev.u) : 0;
     const u = own && own > prevStamp && own <= now ? updatedAt : nowIso;
     seq += 1;
-    entries[key] = { u, h, r: seq };
+    entries[key] = { u, h, r: seq, ...syncedRev(prev) };
     changed += 1;
   });
 
   Object.entries(entries).forEach(([key, e]) => {
     if (seen.has(key) || e.d) return;
     seq += 1;
-    entries[key] = { u: nowIso, h: '', r: seq, d: nowIso };
+    entries[key] = { u: nowIso, h: '', r: seq, d: nowIso, ...syncedRev(e) };
     changed += 1;
   });
 

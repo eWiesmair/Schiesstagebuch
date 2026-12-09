@@ -1,5 +1,5 @@
 // Cloud-Abgleich (eigenes Firebase-Projekt): Einrichtung in den Einstellungen (intern „backup“).
-// Schritte: Konfiguration → Anmelden → Sicherheitsregeln → Sync-Passwort → eingerichtet (dann manueller Abgleich, ui/cloudSync.js).
+// Schritte: Konfiguration → Anmelden → Sicherheitsregeln → Sync-Passwort → eingerichtet (dann Abgleich, ui/cloudSync.js).
 // Siehe docs/Firebase-Sync-Konzept.md und docs/Firebase-Einrichtung.md.
 import { buildRules } from '../core/cloudRules.js';
 import {
@@ -13,7 +13,9 @@ import {
   cloudSignIn, cloudSignOut, connectCloud, createKeyringIfMissing, disconnectCloud, getCloudUser, probeRules, readKeyring
 } from '../cloud/firebase.js';
 import { copyText } from './about.js';
-import { bindCloudSyncEvents, initCloudSync, renderCloudSyncPanel, renderDbSections, resetCloudCompare } from './cloudSync.js';
+import {
+  bindCloudSyncEvents, initCloudSync, renderCloudSyncPanel, renderDbSections, requestAutoSync, resetCloudCompare
+} from './cloudSync.js';
 import { setSectionSummary } from './collapsible.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
@@ -56,7 +58,9 @@ export async function initCloud() {
   await initCloudSync();
   renderCloudSection();
   if (cloud.config && !isFileProtocol()) {
-    connect().catch(err => console.warn('Cloud-Verbindung fehlgeschlagen:', err));
+    connect()
+      .then(() => requestAutoSync('start'))
+      .catch(err => console.warn('Cloud-Verbindung fehlgeschlagen:', err));
   }
 }
 
@@ -205,7 +209,7 @@ function createSyncKey() {
     byId('inputCloudPass1').value = '';
     byId('inputCloudPass2').value = '';
     showToast('Sync-Passwort festgelegt');
-  });
+  }).then(() => requestAutoSync('setup'));
 }
 
 function unlockSyncKey() {
@@ -219,7 +223,7 @@ function unlockSyncKey() {
     await storeLocalKey(key);
     byId('inputCloudPassUnlock').value = '';
     showToast('Cloud-Abgleich entsperrt');
-  });
+  }).then(() => requestAutoSync('setup'));
 }
 
 function signOutCloud() {
