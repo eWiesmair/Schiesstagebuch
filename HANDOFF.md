@@ -1,15 +1,17 @@
 # HANDOFF
-- **Datum:** 2026-12-09 | **Branch/Tag:** `ccr-963d9c67-0pi89j` (PR „Tagebuch: Art einheitlich hervorgehoben“) | **Status:** `stabil`
+- **Datum:** 2026-12-09 | **Branch/Tag:** `ccr-963d9c67-0pi89j` (PR „Platzierung ohne Punkt“) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu – Tagebuch-Liste:** Art (Training, DryFire, Weiterbildung, Bewerb, Siegerehrung) in Zeile 1 bei allen Karten gold/fett (bisher nur Bewerb/Siegerehrung); Feld `highlight` aus `summarizeEntry` entfernt.
+- **Neu – Platzierung ohne Punkt:** `getPlacementParts` liefert `rank: '3'` → Tagebuch-Liste „3 / 17“, Grafik (Kopf-Spalte „PLATZIERUNG“, Aktivitäts-Kachel) ebenso; Text „Platz 3 von 17“ unverändert.
+- **Tagebuch-Liste:** Art (Training, DryFire, Weiterbildung, Bewerb, Siegerehrung) in Zeile 1 bei allen Karten gold/fett (bisher nur Bewerb/Siegerehrung); Feld `highlight` aus `summarizeEntry` entfernt.
 - Siegerehrung, Formular: Label „Gesamtringe“/„Gesamtpunkte“ ohne „(Gesamtwertung)“; Feldpaare mit `items-end`, Labels `truncate`. IPSC „Hit Factor (Gesamtwertung)“.
 - **Siegerehrung mit Schusszahl:** `SESSION_TYPES.ceremony.shotCount = true`; Feld „Abgegebene Schuss (optional)“ (`#shotCountWrap`, jetzt unter `#awardResultWrap`, auch für Weiterbildung). Anzeige: Grafik-Eckdaten („… • 30 Schuss“), Eintrag-Details „Schuss“, Kopfzeile „N Schüsse“, Nachweis-Summe „… Schuss“. Liste: weiterhin Platz + Gesamtergebnis (keine Schusszahl).
 - Siegerehrung zählt weiterhin **nicht** als Termin und nicht in der Waffenübersicht des Nachweises (nur gezählte Termine).
 - Einstellungen (Status-Pillen, Cloud-Abgleich manuell/automatisch, Datenbanken, Bereinigung) unverändert.
-- Verifiziert lokal: Lint, 359 Unit-Tests, 92 E2E (Desktop + Pixel 7); Screenshot Tagebuch-Karte (Pixel 7) geprüft.
+- Verifiziert lokal: Lint, 359 Unit-Tests, 92 E2E (Desktop + Pixel 7); Screenshot Tagebuch-Karte (Pixel 7) geprüft (Art-Farbe; Platzierung ohne Punkt nur per Tests).
 
 ## Relevante Dateien
+- `src/js/core/competition.js`: `getPlacementParts` ohne Punkt; Tests `tests/competition.test.js`, `tests/entry.test.js`, `e2e/sessionTypes.spec.js` angepasst.
 - `src/js/ui/logbook.js`: Art-Span immer `text-gold-300 font-bold`; `src/js/core/entry.js`: `highlight` entfernt; `tests/entry.test.js` angepasst.
 - `src/views/editor.html`: `#awardResultWrap`/`#placementFields` (`items-end`), `#shotCountWrap` verschoben.
 - `src/js/ui/discipline.js`: Label `Gesamt${unit}`; Sichtbarkeit `shotCountWrap` über `cfg.shotCount`.
@@ -36,5 +38,5 @@
 - Unverändert offen: Training ohne Ablauf zeigt Notiz-Kasten ohne Notizfeld; Nachweis lange Namen; Fallscheiben ohne Zeitnahme; `normalizeAwardResult` liest „1.200“ als 1,2; Import-Duplikate bei Munition; 2× „Speichern“ in Android-Chrome; Escape schließt Schießstand-Formular nicht; E2E ohne Offline (Service Worker), Teilen-Menü, IPSC-Tastenfeld.
 
 ## Nächster Schritt
-- Nutzer: Tagebuch auf dem Handy ansehen (Art bei Trainings jetzt gold wie bei Bewerben).
+- Nutzer: Tagebuch auf dem Handy ansehen (Art bei allen gold, Platzierung „3 / 17“); Grafik eines Bewerbs prüfen.
 - Danach: Status-Symbol im App-Kopf (`ui/cloudSync.js`, `sync.pending`), Lesezeiger über `serverTime` in `listRecords`, Abgleich als Backup werten.
