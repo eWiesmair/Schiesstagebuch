@@ -20,6 +20,7 @@ import { renderHomeView } from './home.js';
 import { renderLogbookView } from './logbook.js';
 import { renderEntryView } from './entryView.js';
 import { renderMasterView } from './master.js';
+import { recordView } from './navHistory.js';
 import { renderCanvas } from './preview.js';
 import { renderProofView } from './proof.js';
 import { renderStatsView } from './statsView.js';
@@ -28,9 +29,11 @@ const VIEWS = ['home', 'editor', 'logbook', 'entry', 'master', 'stats', 'proof',
 const VIEW_TITLES = { home: 'Schießtagebuch', editor: 'Erfassen', logbook: 'Tagebuch', entry: 'Eintrag', master: 'Stammdaten', stats: 'Analyse', proof: 'Nachweis', backup: 'Einstellungen' };
 export const DEFAULT_DISTANCES = ['10m', '15m', '25m', '50m', '100m', '200m'];
 
-export function switchView(viewName) {
+// fromHistory: Wechsel kam über die Zurück-/Vor-Taste → Verlauf nicht erneut ändern
+export function switchView(viewName, { fromHistory = false } = {}) {
   store.activeView = VIEWS.includes(viewName) ? viewName : 'home';
   const view = store.activeView;
+  if (!fromHistory) recordView(view);
   VIEWS.forEach(v => {
     const cap = v.charAt(0).toUpperCase() + v.slice(1);
     byId('view' + cap).classList.toggle('hidden', v !== view);
