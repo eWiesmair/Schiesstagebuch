@@ -1,5 +1,5 @@
     <!-- =================================================================== -->
-    <!-- ANSICHT: BACKUP (JSON-Backup/Import, Stammdaten teilen, Cloud-Abgleich, Datenbank) -->
+    <!-- ANSICHT: EINSTELLUNGEN (intern „backup“: JSON-Backup/Import, Stammdaten teilen, Cloud-Abgleich, Datenbanken, Bereinigung) -->
     <!-- =================================================================== -->
     <main id="viewBackup" class="hidden space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
@@ -165,10 +165,18 @@
               <button id="btnCloudUnlock" type="submit" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 transition active:scale-95">Entsperren</button>
             </form>
 
-            <!-- Fertig -->
-            <div id="cloudStepReady" class="hidden p-3 rounded-xl bg-emerald-600/10 border border-emerald-500/30 text-xs text-emerald-300 space-y-1">
-              <p class="font-semibold">Eingerichtet – der Datenschlüssel liegt verschlüsselt in der Cloud und entsperrt auf diesem Gerät.</p>
-              <p class="text-[11px] text-slate-400">Der automatische Abgleich der Einträge folgt mit einem der nächsten Updates.</p>
+            <!-- Fertig: manueller Abgleich -->
+            <div id="cloudStepReady" class="hidden space-y-2.5">
+              <p class="p-3 rounded-xl bg-emerald-600/10 border border-emerald-500/30 text-xs font-semibold text-emerald-300">Eingerichtet – der Datenschlüssel liegt verschlüsselt in der Cloud und entsperrt auf diesem Gerät.</p>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <button id="btnCloudSync" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4M6 22v-4h4"/></svg>
+                  <span>Jetzt abgleichen</span>
+                </button>
+                <span id="cloudSyncInfo" class="text-[11px] text-slate-400">Noch nicht abgeglichen</span>
+              </div>
+              <p id="cloudSyncResult" class="hidden text-[11px] break-words" role="status"></p>
+              <p class="text-[11px] text-slate-500">Lädt Änderungen dieses Geräts verschlüsselt hoch und holt neuere Stände aus der Cloud – bei gleichen Datensätzen gewinnt der neuere Stand; anderswo gelöschte Einträge kommen hier in den Papierkorb. Der automatische Abgleich folgt mit einem der nächsten Updates.</p>
             </div>
 
             <p id="cloudBusy" class="hidden text-[11px] text-slate-400">Bitte warten …</p>
@@ -176,97 +184,157 @@
           </div>
         </section>
 
-        <!-- Lokale Datenbank: Umfang, Speicherort, Schutz -->
+        <!-- Datenbanken: lokale Datenbank (IndexedDB) und Stand in der Cloud -->
         <section id="backupDb" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
           <h2>
             <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupDbBody">
               <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-              <span class="min-w-0 flex-1 truncate">Lokale Datenbank</span>
+              <span class="min-w-0 flex-1 truncate">Datenbanken</span>
               <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
             </button>
           </h2>
-          <div id="backupDbBody" class="master-body hidden space-y-3.5">
-            <p class="text-[11px] text-slate-400">Alle Einträge werden dauerhaft im Browser gespeichert (IndexedDB).</p>
-            <div class="grid grid-cols-2 gap-2.5 text-xs">
-              <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
-                <div class="text-slate-400">Gespeicherte Trainings</div>
-                <div id="backupCountSessions" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
-              </div>
-              <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
-                <div class="text-slate-400">Gesamtschüsse erfasst</div>
-                <div id="backupCountShots" class="text-xl font-condensed font-bold text-gold-400 mt-0.5">0</div>
-              </div>
-              <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
-                <div class="text-slate-400">Eigene Waffen</div>
-                <div id="backupCountWeapons" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
-              </div>
-              <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
-                <div class="text-slate-400">Munitions-Datensätze</div>
-                <div id="backupCountAmmo" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
-              </div>
-              <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
-                <div class="text-slate-400">Schießstände</div>
-                <div id="backupCountRanges" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
-              </div>
-              <div class="p-3 rounded-xl bg-tactical-950 border border-white/10">
-                <div class="text-slate-400">Letztes JSON-Backup</div>
-                <div id="backupLastExport" class="text-sm font-semibold text-slate-200 mt-1">Noch keines</div>
-              </div>
-            </div>
+          <div id="backupDbBody" class="master-body hidden space-y-3">
+            <p class="text-[11px] text-slate-400">Die Datenbank auf diesem Gerät ist der Hauptspeicher. Die Cloud (falls eingerichtet) ist eine verschlüsselte Kopie zum Abgleich mit anderen Geräten.</p>
 
-            <!-- Speicherort & Schutz -->
-            <div class="p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-2.5 text-xs">
-              <div class="flex items-start justify-between gap-3">
-                <span class="text-slate-400">Speicherort</span>
-                <span id="storageLocation" class="font-semibold text-slate-100 text-right">–</span>
-              </div>
-              <p id="storageLocationDetail" class="text-[11px] text-slate-500 -mt-1"></p>
-              <div class="flex items-center justify-between gap-3">
-                <span class="text-slate-400">Vor automatischem Löschen geschützt</span>
-                <span id="storagePersisted" class="font-semibold text-slate-300">–</span>
-              </div>
-              <p id="storagePersistHint" class="hidden text-[11px] text-amber-300"></p>
-              <div class="flex items-center justify-between gap-3">
-                <span class="text-slate-400">Belegter Speicher</span>
-                <span id="storageUsage" class="font-semibold text-slate-300">–</span>
-              </div>
-            </div>
+            <!-- Lokal: Umfang, Speicherort, Schutz, Abgleich-Stand -->
+            <section id="backupDbLocal" class="rounded-xl bg-tactical-950 border border-white/10 p-3 space-y-3">
+              <h3>
+                <button type="button" class="master-toggle w-full flex items-center gap-2 py-0.5 text-left text-sm font-bold text-slate-100 hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupDbLocalBody">
+                  <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  <span class="min-w-0 flex-1 truncate">Lokal (dieses Gerät)</span>
+                  <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                </button>
+              </h3>
+              <div id="backupDbLocalBody" class="master-body hidden space-y-3">
+                <p class="text-[11px] text-slate-400">Alle Einträge werden dauerhaft im Browser gespeichert (IndexedDB).</p>
+                <div class="grid grid-cols-2 gap-2.5 text-xs">
+                  <div class="p-3 rounded-xl bg-tactical-900 border border-white/10">
+                    <div class="text-slate-400">Gespeicherte Trainings</div>
+                    <div id="backupCountSessions" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-tactical-900 border border-white/10">
+                    <div class="text-slate-400">Gesamtschüsse erfasst</div>
+                    <div id="backupCountShots" class="text-xl font-condensed font-bold text-gold-400 mt-0.5">0</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-tactical-900 border border-white/10">
+                    <div class="text-slate-400">Eigene Waffen</div>
+                    <div id="backupCountWeapons" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-tactical-900 border border-white/10">
+                    <div class="text-slate-400">Munitions-Datensätze</div>
+                    <div id="backupCountAmmo" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-tactical-900 border border-white/10">
+                    <div class="text-slate-400">Schießstände</div>
+                    <div id="backupCountRanges" class="text-xl font-condensed font-bold text-white mt-0.5">0</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-tactical-900 border border-white/10">
+                    <div class="text-slate-400">Letztes JSON-Backup</div>
+                    <div id="backupLastExport" class="text-sm font-semibold text-slate-200 mt-1">Noch keines</div>
+                  </div>
+                </div>
 
+                <!-- Speicherort & Schutz -->
+                <div class="p-3.5 rounded-xl bg-tactical-900 border border-white/10 space-y-2.5 text-xs">
+                  <div class="flex items-start justify-between gap-3">
+                    <span class="text-slate-400">Speicherort</span>
+                    <span id="storageLocation" class="font-semibold text-slate-100 text-right">–</span>
+                  </div>
+                  <p id="storageLocationDetail" class="text-[11px] text-slate-500 -mt-1"></p>
+                  <div class="flex items-center justify-between gap-3">
+                    <span class="text-slate-400">Vor automatischem Löschen geschützt</span>
+                    <span id="storagePersisted" class="font-semibold text-slate-300">–</span>
+                  </div>
+                  <p id="storagePersistHint" class="hidden text-[11px] text-amber-300"></p>
+                  <div class="flex items-center justify-between gap-3">
+                    <span class="text-slate-400">Belegter Speicher</span>
+                    <span id="storageUsage" class="font-semibold text-slate-300">–</span>
+                  </div>
+                </div>
+
+                <!-- Abgleich-Stand laut Änderungsprotokoll -->
+                <div class="p-3.5 rounded-xl bg-tactical-900 border border-white/10 space-y-2.5 text-xs">
+                  <div class="flex items-center justify-between gap-3">
+                    <span class="text-slate-400">Datensätze gesamt (inkl. Stammdaten)</span>
+                    <span id="dbLocalRecords" class="font-semibold text-slate-100">–</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-3">
+                    <span class="text-slate-400">Noch nicht mit der Cloud abgeglichen</span>
+                    <span id="dbLocalPending" class="shrink-0 whitespace-nowrap font-semibold text-slate-300">–</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-3">
+                    <span class="text-slate-400">Letzter Cloud-Abgleich</span>
+                    <span id="dbLocalLastSync" class="font-semibold text-slate-300 text-right">–</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Cloud: Vergleich mit dem Stand im eigenen Firebase-Projekt -->
+            <section id="backupDbCloud" class="rounded-xl bg-tactical-950 border border-white/10 p-3 space-y-3">
+              <h3>
+                <button type="button" class="master-toggle w-full flex items-center gap-2 py-0.5 text-left text-sm font-bold text-slate-100 hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupDbCloudBody">
+                  <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  <span class="min-w-0 flex-1 truncate">Cloud (Firebase)</span>
+                  <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                </button>
+              </h3>
+              <div id="backupDbCloudBody" class="master-body hidden space-y-3">
+                <p id="dbCloudHint" class="text-[11px] text-slate-400">Zeigt, welche Daten in der Cloud liegen und wo sich die Stände unterscheiden. Gelesen werden nur die unverschlüsselten Zeitstempel.</p>
+                <p id="dbCloudNotReady" class="hidden text-xs text-amber-300">Der Cloud-Abgleich ist noch nicht eingerichtet (Abschnitt „Cloud-Abgleich“).</p>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="btnCloudCompare" type="button" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white transition active:scale-95">Cloud-Stand prüfen</button>
+                </div>
+                <p id="dbCloudSummary" class="hidden text-xs font-semibold"></p>
+                <div id="dbCloudTableWrap" class="hidden overflow-x-auto rounded-xl border border-white/10">
+                  <table class="w-full text-xs">
+                    <thead class="bg-tactical-900 text-slate-400">
+                      <tr>
+                        <th scope="col" class="px-2.5 py-2 text-left font-semibold">Art</th>
+                        <th scope="col" class="px-2 py-2 text-right font-semibold">Lokal</th>
+                        <th scope="col" class="px-2 py-2 text-right font-semibold">Cloud</th>
+                        <th scope="col" class="px-2 py-2 text-right font-semibold" title="Hier neuer oder nur hier – wird hochgeladen">↑ Hoch</th>
+                        <th scope="col" class="px-2.5 py-2 text-right font-semibold" title="In der Cloud neuer oder nur dort – wird heruntergeladen">↓ Herunter</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dbCloudRows" class="divide-y divide-white/5 text-slate-200"></tbody>
+                  </table>
+                </div>
+                <p id="dbCloudChecked" class="hidden text-[11px] text-slate-500"></p>
+                <p id="dbCloudError" class="hidden text-[11px] text-red-300 break-words" role="alert"></p>
+              </div>
+            </section>
           </div>
         </section>
 
-        <!-- Papierkorb: gelöschte Einträge 30 Tage wiederherstellbar -->
-        <section id="backupTrash" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
+        <!-- Bereinigung: Papierkorb und Tagebuch leeren -->
+        <section id="backupCleanup" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
           <h2>
-            <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupTrashBody">
+            <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupCleanupBody">
               <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-              <span class="min-w-0 flex-1 truncate">Papierkorb</span>
+              <span class="min-w-0 flex-1 truncate">Bereinigung</span>
               <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
             </button>
           </h2>
-          <div id="backupTrashBody" class="master-body hidden space-y-2.5">
-            <p class="text-[11px] text-slate-400">Gelöschte Einträge bleiben <span id="trashDays">30</span> Tage hier und lassen sich wiederherstellen; danach werden sie endgültig entfernt.</p>
-            <div id="trashList" class="space-y-2"></div>
-            <p id="trashEmpty" class="text-xs text-slate-400">Der Papierkorb ist leer.</p>
-            <div class="flex justify-end">
-              <button id="btnEmptyTrash" type="button" class="px-3 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs font-semibold text-red-300 transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">Papierkorb leeren</button>
+          <div id="backupCleanupBody" class="master-body hidden space-y-4">
+            <!-- Papierkorb: gelöschte Einträge 30 Tage wiederherstellbar -->
+            <div id="backupTrash" class="space-y-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Papierkorb</h3>
+              <p class="text-[11px] text-slate-400">Gelöschte Einträge bleiben <span id="trashDays">30</span> Tage hier und lassen sich wiederherstellen; danach werden sie endgültig entfernt.</p>
+              <div id="trashList" class="space-y-2"></div>
+              <p id="trashEmpty" class="text-xs text-slate-400">Der Papierkorb ist leer.</p>
+              <div class="flex justify-end">
+                <button id="btnEmptyTrash" type="button" class="px-3 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs font-semibold text-red-300 transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none">Papierkorb leeren</button>
+              </div>
             </div>
-          </div>
-        </section>
 
-        <!-- Zurücksetzen -->
-        <section id="backupReset" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
-          <h2>
-            <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupResetBody">
-              <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-              <span class="min-w-0 flex-1 truncate">Tagebuch leeren</span>
-              <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-            </button>
-          </h2>
-          <div id="backupResetBody" class="master-body hidden space-y-2">
-            <p class="text-[11px] text-slate-400">Verschiebt alle Einträge in den Papierkorb (30 Tage wiederherstellbar). Stammdaten bleiben erhalten.</p>
-            <div class="flex justify-end">
-  <button id="btnWipeDatabase" type="button" class="px-3 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs font-semibold text-red-300 transition active:scale-95">Gesamtes Tagebuch leeren</button>
+            <!-- Tagebuch leeren -->
+            <div id="backupReset" class="space-y-2 pt-4 border-t border-white/10">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Tagebuch leeren</h3>
+              <p class="text-[11px] text-slate-400">Verschiebt alle Einträge in den Papierkorb (30 Tage wiederherstellbar). Stammdaten bleiben erhalten.</p>
+              <div class="flex justify-end">
+                <button id="btnWipeDatabase" type="button" class="px-3 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs font-semibold text-red-300 transition active:scale-95">Gesamtes Tagebuch leeren</button>
+              </div>
             </div>
           </div>
         </section>

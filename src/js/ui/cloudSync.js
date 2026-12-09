@@ -1,0 +1,357 @@
+// Cloud-Abgleich: manueller Abgleich („Jetzt abgleichen“) und Datenbank-Übersicht (Lokal / Cloud) in den Einstellungen.
+// Logik: core/cloudSync.js; Firebase: cloud/firebase.js. Siehe docs/Firebase-Sync-Konzept.md, Abschnitt 7.
+import { MAX_ENC_LENGTH } from '../core/cloudRules.js';
+import { describeCloudError, isKnownCloudError } from '../core/cloudSetup.js';
+import {
+  buildLocalRecordIndex, CLOUD_SYNC_META_KEY, compareSyncState, describeSyncPlan, describeSyncResult, summarizeLocalJournal,
+  SYNC_KIND_LABELS, SYNC_KINDS, SYNC_SCHEMA_VERSION
+} from '../core/cloudSync.js';
+import { CryptoError, decryptJson, encryptJson } from '../core/crypto.js';
+import { sanitizeAmmoList } from '../core/ammo.js';
+import { sanitizeAuthorityLog } from '../core/authority.js';
+import { dbApplyRemoteChanges, dbGetMeta, dbMarkSynced, dbReadSyncState, dbSetMeta } from '../core/db.js';
+import { formatDateTime } from '../core/format.js';
+import { JOURNAL_META_KEY, sanitizeJournal } from '../core/journal.js';
+import { DEFAULT_SCORING_PROFILES, sanitizeScoringProfileList, sanitizeWeaponList } from '../core/masterdata.js';
+import { sanitizeClubList, sanitizeShooter } from '../core/people.js';
+import { sanitizeRangeList } from '../core/ranges.js';
+import { sanitizeTrash, TRASH_META_KEY } from '../core/trash.js';
+import { listRecords, putRecord } from '../cloud/firebase.js';
+import { store } from '../store.js';
+import { refreshAfterMasterImport } from './backup.js';
+import { getCloudContext, waitForCloud } from './cloud.js';
+import { setSectionSummary } from './collapsible.js';
+import { openConfirm, showToast } from './dialogs.js';
+import { byId } from './dom.js';
+
+const UPLOAD_PARALLEL = 8;
+
+const sync = {
+  busy: false,
+  last: null,       // { projectId, uid, at, uploaded, downloaded } letzter Abgleich (Meta cloudSync)
+  result: '',       // Ergebnis des letzten Abgleichs in dieser Sitzung
+  resultTone: '',   // '' | 'ok' | 'warn' | 'error'
+  compare: null,    // { at, cmp } letzter Vergleich lokal ↔ Cloud
+  compareBusy: false,
+  compareError: ''
+};
+
+export async function initCloudSync() {
+  sync.last = await dbGetMeta(CLOUD_SYNC_META_KEY, null);
+}
+
+// Nach Abmelden/Projekt entfernen: Vergleich verwerfen
+export function resetCloudCompare() {
+  sync.compare = null;
+  sync.compareError = '';
+  sync.result = '';
+}
+
+// Letzter Abgleich gehört zum aktuellen Projekt/Benutzer?
+function lastSyncForContext(ctx) {
+  const last = sync.last;
+  return last && ctx.config && ctx.user && last.projectId === ctx.config.projectId && last.uid === ctx.user.uid ? last : null;
+}
+
+const isReady = (ctx) => ctx.step === 'ready' && ctx.user && ctx.localKey && ctx.localKey.key;
+
+/* ---------- Anzeige: Cloud-Abgleich ---------- */
+
+export function renderCloudSyncPanel(cloudBusy = false) {
+  const btn = byId('btnCloudSync');
+  if (!btn) return;
+  const ctx = getCloudContext();
+  btn.disabled = cloudBusy || sync.busy || !isReady(ctx);
+  btn.querySelector('span').textContent = sync.busy ? 'Gleiche ab …' : 'Jetzt abgleichen';
+  const last = lastSyncForContext(ctx);
+  byId('cloudSyncInfo').textContent = last ? `Zuletzt abgeglichen: ${formatDateTime(last.at)}` : 'Noch nicht abgeglichen';
+  const result = byId('cloudSyncResult');
+  result.textContent = sync.result;
+  result.classList.toggle('hidden', !sync.result);
+  result.classList.toggle('text-emerald-300', sync.resultTone === 'ok');
+  result.classList.toggle('text-amber-300', sync.resultTone === 'warn');
+  result.classList.toggle('text-red-300', sync.resultTone === 'error');
+}
+
+/* ---------- Anzeige: Datenbanken (Lokal / Cloud) ---------- */
+
+export function renderDbSections() {
+  if (!byId('backupDbLocal')) return;
+  renderDbLocal();
+  renderDbCloud();
+}
+
+async function renderDbLocal() {
+  const ctx = getCloudContext();
+  const last = lastSyncForContext(ctx);
+  byId('dbLocalLastSync').textContent = last ? formatDateTime(last.at) : (ctx.config ? 'Noch nie' : 'Cloud nicht eingerichtet');
+  const { records, pending } = summarizeLocalJournal(await dbGetMeta(JOURNAL_META_KEY, null));
+  byId('dbLocalRecords').textContent = String(records);
+  const pendingEl = byId('dbLocalPending');
+  pendingEl.textContent = pending ? `${pending} ${pending === 1 ? 'Änderung' : 'Änderungen'}` : 'Keine';
+  pendingEl.className = `shrink-0 whitespace-nowrap font-semibold ${pending && ctx.config ? 'text-amber-300' : 'text-slate-300'}`;
+  setSectionSummary('backupDbLocal', `${records} Datensätze`);
+}
+
+function cell(text, className = '') {
+  const td = document.createElement('td');
+  td.className = `px-2 py-1.5 text-right tabular-nums ${className}`;
+  td.textContent = text;
+  return td;
+}
+
+function compareRow(label, s, bold = false) {
+  const tr = document.createElement('tr');
+  if (bold) tr.className = 'bg-tactical-900 font-semibold';
+  const th = document.createElement('th');
+  th.scope = 'row';
+  th.className = 'px-2.5 py-1.5 text-left font-semibold text-slate-300';
+  th.textContent = label;
+  tr.append(
+    th,
+    cell(String(s.local)),
+    cell(String(s.cloud), s.cloud < s.local ? 'text-amber-300' : ''),
+    cell(s.upload ? String(s.upload) : '–', s.upload ? 'text-amber-300' : 'text-slate-500'),
+    cell(s.download ? String(s.download) : '–', s.download ? 'text-sky-300' : 'text-slate-500')
+  );
+  tr.lastChild.classList.add('pr-2.5');
+  return tr;
+}
+
+// Ergebnis eines Vergleichs als Satz
+function describeCompare(cmp) {
+  const up = cmp.upload.length;
+  const down = cmp.download.length;
+  if (!up && !down) {
+    return cmp.totals.local
+      ? { text: 'Alle Daten dieses Geräts liegen aktuell in der Cloud.', tone: 'ok' }
+      : { text: 'Weder hier noch in der Cloud sind Daten vorhanden.', tone: '' };
+  }
+  const parts = [];
+  if (up) parts.push(`${up} ${up === 1 ? 'Datensatz ist' : 'Datensätze sind'} hier neuer oder fehlen in der Cloud`);
+  if (down) parts.push(`${down} ${down === 1 ? 'Datensatz ist' : 'Datensätze sind'} in der Cloud neuer oder fehlen hier`);
+  return { text: `${parts.join('; ')}. „Jetzt abgleichen“ (Cloud-Abgleich) bringt beide auf den gleichen Stand.`, tone: 'warn' };
+}
+
+function renderDbCloud() {
+  const ctx = getCloudContext();
+  const ready = isReady(ctx);
+  byId('dbCloudNotReady').classList.toggle('hidden', ready);
+  byId('btnCloudCompare').disabled = !ready || sync.compareBusy || sync.busy;
+  byId('btnCloudCompare').textContent = sync.compareBusy ? 'Prüfe …' : 'Cloud-Stand prüfen';
+
+  const compare = ready ? sync.compare : null;
+  byId('dbCloudTableWrap').classList.toggle('hidden', !compare);
+  byId('dbCloudSummary').classList.toggle('hidden', !compare);
+  byId('dbCloudChecked').classList.toggle('hidden', !compare);
+  if (compare) {
+    const { cmp } = compare;
+    const rows = SYNC_KINDS.filter(kind => cmp.byKind[kind]).map(kind => compareRow(SYNC_KIND_LABELS[kind], cmp.byKind[kind]));
+    Object.keys(cmp.byKind).filter(kind => !SYNC_KINDS.includes(kind)).forEach(kind => rows.push(compareRow(kind, cmp.byKind[kind])));
+    rows.push(compareRow('Gesamt', cmp.totals, true));
+    byId('dbCloudRows').replaceChildren(...rows);
+    const summary = describeCompare(cmp);
+    const el = byId('dbCloudSummary');
+    el.textContent = summary.text;
+    el.className = `text-xs font-semibold ${summary.tone === 'ok' ? 'text-emerald-300' : summary.tone === 'warn' ? 'text-amber-300' : 'text-slate-300'}`;
+    byId('dbCloudChecked').textContent = `Geprüft: ${formatDateTime(compare.at)} · Projekt ${ctx.config.projectId}${cmp.newerApp ? ` · ${cmp.newerApp} Datensätze aus einer neueren App-Version` : ''}`;
+  }
+  byId('dbCloudError').textContent = sync.compareError;
+  byId('dbCloudError').classList.toggle('hidden', !sync.compareError);
+
+  let summaryText = 'Nicht eingerichtet';
+  let tone = '';
+  if (ready && compare) {
+    const diff = compare.cmp.upload.length + compare.cmp.download.length;
+    summaryText = diff ? `${diff} Unterschiede` : 'Gleicher Stand';
+    tone = diff ? 'warn' : 'ok';
+  } else if (ready) {
+    summaryText = 'Nicht geprüft';
+  }
+  setSectionSummary('backupDbCloud', summaryText, tone);
+}
+
+/* ---------- Aktionen ---------- */
+
+function logUnexpected(err) {
+  if (!(err && err.userMessage) && !isKnownCloudError(err)) console.error('Cloud-Abgleich:', err);
+}
+
+// Lokalen Stand und Cloud lesen und vergleichen
+async function loadComparison(ctx) {
+  await waitForCloud();
+  const state = await dbReadSyncState();
+  const remote = await listRecords(ctx.user.uid);
+  return { state, remote, cmp: compareSyncState(state.journal, remote) };
+}
+
+export async function checkCloudState() {
+  const ctx = getCloudContext();
+  if (!isReady(ctx) || sync.compareBusy || sync.busy) return;
+  sync.compareBusy = true;
+  sync.compareError = '';
+  renderDbCloud();
+  try {
+    const { cmp } = await loadComparison(ctx);
+    sync.compare = { at: new Date().toISOString(), cmp };
+  } catch (err) {
+    logUnexpected(err);
+    sync.compareError = describeCloudError(err);
+  } finally {
+    sync.compareBusy = false;
+    renderDbSections();
+  }
+}
+
+const isFatalUploadError = (err) => /^(?:firestore\/)?(unavailable|deadline-exceeded|resource-exhausted|unauthenticated|not-connected)$/.test(String((err && err.code) || ''));
+
+// Cloud-Stände entschlüsseln und einspielen
+async function downloadAll(cmp, key) {
+  const items = [];
+  let failed = 0;
+  for (const r of cmp.download) {
+    if (r.deletedAt) {
+      items.push({ kind: r.kind, id: r.id, updatedAt: r.updatedAt, deletedAt: r.deletedAt, record: null });
+      continue;
+    }
+    try {
+      const record = await decryptJson(key, r.enc, `${r.kind}:${r.id}`);
+      items.push({ kind: r.kind, id: r.id, updatedAt: r.updatedAt, deletedAt: null, record });
+    } catch {
+      failed += 1;
+    }
+  }
+  // Nichts lesbar → falscher Schlüssel (z. B. Sync-Passwort auf einem anderen Gerät neu festgelegt)
+  if (failed && !items.some(i => i.record)) throw new CryptoError('decrypt-failed', 'Cloud-Daten nicht entschlüsselbar');
+  const plan = items.length ? await dbApplyRemoteChanges(items) : { applied: 0, trashed: 0, skipped: [] };
+  return { applied: plan.applied, trashed: plan.trashed, skipped: plan.skipped.length, failed };
+}
+
+// Lokale Änderungen verschlüsseln und hochladen; erfolgreiche im Journal als abgeglichen markieren
+async function uploadAll(cmp, state, uid, key) {
+  const index = buildLocalRecordIndex(state);
+  const deviceId = sanitizeJournal(state.journal).deviceId;
+  const done = [...cmp.markOnly];
+  let uploaded = 0;
+  let failed = 0;
+  const uploadOne = async (item) => {
+    const aad = `${item.kind}:${item.id}`;
+    const record = item.deletedAt ? null : index.get(aad);
+    if (!item.deletedAt && !record) return; // inzwischen gelöscht: nächster Abgleich
+    const enc = record ? await encryptJson(key, record, aad) : '';
+    if (enc.length >= MAX_ENC_LENGTH) { failed += 1; return; }
+    try {
+      await putRecord(uid, {
+        kind: item.kind, id: item.id, updatedAt: item.updatedAt, deletedAt: item.deletedAt,
+        schemaVersion: SYNC_SCHEMA_VERSION, deviceId, enc
+      });
+      done.push({ kind: item.kind, id: item.id, rev: item.rev });
+      uploaded += 1;
+    } catch (err) {
+      if (isFatalUploadError(err)) throw err;
+      // z. B. permission-denied: inzwischen neuerer Stand in der Cloud (nächster Abgleich holt ihn)
+      console.warn(`Hochladen von ${aad} fehlgeschlagen:`, err);
+      failed += 1;
+    }
+  };
+  try {
+    for (let i = 0; i < cmp.upload.length; i += UPLOAD_PARALLEL) {
+      await Promise.all(cmp.upload.slice(i, i + UPLOAD_PARALLEL).map(uploadOne));
+    }
+  } finally {
+    await dbMarkSynced(done); // auch bei Abbruch: Erfolgreiches nicht erneut hochladen
+  }
+  return { uploaded, failed };
+}
+
+// Store und Ansichten nach eingespielten Cloud-Ständen neu laden
+async function reloadFromDb() {
+  store.customWeapons = sanitizeWeaponList(await dbGetMeta('customWeapons', []));
+  store.customAmmo = sanitizeAmmoList(await dbGetMeta('customAmmo', []));
+  store.customRanges = sanitizeRangeList(await dbGetMeta('customRanges', []));
+  store.shooter = sanitizeShooter(await dbGetMeta('shooterProfile', null));
+  store.clubs = sanitizeClubList(await dbGetMeta('clubs', []));
+  store.authorityLog = sanitizeAuthorityLog(await dbGetMeta('authorityLog', []));
+  store.scoringProfiles = sanitizeScoringProfileList((await dbGetMeta('scoringProfiles', null)) || DEFAULT_SCORING_PROFILES);
+  store.trash = sanitizeTrash(await dbGetMeta(TRASH_META_KEY, []));
+  await refreshAfterMasterImport();
+}
+
+async function executeSync(ctx, prepared = null) {
+  const uid = ctx.user.uid;
+  const key = ctx.localKey.key;
+  const { state, cmp } = prepared || await loadComparison(ctx);
+  const down = await downloadAll(cmp, key);
+  const up = await uploadAll(cmp, state, uid, key);
+  if (down.applied) await reloadFromDb();
+
+  const at = new Date().toISOString();
+  sync.last = { projectId: ctx.config.projectId, uid, at, uploaded: up.uploaded, downloaded: down.applied };
+  await dbSetMeta(CLOUD_SYNC_META_KEY, sync.last);
+
+  const failed = down.failed + up.failed;
+  sync.result = describeSyncResult({
+    uploaded: up.uploaded, downloaded: down.applied, trashed: down.trashed, skipped: down.skipped, failed, newerApp: cmp.newerApp
+  });
+  sync.resultTone = failed || down.skipped || cmp.newerApp ? 'warn' : 'ok';
+  showToast(`Abgleich: ${sync.result}`);
+
+  // Vergleich nach dem Abgleich auffrischen
+  try {
+    const after = await loadComparison(ctx);
+    sync.compare = { at: new Date().toISOString(), cmp: after.cmp };
+  } catch {
+    sync.compare = null;
+  }
+}
+
+async function runSyncTask(task) {
+  if (sync.busy) return;
+  sync.busy = true;
+  sync.result = '';
+  renderCloudSyncPanel();
+  renderDbCloud();
+  try {
+    await task();
+  } catch (err) {
+    logUnexpected(err);
+    sync.result = (err && err.userMessage) || describeCloudError(err);
+    sync.resultTone = 'error';
+  } finally {
+    sync.busy = false;
+    renderCloudSyncPanel();
+    renderDbSections();
+  }
+}
+
+/**
+ * „Jetzt abgleichen“. Erster Abgleich dieses Geräts mit Daten auf beiden Seiten: vorher Rückfrage mit Vorschau.
+ */
+export function startCloudSync() {
+  const ctx = getCloudContext();
+  if (!isReady(ctx) || sync.busy) return;
+  return runSyncTask(async () => {
+    const prepared = await loadComparison(ctx);
+    const { cmp } = prepared;
+    const first = !lastSyncForContext(ctx);
+    if (first && cmp.upload.length && cmp.download.length) {
+      openConfirm(
+        'Erster Abgleich dieses Geräts',
+        `Hier und in der Cloud liegen bereits Daten: ${describeSyncPlan(cmp)}. Bei gleichen Datensätzen gewinnt jeweils der neuere Stand; in der Cloud gelöschte Einträge kommen hier in den Papierkorb. Tipp: vorher ein JSON-Backup sichern.`,
+        () => runSyncTask(() => {
+          const now = getCloudContext();
+          if (!isReady(now)) throw Object.assign(new Error('nicht bereit'), { userMessage: 'Cloud-Abgleich ist nicht mehr eingerichtet.' });
+          return executeSync(now);
+        }),
+        { okLabel: 'Abgleichen' }
+      );
+      return;
+    }
+    await executeSync(ctx, prepared);
+  });
+}
+
+export function bindCloudSyncEvents() {
+  byId('btnCloudSync').addEventListener('click', startCloudSync);
+  byId('btnCloudCompare').addEventListener('click', checkCloudState);
+}

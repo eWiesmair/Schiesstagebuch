@@ -13,7 +13,7 @@ Android: *Chrome-Menü → App installieren*. Danach startet sie vom Home-Bildsc
 Oder als einzelne Datei: <https://ewiesmair.github.io/Schiesstagebuch/Schiesstagebuch.html> öffnen und im Browser
 speichern (*Seite speichern unter*). Die gespeicherte Datei läuft ohne Installation, Server und **Internetverbindung**,
 z. B. direkt vom Handy-Speicher. Für die installierte App ist sie **nicht** nötig.
-Alle Daten bleiben lokal im Browser (IndexedDB). Über **Backup → JSON-Backup** lassen sie sich
+Alle Daten bleiben lokal im Browser (IndexedDB). Über **Einstellungen → JSON-Backup** lassen sie sich
 sichern und auf ein anderes Gerät übertragen.
 
 **Achtung:** GitHub-Seite und lokale Datei haben **getrennte** Datenbanken (ebenso jeder Browser).
@@ -84,13 +84,17 @@ führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte).
 - **Backup** – JSON-Backup (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau,
   **Stammdaten teilen** (nur Schießstände, Munition, Wertungsmodi, Vereine – ohne Trainings, Waffen und persönliche
   Daten; einer pflegt, die anderen importieren: neue Datensätze kommen dazu, gleichnamige werden aktualisiert),
-  Backup-Erinnerung, Speicherort-/Schutzanzeige, **Papierkorb** (gelöschte Einträge und
+  Backup-Erinnerung, Speicherort-/Schutzanzeige, **Bereinigung** mit Papierkorb (gelöschte Einträge und
   „Tagebuch leeren“ – 30 Tage wiederherstellbar, einzeln endgültig löschen oder Papierkorb leeren). Alle Bereiche
   auf- und zuklappbar (Standard: zu, Kopf zeigt Kurzinfo)
-- **Cloud-Abgleich (in Arbeit)** – Backup → „Cloud-Abgleich (Firebase)“: **eigenes, kostenloses Firebase-Projekt**
+- **Cloud-Abgleich (in Arbeit)** – Einstellungen → „Cloud-Abgleich (Firebase)“: **eigenes, kostenloses Firebase-Projekt**
   verbinden, anmelden, Sicherheitsregeln prüfen, Sync-Passwort festlegen (Ende-zu-Ende-verschlüsselt; nur
-  Webseite/installierte App). Der Abgleich der Einträge folgt; ein internes Änderungsprotokoll merkt sich dafür
-  schon jede Änderung ([Konzept](docs/Firebase-Sync-Konzept.md), [Einrichtung](docs/Firebase-Einrichtung.md))
+  Webseite/installierte App). **„Jetzt abgleichen“** lädt Änderungen hoch und holt neuere Stände (neuester gewinnt,
+  anderswo Gelöschtes → Papierkorb); automatischer Abgleich folgt
+  ([Konzept](docs/Firebase-Sync-Konzept.md), [Einrichtung](docs/Firebase-Einrichtung.md))
+- **Datenbanken** – Einstellungen → „Datenbanken“: **Lokal** (Umfang, Speicherort, Schutz, nicht abgeglichene
+  Änderungen, letzter Abgleich) und **Cloud** („Cloud-Stand prüfen“: je Datenart Anzahl lokal/Cloud und was
+  hoch- bzw. heruntergeladen würde)
 
 ## Offline & Abhängigkeiten
 

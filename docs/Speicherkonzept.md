@@ -45,7 +45,7 @@ Jede Kombination hat ihre **eigene, getrennte Datenbank**:
 **Empfehlung:** Eine **Hauptadresse** festlegen – die GitHub-Seite – und auf dem Handy über
 „Zum Home-Bildschirm“ als App installieren. Die lokale Datei nur als Notfall-/Offline-Kopie verwenden.
 
-> Geplante Hilfe in der App: Im Bereich „Backup“ anzeigen, **wo** die aktuelle Datenbank liegt
+> Geplante Hilfe in der App: Im Bereich „Einstellungen“ anzeigen, **wo** die aktuelle Datenbank liegt
 > („GitHub-Seite“ / „lokale Datei“ + Browser), damit man die Trennung erkennt.
 
 ---
@@ -74,12 +74,12 @@ Jede Kombination hat ihre **eigene, getrennte Datenbank**:
 
 ### Ebene 1 – Primärspeicher absichern
 - Beim Start `navigator.storage.persist()` anfordern → Browser löscht nicht mehr von selbst.
-- Status in „Backup“ anzeigen: **Geschützt** (grün) / **Nicht geschützt** (gelb + Hinweis „Zum Home-Bildschirm hinzufügen“).
+- Status in „Einstellungen → Datenbanken → Lokal“ anzeigen: **Geschützt** (grün) / **Nicht geschützt** (gelb + Hinweis „Zum Home-Bildschirm hinzufügen“).
 - Belegten Speicher anzeigen (`navigator.storage.estimate()`).
 - Verständliche Fehlermeldung, wenn Speichern scheitert (privater Modus, Speicher voll) – mit Angebot, sofort ein Backup zu sichern.
 
 ### Ebene 2 – Interne Schnappschüsse & Papierkorb
-- **Papierkorb** ✅: Löschen und „Tagebuch leeren“ verschieben Einträge in den Papierkorb (Backup → Papierkorb); 30 Tage wiederherstellbar, danach endgültig entfernt. (Noch offen: „Rückgängig“ direkt im Hinweis nach dem Löschen.)
+- **Papierkorb** ✅: Löschen und „Tagebuch leeren“ verschieben Einträge in den Papierkorb (Einstellungen → Bereinigung → Papierkorb); 30 Tage wiederherstellbar, danach endgültig entfernt. (Noch offen: „Rückgängig“ direkt im Hinweis nach dem Löschen.)
 - **Automatischer Schnappschuss** vor riskanten Aktionen (Import, „Alles löschen“): kompletter Stand wird intern abgelegt (die letzten 3 bleiben), Wiederherstellen mit einem Tipp.
 - Schützt vor **Fehlbedienung**, nicht vor dem Löschen durch den Browser → dafür Ebene 3.
 
@@ -94,7 +94,7 @@ Die Idee, beim Speichern automatisch zu exportieren, ist richtig – die beste U
 | **C) Bei jedem Speichern JSON herunterladen** | alle | ⚠️ nur als bewusst gewählte Option: füllt den Download-Ordner, auf iOS erscheint jedes Mal ein Dialog. |
 | **D) Erinnerung** | alle | ✅ zusätzlich: Hinweis, wenn das letzte Backup > 14 Tage alt ist oder ≥ 5 neue Einträge ungesichert sind. |
 
-**Einstellung „Nach dem Speichern“** (in „Backup“):
+**Einstellung „Nach dem Speichern“** (in „Einstellungen“):
 
 - `Nichts tun`
 - `Backup anbieten` *(Standard am Handy)* – Variante B
@@ -111,7 +111,7 @@ z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 - **Prüfung der Daten:** Datum, Zahlen, Texte und Symbole werden validiert (schützt auch vor manipulierten Dateien).
 - Damit funktioniert der Weg *Handy → Backup teilen → PC → Import* ohne Datenverlust in beide Richtungen.
 
-**Stammdaten teilen** (Backup → „Stammdaten teilen“): eigene Datei (`kind: "stammdaten"`,
+**Stammdaten teilen** (Einstellungen → „Stammdaten teilen“): eigene Datei (`kind: "stammdaten"`,
 `SchiessTagebuch_Stammdaten_<Datum>.json`) nur mit den gewählten Listen (Schießstände, Munition, Wertungsmodi,
 Vereine ohne Mitglieds-/Lizenznummer) – keine Trainings, Waffen, Schützendaten oder Behördenkontakte. Hier gilt
 die Datei als maßgeblich: gleiche ID, sonst gleicher Name → Felder aus der Datei, eigene ID und eigene
@@ -140,7 +140,7 @@ Aufwand und hebt „alles bleibt lokal“ auf – sinnvoll erst, wenn Ebene 1–
 ## 6. Entscheidungen
 
 1. **Hauptadressen:** Android → lokale Datei, iPhone → GitHub-Seite als installierte App (siehe 7).
-2. **Nach dem Speichern:** Backup **und** Grafik anbieten (Standard: an, abschaltbar unter „Backup“).
+2. **Nach dem Speichern:** Backup **und** Grafik anbieten (Standard: an, abschaltbar unter „Einstellungen“).
 3. **Beispieldaten:** komplett entfernt – jeder beginnt mit einem leeren Tagebuch.
 
 ---

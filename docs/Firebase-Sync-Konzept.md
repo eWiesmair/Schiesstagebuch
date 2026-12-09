@@ -1,6 +1,6 @@
 # Konzept: Geräte-Abgleich über das eigene Firebase-Projekt (Offline-first, verschlüsselt)
 
-Stand: 2026-12-09 – Vorarbeiten umgesetzt (Abschnitt 11), Abgleich selbst noch nicht.
+Stand: 2026-12-09 – Einrichtung und manueller Abgleich („Jetzt abgleichen“) umgesetzt (Abschnitt 11); automatische Auslöser offen.
 Ersetzt [SQL-Sync-Konzept.md](SQL-Sync-Konzept.md) als Hauptweg. Einrichtung für Nutzer: [Firebase-Einrichtung.md](Firebase-Einrichtung.md).
 
 ## 1. Entscheidungen (Nutzer, 2026-12-09)
@@ -133,13 +133,21 @@ jemand die (nicht geheime) Konfiguration kennt und sich selbst ein Konto anlegen
 
 ## 9. Oberfläche
 
-- **Backup → Abschnitt „Cloud-Abgleich (Firebase)“** (`ui/cloud.js`; Schritte 1–4 ✅), geführt in Schritten:
+- **Einstellungen → Abschnitt „Cloud-Abgleich (Firebase)“** (`ui/cloud.js`; Schritte 1–4 ✅), geführt in Schritten:
   1. Konfiguration einfügen (Schnipsel aus der Konsole oder Geräte-Code vom ersten Gerät) – sofortige Prüfung.
   2. Anmelden (E-Mail + Anmelde-Passwort).
   3. Regeln: anzeigen + kopieren + „Prüfen“ (bis sie wirken).
   4. Sync-Passwort festlegen (erstes Gerät) bzw. eingeben (weitere Geräte); Warnung „nicht wiederherstellbar“.
-  5. Erstabgleich mit Vorschau.
-- Danach: Projekt, Konto, zuletzt abgeglichen, ausstehende Änderungen, „Jetzt abgleichen“,
+  5. Erstabgleich mit Vorschau (✅ als Rückfrage, wenn hier und in der Cloud Daten liegen).
+- **„Jetzt abgleichen“ ✅** (`ui/cloudSync.js`, Logik `core/cloudSync.js`): alle Cloud-Dokumente lesen →
+  `compareSyncState` (Journal vs. Cloud, neuerer Stand gewinnt) → Cloud-Stände entschlüsseln und mit
+  `planRemoteApply` in **einer** IndexedDB-Transaktion einspielen (`dbApplyRemoteChanges`) → lokale Änderungen
+  verschlüsselt hochladen (`putRecord`) → `dbMarkSynced`. Stammdaten mit gleichem Namen, aber anderer ID werden
+  vorerst **nicht** übernommen (Meldung „bitte einen umbenennen“) statt zusammengeführt.
+- **Einstellungen → „Datenbanken“** ✅: Unterbereiche **Lokal** (Umfang, Speicherort, Schutz, nicht abgeglichene
+  Änderungen, letzter Abgleich) und **Cloud** („Cloud-Stand prüfen“: Tabelle je Datenart lokal/Cloud/↑/↓; liest nur
+  die unverschlüsselten Zeitstempel).
+- Danach (offen): ausstehende Änderungen im Abschnitt,
   **„Weiteres Gerät verbinden“** (Link/QR-Code mit der Konfiguration, `encodeConfigToken` ✅), „Sync-Passwort ändern“,
   „Abmelden“, „Cloud-Daten löschen“.
 - **Status-Symbol** oben: ✓ abgeglichen · ↑3 ausstehend · ⏸ offline (normal) · ⚠ Handlung nötig.
@@ -165,7 +173,7 @@ jemand die (nicht geheime) Konfiguration kennt und sich selbst ein Konto anlegen
 | 1 | Änderungsprotokoll (Journal) mit Grabsteinen, Geräte-ID; Papierkorb (PR #71) | ✅ |
 | Vorarbeit | `core/crypto.js` (Schlüsselbund, Ver-/Entschlüsseln, Passwort ändern), `core/firebaseConfig.js` (Schnipsel lesen, prüfen, Geräte-Code), Journal: Abgleich-Status (`listPendingChanges`, `markSynced`, `applyRemoteEntry`); Einrichtungsanleitung | ✅ (PR #72) |
 | A | Firebase einbinden (npm, Build), Anmeldung, Schlüsselbund in Firestore, Regeln als Datei + Emulator-Tests in der CI, Abschnitt „Cloud-Abgleich“ Schritte 1–4 (inkl. Abmelden, Projekt entfernen, zweites Gerät per Sync-Passwort) | ✅ (dieser Stand) |
-| B | Abgleich: `core/cloudSync.js` (reine Logik: Hochladen, Einspielen, Konflikte, Namensgleichheit, Löschung → Papierkorb), `ui/cloudSync.js`, Auslöser, Status-Symbol, Erstabgleich mit Vorschau; E2E gegen den Emulator | offen |
+| B | Abgleich: `core/cloudSync.js` (reine Logik: Hochladen, Einspielen, Konflikte, Löschung → Papierkorb), `ui/cloudSync.js`, manuell „Jetzt abgleichen“, Erstabgleich mit Rückfrage, Datenbank-Vergleich; E2E gegen den Emulator | ✅ manuell; offen: automatische Auslöser, Status-Symbol, Lesezeiger `serverTime` (liest derzeit alle Dokumente), Namensgleichheit zusammenführen |
 | C | Weiteres Gerät (Link/QR), Sync-Passwort ändern, Abmelden, Cloud-Daten löschen, Kontowechsel-Schutz, README | offen |
 | D (optional) | Live-Abgleich (volles SDK) | offen |
 

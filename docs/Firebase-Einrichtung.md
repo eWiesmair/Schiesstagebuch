@@ -34,7 +34,7 @@ Du brauchst: ein Google-Konto und die App über die GitHub-Seite
    (Später wieder zu finden unter Projekteinstellungen → Allgemein → Meine Apps.)
 
 ## 5. In der App verbinden
-1. Schießtagebuch (Webseite oder installierte App) → **Backup → Cloud-Abgleich (Firebase)** →
+1. Schießtagebuch (Webseite oder installierte App) → **Einstellungen → Cloud-Abgleich (Firebase)** →
    Konfiguration einfügen → **Übernehmen**.
 2. Mit E-Mail und **Anmelde-Passwort** aus Schritt 2 anmelden.
 
@@ -45,7 +45,7 @@ Du brauchst: ein Google-Konto und die App über die GitHub-Seite
    Regeln (z. B. „Testmodus“) und meldet sie.
 
 ## 7. Sync-Passwort festlegen
-- Zweimal eingeben → **Festlegen**. Danach zeigt der Abschnitt „Eingerichtet“.
+- Zweimal eingeben → **Festlegen**. Danach zeigt der Abschnitt „Eingerichtet“ und den Knopf **Jetzt abgleichen**.
 - Mindestens 10 Zeichen, **anders** als das Anmelde-Passwort.
 - **Gut aufbewahren** (z. B. Passwort-Manager): Es kann **nicht** zurückgesetzt werden – auch nicht von Google.
   Ohne Sync-Passwort ist die Cloud-Kopie unlesbar; die Daten auf deinen Geräten bleiben aber erhalten.

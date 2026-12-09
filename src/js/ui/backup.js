@@ -1,4 +1,4 @@
-// Backup-Ansicht: JSON-Backup, Import, Stammdaten teilen.
+// Einstellungen-Ansicht (intern „backup“): JSON-Backup, Import, Stammdaten teilen.
 import { sanitizeAmmoList } from '../core/ammo.js';
 import { mergeAuthorityLog } from '../core/authority.js';
 import { dbPutSessions, dbSetMeta } from '../core/db.js';
@@ -25,6 +25,7 @@ import { triggerBlobDownload } from './export.js';
 import { applyMasterDataChange } from './sessions.js';
 import { renderTrashSection } from './trash.js';
 import { renderCloudSection } from './cloud.js';
+import { renderDbSections } from './cloudSync.js';
 
 export function renderBackupView() {
   const totalShots = store.sessions.reduce((acc, s) => acc + getSessionSummary(s).totalShots, 0);
@@ -44,10 +45,10 @@ export function renderBackupView() {
     reminder.due ? '⚠ Backup fällig' : (store.lastBackupAt ? `Zuletzt ${formatDateTime(store.lastBackupAt).slice(0, 10)}` : ''),
     reminder.due ? 'warn' : '');
   setSectionSummary('backupDb', `${store.sessions.length} Einträge`);
-  setSectionSummary('backupReset', '');
   renderShareSelection();
   renderTrashSection();
   renderCloudSection();
+  renderDbSections();
 }
 
 /* ---------- Stammdaten teilen ---------- */
@@ -111,8 +112,8 @@ async function applySharedImport(plan) {
   }
 }
 
-// Nach einem Import von Stammdaten: Einträge verknüpfen (Umbenennungen nachführen) und Ansichten neu zeichnen
-async function refreshAfterMasterImport() {
+// Nach einem Import von Stammdaten bzw. einem Cloud-Abgleich: Einträge verknüpfen (Umbenennungen nachführen) und Ansichten neu zeichnen
+export async function refreshAfterMasterImport() {
   await applyMasterDataChange();
   renderAllEditorUI();
   if (store.activeView === 'master') renderMasterView();

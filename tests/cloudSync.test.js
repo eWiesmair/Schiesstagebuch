@@ -1,0 +1,185 @@
+import { describe, expect, it } from 'vitest';
+import {
+  buildLocalRecordIndex, compareSyncState, describeSyncPlan, describeSyncResult, planRemoteApply, sanitizeRemoteRecord,
+  summarizeLocalJournal, SYNC_SCHEMA_VERSION
+} from '../src/js/core/cloudSync.js';
+import { collectSyncRecords, createJournal, hashRecord, reconcileJournal } from '../src/js/core/journal.js';
+
+const T0 = '2026-12-01T10:00:00.000Z';
+const T1 = '2026-12-02T10:00:00.000Z';
+const T2 = '2026-12-03T10:00:00.000Z';
+const NOW = '2026-12-09T10:00:00.000Z';
+
+const journal = (entries, seq = 20) => ({ ...createJournal('dev1'), seq, entries });
+const remote = (kind, id, updatedAt, over = {}) => ({ kind, id, updatedAt, deletedAt: null, schemaVersion: SYNC_SCHEMA_VERSION, enc: 'x', ...over });
+
+describe('sanitizeRemoteRecord', () => {
+  it('übernimmt gültige Dokumente, verwirft kaputte', () => {
+    expect(sanitizeRemoteRecord(remote('session', 's1', T0))).toMatchObject({ kind: 'session', id: 's1', updatedAt: T0, deletedAt: null });
+    expect(sanitizeRemoteRecord({ kind: 'session', id: '', updatedAt: T0 })).toBeNull();
+    expect(sanitizeRemoteRecord({ kind: 'Session!', id: 'x', updatedAt: T0 })).toBeNull();
+    expect(sanitizeRemoteRecord({ kind: 'session', id: 'x', updatedAt: 'gestern' })).toBeNull();
+    expect(sanitizeRemoteRecord(null)).toBeNull();
+  });
+});
+
+describe('compareSyncState', () => {
+  it('nur lokal → hochladen; nur in der Cloud → herunterladen; gleich → nichts', () => {
+    const j = journal({
+      'session:a': { u: T0, h: 'h', r: 1 },
+      'session:b': { u: T1, h: 'h', r: 2, y: 2 },
+      'weapon:w1': { u: T0, h: 'h', r: 3 }
+    });
+    const cmp = compareSyncState(j, [remote('session', 'b', T1), remote('session', 'c', T2), remote('weapon', 'w1', T0)]);
+    expect(cmp.upload.map(u => u.id)).toEqual(['a']);
+    expect(cmp.download.map(d => d.id)).toEqual(['c']);
+    expect(cmp.markOnly).toEqual([{ kind: 'weapon', id: 'w1', rev: 3 }]); // gleicher Stand, aber noch nicht markiert
+    expect(cmp.byKind.session).toEqual({ local: 2, cloud: 2, same: 1, upload: 1, download: 1 });
+    expect(cmp.totals).toEqual({ local: 3, cloud: 3, same: 2, upload: 1, download: 1 });
+    expect(describeSyncPlan(cmp)).toBe('1 hochladen · 1 herunterladen');
+  });
+
+  it('der neuere Stand gewinnt – auch bei Löschungen', () => {
+    const j = journal({
+      'session:a': { u: T2, h: 'h', r: 1 },                 // hier neuer
+      'session:b': { u: T0, h: 'h', r: 2, y: 2 },           // Cloud neuer
+      'session:c': { u: T2, h: '', r: 3, d: T2 },           // hier gelöscht, nach dem Cloud-Stand
+      'session:d': { u: T0, h: 'h', r: 4, y: 4 }            // in der Cloud später gelöscht
+    });
+    const cmp = compareSyncState(j, [
+      remote('session', 'a', T1), remote('session', 'b', T1), remote('session', 'c', T1),
+      remote('session', 'd', T1, { deletedAt: T1, enc: '' })
+    ]);
+    expect(cmp.upload.map(u => [u.id, u.deletedAt])).toEqual([['a', null], ['c', T2]]);
+    expect(cmp.download.map(d => [d.id, d.deletedAt])).toEqual([['b', null], ['d', T1]]);
+  });
+
+  it('nie abgeglichene lokale Löschung: nichts hochladen, nur markieren; beidseitig gelöscht: nichts', () => {
+    const j = journal({
+      'session:x': { u: T1, h: '', r: 5, d: T1 },
+      'session:y': { u: T2, h: '', r: 6, d: T2, y: 4 }
+    });
+    const cmp = compareSyncState(j, [remote('session', 'y', T1, { deletedAt: T1, enc: '' })]);
+    expect(cmp.upload).toEqual([]);
+    expect(cmp.download).toEqual([]);
+    expect(cmp.markOnly.map(m => m.id)).toEqual(['x', 'y']);
+    expect(cmp.totals.local).toBe(0);
+  });
+
+  it('Cloud-Stände einer neueren App-Version werden weder übernommen noch überschrieben', () => {
+    const j = journal({ 'session:a': { u: T2, h: 'h', r: 1 } });
+    const cmp = compareSyncState(j, [
+      remote('session', 'a', T1, { schemaVersion: SYNC_SCHEMA_VERSION + 1 }),
+      remote('session', 'b', T1, { schemaVersion: SYNC_SCHEMA_VERSION + 1 })
+    ]);
+    expect(cmp.upload).toEqual([]);
+    expect(cmp.download).toEqual([]);
+    expect(cmp.newerApp).toBe(2);
+  });
+});
+
+describe('planRemoteApply', () => {
+  const baseState = () => ({
+    sessions: [{ id: 's1', updatedAt: T0, date: '2026-12-01' }],
+    meta: {
+      customWeapons: [{ id: 'w1', name: 'Glock 17' }],
+      customAmmo: [], customRanges: [], scoringProfiles: [], clubs: [], authorityLog: [],
+      shooterProfile: null
+    },
+    journal: journal({
+      'session:s1': { u: T0, h: 'h', r: 1, y: 1 },
+      'weapon:w1': { u: T0, h: 'h', r: 2, y: 2 }
+    }, 2),
+    trash: []
+  });
+
+  it('spielt neue und neuere Stände ein und trägt sie als abgeglichen ins Journal', () => {
+    const s2 = { id: 's2', updatedAt: T1, date: '2026-12-02' };
+    const w1 = { id: 'w1', name: 'Glock 17 Gen5' };
+    const plan = planRemoteApply(baseState(), [
+      { kind: 'session', id: 's2', updatedAt: T1, deletedAt: null, record: s2 },
+      { kind: 'weapon', id: 'w1', updatedAt: T1, deletedAt: null, record: w1 },
+      { kind: 'shooter', id: 'me', updatedAt: T1, deletedAt: null, record: { name: 'Max' } }
+    ], NOW);
+    expect(plan.applied).toBe(3);
+    expect(plan.sessionPuts).toEqual([s2]);
+    expect(plan.meta.customWeapons).toEqual([w1]);
+    expect(plan.meta.shooterProfile).toEqual({ name: 'Max' });
+    expect(plan.journal.entries['session:s2']).toMatchObject({ u: T1, h: hashRecord(s2) });
+    expect(plan.journal.entries['session:s2'].y).toBe(plan.journal.entries['session:s2'].r);
+    expect(plan.journal.entries['weapon:w1'].h).toBe(hashRecord(w1));
+  });
+
+  it('eingespielte Stände gelten danach nicht als lokale Änderung (kein Zurückschicken)', () => {
+    const state = baseState();
+    const s2 = { id: 's2', updatedAt: T1, date: '2026-12-02' };
+    // Ausgangs-Journal passend zum Bestand aufbauen, dann Plan anwenden und erneut abgleichen
+    const sessions = [...state.sessions, s2];
+    const records = collectSyncRecords({ sessions, meta: state.meta });
+    const before = reconcileJournal(createJournal('dev1'), collectSyncRecords(state), T0).journal;
+    const applied = planRemoteApply({ ...state, journal: before }, [{ kind: 'session', id: 's2', updatedAt: T1, deletedAt: null, record: s2 }], NOW).journal;
+    expect(reconcileJournal(applied, records, NOW).changed).toBe(0);
+  });
+
+  it('ältere oder gleich alte Cloud-Stände werden übersprungen', () => {
+    const plan = planRemoteApply(baseState(), [
+      { kind: 'weapon', id: 'w1', updatedAt: T0, deletedAt: null, record: { id: 'w1', name: 'Alt' } }
+    ], NOW);
+    expect(plan.applied).toBe(0);
+    expect(plan.meta).toEqual({});
+  });
+
+  it('gelöschter Eintrag kommt in den Papierkorb, gelöschte Stammdaten werden entfernt', () => {
+    const plan = planRemoteApply(baseState(), [
+      { kind: 'session', id: 's1', updatedAt: T1, deletedAt: T1, record: null },
+      { kind: 'weapon', id: 'w1', updatedAt: T1, deletedAt: T1, record: null }
+    ], NOW);
+    expect(plan.sessionDeletes).toEqual(['s1']);
+    expect(plan.trashed).toBe(1);
+    expect(plan.trash).toEqual([expect.objectContaining({ id: 's1', deletedAt: NOW })]);
+    expect(plan.meta.customWeapons).toEqual([]);
+    expect(plan.journal.entries['session:s1']).toMatchObject({ d: T1 });
+    expect(plan.journal.entries['weapon:w1']).toMatchObject({ d: T1 });
+  });
+
+  it('Löschung eines hier unbekannten Datensatzes: nur im Journal vermerkt', () => {
+    const plan = planRemoteApply(baseState(), [{ kind: 'session', id: 'zz', updatedAt: T1, deletedAt: T1, record: null }], NOW);
+    expect(plan.sessionDeletes).toEqual([]);
+    expect(plan.trash).toBeNull();
+    expect(plan.journal.entries['session:zz']).toMatchObject({ d: T1 });
+  });
+
+  it('Stammdaten mit gleichem Namen, aber anderer ID werden nicht übernommen', () => {
+    const plan = planRemoteApply(baseState(), [
+      { kind: 'weapon', id: 'w2', updatedAt: T1, deletedAt: null, record: { id: 'w2', name: ' glock  17 ' } },
+      { kind: 'unbekannt', id: 'u1', updatedAt: T1, deletedAt: null, record: { id: 'u1' } }
+    ], NOW);
+    expect(plan.applied).toBe(0);
+    expect(plan.skipped).toEqual([{ kind: 'weapon', id: 'w2', reason: 'name' }, { kind: 'unbekannt', id: 'u1', reason: 'kind' }]);
+    expect(plan.journal.entries['weapon:w2']).toBeUndefined();
+  });
+});
+
+describe('Hilfen', () => {
+  it('buildLocalRecordIndex findet Datensätze per kind:id', () => {
+    const index = buildLocalRecordIndex({ sessions: [{ id: 's1' }], meta: { customWeapons: [{ id: 'w1', name: 'G' }] } });
+    expect(index.get('session:s1')).toEqual({ id: 's1' });
+    expect(index.get('weapon:w1')).toEqual({ id: 'w1', name: 'G' });
+    expect(index.get('weapon:x')).toBeUndefined();
+  });
+
+  it('summarizeLocalJournal zählt Datensätze und ausstehende Änderungen', () => {
+    expect(summarizeLocalJournal(journal({
+      'session:a': { u: T0, h: 'h', r: 1 },
+      'session:b': { u: T0, h: 'h', r: 2, y: 2 },
+      'session:c': { u: T0, h: '', r: 3, d: T0 },       // nie abgeglichen und gelöscht: zählt nicht
+      'session:d': { u: T1, h: '', r: 5, d: T1, y: 4 }  // nach dem Abgleich gelöscht: ausstehend
+    }))).toEqual({ records: 2, pending: 2 });
+  });
+
+  it('describeSyncResult', () => {
+    expect(describeSyncResult({})).toBe('Alles aktuell');
+    expect(describeSyncResult({ uploaded: 2, downloaded: 1, trashed: 1 })).toBe('2 hochgeladen · 1 heruntergeladen · 1 in den Papierkorb');
+    expect(describeSyncResult({ failed: 1 })).toBe('1 fehlgeschlagen – bitte erneut abgleichen');
+  });
+});

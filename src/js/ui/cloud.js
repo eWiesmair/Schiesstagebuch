@@ -1,5 +1,5 @@
-// Cloud-Abgleich (eigenes Firebase-Projekt): Einrichtung in der Backup-Ansicht.
-// Schritte: Konfiguration → Anmelden → Sicherheitsregeln → Sync-Passwort → eingerichtet.
+// Cloud-Abgleich (eigenes Firebase-Projekt): Einrichtung in den Einstellungen (intern „backup“).
+// Schritte: Konfiguration → Anmelden → Sicherheitsregeln → Sync-Passwort → eingerichtet (dann manueller Abgleich, ui/cloudSync.js).
 // Siehe docs/Firebase-Sync-Konzept.md und docs/Firebase-Einrichtung.md.
 import { buildRules } from '../core/cloudRules.js';
 import {
@@ -13,6 +13,7 @@ import {
   cloudSignIn, cloudSignOut, connectCloud, createKeyringIfMissing, disconnectCloud, getCloudUser, probeRules, readKeyring
 } from '../cloud/firebase.js';
 import { copyText } from './about.js';
+import { bindCloudSyncEvents, initCloudSync, renderCloudSyncPanel, renderDbSections, resetCloudCompare } from './cloudSync.js';
 import { setSectionSummary } from './collapsible.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
@@ -37,10 +38,22 @@ export function currentCloudStep() {
   return getCloudStep({ fileProtocol: isFileProtocol(), ...cloud });
 }
 
+// Für den Abgleich: aktueller Schritt, Projekt, Benutzer und entsperrter Schlüssel
+export function getCloudContext() {
+  return { step: currentCloudStep(), config: cloud.config, user: cloud.user, localKey: cloud.localKey };
+}
+
+// Auf eine laufende Verbindung warten (z. B. direkt nach dem Start)
+export async function waitForCloud() {
+  if (cloud.connecting) await cloud.connecting;
+  if (cloud.config && !isFileProtocol()) await connectCloud(cloud.config);
+}
+
 // Beim Start: gespeicherte Einrichtung laden und im Hintergrund verbinden (blockiert den Start nicht)
 export async function initCloud() {
   cloud.config = sanitizeFirebaseConfig(await dbGetMeta(CLOUD_CONFIG_META_KEY, null)).config;
   cloud.localKey = await dbGetMeta(CLOUD_KEY_META_KEY, null);
+  await initCloudSync();
   renderCloudSection();
   if (cloud.config && !isFileProtocol()) {
     connect().catch(err => console.warn('Cloud-Verbindung fehlgeschlagen:', err));
@@ -123,6 +136,8 @@ export function renderCloudSection() {
   }
   byId('cloudError').textContent = cloud.error;
   byId('cloudError').classList.toggle('hidden', !cloud.error);
+  renderCloudSyncPanel(cloud.busy);
+  renderDbSections();
 }
 
 /* ---------- Aktionen ---------- */
@@ -214,6 +229,7 @@ function signOutCloud() {
     () => run(async () => {
       await cloudSignOut();
       await forgetLocalKey();
+      resetCloudCompare();
       cloud.user = null;
       cloud.rules = 'unknown';
       cloud.keyring = false;
@@ -231,6 +247,7 @@ function removeProject() {
       await disconnectCloud();
       await forgetLocalKey();
       await dbDeleteMeta(CLOUD_CONFIG_META_KEY);
+      resetCloudCompare();
       Object.assign(cloud, { config: null, user: null, rules: 'unknown', keyring: false });
     }),
     { okLabel: 'Entfernen' }
@@ -253,4 +270,5 @@ export function bindCloudEvents() {
   byId('btnCloudCopyRules').addEventListener('click', copyRules);
   byId('btnCloudSignOut').addEventListener('click', signOutCloud);
   byId('btnCloudRemove').addEventListener('click', removeProject);
+  bindCloudSyncEvents();
 }

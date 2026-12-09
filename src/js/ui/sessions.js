@@ -223,7 +223,7 @@ export function confirmDeleteSession(id) {
   if (!found) return;
   openConfirm(
     'Eintrag löschen?',
-    `Der Eintrag vom ${formatShortDate(found.date)}${getWeaponLabel(found) ? ` (${getWeaponLabel(found)})` : ''} kommt in den Papierkorb und kann dort ${TRASH_DAYS} Tage lang wiederhergestellt werden (Backup → Papierkorb).`,
+    `Der Eintrag vom ${formatShortDate(found.date)}${getWeaponLabel(found) ? ` (${getWeaponLabel(found)})` : ''} kommt in den Papierkorb und kann dort ${TRASH_DAYS} Tage lang wiederhergestellt werden (Einstellungen → Bereinigung → Papierkorb).`,
     async () => {
       try {
         await moveSessionsToTrash([id]);
