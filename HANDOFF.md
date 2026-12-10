@@ -1,7 +1,8 @@
 # HANDOFF
-- **Datum:** 2026-12-10 | **Branch/Tag:** `claude/lucid-thompson-u0w9de` (PR „Performance: Cloud-Abgleich liest nur Änderungen“, inkl. main nach #101) | **Status:** `stabil`
+- **Datum:** 2026-12-10 | **Branch/Tag:** `claude/cool-rubin-48jqmf` (PR #103 „Doku: Anleitungen geprüft, Firebase-Sync dokumentiert“, inkl. main nach #102) | **Status:** `stabil`
 
 ## Aktueller Stand
+- **Neu – Doku (#103, nur Doku + Code-Kommentare):** alle Anleitungen gegen den Code geprüft (Stand inkl. #102). `docs/Firebase-Sync-Konzept.md` = technische Doku des Ist-Stands (Module, Verschlüsselung, Firestore/Stores/Meta, Journal-Zustände, Abgleich Schritt für Schritt inkl. Lesezeiger, Auto-Auslöser, Erstabgleich, Einspielregeln, Sicherheitsregeln, Fehler, Kontingente, Tests/Emulatoren, offene Punkte). `docs/Firebase-Einrichtung.md` = Nutzer-Anleitung inkl. „Im Alltag“, Abmelden/Gerätewechsel, Fehlermeldungstabelle, Notfälle. Speicherkonzept aktualisiert, SQL-Konzept als Archiv, README: Abschnitt „Dokumentation“, Emulator-Hinweise, Struktur.
 - **Neu – Cloud-Lesezeiger (E):** automatischer Abgleich (Start, Vordergrund, Netz zurück, Rückfall nach abgelehntem Hochladen) liest nur Dokumente mit `serverTime >` Lesezeiger − 10 min. Alles gelesen: erster Abgleich eines Geräts, „Jetzt abgleichen“, „Cloud-Stand prüfen“, spätestens alle 7 Tage. Nicht übernommene Cloud-Stände (nicht entschlüsselbar, Namensgleichheit, neuere App-Version) verwerfen den Lesezeiger.
 - **Analyse-Verlauf als Jahresmittel (H, #101):** ab 60 Einträgen ein Punkt je Kalenderjahr mit Anzahl, ohne Klick. Analyse bei 5000: 1,6 s → ~60 ms (4× gedrosselt).
 - **Laufzeit-Test (F, #100):** `npm run test:perf` / CI-Schritt: 5000 Einträge, CPU 4× gedrosselt, Messung in der Seite (Start ~0,5 s, Tagebuch ~70 ms, Suche ~50 ms, Speichern ~200 ms, Analyse ~60 ms).
@@ -13,6 +14,7 @@
 - Verifiziert lokal: Lint, 389 Unit-Tests, Build, Firebase-Emulator (14 Regel-Tests + 5 E2E inkl. neuem Lesezeiger-Test). E2E (116) und Laufzeit-Test zuletzt mit #101; dieser PR ändert nur Cloud-Code (in `file://`-E2E abgeschaltet).
 
 ## Relevante Dateien
+- `docs/Firebase-Einrichtung.md` (Nutzer, In-App-Link „Anleitung“ – Dateiname beibehalten), `docs/Firebase-Sync-Konzept.md` (Technik) – bei Sync-Änderungen mitpflegen.
 - `docs/Performance-Konzept.md`: Plan/Stand Performance – A1, A2, B, B2, C, D, E, F, H ✅; G Leitlinie; Regeln.
 - `src/js/core/cloudSync.js`: neu `planCloudRead(last, { full, now })`, `nextReadCursor(previous, { remoteList, since, clean, at })`, `CLOUD_READ_OVERLAP_MS` (10 min), `CLOUD_FULL_READ_MS` (7 Tage); `compareSyncState(journal, remote, { partial })`.
 - `src/js/cloud/firebase.js`: `listRecordsSince(uid, sinceIso)` (`where('serverTime', '>', …)`), `listRecords` liefert `serverTime` mit (`toRecord`).
@@ -38,6 +40,7 @@
 ## Offene Punkte & bekannte Bugs
 - Performance: Beobachter des Journals (Zähler „ausstehend“) lesen nach jeder Änderung alle Journal-Zeilen; kein Laufzeit-Test für den Cloud-Abgleich mit vielen Datensätzen.
 - Performance-Änderungen, Migration 1 → 2 und Lesezeiger nur in Tests/Emulator geprüft, nicht auf dem echten Handy mit echtem Firebase-Projekt (vorher Backup empfohlen).
+- „Sync-Passwort vergessen“ nur als manueller Weg dokumentiert (Konsole: Sammlung `users` löschen); In-App-Funktion fehlt.
 - Kein Status-Symbol im App-Kopf; Abgleich zählt nicht als Backup; kein Timer „alle 5 min“, kein Wiederholen mit wachsendem Abstand.
 - Namensgleiche Stammdaten mit verschiedener ID nur gemeldet (verwerfen jeweils den Lesezeiger). Stufe C offen: Geräte-Link/QR, Sync-Passwort ändern, Cloud-Daten löschen, Kontowechsel-Schutz.
 - Datensätze > 700.000 Zeichen (verschlüsselt) werden nicht hochgeladen. Papierkorb ohne „Rückgängig“; Schnappschuss vor Import fehlt. MantisX: CSV-Import fehlt.
