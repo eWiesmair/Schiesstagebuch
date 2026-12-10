@@ -11,13 +11,15 @@ import {
 import { CryptoError, decryptJson, encryptJson } from '../core/crypto.js';
 import { sanitizeAmmoList } from '../core/ammo.js';
 import { sanitizeAuthorityLog } from '../core/authority.js';
-import { dbApplyRemoteChanges, dbGetMeta, dbMarkSynced, dbReadSyncState, dbSetMeta, onJournalChange } from '../core/db.js';
+import {
+  dbApplyRemoteChanges, dbGetJournal, dbGetMeta, dbGetTrash, dbMarkSynced, dbReadSyncState, dbSetMeta, onJournalChange
+} from '../core/db.js';
 import { formatDateTime } from '../core/format.js';
-import { JOURNAL_META_KEY, sanitizeJournal } from '../core/journal.js';
+import { sanitizeJournal } from '../core/journal.js';
 import { DEFAULT_SCORING_PROFILES, sanitizeScoringProfileList, sanitizeWeaponList } from '../core/masterdata.js';
 import { sanitizeClubList, sanitizeShooter } from '../core/people.js';
 import { sanitizeRangeList } from '../core/ranges.js';
-import { sanitizeTrash, TRASH_META_KEY } from '../core/trash.js';
+import { sanitizeTrash } from '../core/trash.js';
 import { listRecords, putRecord } from '../cloud/firebase.js';
 import { store } from '../store.js';
 import { refreshAfterMasterImport } from './backup.js';
@@ -126,7 +128,7 @@ async function renderDbLocal() {
   const last = lastSyncForContext(ctx);
   byId('dbLocalLastSyncRow').classList.toggle('hidden', !ctx.config);
   byId('dbLocalLastSync').textContent = last ? formatDateTime(last.at) : 'Noch nie';
-  const { records, pending } = summarizeLocalJournal(await dbGetMeta(JOURNAL_META_KEY, null));
+  const { records, pending } = summarizeLocalJournal(await dbGetJournal());
   byId('dbLocalRecords').textContent = String(records);
   setPending(pending);
   setSectionSummary('backupDbLocal', `${records} Datensätze`);
@@ -312,7 +314,7 @@ async function reloadFromDb() {
   store.clubs = sanitizeClubList(await dbGetMeta('clubs', []));
   store.authorityLog = sanitizeAuthorityLog(await dbGetMeta('authorityLog', []));
   store.scoringProfiles = sanitizeScoringProfileList((await dbGetMeta('scoringProfiles', null)) || DEFAULT_SCORING_PROFILES);
-  store.trash = sanitizeTrash(await dbGetMeta(TRASH_META_KEY, []));
+  store.trash = sanitizeTrash(await dbGetTrash());
   await refreshAfterMasterImport();
 }
 

@@ -1,8 +1,11 @@
 // Konstanten, Waffen-Presets, Farbskalen und Wertungstabellen.
 export const DB_NAME = 'SchiessTagebuchDB';
-export const DB_VERSION = 1;
+// Version 2: Änderungsprotokoll und Papierkorb in eigenen Stores (eine Zeile je Datensatz), vorher je ein Meta-Wert
+export const DB_VERSION = 2;
 export const STORE_SESSIONS = 'sessions';
 export const STORE_META = 'meta';
+export const STORE_JOURNAL = 'journal'; // { k: "kind:id", u, h, r, d?, y? } – Kopf (version, deviceId, seq) in meta
+export const STORE_TRASH = 'trash';     // { id, deletedAt, session }
 
 export const DRAFT_STORAGE_KEY = 'schiesstagebuch_draft_v3';
 

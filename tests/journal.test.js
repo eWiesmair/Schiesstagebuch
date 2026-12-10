@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  applyRemoteEntry, collectSyncRecords, createJournal, hashRecord, hasShooterData, listChangesSince, listPendingChanges, markSynced,
+  applyRemoteEntry, changedJournalRows, collectSyncRecords, createJournal, journalFromRows, journalHead, hashRecord, hasShooterData, listChangesSince, listPendingChanges, markSynced,
   reconcileJournal, sanitizeJournal, stableStringify, SYNC_META_KEYS
 } from '../src/js/core/journal.js';
 
@@ -267,5 +267,31 @@ describe('Abgleich-Status (Cloud)', () => {
     expect(sanitizeJournal(JSON.parse(JSON.stringify(j)))).toEqual(j);
     const broken = sanitizeJournal({ ...j, entries: { 'weapon:w1': { u: T0, h: 'x', r: 2, y: 5 } } });
     expect(broken.entries['weapon:w1'].y).toBeUndefined();
+  });
+});
+
+describe('Speicherform: Kopf + Zeilen', () => {
+  const journal = () => reconcileJournal(createJournal('dev1'), [
+    { kind: 'session', id: 's1', updatedAt: T0, record: session('s1', T0) },
+    { kind: 'weapon', id: 'w1', updatedAt: '', record: { id: 'w1', name: 'Glock' } }
+  ], T1).journal;
+
+  it('Zeilen und Kopf ergeben wieder dasselbe Journal', () => {
+    const j = journal();
+    const rows = changedJournalRows(null, j);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveProperty('k');
+    expect(journalFromRows(journalHead(j), rows)).toEqual(j);
+  });
+
+  it('ohne Kopf gibt es kein Journal', () => {
+    expect(journalFromRows(null, [])).toBeNull();
+  });
+
+  it('nur geänderte Zeilen werden geschrieben', () => {
+    const before = journal();
+    expect(changedJournalRows(before, before)).toEqual([]);
+    const after = markSynced(before, [{ kind: 'weapon', id: 'w1', rev: 2 }]);
+    expect(changedJournalRows(before, after)).toEqual([{ k: 'weapon:w1', ...after.entries['weapon:w1'] }]);
   });
 });

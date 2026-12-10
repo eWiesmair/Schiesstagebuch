@@ -11,6 +11,7 @@ Das Konzept beschreibt den Ist-Zustand, die Schwachstellen und einen Umsetzungsp
 |---|---|---|
 | Gespeicherte Trainings/Bewerbe | IndexedDB `SchiessTagebuchDB`, Store `sessions` | bis der Browser die Website-Daten löscht |
 | Eigene Waffen, Munition, letztes Backup | IndexedDB, Store `meta` | wie oben |
+| Papierkorb (30 Tage), Änderungsprotokoll für den Cloud-Abgleich | IndexedDB, Stores `trash` und `journal` (seit Datenbank-Version 2) | wie oben |
 | Aktueller Entwurf (ungespeichert) | `localStorage` | wie oben |
 | Sicherung | manuell: JSON-Datei | so lange die Datei existiert |
 

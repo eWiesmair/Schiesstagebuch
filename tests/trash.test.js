@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { addToTrash, daysUntilPurge, getTrashExpiry, pruneTrash, restoreTrashedSession, sanitizeTrash, TRASH_DAYS } from '../src/js/core/trash.js';
+import {
+  addToTrash, daysUntilPurge, diffTrash, getTrashExpiry, pruneTrash, restoreTrashedSession, sanitizeTrash, TRASH_DAYS
+} from '../src/js/core/trash.js';
 
 const NOW = '2026-12-09T12:00:00.000Z';
 const s = (id, extra = {}) => ({ id, date: '2026-12-01', createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z', ...extra });
@@ -40,5 +42,20 @@ describe('Papierkorb', () => {
     expect(restored.summary).toBeTruthy();
     expect(restored.schemaVersion).toBeGreaterThan(0);
     expect(restoreTrashedSession(null)).toBeNull();
+  });
+});
+
+describe('diffTrash (Papierkorb-Store)', () => {
+  const item = (id, deletedAt) => ({ id, deletedAt, session: { id } });
+  it('nur neue/geänderte Zeilen schreiben, fehlende löschen', () => {
+    const existing = [item('a', '2026-12-01T00:00:00.000Z'), item('b', '2026-12-02T00:00:00.000Z')];
+    const next = [item('b', '2026-12-05T00:00:00.000Z'), item('c', '2026-12-03T00:00:00.000Z')];
+    const { puts, deletes } = diffTrash(existing, next);
+    expect(puts.map(t => t.id)).toEqual(['b', 'c']);
+    expect(deletes).toEqual(['a']);
+  });
+  it('unverändert → nichts zu tun', () => {
+    const list = [item('a', '2026-12-01T00:00:00.000Z')];
+    expect(diffTrash(list, list)).toEqual({ puts: [], deletes: [] });
   });
 });

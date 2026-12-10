@@ -1,19 +1,45 @@
-// IndexedDB-Zugriff (Trainings und Meta-Daten wie eigene Waffen/Munition).
+// IndexedDB-Zugriff (Trainings, Meta-Daten wie eigene Waffen/Munition, Änderungsprotokoll, Papierkorb).
 // Jede Änderung an Einträgen oder synchronisierten Stammdaten aktualisiert danach das
 // Änderungsprotokoll (Journal, siehe journal.js) – Grundlage für den Cloud-Abgleich.
 // Alle Schreibzugriffe laufen über dieses Modul und gleichen nur die betroffenen Datensätze
 // ab (scope, siehe dbUpdateJournal); ein voller Abgleich läuft beim Start (docs/Performance-Konzept.md).
-import { DB_NAME, DB_VERSION, STORE_META, STORE_SESSIONS } from './constants.js';
+// Journal und Papierkorb liegen je Datensatz in einer Zeile (Stores „journal“ und „trash“): geschrieben
+// werden nur geänderte Zeilen.
+import { DB_NAME, DB_VERSION, STORE_JOURNAL, STORE_META, STORE_SESSIONS, STORE_TRASH } from './constants.js';
 import { planRemoteApply } from './cloudSync.js';
 import {
-  collectSyncRecords, createJournal, JOURNAL_META_KEY, markSynced, reconcileJournal, sanitizeJournal,
-  SHOOTER_META_KEY, SYNC_LIST_KINDS, SYNC_META_KEYS
+  changedJournalRows, collectSyncRecords, createJournal, JOURNAL_HEAD_META_KEY, journalFromRows, journalHead,
+  LEGACY_JOURNAL_META_KEY, reconcileJournal, sanitizeJournal, SHOOTER_META_KEY, SYNC_LIST_KINDS, SYNC_META_KEYS
 } from './journal.js';
 import { createId } from './model.js';
-import { TRASH_META_KEY } from './trash.js';
+import { diffTrash, LEGACY_TRASH_META_KEY, sanitizeTrash } from './trash.js';
 
 // Offene Datenbankverbindung (wird von openDatabase gesetzt).
 let db = null;
+
+// Ereignis, wenn ein anderer Tab eine neuere Datenbank-Version öffnet (Verbindung hier wird geschlossen)
+export const DB_OUTDATED_EVENT = 'schiesstagebuch-db-outdated';
+
+// Version 1 → 2: Journal und Papierkorb aus je einem Meta-Wert in die neuen Stores übernehmen (selbe Transaktion)
+function migrateJournalAndTrash(tx) {
+  const meta = tx.objectStore(STORE_META);
+  const jr = meta.get(LEGACY_JOURNAL_META_KEY);
+  jr.onsuccess = () => {
+    if (!jr.result) return;
+    const journal = sanitizeJournal(jr.result.value);
+    meta.put({ key: JOURNAL_HEAD_META_KEY, value: journalHead(journal) });
+    const rows = tx.objectStore(STORE_JOURNAL);
+    changedJournalRows(null, journal).forEach(row => rows.put(row));
+    meta.delete(LEGACY_JOURNAL_META_KEY);
+  };
+  const tr = meta.get(LEGACY_TRASH_META_KEY);
+  tr.onsuccess = () => {
+    if (!tr.result) return;
+    const rows = tx.objectStore(STORE_TRASH);
+    sanitizeTrash(tr.result.value).forEach(item => rows.put(item));
+    meta.delete(LEGACY_TRASH_META_KEY);
+  };
+}
 
 export function openDatabase() {
   return new Promise((resolve, reject) => {
@@ -23,7 +49,7 @@ export function openDatabase() {
     }
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = (event) => {
-      const database = event.target.result;
+      const database = req.result;
       if (!database.objectStoreNames.contains(STORE_SESSIONS)) {
         const sessionStore = database.createObjectStore(STORE_SESSIONS, { keyPath: 'id' });
         sessionStore.createIndex('date', 'date', { unique: false });
@@ -33,9 +59,23 @@ export function openDatabase() {
       if (!database.objectStoreNames.contains(STORE_META)) {
         database.createObjectStore(STORE_META, { keyPath: 'key' });
       }
+      if (!database.objectStoreNames.contains(STORE_JOURNAL)) {
+        database.createObjectStore(STORE_JOURNAL, { keyPath: 'k' });
+      }
+      if (!database.objectStoreNames.contains(STORE_TRASH)) {
+        database.createObjectStore(STORE_TRASH, { keyPath: 'id' });
+      }
+      if (event.oldVersion >= 1 && event.oldVersion < 2) migrateJournalAndTrash(req.transaction);
     };
+    req.onblocked = () => console.warn('Datenbank-Update wartet: Die App ist noch in einem anderen Tab geöffnet.');
     req.onsuccess = () => {
       db = req.result;
+      // Neuere Version in einem anderen Tab: Verbindung freigeben (sonst wartet das Update dort)
+      db.onversionchange = () => {
+        db.close();
+        db = null;
+        window.dispatchEvent(new Event(DB_OUTDATED_EVENT));
+      };
       resolve(db);
     };
     req.onerror = () => reject(req.error);
@@ -75,14 +115,51 @@ export function dbPutSessions(sessions) {
   });
 }
 
+/* ------------------------------ Papierkorb ------------------------------ */
+
+// Papierkorb-Store innerhalb einer Transaktion auf die Liste bringen (nur geänderte Zeilen schreiben/löschen)
+function writeTrashInTx(tx, trash, existing = null) {
+  const store = tx.objectStore(STORE_TRASH);
+  const apply = (rows) => {
+    const { puts, deletes } = diffTrash(rows, sanitizeTrash(trash));
+    puts.forEach(item => store.put(item));
+    deletes.forEach(id => store.delete(id));
+  };
+  if (existing) { apply(existing); return; }
+  const req = store.getAll();
+  req.onsuccess = () => apply(req.result || []);
+}
+
+// Papierkorb lesen: [{ id, deletedAt, session }] (ungeprüft – sanitizeTrash im Aufrufer)
+export function dbGetTrash() {
+  return new Promise((resolve) => {
+    if (!db) return resolve([]);
+    const req = db.transaction(STORE_TRASH, 'readonly').objectStore(STORE_TRASH).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => resolve([]);
+  });
+}
+
+// Papierkorb speichern (z. B. abgelaufene oder endgültig gelöschte Einträge entfernt)
+export function dbSetTrash(trash) {
+  return new Promise((resolve, reject) => {
+    if (!db) return resolve();
+    const tx = db.transaction(STORE_TRASH, 'readwrite');
+    writeTrashInTx(tx, trash);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('Papierkorb nicht gespeichert'));
+  });
+}
+
 // Einträge löschen und den Papierkorb (bereits ergänzt) in EINER Transaktion speichern.
 export function dbMoveSessionsToTrash(ids, trash) {
   return new Promise((resolve, reject) => {
     if (!db) return reject(new Error('Datenbank nicht offen'));
-    const tx = db.transaction([STORE_SESSIONS, STORE_META], 'readwrite');
+    const tx = db.transaction([STORE_SESSIONS, STORE_TRASH], 'readwrite');
     const sessionStore = tx.objectStore(STORE_SESSIONS);
     (ids || []).forEach(id => sessionStore.delete(id));
-    tx.objectStore(STORE_META).put({ key: TRASH_META_KEY, value: trash });
+    writeTrashInTx(tx, trash);
     tx.oncomplete = () => dbUpdateJournal(null, { sessionIds: ids || [] }).then(() => resolve());
     tx.onerror = () => reject(tx.error);
     tx.onabort = () => reject(tx.error || new Error('Löschen abgebrochen'));
@@ -93,14 +170,16 @@ export function dbMoveSessionsToTrash(ids, trash) {
 export function dbRestoreFromTrash(session, trash) {
   return new Promise((resolve, reject) => {
     if (!db) return reject(new Error('Datenbank nicht offen'));
-    const tx = db.transaction([STORE_SESSIONS, STORE_META], 'readwrite');
+    const tx = db.transaction([STORE_SESSIONS, STORE_TRASH], 'readwrite');
     tx.objectStore(STORE_SESSIONS).put(session);
-    tx.objectStore(STORE_META).put({ key: TRASH_META_KEY, value: trash });
+    writeTrashInTx(tx, trash);
     tx.oncomplete = () => dbUpdateJournal(null, { sessionIds: [session.id] }).then(() => resolve(session));
     tx.onerror = () => reject(tx.error);
     tx.onabort = () => reject(tx.error || new Error('Wiederherstellen abgebrochen'));
   });
 }
+
+/* ------------------------------ Meta-Daten ------------------------------ */
 
 export function dbGetMeta(key, fallback = null) {
   return new Promise((resolve) => {
@@ -134,27 +213,47 @@ export function dbDeleteMeta(key) {
 
 /* ------------------------- Änderungsprotokoll (Journal) ------------------------- */
 
+// Mehrere Leseanfragen in einer Transaktion; done() läuft, sobald alle beantwortet sind (noch in der Transaktion)
+function createReader(done) {
+  let open = 0;
+  let started = false;
+  const finish = () => { open -= 1; if (!open && started) done(); };
+  return {
+    read(req, assign) {
+      open += 1;
+      req.onsuccess = () => { assign(req.result); finish(); };
+    },
+    start() { started = true; if (!open) done(); }
+  };
+}
+
+// Ganzes Journal (Kopf + alle Zeilen) innerhalb einer Transaktion lesen
+function readJournalInTx(tx, reader, assign) {
+  let head = null;
+  reader.read(tx.objectStore(STORE_META).get(JOURNAL_HEAD_META_KEY), (r) => { head = r ? r.value : null; });
+  reader.read(tx.objectStore(STORE_JOURNAL).getAll(), (rows) => { assign(() => journalFromRows(head, rows)); });
+}
+
 // Einträge, synchronisierte Stammdaten, Journal und Papierkorb innerhalb einer Transaktion lesen;
 // done(out) läuft, sobald alles gelesen ist (noch in derselben Transaktion).
 function readSyncInputsInTx(tx, done) {
   const out = { sessions: [], meta: {}, journal: null, trash: [] };
-  let open = 0;
-  const finish = () => { open -= 1; if (!open) done(out); };
-  const read = (req, assign) => {
-    open += 1;
-    req.onsuccess = () => { assign(req.result); finish(); };
-  };
-  read(tx.objectStore(STORE_SESSIONS).getAll(), (r) => { out.sessions = r || []; });
+  let journalOf = () => null;
+  const reader = createReader(() => { out.journal = journalOf(); done(out); });
+  reader.read(tx.objectStore(STORE_SESSIONS).getAll(), (r) => { out.sessions = r || []; });
   const metaStore = tx.objectStore(STORE_META);
-  SYNC_META_KEYS.forEach(key => read(metaStore.get(key), (r) => { out.meta[key] = r ? r.value : null; }));
-  read(metaStore.get(JOURNAL_META_KEY), (r) => { out.journal = r ? r.value : null; });
-  read(metaStore.get(TRASH_META_KEY), (r) => { out.trash = r && Array.isArray(r.value) ? r.value : []; });
+  SYNC_META_KEYS.forEach(key => reader.read(metaStore.get(key), (r) => { out.meta[key] = r ? r.value : null; }));
+  readJournalInTx(tx, reader, (fn) => { journalOf = fn; });
+  reader.read(tx.objectStore(STORE_TRASH).getAll(), (r) => { out.trash = r || []; });
+  reader.start();
 }
+
+const SYNC_STORES = [STORE_SESSIONS, STORE_META, STORE_JOURNAL, STORE_TRASH];
 
 // Einträge, synchronisierte Stammdaten, Journal und Papierkorb in einem Lesevorgang
 function readJournalInputs() {
   return new Promise((resolve, reject) => {
-    const tx = db.transaction([STORE_SESSIONS, STORE_META], 'readonly');
+    const tx = db.transaction(SYNC_STORES, 'readonly');
     let out = null;
     readSyncInputsInTx(tx, (result) => { out = result; });
     tx.oncomplete = () => resolve(out);
@@ -163,26 +262,17 @@ function readJournalInputs() {
   });
 }
 
-// Nur den Ausschnitt lesen: die genannten Einträge (fehlende = gelöscht), Meta-Schlüssel und das Journal
-function readScopedJournalInputs({ sessionIds = [], metaKeys = [] }) {
+// Ganzes Journal lesen (z. B. für die Anzeige „ausstehend“)
+export function dbGetJournal() {
   return new Promise((resolve, reject) => {
-    const tx = db.transaction([STORE_SESSIONS, STORE_META], 'readonly');
-    const out = { sessions: [], meta: {}, journal: null };
-    const sessionStore = tx.objectStore(STORE_SESSIONS);
-    const metaStore = tx.objectStore(STORE_META);
-    sessionIds.forEach(id => {
-      const req = sessionStore.get(id);
-      req.onsuccess = () => { if (req.result) out.sessions.push(req.result); };
-    });
-    metaKeys.forEach(key => {
-      const req = metaStore.get(key);
-      req.onsuccess = () => { out.meta[key] = req.result ? req.result.value : null; };
-    });
-    const jr = metaStore.get(JOURNAL_META_KEY);
-    jr.onsuccess = () => { out.journal = jr.result ? jr.result.value : null; };
-    tx.oncomplete = () => resolve(out);
+    if (!db) return resolve(null);
+    const tx = db.transaction([STORE_META, STORE_JOURNAL], 'readonly');
+    let journalOf = () => null;
+    const reader = createReader(() => {});
+    readJournalInTx(tx, reader, (fn) => { journalOf = fn; });
+    reader.start();
+    tx.oncomplete = () => resolve(journalOf());
     tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error || new Error('Lesen abgebrochen'));
   });
 }
 
@@ -194,12 +284,57 @@ function toJournalScope({ sessionIds = [], metaKeys = [] }) {
   };
 }
 
-function putMetaRaw(key, value) {
+// Nur den Ausschnitt lesen: die genannten Einträge (fehlende = gelöscht), Meta-Schlüssel, Journal-Kopf
+// und nur die Journal-Zeilen des Ausschnitts (Schlüssel bzw. alle Zeilen einer Art)
+function readScopedJournalInputs(scope) {
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_META, 'readwrite');
-    tx.objectStore(STORE_META).put({ key, value });
+    const { sessionIds = [], metaKeys = [] } = scope;
+    const { keys, kinds } = toJournalScope(scope);
+    const tx = db.transaction([STORE_SESSIONS, STORE_META, STORE_JOURNAL], 'readonly');
+    const out = { sessions: [], meta: {}, journal: null };
+    const sessionStore = tx.objectStore(STORE_SESSIONS);
+    const metaStore = tx.objectStore(STORE_META);
+    const journalStore = tx.objectStore(STORE_JOURNAL);
+    const rows = [];
+    let head = null;
+    sessionIds.forEach(id => {
+      const req = sessionStore.get(id);
+      req.onsuccess = () => { if (req.result) out.sessions.push(req.result); };
+    });
+    metaKeys.forEach(key => {
+      const req = metaStore.get(key);
+      req.onsuccess = () => { out.meta[key] = req.result ? req.result.value : null; };
+    });
+    const hr = metaStore.get(JOURNAL_HEAD_META_KEY);
+    hr.onsuccess = () => { head = hr.result ? hr.result.value : null; };
+    keys.forEach(k => {
+      const req = journalStore.get(k);
+      req.onsuccess = () => { if (req.result) rows.push(req.result); };
+    });
+    kinds.forEach(kind => {
+      const req = journalStore.getAll(IDBKeyRange.bound(`${kind}:`, `${kind}:￿`));
+      req.onsuccess = () => { rows.push(...(req.result || [])); };
+    });
+    tx.oncomplete = () => resolve({ ...out, journal: journalFromRows(head, rows) });
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('Lesen abgebrochen'));
+  });
+}
+
+// Geänderte Journal-Zeilen und den Kopf innerhalb einer Transaktion schreiben
+function writeJournalInTx(tx, before, after) {
+  const rows = tx.objectStore(STORE_JOURNAL);
+  changedJournalRows(before, after).forEach(row => rows.put(row));
+  tx.objectStore(STORE_META).put({ key: JOURNAL_HEAD_META_KEY, value: journalHead(after) });
+}
+
+function writeJournal(before, after) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction([STORE_META, STORE_JOURNAL], 'readwrite');
+    writeJournalInTx(tx, before, after);
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('Journal nicht gespeichert'));
   });
 }
 
@@ -222,6 +357,7 @@ function notifyJournalChange(journal) {
  * Journal mit dem Datenbestand abgleichen.
  * scope = { sessionIds?, metaKeys? }: nur diese Einträge bzw. synchronisierten Meta-Schlüssel (nach einer
  * Änderung über dieses Modul); ohne scope alles (beim Start – fängt auch Änderungen von außen ab).
+ * Beobachter bekommen immer das ganze Journal (bei einem Ausschnitt wird es dafür nachgelesen).
  */
 export function dbUpdateJournal(nowIso, scope = null) {
   if (!db) return Promise.resolve(null);
@@ -235,8 +371,8 @@ export function dbUpdateJournal(nowIso, scope = null) {
     if (!base.deviceId) base.deviceId = createId();
     const result = reconcileJournal(base, collectSyncRecords({ sessions, meta }), nowIso || new Date().toISOString(),
       part ? toJournalScope(part) : null);
-    if (result.changed || !journal || journal.deviceId !== result.journal.deviceId) await putMetaRaw(JOURNAL_META_KEY, result.journal);
-    if (result.changed) notifyJournalChange(result.journal);
+    if (result.changed || !journal || journal.deviceId !== result.journal.deviceId) await writeJournal(journal, result.journal);
+    if (result.changed && journalListeners.size) notifyJournalChange(part ? await dbGetJournal() : result.journal);
     return result.journal;
   };
   journalQueue = journalQueue.then(run).catch(err => {
@@ -271,7 +407,7 @@ function enqueueJournalTask(task) {
 export function dbApplyRemoteChanges(items, nowIso) {
   if (!db) return Promise.reject(new Error('Datenbank nicht offen'));
   return enqueueJournalTask(() => new Promise((resolve, reject) => {
-    const tx = db.transaction([STORE_SESSIONS, STORE_META], 'readwrite');
+    const tx = db.transaction(SYNC_STORES, 'readwrite');
     let plan = null;
     readSyncInputsInTx(tx, (state) => {
       plan = planRemoteApply(state, items, nowIso || new Date().toISOString());
@@ -280,8 +416,8 @@ export function dbApplyRemoteChanges(items, nowIso) {
       plan.sessionDeletes.forEach(id => sessionStore.delete(id));
       plan.sessionPuts.forEach(s => sessionStore.put(s));
       Object.entries(plan.meta).forEach(([key, value]) => metaStore.put({ key, value }));
-      if (plan.trash) metaStore.put({ key: TRASH_META_KEY, value: plan.trash });
-      if (plan.applied) metaStore.put({ key: JOURNAL_META_KEY, value: plan.journal });
+      if (plan.trash) writeTrashInTx(tx, plan.trash, state.trash);
+      if (plan.applied) writeJournalInTx(tx, state.journal, plan.journal);
     });
     tx.oncomplete = () => resolve(plan);
     tx.onerror = () => reject(tx.error);
@@ -289,16 +425,20 @@ export function dbApplyRemoteChanges(items, nowIso) {
   }));
 }
 
-// Hochgeladene Stände im Journal als abgeglichen markieren: items = [{ kind, id, rev }]
+// Hochgeladene Stände im Journal als abgeglichen markieren: items = [{ kind, id, rev }].
+// Wurde ein Datensatz inzwischen erneut geändert (r ≠ rev), bleibt er ausstehend (wie markSynced in journal.js).
 export function dbMarkSynced(items) {
   if (!db || !items || !items.length) return Promise.resolve();
   return enqueueJournalTask(() => new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_META, 'readwrite');
-    const store = tx.objectStore(STORE_META);
-    const req = store.get(JOURNAL_META_KEY);
-    req.onsuccess = () => {
-      if (req.result) store.put({ key: JOURNAL_META_KEY, value: markSynced(req.result.value, items) });
-    };
+    const tx = db.transaction(STORE_JOURNAL, 'readwrite');
+    const rows = tx.objectStore(STORE_JOURNAL);
+    items.forEach(({ kind, id, rev }) => {
+      const req = rows.get(`${kind}:${id}`);
+      req.onsuccess = () => {
+        const row = req.result;
+        if (row && row.r === rev && row.y !== rev) rows.put({ ...row, y: rev });
+      };
+    });
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
     tx.onabort = () => reject(tx.error || new Error('Markieren abgebrochen'));

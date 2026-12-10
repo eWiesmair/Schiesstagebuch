@@ -11,7 +11,10 @@
 //   y = Änderungsnummer, die zuletzt mit der Cloud abgeglichen wurde (fehlt/≠ r → noch hochzuladen)
 
 export const JOURNAL_VERSION = 1;
-export const JOURNAL_META_KEY = 'syncJournal';
+// Gespeichert (ab Datenbank-Version 2): Kopf { version, deviceId, seq } in meta, Einträge je Zeile im Store „journal“
+// ({ k: "kind:id", ...Eintrag }). Bis Version 1 lag das ganze Journal als ein Meta-Wert unter LEGACY_JOURNAL_META_KEY.
+export const JOURNAL_HEAD_META_KEY = 'syncJournalHead';
+export const LEGACY_JOURNAL_META_KEY = 'syncJournal';
 
 // Meta-Schlüssel der synchronisierten Stammdaten-Listen → Datensatz-Art
 export const SYNC_LIST_KINDS = {
@@ -217,4 +220,34 @@ export function applyRemoteEntry(journal, { kind, id, updatedAt, deletedAt = nul
   if (!kind || !id || !u) return j;
   const entry = d ? { u, h: '', r: seq, d, y: seq } : { u, h: hashRecord(record), r: seq, y: seq };
   return { ...j, seq, entries: { ...j.entries, [`${kind}:${id}`]: entry } };
+}
+
+/* ---------------- Speicherform (Kopf + eine Zeile je Datensatz) ---------------- */
+
+// Kopf des Journals (ohne Einträge)
+export function journalHead(journal) {
+  return { version: journal.version, deviceId: journal.deviceId, seq: journal.seq };
+}
+
+// Journal aus Kopf und Zeilen zusammensetzen; ohne Kopf gibt es (noch) kein Journal → null
+export function journalFromRows(head, rows = []) {
+  if (!head || typeof head !== 'object') return null;
+  const entries = {};
+  (rows || []).forEach(row => {
+    if (!row || typeof row.k !== 'string') return;
+    const { k, ...entry } = row;
+    entries[k] = entry;
+  });
+  return { version: head.version, deviceId: head.deviceId, seq: head.seq, entries };
+}
+
+const sameEntry = (a, b) => Boolean(a && b) && a.u === b.u && a.h === b.h && a.r === b.r
+  && (a.d || '') === (b.d || '') && (a.y || 0) === (b.y || 0);
+
+// Zeilen, die sich gegenüber dem vorherigen Stand geändert haben (neu oder anders) – nur diese werden geschrieben
+export function changedJournalRows(before, after) {
+  const prev = (before && before.entries) || {};
+  return Object.entries((after && after.entries) || {})
+    .filter(([k, e]) => !sameEntry(prev[k], e))
+    .map(([k, e]) => ({ k, ...e }));
 }
