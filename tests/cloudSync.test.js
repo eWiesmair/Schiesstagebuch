@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AUTO_SYNC_RESUME_MS, buildLocalRecordIndex, compareSyncState, decideAutoSync, describeSyncPlan, describeSyncResult,
+  AUTO_SYNC_RESUME_MS, buildLocalRecordIndex, CLOUD_FULL_READ_MS, CLOUD_READ_OVERLAP_MS, compareSyncState, decideAutoSync,
+  describeSyncPlan, describeSyncResult, nextReadCursor, planCloudRead,
   planPendingUpload, planRemoteApply, sanitizeRemoteRecord, summarizeLocalJournal, SYNC_SCHEMA_VERSION
 } from '../src/js/core/cloudSync.js';
 import { collectSyncRecords, createJournal, hashRecord, reconcileJournal } from '../src/js/core/journal.js';
@@ -221,5 +222,50 @@ describe('automatischer Abgleich', () => {
     const base = { reason: 'visible', enabled: true, ready: true, online: true, synced: true, now: 1_000_000_000 };
     expect(decideAutoSync({ ...base, lastAttemptAt: base.now - 60_000 })).toBeNull();
     expect(decideAutoSync({ ...base, lastAttemptAt: base.now - AUTO_SYNC_RESUME_MS })).toBe('full');
+  });
+});
+
+describe('Lesezeiger (nur Änderungen lesen)', () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  const now = Date.parse(NOW);
+
+  it('planCloudRead: alles lesen bei manuell, erstem Abgleich, fehlendem Zeiger oder altem Komplett-Abgleich', () => {
+    const last = { cursor: T2, fullAt: new Date(now - DAY).toISOString() };
+    expect(planCloudRead(last, { now })).toBe(new Date(Date.parse(T2) - CLOUD_READ_OVERLAP_MS).toISOString());
+    expect(planCloudRead(last, { now, full: true })).toBe('');
+    expect(planCloudRead(null, { now })).toBe('');
+    expect(planCloudRead({ fullAt: last.fullAt }, { now })).toBe('');
+    expect(planCloudRead({ cursor: T2 }, { now })).toBe('');
+    expect(planCloudRead({ cursor: T2, fullAt: new Date(now - CLOUD_FULL_READ_MS).toISOString() }, { now })).toBe('');
+  });
+
+  it('nextReadCursor: späteste serverTime; Teil-Lesen behält Zeiger und Komplett-Zeit; Probleme verwerfen den Zeiger', () => {
+    const list = [{ serverTime: T1 }, { serverTime: T2 }, { serverTime: '' }];
+    expect(nextReadCursor(null, { remoteList: list, since: '', at: NOW })).toEqual({ cursor: T2, fullAt: NOW });
+    const previous = { cursor: T2, fullAt: T0 };
+    expect(nextReadCursor(previous, { remoteList: [], since: T1, at: NOW })).toEqual({ cursor: T2, fullAt: T0 });
+    expect(nextReadCursor({ cursor: T1, fullAt: T0 }, { remoteList: list, since: T0, at: NOW })).toEqual({ cursor: T2, fullAt: T0 });
+    expect(nextReadCursor(previous, { remoteList: list, since: T1, clean: false, at: NOW })).toEqual({ cursor: '', fullAt: '' });
+    expect(nextReadCursor(null, { remoteList: [], since: '', at: NOW })).toEqual({ cursor: '', fullAt: NOW });
+  });
+
+  it('compareSyncState partial: nur Geänderte und Ausstehende; fehlend heißt nicht „nicht in der Cloud“', () => {
+    const j = journal({
+      'session:a': { u: T0, h: 'h', r: 1, y: 1 },          // abgeglichen, nicht in der Liste → unberührt
+      'session:b': { u: T2, h: 'h', r: 2, y: 1 },          // hier geändert, nicht in der Liste → hochladen
+      'session:c': { u: T2, h: '', r: 3, d: T2, y: 1 },    // nach dem Abgleich gelöscht → Löschung hochladen
+      'session:d': { u: T2, h: '', r: 4, d: T2 },          // nie abgeglichen und gelöscht → nur markieren
+      'session:e': { u: T0, h: 'h', r: 5, y: 5 },          // in der Cloud geändert → herunterladen
+      'session:f': { u: T1, h: 'h', r: 6, y: 6 }           // eigener Stand (Überlappung) → gleich
+    });
+    const list = [remote('session', 'e', T1), remote('session', 'f', T1), remote('session', 'g', T1)];
+    const cmp = compareSyncState(j, list, { partial: true });
+    expect(cmp.partial).toBe(true);
+    expect(cmp.upload.map(u => [u.id, u.deletedAt])).toEqual([['b', null], ['c', T2]]);
+    expect(cmp.download.map(d => d.id)).toEqual(['e', 'g']);
+    expect(cmp.markOnly.map(m => m.id)).toEqual(['d']);
+    expect(cmp.byKind.session).toMatchObject({ same: 1, upload: 2, download: 2 });
+    // Voller Vergleich: abgeglichener, aber fehlender Datensatz würde hochgeladen
+    expect(compareSyncState(j, list).upload.map(u => u.id)).toContain('a');
   });
 });

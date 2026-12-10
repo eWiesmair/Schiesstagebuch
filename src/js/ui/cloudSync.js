@@ -1,12 +1,15 @@
 // Cloud-Abgleich: manueller („Jetzt abgleichen“) und automatischer Abgleich sowie Datenbank-Übersicht (Lokal / Cloud).
 // Automatisch (abschaltbar): voller Abgleich beim Start, nach der Einrichtung, wenn das Netz zurückkommt und wenn die
 // App wieder sichtbar wird (höchstens alle 2 min); nach dem Speichern werden nur die Änderungen hochgeladen.
+// Automatisch wird nur gelesen, was seit dem letzten Abgleich in der Cloud geändert wurde (Lesezeiger, planCloudRead);
+// „Jetzt abgleichen“, „Cloud-Stand prüfen“ und der erste Abgleich eines Geräts lesen alles.
 // Logik: core/cloudSync.js; Firebase: cloud/firebase.js. Siehe docs/Firebase-Sync-Konzept.md, Abschnitt 7.
 import { MAX_ENC_LENGTH } from '../core/cloudRules.js';
 import { describeCloudError, isKnownCloudError } from '../core/cloudSetup.js';
 import {
   AUTO_SYNC_DEBOUNCE_MS, AUTO_SYNC_META_KEY, buildLocalRecordIndex, CLOUD_SYNC_META_KEY, compareSyncState, decideAutoSync,
-  describeSyncPlan, describeSyncResult, planPendingUpload, summarizeLocalJournal, SYNC_KIND_LABELS, SYNC_KINDS, SYNC_SCHEMA_VERSION
+  describeSyncPlan, describeSyncResult, nextReadCursor, planCloudRead, planPendingUpload, summarizeLocalJournal,
+  SYNC_KIND_LABELS, SYNC_KINDS, SYNC_SCHEMA_VERSION
 } from '../core/cloudSync.js';
 import { CryptoError, decryptJson, encryptJson } from '../core/crypto.js';
 import { sanitizeAmmoList } from '../core/ammo.js';
@@ -20,7 +23,7 @@ import { DEFAULT_SCORING_PROFILES, sanitizeScoringProfileList, sanitizeWeaponLis
 import { sanitizeClubList, sanitizeShooter } from '../core/people.js';
 import { sanitizeRangeList } from '../core/ranges.js';
 import { sanitizeTrash } from '../core/trash.js';
-import { listRecords, putRecord } from '../cloud/firebase.js';
+import { listRecords, listRecordsSince, putRecord } from '../cloud/firebase.js';
 import { store } from '../store.js';
 import { refreshAfterMasterImport } from './backup.js';
 import { getCloudContext, waitForCloud } from './cloud.js';
@@ -32,7 +35,7 @@ const UPLOAD_PARALLEL = 8;
 
 const sync = {
   busy: false,
-  last: null,       // { projectId, uid, at, uploaded, downloaded } letzter Abgleich (Meta cloudSync)
+  last: null,       // { projectId, uid, at, uploaded, downloaded, cursor, fullAt } letzter Abgleich (Meta cloudSync)
   result: '',       // Ergebnis des letzten Abgleichs in dieser Sitzung
   resultTone: '',   // '' | 'ok' | 'warn' | 'error'
   compare: null,    // { at, cmp } letzter Vergleich lokal ↔ Cloud
@@ -218,12 +221,13 @@ function logUnexpected(err) {
   if (!(err && err.userMessage) && !isKnownCloudError(err)) console.error('Cloud-Abgleich:', err);
 }
 
-// Lokalen Stand und Cloud lesen und vergleichen
-async function loadComparison(ctx) {
+// Lokalen Stand und Cloud lesen und vergleichen; full = false: nur Änderungen seit dem Lesezeiger (sofern vorhanden)
+async function loadComparison(ctx, { full = true } = {}) {
   await waitForCloud();
   const state = await dbReadSyncState();
-  const remote = await listRecords(ctx.user.uid);
-  return { state, remote, cmp: compareSyncState(state.journal, remote) };
+  const since = planCloudRead(lastSyncForContext(ctx), { full });
+  const remote = since ? await listRecordsSince(ctx.user.uid, since) : await listRecords(ctx.user.uid);
+  return { state, remote, since, cmp: compareSyncState(state.journal, remote, { partial: Boolean(since) }) };
 }
 
 export async function checkCloudState() {
@@ -318,17 +322,23 @@ async function reloadFromDb() {
   await refreshAfterMasterImport();
 }
 
-// quiet (automatisch): Hinweis nur, wenn Cloud-Stände übernommen wurden; Cloud nicht erneut lesen (Lesekontingent)
+// quiet (automatisch): Hinweis nur, wenn Cloud-Stände übernommen wurden; nur Änderungen lesen und danach die Cloud
+// nicht erneut lesen (Lesekontingent)
 async function executeSync(ctx, prepared = null, { quiet = false } = {}) {
   const uid = ctx.user.uid;
   const key = ctx.localKey.key;
-  const { state, cmp } = prepared || await loadComparison(ctx);
+  const previous = lastSyncForContext(ctx);
+  const { state, remote, since, cmp } = prepared || await loadComparison(ctx, { full: !quiet });
   const down = await downloadAll(cmp, key);
   const up = await uploadAll(cmp, state, uid, key);
   if (down.applied) await reloadFromDb();
 
   const at = new Date().toISOString();
-  sync.last = { projectId: ctx.config.projectId, uid, at, uploaded: up.uploaded, downloaded: down.applied };
+  const clean = !down.failed && !down.skipped && !cmp.newerApp;
+  sync.last = {
+    projectId: ctx.config.projectId, uid, at, uploaded: up.uploaded, downloaded: down.applied,
+    ...nextReadCursor(previous, { remoteList: remote, since, clean, at })
+  };
   await dbSetMeta(CLOUD_SYNC_META_KEY, sync.last);
 
   const failed = down.failed + up.failed;
@@ -410,9 +420,10 @@ function runQueuedAutoSync() {
   if (mode) setTimeout(() => runAutoSync(mode), 0);
 }
 
-// Voller Abgleich im Hintergrund; erster Abgleich mit Daten auf beiden Seiten braucht die Bestätigung („Jetzt abgleichen“)
+// Abgleich im Hintergrund (liest nur Änderungen seit dem Lesezeiger); erster Abgleich mit Daten auf beiden Seiten
+// braucht die Bestätigung („Jetzt abgleichen“)
 async function autoFullSync(ctx) {
-  const prepared = await loadComparison(ctx);
+  const prepared = await loadComparison(ctx, { full: false });
   const { cmp } = prepared;
   if (!lastSyncForContext(ctx) && cmp.upload.length && cmp.download.length) {
     sync.result = `Erster Abgleich dieses Geräts (${describeSyncPlan(cmp)}): bitte „Jetzt abgleichen“ antippen und bestätigen.`;
