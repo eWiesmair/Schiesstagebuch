@@ -56,6 +56,15 @@ verlässt sie die App.
     **Ergebnis** (Platz/Teilnehmer, Gesamtergebnis, IPSC Hit Factor von Hand) → **MantisX** → **Notiz** bzw. Bewerbsbericht
   - **MantisX** (Training und DryFire, Häkchen „MantisX-Daten“) erst nach Freischalten unter **Einstellungen →
     Funktionen** (Standard: aus, gilt je Gerät); Einträge mit MantisX-Daten zeigen die Karte immer
+  - **MantisX-Export importieren** (Einstellungen → Funktionen, bei freigeschaltetem MantisX): beide CSV-Dateien des
+    MantisX-Exports (`…-sessions.csv`, `…-shots.csv`) wählen → Waffe je MantisX-Waffe zuordnen (Vorschlag über den
+    Namen) → Vorschau je Tag → Importieren. Je Tag und Waffe eine DryFire-Aktivität; Sessions „live fire“ kommen zum
+    Training des Tages mit dieser Waffe (sonst neues Training ohne Ablauf, Schusszahl = Summe). Je MantisX-Session ein
+    Durchgang: Ø Score aus den Einzelschüssen (der Session-Score der Liste ist bei Ziehübungen 0,0 und bei
+    „1-Nachladen-1“ ein anderer Wert), bei Ziehübungen beste und Ø Ziehzeit, sonst Dauer bis zum letzten Schuss,
+    Fehlerbilder (Problem je Schuss, deutsch). Datum in der Zeitzone des Geräts. Schon importierte Sessions (MantisX-ID)
+    bleiben unverändert; ein von Hand eingetragener Durchgang mit gleicher Übung und Schusszahl wird ersetzt; nichts
+    wird gelöscht; eine im Editor offene Aktivität wird übersprungen
   - Ablauf Ringe/Punkte: Runden × Schuss (Standard 10 × 5); Höchstwert und Wertung des Innenzehners kommen aus der
     **Scheibe** des Wertungsmodus (Anzeige im Setup mit Bild, z. B. „Präzision 1–10 + X · Höchstwert 10“);
     IPSC: **Papierziele** (Standard 10, je 1–3 Treffer A/C/D/M) und **Stahlziele** (je 1 Treffer:
@@ -226,6 +235,7 @@ src/
       stats.js        Wertung & Statistik (Ringe, IPSC Minor/Major, Fallscheiben)
       session.js      gespeichertes Format, Kennzahlen, Schema-Version
       backup.js       JSON-Backup, Import-Normalisierung
+      mantisImport.js MantisX-CSV-Import: CSV lesen, Durchgänge je Session, Waffe zuordnen, Import planen
       share.js        Stammdaten teilen: Export der Auswahl, Import mit Aktualisierung (ID/Name)
       trash.js        Papierkorb (30 Tage)
       journal.js      Änderungsprotokoll je Datensatz (Fingerabdruck, Grabsteine, Abgleich-Status)

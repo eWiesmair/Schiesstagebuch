@@ -3,7 +3,7 @@
 // zusätzlich zu den Treffern, bei DryFire die einzige Wertung.
 import { SENSOR_DRILL_SUGGESTIONS, SENSORS, SENSOR_TIME_KINDS, MAX_SENSOR_RUNS } from '../core/constants.js';
 import {
-  createSensorRun, getSensorKpis, isDryfire, isEmptySensorRun, normalizeSensorScore, normalizeSensor,
+  createSensorRun, describeSensorProblems, formatSensorSeconds, getSensorKpis, isDryfire, isEmptySensorRun, normalizeSensorScore, normalizeSensor,
   normalizeSensorShots, normalizeSensorTime, normalizeSensorTimeKind, summarizeSensor
 } from '../core/sensor.js';
 import { store } from '../store.js';
@@ -154,8 +154,22 @@ function buildRunRow() {
     kind.appendChild(o);
   });
   grid.append(field('Schuss', shots), field('Ø Score', score), field('Zeit (s)', time), field('Zeit ist', kind));
-  row.append(head, grid);
+  // Nur aus dem CSV-Import: Ø Ziehzeit und Fehlerbilder (nicht bearbeitbar)
+  const extra = document.createElement('p');
+  extra.dataset.role = 'extra';
+  extra.className = 'hidden text-[10px] text-slate-500 leading-snug';
+  row.append(head, grid, extra);
   return row;
+}
+
+// "MantisX-Import · Ø Ziehzeit 3,23 s · Nach vorn drücken 67 % · Handballen drückt 33 %"; ohne Import ''
+function describeImportExtras(run) {
+  if (!run || !run.mantisId) return '';
+  return [
+    'MantisX-Import',
+    run.avgTime !== undefined && run.avgTime !== '' ? `Ø Ziehzeit ${formatSensorSeconds(run.avgTime)}` : '',
+    describeSensorProblems(run.problems, 3)
+  ].filter(Boolean).join(' · ');
 }
 
 function setValue(el, value) {
@@ -216,6 +230,10 @@ export function renderSensorUI() {
     row.dataset.runIndex = String(i);
     ['drill', 'shots', 'score', 'time'].forEach(name => setValue(row.querySelector(`[data-field="${name}"]`), displayValue(list[i], name)));
     row.querySelector('[data-field="timeKind"]').value = normalizeSensorTimeKind(list[i].timeKind);
+    const extra = describeImportExtras(list[i]);
+    const extraEl = row.querySelector('[data-role="extra"]');
+    extraEl.textContent = extra;
+    extraEl.classList.toggle('hidden', !extra);
   });
   byId('btnAddSensorRun').disabled = list.length >= MAX_SENSOR_RUNS;
   renderDrillDatalist();

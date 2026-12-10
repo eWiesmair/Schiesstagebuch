@@ -25,6 +25,30 @@
                   <div class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></div>
                 </div>
             </label>
+            <!-- MantisX-Export (CSV) importieren: nur bei freigeschaltetem MantisX -->
+            <div id="mantisImportCard" class="hidden p-3 rounded-xl bg-tactical-950 border border-white/10 space-y-2">
+              <div class="text-sm font-semibold text-slate-100">MantisX-Export importieren (CSV)</div>
+              <div class="text-[11px] text-slate-400 leading-relaxed">
+                Beide Dateien aus dem MantisX-Export wählen: <b>…-sessions.csv</b> und <b>…-shots.csv</b>. Je Tag und Waffe
+                eine DryFire-Aktivität; Sessions „live fire“ kommen zum Training des Tages (sonst neues Training).
+                Je Session ein Durchgang mit Ø Score aus den Einzelschüssen, Ziehzeit (beste und Ø) bzw. Dauer und Fehlerbildern.
+                Schon importierte Sessions werden übersprungen, nichts wird gelöscht.
+              </div>
+              <label class="inline-flex px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-xs font-bold cursor-pointer transition">
+                CSV-Dateien wählen
+                <input id="inputMantisCsv" type="file" accept=".csv,text/csv,text/comma-separated-values" multiple class="hidden" />
+              </label>
+              <div id="mantisImportPreview" class="hidden pt-2 border-t border-white/10 space-y-2">
+                <div id="mantisImportFiles" class="text-[11px] text-slate-300 space-y-0.5"></div>
+                <div id="mantisImportWeapons" class="space-y-1.5"></div>
+                <p id="mantisImportHint" class="text-[11px] text-slate-400"></p>
+                <ul id="mantisImportDays" class="max-h-64 overflow-y-auto text-[11px] space-y-1"></ul>
+                <div class="flex flex-wrap gap-2">
+                  <button id="btnMantisImport" type="button" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-slate-950 text-xs font-bold transition">Importieren</button>
+                  <button id="btnMantisImportCancel" type="button" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs font-semibold text-slate-200 transition">Abbrechen</button>
+                </div>
+              </div>
+            </div>
             <!-- Fotoauswertung über ein Claude-Projekt: Antwort enthält einen Treffer-Link (#treffer?…) -->
             <div id="photoEvalCard" class="p-3 rounded-xl bg-tactical-950 border border-white/10 space-y-2">
               <div class="text-sm font-semibold text-slate-100">Scheibenfoto mit KI auswerten (Claude oder Gemini)</div>
