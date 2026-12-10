@@ -43,6 +43,19 @@ export function getSessionSummary(session) {
   return summary;
 }
 
+/**
+ * Gespeicherte Kennzahlen auf die aktuelle Version bringen (verändert das Objekt). true = geändert.
+ * Kennzahlen einer NEUEREN Version (von einem Gerät mit neuerer App) bleiben unangetastet – sonst würden
+ * sich zwei Geräte über den Cloud-Abgleich gegenseitig zurücksetzen.
+ */
+export function upgradeSessionSummary(session) {
+  if (!session) return false;
+  const v = session.summary && Number.isInteger(session.summary.v) ? session.summary.v : 0;
+  if (v >= SUMMARY_VERSION) return false;
+  session.summary = buildSummary(computeStatistics(cloneSessionToEditor(session)));
+  return true;
+}
+
 // Ø Wert je Schuss (vor IPSC-Strafen), ungerundet – aus den Kennzahlen
 export function summaryAvgPerShot(summary) {
   return summary.totalShots > 0 ? summary.hitPoints / summary.totalShots : 0;

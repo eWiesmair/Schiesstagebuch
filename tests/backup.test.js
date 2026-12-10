@@ -5,7 +5,8 @@ import {
 import { SESSION_SCHEMA_VERSION } from '../src/js/core/constants.js';
 import { createNewEditorState } from '../src/js/core/model.js';
 import {
-  buildSummary, chronological, getSessionSummary, SUMMARY_VERSION, summaryAvgPerShot, toStoredSession
+  buildSummary, chronological, getSessionSummary, SUMMARY_VERSION, summaryAvgPerShot, toStoredSession,
+  upgradeSessionSummary
 } from '../src/js/core/session.js';
 import { computeStatistics } from '../src/js/core/stats.js';
 
@@ -40,6 +41,21 @@ describe('Gespeichertes Format', () => {
   it('berechnet fehlende Kennzahlen bei alten Einträgen nach', () => {
     const { summary, ...old } = sampleSession();
     expect(getSessionSummary(old)).toEqual(summary);
+  });
+
+  it('upgradeSessionSummary: fehlende/alte Kennzahlen neu, aktuelle und neuere bleiben', () => {
+    const fresh = sampleSession();
+    const { summary, ...noSummary } = fresh;
+    expect(upgradeSessionSummary(noSummary)).toBe(true);
+    expect(noSummary.summary).toEqual(summary);
+    const old = { ...fresh, summary: { totalScore: 1 } };
+    expect(upgradeSessionSummary(old)).toBe(true);
+    expect(old.summary).toEqual(summary);
+    expect(upgradeSessionSummary(fresh)).toBe(false);
+    const newer = { ...fresh, summary: { v: SUMMARY_VERSION + 1, totalScore: 1 } };
+    expect(upgradeSessionSummary(newer)).toBe(false);
+    expect(newer.summary.totalScore).toBe(1);
+    expect(upgradeSessionSummary(null)).toBe(false);
   });
 
   it('aktuelle gespeicherte Kennzahlen werden direkt verwendet', () => {
