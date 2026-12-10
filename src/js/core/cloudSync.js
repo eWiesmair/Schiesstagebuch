@@ -5,7 +5,10 @@
 // In der Cloud liegt je Datensatz ein Dokument mit updatedAt/deletedAt (unverschlüsselt) und dem verschlüsselten Inhalt.
 // Entscheidung je Datensatz: der neuere Stand gewinnt (gleiche Zeit = gleicher Stand).
 import { SESSION_SCHEMA_VERSION } from './constants.js';
-import { applyRemoteEntry, collectSyncRecords, sanitizeJournal, SHOOTER_META_KEY, SYNC_LIST_KINDS } from './journal.js';
+import {
+  applyRemoteEntry, collectSyncRecords, MANTIS_DELETED_META_KEY, mergeMantisDeletedIds, reconcileJournal, sanitizeJournal,
+  SHOOTER_META_KEY, SYNC_LIST_KINDS
+} from './journal.js';
 import { addToTrash, sanitizeTrash } from './trash.js';
 
 // Format, mit dem diese App-Version schreibt (Regel: ein älteres Format darf ein neueres nicht überschreiben)
@@ -14,7 +17,7 @@ export const SYNC_SCHEMA_VERSION = SESSION_SCHEMA_VERSION;
 export const CLOUD_SYNC_META_KEY = 'cloudSync';
 
 // Anzeigereihenfolge und Bezeichnungen der Datensatz-Arten
-export const SYNC_KINDS = ['session', 'weapon', 'ammo', 'range', 'target', 'profile', 'club', 'authority', 'shooter'];
+export const SYNC_KINDS = ['session', 'weapon', 'ammo', 'range', 'target', 'profile', 'club', 'authority', 'shooter', 'mantis'];
 export const SYNC_KIND_LABELS = {
   session: 'Einträge',
   weapon: 'Waffen',
@@ -24,7 +27,8 @@ export const SYNC_KIND_LABELS = {
   profile: 'Wertungsmodi',
   club: 'Vereine',
   authority: 'Behördenkontakte',
-  shooter: 'Schützendaten'
+  shooter: 'Schützendaten',
+  mantis: 'Gelöschte MantisX-Sessions'
 };
 
 const KIND_META_KEY = Object.fromEntries(Object.entries(SYNC_LIST_KINDS).map(([key, kind]) => [kind, key]));
@@ -201,11 +205,14 @@ const normName = (v) => String(v === null || v === undefined ? '' : v).replace(/
  * Liefert {
  *   sessionPuts, sessionDeletes (IDs), meta (nur geänderte Schlüssel), trash (null = unverändert), journal,
  *   applied: Anzahl übernommen, trashed: Anzahl in den Papierkorb verschoben,
- *   skipped: [{ kind, id, reason: 'name' | 'kind' }]
+ *   skipped: [{ kind, id, reason: 'name' | 'kind' }],
+ *   localChanges: Anzahl beim Zusammenführen entstandener eigener Änderungen (im Journal ausstehend → hochladen)
  * }
  * Regeln: Nur wenn der Cloud-Stand neuer ist als das Journal. Gelöschte Einträge kommen in den Papierkorb,
  * gelöschte Stammdaten werden entfernt. Stammdaten mit gleichem Namen, aber anderer ID werden nicht übernommen
  * (sonst verwürfe die Bereinigung beim Laden einen davon stillschweigend).
+ * MantisX-Löschliste („mantis“): Vereinigung beider Stände statt Ersetzen (IDs gehen nie verloren). Enthält die
+ * Vereinigung mehr als der Cloud-Stand, gilt sie als eigene Änderung und wird beim nächsten Hochladen übertragen.
  */
 export function planRemoteApply(state, items, nowIso = new Date().toISOString()) {
   let journal = sanitizeJournal(state.journal);
@@ -217,6 +224,7 @@ export function planRemoteApply(state, items, nowIso = new Date().toISOString())
   let trash = null;
   let applied = 0;
   let trashed = 0;
+  let localChanges = 0;
   const skipped = [];
 
   const listFor = (key) => {
@@ -265,6 +273,21 @@ export function planRemoteApply(state, items, nowIso = new Date().toISOString())
       meta[key] = list;
     } else if (kind === 'shooter') {
       meta[SHOOTER_META_KEY] = deletedAt ? null : record;
+    } else if (kind === 'mantis') {
+      const remoteIds = deletedAt ? [] : mergeMantisDeletedIds(record.ids);
+      const local = MANTIS_DELETED_META_KEY in meta ? meta[MANTIS_DELETED_META_KEY] : state.meta && state.meta[MANTIS_DELETED_META_KEY];
+      const merged = mergeMantisDeletedIds(local, remoteIds);
+      meta[MANTIS_DELETED_META_KEY] = merged;
+      journal = applyRemoteEntry(journal, { kind, id, updatedAt, deletedAt, record: deletedAt ? null : { ids: remoteIds } });
+      if (merged.join() !== remoteIds.join()) {
+        const key = `${kind}:${id}`;
+        // Änderungszeit nach dem Cloud-Stand (die Regeln verlangen beim Hochladen einen neueren Stand)
+        const stamp = time(nowIso) > time(updatedAt) ? nowIso : new Date(time(updatedAt) + 1).toISOString();
+        journal = reconcileJournal(journal, [{ kind, id, updatedAt: '', record: { ids: merged } }], stamp, { keys: [key] }).journal;
+        localChanges += 1;
+      }
+      applied += 1;
+      return;
     } else {
       skipped.push({ kind, id, reason: 'kind' });
       return;
@@ -282,7 +305,8 @@ export function planRemoteApply(state, items, nowIso = new Date().toISOString())
     journal,
     applied,
     trashed,
-    skipped
+    skipped,
+    localChanges
   };
 }
 

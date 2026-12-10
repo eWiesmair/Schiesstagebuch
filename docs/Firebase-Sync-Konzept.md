@@ -128,6 +128,7 @@ Gelöschte Datensätze bleiben als Grabstein (`deletedAt`, `enc: ''`) dauerhaft 
 | `club` | Meta `clubs` | Vereine |
 | `authority` | Meta `authorityLog` | Behördenkontakte |
 | `shooter` | Meta `shooterProfile`, feste ID `me` (nur wenn ein Feld außer Land ausgefüllt ist) | Schützendaten |
+| `mantis` | Meta `mantisDeletedIds` als `{ ids }`, feste ID `deleted` (nur wenn nicht leer); beim Einspielen **Vereinigung** mit dem lokalen Stand (sortiert, max. 5000), ist sie größer als der Cloud-Stand → eigene Änderung, wird hochgeladen | Gelöschte MantisX-Sessions |
 
 **Nicht abgeglichen** (gerätebezogen): Entwurf (`localStorage`), `afterSaveOffer`, `mantisEnabled`, `lastBackupAt`,
 `recordOptions` (Nachweis-Optionen), Papierkorb-Inhalt (Löschungen von anderswo landen aber im Papierkorb), alle

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyRemoteEntry, changedJournalRows, collectSyncRecords, createJournal, journalFromRows, journalHead, hashRecord, hasShooterData, listChangesSince, listPendingChanges, markSynced,
-  reconcileJournal, sanitizeJournal, stableStringify, SYNC_META_KEYS
+  mergeMantisDeletedIds, metaKeyKind, reconcileJournal, sanitizeJournal, stableStringify, SYNC_META_KEYS
 } from '../src/js/core/journal.js';
 
 const T0 = '2026-12-01T10:00:00.000Z';
@@ -52,7 +52,31 @@ describe('collectSyncRecords', () => {
   });
 
   it('kennt die Meta-Schlüssel der synchronisierten Daten', () => {
-    expect(SYNC_META_KEYS).toEqual(['customWeapons', 'customAmmo', 'customRanges', 'scoringProfiles', 'targets', 'clubs', 'authorityLog', 'shooterProfile']);
+    expect(SYNC_META_KEYS).toEqual(['customWeapons', 'customAmmo', 'customRanges', 'scoringProfiles', 'targets', 'clubs', 'authorityLog', 'shooterProfile', 'mantisDeletedIds']);
+    expect(SYNC_META_KEYS.map(metaKeyKind)).toEqual(['weapon', 'ammo', 'range', 'profile', 'target', 'club', 'authority', 'shooter', 'mantis']);
+  });
+
+  it('MantisX-IDs gelöschter Einträge: ein Datensatz mantis:deleted (nur wenn nicht leer)', () => {
+    const records = collectSyncRecords({ meta: { mantisDeletedIds: ['35825165', '35813177', 'x', '35813177'] } });
+    expect(records).toEqual([{ kind: 'mantis', id: 'deleted', updatedAt: '', record: { ids: ['35813177', '35825165'] } }]);
+    expect(collectSyncRecords({ meta: { mantisDeletedIds: [] } })).toEqual([]);
+    expect(collectSyncRecords({ meta: { mantisDeletedIds: null } })).toEqual([]);
+  });
+});
+
+describe('mergeMantisDeletedIds', () => {
+  it('vereinigt, bereinigt und sortiert numerisch (gleiches Ergebnis auf allen Geräten)', () => {
+    expect(mergeMantisDeletedIds(['9', '100', 'abc', '', null], [100, '010', '9'])).toEqual(['9', '10', '100']);
+    expect(mergeMantisDeletedIds(['2', '1'], ['3'])).toEqual(mergeMantisDeletedIds(['3'], ['1', '2']));
+    expect(mergeMantisDeletedIds(undefined, 'x')).toEqual([]);
+  });
+
+  it('behält höchstens 5000 IDs (die neuesten = größten)', () => {
+    const many = Array.from({ length: 5003 }, (_, i) => String(i + 1));
+    const merged = mergeMantisDeletedIds(many);
+    expect(merged).toHaveLength(5000);
+    expect(merged[0]).toBe('4');
+    expect(merged[4999]).toBe('5003');
   });
 });
 

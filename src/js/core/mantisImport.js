@@ -1,15 +1,16 @@
 // MantisX-CSV-Import (reine Funktionen, ohne DOM): liest den Export der MantisX-App
 // (…-sessions.csv: eine Zeile je Session; …-shots.csv: eine Zeile je Schuss), bildet je MantisX-Session
 // einen Durchgang und plant, welche Aktivitäten neu entstehen oder ergänzt werden. Geschrieben wird nichts.
-import { MAX_MANTIS_DELETED, MAX_SENSOR_RUNS } from './constants.js';
+import { MAX_SENSOR_RUNS } from './constants.js';
+import { mergeMantisDeletedIds } from './journal.js';
 import { applyWeaponToState } from './masterdata.js';
 import { cloneSessionToEditor, createId } from './model.js';
 import { createSensorRun, getMantisIds, normalizeMantisIdList } from './sensor.js';
 import { getSessionType } from './sessionType.js';
 import { toStoredSession } from './session.js';
 
-// Meta-Schlüssel (nur dieses Gerät): MantisX-IDs aus gelöschten Einträgen, die nicht erneut importiert werden
-export const MANTIS_DELETED_META_KEY = 'mantisDeletedIds';
+// Meta-Schlüssel: MantisX-IDs aus gelöschten Einträgen, die nicht erneut importiert werden (Cloud-Abgleich: „mantis:deleted“)
+export { MANTIS_DELETED_META_KEY } from './journal.js';
 
 /* ------------------------------- CSV lesen ------------------------------- */
 
@@ -195,7 +196,7 @@ export function addDeletedMantisIds(list, sessions) {
   const ids = (sessions || []).flatMap(s => (s ? [...getMantisIds(s.sensorRuns), ...normalizeMantisIdList(s.mantisSkipped)] : []));
   const prev = Array.isArray(list) ? list : [];
   if (!ids.length) return prev;
-  return [...new Set([...prev, ...ids].map(String))].filter(id => /^\d{1,20}$/.test(id)).slice(-MAX_MANTIS_DELETED);
+  return mergeMantisDeletedIds(prev, ids);
 }
 
 /**

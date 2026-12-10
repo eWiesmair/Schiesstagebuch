@@ -9,7 +9,7 @@ import { DB_NAME, DB_VERSION, STORE_JOURNAL, STORE_META, STORE_SESSIONS, STORE_T
 import { planRemoteApply } from './cloudSync.js';
 import {
   changedJournalRows, collectSyncRecords, createJournal, JOURNAL_HEAD_META_KEY, journalFromRows, journalHead,
-  LEGACY_JOURNAL_META_KEY, reconcileJournal, sanitizeJournal, SHOOTER_META_KEY, SYNC_LIST_KINDS, SYNC_META_KEYS
+  LEGACY_JOURNAL_META_KEY, metaKeyKind, reconcileJournal, sanitizeJournal, SYNC_META_KEYS
 } from './journal.js';
 import { createId } from './model.js';
 import { diffTrash, LEGACY_TRASH_META_KEY, sanitizeTrash } from './trash.js';
@@ -280,7 +280,7 @@ export function dbGetJournal() {
 function toJournalScope({ sessionIds = [], metaKeys = [] }) {
   return {
     keys: sessionIds.map(id => `session:${id}`),
-    kinds: metaKeys.map(key => (key === SHOOTER_META_KEY ? 'shooter' : SYNC_LIST_KINDS[key])).filter(Boolean)
+    kinds: metaKeys.map(metaKeyKind).filter(Boolean)
   };
 }
 
@@ -419,7 +419,11 @@ export function dbApplyRemoteChanges(items, nowIso) {
       if (plan.trash) writeTrashInTx(tx, plan.trash, state.trash);
       if (plan.applied) writeJournalInTx(tx, state.journal, plan.journal);
     });
-    tx.oncomplete = () => resolve(plan);
+    tx.oncomplete = () => {
+      // Beim Einspielen zusammengeführt (z. B. MantisX-Löschliste): eigene Änderung → Beobachter (Hochladen)
+      if (plan && plan.localChanges && journalListeners.size) notifyJournalChange(plan.journal);
+      resolve(plan);
+    };
     tx.onerror = () => reject(tx.error);
     tx.onabort = () => reject(tx.error || new Error('Einspielen abgebrochen'));
   }));
