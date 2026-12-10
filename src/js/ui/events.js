@@ -18,6 +18,10 @@ import {
 } from './export.js';
 import { getKeypadTokens, handleBackspace, setIpscTime, stepIpscPenalty, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
 import { FILTER_IDS, renderLogbookView, resetLogbookPaging, showMoreLogbookEntries, toggleFilterPanel } from './logbook.js';
+import { closeClubForm, closeShooterForm } from './master/people.js';
+import { closeProfileForm } from './master/profiles.js';
+import { closeRangeForm } from './master/ranges.js';
+import { closeWeaponForm } from './master/weapons.js';
 import { closeAuthorityForm, isAuthorityFormOpen } from './proof.js';
 import { canvas, renderCanvas } from './preview.js';
 import { confirmDeleteSession, openCaptureFromHome, returnFromEditorToEntry, saveCurrentSession, startNewSession } from './sessions.js';
@@ -249,6 +253,10 @@ export function bindEvents() {
   byId('btnEmptyTrash').addEventListener('click', confirmEmptyTrash);
 
   // Tastatursteuerung
+  // Escape in den Stammdaten: offene Formulare schließen (Munition siehe unten)
+  const MASTER_FORMS = [['weaponForm', closeWeaponForm], ['profileForm', closeProfileForm], ['rangeForm', closeRangeForm],
+    ['shooterForm', closeShooterForm], ['clubForm', closeClubForm]];
+  const closeOpenMasterForms = () => MASTER_FORMS.forEach(([id, close]) => { if (!byId(id).classList.contains('hidden')) close(); });
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
       if (store.activeView === 'editor') {
@@ -262,6 +270,7 @@ export function bindEvents() {
       const confirmOpen = !byId('confirmModal').classList.contains('hidden');
       const zoomOpen = !byId('zoomModal').classList.contains('hidden');
       if (!confirmOpen && !zoomOpen && isAmmoFormOpen()) closeAmmoForm();
+      if (!confirmOpen && store.activeView === 'master') closeOpenMasterForms();
       const recordOpen = !byId('recordModal').classList.contains('hidden') || !byId('recordPreview').classList.contains('hidden');
       if (!confirmOpen && !recordOpen && store.activeView === 'proof' && isAuthorityFormOpen()) closeAuthorityForm();
       closeZoomModal();

@@ -22,17 +22,22 @@ export function normalizeCompetitionFields(src = {}) {
     placement: normalizePlacementNumber(src.placement),
     participants: normalizePlacementNumber(src.participants),
     competitionReport: String(src.competitionReport || '').slice(0, COMPETITION_REPORT_MAX),
-    awardResult: normalizeAwardResult(src.awardResult),
+    awardResult: normalizeAwardResult(src.awardResult, { hitFactor: src.scoringMode === 'ipsc' }),
     awardMax: normalizeAwardResult(src.awardMax), // Siegerehrung (Ringe/Punkte): Höchstwert der Gesamtwertung
-    manualHitFactor: normalizeAwardResult(src.manualHitFactor) // IPSC-Bewerb: Hit Factor von Hand
+    manualHitFactor: normalizeAwardResult(src.manualHitFactor, { hitFactor: true }) // IPSC-Bewerb: Hit Factor von Hand
   };
 }
 
-// Gesamtergebnis (Siegerehrung, Bewerb ohne Ablauf): '' oder Zahl 0 … 99999 (max. 4 Nachkommastellen, "512,5" erlaubt)
-export function normalizeAwardResult(value) {
+// Gesamtergebnis (Siegerehrung, Bewerb ohne Ablauf): '' oder Zahl 0 … 99999 (max. 4 Nachkommastellen, "512,5" erlaubt).
+// Tausenderpunkt im Text: "1.024,5" immer; "1.200" (Punkt + genau 3 Ziffern) nur bei Ringen/Punkten – ein Hit Factor
+// (hitFactor: true) wie "5.123" bleibt eine Dezimalzahl.
+export function normalizeAwardResult(value, { hitFactor = false } = {}) {
   if (value === null || value === undefined) return '';
-  const str = String(value).trim().replace(/\s/g, '').replace(',', '.');
+  let str = String(value).trim().replace(/\s/g, '');
   if (!str) return '';
+  // gespeicherte Zahlen nicht neu deuten, nur eingegebener Text kann Tausenderpunkte enthalten
+  if (typeof value === 'string' && (str.includes(',') || (!hitFactor && /^\d{1,3}(\.\d{3})+$/.test(str)))) str = str.replace(/\./g, '');
+  str = str.replace(',', '.');
   const n = Number(str);
   if (!Number.isFinite(n) || n < 0 || n > MAX_AWARD_RESULT) return '';
   return Math.round(n * 10000) / 10000;

@@ -64,6 +64,17 @@ test('Stammdaten: Pflichtfeld-Fehler und Abbrechen', async ({ page }) => {
   await expect(page.locator('#weaponForm')).toBeHidden();
 });
 
+test('Stammdaten: Escape schließt das offene Formular', async ({ page }) => {
+  await openMaster(page);
+  for (const [button, form] of [['btnNewWeapon', 'weaponForm'], ['btnNewRange', 'rangeForm'], ['btnNewProfile', 'profileForm'],
+    ['btnNewClub', 'clubForm'], ['btnEditShooter', 'shooterForm'], ['btnNewAmmo', 'ammoForm']]) {
+    await page.click(`#${button}`);
+    await visible(page, form);
+    await page.keyboard.press('Escape');
+    await expect(page.locator(`#${form}`)).toBeHidden();
+  }
+});
+
 test('Stammdaten: Waffe bearbeiten und löschen', async ({ page }) => {
   await openMaster(page);
   await page.click('#btnNewWeapon');
