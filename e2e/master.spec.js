@@ -190,6 +190,12 @@ test('Stammdaten: Wertungsmodus wählt eine Scheibe, Setup zeigt sie (ohne Höch
   await page.click('#tabBtnHits');
   await expect(page.locator('#uiRoundRow_0')).toBeVisible();
   await expect(page.locator('#keypadGrid')).toContainText('12');
+  // Wertung „höchster Ring + 1“: kein X im Tastenfeld, auch nicht per Tastatur
+  await expect(page.locator('#keypadGrid button', { hasText: /^X$/ })).toHaveCount(0);
+  await expect(page.locator('#keypadGrid button')).toHaveCount(14); // 12 … 0 + N/A
+  await page.locator('#uiRoundRow_0 button').nth(1).click();
+  await page.keyboard.press('x');
+  await expect(page.locator('#uiRoundRow_0 button').nth(1)).toHaveText('–');
 });
 
 test('Stammdaten: Scheiben – Vorlagen mit Bild, neue Scheibe aus Vorlage, ohne Maße', async ({ page }) => {

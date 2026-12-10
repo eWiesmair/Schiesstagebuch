@@ -105,7 +105,7 @@
 
             <!-- IPSC: Zeit & Strafen (für Punkte nach Strafen und Hit Factor) -->
             <div id="ipscScoreCard" class="hidden rounded-2xl bg-tactical-900 border border-white/10 p-3 space-y-2.5">
-              <div class="grid grid-cols-3 gap-2">
+              <div class="grid gap-1.5 sm:gap-2" style="grid-template-columns: 1fr 1fr 1.4fr">
                 <label class="block space-y-1">
                   <span class="block text-[11px] text-slate-400 truncate">Zeit (Sek.)</span>
                   <input id="inputIpscTime" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 18,53" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-bold text-white placeholder-slate-600" />
@@ -171,10 +171,10 @@
 
               <div id="keypadGrid" class="grid gap-2"></div>
 
-              <div class="grid grid-cols-3 gap-2 pt-0.5">
-                <button id="btnKeyBackspace" type="button" class="py-2.5 px-2.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs sm:text-sm font-semibold text-slate-200 flex items-center justify-center gap-1 transition active:scale-95 touch-manipulation">⌫ Zurück</button>
-                <button id="btnKeyClearSlot" type="button" class="py-2.5 px-2.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs sm:text-sm font-semibold text-slate-300 flex items-center justify-center gap-1 transition active:scale-95 touch-manipulation">Löschen</button>
-                <button id="btnKeyNextRound" type="button" class="py-2.5 px-2.5 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-xs sm:text-sm font-semibold text-gold-400 flex items-center justify-center gap-1 transition active:scale-95 touch-manipulation"><span id="btnKeyNextRoundLabel">Nächste Runde</span> ↴</button>
+              <div class="grid gap-1.5 sm:gap-2" style="grid-template-columns: 1fr 1fr 1.4fr">
+                <button id="btnKeyBackspace" type="button" class="py-1.5 px-1.5 rounded-lg whitespace-nowrap bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs sm:text-sm font-semibold text-slate-200 flex items-center justify-center gap-1 transition active:scale-95 touch-manipulation">⌫ Zurück</button>
+                <button id="btnKeyClearSlot" type="button" class="py-1.5 px-1.5 rounded-lg whitespace-nowrap bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs sm:text-sm font-semibold text-slate-300 flex items-center justify-center gap-1 transition active:scale-95 touch-manipulation">Löschen</button>
+                <button id="btnKeyNextRound" type="button" class="py-1.5 px-1.5 rounded-lg whitespace-nowrap bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-xs sm:text-sm font-semibold text-gold-400 flex items-center justify-center gap-1 transition active:scale-95 touch-manipulation"><span id="btnKeyNextRoundLabel">Nächste Runde</span> ↴</button>
               </div>
             </div>
           </div>

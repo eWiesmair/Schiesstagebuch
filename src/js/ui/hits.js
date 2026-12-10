@@ -2,7 +2,7 @@
 import { IPSC_NOT_SCORED, IPSC_POINTS, IPSC_TILE_STYLES } from '../core/constants.js';
 import { formatHitFactor, formatSeconds } from '../core/format.js';
 import { getTargetPlan, normalizeIpscTime } from '../core/model.js';
-import { getRingMax, getRingTokens, getRowLabel, getTileStyle, isPlates, PLATE_TOKENS } from '../core/scoring.js';
+import { getRingMax, getRingTokens, getRowLabel, getTileStyle, isPlates, offersX, PLATE_TOKENS } from '../core/scoring.js';
 import { computeStatistics, getCurrentRounds } from '../core/stats.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
@@ -135,7 +135,7 @@ export function stepIpscPenalty(field, delta) {
 // Tasten je Zeile: Ringe X/Höchstwert…0, IPSC-Papier A/C/D/M, IPSC-Stahl und Fallscheiben S/M
 export function getKeypadTokens() {
   if (isPlates(store.state)) return PLATE_TOKENS;
-  if (store.state.scoringMode !== 'ipsc') return getRingTokens(getRingMax(store.state));
+  if (store.state.scoringMode !== 'ipsc') return getRingTokens(getRingMax(store.state), offersX(store.state));
   return activeRowKind() === 'steel' ? ['S', 'M'] : ['A', 'C', 'D', 'M', IPSC_NOT_SCORED];
 }
 
@@ -167,8 +167,8 @@ export function renderKeypadUI() {
   } else {
     grid.className = 'grid gap-1.5 sm:gap-2';
     const ringMax = getRingMax(store.state);
-    const tokens = getRingTokens(ringMax);
-    // Gleichmäßige Zeilen mit höchstens 7 Tasten (0–10 + N/A: 7 + 6, 0–11 + N/A: 2 × 7)
+    const tokens = getKeypadTokens();
+    // Gleichmäßige Zeilen mit höchstens 7 Tasten (X + 10…0 + N/A: 7 + 6, X + 11…0 + N/A: 2 × 7, 11…0 + N/A: 7 + 6)
     const cols = Math.ceil(tokens.length / Math.ceil(tokens.length / 7));
     grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
     tokens.forEach(token => {
