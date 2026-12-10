@@ -1,5 +1,6 @@
-import { expect, goHome, saveSession, test, visible } from './helpers.js';
-import { csv, SESSIONS, SHOTS } from './mantisCsv.js';
+import fs from 'node:fs';
+import { APP_URL, expect, goHome, saveSession, test, visible } from './helpers.js';
+import { csv, mantisFiles, SESSIONS, SHOTS } from './mantisCsv.js';
 
 async function openFeatures(page) {
   await page.click('#homeTileBackup');
@@ -129,4 +130,50 @@ test('MantisX-CSV-Import: nach dem Import geändert, entfernt oder gelöscht →
   await expect(page.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
   await expect(days.nth(1)).toContainText('16.10.2026 · Training – schon importiert, gelöscht');
   await expect(page.locator('#btnMantisImport')).toBeDisabled();
+});
+
+test('MantisX: gelöschte Sessions stehen im JSON-Backup – nach dem Einspielen auf einem neuen Gerät nicht erneut importiert', async ({ page, browser }) => {
+  await openFeatures(page);
+  await page.locator('#toggleMantis').check({ force: true });
+  await page.setInputFiles('#inputMantisCsv', mantisFiles());
+  await page.click('#btnMantisImport');
+  await expect(page.locator('#toast')).toContainText('MantisX importiert: 2 neu');
+  await goHome(page);
+  await page.click('#homeTileLogbook');
+  await page.locator('#logbookList > button', { hasText: '16.10.2026' }).click();
+  await page.click('#btnEntryDelete');
+  await page.click('#btnConfirmOk');
+  await visible(page, 'viewLogbook');
+  await goHome(page);
+
+  await page.click('#homeTileBackup');
+  for (const id of ['backupData', 'backupJson']) {
+    if (await page.locator(`#${id}Body`).isHidden()) await page.click(`#${id} .master-toggle`);
+  }
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#btnExportJson')]);
+  const file = await download.path();
+  const backup = JSON.parse(fs.readFileSync(file, 'utf8'));
+  expect(backup.sessions).toHaveLength(1);
+  expect(backup.mantisDeletedIds).toEqual(['35657747']);
+
+  // Neues Gerät (leerer Speicher): Backup einspielen, dann denselben MantisX-Export wählen
+  const context2 = await browser.newContext();
+  const page2 = await context2.newPage();
+  await page2.goto(APP_URL);
+  await page2.click('#homeTileBackup');
+  await page2.setInputFiles('#inputImportJson', file);
+  await expect(page2.locator('#confirmMessage')).toContainText('1 gelöschte MantisX-Sessions');
+  await page2.click('#btnConfirmOk');
+  await expect(page2.locator('#toast')).toContainText('Import: 1 neu');
+  // Erneut einspielen: nichts Neues (auch nicht die Löschliste)
+  await page2.setInputFiles('#inputImportJson', file);
+  await expect(page2.locator('#toast')).toContainText('Nichts Neues im Backup');
+  await goHome(page2);
+  await openFeatures(page2);
+  await page2.locator('#toggleMantis').check({ force: true });
+  await page2.setInputFiles('#inputMantisCsv', mantisFiles());
+  await expect(page2.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
+  await expect(page2.locator('#mantisImportDays li').nth(1)).toContainText('16.10.2026 · Training – schon importiert, gelöscht');
+  await expect(page2.locator('#btnMantisImport')).toBeDisabled();
+  await context2.close();
 });

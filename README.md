@@ -65,7 +65,7 @@ verlässt sie die App.
     Fehlerbilder (Problem je Schuss, deutsch). Datum in der Zeitzone des Geräts. Schon importierte Sessions (MantisX-ID)
     bleiben unverändert – auch wenn der Eintrag danach geändert wurde (z. B. Training → DryFire, Datum, Werte), ein
     Durchgang entfernt (✕, gemerkt im Eintrag als `mantisSkipped`) oder der Eintrag gelöscht wurde (Papierkorb bzw.
-    Liste `mantisDeletedIds`, per Cloud-Abgleich auf allen Geräten); ein von Hand eingetragener Durchgang mit gleicher Übung und Schusszahl wird ersetzt; nichts
+    Liste `mantisDeletedIds`, per Cloud-Abgleich auf allen Geräten und im JSON-Backup; Import vereinigt, entfernt nie); ein von Hand eingetragener Durchgang mit gleicher Übung und Schusszahl wird ersetzt; nichts
     wird gelöscht; eine im Editor offene Aktivität wird übersprungen
   - Ablauf Ringe/Punkte: Runden × Schuss (Standard 10 × 5); Höchstwert und Wertung des Innenzehners kommen aus der
     **Scheibe** des Wertungsmodus (Anzeige im Setup mit Bild, z. B. „Präzision 1–10 + X · Höchstwert 10“);
@@ -173,7 +173,7 @@ Stand (Datum des Commits), Änderung (Commit/PR mit Link), Datenformat und Umgeb
 vergleicht mit der veröffentlichten `version.json`; auf der GitHub-Seite geschieht das automatisch beim Start
 (höchstens alle 30 Minuten) und ein Hinweis bietet „Neu laden“ an. Die lokale Datei prüft nur auf Knopfdruck
 und verweist bei einer neueren Version auf die Webseite. „Infos kopieren“ liefert alle Angaben als Text für
-Fehlermeldungen. JSON-Backups enthalten die App-Version (`appVersion`, `appBuildDate`).
+Fehlermeldungen. JSON-Backups enthalten die App-Version (`appVersion`, `appBuildDate`) und die MantisX-IDs gelöschter Einträge (`mantisDeletedIds`).
 
 ## Entwicklung
 

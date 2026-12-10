@@ -2,7 +2,10 @@
 import { sanitizeAmmoList } from '../core/ammo.js';
 import { mergeAuthorityLog } from '../core/authority.js';
 import { dbPutSessions, dbSetMeta } from '../core/db.js';
-import { buildBackupObject, describeImportPlan, extractBackupSessions, mergeMasterList, planImport } from '../core/backup.js';
+import {
+  buildBackupObject, describeImportPlan, extractBackupSessions, mergeBackupMantisIds, mergeMasterList, planImport
+} from '../core/backup.js';
+import { MANTIS_DELETED_META_KEY } from '../core/journal.js';
 import { formatDateTime } from '../core/format.js';
 import { getBackupReminder } from '../core/storage.js';
 import { getTodayIso } from '../core/model.js';
@@ -173,14 +176,16 @@ export async function importJsonBackup(file) {
   const authorityPlan = mergeAuthorityLog(store.authorityLog, parsed.authorityLog);
   const newAuthority = authorityPlan.added + authorityPlan.updated;
   const newAmmo = added(store.customAmmo, parsed.customAmmo, sanitizeAmmoList);
+  const newMantis = mergeBackupMantisIds(store.mantisDeletedIds, parsed.mantisDeletedIds).added;
 
   const extras = [
     newWeapons ? `${newWeapons} Waffen` : '', newAmmo ? `${newAmmo} Munitions-Datensätze` : '',
     newRanges ? `${newRanges} Schießstände` : '', newTargets ? `${newTargets} Scheiben` : '', newProfiles ? `${newProfiles} Wertungsmodi` : '',
     newClubs ? `${newClubs} Vereine` : '', newShooter ? 'Schützendaten' : '',
-    newAuthority ? `${newAuthority} Behördenkontakte/Kontrollen` : ''
+    newAuthority ? `${newAuthority} Behördenkontakte/Kontrollen` : '',
+    newMantis ? `${newMantis} gelöschte MantisX-Sessions` : ''
   ].filter(Boolean).join(', ');
-  if (!toWrite.length && !newWeapons && !newAmmo && !newRanges && !newProfiles && !newTargets && !newClubs && !newShooter && !newAuthority) {
+  if (!toWrite.length && !newWeapons && !newAmmo && !newRanges && !newProfiles && !newTargets && !newClubs && !newShooter && !newAuthority && !newMantis) {
     return showToast(`Nichts Neues im Backup (${describeImportPlan(stats)}).`);
   }
   openConfirm(
@@ -222,6 +227,13 @@ async function applyImport(parsed, toWrite, stats) {
     if (Array.isArray(parsed.scoringProfiles)) {
       store.scoringProfiles = mergeMasterList(store.scoringProfiles, parsed.scoringProfiles, sanitizeScoringProfileList);
       await dbSetMeta('scoringProfiles', store.scoringProfiles);
+    }
+
+    // MantisX-IDs gelöschter Einträge: vereinigen (der CSV-Import legt sie nicht erneut an)
+    const mantis = mergeBackupMantisIds(store.mantisDeletedIds, parsed.mantisDeletedIds);
+    if (mantis.added) {
+      store.mantisDeletedIds = mantis.list;
+      await dbSetMeta(MANTIS_DELETED_META_KEY, mantis.list);
     }
 
     let importedAmmoCount = 0;

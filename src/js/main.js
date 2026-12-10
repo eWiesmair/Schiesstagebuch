@@ -6,6 +6,7 @@ import {
   applyProfileToState, DEFAULT_SCORING_PROFILES, findProfileForState,
   sanitizeScoringProfileList, sanitizeWeaponList
 } from './core/masterdata.js';
+import { MANTIS_DELETED_META_KEY, mergeMantisDeletedIds } from './core/journal.js';
 import { cloneSessionToEditor, createNewEditorState } from './core/model.js';
 import { sanitizeClubList, sanitizeShooter } from './core/people.js';
 import { sanitizeRangeList } from './core/ranges.js';
@@ -83,6 +84,7 @@ export async function init() {
     store.lastBackupAt = await dbGetMeta('lastBackupAt', null);
     store.afterSaveOffer = await dbGetMeta('afterSaveOffer', true);
     store.mantisEnabled = (await dbGetMeta('mantisEnabled', false)) === true;
+    store.mantisDeletedIds = mergeMantisDeletedIds(await dbGetMeta(MANTIS_DELETED_META_KEY, []));
     await refreshSessionsFromDb();
     // Wertungsmodi: beim ersten Start die Standard-Modi anlegen
     const savedProfiles = await dbGetMeta('scoringProfiles', null);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildBackupObject, extractBackupSessions, normalizeImportedSession
+  buildBackupObject, extractBackupSessions, mergeBackupMantisIds, normalizeImportedSession
 } from '../src/js/core/backup.js';
 import { SESSION_SCHEMA_VERSION } from '../src/js/core/constants.js';
 import { createNewEditorState } from '../src/js/core/model.js';
@@ -100,6 +100,18 @@ describe('JSON-Backup', () => {
     const backup = JSON.parse(JSON.stringify(buildBackupObject({ customWeapons: [], customAmmo: [], sessions: [s] })));
     expect(backup).toMatchObject({ app: 'SchiessTagebuch', schemaVersion: 1 });
     expect(normalizeImportedSession(backup.sessions[0])).toEqual(s);
+  });
+
+  it('enthält die MantisX-IDs gelöschter Einträge (bereinigt, sortiert)', () => {
+    expect(buildBackupObject({ customWeapons: [], customAmmo: [], sessions: [], mantisDeletedIds: ['200', 'x', '100', '200'] }).mantisDeletedIds)
+      .toEqual(['100', '200']);
+    expect(buildBackupObject({ customWeapons: [], customAmmo: [], sessions: [] }).mantisDeletedIds).toEqual([]);
+  });
+
+  it('übernimmt MantisX-IDs aus einem Backup als Vereinigung (nichts geht verloren)', () => {
+    expect(mergeBackupMantisIds(['100', '300'], ['200', '300', 'x'])).toEqual({ list: ['100', '200', '300'], added: 1 });
+    expect(mergeBackupMantisIds(['100'], undefined)).toEqual({ list: ['100'], added: 0 });
+    expect(mergeBackupMantisIds([], ['100', '100'])).toEqual({ list: ['100'], added: 1 });
   });
 
   it('vermerkt die App-Version, mit der das Backup erstellt wurde', () => {
