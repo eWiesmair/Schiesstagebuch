@@ -1,7 +1,7 @@
 // Einstiegspunkt: Datenbank öffnen, Zustand wiederherstellen, UI starten.
 import { sanitizeAmmoList } from './core/ammo.js';
 import { sanitizeAuthorityLog } from './core/authority.js';
-import { dbDeleteMeta, dbGetMeta, dbSetMeta, dbUpdateJournal, openDatabase } from './core/db.js';
+import { DB_OUTDATED_EVENT, dbDeleteMeta, dbGetMeta, dbSetMeta, dbUpdateJournal, openDatabase } from './core/db.js';
 import {
   applyProfileToState, DEFAULT_SCORING_PROFILES, findProfileForState,
   sanitizeScoringProfileList, sanitizeWeaponList
@@ -49,6 +49,11 @@ export async function init() {
   bindRecordEvents();
   bindProofEvents();
   bindCloudEvents();
+
+  // Neuere App-Version in einem anderen Tab hat die Datenbank aktualisiert: hier nicht weiter speichern
+  window.addEventListener(DB_OUTDATED_EVENT, () => {
+    showToast('Die App wurde in einem anderen Tab aktualisiert – bitte diese Seite neu laden.');
+  });
 
   try {
     await openDatabase();
