@@ -116,13 +116,26 @@ export function sanitizeJournal(raw, deviceIdFallback = '') {
  *   wenn sie neuer ist als der bisherige Stand (bzw. Grabstein), sonst „jetzt“
  * - nicht mehr vorhanden → Grabstein mit Löschzeit „jetzt“
  * Liefert { journal, changed } (changed = Anzahl geänderter Einträge).
+ *
+ * scope (optional) begrenzt den Abgleich auf einen Ausschnitt – records enthält dann genau dessen aktuellen Stand:
+ *   { keys: ["session:<id>", …] } und/oder { kinds: ["weapon", …] }. Grabsteine entstehen nur für Datensätze
+ *   im Ausschnitt; alles andere bleibt unverändert (so muss beim Speichern eines Eintrags nicht alles gehasht werden).
  */
 // Zuletzt abgeglichene Änderungsnummer bleibt bei einer neuen Änderung erhalten (Datensatz war schon in der Cloud –
 // wichtig für Löschungen: nur dann gibt es dort etwas zu löschen)
 const syncedRev = (prev) => (prev && prev.y ? { y: prev.y } : {});
 
-export function reconcileJournal(journal, records, nowIso = new Date().toISOString()) {
+// Prüft, ob ein Journal-Schlüssel ("kind:id") im Ausschnitt liegt (ohne scope: immer)
+function inScope(scope) {
+  if (!scope) return () => true;
+  const keys = new Set(scope.keys || []);
+  const kinds = new Set(scope.kinds || []);
+  return (key) => keys.has(key) || kinds.has(key.slice(0, key.indexOf(':')));
+}
+
+export function reconcileJournal(journal, records, nowIso = new Date().toISOString(), scope = null) {
   const base = sanitizeJournal(journal);
+  const covers = inScope(scope);
   const now = time(nowIso);
   const entries = { ...base.entries };
   let seq = base.seq;
@@ -131,7 +144,7 @@ export function reconcileJournal(journal, records, nowIso = new Date().toISOStri
 
   (records || []).forEach(({ kind, id, updatedAt, record }) => {
     const key = `${kind}:${id}`;
-    if (seen.has(key)) return;
+    if (seen.has(key) || !covers(key)) return;
     seen.add(key);
     const h = hashRecord(record);
     const prev = entries[key];
@@ -145,7 +158,7 @@ export function reconcileJournal(journal, records, nowIso = new Date().toISOStri
   });
 
   Object.entries(entries).forEach(([key, e]) => {
-    if (seen.has(key) || e.d) return;
+    if (seen.has(key) || e.d || !covers(key)) return;
     seq += 1;
     entries[key] = { u: nowIso, h: '', r: seq, d: nowIso, ...syncedRev(e) };
     changed += 1;

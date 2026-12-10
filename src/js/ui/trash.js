@@ -8,7 +8,7 @@ import { store } from '../store.js';
 import { setSectionSummary } from './collapsible.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
-import { refreshSessionsFromDb } from './sessions.js';
+import { prepareSessionForStore, removeStoreSessions, upsertStoreSessions } from './sessions.js';
 
 // Beim Start: Papierkorb laden, Abgelaufenes und wieder Vorhandenes entfernen
 export async function loadTrash() {
@@ -26,7 +26,7 @@ export async function moveSessionsToTrash(ids) {
   const trash = addToTrash(store.trash, sessions);
   await dbMoveSessionsToTrash(sessions.map(s => s.id), trash);
   store.trash = trash;
-  await refreshSessionsFromDb();
+  removeStoreSessions(sessions.map(s => s.id));
   return true;
 }
 
@@ -42,9 +42,9 @@ async function restoreItem(item) {
   }
   try {
     const trash = store.trash.filter(t => t.id !== item.id);
-    await dbRestoreFromTrash(session, trash);
+    await dbRestoreFromTrash(prepareSessionForStore(session), trash);
     store.trash = trash;
-    await refreshSessionsFromDb();
+    upsertStoreSessions([session]);
     showToast('Eintrag wiederhergestellt');
   } catch (err) {
     console.error('Wiederherstellen fehlgeschlagen:', err);

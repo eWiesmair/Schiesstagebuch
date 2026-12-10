@@ -17,7 +17,8 @@ Alle Daten bleiben lokal im Browser (IndexedDB). Über **Einstellungen → Daten
 sichern und auf ein anderes Gerät übertragen.
 
 **Achtung:** GitHub-Seite und lokale Datei haben **getrennte** Datenbanken (ebenso jeder Browser).
-Details und geplante Verbesserungen: [docs/Speicherkonzept.md](docs/Speicherkonzept.md).
+Details und geplante Verbesserungen: [docs/Speicherkonzept.md](docs/Speicherkonzept.md);
+Performance bei vielen Einträgen: [docs/Performance-Konzept.md](docs/Performance-Konzept.md).
 
 ## Funktionen
 

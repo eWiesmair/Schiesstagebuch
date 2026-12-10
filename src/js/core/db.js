@@ -1,9 +1,14 @@
 // IndexedDB-Zugriff (Trainings und Meta-Daten wie eigene Waffen/Munition).
 // Jede Änderung an Einträgen oder synchronisierten Stammdaten aktualisiert danach das
-// Änderungsprotokoll (Journal, siehe journal.js) – Vorbereitung für den Server-Sync.
+// Änderungsprotokoll (Journal, siehe journal.js) – Grundlage für den Cloud-Abgleich.
+// Alle Schreibzugriffe laufen über dieses Modul und gleichen nur die betroffenen Datensätze
+// ab (scope, siehe dbUpdateJournal); ein voller Abgleich läuft beim Start (docs/Performance-Konzept.md).
 import { DB_NAME, DB_VERSION, STORE_META, STORE_SESSIONS } from './constants.js';
 import { planRemoteApply } from './cloudSync.js';
-import { collectSyncRecords, createJournal, JOURNAL_META_KEY, markSynced, reconcileJournal, sanitizeJournal, SYNC_META_KEYS } from './journal.js';
+import {
+  collectSyncRecords, createJournal, JOURNAL_META_KEY, markSynced, reconcileJournal, sanitizeJournal,
+  SHOOTER_META_KEY, SYNC_LIST_KINDS, SYNC_META_KEYS
+} from './journal.js';
 import { createId } from './model.js';
 import { TRASH_META_KEY } from './trash.js';
 
@@ -52,7 +57,7 @@ export function dbPutSession(session) {
     if (!db) return reject(new Error('Datenbank nicht offen'));
     const tx = db.transaction(STORE_SESSIONS, 'readwrite');
     tx.objectStore(STORE_SESSIONS).put(session);
-    tx.oncomplete = () => dbUpdateJournal().then(() => resolve(session));
+    tx.oncomplete = () => dbUpdateJournal(null, { sessionIds: [session.id] }).then(() => resolve(session));
     tx.onerror = () => reject(tx.error);
   });
 }
@@ -64,7 +69,7 @@ export function dbPutSessions(sessions) {
     const tx = db.transaction(STORE_SESSIONS, 'readwrite');
     const store = tx.objectStore(STORE_SESSIONS);
     sessions.forEach(s => store.put(s));
-    tx.oncomplete = () => dbUpdateJournal().then(() => resolve(sessions.length));
+    tx.oncomplete = () => dbUpdateJournal(null, { sessionIds: sessions.map(s => s.id) }).then(() => resolve(sessions.length));
     tx.onerror = () => reject(tx.error);
     tx.onabort = () => reject(tx.error || new Error('Import abgebrochen'));
   });
@@ -78,7 +83,7 @@ export function dbMoveSessionsToTrash(ids, trash) {
     const sessionStore = tx.objectStore(STORE_SESSIONS);
     (ids || []).forEach(id => sessionStore.delete(id));
     tx.objectStore(STORE_META).put({ key: TRASH_META_KEY, value: trash });
-    tx.oncomplete = () => dbUpdateJournal().then(() => resolve());
+    tx.oncomplete = () => dbUpdateJournal(null, { sessionIds: ids || [] }).then(() => resolve());
     tx.onerror = () => reject(tx.error);
     tx.onabort = () => reject(tx.error || new Error('Löschen abgebrochen'));
   });
@@ -91,7 +96,7 @@ export function dbRestoreFromTrash(session, trash) {
     const tx = db.transaction([STORE_SESSIONS, STORE_META], 'readwrite');
     tx.objectStore(STORE_SESSIONS).put(session);
     tx.objectStore(STORE_META).put({ key: TRASH_META_KEY, value: trash });
-    tx.oncomplete = () => dbUpdateJournal().then(() => resolve(session));
+    tx.oncomplete = () => dbUpdateJournal(null, { sessionIds: [session.id] }).then(() => resolve(session));
     tx.onerror = () => reject(tx.error);
     tx.onabort = () => reject(tx.error || new Error('Wiederherstellen abgebrochen'));
   });
@@ -112,7 +117,7 @@ export function dbSetMeta(key, value) {
     if (!db) return resolve();
     const tx = db.transaction(STORE_META, 'readwrite');
     tx.objectStore(STORE_META).put({ key, value });
-    tx.oncomplete = () => (SYNC_META_KEYS.includes(key) ? dbUpdateJournal().then(() => resolve()) : resolve());
+    tx.oncomplete = () => (SYNC_META_KEYS.includes(key) ? dbUpdateJournal(null, { metaKeys: [key] }).then(() => resolve()) : resolve());
     tx.onerror = () => reject(tx.error);
   });
 }
@@ -122,7 +127,7 @@ export function dbDeleteMeta(key) {
     if (!db) return resolve();
     const tx = db.transaction(STORE_META, 'readwrite');
     tx.objectStore(STORE_META).delete(key);
-    tx.oncomplete = () => (SYNC_META_KEYS.includes(key) ? dbUpdateJournal().then(() => resolve()) : resolve());
+    tx.oncomplete = () => (SYNC_META_KEYS.includes(key) ? dbUpdateJournal(null, { metaKeys: [key] }).then(() => resolve()) : resolve());
     tx.onerror = () => reject(tx.error);
   });
 }
@@ -158,6 +163,37 @@ function readJournalInputs() {
   });
 }
 
+// Nur den Ausschnitt lesen: die genannten Einträge (fehlende = gelöscht), Meta-Schlüssel und das Journal
+function readScopedJournalInputs({ sessionIds = [], metaKeys = [] }) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction([STORE_SESSIONS, STORE_META], 'readonly');
+    const out = { sessions: [], meta: {}, journal: null };
+    const sessionStore = tx.objectStore(STORE_SESSIONS);
+    const metaStore = tx.objectStore(STORE_META);
+    sessionIds.forEach(id => {
+      const req = sessionStore.get(id);
+      req.onsuccess = () => { if (req.result) out.sessions.push(req.result); };
+    });
+    metaKeys.forEach(key => {
+      const req = metaStore.get(key);
+      req.onsuccess = () => { out.meta[key] = req.result ? req.result.value : null; };
+    });
+    const jr = metaStore.get(JOURNAL_META_KEY);
+    jr.onsuccess = () => { out.journal = jr.result ? jr.result.value : null; };
+    tx.oncomplete = () => resolve(out);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('Lesen abgebrochen'));
+  });
+}
+
+// Bereich der Datenbank (sessionIds, metaKeys) → Ausschnitt des Journals (keys, kinds)
+function toJournalScope({ sessionIds = [], metaKeys = [] }) {
+  return {
+    keys: sessionIds.map(id => `session:${id}`),
+    kinds: metaKeys.map(key => (key === SHOOTER_META_KEY ? 'shooter' : SYNC_LIST_KINDS[key])).filter(Boolean)
+  };
+}
+
 function putMetaRaw(key, value) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_META, 'readwrite');
@@ -182,13 +218,23 @@ function notifyJournalChange(journal) {
   });
 }
 
-export function dbUpdateJournal(nowIso) {
+/**
+ * Journal mit dem Datenbestand abgleichen.
+ * scope = { sessionIds?, metaKeys? }: nur diese Einträge bzw. synchronisierten Meta-Schlüssel (nach einer
+ * Änderung über dieses Modul); ohne scope alles (beim Start – fängt auch Änderungen von außen ab).
+ */
+export function dbUpdateJournal(nowIso, scope = null) {
   if (!db) return Promise.resolve(null);
   const run = async () => {
-    const { sessions, meta, journal } = await readJournalInputs();
+    // Noch kein Journal (z. B. Start-Abgleich gescheitert): dann doch alles abgleichen
+    let part = scope;
+    let input = part ? await readScopedJournalInputs(part) : null;
+    if (!input || !input.journal) { input = await readJournalInputs(); part = null; }
+    const { sessions, meta, journal } = input;
     const base = journal ? sanitizeJournal(journal) : createJournal(createId());
     if (!base.deviceId) base.deviceId = createId();
-    const result = reconcileJournal(base, collectSyncRecords({ sessions, meta }), nowIso || new Date().toISOString());
+    const result = reconcileJournal(base, collectSyncRecords({ sessions, meta }), nowIso || new Date().toISOString(),
+      part ? toJournalScope(part) : null);
     if (result.changed || !journal || journal.deviceId !== result.journal.deviceId) await putMetaRaw(JOURNAL_META_KEY, result.journal);
     if (result.changed) notifyJournalChange(result.journal);
     return result.journal;
@@ -202,10 +248,11 @@ export function dbUpdateJournal(nowIso) {
 
 /* ------------------------------ Cloud-Abgleich ------------------------------ */
 
-// Aktuellen Stand für den Abgleich lesen (Journal vorher mit dem Datenbestand abgleichen)
+// Aktuellen Stand für den Abgleich lesen. Das Journal ist durch die Abgleiche nach jeder Änderung aktuell;
+// hier wird nur abgewartet, bis alle angestoßenen Abgleiche durch sind (kein erneutes Hashen aller Datensätze).
 export async function dbReadSyncState() {
   if (!db) throw new Error('Datenbank nicht offen');
-  await dbUpdateJournal();
+  await journalQueue;
   return readJournalInputs();
 }
 
