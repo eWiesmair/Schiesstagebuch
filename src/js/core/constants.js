@@ -114,6 +114,23 @@ export const MAX_SENSOR_RUNS = 30;
 export const MAX_SENSOR_RUN_SHOTS = 9999;
 export const MAX_SENSOR_TIME = 99999;
 // Vorschläge für den Namen eines Durchgangs (dazu alle bisher eingetragenen)
+// Fehlerbilder der MantisX-App (Spalte „Problem“ im Schuss-Export) mit deutscher Bezeichnung;
+// unbekannte Codes erscheinen wie geliefert
+export const SENSOR_PROBLEM_LABELS = {
+  'GREAT SHOT': 'Guter Schuss',
+  'BREAKING WRIST UP': 'Handgelenk kippt hoch',
+  'BREAKING WRIST DOWN': 'Handgelenk kippt ab',
+  'PUSHING FORWARD': 'Nach vorn drücken',
+  PUSHING: 'Drücken',
+  HEELING: 'Handballen drückt',
+  'TOO LITTLE TRIGGER FINGER': 'Zu wenig Abzugsfinger',
+  'TOO MUCH TRIGGER FINGER': 'Zu viel Abzugsfinger',
+  'SLAPPING TRIGGER': 'Abzug geschlagen',
+  'TIGHTENING GRIP': 'Griff verkrampft',
+  'TIGHTENING FINGERS': 'Finger verkrampft'
+};
+export const SENSOR_GOOD_PROBLEM = 'GREAT SHOT';
+export const MAX_SENSOR_PROBLEMS = 20;
 export const SENSOR_DRILL_SUGGESTIONS = [
   'Open Training', 'Holster-Ziehen-Analyse', 'Nur Schießhand', 'Nur schwache Hand', 'Magazinwechsel', 'Zielwechsel'
 ];

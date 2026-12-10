@@ -1,0 +1,283 @@
+// MantisX-CSV-Import (reine Funktionen, ohne DOM): liest den Export der MantisX-App
+// (…-sessions.csv: eine Zeile je Session; …-shots.csv: eine Zeile je Schuss), bildet je MantisX-Session
+// einen Durchgang und plant, welche Aktivitäten neu entstehen oder ergänzt werden. Geschrieben wird nichts.
+import { MAX_SENSOR_RUNS } from './constants.js';
+import { applyWeaponToState } from './masterdata.js';
+import { cloneSessionToEditor, createId } from './model.js';
+import { createSensorRun } from './sensor.js';
+import { getSessionType } from './sessionType.js';
+import { toStoredSession } from './session.js';
+
+/* ------------------------------- CSV lesen ------------------------------- */
+
+// CSV (Komma, Anführungszeichen mit "" als Escape, Zeilenumbrüche in Feldern) → Zeilen als Arrays
+export function parseCsv(text) {
+  const src = String(text || '').replace(/^\uFEFF/, '');
+  const rows = [];
+  let row = [];
+  let field = '';
+  let quoted = false;
+  for (let i = 0; i < src.length; i += 1) {
+    const ch = src[i];
+    if (quoted) {
+      if (ch === '"' && src[i + 1] === '"') { field += '"'; i += 1; }
+      else if (ch === '"') quoted = false;
+      else field += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ',') { row.push(field); field = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && src[i + 1] === '\n') i += 1;
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+    } else field += ch;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+const REQUIRED = {
+  sessions: ['ID', 'Date', 'Score', 'Fire Type', 'Drill Name', 'Shot Count'],
+  shots: ['Session ID', 'Time Stamp', 'Score']
+};
+
+/**
+ * Erkennt eine Datei des MantisX-Exports. Vor der Kopfzeile stehen Angaben wie „Username,…“.
+ * Ergebnis { kind: 'sessions' | 'shots', rows: [{ Spalte: Wert }] } oder null (keine MantisX-CSV).
+ */
+export function parseMantisCsv(text) {
+  const rows = parseCsv(text);
+  const headIndex = rows.findIndex(r => ['ID', 'Session ID'].includes(String(r[0] || '').trim()));
+  if (headIndex < 0) return null;
+  const header = rows[headIndex].map(h => String(h).trim());
+  const kind = header[0] === 'Session ID' ? 'shots' : 'sessions';
+  if (!REQUIRED[kind].every(col => header.includes(col))) return null;
+  const records = rows.slice(headIndex + 1)
+    .filter(r => r.some(v => String(v).trim() !== ''))
+    .map(r => Object.fromEntries(header.map((h, i) => [h, String(r[i] === undefined ? '' : r[i]).trim()])));
+  return { kind, rows: records };
+}
+
+/* ----------------------------- Zeit und Datum ---------------------------- */
+
+// "2026-10-29 17:48:31 UTC", "2026-10-29 17:48:48.890000+00:00" → Millisekunden (UTC) oder NaN
+export function parseMantisTime(value) {
+  const m = String(value || '').trim()
+    .match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})(?:\.(\d+))?\s*(UTC|Z|[+-]\d{2}:?\d{2})?$/i);
+  if (!m) return NaN;
+  const ms = m[3] ? `.${(m[3] + '000').slice(0, 3)}` : '';
+  const zone = !m[4] || /^(utc|z)$/i.test(m[4]) ? 'Z' : m[4].replace(/^([+-]\d{2})(\d{2})$/, '$1:$2');
+  return Date.parse(`${m[1]}T${m[2]}${ms}${zone}`);
+}
+
+// Datum (JJJJ-MM-TT) eines Zeitpunkts in der Zeitzone des Geräts bzw. der angegebenen
+export function localIsoDate(ms, timeZone) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone, year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(new Date(ms)).map(p => [p.type, p.value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+/* --------------------------- Sessions → Durchgänge ----------------------- */
+
+const num = (v) => {
+  const s = String(v === undefined || v === null ? '' : v).trim();
+  if (!s) return NaN;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : NaN;
+};
+const round = (n, digits) => Math.round(n * 10 ** digits) / 10 ** digits;
+const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
+
+/**
+ * Ein Durchgang je MantisX-Session:
+ * - score: Ø der Einzelschüsse (der Session-Score der Liste ist bei manchen Übungen 0 oder bewertet etwas
+ *   anderes, z. B. „1-Nachladen-1“); ohne Schuss-Datei der Session-Score (0 → leer)
+ * - Übungen mit Ziehzeit („Holster-Total Time“): time = beste, avgTime = Ø Ziehzeit
+ * - sonst time = Dauer vom Start der Session bis zum letzten Schuss
+ * - problems: Fehlerbilder der Schüsse { CODE: Anzahl }
+ * Ergebnis: [{ mantisId, start, date, live, firearm, run }] nach Startzeit; Zeilen ohne ID/Datum entfallen.
+ */
+export function readMantisSessions(sessionRows, shotRows = [], { timeZone } = {}) {
+  const shotsById = new Map();
+  (shotRows || []).forEach(row => {
+    const id = String(row['Session ID'] || '').trim();
+    if (!id) return;
+    if (!shotsById.has(id)) shotsById.set(id, []);
+    shotsById.get(id).push({ ...row, ts: parseMantisTime(row['Time Stamp']) });
+  });
+  const seen = new Set();
+  const out = [];
+  (sessionRows || []).forEach(row => {
+    const mantisId = String(row.ID || '').trim();
+    const start = parseMantisTime(row.Date);
+    if (!/^\d{1,20}$/.test(mantisId) || !Number.isFinite(start) || seen.has(mantisId)) return;
+    seen.add(mantisId);
+    const shots = (shotsById.get(mantisId) || []).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    out.push({
+      mantisId,
+      start,
+      date: localIsoDate(start, timeZone),
+      live: /live/i.test(row['Fire Type'] || ''),
+      firearm: String(row.Firearm || '').trim(),
+      run: buildRun(mantisId, row, shots, start)
+    });
+  });
+  return out.sort((a, b) => a.start - b.start);
+}
+
+function buildRun(mantisId, row, shots, start) {
+  const shotCount = num(row['Shot Count']);
+  const scores = shots.map(s => num(s.Score)).filter(n => Number.isFinite(n));
+  const sessionScore = num(row.Score);
+  const draws = shots.map(s => num(s['Holster-Total Time'])).filter(n => n > 0);
+  const problems = {};
+  shots.forEach(s => {
+    const code = String(s.Problem || '').trim().toUpperCase();
+    if (code) problems[code] = (problems[code] || 0) + 1;
+  });
+  const last = shots.length ? shots[shots.length - 1].ts : NaN;
+  const duration = Number.isFinite(last) ? round((last - start) / 1000, 1) : NaN;
+  const time = draws.length ? { time: round(Math.min(...draws), 2), avgTime: round(mean(draws), 2), timeKind: 'draw' }
+    : { time: duration > 0 ? duration : '', timeKind: 'duration' };
+  return createSensorRun({
+    drill: row['Drill Name'] || 'MantisX',
+    shots: Number.isInteger(shotCount) && shotCount >= 0 ? shotCount : shots.length,
+    score: scores.length ? round(mean(scores), 1) : (sessionScore > 0 ? sessionScore : ''),
+    ...time,
+    problems,
+    mantisId
+  });
+}
+
+/* ----------------------------- Waffe zuordnen ---------------------------- */
+
+const tokens = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+
+/**
+ * Waffe aus den Stammdaten zum Namen in MantisX ("Titan 700 .9mm", "CZ-USA CZ Shadow 2 9x19mm"):
+ * alle Wörter des Waffennamens kommen im MantisX-Namen vor; bei mehreren die mit den meisten Wörtern.
+ */
+export function matchMantisWeapon(weapons, firearm) {
+  const hay = new Set(tokens(firearm));
+  if (!hay.size) return null;
+  let best = null;
+  let bestLen = 0;
+  (weapons || []).forEach(w => {
+    const words = tokens(w && w.name);
+    if (words.length > bestLen && words.every(t => hay.has(t))) { best = w; bestLen = words.length; }
+  });
+  return best;
+}
+
+/* -------------------------------- Planen --------------------------------- */
+
+// Je Tag, Art (DryFire bzw. Training bei „live fire“) und Waffe eine Gruppe, nach Datum
+export function groupMantisSessions(items) {
+  const groups = new Map();
+  (items || []).forEach(item => {
+    const sessionType = item.live ? 'training' : 'dryfire';
+    const key = `${item.date}|${sessionType}|${item.firearm}`;
+    if (!groups.has(key)) groups.set(key, { key, date: item.date, sessionType, firearm: item.firearm, items: [] });
+    groups.get(key).items.push(item);
+  });
+  return [...groups.values()].sort((a, b) => a.date.localeCompare(b.date) || a.items[0].start - b.items[0].start);
+}
+
+const sameDrill = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+
+// Vorhandene Aktivität für eine Gruppe: zuerst die mit schon importierten Sessions, sonst gleicher Tag und
+// gleiche Art mit derselben Waffe (oder einer Seite ohne Waffe)
+function findExisting(list, group, weaponId) {
+  const ids = new Set(group.items.map(i => i.mantisId));
+  const sameDay = list.filter(s => s.date === group.date && getSessionType(s) === group.sessionType);
+  return sameDay.find(s => (s.sensorRuns || []).some(r => r && ids.has(String(r.mantisId || ''))))
+    || sameDay.find(s => (s.weaponId || '') === weaponId)
+    || sameDay.find(s => !s.weaponId || !weaponId)
+    || null;
+}
+
+/**
+ * Plant den Import ohne zu schreiben:
+ * - Gruppe ohne passende Aktivität → neue DryFire bzw. neues Training (ohne Ablauf, Schusszahl = Summe)
+ * - mit passender Aktivität → Durchgänge ergänzen: schon importierte (gleiche mantisId) bleiben unverändert,
+ *   ein von Hand eingetragener Durchgang mit gleicher Übung und Schusszahl wird durch den importierten ersetzt
+ * - Aktivität im Editor offen (editorId) → übersprungen
+ * weaponFor(firearm) liefert die Waffe aus den Stammdaten oder null.
+ * Ergebnis { toWrite, days: [{ date, sessionType, firearm, weaponName, action, added, replaced, unchanged, skipped }], stats }
+ */
+export function planMantisImport(items, existingSessions, { weaponFor = () => null, editorId = '', nowIso = new Date().toISOString() } = {}) {
+  const working = new Map((existingSessions || []).map(s => [s.id, s]));
+  const touched = new Map();
+  const created = new Set();
+  const days = [];
+  const stats = { created: 0, updated: 0, unchanged: 0, blocked: 0, runsAdded: 0, runsReplaced: 0, runsSkipped: 0 };
+
+  groupMantisSessions(items).forEach(group => {
+    const weapon = weaponFor(group.firearm) || null;
+    const existing = findExisting([...working.values()], group, weapon ? weapon.id : '');
+    const day = {
+      date: group.date, sessionType: group.sessionType, firearm: group.firearm,
+      weaponName: existing ? (existing.weaponName || '') : (weapon ? weapon.name : ''),
+      action: existing ? 'update' : 'new', added: 0, replaced: 0, unchanged: 0, skipped: 0
+    };
+    days.push(day);
+    if (existing && editorId && existing.id === editorId) {
+      day.action = 'blocked';
+      stats.blocked += 1;
+      return;
+    }
+
+    const state = cloneSessionToEditor(existing || { sessionType: group.sessionType, date: group.date });
+    const runs = existing ? state.sensorRuns.slice() : [];
+    const replacedIdx = new Set();
+    group.items.forEach(({ run }) => {
+      if (runs.some(r => r.mantisId === run.mantisId)) { day.unchanged += 1; return; }
+      const manual = runs.findIndex((r, i) => !r.mantisId && !replacedIdx.has(i) && sameDrill(r.drill, run.drill) && r.shots === run.shots);
+      if (manual >= 0) { runs[manual] = run; replacedIdx.add(manual); day.replaced += 1; return; }
+      if (runs.length >= MAX_SENSOR_RUNS) { day.skipped += 1; return; }
+      runs.push(run);
+      day.added += 1;
+    });
+    stats.runsAdded += day.added;
+    stats.runsReplaced += day.replaced;
+    stats.runsSkipped += day.skipped;
+    if (existing && !day.added && !day.replaced) {
+      day.action = 'unchanged';
+      stats.unchanged += 1;
+      return;
+    }
+
+    state.sensor = 'mantisx';
+    state.sensorRuns = runs;
+    if (!existing) {
+      if (weapon) applyWeaponToState(state, weapon);
+      if (group.sessionType === 'training') {
+        state.withFormat = false;
+        state.shotCount = runs.reduce((acc, r) => acc + (r.shots === '' ? 0 : r.shots), 0);
+      }
+    }
+    const meta = existing
+      ? { id: existing.id, createdAt: existing.createdAt || nowIso, updatedAt: nowIso }
+      : { id: createId(), createdAt: nowIso, updatedAt: nowIso };
+    const stored = toStoredSession(cloneSessionToEditor({ ...state, ...meta }), meta);
+    working.set(stored.id, stored);
+    touched.set(stored.id, stored);
+    if (!existing) created.add(stored.id);
+  });
+
+  stats.created = created.size;
+  stats.updated = [...touched.keys()].filter(id => !created.has(id)).length;
+  return { toWrite: [...touched.values()], days, stats };
+}
+
+// "3 neu · 2 ergänzt · 20 unverändert"
+export function describeMantisPlan(stats) {
+  const parts = [];
+  if (stats.created) parts.push(`${stats.created} neu`);
+  if (stats.updated) parts.push(`${stats.updated} ergänzt`);
+  if (stats.unchanged) parts.push(`${stats.unchanged} unverändert`);
+  if (stats.blocked) parts.push(`${stats.blocked} im Editor offen (übersprungen)`);
+  return parts.join(' · ') || 'keine Sessions';
+}

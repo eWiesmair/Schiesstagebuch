@@ -27,6 +27,7 @@ import { applyMasterDataChange } from './sessions.js';
 import { renderTrashSection } from './trash.js';
 import { renderCloudSection } from './cloud.js';
 import { renderDbSections } from './cloudSync.js';
+import { renderMantisImport } from './mantisImport.js';
 
 export function renderBackupView() {
   const totalShots = store.sessions.reduce((acc, s) => acc + getSessionSummary(s).totalShots, 0);
@@ -49,6 +50,7 @@ export function renderBackupView() {
   byId('toggleAfterSaveOffer').checked = store.afterSaveOffer;
   byId('toggleMantis').checked = store.mantisEnabled;
   setSectionSummary('backupFeatures', store.mantisEnabled ? 'MantisX' : '');
+  renderMantisImport();
   renderStorageStatus();
   renderAboutCard();
 

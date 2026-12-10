@@ -31,6 +31,7 @@ import { loadTrash } from './ui/trash.js';
 import { bindCloudEvents, initCloud } from './ui/cloud.js';
 import { isShotLink } from './core/shotLink.js';
 import { bindShotPlotEvents, importShotLink } from './ui/shotPlot.js';
+import { bindMantisImportEvents } from './ui/mantisImport.js';
 
 // Entfernter Direkt-Sync (verknüpfte Backup-Datei): Reste älterer Versionen löschen.
 // Nur löschen, nie lesen – manche Chrome-Versionen stürzen beim Lesen gespeicherter Datei-Verknüpfungen ab.
@@ -63,6 +64,7 @@ export async function init() {
   bindProofEvents();
   bindCloudEvents();
   bindShotPlotEvents();
+  bindMantisImportEvents();
 
   // Neuere App-Version in einem anderen Tab hat die Datenbank aktualisiert: hier nicht weiter speichern
   window.addEventListener(DB_OUTDATED_EVENT, () => {

@@ -6,6 +6,7 @@ import { store } from '../store.js';
 import { buildBackupJsonString, renderBackupView } from './backup.js';
 import { showToast } from './dialogs.js';
 import { renderDisciplineUI } from './discipline.js';
+import { renderMantisImport } from './mantisImport.js';
 import { byId } from './dom.js';
 import { openPngModal, triggerBlobDownload } from './export.js';
 import { renderHomeView } from './home.js';
@@ -101,6 +102,7 @@ export async function setMantisEnabled(enabled) {
   store.mantisEnabled = Boolean(enabled);
   await dbSetMeta('mantisEnabled', store.mantisEnabled);
   renderDisciplineUI();
+  renderMantisImport();
 }
 
 export function openAfterSaveSheet() {

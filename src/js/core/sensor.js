@@ -1,6 +1,9 @@
 // Sensor-Daten (MantisX) bei DryFire und Training: Durchgänge je Übung mit Schusszahl, Ø Score und Zeit.
 // Reine Funktionen – Normalisierung, Summen und Texte für Editor, Grafik und Tagebuch.
-import { SENSORS, SENSOR_TIME_KINDS, MAX_SENSOR_RUNS, MAX_SENSOR_RUN_SHOTS, MAX_SENSOR_TIME } from './constants.js';
+import {
+  SENSORS, SENSOR_TIME_KINDS, MAX_SENSOR_RUNS, MAX_SENSOR_RUN_SHOTS, MAX_SENSOR_TIME, MAX_SENSOR_PROBLEMS,
+  SENSOR_GOOD_PROBLEM, SENSOR_PROBLEM_LABELS
+} from './constants.js';
 import { getSessionType, getSessionTypeConfig } from './sessionType.js';
 
 const DEFAULT_TIME_KIND = 'duration';
@@ -33,14 +36,44 @@ export function normalizeSensorTimeKind(value) {
   return Object.prototype.hasOwnProperty.call(SENSOR_TIME_KINDS, value) ? value : DEFAULT_TIME_KIND;
 }
 
+// ID der MantisX-Session (aus dem CSV-Import; erkennt bereits importierte Durchgänge)
+export function normalizeMantisId(value) {
+  const str = String(value === null || value === undefined ? '' : value).trim();
+  return /^\d{1,20}$/.test(str) ? str : '';
+}
+
+// Fehlerbilder eines Durchgangs { CODE: Anzahl } (aus dem CSV-Import); leer → null
+export function normalizeSensorProblems(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out = {};
+  Object.entries(raw).forEach(([key, count]) => {
+    const code = String(key).trim().toUpperCase().replace(/\s+/g, ' ').slice(0, 40);
+    const n = Number(count);
+    if (!code || !/^[A-Z0-9 ._-]+$/.test(code) || !Number.isInteger(n) || n <= 0 || n > MAX_SENSOR_RUN_SHOTS) return;
+    if (Object.keys(out).length < MAX_SENSOR_PROBLEMS || out[code]) out[code] = (out[code] || 0) + n;
+  });
+  return Object.keys(out).length ? out : null;
+}
+
+/**
+ * Durchgang: Übung, Schuss, Ø Score, Zeit und Art der Zeit. Aus dem MantisX-CSV-Import zusätzlich
+ * (nur wenn vorhanden): mantisId, avgTime (Ø Ziehzeit; time = beste) und problems (Fehlerbilder).
+ */
 export function createSensorRun(src = {}) {
-  return {
+  const run = {
     drill: String(src.drill === null || src.drill === undefined ? '' : src.drill).slice(0, 60),
     shots: normalizeSensorShots(src.shots),
     score: normalizeSensorScore(src.score),
     time: normalizeSensorTime(src.time),
     timeKind: normalizeSensorTimeKind(src.timeKind)
   };
+  const mantisId = normalizeMantisId(src.mantisId);
+  if (mantisId) run.mantisId = mantisId;
+  const avgTime = normalizeSensorTime(src.avgTime);
+  if (avgTime !== '') run.avgTime = avgTime;
+  const problems = normalizeSensorProblems(src.problems);
+  if (problems) run.problems = problems;
+  return run;
 }
 
 export function normalizeSensorRuns(arr) {
@@ -92,9 +125,56 @@ export function summarizeSensor(state) {
     shots,
     avgScore,
     bestDraw: draws.length ? Math.min(...draws) : null,
+    avgDraw: averageDraw(runs),
     bestSplit: splits.length ? Math.min(...splits) : null,
-    duration: durations.length ? Math.round(durations.reduce((a, b) => a + b, 0) * 100) / 100 : null
+    duration: durations.length ? Math.round(durations.reduce((a, b) => a + b, 0) * 100) / 100 : null,
+    problems: sumProblems(runs)
   };
+}
+
+// Ø Ziehzeit über die Durchgänge mit Ø (Import), nach Schusszahl gewichtet; ohne → null
+function averageDraw(runs) {
+  const list = runs.filter(r => r.timeKind === 'draw' && r.avgTime !== undefined && r.avgTime !== '');
+  if (!list.length) return null;
+  const weightOf = (r) => (r.shots !== '' && r.shots > 0 ? r.shots : 1);
+  const total = list.reduce((acc, r) => acc + weightOf(r), 0);
+  return Math.round(list.reduce((acc, r) => acc + r.avgTime * weightOf(r), 0) / total * 100) / 100;
+}
+
+// Fehlerbilder aller Durchgänge zusammengezählt { CODE: Anzahl }
+function sumProblems(runs) {
+  const out = {};
+  runs.forEach(r => Object.entries(r.problems || {}).forEach(([code, n]) => { out[code] = (out[code] || 0) + n; }));
+  return out;
+}
+
+export function sensorProblemLabel(code) {
+  if (SENSOR_PROBLEM_LABELS[code]) return SENSOR_PROBLEM_LABELS[code];
+  const text = String(code || '').toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * Fehlerbilder als Text, häufigste zuerst, Anteil an allen bewerteten Schüssen:
+ * "Guter Schuss 20 % · Nach vorn drücken 11 % · …" (höchstens `limit` Einträge)
+ */
+export function describeSensorProblems(problems, limit = 5) {
+  const list = Object.entries(problems || {}).filter(([, n]) => n > 0);
+  const total = list.reduce((acc, [, n]) => acc + n, 0);
+  if (!total) return '';
+  return list
+    .sort((a, b) => b[1] - a[1] || sensorProblemLabel(a[0]).localeCompare(sensorProblemLabel(b[0]), 'de'))
+    .slice(0, limit)
+    .map(([code, n]) => `${sensorProblemLabel(code)} ${Math.round(n / total * 100)} %`)
+    .join(' · ');
+}
+
+// Häufigster Fehler (ohne „Guter Schuss“) als Text "Nach vorn drücken (4×)"; ohne → ''
+export function describeTopSensorProblem(problems) {
+  const [top] = Object.entries(problems || {})
+    .filter(([code, n]) => code !== SENSOR_GOOD_PROBLEM && n > 0)
+    .sort((a, b) => b[1] - a[1] || sensorProblemLabel(a[0]).localeCompare(sensorProblemLabel(b[0]), 'de'));
+  return top ? `${sensorProblemLabel(top[0])} (${top[1]}×)` : '';
 }
 
 export function formatSensorScore(value) {
@@ -130,12 +210,15 @@ export function getSensorKpis(summary) {
   ];
 }
 
-// Ein Durchgang als Text: "Open Training: 11 Schuss · Score 85,3 · 56,3 s Dauer"
+// Ein Durchgang als Text: "Open Training: 11 Schuss · Score 85,3 · 56,3 s Dauer";
+// aus dem Import mit Ø Ziehzeit und häufigstem Fehler: "… · 2,77 s Ziehzeit · Ø 3,63 s · Nach vorn drücken (5×)"
 export function describeSensorRun(run) {
   const parts = [
     run.shots !== '' ? `${run.shots} Schuss` : '',
     run.score !== '' ? `Score ${formatSensorScore(run.score)}` : '',
-    formatSensorRunTime(run)
+    formatSensorRunTime(run),
+    run.avgTime !== undefined && run.avgTime !== '' ? `Ø ${formatSensorSeconds(run.avgTime)}` : '',
+    describeTopSensorProblem(run.problems)
   ].filter(Boolean).join(' · ');
   const drill = String(run.drill || '').trim() || 'Durchgang';
   return parts ? `${drill}: ${parts}` : drill;

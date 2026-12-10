@@ -1,7 +1,7 @@
 // Gespeicherter Eintrag: Kurzfassung für die Tagebuch-Liste und Eckdaten für die Ansicht (reine Funktionen).
 import { formatAwardResult, formatPlacement, getCompetitionName, getPlacementParts, isCompetition } from './competition.js';
 import { SENSORS } from './constants.js';
-import { describeSensorRun, formatSensorScore, formatSensorSeconds, hasSensor, isDryfire, summarizeSensor } from './sensor.js';
+import { describeSensorProblems, describeSensorRun, formatSensorScore, formatSensorSeconds, hasSensor, isDryfire, summarizeSensor } from './sensor.js';
 import { formatGermanDecimal, formatHitFactor, formatPercent, formatSeconds, formatShortDate } from './format.js';
 import { findProfileForState } from './masterdata.js';
 import { getShotsFired, getWeaponLabel } from './model.js';
@@ -140,8 +140,10 @@ function sensorRows(entry) {
     [label('Ø Score'), d.avgScore === null ? '' : formatSensorScore(d.avgScore)],
     [label('Schuss'), d.shots ? (dry ? `${d.shots} (trocken)` : String(d.shots)) : ''],
     [label(dry ? 'Beste Ziehzeit' : 'beste Ziehzeit'), d.bestDraw === null ? '' : formatSensorSeconds(d.bestDraw)],
+    [label('Ø Ziehzeit'), d.avgDraw === null ? '' : formatSensorSeconds(d.avgDraw)],
     [label(dry ? 'Bester Split' : 'bester Split'), d.bestSplit === null ? '' : formatSensorSeconds(d.bestSplit)],
     [label('Dauer'), d.duration === null ? '' : formatSensorSeconds(d.duration)],
+    [label('Fehlerbilder'), describeSensorProblems(d.problems)],
     ...d.runs.map((r, i) => [`Durchgang ${i + 1}`, describeSensorRun(r)])
   ];
 }
