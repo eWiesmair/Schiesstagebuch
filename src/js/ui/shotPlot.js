@@ -2,8 +2,9 @@
 // Der Dialog arbeitet auf einer Kopie (Runden + Lagen) – erst „Übernehmen“ schreibt in die Aktivität.
 import { findProfileForState, applyProfileToState } from '../core/masterdata.js';
 import { cloneSessionToEditor, createNewEditorState, getTargetPlan, getTodayIso } from '../core/model.js';
-import { getRowLabel, getTileStyle } from '../core/scoring.js';
+import { getRingMax, getRowLabel, getTileStyle } from '../core/scoring.js';
 import { isShootingSession } from '../core/sessionType.js';
+import { getShotValueForMode } from '../core/stats.js';
 import { PAGES_URL } from '../core/appinfo.js';
 import { buildPhotoInstructions, extractShotLink, isShotLink, parseShotLink } from '../core/shotLink.js';
 import {
@@ -20,12 +21,11 @@ import { renderRoundsUI } from './hits.js';
 import { renderCanvas } from './preview.js';
 import { renderTargetSvg } from './targetSvg.js';
 
-let work = null; // { face, rounds, plots: Map('r:s' → {x,y}), manual: Set('r:s'), round, selected, caliber, full, note }
+let work = null; // { face, ringMax, rounds, plots: Map('r:s' → {x,y}), manual: Set('r:s'), round, selected, caliber, full, note }
 let drag = null;
 
 const key = (r, s) => `${r}:${s}`;
 const fmtMm = (v) => String(Math.round(v * 10) / 10).replace('.', ',');
-const tokenValue = (t) => (t === 'X' ? 10 : (/^\d+$/.test(t) ? Number(t) : 0));
 
 export function isShotPlotOpen() {
   return !byId('shotPlotModal').classList.contains('hidden');
@@ -46,18 +46,18 @@ function rescore(r, s) {
 
 /**
  * Dialog öffnen. imported: Ergebnis von parseShotLink (Treffer werden in eine Runde eingesetzt).
- * true, wenn geöffnet (nur bei Ringwertung 0–10 mit Präzisions- oder Duellscheibe).
+ * true, wenn geöffnet (nur bei Ringwertung 0–10/0–11 mit Präzisions- oder Duellscheibe).
  */
 export function openShotPlot({ round = store.activeRound, imported = null } = {}) {
   const face = getPlotFace(store.state);
   if (!face) {
-    showToast('Trefferbild nur bei Ringwertung 0–10 mit Präzisions- oder Duellscheibe (Setup → Wertung).');
+    showToast('Trefferbild nur bei Ringwertung 0–10 bzw. 0–11 mit Präzisions- oder Duellscheibe (Setup → Wertung).');
     return false;
   }
   const rounds = store.state.rounds.map(row => [...row]);
   const plots = new Map(normalizeShotPlots(store.state.shotPlots, rounds).map(p => [key(p.r, p.s), { x: p.x, y: p.y }]));
   work = {
-    face, rounds, plots, manual: new Set(), round: Math.max(0, Math.min(rounds.length - 1, round)),
+    face, ringMax: getRingMax(store.state), rounds, plots, manual: new Set(), round: Math.max(0, Math.min(rounds.length - 1, round)),
     selected: null, caliber: getPlotCaliberMm(store.state), full: false, note: ''
   };
   // Treffer, deren Wert nicht zur Lage passt (Grenzfall von Hand entschieden), bleiben unverändert
@@ -140,7 +140,7 @@ function renderShotPlot() {
   renderSelected();
   renderSlots();
 
-  const sum = row.reduce((a, t) => a + tokenValue(t), 0);
+  const sum = row.reduce((a, t) => a + (getShotValueForMode(t, 'rings', '', work.ringMax) || 0), 0);
   const parts = [`${label}: ${sum} Ringe`];
   if (groupNow && groupNow.count >= 2) parts.push(`Treffpunkt ${describeOffset(groupNow.meanX, groupNow.meanY)}`, `Streuung ${Math.round(groupNow.spread)} mm`);
   if (borderCount) parts.push(`⚠ ${borderCount} Grenzfall${borderCount > 1 ? 'fälle' : ''} (gelb) – antippen und Wert wählen`);
@@ -188,7 +188,7 @@ function renderSlots() {
     btn.type = 'button';
     btn.dataset.plotSlot = String(s);
     btn.className = `relative h-8 rounded-lg font-condensed font-bold text-sm flex items-center justify-center ${s === work.selected ? 'ring-2 ring-gold-400' : ''}`;
-    const style = getTileStyle(token, 'rings', 10);
+    const style = getTileStyle(token, 'rings', work.ringMax);
     if (style) {
       btn.style.background = `linear-gradient(180deg, ${style.top}, ${style.bottom})`;
       btn.style.color = style.text;

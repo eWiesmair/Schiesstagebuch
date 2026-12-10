@@ -75,6 +75,24 @@ test('Treffer-Link beim Start der App', async ({ page }) => {
   expect((await rowTiles(page, 0)).every(t => t.trim() === '–')).toBe(true); // Abbrechen übernimmt nichts
 });
 
+test('Bewerb mit Ringwertung 0–11: Innenzehner zählt 11, Art bleibt Bewerb', async ({ page }) => {
+  await page.click('#homeTileEditor');
+  await visible(page, 'viewEditor');
+  await page.click('#sessionTypeButtons [data-session-type="competition"]');
+  await page.fill('#inputRingMax', '11');
+  await page.locator('#inputRingMax').dispatchEvent('change');
+  await page.click('#tabBtnHits');
+  await visible(page, 'btnOpenShotPlot');
+  await page.evaluate((h) => { location.hash = h; }, LINK_SERIES_1);
+  await visible(page, 'shotPlotModal');
+  expect((await slotTexts(page)).map(t => t.trim())).toEqual(['X', '9', '8', '9', '8']);
+  await expect(page.locator('#plotStats')).toContainText('Runde 01: 45 Ringe'); // X = 11
+  await page.click('#btnPlotApply');
+  await page.click('#tabBtnSetup');
+  await expect(page.locator('#sessionTypeButtons [data-session-type="competition"]')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('#inputRingMax')).toHaveValue('11');
+});
+
 test('Trefferbild von Hand: antippen, auswählen, löschen; Tastenfeld leert die Lage', async ({ page }) => {
   await page.click('#homeTileEditor');
   await visible(page, 'viewEditor');
