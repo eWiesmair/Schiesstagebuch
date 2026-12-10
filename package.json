@@ -9,6 +9,8 @@
     "test": "vitest run",
     "pretest:e2e": "npm run build",
     "test:e2e": "playwright test",
+    "pretest:perf": "npm run build",
+    "test:perf": "playwright test --config playwright.perf.config.js",
     "lint": "eslint .",
     "icons": "node scripts/icons.mjs",
     "test:firebase": "npm run build && firebase emulators:exec --only auth,firestore --project demo-schiesstagebuch \"vitest run --config vitest.firebase.config.js && playwright test --config playwright.firebase.config.js\""

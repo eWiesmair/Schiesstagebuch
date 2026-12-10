@@ -58,14 +58,16 @@ Speichern wuchs linear mit der Gesamtzahl.
 | C | Journal und Papierkorb als eigene Object-Stores (`DB_VERSION` 2): `journal` (`{ k: "kind:id", u, h, r, d?, y? }`, Kopf `{ version, deviceId, seq }` in meta `syncJournalHead`), `trash` (`{ id, deletedAt, session }`). Migration in `onupgradeneeded` (gleiche Transaktion) aus meta `syncJournal`/`trash`, danach gelöscht. Geschrieben werden nur geänderte Zeilen (`changedJournalRows`, `diffTrash`); Ausschnitt-Abgleich liest nur die Zeilen des Ausschnitts (Schlüssel bzw. Bereich `kind:`). Anderer Tab mit neuer Version → `onversionchange` schließt die Verbindung, Hinweis „neu laden“. Rest: Beobachter (`onJournalChange`, Zähler „ausstehend“) lesen nach einer Änderung das ganze Journal (nur Zeilen lesen, kein Hashen/Schreiben). | ✅ umgesetzt |
 | D | `populateFilterDropdowns` (`ui/logbook.js`) rechnet nur neu, wenn `store.sessions` eine neue Liste ist (wird bei jeder Datenänderung neu gesetzt: Laden, Speichern, Löschen, Import, Cloud); `fillSelect` lässt das DOM bei gleichen Werten unverändert. Suche/Filter/Sortierung kosten dafür nichts mehr (vorher 25–70 ms je Tastendruck bei 5000, 4× gedrosselt). **Regel:** Einträge nie in place hinzufügen/entfernen, sondern `store.sessions` neu setzen (`upsertStoreSessions`/`removeStoreSessions`). | ✅ umgesetzt |
 | E | Cloud: nur Änderungen seit dem letzten Abgleich lesen (`serverTime` in `listRecords`). | offen (siehe HANDOFF) |
-| F | Laufzeit-Test mit 5000 Einträgen in der CI (Grenzwerte für Speichern, Analyse, Tagebuch). | offen |
+| F | Laufzeit-Test `e2e-perf/perf.spec.js` (`npm run test:perf`, eigene Config `playwright.perf.config.js`, ein Worker, Desktop-Chrome; CI-Schritt nach den E2E-Tests): 5000 Einträge per IndexedDB, CPU 4× gedrosselt (CDP), Messung in der Seite (performance.now bis zum nächsten Bild). Gemessen lokal: Start 480–780 ms, Tagebuch 60–90, Suche 43–64, Speichern 190–215, **Analyse 1550–1620**. Grenzen 3–5× darüber (`LIMIT_MS`). | ✅ umgesetzt |
+| H | **Analyse-Verlaufsdiagramm** (`renderTrendChart`, `ui/statsView.js`) zeichnet jeden Eintrag als SVG-Punkt mit eigenem Klick-Listener → bei 5000 Einträgen ~0,45 s Skript + ~0,85 s Layout (gefunden mit F). Idee: höchstens N Punkte (z. B. letzte 100–200 bzw. Monatsmittel bei vielen Einträgen), ein Listener am Container; danach `LIMIT_MS.stats` enger stellen. Darstellung = Nutzer-Entscheidung. | offen |
 | G | Große Daten (MantisX-CSV, Fotos) nie im Eintrag selbst, sondern eigener Store. | Leitlinie |
 
 ---
 
 ## 4. Stand / Fortsetzen
 
-- A1 + A2 umgesetzt (PR #95), B (PR #96), B2 (PR #97), C (PR #98), D (Branch `claude/lucid-thompson-u0w9de`).
+- A1 + A2 umgesetzt (PR #95), B (PR #96), B2 (PR #97), C (PR #98), D (PR #99), F (Branch `claude/lucid-thompson-u0w9de`).
 - **Regel:** Ändert sich `computeStatistics` oder `buildSummary`, `SUMMARY_VERSION` erhöhen.
 - **Regel:** Neue Stores/Felder → `DB_VERSION` erhöhen und Migration in `openDatabase` (`core/db.js`) ergänzen; ältere App-Versionen können eine neuere Datenbank nicht mehr öffnen.
-- Nächster Schritt: **F** (Laufzeit-Test mit 5000 Einträgen in der CI), danach E (Cloud: nur Änderungen lesen).
+- **Regel:** Bei Performance-Änderungen `npm run test:perf` laufen lassen; nach Verbesserungen `LIMIT_MS` enger stellen.
+- Nächster Schritt: **H** (Verlaufsdiagramm der Analyse begrenzen, Darstellung mit Nutzer klären), danach E (Cloud: nur Änderungen lesen).

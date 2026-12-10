@@ -17,7 +17,7 @@ export default [
     languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: globals.serviceworker },
   },
   {
-    files: ['tests/**/*.js', 'tests-firebase/**/*.js', 'e2e/**/*.js', 'e2e-firebase/**/*.js', 'scripts/**/*.mjs', '*.config.js'],
+    files: ['tests/**/*.js', 'tests-firebase/**/*.js', 'e2e/**/*.js', 'e2e-firebase/**/*.js', 'e2e-perf/**/*.js', 'scripts/**/*.mjs', '*.config.js'],
     languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.node, ...globals.browser } },
   },
 ];
