@@ -22,6 +22,7 @@ export const SYNC_LIST_KINDS = {
   customAmmo: 'ammo',
   customRanges: 'range',
   scoringProfiles: 'profile',
+  targets: 'target',
   clubs: 'club',
   authorityLog: 'authority'
 };

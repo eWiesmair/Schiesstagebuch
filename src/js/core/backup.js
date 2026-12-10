@@ -5,7 +5,7 @@ import { clampFutureTimestamps, toStoredSession } from './session.js';
 
 export const BACKUP_SCHEMA_VERSION = 1;
 
-export function buildBackupObject({ customWeapons, customAmmo, scoringProfiles = [], customRanges = [], shooter = null, clubs = [], authorityLog = [], sessions, buildInfo = null }, now = new Date()) {
+export function buildBackupObject({ customWeapons, customAmmo, scoringProfiles = [], targets = [], customRanges = [], shooter = null, clubs = [], authorityLog = [], sessions, buildInfo = null }, now = new Date()) {
   return {
     app: 'SchiessTagebuch',
     schemaVersion: BACKUP_SCHEMA_VERSION,
@@ -17,6 +17,7 @@ export function buildBackupObject({ customWeapons, customAmmo, scoringProfiles =
     customWeapons,
     customAmmo,
     scoringProfiles,
+    targets,
     customRanges,
     shooterProfile: shooter,
     clubs,

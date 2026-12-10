@@ -152,6 +152,104 @@
           </div>
         </section>
 
+        <!-- Scheiben: Maße (maßstabsgetreu) und Punktewertung -->
+        <section id="masterTargets" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="min-w-0 flex-1">
+              <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="masterTargetsBody">
+                <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                <span class="truncate">Scheiben</span>
+                <span class="master-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+              </button>
+            </h2>
+            <button id="btnNewTarget" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">+ Neue Scheibe</button>
+          </div>
+          <div id="masterTargetsBody" class="master-body hidden space-y-3.5">
+            <p class="text-[11px] text-slate-400">Maße und Punktewertung je Scheibe. Gleiche Kreise mit anderer Wertung (z. B. „1–10 + X“ und „1–11“) als eigene Scheibe. Mit Maßen gibt es Trefferbild und Foto-Auswertung.</p>
+            <div id="targetForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
+              <div id="targetFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neue Scheibe</div>
+              <label class="block space-y-1">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Vorlage übernehmen</span>
+                <select id="targetFormTemplate" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"></select>
+              </label>
+              <label class="block space-y-1">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Name *</span>
+                <input id="targetFormName" type="text" maxlength="60" autocomplete="off" placeholder="z. B. Präzision 1–10 + X, Wildscheibe 0–5" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </label>
+              <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
+                <div>
+                  <div class="text-sm font-semibold text-slate-100">Maßstabsgetreu (mit Maßen)</div>
+                  <div class="text-[11px] text-slate-400">Für Trefferbild und Foto-Auswertung</div>
+                </div>
+                <div class="relative shrink-0">
+                  <input id="targetFormScaled" type="checkbox" class="sr-only peer" />
+                  <div class="w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></div>
+                  <div class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></div>
+                </div>
+              </label>
+              <div id="targetFormUnscaled" class="grid grid-cols-2 gap-2">
+                  <label class="block space-y-1">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Höchstwert</span>
+                    <input id="targetFormRingMax" type="text" inputmode="numeric" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  </label>
+              </div>
+              <div id="targetFormScaledFields" class="space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="block space-y-1">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Höchster Ring</span>
+                    <input id="targetFormRings" type="text" inputmode="numeric" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  </label>
+                  <label class="block space-y-1">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Ø höchster Ring (mm)</span>
+                    <input id="targetFormTopDiameter" type="text" inputmode="decimal" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  </label>
+                  <label class="block space-y-1">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Ringbreite (mm)</span>
+                    <input id="targetFormRingWidth" type="text" inputmode="decimal" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  </label>
+                  <label class="block space-y-1">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Ø Innenzone (mm, 0 = keine)</span>
+                    <input id="targetFormInnerDiameter" type="text" inputmode="decimal" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  </label>
+                  <label class="block space-y-1">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Spiegel ab Ring (0 = keiner)</span>
+                    <input id="targetFormBlackFrom" type="text" inputmode="numeric" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  </label>
+                  <label class="block space-y-1">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Übliches Kaliber (mm)</span>
+                    <input id="targetFormCaliber" type="text" inputmode="decimal" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  </label>
+                  <label class="block space-y-1">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Name der Innenzone</span>
+                    <input id="targetFormInnerLabel" type="text" maxlength="20" autocomplete="off" placeholder="Innenzehner, Mitte" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  </label>
+                  <label class="block space-y-1">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Kürzel (Foto-Link)</span>
+                    <input id="targetFormCode" type="text" maxlength="20" autocomplete="off" placeholder="z. B. praezision" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  </label>
+                </div>
+                <div id="targetFormInnerWrap" class="space-y-1">
+                  <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Wertung der Innenzone</span>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" data-inner-scoring="x" class="target-inner-btn p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1 text-xs font-semibold transition active:scale-95">als X<span class="text-[10px] font-normal text-slate-400">zählt wie der höchste Ring</span></button>
+                    <button type="button" data-inner-scoring="plus" class="target-inner-btn p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1 text-xs font-semibold transition active:scale-95">eigene Zahl<span class="text-[10px] font-normal text-slate-400">höchster Ring + 1</span></button>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 rounded-xl bg-tactical-900 border border-white/10 p-2.5">
+                <div id="targetFormPreview" class="w-28 h-28 shrink-0 rounded-lg overflow-hidden"></div>
+                <div id="targetFormSummary" class="min-w-0 text-[11px] text-slate-300 leading-relaxed"></div>
+              </div>
+              <div id="targetFormError" class="hidden text-xs font-semibold text-red-300"></div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btnTargetFormCancel" type="button" class="py-2 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs sm:text-sm font-semibold text-slate-200 transition active:scale-95">Abbrechen</button>
+                <button id="btnTargetFormSave" type="button" class="py-2 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-xs sm:text-sm font-bold text-slate-950 transition active:scale-95">Speichern</button>
+              </div>
+            </div>
+            <div id="targetList" class="space-y-2"></div>
+          </div>
+        </section>
+
         <!-- Wertungsmodi -->
         <section id="masterProfiles" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
           <div class="flex items-center justify-between gap-2">

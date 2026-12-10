@@ -9,6 +9,7 @@ import { getTodayIso } from '../core/model.js';
 import { sanitizeScoringProfileList, sanitizeWeaponList } from '../core/masterdata.js';
 import { hasShooter, sanitizeClubList, sanitizeShooter } from '../core/people.js';
 import { sanitizeRangeList } from '../core/ranges.js';
+import { sanitizeTargetList } from '../core/targets.js';
 import { getSessionSummary } from '../core/session.js';
 import { buildShareObject, describeSharedImport, hasSharedChanges, isShareFile, planSharedImport } from '../core/share.js';
 import { store } from '../store.js';
@@ -37,6 +38,7 @@ export function renderBackupView() {
     backupCountWeapons: store.customWeapons.length,
     backupCountAmmo: store.customAmmo.length,
     backupCountProfiles: store.scoringProfiles.length,
+    backupCountTargets: store.targets.length,
     backupCountClubs: store.clubs.length,
     backupCountRanges: store.customRanges.length
   };
@@ -64,8 +66,8 @@ export function renderBackupView() {
 
 /* ---------- Stammdaten teilen ---------- */
 
-const SHARE_COUNT_IDS = { ranges: 'shareCountRanges', ammo: 'shareCountAmmo', profiles: 'shareCountProfiles', clubs: 'shareCountClubs' };
-const SHARE_STORE_KEYS = { ranges: 'customRanges', ammo: 'customAmmo', profiles: 'scoringProfiles', clubs: 'clubs' };
+const SHARE_COUNT_IDS = { ranges: 'shareCountRanges', ammo: 'shareCountAmmo', targets: 'shareCountTargets', profiles: 'shareCountProfiles', clubs: 'shareCountClubs' };
+const SHARE_STORE_KEYS = { ranges: 'customRanges', ammo: 'customAmmo', targets: 'targets', profiles: 'scoringProfiles', clubs: 'clubs' };
 
 function getSelectedShareCategories() {
   return [...document.querySelectorAll('input[name="shareCategory"]:checked')].map(el => el.value);
@@ -162,6 +164,7 @@ export async function importJsonBackup(file) {
   const added = (list, incoming, sanitizeList) => mergeMasterList(list, incoming, sanitizeList).length - list.length;
   const newWeapons = added(store.customWeapons, parsed.customWeapons, sanitizeWeaponList);
   const newProfiles = added(store.scoringProfiles, parsed.scoringProfiles, sanitizeScoringProfileList);
+  const newTargets = added(store.targets, parsed.targets, sanitizeTargetList);
   const newRanges = added(store.customRanges, parsed.customRanges, sanitizeRangeList);
   const newClubs = added(store.clubs, parsed.clubs, sanitizeClubList);
   const newShooter = !hasShooter(store.shooter) && hasShooter(sanitizeShooter(parsed.shooterProfile));
@@ -171,11 +174,11 @@ export async function importJsonBackup(file) {
 
   const extras = [
     newWeapons ? `${newWeapons} Waffen` : '', newAmmo ? `${newAmmo} Munitions-Datensätze` : '',
-    newRanges ? `${newRanges} Schießstände` : '', newProfiles ? `${newProfiles} Wertungsmodi` : '',
+    newRanges ? `${newRanges} Schießstände` : '', newTargets ? `${newTargets} Scheiben` : '', newProfiles ? `${newProfiles} Wertungsmodi` : '',
     newClubs ? `${newClubs} Vereine` : '', newShooter ? 'Schützendaten' : '',
     newAuthority ? `${newAuthority} Behördenkontakte/Kontrollen` : ''
   ].filter(Boolean).join(', ');
-  if (!toWrite.length && !newWeapons && !newAmmo && !newRanges && !newProfiles && !newClubs && !newShooter && !newAuthority) {
+  if (!toWrite.length && !newWeapons && !newAmmo && !newRanges && !newProfiles && !newTargets && !newClubs && !newShooter && !newAuthority) {
     return showToast(`Nichts Neues im Backup (${describeImportPlan(stats)}).`);
   }
   openConfirm(
@@ -209,6 +212,10 @@ async function applyImport(parsed, toWrite, stats) {
     if (Array.isArray(parsed.authorityLog)) {
       store.authorityLog = mergeAuthorityLog(store.authorityLog, parsed.authorityLog).list;
       await dbSetMeta('authorityLog', store.authorityLog);
+    }
+    if (Array.isArray(parsed.targets)) {
+      store.targets = mergeMasterList(store.targets, parsed.targets, sanitizeTargetList);
+      await dbSetMeta('targets', store.targets);
     }
     if (Array.isArray(parsed.scoringProfiles)) {
       store.scoringProfiles = mergeMasterList(store.scoringProfiles, parsed.scoringProfiles, sanitizeScoringProfileList);

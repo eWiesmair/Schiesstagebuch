@@ -52,7 +52,7 @@ describe('collectSyncRecords', () => {
   });
 
   it('kennt die Meta-Schlüssel der synchronisierten Daten', () => {
-    expect(SYNC_META_KEYS).toEqual(['customWeapons', 'customAmmo', 'customRanges', 'scoringProfiles', 'clubs', 'authorityLog', 'shooterProfile']);
+    expect(SYNC_META_KEYS).toEqual(['customWeapons', 'customAmmo', 'customRanges', 'scoringProfiles', 'targets', 'clubs', 'authorityLog', 'shooterProfile']);
   });
 });
 

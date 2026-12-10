@@ -124,7 +124,7 @@ test('Setup: Sprung zu den Stammdaten', async ({ page }) => {
 
 test('Stammdaten: Bereiche sind zugeklappt und lassen sich auf- und zuklappen', async ({ page }) => {
   await openMaster(page);
-  const sections = ['masterWeapons', 'masterAmmo', 'masterProfiles', 'masterShooter', 'masterClubs', 'masterRanges'];
+  const sections = ['masterWeapons', 'masterAmmo', 'masterTargets', 'masterProfiles', 'masterShooter', 'masterClubs', 'masterRanges'];
   for (const id of sections) {
     await expect(page.locator(`#${id} .master-toggle`)).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator(`#${id}Body`)).toBeHidden();
@@ -176,4 +176,47 @@ test('Stammdaten: Wertungsmodus Luftpistole setzt Höchstwert 11 und Scheibe', a
   await page.selectOption('#selectScoringProfile', await option.getAttribute('value'));
   await expect(page.locator('#inputRingMax')).toHaveValue('11');
   await expect(page.locator('#profileInfo')).toContainText('Luftpistole');
+});
+
+test('Stammdaten: Scheiben – Vorlagen mit Bild, neue Scheibe aus Vorlage, ohne Maße', async ({ page }) => {
+  await openMaster(page);
+  await expect(page.locator('#masterTargets .master-summary')).toHaveText('8');
+  await page.click('#masterTargets .master-toggle');
+  await visible(page, 'targetList');
+  await expect(page.locator('#targetList')).toContainText('Präzision 1–10 + X');
+  await expect(page.locator('#targetList')).toContainText('Wertung 1–11 + Mitte · Ø 120 mm, Ringbreite 5 mm');
+  await expect(page.locator('#targetList svg')).toHaveCount(8); // Bild je Scheibe
+
+  // Neue Scheibe aus Vorlage „Duell 1–11“, eigener Name
+  await page.click('#btnNewTarget');
+  await visible(page, 'targetForm');
+  await page.fill('#targetFormName', 'Duell Verein');
+  await page.selectOption('#targetFormTemplate', 'tg_duel_11');
+  await expect(page.locator('#targetFormName')).toHaveValue('Duell Verein');
+  await expect(page.locator('#targetFormTopDiameter')).toHaveValue('100');
+  await expect(page.locator('#targetFormSummary')).toContainText('Wertung 1–11');
+  await expect(page.locator('#targetFormPreview svg')).toHaveCount(1);
+  // Wertung der Innenzone umstellen → Höchstwert 10
+  await page.click('[data-inner-scoring="x"]');
+  await expect(page.locator('#targetFormSummary')).toContainText('Wertung 1–10 + X');
+  await expect(page.locator('#targetFormSummary')).toContainText('Höchstwert 10');
+  await page.click('#btnTargetFormSave');
+  await expect(page.locator('#targetForm')).toBeHidden();
+  await expect(page.locator('#masterTargets .master-summary')).toHaveText('9');
+  await expect(page.locator('#targetList')).toContainText('Duell Verein');
+
+  // Ohne Maße: nur Höchstwert
+  await page.click('#btnNewTarget');
+  await page.fill('#targetFormName', 'Wildscheibe 0–5');
+  await page.uncheck('#targetFormScaled', { force: true });
+  await visible(page, 'targetFormRingMax');
+  await page.fill('#targetFormRingMax', '5');
+  await expect(page.locator('#targetFormSummary')).toContainText('Wertung 0–5 · ohne Maße');
+  await page.click('#btnTargetFormSave');
+  await expect(page.locator('#targetList')).toContainText('Wildscheibe 0–5');
+
+  // Bleibt nach Neuladen erhalten
+  await page.reload();
+  await openMaster(page);
+  await expect(page.locator('#masterTargets .master-summary')).toHaveText('10');
 });

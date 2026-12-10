@@ -1,4 +1,4 @@
-// Stammdaten-Ansicht: Waffen, Munition, Schießstände, Wertungsmodi, Schütze und Vereine.
+// Stammdaten-Ansicht: Waffen, Munition, Schießstände, Scheiben, Wertungsmodi, Schütze und Vereine.
 // Die einzelnen Bereiche liegen in master/ (Munition in ammo.js).
 import { bindAmmoFormEvents, renderAmmoFormDatalists, renderAmmoList } from './ammo.js';
 import { byId } from './dom.js';
@@ -7,12 +7,14 @@ import { bindMasterSections, expandMasterSection } from './master/common.js';
 import { bindPeopleEvents, renderClubList, renderShooterView } from './master/people.js';
 import { bindProfileEvents, renderProfileList } from './master/profiles.js';
 import { bindRangeEvents, renderRangeList } from './master/ranges.js';
+import { bindTargetEvents, renderTargetList } from './master/targets.js';
 import { bindWeaponEvents, renderWeaponList } from './master/weapons.js';
 
 export function renderMasterView() {
   renderWeaponList();
   renderAmmoList();
   renderRangeList();
+  renderTargetList();
   renderProfileList();
   renderShooterView();
   renderClubList();
@@ -22,7 +24,7 @@ export function renderMasterView() {
 // Aus der Aktivität direkt zum passenden Stammdaten-Bereich springen
 export function gotoMaster(section) {
   switchView('master');
-  const id = { weapons: 'masterWeapons', ammo: 'masterAmmo', ranges: 'masterRanges', profiles: 'masterProfiles', shooter: 'masterShooter', clubs: 'masterClubs' }[section];
+  const id = { weapons: 'masterWeapons', ammo: 'masterAmmo', ranges: 'masterRanges', targets: 'masterTargets', profiles: 'masterProfiles', shooter: 'masterShooter', clubs: 'masterClubs' }[section];
   const el = id && byId(id);
   if (el) expandMasterSection(id);
   if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
@@ -32,6 +34,7 @@ export function bindMasterEvents() {
   bindMasterSections();
   bindWeaponEvents();
   bindRangeEvents();
+  bindTargetEvents();
   bindProfileEvents();
   bindPeopleEvents();
   bindAmmoFormEvents();

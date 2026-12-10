@@ -71,10 +71,12 @@ export function drawTargetFace(c, { x, y, size }, face, { R, shots, caliberMm, m
   c.clip();
   c.fillStyle = '#E9DFC7';
   c.fillRect(x, y, size, size);
-  c.fillStyle = '#15171B';
-  c.beginPath();
-  c.arc(cx, cy, ringRadius(face, face.blackFrom) * scale, 0, Math.PI * 2);
-  c.fill();
+  if (face.blackFrom <= face.top) {
+    c.fillStyle = '#15171B';
+    c.beginPath();
+    c.arc(cx, cy, ringRadius(face, face.blackFrom) * scale, 0, Math.PI * 2);
+    c.fill();
+  }
   c.lineWidth = Math.max(1.5, size / 420);
   for (let n = 1; n <= face.top; n++) {
     c.strokeStyle = n > face.blackFrom ? '#F1ECE0' : '#3A3A3A';
@@ -82,10 +84,12 @@ export function drawTargetFace(c, { x, y, size }, face, { R, shots, caliberMm, m
     c.arc(cx, cy, ringRadius(face, n) * scale, 0, Math.PI * 2);
     c.stroke();
   }
-  c.strokeStyle = '#F1ECE0';
-  c.beginPath();
-  c.arc(cx, cy, face.rX * scale, 0, Math.PI * 2);
-  c.stroke();
+  if (face.rX > 0) {
+    c.strokeStyle = face.blackFrom <= face.top ? '#F1ECE0' : '#3A3A3A';
+    c.beginPath();
+    c.arc(cx, cy, face.rX * scale, 0, Math.PI * 2);
+    c.stroke();
+  }
   // Ringzahlen links und rechts
   const fs = Math.round(face.step * 0.42 * scale);
   c.font = `600 ${fs}px ${COND}`;
