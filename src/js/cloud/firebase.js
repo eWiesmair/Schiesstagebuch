@@ -9,7 +9,8 @@ import {
   signInWithEmailAndPassword, signOut
 } from 'firebase/auth';
 import {
-  collection, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore, runTransaction, serverTimestamp, setDoc, Timestamp
+  collection, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore, query, runTransaction, serverTimestamp, setDoc,
+  Timestamp, where
 } from 'firebase/firestore/lite';
 
 const APP_NAME = 'schiesstagebuch';
@@ -91,25 +92,36 @@ export async function createKeyringIfMissing(uid, keyring) {
 const recordsRef = (db, uid) => collection(db, 'users', uid, 'records');
 const toIso = (ts) => (ts && typeof ts.toMillis === 'function' ? new Date(ts.toMillis()).toISOString() : '');
 
+const toRecord = (d) => {
+  const data = d.data();
+  return {
+    kind: data.kind,
+    id: data.id,
+    updatedAt: toIso(data.updatedAt),
+    deletedAt: data.deletedAt ? toIso(data.deletedAt) : null,
+    serverTime: toIso(data.serverTime),
+    schemaVersion: data.schemaVersion,
+    deviceId: data.deviceId,
+    enc: data.enc
+  };
+};
+
 /**
- * Alle Datensatz-Dokumente lesen: [{ kind, id, updatedAt, deletedAt, schemaVersion, deviceId, enc }]
+ * Alle Datensatz-Dokumente lesen: [{ kind, id, updatedAt, deletedAt, serverTime, schemaVersion, deviceId, enc }]
  * (Zeiten als ISO-Text; Inhalt bleibt verschlüsselt).
  */
 export async function listRecords(uid) {
   const { db } = need();
   const snap = await getDocs(recordsRef(db, uid));
-  return snap.docs.map(d => {
-    const data = d.data();
-    return {
-      kind: data.kind,
-      id: data.id,
-      updatedAt: toIso(data.updatedAt),
-      deletedAt: data.deletedAt ? toIso(data.deletedAt) : null,
-      schemaVersion: data.schemaVersion,
-      deviceId: data.deviceId,
-      enc: data.enc
-    };
-  });
+  return snap.docs.map(toRecord);
+}
+
+// Nur Dokumente, die nach sinceIso geschrieben wurden (serverTime; Einzelfeld-Index, legt Firestore selbst an)
+export async function listRecordsSince(uid, sinceIso) {
+  const { db } = need();
+  const since = Timestamp.fromMillis(Date.parse(sinceIso));
+  const snap = await getDocs(query(recordsRef(db, uid), where('serverTime', '>', since)));
+  return snap.docs.map(toRecord);
 }
 
 // Einen Datensatz schreiben (Regeln: nur neuere Stände; enc '' bei Löschung)

@@ -97,10 +97,15 @@ höchstens alle 2 min; offen: Timer „alle 5 min“, Wiederholen mit wachsendem
 1. **Hochladen:** `listPendingChanges(journal)` ✅ → je Datensatz verschlüsseln und einzeln schreiben. Die Regeln
    lassen nur **neuere** Stände zu; abgelehnte werden in Schritt 2 durch den Cloud-Stand ersetzt.
    Erfolgreiche → `markSynced` ✅ (während des Hochladens erneut Geändertes bleibt ausstehend).
-2. **Herunterladen:** Dokumente mit `serverTime ≥` Lesezeiger (kleine Überlappung, Doppelte werden erkannt) →
+2. **Herunterladen:** Dokumente mit `serverTime >` Lesezeiger − 10 min (Überlappung, Doppelte werden erkannt) ✅ →
    entschlüsseln → einspielen, wenn neuer als der lokale Stand („neuester gewinnt“, wie beim JSON-Import).
 3. Daten **und** Journal (`applyRemoteEntry` ✅ – gilt sofort als abgeglichen, **kein Echo**) in **einer**
    IndexedDB-Transaktion schreiben; Lesezeiger merken.
+   Umgesetzt ✅ (`planCloudRead`, `nextReadCursor`, `compareSyncState(…, { partial })` in `core/cloudSync.js`,
+   `listRecordsSince` in `cloud/firebase.js`): Lesezeiger `cursor`/`fullAt` in meta `cloudSync`; nur der
+   automatische Abgleich liest Änderungen. Alles gelesen wird beim ersten Abgleich eines Geräts, bei
+   „Jetzt abgleichen“/„Cloud-Stand prüfen“ und spätestens alle 7 Tage. Nicht übernommene Cloud-Stände
+   (nicht entschlüsselbar, Namensgleichheit, neuere App-Version) verwerfen den Lesezeiger.
 
 **Regeln beim Einspielen:**
 - Am anderen Gerät **gelöschter Eintrag** → hier in den **Papierkorb** (30 Tage), nicht endgültig.
@@ -182,7 +187,7 @@ jemand die (nicht geheime) Konfiguration kennt und sich selbst ein Konto anlegen
 | 1 | Änderungsprotokoll (Journal) mit Grabsteinen, Geräte-ID; Papierkorb (PR #71) | ✅ |
 | Vorarbeit | `core/crypto.js` (Schlüsselbund, Ver-/Entschlüsseln, Passwort ändern), `core/firebaseConfig.js` (Schnipsel lesen, prüfen, Geräte-Code), Journal: Abgleich-Status (`listPendingChanges`, `markSynced`, `applyRemoteEntry`); Einrichtungsanleitung | ✅ (PR #72) |
 | A | Firebase einbinden (npm, Build), Anmeldung, Schlüsselbund in Firestore, Regeln als Datei + Emulator-Tests in der CI, Abschnitt „Cloud-Abgleich“ Schritte 1–4 (inkl. Abmelden, Projekt entfernen, zweites Gerät per Sync-Passwort) | ✅ (dieser Stand) |
-| B | Abgleich: `core/cloudSync.js` (reine Logik: Hochladen, Einspielen, Konflikte, Löschung → Papierkorb), `ui/cloudSync.js`, manuell „Jetzt abgleichen“, Erstabgleich mit Rückfrage, Datenbank-Vergleich; E2E gegen den Emulator | ✅ manuell + automatisch; offen: Status-Symbol im Kopf, Lesezeiger `serverTime` (liest derzeit alle Dokumente), Namensgleichheit zusammenführen |
+| B | Abgleich: `core/cloudSync.js` (reine Logik: Hochladen, Einspielen, Konflikte, Löschung → Papierkorb), `ui/cloudSync.js`, manuell „Jetzt abgleichen“, Erstabgleich mit Rückfrage, Datenbank-Vergleich; E2E gegen den Emulator | ✅ manuell + automatisch; Lesezeiger `serverTime` (automatischer Abgleich liest nur Änderungen); offen: Status-Symbol im Kopf, Namensgleichheit zusammenführen |
 | C | Weiteres Gerät (Link/QR), Sync-Passwort ändern, Abmelden, Cloud-Daten löschen, Kontowechsel-Schutz, README | offen |
 | D (optional) | Live-Abgleich (volles SDK) | offen |
 

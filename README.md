@@ -111,7 +111,8 @@ verlässt sie die App.
   Webseite/installierte App). **„Jetzt abgleichen“** lädt Änderungen hoch und holt neuere Stände (neuester gewinnt,
   anderswo Gelöschtes → Papierkorb). **Automatisch** (abschaltbar): beim Öffnen der App, wenn wieder eine Verbindung
   besteht und beim Zurückkehren in die App (höchstens alle 2 min); nach dem Speichern werden die Änderungen nach ~2 s
-  hochgeladen. Offline wird nur lokal gespeichert und später abgeglichen; noch nicht hochgeladene Änderungen stehen
+  hochgeladen; gelesen werden dabei nur die seit dem letzten Abgleich geänderten Datensätze („Jetzt abgleichen“ und
+  spätestens alle 7 Tage: alle). Offline wird nur lokal gespeichert und später abgeglichen; noch nicht hochgeladene Änderungen stehen
   unter „Jetzt abgleichen“
   ([Konzept](docs/Firebase-Sync-Konzept.md), [Einrichtung](docs/Firebase-Einrichtung.md))
 - **Datenbanken** – Einstellungen → „Datenbanken“: **Lokal** (kompakte Übersicht: Tagebuch – Einträge, Schüsse, Behördenkontakte – und alle Stammdaten in der
