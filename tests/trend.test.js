@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createNewEditorState } from '../src/js/core/model.js';
 import { computeStatistics } from '../src/js/core/stats.js';
-import { analyzeTrend, linearRegression, sparklinePoints } from '../src/js/core/trend.js';
+import { aggregateYearly, analyzeTrend, linearRegression, sparklinePoints } from '../src/js/core/trend.js';
 
 const series = (values, start = '2026-01-01', stepDays = 7) => values.map((value, i) => {
   const d = new Date(Date.parse(`${start}T00:00:00Z`) + i * stepDays * 86400000);
@@ -62,5 +62,24 @@ describe('Trend-Kurve (Startseite)', () => {
 
   it('gleiche Werte liegen in der Mitte', () => {
     expect(sparklinePoints([85, 85], 112, 28)).toBe('0.0,14.0 112.0,14.0');
+  });
+});
+
+describe('aggregateYearly (Verlaufsdiagramm bei vielen Einträgen)', () => {
+  it('mittelt je Kalenderjahr, chronologisch, mit Anzahl', () => {
+    expect(aggregateYearly([
+      { date: '2026-03-01', value: 80 },
+      { date: '2025-12-31', value: 70 },
+      { date: '2026-11-15', value: 90 },
+      { date: '2025-01-02', value: 60 }
+    ])).toEqual([
+      { year: '2025', value: 65, count: 2 },
+      { year: '2026', value: 85, count: 2 }
+    ]);
+  });
+  it('ignoriert Einträge ohne gültiges Datum oder Wert', () => {
+    expect(aggregateYearly([{ date: '', value: 5 }, { date: '2026-01-01', value: null }, { date: '2026-01-02', value: 4 }]))
+      .toEqual([{ year: '2026', value: 4, count: 1 }]);
+    expect(aggregateYearly(null)).toEqual([]);
   });
 });
