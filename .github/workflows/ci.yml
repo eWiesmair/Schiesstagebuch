@@ -17,7 +17,9 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Fest auf 24.04: Im Ubuntu-26.04-Image (ubuntu-latest ab 12/2026) fehlen Schriftpakete, die
+    # „playwright install --with-deps“ braucht (Installation bricht mit Code 100 ab)
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
