@@ -3,10 +3,15 @@ import { SESSION_SCHEMA_VERSION } from './constants.js';
 import { cloneSessionToEditor } from './model.js';
 import { computeStatistics } from './stats.js';
 
-// Kompakte Kennzahlen, die mit jedem Eintrag gespeichert werden
-// (für Listen und Sortierung, ohne alles neu zu berechnen).
+// Version der gespeicherten Kennzahlen: erhöhen, sobald sich die Berechnung (computeStatistics) oder die
+// Felder unten ändern – ältere Kennzahlen werden dann nicht mehr verwendet, sondern neu berechnet.
+export const SUMMARY_VERSION = 1;
+
+// Kompakte Kennzahlen, die mit jedem Eintrag gespeichert werden (Tagebuch, Analyse, Startseite –
+// ohne jeden Eintrag neu zu berechnen). Siehe docs/Performance-Konzept.md, Schritt B.
 export function buildSummary(stats) {
   return {
+    v: SUMMARY_VERSION,
     totalScore: stats.totalScore,
     maxTotal: stats.maxTotal,
     totalShots: stats.totalShots,
@@ -14,13 +19,33 @@ export function buildSummary(stats) {
     avgSeries: Number(stats.avgPerSeriesExact.toFixed(2)),
     avgShot: Number(stats.avgPerShotExact.toFixed(2)),
     penalties: stats.penalties,
-    hitFactor: stats.hitFactor === null ? null : Number(stats.hitFactor.toFixed(4))
+    hitFactor: stats.hitFactor === null ? null : Number(stats.hitFactor.toFixed(4)),
+    hitFactorManual: stats.hitFactorManual,
+    hitPoints: stats.hitPoints,
+    activeRoundsCount: stats.activeRoundsCount,
+    performancePct: stats.performancePct
   };
 }
 
-// Gespeicherte Kennzahlen eines Eintrags; fehlen sie, werden sie berechnet.
+// Berechnete Kennzahlen von Einträgen mit fehlenden/veralteten gespeicherten Kennzahlen (je Objekt,
+// gültig solange sich updatedAt nicht ändert) – so wird jeder Eintrag höchstens einmal je App-Start berechnet.
+const computedSummaries = new WeakMap();
+
+// Kennzahlen eines Eintrags: gespeicherte, wenn aktuell; sonst berechnet (und für diesen Stand gemerkt).
 export function getSessionSummary(session) {
-  return session.summary || buildSummary(computeStatistics(cloneSessionToEditor(session)));
+  const stored = session.summary;
+  if (stored && stored.v === SUMMARY_VERSION) return stored;
+  const stamp = session.updatedAt || '';
+  const cached = computedSummaries.get(session);
+  if (cached && cached.stamp === stamp) return cached.summary;
+  const summary = buildSummary(computeStatistics(cloneSessionToEditor(session)));
+  computedSummaries.set(session, { stamp, summary });
+  return summary;
+}
+
+// Ø Wert je Schuss (vor IPSC-Strafen), ungerundet – aus den Kennzahlen
+export function summaryAvgPerShot(summary) {
+  return summary.totalShots > 0 ? summary.hitPoints / summary.totalShots : 0;
 }
 
 // Baut aus einem Editor-Zustand den Datensatz, der in IndexedDB landet.
