@@ -9,7 +9,7 @@ import { PAGES_URL } from '../core/appinfo.js';
 import { buildPhotoInstructions, extractShotLink, isShotLink, parseShotLink } from '../core/shotLink.js';
 import {
   computeGroupStats, describeOffset, getPlotCaliberMm, getPlotFace, getViewRadius, MAX_PLOT_MM,
-  getPlotRingMax, normalizeCaliberMm, normalizeShotPlots, PLOT_FACES, scoreShot
+  getPlotRingMax, isSamePlotValue, normalizeCaliberMm, normalizeShotPlots, PLOT_FACES, scoreShot
 } from '../core/shotPlot.js';
 import { store } from '../store.js';
 import { openConfirm, showToast } from './dialogs.js';
@@ -41,7 +41,7 @@ function rescore(r, s) {
   const k = key(r, s);
   const p = work.plots.get(k);
   if (!p || work.manual.has(k)) return;
-  work.rounds[r][s] = scoreShot(work.face, p.x, p.y, work.caliber).token;
+  work.rounds[r][s] = scoreShot(work.face, p.x, p.y, work.caliber, work.ringMax).token;
 }
 
 /**
@@ -51,7 +51,7 @@ function rescore(r, s) {
 export function openShotPlot({ round = store.activeRound, imported = null } = {}) {
   const face = getPlotFace(store.state);
   if (!face) {
-    showToast('Trefferbild nur bei Ringwertung mit Präzisions-, Duell- (0–10/0–11) oder Luftpistolenscheibe (0–11/0–12) (Setup → Wertung).');
+    showToast('Trefferbild nur mit Präzisions-, Duell- oder Luftpistolenscheibe und passender Wertung (Setup → Ablauf).');
     return false;
   }
   const rounds = store.state.rounds.map(row => [...row]);
@@ -63,7 +63,7 @@ export function openShotPlot({ round = store.activeRound, imported = null } = {}
   // Treffer, deren Wert nicht zur Lage passt (Grenzfall von Hand entschieden), bleiben unverändert
   plots.forEach((p, k) => {
     const [r, s] = k.split(':').map(Number);
-    if (scoreShot(face, p.x, p.y, work.caliber).token !== rounds[r][s]) work.manual.add(k);
+    if (!isSamePlotValue(face, scoreShot(face, p.x, p.y, work.caliber, work.ringMax).token, rounds[r][s])) work.manual.add(k);
   });
   if (imported) applyImport(imported);
   byId('inputPlotCaliber').value = fmtMm(work.caliber);
@@ -72,10 +72,15 @@ export function openShotPlot({ round = store.activeRound, imported = null } = {}
   return true;
 }
 
-function applyImport({ shots, caliberMm, series, dropped }) {
+function applyImport({ shots, ringMax, caliberMm, series, dropped }) {
   if (caliberMm) work.caliber = caliberMm;
   const plan = getTargetPlan(store.state);
   const notes = [];
+  if (ringMax && ringMax !== work.ringMax) {
+    notes.push(getPlotRingMax(work.face).includes(ringMax)
+      ? `Wertung bis ${ringMax} aus dem Link nicht übernommen – die Aktivität hat schon Treffer (Wertung bis ${work.ringMax}).`
+      : `Wertung bis ${ringMax} passt nicht zu dieser Scheibe – Wertung bis ${work.ringMax} bleibt.`);
+  }
   let r;
   if (series && series <= work.rounds.length) {
     r = series - 1;
@@ -124,7 +129,7 @@ function renderShotPlot() {
   let borderCount = 0;
   const shots = all.map(p => {
     if (p.r !== round) return { x: p.x, y: p.y, kind: 'other' };
-    const sc = scoreShot(face, p.x, p.y, work.caliber);
+    const sc = scoreShot(face, p.x, p.y, work.caliber, work.ringMax);
     const border = Boolean(sc.borderline) && !work.manual.has(key(p.r, p.s));
     if (border) borderCount += 1;
     return { x: p.x, y: p.y, kind: border ? 'border' : 'active', selected: p.s === work.selected, label: String(p.s + 1), slot: p.s };
@@ -154,7 +159,7 @@ function renderSelected() {
   box.classList.toggle('hidden', !p);
   if (!p) return;
   const token = work.rounds[work.round][s];
-  const sc = scoreShot(work.face, p.x, p.y, work.caliber);
+  const sc = scoreShot(work.face, p.x, p.y, work.caliber, work.ringMax);
   const manual = work.manual.has(key(work.round, s));
   const info = [`Schuss ${s + 1}: ${token || '–'}`, `${fmtMm(sc.distance)} mm von der Mitte`];
   if (sc.borderline) info.push(`${fmtMm(sc.borderline.gap)} mm an der Linie ${sc.borderline.options.join('/')}`);
@@ -393,7 +398,11 @@ export function renderShotPlotButton() {
 // ---------------------------------------------------------------- Import per Link
 
 // Aktivität für den Import: heutige Aktivität im Editor fortsetzen, sonst neue mit denselben Einstellungen
-function prepareStateForImport(faceId) {
+function prepareStateForImport(faceId, ringMax) {
+  const fitMax = (s) => {
+    const face = getPlotFace(s) || PLOT_FACES[s.targetFace];
+    if (face && ringMax && getPlotRingMax(face).includes(ringMax)) s.ringMax = ringMax;
+  };
   const st = store.state;
   const usable = (s) => isShootingSession(s) && s.withFormat && getPlotFace(s);
   if (usable(st) && st.date === getTodayIso()) {
@@ -404,6 +413,7 @@ function prepareStateForImport(faceId) {
       const profile = findProfileForState(store.scoringProfiles, st);
       st.scoringProfileId = profile ? profile.id : '';
     }
+    if (!st.rounds.some(row => row.some(Boolean))) fitMax(st); // Wertung nur ändern, solange keine Treffer da sind
     return;
   }
   const base = pickDiscipline(st);
@@ -416,6 +426,7 @@ function prepareStateForImport(faceId) {
       next = cloneSessionToEditor({ ...next, scoringProfileId: '', scoringMode: 'rings', ringMax: PLOT_FACES[wanted].top, targetType: 'target', targetFace: wanted });
     }
   }
+  fitMax(next);
   store.state = next;
   store.isDirty = false;
   store.activeRound = 0;
@@ -432,7 +443,7 @@ export function importShotLink(hash) {
   }
   if (parsed.faceId && !PLOT_FACES[parsed.faceId]) parsed.faceId = '';
   const run = () => {
-    prepareStateForImport(parsed.faceId);
+    prepareStateForImport(parsed.faceId, parsed.ringMax);
     saveDraftToLocal();
     store.activeTab = 'hits';
     if (store.activeView !== 'editor') switchView('editor');

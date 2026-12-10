@@ -27,12 +27,33 @@ export const MAX_CALIBER_MM = 13;
 export const MAX_PLOT_MM = 400;
 
 /**
- * Höchstwerte der Ringwertung mit Trefferbild: der höchste Ring der Scheibe (10 bzw. 11 bei der Luftpistole)
- * oder einer mehr (Bewerbe, in denen der Innenzehner bzw. die Mitte extra zählt). Innenzehner/Mitte ist „X“
- * und zählt den Höchstwert.
+ * Höchstwerte der Ringwertung mit Trefferbild – gleiche Scheibe, zwei Wertungen:
+ * - face.top (10 bzw. 11 bei der Luftpistole): Innenzehner/Mitte ist „X“ und zählt wie der höchste Ring („1–10 + X“)
+ * - face.top + 1: Innenzehner/Mitte zählt einen Ring mehr und wird als Zahl eingetragen („1–11“ bzw. „1–12“)
  */
 export function getPlotRingMax(face) {
   return [face.top, face.top + 1];
+}
+
+/** Wertungen einer Scheibe für die Auswahl im Setup: [{ ringMax, label }]. */
+export function getPlotScorings(face) {
+  const inner = face.id === 'lp' ? 'Mitte' : 'X';
+  return [
+    { ringMax: face.top, label: `1–${face.top} + ${inner}` },
+    { ringMax: face.top + 1, label: `1–${face.top + 1}` }
+  ];
+}
+
+/** Eintrag für Innenzehner/Mitte: „X“ bzw. bei Höchstwert top + 1 die Zahl. */
+export function getInnerToken(face, ringMax = face.top) {
+  return ringMax === face.top + 1 ? String(face.top + 1) : 'X';
+}
+
+/** Zwei Einträge bedeuten auf dieser Scheibe denselben Treffer (X und die Zahl des Innenzehners). */
+export function isSamePlotValue(face, a, b) {
+  if (a === b) return true;
+  const inner = ['X', String(face.top + 1)];
+  return inner.includes(a) && inner.includes(b);
 }
 
 /** Scheibenmaße der Aktivität oder null (Ringwertung mit Präzisions-, Duell- oder Luftpistolenscheibe, passender Höchstwert). */
@@ -53,8 +74,8 @@ export function ringRadius(face, n) {
 }
 
 /** Grenzen von innen nach außen: Innenzehn/Mitte | höchster Ring | … | 1 | daneben. */
-function boundaries(face) {
-  const list = [{ r: face.rX, inner: 'X', outer: String(face.top) }];
+function boundaries(face, ringMax) {
+  const list = [{ r: face.rX, inner: getInnerToken(face, ringMax), outer: String(face.top) }];
   for (let n = face.top; n >= 1; n--) list.push({ r: ringRadius(face, n), inner: String(n), outer: n === 1 ? '0' : String(n - 1) });
   return list;
 }
@@ -64,17 +85,19 @@ const round1 = (v) => Math.round(v * 10) / 10;
 /**
  * Ringwert eines Treffers. Berührt das Loch die Ringlinie, zählt der höhere Wert:
  * wirksamer Abstand = Abstand der Lochmitte − halber Kaliber-Durchmesser.
- * Ergebnis: { token: 'X' | '10' … '0', distance, effective, borderline: null | { options: [innen, außen], gap } }
+ * ringMax: Höchstwert der Aktivität (face.top + 1 → Innenzehner/Mitte als Zahl statt „X“).
+ * Ergebnis: { token: 'X' | '11' | '10' … '0', distance, effective, borderline: null | { options: [innen, außen], gap } }
  */
-export function scoreShot(face, x, y, caliberMm = DEFAULT_CALIBER_MM) {
+export function scoreShot(face, x, y, caliberMm = DEFAULT_CALIBER_MM, ringMax = face.top) {
   const distance = Math.hypot(x, y);
   const effective = distance - normalizeCaliberMm(caliberMm) / 2;
+  const bounds = boundaries(face, ringMax);
   let token = '0';
-  for (const b of boundaries(face)) {
+  for (const b of bounds) {
     if (effective <= b.r) { token = b.inner; break; }
   }
   let borderline = null;
-  for (const b of boundaries(face)) {
+  for (const b of bounds) {
     const gap = Math.abs(effective - b.r);
     if (gap < face.border && (!borderline || gap < borderline.gap)) borderline = { options: [b.inner, b.outer], gap: round1(gap) };
   }

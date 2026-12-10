@@ -75,36 +75,58 @@ test('Treffer-Link beim Start der App', async ({ page }) => {
   expect((await rowTiles(page, 0)).every(t => t.trim() === '–')).toBe(true); // Abbrechen übernimmt nichts
 });
 
-test('Bewerb mit Ringwertung 0–11: Innenzehner zählt 11, Art bleibt Bewerb', async ({ page }) => {
+test('Bewerb, Wertung im Setup „1–11“: Innenzehner wird als 11 eingetragen, Art bleibt Bewerb', async ({ page }) => {
   await page.click('#homeTileEditor');
   await visible(page, 'viewEditor');
   await page.click('#sessionTypeButtons [data-session-type="competition"]');
-  await page.fill('#inputRingMax', '11');
-  await page.locator('#inputRingMax').dispatchEvent('change');
+  // Präzision: Auswahl „1–10 + X“ (aktiv) und „1–11“
+  await visible(page, 'plotScoringWrap');
+  await expect(page.locator('#plotScoringButtons button')).toHaveText(['1–10 + X', '1–11']);
+  await expect(page.locator('[data-plot-scoring="10"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.click('[data-plot-scoring="11"]');
+  await expect(page.locator('#inputRingMax')).toHaveValue('11');
+  await expect(page.locator('#plotScoringHint')).toContainText('Innenzehner zählt 11');
   await page.click('#tabBtnHits');
   await visible(page, 'btnOpenShotPlot');
   await page.evaluate((h) => { location.hash = h; }, LINK_SERIES_1);
   await visible(page, 'shotPlotModal');
-  expect((await slotTexts(page)).map(t => t.trim())).toEqual(['X', '9', '8', '9', '8']);
-  await expect(page.locator('#plotStats')).toContainText('Runde 01: 45 Ringe'); // X = 11
+  expect((await slotTexts(page)).map(t => t.trim())).toEqual(['11', '9', '8', '9', '8']);
+  await expect(page.locator('#plotStats')).toContainText('Runde 01: 45 Ringe');
   await page.click('#btnPlotApply');
   await page.click('#tabBtnSetup');
   await expect(page.locator('#sessionTypeButtons [data-session-type="competition"]')).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('#inputRingMax')).toHaveValue('11');
+  // Anderer Höchstwert: Hinweis, kein Trefferbild
+  await page.fill('#inputRingMax', '9');
+  await page.locator('#inputRingMax').dispatchEvent('change');
+  if (await page.locator('#confirmModal').isVisible()) await page.click('#btnConfirmOk');
+  await expect(page.locator('#plotScoringHint')).toContainText('kein Trefferbild');
 });
 
-test('Luftpistole per Link: neue Aktivität mit LP-Scheibe 1–11 + Mitte, Mitte zählt 11', async ({ page }) => {
+test('Luftpistole per Link: neue Aktivität mit LP-Scheibe, Mitte als X (1–11 + Mitte)', async ({ page }) => {
   // Mitte · 11 (8 mm) · 10 (16 mm) · 9 (17,5 mm, Grenzfall 10/9) – Kaliber 4,5 mm
   await page.evaluate((h) => { location.hash = h; }, '#treffer?v=1&scheibe=lp&kal=4.5&t=0,0;8,0;0,-16;0,-17.5');
   await visible(page, 'viewEditor');
   await visible(page, 'shotPlotModal');
-  expect((await slotTexts(page)).map(t => t.trim())).toEqual(['X', '11', '10', '9', '–']) // X = Mitte;
+  expect((await slotTexts(page)).map(t => t.trim())).toEqual(['X', '11', '10', '9', '–']); // X = Mitte
   await expect(page.locator('#inputPlotCaliber')).toHaveValue('4,5');
   await expect(page.locator('#plotStats')).toContainText('Runde 01: 41 Ringe');
   await expect(page.locator('#plotStats')).toContainText('1 Grenzfall');
   await page.click('#btnPlotApply');
   await page.click('#tabBtnSetup');
   await expect(page.locator('#inputRingMax')).toHaveValue('11');
+  await expect(page.locator('#plotScoringButtons button')).toHaveText(['1–11 + Mitte', '1–12']);
+});
+
+test('Luftpistole per Link mit Wertung max=12: Mitte wird als 12 eingetragen', async ({ page }) => {
+  await page.evaluate((h) => { location.hash = h; }, '#treffer?v=1&scheibe=lp&max=12&kal=4.5&t=0,0;8,0');
+  await visible(page, 'shotPlotModal');
+  expect((await slotTexts(page)).map(t => t.trim())).toEqual(['12', '11', '–', '–', '–']);
+  await expect(page.locator('#plotStats')).toContainText('Runde 01: 23 Ringe');
+  await page.click('#btnPlotApply');
+  await page.click('#tabBtnSetup');
+  await expect(page.locator('#inputRingMax')).toHaveValue('12');
+  await expect(page.locator('[data-plot-scoring="12"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('Trefferbild von Hand: antippen, auswählen, löschen; Tastenfeld leert die Lage', async ({ page }) => {
@@ -141,7 +163,7 @@ test('Einstellungen → Funktionen: Auftrag für Claude/Gemini, eingefügter Lin
   await page.click('#btnShowPhotoInstructions');
   await visible(page, 'photoInstructionsText');
   const text = await page.locator('#photoInstructionsText').inputValue();
-  expect(text).toContain('Schiesstagebuch.html#treffer?v=1&scheibe=praezision');
+  expect(text).toContain('Schiesstagebuch.html#treffer?v=1&scheibe=SCHEIBE');
   expect(text).toContain('Pflaster');
 
   // Rückfallweg: ganze Antwort einfügen

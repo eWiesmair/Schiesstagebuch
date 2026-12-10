@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { cloneSessionToEditor, createNewEditorState } from '../src/js/core/model.js';
 import {
-  computeGroupStats, DEFAULT_CALIBER_MM, describeOffset, getPlotCaliberMm, getPlotFace, getViewRadius, normalizeCaliberMm,
+  computeGroupStats, DEFAULT_CALIBER_MM, describeOffset, getInnerToken, getPlotCaliberMm, getPlotFace, getPlotScorings, getViewRadius,
+  isSamePlotValue, normalizeCaliberMm,
   normalizeShotPlots, parseCaliberMm, PLOT_FACES, ringRadius, scoreShot
 } from '../src/js/core/shotPlot.js';
 import { buildPhotoInstructions, buildShotLink, extractShotLink, isShotLink, parseShotLink } from '../src/js/core/shotLink.js';
@@ -68,6 +69,18 @@ describe('Ringwert aus Lage und Kaliber', () => {
     expect(sc.borderline).toEqual({ options: ['9', '8'], gap: 1 });
     expect(scoreShot(P, 65, 0, 9).borderline).toBeNull();
     expect(scoreShot(P, 0, 16, 9).borderline.options).toEqual(['X', '10']);
+  });
+  it('Wertung top + 1: Innenzehner/Mitte als Zahl statt X, gleiche Kreise', () => {
+    expect(scoreShot(P, 0, 0, 9, 11).token).toBe('11');
+    expect(scoreShot(P, 0, -18, 9, 11).token).toBe('10');
+    expect(scoreShot(P, 0, 16, 9, 11).borderline.options).toEqual(['11', '10']);
+    expect(scoreShot(PLOT_FACES.lp, 0, 0, 4.5, 12).token).toBe('12');
+    expect(scoreShot(PLOT_FACES.lp, 0, 0, 4.5, 11).token).toBe('X');
+    expect(getInnerToken(D, 10)).toBe('X');
+    expect(isSamePlotValue(P, 'X', '11')).toBe(true);
+    expect(isSamePlotValue(P, '10', '11')).toBe(false);
+    expect(getPlotScorings(P)).toEqual([{ ringMax: 10, label: '1–10 + X' }, { ringMax: 11, label: '1–11' }]);
+    expect(getPlotScorings(PLOT_FACES.lp)).toEqual([{ ringMax: 11, label: '1–11 + Mitte' }, { ringMax: 12, label: '1–12' }]);
   });
   it('Luftpistolenscheibe 1–11 + Mitte (5-mm-Ringe, 4,5 mm Kaliber)', () => {
     const L = PLOT_FACES.lp;
@@ -178,14 +191,18 @@ describe('Treffer-Link', () => {
     expect(link).toContain('scheibe=lp&kal=4.5');
     expect(parseShotLink(link.slice(link.indexOf('#'))).faceId).toBe('lp');
     expect(parseShotLink('#treffer?scheibe=Luftpistole&t=0,0').faceId).toBe('lp');
-    expect(buildPhotoInstructions(base)).toContain('scheibe=lp');
+    expect(buildPhotoInstructions(base)).toContain('scheibe = praezision, duell oder lp');
+    expect(parseShotLink('#treffer?scheibe=lp&max=12&t=0,0').ringMax).toBe(12);
+    expect(parseShotLink('#treffer?t=0,0').ringMax).toBeNull();
+    expect(parseShotLink('#treffer?max=abc&t=0,0').ringMax).toBeNull();
+    expect(buildShotLink(base, { faceId: 'duel', ringMax: 11, shots: [{ x: 0, y: 0 }] })).toContain('scheibe=duell&max=11');
   });
   it('liest Scheibe, Kaliber, Serie und Treffer', () => {
     const link = buildShotLink(base, { faceId: 'precision', caliberMm: 9, series: 2, shots: [{ x: -12.5, y: 30 }, { x: 40, y: -5 }] });
     const hash = link.slice(base.length);
     expect(hash).toBe('#treffer?v=1&scheibe=praezision&kal=9&serie=2&t=-12.5,30;40,-5');
     expect(isShotLink(hash)).toBe(true);
-    expect(parseShotLink(hash)).toEqual({ ok: true, faceId: 'precision', caliberMm: 9, series: 2, shots: [{ x: -12.5, y: 30 }, { x: 40, y: -5 }], dropped: 0 });
+    expect(parseShotLink(hash)).toEqual({ ok: true, faceId: 'precision', ringMax: null, caliberMm: 9, series: 2, shots: [{ x: -12.5, y: 30 }, { x: 40, y: -5 }], dropped: 0 });
   });
   it('verträgt kodierte Zeichen, fehlende Angaben und ungültige Treffer', () => {
     const r = parseShotLink('#treffer?scheibe=duell&t=1%2C2%3B3,4;x,5;900,1');
@@ -211,7 +228,7 @@ describe('Treffer-Link', () => {
   });
   it('Auftrag (Claude-Projekt / Gemini-Gem) enthält App-Adresse, Link-Format und Codeblock-Rückfall', () => {
     const text = buildPhotoInstructions(base);
-    expect(text).toContain(`${base}#treffer?v=1&scheibe=praezision`);
+    expect(text).toContain(`${base}#treffer?v=1&scheibe=SCHEIBE&max=HOECHSTWERT`);
     expect(text).toContain('Pflaster');
     expect(text).toContain('y positiv = oben');
     expect(text).toContain('Codeblock');
