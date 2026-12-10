@@ -1,4 +1,5 @@
 // Stammdaten: Schießstände (Adresse, Kontakt, Öffnungszeiten je Wochentag, Distanzen) – reine Funktionen.
+import { sortByName } from './format.js';
 import { createId } from './model.js';
 
 const clean = (v, max) => String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
@@ -141,7 +142,7 @@ export function sanitizeRangeList(list) {
     ids.add(r.id);
     out.push(r);
   });
-  return out.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  return sortByName(out);
 }
 
 export function findRangeByName(ranges, name) {

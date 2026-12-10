@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildBackupObject } from '../src/js/core/backup.js';
 import {
   applyProfileToState, applyWeaponToState, countHits, DEFAULT_SCORING_PROFILES, describeProfile,
-  findProfileForState, findWeaponByName, getActiveCaliber, getAmmoForWeapon, groupWeaponsByType, ringMaxForProfile, sanitizeCalibers,
+  findProfileForState, findWeaponByName, getActiveCaliber, getAmmoForWeapon, groupWeaponsByType, ringMaxForProfile, sanitizeCalibers, sortAmmo,
   sanitizeScoringProfile, sanitizeScoringProfileList, sanitizeWeapon, sanitizeWeaponList
 } from '../src/js/core/masterdata.js';
 import { sanitizeAmmoList } from '../src/js/core/ammo.js';
@@ -225,5 +225,19 @@ describe('Munition zur Waffe', () => {
     expect(getAmmoForWeapon(ammo, weapons, { weaponName: '' })).toMatchObject({ filtered: false });
     expect(getAmmoForWeapon(ammo, weapons, { weaponName: '' }).list).toHaveLength(4);
     expect(getAmmoForWeapon(ammo, weapons, { weaponName: 'Unbekannt' }).list).toHaveLength(4);
+  });
+});
+
+describe('Alphanumerische Sortierung', () => {
+  it('Waffen innerhalb der Waffenart, Munition innerhalb des Kalibers', () => {
+    const groups = groupWeaponsByType([
+      { id: 'a', name: 'P10', icon: 'pistol' }, { id: 'b', name: 'p2', icon: 'pistol' }, { id: 'c', name: 'AR 15', icon: 'ar' }, { id: 'd', name: 'Glock 17', icon: 'pistol' }
+    ]);
+    expect(groups.map(g => g.items.map(w => w.name))).toEqual([['Glock 17', 'p2', 'P10'], ['AR 15']]);
+    expect(sanitizeWeaponList([{ name: 'P10' }, { name: 'P9' }]).map(w => w.name)).toEqual(['P9', 'P10']);
+    const ammo = sortAmmo([
+      { name: 'Serie 10', caliber: '9×19' }, { name: 'serie 2', caliber: '9×19' }, { name: 'B', caliber: '.22lr' }, { name: 'A', caliber: '.22lr' }
+    ]);
+    expect(ammo.map(a => a.name)).toEqual(['A', 'B', 'serie 2', 'Serie 10']);
   });
 });

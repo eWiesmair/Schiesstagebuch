@@ -1,5 +1,6 @@
 // Stammdaten: Waffen und Wertungsmodi. Sie bestimmen Waffen-Icon bzw. Wertung, Scheibe & Zielscheiben-Icon.
 import { extractCaliberFromWeaponName, normalizeCaliber } from './ammo.js';
+import { compareAlphanumeric, sortByName } from './format.js';
 import { cloneSessionToEditor, createId, defaultTargetType } from './model.js';
 import { getRingMax, normalizeScoringMode } from './scoring.js';
 import { legacyProfileTargetId, resolveSessionTarget } from './targets.js';
@@ -65,7 +66,7 @@ export function sanitizeWeaponList(list) {
     ids.add(w.id);
     out.push(w);
   });
-  return out.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  return sortByName(out);
 }
 
 export function findWeaponByName(weapons, name) {
@@ -88,19 +89,17 @@ export function getActiveCaliber(weapons, state) {
   return extractCaliberFromWeaponName(state && state.weaponName);
 }
 
-// Gruppiert Waffen nach Waffenart (Reihenfolge wie WEAPON_TYPES): [{ type, label, items }]
+// Gruppiert Waffen nach Waffenart (Reihenfolge wie WEAPON_TYPES), innerhalb alphanumerisch: [{ type, label, items }]
 export function groupWeaponsByType(weapons) {
   return WEAPON_TYPES
-    .map(t => ({ type: t.id, label: t.label, items: (weapons || []).filter(w => (WEAPON_TYPE_IDS.includes(w.icon) ? w.icon : 'pistol') === t.id) }))
+    .map(t => ({ type: t.id, label: t.label, items: sortByName(weapons).filter(w => (WEAPON_TYPE_IDS.includes(w.icon) ? w.icon : 'pistol') === t.id) }))
     .filter(g => g.items.length);
 }
 
-// Munition nach Kaliber, dann Name sortiert
+// Munition nach Kaliber (Gruppen wie bisher), innerhalb des Kalibers alphanumerisch nach Name
 export function sortAmmo(ammo) {
-  return [...(ammo || [])].sort((a, b) => {
-    const c = normalizeCaliber(a.caliber).localeCompare(normalizeCaliber(b.caliber), 'de');
-    return c !== 0 ? c : a.name.localeCompare(b.name, 'de');
-  });
+  return [...(ammo || [])].sort((a, b) => normalizeCaliber(a.caliber).localeCompare(normalizeCaliber(b.caliber), 'de')
+    || compareAlphanumeric(a.name, b.name));
 }
 
 // Munition zur Waffe: nur Datensätze mit dem gewählten Kaliber (filtered = true).
