@@ -4,7 +4,9 @@ import {
   computeGroupStats, DEFAULT_CALIBER_MM, describeOffset, getPlotCaliberMm, getPlotFace, getViewRadius, normalizeCaliberMm,
   normalizeShotPlots, parseCaliberMm, PLOT_FACES, ringRadius, scoreShot
 } from '../src/js/core/shotPlot.js';
-import { buildClaudeInstructions, buildShotLink, isShotLink, parseShotLink } from '../src/js/core/shotLink.js';
+import { buildPhotoInstructions, buildShotLink, extractShotLink, isShotLink, parseShotLink } from '../src/js/core/shotLink.js';
+import { describeShotPlotImage, hasShotPlotImage } from '../src/js/core/canvas/plot.js';
+import { buildPlotFilename } from '../src/js/core/format.js';
 
 const P = PLOT_FACES.precision;
 const D = PLOT_FACES.duel;
@@ -173,10 +175,59 @@ describe('Treffer-Link', () => {
     expect(r.shots).toHaveLength(20);
     expect(r.dropped).toBe(5);
   });
-  it('Auftrag für Claude enthält die App-Adresse und das Link-Format', () => {
-    const text = buildClaudeInstructions(base);
+  it('Auftrag (Claude-Projekt / Gemini-Gem) enthält App-Adresse, Link-Format und Codeblock-Rückfall', () => {
+    const text = buildPhotoInstructions(base);
     expect(text).toContain(`${base}#treffer?v=1&scheibe=praezision`);
     expect(text).toContain('Pflaster');
     expect(text).toContain('y positiv = oben');
+    expect(text).toContain('Codeblock');
+  });
+});
+
+describe('Treffer-Link aus eingefügtem Text', () => {
+  const link = '#treffer?v=1&kal=9&t=1,2;3.5,-4';
+  it('ganze Adresse, nur Hash oder ohne #', () => {
+    expect(extractShotLink(`https://x.github.io/Schiesstagebuch.html${link}`)).toBe(link);
+    expect(extractShotLink(link)).toBe(link);
+    expect(extractShotLink(link.slice(1))).toBe(link);
+  });
+  it('mitten in einer KI-Antwort (Markdown-Link, Satzzeichen, &amp;)', () => {
+    expect(extractShotLink(`Summe 47. [Im Schießtagebuch übernehmen](https://a.b/S.html${link}).`)).toBe(link);
+    expect(extractShotLink('```\nhttps://a.b/S.html#treffer?v=1&amp;t=1,2\n```')).toBe('#treffer?v=1&t=1,2');
+  });
+  it('kodiert in einer Weiterleitung', () => {
+    const wrapped = `https://www.google.com/url?q=${encodeURIComponent(`https://a.b/S.html${link}`)}&sa=D`;
+    const out = extractShotLink(wrapped);
+    expect(parseShotLink(out).shots).toEqual([{ x: 1, y: 2 }, { x: 3.5, y: -4 }]);
+  });
+  it('ohne Treffer-Link leer', () => {
+    expect(extractShotLink('Hallo')).toBe('');
+    expect(extractShotLink('')).toBe('');
+  });
+});
+
+describe('Trefferbild als PNG', () => {
+  const withPlots = () => cloneSessionToEditor({
+    ...ringState({ roundsCount: 2, shotsPerRound: 2, withFormat: true }),
+    date: '2026-12-10', weaponName: 'CZ Shadow 2',
+    rounds: [['10', '9'], ['8', '']],
+    shotPlots: [{ r: 0, s: 0, x: 10, y: 0 }, { r: 0, s: 1, x: -40, y: 0 }, { r: 1, s: 0, x: 0, y: -60 }]
+  });
+  it('nur mit Treffern mit Lage', () => {
+    expect(hasShotPlotImage(withPlots())).toBe(true);
+    expect(hasShotPlotImage(ringState())).toBe(false);
+    expect(hasShotPlotImage({ ...withPlots(), scoringMode: 'ipsc' })).toBe(false);
+  });
+  it('Farben je Runde, Legende mit Ringsumme, Kennzahlen', () => {
+    const d = describeShotPlotImage(withPlots());
+    expect(d.shots).toHaveLength(3);
+    expect(d.shots[0].color).toBe(d.shots[1].color);
+    expect(d.shots[2].color).not.toBe(d.shots[0].color);
+    expect(d.legend.map(l => [l.label, l.sum])).toEqual([['R01', 19], ['R02', 8]]);
+    expect(d.kpis[0].value).toBe('10 mm links, 20 mm tief');
+    expect(d.info[0]).toBe('3 von 3 Treffern mit Lage');
+  });
+  it('Dateiname', () => {
+    expect(buildPlotFilename(withPlots())).toBe('2026-12-10_Trefferbild_CZ-Shadow-2.png');
   });
 });

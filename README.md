@@ -30,7 +30,7 @@ Details: [docs/Speicherkonzept.md](docs/Speicherkonzept.md); Performance bei vie
 | [docs/Speicherkonzept.md](docs/Speicherkonzept.md) | beide | Wo die Daten liegen, Risiken, Schutzebenen (Backup, Papierkorb, Import), Gerätehinweise |
 | [docs/Performance-Konzept.md](docs/Performance-Konzept.md) | Entwicklung | Performance bei vielen Einträgen: Analyse, Entscheidungen, Messungen (`npm run test:perf`) |
 | [docs/SQL-Sync-Konzept.md](docs/SQL-Sync-Konzept.md) | Archiv | verworfener Weg mit eigenem SQL-Server (nur Stufe 1 „Journal, Papierkorb“ umgesetzt) |
-| [docs/Scheibenfoto-Claude.md](docs/Scheibenfoto-Claude.md) | beide | Scheibenfoto mit Claude auswerten: Einrichtung, Ablauf am Stand, Link-Format, Ringberechnung |
+| [docs/Scheibenfoto-KI.md](docs/Scheibenfoto-KI.md) | beide | Scheibenfoto mit Claude oder Gemini auswerten: Einrichtung, Ablauf am Stand, Link-Format, Ringberechnung, Trefferbild-PNG |
 | [HANDOFF.md](HANDOFF.md) | Entwicklung | aktueller Arbeitsstand, offene Punkte, nächster Schritt |
 
 ## Funktionen
@@ -79,10 +79,12 @@ verlässt sie die App.
   - **Trefferbild** (Ringwertung 0–10 mit Präzisions- oder Duellscheibe): Treffer auf einer maßstabsgetreuen Scheibe
     antippen bzw. verschieben – die App rechnet den Ring aus Lage und **Kaliber** (Linienberührung zählt); Grenzfälle
     (< 2 mm an der Linie) gelb, Wert per Antippen wählen. Zeigt mittleren Treffpunkt und Streuung, auch in der Ansicht des Eintrags
-  - **Scheibenfoto mit Claude auswerten**: Foto je Serie in ein Claude-Projekt schicken, die Antwort enthält einen Link
-    „Im Schießtagebuch übernehmen“ (`…/Schiesstagebuch.html#treffer?…`) – er öffnet das Trefferbild mit den Treffern zum
-    Prüfen ([Anleitung](docs/Scheibenfoto-Claude.md); Auftrag unter **Einstellungen → Funktionen**)
-  - **PNG erstellen**: Ergebnis-Grafik bzw. Bewerbsbericht – **Speichern** legt die PNG auf allen Geräten im
+  - **Scheibenfoto mit KI auswerten (Claude oder Gemini)**: Foto je Serie in ein Claude-Projekt bzw. einen Gemini-Gem
+    schicken, die Antwort enthält einen Link „Im Schießtagebuch übernehmen“ (`…/Schiesstagebuch.html#treffer?…`) – er
+    öffnet das Trefferbild mit den Treffern zum Prüfen; Rückfallweg: Antwort/Link unter **Einstellungen → Funktionen**
+    einfügen ([Anleitung](docs/Scheibenfoto-KI.md); Auftrag ebenda)
+  - **PNG erstellen**: Ergebnis-Grafik, Bewerbsbericht bzw. **Trefferbild** (Scheibe mit Treffern je Runde, Treffpunkt,
+    Streuung) – **Speichern** legt die PNG auf allen Geräten im
     Download-Ordner ab (Android: Dateien › Downloads, iPhone: Dateien-App › Downloads); **Ansehen** zeigt das Bild groß
     (lange drücken → „Bild herunterladen“, kopieren oder teilen)
 - **Tagebuch** – kompakte Liste (Datum, Art, Ergebnis; Bewerbsname bzw. beim Training die Disziplin „Wertung · Distanz“; darunter Waffe und Stand); Suche immer sichtbar, Filter (Jahr, Waffe,
@@ -225,11 +227,11 @@ src/
       crypto.js       Ende-zu-Ende-Verschlüsselung (Schlüsselbund, AES-GCM); firebaseConfig.js Konfiguration lesen
       ammo.js         Munition (Bezeichnung, HV/SV, V0, Los) & Kaliber-Erkennung
       shotPlot.js     Trefferbild: Scheibenmaße, Ring aus Lage + Kaliber, Grenzfälle, Treffpunkt/Streuung
-      shotLink.js     Treffer-Link (#treffer?…) lesen/bauen, Auftrag für das Claude-Projekt
+      shotLink.js     Treffer-Link (#treffer?…) lesen/bauen/aus Text holen, Auftrag für Claude-Projekt/Gemini-Gem
       format.js       Datums-/Zahlenformat, Escaping, Dateinamen
       canvas.js       Zeichnen der 1920×1080-Grafik (Einstieg)
       canvas/         shapes (Hintergrund, Rundrechteck), icons (Waffen/Zielscheiben), header (Kopf + Kennzahlen),
-                      grid (Treffer-Raster), report (Bewerbsbericht), activity (Arten ohne Schussdaten)
+                      grid (Treffer-Raster), report (Bewerbsbericht), plot (Trefferbild-PNG), activity (Arten ohne Schussdaten)
       db.js           IndexedDB
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Nachweis (proof),
                       Einstellungen (backup), Papierkorb (trash), Cloud-Einrichtung (cloud) und -Abgleich (cloudSync)

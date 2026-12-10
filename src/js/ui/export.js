@@ -1,7 +1,7 @@
 // PNG-Export, Teilen und Datei-Downloads.
-import { layoutCompetitionReport, renderCompetitionReportTo } from '../core/canvas.js';
+import { PLOT_PNG, hasShotPlotImage, layoutCompetitionReport, renderCompetitionReportTo, renderShotPlotTo } from '../core/canvas.js';
 import { isCompetition } from '../core/competition.js';
-import { buildExportFilename, buildReportFilename } from '../core/format.js';
+import { buildExportFilename, buildPlotFilename, buildReportFilename } from '../core/format.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
@@ -90,9 +90,24 @@ async function buildReport(state) {
   return { blob: await canvasToBlob(off), filename: buildReportFilename(state) };
 }
 
+// Trefferbild (Lage der Treffer auf der Scheibe) als eigenes PNG
+async function buildPlot(state) {
+  if (document.fonts && document.fonts.load) {
+    await Promise.all([
+      document.fonts.load('400 28px Inter'),
+      document.fonts.load('700 62px "Barlow Condensed"')
+    ]).catch(() => {});
+  }
+  const off = document.createElement('canvas');
+  off.width = PLOT_PNG.width;
+  off.height = PLOT_PNG.height;
+  renderShotPlotTo(off.getContext('2d'), state);
+  return { blob: await canvasToBlob(off), filename: buildPlotFilename(state) };
+}
+
 // Bilder vorab erzeugen (beim Öffnen von PNG-Dialog bzw. Zoom): Das Teilen-Menü startet dann ohne Wartezeit –
 // iPhone/Safari erlaubt es nur unmittelbar nach dem Antippen.
-let prepared = { key: '', graphic: null, report: null, graphicPromise: null };
+let prepared = { key: '', graphic: null, report: null, plot: null, graphicPromise: null };
 const exportKey = (state) => JSON.stringify(state);
 
 export function prepareExports() {
@@ -103,8 +118,9 @@ export function prepareExports() {
     return g;
   });
   graphicPromise.catch(() => {});
-  prepared = { key, graphic: null, report: null, graphicPromise };
+  prepared = { key, graphic: null, report: null, plot: null, graphicPromise };
   if (isCompetition(state)) buildReport(state).then(r => { if (prepared.key === key) prepared.report = r; }).catch(() => {});
+  if (hasShotPlotImage(state)) buildPlot(state).then(p => { if (prepared.key === key) prepared.plot = p; }).catch(() => {});
 }
 
 // Bereits vorbereitetes Bild (synchron, damit Download/Teilen direkt im Antippen-Ereignis starten)
@@ -157,13 +173,29 @@ function withReport(fn) {
   getReport().then(item => fn(item, 'Bewerbsbericht'), () => fn(null, 'Bewerbsbericht'));
 }
 
+function withPlot(fn) {
+  const { state } = getExportTarget();
+  if (!hasShotPlotImage(state)) return showToast('Kein Trefferbild vorhanden – erst Treffer auf der Scheibe setzen.');
+  const ready = getPrepared('plot');
+  if (ready) return fn(ready, 'Trefferbild');
+  buildPlot(state).then(item => fn(item, 'Trefferbild'), () => fn(null, 'Trefferbild'));
+}
+
 export const downloadPng = () => withGraphic(saveItem);
 export const downloadReport = () => withReport(saveItem);
+export const downloadPlotPng = () => withPlot(saveItem);
 
 // Vollbild-Ansicht zeigt Grafik oder Bewerbsbericht; „Speichern“ dort richtet sich danach.
 // Ausweichweg, falls ein Download blockiert wird: Bild lange drücken → „Bild herunterladen“.
 const zoomKind = () => byId('zoomModal').dataset.kind || 'graphic';
-export const downloadZoom = () => (zoomKind() === 'report' ? downloadReport() : downloadPng());
+export function downloadZoom() {
+  const kind = zoomKind();
+  if (kind === 'report') return downloadReport();
+  if (kind === 'plot') return downloadPlotPng();
+  return downloadPng();
+}
+
+const ZOOM_ALT = { report: 'Bewerbsbericht', plot: 'Trefferbild', graphic: 'Vollbild-Vorschau der Trainingsgrafik' };
 
 let zoomUrl = null;
 export function setZoomImage(kind, src, title) {
@@ -171,7 +203,7 @@ export function setZoomImage(kind, src, title) {
   if (zoomUrl) URL.revokeObjectURL(zoomUrl);
   zoomUrl = src.startsWith('blob:') ? src : null;
   img.src = src;
-  img.alt = kind === 'report' ? 'Bewerbsbericht' : 'Vollbild-Vorschau der Trainingsgrafik';
+  img.alt = ZOOM_ALT[kind] || ZOOM_ALT.graphic;
   byId('zoomTitle').textContent = title;
   byId('zoomModal').dataset.kind = kind;
 }
@@ -186,9 +218,21 @@ export function openReportView() {
   });
 }
 
-// Dialog "PNG erstellen": Ergebnis-Grafik und (bei Bewerb) Bewerbsbericht
+// Trefferbild in der Vollbild-Ansicht öffnen
+export function openPlotView() {
+  withPlot((item, label) => {
+    if (!item || !item.blob) return showToast(`${label} konnte nicht erstellt werden.`);
+    closePngModal();
+    setZoomImage('plot', URL.createObjectURL(item.blob), 'Trefferbild');
+    byId('zoomModal').classList.remove('hidden');
+  });
+}
+
+// Dialog "PNG erstellen": Ergebnis-Grafik, (bei Bewerb) Bewerbsbericht und (mit Trefferlage) Trefferbild
 export function openPngModal() {
-  byId('pngReportBlock').classList.toggle('hidden', !isCompetition(getExportTarget().state));
+  const { state } = getExportTarget();
+  byId('pngReportBlock').classList.toggle('hidden', !isCompetition(state));
+  byId('pngPlotBlock').classList.toggle('hidden', !hasShotPlotImage(state));
   prepareExports();
   byId('pngModal').classList.remove('hidden');
 }

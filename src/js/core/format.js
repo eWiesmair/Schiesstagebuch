@@ -76,3 +76,9 @@ export function buildReportFilename(targetState) {
   const name = sanitizeFilePart(targetState.competitionName) || sanitizeFilePart(targetState.weaponName) || 'Bewerb';
   return `${datePart}_Bewerbsbericht_${name}.png`;
 }
+
+export function buildPlotFilename(targetState) {
+  const datePart = /^\d{4}-\d{2}-\d{2}$/.test(targetState.date) ? targetState.date : 'training';
+  const name = sanitizeFilePart(targetState.weaponName) || sanitizeFilePart(targetState.discipline) || 'Scheibe';
+  return `${datePart}_Trefferbild_${name}.png`;
+}

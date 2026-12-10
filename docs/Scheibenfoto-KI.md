@@ -1,27 +1,35 @@
-# Scheibenfoto mit Claude auswerten
+# Scheibenfoto mit KI auswerten (Claude oder Gemini)
 
-Claude wertet das Foto einer Serie aus und antwortet mit einem Link. Ein Tipp darauf öffnet im Schießtagebuch das
-**Trefferbild** mit den erkannten Treffern zum Prüfen. Die Auswertung läuft über die Claude-App (Abo, z. B. Pro). Es gibt
-keinen API-Schlüssel, keinen Server und keine Zusatzkosten. In die App kommen nur die Trefferlagen, das Foto bleibt bei Claude.
+Die KI wertet das Foto einer Serie aus und antwortet mit einem Link. Ein Tipp darauf öffnet im Schießtagebuch das
+**Trefferbild** mit den erkannten Treffern zum Prüfen. Die Auswertung läuft in der **Claude-App** (Projekt) oder der
+**Gemini-App** (Gem) mit dem vorhandenen Abo. Es gibt keinen API-Schlüssel, keinen Server und keine Zusatzkosten. In die
+App kommen nur die Trefferlagen, das Foto bleibt bei Claude bzw. Gemini.
 
 Voraussetzung: Ringwertung 0–10 mit **Präzisions-** oder **Duellscheibe**, also der Wertungsmodus „Ringwertung“ mit
 Zielscheibe „Präzision 26×26“ bzw. „Duell 26×26“. Am Android-Handy öffnet der Link die installierte App direkt.
 
 ## Einmalig einrichten
 
-1. Schießtagebuch → **Einstellungen → Funktionen → „Auftrag für Claude kopieren“**.
-2. In der Claude-App ein **Projekt** anlegen (z. B. „Scheibenauswertung“) und den Text als **Projekt-Anweisung** einfügen.
+1. Schießtagebuch → **Einstellungen → Funktionen → „Scheibenfoto mit KI auswerten“ → „Auftrag kopieren“**.
+2. Den Text als feste Anweisung hinterlegen – derselbe Auftrag für beide:
+   - **Claude:** in der Claude-App ein **Projekt** anlegen (z. B. „Scheibenauswertung“), Text als **Projekt-Anweisung**.
+   - **Gemini:** einen **Gem** anlegen (z. B. „Scheibenauswertung“; am einfachsten im Browser unter gemini.google.com →
+     Gems → Neuer Gem), Text in das Feld **Anweisungen**, speichern. Der Gem steht danach auch in der Gemini-App bereit.
 
-Der Auftrag enthält die Scheibenmaße und die Adresse der App. Er sagt Claude, nur offene Löcher zu werten und
-abgeklebte Treffer zu ignorieren, und legt die Form der Antwort fest. „Anzeigen“ zeigt den Text zum Nachlesen.
+Der Auftrag enthält die Scheibenmaße und die Adresse der App. Er sagt der KI, nur offene Löcher zu werten und
+abgeklebte Treffer zu ignorieren, und legt die Form der Antwort fest: Treffer-Liste, Link und die Adresse zusätzlich als
+Text in einem Codeblock. „Anzeigen“ zeigt den Text zum Nachlesen.
 
 ## Ablauf am Stand
 
 1. Serie schießen.
 2. **Vor dem Abkleben** fotografieren: möglichst gerade, der ganze schwarze Spiegel im Bild.
-3. Foto in das Claude-Projekt schicken, z. B. mit „Serie 2, 9 mm“. Schusszahl und Kaliber helfen bei der Prüfung.
-4. Claude antwortet mit einer Zeile je Treffer (Grenzfälle mit ⚠) und dem Link **„Im Schießtagebuch übernehmen“**.
-5. Link antippen. Der Editor öffnet sich mit dem Trefferbild:
+3. Foto in das Claude-Projekt bzw. den Gemini-Gem schicken, z. B. mit „Serie 2, 9 mm“. Schusszahl und Kaliber helfen
+   bei der Prüfung.
+4. Die Antwort enthält eine Zeile je Treffer (Grenzfälle mit ⚠) und den Link **„Im Schießtagebuch übernehmen“**.
+5. Link antippen. Lässt er sich nicht antippen oder öffnet er nicht die App (Weiterleitung, Browser), die Adresse aus dem
+   Codeblock – oder die ganze Antwort – kopieren und unter **Einstellungen → Funktionen → „Antwort oder Link hier
+   einfügen“** einfügen, dann **Übernehmen**. Der Editor öffnet sich mit dem Trefferbild:
    - Die Treffer stehen in der angegebenen Serie bzw. in der nächsten freien Runde.
    - **Gelbe** Treffer sind Grenzfälle (weniger als 2 mm an einer Ringlinie): antippen und den Wert wählen.
    - Falsch erkannte Treffer verschieben (ziehen), löschen oder fehlende antippen.
@@ -31,7 +39,7 @@ Welche Aktivität bekommt die Treffer? Eine Aktivität von **heute** im Editor (
 fortgesetzt, auch eine schon gespeicherte. Sonst legt die App eine neue Aktivität mit den bisherigen Einstellungen an
 (Waffe, Munition, Stand, Ablauf). Ist noch eine unpassende, ungespeicherte Aktivität offen, fragt die App vorher nach.
 
-Fotos ohne Netz am Stand: später zu Hause an Claude schicken; die Links funktionieren jederzeit.
+Fotos ohne Netz am Stand: später zu Hause an Claude bzw. Gemini schicken; die Links funktionieren jederzeit.
 
 ## So rechnet die App
 
@@ -45,6 +53,14 @@ Fotos ohne Netz am Stand: später zu Hause an Claude schicken; die Links funktio
   „.45 ACP“ → 11,5), sonst 9 mm. Es lässt sich im Trefferbild ändern.
 - Ein von Hand gewählter Wert (Grenzfall oder Tastenfeld) bleibt bestehen; die Lage bleibt erhalten. Wird ein Feld im
   Raster geleert, verschwindet auch seine Lage.
+
+## Trefferbild als PNG
+
+Sind Treffer mit Lage gespeichert, gibt es das Trefferbild auch als Bild (1920 × 1320 px, gleiche Optik wie die
+Ergebnisgrafik): **PNG erstellen → Trefferbild → Speichern/Ansehen** oder in der Eintrag-Ansicht in der Karte
+„Trefferbild“ **Als PNG**. Es zeigt Kopf und Kennzahlen, die Scheibe mit allen Treffern (eine Farbe je Runde), den
+mittleren Treffpunkt (✚), Treffpunkt-Lage, Streuung, Ø Abstand und eine Legende mit den Ringsummen je Runde.
+Dateiname: `JJJJ-MM-TT_Trefferbild_<Waffe>.png`.
 
 ## Trefferbild von Hand
 
@@ -66,13 +82,15 @@ den Spiegel und alle Treffer, „Ganze Scheibe“ zeigt bis Ring 1.
 | `t` | Treffer `x,y` in mm, mit `;` getrennt, höchstens 20, Werte über ±400 mm werden übersprungen |
 
 Die Daten stehen nach dem `#` und werden deshalb nicht an GitHub übertragen. Die App entfernt den Link nach dem
-Übernehmen aus der Adresse, damit er beim Neuladen nicht erneut greift.
+Übernehmen aus der Adresse, damit er beim Neuladen nicht erneut greift. Das Einfügefeld findet `#treffer?…` bzw.
+`treffer?…` auch mitten in einer Antwort, mit `&amp;` und URL-kodiert in einer Weiterleitungsadresse.
 
 ## Grenzen
 
 - Die Genauigkeit hängt vom Foto ab: Schräge, Licht und überlappende Pflaster. Linienentscheidungen brauchen ~1 mm,
   deshalb immer im Trefferbild prüfen.
-- Ein neues Loch in einem alten Pflaster erkennt Claude nicht immer.
+- Ein neues Loch in einem alten Pflaster erkennt die KI nicht immer. Claude und Gemini können unterschiedlich genau
+  sein – bei Abweichungen beide mit demselben Foto vergleichen.
 - Am iPhone öffnet ein Link Safari statt der App vom Home-Bildschirm (eigene Datenbank). Dort ist der Weg derzeit
   nicht sinnvoll.
 - Andere Scheiben (Luftpistole, IPSC, Fallscheiben) haben kein Trefferbild.
