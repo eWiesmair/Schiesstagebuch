@@ -56,7 +56,7 @@ Speichern wuchs linear mit der Gesamtzahl.
 | B | Gespeicherte Kennzahlen (`summary`) in Analyse (`ui/statsView.js`), Startseite (`ui/home.js`) und Nachweis (`core/record.js`) statt `computeStatistics` je Eintrag. `summary` erweitert (`v`, `hitPoints`, `activeRoundsCount`, `performancePct`, `hitFactorManual`); `SUMMARY_VERSION` (`core/session.js`) – veraltete/fehlende Kennzahlen werden nicht verwendet, sondern berechnet und je Objekt + `updatedAt` gemerkt (WeakMap, höchstens einmal je App-Start). Messung 5000 Einträge: 39 ms → 0,2 ms je Analyse-Aufbau (alte Einträge: einmal ~55 ms, danach 0,3 ms). | ✅ umgesetzt |
 | B2 | Beim Laden (`refreshSessionsFromDb` → `normalizeStoredSessions`) und beim Wiederherstellen: Einträge ohne/mit älterer `summary.v` bekommen neue Kennzahlen (`upgradeSessionSummary`) und werden zurückgeschrieben (`updatedAt` bleibt). Folge: einmaliges Hochladen dieser Einträge in die Cloud. Kennzahlen einer neueren Version (Gerät mit neuerer App) bleiben unangetastet – kein gegenseitiges Zurücksetzen über die Cloud. | ✅ umgesetzt (Nutzer-Entscheidung: alle Daten auf gleichem Stand) |
 | C | Journal und Papierkorb als eigene Object-Stores (`DB_VERSION` 2): `journal` (`{ k: "kind:id", u, h, r, d?, y? }`, Kopf `{ version, deviceId, seq }` in meta `syncJournalHead`), `trash` (`{ id, deletedAt, session }`). Migration in `onupgradeneeded` (gleiche Transaktion) aus meta `syncJournal`/`trash`, danach gelöscht. Geschrieben werden nur geänderte Zeilen (`changedJournalRows`, `diffTrash`); Ausschnitt-Abgleich liest nur die Zeilen des Ausschnitts (Schlüssel bzw. Bereich `kind:`). Anderer Tab mit neuer Version → `onversionchange` schließt die Verbindung, Hinweis „neu laden“. Rest: Beobachter (`onJournalChange`, Zähler „ausstehend“) lesen nach einer Änderung das ganze Journal (nur Zeilen lesen, kein Hashen/Schreiben). | ✅ umgesetzt |
-| D | `populateFilterDropdowns` nur bei Datenänderung neu füllen. | offen |
+| D | `populateFilterDropdowns` (`ui/logbook.js`) rechnet nur neu, wenn `store.sessions` eine neue Liste ist (wird bei jeder Datenänderung neu gesetzt: Laden, Speichern, Löschen, Import, Cloud); `fillSelect` lässt das DOM bei gleichen Werten unverändert. Suche/Filter/Sortierung kosten dafür nichts mehr (vorher 25–70 ms je Tastendruck bei 5000, 4× gedrosselt). **Regel:** Einträge nie in place hinzufügen/entfernen, sondern `store.sessions` neu setzen (`upsertStoreSessions`/`removeStoreSessions`). | ✅ umgesetzt |
 | E | Cloud: nur Änderungen seit dem letzten Abgleich lesen (`serverTime` in `listRecords`). | offen (siehe HANDOFF) |
 | F | Laufzeit-Test mit 5000 Einträgen in der CI (Grenzwerte für Speichern, Analyse, Tagebuch). | offen |
 | G | Große Daten (MantisX-CSV, Fotos) nie im Eintrag selbst, sondern eigener Store. | Leitlinie |
@@ -65,7 +65,7 @@ Speichern wuchs linear mit der Gesamtzahl.
 
 ## 4. Stand / Fortsetzen
 
-- A1 + A2 umgesetzt (PR #95), B (PR #96), B2 (PR #97), C (Branch `claude/lucid-thompson-u0w9de`).
+- A1 + A2 umgesetzt (PR #95), B (PR #96), B2 (PR #97), C (PR #98), D (Branch `claude/lucid-thompson-u0w9de`).
 - **Regel:** Ändert sich `computeStatistics` oder `buildSummary`, `SUMMARY_VERSION` erhöhen.
 - **Regel:** Neue Stores/Felder → `DB_VERSION` erhöhen und Migration in `openDatabase` (`core/db.js`) ergänzen; ältere App-Versionen können eine neuere Datenbank nicht mehr öffnen.
-- Nächster Schritt: **D** (`populateFilterDropdowns` nur bei Datenänderung), danach F (Laufzeit-Test in der CI).
+- Nächster Schritt: **F** (Laufzeit-Test mit 5000 Einträgen in der CI), danach E (Cloud: nur Änderungen lesen).

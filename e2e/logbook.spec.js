@@ -90,3 +90,32 @@ test('Beim Start: Einträge ohne aktuelle Kennzahlen werden einmalig neu berechn
   expect(byId.a0.updatedAt).toBe(entries[0].updatedAt); // Bearbeitungsstand bleibt
   expect(byId.a1.summary).toEqual({ v: 999, totalScore: 7 });
 });
+
+test('Filter-Auswahl (Waffe, Distanz) folgt Datenänderungen, Auswahl bleibt bei der Suche erhalten', async ({ page }) => {
+  await seed(page, [
+    { ...entries[0], distance: '25m' },
+    { ...entries[70], distance: '10m' } // Revolver
+  ]);
+  await page.click('#homeTileLogbook');
+  await visible(page, 'viewLogbook');
+  await page.click('#btnToggleFilters');
+  await expect(page.locator('#filterWeapon option')).toHaveText(['Alle Waffen', 'Pistole', 'Revolver']);
+  await expect(page.locator('#filterDistance option')).toHaveText(['Alle Distanzen', '10m', '25m']);
+
+  // Suche ändert die Auswahllisten nicht und setzt die gewählte Waffe nicht zurück
+  await page.selectOption('#filterWeapon', 'Revolver');
+  await page.fill('#filterSearch', '10');
+  await expect(page.locator('#filterWeapon')).toHaveValue('Revolver');
+  await expect(page.locator('#logbookList > button')).toHaveCount(1);
+  await page.click('#btnResetFilters');
+
+  // Revolver-Eintrag löschen → verschwindet aus den Auswahllisten (Tagebuch und Analyse)
+  await page.locator('#logbookList > button', { hasText: 'Revolver' }).click();
+  await visible(page, 'viewEntry');
+  await page.click('#btnEntryDelete');
+  await page.click('#btnConfirmOk');
+  await visible(page, 'viewLogbook');
+  await expect(page.locator('#filterWeapon option')).toHaveText(['Alle Waffen', 'Pistole']);
+  await expect(page.locator('#filterDistance option')).toHaveText(['Alle Distanzen', '25m']);
+  await expect(page.locator('#statsFilterWeapon option')).toHaveText(['Alle Waffen', 'Pistole']);
+});
