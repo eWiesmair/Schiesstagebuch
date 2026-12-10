@@ -8,6 +8,7 @@ import {
 import { sanitizeAmmoList } from '../src/js/core/ammo.js';
 import { cloneSessionToEditor, createNewEditorState, getWeaponLabel } from '../src/js/core/model.js';
 import { getXLabel } from '../src/js/core/scoring.js';
+import { defaultTargets, sanitizeTarget, TARGET_TEMPLATES } from '../src/js/core/targets.js';
 
 describe('Waffen-Stammdaten', () => {
   it('ergänzt ID, Art und Kaliber und verwirft leere Namen', () => {
@@ -98,7 +99,7 @@ describe('Wertungsmodi', () => {
   it('findet den Modus über die ID, sonst über die Kombination', () => {
     const list = sanitizeScoringProfileList(DEFAULT_SCORING_PROFILES);
     expect(findProfileForState(list, { scoringProfileId: 'sp_ipsc' }).name).toBe('IPSC Minor');
-    expect(findProfileForState(list, { scoringMode: 'rings', targetType: 'target' }).id).toBe('sp_rings');
+    expect(findProfileForState(list, { scoringMode: 'rings', targetType: 'target' }).id).toBe('sp_rings'); // alte Form: Präzision
     expect(findProfileForState(list, { scoringMode: 'rings', targetType: 'wild' })).toBeNull();
   });
 
@@ -118,50 +119,68 @@ describe('Wertungsmodi', () => {
     expect(countHits(st.rounds)).toBe(1);
   });
 
-  it('beschreibt Modi verständlich', () => {
-    expect(describeProfile(DEFAULT_SCORING_PROFILES[0])).toBe('Ringe/Punkte • Zielscheibe Präzision 26×26 (Spiegel 7–10, kleiner 10er)');
-    expect(describeProfile(sanitizeScoringProfile({ name: 'LP', targetFace: 'lp' }))).toBe('Ringe/Punkte • Zielscheibe Luftpistole (Ringe bis 11 + Mitte)');
-    expect(describeProfile(DEFAULT_SCORING_PROFILES[1])).toBe('IPSC Minor • IPSC-Ziel');
+  it('beschreibt Modi verständlich (mit Scheibe aus den Stammdaten)', () => {
+    const targets = defaultTargets();
+    expect(describeProfile(DEFAULT_SCORING_PROFILES[0], targets)).toBe('Ringe/Punkte • Zielscheibe • Präzision 1–10 + X');
+    expect(describeProfile(DEFAULT_SCORING_PROFILES[0], [])).toBe('Ringe/Punkte • Zielscheibe • Scheibe fehlt');
+    expect(describeProfile(sanitizeScoringProfile({ name: 'LP', targetId: 'tg_lp_12' }), targets)).toBe('Ringe/Punkte • Zielscheibe • Luftpistole 1–12');
+    expect(describeProfile(DEFAULT_SCORING_PROFILES[1], targets)).toBe('IPSC Minor • IPSC-Ziel');
   });
 
-  it('kennt drei Arten der Zielscheibe (alte Daten: Präzision, bei Wild/IPSC keine)', () => {
-    expect(sanitizeScoringProfile({ name: 'A' }).targetFace).toBe('precision');
-    expect(sanitizeScoringProfile({ name: 'A', targetFace: 'lp' }).targetFace).toBe('lp');
-    expect(sanitizeScoringProfile({ name: 'A', targetFace: 'duel' }).targetFace).toBe('duel');
-    expect(sanitizeScoringProfile({ name: 'A', targetFace: 'xyz' }).targetFace).toBe('precision');
-    expect(sanitizeScoringProfile({ name: 'A', targetType: 'wild', targetFace: 'lp' }).targetFace).toBe('');
-    expect(cloneSessionToEditor({}).targetFace).toBe('precision');
-    expect(cloneSessionToEditor({ targetFace: 'lp' }).targetFace).toBe('lp');
-    expect(cloneSessionToEditor({ scoringMode: 'ipsc', targetFace: 'lp' }).targetFace).toBe('');
+  it('wählt eine Scheibe (alte Modi: Art der Zielscheibe → Vorlage, Wild → Ringe 0–10, IPSC ohne)', () => {
+    expect(sanitizeScoringProfile({ name: 'A' }).targetId).toBe('tg_precision_x');
+    expect(sanitizeScoringProfile({ name: 'A', targetFace: 'lp' }).targetId).toBe('tg_lp_mitte');
+    expect(sanitizeScoringProfile({ name: 'A', targetFace: 'duel' }).targetId).toBe('tg_duel_x');
+    expect(sanitizeScoringProfile({ name: 'A', targetFace: 'xyz' }).targetId).toBe('tg_rings_10');
+    expect(sanitizeScoringProfile({ name: 'A', targetType: 'wild', targetFace: 'lp' }).targetId).toBe('tg_rings_10');
+    expect(sanitizeScoringProfile({ name: 'A', targetId: 'tg_eigene' }).targetId).toBe('tg_eigene');
+    expect(sanitizeScoringProfile({ name: 'A', mode: 'ipsc', targetId: 'tg_lp_12' }).targetId).toBe('');
+    expect(sanitizeScoringProfile({ name: 'A' })).not.toHaveProperty('targetFace');
   });
 
-  it('unterscheidet Modi nach der Art der Zielscheibe', () => {
+  it('unterscheidet Modi nach der Scheibe', () => {
     const list = sanitizeScoringProfileList([
-      { id: 'a', name: 'Präzision', targetFace: 'precision' },
-      { id: 'b', name: 'LP', targetFace: 'lp' }
+      { id: 'a', name: 'Präzision', targetId: 'tg_precision_x' },
+      { id: 'b', name: 'LP', targetId: 'tg_lp_mitte' }
     ]);
-    expect(findProfileForState(list, { scoringMode: 'rings', targetType: 'target', targetFace: 'lp' }).id).toBe('b');
-    expect(findProfileForState(list, { scoringMode: 'rings', targetType: 'target' }).id).toBe('a');
+    const lp = sanitizeTarget(TARGET_TEMPLATES.find(t => t.id === 'tg_lp_mitte'));
+    expect(findProfileForState(list, { scoringMode: 'rings', targetType: 'target', target: lp }).id).toBe('b');
+    expect(findProfileForState(list, cloneSessionToEditor({})).id).toBe('a');
   });
 
-  it('übernimmt den Höchstwert der Zielscheibe nur bei einem Wechsel der Art', () => {
-    const lp = sanitizeScoringProfile({ name: 'LP', targetFace: 'lp' });
-    const precision = sanitizeScoringProfile({ name: 'Präzision', targetFace: 'precision' });
-    const st = applyProfileToState(createNewEditorState(), lp);
-    expect(st).toMatchObject({ targetFace: 'lp', ringMax: 11 });
-    st.ringMax = 12; // von Hand geändert: bleibt beim erneuten Wählen
-    applyProfileToState(st, lp);
-    expect(st.ringMax).toBe(12);
+  it('übernimmt Scheibe und Höchstwert aus dem Wertungsmodus; höhere Treffer entfallen', () => {
+    const targets = defaultTargets();
+    const lp12 = sanitizeScoringProfile({ name: 'LP 12', targetId: 'tg_lp_12' });
+    const precision = sanitizeScoringProfile({ name: 'Präzision', targetId: 'tg_precision_x' });
+    const st = applyProfileToState(createNewEditorState(), lp12, targets);
+    expect(st).toMatchObject({ targetFace: 'lp', ringMax: 12 });
+    expect(st.target).toMatchObject({ id: 'tg_lp_12', ringMax: 12, innerLabel: 'Mitte' });
     st.rounds[0] = ['X', '11', '12', '10', '9'];
-    expect(ringMaxForProfile(st, precision)).toEqual({ ringMax: 10, lost: 2 });
-    applyProfileToState(st, precision);
+    expect(ringMaxForProfile(st, precision, targets)).toEqual({ ringMax: 10, lost: 2 });
+    applyProfileToState(st, precision, targets);
     expect(st).toMatchObject({ targetFace: 'precision', ringMax: 10 });
+    expect(st.target.id).toBe('tg_precision_x');
     expect(st.rounds[0]).toEqual(['X', '', '', '10', '9']);
-    expect(ringMaxForProfile(st, sanitizeScoringProfile({ name: 'Wild', targetType: 'wild' }))).toEqual({ ringMax: 10, lost: 0 });
+    // Scheibe fehlt in den Stammdaten: bisherige bleibt
+    applyProfileToState(st, sanitizeScoringProfile({ name: 'X', targetId: 'tg_weg' }), targets);
+    expect(st.target.id).toBe('tg_precision_x');
+    expect(ringMaxForProfile(st, sanitizeScoringProfile({ name: 'Wild', targetType: 'wild' }), targets)).toEqual({ ringMax: 10, lost: 0 });
+  });
+
+  it('leitet die Scheibe alter Aktivitäten aus Art und Höchstwert ab (Sonderwerte entfallen)', () => {
+    expect(cloneSessionToEditor({}).target.id).toBe('tg_precision_x');
+    expect(cloneSessionToEditor({ targetFace: 'lp' })).toMatchObject({ targetFace: 'lp', ringMax: 11 });
+    expect(cloneSessionToEditor({ targetFace: 'lp', ringMax: 12 }).target.id).toBe('tg_lp_12');
+    expect(cloneSessionToEditor({ targetFace: 'duel', ringMax: 11 }).target.id).toBe('tg_duel_11');
+    const odd = cloneSessionToEditor({ targetFace: 'precision', ringMax: 15, roundsCount: 1, shotsPerRound: 3, rounds: [['15', '10', 'X']] });
+    expect(odd).toMatchObject({ ringMax: 10, rounds: [['', '10', 'X']] });
+    expect(cloneSessionToEditor({ targetType: 'wild', ringMax: 5 }).target).toMatchObject({ scaled: false, ringMax: 5, name: 'Ringe 0–5' });
+    expect(cloneSessionToEditor({ scoringMode: 'ipsc', targetFace: 'lp' })).toMatchObject({ targetFace: '', target: null });
   });
 
   it('nennt X bei der Luftpistolenscheibe "Mitte"', () => {
     expect(getXLabel({ targetType: 'target', targetFace: 'lp' })).toEqual({ long: 'Mitte', short: 'Mitte' });
+    expect(getXLabel(cloneSessionToEditor({ targetFace: 'lp' }))).toEqual({ long: 'Mitte', short: 'Mitte' });
     expect(getXLabel({ targetType: 'target' })).toEqual({ long: 'Innenzehner', short: 'X' });
     expect(getXLabel({ targetType: 'wild' })).toEqual({ long: 'Innenzehner', short: 'X' });
   });

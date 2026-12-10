@@ -124,7 +124,7 @@ export async function init() {
   if (!store.scoringProfiles.length) store.scoringProfiles = sanitizeScoringProfileList(DEFAULT_SCORING_PROFILES);
   const profile = findProfileForState(store.scoringProfiles, store.state);
   if (profile) store.state.scoringProfileId = profile.id;
-  else if (!store.state.id && !store.isDirty) applyProfileToState(store.state, store.scoringProfiles[0]);
+  else if (!store.state.id && !store.isDirty) applyProfileToState(store.state, store.scoringProfiles[0], store.targets);
 
   switchView('home');
   initNavHistory('home');

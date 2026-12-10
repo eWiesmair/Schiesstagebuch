@@ -70,7 +70,7 @@ describe('Fallscheiben – Datenmodell & Wertungsmodus', () => {
   it('Standard-Wertungsmodus „Fallscheiben“ und Profil-Bereinigung', () => {
     const p = profiles.find(x => x.mode === 'plates');
     expect(p).toMatchObject({ name: 'Fallscheiben', targetType: 'plate', showXCount: false });
-    expect(sanitizeScoringProfile({ name: 'F', mode: 'plates' })).toMatchObject({ mode: 'plates', targetType: 'plate', targetFace: '', showXCount: false });
+    expect(sanitizeScoringProfile({ name: 'F', mode: 'plates' })).toMatchObject({ mode: 'plates', targetType: 'plate', targetId: '', showXCount: false });
     expect(describeProfile(p)).toBe('Fallscheiben (Treffer/Fehler) • Fallscheibe');
     expect(findProfileForState(profiles, { scoringMode: 'plates', targetType: 'plate' }).id).toBe(p.id);
   });

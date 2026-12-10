@@ -1,5 +1,6 @@
 // Zielscheibe als SVG (Maße in mm, Mitte = 0/0, y nach oben) mit Treffern und mittlerem Treffpunkt.
-import { ringRadius } from '../core/shotPlot.js';
+import { getViewRadius, ringRadius } from '../core/shotPlot.js';
+import { getTargetGeometry } from '../core/targets.js';
 
 const PAPER = '#e9dfc7';
 const BLACK = '#15171b';
@@ -13,7 +14,7 @@ export const SHOT_COLORS = {
 const n1 = (v) => Math.round(v * 10) / 10;
 
 /**
- * face: Scheibenmaße (PLOT_FACES), R: sichtbarer Radius (mm),
+ * face: Scheibenmaße (getTargetGeometry), R: sichtbarer Radius (mm),
  * shots: [{ x, y, kind: 'active' | 'border' | 'other', selected, label }], caliberMm, mean: { x, y } | null
  */
 export function renderTargetSvg(face, { R, shots = [], caliberMm = 9, mean = null, id = '', className = '' } = {}) {
@@ -57,4 +58,13 @@ export function renderTargetSvg(face, { R, shots = [], caliberMm = 9, mean = nul
   }
   const attrs = [id ? `id="${id}"` : '', className ? `class="${className}"` : ''].filter(Boolean).join(' ');
   return `<svg ${attrs} viewBox="${n1(-R)} ${n1(-R)} ${n1(2 * R)} ${n1(2 * R)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trefferbild">${parts.join('')}</svg>`;
+}
+
+/** Scheibe aus den Stammdaten als Bild: ganze Scheibe (maßstabsgetreu) bzw. Symbol „0–N“ ohne Maße. */
+export function renderTargetPreview(target, className = 'w-full h-full block') {
+  const geo = getTargetGeometry(target);
+  if (!geo) {
+    return `<svg class="${className}" viewBox="0 0 64 64" role="img" aria-label="Scheibe ohne Maße"><rect width="64" height="64" fill="#1b1e24"/><circle cx="32" cy="32" r="24" fill="none" stroke="#C2A478" stroke-width="2" stroke-dasharray="4 3"/><text x="32" y="37" font-size="13" text-anchor="middle" fill="#C2A478" font-family="Barlow Condensed, sans-serif" font-weight="700">0–${target.ringMax}</text></svg>`;
+  }
+  return renderTargetSvg(geo, { R: getViewRadius(geo, [], { full: true }), className });
 }

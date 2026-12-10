@@ -1,6 +1,6 @@
 // Zusatz-Export "Trefferbild": Kopf + Kennzahlen wie die Ergebnisgrafik, darunter die Scheibe mit allen Treffern
 // (Farbe je Runde), mittlerem Treffpunkt, Streuung und Legende. 1920 × 1320 px.
-import { getRowLabel, getTargetFace } from '../scoring.js';
+import { getRowLabel } from '../scoring.js';
 import { getTargetPlan } from '../model.js';
 import {
   computeGroupStats, describeOffset, getPlotCaliberMm, getPlotFace, getViewRadius, normalizeShotPlots, ringRadius
@@ -147,7 +147,7 @@ export function describeShotPlotImage(state) {
   })) : [];
   const colorOf = (r) => (multi ? ROUND_COLORS[usedRounds.indexOf(r) % ROUND_COLORS.length] : ROUND_COLORS[0]);
   const totalHits = state.rounds.reduce((a, row) => a + row.filter(Boolean).length, 0);
-  const face = getTargetFace(state);
+  const target = state.target;
   return {
     plots, group, legend,
     shots: plots.map(p => ({ x: p.x, y: p.y, color: colorOf(p.r) })),
@@ -158,7 +158,7 @@ export function describeShotPlotImage(state) {
     ] : [],
     info: [
       `${plots.length} von ${totalHits} Treffern mit Lage`,
-      [face ? `Scheibe ${face.label}` : '', `Kaliber ${String(getPlotCaliberMm(state)).replace('.', ',')} mm`].filter(Boolean).join('  •  ')
+      [target ? `Scheibe ${target.name}` : '', `Kaliber ${String(getPlotCaliberMm(state)).replace('.', ',')} mm`].filter(Boolean).join('  •  ')
     ]
   };
 }

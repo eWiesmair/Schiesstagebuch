@@ -125,8 +125,9 @@ export function sanitizeTargetList(list) {
 
 /**
  * Maße für Zeichnung und Ringberechnung (Radien in mm) oder null (ohne Maße):
- * { id, top, rTop, step, rX, blackFrom, border, caliber }. blackFrom > top = ohne Spiegel.
+ * { id, top, rTop, step, rX, blackFrom, border, caliber, ringMax, innerToken }. blackFrom > top = ohne Spiegel.
  * border = Abstand zur Ringlinie, ab dem ein Treffer als Grenzfall gilt (ein Zehntel der Ringbreite, höchstens 2 mm).
+ * innerToken = Eintrag für Innenzehner/Mitte: „X“ (zählt wie der höchste Ring) bzw. die Zahl (höchster Ring + 1).
  */
 export function getTargetGeometry(target) {
   if (!target || !target.scaled) return null;
@@ -138,7 +139,9 @@ export function getTargetGeometry(target) {
     rX: target.innerDiameter / 2,
     blackFrom: target.blackFrom || target.rings + 1,
     border: Math.min(2, round1(target.ringWidth / 10)),
-    caliber: target.caliber
+    caliber: target.caliber,
+    ringMax: target.ringMax,
+    innerToken: target.innerScoring === 'plus' && target.innerDiameter > 0 ? String(target.rings + 1) : 'X'
   };
 }
 
@@ -158,4 +161,67 @@ export function describeTarget(target) {
   const fmt = (v) => String(v).replace('.', ',');
   const outer = target.topDiameter + 2 * (target.rings - 1) * target.ringWidth;
   return `Wertung ${scoring} · Ø ${fmt(round1(outer))} mm, Ringbreite ${fmt(target.ringWidth)} mm`;
+}
+
+/* ------------------- Verwendung in Wertungsmodus und Aktivität ------------------- */
+
+// Bisherige feste Scheiben (bis zum Umbau auf Stammdaten): Art → Vorlage je Höchstwert
+const LEGACY_FACE_TEMPLATES = {
+  precision: { 10: 'tg_precision_x', 11: 'tg_precision_11' },
+  duel: { 10: 'tg_duel_x', 11: 'tg_duel_11' },
+  lp: { 11: 'tg_lp_mitte', 12: 'tg_lp_12' }
+};
+const LEGACY_DEFAULT = { precision: 'tg_precision_x', duel: 'tg_duel_x', lp: 'tg_lp_mitte' };
+const templateById = (id) => TARGET_TEMPLATES.find(t => t.id === id);
+
+/** Vorlage für einen Wertungsmodus alter Form (Zielscheiben-Icon und Art), Wild u. a. → „Ringe 0–10“. */
+export function legacyProfileTargetId(targetType, face) {
+  return targetType === 'target' && LEGACY_DEFAULT[face] ? LEGACY_DEFAULT[face] : 'tg_rings_10';
+}
+
+/**
+ * Scheibe einer Aktivität alter Form (ohne gespeicherte Scheibe): Art + Höchstwert → passende Vorlage;
+ * Höchstwerte ohne Vorlage (Sonderwerte) → Standard-Vorlage der Art; Wild/ohne Art → Scheibe ohne Maße 0–Höchstwert.
+ */
+export function legacySessionTarget(targetType, face, ringMax) {
+  if (targetType === 'target' && LEGACY_FACE_TEMPLATES[face]) {
+    return sanitizeTarget(templateById(LEGACY_FACE_TEMPLATES[face][ringMax] || LEGACY_DEFAULT[face]));
+  }
+  if (ringMax === 10) return sanitizeTarget(templateById('tg_rings_10'));
+  return sanitizeTarget({ id: `tg_rings_${ringMax}`, name: `Ringe 0–${ringMax}`, scaled: false, ringMax, code: 'ringe' });
+}
+
+/**
+ * Scheibe einer Aktivität mit Ringwertung: gespeicherte Kopie, sonst aus alter Form abgeleitet
+ * (Zielscheibe + Art + Höchstwert). Zielscheibe ohne Art = Präzision.
+ */
+export function resolveSessionTarget(src, targetType) {
+  const own = src && sanitizeTarget(src.target);
+  if (own) return own;
+  const face = targetType === 'target' ? ((src && src.targetFace) || 'precision') : '';
+  return legacySessionTarget(targetType, face, int(src && src.ringMax, MIN_TARGET_RING_MAX, MAX_TARGET_RING_MAX, 10));
+}
+
+/** Symbol in Grafik/Wasserzeichen: 'duel' | 'lp' | 'precision' (nach Kürzel bzw. Maßen). */
+export function iconFaceForTarget(target) {
+  if (!target) return 'precision';
+  if (target.code === 'duell' || target.code === 'duel') return 'duel';
+  if (target.code.startsWith('lp') || (target.scaled && target.rings > 10)) return 'lp';
+  return 'precision';
+}
+
+/** Kurzbezeichnung des Innenzehners bzw. der Mitte: { long, short } (z. B. Innenzehner/X, Mitte/Mitte). */
+export function getInnerLabel(target) {
+  const long = (target && target.innerLabel) || 'Innenzehner';
+  return { long, short: long === 'Innenzehner' ? 'X' : long };
+}
+
+/**
+ * Scheibe zu einem Foto-Link: gleiches Kürzel, bei Angabe des Höchstwerts dieser, sonst bevorzugt „als X“.
+ * preferId: diese Scheibe nehmen, wenn sie passt (z. B. die der offenen Aktivität).
+ */
+export function findTargetForLink(targets, code, ringMax = null, preferId = '') {
+  const list = (targets || []).filter(t => t.scaled && (!code || t.code === code));
+  const fit = list.filter(t => !ringMax || t.ringMax === ringMax);
+  return fit.find(t => t.id === preferId) || fit.find(t => t.innerScoring === 'x') || fit[0] || null;
 }

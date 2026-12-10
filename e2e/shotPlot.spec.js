@@ -75,32 +75,27 @@ test('Treffer-Link beim Start der App', async ({ page }) => {
   expect((await rowTiles(page, 0)).every(t => t.trim() === '–')).toBe(true); // Abbrechen übernimmt nichts
 });
 
-test('Bewerb, Wertung im Setup „1–11“: Innenzehner wird als 11 eingetragen, Art bleibt Bewerb', async ({ page }) => {
+test('Bewerb per Link mit max=11: Scheibe „Präzision 1–11“, Innenzehner wird als 11 eingetragen, Art bleibt Bewerb', async ({ page }) => {
   await page.click('#homeTileEditor');
   await visible(page, 'viewEditor');
   await page.click('#sessionTypeButtons [data-session-type="competition"]');
-  // Präzision: Auswahl „1–10 + X“ (aktiv) und „1–11“
-  await visible(page, 'plotScoringWrap');
-  await expect(page.locator('#plotScoringButtons button')).toHaveText(['1–10 + X', '1–11']);
-  await expect(page.locator('[data-plot-scoring="10"]')).toHaveAttribute('aria-pressed', 'true');
-  await page.click('[data-plot-scoring="11"]');
-  await expect(page.locator('#inputRingMax')).toHaveValue('11');
-  await expect(page.locator('#plotScoringHint')).toContainText('Innenzehner zählt 11');
+  await expect(page.locator('#sessionTargetName')).toHaveText('Scheibe: Präzision 1–10 + X');
   await page.click('#tabBtnHits');
   await visible(page, 'btnOpenShotPlot');
-  await page.evaluate((h) => { location.hash = h; }, LINK_SERIES_1);
+  await page.evaluate((h) => { location.hash = h; }, LINK_SERIES_1.replace('kal=9', 'max=11&kal=9'));
   await visible(page, 'shotPlotModal');
   expect((await slotTexts(page)).map(t => t.trim())).toEqual(['11', '9', '8', '9', '8']);
   await expect(page.locator('#plotStats')).toContainText('Runde 01: 45 Ringe');
   await page.click('#btnPlotApply');
   await page.click('#tabBtnSetup');
   await expect(page.locator('#sessionTypeButtons [data-session-type="competition"]')).toHaveAttribute('aria-checked', 'true');
-  await expect(page.locator('#inputRingMax')).toHaveValue('11');
-  // Anderer Höchstwert: Hinweis, kein Trefferbild
-  await page.fill('#inputRingMax', '9');
-  await page.locator('#inputRingMax').dispatchEvent('change');
-  if (await page.locator('#confirmModal').isVisible()) await page.click('#btnConfirmOk');
-  await expect(page.locator('#plotScoringHint')).toContainText('kein Trefferbild');
+  await expect(page.locator('#sessionTargetName')).toHaveText('Scheibe: Präzision 1–11');
+  await expect(page.locator('#sessionTargetHint')).toContainText('Höchstwert 11');
+  // Weiterer Link mit anderer Wertung: Aktivität hat schon Treffer → Scheibe bleibt, Hinweis
+  await page.evaluate((h) => { location.hash = h; }, '#treffer?v=1&scheibe=praezision&max=10&kal=9&t=0,0');
+  await visible(page, 'shotPlotModal');
+  await expect(page.locator('#plotNote')).toContainText('Wertung bis 10 aus dem Link nicht übernommen');
+  expect((await slotTexts(page)).map(t => t.trim())[0]).toBe('11');
 });
 
 test('Luftpistole per Link: neue Aktivität mit LP-Scheibe, Mitte als X (1–11 + Mitte)', async ({ page }) => {
@@ -114,8 +109,7 @@ test('Luftpistole per Link: neue Aktivität mit LP-Scheibe, Mitte als X (1–11 
   await expect(page.locator('#plotStats')).toContainText('1 Grenzfall');
   await page.click('#btnPlotApply');
   await page.click('#tabBtnSetup');
-  await expect(page.locator('#inputRingMax')).toHaveValue('11');
-  await expect(page.locator('#plotScoringButtons button')).toHaveText(['1–11 + Mitte', '1–12']);
+  await expect(page.locator('#sessionTargetName')).toHaveText('Scheibe: Luftpistole 1–11 + Mitte');
 });
 
 test('Luftpistole per Link mit Wertung max=12: Mitte wird als 12 eingetragen', async ({ page }) => {
@@ -125,8 +119,7 @@ test('Luftpistole per Link mit Wertung max=12: Mitte wird als 12 eingetragen', a
   await expect(page.locator('#plotStats')).toContainText('Runde 01: 23 Ringe');
   await page.click('#btnPlotApply');
   await page.click('#tabBtnSetup');
-  await expect(page.locator('#inputRingMax')).toHaveValue('12');
-  await expect(page.locator('[data-plot-scoring="12"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#sessionTargetName')).toHaveText('Scheibe: Luftpistole 1–12');
 });
 
 test('Trefferbild von Hand: antippen, auswählen, löschen; Tastenfeld leert die Lage', async ({ page }) => {

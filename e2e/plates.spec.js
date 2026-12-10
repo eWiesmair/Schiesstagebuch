@@ -9,7 +9,7 @@ test('Fallscheiben: Wertungsmodus anlegen, Treffer/Fehler erfassen, im Tagebuch 
   await page.click('[data-profile-mode="plates"]');
   await expect(page.locator('[data-target-type="plate"]')).toHaveClass(/border-gold-400/);
   await expect(page.locator('#profileFormShowXWrap')).toBeHidden();
-  await expect(page.locator('#profileFormFaceWrap')).toBeHidden();
+  await expect(page.locator('#profileFormTargetWrap')).toBeHidden(); // Scheibe nur bei Ringwertung
   await page.click('#btnProfileFormSave');
   await expect(page.locator('#profileList')).toContainText('Popper 10m');
   await expect(page.locator('#profileList')).toContainText('Fallscheiben (Treffer/Fehler) • Fallscheibe');
@@ -20,7 +20,7 @@ test('Fallscheiben: Wertungsmodus anlegen, Treffer/Fehler erfassen, im Tagebuch 
   await page.click('#tabBtnSetup');
   const option = page.locator('#selectScoringProfile option', { hasText: 'Popper 10m' });
   await page.selectOption('#selectScoringProfile', await option.getAttribute('value'));
-  await expect(page.locator('#ringMaxWrap')).toBeHidden();
+  await expect(page.locator('#sessionTargetInfo')).toBeHidden();
   await expect(page.locator('#shotsPerRoundLabel')).toHaveText('Scheiben / Runde');
   await page.fill('#inputRoundsCount', '2');
   await page.locator('#inputRoundsCount').blur();

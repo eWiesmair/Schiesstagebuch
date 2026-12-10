@@ -1,20 +1,28 @@
 // Treffer per Link übernehmen (z. B. aus einer Fotoauswertung in der Claude- oder Gemini-App):
 //   …/Schiesstagebuch.html#treffer?v=1&scheibe=praezision&max=11&kal=9&serie=2&t=-12.5,30;40,-5;3,-8
-// max (optional): Höchstwert der Wertung (z. B. 11 = Innenzehner zählt 11), sonst der der Aktivität.
+// scheibe: Kürzel einer Scheibe aus den Stammdaten (praezision, duell, lp …);
+// max (optional): Höchstwert der Wertung (z. B. 11 = Innenzehner zählt 11) – wählt unter Scheiben mit gleichem Kürzel.
 // t: Treffer als „x,y“ in mm ab Scheibenmitte (x rechts, y oben), mit „;“ getrennt.
 // Die Daten stehen nach dem „#“ und werden daher nicht an den Server übertragen.
 import { MAX_RING_MAX, MAX_ROUNDS, MAX_SHOTS_PER_ROUND, MIN_RING_MAX } from './constants.js';
-import { MAX_PLOT_MM, normalizeCaliberMm } from './shotPlot.js';
+import { MAX_PLOT_MM, normalizeCaliberMm, ringRadius } from './shotPlot.js';
+import { defaultTargets, describeTargetScoring, getTargetGeometry, targetCodeFromName } from './targets.js';
 
 export const SHOT_LINK_PREFIX = '#treffer';
 export const SHOT_LINK_VERSION = 1;
 
-const FACE_ALIASES = {
-  praezision: 'precision', 'präzision': 'precision', precision: 'precision', p: 'precision',
-  duell: 'duel', duel: 'duel', d: 'duel',
+// Andere Schreibweisen der Kürzel der Vorlagen
+const CODE_ALIASES = {
+  praezision: 'praezision', precision: 'praezision', p: 'praezision',
+  duell: 'duell', duel: 'duell', d: 'duell',
   lp: 'lp', luftpistole: 'lp', lupi: 'lp'
 };
-const FACE_LINK_NAMES = { precision: 'praezision', duel: 'duell', lp: 'lp' };
+
+/** Kürzel der Scheibe aus dem Link (scheibe=…): bekannte Schreibweisen vereinheitlicht, sonst wie in den Stammdaten. */
+export function normalizeLinkCode(raw) {
+  const code = targetCodeFromName(raw);
+  return CODE_ALIASES[code] || code;
+}
 
 export function isShotLink(hash) {
   return typeof hash === 'string' && hash.toLowerCase().startsWith(SHOT_LINK_PREFIX);
@@ -41,7 +49,7 @@ export function extractShotLink(text) {
 
 /**
  * Link-Teil nach „#“ auslesen. Ergebnis:
- * { ok: true, faceId: 'precision' | 'duel' | 'lp' | '', ringMax: Zahl | null, caliberMm: Zahl | null, series: 1… | null,
+ * { ok: true, code: Kürzel der Scheibe | '', ringMax: Zahl | null, caliberMm: Zahl | null, series: 1… | null,
  *   shots: [{ x, y }], dropped }
  * oder { ok: false, error: 'Text' }.
  */
@@ -57,8 +65,7 @@ export function parseShotLink(hash) {
   const version = Number(params.get('v') || SHOT_LINK_VERSION);
   if (version > SHOT_LINK_VERSION) return { ok: false, error: 'Der Treffer-Link stammt aus einer neueren App-Version – bitte die App aktualisieren.' };
 
-  const faceRaw = String(params.get('scheibe') || '').trim().toLowerCase();
-  const faceId = FACE_ALIASES[faceRaw] || '';
+  const code = normalizeLinkCode(params.get('scheibe'));
   const kal = params.get('kal');
   const caliberMm = kal !== null && String(kal).trim() !== '' && Number.isFinite(Number(String(kal).replace(',', '.')))
     ? normalizeCaliberMm(kal) : null;
@@ -80,12 +87,12 @@ export function parseShotLink(hash) {
     shots.push({ x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 });
   });
   if (!shots.length) return { ok: false, error: 'Im Treffer-Link stehen keine gültigen Treffer.' };
-  return { ok: true, faceId, ringMax, caliberMm, series, shots, dropped };
+  return { ok: true, code, ringMax, caliberMm, series, shots, dropped };
 }
 
 /** Link bauen (Tests, Anleitung). base: Adresse der App ohne „#“. */
-export function buildShotLink(base, { faceId = 'precision', ringMax = null, caliberMm = null, series = null, shots = [] } = {}) {
-  const parts = [`v=${SHOT_LINK_VERSION}`, `scheibe=${FACE_LINK_NAMES[faceId] || 'praezision'}`];
+export function buildShotLink(base, { code = 'praezision', ringMax = null, caliberMm = null, series = null, shots = [] } = {}) {
+  const parts = [`v=${SHOT_LINK_VERSION}`, `scheibe=${normalizeLinkCode(code) || 'praezision'}`];
   if (ringMax) parts.push(`max=${ringMax}`);
   if (caliberMm) parts.push(`kal=${caliberMm}`);
   if (series) parts.push(`serie=${series}`);
@@ -93,16 +100,41 @@ export function buildShotLink(base, { faceId = 'precision', ringMax = null, cali
   return `${base}${SHOT_LINK_PREFIX}?${parts.join('&')}`;
 }
 
-/** Auftrag für ein Claude-Projekt (Projekt-Anweisungen), damit die Antwort einen passenden Link enthält. */
-export function buildPhotoInstructions(appUrl) {
+const fmtMm = (v) => String(Math.round(v * 10) / 10).replace('.', ',');
+
+/** Eine Zeile je Kürzel: Aufbau, Radien und Wertungen (max) der Scheiben mit diesem Kürzel. */
+function describeTargetsForPhoto(targets) {
+  const groups = new Map();
+  targets.filter(t => t.scaled).forEach(t => {
+    if (!groups.has(t.code)) groups.set(t.code, []);
+    groups.get(t.code).push(t);
+  });
+  return [...groups.entries()].map(([code, list]) => {
+    const t = list[0];
+    const geo = getTargetGeometry(t);
+    const black = t.blackFrom ? `schwarzer Spiegel ${t.blackFrom}–${t.rings}` : 'ohne schwarzen Spiegel';
+    const inner = t.innerDiameter > 0 ? `, innen ${t.innerLabel === 'Innenzehner' ? 'Innenzehner' : `unbeschriftete ${t.innerLabel}`}` : '';
+    const radii = [];
+    if (geo.rX > 0) radii.push(`${t.innerLabel} ${fmtMm(geo.rX)} mm`);
+    radii.push(`${t.rings} = ${fmtMm(geo.rTop)} mm`);
+    if (t.blackFrom && t.blackFrom < t.rings) radii.push(`${t.blackFrom} = ${fmtMm(ringRadius(geo, t.blackFrom))} mm (Rand des Spiegels)`);
+    if (t.rings > 1) radii.push(`jeder weitere Ring +${fmtMm(geo.step)} mm`, `1 = ${fmtMm(ringRadius(geo, 1))} mm`);
+    const scorings = list.map(x => `${describeTargetScoring(x)} (max=${x.ringMax})`).join(', ');
+    return `- ${code} („${list.map(x => x.name).join('“, „')}“): Ringe 1–${t.rings}${inner}, ${black}. Radius ab Mitte: ${radii.join(' · ')}. Grenzfall ⚠ unter ${fmtMm(geo.border)} mm. Wertungen: ${scorings}.`;
+  }).join('\n');
+}
+
+/**
+ * Auftrag für ein Claude-Projekt (Projekt-Anweisungen), damit die Antwort einen passenden Link enthält.
+ * targets: Scheiben aus den Stammdaten (nur maßstabsgetreue werden beschrieben; ohne Angabe die Vorlagen).
+ */
+export function buildPhotoInstructions(appUrl, targets = defaultTargets()) {
   return `Du wertest Fotos von Pistolen-Zielscheiben für mein Schießtagebuch aus.
 
-SCHEIBE – erkenne sie am Foto (oder ich nenne sie: „Präzision“, „Duell“, „LP“). Maße als Radius ab Mitte:
-- Präzision (25-m-Präzisionsscheibe, ISSF): Ringe 1–10 beschriftet, schwarzer Spiegel 7–10. Innenzehn 12,5 mm · 10 = 25 mm · 9 = 50 mm · 8 = 75 mm · 7 = 100 mm (Rand des Spiegels) · jeder weitere Ring +25 mm · 1 = 250 mm.
-- Duell (Duell-/Schnellfeuerscheibe): großer schwarzer Spiegel 5–10. Innenzehn 25 mm · 10 = 50 mm · jeder weitere Ring +40 mm · 5 = 250 mm (Rand des Spiegels) · 1 = 410 mm.
-- LP (12-kreisige Luftpistolenscheibe): Ringe 1–11 beschriftet und eine unbeschriftete weiße Mitte, alle Ringe 5 mm breit, kleiner Spiegel 10–11. Mitte 5 mm · 11 = 10 mm · 10 = 15 mm (Rand des Spiegels) · jeder weitere Ring +5 mm · 1 = 60 mm.
+SCHEIBE – erkenne sie am Foto (oder ich nenne sie). Kürzel, Aufbau und Maße als Radius ab Mitte:
+${describeTargetsForPhoto(targets)}
 
-WERTUNG – die Kreise sind immer gleich, nur die Punkte unterscheiden sich. Schreibe ich z. B. „bis 11“, „Innenzehner 11“, „Mitte 12“ oder „bis 12“, gib den Höchstwert als max an (Präzision/Duell: 10 oder 11, LP: 11 oder 12). Sonst max weglassen – die App nimmt die Wertung der Aktivität.
+WERTUNG – gleiche Kreise können verschieden gewertet werden (z. B. Innenzehner als X oder als eigene Zahl). Schreibe ich z. B. „bis 11“, „Innenzehner 11“, „Mitte 12“ oder „bis 12“, gib den Höchstwert als max an (mögliche Werte siehe „Wertungen“ oben). Sonst max weglassen – die App nimmt die Wertung der Aktivität.
 
 SO GEHST DU VOR
 1. Mitte und Maßstab über die gedruckten Ringlinien bestimmen (nicht über die Ziffern). Bei schräger Aufnahme sind die Ringe Ellipsen – entsprechend entzerren.
@@ -111,12 +143,12 @@ SO GEHST DU VOR
 4. Nenne ich die Schusszahl und du findest eine andere Anzahl, weise deutlich darauf hin.
 
 ANTWORT (kurz, genau in dieser Form)
-- je Treffer eine Zeile: „Nr. – x / y mm – geschätzter Ring“; liegt ein Treffer näher als 2 mm (Luftpistole: 0,5 mm) an einer Ringlinie, mit ⚠ markieren
+- je Treffer eine Zeile: „Nr. – x / y mm – geschätzter Ring“; liegt ein Treffer näher als der Grenzfall-Abstand der Scheibe (siehe oben) an einer Ringlinie, mit ⚠ markieren
 - erkannte Scheibe und Summe der geschätzten Ringe
 - danach ein Markdown-Link mit dem Text „Im Schießtagebuch übernehmen“ auf diese Adresse:
   ${appUrl}${SHOT_LINK_PREFIX}?v=${SHOT_LINK_VERSION}&scheibe=SCHEIBE&max=HOECHSTWERT&kal=KALIBER&serie=SERIE&t=X1,Y1;X2,Y2;X3,Y3
   · Zahlen mit Punkt als Dezimaltrennzeichen, Treffer mit „;“ getrennt, keine Leerzeichen
-  · scheibe = praezision, duell oder lp (die erkannte Scheibe)
+  · scheibe = Kürzel der erkannten Scheibe (siehe oben)
   · max = Höchstwert, nur wenn ich eine Wertung nenne, sonst „&max=…“ weglassen
   · kal = Geschossdurchmesser in mm (Luftpistole → 4.5, 9 mm → 9, .22 → 5.6, .38/.357 → 9.1, .45 → 11.5); nenne ich keines, „&kal=…“ weglassen
   · serie = Seriennummer, nur wenn ich eine nenne, sonst „&serie=…“ weglassen

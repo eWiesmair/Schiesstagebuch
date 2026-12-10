@@ -141,7 +141,7 @@ export function selectScoringProfileById(id) {
   const profile = store.scoringProfiles.find(p => p.id === id);
   if (!profile) return;
   const apply = () => {
-    applyProfileToState(store.state, profile);
+    applyProfileToState(store.state, profile, store.targets);
     store.activeRound = 0;
     store.activeShot = 0;
     markDirty();
@@ -150,8 +150,8 @@ export function selectScoringProfileById(id) {
   // Wechsel zwischen Ringen, IPSC und Fallscheiben: Treffer passen nicht mehr zusammen
   const modeChanges = profile.mode !== store.state.scoringMode;
   const hits = countHits(store.state.rounds);
-  // Andere Zielscheibe mit kleinerem Höchstwert (z. B. Luftpistole 11 -> Präzision 10)
-  const { ringMax, lost } = ringMaxForProfile(store.state, profile);
+  // Andere Scheibe mit kleinerem Höchstwert (z. B. Präzision 1–11 -> 1–10 + X)
+  const { ringMax, lost } = ringMaxForProfile(store.state, profile, store.targets);
   if (modeChanges && hits > 0) {
     renderSetupUI(); // Auswahl bis zur Bestätigung zurücksetzen
     openConfirm(
@@ -162,7 +162,7 @@ export function selectScoringProfileById(id) {
   } else if (!modeChanges && lost > 0) {
     renderSetupUI();
     openConfirm(
-      'Zielscheibe wechseln?',
+      'Scheibe wechseln?',
       `„${profile.name}“ wertet bis ${ringMax}. ${lost} ${lost === 1 ? 'Treffer ist' : 'Treffer sind'} höher und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
       apply
     );
@@ -317,7 +317,7 @@ function renderProfileSelect() {
     select.insertBefore(opt, select.firstChild);
   }
   select.value = current ? current.id : '';
-  byId('profileInfo').textContent = current ? describeProfile(current) : '';
+  byId('profileInfo').textContent = current ? describeProfile(current, store.targets) : '';
 }
 
 export function renderSetupUI() {

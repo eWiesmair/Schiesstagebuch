@@ -5,7 +5,7 @@ import { computeStatistics } from './stats.js';
 
 // Version der gespeicherten Kennzahlen: erhöhen, sobald sich die Berechnung (computeStatistics) oder die
 // Felder unten ändern – ältere Kennzahlen werden dann nicht mehr verwendet, sondern neu berechnet.
-export const SUMMARY_VERSION = 1;
+export const SUMMARY_VERSION = 2;
 
 // Kompakte Kennzahlen, die mit jedem Eintrag gespeichert werden (Tagebuch, Analyse, Startseite –
 // ohne jeden Eintrag neu zu berechnen). Siehe docs/Performance-Konzept.md, Schritt B.

@@ -1,23 +1,12 @@
 // Trefferbild: Lage der Treffer auf der Scheibe (mm), Ringwert aus Lage und Kaliber, Gruppen-Kennzahlen.
 // Koordinaten in mm ab Scheibenmitte: x nach rechts, y nach oben (positiv = hoch).
-import { getRingMax, getTargetFace, isRingMode } from './scoring.js';
+import { isRingMode } from './scoring.js';
+import { getTargetGeometry } from './targets.js';
 
-/**
- * Maße der unterstützten Zielscheiben (Radius in mm). top = höchster bedruckter Ring, rTop = sein Radius,
- * step = Ringabstand, rX = Radius des Innenzehners bzw. der Mitte („X“), blackFrom = Spiegel ab Ring,
- * border = Abstand zur Ringlinie (mm, nach Kaliber-Abzug), ab dem ein Treffer als Grenzfall gilt,
- * caliber = übliches Kaliber (mm), wenn keines erkannt wird.
- * - precision: 25-m-Präzision / 50-m-Pistole (ISSF) – Zehn Ø 50 mm, Ringabstand 25 mm, Innenzehn Ø 25 mm, Spiegel 7–10
- * - duel: 25-m-Duell/Schnellfeuer (ISSF) – Zehn Ø 100 mm, Ringabstand 40 mm, Innenzehn Ø 50 mm, Spiegel 5–10
- *   Die 26×26-Scheiben sind der Mittelteil (Spiegel) dieser Scheiben in Originalgröße.
- * - lp: 12-kreisige Scheibe (z. B. Scheibendruck Schmid 1020 SN) – Ringe 1–11 + Mitte, je 5 mm breit:
- *   Mitte Ø 10 mm, 11 Ø 20 mm, 10 Ø 30 mm (Spiegel 10–11), 1 Ø 120 mm
+/*
+ * Maße kommen aus der Scheibe der Aktivität (Stammdaten → Scheiben, siehe getTargetGeometry):
+ * face = { id, top, rTop, step, rX, blackFrom, border, caliber, ringMax, innerToken } – Radien in mm.
  */
-export const PLOT_FACES = {
-  precision: { id: 'precision', top: 10, rTop: 25, step: 25, rX: 12.5, blackFrom: 7, border: 2, caliber: 9 },
-  duel: { id: 'duel', top: 10, rTop: 50, step: 40, rX: 25, blackFrom: 5, border: 2, caliber: 9 },
-  lp: { id: 'lp', top: 11, rTop: 10, step: 5, rX: 5, blackFrom: 10, border: 0.5, caliber: 4.5 }
-};
 
 // Kaliber für die Linienberührung, wenn weder erkannt noch durch die Scheibe vorgegeben (mm)
 export const DEFAULT_CALIBER_MM = 9;
@@ -26,29 +15,6 @@ export const MAX_CALIBER_MM = 13;
 // Größte erlaubte Entfernung von der Mitte (mm) – weiter weg ist kein Treffer auf der Scheibe mehr
 export const MAX_PLOT_MM = 400;
 
-/**
- * Höchstwerte der Ringwertung mit Trefferbild – gleiche Scheibe, zwei Wertungen:
- * - face.top (10 bzw. 11 bei der Luftpistole): Innenzehner/Mitte ist „X“ und zählt wie der höchste Ring („1–10 + X“)
- * - face.top + 1: Innenzehner/Mitte zählt einen Ring mehr und wird als Zahl eingetragen („1–11“ bzw. „1–12“)
- */
-export function getPlotRingMax(face) {
-  return [face.top, face.top + 1];
-}
-
-/** Wertungen einer Scheibe für die Auswahl im Setup: [{ ringMax, label }]. */
-export function getPlotScorings(face) {
-  const inner = face.id === 'lp' ? 'Mitte' : 'X';
-  return [
-    { ringMax: face.top, label: `1–${face.top} + ${inner}` },
-    { ringMax: face.top + 1, label: `1–${face.top + 1}` }
-  ];
-}
-
-/** Eintrag für Innenzehner/Mitte: „X“ bzw. bei Höchstwert top + 1 die Zahl. */
-export function getInnerToken(face, ringMax = face.top) {
-  return ringMax === face.top + 1 ? String(face.top + 1) : 'X';
-}
-
 /** Zwei Einträge bedeuten auf dieser Scheibe denselben Treffer (X und die Zahl des Innenzehners). */
 export function isSamePlotValue(face, a, b) {
   if (a === b) return true;
@@ -56,16 +22,10 @@ export function isSamePlotValue(face, a, b) {
   return inner.includes(a) && inner.includes(b);
 }
 
-/** Scheibenmaße der Aktivität oder null (Ringwertung mit Präzisions-, Duell- oder Luftpistolenscheibe, passender Höchstwert). */
+/** Scheibenmaße der Aktivität oder null (nur Ringwertung mit maßstabsgetreuer Scheibe). */
 export function getPlotFace(state) {
   if (!state || !isRingMode(state)) return null;
-  const target = getTargetFace(state);
-  const face = target && PLOT_FACES[target.id];
-  return face && getPlotRingMax(face).includes(getRingMax(state)) ? face : null;
-}
-
-export function isPlotFaceId(id) {
-  return Object.prototype.hasOwnProperty.call(PLOT_FACES, id);
+  return getTargetGeometry(state.target);
 }
 
 /** Radius des Rings n (1 … face.top) in mm. */
@@ -74,8 +34,8 @@ export function ringRadius(face, n) {
 }
 
 /** Grenzen von innen nach außen: Innenzehn/Mitte | höchster Ring | … | 1 | daneben. */
-function boundaries(face, ringMax) {
-  const list = [{ r: face.rX, inner: getInnerToken(face, ringMax), outer: String(face.top) }];
+function boundaries(face) {
+  const list = face.rX > 0 ? [{ r: face.rX, inner: face.innerToken, outer: String(face.top) }] : [];
   for (let n = face.top; n >= 1; n--) list.push({ r: ringRadius(face, n), inner: String(n), outer: n === 1 ? '0' : String(n - 1) });
   return list;
 }
@@ -85,13 +45,13 @@ const round1 = (v) => Math.round(v * 10) / 10;
 /**
  * Ringwert eines Treffers. Berührt das Loch die Ringlinie, zählt der höhere Wert:
  * wirksamer Abstand = Abstand der Lochmitte − halber Kaliber-Durchmesser.
- * ringMax: Höchstwert der Aktivität (face.top + 1 → Innenzehner/Mitte als Zahl statt „X“).
+ * Innenzehner/Mitte: face.innerToken („X“ bzw. die Zahl bei Wertung „1–11“).
  * Ergebnis: { token: 'X' | '11' | '10' … '0', distance, effective, borderline: null | { options: [innen, außen], gap } }
  */
-export function scoreShot(face, x, y, caliberMm = DEFAULT_CALIBER_MM, ringMax = face.top) {
+export function scoreShot(face, x, y, caliberMm = DEFAULT_CALIBER_MM) {
   const distance = Math.hypot(x, y);
   const effective = distance - normalizeCaliberMm(caliberMm) / 2;
-  const bounds = boundaries(face, ringMax);
+  const bounds = boundaries(face);
   let token = '0';
   for (const b of bounds) {
     if (effective <= b.r) { token = b.inner; break; }

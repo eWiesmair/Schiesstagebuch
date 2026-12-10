@@ -1,20 +1,30 @@
-// Stammdaten: Wertungsmodi (Ringe/Punkte, IPSC Minor/Major, Fallscheiben, Zielscheiben-Icon).
+// Stammdaten: Wertungsmodi (Ringe/Punkte mit Scheibe, IPSC Minor/Major, Fallscheiben, Zielscheiben-Icon).
 import {
   applyProfileToState, describeProfile, findProfileForState, sanitizeScoringProfile
 } from '../../core/masterdata.js';
-import { DEFAULT_TARGET_FACE, TARGET_FACES } from '../../core/constants.js';
+import { describeTarget, getInnerLabel } from '../../core/targets.js';
 import { store } from '../../store.js';
 import { openConfirm, showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
 import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, createMasterRow, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
+import { renderTargetPreview } from '../targetSvg.js';
 
 let profileFormMode = 'rings';   // 'rings' | 'ipsc-minor' | 'ipsc-major' | 'plates'
 // Zielscheiben-Icon, das zur Wertung gehört (beim Wechsel der Wertung mitgewählt)
 const modeTarget = (mode) => (mode === 'plates' ? 'plate' : (mode === 'rings' ? 'target' : 'ipsc'));
 let profileFormTarget = 'target';
-let profileFormFace = DEFAULT_TARGET_FACE; // Art der Zielscheibe (nur bei "Zielscheibe")
+let profileFormTargetId = ''; // Scheibe aus den Stammdaten (nur Ringwertung)
+
+// Auswahl der Scheiben (Stammdaten → Scheiben) mit Bild und Wertung
+function renderProfileTargetSelect() {
+  const select = byId('profileFormTarget');
+  if (!store.targets.some(t => t.id === profileFormTargetId)) profileFormTargetId = store.targets[0] ? store.targets[0].id : '';
+  select.innerHTML = '';
+  store.targets.forEach(t => select.add(new Option(t.name, t.id)));
+  select.value = profileFormTargetId;
+}
 
 function renderProfileFormButtons() {
   document.querySelectorAll('.profile-mode-btn').forEach(btn => {
@@ -23,13 +33,15 @@ function renderProfileFormButtons() {
   document.querySelectorAll('.profile-target-btn').forEach(btn => {
     btn.className = `profile-target-btn ${CHOICE_BASE} ${btn.dataset.targetType === profileFormTarget ? CHOICE_ON : CHOICE_OFF}`;
   });
-  document.querySelectorAll('.profile-face-btn').forEach(btn => {
-    btn.className = `profile-face-btn ${CHOICE_BASE} ${btn.dataset.targetFace === profileFormFace ? CHOICE_ON : CHOICE_OFF}`;
-  });
-  byId('profileFormFaceWrap').classList.toggle('hidden', profileFormTarget !== 'target');
-  const face = TARGET_FACES[profileFormFace];
-  byId('profileFormFaceHint').textContent = profileFormMode === 'rings'
-    ? `Höchstwert ${face.ringMax}, X = ${face.xLabel} (zählt wie der Höchstwert) – wird beim Wählen des Modus übernommen.`
+  const rings = profileFormMode === 'rings';
+  byId('profileFormTargetWrap').classList.toggle('hidden', !rings);
+  const target = store.targets.find(t => t.id === profileFormTargetId);
+  byId('profileFormTargetPreview').innerHTML = rings && target ? renderTargetPreview(target) : '';
+  const label = getInnerLabel(target);
+  const inner = target && target.innerScoring === 'x' && (!target.scaled || target.innerDiameter > 0)
+    ? `, ${label.short === label.long ? label.long : `${label.short} = ${label.long}`} zählt wie der Höchstwert` : '';
+  byId('profileFormTargetHint').textContent = rings && target
+    ? `${describeTarget(target)} – Höchstwert ${target.ringMax}${inner}. Scheiben unter Stammdaten → Scheiben.`
     : '';
   byId('profileFormShowXWrap').classList.toggle('hidden', profileFormMode !== 'rings');
 }
@@ -41,7 +53,7 @@ export function renderProfileList() {
   const current = findProfileForState(store.scoringProfiles, store.state);
   store.scoringProfiles.forEach(p => wrap.appendChild(createMasterRow({
     title: p.name + (current && current.id === p.id ? '  ✓' : ''),
-    subtitle: describeProfile(p),
+    subtitle: describeProfile(p, store.targets),
     onEdit: () => openProfileForm(p.id),
     onRemove: store.scoringProfiles.length > 1 ? () => confirmRemoveProfile(p.id) : null
   })));
@@ -52,7 +64,8 @@ export function openProfileForm(id = null) {
   store.profileEditId = p ? p.id : null;
   profileFormMode = p ? (p.mode === 'ipsc' ? `ipsc-${p.ipscFactor}` : p.mode) : 'rings';
   profileFormTarget = p ? p.targetType : 'target';
-  profileFormFace = (p && p.targetFace) || DEFAULT_TARGET_FACE;
+  profileFormTargetId = (p && p.targetId) || '';
+  renderProfileTargetSelect();
   byId('profileFormTitle').textContent = p ? 'Wertungsmodus bearbeiten' : 'Neuer Wertungsmodus';
   byId('profileFormName').value = p ? p.name : '';
   byId('profileFormSort').checked = p ? p.sortRoundHitsDesc : true;
@@ -78,7 +91,7 @@ export async function saveProfileForm() {
     mode: isIpsc ? 'ipsc' : profileFormMode,
     ipscFactor: profileFormMode === 'ipsc-major' ? 'major' : 'minor',
     targetType: profileFormTarget,
-    targetFace: profileFormFace,
+    targetId: profileFormTargetId,
     sortRoundHitsDesc: byId('profileFormSort').checked,
     showXCount: profileFormMode === 'rings' && byId('profileFormShowX').checked
   });
@@ -91,7 +104,7 @@ export async function saveProfileForm() {
     ? store.scoringProfiles.map(p => (p.id === rec.id ? rec : p))
     : [...store.scoringProfiles, rec];
   if (usedNow) {
-    applyProfileToState(store.state, rec);
+    applyProfileToState(store.state, rec, store.targets);
     markDirty();
   }
   closeProfileForm();
@@ -131,8 +144,8 @@ export function bindProfileEvents() {
     profileFormTarget = btn.dataset.targetType;
     renderProfileFormButtons();
   }));
-  document.querySelectorAll('.profile-face-btn').forEach(btn => btn.addEventListener('click', () => {
-    profileFormFace = btn.dataset.targetFace;
+  byId('profileFormTarget').addEventListener('change', (e) => {
+    profileFormTargetId = e.target.value;
     renderProfileFormButtons();
-  }));
+  });
 }

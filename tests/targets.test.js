@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  defaultTargets, describeTarget, describeTargetScoring, getTargetGeometry, sanitizeTarget, sanitizeTargetList,
-  TARGET_TEMPLATES, targetCodeFromName
+  defaultTargets, describeTarget, describeTargetScoring, findTargetForLink, getInnerLabel, getTargetGeometry, iconFaceForTarget,
+  legacyProfileTargetId, legacySessionTarget, sanitizeTarget, sanitizeTargetList, TARGET_TEMPLATES, targetCodeFromName
 } from '../src/js/core/targets.js';
 import { getPlotFace, ringRadius, scoreShot } from '../src/js/core/shotPlot.js';
 import { createNewEditorState } from '../src/js/core/model.js';
@@ -54,5 +54,39 @@ describe('Scheiben (Stammdaten)', () => {
     const list = sanitizeTargetList([{ id: 'a', name: 'A' }, { id: 'a', name: 'B' }, { id: 'c', name: 'a' }, null]);
     expect(list.map(t => t.name)).toEqual(['A', 'B']);
     expect(list[1].id).not.toBe('a');
+  });
+});
+
+describe('Scheiben in Wertungsmodus, Aktivität und Foto-Link', () => {
+  it('Eintrag der Innenzone: X bzw. eigene Zahl', () => {
+    expect(getTargetGeometry(byId('tg_precision_x')).innerToken).toBe('X');
+    expect(getTargetGeometry(byId('tg_precision_11')).innerToken).toBe('11');
+    expect(getTargetGeometry(byId('tg_lp_12'))).toMatchObject({ innerToken: '12', ringMax: 12 });
+  });
+  it('Bezeichnung und Symbol', () => {
+    expect(getInnerLabel(byId('tg_lp_mitte'))).toEqual({ long: 'Mitte', short: 'Mitte' });
+    expect(getInnerLabel(byId('tg_duel_x'))).toEqual({ long: 'Innenzehner', short: 'X' });
+    expect(getInnerLabel(null)).toEqual({ long: 'Innenzehner', short: 'X' });
+    expect(iconFaceForTarget(byId('tg_duel_11'))).toBe('duel');
+    expect(iconFaceForTarget(byId('tg_lp_12'))).toBe('lp');
+    expect(iconFaceForTarget(byId('tg_precision_x'))).toBe('precision');
+    expect(iconFaceForTarget(byId('tg_rings_10'))).toBe('precision');
+  });
+  it('alte Daten: Art + Höchstwert → Vorlage, Sonderwerte → Standard der Art', () => {
+    expect(legacyProfileTargetId('target', 'duel')).toBe('tg_duel_x');
+    expect(legacyProfileTargetId('wild', 'duel')).toBe('tg_rings_10');
+    expect(legacySessionTarget('target', 'precision', 11).id).toBe('tg_precision_11');
+    expect(legacySessionTarget('target', 'lp', 10).id).toBe('tg_lp_mitte');
+    expect(legacySessionTarget('wild', '', 10).id).toBe('tg_rings_10');
+    expect(legacySessionTarget('wild', '', 5)).toMatchObject({ id: 'tg_rings_5', scaled: false, ringMax: 5 });
+  });
+  it('Scheibe zum Link: Kürzel, Höchstwert, bevorzugt die der Aktivität bzw. „als X“', () => {
+    const list = defaultTargets();
+    expect(findTargetForLink(list, 'praezision').id).toBe('tg_precision_x');
+    expect(findTargetForLink(list, 'praezision', 11).id).toBe('tg_precision_11');
+    expect(findTargetForLink(list, 'lp', null, 'tg_lp_12').id).toBe('tg_lp_12');
+    expect(findTargetForLink(list, 'lp', 13)).toBeNull();
+    expect(findTargetForLink(list, 'ringe')).toBeNull(); // ohne Maße nie
+    expect(findTargetForLink(list, 'gibtsnicht')).toBeNull();
   });
 });

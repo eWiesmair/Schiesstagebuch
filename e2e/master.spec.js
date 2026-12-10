@@ -156,26 +156,40 @@ test('Stammdaten: Bereiche sind zugeklappt und lassen sich auf- und zuklappen', 
   await visible(page, 'masterRangesBody');
 });
 
-test('Stammdaten: Wertungsmodus Luftpistole setzt Höchstwert 11 und Scheibe', async ({ page }) => {
+test('Stammdaten: Wertungsmodus wählt eine Scheibe, Setup zeigt sie (ohne Höchstwert-Eingabe)', async ({ page }) => {
   await openMaster(page);
   await page.click('#btnNewProfile');
-  await page.fill('#profileFormName', 'LP 11 + Mitte');
-  await expect(page.locator('#profileFormFaceWrap')).toBeVisible();
-  await page.click('[data-target-face="lp"]');
-  await expect(page.locator('#profileFormFaceHint')).toContainText('Höchstwert 11');
-  await page.click('[data-target-type="wild"]');
-  await expect(page.locator('#profileFormFaceWrap')).toBeHidden();
-  await page.click('[data-target-type="target"]');
+  await page.fill('#profileFormName', 'LP 1–12');
+  await expect(page.locator('#profileFormTargetWrap')).toBeVisible();
+  await expect(page.locator('#profileFormTarget option')).toHaveCount(8); // alle Scheiben aus den Stammdaten
+  await page.selectOption('#profileFormTarget', 'tg_lp_12');
+  await expect(page.locator('#profileFormTargetHint')).toContainText('Höchstwert 12');
+  await expect(page.locator('#profileFormTargetPreview svg')).toHaveCount(1);
+  await page.click('[data-profile-mode="ipsc-minor"]');
+  await expect(page.locator('#profileFormTargetWrap')).toBeHidden();
+  await page.click('[data-profile-mode="rings"]');
   await page.click('#btnProfileFormSave');
-  await expect(page.locator('#profileList')).toContainText('Luftpistole');
+  await expect(page.locator('#profileList')).toContainText('Ringe/Punkte • Zielscheibe • Luftpistole 1–12');
+
+  // Verwendete Scheibe lässt sich nicht löschen
+  await page.click('#masterTargets .master-toggle');
+  await page.click('#targetList button[aria-label="Luftpistole 1–12 löschen"]');
+  await expect(page.locator('#toastInner')).toContainText('„LP 1–12“ verwendet');
+  await expect(page.locator('#confirmModal')).toBeHidden();
 
   await page.click('#btnHeaderHome');
   await page.click('#homeTileEditor');
   await page.click('#tabBtnSetup');
-  const option = page.locator('#selectScoringProfile option', { hasText: 'LP 11 + Mitte' });
+  await expect(page.locator('#inputRingMax')).toHaveCount(0);
+  await expect(page.locator('#sessionTargetName')).toHaveText('Scheibe: Präzision 1–10 + X');
+  const option = page.locator('#selectScoringProfile option', { hasText: 'LP 1–12' });
   await page.selectOption('#selectScoringProfile', await option.getAttribute('value'));
-  await expect(page.locator('#inputRingMax')).toHaveValue('11');
-  await expect(page.locator('#profileInfo')).toContainText('Luftpistole');
+  await expect(page.locator('#sessionTargetName')).toHaveText('Scheibe: Luftpistole 1–12');
+  await expect(page.locator('#sessionTargetHint')).toContainText('Höchstwert 12');
+  await expect(page.locator('#profileInfo')).toContainText('Luftpistole 1–12');
+  await page.click('#tabBtnHits');
+  await expect(page.locator('#uiRoundRow_0')).toBeVisible();
+  await expect(page.locator('#keypadGrid')).toContainText('12');
 });
 
 test('Stammdaten: Scheiben – Vorlagen mit Bild, neue Scheibe aus Vorlage, ohne Maße', async ({ page }) => {

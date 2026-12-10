@@ -1,14 +1,12 @@
-// Setup: Art (Training, Bewerb, DryFire, Weiterbildung, Siegerehrung) mit ihren Feldern, Runden × Schuss und Höchstwert.
-import {
-  MAX_RING_MAX, MIN_RING_MAX, SESSION_TYPE_PICKER_ORDER, SESSION_TYPES
-} from '../core/constants.js';
+// Setup: Art (Training, Bewerb, DryFire, Weiterbildung, Siegerehrung) mit ihren Feldern, Runden × Schuss und Scheibe (aus dem Wertungsmodus).
+import { SESSION_TYPE_PICKER_ORDER, SESSION_TYPES } from '../core/constants.js';
 import { awardResultUnit, COMPETITION_REPORT_MAX, normalizeAwardResult, normalizePlacementNumber } from '../core/competition.js';
 import { createSensorRun, isEmptySensorRun } from '../core/sensor.js';
 import { countHitsOutside, getTargetPlan, normalizeRounds, normalizeShotCount, reshapeIpscRows, resolveFormat } from '../core/model.js';
 import {
-  clampInt, describeFormatLong, getRingMax, getRoundsCount, getSessionType, getShotsPerRound, getTargetFace, isPlates, isRingMode
+  describeFormatLong, getRoundsCount, getSessionType, getShotsPerRound, isPlates, isRingMode
 } from '../core/scoring.js';
-import { getPlotScorings, PLOT_FACES } from '../core/shotPlot.js';
+import { describeTarget, getInnerLabel } from '../core/targets.js';
 import { canDefineFormat, getSessionTypeConfig, normalizeSessionType } from '../core/sessionType.js';
 import { store } from '../store.js';
 import { openConfirm, showToast } from './dialogs.js';
@@ -18,6 +16,7 @@ import { renderSensorUI } from './sensor.js';
 import { renderAllEditorUI } from './editor.js';
 import { renderIpscScoreCard } from './hits.js';
 import { renderCanvas } from './preview.js';
+import { renderTargetPreview } from './targetSvg.js';
 
 
 // Wechsel der Art. DryFire, Weiterbildung und Siegerehrung haben keine Treffer, nur DryFire und Training
@@ -193,37 +192,6 @@ export function applyIpscFormat(changes) {
   }
 }
 
-// Höchster Wert je Schuss in der Ringwertung (z. B. 10, 11 oder 5).
-export function applyRingMax(value) {
-  const st = store.state;
-  const next = clampInt(value, MIN_RING_MAX, MAX_RING_MAX, getRingMax(st));
-  if (next === getRingMax(st)) {
-    renderDisciplineUI();
-    return;
-  }
-  const tooHigh = (t) => /^\d+$/.test(t) && Number(t) > next;
-  const lost = st.rounds.reduce((acc, row) => acc + row.filter(tooHigh).length, 0);
-
-  const apply = () => {
-    st.ringMax = next;
-    st.rounds = st.rounds.map(row => row.map(t => (tooHigh(t) ? '' : t)));
-    markDirty();
-    renderAllEditorUI();
-    showToast(`Wertung: 0 bis ${next}`);
-  };
-
-  if (lost > 0) {
-    renderDisciplineUI();
-    openConfirm(
-      'Höchstwert verringern?',
-      `${lost} ${lost === 1 ? 'Treffer ist' : 'Treffer sind'} höher als ${next} und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
-      apply
-    );
-  } else {
-    apply();
-  }
-}
-
 // Eingaben zum Bewerb (Name, Platz, Teilnehmer, Bericht, IPSC: Hit Factor von Hand) bzw. zur Siegerehrung (Gesamtergebnis, Höchstwert)
 export function updateCompetitionField(field, value) {
   const st = store.state;
@@ -257,7 +225,6 @@ export function renderDisciplineUI() {
   const type = getSessionType(st);
   const rounds = getRoundsCount(st);
   const shots = getShotsPerRound(st);
-  const ringMax = getRingMax(st);
   const isIpsc = st.scoringMode === 'ipsc';
   const plates = isPlates(st);
 
@@ -348,17 +315,13 @@ export function renderDisciplineUI() {
   const slots = getTargetPlan(st).reduce((acc, row) => acc + row.slots, 0);
   byId('formatSummary').textContent = `${describeFormatLong(st)} = ${slots} ${isIpsc ? 'Treffer' : (plates ? 'Scheiben' : 'Schuss')}`;
 
-  // Ringe/Punkte: Runden | Schuss/Runde | Höchstwert – IPSC: Papierziele | Treffer/Papier | Stahlziele
-  // Fallscheiben: Runden | Scheiben/Runde (ohne Höchstwert)
+  // Ringe/Punkte: Runden | Schuss/Runde (Höchstwert aus der Scheibe) – IPSC: Papierziele | Treffer/Papier | Stahlziele
+  // Fallscheiben: Runden | Scheiben/Runde
   byId('formatGrid').classList.toggle('hidden', isIpsc);
-  byId('formatGrid').classList.toggle('grid-cols-3', !plates);
-  byId('formatGrid').classList.toggle('grid-cols-2', plates);
-  byId('ringMaxWrap').classList.toggle('hidden', plates);
   byId('shotsPerRoundLabel').textContent = plates ? 'Scheiben / Runde' : 'Schuss / Runde';
   byId('ipscFormatGrid').classList.toggle('hidden', !isIpsc);
   setInputValue('inputRoundsCount', rounds);
   setInputValue('inputShotsPerRound', shots);
-  setInputValue('inputRingMax', ringMax);
   setInputValue('inputPaperTargets', st.paperTargets);
   setInputValue('inputHitsPerPaper', st.hitsPerPaper);
   setInputValue('inputSteelTargets', st.steelTargets);
@@ -366,49 +329,31 @@ export function renderDisciplineUI() {
     ? 'Papierziele: A / C / D / M, N/A = Treffer nicht gewertet (z. B. nur 1 Treffer gefordert). Stahlziele (Popper, Platten): S = fällt (5 Pkt.), M = Fehler.'
     : plates
       ? 'Je 1–20. Je Fallscheibe ein Feld: S = getroffen (fällt, 1 Treffer), M = Fehler (0).'
-      : 'Je 1–20. Höchstwert = bester Wert je Schuss (z. B. 10 oder 11); 0 = Fehlschuss, X zählt wie der Höchstwert, N/A = Schuss nicht gewertet.';
-  renderPlotScoring();
+      : 'Je 1–20. 0 = Fehlschuss, X zählt wie der Höchstwert, N/A = Schuss nicht gewertet. Höchstwert und Wertung kommen aus der Scheibe.';
+  renderSessionTarget();
 
   // Distanz bei Ringen/Punkten und Fallscheiben – auch ohne Ablauf (nicht bei IPSC)
   byId('distanceWrap').classList.toggle('hidden', isIpsc || !cfg.live);
 }
 
-// Wertung der Scheibe mit Trefferbild (Präzision/Duell: 1–10 + X oder 1–11; Luftpistole: 1–11 + Mitte oder 1–12).
-// Die Kreise bleiben gleich, nur der Wert des Innenzehners bzw. der Mitte ändert sich (= Höchstwert).
-function renderPlotScoring() {
-  const st = store.state;
-  const target = isRingMode(st) ? getTargetFace(st) : null;
-  const face = target && PLOT_FACES[target.id];
-  byId('plotScoringWrap').classList.toggle('hidden', !face);
-  if (!face) return;
-  const ringMax = getRingMax(st);
-  const options = getPlotScorings(face);
-  const wrap = byId('plotScoringButtons');
-  wrap.innerHTML = '';
-  options.forEach(o => {
-    const active = o.ringMax === ringMax;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.dataset.plotScoring = String(o.ringMax);
-    btn.setAttribute('aria-pressed', String(active));
-    btn.className = `px-3 py-2 rounded-xl text-xs font-bold border transition ${active ? 'bg-gold-500 text-slate-950 border-gold-400' : 'bg-tactical-950 text-slate-200 border-white/15 hover:border-gold-400/60'}`;
-    btn.textContent = o.label;
-    btn.addEventListener('click', () => applyRingMax(o.ringMax));
-    wrap.appendChild(btn);
-  });
-  const inner = face.id === 'lp' ? 'Mitte' : 'Innenzehner';
-  byId('plotScoringHint').textContent = options.some(o => o.ringMax === ringMax)
-    ? (ringMax === face.top
-      ? `${target.label}: ${inner} als X, zählt ${face.top}. Trefferbild und Foto-Auswertung möglich.`
-      : `${target.label}: ${inner} zählt ${face.top + 1} (Eintrag „${face.top + 1}“). Trefferbild und Foto-Auswertung möglich.`)
-    : `Höchstwert ${ringMax}: kein Trefferbild – dafür eine der Wertungen oben wählen.`;
+// Scheibe der Aktivität (aus dem Wertungsmodus): Bild, Wertung, Höchstwert – nur Anzeige, geändert wird über
+// Stammdaten → Wertungsmodi bzw. Scheiben
+function renderSessionTarget() {
+  const target = isRingMode(store.state) ? store.state.target : null;
+  byId('sessionTargetInfo').classList.toggle('hidden', !target);
+  if (!target) return;
+  byId('sessionTargetPreview').innerHTML = renderTargetPreview(target);
+  byId('sessionTargetName').textContent = `Scheibe: ${target.name}`;
+  const inner = target.innerScoring === 'x' && target.scaled && target.innerDiameter > 0
+    ? ` · ${getInnerLabel(target).short} zählt ${target.ringMax}` : '';
+  byId('sessionTargetHint').textContent = `${describeTarget(target)} · Höchstwert ${target.ringMax}${inner}`;
 }
 
 // Für "Neue Aktivität" und "Als Vorlage": Einstellungen übernehmen, Treffer leeren
 export function pickDiscipline(source) {
   const keys = [
     'sessionType', 'competitionName', 'weaponId', 'weaponName', 'weaponCaliber', 'weaponIcon', 'ammoId', 'ammo',
-    'scoringProfileId', 'scoringMode', 'ipscFactor', 'targetType', 'targetFace', 'sortRoundHitsDesc', 'showXCount',
+    'scoringProfileId', 'scoringMode', 'ipscFactor', 'targetType', 'targetFace', 'target', 'sortRoundHitsDesc', 'showXCount',
     'distance', 'withFormat', 'sensor', 'roundsCount', 'shotsPerRound', 'ringMax', 'paperTargets', 'hitsPerPaper', 'steelTargets', 'rangeId', 'location'
   ];
   const picked = Object.fromEntries(keys.map(k => [k, source[k]]));
