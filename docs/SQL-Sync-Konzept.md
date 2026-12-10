@@ -88,7 +88,7 @@ abgeglichen; ist er es nicht, sammelt die App die Änderungen und schickt sie be
 
 ### 4.2 Lokale Vorarbeiten (Stufe 1 – umgesetzt)
 
-**Änderungsprotokoll (`core/journal.js`, Meta-Schlüssel `syncJournal`)** – statt `updatedAt` in jedem
+**Änderungsprotokoll (`core/journal.js`; seit Datenbank-Version 2: Kopf im Meta-Schlüssel `syncJournalHead`, eine Zeile je Datensatz im Store `journal`, vorher Meta-Schlüssel `syncJournal`)** – statt `updatedAt` in jedem
 Stammdatensatz und einer eigenen Outbox:
 
 ```

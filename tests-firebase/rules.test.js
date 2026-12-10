@@ -1,7 +1,7 @@
 // Sicherheitsregeln (src/js/core/cloudRules.js) gegen den Firestore-Emulator.
 // Start: npm run test:firebase (startet den Emulator und führt diese Tests aus).
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, getDoc, serverTimestamp, setDoc, Timestamp } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, where } from 'firebase/firestore';
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 import { buildRules } from '../src/js/core/cloudRules.js';
 
@@ -60,6 +60,15 @@ describe('Zugriff nur für den eigenen Benutzer', () => {
     await assertFails(setDoc(recordRef(db('fremd'), 'session:s1', 'fremd'), record()));
     await assertFails(getDoc(keyringRef(db('fremd'), 'fremd')));
     await assertFails(setDoc(keyringRef(db('fremd'), 'fremd'), keyring()));
+  });
+
+  it('Abfrage „nur Änderungen seit …“ (serverTime): Besitzer ja, andere nicht', async () => {
+    await seed(record());
+    const since = (fs) => query(collection(fs, 'users', OWNER, 'records'), where('serverTime', '>', Timestamp.fromMillis(Date.now() - 600000)));
+    const snap = await assertSucceeds(getDocs(since(db())));
+    if (snap.size !== 1) throw new Error(`erwartet 1 Dokument, gelesen ${snap.size}`);
+    await assertFails(getDocs(since(db('fremd'))));
+    await assertFails(getDocs(since(db(null))));
   });
 
   it('nicht vorgesehene Pfade sind gesperrt', async () => {

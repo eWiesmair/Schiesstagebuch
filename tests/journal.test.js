@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  applyRemoteEntry, collectSyncRecords, createJournal, hashRecord, hasShooterData, listChangesSince, listPendingChanges, markSynced,
+  applyRemoteEntry, changedJournalRows, collectSyncRecords, createJournal, journalFromRows, journalHead, hashRecord, hasShooterData, listChangesSince, listPendingChanges, markSynced,
   reconcileJournal, sanitizeJournal, stableStringify, SYNC_META_KEYS
 } from '../src/js/core/journal.js';
 
@@ -129,6 +129,52 @@ describe('reconcileJournal', () => {
     reconcileJournal(base, [rec('weapon', 'w1', { id: 'w1', name: 'Glock' })], T0);
     expect(base).toEqual(createJournal('dev1'));
   });
+  describe('mit Ausschnitt (scope)', () => {
+    const all = () => [
+      rec('session', 's1', session('s1', T0), T0),
+      rec('session', 's2', session('s2', T0), T0),
+      rec('weapon', 'w1', { id: 'w1', name: 'Glock' }),
+      rec('ammo', 'a1', { id: 'a1', name: 'S&B' })
+    ];
+    const full = () => reconcileJournal(createJournal('dev1'), all(), T0).journal;
+
+    it('Eintrag gespeichert: nur dieser wird abgeglichen, andere bleiben ohne Grabstein', () => {
+      const { journal, changed } = reconcileJournal(full(),
+        [rec('session', 's1', session('s1', T1, { note: 'neu' }), T1)], T2, { keys: ['session:s1'] });
+      expect(changed).toBe(1);
+      expect(journal.entries['session:s1']).toMatchObject({ u: T1, r: 5 });
+      expect(journal.entries['session:s2'].d).toBeUndefined();
+      expect(journal.entries['weapon:w1'].d).toBeUndefined();
+    });
+
+    it('Eintrag im Ausschnitt fehlt → Grabstein nur für ihn', () => {
+      const { journal, changed } = reconcileJournal(full(), [], T1, { keys: ['session:s2'] });
+      expect(changed).toBe(1);
+      expect(journal.entries['session:s2']).toEqual({ u: T1, h: '', r: 5, d: T1 });
+      expect(journal.entries['session:s1'].d).toBeUndefined();
+    });
+
+    it('Stammdaten-Art: fehlende Datensätze dieser Art werden Grabsteine, andere Arten nicht', () => {
+      const { journal, changed } = reconcileJournal(full(), [], T1, { kinds: ['weapon'] });
+      expect(changed).toBe(1);
+      expect(journal.entries['weapon:w1'].d).toBe(T1);
+      expect(journal.entries['ammo:a1'].d).toBeUndefined();
+      expect(journal.entries['session:s1'].d).toBeUndefined();
+    });
+
+    it('Datensätze außerhalb des Ausschnitts werden ignoriert', () => {
+      const { changed } = reconcileJournal(full(), [rec('ammo', 'a1', { id: 'a1', name: 'Geco' })], T1, { kinds: ['weapon'] });
+      expect(changed).toBe(1); // nur der Grabstein für w1, a1 bleibt unverändert
+    });
+
+    it('Ausschnitt ergibt dasselbe wie der volle Abgleich', () => {
+      const changedS1 = rec('session', 's1', session('s1', T1, { note: 'x' }), T1);
+      const scoped = reconcileJournal(full(), [changedS1], T2, { keys: ['session:s1', 'session:s9'] }).journal;
+      const records = all().map(r => (r.id === 's1' ? changedS1 : r));
+      const complete = reconcileJournal(full(), records, T2).journal;
+      expect(scoped).toEqual(complete);
+    });
+  });
 });
 
 describe('sanitizeJournal / listChangesSince', () => {
@@ -221,5 +267,31 @@ describe('Abgleich-Status (Cloud)', () => {
     expect(sanitizeJournal(JSON.parse(JSON.stringify(j)))).toEqual(j);
     const broken = sanitizeJournal({ ...j, entries: { 'weapon:w1': { u: T0, h: 'x', r: 2, y: 5 } } });
     expect(broken.entries['weapon:w1'].y).toBeUndefined();
+  });
+});
+
+describe('Speicherform: Kopf + Zeilen', () => {
+  const journal = () => reconcileJournal(createJournal('dev1'), [
+    { kind: 'session', id: 's1', updatedAt: T0, record: session('s1', T0) },
+    { kind: 'weapon', id: 'w1', updatedAt: '', record: { id: 'w1', name: 'Glock' } }
+  ], T1).journal;
+
+  it('Zeilen und Kopf ergeben wieder dasselbe Journal', () => {
+    const j = journal();
+    const rows = changedJournalRows(null, j);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveProperty('k');
+    expect(journalFromRows(journalHead(j), rows)).toEqual(j);
+  });
+
+  it('ohne Kopf gibt es kein Journal', () => {
+    expect(journalFromRows(null, [])).toBeNull();
+  });
+
+  it('nur geänderte Zeilen werden geschrieben', () => {
+    const before = journal();
+    expect(changedJournalRows(before, before)).toEqual([]);
+    const after = markSynced(before, [{ kind: 'weapon', id: 'w1', rev: 2 }]);
+    expect(changedJournalRows(before, after)).toEqual([{ k: 'weapon:w1', ...after.entries['weapon:w1'] }]);
   });
 });

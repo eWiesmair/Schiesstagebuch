@@ -17,7 +17,8 @@ Alle Daten bleiben lokal im Browser (IndexedDB). Über **Einstellungen → Daten
 sichern und auf ein anderes Gerät übertragen.
 
 **Achtung:** GitHub-Seite und lokale Datei haben **getrennte** Datenbanken (ebenso jeder Browser).
-Details: [docs/Speicherkonzept.md](docs/Speicherkonzept.md). Automatischer Abgleich zwischen Handy und PC:
+Details: [docs/Speicherkonzept.md](docs/Speicherkonzept.md); Performance bei vielen Einträgen:
+[docs/Performance-Konzept.md](docs/Performance-Konzept.md). Automatischer Abgleich zwischen Handy und PC:
 **Cloud-Abgleich** mit eigenem Firebase-Projekt – [Anleitung](docs/Firebase-Einrichtung.md).
 
 ## Dokumentation
@@ -27,6 +28,7 @@ Details: [docs/Speicherkonzept.md](docs/Speicherkonzept.md). Automatischer Abgle
 | [docs/Firebase-Einrichtung.md](docs/Firebase-Einrichtung.md) | Nutzer | Cloud-Abgleich einrichten, im Alltag nutzen, Fehlermeldungen, Notfälle (Passwort vergessen, Gerät verloren) |
 | [docs/Firebase-Sync-Konzept.md](docs/Firebase-Sync-Konzept.md) | Entwicklung | Cloud-Abgleich: Architektur, Verschlüsselung, Datenmodell, Ablauf, Konfliktregeln, Sicherheitsregeln, Tests, offene Punkte |
 | [docs/Speicherkonzept.md](docs/Speicherkonzept.md) | beide | Wo die Daten liegen, Risiken, Schutzebenen (Backup, Papierkorb, Import), Gerätehinweise |
+| [docs/Performance-Konzept.md](docs/Performance-Konzept.md) | Entwicklung | Performance bei vielen Einträgen: Analyse, Entscheidungen, Messungen (`npm run test:perf`) |
 | [docs/SQL-Sync-Konzept.md](docs/SQL-Sync-Konzept.md) | Archiv | verworfener Weg mit eigenem SQL-Server (nur Stufe 1 „Journal, Papierkorb“ umgesetzt) |
 | [HANDOFF.md](HANDOFF.md) | Entwicklung | aktueller Arbeitsstand, offene Punkte, nächster Schritt |
 
@@ -98,7 +100,8 @@ verlässt sie die App.
   wie bei den Schießständen Adresse, Homepage, Telefon, E-Mail, Ansprechperson mit Navigation, dazu Mitglieds-Nr.,
   Mitglied seit, Verband, Lizenz-Nr.) für den Trainingsnachweis (Nachweis) – Formulare einspaltig (eine Zeile je Feld).
   Reihenfolge: Waffen, Munition, Wertungsmodi, Schütze, Vereine, Schießstände.
-- **Analyse** – Kennzahlen, Leistungsverlauf (Leistung %, Gesamt, Ø/Schuss, Hit Factor) mit Trendlinie,
+- **Analyse** – Kennzahlen, Leistungsverlauf (Leistung %, Gesamt, Ø/Schuss, Hit Factor) mit Trendlinie
+  (ab 60 Einträgen als Jahresmittel mit Anzahl je Jahr),
   Einschätzung „besser / gleichbleibend / schlechter“ und Schussbelastung je Waffe
 - **Nachweis** – eigene Kachel auf der Startseite. **Trainingsnachweis** zum Drucken oder als PDF (z. B. für Behörde/Verband): Zeitraum (letzte 12 Monate,
   dieses Jahr, Vorjahr, frei), Arten frei kombinierbar (Checkboxen) und Schießstände, Auswahl der Vereine; Ergebnisse,
@@ -120,9 +123,11 @@ verlässt sie die App.
   Webseite/installierte App). **„Jetzt abgleichen“** lädt Änderungen hoch und holt neuere Stände (neuester gewinnt,
   anderswo Gelöschtes → Papierkorb). **Automatisch** (abschaltbar): beim Öffnen der App, wenn wieder eine Verbindung
   besteht und beim Zurückkehren in die App (höchstens alle 2 min); nach dem Speichern werden die Änderungen nach ~2 s
-  hochgeladen. Offline wird nur lokal gespeichert und später abgeglichen; noch nicht hochgeladene Änderungen stehen
-  unter „Jetzt abgleichen“. Noch offen: Gerät per Link/QR verbinden, Sync-Passwort ändern, Cloud-Daten löschen,
-  Status-Symbol im App-Kopf ([Anleitung](docs/Firebase-Einrichtung.md), [Technik](docs/Firebase-Sync-Konzept.md))
+  hochgeladen; automatisch gelesen werden nur die seit dem letzten Abgleich geänderten Datensätze („Jetzt abgleichen“
+  und spätestens alle 7 Tage: alle). Offline wird nur lokal gespeichert und später abgeglichen; noch nicht hochgeladene
+  Änderungen stehen unter „Jetzt abgleichen“. Noch offen: Gerät per Link/QR verbinden, Sync-Passwort ändern,
+  Cloud-Daten löschen, Status-Symbol im App-Kopf ([Anleitung](docs/Firebase-Einrichtung.md),
+  [Technik](docs/Firebase-Sync-Konzept.md))
 - **Datenbanken** – Einstellungen → „Datenbanken“: **Lokal** (kompakte Übersicht: Tagebuch – Einträge, Schüsse, Behördenkontakte – und alle Stammdaten in der
   Reihenfolge der Stammdaten-Ansicht; letztes Backup, letzter Abgleich nur bei eingerichteter Cloud, Speicherort, Schutz) und **Cloud** („Cloud-Stand prüfen“: je Datenart Anzahl lokal/Cloud und was
   hoch- bzw. heruntergeladen würde)
@@ -155,6 +160,7 @@ npm run build      # src/ + public/ -> dist/ (Schiesstagebuch.html als Single-Fi
 npm test           # Unit-Tests (Vitest)
 npm run lint       # ESLint
 npm run test:e2e   # baut dist/ und startet die Oberflächentests (Playwright)
+npm run test:perf  # baut dist/ und misst Start, Tagebuch, Suche, Analyse, Speichern mit 5000 Einträgen (CPU 4× gedrosselt)
 npm run test:firebase  # baut dist/, startet Firebase-Emulatoren (Auth, Firestore) und testet Regeln + Oberfläche des Cloud-Abgleichs
 npm run icons      # nur nach Änderung an public/icons/icon.svg: erzeugt die PNG-App-Icons neu (committen)
 ```
@@ -230,6 +236,7 @@ tests/                Unit-Tests (Vitest, nur core/)
 e2e/                  Oberflächentests (Playwright)
 tests-firebase/       Sicherheitsregeln gegen den Firestore-Emulator
 e2e-firebase/         Oberflächentests des Cloud-Abgleichs gegen die Emulatoren
+e2e-perf/             Laufzeit-Test mit 5000 Einträgen (npm run test:perf, Grenzwerte LIMIT_MS)
 firebase.json, firebase/  Emulator-Einstellungen und Startregeln (alles gesperrt, wie ein neues Projekt)
 docs/                 Anleitungen und Konzepte (siehe „Dokumentation“)
 ```

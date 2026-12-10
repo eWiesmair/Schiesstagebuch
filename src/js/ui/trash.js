@@ -1,20 +1,20 @@
 // Papierkorb: gelöschte Einträge 30 Tage aufbewahren, wiederherstellen oder endgültig löschen.
-import { dbGetMeta, dbMoveSessionsToTrash, dbRestoreFromTrash, dbSetMeta } from '../core/db.js';
+import { dbGetTrash, dbMoveSessionsToTrash, dbRestoreFromTrash, dbSetTrash } from '../core/db.js';
 import { summarizeEntry } from '../core/entry.js';
 import { formatShortDate } from '../core/format.js';
 import { cloneSessionToEditor } from '../core/model.js';
-import { addToTrash, daysUntilPurge, pruneTrash, restoreTrashedSession, TRASH_DAYS, TRASH_META_KEY } from '../core/trash.js';
+import { addToTrash, daysUntilPurge, pruneTrash, restoreTrashedSession, TRASH_DAYS } from '../core/trash.js';
 import { store } from '../store.js';
 import { setSectionSummary } from './collapsible.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
-import { refreshSessionsFromDb } from './sessions.js';
+import { prepareSessionForStore, removeStoreSessions, upsertStoreSessions } from './sessions.js';
 
 // Beim Start: Papierkorb laden, Abgelaufenes und wieder Vorhandenes entfernen
 export async function loadTrash() {
-  const raw = await dbGetMeta(TRASH_META_KEY, []);
+  const raw = await dbGetTrash();
   const trash = pruneTrash(raw, store.sessions.map(s => s.id));
-  if (!Array.isArray(raw) || trash.length !== raw.length) await dbSetMeta(TRASH_META_KEY, trash);
+  if (trash.length !== raw.length) await dbSetTrash(trash);
   store.trash = trash;
 }
 
@@ -26,7 +26,7 @@ export async function moveSessionsToTrash(ids) {
   const trash = addToTrash(store.trash, sessions);
   await dbMoveSessionsToTrash(sessions.map(s => s.id), trash);
   store.trash = trash;
-  await refreshSessionsFromDb();
+  removeStoreSessions(sessions.map(s => s.id));
   return true;
 }
 
@@ -42,9 +42,9 @@ async function restoreItem(item) {
   }
   try {
     const trash = store.trash.filter(t => t.id !== item.id);
-    await dbRestoreFromTrash(session, trash);
+    await dbRestoreFromTrash(prepareSessionForStore(session), trash);
     store.trash = trash;
-    await refreshSessionsFromDb();
+    upsertStoreSessions([session]);
     showToast('Eintrag wiederhergestellt');
   } catch (err) {
     console.error('Wiederherstellen fehlgeschlagen:', err);
@@ -54,7 +54,7 @@ async function restoreItem(item) {
 
 async function saveTrash(trash, message) {
   try {
-    await dbSetMeta(TRASH_META_KEY, trash);
+    await dbSetTrash(trash);
     store.trash = trash;
     renderTrashSection();
     showToast(message);

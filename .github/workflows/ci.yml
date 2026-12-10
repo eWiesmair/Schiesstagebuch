@@ -31,6 +31,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Webseite bauen (dist/) und Oberflächentests (Playwright)
         run: npm run test:e2e
+      - name: Laufzeit-Test (5000 Einträge, CPU gedrosselt)
+        run: npx playwright test --config playwright.perf.config.js
       - name: Java für die Firebase-Emulatoren
         uses: actions/setup-java@v4
         with:

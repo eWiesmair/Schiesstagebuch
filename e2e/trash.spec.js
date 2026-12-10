@@ -7,14 +7,21 @@ async function openBackupSection(page, id) {
   await visible(page, `${id}Body`);
 }
 
-// Änderungsprotokoll (Journal) aus IndexedDB lesen
+// Änderungsprotokoll (Journal) aus IndexedDB lesen: Kopf (meta) + eine Zeile je Datensatz (Store „journal“)
 const readJournal = (page) => page.evaluate(() => new Promise((resolve, reject) => {
   const req = indexedDB.open('SchiessTagebuchDB');
   req.onerror = () => reject(req.error);
   req.onsuccess = () => {
-    const get = req.result.transaction('meta').objectStore('meta').get('syncJournal');
-    get.onsuccess = () => { req.result.close(); resolve(get.result ? get.result.value : null); };
-    get.onerror = () => reject(get.error);
+    const tx = req.result.transaction(['meta', 'journal']);
+    const head = tx.objectStore('meta').get('syncJournalHead');
+    const rows = tx.objectStore('journal').getAll();
+    tx.oncomplete = () => {
+      req.result.close();
+      if (!head.result) { resolve(null); return; }
+      const entries = Object.fromEntries(rows.result.map(({ k, ...e }) => [k, e]));
+      resolve({ ...head.result.value, entries });
+    };
+    tx.onerror = () => reject(tx.error);
   };
 }));
 
@@ -117,4 +124,60 @@ test('Änderungsprotokoll: Waffe anlegen, umbenennen und löschen', async ({ pag
   await page.click('#weaponList button[aria-label="Journalwaffe 2 löschen"]');
   await page.click('#btnConfirmOk');
   await expect.poll(async () => (await weaponEntry()).d).toEqual(expect.any(String));
+});
+
+test('Datenbank-Version 1 → 2: Journal und Papierkorb werden in eigene Stores übernommen', async ({ page }) => {
+  const T = '2026-12-01T10:00:00.000Z';
+  const session = { id: 'm1', date: '2026-12-01', weaponName: 'Pistole', rounds: [['9', '10']], createdAt: T, updatedAt: T };
+  const trashed = { id: 't1', date: '2026-12-02', weaponName: 'Revolver', rounds: [['8']], createdAt: T, updatedAt: T };
+  const deletedAt = new Date().toISOString();
+  // Alte Datenbank (Version 1) anlegen: Journal und Papierkorb als je ein Meta-Wert
+  await page.evaluate(({ session, trashed, deletedAt, T }) => new Promise((resolve, reject) => {
+    const del = indexedDB.deleteDatabase('SchiessTagebuchDB'); // die App gibt ihre Verbindung frei (versionchange)
+    del.onerror = () => reject(del.error);
+    del.onsuccess = () => {
+      const req = indexedDB.open('SchiessTagebuchDB', 1);
+      req.onupgradeneeded = () => {
+        req.result.createObjectStore('sessions', { keyPath: 'id' });
+        req.result.createObjectStore('meta', { keyPath: 'key' });
+      };
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => {
+        const tx = req.result.transaction(['sessions', 'meta'], 'readwrite');
+        tx.objectStore('sessions').put(session);
+        tx.objectStore('meta').put({ key: 'syncJournal', value: {
+          version: 1, deviceId: 'altes-geraet', seq: 7,
+          entries: { 'session:m1': { u: T, h: 'abc', r: 7, y: 7 }, 'weapon:w9': { u: T, h: '', r: 3, d: T, y: 3 } }
+        } });
+        tx.objectStore('meta').put({ key: 'trash', value: [{ id: 't1', deletedAt, session: trashed }] });
+        tx.oncomplete = () => { req.result.close(); resolve(); };
+        tx.onerror = () => reject(tx.error);
+      };
+    };
+  }), { session, trashed, deletedAt, T });
+
+  await page.reload();
+  await visible(page, 'viewHome');
+
+  // Journal: Gerät und Änderungsnummern bleiben, alte Zeilen übernommen
+  await expect.poll(async () => (await readJournal(page)) && (await readJournal(page)).deviceId).toBe('altes-geraet');
+  const journal = await readJournal(page);
+  expect(journal.seq).toBeGreaterThanOrEqual(7);
+  expect(journal.entries['weapon:w9']).toMatchObject({ r: 3, d: T, y: 3 });
+  expect(journal.entries['session:m1']).toBeTruthy();
+
+  // Alte Meta-Werte entfernt, Papierkorb im eigenen Store und in der Oberfläche
+  const legacy = await page.evaluate(() => new Promise((resolve) => {
+    const req = indexedDB.open('SchiessTagebuchDB');
+    req.onsuccess = () => {
+      const tx = req.result.transaction(['meta', 'trash']);
+      const j = tx.objectStore('meta').get('syncJournal');
+      const t = tx.objectStore('meta').get('trash');
+      const rows = tx.objectStore('trash').getAll();
+      tx.oncomplete = () => { req.result.close(); resolve({ journal: j.result, trash: t.result, rows: rows.result.map(r => r.id) }); };
+    };
+  }));
+  expect(legacy).toEqual({ journal: undefined, trash: undefined, rows: ['t1'] });
+  await openBackupSection(page, 'backupCleanup');
+  await expect(page.locator('#trashList')).toContainText('02.12.2026 · Training');
 });

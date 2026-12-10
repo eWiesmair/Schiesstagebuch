@@ -1,52 +1,54 @@
 # HANDOFF
-- **Datum:** 2026-12-10 | **Branch/Tag:** `claude/cool-rubin-48jqmf` (Doku-PR „Anleitungen prüfen, Firebase-Sync dokumentieren“, auf main nach #94) | **Status:** `stabil`
+- **Datum:** 2026-12-10 | **Branch/Tag:** `claude/cool-rubin-48jqmf` (PR #103 „Doku: Anleitungen geprüft, Firebase-Sync dokumentiert“, inkl. main nach #102) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu – Doku überarbeitet (nur Doku + 3 Code-Kommentare, keine Logik):** alle Anleitungen gegen den Code geprüft.
-  - `docs/Firebase-Sync-Konzept.md` neu als technische Doku des Ist-Stands: Module, Verschlüsselung, Firestore- und lokale Meta-Schlüssel, Journal-Zustände (`y`), voller Abgleich Schritt für Schritt, Entscheidungstabelle `compareSyncState`, Push-only, Auto-Auslöser, Erstabgleich, Einspielregeln, Sicherheitsregeln/Regelprüfung, Fehler, Kontingente (voller Abgleich liest alle Dokumente), Tests/Emulatoren, offene Punkte.
-  - `docs/Firebase-Einrichtung.md`: veralteten Stand-Hinweis korrigiert; neu „Im Alltag“, „Abmelden/Projekt entfernen/Gerät wechseln“, Fehlermeldungstabelle (alle Texte aus `cloudSetup.js`/`cloudSync.js`), „Notfälle“ (Sync-Passwort vergessen = manueller Weg, da In-App-Funktion fehlt).
-  - `docs/Speicherkonzept.md` (Ist-Zustand, erledigte Risiken, „Nach dem Speichern“ wie umgesetzt, Cloud), `docs/SQL-Sync-Konzept.md` als Archiv markiert, README: Abschnitt „Dokumentation“, Emulator-Hinweise, Projektstruktur vervollständigt.
-  - Verifiziert: Lint, 371 Unit-Tests; Build 1197 KB.
-- **Neu – Tagebuch seitenweise (#94):** je 50 Karten, Button „Weitere N anzeigen (noch M)“ unter der Liste. Suche/Filter/Sortierung wirken auf alle Einträge (im Speicher), nur die Karten werden seitenweise gebaut. Neue Suche, Filter, Sortierung, „Filter zurücksetzen“ und erneuter Wechsel ins Tagebuch → wieder Seite 1. Zähler: „120 Einträge · 50 angezeigt“ / „70 von 120 Einträgen · 50 angezeigt“.
-- **Neu – Filter „Jahr“ (#94):** Jahre absteigend aus den Einträgen; zählt als aktiver Filter; Filterraster Handy 2×3, Desktop 6 Spalten.
-- **Messung (#94, 4× gedrosselte CPU):** Tagebuch öffnen bei 5000 Einträgen 3,2 s → 0,4 s (2000: 1,4 → 0,2 s); Suche je Tastendruck 140–560 ms → meist 25–70 ms.
-- **Datenbanken → Lokal kompakt (#93):** Karte mit 2-spaltiger Liste „Tagebuch“ (Einträge, Schüsse, Behördenkontakte) + „Stammdaten“; zweite Karte Backup/Abgleich/Speicher.
-- **Einstellungen → „Daten“ (#92):** Überpunkt `#backupData` mit „JSON-Backup & Import“ (`#backupJson`) und „Stammdaten teilen“ (`#backupShare`).
-- **App-Kopf ohne Statuszeile (#91).**
-- **Setup-Reiter (#90), feste Kartenfolge:** Allgemein → Waffe & Munition → Wertung → Ergebnis → MantisX → Notiz/Bewerbsbericht. Art-Auswahl als Auswahlpunkte in 3 Spalten. MantisX nur nach Freischalten (Einstellungen → Funktionen, je Gerät).
-- Verifiziert lokal nach Merge von main: Lint, 371 Unit-Tests, 108 E2E (Desktop + Pixel 7); Screenshot Tagebuch Pixel 7 geprüft.
+- **Neu – Doku (#103, nur Doku + Code-Kommentare):** alle Anleitungen gegen den Code geprüft (Stand inkl. #102). `docs/Firebase-Sync-Konzept.md` = technische Doku des Ist-Stands (Module, Verschlüsselung, Firestore/Stores/Meta, Journal-Zustände, Abgleich Schritt für Schritt inkl. Lesezeiger, Auto-Auslöser, Erstabgleich, Einspielregeln, Sicherheitsregeln, Fehler, Kontingente, Tests/Emulatoren, offene Punkte). `docs/Firebase-Einrichtung.md` = Nutzer-Anleitung inkl. „Im Alltag“, Abmelden/Gerätewechsel, Fehlermeldungstabelle, Notfälle. Speicherkonzept aktualisiert, SQL-Konzept als Archiv, README: Abschnitt „Dokumentation“, Emulator-Hinweise, Struktur.
+- **Neu – Cloud-Lesezeiger (E):** automatischer Abgleich (Start, Vordergrund, Netz zurück, Rückfall nach abgelehntem Hochladen) liest nur Dokumente mit `serverTime >` Lesezeiger − 10 min. Alles gelesen: erster Abgleich eines Geräts, „Jetzt abgleichen“, „Cloud-Stand prüfen“, spätestens alle 7 Tage. Nicht übernommene Cloud-Stände (nicht entschlüsselbar, Namensgleichheit, neuere App-Version) verwerfen den Lesezeiger.
+- **Analyse-Verlauf als Jahresmittel (H, #101):** ab 60 Einträgen ein Punkt je Kalenderjahr mit Anzahl, ohne Klick. Analyse bei 5000: 1,6 s → ~60 ms (4× gedrosselt).
+- **Laufzeit-Test (F, #100):** `npm run test:perf` / CI-Schritt: 5000 Einträge, CPU 4× gedrosselt, Messung in der Seite (Start ~0,5 s, Tagebuch ~70 ms, Suche ~50 ms, Speichern ~200 ms, Analyse ~60 ms).
+- **Filter-Auswahllisten (D, #99):** nur bei neuer `store.sessions`-Liste neu berechnet.
+- **Datenbank-Version 2 (C, #98):** Stores `journal` (Kopf in meta `syncJournalHead`) und `trash`; Migration aus meta beim ersten Start; nur geänderte Zeilen werden geschrieben. Anderer Tab mit neuer Version → Hinweis „neu laden“.
+- **Kennzahlen (B #96, B2 #97):** Analyse/Startseite/Nachweis nutzen gespeicherte `summary` (`SUMMARY_VERSION`); alte Einträge werden beim Laden einmalig aktualisiert und zurückgeschrieben (einmaliger Cloud-Upload).
+- **Journal inkrementell / Speichern ohne Neuladen (A1, A2, #95):** 95 ms → 5 ms je Speichern bei 5000 Einträgen.
+- Tagebuch seitenweise + Jahresfilter (#94). Datenbanken → Lokal kompakt (#93). Einstellungen → „Daten“ (#92).
+- Verifiziert lokal: Lint, 389 Unit-Tests, Build, Firebase-Emulator (14 Regel-Tests + 5 E2E inkl. neuem Lesezeiger-Test). E2E (116) und Laufzeit-Test zuletzt mit #101; dieser PR ändert nur Cloud-Code (in `file://`-E2E abgeschaltet).
 
 ## Relevante Dateien
-- `docs/*.md`, `README.md`: überarbeitet (siehe oben); In-App-Link „Anleitung“ zeigt auf `docs/Firebase-Einrichtung.md` (Dateiname beibehalten).
-- `src/js/ui/logbook.js`: `LOGBOOK_PAGE_SIZE` (50), `resetLogbookPaging`, `showMoreLogbookEntries`, `FILTER_IDS` (exportiert, inkl. `filterYear`), `fillSelect`; `renderLogbookView` berechnet `summarizeEntry` nur für angezeigte Karten bzw. Gleichstand am selben Tag (lazy `title`-Getter), `getSessionSummary` je Eintrag einmal (Map); Karten per `DocumentFragment`.
-- `src/views/logbook.html`: `#filterYear`, `#btnLogbookMore` (außerhalb von `#logbookList`, Tests zählen `#logbookList > *`).
-- `src/js/store.js`: `logbookLimit`. `src/js/ui/events.js`: Filter-Listener setzen Seite zurück, Reset über `FILTER_IDS`. `src/js/ui/editor.js` `switchView('logbook')` → `resetLogbookPaging()`.
-- `e2e/logbook.spec.js` (neu): 120 Einträge per IndexedDB, Seiten, Suche, Jahresfilter, Reset, Wiedereintritt. README (Tagebuch).
-- `src/views/backup.html`, `src/js/ui/backup.js`: Zähler Lokal (#93), Abschnitt „Daten“ (#92), `#toggleMantis`.
-- `src/views/editor.html`, `src/js/ui/discipline.js`, `src/js/core/constants.js` (`SESSION_TYPE_PICKER_ORDER`), `src/js/ui/sensor.js`: Setup (#90).
+- `docs/Firebase-Einrichtung.md` (Nutzer, In-App-Link „Anleitung“ – Dateiname beibehalten), `docs/Firebase-Sync-Konzept.md` (Technik) – bei Sync-Änderungen mitpflegen.
+- `docs/Performance-Konzept.md`: Plan/Stand Performance – A1, A2, B, B2, C, D, E, F, H ✅; G Leitlinie; Regeln.
+- `src/js/core/cloudSync.js`: neu `planCloudRead(last, { full, now })`, `nextReadCursor(previous, { remoteList, since, clean, at })`, `CLOUD_READ_OVERLAP_MS` (10 min), `CLOUD_FULL_READ_MS` (7 Tage); `compareSyncState(journal, remote, { partial })`.
+- `src/js/cloud/firebase.js`: `listRecordsSince(uid, sinceIso)` (`where('serverTime', '>', …)`), `listRecords` liefert `serverTime` mit (`toRecord`).
+- `src/js/ui/cloudSync.js`: `loadComparison(ctx, { full })`; `executeSync` speichert `cursor`/`fullAt` in meta `cloudSync`; automatisch `full: false`, manuell `full: true`.
+- Tests: `tests/cloudSync.test.js` (Lesezeiger, Teilvergleich), `tests-firebase/rules.test.js` (Abfrage serverTime), `e2e-firebase/cloud.spec.js` (prüft `:runQuery`-Anfragen mit/ohne `serverTime`-Filter).
+- `src/js/core/session.js`: `SUMMARY_VERSION`, `buildSummary`, `getSessionSummary`. `src/js/core/trend.js`: `aggregateYearly`.
+- `src/js/core/db.js`: Stores/Migration, `dbUpdateJournal(nowIso, scope)`, `dbGetJournal`, `dbGetTrash`, `dbSetTrash`. `core/journal.js`: `reconcileJournal(…, scope)`, `journalFromRows`, `changedJournalRows`.
+- `src/js/ui/sessions.js`: `prepareSessionForStore`, `upsertStoreSessions`, `removeStoreSessions`. `ui/logbook.js`: `populateFilterDropdowns`, `fillSelect`.
+- `e2e-perf/perf.spec.js` (`LIMIT_MS`), `playwright.perf.config.js`, `.github/workflows/ci.yml`.
 
 ## Entscheidungen & verworfene Ansätze
-- Doku-Aufteilung: Nutzer-Anleitung `Firebase-Einrichtung.md`, Technik `Firebase-Sync-Konzept.md` (Dateinamen wegen Links in App/README beibehalten).
-- Laden aus IndexedDB bleibt vollständig (`dbGetAllSessions`): Startseite, Analyse, Nachweis brauchen alle Einträge; Engpass war nur Kartenbau/Kartendaten, nicht das Lesen.
-- Seitenweise mit Button statt Endlos-Scrollen/Virtualisierung (einfach, testbar, kein Scroll-Listener). `switchView` scrollt ohnehin nach oben → Seite 1 beim Wiedereintritt.
-- Jahresfilter statt freiem Datumsbereich (eine Auswahl, am Handy bedienbar).
-- Verworfen: Suche entprellen (nach Seitenumbruch nicht nötig), Kartendaten-Cache über Renders (Einträge werden teils in place aktualisiert → veraltete Karten).
-- Bisherige gelten: feste Setup-Kartenfolge; MantisX-Freigabe je Gerät; Siegerehrungs-Schusszahl zählt nicht in Summen; Tagebuch-Sortierung am selben Tag nach Titel; ein Verlaufseintrag je Ansicht; eigenes Firebase-Projekt je Nutzer, Verschlüsselung Pflicht; E2E braucht `npm run build`; `dist/` nicht committen; je Thema ein PR; Merge-Commit nur bei grüner CI; HANDOFF als letzter PR-Commit.
-- Verworfen (unverändert): „Wächter“-Verlaufseintrag, eigener SQL-Server, gemeinsames Firebase-Projekt, optionale Verschlüsselung, ganze DB als ein Dokument, Google Drive/Tabellen, Home Assistant, Direkt-Sync/CSV-Export, feste Navigationsleiste unten, Setup-Vorschlag B.
+- **Lesezeiger nie über nicht übernommene Cloud-Stände hinaus vorrücken** (sonst würden sie nie mehr gelesen) → bei Problemen Zeiger verwerfen, nächster Abgleich liest alles.
+- Teilvergleich: fehlt ein Datensatz in der gelesenen Liste, heißt das nicht „nicht in der Cloud“; nur gelesene + lokal ausstehende werden verglichen. Eigene Uploads werden einmal zurückgelesen (Firestore liefert die serverTime beim Schreiben nicht) – harmlos, gleicher Stand.
+- Manuell immer alles lesen (Sicherheit, Datenbank-Vergleich braucht vollständige Zahlen); Komplett-Abgleich spätestens alle 7 Tage als Sicherheitsnetz.
+- Einzelfeld-Abfrage auf `serverTime` – kein eigener Firestore-Index, Regeln unverändert (`allow read` gilt auch für Abfragen).
+- **`SUMMARY_VERSION` erhöhen**, sobald sich `computeStatistics`/`buildSummary` ändert. **Neue Stores/Felder → `DB_VERSION` + Migration.** Ältere App-Versionen können DB v2 nicht öffnen.
+- **`store.sessions` nie in place ändern**, sondern neu setzen. **Alle IndexedDB-Schreibzugriffe nur über `core/db.js`** mit `scope`.
+- Verlauf ab 60 Einträgen als Jahresmittel (Nutzer-Entscheidung; Monatsmittel/„letzte N“ verworfen). Laufzeit in der Seite messen, nicht über Playwright-Wartezeiten.
+- Verworfen: Aufzeichnungen je Jahr in eigenen Stores/Dateien; gespeicherte Gesamtanalyse (→ Kennzahlen je Eintrag); Endlos-Scrollen; Datumsbereich statt Jahresfilter.
+- Bisherige gelten: eigenes Firebase-Projekt je Nutzer, Verschlüsselung Pflicht; E2E braucht `npm run build`; `dist/` nicht committen; je Thema ein PR; Merge-Commit nur bei grüner CI; HANDOFF als letzter PR-Commit.
+- Verworfen (unverändert): Suche entprellen, Kartendaten-Cache, eigener SQL-Server, gemeinsames Firebase-Projekt, optionale Verschlüsselung, ganze DB als ein Dokument, Google Drive, Home Assistant, feste Navigationsleiste unten.
 
 ## Offene Punkte & bekannte Bugs
-- `populateFilterDropdowns` läuft bei jedem Tastendruck über alle Einträge (bei 5000 noch ~25–70 ms gedrosselt; ggf. nur bei Datenänderung neu füllen).
-- Analyse/Startseite/Nachweis rechnen weiter über alle Einträge; nicht gemessen.
-- Neues Setup und Tagebuch-Seiten nur in Tests/Screenshots geprüft, nicht auf dem echten Handy; 320-px-Displays kürzen zwei Art-Namen.
-- MantisX-Karte verschwindet nach Abwählen bei ausgeschalteter Freigabe erst beim nächsten Neuzeichnen.
-- Training ohne Notizfeld; Bewerb ohne Ablauf: Grafik-Kasten „NOTIZ“, Ergebnis nicht in der Analyse.
-- Zurück-Taste nicht auf echtem Android (PWA) geprüft; Dialog auf der Startseite + Zurück schließt die App.
-- Siegerehrung: keine Munition wählbar; nicht mit Cup-Runden verknüpft.
-- Auto-Abgleich nur mit Emulator getestet; voller Abgleich liest alle Cloud-Dokumente (manuell 2×; Lesekontingent 50.000/Tag bei großen Datenmengen knapp); kein Status-Symbol im App-Kopf; Abgleich zählt nicht als Backup.
-- Namensgleiche Stammdaten mit verschiedener ID nur gemeldet. Stufe C offen: Geräte-Link/QR, Sync-Passwort ändern, Cloud-Daten löschen, Kontowechsel-Schutz.
+- Performance: Beobachter des Journals (Zähler „ausstehend“) lesen nach jeder Änderung alle Journal-Zeilen; kein Laufzeit-Test für den Cloud-Abgleich mit vielen Datensätzen.
+- Performance-Änderungen, Migration 1 → 2 und Lesezeiger nur in Tests/Emulator geprüft, nicht auf dem echten Handy mit echtem Firebase-Projekt (vorher Backup empfohlen).
+- „Sync-Passwort vergessen“ nur als manueller Weg dokumentiert (Konsole: Sammlung `users` löschen); In-App-Funktion fehlt.
+- Kein Status-Symbol im App-Kopf; Abgleich zählt nicht als Backup; kein Timer „alle 5 min“, kein Wiederholen mit wachsendem Abstand.
+- Namensgleiche Stammdaten mit verschiedener ID nur gemeldet (verwerfen jeweils den Lesezeiger). Stufe C offen: Geräte-Link/QR, Sync-Passwort ändern, Cloud-Daten löschen, Kontowechsel-Schutz.
 - Datensätze > 700.000 Zeichen (verschlüsselt) werden nicht hochgeladen. Papierkorb ohne „Rückgängig“; Schnappschuss vor Import fehlt. MantisX: CSV-Import fehlt.
+- MantisX-Karte verschwindet nach Abwählen bei ausgeschalteter Freigabe erst beim nächsten Neuzeichnen. 320-px-Displays kürzen zwei Art-Namen.
+- Training ohne Notizfeld; Bewerb ohne Ablauf: Grafik-Kasten „NOTIZ“, Ergebnis nicht in der Analyse. Siegerehrung: keine Munition, nicht mit Cup-Runden verknüpft.
+- Zurück-Taste nicht auf echtem Android geprüft; Dialog auf der Startseite + Zurück schließt die App.
 - Unverändert offen: Nachweis lange Namen; Fallscheiben ohne Zeitnahme; `normalizeAwardResult` liest „1.200“ als 1,2; Import-Duplikate bei Munition; 2× „Speichern“ in Android-Chrome; Escape schließt Schießstand-Formular nicht; E2E ohne Offline (Service Worker), Teilen-Menü, IPSC-Tastenfeld.
 
 ## Nächster Schritt
-- Nutzer: Tagebuch (Weitere anzeigen, Jahresfilter) und Setup auf dem Handy prüfen; Anleitung `docs/Firebase-Einrichtung.md` an echtem Projekt gegenlesen.
-- Danach: Status-Symbol im App-Kopf (`ui/cloudSync.js`, `sync.pending`), Lesezeiger über `serverTime` in `listRecords`, Abgleich als Backup werten.
+- Nutzer: vor dem ersten Start der neuen Version JSON-Backup sichern; danach auf dem Handy Speichern/Löschen, Papierkorb und Cloud-Abgleich (zwei Geräte, Änderung auf einem → Öffnen des anderen) prüfen.
+- Performance-Plan A–H abgeschlossen; mögliche Folgeschritte in `docs/Performance-Konzept.md` Abschnitt 4 (Journal-Beobachter nur geänderte Zeilen). Sonst Cloud-Stufe C laut `docs/Firebase-Sync-Konzept.md`.

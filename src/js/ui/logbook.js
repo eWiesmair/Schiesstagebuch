@@ -38,8 +38,14 @@ export function toggleFilterPanel() {
   renderFilterPanel();
 }
 
+// Zuletzt eingetragene Auswahlwerte je Auswahlfeld (gleiche Werte → DOM bleibt unverändert)
+const filledOptions = new Map();
+
 function fillSelect(elId, allLabel, values) {
   const sel = byId(elId);
+  const signature = `${allLabel}\n${values.join('\n')}`;
+  if (filledOptions.get(elId) === signature && sel.options.length === values.length + 1) return;
+  filledOptions.set(elId, signature);
   const prev = sel.value;
   sel.innerHTML = '';
   [['', allLabel], ...values.map(v => [v, v])].forEach(([value, label]) => {
@@ -50,7 +56,15 @@ function fillSelect(elId, allLabel, values) {
   sel.value = values.includes(prev) ? prev : '';
 }
 
+// Stand des Tagebuchs, aus dem die Auswahllisten zuletzt gefüllt wurden. store.sessions wird bei jeder Änderung
+// (Laden, Speichern, Löschen, Import, Cloud) als neue Liste gesetzt – gleiche Liste = gleiche Auswahlwerte.
+let filterSource = null;
+
+// Auswahllisten (Jahr, Waffe, Distanz) für Tagebuch und Analyse – nur nach einer Datenänderung neu berechnen,
+// nicht bei jedem Tastendruck in der Suche oder jeder Filteränderung (docs/Performance-Konzept.md, Schritt D).
 export function populateFilterDropdowns() {
+  if (filterSource === store.sessions) return;
+  filterSource = store.sessions;
   // Waffe + Kaliber getrennt (z. B. „CZ Shadow 2 · 9×19“ und „CZ Shadow 2 · .22lr“)
   const weapons = [...new Set(store.sessions.map(getWeaponLabel).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de'));
   const distances = [...new Set(store.sessions.map(s => s.distance).filter(Boolean))].sort((a, b) => {

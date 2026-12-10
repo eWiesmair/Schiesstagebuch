@@ -5,7 +5,7 @@ import { formatShortDate } from '../core/format.js';
 import { applyProfileToState } from '../core/masterdata.js';
 import { cloneSessionToEditor, createId, createNewEditorState, getTodayIso, getWeaponLabel } from '../core/model.js';
 import { linkAllSessions, linkSessionRefs } from '../core/refs.js';
-import { clampFutureTimestamps, toStoredSession } from '../core/session.js';
+import { clampFutureTimestamps, toStoredSession, upgradeSessionSummary } from '../core/session.js';
 import { TRASH_DAYS } from '../core/trash.js';
 import { store } from '../store.js';
 import { renderBackupView } from './backup.js';
@@ -38,18 +38,38 @@ export function buildSessionPayload(forceNewId = false) {
 
 const masterData = () => ({ weapons: store.customWeapons, ammo: store.customAmmo, ranges: store.customRanges });
 
-// Einträge mit den Stammdaten verknüpfen (IDs ergänzen, Namen nachführen) und Änderungen zurückschreiben.
-// Der Bearbeitungsstand (updatedAt) bleibt dabei unverändert – außer er liegt in der Zukunft
-// (z. B. aus einer älteren Importdatei): dann auf "jetzt", sonst gälte der Eintrag nach jedem Backup weiter als ungesichert.
-async function linkSessionsToMasterData() {
+// Neueste zuerst; am selben Tag zuletzt bearbeitete zuerst
+function compareNewestFirst(a, b) {
+  const d = (b.date || '').localeCompare(a.date || '');
+  if (d !== 0) return d;
+  return (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || '');
+}
+
+// Einen Eintrag vor dem Schreiben auf den Stand der Stammdaten bringen (Verknüpfung) und
+// Zeitstempel in der Zukunft kürzen – so muss danach nicht das ganze Tagebuch neu geladen werden.
+export function prepareSessionForStore(session) {
+  linkSessionRefs(session, masterData());
+  clampFutureTimestamps(session);
+  upgradeSessionSummary(session);
+  return session;
+}
+
+// Einträge mit den Stammdaten verknüpfen (IDs ergänzen, Namen nachführen), veraltete Kennzahlen neu berechnen
+// (SUMMARY_VERSION) und Änderungen zurückschreiben. Der Bearbeitungsstand (updatedAt) bleibt dabei unverändert –
+// außer er liegt in der Zukunft (z. B. aus einer älteren Importdatei): dann auf "jetzt", sonst gälte der Eintrag
+// nach jedem Backup weiter als ungesichert. Geänderte Einträge gehen über das Journal einmalig in die Cloud.
+async function normalizeStoredSessions() {
   const nowIso = new Date().toISOString();
   const changed = new Set(linkAllSessions(store.sessions, masterData()));
-  for (const s of store.sessions) if (clampFutureTimestamps(s, nowIso)) changed.add(s);
+  for (const s of store.sessions) {
+    if (clampFutureTimestamps(s, nowIso)) changed.add(s);
+    if (upgradeSessionSummary(s)) changed.add(s);
+  }
   if (!changed.size) return;
   try {
     await dbPutSessions([...changed]);
   } catch (err) {
-    console.warn('Verknüpfung mit den Stammdaten nicht gespeichert:', err);
+    console.warn('Verknüpfung/Kennzahlen der Einträge nicht gespeichert:', err);
   }
 }
 
@@ -61,14 +81,34 @@ export async function applyMasterDataChange() {
   await refreshSessionsFromDb();
 }
 
+// Alle Einträge aus IndexedDB laden und verknüpfen – nur beim Start, nach Stammdaten-Änderungen und nach
+// Import/Cloud-Einspielen. Einzelne Speicher-/Löschvorgänge ändern store.sessions direkt (siehe unten).
 export async function refreshSessionsFromDb() {
   store.sessions = await dbGetAllSessions();
-  await linkSessionsToMasterData();
-  store.sessions.sort((a, b) => {
-    const d = (b.date || '').localeCompare(a.date || '');
-    if (d !== 0) return d;
-    return (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || '');
-  });
+  await normalizeStoredSessions();
+  store.sessions.sort(compareNewestFirst);
+  renderSessionViews();
+}
+
+// Gespeicherte Einträge (bereits in IndexedDB geschrieben) im Speicher ersetzen bzw. ergänzen
+export function upsertStoreSessions(sessions) {
+  const byId = new Map((sessions || []).filter(s => s && s.id).map(s => [s.id, s]));
+  if (!byId.size) return;
+  store.sessions = store.sessions.filter(s => !byId.has(s.id)).concat([...byId.values()]);
+  store.sessions.sort(compareNewestFirst);
+  renderSessionViews();
+}
+
+// Gelöschte Einträge (bereits aus IndexedDB entfernt) aus dem Speicher nehmen
+export function removeStoreSessions(ids) {
+  const gone = new Set(ids || []);
+  if (!gone.size) return;
+  store.sessions = store.sessions.filter(s => !gone.has(s.id));
+  renderSessionViews();
+}
+
+// Ansichten, die vom Tagebuch abhängen, neu zeichnen
+function renderSessionViews() {
   renderDatalists();
   if (store.activeView === 'home') renderHomeView();
   if (store.activeView === 'logbook') renderLogbookView();
@@ -80,7 +120,7 @@ export async function saveCurrentSession(asCopy = false) {
   try {
     // Aus der Eintrag-Ansicht bearbeitet → nach dem Speichern wieder dorthin (schreibgeschützt)
     const returnToEntry = store.activeView === 'editor' && isEditingFromEntry();
-    const payload = buildSessionPayload(asCopy);
+    const payload = prepareSessionForStore(buildSessionPayload(asCopy));
     await dbPutSession(payload);
     store.state.id = payload.id;
     store.state.createdAt = payload.createdAt;
@@ -88,7 +128,7 @@ export async function saveCurrentSession(asCopy = false) {
     store.isDirty = false;
     saveDraftToLocal();
 
-    await refreshSessionsFromDb();
+    upsertStoreSessions([payload]);
     renderSessionStatusUI();
     if (returnToEntry) {
       store.editReturnEntryId = null;

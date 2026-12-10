@@ -13,8 +13,8 @@ Stand: 2026-12-10. Cloud-Abgleich: [Firebase-Einrichtung.md](Firebase-Einrichtun
 | Daten | Speicherort | Lebensdauer |
 |---|---|---|
 | Gespeicherte Einträge (alle Arten) | IndexedDB `SchiessTagebuchDB`, Store `sessions` | bis der Browser die Website-Daten löscht |
-| Stammdaten (Waffen, Munition, Schießstände, Wertungsmodi, Schütze, Vereine), Behördenkontakte | IndexedDB, Store `meta` | wie oben |
-| Änderungsprotokoll (`syncJournal`), Papierkorb (`trash`), Einstellungen, letztes Backup | IndexedDB, Store `meta` | wie oben |
+| Stammdaten (Waffen, Munition, Schießstände, Wertungsmodi, Schütze, Vereine), Behördenkontakte, Einstellungen, letztes Backup | IndexedDB, Store `meta` | wie oben |
+| Papierkorb (30 Tage), Änderungsprotokoll für den Cloud-Abgleich | IndexedDB, Stores `trash` und `journal` (seit Datenbank-Version 2; Kopf des Protokolls in `meta` `syncJournalHead`) | wie oben |
 | Cloud-Einrichtung (`cloudConfig`, `cloudKey`, `cloudSync`, `cloudAutoSync`) | IndexedDB, Store `meta` | wie oben |
 | Aktueller Entwurf (ungespeichert) | `localStorage` | wie oben |
 | Sicherung | manuell: JSON-Datei | so lange die Datei existiert |

@@ -331,6 +331,59 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   await expect(page.locator('#inputCloudAutoSync')).toBeChecked();
 });
 
+test('Automatischer Abgleich liest nur Änderungen seit dem letzten Abgleich, „Jetzt abgleichen“ alles', async ({ page, browser }) => {
+  const email = `lesezeiger-${Date.now()}@example.com`;
+  await createUser(email);
+  await page.goto(APP);
+  await captureAndSave(page, ['9', 'T']);
+  await setUpDevice(page, email, { first: true });
+  await expect(syncResult(page)).toContainText('hochgeladen');
+
+  // Gerät B: erster Abgleich (bestätigt) liest alle Dokumente
+  const context2 = await browser.newContext({ serviceWorkers: 'block' });
+  const page2 = await context2.newPage();
+  const queries = [];
+  page2.on('request', req => { if (req.url().includes(':runQuery')) queries.push(req.postData() || ''); });
+  const filtered = () => queries.filter(q => q.includes('serverTime'));
+  await setUpDevice(page2, email, { first: false });
+  await expect(syncResult(page2)).toContainText('Erster Abgleich dieses Geräts');
+  await page2.click('#btnCloudSync');
+  await page2.click('#btnConfirmOk');
+  await expect(syncResult(page2)).toContainText('heruntergeladen');
+  expect(queries.length).toBeGreaterThan(0);
+  expect(filtered()).toEqual([]);
+
+  // Gerät A: neuer Eintrag, alter Eintrag gelöscht (automatisch hochgeladen)
+  await captureAndSave(page, ['8']);
+  await page.click('#btnHeaderHome');
+  await page.click('#homeTileLogbook');
+  await page.locator('#logbookList > *').last().click();
+  await page.click('#btnEntryDelete');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#logbookList > *')).toHaveCount(1);
+  await page.click('#btnHeaderHome');
+  await page.click('#homeTileBackup');
+  await expect(page.locator('#cloudSyncInfo')).not.toContainText('ausstehend', { timeout: 15000 });
+
+  // Gerät B: Neustart → automatischer Abgleich fragt nur Dokumente mit neuerer serverTime ab
+  queries.length = 0;
+  await page2.reload();
+  await page2.click('#homeTileBackup');
+  await expect(syncResult(page2)).toContainText('1 in den Papierkorb', { timeout: 15000 });
+  expect(filtered().length).toBeGreaterThan(0);
+  expect(queries.length).toBe(filtered().length);
+  await expect(page2.locator('#backupCountSessions')).toHaveText('1');
+
+  // „Jetzt abgleichen“ liest wieder alles
+  queries.length = 0;
+  await openBackupSection(page2, 'backupCloud');
+  await page2.click('#btnCloudSync');
+  await expect(syncResult(page2)).toHaveText('Alles aktuell');
+  expect(queries.length).toBeGreaterThan(0);
+  expect(filtered()).toEqual([]);
+  await context2.close();
+});
+
 test('Abgleich ohne Verbindung: erst wenn das Gerät wieder online ist', async ({ page, context }) => {
   const email = `offline-${Date.now()}@example.com`;
   const uid = await createUser(email);

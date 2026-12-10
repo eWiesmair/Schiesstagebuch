@@ -1,12 +1,13 @@
 // Statistik-Ansicht: Kennzahlen, Leistungsverlauf, Waffen-Tabelle.
 import { escapeHtml, formatGermanDecimal, formatHitFactor, formatShortDate } from '../core/format.js';
-import { cloneSessionToEditor, getWeaponLabel } from '../core/model.js';
-import { computeStatistics } from '../core/stats.js';
+import { getWeaponLabel } from '../core/model.js';
 import { getCompetitionName } from '../core/competition.js';
 import { getSessionType } from '../core/scoring.js';
 import { isShootingSession } from '../core/sessionType.js';
-import { analyzeTrend, linearRegression, TREND_MIN_ENTRIES, TREND_STABLE_POINTS } from '../core/trend.js';
-import { chronological } from '../core/session.js';
+import {
+  aggregateYearly, analyzeTrend, linearRegression, TREND_CHART_YEARLY_FROM, TREND_MIN_ENTRIES, TREND_STABLE_POINTS
+} from '../core/trend.js';
+import { chronological, getSessionSummary, summaryAvgPerShot } from '../core/session.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
 import { populateFilterDropdowns } from './logbook.js';
@@ -43,7 +44,7 @@ export function renderStatsView() {
       if (fType && getSessionType(s) !== fType) return false;
       return true;
     })
-    .map(s => ({ session: s, stats: computeStatistics(cloneSessionToEditor(s)) }))
+    .map(s => ({ session: s, stats: getSessionSummary(s) }))
     .sort((a, b) => chronological(a.session, b.session));
 
   const count = filtered.length;
@@ -85,7 +86,7 @@ export function renderStatsView() {
 
 // Wert eines Eintrags für die gewählte Kennzahl
 function metricValue(item) {
-  if (store.chartMetric === 'avgShot') return item.stats.avgPerShotExact;
+  if (store.chartMetric === 'avgShot') return summaryAvgPerShot(item.stats);
   if (store.chartMetric === 'percent') return item.stats.performancePct;
   if (store.chartMetric === 'hitFactor') return item.stats.hitFactor;
   return item.stats.totalScore;
@@ -148,12 +149,21 @@ export function renderTrendChart(allItems, sameMode) {
   const comparableAcrossModes = store.chartMetric === 'percent' || store.chartMetric === 'hitFactor';
   const mixedFormats = new Set(items.map(it => it.stats.maxTotal)).size > 1;
   byId('chartMixedHint').classList.toggle('hidden', !(store.chartMetric === 'total' && mixedFormats));
-  byId('chartMetricHint').textContent = {
-    percent: 'Leistung % = Ø Wert je Schuss im Verhältnis zum Höchstwert – Punkt anklicken zum Öffnen',
-    total: 'Gesamtergebnis je Eintrag (chronologisch) – Punkt anklicken zum Öffnen',
-    avgShot: 'Ø Wert je Schuss (chronologisch) – Punkt anklicken zum Öffnen',
-    hitFactor: 'IPSC Hit Factor = Punkte nach Strafen ÷ Zeit – nur Einträge mit Zeit'
-  }[store.chartMetric] || '';
+  // Viele Einträge: Jahresmittel statt einzelner Punkte (schnell und lesbar; Klick öffnet dann keinen Eintrag)
+  const yearly = items.length >= TREND_CHART_YEARLY_FROM;
+  byId('chartMetricHint').textContent = yearly
+    ? `Jahresmittel (ab ${TREND_CHART_YEARLY_FROM} Einträgen) – ${{
+      percent: 'Leistung % = Ø Wert je Schuss im Verhältnis zum Höchstwert',
+      total: 'Ø Gesamtergebnis je Jahr',
+      avgShot: 'Ø Wert je Schuss je Jahr',
+      hitFactor: 'Ø IPSC Hit Factor je Jahr (nur Einträge mit Zeit)'
+    }[store.chartMetric] || ''} – in Klammern: Anzahl Einträge`
+    : {
+      percent: 'Leistung % = Ø Wert je Schuss im Verhältnis zum Höchstwert – Punkt anklicken zum Öffnen',
+      total: 'Gesamtergebnis je Eintrag (chronologisch) – Punkt anklicken zum Öffnen',
+      avgShot: 'Ø Wert je Schuss (chronologisch) – Punkt anklicken zum Öffnen',
+      hitFactor: 'IPSC Hit Factor = Punkte nach Strafen ÷ Zeit – nur Einträge mit Zeit'
+    }[store.chartMetric] || '';
 
   if (items.length === 0) {
     container.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">${store.chartMetric === 'hitFactor'
@@ -166,13 +176,18 @@ export function renderTrendChart(allItems, sameMode) {
     return;
   }
 
-  const W = Math.max(640, items.length * 76 + 90);
+  // Punkte des Diagramms: je Eintrag ({ value, item }) bzw. je Jahr ({ value, year, count })
+  const series = yearly
+    ? aggregateYearly(items.map(it => ({ date: it.session.date, value: metricValue(it) })))
+    : items.map(it => ({ value: metricValue(it), item: it }));
+
+  const W = Math.max(640, series.length * 76 + 90);
   const H = 260;
   const padL = 58, padR = 28, padT = 26, padB = 46;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
-  const values = items.map(metricValue);
+  const values = series.map(p => p.value);
   const isPct = store.chartMetric === 'percent';
   const pad1 = store.chartMetric === 'avgShot' || store.chartMetric === 'hitFactor' ? 1 : (isPct ? 5 : 20);
 
@@ -188,12 +203,12 @@ export function renderTrendChart(allItems, sameMode) {
   }
   if (isPct) maxV = Math.min(100, maxV);
 
-  const xAt = (idx) => items.length === 1
+  const xAt = (idx) => series.length === 1
     ? padL + plotW / 2
-    : padL + (idx / (items.length - 1)) * plotW;
+    : padL + (idx / (series.length - 1)) * plotW;
   const yAt = (v) => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
 
-  const pts = items.map((it, idx) => ({ x: xAt(idx), y: yAt(values[idx]), val: values[idx], item: it }));
+  const pts = series.map((p, idx) => ({ ...p, x: xAt(idx), y: yAt(values[idx]), val: values[idx] }));
 
   const gridLines = 4;
   let gridSvg = '';
@@ -223,14 +238,28 @@ export function renderTrendChart(allItems, sameMode) {
     trendSvg = `<line x1="${xAt(0).toFixed(1)}" y1="${y1.toFixed(1)}" x2="${xAt(values.length - 1).toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#38BDF8" stroke-width="2" stroke-dasharray="7 6" opacity="0.85"/>`;
   }
 
+  const yearNode = (p) => {
+    const title = `${p.year}: Ø ${formatMetric(p.val)} aus ${p.count} ${p.count === 1 ? 'Eintrag' : 'Einträgen'}`;
+    const x = p.x.toFixed(1), y = p.y.toFixed(1);
+    return `
+      <g class="chart-year">
+        <title>${escapeHtml(title)}</title>
+        <circle cx="${x}" cy="${y}" r="5" fill="#D8B46E" stroke="#0D0F13" stroke-width="2"/>
+        <text x="${x}" y="${(p.y - 11).toFixed(1)}" text-anchor="middle" fill="#F0CA7A" font-size="11" font-weight="700" font-family="Inter, sans-serif">${escapeHtml(formatMetric(p.val))}</text>
+        <text x="${x}" y="${H - 14}" text-anchor="middle" fill="#94A3B8" font-size="11" font-family="Inter, sans-serif">${p.year} (${p.count})</text>
+      </g>
+    `;
+  };
+
   const nodesSvg = pts.map((p) => {
+    if (!p.item) return yearNode(p);
     const s = p.item.session;
     const valLabel = formatMetric(p.val);
     const dateLabel = formatShortDate(s.date).slice(0, 6);
     const isComp = getSessionType(s) === 'competition';
     const compName = getCompetitionName(s);
     const title = `${formatShortDate(s.date)}${isComp ? ` • Bewerb${compName ? ': ' + compName : ''}` : ''} • ${getWeaponLabel(s)} (${s.distance}): ` +
-      `${p.item.stats.totalScore}/${p.item.stats.maxTotal} • Ø ${formatGermanDecimal(p.item.stats.avgPerShotExact)} • ${formatGermanDecimal(p.item.stats.performancePct)} %`;
+      `${p.item.stats.totalScore}/${p.item.stats.maxTotal} • Ø ${formatGermanDecimal(summaryAvgPerShot(p.item.stats))} • ${formatGermanDecimal(p.item.stats.performancePct)} %`;
     const x = p.x.toFixed(1), y = p.y.toFixed(1);
     const marker = isComp
       ? `<rect x="${(p.x - 5.5).toFixed(1)}" y="${(p.y - 5.5).toFixed(1)}" width="11" height="11" fill="#F0CA7A" stroke="#FFFFFF" stroke-width="1.5" transform="rotate(45 ${x} ${y})"/>`
@@ -262,9 +291,11 @@ export function renderTrendChart(allItems, sameMode) {
     </svg>
   `;
 
-  container.querySelectorAll('.chart-node').forEach(node => {
-    node.addEventListener('click', () => openEntryView(node.dataset.sessionId, 'logbook'));
-  });
+  // Ein Listener für alle Punkte (statt je Punkt einer)
+  container.onclick = (event) => {
+    const node = event.target.closest('.chart-node');
+    if (node) openEntryView(node.dataset.sessionId, 'logbook');
+  };
 }
 
 export function renderWeaponStatsTable() {
@@ -279,7 +310,7 @@ export function renderWeaponStatsTable() {
 
   const byWeapon = new Map();
   sessions.forEach(s => {
-    const st = computeStatistics(cloneSessionToEditor(s));
+    const st = getSessionSummary(s);
     const key = getWeaponLabel(s) || 'Unbenannt'; // Waffe + Kaliber getrennt
     if (!byWeapon.has(key)) {
       byWeapon.set(key, {

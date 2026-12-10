@@ -9,7 +9,6 @@ import { findRangeForState } from './ranges.js';
 import { describeFormat, describeScoring } from './scoring.js';
 import { chronological, getSessionSummary } from './session.js';
 import { getSessionType, getSessionTypeConfig, isCountedSession } from './sessionType.js';
-import { computeStatistics } from './stats.js';
 
 export const RECORD_PERIODS = [
   { id: '12m', label: 'Letzte 12 Monate' },
@@ -189,7 +188,7 @@ export function buildRecordData(sessions, { from, to }, { profiles = [], ranges 
     const ed = cloneSessionToEditor(s);
     const type = getSessionType(ed);
     const cfg = getSessionTypeConfig(ed); // Training/Bewerb ohne Ablauf: shooting = false, live = true
-    const st = computeStatistics(ed);
+    const st = getSessionSummary(s); // gespeicherte Kennzahlen (siehe session.js)
     const range = findRangeForState(ranges, ed);
     const profile = findProfileForState(profiles, ed);
     const scoring = profile ? profile.name : describeScoring(ed);

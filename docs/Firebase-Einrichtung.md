@@ -76,14 +76,14 @@ Später einfacher *(geplant)*: am ersten Gerät **Weiteres Gerät verbinden** �
 
 | Wann | Was passiert |
 |---|---|
-| App öffnen | voller Abgleich (hoch und herunter) |
+| App öffnen | Abgleich (hoch und herunter; aus der Cloud nur das seit dem letzten Abgleich Geänderte) |
 | Nach Speichern/Löschen/Stammdaten-Änderung | nach ca. 2 s werden **nur** die Änderungen hochgeladen |
-| Verbindung wieder da | voller Abgleich |
-| Zur App zurückkehren | voller Abgleich, höchstens alle 2 Minuten |
+| Verbindung wieder da | Abgleich |
+| Zur App zurückkehren | Abgleich, höchstens alle 2 Minuten |
 
 - **Ohne Internet** (am Stand) wird ganz normal lokal gespeichert. Unter „Jetzt abgleichen“ steht dann
   „offline – Abgleich folgt bei Verbindung“ bzw. „N Änderungen ausstehend“.
-- **Jetzt abgleichen** startet jederzeit von Hand einen vollen Abgleich und zeigt das Ergebnis, z. B.
+- **Jetzt abgleichen** startet jederzeit von Hand einen Abgleich, der **alle** Cloud-Daten liest (gründlicher, etwas langsamer), und zeigt das Ergebnis, z. B.
   „3 hochgeladen · 1 heruntergeladen · 1 in den Papierkorb“ oder „Alles aktuell“.
 - Abgeglichen wird nur, solange die App offen ist. Vor dem Wechsel aufs andere Gerät die App kurz online öffnen
   (oder „Jetzt abgleichen“), damit die letzten Änderungen oben sind.
@@ -157,9 +157,10 @@ Später einfacher *(geplant)*: am ersten Gerät **Weiteres Gerät verbinden** �
 ## Häufige Fragen
 - **Was sieht Google?** Nur verschlüsselte Datenblöcke, zufällige IDs und Zeitstempel – keine Trainings, Waffen,
   Namen oder Adressen.
-- **Kostet das etwas?** Nein. Die kostenlosen Tageskontingente reichen für normale Nutzung. Jeder volle Abgleich
-  liest alle Datensätze einmal; bei sehr vielen Datensätzen und häufigem Hin- und Herwechseln kann das Lese-
-  Kontingent (50.000/Tag) knapp werden – dann pausiert der Abgleich bis zum nächsten Tag.
+- **Kostet das etwas?** Nein. Die kostenlosen Tageskontingente (u. a. 50.000 Lese- und 20.000 Schreibvorgänge pro
+  Tag) reichen für normale Nutzung: Der automatische Abgleich liest nur Geändertes; alles gelesen wird bei
+  „Jetzt abgleichen“, „Cloud-Stand prüfen“ und spätestens alle 7 Tage. Wird ein Kontingent doch erreicht, pausiert
+  der Abgleich bis zum nächsten Tag.
 - **Können zwei Personen ein Projekt teilen?** Nein. Die Regeln lassen genau einen Benutzer zu; jede Person richtet
   ihr eigenes Projekt ein. Schießstände, Munition usw. lassen sich über „Stammdaten teilen“ weitergeben.
 - **Geht es auch ohne?** Ja. Ohne Cloud-Abgleich funktioniert die App wie bisher; Sicherung per JSON-Backup.

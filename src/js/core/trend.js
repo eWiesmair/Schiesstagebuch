@@ -78,3 +78,26 @@ export function sparklinePoints(values, w, h) {
   const y = (v) => (span ? h - 2 - ((v - min) / span) * (h - 4) : h / 2);
   return values.map((v, i) => `${(i * step).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
 }
+
+// Ab so vielen Einträgen zeigt das Verlaufsdiagramm der Analyse Jahresmittel statt einzelner Einträge
+// (hält das Diagramm bei vielen Einträgen schnell und lesbar; docs/Performance-Konzept.md, Schritt H)
+export const TREND_CHART_YEARLY_FROM = 60;
+
+/**
+ * Werte je Kalenderjahr mitteln. points = [{ date: 'YYYY-MM-DD', value }] (Reihenfolge egal).
+ * Liefert [{ year: 'YYYY', value (Mittel), count }] chronologisch; Einträge ohne gültiges Datum fallen weg.
+ */
+export function aggregateYearly(points) {
+  const years = new Map();
+  (points || []).forEach(({ date, value }) => {
+    const year = String(date || '').slice(0, 4);
+    if (!/^\d{4}$/.test(year) || !Number.isFinite(value)) return;
+    const y = years.get(year) || { year, sum: 0, count: 0 };
+    y.sum += value;
+    y.count += 1;
+    years.set(year, y);
+  });
+  return [...years.values()]
+    .sort((a, b) => a.year.localeCompare(b.year))
+    .map(({ year, sum, count }) => ({ year, value: sum / count, count }));
+}

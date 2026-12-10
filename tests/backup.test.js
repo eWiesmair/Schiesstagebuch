@@ -4,7 +4,10 @@ import {
 } from '../src/js/core/backup.js';
 import { SESSION_SCHEMA_VERSION } from '../src/js/core/constants.js';
 import { createNewEditorState } from '../src/js/core/model.js';
-import { buildSummary, chronological, getSessionSummary, toStoredSession } from '../src/js/core/session.js';
+import {
+  buildSummary, chronological, getSessionSummary, SUMMARY_VERSION, summaryAvgPerShot, toStoredSession,
+  upgradeSessionSummary
+} from '../src/js/core/session.js';
 import { computeStatistics } from '../src/js/core/stats.js';
 
 function sampleSession(overrides = {}) {
@@ -17,9 +20,14 @@ describe('Gespeichertes Format', () => {
   it('rundet die Kennzahlen auf zwei Stellen', () => {
     const st = createNewEditorState();
     st.rounds[0] = ['10', '9', '9', '', ''];
-    expect(buildSummary(computeStatistics(st))).toEqual({
-      totalScore: 28, maxTotal: 500, totalShots: 3, xCount: 0, avgSeries: 28, avgShot: 9.33, penalties: 0, hitFactor: null
+    const summary = buildSummary(computeStatistics(st));
+    expect(summary).toEqual({
+      v: SUMMARY_VERSION, totalScore: 28, maxTotal: 500, totalShots: 3, xCount: 0, avgSeries: 28, avgShot: 9.33,
+      penalties: 0, hitFactor: null, hitFactorManual: false, hitPoints: 28, activeRoundsCount: 1,
+      performancePct: (28 / 30) * 100
     });
+    expect(summaryAvgPerShot(summary)).toBeCloseTo(28 / 3, 10);
+    expect(summaryAvgPerShot({ ...summary, totalShots: 0 })).toBe(0);
   });
 
   it('enthält ID, Zeitstempel, Schema-Version und Kennzahlen', () => {
@@ -33,6 +41,38 @@ describe('Gespeichertes Format', () => {
   it('berechnet fehlende Kennzahlen bei alten Einträgen nach', () => {
     const { summary, ...old } = sampleSession();
     expect(getSessionSummary(old)).toEqual(summary);
+  });
+
+  it('upgradeSessionSummary: fehlende/alte Kennzahlen neu, aktuelle und neuere bleiben', () => {
+    const fresh = sampleSession();
+    const { summary, ...noSummary } = fresh;
+    expect(upgradeSessionSummary(noSummary)).toBe(true);
+    expect(noSummary.summary).toEqual(summary);
+    const old = { ...fresh, summary: { totalScore: 1 } };
+    expect(upgradeSessionSummary(old)).toBe(true);
+    expect(old.summary).toEqual(summary);
+    expect(upgradeSessionSummary(fresh)).toBe(false);
+    const newer = { ...fresh, summary: { v: SUMMARY_VERSION + 1, totalScore: 1 } };
+    expect(upgradeSessionSummary(newer)).toBe(false);
+    expect(newer.summary.totalScore).toBe(1);
+    expect(upgradeSessionSummary(null)).toBe(false);
+  });
+
+  it('aktuelle gespeicherte Kennzahlen werden direkt verwendet', () => {
+    const s = sampleSession();
+    expect(getSessionSummary(s)).toBe(s.summary);
+  });
+
+  it('veraltete Kennzahlen (ohne/alte Version) werden neu berechnet und je Stand gemerkt', () => {
+    const fresh = sampleSession();
+    const s = { ...fresh, summary: { totalScore: 1, maxTotal: 1, totalShots: 1 } };
+    const first = getSessionSummary(s);
+    expect(first).toEqual(fresh.summary);
+    expect(getSessionSummary(s)).toBe(first); // gemerkt
+    s.rounds = [['10', '10', '', '', ''], ...s.rounds.slice(1)];
+    expect(getSessionSummary(s)).toBe(first); // gleicher Stand (updatedAt) → gemerkter Wert
+    s.updatedAt = '2026-11-03T10:00:00.000Z';
+    expect(getSessionSummary(s).totalScore).toBe(20); // neuer Stand → neu berechnet
   });
 });
 

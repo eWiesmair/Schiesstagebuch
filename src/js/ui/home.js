@@ -7,10 +7,9 @@ import { summarizeEntry } from '../core/entry.js';
 import { formatDateTime, formatGermanDecimal, formatShortDate } from '../core/format.js';
 import { cloneSessionToEditor, getTodayIso, getWeaponLabel } from '../core/model.js';
 import { summarizeRecentRecord } from '../core/record.js';
-import { computeStatistics } from '../core/stats.js';
 import { getBackupReminder } from '../core/storage.js';
 import { analyzeTrend, sparklinePoints, TREND_MIN_ENTRIES } from '../core/trend.js';
-import { chronological } from '../core/session.js';
+import { chronological, getSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
 import { openEntryView } from './entryView.js';
@@ -67,7 +66,7 @@ function setBadge(id, text) {
 function renderTrend(sessions) {
   const points = [...sessions]
     .sort(chronological)
-    .map(s => ({ date: s.date, stats: computeStatistics(cloneSessionToEditor(s)) }))
+    .map(s => ({ date: s.date, stats: getSessionSummary(s) }))
     .filter(p => p.stats.totalShots > 0)
     .map(p => ({ date: p.date, value: p.stats.performancePct }));
   const trend = analyzeTrend(points);

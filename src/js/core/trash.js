@@ -4,7 +4,8 @@ import { cloneSessionToEditor } from './model.js';
 import { toStoredSession } from './session.js';
 
 export const TRASH_DAYS = 30;
-export const TRASH_META_KEY = 'trash';
+// Bis Datenbank-Version 1 lag der Papierkorb als ein Meta-Wert unter diesem Schlüssel (ab 2: Store „trash“)
+export const LEGACY_TRASH_META_KEY = 'trash';
 const DAY_MS = 86400000;
 
 const validIso = (v) => (typeof v === 'string' && Number.isFinite(Date.parse(v)) ? v : '');
@@ -59,4 +60,14 @@ export function restoreTrashedSession(item, nowIso = new Date().toISOString()) {
     createdAt: validIso(s.createdAt) || nowIso,
     updatedAt: nowIso
   });
+}
+
+// Änderungen am Papierkorb-Store: vorhandene Zeilen → gewünschte Liste. Liefert { puts, deletes } (nur Unterschiede).
+export function diffTrash(existing, next) {
+  const old = new Map((existing || []).filter(t => t && t.id).map(t => [t.id, t.deletedAt]));
+  const keep = new Set((next || []).map(t => t.id));
+  return {
+    puts: (next || []).filter(t => old.get(t.id) !== t.deletedAt),
+    deletes: [...old.keys()].filter(id => !keep.has(id))
+  };
 }
