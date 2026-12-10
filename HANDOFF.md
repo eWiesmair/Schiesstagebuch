@@ -1,45 +1,43 @@
 # HANDOFF
-- **Datum:** 2026-12-09 | **Branch/Tag:** `ccr-f1ef7136-c3ksq2` (PR #94 „Tagebuch: seitenweise Anzeige und Jahresfilter“, inkl. main nach #93) | **Status:** `stabil`
+- **Datum:** 2026-12-10 | **Branch/Tag:** `claude/lucid-thompson-u0w9de` (PR #95 „Performance: Journal inkrementell, Speichern ohne Neuladen“, inkl. main nach #94) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu – Tagebuch seitenweise (#94):** je 50 Karten, Button „Weitere N anzeigen (noch M)“ unter der Liste. Suche/Filter/Sortierung wirken auf alle Einträge (im Speicher), nur die Karten werden seitenweise gebaut. Neue Suche, Filter, Sortierung, „Filter zurücksetzen“ und erneuter Wechsel ins Tagebuch → wieder Seite 1. Zähler: „120 Einträge · 50 angezeigt“ / „70 von 120 Einträgen · 50 angezeigt“.
-- **Neu – Filter „Jahr“ (#94):** Jahre absteigend aus den Einträgen; zählt als aktiver Filter; Filterraster Handy 2×3, Desktop 6 Spalten.
-- **Messung (#94, 4× gedrosselte CPU):** Tagebuch öffnen bei 5000 Einträgen 3,2 s → 0,4 s (2000: 1,4 → 0,2 s); Suche je Tastendruck 140–560 ms → meist 25–70 ms.
-- **Datenbanken → Lokal kompakt (#93):** Karte mit 2-spaltiger Liste „Tagebuch“ (Einträge, Schüsse, Behördenkontakte) + „Stammdaten“; zweite Karte Backup/Abgleich/Speicher.
-- **Einstellungen → „Daten“ (#92):** Überpunkt `#backupData` mit „JSON-Backup & Import“ (`#backupJson`) und „Stammdaten teilen“ (`#backupShare`).
-- **App-Kopf ohne Statuszeile (#91).**
-- **Setup-Reiter (#90), feste Kartenfolge:** Allgemein → Waffe & Munition → Wertung → Ergebnis → MantisX → Notiz/Bewerbsbericht. Art-Auswahl als Auswahlpunkte in 3 Spalten. MantisX nur nach Freischalten (Einstellungen → Funktionen, je Gerät).
-- Verifiziert lokal nach Merge von main: Lint, 371 Unit-Tests, 108 E2E (Desktop + Pixel 7); Screenshot Tagebuch Pixel 7 geprüft.
+- **Neu – Performance-Konzept (#95):** `docs/Performance-Konzept.md` mit Messung, Entscheidungen, Plan A–G und Stand. Einstieg für alle weiteren Performance-Arbeiten.
+- **Neu – Journal inkrementell (A1, #95):** Schreibfunktionen in `core/db.js` gleichen nur betroffene Datensätze ab (`scope`); voller Abgleich nur beim Start bzw. ohne Journal. `dbReadSyncState` hasht nicht mehr alles (wartet Journal-Warteschlange ab). Messung 5000 Einträge: 95 ms → 5 ms je Speichern.
+- **Neu – Speichern ohne Neuladen (A2, #95):** Speichern/Papierkorb/Wiederherstellen ändern `store.sessions` direkt; Stammdaten-Verknüpfung des einen Eintrags vor dem Schreiben.
+- Tagebuch seitenweise (50 Karten, „Weitere anzeigen“) + Jahresfilter (#94). Datenbanken → Lokal kompakt (#93). Einstellungen → „Daten“ (#92). Setup-Reiter mit fester Kartenfolge (#90).
+- Verifiziert lokal: Lint, 376 Unit-Tests, 108 E2E (Desktop + Pixel 7), Firebase-Emulator (13 Unit + 4 E2E).
 
 ## Relevante Dateien
-- `src/js/ui/logbook.js`: `LOGBOOK_PAGE_SIZE` (50), `resetLogbookPaging`, `showMoreLogbookEntries`, `FILTER_IDS` (exportiert, inkl. `filterYear`), `fillSelect`; `renderLogbookView` berechnet `summarizeEntry` nur für angezeigte Karten bzw. Gleichstand am selben Tag (lazy `title`-Getter), `getSessionSummary` je Eintrag einmal (Map); Karten per `DocumentFragment`.
-- `src/views/logbook.html`: `#filterYear`, `#btnLogbookMore` (außerhalb von `#logbookList`, Tests zählen `#logbookList > *`).
-- `src/js/store.js`: `logbookLimit`. `src/js/ui/events.js`: Filter-Listener setzen Seite zurück, Reset über `FILTER_IDS`. `src/js/ui/editor.js` `switchView('logbook')` → `resetLogbookPaging()`.
-- `e2e/logbook.spec.js` (neu): 120 Einträge per IndexedDB, Seiten, Suche, Jahresfilter, Reset, Wiedereintritt. README (Tagebuch).
-- `src/views/backup.html`, `src/js/ui/backup.js`: Zähler Lokal (#93), Abschnitt „Daten“ (#92), `#toggleMantis`.
-- `src/views/editor.html`, `src/js/ui/discipline.js`, `src/js/core/constants.js` (`SESSION_TYPE_PICKER_ORDER`), `src/js/ui/sensor.js`: Setup (#90).
+- `docs/Performance-Konzept.md`: Plan/Stand Performance (A1+A2 ✅, B–G offen).
+- `src/js/core/journal.js`: `reconcileJournal(journal, records, nowIso, scope)` – `scope = { keys: ['session:<id>'], kinds: ['weapon', …] }`, Grabsteine nur im Ausschnitt.
+- `src/js/core/db.js`: `dbUpdateJournal(nowIso, scope)` mit `scope = { sessionIds, metaKeys }`; `readScopedJournalInputs`, `toJournalScope`; alle Schreibfunktionen übergeben ihren Ausschnitt.
+- `src/js/ui/sessions.js`: `prepareSessionForStore`, `upsertStoreSessions`, `removeStoreSessions`, `renderSessionViews`; `refreshSessionsFromDb` nur Start/Stammdaten/Import/Cloud.
+- `src/js/ui/trash.js`: Löschen/Wiederherstellen ohne Neuladen.
+- `tests/journal.test.js`: 5 Tests „mit Ausschnitt (scope)“.
+- `src/js/ui/logbook.js`, `src/views/logbook.html`, `e2e/logbook.spec.js`: Tagebuch-Seiten (#94).
 
 ## Entscheidungen & verworfene Ansätze
-- Laden aus IndexedDB bleibt vollständig (`dbGetAllSessions`): Startseite, Analyse, Nachweis brauchen alle Einträge; Engpass war nur Kartenbau/Kartendaten, nicht das Lesen.
-- Seitenweise mit Button statt Endlos-Scrollen/Virtualisierung (einfach, testbar, kein Scroll-Listener). `switchView` scrollt ohnehin nach oben → Seite 1 beim Wiedereintritt.
-- Jahresfilter statt freiem Datumsbereich (eine Auswahl, am Handy bedienbar).
-- Verworfen: Suche entprellen (nach Seitenumbruch nicht nötig), Kartendaten-Cache über Renders (Einträge werden teils in place aktualisiert → veraltete Karten).
-- Bisherige gelten: feste Setup-Kartenfolge; MantisX-Freigabe je Gerät; Siegerehrungs-Schusszahl zählt nicht in Summen; Tagebuch-Sortierung am selben Tag nach Titel; ein Verlaufseintrag je Ansicht; eigenes Firebase-Projekt je Nutzer, Verschlüsselung Pflicht; E2E braucht `npm run build`; `dist/` nicht committen; je Thema ein PR; Merge-Commit nur bei grüner CI; HANDOFF als letzter PR-Commit.
-- Verworfen (unverändert): „Wächter“-Verlaufseintrag, eigener SQL-Server, gemeinsames Firebase-Projekt, optionale Verschlüsselung, ganze DB als ein Dokument, Google Drive/Tabellen, Home Assistant, Direkt-Sync/CSV-Export, feste Navigationsleiste unten, Setup-Vorschlag B.
+- **Alle IndexedDB-Schreibzugriffe nur über `core/db.js`** – Voraussetzung für das inkrementelle Journal; neue Schreibwege müssen `scope` an `dbUpdateJournal` übergeben. Voller Abgleich beim Start bleibt Sicherheitsnetz.
+- Verworfen: Aufzeichnungen je Jahr in eigenen Stores/Dateien (Lesen kein Engpass, Index `date` existiert, verkompliziert Sync/Backup/Nachweis über Jahresgrenzen); gespeicherte Gesamtanalyse (Filter frei kombinierbar, Summieren billig) → stattdessen Kennzahlen je Eintrag (`summary`).
+- Laden aus IndexedDB beim Start bleibt vollständig (`dbGetAllSessions`).
+- Seitenweise mit Button statt Endlos-Scrollen; Jahresfilter statt Datumsbereich (#94).
+- Bisherige gelten: feste Setup-Kartenfolge; MantisX-Freigabe je Gerät; Siegerehrungs-Schusszahl zählt nicht in Summen; ein Verlaufseintrag je Ansicht; eigenes Firebase-Projekt je Nutzer, Verschlüsselung Pflicht; E2E braucht `npm run build`; `dist/` nicht committen; je Thema ein PR; Merge-Commit nur bei grüner CI; HANDOFF als letzter PR-Commit.
+- Verworfen (unverändert): Suche entprellen, Kartendaten-Cache über Renders, „Wächter“-Verlaufseintrag, eigener SQL-Server, gemeinsames Firebase-Projekt, optionale Verschlüsselung, ganze DB als ein Dokument, Google Drive/Tabellen, Home Assistant, Direkt-Sync/CSV-Export, feste Navigationsleiste unten, Setup-Vorschlag B.
 
 ## Offene Punkte & bekannte Bugs
-- `populateFilterDropdowns` läuft bei jedem Tastendruck über alle Einträge (bei 5000 noch ~25–70 ms gedrosselt; ggf. nur bei Datenänderung neu füllen).
-- Analyse/Startseite/Nachweis rechnen weiter über alle Einträge; nicht gemessen.
-- Neues Setup und Tagebuch-Seiten nur in Tests/Screenshots geprüft, nicht auf dem echten Handy; 320-px-Displays kürzen zwei Art-Namen.
+- Performance (siehe Konzept): B Analyse/Startseite/Nachweis rechnen `computeStatistics` für alle Einträge statt `summary`; C Journal (0,5 MB bei 5000) und Papierkorb als je ein Meta-Wert, bei jeder Änderung komplett neu geschrieben; D `populateFilterDropdowns` je Tastendruck; E voller Cloud-Abgleich liest alle Dokumente; F kein Laufzeit-Test in der CI.
+- Performance-Änderungen nur in Tests geprüft, nicht auf dem echten Handy.
+- Neues Setup und Tagebuch-Seiten nur in Tests/Screenshots geprüft; 320-px-Displays kürzen zwei Art-Namen.
 - MantisX-Karte verschwindet nach Abwählen bei ausgeschalteter Freigabe erst beim nächsten Neuzeichnen.
 - Training ohne Notizfeld; Bewerb ohne Ablauf: Grafik-Kasten „NOTIZ“, Ergebnis nicht in der Analyse.
 - Zurück-Taste nicht auf echtem Android (PWA) geprüft; Dialog auf der Startseite + Zurück schließt die App.
 - Siegerehrung: keine Munition wählbar; nicht mit Cup-Runden verknüpft.
-- Auto-Abgleich nur mit Emulator getestet; voller Abgleich liest alle Cloud-Dokumente; kein Status-Symbol im App-Kopf; Abgleich zählt nicht als Backup.
+- Auto-Abgleich nur mit Emulator getestet; kein Status-Symbol im App-Kopf; Abgleich zählt nicht als Backup.
 - Namensgleiche Stammdaten mit verschiedener ID nur gemeldet. Stufe C offen: Geräte-Link/QR, Sync-Passwort ändern, Cloud-Daten löschen, Kontowechsel-Schutz.
 - Datensätze > 700.000 Zeichen (verschlüsselt) werden nicht hochgeladen. Papierkorb ohne „Rückgängig“; Schnappschuss vor Import fehlt. MantisX: CSV-Import fehlt.
 - Unverändert offen: Nachweis lange Namen; Fallscheiben ohne Zeitnahme; `normalizeAwardResult` liest „1.200“ als 1,2; Import-Duplikate bei Munition; 2× „Speichern“ in Android-Chrome; Escape schließt Schießstand-Formular nicht; E2E ohne Offline (Service Worker), Teilen-Menü, IPSC-Tastenfeld.
 
 ## Nächster Schritt
-- Nutzer: Tagebuch (Weitere anzeigen, Jahresfilter) und Setup auf dem Handy prüfen.
-- Danach: Status-Symbol im App-Kopf (`ui/cloudSync.js`, `sync.pending`), Lesezeiger über `serverTime` in `listRecords`, Abgleich als Backup werten.
+- Nutzer: Speichern/Löschen/Wiederherstellen und Cloud-Abgleich auf dem Handy prüfen; Tagebuch-Seiten und Setup prüfen.
+- Danach Performance Schritt B laut `docs/Performance-Konzept.md`: `summary` um `activeRoundsCount` u. a. + Rechen-Version erweitern, in `ui/statsView.js` (Z. 46, 282), `ui/home.js` (Z. 70), `core/record.js` (Z. 192) nutzen.
