@@ -6,7 +6,8 @@ import {
 } from './constants.js';
 import { normalizeCompetitionFields } from './competition.js';
 import { normalizeSensorRuns, normalizeSensor } from './sensor.js';
-import { clampInt, getRingMax, normalizeScoringMode, normalizeTargetFace } from './scoring.js';
+import { clampInt, getRingMax, normalizeScoringMode } from './scoring.js';
+import { iconFaceForTarget, resolveSessionTarget } from './targets.js';
 import { getPlotFace, normalizeCaliberMm, normalizeShotPlots } from './shotPlot.js';
 import { canDefineFormat, getSessionTypeConfig, normalizeSessionType } from './sessionType.js';
 
@@ -156,12 +157,22 @@ export function getCountedShots(state, totalShots) {
   return getSessionTypeConfig(state).counted ? getShotsFired(state, totalShots) : 0;
 }
 
+// Ringwerte über dem Höchstwert der Scheibe entfallen (z. B. nach Wechsel auf eine Scheibe mit kleinerem Höchstwert)
+function dropAboveRingMax(rows, target) {
+  if (!target) return rows;
+  return rows.map(row => row.map(t => (/^\d+$/.test(t) && Number(t) > target.ringMax ? '' : t)));
+}
+
 // Bringt eine Aktivität (Entwurf, gespeicherter Eintrag oder Import) in das gültige Format.
 export function cloneSessionToEditor(src = {}) {
   const scoringMode = normalizeScoringMode(src.scoringMode);
   const format = resolveFormat({ ...src, scoringMode });
   const sessionType = normalizeSessionType(src.sessionType);
   const targetType = TARGET_TYPES.includes(src.targetType) ? src.targetType : defaultTargetType(scoringMode);
+  // Scheibe (Kopie aus den Stammdaten, über den Wertungsmodus gewählt): gibt bei Ringwertung Höchstwert,
+  // Innenzehner/Mitte und die Maße für das Trefferbild vor
+  const target = scoringMode === 'rings' ? resolveSessionTarget(src, targetType) : null;
+  const ringMax = target ? target.ringMax : getRingMax(src);
   const out = {
     id: src.id ? text(src.id, 100) : null,
     createdAt: src.createdAt ? text(src.createdAt, 40) : null,
@@ -182,19 +193,20 @@ export function cloneSessionToEditor(src = {}) {
     scoringMode,
     ipscFactor: src.ipscFactor === 'major' ? 'major' : 'minor',
     targetType,
-    targetFace: normalizeTargetFace(targetType, src.targetFace), // Art der Zielscheibe ('' bei Wild/IPSC)
+    target,
+    targetFace: target && targetType === 'target' ? iconFaceForTarget(target) : '', // Symbol der Zielscheibe ('' bei Wild/IPSC)
     sortRoundHitsDesc: src.sortRoundHitsDesc !== undefined ? Boolean(src.sortRoundHitsDesc) : true,
     showXCount: src.showXCount !== undefined ? Boolean(src.showXCount) : scoringMode === 'rings',
     distance: scoringMode === 'ipsc' ? '' : text(src.distance, 40), // bei IPSC ohne Bedeutung
     // Ablauf festgelegt (Häkchen bei Training/Bewerb); ohne: keine Treffer, Schusszahl von Hand
     withFormat: !(src.withFormat === false && canDefineFormat({ sessionType })),
     ...format,
-    ringMax: getRingMax(src),
+    ringMax,
     // IPSC: Zeit, No-Shoot-Treffer, Verfahrensfehler (für Strafen & Hit Factor)
     ipscTime: scoringMode === 'ipsc' ? normalizeIpscTime(src.ipscTime) : '',
     ipscNoShoots: scoringMode === 'ipsc' ? clampInt(src.ipscNoShoots, 0, MAX_IPSC_PENALTY_COUNT, 0) : 0,
     ipscProcedurals: scoringMode === 'ipsc' ? clampInt(src.ipscProcedurals, 0, MAX_IPSC_PENALTY_COUNT, 0) : 0,
-    rounds: normalizeRows(src.rounds, getTargetPlan({ ...format, scoringMode })),
+    rounds: dropAboveRingMax(normalizeRows(src.rounds, getTargetPlan({ ...format, scoringMode })), target),
     // Schießstand (aus den Stammdaten, Verknüpfung über die ID)
     rangeId: text(src.rangeId, 80),
     location: text(src.location),

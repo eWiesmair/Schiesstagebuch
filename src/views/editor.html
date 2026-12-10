@@ -252,6 +252,14 @@
                 <label for="selectScoringProfile" class="text-xs font-bold uppercase tracking-wider text-slate-400">Wertungsmodus</label>
                 <select id="selectScoringProfile" class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500"></select>
                 <p id="profileInfo" class="text-[11px] text-slate-400"></p>
+                <!-- Scheibe der Aktivität (aus dem Wertungsmodus, Stammdaten → Scheiben): Höchstwert, Innenzehner, Trefferbild -->
+                <div id="sessionTargetInfo" class="hidden flex items-center gap-3 rounded-xl bg-tactical-950 border border-white/10 p-2">
+                  <div id="sessionTargetPreview" class="w-10 h-10 shrink-0 rounded-lg overflow-hidden"></div>
+                  <div class="min-w-0">
+                    <div id="sessionTargetName" class="text-xs font-semibold text-white truncate"></div>
+                    <div id="sessionTargetHint" class="text-[11px] text-slate-400"></div>
+                  </div>
+                </div>
               </div>
 
               <div id="distanceWrap" class="space-y-2">
@@ -271,7 +279,7 @@
                   <span id="formatSummary" class="text-[11px] text-slate-400 text-right"></span>
                 </div>
                 <div id="formatDetails" class="space-y-2">
-                  <div id="formatGrid" class="grid grid-cols-3 gap-2">
+                  <div id="formatGrid" class="grid grid-cols-2 gap-2">
                     <label class="block space-y-1">
                       <span class="block text-[11px] text-slate-400 truncate">Runden</span>
                       <input id="inputRoundsCount" type="number" inputmode="numeric" min="1" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
@@ -279,10 +287,6 @@
                     <label id="shotsPerRoundWrap" class="block space-y-1">
                       <span id="shotsPerRoundLabel" class="block text-[11px] text-slate-400 truncate">Schuss / Runde</span>
                       <input id="inputShotsPerRound" type="number" inputmode="numeric" min="1" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
-                    </label>
-                    <label id="ringMaxWrap" class="block space-y-1">
-                      <span class="block text-[11px] text-slate-400 truncate">Höchstwert</span>
-                      <input id="inputRingMax" type="number" inputmode="numeric" min="1" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
                     </label>
                   </div>
                   <div id="ipscFormatGrid" class="hidden space-y-2">
@@ -303,12 +307,6 @@
                       </label>
                       <div class="self-end pb-2.5 text-[11px] text-slate-500">je 1 Treffer (S / M)</div>
                     </div>
-                  </div>
-                  <!-- Wertung der Scheibe mit Trefferbild (gleiche Kreise, andere Punkte): z. B. 1–10 + X oder 1–11 -->
-                  <div id="plotScoringWrap" class="hidden space-y-1">
-                    <span class="block text-[11px] text-slate-400">Wertung der Scheibe</span>
-                    <div id="plotScoringButtons" class="grid grid-cols-2 gap-2"></div>
-                    <p id="plotScoringHint" class="text-[11px] text-slate-500"></p>
                   </div>
                   <p id="formatHint" class="text-[11px] text-slate-500"></p>
                 </div>

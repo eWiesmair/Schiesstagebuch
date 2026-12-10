@@ -263,7 +263,7 @@
             <button id="btnNewProfile" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">+ Neuer Modus</button>
           </div>
           <div id="masterProfilesBody" class="master-body hidden space-y-3.5">
-            <p class="text-[11px] text-slate-400">Wertung, Zielscheiben-Icon und Darstellung – in der Aktivität nur noch auswählen.</p>
+            <p class="text-[11px] text-slate-400">Wertung mit Scheibe, Zielscheiben-Icon und Darstellung – in der Aktivität nur noch auswählen.</p>
             <div id="profileForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
               <div id="profileFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neuer Wertungsmodus</div>
               <div class="space-y-1">
@@ -300,23 +300,13 @@
                   </button>
                 </div>
               </div>
-              <div id="profileFormFaceWrap" class="space-y-1">
-                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Art der Zielscheibe</span>
-                <div class="grid grid-cols-3 gap-2">
-                  <button type="button" data-target-face="precision" class="profile-face-btn icon-choice-btn p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95">
-                    <svg class="w-7 h-7" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#C2A478" stroke="#2B2825" stroke-width="2"/><circle cx="32" cy="32" r="22" fill="none" stroke="#2B2825" stroke-width="1.5"/><circle cx="32" cy="32" r="15" fill="#2B2825"/><circle cx="32" cy="32" r="9" fill="none" stroke="#C2A478" stroke-width="1.3"/><circle cx="32" cy="32" r="3" fill="#C2A478"/></svg>
-                    Präzision 26×26<span class="text-[10px] font-normal text-slate-400">Spiegel 7–10, X</span>
-                  </button>
-                  <button type="button" data-target-face="duel" class="profile-face-btn icon-choice-btn p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95">
-                    <svg class="w-7 h-7" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#C2A478" stroke="#2B2825" stroke-width="2"/><circle cx="32" cy="32" r="24" fill="none" stroke="#2B2825" stroke-width="1.5"/><circle cx="32" cy="32" r="20" fill="#2B2825"/><circle cx="32" cy="32" r="14" fill="none" stroke="#C2A478" stroke-width="1.3"/><circle cx="32" cy="32" r="9" fill="none" stroke="#C2A478" stroke-width="1.3"/><circle cx="32" cy="32" r="4" fill="none" stroke="#C2A478" stroke-width="1.3"/></svg>
-                    Duell 26×26<span class="text-[10px] font-normal text-slate-400">großer 10er, X</span>
-                  </button>
-                  <button type="button" data-target-face="lp" class="profile-face-btn icon-choice-btn p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95">
-                    <svg class="w-7 h-7" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#C2A478" stroke="#2B2825" stroke-width="2"/><circle cx="32" cy="32" r="24" fill="none" stroke="#2B2825" stroke-width="1.2"/><circle cx="32" cy="32" r="20" fill="none" stroke="#2B2825" stroke-width="1.2"/><circle cx="32" cy="32" r="16" fill="none" stroke="#2B2825" stroke-width="1.2"/><circle cx="32" cy="32" r="12" fill="none" stroke="#2B2825" stroke-width="1.2"/><circle cx="32" cy="32" r="9" fill="#2B2825"/><circle cx="32" cy="32" r="6" fill="none" stroke="#C2A478" stroke-width="1"/><circle cx="32" cy="32" r="3.2" fill="#E0CFAF"/></svg>
-                    Luftpistole<span class="text-[10px] font-normal text-slate-400">bis 11 + Mitte</span>
-                  </button>
+              <div id="profileFormTargetWrap" class="space-y-1">
+                <label for="profileFormTarget" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Scheibe</label>
+                <div class="flex items-center gap-3">
+                  <div id="profileFormTargetPreview" class="w-14 h-14 shrink-0 rounded-lg overflow-hidden"></div>
+                  <select id="profileFormTarget" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white"></select>
                 </div>
-                <div id="profileFormFaceHint" class="text-[11px] text-slate-400"></div>
+                <div id="profileFormTargetHint" class="text-[11px] text-slate-400"></div>
               </div>
               <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
                 <div>

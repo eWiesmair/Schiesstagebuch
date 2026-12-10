@@ -86,7 +86,7 @@ test('Beim Start: Einträge ohne aktuelle Kennzahlen werden einmalig neu berechn
     };
   }));
   const byId = Object.fromEntries(stored.map(s => [s.id, s]));
-  expect(byId.a0.summary).toMatchObject({ v: 1, totalScore: 19, totalShots: 2, activeRoundsCount: 1 });
+  expect(byId.a0.summary).toMatchObject({ v: 2, totalScore: 19, totalShots: 2, activeRoundsCount: 1 });
   expect(byId.a0.updatedAt).toBe(entries[0].updatedAt); // Bearbeitungsstand bleibt
   expect(byId.a1.summary).toEqual({ v: 999, totalScore: 7 });
 });

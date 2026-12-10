@@ -8,7 +8,7 @@ import {
 } from './backup.js';
 import { bindCollapsibleSections, setSectionOpen } from './collapsible.js';
 import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
-import { applyFormat, applyIpscFormat, applyRingMax, renderDisciplineUI, setWithFormat, updateCompetitionField } from './discipline.js';
+import { applyFormat, applyIpscFormat, renderDisciplineUI, setWithFormat, updateCompetitionField } from './discipline.js';
 import { byId } from './dom.js';
 import { bindSensorEvents } from './sensor.js';
 import { markDirty, saveDraftToLocal } from './draft.js';
@@ -123,7 +123,6 @@ export function bindEvents() {
   byId('inputShotsPerRound').addEventListener('change', (e) => {
     applyFormat(getRoundsCount(store.state), e.target.value);
   });
-  byId('inputRingMax').addEventListener('change', (e) => applyRingMax(e.target.value));
   byId('inputWithFormat').addEventListener('change', (e) => setWithFormat(e.target.checked));
   bindSensorEvents();
   [['inputPaperTargets', 'paperTargets'], ['inputHitsPerPaper', 'hitsPerPaper'], ['inputSteelTargets', 'steelTargets']].forEach(([id, key]) => {

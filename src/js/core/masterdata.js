@@ -1,8 +1,8 @@
-// Stammdaten: Waffen und Wertungsmodi. Sie bestimmen Waffen-Icon bzw. Wertung & Zielscheiben-Icon.
+// Stammdaten: Waffen und Wertungsmodi. Sie bestimmen Waffen-Icon bzw. Wertung, Scheibe & Zielscheiben-Icon.
 import { extractCaliberFromWeaponName, normalizeCaliber } from './ammo.js';
-import { TARGET_FACES } from './constants.js';
 import { cloneSessionToEditor, createId, defaultTargetType } from './model.js';
-import { getRingMax, normalizeScoringMode, normalizeTargetFace } from './scoring.js';
+import { getRingMax, normalizeScoringMode } from './scoring.js';
+import { legacyProfileTargetId, resolveSessionTarget } from './targets.js';
 
 export const WEAPON_TYPES = [
   { id: 'pistol', label: 'Pistole' },
@@ -120,7 +120,7 @@ export function weaponTypeLabel(icon) {
 /* ----------------------------- Wertungsmodi ------------------------------ */
 
 export const DEFAULT_SCORING_PROFILES = [
-  { id: 'sp_rings', name: 'Ringwertung', mode: 'rings', ipscFactor: 'minor', targetType: 'target', targetFace: 'precision', sortRoundHitsDesc: true, showXCount: true },
+  { id: 'sp_rings', name: 'Ringwertung', mode: 'rings', ipscFactor: 'minor', targetType: 'target', targetId: 'tg_precision_x', sortRoundHitsDesc: true, showXCount: true },
   { id: 'sp_ipsc', name: 'IPSC Minor', mode: 'ipsc', ipscFactor: 'minor', targetType: 'ipsc', sortRoundHitsDesc: true, showXCount: false },
   { id: 'sp_plates', name: 'Fallscheiben', mode: 'plates', ipscFactor: 'minor', targetType: 'plate', sortRoundHitsDesc: false, showXCount: false }
 ];
@@ -137,7 +137,8 @@ export function sanitizeScoringProfile(raw) {
     mode,
     ipscFactor: raw.ipscFactor === 'major' ? 'major' : 'minor',
     targetType,
-    targetFace: normalizeTargetFace(targetType, raw.targetFace), // Art der Zielscheibe
+    // Scheibe aus den Stammdaten (nur Ringwertung); alte Form (Art der Zielscheibe) → passende Vorlage
+    targetId: mode !== 'rings' ? '' : (clean(raw.targetId, 80) || legacyProfileTargetId(targetType, raw.targetFace || 'precision')),
     sortRoundHitsDesc: raw.sortRoundHitsDesc !== undefined ? Boolean(raw.sortRoundHitsDesc) : true,
     showXCount: raw.showXCount !== undefined ? Boolean(raw.showXCount) : mode === 'rings'
   };
@@ -158,32 +159,45 @@ export function sanitizeScoringProfileList(list) {
   return out;
 }
 
-const profileKey = (mode, factor, target, face) => `${mode}|${mode === 'ipsc' ? factor : ''}|${target}|${normalizeTargetFace(target, face)}`;
+const profileKey = (mode, factor, target, targetId) => `${mode}|${mode === 'ipsc' ? factor : ''}|${target}|${mode === 'rings' ? targetId : ''}`;
 
-// Wertungsmodus einer Aktivität: gespeicherte ID, sonst passende Kombination aus Modus/Faktor/Ziel.
+// Wertungsmodus einer Aktivität: gespeicherte ID, sonst passende Kombination aus Modus/Faktor/Ziel/Scheibe.
 export function findProfileForState(profiles, state) {
   const list = profiles || [];
   const byId = state.scoringProfileId && list.find(p => p.id === state.scoringProfileId);
   if (byId) return byId;
-  const key = profileKey(normalizeScoringMode(state.scoringMode), state.ipscFactor, state.targetType || 'target', state.targetFace);
-  return list.find(p => profileKey(p.mode, p.ipscFactor, p.targetType, p.targetFace) === key) || null;
+  const mode = normalizeScoringMode(state.scoringMode);
+  const targetType = state.targetType || 'target';
+  // Gespeicherte Einträge alter Form haben noch keine Scheibe: aus Art + Höchstwert ableiten
+  const target = mode !== 'rings' ? null : (state.target || resolveSessionTarget(state, targetType));
+  const key = profileKey(mode, state.ipscFactor, targetType, target ? target.id : '');
+  return list.find(p => profileKey(p.mode, p.ipscFactor, p.targetType, p.targetId) === key) || null;
 }
 
-export function describeProfile(p) {
+/** Scheibe eines Wertungsmodus aus den Stammdaten (nur Ringwertung) oder null. */
+export function getProfileTarget(profile, targets) {
+  if (!profile || profile.mode !== 'rings' || !profile.targetId) return null;
+  return (targets || []).find(t => t.id === profile.targetId) || null;
+}
+
+export function describeProfile(p, targets = []) {
   if (!p) return '–';
   const target = TARGET_TYPES.find(t => t.id === p.targetType);
   const mode = { ipsc: `IPSC ${p.ipscFactor === 'major' ? 'Major' : 'Minor'}`, plates: 'Fallscheiben (Treffer/Fehler)' }[p.mode] || 'Ringe/Punkte';
-  const face = TARGET_FACES[normalizeTargetFace(p.targetType, p.targetFace)];
-  return `${mode} • ${target ? target.label : ''}${face ? ` ${face.label} (${face.hint})` : ''}`;
+  const parts = [mode, target ? target.label : ''];
+  if (p.mode === 'rings') {
+    const sheet = getProfileTarget(p, targets);
+    parts.push(sheet ? sheet.name : 'Scheibe fehlt');
+  }
+  return parts.filter(Boolean).join(' • ');
 }
 
-// Höchstwert nach dem Wechsel auf "profile": Andere Art der Zielscheibe (z. B. Luftpistole bis 11)
-// gibt ihren Höchstwert vor; sonst bleibt der eingestellte. lost = Treffer über dem neuen Höchstwert.
-export function ringMaxForProfile(state, profile) {
+// Höchstwert nach dem Wechsel auf "profile": gibt die Scheibe des Wertungsmodus vor (sonst bleibt der eingestellte).
+// lost = Treffer über dem neuen Höchstwert (entfallen beim Wechsel).
+export function ringMaxForProfile(state, profile, targets = []) {
   const current = getRingMax(state);
-  const face = profile && profile.mode === 'rings' ? normalizeTargetFace(profile.targetType, profile.targetFace) : '';
-  const currentFace = normalizeScoringMode(state.scoringMode) !== 'rings' ? '' : normalizeTargetFace(state.targetType || 'target', state.targetFace);
-  const ringMax = face && face !== currentFace ? TARGET_FACES[face].ringMax : current;
+  const sheet = getProfileTarget(profile, targets);
+  const ringMax = sheet ? sheet.ringMax : current;
   const lost = normalizeScoringMode(state.scoringMode) !== 'rings' || (profile && profile.mode !== 'rings') ? 0
     : (state.rounds || []).reduce((acc, row) => acc + row.filter(t => /^\d+$/.test(t) && Number(t) > ringMax).length, 0);
   return { ringMax, lost };
@@ -201,21 +215,18 @@ export function applyWeaponToState(state, weapon) {
   return state;
 }
 
-// Übernimmt Wertung, Zielscheiben-Icon und Darstellung. Wechselt dabei die Wertungsart
+// Übernimmt Wertung, Scheibe (Kopie aus den Stammdaten: Höchstwert, Innenzehner, Maße), Zielscheiben-Icon
+// und Darstellung. Treffer über dem Höchstwert der Scheibe entfallen. Wechselt dabei die Wertungsart
 // (Ringe, IPSC, Fallscheiben), passen die Treffer nicht mehr: Ablauf und Treffer starten neu.
-export function applyProfileToState(state, profile) {
+export function applyProfileToState(state, profile, targets = []) {
   if (!profile) return state;
   const modeChanged = normalizeScoringMode(state.scoringMode) !== profile.mode;
-  const { ringMax } = ringMaxForProfile(state, profile);
+  const sheet = getProfileTarget(profile, targets);
   state.scoringProfileId = profile.id;
   state.scoringMode = profile.mode;
   state.ipscFactor = profile.ipscFactor;
   state.targetType = profile.targetType;
-  state.targetFace = normalizeTargetFace(profile.targetType, profile.targetFace);
-  if (profile.mode === 'rings' && ringMax !== getRingMax(state)) {
-    state.ringMax = ringMax;
-    state.rounds = (state.rounds || []).map(row => row.map(t => (/^\d+$/.test(t) && Number(t) > ringMax ? '' : t)));
-  }
+  if (sheet) state.target = { ...sheet };
   state.sortRoundHitsDesc = profile.sortRoundHitsDesc;
   state.showXCount = profile.showXCount;
   if (modeChanged) {

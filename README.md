@@ -56,7 +56,8 @@ verlässt sie die App.
     **Ergebnis** (Platz/Teilnehmer, Gesamtergebnis, IPSC Hit Factor von Hand) → **MantisX** → **Notiz** bzw. Bewerbsbericht
   - **MantisX** (Training und DryFire, Häkchen „MantisX-Daten“) erst nach Freischalten unter **Einstellungen →
     Funktionen** (Standard: aus, gilt je Gerät); Einträge mit MantisX-Daten zeigen die Karte immer
-  - Ablauf Ringe/Punkte: Runden × Schuss und Höchstwert (Standard 10 × 5, 0–10);
+  - Ablauf Ringe/Punkte: Runden × Schuss (Standard 10 × 5); Höchstwert und Wertung des Innenzehners kommen aus der
+    **Scheibe** des Wertungsmodus (Anzeige im Setup mit Bild, z. B. „Präzision 1–10 + X · Höchstwert 10“);
     IPSC: **Papierziele** (Standard 10, je 1–3 Treffer A/C/D/M) und **Stahlziele** (je 1 Treffer:
     S = fällt, M = Fehler) – ohne Distanz; **Fallscheiben**: Runden × Fallscheiben je Runde, je Scheibe
     S = getroffen (1 Treffer) oder M = Fehler (0, ohne Abzug) – Ergebnis in Treffern, Fehler und Trefferquote
@@ -76,9 +77,10 @@ verlässt sie die App.
     Schüssen (Nachweis, Startseite) – sonst doppelt mit den Runden. Schuss je Cup-Runde im Bewerb pflegen. Die Analyse wertet nur Training und Bewerb aus.
   - Treffer per Touch-Tastenfeld oder Tastatur (0–9, T = 10, E = 11, X; IPSC: A/C/D/M bzw. S/M;
     Fallscheiben: S/T/1 = Treffer, M/F/0 = Fehler)
-  - **Trefferbild** (Training und Bewerb mit Ablauf; Ringwertung mit Präzisions- oder Duellscheibe – Wertung „1–10 + X“ oder „1–11“ – bzw. Luftpistolenscheibe – „1–11 + Mitte“ oder „1–12“; Auswahl im Setup unter dem Höchstwert): Treffer auf einer maßstabsgetreuen Scheibe
+  - **Trefferbild** (Training und Bewerb mit Ablauf; Ringwertung mit einer Scheibe mit Maßen aus den Stammdaten, z. B.
+    Präzision/Duell „1–10 + X“ oder „1–11“, Luftpistole „1–11 + Mitte“ oder „1–12“): Treffer auf einer maßstabsgetreuen Scheibe
     antippen bzw. verschieben – die App rechnet den Ring aus Lage und **Kaliber** (Linienberührung zählt); Grenzfälle
-    (< 2 mm an der Linie) gelb, Wert per Antippen wählen. Zeigt mittleren Treffpunkt und Streuung, auch in der Ansicht des Eintrags
+    (< 1/10 Ringbreite, höchstens 2 mm an der Linie) gelb, Wert per Antippen wählen. Zeigt mittleren Treffpunkt und Streuung, auch in der Ansicht des Eintrags
   - **Scheibenfoto mit KI auswerten (Claude oder Gemini)**: Foto je Serie in ein Claude-Projekt bzw. einen Gemini-Gem
     schicken, die Antwort enthält einen Link „Im Schießtagebuch übernehmen“ (`…/Schiesstagebuch.html#treffer?…`) – er
     öffnet das Trefferbild mit den Treffern zum Prüfen; Rückfallweg: Antwort/Link unter **Einstellungen → Funktionen**
@@ -100,9 +102,12 @@ verlässt sie die App.
   Telefon, E-Mail, Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC, Öffnungszeiten je Wochentag mit
   Von/Bis – in der Liste jeder Tag eine Zeile –, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps), **Scheiben** (Maße – höchster Ring, Ø, Ringbreite, Ø Innenzone, Spiegel, übliches Kaliber – und
   Punktewertung: Innenzone „als X“ oder „eigene Zahl“, z. B. „Präzision 1–10 + X“ / „Präzision 1–11“; ohne Maße nur Höchstwert; gezeichnetes Bild;
-  Vorlagen Präzision, Duell, Luftpistole 1–11 + Mitte bzw. 1–12, Luftpistole 10 m ISSF, Ringe 0–10 – Verwendung in Wertungsmodus/Aktivität folgt) und Wertungsmodi (Ringe/Punkte, IPSC Minor/Major oder Fallscheiben,
-  Zielscheiben-Icon inkl. „Fallscheibe“, bei „Zielscheibe“ die Art: Präzision 26×26, Duell 26×26 oder Luftpistole bis 11 + Mitte – sie gibt
-  beim Wählen den Höchstwert vor, bei der Luftpistole heißt X „Mitte“ –, Darstellung). In der Aktivität wird nur noch ausgewählt.
+  Vorlagen Präzision, Duell, Luftpistole 1–11 + Mitte bzw. 1–12, Luftpistole 10 m ISSF, Ringe 0–10; eine von einem Wertungsmodus
+  verwendete Scheibe lässt sich nicht löschen) und Wertungsmodi (Ringe/Punkte mit **Scheibe** – sie gibt Höchstwert, Bezeichnung
+  des Innenzehners, z. B. „Mitte“, und Maße für das Trefferbild vor –, IPSC Minor/Major oder Fallscheiben, Zielscheiben-Icon
+  inkl. „Fallscheibe“, Darstellung). In der Aktivität wird nur noch ausgewählt; sie speichert eine Kopie der Scheibe.
+  Ältere Wertungsmodi und Aktivitäten (Art der Zielscheibe + Höchstwert) werden der passenden Vorlage zugeordnet;
+  Sonderwerte ohne Vorlage fallen auf die Standardwertung der Art zurück (höhere Treffer entfallen).
   Einträge sind über **eindeutige IDs** mit Waffe, Munition, Schießstand und Wertungsmodus verknüpft: Wird ein Datensatz
   umbenannt (oder die Waffenart geändert), übernehmen alle Einträge die Änderung automatisch. Ältere Einträge ohne ID
   werden beim Start einmalig über den Namen zugeordnet. Gelöschte Datensätze: Einträge behalten ihre Angaben (der
@@ -205,7 +210,7 @@ src/
     cloud/firebase.js einziges Modul mit Firebase-SDK (Anmeldung, Schlüsselbund, Datensätze, Regelprüfung)
     core/             reine Logik ohne DOM – per Unit-Tests abgedeckt
       constants.js    Presets, Farben, Wertungstabellen, Grenzen für Runden/Schuss
-      scoring.js      Höchstwert, Farben, Einheiten
+      scoring.js      Höchstwert (aus der Scheibe), Farben, Einheiten
       sessionType.js  Arten (Training, Bewerb, DryFire, Weiterbildung, Siegerehrung): Schussdaten, Zählung
       record.js       Trainingsnachweis (Zeitraum, Filter, Druck-HTML); sensor.js MantisX-Daten; navStack.js Zurück-Verlauf
       competition.js  Name, Platzierung, Gesamtergebnis (Siegerehrung, Bewerb ohne Ablauf), Bericht/Notiz, Textumbruch
@@ -228,7 +233,8 @@ src/
       cloudSetup.js   Cloud-Einrichtungsschritte und Fehlertexte; cloudRules.js Firestore-Sicherheitsregeln
       crypto.js       Ende-zu-Ende-Verschlüsselung (Schlüsselbund, AES-GCM); firebaseConfig.js Konfiguration lesen
       ammo.js         Munition (Bezeichnung, HV/SV, V0, Los) & Kaliber-Erkennung
-      shotPlot.js     Trefferbild: Scheibenmaße, Ring aus Lage + Kaliber, Grenzfälle, Treffpunkt/Streuung
+      shotPlot.js     Trefferbild: Ring aus Lage + Kaliber (Maße aus der Scheibe), Grenzfälle, Treffpunkt/Streuung
+      targets.js      Scheiben (Stammdaten): Maße, Wertung, Vorlagen, Zuordnung alter Daten, Kürzel für den Link
       shotLink.js     Treffer-Link (#treffer?…) lesen/bauen/aus Text holen, Auftrag für Claude-Projekt/Gemini-Gem
       format.js       Datums-/Zahlenformat, Escaping, Dateinamen
       canvas.js       Zeichnen der 1920×1080-Grafik (Einstieg)

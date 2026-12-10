@@ -5,20 +5,23 @@ Die KI wertet das Foto einer Serie aus und antwortet mit einem Link. Ein Tipp da
 **Gemini-App** (Gem) mit dem vorhandenen Abo. Es gibt keinen API-Schlüssel, keinen Server und keine Zusatzkosten. In die
 App kommen nur die Trefferlagen, das Foto bleibt bei Claude bzw. Gemini.
 
-Voraussetzung: Training oder Bewerb mit Ablauf und der Wertungsmodus „Ringwertung“ mit einer dieser Zielscheiben.
-Die Kreise jeder Scheibe sind immer gleich, nur die Punktewertung unterscheidet sich (Setup → Ablauf → „Wertung der
-Scheibe“, entspricht dem Höchstwert):
+Voraussetzung: Training oder Bewerb mit Ablauf und ein Wertungsmodus mit Ringwertung, dessen **Scheibe Maße hat**
+(Stammdaten → Scheiben, im Wertungsmodus gewählt). Gleiche Kreise können verschieden gewertet werden – dafür gibt es je
+Wertung eine eigene Scheibe. Vorlagen:
 
-| Scheibe | Wertungen | Maße |
+| Scheibe (Kürzel) | Wertungen (Scheiben) | Maße |
 |---|---|---|
-| Präzision 26×26 | „1–10 + X“ (Höchstwert 10) oder „1–11“ (11) | ISSF 25-m-Präzision, Ringabstand 25 mm |
-| Duell 26×26 | „1–10 + X“ (10) oder „1–11“ (11) | ISSF Duell, Ringabstand 40 mm |
-| Luftpistole | „1–11 + Mitte“ (11) oder „1–12“ (12) | 12-kreisig, alle Ringe 5 mm breit, Mitte Ø 10 mm, 1er Ø 120 mm (Scheibendruck Schmid 1020 SN) |
+| Präzision (`praezision`) | „Präzision 1–10 + X“ (Höchstwert 10), „Präzision 1–11“ (11) | ISSF 25-m-Präzision, Ringabstand 25 mm |
+| Duell (`duell`) | „Duell 1–10 + X“ (10), „Duell 1–11“ (11) | ISSF Duell, Ringabstand 40 mm |
+| Luftpistole 12-kreisig (`lp`) | „Luftpistole 1–11 + Mitte“ (11), „Luftpistole 1–12“ (12) | alle Ringe 5 mm breit, Mitte Ø 10 mm, 1er Ø 120 mm (Scheibendruck Schmid 1020 SN) |
+| Luftpistole 10 m ISSF (`lp10`) | „1–10 + X“ (10) | 10er Ø 11,5 mm, Ringabstand 8 mm |
 
-Bei „+ X“/„+ Mitte“ trägt die App den Innenzehner bzw. die Mitte als „X“ ein (zählt wie der höchste Ring), bei „1–11“ bzw.
-„1–12“ als Zahl 11 bzw. 12. Die KI erkennt die Scheibe am Foto; die Wertung kommt aus der Aktivität oder aus der
-Nachricht („bis 11“, „Mitte 12“ → Link mit `max=`). Die Luftpistolen-Maße sind aus einem Foto abgeleitet (5-mm-Raster) –
-mit Lineal prüfen. Am Android-Handy öffnet der Link die installierte App direkt.
+Eigene Scheiben (Maße, Kürzel, Wertung) lassen sich unter Stammdaten → Scheiben anlegen; Scheiben ohne Maße (z. B.
+Wildscheibe 0–5) geben nur den Höchstwert vor und haben kein Trefferbild. Bei „+ X“/„+ Mitte“ trägt die App den
+Innenzehner bzw. die Mitte als „X“ ein (zählt wie der höchste Ring), bei „1–11“ bzw. „1–12“ als Zahl 11 bzw. 12. Die KI
+erkennt die Scheibe am Foto (`scheibe=` = Kürzel); die Wertung kommt aus der Aktivität oder aus der Nachricht („bis 11“,
+„Mitte 12“ → Link mit `max=`, wählt die Scheibe mit diesem Höchstwert). Die Luftpistolen-Maße sind aus einem Foto
+abgeleitet (5-mm-Raster) – mit Lineal prüfen. Am Android-Handy öffnet der Link die installierte App direkt.
 
 ## Einmalig einrichten
 
@@ -28,7 +31,8 @@ mit Lineal prüfen. Am Android-Handy öffnet der Link die installierte App direk
    - **Gemini:** einen **Gem** anlegen (z. B. „Scheibenauswertung“; am einfachsten im Browser unter gemini.google.com →
      Gems → Neuer Gem), Text in das Feld **Anweisungen**, speichern. Der Gem steht danach auch in der Gemini-App bereit.
 
-Der Auftrag enthält die Scheibenmaße und die Adresse der App. Er sagt der KI, nur offene Löcher zu werten und
+Der Auftrag enthält Kürzel, Maße und Wertungen aller Scheiben mit Maßen aus den Stammdaten und die Adresse der App –
+nach dem Anlegen oder Ändern einer Scheibe neu kopieren. Er sagt der KI, nur offene Löcher zu werten und
 abgeklebte Treffer zu ignorieren, und legt die Form der Antwort fest: Treffer-Liste, Link und die Adresse zusätzlich als
 Text in einem Codeblock. „Anzeigen“ zeigt den Text zum Nachlesen.
 
@@ -43,22 +47,27 @@ Text in einem Codeblock. „Anzeigen“ zeigt den Text zum Nachlesen.
    Codeblock – oder die ganze Antwort – kopieren und unter **Einstellungen → Funktionen → „Antwort oder Link hier
    einfügen“** einfügen, dann **Übernehmen**. Der Editor öffnet sich mit dem Trefferbild:
    - Die Treffer stehen in der angegebenen Serie bzw. in der nächsten freien Runde.
-   - **Gelbe** Treffer sind Grenzfälle (weniger als 2 mm an einer Ringlinie): antippen und den Wert wählen.
+   - **Gelbe** Treffer sind Grenzfälle (näher als ein Zehntel der Ringbreite, höchstens 2 mm, an einer Ringlinie):
+     antippen und den Wert wählen.
    - Falsch erkannte Treffer verschieben (ziehen), löschen oder fehlende antippen.
 6. **Übernehmen**, und bei der nächsten Serie weiter ab Schritt 1. Am Ende wie gewohnt **Speichern**.
 
-Welche Aktivität bekommt die Treffer? Eine Aktivität von **heute** im Editor (Ringwertung mit passender Scheibe) wird
+Welche Aktivität bekommt die Treffer? Eine Aktivität von **heute** im Editor (Ringwertung mit Scheibe mit Maßen) wird
 fortgesetzt, auch eine schon gespeicherte. Sonst legt die App eine neue Aktivität mit den bisherigen Einstellungen an
 (Waffe, Munition, Stand, Ablauf). Ist noch eine unpassende, ungespeicherte Aktivität offen, fragt die App vorher nach.
+Passt die Scheibe aus dem Link (Kürzel, `max`) nicht und hat die Aktivität noch keine Treffer, wechselt die App auf die
+passende Scheibe – über einen Wertungsmodus mit dieser Scheibe, sonst direkt. Mit Treffern bleibt die Scheibe (Hinweis).
 
 Fotos ohne Netz am Stand: später zu Hause an Claude bzw. Gemini schicken; die Links funktionieren jederzeit.
 
 ## So rechnet die App
 
 - Lage je Treffer in mm ab Scheibenmitte, x nach rechts, y nach oben.
-- Maße der ISSF-Scheiben (Radius): Präzision Innenzehn 12,5 mm, 10 = 25 mm, jeder weitere Ring +25 mm, Spiegel bis
-  Ring 7 (100 mm). Duell Innenzehn 25 mm, 10 = 50 mm, jeder weitere Ring +40 mm, Spiegel bis Ring 5 (250 mm). Die
-  26×26-Scheiben sind der Mittelteil dieser Scheiben in Originalgröße.
+- Maße aus der Scheibe der Aktivität (Radius = halber Durchmesser): höchster Ring, jeder weitere Ring + Ringbreite,
+  Innenzone. Beispiel Präzision: Innenzehn 12,5 mm, 10 = 25 mm, jeder weitere Ring +25 mm, Spiegel bis Ring 7 (100 mm);
+  Duell: Innenzehn 25 mm, 10 = 50 mm, +40 mm, Spiegel bis Ring 5 (250 mm). Die 26×26-Scheiben sind der Mittelteil
+  dieser Scheiben in Originalgröße.
+- Die Aktivität speichert eine Kopie ihrer Scheibe: spätere Änderungen in den Stammdaten ändern gespeicherte Einträge nicht.
 - **Linienberührung zählt:** wirksamer Abstand = Abstand der Lochmitte − halber Geschossdurchmesser. Der Ring ist
   der kleinste, dessen Radius ≥ wirksamer Abstand ist.
 - Das Kaliber kommt aus dem Link (`kal`), sonst aus Waffe bzw. Munition (z. B. „9 mm Luger“ → 9, „.22 lr“ → 5,6,
@@ -88,7 +97,8 @@ den Spiegel und alle Treffer, „Ganze Scheibe“ zeigt bis Ring 1.
 | Teil | Bedeutung |
 |---|---|
 | `v` | Format-Version (1). Höhere Versionen weist die App mit dem Hinweis „App aktualisieren“ ab |
-| `scheibe` | `praezision` oder `duell` (optional) |
+| `scheibe` | Kürzel der Scheibe aus den Stammdaten, z. B. `praezision`, `duell`, `lp` (optional; auch `luftpistole`, `precision`) |
+| `max` | Höchstwert der Wertung (optional), wählt unter Scheiben mit gleichem Kürzel, z. B. `11` = „Präzision 1–11“ |
 | `kal` | Geschossdurchmesser in mm (optional, 4–13) |
 | `serie` | Runde 1–20 (optional; ohne: nächste freie Runde) |
 | `t` | Treffer `x,y` in mm, mit `;` getrennt, höchstens 20, Werte über ±400 mm werden übersprungen |
@@ -105,4 +115,4 @@ Die Daten stehen nach dem `#` und werden deshalb nicht an GitHub übertragen. Di
   sein – bei Abweichungen beide mit demselben Foto vergleichen.
 - Am iPhone öffnet ein Link Safari statt der App vom Home-Bildschirm (eigene Datenbank). Dort ist der Weg derzeit
   nicht sinnvoll.
-- Andere Scheiben (z. B. ISSF-10-m-Luftpistole, IPSC, Fallscheiben) und andere Höchstwerte haben kein Trefferbild.
+- Scheiben ohne Maße, IPSC und Fallscheiben haben kein Trefferbild.

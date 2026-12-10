@@ -1,16 +1,17 @@
 // Trefferbild-Dialog: Treffer auf der Scheibe setzen, verschieben und prüfen; Import per Link (#treffer?…).
 // Der Dialog arbeitet auf einer Kopie (Runden + Lagen) – erst „Übernehmen“ schreibt in die Aktivität.
-import { findProfileForState, applyProfileToState } from '../core/masterdata.js';
+import { applyProfileToState } from '../core/masterdata.js';
 import { cloneSessionToEditor, createNewEditorState, getTargetPlan, getTodayIso } from '../core/model.js';
-import { getRingMax, getRowLabel, getTileStyle } from '../core/scoring.js';
+import { getRowLabel, getTileStyle } from '../core/scoring.js';
 import { isShootingSession } from '../core/sessionType.js';
 import { getShotValueForMode } from '../core/stats.js';
 import { PAGES_URL } from '../core/appinfo.js';
 import { buildPhotoInstructions, extractShotLink, isShotLink, parseShotLink } from '../core/shotLink.js';
 import {
   computeGroupStats, describeOffset, getPlotCaliberMm, getPlotFace, getViewRadius, MAX_PLOT_MM,
-  getPlotRingMax, isSamePlotValue, normalizeCaliberMm, normalizeShotPlots, PLOT_FACES, scoreShot
+  isSamePlotValue, normalizeCaliberMm, normalizeShotPlots, scoreShot
 } from '../core/shotPlot.js';
+import { findTargetForLink } from '../core/targets.js';
 import { store } from '../store.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { pickDiscipline } from './discipline.js';
@@ -41,7 +42,7 @@ function rescore(r, s) {
   const k = key(r, s);
   const p = work.plots.get(k);
   if (!p || work.manual.has(k)) return;
-  work.rounds[r][s] = scoreShot(work.face, p.x, p.y, work.caliber, work.ringMax).token;
+  work.rounds[r][s] = scoreShot(work.face, p.x, p.y, work.caliber).token;
 }
 
 /**
@@ -51,19 +52,19 @@ function rescore(r, s) {
 export function openShotPlot({ round = store.activeRound, imported = null } = {}) {
   const face = getPlotFace(store.state);
   if (!face) {
-    showToast('Trefferbild nur mit Präzisions-, Duell- oder Luftpistolenscheibe und passender Wertung (Setup → Ablauf).');
+    showToast('Trefferbild nur mit einer Scheibe mit Maßen (Stammdaten → Scheiben, im Wertungsmodus wählen).');
     return false;
   }
   const rounds = store.state.rounds.map(row => [...row]);
   const plots = new Map(normalizeShotPlots(store.state.shotPlots, rounds).map(p => [key(p.r, p.s), { x: p.x, y: p.y }]));
   work = {
-    face, ringMax: getRingMax(store.state), rounds, plots, manual: new Set(), round: Math.max(0, Math.min(rounds.length - 1, round)),
+    face, ringMax: face.ringMax, rounds, plots, manual: new Set(), round: Math.max(0, Math.min(rounds.length - 1, round)),
     selected: null, caliber: getPlotCaliberMm(store.state), full: false, note: ''
   };
   // Treffer, deren Wert nicht zur Lage passt (Grenzfall von Hand entschieden), bleiben unverändert
   plots.forEach((p, k) => {
     const [r, s] = k.split(':').map(Number);
-    if (!isSamePlotValue(face, scoreShot(face, p.x, p.y, work.caliber, work.ringMax).token, rounds[r][s])) work.manual.add(k);
+    if (!isSamePlotValue(face, scoreShot(face, p.x, p.y, work.caliber).token, rounds[r][s])) work.manual.add(k);
   });
   if (imported) applyImport(imported);
   byId('inputPlotCaliber').value = fmtMm(work.caliber);
@@ -77,9 +78,7 @@ function applyImport({ shots, ringMax, caliberMm, series, dropped }) {
   const plan = getTargetPlan(store.state);
   const notes = [];
   if (ringMax && ringMax !== work.ringMax) {
-    notes.push(getPlotRingMax(work.face).includes(ringMax)
-      ? `Wertung bis ${ringMax} aus dem Link nicht übernommen – die Aktivität hat schon Treffer (Wertung bis ${work.ringMax}).`
-      : `Wertung bis ${ringMax} passt nicht zu dieser Scheibe – Wertung bis ${work.ringMax} bleibt.`);
+    notes.push(`Wertung bis ${ringMax} aus dem Link nicht übernommen – es gilt „${store.state.target.name}“ (bis ${work.ringMax}).`);
   }
   let r;
   if (series && series <= work.rounds.length) {
@@ -129,7 +128,7 @@ function renderShotPlot() {
   let borderCount = 0;
   const shots = all.map(p => {
     if (p.r !== round) return { x: p.x, y: p.y, kind: 'other' };
-    const sc = scoreShot(face, p.x, p.y, work.caliber, work.ringMax);
+    const sc = scoreShot(face, p.x, p.y, work.caliber);
     const border = Boolean(sc.borderline) && !work.manual.has(key(p.r, p.s));
     if (border) borderCount += 1;
     return { x: p.x, y: p.y, kind: border ? 'border' : 'active', selected: p.s === work.selected, label: String(p.s + 1), slot: p.s };
@@ -159,7 +158,7 @@ function renderSelected() {
   box.classList.toggle('hidden', !p);
   if (!p) return;
   const token = work.rounds[work.round][s];
-  const sc = scoreShot(work.face, p.x, p.y, work.caliber, work.ringMax);
+  const sc = scoreShot(work.face, p.x, p.y, work.caliber);
   const manual = work.manual.has(key(work.round, s));
   const info = [`Schuss ${s + 1}: ${token || '–'}`, `${fmtMm(sc.distance)} mm von der Mitte`];
   if (sc.borderline) info.push(`${fmtMm(sc.borderline.gap)} mm an der Linie ${sc.borderline.options.join('/')}`);
@@ -308,7 +307,7 @@ export function bindShotPlotEvents() {
 
   // Einstellungen → Funktionen: Auftrag für das Claude-Projekt bzw. den Gemini-Gem
   const textEl = byId('photoInstructionsText');
-  const fillText = () => { textEl.value = buildPhotoInstructions(getAppUrl()); };
+  const fillText = () => { textEl.value = buildPhotoInstructions(getAppUrl(), store.targets); };
   byId('btnShowPhotoInstructions').addEventListener('click', () => {
     fillText();
     textEl.classList.toggle('hidden');
@@ -397,36 +396,33 @@ export function renderShotPlotButton() {
 
 // ---------------------------------------------------------------- Import per Link
 
-// Aktivität für den Import: heutige Aktivität im Editor fortsetzen, sonst neue mit denselben Einstellungen
-function prepareStateForImport(faceId, ringMax) {
-  const fitMax = (s) => {
-    const face = getPlotFace(s) || PLOT_FACES[s.targetFace];
-    if (face && ringMax && getPlotRingMax(face).includes(ringMax)) s.ringMax = ringMax;
-  };
+// Scheibe aus den Stammdaten passend zum Link (Kürzel, Höchstwert) setzen – über einen Wertungsmodus mit
+// dieser Scheibe, sonst direkt. Ohne passende Scheibe bleibt die Aktivität unverändert.
+function setTargetForLink(state, code, ringMax) {
+  const current = state.scoringMode === 'rings' && state.target && state.target.scaled ? state.target : null;
+  const wanted = code || (current && current.code) || 'praezision';
+  const preferId = current ? current.id : '';
+  const target = findTargetForLink(store.targets, wanted, ringMax, preferId) || findTargetForLink(store.targets, wanted, null, preferId);
+  if (!target) return state;
+  const profiles = store.scoringProfiles.filter(p => p.mode === 'rings' && p.targetId === target.id);
+  const profile = profiles.find(p => p.targetType === 'target') || profiles[0];
+  if (profile) return applyProfileToState(state, profile, store.targets);
+  return Object.assign(state, cloneSessionToEditor({ ...state, scoringProfileId: '', scoringMode: 'rings', targetType: 'target', target: { ...target } }));
+}
+
+// Aktivität für den Import: heutige Aktivität im Editor fortsetzen, sonst neue mit denselben Einstellungen.
+// Scheibe/Wertung aus dem Link nur übernehmen, solange die Aktivität noch keine Treffer hat.
+function prepareStateForImport(code, ringMax) {
+  const fits = (s) => getPlotFace(s) && (!code || s.target.code === code) && (!ringMax || s.target.ringMax === ringMax);
   const st = store.state;
   const usable = (s) => isShootingSession(s) && s.withFormat && getPlotFace(s);
   if (usable(st) && st.date === getTodayIso()) {
-    if (faceId && getPlotFace(st).id !== faceId && !st.rounds.some(row => row.some(Boolean))) {
-      st.targetType = 'target';
-      st.targetFace = faceId;
-      if (!getPlotRingMax(PLOT_FACES[faceId]).includes(getRingMax(st))) st.ringMax = PLOT_FACES[faceId].top;
-      const profile = findProfileForState(store.scoringProfiles, st);
-      st.scoringProfileId = profile ? profile.id : '';
-    }
-    if (!st.rounds.some(row => row.some(Boolean))) fitMax(st); // Wertung nur ändern, solange keine Treffer da sind
+    if (!fits(st) && !st.rounds.some(row => row.some(Boolean))) setTargetForLink(st, code, ringMax);
     return;
   }
   const base = pickDiscipline(st);
-  let next = createNewEditorState({ ...base, date: getTodayIso(), sessionType: isShootingSession(st) ? st.sessionType : 'training', withFormat: true });
-  if (!getPlotFace(next) || (faceId && getPlotFace(next).id !== faceId)) {
-    const wanted = faceId || 'precision';
-    const profile = store.scoringProfiles.find(p => p.mode === 'rings' && p.targetType === 'target' && p.targetFace === wanted);
-    if (profile) applyProfileToState(next, profile);
-    if (!getPlotFace(next) || getPlotFace(next).id !== wanted) {
-      next = cloneSessionToEditor({ ...next, scoringProfileId: '', scoringMode: 'rings', ringMax: PLOT_FACES[wanted].top, targetType: 'target', targetFace: wanted });
-    }
-  }
-  fitMax(next);
+  const next = createNewEditorState({ ...base, date: getTodayIso(), sessionType: isShootingSession(st) ? st.sessionType : 'training', withFormat: true });
+  if (!fits(next)) setTargetForLink(next, code, ringMax);
   store.state = next;
   store.isDirty = false;
   store.activeRound = 0;
@@ -441,9 +437,12 @@ export function importShotLink(hash) {
     showToast(parsed.error);
     return true;
   }
-  if (parsed.faceId && !PLOT_FACES[parsed.faceId]) parsed.faceId = '';
+  if (parsed.code && !store.targets.some(t => t.scaled && t.code === parsed.code)) {
+    showToast(`Scheibe „${parsed.code}“ fehlt unter Stammdaten → Scheiben – Treffer kommen auf die Scheibe der Aktivität.`);
+    parsed.code = '';
+  }
   const run = () => {
-    prepareStateForImport(parsed.faceId, parsed.ringMax);
+    prepareStateForImport(parsed.code, parsed.ringMax);
     saveDraftToLocal();
     store.activeTab = 'hits';
     if (store.activeView !== 'editor') switchView('editor');

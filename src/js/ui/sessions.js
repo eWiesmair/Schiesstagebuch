@@ -239,7 +239,7 @@ export function startNewSession() {
 export function openCaptureFromHome() {
   const fresh = () => {
     store.state = createNewEditorState({ date: getTodayIso() });
-    if (store.scoringProfiles[0]) applyProfileToState(store.state, store.scoringProfiles[0]);
+    if (store.scoringProfiles[0]) applyProfileToState(store.state, store.scoringProfiles[0], store.targets);
     store.isDirty = false;
     store.activeRound = 0;
     store.activeShot = 0;

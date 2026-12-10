@@ -1,8 +1,9 @@
 // Wertungsregeln: Höchstwert, gültige Eingaben, Farben, Einheiten und Beschriftungen.
 import {
   DEFAULT_IPSC_HITS_PER_PAPER, DEFAULT_IPSC_PAPER_TARGETS, DEFAULT_RING_MAX, DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND, IPSC_NOT_SCORED, IPSC_TILE_STYLES,
-  DEFAULT_TARGET_FACE, MAX_RING_MAX, MIN_RING_MAX, PLATE_HIT, PLATE_MISS, RING_TILE_STYLES, SCORING_MODES, TARGET_FACE_IDS, TARGET_FACES
+  MAX_RING_MAX, MIN_RING_MAX, PLATE_HIT, PLATE_MISS, RING_TILE_STYLES, SCORING_MODES
 } from './constants.js';
+import { getInnerLabel } from './targets.js';
 
 export { getSessionType, getSessionTypeLabel } from './sessionType.js';
 
@@ -26,21 +27,10 @@ export function clampInt(value, min, max, fallback) {
   return Math.min(max, Math.max(min, Math.round(n)));
 }
 
-// Art der Zielscheibe: nur beim Icon "Zielscheibe" ('precision' | 'duel' | 'lp'), sonst ''
-export function normalizeTargetFace(targetType, face) {
-  if (targetType !== 'target') return '';
-  return TARGET_FACE_IDS.includes(face) ? face : DEFAULT_TARGET_FACE;
-}
-
-export function getTargetFace(state) {
-  const id = normalizeTargetFace(state && (state.targetType || 'target'), state && state.targetFace);
-  return id ? { id, ...TARGET_FACES[id] } : null;
-}
-
-// Bezeichnung des X-Treffers: Innenzehner bzw. bei der Luftpistolenscheibe "Mitte"
+// Bezeichnung des X-Treffers aus der Scheibe: Innenzehner/X bzw. z. B. Mitte
 export function getXLabel(state) {
-  const face = getTargetFace(state);
-  return face ? { long: face.xLabel, short: face.xShort } : { long: 'Innenzehner', short: 'X' };
+  const target = state && (state.target || (state.targetFace === 'lp' ? { innerLabel: 'Mitte' } : null)); // alte Einträge ohne Scheibe
+  return getInnerLabel(target);
 }
 
 export function getRingMax(state) {

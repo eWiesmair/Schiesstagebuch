@@ -1,26 +1,18 @@
 // Stammdaten: Scheiben – Maße (maßstabsgetreu) und Punktewertung, Vorlagen, gezeichnete Vorschau.
-import {
-  describeTarget, getTargetGeometry, sanitizeTarget, TARGET_TEMPLATES
-} from '../../core/targets.js';
-import { getViewRadius } from '../../core/shotPlot.js';
+import { describeTarget, sanitizeTarget, TARGET_TEMPLATES } from '../../core/targets.js';
+import { cloneSessionToEditor } from '../../core/model.js';
 import { store } from '../../store.js';
 import { openConfirm, showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
-import { renderTargetSvg } from '../targetSvg.js';
+import { markDirty } from '../draft.js';
+import { renderAllEditorUI } from '../editor.js';
+import { renderTargetPreview } from '../targetSvg.js';
 import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, createMasterRow, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
+import { renderProfileList } from './profiles.js';
 
 let formInnerScoring = 'x';
 
 const fmt = (v) => (v === null || v === undefined || v === '' ? '' : String(v).replace('.', ','));
-
-// Scheibe als SVG (ganze Scheibe) bzw. einfaches Symbol ohne Maße
-export function renderTargetPreview(target, className = 'w-full h-full block') {
-  const geo = getTargetGeometry(target);
-  if (!geo) {
-    return `<svg class="${className}" viewBox="0 0 64 64" role="img" aria-label="Scheibe ohne Maße"><rect width="64" height="64" fill="#1b1e24"/><circle cx="32" cy="32" r="24" fill="none" stroke="#C2A478" stroke-width="2" stroke-dasharray="4 3"/><text x="32" y="37" font-size="13" text-anchor="middle" fill="#C2A478" font-family="Barlow Condensed, sans-serif" font-weight="700">0–${target.ringMax}</text></svg>`;
-  }
-  return renderTargetSvg(geo, { R: getViewRadius(geo, [], { full: true }), className });
-}
 
 function readForm() {
   const v = (id) => byId(id).value;
@@ -132,8 +124,16 @@ export async function saveTargetForm() {
     return setError('targetFormError', `„${rec.name}“ ist bereits vorhanden.`);
   }
   store.targets = existing ? store.targets.map(t => (t.id === rec.id ? rec : t)) : [...store.targets, rec];
+  // Offene Aktivität mit dieser Scheibe übernimmt die Änderung (gespeicherte behalten ihre Kopie)
+  if (existing && store.state.target && store.state.target.id === rec.id) {
+    store.state.target = { ...rec };
+    Object.assign(store.state, cloneSessionToEditor(store.state));
+    markDirty();
+  }
   closeTargetForm();
   renderTargetList();
+  renderProfileList();
+  renderAllEditorUI();
   showToast(existing ? 'Scheibe aktualisiert' : `${rec.name} angelegt`);
   await persist('targets', store.targets);
 }
@@ -141,7 +141,12 @@ export async function saveTargetForm() {
 function confirmRemoveTarget(id) {
   const t = store.targets.find(x => x.id === id);
   if (!t || store.targets.length <= 1) return;
-  openConfirm('Scheibe löschen?', `„${t.name}“ löschen? Gespeicherte Aktivitäten behalten ihre Wertung.`, async () => {
+  const usedBy = store.scoringProfiles.filter(p => p.mode === 'rings' && p.targetId === id);
+  if (usedBy.length) {
+    showToast(`„${t.name}“ wird von ${usedBy.map(p => `„${p.name}“`).join(', ')} verwendet – dort zuerst eine andere Scheibe wählen.`);
+    return;
+  }
+  openConfirm('Scheibe löschen?', `„${t.name}“ löschen? Gespeicherte Aktivitäten behalten ihre Scheibe und Wertung.`, async () => {
     store.targets = store.targets.filter(x => x.id !== id);
     if (store.targetEditId === id) closeTargetForm();
     renderTargetList();
