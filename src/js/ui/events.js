@@ -14,7 +14,7 @@ import { bindSensorEvents } from './sensor.js';
 import { markDirty, saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI, renderSetupUI, renderTabsUI, selectRangeById, selectScoringProfileById, selectWeaponById, selectWeaponCaliber, switchView } from './editor.js';
 import {
-  closePngModal, downloadPng, downloadReport, downloadZoom, enableRepeatDownloads, openPngModal, openReportView
+  closePngModal, downloadPlotPng, downloadPng, downloadReport, downloadZoom, enableRepeatDownloads, openPlotView, openPngModal, openReportView
 } from './export.js';
 import { getKeypadTokens, handleBackspace, setIpscTime, stepIpscPenalty, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
 import { FILTER_IDS, renderLogbookView, resetLogbookPaging, showMoreLogbookEntries, toggleFilterPanel } from './logbook.js';
@@ -72,6 +72,8 @@ export function bindEvents() {
   byId('btnReportDownload').addEventListener('click', downloadReport);
   byId('btnPngView').addEventListener('click', () => { closePngModal(); openZoomModal(); });
   byId('btnReportView').addEventListener('click', openReportView);
+  byId('btnPlotPngDownload').addEventListener('click', downloadPlotPng);
+  byId('btnPlotPngView').addEventListener('click', openPlotView);
 
   // Confirm Modal
   byId('btnConfirmCancel').addEventListener('click', () => {

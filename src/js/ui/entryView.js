@@ -12,7 +12,7 @@ import { computeStatistics, getCurrentRounds } from '../core/stats.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
 import { switchView, renderTabsUI } from './editor.js';
-import { openPngModal } from './export.js';
+import { openPlotView, openPngModal } from './export.js';
 import { openZoomModal } from './dialogs.js';
 import { renderTargetSvg } from './targetSvg.js';
 import { confirmDeleteSession, duplicateSessionAsTemplate, loadSessionIntoEditor } from './sessions.js';
@@ -168,6 +168,7 @@ export function bindEntryEvents() {
     loadSessionIntoEditor(store.viewEntryId, { fromEntry: true });
   });
   byId('btnEntryPng').addEventListener('click', openPngModal);
+  byId('btnEntryPlotPng').addEventListener('click', openPlotView);
   byId('btnEntryTemplate').addEventListener('click', () => duplicateSessionAsTemplate(store.viewEntryId));
   byId('btnEntryDelete').addEventListener('click', () => confirmDeleteSession(store.viewEntryId));
   entryCanvas.addEventListener('click', openZoomModal);

@@ -11,6 +11,7 @@ import { computeStatistics } from './stats.js';
 export { layoutActivityCard } from './canvas/activity.js';
 export { computeGridLayout } from './canvas/grid.js';
 export { layoutCompetitionReport, renderCompetitionReportTo } from './canvas/report.js';
+export { PLOT_PNG, hasShotPlotImage, renderShotPlotTo } from './canvas/plot.js';
 
 export function renderCanvasTo(targetCtx, targetState) {
   // DryFire, Weiterbildung, Siegerehrung: Eckdaten statt Trefferbild

@@ -5,7 +5,7 @@ import { cloneSessionToEditor, createNewEditorState, getTargetPlan, getTodayIso 
 import { getRowLabel, getTileStyle } from '../core/scoring.js';
 import { isShootingSession } from '../core/sessionType.js';
 import { PAGES_URL } from '../core/appinfo.js';
-import { buildClaudeInstructions, isShotLink, parseShotLink } from '../core/shotLink.js';
+import { buildPhotoInstructions, extractShotLink, isShotLink, parseShotLink } from '../core/shotLink.js';
 import {
   computeGroupStats, describeOffset, getPlotCaliberMm, getPlotFace, getViewRadius, MAX_PLOT_MM,
   normalizeCaliberMm, normalizeShotPlots, PLOT_FACES, scoreShot
@@ -301,24 +301,34 @@ export function bindShotPlotEvents() {
   });
   caliberInput.addEventListener('blur', () => { if (work) caliberInput.value = fmtMm(work.caliber); });
 
-  // Einstellungen → Funktionen: Auftrag für das Claude-Projekt
-  const textEl = byId('claudeInstructionsText');
-  const fillText = () => { textEl.value = buildClaudeInstructions(getAppUrl()); };
-  byId('btnShowClaudeInstructions').addEventListener('click', () => {
+  // Einstellungen → Funktionen: Auftrag für das Claude-Projekt bzw. den Gemini-Gem
+  const textEl = byId('photoInstructionsText');
+  const fillText = () => { textEl.value = buildPhotoInstructions(getAppUrl()); };
+  byId('btnShowPhotoInstructions').addEventListener('click', () => {
     fillText();
     textEl.classList.toggle('hidden');
   });
-  byId('btnCopyClaudeInstructions').addEventListener('click', async () => {
+  byId('btnCopyPhotoInstructions').addEventListener('click', async () => {
     fillText();
     try {
       await navigator.clipboard.writeText(textEl.value);
-      showToast('Auftrag kopiert – in der Claude-App als Projekt-Anweisung einfügen');
+      showToast('Auftrag kopiert – als Anweisung im Claude-Projekt bzw. Gemini-Gem einfügen');
     } catch {
       textEl.classList.remove('hidden');
       textEl.select();
       showToast('Kopieren nicht erlaubt – Text markieren und kopieren');
     }
   });
+  // Rückfallweg: Link bzw. ganze KI-Antwort einfügen
+  const linkInput = byId('inputShotLink');
+  const openPasted = () => {
+    const hash = extractShotLink(linkInput.value);
+    if (!hash) return showToast('Kein Treffer-Link gefunden – er enthält „#treffer?…“.');
+    linkInput.value = '';
+    importShotLink(hash);
+  };
+  byId('btnOpenShotLink').addEventListener('click', openPasted);
+  linkInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); openPasted(); } });
 
   // Antippen / Ziehen auf der Scheibe
   const wrap = byId('plotTargetWrap');

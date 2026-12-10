@@ -1,4 +1,4 @@
-// Treffer per Link übernehmen (z. B. aus einer Fotoauswertung in der Claude-App):
+// Treffer per Link übernehmen (z. B. aus einer Fotoauswertung in der Claude- oder Gemini-App):
 //   …/Schiesstagebuch.html#treffer?v=1&scheibe=praezision&kal=9&serie=2&t=-12.5,30;40,-5;3,-8
 // t: Treffer als „x,y“ in mm ab Scheibenmitte (x rechts, y oben), mit „;“ getrennt.
 // Die Daten stehen nach dem „#“ und werden daher nicht an den Server übertragen.
@@ -12,6 +12,25 @@ const FACE_ALIASES = { praezision: 'precision', 'präzision': 'precision', preci
 
 export function isShotLink(hash) {
   return typeof hash === 'string' && hash.toLowerCase().startsWith(SHOT_LINK_PREFIX);
+}
+
+/**
+ * Treffer-Link aus eingefügtem Text holen (ganze Adresse, nur „#treffer?…“ oder „treffer?…“, auch mitten in
+ * einer KI-Antwort). Liefert „#treffer?…“ oder ''.
+ */
+export function extractShotLink(text) {
+  const find = (src) => {
+    const m = String(src || '').replace(/&amp;/gi, '&').match(/#?treffer\?[^\s`'"<>()[\]]+/i);
+    return m ? `#${m[0].replace(/^#/, '')}`.replace(/[.,;:!]+$/, '') : '';
+  };
+  const direct = find(text);
+  if (direct) return direct;
+  // Adresse in einer Weiterleitung (…?q=https%3A…%23treffer%3Fv%3D1…) steckt kodiert drin
+  try {
+    return find(decodeURIComponent(String(text || '')));
+  } catch {
+    return '';
+  }
 }
 
 /**
@@ -65,7 +84,7 @@ export function buildShotLink(base, { faceId = 'precision', caliberMm = null, se
 }
 
 /** Auftrag für ein Claude-Projekt (Projekt-Anweisungen), damit die Antwort einen passenden Link enthält. */
-export function buildClaudeInstructions(appUrl) {
+export function buildPhotoInstructions(appUrl) {
   return `Du wertest Fotos von Pistolen-Zielscheiben für mein Schießtagebuch aus.
 
 SCHEIBE (wenn ich nichts anderes schreibe): 25-m-Präzisionsscheibe (ISSF), Maße als Radius ab Mitte:
@@ -81,11 +100,12 @@ SO GEHST DU VOR
 ANTWORT (kurz, genau in dieser Form)
 - je Treffer eine Zeile: „Nr. – x / y mm – geschätzter Ring“; liegt ein Treffer näher als 2 mm an einer Ringlinie, mit ⚠ markieren
 - Summe der geschätzten Ringe
-- zum Schluss ein Markdown-Link mit dem Text „Im Schießtagebuch übernehmen“ auf diese Adresse:
+- danach ein Markdown-Link mit dem Text „Im Schießtagebuch übernehmen“ auf diese Adresse:
   ${appUrl}${SHOT_LINK_PREFIX}?v=${SHOT_LINK_VERSION}&scheibe=praezision&kal=KALIBER&serie=SERIE&t=X1,Y1;X2,Y2;X3,Y3
   · Zahlen mit Punkt als Dezimaltrennzeichen, Treffer mit „;“ getrennt, keine Leerzeichen
   · scheibe=duell bei der Duellscheibe
   · kal = Geschossdurchmesser in mm (9 mm → 9, .22 → 5.6, .38/.357 → 9.1, .45 → 11.5); nenne ich keines, „&kal=…“ weglassen
   · serie = Seriennummer, nur wenn ich eine nenne, sonst „&serie=…“ weglassen
+- zum Schluss dieselbe Adresse noch einmal als reinen Text in einem Codeblock (zum Kopieren, falls der Link nicht antippbar ist) – Adresse nie kürzen, umschreiben oder über eine Suche/Weiterleitung führen
 Die App rechnet die Ringwerte aus der Lage und dem Kaliber selbst nach (Linienberührung zählt).`;
 }

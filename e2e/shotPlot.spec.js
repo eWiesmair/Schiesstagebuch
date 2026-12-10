@@ -1,4 +1,4 @@
-import { APP_URL, expect, goHome, test, visible } from './helpers.js';
+import { APP_URL, expect, expectPngDownload, goHome, test, visible } from './helpers.js';
 
 // Präzisionsscheibe, 9 mm: X (Mitte) · 9 (40 mm) · 8 (60 mm) · 9 (51 mm, Rand berührt die 9er-Linie) · 8 (55,5 mm, Grenzfall 9/8)
 const LINK_SERIES_1 = '#treffer?v=1&scheibe=praezision&kal=9&t=0,0;0,-40;60,0;51,0;55.5,0';
@@ -51,6 +51,17 @@ test('Treffer-Link öffnet das Trefferbild, Grenzfall wählen, zweite Serie, Ein
   await expect(page.locator('#entryPlotStats')).toContainText('8 Treffer');
   await expect(page.locator('#entryPlotStats')).toContainText('Treffpunkt');
   await expect(page.locator('#entryPlotSvg circle[fill="#38bdf8"]')).toHaveCount(8);
+
+  // Trefferbild als PNG: aus der Karte (Vollbild) und im PNG-Dialog speichern
+  await page.click('#btnEntryPlotPng');
+  await visible(page, 'zoomModal');
+  await expect(page.locator('#zoomTitle')).toHaveText('Trefferbild');
+  await expect(page.locator('#zoomPreviewImg')).toHaveAttribute('src', /^blob:/);
+  await expectPngDownload(page, () => page.click('#btnZoomDownload'), /_Trefferbild_.*\.png$/);
+  await page.click('#btnCloseZoom');
+  await page.click('#btnEntryPng');
+  await visible(page, 'pngPlotBlock');
+  await expectPngDownload(page, () => page.click('#btnPlotPngDownload'), /_Trefferbild_.*\.png$/);
 });
 
 test('Treffer-Link beim Start der App', async ({ page }) => {
@@ -91,15 +102,22 @@ test('Trefferbild von Hand: antippen, auswählen, löschen; Tastenfeld leert die
   await expect(page.locator('#shotPlotHint')).toContainText('Treffer auf der Scheibe setzen');
 });
 
-test('Einstellungen → Funktionen zeigt den Auftrag für Claude', async ({ page }) => {
+test('Einstellungen → Funktionen: Auftrag für Claude/Gemini, eingefügter Link öffnet das Trefferbild', async ({ page }) => {
   await page.click('#homeTileBackup');
   await visible(page, 'viewBackup');
   await page.click('#backupFeatures .master-toggle');
-  await page.click('#btnShowClaudeInstructions');
-  await visible(page, 'claudeInstructionsText');
-  const text = await page.locator('#claudeInstructionsText').inputValue();
+  await page.click('#btnShowPhotoInstructions');
+  await visible(page, 'photoInstructionsText');
+  const text = await page.locator('#photoInstructionsText').inputValue();
   expect(text).toContain('Schiesstagebuch.html#treffer?v=1&scheibe=praezision');
   expect(text).toContain('Pflaster');
+
+  // Rückfallweg: ganze Antwort einfügen
+  await page.fill('#inputShotLink', 'Hier der Code:\n' + LINK_SERIES_1.slice(1));
+  await page.click('#btnOpenShotLink');
+  await visible(page, 'viewEditor');
+  await visible(page, 'shotPlotModal');
+  await expect(page.locator('#plotRoundLabel')).toContainText('Runde 01 (5/5)');
 });
 
 test('Trefferbild nur bei passender Scheibe (nicht bei IPSC)', async ({ page }) => {
