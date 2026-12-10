@@ -18,7 +18,7 @@ import {
   dbApplyRemoteChanges, dbGetJournal, dbGetMeta, dbGetTrash, dbMarkSynced, dbReadSyncState, dbSetMeta, onJournalChange
 } from '../core/db.js';
 import { formatDateTime } from '../core/format.js';
-import { sanitizeJournal } from '../core/journal.js';
+import { MANTIS_DELETED_META_KEY, mergeMantisDeletedIds, sanitizeJournal } from '../core/journal.js';
 import { DEFAULT_SCORING_PROFILES, sanitizeScoringProfileList, sanitizeWeaponList } from '../core/masterdata.js';
 import { sanitizeClubList, sanitizeShooter } from '../core/people.js';
 import { sanitizeRangeList } from '../core/ranges.js';
@@ -322,6 +322,7 @@ async function reloadFromDb() {
   const targets = await dbGetMeta('targets', null);
   store.targets = targets ? sanitizeTargetList(targets) : defaultTargets();
   store.trash = sanitizeTrash(await dbGetTrash());
+  store.mantisDeletedIds = mergeMantisDeletedIds(await dbGetMeta(MANTIS_DELETED_META_KEY, []));
   await refreshAfterMasterImport();
 }
 

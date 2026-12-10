@@ -106,7 +106,8 @@ Die Idee, beim Speichern automatisch zu exportieren, ist richtig – die beste U
 Meta `afterSaveOffer`): zeigt nach „Aktivität speichern“ Knöpfe zum Sichern (Handy: Teilen-Menü, PC: Download) und
 zum Erstellen des PNG. Variante C (automatischer Download) wurde nicht umgesetzt.
 
-Die Backup-Datei enthält immer **alles** (Einträge, Waffen, Munition) mit Zeitstempel im Namen,
+Die Backup-Datei enthält immer **alles** (Einträge, alle Stammdaten, Schützendaten, Behördenkontakte, MantisX-IDs gelöschter
+Einträge) mit Zeitstempel im Namen,
 z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 
 ### Ebene 4 – Abgleich zwischen Geräten/Adressen

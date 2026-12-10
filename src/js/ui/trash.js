@@ -1,5 +1,6 @@
 // Papierkorb: gelöschte Einträge 30 Tage aufbewahren, wiederherstellen oder endgültig löschen.
 import { dbGetMeta, dbGetTrash, dbMoveSessionsToTrash, dbRestoreFromTrash, dbSetMeta, dbSetTrash } from '../core/db.js';
+import { mergeMantisDeletedIds } from '../core/journal.js';
 import { addDeletedMantisIds, MANTIS_DELETED_META_KEY } from '../core/mantisImport.js';
 import { summarizeEntry } from '../core/entry.js';
 import { formatShortDate } from '../core/format.js';
@@ -25,6 +26,7 @@ async function rememberDeletedMantisIds(sessions) {
     const prev = await dbGetMeta(MANTIS_DELETED_META_KEY, []);
     const next = addDeletedMantisIds(prev, sessions);
     if (next !== prev) await dbSetMeta(MANTIS_DELETED_META_KEY, next);
+    store.mantisDeletedIds = mergeMantisDeletedIds(next);
   } catch (err) {
     console.error('MantisX-IDs merken fehlgeschlagen:', err);
   }

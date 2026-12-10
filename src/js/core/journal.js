@@ -9,6 +9,7 @@
 // journal = { version, deviceId, seq, entries: { "kind:id": { u, h, r, d?, y? } } }
 //   u = Änderungszeit (ISO), h = Fingerabdruck, r = Änderungsnummer, d = Löschzeit (nur bei Grabsteinen),
 //   y = Änderungsnummer, die zuletzt mit der Cloud abgeglichen wurde (fehlt/≠ r → noch hochzuladen)
+import { MAX_MANTIS_DELETED } from './constants.js';
 
 export const JOURNAL_VERSION = 1;
 // Gespeichert (ab Datenbank-Version 2): Kopf { version, deviceId, seq } in meta, Einträge je Zeile im Store „journal“
@@ -28,9 +29,36 @@ export const SYNC_LIST_KINDS = {
 };
 export const SHOOTER_META_KEY = 'shooterProfile';
 export const SHOOTER_RECORD_ID = 'me';
+// MantisX-IDs gelöschter Einträge (der CSV-Import legt sie nicht erneut an): ein Datensatz „mantis:deleted“ { ids }
+export const MANTIS_DELETED_META_KEY = 'mantisDeletedIds';
+export const MANTIS_DELETED_RECORD_ID = 'deleted';
 
 // Alle Meta-Schlüssel, deren Änderung das Journal betrifft
-export const SYNC_META_KEYS = [...Object.keys(SYNC_LIST_KINDS), SHOOTER_META_KEY];
+export const SYNC_META_KEYS = [...Object.keys(SYNC_LIST_KINDS), SHOOTER_META_KEY, MANTIS_DELETED_META_KEY];
+
+// Datensatz-Art eines synchronisierten Meta-Schlüssels (sonst undefined)
+export function metaKeyKind(key) {
+  if (key === SHOOTER_META_KEY) return 'shooter';
+  if (key === MANTIS_DELETED_META_KEY) return 'mantis';
+  return SYNC_LIST_KINDS[key];
+}
+
+const MANTIS_ID_RE = /^\d{1,20}$/;
+// MantisX-IDs numerisch vergleichen (gleich lange Ziffernfolgen ohne führende Nullen)
+const compareMantisIds = (a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0);
+
+/**
+ * Liste gelöschter MantisX-IDs bereinigen bzw. mehrere Listen vereinigen: eindeutig, aufsteigend sortiert, höchstens
+ * MAX_MANTIS_DELETED (die neuesten = größten IDs bleiben). Sortiert, damit alle Geräte denselben Stand erreichen.
+ */
+export function mergeMantisDeletedIds(...lists) {
+  const ids = new Set();
+  lists.forEach(list => (Array.isArray(list) ? list : []).forEach(v => {
+    const id = String(v === null || v === undefined ? '' : v).trim().replace(/^0+(?=\d)/, '');
+    if (MANTIS_ID_RE.test(id)) ids.add(id);
+  }));
+  return [...ids].sort(compareMantisIds).slice(-MAX_MANTIS_DELETED);
+}
 
 const validIso = (v) => (typeof v === 'string' && Number.isFinite(Date.parse(v)) ? v : '');
 const time = (v) => { const t = Date.parse(v || ''); return Number.isFinite(t) ? t : 0; };
@@ -82,6 +110,8 @@ export function collectSyncRecords({ sessions = [], meta = {} } = {}) {
   });
   const shooter = meta[SHOOTER_META_KEY];
   if (hasShooterData(shooter)) out.push({ kind: 'shooter', id: SHOOTER_RECORD_ID, updatedAt: '', record: shooter });
+  const mantisIds = mergeMantisDeletedIds(meta[MANTIS_DELETED_META_KEY]);
+  if (mantisIds.length) out.push({ kind: 'mantis', id: MANTIS_DELETED_RECORD_ID, updatedAt: '', record: { ids: mantisIds } });
   return out;
 }
 

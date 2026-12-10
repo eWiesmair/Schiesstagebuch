@@ -4,7 +4,7 @@ import {
   describeSyncPlan, describeSyncResult, nextReadCursor, planCloudRead,
   planPendingUpload, planRemoteApply, sanitizeRemoteRecord, summarizeLocalJournal, SYNC_SCHEMA_VERSION
 } from '../src/js/core/cloudSync.js';
-import { collectSyncRecords, createJournal, hashRecord, reconcileJournal } from '../src/js/core/journal.js';
+import { collectSyncRecords, createJournal, hashRecord, listPendingChanges, markSynced, reconcileJournal } from '../src/js/core/journal.js';
 
 const T0 = '2026-12-01T10:00:00.000Z';
 const T1 = '2026-12-02T10:00:00.000Z';
@@ -158,6 +158,65 @@ describe('planRemoteApply', () => {
     expect(plan.applied).toBe(0);
     expect(plan.skipped).toEqual([{ kind: 'weapon', id: 'w2', reason: 'name' }, { kind: 'unbekannt', id: 'u1', reason: 'kind' }]);
     expect(plan.journal.entries['weapon:w2']).toBeUndefined();
+  });
+
+  describe('MantisX-Löschliste (mantis:deleted)', () => {
+    const withMantis = (ids) => {
+      const state = baseState();
+      state.meta.mantisDeletedIds = ids;
+      // Journal passend zum Bestand, alles schon abgeglichen
+      const built = reconcileJournal(createJournal('dev1'), collectSyncRecords(state), T0).journal;
+      state.journal = markSynced(built, listPendingChanges(built).map(({ kind, id, rev }) => ({ kind, id, rev })));
+      return state;
+    };
+    const item = (ids, updatedAt = T1, deletedAt = null) => ({ kind: 'mantis', id: 'deleted', updatedAt, deletedAt, record: deletedAt ? null : { ids } });
+
+    it('neues Gerät ohne eigene Liste übernimmt den Cloud-Stand (keine eigene Änderung)', () => {
+      const state = withMantis(null);
+      const plan = planRemoteApply(state, [item(['35825165', '35813177'])], NOW);
+      expect(plan.applied).toBe(1);
+      expect(plan.localChanges).toBe(0);
+      expect(plan.meta.mantisDeletedIds).toEqual(['35813177', '35825165']);
+      const entry = plan.journal.entries['mantis:deleted'];
+      expect(entry).toMatchObject({ u: T1 });
+      expect(entry.y).toBe(entry.r);
+      const records = collectSyncRecords({ sessions: state.sessions, meta: { ...state.meta, ...plan.meta } });
+      expect(reconcileJournal(plan.journal, records, NOW).changed).toBe(0);
+    });
+
+    it('vereinigt mit der eigenen Liste statt zu ersetzen; Mehr als in der Cloud → ausstehend (hochladen)', () => {
+      const state = withMantis(['111']);
+      const plan = planRemoteApply(state, [item(['222'])], NOW);
+      expect(plan.meta.mantisDeletedIds).toEqual(['111', '222']);
+      expect(plan.localChanges).toBe(1);
+      const entry = plan.journal.entries['mantis:deleted'];
+      expect(entry.u).toBe(NOW);
+      expect(entry.y).not.toBe(entry.r);
+      expect(planPendingUpload(plan.journal).upload).toEqual([expect.objectContaining({ kind: 'mantis', id: 'deleted', updatedAt: NOW })]);
+      // Journal passt zum gespeicherten Stand: kein weiterer Änderungsvermerk
+      const records = collectSyncRecords({ sessions: state.sessions, meta: { ...state.meta, ...plan.meta } });
+      expect(reconcileJournal(plan.journal, records, NOW).changed).toBe(0);
+    });
+
+    it('Cloud-Stand enthält die eigene Liste schon: übernehmen, nichts hochzuladen', () => {
+      const plan = planRemoteApply(withMantis(['111']), [item(['111', '222'])], NOW);
+      expect(plan.meta.mantisDeletedIds).toEqual(['111', '222']);
+      expect(plan.localChanges).toBe(0);
+      expect(planPendingUpload(plan.journal).upload).toEqual([]);
+    });
+
+    it('Cloud-Stand aus der Zukunft: eigene Änderung danach datiert (Regeln verlangen neueren Stand)', () => {
+      const future = '2026-12-09T10:03:00.000Z';
+      const plan = planRemoteApply(withMantis(['111']), [item(['222'], future)], NOW);
+      expect(plan.journal.entries['mantis:deleted'].u).toBe('2026-12-09T10:03:00.001Z');
+    });
+
+    it('Löschung in der Cloud entfernt die eigene Liste nicht (wird wieder hochgeladen)', () => {
+      const plan = planRemoteApply(withMantis(['111']), [item(null, T1, T1)], NOW);
+      expect(plan.meta.mantisDeletedIds).toEqual(['111']);
+      expect(plan.localChanges).toBe(1);
+      expect(plan.journal.entries['mantis:deleted'].d).toBeUndefined();
+    });
   });
 });
 

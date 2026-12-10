@@ -1,6 +1,7 @@
 // Cloud-Abgleich einrichten – gegen die Firebase-Emulatoren (Auth 9099, Firestore 8080).
 // Ablauf wie in docs/Firebase-Einrichtung.md: Konfiguration → Anmelden → Regeln → Sync-Passwort.
 import { expect, test as base } from '@playwright/test';
+import { mantisFiles } from '../e2e/mantisCsv.js';
 
 const PROJECT = 'demo-schiesstagebuch';
 const AUTH = 'http://127.0.0.1:9099';
@@ -399,4 +400,79 @@ test('Abgleich ohne Verbindung: erst wenn das Gerät wieder online ist', async (
 
   await context.setOffline(false);
   await expect.poll(async () => (await sessionDocs(uid)).length, { timeout: 15000 }).toBe(1);
+});
+
+/* ------------------------------ MantisX: gelöschte Sessions auf allen Geräten ------------------------------ */
+
+async function openFeatures(page) {
+  await page.click('#btnHeaderHome');
+  await page.click('#homeTileBackup');
+  await openBackupSection(page, 'backupFeatures');
+  await page.locator('#toggleMantis').check({ force: true });
+  await expect(page.locator('#mantisImportCard')).toBeVisible();
+}
+
+async function deleteEntry(page, date) {
+  await page.click('#btnHeaderHome');
+  await page.click('#homeTileLogbook');
+  await page.locator('#logbookList > button', { hasText: date }).click();
+  await page.click('#btnEntryDelete');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#logbookList > button', { hasText: date })).toHaveCount(0);
+}
+
+test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import legt sie nirgends erneut an', async ({ page, browser }) => {
+  const email = `mantis-${Date.now()}@example.com`;
+  const uid = await createUser(email);
+
+  // Gerät A: MantisX-Export importieren, Training vom 16.10. löschen, dann Cloud einrichten
+  await page.goto(APP);
+  await openFeatures(page);
+  await page.setInputFiles('#inputMantisCsv', mantisFiles());
+  await page.click('#btnMantisImport');
+  await expect(page.locator('#toast')).toContainText('MantisX importiert: 2 neu');
+  await deleteEntry(page, '16.10.2026');
+  await setUpDevice(page, email, { first: true });
+  await expect(syncResult(page)).toContainText('hochgeladen');
+  const docs = await api(`${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/users/${uid}/records?pageSize=100`);
+  expect(docs.documents.map(d => d.name.split('/').pop())).toContain('mantis:deleted');
+  expect(JSON.stringify(docs)).not.toContain('35657747'); // verschlüsselt
+  expect(await sessionDocs(uid)).toHaveLength(1);
+
+  // Gerät B: holt Eintrag und Löschliste – der gelöschte Eintrag wird nicht erneut angeboten
+  const context2 = await browser.newContext({ serviceWorkers: 'block' });
+  const page2 = await context2.newPage();
+  await setUpDevice(page2, email, { first: false });
+  await page2.click('#btnCloudSync');
+  await page2.click('#btnConfirmOk');
+  await expect(syncResult(page2)).toContainText('heruntergeladen');
+  await openFeatures(page2);
+  await page2.setInputFiles('#inputMantisCsv', mantisFiles());
+  await expect(page2.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
+  await expect(page2.locator('#mantisImportDays li').nth(1)).toContainText('16.10.2026 · Training – schon importiert, gelöscht');
+  await expect(page2.locator('#btnMantisImport')).toBeDisabled();
+  await page2.click('#btnMantisImportCancel');
+
+  // Gerät B löscht den 29.10. → Löschung und ergänzte Liste werden hochgeladen
+  await deleteEntry(page2, '29.10.2026');
+  await page2.click('#btnHeaderHome');
+  await page2.click('#homeTileBackup');
+  await expect(page2.locator('#cloudSyncInfo')).not.toContainText('ausstehend', { timeout: 15000 });
+  await context2.close();
+
+  // Gerät A: Abgleich, Papierkorb leeren – auch der 29.10. gilt als gelöscht (nur über die Löschliste bekannt)
+  await page.click('#btnHeaderHome');
+  await page.click('#homeTileBackup');
+  await page.click('#btnCloudSync');
+  await expect(syncResult(page)).toContainText('1 in den Papierkorb');
+  await openBackupSection(page, 'backupCleanup');
+  await page.click('#btnEmptyTrash');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#btnEmptyTrash')).toBeDisabled();
+  await openFeatures(page);
+  await page.setInputFiles('#inputMantisCsv', mantisFiles());
+  const days = page.locator('#mantisImportDays li');
+  await expect(days.nth(0)).toContainText('29.10.2026 · DryFire – schon importiert, gelöscht');
+  await expect(days.nth(1)).toContainText('16.10.2026 · Training – schon importiert, gelöscht');
+  await expect(page.locator('#btnMantisImport')).toBeDisabled();
 });

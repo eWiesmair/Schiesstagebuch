@@ -113,7 +113,7 @@ export const SENSOR_TIME_KINDS = { duration: 'Dauer', draw: 'Ziehzeit', split: '
 export const MAX_SENSOR_RUNS = 30;
 // Gemerkte IDs entfernter MantisX-Durchgänge je Aktivität (werden nicht erneut importiert)
 export const MAX_MANTIS_SKIPPED = 300;
-// … und aus gelöschten Einträgen (Gerät, Meta mantisDeletedIds)
+// … und aus gelöschten Einträgen (Meta mantisDeletedIds, synchronisiert als Datensatz „mantis:deleted“)
 export const MAX_MANTIS_DELETED = 5000;
 export const MAX_SENSOR_RUN_SHOTS = 9999;
 export const MAX_SENSOR_TIME = 99999;

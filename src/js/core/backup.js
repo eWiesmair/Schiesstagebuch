@@ -1,11 +1,12 @@
 // JSON-Backup und Import-Normalisierung (reine Funktionen, ohne DOM).
 import { SESSION_SCHEMA_VERSION } from './constants.js';
+import { mergeMantisDeletedIds } from './journal.js';
 import { cloneSessionToEditor, createId } from './model.js';
 import { clampFutureTimestamps, toStoredSession } from './session.js';
 
 export const BACKUP_SCHEMA_VERSION = 1;
 
-export function buildBackupObject({ customWeapons, customAmmo, scoringProfiles = [], targets = [], customRanges = [], shooter = null, clubs = [], authorityLog = [], sessions, buildInfo = null }, now = new Date()) {
+export function buildBackupObject({ customWeapons, customAmmo, scoringProfiles = [], targets = [], customRanges = [], shooter = null, clubs = [], authorityLog = [], mantisDeletedIds = [], sessions, buildInfo = null }, now = new Date()) {
   return {
     app: 'SchiessTagebuch',
     schemaVersion: BACKUP_SCHEMA_VERSION,
@@ -22,8 +23,20 @@ export function buildBackupObject({ customWeapons, customAmmo, scoringProfiles =
     shooterProfile: shooter,
     clubs,
     authorityLog,
+    // MantisX-IDs gelöschter Einträge: der CSV-Import legt sie nicht erneut an (fehlt bei älteren Backups)
+    mantisDeletedIds: mergeMantisDeletedIds(mantisDeletedIds),
     sessions
   };
+}
+
+/**
+ * MantisX-IDs gelöschter Einträge aus einem Backup übernehmen: Vereinigung mit den vorhandenen (nichts geht verloren).
+ * Liefert { list, added } – added = Anzahl IDs, die hier noch fehlten.
+ */
+export function mergeBackupMantisIds(existing, incoming) {
+  const before = new Set(mergeMantisDeletedIds(existing));
+  const list = mergeMantisDeletedIds(existing, incoming);
+  return { list, added: list.filter(id => !before.has(id)).length };
 }
 
 // Liefert die Einträge eines Backups (Objekt mit "sessions" oder reines Array) oder null.

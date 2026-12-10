@@ -1,25 +1,6 @@
-import { expect, goHome, saveSession, test, visible } from './helpers.js';
-
-// Auszug aus einem echten MantisX-Export (29.10.2026, Uhrzeiten UTC)
-const SESSIONS = `Username,demo
-Sessions,3
-Shots,6
-Average Score,73.8
-
-ID,Date,Score,Fire Type,Gun Type,Firearm,Drill Name,Shot Count,Notes,Comments,Handedness
-35825165,2026-10-29 17:45:38 UTC,0.0,dry practice,pistol,Titan 700 .9mm,Holster-Ziehen-Analyse,2,,,Right
-35825101,2026-10-29 17:39:16 UTC,81.4,dry practice,pistol,Titan 700 .9mm,Nur Schießhand,2,,,Right
-35657747,2026-10-16 14:54:45 UTC,89.9,live fire,pistol,Titan 700 .9mm,Open Training,2,,,Right
-`;
-const SHOTS = `Session ID,Date,Time Stamp,Score,Split,Angle,Problem,Recovery Time,Recoil Angle,Recoil Width,Muzzle Rise,Holster-Time to Grip,Holster-Time to Pull,Holster-Time to Horizontal,Holster-Time to Target,Holster-Time to Shot,Holster-Total Time
-35825165,2026-10-29 17:45:38+00:00,2026-10-29 17:45:57.573000+00:00,89.1,2.77,58.39,HEELING,,,,,0.49,0.38,0.33,0.21,1.36,2.77
-35825165,2026-10-29 17:45:38+00:00,2026-10-29 17:46:09.200000+00:00,77.4,3.53,259.49,PUSHING FORWARD,,,,,0.75,0.0,0.74,0.0,2.04,3.53
-35825101,2026-10-29 17:39:16+00:00,2026-10-29 17:39:30.000000+00:00,80.0,0.00,283.12,TIGHTENING GRIP,,,,,,,,,,
-35825101,2026-10-29 17:39:16+00:00,2026-10-29 17:40:16.500000+00:00,83.0,46.50,241.91,GREAT SHOT,,,,,,,,,,
-35657747,2026-10-16 14:54:45+00:00,2026-10-16 14:55:00.000000+00:00,90.0,0.00,283.12,PUSHING,,,,,,,,,,
-35657747,2026-10-16 14:54:45+00:00,2026-10-16 14:56:00.000000+00:00,89.8,60.00,283.12,GREAT SHOT,,,,,,,,,,
-`;
-const csv = (name, text) => ({ name, mimeType: 'text/csv', buffer: Buffer.from(text) });
+import fs from 'node:fs';
+import { APP_URL, expect, goHome, saveSession, test, visible } from './helpers.js';
+import { csv, mantisFiles, SESSIONS, SHOTS } from './mantisCsv.js';
 
 async function openFeatures(page) {
   await page.click('#homeTileBackup');
@@ -149,4 +130,50 @@ test('MantisX-CSV-Import: nach dem Import geändert, entfernt oder gelöscht →
   await expect(page.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
   await expect(days.nth(1)).toContainText('16.10.2026 · Training – schon importiert, gelöscht');
   await expect(page.locator('#btnMantisImport')).toBeDisabled();
+});
+
+test('MantisX: gelöschte Sessions stehen im JSON-Backup – nach dem Einspielen auf einem neuen Gerät nicht erneut importiert', async ({ page, browser }) => {
+  await openFeatures(page);
+  await page.locator('#toggleMantis').check({ force: true });
+  await page.setInputFiles('#inputMantisCsv', mantisFiles());
+  await page.click('#btnMantisImport');
+  await expect(page.locator('#toast')).toContainText('MantisX importiert: 2 neu');
+  await goHome(page);
+  await page.click('#homeTileLogbook');
+  await page.locator('#logbookList > button', { hasText: '16.10.2026' }).click();
+  await page.click('#btnEntryDelete');
+  await page.click('#btnConfirmOk');
+  await visible(page, 'viewLogbook');
+  await goHome(page);
+
+  await page.click('#homeTileBackup');
+  for (const id of ['backupData', 'backupJson']) {
+    if (await page.locator(`#${id}Body`).isHidden()) await page.click(`#${id} .master-toggle`);
+  }
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#btnExportJson')]);
+  const file = await download.path();
+  const backup = JSON.parse(fs.readFileSync(file, 'utf8'));
+  expect(backup.sessions).toHaveLength(1);
+  expect(backup.mantisDeletedIds).toEqual(['35657747']);
+
+  // Neues Gerät (leerer Speicher): Backup einspielen, dann denselben MantisX-Export wählen
+  const context2 = await browser.newContext();
+  const page2 = await context2.newPage();
+  await page2.goto(APP_URL);
+  await page2.click('#homeTileBackup');
+  await page2.setInputFiles('#inputImportJson', file);
+  await expect(page2.locator('#confirmMessage')).toContainText('1 gelöschte MantisX-Sessions');
+  await page2.click('#btnConfirmOk');
+  await expect(page2.locator('#toast')).toContainText('Import: 1 neu');
+  // Erneut einspielen: nichts Neues (auch nicht die Löschliste)
+  await page2.setInputFiles('#inputImportJson', file);
+  await expect(page2.locator('#toast')).toContainText('Nichts Neues im Backup');
+  await goHome(page2);
+  await openFeatures(page2);
+  await page2.locator('#toggleMantis').check({ force: true });
+  await page2.setInputFiles('#inputMantisCsv', mantisFiles());
+  await expect(page2.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
+  await expect(page2.locator('#mantisImportDays li').nth(1)).toContainText('16.10.2026 · Training – schon importiert, gelöscht');
+  await expect(page2.locator('#btnMantisImport')).toBeDisabled();
+  await context2.close();
 });
