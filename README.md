@@ -63,7 +63,9 @@ verlässt sie die App.
     Durchgang: Ø Score aus den Einzelschüssen (der Session-Score der Liste ist bei Ziehübungen 0,0 und bei
     „1-Nachladen-1“ ein anderer Wert), bei Ziehübungen beste und Ø Ziehzeit, sonst Dauer bis zum letzten Schuss,
     Fehlerbilder (Problem je Schuss, deutsch). Datum in der Zeitzone des Geräts. Schon importierte Sessions (MantisX-ID)
-    bleiben unverändert; ein von Hand eingetragener Durchgang mit gleicher Übung und Schusszahl wird ersetzt; nichts
+    bleiben unverändert – auch wenn der Eintrag danach geändert wurde (z. B. Training → DryFire, Datum, Werte), ein
+    Durchgang entfernt (✕, gemerkt im Eintrag als `mantisSkipped`) oder der Eintrag gelöscht wurde (Papierkorb bzw.
+    Liste `mantisDeletedIds` auf dem Gerät); ein von Hand eingetragener Durchgang mit gleicher Übung und Schusszahl wird ersetzt; nichts
     wird gelöscht; eine im Editor offene Aktivität wird übersprungen
   - Ablauf Ringe/Punkte: Runden × Schuss (Standard 10 × 5); Höchstwert und Wertung des Innenzehners kommen aus der
     **Scheibe** des Wertungsmodus (Anzeige im Setup mit Bild, z. B. „Präzision 1–10 + X · Höchstwert 10“);

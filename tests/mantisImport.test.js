@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  describeMantisPlan, groupMantisSessions, localIsoDate, matchMantisWeapon, parseCsv, parseMantisCsv,
+  addDeletedMantisIds, describeMantisPlan, groupMantisSessions, localIsoDate, matchMantisWeapon, parseCsv, parseMantisCsv,
   parseMantisTime, planMantisImport, readMantisSessions
 } from '../src/js/core/mantisImport.js';
 import { createSensorRun, describeSensorProblems, describeSensorRun, summarizeSensor } from '../src/js/core/sensor.js';
@@ -196,6 +196,64 @@ describe('MantisX-Import planen', () => {
     const { days, toWrite } = plan([full]);
     expect(days.find(d => d.date === '2026-10-29')).toMatchObject({ action: 'unchanged', skipped: 2 });
     expect(toWrite.some(s => s.id === 'd1')).toBe(false);
+  });
+
+  it('nach dem Import geändert (Training → DryFire, anderes Datum, Werte): gilt weiter als importiert', () => {
+    const first = plan().toWrite;
+    const training = first.find(s => s.sessionType === 'training');
+    const moved = cloneSessionToEditor({ ...training, sessionType: 'dryfire', date: '2026-10-27' });
+    moved.sensorRuns[0].score = 50;
+    const changed = first.map(s => (s.id === training.id ? { ...moved, id: s.id } : s));
+    const { toWrite, days, stats } = plan(changed);
+    expect(toWrite).toEqual([]);
+    expect(describeMantisPlan(stats)).toBe('3 unverändert');
+    expect(days.find(d => d.firearm && d.date === '2026-10-27')).toMatchObject({ action: 'unchanged', sessionType: 'dryfire', removed: 0 });
+  });
+
+  it('entfernter Durchgang wird gemerkt und nicht erneut importiert, auch bei Wechsel auf Art ohne Sensor', () => {
+    const first = plan().toWrite;
+    const dry = first.find(s => s.date === '2026-10-29');
+    const edited = cloneSessionToEditor(dry);
+    edited.sensorRuns = edited.sensorRuns.slice(1); // wie ✕ im Editor (dort zusätzlich rememberRemovedMantisRuns)
+    const saved = cloneSessionToEditor(edited);
+    expect(saved.mantisSkipped).toBeUndefined(); // ohne Vermerk ginge die ID verloren …
+    edited.mantisSkipped = ['35825101'];
+    expect(cloneSessionToEditor(edited).mantisSkipped).toEqual(['35825101']);
+    const training = first.find(s => s.sessionType === 'training');
+    const award = cloneSessionToEditor({ ...training, sessionType: 'ceremony' }); // Siegerehrung: ohne Sensor-Daten
+    expect(award.sensorRuns).toEqual([]);
+    expect(award.mantisSkipped).toEqual(['35813177']);
+    const list = first.map(s => (s.id === dry.id ? { ...cloneSessionToEditor(edited), id: s.id } : s.id === training.id ? { ...award, id: s.id } : s));
+    const { toWrite, days } = plan(list);
+    expect(toWrite).toEqual([]);
+    expect(days.find(d => d.date === '2026-10-29')).toMatchObject({ action: 'unchanged', unchanged: 2, removed: 1, deleted: false });
+  });
+
+  it('gelöschter Eintrag: aus dem Papierkorb oder der gemerkten Liste nicht erneut importiert', () => {
+    const first = plan().toWrite;
+    const training = first.find(s => s.sessionType === 'training');
+    const rest = first.filter(s => s.id !== training.id);
+    expect(plan(rest).stats.created).toBe(1);
+    expect(plan(rest, { trash: [{ id: training.id, deletedAt: NOW, session: training }] }).toWrite).toEqual([]);
+    const deletedIds = addDeletedMantisIds(['1'], [training, null]);
+    expect(deletedIds).toEqual(['1', '35813177']);
+    expect(addDeletedMantisIds(deletedIds, [{ id: 'x' }])).toBe(deletedIds);
+    const { toWrite, days } = plan(rest, { deletedIds });
+    expect(toWrite).toEqual([]);
+    expect(days.find(d => d.sessionType === 'training')).toMatchObject({ action: 'unchanged', removed: 1, deleted: true });
+  });
+
+  it('neue Session am Tag einer geänderten Aktivität: kommt zur Aktivität mit den schon importierten', () => {
+    const first = plan().toWrite;
+    const dry = first.find(s => s.date === '2026-10-29');
+    const without = cloneSessionToEditor(dry);
+    without.sensorRuns = without.sensorRuns.filter(r => r.mantisId !== '35825165'); // noch nicht im Export gewesen
+    const moved = { ...cloneSessionToEditor({ ...without, sessionType: 'training' }), id: dry.id, createdAt: NOW, updatedAt: NOW };
+    const list = first.map(s => (s.id === dry.id ? moved : s));
+    const { toWrite, days } = plan(list);
+    expect(toWrite.map(s => s.id)).toEqual([dry.id]);
+    expect(toWrite[0].sensorRuns.map(r => r.mantisId)).toEqual(['35825101', '35825165']);
+    expect(days.find(d => d.date === '2026-10-29')).toMatchObject({ action: 'update', added: 1, unchanged: 1 });
   });
 
   it('ohne Waffe: neue Aktivität ohne Waffe', () => {

@@ -1,9 +1,9 @@
 // Einstellungen → Funktionen → „MantisX-Export importieren“ (nur bei freigeschaltetem MantisX):
 // beide CSV-Dateien wählen, Waffe je MantisX-Waffe zuordnen, Vorschau je Tag, dann importieren.
-import { dbPutSessions } from '../core/db.js';
+import { dbGetMeta, dbPutSessions } from '../core/db.js';
 import { formatShortDate } from '../core/format.js';
 import {
-  describeMantisPlan, matchMantisWeapon, parseMantisCsv, planMantisImport, readMantisSessions
+  describeMantisPlan, MANTIS_DELETED_META_KEY, matchMantisWeapon, parseMantisCsv, planMantisImport, readMantisSessions
 } from '../core/mantisImport.js';
 import { SESSION_TYPES } from '../core/constants.js';
 import { store } from '../store.js';
@@ -12,7 +12,7 @@ import { byId } from './dom.js';
 import { refreshSessionsFromDb } from './sessions.js';
 
 // Geladene Dateien und gewählte Waffen (Name in MantisX → Waffen-ID, '' = ohne Waffe)
-const pending = { sessions: null, shots: null, weaponByFirearm: new Map() };
+const pending = { sessions: null, shots: null, weaponByFirearm: new Map(), deletedIds: [] };
 let lastPlan = null;
 
 export function resetMantisImport() {
@@ -25,6 +25,8 @@ export function resetMantisImport() {
 
 async function readFiles(fileList) {
   const files = [...(fileList || [])];
+  // IDs aus gelöschten Einträgen (auch nach dem Leeren des Papierkorbs nicht erneut importieren)
+  try { pending.deletedIds = (await dbGetMeta(MANTIS_DELETED_META_KEY, [])) || []; } catch (err) { console.error('MantisX-IDs:', err); }
   for (const file of files) {
     let parsed = null;
     try { parsed = parseMantisCsv(await file.text()); } catch (err) { console.error('MantisX-CSV:', err); }
@@ -74,10 +76,14 @@ function describeDay(day) {
   const runs = (n) => `${n} ${n === 1 ? 'Durchgang' : 'Durchgänge'}`;
   const detail = [];
   if (day.action === 'blocked') detail.push('im Editor offen – erst speichern oder schließen');
-  else if (day.action === 'unchanged') detail.push('schon importiert');
+  else if (day.action === 'unchanged') {
+    if (day.deleted) detail.push('schon importiert, gelöscht');
+    else detail.push(day.removed ? `schon importiert (${day.removed} entfernt)` : 'schon importiert');
+  }
   else {
     detail.push(day.action === 'new' ? `neu, ${runs(day.added)}` : `ergänzt: +${runs(day.added)}`);
     if (day.replaced) detail.push(`${day.replaced} von Hand eingetragene ersetzt`);
+    if (day.unchanged) detail.push(`${day.unchanged} schon importiert`);
   }
   if (day.skipped) detail.push(`${day.skipped} über dem Höchstwert von 30 entfallen`);
   return { head, detail: detail.join(', '), muted: day.action === 'unchanged' };
@@ -109,7 +115,9 @@ export function renderMantisImport() {
   }
   const items = readMantisSessions(pending.sessions.rows, pending.shots ? pending.shots.rows : []);
   renderWeapons(items);
-  lastPlan = planMantisImport(items, store.sessions, { weaponFor, editorId: store.state.id || '' });
+  lastPlan = planMantisImport(items, store.sessions, {
+    weaponFor, editorId: store.state.id || '', trash: store.trash, deletedIds: pending.deletedIds
+  });
   hint.textContent = (pending.shots ? '' : 'Ohne …-shots.csv: Score aus der Session-Liste, ohne Ziehzeiten und Fehlerbilder. ')
     + `Vorschau: ${describeMantisPlan(lastPlan.stats)}.`;
   days.replaceChildren(...lastPlan.days.slice().reverse().map(day => {

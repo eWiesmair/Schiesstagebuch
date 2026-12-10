@@ -1,7 +1,7 @@
 // Sensor-Daten (MantisX) bei DryFire und Training: Durchgänge je Übung mit Schusszahl, Ø Score und Zeit.
 // Reine Funktionen – Normalisierung, Summen und Texte für Editor, Grafik und Tagebuch.
 import {
-  SENSORS, SENSOR_TIME_KINDS, MAX_SENSOR_RUNS, MAX_SENSOR_RUN_SHOTS, MAX_SENSOR_TIME, MAX_SENSOR_PROBLEMS,
+  SENSORS, SENSOR_TIME_KINDS, MAX_MANTIS_SKIPPED, MAX_SENSOR_RUNS, MAX_SENSOR_RUN_SHOTS, MAX_SENSOR_TIME, MAX_SENSOR_PROBLEMS,
   SENSOR_GOOD_PROBLEM, SENSOR_PROBLEM_LABELS
 } from './constants.js';
 import { getSessionType, getSessionTypeConfig } from './sessionType.js';
@@ -40,6 +40,27 @@ export function normalizeSensorTimeKind(value) {
 export function normalizeMantisId(value) {
   const str = String(value === null || value === undefined ? '' : value).trim();
   return /^\d{1,20}$/.test(str) ? str : '';
+}
+
+// Liste von MantisX-IDs (gültig, je ID einmal, höchstens MAX_MANTIS_SKIPPED, die neuesten bleiben)
+export function normalizeMantisIdList(list) {
+  const ids = [...new Set((Array.isArray(list) ? list : []).map(normalizeMantisId).filter(Boolean))];
+  return ids.slice(-MAX_MANTIS_SKIPPED);
+}
+
+// MantisX-IDs der Durchgänge (nur importierte)
+export function getMantisIds(runs) {
+  return (Array.isArray(runs) ? runs : []).map(r => normalizeMantisId(r && r.mantisId)).filter(Boolean);
+}
+
+/**
+ * Entfernte importierte Durchgänge in der Aktivität merken (state.mantisSkipped), damit ein späterer
+ * CSV-Import sie nicht wieder anlegt. Verändert state; ohne importierte Durchgänge unverändert.
+ */
+export function rememberRemovedMantisRuns(state, removedRuns) {
+  const ids = getMantisIds(removedRuns);
+  if (!state || !ids.length) return;
+  state.mantisSkipped = normalizeMantisIdList([...(state.mantisSkipped || []), ...ids]);
 }
 
 // Fehlerbilder eines Durchgangs { CODE: Anzahl } (aus dem CSV-Import); leer → null

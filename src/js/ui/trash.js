@@ -1,5 +1,6 @@
 // Papierkorb: gelöschte Einträge 30 Tage aufbewahren, wiederherstellen oder endgültig löschen.
-import { dbGetTrash, dbMoveSessionsToTrash, dbRestoreFromTrash, dbSetTrash } from '../core/db.js';
+import { dbGetMeta, dbGetTrash, dbMoveSessionsToTrash, dbRestoreFromTrash, dbSetMeta, dbSetTrash } from '../core/db.js';
+import { addDeletedMantisIds, MANTIS_DELETED_META_KEY } from '../core/mantisImport.js';
 import { summarizeEntry } from '../core/entry.js';
 import { formatShortDate } from '../core/format.js';
 import { cloneSessionToEditor } from '../core/model.js';
@@ -18,6 +19,17 @@ export async function loadTrash() {
   store.trash = trash;
 }
 
+// MantisX-Durchgänge gelöschter Einträge merken: der CSV-Import legt sie nicht erneut an
+async function rememberDeletedMantisIds(sessions) {
+  try {
+    const prev = await dbGetMeta(MANTIS_DELETED_META_KEY, []);
+    const next = addDeletedMantisIds(prev, sessions);
+    if (next !== prev) await dbSetMeta(MANTIS_DELETED_META_KEY, next);
+  } catch (err) {
+    console.error('MantisX-IDs merken fehlgeschlagen:', err);
+  }
+}
+
 // Einträge in den Papierkorb verschieben (eine Transaktion); true = erledigt
 export async function moveSessionsToTrash(ids) {
   const wanted = new Set(ids);
@@ -27,6 +39,7 @@ export async function moveSessionsToTrash(ids) {
   await dbMoveSessionsToTrash(sessions.map(s => s.id), trash);
   store.trash = trash;
   removeStoreSessions(sessions.map(s => s.id));
+  await rememberDeletedMantisIds(sessions);
   return true;
 }
 

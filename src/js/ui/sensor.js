@@ -3,7 +3,7 @@
 // zusätzlich zu den Treffern, bei DryFire die einzige Wertung.
 import { SENSOR_DRILL_SUGGESTIONS, SENSORS, SENSOR_TIME_KINDS, MAX_SENSOR_RUNS } from '../core/constants.js';
 import {
-  createSensorRun, describeSensorProblems, formatSensorSeconds, getSensorKpis, isDryfire, isEmptySensorRun, normalizeSensorScore, normalizeSensor,
+  createSensorRun, describeSensorProblems, rememberRemovedMantisRuns, formatSensorSeconds, getSensorKpis, isDryfire, isEmptySensorRun, normalizeSensorScore, normalizeSensor,
   normalizeSensorShots, normalizeSensorTime, normalizeSensorTimeKind, summarizeSensor
 } from '../core/sensor.js';
 import { store } from '../store.js';
@@ -29,7 +29,10 @@ export function setSensor(value) {
   }
   const apply = () => {
     st.sensor = next;
-    if (!next) st.sensorRuns = [];
+    if (!next) {
+      rememberRemovedMantisRuns(st, runs());
+      st.sensorRuns = [];
+    }
     else if (!runs().length) st.sensorRuns = [createSensorRun()];
     markDirty();
     renderSensorUI();
@@ -70,7 +73,7 @@ export function addSensorRun() {
 export function removeSensorRun(index) {
   const list = runs();
   if (!list[index]) return;
-  list.splice(index, 1);
+  rememberRemovedMantisRuns(store.state, list.splice(index, 1));
   markDirty();
   renderSensorUI();
   renderCanvas();

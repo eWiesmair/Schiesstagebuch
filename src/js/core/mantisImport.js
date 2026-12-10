@@ -1,12 +1,15 @@
 // MantisX-CSV-Import (reine Funktionen, ohne DOM): liest den Export der MantisX-App
 // (…-sessions.csv: eine Zeile je Session; …-shots.csv: eine Zeile je Schuss), bildet je MantisX-Session
 // einen Durchgang und plant, welche Aktivitäten neu entstehen oder ergänzt werden. Geschrieben wird nichts.
-import { MAX_SENSOR_RUNS } from './constants.js';
+import { MAX_MANTIS_DELETED, MAX_SENSOR_RUNS } from './constants.js';
 import { applyWeaponToState } from './masterdata.js';
 import { cloneSessionToEditor, createId } from './model.js';
-import { createSensorRun } from './sensor.js';
+import { createSensorRun, getMantisIds, normalizeMantisIdList } from './sensor.js';
 import { getSessionType } from './sessionType.js';
 import { toStoredSession } from './session.js';
+
+// Meta-Schlüssel (nur dieses Gerät): MantisX-IDs aus gelöschten Einträgen, die nicht erneut importiert werden
+export const MANTIS_DELETED_META_KEY = 'mantisDeletedIds';
 
 /* ------------------------------- CSV lesen ------------------------------- */
 
@@ -187,12 +190,41 @@ export function groupMantisSessions(items) {
 
 const sameDrill = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 
-// Vorhandene Aktivität für eine Gruppe: zuerst die mit schon importierten Sessions, sonst gleicher Tag und
-// gleiche Art mit derselben Waffe (oder einer Seite ohne Waffe)
+// Gelöschte Einträge: deren MantisX-IDs (Durchgänge und schon entfernte) an die gemerkte Liste anhängen
+export function addDeletedMantisIds(list, sessions) {
+  const ids = (sessions || []).flatMap(s => (s ? [...getMantisIds(s.sensorRuns), ...normalizeMantisIdList(s.mantisSkipped)] : []));
+  const prev = Array.isArray(list) ? list : [];
+  if (!ids.length) return prev;
+  return [...new Set([...prev, ...ids].map(String))].filter(id => /^\d{1,20}$/.test(id)).slice(-MAX_MANTIS_DELETED);
+}
+
+/**
+ * Schon bekannte MantisX-IDs: id → Aktivität mit diesem Durchgang (egal welcher Tag, welche Art, welche Waffe –
+ * nach dem Import geänderte Einträge gelten weiter als importiert) bzw. null, wenn der Durchgang entfernt
+ * (mantisSkipped) oder der Eintrag gelöscht wurde (Papierkorb, deletedIds).
+ */
+export function collectKnownMantisIds(sessions, { trash = [], deletedIds = [] } = {}) {
+  const known = new Map();
+  const removed = (ids) => ids.forEach(id => { if (!known.has(id)) known.set(id, null); });
+  (sessions || []).forEach(s => {
+    if (!s) return;
+    getMantisIds(s.sensorRuns).forEach(id => known.set(id, s));
+  });
+  (sessions || []).forEach(s => s && removed(normalizeMantisIdList(s.mantisSkipped)));
+  (trash || []).forEach(t => {
+    const s = t && t.session;
+    if (s) removed([...getMantisIds(s.sensorRuns), ...normalizeMantisIdList(s.mantisSkipped)]);
+  });
+  removed(normalizeMantisIdList(deletedIds));
+  return known;
+}
+
+// Vorhandene Aktivität für eine Gruppe: zuerst eine mit schon importierten Sessions der Gruppe, sonst gleicher
+// Tag und gleiche Art mit derselben Waffe (oder einer Seite ohne Waffe)
 function findExisting(list, group, weaponId) {
   const ids = new Set(group.items.map(i => i.mantisId));
   const sameDay = list.filter(s => s.date === group.date && getSessionType(s) === group.sessionType);
-  return sameDay.find(s => (s.sensorRuns || []).some(r => r && ids.has(String(r.mantisId || ''))))
+  return list.find(s => (s.sensorRuns || []).some(r => r && ids.has(String(r.mantisId || ''))))
     || sameDay.find(s => (s.weaponId || '') === weaponId)
     || sameDay.find(s => !s.weaponId || !weaponId)
     || null;
@@ -201,13 +233,18 @@ function findExisting(list, group, weaponId) {
 /**
  * Plant den Import ohne zu schreiben:
  * - Gruppe ohne passende Aktivität → neue DryFire bzw. neues Training (ohne Ablauf, Schusszahl = Summe)
- * - mit passender Aktivität → Durchgänge ergänzen: schon importierte (gleiche mantisId) bleiben unverändert,
- *   ein von Hand eingetragener Durchgang mit gleicher Übung und Schusszahl wird durch den importierten ersetzt
+ * - mit passender Aktivität → Durchgänge ergänzen; ein von Hand eingetragener Durchgang mit gleicher Übung und
+ *   Schusszahl wird durch den importierten ersetzt
+ * - schon importierte Sessions (collectKnownMantisIds: in irgendeiner Aktivität, auch nach Änderung von Tag,
+ *   Art oder Waffe, sowie entfernte/gelöschte) bleiben unverändert und werden nicht erneut angelegt
  * - Aktivität im Editor offen (editorId) → übersprungen
- * weaponFor(firearm) liefert die Waffe aus den Stammdaten oder null.
- * Ergebnis { toWrite, days: [{ date, sessionType, firearm, weaponName, action, added, replaced, unchanged, skipped }], stats }
+ * weaponFor(firearm) liefert die Waffe aus den Stammdaten oder null; trash/deletedIds: siehe collectKnownMantisIds.
+ * Ergebnis { toWrite, days: [{ date, sessionType, firearm, weaponName, action, added, replaced, unchanged, removed, skipped }], stats }
  */
-export function planMantisImport(items, existingSessions, { weaponFor = () => null, editorId = '', nowIso = new Date().toISOString() } = {}) {
+export function planMantisImport(items, existingSessions, {
+  weaponFor = () => null, editorId = '', trash = [], deletedIds = [], nowIso = new Date().toISOString()
+} = {}) {
+  const known = collectKnownMantisIds(existingSessions, { trash, deletedIds });
   const working = new Map((existingSessions || []).map(s => [s.id, s]));
   const touched = new Map();
   const created = new Set();
@@ -216,13 +253,30 @@ export function planMantisImport(items, existingSessions, { weaponFor = () => nu
 
   groupMantisSessions(items).forEach(group => {
     const weapon = weaponFor(group.firearm) || null;
-    const existing = findExisting([...working.values()], group, weapon ? weapon.id : '');
+    const fresh = group.items.filter(i => !known.has(i.mantisId));
     const day = {
-      date: group.date, sessionType: group.sessionType, firearm: group.firearm,
-      weaponName: existing ? (existing.weaponName || '') : (weapon ? weapon.name : ''),
-      action: existing ? 'update' : 'new', added: 0, replaced: 0, unchanged: 0, skipped: 0
+      date: group.date, sessionType: group.sessionType, firearm: group.firearm, weaponName: '',
+      action: 'new', added: 0, replaced: 0, skipped: 0,
+      unchanged: group.items.length - fresh.length,
+      removed: group.items.filter(i => known.has(i.mantisId) && !known.get(i.mantisId)).length
     };
     days.push(day);
+    if (!fresh.length) {
+      // Alles schon importiert: Anzeige mit der Aktivität, in der die Durchgänge jetzt stehen
+      const holder = group.items.map(i => known.get(i.mantisId)).find(Boolean);
+      Object.assign(day, {
+        action: 'unchanged',
+        sessionType: holder ? getSessionType(holder) : group.sessionType,
+        date: holder && holder.date ? holder.date : group.date,
+        weaponName: holder ? (holder.weaponName || '') : '',
+        deleted: !holder // Eintrag gelöscht (bzw. alle Durchgänge entfernt)
+      });
+      stats.unchanged += 1;
+      return;
+    }
+    const existing = findExisting([...working.values()], group, weapon ? weapon.id : '');
+    day.weaponName = existing ? (existing.weaponName || '') : (weapon ? weapon.name : '');
+    if (existing) day.action = 'update';
     if (existing && editorId && existing.id === editorId) {
       day.action = 'blocked';
       stats.blocked += 1;
@@ -232,8 +286,7 @@ export function planMantisImport(items, existingSessions, { weaponFor = () => nu
     const state = cloneSessionToEditor(existing || { sessionType: group.sessionType, date: group.date });
     const runs = existing ? state.sensorRuns.slice() : [];
     const replacedIdx = new Set();
-    group.items.forEach(({ run }) => {
-      if (runs.some(r => r.mantisId === run.mantisId)) { day.unchanged += 1; return; }
+    fresh.forEach(({ run }) => {
       const manual = runs.findIndex((r, i) => !r.mantisId && !replacedIdx.has(i) && sameDrill(r.drill, run.drill) && r.shots === run.shots);
       if (manual >= 0) { runs[manual] = run; replacedIdx.add(manual); day.replaced += 1; return; }
       if (runs.length >= MAX_SENSOR_RUNS) { day.skipped += 1; return; }
@@ -243,7 +296,7 @@ export function planMantisImport(items, existingSessions, { weaponFor = () => nu
     stats.runsAdded += day.added;
     stats.runsReplaced += day.replaced;
     stats.runsSkipped += day.skipped;
-    if (existing && !day.added && !day.replaced) {
+    if (!day.added && !day.replaced) { // nur über dem Höchstwert
       day.action = 'unchanged';
       stats.unchanged += 1;
       return;
