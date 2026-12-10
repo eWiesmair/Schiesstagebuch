@@ -1,4 +1,5 @@
 // Stammdaten: Wertungsmodi (Ringe/Punkte mit Scheibe, IPSC Minor/Major, Fallscheiben, Zielscheiben-Icon).
+import { sortByName } from '../../core/format.js';
 import {
   applyProfileToState, describeProfile, findProfileForState, sanitizeScoringProfile
 } from '../../core/masterdata.js';
@@ -22,7 +23,7 @@ function renderProfileTargetSelect() {
   const select = byId('profileFormTarget');
   if (!store.targets.some(t => t.id === profileFormTargetId)) profileFormTargetId = store.targets[0] ? store.targets[0].id : '';
   select.innerHTML = '';
-  store.targets.forEach(t => select.add(new Option(t.name, t.id)));
+  sortByName(store.targets).forEach(t => select.add(new Option(t.name, t.id)));
   select.value = profileFormTargetId;
 }
 
@@ -51,7 +52,7 @@ export function renderProfileList() {
   wrap.innerHTML = '';
   setMasterSummary('masterProfiles', String(store.scoringProfiles.length));
   const current = findProfileForState(store.scoringProfiles, store.state);
-  store.scoringProfiles.forEach(p => wrap.appendChild(createMasterRow({
+  sortByName(store.scoringProfiles).forEach(p => wrap.appendChild(createMasterRow({
     title: p.name + (current && current.id === p.id ? '  ✓' : ''),
     subtitle: describeProfile(p, store.targets),
     onEdit: () => openProfileForm(p.id),

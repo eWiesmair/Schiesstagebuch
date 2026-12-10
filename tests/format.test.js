@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildExportFilename, escapeHtml, formatGermanDate, formatGermanDecimal, formatHitFactor, formatSeconds, formatShortDate
+  buildExportFilename, compareAlphanumeric, escapeHtml, formatGermanDate, formatGermanDecimal, formatHitFactor, formatSeconds, formatShortDate, sortByName
 } from '../src/js/core/format.js';
 
 describe('Formatierung', () => {
@@ -34,5 +34,13 @@ describe('Formatierung', () => {
       .toBe('2026-11-02_CZ-SHADOW-2-9x19_15m.png');
     expect(buildExportFilename({ date: '', weaponName: 'Größe Waffe', distance: '' }))
       .toBe('training_Groesse-Waffe_Distanz.png');
+  });
+
+  it('sortiert alphanumerisch (Zahlen natürlich, Groß-/Kleinschreibung egal)', () => {
+    expect(['LP 10', 'lp 2', 'Ärmel', 'Anker', 'LP 1'].sort(compareAlphanumeric)).toEqual(['Anker', 'Ärmel', 'LP 1', 'lp 2', 'LP 10']);
+    const list = [{ name: 'Stand 10' }, { name: 'stand 9' }, { name: 'Alpen' }];
+    expect(sortByName(list).map(x => x.name)).toEqual(['Alpen', 'stand 9', 'Stand 10']);
+    expect(list[0].name).toBe('Stand 10'); // Original unverändert
+    expect(sortByName(null)).toEqual([]);
   });
 });

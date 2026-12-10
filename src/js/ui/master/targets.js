@@ -1,4 +1,5 @@
 // Stammdaten: Scheiben – Maße (maßstabsgetreu) und Punktewertung, Vorlagen, gezeichnete Vorschau.
+import { sortByName } from '../../core/format.js';
 import { describeTarget, sanitizeTarget, TARGET_TEMPLATES } from '../../core/targets.js';
 import { cloneSessionToEditor } from '../../core/model.js';
 import { store } from '../../store.js';
@@ -68,7 +69,7 @@ export function renderTargetList() {
   const wrap = byId('targetList');
   wrap.innerHTML = '';
   setMasterSummary('masterTargets', String(store.targets.length));
-  store.targets.forEach(t => {
+  sortByName(store.targets).forEach(t => {
     const icon = document.createElement('div');
     icon.className = 'w-11 h-11 shrink-0 rounded-lg overflow-hidden';
     icon.innerHTML = renderTargetPreview(t);

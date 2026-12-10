@@ -1,5 +1,5 @@
 // Navigation, Status-Anzeigen, Tabs und das Setup einer Aktivität.
-import { formatShortDate } from '../core/format.js';
+import { formatShortDate, sortByName } from '../core/format.js';
 import { isShootingSession } from '../core/sessionType.js';
 import {
   applyProfileToState, applyWeaponToState, countHits, describeProfile, findProfileForState, findWeaponForState,
@@ -249,7 +249,7 @@ function renderRangeSelect() {
   placeholder.value = '';
   placeholder.textContent = store.customRanges.length ? '— Kein Schießstand —' : '— Noch keine Schießstände in den Stammdaten —';
   select.appendChild(placeholder);
-  store.customRanges.forEach(r => {
+  sortByName(store.customRanges).forEach(r => {
     const opt = document.createElement('option');
     opt.value = r.id;
     opt.textContent = r.city ? `${r.name} (${r.city})` : r.name;
@@ -304,7 +304,7 @@ function renderProfileSelect() {
   const select = byId('selectScoringProfile');
   const current = findProfileForState(store.scoringProfiles, store.state);
   select.innerHTML = '';
-  store.scoringProfiles.forEach(p => {
+  sortByName(store.scoringProfiles).forEach(p => {
     const opt = document.createElement('option');
     opt.value = p.id;
     opt.textContent = p.name;

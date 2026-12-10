@@ -234,3 +234,37 @@ test('Stammdaten: Scheiben – Vorlagen mit Bild, neue Scheibe aus Vorlage, ohne
   await openMaster(page);
   await expect(page.locator('#masterTargets .master-summary')).toHaveText('10');
 });
+
+test('Stammdaten: Einträge alphanumerisch sortiert (Vereine, Stände, Wertungen, Scheiben, Waffen je Art)', async ({ page }) => {
+  await openMaster(page);
+  const titles = (list) => page.locator(`#${list} > div > div.min-w-0 > div:first-child`);
+
+  for (const name of ['P10', 'p2', 'Glock 17']) {
+    await page.click('#btnNewWeapon');
+    await page.fill('#weaponFormName', name);
+    await page.click('#btnWeaponFormSave');
+  }
+  await expect(titles('weaponList')).toHaveText(['Glock 17', 'p2', 'P10']);
+
+  for (const name of ['Stand 10', 'Stand 9', 'Alpen']) {
+    await page.click('#btnNewRange');
+    await page.fill('#rangeFormName', name);
+    await page.click('#btnRangeFormSave');
+  }
+  await expect(titles('rangeList')).toHaveText(['Alpen', 'Stand 9', 'Stand 10']);
+
+  for (const name of ['SV 12', 'sv 3', 'Adler']) {
+    await page.click('#btnNewClub');
+    await page.fill('#clubFormName', name);
+    await page.click('#btnClubFormSave');
+  }
+  await expect(titles('clubList')).toHaveText(['Adler', 'sv 3', 'SV 12']);
+
+  // Vorlagen und Standard-Wertungsmodi stehen ebenfalls sortiert
+  await expect(titles('targetList')).toHaveText([
+    'Duell 1–10 + X', 'Duell 1–11', 'Luftpistole 1–11 + Mitte', 'Luftpistole 1–12', 'Luftpistole 10 m (ISSF) 1–10 + X',
+    'Präzision 1–10 + X', 'Präzision 1–11', 'Ringe 0–10 (ohne Maße)'
+  ]);
+  await expect(titles('profileList')).toHaveText([/^Fallscheiben/, /^IPSC Minor/, /^Ringwertung/]);
+  await expect(page.locator('#selectScoringProfile option')).toHaveText(['Fallscheiben', 'IPSC Minor', 'Ringwertung']);
+});

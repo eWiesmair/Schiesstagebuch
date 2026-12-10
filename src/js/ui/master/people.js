@@ -1,5 +1,5 @@
 // Stammdaten: Schütze (eigene Person) und Vereine (Mitgliedschaften).
-import { formatShortDate } from '../../core/format.js';
+import { formatShortDate, sortByName } from '../../core/format.js';
 import { describeFederation, describeMembership, hasShooter, sanitizeClub, sanitizeClubList, sanitizeShooter } from '../../core/people.js';
 import {
   buildMapsRouteUrl, DEFAULT_RANGE_COUNTRY, displayHomepage, formatRangeAddress, phoneHref, RANGE_COUNTRIES
@@ -113,7 +113,7 @@ export function renderClubList() {
     wrap.appendChild(emptyHint('Noch keine Vereine. Über „+ Neuer Verein“ anlegen – bei mehreren Mitgliedschaften jeden Verein einzeln.'));
     return;
   }
-  store.clubs.forEach(c => wrap.appendChild(createMasterRow({
+  sortByName(store.clubs).forEach(c => wrap.appendChild(createMasterRow({
     title: c.name,
     subtitle: hasAddress(c) ? formatRangeAddress(c) : '',
     details: detailLines([
