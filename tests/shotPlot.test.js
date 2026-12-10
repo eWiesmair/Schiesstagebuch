@@ -26,7 +26,10 @@ describe('Scheibenmaße', () => {
   it('nur Ringwertung 0–10 mit Präzisions- oder Duellscheibe', () => {
     expect(getPlotFace(ringState()).id).toBe('precision');
     expect(getPlotFace(ringState({ targetFace: 'duel' })).id).toBe('duel');
-    expect(getPlotFace(ringState({ targetFace: 'lp', ringMax: 11 }))).toBeNull();
+    // Luftpistole 1–11 + Mitte: Höchstwert 11 (Mitte = 11) oder 12 (Mitte = 12)
+    expect(getPlotFace(ringState({ targetFace: 'lp', ringMax: 11 })).id).toBe('lp');
+    expect(getPlotFace(ringState({ targetFace: 'lp', ringMax: 12 })).id).toBe('lp');
+    expect(getPlotFace(ringState({ targetFace: 'lp', ringMax: 10 }))).toBeNull();
     // Bewerbe, in denen der Innenzehner 11 zählt: gleiche Scheibe, X zählt den Höchstwert
     expect(getPlotFace(ringState({ ringMax: 11 })).id).toBe('precision');
     expect(getPlotFace(ringState({ targetFace: 'duel', ringMax: 11 })).id).toBe('duel');
@@ -65,6 +68,25 @@ describe('Ringwert aus Lage und Kaliber', () => {
     expect(sc.borderline).toEqual({ options: ['9', '8'], gap: 1 });
     expect(scoreShot(P, 65, 0, 9).borderline).toBeNull();
     expect(scoreShot(P, 0, 16, 9).borderline.options).toEqual(['X', '10']);
+  });
+  it('Luftpistolenscheibe 1–11 + Mitte (5-mm-Ringe, 4,5 mm Kaliber)', () => {
+    const L = PLOT_FACES.lp;
+    expect(ringRadius(L, 11)).toBe(10);
+    expect(ringRadius(L, 10)).toBe(15);
+    expect(ringRadius(L, 1)).toBe(60);
+    expect(scoreShot(L, 0, 0, 4.5).token).toBe('X');      // Mitte
+    expect(scoreShot(L, 7.2, 0, 4.5).token).toBe('X');    // 7,2 − 2,25 = 4,95 ≤ 5
+    expect(scoreShot(L, 7.5, 0, 4.5).token).toBe('11');
+    expect(scoreShot(L, 0, -17, 4.5).token).toBe('10');   // 14,75 ≤ 15
+    expect(scoreShot(L, 0, -17.5, 4.5).token).toBe('9');
+    expect(scoreShot(L, 62, 0, 4.5).token).toBe('1');
+    expect(scoreShot(L, 63, 0, 4.5).token).toBe('0');
+    // Grenzfall erst unter 0,5 mm
+    expect(scoreShot(L, 0, -17.5, 4.5).borderline).toEqual({ options: ['10', '9'], gap: 0.3 });
+    expect(scoreShot(L, 0, -18.5, 4.5).borderline).toBeNull();
+    // ohne Kaliber-Angabe: 4,5 mm
+    expect(getPlotCaliberMm(ringState({ targetFace: 'lp', ringMax: 11 }))).toBe(4.5);
+    expect(getPlotCaliberMm(ringState())).toBe(DEFAULT_CALIBER_MM);
   });
   it('Duellscheibe', () => {
     expect(scoreShot(D, 0, 50, 9).token).toBe('10');
@@ -121,7 +143,8 @@ describe('Lagen im Datenmodell', () => {
     const st = cloneSessionToEditor(src);
     expect(st.shotPlots).toEqual([{ r: 0, s: 0, x: 40, y: 10 }]);
     expect(st.plotCaliberMm).toBe(5.6);
-    expect(cloneSessionToEditor({ ...src, targetFace: 'lp', ringMax: 11 }).shotPlots).toEqual([]);
+    expect(cloneSessionToEditor({ ...src, targetFace: 'lp', ringMax: 11 }).shotPlots).toEqual([{ r: 0, s: 0, x: 40, y: 10 }]);
+    expect(cloneSessionToEditor({ ...src, ringMax: 12 }).shotPlots).toEqual([]);
     expect(cloneSessionToEditor({ ...src, sessionType: 'dryfire' }).shotPlots).toEqual([]);
     const noPlots = cloneSessionToEditor({ ...src, shotPlots: [] });
     expect(noPlots.plotCaliberMm).toBe('');
@@ -150,6 +173,13 @@ describe('Gruppe', () => {
 
 describe('Treffer-Link', () => {
   const base = 'https://ewiesmair.github.io/Schiesstagebuch/Schiesstagebuch.html';
+  it('Luftpistolenscheibe: scheibe=lp (auch „luftpistole“) hin und zurück', () => {
+    const link = buildShotLink(base, { faceId: 'lp', caliberMm: 4.5, shots: [{ x: 1, y: -2 }] });
+    expect(link).toContain('scheibe=lp&kal=4.5');
+    expect(parseShotLink(link.slice(link.indexOf('#'))).faceId).toBe('lp');
+    expect(parseShotLink('#treffer?scheibe=Luftpistole&t=0,0').faceId).toBe('lp');
+    expect(buildPhotoInstructions(base)).toContain('scheibe=lp');
+  });
   it('liest Scheibe, Kaliber, Serie und Treffer', () => {
     const link = buildShotLink(base, { faceId: 'precision', caliberMm: 9, series: 2, shots: [{ x: -12.5, y: 30 }, { x: 40, y: -5 }] });
     const hash = link.slice(base.length);

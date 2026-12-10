@@ -93,6 +93,20 @@ test('Bewerb mit Ringwertung 0–11: Innenzehner zählt 11, Art bleibt Bewerb', 
   await expect(page.locator('#inputRingMax')).toHaveValue('11');
 });
 
+test('Luftpistole per Link: neue Aktivität mit LP-Scheibe 1–11 + Mitte, Mitte zählt 11', async ({ page }) => {
+  // Mitte · 11 (8 mm) · 10 (16 mm) · 9 (17,5 mm, Grenzfall 10/9) – Kaliber 4,5 mm
+  await page.evaluate((h) => { location.hash = h; }, '#treffer?v=1&scheibe=lp&kal=4.5&t=0,0;8,0;0,-16;0,-17.5');
+  await visible(page, 'viewEditor');
+  await visible(page, 'shotPlotModal');
+  expect((await slotTexts(page)).map(t => t.trim())).toEqual(['X', '11', '10', '9', '–']) // X = Mitte;
+  await expect(page.locator('#inputPlotCaliber')).toHaveValue('4,5');
+  await expect(page.locator('#plotStats')).toContainText('Runde 01: 41 Ringe');
+  await expect(page.locator('#plotStats')).toContainText('1 Grenzfall');
+  await page.click('#btnPlotApply');
+  await page.click('#tabBtnSetup');
+  await expect(page.locator('#inputRingMax')).toHaveValue('11');
+});
+
 test('Trefferbild von Hand: antippen, auswählen, löschen; Tastenfeld leert die Lage', async ({ page }) => {
   await page.click('#homeTileEditor');
   await visible(page, 'viewEditor');
