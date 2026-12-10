@@ -1,9 +1,9 @@
-// Änderungsprotokoll für den späteren Server-Sync (reine Funktionen, ohne DOM/IndexedDB).
-// Siehe docs/SQL-Sync-Konzept.md, Stufe 1.
+// Änderungsprotokoll für den Cloud-Abgleich (reine Funktionen, ohne DOM/IndexedDB).
+// Siehe docs/Firebase-Sync-Konzept.md, Abschnitt 7.
 //
 // Das Journal merkt sich je Datensatz (Eintrag, Waffe, Munition, …) einen Fingerabdruck des Inhalts,
 // den Zeitpunkt der letzten Änderung und eine fortlaufende Änderungsnummer dieses Geräts. Gelöschte
-// Datensätze bleiben als „Grabstein“ (Löschzeitpunkt) stehen, damit ein Server sie nicht zurückbringt.
+// Datensätze bleiben als „Grabstein“ (Löschzeitpunkt) stehen, damit der Abgleich sie nicht zurückbringt.
 // Die Datensätze selbst bleiben unverändert (Backups, Stammdaten-Dateien und Tests sind nicht betroffen).
 //
 // journal = { version, deviceId, seq, entries: { "kind:id": { u, h, r, d?, y? } } }
@@ -170,7 +170,7 @@ export function reconcileJournal(journal, records, nowIso = new Date().toISOStri
   return { journal: { ...base, seq, entries }, changed };
 }
 
-// Änderungen nach einer Änderungsnummer (für den späteren Sync: „seit dem letzten Hochladen“)
+// Änderungen nach einer Änderungsnummer („seit Nummer X“; der Cloud-Abgleich nutzt listPendingChanges bzw. y)
 export function listChangesSince(journal, sinceRev = 0) {
   const j = sanitizeJournal(journal);
   return Object.entries(j.entries)
