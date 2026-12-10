@@ -3,49 +3,59 @@
 import { getRingMax, getTargetFace, isRingMode } from './scoring.js';
 
 /**
- * Maße der unterstützten Zielscheiben (ISSF, Radius in mm):
- * - precision: 25-m-Präzision / 50-m-Pistole – Zehn Ø 50 mm, Ringabstand 25 mm, Innenzehn Ø 25 mm, Spiegel 7–10
- * - duel: 25-m-Duell/Schnellfeuer – Zehn Ø 100 mm, Ringabstand 40 mm, Innenzehn Ø 50 mm, Spiegel 5–10
- * Die 26×26-Scheiben sind der Mittelteil (Spiegel) dieser Scheiben in Originalgröße.
+ * Maße der unterstützten Zielscheiben (Radius in mm). top = höchster bedruckter Ring, rTop = sein Radius,
+ * step = Ringabstand, rX = Radius des Innenzehners bzw. der Mitte („X“), blackFrom = Spiegel ab Ring,
+ * border = Abstand zur Ringlinie (mm, nach Kaliber-Abzug), ab dem ein Treffer als Grenzfall gilt,
+ * caliber = übliches Kaliber (mm), wenn keines erkannt wird.
+ * - precision: 25-m-Präzision / 50-m-Pistole (ISSF) – Zehn Ø 50 mm, Ringabstand 25 mm, Innenzehn Ø 25 mm, Spiegel 7–10
+ * - duel: 25-m-Duell/Schnellfeuer (ISSF) – Zehn Ø 100 mm, Ringabstand 40 mm, Innenzehn Ø 50 mm, Spiegel 5–10
+ *   Die 26×26-Scheiben sind der Mittelteil (Spiegel) dieser Scheiben in Originalgröße.
+ * - lp: 12-kreisige Scheibe (z. B. Scheibendruck Schmid 1020 SN) – Ringe 1–11 + Mitte, je 5 mm breit:
+ *   Mitte Ø 10 mm, 11 Ø 20 mm, 10 Ø 30 mm (Spiegel 10–11), 1 Ø 120 mm
  */
 export const PLOT_FACES = {
-  precision: { id: 'precision', r10: 25, step: 25, rX: 12.5, blackFrom: 7 },
-  duel: { id: 'duel', r10: 50, step: 40, rX: 25, blackFrom: 5 }
+  precision: { id: 'precision', top: 10, rTop: 25, step: 25, rX: 12.5, blackFrom: 7, border: 2, caliber: 9 },
+  duel: { id: 'duel', top: 10, rTop: 50, step: 40, rX: 25, blackFrom: 5, border: 2, caliber: 9 },
+  lp: { id: 'lp', top: 11, rTop: 10, step: 5, rX: 5, blackFrom: 10, border: 0.5, caliber: 4.5 }
 };
 
-// Abstand zur Ringlinie, ab dem ein Treffer als Grenzfall markiert wird (mm, nach Kaliber-Abzug)
-export const BORDERLINE_MM = 2;
-// Kaliber für die Linienberührung, wenn keines erkannt wird (mm)
+// Kaliber für die Linienberührung, wenn weder erkannt noch durch die Scheibe vorgegeben (mm)
 export const DEFAULT_CALIBER_MM = 9;
 export const MIN_CALIBER_MM = 4;
 export const MAX_CALIBER_MM = 13;
 // Größte erlaubte Entfernung von der Mitte (mm) – weiter weg ist kein Treffer auf der Scheibe mehr
 export const MAX_PLOT_MM = 400;
 
-// Höchstwert der Ringwertung mit Trefferbild: 10 bzw. 11 (Bewerbe, in denen der Innenzehner 11 zählt).
-// Die Scheibe hat die Ringe 1–10; der Innenzehner ist „X“ und zählt den Höchstwert.
-export const PLOT_RING_MAX = [10, 11];
+/**
+ * Höchstwerte der Ringwertung mit Trefferbild: der höchste Ring der Scheibe (10 bzw. 11 bei der Luftpistole)
+ * oder einer mehr (Bewerbe, in denen der Innenzehner bzw. die Mitte extra zählt). Innenzehner/Mitte ist „X“
+ * und zählt den Höchstwert.
+ */
+export function getPlotRingMax(face) {
+  return [face.top, face.top + 1];
+}
 
-/** Scheibenmaße der Aktivität oder null (nur Ringwertung 0–10/0–11 mit Präzisions- oder Duellscheibe). */
+/** Scheibenmaße der Aktivität oder null (Ringwertung mit Präzisions-, Duell- oder Luftpistolenscheibe, passender Höchstwert). */
 export function getPlotFace(state) {
-  if (!state || !isRingMode(state) || !PLOT_RING_MAX.includes(getRingMax(state))) return null;
-  const face = getTargetFace(state);
-  return face && PLOT_FACES[face.id] ? PLOT_FACES[face.id] : null;
+  if (!state || !isRingMode(state)) return null;
+  const target = getTargetFace(state);
+  const face = target && PLOT_FACES[target.id];
+  return face && getPlotRingMax(face).includes(getRingMax(state)) ? face : null;
 }
 
 export function isPlotFaceId(id) {
   return Object.prototype.hasOwnProperty.call(PLOT_FACES, id);
 }
 
-/** Radius des Rings n (1–10) in mm. */
+/** Radius des Rings n (1 … face.top) in mm. */
 export function ringRadius(face, n) {
-  return face.r10 + (10 - n) * face.step;
+  return face.rTop + (face.top - n) * face.step;
 }
 
-/** Grenzen von innen nach außen: Innenzehn | 10 | 9 … | 1 | daneben. */
+/** Grenzen von innen nach außen: Innenzehn/Mitte | höchster Ring | … | 1 | daneben. */
 function boundaries(face) {
-  const list = [{ r: face.rX, inner: 'X', outer: '10' }];
-  for (let n = 10; n >= 1; n--) list.push({ r: ringRadius(face, n), inner: n === 10 ? '10' : String(n), outer: n === 1 ? '0' : String(n - 1) });
+  const list = [{ r: face.rX, inner: 'X', outer: String(face.top) }];
+  for (let n = face.top; n >= 1; n--) list.push({ r: ringRadius(face, n), inner: String(n), outer: n === 1 ? '0' : String(n - 1) });
   return list;
 }
 
@@ -66,7 +76,7 @@ export function scoreShot(face, x, y, caliberMm = DEFAULT_CALIBER_MM) {
   let borderline = null;
   for (const b of boundaries(face)) {
     const gap = Math.abs(effective - b.r);
-    if (gap < BORDERLINE_MM && (!borderline || gap < borderline.gap)) borderline = { options: [b.inner, b.outer], gap: round1(gap) };
+    if (gap < face.border && (!borderline || gap < borderline.gap)) borderline = { options: [b.inner, b.outer], gap: round1(gap) };
   }
   return { token, distance: round1(distance), effective: round1(effective), borderline };
 }
@@ -112,10 +122,11 @@ export function parseCaliberMm(text) {
   return null;
 }
 
-/** Kaliber der Aktivität: gespeicherter Wert, sonst aus Waffe/Munition erkannt, sonst Standard. */
+/** Kaliber der Aktivität: gespeicherter Wert, sonst aus Waffe/Munition erkannt, sonst übliches der Scheibe. */
 export function getPlotCaliberMm(state) {
   if (state && state.plotCaliberMm) return normalizeCaliberMm(state.plotCaliberMm);
-  return parseCaliberMm(state && state.weaponCaliber) || parseCaliberMm(state && state.ammo) || DEFAULT_CALIBER_MM;
+  const face = getPlotFace(state);
+  return parseCaliberMm(state && state.weaponCaliber) || parseCaliberMm(state && state.ammo) || (face && face.caliber) || DEFAULT_CALIBER_MM;
 }
 
 /**
@@ -179,6 +190,6 @@ export function getViewRadius(face, points = [], { full = false } = {}) {
   const far = (points || []).reduce((m, p) => Math.max(m, Math.hypot(p.x, p.y)), 0);
   const black = ringRadius(face, face.blackFrom);
   const need = Math.max(black + face.step, far + face.step * 0.6);
-  const ringsOut = Math.ceil((need - face.r10) / face.step);
-  return Math.min(outer, face.r10 + ringsOut * face.step) + face.step * 0.4;
+  const ringsOut = Math.ceil((need - face.rTop) / face.step);
+  return Math.min(outer, face.rTop + ringsOut * face.step) + face.step * 0.4;
 }

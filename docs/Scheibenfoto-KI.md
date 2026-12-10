@@ -5,9 +5,16 @@ Die KI wertet das Foto einer Serie aus und antwortet mit einem Link. Ein Tipp da
 **Gemini-App** (Gem) mit dem vorhandenen Abo. Es gibt keinen API-Schlüssel, keinen Server und keine Zusatzkosten. In die
 App kommen nur die Trefferlagen, das Foto bleibt bei Claude bzw. Gemini.
 
-Voraussetzung: Training oder Bewerb mit Ablauf, Ringwertung 0–10 oder 0–11 mit **Präzisions-** oder **Duellscheibe**, also
-der Wertungsmodus „Ringwertung“ mit Zielscheibe „Präzision 26×26“ bzw. „Duell 26×26“. Bei 0–11 (Bewerbe, in denen der
-Innenzehner 11 zählt) setzt die App für den Innenzehner „X“, das mit 11 zählt. Am Android-Handy öffnet der Link die installierte App direkt.
+Voraussetzung: Training oder Bewerb mit Ablauf und der Wertungsmodus „Ringwertung“ mit einer dieser Zielscheiben:
+
+| Scheibe | Höchstwert | Maße |
+|---|---|---|
+| Präzision 26×26 | 10 oder 11 (Innenzehner zählt 11) | ISSF 25-m-Präzision, Ringabstand 25 mm |
+| Duell 26×26 | 10 oder 11 (Innenzehner zählt 11) | ISSF Duell, Ringabstand 40 mm |
+| Luftpistole (1–11 + Mitte) | 11 oder 12 (Mitte zählt 12) | 12-kreisig, alle Ringe 5 mm breit, Mitte Ø 10 mm, 1er Ø 120 mm (z. B. Scheibendruck Schmid 1020 SN) |
+
+Innenzehner bzw. Mitte setzt die App als „X“; es zählt den Höchstwert. Bei der Luftpistole der KI „LP“ dazuschreiben
+(Link mit `scheibe=lp`). Die Luftpistolen-Maße sind aus einem Foto abgeleitet (5-mm-Raster) – mit Lineal prüfen. Am Android-Handy öffnet der Link die installierte App direkt.
 
 ## Einmalig einrichten
 
@@ -94,4 +101,4 @@ Die Daten stehen nach dem `#` und werden deshalb nicht an GitHub übertragen. Di
   sein – bei Abweichungen beide mit demselben Foto vergleichen.
 - Am iPhone öffnet ein Link Safari statt der App vom Home-Bildschirm (eigene Datenbank). Dort ist der Weg derzeit
   nicht sinnvoll.
-- Andere Scheiben (Luftpistole, IPSC, Fallscheiben) und andere Höchstwerte haben kein Trefferbild.
+- Andere Scheiben (z. B. ISSF-10-m-Luftpistole, IPSC, Fallscheiben) und andere Höchstwerte haben kein Trefferbild.

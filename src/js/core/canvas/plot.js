@@ -76,7 +76,7 @@ export function drawTargetFace(c, { x, y, size }, face, { R, shots, caliberMm, m
   c.arc(cx, cy, ringRadius(face, face.blackFrom) * scale, 0, Math.PI * 2);
   c.fill();
   c.lineWidth = Math.max(1.5, size / 420);
-  for (let n = 1; n <= 10; n++) {
+  for (let n = 1; n <= face.top; n++) {
     c.strokeStyle = n > face.blackFrom ? '#F1ECE0' : '#3A3A3A';
     c.beginPath();
     c.arc(cx, cy, ringRadius(face, n) * scale, 0, Math.PI * 2);
@@ -91,7 +91,7 @@ export function drawTargetFace(c, { x, y, size }, face, { R, shots, caliberMm, m
   c.font = `600 ${fs}px ${COND}`;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  for (let n = 1; n <= 9; n++) {
+  for (let n = 1; n < face.top; n++) {
     const mid = (ringRadius(face, n) + ringRadius(face, n + 1)) / 2;
     if (mid * scale + fs > size / 2) continue;
     c.fillStyle = n >= face.blackFrom ? '#F1ECE0' : '#3A3A3A';

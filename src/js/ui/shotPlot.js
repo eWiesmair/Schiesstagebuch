@@ -9,7 +9,7 @@ import { PAGES_URL } from '../core/appinfo.js';
 import { buildPhotoInstructions, extractShotLink, isShotLink, parseShotLink } from '../core/shotLink.js';
 import {
   computeGroupStats, describeOffset, getPlotCaliberMm, getPlotFace, getViewRadius, MAX_PLOT_MM,
-  normalizeCaliberMm, normalizeShotPlots, PLOT_FACES, scoreShot
+  getPlotRingMax, normalizeCaliberMm, normalizeShotPlots, PLOT_FACES, scoreShot
 } from '../core/shotPlot.js';
 import { store } from '../store.js';
 import { openConfirm, showToast } from './dialogs.js';
@@ -46,12 +46,12 @@ function rescore(r, s) {
 
 /**
  * Dialog öffnen. imported: Ergebnis von parseShotLink (Treffer werden in eine Runde eingesetzt).
- * true, wenn geöffnet (nur bei Ringwertung 0–10/0–11 mit Präzisions- oder Duellscheibe).
+ * true, wenn geöffnet (nur bei Ringwertung mit passender Scheibe, siehe getPlotFace).
  */
 export function openShotPlot({ round = store.activeRound, imported = null } = {}) {
   const face = getPlotFace(store.state);
   if (!face) {
-    showToast('Trefferbild nur bei Ringwertung 0–10 bzw. 0–11 mit Präzisions- oder Duellscheibe (Setup → Wertung).');
+    showToast('Trefferbild nur bei Ringwertung mit Präzisions-, Duell- (0–10/0–11) oder Luftpistolenscheibe (0–11/0–12) (Setup → Wertung).');
     return false;
   }
   const rounds = store.state.rounds.map(row => [...row]);
@@ -400,6 +400,7 @@ function prepareStateForImport(faceId) {
     if (faceId && getPlotFace(st).id !== faceId && !st.rounds.some(row => row.some(Boolean))) {
       st.targetType = 'target';
       st.targetFace = faceId;
+      if (!getPlotRingMax(PLOT_FACES[faceId]).includes(getRingMax(st))) st.ringMax = PLOT_FACES[faceId].top;
       const profile = findProfileForState(store.scoringProfiles, st);
       st.scoringProfileId = profile ? profile.id : '';
     }
@@ -412,7 +413,7 @@ function prepareStateForImport(faceId) {
     const profile = store.scoringProfiles.find(p => p.mode === 'rings' && p.targetType === 'target' && p.targetFace === wanted);
     if (profile) applyProfileToState(next, profile);
     if (!getPlotFace(next) || getPlotFace(next).id !== wanted) {
-      next = cloneSessionToEditor({ ...next, scoringProfileId: '', scoringMode: 'rings', ringMax: 10, targetType: 'target', targetFace: wanted });
+      next = cloneSessionToEditor({ ...next, scoringProfileId: '', scoringMode: 'rings', ringMax: PLOT_FACES[wanted].top, targetType: 'target', targetFace: wanted });
     }
   }
   store.state = next;
