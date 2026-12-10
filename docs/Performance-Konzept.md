@@ -1,0 +1,68 @@
+# Performance-Konzept – Schießtagebuch
+
+Ziel: Die App bleibt auch nach Jahren mit **mehreren tausend Einträgen** flüssig (Speichern, Startseite,
+Analyse, Tagebuch), ohne die Datenstruktur oder den Cloud-Abgleich unnötig zu verkomplizieren.
+
+Dieses Dokument hält Analyse, Entscheidungen und den Umsetzungsplan fest, damit die Arbeit
+jederzeit (auch in einer neuen Sitzung) fortgesetzt werden kann. Stand siehe Abschnitt 4.
+
+---
+
+## 1. Messung (Ausgangslage, 2026-12)
+
+5000 erzeugte Einträge (≈ 6 MB JSON, ≈ 1,2 KB je Eintrag), Node am PC. Ein Mittelklasse-Handy ist
+geschätzt 4–8× langsamer (nicht gemessen).
+
+| Schritt | PC |
+|---|---|
+| Alle Einträge lesen (`getAll`, nachgestellt per `structuredClone`) | ~40 ms |
+| Analyse: `computeStatistics` für jeden Eintrag | ~50 ms |
+| **Journal-Abgleich bei jedem Speichern** (alle Einträge hashen) | **~110 ms**, dazu 0,5 MB Journal neu schreiben |
+| `linkAllSessions` | ~5 ms |
+
+Größenordnung: ~150 Einträge/Jahr → 5000 Einträge ≈ 30 Jahre. Kein akutes Problem, aber Aufwand je
+Speichern wuchs linear mit der Gesamtzahl.
+
+**Ablauf beim Speichern vorher:** Eintrag schreiben → Journal: *alle* Einträge lesen + hashen →
+`refreshSessionsFromDb`: *alle* Einträge erneut lesen → alle mit Stammdaten verknüpfen (ggf. zurückschreiben
+→ nochmals Journal) → sortieren → Ansicht neu zeichnen. Bei Cloud-Nutzern zusätzlich vor dem Hochladen
+(`dbReadSyncState`) noch ein voller Journal-Abgleich.
+
+---
+
+## 2. Entscheidungen
+
+- **Keine Aufteilung nach Jahren** (eigene Stores/Dateien je Jahr): Lesen ist nicht der Engpass, der Index
+  `date` existiert bereits; Aufteilung würde Sync, Journal, Backup, Papierkorb und jahresübergreifende
+  Auswertungen (Nachweis: 12 Monate) verkomplizieren. Höchstens später: Backup-Export je Jahr (Archiv).
+- **Keine gespeicherte Gesamtanalyse:** Filter sind frei kombinierbar; Summieren von 5000 gespeicherten
+  Kennzahlen kostet < 5 ms. Stattdessen **Kennzahlen je Eintrag** (`summary`, gibt es schon) überall nutzen.
+- **Laden aus IndexedDB bleibt vollständig** (`dbGetAllSessions` beim Start): Startseite, Analyse, Nachweis
+  brauchen alle Einträge.
+- **Journal inkrementell:** Schreibfunktionen in `core/db.js` kennen die betroffenen Datensätze und gleichen
+  nur diese ab. Voller Abgleich nur noch beim Start (Sicherheitsnetz, z. B. für Daten älterer Versionen
+  oder direkt in IndexedDB geschriebene Testdaten).
+- **Alle Schreibzugriffe laufen über `core/db.js`** – Voraussetzung für das inkrementelle Journal. Neue
+  Schreibwege müssen den passenden Bereich (`scope`) an `dbUpdateJournal` übergeben.
+
+---
+
+## 3. Umsetzungsplan
+
+| Schritt | Inhalt | Stand |
+|---|---|---|
+| A1 | Journal inkrementell: `reconcileJournal(…, scope)` gleicht nur Datensätze im Bereich ab (Grabsteine nur dort); `dbUpdateJournal(nowIso, scope)` liest nur betroffene Einträge/Meta-Schlüssel. `dbReadSyncState` ohne vollen Abgleich (wartet nur die Journal-Warteschlange ab). | PR „Performance: Journal inkrementell, Speichern ohne Neuladen“ |
+| A2 | Nach Speichern/Löschen/Wiederherstellen nicht alles neu laden: Eintrag im Speicher (`store.sessions`) ersetzen/einfügen/entfernen, Stammdaten-Verknüpfung nur für den gespeicherten Eintrag (vor dem Schreiben). `refreshSessionsFromDb` nur noch beim Start, nach Stammdaten-Änderung und nach Import/Cloud-Einspielen. | wie A1 |
+| B | Gespeicherte Kennzahlen (`summary`) in Analyse (`ui/statsView.js`), Startseite (`ui/home.js`) und Nachweis (`core/record.js`) nutzen; `summary` um fehlende Werte ergänzen (z. B. `activeRoundsCount`) und Rechen-Version mitspeichern → bei neuer Version einmalig neu berechnen. | offen |
+| C | Journal und Papierkorb als eigene Object-Stores (eine Zeile je Datensatz statt eines großen Meta-Werts); DB-Version erhöhen + Migration. | offen |
+| D | `populateFilterDropdowns` nur bei Datenänderung neu füllen. | offen |
+| E | Cloud: nur Änderungen seit dem letzten Abgleich lesen (`serverTime` in `listRecords`). | offen (siehe HANDOFF) |
+| F | Laufzeit-Test mit 5000 Einträgen in der CI (Grenzwerte für Speichern, Analyse, Tagebuch). | offen |
+| G | Große Daten (MantisX-CSV, Fotos) nie im Eintrag selbst, sondern eigener Store. | Leitlinie |
+
+---
+
+## 4. Stand / Fortsetzen
+
+- Branch der ersten Umsetzung: `claude/lucid-thompson-u0w9de` (A1 + A2).
+- Nach Merge: Abschnitt 3 aktualisieren und mit **B** weitermachen.
