@@ -7,13 +7,13 @@ const COUNT = 5000;
 const CPU_SLOWDOWN = 4;
 // Grenzwerte (ms) – gemessen in der Seite (performance.now bis zum nächsten Bild), nicht mit Playwright-Wartezeiten,
 // die unter gedrosselter CPU selbst langsam werden. Gemessen 2026-12 (lokal, 3 Läufe): start 480–780, logbook 60–90,
-// search 43–64, stats 1550–1620 (Verlaufsdiagramm zeichnet jeden Eintrag), save 190–215.
+// search 43–64, save 184–215; stats 1550–1620 vor, 56–80 nach Schritt H (Verlauf ab 60 Einträgen als Jahresmittel).
 // Grenzen ≈ 3–5× darüber (CI-Rechner schwanken); nach einer Verbesserung hier enger stellen.
 const LIMIT_MS = {
   start: 3000,     // Neuladen bis Startseite mit allen Einträgen (ab Navigationsbeginn)
   logbook: 500,    // Tagebuch öffnen (erste Seite, 50 Karten)
   search: 400,     // Suche: ein Begriff
-  stats: 5000,     // Analyse öffnen – TODO enger, sobald das Verlaufsdiagramm nicht mehr jeden Punkt zeichnet
+  stats: 500,      // Analyse öffnen
   save: 1000       // Eintrag speichern bis zum Hinweis danach (inkl. Änderungsprotokoll)
 };
 
