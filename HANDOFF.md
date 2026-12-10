@@ -1,8 +1,9 @@
 # HANDOFF
-- **Datum:** 2026-12-10 | **Branch/Tag:** `claude/epic-bell-jrtwwn` (PR „Stammdaten alphanumerisch sortieren“, Basis main nach #112) | **Status:** `stabil`
+- **Datum:** 2026-12-10 | **Branch/Tag:** `claude/sweet-cannon-0ymlw4` (PR „Tastenfeld: kein X bei Wertung +1, flachere Tasten“, Basis main nach #113) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Stammdaten alphanumerisch sortiert** (dieser PR): Vereine, Stände, Wertungsmodi, Scheiben, Waffen je Waffenart, Munition je Kaliber; Zahlen natürlich („P2“ vor „P10“), Groß-/Kleinschreibung egal. Ebenso Auswahl Stand/Wertungsmodus im Setup, Scheiben-Auswahl im Wertungsmodus-Formular, Vereine im Trainingsnachweis. Gruppenreihenfolge unverändert (Waffenart wie `WEAPON_TYPES`, Kaliber wie bisher).
+- **Tastenfeld** (dieser PR): Scheibe mit Wertung Innenzone „plus“ (höchster Ring + 1, z. B. 1–11/1–12) → keine X-Taste, X auch per Tastatur gesperrt (`offersX(state)`, `getRingTokens(ringMax, withX)`; `getKeypadTokens` filtert `handleHitInput`). Bei „x“ und Scheiben ohne Innenzone bleibt X. Tasten Zurück/Löschen/Nächste Runde flacher (`py-1.5`, `whitespace-nowrap`, Spalten 1fr 1fr 1.4fr): 30 px statt 46 px auf Pixel 7 (Text brach vorher um), bei 360 px Breite geprüft.
+- **Stammdaten alphanumerisch sortiert** (#113): Vereine, Stände, Wertungsmodi, Scheiben, Waffen je Waffenart, Munition je Kaliber; Zahlen natürlich („P2“ vor „P10“), Groß-/Kleinschreibung egal. Ebenso Auswahl Stand/Wertungsmodus im Setup, Scheiben-Auswahl im Wertungsmodus-Formular, Vereine im Trainingsnachweis. Gruppenreihenfolge unverändert (Waffenart wie `WEAPON_TYPES`, Kaliber wie bisher).
 - **CI:** Test-Job läuft fest auf `ubuntu-24.04` (auf Ubuntu 26.04 scheitert `playwright install --with-deps`). Deploy-Job unverändert.
 - **Umbau „Scheiben über Stammdaten“ abgeschlossen** (#110, #111).
 - **Stammdaten → Scheiben** (`core/targets.js`, `ui/master/targets.js`): Maße (höchster Ring, Ø, Ringbreite, Ø Innenzone, Spiegel, Kaliber), Name Innenzone, Kürzel, Wertung Innenzone „x“/„plus“ → `ringMax`; ohne Maße nur `ringMax`. Bild aus Maßen. 8 Vorlagen. Meta `targets`, Sync-Art `target`, Backup, Teilen. Löschen gesperrt, solange ein Wertungsmodus die Scheibe nutzt; Ändern aktualisiert die offene Aktivität mit dieser Scheibe.
@@ -13,9 +14,10 @@
 - **Treffer-Link** `scheibe=<Kürzel>` (Aliase praezision/precision/p, duell/duel/d, lp/luftpistole/lupi; sonst Kürzel wie Stammdaten), `max` wählt unter Scheiben gleichen Kürzels (`findTargetForLink`). Import: ohne Treffer Wechsel auf passende Scheibe (Wertungsmodus mit dieser Scheibe, sonst direkt); mit Treffern bleibt sie (Hinweis). Unbekanntes Kürzel → Toast, Scheibe der Aktivität.
 - **KI-Auftrag** aus Stammdaten: je Kürzel Aufbau, Radien, Grenzfall, Wertungen (`max=`); Scheiben ohne Maße fehlen.
 - **Migration (ohne Schreiben):** Profile ohne `targetId` → `legacyProfileTargetId` (precision/duel/lp → `tg_*_x`/`tg_lp_mitte`, sonst `tg_rings_10`); Aktivitäten ohne `target` → `legacySessionTarget(Art, Höchstwert)`, Sonderwerte → Standard der Art (Nutzer: dürfen entfallen), Wild 0–N → „Ringe 0–N“ ohne Maße. `SUMMARY_VERSION` 2 (Kennzahlen neu berechnet).
-- Verifiziert lokal: Lint, 434 Unit-Tests, Build, 138 E2E (desktop + pixel7).
+- Verifiziert lokal (nach Merge von main): Lint, 435 Unit-Tests, Build, 136 E2E (desktop + pixel7); Screenshot Tastenfeld 1–11 (Pixel 7, 360 px) geprüft.
 
 ## Relevante Dateien
+- `src/js/core/scoring.js` (`offersX`, `getRingTokens(ringMax, withX)`), `src/js/ui/hits.js` (`getKeypadTokens`, `renderKeypadUI`), `src/views/editor.html` (Tasten `#btnKey*`). Tests: `tests/scoring.test.js`, `e2e/master.spec.js` (LP 1–12: kein X, 14 Tasten, Taste „x“ ohne Wirkung).
 - `src/js/core/format.js`: neu `compareAlphanumeric`, `sortByName` (Kopie, sortiert). Genutzt in `sanitizeWeaponList`/`sanitizeRangeList`/`sanitizeClubList`, `groupWeaponsByType`, `sortAmmo` (Name), `ui/master/*.js`, `ui/editor.js`, `ui/record.js`. Tests: `tests/format|masterdata.test.js`, E2E `e2e/master.spec.js` (Sortierung).
 - `src/js/core/targets.js`: Vorlagen, `sanitizeTarget`, `getTargetGeometry` (+ `ringMax`, `innerToken`), neu `legacyProfileTargetId`, `legacySessionTarget`, `resolveSessionTarget`, `iconFaceForTarget`, `getInnerLabel`, `findTargetForLink`.
 - `src/js/core/model.js` (`cloneSessionToEditor`: `target`, `ringMax`, `dropAboveRingMax`), `core/scoring.js` (`getXLabel`; `normalizeTargetFace`/`getTargetFace` entfernt), `core/constants.js` (`TARGET_FACES`, `RING_MAX_PRESETS` entfernt), `core/session.js` (`SUMMARY_VERSION` 2).
@@ -27,6 +29,7 @@
 - Tests: `tests/targets|masterdata|shotPlot|plates.test.js`, `e2e/master|shotPlot|plates|logbook.spec.js`. Doku: README, `docs/Scheibenfoto-KI.md`.
 
 ## Entscheidungen & verworfene Ansätze
+- Bereits gespeicherte X-Treffer in einer Aktivität mit Wertung „plus“ bleiben stehen (Anzeige/Wertung unverändert), nur neue Eingabe ohne X.
 - **Sortierung nur in der Anzeige** für Wertungsmodi und Scheiben: gespeicherte Reihenfolge bleibt, weil `scoringProfiles[0]` Standard-Wertungsmodus neuer Aktivitäten und `targets[0]` Vorauswahl im Formular ist. Waffen/Stände/Vereine waren schon gespeichert sortiert, jetzt mit natürlichem Vergleich.
 - Kaliber-Gruppen nicht numerisch sortiert (normalisiert „765“ für 7,65 würde ans Ende rutschen).
 - **Je Wertung eine Scheibe** (z. B. „Präzision 1–10 + X“ und „Präzision 1–11“); Höchstwert nie mehr pro Aktivität einstellbar.
