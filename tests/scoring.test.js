@@ -3,7 +3,7 @@ import { computeGridLayout } from '../src/js/core/canvas.js';
 import { IPSC_TILE_STYLES, RING_TILE_STYLES } from '../src/js/core/constants.js';
 import { createNewEditorState } from '../src/js/core/model.js';
 import {
-  describeFormat, describeFormatLong, describeScoring, getRingTokens, getRoundLabel, getRowLabel, getScoreUnit, getSessionTypeLabel, getTileStyle, isStandardFormat
+  describeFormat, describeFormatLong, describeScoring, getRingTokens, getRoundLabel, getRowLabel, getScoreUnit, getSessionTypeLabel, getTileStyle, isStandardFormat, offersX
 } from '../src/js/core/scoring.js';
 import { computeStatistics, getDisplayRow, getShotValueForMode } from '../src/js/core/stats.js';
 
@@ -18,6 +18,13 @@ describe('Frei wählbarer Höchstwert', () => {
   it('liefert die Tasten X, Höchstwert … 0, N/A', () => {
     expect(getRingTokens(11)).toEqual(['X', '11', '10', '9', '8', '7', '6', '5', '4', '3', '2', '1', '0', 'N/A']);
     expect(getRingTokens(3)).toEqual(['X', '3', '2', '1', '0', 'N/A']);
+  });
+
+  it('bietet kein X an, wenn die Innenzone als eigene Zahl zählt (höchster Ring + 1)', () => {
+    expect(getRingTokens(11, false)).toEqual(['11', '10', '9', '8', '7', '6', '5', '4', '3', '2', '1', '0', 'N/A']);
+    expect(offersX({ target: { innerScoring: 'plus' } })).toBe(false);
+    expect(offersX({ target: { innerScoring: 'x' } })).toBe(true);
+    expect(offersX({ target: null })).toBe(true);
   });
 
   it('färbt N/A bei Zielscheiben wie bei IPSC (nicht gewertet)', () => {

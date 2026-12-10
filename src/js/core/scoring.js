@@ -37,12 +37,18 @@ export function getRingMax(state) {
   return clampInt(state && state.ringMax, MIN_RING_MAX, MAX_RING_MAX, DEFAULT_RING_MAX);
 }
 
+// Scheibe der Aktivität wertet die Innenzone als eigene Zahl (z. B. 1–11) → kein X anbieten
+export function offersX(state) {
+  return !(state && state.target && state.target.innerScoring === 'plus');
+}
+
 // Tasten der Fallscheiben: S = getroffen (fällt), M = Fehler
 export const PLATE_TOKENS = [PLATE_HIT, PLATE_MISS];
 
-// Tasten des Tastenfelds im Ringmodus: X, Höchstwert … 0, N/A (Schuss nicht gewertet)
-export function getRingTokens(ringMax) {
-  const tokens = ['X'];
+// Tasten des Tastenfelds im Ringmodus: X, Höchstwert … 0, N/A (Schuss nicht gewertet).
+// Ohne X, wenn die Innenzone der Scheibe eine eigene Zahl zählt (Wertung „höchster Ring + 1“).
+export function getRingTokens(ringMax, withX = true) {
+  const tokens = withX ? ['X'] : [];
   for (let v = ringMax; v >= 0; v--) tokens.push(String(v));
   tokens.push(IPSC_NOT_SCORED);
   return tokens;
