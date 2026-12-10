@@ -20,7 +20,7 @@ export function renderTargetSvg(face, { R, shots = [], caliberMm = 9, mean = nul
   const parts = [];
   const black = ringRadius(face, face.blackFrom);
   parts.push(`<rect x="${n1(-R)}" y="${n1(-R)}" width="${n1(2 * R)}" height="${n1(2 * R)}" fill="${PAPER}"/>`);
-  parts.push(`<circle cx="0" cy="0" r="${black}" fill="${BLACK}"/>`);
+  if (face.blackFrom <= face.top) parts.push(`<circle cx="0" cy="0" r="${black}" fill="${BLACK}"/>`);
   const lineW = Math.max(face.step * 0.024, R / 260); // Präzision mind. 0,6 mm, Luftpistole dünner
   for (let n = 1; n <= face.top; n++) {
     const r = ringRadius(face, n);
@@ -28,7 +28,7 @@ export function renderTargetSvg(face, { R, shots = [], caliberMm = 9, mean = nul
     const onBlack = n > face.blackFrom;
     parts.push(`<circle cx="0" cy="0" r="${r}" fill="none" stroke="${onBlack ? '#f1ece0' : '#3a3a3a'}" stroke-width="${n1(lineW)}"/>`);
   }
-  parts.push(`<circle cx="0" cy="0" r="${face.rX}" fill="none" stroke="#f1ece0" stroke-width="${n1(lineW * 0.8)}"/>`);
+  if (face.rX > 0) parts.push(`<circle cx="0" cy="0" r="${face.rX}" fill="none" stroke="${face.blackFrom <= face.top ? '#f1ece0' : '#3a3a3a'}" stroke-width="${n1(lineW * 0.8)}"/>`);
   // Ringzahlen links und rechts in der Mitte jedes Rings (1 … vorletzter)
   const fs = n1(face.step * 0.42);
   for (let n = 1; n < face.top; n++) {

@@ -98,7 +98,9 @@ verlässt sie die App.
   Subsonic/SV/HV/Hyper, V0 in fps oder m/s mit Umrechnung, Stück je Packung, Artikel-Nr., **Los-Nr.** – das Los
   gehört zur Bezeichnung, „Als neue Munition speichern“ legt ein neues Los an; nach Kaliber gruppiert), **Schießstände** (Adresse mit Länderauswahl – Standard Österreich –, Homepage,
   Telefon, E-Mail, Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC, Öffnungszeiten je Wochentag mit
-  Von/Bis – in der Liste jeder Tag eine Zeile –, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps) und Wertungsmodi (Ringe/Punkte, IPSC Minor/Major oder Fallscheiben,
+  Von/Bis – in der Liste jeder Tag eine Zeile –, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps), **Scheiben** (Maße – höchster Ring, Ø, Ringbreite, Ø Innenzone, Spiegel, übliches Kaliber – und
+  Punktewertung: Innenzone „als X“ oder „eigene Zahl“, z. B. „Präzision 1–10 + X“ / „Präzision 1–11“; ohne Maße nur Höchstwert; gezeichnetes Bild;
+  Vorlagen Präzision, Duell, Luftpistole 1–11 + Mitte bzw. 1–12, Luftpistole 10 m ISSF, Ringe 0–10 – Verwendung in Wertungsmodus/Aktivität folgt) und Wertungsmodi (Ringe/Punkte, IPSC Minor/Major oder Fallscheiben,
   Zielscheiben-Icon inkl. „Fallscheibe“, bei „Zielscheibe“ die Art: Präzision 26×26, Duell 26×26 oder Luftpistole bis 11 + Mitte – sie gibt
   beim Wählen den Höchstwert vor, bei der Luftpistole heißt X „Mitte“ –, Darstellung). In der Aktivität wird nur noch ausgewählt.
   Einträge sind über **eindeutige IDs** mit Waffe, Munition, Schießstand und Wertungsmodus verknüpft: Wird ein Datensatz

@@ -8,6 +8,7 @@ export const store = {
   customWeapons: [],        // In IndexedDB Meta gespeichert
   customAmmo: [],           // Munitions-Datensätze, in IndexedDB Meta gespeichert
   scoringProfiles: [],      // Wertungsmodi (Stammdaten)
+  targets: [],              // Scheiben: Maße und Punktewertung (Stammdaten)
   customRanges: [],         // Schießstände (Stammdaten)
   shooter: null,            // Schütze (Stammdaten, für den Trainingsnachweis)
   clubs: [],                // Vereine (Stammdaten)
@@ -16,6 +17,7 @@ export const store = {
   trash: [],                // Papierkorb: gelöschte Einträge [{ id, deletedAt, session }] (30 Tage)
   weaponEditId: null,       // Stammdaten: bearbeitete Waffe (null = neu)
   profileEditId: null,      // Stammdaten: bearbeiteter Wertungsmodus (null = neu)
+  targetEditId: null,       // Stammdaten: bearbeitete Scheibe (null = neu)
   rangeEditId: null,        // Stammdaten: bearbeiteter Schießstand (null = neu)
   clubEditId: null,         // Stammdaten: bearbeiteter Verein (null = neu)
   ammoEditId: null,         // null = Formular für neuen Datensatz, sonst ID des bearbeiteten

@@ -5,6 +5,7 @@ import { sanitizeAmmoList } from './ammo.js';
 import { sanitizeScoringProfileList } from './masterdata.js';
 import { sanitizeClubList } from './people.js';
 import { sanitizeRangeList } from './ranges.js';
+import { sanitizeTargetList } from './targets.js';
 
 export const SHARE_KIND = 'stammdaten';
 export const SHARE_SCHEMA_VERSION = 1;
@@ -16,6 +17,7 @@ export const CLUB_PRIVATE_FIELDS = ['memberNo', 'memberSince', 'licenseNo'];
 export const SHARE_CATEGORIES = [
   { id: 'ranges', key: 'customRanges', label: 'Schießstände', sanitize: sanitizeRangeList, privateFields: [] },
   { id: 'ammo', key: 'customAmmo', label: 'Munition', sanitize: sanitizeAmmoList, privateFields: [] },
+  { id: 'targets', key: 'targets', label: 'Scheiben', sanitize: sanitizeTargetList, privateFields: [] },
   { id: 'profiles', key: 'scoringProfiles', label: 'Wertungsmodi', sanitize: sanitizeScoringProfileList, privateFields: [] },
   { id: 'clubs', key: 'clubs', label: 'Vereine', sanitize: sanitizeClubList, privateFields: CLUB_PRIVATE_FIELDS }
 ];

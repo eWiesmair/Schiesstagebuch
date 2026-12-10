@@ -9,6 +9,7 @@ import {
 import { cloneSessionToEditor, createNewEditorState } from './core/model.js';
 import { sanitizeClubList, sanitizeShooter } from './core/people.js';
 import { sanitizeRangeList } from './core/ranges.js';
+import { defaultTargets, sanitizeTargetList } from './core/targets.js';
 import { sanitizeRecordOptions } from './core/record.js';
 import { linkSessionRefs } from './core/refs.js';
 import { store } from './store.js';
@@ -85,6 +86,10 @@ export async function init() {
     const savedProfiles = await dbGetMeta('scoringProfiles', null);
     store.scoringProfiles = sanitizeScoringProfileList(savedProfiles || DEFAULT_SCORING_PROFILES);
     if (!savedProfiles) await dbSetMeta('scoringProfiles', store.scoringProfiles);
+    // Scheiben: beim ersten Start die Vorlagen anlegen
+    const savedTargets = await dbGetMeta('targets', null);
+    store.targets = savedTargets ? sanitizeTargetList(savedTargets) : defaultTargets();
+    if (!savedTargets) await dbSetMeta('targets', store.targets);
     await loadTrash();
     // Änderungsprotokoll für den Server-Sync anlegen bzw. mit dem Datenbestand abgleichen
     await dbUpdateJournal();

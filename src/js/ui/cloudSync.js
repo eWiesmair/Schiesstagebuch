@@ -22,6 +22,7 @@ import { sanitizeJournal } from '../core/journal.js';
 import { DEFAULT_SCORING_PROFILES, sanitizeScoringProfileList, sanitizeWeaponList } from '../core/masterdata.js';
 import { sanitizeClubList, sanitizeShooter } from '../core/people.js';
 import { sanitizeRangeList } from '../core/ranges.js';
+import { defaultTargets, sanitizeTargetList } from '../core/targets.js';
 import { sanitizeTrash } from '../core/trash.js';
 import { listRecords, listRecordsSince, putRecord } from '../cloud/firebase.js';
 import { store } from '../store.js';
@@ -318,6 +319,8 @@ async function reloadFromDb() {
   store.clubs = sanitizeClubList(await dbGetMeta('clubs', []));
   store.authorityLog = sanitizeAuthorityLog(await dbGetMeta('authorityLog', []));
   store.scoringProfiles = sanitizeScoringProfileList((await dbGetMeta('scoringProfiles', null)) || DEFAULT_SCORING_PROFILES);
+  const targets = await dbGetMeta('targets', null);
+  store.targets = targets ? sanitizeTargetList(targets) : defaultTargets();
   store.trash = sanitizeTrash(await dbGetTrash());
   await refreshAfterMasterImport();
 }

@@ -14,12 +14,13 @@ export const SYNC_SCHEMA_VERSION = SESSION_SCHEMA_VERSION;
 export const CLOUD_SYNC_META_KEY = 'cloudSync';
 
 // Anzeigereihenfolge und Bezeichnungen der Datensatz-Arten
-export const SYNC_KINDS = ['session', 'weapon', 'ammo', 'range', 'profile', 'club', 'authority', 'shooter'];
+export const SYNC_KINDS = ['session', 'weapon', 'ammo', 'range', 'target', 'profile', 'club', 'authority', 'shooter'];
 export const SYNC_KIND_LABELS = {
   session: 'Einträge',
   weapon: 'Waffen',
   ammo: 'Munition',
   range: 'Schießstände',
+  target: 'Scheiben',
   profile: 'Wertungsmodi',
   club: 'Vereine',
   authority: 'Behördenkontakte',

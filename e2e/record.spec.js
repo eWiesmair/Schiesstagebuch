@@ -5,7 +5,7 @@ test('Stammdaten: Schütze und mehrere Vereine anlegen', async ({ page }) => {
   await visible(page, 'viewMaster');
   // Reihenfolge: Schießstände ganz am Ende, direkt nach Schütze und Vereinen
   const order = await page.locator('#viewMaster section').evaluateAll(list => list.map(s => s.id));
-  expect(order).toEqual(['masterWeapons', 'masterAmmo', 'masterProfiles', 'masterShooter', 'masterClubs', 'masterRanges']);
+  expect(order).toEqual(['masterWeapons', 'masterAmmo', 'masterTargets', 'masterProfiles', 'masterShooter', 'masterClubs', 'masterRanges']);
   await expect(page.locator('#btnEditShooter')).toHaveText('+ Anlegen');
   await page.click('#btnEditShooter');
   await page.click('#btnShooterFormSave');
