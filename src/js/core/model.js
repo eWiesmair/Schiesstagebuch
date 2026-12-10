@@ -5,7 +5,7 @@ import {
   MAX_IPSC_PENALTY_COUNT, MAX_IPSC_TIME, MAX_SHOTS_PER_ROUND, MAX_SHOT_COUNT, MIN_ROUNDS, MIN_SHOTS_PER_ROUND
 } from './constants.js';
 import { normalizeCompetitionFields } from './competition.js';
-import { normalizeSensorRuns, normalizeSensor } from './sensor.js';
+import { getMantisIds, normalizeMantisIdList, normalizeSensorRuns, normalizeSensor } from './sensor.js';
 import { clampInt, getRingMax, normalizeScoringMode } from './scoring.js';
 import { iconFaceForTarget, resolveSessionTarget } from './targets.js';
 import { getPlotFace, normalizeCaliberMm, normalizeShotPlots } from './shotPlot.js';
@@ -217,7 +217,14 @@ export function cloneSessionToEditor(src = {}) {
     sensor: normalizeSensor(src.sensor !== undefined ? src.sensor : src.dryfireSensor),
     sensorRuns: normalizeSensorRuns(src.sensorRuns !== undefined ? src.sensorRuns : src.dryfireRuns)
   };
+  const mantisIds = getMantisIds(out.sensorRuns);
   stripUnusedFields(out);
+  // Entfernte MantisX-Durchgänge (von Hand gelöscht oder durch Wechsel auf eine Art ohne Sensor-Daten):
+  // IDs bleiben gemerkt, damit der CSV-Import sie nicht erneut anlegt
+  const kept = new Set(getMantisIds(out.sensorRuns));
+  const skipped = normalizeMantisIdList([...(Array.isArray(src.mantisSkipped) ? src.mantisSkipped : []), ...mantisIds])
+    .filter(id => !kept.has(id));
+  if (skipped.length) out.mantisSkipped = skipped;
   // Trefferbild: Lage je Treffer in mm [{ r, s, x, y }] (nur Ringwertung mit Präzisions-/Duellscheibe)
   // und das Kaliber für die Linienberührung (mm, '' = aus Waffe/Munition)
   out.shotPlots = getPlotFace(out) ? normalizeShotPlots(src.shotPlots, out.rounds) : [];

@@ -111,6 +111,10 @@ export const SENSORS = { mantisx: 'MantisX' };
 // Bedeutung der Zeit eines Durchgangs (je nach Übung der App)
 export const SENSOR_TIME_KINDS = { duration: 'Dauer', draw: 'Ziehzeit', split: 'Split' };
 export const MAX_SENSOR_RUNS = 30;
+// Gemerkte IDs entfernter MantisX-Durchgänge je Aktivität (werden nicht erneut importiert)
+export const MAX_MANTIS_SKIPPED = 300;
+// … und aus gelöschten Einträgen (Gerät, Meta mantisDeletedIds)
+export const MAX_MANTIS_DELETED = 5000;
 export const MAX_SENSOR_RUN_SHOTS = 9999;
 export const MAX_SENSOR_TIME = 99999;
 // Vorschläge für den Namen eines Durchgangs (dazu alle bisher eingetragenen)

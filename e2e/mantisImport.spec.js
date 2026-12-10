@@ -1,4 +1,4 @@
-import { expect, goHome, test, visible } from './helpers.js';
+import { expect, goHome, saveSession, test, visible } from './helpers.js';
 
 // Auszug aus einem echten MantisX-Export (29.10.2026, Uhrzeiten UTC)
 const SESSIONS = `Username,demo
@@ -24,7 +24,9 @@ const csv = (name, text) => ({ name, mimeType: 'text/csv', buffer: Buffer.from(t
 async function openFeatures(page) {
   await page.click('#homeTileBackup');
   await visible(page, 'viewBackup');
-  await page.click('#backupFeatures .master-toggle');
+  // Bereich bleibt geöffnet, wenn er schon offen war
+  if (await page.locator('#backupFeaturesBody').isHidden()) await page.click('#backupFeatures .master-toggle');
+  await visible(page, 'backupFeaturesBody');
 }
 
 test('MantisX-CSV-Import: Vorschau mit Waffe, Import, erneuter Import ohne Änderung', async ({ page }) => {
@@ -86,4 +88,65 @@ test('MantisX-CSV-Import: Vorschau mit Waffe, Import, erneuter Import ohne Ände
   await page.click('#btnEntryEdit');
   await visible(page, 'viewEditor');
   await expect(page.locator('#sensorRuns [data-role="extra"]').nth(1)).toContainText('MantisX-Import · Ø Ziehzeit 3,15 s');
+});
+
+test('MantisX-CSV-Import: nach dem Import geändert, entfernt oder gelöscht → nicht erneut importiert', async ({ page }) => {
+  await openFeatures(page);
+  await page.locator('#toggleMantis').check({ force: true });
+  const importFiles = () => page.setInputFiles('#inputMantisCsv', [csv('demo-sessions.csv', SESSIONS), csv('demo-shots.csv', SHOTS)]);
+  await importFiles();
+  await expect(page.locator('#mantisImportHint')).toContainText('2 neu');
+  await page.click('#btnMantisImport');
+  await expect(page.locator('#toast')).toContainText('MantisX importiert: 2 neu');
+  await goHome(page);
+
+  // MantisX-Fehler ausbessern: „live fire“ war Trockentraining → Training auf DryFire umstellen
+  await page.click('#homeTileLogbook');
+  await page.locator('#logbookList > button', { hasText: '16.10.2026' }).click();
+  await visible(page, 'viewEntry');
+  await page.click('#btnEntryEdit');
+  await visible(page, 'viewEditor');
+  await page.click('#sessionTypeButtons [data-session-type="dryfire"]');
+  await saveSession(page);
+  await goHome(page);
+
+  // 29.10.: einen Durchgang entfernen
+  await page.click('#homeTileLogbook');
+  await page.locator('#logbookList > button', { hasText: '29.10.2026' }).click();
+  await page.click('#btnEntryEdit');
+  await visible(page, 'viewEditor');
+  await expect(page.locator('#sensorRuns .sensor-run')).toHaveCount(2);
+  await page.locator('#sensorRuns [data-action="remove"]').first().click();
+  await expect(page.locator('#sensorRuns .sensor-run')).toHaveCount(1);
+  await saveSession(page);
+  await goHome(page);
+
+  await openFeatures(page);
+  await importFiles();
+  await expect(page.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
+  const days = page.locator('#mantisImportDays li');
+  await expect(days.nth(0)).toContainText('29.10.2026 · DryFire – schon importiert (1 entfernt)');
+  await expect(days.nth(1)).toContainText('16.10.2026 · DryFire – schon importiert');
+  await expect(page.locator('#btnMantisImport')).toBeDisabled();
+  await page.click('#btnMantisImportCancel');
+  await goHome(page);
+
+  // Eintrag löschen und Papierkorb leeren: wird trotzdem nicht erneut angelegt
+  await page.click('#homeTileLogbook');
+  await page.locator('#logbookList > button', { hasText: '16.10.2026' }).click();
+  await page.click('#btnEntryDelete');
+  await page.click('#btnConfirmOk');
+  await visible(page, 'viewLogbook');
+  await goHome(page);
+  await page.click('#homeTileBackup');
+  if (await page.locator('#backupCleanupBody').isHidden()) await page.click('#backupCleanup .master-toggle');
+  await page.click('#btnEmptyTrash');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#btnEmptyTrash')).toBeDisabled();
+  await goHome(page);
+  await openFeatures(page);
+  await importFiles();
+  await expect(page.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
+  await expect(days.nth(1)).toContainText('16.10.2026 · Training – schon importiert, gelöscht');
+  await expect(page.locator('#btnMantisImport')).toBeDisabled();
 });
