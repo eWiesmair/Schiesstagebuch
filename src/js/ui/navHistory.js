@@ -1,6 +1,7 @@
 // Ansichten im Browser-Verlauf ablegen, damit die Zurück-Taste (Android) zur vorherigen Ansicht führt
 // statt die App zu schließen. Auf der Startseite liegt kein eigener Eintrag mehr dahinter → Zurück verlässt die App.
 import { planNavigation } from '../core/navStack.js';
+import { isShotLink } from '../core/shotLink.js';
 
 const LOAD_ID = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 let stack = [];
@@ -37,6 +38,8 @@ export function currentStack() {
 // (z. B. wenn Zurück nur einen Dialog geschlossen hat).
 export function bindNavHistory(handler) {
   window.addEventListener('popstate', (e) => {
+    // Treffer-Link bei offener App (nur „#treffer?…“ neu): übernimmt main.js über „hashchange“
+    if (isShotLink(location.hash)) return;
     const state = e.state;
     if (!state || state.stbLoad !== LOAD_ID || !Array.isArray(state.stbNav) || !state.stbNav.length) {
       // Eintrag aus einer früheren Sitzung (vor dem Neuladen): überspringen

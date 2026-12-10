@@ -107,7 +107,7 @@ users/{uid}/records/{kind:id}     {
   updatedAt,                       // Timestamp: Änderungszeit aus dem Journal – entscheidet Konflikte
   deletedAt,                       // Timestamp oder null (Grabstein)
   serverTime,                      // serverTimestamp(): Lesezeiger „was ist seit dem letzten Abgleich neu?“ (8.2)
-  schemaVersion,                   // Datenformat der schreibenden App (SESSION_SCHEMA_VERSION, derzeit 4)
+  schemaVersion,                   // Datenformat der schreibenden App (SESSION_SCHEMA_VERSION, derzeit 5)
   deviceId,                        // Geräte-ID aus dem Journal
   enc                              // Base64: IV + Chiffrat ('' bei Grabstein)
 }

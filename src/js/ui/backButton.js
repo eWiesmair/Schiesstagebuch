@@ -8,12 +8,14 @@ import { closePngModal } from './export.js';
 import { bindNavHistory } from './navHistory.js';
 import { closeRecordModal, closeRecordPreview } from './record.js';
 import { returnFromEditorToEntry } from './sessions.js';
+import { closeShotPlot } from './shotPlot.js';
 import { closeAfterSaveSheet } from './storage.js';
 
 // Oberstes zuerst (Bestätigung kann über anderen Dialogen liegen)
 const OVERLAYS = [
   ['confirmModal', closeConfirm],
   ['zoomModal', closeZoomModal],
+  ['shotPlotModal', closeShotPlot],
   ['pngModal', closePngModal],
   ['afterSaveModal', closeAfterSaveSheet],
   ['recordPreview', closeRecordPreview],

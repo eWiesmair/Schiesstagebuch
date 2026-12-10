@@ -15,6 +15,42 @@
     </div>
   </div>
 
+  <!-- ================= TREFFERBILD (Treffer auf der Scheibe setzen/prüfen, Import per Link) ================= -->
+  <div id="shotPlotModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-md max-h-full overflow-y-auto rounded-2xl bg-tactical-900 border border-gold-500/30 p-3 sm:p-4 shadow-2xl space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-base font-bold text-white">Trefferbild</h2>
+        <div class="flex items-center gap-1">
+          <button id="btnPlotPrevRound" type="button" class="px-2.5 py-1 rounded-lg bg-tactical-800 border border-white/10 text-slate-200 text-sm font-bold" aria-label="Vorherige Runde">◀</button>
+          <span id="plotRoundLabel" class="min-w-[5.5rem] text-center text-sm font-bold font-condensed text-gold-400">Runde 01</span>
+          <button id="btnPlotNextRound" type="button" class="px-2.5 py-1 rounded-lg bg-tactical-800 border border-white/10 text-slate-200 text-sm font-bold" aria-label="Nächste Runde">▶</button>
+        </div>
+        <button id="btnPlotClose" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 text-sm font-semibold transition" aria-label="Schließen">✕</button>
+      </div>
+      <p id="plotNote" class="hidden px-3 py-2 rounded-xl bg-gold-500/10 border border-gold-500/30 text-xs text-gold-200"></p>
+      <div id="plotTargetWrap" class="relative w-full aspect-square rounded-xl overflow-hidden border border-white/10 touch-none select-none"></div>
+      <p class="text-[11px] text-slate-400">Antippen = Treffer setzen · Treffer ziehen = verschieben · Treffer antippen = auswählen</p>
+      <div id="plotSelected" class="hidden flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl bg-tactical-950 border border-white/10">
+        <span id="plotSelectedText" class="text-xs text-slate-200 flex-1 min-w-[9rem]"></span>
+        <div id="plotSelectedOptions" class="flex gap-1.5"></div>
+        <button id="btnPlotDelete" type="button" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 border border-red-500/40 text-xs font-semibold text-red-300">Löschen</button>
+      </div>
+      <div id="plotSlots" class="grid gap-1.5"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+        <label class="flex items-center gap-2">Kaliber
+          <input id="inputPlotCaliber" type="text" inputmode="decimal" class="w-16 px-2 py-1 rounded-lg bg-tactical-950 border border-white/15 text-white text-sm text-right" aria-label="Kaliber in mm" />
+          mm <span class="text-slate-500">(Linienberührung)</span>
+        </label>
+        <button id="btnPlotFull" type="button" class="px-2.5 py-1 rounded-lg bg-tactical-800 border border-white/10 text-xs font-semibold text-slate-200">Ganze Scheibe</button>
+      </div>
+      <p id="plotStats" class="text-xs text-slate-400"></p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="btnPlotCancel" type="button" class="py-2.5 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-sm font-semibold text-slate-200 transition">Abbrechen</button>
+        <button id="btnPlotApply" type="button" class="py-2.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition">Übernehmen</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= BESTÄTIGUNGS-MODAL ================= -->
   <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-2xl bg-tactical-900 border border-white/15 p-5 shadow-2xl space-y-4">

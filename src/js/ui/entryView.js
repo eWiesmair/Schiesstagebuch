@@ -7,12 +7,14 @@ import { formatShortDate } from '../core/format.js';
 import { cloneSessionToEditor, getTargetPlan } from '../core/model.js';
 import { getRingMax, getRowLabel, getTileStyle } from '../core/scoring.js';
 import { isShootingSession } from '../core/sessionType.js';
+import { computeGroupStats, describeOffset, getPlotCaliberMm, getPlotFace, getViewRadius, normalizeShotPlots } from '../core/shotPlot.js';
 import { computeStatistics, getCurrentRounds } from '../core/stats.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
 import { switchView, renderTabsUI } from './editor.js';
 import { openPngModal } from './export.js';
 import { openZoomModal } from './dialogs.js';
+import { renderTargetSvg } from './targetSvg.js';
 import { confirmDeleteSession, duplicateSessionAsTemplate, loadSessionIntoEditor } from './sessions.js';
 
 export const entryCanvas = byId('entryCanvas');
@@ -119,6 +121,29 @@ function renderRounds(state) {
   ].filter(Boolean).join(' • ');
 }
 
+// Trefferbild: alle Treffer mit Lage, mittlerer Treffpunkt und Streuung
+function renderPlot(state) {
+  const face = getPlotFace(state);
+  const plots = face ? normalizeShotPlots(state.shotPlots, state.rounds) : [];
+  byId('entryPlot').classList.toggle('hidden', !plots.length);
+  if (!plots.length) return;
+  const g = computeGroupStats(plots);
+  byId('entryPlotSvg').innerHTML = renderTargetSvg(face, {
+    R: getViewRadius(face, plots),
+    shots: plots.map(p => ({ x: p.x, y: p.y, kind: 'active' })),
+    caliberMm: getPlotCaliberMm(state),
+    mean: g.count >= 2 ? { x: g.meanX, y: g.meanY } : null,
+    className: 'w-full h-full block'
+  });
+  const missing = state.rounds.reduce((a, row) => a + row.filter(Boolean).length, 0) - plots.length;
+  byId('entryPlotStats').textContent = [
+    `${g.count} Treffer`,
+    g.count >= 2 ? `Treffpunkt ${describeOffset(g.meanX, g.meanY)}` : '',
+    g.count >= 2 ? `Streuung ${Math.round(g.spread)} mm` : '',
+    missing > 0 ? `${missing} ohne Lage` : ''
+  ].filter(Boolean).join(' · ');
+}
+
 export function renderEntryView() {
   const state = store.viewState;
   if (!state || !store.sessions.some(s => s.id === store.viewEntryId)) {
@@ -132,6 +157,7 @@ export function renderEntryView() {
   const shooting = isShootingSession(state);
   byId('entryRoundsSection').classList.toggle('hidden', !shooting);
   if (shooting) renderRounds(state);
+  renderPlot(state);
 }
 
 export function bindEntryEvents() {

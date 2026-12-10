@@ -7,6 +7,7 @@ import {
 import { normalizeCompetitionFields } from './competition.js';
 import { normalizeSensorRuns, normalizeSensor } from './sensor.js';
 import { clampInt, getRingMax, normalizeScoringMode, normalizeTargetFace } from './scoring.js';
+import { getPlotFace, normalizeCaliberMm, normalizeShotPlots } from './shotPlot.js';
 import { canDefineFormat, getSessionTypeConfig, normalizeSessionType } from './sessionType.js';
 
 export function createId() {
@@ -204,7 +205,12 @@ export function cloneSessionToEditor(src = {}) {
     sensor: normalizeSensor(src.sensor !== undefined ? src.sensor : src.dryfireSensor),
     sensorRuns: normalizeSensorRuns(src.sensorRuns !== undefined ? src.sensorRuns : src.dryfireRuns)
   };
-  return stripUnusedFields(out);
+  stripUnusedFields(out);
+  // Trefferbild: Lage je Treffer in mm [{ r, s, x, y }] (nur Ringwertung mit Präzisions-/Duellscheibe)
+  // und das Kaliber für die Linienberührung (mm, '' = aus Waffe/Munition)
+  out.shotPlots = getPlotFace(out) ? normalizeShotPlots(src.shotPlots, out.rounds) : [];
+  out.plotCaliberMm = out.shotPlots.length && src.plotCaliberMm ? normalizeCaliberMm(src.plotCaliberMm) : '';
+  return out;
 }
 
 /**
