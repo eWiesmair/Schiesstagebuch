@@ -145,6 +145,7 @@ npm run build      # src/ + public/ -> dist/ (Schiesstagebuch.html als Single-Fi
 npm test           # Unit-Tests (Vitest)
 npm run lint       # ESLint
 npm run test:e2e   # baut dist/ und startet die Oberflächentests (Playwright)
+npm run test:perf  # baut dist/ und misst Start, Tagebuch, Suche, Analyse, Speichern mit 5000 Einträgen (CPU 4× gedrosselt)
 npm run test:firebase  # Cloud-Abgleich gegen Firebase-Emulatoren (Regeln + Oberfläche; braucht Java 21)
 npm run icons      # nur nach Änderung an public/icons/icon.svg: erzeugt die PNG-App-Icons neu (committen)
 ```
