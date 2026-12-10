@@ -82,6 +82,20 @@ describe('Siegerehrung & weitere Arten', () => {
     ['', null, undefined, 'abc', '-1', '100000'].forEach(v => expect(normalizeAwardResult(v)).toBe(''));
   });
 
+  it('Gesamtergebnis: Tausenderpunkt bei Ringen/Punkten, Dezimalpunkt beim Hit Factor', () => {
+    expect(normalizeAwardResult('1.200')).toBe(1200);
+    expect(normalizeAwardResult('1.024,5')).toBe(1024.5);
+    expect(normalizeAwardResult('12.345')).toBe(12345);
+    expect(normalizeAwardResult('512.5')).toBe(512.5);
+    expect(normalizeAwardResult('1.2')).toBe(1.2);
+    expect(normalizeAwardResult('5.123', { hitFactor: true })).toBe(5.123);
+    expect(normalizeAwardResult('5,123', { hitFactor: true })).toBe(5.123);
+    expect(normalizeAwardResult(5.123)).toBe(5.123); // gespeicherte Zahl bleibt
+    expect(normalizeCompetitionFields({ awardResult: '1.124', awardMax: '1.200' })).toMatchObject({ awardResult: 1124, awardMax: 1200 });
+    expect(normalizeCompetitionFields({ scoringMode: 'ipsc', awardResult: '5.123', manualHitFactor: '6.789' }))
+      .toMatchObject({ awardResult: 5.123, manualHitFactor: 6.789 });
+  });
+
   it('Gesamtergebnis nur bei der Siegerehrung, mit Einheit je Wertung', () => {
     expect(formatAwardResult({ sessionType: 'ceremony', awardResult: 512 })).toBe('512 Ringe');
     expect(formatAwardResult({ sessionType: 'ceremony', awardResult: 512, ringMax: 11 })).toBe('512 Punkte');

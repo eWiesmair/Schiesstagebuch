@@ -227,7 +227,10 @@ export function applyRingMax(value) {
 export function updateCompetitionField(field, value) {
   const st = store.state;
   if (field === 'placement' || field === 'participants') st[field] = normalizePlacementNumber(value);
-  else if (field === 'awardResult' || field === 'awardMax' || field === 'manualHitFactor') st[field] = normalizeAwardResult(value);
+  else if (field === 'awardResult' || field === 'awardMax' || field === 'manualHitFactor') {
+    const hitFactor = field === 'manualHitFactor' || (field === 'awardResult' && st.scoringMode === 'ipsc');
+    st[field] = normalizeAwardResult(value, { hitFactor });
+  }
   else if (field === 'shotCount') st[field] = normalizeShotCount(value);
   else st[field] = String(value || '');
   markDirty();

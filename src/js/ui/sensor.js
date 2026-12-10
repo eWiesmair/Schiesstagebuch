@@ -33,6 +33,8 @@ export function setSensor(value) {
     else if (!runs().length) st.sensorRuns = [createSensorRun()];
     markDirty();
     renderSensorUI();
+    // MantisX in den Einstellungen aus: Karte war nur wegen der Daten sichtbar → sofort ausblenden
+    if (!next && !store.mantisEnabled) byId('sensorBlock').classList.add('hidden');
     renderCanvas();
     showToast(next ? `${SENSORS[next]}-Daten erfassen` : 'Ohne MantisX-Daten');
   };

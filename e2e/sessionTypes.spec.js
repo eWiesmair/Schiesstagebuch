@@ -400,4 +400,9 @@ test('Setup: Art-Auswahl in 3 Spalten, feste Kartenfolge, MantisX nur nach Freis
   await page.click('#btnConfirmCancel'); // Fortsetzen
   await visible(page, 'sensorBlock');
   await expect(page.locator('#inputSensor')).toBeChecked();
+  // Abwählen (nach Rückfrage): Karte verschwindet sofort, da MantisX ausgeschaltet ist
+  await page.click('#inputSensor'); // Häkchen bleibt bis zur Bestätigung gesetzt
+  await visible(page, 'confirmModal');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#sensorBlock')).toBeHidden();
 });
