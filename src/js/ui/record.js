@@ -1,5 +1,6 @@
 // Trainingsnachweis: Optionen (Zeitraum, Filter, Inhalt), Vorschau als A4-Blatt und Drucken / PDF.
 import { dbSetMeta } from '../core/db.js';
+import { sortByName } from '../core/format.js';
 import { getTodayIso } from '../core/model.js';
 import { hasShooter } from '../core/people.js';
 import {
@@ -114,7 +115,7 @@ function renderRecordModal() {
     p.innerHTML = 'Keine Vereine angelegt. <button type="button" data-goto-master="clubs" class="record-goto-master font-semibold text-gold-400 hover:text-gold-300">Verein anlegen</button>';
     clubWrap.appendChild(p);
   }
-  store.clubs.forEach(c => clubWrap.appendChild(checkTile(c.name, selectedClubs().includes(c), (on) => {
+  sortByName(store.clubs).forEach(c => clubWrap.appendChild(checkTile(c.name, selectedClubs().includes(c), (on) => {
     const excluded = new Set(opts.excludedClubIds.filter(id => store.clubs.some(x => x.id === id)));
     if (on) excluded.delete(c.id); else excluded.add(c.id);
     opts.excludedClubIds = [...excluded];

@@ -82,3 +82,15 @@ export function buildPlotFilename(targetState) {
   const name = sanitizeFilePart(targetState.weaponName) || sanitizeFilePart(targetState.discipline) || 'Scheibe';
   return `${datePart}_Trefferbild_${name}.png`;
 }
+
+// Alphanumerischer Vergleich (deutsch, Zahlen natürlich: „LP 2“ vor „LP 10“, Groß-/Kleinschreibung egal)
+export function compareAlphanumeric(a, b) {
+  const x = String(a ?? '');
+  const y = String(b ?? '');
+  return x.localeCompare(y, 'de', { numeric: true, sensitivity: 'base' }) || x.localeCompare(y, 'de', { numeric: true });
+}
+
+// Kopie der Liste, alphanumerisch nach Name sortiert (Stammdaten-Listen und Auswahlfelder)
+export function sortByName(list) {
+  return [...(list || [])].sort((a, b) => compareAlphanumeric(a && a.name, b && b.name));
+}

@@ -3,6 +3,7 @@ import {
   buildMapsRouteUrl, DEFAULT_RANGE_COUNTRY, displayHomepage, formatRangeAddress, getOpeningNotes, getOpeningRows, phoneHref,
   RANGE_COUNTRIES, RANGE_DISTANCE_OPTIONS, sanitizeRange, sanitizeRangeList, WEEKDAYS
 } from '../../core/ranges.js';
+import { sortByName } from '../../core/format.js';
 import { countSessionsUsing } from '../../core/refs.js';
 import { store } from '../../store.js';
 import { openConfirm, showToast } from '../dialogs.js';
@@ -143,7 +144,7 @@ export function renderRangeList() {
     wrap.appendChild(emptyHint('Noch keine Schießstände. Über „+ Neuer Stand“ anlegen – in der Aktivität wählst du ihn dann nur noch aus.'));
     return;
   }
-  store.customRanges.forEach(r => wrap.appendChild(createMasterRow({
+  sortByName(store.customRanges).forEach(r => wrap.appendChild(createMasterRow({
     title: r.name,
     subtitle: formatRangeAddress(r),
     details: rangeDetails(r),

@@ -1,4 +1,5 @@
 // Stammdaten: Schütze (eigene Person) und Vereine (Mitgliedschaften) – reine Funktionen.
+import { sortByName } from './format.js';
 import { createId } from './model.js';
 import { normalizeHomepage, sanitizeCountry } from './ranges.js';
 
@@ -64,7 +65,7 @@ export function sanitizeClubList(list) {
     ids.add(c.id);
     out.push(c);
   });
-  return out.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  return sortByName(out);
 }
 
 // "Mitgl.-Nr. 0815 · seit 2019" bzw. "Landesverband · Lizenz-Nr. 12345" (leere Teile entfallen)
