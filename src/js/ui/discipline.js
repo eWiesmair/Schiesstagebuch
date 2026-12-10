@@ -6,8 +6,9 @@ import { awardResultUnit, COMPETITION_REPORT_MAX, normalizeAwardResult, normaliz
 import { createSensorRun, isEmptySensorRun } from '../core/sensor.js';
 import { countHitsOutside, getTargetPlan, normalizeRounds, normalizeShotCount, reshapeIpscRows, resolveFormat } from '../core/model.js';
 import {
-  clampInt, describeFormatLong, getRingMax, getRoundsCount, getSessionType, getShotsPerRound, isPlates
+  clampInt, describeFormatLong, getRingMax, getRoundsCount, getSessionType, getShotsPerRound, getTargetFace, isPlates, isRingMode
 } from '../core/scoring.js';
+import { getPlotScorings, PLOT_FACES } from '../core/shotPlot.js';
 import { canDefineFormat, getSessionTypeConfig, normalizeSessionType } from '../core/sessionType.js';
 import { store } from '../store.js';
 import { openConfirm, showToast } from './dialogs.js';
@@ -366,9 +367,41 @@ export function renderDisciplineUI() {
     : plates
       ? 'Je 1–20. Je Fallscheibe ein Feld: S = getroffen (fällt, 1 Treffer), M = Fehler (0).'
       : 'Je 1–20. Höchstwert = bester Wert je Schuss (z. B. 10 oder 11); 0 = Fehlschuss, X zählt wie der Höchstwert, N/A = Schuss nicht gewertet.';
+  renderPlotScoring();
 
   // Distanz bei Ringen/Punkten und Fallscheiben – auch ohne Ablauf (nicht bei IPSC)
   byId('distanceWrap').classList.toggle('hidden', isIpsc || !cfg.live);
+}
+
+// Wertung der Scheibe mit Trefferbild (Präzision/Duell: 1–10 + X oder 1–11; Luftpistole: 1–11 + Mitte oder 1–12).
+// Die Kreise bleiben gleich, nur der Wert des Innenzehners bzw. der Mitte ändert sich (= Höchstwert).
+function renderPlotScoring() {
+  const st = store.state;
+  const target = isRingMode(st) ? getTargetFace(st) : null;
+  const face = target && PLOT_FACES[target.id];
+  byId('plotScoringWrap').classList.toggle('hidden', !face);
+  if (!face) return;
+  const ringMax = getRingMax(st);
+  const options = getPlotScorings(face);
+  const wrap = byId('plotScoringButtons');
+  wrap.innerHTML = '';
+  options.forEach(o => {
+    const active = o.ringMax === ringMax;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.plotScoring = String(o.ringMax);
+    btn.setAttribute('aria-pressed', String(active));
+    btn.className = `px-3 py-2 rounded-xl text-xs font-bold border transition ${active ? 'bg-gold-500 text-slate-950 border-gold-400' : 'bg-tactical-950 text-slate-200 border-white/15 hover:border-gold-400/60'}`;
+    btn.textContent = o.label;
+    btn.addEventListener('click', () => applyRingMax(o.ringMax));
+    wrap.appendChild(btn);
+  });
+  const inner = face.id === 'lp' ? 'Mitte' : 'Innenzehner';
+  byId('plotScoringHint').textContent = options.some(o => o.ringMax === ringMax)
+    ? (ringMax === face.top
+      ? `${target.label}: ${inner} als X, zählt ${face.top}. Trefferbild und Foto-Auswertung möglich.`
+      : `${target.label}: ${inner} zählt ${face.top + 1} (Eintrag „${face.top + 1}“). Trefferbild und Foto-Auswertung möglich.`)
+    : `Höchstwert ${ringMax}: kein Trefferbild – dafür eine der Wertungen oben wählen.`;
 }
 
 // Für "Neue Aktivität" und "Als Vorlage": Einstellungen übernehmen, Treffer leeren

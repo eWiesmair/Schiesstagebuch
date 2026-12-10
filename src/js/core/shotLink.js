@@ -1,8 +1,9 @@
 // Treffer per Link übernehmen (z. B. aus einer Fotoauswertung in der Claude- oder Gemini-App):
-//   …/Schiesstagebuch.html#treffer?v=1&scheibe=praezision&kal=9&serie=2&t=-12.5,30;40,-5;3,-8
+//   …/Schiesstagebuch.html#treffer?v=1&scheibe=praezision&max=11&kal=9&serie=2&t=-12.5,30;40,-5;3,-8
+// max (optional): Höchstwert der Wertung (z. B. 11 = Innenzehner zählt 11), sonst der der Aktivität.
 // t: Treffer als „x,y“ in mm ab Scheibenmitte (x rechts, y oben), mit „;“ getrennt.
 // Die Daten stehen nach dem „#“ und werden daher nicht an den Server übertragen.
-import { MAX_ROUNDS, MAX_SHOTS_PER_ROUND } from './constants.js';
+import { MAX_RING_MAX, MAX_ROUNDS, MAX_SHOTS_PER_ROUND, MIN_RING_MAX } from './constants.js';
 import { MAX_PLOT_MM, normalizeCaliberMm } from './shotPlot.js';
 
 export const SHOT_LINK_PREFIX = '#treffer';
@@ -40,7 +41,8 @@ export function extractShotLink(text) {
 
 /**
  * Link-Teil nach „#“ auslesen. Ergebnis:
- * { ok: true, faceId: 'precision' | 'duel' | 'lp' | '', caliberMm: Zahl | null, series: 1… | null, shots: [{ x, y }], dropped }
+ * { ok: true, faceId: 'precision' | 'duel' | 'lp' | '', ringMax: Zahl | null, caliberMm: Zahl | null, series: 1… | null,
+ *   shots: [{ x, y }], dropped }
  * oder { ok: false, error: 'Text' }.
  */
 export function parseShotLink(hash) {
@@ -60,6 +62,8 @@ export function parseShotLink(hash) {
   const kal = params.get('kal');
   const caliberMm = kal !== null && String(kal).trim() !== '' && Number.isFinite(Number(String(kal).replace(',', '.')))
     ? normalizeCaliberMm(kal) : null;
+  const maxNum = Number(params.get('max'));
+  const ringMax = Number.isInteger(maxNum) && maxNum >= MIN_RING_MAX && maxNum <= MAX_RING_MAX ? maxNum : null;
   const serieNum = Number(params.get('serie'));
   const series = Number.isInteger(serieNum) && serieNum >= 1 && serieNum <= MAX_ROUNDS ? serieNum : null;
 
@@ -76,12 +80,13 @@ export function parseShotLink(hash) {
     shots.push({ x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 });
   });
   if (!shots.length) return { ok: false, error: 'Im Treffer-Link stehen keine gültigen Treffer.' };
-  return { ok: true, faceId, caliberMm, series, shots, dropped };
+  return { ok: true, faceId, ringMax, caliberMm, series, shots, dropped };
 }
 
 /** Link bauen (Tests, Anleitung). base: Adresse der App ohne „#“. */
-export function buildShotLink(base, { faceId = 'precision', caliberMm = null, series = null, shots = [] } = {}) {
+export function buildShotLink(base, { faceId = 'precision', ringMax = null, caliberMm = null, series = null, shots = [] } = {}) {
   const parts = [`v=${SHOT_LINK_VERSION}`, `scheibe=${FACE_LINK_NAMES[faceId] || 'praezision'}`];
+  if (ringMax) parts.push(`max=${ringMax}`);
   if (caliberMm) parts.push(`kal=${caliberMm}`);
   if (series) parts.push(`serie=${series}`);
   parts.push(`t=${shots.map(p => `${p.x},${p.y}`).join(';')}`);
@@ -92,10 +97,12 @@ export function buildShotLink(base, { faceId = 'precision', caliberMm = null, se
 export function buildPhotoInstructions(appUrl) {
   return `Du wertest Fotos von Pistolen-Zielscheiben für mein Schießtagebuch aus.
 
-SCHEIBE (wenn ich nichts anderes schreibe): 25-m-Präzisionsscheibe (ISSF), Maße als Radius ab Mitte:
-Innenzehn 12,5 mm · 10 = 25 mm · 9 = 50 mm · 8 = 75 mm · 7 = 100 mm (Rand des schwarzen Spiegels) · 6 = 125 mm · 5 = 150 mm · 4 = 175 mm · 3 = 200 mm · 2 = 225 mm · 1 = 250 mm.
-Wenn ich „Duell“ schreibe: Duellscheibe – Innenzehn 25 mm · 10 = 50 mm · jeder weitere Ring +40 mm · Spiegel bis Ring 5 (250 mm).
-Wenn ich „Luftpistole“ oder „LP“ schreibe: 12-kreisige Scheibe mit Ringen 1–11 und unbeschrifteter weißer Mitte, alle Ringe 5 mm breit – Mitte 5 mm · 11 = 10 mm · 10 = 15 mm (Rand des schwarzen Spiegels) · 9 = 20 mm · jeder weitere Ring +5 mm · 1 = 60 mm.
+SCHEIBE – erkenne sie am Foto (oder ich nenne sie: „Präzision“, „Duell“, „LP“). Maße als Radius ab Mitte:
+- Präzision (25-m-Präzisionsscheibe, ISSF): Ringe 1–10 beschriftet, schwarzer Spiegel 7–10. Innenzehn 12,5 mm · 10 = 25 mm · 9 = 50 mm · 8 = 75 mm · 7 = 100 mm (Rand des Spiegels) · jeder weitere Ring +25 mm · 1 = 250 mm.
+- Duell (Duell-/Schnellfeuerscheibe): großer schwarzer Spiegel 5–10. Innenzehn 25 mm · 10 = 50 mm · jeder weitere Ring +40 mm · 5 = 250 mm (Rand des Spiegels) · 1 = 410 mm.
+- LP (12-kreisige Luftpistolenscheibe): Ringe 1–11 beschriftet und eine unbeschriftete weiße Mitte, alle Ringe 5 mm breit, kleiner Spiegel 10–11. Mitte 5 mm · 11 = 10 mm · 10 = 15 mm (Rand des Spiegels) · jeder weitere Ring +5 mm · 1 = 60 mm.
+
+WERTUNG – die Kreise sind immer gleich, nur die Punkte unterscheiden sich. Schreibe ich z. B. „bis 11“, „Innenzehner 11“, „Mitte 12“ oder „bis 12“, gib den Höchstwert als max an (Präzision/Duell: 10 oder 11, LP: 11 oder 12). Sonst max weglassen – die App nimmt die Wertung der Aktivität.
 
 SO GEHST DU VOR
 1. Mitte und Maßstab über die gedruckten Ringlinien bestimmen (nicht über die Ziffern). Bei schräger Aufnahme sind die Ringe Ellipsen – entsprechend entzerren.
@@ -105,11 +112,12 @@ SO GEHST DU VOR
 
 ANTWORT (kurz, genau in dieser Form)
 - je Treffer eine Zeile: „Nr. – x / y mm – geschätzter Ring“; liegt ein Treffer näher als 2 mm (Luftpistole: 0,5 mm) an einer Ringlinie, mit ⚠ markieren
-- Summe der geschätzten Ringe
+- erkannte Scheibe und Summe der geschätzten Ringe
 - danach ein Markdown-Link mit dem Text „Im Schießtagebuch übernehmen“ auf diese Adresse:
-  ${appUrl}${SHOT_LINK_PREFIX}?v=${SHOT_LINK_VERSION}&scheibe=praezision&kal=KALIBER&serie=SERIE&t=X1,Y1;X2,Y2;X3,Y3
+  ${appUrl}${SHOT_LINK_PREFIX}?v=${SHOT_LINK_VERSION}&scheibe=SCHEIBE&max=HOECHSTWERT&kal=KALIBER&serie=SERIE&t=X1,Y1;X2,Y2;X3,Y3
   · Zahlen mit Punkt als Dezimaltrennzeichen, Treffer mit „;“ getrennt, keine Leerzeichen
-  · scheibe=duell bei der Duellscheibe, scheibe=lp bei der Luftpistolenscheibe
+  · scheibe = praezision, duell oder lp (die erkannte Scheibe)
+  · max = Höchstwert, nur wenn ich eine Wertung nenne, sonst „&max=…“ weglassen
   · kal = Geschossdurchmesser in mm (Luftpistole → 4.5, 9 mm → 9, .22 → 5.6, .38/.357 → 9.1, .45 → 11.5); nenne ich keines, „&kal=…“ weglassen
   · serie = Seriennummer, nur wenn ich eine nenne, sonst „&serie=…“ weglassen
 - zum Schluss dieselbe Adresse noch einmal als reinen Text in einem Codeblock (zum Kopieren, falls der Link nicht antippbar ist) – Adresse nie kürzen, umschreiben oder über eine Suche/Weiterleitung führen

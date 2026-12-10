@@ -5,16 +5,20 @@ Die KI wertet das Foto einer Serie aus und antwortet mit einem Link. Ein Tipp da
 **Gemini-App** (Gem) mit dem vorhandenen Abo. Es gibt keinen API-Schlüssel, keinen Server und keine Zusatzkosten. In die
 App kommen nur die Trefferlagen, das Foto bleibt bei Claude bzw. Gemini.
 
-Voraussetzung: Training oder Bewerb mit Ablauf und der Wertungsmodus „Ringwertung“ mit einer dieser Zielscheiben:
+Voraussetzung: Training oder Bewerb mit Ablauf und der Wertungsmodus „Ringwertung“ mit einer dieser Zielscheiben.
+Die Kreise jeder Scheibe sind immer gleich, nur die Punktewertung unterscheidet sich (Setup → Ablauf → „Wertung der
+Scheibe“, entspricht dem Höchstwert):
 
-| Scheibe | Höchstwert | Maße |
+| Scheibe | Wertungen | Maße |
 |---|---|---|
-| Präzision 26×26 | 10 oder 11 (Innenzehner zählt 11) | ISSF 25-m-Präzision, Ringabstand 25 mm |
-| Duell 26×26 | 10 oder 11 (Innenzehner zählt 11) | ISSF Duell, Ringabstand 40 mm |
-| Luftpistole (1–11 + Mitte) | 11 oder 12 (Mitte zählt 12) | 12-kreisig, alle Ringe 5 mm breit, Mitte Ø 10 mm, 1er Ø 120 mm (z. B. Scheibendruck Schmid 1020 SN) |
+| Präzision 26×26 | „1–10 + X“ (Höchstwert 10) oder „1–11“ (11) | ISSF 25-m-Präzision, Ringabstand 25 mm |
+| Duell 26×26 | „1–10 + X“ (10) oder „1–11“ (11) | ISSF Duell, Ringabstand 40 mm |
+| Luftpistole | „1–11 + Mitte“ (11) oder „1–12“ (12) | 12-kreisig, alle Ringe 5 mm breit, Mitte Ø 10 mm, 1er Ø 120 mm (Scheibendruck Schmid 1020 SN) |
 
-Innenzehner bzw. Mitte setzt die App als „X“; es zählt den Höchstwert. Bei der Luftpistole der KI „LP“ dazuschreiben
-(Link mit `scheibe=lp`). Die Luftpistolen-Maße sind aus einem Foto abgeleitet (5-mm-Raster) – mit Lineal prüfen. Am Android-Handy öffnet der Link die installierte App direkt.
+Bei „+ X“/„+ Mitte“ trägt die App den Innenzehner bzw. die Mitte als „X“ ein (zählt wie der höchste Ring), bei „1–11“ bzw.
+„1–12“ als Zahl 11 bzw. 12. Die KI erkennt die Scheibe am Foto; die Wertung kommt aus der Aktivität oder aus der
+Nachricht („bis 11“, „Mitte 12“ → Link mit `max=`). Die Luftpistolen-Maße sind aus einem Foto abgeleitet (5-mm-Raster) –
+mit Lineal prüfen. Am Android-Handy öffnet der Link die installierte App direkt.
 
 ## Einmalig einrichten
 
