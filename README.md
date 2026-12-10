@@ -76,7 +76,7 @@ verlässt sie die App.
     Schüssen (Nachweis, Startseite) – sonst doppelt mit den Runden. Schuss je Cup-Runde im Bewerb pflegen. Die Analyse wertet nur Training und Bewerb aus.
   - Treffer per Touch-Tastenfeld oder Tastatur (0–9, T = 10, E = 11, X; IPSC: A/C/D/M bzw. S/M;
     Fallscheiben: S/T/1 = Treffer, M/F/0 = Fehler)
-  - **Trefferbild** (Ringwertung 0–10 mit Präzisions- oder Duellscheibe): Treffer auf einer maßstabsgetreuen Scheibe
+  - **Trefferbild** (Training und Bewerb mit Ablauf; Ringwertung 0–10 bzw. 0–11 – Innenzehner zählt dann 11 – mit Präzisions- oder Duellscheibe): Treffer auf einer maßstabsgetreuen Scheibe
     antippen bzw. verschieben – die App rechnet den Ring aus Lage und **Kaliber** (Linienberührung zählt); Grenzfälle
     (< 2 mm an der Linie) gelb, Wert per Antippen wählen. Zeigt mittleren Treffpunkt und Streuung, auch in der Ansicht des Eintrags
   - **Scheibenfoto mit KI auswerten (Claude oder Gemini)**: Foto je Serie in ein Claude-Projekt bzw. einen Gemini-Gem

@@ -5,8 +5,9 @@ Die KI wertet das Foto einer Serie aus und antwortet mit einem Link. Ein Tipp da
 **Gemini-App** (Gem) mit dem vorhandenen Abo. Es gibt keinen API-Schlüssel, keinen Server und keine Zusatzkosten. In die
 App kommen nur die Trefferlagen, das Foto bleibt bei Claude bzw. Gemini.
 
-Voraussetzung: Ringwertung 0–10 mit **Präzisions-** oder **Duellscheibe**, also der Wertungsmodus „Ringwertung“ mit
-Zielscheibe „Präzision 26×26“ bzw. „Duell 26×26“. Am Android-Handy öffnet der Link die installierte App direkt.
+Voraussetzung: Training oder Bewerb mit Ablauf, Ringwertung 0–10 oder 0–11 mit **Präzisions-** oder **Duellscheibe**, also
+der Wertungsmodus „Ringwertung“ mit Zielscheibe „Präzision 26×26“ bzw. „Duell 26×26“. Bei 0–11 (Bewerbe, in denen der
+Innenzehner 11 zählt) setzt die App für den Innenzehner „X“, das mit 11 zählt. Am Android-Handy öffnet der Link die installierte App direkt.
 
 ## Einmalig einrichten
 
@@ -93,4 +94,4 @@ Die Daten stehen nach dem `#` und werden deshalb nicht an GitHub übertragen. Di
   sein – bei Abweichungen beide mit demselben Foto vergleichen.
 - Am iPhone öffnet ein Link Safari statt der App vom Home-Bildschirm (eigene Datenbank). Dort ist der Weg derzeit
   nicht sinnvoll.
-- Andere Scheiben (Luftpistole, IPSC, Fallscheiben) haben kein Trefferbild.
+- Andere Scheiben (Luftpistole, IPSC, Fallscheiben) und andere Höchstwerte haben kein Trefferbild.

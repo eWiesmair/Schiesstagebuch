@@ -27,7 +27,11 @@ describe('Scheibenmaße', () => {
     expect(getPlotFace(ringState()).id).toBe('precision');
     expect(getPlotFace(ringState({ targetFace: 'duel' })).id).toBe('duel');
     expect(getPlotFace(ringState({ targetFace: 'lp', ringMax: 11 }))).toBeNull();
-    expect(getPlotFace(ringState({ ringMax: 11 }))).toBeNull();
+    // Bewerbe, in denen der Innenzehner 11 zählt: gleiche Scheibe, X zählt den Höchstwert
+    expect(getPlotFace(ringState({ ringMax: 11 })).id).toBe('precision');
+    expect(getPlotFace(ringState({ targetFace: 'duel', ringMax: 11 })).id).toBe('duel');
+    expect(getPlotFace(ringState({ ringMax: 12 }))).toBeNull();
+    expect(getPlotFace(ringState({ ringMax: 9 }))).toBeNull();
     expect(getPlotFace(ringState({ targetType: 'wild' }))).toBeNull();
     expect(getPlotFace(createNewEditorState({ scoringMode: 'ipsc' }))).toBeNull();
   });

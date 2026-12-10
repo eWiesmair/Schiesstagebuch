@@ -22,9 +22,13 @@ export const MAX_CALIBER_MM = 13;
 // Größte erlaubte Entfernung von der Mitte (mm) – weiter weg ist kein Treffer auf der Scheibe mehr
 export const MAX_PLOT_MM = 400;
 
-/** Scheibenmaße der Aktivität oder null (nur Ringwertung 0–10 mit Präzisions- oder Duellscheibe). */
+// Höchstwert der Ringwertung mit Trefferbild: 10 bzw. 11 (Bewerbe, in denen der Innenzehner 11 zählt).
+// Die Scheibe hat die Ringe 1–10; der Innenzehner ist „X“ und zählt den Höchstwert.
+export const PLOT_RING_MAX = [10, 11];
+
+/** Scheibenmaße der Aktivität oder null (nur Ringwertung 0–10/0–11 mit Präzisions- oder Duellscheibe). */
 export function getPlotFace(state) {
-  if (!state || !isRingMode(state) || getRingMax(state) !== 10) return null;
+  if (!state || !isRingMode(state) || !PLOT_RING_MAX.includes(getRingMax(state))) return null;
   const face = getTargetFace(state);
   return face && PLOT_FACES[face.id] ? PLOT_FACES[face.id] : null;
 }
