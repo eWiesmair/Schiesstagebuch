@@ -129,6 +129,52 @@ describe('reconcileJournal', () => {
     reconcileJournal(base, [rec('weapon', 'w1', { id: 'w1', name: 'Glock' })], T0);
     expect(base).toEqual(createJournal('dev1'));
   });
+  describe('mit Ausschnitt (scope)', () => {
+    const all = () => [
+      rec('session', 's1', session('s1', T0), T0),
+      rec('session', 's2', session('s2', T0), T0),
+      rec('weapon', 'w1', { id: 'w1', name: 'Glock' }),
+      rec('ammo', 'a1', { id: 'a1', name: 'S&B' })
+    ];
+    const full = () => reconcileJournal(createJournal('dev1'), all(), T0).journal;
+
+    it('Eintrag gespeichert: nur dieser wird abgeglichen, andere bleiben ohne Grabstein', () => {
+      const { journal, changed } = reconcileJournal(full(),
+        [rec('session', 's1', session('s1', T1, { note: 'neu' }), T1)], T2, { keys: ['session:s1'] });
+      expect(changed).toBe(1);
+      expect(journal.entries['session:s1']).toMatchObject({ u: T1, r: 5 });
+      expect(journal.entries['session:s2'].d).toBeUndefined();
+      expect(journal.entries['weapon:w1'].d).toBeUndefined();
+    });
+
+    it('Eintrag im Ausschnitt fehlt → Grabstein nur für ihn', () => {
+      const { journal, changed } = reconcileJournal(full(), [], T1, { keys: ['session:s2'] });
+      expect(changed).toBe(1);
+      expect(journal.entries['session:s2']).toEqual({ u: T1, h: '', r: 5, d: T1 });
+      expect(journal.entries['session:s1'].d).toBeUndefined();
+    });
+
+    it('Stammdaten-Art: fehlende Datensätze dieser Art werden Grabsteine, andere Arten nicht', () => {
+      const { journal, changed } = reconcileJournal(full(), [], T1, { kinds: ['weapon'] });
+      expect(changed).toBe(1);
+      expect(journal.entries['weapon:w1'].d).toBe(T1);
+      expect(journal.entries['ammo:a1'].d).toBeUndefined();
+      expect(journal.entries['session:s1'].d).toBeUndefined();
+    });
+
+    it('Datensätze außerhalb des Ausschnitts werden ignoriert', () => {
+      const { changed } = reconcileJournal(full(), [rec('ammo', 'a1', { id: 'a1', name: 'Geco' })], T1, { kinds: ['weapon'] });
+      expect(changed).toBe(1); // nur der Grabstein für w1, a1 bleibt unverändert
+    });
+
+    it('Ausschnitt ergibt dasselbe wie der volle Abgleich', () => {
+      const changedS1 = rec('session', 's1', session('s1', T1, { note: 'x' }), T1);
+      const scoped = reconcileJournal(full(), [changedS1], T2, { keys: ['session:s1', 'session:s9'] }).journal;
+      const records = all().map(r => (r.id === 's1' ? changedS1 : r));
+      const complete = reconcileJournal(full(), records, T2).journal;
+      expect(scoped).toEqual(complete);
+    });
+  });
 });
 
 describe('sanitizeJournal / listChangesSince', () => {

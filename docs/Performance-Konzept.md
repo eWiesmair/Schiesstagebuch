@@ -51,8 +51,8 @@ Speichern wuchs linear mit der Gesamtzahl.
 
 | Schritt | Inhalt | Stand |
 |---|---|---|
-| A1 | Journal inkrementell: `reconcileJournal(…, scope)` gleicht nur Datensätze im Bereich ab (Grabsteine nur dort); `dbUpdateJournal(nowIso, scope)` liest nur betroffene Einträge/Meta-Schlüssel. `dbReadSyncState` ohne vollen Abgleich (wartet nur die Journal-Warteschlange ab). | PR „Performance: Journal inkrementell, Speichern ohne Neuladen“ |
-| A2 | Nach Speichern/Löschen/Wiederherstellen nicht alles neu laden: Eintrag im Speicher (`store.sessions`) ersetzen/einfügen/entfernen, Stammdaten-Verknüpfung nur für den gespeicherten Eintrag (vor dem Schreiben). `refreshSessionsFromDb` nur noch beim Start, nach Stammdaten-Änderung und nach Import/Cloud-Einspielen. | wie A1 |
+| A1 | Journal inkrementell: `reconcileJournal(…, scope)` gleicht nur Datensätze im Ausschnitt ab (Grabsteine nur dort); `dbUpdateJournal(nowIso, scope)` liest nur betroffene Einträge/Meta-Schlüssel (fehlt das Journal: voller Abgleich). `dbReadSyncState` ohne vollen Abgleich (wartet nur die Journal-Warteschlange ab). Messung 5000 Einträge: 95 ms → 5 ms je Speichern (Rest: Journal prüfen/kopieren, entfällt mit C). | ✅ umgesetzt |
+| A2 | Nach Speichern/Löschen/Wiederherstellen nicht alles neu laden: `upsertStoreSessions` / `removeStoreSessions` (`ui/sessions.js`) ändern `store.sessions` direkt; `prepareSessionForStore` verknüpft den einen Eintrag vor dem Schreiben mit den Stammdaten. `refreshSessionsFromDb` nur noch beim Start, nach Stammdaten-Änderung und nach Import/Cloud-Einspielen. | ✅ umgesetzt |
 | B | Gespeicherte Kennzahlen (`summary`) in Analyse (`ui/statsView.js`), Startseite (`ui/home.js`) und Nachweis (`core/record.js`) nutzen; `summary` um fehlende Werte ergänzen (z. B. `activeRoundsCount`) und Rechen-Version mitspeichern → bei neuer Version einmalig neu berechnen. | offen |
 | C | Journal und Papierkorb als eigene Object-Stores (eine Zeile je Datensatz statt eines großen Meta-Werts); DB-Version erhöhen + Migration. | offen |
 | D | `populateFilterDropdowns` nur bei Datenänderung neu füllen. | offen |
@@ -64,5 +64,5 @@ Speichern wuchs linear mit der Gesamtzahl.
 
 ## 4. Stand / Fortsetzen
 
-- Branch der ersten Umsetzung: `claude/lucid-thompson-u0w9de` (A1 + A2).
-- Nach Merge: Abschnitt 3 aktualisieren und mit **B** weitermachen.
+- A1 + A2 umgesetzt (Branch `claude/lucid-thompson-u0w9de`).
+- Nächster Schritt: **B** (gespeicherte Kennzahlen in Analyse, Startseite, Nachweis), danach C.
