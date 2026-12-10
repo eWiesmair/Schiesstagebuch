@@ -5,7 +5,7 @@ import { formatShortDate } from '../core/format.js';
 import { applyProfileToState } from '../core/masterdata.js';
 import { cloneSessionToEditor, createId, createNewEditorState, getTodayIso, getWeaponLabel } from '../core/model.js';
 import { linkAllSessions, linkSessionRefs } from '../core/refs.js';
-import { clampFutureTimestamps, toStoredSession } from '../core/session.js';
+import { clampFutureTimestamps, toStoredSession, upgradeSessionSummary } from '../core/session.js';
 import { TRASH_DAYS } from '../core/trash.js';
 import { store } from '../store.js';
 import { renderBackupView } from './backup.js';
@@ -50,21 +50,26 @@ function compareNewestFirst(a, b) {
 export function prepareSessionForStore(session) {
   linkSessionRefs(session, masterData());
   clampFutureTimestamps(session);
+  upgradeSessionSummary(session);
   return session;
 }
 
-// Einträge mit den Stammdaten verknüpfen (IDs ergänzen, Namen nachführen) und Änderungen zurückschreiben.
-// Der Bearbeitungsstand (updatedAt) bleibt dabei unverändert – außer er liegt in der Zukunft
-// (z. B. aus einer älteren Importdatei): dann auf "jetzt", sonst gälte der Eintrag nach jedem Backup weiter als ungesichert.
-async function linkSessionsToMasterData() {
+// Einträge mit den Stammdaten verknüpfen (IDs ergänzen, Namen nachführen), veraltete Kennzahlen neu berechnen
+// (SUMMARY_VERSION) und Änderungen zurückschreiben. Der Bearbeitungsstand (updatedAt) bleibt dabei unverändert –
+// außer er liegt in der Zukunft (z. B. aus einer älteren Importdatei): dann auf "jetzt", sonst gälte der Eintrag
+// nach jedem Backup weiter als ungesichert. Geänderte Einträge gehen über das Journal einmalig in die Cloud.
+async function normalizeStoredSessions() {
   const nowIso = new Date().toISOString();
   const changed = new Set(linkAllSessions(store.sessions, masterData()));
-  for (const s of store.sessions) if (clampFutureTimestamps(s, nowIso)) changed.add(s);
+  for (const s of store.sessions) {
+    if (clampFutureTimestamps(s, nowIso)) changed.add(s);
+    if (upgradeSessionSummary(s)) changed.add(s);
+  }
   if (!changed.size) return;
   try {
     await dbPutSessions([...changed]);
   } catch (err) {
-    console.warn('Verknüpfung mit den Stammdaten nicht gespeichert:', err);
+    console.warn('Verknüpfung/Kennzahlen der Einträge nicht gespeichert:', err);
   }
 }
 
@@ -80,7 +85,7 @@ export async function applyMasterDataChange() {
 // Import/Cloud-Einspielen. Einzelne Speicher-/Löschvorgänge ändern store.sessions direkt (siehe unten).
 export async function refreshSessionsFromDb() {
   store.sessions = await dbGetAllSessions();
-  await linkSessionsToMasterData();
+  await normalizeStoredSessions();
   store.sessions.sort(compareNewestFirst);
   renderSessionViews();
 }

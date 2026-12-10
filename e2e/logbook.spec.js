@@ -70,3 +70,23 @@ test('Tagebuch: seitenweise Anzeige (50 je Seite) und Jahresfilter', async ({ pa
   await page.click('#homeTileLogbook');
   await expect(cards).toHaveCount(50);
 });
+
+test('Beim Start: Einträge ohne aktuelle Kennzahlen werden einmalig neu berechnet und gespeichert', async ({ page }) => {
+  await seed(page, [
+    { ...entries[0], summary: { totalScore: 1, maxTotal: 1, totalShots: 1 } }, // alte Kennzahlen ohne Version
+    { ...entries[1], summary: { v: 999, totalScore: 7 } }                        // neuere App-Version: unangetastet
+  ]);
+  const stored = await page.evaluate(() => new Promise((resolve, reject) => {
+    const req = indexedDB.open('SchiessTagebuchDB');
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const get = req.result.transaction('sessions').objectStore('sessions').getAll();
+      get.onsuccess = () => { req.result.close(); resolve(get.result); };
+      get.onerror = () => reject(get.error);
+    };
+  }));
+  const byId = Object.fromEntries(stored.map(s => [s.id, s]));
+  expect(byId.a0.summary).toMatchObject({ v: 1, totalScore: 19, totalShots: 2, activeRoundsCount: 1 });
+  expect(byId.a0.updatedAt).toBe(entries[0].updatedAt); // Bearbeitungsstand bleibt
+  expect(byId.a1.summary).toEqual({ v: 999, totalScore: 7 });
+});
