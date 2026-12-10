@@ -1,7 +1,8 @@
 # HANDOFF
-- **Datum:** 2026-12-10 | **Branch/Tag:** `claude/intelligent-turing-dqt95u` (PR „Scheiben in Wertungsmodus und Aktivität (Schritt 2+3)“, Basis main nach #110) | **Status:** `stabil`
+- **Datum:** 2026-12-10 | **Branch/Tag:** `claude/intelligent-turing-dqt95u` (PR „CI: Test-Job auf ubuntu-24.04“, Basis main nach #111) | **Status:** `stabil`
 
 ## Aktueller Stand
+- **CI:** Test-Job läuft fest auf `ubuntu-24.04` – auf `ubuntu-latest` (Ubuntu 26.04, Image 20261207) scheiterte `playwright install --with-deps` an fehlenden Schriftpaketen (apt Code 100); dadurch wurde nach #111 nicht veröffentlicht. Deploy-Job unverändert (`ubuntu-latest`, kein apt).
 - **Umbau „Scheiben über Stammdaten“ abgeschlossen:** (1) Stammdaten → Scheiben (#110) · (2) Wertungsmodi wählen eine Scheibe · (3) Höchstwert/Wertungsauswahl aus dem Setup entfernt, alles aus der Scheibe abgeleitet (dieser PR).
 - **Stammdaten → Scheiben** (`core/targets.js`, `ui/master/targets.js`): Maße (höchster Ring, Ø, Ringbreite, Ø Innenzone, Spiegel, Kaliber), Name Innenzone, Kürzel, Wertung Innenzone „x“/„plus“ → `ringMax`; ohne Maße nur `ringMax`. Bild aus Maßen. 8 Vorlagen. Meta `targets`, Sync-Art `target`, Backup, Teilen. Löschen gesperrt, solange ein Wertungsmodus die Scheibe nutzt; Ändern aktualisiert die offene Aktivität mit dieser Scheibe.
 - **Wertungsmodus** (Ringwertung): Auswahl `targetId` mit Bild + Hinweis (statt Präzision/Duell/LP-Knöpfe). Liste: „Ringe/Punkte • Zielscheibe • <Scheibe>“ bzw. „Scheibe fehlt“.
@@ -20,6 +21,7 @@
 - `src/js/core/shotPlot.js`: `PLOT_FACES`, `getPlotRingMax`, `getPlotScorings`, `getInnerToken`, `isPlotFaceId` entfernt; `scoreShot(face, x, y, kal)`.
 - `src/js/core/shotLink.js`: `normalizeLinkCode`, `parseShotLink` → `code`, `buildShotLink({ code })`, `buildPhotoInstructions(url, targets)`.
 - UI: `ui/master/profiles.js` + `views/master.html` (`#profileFormTarget*`), `ui/discipline.js` (`renderSessionTarget`; `applyRingMax`/`renderPlotScoring` entfernt), `views/editor.html` (`#sessionTargetInfo`), `ui/events.js`, `ui/editor.js`, `ui/shotPlot.js` (`setTargetForLink`, `prepareStateForImport(code, ringMax)`), `ui/targetSvg.js` (`renderTargetPreview` hierher verschoben), `ui/master/targets.js`, `core/canvas/plot.js` (Info „Scheibe <Name>“).
+- `.github/workflows/ci.yml`: `test` auf `runs-on: ubuntu-24.04` (Grund im Kommentar).
 - Tests: `tests/targets|masterdata|shotPlot|plates.test.js`, `e2e/master|shotPlot|plates|logbook.spec.js`. Doku: README, `docs/Scheibenfoto-KI.md`.
 
 ## Entscheidungen & verworfene Ansätze
@@ -31,6 +33,7 @@
 - Bisherige gelten: `SUMMARY_VERSION` bei Kennzahl-Änderung erhöhen; neue Stores → `DB_VERSION` + Migration; `store.sessions` nie in place ändern; IndexedDB nur über `core/db.js`; je Thema ein PR, Merge-Commit nur bei grüner CI; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
+- CI-Pin `ubuntu-24.04` wieder lösen, sobald Playwright Ubuntu 26.04 unterstützt (Playwright-Update, dann `ubuntu-latest` testen).
 - **LP-Maße nicht nachgemessen** (Spiegel Ø 30 mm, 1er Ø 120 mm erwartet) → Vorlage bzw. eigene Scheibe in Stammdaten anpassen.
 - Bei Wertung „plus“ (1–11/1–12) zählt die X-Statistik die Zahl 11/12 nicht als Innenzehner.
 - Alte Einträge ohne `scoringProfileId` mit anderer Wild-Wertung als 0–10 finden keinen Wertungsmodus (Anzeige technische Beschreibung).
