@@ -1,0 +1,182 @@
+import { describe, expect, it } from 'vitest';
+import { cloneSessionToEditor, createNewEditorState } from '../src/js/core/model.js';
+import {
+  computeGroupStats, DEFAULT_CALIBER_MM, describeOffset, getPlotCaliberMm, getPlotFace, getViewRadius, normalizeCaliberMm,
+  normalizeShotPlots, parseCaliberMm, PLOT_FACES, ringRadius, scoreShot
+} from '../src/js/core/shotPlot.js';
+import { buildClaudeInstructions, buildShotLink, isShotLink, parseShotLink } from '../src/js/core/shotLink.js';
+
+const P = PLOT_FACES.precision;
+const D = PLOT_FACES.duel;
+const ringState = (extra = {}) => createNewEditorState({ scoringMode: 'rings', ringMax: 10, targetType: 'target', targetFace: 'precision', ...extra });
+
+describe('Scheibenmaße', () => {
+  it('Präzision: Zehn r 25 mm, Ringabstand 25 mm, Ring 1 = 250 mm', () => {
+    expect(ringRadius(P, 10)).toBe(25);
+    expect(ringRadius(P, 9)).toBe(50);
+    expect(ringRadius(P, 7)).toBe(100);
+    expect(ringRadius(P, 1)).toBe(250);
+  });
+  it('Duell: Zehn r 50 mm, Ringabstand 40 mm, Spiegel bis Ring 5 (250 mm)', () => {
+    expect(ringRadius(D, 10)).toBe(50);
+    expect(ringRadius(D, 5)).toBe(250);
+  });
+  it('nur Ringwertung 0–10 mit Präzisions- oder Duellscheibe', () => {
+    expect(getPlotFace(ringState()).id).toBe('precision');
+    expect(getPlotFace(ringState({ targetFace: 'duel' })).id).toBe('duel');
+    expect(getPlotFace(ringState({ targetFace: 'lp', ringMax: 11 }))).toBeNull();
+    expect(getPlotFace(ringState({ ringMax: 11 }))).toBeNull();
+    expect(getPlotFace(ringState({ targetType: 'wild' }))).toBeNull();
+    expect(getPlotFace(createNewEditorState({ scoringMode: 'ipsc' }))).toBeNull();
+  });
+});
+
+describe('Ringwert aus Lage und Kaliber', () => {
+  it('Linienberührung zählt: Lochrand statt Lochmitte', () => {
+    // 51 mm von der Mitte: Lochmitte im 8er, mit 9 mm Kaliber berührt der Rand die 9er-Linie (50 mm)
+    expect(scoreShot(P, 51, 0, 9).token).toBe('9');
+    expect(scoreShot(P, 60, 0, 9).token).toBe('8');
+    // genau auf der Linie gilt als berührt
+    expect(scoreShot(P, 54.5, 0, 9).token).toBe('9');
+    expect(scoreShot(P, 54.6, 0, 9).token).toBe('8');
+  });
+  it('Innenzehn, Zehn und daneben', () => {
+    expect(scoreShot(P, 0, 0, 9).token).toBe('X');
+    expect(scoreShot(P, 0, 17, 9).token).toBe('X');   // 17 − 4,5 = 12,5
+    expect(scoreShot(P, 0, -18, 9).token).toBe('10');
+    expect(scoreShot(P, 200, 140, 9).token).toBe('1'); // 244,1 − 4,5 = 239,6 ≤ 250
+    expect(scoreShot(P, 260, 0, 9).token).toBe('0');
+  });
+  it('rechnet in beide Richtungen gleich (Abstand)', () => {
+    const a = scoreShot(P, -30, -40, 9);
+    const b = scoreShot(P, 30, 40, 9);
+    expect(a.token).toBe(b.token);
+    expect(a.distance).toBe(50);
+  });
+  it('markiert Grenzfälle unter 2 mm mit beiden Werten', () => {
+    const sc = scoreShot(P, 55.5, 0, 9); // wirksam 51 mm → 8, 1 mm neben der 9er-Linie
+    expect(sc.token).toBe('8');
+    expect(sc.borderline).toEqual({ options: ['9', '8'], gap: 1 });
+    expect(scoreShot(P, 65, 0, 9).borderline).toBeNull();
+    expect(scoreShot(P, 0, 16, 9).borderline.options).toEqual(['X', '10']);
+  });
+  it('Duellscheibe', () => {
+    expect(scoreShot(D, 0, 50, 9).token).toBe('10');
+    expect(scoreShot(D, 0, 94, 9).token).toBe('9'); // 89,5 ≤ 90
+    expect(scoreShot(D, 0, 100, 9).token).toBe('8'); // 95,5 > 90
+  });
+});
+
+describe('Kaliber', () => {
+  it('erkennt gängige Bezeichnungen', () => {
+    expect(parseCaliberMm('9 mm Luger')).toBe(9);
+    expect(parseCaliberMm('9x19')).toBe(9);
+    expect(parseCaliberMm('9×19')).toBe(9);
+    expect(parseCaliberMm('.22 lr')).toBe(5.6);
+    expect(parseCaliberMm('22lr')).toBe(5.6);
+    expect(parseCaliberMm('.38 Special')).toBe(9.1);
+    expect(parseCaliberMm('.357 Magnum')).toBe(9.1);
+    expect(parseCaliberMm('.45 ACP')).toBe(11.5);
+    expect(parseCaliberMm('.32 S&W long')).toBe(7.9);
+    expect(parseCaliberMm('7,65 Browning')).toBe(7.7);
+    expect(parseCaliberMm('10mm Auto')).toBe(10);
+    expect(parseCaliberMm('')).toBeNull();
+    expect(parseCaliberMm('Schrot')).toBeNull();
+  });
+  it('begrenzt Eingaben und nimmt sonst 9 mm', () => {
+    expect(normalizeCaliberMm('5,6')).toBe(5.6);
+    expect(normalizeCaliberMm(50)).toBe(13);
+    expect(normalizeCaliberMm('abc')).toBe(DEFAULT_CALIBER_MM);
+  });
+  it('Kaliber der Aktivität: gespeichert, sonst aus Waffe/Munition', () => {
+    expect(getPlotCaliberMm({ weaponCaliber: '.22 lr' })).toBe(5.6);
+    expect(getPlotCaliberMm({ weaponCaliber: '', ammo: 'Geco 9mm Luger FMJ' })).toBe(DEFAULT_CALIBER_MM);
+    expect(getPlotCaliberMm({ plotCaliberMm: 11.5, weaponCaliber: '.22' })).toBe(11.5);
+    expect(getPlotCaliberMm({})).toBe(DEFAULT_CALIBER_MM);
+  });
+});
+
+describe('Lagen im Datenmodell', () => {
+  it('behält nur gültige Felder mit Wert, je Feld einmal, gerundet', () => {
+    const rounds = [['9', '', '10'], ['8']];
+    const out = normalizeShotPlots([
+      { r: 0, s: 0, x: 1.234, y: -5.678 },
+      { r: 0, s: 0, x: 9, y: 9 },          // doppelt
+      { r: 0, s: 1, x: 1, y: 1 },          // Feld leer
+      { r: 2, s: 0, x: 1, y: 1 },          // Runde fehlt
+      { r: 1, s: 0, x: 999, y: 0 },        // begrenzt
+      { r: 0, s: 2, x: 'a', y: 1 },        // ungültig
+      null
+    ], rounds);
+    expect(out).toEqual([{ r: 0, s: 0, x: 1.2, y: -5.7 }, { r: 1, s: 0, x: 400, y: 0 }]);
+  });
+  it('cloneSessionToEditor übernimmt Lagen nur bei passender Scheibe', () => {
+    const src = { ...ringState({ roundsCount: 2, shotsPerRound: 2 }), rounds: [['9', '8'], ['', '']], shotPlots: [{ r: 0, s: 0, x: 40, y: 10 }], plotCaliberMm: 5.6 };
+    const st = cloneSessionToEditor(src);
+    expect(st.shotPlots).toEqual([{ r: 0, s: 0, x: 40, y: 10 }]);
+    expect(st.plotCaliberMm).toBe(5.6);
+    expect(cloneSessionToEditor({ ...src, targetFace: 'lp', ringMax: 11 }).shotPlots).toEqual([]);
+    expect(cloneSessionToEditor({ ...src, sessionType: 'dryfire' }).shotPlots).toEqual([]);
+    const noPlots = cloneSessionToEditor({ ...src, shotPlots: [] });
+    expect(noPlots.plotCaliberMm).toBe('');
+  });
+});
+
+describe('Gruppe', () => {
+  it('mittlerer Treffpunkt, größter Abstand, Beschreibung', () => {
+    const g = computeGroupStats([{ x: -10, y: -20 }, { x: -30, y: -20 }, { x: -20, y: -50 }]);
+    expect(g.count).toBe(3);
+    expect(g.meanX).toBe(-20);
+    expect(g.meanY).toBe(-30);
+    expect(g.spread).toBe(31.6);
+    expect(describeOffset(g.meanX, g.meanY)).toBe('20 mm links, 30 mm tief');
+    expect(describeOffset(2, -1)).toBe('mittig');
+    expect(describeOffset(12, 4)).toBe('12 mm rechts, 4 mm hoch');
+    expect(computeGroupStats([])).toBeNull();
+  });
+  it('Ausschnitt zeigt Spiegel und alle Treffer, höchstens die ganze Scheibe', () => {
+    expect(getViewRadius(P, [])).toBe(125 + 10);
+    expect(getViewRadius(P, [{ x: 0, y: -160 }])).toBe(175 + 10);
+    expect(getViewRadius(P, [{ x: 0, y: 380 }])).toBe(250 + 10);
+    expect(getViewRadius(P, [], { full: true })).toBe(260);
+  });
+});
+
+describe('Treffer-Link', () => {
+  const base = 'https://ewiesmair.github.io/Schiesstagebuch/Schiesstagebuch.html';
+  it('liest Scheibe, Kaliber, Serie und Treffer', () => {
+    const link = buildShotLink(base, { faceId: 'precision', caliberMm: 9, series: 2, shots: [{ x: -12.5, y: 30 }, { x: 40, y: -5 }] });
+    const hash = link.slice(base.length);
+    expect(hash).toBe('#treffer?v=1&scheibe=praezision&kal=9&serie=2&t=-12.5,30;40,-5');
+    expect(isShotLink(hash)).toBe(true);
+    expect(parseShotLink(hash)).toEqual({ ok: true, faceId: 'precision', caliberMm: 9, series: 2, shots: [{ x: -12.5, y: 30 }, { x: 40, y: -5 }], dropped: 0 });
+  });
+  it('verträgt kodierte Zeichen, fehlende Angaben und ungültige Treffer', () => {
+    const r = parseShotLink('#treffer?scheibe=duell&t=1%2C2%3B3,4;x,5;900,1');
+    expect(r.ok).toBe(true);
+    expect(r.faceId).toBe('duel');
+    expect(r.caliberMm).toBeNull();
+    expect(r.series).toBeNull();
+    expect(r.shots).toEqual([{ x: 1, y: 2 }, { x: 3, y: 4 }]);
+    expect(r.dropped).toBe(2);
+    expect(parseShotLink('#treffer?t=1,2&serie=99').series).toBeNull();
+  });
+  it('meldet Fehler', () => {
+    expect(parseShotLink('#treffer?t=').ok).toBe(false);
+    expect(parseShotLink('#treffer?v=2&t=1,2').error).toMatch(/neueren App-Version/);
+    expect(isShotLink('#home')).toBe(false);
+    expect(parseShotLink('#home').ok).toBe(false);
+  });
+  it('höchstens 20 Treffer', () => {
+    const t = Array.from({ length: 25 }, (_, i) => `${i},0`).join(';');
+    const r = parseShotLink(`#treffer?t=${t}`);
+    expect(r.shots).toHaveLength(20);
+    expect(r.dropped).toBe(5);
+  });
+  it('Auftrag für Claude enthält die App-Adresse und das Link-Format', () => {
+    const text = buildClaudeInstructions(base);
+    expect(text).toContain(`${base}#treffer?v=1&scheibe=praezision`);
+    expect(text).toContain('Pflaster');
+    expect(text).toContain('y positiv = oben');
+  });
+});

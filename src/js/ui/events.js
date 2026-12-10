@@ -26,6 +26,7 @@ import { closeAuthorityForm, isAuthorityFormOpen } from './proof.js';
 import { canvas, renderCanvas } from './preview.js';
 import { confirmDeleteSession, openCaptureFromHome, returnFromEditorToEntry, saveCurrentSession, startNewSession } from './sessions.js';
 import { confirmEmptyTrash, moveSessionsToTrash } from './trash.js';
+import { closeShotPlot, isShotPlotOpen } from './shotPlot.js';
 import { renderStatsView } from './statsView.js';
 
 export function bindEvents() {
@@ -273,6 +274,7 @@ export function bindEvents() {
       if (!confirmOpen && store.activeView === 'master') closeOpenMasterForms();
       const recordOpen = !byId('recordModal').classList.contains('hidden') || !byId('recordPreview').classList.contains('hidden');
       if (!confirmOpen && !recordOpen && store.activeView === 'proof' && isAuthorityFormOpen()) closeAuthorityForm();
+      if (!confirmOpen) closeShotPlot();
       closeZoomModal();
       closePngModal();
       closeConfirm();
@@ -282,6 +284,7 @@ export function bindEvents() {
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
     if (store.activeView !== 'editor' || store.activeTab !== 'hits') return;
+    if (isShotPlotOpen()) return; // Trefferbild offen: Tasten nicht ins Raster tippen
 
     if (e.key === 'Backspace') { e.preventDefault(); handleBackspace(); return; }
     if (e.key === 'ArrowRight') { e.preventDefault(); stepForward(); selectSlot(store.activeRound, store.activeShot, true); return; }

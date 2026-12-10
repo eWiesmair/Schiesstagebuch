@@ -25,6 +25,21 @@
                   <div class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></div>
                 </div>
             </label>
+            <!-- Fotoauswertung über ein Claude-Projekt: Antwort enthält einen Treffer-Link (#treffer?…) -->
+            <div id="photoEvalCard" class="p-3 rounded-xl bg-tactical-950 border border-white/10 space-y-2">
+              <div class="text-sm font-semibold text-slate-100">Scheibenfoto mit Claude auswerten</div>
+              <div class="text-[11px] text-slate-400 leading-relaxed">
+                Einmalig in der Claude-App ein Projekt anlegen und diesen Auftrag als Projekt-Anweisung einfügen.
+                Danach das Foto jeder Serie (vor dem Abkleben) in das Projekt schicken, z.&nbsp;B. mit „Serie 2, 9 mm“ –
+                Claude antwortet mit dem Link „Im Schießtagebuch übernehmen“. Antippen öffnet das Trefferbild zum Prüfen.
+                Funktioniert bei Ringwertung 0–10 mit Präzisions- oder Duellscheibe.
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btnCopyClaudeInstructions" type="button" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-xs font-bold transition">Auftrag für Claude kopieren</button>
+                <button id="btnShowClaudeInstructions" type="button" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs font-semibold text-slate-200 transition">Anzeigen</button>
+              </div>
+              <textarea id="claudeInstructionsText" readonly rows="10" class="hidden w-full px-2.5 py-2 rounded-lg bg-tactical-900 border border-white/10 text-[11px] text-slate-300 font-mono"></textarea>
+            </div>
           </div>
         </section>
 

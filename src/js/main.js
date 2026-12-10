@@ -28,6 +28,8 @@ import { bindStorageEvents, requestPersistentStorage } from './ui/storage.js';
 import { refreshSessionsFromDb } from './ui/sessions.js';
 import { loadTrash } from './ui/trash.js';
 import { bindCloudEvents, initCloud } from './ui/cloud.js';
+import { isShotLink } from './core/shotLink.js';
+import { bindShotPlotEvents, importShotLink } from './ui/shotPlot.js';
 
 // Entfernter Direkt-Sync (verknüpfte Backup-Datei): Reste älterer Versionen löschen.
 // Nur löschen, nie lesen – manche Chrome-Versionen stürzen beim Lesen gespeicherter Datei-Verknüpfungen ab.
@@ -39,7 +41,17 @@ async function removeLegacyFileSync() {
   } catch { /* unkritisch */ }
 }
 
+// Treffer-Link (#treffer?…, z. B. aus der Fotoauswertung in der Claude-App) aus der Adresse nehmen,
+// damit er beim Neuladen nicht erneut übernommen wird.
+function takeShotLinkFromAddress() {
+  if (!isShotLink(location.hash)) return null;
+  const hash = location.hash;
+  try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* Verlauf nicht verfügbar */ }
+  return hash;
+}
+
 export async function init() {
+  const pendingShotLink = takeShotLinkFromAddress();
   initAppInfo();
   bindAboutEvents();
   bindEvents();
@@ -49,6 +61,7 @@ export async function init() {
   bindRecordEvents();
   bindProofEvents();
   bindCloudEvents();
+  bindShotPlotEvents();
 
   // Neuere App-Version in einem anderen Tab hat die Datenbank aktualisiert: hier nicht weiter speichern
   window.addEventListener(DB_OUTDATED_EVENT, () => {
@@ -113,6 +126,13 @@ export async function init() {
   bindBackButton();
   renderTabsUI();
   renderAllEditorUI();
+
+  // Treffer-Link beim Start bzw. bei bereits offener App (nur der Teil nach „#“ ändert sich)
+  if (pendingShotLink) importShotLink(pendingShotLink);
+  window.addEventListener('hashchange', () => {
+    const hash = takeShotLinkFromAddress();
+    if (hash) importShotLink(hash);
+  });
 
   if (document.fonts && document.fonts.ready) {
     Promise.all([

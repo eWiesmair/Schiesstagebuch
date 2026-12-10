@@ -8,6 +8,7 @@ import { store } from '../store.js';
 import { byId } from './dom.js';
 import { markDirty } from './draft.js';
 import { renderCanvas } from './preview.js';
+import { renderShotPlotButton } from './shotPlot.js';
 
 const rowLength = (r) => (getCurrentRounds(store.state)[r] || []).length;
 const activeRowKind = () => (getTargetPlan(store.state)[store.activeRound] || { kind: 'round' }).kind;
@@ -96,6 +97,7 @@ export function renderRoundsUI() {
   byId('btnKeyNextRoundLabel').textContent = isIpscMode ? 'Nächstes Ziel' : 'Nächste Runde';
   renderKeypadUI();
   renderIpscScoreCard();
+  renderShotPlotButton();
 }
 
 // IPSC: Zeit, No-Shoots, Verfahrensfehler und das Ergebnis nach Strafen
@@ -220,10 +222,19 @@ export function handleHitInput(token) {
   if (rowEl) rowEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
+// Geleertes Feld: Lage auf der Scheibe (Trefferbild) entfernen. Ein von Hand geänderter Wert behält seine Lage.
+function dropShotPlot(r, s) {
+  const plots = store.state.shotPlots;
+  if (Array.isArray(plots) && plots.some(p => p.r === r && p.s === s)) {
+    store.state.shotPlots = plots.filter(p => !(p.r === r && p.s === s));
+  }
+}
+
 export function handleBackspace() {
   const rounds = getCurrentRounds(store.state);
   if (rounds[store.activeRound][store.activeShot] === '') stepBack();
   rounds[store.activeRound][store.activeShot] = '';
+  dropShotPlot(store.activeRound, store.activeShot);
   markDirty();
   renderCanvas();
   renderRoundsUI();
@@ -231,6 +242,7 @@ export function handleBackspace() {
 
 export function handleClearSlot() {
   getCurrentRounds(store.state)[store.activeRound][store.activeShot] = '';
+  dropShotPlot(store.activeRound, store.activeShot);
   markDirty();
   renderCanvas();
   renderRoundsUI();

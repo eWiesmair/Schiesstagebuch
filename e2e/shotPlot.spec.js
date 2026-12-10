@@ -1,0 +1,114 @@
+import { APP_URL, expect, goHome, test, visible } from './helpers.js';
+
+// Präzisionsscheibe, 9 mm: X (Mitte) · 9 (40 mm) · 8 (60 mm) · 9 (51 mm, Rand berührt die 9er-Linie) · 8 (55,5 mm, Grenzfall 9/8)
+const LINK_SERIES_1 = '#treffer?v=1&scheibe=praezision&kal=9&t=0,0;0,-40;60,0;51,0;55.5,0';
+const LINK_SERIES_2 = '#treffer?v=1&kal=9&t=-10,-10;20,-30;-35,5';
+
+const slotTexts = (page) => page.locator('#plotSlots > button').allInnerTexts();
+const rowTiles = (page, r) => page.locator(`#uiRoundRow_${r} .grid > button`).allInnerTexts();
+
+test('Treffer-Link öffnet das Trefferbild, Grenzfall wählen, zweite Serie, Eintrag zeigt das Trefferbild', async ({ page }) => {
+  // App ist schon offen: nur der Teil nach „#“ ändert sich
+  await page.evaluate((h) => { location.hash = h; }, LINK_SERIES_1);
+  await visible(page, 'viewEditor');
+  await visible(page, 'shotPlotModal');
+  await expect(page.locator('#plotNote')).toContainText('Runde 01');
+  await expect(page.locator('#plotRoundLabel')).toContainText('Runde 01 (5/5)');
+  expect((await slotTexts(page)).map(t => t.trim())).toEqual(['X', '9', '8', '9', '8']);
+  await expect(page.locator('#plotStats')).toContainText('1 Grenzfall');
+  await expect(page.locator('#inputPlotCaliber')).toHaveValue('9');
+  await expect(page).not.toHaveURL(/#treffer/); // Link aus der Adresse entfernt
+
+  // Grenzfall auswählen und als 9 werten
+  await page.click('#plotSlots > button[data-plot-slot="4"]');
+  await visible(page, 'plotSelected');
+  await expect(page.locator('#plotSelectedText')).toContainText('an der Linie 9/8');
+  await page.click('#plotSelectedOptions button[data-plot-option="9"]');
+  expect((await slotTexts(page)).map(t => t.trim())).toEqual(['X', '9', '8', '9', '9']);
+  await expect(page.locator('#plotStats')).not.toContainText('Grenzfall');
+  await expect(page.locator('#plotStats')).toContainText('Runde 01: 45 Ringe');
+  await page.click('#btnPlotApply');
+  await expect(page.locator('#shotPlotModal')).toBeHidden();
+  expect((await rowTiles(page, 0)).map(t => t.trim()).sort()).toEqual(['8', '9', '9', '9', 'X']);
+  await expect(page.locator('#shotPlotHint')).toContainText('5 Treffer auf der Scheibe');
+
+  // Zweite Serie ohne Seriennummer → nächste freie Runde
+  await page.evaluate((h) => { location.hash = h; }, LINK_SERIES_2);
+  await visible(page, 'shotPlotModal');
+  await expect(page.locator('#plotRoundLabel')).toContainText('Runde 02 (3/5)');
+  await expect(page.locator('#plotNote')).toContainText('3 von 5 Schuss erkannt');
+  await page.click('#btnPlotApply');
+  expect((await rowTiles(page, 1)).filter(t => t.trim() !== '–')).toHaveLength(3);
+
+  // Speichern → Eintrag zeigt das Trefferbild
+  await page.click('#btnSaveSession');
+  await visible(page, 'afterSaveModal');
+  await page.click('#btnAfterSaveClose');
+  await goHome(page);
+  await page.locator('#homeRecentList > button').first().click();
+  await visible(page, 'viewEntry');
+  await visible(page, 'entryPlot');
+  await expect(page.locator('#entryPlotStats')).toContainText('8 Treffer');
+  await expect(page.locator('#entryPlotStats')).toContainText('Treffpunkt');
+  await expect(page.locator('#entryPlotSvg circle[fill="#38bdf8"]')).toHaveCount(8);
+});
+
+test('Treffer-Link beim Start der App', async ({ page }) => {
+  await page.goto('about:blank');
+  await page.goto(APP_URL + LINK_SERIES_1);
+  await visible(page, 'shotPlotModal');
+  await expect(page.locator('#plotRoundLabel')).toContainText('Runde 01 (5/5)');
+  await page.click('#btnPlotCancel');
+  await expect(page.locator('#shotPlotModal')).toBeHidden();
+  await visible(page, 'viewEditor');
+  expect((await rowTiles(page, 0)).every(t => t.trim() === '–')).toBe(true); // Abbrechen übernimmt nichts
+});
+
+test('Trefferbild von Hand: antippen, auswählen, löschen; Tastenfeld leert die Lage', async ({ page }) => {
+  await page.click('#homeTileEditor');
+  await visible(page, 'viewEditor');
+  await page.click('#tabBtnHits');
+  await visible(page, 'btnOpenShotPlot');
+  await page.click('#btnOpenShotPlot');
+  await visible(page, 'shotPlotModal');
+  const target = page.locator('#plotTargetWrap');
+  await target.click(); // Mitte → Innenzehn
+  const box = await target.boundingBox();
+  await target.click({ position: { x: box.width * 0.5, y: box.height * 0.04 } }); // weit oben → niedriger Ring
+  const texts = (await slotTexts(page)).map(t => t.trim());
+  expect(texts[0]).toBe('X');
+  expect(Number(texts[1])).toBeLessThan(7);
+  // Zweiten Treffer (ausgewählt) löschen
+  await visible(page, 'plotSelected');
+  await page.click('#btnPlotDelete');
+  expect((await slotTexts(page)).map(t => t.trim())).toEqual(['X', '–', '–', '–', '–']);
+  await page.click('#btnPlotApply');
+  await expect(page.locator('#shotPlotHint')).toContainText('1 Treffer auf der Scheibe');
+
+  // Feld im Raster leeren → Lage weg
+  await page.click('#uiRoundRow_0 .grid > button >> nth=0');
+  await page.click('#btnKeyClearSlot');
+  await expect(page.locator('#shotPlotHint')).toContainText('Treffer auf der Scheibe setzen');
+});
+
+test('Einstellungen → Funktionen zeigt den Auftrag für Claude', async ({ page }) => {
+  await page.click('#homeTileBackup');
+  await visible(page, 'viewBackup');
+  await page.click('#backupFeatures .master-toggle');
+  await page.click('#btnShowClaudeInstructions');
+  await visible(page, 'claudeInstructionsText');
+  const text = await page.locator('#claudeInstructionsText').inputValue();
+  expect(text).toContain('Schiesstagebuch.html#treffer?v=1&scheibe=praezision');
+  expect(text).toContain('Pflaster');
+});
+
+test('Trefferbild nur bei passender Scheibe (nicht bei IPSC)', async ({ page }) => {
+  await page.click('#homeTileEditor');
+  await visible(page, 'viewEditor');
+  await page.click('#tabBtnHits');
+  await visible(page, 'btnOpenShotPlot');
+  await page.click('#tabBtnSetup');
+  await page.selectOption('#selectScoringProfile', { label: 'IPSC Minor' });
+  await page.click('#tabBtnHits');
+  await expect(page.locator('#btnOpenShotPlot')).toBeHidden();
+});
