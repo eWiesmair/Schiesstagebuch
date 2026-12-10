@@ -1,9 +1,10 @@
 # HANDOFF
-- **Datum:** 2026-12-10 | **Branch/Tag:** `claude/intelligent-turing-dqt95u` (PR „CI: Test-Job auf ubuntu-24.04“, Basis main nach #111) | **Status:** `stabil`
+- **Datum:** 2026-12-10 | **Branch/Tag:** `claude/epic-bell-jrtwwn` (PR „Stammdaten alphanumerisch sortieren“, Basis main nach #112) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **CI:** Test-Job läuft fest auf `ubuntu-24.04` – auf `ubuntu-latest` (Ubuntu 26.04, Image 20261207) scheiterte `playwright install --with-deps` an fehlenden Schriftpaketen (apt Code 100); dadurch wurde nach #111 nicht veröffentlicht. Deploy-Job unverändert (`ubuntu-latest`, kein apt).
-- **Umbau „Scheiben über Stammdaten“ abgeschlossen:** (1) Stammdaten → Scheiben (#110) · (2) Wertungsmodi wählen eine Scheibe · (3) Höchstwert/Wertungsauswahl aus dem Setup entfernt, alles aus der Scheibe abgeleitet (dieser PR).
+- **Stammdaten alphanumerisch sortiert** (dieser PR): Vereine, Stände, Wertungsmodi, Scheiben, Waffen je Waffenart, Munition je Kaliber; Zahlen natürlich („P2“ vor „P10“), Groß-/Kleinschreibung egal. Ebenso Auswahl Stand/Wertungsmodus im Setup, Scheiben-Auswahl im Wertungsmodus-Formular, Vereine im Trainingsnachweis. Gruppenreihenfolge unverändert (Waffenart wie `WEAPON_TYPES`, Kaliber wie bisher).
+- **CI:** Test-Job läuft fest auf `ubuntu-24.04` (auf Ubuntu 26.04 scheitert `playwright install --with-deps`). Deploy-Job unverändert.
+- **Umbau „Scheiben über Stammdaten“ abgeschlossen** (#110, #111).
 - **Stammdaten → Scheiben** (`core/targets.js`, `ui/master/targets.js`): Maße (höchster Ring, Ø, Ringbreite, Ø Innenzone, Spiegel, Kaliber), Name Innenzone, Kürzel, Wertung Innenzone „x“/„plus“ → `ringMax`; ohne Maße nur `ringMax`. Bild aus Maßen. 8 Vorlagen. Meta `targets`, Sync-Art `target`, Backup, Teilen. Löschen gesperrt, solange ein Wertungsmodus die Scheibe nutzt; Ändern aktualisiert die offene Aktivität mit dieser Scheibe.
 - **Wertungsmodus** (Ringwertung): Auswahl `targetId` mit Bild + Hinweis (statt Präzision/Duell/LP-Knöpfe). Liste: „Ringe/Punkte • Zielscheibe • <Scheibe>“ bzw. „Scheibe fehlt“.
 - **Aktivität:** speichert Kopie `target` (nur Ringwertung, sonst `null`); `ringMax` = `target.ringMax`; Treffer über dem Höchstwert entfallen (`dropAboveRingMax` in `cloneSessionToEditor`); `targetFace` nur noch abgeleitetes Symbol (`iconFaceForTarget`); X-Bezeichnung aus `target.innerLabel` (`getXLabel`).
@@ -12,9 +13,10 @@
 - **Treffer-Link** `scheibe=<Kürzel>` (Aliase praezision/precision/p, duell/duel/d, lp/luftpistole/lupi; sonst Kürzel wie Stammdaten), `max` wählt unter Scheiben gleichen Kürzels (`findTargetForLink`). Import: ohne Treffer Wechsel auf passende Scheibe (Wertungsmodus mit dieser Scheibe, sonst direkt); mit Treffern bleibt sie (Hinweis). Unbekanntes Kürzel → Toast, Scheibe der Aktivität.
 - **KI-Auftrag** aus Stammdaten: je Kürzel Aufbau, Radien, Grenzfall, Wertungen (`max=`); Scheiben ohne Maße fehlen.
 - **Migration (ohne Schreiben):** Profile ohne `targetId` → `legacyProfileTargetId` (precision/duel/lp → `tg_*_x`/`tg_lp_mitte`, sonst `tg_rings_10`); Aktivitäten ohne `target` → `legacySessionTarget(Art, Höchstwert)`, Sonderwerte → Standard der Art (Nutzer: dürfen entfallen), Wild 0–N → „Ringe 0–N“ ohne Maße. `SUMMARY_VERSION` 2 (Kennzahlen neu berechnet).
-- Verifiziert lokal: Lint, 432 Unit-Tests, Build, 136 E2E (desktop + pixel7); Screenshots Wertungsmodus-Formular und Setup (Pixel 7) geprüft.
+- Verifiziert lokal: Lint, 434 Unit-Tests, Build, 138 E2E (desktop + pixel7).
 
 ## Relevante Dateien
+- `src/js/core/format.js`: neu `compareAlphanumeric`, `sortByName` (Kopie, sortiert). Genutzt in `sanitizeWeaponList`/`sanitizeRangeList`/`sanitizeClubList`, `groupWeaponsByType`, `sortAmmo` (Name), `ui/master/*.js`, `ui/editor.js`, `ui/record.js`. Tests: `tests/format|masterdata.test.js`, E2E `e2e/master.spec.js` (Sortierung).
 - `src/js/core/targets.js`: Vorlagen, `sanitizeTarget`, `getTargetGeometry` (+ `ringMax`, `innerToken`), neu `legacyProfileTargetId`, `legacySessionTarget`, `resolveSessionTarget`, `iconFaceForTarget`, `getInnerLabel`, `findTargetForLink`.
 - `src/js/core/model.js` (`cloneSessionToEditor`: `target`, `ringMax`, `dropAboveRingMax`), `core/scoring.js` (`getXLabel`; `normalizeTargetFace`/`getTargetFace` entfernt), `core/constants.js` (`TARGET_FACES`, `RING_MAX_PRESETS` entfernt), `core/session.js` (`SUMMARY_VERSION` 2).
 - `src/js/core/masterdata.js`: Profil `targetId`, `getProfileTarget`, `findProfileForState` (Schlüssel mit Scheiben-ID, alte Einträge abgeleitet), `describeProfile(p, targets)`, `ringMaxForProfile(st, p, targets)`, `applyProfileToState(st, p, targets)` – Aufrufer übergeben `store.targets`.
@@ -25,6 +27,8 @@
 - Tests: `tests/targets|masterdata|shotPlot|plates.test.js`, `e2e/master|shotPlot|plates|logbook.spec.js`. Doku: README, `docs/Scheibenfoto-KI.md`.
 
 ## Entscheidungen & verworfene Ansätze
+- **Sortierung nur in der Anzeige** für Wertungsmodi und Scheiben: gespeicherte Reihenfolge bleibt, weil `scoringProfiles[0]` Standard-Wertungsmodus neuer Aktivitäten und `targets[0]` Vorauswahl im Formular ist. Waffen/Stände/Vereine waren schon gespeichert sortiert, jetzt mit natürlichem Vergleich.
+- Kaliber-Gruppen nicht numerisch sortiert (normalisiert „765“ für 7,65 würde ans Ende rutschen).
 - **Je Wertung eine Scheibe** (z. B. „Präzision 1–10 + X“ und „Präzision 1–11“); Höchstwert nie mehr pro Aktivität einstellbar.
 - **Aktivität speichert Kopie der Scheibe** (nicht nur ID): gespeicherte Einträge bleiben bei Stammdaten-Änderung/Löschung gleich; nur die offene Aktivität übernimmt Änderungen.
 - Alte Daten werden beim Lesen abgeleitet, nicht in der DB umgeschrieben (Einträge erhalten `target` beim nächsten Speichern).
