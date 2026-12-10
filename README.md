@@ -17,7 +17,18 @@ Alle Daten bleiben lokal im Browser (IndexedDB). Über **Einstellungen → Daten
 sichern und auf ein anderes Gerät übertragen.
 
 **Achtung:** GitHub-Seite und lokale Datei haben **getrennte** Datenbanken (ebenso jeder Browser).
-Details und geplante Verbesserungen: [docs/Speicherkonzept.md](docs/Speicherkonzept.md).
+Details: [docs/Speicherkonzept.md](docs/Speicherkonzept.md). Automatischer Abgleich zwischen Handy und PC:
+**Cloud-Abgleich** mit eigenem Firebase-Projekt – [Anleitung](docs/Firebase-Einrichtung.md).
+
+## Dokumentation
+
+| Dokument | Für | Inhalt |
+|---|---|---|
+| [docs/Firebase-Einrichtung.md](docs/Firebase-Einrichtung.md) | Nutzer | Cloud-Abgleich einrichten, im Alltag nutzen, Fehlermeldungen, Notfälle (Passwort vergessen, Gerät verloren) |
+| [docs/Firebase-Sync-Konzept.md](docs/Firebase-Sync-Konzept.md) | Entwicklung | Cloud-Abgleich: Architektur, Verschlüsselung, Datenmodell, Ablauf, Konfliktregeln, Sicherheitsregeln, Tests, offene Punkte |
+| [docs/Speicherkonzept.md](docs/Speicherkonzept.md) | beide | Wo die Daten liegen, Risiken, Schutzebenen (Backup, Papierkorb, Import), Gerätehinweise |
+| [docs/SQL-Sync-Konzept.md](docs/SQL-Sync-Konzept.md) | Archiv | verworfener Weg mit eigenem SQL-Server (nur Stufe 1 „Journal, Papierkorb“ umgesetzt) |
+| [HANDOFF.md](HANDOFF.md) | Entwicklung | aktueller Arbeitsstand, offene Punkte, nächster Schritt |
 
 ## Funktionen
 
@@ -104,14 +115,14 @@ verlässt sie die App.
   Backup-Erinnerung (Abzeichen auf der Startseite), Speicherort-/Schutzanzeige, **Bereinigung** mit Papierkorb (gelöschte Einträge und
   „Tagebuch leeren“ – 30 Tage wiederherstellbar, einzeln endgültig löschen oder Papierkorb leeren). Alle Bereiche
   auf- und zuklappbar (Standard: zu, Kopf zeigt Kurzinfo)
-- **Cloud-Abgleich (in Arbeit)** – Einstellungen → „Cloud-Abgleich (Firebase)“: **eigenes, kostenloses Firebase-Projekt**
+- **Cloud-Abgleich** – Einstellungen → „Cloud-Abgleich (Firebase)“: **eigenes, kostenloses Firebase-Projekt**
   verbinden, anmelden, Sicherheitsregeln prüfen, Sync-Passwort festlegen (Ende-zu-Ende-verschlüsselt; nur
   Webseite/installierte App). **„Jetzt abgleichen“** lädt Änderungen hoch und holt neuere Stände (neuester gewinnt,
   anderswo Gelöschtes → Papierkorb). **Automatisch** (abschaltbar): beim Öffnen der App, wenn wieder eine Verbindung
   besteht und beim Zurückkehren in die App (höchstens alle 2 min); nach dem Speichern werden die Änderungen nach ~2 s
   hochgeladen. Offline wird nur lokal gespeichert und später abgeglichen; noch nicht hochgeladene Änderungen stehen
-  unter „Jetzt abgleichen“
-  ([Konzept](docs/Firebase-Sync-Konzept.md), [Einrichtung](docs/Firebase-Einrichtung.md))
+  unter „Jetzt abgleichen“. Noch offen: Gerät per Link/QR verbinden, Sync-Passwort ändern, Cloud-Daten löschen,
+  Status-Symbol im App-Kopf ([Anleitung](docs/Firebase-Einrichtung.md), [Technik](docs/Firebase-Sync-Konzept.md))
 - **Datenbanken** – Einstellungen → „Datenbanken“: **Lokal** (kompakte Übersicht: Tagebuch – Einträge, Schüsse, Behördenkontakte – und alle Stammdaten in der
   Reihenfolge der Stammdaten-Ansicht; letztes Backup, letzter Abgleich nur bei eingerichteter Cloud, Speicherort, Schutz) und **Cloud** („Cloud-Stand prüfen“: je Datenart Anzahl lokal/Cloud und was
   hoch- bzw. heruntergeladen würde)
@@ -144,7 +155,7 @@ npm run build      # src/ + public/ -> dist/ (Schiesstagebuch.html als Single-Fi
 npm test           # Unit-Tests (Vitest)
 npm run lint       # ESLint
 npm run test:e2e   # baut dist/ und startet die Oberflächentests (Playwright)
-npm run test:firebase  # Cloud-Abgleich gegen Firebase-Emulatoren (Regeln + Oberfläche; braucht Java 21)
+npm run test:firebase  # baut dist/, startet Firebase-Emulatoren (Auth, Firestore) und testet Regeln + Oberfläche des Cloud-Abgleichs
 npm run icons      # nur nach Änderung an public/icons/icon.svg: erzeugt die PNG-App-Icons neu (committen)
 ```
 
@@ -153,28 +164,37 @@ Sie laufen als Desktop-Chrome und als Pixel 7 und prüfen u. a. Erfassen, Speich
 PNG-Export (Speichern/Ansehen), Bewerbsbericht, Stammdaten, Analyse, JSON-Backup und „Über die App“
 (als lokale Datei und über einen kleinen Test-Server als Webseite).
 
-Lokal ansehen: `npm run build`, dann `dist/Schiesstagebuch.html` im Browser öffnen. Die GitHub Action
-(`.github/workflows/ci.yml`) führt bei jedem PR Lint, Unit-Tests und Oberflächentests aus; auf `main` zusätzlich
-die Veröffentlichung.
+Lokal ansehen: `npm run build`, dann `dist/Schiesstagebuch.html` im Browser öffnen (als Datei ist der
+Cloud-Abgleich ausgeblendet; dafür `node scripts/serve.mjs 4173` und <http://127.0.0.1:4173/Schiesstagebuch.html>).
+Die GitHub Action (`.github/workflows/ci.yml`) führt bei jedem PR Lint, Unit-Tests, Oberflächentests und die
+Firebase-Emulator-Tests aus; auf `main` zusätzlich die Veröffentlichung.
+
+**Firebase-Emulator-Tests** (`npm run test:firebase`): brauchen **Java 21**; `firebase-tools` ist devDependency und
+lädt die Emulatoren beim ersten Lauf nach `~/.cache/firebase/emulators`. Projekt-IDs mit `demo-` verbindet die App
+immer mit den lokalen Emulatoren (Auth 9099, Firestore 8080) – nie mit Google. Details und manueller Start:
+[docs/Firebase-Sync-Konzept.md](docs/Firebase-Sync-Konzept.md#14-tests-und-lokale-entwicklung).
 
 ### Struktur
 
 ```
 src/
   index.html          HTML-Gerüst mit Platzhaltern für CSS und JS, bindet die Ansichten ein
-  views/              Ansichten als Teildateien (home, editor, logbook, entry, stats, master, backup, dialogs),
+  views/              Ansichten als Teildateien (home, editor, logbook, entry, stats, master, proof, backup, dialogs),
                       eingebunden per <!-- @include views/….html --> (eigene Zeile)
   styles.css          Tailwind-Einstieg + eigene Styles
   js/
-    main.js           Start: Datenbank öffnen, Zustand wiederherstellen
+    main.js           Start: Datenbank öffnen, Zustand wiederherstellen, Cloud im Hintergrund verbinden
     store.js          gemeinsamer UI-Zustand
+    cloud/firebase.js einziges Modul mit Firebase-SDK (Anmeldung, Schlüsselbund, Datensätze, Regelprüfung)
     core/             reine Logik ohne DOM – per Unit-Tests abgedeckt
       constants.js    Presets, Farben, Wertungstabellen, Grenzen für Runden/Schuss
       scoring.js      Höchstwert, Farben, Einheiten
       sessionType.js  Arten (Training, Bewerb, DryFire, Weiterbildung, Siegerehrung): Schussdaten, Zählung
+      record.js       Trainingsnachweis (Zeitraum, Filter, Druck-HTML); sensor.js MantisX-Daten; navStack.js Zurück-Verlauf
       competition.js  Name, Platzierung, Gesamtergebnis (Siegerehrung, Bewerb ohne Ablauf), Bericht/Notiz, Textumbruch
       masterdata.js   Stammdaten: Waffen & Wertungsmodi (bestimmen die Icons), Munition zur Waffe
       ranges.js       Stammdaten: Schießstände, Adresse, Google-Maps-Route
+      people.js       Stammdaten: Schütze und Vereine; authority.js Behördenkontakte & Kontrollen
       refs.js         Verknüpfung Eintrag ↔ Stammdaten über IDs (Zuordnung älterer Einträge, Namen nachführen)
       entry.js        Eintrag: Kurzfassung für die Tagebuch-Liste, Eckdaten für die Ansicht
       trend.js        Trendlinie & Einschätzung besser/gleich/schlechter
@@ -185,20 +205,31 @@ src/
       session.js      gespeichertes Format, Kennzahlen, Schema-Version
       backup.js       JSON-Backup, Import-Normalisierung
       share.js        Stammdaten teilen: Export der Auswahl, Import mit Aktualisierung (ID/Name)
+      trash.js        Papierkorb (30 Tage)
+      journal.js      Änderungsprotokoll je Datensatz (Fingerabdruck, Grabsteine, Abgleich-Status)
+      cloudSync.js    Cloud-Abgleich: Vergleich lokal ↔ Cloud, Einspielen, Hochlade-Plan, Auto-Abgleich-Entscheidung
+      cloudSetup.js   Cloud-Einrichtungsschritte und Fehlertexte; cloudRules.js Firestore-Sicherheitsregeln
+      crypto.js       Ende-zu-Ende-Verschlüsselung (Schlüsselbund, AES-GCM); firebaseConfig.js Konfiguration lesen
       ammo.js         Munition (Bezeichnung, HV/SV, V0, Los) & Kaliber-Erkennung
       format.js       Datums-/Zahlenformat, Escaping, Dateinamen
       canvas.js       Zeichnen der 1920×1080-Grafik (Einstieg)
       canvas/         shapes (Hintergrund, Rundrechteck), icons (Waffen/Zielscheiben), header (Kopf + Kennzahlen),
                       grid (Treffer-Raster), report (Bewerbsbericht), activity (Arten ohne Schussdaten)
       db.js           IndexedDB
-    ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Backup
+    ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Nachweis (proof),
+                      Einstellungen (backup), Papierkorb (trash), Cloud-Einrichtung (cloud) und -Abgleich (cloudSync)
       master.js       Stammdaten-Ansicht (Einstieg)
-      master/         common (Listenzeile, Speichern), weapons, ranges, profiles; Munition in ui/ammo.js
+      master/         common (Listenzeile, Speichern), weapons, ranges, profiles, people; Munition in ui/ammo.js
 scripts/build.mjs     baut dist/: bündelt die App in eine Datei (esbuild + Tailwind CLI + Base64-Schriften), sw.js,
                       version.json (Version, Commit, Datum, PR – auch in <meta name="app-build"> der App), public/
 scripts/icons.mjs     erzeugt die PNG-App-Icons (192, 512, maskable, Apple 180) aus public/icons/icon.svg
+scripts/serve.mjs     kleiner Webserver für dist/ (Tests mit Firebase; als Datei ist Firebase abgeschaltet)
 src/sw.template.js    Offline-Cache für die GitHub-Seite (Version = Prüfsumme der App)
 public/               unverändert veröffentlicht: index.html (Weiterleitung), manifest.webmanifest, icons/ (icon.svg = Quelle)
 tests/                Unit-Tests (Vitest, nur core/)
 e2e/                  Oberflächentests (Playwright)
+tests-firebase/       Sicherheitsregeln gegen den Firestore-Emulator
+e2e-firebase/         Oberflächentests des Cloud-Abgleichs gegen die Emulatoren
+firebase.json, firebase/  Emulator-Einstellungen und Startregeln (alles gesperrt, wie ein neues Projekt)
+docs/                 Anleitungen und Konzepte (siehe „Dokumentation“)
 ```

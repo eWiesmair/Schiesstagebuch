@@ -3,18 +3,25 @@
 Ziel: **Kein Datenverlust**, auch ohne Cloud-Konto, offline am Stand und auf mehreren Geräten.
 Das Konzept beschreibt den Ist-Zustand, die Schwachstellen und einen Umsetzungsplan in Stufen.
 
+Stand: 2026-12-10. Cloud-Abgleich: [Firebase-Einrichtung.md](Firebase-Einrichtung.md) (Anleitung) und
+[Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md) (Technik).
+
 ---
 
 ## 1. Ist-Zustand
 
 | Daten | Speicherort | Lebensdauer |
 |---|---|---|
-| Gespeicherte Trainings/Bewerbe | IndexedDB `SchiessTagebuchDB`, Store `sessions` | bis der Browser die Website-Daten löscht |
-| Eigene Waffen, Munition, letztes Backup | IndexedDB, Store `meta` | wie oben |
+| Gespeicherte Einträge (alle Arten) | IndexedDB `SchiessTagebuchDB`, Store `sessions` | bis der Browser die Website-Daten löscht |
+| Stammdaten (Waffen, Munition, Schießstände, Wertungsmodi, Schütze, Vereine), Behördenkontakte | IndexedDB, Store `meta` | wie oben |
+| Änderungsprotokoll (`syncJournal`), Papierkorb (`trash`), Einstellungen, letztes Backup | IndexedDB, Store `meta` | wie oben |
+| Cloud-Einrichtung (`cloudConfig`, `cloudKey`, `cloudSync`, `cloudAutoSync`) | IndexedDB, Store `meta` | wie oben |
 | Aktueller Entwurf (ungespeichert) | `localStorage` | wie oben |
 | Sicherung | manuell: JSON-Datei | so lange die Datei existiert |
+| Verschlüsselte Kopie (optional) | eigenes Firebase-Projekt (Cloud-Abgleich) | bis man sie dort löscht |
 
-Alle Daten liegen **nur im Browser**. Es gibt keinen Server.
+Hauptspeicher ist immer der Browser. Einen Server des App-Herausgebers gibt es nicht; der Cloud-Abgleich nutzt
+ausschließlich das **eigene** Firebase-Projekt des Nutzers.
 
 ---
 
@@ -45,8 +52,9 @@ Jede Kombination hat ihre **eigene, getrennte Datenbank**:
 **Empfehlung:** Eine **Hauptadresse** festlegen – die GitHub-Seite – und auf dem Handy über
 „Zum Home-Bildschirm“ als App installieren. Die lokale Datei nur als Notfall-/Offline-Kopie verwenden.
 
-> Geplante Hilfe in der App: Im Bereich „Einstellungen“ anzeigen, **wo** die aktuelle Datenbank liegt
-> („GitHub-Seite“ / „lokale Datei“ + Browser), damit man die Trennung erkennt.
+> In der App: **Einstellungen → Datenbanken → Lokal** zeigt, **wo** die aktuelle Datenbank liegt
+> („GitHub-Seite“ / „lokale Datei“ + Browser) und ob sie geschützt ist. Der Cloud-Abgleich hebt die Trennung
+> zwischen Geräten/Browsern auf – aber nur für GitHub-Seite und installierte App, nicht für die lokale Datei.
 
 ---
 
@@ -57,7 +65,7 @@ Jede Kombination hat ihre **eigene, getrennte Datenbank**:
    - Chrome/Android: Aufräumen bei Speicherknappheit.
    - Manuell: „Browserdaten löschen“, Aufräum-Apps.
 2. **Nur eine Kopie** – Backups entstehen nur, wenn man daran denkt.
-3. **Import überschreibt** ältere/neuere Stände ohne Rückfrage; kein Alles-oder-nichts.
+3. ~~**Import überschreibt** ältere/neuere Stände ohne Rückfrage~~ → Zusammenführen mit Vorschau in einer Transaktion, siehe Ebene 4.
 4. ~~**Löschen ist endgültig**~~ → Papierkorb (30 Tage), siehe Ebene 2.
 5. **Getrennte Datenbanken** (Abschnitt 2) werden leicht verwechselt.
 
@@ -94,12 +102,9 @@ Die Idee, beim Speichern automatisch zu exportieren, ist richtig – die beste U
 | **C) Bei jedem Speichern JSON herunterladen** | alle | ⚠️ nur als bewusst gewählte Option: füllt den Download-Ordner, auf iOS erscheint jedes Mal ein Dialog. |
 | **D) Erinnerung** | alle | ✅ zusätzlich: Hinweis, wenn das letzte Backup > 14 Tage alt ist oder ≥ 5 neue Einträge ungesichert sind. |
 
-**Einstellung „Nach dem Speichern“** (in „Einstellungen“):
-
-- `Nichts tun`
-- `Backup anbieten` *(Standard am Handy)* – Variante B
-- `Backup herunterladen` – Variante C
-- zusätzlich ankreuzbar: `Grafik (PNG) teilen/speichern`, bei Bewerben auch `Bewerbsbericht`
+**Umgesetzt:** Einstellungen → „Daten“ → „JSON-Backup & Import“ → Schalter **„Nach dem Speichern Backup & PNG anbieten“** (Standard: an,
+Meta `afterSaveOffer`): zeigt nach „Aktivität speichern“ Knöpfe zum Sichern (Handy: Teilen-Menü, PC: Download) und
+zum Erstellen des PNG. Variante C (automatischer Download) wurde nicht umgesetzt.
 
 Die Backup-Datei enthält immer **alles** (Einträge, Waffen, Munition) mit Zeitstempel im Namen,
 z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
@@ -117,9 +122,9 @@ Vereine ohne Mitglieds-/Lizenznummer) – keine Trainings, Waffen, Schützendate
 die Datei als maßgeblich: gleiche ID, sonst gleicher Name → Felder aus der Datei, eigene ID und eigene
 Mitgliedsdaten bleiben; neue Datensätze werden ergänzt, nichts wird gelöscht. Beide Import-Knöpfe erkennen die Datei.
 
-**Echte Synchronisierung** (automatisch, ohne Datei) bräuchte einen Cloud-Dienst mit Anmeldung
-(z. B. Google Drive App-Ordner, WebDAV/Nextcloud oder einen eigenen Server). Das ist deutlich mehr
-Aufwand und hebt „alles bleibt lokal“ auf – sinnvoll erst, wenn Ebene 1–4 nicht reichen.
+**Echte Synchronisierung** (automatisch, ohne Datei): umgesetzt als freiwilliger **Cloud-Abgleich** über das
+eigene Firebase-Projekt jedes Nutzers, Ende-zu-Ende-verschlüsselt (Stufe 7). Die lokale Datenbank bleibt
+Hauptspeicher; JSON-Backup und Import bleiben als Notfallweg.
 
 ---
 
@@ -133,7 +138,7 @@ Aufwand und hebt „alles bleibt lokal“ auf – sinnvoll erst, wenn Ebene 1–
 | 4 | Papierkorb ✅ (auch für „Tagebuch leeren“); Schnappschuss vor Import offen | teilweise |
 | 5 | Verknüpfte Datei dauerhaft merken (Desktop) | ❌ verworfen – Direkt-Sync entfernt |
 | 6 | Installierbare App (Manifest + Offline-Cache) für die GitHub-Seite | ✅ umgesetzt |
-| 7 | Geräte-Abgleich über das **eigene** Firebase-Projekt jedes Nutzers, Ende-zu-Ende-verschlüsselt – siehe [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md) und [Firebase-Einrichtung.md](Firebase-Einrichtung.md) (Journal, Papierkorb, Verschlüsselung vorbereitet) | in Arbeit |
+| 7 | Geräte-Abgleich über das **eigene** Firebase-Projekt jedes Nutzers, Ende-zu-Ende-verschlüsselt – siehe [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md) und [Firebase-Einrichtung.md](Firebase-Einrichtung.md): Einrichtung, „Jetzt abgleichen“, automatischer Abgleich ✅; offen: Status-Symbol, Gerät per Link/QR, Sync-Passwort ändern, Cloud-Daten löschen | weitgehend umgesetzt |
 
 ---
 
@@ -158,5 +163,8 @@ erscheint jedes Mal ein leeres Tagebuch). Test: Eintrag speichern, Browser kompl
 öffnen – ist der Eintrag noch da, passt es. Alternativ auch hier die GitHub-Seite über Chrome-Menü →
 „App installieren“ nutzen.
 
-**Abgleich zwischen den Geräten:** Nach dem Speichern „Backup sichern“ → z. B. in Google Drive/iCloud Drive
-ablegen → am anderen Gerät „JSON importieren“. Der Import führt zusammen, nichts geht verloren.
+**Abgleich zwischen den Geräten:**
+- Automatisch: **Cloud-Abgleich** mit eigenem Firebase-Projekt (nur GitHub-Seite/installierte App) –
+  [Anleitung](Firebase-Einrichtung.md).
+- Ohne Cloud: Nach dem Speichern „Backup sichern“ → z. B. in Google Drive/iCloud Drive ablegen → am anderen Gerät
+  „JSON importieren“. Der Import führt zusammen, nichts geht verloren.

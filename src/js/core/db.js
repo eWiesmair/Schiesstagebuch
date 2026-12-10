@@ -1,6 +1,6 @@
 // IndexedDB-Zugriff (Trainings und Meta-Daten wie eigene Waffen/Munition).
 // Jede Änderung an Einträgen oder synchronisierten Stammdaten aktualisiert danach das
-// Änderungsprotokoll (Journal, siehe journal.js) – Vorbereitung für den Server-Sync.
+// Änderungsprotokoll (Journal, siehe journal.js) – Grundlage für den Cloud-Abgleich.
 import { DB_NAME, DB_VERSION, STORE_META, STORE_SESSIONS } from './constants.js';
 import { planRemoteApply } from './cloudSync.js';
 import { collectSyncRecords, createJournal, JOURNAL_META_KEY, markSynced, reconcileJournal, sanitizeJournal, SYNC_META_KEYS } from './journal.js';

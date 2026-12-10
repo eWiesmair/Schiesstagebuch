@@ -1,7 +1,11 @@
-# Konzept: Geräte-Abgleich über das eigene Firebase-Projekt (Offline-first, verschlüsselt)
+# Firebase-Sync: Konzept und technische Dokumentation
 
-Stand: 2026-12-09 – Einrichtung, manueller („Jetzt abgleichen“) und automatischer Abgleich umgesetzt (Abschnitt 11).
-Ersetzt [SQL-Sync-Konzept.md](SQL-Sync-Konzept.md) als Hauptweg. Einrichtung für Nutzer: [Firebase-Einrichtung.md](Firebase-Einrichtung.md).
+Stand: 2026-12-10. Einrichtung, manueller („Jetzt abgleichen“) und automatischer Abgleich sind umgesetzt und per
+Unit-, Regel- und Emulator-Oberflächentests abgedeckt. Offene Punkte: Abschnitt 15.
+
+- **Anleitung für Nutzer** (Einrichtung, Bedienung, Fehlermeldungen): [Firebase-Einrichtung.md](Firebase-Einrichtung.md)
+- Dieses Dokument: Entscheidungen, Architektur, Datenmodell, Ablauf des Abgleichs, Regeln, Tests – für die Entwicklung.
+- Ersetzt [SQL-Sync-Konzept.md](SQL-Sync-Konzept.md) als Hauptweg (dort nur noch Stufe 1 „Journal, Papierkorb“ gültig).
 
 ## 1. Entscheidungen (Nutzer, 2026-12-09)
 
@@ -10,12 +14,13 @@ Ersetzt [SQL-Sync-Konzept.md](SQL-Sync-Konzept.md) als Hauptweg. Einrichtung fü
 | Wer betreibt die Cloud? | **Jeder Nutzer sein eigenes Firebase-Projekt** | Der App-Herausgeber will nichts betreiben, pflegen oder verantworten |
 | Gemeinsames Projekt für alle? | **Nein** (aktuell nicht vorgesehen) | Betreiberrolle, Datenschutz-Verantwortung, geteilte Kontingente |
 | Verschlüsselung | **Immer an (Pflicht)** | Sehr private Daten (Waffen, Waffendokument-Nr., Adressen, Behördenkontakte) |
-| Ohne Cloud nutzbar | **Ja**, wie heute | Abgleich ist freiwillig |
+| Ohne Cloud nutzbar | **Ja**, wie zuvor | Abgleich ist freiwillig |
+| Konflikte | **Neuester Stand gewinnt** je Datensatz | wie beim JSON-Import; Konflikte bei einer Person mit wenigen Geräten selten |
 
 ## 2. Ziel
 
 - Abgleich Handy ↔ PC und Sicherung außerhalb des Browsers – **ohne eigenen Server**, ohne Kosten.
-- Erfassen geht **immer**: IndexedDB bleibt Hauptspeicher, Firebase ist nur Abgleich-Ziel.
+- Erfassen geht **immer**: IndexedDB bleibt Hauptspeicher, Firebase ist nur Abgleich-Ziel (Offline-first).
 - Inhalte verlassen das Gerät nur **verschlüsselt**; Google sieht nur unlesbare Daten und technische Zeitstempel.
 - App bleibt einfach weiterzugeben: Wer den Abgleich will, richtet einmalig sein eigenes Projekt ein (ca. 15–20 min).
 
@@ -24,171 +29,336 @@ Ersetzt [SQL-Sync-Konzept.md](SQL-Sync-Konzept.md) als Hauptweg. Einrichtung fü
 ```
 Handy / PC (App im Browser)                                Eigenes Firebase-Projekt des Nutzers (Google-Konto)
 ┌───────────────────────────────────────┐                 ┌──────────────────────────────────────────────┐
-│ Schießtagebuch (wie heute)            │                 │ Firebase Authentication                      │
+│ Schießtagebuch                        │                 │ Firebase Authentication                      │
 │  IndexedDB: Einträge, Stammdaten,     │  HTTPS, direkt  │   E-Mail + Passwort (ein Benutzer: man selbst)│
-│  Journal, Papierkorb                  │ ◄─────────────► │ Firestore (Region Frankfurt)                  │
-│  Firebase-Bibliothek (eingebaut)      │  (kein Server   │   users/{uid}/meta/keyring                    │
+│  Journal, Papierkorb, Cloud-Meta      │ ◄─────────────► │ Firestore (z. B. Region Frankfurt)            │
+│  Firebase-SDK (eingebettet)           │  (kein Server   │   users/{uid}/meta/keyring                    │
 │  Verschlüsselung (Web Crypto)         │   dazwischen)   │   users/{uid}/records/{kind:id}  (verschl.)   │
 │  Konfiguration des eigenen Projekts   │                 │   Sicherheitsregeln: nur diese uid            │
 └───────────────────────────────────────┘                 └──────────────────────────────────────────────┘
 ```
 
-- **Keine Zwischenschnittstelle:** Die Firebase-Bibliothek (npm `firebase`: `app`, `auth`, `firestore/lite`) wird beim
-  Bauen in `Schiesstagebuch.html` eingebettet und spricht direkt mit Google.
-- **Keine fest eingebaute Konfiguration:** Jeder Nutzer fügt das Konfigurations-Schnipsel **seines** Projekts ein
-  (`core/firebaseConfig.js` liest es). Die Werte sind laut Google kein Geheimnis; geschützt wird über Anmeldung
-  und Sicherheitsregeln. Gespeichert wird die Konfiguration nur auf dem Gerät (IndexedDB-Meta `cloudConfig`).
-- **Firestore Lite:** klein, ohne eigenen Offline-Speicher – den haben wir (IndexedDB + Journal).
-- **Nur über die GitHub-Seite / installierte App.** In der lokalen HTML-Datei (`file://`) ist der Abgleich
-  ausgeblendet (Hinweis), weil Browser dort Netzwerk- und Krypto-Funktionen einschränken.
+- **Keine Zwischenschnittstelle:** npm `firebase` (`app`, `auth`, `firestore/lite`) wird beim Bauen in
+  `Schiesstagebuch.html` eingebettet und spricht direkt mit Google.
+- **Keine fest eingebaute Konfiguration:** Jeder Nutzer fügt das Konfigurations-Schnipsel **seines** Projekts ein.
+  Die Werte sind laut Google kein Geheimnis; geschützt wird über Anmeldung und Sicherheitsregeln. Gespeichert nur
+  auf dem Gerät (Meta `cloudConfig`).
+- **Firestore Lite:** klein, ohne eigenen Offline-Speicher – den haben wir (IndexedDB + Journal). Kein Live-Abgleich.
+- **Nur über die GitHub-Seite / installierte App.** Als lokale HTML-Datei (`file://`) ist der Abschnitt
+  ausgeblendet (Schritt `unavailable`), weil Browser dort Netzwerk- und Krypto-Funktionen einschränken.
+
+### Module
+
+| Datei | Rolle | DOM/Netz |
+|---|---|---|
+| `src/js/cloud/firebase.js` | **einziges** Modul mit Firebase-SDK: verbinden, anmelden, Schlüsselbund, `listRecords`, `putRecord`, `probeRules`; `demo-…`-Projekte → Emulatoren | Netz |
+| `src/js/core/firebaseConfig.js` | Schnipsel lesen (JSON oder JS), Felder prüfen, Geräte-Code `stb1.…` kodieren/lesen | rein |
+| `src/js/core/cloudSetup.js` | Einrichtungsschritt (`getCloudStep`), Kurzinfos, Fehlertexte (`describeCloudError`), Meta-Schlüssel | rein |
+| `src/js/core/cloudRules.js` | Vorlage der Sicherheitsregeln (`RULES_TEMPLATE`, `buildRules(uid)`), Feldlisten, `MAX_ENC_LENGTH` | rein |
+| `src/js/core/crypto.js` | Schlüsselbund, Ver-/Entschlüsseln, Passwort ändern (Web Crypto) | rein |
+| `src/js/core/journal.js` | Änderungsprotokoll: Fingerabdrücke, Grabsteine, Abgleich-Status (`y`) | rein |
+| `src/js/core/cloudSync.js` | Vergleich (`compareSyncState`), Einspielen (`planRemoteApply`), Hochlade-Plan, Entscheidung Auto-Abgleich | rein |
+| `src/js/core/db.js` | IndexedDB; Journal nach jeder Änderung; `dbReadSyncState`, `dbApplyRemoteChanges`, `dbMarkSynced`, `onJournalChange` | IndexedDB |
+| `src/js/ui/cloud.js` | Abschnitt „Cloud-Abgleich (Firebase)“: Einrichtung, Abmelden, Projekt entfernen | DOM |
+| `src/js/ui/cloudSync.js` | „Jetzt abgleichen“, automatischer Abgleich, Anzeige „Datenbanken“ (Lokal/Cloud) | DOM |
+| `src/views/backup.html` | Oberfläche (Abschnitte `#backupCloud`, `#backupDb…`) | – |
+
+Reine Module (`core/`) sind per Vitest getestet; Netz/Oberfläche per Emulator (Abschnitt 14).
 
 ## 4. Anmeldung
 
-- Im eigenen Projekt genügt **E-Mail + Passwort** (ein Benutzer, in der Firebase-Konsole angelegt):
-  kein Google-OAuth-Zustimmungsbildschirm, keine Prüfung durch Google, keine Popups/Weiterleitungen
-  (die in installierten iPhone-Apps unzuverlässig sind).
-- Firebase hält die Anmeldung selbst aktuell (kein regelmäßiges Neu-Anmelden).
+- **E-Mail + Passwort** (ein Benutzer, in der Firebase-Konsole angelegt): kein OAuth-Zustimmungsbildschirm, keine
+  Prüfung durch Google, keine Popups/Weiterleitungen (in installierten iPhone-Apps unzuverlässig).
+- Anmeldung bleibt erhalten (`initializeAuth` mit `indexedDBLocalPersistence`, Ersatz `browserLocalPersistence`);
+  Firebase erneuert das Token selbst. Beim Start wartet `connectCloud` auf `auth.authStateReady()`.
 - Zwei Passwörter, klar getrennt benannt:
-  - **Anmelde-Passwort** (Firebase-Benutzer) – lässt sich in der Firebase-Konsole zurücksetzen.
+  - **Anmelde-Passwort** (Firebase-Benutzer) – in der Firebase-Konsole zurücksetzbar.
   - **Sync-Passwort** (Verschlüsselung) – kennt nur der Nutzer; **nicht** wiederherstellbar.
-- **Abmelden** trennt nur dieses Gerät; lokale Daten bleiben.
+- **Abmelden** (`signOutCloud`): Firebase-Abmeldung + entsperrten Schlüssel (`cloudKey`) löschen; Konfiguration
+  und alle Daten bleiben. **Projekt entfernen** (`removeProject`): zusätzlich Verbindung trennen und `cloudConfig`
+  löschen. In beiden Fällen bleiben Journal (`y`-Marken) und `cloudSync` erhalten.
 
-## 5. Verschlüsselung (Pflicht) – `core/crypto.js` ✅
+## 5. Verschlüsselung (Pflicht) – `core/crypto.js`
 
 - Zufälliger **Datenschlüssel** (AES-GCM 256) verschlüsselt jeden Datensatz.
-- Aus dem Sync-Passwort wird mit **PBKDF2-SHA-256 (600.000 Iterationen)** ein Schlüssel abgeleitet, der den
-  Datenschlüssel verpackt. Nur dieser **Schlüsselbund** `{ v, alg, iterations, salt, iv, wrapped }` liegt in der Cloud
-  (`users/{uid}/meta/keyring`).
-- Je Datensatz: zufälliger IV; Chiffrat an seinen Platz gebunden (`kind:id` als Zusatzdaten) → in ein anderes
-  Dokument kopiert nicht entschlüsselbar.
-- Je Gerät einmal das Sync-Passwort eingeben; danach bleibt der Datenschlüssel als **nicht exportierbarer**
-  Schlüssel in IndexedDB.
-- **Sync-Passwort ändern:** Datenschlüssel neu verpacken (Datensätze bleiben).
-- **Sync-Passwort vergessen:** Cloud-Kopie unlesbar (gewollt). Lokale Daten bleiben; „Cloud-Daten löschen und
-  neu hochladen“ startet frisch mit neuem Passwort.
-- Mindestlänge Sync-Passwort: 10 Zeichen.
-- Unverschlüsselt bleiben nur technische Felder (Art, zufällige ID, Zeiten, Schema-Version, Geräte-ID).
+- Aus dem Sync-Passwort (NFC-normalisiert) wird mit **PBKDF2-SHA-256, 600.000 Iterationen** und 16 Byte Salz ein
+  Schlüssel abgeleitet, der den Datenschlüssel verpackt (AES-GCM, 12 Byte IV). Nur dieser **Schlüsselbund**
+  `{ v: 1, alg: 'PBKDF2-SHA256/AES-GCM-256', iterations, salt, iv, wrapped }` liegt in der Cloud
+  (`users/{uid}/meta/keyring`, plus `updatedAt`). Angenommen werden 100.000–10.000.000 Iterationen.
+- Je Datensatz: `enc = Base64(IV 12 Byte + AES-GCM-Chiffrat von JSON.stringify(record))`, Zusatzdaten (AAD)
+  `kind:id` → in ein anderes Dokument kopiert nicht entschlüsselbar.
+- Je Gerät einmal das Sync-Passwort eingeben; danach liegt der Datenschlüssel als **nicht exportierbarer**
+  `CryptoKey` in IndexedDB (Meta `cloudKey`).
+- Erstes Gerät: `createKeyringIfMissing` legt den Schlüsselbund in einer **Firestore-Transaktion** an. Hat ein
+  anderes Gerät inzwischen einen angelegt, wird das eingegebene Passwort gegen diesen geprüft (gleiches Passwort →
+  übernehmen, sonst Meldung „bitte dieses eingeben“).
+- Mindestlänge Sync-Passwort: 10 Zeichen (`validatePassphrase`, nach `trim`).
+- `changePassphrase` (gleicher Datenschlüssel, neu verpackt) ist vorhanden und getestet, aber **noch ohne Oberfläche**.
+- Unverschlüsselt bleiben nur technische Felder: Art, zufällige ID, Zeiten, Schema-Version, Geräte-ID.
 
-## 6. Datenmodell (Firestore)
+## 6. Datenmodell
+
+### Firestore
 
 ```
 users/{uid}/meta/keyring          Schlüsselbund (Abschnitt 5)
 users/{uid}/records/{kind:id}     {
-  kind, id,                        // session | weapon | ammo | range | profile | club | authority | shooter
+  kind, id,                        // Art und ID des Datensatzes (Tabelle unten)
   updatedAt,                       // Timestamp: Änderungszeit aus dem Journal – entscheidet Konflikte
   deletedAt,                       // Timestamp oder null (Grabstein)
-  serverTime,                      // serverTimestamp(): Lesezeiger „was ist neu?“
-  schemaVersion,                   // Format der App, die geschrieben hat
-  deviceId,                        // Gerät aus dem Journal
-  enc                              // Base64: IV + AES-GCM-Chiffrat des Datensatzes ('' bei Grabstein)
+  serverTime,                      // serverTimestamp() – für späteren Lesezeiger, derzeit nicht ausgewertet
+  schemaVersion,                   // Datenformat der schreibenden App (SESSION_SCHEMA_VERSION, derzeit 4)
+  deviceId,                        // Geräte-ID aus dem Journal
+  enc                              // Base64: IV + Chiffrat ('' bei Grabstein)
 }
 ```
 
 Ein Dokument **je Datensatz** (nicht die ganze Datenbank in einem Dokument: 1-MiB-Grenze, Konflikte).
+Gelöschte Datensätze bleiben als Grabstein (`deletedAt`, `enc: ''`) dauerhaft stehen.
 
-## 7. Abgleich
+### Abgeglichene Datensatz-Arten
 
-**Auslöser** (nur angemeldet, entsperrt und online): Start · 2 s nach Speichern/Löschen/Stammdaten-Änderung ·
-Netz wieder da · App wieder im Vordergrund · alle 5 min, solange offen. Fehler → stilles Wiederholen mit
-wachsendem Abstand; Anzeige im Status. (Umgesetzt ✅: Start, Speichern → nur Hochladen, Netz wieder da, Vordergrund
-höchstens alle 2 min; offen: Timer „alle 5 min“, Wiederholen mit wachsendem Abstand, Status-Symbol.)
+| `kind` | lokale Quelle (IndexedDB) | Anzeige |
+|---|---|---|
+| `session` | Store `sessions` | Einträge |
+| `weapon` | Meta `customWeapons` | Waffen |
+| `ammo` | Meta `customAmmo` | Munition |
+| `range` | Meta `customRanges` | Schießstände |
+| `profile` | Meta `scoringProfiles` | Wertungsmodi |
+| `club` | Meta `clubs` | Vereine |
+| `authority` | Meta `authorityLog` | Behördenkontakte |
+| `shooter` | Meta `shooterProfile`, feste ID `me` (nur wenn ein Feld außer Land ausgefüllt ist) | Schützendaten |
 
-**Eine Runde:**
-1. **Hochladen:** `listPendingChanges(journal)` ✅ → je Datensatz verschlüsseln und einzeln schreiben. Die Regeln
-   lassen nur **neuere** Stände zu; abgelehnte werden in Schritt 2 durch den Cloud-Stand ersetzt.
-   Erfolgreiche → `markSynced` ✅ (während des Hochladens erneut Geändertes bleibt ausstehend).
-2. **Herunterladen:** Dokumente mit `serverTime ≥` Lesezeiger (kleine Überlappung, Doppelte werden erkannt) →
-   entschlüsseln → einspielen, wenn neuer als der lokale Stand („neuester gewinnt“, wie beim JSON-Import).
-3. Daten **und** Journal (`applyRemoteEntry` ✅ – gilt sofort als abgeglichen, **kein Echo**) in **einer**
-   IndexedDB-Transaktion schreiben; Lesezeiger merken.
+**Nicht abgeglichen** (gerätebezogen): Entwurf (`localStorage`), `afterSaveOffer`, `mantisEnabled`, `lastBackupAt`,
+`recordOptions` (Nachweis-Optionen), Papierkorb-Inhalt (Löschungen von anderswo landen aber im Papierkorb), alle
+Cloud-Meta-Schlüssel.
 
-**Regeln beim Einspielen:**
-- Am anderen Gerät **gelöschter Eintrag** → hier in den **Papierkorb** (30 Tage), nicht endgültig.
-  Wiederherstellen setzt „jetzt“ → gewinnt beim nächsten Abgleich gegen die Löschung.
-- Stammdaten: Datensatz per ID ersetzen/ergänzen. **Gleicher Name, andere ID** (offline auf zwei Geräten
-  angelegt) → zusammenführen: ältere ID auf die neuere umbiegen und Einträge neu verknüpfen – sonst würde die
-  Bereinigung (`sanitize…List`) einen Datensatz stillschweigend verwerfen und als Löschung weitergeben.
-- Ältere App-Version überschreibt keinen neueren Datenstand (Regel: `schemaVersion` nicht kleiner); die App
-  meldet „App aktualisieren“.
-- Änderungszeiten mehr als 5 min in der Zukunft lehnt die Regel ab (falsch gestellte Geräte-Uhr).
+### Lokale Meta-Schlüssel des Abgleichs
 
-**Erstes Verbinden eines Geräts:**
-- Cloud leer → Schlüsselbund anlegen, alles hochladen. Gerät leer → alles herunterladen.
-- Beide mit Daten → Vorschau wie beim Import („12 hoch · 30 herunter · 2 auf beiden geändert“); vorher wird
-  ein JSON-Backup angeboten.
-- Anderes Projekt/Konto als zuletzt auf diesem Gerät → ausdrückliche Rückfrage (sonst Vermischung).
+| Schlüssel | Inhalt |
+|---|---|
+| `syncJournal` | Änderungsprotokoll (Abschnitt 7) |
+| `trash` | Papierkorb (30 Tage) |
+| `cloudConfig` | geprüfte Konfiguration `{ apiKey, authDomain, projectId, appId, storageBucket?, messagingSenderId? }` |
+| `cloudKey` | `{ projectId, uid, email, key (CryptoKey, nicht exportierbar), rulesOkAt }` |
+| `cloudSync` | letzter voller Abgleich `{ projectId, uid, at, uploaded, downloaded }` |
+| `cloudAutoSync` | `false` = automatischer Abgleich auf diesem Gerät aus (Standard: an) |
 
-## 8. Sicherheitsregeln ✅
+Die Firebase-Anmeldung selbst speichert das SDK in seiner eigenen IndexedDB (`firebaseLocalStorageDb`).
 
-Die App zeigt die Regeln nach der ersten Anmeldung **mit der eigenen Benutzer-ID** an („Regeln kopieren“) und
-prüft, ob sie wirken (`probeRules`: eigener Schlüsselbund lesbar, fremder Bereich gesperrt, ungültiger Datensatz
-abgelehnt → sonst „fehlen“ bzw. „zu offen“). Die feste Benutzer-ID sperrt das Projekt für alle anderen – auch falls
-jemand die (nicht geheime) Konfiguration kennt und sich selbst ein Konto anlegen könnte.
+## 7. Änderungsprotokoll (Journal) – `core/journal.js`
 
-- Quelle: `src/js/core/cloudRules.js` (`RULES_TEMPLATE`, `buildRules(uid)`), Kennung `schiesstagebuch-regeln v1`.
-- `users/{uid}/meta/keyring`: nur Besitzer; Felder genau `v, alg, iterations, salt, iv, wrapped, updatedAt`.
+```
+syncJournal = { version: 1, deviceId, seq, entries: { "kind:id": { u, h, r, d?, y? } } }
+  u = Änderungszeit (ISO) · h = Fingerabdruck (cyrb53 über stabil sortiertes JSON) · r = Änderungsnummer
+  d = Löschzeit (Grabstein) · y = zuletzt mit der Cloud abgeglichene Änderungsnummer
+```
+
+- `core/db.js` ruft nach **jeder** Schreiboperation auf Einträge oder abgeglichene Stammdaten `dbUpdateJournal`
+  auf (auch beim Start → erfasst Änderungen älterer Versionen). Aufrufe laufen nacheinander (`journalQueue`).
+- `reconcileJournal`: Inhalt neu/geändert → neue Nummer `r`; `u` = eigenes `updatedAt` des Datensatzes, wenn neuer
+  als der bisherige Stand und nicht in der Zukunft, sonst „jetzt“. Fehlender Datensatz → Grabstein (`d = u = jetzt`).
+  `y` bleibt bei neuen Änderungen erhalten (der Datensatz war schon in der Cloud – wichtig für Löschungen).
+- Nach jeder Änderung meldet `notifyJournalChange` das neue Journal an Beobachter (`onJournalChange`) → Auto-Abgleich.
+
+| Zustand eines Eintrags | Bedeutung |
+|---|---|
+| `y === r` | abgeglichen |
+| `y` fehlt, kein `d` | neu, noch nie hochgeladen → ausstehend |
+| `y` vorhanden, `y ≠ r` | seit dem letzten Abgleich geändert/gelöscht → ausstehend |
+| `d` gesetzt, `y` fehlt | lokal angelegt und gelöscht, nie in der Cloud → nichts hochzuladen (nur markieren) |
+
+- `markSynced(journal, [{kind, id, rev}])` setzt `y = rev` nur, wenn `r` noch gleich ist (während des Hochladens
+  erneut Geändertes bleibt ausstehend).
+- `applyRemoteEntry` trägt Cloud-Stände mit `y = r` ein → gelten sofort als abgeglichen (**kein Echo**).
+- „Ausstehend“ in der Anzeige: `summarizeLocalJournal` (zählt `y ≠ r`, außer nie abgeglichene Löschungen).
+
+## 8. Ablauf des Abgleichs – `ui/cloudSync.js` + `core/cloudSync.js`
+
+### 8.1 Einrichtungsschritte (`getCloudStep`)
+
+`unavailable` (file://) → `config` (keine Konfiguration) → `login` (nicht angemeldet) → `rules` (Regelprüfung ≠ ok)
+→ `create` (kein Schlüsselbund) bzw. `unlock` (Schlüsselbund vorhanden) → `ready` (Datenschlüssel für dieses
+Projekt + Benutzer vorhanden). Abgleichen geht nur in `ready`.
+
+Beim Start (`initCloud`) wird im Hintergrund verbunden (blockiert den App-Start nicht). Passt ein gespeicherter
+`cloudKey` nicht zu Benutzer/Projekt der Anmeldung, wird er verworfen (Schutz bei Kontowechsel).
+
+### 8.2 Voller Abgleich (`executeSync`)
+
+1. **Lesen:** `dbReadSyncState()` (Journal vorher mit dem Datenbestand abgleichen, dann Einträge, Stammdaten,
+   Journal, Papierkorb in einem Lesevorgang) und `listRecords(uid)` (**alle** Cloud-Dokumente).
+2. **Vergleichen:** `compareSyncState(journal, remote)` – je `kind:id` nach Zeit (nicht nach Inhalt):
+
+   | Lokal (Journal) | Cloud | Ergebnis |
+   |---|---|---|
+   | vorhanden | fehlt | hochladen |
+   | Grabstein | fehlt | nur als abgeglichen markieren |
+   | fehlt | vorhanden oder Grabstein | herunterladen |
+   | Grabstein | Grabstein | nur markieren |
+   | `u` neuer als `updatedAt` | – | hochladen (auch Löschung) |
+   | `updatedAt` neuer als `u` | – | herunterladen (auch Löschung) |
+   | gleiche Zeit | – | gleicher Stand, nur markieren |
+   | Cloud-`schemaVersion` > eigene | – | übersprungen, Zähler `newerApp` („App aktualisieren“) |
+
+3. **Herunterladen** (`downloadAll`): Cloud-Stände entschlüsseln (AAD `kind:id`). Ist kein einziger lesbar →
+   Fehler `decrypt-failed` (falscher Schlüssel). Einzelne unlesbare zählen als „fehlgeschlagen“.
+4. **Einspielen** (`dbApplyRemoteChanges` → `planRemoteApply`): in **einer** IndexedDB-Transaktion, Plan wird
+   erst darin mit dem dann aktuellen Stand berechnet. Regeln: Abschnitt 9. Danach Store/Ansichten neu laden.
+5. **Hochladen** (`uploadAll`): je Datensatz verschlüsseln und mit `putRecord` schreiben, 8 parallel.
+   `enc` ≥ 700.000 Zeichen → nicht hochgeladen („fehlgeschlagen“). Fehler `unavailable`, `deadline-exceeded`,
+   `resource-exhausted`, `unauthenticated` brechen die Runde ab; andere (z. B. `permission-denied`, weil die Cloud
+   inzwischen neuer ist) zählen als fehlgeschlagen. Erfolgreiche + „nur markieren“ → `dbMarkSynced` (auch bei Abbruch).
+6. **Abschluss:** Meta `cloudSync` schreiben, Ergebnistext (`describeSyncResult`, z. B. „3 hochgeladen ·
+   1 heruntergeladen · 1 in den Papierkorb“), Hinweis. Manuell: danach erneuter Vergleich für „Datenbanken → Cloud“.
+
+### 8.3 Nur hochladen nach dem Speichern (`pushPending`)
+
+`planPendingUpload(journal)`: alle Einträge mit `y ≠ r`, älteste zuerst; nie abgeglichene Löschungen nur markieren.
+Liest die Cloud **nicht** (spart Lesevorgänge). Lehnen die Regeln einen Datensatz ab (Cloud neuer) → sofort ein
+voller Abgleich.
+
+### 8.4 Automatischer Abgleich (`requestAutoSync` → `decideAutoSync`)
+
+Voraussetzungen: Häkchen „Automatisch abgleichen“ an (Meta `cloudAutoSync`), Schritt `ready`, `navigator.onLine`.
+
+| Anlass | Auslöser | Modus |
+|---|---|---|
+| `start` | App-Start, nachdem die Verbindung steht | voll |
+| `setup` | nach „Festlegen“/„Entsperren“ des Sync-Passworts | voll |
+| `enable` | Häkchen wieder eingeschaltet | voll |
+| `online` | Browser-Ereignis `online` | voll |
+| `visible` | App wieder sichtbar (`visibilitychange`), höchstens alle 2 min | voll |
+| `change` | Journal geändert, Änderungen ausstehend | nur hochladen, 2 s gebündelt; erst nach dem ersten vollen Abgleich mit diesem Projekt/Benutzer |
+
+- Läuft gerade ein Abgleich, wird der neue vorgemerkt (voll schlägt „nur hochladen“) und danach ausgeführt.
+- Automatisch läuft „leise“: Hinweis nur, wenn Cloud-Stände übernommen wurden; kein zweites Lesen der Cloud.
+- Kein Timer, kein Hintergrund-Sync des Browsers: Abgleich nur, solange die App offen ist.
+
+### 8.5 Erstes Verbinden eines Geräts
+
+„Erstes Mal“ = kein `cloudSync` für dieses Projekt + diesen Benutzer.
+
+- Nur eine Seite hat Daten → ohne Rückfrage hoch- bzw. herunterladen.
+- Beide Seiten haben etwas zu übertragen → **„Jetzt abgleichen“** zeigt eine Rückfrage mit Vorschau
+  („3 hochladen · 30 herunterladen“, Tipp: vorher JSON-Backup); der **automatische** Abgleich führt nichts aus und
+  zeigt nur den Hinweis, „Jetzt abgleichen“ zu bestätigen.
+
+## 9. Regeln beim Einspielen (`planRemoteApply`)
+
+- Nur wenn der Cloud-Stand **neuer** ist als der Journal-Eintrag (inzwischen lokal geändert → bleibt lokal).
+- **Eintrag in der Cloud gelöscht** → hier in den **Papierkorb** (30 Tage), nicht endgültig. Wiederherstellen setzt
+  `updatedAt = jetzt` → gewinnt beim nächsten Abgleich gegen die Löschung.
+- **Stammdaten gelöscht** → aus der Liste entfernt (kein Papierkorb für Stammdaten).
+- **Stammdaten mit gleichem Namen, aber anderer ID** (offline auf zwei Geräten angelegt) → **nicht** übernommen,
+  Meldung „gleicher Name, andere ID – bitte einen umbenennen“. Grund: die Bereinigung (`sanitize…List`) würde sonst
+  einen davon stillschweigend verwerfen und als Löschung weitergeben.
+- Schützendaten → ersetzt bzw. geleert. Unbekannte Art (neuere App) → übersprungen.
+- Journal-Eintrag per `applyRemoteEntry` (abgeglichen, kein Echo).
+
+## 10. Sicherheitsregeln – `core/cloudRules.js`
+
+Die App zeigt die Regeln nach der Anmeldung **mit der eigenen Benutzer-ID** an („Regeln kopieren“). Die feste
+Benutzer-ID sperrt das Projekt für alle anderen – auch falls jemand die (nicht geheime) Konfiguration kennt und
+sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-regeln v1`.
+
+- `users/{uid}/meta/keyring`: nur Besitzer; Felder genau `v, alg, iterations, salt, iv, wrapped, updatedAt` mit Typen.
 - `users/{uid}/records/{kind:id}`: nur Besitzer; Felder genau `kind, id, updatedAt, deletedAt, serverTime,
-  schemaVersion, deviceId, enc`; Dokument-ID = `kind:id`, `serverTime == request.time`, `updatedAt` ≤ jetzt + 5 min,
-  `enc` < 700.000 Zeichen; Änderung nur mit neuerem `updatedAt` und nicht kleinerer `schemaVersion`.
-- Tests: `tests-firebase/rules.test.js` gegen den Firestore-Emulator (`npm run test:firebase`, auch in der CI).
+  schemaVersion, deviceId, enc`; Dokument-ID = `kind + ':' + id`; `serverTime == request.time`;
+  `updatedAt` ≤ jetzt + 5 min (falsch gestellte Geräte-Uhr); `enc` < 700.000 Zeichen.
+- **Ändern** nur mit **neuerem** `updatedAt` und **nicht kleinerer** `schemaVersion` → serverseitig „neuester gewinnt“
+  und Schutz vor älteren App-Versionen. Löschen von Dokumenten erlaubt dem Besitzer (die App löscht nie, sie schreibt
+  Grabsteine).
+- **Regelprüfung** (`probeRules`): 1. eigener Schlüsselbund lesbar (sonst `missing`), 2. fremder Bereich
+  (`users/stb-regelpruefung`) gesperrt und 3. absichtlich ungültiger Datensatz abgelehnt (sonst `too-open`).
+  Weitere Ergebnisse: `offline`, `no-database` (keine Firestore-Datenbank), `error`.
+- Regeln ändern: Vorlage anpassen, `RULES_VERSION_TAG` hochzählen, Regeltests erweitern; Nutzer müssen die neuen
+  Regeln selbst veröffentlichen (es gibt keine automatische Verteilung).
 
-## 9. Oberfläche
+## 11. Oberfläche (Einstellungen)
 
-- **Einstellungen → Abschnitt „Cloud-Abgleich (Firebase)“** (`ui/cloud.js`; Schritte 1–4 ✅), geführt in Schritten:
-  1. Konfiguration einfügen (Schnipsel aus der Konsole oder Geräte-Code vom ersten Gerät) – sofortige Prüfung.
-  2. Anmelden (E-Mail + Anmelde-Passwort).
-  3. Regeln: anzeigen + kopieren + „Prüfen“ (bis sie wirken).
-  4. Sync-Passwort festlegen (erstes Gerät) bzw. eingeben (weitere Geräte); Warnung „nicht wiederherstellbar“.
-  5. Erstabgleich mit Vorschau (✅ als Rückfrage, wenn hier und in der Cloud Daten liegen).
-- **„Jetzt abgleichen“ ✅** (`ui/cloudSync.js`, Logik `core/cloudSync.js`): alle Cloud-Dokumente lesen →
-  `compareSyncState` (Journal vs. Cloud, neuerer Stand gewinnt) → Cloud-Stände entschlüsseln und mit
-  `planRemoteApply` in **einer** IndexedDB-Transaktion einspielen (`dbApplyRemoteChanges`) → lokale Änderungen
-  verschlüsselt hochladen (`putRecord`) → `dbMarkSynced`. Stammdaten mit gleichem Namen, aber anderer ID werden
-  vorerst **nicht** übernommen (Meldung „bitte einen umbenennen“) statt zusammengeführt.
-- **Automatischer Abgleich ✅** (Checkbox „Automatisch abgleichen“, Meta `cloudAutoSync`, Standard an;
-  Entscheidung `decideAutoSync`): voller Abgleich beim Start, nach Einrichtung/Entsperren, beim Einschalten, bei
-  `online` und bei `visibilitychange` (höchstens alle 2 min). Nach dem Speichern (`onJournalChange` in `core/db.js`)
-  nach 2 s nur **Hochladen** der ausstehenden Änderungen (`planPendingUpload`, liest die Cloud nicht); lehnen die
-  Regeln ab (Cloud neuer) → voller Abgleich. Ohne Verbindung (`navigator.onLine`) passiert nichts. Erster Abgleich mit
-  Daten auf beiden Seiten → nur Hinweis, Bestätigung über „Jetzt abgleichen“. Hinweis (Toast) nur, wenn Cloud-Stände
-  übernommen wurden. Journal behält `y` bei neuen Änderungen/Löschungen (Löschungen abgeglichener Datensätze werden
-  so auch ohne Cloud-Lesen hochgeladen).
-- **Einstellungen → „Datenbanken“** ✅: Unterbereiche **Lokal** (Umfang, Speicherort, Schutz; letzter Abgleich nur
-  bei eingerichteter Cloud) und **Cloud** („Cloud-Stand prüfen“: Tabelle je Datenart lokal/Cloud/↑/↓; liest nur
-  die unverschlüsselten Zeitstempel).
-- Ausstehende Änderungen ✅: im Abschnitt „Cloud-Abgleich“ neben „Zuletzt abgeglichen“ (erst nach dem ersten Abgleich).
-- Danach (offen): **„Weiteres Gerät verbinden“** (Link/QR-Code mit der Konfiguration, `encodeConfigToken` ✅), „Sync-Passwort ändern“,
-  „Abmelden“, „Cloud-Daten löschen“.
-- **Status-Symbol** oben: ✓ abgeglichen · ↑3 ausstehend · ⏸ offline (normal) · ⚠ Handlung nötig.
-- Backup-Erinnerung: erfolgreicher Abgleich in den letzten 14 Tagen zählt als Backup.
-- JSON-Backup und Import bleiben unverändert (Notfallweg ohne Cloud). CSV-Export und Direkt-Sync (verknüpfte Datei) wurden entfernt.
+- **„Cloud-Abgleich (Firebase)“** (`#backupCloud`): Statuskasten (Projekt, Benutzer, „Abmelden“, „Projekt
+  entfernen“), je Schritt ein Formular (`#cloudStepConfig`, `…Login`, `…Rules`, `…Create`, `…Unlock`, `…Ready`).
+  In `ready`: **„Jetzt abgleichen“** (`#btnCloudSync`), Stand (`#cloudSyncInfo`: „Zuletzt abgeglichen …“,
+  „N Änderungen ausstehend“, „offline – Abgleich folgt bei Verbindung“), Ergebnis (`#cloudSyncResult`), Häkchen
+  „Automatisch abgleichen“ (`#inputCloudAutoSync`).
+- **„Datenbanken“**: **Lokal** (Anzahl Datensätze, letzter Cloud-Abgleich nur bei eingerichteter Cloud) und
+  **Cloud** („Cloud-Stand prüfen“ `#btnCloudCompare`: Tabelle je Art lokal / Cloud / ↑ Hoch / ↓ Herunter; liest nur
+  die unverschlüsselten Zeitstempel, entschlüsselt nichts).
+- Link „Anleitung“ im Abschnitt zeigt auf `docs/Firebase-Einrichtung.md` auf GitHub (Dateiname nicht ändern).
 
-## 10. Kosten, Grenzen, Datenschutz
+## 12. Fehlerbehandlung
 
-- **Kosten:** keine. Spark-Tarif ohne Zahlungsmittel; die Kontingente (u. a. 1 GiB, 20.000 Schreib- und 50.000
-  Lesevorgänge pro Tag) gelten **je Projekt = je Nutzer** und reichen um Größenordnungen. Erst-Upload ≈ ein
-  Schreibvorgang je Datensatz. Bei Erreichen einer Grenze pausiert der Abgleich bis zum nächsten Tag.
-- **Datenschutz:** Die Daten liegen im eigenen Google-Konto des Nutzers, verschlüsselt. Der App-Herausgeber
-  betreibt nichts und hat keinen Zugriff → keine Datenschutzerklärung für einen Dienst nötig.
-- **Grenzen:** nur GitHub-Seite/installierte App; einmalige Einrichtung in der Firebase-Konsole; Sync-Passwort
-  nicht wiederherstellbar; kein Live-Abgleich (Änderungen erscheinen beim nächsten Auslöser).
-- **Größe:** firebase 13.4.0 (`app` + `auth` + `firestore/lite`), beim Bauen minifiziert eingebettet
-  (`scripts/build.mjs`, nur `cloud/firebase.js`): `Schiesstagebuch.html` wächst von ≈ 836 KB auf ≈ 1,1 MB. Lädt nur beim Öffnen; offline aus dem Cache.
+- Firebase- und Krypto-Fehlercodes → verständliche Texte in `describeCloudError` (`core/cloudSetup.js`); die
+  Nutzer-Tabelle steht in [Firebase-Einrichtung.md](Firebase-Einrichtung.md#fehlermeldungen-und-lösungen).
+- Unbekannte Fehler: „Unerwarteter Fehler (code)“ + `console.error`; bekannte nur als Text.
+- Ein fehlgeschlagener Abgleich ändert nichts Lokales außer bereits erfolgreich hochgeladenen Markierungen; der
+  nächste Abgleich wiederholt den Rest (idempotent: gleiche Zeit = gleicher Stand).
+- Kein automatisches Wiederholen mit wachsendem Abstand – der nächste Auslöser (Start, online, sichtbar, Speichern)
+  versucht es erneut.
 
-## 11. Umsetzung
+## 13. Kosten, Kontingente, Datenschutz, Grenzen
+
+- **Kosten:** keine. Spark-Tarif ohne Zahlungsmittel; Kontingente (u. a. 1 GiB, 20.000 Schreib- und 50.000
+  Lesevorgänge pro Tag) gelten **je Projekt = je Nutzer**. Bei Erreichen pausiert der Abgleich bis zum nächsten Tag
+  (Meldung `resource-exhausted`).
+- **Lesevorgänge:** Jeder volle Abgleich liest **alle** Datensatz-Dokumente (1 Lesevorgang je Dokument, inkl.
+  Grabsteinen); „Jetzt abgleichen“ liest danach ein zweites Mal für den Vergleich, „Cloud-Stand prüfen“ ebenso.
+  Beispiel 1.000 Datensätze → ca. 50 volle Abgleiche pro Tag. „Nur hochladen“ liest nichts. Abhilfe geplant:
+  Lesezeiger über `serverTime` (Abschnitt 15).
+- **Schreibvorgänge:** 1 je geändertem Datensatz; Erst-Upload ≈ 1 je Datensatz.
+- **Datenschutz:** Daten liegen verschlüsselt im eigenen Google-Konto des Nutzers. Der App-Herausgeber betreibt
+  nichts und hat keinen Zugriff.
+- **Grenzen:** nur GitHub-Seite/installierte App; einmalige Einrichtung in der Firebase-Konsole; Sync-Passwort nicht
+  wiederherstellbar; kein Live-Abgleich; Datensätze ≥ 700.000 Zeichen (verschlüsselt) werden nicht hochgeladen.
+- **Größe:** firebase 13.x (`app` + `auth` + `firestore/lite`) wird beim Bauen minifiziert eingebettet
+  (`scripts/build.mjs`, `MINIFIED_MODULES`); `Schiesstagebuch.html` ≈ 1,2 MB (Stand 2026-12-10).
+
+## 14. Tests und lokale Entwicklung
+
+| Ebene | Dateien | Start |
+|---|---|---|
+| Unit (rein) | `tests/cloudSync.test.js`, `cloudSetup`, `crypto`, `firebaseConfig`, `journal`, `trash` | `npm test` |
+| Sicherheitsregeln | `tests-firebase/rules.test.js` (Firestore-Emulator, `@firebase/rules-unit-testing`) | `npm run test:firebase` |
+| Oberfläche gegen Emulatoren | `e2e-firebase/cloud.spec.js` (Playwright, Desktop-Chrome, 1 Worker) | `npm run test:firebase` |
+
+- `npm run test:firebase` = `npm run build` + `firebase emulators:exec --only auth,firestore --project
+  demo-schiesstagebuch` mit Vitest (`vitest.firebase.config.js`) und Playwright (`playwright.firebase.config.js`).
+- Voraussetzungen: **Java 21** (Emulatoren), `firebase-tools` kommt als devDependency mit; beim ersten Lauf lädt
+  es die Emulatoren nach `~/.cache/firebase/emulators`. Ports: Auth 9099, Firestore 8080 (`firebase.json`).
+- Projekt-IDs mit `demo-` gibt es bei Google nicht → `cloud/firebase.js` verbindet sie immer mit den lokalen
+  Emulatoren (`isEmulatorProject`). Startregeln im Emulator: `firebase/emulator-start.rules` (alles gesperrt, wie ein
+  neues Projekt im Produktionsmodus).
+- Die E2E-Tests laden die App über `scripts/serve.mjs` (Port 4173), Service Worker blockiert; Benutzer und Regeln
+  werden über die Emulator-REST-Schnittstellen angelegt/veröffentlicht, die Datenbank vor jedem Test geleert.
+- Abgedeckt: Einrichtung inkl. zweitem Gerät, gleichzeitiges Festlegen des Sync-Passworts auf zwei Geräten,
+  automatisches Hochladen, Herunterladen auf zweitem Gerät, Löschung → Papierkorb, Datenbank-Vergleich, offline →
+  Abgleich erst bei Verbindung.
+- CI (`.github/workflows/ci.yml`): Lint, Unit, E2E, dann Java 21 + Emulator-Cache + `npm run test:firebase` bei jedem PR.
+- Manuell mit Emulatoren ausprobieren: `npm run build`, `npx firebase emulators:start --only auth,firestore
+  --project demo-schiesstagebuch`, `node scripts/serve.mjs 4173`, in der App eine Konfiguration mit
+  `projectId: "demo-schiesstagebuch"` einfügen; Benutzer im Auth-Emulator per REST anlegen (siehe `createUser` in
+  `e2e-firebase/cloud.spec.js`) und Regeln veröffentlichen (`publishRules`).
+
+## 15. Umsetzung und offene Punkte
 
 | Stufe | Inhalt | Stand |
 |---|---|---|
-| 1 | Änderungsprotokoll (Journal) mit Grabsteinen, Geräte-ID; Papierkorb (PR #71) | ✅ |
-| Vorarbeit | `core/crypto.js` (Schlüsselbund, Ver-/Entschlüsseln, Passwort ändern), `core/firebaseConfig.js` (Schnipsel lesen, prüfen, Geräte-Code), Journal: Abgleich-Status (`listPendingChanges`, `markSynced`, `applyRemoteEntry`); Einrichtungsanleitung | ✅ (PR #72) |
-| A | Firebase einbinden (npm, Build), Anmeldung, Schlüsselbund in Firestore, Regeln als Datei + Emulator-Tests in der CI, Abschnitt „Cloud-Abgleich“ Schritte 1–4 (inkl. Abmelden, Projekt entfernen, zweites Gerät per Sync-Passwort) | ✅ (dieser Stand) |
-| B | Abgleich: `core/cloudSync.js` (reine Logik: Hochladen, Einspielen, Konflikte, Löschung → Papierkorb), `ui/cloudSync.js`, manuell „Jetzt abgleichen“, Erstabgleich mit Rückfrage, Datenbank-Vergleich; E2E gegen den Emulator | ✅ manuell + automatisch; offen: Status-Symbol im Kopf, Lesezeiger `serverTime` (liest derzeit alle Dokumente), Namensgleichheit zusammenführen |
-| C | Weiteres Gerät (Link/QR), Sync-Passwort ändern, Abmelden, Cloud-Daten löschen, Kontowechsel-Schutz, README | offen |
+| 1 | Journal mit Grabsteinen, Geräte-ID; Papierkorb (PR #71) | ✅ |
+| Vorarbeit | `crypto.js`, `firebaseConfig.js`, Journal-Abgleich-Status (`y`), Einrichtungsanleitung (PR #72) | ✅ |
+| A | Firebase eingebettet, Anmeldung, Schlüsselbund, Regeln + Emulator-Tests in der CI, Einrichtung Schritte 1–4, Abmelden, Projekt entfernen, zweites Gerät per Sync-Passwort | ✅ |
+| B | „Jetzt abgleichen“, Erstabgleich mit Rückfrage, Löschung → Papierkorb, „Datenbanken“ Lokal/Cloud, automatischer Abgleich, ausstehende Änderungen | ✅ |
+| B-Rest | Status-Symbol im App-Kopf (✓ / ↑3 / ⏸ / ⚠); Lesezeiger über `serverTime` (nur Neues lesen); gleichnamige Stammdaten zusammenführen statt überspringen; Timer „alle 5 min“; Wiederholen mit wachsendem Abstand; erfolgreicher Abgleich zählt als Backup (Backup-Erinnerung) | offen |
+| C | „Weiteres Gerät verbinden“ (Link/QR mit `encodeConfigToken` – Einlesen von `stb1.…` geht schon), „Sync-Passwort ändern“ (Logik vorhanden), „Cloud-Daten löschen und neu hochladen“, Rückfrage bei Kontowechsel (Daten zweier Projekte vermischen sich sonst) | offen |
 | D (optional) | Live-Abgleich (volles SDK) | offen |
 
-## 12. Verworfene Ansätze
+Bekannte Einschränkungen: nur mit Emulator getestet (nicht gegen ein echtes Projekt in der CI); gleiche
+Änderungszeit auf zwei Geräten gilt als gleicher Stand; neuester gewinnt ganzer Datensatz (kein feldweises
+Zusammenführen).
 
-- **Eigener SQL-Server je Nutzer:** Server, Webserver, Zertifikat – zu viel Aufwand.
+## 16. Verworfene Ansätze
+
+- **Eigener SQL-Server je Nutzer:** Server, Webserver, Zertifikat – zu viel Aufwand (siehe SQL-Sync-Konzept.md).
 - **Gemeinsames Firebase-Projekt des Herausgebers:** Betreiberrolle, Verantwortung für fremde Daten, geteilte Kontingente.
 - **Google-Anmeldung (OAuth) im eigenen Projekt:** Zustimmungsbildschirm/Prüfung je Nutzer, Popups in installierten
   Apps unzuverlässig → E-Mail + Passwort.
@@ -196,3 +366,5 @@ jemand die (nicht geheime) Konfiguration kennt und sich selbst ein Konto anlegen
 - **Firestore als Hauptspeicher** (eingebauter Offline-Cache): großer Umbau, ohne Anmeldung nicht mehr nutzbar.
 - **Ganze Datenbank als ein Dokument:** 1-MiB-Grenze, Konflikte.
 - **Google Drive / Tabellen, Home Assistant:** vom Nutzer zugunsten Firebase zurückgestellt.
+- **CSV-Export, Direkt-Sync (verknüpfte Datei):** entfernt; Direkt-Sync ging nur am PC (Android-Chrome verweigert
+  den Dateizugriff). JSON-Backup/Import bleibt als Notfallweg ohne Cloud.

@@ -1,14 +1,20 @@
-# Cloud-Abgleich einrichten: eigenes Firebase-Projekt
+# Cloud-Abgleich: Anleitung (eigenes Firebase-Projekt)
 
-> **Stand:** Die Einrichtung (Schritte 1–7) ist in der App verfügbar. Der eigentliche Abgleich der Einträge folgt
-> mit den nächsten Versionen (siehe [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md)).
+> **Stand 2026-12-10:** Einrichtung, „Jetzt abgleichen“ und automatischer Abgleich sind in der App verfügbar.
+> Noch **nicht** verfügbar: „Weiteres Gerät per Link/QR verbinden“, „Sync-Passwort ändern“ und „Cloud-Daten
+> löschen“ in der App (Notwege unten). Technik: [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md).
 
 Mit einem eigenen, kostenlosen Firebase-Projekt (Google) gleicht das Schießtagebuch Handy und PC ab und
 sichert alles außerhalb des Browsers. **Niemand außer dir hat Zugriff**, und alle Inhalte werden auf deinem
 Gerät verschlüsselt, bevor sie hochgeladen werden. Dauer: ca. 15–20 Minuten, einmalig.
 
 Du brauchst: ein Google-Konto und die App über die GitHub-Seite
-(<https://ewiesmair.github.io/Schiesstagebuch/>, nicht die lokale HTML-Datei).
+(<https://ewiesmair.github.io/Schiesstagebuch/>) oder die daraus installierte App – **nicht** die lokal
+gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
+
+**Inhalt:** [Einrichtung (1–7)](#1-projekt-anlegen) · [Weiteres Gerät](#8-weiteres-gerät-verbinden) ·
+[Im Alltag](#im-alltag) · [Abmelden & Projekt entfernen](#abmelden-projekt-entfernen-gerät-wechseln) ·
+[Fehlermeldungen](#fehlermeldungen-und-lösungen) · [Notfälle](#notfälle) · [Häufige Fragen](#häufige-fragen)
 
 ## 1. Projekt anlegen
 1. <https://console.firebase.google.com> öffnen, mit deinem Google-Konto anmelden.
@@ -19,6 +25,7 @@ Du brauchst: ein Google-Konto und die App über die GitHub-Seite
 1. Links **Build → Authentication** → **Jetzt starten**.
 2. Reiter **Anmeldemethode** → **E-Mail-Adresse/Passwort** → aktivieren (nur den ersten Schalter) → speichern.
 3. Reiter **Nutzer** → **Nutzer hinzufügen** → deine E-Mail-Adresse und ein **Anmelde-Passwort** → hinzufügen.
+   Eine echte E-Mail-Adresse verwenden – nur darüber lässt sich das Anmelde-Passwort später zurücksetzen.
 4. Optional, falls angeboten: Reiter **Einstellungen → Nutzeraktionen** → „Registrierung (Erstellen) aktivieren“
    ausschalten. (Nicht zwingend – die Sicherheitsregeln aus Schritt 6 sperren ohnehin alle anderen aus.)
 
@@ -31,38 +38,128 @@ Du brauchst: ein Google-Konto und die App über die GitHub-Seite
 1. Zahnrad oben links → **Projekteinstellungen** → Reiter **Allgemein** → unten **Meine Apps** → Symbol **`</>`** (Web).
 2. Spitzname z. B. `Schießtagebuch` → Firebase Hosting **nicht** ankreuzen → **App registrieren**.
 3. Den angezeigten Block `const firebaseConfig = { … };` **komplett kopieren**. Er ist kein Geheimnis, aber nur für dich nötig.
-   (Später wieder zu finden unter Projekteinstellungen → Allgemein → Meine Apps.)
+   (Später wieder zu finden unter Projekteinstellungen → Allgemein → Meine Apps – dort holst du ihn auch für weitere Geräte.)
 
 ## 5. In der App verbinden
-1. Schießtagebuch (Webseite oder installierte App) → **Einstellungen → Cloud-Abgleich (Firebase)** →
-   Konfiguration einfügen → **Übernehmen**.
+1. Schießtagebuch → **Einstellungen → Cloud-Abgleich (Firebase)** aufklappen → Konfiguration einfügen → **Übernehmen**.
+   Die App prüft den Block sofort (Pflicht: `apiKey`, `authDomain`, `projectId`, `appId`; JSON oder JavaScript).
 2. Mit E-Mail und **Anmelde-Passwort** aus Schritt 2 anmelden.
 
 ## 6. Sicherheitsregeln setzen
 1. Die App zeigt die passenden Regeln **mit deiner Benutzer-ID** an → **Regeln kopieren**.
 2. Firebase-Konsole → **Firestore Database → Regeln** → gesamten Inhalt ersetzen → **Veröffentlichen**.
 3. In der App **Prüfen** (kann bis zu einer Minute dauern, bis die Regeln wirken). Die App erkennt auch zu offene
-   Regeln (z. B. „Testmodus“) und meldet sie.
+   Regeln (z. B. „Testmodus“) und meldet sie. Die Regeln lassen nur **deinen** Benutzer zu und nur korrekt
+   aufgebaute, verschlüsselte Datensätze, die neuer sind als der Stand in der Cloud.
 
 ## 7. Sync-Passwort festlegen
-- Zweimal eingeben → **Festlegen**. Danach zeigt der Abschnitt „Eingerichtet“ und den Knopf **Jetzt abgleichen**.
-  Mit „Automatisch abgleichen“ (Standard: an) gleicht die App beim Öffnen, nach dem Speichern und bei wieder
-  bestehender Verbindung selbst ab. Auf einem weiteren Gerät mit eigenen Daten den **ersten** Abgleich einmal mit
-  „Jetzt abgleichen“ bestätigen.
+- Zweimal eingeben → **Festlegen**. Danach zeigt der Abschnitt „Eingerichtet“ und den Knopf **Jetzt abgleichen**;
+  bei eingeschaltetem „Automatisch abgleichen“ startet der erste Abgleich sofort.
 - Mindestens 10 Zeichen, **anders** als das Anmelde-Passwort.
 - **Gut aufbewahren** (z. B. Passwort-Manager): Es kann **nicht** zurückgesetzt werden – auch nicht von Google.
   Ohne Sync-Passwort ist die Cloud-Kopie unlesbar; die Daten auf deinen Geräten bleiben aber erhalten.
 
 ## 8. Weiteres Gerät verbinden
-- Jetzt schon: am zweiten Gerät Schritt 5 wiederholen (gleiche Konfiguration, gleicher Benutzer) → die App fragt
-  nach dem **Sync-Passwort** → **Entsperren**.
-- Später einfacher *(kommt mit Stufe C)*: am ersten Gerät **Weiteres Gerät verbinden** → Link oder QR-Code am
-  zweiten Gerät öffnen → anmelden → Sync-Passwort eingeben.
+1. Am zweiten Gerät die App über die GitHub-Seite öffnen (am Handy am besten installieren, siehe README).
+2. **Einstellungen → Cloud-Abgleich** → dieselbe Konfiguration einfügen (aus der Firebase-Konsole, Schritt 4) →
+   mit **demselben** Benutzer anmelden. Die Regeln sind schon gesetzt, die App prüft sie selbst.
+3. Die App fragt nach dem **Sync-Passwort** → **Entsperren**.
+4. Liegen auf diesem Gerät **und** in der Cloud schon Daten, fragt „Jetzt abgleichen“ einmal nach
+   („3 hochladen · 30 herunterladen“) – vorher am besten ein JSON-Backup sichern. Ist eine Seite leer, läuft der
+   Abgleich ohne Rückfrage.
+
+Später einfacher *(geplant)*: am ersten Gerät **Weiteres Gerät verbinden** → Link oder QR-Code am zweiten Gerät öffnen.
+
+## Im Alltag
+
+**Automatisch abgleichen** (Häkchen im Abschnitt, Standard: an, gilt je Gerät):
+
+| Wann | Was passiert |
+|---|---|
+| App öffnen | voller Abgleich (hoch und herunter) |
+| Nach Speichern/Löschen/Stammdaten-Änderung | nach ca. 2 s werden **nur** die Änderungen hochgeladen |
+| Verbindung wieder da | voller Abgleich |
+| Zur App zurückkehren | voller Abgleich, höchstens alle 2 Minuten |
+
+- **Ohne Internet** (am Stand) wird ganz normal lokal gespeichert. Unter „Jetzt abgleichen“ steht dann
+  „offline – Abgleich folgt bei Verbindung“ bzw. „N Änderungen ausstehend“.
+- **Jetzt abgleichen** startet jederzeit von Hand einen vollen Abgleich und zeigt das Ergebnis, z. B.
+  „3 hochgeladen · 1 heruntergeladen · 1 in den Papierkorb“ oder „Alles aktuell“.
+- Abgeglichen wird nur, solange die App offen ist. Vor dem Wechsel aufs andere Gerät die App kurz online öffnen
+  (oder „Jetzt abgleichen“), damit die letzten Änderungen oben sind.
+- **Gleicher Datensatz auf zwei Geräten geändert:** der **neuere** Stand gewinnt (ganzer Eintrag, keine Mischung).
+- **Auf einem Gerät gelöscht:** am anderen landet der Eintrag im **Papierkorb** (Einstellungen → Bereinigung,
+  30 Tage). Wiederherstellen bringt ihn auch auf die anderen Geräte zurück. Gelöschte Stammdaten werden entfernt.
+- **Was wird abgeglichen?** Einträge, Waffen, Munition, Schießstände, Wertungsmodi, Vereine, Behördenkontakte,
+  Schützendaten. **Nicht:** Einstellungen dieses Geräts (MantisX-Freigabe, „Nach dem Speichern“, Nachweis-Optionen),
+  ungespeicherter Entwurf, Papierkorb.
+- **Kontrolle:** Einstellungen → **Datenbanken → Cloud → „Cloud-Stand prüfen“** zeigt je Datenart, wie viele
+  Datensätze hier und in der Cloud liegen und was hoch- bzw. heruntergeladen würde.
+- Der Cloud-Abgleich **ersetzt das JSON-Backup nicht** in der Backup-Erinnerung (zählt dort derzeit nicht).
+  Ein gelegentliches JSON-Backup bleibt sinnvoll, z. B. vor größeren Änderungen.
+
+## Abmelden, Projekt entfernen, Gerät wechseln
+
+- **Abmelden:** entfernt Anmeldung und entsperrten Schlüssel von diesem Gerät. Konfiguration, lokale Daten und
+  Cloud-Daten bleiben. Wieder anmelden → Sync-Passwort eingeben.
+- **Projekt entfernen:** zusätzlich die Konfiguration. Danach arbeitet das Gerät wieder rein lokal.
+- Mit einem **anderen** Benutzer/Projekt anmelden: Der gespeicherte Schlüssel wird verworfen, die lokalen Daten
+  bleiben – und werden beim nächsten Abgleich **in das neue Projekt hochgeladen**. Wer zwei Tagebücher getrennt
+  halten will, nutzt dafür getrennte Browser bzw. Geräte.
+- Altes Gerät abgeben: **Projekt entfernen**, dann die Website-Daten im Browser löschen (sonst bleiben die lokalen
+  Daten dort lesbar).
+
+## Fehlermeldungen und Lösungen
+
+| Meldung in der App | Ursache / Lösung |
+|---|---|
+| „Als lokal geöffnete HTML-Datei nicht verfügbar“ | Webseite oder installierte App verwenden |
+| „In der Konfiguration fehlt …“ / „… sieht nicht wie ein Wert aus der Firebase-Konsole aus“ | Block aus Schritt 4 vollständig und unverändert kopieren |
+| „E-Mail oder Anmelde-Passwort ist falsch.“ | Eingaben prüfen; ggf. Passwort zurücksetzen (Notfälle) |
+| „Die Anmeldung mit E-Mail/Passwort ist … nicht aktiviert“ | Schritt 2.2 |
+| „Authentication ist … noch nicht eingerichtet“ | Schritt 2.1 (Jetzt starten) |
+| „Der apiKey passt nicht.“ | Konfiguration erneut aus der Konsole kopieren |
+| „Diese Adresse ist im Firebase-Projekt nicht freigegeben“ | Authentication → Einstellungen → Autorisierte Domains → `ewiesmair.github.io` hinzufügen |
+| „Zu viele Versuche.“ | einige Minuten warten |
+| „Die Regeln sind noch nicht veröffentlicht oder noch nicht aktiv.“ | Schritt 6; nach dem Veröffentlichen bis zu 1 min warten, erneut **Prüfen** |
+| „Die Datenbank erlaubt mehr als vorgesehen (z. B. „Testmodus“)“ | genau die Regeln aus der App einfügen und veröffentlichen |
+| „Im Projekt gibt es noch keine Firestore-Datenbank“ | Schritt 3 |
+| „Zugriff verweigert – sind die Sicherheitsregeln veröffentlicht?“ | Regeln prüfen; wurde der Benutzer neu angelegt, hat er eine neue Benutzer-ID → Regeln neu kopieren und veröffentlichen |
+| „Das Sync-Passwort braucht mindestens 10 Zeichen.“ / „… stimmen nicht überein“ | Eingabe korrigieren |
+| „Für dieses Projekt wurde inzwischen auf einem anderen Gerät ein Sync-Passwort festgelegt.“ | dort festgelegtes Sync-Passwort eingeben |
+| „Das Sync-Passwort ist falsch.“ | richtiges Sync-Passwort eingeben (Groß-/Kleinschreibung) |
+| „Cloud-Daten lassen sich mit dem Schlüssel dieses Geräts nicht entschlüsseln.“ | Sync-Passwort wurde neu festgelegt: **Abmelden**, wieder anmelden, aktuelles Sync-Passwort eingeben |
+| „Der Schlüsselbund in der Cloud ist beschädigt oder stammt von einer neueren App-Version.“ | App neu laden (Update); sonst Notfall „Sync-Passwort vergessen“ |
+| „Keine Verbindung zu Firebase.“ / „Firebase antwortet nicht.“ | Internet prüfen; der Abgleich folgt automatisch |
+| „Tageskontingent des Firebase-Projekts erreicht.“ | morgen geht es weiter; lokal wird normal gespeichert |
+| „Erster Abgleich dieses Geräts (…): bitte „Jetzt abgleichen“ antippen und bestätigen.“ | einmal bestätigen (Schritt 8.4) |
+| „N nicht übernommen (gleicher Name, andere ID – bitte einen umbenennen)“ | gleichnamige Stammdaten wurden auf zwei Geräten getrennt angelegt: auf einem Gerät umbenennen (oder löschen), dann erneut abgleichen |
+| „N aus neuerer App-Version – bitte App aktualisieren“ | dieses Gerät hat eine ältere App: Seite neu laden („Nach Update suchen“) |
+| „N fehlgeschlagen – bitte erneut abgleichen“ | erneut abgleichen; bleibt es, war ein Datensatz evtl. zu groß (sehr lange Texte) |
+| „Unerwarteter Fehler (…)“ | erneut versuchen; sonst „Über die App → Infos kopieren“ und melden |
+
+## Notfälle
+
+- **Anmelde-Passwort vergessen:** Firebase-Konsole → Authentication → Nutzer → Menü der Zeile → **Passwort
+  zurücksetzen** (Mail an die hinterlegte Adresse). Benutzer **nicht** löschen und neu anlegen – der neue hätte eine
+  andere Benutzer-ID (Regeln neu setzen, alte Cloud-Daten wären verwaist).
+- **Sync-Passwort vergessen** (in der App noch ohne eigene Funktion): Die Cloud-Kopie ist dann unlesbar, die Daten
+  auf den Geräten bleiben. Neu beginnen:
+  1. Auf **jedem** Gerät: JSON-Backup sichern, dann **Abmelden**.
+  2. Firebase-Konsole → Firestore Database → Daten → Sammlung `users` löschen (samt Unterdaten).
+  3. Am Gerät mit dem vollständigsten Stand anmelden → neues Sync-Passwort festlegen → es lädt alles hoch.
+  4. Übrige Geräte anmelden → neues Sync-Passwort eingeben → abgleichen.
+- **Gerät verloren:** Anmelde-Passwort zurücksetzen (siehe oben) – Firebase beendet dann die Anmeldung auf allen
+  Geräten. Die übrigen Geräte neu anmelden und entsperren.
+- **Daten in der Cloud versehentlich gelöscht** (Konsole): Geräte behalten ihre Daten; „Jetzt abgleichen“ lädt
+  sie wieder hoch.
 
 ## Häufige Fragen
 - **Was sieht Google?** Nur verschlüsselte Datenblöcke, zufällige IDs und Zeitstempel – keine Trainings, Waffen,
   Namen oder Adressen.
-- **Was, wenn ich das Anmelde-Passwort vergesse?** In der Firebase-Konsole unter Authentication → Nutzer neu setzen.
-- **Was, wenn ich das Sync-Passwort vergesse?** In der App „Cloud-Daten löschen und neu hochladen“ mit neuem
-  Sync-Passwort (die Daten kommen vom Gerät).
+- **Kostet das etwas?** Nein. Die kostenlosen Tageskontingente reichen für normale Nutzung. Jeder volle Abgleich
+  liest alle Datensätze einmal; bei sehr vielen Datensätzen und häufigem Hin- und Herwechseln kann das Lese-
+  Kontingent (50.000/Tag) knapp werden – dann pausiert der Abgleich bis zum nächsten Tag.
+- **Können zwei Personen ein Projekt teilen?** Nein. Die Regeln lassen genau einen Benutzer zu; jede Person richtet
+  ihr eigenes Projekt ein. Schießstände, Munition usw. lassen sich über „Stammdaten teilen“ weitergeben.
 - **Geht es auch ohne?** Ja. Ohne Cloud-Abgleich funktioniert die App wie bisher; Sicherung per JSON-Backup.

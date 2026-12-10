@@ -1,5 +1,9 @@
 # Konzept: SQL-Datenbank als Sync-Ziel (Offline-first)
 
+> **Archiv – nicht umgesetzt.** Gültig ist nur noch Stufe 1 (Journal, Papierkorb; aktuelle Beschreibung des
+> Journals inkl. Abgleich-Status `y` in [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md#7-änderungsprotokoll-journal--corejournaljs)).
+> Der Rest bleibt als Entscheidungsgrundlage erhalten.
+
 Stand: 2026-12-09 – Stufe 1 (lokale Vorarbeiten) umgesetzt. **Stufen 2–5 zurückgestellt:** ein eigener Server je Nutzer ist zu viel Aufwand;
 Hauptweg ist jetzt [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md). Stufe 1 (Journal, Papierkorb) gilt dort unverändert. Ergänzt [Speicherkonzept.md](Speicherkonzept.md) (Stufe 7 „Cloud-Synchronisierung“).
 
