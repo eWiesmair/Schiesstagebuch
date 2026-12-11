@@ -251,7 +251,8 @@ function stripUnusedFields(state) {
   if (type.shooting) return state;
   state.rounds = state.rounds.map(row => row.map(() => ''));
   Object.assign(state, { ipscTime: '', ipscNoShoots: 0, ipscProcedurals: 0 });
-  if (!type.live) Object.assign(state, { ammoId: '', ammo: '', distance: '' });
+  if (!type.live) Object.assign(state, { ammoId: '', ammo: '' });
+  if (!type.distance) state.distance = ''; // Siegerehrung behält die Distanz
   if (!type.weapon) Object.assign(state, { weaponId: '', weaponName: '', weaponCaliber: '' });
   return state;
 }

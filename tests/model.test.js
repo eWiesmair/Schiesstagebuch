@@ -172,9 +172,13 @@ describe('Arten ohne Schussdaten', () => {
     expect(cloneSessionToEditor({ sessionType: 'course', withFormat: false }).withFormat).toBe(true);
   });
 
-  it('Siegerehrung: Platz und Gesamtergebnis, keine Treffer', () => {
+  it('Siegerehrung: Platz und Gesamtergebnis, keine Treffer; Distanz bleibt (wie beim Bewerb), Munition nicht', () => {
     const st = cloneSessionToEditor({ ...base, sessionType: 'ceremony' });
-    expect(st).toMatchObject({ awardResult: 512, placement: 3, weaponName: 'Glock 17', ammo: '' });
+    expect(st).toMatchObject({ awardResult: 512, placement: 3, weaponName: 'Glock 17', ammo: '', distance: '25m' });
+    // DryFire, Weiterbildung: keine Distanz; IPSC: keine Distanz
+    expect(cloneSessionToEditor({ ...base, sessionType: 'dryfire' }).distance).toBe('');
+    expect(cloneSessionToEditor({ ...base, sessionType: 'course' }).distance).toBe('');
+    expect(cloneSessionToEditor({ ...base, sessionType: 'ceremony', scoringMode: 'ipsc' }).distance).toBe('');
     expect(st.rounds.flat().every(t => t === '')).toBe(true);
     expect(st.shotCount).toBe('');
     const shots = cloneSessionToEditor({ ...base, sessionType: 'ceremony', shotCount: '30' });

@@ -26,7 +26,7 @@ export function summarizeEntry(entry, profiles = []) {
   const ipsc = entry.scoringMode === 'ipsc';
   const name = getCompetitionName(entry);
   const weapon = type.weapon ? (getWeaponLabel(entry) || (type.live ? 'Ohne Waffe' : '')) : '';
-  const distance = type.live && !ipsc ? entry.distance : '';
+  const distance = type.distance && !ipsc ? entry.distance : '';
   // Training (und Bewerb ohne Name): Disziplin wie „Fallscheibe · 200m“ als Titel, Waffe darunter
   const discipline = !name && type.live ? [getScoringLabel(entry, profiles), distance].filter(Boolean).join(' · ') : '';
   const details = [
@@ -115,7 +115,7 @@ export function describeEntryDetails(entry, profiles = []) {
     ['Platzierung', formatPlacement(entry)],
     ['Waffe', type.weapon ? getWeaponLabel(entry) : ''],
     ['Munition', type.live ? entry.ammo : ''],
-    ['Distanz', type.live && !ipsc ? entry.distance : ''],
+    ['Distanz', type.distance && !ipsc ? entry.distance : ''],
     ['Wertung', type.live || type.result ? getScoringLabel(entry, profiles) : sensorLabel(entry)],
     ['Ablauf', type.shooting ? describeFormatLong(entry) : ''],
     ['Schießstand', entry.location],

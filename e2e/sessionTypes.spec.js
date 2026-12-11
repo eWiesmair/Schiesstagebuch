@@ -23,7 +23,9 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await visible(page, 'awardResultWrap');
   await expect(page.locator('#ammoBlock')).toBeHidden();
   await expect(page.locator('#formatBlock')).toBeHidden();
-  await expect(page.locator('#distanceWrap')).toBeHidden();
+  await visible(page, 'distanceWrap'); // Distanz wie beim Bewerb
+  await page.click('#distChips [data-dist="50m"]');
+  await expect(page.locator('#inputDistance')).toHaveValue('50m');
   await expect(page.locator('#competitionNameLabel')).toContainText('Cup');
   await expect(page.locator('#awardResultLabel')).toContainText('Gesamtringe');
   await page.fill('#inputCompetitionName', 'Landescup KK');
@@ -93,6 +95,7 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   const ceremony = page.locator('#logbookList > button', { hasText: 'Landescup KK' });
   await expect(ceremony).toContainText('Siegerehrung');
   await expect(ceremony).toContainText('2 / 31');
+  await expect(ceremony).toContainText('50m');
   await page.click('#btnToggleFilters');
   await page.selectOption('#filterType', 'course');
   await expect(page.locator('#logbookList > button')).toHaveCount(1);
@@ -101,6 +104,8 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await visible(page, 'viewEntry');
   await expect(page.locator('#entryDetails')).toContainText('1124,5 / 1200 Ringe');
   await expect(page.locator('#entryDetails')).toContainText('30 Schuss');
+  await expect(page.locator('#entryDetails dt', { hasText: 'Distanz' })).toBeVisible();
+  await expect(page.locator('#entryDetails')).toContainText('50m');
   await expect(page.locator('#entryRoundsSection')).toBeHidden();
   await expect(page.locator('#entryReportTitle')).toHaveText('Notiz');
   await goHome(page);
@@ -235,6 +240,7 @@ test('IPSC-Bewerb: Hit Factor von Hand; Siegerehrung IPSC ohne Höchstwert', asy
   await expect(page.locator('#manualHitFactorWrap')).toBeHidden();
   await visible(page, 'awardResultWrap');
   await expect(page.locator('#awardMaxField')).toBeHidden();
+  await expect(page.locator('#distanceWrap')).toBeHidden(); // IPSC: keine Distanz
   await goHome(page);
 
   await page.click('#homeTileLogbook');
