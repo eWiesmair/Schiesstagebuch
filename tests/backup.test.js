@@ -116,7 +116,8 @@ describe('JSON-Backup', () => {
 
   it('sichert die Einstellungen (nur gültige Werte)', () => {
     const backup = buildBackupObject({ customWeapons: [], customAmmo: [], sessions: [], mantisEnabled: true, afterSaveOffer: false, recordOptions: { period: 'year' }, activeView: 'backup' });
-    expect(backup.settings).toEqual({ mantisEnabled: true, afterSaveOffer: false, recordOptions: expect.objectContaining({ period: 'year', showResults: true }) });
+    // afterSaveOffer: entfernte Einstellung – wird nicht mehr gesichert
+    expect(backup.settings).toEqual({ mantisEnabled: true, recordOptions: expect.objectContaining({ period: 'year', showResults: true }) });
     expect(buildBackupObject({ customWeapons: [], customAmmo: [], sessions: [] }).settings).toEqual({});
     expect(sanitizeBackupSettings({ mantisEnabled: 'ja', recordOptions: [], autoSync: false })).toEqual({});
     expect(sanitizeBackupSettings(null)).toEqual({});
@@ -124,11 +125,11 @@ describe('JSON-Backup', () => {
 
   it('übernimmt Einstellungen nur, wo hier noch nichts eingestellt ist und der Wert vom Standard abweicht', () => {
     const incoming = { mantisEnabled: true, afterSaveOffer: false, recordOptions: { period: '12m' } };
-    // nichts gespeichert: MantisX und „Nach dem Speichern“ übernehmen; Nachweis-Optionen = Standard → nichts zu tun
-    expect(planBackupSettings({ mantisEnabled: null, afterSaveOffer: null, recordOptions: null }, incoming))
-      .toEqual({ mantisEnabled: true, afterSaveOffer: false });
+    // nichts gespeichert: MantisX übernehmen; Nachweis-Optionen = Standard → nichts zu tun;
+    // „afterSaveOffer“ (entfernte Einstellung aus älteren Backups) wird übergangen
+    expect(planBackupSettings({ mantisEnabled: null, recordOptions: null }, incoming)).toEqual({ mantisEnabled: true });
     // hier schon gesetzt (auch auf den Standard): bleibt
-    expect(planBackupSettings({ mantisEnabled: false, afterSaveOffer: true }, incoming)).toEqual({});
+    expect(planBackupSettings({ mantisEnabled: false }, incoming)).toEqual({});
     // ältere Backups ohne Einstellungen
     expect(planBackupSettings({}, undefined)).toEqual({});
   });

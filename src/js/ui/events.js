@@ -224,15 +224,10 @@ export function bindEvents() {
   byId('btnExportJson').addEventListener('click', exportJsonBackup);
   byId('inputImportJson').addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
-    if (file) importJsonBackup(file);
+    if (file) importJsonBackup(file); // erkennt Backup- bzw. Stammdaten-Dateien selbst
     e.target.value = '';
   });
   byId('btnExportShared').addEventListener('click', exportSharedMasterData);
-  byId('inputImportShared').addEventListener('change', (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (file) importJsonBackup(file); // erkennt Stammdaten-Dateien selbst
-    e.target.value = '';
-  });
   document.querySelectorAll('input[name="shareCategory"]').forEach(el => el.addEventListener('change', renderShareSelection));
   byId('btnWipeDatabase').addEventListener('click', () => {
     openConfirm(

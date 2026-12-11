@@ -43,16 +43,29 @@ test('Einstellungen: Übersicht mit Kurzinfo, Unterseiten mit Zurück', async ({
   await expect(page.locator('#settingsRow-db')).toHaveCount(0); // Datenbanken und Cloud sind eine Seite
   await expect(page.locator('#settingsRow-about [data-hub-summary]')).toHaveText('Nicht geprüft');
 
-  // Daten: Unterbereiche JSON-Backup und Stammdaten teilen sind auf der Seite schon offen, unabhängig zuklappbar
+  // Sicherung: Klapp-Karten wie bei „Funktionen“ – JSON-Backup (mit Erinnerung), Stammdaten sichern, Importieren; alle zugeklappt
   await openSection(page, 'backupData');
   await expect(page.locator('#settingsPageTitle')).toHaveText('Sicherung');
   await expect(page.locator('#settingsHub')).toBeHidden();
-  await expect(page.locator('#backupJsonBody')).toBeVisible();
-  await expect(page.locator('#backupShareBody')).toBeVisible();
-  await expect(page.locator('#backupLastExport')).toHaveText('Noch keines'); // letztes Backup direkt bei JSON-Backup
-  await page.click('#backupShare .master-toggle');
-  await expect(page.locator('#backupShareBody')).toBeHidden();
-  await expect(page.locator('#backupJsonBody')).toBeVisible();
+  const cards = ['backupJson', 'backupShare', 'backupImport'];
+  for (const id of cards) {
+    await expect(page.locator(`#${id} .master-toggle`)).toBeVisible();
+    await expect(page.locator(`#${id}Body`)).toBeHidden();
+  }
+  await expect(page.locator('#backupShare .master-summary')).toBeHidden(); // noch keine Stammdaten in der Auswahl
+  await openSection(page, 'backupJson');
+  await expect(page.locator('#backupLastExport')).toHaveText('Noch keines'); // letztes Backup direkt beim JSON-Backup
+  await expect(page.locator('#backupJsonBody #toggleBackupReminder')).toHaveCount(1); // Erinnerung gehört zum JSON-Backup
+  await openSection(page, 'backupImport');
+  await expect(page.locator('#backupJsonBody')).toBeVisible(); // unabhängig auf- und zuklappbar
+  await page.click('#backupJson .master-toggle');
+  await expect(page.locator('#backupJsonBody')).toBeHidden();
+  await expect(page.locator('#backupData input[type="file"]')).toHaveCount(1); // ein gemeinsamer Import
+  await expect(page.locator('#toggleAfterSaveOffer, #afterSaveModal')).toHaveCount(0); // „Nach dem Speichern anbieten“ entfernt
+  // Erneut öffnen: wieder alles zugeklappt
+  await page.click('#btnSettingsBack');
+  await openSection(page, 'backupData');
+  for (const id of cards) await expect(page.locator(`#${id}Body`)).toBeHidden();
   await page.click('#btnSettingsBack');
   await visible(page, 'settingsHub');
   await expect(page.locator('#backupData')).toBeHidden();
@@ -155,8 +168,8 @@ const metaKeys = (page) => page.evaluate(() => new Promise((resolve, reject) => 
   };
 }));
 
-// Reste des entfernten Direkt-Sync (verknüpfte Backup-Datei) werden beim Start gelöscht
-test('Start: entfernt Reste des früheren Direkt-Sync', async ({ page }) => {
+// Reste des entfernten Direkt-Sync (verknüpfte Backup-Datei) und entfernter Einstellungen werden beim Start gelöscht
+test('Start: entfernt Reste des früheren Direkt-Sync und von „Nach dem Speichern anbieten“', async ({ page }) => {
   await page.evaluate(() => new Promise((resolve, reject) => {
     localStorage.setItem('schiesstagebuch_fsHandleRestorePending', '1');
     const req = indexedDB.open('SchiessTagebuchDB');
@@ -164,14 +177,16 @@ test('Start: entfernt Reste des früheren Direkt-Sync', async ({ page }) => {
     req.onsuccess = () => {
       const tx = req.result.transaction('meta', 'readwrite');
       tx.objectStore('meta').put({ key: 'backupFileSync', value: { at: null, error: null } });
+      tx.objectStore('meta').put({ key: 'afterSaveOffer', value: false });
       tx.oncomplete = () => { req.result.close(); resolve(); };
       tx.onerror = () => reject(tx.error);
     };
   }));
-  expect(await metaKeys(page)).toContain('backupFileSync');
+  expect(await metaKeys(page)).toEqual(expect.arrayContaining(['backupFileSync', 'afterSaveOffer']));
   await page.reload();
   await visible(page, 'viewHome');
   await expect.poll(() => metaKeys(page)).not.toContain('backupFileSync');
+  await expect.poll(() => metaKeys(page)).not.toContain('afterSaveOffer');
   expect(await page.evaluate(() => localStorage.getItem('schiesstagebuch_fsHandleRestorePending'))).toBeNull();
 });
 

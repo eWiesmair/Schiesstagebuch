@@ -27,7 +27,6 @@ export const store = {
   cloudActive: false,       // Cloud-Abgleich auf diesem Gerät eingerichtet (Konfiguration + Schlüssel)? Bestimmt die Backup-Erinnerung
   isDirty: false,           // Ungespeicherte Änderungen im Editor?
   storagePersisted: null,   // true = Browser löscht die Daten nicht von selbst
-  afterSaveOffer: true,     // Nach dem Speichern Backup & Grafik anbieten
   mantisEnabled: false,     // Einstellungen → Funktionen: MantisX-Daten bei Training/DryFire erfassbar
   mantisDeletedIds: [],     // MantisX-IDs gelöschter Einträge (Meta mantisDeletedIds; Cloud-Abgleich + JSON-Backup)
   buildInfo: { version: '', commit: '', date: '', pr: '' }, // Version und Stand dieser App (aus <meta name="app-build">)

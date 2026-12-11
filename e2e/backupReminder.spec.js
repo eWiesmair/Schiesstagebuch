@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { expect, goHome, openSettingsPage, test, visible } from './helpers.js';
+import { expect, goHome, openCard, openSettingsPage, test, visible } from './helpers.js';
 
 const FUTURE = '2099-01-01T00:00:00.000Z';
 const entry = (i) => ({
@@ -15,6 +15,8 @@ async function backupAndExpectNoReminder(page) {
   await page.click('#homeTileBackup');
   await expect(page.locator('#settingsRow-data [data-hub-summary]')).toHaveText('Backup fällig'); // schon in der Übersicht sichtbar
   await openSettingsPage(page, 'data');
+  await openCard(page, 'backupJson');
+  await expect(page.locator('#backupJson .master-summary')).toHaveText('Backup fällig');
   await Promise.all([page.waitForEvent('download'), page.click('#btnExportJson')]);
   await goHome(page);
   await expect(page.locator('#homeBackupBadge')).toBeHidden();
@@ -63,6 +65,7 @@ test('Backup-Erinnerung lässt sich abschalten (je Gerät, bleibt nach dem Neula
 
   await expect(page.locator('#settingsRow-data [data-hub-summary]')).toHaveText('Backup fällig');
   await openSettingsPage(page, 'data');
+  await openCard(page, 'backupJson'); // Erinnerung liegt in der Karte „JSON-Backup“
   await expect(page.locator('#toggleBackupReminder')).toBeChecked();
   await page.locator('#toggleBackupReminder').uncheck({ force: true });
   await expect(page.locator('#backupData > h2 .master-summary')).not.toHaveText('Backup fällig');
@@ -74,6 +77,7 @@ test('Backup-Erinnerung lässt sich abschalten (je Gerät, bleibt nach dem Neula
   await expect(page.locator('#homeBackupBadge')).toBeHidden(); // Schalter gespeichert
 
   await openSettingsPage(page, 'data');
+  await openCard(page, 'backupJson');
   await expect(page.locator('#toggleBackupReminder')).not.toBeChecked();
   await page.locator('#toggleBackupReminder').check({ force: true });
   await goHome(page);

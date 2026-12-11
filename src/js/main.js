@@ -35,12 +35,13 @@ import { bindMantisImportEvents } from './ui/mantisImport.js';
 import { bindDeviceLinkEvents, takeDeviceLinkFromAddress, acceptDeviceLink } from './ui/deviceLink.js';
 import { bindMoveRunEvents } from './ui/moveRun.js';
 
-// Entfernter Direkt-Sync (verknüpfte Backup-Datei): Reste älterer Versionen löschen.
+// Entfernter Direkt-Sync (verknüpfte Backup-Datei) und entfernte Einstellungen: Reste älterer Versionen löschen.
 // Nur löschen, nie lesen – manche Chrome-Versionen stürzen beim Lesen gespeicherter Datei-Verknüpfungen ab.
-async function removeLegacyFileSync() {
+async function removeLegacyData() {
   try {
     await dbDeleteMeta('backupFileHandle');
     await dbDeleteMeta('backupFileSync');
+    await dbDeleteMeta('afterSaveOffer'); // entfernte Einstellung „Nach dem Speichern Backup & PNG anbieten“
     localStorage.removeItem('schiesstagebuch_fsHandleRestorePending');
   } catch { /* unkritisch */ }
 }
@@ -101,7 +102,7 @@ export async function init() {
     await dbUpdateJournal();
     await initBackupReminder();
     await requestPersistentStorage();
-    await removeLegacyFileSync();
+    await removeLegacyData();
     await initCloud();
   } catch (err) {
     console.error('Datenbank-Initialisierung fehlgeschlagen:', err);

@@ -1,16 +1,14 @@
-// Speicherschutz, Speicherort, Backup-Erinnerung, Backup teilen, "Nach dem Speichern" und Funktionen (MantisX).
+// Speicherschutz, Speicherort, Backup-Erinnerung, Backup teilen und Funktionen (MantisX).
 import { dbGetJournal, dbGetMeta, dbSetMeta, onJournalChange } from '../core/db.js';
-import { getTodayIso } from '../core/model.js';
 import { sanitizeRecordOptions } from '../core/record.js';
 import { countChangesSince, describeStorageLocation, detectBrowser } from '../core/storage.js';
 import { store } from '../store.js';
-import { buildBackupJsonString, renderBackupView } from './backup.js';
-import { showToast } from './dialogs.js';
+import { renderBackupView } from './backup.js';
 import { renderDisciplineUI } from './discipline.js';
 import { renderMantisImport } from './mantisImport.js';
 import { setSectionSummary } from './collapsible.js';
 import { byId } from './dom.js';
-import { openPngModal, triggerBlobDownload } from './export.js';
+import { triggerBlobDownload } from './export.js';
 import { renderHomeView } from './home.js';
 
 // Browser bitten, die Daten nicht von selbst zu löschen (Safari: 7-Tage-Regel, Android: Speicherknappheit).
@@ -112,28 +110,13 @@ export async function shareOrDownloadJson(json, filename, title) {
   return 'downloaded';
 }
 
-// Backup über das Teilen-Menü, sonst als Download.
-export async function shareOrDownloadBackup() {
-  const filename = `SchiessTagebuch_Backup_${getTodayIso()}.json`;
-  const result = await shareOrDownloadJson(buildBackupJsonString(), filename, 'Schießtagebuch-Backup');
-  if (result === 'aborted') return;
-  await markBackupDone();
-  showToast(result === 'shared' ? 'Backup geteilt' : `Backup gespeichert: ${filename}`);
-}
-
 // Über den Cloud-Abgleich geteilte Einstellungen (journal.js: SYNC_SETTINGS) laden – beim Start und nach dem Einspielen
 export async function loadSettingsFromDb() {
-  store.afterSaveOffer = (await dbGetMeta('afterSaveOffer', true)) !== false;
   store.mantisEnabled = (await dbGetMeta('mantisEnabled', false)) === true;
   store.recordOptions = sanitizeRecordOptions(await dbGetMeta('recordOptions', null));
 }
 
-export async function setAfterSaveOffer(enabled) {
-  store.afterSaveOffer = Boolean(enabled);
-  await dbSetMeta('afterSaveOffer', store.afterSaveOffer);
-}
-
-// Einstellungen → Funktionen: MantisX (wird wie „Nach dem Speichern anbieten“ über den Cloud-Abgleich geteilt)
+// Einstellungen → Funktionen: MantisX (wird über den Cloud-Abgleich geteilt)
 export async function setMantisEnabled(enabled) {
   store.mantisEnabled = Boolean(enabled);
   await dbSetMeta('mantisEnabled', store.mantisEnabled);
@@ -141,27 +124,7 @@ export async function setMantisEnabled(enabled) {
   renderMantisImport();
 }
 
-export function openAfterSaveSheet() {
-  if (!store.afterSaveOffer) return false;
-  byId('afterSaveModal').classList.remove('hidden');
-  return true;
-}
-
-export function closeAfterSaveSheet() {
-  byId('afterSaveModal').classList.add('hidden');
-}
-
 export function bindStorageEvents() {
-  byId('toggleAfterSaveOffer').addEventListener('change', (e) => setAfterSaveOffer(e.target.checked));
   byId('toggleMantis').addEventListener('change', (e) => setMantisEnabled(e.target.checked));
   byId('toggleBackupReminder').addEventListener('change', (e) => setBackupReminderEnabled(e.target.checked));
-  byId('btnAfterSaveBackup').addEventListener('click', shareOrDownloadBackup);
-  byId('btnAfterSavePng').addEventListener('click', () => {
-    closeAfterSaveSheet();
-    openPngModal();
-  });
-  byId('btnAfterSaveClose').addEventListener('click', closeAfterSaveSheet);
-  byId('afterSaveModal').addEventListener('click', (e) => {
-    if (e.target.id === 'afterSaveModal') closeAfterSaveSheet();
-  });
 }

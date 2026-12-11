@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test, visible } from './helpers.js';
+import { expect, test, visible, openCard } from './helpers.js';
 
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const built = () => JSON.parse(fs.readFileSync(path.join(DIST, 'version.json'), 'utf8'));
@@ -67,6 +67,7 @@ test('Infos kopieren und App-Version im Backup', async ({ page, context }) => {
 
   await page.click('#btnSettingsBack');
   await page.click('#settingsRow-data');
+  await openCard(page, 'backupJson');
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#btnExportJson')]);
   const backup = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
   expect(backup.appVersion).toBe(info.version);

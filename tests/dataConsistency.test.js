@@ -38,7 +38,8 @@ const LOCAL_ONLY_META_KEYS = {
   [journal.LEGACY_JOURNAL_META_KEY]: 'altes Änderungsprotokoll (wird migriert)',
   [trash.LEGACY_TRASH_META_KEY]: 'alter Papierkorb (wird migriert)',
   backupFileHandle: 'entfernte Datei-Verknüpfung (wird beim Start gelöscht)',
-  backupFileSync: 'entfernte Datei-Verknüpfung (wird beim Start gelöscht)'
+  backupFileSync: 'entfernte Datei-Verknüpfung (wird beim Start gelöscht)',
+  afterSaveOffer: 'entfernte Einstellung „Nach dem Speichern Backup & PNG anbieten“ (wird beim Start gelöscht)'
 };
 
 // Store-Schlüssel (store.js), unter dem buildBackupObject einen Meta-Schlüssel erwartet – nur Abweichungen
@@ -86,7 +87,6 @@ function fullSample() {
   meta[SHOOTER_META_KEY] = { firstName: 'Max', lastName: 'Muster', country: 'AT' };
   meta[MANTIS_DELETED_META_KEY] = ['12345'];
   meta.mantisEnabled = true;
-  meta.afterSaveOffer = false;
   meta.recordOptions = sanitizeRecordOptions({ ...DEFAULT_RECORD_OPTIONS, showResults: false });
   const sessions = [{ id: 's-1', createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z', date: '2026-12-01' }];
   return { meta, sessions };

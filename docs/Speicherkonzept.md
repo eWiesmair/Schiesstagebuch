@@ -98,16 +98,18 @@ Die Idee, beim Speichern automatisch zu exportieren, ist richtig – die beste U
 | Variante | Gerät | Bewertung |
 |---|---|---|
 | **A) Verknüpfte Datei automatisch überschreiben** | Desktop Chrome/Edge | ❌ entfernt (2026-12): funktionierte nur am PC (Android-Chrome verweigert den Dateizugriff); Ersatz: Cloud-Abgleich (Firebase). |
-| **B) Nach dem Speichern „Sichern & Teilen“ anbieten** | Handy (iOS/Android) | ✅ empfohlen: kleiner Hinweis „Gespeichert – Backup sichern?“ öffnet das Teilen-Menü (iCloud Drive, Google Drive, Mail, Messenger). Ein Tipp, keine Datei-Flut. |
+| **B) Nach dem Speichern „Sichern & Teilen“ anbieten** | Handy (iOS/Android) | ❌ entfernt (2026-12, Nutzerwunsch): Dialog nach „Aktivität speichern“ samt Schalter `afterSaveOffer`. Ersatz: „JSON-Backup speichern“ öffnet am Handy selbst das Teilen-Menü (iCloud Drive, Google Drive, Mail …); PNG über die Eintrag-Ansicht. |
 | **C) Bei jedem Speichern JSON herunterladen** | alle | ⚠️ nur als bewusst gewählte Option: füllt den Download-Ordner, auf iOS erscheint jedes Mal ein Dialog. |
-| **D) Erinnerung** | alle | ✅ zusätzlich: Hinweis „Backup fällig“. Gezählt werden **alle Daten** (Einträge und Stammdaten) seit dem letzten Backup laut Änderungsprotokoll (`countChangesSince`; Einstellungen zählen nicht). **Ohne Cloud-Abgleich:** letztes Backup > 14 Tage alt oder ≥ 5 Änderungen. **Mit Cloud-Abgleich:** höchstens einmal im Monat (> 30 Tage, mindestens eine Änderung) – die Cloud ersetzt kein unabhängiges Backup. Noch nie gesichert: einmal (nur mit Einträgen; Standard-Vorlagen allein nicht). **Abschaltbar** (Einstellungen → JSON-Backup & Import), je Gerät. |
+| **D) Erinnerung** | alle | ✅ zusätzlich: Hinweis „Backup fällig“. Gezählt werden **alle Daten** (Einträge und Stammdaten) seit dem letzten Backup laut Änderungsprotokoll (`countChangesSince`; Einstellungen zählen nicht). **Ohne Cloud-Abgleich:** letztes Backup > 14 Tage alt oder ≥ 5 Änderungen. **Mit Cloud-Abgleich:** höchstens einmal im Monat (> 30 Tage, mindestens eine Änderung) – die Cloud ersetzt kein unabhängiges Backup. Noch nie gesichert: einmal (nur mit Einträgen; Standard-Vorlagen allein nicht). **Abschaltbar** (Einstellungen → Sicherung → JSON-Backup), je Gerät. |
 
-**Umgesetzt:** Einstellungen → „Sicherung“ → „JSON-Backup & Import“ → Schalter **„Nach dem Speichern Backup & PNG anbieten“** (Standard: an,
-Meta `afterSaveOffer`): zeigt nach „Aktivität speichern“ Knöpfe zum Sichern (Handy: Teilen-Menü, PC: Download) und
-zum Erstellen des PNG. Variante C (automatischer Download) wurde nicht umgesetzt.
+**Umgesetzt:** Einstellungen → „Sicherung“ mit drei Klapp-Karten (beim Öffnen zugeklappt): **JSON-Backup** („JSON-Backup
+speichern“ – Handy: Teilen-Menü, PC: Download – und Schalter Backup-Erinnerung), **Stammdaten sichern** (Auswahl) und
+**Importieren** (ein Knopf „JSON importieren“ für beide Dateiarten). Der frühere Schalter
+„Nach dem Speichern Backup & PNG anbieten“ (Meta `afterSaveOffer`) ist entfernt; der Meta-Wert wird beim Start gelöscht
+(`main.js`: `removeLegacyData`). Variante C (automatischer Download) wurde nicht umgesetzt.
 
 Die Backup-Datei enthält immer **alles** (Einträge, alle Stammdaten, Schützendaten, Behördenkontakte, MantisX-IDs gelöschter
-Einträge, Einstellungen wie im Cloud-Abgleich: MantisX-Freigabe, „Nach dem Speichern anbieten“, Nachweis-Optionen – Feld
+Einträge, Einstellungen wie im Cloud-Abgleich: MantisX-Freigabe, Nachweis-Optionen – Feld
 `settings`) mit Zeitstempel im Namen,
 z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 
@@ -123,7 +125,7 @@ z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 | `shooterProfile` | Schützendaten (Meta `shooterProfile`) | nur wenn hier noch leer |
 | `authorityLog` | Behördenkontakte | zusammenführen |
 | `mantisDeletedIds` | MantisX-IDs gelöschter Einträge | Vereinigung |
-| `settings` | `mantisEnabled`, `afterSaveOffer`, `recordOptions` (wie Cloud-Abgleich) | nur hier nicht gesetzte, vom Standard abweichende |
+| `settings` | `mantisEnabled`, `recordOptions` (wie Cloud-Abgleich); ältere Backups ggf. mit `afterSaveOffer` (entfernt, wird übergangen) | nur hier nicht gesetzte, vom Standard abweichende |
 
 Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, Cloud-Konfiguration/-Schlüssel/-Lesezeiger, automatischer Abgleich,
 Änderungsprotokoll, Papierkorb, Entwurf.
@@ -136,11 +138,12 @@ Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, Cloud
 - **Prüfung der Daten:** Datum, Zahlen, Texte und Symbole werden validiert (schützt auch vor manipulierten Dateien).
 - Damit funktioniert der Weg *Handy → Backup teilen → PC → Import* ohne Datenverlust in beide Richtungen.
 
-**Stammdaten teilen** (Einstellungen → „Sicherung“ → „Stammdaten teilen“): eigene Datei (`kind: "stammdaten"`,
+**Stammdaten sichern** (Einstellungen → „Sicherung“ → „Stammdaten sichern“): eigene Datei (`kind: "stammdaten"`,
 `SchiessTagebuch_Stammdaten_<Datum>.json`) nur mit den gewählten Listen (Schießstände, Munition, Wertungsmodi,
 Vereine ohne Mitglieds-/Lizenznummer) – keine Trainings, Waffen, Schützendaten oder Behördenkontakte. Hier gilt
 die Datei als maßgeblich: gleiche ID, sonst gleicher Name → Felder aus der Datei, eigene ID und eigene
-Mitgliedsdaten bleiben; neue Datensätze werden ergänzt, nichts wird gelöscht. Beide Import-Knöpfe erkennen die Datei.
+Mitgliedsdaten bleiben; neue Datensätze werden ergänzt, nichts wird gelöscht. Der gemeinsame Knopf „JSON importieren“
+erkennt die Datei (`core/share.js`: `isShareFile`) und führt sie wie oben zusammen; ein eigener Stammdaten-Import-Knopf entfällt.
 
 **Echte Synchronisierung** (automatisch, ohne Datei): umgesetzt als freiwilliger **Cloud-Abgleich** über das
 eigene Firebase-Projekt jedes Nutzers, Ende-zu-Ende-verschlüsselt (Stufe 7). Die lokale Datenbank bleibt
@@ -153,7 +156,7 @@ Hauptspeicher; JSON-Backup und Import bleiben als Notfallweg.
 | Stufe | Inhalt | Stand |
 |---|---|---|
 | 1 | `persist()` + Statusanzeige + Speicherort („GitHub-Seite“ / „lokale Datei“ + Browser) + Backup-Erinnerung | ✅ umgesetzt |
-| 2 | Nach dem Speichern: **Backup sichern** (Handy: Teilen-Menü, PC: Download) **und Grafik teilen** anbieten; abschaltbar | ✅ umgesetzt |
+| 2 | Nach dem Speichern: **Backup sichern** **und Grafik teilen** anbieten | ❌ entfernt (2026-12); Backup-Knopf öffnet am Handy das Teilen-Menü |
 | 3 | Import mit Zusammenführen, Vorschau, einer Transaktion und Validierung | ✅ umgesetzt |
 | 4 | Papierkorb ✅ (auch für „Tagebuch leeren“); Schnappschuss vor Import offen | teilweise |
 | 5 | Verknüpfte Datei dauerhaft merken (Desktop) | ❌ verworfen – Direkt-Sync entfernt |
@@ -165,7 +168,7 @@ Hauptspeicher; JSON-Backup und Import bleiben als Notfallweg.
 ## 6. Entscheidungen
 
 1. **Hauptadressen:** Android → lokale Datei, iPhone → GitHub-Seite als installierte App (siehe 7).
-2. **Nach dem Speichern:** Backup **und** Grafik anbieten (Standard: an, abschaltbar unter „Einstellungen“).
+2. **Nach dem Speichern:** nur Hinweis „Im Tagebuch gespeichert“; das frühere Backup-/PNG-Angebot ist entfernt (Nutzerwunsch 2026-12).
 3. **Beispieldaten:** komplett entfernt – jeder beginnt mit einem leeren Tagebuch.
 
 ---
@@ -186,5 +189,5 @@ erscheint jedes Mal ein leeres Tagebuch). Test: Eintrag speichern, Browser kompl
 **Abgleich zwischen den Geräten:**
 - Automatisch: **Cloud-Abgleich** mit eigenem Firebase-Projekt (nur GitHub-Seite/installierte App) –
   [Anleitung](Firebase-Einrichtung.md).
-- Ohne Cloud: Nach dem Speichern „Backup sichern“ → z. B. in Google Drive/iCloud Drive ablegen → am anderen Gerät
+- Ohne Cloud: Einstellungen → Sicherung → „JSON-Backup speichern“ → z. B. in Google Drive/iCloud Drive ablegen → am anderen Gerät
   „JSON importieren“. Der Import führt zusammen, nichts geht verloren.

@@ -64,7 +64,7 @@ abgeglichen; ist er es nicht, sammelt die App die Änderungen und schickt sie be
   - ✅ `trash`: Papierkorb (gelöschte Einträge, 30 Tage).
   - `syncConfig`: `{ url, username, token, enabled }` (Stufe 3)
   - `syncState`: `{ pushedRev, cursor, lastSyncAt, lastError }` (Stufe 3) – `pushedRev` = höchste hochgeladene Änderungsnummer.
-- Nicht synchronisiert (gerätebezogen): Entwurf (`localStorage`), `afterSaveOffer`,
+- Nicht synchronisiert (gerätebezogen): Entwurf (`localStorage`), `afterSaveOffer` (inzwischen entfernt),
   `lastBackupAt`, `recordOptions`, `syncConfig`.
 
 ### 3.2 Server (Empfehlung: PHP 8 + PDO)

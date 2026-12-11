@@ -54,9 +54,9 @@ describe('collectSyncRecords', () => {
 
   it('kennt die Meta-Schlüssel der synchronisierten Daten', () => {
     expect(SYNC_META_KEYS).toEqual(['customWeapons', 'customAmmo', 'customRanges', 'scoringProfiles', 'targets', 'clubs', 'authorityLog', 'shooterProfile', 'mantisDeletedIds',
-      'mantisEnabled', 'afterSaveOffer', 'recordOptions']);
+      'mantisEnabled', 'recordOptions']);
     expect(SYNC_META_KEYS.map(metaKeyKind)).toEqual(['weapon', 'ammo', 'range', 'profile', 'target', 'club', 'authority', 'shooter', 'mantis',
-      'setting', 'setting', 'setting']);
+      'setting', 'setting']);
     // Gerätebezogenes bleibt lokal
     ['autoSync', 'cloudSync', 'cloudConfig', 'lastBackupAt'].forEach(key => expect(SYNC_META_KEYS).not.toContain(key));
   });
@@ -68,10 +68,10 @@ describe('collectSyncRecords', () => {
   });
 
   it('Einstellungen: je Einstellung ein Datensatz setting:<Schlüssel> (nur gültige Werte)', () => {
+    // afterSaveOffer: entfernte Einstellung – wird nicht mehr abgeglichen
     const records = collectSyncRecords({ meta: { mantisEnabled: true, afterSaveOffer: false, recordOptions: { period: 'year' } } });
     expect(records).toEqual([
       { kind: 'setting', id: 'mantisEnabled', updatedAt: '', record: { value: true } },
-      { kind: 'setting', id: 'afterSaveOffer', updatedAt: '', record: { value: false } },
       { kind: 'setting', id: 'recordOptions', updatedAt: '', record: { value: { period: 'year' } } }
     ]);
     expect(collectSyncRecords({ meta: { mantisEnabled: 'ja', afterSaveOffer: null, recordOptions: [] } })).toEqual([]);

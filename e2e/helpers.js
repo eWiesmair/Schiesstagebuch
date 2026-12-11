@@ -38,9 +38,7 @@ export async function captureHits(page, keys) {
 
 export async function saveSession(page) {
   await page.click('#btnSaveSession');
-  await visible(page, 'afterSaveModal');
-  await page.click('#btnAfterSaveClose');
-  await expect(page.locator('#afterSaveModal')).toBeHidden();
+  await expect(page.locator('#toast')).toContainText('gespeichert');
 }
 
 // Download auslösen und prüfen, dass eine echte PNG-Datei ankommt
@@ -63,11 +61,14 @@ export async function openSettingsPage(page, key) {
   await expect(page.locator('#settingsPageTitle')).toBeVisible();
 }
 
-// Einstellungen → Funktionen: eine Funktion aufklappen (id: featureMantis | featureKi; Standard: alle zugeklappt)
-export async function openFeature(page, id) {
+// Einstellungen: eine Klapp-Karte aufklappen (Standard: alle zugeklappt), z. B. backupJson | backupShare | backupImport
+export async function openCard(page, id) {
   if (await page.locator(`#${id}Body`).isHidden()) await page.click(`#${id} .master-toggle`);
   await visible(page, `${id}Body`);
 }
+
+// Einstellungen → Funktionen: eine Funktion aufklappen (id: featureMantis | featureKi)
+export const openFeature = openCard;
 
 // Einstellungen → Funktionen: MantisX freischalten (Standard: aus) und zurück zur Startseite
 export async function enableMantis(page) {

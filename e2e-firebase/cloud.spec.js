@@ -220,7 +220,7 @@ async function captureAndSave(page, keys) {
   await page.click('#tabBtnHits');
   for (const key of keys) await page.keyboard.press(key);
   await page.click('#btnSaveSession');
-  await page.click('#btnAfterSaveClose');
+  await expect(page.locator('#toast')).toContainText('gespeichert');
 }
 
 // „Jetzt abgleichen“ liegt auf der Cloud-Seite der Einstellungen
@@ -231,7 +231,7 @@ async function clickSync(page) {
 
 // Hauptbereiche sind Unterseiten; Unterbereiche der Cloud-Seite (Cloud-Stand prüfen, Gespeicherte Daten …) dort aufklappen
 async function openBackupSection(page, id) {
-  const pageKey = { backupFeatures: 'features', featureMantis: 'features', backupData: 'data', backupJson: 'data', backupCloud: 'cloud', backupDb: 'cloud', backupDbLocal: 'cloud', backupDbCloud: 'cloud', backupCleanup: 'cleanup' }[id];
+  const pageKey = { backupFeatures: 'features', featureMantis: 'features', backupData: 'data', backupCloud: 'cloud', backupDb: 'cloud', backupDbLocal: 'cloud', backupDbCloud: 'cloud', backupCleanup: 'cleanup' }[id];
   await gotoSettingsPage(page, pageKey);
   await expandCloudItem(page, id);
 }
@@ -486,13 +486,12 @@ test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import 
   await page2.click('#btnHeaderHome');
   await gotoSettingsPage(page2, 'cloud');
   await expect(page2.locator('#cloudSyncInfo')).not.toContainText('ausstehend', { timeout: 15000 });
-  // Gerät B schaltet „Nach dem Speichern anbieten“ aus → wird automatisch hochgeladen
-  await openBackupSection(page2, 'backupData');
-  await openBackupSection(page2, 'backupJson');
-  await page2.locator('#toggleAfterSaveOffer').uncheck({ force: true });
+  // Einstellungen in der Cloud: MantisX ja, entfernte Einstellung „Nach dem Speichern anbieten“ nicht mehr
   const recordIds = async () => ((await api(`${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/users/${uid}/records?pageSize=100`)).documents || [])
     .map(d => d.name.split('/').pop());
-  await expect.poll(recordIds, { timeout: 15000 }).toContain('setting:afterSaveOffer');
+  const ids = await recordIds();
+  expect(ids).toContain('setting:mantisEnabled');
+  expect(ids).not.toContain('setting:afterSaveOffer');
   await context2.close();
 
   // Gerät C: Import-Vorschau schon vor dem ersten Abgleich offen – alles neu; der Abgleich bringt nur die
@@ -519,9 +518,6 @@ test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import 
   await gotoSettingsPage(page, 'cloud');
   await clickSync(page);
   await expect(syncResult(page)).toContainText('1 in den Papierkorb');
-  await openBackupSection(page, 'backupData');
-  await openBackupSection(page, 'backupJson');
-  await expect(page.locator('#toggleAfterSaveOffer')).not.toBeChecked();
   await openBackupSection(page, 'backupCleanup');
   await page.click('#btnEmptyTrash');
   await page.click('#btnConfirmOk');
