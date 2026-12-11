@@ -160,8 +160,9 @@ verlässt sie die App.
   besteht und beim Zurückkehren in die App (höchstens alle 2 min); nach dem Speichern werden die Änderungen nach ~2 s
   hochgeladen; automatisch gelesen werden nur die seit dem letzten Abgleich geänderten Datensätze („Jetzt abgleichen“
   und spätestens alle 7 Tage: alle). Offline wird nur lokal gespeichert und später abgeglichen; noch nicht hochgeladene
-  Änderungen stehen unter „Jetzt abgleichen“. Noch offen: Gerät per Link/QR verbinden, Sync-Passwort ändern,
-  Cloud-Daten löschen, Status-Symbol im App-Kopf ([Anleitung](docs/Firebase-Einrichtung.md),
+  Änderungen stehen unter „Jetzt abgleichen“. Im eingerichteten Zustand: **Sync-Passwort ändern** und **Cloud-Daten
+  löschen und neu hochladen** (für einen fehlerhaften Cloud-Stand). Noch offen: Gerät per Link/QR verbinden,
+  Status-Symbol im App-Kopf ([Anleitung](docs/Firebase-Einrichtung.md),
   [Technik](docs/Firebase-Sync-Konzept.md))
 - **Datenbanken** – Einstellungen → „Datenbanken“: **Lokal** (kompakte Übersicht: Tagebuch – Einträge, Schüsse, Behördenkontakte – und alle Stammdaten in der
   Reihenfolge der Stammdaten-Ansicht; letztes Backup, letzter Abgleich nur bei eingerichteter Cloud, Speicherort, Schutz) und **Cloud** („Cloud-Stand prüfen“: je Datenart Anzahl lokal/Cloud und was

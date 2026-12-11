@@ -15,7 +15,7 @@ import { CryptoError, decryptJson, encryptJson } from '../core/crypto.js';
 import { sanitizeAmmoList } from '../core/ammo.js';
 import { sanitizeAuthorityLog } from '../core/authority.js';
 import {
-  dbApplyRemoteChanges, dbGetJournal, dbGetMeta, dbGetTrash, dbMarkSynced, dbReadSyncState, dbSetMeta, onJournalChange
+  dbApplyRemoteChanges, dbClearSyncedMarks, dbDeleteMeta, dbGetJournal, dbGetMeta, dbGetTrash, dbMarkSynced, dbReadSyncState, dbSetMeta, onJournalChange
 } from '../core/db.js';
 import { formatDateTime } from '../core/format.js';
 import { MANTIS_DELETED_META_KEY, mergeMantisDeletedIds, sanitizeJournal } from '../core/journal.js';
@@ -24,7 +24,7 @@ import { sanitizeClubList, sanitizeShooter } from '../core/people.js';
 import { sanitizeRangeList } from '../core/ranges.js';
 import { defaultTargets, sanitizeTargetList } from '../core/targets.js';
 import { sanitizeTrash } from '../core/trash.js';
-import { listRecords, listRecordsSince, putRecord } from '../cloud/firebase.js';
+import { deleteAllRecords, listRecords, listRecordsSince, putRecord } from '../cloud/firebase.js';
 import { store } from '../store.js';
 import { refreshAfterMasterImport, renderBackupView } from './backup.js';
 import { getCloudContext, waitForCloud } from './cloud.js';
@@ -93,6 +93,7 @@ export function renderCloudSyncPanel(cloudBusy = false) {
   if (!btn) return;
   const ctx = getCloudContext();
   btn.disabled = cloudBusy || sync.busy || !isReady(ctx);
+  byId('btnCloudReupload').disabled = btn.disabled;
   btn.querySelector('span').textContent = sync.busy ? 'Gleiche ab …' : 'Jetzt abgleichen';
   renderSyncInfo();
   byId('inputCloudAutoSync').checked = auto.enabled;
@@ -504,7 +505,36 @@ export function startCloudSync() {
   });
 }
 
+/**
+ * „Cloud-Daten löschen und neu hochladen“: alle Datensätze in der Cloud löschen (Schlüsselbund/Sync-Passwort bleiben),
+ * die Abgleich-Markierungen und den Lesezeiger dieses Geräts zurücksetzen und danach alles von diesem Gerät hochladen.
+ * Andere Geräte laden beim nächsten Abgleich nichts Neues: gleiche Stände gelten als gleich, nur dort noch vorhandene
+ * (hier fehlende) Datensätze laden sie wieder hoch.
+ */
+export function startCloudReupload() {
+  const ctx = getCloudContext();
+  if (!isReady(ctx) || sync.busy) return;
+  openConfirm(
+    'Cloud-Daten löschen und neu hochladen?',
+    'Alle Datensätze in der Cloud werden gelöscht und anschließend vollständig von diesem Gerät neu hochgeladen. Nur sinnvoll, wenn der Cloud-Stand fehlerhaft ist. Änderungen, die nur auf einem anderen Gerät oder in der Cloud liegen und hier fehlen, gehen verloren, bis dieses andere Gerät sie wieder hochlädt. Sync-Passwort und Anmeldung bleiben. Tipp: vorher ein JSON-Backup sichern.',
+    () => runSyncTask(async () => {
+      const now = getCloudContext();
+      if (!isReady(now)) throw Object.assign(new Error('nicht bereit'), { userMessage: 'Cloud-Abgleich ist nicht mehr eingerichtet.' });
+      await waitForCloud();
+      const removed = await deleteAllRecords(now.user.uid);
+      await dbClearSyncedMarks();
+      await dbDeleteMeta(CLOUD_SYNC_META_KEY);
+      sync.last = null;
+      sync.compare = null;
+      showToast(`${removed} Cloud-Datensätze gelöscht – lade neu hoch …`);
+      await executeSync(now);
+    }),
+    { okLabel: 'Löschen & hochladen' }
+  );
+}
+
 export function bindCloudSyncEvents() {
+  byId('btnCloudReupload').addEventListener('click', startCloudReupload);
   byId('btnCloudSync').addEventListener('click', startCloudSync);
   byId('btnCloudCompare').addEventListener('click', checkCloudState);
   byId('inputCloudAutoSync').addEventListener('change', (e) => setAutoSync(e.target.checked));

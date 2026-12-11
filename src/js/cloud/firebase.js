@@ -10,7 +10,7 @@ import {
 } from 'firebase/auth';
 import {
   collection, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore, query, runTransaction, serverTimestamp, setDoc,
-  Timestamp, where
+  Timestamp, where, writeBatch
 } from 'firebase/firestore/lite';
 
 const APP_NAME = 'schiesstagebuch';
@@ -89,6 +89,22 @@ export async function createKeyringIfMissing(uid, keyring) {
   });
 }
 
+/**
+ * Schlüsselbund ersetzen (Sync-Passwort ändern), aber nur, wenn er seit dem Lesen unverändert ist
+ * (expectedWrapped = verpackter Datenschlüssel des gelesenen Stands; Transaktion: zwei Geräte gleichzeitig → nur eines gewinnt).
+ * Liefert { replaced: true } oder { replaced: false } (inzwischen geändert oder gelöscht).
+ */
+export async function replaceKeyring(uid, expectedWrapped, keyring) {
+  const { db } = need();
+  return runTransaction(db, async (tx) => {
+    const ref = keyringRef(db, uid);
+    const snap = await tx.get(ref);
+    if (!snap.exists() || snap.data().wrapped !== expectedWrapped) return { replaced: false };
+    tx.set(ref, { ...keyring, updatedAt: serverTimestamp() });
+    return { replaced: true };
+  });
+}
+
 const recordsRef = (db, uid) => collection(db, 'users', uid, 'records');
 const toIso = (ts) => (ts && typeof ts.toMillis === 'function' ? new Date(ts.toMillis()).toISOString() : '');
 
@@ -122,6 +138,20 @@ export async function listRecordsSince(uid, sinceIso) {
   const since = Timestamp.fromMillis(Date.parse(sinceIso));
   const snap = await getDocs(query(recordsRef(db, uid), where('serverTime', '>', since)));
   return snap.docs.map(toRecord);
+}
+
+const DELETE_BATCH = 400; // Firestore: höchstens 500 Schreibvorgänge je Stapel
+
+// Alle Datensatz-Dokumente löschen (der Schlüsselbund bleibt). Liefert die Anzahl gelöschter Dokumente.
+export async function deleteAllRecords(uid) {
+  const { db } = need();
+  const snap = await getDocs(recordsRef(db, uid));
+  for (let i = 0; i < snap.docs.length; i += DELETE_BATCH) {
+    const batch = writeBatch(db);
+    snap.docs.slice(i, i + DELETE_BATCH).forEach(d => batch.delete(d.ref));
+    await batch.commit();
+  }
+  return snap.docs.length;
 }
 
 // Einen Datensatz schreiben (Regeln: nur neuere Stände; enc '' bei Löschung)

@@ -430,6 +430,31 @@ export function dbApplyRemoteChanges(items, nowIso) {
   }));
 }
 
+// Alle „abgeglichen“-Markierungen (y) im Journal entfernen: alles gilt als nicht in der Cloud (z. B. nach „Cloud-Daten
+// löschen und neu hochladen“). Die Daten selbst bleiben unverändert; Löschungen nie abgeglichener Datensätze entfallen
+// beim nächsten Abgleich (nichts hochzuladen). Liefert die Anzahl geänderter Zeilen.
+export function dbClearSyncedMarks() {
+  if (!db) return Promise.reject(new Error('Datenbank nicht offen'));
+  return enqueueJournalTask(() => new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_JOURNAL, 'readwrite');
+    const rows = tx.objectStore(STORE_JOURNAL);
+    let cleared = 0;
+    rows.openCursor().onsuccess = (e) => {
+      const cursor = e.target.result;
+      if (!cursor) return;
+      if (cursor.value.y) {
+        const { y, ...rest } = cursor.value; // eslint-disable-line no-unused-vars
+        cursor.update(rest);
+        cleared += 1;
+      }
+      cursor.continue();
+    };
+    tx.oncomplete = () => resolve(cleared);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('Zurücksetzen abgebrochen'));
+  }));
+}
+
 // Hochgeladene Stände im Journal als abgeglichen markieren: items = [{ kind, id, rev }].
 // Wurde ein Datensatz inzwischen erneut geändert (r ≠ rev), bleibt er ausstehend (wie markSynced in journal.js).
 export function dbMarkSynced(items) {

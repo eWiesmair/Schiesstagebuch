@@ -1,8 +1,8 @@
 # Cloud-Abgleich: Anleitung (eigenes Firebase-Projekt)
 
-> **Stand 2026-12-10:** Einrichtung, „Jetzt abgleichen“ und automatischer Abgleich sind in der App verfügbar.
-> Noch **nicht** verfügbar: „Weiteres Gerät per Link/QR verbinden“, „Sync-Passwort ändern“ und „Cloud-Daten
-> löschen“ in der App (Notwege unten). Technik: [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md).
+> **Stand 2026-12-11:** Einrichtung, „Jetzt abgleichen“, automatischer Abgleich, „Sync-Passwort ändern“ und
+> „Cloud-Daten löschen und neu hochladen“ sind in der App verfügbar (Abschnitt „Pflege“ unten).
+> Noch **nicht** verfügbar: „Weiteres Gerät per Link/QR verbinden“ (Notwege unten). Technik: [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md).
 
 Mit einem eigenen, kostenlosen Firebase-Projekt (Google) gleicht das Schießtagebuch Handy und PC ab und
 sichert alles außerhalb des Browsers. **Niemand außer dir hat Zugriff**, und alle Inhalte werden auf deinem
@@ -138,15 +138,31 @@ Später einfacher *(geplant)*: am ersten Gerät **Weiteres Gerät verbinden** �
 | „N nicht übernommen (gleicher Name, andere ID – bitte einen umbenennen)“ | gleichnamige Stammdaten wurden auf zwei Geräten getrennt angelegt: auf einem Gerät umbenennen (oder löschen), dann erneut abgleichen |
 | „N nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)“ | ein Gerät mit neuerer App hat eine neue Datenart oder Einstellung hochgeladen: Seite neu laden („Nach Update suchen“); der nächste Abgleich übernimmt sie |
 | „N aus neuerer App-Version – bitte App aktualisieren“ | dieses Gerät hat eine ältere App: Seite neu laden („Nach Update suchen“) |
-| „N fehlgeschlagen – bitte erneut abgleichen“ | erneut abgleichen; bleibt es, war ein Datensatz evtl. zu groß (sehr lange Texte) |
+| „N fehlgeschlagen – bitte erneut abgleichen“ | erneut abgleichen; bleibt es: „Über die App → Infos kopieren“ und melden |
+| „N Datensatz ist zu groß für die Cloud – nur lokal …“ | der Eintrag (verschlüsselt ≥ 700.000 Zeichen) liegt nur auf diesem Gerät: JSON-Backup sichern, Eintrag verkleinern oder aufteilen (z. B. weniger Durchgänge je Aktivität) |
 | „Unerwarteter Fehler (…)“ | erneut versuchen; sonst „Über die App → Infos kopieren“ und melden |
+
+## Pflege (im eingerichteten Zustand)
+
+Einstellungen → Cloud-Abgleich, unterhalb von „Jetzt abgleichen“:
+
+- **Sync-Passwort ändern:** bisheriges Passwort, neues Passwort (mind. 10 Zeichen) und Wiederholung eingeben. Die
+  Datensätze bleiben unverändert – nur der Datenschlüssel wird mit dem neuen Passwort neu verpackt. Andere Geräte
+  bleiben entsperrt und brauchen das neue Passwort erst, wenn sie neu entsperrt werden (z. B. nach Abmelden). Das
+  Passwort lässt sich auch hier nicht zurücksetzen. Wurde es inzwischen auf einem anderen Gerät geändert, erscheint
+  ein Hinweis – dann erneut versuchen.
+- **Cloud-Daten löschen und neu hochladen:** für einen fehlerhaften Cloud-Stand. Löscht **alle Datensätze in der
+  Cloud** und lädt danach den Stand **dieses Geräts** vollständig neu hoch. Sync-Passwort und Anmeldung bleiben.
+  Was nur in der Cloud oder auf einem anderen Gerät liegt und hier fehlt, ist weg, bis das andere Gerät es beim
+  nächsten Abgleich wieder hochlädt – deshalb am besten auf dem Gerät mit dem vollständigsten Stand ausführen, vorher
+  abgleichen und ein JSON-Backup sichern. Hilft **nicht** bei vergessenem Sync-Passwort (siehe unten).
 
 ## Notfälle
 
 - **Anmelde-Passwort vergessen:** Firebase-Konsole → Authentication → Nutzer → Menü der Zeile → **Passwort
   zurücksetzen** (Mail an die hinterlegte Adresse). Benutzer **nicht** löschen und neu anlegen – der neue hätte eine
   andere Benutzer-ID (Regeln neu setzen, alte Cloud-Daten wären verwaist).
-- **Sync-Passwort vergessen** (in der App noch ohne eigene Funktion): Die Cloud-Kopie ist dann unlesbar, die Daten
+- **Sync-Passwort vergessen** (die App kann es nicht zurücksetzen; „Sync-Passwort ändern“ braucht das alte): Die Cloud-Kopie ist dann unlesbar, die Daten
   auf den Geräten bleiben. Neu beginnen:
   1. Auf **jedem** Gerät: JSON-Backup sichern, dann **Abmelden**.
   2. Firebase-Konsole → Firestore Database → Daten → Sammlung `users` löschen (samt Unterdaten).
