@@ -13,7 +13,7 @@ Android: *Chrome-Menü → App installieren*. Danach startet sie vom Home-Bildsc
 Oder als einzelne Datei: <https://ewiesmair.github.io/Schiesstagebuch/Schiesstagebuch.html> öffnen und im Browser
 speichern (*Seite speichern unter*). Die gespeicherte Datei läuft ohne Installation, Server und **Internetverbindung**,
 z. B. direkt vom Handy-Speicher. Für die installierte App ist sie **nicht** nötig.
-Alle Daten bleiben lokal im Browser (IndexedDB). Über **Einstellungen → Sicherung → JSON-Backup** lassen sie sich
+Alle Daten bleiben lokal im Browser (IndexedDB). Über **Einstellungen → Sicherung → Backup** lassen sie sich
 sichern und auf ein anderes Gerät übertragen.
 
 **Achtung:** GitHub-Seite und lokale Datei haben **getrennte** Datenbanken (ebenso jeder Browser).
@@ -155,8 +155,8 @@ verlässt sie die App.
   Ergebnis (ohne/mit Beanstandung, offen), Frist/Wiedervorlage und Notiz; fällige Fristen werden hervorgehoben
   (auch auf der Startseite). Im JSON-Backup enthalten; der Import ergänzt neue und ersetzt nur neuere Stände.
 - **Backup** – Einstellungen → „Sicherung“ mit drei Klapp-Karten wie bei „Funktionen“ (beim Öffnen zugeklappt, Status als Pille):
-  **JSON-Backup** (vollständiges Tagebuch speichern, am Handy über das Teilen-Menü; Pille „Zuletzt …“/„Backup fällig“; darin der
-  Schalter Backup-Erinnerung), **Stammdaten sichern** mit Auswahl (nur Schießstände, Munition, Scheiben, Wertungsmodi, Vereine –
+  **Backup** (Knopf „Backup speichern“: vollständiges Tagebuch als JSON, am Handy über das Teilen-Menü; Pille „Zuletzt …“/„Backup fällig“; darin der
+  Schalter Backup-Erinnerung), **Stammdaten** (ohne Pille; Knopf „Stammdaten speichern“, gleich breit wie „Backup speichern“) mit Auswahl (nur Schießstände, Munition, Scheiben, Wertungsmodi, Vereine –
   ohne Trainings, Waffen und persönliche Daten; einer pflegt, die anderen importieren: neue Datensätze kommen dazu, gleichnamige
   werden aktualisiert) und **Importieren** mit **einem** Knopf „JSON importieren“ für beide Dateiarten (erkennt Backup bzw.
   Stammdaten am Inhalt; Zusammenführen mit Vorschau).
@@ -271,7 +271,7 @@ src/
       backup.js       JSON-Backup, Import-Normalisierung
       mantisImport.js MantisX-CSV-Import: CSV lesen, Durchgänge je Session, Waffe zuordnen, Import planen
       moveRun.js      Durchgang zwischen Aktivitäten verschieben: Ziele, Plan mit beiden Einträgen
-      share.js        Stammdaten sichern/weitergeben: Export der Auswahl, Import mit Aktualisierung (ID/Name)
+      share.js        Stammdaten speichern/weitergeben: Export der Auswahl, Import mit Aktualisierung (ID/Name)
       trash.js        Papierkorb (30 Tage)
       journal.js      Änderungsprotokoll je Datensatz (Fingerabdruck, Grabsteine, Abgleich-Status)
       cloudSync.js    Cloud-Abgleich: Vergleich lokal ↔ Cloud, Einspielen, Hochlade-Plan, Auto-Abgleich-Entscheidung

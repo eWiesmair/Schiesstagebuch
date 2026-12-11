@@ -1,4 +1,4 @@
-// Einstellungen-Ansicht (intern „backup“): Sicherung (JSON-Backup, nur Stammdaten sichern, gemeinsamer Import).
+// Einstellungen-Ansicht (intern „backup“): Sicherung (Backup, nur Stammdaten speichern, gemeinsamer Import).
 import { sanitizeAmmoList } from '../core/ammo.js';
 import { mergeAuthorityLog } from '../core/authority.js';
 import { dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
@@ -59,7 +59,7 @@ export function renderBackupView() {
 
   const reminder = currentBackupReminder();
   const backupSummary = reminder.due ? 'Backup fällig' : (store.lastBackupAt ? `Zuletzt ${formatDateTime(store.lastBackupAt).slice(0, 10)}` : '');
-  // Backup-Stand an der Karte „JSON-Backup“ und in der Übersicht (Seite „Sicherung“), damit „Backup fällig“ auch zugeklappt auffällt
+  // Backup-Stand an der Karte „Backup“ und in der Übersicht (Seite „Sicherung“), damit „Backup fällig“ auch zugeklappt auffällt
   setSectionSummary('backupData', backupSummary, reminder.due ? 'warn' : '');
   setSectionSummary('backupJson', backupSummary, reminder.due ? 'warn' : '');
   renderShareSelection();
@@ -68,7 +68,7 @@ export function renderBackupView() {
   renderDbSections();
 }
 
-/* ---------- Nur Stammdaten sichern (Datei zum Weitergeben) ---------- */
+/* ---------- Nur Stammdaten speichern (Datei zum Weitergeben) ---------- */
 
 const SHARE_COUNT_IDS = { ranges: 'shareCountRanges', ammo: 'shareCountAmmo', targets: 'shareCountTargets', profiles: 'shareCountProfiles', clubs: 'shareCountClubs' };
 const SHARE_STORE_KEYS = { ranges: 'customRanges', ammo: 'customAmmo', targets: 'targets', profiles: 'scoringProfiles', clubs: 'clubs' };
@@ -88,7 +88,6 @@ export function renderShareSelection() {
   });
   const count = countSelectedShareRecords();
   byId('btnExportShared').disabled = count === 0;
-  setSectionSummary('backupShare', count ? `${count} ${count === 1 ? 'Datensatz' : 'Datensätze'}` : '');
 }
 
 export async function exportSharedMasterData() {

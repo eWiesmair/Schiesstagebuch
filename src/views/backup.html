@@ -19,7 +19,7 @@
         <div class="rounded-2xl bg-tactical-900 border border-white/10 overflow-hidden">
 <button type="button" id="settingsRow-data" data-settings-page="data" class="w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] text-left hover:bg-white/5 transition border-b border-white/10 last:border-b-0">
           <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-850 flex items-center justify-center"><svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 19h14"/></svg></span>
-          <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Sicherung</span><span class="block text-[11px] text-slate-400 leading-snug">Backup, Stammdaten sichern, Importieren</span></span>
+          <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Sicherung</span><span class="block text-[11px] text-slate-400 leading-snug">Backup, Stammdaten, Importieren</span></span>
           <span data-hub-summary="backupData" class="hidden shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-semibold bg-white/5 border-white/10 text-slate-400"></span>
           <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </button>
@@ -157,7 +157,7 @@
           </div>
         </section>
 
-        <!-- Sicherung: Klapp-Karten JSON-Backup (mit Backup-Erinnerung), Stammdaten sichern, Importieren -->
+        <!-- Sicherung: Klapp-Karten Backup (mit Backup-Erinnerung), Stammdaten, Importieren -->
         <section id="backupData" class="space-y-3.5">
           <h2>
             <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupDataBody">
@@ -169,11 +169,11 @@
           <!-- Klapp-Karten im Stil von „Funktionen“ (Standard: zugeklappt, Status als Pille im Kopf) -->
           <div id="backupDataBody" class="master-body hidden">
             <div class="space-y-2.5">
-              <!-- JSON-Backup: vollständiges Tagebuch; Backup-Erinnerung (je Gerät) gehört dazu -->
+              <!-- Backup: vollständiges Tagebuch; Backup-Erinnerung (je Gerät) gehört dazu -->
               <section id="backupJson" class="rounded-xl bg-tactical-950 border border-white/10">
                 <h3>
                   <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="backupJsonBody">
-                    <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">JSON-Backup</span><span class="block text-[11px] text-slate-400 leading-snug">Vollständiges Tagebuch sichern</span></span>
+                    <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Backup</span><span class="block text-[11px] text-slate-400 leading-snug">Vollständiges Tagebuch sichern</span></span>
                     <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
                     <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                   </button>
@@ -182,7 +182,7 @@
                   <div class="text-[11px] text-slate-400">Letztes Backup: <span id="backupLastExport" class="font-semibold text-slate-200">Noch keines</span></div>
                   <p class="text-[11px] text-slate-400">Alle Einträge, Stammdaten und Einstellungen. Am Handy öffnet sich das Teilen-Menü (iCloud Drive, Google Drive, Mail …).</p>
                   <div class="flex flex-wrap gap-2">
-                    <button id="btnExportJson" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>JSON-Backup speichern</span></button>
+                    <button id="btnExportJson" type="button" class="min-w-[12rem] justify-center px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Backup speichern</span></button>
                   </div>
                   <label class="flex items-center justify-between gap-3 cursor-pointer select-none p-3 rounded-xl bg-tactical-900 border border-white/10">
                     <div>
@@ -201,8 +201,7 @@
               <section id="backupShare" class="rounded-xl bg-tactical-950 border border-white/10">
                 <h3>
                   <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="backupShareBody">
-                    <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Stammdaten sichern</span><span class="block text-[11px] text-slate-400 leading-snug">Auswahl zum Weitergeben, ohne persönliche Daten</span></span>
-                    <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                    <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Stammdaten</span><span class="block text-[11px] text-slate-400 leading-snug">Auswahl zum Weitergeben, ohne persönliche Daten</span></span>
                     <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                   </button>
                 </h3>
@@ -218,7 +217,7 @@
                   </fieldset>
                   <p class="text-[11px] text-slate-500 -mt-1">Vereine ohne Mitglieds- und Lizenznummer.</p>
                   <div class="flex flex-wrap gap-2">
-                    <button id="btnExportShared" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Stammdaten sichern</span></button>
+                    <button id="btnExportShared" type="button" class="min-w-[12rem] justify-center px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Stammdaten speichern</span></button>
                   </div>
                 </div>
               </section>

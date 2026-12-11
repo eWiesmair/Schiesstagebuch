@@ -199,5 +199,5 @@ Einstellungen → Cloud & Datenbank, unterhalb von „Jetzt abgleichen“ (Cloud
   „Jetzt abgleichen“, „Cloud-Stand prüfen“ und spätestens alle 7 Tage. Wird ein Kontingent doch erreicht, pausiert
   der Abgleich bis zum nächsten Tag.
 - **Können zwei Personen ein Projekt teilen?** Nein. Die Regeln lassen genau einen Benutzer zu; jede Person richtet
-  ihr eigenes Projekt ein. Schießstände, Munition usw. lassen sich über Einstellungen → Sicherung → „Stammdaten sichern“ weitergeben.
+  ihr eigenes Projekt ein. Schießstände, Munition usw. lassen sich über Einstellungen → Sicherung → „Stammdaten“ weitergeben.
 - **Geht es auch ohne?** Ja. Ohne Cloud-Abgleich funktioniert die App wie bisher; Sicherung per JSON-Backup.
