@@ -4,7 +4,7 @@ import { formatAwardResult, formatPlacement } from '../core/competition.js';
 import { formatSensorScore, hasSensor, summarizeSensor } from '../core/sensor.js';
 import { isShootingSession } from '../core/sessionType.js';
 import { formatGermanDecimal, formatPercent } from '../core/format.js';
-import { describeFormat, describeScoring, getSessionTypeLabel, getXLabel } from '../core/scoring.js';
+import { describeScoring, getSessionTypeLabel, getXLabel } from '../core/scoring.js';
 import { findProfileForState } from '../core/masterdata.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
@@ -30,6 +30,7 @@ export function renderCanvas() {
     : `Ø ${formatGermanDecimal(stats.avgPerSeriesExact)} / Serie${xText}`;
 
   const profile = findProfileForState(store.scoringProfiles, store.state);
-  byId('quickScoringLabel').textContent = `${profile ? profile.name : describeScoring(store.state)} • ${describeFormat(store.state)}`;
+  // Nur der Wertungsmodus – der Ablauf steht im Setup (sonst bricht die Zeile am Handy um)
+  byId('quickScoringLabel').textContent = profile ? profile.name : describeScoring(store.state);
 }
 
