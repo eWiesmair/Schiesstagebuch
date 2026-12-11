@@ -332,8 +332,8 @@ export function renderDisciplineUI() {
       : 'Je 1–20. 0 = Fehlschuss, X zählt wie der Höchstwert, N/A = Schuss nicht gewertet. Höchstwert und Wertung kommen aus der Scheibe.';
   renderSessionTarget();
 
-  // Distanz bei Ringen/Punkten und Fallscheiben – auch ohne Ablauf (nicht bei IPSC)
-  byId('distanceWrap').classList.toggle('hidden', isIpsc || !cfg.live);
+  // Distanz bei Ringen/Punkten und Fallscheiben – auch ohne Ablauf und bei der Siegerehrung (nicht bei IPSC)
+  byId('distanceWrap').classList.toggle('hidden', isIpsc || !cfg.distance);
 }
 
 // Scheibe der Aktivität (aus dem Wertungsmodus): Bild, Wertung, Höchstwert – nur Anzeige, geändert wird über

@@ -161,6 +161,8 @@ describe('Inhalt', () => {
     // Schusszahl der Siegerehrung weder in der Zeile noch in der Summe (sonst doppelt mit den Cup-Runden)
     expect(data.rows[3]).toMatchObject({ typeLabel: 'Siegerehrung', counted: false, result: '1124', placement: 'Platz 2 von 30', shots: 0, shotsKnown: false });
     expect(data.rows[4].result).toBe('HF 5,5000');
+    // Distanz: Siegerehrung wie Bewerb (nicht bei IPSC), DryFire/Weiterbildung ohne
+    expect(data.rows.map(r => r.distance)).toEqual(['25m', '', '', '25m', '']);
     // Waffenübersicht ohne Siegerehrung; DryFire mit 0 Schuss, Weiterbildung mit Schusszahl
     expect(data.weapons.map(w => [w.label, w.count, w.shots])).toEqual([['Glock 17 · 9×19', 1, 120], ['Sportpistole · .22lr', 2, 7]]);
 

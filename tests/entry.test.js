@@ -58,18 +58,26 @@ describe('Tagebuch-Karte', () => {
 });
 
 describe('Arten ohne Schussdaten', () => {
-  it('Siegerehrung: Platz und Gesamtergebnis statt Treffern, Cup als Titel', () => {
+  it('Siegerehrung: Platz und Gesamtergebnis statt Treffern, Cup als Titel, Distanz wie beim Bewerb', () => {
     const st = ringEntry({ sessionType: 'ceremony', competitionName: 'Landescup', placement: 2, participants: 31, awardResult: '1124' });
     expect(summarizeEntry(st, profiles)).toMatchObject({
       type: 'Siegerehrung', highlight: true, competition: false,
-      primary: '2 / 31', secondary: '1124 Ringe', title: 'Landescup', subtitle: 'Glock 17 · SV Nord'
+      primary: '2 / 31', secondary: '1124 Ringe', title: 'Landescup', subtitle: 'Glock 17 · 25m · SV Nord'
     });
     const map = Object.fromEntries(describeEntryDetails(st, profiles).map(r => [r.label, r.value]));
     expect(map).toEqual({
       Datum: '07.12.2026', Art: 'Siegerehrung – Landescup', Platzierung: 'Platz 2 von 31', Ergebnis: '1124 Ringe',
-      Wertung: 'Ringwertung', Waffe: 'Glock 17', Schießstand: 'SV Nord'
+      Wertung: 'Ringwertung', Waffe: 'Glock 17', Distanz: '25m', Schießstand: 'SV Nord'
     });
-    expect(Object.keys(map)).toEqual(['Datum', 'Art', 'Platzierung', 'Waffe', 'Wertung', 'Schießstand', 'Ergebnis']);
+    expect(Object.keys(map)).toEqual(['Datum', 'Art', 'Platzierung', 'Waffe', 'Distanz', 'Wertung', 'Schießstand', 'Ergebnis']);
+  });
+
+  it('Siegerehrung ohne Distanz: keine Zeile „Distanz“; IPSC ohne Distanz', () => {
+    const none = ringEntry({ sessionType: 'ceremony', competitionName: 'Landescup', distance: '' });
+    expect(summarizeEntry(none, profiles).subtitle).toBe('Glock 17 · SV Nord');
+    expect(describeEntryDetails(none, profiles).map(r => r.label)).not.toContain('Distanz');
+    const ipsc = cloneSessionToEditor({ sessionType: 'ceremony', scoringMode: 'ipsc', distance: '25m', awardResult: '5,1' });
+    expect(describeEntryDetails(ipsc, profiles).map(r => r.label)).not.toContain('Distanz');
   });
 
   it('Siegerehrung IPSC: Hit Factor', () => {

@@ -88,9 +88,10 @@ verlässt sie die App.
     Hit Factor) – in Grafik (Kasten „Ergebnis“ mit Platzierung), Tagebuch, Ansicht und Nachweis
   - **DryFire** (Übung, Waffe, Notiz), **Weiterbildung** (Titel, Waffe, Schusszahl von Hand, Notiz) und **Siegerehrung**
     (Cup/Gesamtwertung: Platz/Teilnehmer, Gesamtpunkte (optional „von max.“) bzw. bei IPSC Hit Factor,
-    Schusszahl von Hand, Wertungsmodus, Waffe, Notiz) haben
-    keine Schussdaten: ohne Treffer-Tab, Munition, Distanz und Ablauf; Treffer werden beim Wechsel nach Rückfrage
-    entfernt. Die Grafik zeigt Name, Eckdaten und Notiz (Siegerehrung zusätzlich Platzierung & Gesamtergebnis).
+    Schusszahl von Hand, Wertungsmodus, Distanz wie beim Bewerb (nicht bei IPSC), Waffe, Notiz) haben
+    keine Schussdaten: ohne Treffer-Tab, Munition und Ablauf (DryFire/Weiterbildung auch ohne Distanz); Treffer werden
+    beim Wechsel nach Rückfrage entfernt. Die Grafik zeigt Name, Eckdaten und Notiz (Siegerehrung zusätzlich
+    Platzierung & Gesamtergebnis; „DISTANZ“ im Kopf nur, wenn eingetragen).
     DryFire und Weiterbildung zählen als Termin, die **Siegerehrung nicht** (die Cup-Runden sind schon als Bewerbe
     erfasst); ihre Schusszahl (Gesamtzahl des Cups) ist nur Info in Eintrag und Grafik und zählt **nicht** zu den
     Schüssen (Nachweis, Startseite) – sonst doppelt mit den Runden. Schuss je Cup-Runde im Bewerb pflegen. Die Analyse wertet nur Training und Bewerb aus.

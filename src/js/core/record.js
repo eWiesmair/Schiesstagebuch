@@ -238,7 +238,7 @@ export function buildRecordData(sessions, { from, to }, { profiles = [], ranges 
       // Ohne Ablauf: Disziplin und Distanz, aber weder Ablauf noch Ergebnis
       discipline: cfg.live || cfg.result ? scoring : '',
       format: cfg.shooting ? describeFormat(ed) : '',
-      distance: cfg.live && ed.scoringMode !== 'ipsc' ? ed.distance.trim() : '',
+      distance: cfg.distance && ed.scoringMode !== 'ipsc' ? ed.distance.trim() : '',
       // Weiterbildung, ohne Ablauf: Schusszahl von Hand; Siegerehrung ohne Schuss (Cup-Runden sind als Bewerbe erfasst)
       shots: getCountedShots(ed, st.totalShots),
       shotsKnown: Boolean(cfg.counted && (cfg.shooting || (cfg.shotCount && ed.shotCount !== ''))),

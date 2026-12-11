@@ -67,14 +67,15 @@ export const FORMAT_PRESETS = [
  *   beim Training (scharf) zusätzlich zu den Treffern; im Setup nur, wenn MantisX in den Einstellungen
  *   freigeschaltet ist (oder der Eintrag schon Daten hat)
  */
+// distance: Feld „Distanz“ (Training, Bewerb, Siegerehrung; nicht bei IPSC)
 export const SESSION_TYPES = {
   training: {
     label: 'Training', canvasLabel: 'TRAINING',
-    shooting: true, live: true, counted: true, weapon: true, named: false, placement: false, result: false, sensor: true
+    shooting: true, live: true, distance: true, counted: true, weapon: true, named: false, placement: false, result: false, sensor: true
   },
   competition: {
     label: 'Bewerb', canvasLabel: 'BEWERB',
-    shooting: true, live: true, counted: true, weapon: true, named: true, placement: true, result: false,
+    shooting: true, live: true, distance: true, counted: true, weapon: true, named: true, placement: true, result: false,
     nameLabel: 'Name des Bewerbs (in der Grafik)', namePlaceholder: 'z. B. Vereinsmeisterschaft KK liegend',
     notesTitle: 'Bewerbsbericht', notesPlaceholder: 'Ablauf, Wetter, Nervosität, Probleme, Erkenntnisse …'
   },
@@ -92,7 +93,7 @@ export const SESSION_TYPES = {
   },
   ceremony: {
     label: 'Siegerehrung', canvasLabel: 'SIEGEREHRUNG',
-    shooting: false, live: false, counted: false, weapon: true, named: true, placement: true, result: true, shotCount: true,
+    shooting: false, live: false, distance: true, counted: false, weapon: true, named: true, placement: true, result: true, shotCount: true,
     nameLabel: 'Name des Cups / der Wertung (in der Grafik)', namePlaceholder: 'z. B. Landescup KK 2026 – Gesamtwertung',
     notesTitle: 'Notiz', notesPlaceholder: 'Runden, Wertungsmodus, Preise …'
   }
