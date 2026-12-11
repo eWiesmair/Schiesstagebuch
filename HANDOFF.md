@@ -10,13 +10,13 @@
 - **Entfernt: „Nach dem Speichern Backup & PNG anbieten“** (Schalter `#toggleAfterSaveOffer`, Dialog `#afterSaveModal`, `store.afterSaveOffer`). Nach dem Speichern nur Toast „Im Tagebuch gespeichert“.
   - Datenkonsistenz: `afterSaveOffer` aus `SYNC_SETTINGS` und Backup-`settings` genommen; neu `RETIRED_SYNC_SETTING_KEYS` (`core/journal.js`): `planRemoteApply` übergeht Cloud-Stände älterer Apps still (nur Journal-Eintrag, kein „bitte aktualisieren“), `reconcileJournal` legt dafür nie Grabsteine an (keine Löschung in die Cloud → ältere Geräte behalten ihren Wert). Meta `afterSaveOffer` wird beim Start gelöscht (`main.js: removeLegacyData`), in `LOCAL_ONLY_META_KEYS` begründet. Ältere Backups mit `settings.afterSaveOffer` werden weiter eingelesen (Feld übergangen). Keine DB-Version-/Schema-Änderung nötig.
 - **Aus #136/#135:** Hub-Zeile „Funktionen“ ohne Pille; Funktionen als Klapp-Karten. **Aus #134/#133/#132:** Cloud & Datenbank, Bereinigung, Hub + Unterseiten.
-- Verifiziert lokal (nach Merge von main): Lint, 524 Unit-Tests, 156 E2E (desktop + pixel7), `npm run test:firebase` (14 + 11); Screenshot Pixel 7 der neuen Seite.
+- Verifiziert lokal (nach Merge von main): Lint, 524 Unit-Tests, 156 E2E (desktop + pixel7), Perf-Test (`e2e-perf`, „save“ misst jetzt bis zum Toast), `npm run test:firebase` (14 + 11); Screenshot Pixel 7 der neuen Seite.
 
 ## Relevante Dateien
 - `src/views/backup.html` (`#backupDataBody` neu), `src/views/dialogs.html` (`#afterSaveModal` entfernt).
 - `src/js/ui/backup.js` (`exportJsonBackup` mit Teilen-Menü, `renderShareSelection` → `#shareSelectedCount`), `ui/events.js`, `ui/storage.js`, `ui/sessions.js`, `ui/backButton.js`, `store.js`, `main.js`.
 - `src/js/core/journal.js` (`SYNC_SETTINGS`, `RETIRED_SYNC_SETTING_KEYS`, `isRetiredSyncSetting`), `core/cloudSync.js` (`planRemoteApply`), `core/backup.js` (`BACKUP_SETTING_DEFAULTS/LABELS`).
-- Tests: `tests/{backup,journal,cloudSync,dataConsistency}.test.js` (neu: entfernte Einstellung still übergangen, kein Unterschied in `compareSyncState`), `e2e/{backup,share,ammo,mantisImport,shotPlot}.spec.js`, `e2e/helpers.js` (`saveSession` wartet auf Toast), `e2e-firebase/cloud.spec.js` (prüft: kein `setting:afterSaveOffer` in der Cloud).
+- Tests: `tests/{backup,journal,cloudSync,dataConsistency}.test.js` (neu: entfernte Einstellung still übergangen, kein Unterschied in `compareSyncState`), `e2e/{backup,share,ammo,mantisImport,shotPlot}.spec.js`, `e2e/helpers.js` (`saveSession` wartet auf Toast), `e2e-firebase/cloud.spec.js` (prüft: kein `setting:afterSaveOffer` in der Cloud), `e2e-perf/perf.spec.js` (Speichern endet am Toast statt am Dialog).
 - Doku: README, `docs/Speicherkonzept.md`, `docs/Firebase-Sync-Konzept.md` („Nicht abgeglichen“), `docs/Firebase-Einrichtung.md`, `docs/SQL-Sync-Konzept.md`.
 
 ## Entscheidungen & verworfene Ansätze

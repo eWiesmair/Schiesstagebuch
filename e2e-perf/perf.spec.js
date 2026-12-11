@@ -105,8 +105,8 @@ test('Laufzeit mit 5000 Einträgen (CPU 4× gedrosselt)', async ({ page }) => {
 
   await goHome(page);
   await captureHits(page, ['9', 'T']);
-  check('save', await timeInPage(page, { click: '#btnSaveSession' }, { selector: '#afterSaveModal', minChildren: 1 }));
-  await page.click('#btnAfterSaveClose');
+  // Gespeichert = Hinweis „Im Tagebuch gespeichert“ (kein Dialog mehr nach dem Speichern)
+  check('save', await timeInPage(page, { click: '#btnSaveSession' }, { selector: '#toastInner', text: 'Im Tagebuch gespeichert' }));
   await goHome(page);
   await expect(page.locator('#homeKpiEntries')).toHaveText('5.001');
 });
