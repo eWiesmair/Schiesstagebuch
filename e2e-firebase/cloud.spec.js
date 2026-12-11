@@ -663,7 +663,7 @@ test('Cloud-Daten löschen und neu hochladen: Altlasten verschwinden, der Stand 
 
   // Cloud-Daten löschen steht unter Einstellungen → Bereinigung (nur bei eingerichteter Cloud)
   await gotoSettingsPage(page, 'cleanup');
-  await page.locator('#cleanupCloud summary', { hasText: 'Cloud-Daten löschen und neu hochladen' }).click();
+  await expect(page.locator('#cleanupCloud')).toContainText('Cloud-Daten löschen und neu hochladen');
   await page.click('#btnCloudReupload');
   await expect(page.locator('#confirmMessage')).toContainText('Alle Datensätze in der Cloud werden gelöscht');
   await page.click('#btnConfirmOk');

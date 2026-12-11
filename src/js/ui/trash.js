@@ -105,7 +105,7 @@ function trashRow(item) {
   const days = daysUntilPurge(item);
 
   const row = document.createElement('div');
-  row.className = 'flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/10';
+  row.className = 'flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 rounded-xl bg-tactical-900 border border-white/10';
   const text = document.createElement('div');
   text.className = 'min-w-[14rem] flex-1';
   const title = document.createElement('div');
@@ -144,5 +144,9 @@ export function renderTrashSection() {
   byId('trashEmpty').classList.toggle('hidden', items.length > 0);
   byId('btnEmptyTrash').disabled = items.length === 0;
   byId('trashDays').textContent = String(TRASH_DAYS);
+  const count = byId('trashCount');
+  count.textContent = String(items.length);
+  count.setAttribute('aria-label', `${items.length} ${items.length === 1 ? 'Eintrag' : 'Einträge'} im Papierkorb`);
+  count.classList.toggle('hidden', items.length === 0);
   setSectionSummary('backupCleanup', items.length ? `Papierkorb: ${items.length} ${items.length === 1 ? 'Eintrag' : 'Einträge'}` : '');
 }

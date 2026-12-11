@@ -1,38 +1,32 @@
 # HANDOFF
-- **Datum:** 2026-12-11 | **Branch/Tag:** `claude/gracious-knuth-7cnqt2` (PR „Einstellungen: Übersicht mit Unterseiten“, Basis main nach #130) | **Status:** `stabil`
+- **Datum:** 2026-12-11 | **Branch/Tag:** `claude/nice-einstein-upskkd` (PR „Bereinigung: einheitliche Karten“, Basis main nach #132) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR): Einstellungen als Übersicht (Hub) + Unterseiten** statt sechs Aufklapp-Karten. Nur Oberfläche, keine Datenstruktur geändert (DB/Backup/Sync/Doku-Konsistenz unberührt).
-  - Übersicht `#settingsHub`: Zeilen `#settingsRow-<seite>` mit Kurztext und Status-Pille; Gruppen **App** (Funktionen) · **Daten & Sicherung** (Sicherung, Cloud & Datenbank, Bereinigung) · **Über** (Über die App).
-  - Pille = Spiegel von `setSectionSummary` (`[data-hub-summary="<Abschnitt>"]`, `ui/collapsible.js`), z. B. „Backup fällig“, „Verbunden“, „Nur über die Webseite“, „Papierkorb: N“.
-  - Unterseite: Kopf `#settingsPageHeader` (Zurück `#btnSettingsBack`, Titel `#settingsPageTitle`); Seiten (`ui/settingsNav.js`, `SETTINGS_PAGES`): `features`, `data` (Sicherung: JSON-Backup, Import, Stammdaten teilen), `cloud` (= Abschnitte `backupCloud` + `backupDb`: Cloud-Abgleich und Datenbanken Lokal/Cloud), `cleanup`, `about`, Info-Seiten `info-mantis`, `info-ki`.
-  - Verlauf: Unterseite = eigener Eintrag `backup:<seite>` (`switchView('backup:cloud')`, `parseViewName`); Android-/Browser-Zurück: Unterseite → Übersicht → Start. Info-Seiten: Zurück → `backup:features`.
-  - Erklärtexte (MantisX, MantisX-Import, KI-Auswertung) hinter ⓘ (`data-settings-page="info-…"`) auf eigenen Info-Seiten; Funktionen-Seite nur Schalter/Werkzeuge.
-  - **Bereinigung** enthält jetzt auch „Cloud-Daten löschen und neu hochladen“ (`#cleanupCloud`, nur bei Cloud-Schritt `ready`; Wartet/Fehler gespiegelt in `#cleanupCloudBusy/#cleanupCloudError`, `ui/cloud.js`).
-  - Einzelseiten blenden den Aufklapp-Kopf aus; Seiten mit mehreren Abschnitten (`cloud`) zeigen Karten mit Kopf/Kurzinfo; Unterbereiche sind beim Öffnen aufgeklappt.
-  - Gemini-Texte: „Gem“ → „Skill“ (Info-Seite, Toast, README, docs/Scheibenfoto-KI.md; alter Menüpfad „Gems → Neuer Gem“ entfernt).
-- Statussymbol-Klick (`#syncBadge`) und Geräte-Link öffnen `backup:cloud`.
-- **Aus #131:** Konsistenz-Test erweitert (`tests/dataConsistency.test.js`, +6: IndexedDB-Stores, `localStorage`-Schlüssel, Teilen, Papierkorb, Feld-Rundreise, Kennzahlen; nur Test/Doku).
-- **Aus #129/#130 (main):** Status-Symbol im App-Kopf für den Cloud-Abgleich; Backup-Erinnerung getrennt vom Cloud-Abgleich (alle Daten zählen, mit Cloud nur monatlich, abschaltbar `#toggleBackupReminder`).
-- **Aus #128:** Weiteres Gerät per Link/QR verbinden. **Aus #127:** Sync-Passwort ändern, Cloud-Daten löschen und neu hochladen. Frühere: Durchgang verschieben, MantisX-Import/Löschliste, Einstellungen im Sync/Backup, Konsistenz-Test `tests/dataConsistency.test.js`.
-- Verifiziert lokal: Lint, Build, 523 Unit-Tests, 154 E2E (desktop + pixel7), `npm run test:firebase` (14 Regel-Tests + 11 Firebase-E2E). Hub/Unterseiten per Screenshot (390 px) geprüft; Desktop-Breite nicht visuell geprüft.
+- **Neu (dieser PR): Einstellungen → Bereinigung neu gestaltet**, einheitlich mit Funktionen/Sicherung. Nur Oberfläche, keine Datenstruktur geändert (DB/Backup/Sync/Doku-Konsistenz unberührt).
+  - Drei gleich aufgebaute Karten (`rounded-xl bg-tactical-950 border p-3`): Titel + Kurzbeschreibung + breiter Knopf mit Symbol (Handy volle Breite, ab `sm` automatische Breite).
+  - Einheitlicher Gefahren-Knopfstil (rot umrandet, `bg-red-500/10`) für `#btnEmptyTrash`, `#btnWipeDatabase`, `#btnCloudReupload` (vorher: zwei kleine rechtsbündige + ein voller roter Knopf).
+  - Papierkorb: Anzahl-Pille `#trashCount` im Kartenkopf (`ui/trash.js: renderTrashSection`, mit `aria-label`); Leer-Zustand als gestrichelter Kasten mit Symbol; Einträge `bg-tactical-900` (Kontrast in der Karte).
+  - „Cloud-Daten löschen und neu hochladen“: kein `<details>`-Aufklapper mehr (Rückfrage-Dialog `startCloudReupload` schützt weiterhin); Wartet/Fehler (`#cleanupCloudBusy/#cleanupCloudError`) in der Karte.
+- **Aus #132:** Einstellungen als Übersicht (Hub `#settingsHub`) + Unterseiten (`ui/settingsNav.js`, `SETTINGS_PAGES`: `features`, `data`, `cloud`, `cleanup`, `about`, `info-mantis`, `info-ki`); Verlauf `backup:<seite>`; Pillen spiegeln `setSectionSummary`; Statussymbol/Geräte-Link öffnen `backup:cloud`.
+- **Aus #131:** Konsistenz-Test erweitert (`tests/dataConsistency.test.js`). **Aus #129/#130:** Cloud-Statussymbol im Kopf; Backup-Erinnerung getrennt vom Cloud-Abgleich. **Aus #127/#128:** Sync-Passwort ändern, Cloud neu aufbauen, Gerät per Link/QR verbinden.
+- Verifiziert lokal: Lint, Build, 523 Unit-Tests, 154 E2E (desktop + pixel7), `npm run test:firebase` (14 Regel-Tests + 11 Firebase-E2E). Bereinigung per Screenshot geprüft (Pixel 7 und 1280 px, leer und mit Einträgen).
 
 ## Relevante Dateien
-- `src/js/ui/settingsNav.js` (neu): `SETTINGS_PAGES`, `parseViewName`, `settingsBackTarget`, `applySettingsPage`.
-- `src/views/backup.html`: Hub, Seitenkopf, Info-Abschnitte `#settingsInfoMantis/#settingsInfoKi`, `#cleanupCloud`; Abschnitt-IDs unverändert (`backupFeatures`, `backupData`, `backupCloud`, `backupDb`, `backupCleanup`, `aboutCard`).
-- `src/js/ui/editor.js` (`switchView` mit `backup:<seite>`), `ui/events.js` (Klicks `[data-settings-page]`, Zurück), `ui/collapsible.js` (Pille spiegeln), `ui/cloud.js`, `ui/cloudSync.js`, `ui/deviceLink.js`, `store.js` (`settingsPage`).
-- Tests: `e2e/helpers.js` (`openSettingsPage(page, key)`), `e2e/backup.spec.js` (Hub/Unterseiten/Info/Browser-Zurück), übrige E2E-Specs und `e2e-firebase/cloud.spec.js` (`gotoSettingsPage`, `clickSync`) auf Unterseiten umgestellt.
-- Doku: README (Aufbau, „Sicherung“, „Cloud & Datenbank“), docs/Firebase-Einrichtung, docs/Speicherkonzept, docs/Scheibenfoto-KI.
+- `src/views/backup.html`: Abschnitt `#backupCleanup` (Karten `#backupTrash`, `#backupReset`, `#cleanupCloud`); IDs der Knöpfe/Listen unverändert.
+- `src/js/ui/trash.js`: `renderTrashSection` setzt `#trashCount`; Zeilen-Hintergrund `bg-tactical-900`.
+- `e2e-firebase/cloud.spec.js`: Neuaufbau-Test klickt kein `summary` mehr, prüft nur den Kartentitel.
+- Übrige Einstellungen: `src/js/ui/settingsNav.js`, `ui/editor.js` (`switchView`), `ui/events.js`, `ui/collapsible.js`, `ui/cloud.js`, `ui/cloudSync.js`.
 
 ## Entscheidungen & verworfene Ansätze
-- Variante A (Hub + Unterseiten) statt Tabs (B) oder einer langen Seite (C): ruhig, bereichsweise umstellbar. Konzept-Mockups: Artefakt „Einstellungen – Konzept & Varianten“.
-- Daten-Gruppe nach Aufgabe (D1): Sicherung · Cloud & Datenbank (eine Seite) · Bereinigung. Stammdaten teilen bleibt unter Sicherung. Keine Backup-Karte „Jetzt sichern“ oben (bewusst nicht). Ohne Cloud: Pille „Nicht eingerichtet“/„Nur über die Webseite“, Seite zeigt die Einrichtungsschritte.
-- Verworfen: D2 (Status-Dashboard, eine Ebene mehr), D3 (nach Ort, trennt Datenbank und Cloud).
-- Abschnitts-/Element-IDs und Aufklapp-Logik blieben (Tests/Logik weiterverwendet); Seite blendet nur Kopf aus und öffnet Körper. Zurück-Verlauf als Pseudo-Ansicht `backup:<seite>` im bestehenden Stapel statt eigenem Mechanismus.
+- Kartenstil der Bereinigung = Funktionen/Sicherung (Titel `text-sm font-semibold`, Text `text-[11px] text-slate-400`, breite Knöpfe mit Symbol) statt Überschriften mit Trennlinien.
+- Alle drei Aktionen gleich gewichteter roter Umriss-Knopf (kein voller roter Knopf), Schutz über Bestätigungsdialoge statt Aufklapper.
+- Kartentitel „Cloud-Daten löschen und neu hochladen“ bleibt (so in README/docs benannt); „Cloud-Daten neu aufbauen“ verworfen, um Doku nicht zu ändern.
+- Aus #132: Variante A (Hub + Unterseiten); Daten-Gruppe D1 (Sicherung · Cloud & Datenbank · Bereinigung); verworfen D2/D3, Tabs, lange Seite. Abschnitts-IDs und Aufklapp-Logik bleiben.
 - Bisherige gelten: Datenkonsistenz-Regel + Konsistenz-Test nie abschwächen; neue Stores → `DB_VERSION` + Migration; `store.sessions` nie in place ändern; IndexedDB nur über `core/db.js`; je Thema ein PR, Merge-Commit nur bei grüner CI; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- Desktop: gleiche Hub-/Unterseiten-Navigation wie am Handy (keine Liste-links/Detail-rechts-Ansicht); Breite 1280 nur per Test, nicht visuell geprüft.
+- Papierkorb-Zeile am Handy: „Wiederherstellen“/× rutschen bei langen Titeln in eine zweite Zeile (unverändert, funktional ok).
+- Desktop: gleiche Hub-/Unterseiten-Navigation wie am Handy (keine Liste-links/Detail-rechts-Ansicht).
 - Cloud-Seite zeigt Cloud-Abschnitt vor Datenbanken (kein Statuskopf mit Gerät/Cloud-Kacheln wie im Mockup).
 - Gemini: neuer Menüpfad für „Skill“ nicht verifiziert (Doku nennt ihn bewusst nicht).
 - Verschieben: kein „Rückgängig“; Backup-Import ändert gesetzte Einstellung nicht (bewusst).
@@ -40,5 +34,5 @@
 - Unverändert offen: Geräte-Link/QR auf echtem Handy ungeprüft; Cloud neu aufbauen nur im Emulator geprüft; zu große Datensätze (≥ 700.000 Zeichen) nur lokal; Papierkorb ohne „Rückgängig“; 320-px-Displays; Konsistenz-Test prüft nicht: Export (PNG/Trainingsnachweis), MantisX-Import-Felder.
 
 ## Nächster Schritt
-- Nutzer: App aktualisieren, Einstellungen am Handy durchklicken (Übersicht, Funktionen mit ⓘ, Cloud & Datenbank, Bereinigung inkl. „Cloud-Daten löschen“), Rückmeldung zu Texten/Reihenfolge.
-- Danach optional: Cloud-Seite mit Statuskopf (Gerät/Cloud) und Desktop-Ansicht (Liste links, Seite rechts); Gemini-Menüpfad in Doku nachtragen.
+- Nutzer: App aktualisieren, Einstellungen → Bereinigung am Handy ansehen (leer, mit Einträgen, mit eingerichteter Cloud), Rückmeldung zu Optik/Texten.
+- Danach optional: übrige Unterseiten (Cloud & Datenbank, Über die App) auf denselben Kartenstil prüfen; Cloud-Seite mit Statuskopf; Desktop-Ansicht (Liste links, Seite rechts).
