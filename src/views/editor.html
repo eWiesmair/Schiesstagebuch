@@ -51,14 +51,6 @@
             </div>
           </div>
 
-          <!-- Kurzinfo unter dem Canvas (wenn Munition/Stand gepflegt) -->
-          <div id="canvasMetaSummary" class="hidden rounded-xl bg-tactical-900/90 border border-white/10 px-3.5 py-2.5 text-xs space-y-1">
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-300">
-              <span id="metaSummaryAmmo" class="hidden"><strong class="text-gold-400">Munition:</strong> <span></span></span>
-              <span id="metaSummaryLocation" class="hidden"><strong class="text-gold-400">Stand:</strong> <span></span></span>
-            </div>
-          </div>
-
           <!-- Desktop-Tastatur- & Statistik-Zeile -->
           <div class="hidden lg:flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-tactical-900/80 border border-white/5 text-xs text-slate-400">
             <span>Tastatur: <strong class="text-slate-200">0–9</strong>, <strong class="text-slate-200">T/+</strong> (=10), <strong class="text-slate-200">X</strong> bzw. <strong class="text-slate-200">A/C/D/M</strong>, <strong class="text-slate-200">⌫</strong>, <strong class="text-slate-200">Strg+S</strong></span>
@@ -92,13 +84,17 @@
           <!-- ================= TAB 1: TREFFER-EINGABE ================= -->
           <div id="panelHits" class="space-y-3">
 
-            <!-- Schnell-Leiste: Wertungsmodus & Treffer leeren -->
+            <!-- Schnell-Leiste: Wertungsmodus (Anzeige), Trefferbild & Treffer leeren -->
             <div class="flex flex-wrap items-center justify-between gap-2 bg-tactical-900 border border-white/10 rounded-2xl p-2.5">
               <div class="min-w-0 flex items-center gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0">Wertung</span>
                 <span id="quickScoringLabel" class="px-2.5 py-1 rounded-lg bg-gold-500/15 border border-gold-500/30 text-xs font-semibold text-gold-300 truncate">–</span>
               </div>
               <div class="flex items-center gap-1.5">
+                <!-- Trefferbild: Treffer auf der Scheibe setzen (nur Ringwertung mit Scheibe mit Maßen, siehe getPlotFace) -->
+                <button id="btnOpenShotPlot" type="button" title="Trefferbild – Treffer auf der Scheibe setzen" class="hidden px-2.5 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-xs font-bold text-slate-950 flex items-center gap-1.5 transition active:scale-95 touch-manipulation">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+                  <span>Trefferbild</span>
+                </button>
                 <button id="btnClearAll" type="button" class="px-2.5 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs font-medium text-red-300 transition active:scale-95 touch-manipulation">Treffer leeren</button>
               </div>
             </div>
@@ -129,35 +125,6 @@
               </div>
               <p id="ipscScoreSummary" class="text-xs text-slate-300"></p>
             </div>
-
-            <!-- Schnelle Waffen-Vorschau-Zeile -->
-            <button
-              id="btnQuickJumpSetup"
-              type="button"
-              class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-tactical-900/90 hover:bg-tactical-850 border border-white/10 text-left transition active:scale-[0.99] touch-manipulation"
-            >
-              <div class="min-w-0">
-                <div id="quickBarWeapon" class="text-xs font-bold text-white truncate">CZ SHADOW 2 - 9×19</div>
-                <div id="quickBarMeta" class="text-[11px] text-slate-400 truncate">15m • 25. NOV 2026</div>
-              </div>
-              <span class="text-[11px] font-semibold text-gold-400 shrink-0 px-2 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20">Ändern</span>
-            </button>
-
-            <!-- Trefferbild: Treffer auf der Scheibe setzen (nur Ringwertung mit Präzisions-/Duell- oder Luftpistolenscheibe, siehe getPlotFace) -->
-            <button
-              id="btnOpenShotPlot"
-              type="button"
-              class="hidden w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-tactical-900/90 hover:bg-tactical-850 border border-white/10 text-left transition active:scale-[0.99] touch-manipulation"
-            >
-              <span class="flex items-center gap-2 min-w-0">
-                <svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
-                <span class="min-w-0">
-                  <span class="block text-xs font-bold text-white">Trefferbild</span>
-                  <span id="shotPlotHint" class="block text-[11px] text-slate-400 truncate">Treffer auf der Scheibe setzen</span>
-                </span>
-              </span>
-              <span class="text-[11px] font-semibold text-gold-400 shrink-0 px-2 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20">Öffnen</span>
-            </button>
 
             <!-- Runden-Liste -->
             <div id="roundsList" class="space-y-2 pb-1"></div>

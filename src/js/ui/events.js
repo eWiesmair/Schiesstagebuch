@@ -56,7 +56,6 @@ export function bindEvents() {
   // Editor-Tabs
   byId('tabBtnHits').addEventListener('click', () => { store.activeTab = 'hits'; renderTabsUI(); });
   byId('tabBtnSetup').addEventListener('click', () => { store.activeTab = 'setup'; renderTabsUI(); });
-  byId('btnQuickJumpSetup').addEventListener('click', () => { store.activeTab = 'setup'; renderTabsUI(); });
 
   // Vollbild & Export
   canvas.addEventListener('click', openZoomModal);

@@ -381,17 +381,10 @@ export function getAppUrl() {
   return `${PAGES_URL}Schiesstagebuch.html`;
 }
 
-// Knopf „Trefferbild“ im Treffer-Tab: nur bei passender Scheibe, mit Kurzinfo
+// Knopf „Trefferbild“ in der Wertungs-Zeile des Treffer-Tabs: nur bei passender Scheibe
 export function renderShotPlotButton() {
   const face = getPlotFace(store.state);
-  const btn = byId('btnOpenShotPlot');
-  btn.classList.toggle('hidden', !face || !isShootingSession(store.state) || !store.state.withFormat);
-  if (!face) return;
-  const plots = normalizeShotPlots(store.state.shotPlots, store.state.rounds);
-  const g = computeGroupStats(plots);
-  byId('shotPlotHint').textContent = g
-    ? `${g.count} Treffer auf der Scheibe · Treffpunkt ${describeOffset(g.meanX, g.meanY)}`
-    : 'Treffer auf der Scheibe setzen – oder per Link aus der Fotoauswertung';
+  byId('btnOpenShotPlot').classList.toggle('hidden', !face || !isShootingSession(store.state) || !store.state.withFormat);
 }
 
 // ---------------------------------------------------------------- Import per Link

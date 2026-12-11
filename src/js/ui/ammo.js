@@ -13,7 +13,6 @@ import { byId } from './dom.js';
 import { markDirty } from './draft.js';
 import { renderDatalists } from './editor.js';
 import { createMasterRow, expandMasterSection, groupHeading, setMasterSummary, usageHint } from './master/common.js';
-import { renderCanvasMetaSummary } from './preview.js';
 import { applyMasterDataChange } from './sessions.js';
 
 /* ---------- Munitions-Datensätze: Auswahl, Kaliber-Filter, Formular ---------- */
@@ -61,7 +60,6 @@ export function selectAmmoById(id) {
     store.state.ammoId = nextId;
     markDirty();
   }
-  renderCanvasMetaSummary();
   renderAmmoPresetsUI();
 }
 
@@ -294,7 +292,6 @@ export async function saveAmmoForm({ asNew = false } = {}) {
   // Neue Bezeichnung in alle Einträge übernehmen, die diese Munition verwenden (über die ID)
   if (existing) {
     await applyMasterDataChange();
-    renderCanvasMetaSummary();
   }
 }
 
