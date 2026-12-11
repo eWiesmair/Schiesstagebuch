@@ -1,12 +1,13 @@
 // JSON-Backup und Import-Normalisierung (reine Funktionen, ohne DOM).
 import { SESSION_SCHEMA_VERSION } from './constants.js';
-import { mergeMantisDeletedIds } from './journal.js';
+import { mergeMantisDeletedIds, sanitizeSettingValue, stableStringify, SYNC_SETTING_KEYS } from './journal.js';
 import { cloneSessionToEditor, createId } from './model.js';
+import { DEFAULT_RECORD_OPTIONS, sanitizeRecordOptions } from './record.js';
 import { clampFutureTimestamps, toStoredSession } from './session.js';
 
 export const BACKUP_SCHEMA_VERSION = 1;
 
-export function buildBackupObject({ customWeapons, customAmmo, scoringProfiles = [], targets = [], customRanges = [], shooter = null, clubs = [], authorityLog = [], mantisDeletedIds = [], sessions, buildInfo = null }, now = new Date()) {
+export function buildBackupObject({ customWeapons, customAmmo, scoringProfiles = [], targets = [], customRanges = [], shooter = null, clubs = [], authorityLog = [], mantisDeletedIds = [], sessions, buildInfo = null, ...rest }, now = new Date()) {
   return {
     app: 'SchiessTagebuch',
     schemaVersion: BACKUP_SCHEMA_VERSION,
@@ -25,8 +26,46 @@ export function buildBackupObject({ customWeapons, customAmmo, scoringProfiles =
     authorityLog,
     // MantisX-IDs gelöschter Einträge: der CSV-Import legt sie nicht erneut an (fehlt bei älteren Backups)
     mantisDeletedIds: mergeMantisDeletedIds(mantisDeletedIds),
+    // Einstellungen wie im Cloud-Abgleich (journal.js: SYNC_SETTINGS); fehlt bei älteren Backups
+    settings: sanitizeBackupSettings(rest),
     sessions
   };
+}
+
+// Standardwerte der Einstellungen im Backup (Schlüssel = Meta- und Store-Schlüssel)
+export const BACKUP_SETTING_DEFAULTS = { mantisEnabled: false, afterSaveOffer: true, recordOptions: DEFAULT_RECORD_OPTIONS };
+export const BACKUP_SETTING_LABELS = {
+  mantisEnabled: 'MantisX',
+  afterSaveOffer: '„Nach dem Speichern anbieten“',
+  recordOptions: 'Optionen des Trainingsnachweises'
+};
+
+// Gültige Einstellungen aus einem Objekt (Store oder Backup-Feld „settings“); Ungültiges/Fehlendes fällt weg
+export function sanitizeBackupSettings(raw) {
+  const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const out = {};
+  SYNC_SETTING_KEYS.forEach(key => {
+    const value = sanitizeSettingValue(key, src[key]);
+    if (value === undefined) return;
+    out[key] = key === 'recordOptions' ? sanitizeRecordOptions(value) : value;
+  });
+  return out;
+}
+
+/**
+ * Einstellungen aus einem Backup übernehmen, ohne Vorhandenes zu überschreiben: nur Einstellungen, die auf diesem
+ * Gerät noch nicht gespeichert sind (stored[key] null/undefined) und deren Backup-Wert vom Standard abweicht.
+ * Liefert { key: Wert } der zu speichernden Einstellungen.
+ */
+export function planBackupSettings(stored, incoming) {
+  const current = stored && typeof stored === 'object' ? stored : {};
+  const apply = {};
+  Object.entries(sanitizeBackupSettings(incoming)).forEach(([key, value]) => {
+    if (current[key] !== null && current[key] !== undefined) return;
+    if (stableStringify(value) === stableStringify(BACKUP_SETTING_DEFAULTS[key])) return;
+    apply[key] = value;
+  });
+  return apply;
 }
 
 /**
