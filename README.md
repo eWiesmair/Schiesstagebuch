@@ -148,7 +148,7 @@ verlässt sie die App.
 - **Backup** – Einstellungen → „Daten“ mit den Unterbereichen **JSON-Backup & Import** (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau,
   **Stammdaten teilen** (nur Schießstände, Munition, Wertungsmodi, Vereine – ohne Trainings, Waffen und persönliche
   Daten; einer pflegt, die anderen importieren: neue Datensätze kommen dazu, gleichnamige werden aktualisiert),
-  Backup-Erinnerung (Abzeichen auf der Startseite), Speicherort-/Schutzanzeige, **Bereinigung** mit Papierkorb (gelöschte Einträge und
+  Backup-Erinnerung (Abzeichen auf der Startseite; zählt alle Daten – Einträge und Stammdaten – seit dem letzten Backup: ohne Cloud-Abgleich nach 14 Tagen oder 5 Änderungen, mit Cloud-Abgleich höchstens einmal im Monat; je Gerät abschaltbar unter „JSON-Backup & Import“), Speicherort-/Schutzanzeige, **Bereinigung** mit Papierkorb (gelöschte Einträge und
   „Tagebuch leeren“ – 30 Tage wiederherstellbar, einzeln endgültig löschen oder Papierkorb leeren). Alle Bereiche
   auf- und zuklappbar (Standard: zu, Kopf zeigt Kurzinfo)
 - **Cloud-Abgleich** – Einstellungen → „Cloud-Abgleich (Firebase)“: **eigenes, kostenloses Firebase-Projekt**
@@ -243,7 +243,7 @@ src/
       refs.js         Verknüpfung Eintrag ↔ Stammdaten über IDs (Zuordnung älterer Einträge, Namen nachführen)
       entry.js        Eintrag: Kurzfassung für die Tagebuch-Liste, Eckdaten für die Ansicht
       trend.js        Trendlinie & Einschätzung besser/gleich/schlechter
-      storage.js      Speicherort, Browser, Backup-Erinnerung
+      storage.js      Speicherort, Browser, Backup-Erinnerung (getBackupReminder, countChangesSince)
       appinfo.js      Über die App: Version/Stand, Update-Vergleich, Umgebung, kopierbarer Info-Text
       model.js        Datenmodell eines Trainings
       stats.js        Wertung & Statistik (Ringe, IPSC Minor/Major, Fallscheiben)

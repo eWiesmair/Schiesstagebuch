@@ -8,7 +8,7 @@ import {
 } from '../core/backup.js';
 import { MANTIS_DELETED_META_KEY, SYNC_SETTING_KEYS } from '../core/journal.js';
 import { formatDateTime } from '../core/format.js';
-import { getBackupReminder } from '../core/storage.js';
+import { currentBackupReminder } from './backupReminder.js';
 import { getTodayIso } from '../core/model.js';
 import { sanitizeScoringProfileList, sanitizeWeaponList } from '../core/masterdata.js';
 import { hasShooter, sanitizeClubList, sanitizeShooter } from '../core/people.js';
@@ -52,13 +52,14 @@ export function renderBackupView() {
   byId('backupLastExport').textContent = store.lastBackupAt ? formatDateTime(store.lastBackupAt) : 'Noch keines';
 
   byId('toggleAfterSaveOffer').checked = store.afterSaveOffer;
+  byId('toggleBackupReminder').checked = store.backupReminderEnabled;
   byId('toggleMantis').checked = store.mantisEnabled;
   setSectionSummary('backupFeatures', store.mantisEnabled ? 'MantisX' : '');
   renderMantisImport();
   renderStorageStatus();
   renderAboutCard();
 
-  const reminder = getBackupReminder(store.lastBackupAt, store.sessions);
+  const reminder = currentBackupReminder();
   const backupSummary = reminder.due ? 'Backup fällig' : (store.lastBackupAt ? `Zuletzt ${formatDateTime(store.lastBackupAt).slice(0, 10)}` : '');
   // Überpunkt „Daten“ zeigt den Backup-Stand, damit „Backup fällig“ auch zugeklappt auffällt
   setSectionSummary('backupData', backupSummary, reminder.due ? 'warn' : '');

@@ -134,7 +134,7 @@ Gelöschte Datensätze bleiben als Grabstein (`deletedAt`, `enc: ''`) dauerhaft 
 | `mantis` | Meta `mantisDeletedIds` als `{ ids }`, feste ID `deleted` (nur wenn nicht leer); beim Einspielen **Vereinigung** mit dem lokalen Stand (sortiert, max. 5000), ist sie größer als der Cloud-Stand → eigene Änderung, wird hochgeladen | Gelöschte MantisX-Sessions |
 | `setting` | je Einstellung ein Datensatz, ID = Meta-Schlüssel, Inhalt `{ value }`: `mantisEnabled` (bool), `afterSaveOffer` (bool), `recordOptions` (Objekt; `journal.js`: `SYNC_SETTINGS`). Neuerer Stand gewinnt; unbekannte Schlüssel/ungültige Werte → „nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)“; Löschung → Standardwert. Nur gesetzte Einstellungen werden übertragen. Offener Trainingsnachweis-Dialog: im Dialog unveränderte Optionen übernehmen den eingehenden Stand, eigene bleiben (`mergeRecordOptions`, Zeitraum als Ganzes) | Einstellungen |
 
-**Nicht abgeglichen** (gerätebezogen): Entwurf (`localStorage`), `lastBackupAt`, `autoSync` (automatischer Abgleich),
+**Nicht abgeglichen** (gerätebezogen): Entwurf (`localStorage`), `lastBackupAt`, `backupReminderEnabled` (Schalter „Backup-Erinnerung anzeigen“), `autoSync` (automatischer Abgleich),
 Papierkorb-Inhalt (Löschungen von anderswo landen aber im Papierkorb), alle Cloud-Meta-Schlüssel (Konfiguration,
 Schlüssel, Lesezeiger).
 
@@ -406,7 +406,8 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
 | A | Firebase eingebettet, Anmeldung, Schlüsselbund, Regeln + Emulator-Tests in der CI, Einrichtung Schritte 1–4, Abmelden, Projekt entfernen, zweites Gerät per Sync-Passwort | ✅ |
 | B | „Jetzt abgleichen“, Erstabgleich mit Rückfrage, Löschung → Papierkorb, „Datenbanken“ Lokal/Cloud, automatischer Abgleich, ausstehende Änderungen; Lesezeiger über `serverTime` (PR #102) | ✅ |
 | B | Status-Symbol im App-Kopf (`#syncBadge`, Abschnitt 11) | ✅ |
-| B-Rest | gleichnamige Stammdaten zusammenführen statt überspringen; Timer „alle 5 min“; Wiederholen mit wachsendem Abstand; erfolgreicher Abgleich zählt als Backup (Backup-Erinnerung) | offen |
+| B-Rest | gleichnamige Stammdaten zusammenführen statt überspringen; Timer „alle 5 min“; Wiederholen mit wachsendem Abstand | offen |
+| B | Backup-Erinnerung getrennt vom Cloud-Abgleich: Cloud zählt **nicht** als Backup; mit Cloud höchstens monatlich, ohne Cloud 14 Tage/5 Änderungen, Zählung über alle Daten (Journal), Schalter je Gerät (`core/storage.js`, `ui/backupReminder.js`) | ✅ |
 | C | „Sync-Passwort ändern“, „Cloud-Daten löschen und neu hochladen“ (Abschnitt 8.3a) | ✅ |
 | C | „Weiteres Gerät verbinden“ (Link/QR, Abschnitt 8.5a) | ✅ |
 | D (optional) | Live-Abgleich (volles SDK) | offen |
