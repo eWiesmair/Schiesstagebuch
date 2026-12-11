@@ -142,6 +142,9 @@ test('Trefferbild von Hand: antippen, auswählen, löschen; Tastenfeld leert die
   // Knopf „Trefferbild“ sitzt in der Wertungs-Zeile (ohne Kurzinfo); erneut öffnen zeigt den gesetzten Treffer
   await expect(page.locator('#btnOpenShotPlot')).toHaveText('Trefferbild');
   await expect(page.locator('#btnClearAll').locator('..').locator('#btnOpenShotPlot')).toHaveCount(1);
+  await expect(page.locator('#btnOpenShotPlot svg')).toHaveCount(0); // ohne Symbol
+  // Wertungs-Chip nur mit dem Wertungsmodus, ohne Ablauf („• 10 × 5“)
+  await expect(page.locator('#quickScoringLabel')).toHaveText('Ringwertung');
   // entfallen: Munition/Stand-Kasten, Waffen-Zeile „Ändern“
   await expect(page.locator('#canvasMetaSummary, #btnQuickJumpSetup')).toHaveCount(0);
   await page.click('#btnOpenShotPlot');
