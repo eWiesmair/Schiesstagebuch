@@ -11,7 +11,7 @@ export const SETTINGS_PAGES = {
   data: { sections: ['backupData'], title: 'Sicherung', collapsed: true },
   cloud: { sections: ['backupCloud', 'backupDb'], title: 'Cloud & Datenbank', collapsed: true },
   cleanup: { sections: ['backupCleanup'], title: 'Bereinigung' },
-  about: { sections: ['aboutCard'], title: 'Über die App' },
+  about: { sections: ['aboutCard'], title: 'Über die App', collapsed: true },
   'info-mantis': { sections: ['settingsInfoMantis'], title: 'MantisX', parent: 'features', info: true },
   'info-ki': { sections: ['settingsInfoKi'], title: 'Scheibenfoto mit KI auswerten', parent: 'features', info: true }
 };

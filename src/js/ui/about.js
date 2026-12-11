@@ -1,7 +1,7 @@
 // Über die App: Version und Stand anzeigen, nach Updates suchen, Infos kopieren.
 import {
-  buildAppInfoText, compareBuilds, DATA_FORMAT_LABEL, describeBuild, describeEnvironment, formatBuildDate,
-  getUpdateUrl, normalizeBuildInfo, PAGES_URL, REPO_URL, UPDATE_CHECK_INTERVAL_MS
+  buildAppInfoText, compareBuilds, DATA_FORMAT_PARTS, describeBuild, describeEnvironment, environmentParts,
+  formatBuildDate, getUpdateUrl, normalizeBuildInfo, PAGES_URL, REPO_URL, UPDATE_CHECK_INTERVAL_MS
 } from '../core/appinfo.js';
 import { store } from '../store.js';
 import { setSectionSummary } from './collapsible.js';
@@ -21,13 +21,25 @@ function isStandalone() {
   return Boolean((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone);
 }
 
-function currentEnvironment() {
-  return describeEnvironment({
+function environmentInput() {
+  return {
     userAgent: navigator.userAgent,
     protocol: location.protocol,
     standalone: isStandalone(),
     offlineReady: Boolean(navigator.serviceWorker && navigator.serviceWorker.controller)
-  });
+  };
+}
+
+const currentEnvironment = () => describeEnvironment(environmentInput());
+
+// Knopf-Stil wie auf den anderen Einstellungs-Unterseiten: gold = Hauptaktion (mit Symbol), grau mit Rand = Nebenaktion
+const BTN_PRIMARY = ['bg-gold-500', 'hover:bg-gold-400', 'font-bold', 'text-slate-950'];
+const BTN_SECONDARY = ['bg-tactical-800', 'hover:bg-tactical-700', 'border', 'border-white/15', 'font-semibold', 'text-white'];
+
+function setButtonRole(btn, primary) {
+  BTN_PRIMARY.forEach(cls => btn.classList.toggle(cls, primary));
+  BTN_SECONDARY.forEach(cls => btn.classList.toggle(cls, !primary));
+  btn.querySelector('svg')?.classList.toggle('hidden', !primary);
 }
 
 function updateLabel() {
@@ -55,6 +67,7 @@ const BADGES = {
 
 export function renderAboutCard() {
   const d = describeBuild(store.buildInfo);
+  byId('aboutVersionSub').textContent = `Stand ${d.date}`;
   byId('aboutVersion').textContent = d.version;
   byId('aboutDate').textContent = d.date;
   const change = byId('aboutChange');
@@ -62,17 +75,24 @@ export function renderAboutCard() {
   if (d.changeUrl) change.href = d.changeUrl;
   else change.removeAttribute('href');
   byId('aboutUpdate').textContent = updateLabel();
-  byId('aboutDataFormat').textContent = DATA_FORMAT_LABEL;
-  byId('aboutEnvironment').textContent = currentEnvironment();
+  ['aboutFormatEntries', 'aboutFormatBackup', 'aboutFormatDb'].forEach((id, i) => { byId(id).textContent = DATA_FORMAT_PARTS[i][1]; });
+  const env = environmentParts(environmentInput());
+  byId('aboutBrowser').textContent = env.browser;
+  byId('aboutRunMode').textContent = env.mode;
+  byId('aboutOffline').textContent = env.offline || '';
+  byId('aboutOfflineRow').classList.toggle('hidden', !env.offline);
   byId('aboutRepoLink').href = REPO_URL;
 
   const [badgeText, badgeTone] = BADGES[store.update.status] || BADGES.idle;
   setSectionSummary('aboutCard', badgeText, badgeTone);
+  setSectionSummary('aboutVersionCard', badgeText, badgeTone);
 
+  // Je Karte genau ein goldener Hauptknopf: bei verfügbarem Update „Neu laden“, sonst „Nach Update suchen“
   const hasUpdate = store.update.status === 'update';
   byId('btnCheckUpdate').disabled = store.update.status === 'checking';
+  setButtonRole(byId('btnCheckUpdate'), !hasUpdate);
   byId('btnApplyUpdate').classList.toggle('hidden', !hasUpdate);
-  byId('btnApplyUpdate').textContent = isWebPage() ? 'Neu laden' : 'Webseite öffnen';
+  byId('btnApplyUpdateText').textContent = isWebPage() ? 'Neu laden' : 'Webseite öffnen';
   const hint = byId('aboutUpdateHint');
   hint.textContent = hasUpdate && !isWebPage()
     ? 'Diese lokale Datei aktualisiert sich nicht selbst: auf der Webseite die neue Schiesstagebuch.html speichern und die alte ersetzen. Deine Daten gehören zur Datei-Adresse – vorher ein JSON-Backup sichern.'

@@ -66,15 +66,31 @@ export function compareBuilds(local, remote) {
   return 'update';
 }
 
-export function describeEnvironment({ userAgent = '', protocol = '', standalone = false, offlineReady = false } = {}) {
-  const parts = [detectBrowser(userAgent)];
-  if (protocol === 'file:') parts.push('lokale Datei');
-  else parts.push(standalone ? 'als App installiert' : 'im Browser');
-  if (protocol !== 'file:') parts.push(offlineReady ? 'offline bereit' : 'Offline-Cache noch nicht aktiv');
+// Umgebung als Einzelangaben (je eine Zeile in „Über die App“); offline: null bei lokaler Datei
+export function environmentParts({ userAgent = '', protocol = '', standalone = false, offlineReady = false } = {}) {
+  const file = protocol === 'file:';
+  return {
+    browser: detectBrowser(userAgent),
+    mode: file ? 'lokale Datei' : standalone ? 'als App installiert' : 'im Browser',
+    offline: file ? null : offlineReady ? 'bereit' : 'noch nicht aktiv'
+  };
+}
+
+export function describeEnvironment(env = {}) {
+  const { browser, mode, offline } = environmentParts(env);
+  const parts = [browser, mode];
+  if (offline) parts.push(offline === 'bereit' ? 'offline bereit' : 'Offline-Cache noch nicht aktiv');
   return parts.join(' · ');
 }
 
-export const DATA_FORMAT_LABEL = `Einträge v${SESSION_SCHEMA_VERSION} · Backup v${BACKUP_SCHEMA_VERSION} · Datenbank v${DB_VERSION}`;
+// Datenformat als Einzelangaben (je eine Zeile in „Über die App“)
+export const DATA_FORMAT_PARTS = [
+  ['Einträge', `v${SESSION_SCHEMA_VERSION}`],
+  ['Backup', `v${BACKUP_SCHEMA_VERSION}`],
+  ['Datenbank', `v${DB_VERSION}`]
+];
+
+export const DATA_FORMAT_LABEL = DATA_FORMAT_PARTS.map(([name, v]) => `${name} ${v}`).join(' · ');
 
 // Text für „Infos kopieren“ (z. B. für eine Fehlermeldung)
 export function buildAppInfoText({ build, environment, entries, updateLabel, userAgent, location }) {

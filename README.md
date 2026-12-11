@@ -190,8 +190,9 @@ Internet geladen (Ausnahme: „Nach Update suchen“ auf Knopfdruck, siehe unten
 Auf der GitHub-Seite hält ein Service Worker die App offline bereit. Die App-Seite selbst wird bei
 Internetverbindung immer frisch geladen, Updates sind also nach einmal Neuladen sichtbar.
 
-**Über die App** (Startseite unten bzw. Einstellungen → „Über die App“) zeigt Version (Prüfsumme der App),
-Stand (Datum des Commits), Änderung (Commit/PR mit Link), Datenformat und Umgebung. „Nach Update suchen“
+**Über die App** (Startseite unten bzw. Einstellungen → „Über die App“) zeigt in drei Klapp-Karten
+Version & Update (Prüfsumme der App, Stand = Datum des Commits, Änderung = Commit/PR mit Link),
+Datenformat (Einträge, Backup, Datenbank) und Umgebung & Hilfe (Browser, Läuft als, Offline, Quellcode), je Angabe eine Zeile. „Nach Update suchen“
 vergleicht mit der veröffentlichten `version.json`; auf der GitHub-Seite geschieht das automatisch beim Start
 (höchstens alle 30 Minuten) und ein Hinweis bietet „Neu laden“ an. Die lokale Datei prüft nur auf Knopfdruck
 und verweist bei einer neueren Version auf die Webseite. „Infos kopieren“ liefert alle Angaben als Text für

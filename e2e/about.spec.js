@@ -12,6 +12,9 @@ async function openAbout(page) {
   await page.click('#homeAboutLink');
   await visible(page, 'viewBackup');
   await visible(page, 'aboutCard');
+  // Klapp-Karten starten zugeklappt; Status steht als Pille im Kopf
+  await expect(page.locator('#aboutVersionCardBody')).toBeHidden();
+  await openCard(page, 'aboutVersionCard');
 }
 
 test('Über die App: Version, Stand und Datenformat sichtbar', async ({ page }) => {
@@ -21,9 +24,16 @@ test('Über die App: Version, Stand und Datenformat sichtbar', async ({ page }) 
   await expect(page.locator('#aboutVersion')).toHaveText(info.version);
   if (info.date) await expect(page.locator('#aboutDate')).toHaveText(dmy(info.date));
   if (info.commit) await expect(page.locator('#aboutChange')).toContainText(info.commit.slice(0, 7));
-  await expect(page.locator('#aboutDataFormat')).toContainText('Einträge v');
-  await expect(page.locator('#aboutEnvironment')).toContainText('lokale Datei');
+  await expect(page.locator('#aboutVersionSub')).toHaveText(`Stand ${info.date ? dmy(info.date) : 'unbekannt'}`);
   await expect(page.locator('#aboutUpdateBadge')).toHaveText('Nicht geprüft');
+  await expect(page.locator('#aboutUpdateBadge')).toBeVisible();
+  // Datenformat und Umgebung: je Angabe eine Zeile
+  await openCard(page, 'aboutFormatCard');
+  for (const id of ['aboutFormatEntries', 'aboutFormatBackup', 'aboutFormatDb']) await expect(page.locator(`#${id}`)).toHaveText(/^v\d+$/);
+  await openCard(page, 'aboutEnvCard');
+  await expect(page.locator('#aboutBrowser')).not.toBeEmpty();
+  await expect(page.locator('#aboutRunMode')).toHaveText('lokale Datei');
+  await expect(page.locator('#aboutOfflineRow')).toBeHidden();
   await expect(page.locator('#pngAppVersion')).toHaveText(`App-Version ${info.version}`);
 });
 
@@ -34,6 +44,7 @@ test('Nach Update suchen: gleiche Version ist aktuell', async ({ page }) => {
   await expect(page.locator('#aboutUpdateBadge')).toHaveText('Aktuell');
   await expect(page.locator('#aboutUpdate')).toHaveText('Aktuell');
   await expect(page.locator('#btnApplyUpdate')).toBeHidden();
+  await expect(page.locator('#btnCheckUpdate')).toHaveClass(/bg-gold-500/);
   await expect(page.locator('#updateBanner')).toBeHidden();
 });
 
@@ -46,6 +57,10 @@ test('Nach Update suchen: neuere Version wird gemeldet (lokale Datei → Webseit
   await expect(page.locator('#aboutUpdateBadge')).toHaveText('Update verfügbar');
   await expect(page.locator('#aboutUpdate')).toHaveText('Neue Version verfügbar (Stand 02.01.2099)');
   await expect(page.locator('#btnApplyUpdate')).toHaveText('Webseite öffnen');
+  // Genau ein goldener Hauptknopf: „Webseite öffnen“; „Nach Update suchen“ wird grau ohne Symbol
+  await expect(page.locator('#btnApplyUpdate')).toHaveClass(/bg-gold-500/);
+  await expect(page.locator('#btnCheckUpdate')).not.toHaveClass(/bg-gold-500/);
+  await expect(page.locator('#btnCheckUpdateIcon')).toBeHidden();
   await expect(page.locator('#aboutUpdateHint')).toContainText('lokale Datei');
   await expect(page.locator('#updateBanner')).toBeVisible();
   await expect(page.locator('#updateBannerText')).toContainText('02.01.2099');
@@ -59,6 +74,7 @@ test('Infos kopieren und App-Version im Backup', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const info = built();
   await openAbout(page);
+  await openCard(page, 'aboutEnvCard');
   await page.click('#btnCopyAppInfo');
   await expect(page.locator('#toastInner')).toHaveText('App-Infos kopiert');
   const text = await page.evaluate(() => navigator.clipboard.readText());
@@ -102,7 +118,9 @@ test.describe('als Webseite', () => {
     await page.goto(`${base}Schiesstagebuch.html`);
     await openAbout(page);
     await expect(page.locator('#aboutUpdateBadge')).toHaveText('Aktuell');
-    await expect(page.locator('#aboutEnvironment')).not.toContainText('lokale Datei');
+    await openCard(page, 'aboutEnvCard');
+    await expect(page.locator('#aboutRunMode')).toHaveText('im Browser');
+    await expect(page.locator('#aboutOfflineRow')).toBeVisible();
     await expect(page.locator('#updateBanner')).toBeHidden();
   });
 

@@ -58,7 +58,7 @@
         <h2 id="settingsPageTitle" class="min-w-0 truncate text-lg font-bold text-white"></h2>
       </div>
 
-      <!-- Stil-Standard der Unterseiten (Funktionen, Sicherung, Cloud & Datenbank; Bereinigung/Über die App mit Sonderstellung):
+      <!-- Stil-Standard der Unterseiten (Funktionen, Sicherung, Cloud & Datenbank, Über die App; Bereinigung mit Sonderstellung):
            - kein Einleitungstext oben auf der Seite, Abstand zwischen Karten 10 px (space-y-2.5)
            - in einer Karte erst Erklärtext, darunter die Knöpfe (links, nebeneinander: flex flex-wrap gap-2)
            - je Karte genau ein Hauptknopf: gold, klein, Symbol + Text (wie „Jetzt abgleichen“)
@@ -547,46 +547,104 @@
           <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="aboutCardBody">
             <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
             <span class="min-w-0 flex-1 truncate">Über die App</span>
-            <span id="aboutUpdateBadge" class="master-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400">Nicht geprüft</span>
+            <span class="master-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400">Nicht geprüft</span>
           </button>
         </h2>
-        <div id="aboutCardBody" class="master-body hidden space-y-4">
-        <p class="text-xs text-slate-400">Schießtagebuch &amp; Grafik-Generator – läuft komplett im Browser, Daten bleiben auf diesem Gerät.</p>
-
-        <div class="p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-2 text-xs">
-          <div class="flex items-start justify-between gap-3">
-            <span class="text-slate-400">Version</span>
-            <span id="aboutVersion" class="font-semibold text-slate-100 font-mono text-right">–</span>
+        <!-- Klapp-Karten im Stil von „Sicherung“ (Standard: zugeklappt); je Angabe eine Zeile -->
+        <div id="aboutCardBody" class="master-body hidden">
+          <div class="space-y-2.5">
+            <section id="aboutVersionCard" class="rounded-xl bg-tactical-950 border border-white/10">
+              <h3>
+                <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="aboutVersionCardBody">
+                  <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Version &amp; Update</span><span id="aboutVersionSub" class="block text-[11px] text-slate-400 leading-snug">Stand –</span></span>
+                  <span id="aboutUpdateBadge" class="master-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400">Nicht geprüft</span>
+                  <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                </button>
+              </h3>
+              <div id="aboutVersionCardBody" class="master-body hidden px-3 pb-3 space-y-3">
+                <div class="text-xs">
+                  <div class="flex items-start justify-between gap-3 py-1.5 border-b border-white/5 last:border-b-0">
+                    <span class="text-slate-400">Version</span>
+                    <span id="aboutVersion" class="font-semibold text-slate-100 text-right font-mono">–</span>
+                  </div>
+                  <div class="flex items-start justify-between gap-3 py-1.5 border-b border-white/5 last:border-b-0">
+                    <span class="text-slate-400">Stand vom</span>
+                    <span id="aboutDate" class="font-semibold text-slate-100 text-right">–</span>
+                  </div>
+                  <div class="flex items-start justify-between gap-3 py-1.5 border-b border-white/5 last:border-b-0">
+                    <span class="text-slate-400">Änderung</span>
+                    <a id="aboutChange" class="font-semibold text-gold-300 hover:text-white underline-offset-2 hover:underline font-mono text-right" target="_blank" rel="noopener">–</a>
+                  </div>
+                  <div class="flex items-start justify-between gap-3 py-1.5 border-b border-white/5 last:border-b-0">
+                    <span class="text-slate-400">Update</span>
+                    <span id="aboutUpdate" class="font-semibold text-slate-100 text-right">Nicht geprüft</span>
+                  </div>
+                </div>
+                <p id="aboutUpdateHint" class="hidden text-[11px] text-slate-400"></p>
+                <div class="flex flex-wrap gap-2">
+                  <!-- Hauptknopf gold: „Nach Update suchen“, bei verfügbarem Update „Neu laden“ (dann Suchen grau; ui/about.js) -->
+                  <button id="btnApplyUpdate" type="button" class="hidden px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span id="btnApplyUpdateText">Neu laden</span></button>
+                  <button id="btnCheckUpdate" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg id="btnCheckUpdateIcon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg><span>Nach Update suchen</span></button>
+                </div>
+              </div>
+            </section>
+            <section id="aboutFormatCard" class="rounded-xl bg-tactical-950 border border-white/10">
+              <h3>
+                <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="aboutFormatCardBody">
+                  <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Datenformat</span><span class="block text-[11px] text-slate-400 leading-snug">Einträge, Backup, Datenbank</span></span>
+                  <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                </button>
+              </h3>
+              <div id="aboutFormatCardBody" class="master-body hidden px-3 pb-3 space-y-3">
+                <div class="text-xs">
+                  <div class="flex items-start justify-between gap-3 py-1.5 border-b border-white/5 last:border-b-0">
+                    <span class="text-slate-400">Einträge</span>
+                    <span id="aboutFormatEntries" class="font-semibold text-slate-100 text-right">–</span>
+                  </div>
+                  <div class="flex items-start justify-between gap-3 py-1.5 border-b border-white/5 last:border-b-0">
+                    <span class="text-slate-400">Backup</span>
+                    <span id="aboutFormatBackup" class="font-semibold text-slate-100 text-right">–</span>
+                  </div>
+                  <div class="flex items-start justify-between gap-3 py-1.5 border-b border-white/5 last:border-b-0">
+                    <span class="text-slate-400">Datenbank</span>
+                    <span id="aboutFormatDb" class="font-semibold text-slate-100 text-right">–</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section id="aboutEnvCard" class="rounded-xl bg-tactical-950 border border-white/10">
+              <h3>
+                <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="aboutEnvCardBody">
+                  <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Umgebung &amp; Hilfe</span><span class="block text-[11px] text-slate-400 leading-snug">Browser, Fehlermeldung, Quellcode</span></span>
+                  <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                </button>
+              </h3>
+              <div id="aboutEnvCardBody" class="master-body hidden px-3 pb-3 space-y-3">
+                <div class="text-xs">
+                  <div class="flex items-start justify-between gap-3 py-1.5 border-b border-white/5 last:border-b-0">
+                    <span class="text-slate-400">Browser</span>
+                    <span id="aboutBrowser" class="font-semibold text-slate-100 text-right">–</span>
+                  </div>
+                  <div class="flex items-start justify-between gap-3 py-1.5 border-b border-white/5 last:border-b-0">
+                    <span class="text-slate-400">Läuft als</span>
+                    <span id="aboutRunMode" class="font-semibold text-slate-100 text-right">–</span>
+                  </div>
+                  <div id="aboutOfflineRow" class="flex items-start justify-between gap-3 py-1.5 border-b border-white/5 last:border-b-0">
+                    <span class="text-slate-400">Offline</span>
+                    <span id="aboutOffline" class="font-semibold text-slate-100 text-right">–</span>
+                  </div>
+                  <div class="flex items-start justify-between gap-3 py-1.5 border-b border-white/5 last:border-b-0">
+                    <span class="text-slate-400">Quellcode</span>
+                    <a id="aboutRepoLink" class="font-semibold text-gold-300 hover:text-white hover:underline text-right" target="_blank" rel="noopener">GitHub ↗</a>
+                  </div>
+                </div>
+                <p class="text-[11px] text-slate-400">Für Fehlermeldungen: Version, Stand und Umgebung als Text in die Zwischenablage legen.</p>
+                <div class="flex flex-wrap gap-2">
+                  <button id="btnCopyAppInfo" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>Infos kopieren</span></button>
+                </div>
+              </div>
+            </section>
           </div>
-          <div class="flex items-start justify-between gap-3">
-            <span class="text-slate-400">Stand vom</span>
-            <span id="aboutDate" class="font-semibold text-slate-100 text-right">–</span>
-          </div>
-          <div class="flex items-start justify-between gap-3">
-            <span class="text-slate-400">Änderung</span>
-            <a id="aboutChange" class="font-semibold text-gold-300 hover:text-white underline-offset-2 hover:underline font-mono text-right" target="_blank" rel="noopener">–</a>
-          </div>
-          <div class="flex items-start justify-between gap-3">
-            <span class="text-slate-400">Update</span>
-            <span id="aboutUpdate" class="font-semibold text-slate-300 text-right">Nicht geprüft</span>
-          </div>
-          <div class="flex items-start justify-between gap-3">
-            <span class="text-slate-400">Datenformat</span>
-            <span id="aboutDataFormat" class="font-semibold text-slate-300 text-right">–</span>
-          </div>
-          <div class="flex items-start justify-between gap-3">
-            <span class="text-slate-400">Umgebung</span>
-            <span id="aboutEnvironment" class="font-semibold text-slate-300 text-right">–</span>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <button id="btnCheckUpdate" type="button" class="px-3 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-xs font-bold text-gold-300 transition active:scale-95">Nach Update suchen</button>
-          <button id="btnApplyUpdate" type="button" class="hidden px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-xs font-bold text-slate-950 transition active:scale-95">Neu laden</button>
-          <button id="btnCopyAppInfo" type="button" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-xs font-semibold text-white transition active:scale-95">Infos kopieren</button>
-        </div>
-        <p id="aboutUpdateHint" class="hidden text-[11px] text-slate-400"></p>
-        <p class="text-[11px] text-slate-500">Quellcode und Änderungen: <a id="aboutRepoLink" class="text-gold-300 hover:text-white hover:underline" target="_blank" rel="noopener">GitHub</a>. „Infos kopieren“ legt Version, Stand und Umgebung in die Zwischenablage – praktisch für Fehlermeldungen.</p>
         </div>
       </section>
 
