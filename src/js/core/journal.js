@@ -32,15 +32,49 @@ export const SHOOTER_RECORD_ID = 'me';
 // MantisX-IDs gelöschter Einträge (der CSV-Import legt sie nicht erneut an): ein Datensatz „mantis:deleted“ { ids }
 export const MANTIS_DELETED_META_KEY = 'mantisDeletedIds';
 export const MANTIS_DELETED_RECORD_ID = 'deleted';
+// Geräteübergreifende Einstellungen: je Einstellung ein Datensatz „setting:<Meta-Schlüssel>“ { value }.
+// Bewusst NICHT synchronisiert (gerätebezogen): automatischer Abgleich, Cloud-Zugang/Schlüssel, letztes Backup.
+export const SYNC_SETTINGS = {
+  mantisEnabled: 'boolean',  // Einstellungen → Funktionen: MantisX
+  afterSaveOffer: 'boolean', // Nach dem Speichern Backup & Grafik anbieten
+  recordOptions: 'object'    // Optionen des Trainingsnachweises
+};
+export const SYNC_SETTING_KEYS = Object.keys(SYNC_SETTINGS);
+export const isSyncSettingKey = (key) => Object.prototype.hasOwnProperty.call(SYNC_SETTINGS, key);
+
+/**
+ * Wert einer synchronisierten Einstellung prüfen: gültiger Wert oder undefined (dann nicht synchronisieren bzw.
+ * nicht übernehmen). Objekte werden als JSON-Kopie übernommen; die genaue Prüfung macht der jeweilige Leser.
+ */
+export function sanitizeSettingValue(key, value) {
+  const type = isSyncSettingKey(key) ? SYNC_SETTINGS[key] : '';
+  if (type === 'boolean') return typeof value === 'boolean' ? value : undefined;
+  if (type === 'object') {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+    try { return JSON.parse(JSON.stringify(value)); } catch { return undefined; }
+  }
+  return undefined;
+}
 
 // Alle Meta-Schlüssel, deren Änderung das Journal betrifft
-export const SYNC_META_KEYS = [...Object.keys(SYNC_LIST_KINDS), SHOOTER_META_KEY, MANTIS_DELETED_META_KEY];
+export const SYNC_META_KEYS = [...Object.keys(SYNC_LIST_KINDS), SHOOTER_META_KEY, MANTIS_DELETED_META_KEY, ...SYNC_SETTING_KEYS];
 
 // Datensatz-Art eines synchronisierten Meta-Schlüssels (sonst undefined)
 export function metaKeyKind(key) {
   if (key === SHOOTER_META_KEY) return 'shooter';
   if (key === MANTIS_DELETED_META_KEY) return 'mantis';
+  if (isSyncSettingKey(key)) return 'setting';
   return SYNC_LIST_KINDS[key];
+}
+
+/**
+ * Journal-Ausschnitt eines synchronisierten Meta-Schlüssels: { kind } (alle Datensätze der Art liegen unter dem
+ * Schlüssel) bzw. { key } (Einstellungen: mehrere Meta-Schlüssel teilen sich die Art „setting“). Sonst null.
+ */
+export function metaKeyScope(key) {
+  if (isSyncSettingKey(key)) return { key: `setting:${key}` };
+  const kind = metaKeyKind(key);
+  return kind ? { kind } : null;
 }
 
 const MANTIS_ID_RE = /^\d{1,20}$/;
@@ -112,6 +146,10 @@ export function collectSyncRecords({ sessions = [], meta = {} } = {}) {
   if (hasShooterData(shooter)) out.push({ kind: 'shooter', id: SHOOTER_RECORD_ID, updatedAt: '', record: shooter });
   const mantisIds = mergeMantisDeletedIds(meta[MANTIS_DELETED_META_KEY]);
   if (mantisIds.length) out.push({ kind: 'mantis', id: MANTIS_DELETED_RECORD_ID, updatedAt: '', record: { ids: mantisIds } });
+  SYNC_SETTING_KEYS.forEach(key => {
+    const value = sanitizeSettingValue(key, meta[key]);
+    if (value !== undefined) out.push({ kind: 'setting', id: key, updatedAt: '', record: { value } });
+  });
   return out;
 }
 
