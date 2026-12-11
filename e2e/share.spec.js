@@ -24,7 +24,7 @@ async function importFile(page, input, data) {
   await page.setInputFiles(input, { name: 'import.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
 }
 
-test('Nur Stammdaten sichern: Export nur der Auswahl, gemeinsamer Import ergänzt und aktualisiert', async ({ page }) => {
+test('Nur Stammdaten speichern: Export nur der Auswahl, gemeinsamer Import ergänzt und aktualisiert', async ({ page }) => {
   await openShare(page);
   await expect(page.locator('#btnExportShared')).toBeDisabled(); // noch keine Stammdaten
 
@@ -38,8 +38,13 @@ test('Nur Stammdaten sichern: Export nur der Auswahl, gemeinsamer Import ergänz
   }
   await expect(page.locator('#shareCountRanges')).toHaveText('1');
   await expect(page.locator('#shareCountAmmo')).toHaveText('1');
-  await expect(page.locator('#backupShare .master-summary')).toHaveText('2 Datensätze');
-  await expect(page.locator('#btnExportShared')).toContainText('Stammdaten sichern');
+  await expect(page.locator('#btnExportShared')).toContainText('Stammdaten speichern');
+  await expect(page.locator('#btnExportJson')).toContainText('Backup speichern');
+  // beide Speichern-Knöpfe gleich breit
+  const shareBox = await page.locator('#btnExportShared').boundingBox();
+  await openCard(page, 'backupJson');
+  const jsonBox = await page.locator('#btnExportJson').boundingBox();
+  expect(Math.round(jsonBox.width)).toBe(Math.round(shareBox.width));
   await expect(page.locator('#inputImportShared')).toHaveCount(0); // ein Import-Knopf für Backup und Stammdaten
 
   // Export: Schießstände, Munition und Vereine – keine Trainings, Waffen, Schützendaten, Mitgliedsnummern

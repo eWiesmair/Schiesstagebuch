@@ -43,7 +43,7 @@ test('Einstellungen: Übersicht mit Kurzinfo, Unterseiten mit Zurück', async ({
   await expect(page.locator('#settingsRow-db')).toHaveCount(0); // Datenbanken und Cloud sind eine Seite
   await expect(page.locator('#settingsRow-about [data-hub-summary]')).toHaveText('Nicht geprüft');
 
-  // Sicherung: Klapp-Karten wie bei „Funktionen“ – JSON-Backup (mit Erinnerung), Stammdaten sichern, Importieren; alle zugeklappt
+  // Sicherung: Klapp-Karten wie bei „Funktionen“ – Backup (mit Erinnerung), Stammdaten, Importieren; alle zugeklappt
   await openSection(page, 'backupData');
   await expect(page.locator('#settingsPageTitle')).toHaveText('Sicherung');
   await expect(page.locator('#settingsHub')).toBeHidden();
@@ -52,10 +52,12 @@ test('Einstellungen: Übersicht mit Kurzinfo, Unterseiten mit Zurück', async ({
     await expect(page.locator(`#${id} .master-toggle`)).toBeVisible();
     await expect(page.locator(`#${id}Body`)).toBeHidden();
   }
-  await expect(page.locator('#backupShare .master-summary')).toBeHidden(); // noch keine Stammdaten in der Auswahl
+  await expect(page.locator('#backupJson .master-toggle')).toContainText('Backup');
+  await expect(page.locator('#backupShare .master-toggle')).toContainText('Stammdaten');
+  await expect(page.locator('#backupShare .master-summary')).toHaveCount(0); // keine Anzahl-Pille an der Stammdaten-Karte
   await openSection(page, 'backupJson');
-  await expect(page.locator('#backupLastExport')).toHaveText('Noch keines'); // letztes Backup direkt beim JSON-Backup
-  await expect(page.locator('#backupJsonBody #toggleBackupReminder')).toHaveCount(1); // Erinnerung gehört zum JSON-Backup
+  await expect(page.locator('#backupLastExport')).toHaveText('Noch keines'); // letztes Backup direkt beim Backup
+  await expect(page.locator('#backupJsonBody #toggleBackupReminder')).toHaveCount(1); // Erinnerung gehört zum Backup
   await openSection(page, 'backupImport');
   await expect(page.locator('#backupJsonBody')).toBeVisible(); // unabhängig auf- und zuklappbar
   await page.click('#backupJson .master-toggle');
