@@ -6,13 +6,18 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  buildBackupObject, extractBackupSessions, mergeBackupMantisIds, planBackupSettings, sanitizeBackupSettings
+  buildBackupObject, extractBackupSessions, mergeBackupMantisIds, normalizeImportedSession, planBackupSettings,
+  sanitizeBackupSettings
 } from '../src/js/core/backup.js';
 import * as cloudSetup from '../src/js/core/cloudSetup.js';
 import * as cloudSync from '../src/js/core/cloudSync.js';
 import * as constants from '../src/js/core/constants.js';
 import * as journal from '../src/js/core/journal.js';
 import * as trash from '../src/js/core/trash.js';
+import { cloneSessionToEditor, createNewEditorState } from '../src/js/core/model.js';
+import { buildSummary, SUMMARY_VERSION, toStoredSession } from '../src/js/core/session.js';
+import { computeStatistics } from '../src/js/core/stats.js';
+import { buildShareObject, SHARE_CATEGORIES } from '../src/js/core/share.js';
 import { DEFAULT_RECORD_OPTIONS, sanitizeRecordOptions } from '../src/js/core/record.js';
 
 const {
@@ -145,5 +150,108 @@ describe('Datenkonsistenz: lokale DB ↔ Cloud-Abgleich ↔ JSON-Backup', () => 
     const doc = read('docs/Speicherkonzept.md');
     const missing = Object.keys(backup).filter(field => !doc.includes(`\`${field}\``));
     expect(missing, 'docs/Speicherkonzept.md: Tabelle „Felder der Backup-Datei“').toEqual([]);
+  });
+});
+
+/* ---------------- weitere Speicherorte und Ausgaben ---------------- */
+
+// IndexedDB-Stores (core/constants.js: STORE_*): jeder Store ist entweder abgeglichen/gesichert oder ausdrücklich gerätebezogen.
+// „doc“: Dokumentation, in der der Store (als `name`) vorkommen muss.
+const STORE_CLASSIFICATION = {
+  sessions: { sync: 'Art session', backup: 'Feld sessions', doc: 'docs/Speicherkonzept.md' },
+  meta: { sync: 'je Schlüssel (SYNC_META_KEYS / LOCAL_ONLY_META_KEYS)', backup: 'je Schlüssel', doc: 'docs/Speicherkonzept.md' },
+  journal: { local: 'Änderungsprotokoll des Geräts (Gerät-ID, Abgleich-Stand) – aus dem Datenbestand ableitbar', doc: 'docs/Firebase-Sync-Konzept.md' },
+  trash: { local: 'Papierkorb je Gerät (Löschungen anderer Geräte landen darin, werden aber nicht abgeglichen/gesichert)', doc: 'docs/Firebase-Sync-Konzept.md' }
+};
+
+// localStorage (Browser): nur gerätebezogene Zwischenstände – Daten gehören in IndexedDB
+const LOCAL_STORAGE_CLASSIFICATION = {
+  [constants.DRAFT_STORAGE_KEY]: 'ungespeicherter Entwurf des Editors (je Gerät, Doku: „Nicht abgeglichen“)',
+  schiesstagebuch_fsHandleRestorePending: 'Aufräumen der entfernten Datei-Verknüpfung (wird beim Start gelöscht)'
+};
+
+// Stammdaten, die „Stammdaten teilen“ bewusst NICHT exportiert (persönlich oder gerätebezogen)
+const NOT_SHARED_META_KEYS = {
+  customWeapons: 'persönlich (Waffenbestand)',
+  shooterProfile: 'persönliche Schützendaten',
+  authorityLog: 'persönliche Behördenkontakte',
+  [MANTIS_DELETED_META_KEY]: 'gerätebezogene Import-Hilfe',
+  ...Object.fromEntries(SYNC_SETTING_KEYS.map(key => [key, 'Einstellung']))
+};
+
+describe('Datenkonsistenz: Stores, localStorage, Teilen, Papierkorb', () => {
+  it('jeder IndexedDB-Store ist klassifiziert und dokumentiert', () => {
+    const declared = Object.entries(constants).filter(([name]) => name.startsWith('STORE_')).map(([, value]) => value);
+    expect(declared.sort(), 'neuer Store: in STORE_CLASSIFICATION (dieser Test) eintragen').toEqual(Object.keys(STORE_CLASSIFICATION).sort());
+    const created = [...read('src/js/core/db.js').matchAll(/createObjectStore\((\w+)/g)].map(m => constants[m[1]]);
+    expect(created.sort(), 'db.js: createObjectStore-Aufrufe ↔ STORE_*-Konstanten').toEqual(declared.sort());
+    Object.entries(STORE_CLASSIFICATION).forEach(([name, info]) => {
+      expect(Boolean(info.local) !== Boolean(info.sync && info.backup), `${name}: abgeglichen+gesichert ODER gerätebezogen`).toBe(true);
+      expect(read(info.doc).includes(`\`${name}\``), `${info.doc}: Store \`${name}\``).toBe(true);
+    });
+  });
+
+  it('jeder localStorage-Schlüssel ist klassifiziert (Daten gehören in IndexedDB)', () => {
+    const used = new Map();
+    const re = /localStorage\.(?:getItem|setItem|removeItem)\(\s*(?:'([^']+)'|"([^"]+)"|([A-Z][A-Z0-9_]+)\b)/g;
+    jsFiles(join(ROOT, 'src/js')).forEach(file => {
+      for (const m of readFileSync(file, 'utf8').matchAll(re)) {
+        const key = m[1] || m[2] || constants[m[3]];
+        if (typeof key !== 'string') throw new Error(`localStorage-Schlüssel ${m[3]} in ${file} nicht auflösbar – Konstante hier ergänzen`);
+        used.set(key, file.slice(ROOT.length + 1));
+      }
+    });
+    const unclassified = [...used].filter(([key]) => !(key in LOCAL_STORAGE_CLASSIFICATION)).map(([key, file]) => `${key} (${file})`);
+    expect(unclassified, 'neu: in LOCAL_STORAGE_CLASSIFICATION begründen (oder besser in IndexedDB speichern)').toEqual([]);
+    expect(read('docs/Firebase-Sync-Konzept.md').includes('Entwurf (`localStorage`)'), 'Doku „Nicht abgeglichen“: Entwurf').toBe(true);
+  });
+
+  it('Stammdaten teilen: jede abgeglichene Liste ist geteilt oder ausdrücklich nicht geteilt', () => {
+    const shared = SHARE_CATEGORIES.map(c => c.key);
+    const listKeys = Object.keys(SYNC_LIST_KINDS);
+    shared.forEach(key => expect(listKeys, `Teilen: ${key} ist keine abgeglichene Liste`).toContain(key));
+    const unclassified = SYNC_META_KEYS.filter(key => !shared.includes(key) && !(key in NOT_SHARED_META_KEYS));
+    expect(unclassified, 'neu: in SHARE_CATEGORIES (core/share.js) aufnehmen oder in NOT_SHARED_META_KEYS begründen').toEqual([]);
+    expect(Object.keys(NOT_SHARED_META_KEYS).filter(key => shared.includes(key))).toEqual([]);
+  });
+
+  it('die Teilen-Datei enthält nur die gewählten Kategorien – nie Waffen, Schützendaten oder Behördenkontakte', () => {
+    const { meta } = fullSample();
+    const data = { ...meta, shooter: meta[SHOOTER_META_KEY], clubs: meta.clubs, authorityLog: meta.authorityLog, customWeapons: meta.customWeapons };
+    const file = buildShareObject(data, SHARE_CATEGORIES.map(c => c.id));
+    const allowed = new Set(['app', 'kind', 'schemaVersion', 'appVersion', 'appBuildDate', 'exportedAt', ...SHARE_CATEGORIES.map(c => c.key)]);
+    expect(Object.keys(file).filter(key => !allowed.has(key))).toEqual([]);
+    expect(JSON.stringify(file)).not.toContain('Max Muster');
+  });
+
+  it('jedes Feld eines Eintrags übersteht Backup-Import, Cloud-Abgleich und Papierkorb', () => {
+    const editor = createNewEditorState({ weaponName: 'Testwaffe', note: 'Notiz' });
+    const meta = { id: 's-1', createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z' };
+    const source = toStoredSession(editor, meta);
+    const fields = Object.keys(editor);
+    // Alle drei Wege laufen über toStoredSession(cloneSessionToEditor(…)): ein vergessenes Feld würde überall verloren gehen
+    const viaBackup = normalizeImportedSession(JSON.parse(JSON.stringify(source)), '2026-12-02T10:00:00.000Z');
+    const state = { sessions: [], meta: {}, journal: undefined, trash: [] };
+    const plan = cloudSync.planRemoteApply(state, [{ kind: 'session', id: 's-1', updatedAt: meta.updatedAt, record: JSON.parse(JSON.stringify(source)) }], '2026-12-02T10:00:00.000Z');
+    const viaSync = plan.sessionPuts[0];
+    const viaTrash = trash.restoreTrashedSession({ deletedAt: '2026-12-02T10:00:00.000Z', session: source }, '2026-12-03T10:00:00.000Z');
+    expect(viaSync, 'Cloud-Abgleich: Eintrag wird eingespielt').toBeTruthy();
+    [['Backup-Import', viaBackup], ['Cloud-Abgleich', viaSync], ['Papierkorb', viaTrash]].forEach(([name, result]) => {
+      fields.forEach(field => {
+        expect(result, `${name}: Feld ${field} fehlt (core/model.js: createNewEditorState ↔ cloneSessionToEditor/toStoredSession)`).toHaveProperty(field);
+        if (name === 'Papierkorb' && field === 'updatedAt') return; // Wiederherstellen setzt bewusst einen neuen Änderungszeitpunkt
+        expect(result[field], `${name}: Feld ${field} verändert`).toEqual(source[field]);
+      });
+    });
+    expect(Object.keys(cloneSessionToEditor(source)).sort()).toEqual([...fields].sort());
+  });
+
+  it('Kennzahlen: Felder geändert → SUMMARY_VERSION erhöhen (Snapshot hier anpassen)', () => {
+    const summary = buildSummary(computeStatistics(createNewEditorState({ weaponName: 'W' })));
+    expect({ version: SUMMARY_VERSION, fields: Object.keys(summary).sort() }).toEqual({
+      version: 2,
+      fields: ['activeRoundsCount', 'avgSeries', 'avgShot', 'hitFactor', 'hitFactorManual', 'hitPoints', 'maxTotal', 'penalties',
+        'performancePct', 'totalScore', 'totalShots', 'v', 'xCount']
+    });
   });
 });
