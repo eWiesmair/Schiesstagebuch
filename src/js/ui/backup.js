@@ -35,7 +35,7 @@ import { renderMantisImport } from './mantisImport.js';
 
 export function renderBackupView() {
   const totalShots = store.sessions.reduce((acc, s) => acc + getSessionSummary(s).totalShots, 0);
-  // Datenbanken → Lokal: Tagebuch, dann alle Stammdaten in der Reihenfolge der Stammdaten-Ansicht
+  // Cloud & Datenbank → Gespeicherte Daten: Tagebuch, dann alle Stammdaten in der Reihenfolge der Stammdaten-Ansicht
   const counts = {
     backupCountSessions: store.sessions.length,
     backupCountShots: totalShots,
@@ -64,7 +64,6 @@ export function renderBackupView() {
   // Überpunkt „Daten“ zeigt den Backup-Stand, damit „Backup fällig“ auch zugeklappt auffällt
   setSectionSummary('backupData', backupSummary, reminder.due ? 'warn' : '');
   setSectionSummary('backupJson', backupSummary, reminder.due ? 'warn' : '');
-  setSectionSummary('backupDb', `${store.sessions.length} Einträge`);
   renderShareSelection();
   renderTrashSection();
   renderCloudSection();

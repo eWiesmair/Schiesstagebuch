@@ -166,9 +166,12 @@ verlässt sie die App.
   kein Passwort) am eingerichteten Gerät erzeugen, am anderen öffnen und bestätigen. **Status-Symbol im App-Kopf** (nur mit eingerichteter Cloud; ✓ synchron · ↑N
   ausstehend · ⟳ gleicht ab · ⏸ offline/nicht erreichbar · ⚠ Handlung nötig; Tippen öffnet die Cloud-Einstellungen) ([Anleitung](docs/Firebase-Einrichtung.md),
   [Technik](docs/Firebase-Sync-Konzept.md))
-- **Datenbanken** – Einstellungen → „Cloud & Datenbank“ (zusammen mit dem Cloud-Abgleich auf einer Seite): **Lokal** (kompakte Übersicht: Tagebuch – Einträge, Schüsse, Behördenkontakte – und alle Stammdaten in der
-  Reihenfolge der Stammdaten-Ansicht; letztes Backup, letzter Abgleich nur bei eingerichteter Cloud, Speicherort, Schutz) und **Cloud** („Cloud-Stand prüfen“: je Datenart Anzahl lokal/Cloud und was
-  hoch- bzw. heruntergeladen würde)
+- **Cloud & Datenbank** (Einstellungen): oben **Cloud-Abgleich** mit „Jetzt abgleichen“ und „Automatisch abgleichen“,
+  darunter die Menüpunkte untereinander (zugeklappt): **Cloud-Stand prüfen** (je Datenart Anzahl lokal/Cloud und was
+  hoch- bzw. heruntergeladen würde), **Weiteres Gerät verbinden** (QR/Link), **Sync-Passwort ändern**, **Konto & Projekt**
+  (Abmelden, Projekt entfernen). Darunter **Datenbank (dieses Gerät)**: **Gespeicherte Daten** (Tagebuch – Einträge,
+  Schüsse, Behördenkontakte – und alle Stammdaten in der Reihenfolge der Stammdaten-Ansicht) und **Speicher** (Ort,
+  Schutz vor Löschen, Belegung). Das letzte JSON-Backup steht unter Einstellungen → Sicherung.
 
 ## Offline & Abhängigkeiten
 

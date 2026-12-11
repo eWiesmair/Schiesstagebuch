@@ -48,6 +48,7 @@ test('Einstellungen: Übersicht mit Kurzinfo, Unterseiten mit Zurück', async ({
   await expect(page.locator('#settingsHub')).toBeHidden();
   await expect(page.locator('#backupJsonBody')).toBeVisible();
   await expect(page.locator('#backupShareBody')).toBeVisible();
+  await expect(page.locator('#backupLastExport')).toHaveText('Noch keines'); // letztes Backup direkt bei JSON-Backup
   await page.click('#backupShare .master-toggle');
   await expect(page.locator('#backupShareBody')).toBeHidden();
   await expect(page.locator('#backupJsonBody')).toBeVisible();
@@ -55,20 +56,25 @@ test('Einstellungen: Übersicht mit Kurzinfo, Unterseiten mit Zurück', async ({
   await visible(page, 'settingsHub');
   await expect(page.locator('#backupData')).toBeHidden();
 
-  // Cloud & Datenbank: Cloud-Abgleich und Datenbanken (Lokal, Cloud) auf einer Seite, alles offen
+  // Cloud & Datenbank: Cloud-Abgleich oben, Datenbank dieses Geräts darunter; Unterpunkte starten zugeklappt (Kurzinfo im Kopf)
   await openSection(page, 'backupDb');
   await expect(page.locator('#settingsPageTitle')).toHaveText('Cloud & Datenbank');
   await visible(page, 'backupCloudBody');
-  await expect(page.locator('#backupDb > h2 .master-summary')).toHaveText('0 Einträge');
-  await expect(page.locator('#backupDbLocalBody')).toBeVisible();
+  await visible(page, 'backupDbBody');
+  await expect(page.locator('#backupDb > h2 .master-summary')).toBeHidden(); // keine doppelte Anzahl im Kopf
+  await expect(page.locator('#cloudMenu')).toBeHidden(); // ohne Projekt: kein Cloud-Stand prüfen, Gerät verbinden …
+  await expect(page.locator('#backupDbLocalBody')).toBeHidden();
+  await expect(page.locator('#backupDbStorageBody')).toBeHidden();
   await expect(page.locator('#backupDbLocal .master-summary')).toHaveText(/^\d+ Datensätze$/);
-  await expect(page.locator('#backupDbCloud .master-summary')).toHaveText('Nicht eingerichtet');
+  await expect(page.locator('#backupDbStorage .master-summary')).toHaveText(/^(Geschützt|Nicht geschützt|Unbekannt)$/);
+  await page.click('#backupDbLocal .master-toggle');
+  await visible(page, 'backupCountSessions');
+  await page.click('#backupDbStorage .master-toggle');
   await visible(page, 'storageLocation');
-  await expect(page.locator('#dbLocalRecords')).toHaveText(/^\d+$/);
-  await expect(page.locator('#dbLocalLastSyncRow')).toBeHidden(); // ohne Cloud keine Abgleich-Infos
-  await visible(page, 'dbCloudNotReady');
-  await expect(page.locator('#btnCloudCompare')).toBeDisabled();
-  await expect(page.locator('#dbCloudTableWrap')).toBeHidden();
+  await expect(page.locator('#backupLastExport')).toBeHidden(); // letztes Backup steht unter Sicherung
+  await page.click('#btnSettingsBack');
+  await openSection(page, 'backupDb'); // erneut geöffnet: wieder zugeklappt
+  await expect(page.locator('#backupDbLocalBody')).toBeHidden();
   await page.click('#btnSettingsBack');
 
   // Bereinigung: Papierkorb und Tagebuch leeren in einem Bereich
@@ -128,10 +134,10 @@ test('Start: entfernt Reste des früheren Direkt-Sync', async ({ page }) => {
 
 test('Cloud-Abgleich: als lokale Datei nur Hinweis (Einrichtung über die Webseite)', async ({ page }) => {
   await openBackup(page);
-  await expect(page.locator('#backupCloud .master-summary')).toHaveText('Nur über die Webseite');
+  await expect(page.locator('#backupCloud > h2 .master-summary')).toHaveText('Nur über die Webseite');
   await openSection(page, 'backupCloud');
   await visible(page, 'cloudUnavailable');
-  for (const id of ['cloudStatus', 'cloudStepConfig', 'cloudStepLogin', 'cloudStepRules', 'cloudStepCreate', 'cloudStepUnlock', 'cloudStepReady']) {
+  for (const id of ['cloudMenu', 'cloudStatus', 'cloudStepConfig', 'cloudStepLogin', 'cloudStepRules', 'cloudStepCreate', 'cloudStepUnlock', 'cloudStepReady']) {
     await expect(page.locator(`#${id}`)).toBeHidden();
   }
 });

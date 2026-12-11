@@ -8,6 +8,7 @@ import { buildBackupJsonString, renderBackupView } from './backup.js';
 import { showToast } from './dialogs.js';
 import { renderDisciplineUI } from './discipline.js';
 import { renderMantisImport } from './mantisImport.js';
+import { setSectionSummary } from './collapsible.js';
 import { byId } from './dom.js';
 import { openPngModal, triggerBlobDownload } from './export.js';
 import { renderHomeView } from './home.js';
@@ -38,7 +39,9 @@ export async function renderStorageStatus() {
   const el = byId('storagePersisted');
   const hint = byId('storagePersistHint');
   const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  if (store.storagePersisted === true) {
+  const persisted = store.storagePersisted;
+  setSectionSummary('backupDbStorage', persisted === true ? 'Geschützt' : persisted === false ? 'Nicht geschützt' : 'Unbekannt', persisted === true ? 'ok' : 'warn');
+  if (persisted === true) {
     el.textContent = 'Ja';
     el.className = 'font-semibold text-emerald-400';
     hint.classList.add('hidden');

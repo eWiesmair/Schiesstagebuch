@@ -123,11 +123,19 @@ export function renderCloudSection() {
   byId('cloudUnavailable').classList.toggle('hidden', step !== 'unavailable');
   for (const [name, id] of Object.entries(STEP_PANELS)) byId(id).classList.toggle('hidden', step !== name);
 
+  // Einführung nur bis zur Einrichtung; Menüpunkte (Gerät verbinden, Konto & Projekt) sobald ein Projekt hinterlegt ist,
+  // Cloud-Stand prüfen und Sync-Passwort ändern erst im eingerichteten Zustand
   const showStatus = step !== 'unavailable' && Boolean(cloud.config);
+  byId('cloudIntro').classList.toggle('hidden', step === 'ready');
+  byId('cloudMenu').classList.toggle('hidden', !showStatus);
   byId('cloudStatus').classList.toggle('hidden', !showStatus);
+  byId('backupDbCloud').classList.toggle('hidden', step !== 'ready');
+  byId('cloudPassword').classList.toggle('hidden', step !== 'ready');
+  const userLabel = cloud.user ? (cloud.user.email || cloud.user.uid) : '';
   byId('cloudProjectId').textContent = cloud.config ? cloud.config.projectId : '–';
   byId('cloudUserRow').classList.toggle('hidden', !cloud.user);
-  byId('cloudUserEmail').textContent = cloud.user ? (cloud.user.email || cloud.user.uid) : '–';
+  byId('cloudUserEmail').textContent = userLabel || '–';
+  byId('cloudAccountInfo').textContent = cloud.config ? [cloud.config.projectId, userLabel || 'nicht angemeldet'].join(' · ') : '–';
   byId('btnCloudSignOut').classList.toggle('hidden', !cloud.user);
 
   if (step === 'rules') {

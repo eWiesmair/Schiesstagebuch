@@ -4,11 +4,12 @@ import { store } from '../store.js';
 import { setSectionOpen } from './collapsible.js';
 import { byId } from './dom.js';
 
-// Seite → Abschnitte der Ansicht (eine Seite kann mehrere zeigen), Titel; parent: Seite, zu der „Zurück“ führt (sonst Übersicht)
+// Seite → Abschnitte der Ansicht (eine Seite kann mehrere zeigen), Titel; parent: Seite, zu der „Zurück“ führt (sonst Übersicht);
+// collapsed: Unterpunkte (verschachtelte Abschnitte) beim Öffnen der Seite zugeklappt statt offen
 export const SETTINGS_PAGES = {
   features: { sections: ['backupFeatures'], title: 'Funktionen' },
   data: { sections: ['backupData'], title: 'Sicherung' },
-  cloud: { sections: ['backupCloud', 'backupDb'], title: 'Cloud & Datenbank' },
+  cloud: { sections: ['backupCloud', 'backupDb'], title: 'Cloud & Datenbank', collapsed: true },
   cleanup: { sections: ['backupCleanup'], title: 'Bereinigung' },
   about: { sections: ['aboutCard'], title: 'Über die App' },
   'info-mantis': { sections: ['settingsInfoMantis'], title: 'MantisX', parent: 'features', info: true },
@@ -46,7 +47,7 @@ export function applySettingsPage(page) {
       // Einzelner Bereich = die Seite selbst: Aufklapp-Kopf entfällt; bei mehreren bleiben die Köpfe (mit Kurzinfo) zum Einklappen
       section.querySelector(':scope > h2').classList.toggle('hidden', !multi);
       setSectionOpen(id, true);
-      section.querySelectorAll('section[id]').forEach(sub => setSectionOpen(sub.id, true));
+      section.querySelectorAll('section[id]').forEach(sub => setSectionOpen(sub.id, !current.collapsed));
     });
   }
   byId('settingsPages').classList.toggle('hidden', !current);

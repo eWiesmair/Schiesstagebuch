@@ -62,7 +62,7 @@ Handy / PC (App im Browser)                                Eigenes Firebase-Proj
 | `src/js/core/cloudSync.js` | Vergleich (`compareSyncState`), Lesezeiger (`planCloudRead`, `nextReadCursor`), Einspielen (`planRemoteApply`), Hochlade-Plan, Entscheidung Auto-Abgleich | rein |
 | `src/js/core/db.js` | IndexedDB; Journal nach jeder Änderung (nur betroffene Datensätze); `dbReadSyncState`, `dbGetJournal`, `dbApplyRemoteChanges`, `dbMarkSynced`, `onJournalChange` | IndexedDB |
 | `src/js/ui/cloud.js` | Abschnitt „Cloud-Abgleich (Firebase)“: Einrichtung, Abmelden, Projekt entfernen | DOM |
-| `src/js/ui/cloudSync.js` | „Jetzt abgleichen“, automatischer Abgleich, Anzeige „Datenbanken“ (Lokal/Cloud) | DOM |
+| `src/js/ui/cloudSync.js` | „Jetzt abgleichen“, automatischer Abgleich, Anzeige „Cloud-Stand prüfen“ und „Gespeicherte Daten“ | DOM |
 | `src/views/backup.html` | Oberfläche (Abschnitte `#backupCloud`, `#backupDb…`) | – |
 
 Reine Module (`core/`) sind per Vitest getestet; Netz/Oberfläche per Emulator (Abschnitt 14).
@@ -230,7 +230,7 @@ Beim Start (`initCloud`) wird im Hintergrund verbunden (blockiert den App-Start 
    `serverTime`; `fullAt` nur nach vollständigem Lesen neu). Gab es nicht entschlüsselbare, nicht übernommene
    (Namensgleichheit) oder Stände einer neueren App-Version, wird der Lesezeiger **verworfen** → nächstes Mal wird
    wieder alles gelesen (sonst würden diese Stände nie wieder gelesen). Ergebnistext (`describeSyncResult`, z. B. „3 hochgeladen ·
-   1 heruntergeladen · 1 in den Papierkorb“), Hinweis. Manuell: danach erneuter Vergleich für „Datenbanken → Cloud“.
+   1 heruntergeladen · 1 in den Papierkorb“), Hinweis. Manuell: danach erneuter Vergleich für „Cloud-Stand prüfen“.
 
 ### 8.3 Nur hochladen nach dem Speichern (`pushPending`)
 
@@ -331,9 +331,14 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
   In `ready`: **„Jetzt abgleichen“** (`#btnCloudSync`), Stand (`#cloudSyncInfo`: „Zuletzt abgeglichen …“,
   „N Änderungen ausstehend“, „offline – Abgleich folgt bei Verbindung“), Ergebnis (`#cloudSyncResult`), Häkchen
   „Automatisch abgleichen“ (`#inputCloudAutoSync`).
-- **„Datenbanken“**: **Lokal** (Anzahl Datensätze, letzter Cloud-Abgleich nur bei eingerichteter Cloud) und
-  **Cloud** („Cloud-Stand prüfen“ `#btnCloudCompare`: Tabelle je Art lokal / Cloud / ↑ Hoch / ↓ Herunter; liest nur
-  die unverschlüsselten Zeitstempel, entschlüsselt nichts).
+- **Menüpunkte** (`#cloudMenu`, untereinander, beim Öffnen der Seite zugeklappt; sichtbar ab hinterlegtem Projekt):
+  „Cloud-Stand prüfen“ (`#backupDbCloud`, nur `ready`; `#btnCloudCompare`: Tabelle je Art lokal / Cloud / ↑ Hoch /
+  ↓ Herunter; liest nur die unverschlüsselten Zeitstempel, entschlüsselt nichts), „Weiteres Gerät verbinden“
+  (`#btnCloudDeviceLink`, Dialog), „Sync-Passwort ändern“ (`#cloudPassword`, nur `ready`), „Konto & Projekt“
+  (`#cloudStatus`: Projekt, Benutzer, Abmelden, Projekt entfernen).
+- **„Datenbank (dieses Gerät)“** (`#backupDb`): „Gespeicherte Daten“ (`#backupDbLocal`, Kurzinfo: Anzahl Datensätze)
+  und „Speicher“ (`#backupDbStorage`, Kurzinfo: geschützt/nicht geschützt). Der letzte Abgleich steht nur unter
+  „Jetzt abgleichen“.
 - **Status-Symbol im App-Kopf** (`#syncBadge`, `describeSyncBadge` in `core/cloudSync.js`, `renderSyncBadge` in `ui/cloudSync.js`; nur mit
   gespeicherter Konfiguration und nicht über `file://`; Tippen → Einstellungen mit geöffnetem Cloud-Abgleich):
   ✓ synchron · ↻ noch nicht abgeglichen · ↑N ausstehend · ⟳ gleicht ab · ⏸ offline bzw. Cloud nicht erreichbar
