@@ -55,10 +55,18 @@ const ALLOW_ALL = "rules_version = '2';\nservice cloud.firestore { match /databa
 async function openCloud(page) {
   await page.goto(APP);
   await expect(page.locator('#viewHome')).toBeVisible();
-  await page.click('#homeTileBackup');
+  await gotoSettingsPage(page, 'cloud');
+}
+
+// Einstellungen: Unterseite öffnen (features | data | cloud | db | cleanup), von der Startseite, der Übersicht oder einer anderen Unterseite aus
+const SETTINGS_SECTION = { features: 'backupFeatures', data: 'backupData', cloud: 'backupCloud', cleanup: 'backupCleanup' };
+async function gotoSettingsPage(page, key) {
+  if (await page.locator('#viewBackup').isHidden()) await page.click('#homeTileBackup');
   await expect(page.locator('#viewBackup')).toBeVisible();
-  const toggle = page.locator('#backupCloud .master-toggle');
-  if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
+  if (await page.locator(`#${SETTINGS_SECTION[key]}`).isVisible()) return;
+  if (await page.locator('#settingsHub').isHidden()) await page.click('#btnSettingsBack');
+  await page.click(`#settingsRow-${key}`);
+  await expect(page.locator(`#${SETTINGS_SECTION[key]}`)).toBeVisible();
 }
 
 const summary = (page) => page.locator('#backupCloud .master-summary');
@@ -206,9 +214,16 @@ async function captureAndSave(page, keys) {
   await page.click('#btnAfterSaveClose');
 }
 
+// „Jetzt abgleichen“ liegt auf der Cloud-Seite der Einstellungen
+async function clickSync(page) {
+  await gotoSettingsPage(page, 'cloud');
+  await page.click('#btnCloudSync');
+}
+
+// Hauptbereiche sind Unterseiten, ihre Unterbereiche (Lokal/Cloud) dort schon aufgeklappt
 async function openBackupSection(page, id) {
-  const toggle = page.locator(`#${id} .master-toggle`).first();
-  if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
+  const pageKey = { backupFeatures: 'features', backupData: 'data', backupJson: 'data', backupCloud: 'cloud', backupDb: 'cloud', backupDbLocal: 'cloud', backupDbCloud: 'cloud', backupCleanup: 'cleanup' }[id];
+  await gotoSettingsPage(page, pageKey);
 }
 
 // Gerät komplett einrichten (erstes Gerät: Regeln veröffentlichen und Sync-Passwort festlegen)
@@ -276,7 +291,7 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   await page2.click('#btnCloudCompare');
   await expect(page2.locator('#backupDbCloud .master-summary')).toHaveText(/Unterschiede/);
   await expect(page2.locator('#dbCloudSummary')).toContainText('in der Cloud neuer oder fehlen hier');
-  await page2.click('#btnCloudSync');
+  await clickSync(page2);
   await expect(page2.locator('#confirmMessage')).toContainText('Hier und in der Cloud liegen bereits Daten');
   await page2.click('#btnConfirmOk');
   await expect(syncResult(page2)).toContainText('heruntergeladen');
@@ -291,33 +306,33 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   await page2.click('#btnConfirmOk');
   await expect(page2.locator('#logbookList > *')).toHaveCount(0);
   await page2.click('#btnHeaderHome');
-  await page2.click('#homeTileBackup');
+  await gotoSettingsPage(page2, 'cloud');
   await expect(syncResult(page2)).toHaveText('1 hochgeladen', { timeout: 15000 });
   await expect(page2.locator('#cloudSyncInfo')).not.toContainText('ausstehend');
   await context2.close();
 
   // Gerät A holt die Löschung: Eintrag kommt in den Papierkorb
-  await page.click('#btnCloudSync');
+  await clickSync(page);
   await expect(syncResult(page)).toContainText('1 in den Papierkorb');
   await expect(page.locator('#backupCountSessions')).toHaveText('0');
   await expect(page.locator('#backupCleanup .master-summary')).toHaveText('Papierkorb: 1 Eintrag');
 
   // Nochmals: nichts mehr zu tun
-  await page.click('#btnCloudSync');
+  await clickSync(page);
   await expect(syncResult(page)).toHaveText('Alles aktuell');
 
   // Neuer Eintrag → nach dem Speichern automatisch hochgeladen (ohne die Cloud zu lesen)
   await captureAndSave(page, ['8']);
   await expect.poll(async () => (await sessionDocs(uid)).length, { timeout: 15000 }).toBe(2);
   await page.click('#btnHeaderHome');
-  await page.click('#homeTileBackup');
+  await gotoSettingsPage(page, 'cloud');
   await expect(syncResult(page)).toHaveText('1 hochgeladen');
 
   // Automatisch aus: Speichern bleibt lokal
   await page.locator('#inputCloudAutoSync').uncheck();
   await captureAndSave(page, ['7']);
   await page.click('#btnHeaderHome');
-  await page.click('#homeTileBackup');
+  await gotoSettingsPage(page, 'cloud');
   await page.waitForTimeout(3500);
   await expect(page.locator('#cloudSyncInfo')).toContainText('1 Änderung ausstehend');
   expect(await sessionDocs(uid)).toHaveLength(2);
@@ -327,7 +342,7 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   await expect(page.locator('#cloudSyncInfo')).not.toContainText('ausstehend', { timeout: 15000 });
   expect(await sessionDocs(uid)).toHaveLength(3);
   await page.reload();
-  await page.click('#homeTileBackup');
+  await gotoSettingsPage(page, 'cloud');
   await expect(syncResult(page)).toHaveText('Alles aktuell', { timeout: 15000 });
   await expect(page.locator('#inputCloudAutoSync')).toBeChecked();
 });
@@ -348,7 +363,7 @@ test('Automatischer Abgleich liest nur Änderungen seit dem letzten Abgleich, �
   const filtered = () => queries.filter(q => q.includes('serverTime'));
   await setUpDevice(page2, email, { first: false });
   await expect(syncResult(page2)).toContainText('Erster Abgleich dieses Geräts');
-  await page2.click('#btnCloudSync');
+  await clickSync(page2);
   await page2.click('#btnConfirmOk');
   await expect(syncResult(page2)).toContainText('heruntergeladen');
   expect(queries.length).toBeGreaterThan(0);
@@ -363,13 +378,13 @@ test('Automatischer Abgleich liest nur Änderungen seit dem letzten Abgleich, �
   await page.click('#btnConfirmOk');
   await expect(page.locator('#logbookList > *')).toHaveCount(1);
   await page.click('#btnHeaderHome');
-  await page.click('#homeTileBackup');
+  await gotoSettingsPage(page, 'cloud');
   await expect(page.locator('#cloudSyncInfo')).not.toContainText('ausstehend', { timeout: 15000 });
 
   // Gerät B: Neustart → automatischer Abgleich fragt nur Dokumente mit neuerer serverTime ab
   queries.length = 0;
   await page2.reload();
-  await page2.click('#homeTileBackup');
+  await gotoSettingsPage(page2, 'cloud');
   await expect(syncResult(page2)).toContainText('1 in den Papierkorb', { timeout: 15000 });
   expect(filtered().length).toBeGreaterThan(0);
   expect(queries.length).toBe(filtered().length);
@@ -378,7 +393,7 @@ test('Automatischer Abgleich liest nur Änderungen seit dem letzten Abgleich, �
   // „Jetzt abgleichen“ liest wieder alles
   queries.length = 0;
   await openBackupSection(page2, 'backupCloud');
-  await page2.click('#btnCloudSync');
+  await clickSync(page2);
   await expect(syncResult(page2)).toHaveText('Alles aktuell');
   expect(queries.length).toBeGreaterThan(0);
   expect(filtered()).toEqual([]);
@@ -406,7 +421,6 @@ test('Abgleich ohne Verbindung: erst wenn das Gerät wieder online ist', async (
 
 async function openFeatures(page) {
   await page.click('#btnHeaderHome');
-  await page.click('#homeTileBackup');
   await openBackupSection(page, 'backupFeatures');
   await page.locator('#toggleMantis').check({ force: true });
   await expect(page.locator('#mantisImportCard')).toBeVisible();
@@ -443,7 +457,7 @@ test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import 
   const context2 = await browser.newContext({ serviceWorkers: 'block' });
   const page2 = await context2.newPage();
   await setUpDevice(page2, email, { first: false });
-  await page2.click('#btnCloudSync');
+  await clickSync(page2);
   await page2.click('#btnConfirmOk');
   await expect(syncResult(page2)).toContainText('heruntergeladen');
   // Einstellung „MantisX“ kam über den Abgleich mit (auf Gerät A eingeschaltet)
@@ -460,7 +474,7 @@ test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import 
   // Gerät B löscht den 29.10. → Löschung und ergänzte Liste werden hochgeladen
   await deleteEntry(page2, '29.10.2026');
   await page2.click('#btnHeaderHome');
-  await page2.click('#homeTileBackup');
+  await gotoSettingsPage(page2, 'cloud');
   await expect(page2.locator('#cloudSyncInfo')).not.toContainText('ausstehend', { timeout: 15000 });
   // Gerät B schaltet „Nach dem Speichern anbieten“ aus → wird automatisch hochgeladen
   await openBackupSection(page2, 'backupData');
@@ -481,7 +495,7 @@ test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import 
   await expect(page3.locator('#mantisImportHint')).toContainText('Vorschau: 2 neu');
   await expect(page3.locator('#btnMantisImport')).toBeEnabled();
   await openBackupSection(page3, 'backupCloud');
-  await page3.click('#btnCloudSync');
+  await clickSync(page3);
   await page3.click('#btnConfirmOk');
   await expect(syncResult(page3)).toContainText('heruntergeladen');
   await expect(page3.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
@@ -492,8 +506,8 @@ test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import 
 
   // Gerät A: Abgleich, Papierkorb leeren – auch der 29.10. gilt als gelöscht (nur über die Löschliste bekannt)
   await page.click('#btnHeaderHome');
-  await page.click('#homeTileBackup');
-  await page.click('#btnCloudSync');
+  await gotoSettingsPage(page, 'cloud');
+  await clickSync(page);
   await expect(syncResult(page)).toContainText('1 in den Papierkorb');
   await openBackupSection(page, 'backupData');
   await openBackupSection(page, 'backupJson');
@@ -523,7 +537,7 @@ test('Trainingsnachweis: offener Dialog übernimmt Optionen aus dem Abgleich, ei
   const context2 = await browser.newContext({ serviceWorkers: 'block' });
   const page2 = await context2.newPage();
   await setUpDevice(page2, email, { first: false });
-  await page2.click('#btnCloudSync');
+  await clickSync(page2);
   await page2.click('#btnConfirmOk');
   await expect(syncResult(page2)).toContainText('heruntergeladen');
 
@@ -614,7 +628,7 @@ test('Sync-Passwort ändern: falsches altes Passwort wird abgelehnt, andere Ger�
   await page3.fill('#inputCloudPassUnlock', NEW_SYNC_PASSWORD);
   await page3.click('#btnCloudUnlock');
   await expect(page3.locator('#cloudStepReady')).toBeVisible();
-  await page3.click('#btnCloudSync');
+  await clickSync(page3);
   await page3.click('#btnConfirmOk');
   await expect(syncResult(page3)).toContainText('heruntergeladen');
   await context3.close();
@@ -622,7 +636,7 @@ test('Sync-Passwort ändern: falsches altes Passwort wird abgelehnt, andere Ger�
   // Zweites Gerät (mit dem alten Passwort entsperrt) liest neue Stände weiterhin: Gerät A erfasst einen weiteren Eintrag
   await captureAndSave(page, ['8', '7']);
   await expect(syncResult(page)).toContainText('hochgeladen');
-  await page2.click('#btnCloudSync');
+  await clickSync(page2);
   await expect(syncResult(page2)).toContainText('heruntergeladen');
   await context2.close();
 });
@@ -647,10 +661,13 @@ test('Cloud-Daten löschen und neu hochladen: Altlasten verschwinden, der Stand 
   });
   expect(await recordIds()).toContain('session:altlast');
 
-  await page.locator('#cloudStepReady summary', { hasText: 'Cloud-Daten löschen und neu hochladen' }).click();
+  // Cloud-Daten löschen steht unter Einstellungen → Bereinigung (nur bei eingerichteter Cloud)
+  await gotoSettingsPage(page, 'cleanup');
+  await page.locator('#cleanupCloud summary', { hasText: 'Cloud-Daten löschen und neu hochladen' }).click();
   await page.click('#btnCloudReupload');
   await expect(page.locator('#confirmMessage')).toContainText('Alle Datensätze in der Cloud werden gelöscht');
   await page.click('#btnConfirmOk');
+  await gotoSettingsPage(page, 'cloud');
   await expect(syncResult(page)).toContainText(`${before.length} hochgeladen`);
 
   const after = await recordIds();
@@ -693,7 +710,7 @@ test('Weiteres Gerät verbinden: Link/QR vom eingerichteten Gerät, zweites Ger�
   await expect(page2.locator('#confirmMessage')).toContainText(`Projekt „${PROJECT}“`);
   await page2.click('#btnConfirmCancel');
   await expect(page2.locator('#confirmModal')).toBeHidden();
-  await page2.click('#homeTileBackup');
+  await gotoSettingsPage(page2, 'cloud');
   await openBackupSection(page2, 'backupCloud');
   await expect(page2.locator('#cloudStepConfig')).toBeVisible(); // Abbrechen: nichts übernommen
 

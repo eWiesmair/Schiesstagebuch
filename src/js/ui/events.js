@@ -6,7 +6,8 @@ import { closeAmmoForm, isAmmoFormOpen, selectAmmoById } from './ammo.js';
 import {
   exportJsonBackup, exportSharedMasterData, importJsonBackup, renderShareSelection
 } from './backup.js';
-import { bindCollapsibleSections, setSectionOpen } from './collapsible.js';
+import { bindCollapsibleSections } from './collapsible.js';
+import { settingsBackTarget } from './settingsNav.js';
 import { closeDeviceLinkModal } from './deviceLink.js';
 import { closeMoveRunModal } from './moveRun.js';
 import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
@@ -40,9 +41,7 @@ export function bindEvents() {
   ].forEach(([id, view]) => byId(id).addEventListener('click', () => switchView(view)));
   byId('homeTileEditor').addEventListener('click', openCaptureFromHome);
   byId('homeAboutLink').addEventListener('click', () => {
-    switchView('backup');
-    setSectionOpen('aboutCard', true);
-    byId('aboutCard').scrollIntoView({ block: 'start' });
+    switchView('backup:about');
   });
   byId('btnHeaderNewSession').addEventListener('click', startNewSession);
   byId('btnLogbookNewSession').addEventListener('click', startNewSession);
@@ -220,6 +219,8 @@ export function bindEvents() {
 
   // Backup
   bindCollapsibleSections('#viewBackup');
+  document.querySelectorAll('[data-settings-page]').forEach(el => el.addEventListener('click', () => switchView(`backup:${el.dataset.settingsPage}`)));
+  byId('btnSettingsBack').addEventListener('click', () => switchView(settingsBackTarget()));
   byId('btnExportJson').addEventListener('click', exportJsonBackup);
   byId('inputImportJson').addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];

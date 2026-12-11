@@ -5,7 +5,6 @@ import { buildDeviceLink, isDeviceLink, parseDeviceLink } from '../core/deviceLi
 import { qrSvg } from '../core/qrCode.js';
 import { copyText } from './about.js';
 import { adoptCloudConfigFromLink, getCloudContext } from './cloud.js';
-import { setSectionOpen } from './collapsible.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { switchView } from './editor.js';
@@ -46,8 +45,7 @@ export function takeDeviceLinkFromAddress() {
 }
 
 function showCloudSettings() {
-  switchView('backup');
-  setSectionOpen('backupCloud', true);
+  switchView('backup:cloud');
 }
 
 // Geräte-Link übernehmen: immer erst nachfragen (der Link bestimmt, mit welchem Projekt sich die App verbindet)

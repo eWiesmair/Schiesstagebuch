@@ -305,7 +305,7 @@ export function bindShotPlotEvents() {
   });
   caliberInput.addEventListener('blur', () => { if (work) caliberInput.value = fmtMm(work.caliber); });
 
-  // Einstellungen → Funktionen: Auftrag für das Claude-Projekt bzw. den Gemini-Gem
+  // Einstellungen → Funktionen: Auftrag für das Claude-Projekt bzw. den Gemini-Skill
   const textEl = byId('photoInstructionsText');
   const fillText = () => { textEl.value = buildPhotoInstructions(getAppUrl(), store.targets); };
   byId('btnShowPhotoInstructions').addEventListener('click', () => {
@@ -316,7 +316,7 @@ export function bindShotPlotEvents() {
     fillText();
     try {
       await navigator.clipboard.writeText(textEl.value);
-      showToast('Auftrag kopiert – als Anweisung im Claude-Projekt bzw. Gemini-Gem einfügen');
+      showToast('Auftrag kopiert – als Anweisung im Claude-Projekt bzw. Gemini-Skill einfügen');
     } catch {
       textEl.classList.remove('hidden');
       textEl.select();

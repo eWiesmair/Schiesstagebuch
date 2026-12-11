@@ -31,6 +31,7 @@ export const store = {
   update: { status: 'idle', remote: null, checkedAt: 0 },   // Update-Prüfung: idle | checking | current | update | ahead | error
   updateDismissedVersion: null, // Update-Hinweis für diese Version mit „Später“ ausgeblendet (bis zum nächsten Start)
 
+  settingsPage: null,       // Einstellungen: geöffnete Unterseite (Schlüssel aus ui/settingsNav.js) oder null = Übersicht
   activeView: 'home',       // 'home' | 'editor' | 'logbook' | 'entry' | 'master' | 'stats' | 'proof' | 'backup'
   entryBackView: 'logbook', // Ansicht: Ziel von „Zurück“ (Tagebuch bzw. Startseite)
   viewEntryId: null,        // Ansicht: angezeigter Eintrag (schreibgeschützt)

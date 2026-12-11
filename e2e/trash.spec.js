@@ -1,9 +1,7 @@
-import { captureHits, expect, goHome, saveSession, test, visible } from './helpers.js';
+import { captureHits, expect, goHome, openSettingsPage, saveSession, test, visible } from './helpers.js';
 
 async function openBackupSection(page, id) {
-  await page.click('#homeTileBackup');
-  await visible(page, 'viewBackup');
-  await page.click(`#${id} .master-toggle`);
+  await openSettingsPage(page, 'cleanup');
   await visible(page, `${id}Body`);
 }
 

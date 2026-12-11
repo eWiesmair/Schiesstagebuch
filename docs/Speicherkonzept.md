@@ -52,7 +52,7 @@ Jede Kombination hat ihre **eigene, getrennte Datenbank**:
 **Empfehlung:** Eine **Hauptadresse** festlegen – die GitHub-Seite – und auf dem Handy über
 „Zum Home-Bildschirm“ als App installieren. Die lokale Datei nur als Notfall-/Offline-Kopie verwenden.
 
-> In der App: **Einstellungen → Datenbanken → Lokal** zeigt, **wo** die aktuelle Datenbank liegt
+> In der App: **Einstellungen → Cloud & Datenbank → Lokal** zeigt, **wo** die aktuelle Datenbank liegt
 > („GitHub-Seite“ / „lokale Datei“ + Browser) und ob sie geschützt ist. Der Cloud-Abgleich hebt die Trennung
 > zwischen Geräten/Browsern auf – aber nur für GitHub-Seite und installierte App, nicht für die lokale Datei.
 
@@ -82,7 +82,7 @@ Jede Kombination hat ihre **eigene, getrennte Datenbank**:
 
 ### Ebene 1 – Primärspeicher absichern
 - Beim Start `navigator.storage.persist()` anfordern → Browser löscht nicht mehr von selbst.
-- Status in „Einstellungen → Datenbanken → Lokal“ anzeigen: **Geschützt** (grün) / **Nicht geschützt** (gelb + Hinweis „Zum Home-Bildschirm hinzufügen“).
+- Status in „Einstellungen → Cloud & Datenbank → Lokal“ anzeigen: **Geschützt** (grün) / **Nicht geschützt** (gelb + Hinweis „Zum Home-Bildschirm hinzufügen“).
 - Belegten Speicher anzeigen (`navigator.storage.estimate()`).
 - Verständliche Fehlermeldung, wenn Speichern scheitert (privater Modus, Speicher voll) – mit Angebot, sofort ein Backup zu sichern.
 
@@ -102,7 +102,7 @@ Die Idee, beim Speichern automatisch zu exportieren, ist richtig – die beste U
 | **C) Bei jedem Speichern JSON herunterladen** | alle | ⚠️ nur als bewusst gewählte Option: füllt den Download-Ordner, auf iOS erscheint jedes Mal ein Dialog. |
 | **D) Erinnerung** | alle | ✅ zusätzlich: Hinweis, wenn das letzte Backup > 14 Tage alt ist oder ≥ 5 neue Einträge ungesichert sind. |
 
-**Umgesetzt:** Einstellungen → „Daten“ → „JSON-Backup & Import“ → Schalter **„Nach dem Speichern Backup & PNG anbieten“** (Standard: an,
+**Umgesetzt:** Einstellungen → „Sicherung“ → „JSON-Backup & Import“ → Schalter **„Nach dem Speichern Backup & PNG anbieten“** (Standard: an,
 Meta `afterSaveOffer`): zeigt nach „Aktivität speichern“ Knöpfe zum Sichern (Handy: Teilen-Menü, PC: Download) und
 zum Erstellen des PNG. Variante C (automatischer Download) wurde nicht umgesetzt.
 
@@ -136,7 +136,7 @@ Nicht im Backup (gerätebezogen): `lastBackupAt`, Cloud-Konfiguration/-Schlüsse
 - **Prüfung der Daten:** Datum, Zahlen, Texte und Symbole werden validiert (schützt auch vor manipulierten Dateien).
 - Damit funktioniert der Weg *Handy → Backup teilen → PC → Import* ohne Datenverlust in beide Richtungen.
 
-**Stammdaten teilen** (Einstellungen → „Daten“ → „Stammdaten teilen“): eigene Datei (`kind: "stammdaten"`,
+**Stammdaten teilen** (Einstellungen → „Sicherung“ → „Stammdaten teilen“): eigene Datei (`kind: "stammdaten"`,
 `SchiessTagebuch_Stammdaten_<Datum>.json`) nur mit den gewählten Listen (Schießstände, Munition, Wertungsmodi,
 Vereine ohne Mitglieds-/Lizenznummer) – keine Trainings, Waffen, Schützendaten oder Behördenkontakte. Hier gilt
 die Datei als maßgeblich: gleiche ID, sonst gleicher Name → Felder aus der Datei, eigene ID und eigene

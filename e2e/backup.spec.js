@@ -1,15 +1,17 @@
 import fs from 'node:fs';
-import { captureHits, expect, goHome, saveSession, test, visible } from './helpers.js';
+import { captureHits, expect, goHome, saveSession, openSettingsPage, test, visible } from './helpers.js';
 
-const BACKUP_SECTIONS = ['backupData', 'backupJson', 'backupShare', 'backupCloud', 'backupDb', 'backupDbLocal', 'backupDbCloud', 'backupCleanup', 'aboutCard'];
+const PAGE_OF = { backupFeatures: 'features', backupData: 'data', backupCloud: 'cloud', backupDb: 'cloud', backupCleanup: 'cleanup', aboutCard: 'about' };
 
 async function openBackup(page) {
   await page.click('#homeTileBackup');
   await visible(page, 'viewBackup');
 }
 
+// Hauptbereiche sind Unterseiten der Einstellungen (Zeile in der Übersicht); Unterbereiche klappen auf der Seite auf
 async function openSection(page, id) {
-  await page.locator(`#${id} .master-toggle`).first().click();
+  if (PAGE_OF[id]) await openSettingsPage(page, PAGE_OF[id]);
+  else if (await page.locator(`#${id}Body`).isHidden()) await page.locator(`#${id} .master-toggle`).first().click();
   await visible(page, `${id}Body`);
 }
 
@@ -28,47 +30,70 @@ test('Backup: JSON-Backup', async ({ page }) => {
   await expect(page.locator('#backupSync, #backupCsv, #btnExportCsv')).toHaveCount(0);
 });
 
-test('Einstellungen: Titel, Bereiche zugeklappt mit Kurzinfo, auf- und zuklappbar', async ({ page }) => {
+test('Einstellungen: Übersicht mit Kurzinfo, Unterseiten mit Zurück', async ({ page }) => {
   await expect(page.locator('#homeTileBackup')).toContainText('Einstellungen');
   await openBackup(page);
   await expect(page.locator('#headerTitle')).toHaveText('Einstellungen');
-  for (const id of BACKUP_SECTIONS) {
-    await expect(page.locator(`#${id} .master-toggle`).first()).toHaveAttribute('aria-expanded', 'false');
-    await expect(page.locator(`#${id}Body`)).toBeHidden();
-  }
-  await expect(page.locator('#backupDb > h2 .master-summary')).toHaveText('0 Einträge');
+  // Übersicht: nur Zeilen, keine Bereiche
+  await visible(page, 'settingsHub');
+  await expect(page.locator('#settingsPageHeader')).toBeHidden();
+  for (const id of Object.keys(PAGE_OF)) await expect(page.locator(`#${id}`)).toBeHidden();
+  await expect(page.locator('#settingsRow-cloud [data-hub-summary]')).toHaveText('Nur über die Webseite');
+  await expect(page.locator('#settingsRow-db')).toHaveCount(0); // Datenbanken und Cloud sind eine Seite
+  await expect(page.locator('#settingsRow-about [data-hub-summary]')).toHaveText('Nicht geprüft');
 
-  // Daten: Unterbereiche JSON-Backup und Stammdaten teilen, unabhängig aufklappbar
+  // Daten: Unterbereiche JSON-Backup und Stammdaten teilen sind auf der Seite schon offen, unabhängig zuklappbar
   await openSection(page, 'backupData');
-  await expect(page.locator('#backupData > h2 .master-toggle')).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('#backupJsonBody')).toBeHidden();
+  await expect(page.locator('#settingsPageTitle')).toHaveText('Sicherung');
+  await expect(page.locator('#settingsHub')).toBeHidden();
+  await expect(page.locator('#backupJsonBody')).toBeVisible();
+  await expect(page.locator('#backupShareBody')).toBeVisible();
+  await page.click('#backupShare .master-toggle');
   await expect(page.locator('#backupShareBody')).toBeHidden();
-  await openSection(page, 'backupShare');
-  await expect(page.locator('#backupJsonBody')).toBeHidden();
-  await page.click('#backupData > h2 .master-toggle');
-  await expect(page.locator('#backupDataBody')).toBeHidden();
+  await expect(page.locator('#backupJsonBody')).toBeVisible();
+  await page.click('#btnSettingsBack');
+  await visible(page, 'settingsHub');
+  await expect(page.locator('#backupData')).toBeHidden();
 
-  // Datenbanken: Unterbereiche Lokal und Cloud, unabhängig aufklappbar
+  // Cloud & Datenbank: Cloud-Abgleich und Datenbanken (Lokal, Cloud) auf einer Seite, alles offen
   await openSection(page, 'backupDb');
-  await expect(page.locator('#backupDb > h2 .master-toggle')).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('#backupDbLocalBody')).toBeHidden();
+  await expect(page.locator('#settingsPageTitle')).toHaveText('Cloud & Datenbank');
+  await visible(page, 'backupCloudBody');
+  await expect(page.locator('#backupDb > h2 .master-summary')).toHaveText('0 Einträge');
+  await expect(page.locator('#backupDbLocalBody')).toBeVisible();
   await expect(page.locator('#backupDbLocal .master-summary')).toHaveText(/^\d+ Datensätze$/);
   await expect(page.locator('#backupDbCloud .master-summary')).toHaveText('Nicht eingerichtet');
-  await openSection(page, 'backupDbLocal');
   await visible(page, 'storageLocation');
   await expect(page.locator('#dbLocalRecords')).toHaveText(/^\d+$/);
   await expect(page.locator('#dbLocalLastSyncRow')).toBeHidden(); // ohne Cloud keine Abgleich-Infos
-  await openSection(page, 'backupDbCloud');
   await visible(page, 'dbCloudNotReady');
   await expect(page.locator('#btnCloudCompare')).toBeDisabled();
   await expect(page.locator('#dbCloudTableWrap')).toBeHidden();
-  await page.click('#backupDb > h2 .master-toggle');
-  await expect(page.locator('#backupDbBody')).toBeHidden();
+  await page.click('#btnSettingsBack');
 
   // Bereinigung: Papierkorb und Tagebuch leeren in einem Bereich
   await openSection(page, 'backupCleanup');
   await visible(page, 'trashEmpty');
   await visible(page, 'btnWipeDatabase');
+  await expect(page.locator('#cleanupCloud')).toBeHidden(); // Cloud-Daten löschen nur bei eingerichteter Cloud
+});
+
+test('Einstellungen: ⓘ öffnet Info-Unterseite, Zurück führt zu Funktionen; Zurück-Taste des Browsers', async ({ page }) => {
+  await openBackup(page);
+  await openSection(page, 'backupFeatures');
+  await expect(page.locator('#photoInstructionsText')).toBeHidden();
+  await page.click('#photoEvalCard [data-settings-page="info-ki"]');
+  await expect(page.locator('#settingsPageTitle')).toHaveText('Scheibenfoto mit KI auswerten');
+  await visible(page, 'settingsInfoKi');
+  await expect(page.locator('#backupFeatures')).toBeHidden();
+  await page.click('#btnSettingsBack');
+  await visible(page, 'backupFeaturesBody');
+  await expect(page.locator('#settingsPageTitle')).toHaveText('Funktionen');
+  // Browser-/Android-Zurück: Funktionen → Übersicht → Startseite
+  await page.goBack();
+  await visible(page, 'settingsHub');
+  await page.goBack();
+  await visible(page, 'viewHome');
 });
 
 const metaKeys = (page) => page.evaluate(() => new Promise((resolve, reject) => {

@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { expect, test, visible } from './helpers.js';
+import { expect, openSettingsPage, test, visible } from './helpers.js';
 
 // Gepflegter Stand („Vereinswart“): vollständiges Backup mit Stammdaten, Waffe, Schütze und einem Training
 const FULL_BACKUP = {
@@ -15,10 +15,7 @@ const FULL_BACKUP = {
 };
 
 async function openShare(page) {
-  await page.click('#homeTileBackup');
-  await visible(page, 'viewBackup');
-  await page.click('#backupData > h2 .master-toggle');
-  await page.click('#backupShare .master-toggle');
+  await openSettingsPage(page, 'data');
   await visible(page, 'backupShareBody');
 }
 
@@ -77,8 +74,8 @@ test('Stammdaten teilen: Export nur der Auswahl, Import ergänzt und aktualisier
 
   // Erneuter Import derselben Datei: nichts zu tun
   await page.click('#btnHeaderHome');
-  await page.click('#homeTileBackup');
-  await visible(page, 'backupShareBody'); // bleibt aufgeklappt
+  await openSettingsPage(page, 'data');
+  await visible(page, 'backupShareBody');
   await importFile(page, '#inputImportShared', shared);
   await expect(page.locator('#toast')).toContainText('bereits aktuell');
 });

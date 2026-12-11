@@ -1,4 +1,4 @@
-import { APP_URL, expect, expectPngDownload, goHome, test, visible } from './helpers.js';
+import { APP_URL, expect, expectPngDownload, goHome, openSettingsPage, test, visible } from './helpers.js';
 
 // Präzisionsscheibe, 9 mm: X (Mitte) · 9 (40 mm) · 8 (60 mm) · 9 (51 mm, Rand berührt die 9er-Linie) · 8 (55,5 mm, Grenzfall 9/8)
 const LINK_SERIES_1 = '#treffer?v=1&scheibe=praezision&kal=9&t=0,0;0,-40;60,0;51,0;55.5,0';
@@ -150,9 +150,7 @@ test('Trefferbild von Hand: antippen, auswählen, löschen; Tastenfeld leert die
 });
 
 test('Einstellungen → Funktionen: Auftrag für Claude/Gemini, eingefügter Link öffnet das Trefferbild', async ({ page }) => {
-  await page.click('#homeTileBackup');
-  await visible(page, 'viewBackup');
-  await page.click('#backupFeatures .master-toggle');
+  await openSettingsPage(page, 'features');
   await page.click('#btnShowPhotoInstructions');
   await visible(page, 'photoInstructionsText');
   const text = await page.locator('#photoInstructionsText').inputValue();

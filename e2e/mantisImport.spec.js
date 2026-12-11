@@ -1,12 +1,9 @@
 import fs from 'node:fs';
-import { APP_URL, expect, goHome, saveSession, test, visible } from './helpers.js';
+import { APP_URL, expect, goHome, saveSession, openSettingsPage, test, visible } from './helpers.js';
 import { csv, mantisFiles, SESSIONS, SHOTS } from './mantisCsv.js';
 
 async function openFeatures(page) {
-  await page.click('#homeTileBackup');
-  await visible(page, 'viewBackup');
-  // Bereich bleibt geöffnet, wenn er schon offen war
-  if (await page.locator('#backupFeaturesBody').isHidden()) await page.click('#backupFeatures .master-toggle');
+  await openSettingsPage(page, 'features');
   await visible(page, 'backupFeaturesBody');
 }
 
@@ -119,8 +116,7 @@ test('MantisX-CSV-Import: nach dem Import geändert, entfernt oder gelöscht →
   await page.click('#btnConfirmOk');
   await visible(page, 'viewLogbook');
   await goHome(page);
-  await page.click('#homeTileBackup');
-  if (await page.locator('#backupCleanupBody').isHidden()) await page.click('#backupCleanup .master-toggle');
+  await openSettingsPage(page, 'cleanup');
   await page.click('#btnEmptyTrash');
   await page.click('#btnConfirmOk');
   await expect(page.locator('#btnEmptyTrash')).toBeDisabled();
@@ -146,10 +142,7 @@ test('MantisX: gelöschte Sessions und Einstellungen stehen im JSON-Backup – n
   await visible(page, 'viewLogbook');
   await goHome(page);
 
-  await page.click('#homeTileBackup');
-  for (const id of ['backupData', 'backupJson']) {
-    if (await page.locator(`#${id}Body`).isHidden()) await page.click(`#${id} .master-toggle`);
-  }
+  await openSettingsPage(page, 'data');
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#btnExportJson')]);
   const file = await download.path();
   const backup = JSON.parse(fs.readFileSync(file, 'utf8'));

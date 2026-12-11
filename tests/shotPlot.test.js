@@ -231,7 +231,7 @@ describe('Treffer-Link', () => {
     expect(r.shots).toHaveLength(20);
     expect(r.dropped).toBe(5);
   });
-  it('Auftrag (Claude-Projekt / Gemini-Gem) enthält App-Adresse, Link-Format und Codeblock-Rückfall', () => {
+  it('Auftrag (Claude-Projekt / Gemini-Skill) enthält App-Adresse, Link-Format und Codeblock-Rückfall', () => {
     const text = buildPhotoInstructions(base);
     expect(text).toContain(`${base}#treffer?v=1&scheibe=SCHEIBE&max=HOECHSTWERT`);
     expect(text).toContain('Pflaster');
