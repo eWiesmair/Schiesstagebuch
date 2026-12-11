@@ -24,6 +24,7 @@ const { SYNC_KIND_LABELS, SYNC_KINDS } = cloudSync;
 // „Nicht abgeglichen“ und „Lokale Speicherorte des Abgleichs“). Neue Einträge nur mit Begründung.
 const LOCAL_ONLY_META_KEYS = {
   lastBackupAt: 'Backup-Datei liegt auf diesem Gerät',
+  backupReminderEnabled: 'Backup-Erinnerung je Gerät (hängt an lastBackupAt dieses Geräts)',
   [cloudSync.AUTO_SYNC_META_KEY]: 'automatischer Abgleich je Gerät (z. B. Datenvolumen)',
   [cloudSync.CLOUD_SYNC_META_KEY]: 'Lesezeiger/letzter Abgleich dieses Geräts',
   [cloudSetup.CLOUD_CONFIG_META_KEY]: 'Cloud-Konfiguration dieses Geräts',

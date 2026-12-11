@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AUTO_SYNC_RESUME_MS, buildLocalRecordIndex, CLOUD_FULL_READ_MS, CLOUD_READ_OVERLAP_MS, compareSyncState, decideAutoSync,
-  countSkipped, describeSyncPlan, describeSyncResult, nextReadCursor, planCloudRead,
+  countSkipped, describeSyncBadge, describeSyncPlan, describeSyncResult, nextReadCursor, planCloudRead,
   planPendingUpload, planRemoteApply, sanitizeRemoteRecord, summarizeLocalJournal, SYNC_SCHEMA_VERSION
 } from '../src/js/core/cloudSync.js';
 import { collectSyncRecords, createJournal, hashRecord, listPendingChanges, markSynced, reconcileJournal } from '../src/js/core/journal.js';
@@ -392,5 +392,47 @@ describe('Lesezeiger (nur Änderungen lesen)', () => {
     expect(cmp.byKind.session).toMatchObject({ same: 1, upload: 2, download: 2 });
     // Voller Vergleich: abgeglichener, aber fehlender Datensatz würde hochgeladen
     expect(compareSyncState(j, list).upload.map(u => u.id)).toContain('a');
+  });
+});
+
+describe('Status-Symbol im App-Kopf (describeSyncBadge)', () => {
+  const ready = { configured: true, step: 'ready', lastSynced: true };
+
+  it('nichts anzeigen: Cloud nicht eingerichtet oder nur als lokale Datei', () => {
+    expect(describeSyncBadge({})).toBeNull();
+    expect(describeSyncBadge({ configured: false, step: 'ready' })).toBeNull();
+    expect(describeSyncBadge({ configured: true, step: 'unavailable' })).toBeNull();
+  });
+
+  it('Einrichtung nicht abgeschlossen (anmelden, Regeln, Passwort) → ⚠', () => {
+    for (const step of ['login', 'rules', 'create', 'unlock', 'config']) {
+      expect(describeSyncBadge({ configured: true, step })).toMatchObject({ state: 'attention', symbol: '⚠' });
+    }
+  });
+
+  it('synchron → ✓; nie abgeglichen → ↻', () => {
+    expect(describeSyncBadge(ready)).toMatchObject({ state: 'ok', symbol: '✓' });
+    expect(describeSyncBadge({ ...ready, lastSynced: false })).toMatchObject({ state: 'pending', symbol: '↻' });
+  });
+
+  it('ausstehende Änderungen → ↑N mit Einzahl/Mehrzahl', () => {
+    expect(describeSyncBadge({ ...ready, pending: 3 })).toEqual({ state: 'pending', symbol: '↑3', label: '3 Änderungen ausstehend' });
+    expect(describeSyncBadge({ ...ready, pending: 1 }).label).toBe('1 Änderung ausstehend');
+  });
+
+  it('läuft gerade → ⟳ (vor allem anderen im eingerichteten Zustand)', () => {
+    expect(describeSyncBadge({ ...ready, busy: true, pending: 2, online: false })).toMatchObject({ state: 'busy', symbol: '⟳' });
+  });
+
+  it('offline → ⏸ (kein Fehler), mit Zahl der ausstehenden Änderungen', () => {
+    expect(describeSyncBadge({ ...ready, online: false })).toMatchObject({ state: 'offline', symbol: '⏸' });
+    expect(describeSyncBadge({ ...ready, online: false, pending: 2 }).label).toContain('2 Änderungen ausstehend');
+  });
+
+  it('Fehler: nicht erreichbar → ⏸, sonst ⚠; Hinweis (z. B. zu groß, App veraltet) → ⚠', () => {
+    expect(describeSyncBadge({ ...ready, resultTone: 'error', unreachable: true })).toMatchObject({ state: 'offline', symbol: '⏸' });
+    expect(describeSyncBadge({ ...ready, resultTone: 'error' })).toMatchObject({ state: 'attention', symbol: '⚠' });
+    expect(describeSyncBadge({ ...ready, resultTone: 'warn', pending: 1 })).toMatchObject({ state: 'attention', symbol: '⚠' });
+    expect(describeSyncBadge({ ...ready, resultTone: 'ok' })).toMatchObject({ state: 'ok' });
   });
 });

@@ -1,8 +1,8 @@
 // Speicherschutz, Speicherort, Backup-Erinnerung, Backup teilen, "Nach dem Speichern" und Funktionen (MantisX).
-import { dbGetMeta, dbSetMeta } from '../core/db.js';
+import { dbGetJournal, dbGetMeta, dbSetMeta, onJournalChange } from '../core/db.js';
 import { getTodayIso } from '../core/model.js';
 import { sanitizeRecordOptions } from '../core/record.js';
-import { describeStorageLocation, detectBrowser } from '../core/storage.js';
+import { countChangesSince, describeStorageLocation, detectBrowser } from '../core/storage.js';
 import { store } from '../store.js';
 import { buildBackupJsonString, renderBackupView } from './backup.js';
 import { showToast } from './dialogs.js';
@@ -59,11 +59,36 @@ export async function renderStorageStatus() {
   } catch {}
 }
 
+// Abzeichen „Backup fällig“ (Startseite) und Zusammenfassung in den Einstellungen aktualisieren
+function renderBackupReminderViews() {
+  if (store.activeView === 'home') renderHomeView();
+  if (store.activeView === 'backup') renderBackupView();
+}
+
 export async function markBackupDone() {
   store.lastBackupAt = new Date().toISOString();
   await dbSetMeta('lastBackupAt', store.lastBackupAt);
+  store.changedSinceBackup = 0;
   renderBackupView();
-  if (store.activeView === 'home') renderHomeView(); // Abzeichen „Backup fällig“ aktualisieren
+  if (store.activeView === 'home') renderHomeView();
+}
+
+// Backup-Erinnerung: Schalter (je Gerät) laden und Änderungen seit dem letzten Backup laut Änderungsprotokoll mitzählen
+export async function initBackupReminder() {
+  store.backupReminderEnabled = (await dbGetMeta('backupReminderEnabled', true)) !== false;
+  store.changedSinceBackup = countChangesSince(await dbGetJournal(), store.lastBackupAt);
+  onJournalChange((journal) => {
+    const count = countChangesSince(journal, store.lastBackupAt);
+    if (count === store.changedSinceBackup) return;
+    store.changedSinceBackup = count;
+    renderBackupReminderViews();
+  });
+}
+
+export async function setBackupReminderEnabled(enabled) {
+  store.backupReminderEnabled = Boolean(enabled);
+  await dbSetMeta('backupReminderEnabled', store.backupReminderEnabled);
+  renderBackupReminderViews();
 }
 
 // JSON-Datei über das Teilen-Menü (Handy: iCloud Drive, Google Drive, Mail, Messenger …), sonst als Download.
@@ -126,6 +151,7 @@ export function closeAfterSaveSheet() {
 export function bindStorageEvents() {
   byId('toggleAfterSaveOffer').addEventListener('change', (e) => setAfterSaveOffer(e.target.checked));
   byId('toggleMantis').addEventListener('change', (e) => setMantisEnabled(e.target.checked));
+  byId('toggleBackupReminder').addEventListener('change', (e) => setBackupReminderEnabled(e.target.checked));
   byId('btnAfterSaveBackup').addEventListener('click', shareOrDownloadBackup);
   byId('btnAfterSavePng').addEventListener('click', () => {
     closeAfterSaveSheet();

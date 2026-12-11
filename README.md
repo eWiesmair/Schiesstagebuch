@@ -148,7 +148,7 @@ verlässt sie die App.
 - **Backup** – Einstellungen → „Sicherung“ mit den Unterbereichen **JSON-Backup & Import** (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau,
   **Stammdaten teilen** (nur Schießstände, Munition, Wertungsmodi, Vereine – ohne Trainings, Waffen und persönliche
   Daten; einer pflegt, die anderen importieren: neue Datensätze kommen dazu, gleichnamige werden aktualisiert),
-  Backup-Erinnerung (Abzeichen auf der Startseite), Speicherort-/Schutzanzeige, **Bereinigung** (Einstellungen → „Bereinigung“, dort auch „Cloud-Daten löschen und neu hochladen“) mit Papierkorb (gelöschte Einträge und
+  Backup-Erinnerung (Abzeichen auf der Startseite; zählt alle Daten – Einträge und Stammdaten – seit dem letzten Backup: ohne Cloud-Abgleich nach 14 Tagen oder 5 Änderungen, mit Cloud-Abgleich höchstens einmal im Monat; je Gerät abschaltbar unter „JSON-Backup & Import“), Speicherort-/Schutzanzeige, **Bereinigung** (Einstellungen → „Bereinigung“, dort auch „Cloud-Daten löschen und neu hochladen“) mit Papierkorb (gelöschte Einträge und
   „Tagebuch leeren“ – 30 Tage wiederherstellbar, einzeln endgültig löschen oder Papierkorb leeren). Aufbau: **Übersicht** mit einer Zeile je Bereich
   (Kurzinfo als Pille, z. B. „Backup fällig“, „Verbunden“) und je Bereich eine **Unterseite** mit Zurück-Knopf (auch Android-Zurück);
   lange Erklärungen (MantisX, KI-Auswertung) stehen hinter einem ⓘ auf einer eigenen Info-Seite
@@ -163,8 +163,8 @@ verlässt sie die App.
   und spätestens alle 7 Tage: alle). Offline wird nur lokal gespeichert und später abgeglichen; noch nicht hochgeladene
   Änderungen stehen unter „Jetzt abgleichen“. Im eingerichteten Zustand: **Sync-Passwort ändern**; **Cloud-Daten
   löschen und neu hochladen** (für einen fehlerhaften Cloud-Stand) steht unter Einstellungen → Bereinigung. **Weiteres Gerät verbinden:** Link/QR-Code (nur Projekt-Konfiguration,
-  kein Passwort) am eingerichteten Gerät erzeugen, am anderen öffnen und bestätigen. Noch offen: Rückfrage bei
-  Kontowechsel, Status-Symbol im App-Kopf ([Anleitung](docs/Firebase-Einrichtung.md),
+  kein Passwort) am eingerichteten Gerät erzeugen, am anderen öffnen und bestätigen. **Status-Symbol im App-Kopf** (nur mit eingerichteter Cloud; ✓ synchron · ↑N
+  ausstehend · ⟳ gleicht ab · ⏸ offline/nicht erreichbar · ⚠ Handlung nötig; Tippen öffnet die Cloud-Einstellungen) ([Anleitung](docs/Firebase-Einrichtung.md),
   [Technik](docs/Firebase-Sync-Konzept.md))
 - **Datenbanken** – Einstellungen → „Cloud & Datenbank“ (zusammen mit dem Cloud-Abgleich auf einer Seite): **Lokal** (kompakte Übersicht: Tagebuch – Einträge, Schüsse, Behördenkontakte – und alle Stammdaten in der
   Reihenfolge der Stammdaten-Ansicht; letztes Backup, letzter Abgleich nur bei eingerichteter Cloud, Speicherort, Schutz) und **Cloud** („Cloud-Stand prüfen“: je Datenart Anzahl lokal/Cloud und was
@@ -244,7 +244,7 @@ src/
       refs.js         Verknüpfung Eintrag ↔ Stammdaten über IDs (Zuordnung älterer Einträge, Namen nachführen)
       entry.js        Eintrag: Kurzfassung für die Tagebuch-Liste, Eckdaten für die Ansicht
       trend.js        Trendlinie & Einschätzung besser/gleich/schlechter
-      storage.js      Speicherort, Browser, Backup-Erinnerung
+      storage.js      Speicherort, Browser, Backup-Erinnerung (getBackupReminder, countChangesSince)
       appinfo.js      Über die App: Version/Stand, Update-Vergleich, Umgebung, kopierbarer Info-Text
       model.js        Datenmodell eines Trainings
       stats.js        Wertung & Statistik (Ringe, IPSC Minor/Major, Fallscheiben)

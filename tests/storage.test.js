@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { describeImportPlan, normalizeImportedSession, planImport } from '../src/js/core/backup.js';
 import { cloneSessionToEditor, createNewEditorState } from '../src/js/core/model.js';
 import { clampFutureTimestamps, toStoredSession } from '../src/js/core/session.js';
-import { describeStorageLocation, detectBrowser, getBackupReminder } from '../src/js/core/storage.js';
+import { countChangesSince, describeStorageLocation, detectBrowser, getBackupReminder } from '../src/js/core/storage.js';
 
 const stored = (id, updatedAt, extra = {}) =>
   toStoredSession(createNewEditorState({ weaponName: 'W', ...extra }), { id, createdAt: '2026-01-01T00:00:00.000Z', updatedAt });
@@ -47,6 +47,67 @@ describe('Backup-Erinnerung', () => {
     const sessions = ['a', 'b', 'c', 'd', 'e'].map(id => stored(id, '2026-12-06T00:00:00Z'));
     expect(getBackupReminder('2026-12-05T00:00:00Z', sessions, now)).toMatchObject({ due: true, unsaved: 5 });
     expect(getBackupReminder('2026-12-05T00:00:00Z', sessions.slice(0, 4), now).due).toBe(false);
+  });
+});
+
+describe('Backup-Erinnerung: alle Daten, mit/ohne Cloud, abschaltbar', () => {
+  const now = new Date('2026-12-07T12:00:00Z');
+  const LAST = '2026-11-01T00:00:00.000Z'; // 36 Tage vor „jetzt“
+  const journal = (entries) => ({ version: 1, deviceId: 'd', seq: 9, entries });
+  const sessions = [stored('a', '2026-10-01T00:00:00Z')];
+
+  it('countChangesSince zählt neue, geänderte und gelöschte Datensätze aller Arten – Einstellungen nicht', () => {
+    const j = journal({
+      'session:alt': { u: '2026-10-01T00:00:00Z', h: 'x', r: 1 },
+      'session:neu': { u: '2026-11-20T00:00:00Z', h: 'x', r: 2 },
+      'ammo:m1': { u: '2026-11-02T00:00:00Z', h: 'x', r: 3 },
+      'weapon:w1': { u: '2026-10-01T00:00:00Z', h: '', r: 4, d: '2026-12-01T00:00:00Z' }, // gelöscht nach dem Backup
+      'range:alt-geloescht': { u: '2026-09-01T00:00:00Z', h: '', r: 5, d: '2026-09-02T00:00:00Z' },
+      'setting:mantisEnabled': { u: '2026-12-01T00:00:00Z', h: 'x', r: 6 }
+    });
+    expect(countChangesSince(j, LAST)).toBe(3);
+    // ohne Backup: alle vorhandenen Datensätze (Gelöschte und Einstellungen nicht)
+    expect(countChangesSince(j, null)).toBe(3);
+    expect(countChangesSince(null, LAST)).toBe(0);
+    expect(countChangesSince({}, null)).toBe(0);
+  });
+
+  it('abgeschaltet: nie fällig', () => {
+    expect(getBackupReminder(null, sessions, now, { enabled: false }).due).toBe(false);
+    expect(getBackupReminder(LAST, sessions, now, { enabled: false, changes: 50 }).due).toBe(false);
+    expect(getBackupReminder(LAST, sessions, now, { enabled: false, changes: 50 }).unsaved).toBe(50);
+  });
+
+  it('ohne Cloud: Stammdaten-Änderungen zählen – nach 14 Tagen oder ab 5 Änderungen', () => {
+    expect(getBackupReminder(LAST, sessions, now, { changes: 1 })).toMatchObject({ due: true, unsaved: 1, daysSince: 36 });
+    expect(getBackupReminder(LAST, sessions, now, { changes: 0 }).due).toBe(false);
+    const recent = '2026-12-05T00:00:00.000Z';
+    expect(getBackupReminder(recent, sessions, now, { changes: 4 }).due).toBe(false);
+    const five = getBackupReminder(recent, sessions, now, { changes: 5 });
+    expect(five.due).toBe(true);
+    expect(five.reason).toContain('5 Änderungen');
+  });
+
+  it('mit Cloud: höchstens einmal im Monat und nur bei Änderungen; viele Änderungen lösen nichts sofort aus', () => {
+    const cloud = { cloud: true };
+    expect(getBackupReminder('2026-12-05T00:00:00.000Z', sessions, now, { ...cloud, changes: 40 }).due).toBe(false);
+    expect(getBackupReminder('2026-11-20T00:00:00.000Z', sessions, now, { ...cloud, changes: 3 }).due).toBe(false); // 17 Tage
+    expect(getBackupReminder(LAST, sessions, now, { ...cloud, changes: 0 }).due).toBe(false);
+    const due = getBackupReminder(LAST, sessions, now, { ...cloud, changes: 2 });
+    expect(due).toMatchObject({ due: true, unsaved: 2, daysSince: 36 });
+    expect(due.reason).toContain('Die Cloud ersetzt kein eigenes Backup');
+  });
+
+  it('noch nie gesichert: auch mit Cloud einmal – aber nur mit Einträgen (Standard-Vorlagen allein nicht)', () => {
+    expect(getBackupReminder(null, sessions, now, { cloud: true, changes: 4 }).due).toBe(true);
+    expect(getBackupReminder(null, [], now, { changes: 12 }).due).toBe(false); // frische App: nur Standard-Wertungsmodi/-Scheiben
+  });
+
+  it('nach einem Backup genügen auch reine Stammdaten-Änderungen (z. B. viele Munitionsvarianten)', () => {
+    const r = getBackupReminder(LAST, [], now, { changes: 6 });
+    expect(r).toMatchObject({ due: true, unsaved: 6 });
+    expect(getBackupReminder(LAST, [], now, { cloud: true, changes: 6 }).due).toBe(true);
+    expect(getBackupReminder(LAST, [], now, { changes: 0 }).due).toBe(false);
   });
 });
 

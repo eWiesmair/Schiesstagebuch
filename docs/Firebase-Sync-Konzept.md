@@ -134,7 +134,7 @@ Gelöschte Datensätze bleiben als Grabstein (`deletedAt`, `enc: ''`) dauerhaft 
 | `mantis` | Meta `mantisDeletedIds` als `{ ids }`, feste ID `deleted` (nur wenn nicht leer); beim Einspielen **Vereinigung** mit dem lokalen Stand (sortiert, max. 5000), ist sie größer als der Cloud-Stand → eigene Änderung, wird hochgeladen | Gelöschte MantisX-Sessions |
 | `setting` | je Einstellung ein Datensatz, ID = Meta-Schlüssel, Inhalt `{ value }`: `mantisEnabled` (bool), `afterSaveOffer` (bool), `recordOptions` (Objekt; `journal.js`: `SYNC_SETTINGS`). Neuerer Stand gewinnt; unbekannte Schlüssel/ungültige Werte → „nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)“; Löschung → Standardwert. Nur gesetzte Einstellungen werden übertragen. Offener Trainingsnachweis-Dialog: im Dialog unveränderte Optionen übernehmen den eingehenden Stand, eigene bleiben (`mergeRecordOptions`, Zeitraum als Ganzes) | Einstellungen |
 
-**Nicht abgeglichen** (gerätebezogen): Entwurf (`localStorage`), `lastBackupAt`, `autoSync` (automatischer Abgleich),
+**Nicht abgeglichen** (gerätebezogen): Entwurf (`localStorage`), `lastBackupAt`, `backupReminderEnabled` (Schalter „Backup-Erinnerung anzeigen“), `autoSync` (automatischer Abgleich),
 Papierkorb-Inhalt (Löschungen von anderswo landen aber im Papierkorb), alle Cloud-Meta-Schlüssel (Konfiguration,
 Schlüssel, Lesezeiger).
 
@@ -334,6 +334,12 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
 - **„Datenbanken“**: **Lokal** (Anzahl Datensätze, letzter Cloud-Abgleich nur bei eingerichteter Cloud) und
   **Cloud** („Cloud-Stand prüfen“ `#btnCloudCompare`: Tabelle je Art lokal / Cloud / ↑ Hoch / ↓ Herunter; liest nur
   die unverschlüsselten Zeitstempel, entschlüsselt nichts).
+- **Status-Symbol im App-Kopf** (`#syncBadge`, `describeSyncBadge` in `core/cloudSync.js`, `renderSyncBadge` in `ui/cloudSync.js`; nur mit
+  gespeicherter Konfiguration und nicht über `file://`; Tippen → Einstellungen mit geöffnetem Cloud-Abgleich):
+  ✓ synchron · ↻ noch nicht abgeglichen · ↑N ausstehend · ⟳ gleicht ab · ⏸ offline bzw. Cloud nicht erreichbar
+  (normal, kein Fehler; Abgleich folgt automatisch) · ⚠ Handlung nötig (Einrichtung nicht abgeschlossen, Abgleich
+  mit Hinweis wie „zu groß“/„App aktualisieren“, anderer Fehler). Zustand: `sync.pending` (Journal), `isOnline()`,
+  `sync.busy`, `sync.resultTone`/`sync.unreachable` des letzten Abgleichs (nur in dieser Sitzung).
 - Link „Anleitung“ im Abschnitt zeigt auf `docs/Firebase-Einrichtung.md` auf GitHub (Dateiname nicht ändern).
 
 ## 12. Fehlerbehandlung
@@ -399,10 +405,11 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
 | Vorarbeit | `crypto.js`, `firebaseConfig.js`, Journal-Abgleich-Status (`y`), Einrichtungsanleitung (PR #72) | ✅ |
 | A | Firebase eingebettet, Anmeldung, Schlüsselbund, Regeln + Emulator-Tests in der CI, Einrichtung Schritte 1–4, Abmelden, Projekt entfernen, zweites Gerät per Sync-Passwort | ✅ |
 | B | „Jetzt abgleichen“, Erstabgleich mit Rückfrage, Löschung → Papierkorb, „Datenbanken“ Lokal/Cloud, automatischer Abgleich, ausstehende Änderungen; Lesezeiger über `serverTime` (PR #102) | ✅ |
-| B-Rest | Status-Symbol im App-Kopf (✓ / ↑3 / ⏸ / ⚠); gleichnamige Stammdaten zusammenführen statt überspringen; Timer „alle 5 min“; Wiederholen mit wachsendem Abstand; erfolgreicher Abgleich zählt als Backup (Backup-Erinnerung) | offen |
+| B | Status-Symbol im App-Kopf (`#syncBadge`, Abschnitt 11) | ✅ |
+| B-Rest | gleichnamige Stammdaten zusammenführen statt überspringen; Timer „alle 5 min“; Wiederholen mit wachsendem Abstand | offen |
+| B | Backup-Erinnerung getrennt vom Cloud-Abgleich: Cloud zählt **nicht** als Backup; mit Cloud höchstens monatlich, ohne Cloud 14 Tage/5 Änderungen, Zählung über alle Daten (Journal), Schalter je Gerät (`core/storage.js`, `ui/backupReminder.js`) | ✅ |
 | C | „Sync-Passwort ändern“, „Cloud-Daten löschen und neu hochladen“ (Abschnitt 8.3a) | ✅ |
 | C | „Weiteres Gerät verbinden“ (Link/QR, Abschnitt 8.5a) | ✅ |
-| C-Rest | Rückfrage bei Kontowechsel (Daten zweier Projekte vermischen sich sonst) | offen |
 | D (optional) | Live-Abgleich (volles SDK) | offen |
 
 Bekannte Einschränkungen: nur mit Emulator getestet (nicht gegen ein echtes Projekt in der CI); gleiche
@@ -421,3 +428,6 @@ Zusammenführen).
 - **Google Drive / Tabellen, Home Assistant:** vom Nutzer zugunsten Firebase zurückgestellt.
 - **CSV-Export, Direkt-Sync (verknüpfte Datei):** entfernt; Direkt-Sync ging nur am PC (Android-Chrome verweigert
   den Dateizugriff). JSON-Backup/Import bleibt als Notfallweg ohne Cloud.
+- **Rückfrage bei Kontowechsel:** verworfen. Schutz besteht schon (Schlüssel eines anderen Kontos/Projekts wird verworfen,
+  Erstabgleich mit Daten auf beiden Seiten fragt nach, Geräte-Link fragt immer nach); offen bliebe nur „neues leeres Konto +
+  lokale Daten → stilles Hochladen“ – für Einzelnutzer mit einem Projekt praktisch ohne Bedeutung.
