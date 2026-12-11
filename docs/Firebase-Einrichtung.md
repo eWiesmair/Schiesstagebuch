@@ -91,8 +91,10 @@ Später einfacher *(geplant)*: am ersten Gerät **Weiteres Gerät verbinden** �
 - **Auf einem Gerät gelöscht:** am anderen landet der Eintrag im **Papierkorb** (Einstellungen → Bereinigung,
   30 Tage). Wiederherstellen bringt ihn auch auf die anderen Geräte zurück. Gelöschte Stammdaten werden entfernt.
 - **Was wird abgeglichen?** Einträge, Waffen, Munition, Schießstände, Wertungsmodi, Vereine, Behördenkontakte,
-  Schützendaten, MantisX-IDs gelöschter Einträge (damit der CSV-Import sie auf keinem Gerät erneut anlegt). **Nicht:** Einstellungen dieses Geräts (MantisX-Freigabe, „Nach dem Speichern“, Nachweis-Optionen),
-  ungespeicherter Entwurf, Papierkorb.
+  Schützendaten, MantisX-IDs gelöschter Einträge (damit der CSV-Import sie auf keinem Gerät erneut anlegt),
+  Einstellungen (MantisX-Freigabe, „Nach dem Speichern Backup & PNG anbieten“, Optionen des Trainingsnachweises;
+  neuere Änderung gewinnt). **Nicht:** gerätebezogene Einstellungen (automatischer Abgleich, Cloud-Zugang,
+  letztes Backup), ungespeicherter Entwurf, Papierkorb.
 - **Kontrolle:** Einstellungen → **Datenbanken → Cloud → „Cloud-Stand prüfen“** zeigt je Datenart, wie viele
   Datensätze hier und in der Cloud liegen und was hoch- bzw. heruntergeladen würde.
 - Der Cloud-Abgleich **ersetzt das JSON-Backup nicht** in der Backup-Erinnerung (zählt dort derzeit nicht).

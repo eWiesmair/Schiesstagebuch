@@ -218,6 +218,46 @@ describe('planRemoteApply', () => {
       expect(plan.journal.entries['mantis:deleted'].d).toBeUndefined();
     });
   });
+
+  describe('Einstellungen (setting:<Schlüssel>)', () => {
+    const withSettings = (meta) => {
+      const state = baseState();
+      Object.assign(state.meta, meta);
+      const built = reconcileJournal(createJournal('dev1'), collectSyncRecords(state), T0).journal;
+      state.journal = markSynced(built, listPendingChanges(built).map(({ kind, id, rev }) => ({ kind, id, rev })));
+      return state;
+    };
+    const item = (id, value, updatedAt = T1, deletedAt = null) => ({ kind: 'setting', id, updatedAt, deletedAt, record: deletedAt ? null : { value } });
+
+    it('neuerer Cloud-Stand gewinnt (MantisX auf anderem Gerät eingeschaltet)', () => {
+      const state = withSettings({ mantisEnabled: false, afterSaveOffer: true });
+      const plan = planRemoteApply(state, [item('mantisEnabled', true)], NOW);
+      expect(plan.applied).toBe(1);
+      expect(plan.meta).toEqual({ mantisEnabled: true });
+      const entry = plan.journal.entries['setting:mantisEnabled'];
+      expect(entry).toMatchObject({ u: T1 });
+      expect(entry.y).toBe(entry.r);
+      const records = collectSyncRecords({ sessions: state.sessions, meta: { ...state.meta, ...plan.meta } });
+      expect(reconcileJournal(plan.journal, records, NOW).changed).toBe(0);
+    });
+
+    it('ältere Cloud-Stände ändern die Einstellung nicht', () => {
+      const plan = planRemoteApply(withSettings({ mantisEnabled: true }), [item('mantisEnabled', false, T0)], NOW);
+      expect(plan.applied).toBe(0);
+      expect(plan.meta).toEqual({});
+    });
+
+    it('Löschung setzt auf den Standard zurück; unbekannte Einstellungen und ungültige Werte werden übersprungen', () => {
+      const plan = planRemoteApply(withSettings({ mantisEnabled: true }), [
+        item('mantisEnabled', null, T1, T1),
+        item('autoSync', false),
+        item('afterSaveOffer', 'nein')
+      ], NOW);
+      expect(plan.meta).toEqual({ mantisEnabled: null });
+      expect(plan.journal.entries['setting:mantisEnabled']).toMatchObject({ d: T1 });
+      expect(plan.skipped).toEqual([{ kind: 'setting', id: 'autoSync', reason: 'kind' }, { kind: 'setting', id: 'afterSaveOffer', reason: 'kind' }]);
+    });
+  });
 });
 
 describe('Hilfen', () => {

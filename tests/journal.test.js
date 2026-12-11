@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyRemoteEntry, changedJournalRows, collectSyncRecords, createJournal, journalFromRows, journalHead, hashRecord, hasShooterData, listChangesSince, listPendingChanges, markSynced,
-  mergeMantisDeletedIds, metaKeyKind, reconcileJournal, sanitizeJournal, stableStringify, SYNC_META_KEYS
+  mergeMantisDeletedIds, metaKeyKind, metaKeyScope, reconcileJournal, sanitizeJournal, sanitizeSettingValue, stableStringify,
+  SYNC_META_KEYS
 } from '../src/js/core/journal.js';
 
 const T0 = '2026-12-01T10:00:00.000Z';
@@ -52,8 +53,30 @@ describe('collectSyncRecords', () => {
   });
 
   it('kennt die Meta-Schlüssel der synchronisierten Daten', () => {
-    expect(SYNC_META_KEYS).toEqual(['customWeapons', 'customAmmo', 'customRanges', 'scoringProfiles', 'targets', 'clubs', 'authorityLog', 'shooterProfile', 'mantisDeletedIds']);
-    expect(SYNC_META_KEYS.map(metaKeyKind)).toEqual(['weapon', 'ammo', 'range', 'profile', 'target', 'club', 'authority', 'shooter', 'mantis']);
+    expect(SYNC_META_KEYS).toEqual(['customWeapons', 'customAmmo', 'customRanges', 'scoringProfiles', 'targets', 'clubs', 'authorityLog', 'shooterProfile', 'mantisDeletedIds',
+      'mantisEnabled', 'afterSaveOffer', 'recordOptions']);
+    expect(SYNC_META_KEYS.map(metaKeyKind)).toEqual(['weapon', 'ammo', 'range', 'profile', 'target', 'club', 'authority', 'shooter', 'mantis',
+      'setting', 'setting', 'setting']);
+    // Gerätebezogenes bleibt lokal
+    ['autoSync', 'cloudSync', 'cloudConfig', 'lastBackupAt'].forEach(key => expect(SYNC_META_KEYS).not.toContain(key));
+  });
+
+  it('Journal-Ausschnitt: Einstellungen je Schlüssel, Listen je Art', () => {
+    expect(metaKeyScope('mantisEnabled')).toEqual({ key: 'setting:mantisEnabled' });
+    expect(metaKeyScope('customWeapons')).toEqual({ kind: 'weapon' });
+    expect(metaKeyScope('lastBackupAt')).toBeNull();
+  });
+
+  it('Einstellungen: je Einstellung ein Datensatz setting:<Schlüssel> (nur gültige Werte)', () => {
+    const records = collectSyncRecords({ meta: { mantisEnabled: true, afterSaveOffer: false, recordOptions: { period: 'year' } } });
+    expect(records).toEqual([
+      { kind: 'setting', id: 'mantisEnabled', updatedAt: '', record: { value: true } },
+      { kind: 'setting', id: 'afterSaveOffer', updatedAt: '', record: { value: false } },
+      { kind: 'setting', id: 'recordOptions', updatedAt: '', record: { value: { period: 'year' } } }
+    ]);
+    expect(collectSyncRecords({ meta: { mantisEnabled: 'ja', afterSaveOffer: null, recordOptions: [] } })).toEqual([]);
+    expect(sanitizeSettingValue('mantisEnabled', false)).toBe(false);
+    expect(sanitizeSettingValue('unbekannt', true)).toBeUndefined();
   });
 
   it('MantisX-IDs gelöschter Einträge: ein Datensatz mantis:deleted (nur wenn nicht leer)', () => {

@@ -6,8 +6,8 @@
 // Entscheidung je Datensatz: der neuere Stand gewinnt (gleiche Zeit = gleicher Stand).
 import { SESSION_SCHEMA_VERSION } from './constants.js';
 import {
-  applyRemoteEntry, collectSyncRecords, MANTIS_DELETED_META_KEY, mergeMantisDeletedIds, reconcileJournal, sanitizeJournal,
-  SHOOTER_META_KEY, SYNC_LIST_KINDS
+  applyRemoteEntry, collectSyncRecords, isSyncSettingKey, MANTIS_DELETED_META_KEY, mergeMantisDeletedIds, reconcileJournal,
+  sanitizeJournal, sanitizeSettingValue, SHOOTER_META_KEY, SYNC_LIST_KINDS
 } from './journal.js';
 import { addToTrash, sanitizeTrash } from './trash.js';
 
@@ -17,7 +17,7 @@ export const SYNC_SCHEMA_VERSION = SESSION_SCHEMA_VERSION;
 export const CLOUD_SYNC_META_KEY = 'cloudSync';
 
 // Anzeigereihenfolge und Bezeichnungen der Datensatz-Arten
-export const SYNC_KINDS = ['session', 'weapon', 'ammo', 'range', 'target', 'profile', 'club', 'authority', 'shooter', 'mantis'];
+export const SYNC_KINDS = ['session', 'weapon', 'ammo', 'range', 'target', 'profile', 'club', 'authority', 'shooter', 'mantis', 'setting'];
 export const SYNC_KIND_LABELS = {
   session: 'Einträge',
   weapon: 'Waffen',
@@ -28,7 +28,8 @@ export const SYNC_KIND_LABELS = {
   club: 'Vereine',
   authority: 'Behördenkontakte',
   shooter: 'Schützendaten',
-  mantis: 'Gelöschte MantisX-Sessions'
+  mantis: 'Gelöschte MantisX-Sessions',
+  setting: 'Einstellungen'
 };
 
 const KIND_META_KEY = Object.fromEntries(Object.entries(SYNC_LIST_KINDS).map(([key, kind]) => [kind, key]));
@@ -213,6 +214,8 @@ const normName = (v) => String(v === null || v === undefined ? '' : v).replace(/
  * (sonst verwürfe die Bereinigung beim Laden einen davon stillschweigend).
  * MantisX-Löschliste („mantis“): Vereinigung beider Stände statt Ersetzen (IDs gehen nie verloren). Enthält die
  * Vereinigung mehr als der Cloud-Stand, gilt sie als eigene Änderung und wird beim nächsten Hochladen übertragen.
+ * Einstellungen („setting“, id = Meta-Schlüssel): neuerer Stand gewinnt; unbekannte Einstellungen bzw. ungültige
+ * Werte werden nicht übernommen (reason 'kind'), eine Löschung setzt die Einstellung auf den Standard zurück.
  */
 export function planRemoteApply(state, items, nowIso = new Date().toISOString()) {
   let journal = sanitizeJournal(state.journal);
@@ -273,6 +276,16 @@ export function planRemoteApply(state, items, nowIso = new Date().toISOString())
       meta[key] = list;
     } else if (kind === 'shooter') {
       meta[SHOOTER_META_KEY] = deletedAt ? null : record;
+    } else if (kind === 'setting') {
+      const value = deletedAt ? null : sanitizeSettingValue(id, record.value);
+      if (!isSyncSettingKey(id) || value === undefined) {
+        skipped.push({ kind, id, reason: 'kind' });
+        return;
+      }
+      meta[id] = value;
+      journal = applyRemoteEntry(journal, { kind, id, updatedAt, deletedAt, record: deletedAt ? null : { value } });
+      applied += 1;
+      return;
     } else if (kind === 'mantis') {
       const remoteIds = deletedAt ? [] : mergeMantisDeletedIds(record.ids);
       const local = MANTIS_DELETED_META_KEY in meta ? meta[MANTIS_DELETED_META_KEY] : state.meta && state.meta[MANTIS_DELETED_META_KEY];

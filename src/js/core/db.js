@@ -9,7 +9,7 @@ import { DB_NAME, DB_VERSION, STORE_JOURNAL, STORE_META, STORE_SESSIONS, STORE_T
 import { planRemoteApply } from './cloudSync.js';
 import {
   changedJournalRows, collectSyncRecords, createJournal, JOURNAL_HEAD_META_KEY, journalFromRows, journalHead,
-  LEGACY_JOURNAL_META_KEY, metaKeyKind, reconcileJournal, sanitizeJournal, SYNC_META_KEYS
+  LEGACY_JOURNAL_META_KEY, metaKeyScope, reconcileJournal, sanitizeJournal, SYNC_META_KEYS
 } from './journal.js';
 import { createId } from './model.js';
 import { diffTrash, LEGACY_TRASH_META_KEY, sanitizeTrash } from './trash.js';
@@ -278,9 +278,10 @@ export function dbGetJournal() {
 
 // Bereich der Datenbank (sessionIds, metaKeys) → Ausschnitt des Journals (keys, kinds)
 function toJournalScope({ sessionIds = [], metaKeys = [] }) {
+  const scopes = metaKeys.map(metaKeyScope).filter(Boolean);
   return {
-    keys: sessionIds.map(id => `session:${id}`),
-    kinds: metaKeys.map(metaKeyKind).filter(Boolean)
+    keys: [...sessionIds.map(id => `session:${id}`), ...scopes.filter(s => s.key).map(s => s.key)],
+    kinds: scopes.filter(s => s.kind).map(s => s.kind)
   };
 }
 

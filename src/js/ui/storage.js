@@ -1,6 +1,7 @@
 // Speicherschutz, Speicherort, Backup-Erinnerung, Backup teilen, "Nach dem Speichern" und Funktionen (MantisX).
-import { dbSetMeta } from '../core/db.js';
+import { dbGetMeta, dbSetMeta } from '../core/db.js';
 import { getTodayIso } from '../core/model.js';
+import { sanitizeRecordOptions } from '../core/record.js';
 import { describeStorageLocation, detectBrowser } from '../core/storage.js';
 import { store } from '../store.js';
 import { buildBackupJsonString, renderBackupView } from './backup.js';
@@ -92,12 +93,19 @@ export async function shareOrDownloadBackup() {
   showToast(result === 'shared' ? 'Backup geteilt' : `Backup gespeichert: ${filename}`);
 }
 
+// Über den Cloud-Abgleich geteilte Einstellungen (journal.js: SYNC_SETTINGS) laden – beim Start und nach dem Einspielen
+export async function loadSettingsFromDb() {
+  store.afterSaveOffer = (await dbGetMeta('afterSaveOffer', true)) !== false;
+  store.mantisEnabled = (await dbGetMeta('mantisEnabled', false)) === true;
+  store.recordOptions = sanitizeRecordOptions(await dbGetMeta('recordOptions', null));
+}
+
 export async function setAfterSaveOffer(enabled) {
   store.afterSaveOffer = Boolean(enabled);
   await dbSetMeta('afterSaveOffer', store.afterSaveOffer);
 }
 
-// Einstellungen → Funktionen: MantisX (nur dieses Gerät, wie „Nach dem Speichern anbieten“)
+// Einstellungen → Funktionen: MantisX (wird wie „Nach dem Speichern anbieten“ über den Cloud-Abgleich geteilt)
 export async function setMantisEnabled(enabled) {
   store.mantisEnabled = Boolean(enabled);
   await dbSetMeta('mantisEnabled', store.mantisEnabled);
