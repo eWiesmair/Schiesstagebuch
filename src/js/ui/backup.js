@@ -1,11 +1,12 @@
 // Einstellungen-Ansicht (intern „backup“): Daten (JSON-Backup, Import, Stammdaten teilen).
 import { sanitizeAmmoList } from '../core/ammo.js';
 import { mergeAuthorityLog } from '../core/authority.js';
-import { dbPutSessions, dbSetMeta } from '../core/db.js';
+import { dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
 import {
-  buildBackupObject, describeImportPlan, extractBackupSessions, mergeBackupMantisIds, mergeMasterList, planImport
+  BACKUP_SETTING_LABELS, buildBackupObject, describeImportPlan, extractBackupSessions, mergeBackupMantisIds, mergeMasterList,
+  planBackupSettings, planImport
 } from '../core/backup.js';
-import { MANTIS_DELETED_META_KEY } from '../core/journal.js';
+import { MANTIS_DELETED_META_KEY, SYNC_SETTING_KEYS } from '../core/journal.js';
 import { formatDateTime } from '../core/format.js';
 import { getBackupReminder } from '../core/storage.js';
 import { getTodayIso } from '../core/model.js';
@@ -177,25 +178,36 @@ export async function importJsonBackup(file) {
   const newAuthority = authorityPlan.added + authorityPlan.updated;
   const newAmmo = added(store.customAmmo, parsed.customAmmo, sanitizeAmmoList);
   const newMantis = mergeBackupMantisIds(store.mantisDeletedIds, parsed.mantisDeletedIds).added;
+  const settings = planBackupSettings(await readStoredSettings(), parsed.settings);
+  const settingKeys = Object.keys(settings);
 
   const extras = [
     newWeapons ? `${newWeapons} Waffen` : '', newAmmo ? `${newAmmo} Munitions-Datensätze` : '',
     newRanges ? `${newRanges} Schießstände` : '', newTargets ? `${newTargets} Scheiben` : '', newProfiles ? `${newProfiles} Wertungsmodi` : '',
     newClubs ? `${newClubs} Vereine` : '', newShooter ? 'Schützendaten' : '',
     newAuthority ? `${newAuthority} Behördenkontakte/Kontrollen` : '',
-    newMantis ? `${newMantis} gelöschte MantisX-Sessions` : ''
+    newMantis ? `${newMantis} gelöschte MantisX-Sessions` : '',
+    settingKeys.length ? `Einstellungen (${settingKeys.map(k => BACKUP_SETTING_LABELS[k]).join(', ')})` : ''
   ].filter(Boolean).join(', ');
-  if (!toWrite.length && !newWeapons && !newAmmo && !newRanges && !newProfiles && !newTargets && !newClubs && !newShooter && !newAuthority && !newMantis) {
+  if (!toWrite.length && !newWeapons && !newAmmo && !newRanges && !newProfiles && !newTargets && !newClubs && !newShooter && !newAuthority && !newMantis
+    && !settingKeys.length) {
     return showToast(`Nichts Neues im Backup (${describeImportPlan(stats)}).`);
   }
   openConfirm(
     'Backup importieren?',
     `Einträge: ${describeImportPlan(stats)}.${extras ? ` Zusätzlich: ${extras}.` : ''} Vorhandene Einträge werden nur durch neuere Stände ersetzt, nichts wird gelöscht.`,
-    () => { applyImport(parsed, toWrite, stats); }
+    () => { applyImport(parsed, toWrite, stats, settings); }
   );
 }
 
-async function applyImport(parsed, toWrite, stats) {
+// Gespeicherte Einstellungen (null = auf diesem Gerät nie gesetzt bzw. Standard)
+async function readStoredSettings() {
+  const out = {};
+  for (const key of SYNC_SETTING_KEYS) out[key] = await dbGetMeta(key, null);
+  return out;
+}
+
+async function applyImport(parsed, toWrite, stats, settings = {}) {
   try {
     if (toWrite.length) await dbPutSessions(toWrite); // alles oder nichts
 
@@ -236,6 +248,12 @@ async function applyImport(parsed, toWrite, stats) {
       await dbSetMeta(MANTIS_DELETED_META_KEY, mantis.list);
     }
 
+    // Einstellungen: nur auf diesem Gerät noch nicht gesetzte (planBackupSettings); Store-Schlüssel = Meta-Schlüssel
+    for (const [key, value] of Object.entries(settings)) {
+      store[key] = value;
+      await dbSetMeta(key, value);
+    }
+
     let importedAmmoCount = 0;
     if (Array.isArray(parsed.customAmmo)) {
       const before = store.customAmmo.length;
@@ -246,6 +264,7 @@ async function applyImport(parsed, toWrite, stats) {
 
     // Einträge (auch ältere ohne IDs) mit den zusammengeführten Stammdaten verknüpfen
     await refreshAfterMasterImport();
+    if (Object.keys(settings).length && store.activeView === 'backup') renderBackupView(); // Schalter
     showToast(`Import: ${stats.added} neu, ${stats.updated} aktualisiert${importedAmmoCount > 0 ? ` • ${importedAmmoCount} Munitions-Datensätze` : ''}`);
   } catch (err) {
     console.error('Import fehlgeschlagen:', err);
