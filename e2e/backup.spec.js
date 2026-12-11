@@ -126,7 +126,7 @@ test('Einstellungen → Funktionen: jede Funktion zugeklappt mit Status, nur ein
 
   // Erneutes Öffnen der Seite: wieder alles zugeklappt, Status bleibt sichtbar
   await page.click('#btnSettingsBack');
-  await expect(page.locator('[data-hub-summary="backupFeatures"]')).toHaveText('MantisX');
+  await expect(page.locator('#settingsRow-features [data-hub-summary]')).toHaveCount(0);
   await openSection(page, 'backupFeatures');
   await expect(page.locator('#featureMantisBody')).toBeHidden();
   await expect(page.locator('#featureMantis .master-summary')).toHaveText('Aktiviert');
