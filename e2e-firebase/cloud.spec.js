@@ -439,15 +439,20 @@ test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import 
   expect(JSON.stringify(docs)).not.toContain('35657747'); // verschlüsselt
   expect(await sessionDocs(uid)).toHaveLength(1);
 
-  // Gerät B: holt Eintrag und Löschliste – der gelöschte Eintrag wird nicht erneut angeboten
+  // Gerät B: Vorschau schon vor dem Abgleich offen – alles neu
   const context2 = await browser.newContext({ serviceWorkers: 'block' });
   const page2 = await context2.newPage();
   await setUpDevice(page2, email, { first: false });
+  await openFeatures(page2);
+  await page2.setInputFiles('#inputMantisCsv', mantisFiles());
+  await expect(page2.locator('#mantisImportHint')).toContainText('Vorschau: 2 neu');
+  await expect(page2.locator('#btnMantisImport')).toBeEnabled();
+
+  // … Abgleich holt Eintrag und Löschliste: die offene Vorschau zieht nach, der gelöschte Eintrag wird nicht angeboten
+  await openBackupSection(page2, 'backupCloud');
   await page2.click('#btnCloudSync');
   await page2.click('#btnConfirmOk');
   await expect(syncResult(page2)).toContainText('heruntergeladen');
-  await openFeatures(page2);
-  await page2.setInputFiles('#inputMantisCsv', mantisFiles());
   await expect(page2.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
   await expect(page2.locator('#mantisImportDays li').nth(1)).toContainText('16.10.2026 · Training – schon importiert, gelöscht');
   await expect(page2.locator('#btnMantisImport')).toBeDisabled();
