@@ -53,11 +53,19 @@ export async function expectPngDownload(page, trigger, namePattern = /\.png$/) {
   return download;
 }
 
+// Einstellungen: Unterseite öffnen (key: features | data | cloud | db | cleanup | about), auch von der Startseite aus.
+// Nur aus der Übersicht oder von der Startseite; die Unterbereiche der Seite sind sofort aufgeklappt.
+export async function openSettingsPage(page, key) {
+  if (await page.locator('#viewBackup').isHidden()) await page.click('#homeTileBackup');
+  await visible(page, 'viewBackup');
+  if (await page.locator('#settingsHub').isHidden()) await page.click('#btnSettingsBack');
+  await page.click(`#settingsRow-${key}`);
+  await expect(page.locator('#settingsPageTitle')).toBeVisible();
+}
+
 // Einstellungen → Funktionen: MantisX freischalten (Standard: aus) und zurück zur Startseite
 export async function enableMantis(page) {
-  await page.click('#homeTileBackup');
-  await visible(page, 'viewBackup');
-  await page.click('#backupFeatures .master-toggle');
+  await openSettingsPage(page, 'features');
   await page.locator('#toggleMantis').check({ force: true });
   await expect(page.locator('#toggleMantis')).toBeChecked();
   await goHome(page);

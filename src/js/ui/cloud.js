@@ -138,11 +138,15 @@ export function renderCloudSection() {
 
   const waiting = cloud.busy || Boolean(cloud.connecting);
   byId('cloudBusy').classList.toggle('hidden', !waiting || step === 'unavailable');
+  byId('cleanupCloud').classList.toggle('hidden', step !== 'ready'); // Cloud-Daten löschen: Einstellungen → Bereinigung
+  byId('cleanupCloudBusy').classList.toggle('hidden', !waiting || step !== 'ready');
   for (const id of ['btnCloudConfigSave', 'btnCloudSignIn', 'btnCloudCheckRules', 'btnCloudCreateKey', 'btnCloudUnlock', 'btnCloudSignOut', 'btnCloudRemove', 'btnCloudChangePass']) {
     byId(id).disabled = cloud.busy;
   }
   byId('cloudError').textContent = cloud.error;
   byId('cloudError').classList.toggle('hidden', !cloud.error);
+  byId('cleanupCloudError').textContent = cloud.error;
+  byId('cleanupCloudError').classList.toggle('hidden', !cloud.error);
   renderCloudSyncPanel(cloud.busy);
   renderDbSections();
 }

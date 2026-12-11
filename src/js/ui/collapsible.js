@@ -26,13 +26,17 @@ const SUMMARY_TONES = {
 };
 
 // Kurzinfo im Kopf; tone '' (neutral) | 'ok' (grün) | 'warn' (gelb, z. B. „Backup fällig“) | 'info' (blau)
+// Die Pille wird zusätzlich in der Einstellungen-Übersicht gespiegelt ([data-hub-summary="<Abschnitt>"]).
 export function setSectionSummary(sectionId, text, tone = '') {
-  const el = byId(sectionId)?.querySelector('.master-summary');
-  if (!el) return;
-  el.textContent = text || '';
-  el.classList.toggle('hidden', !text);
   const active = SUMMARY_TONES[tone] || SUMMARY_TONES[''];
-  Object.values(SUMMARY_TONES).flat().forEach(cls => el.classList.toggle(cls, active.includes(cls)));
+  const fill = (el) => {
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('hidden', !text);
+    Object.values(SUMMARY_TONES).flat().forEach(cls => el.classList.toggle(cls, active.includes(cls)));
+  };
+  fill(byId(sectionId)?.querySelector('.master-summary'));
+  fill(document.querySelector(`[data-hub-summary="${sectionId}"]`));
 }
 
 // Alle Klapp-Knöpfe einer Ansicht verbinden (z. B. '#viewMaster').

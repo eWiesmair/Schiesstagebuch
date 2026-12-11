@@ -2,7 +2,7 @@
 
 Die KI wertet das Foto einer Serie aus und antwortet mit einem Link. Ein Tipp darauf öffnet im Schießtagebuch das
 **Trefferbild** mit den erkannten Treffern zum Prüfen. Die Auswertung läuft in der **Claude-App** (Projekt) oder der
-**Gemini-App** (Gem) mit dem vorhandenen Abo. Es gibt keinen API-Schlüssel, keinen Server und keine Zusatzkosten. In die
+**Gemini-App** (Skill) mit dem vorhandenen Abo. Es gibt keinen API-Schlüssel, keinen Server und keine Zusatzkosten. In die
 App kommen nur die Trefferlagen, das Foto bleibt bei Claude bzw. Gemini.
 
 Voraussetzung: Training oder Bewerb mit Ablauf und ein Wertungsmodus mit Ringwertung, dessen **Scheibe Maße hat**
@@ -28,8 +28,8 @@ abgeleitet (5-mm-Raster) – mit Lineal prüfen. Am Android-Handy öffnet der Li
 1. Schießtagebuch → **Einstellungen → Funktionen → „Scheibenfoto mit KI auswerten“ → „Auftrag kopieren“**.
 2. Den Text als feste Anweisung hinterlegen – derselbe Auftrag für beide:
    - **Claude:** in der Claude-App ein **Projekt** anlegen (z. B. „Scheibenauswertung“), Text als **Projekt-Anweisung**.
-   - **Gemini:** einen **Gem** anlegen (z. B. „Scheibenauswertung“; am einfachsten im Browser unter gemini.google.com →
-     Gems → Neuer Gem), Text in das Feld **Anweisungen**, speichern. Der Gem steht danach auch in der Gemini-App bereit.
+   - **Gemini:** einen **Skill** anlegen (z. B. „Scheibenauswertung“; am einfachsten im Browser unter gemini.google.com),
+     Text als **Anweisungen** des Skills hinterlegen, speichern. Die genaue Menüführung ändert sich bei Gemini gelegentlich; der Skill steht danach auch in der Gemini-App bereit.
 
 Der Auftrag enthält Kürzel, Maße und Wertungen aller Scheiben mit Maßen aus den Stammdaten und die Adresse der App –
 nach dem Anlegen oder Ändern einer Scheibe neu kopieren. Er sagt der KI, nur offene Löcher zu werten und
@@ -40,7 +40,7 @@ Text in einem Codeblock. „Anzeigen“ zeigt den Text zum Nachlesen.
 
 1. Serie schießen.
 2. **Vor dem Abkleben** fotografieren: möglichst gerade, der ganze schwarze Spiegel im Bild.
-3. Foto in das Claude-Projekt bzw. den Gemini-Gem schicken, z. B. mit „Serie 2, 9 mm“. Schusszahl und Kaliber helfen
+3. Foto in das Claude-Projekt bzw. den Gemini-Skill schicken, z. B. mit „Serie 2, 9 mm“. Schusszahl und Kaliber helfen
    bei der Prüfung.
 4. Die Antwort enthält eine Zeile je Treffer (Grenzfälle mit ⚠) und den Link **„Im Schießtagebuch übernehmen“**.
 5. Link antippen. Lässt er sich nicht antippen oder öffnet er nicht die App (Weiterleitung, Browser), die Adresse aus dem

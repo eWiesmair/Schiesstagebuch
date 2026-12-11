@@ -13,7 +13,7 @@ Android: *Chrome-Menü → App installieren*. Danach startet sie vom Home-Bildsc
 Oder als einzelne Datei: <https://ewiesmair.github.io/Schiesstagebuch/Schiesstagebuch.html> öffnen und im Browser
 speichern (*Seite speichern unter*). Die gespeicherte Datei läuft ohne Installation, Server und **Internetverbindung**,
 z. B. direkt vom Handy-Speicher. Für die installierte App ist sie **nicht** nötig.
-Alle Daten bleiben lokal im Browser (IndexedDB). Über **Einstellungen → Daten → JSON-Backup** lassen sie sich
+Alle Daten bleiben lokal im Browser (IndexedDB). Über **Einstellungen → Sicherung → JSON-Backup** lassen sie sich
 sichern und auf ein anderes Gerät übertragen.
 
 **Achtung:** GitHub-Seite und lokale Datei haben **getrennte** Datenbanken (ebenso jeder Browser).
@@ -98,7 +98,7 @@ verlässt sie die App.
     Präzision/Duell „1–10 + X“ oder „1–11“, Luftpistole „1–11 + Mitte“ oder „1–12“): Treffer auf einer maßstabsgetreuen Scheibe
     antippen bzw. verschieben – die App rechnet den Ring aus Lage und **Kaliber** (Linienberührung zählt); Grenzfälle
     (< 1/10 Ringbreite, höchstens 2 mm an der Linie) gelb, Wert per Antippen wählen. Zeigt mittleren Treffpunkt und Streuung, auch in der Ansicht des Eintrags
-  - **Scheibenfoto mit KI auswerten (Claude oder Gemini)**: Foto je Serie in ein Claude-Projekt bzw. einen Gemini-Gem
+  - **Scheibenfoto mit KI auswerten (Claude oder Gemini)**: Foto je Serie in ein Claude-Projekt bzw. einen Gemini-Skill
     schicken, die Antwort enthält einen Link „Im Schießtagebuch übernehmen“ (`…/Schiesstagebuch.html#treffer?…`) – er
     öffnet das Trefferbild mit den Treffern zum Prüfen; Rückfallweg: Antwort/Link unter **Einstellungen → Funktionen**
     einfügen ([Anleitung](docs/Scheibenfoto-KI.md); Auftrag ebenda)
@@ -145,13 +145,14 @@ verlässt sie die App.
   Antrag/Meldung, Sonstiges), Behörde/Stelle (mit Vorschlägen), Anlass, Sachbearbeiter/Kontrollorgan, Geschäftszahl,
   Ergebnis (ohne/mit Beanstandung, offen), Frist/Wiedervorlage und Notiz; fällige Fristen werden hervorgehoben
   (auch auf der Startseite). Im JSON-Backup enthalten; der Import ergänzt neue und ersetzt nur neuere Stände.
-- **Backup** – Einstellungen → „Daten“ mit den Unterbereichen **JSON-Backup & Import** (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau,
+- **Backup** – Einstellungen → „Sicherung“ mit den Unterbereichen **JSON-Backup & Import** (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau,
   **Stammdaten teilen** (nur Schießstände, Munition, Wertungsmodi, Vereine – ohne Trainings, Waffen und persönliche
   Daten; einer pflegt, die anderen importieren: neue Datensätze kommen dazu, gleichnamige werden aktualisiert),
-  Backup-Erinnerung (Abzeichen auf der Startseite; zählt alle Daten – Einträge und Stammdaten – seit dem letzten Backup: ohne Cloud-Abgleich nach 14 Tagen oder 5 Änderungen, mit Cloud-Abgleich höchstens einmal im Monat; je Gerät abschaltbar unter „JSON-Backup & Import“), Speicherort-/Schutzanzeige, **Bereinigung** mit Papierkorb (gelöschte Einträge und
-  „Tagebuch leeren“ – 30 Tage wiederherstellbar, einzeln endgültig löschen oder Papierkorb leeren). Alle Bereiche
-  auf- und zuklappbar (Standard: zu, Kopf zeigt Kurzinfo)
-- **Cloud-Abgleich** – Einstellungen → „Cloud-Abgleich (Firebase)“: **eigenes, kostenloses Firebase-Projekt**
+  Backup-Erinnerung (Abzeichen auf der Startseite; zählt alle Daten – Einträge und Stammdaten – seit dem letzten Backup: ohne Cloud-Abgleich nach 14 Tagen oder 5 Änderungen, mit Cloud-Abgleich höchstens einmal im Monat; je Gerät abschaltbar unter „JSON-Backup & Import“), Speicherort-/Schutzanzeige, **Bereinigung** (Einstellungen → „Bereinigung“, dort auch „Cloud-Daten löschen und neu hochladen“) mit Papierkorb (gelöschte Einträge und
+  „Tagebuch leeren“ – 30 Tage wiederherstellbar, einzeln endgültig löschen oder Papierkorb leeren). Aufbau: **Übersicht** mit einer Zeile je Bereich
+  (Kurzinfo als Pille, z. B. „Backup fällig“, „Verbunden“) und je Bereich eine **Unterseite** mit Zurück-Knopf (auch Android-Zurück);
+  lange Erklärungen (MantisX, KI-Auswertung) stehen hinter einem ⓘ auf einer eigenen Info-Seite
+- **Cloud-Abgleich** – Einstellungen → „Cloud & Datenbank“ (Bereich „Cloud-Abgleich (Firebase)“): **eigenes, kostenloses Firebase-Projekt**
   verbinden, anmelden, Sicherheitsregeln prüfen, Sync-Passwort festlegen (Ende-zu-Ende-verschlüsselt; nur
   Webseite/installierte App). **„Jetzt abgleichen“** lädt Änderungen hoch und holt neuere Stände (neuester gewinnt,
   anderswo Gelöschtes → Papierkorb). Auch Einstellungen werden abgeglichen (MantisX-Freigabe, „Nach dem Speichern
@@ -160,12 +161,12 @@ verlässt sie die App.
   besteht und beim Zurückkehren in die App (höchstens alle 2 min); nach dem Speichern werden die Änderungen nach ~2 s
   hochgeladen; automatisch gelesen werden nur die seit dem letzten Abgleich geänderten Datensätze („Jetzt abgleichen“
   und spätestens alle 7 Tage: alle). Offline wird nur lokal gespeichert und später abgeglichen; noch nicht hochgeladene
-  Änderungen stehen unter „Jetzt abgleichen“. Im eingerichteten Zustand: **Sync-Passwort ändern** und **Cloud-Daten
-  löschen und neu hochladen** (für einen fehlerhaften Cloud-Stand). **Weiteres Gerät verbinden:** Link/QR-Code (nur Projekt-Konfiguration,
+  Änderungen stehen unter „Jetzt abgleichen“. Im eingerichteten Zustand: **Sync-Passwort ändern**; **Cloud-Daten
+  löschen und neu hochladen** (für einen fehlerhaften Cloud-Stand) steht unter Einstellungen → Bereinigung. **Weiteres Gerät verbinden:** Link/QR-Code (nur Projekt-Konfiguration,
   kein Passwort) am eingerichteten Gerät erzeugen, am anderen öffnen und bestätigen. **Status-Symbol im App-Kopf** (nur mit eingerichteter Cloud; ✓ synchron · ↑N
   ausstehend · ⟳ gleicht ab · ⏸ offline/nicht erreichbar · ⚠ Handlung nötig; Tippen öffnet die Cloud-Einstellungen) ([Anleitung](docs/Firebase-Einrichtung.md),
   [Technik](docs/Firebase-Sync-Konzept.md))
-- **Datenbanken** – Einstellungen → „Datenbanken“: **Lokal** (kompakte Übersicht: Tagebuch – Einträge, Schüsse, Behördenkontakte – und alle Stammdaten in der
+- **Datenbanken** – Einstellungen → „Cloud & Datenbank“ (zusammen mit dem Cloud-Abgleich auf einer Seite): **Lokal** (kompakte Übersicht: Tagebuch – Einträge, Schüsse, Behördenkontakte – und alle Stammdaten in der
   Reihenfolge der Stammdaten-Ansicht; letztes Backup, letzter Abgleich nur bei eingerichteter Cloud, Speicherort, Schutz) und **Cloud** („Cloud-Stand prüfen“: je Datenart Anzahl lokal/Cloud und was
   hoch- bzw. heruntergeladen würde)
 
@@ -178,7 +179,7 @@ Internet geladen (Ausnahme: „Nach Update suchen“ auf Knopfdruck, siehe unten
 Auf der GitHub-Seite hält ein Service Worker die App offline bereit. Die App-Seite selbst wird bei
 Internetverbindung immer frisch geladen, Updates sind also nach einmal Neuladen sichtbar.
 
-**Über die App** (Startseite unten bzw. „Daten“ → „Über die App“) zeigt Version (Prüfsumme der App),
+**Über die App** (Startseite unten bzw. Einstellungen → „Über die App“) zeigt Version (Prüfsumme der App),
 Stand (Datum des Commits), Änderung (Commit/PR mit Link), Datenformat und Umgebung. „Nach Update suchen“
 vergleicht mit der veröffentlichten `version.json`; auf der GitHub-Seite geschieht das automatisch beim Start
 (höchstens alle 30 Minuten) und ein Hinweis bietet „Neu laden“ an. Die lokale Datei prüft nur auf Knopfdruck
@@ -261,14 +262,14 @@ src/
       ammo.js         Munition (Bezeichnung, HV/SV, V0, Los) & Kaliber-Erkennung
       shotPlot.js     Trefferbild: Ring aus Lage + Kaliber (Maße aus der Scheibe), Grenzfälle, Treffpunkt/Streuung
       targets.js      Scheiben (Stammdaten): Maße, Wertung, Vorlagen, Zuordnung alter Daten, Kürzel für den Link
-      shotLink.js     Treffer-Link (#treffer?…) lesen/bauen/aus Text holen, Auftrag für Claude-Projekt/Gemini-Gem
+      shotLink.js     Treffer-Link (#treffer?…) lesen/bauen/aus Text holen, Auftrag für Claude-Projekt/Gemini-Skill
       format.js       Datums-/Zahlenformat, Escaping, Dateinamen
       canvas.js       Zeichnen der 1920×1080-Grafik (Einstieg)
       canvas/         shapes (Hintergrund, Rundrechteck), icons (Waffen/Zielscheiben), header (Kopf + Kennzahlen),
                       grid (Treffer-Raster), report (Bewerbsbericht), plot (Trefferbild-PNG), activity (Arten ohne Schussdaten)
       db.js           IndexedDB
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Nachweis (proof),
-                      Einstellungen (backup), Papierkorb (trash), Cloud-Einrichtung (cloud), -Abgleich (cloudSync) und Geräte-Link (deviceLink)
+                      Einstellungen (backup; Übersicht/Unterseiten in settingsNav), Papierkorb (trash), Cloud-Einrichtung (cloud), -Abgleich (cloudSync) und Geräte-Link (deviceLink)
       master.js       Stammdaten-Ansicht (Einstieg)
       master/         common (Listenzeile, Speichern), weapons, ranges, profiles, people; Munition in ui/ammo.js
 scripts/build.mjs     baut dist/: bündelt die App in eine Datei (esbuild + Tailwind CLI + Base64-Schriften), sw.js,

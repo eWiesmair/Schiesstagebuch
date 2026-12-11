@@ -41,7 +41,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
    (Später wieder zu finden unter Projekteinstellungen → Allgemein → Meine Apps – dort holst du ihn auch für weitere Geräte.)
 
 ## 5. In der App verbinden
-1. Schießtagebuch → **Einstellungen → Cloud-Abgleich (Firebase)** aufklappen → Konfiguration einfügen → **Übernehmen**.
+1. Schießtagebuch → **Einstellungen → Cloud & Datenbank** öffnen → Konfiguration einfügen → **Übernehmen**.
    Die App prüft den Block sofort (Pflicht: `apiKey`, `authDomain`, `projectId`, `appId`; JSON oder JavaScript).
 2. Mit E-Mail und **Anmelde-Passwort** aus Schritt 2 anmelden.
 
@@ -62,7 +62,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 ## 8. Weiteres Gerät verbinden
 
 **Am einfachsten per Link/QR-Code:**
-1. Am eingerichteten Gerät: **Einstellungen → Cloud-Abgleich → Weiteres Gerät verbinden** (QR-Code, Link kopieren oder
+1. Am eingerichteten Gerät: **Einstellungen → Cloud & Datenbank → Weiteres Gerät verbinden** (QR-Code, Link kopieren oder
    teilen). Der Link enthält nur die Projekt-Konfiguration – **kein** Anmelde- oder Sync-Passwort und keine Daten.
 2. Am zweiten Gerät den QR-Code mit der Kamera scannen bzw. den Link öffnen und **Verbinden** bestätigen (die App
    fragt immer nach und nennt das Projekt – nur bestätigen, wenn du den Link selbst erzeugt hast). Ist das Gerät schon
@@ -73,7 +73,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 
 **Oder von Hand:**
 1. Am zweiten Gerät die App über die GitHub-Seite öffnen (am Handy am besten installieren, siehe README).
-2. **Einstellungen → Cloud-Abgleich** → dieselbe Konfiguration einfügen (aus der Firebase-Konsole, Schritt 4) →
+2. **Einstellungen → Cloud & Datenbank** → dieselbe Konfiguration einfügen (aus der Firebase-Konsole, Schritt 4) →
    mit **demselben** Benutzer anmelden. Die Regeln sind schon gesetzt, die App prüft sie selbst.
 3. Die App fragt nach dem **Sync-Passwort** → **Entsperren**.
 4. Liegen auf diesem Gerät **und** in der Cloud schon Daten, fragt „Jetzt abgleichen“ einmal nach
@@ -162,7 +162,7 @@ anmelden/entsperren, oder der letzte Abgleich meldete einen Hinweis/Fehler – T
 
 ## Pflege (im eingerichteten Zustand)
 
-Einstellungen → Cloud-Abgleich, unterhalb von „Jetzt abgleichen“:
+Einstellungen → Cloud & Datenbank, unterhalb von „Jetzt abgleichen“ (Cloud-Daten löschen: Einstellungen → Bereinigung → Cloud):
 
 - **Sync-Passwort ändern:** bisheriges Passwort, neues Passwort (mind. 10 Zeichen) und Wiederholung eingeben. Die
   Datensätze bleiben unverändert – nur der Datenschlüssel wird mit dem neuen Passwort neu verpackt. Andere Geräte

@@ -21,17 +21,20 @@ import { renderMasterView } from './master.js';
 import { recordView } from './navHistory.js';
 import { renderCanvas } from './preview.js';
 import { renderProofView } from './proof.js';
+import { applySettingsPage, parseViewName } from './settingsNav.js';
 import { renderStatsView } from './statsView.js';
 
 const VIEWS = ['home', 'editor', 'logbook', 'entry', 'master', 'stats', 'proof', 'backup'];
 const VIEW_TITLES = { home: 'Schießtagebuch', editor: 'Erfassen', logbook: 'Tagebuch', entry: 'Eintrag', master: 'Stammdaten', stats: 'Analyse', proof: 'Nachweis', backup: 'Einstellungen' };
 export const DEFAULT_DISTANCES = ['10m', '15m', '25m', '50m', '100m', '200m'];
 
+// viewName: Ansicht, bei den Einstellungen auch „backup:<Seite>“ (Unterseite, eigener Verlaufseintrag)
 // fromHistory: Wechsel kam über die Zurück-/Vor-Taste → Verlauf nicht erneut ändern
 export function switchView(viewName, { fromHistory = false } = {}) {
-  store.activeView = VIEWS.includes(viewName) ? viewName : 'home';
+  const parsed = parseViewName(viewName);
+  store.activeView = VIEWS.includes(parsed.view) ? parsed.view : 'home';
   const view = store.activeView;
-  if (!fromHistory) recordView(view);
+  if (!fromHistory) recordView(view === 'backup' && parsed.page ? `backup:${parsed.page}` : view);
   VIEWS.forEach(v => {
     const cap = v.charAt(0).toUpperCase() + v.slice(1);
     byId('view' + cap).classList.toggle('hidden', v !== view);
@@ -47,7 +50,7 @@ export function switchView(viewName, { fromHistory = false } = {}) {
   if (view === 'master') renderMasterView();
   if (view === 'stats') renderStatsView();
   if (view === 'proof') renderProofView();
-  if (view === 'backup') renderBackupView();
+  if (view === 'backup') { applySettingsPage(parsed.page); renderBackupView(); }
   window.scrollTo({ top: 0 });
 }
 
