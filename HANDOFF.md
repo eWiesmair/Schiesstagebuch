@@ -1,43 +1,39 @@
 # HANDOFF
-- **Datum:** 2026-12-11 | **Branch/Tag:** `claude/cool-planck-st40u9` (PR #137 „Sicherung: Backup + Stammdaten zusammengeführt, ein Import“, Basis main nach #139) | **Status:** `stabil`
+- **Datum:** 2026-12-11 | **Branch/Tag:** `claude/elegant-meitner-fg7zp4` (PR „Einstellungen: einheitlicher Stil für Unterseiten“, Basis main nach #137) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR): Seite Einstellungen → „Sicherung“ neu** (Nutzer-Rückmeldung: doppelter Import-Knopf, zwei getrennte Bereiche).
-  - **Klapp-Karten im Stil von „Funktionen“** (Nutzerwunsch nach Konzept-Karte; nur diese Seite, übrige Einstellungs-Seiten bewusst unverändert): `#backupJson` „JSON-Backup“ (Letztes Backup, `#btnExportJson`, darin Schalter `#toggleBackupReminder`; Pille „Zuletzt …“/„Backup fällig“), `#backupShare` „Stammdaten sichern“ (Kategorie-Auswahl, `#btnExportShared`; Pille „N Datensätze“), `#backupImport` „Importieren“ (**ein** Knopf `#inputImportJson`). Beim Öffnen der Seite alle zugeklappt (`SETTINGS_PAGES.data.collapsed`).
-  - Antwort auf Nutzerfrage: Backup- und Stammdaten-Datei sind **nicht** dieselbe Struktur (Stammdaten: `kind: "stammdaten"`, nur gewählte Listen, ohne `sessions`; Import überschreibt gleichnamige). `importJsonBackup` erkannte schon vorher beide (`isShareFile`) → zweiter Knopf `#inputImportShared` entfernt.
-  - „JSON-Backup speichern“ nutzt jetzt `shareOrDownloadJson` (Handy: Teilen-Menü, PC: Download) – Ersatz für den entfernten Dialog; `shareOrDownloadBackup` aus `ui/storage.js` in `exportJsonBackup` (`ui/backup.js`) aufgegangen.
-  - Pillen: `backupData` (Hub) und `backupJson` (gleicher Text), `backupShare` (Anzahl; nicht mehr im Knopf).
-- **Entfernt: „Nach dem Speichern Backup & PNG anbieten“** (Schalter `#toggleAfterSaveOffer`, Dialog `#afterSaveModal`, `store.afterSaveOffer`). Nach dem Speichern nur Toast „Im Tagebuch gespeichert“.
-  - Datenkonsistenz: `afterSaveOffer` aus `SYNC_SETTINGS` und Backup-`settings` genommen; neu `RETIRED_SYNC_SETTING_KEYS` (`core/journal.js`): `planRemoteApply` übergeht Cloud-Stände älterer Apps still (nur Journal-Eintrag, kein „bitte aktualisieren“), `reconcileJournal` legt dafür nie Grabsteine an (keine Löschung in die Cloud → ältere Geräte behalten ihren Wert). Meta `afterSaveOffer` wird beim Start gelöscht (`main.js: removeLegacyData`), in `LOCAL_ONLY_META_KEYS` begründet. Ältere Backups mit `settings.afterSaveOffer` werden weiter eingelesen (Feld übergangen). Keine DB-Version-/Schema-Änderung nötig.
-- **Aus #139:** Cloud & Datenbank: `#backupCloud`/`#backupDb` starten zugeklappt, Kopf wie Funktionen (Titel/Untertitel/Pille/Pfeil rechts); Sprünge (Sync-Abzeichen, Geräte-Link) öffnen per `switchView('backup:cloud', { openSection: 'backupCloud' })`; `applySettingsPage(page, { openSection })`.
-- **Aus #138:** `CLAUDE.md` Abschnitt „Arbeitsweise“: bei Unklarheiten nachfragen (gebündelt, Auswahl mit Empfehlung); vor jeder Umsetzung (außer Tippfehler/eindeutiger Bugfix) grafische Konzept-Karte (PNG, bei Abläufen klickbarer HTML-Entwurf), bauen erst nach „ok“; nach UI-Änderungen Screenshot vorher/nachher. (Dieser PR entstand vor der Regel.)
-- **Aus #136/#135:** Hub-Zeile „Funktionen“ ohne Pille; Funktionen als Klapp-Karten. **Aus #134/#133/#132:** Cloud & Datenbank, Bereinigung, Hub + Unterseiten.
-- Verifiziert lokal: Lint, 524 Unit-Tests, 156 E2E nach Umbau auf Klapp-Karten; zuvor (nach Merge von main): Lint, 524 Unit-Tests, 156 E2E (desktop + pixel7), Perf-Test (`e2e-perf`, „save“ misst jetzt bis zum Toast), `npm run test:firebase` (14 + 11); Screenshot Pixel 7 der neuen Seite.
+- **Neu (dieser PR): Stil-Standard für Einstellungs-Unterseiten, Teil 1** (Nutzer-Vergleich Funktionen · Sicherung · Cloud & Datenbank, 13 Abweichungen; umgesetzt: Punkte 1, 2, 7, 8, 11 nach Konzept-Karte, Variante A).
+  - 1: kein Einleitungstext oben auf der Seite (Sicherung-Intro „Sichere dein Tagebuch …“ entfernt).
+  - 2: Abstand zwischen Karten 10 px (`#settingsPages` `space-y-2.5`; betrifft sichtbar nur Cloud & Datenbank, Seitenanfang unverändert durch Margin-Collapse).
+  - 7: Hauptknopf wie „Jetzt abgleichen“: gold, klein, Symbol + Text, links in `flex flex-wrap gap-2`; **je Karte genau ein goldener Hauptknopf** → `#btnExportShared`, `#inputImportJson`-Label, `#btnCloudCompare` jetzt gold. Neue Symbole: CSV-Dateien wählen, MantisX-Importieren, Auftrag kopieren, Cloud-Einrichtung (Übernehmen, Anmelden, Prüfen, Festlegen, Entsperren, Passwort ändern).
+  - 8: Zweitknopf grau mit Rand (`bg-tactical-800 border-white/15`), gleiche Höhe, ohne Symbol: Abbrechen, Anzeigen, Übernehmen (KI, vorher gold umrandet), Regeln kopieren, Abmelden/Projekt entfernen (vorher volle Breite im Grid).
+  - 11: erst Erklärtext, dann Knopf (JSON-Backup, Importieren).
+  - Standard als Kommentar über `#settingsPages` in `src/views/backup.html`.
+  - `ui/cloudSync.js`: Text von `#btnCloudCompare` jetzt im `<span>` (Symbol bleibt bei „Prüfe …“).
+- **Aus #137:** Sicherung als Klapp-Karten (JSON-Backup inkl. Backup-Erinnerung, Stammdaten sichern, Importieren; ein Import für beide Dateiarten); „Nach dem Speichern Backup & PNG anbieten“ entfernt (`RETIRED_SYNC_SETTING_KEYS`).
+- **Aus #139/#136/#135/#134–#132:** Cloud & Datenbank zugeklappte Karten, Funktionen als Klapp-Karten, Hub + Unterseiten, Bereinigung.
+- **Aus #138:** `CLAUDE.md` „Arbeitsweise“ (Rückfragen gebündelt, PNG-Konzept-Karte, bauen nach „ok“, Screenshots vorher/nachher).
+- Verifiziert lokal: Lint, 524 Unit-Tests, 156 E2E (desktop + pixel7), `npm run test:firebase` (14 + 11); Screenshots vorher/nachher Pixel 7 (Sicherung, Funktionen, Cloud & Datenbank).
 
 ## Relevante Dateien
-- `src/views/backup.html` (`#backupDataBody` neu), `src/views/dialogs.html` (`#afterSaveModal` entfernt).
-- `src/js/ui/settingsNav.js` (`data.collapsed`), `src/js/ui/backup.js` (`exportJsonBackup` mit Teilen-Menü, Pillen `backupJson`/`backupShare`), `ui/events.js`, `ui/storage.js`, `ui/sessions.js`, `ui/backButton.js`, `store.js`, `main.js`.
-- `src/js/core/journal.js` (`SYNC_SETTINGS`, `RETIRED_SYNC_SETTING_KEYS`, `isRetiredSyncSetting`), `core/cloudSync.js` (`planRemoteApply`), `core/backup.js` (`BACKUP_SETTING_DEFAULTS/LABELS`).
-- Tests: `tests/{backup,journal,cloudSync,dataConsistency}.test.js` (neu: entfernte Einstellung still übergangen, kein Unterschied in `compareSyncState`), `e2e/{backup,share,ammo,mantisImport,shotPlot}.spec.js`, `e2e/helpers.js` (`saveSession` wartet auf Toast; neu `openCard(page, id)`, `openFeature` = Alias), `e2e-firebase/cloud.spec.js` (prüft: kein `setting:afterSaveOffer` in der Cloud), `e2e-perf/perf.spec.js` (Speichern endet am Toast statt am Dialog).
-- Doku: README, `docs/Speicherkonzept.md`, `docs/Firebase-Sync-Konzept.md` („Nicht abgeglichen“), `docs/Firebase-Einrichtung.md`, `docs/SQL-Sync-Konzept.md`.
+- `src/views/backup.html`: Einstellungs-Ansicht; Stil-Standard-Kommentar, Knopf-Klassen, Reihenfolge Text/Knopf.
+- `src/js/ui/cloudSync.js`: `btnCloudCompare`-Text über `span`.
+- `src/js/ui/settingsNav.js`: Seiten/Abschnitte (`SETTINGS_PAGES`, `applySettingsPage`) – unverändert.
+- Tests: `e2e/{backup,share,ammo,mantisImport,shotPlot}.spec.js`, `e2e-firebase/cloud.spec.js` (greifen über IDs zu, unverändert grün).
 
 ## Entscheidungen & verworfene Ansätze
-- Sicherung: Klapp-Karten statt flacher Seite (erster Entwurf in diesem PR verworfen: Darstellung wich von „Funktionen“ ab); Backup-Erinnerung in der Karte JSON-Backup statt eigener Karte. Vereinheitlichung von Bereinigung vom Nutzer auf später verschoben (Cloud & Datenbank kam mit #139).
-- Ein Import-Knopf für beide Dateiarten; Unterscheidung am Inhalt (`kind`), Zusammenführ-Regeln je Art unverändert (Backup: nichts überschreiben; Stammdaten: Datei maßgeblich).
-- Stammdaten-Export bleibt eigene Datei (zum Weitergeben ohne persönliche Daten) – nicht im Backup-Format.
-- Konzept-Entwürfe grafisch (PNG/klickbar); ASCII-Skizzen verworfen (#138).
-- Entfernte Sync-Einstellung nicht löschen (Grabstein) und nicht als „unbekannt“ melden – sonst falscher Update-Hinweis bzw. Zurücksetzen auf älteren Geräten.
-- Firebase-E2E-Schritt „Gerät B schaltet afterSaveOffer aus“ ersetzt; Einstellungs-Abgleich bleibt über MantisX (A→B) und Nachweis-Optionen abgedeckt.
-- Bisherige gelten: Datenkonsistenz-Regel + Konsistenz-Test nie abschwächen; IndexedDB nur über `core/db.js`; je Thema ein PR, Merge-Commit nur bei grüner CI; `dist/` nicht committen.
+- Hauptknopf-Standard = „Jetzt abgleichen“ (klein, gold, Symbol); breite Knöpfe in voller Breite verworfen. Gold = die Aktion der Karte, grau = Nebenaktion (Variante A; B „Farbe wie bisher“ verworfen).
+- Zweitknopf-Standard grau mit Rand; gold umrandeter Stil verworfen (bleibt nur in „Über die App“ → Sonderstellung).
+- Bereinigung (rote Knöpfe volle Breite) und Über die App bewusst ausgenommen (Nutzer: Sonderstellung).
+- Keine Datenstruktur-Änderung → Datenkonsistenz-Checkliste nicht betroffen.
+- Bisherige gelten: Klapp-Karten im Stil „Funktionen“; ein Import-Knopf für Backup + Stammdaten; entfernte Sync-Einstellung nicht als Grabstein löschen; Datenkonsistenz-Test nie abschwächen; IndexedDB nur über `core/db.js`; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- Neue Sicherungs-Seite nur per Screenshot (Pixel 7) geprüft; Teilen-Menü beim JSON-Backup am echten Handy ungeprüft (headless: Download-Fallback).
-- Funktionen-Seite (#135) und Cloud-Seite (#139) am echten Handy ungeprüft.
-- „Automatisch abgleichen“ weiterhin Häkchen (kein Schalter). Papierkorb-Zeile am Handy: Knöpfe rutschen bei langen Titeln um. Desktop: keine Liste/Detail-Ansicht.
-- Unverändert offen: Geräte-Link/QR auf echtem Handy; Cloud neu aufbauen nur im Emulator; Datensätze ≥ 700.000 Zeichen nur lokal; 320-px-Displays; Konsistenz-Test prüft nicht Export (PNG/Trainingsnachweis), MantisX-Import-Felder; CI-Pin `ubuntu-24.04`.
+- Stil-Standard Teil 2 (vom Nutzer auf später verschoben): 3 Verschachtelung (Cloud & DB 2 Ebenen), 4 Symbol-Kacheln nur in Cloud-Unterkarten, 5 Kartenfarbe 2. Ebene heller, 6 Pillen uneinheitlich (Datenbank ohne, Importieren nie), 9 „Automatisch abgleichen“ Häkchen statt Schalter / Backup-Erinnerung ohne ⓘ, 10 lange Erklärtexte statt ⓘ-Infoseite, 12 „Weiteres Gerät verbinden“ sieht aus wie Klapp-Karte, öffnet aber Dialog, 13 Hub-Zeile Funktionen nie mit Pille.
+- Cloud-Einrichtungsschritte mit neuen Symbolen nur über Firebase-E2E geprüft, nicht per Screenshot (lokale Datei hat keine Cloud).
+- Sicherung/Funktionen/Cloud am echten Handy ungeprüft (Teilen-Menü beim JSON-Backup).
+- Unverändert offen: Papierkorb-Zeile am Handy (lange Titel); keine Desktop-Liste/Detail-Ansicht; Geräte-Link/QR auf echtem Handy; Cloud neu aufbauen nur im Emulator; Datensätze ≥ 700.000 Zeichen nur lokal; 320-px-Displays; Konsistenz-Test prüft nicht Export (PNG/Trainingsnachweis), MantisX-Import-Felder; CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Neue Aufgaben mit Rückfragen + PNG-Konzept-Karte beginnen (Regel in `CLAUDE.md`).
-- Optional: Bereinigung auf denselben Kartenstil bringen; Symbole in den Cloud-Unterkarten (weichen von Funktionen ab) – jeweils erst nach Konzept-Karte/Nutzerentscheid.
-- Nutzer: App aktualisieren, Einstellungen → Sicherung am Handy prüfen (JSON-Backup → Teilen-Menü, Stammdaten sichern, ein Import für beide Dateien), Rückmeldung zu Texten.
-- Danach optional: „Über die App“ auf Kartenstil; „Automatisch abgleichen“ als Schalter; Desktop-Ansicht.
+- Nutzer: App aktualisieren, Einstellungen-Unterseiten am Handy ansehen, Rückmeldung.
+- Stil-Standard Teil 2: Punkte 3–6, 9, 10, 12, 13 mit Nutzer entscheiden (Vergleichsbild-Tabelle als Grundlage), dann Konzept-Karte → „ok“ → PR.
