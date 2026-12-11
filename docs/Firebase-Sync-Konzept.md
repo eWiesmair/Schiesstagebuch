@@ -220,7 +220,8 @@ Beim Start (`initCloud`) wird im Hintergrund verbunden (blockiert den App-Start 
 4. **Einspielen** (`dbApplyRemoteChanges` → `planRemoteApply`): in **einer** IndexedDB-Transaktion, Plan wird
    erst darin mit dem dann aktuellen Stand berechnet. Regeln: Abschnitt 9. Danach Store/Ansichten neu laden.
 5. **Hochladen** (`uploadAll`): je Datensatz verschlüsseln und mit `putRecord` schreiben, 8 parallel.
-   `enc` ≥ 700.000 Zeichen → nicht hochgeladen („fehlgeschlagen“). Fehler `unavailable`, `deadline-exceeded`,
+   `enc` ≥ 700.000 Zeichen → nicht hochgeladen, eigener Zähler `tooLarge` („zu groß für die Cloud – nur lokal“, Warnung; bleibt ausstehend, löst keinen
+   Voll-Abgleich nach dem Speichern aus; Sicherung per JSON-Backup). Fehler `unavailable`, `deadline-exceeded`,
    `resource-exhausted`, `unauthenticated` brechen die Runde ab; andere (z. B. `permission-denied`, weil die Cloud
    inzwischen neuer ist) zählen als fehlgeschlagen. Erfolgreiche + „nur markieren“ → `dbMarkSynced` (auch bei Abbruch).
 6. **Abschluss:** Meta `cloudSync` schreiben, inkl. neuem Lesezeiger (`nextReadCursor`: späteste gelesene
@@ -331,7 +332,7 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
 - **Datenschutz:** Daten liegen verschlüsselt im eigenen Google-Konto des Nutzers. Der App-Herausgeber betreibt
   nichts und hat keinen Zugriff.
 - **Grenzen:** nur GitHub-Seite/installierte App; einmalige Einrichtung in der Firebase-Konsole; Sync-Passwort nicht
-  wiederherstellbar; kein Live-Abgleich; Datensätze ≥ 700.000 Zeichen (verschlüsselt) werden nicht hochgeladen.
+  wiederherstellbar; kein Live-Abgleich; Datensätze ≥ 700.000 Zeichen (verschlüsselt) werden nicht hochgeladen (Warnung „zu groß für die Cloud“, Eintrag bleibt lokal und im JSON-Backup).
 - **Größe:** firebase 13.x (`app` + `auth` + `firestore/lite`) wird beim Bauen minifiziert eingebettet
   (`scripts/build.mjs`, `MINIFIED_MODULES`); `Schiesstagebuch.html` ≈ 1,2 MB (Stand 2026-12-10).
 

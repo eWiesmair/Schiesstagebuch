@@ -333,7 +333,7 @@ export function countSkipped(skipped) {
 
 // Ergebnis eines Abgleichs als kurzer Text
 export function describeSyncResult({
-  uploaded = 0, downloaded = 0, trashed = 0, skippedName = 0, skippedKind = 0, failed = 0, newerApp = 0
+  uploaded = 0, downloaded = 0, trashed = 0, skippedName = 0, skippedKind = 0, failed = 0, newerApp = 0, tooLarge = 0
 } = {}) {
   const parts = [];
   if (uploaded) parts.push(`${uploaded} hochgeladen`);
@@ -342,6 +342,8 @@ export function describeSyncResult({
   if (skippedName) parts.push(`${skippedName} nicht übernommen (gleicher Name, andere ID – bitte einen umbenennen)`);
   if (skippedKind) parts.push(`${skippedKind} nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)`);
   if (newerApp) parts.push(`${newerApp} aus neuerer App-Version – bitte App aktualisieren`);
+  // Zu groß (verschlüsselt ≥ MAX_ENC_LENGTH): ein erneuter Abgleich hilft nicht – der Eintrag bleibt nur lokal
+  if (tooLarge) parts.push(`${tooLarge} ${tooLarge === 1 ? 'Datensatz ist' : 'Datensätze sind'} zu groß für die Cloud – nur lokal, bitte per JSON-Backup sichern (Einträge mit weniger Durchgängen/Daten aufteilen)`);
   if (failed) parts.push(`${failed} fehlgeschlagen – bitte erneut abgleichen`);
   return parts.join(' · ') || 'Alles aktuell';
 }
