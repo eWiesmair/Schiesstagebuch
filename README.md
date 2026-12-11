@@ -100,7 +100,8 @@ verlässt sie die App.
   - **Trefferbild** (Training und Bewerb mit Ablauf; Ringwertung mit einer Scheibe mit Maßen aus den Stammdaten, z. B.
     Präzision/Duell „1–10 + X“ oder „1–11“, Luftpistole „1–11 + Mitte“ oder „1–12“): Treffer auf einer maßstabsgetreuen Scheibe
     antippen bzw. verschieben – die App rechnet den Ring aus Lage und **Kaliber** (Linienberührung zählt); Grenzfälle
-    (< 1/10 Ringbreite, höchstens 2 mm an der Linie) gelb, Wert per Antippen wählen. Zeigt mittleren Treffpunkt und Streuung, auch in der Ansicht des Eintrags
+    (< 1/10 Ringbreite, höchstens 2 mm an der Linie) gelb, Wert per Antippen wählen. Zeigt mittleren Treffpunkt und Streuung, auch in der Ansicht des Eintrags.
+    Öffnen über den goldenen Knopf **Trefferbild** in der Wertungs-Zeile des Treffer-Tabs (neben „Treffer leeren“)
   - **Scheibenfoto mit KI auswerten (Claude oder Gemini)**: Foto je Serie in ein Claude-Projekt bzw. einen Gemini-Skill
     schicken, die Antwort enthält einen Link „Im Schießtagebuch übernehmen“ (`…/Schiesstagebuch.html#treffer?…`) – er
     öffnet das Trefferbild mit den Treffern zum Prüfen; Rückfallweg: Antwort/Link unter **Einstellungen → Funktionen →

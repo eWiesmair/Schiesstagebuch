@@ -30,7 +30,6 @@ test('Treffer-Link öffnet das Trefferbild, Grenzfall wählen, zweite Serie, Ein
   await page.click('#btnPlotApply');
   await expect(page.locator('#shotPlotModal')).toBeHidden();
   expect((await rowTiles(page, 0)).map(t => t.trim()).sort()).toEqual(['8', '9', '9', '9', 'X']);
-  await expect(page.locator('#shotPlotHint')).toContainText('5 Treffer auf der Scheibe');
 
   // Zweite Serie ohne Seriennummer → nächste freie Runde
   await page.evaluate((h) => { location.hash = h; }, LINK_SERIES_2);
@@ -139,12 +138,22 @@ test('Trefferbild von Hand: antippen, auswählen, löschen; Tastenfeld leert die
   await page.click('#btnPlotDelete');
   expect((await slotTexts(page)).map(t => t.trim())).toEqual(['X', '–', '–', '–', '–']);
   await page.click('#btnPlotApply');
-  await expect(page.locator('#shotPlotHint')).toContainText('1 Treffer auf der Scheibe');
+  await expect(page.locator('#shotPlotModal')).toBeHidden();
+  // Knopf „Trefferbild“ sitzt in der Wertungs-Zeile (ohne Kurzinfo); erneut öffnen zeigt den gesetzten Treffer
+  await expect(page.locator('#btnOpenShotPlot')).toHaveText('Trefferbild');
+  await expect(page.locator('#btnClearAll').locator('..').locator('#btnOpenShotPlot')).toHaveCount(1);
+  // entfallen: Munition/Stand-Kasten, Waffen-Zeile „Ändern“
+  await expect(page.locator('#canvasMetaSummary, #btnQuickJumpSetup')).toHaveCount(0);
+  await page.click('#btnOpenShotPlot');
+  expect((await slotTexts(page)).map(t => t.trim())).toEqual(['X', '–', '–', '–', '–']);
+  await page.click('#btnPlotCancel');
+  await expect(page.locator('#shotPlotModal')).toBeHidden();
 
   // Feld im Raster leeren → Lage weg
   await page.click('#uiRoundRow_0 .grid > button >> nth=0');
   await page.click('#btnKeyClearSlot');
-  await expect(page.locator('#shotPlotHint')).toContainText('Treffer auf der Scheibe setzen');
+  await page.click('#btnOpenShotPlot');
+  expect((await slotTexts(page)).map(t => t.trim())).toEqual(['–', '–', '–', '–', '–']);
 });
 
 test('Einstellungen → Funktionen: Auftrag für Claude/Gemini, eingefügter Link öffnet das Trefferbild', async ({ page }) => {
