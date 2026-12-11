@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AUTO_SYNC_RESUME_MS, buildLocalRecordIndex, CLOUD_FULL_READ_MS, CLOUD_READ_OVERLAP_MS, compareSyncState, decideAutoSync,
-  describeSyncPlan, describeSyncResult, nextReadCursor, planCloudRead,
+  countSkipped, describeSyncPlan, describeSyncResult, nextReadCursor, planCloudRead,
   planPendingUpload, planRemoteApply, sanitizeRemoteRecord, summarizeLocalJournal, SYNC_SCHEMA_VERSION
 } from '../src/js/core/cloudSync.js';
 import { collectSyncRecords, createJournal, hashRecord, listPendingChanges, markSynced, reconcileJournal } from '../src/js/core/journal.js';
@@ -281,6 +281,29 @@ describe('Hilfen', () => {
     expect(describeSyncResult({})).toBe('Alles aktuell');
     expect(describeSyncResult({ uploaded: 2, downloaded: 1, trashed: 1 })).toBe('2 hochgeladen · 1 heruntergeladen · 1 in den Papierkorb');
     expect(describeSyncResult({ failed: 1 })).toBe('1 fehlgeschlagen – bitte erneut abgleichen');
+    expect(describeSyncResult({ skippedName: 1 })).toBe('1 nicht übernommen (gleicher Name, andere ID – bitte einen umbenennen)');
+    expect(describeSyncResult({ skippedKind: 2 })).toBe('2 nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)');
+    expect(describeSyncResult({ downloaded: 1, skippedName: 1, skippedKind: 1 }))
+      .toBe('1 heruntergeladen · 1 nicht übernommen (gleicher Name, andere ID – bitte einen umbenennen) · 1 nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)');
+  });
+
+  it('countSkipped: nicht übernommene Stände je Grund', () => {
+    expect(countSkipped(undefined)).toEqual({ name: 0, kind: 0 });
+    expect(countSkipped([{ reason: 'name' }, { reason: 'kind' }, { reason: 'kind' }])).toEqual({ name: 1, kind: 2 });
+  });
+
+  it('planRemoteApply → Hinweis: unbekannte Datenart und Einstellung nennen „App aktualisieren“, nicht „umbenennen“', () => {
+    const state = { sessions: [], meta: { customWeapons: [{ id: 'w1', name: 'CZ' }] }, journal: undefined, trash: [] };
+    const plan = planRemoteApply(state, [
+      { kind: 'zukunft', id: 'x', updatedAt: T1, record: { a: 1 } },
+      { kind: 'setting', id: 'neueEinstellung', updatedAt: T1, record: { value: true } },
+      { kind: 'weapon', id: 'w2', updatedAt: T1, record: { id: 'w2', name: 'cz' } }
+    ], T2);
+    const counts = countSkipped(plan.skipped);
+    expect(counts).toEqual({ name: 1, kind: 2 });
+    const text = describeSyncResult({ skippedName: counts.name, skippedKind: counts.kind });
+    expect(text).toContain('1 nicht übernommen (gleicher Name');
+    expect(text).toContain('2 nicht übernommen (in dieser App-Version unbekannt');
   });
 });
 

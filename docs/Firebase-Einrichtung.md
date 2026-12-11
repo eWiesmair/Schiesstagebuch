@@ -136,6 +136,7 @@ Später einfacher *(geplant)*: am ersten Gerät **Weiteres Gerät verbinden** �
 | „Tageskontingent des Firebase-Projekts erreicht.“ | morgen geht es weiter; lokal wird normal gespeichert |
 | „Erster Abgleich dieses Geräts (…): bitte „Jetzt abgleichen“ antippen und bestätigen.“ | einmal bestätigen (Schritt 8.4) |
 | „N nicht übernommen (gleicher Name, andere ID – bitte einen umbenennen)“ | gleichnamige Stammdaten wurden auf zwei Geräten getrennt angelegt: auf einem Gerät umbenennen (oder löschen), dann erneut abgleichen |
+| „N nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)“ | ein Gerät mit neuerer App hat eine neue Datenart oder Einstellung hochgeladen: Seite neu laden („Nach Update suchen“); der nächste Abgleich übernimmt sie |
 | „N aus neuerer App-Version – bitte App aktualisieren“ | dieses Gerät hat eine ältere App: Seite neu laden („Nach Update suchen“) |
 | „N fehlgeschlagen – bitte erneut abgleichen“ | erneut abgleichen; bleibt es, war ein Datensatz evtl. zu groß (sehr lange Texte) |
 | „Unerwarteter Fehler (…)“ | erneut versuchen; sonst „Über die App → Infos kopieren“ und melden |

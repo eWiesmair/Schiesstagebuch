@@ -8,7 +8,7 @@ import { MAX_ENC_LENGTH } from '../core/cloudRules.js';
 import { describeCloudError, isKnownCloudError } from '../core/cloudSetup.js';
 import {
   AUTO_SYNC_DEBOUNCE_MS, AUTO_SYNC_META_KEY, buildLocalRecordIndex, CLOUD_SYNC_META_KEY, compareSyncState, decideAutoSync,
-  describeSyncPlan, describeSyncResult, nextReadCursor, planCloudRead, planPendingUpload, summarizeLocalJournal,
+  countSkipped, describeSyncPlan, describeSyncResult, nextReadCursor, planCloudRead, planPendingUpload, summarizeLocalJournal,
   SYNC_KIND_LABELS, SYNC_KINDS, SYNC_SCHEMA_VERSION
 } from '../core/cloudSync.js';
 import { CryptoError, decryptJson, encryptJson } from '../core/crypto.js';
@@ -271,7 +271,8 @@ async function downloadAll(cmp, key) {
   // Nichts lesbar → falscher Schlüssel (z. B. Sync-Passwort auf einem anderen Gerät neu festgelegt)
   if (failed && !items.some(i => i.record)) throw new CryptoError('decrypt-failed', 'Cloud-Daten nicht entschlüsselbar');
   const plan = items.length ? await dbApplyRemoteChanges(items) : { applied: 0, trashed: 0, skipped: [] };
-  return { applied: plan.applied, trashed: plan.trashed, skipped: plan.skipped.length, failed };
+  const skipped = countSkipped(plan.skipped);
+  return { applied: plan.applied, trashed: plan.trashed, skipped: plan.skipped.length, skippedName: skipped.name, skippedKind: skipped.kind, failed };
 }
 
 // Lokale Änderungen verschlüsseln und hochladen; erfolgreiche im Journal als abgeglichen markieren
@@ -350,7 +351,8 @@ async function executeSync(ctx, prepared = null, { quiet = false } = {}) {
 
   const failed = down.failed + up.failed;
   sync.result = describeSyncResult({
-    uploaded: up.uploaded, downloaded: down.applied, trashed: down.trashed, skipped: down.skipped, failed, newerApp: cmp.newerApp
+    uploaded: up.uploaded, downloaded: down.applied, trashed: down.trashed,
+    skippedName: down.skippedName, skippedKind: down.skippedKind, failed, newerApp: cmp.newerApp
   });
   sync.resultTone = failed || down.skipped || cmp.newerApp ? 'warn' : 'ok';
   if (!quiet || down.applied) showToast(`Abgleich: ${sync.result}`);

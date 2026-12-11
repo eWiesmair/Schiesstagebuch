@@ -323,13 +323,24 @@ export function planRemoteApply(state, items, nowIso = new Date().toISOString())
   };
 }
 
+// Nicht übernommene Cloud-Stände je Grund (planRemoteApply → skipped): name = gleicher Name, andere ID;
+// kind = Datenart oder Wert in dieser App-Version unbekannt (z. B. von einem Gerät mit neuerer App)
+export function countSkipped(skipped) {
+  const out = { name: 0, kind: 0 };
+  (Array.isArray(skipped) ? skipped : []).forEach(s => { out[s && s.reason === 'name' ? 'name' : 'kind'] += 1; });
+  return out;
+}
+
 // Ergebnis eines Abgleichs als kurzer Text
-export function describeSyncResult({ uploaded = 0, downloaded = 0, trashed = 0, skipped = 0, failed = 0, newerApp = 0 } = {}) {
+export function describeSyncResult({
+  uploaded = 0, downloaded = 0, trashed = 0, skippedName = 0, skippedKind = 0, failed = 0, newerApp = 0
+} = {}) {
   const parts = [];
   if (uploaded) parts.push(`${uploaded} hochgeladen`);
   if (downloaded) parts.push(`${downloaded} heruntergeladen`);
   if (trashed) parts.push(`${trashed} in den Papierkorb`);
-  if (skipped) parts.push(`${skipped} nicht übernommen (gleicher Name, andere ID – bitte einen umbenennen)`);
+  if (skippedName) parts.push(`${skippedName} nicht übernommen (gleicher Name, andere ID – bitte einen umbenennen)`);
+  if (skippedKind) parts.push(`${skippedKind} nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)`);
   if (newerApp) parts.push(`${newerApp} aus neuerer App-Version – bitte App aktualisieren`);
   if (failed) parts.push(`${failed} fehlgeschlagen – bitte erneut abgleichen`);
   return parts.join(' · ') || 'Alles aktuell';
