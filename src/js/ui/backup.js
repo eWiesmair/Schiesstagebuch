@@ -54,7 +54,7 @@ export function renderBackupView() {
   byId('toggleAfterSaveOffer').checked = store.afterSaveOffer;
   byId('toggleBackupReminder').checked = store.backupReminderEnabled;
   byId('toggleMantis').checked = store.mantisEnabled;
-  setSectionSummary('backupFeatures', store.mantisEnabled ? 'MantisX' : '');
+  setSectionSummary('featureKi', 'Verfügbar', 'ok'); // KI-Scheibenfoto: ohne Schalter, immer nutzbar
   renderMantisImport();
   renderStorageStatus();
   renderAboutCard();

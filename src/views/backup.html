@@ -70,57 +70,83 @@
               <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
             </button>
           </h2>
-          <div id="backupFeaturesBody" class="master-body hidden space-y-3.5">
-            <div class="flex items-center gap-2 p-3 rounded-xl bg-tactical-950 border border-white/10">
-              <label class="flex-1 min-w-0 flex items-center justify-between gap-3 cursor-pointer select-none">
-                <span class="min-w-0">
-                  <span class="block text-sm font-semibold text-slate-100">MantisX (Sensor-Daten)</span>
-                  <span class="block text-[11px] text-slate-400">Zeigt bei Training und DryFire das Häkchen „MantisX-Daten“.</span>
-                </span>
-                <span class="relative shrink-0">
-                  <input id="toggleMantis" type="checkbox" class="sr-only peer" />
-                  <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></span>
-                  <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
-                </span>
-              </label>
-              <button type="button" data-settings-page="info-mantis" aria-label="Info zu MantisX" title="Info zu MantisX" class="shrink-0 w-8 h-8 rounded-full border border-white/15 hover:bg-white/10 flex items-center justify-center transition active:scale-95"><svg class="w-5 h-5 shrink-0 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
-            </div>
-            <!-- MantisX-Export (CSV) importieren: nur bei freigeschaltetem MantisX -->
-            <div id="mantisImportCard" class="hidden p-3 rounded-xl bg-tactical-950 border border-white/10 space-y-2">
-              <div class="flex items-center justify-between gap-2"><div class="text-sm font-semibold text-slate-100">MantisX-Export importieren (CSV)</div><button type="button" data-settings-page="info-mantis" aria-label="Info zum MantisX-Import" title="Info zum MantisX-Import" class="shrink-0 w-8 h-8 rounded-full border border-white/15 hover:bg-white/10 flex items-center justify-center transition active:scale-95"><svg class="w-5 h-5 shrink-0 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button></div>
-              <div class="text-[11px] text-slate-400">Beide CSV-Dateien des MantisX-Exports wählen (<b>…-sessions.csv</b> und <b>…-shots.csv</b>). Einzelheiten unter ⓘ „MantisX“.</div>
-              <label class="inline-flex px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-xs font-bold cursor-pointer transition">
-                CSV-Dateien wählen
-                <input id="inputMantisCsv" type="file" accept=".csv,text/csv,text/comma-separated-values" multiple class="hidden" />
-              </label>
-              <div id="mantisImportPreview" class="hidden pt-2 border-t border-white/10 space-y-2">
-                <div id="mantisImportFiles" class="text-[11px] text-slate-300 space-y-0.5"></div>
-                <div id="mantisImportWeapons" class="space-y-1.5"></div>
-                <p id="mantisImportHint" class="text-[11px] text-slate-400"></p>
-                <ul id="mantisImportDays" class="max-h-64 overflow-y-auto text-[11px] space-y-1"></ul>
-                <div class="flex flex-wrap gap-2">
-                  <button id="btnMantisImport" type="button" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-slate-950 text-xs font-bold transition">Importieren</button>
-                  <button id="btnMantisImportCancel" type="button" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs font-semibold text-slate-200 transition">Abbrechen</button>
+          <!-- Jede Funktion als eigener Klapp-Unterpunkt (Standard: zugeklappt, Status als Pille im Kopf); je Funktion genau ein ⓘ -->
+          <div id="backupFeaturesBody" class="master-body hidden space-y-2.5">
+            <!-- MantisX: Schalter + CSV-Import (Import nur bei freigeschaltetem MantisX) -->
+            <section id="featureMantis" class="rounded-xl bg-tactical-950 border border-white/10">
+              <h3>
+                <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="featureMantisBody">
+                  <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">MantisX</span><span class="block text-[11px] text-slate-400 leading-snug">Sensor-Daten &amp; CSV-Import</span></span>
+                  <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                  <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                </button>
+              </h3>
+              <div id="featureMantisBody" class="master-body hidden px-3 pb-3 space-y-3">
+                <div class="flex items-center gap-2 p-3 rounded-xl bg-tactical-900 border border-white/10">
+                  <label class="flex-1 min-w-0 flex items-center justify-between gap-3 cursor-pointer select-none">
+                    <span class="min-w-0">
+                      <span class="block text-sm font-semibold text-slate-100">MantisX verwenden</span>
+                      <span class="block text-[11px] text-slate-400">Zeigt bei Training und DryFire das Häkchen „MantisX-Daten“.</span>
+                    </span>
+                    <span class="relative shrink-0">
+                      <input id="toggleMantis" type="checkbox" class="sr-only peer" />
+                      <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></span>
+                      <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
+                    </span>
+                  </label>
+                  <button type="button" data-settings-page="info-mantis" aria-label="Info zu MantisX" title="Info zu MantisX" class="shrink-0 w-8 h-8 rounded-full border border-white/15 hover:bg-white/10 flex items-center justify-center transition active:scale-95"><svg class="w-5 h-5 shrink-0 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
+                </div>
+                <p id="mantisImportLocked" class="text-[11px] text-slate-500">CSV-Import des MantisX-Exports ist nach dem Einschalten verfügbar.</p>
+                <div id="mantisImportCard" class="hidden space-y-2">
+                  <div class="text-sm font-semibold text-slate-100">Export importieren (CSV)</div>
+                  <div class="text-[11px] text-slate-400">Beide CSV-Dateien des MantisX-Exports wählen (<b>…-sessions.csv</b> und <b>…-shots.csv</b>).</div>
+                  <label class="inline-flex px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-xs font-bold cursor-pointer transition">
+                    CSV-Dateien wählen
+                    <input id="inputMantisCsv" type="file" accept=".csv,text/csv,text/comma-separated-values" multiple class="hidden" />
+                  </label>
+                  <div id="mantisImportPreview" class="hidden pt-2 border-t border-white/10 space-y-2">
+                    <div id="mantisImportFiles" class="text-[11px] text-slate-300 space-y-0.5"></div>
+                    <div id="mantisImportWeapons" class="space-y-1.5"></div>
+                    <p id="mantisImportHint" class="text-[11px] text-slate-400"></p>
+                    <ul id="mantisImportDays" class="max-h-64 overflow-y-auto text-[11px] space-y-1"></ul>
+                    <div class="flex flex-wrap gap-2">
+                      <button id="btnMantisImport" type="button" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-slate-950 text-xs font-bold transition">Importieren</button>
+                      <button id="btnMantisImportCancel" type="button" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs font-semibold text-slate-200 transition">Abbrechen</button>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-            <!-- Fotoauswertung über ein Claude-Projekt: Antwort enthält einen Treffer-Link (#treffer?…) -->
-            <div id="photoEvalCard" class="p-3 rounded-xl bg-tactical-950 border border-white/10 space-y-2">
-              <div class="flex items-center justify-between gap-2"><div class="text-sm font-semibold text-slate-100">Scheibenfoto mit KI auswerten (Claude oder Gemini)</div><button type="button" data-settings-page="info-ki" aria-label="Info zur KI-Auswertung" title="Info zur KI-Auswertung" class="shrink-0 w-8 h-8 rounded-full border border-white/15 hover:bg-white/10 flex items-center justify-center transition active:scale-95"><svg class="w-5 h-5 shrink-0 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button></div>
-              <div class="text-[11px] text-slate-400">Foto jeder Serie an Claude oder Gemini schicken, Antwort-Link antippen. Ablauf unter ⓘ.</div>
-              <div class="flex flex-wrap gap-2">
-                <button id="btnCopyPhotoInstructions" type="button" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-xs font-bold transition">Auftrag kopieren</button>
-                <button id="btnShowPhotoInstructions" type="button" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs font-semibold text-slate-200 transition">Anzeigen</button>
-              </div>
-              <textarea id="photoInstructionsText" readonly rows="10" class="hidden w-full px-2.5 py-2 rounded-lg bg-tactical-900 border border-white/10 text-[11px] text-slate-300 font-mono"></textarea>
-              <div class="pt-2 border-t border-white/10 space-y-1.5">
-                <label for="inputShotLink" class="block text-[11px] text-slate-400">Link lässt sich nicht antippen? Antwort oder Link hier einfügen:</label>
-                <div class="flex gap-2">
-                  <input id="inputShotLink" type="text" inputmode="url" autocomplete="off" placeholder="…#treffer?v=1&amp;t=…" class="min-w-0 flex-1 px-2.5 py-2 rounded-lg bg-tactical-900 border border-white/10 text-xs text-slate-200 placeholder:text-slate-600">
-                  <button id="btnOpenShotLink" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-gold-300 text-xs font-bold transition">Übernehmen</button>
+            </section>
+            <!-- Fotoauswertung über ein Claude-Projekt / Gemini-Skill: Antwort enthält einen Treffer-Link (#treffer?…); immer verfügbar (kein Schalter) -->
+            <section id="featureKi" class="rounded-xl bg-tactical-950 border border-white/10">
+              <h3>
+                <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="featureKiBody">
+                  <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">KI-Scheibenfoto</span><span class="block text-[11px] text-slate-400 leading-snug">Auswertung mit Claude oder Gemini</span></span>
+                  <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                  <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                </button>
+              </h3>
+              <div id="featureKiBody" class="master-body hidden px-3 pb-3">
+                <div id="photoEvalCard" class="space-y-2">
+                  <div class="flex items-center gap-2 p-3 rounded-xl bg-tactical-900 border border-white/10">
+                    <span class="flex-1 min-w-0 text-[11px] text-slate-400">Foto jeder Serie an Claude oder Gemini schicken, Antwort-Link antippen.</span>
+                    <button type="button" data-settings-page="info-ki" aria-label="Info zur KI-Auswertung" title="Info zur KI-Auswertung" class="shrink-0 w-8 h-8 rounded-full border border-white/15 hover:bg-white/10 flex items-center justify-center transition active:scale-95"><svg class="w-5 h-5 shrink-0 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button id="btnCopyPhotoInstructions" type="button" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-xs font-bold transition">Auftrag kopieren</button>
+                    <button id="btnShowPhotoInstructions" type="button" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs font-semibold text-slate-200 transition">Anzeigen</button>
+                  </div>
+                  <textarea id="photoInstructionsText" readonly rows="10" class="hidden w-full px-2.5 py-2 rounded-lg bg-tactical-900 border border-white/10 text-[11px] text-slate-300 font-mono"></textarea>
+                  <div class="pt-2 border-t border-white/10 space-y-1.5">
+                    <label for="inputShotLink" class="block text-[11px] text-slate-400">Link lässt sich nicht antippen? Antwort oder Link hier einfügen:</label>
+                    <div class="flex gap-2">
+                      <input id="inputShotLink" type="text" inputmode="url" autocomplete="off" placeholder="…#treffer?v=1&amp;t=…" class="min-w-0 flex-1 px-2.5 py-2 rounded-lg bg-tactical-900 border border-white/10 text-xs text-slate-200 placeholder:text-slate-600">
+                      <button id="btnOpenShotLink" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-gold-300 text-xs font-bold transition">Übernehmen</button>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
+            </section>
           </div>
         </section>
 
@@ -596,6 +622,6 @@
                 Danach das Foto jeder Serie (vor dem Abkleben) dorthin schicken, z.&nbsp;B. mit „Serie 2, 9 mm“ –
                 die Antwort endet mit dem Link „Im Schießtagebuch übernehmen“. Antippen öffnet das Trefferbild zum Prüfen.
                 Funktioniert mit Präzisions-, Duell- und Luftpistolenscheibe (1–11 + Mitte); die KI erkennt die Scheibe am Foto. Wertung („1–10 + X“/„1–11“ bzw. „1–11 + Mitte“/„1–12“) kommt aus der Aktivität (Setup) oder aus der Nachricht, z. B. „Serie 2, bis 11“.</p>
-        <p class="text-[11px] text-slate-400">Auftrag kopieren, Anzeigen und das Einfügefeld für den Link stehen unter Einstellungen → Funktionen.</p>
+        <p class="text-[11px] text-slate-400">Auftrag kopieren, Anzeigen und das Einfügefeld für den Link stehen unter Einstellungen → Funktionen → KI-Scheibenfoto.</p>
       </section>
     </main>

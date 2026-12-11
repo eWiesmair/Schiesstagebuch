@@ -1,4 +1,4 @@
-import { captureHits, enableMantis, expect, goHome, saveSession, openSettingsPage, test, visible } from './helpers.js';
+import { captureHits, enableMantis, expect, goHome, openFeature, saveSession, openSettingsPage, test, visible } from './helpers.js';
 
 // Neue Aktivität mit gewählter Art (Setup ist nach „Erfassen“ offen)
 async function startWithType(page, type) {
@@ -393,6 +393,7 @@ test('Setup: Art-Auswahl in 3 Spalten, feste Kartenfolge, MantisX nur nach Freis
   // Wieder ausschalten: der offene Eintrag mit MantisX-Daten zeigt die Karte weiterhin
   await goHome(page);
   await openSettingsPage(page, 'features');
+  await openFeature(page, 'featureMantis');
   await page.locator('#toggleMantis').uncheck({ force: true });
   await goHome(page);
   await page.click('#homeTileEditor');

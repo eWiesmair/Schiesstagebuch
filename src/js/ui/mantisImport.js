@@ -10,6 +10,7 @@ import {
 import { SESSION_TYPES } from '../core/constants.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
+import { setSectionSummary } from './collapsible.js';
 import { byId } from './dom.js';
 import { refreshSessionsFromDb } from './sessions.js';
 
@@ -92,6 +93,10 @@ function describeDay(day) {
 export function renderMantisImport() {
   const card = byId('mantisImportCard');
   card.classList.toggle('hidden', !store.mantisEnabled);
+  byId('mantisImportLocked').classList.toggle('hidden', store.mantisEnabled);
+  // Status im Kopf der (zugeklappten) Funktion sowie in der Einstellungen-Übersicht
+  setSectionSummary('featureMantis', store.mantisEnabled ? 'Aktiviert' : 'Aus', store.mantisEnabled ? 'ok' : '');
+  setSectionSummary('backupFeatures', store.mantisEnabled ? 'MantisX' : '');
   const preview = byId('mantisImportPreview');
   const loaded = Boolean(pending.sessions || pending.shots);
   preview.classList.toggle('hidden', !loaded);

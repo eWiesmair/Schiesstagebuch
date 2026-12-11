@@ -87,6 +87,7 @@ test('Einstellungen: Übersicht mit Kurzinfo, Unterseiten mit Zurück', async ({
 test('Einstellungen: ⓘ öffnet Info-Unterseite, Zurück führt zu Funktionen; Zurück-Taste des Browsers', async ({ page }) => {
   await openBackup(page);
   await openSection(page, 'backupFeatures');
+  await openSection(page, 'featureKi');
   await expect(page.locator('#photoInstructionsText')).toBeHidden();
   await page.click('#photoEvalCard [data-settings-page="info-ki"]');
   await expect(page.locator('#settingsPageTitle')).toHaveText('Scheibenfoto mit KI auswerten');
@@ -95,11 +96,40 @@ test('Einstellungen: ⓘ öffnet Info-Unterseite, Zurück führt zu Funktionen; 
   await page.click('#btnSettingsBack');
   await visible(page, 'backupFeaturesBody');
   await expect(page.locator('#settingsPageTitle')).toHaveText('Funktionen');
+  // Zurück vom ⓘ: die zuvor aufgeklappte Funktion bleibt offen
+  await visible(page, 'featureKiBody');
+  await expect(page.locator('#featureMantisBody')).toBeHidden();
   // Browser-/Android-Zurück: Funktionen → Übersicht → Startseite
   await page.goBack();
   await visible(page, 'settingsHub');
   await page.goBack();
   await visible(page, 'viewHome');
+});
+
+test('Einstellungen → Funktionen: jede Funktion zugeklappt mit Status, nur ein ⓘ je Funktion', async ({ page }) => {
+  await openBackup(page);
+  await openSection(page, 'backupFeatures');
+  await expect(page.locator('#featureMantisBody')).toBeHidden();
+  await expect(page.locator('#featureKiBody')).toBeHidden();
+  await expect(page.locator('#featureMantis .master-summary')).toHaveText('Aus');
+  await expect(page.locator('#featureKi .master-summary')).toHaveText('Verfügbar');
+  await expect(page.locator('#featureMantis [data-settings-page]')).toHaveCount(1);
+  await expect(page.locator('#featureKi [data-settings-page]')).toHaveCount(1);
+
+  await openSection(page, 'featureMantis');
+  await visible(page, 'mantisImportLocked');
+  await expect(page.locator('#mantisImportCard')).toBeHidden();
+  await page.locator('#toggleMantis').check({ force: true });
+  await visible(page, 'mantisImportCard');
+  await expect(page.locator('#mantisImportLocked')).toBeHidden();
+  await expect(page.locator('#featureMantis .master-summary')).toHaveText('Aktiviert');
+
+  // Erneutes Öffnen der Seite: wieder alles zugeklappt, Status bleibt sichtbar
+  await page.click('#btnSettingsBack');
+  await expect(page.locator('[data-hub-summary="backupFeatures"]')).toHaveText('MantisX');
+  await openSection(page, 'backupFeatures');
+  await expect(page.locator('#featureMantisBody')).toBeHidden();
+  await expect(page.locator('#featureMantis .master-summary')).toHaveText('Aktiviert');
 });
 
 const metaKeys = (page) => page.evaluate(() => new Promise((resolve, reject) => {
