@@ -50,6 +50,7 @@ Alle Datenquellen müssen immer denselben Informationsstand haben. Wird ein Feld
 - **Cloud-Abgleich** (`core/journal.js`: `SYNC_META_KEYS`/`SYNC_SETTINGS`/`collectSyncRecords`; `core/cloudSync.js`: `SYNC_KINDS`, `SYNC_KIND_LABELS`, `planRemoteApply`; `ui/cloudSync.js`: `reloadFromDb`, „Cloud-Stand prüfen“); Verhalten älterer App-Versionen bedenken (ggf. `SYNC_SCHEMA_VERSION`).
 - **Weitere Ausgaben/Eingaben:** Papierkorb (`core/trash.js`), Teilen (`core/share.js`), Export/Trainingsnachweis, MantisX-Import, Kennzahlen (`SUMMARY_VERSION`).
 - **Tests:** Unit-Tests für Backup-Rundreise und Sync (`tests/backup.test.js`, `tests/cloudSync.test.js`, `tests/journal.test.js`), bei Sync-Änderungen auch `e2e-firebase/`.
+- **Automatische Prüfung:** `tests/dataConsistency.test.js` muss grün sein (prüft Meta-Schlüssel ↔ Sync ↔ Backup-Export/-Import ↔ Doku). Neue gerätebezogene Schlüssel dort in `LOCAL_ONLY_META_KEYS` mit Begründung eintragen; den Test nie abschwächen, um ihn grün zu bekommen.
 - **Doku:** README, `docs/Firebase-Sync-Konzept.md` (Datensatz-Arten, „Nicht abgeglichen“), `docs/Firebase-Einrichtung.md`, `docs/Speicherkonzept.md`.
 - Bewusst nur gerätebezogene Daten (z. B. `autoSync`, Cloud-Schlüssel, `lastBackupAt`) als solche kennzeichnen und in der Doku unter „Nicht abgeglichen“ führen.
 - Vor Abschluss eines solchen PRs ausdrücklich prüfen und in der PR-Beschreibung als Checkliste abhaken: DB · Backup (Export+Import) · Sync · weitere Ausgaben · Tests · Doku.
