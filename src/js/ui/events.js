@@ -7,6 +7,7 @@ import {
   exportJsonBackup, exportSharedMasterData, importJsonBackup, renderShareSelection
 } from './backup.js';
 import { bindCollapsibleSections, setSectionOpen } from './collapsible.js';
+import { closeDeviceLinkModal } from './deviceLink.js';
 import { closeMoveRunModal } from './moveRun.js';
 import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
 import { applyFormat, applyIpscFormat, renderDisciplineUI, setWithFormat, updateCompetitionField } from './discipline.js';
@@ -280,6 +281,7 @@ export function bindEvents() {
       closeZoomModal();
       closePngModal();
       if (!confirmOpen) closeMoveRunModal();
+      if (!confirmOpen) closeDeviceLinkModal();
       closeConfirm();
       return;
     }

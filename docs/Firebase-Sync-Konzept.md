@@ -53,6 +53,8 @@ Handy / PC (App im Browser)                                Eigenes Firebase-Proj
 |---|---|---|
 | `src/js/cloud/firebase.js` | **einziges** Modul mit Firebase-SDK: verbinden, anmelden, Schlüsselbund, `listRecords` (alle), `listRecordsSince` (nur Änderungen), `putRecord`, `probeRules`; `demo-…`-Projekte → Emulatoren | Netz |
 | `src/js/core/firebaseConfig.js` | Schnipsel lesen (JSON oder JS), Felder prüfen, Geräte-Code `stb1.…` kodieren/lesen | rein |
+| `src/js/core/deviceLink.js`, `core/qrCode.js` | Geräte-Link `<App-Adresse>#stb1.…` (nur Pflichtfelder, ≈ 300 Zeichen) bauen/lesen; QR-Code als SVG (`qrcode-generator`, beim Bauen eingebettet) | rein |
+| `src/js/ui/deviceLink.js` | „Weiteres Gerät verbinden“: Dialog mit QR/Link/Teilen; Link beim Öffnen (`#stb1.…`) aus der Adresse nehmen, Rückfrage, Projekt übernehmen | DOM |
 | `src/js/core/cloudSetup.js` | Einrichtungsschritt (`getCloudStep`), Kurzinfos, Fehlertexte (`describeCloudError`), Meta-Schlüssel | rein |
 | `src/js/core/cloudRules.js` | Vorlage der Sicherheitsregeln (`RULES_TEMPLATE`, `buildRules(uid)`), Feldlisten, `MAX_ENC_LENGTH` | rein |
 | `src/js/core/crypto.js` | Schlüsselbund, Ver-/Entschlüsseln, Passwort ändern (`changePassphrase`, Web Crypto) | rein |
@@ -249,6 +251,19 @@ Abgleich (automatisch, also mit Lesezeiger).
   dort vorhandene, hier fehlende Datensätze laden sie beim nächsten Abgleich wieder hoch („lokal vorhanden, Cloud fehlt“).
   Keine Datenstruktur geändert; gerätebezogen ist nur der Journal-/Lesezeiger-Stand (nicht im Backup/Abgleich).
 
+### 8.5a Gerätelink/QR (`ui/deviceLink.js`)
+
+- Sender (Knopf in den Cloud-Status, nur mit gespeicherter Konfiguration und über http/https): `buildDeviceLink(origin+Pfad, config)` →
+  `…#stb1.<Base64URL der Pflichtfelder>`; QR als SVG. Enthält **nur** die Projektkonfiguration (laut Google nicht
+  geheim): kein Passwort, kein Schlüssel, keine Daten.
+- Empfänger: `takeDeviceLinkFromAddress` nimmt `#stb1.…` beim Start/bei `hashchange` aus der Adresse (nicht erneut beim
+  Neuladen; `navHistory` ignoriert ihn wie den Treffer-Link). `acceptDeviceLink`: ungültig → Hinweis; gleiches Projekt →
+  Hinweis „schon verbunden“; sonst **immer** Rückfrage mit Projekt-ID (ein Link bestimmt, mit welchem Projekt sich die App
+  verbindet) → Konfiguration speichern und verbinden; danach wie gewohnt Anmelden + Sync-Passwort. Über `file://`
+  nicht möglich (Hinweis). Verworfen: automatisches Übernehmen ohne Rückfrage; Scannen mit der In-App-Kamera
+  (die Kamera-App des Geräts genügt).
+- Keine Datenstruktur geändert (Konfiguration ist gerätebezogen, nicht im Backup/Abgleich).
+
 ### 8.4 Automatischer Abgleich (`requestAutoSync` → `decideAutoSync`)
 
 Voraussetzungen: Häkchen „Automatisch abgleichen“ an (Meta `cloudAutoSync`), Schritt `ready`, `navigator.onLine`.
@@ -386,7 +401,8 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
 | B | „Jetzt abgleichen“, Erstabgleich mit Rückfrage, Löschung → Papierkorb, „Datenbanken“ Lokal/Cloud, automatischer Abgleich, ausstehende Änderungen; Lesezeiger über `serverTime` (PR #102) | ✅ |
 | B-Rest | Status-Symbol im App-Kopf (✓ / ↑3 / ⏸ / ⚠); gleichnamige Stammdaten zusammenführen statt überspringen; Timer „alle 5 min“; Wiederholen mit wachsendem Abstand; erfolgreicher Abgleich zählt als Backup (Backup-Erinnerung) | offen |
 | C | „Sync-Passwort ändern“, „Cloud-Daten löschen und neu hochladen“ (Abschnitt 8.3a) | ✅ |
-| C-Rest | „Weiteres Gerät verbinden“ (Link/QR mit `encodeConfigToken` – Einlesen von `stb1.…` geht schon), Rückfrage bei Kontowechsel (Daten zweier Projekte vermischen sich sonst) | offen |
+| C | „Weiteres Gerät verbinden“ (Link/QR, Abschnitt 8.5a) | ✅ |
+| C-Rest | Rückfrage bei Kontowechsel (Daten zweier Projekte vermischen sich sonst) | offen |
 | D (optional) | Live-Abgleich (volles SDK) | offen |
 
 Bekannte Einschränkungen: nur mit Emulator getestet (nicht gegen ein echtes Projekt in der CI); gleiche

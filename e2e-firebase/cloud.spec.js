@@ -659,3 +659,61 @@ test('Cloud-Daten löschen und neu hochladen: Altlasten verschwinden, der Stand 
   expect(await keyringWrapped(uid)).toBeTruthy(); // Schlüsselbund bleibt
   await expect(page.locator('#cloudStepReady')).toBeVisible();
 });
+
+test('Weiteres Gerät verbinden: Link/QR vom eingerichteten Gerät, zweites Gerät übernimmt das Projekt nach Rückfrage und meldet sich an', async ({ page, browser }) => {
+  const email = `geraet-${Date.now()}@example.com`;
+  await createUser(email);
+  await page.goto(APP);
+  await setUpDevice(page, email, { first: true });
+
+  // Gerät A: Link und QR-Code (kein Passwort, keine Daten im Link)
+  await page.click('#btnCloudDeviceLink');
+  await expect(page.locator('#deviceLinkModal')).toBeVisible();
+  await expect(page.locator('#deviceLinkQr svg')).toBeVisible();
+  const link = await page.inputValue('#deviceLinkText');
+  expect(link).toMatch(/#stb1\./);
+  expect(link).not.toContain(LOGIN_PASSWORD);
+  expect(link).not.toContain(SYNC_PASSWORD);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#deviceLinkModal')).toBeHidden();
+
+  // Gerät A öffnet den eigenen Link: schon verbunden, nichts wird ersetzt
+  await page.goto(link);
+  await expect(page.locator('#toast')).toContainText(`schon mit dem Projekt „${PROJECT}“ verbunden`);
+  await expect(page.locator('#confirmModal')).toBeHidden();
+  expect(new URL(page.url()).hash).toBe('');
+
+  // Gerät B (leer): Link öffnen → Rückfrage → Verbinden → Anmeldung
+  const context2 = await browser.newContext({ serviceWorkers: 'block' });
+  const page2 = await context2.newPage();
+  const errors = [];
+  page2.on('pageerror', err => errors.push(String(err)));
+  await page2.goto(link);
+  await expect(page2.locator('#confirmModal')).toBeVisible();
+  await expect(page2.locator('#confirmMessage')).toContainText(`Projekt „${PROJECT}“`);
+  await page2.click('#btnConfirmCancel');
+  await expect(page2.locator('#confirmModal')).toBeHidden();
+  await page2.click('#homeTileBackup');
+  await openBackupSection(page2, 'backupCloud');
+  await expect(page2.locator('#cloudStepConfig')).toBeVisible(); // Abbrechen: nichts übernommen
+
+  await page2.goto(link);
+  await page2.click('#btnConfirmOk');
+  await expect(page2.locator('#viewBackup')).toBeVisible();
+  await expect(page2.locator('#cloudStepLogin')).toBeVisible();
+  await expect(page2.locator('#cloudProjectId')).toHaveText(PROJECT);
+  expect(new URL(page2.url()).hash).toBe('');
+  await page2.fill('#inputCloudEmail', email);
+  await page2.fill('#inputCloudPassword', LOGIN_PASSWORD);
+  await page2.click('#btnCloudSignIn');
+  await page2.fill('#inputCloudPassUnlock', SYNC_PASSWORD);
+  await page2.click('#btnCloudUnlock');
+  await expect(page2.locator('#cloudStepReady')).toBeVisible();
+
+  // Beschädigter Code: Hinweis, keine Änderung
+  await page2.goto(`${APP}#stb1.kaputt`);
+  await expect(page2.locator('#toast')).toContainText('beschädigt');
+  await expect(page2.locator('#cloudProjectId')).toHaveText(PROJECT);
+  expect(errors).toEqual([]);
+  await context2.close();
+});

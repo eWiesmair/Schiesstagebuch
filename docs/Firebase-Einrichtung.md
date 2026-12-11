@@ -2,7 +2,7 @@
 
 > **Stand 2026-12-11:** Einrichtung, „Jetzt abgleichen“, automatischer Abgleich, „Sync-Passwort ändern“ und
 > „Cloud-Daten löschen und neu hochladen“ sind in der App verfügbar (Abschnitt „Pflege“ unten).
-> Noch **nicht** verfügbar: „Weiteres Gerät per Link/QR verbinden“ (Notwege unten). Technik: [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md).
+> Außerdem verfügbar: „Weiteres Gerät verbinden“ per Link/QR-Code (Abschnitt 8). Technik: [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md).
 
 Mit einem eigenen, kostenlosen Firebase-Projekt (Google) gleicht das Schießtagebuch Handy und PC ab und
 sichert alles außerhalb des Browsers. **Niemand außer dir hat Zugriff**, und alle Inhalte werden auf deinem
@@ -60,6 +60,18 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
   Ohne Sync-Passwort ist die Cloud-Kopie unlesbar; die Daten auf deinen Geräten bleiben aber erhalten.
 
 ## 8. Weiteres Gerät verbinden
+
+**Am einfachsten per Link/QR-Code:**
+1. Am eingerichteten Gerät: **Einstellungen → Cloud-Abgleich → Weiteres Gerät verbinden** (QR-Code, Link kopieren oder
+   teilen). Der Link enthält nur die Projekt-Konfiguration – **kein** Anmelde- oder Sync-Passwort und keine Daten.
+2. Am zweiten Gerät den QR-Code mit der Kamera scannen bzw. den Link öffnen und **Verbinden** bestätigen (die App
+   fragt immer nach und nennt das Projekt – nur bestätigen, wenn du den Link selbst erzeugt hast). Ist das Gerät schon
+   mit einem anderen Projekt verbunden, wird die Verbindung ersetzt (Daten bleiben).
+3. Weiter mit Schritt 3 unten (anmelden, Sync-Passwort eingeben). Ein Link, der in einem Browser statt in der
+   installierten App aufgeht, genügt: Die Verbindung gilt für die App, in der du ihn bestätigst – sonst die
+   Konfiguration (Schritt 2 unten) dort einfügen; der Code `stb1.…` aus dem Link geht auch im Eingabefeld.
+
+**Oder von Hand:**
 1. Am zweiten Gerät die App über die GitHub-Seite öffnen (am Handy am besten installieren, siehe README).
 2. **Einstellungen → Cloud-Abgleich** → dieselbe Konfiguration einfügen (aus der Firebase-Konsole, Schritt 4) →
    mit **demselben** Benutzer anmelden. Die Regeln sind schon gesetzt, die App prüft sie selbst.
@@ -67,8 +79,6 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 4. Liegen auf diesem Gerät **und** in der Cloud schon Daten, fragt „Jetzt abgleichen“ einmal nach
    („3 hochladen · 30 herunterladen“) – vorher am besten ein JSON-Backup sichern. Ist eine Seite leer, läuft der
    Abgleich ohne Rückfrage.
-
-Später einfacher *(geplant)*: am ersten Gerät **Weiteres Gerät verbinden** → Link oder QR-Code am zweiten Gerät öffnen.
 
 ## Im Alltag
 
