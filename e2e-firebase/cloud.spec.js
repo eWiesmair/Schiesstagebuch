@@ -63,17 +63,19 @@ const SETTINGS_SECTION = { features: 'backupFeatures', data: 'backupData', cloud
 async function gotoSettingsPage(page, key) {
   if (await page.locator('#viewBackup').isHidden()) await page.click('#homeTileBackup');
   await expect(page.locator('#viewBackup')).toBeVisible();
-  if (await page.locator(`#${SETTINGS_SECTION[key]}`).isVisible()) return;
-  if (await page.locator('#settingsHub').isHidden()) await page.click('#btnSettingsBack');
-  await page.click(`#settingsRow-${key}`);
-  await expect(page.locator(`#${SETTINGS_SECTION[key]}`)).toBeVisible();
+  if (await page.locator(`#${SETTINGS_SECTION[key]}`).isHidden()) {
+    if (await page.locator('#settingsHub').isHidden()) await page.click('#btnSettingsBack');
+    await page.click(`#settingsRow-${key}`);
+    await expect(page.locator(`#${SETTINGS_SECTION[key]}`)).toBeVisible();
+  }
+  if (key === 'cloud') await expandCloudItem(page, 'backupCloud'); // Bereiche der Cloud-Seite starten zugeklappt
 }
 
 const summary = (page) => page.locator('#backupCloud > h2 .master-summary');
 
 // Menüpunkt der Cloud-Seite aufklappen (Cloud-Stand prüfen, Sync-Passwort ändern, Konto & Projekt starten zugeklappt)
 async function expandCloudItem(page, id) {
-  if (await page.locator(`#${id}Body`).isHidden()) await page.click(`#${id} .master-toggle`);
+  if (await page.locator(`#${id}Body`).isHidden()) await page.click(`[aria-controls="${id}Body"]`);
   await expect(page.locator(`#${id}Body`)).toBeVisible();
 }
 

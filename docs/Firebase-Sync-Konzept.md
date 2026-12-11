@@ -61,7 +61,7 @@ Handy / PC (App im Browser)                                Eigenes Firebase-Proj
 | `src/js/core/journal.js` | Änderungsprotokoll: Fingerabdrücke, Grabsteine, Abgleich-Status (`y`) | rein |
 | `src/js/core/cloudSync.js` | Vergleich (`compareSyncState`), Lesezeiger (`planCloudRead`, `nextReadCursor`), Einspielen (`planRemoteApply`), Hochlade-Plan, Entscheidung Auto-Abgleich | rein |
 | `src/js/core/db.js` | IndexedDB; Journal nach jeder Änderung (nur betroffene Datensätze); `dbReadSyncState`, `dbGetJournal`, `dbApplyRemoteChanges`, `dbMarkSynced`, `onJournalChange` | IndexedDB |
-| `src/js/ui/cloud.js` | Abschnitt „Cloud-Abgleich (Firebase)“: Einrichtung, Abmelden, Projekt entfernen | DOM |
+| `src/js/ui/cloud.js` | Abschnitt „Cloud-Abgleich“: Einrichtung, Abmelden, Projekt entfernen | DOM |
 | `src/js/ui/cloudSync.js` | „Jetzt abgleichen“, automatischer Abgleich, Anzeige „Cloud-Stand prüfen“ und „Gespeicherte Daten“ | DOM |
 | `src/views/backup.html` | Oberfläche (Abschnitte `#backupCloud`, `#backupDb…`) | – |
 
@@ -326,7 +326,10 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
 
 ## 11. Oberfläche (Einstellungen)
 
-- **„Cloud-Abgleich (Firebase)“** (`#backupCloud`): Statuskasten (Projekt, Benutzer, „Abmelden“, „Projekt
+- Seite „Cloud & Datenbank“ mit zwei Bereichen (`#backupCloud`, `#backupDb`), beim Öffnen beide zugeklappt; Kopf wie
+  unter „Funktionen“ (Titel, Untertitel, Kurzinfo, Pfeil rechts). Status-Symbol und Geräte-Link öffnen die Seite mit
+  aufgeklapptem Cloud-Abgleich (`switchView('backup:cloud', { openSection: 'backupCloud' })`).
+- **„Cloud-Abgleich“** (`#backupCloud`): Statuskasten (Projekt, Benutzer, „Abmelden“, „Projekt
   entfernen“), je Schritt ein Formular (`#cloudStepConfig`, `…Login`, `…Rules`, `…Create`, `…Unlock`, `…Ready`).
   In `ready`: **„Jetzt abgleichen“** (`#btnCloudSync`), Stand (`#cloudSyncInfo`: „Zuletzt abgeglichen …“,
   „N Änderungen ausstehend“, „offline – Abgleich folgt bei Verbindung“), Ergebnis (`#cloudSyncResult`), Häkchen
@@ -336,7 +339,7 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
   ↓ Herunter; liest nur die unverschlüsselten Zeitstempel, entschlüsselt nichts), „Weiteres Gerät verbinden“
   (`#btnCloudDeviceLink`, Dialog), „Sync-Passwort ändern“ (`#cloudPassword`, nur `ready`), „Konto & Projekt“
   (`#cloudStatus`: Projekt, Benutzer, Abmelden, Projekt entfernen).
-- **„Datenbank (dieses Gerät)“** (`#backupDb`): „Gespeicherte Daten“ (`#backupDbLocal`, Kurzinfo: Anzahl Datensätze)
+- **„Datenbank“** (dieses Gerät, `#backupDb`): „Gespeicherte Daten“ (`#backupDbLocal`, Kurzinfo: Anzahl Datensätze)
   und „Speicher“ (`#backupDbStorage`, Kurzinfo: geschützt/nicht geschützt). Der letzte Abgleich steht nur unter
   „Jetzt abgleichen“.
 - **Status-Symbol im App-Kopf** (`#syncBadge`, `describeSyncBadge` in `core/cloudSync.js`, `renderSyncBadge` in `ui/cloudSync.js`; nur mit

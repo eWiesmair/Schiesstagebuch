@@ -251,15 +251,15 @@
 
         <!-- Cloud-Abgleich: eigenes Firebase-Projekt, Ende-zu-Ende verschlüsselt (docs/Firebase-Einrichtung.md).
              Oben Status/Einrichtung und „Jetzt abgleichen“, darunter die Menüpunkte untereinander (zugeklappt). -->
-        <section id="backupCloud" class="space-y-3.5">
+        <section id="backupCloud">
           <h2>
-            <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupCloudBody">
-              <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-              <span class="min-w-0 flex-1 truncate">Cloud-Abgleich (Firebase)</span>
+            <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="backupCloudBody">
+              <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Cloud-Abgleich</span><span class="block text-[11px] text-slate-400 leading-snug">Verschlüsselt über Firebase</span></span>
               <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+              <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
             </button>
           </h2>
-          <div id="backupCloudBody" class="master-body hidden space-y-3">
+          <div id="backupCloudBody" class="master-body hidden px-3 pb-3 space-y-3">
             <p id="cloudIntro" class="text-[11px] text-slate-400">Gleicht das Tagebuch über ein <strong class="text-slate-200">eigenes</strong> Firebase-Projekt zwischen Handy und PC ab. Die Daten werden vor dem Hochladen auf diesem Gerät verschlüsselt – in der Cloud liegt nur Unlesbares. Einrichtung: <a class="text-gold-300 hover:text-white hover:underline" href="https://github.com/eWiesmair/Schiesstagebuch/blob/main/docs/Firebase-Einrichtung.md" target="_blank" rel="noopener">Anleitung</a>.</p>
             <p id="cloudUnavailable" class="hidden text-xs text-amber-300">Als lokal geöffnete HTML-Datei nicht verfügbar. Bitte die Webseite bzw. die installierte App verwenden.</p>
 
@@ -267,7 +267,7 @@
             <form id="cloudStepConfig" class="hidden space-y-2" novalidate>
               <label for="inputCloudConfig" class="block text-xs font-semibold text-slate-200">1. Konfiguration des Projekts einfügen</label>
               <p class="text-[11px] text-slate-400">Firebase-Konsole → Projekteinstellungen → Meine Apps → Web-App → „Konfiguration“ kopieren (das Schnipsel mit <code class="text-slate-200">apiKey</code>, <code class="text-slate-200">projectId</code> …).</p>
-              <textarea id="inputCloudConfig" rows="5" spellcheck="false" autocomplete="off" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, authDomain: &quot;…&quot;, projectId: &quot;…&quot;, appId: &quot;…&quot; };" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-xs font-mono text-white placeholder-slate-600"></textarea>
+              <textarea id="inputCloudConfig" rows="5" spellcheck="false" autocomplete="off" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, authDomain: &quot;…&quot;, projectId: &quot;…&quot;, appId: &quot;…&quot; };" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-xs font-mono text-white placeholder-slate-600"></textarea>
               <button id="btnCloudConfigSave" type="submit" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 transition active:scale-95">Übernehmen</button>
             </form>
 
@@ -275,8 +275,8 @@
             <form id="cloudStepLogin" class="hidden space-y-2" novalidate>
               <p class="text-xs font-semibold text-slate-200">2. Anmelden</p>
               <p class="text-[11px] text-slate-400">Mit dem Benutzer, den du im Projekt unter Authentication angelegt hast.</p>
-              <input id="inputCloudEmail" type="email" autocomplete="username" placeholder="E-Mail" aria-label="E-Mail" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
-              <input id="inputCloudPassword" type="password" autocomplete="current-password" placeholder="Anmelde-Passwort" aria-label="Anmelde-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
+              <input id="inputCloudEmail" type="email" autocomplete="username" placeholder="E-Mail" aria-label="E-Mail" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
+              <input id="inputCloudPassword" type="password" autocomplete="current-password" placeholder="Anmelde-Passwort" aria-label="Anmelde-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
               <button id="btnCloudSignIn" type="submit" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 transition active:scale-95">Anmelden</button>
             </form>
 
@@ -284,7 +284,7 @@
             <div id="cloudStepRules" class="hidden space-y-2">
               <p class="text-xs font-semibold text-slate-200">3. Sicherheitsregeln veröffentlichen</p>
               <p class="text-[11px] text-slate-400">Firebase-Konsole → Firestore Database → Regeln: den gesamten Inhalt durch diese Regeln ersetzen und „Veröffentlichen“. Sie erlauben nur deinem Benutzer den Zugriff.</p>
-              <textarea id="cloudRulesText" rows="6" readonly spellcheck="false" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 text-[11px] font-mono text-slate-300"></textarea>
+              <textarea id="cloudRulesText" rows="6" readonly spellcheck="false" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 text-[11px] font-mono text-slate-300"></textarea>
               <div class="flex flex-wrap gap-2">
                 <button id="btnCloudCopyRules" type="button" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-xs font-semibold text-white transition active:scale-95">Regeln kopieren</button>
                 <button id="btnCloudCheckRules" type="button" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 transition active:scale-95">Prüfen</button>
@@ -296,8 +296,8 @@
             <form id="cloudStepCreate" class="hidden space-y-2" novalidate>
               <p class="text-xs font-semibold text-slate-200">4. Sync-Passwort festlegen</p>
               <p class="text-[11px] text-amber-300">Damit werden deine Daten verschlüsselt. Es wird nirgends gespeichert und kann nicht zurückgesetzt werden – ohne es sind die Cloud-Daten verloren. Bitte notieren (z. B. Passwort-Manager). Mindestens 10 Zeichen, nicht das Anmelde-Passwort.</p>
-              <input id="inputCloudPass1" type="password" autocomplete="new-password" placeholder="Sync-Passwort" aria-label="Sync-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
-              <input id="inputCloudPass2" type="password" autocomplete="new-password" placeholder="Sync-Passwort wiederholen" aria-label="Sync-Passwort wiederholen" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
+              <input id="inputCloudPass1" type="password" autocomplete="new-password" placeholder="Sync-Passwort" aria-label="Sync-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
+              <input id="inputCloudPass2" type="password" autocomplete="new-password" placeholder="Sync-Passwort wiederholen" aria-label="Sync-Passwort wiederholen" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
               <button id="btnCloudCreateKey" type="submit" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 transition active:scale-95">Festlegen</button>
             </form>
 
@@ -305,7 +305,7 @@
             <form id="cloudStepUnlock" class="hidden space-y-2" novalidate>
               <p class="text-xs font-semibold text-slate-200">4. Sync-Passwort eingeben</p>
               <p class="text-[11px] text-slate-400">Für dieses Projekt wurde bereits ein Sync-Passwort festgelegt (z. B. auf einem anderen Gerät).</p>
-              <input id="inputCloudPassUnlock" type="password" autocomplete="current-password" placeholder="Sync-Passwort" aria-label="Sync-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
+              <input id="inputCloudPassUnlock" type="password" autocomplete="current-password" placeholder="Sync-Passwort" aria-label="Sync-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
               <button id="btnCloudUnlock" type="submit" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 transition active:scale-95">Entsperren</button>
             </form>
 
@@ -328,10 +328,10 @@
             <!-- Menüpunkte untereinander, zugeklappt (sichtbar, sobald ein Projekt hinterlegt ist; manche erst im eingerichteten Zustand) -->
             <div id="cloudMenu" class="hidden space-y-2">
               <!-- Cloud-Stand prüfen: Vergleich mit dem Stand im eigenen Firebase-Projekt -->
-              <section id="backupDbCloud" class="hidden rounded-xl bg-tactical-950 border border-white/10">
+              <section id="backupDbCloud" class="hidden rounded-xl bg-tactical-900 border border-white/10">
                 <h3>
                   <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="backupDbCloudBody">
-                    <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-850 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v15m0 0l-3-3m3 3l3-3M16 20V5m0 0l-3 3m3-3l3 3"/></svg></span>
+                    <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-800 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v15m0 0l-3-3m3 3l3-3M16 20V5m0 0l-3 3m3-3l3 3"/></svg></span>
                     <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Cloud-Stand prüfen</span><span class="block text-[11px] text-slate-400 leading-snug">Datenbank dieses Geräts mit der Cloud vergleichen</span></span>
                     <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
                     <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
@@ -343,7 +343,7 @@
                   <p id="dbCloudSummary" class="hidden text-xs font-semibold"></p>
                   <div id="dbCloudTableWrap" class="hidden overflow-x-auto rounded-xl border border-white/10">
                     <table class="w-full text-xs">
-                      <thead class="bg-tactical-900 text-slate-400">
+                      <thead class="bg-tactical-950 text-slate-400">
                         <tr>
                           <th scope="col" class="px-2.5 py-2 text-left font-semibold">Art</th>
                           <th scope="col" class="px-2 py-2 text-right font-semibold">Lokal</th>
@@ -361,17 +361,17 @@
               </section>
 
               <!-- Weiteres Gerät verbinden: öffnet den Dialog mit QR-Code und Link -->
-              <button id="btnCloudDeviceLink" type="button" class="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl bg-tactical-950 border border-white/10 hover:bg-white/5 transition">
-                <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-850 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 20h2M20 14v2"/></svg></span>
+              <button id="btnCloudDeviceLink" type="button" class="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl bg-tactical-900 border border-white/10 hover:bg-white/5 transition">
+                <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-800 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 20h2M20 14v2"/></svg></span>
                 <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Weiteres Gerät verbinden</span><span class="block text-[11px] text-slate-400 leading-snug">QR-Code oder Link für Handy/PC</span></span>
                 <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
 
               <!-- Sync-Passwort ändern -->
-              <section id="cloudPassword" class="hidden rounded-xl bg-tactical-950 border border-white/10">
+              <section id="cloudPassword" class="hidden rounded-xl bg-tactical-900 border border-white/10">
                 <h3>
                   <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="cloudPasswordBody">
-                    <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-850 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>
+                    <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-800 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>
                     <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Sync-Passwort ändern</span><span class="block text-[11px] text-slate-400 leading-snug">Passwort für die Verschlüsselung</span></span>
                     <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                   </button>
@@ -379,19 +379,19 @@
                 <div id="cloudPasswordBody" class="master-body hidden px-3 pb-3">
                   <form id="cloudChangePass" class="space-y-2" novalidate>
                     <p class="text-[11px] text-slate-400">Die Daten bleiben unverändert; nur der Datenschlüssel wird neu verpackt. Andere Geräte bleiben entsperrt und brauchen das neue Passwort erst beim nächsten Entsperren. Das Passwort kann nicht zurückgesetzt werden – bitte notieren.</p>
-                    <input id="inputCloudPassOld" type="password" autocomplete="current-password" placeholder="Bisheriges Sync-Passwort" aria-label="Bisheriges Sync-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
-                    <input id="inputCloudPassNew1" type="password" autocomplete="new-password" placeholder="Neues Sync-Passwort (mind. 10 Zeichen)" aria-label="Neues Sync-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
-                    <input id="inputCloudPassNew2" type="password" autocomplete="new-password" placeholder="Neues Sync-Passwort wiederholen" aria-label="Neues Sync-Passwort wiederholen" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
+                    <input id="inputCloudPassOld" type="password" autocomplete="current-password" placeholder="Bisheriges Sync-Passwort" aria-label="Bisheriges Sync-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
+                    <input id="inputCloudPassNew1" type="password" autocomplete="new-password" placeholder="Neues Sync-Passwort (mind. 10 Zeichen)" aria-label="Neues Sync-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
+                    <input id="inputCloudPassNew2" type="password" autocomplete="new-password" placeholder="Neues Sync-Passwort wiederholen" aria-label="Neues Sync-Passwort wiederholen" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
                     <button id="btnCloudChangePass" type="submit" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 transition active:scale-95">Passwort ändern</button>
                   </form>
                 </div>
               </section>
 
               <!-- Konto & Projekt: Projekt-ID, Anmeldung, Abmelden, Projekt entfernen -->
-              <section id="cloudStatus" class="hidden rounded-xl bg-tactical-950 border border-white/10">
+              <section id="cloudStatus" class="hidden rounded-xl bg-tactical-900 border border-white/10">
                 <h3>
                   <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="cloudStatusBody">
-                    <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-850 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0"/></svg></span>
+                    <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-800 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0"/></svg></span>
                     <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Konto &amp; Projekt</span><span id="cloudAccountInfo" class="block text-[11px] text-slate-400 leading-snug break-all">–</span></span>
                     <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                   </button>
@@ -422,22 +422,22 @@
         </section>
 
         <!-- Datenbank dieses Geräts (IndexedDB): Inhalt und Speicher, je zugeklappt -->
-        <section id="backupDb" class="space-y-3.5">
+        <section id="backupDb">
           <h2>
-            <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupDbBody">
-              <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-              <span class="min-w-0 flex-1 truncate">Datenbank (dieses Gerät)</span>
+            <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="backupDbBody">
+              <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Datenbank</span><span class="block text-[11px] text-slate-400 leading-snug">Dieses Gerät · Tagebuch &amp; Stammdaten</span></span>
               <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+              <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
             </button>
           </h2>
-          <div id="backupDbBody" class="master-body hidden space-y-2">
+          <div id="backupDbBody" class="master-body hidden px-3 pb-3 space-y-2">
             <p class="pb-1 text-[11px] text-slate-400">Der Hauptspeicher der App – dauerhaft in diesem Browser (IndexedDB). Die Cloud ist nur eine verschlüsselte Kopie zum Abgleich.</p>
 
             <!-- Gespeicherte Daten: Tagebuch, dann Stammdaten in der Reihenfolge der Stammdaten-Ansicht -->
-            <section id="backupDbLocal" class="rounded-xl bg-tactical-950 border border-white/10">
+            <section id="backupDbLocal" class="rounded-xl bg-tactical-900 border border-white/10">
               <h3>
                 <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="backupDbLocalBody">
-                  <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-850 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg></span>
+                  <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-800 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg></span>
                   <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Gespeicherte Daten</span><span class="block text-[11px] text-slate-400 leading-snug">Tagebuch und Stammdaten</span></span>
                   <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
                   <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
@@ -464,10 +464,10 @@
             </section>
 
             <!-- Speicher: wo die Datenbank liegt, ob der Browser sie automatisch löschen darf, Belegung -->
-            <section id="backupDbStorage" class="rounded-xl bg-tactical-950 border border-white/10">
+            <section id="backupDbStorage" class="rounded-xl bg-tactical-900 border border-white/10">
               <h3>
                 <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="backupDbStorageBody">
-                  <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-850 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.6-3.4 7.9-8 9-4.6-1.1-8-4.4-8-9V6z"/></svg></span>
+                  <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-800 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.6-3.4 7.9-8 9-4.6-1.1-8-4.4-8-9V6z"/></svg></span>
                   <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Speicher</span><span class="block text-[11px] text-slate-400 leading-snug">Ort, Schutz vor Löschen, Belegung</span></span>
                   <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
                   <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>

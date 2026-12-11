@@ -8,10 +8,11 @@ async function openBackup(page) {
   await visible(page, 'viewBackup');
 }
 
-// Hauptbereiche sind Unterseiten der Einstellungen (Zeile in der Übersicht); Unterbereiche klappen auf der Seite auf
+// Hauptbereiche sind Unterseiten der Einstellungen (Zeile in der Übersicht); Unterbereiche klappen auf der Seite auf.
+// Auf Seiten mit mehreren Bereichen (Cloud & Datenbank) starten auch die Hauptbereiche zugeklappt.
 async function openSection(page, id) {
   if (PAGE_OF[id]) await openSettingsPage(page, PAGE_OF[id]);
-  else if (await page.locator(`#${id}Body`).isHidden()) await page.locator(`#${id} .master-toggle`).first().click();
+  if (await page.locator(`#${id}Body`).isHidden()) await page.click(`[aria-controls="${id}Body"]`);
   await visible(page, `${id}Body`);
 }
 
@@ -69,11 +70,21 @@ test('Einstellungen: Übersicht mit Kurzinfo, Unterseiten mit Zurück', async ({
   await visible(page, 'settingsHub');
   await expect(page.locator('#backupData')).toBeHidden();
 
-  // Cloud & Datenbank: Cloud-Abgleich oben, Datenbank dieses Geräts darunter; Unterpunkte starten zugeklappt (Kurzinfo im Kopf)
-  await openSection(page, 'backupDb');
+  // Cloud & Datenbank: Cloud-Abgleich oben, Datenbank dieses Geräts darunter; beide Bereiche und ihre Unterpunkte
+  // starten zugeklappt (Kopf wie unter Funktionen: Titel, Untertitel, Kurzinfo, Pfeil rechts)
+  await openSettingsPage(page, 'cloud');
   await expect(page.locator('#settingsPageTitle')).toHaveText('Cloud & Datenbank');
-  await visible(page, 'backupCloudBody');
+  await visible(page, 'backupCloud');
+  await visible(page, 'backupDb');
+  await expect(page.locator('#backupCloudBody')).toBeHidden();
+  await expect(page.locator('#backupDbBody')).toBeHidden();
+  await expect(page.locator('#backupCloud > h2 .master-toggle')).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#backupCloud > h2 .master-summary')).toHaveText('Nur über die Webseite');
+  await page.click('[aria-controls="backupDbBody"]');
   await visible(page, 'backupDbBody');
+  await expect(page.locator('#backupCloudBody')).toBeHidden(); // unabhängig aufklappbar
+  await page.click('[aria-controls="backupCloudBody"]');
+  await visible(page, 'backupCloudBody');
   await expect(page.locator('#backupDb > h2 .master-summary')).toBeHidden(); // keine doppelte Anzahl im Kopf
   await expect(page.locator('#cloudMenu')).toBeHidden(); // ohne Projekt: kein Cloud-Stand prüfen, Gerät verbinden …
   await expect(page.locator('#backupDbLocalBody')).toBeHidden();
@@ -86,7 +97,9 @@ test('Einstellungen: Übersicht mit Kurzinfo, Unterseiten mit Zurück', async ({
   await visible(page, 'storageLocation');
   await expect(page.locator('#backupLastExport')).toBeHidden(); // letztes Backup steht unter Sicherung
   await page.click('#btnSettingsBack');
-  await openSection(page, 'backupDb'); // erneut geöffnet: wieder zugeklappt
+  await openSettingsPage(page, 'cloud'); // erneut geöffnet: wieder alles zugeklappt
+  await expect(page.locator('#backupDbBody')).toBeHidden();
+  await page.click('[aria-controls="backupDbBody"]');
   await expect(page.locator('#backupDbLocalBody')).toBeHidden();
   await page.click('#btnSettingsBack');
 

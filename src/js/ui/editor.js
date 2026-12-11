@@ -30,7 +30,8 @@ export const DEFAULT_DISTANCES = ['10m', '15m', '25m', '50m', '100m', '200m'];
 
 // viewName: Ansicht, bei den Einstellungen auch „backup:<Seite>“ (Unterseite, eigener Verlaufseintrag)
 // fromHistory: Wechsel kam über die Zurück-/Vor-Taste → Verlauf nicht erneut ändern
-export function switchView(viewName, { fromHistory = false } = {}) {
+// openSection: auf einer Einstellungsseite mit mehreren Bereichen diesen Bereich aufgeklappt öffnen
+export function switchView(viewName, { fromHistory = false, openSection = null } = {}) {
   const parsed = parseViewName(viewName);
   store.activeView = VIEWS.includes(parsed.view) ? parsed.view : 'home';
   const view = store.activeView;
@@ -50,7 +51,7 @@ export function switchView(viewName, { fromHistory = false } = {}) {
   if (view === 'master') renderMasterView();
   if (view === 'stats') renderStatsView();
   if (view === 'proof') renderProofView();
-  if (view === 'backup') { applySettingsPage(parsed.page); renderBackupView(); }
+  if (view === 'backup') { applySettingsPage(parsed.page, { openSection }); renderBackupView(); }
   window.scrollTo({ top: 0 });
 }
 
