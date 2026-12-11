@@ -1,3 +1,15 @@
+## Arbeitsweise: erst klären, dann Konzept, dann bauen
+
+- Bei Unklarheiten nachfragen, bis Ziel, Umfang und Verhalten eindeutig sind. Nicht raten.
+  Fragen gebündelt stellen, möglichst als Auswahl (A/B/C) mit Empfehlung.
+- Vor jeder Umsetzung außer Tippfehlern und eindeutigen Bugfixes: Konzept-Karte zeigen.
+  Gebaut wird erst nach Freigabe („ok“).
+- Konzept-Karte immer grafisch, kein ASCII:
+  - Standard: Bild (PNG) mit Entwurf · Ziel (1 Satz) · Ändert sich / Bleibt gleich ·
+    Entscheidungen als Optionen mit Empfehlung · Aufwand/Risiko.
+  - Bei Abläufen über mehrere Schritte/Bildschirme: klickbarer HTML-Entwurf (privater Link).
+- Nach UI-Änderungen: Screenshot vorher/nachher aus der echten App.
+
 ## Handoff-Protokoll (HANDOFF.md)
 
 `HANDOFF.md` im Root-Verzeichnis wird automatisch aktualisiert (vollständig überschreiben):
