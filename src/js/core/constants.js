@@ -76,25 +76,25 @@ export const SESSION_TYPES = {
   competition: {
     label: 'Bewerb', canvasLabel: 'BEWERB',
     shooting: true, live: true, distance: true, counted: true, weapon: true, named: true, placement: true, result: false,
-    nameLabel: 'Name des Bewerbs (in der Grafik)', namePlaceholder: 'z. B. Vereinsmeisterschaft KK liegend',
+    nameLabel: 'Name des Bewerbs', namePlaceholder: 'z. B. Vereinsmeisterschaft KK liegend',
     notesTitle: 'Bewerbsbericht', notesPlaceholder: 'Ablauf, Wetter, Nervosität, Probleme, Erkenntnisse …'
   },
   dryfire: {
     label: 'DryFire', canvasLabel: 'DRYFIRE',
     shooting: false, live: false, counted: true, weapon: true, named: true, placement: false, result: false, sensor: true,
-    nameLabel: 'Übung / Programm (in der Grafik)', namePlaceholder: 'z. B. Ziehen & erster Schuss, Magazinwechsel',
+    nameLabel: 'Übung / Programm', namePlaceholder: 'z. B. Ziehen & erster Schuss, Magazinwechsel',
     notesTitle: 'Notiz', notesPlaceholder: 'Was wurde geübt, wie lange, was ist aufgefallen …'
   },
   course: {
     label: 'Weiterbildung', canvasLabel: 'WEITERBILDUNG',
     shooting: false, live: false, counted: true, weapon: true, named: true, placement: false, result: false, shotCount: true,
-    nameLabel: 'Titel der Weiterbildung (in der Grafik)', namePlaceholder: 'z. B. Kampfrichterkurs, Erste Hilfe',
+    nameLabel: 'Titel der Weiterbildung', namePlaceholder: 'z. B. Kampfrichterkurs, Erste Hilfe',
     notesTitle: 'Notiz', notesPlaceholder: 'Veranstalter, Vortragende, Inhalte, Dauer …'
   },
   ceremony: {
     label: 'Siegerehrung', canvasLabel: 'SIEGEREHRUNG',
     shooting: false, live: false, distance: true, counted: false, weapon: true, named: true, placement: true, result: true, shotCount: true,
-    nameLabel: 'Name des Cups / der Wertung (in der Grafik)', namePlaceholder: 'z. B. Landescup KK 2026 – Gesamtwertung',
+    nameLabel: 'Name des Cups / der Wertung', namePlaceholder: 'z. B. Landescup KK 2026 – Gesamtwertung',
     notesTitle: 'Notiz', notesPlaceholder: 'Runden, Wertungsmodus, Preise …'
   }
 };

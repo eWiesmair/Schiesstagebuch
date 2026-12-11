@@ -16,6 +16,7 @@ import { renderHomeView } from './home.js';
 import { isEditingFromEntry, renderAllEditorUI, renderDatalists, renderSessionStatusUI, renderTabsUI, switchView } from './editor.js';
 import { openEntryView } from './entryView.js';
 import { renderLogbookView } from './logbook.js';
+import { openAllSetupCards } from './setupCards.js';
 import { renderStatsView } from './statsView.js';
 import { moveSessionsToTrash } from './trash.js';
 
@@ -165,6 +166,7 @@ export function loadSessionIntoEditor(id, { fromEntry = false } = {}) {
   guardUnsavedChanges(() => {
     store.state = cloneSessionToEditor(found);
     store.editReturnEntryId = fromEntry ? id : null;
+    openAllSetupCards(); // andere/neue Aktivität: alle Setup-Karten wieder offen
     store.isDirty = false;
     store.activeRound = 0;
     store.activeShot = 0;
@@ -205,6 +207,7 @@ export function duplicateSessionAsTemplate(id) {
   guardUnsavedChanges(() => {
     const template = cloneSessionToEditor(found);
     store.state = createNewEditorState({ ...pickDiscipline(template), date: getTodayIso() });
+    openAllSetupCards(); // andere/neue Aktivität: alle Setup-Karten wieder offen
     store.isDirty = false;
     store.activeRound = 0;
     store.activeShot = 0;
@@ -221,6 +224,7 @@ export function startNewSession() {
   guardUnsavedChanges(() => {
     // Einstellungen (Art, Waffe, Munition, Wertung, Ablauf, Stand) behalten – Treffer leeren
     store.state = createNewEditorState({ ...pickDiscipline(store.state), date: getTodayIso() });
+    openAllSetupCards(); // andere/neue Aktivität: alle Setup-Karten wieder offen
     store.isDirty = false;
     store.activeRound = 0;
     store.activeShot = 0;
@@ -238,6 +242,7 @@ export function startNewSession() {
 export function openCaptureFromHome() {
   const fresh = () => {
     store.state = createNewEditorState({ date: getTodayIso() });
+    openAllSetupCards(); // andere/neue Aktivität: alle Setup-Karten wieder offen
     if (store.scoringProfiles[0]) applyProfileToState(store.state, store.scoringProfiles[0], store.targets);
     store.isDirty = false;
     store.activeRound = 0;

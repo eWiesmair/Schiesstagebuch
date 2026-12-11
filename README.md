@@ -49,11 +49,15 @@ verlässt sie die App.
   Statusleiste: Speichern, PNG erstellen, Neu, Als Kopie, Löschen
   - Setup mit **fester Kartenfolge für alle Arten** (nicht benötigte Felder fallen weg, die übrigen behalten ihre
     Reihenfolge): **Allgemein** (Art als Auswahlpunkte in 3 Spalten – Training/DryFire, Bewerb/Siegerehrung,
-    Weiterbildung –, Datum, Schießstand aus den Stammdaten mit Route-Link, Name/Titel) → **Waffe & Munition**
+    Weiterbildung –, Datum, Schießstand aus den Stammdaten, Name/Titel) → **Waffe & Munition**
     (Auswahl aus den Stammdaten; es wird **nur Munition im Kaliber der Waffe** angeboten, beim Waffenwechsel wird
     unpassende Munition entfernt) → **Wertung** (Wertungsmodus, Distanz – Schnellauswahl aus den Distanzen des
     Schießstands –, Ablauf; am Ende „Abgegebene Schuss“, wo von Hand; Weiterbildung: Karte „Schuss“) →
     **Ergebnis** (Platz/Teilnehmer, Gesamtergebnis, IPSC Hit Factor von Hand) → **MantisX** → **Notiz** bzw. Bewerbsbericht
+  - Jede Setup-Karte ist per Kopf **auf- und zuklappbar** (Pfeil); zugeklappt zeigt der Kopf eine Kurzinfo
+    (z. B. „Bewerb · 11.12. · FSV1864 Amstetten“, „Ringwertung · 12.5m · 4 × 5“, „Platz 3 / 17“), offen den
+    „Stammdaten“-Knopf. Beim Öffnen oder Neuanlegen einer Aktivität sind alle Karten offen; beim Wechsel Treffer ↔ Setup
+    bleiben zugeklappte Karten zu. Ablauf-Kurzform im Kopf von „Ablauf festlegen“: „4 × 5 = 20 Schuss“
   - **Einstellungen → Funktionen**: jede Funktion (MantisX, KI-Scheibenfoto) als eigener Klapp-Punkt, beim Öffnen
     immer zugeklappt; der Kopf zeigt den Status („Aktiviert“/„Aus“ bzw. „Verfügbar“), je Funktion ein ⓘ
   - **MantisX** (Training und DryFire, Häkchen „MantisX-Daten“) erst nach Freischalten unter **Einstellungen →
