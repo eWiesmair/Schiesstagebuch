@@ -52,6 +52,26 @@ export function sanitizeRecordOptions(raw) {
   };
 }
 
+/**
+ * Optionen eines offenen Dialogs mit einem eingehenden Stand (Cloud-Abgleich) zusammenführen:
+ * base = Stand beim Öffnen bzw. letzten Speichern, local = Arbeitsstand im Dialog, incoming = neuer gespeicherter Stand.
+ * Je Option: im Dialog unverändert (local = base) → eingehender Wert; im Dialog geändert → bleibt.
+ * Zeitraum (period, from, to) gilt als eine Option (sonst entstünden gemischte Zeiträume).
+ */
+const RECORD_OPTION_GROUPS = [['period', 'from', 'to'], ['excludedTypes'], ['showResults'], ['showSignatureColumn'],
+  ['showShooterDeclaration'], ['showClubConfirmation'], ['excludedClubIds']];
+export function mergeRecordOptions(base, local, incoming) {
+  const b = sanitizeRecordOptions(base);
+  const l = sanitizeRecordOptions(local);
+  const i = sanitizeRecordOptions(incoming);
+  const same = (x, y, keys) => keys.every(k => JSON.stringify(x[k]) === JSON.stringify(y[k]));
+  const out = { ...l };
+  RECORD_OPTION_GROUPS.forEach(keys => {
+    if (same(l, b, keys)) keys.forEach(k => { out[k] = i[k]; });
+  });
+  return out;
+}
+
 // Abgewählte Arten; ältere Optionen hatten nur "type": 'all' | 'training' | 'competition'
 function sanitizeExcludedTypes(src) {
   if (Array.isArray(src.excludedTypes)) return SESSION_TYPE_IDS.filter(id => src.excludedTypes.includes(id));

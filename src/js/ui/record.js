@@ -5,7 +5,7 @@ import { getTodayIso } from '../core/model.js';
 import { hasShooter } from '../core/people.js';
 import {
   buildRecordData, buildRecordHtml, buildRecordTitle, describeRecordFilter, filterRecordSessions,
-  listRecordLocations, RECORD_PERIODS, RECORD_TYPES, resolveRecordPeriod, sanitizeRecordOptions, selectedRecordTypes
+  listRecordLocations, mergeRecordOptions, RECORD_PERIODS, RECORD_TYPES, resolveRecordPeriod, sanitizeRecordOptions, selectedRecordTypes
 } from '../core/record.js';
 import { getSessionType } from '../core/sessionType.js';
 import { store } from '../store.js';
@@ -25,6 +25,8 @@ const TOGGLES = {
 };
 
 let opts = sanitizeRecordOptions(null);
+// Gespeicherter Stand, auf dem der Arbeitsstand opts aufbaut (beim Öffnen bzw. Speichern) – für den Abgleich
+let baseOpts = sanitizeRecordOptions(null);
 let selectedLocations = null; // Set (Kleinbuchstaben) der gewählten Stände; wird beim Öffnen auf „alle“ gesetzt
 
 const period = () => resolveRecordPeriod(opts.period, getTodayIso(), opts);
@@ -137,6 +139,7 @@ function renderRecordCount() {
 
 export function openRecordModal() {
   opts = sanitizeRecordOptions(store.recordOptions);
+  baseOpts = { ...opts };
   selectedLocations = new Set(allLocations().map(l => l.name.toLowerCase()));
   renderRecordModal();
   byId('recordModal').classList.remove('hidden');
@@ -148,6 +151,7 @@ export function closeRecordModal() {
 
 function saveOptions() {
   store.recordOptions = { ...opts };
+  baseOpts = { ...opts };
   dbSetMeta('recordOptions', store.recordOptions).catch(err => console.warn('Optionen nicht gespeichert:', err));
 }
 
@@ -244,6 +248,19 @@ export function bindRecordEvents() {
     if (!byId('recordPreview').classList.contains('hidden')) closeRecordPreview();
     else closeRecordModal();
   });
+}
+
+/**
+ * Nach dem Einspielen von Cloud-Ständen (store.recordOptions neu geladen): im offenen Dialog bzw. in der Vorschau
+ * unveränderte Optionen übernehmen den neuen Stand, eigene Änderungen bleiben (mergeRecordOptions). Ohne Änderung
+ * des gespeicherten Stands passiert nichts.
+ */
+export function applyIncomingRecordOptions() {
+  const incoming = sanitizeRecordOptions(store.recordOptions);
+  if (JSON.stringify(incoming) === JSON.stringify(baseOpts)) return;
+  opts = mergeRecordOptions(baseOpts, opts, incoming);
+  baseOpts = incoming;
+  if (!byId('recordModal').classList.contains('hidden')) renderRecordModal();
 }
 
 // Zurück aus der Vorschau: Optionen und Standauswahl bleiben erhalten
