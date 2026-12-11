@@ -158,7 +158,7 @@ Hauptspeicher; JSON-Backup und Import bleiben als Notfallweg.
 | 4 | Papierkorb ✅ (auch für „Tagebuch leeren“); Schnappschuss vor Import offen | teilweise |
 | 5 | Verknüpfte Datei dauerhaft merken (Desktop) | ❌ verworfen – Direkt-Sync entfernt |
 | 6 | Installierbare App (Manifest + Offline-Cache) für die GitHub-Seite | ✅ umgesetzt |
-| 7 | Geräte-Abgleich über das **eigene** Firebase-Projekt jedes Nutzers, Ende-zu-Ende-verschlüsselt – siehe [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md) und [Firebase-Einrichtung.md](Firebase-Einrichtung.md): Einrichtung, „Jetzt abgleichen“, automatischer Abgleich ✅; Sync-Passwort ändern, Cloud-Daten löschen und neu hochladen ✅; Gerät per Link/QR verbinden ✅; offen: Status-Symbol, Rückfrage bei Kontowechsel | weitgehend umgesetzt |
+| 7 | Geräte-Abgleich über das **eigene** Firebase-Projekt jedes Nutzers, Ende-zu-Ende-verschlüsselt – siehe [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md) und [Firebase-Einrichtung.md](Firebase-Einrichtung.md): Einrichtung, „Jetzt abgleichen“, automatischer Abgleich ✅; Sync-Passwort ändern, Cloud-Daten löschen und neu hochladen ✅; Gerät per Link/QR verbinden ✅; Status-Symbol im App-Kopf ✅ | weitgehend umgesetzt |
 
 ---
 

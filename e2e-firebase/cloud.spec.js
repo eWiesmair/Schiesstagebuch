@@ -717,3 +717,41 @@ test('Weiteres Gerät verbinden: Link/QR vom eingerichteten Gerät, zweites Ger�
   expect(errors).toEqual([]);
   await context2.close();
 });
+
+test('Status-Symbol im App-Kopf: ✓ synchron, ⏸ offline mit ausstehender Änderung, danach wieder ✓; Tippen öffnet die Cloud-Einstellungen', async ({ page, context }) => {
+  const email = `symbol-${Date.now()}@example.com`;
+  await createUser(email);
+  await page.goto(APP);
+  const badge = page.locator('#syncBadge');
+  await expect(badge).toBeHidden(); // Cloud nicht eingerichtet
+
+  await captureAndSave(page, ['9', 'T']);
+  await setUpDevice(page, email, { first: true });
+  await expect(syncResult(page)).toContainText('hochgeladen');
+  await expect(badge).toBeVisible();
+  await expect(badge).toHaveAttribute('data-state', 'ok');
+  await expect(page.locator('#syncBadgeSymbol')).toHaveText('✓');
+
+  // Offline: ⏸; Eintrag speichern → Änderung bleibt ausstehend (⏸ nennt sie)
+  await context.setOffline(true);
+  await expect(badge).toHaveAttribute('data-state', 'offline');
+  await captureAndSave(page, ['8', '7']);
+  await expect(badge).toHaveAttribute('title', /ausstehend/);
+
+  // Wieder online: automatischer Abgleich → ✓
+  await context.setOffline(false);
+  await expect(badge).toHaveAttribute('data-state', 'ok', { timeout: 20000 });
+  await expect(page.locator('#syncBadgeSymbol')).toHaveText('✓');
+
+  // Tippen: Einstellungen mit geöffnetem Cloud-Abgleich
+  await page.click('#btnHeaderHome');
+  await badge.click();
+  await expect(page.locator('#viewBackup')).toBeVisible();
+  await expect(page.locator('#cloudStepReady')).toBeVisible();
+
+  // Abmelden: Einrichtung nicht mehr abgeschlossen → ⚠
+  await page.click('#btnCloudSignOut');
+  await page.click('#btnConfirmOk');
+  await expect(badge).toHaveAttribute('data-state', 'attention');
+  await expect(page.locator('#syncBadgeSymbol')).toHaveText('⚠');
+});

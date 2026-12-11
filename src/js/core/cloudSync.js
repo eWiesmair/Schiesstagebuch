@@ -331,6 +331,31 @@ export function countSkipped(skipped) {
   return out;
 }
 
+/**
+ * Status-Symbol im App-Kopf. Liefert null (nichts anzeigen: nicht eingerichtet bzw. nur als lokale Datei) oder
+ * { state, symbol, label }:
+ *   ok ✓ synchron · pending ↑N ausstehend (bzw. ↻ noch nicht abgeglichen) · busy ⟳ gleicht ab ·
+ *   offline ⏸ keine Verbindung (normal, kein Fehler) · attention ⚠ Handlung nötig (Einrichtung offen, Hinweis, Fehler)
+ */
+export function describeSyncBadge({
+  configured = false, step = '', online = true, busy = false, pending = 0, lastSynced = false, resultTone = '', unreachable = false
+} = {}) {
+  if (!configured || step === 'unavailable') return null;
+  if (step !== 'ready') return { state: 'attention', symbol: '⚠', label: 'Cloud-Abgleich: Einrichtung nicht abgeschlossen – antippen' };
+  if (busy) return { state: 'busy', symbol: '⟳', label: 'Gleiche mit der Cloud ab …' };
+  const changes = `${pending} ${pending === 1 ? 'Änderung' : 'Änderungen'} ausstehend`;
+  if (resultTone === 'error') {
+    return unreachable
+      ? { state: 'offline', symbol: '⏸', label: `Cloud nicht erreichbar – Abgleich folgt automatisch${pending ? ` (${changes})` : ''}` }
+      : { state: 'attention', symbol: '⚠', label: 'Letzter Abgleich fehlgeschlagen – antippen' };
+  }
+  if (!online) return { state: 'offline', symbol: '⏸', label: `Offline – Abgleich folgt bei Verbindung${pending ? ` (${changes})` : ''}` };
+  if (resultTone === 'warn') return { state: 'attention', symbol: '⚠', label: 'Abgleich mit Hinweis – antippen' };
+  if (pending > 0) return { state: 'pending', symbol: `↑${pending}`, label: changes };
+  if (!lastSynced) return { state: 'pending', symbol: '↻', label: 'Noch nicht abgeglichen' };
+  return { state: 'ok', symbol: '✓', label: 'Mit der Cloud abgeglichen' };
+}
+
 // Ergebnis eines Abgleichs als kurzer Text
 export function describeSyncResult({
   uploaded = 0, downloaded = 0, trashed = 0, skippedName = 0, skippedKind = 0, failed = 0, newerApp = 0, tooLarge = 0
