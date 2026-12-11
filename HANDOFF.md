@@ -1,7 +1,8 @@
 # HANDOFF
-- **Datum:** 2026-12-11 | **Branch/Tag:** `claude/focused-hawking-112vie` (PR „JSON-Backup: Einstellungen“, Basis main nach #118) | **Status:** `stabil`
+- **Datum:** 2026-12-11 | **Branch/Tag:** `claude/ecstatic-brown-0o0y4z` (PR „CLAUDE.md: Regel Datenkonsistenz“, Basis main nach #120) | **Status:** `stabil`
 
 ## Aktueller Stand
+- **Regel Datenkonsistenz (dieser PR, nur `CLAUDE.md`):** Änderungen an Datenstruktur im selben PR in lokaler DB, JSON-Backup (Export+Import), Cloud-Abgleich, weiteren Ausgaben, Tests und Doku nachziehen; Checkliste in der PR-Beschreibung; gerätebezogene Daten unter „Nicht abgeglichen“ dokumentieren.
 - **Einstellungen im Cloud-Abgleich (#118):** neue Datensatz-Art `setting`, je Einstellung ein Datensatz `setting:<Meta-Schlüssel>` `{ value }` (verschlüsselt wie alle):
   - `mantisEnabled` (bool, MantisX-Freigabe), `afterSaveOffer` (bool, „Nach dem Speichern Backup & PNG anbieten“), `recordOptions` (Objekt, Trainingsnachweis-Optionen). Liste: `SYNC_SETTINGS` in `core/journal.js`.
   - Neuerer Stand gewinnt (wie Stammdaten). Nur gesetzte (je einmal umgeschaltete) Einstellungen werden übertragen; Standardwerte ohne Meta-Eintrag nicht.
@@ -9,11 +10,12 @@
   - Nach dem Einspielen: `reloadFromDb` → `loadSettingsFromDb` (ui/storage.js), Erfassen neu (MantisX-Karte), Einstellungs-Schalter neu, falls Ansicht `backup` offen.
   - Gerätebezogen, NICHT synchronisiert: `autoSync`, Cloud-Konfiguration/Schlüssel/Lesezeiger, `lastBackupAt`, Entwurf.
   - „Cloud-Stand prüfen“: Zeile „Einstellungen“. Hinweistext beim MantisX-Schalter ergänzt.
-- **Einstellungen im JSON-Backup (dieser PR):** Feld `settings` `{ mantisEnabled, afterSaveOffer, recordOptions }` (`sanitizeBackupSettings`, nur gültige Werte). Import (`planBackupSettings`): nur Einstellungen, die auf dem Gerät noch nicht gespeichert sind (Meta null/fehlt) UND vom Standard (`BACKUP_SETTING_DEFAULTS`) abweichen; Bestätigungsdialog „Einstellungen (MantisX, …)“, zählt für „Nichts Neues“. Ältere Backups ohne Feld: nichts. Übernommene Einstellungen gehen per `dbSetMeta` ins Journal → Cloud.
+- **Einstellungen im JSON-Backup (#120):** Feld `settings` `{ mantisEnabled, afterSaveOffer, recordOptions }` (`sanitizeBackupSettings`, nur gültige Werte). Import (`planBackupSettings`): nur Einstellungen, die auf dem Gerät noch nicht gespeichert sind (Meta null/fehlt) UND vom Standard (`BACKUP_SETTING_DEFAULTS`) abweichen; Bestätigungsdialog „Einstellungen (MantisX, …)“, zählt für „Nichts Neues“. Ältere Backups ohne Feld: nichts. Übernommene Einstellungen gehen per `dbSetMeta` ins Journal → Cloud.
 - Aus #115–#117 unverändert: MantisX-CSV-Import, Löschliste `mantis:deleted` (Vereinigung), JSON-Backup mit `mantisDeletedIds`.
-- Verifiziert lokal: Lint, Build, 477 Unit-Tests, 144 E2E (desktop + pixel7); Firebase-Tests (14 Regel + 6 E2E) zuletzt in #118 (dieser PR ändert den Abgleich nicht).
+- Verifiziert lokal: Lint, Build, 477 Unit-Tests, 144 E2E (desktop + pixel7); Firebase-Tests (14 Regel + 6 E2E) zuletzt in #118.
 
 ## Relevante Dateien
+- `CLAUDE.md`: neuer Abschnitt „Datenkonsistenz“ (Pflicht-Checkliste bei Datenstruktur-Änderungen).
 - `src/js/core/journal.js`: `SYNC_SETTINGS`, `SYNC_SETTING_KEYS`, `isSyncSettingKey`, `sanitizeSettingValue`, `metaKeyScope`; `SYNC_META_KEYS`, `metaKeyKind`, `collectSyncRecords` um `setting` ergänzt.
 - `src/js/core/db.js`: `toJournalScope` über `metaKeyScope` (Einstellungen per Schlüssel `setting:<key>`, nicht per Art – sonst würden andere Einstellungen beim Teil-Abgleich zu Grabsteinen).
 - `src/js/core/cloudSync.js`: `SYNC_KINDS`/`SYNC_KIND_LABELS` + `setting`; `planRemoteApply` Zweig `setting`.
@@ -44,5 +46,6 @@
 - Unverändert offen: Journal-Beobachter lesen alle Zeilen; Migration/Lesezeiger nicht auf echtem Handy geprüft; „Sync-Passwort vergessen“ nur manuell; Stufe C Cloud; Datensätze > 700.000 Zeichen; Papierkorb ohne „Rückgängig“; 320-px-Displays; Fallscheiben ohne Zeitnahme; E2E ohne Offline/Teilen/IPSC-Tastenfeld.
 
 ## Nächster Schritt
+- Folge-PR: automatischer Konsistenz-Test (Unit-Test), der fehlschlägt, wenn Sync-Datensätze/Einstellungen nicht im JSON-Backup enthalten sind (oder umgekehrt), außer ausdrücklich als gerätebezogen markiert.
 - Nutzer: App auf allen Geräten aktualisieren, je einmal „Jetzt abgleichen“; MantisX auf einem Gerät ein-/ausschalten → nach Abgleich auf den anderen gleich.
 - Danach optional: Hinweistext für `skipped` reason `kind` korrigieren; Fehlerbilder-Verlauf in der Analyse.
