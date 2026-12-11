@@ -31,6 +31,7 @@ import { getCloudContext, waitForCloud } from './cloud.js';
 import { setSectionSummary } from './collapsible.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
+import { applyIncomingRecordOptions } from './record.js';
 import { loadSettingsFromDb } from './storage.js';
 
 const UPLOAD_PARALLEL = 8;
@@ -326,6 +327,7 @@ async function reloadFromDb() {
   store.trash = sanitizeTrash(await dbGetTrash());
   store.mantisDeletedIds = mergeMantisDeletedIds(await dbGetMeta(MANTIS_DELETED_META_KEY, []));
   await loadSettingsFromDb();
+  applyIncomingRecordOptions(); // offener Trainingsnachweis-Dialog
   await refreshAfterMasterImport(); // zeichnet auch das Erfassen neu (MantisX-Karte je nach Einstellung)
   if (store.activeView === 'backup') renderBackupView(); // Schalter in den Einstellungen
 }

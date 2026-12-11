@@ -509,3 +509,56 @@ test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import 
   await expect(days.nth(1)).toContainText('16.10.2026 · Training – schon importiert, gelöscht');
   await expect(page.locator('#btnMantisImport')).toBeDisabled();
 });
+
+/* ------------------------------ Trainingsnachweis: offener Dialog zieht beim Abgleich nach ------------------------------ */
+
+test('Trainingsnachweis: offener Dialog übernimmt Optionen aus dem Abgleich, eigene Änderungen bleiben', async ({ page, context, browser }) => {
+  const email = `nachweis-${Date.now()}@example.com`;
+  const uid = await createUser(email);
+  await page.goto(APP);
+  await captureAndSave(page, ['9', 'T']);
+  await setUpDevice(page, email, { first: true });
+  await expect(syncResult(page)).toContainText('hochgeladen');
+
+  const context2 = await browser.newContext({ serviceWorkers: 'block' });
+  const page2 = await context2.newPage();
+  await setUpDevice(page2, email, { first: false });
+  await page2.click('#btnCloudSync');
+  await page2.click('#btnConfirmOk');
+  await expect(syncResult(page2)).toContainText('heruntergeladen');
+
+  // Gerät A: Dialog offen, eigene Änderung (Spalte Standaufsicht aus) – noch nicht gespeichert
+  await page.click('#btnHeaderHome');
+  await page.click('#homeTileProof');
+  await page.click('#btnOpenRecord');
+  await expect(page.locator('#recordModal')).toBeVisible();
+  await expect(page.locator('#recordShowResults')).toBeChecked();
+  await page.locator('#recordShowSignatureColumn').uncheck();
+
+  // Gerät B: „Ergebnisse anzeigen“ aus und Vorschau öffnen (speichert die Optionen → Cloud)
+  await page2.click('#btnHeaderHome');
+  await page2.click('#homeTileProof');
+  await page2.click('#btnOpenRecord');
+  await page2.locator('#recordShowResults').uncheck();
+  await page2.click('#btnRecordPreview');
+  await expect(page2.locator('#recordPreview')).toBeVisible();
+  const recordIds = async () => ((await api(`${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/users/${uid}/records?pageSize=100`)).documents || [])
+    .map(d => d.name.split('/').pop());
+  await expect.poll(recordIds, { timeout: 15000 }).toContain('setting:recordOptions');
+  await context2.close();
+
+  // Gerät A: automatischer Abgleich (wieder online) – Dialog zieht nach, eigene Änderung bleibt
+  await context.setOffline(true);
+  await context.setOffline(false);
+  await expect(page.locator('#recordShowResults')).not.toBeChecked({ timeout: 15000 });
+  await expect(page.locator('#recordShowSignatureColumn')).not.toBeChecked();
+  await expect(page.locator('#recordModal')).toBeVisible();
+
+  // Vorschau speichert den zusammengeführten Stand; erneut geöffnet: beide aus
+  await page.click('#btnRecordPreview');
+  await page.click('#btnRecordBack');
+  await page.click('#btnRecordClose');
+  await page.click('#btnOpenRecord');
+  await expect(page.locator('#recordShowResults')).not.toBeChecked();
+  await expect(page.locator('#recordShowSignatureColumn')).not.toBeChecked();
+});

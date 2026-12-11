@@ -130,7 +130,7 @@ Gelöschte Datensätze bleiben als Grabstein (`deletedAt`, `enc: ''`) dauerhaft 
 | `authority` | Meta `authorityLog` | Behördenkontakte |
 | `shooter` | Meta `shooterProfile`, feste ID `me` (nur wenn ein Feld außer Land ausgefüllt ist) | Schützendaten |
 | `mantis` | Meta `mantisDeletedIds` als `{ ids }`, feste ID `deleted` (nur wenn nicht leer); beim Einspielen **Vereinigung** mit dem lokalen Stand (sortiert, max. 5000), ist sie größer als der Cloud-Stand → eigene Änderung, wird hochgeladen | Gelöschte MantisX-Sessions |
-| `setting` | je Einstellung ein Datensatz, ID = Meta-Schlüssel, Inhalt `{ value }`: `mantisEnabled` (bool), `afterSaveOffer` (bool), `recordOptions` (Objekt; `journal.js`: `SYNC_SETTINGS`). Neuerer Stand gewinnt; unbekannte Schlüssel/ungültige Werte → „nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)“; Löschung → Standardwert. Nur gesetzte Einstellungen werden übertragen | Einstellungen |
+| `setting` | je Einstellung ein Datensatz, ID = Meta-Schlüssel, Inhalt `{ value }`: `mantisEnabled` (bool), `afterSaveOffer` (bool), `recordOptions` (Objekt; `journal.js`: `SYNC_SETTINGS`). Neuerer Stand gewinnt; unbekannte Schlüssel/ungültige Werte → „nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)“; Löschung → Standardwert. Nur gesetzte Einstellungen werden übertragen. Offener Trainingsnachweis-Dialog: im Dialog unveränderte Optionen übernehmen den eingehenden Stand, eigene bleiben (`mergeRecordOptions`, Zeitraum als Ganzes) | Einstellungen |
 
 **Nicht abgeglichen** (gerätebezogen): Entwurf (`localStorage`), `lastBackupAt`, `autoSync` (automatischer Abgleich),
 Papierkorb-Inhalt (Löschungen von anderswo landen aber im Papierkorb), alle Cloud-Meta-Schlüssel (Konfiguration,

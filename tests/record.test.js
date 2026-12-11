@@ -3,7 +3,7 @@ import { sanitizeClubList, sanitizeShooter } from '../src/js/core/people.js';
 import {
   buildMonthStrip, buildRecordData, buildRecordHtml, buildRecordTitle, describeRecordFilter, filterRecordSessions,
   listRecordLocations, resolveRecordPeriod, sanitizeRecordOptions, selectedRecordTypes,
-  countTermine, recordTerminKey, summarizeRecentRecord, weaponCategory
+  countTermine, mergeRecordOptions, recordTerminKey, summarizeRecentRecord, weaponCategory
 } from '../src/js/core/record.js';
 
 const ses = (date, extra = {}) => ({
@@ -309,5 +309,32 @@ describe('Dokument', () => {
   it('Titel = Dateiname der PDF', () => {
     expect(buildRecordTitle(shooter, '2026-01-01', '2026-01-31')).toBe('Trainingsnachweis_Max-M-Muster_2026-01-01_2026-01-31');
     expect(buildRecordTitle(null, '2026-01-01', '2026-01-31')).toBe('Trainingsnachweis_2026-01-01_2026-01-31');
+  });
+});
+
+describe('mergeRecordOptions (offener Dialog + eingehender Abgleich)', () => {
+  const base = sanitizeRecordOptions({ period: '12m', showResults: true, excludedClubIds: [] });
+
+  it('im Dialog unveränderte Optionen übernehmen den eingehenden Stand', () => {
+    const incoming = { ...base, showResults: false, excludedClubIds: ['c1'] };
+    expect(mergeRecordOptions(base, base, incoming)).toEqual(sanitizeRecordOptions(incoming));
+  });
+
+  it('im Dialog geänderte Optionen bleiben, andere kommen aus dem Abgleich', () => {
+    const local = { ...base, showSignatureColumn: false };
+    const incoming = { ...base, showResults: false, showSignatureColumn: true };
+    expect(mergeRecordOptions(base, local, incoming)).toMatchObject({ showResults: false, showSignatureColumn: false });
+  });
+
+  it('Zeitraum als Ganzes: eigener Zeitraum bleibt komplett, sonst kommt der eingehende komplett', () => {
+    const local = { ...base, period: 'custom', from: '2026-01-01', to: '2026-06-30' };
+    const incoming = { ...base, period: 'custom', from: '2025-01-01', to: '2025-12-31' };
+    expect(mergeRecordOptions(base, local, incoming)).toMatchObject({ period: 'custom', from: '2026-01-01', to: '2026-06-30' });
+    expect(mergeRecordOptions(base, base, incoming)).toMatchObject({ period: 'custom', from: '2025-01-01', to: '2025-12-31' });
+  });
+
+  it('ohne eingehende Änderung bleibt der Arbeitsstand', () => {
+    const local = { ...base, excludedTypes: ['dryfire'] };
+    expect(mergeRecordOptions(base, local, base)).toEqual(sanitizeRecordOptions(local));
   });
 });
