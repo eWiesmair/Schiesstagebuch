@@ -6,6 +6,7 @@ import { isEditingFromEntry, switchView } from './editor.js';
 import { openEntryView } from './entryView.js';
 import { closePngModal } from './export.js';
 import { bindNavHistory } from './navHistory.js';
+import { closeMoveRunModal } from './moveRun.js';
 import { closeRecordModal, closeRecordPreview } from './record.js';
 import { returnFromEditorToEntry } from './sessions.js';
 import { closeShotPlot } from './shotPlot.js';
@@ -17,6 +18,7 @@ const OVERLAYS = [
   ['zoomModal', closeZoomModal],
   ['shotPlotModal', closeShotPlot],
   ['pngModal', closePngModal],
+  ['moveRunModal', closeMoveRunModal],
   ['afterSaveModal', closeAfterSaveSheet],
   ['recordPreview', closeRecordPreview],
   ['recordModal', closeRecordModal]

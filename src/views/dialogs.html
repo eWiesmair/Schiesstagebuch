@@ -63,6 +63,29 @@
     </div>
   </div>
 
+  <!-- ================= DURCHGANG VERSCHIEBEN ================= -->
+  <div id="moveRunModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-md rounded-2xl bg-tactical-900 border border-gold-500/30 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-base font-bold text-white">Durchgang verschieben</h2>
+        <button id="btnMoveRunClose" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 text-sm font-semibold transition" aria-label="Schließen">✕</button>
+      </div>
+      <label class="block space-y-1">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Durchgang</span>
+        <select id="selectMoveRun" class="w-full min-w-0 px-2.5 py-2 rounded-lg bg-tactical-950 border border-white/15 text-sm text-white"></select>
+      </label>
+      <label class="block space-y-1">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">In Aktivität</span>
+        <select id="selectMoveRunTarget" class="w-full min-w-0 px-2.5 py-2 rounded-lg bg-tactical-950 border border-white/15 text-sm text-white"></select>
+      </label>
+      <p id="moveRunHint" class="text-[11px] text-slate-400">Nur Training und DryFire. Beide Aktivitäten werden gespeichert (auch im Cloud-Abgleich).</p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="btnMoveRunCancel" type="button" class="py-2.5 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-sm font-semibold text-slate-200 transition">Abbrechen</button>
+        <button id="btnMoveRunOk" type="button" class="py-2.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-sm font-bold text-slate-950 transition">Verschieben</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= PNG ERSTELLEN ================= -->
   <div id="pngModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-md rounded-2xl bg-tactical-900 border border-gold-500/30 p-5 shadow-2xl space-y-4">

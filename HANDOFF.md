@@ -1,54 +1,47 @@
 # HANDOFF
-- **Datum:** 2026-12-11 | **Branch/Tag:** `claude/gracious-wright-m92kg3` (PR #119 „MantisX-Import: offene Vorschau zieht bei Cloud-Abgleich nach“, Basis main nach #122) | **Status:** `stabil`
+- **Datum:** 2026-12-11 | **Branch/Tag:** `claude/gracious-wright-m92kg3` (PR „Durchgang zwischen Aktivitäten verschieben“, Basis main nach #119) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR):** Offene MantisX-Import-Vorschau rechnet bei jedem Zeichnen mit `store.mantisDeletedIds` statt mit einer beim Dateiwählen gelesenen Meta-Kopie. Eingehender Abgleich (`reloadFromDb` → `refreshSessionsFromDb` → `renderBackupView` → `renderMantisImport`) bzw. Backup-Import aktualisiert die offene Vorschau sofort (Einträge, Papierkorb, Löschliste).
-- **Einstellungen im Cloud-Abgleich** (#118): Datensatz-Art `setting`, je Einstellung `setting:<Meta-Schlüssel>` `{ value }` (verschlüsselt):
-  - `mantisEnabled`, `afterSaveOffer`, `recordOptions` (Liste `SYNC_SETTINGS` in `core/journal.js`). Neuerer Stand gewinnt; nur gesetzte Einstellungen werden übertragen.
-  - Einspielen (`planRemoteApply`, Zweig `setting`): unbekannte Schlüssel/ungültige Werte → `skipped` (reason `kind`); Cloud-Löschung → Standardwert. Danach `loadSettingsFromDb` (ui/storage.js).
-  - Gerätebezogen, NICHT synchronisiert: `autoSync`, Cloud-Konfiguration/Schlüssel/Lesezeiger, `lastBackupAt`, Entwurf.
-- **Regel Datenkonsistenz** (#121, `CLAUDE.md`): Datenstruktur-Änderungen im selben PR in DB, JSON-Backup (Export+Import), Cloud-Abgleich, weiteren Ausgaben, Tests, Doku nachziehen; Checkliste in der PR-Beschreibung. Dieser PR ändert keine Datenstruktur (nur UI-Lesequelle).
-- **Konsistenz-Test** (#122): `tests/dataConsistency.test.js` (6 Tests) – Meta-Schlüssel ↔ `SYNC_META_KEYS`/`LOCAL_ONLY_META_KEYS` ↔ `SYNC_KINDS` ↔ Backup-Export/-Import ↔ Doku (`docs/Firebase-Sync-Konzept.md`, Tabelle „Felder der Backup-Datei“ in `docs/Speicherkonzept.md`). Nie abschwächen; neue gerätebezogene Schlüssel mit Begründung in `LOCAL_ONLY_META_KEYS`.
-- **Einstellungen im JSON-Backup** (#120): Feld `settings` `{ mantisEnabled, afterSaveOffer, recordOptions }` (`sanitizeBackupSettings`). Import (`planBackupSettings`): nur Einstellungen, die auf dem Gerät noch nicht gespeichert sind UND vom Standard (`BACKUP_SETTING_DEFAULTS`) abweichen; Dialog „Einstellungen (MantisX, …)“; danach per `dbSetMeta` ins Journal → Cloud.
-- **MantisX** (#115–#117): CSV-Import (Einstellungen → Funktionen → `#mantisImportCard`), je Session ein Durchgang; bekannte IDs (Einträge, `mantisSkipped`, Papierkorb, `store.mantisDeletedIds`) nie neu angelegt. Löschliste als Datensatz `mantis:deleted` (Vereinigung lokal ∪ Cloud, `mergeMantisDeletedIds`), JSON-Backup-Feld `mantisDeletedIds`. Android-Dateiauswahl vom Nutzer auf echtem Handy geprüft.
-- `store.mantisDeletedIds` nachgeführt: Start (main.js), Löschen (ui/trash.js), Cloud-Einspielen (`reloadFromDb`), Backup-Import (ui/backup.js).
-- Foto-KI für Scheiben: laut Nutzer in eigenen Tests funktionsfähig.
-- Verifiziert lokal (nach Merge von main): Lint, Build, 483 Unit-Tests (inkl. Konsistenz-Test), 14 Regel-Tests + 6 Firebase-E2E (Emulator), 144 E2E (desktop + pixel7). Neuer E2E-Schritt (Gerät C) schlägt ohne Fix nachweislich fehl (bleibt „2 neu“).
+- **Neu (dieser PR): Durchgang verschieben.** Eintrag-Ansicht → Knopf `#btnEntryMoveRun` „Durchgang verschieben …“ (nur bei Sensor + eingetragenen Durchgängen) → Dialog `#moveRunModal`: Durchgang wählen (`#selectMoveRun`), Ziel (`#selectMoveRunTarget`) → „Verschieben“.
+  - Ziele (`listMoveTargets`): alle anderen Aktivitäten mit Sensor-Art (Training inkl. ohne Ablauf, DryFire), nach Datumsabstand, dann neueste. „nicht möglich“ (deaktiviert): 30 Durchgänge erreicht oder gleiche MantisX-ID schon im Ziel.
+  - Plan (`planMoveSensorRun`): Quelle ohne den Durchgang, Ziel hinten angefügt, Ziel-Sensor gesetzt; `updatedAt` beider = jetzt, `summary` neu (`toStoredSession`). MantisX-ID wandert mit (nicht in `mantisSkipped` der Quelle; im Ziel aus `mantisSkipped` entfernt) → CSV-Import zeigt „schon importiert“.
+  - Training ohne Ablauf: `shotCount` wird nur nachgeführt, wenn er vorher der Summe der Durchgänge entsprach (bzw. leer und Summe 0).
+  - Speichern: `dbPutSessions([quelle, ziel])` (eine Transaktion, Journal → Cloud), `upsertStoreSessions`, Ansicht der Quelle sofort neu (ohne erneuten Navigationsschritt). Im Editor ohne Änderungen offen → Editor-Stand nachgeführt; mit ungespeicherten Änderungen (`store.isDirty`) an Quelle/Ziel → gesperrt mit Hinweis.
+  - Dialog schließt per ✕, Abbrechen, Hintergrund, Escape, Zurück-Taste (`OVERLAYS` in backButton.js).
+  - Quelle ohne Durchgänge bleibt als Aktivität bestehen (Toast „hier keine Durchgänge mehr“).
+- Datenkonsistenz (CLAUDE.md): keine neue Datenstruktur – DB, Backup, Sync, Konsistenz-Test unverändert; beide Einträge laufen über den normalen Speicherweg.
+- **Aus #119:** offene MantisX-Import-Vorschau rechnet mit `store.mantisDeletedIds` (zieht bei Abgleich/Backup-Import nach).
+- **Aus #118/#120–#122:** Einstellungen (`mantisEnabled`, `afterSaveOffer`, `recordOptions`) im Cloud-Abgleich (`setting:<key>`) und JSON-Backup (`settings`); Regel Datenkonsistenz; Konsistenz-Test `tests/dataConsistency.test.js`.
+- **MantisX** (#115–#117): CSV-Import, Löschliste `mantis:deleted` (Vereinigung), Backup-Feld `mantisDeletedIds`. Android-Dateiauswahl und Foto-KI vom Nutzer geprüft.
+- Verifiziert lokal: Lint, Build, 490 Unit-Tests (+7 `tests/moveRun.test.js`), 14 Regel-Tests + 6 Firebase-E2E (Emulator), 146 E2E (desktop + pixel7, +1 Verschieben). Screenshot Dialog/Knopf auf Pixel 7 geprüft.
 
 ## Relevante Dateien
-- `CLAUDE.md`: Abschnitt „Datenkonsistenz“ (#121, Verweis auf Konsistenz-Test #122).
-- `tests/dataConsistency.test.js` (#122): `LOCAL_ONLY_META_KEYS`, `STORE_KEY`, `fullSample()` hier pflegen.
-- `src/js/ui/mantisImport.js`: **dieser PR** – `pending.deletedIds`/`dbGetMeta` entfernt, `planMantisImport(… deletedIds: store.mantisDeletedIds)`.
-- `e2e-firebase/cloud.spec.js`: **dieser PR** – MantisX-Test um Gerät C ergänzt: Vorschau vor erstem Abgleich offen („2 neu“), nach „Jetzt abgleichen“ „2 unverändert“, 29.10. und 16.10. „schon importiert, gelöscht“ (nur über Löschliste bekannt). Aus #118: B hat MantisX nach Abgleich an; B schaltet „Nach dem Speichern“ aus → A aus.
-- `src/js/core/journal.js`: `SYNC_SETTINGS`, `metaKeyScope`, `metaKeyKind`, `mergeMantisDeletedIds`, `MANTIS_DELETED_*`.
-- `src/js/core/cloudSync.js`: `planRemoteApply` Zweige `setting`, `mantis`. `src/js/core/db.js`: `toJournalScope` über `metaKeyScope`.
-- `src/js/ui/cloudSync.js`: `reloadFromDb`. `src/js/ui/storage.js`: `loadSettingsFromDb`. `ui/sessions.js`: `renderSessionViews` (zeichnet aktive Ansicht neu).
-- `src/js/core/mantisImport.js`: Parser, `planMantisImport`, `addDeletedMantisIds`.
-- `src/js/core/backup.js`: `buildBackupObject` (+ `settings`, `mantisDeletedIds`), `sanitizeBackupSettings`, `planBackupSettings`, `mergeBackupMantisIds`. `ui/backup.js`: `readStoredSettings`, `applyImport`.
-- Tests: `tests/journal.test.js`, `tests/cloudSync.test.js`, `tests/backup.test.js`, `e2e/mantisImport.spec.js` (u. a. Backup mit `settings` → neues Gerät hat MantisX an), `e2e/mantisCsv.js`.
-- Doku: README (MantisX, Backup-Felder, Cloud-Abgleich), `docs/Firebase-Sync-Konzept.md`, `docs/Firebase-Einrichtung.md`, `docs/Speicherkonzept.md`.
+- `src/js/core/moveRun.js` (**neu**): `canMoveRunsFrom`, `listMoveTargets`, `planMoveSensorRun`, `MOVE_RUN_REASONS` (rein).
+- `src/js/ui/moveRun.js` (**neu**): Dialog, `openMoveRunModal(sourceId, onMoved)`, `closeMoveRunModal`, `bindMoveRunEvents`, `describeMoveTarget`.
+- `src/js/ui/entryView.js`: Knopf-Sichtbarkeit in `renderEntryView`, Klick → Dialog, Rückruf aktualisiert `store.viewState`.
+- `src/views/entry.html` (Knopf in „Eckdaten“), `src/views/dialogs.html` (`#moveRunModal`); `main.js`, `ui/backButton.js`, `ui/events.js` (Escape) angebunden.
+- Tests: `tests/moveRun.test.js`, `e2e/mantisImport.spec.js` (Import → DryFire-Durchgang ins Training → Ansicht aktualisiert → erneuter CSV-Import „2 unverändert“).
+- Doku: README (MantisX-Abschnitt, Dateiliste `moveRun.js`).
+- Weiter wichtig: `core/mantisImport.js`, `core/sensor.js`, `core/journal.js`, `core/cloudSync.js`, `core/backup.js`, `ui/cloudSync.js` (`reloadFromDb`), `ui/sessions.js`.
 
 ## Entscheidungen & verworfene Ansätze
-- Vorschau liest Löschliste aus dem Store (eine Quelle, überall nachgeführt) statt bei Abgleich erneut aus IndexedDB – kein eigener Beobachter nötig, da Abgleich die Backup-Ansicht ohnehin neu zeichnet.
-- Regressionstest mit eigenem Gerät C, weil Gerät B die MantisX-Freigabe per Abgleich erhalten soll (#118) und daher die Vorschau vor dem Abgleich nicht öffnen kann.
-- Ein Datensatz je Einstellung (keine gegenseitigen Überschreibungen); `autoSync`/`lastBackupAt` bewusst lokal.
-- Backup-Import überschreibt keine vorhandenen Einstellungen; Standardwerte werden nicht gespeichert (kein Sync-Datensatz, der andere Geräte zurücksetzt).
-- Löschliste als **ein** Datensatz mit Vereinigung statt „neuerer Stand gewinnt“; Backup-Import und Cloud entfernen nie IDs.
-- Firestore-Regeln prüfen keine `kind`-Werte; ältere App-Versionen überspringen `setting`/`mantis` („nicht übernommen“).
-- Aus #115/#116: CSV direkt in der App statt KI; live fire → Training des Tages; Import überschreibt keine Benutzeränderungen; kein „Gelöschte erneut importieren“.
-- Bisherige gelten: Scheiben-Kopie je Aktivität; `SUMMARY_VERSION` bei Kennzahl-Änderung erhöhen; neue Stores → `DB_VERSION` + Migration; `store.sessions` nie in place ändern; IndexedDB nur über `core/db.js`; je Thema ein PR, Merge-Commit nur bei grüner CI; `dist/` nicht committen.
+- Verschieben in der **Eintrag-Ansicht** (gespeicherte Einträge, atomar) statt im Editor: im Editor wären ungespeicherte Entwürfe beteiligt; Verwerfen hätte den Durchgang doppelt (Quelle gespeichert + Ziel) hinterlassen.
+- Kein „neue Aktivität als Ziel“ (bewusst klein gehalten; ggf. erst Aktivität anlegen, dann verschieben).
+- Verschobene MantisX-ID nicht als „entfernt“ merken – sie liegt im Ziel und gilt dort als bekannt.
+- Aus #119: Vorschau liest Löschliste aus dem Store. Aus #118–#122: ein Datensatz je Einstellung; Backup-Import überschreibt keine Einstellungen; Konsistenz-Test nie abschwächen.
+- Bisherige gelten: Löschliste als ein Datensatz mit Vereinigung; CSV direkt in der App; live fire → Training des Tages; Import überschreibt keine Benutzeränderungen; Scheiben-Kopie je Aktivität; `SUMMARY_VERSION` bei Kennzahl-Änderung erhöhen; neue Stores → `DB_VERSION` + Migration; `store.sessions` nie in place ändern; IndexedDB nur über `core/db.js`; je Thema ein PR, Merge-Commit nur bei grüner CI; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- Offener Trainingsnachweis-Dialog übernimmt eingehende `recordOptions` erst beim nächsten Öffnen (und überschreibt sie bei Änderung im offenen Dialog).
+- Verschieben: Sperre bei ungespeicherten Editor-Änderungen nur per Code geprüft (kein E2E); kein „Rückgängig“ (zurückverschieben möglich); mehrere Durchgänge nur einzeln.
+- Offener Trainingsnachweis-Dialog übernimmt eingehende `recordOptions` erst beim nächsten Öffnen.
 - Hinweis bei `skipped` (reason `kind`, z. B. alte App-Version) lautet „gleicher Name, andere ID“ – unpassend.
-- Backup-Import kann eine hier bereits gesetzte Einstellung nicht ändern (bewusst; ggf. von Hand umschalten).
-- Durchgang zwischen Aktivitäten verschieben nicht möglich.
+- Backup-Import kann eine bereits gesetzte Einstellung nicht ändern (bewusst).
 - MantisX-Import: Fehlerbilder-Übersetzungen nur für bekannte Codes; keine Fehlerbilder-Auswertung über mehrere Aktivitäten. Neue Trainings aus live fire ohne Wertungsmodus/Munition/Stand.
 - CI-Pin `ubuntu-24.04` lösen, sobald Playwright Ubuntu 26.04 unterstützt.
 - LP-Maße nicht nachgemessen; X-Statistik bei Wertung „plus“; alte Einträge ohne `scoringProfileId`; Profil-Formular aktualisiert Scheiben-Auswahl nicht live.
-- Konsistenz-Test prüft nicht: Papierkorb/Teilen/Export, Stores außer `sessions`/`meta`, `localStorage`; Doku-Prüfung nur auf Vorkommen der Namen.
+- Konsistenz-Test prüft nicht: Papierkorb/Teilen/Export, Stores außer `sessions`/`meta`, `localStorage`.
 - Unverändert offen: Journal-Beobachter lesen alle Zeilen; Migration/Lesezeiger nicht auf echtem Handy geprüft; „Sync-Passwort vergessen“ nur manuell; Stufe C Cloud (Gerät per Link/QR verbinden, Sync-Passwort ändern, Cloud löschen + neu hochladen, Rückfrage bei Kontowechsel); Datensätze ≥ 700.000 Zeichen; Papierkorb ohne „Rückgängig“; 320-px-Displays; Fallscheiben ohne Zeitnahme; E2E ohne Offline/Teilen/IPSC-Tastenfeld.
 
 ## Nächster Schritt
-- Nutzer: App auf allen Geräten aktualisieren, je einmal „Jetzt abgleichen“; MantisX-Vorschau offen lassen und abgleichen → gelöschte Einträge sofort „schon importiert, gelöscht“.
-- Danach optional: Hinweistext für `skipped` reason `kind` korrigieren; Trainingsnachweis-Dialog bei eingehenden `recordOptions` nachführen; Fehlerbilder-Verlauf in der Analyse.
+- Nutzer: App aktualisieren, in einem MantisX-Eintrag „Durchgang verschieben …“ ausprobieren (z. B. live-fire-Durchgang aus falschem Training).
+- Danach optional: Hinweistext für `skipped` reason `kind` korrigieren; Trainingsnachweis-Dialog bei eingehenden `recordOptions` nachführen; Fehlerbilder-Verlauf in der Analyse; Ø Ziehzeit-Trend.
