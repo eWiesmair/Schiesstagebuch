@@ -12,9 +12,10 @@
   - Einzelseiten blenden den Aufklapp-Kopf aus; Seiten mit mehreren Abschnitten (`cloud`) zeigen Karten mit Kopf/Kurzinfo; Unterbereiche sind beim Öffnen aufgeklappt.
   - Gemini-Texte: „Gem“ → „Skill“ (Info-Seite, Toast, README, docs/Scheibenfoto-KI.md; alter Menüpfad „Gems → Neuer Gem“ entfernt).
 - Statussymbol-Klick (`#syncBadge`) und Geräte-Link öffnen `backup:cloud`.
+- **Aus #131:** Konsistenz-Test erweitert (`tests/dataConsistency.test.js`, +6: IndexedDB-Stores, `localStorage`-Schlüssel, Teilen, Papierkorb, Feld-Rundreise, Kennzahlen; nur Test/Doku).
 - **Aus #129/#130 (main):** Status-Symbol im App-Kopf für den Cloud-Abgleich; Backup-Erinnerung getrennt vom Cloud-Abgleich (alle Daten zählen, mit Cloud nur monatlich, abschaltbar `#toggleBackupReminder`).
 - **Aus #128:** Weiteres Gerät per Link/QR verbinden. **Aus #127:** Sync-Passwort ändern, Cloud-Daten löschen und neu hochladen. Frühere: Durchgang verschieben, MantisX-Import/Löschliste, Einstellungen im Sync/Backup, Konsistenz-Test `tests/dataConsistency.test.js`.
-- Verifiziert lokal: Lint, Build, 517 Unit-Tests, 154 E2E (desktop + pixel7), `npm run test:firebase` (14 Regel-Tests + 11 Firebase-E2E). Hub/Unterseiten per Screenshot (390 px) geprüft; Desktop-Breite nicht visuell geprüft.
+- Verifiziert lokal: Lint, Build, 523 Unit-Tests, 154 E2E (desktop + pixel7), `npm run test:firebase` (14 Regel-Tests + 11 Firebase-E2E). Hub/Unterseiten per Screenshot (390 px) geprüft; Desktop-Breite nicht visuell geprüft.
 
 ## Relevante Dateien
 - `src/js/ui/settingsNav.js` (neu): `SETTINGS_PAGES`, `parseViewName`, `settingsBackTarget`, `applySettingsPage`.
@@ -36,7 +37,7 @@
 - Gemini: neuer Menüpfad für „Skill“ nicht verifiziert (Doku nennt ihn bewusst nicht).
 - Verschieben: kein „Rückgängig“; Backup-Import ändert gesetzte Einstellung nicht (bewusst).
 - CI-Pin `ubuntu-24.04` lösen, sobald Playwright Ubuntu 26.04 unterstützt.
-- Unverändert offen: Geräte-Link/QR auf echtem Handy ungeprüft; Cloud neu aufbauen nur im Emulator geprüft; zu große Datensätze (≥ 700.000 Zeichen) nur lokal; Papierkorb ohne „Rückgängig“; 320-px-Displays; Konsistenz-Test prüft nicht Papierkorb/Teilen/Export.
+- Unverändert offen: Geräte-Link/QR auf echtem Handy ungeprüft; Cloud neu aufbauen nur im Emulator geprüft; zu große Datensätze (≥ 700.000 Zeichen) nur lokal; Papierkorb ohne „Rückgängig“; 320-px-Displays; Konsistenz-Test prüft nicht: Export (PNG/Trainingsnachweis), MantisX-Import-Felder.
 
 ## Nächster Schritt
 - Nutzer: App aktualisieren, Einstellungen am Handy durchklicken (Übersicht, Funktionen mit ⓘ, Cloud & Datenbank, Bereinigung inkl. „Cloud-Daten löschen“), Rückmeldung zu Texten/Reihenfolge.
