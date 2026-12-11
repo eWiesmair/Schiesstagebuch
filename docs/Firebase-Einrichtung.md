@@ -82,6 +82,11 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 
 ## Im Alltag
 
+**Status-Symbol oben rechts** (erscheint, sobald die Cloud verbunden ist; Tippen öffnet Einstellungen → Cloud-Abgleich):
+✓ alles abgeglichen · ↑3 drei Änderungen warten auf den Abgleich · ⟳ gleicht gerade ab · ⏸ offline bzw. Cloud nicht
+erreichbar (normal – der Abgleich folgt automatisch) · ⚠ Handlung nötig (Einrichtung nicht abgeschlossen, z. B. neu
+anmelden/entsperren, oder der letzte Abgleich meldete einen Hinweis/Fehler – Text im Abschnitt „Cloud-Abgleich“).
+
 **Automatisch abgleichen** (Häkchen im Abschnitt, Standard: an, gilt je Gerät):
 
 | Wann | Was passiert |

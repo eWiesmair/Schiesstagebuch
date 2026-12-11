@@ -8,7 +8,7 @@ import { MAX_ENC_LENGTH } from '../core/cloudRules.js';
 import { describeCloudError, isKnownCloudError } from '../core/cloudSetup.js';
 import {
   AUTO_SYNC_DEBOUNCE_MS, AUTO_SYNC_META_KEY, buildLocalRecordIndex, CLOUD_SYNC_META_KEY, compareSyncState, decideAutoSync,
-  countSkipped, describeSyncPlan, describeSyncResult, nextReadCursor, planCloudRead, planPendingUpload, summarizeLocalJournal,
+  countSkipped, describeSyncBadge, describeSyncPlan, describeSyncResult, nextReadCursor, planCloudRead, planPendingUpload, summarizeLocalJournal,
   SYNC_KIND_LABELS, SYNC_KINDS, SYNC_SCHEMA_VERSION
 } from '../core/cloudSync.js';
 import { CryptoError, decryptJson, encryptJson } from '../core/crypto.js';
@@ -28,9 +28,10 @@ import { deleteAllRecords, listRecords, listRecordsSince, putRecord } from '../c
 import { store } from '../store.js';
 import { refreshAfterMasterImport, renderBackupView } from './backup.js';
 import { getCloudContext, waitForCloud } from './cloud.js';
-import { setSectionSummary } from './collapsible.js';
+import { setSectionOpen, setSectionSummary } from './collapsible.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
+import { switchView } from './editor.js';
 import { applyIncomingRecordOptions } from './record.js';
 import { loadSettingsFromDb } from './storage.js';
 
@@ -44,7 +45,8 @@ const sync = {
   compare: null,    // { at, cmp } letzter Vergleich lokal ↔ Cloud
   compareBusy: false,
   compareError: '',
-  pending: 0        // noch nicht hochgeladene Änderungen laut Journal (Anzeige im Cloud-Abgleich)
+  pending: 0,       // noch nicht hochgeladene Änderungen laut Journal (Anzeige im Cloud-Abgleich)
+  unreachable: false // letzter Abgleich scheiterte an der Verbindung (Status-Symbol ⏸ statt ⚠)
 };
 
 const auto = {
@@ -58,6 +60,7 @@ const isOnline = () => navigator.onLine !== false;
 
 export async function initCloudSync() {
   sync.last = await dbGetMeta(CLOUD_SYNC_META_KEY, null);
+  setPending(summarizeLocalJournal(await dbGetJournal()).pending);
   auto.enabled = (await dbGetMeta(AUTO_SYNC_META_KEY, true)) !== false;
   onJournalChange((journal) => {
     const { pending } = summarizeLocalJournal(journal);
@@ -88,7 +91,34 @@ const isReady = (ctx) => ctx.step === 'ready' && ctx.user && ctx.localKey && ctx
 
 /* ---------- Anzeige: Cloud-Abgleich ---------- */
 
+const BADGE_TONES = {
+  ok: 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300',
+  pending: 'bg-gold-500/15 border-gold-500/35 text-gold-300',
+  busy: 'bg-sky-500/15 border-sky-500/35 text-sky-300',
+  offline: 'bg-white/5 border-white/15 text-slate-300',
+  attention: 'bg-amber-500/15 border-amber-500/45 text-amber-300'
+};
+
+// Status-Symbol im App-Kopf (nur mit eingerichteter Cloud); Tippen öffnet Einstellungen → Cloud-Abgleich
+export function renderSyncBadge() {
+  const el = byId('syncBadge');
+  if (!el) return;
+  const ctx = getCloudContext();
+  const badge = describeSyncBadge({
+    configured: Boolean(ctx.config), step: ctx.step, online: isOnline(), busy: sync.busy, pending: sync.pending,
+    lastSynced: Boolean(lastSyncForContext(ctx)), resultTone: sync.resultTone, unreachable: sync.unreachable
+  });
+  el.classList.toggle('hidden', !badge);
+  if (!badge) return;
+  el.className = `shrink-0 min-w-[2.25rem] h-9 px-2.5 rounded-xl border text-xs font-bold tabular-nums transition active:scale-95 ${BADGE_TONES[badge.state]}`;
+  el.dataset.state = badge.state;
+  byId('syncBadgeSymbol').textContent = badge.symbol;
+  el.title = badge.label;
+  el.setAttribute('aria-label', `Cloud-Abgleich: ${badge.label}`);
+}
+
 export function renderCloudSyncPanel(cloudBusy = false) {
+  renderSyncBadge();
   const btn = byId('btnCloudSync');
   if (!btn) return;
   const ctx = getCloudContext();
@@ -120,6 +150,7 @@ function setPending(pending) {
   if (sync.pending === pending) return;
   sync.pending = pending;
   renderSyncInfo();
+  renderSyncBadge();
 }
 
 /* ---------- Anzeige: Datenbanken (Lokal / Cloud) ---------- */
@@ -379,6 +410,7 @@ async function runSyncTask(task, { background = false } = {}) {
   if (sync.busy) return;
   sync.busy = true;
   if (!background) sync.result = '';
+  sync.unreachable = false;
   renderCloudSyncPanel();
   renderDbCloud();
   try {
@@ -387,6 +419,7 @@ async function runSyncTask(task, { background = false } = {}) {
     logUnexpected(err);
     sync.result = (err && err.userMessage) || describeCloudError(err);
     sync.resultTone = 'error';
+    sync.unreachable = /^(?:firestore\/)?(unavailable|deadline-exceeded|not-connected)$|^auth\/network-request-failed$/.test(String((err && err.code) || ''));
   } finally {
     sync.busy = false;
     renderCloudSyncPanel();
@@ -534,6 +567,10 @@ export function startCloudReupload() {
 }
 
 export function bindCloudSyncEvents() {
+  byId('syncBadge').addEventListener('click', () => {
+    switchView('backup');
+    setSectionOpen('backupCloud', true);
+  });
   byId('btnCloudReupload').addEventListener('click', startCloudReupload);
   byId('btnCloudSync').addEventListener('click', startCloudSync);
   byId('btnCloudCompare').addEventListener('click', checkCloudState);
