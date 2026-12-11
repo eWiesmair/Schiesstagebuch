@@ -212,7 +212,7 @@ function renderDbCloud() {
   const ctx = getCloudContext();
   const ready = isReady(ctx); // nicht eingerichtet: Menüpunkt ist ausgeblendet (renderCloudSection)
   byId('btnCloudCompare').disabled = !ready || sync.compareBusy || sync.busy;
-  byId('btnCloudCompare').textContent = sync.compareBusy ? 'Prüfe …' : 'Cloud-Stand prüfen';
+  byId('btnCloudCompare').querySelector('span').textContent = sync.compareBusy ? 'Prüfe …' : 'Cloud-Stand prüfen';
 
   const compare = ready ? sync.compare : null;
   byId('dbCloudTableWrap').classList.toggle('hidden', !compare);
