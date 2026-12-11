@@ -1,8 +1,9 @@
 # HANDOFF
-- **Datum:** 2026-12-11 | **Branch/Tag:** `claude/nice-lamport-vshof6` (PR „Backup-Erinnerung getrennt vom Cloud-Abgleich“, Basis main nach #129) | **Status:** `stabil`
+- **Datum:** 2026-12-11 | **Branch/Tag:** `claude/nice-lamport-vshof6` (PR „Konsistenz-Test erweitert“, Basis main nach #130) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR): Backup-Erinnerung getrennt vom Cloud-Abgleich** (Cloud zählt bewusst **nicht** als Backup: Kopie desselben Bestands, Fehler werden mitsynchronisiert).
+- **Neu (dieser PR): Konsistenz-Test erweitert** (`tests/dataConsistency.test.js`, +6 Tests, nur Test/Doku, keine App-Änderung): IndexedDB-Stores (`STORE_*` ↔ `createObjectStore` ↔ `STORE_CLASSIFICATION` + Doku), `localStorage`-Schlüssel (`LOCAL_STORAGE_CLASSIFICATION`), Teilen (jede abgeglichene Liste in `SHARE_CATEGORIES` oder `NOT_SHARED_META_KEYS`; Teilen-Datei ohne Waffen/Schütze/Behörden), Feld-Rundreise eines Eintrags über Backup-Import/Cloud-Abgleich/Papierkorb, Snapshot der Kennzahlen-Felder (`SUMMARY_VERSION`). Export (PNG/Trainingsnachweis) nicht automatisch prüfbar (Sichten auf Eintragsfelder).
+- **Aus #130: Backup-Erinnerung getrennt vom Cloud-Abgleich** (Cloud zählt bewusst **nicht** als Backup: Kopie desselben Bestands, Fehler werden mitsynchronisiert).
   - `getBackupReminder(lastBackupAt, sessions, now, { enabled, cloud, changes })` (core/storage.js): ohne Cloud fällig bei Änderungen seit dem letzten Backup und ≥ 14 Tagen oder ≥ 5 Änderungen; **mit Cloud** nur bei ≥ 1 Änderung und ≥ 30 Tagen (`BACKUP_REMINDER_DAYS_CLOUD`); noch nie gesichert: einmal, aber nur mit Einträgen (frische App hat nur Standard-Modi/-Scheiben); `enabled=false` → nie.
   - **Zählung über alle Daten:** `countChangesSince(journal, lastBackupAt)` über das Änderungsprotokoll (Einträge, Stammdaten, Schütze, Behördenkontakte, MantisX-Löschliste; Löschungen zählen; `setting:*` nicht). `store.changedSinceBackup` wird in `initBackupReminder` (ui/storage.js, main.js nach `dbUpdateJournal`) gesetzt und per `onJournalChange` nachgeführt; `markBackupDone` → 0.
   - **Schalter** „Backup-Erinnerung anzeigen“ (`#toggleBackupReminder` in „JSON-Backup & Import“), Meta `backupReminderEnabled`, **je Gerät** (nicht abgeglichen/nicht im Backup; in `LOCAL_ONLY_META_KEYS` begründet). `store.cloudActive` = Konfiguration + Schlüssel auf diesem Gerät (`ui/cloud.js`). Zusammensetzung in `ui/backupReminder.js` (`currentBackupReminder`), genutzt von home.js/backup.js.
@@ -17,10 +18,11 @@
 - **Aus #119:** offene MantisX-Import-Vorschau rechnet mit `store.mantisDeletedIds` (zieht bei Abgleich/Backup-Import nach).
 - **Aus #118/#120–#122:** Einstellungen (`mantisEnabled`, `afterSaveOffer`, `recordOptions`) im Cloud-Abgleich (`setting:<key>`) und JSON-Backup (`settings`); Regel Datenkonsistenz; Konsistenz-Test `tests/dataConsistency.test.js`.
 - **MantisX** (#115–#117): CSV-Import, Löschliste `mantis:deleted` (Vereinigung), Backup-Feld `mantisDeletedIds`. Android-Dateiauswahl und Foto-KI vom Nutzer geprüft.
-- Verifiziert lokal: Lint, Build, 517 Unit-Tests (+6 Backup-Erinnerung/`countChangesSince` in `tests/storage.test.js`), 152 E2E (desktop + pixel7; +1 Schalter in `e2e/backupReminder.spec.js`), `npm run test:firebase` (14 + 11).
+- Verifiziert lokal: Lint, Build, 523 Unit-Tests (+6 Konsistenz), E2E unverändert (nur Tests/Doku geändert), `npm run test:firebase` (14 + 11).
 
 ## Relevante Dateien
-- **Dieser PR:** `src/js/core/storage.js` (`getBackupReminder`, `countChangesSince`), `src/js/ui/backupReminder.js` (neu), `src/js/ui/storage.js` (`initBackupReminder`, `setBackupReminderEnabled`, `markBackupDone`), `src/js/ui/home.js`/`backup.js` (nutzen `currentBackupReminder`), `src/js/ui/cloud.js` (`store.cloudActive`), `src/js/store.js`, `src/js/main.js`, `src/views/backup.html` (`#toggleBackupReminder`). Tests: `tests/storage.test.js`, `tests/dataConsistency.test.js` (`LOCAL_ONLY_META_KEYS`), `e2e/backupReminder.spec.js`.
+- **Dieser PR:** `tests/dataConsistency.test.js` (neuer Block „Stores, localStorage, Teilen, Papierkorb“), `docs/Speicherkonzept.md` (Hinweis auf Test).
+- **#130:** `src/js/core/storage.js` (`getBackupReminder`, `countChangesSince`), `src/js/ui/backupReminder.js` (neu), `src/js/ui/storage.js` (`initBackupReminder`, `setBackupReminderEnabled`, `markBackupDone`), `src/js/ui/home.js`/`backup.js` (nutzen `currentBackupReminder`), `src/js/ui/cloud.js` (`store.cloudActive`), `src/js/store.js`, `src/js/main.js`, `src/views/backup.html` (`#toggleBackupReminder`). Tests: `tests/storage.test.js`, `tests/dataConsistency.test.js` (`LOCAL_ONLY_META_KEYS`), `e2e/backupReminder.spec.js`.
 - **#129:** `core/cloudSync.js` (`describeSyncBadge`), `ui/cloudSync.js` (`renderSyncBadge`), `src/index.html` (`#syncBadge`); Tests `tests/cloudSync.test.js`, `e2e-firebase/cloud.spec.js`.
 - **#128:** `core/deviceLink.js`, `core/qrCode.js`, `ui/deviceLink.js`, `ui/cloud.js` (`adoptConfig`), `backup.html` (`#btnCloudDeviceLink`), `dialogs.html` (`#deviceLinkModal`); Tests `tests/deviceLink.test.js`, `e2e-firebase/cloud.spec.js` („Weiteres Gerät verbinden“).
 - **#127:** `ui/cloud.js` (`changeSyncPassword`), `ui/cloudSync.js` (`startCloudReupload`), `cloud/firebase.js` (`replaceKeyring`, `deleteAllRecords`), `core/db.js` (`dbClearSyncedMarks`), `backup.html` (`#cloudChangePass`, `#btnCloudReupload`).
@@ -58,12 +60,12 @@
 - MantisX-Import: Fehlerbilder-Übersetzungen nur für bekannte Codes; keine Fehlerbilder-Auswertung über mehrere Aktivitäten. Neue Trainings aus live fire ohne Wertungsmodus/Munition/Stand.
 - CI-Pin `ubuntu-24.04` lösen, sobald Playwright Ubuntu 26.04 unterstützt.
 - LP-Maße nicht nachgemessen; X-Statistik bei Wertung „plus“; alte Einträge ohne `scoringProfileId`; Profil-Formular aktualisiert Scheiben-Auswahl nicht live.
-- Konsistenz-Test prüft nicht: Papierkorb/Teilen/Export, Stores außer `sessions`/`meta`, `localStorage`.
+- Konsistenz-Test prüft nicht: Export (PNG/Trainingsnachweis), MantisX-Import-Felder.
 - Status-Symbol: Layout im schmalen App-Kopf (320–360 px) nicht per Screenshot geprüft; Aussehen/Texte nicht vom Nutzer gesehen.
 - Geräte-Link: Scannen/Öffnen auf echtem Handy (Kamera-App → Browser statt installierter PWA?) nicht geprüft; QR-Dichte (Version 12, 69 Module) auf kleinen Displays ungetestet.
 - Cloud neu aufbauen: nur im Emulator-E2E geprüft, nicht gegen echtes Projekt; Löschen in Stapeln zu 400 (große Cloud-Bestände ungetestet).
 - Unverändert offen: Journal-Beobachter lesen alle Zeilen; Migration/Lesezeiger nicht systematisch auf echtem Handy geprüft (Nutzer: bis #125 kein Datenverlust bemerkt); „Sync-Passwort vergessen“ nur manuell; B-Rest (gleichnamige Stammdaten zusammenführen statt überspringen, Timer „alle 5 min“, Wiederholen mit wachsendem Abstand); zu große Datensätze (≥ 700.000 Zeichen) bleiben nur lokal (Warnung, kein Aufteilen/Komprimieren; `tooLarge` nur per Unit-Test, nicht im Emulator-E2E); Papierkorb ohne „Rückgängig“; 320-px-Displays; Fallscheiben ohne Zeitnahme; E2E ohne Offline/Teilen/IPSC-Tastenfeld.
 
 ## Nächster Schritt
-- Nutzer: App aktualisieren; Backup-Erinnerung beobachten (Schalter unter „JSON-Backup & Import“); Status-Symbol im Kopf beobachten (✓/↑N/⏸/⚠); „Weiteres Gerät verbinden“ (QR), „Sync-Passwort ändern“, „Cloud löschen + neu hochladen“ gegen das echte Projekt probieren (vorher JSON-Backup).
-- Danach optional: B-Rest; `tooLarge` im Emulator-E2E; Konsistenz-Test auf Papierkorb/Teilen/Export erweitern; Fehlerbilder-Verlauf; Ø Ziehzeit-Trend.
+- Nutzer: App aktualisieren; Backup-Erinnerung beobachten (Handy-Test laut Nutzer erledigt) (Schalter unter „JSON-Backup & Import“); Status-Symbol im Kopf beobachten (✓/↑N/⏸/⚠); „Weiteres Gerät verbinden“ (QR), „Sync-Passwort ändern“, „Cloud löschen + neu hochladen“ gegen das echte Projekt probieren (vorher JSON-Backup).
+- Danach optional: B-Rest; `tooLarge` im Emulator-E2E; Fehlerbilder-Verlauf; Ø Ziehzeit-Trend.
