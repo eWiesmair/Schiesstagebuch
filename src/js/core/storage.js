@@ -1,7 +1,8 @@
 // Speicherort, Browser und Backup-Erinnerung (reine Funktionen, ohne DOM).
 
-export const BACKUP_REMINDER_DAYS = 14;
-export const BACKUP_REMINDER_ENTRIES = 5;
+export const BACKUP_REMINDER_DAYS = 14;        // ohne Cloud-Abgleich
+export const BACKUP_REMINDER_DAYS_CLOUD = 30;  // mit Cloud-Abgleich (Cloud ist eine Kopie, aber kein unabhängiges Backup)
+export const BACKUP_REMINDER_ENTRIES = 5;       // ohne Cloud-Abgleich: so viele Änderungen lösen die Erinnerung sofort aus
 
 // Wo liegt die aktuelle Datenbank? Jede Adresse (und jeder Browser) hat eine eigene.
 export function describeStorageLocation(loc) {
@@ -39,32 +40,63 @@ export function detectBrowser(userAgent) {
   return 'Browser';
 }
 
+const time = (v) => { const t = Date.parse(v || ''); return Number.isFinite(t) ? t : 0; };
+
+/**
+ * Datensätze, die seit dem letzten Backup neu oder geändert (auch gelöscht) wurden – über alle Daten laut
+ * Änderungsprotokoll: Einträge, Stammdaten (Waffen, Munition, Schießstände …), Schützendaten, Behördenkontakte,
+ * MantisX-Löschliste. Einstellungen (Art „setting“) zählen nicht. Ohne Backup: alle vorhandenen Datensätze.
+ */
+export function countChangesSince(journal, lastBackupAt) {
+  const entries = (journal && typeof journal === 'object' && journal.entries) || {};
+  const last = time(lastBackupAt);
+  let count = 0;
+  Object.entries(entries).forEach(([key, e]) => {
+    if (!e || key.startsWith('setting:')) return;
+    if (last ? time(e.d || e.u) > last : !e.d) count += 1;
+  });
+  return count;
+}
+
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
 /**
  * Soll an ein Backup erinnert werden?
- * Fällig, wenn es Einträge gibt und (noch nie gesichert) oder (älter als 14 Tage)
- * oder (mindestens 5 Einträge seit dem letzten Backup geändert).
+ * Optionen: enabled (Schalter in den Einstellungen; aus = nie), cloud (Cloud-Abgleich eingerichtet: nur selten erinnern,
+ * die Cloud ist eine Kopie, aber kein unabhängiges Backup), changes (countChangesSince; ohne Angabe zählen nur Einträge).
+ * Fällig, wenn es Daten gibt (ohne Backup: Einträge) und (noch nie gesichert) oder (Änderungen seit dem letzten Backup und
+ *   ohne Cloud: ≥ 14 Tage her oder ≥ 5 Änderungen · mit Cloud: ≥ 30 Tage her).
  */
-export function getBackupReminder(lastBackupAt, sessions, now = new Date()) {
+export function getBackupReminder(lastBackupAt, sessions, now = new Date(), { enabled = true, cloud = false, changes = null } = {}) {
   const list = Array.isArray(sessions) ? sessions : [];
   const last = lastBackupAt ? Date.parse(lastBackupAt) : NaN;
   const hasBackup = Number.isFinite(last);
-  const unsaved = hasBackup
-    ? list.filter(s => Date.parse(s.updatedAt || s.createdAt || 0) > last).length
-    : list.length;
+  const counted = Number.isInteger(changes) && changes >= 0;
+  const unsaved = counted
+    ? changes
+    : (hasBackup ? list.filter(s => Date.parse(s.updatedAt || s.createdAt || 0) > last).length : list.length);
   const daysSince = hasBackup ? Math.floor((now.getTime() - last) / 86400000) : null;
+  // Ohne Backup zählen nur Einträge (Vorlagen wie Standard-Wertungsmodi und -Scheiben sind keine eigenen Daten);
+  // nach einem Backup auch Stammdaten-Änderungen
+  const hasData = list.length > 0 || (hasBackup && counted && changes > 0);
 
   let due = false;
   let reason = '';
-  if (list.length > 0) {
+  if (enabled && hasData) {
     if (!hasBackup) {
       due = true;
       reason = `Noch kein Backup – ${list.length} ${list.length === 1 ? 'Eintrag ist' : 'Einträge sind'} nur in diesem Browser gespeichert.`;
+    } else if (cloud) {
+      if (unsaved > 0 && daysSince >= BACKUP_REMINDER_DAYS_CLOUD) {
+        due = true;
+        reason = `Letztes Backup vor ${daysSince} Tagen – ${plural(unsaved, 'Änderung', 'Änderungen')} seitdem. Die Cloud ersetzt kein eigenes Backup.`;
+      }
     } else if (unsaved > 0 && daysSince >= BACKUP_REMINDER_DAYS) {
       due = true;
-      reason = `Letztes Backup vor ${daysSince} Tagen – ${unsaved} ${unsaved === 1 ? 'Eintrag' : 'Einträge'} seitdem nicht gesichert.`;
+      reason = `Letztes Backup vor ${daysSince} Tagen – ${plural(unsaved, 'Änderung', 'Änderungen')} seitdem nicht gesichert.`;
     } else if (unsaved >= BACKUP_REMINDER_ENTRIES) {
       due = true;
-      reason = `${unsaved} Einträge seit dem letzten Backup nicht gesichert.`;
+      reason = `${unsaved} Änderungen seit dem letzten Backup nicht gesichert.`;
     }
   }
   return { due, reason, unsaved, daysSince };

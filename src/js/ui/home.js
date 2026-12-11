@@ -7,7 +7,7 @@ import { summarizeEntry } from '../core/entry.js';
 import { formatDateTime, formatGermanDecimal, formatShortDate } from '../core/format.js';
 import { cloneSessionToEditor, getTodayIso, getWeaponLabel } from '../core/model.js';
 import { summarizeRecentRecord } from '../core/record.js';
-import { getBackupReminder } from '../core/storage.js';
+import { currentBackupReminder } from './backupReminder.js';
 import { analyzeTrend, sparklinePoints, TREND_MIN_ENTRIES } from '../core/trend.js';
 import { chronological, getSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
@@ -49,7 +49,7 @@ export function renderHomeView() {
     plural(store.customRanges.length, 'Stand', 'Stände')
   ].join(' • ');
 
-  const reminder = getBackupReminder(store.lastBackupAt, sessions);
+  const reminder = currentBackupReminder();
   byId('homeBackupInfo').textContent = reminder.due
     ? reminder.reason
     : (store.lastBackupAt ? `Backup: ${formatDateTime(store.lastBackupAt)}` : 'Backup, Cloud, Datenbanken');

@@ -25,7 +25,7 @@ import { bindRecordEvents } from './ui/record.js';
 import { bindMasterEvents } from './ui/master.js';
 import { bindProofEvents } from './ui/proof.js';
 import { renderCanvas } from './ui/preview.js';
-import { bindStorageEvents, loadSettingsFromDb, requestPersistentStorage } from './ui/storage.js';
+import { bindStorageEvents, initBackupReminder, loadSettingsFromDb, requestPersistentStorage } from './ui/storage.js';
 import { refreshSessionsFromDb } from './ui/sessions.js';
 import { loadTrash } from './ui/trash.js';
 import { bindCloudEvents, initCloud } from './ui/cloud.js';
@@ -99,6 +99,7 @@ export async function init() {
     await loadTrash();
     // Änderungsprotokoll für den Server-Sync anlegen bzw. mit dem Datenbestand abgleichen
     await dbUpdateJournal();
+    await initBackupReminder();
     await requestPersistentStorage();
     await removeLegacyFileSync();
     await initCloud();

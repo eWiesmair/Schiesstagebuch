@@ -112,8 +112,11 @@ anmelden/entsperren, oder der letzte Abgleich meldete einen Hinweis/Fehler – T
   letztes Backup), ungespeicherter Entwurf, Papierkorb.
 - **Kontrolle:** Einstellungen → **Datenbanken → Cloud → „Cloud-Stand prüfen“** zeigt je Datenart, wie viele
   Datensätze hier und in der Cloud liegen und was hoch- bzw. heruntergeladen würde.
-- Der Cloud-Abgleich **ersetzt das JSON-Backup nicht** in der Backup-Erinnerung (zählt dort derzeit nicht).
-  Ein gelegentliches JSON-Backup bleibt sinnvoll, z. B. vor größeren Änderungen.
+- Der Cloud-Abgleich **ersetzt das JSON-Backup nicht**: Die Cloud ist eine Kopie desselben Bestands (ein versehentlich
+  gelöschter oder überschriebener Eintrag wird mit abgeglichen). Deshalb erinnert die App auch mit Cloud-Abgleich
+  **höchstens einmal im Monat** an ein JSON-Backup – und nur, wenn sich Einträge oder Stammdaten seit dem letzten Backup
+  geändert haben (ohne Cloud: nach 14 Tagen oder 5 Änderungen). Abschaltbar unter Einstellungen → Daten →
+  „JSON-Backup & Import“ → „Backup-Erinnerung anzeigen“ (gilt je Gerät).
 
 ## Abmelden, Projekt entfernen, Gerät wechseln
 

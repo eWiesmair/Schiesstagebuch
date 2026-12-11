@@ -100,7 +100,7 @@ Die Idee, beim Speichern automatisch zu exportieren, ist richtig – die beste U
 | **A) Verknüpfte Datei automatisch überschreiben** | Desktop Chrome/Edge | ❌ entfernt (2026-12): funktionierte nur am PC (Android-Chrome verweigert den Dateizugriff); Ersatz: Cloud-Abgleich (Firebase). |
 | **B) Nach dem Speichern „Sichern & Teilen“ anbieten** | Handy (iOS/Android) | ✅ empfohlen: kleiner Hinweis „Gespeichert – Backup sichern?“ öffnet das Teilen-Menü (iCloud Drive, Google Drive, Mail, Messenger). Ein Tipp, keine Datei-Flut. |
 | **C) Bei jedem Speichern JSON herunterladen** | alle | ⚠️ nur als bewusst gewählte Option: füllt den Download-Ordner, auf iOS erscheint jedes Mal ein Dialog. |
-| **D) Erinnerung** | alle | ✅ zusätzlich: Hinweis, wenn das letzte Backup > 14 Tage alt ist oder ≥ 5 neue Einträge ungesichert sind. |
+| **D) Erinnerung** | alle | ✅ zusätzlich: Hinweis „Backup fällig“. Gezählt werden **alle Daten** (Einträge und Stammdaten) seit dem letzten Backup laut Änderungsprotokoll (`countChangesSince`; Einstellungen zählen nicht). **Ohne Cloud-Abgleich:** letztes Backup > 14 Tage alt oder ≥ 5 Änderungen. **Mit Cloud-Abgleich:** höchstens einmal im Monat (> 30 Tage, mindestens eine Änderung) – die Cloud ersetzt kein unabhängiges Backup. Noch nie gesichert: einmal (nur mit Einträgen; Standard-Vorlagen allein nicht). **Abschaltbar** (Einstellungen → JSON-Backup & Import), je Gerät. |
 
 **Umgesetzt:** Einstellungen → „Daten“ → „JSON-Backup & Import“ → Schalter **„Nach dem Speichern Backup & PNG anbieten“** (Standard: an,
 Meta `afterSaveOffer`): zeigt nach „Aktivität speichern“ Knöpfe zum Sichern (Handy: Teilen-Menü, PC: Download) und
@@ -125,7 +125,7 @@ z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 | `mantisDeletedIds` | MantisX-IDs gelöschter Einträge | Vereinigung |
 | `settings` | `mantisEnabled`, `afterSaveOffer`, `recordOptions` (wie Cloud-Abgleich) | nur hier nicht gesetzte, vom Standard abweichende |
 
-Nicht im Backup (gerätebezogen): `lastBackupAt`, Cloud-Konfiguration/-Schlüssel/-Lesezeiger, automatischer Abgleich,
+Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, Cloud-Konfiguration/-Schlüssel/-Lesezeiger, automatischer Abgleich,
 Änderungsprotokoll, Papierkorb, Entwurf.
 
 ### Ebene 4 – Abgleich zwischen Geräten/Adressen

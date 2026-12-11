@@ -19,6 +19,7 @@ import {
 import { setSectionSummary } from './collapsible.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
+import { store } from '../store.js';
 
 const SECTION = 'backupCloud';
 const STEP_PANELS = { config: 'cloudStepConfig', login: 'cloudStepLogin', rules: 'cloudStepRules', create: 'cloudStepCreate', unlock: 'cloudStepUnlock', ready: 'cloudStepReady' };
@@ -55,6 +56,7 @@ export async function waitForCloud() {
 export async function initCloud() {
   cloud.config = sanitizeFirebaseConfig(await dbGetMeta(CLOUD_CONFIG_META_KEY, null)).config;
   cloud.localKey = await dbGetMeta(CLOUD_KEY_META_KEY, null);
+  store.cloudActive = Boolean(cloud.config && cloud.localKey);
   await initCloudSync();
   renderCloudSection();
   if (cloud.config && !isFileProtocol()) {
@@ -112,6 +114,7 @@ async function run(action) {
 const userError = (message) => Object.assign(new Error(message), { userMessage: message });
 
 export function renderCloudSection() {
+  store.cloudActive = Boolean(cloud.config && cloud.localKey); // Backup-Erinnerung: mit Cloud seltener
   if (!byId(SECTION)) return;
   const step = currentCloudStep();
   const summary = describeCloudStep(step);
