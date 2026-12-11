@@ -59,8 +59,9 @@ export function renderBackupView() {
 
   const reminder = currentBackupReminder();
   const backupSummary = reminder.due ? 'Backup fällig' : (store.lastBackupAt ? `Zuletzt ${formatDateTime(store.lastBackupAt).slice(0, 10)}` : '');
-  // Seite „Sicherung“ zeigt den Backup-Stand (auch in der Übersicht), damit „Backup fällig“ auffällt
+  // Backup-Stand an der Karte „JSON-Backup“ und in der Übersicht (Seite „Sicherung“), damit „Backup fällig“ auch zugeklappt auffällt
   setSectionSummary('backupData', backupSummary, reminder.due ? 'warn' : '');
+  setSectionSummary('backupJson', backupSummary, reminder.due ? 'warn' : '');
   renderShareSelection();
   renderTrashSection();
   renderCloudSection();
@@ -87,7 +88,7 @@ export function renderShareSelection() {
   });
   const count = countSelectedShareRecords();
   byId('btnExportShared').disabled = count === 0;
-  byId('shareSelectedCount').textContent = count ? `(${count})` : '';
+  setSectionSummary('backupShare', count ? `${count} ${count === 1 ? 'Datensatz' : 'Datensätze'}` : '');
 }
 
 export async function exportSharedMasterData() {

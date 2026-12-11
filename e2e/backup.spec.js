@@ -23,6 +23,7 @@ test('Backup: JSON-Backup', async ({ page }) => {
   await expect(page.locator('#backupCountSessions')).toHaveText('1');
 
   await openSection(page, 'backupData');
+  await openSection(page, 'backupJson');
   const [json] = await Promise.all([page.waitForEvent('download'), page.click('#btnExportJson')]);
   const backup = JSON.parse(fs.readFileSync(await json.path(), 'utf8'));
   expect(backup.sessions).toHaveLength(1);
@@ -41,17 +42,29 @@ test('Einstellungen: Übersicht mit Kurzinfo, Unterseiten mit Zurück', async ({
   await expect(page.locator('#settingsRow-db')).toHaveCount(0); // Datenbanken und Cloud sind eine Seite
   await expect(page.locator('#settingsRow-about [data-hub-summary]')).toHaveText('Nicht geprüft');
 
-  // Sicherung: alles direkt sichtbar (keine Klapp-Unterpunkte) – Erinnerung, Sichern (Backup, darunter nur Stammdaten), ein Import
+  // Sicherung: Klapp-Karten wie bei „Funktionen“ – JSON-Backup (mit Erinnerung), Stammdaten sichern, Importieren; alle zugeklappt
   await openSection(page, 'backupData');
   await expect(page.locator('#settingsPageTitle')).toHaveText('Sicherung');
   await expect(page.locator('#settingsHub')).toBeHidden();
-  await expect(page.locator('#backupData .master-toggle:visible')).toHaveCount(0);
-  for (const id of ['toggleBackupReminder', 'btnExportJson', 'btnExportShared', 'inputImportJson']) await expect(page.locator(`#${id}`)).toHaveCount(1);
-  await expect(page.locator('#backupExport')).toBeVisible();
-  await expect(page.locator('#backupImport')).toBeVisible();
+  const cards = ['backupJson', 'backupShare', 'backupImport'];
+  for (const id of cards) {
+    await expect(page.locator(`#${id} .master-toggle`)).toBeVisible();
+    await expect(page.locator(`#${id}Body`)).toBeHidden();
+  }
+  await expect(page.locator('#backupShare .master-summary')).toBeHidden(); // noch keine Stammdaten in der Auswahl
+  await openSection(page, 'backupJson');
   await expect(page.locator('#backupLastExport')).toHaveText('Noch keines'); // letztes Backup direkt beim JSON-Backup
+  await expect(page.locator('#backupJsonBody #toggleBackupReminder')).toHaveCount(1); // Erinnerung gehört zum JSON-Backup
+  await openSection(page, 'backupImport');
+  await expect(page.locator('#backupJsonBody')).toBeVisible(); // unabhängig auf- und zuklappbar
+  await page.click('#backupJson .master-toggle');
+  await expect(page.locator('#backupJsonBody')).toBeHidden();
   await expect(page.locator('#backupData input[type="file"]')).toHaveCount(1); // ein gemeinsamer Import
   await expect(page.locator('#toggleAfterSaveOffer, #afterSaveModal')).toHaveCount(0); // „Nach dem Speichern anbieten“ entfernt
+  // Erneut öffnen: wieder alles zugeklappt
+  await page.click('#btnSettingsBack');
+  await openSection(page, 'backupData');
+  for (const id of cards) await expect(page.locator(`#${id}Body`)).toBeHidden();
   await page.click('#btnSettingsBack');
   await visible(page, 'settingsHub');
   await expect(page.locator('#backupData')).toBeHidden();

@@ -8,7 +8,7 @@ import { byId } from './dom.js';
 // collapsed: Unterpunkte (verschachtelte Abschnitte) beim Öffnen der Seite zugeklappt statt offen
 export const SETTINGS_PAGES = {
   features: { sections: ['backupFeatures'], title: 'Funktionen', collapsed: true },
-  data: { sections: ['backupData'], title: 'Sicherung' },
+  data: { sections: ['backupData'], title: 'Sicherung', collapsed: true },
   cloud: { sections: ['backupCloud', 'backupDb'], title: 'Cloud & Datenbank', collapsed: true },
   cleanup: { sections: ['backupCleanup'], title: 'Bereinigung' },
   about: { sections: ['aboutCard'], title: 'Über die App' },

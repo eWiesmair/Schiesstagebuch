@@ -116,7 +116,7 @@ anmelden/entsperren, oder der letzte Abgleich meldete einen Hinweis/Fehler – T
   gelöschter oder überschriebener Eintrag wird mit abgeglichen). Deshalb erinnert die App auch mit Cloud-Abgleich
   **höchstens einmal im Monat** an ein JSON-Backup – und nur, wenn sich Einträge oder Stammdaten seit dem letzten Backup
   geändert haben (ohne Cloud: nach 14 Tagen oder 5 Änderungen). Abschaltbar unter Einstellungen → Sicherung →
-  „Backup-Erinnerung anzeigen“ (gilt je Gerät).
+  JSON-Backup → „Backup-Erinnerung anzeigen“ (gilt je Gerät).
 
 ## Abmelden, Projekt entfernen, Gerät wechseln
 

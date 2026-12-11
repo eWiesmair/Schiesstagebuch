@@ -100,10 +100,11 @@ Die Idee, beim Speichern automatisch zu exportieren, ist richtig – die beste U
 | **A) Verknüpfte Datei automatisch überschreiben** | Desktop Chrome/Edge | ❌ entfernt (2026-12): funktionierte nur am PC (Android-Chrome verweigert den Dateizugriff); Ersatz: Cloud-Abgleich (Firebase). |
 | **B) Nach dem Speichern „Sichern & Teilen“ anbieten** | Handy (iOS/Android) | ❌ entfernt (2026-12, Nutzerwunsch): Dialog nach „Aktivität speichern“ samt Schalter `afterSaveOffer`. Ersatz: „JSON-Backup speichern“ öffnet am Handy selbst das Teilen-Menü (iCloud Drive, Google Drive, Mail …); PNG über die Eintrag-Ansicht. |
 | **C) Bei jedem Speichern JSON herunterladen** | alle | ⚠️ nur als bewusst gewählte Option: füllt den Download-Ordner, auf iOS erscheint jedes Mal ein Dialog. |
-| **D) Erinnerung** | alle | ✅ zusätzlich: Hinweis „Backup fällig“. Gezählt werden **alle Daten** (Einträge und Stammdaten) seit dem letzten Backup laut Änderungsprotokoll (`countChangesSince`; Einstellungen zählen nicht). **Ohne Cloud-Abgleich:** letztes Backup > 14 Tage alt oder ≥ 5 Änderungen. **Mit Cloud-Abgleich:** höchstens einmal im Monat (> 30 Tage, mindestens eine Änderung) – die Cloud ersetzt kein unabhängiges Backup. Noch nie gesichert: einmal (nur mit Einträgen; Standard-Vorlagen allein nicht). **Abschaltbar** (Einstellungen → Sicherung), je Gerät. |
+| **D) Erinnerung** | alle | ✅ zusätzlich: Hinweis „Backup fällig“. Gezählt werden **alle Daten** (Einträge und Stammdaten) seit dem letzten Backup laut Änderungsprotokoll (`countChangesSince`; Einstellungen zählen nicht). **Ohne Cloud-Abgleich:** letztes Backup > 14 Tage alt oder ≥ 5 Änderungen. **Mit Cloud-Abgleich:** höchstens einmal im Monat (> 30 Tage, mindestens eine Änderung) – die Cloud ersetzt kein unabhängiges Backup. Noch nie gesichert: einmal (nur mit Einträgen; Standard-Vorlagen allein nicht). **Abschaltbar** (Einstellungen → Sicherung → JSON-Backup), je Gerät. |
 
-**Umgesetzt:** Einstellungen → „Sicherung“: **„JSON-Backup speichern“** (Handy: Teilen-Menü, PC: Download), darunter
-**„Stammdaten sichern“** mit Auswahl, und **ein** Knopf **„JSON importieren“** für beide Dateiarten. Der frühere Schalter
+**Umgesetzt:** Einstellungen → „Sicherung“ mit drei Klapp-Karten (beim Öffnen zugeklappt): **JSON-Backup** („JSON-Backup
+speichern“ – Handy: Teilen-Menü, PC: Download – und Schalter Backup-Erinnerung), **Stammdaten sichern** (Auswahl) und
+**Importieren** (ein Knopf „JSON importieren“ für beide Dateiarten). Der frühere Schalter
 „Nach dem Speichern Backup & PNG anbieten“ (Meta `afterSaveOffer`) ist entfernt; der Meta-Wert wird beim Start gelöscht
 (`main.js`: `removeLegacyData`). Variante C (automatischer Download) wurde nicht umgesetzt.
 
@@ -137,7 +138,7 @@ Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, Cloud
 - **Prüfung der Daten:** Datum, Zahlen, Texte und Symbole werden validiert (schützt auch vor manipulierten Dateien).
 - Damit funktioniert der Weg *Handy → Backup teilen → PC → Import* ohne Datenverlust in beide Richtungen.
 
-**Stammdaten sichern** (Einstellungen → „Sicherung“ → „Sichern“ → „Nur Stammdaten“): eigene Datei (`kind: "stammdaten"`,
+**Stammdaten sichern** (Einstellungen → „Sicherung“ → „Stammdaten sichern“): eigene Datei (`kind: "stammdaten"`,
 `SchiessTagebuch_Stammdaten_<Datum>.json`) nur mit den gewählten Listen (Schießstände, Munition, Wertungsmodi,
 Vereine ohne Mitglieds-/Lizenznummer) – keine Trainings, Waffen, Schützendaten oder Behördenkontakte. Hier gilt
 die Datei als maßgeblich: gleiche ID, sonst gleicher Name → Felder aus der Datei, eigene ID und eigene

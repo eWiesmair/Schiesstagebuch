@@ -147,11 +147,12 @@ verlässt sie die App.
   Antrag/Meldung, Sonstiges), Behörde/Stelle (mit Vorschlägen), Anlass, Sachbearbeiter/Kontrollorgan, Geschäftszahl,
   Ergebnis (ohne/mit Beanstandung, offen), Frist/Wiedervorlage und Notiz; fällige Fristen werden hervorgehoben
   (auch auf der Startseite). Im JSON-Backup enthalten; der Import ergänzt neue und ersetzt nur neuere Stände.
-- **Backup** – Einstellungen → „Sicherung“ (alles auf einer Seite, ohne Klapp-Unterpunkte): Backup-Erinnerung, **Sichern** mit
-  **JSON-Backup speichern** (vollständiges Tagebuch; am Handy über das Teilen-Menü) und darunter **Stammdaten sichern** mit Auswahl
-  (nur Schießstände, Munition, Scheiben, Wertungsmodi, Vereine – ohne Trainings, Waffen und persönliche Daten; einer pflegt,
-  die anderen importieren: neue Datensätze kommen dazu, gleichnamige werden aktualisiert) sowie **ein** Knopf **JSON importieren**
-  für beide Dateiarten (erkennt Backup bzw. Stammdaten am Inhalt; Zusammenführen mit Vorschau).
+- **Backup** – Einstellungen → „Sicherung“ mit drei Klapp-Karten wie bei „Funktionen“ (beim Öffnen zugeklappt, Status als Pille):
+  **JSON-Backup** (vollständiges Tagebuch speichern, am Handy über das Teilen-Menü; Pille „Zuletzt …“/„Backup fällig“; darin der
+  Schalter Backup-Erinnerung), **Stammdaten sichern** mit Auswahl (nur Schießstände, Munition, Scheiben, Wertungsmodi, Vereine –
+  ohne Trainings, Waffen und persönliche Daten; einer pflegt, die anderen importieren: neue Datensätze kommen dazu, gleichnamige
+  werden aktualisiert) und **Importieren** mit **einem** Knopf „JSON importieren“ für beide Dateiarten (erkennt Backup bzw.
+  Stammdaten am Inhalt; Zusammenführen mit Vorschau).
   Backup-Erinnerung: Abzeichen auf der Startseite; zählt alle Daten – Einträge und Stammdaten – seit dem letzten Backup: ohne Cloud-Abgleich nach 14 Tagen oder 5 Änderungen, mit Cloud-Abgleich höchstens einmal im Monat; je Gerät abschaltbar.
   Nach dem Speichern einer Aktivität erscheint nur ein Hinweis (kein Backup-/PNG-Angebot mehr). Außerdem Speicherort-/Schutzanzeige, **Bereinigung** (Einstellungen → „Bereinigung“, dort auch „Cloud-Daten löschen und neu hochladen“) mit Papierkorb (gelöschte Einträge und
   „Tagebuch leeren“ – 30 Tage wiederherstellbar, einzeln endgültig löschen oder Papierkorb leeren). Aufbau: **Übersicht** mit einer Zeile je Bereich

@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { expect, openSettingsPage, test, visible } from './helpers.js';
+import { expect, openCard, openSettingsPage, test, visible } from './helpers.js';
 
 // Gepflegter Stand („Vereinswart“): vollständiges Backup mit Stammdaten, Waffe, Schütze und einem Training
 const FULL_BACKUP = {
@@ -16,7 +16,7 @@ const FULL_BACKUP = {
 
 async function openShare(page) {
   await openSettingsPage(page, 'data');
-  await visible(page, 'btnExportShared');
+  await openCard(page, 'backupShare');
 }
 
 // Datei als Puffer übergeben (Pfade mit Umlauten aus dem Testtitel kommen bei setInputFiles leer an)
@@ -38,7 +38,7 @@ test('Nur Stammdaten sichern: Export nur der Auswahl, gemeinsamer Import ergänz
   }
   await expect(page.locator('#shareCountRanges')).toHaveText('1');
   await expect(page.locator('#shareCountAmmo')).toHaveText('1');
-  await expect(page.locator('#shareSelectedCount')).toHaveText('(2)');
+  await expect(page.locator('#backupShare .master-summary')).toHaveText('2 Datensätze');
   await expect(page.locator('#btnExportShared')).toContainText('Stammdaten sichern');
   await expect(page.locator('#inputImportShared')).toHaveCount(0); // ein Import-Knopf für Backup und Stammdaten
 
@@ -76,8 +76,7 @@ test('Nur Stammdaten sichern: Export nur der Auswahl, gemeinsamer Import ergänz
 
   // Erneuter Import derselben Datei: nichts zu tun
   await page.click('#btnHeaderHome');
-  await openSettingsPage(page, 'data');
-  await visible(page, 'btnExportShared');
+  await openShare(page);
   await importFile(page, '#inputImportJson', shared);
   await expect(page.locator('#toast')).toContainText('bereits aktuell');
 });
