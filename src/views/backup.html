@@ -58,7 +58,12 @@
         <h2 id="settingsPageTitle" class="min-w-0 truncate text-lg font-bold text-white"></h2>
       </div>
 
-      <div id="settingsPages" class="max-w-3xl space-y-4">
+      <!-- Stil-Standard der Unterseiten (Funktionen, Sicherung, Cloud & Datenbank; Bereinigung/Über die App mit Sonderstellung):
+           - kein Einleitungstext oben auf der Seite, Abstand zwischen Karten 10 px (space-y-2.5)
+           - in einer Karte erst Erklärtext, darunter die Knöpfe (links, nebeneinander: flex flex-wrap gap-2)
+           - je Karte genau ein Hauptknopf: gold, klein, Symbol + Text (wie „Jetzt abgleichen“)
+           - Zweitknöpfe: grau mit hellem Rand, gleiche Höhe, ohne Symbol -->
+      <div id="settingsPages" class="max-w-3xl space-y-2.5">
 
         <!-- Funktionen: optionale Bereiche der App freischalten (mit Cloud-Abgleich auf allen Geräten) -->
         <section id="backupFeatures" class="space-y-3.5">
@@ -99,18 +104,21 @@
                 <div id="mantisImportCard" class="hidden space-y-2">
                   <div class="text-sm font-semibold text-slate-100">Export importieren (CSV)</div>
                   <div class="text-[11px] text-slate-400">Beide CSV-Dateien des MantisX-Exports wählen (<b>…-sessions.csv</b> und <b>…-shots.csv</b>).</div>
-                  <label class="inline-flex px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-xs font-bold cursor-pointer transition">
-                    CSV-Dateien wählen
-                    <input id="inputMantisCsv" type="file" accept=".csv,text/csv,text/comma-separated-values" multiple class="hidden" />
-                  </label>
+                  <div class="flex flex-wrap gap-2">
+                    <label class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95 cursor-pointer">
+                      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                      <span>CSV-Dateien wählen</span>
+                      <input id="inputMantisCsv" type="file" accept=".csv,text/csv,text/comma-separated-values" multiple class="hidden" />
+                    </label>
+                  </div>
                   <div id="mantisImportPreview" class="hidden pt-2 border-t border-white/10 space-y-2">
                     <div id="mantisImportFiles" class="text-[11px] text-slate-300 space-y-0.5"></div>
                     <div id="mantisImportWeapons" class="space-y-1.5"></div>
                     <p id="mantisImportHint" class="text-[11px] text-slate-400"></p>
                     <ul id="mantisImportDays" class="max-h-64 overflow-y-auto text-[11px] space-y-1"></ul>
                     <div class="flex flex-wrap gap-2">
-                      <button id="btnMantisImport" type="button" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-slate-950 text-xs font-bold transition">Importieren</button>
-                      <button id="btnMantisImportCancel" type="button" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs font-semibold text-slate-200 transition">Abbrechen</button>
+                      <button id="btnMantisImport" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Importieren</span></button>
+                      <button id="btnMantisImportCancel" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Abbrechen</button>
                     </div>
                   </div>
                 </div>
@@ -132,15 +140,15 @@
                     <button type="button" data-settings-page="info-ki" aria-label="Info zur KI-Auswertung" title="Info zur KI-Auswertung" class="shrink-0 w-8 h-8 rounded-full border border-white/15 hover:bg-white/10 flex items-center justify-center transition active:scale-95"><svg class="w-5 h-5 shrink-0 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
                   </div>
                   <div class="flex flex-wrap gap-2">
-                    <button id="btnCopyPhotoInstructions" type="button" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-xs font-bold transition">Auftrag kopieren</button>
-                    <button id="btnShowPhotoInstructions" type="button" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs font-semibold text-slate-200 transition">Anzeigen</button>
+                    <button id="btnCopyPhotoInstructions" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>Auftrag kopieren</span></button>
+                    <button id="btnShowPhotoInstructions" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Anzeigen</button>
                   </div>
                   <textarea id="photoInstructionsText" readonly rows="10" class="hidden w-full px-2.5 py-2 rounded-lg bg-tactical-900 border border-white/10 text-[11px] text-slate-300 font-mono"></textarea>
                   <div class="pt-2 border-t border-white/10 space-y-1.5">
                     <label for="inputShotLink" class="block text-[11px] text-slate-400">Link lässt sich nicht antippen? Antwort oder Link hier einfügen:</label>
                     <div class="flex gap-2">
                       <input id="inputShotLink" type="text" inputmode="url" autocomplete="off" placeholder="…#treffer?v=1&amp;t=…" class="min-w-0 flex-1 px-2.5 py-2 rounded-lg bg-tactical-900 border border-white/10 text-xs text-slate-200 placeholder:text-slate-600">
-                      <button id="btnOpenShotLink" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-gold-300 text-xs font-bold transition">Übernehmen</button>
+                      <button id="btnOpenShotLink" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Übernehmen</button>
                     </div>
                   </div>
                 </div>
@@ -159,8 +167,7 @@
             </button>
           </h2>
           <!-- Klapp-Karten im Stil von „Funktionen“ (Standard: zugeklappt, Status als Pille im Kopf) -->
-          <div id="backupDataBody" class="master-body hidden space-y-3">
-            <p class="text-[11px] text-slate-400">Sichere dein Tagebuch regelmäßig oder übertrage es zwischen Smartphone und PC.</p>
+          <div id="backupDataBody" class="master-body hidden">
             <div class="space-y-2.5">
               <!-- JSON-Backup: vollständiges Tagebuch; Backup-Erinnerung (je Gerät) gehört dazu -->
               <section id="backupJson" class="rounded-xl bg-tactical-950 border border-white/10">
@@ -173,13 +180,10 @@
                 </h3>
                 <div id="backupJsonBody" class="master-body hidden px-3 pb-3 space-y-3">
                   <div class="text-[11px] text-slate-400">Letztes Backup: <span id="backupLastExport" class="font-semibold text-slate-200">Noch keines</span></div>
-                  <button id="btnExportJson" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>JSON-Backup speichern</span>
-                  </button>
                   <p class="text-[11px] text-slate-400">Alle Einträge, Stammdaten und Einstellungen. Am Handy öffnet sich das Teilen-Menü (iCloud Drive, Google Drive, Mail …).</p>
+                  <div class="flex flex-wrap gap-2">
+                    <button id="btnExportJson" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>JSON-Backup speichern</span></button>
+                  </div>
                   <label class="flex items-center justify-between gap-3 cursor-pointer select-none p-3 rounded-xl bg-tactical-900 border border-white/10">
                     <div>
                       <div class="text-sm font-semibold text-slate-100">Backup-Erinnerung anzeigen</div>
@@ -213,12 +217,9 @@
                     <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-900 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none"><input type="checkbox" name="shareCategory" value="clubs" class="w-4 h-4 accent-gold-500 shrink-0" /><span class="flex-1">Vereine</span><span id="shareCountClubs" class="text-xs text-slate-400">0</span></label>
                   </fieldset>
                   <p class="text-[11px] text-slate-500 -mt-1">Vereine ohne Mitglieds- und Lizenznummer.</p>
-                  <button id="btnExportShared" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-slate-100 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95">
-                    <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>
-                    </svg>
-                    <span>Stammdaten sichern</span>
-                  </button>
+                  <div class="flex flex-wrap gap-2">
+                    <button id="btnExportShared" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Stammdaten sichern</span></button>
+                  </div>
                 </div>
               </section>
               <!-- Importieren: ein Knopf für beide Dateiarten (erkennt Backup bzw. Stammdaten am Inhalt) -->
@@ -231,18 +232,18 @@
                   </button>
                 </h3>
                 <div id="backupImportBody" class="master-body hidden px-3 pb-3 space-y-3">
-                  <label class="w-full py-2.5 px-3.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition active:scale-95">
-                    <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>JSON importieren</span>
-                    <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
-                  </label>
                   <p class="text-[11px] text-slate-400">Erkennt selbst, ob die Datei ein vollständiges Backup oder nur Stammdaten enthält, und zeigt vorher eine Vorschau.</p>
                   <ul class="text-[11px] text-slate-400 list-disc pl-4 space-y-1">
                     <li><span class="font-semibold text-slate-300">Backup:</span> neue Einträge werden ergänzt, vorhandene nur durch neuere Stände ersetzt – nichts wird gelöscht.</li>
                     <li><span class="font-semibold text-slate-300">Stammdaten:</span> neue Datensätze werden ergänzt, bereits übernommene (gleicher Name) auf den Stand der Datei gebracht – eigene Änderungen daran werden überschrieben, Trainings bleiben verknüpft.</li>
                   </ul>
+                  <div class="flex flex-wrap gap-2">
+                    <label class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95 cursor-pointer">
+                      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                      <span>JSON importieren</span>
+                      <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+                    </label>
+                  </div>
                 </div>
               </section>
             </div>
@@ -268,7 +269,7 @@
               <label for="inputCloudConfig" class="block text-xs font-semibold text-slate-200">1. Konfiguration des Projekts einfügen</label>
               <p class="text-[11px] text-slate-400">Firebase-Konsole → Projekteinstellungen → Meine Apps → Web-App → „Konfiguration“ kopieren (das Schnipsel mit <code class="text-slate-200">apiKey</code>, <code class="text-slate-200">projectId</code> …).</p>
               <textarea id="inputCloudConfig" rows="5" spellcheck="false" autocomplete="off" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, authDomain: &quot;…&quot;, projectId: &quot;…&quot;, appId: &quot;…&quot; };" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-xs font-mono text-white placeholder-slate-600"></textarea>
-              <button id="btnCloudConfigSave" type="submit" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 transition active:scale-95">Übernehmen</button>
+              <button id="btnCloudConfigSave" type="submit" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Übernehmen</span></button>
             </form>
 
             <!-- Schritt 2: Anmelden -->
@@ -277,7 +278,7 @@
               <p class="text-[11px] text-slate-400">Mit dem Benutzer, den du im Projekt unter Authentication angelegt hast.</p>
               <input id="inputCloudEmail" type="email" autocomplete="username" placeholder="E-Mail" aria-label="E-Mail" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
               <input id="inputCloudPassword" type="password" autocomplete="current-password" placeholder="Anmelde-Passwort" aria-label="Anmelde-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
-              <button id="btnCloudSignIn" type="submit" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 transition active:scale-95">Anmelden</button>
+              <button id="btnCloudSignIn" type="submit" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg><span>Anmelden</span></button>
             </form>
 
             <!-- Schritt 3: Sicherheitsregeln -->
@@ -286,8 +287,8 @@
               <p class="text-[11px] text-slate-400">Firebase-Konsole → Firestore Database → Regeln: den gesamten Inhalt durch diese Regeln ersetzen und „Veröffentlichen“. Sie erlauben nur deinem Benutzer den Zugriff.</p>
               <textarea id="cloudRulesText" rows="6" readonly spellcheck="false" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 text-[11px] font-mono text-slate-300"></textarea>
               <div class="flex flex-wrap gap-2">
-                <button id="btnCloudCopyRules" type="button" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-xs font-semibold text-white transition active:scale-95">Regeln kopieren</button>
-                <button id="btnCloudCheckRules" type="button" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 transition active:scale-95">Prüfen</button>
+                <button id="btnCloudCopyRules" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Regeln kopieren</button>
+                <button id="btnCloudCheckRules" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Prüfen</span></button>
               </div>
               <p id="cloudRulesStatus" class="text-[11px] text-amber-300"></p>
             </div>
@@ -298,7 +299,7 @@
               <p class="text-[11px] text-amber-300">Damit werden deine Daten verschlüsselt. Es wird nirgends gespeichert und kann nicht zurückgesetzt werden – ohne es sind die Cloud-Daten verloren. Bitte notieren (z. B. Passwort-Manager). Mindestens 10 Zeichen, nicht das Anmelde-Passwort.</p>
               <input id="inputCloudPass1" type="password" autocomplete="new-password" placeholder="Sync-Passwort" aria-label="Sync-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
               <input id="inputCloudPass2" type="password" autocomplete="new-password" placeholder="Sync-Passwort wiederholen" aria-label="Sync-Passwort wiederholen" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
-              <button id="btnCloudCreateKey" type="submit" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 transition active:scale-95">Festlegen</button>
+              <button id="btnCloudCreateKey" type="submit" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M17 6l3 3M15 8l2 2"/></svg><span>Festlegen</span></button>
             </form>
 
             <!-- Schritt 4b: Sync-Passwort eingeben (weiteres Gerät) -->
@@ -306,7 +307,7 @@
               <p class="text-xs font-semibold text-slate-200">4. Sync-Passwort eingeben</p>
               <p class="text-[11px] text-slate-400">Für dieses Projekt wurde bereits ein Sync-Passwort festgelegt (z. B. auf einem anderen Gerät).</p>
               <input id="inputCloudPassUnlock" type="password" autocomplete="current-password" placeholder="Sync-Passwort" aria-label="Sync-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
-              <button id="btnCloudUnlock" type="submit" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 transition active:scale-95">Entsperren</button>
+              <button id="btnCloudUnlock" type="submit" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg><span>Entsperren</span></button>
             </form>
 
             <!-- Fertig: manueller und automatischer Abgleich -->
@@ -339,7 +340,7 @@
                 </h3>
                 <div id="backupDbCloudBody" class="master-body hidden px-3 pb-3 space-y-3">
                   <p class="text-[11px] text-slate-400">Zeigt je Datenart, wie viele Datensätze hier und in der Cloud liegen und was beim nächsten Abgleich hoch- bzw. heruntergeladen wird. Gelesen werden nur die unverschlüsselten Zeitstempel. Beim Abgleich gewinnt bei gleichen Datensätzen der neuere Stand; anderswo gelöschte Einträge kommen hier in den Papierkorb.</p>
-                  <button id="btnCloudCompare" type="button" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white transition active:scale-95">Cloud-Stand prüfen</button>
+                  <div class="flex flex-wrap gap-2"><button id="btnCloudCompare" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M21 16l-4 4-4-4"/></svg><span>Cloud-Stand prüfen</span></button></div>
                   <p id="dbCloudSummary" class="hidden text-xs font-semibold"></p>
                   <div id="dbCloudTableWrap" class="hidden overflow-x-auto rounded-xl border border-white/10">
                     <table class="w-full text-xs">
@@ -382,7 +383,7 @@
                     <input id="inputCloudPassOld" type="password" autocomplete="current-password" placeholder="Bisheriges Sync-Passwort" aria-label="Bisheriges Sync-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
                     <input id="inputCloudPassNew1" type="password" autocomplete="new-password" placeholder="Neues Sync-Passwort (mind. 10 Zeichen)" aria-label="Neues Sync-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
                     <input id="inputCloudPassNew2" type="password" autocomplete="new-password" placeholder="Neues Sync-Passwort wiederholen" aria-label="Neues Sync-Passwort wiederholen" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
-                    <button id="btnCloudChangePass" type="submit" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 transition active:scale-95">Passwort ändern</button>
+                    <button id="btnCloudChangePass" type="submit" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M17 6l3 3M15 8l2 2"/></svg><span>Passwort ändern</span></button>
                   </form>
                 </div>
               </section>
@@ -407,9 +408,9 @@
                       <span id="cloudUserEmail" class="text-right font-semibold text-slate-200 break-all">–</span>
                     </div>
                   </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <button id="btnCloudSignOut" type="button" class="hidden w-full py-2 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-xs font-semibold text-slate-200 transition active:scale-95">Abmelden</button>
-                    <button id="btnCloudRemove" type="button" class="w-full py-2 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-xs font-semibold text-slate-200 transition active:scale-95">Projekt entfernen</button>
+                  <div class="flex flex-wrap gap-2">
+                    <button id="btnCloudSignOut" type="button" class="hidden px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Abmelden</button>
+                    <button id="btnCloudRemove" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Projekt entfernen</button>
                   </div>
                   <p class="text-[11px] text-slate-500">Abmelden bzw. Projekt entfernen trennt nur dieses Gerät – die Daten hier und in der Cloud bleiben erhalten.</p>
                 </div>
