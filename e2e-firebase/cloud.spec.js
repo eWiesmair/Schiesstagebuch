@@ -471,6 +471,25 @@ test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import 
   await expect.poll(recordIds, { timeout: 15000 }).toContain('setting:afterSaveOffer');
   await context2.close();
 
+  // Gerät C: Import-Vorschau schon vor dem ersten Abgleich offen – alles neu; der Abgleich bringt nur die
+  // Löschliste (beide Einträge sind gelöscht), die offene Vorschau zieht nach
+  const context3 = await browser.newContext({ serviceWorkers: 'block' });
+  const page3 = await context3.newPage();
+  await setUpDevice(page3, email, { first: false });
+  await openFeatures(page3);
+  await page3.setInputFiles('#inputMantisCsv', mantisFiles());
+  await expect(page3.locator('#mantisImportHint')).toContainText('Vorschau: 2 neu');
+  await expect(page3.locator('#btnMantisImport')).toBeEnabled();
+  await openBackupSection(page3, 'backupCloud');
+  await page3.click('#btnCloudSync');
+  await page3.click('#btnConfirmOk');
+  await expect(syncResult(page3)).toContainText('heruntergeladen');
+  await expect(page3.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
+  await expect(page3.locator('#mantisImportDays li').nth(0)).toContainText('29.10.2026 · DryFire – schon importiert, gelöscht');
+  await expect(page3.locator('#mantisImportDays li').nth(1)).toContainText('16.10.2026 · Training – schon importiert, gelöscht');
+  await expect(page3.locator('#btnMantisImport')).toBeDisabled();
+  await context3.close();
+
   // Gerät A: Abgleich, Papierkorb leeren – auch der 29.10. gilt als gelöscht (nur über die Löschliste bekannt)
   await page.click('#btnHeaderHome');
   await page.click('#homeTileBackup');
