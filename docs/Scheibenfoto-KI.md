@@ -25,7 +25,7 @@ abgeleitet (5-mm-Raster) – mit Lineal prüfen. Am Android-Handy öffnet der Li
 
 ## Einmalig einrichten
 
-1. Schießtagebuch → **Einstellungen → Funktionen → „Scheibenfoto mit KI auswerten“ → „Auftrag kopieren“**.
+1. Schießtagebuch → **Einstellungen → Funktionen → „KI-Scheibenfoto“ (aufklappen) → „Auftrag kopieren“**.
 2. Den Text als feste Anweisung hinterlegen – derselbe Auftrag für beide:
    - **Claude:** in der Claude-App ein **Projekt** anlegen (z. B. „Scheibenauswertung“), Text als **Projekt-Anweisung**.
    - **Gemini:** einen **Skill** anlegen (z. B. „Scheibenauswertung“; am einfachsten im Browser unter gemini.google.com),
@@ -44,7 +44,7 @@ Text in einem Codeblock. „Anzeigen“ zeigt den Text zum Nachlesen.
    bei der Prüfung.
 4. Die Antwort enthält eine Zeile je Treffer (Grenzfälle mit ⚠) und den Link **„Im Schießtagebuch übernehmen“**.
 5. Link antippen. Lässt er sich nicht antippen oder öffnet er nicht die App (Weiterleitung, Browser), die Adresse aus dem
-   Codeblock – oder die ganze Antwort – kopieren und unter **Einstellungen → Funktionen → „Antwort oder Link hier
+   Codeblock – oder die ganze Antwort – kopieren und unter **Einstellungen → Funktionen → „KI-Scheibenfoto“ → „Antwort oder Link hier
    einfügen“** einfügen, dann **Übernehmen**. Der Editor öffnet sich mit dem Trefferbild:
    - Die Treffer stehen in der angegebenen Serie bzw. in der nächsten freien Runde.
    - **Gelbe** Treffer sind Grenzfälle (näher als ein Zehntel der Ringbreite, höchstens 2 mm, an einer Ringlinie):

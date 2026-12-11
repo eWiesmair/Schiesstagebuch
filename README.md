@@ -54,9 +54,11 @@ verlässt sie die App.
     unpassende Munition entfernt) → **Wertung** (Wertungsmodus, Distanz – Schnellauswahl aus den Distanzen des
     Schießstands –, Ablauf; am Ende „Abgegebene Schuss“, wo von Hand; Weiterbildung: Karte „Schuss“) →
     **Ergebnis** (Platz/Teilnehmer, Gesamtergebnis, IPSC Hit Factor von Hand) → **MantisX** → **Notiz** bzw. Bewerbsbericht
+  - **Einstellungen → Funktionen**: jede Funktion (MantisX, KI-Scheibenfoto) als eigener Klapp-Punkt, beim Öffnen
+    immer zugeklappt; der Kopf zeigt den Status („Aktiviert“/„Aus“ bzw. „Verfügbar“), je Funktion ein ⓘ
   - **MantisX** (Training und DryFire, Häkchen „MantisX-Daten“) erst nach Freischalten unter **Einstellungen →
-    Funktionen** (Standard: aus; mit Cloud-Abgleich auf allen Geräten gleich); Einträge mit MantisX-Daten zeigen die Karte immer
-  - **MantisX-Export importieren** (Einstellungen → Funktionen, bei freigeschaltetem MantisX): beide CSV-Dateien des
+    Funktionen → MantisX** (Standard: aus; mit Cloud-Abgleich auf allen Geräten gleich); Einträge mit MantisX-Daten zeigen die Karte immer
+  - **MantisX-Export importieren** (Einstellungen → Funktionen → MantisX, bei freigeschaltetem MantisX): beide CSV-Dateien des
     MantisX-Exports (`…-sessions.csv`, `…-shots.csv`) wählen → Waffe je MantisX-Waffe zuordnen (Vorschlag über den
     Namen) → Vorschau je Tag → Importieren. Je Tag und Waffe eine DryFire-Aktivität; Sessions „live fire“ kommen zum
     Training des Tages mit dieser Waffe (sonst neues Training ohne Ablauf, Schusszahl = Summe). Je MantisX-Session ein
@@ -100,8 +102,8 @@ verlässt sie die App.
     (< 1/10 Ringbreite, höchstens 2 mm an der Linie) gelb, Wert per Antippen wählen. Zeigt mittleren Treffpunkt und Streuung, auch in der Ansicht des Eintrags
   - **Scheibenfoto mit KI auswerten (Claude oder Gemini)**: Foto je Serie in ein Claude-Projekt bzw. einen Gemini-Skill
     schicken, die Antwort enthält einen Link „Im Schießtagebuch übernehmen“ (`…/Schiesstagebuch.html#treffer?…`) – er
-    öffnet das Trefferbild mit den Treffern zum Prüfen; Rückfallweg: Antwort/Link unter **Einstellungen → Funktionen**
-    einfügen ([Anleitung](docs/Scheibenfoto-KI.md); Auftrag ebenda)
+    öffnet das Trefferbild mit den Treffern zum Prüfen; Rückfallweg: Antwort/Link unter **Einstellungen → Funktionen →
+    KI-Scheibenfoto** einfügen ([Anleitung](docs/Scheibenfoto-KI.md); Auftrag ebenda)
   - **PNG erstellen**: Ergebnis-Grafik, Bewerbsbericht bzw. **Trefferbild** (Scheibe mit Treffern je Runde, Treffpunkt,
     Streuung) – **Speichern** legt die PNG auf allen Geräten im
     Download-Ordner ab (Android: Dateien › Downloads, iPhone: Dateien-App › Downloads); **Ansehen** zeigt das Bild groß

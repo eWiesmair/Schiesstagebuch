@@ -229,7 +229,7 @@ async function clickSync(page) {
 
 // Hauptbereiche sind Unterseiten; Unterbereiche der Cloud-Seite (Cloud-Stand prüfen, Gespeicherte Daten …) dort aufklappen
 async function openBackupSection(page, id) {
-  const pageKey = { backupFeatures: 'features', backupData: 'data', backupJson: 'data', backupCloud: 'cloud', backupDb: 'cloud', backupDbLocal: 'cloud', backupDbCloud: 'cloud', backupCleanup: 'cleanup' }[id];
+  const pageKey = { backupFeatures: 'features', featureMantis: 'features', backupData: 'data', backupJson: 'data', backupCloud: 'cloud', backupDb: 'cloud', backupDbLocal: 'cloud', backupDbCloud: 'cloud', backupCleanup: 'cleanup' }[id];
   await gotoSettingsPage(page, pageKey);
   await expandCloudItem(page, id);
 }
@@ -429,7 +429,7 @@ test('Abgleich ohne Verbindung: erst wenn das Gerät wieder online ist', async (
 
 async function openFeatures(page) {
   await page.click('#btnHeaderHome');
-  await openBackupSection(page, 'backupFeatures');
+  await openBackupSection(page, 'featureMantis');
   await page.locator('#toggleMantis').check({ force: true });
   await expect(page.locator('#mantisImportCard')).toBeVisible();
 }
@@ -469,7 +469,7 @@ test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import 
   await page2.click('#btnConfirmOk');
   await expect(syncResult(page2)).toContainText('heruntergeladen');
   // Einstellung „MantisX“ kam über den Abgleich mit (auf Gerät A eingeschaltet)
-  await openBackupSection(page2, 'backupFeatures');
+  await openBackupSection(page2, 'featureMantis');
   await expect(page2.locator('#toggleMantis')).toBeChecked();
   await expect(page2.locator('#mantisImportCard')).toBeVisible();
   await openFeatures(page2);

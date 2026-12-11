@@ -7,7 +7,7 @@ import { byId } from './dom.js';
 // Seite → Abschnitte der Ansicht (eine Seite kann mehrere zeigen), Titel; parent: Seite, zu der „Zurück“ führt (sonst Übersicht);
 // collapsed: Unterpunkte (verschachtelte Abschnitte) beim Öffnen der Seite zugeklappt statt offen
 export const SETTINGS_PAGES = {
-  features: { sections: ['backupFeatures'], title: 'Funktionen' },
+  features: { sections: ['backupFeatures'], title: 'Funktionen', collapsed: true },
   data: { sections: ['backupData'], title: 'Sicherung' },
   cloud: { sections: ['backupCloud', 'backupDb'], title: 'Cloud & Datenbank', collapsed: true },
   cleanup: { sections: ['backupCleanup'], title: 'Bereinigung' },
@@ -32,6 +32,8 @@ export function settingsBackTarget(page = store.settingsPage) {
 }
 
 export function applySettingsPage(page) {
+  // Zurück von einer Info-Unterseite (ⓘ) zur Elternseite: Klapp-Zustand der Unterpunkte beibehalten
+  const fromChildInfo = Boolean(page) && SETTINGS_PAGES[store.settingsPage]?.parent === page;
   store.settingsPage = page || null;
   const current = page ? SETTINGS_PAGES[page] : null;
   byId('settingsHub').classList.toggle('hidden', Boolean(current));
@@ -47,7 +49,7 @@ export function applySettingsPage(page) {
       // Einzelner Bereich = die Seite selbst: Aufklapp-Kopf entfällt; bei mehreren bleiben die Köpfe (mit Kurzinfo) zum Einklappen
       section.querySelector(':scope > h2').classList.toggle('hidden', !multi);
       setSectionOpen(id, true);
-      section.querySelectorAll('section[id]').forEach(sub => setSectionOpen(sub.id, !current.collapsed));
+      if (!fromChildInfo) section.querySelectorAll('section[id]').forEach(sub => setSectionOpen(sub.id, !current.collapsed));
     });
   }
   byId('settingsPages').classList.toggle('hidden', !current);

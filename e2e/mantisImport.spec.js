@@ -1,10 +1,11 @@
 import fs from 'node:fs';
-import { APP_URL, expect, goHome, saveSession, openSettingsPage, test, visible } from './helpers.js';
+import { APP_URL, expect, goHome, openFeature, saveSession, openSettingsPage, test, visible } from './helpers.js';
 import { csv, mantisFiles, SESSIONS, SHOTS } from './mantisCsv.js';
 
 async function openFeatures(page) {
   await openSettingsPage(page, 'features');
   await visible(page, 'backupFeaturesBody');
+  await openFeature(page, 'featureMantis');
 }
 
 test('MantisX-CSV-Import: Vorschau mit Waffe, Import, erneuter Import ohne Änderung', async ({ page }) => {
