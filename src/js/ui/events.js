@@ -7,6 +7,7 @@ import {
   exportJsonBackup, exportSharedMasterData, importJsonBackup, renderShareSelection
 } from './backup.js';
 import { bindCollapsibleSections, setSectionOpen } from './collapsible.js';
+import { closeMoveRunModal } from './moveRun.js';
 import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
 import { applyFormat, applyIpscFormat, renderDisciplineUI, setWithFormat, updateCompetitionField } from './discipline.js';
 import { byId } from './dom.js';
@@ -278,6 +279,7 @@ export function bindEvents() {
       if (!confirmOpen) closeShotPlot();
       closeZoomModal();
       closePngModal();
+      if (!confirmOpen) closeMoveRunModal();
       closeConfirm();
       return;
     }

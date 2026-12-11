@@ -181,3 +181,42 @@ test('MantisX: gelöschte Sessions und Einstellungen stehen im JSON-Backup – n
   await expect(page2.locator('#btnMantisImport')).toBeDisabled();
   await context2.close();
 });
+
+test('Durchgang verschieben: von DryFire ins Training, erneuter CSV-Import legt ihn nicht doppelt an', async ({ page }) => {
+  await openFeatures(page);
+  await page.locator('#toggleMantis').check({ force: true });
+  await page.setInputFiles('#inputMantisCsv', mantisFiles());
+  await page.click('#btnMantisImport');
+  await expect(page.locator('#toast')).toContainText('MantisX importiert: 2 neu');
+  await goHome(page);
+
+  await page.click('#homeTileLogbook');
+  await page.locator('#logbookList > button', { hasText: 'DryFire' }).click();
+  await visible(page, 'viewEntry');
+  await expect(page.locator('#entryDetails')).toContainText('Nur Schießhand');
+  await page.click('#btnEntryMoveRun');
+  await visible(page, 'moveRunModal');
+  await expect(page.locator('#selectMoveRun option')).toHaveCount(2);
+  const runValue = await page.locator('#selectMoveRun option', { hasText: 'Nur Schießhand' }).getAttribute('value');
+  await page.selectOption('#selectMoveRun', runValue);
+  await expect(page.locator('#selectMoveRunTarget option')).toHaveCount(1);
+  await expect(page.locator('#selectMoveRunTarget option:checked')).toHaveText('16.10.2026 · Training · 1 Durchgang');
+  await page.click('#btnMoveRunOk');
+  await expect(page.locator('#moveRunModal')).toBeHidden();
+  await expect(page.locator('#toast')).toContainText('Verschoben nach 16.10.2026 · Training');
+  // Ansicht der Quelle sofort auf dem neuen Stand
+  await expect(page.locator('#entryDetails')).not.toContainText('Nur Schießhand');
+  await expect(page.locator('#entryDetails')).toContainText('Holster-Ziehen-Analyse');
+
+  await page.click('#btnEntryBack');
+  await page.locator('#logbookList > button', { hasText: 'Training' }).click();
+  await expect(page.locator('#entryDetails')).toContainText('Durchgang 2');
+  await expect(page.locator('#entryDetails')).toContainText('Nur Schießhand');
+  await goHome(page);
+
+  // erneuter Import: alles schon da (der verschobene Durchgang zählt im Training)
+  await openFeatures(page);
+  await page.setInputFiles('#inputMantisCsv', mantisFiles());
+  await expect(page.locator('#mantisImportHint')).toContainText('2 unverändert');
+  await expect(page.locator('#btnMantisImport')).toBeDisabled();
+});
