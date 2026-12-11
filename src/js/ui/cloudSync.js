@@ -177,7 +177,7 @@ function cell(text, className = '') {
 
 function compareRow(label, s, bold = false) {
   const tr = document.createElement('tr');
-  if (bold) tr.className = 'bg-tactical-900 font-semibold';
+  if (bold) tr.className = 'bg-tactical-950 font-semibold';
   const th = document.createElement('th');
   th.scope = 'row';
   th.className = 'px-2.5 py-1.5 text-left font-semibold text-slate-300';
@@ -561,7 +561,7 @@ export function startCloudReupload() {
 
 export function bindCloudSyncEvents() {
   byId('syncBadge').addEventListener('click', () => {
-    switchView('backup:cloud');
+    switchView('backup:cloud', { openSection: 'backupCloud' });
   });
   byId('btnCloudReupload').addEventListener('click', startCloudReupload);
   byId('btnCloudSync').addEventListener('click', startCloudSync);

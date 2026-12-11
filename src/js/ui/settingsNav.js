@@ -16,8 +16,9 @@ export const SETTINGS_PAGES = {
   'info-ki': { sections: ['settingsInfoKi'], title: 'Scheibenfoto mit KI auswerten', parent: 'features', info: true }
 };
 
-// Karten-Rahmen: nur bei Seiten mit mehreren Bereichen (sonst ist die Seite selbst der Bereich)
-const CARD_CLASSES = ['rounded-2xl', 'bg-tactical-900', 'border', 'border-white/10', 'p-4', 'sm:p-5'];
+// Karten-Rahmen: nur bei Seiten mit mehreren Bereichen (sonst ist die Seite selbst der Bereich);
+// gleiche Optik wie die Klapp-Zeilen unter „Funktionen“ (Titel + Untertitel, Pille, Pfeil rechts)
+const CARD_CLASSES = ['rounded-xl', 'bg-tactical-950', 'border', 'border-white/10'];
 
 // „backup:cloud“ → { view: 'backup', page: 'cloud' }; unbekannte Seite → Übersicht
 export function parseViewName(name) {
@@ -31,7 +32,8 @@ export function settingsBackTarget(page = store.settingsPage) {
   return parent ? `backup:${parent}` : 'backup';
 }
 
-export function applySettingsPage(page) {
+// openSection: Bereich, der auf einer Seite mit mehreren Bereichen beim Öffnen aufgeklappt wird (sonst alle zugeklappt)
+export function applySettingsPage(page, { openSection = null } = {}) {
   // Zurück von einer Info-Unterseite (ⓘ) zur Elternseite: Klapp-Zustand der Unterpunkte beibehalten
   const fromChildInfo = Boolean(page) && SETTINGS_PAGES[store.settingsPage]?.parent === page;
   store.settingsPage = page || null;
@@ -46,10 +48,12 @@ export function applySettingsPage(page) {
     current.sections.forEach(id => {
       const section = byId(id);
       CARD_CLASSES.forEach(cls => section.classList.toggle(cls, multi));
-      // Einzelner Bereich = die Seite selbst: Aufklapp-Kopf entfällt; bei mehreren bleiben die Köpfe (mit Kurzinfo) zum Einklappen
+      // Einzelner Bereich = die Seite selbst: Aufklapp-Kopf entfällt, Bereich offen;
+      // bei mehreren starten die Bereiche zugeklappt (Kopf mit Kurzinfo), Ausnahme: openSection (z. B. Sync-Abzeichen)
       section.querySelector(':scope > h2').classList.toggle('hidden', !multi);
-      setSectionOpen(id, true);
-      if (!fromChildInfo) section.querySelectorAll('section[id]').forEach(sub => setSectionOpen(sub.id, !current.collapsed));
+      if (fromChildInfo) return;
+      setSectionOpen(id, !multi || id === openSection);
+      section.querySelectorAll('section[id]').forEach(sub => setSectionOpen(sub.id, !current.collapsed));
     });
   }
   byId('settingsPages').classList.toggle('hidden', !current);

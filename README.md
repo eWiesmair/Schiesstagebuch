@@ -154,7 +154,7 @@ verlässt sie die App.
   „Tagebuch leeren“ – 30 Tage wiederherstellbar, einzeln endgültig löschen oder Papierkorb leeren). Aufbau: **Übersicht** mit einer Zeile je Bereich
   (Kurzinfo als Pille, z. B. „Backup fällig“, „Verbunden“) und je Bereich eine **Unterseite** mit Zurück-Knopf (auch Android-Zurück);
   lange Erklärungen (MantisX, KI-Auswertung) stehen hinter einem ⓘ auf einer eigenen Info-Seite
-- **Cloud-Abgleich** – Einstellungen → „Cloud & Datenbank“ (Bereich „Cloud-Abgleich (Firebase)“): **eigenes, kostenloses Firebase-Projekt**
+- **Cloud-Abgleich** – Einstellungen → „Cloud & Datenbank“ (Bereich „Cloud-Abgleich“): **eigenes, kostenloses Firebase-Projekt**
   verbinden, anmelden, Sicherheitsregeln prüfen, Sync-Passwort festlegen (Ende-zu-Ende-verschlüsselt; nur
   Webseite/installierte App). **„Jetzt abgleichen“** lädt Änderungen hoch und holt neuere Stände (neuester gewinnt,
   anderswo Gelöschtes → Papierkorb). Auch Einstellungen werden abgeglichen (MantisX-Freigabe, „Nach dem Speichern
@@ -168,10 +168,12 @@ verlässt sie die App.
   kein Passwort) am eingerichteten Gerät erzeugen, am anderen öffnen und bestätigen. **Status-Symbol im App-Kopf** (nur mit eingerichteter Cloud; ✓ synchron · ↑N
   ausstehend · ⟳ gleicht ab · ⏸ offline/nicht erreichbar · ⚠ Handlung nötig; Tippen öffnet die Cloud-Einstellungen) ([Anleitung](docs/Firebase-Einrichtung.md),
   [Technik](docs/Firebase-Sync-Konzept.md))
-- **Cloud & Datenbank** (Einstellungen): oben **Cloud-Abgleich** mit „Jetzt abgleichen“ und „Automatisch abgleichen“,
+- **Cloud & Datenbank** (Einstellungen): zwei Bereiche, beim Öffnen zugeklappt (Kopf wie unter Funktionen: Titel,
+  Untertitel, Kurzinfo, Pfeil rechts; über das Status-Symbol bzw. einen Geräte-Link öffnet sich „Cloud-Abgleich“ gleich mit).
+  Oben **Cloud-Abgleich** mit „Jetzt abgleichen“ und „Automatisch abgleichen“,
   darunter die Menüpunkte untereinander (zugeklappt): **Cloud-Stand prüfen** (je Datenart Anzahl lokal/Cloud und was
   hoch- bzw. heruntergeladen würde), **Weiteres Gerät verbinden** (QR/Link), **Sync-Passwort ändern**, **Konto & Projekt**
-  (Abmelden, Projekt entfernen). Darunter **Datenbank (dieses Gerät)**: **Gespeicherte Daten** (Tagebuch – Einträge,
+  (Abmelden, Projekt entfernen). Darunter **Datenbank** (dieses Gerät): **Gespeicherte Daten** (Tagebuch – Einträge,
   Schüsse, Behördenkontakte – und alle Stammdaten in der Reihenfolge der Stammdaten-Ansicht) und **Speicher** (Ort,
   Schutz vor Löschen, Belegung). Das letzte JSON-Backup steht unter Einstellungen → Sicherung.
 

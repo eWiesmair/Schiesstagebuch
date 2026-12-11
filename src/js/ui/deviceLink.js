@@ -45,7 +45,7 @@ export function takeDeviceLinkFromAddress() {
 }
 
 function showCloudSettings() {
-  switchView('backup:cloud');
+  switchView('backup:cloud', { openSection: 'backupCloud' });
 }
 
 // Geräte-Link übernehmen: immer erst nachfragen (der Link bestimmt, mit welchem Projekt sich die App verbindet)
