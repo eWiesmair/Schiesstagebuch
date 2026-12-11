@@ -283,12 +283,13 @@ async function uploadAll(cmp, state, uid, key) {
   const done = [...cmp.markOnly];
   let uploaded = 0;
   let failed = 0;
+  let tooLarge = 0;
   const uploadOne = async (item) => {
     const aad = `${item.kind}:${item.id}`;
     const record = item.deletedAt ? null : index.get(aad);
     if (!item.deletedAt && !record) return; // inzwischen gelöscht: nächster Abgleich
     const enc = record ? await encryptJson(key, record, aad) : '';
-    if (enc.length >= MAX_ENC_LENGTH) { failed += 1; return; }
+    if (enc.length >= MAX_ENC_LENGTH) { tooLarge += 1; return; } // bleibt ausstehend; Wiederholen hilft nicht
     try {
       await putRecord(uid, {
         kind: item.kind, id: item.id, updatedAt: item.updatedAt, deletedAt: item.deletedAt,
@@ -310,7 +311,7 @@ async function uploadAll(cmp, state, uid, key) {
   } finally {
     await dbMarkSynced(done); // auch bei Abbruch: Erfolgreiches nicht erneut hochladen
   }
-  return { uploaded, failed };
+  return { uploaded, failed, tooLarge };
 }
 
 // Store und Ansichten nach eingespielten Cloud-Ständen neu laden
@@ -354,9 +355,9 @@ async function executeSync(ctx, prepared = null, { quiet = false } = {}) {
   const failed = down.failed + up.failed;
   sync.result = describeSyncResult({
     uploaded: up.uploaded, downloaded: down.applied, trashed: down.trashed,
-    skippedName: down.skippedName, skippedKind: down.skippedKind, failed, newerApp: cmp.newerApp
+    skippedName: down.skippedName, skippedKind: down.skippedKind, failed, newerApp: cmp.newerApp, tooLarge: up.tooLarge
   });
-  sync.resultTone = failed || down.skipped || cmp.newerApp ? 'warn' : 'ok';
+  sync.resultTone = failed || up.tooLarge || down.skipped || cmp.newerApp ? 'warn' : 'ok';
   if (!quiet || down.applied) showToast(`Abgleich: ${sync.result}`);
 
   // Vergleich nach dem Abgleich auffrischen (automatisch: verwerfen, „Cloud-Stand prüfen“ liest bei Bedarf neu)
@@ -459,8 +460,8 @@ async function pushPending(ctx) {
     await executeSync(ctx, null, { quiet: true });
     return;
   }
-  sync.result = describeSyncResult({ uploaded: up.uploaded });
-  sync.resultTone = 'ok';
+  sync.result = describeSyncResult({ uploaded: up.uploaded, tooLarge: up.tooLarge });
+  sync.resultTone = up.tooLarge ? 'warn' : 'ok';
   sync.compare = null;
 }
 

@@ -220,3 +220,50 @@ test('Durchgang verschieben: von DryFire ins Training, erneuter CSV-Import legt 
   await expect(page.locator('#mantisImportHint')).toContainText('2 unverändert');
   await expect(page.locator('#btnMantisImport')).toBeDisabled();
 });
+
+// Ungespeicherte Änderungen im Editor an Quelle (DryFire) oder Ziel (Training): Verschieben gesperrt, nach dem Speichern frei
+for (const [role, open] of [['Ziel (Training)', 'Training'], ['Quelle (DryFire)', 'DryFire']]) {
+  test(`Durchgang verschieben: gesperrt bei ungespeicherten Editor-Änderungen – ${role}`, async ({ page }) => {
+    await openFeatures(page);
+    await page.locator('#toggleMantis').check({ force: true });
+    await page.setInputFiles('#inputMantisCsv', mantisFiles());
+    await page.click('#btnMantisImport');
+    await expect(page.locator('#toast')).toContainText('MantisX importiert: 2 neu');
+    await goHome(page);
+
+    const openMoveDialog = async () => {
+      await page.click('#homeTileLogbook');
+      await page.locator('#logbookList > button', { hasText: 'DryFire' }).click();
+      await visible(page, 'viewEntry');
+      await page.click('#btnEntryMoveRun');
+      await visible(page, 'moveRunModal');
+    };
+
+    // Eintrag im Editor öffnen und ändern (Datum), dann zurück zur Startseite – Editor bleibt mit offener Änderung
+    await page.click('#homeTileLogbook');
+    await page.locator('#logbookList > button', { hasText: open }).click();
+    await page.click('#btnEntryEdit');
+    await visible(page, 'viewEditor');
+    await page.getByRole('textbox', { name: 'Datum' }).fill('2026-10-17');
+    await expect(page.locator('#viewEditor')).toContainText('Geändert 17.10.');
+    await goHome(page);
+
+    await openMoveDialog();
+    await expect(page.locator('#selectMoveRunTarget option:checked')).toContainText('Training');
+    await expect(page.locator('#moveRunHint')).toContainText('ungespeicherten Änderungen');
+    await expect(page.locator('#btnMoveRunOk')).toBeDisabled();
+    await page.click('#btnMoveRunCancel');
+    await expect(page.locator('#moveRunModal')).toBeHidden();
+
+    // Speichern hebt die Sperre auf
+    await goHome(page);
+    await page.click('#homeTileEditor');
+    await page.getByRole('button', { name: 'Fortsetzen' }).click(); // offene Aktivität weiterbearbeiten
+    await visible(page, 'viewEditor');
+    await saveSession(page);
+    await goHome(page);
+    await openMoveDialog();
+    await expect(page.locator('#moveRunHint')).not.toContainText('ungespeicherten Änderungen');
+    await expect(page.locator('#btnMoveRunOk')).toBeEnabled();
+  });
+}

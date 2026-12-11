@@ -281,6 +281,9 @@ describe('Hilfen', () => {
     expect(describeSyncResult({})).toBe('Alles aktuell');
     expect(describeSyncResult({ uploaded: 2, downloaded: 1, trashed: 1 })).toBe('2 hochgeladen · 1 heruntergeladen · 1 in den Papierkorb');
     expect(describeSyncResult({ failed: 1 })).toBe('1 fehlgeschlagen – bitte erneut abgleichen');
+    expect(describeSyncResult({ tooLarge: 1 })).toContain('1 Datensatz ist zu groß für die Cloud – nur lokal');
+    expect(describeSyncResult({ uploaded: 1, tooLarge: 2 })).toContain('2 Datensätze sind zu groß');
+    expect(describeSyncResult({ tooLarge: 1 })).not.toContain('fehlgeschlagen');
     expect(describeSyncResult({ skippedName: 1 })).toBe('1 nicht übernommen (gleicher Name, andere ID – bitte einen umbenennen)');
     expect(describeSyncResult({ skippedKind: 2 })).toBe('2 nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)');
     expect(describeSyncResult({ downloaded: 1, skippedName: 1, skippedKind: 1 }))
