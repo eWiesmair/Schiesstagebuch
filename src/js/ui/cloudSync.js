@@ -28,7 +28,7 @@ import { deleteAllRecords, listRecords, listRecordsSince, putRecord } from '../c
 import { store } from '../store.js';
 import { refreshAfterMasterImport, renderBackupView } from './backup.js';
 import { getCloudContext, waitForCloud } from './cloud.js';
-import { setSectionOpen, setSectionSummary } from './collapsible.js';
+import { setSectionSummary } from './collapsible.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { switchView } from './editor.js';
@@ -568,8 +568,7 @@ export function startCloudReupload() {
 
 export function bindCloudSyncEvents() {
   byId('syncBadge').addEventListener('click', () => {
-    switchView('backup');
-    setSectionOpen('backupCloud', true);
+    switchView('backup:cloud');
   });
   byId('btnCloudReupload').addEventListener('click', startCloudReupload);
   byId('btnCloudSync').addEventListener('click', startCloudSync);
