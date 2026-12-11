@@ -22,6 +22,7 @@ import { recordView } from './navHistory.js';
 import { renderCanvas } from './preview.js';
 import { renderProofView } from './proof.js';
 import { applySettingsPage, parseViewName } from './settingsNav.js';
+import { renderSensorMoveUI } from './sensor.js';
 import { renderStatsView } from './statsView.js';
 
 const VIEWS = ['home', 'editor', 'logbook', 'entry', 'master', 'stats', 'proof', 'backup'];
@@ -87,6 +88,7 @@ export function renderSessionStatusUI() {
   text.textContent = label;
   saveBtn.title = saveTitle;
   saveBtn.setAttribute('aria-label', saveTitle);
+  renderSensorMoveUI(); // Verschieben nur ohne offene Änderungen
 }
 
 // Vorschläge für Freitextfelder (Bewerbsname) aus bisherigen Einträgen

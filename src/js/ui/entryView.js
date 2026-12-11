@@ -14,7 +14,6 @@ import { byId } from './dom.js';
 import { switchView, renderTabsUI } from './editor.js';
 import { openPlotView, openPngModal } from './export.js';
 import { openZoomModal } from './dialogs.js';
-import { canMoveRunsFromEntry, openMoveRunModal } from './moveRun.js';
 import { renderTargetSvg } from './targetSvg.js';
 import { confirmDeleteSession, duplicateSessionAsTemplate, loadSessionIntoEditor } from './sessions.js';
 
@@ -154,7 +153,6 @@ export function renderEntryView() {
   byId('entryStatusText').textContent = formatShortDate(state.date);
   renderEntryCanvas();
   renderDetails(state);
-  byId('btnEntryMoveRun').classList.toggle('hidden', !canMoveRunsFromEntry(store.viewEntryId));
   // DryFire, Weiterbildung, Siegerehrung: keine Treffer
   const shooting = isShootingSession(state);
   byId('entryRoundsSection').classList.toggle('hidden', !shooting);
@@ -173,12 +171,5 @@ export function bindEntryEvents() {
   byId('btnEntryPlotPng').addEventListener('click', openPlotView);
   byId('btnEntryTemplate').addEventListener('click', () => duplicateSessionAsTemplate(store.viewEntryId));
   byId('btnEntryDelete').addEventListener('click', () => confirmDeleteSession(store.viewEntryId));
-  // Nach dem Verschieben: Ansicht mit dem neuen Stand der Quelle
-  byId('btnEntryMoveRun').addEventListener('click', () => openMoveRunModal(store.viewEntryId, (id) => {
-    const found = store.sessions.find(s => s.id === id);
-    if (!found || store.viewEntryId !== id) return;
-    store.viewState = cloneSessionToEditor(found);
-    if (store.activeView === 'entry') renderEntryView();
-  }));
   entryCanvas.addEventListener('click', openZoomModal);
 }

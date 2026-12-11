@@ -1,4 +1,4 @@
-// Eintrag-Ansicht → „Durchgang verschieben …“: einen Durchgang (Sensor-Daten) in eine andere Aktivität
+// Editor → Karte MantisX → „Durchgang verschieben …“: einen Durchgang (Sensor-Daten) in eine andere Aktivität
 // (Training/DryFire) verschieben. Beide Einträge werden zusammen gespeichert (Journal → Cloud-Abgleich).
 import { dbPutSessions } from '../core/db.js';
 import { formatShortDate } from '../core/format.js';
