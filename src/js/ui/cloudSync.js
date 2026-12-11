@@ -153,7 +153,7 @@ function setPending(pending) {
   renderSyncBadge();
 }
 
-/* ---------- Anzeige: Datenbanken (Lokal / Cloud) ---------- */
+/* ---------- Anzeige: Datenbank dieses Geräts, Cloud-Stand prüfen ---------- */
 
 export function renderDbSections() {
   if (!byId('backupDbLocal')) return;
@@ -161,13 +161,9 @@ export function renderDbSections() {
   renderDbCloud();
 }
 
+// Anzahl Datensätze (inkl. Einstellungen) als Kurzinfo von „Gespeicherte Daten“; der letzte Abgleich steht nur unter „Jetzt abgleichen“
 async function renderDbLocal() {
-  const ctx = getCloudContext();
-  const last = lastSyncForContext(ctx);
-  byId('dbLocalLastSyncRow').classList.toggle('hidden', !ctx.config);
-  byId('dbLocalLastSync').textContent = last ? formatDateTime(last.at) : 'Noch nie';
   const { records, pending } = summarizeLocalJournal(await dbGetJournal());
-  byId('dbLocalRecords').textContent = String(records);
   setPending(pending);
   setSectionSummary('backupDbLocal', `${records} Datensätze`);
 }
@@ -214,8 +210,7 @@ function describeCompare(cmp) {
 
 function renderDbCloud() {
   const ctx = getCloudContext();
-  const ready = isReady(ctx);
-  byId('dbCloudNotReady').classList.toggle('hidden', ready);
+  const ready = isReady(ctx); // nicht eingerichtet: Menüpunkt ist ausgeblendet (renderCloudSection)
   byId('btnCloudCompare').disabled = !ready || sync.compareBusy || sync.busy;
   byId('btnCloudCompare').textContent = sync.compareBusy ? 'Prüfe …' : 'Cloud-Stand prüfen';
 
@@ -238,14 +233,12 @@ function renderDbCloud() {
   byId('dbCloudError').textContent = sync.compareError;
   byId('dbCloudError').classList.toggle('hidden', !sync.compareError);
 
-  let summaryText = 'Nicht eingerichtet';
+  let summaryText = 'Nicht geprüft';
   let tone = '';
-  if (ready && compare) {
+  if (compare) {
     const diff = compare.cmp.upload.length + compare.cmp.download.length;
     summaryText = diff ? `${diff} Unterschiede` : 'Gleicher Stand';
     tone = diff ? 'warn' : 'ok';
-  } else if (ready) {
-    summaryText = 'Nicht geprüft';
   }
   setSectionSummary('backupDbCloud', summaryText, tone);
 }

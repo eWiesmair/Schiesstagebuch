@@ -69,7 +69,13 @@ async function gotoSettingsPage(page, key) {
   await expect(page.locator(`#${SETTINGS_SECTION[key]}`)).toBeVisible();
 }
 
-const summary = (page) => page.locator('#backupCloud .master-summary');
+const summary = (page) => page.locator('#backupCloud > h2 .master-summary');
+
+// Menüpunkt der Cloud-Seite aufklappen (Cloud-Stand prüfen, Sync-Passwort ändern, Konto & Projekt starten zugeklappt)
+async function expandCloudItem(page, id) {
+  if (await page.locator(`#${id}Body`).isHidden()) await page.click(`#${id} .master-toggle`);
+  await expect(page.locator(`#${id}Body`)).toBeVisible();
+}
 
 async function enterConfigAndSignIn(page, email, password = LOGIN_PASSWORD) {
   await page.fill('#inputCloudConfig', CONFIG);
@@ -163,7 +169,8 @@ test('Einrichtung: Konfiguration, Anmeldung, Regeln, Sync-Passwort; zweites Ger�
   await expect(page2.locator('#cloudStepReady')).toBeVisible();
   await context2.close();
 
-  // Abmelden → Anmeldung nötig; Projekt entfernen → Konfiguration
+  // Konto & Projekt: Abmelden → Anmeldung nötig; Projekt entfernen → Konfiguration
+  await expandCloudItem(page, 'cloudStatus');
   await page.click('#btnCloudSignOut');
   await page.click('#btnConfirmOk');
   await expect(page.locator('#cloudStepLogin')).toBeVisible();
@@ -220,10 +227,11 @@ async function clickSync(page) {
   await page.click('#btnCloudSync');
 }
 
-// Hauptbereiche sind Unterseiten, ihre Unterbereiche (Lokal/Cloud) dort schon aufgeklappt
+// Hauptbereiche sind Unterseiten; Unterbereiche der Cloud-Seite (Cloud-Stand prüfen, Gespeicherte Daten …) dort aufklappen
 async function openBackupSection(page, id) {
   const pageKey = { backupFeatures: 'features', backupData: 'data', backupJson: 'data', backupCloud: 'cloud', backupDb: 'cloud', backupDbLocal: 'cloud', backupDbCloud: 'cloud', backupCleanup: 'cleanup' }[id];
   await gotoSettingsPage(page, pageKey);
+  await expandCloudItem(page, id);
 }
 
 // Gerät komplett einrichten (erstes Gerät: Regeln veröffentlichen und Sync-Passwort festlegen)
@@ -270,7 +278,7 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   expect(ids).toContain('profile:sp_rings');
   expect(JSON.stringify(list)).not.toContain('Ringwertung');
 
-  // Datenbanken → Cloud: gleicher Stand
+  // Cloud-Abgleich → Cloud-Stand prüfen: gleicher Stand
   await openBackupSection(page, 'backupDb');
   await openBackupSection(page, 'backupDbCloud');
   await page.click('#btnCloudCompare');
@@ -278,7 +286,7 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   await expect(page.locator('#backupDbCloud .master-summary')).toHaveText('Gleicher Stand');
   await expect(page.locator('#dbCloudRows tr', { hasText: 'Einträge' })).toContainText('11');
   await openBackupSection(page, 'backupDbLocal');
-  await expect(page.locator('#dbLocalLastSyncRow')).toBeVisible();
+  await expect(page.locator('#backupDbLocal .master-summary')).toHaveText(/^\d+ Datensätze$/);
   await expect(page.locator('#cloudSyncInfo')).not.toContainText('ausstehend');
 
   // Gerät B: entsperren → automatischer Abgleich wartet auf Bestätigung; Vergleich zeigt Unterschiede; erster Abgleich mit Rückfrage
@@ -594,7 +602,7 @@ test('Sync-Passwort ändern: falsches altes Passwort wird abgelehnt, andere Ger�
   await setUpDevice(page2, email, { first: false });
 
   const before = await keyringWrapped(uid);
-  await page.locator('#cloudStepReady summary', { hasText: 'Sync-Passwort ändern' }).click();
+  await expandCloudItem(page, 'cloudPassword');
   const change = async (oldPass, new1, new2) => {
     await page.fill('#inputCloudPassOld', oldPass);
     await page.fill('#inputCloudPassNew1', new1);
@@ -767,6 +775,7 @@ test('Status-Symbol im App-Kopf: ✓ synchron, ⏸ offline mit ausstehender Änd
   await expect(page.locator('#cloudStepReady')).toBeVisible();
 
   // Abmelden: Einrichtung nicht mehr abgeschlossen → ⚠
+  await expandCloudItem(page, 'cloudStatus');
   await page.click('#btnCloudSignOut');
   await page.click('#btnConfirmOk');
   await expect(badge).toHaveAttribute('data-state', 'attention');

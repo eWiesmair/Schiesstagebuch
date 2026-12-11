@@ -110,7 +110,7 @@ anmelden/entsperren, oder der letzte Abgleich meldete einen Hinweis/Fehler – T
   Einstellungen (MantisX-Freigabe, „Nach dem Speichern Backup & PNG anbieten“, Optionen des Trainingsnachweises;
   neuere Änderung gewinnt). **Nicht:** gerätebezogene Einstellungen (automatischer Abgleich, Cloud-Zugang,
   letztes Backup), ungespeicherter Entwurf, Papierkorb.
-- **Kontrolle:** Einstellungen → **Datenbanken → Cloud → „Cloud-Stand prüfen“** zeigt je Datenart, wie viele
+- **Kontrolle:** Einstellungen → **Cloud & Datenbank → „Cloud-Stand prüfen“** zeigt je Datenart, wie viele
   Datensätze hier und in der Cloud liegen und was hoch- bzw. heruntergeladen würde.
 - Der Cloud-Abgleich **ersetzt das JSON-Backup nicht**: Die Cloud ist eine Kopie desselben Bestands (ein versehentlich
   gelöschter oder überschriebener Eintrag wird mit abgeglichen). Deshalb erinnert die App auch mit Cloud-Abgleich
