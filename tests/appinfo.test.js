@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildAppInfoText, compareBuilds, DATA_FORMAT_LABEL, describeBuild, describeEnvironment, formatBuildDate,
+  buildAppInfoText, compareBuilds, DATA_FORMAT_LABEL, DATA_FORMAT_PARTS, describeBuild, describeEnvironment, environmentParts, formatBuildDate,
   getUpdateUrl, normalizeBuildInfo, PAGES_URL, REPO_URL
 } from '../src/js/core/appinfo.js';
 
@@ -65,6 +65,15 @@ describe('Umgebung und kopierbare Infos', () => {
       .toBe('Chrome · als App installiert · offline bereit');
     expect(describeEnvironment({ userAgent: chrome, protocol: 'https:' })).toBe('Chrome · im Browser · Offline-Cache noch nicht aktiv');
     expect(describeEnvironment({ userAgent: chrome, protocol: 'file:' })).toBe('Chrome · lokale Datei');
+  });
+
+  it('liefert Umgebung und Datenformat als Einzelangaben', () => {
+    expect(environmentParts({ userAgent: chrome, protocol: 'https:', standalone: true, offlineReady: true }))
+      .toEqual({ browser: 'Chrome', mode: 'als App installiert', offline: 'bereit' });
+    expect(environmentParts({ userAgent: chrome, protocol: 'https:' })).toEqual({ browser: 'Chrome', mode: 'im Browser', offline: 'noch nicht aktiv' });
+    expect(environmentParts({ userAgent: chrome, protocol: 'file:' })).toEqual({ browser: 'Chrome', mode: 'lokale Datei', offline: null });
+    expect(DATA_FORMAT_PARTS.map(([name]) => name)).toEqual(['Einträge', 'Backup', 'Datenbank']);
+    expect(DATA_FORMAT_LABEL).toMatch(/^Einträge v\d+ · Backup v\d+ · Datenbank v\d+$/);
   });
 
   it('fasst alles in einem Text zusammen', () => {
