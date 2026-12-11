@@ -132,7 +132,7 @@ test('MantisX-CSV-Import: nach dem Import geändert, entfernt oder gelöscht →
   await expect(page.locator('#btnMantisImport')).toBeDisabled();
 });
 
-test('MantisX: gelöschte Sessions stehen im JSON-Backup – nach dem Einspielen auf einem neuen Gerät nicht erneut importiert', async ({ page, browser }) => {
+test('MantisX: gelöschte Sessions und Einstellungen stehen im JSON-Backup – nach dem Einspielen auf einem neuen Gerät nicht erneut importiert', async ({ page, browser }) => {
   await openFeatures(page);
   await page.locator('#toggleMantis').check({ force: true });
   await page.setInputFiles('#inputMantisCsv', mantisFiles());
@@ -155,6 +155,7 @@ test('MantisX: gelöschte Sessions stehen im JSON-Backup – nach dem Einspielen
   const backup = JSON.parse(fs.readFileSync(file, 'utf8'));
   expect(backup.sessions).toHaveLength(1);
   expect(backup.mantisDeletedIds).toEqual(['35657747']);
+  expect(backup.settings).toMatchObject({ mantisEnabled: true, afterSaveOffer: true });
 
   // Neues Gerät (leerer Speicher): Backup einspielen, dann denselben MantisX-Export wählen
   const context2 = await browser.newContext();
@@ -163,6 +164,7 @@ test('MantisX: gelöschte Sessions stehen im JSON-Backup – nach dem Einspielen
   await page2.click('#homeTileBackup');
   await page2.setInputFiles('#inputImportJson', file);
   await expect(page2.locator('#confirmMessage')).toContainText('1 gelöschte MantisX-Sessions');
+  await expect(page2.locator('#confirmMessage')).toContainText('Einstellungen (MantisX)');
   await page2.click('#btnConfirmOk');
   await expect(page2.locator('#toast')).toContainText('Import: 1 neu');
   // Erneut einspielen: nichts Neues (auch nicht die Löschliste)
@@ -170,7 +172,9 @@ test('MantisX: gelöschte Sessions stehen im JSON-Backup – nach dem Einspielen
   await expect(page2.locator('#toast')).toContainText('Nichts Neues im Backup');
   await goHome(page2);
   await openFeatures(page2);
-  await page2.locator('#toggleMantis').check({ force: true });
+  // MantisX kam mit dem Backup (Einstellung war auf dem neuen Gerät noch nicht gesetzt)
+  await expect(page2.locator('#toggleMantis')).toBeChecked();
+  await visible(page2, 'mantisImportCard');
   await page2.setInputFiles('#inputMantisCsv', mantisFiles());
   await expect(page2.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
   await expect(page2.locator('#mantisImportDays li').nth(1)).toContainText('16.10.2026 · Training – schon importiert, gelöscht');

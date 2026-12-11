@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildBackupObject, extractBackupSessions, mergeBackupMantisIds, normalizeImportedSession
+  buildBackupObject, extractBackupSessions, mergeBackupMantisIds, normalizeImportedSession, planBackupSettings, sanitizeBackupSettings
 } from '../src/js/core/backup.js';
 import { SESSION_SCHEMA_VERSION } from '../src/js/core/constants.js';
 import { createNewEditorState } from '../src/js/core/model.js';
@@ -112,6 +112,25 @@ describe('JSON-Backup', () => {
     expect(mergeBackupMantisIds(['100', '300'], ['200', '300', 'x'])).toEqual({ list: ['100', '200', '300'], added: 1 });
     expect(mergeBackupMantisIds(['100'], undefined)).toEqual({ list: ['100'], added: 0 });
     expect(mergeBackupMantisIds([], ['100', '100'])).toEqual({ list: ['100'], added: 1 });
+  });
+
+  it('sichert die Einstellungen (nur gültige Werte)', () => {
+    const backup = buildBackupObject({ customWeapons: [], customAmmo: [], sessions: [], mantisEnabled: true, afterSaveOffer: false, recordOptions: { period: 'year' }, activeView: 'backup' });
+    expect(backup.settings).toEqual({ mantisEnabled: true, afterSaveOffer: false, recordOptions: expect.objectContaining({ period: 'year', showResults: true }) });
+    expect(buildBackupObject({ customWeapons: [], customAmmo: [], sessions: [] }).settings).toEqual({});
+    expect(sanitizeBackupSettings({ mantisEnabled: 'ja', recordOptions: [], autoSync: false })).toEqual({});
+    expect(sanitizeBackupSettings(null)).toEqual({});
+  });
+
+  it('übernimmt Einstellungen nur, wo hier noch nichts eingestellt ist und der Wert vom Standard abweicht', () => {
+    const incoming = { mantisEnabled: true, afterSaveOffer: false, recordOptions: { period: '12m' } };
+    // nichts gespeichert: MantisX und „Nach dem Speichern“ übernehmen; Nachweis-Optionen = Standard → nichts zu tun
+    expect(planBackupSettings({ mantisEnabled: null, afterSaveOffer: null, recordOptions: null }, incoming))
+      .toEqual({ mantisEnabled: true, afterSaveOffer: false });
+    // hier schon gesetzt (auch auf den Standard): bleibt
+    expect(planBackupSettings({ mantisEnabled: false, afterSaveOffer: true }, incoming)).toEqual({});
+    // ältere Backups ohne Einstellungen
+    expect(planBackupSettings({}, undefined)).toEqual({});
   });
 
   it('vermerkt die App-Version, mit der das Backup erstellt wurde', () => {

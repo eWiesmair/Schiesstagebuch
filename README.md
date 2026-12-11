@@ -175,7 +175,9 @@ Stand (Datum des Commits), Änderung (Commit/PR mit Link), Datenformat und Umgeb
 vergleicht mit der veröffentlichten `version.json`; auf der GitHub-Seite geschieht das automatisch beim Start
 (höchstens alle 30 Minuten) und ein Hinweis bietet „Neu laden“ an. Die lokale Datei prüft nur auf Knopfdruck
 und verweist bei einer neueren Version auf die Webseite. „Infos kopieren“ liefert alle Angaben als Text für
-Fehlermeldungen. JSON-Backups enthalten die App-Version (`appVersion`, `appBuildDate`) und die MantisX-IDs gelöschter Einträge (`mantisDeletedIds`).
+Fehlermeldungen. JSON-Backups enthalten die App-Version (`appVersion`, `appBuildDate`), die MantisX-IDs gelöschter Einträge (`mantisDeletedIds`)
+und die Einstellungen (`settings`: MantisX-Freigabe, „Nach dem Speichern anbieten“, Nachweis-Optionen; beim Import nur
+übernommen, wo auf dem Gerät noch nichts eingestellt ist).
 
 ## Entwicklung
 

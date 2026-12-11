@@ -107,11 +107,13 @@ Meta `afterSaveOffer`): zeigt nach „Aktivität speichern“ Knöpfe zum Sicher
 zum Erstellen des PNG. Variante C (automatischer Download) wurde nicht umgesetzt.
 
 Die Backup-Datei enthält immer **alles** (Einträge, alle Stammdaten, Schützendaten, Behördenkontakte, MantisX-IDs gelöschter
-Einträge) mit Zeitstempel im Namen,
+Einträge, Einstellungen wie im Cloud-Abgleich: MantisX-Freigabe, „Nach dem Speichern anbieten“, Nachweis-Optionen – Feld
+`settings`) mit Zeitstempel im Namen,
 z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 
 ### Ebene 4 – Abgleich zwischen Geräten/Adressen
 - **Import führt zusammen statt zu überschreiben:** Gleiche ID → der Eintrag mit dem neueren `updatedAt` gewinnt; neue Einträge werden ergänzt; nichts wird gelöscht.
+- **Einstellungen** aus dem Backup nur, wo auf diesem Gerät noch keine gespeichert ist (z. B. neues Gerät) und der Wert vom Standard abweicht; vorhandene bleiben.
 - **Vorschau vor dem Import:** „12 neu • 3 aktualisiert • 5 unverändert • 2 übersprungen (älter)“.
 - **Alles-oder-nichts:** Import in einer einzigen Datenbank-Transaktion.
 - **Prüfung der Daten:** Datum, Zahlen, Texte und Symbole werden validiert (schützt auch vor manipulierten Dateien).
