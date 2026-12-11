@@ -41,3 +41,15 @@ Reine Fragen/Analysen ohne Code-Änderung lösen kein Update aus.
 - Claude darf eigene PRs selbst mergen (Merge-Commit, kein Auto-Merge): erst wenn die CI auf dem aktuellen Stand des PRs grün ist und keine Konflikte bestehen.
 - Merge in `main` veröffentlicht die Seite automatisch (GitHub Actions → GitHub Pages); nur nach bestandenen Tests.
 - `dist/` ist Build-Ergebnis und wird nicht committet.
+
+## Datenkonsistenz (Pflicht bei jeder Änderung an Datenstruktur)
+
+Alle Datenquellen müssen immer denselben Informationsstand haben. Wird ein Feld, eine Liste, eine Einstellung oder ein Datensatz-Typ neu angelegt, umbenannt, geändert oder entfernt, sind **im selben PR** alle folgenden Stellen anzupassen (oder die Abweichung ist im PR + HANDOFF ausdrücklich begründet):
+- **Lokale DB** (`src/js/core/db.js`, `core/constants.js`): neue Stores → `DB_VERSION` + Migration; Bestandsdaten migrieren.
+- **JSON-Backup** (`src/js/core/backup.js`, `ui/backup.js`): Export **und** Import/Zusammenführen; ältere Backups weiter einlesbar (ggf. `BACKUP_SCHEMA_VERSION`).
+- **Cloud-Abgleich** (`core/journal.js`: `SYNC_META_KEYS`/`SYNC_SETTINGS`/`collectSyncRecords`; `core/cloudSync.js`: `SYNC_KINDS`, `SYNC_KIND_LABELS`, `planRemoteApply`; `ui/cloudSync.js`: `reloadFromDb`, „Cloud-Stand prüfen“); Verhalten älterer App-Versionen bedenken (ggf. `SYNC_SCHEMA_VERSION`).
+- **Weitere Ausgaben/Eingaben:** Papierkorb (`core/trash.js`), Teilen (`core/share.js`), Export/Trainingsnachweis, MantisX-Import, Kennzahlen (`SUMMARY_VERSION`).
+- **Tests:** Unit-Tests für Backup-Rundreise und Sync (`tests/backup.test.js`, `tests/cloudSync.test.js`, `tests/journal.test.js`), bei Sync-Änderungen auch `e2e-firebase/`.
+- **Doku:** README, `docs/Firebase-Sync-Konzept.md` (Datensatz-Arten, „Nicht abgeglichen“), `docs/Firebase-Einrichtung.md`, `docs/Speicherkonzept.md`.
+- Bewusst nur gerätebezogene Daten (z. B. `autoSync`, Cloud-Schlüssel, `lastBackupAt`) als solche kennzeichnen und in der Doku unter „Nicht abgeglichen“ führen.
+- Vor Abschluss eines solchen PRs ausdrücklich prüfen und in der PR-Beschreibung als Checkliste abhaken: DB · Backup (Export+Import) · Sync · weitere Ausgaben · Tests · Doku.
