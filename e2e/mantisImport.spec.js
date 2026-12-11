@@ -178,19 +178,29 @@ test('MantisX: gelöschte Sessions und Einstellungen stehen im JSON-Backup – n
   await context2.close();
 });
 
-test('Durchgang verschieben: von DryFire ins Training, erneuter CSV-Import legt ihn nicht doppelt an', async ({ page }) => {
+// MantisX-Import (DryFire 29.10. mit 2 Durchgängen, Training 16.10. mit 1) und DryFire im Editor öffnen
+async function importAndEditDryfire(page) {
   await openFeatures(page);
   await page.locator('#toggleMantis').check({ force: true });
   await page.setInputFiles('#inputMantisCsv', mantisFiles());
   await page.click('#btnMantisImport');
   await expect(page.locator('#toast')).toContainText('MantisX importiert: 2 neu');
   await goHome(page);
-
   await page.click('#homeTileLogbook');
   await page.locator('#logbookList > button', { hasText: 'DryFire' }).click();
   await visible(page, 'viewEntry');
-  await expect(page.locator('#entryDetails')).toContainText('Nur Schießhand');
-  await page.click('#btnEntryMoveRun');
+  await expect(page.locator('#btnEntryMoveRun')).toHaveCount(0); // nicht mehr in der Ansicht
+  await page.click('#btnEntryEdit');
+  await visible(page, 'viewEditor');
+  await expect(page.locator('#sensorRuns .sensor-run')).toHaveCount(2);
+}
+
+test('Durchgang verschieben: im Editor von DryFire ins Training, erneuter CSV-Import legt ihn nicht doppelt an', async ({ page }) => {
+  await importAndEditDryfire(page);
+  await visible(page, 'btnSensorMoveRun');
+  await expect(page.locator('#btnSensorMoveRun')).toBeEnabled();
+  await expect(page.locator('#sensorMoveHint')).toBeHidden();
+  await page.click('#btnSensorMoveRun');
   await visible(page, 'moveRunModal');
   await expect(page.locator('#selectMoveRun option')).toHaveCount(2);
   const runValue = await page.locator('#selectMoveRun option', { hasText: 'Nur Schießhand' }).getAttribute('value');
@@ -200,7 +210,15 @@ test('Durchgang verschieben: von DryFire ins Training, erneuter CSV-Import legt 
   await page.click('#btnMoveRunOk');
   await expect(page.locator('#moveRunModal')).toBeHidden();
   await expect(page.locator('#toast')).toContainText('Verschoben nach 16.10.2026 · Training');
-  // Ansicht der Quelle sofort auf dem neuen Stand
+  // Editor sofort auf dem neuen Stand, ohne offene Änderungen
+  await expect(page.locator('#sensorRuns .sensor-run')).toHaveCount(1);
+  await expect(page.locator('#sensorRuns [data-field="drill"]')).toHaveValue('Holster-Ziehen-Analyse');
+  await expect(page.locator('#sessionStatusText')).toContainText('Gespeichert');
+  await expect(page.locator('#btnSensorMoveRun')).toBeEnabled();
+
+  // zurück zur Ansicht der Quelle: neuer Stand
+  await page.click('#btnEditorBack');
+  await visible(page, 'viewEntry');
   await expect(page.locator('#entryDetails')).not.toContainText('Nur Schießhand');
   await expect(page.locator('#entryDetails')).toContainText('Holster-Ziehen-Analyse');
 
@@ -217,49 +235,34 @@ test('Durchgang verschieben: von DryFire ins Training, erneuter CSV-Import legt 
   await expect(page.locator('#btnMantisImport')).toBeDisabled();
 });
 
-// Ungespeicherte Änderungen im Editor an Quelle (DryFire) oder Ziel (Training): Verschieben gesperrt, nach dem Speichern frei
-for (const [role, open] of [['Ziel (Training)', 'Training'], ['Quelle (DryFire)', 'DryFire']]) {
-  test(`Durchgang verschieben: gesperrt bei ungespeicherten Editor-Änderungen – ${role}`, async ({ page }) => {
-    await openFeatures(page);
-    await page.locator('#toggleMantis').check({ force: true });
-    await page.setInputFiles('#inputMantisCsv', mantisFiles());
-    await page.click('#btnMantisImport');
-    await expect(page.locator('#toast')).toContainText('MantisX importiert: 2 neu');
-    await goHome(page);
+test('Durchgang verschieben: im Editor gesperrt bei ungespeicherten Änderungen und bei neuer Aktivität', async ({ page }) => {
+  await importAndEditDryfire(page);
+  await expect(page.locator('#btnSensorMoveRun')).toBeEnabled();
 
-    const openMoveDialog = async () => {
-      await page.click('#homeTileLogbook');
-      await page.locator('#logbookList > button', { hasText: 'DryFire' }).click();
-      await visible(page, 'viewEntry');
-      await page.click('#btnEntryMoveRun');
-      await visible(page, 'moveRunModal');
-    };
+  // Änderung → gesperrt mit Hinweis
+  await page.getByRole('textbox', { name: 'Datum' }).fill('2026-10-30');
+  await expect(page.locator('#viewEditor')).toContainText('Geändert 30.10.');
+  await expect(page.locator('#btnSensorMoveRun')).toBeDisabled();
+  await expect(page.locator('#sensorMoveHint')).toHaveText('Ungespeicherte Änderungen – erst speichern, dann verschieben.');
 
-    // Eintrag im Editor öffnen und ändern (Datum), dann zurück zur Startseite – Editor bleibt mit offener Änderung
-    await page.click('#homeTileLogbook');
-    await page.locator('#logbookList > button', { hasText: open }).click();
-    await page.click('#btnEntryEdit');
-    await visible(page, 'viewEditor');
-    await page.getByRole('textbox', { name: 'Datum' }).fill('2026-10-17');
-    await expect(page.locator('#viewEditor')).toContainText('Geändert 17.10.');
-    await goHome(page);
+  // Speichern hebt die Sperre auf (zurück in der Ansicht, erneut bearbeiten)
+  await saveSession(page);
+  await visible(page, 'viewEntry');
+  await page.click('#btnEntryEdit');
+  await visible(page, 'viewEditor');
+  await expect(page.locator('#btnSensorMoveRun')).toBeEnabled();
+  await expect(page.locator('#sensorMoveHint')).toBeHidden();
 
-    await openMoveDialog();
-    await expect(page.locator('#selectMoveRunTarget option:checked')).toContainText('Training');
-    await expect(page.locator('#moveRunHint')).toContainText('ungespeicherten Änderungen');
-    await expect(page.locator('#btnMoveRunOk')).toBeDisabled();
-    await page.click('#btnMoveRunCancel');
-    await expect(page.locator('#moveRunModal')).toBeHidden();
-
-    // Speichern hebt die Sperre auf
-    await goHome(page);
-    await page.click('#homeTileEditor');
-    await page.getByRole('button', { name: 'Fortsetzen' }).click(); // offene Aktivität weiterbearbeiten
-    await visible(page, 'viewEditor');
-    await saveSession(page);
-    await goHome(page);
-    await openMoveDialog();
-    await expect(page.locator('#moveRunHint')).not.toContainText('ungespeicherten Änderungen');
-    await expect(page.locator('#btnMoveRunOk')).toBeEnabled();
-  });
-}
+  // Neue Aktivität aus der Vorlage (noch nicht gespeichert) mit eingetragenem Durchgang: gesperrt, „Erst speichern“
+  await goHome(page);
+  await page.click('#homeTileLogbook');
+  await page.locator('#logbookList > button', { hasText: 'DryFire' }).click();
+  await page.click('#btnEntryTemplate');
+  await visible(page, 'viewEditor');
+  if (!(await page.locator('#inputSensor').isChecked())) await page.locator('#inputSensor').check();
+  if (!(await page.locator('#sensorRuns .sensor-run').count())) await page.click('#btnAddSensorRun');
+  await expect(page.locator('#sensorMoveWrap')).toBeHidden(); // noch kein Durchgang eingetragen
+  await page.locator('#sensorRuns [data-field="drill"]').first().fill('Neu');
+  await expect(page.locator('#btnSensorMoveRun')).toBeDisabled();
+  await expect(page.locator('#sensorMoveHint')).toHaveText('Erst speichern, dann verschieben.');
+});

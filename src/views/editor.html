@@ -364,6 +364,11 @@
                 <span class="block text-xs font-bold uppercase tracking-wider text-slate-400">Durchgänge</span>
                 <div id="sensorRuns" class="space-y-2"></div>
                 <button id="btnAddSensorRun" type="button" class="w-full py-2.5 rounded-xl border border-dashed border-gold-400/60 text-sm font-semibold text-gold-400 hover:bg-gold-500/10 transition active:scale-95 touch-manipulation">+ Durchgang hinzufügen</button>
+                <!-- Durchgang in eine andere Training-/DryFire-Aktivität verschieben (nur gespeichert und ohne offene Änderungen) -->
+                <div id="sensorMoveWrap" class="hidden space-y-1">
+                  <button id="btnSensorMoveRun" type="button" class="w-full py-2.5 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-sm font-semibold text-slate-200 transition active:scale-95 touch-manipulation">⇄ Durchgang verschieben …</button>
+                  <p id="sensorMoveHint" class="hidden text-[11px] text-amber-300"></p>
+                </div>
                 <div id="sensorSummary" class="grid grid-cols-3 gap-2 pt-3 border-t border-white/10 text-center"></div>
                 <p id="sensorHint" class="text-[11px] text-slate-500"></p>
                 <datalist id="sensorDrillDatalist"></datalist>

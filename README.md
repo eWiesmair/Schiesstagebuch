@@ -69,12 +69,12 @@ verlässt sie die App.
     Durchgang entfernt (✕, gemerkt im Eintrag als `mantisSkipped`) oder der Eintrag gelöscht wurde (Papierkorb bzw.
     Liste `mantisDeletedIds`, per Cloud-Abgleich auf allen Geräten und im JSON-Backup; Import vereinigt, entfernt nie); ein von Hand eingetragener Durchgang mit gleicher Übung und Schusszahl wird ersetzt; nichts
     wird gelöscht; eine im Editor offene Aktivität wird übersprungen
-  - **Durchgang verschieben** (Eintrag-Ansicht → „Durchgang verschieben …“, bei Einträgen mit MantisX-Durchgängen):
+  - **Durchgang verschieben** (Bearbeiten → Karte MantisX → „Durchgang verschieben …“ unter den Durchgängen):
     Durchgang und Ziel wählen (andere Training-/DryFire-Aktivität, nach Datumsnähe; voll bei 30 Durchgängen oder
     gleicher MantisX-ID). Beide Einträge werden zusammen gespeichert (Journal → Cloud-Abgleich); die MantisX-ID wandert
     mit (der CSV-Import legt den Durchgang nicht erneut an). Training ohne Ablauf: entsprach die Schusszahl der Summe
-    der Durchgänge, wird sie nachgeführt. Gesperrt, solange eine der beiden Aktivitäten mit ungespeicherten
-    Änderungen im Editor offen ist
+    der Durchgänge, wird sie nachgeführt. Gesperrt (Hinweis „Erst speichern, dann verschieben“), solange die Aktivität
+    neu ist oder ungespeicherte Änderungen hat; der Editor zeigt danach sofort den neuen Stand
   - Ablauf Ringe/Punkte: Runden × Schuss (Standard 10 × 5); Höchstwert und Wertung des Innenzehners kommen aus der
     **Scheibe** des Wertungsmodus (Anzeige im Setup mit Bild, z. B. „Präzision 1–10 + X · Höchstwert 10“);
     IPSC: **Papierziele** (Standard 10, je 1–3 Treffer A/C/D/M) und **Stahlziele** (je 1 Treffer:

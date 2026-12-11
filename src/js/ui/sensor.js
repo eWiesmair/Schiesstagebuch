@@ -10,6 +10,7 @@ import { store } from '../store.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { markDirty } from './draft.js';
+import { canMoveRunsFromEntry, openMoveRunModal } from './moveRun.js';
 import { renderCanvas } from './preview.js';
 
 const INPUT = 'w-full min-w-0 px-2 py-2 rounded-lg bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-600';
@@ -239,13 +240,36 @@ export function renderSensorUI() {
     extraEl.classList.toggle('hidden', !extra);
   });
   byId('btnAddSensorRun').disabled = list.length >= MAX_SENSOR_RUNS;
+  renderSensorMoveUI();
   renderDrillDatalist();
   renderSensorSummary();
+}
+
+// „Durchgang verschieben …“ unter den Durchgängen: sichtbar bei eingetragenen Durchgängen, nur frei, wenn die
+// Aktivität gespeichert ist und keine offenen Änderungen hat (das Verschieben speichert beide Aktivitäten sofort).
+export function renderSensorMoveUI() {
+  const st = store.state;
+  const filled = st && normalizeSensor(st.sensor) && Array.isArray(st.sensorRuns)
+    ? st.sensorRuns.filter(r => !isEmptySensorRun(createSensorRun(r))).length : 0;
+  byId('sensorMoveWrap').classList.toggle('hidden', !filled);
+  if (!filled) return;
+  const saved = Boolean(st.id) && store.sessions.some(s => s.id === st.id);
+  const ready = saved && !store.isDirty && canMoveRunsFromEntry(st.id);
+  byId('btnSensorMoveRun').disabled = !ready;
+  const hint = byId('sensorMoveHint');
+  hint.textContent = ready ? '' : saved
+    ? 'Ungespeicherte Änderungen – erst speichern, dann verschieben.'
+    : 'Erst speichern, dann verschieben.';
+  hint.classList.toggle('hidden', ready);
 }
 
 export function bindSensorEvents() {
   byId('inputSensor').addEventListener('change', (e) => setSensor(e.target.checked ? 'mantisx' : ''));
   byId('btnAddSensorRun').addEventListener('click', addSensorRun);
+  // Nach dem Verschieben bringt moveRun.js den Editor auf den neuen Stand
+  byId('btnSensorMoveRun').addEventListener('click', () => {
+    if (store.state && store.state.id && !store.isDirty) openMoveRunModal(store.state.id);
+  });
   const container = byId('sensorRuns');
   const indexOf = (el) => Number(el.closest('[data-run-index]')?.dataset.runIndex);
   container.addEventListener('input', (e) => {
