@@ -55,7 +55,7 @@ verlässt sie die App.
     Schießstands –, Ablauf; am Ende „Abgegebene Schuss“, wo von Hand; Weiterbildung: Karte „Schuss“) →
     **Ergebnis** (Platz/Teilnehmer, Gesamtergebnis, IPSC Hit Factor von Hand) → **MantisX** → **Notiz** bzw. Bewerbsbericht
   - **MantisX** (Training und DryFire, Häkchen „MantisX-Daten“) erst nach Freischalten unter **Einstellungen →
-    Funktionen** (Standard: aus, gilt je Gerät); Einträge mit MantisX-Daten zeigen die Karte immer
+    Funktionen** (Standard: aus; mit Cloud-Abgleich auf allen Geräten gleich); Einträge mit MantisX-Daten zeigen die Karte immer
   - **MantisX-Export importieren** (Einstellungen → Funktionen, bei freigeschaltetem MantisX): beide CSV-Dateien des
     MantisX-Exports (`…-sessions.csv`, `…-shots.csv`) wählen → Waffe je MantisX-Waffe zuordnen (Vorschlag über den
     Namen) → Vorschau je Tag → Importieren. Je Tag und Waffe eine DryFire-Aktivität; Sessions „live fire“ kommen zum
@@ -148,7 +148,9 @@ verlässt sie die App.
 - **Cloud-Abgleich** – Einstellungen → „Cloud-Abgleich (Firebase)“: **eigenes, kostenloses Firebase-Projekt**
   verbinden, anmelden, Sicherheitsregeln prüfen, Sync-Passwort festlegen (Ende-zu-Ende-verschlüsselt; nur
   Webseite/installierte App). **„Jetzt abgleichen“** lädt Änderungen hoch und holt neuere Stände (neuester gewinnt,
-  anderswo Gelöschtes → Papierkorb). **Automatisch** (abschaltbar): beim Öffnen der App, wenn wieder eine Verbindung
+  anderswo Gelöschtes → Papierkorb). Auch Einstellungen werden abgeglichen (MantisX-Freigabe, „Nach dem Speichern
+  anbieten“, Nachweis-Optionen); gerätebezogen bleiben automatischer Abgleich, Cloud-Zugang und letztes Backup.
+  **Automatisch** (abschaltbar): beim Öffnen der App, wenn wieder eine Verbindung
   besteht und beim Zurückkehren in die App (höchstens alle 2 min); nach dem Speichern werden die Änderungen nach ~2 s
   hochgeladen; automatisch gelesen werden nur die seit dem letzten Abgleich geänderten Datensätze („Jetzt abgleichen“
   und spätestens alle 7 Tage: alle). Offline wird nur lokal gespeichert und später abgeglichen; noch nicht hochgeladene

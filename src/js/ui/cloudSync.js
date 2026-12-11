@@ -26,11 +26,12 @@ import { defaultTargets, sanitizeTargetList } from '../core/targets.js';
 import { sanitizeTrash } from '../core/trash.js';
 import { listRecords, listRecordsSince, putRecord } from '../cloud/firebase.js';
 import { store } from '../store.js';
-import { refreshAfterMasterImport } from './backup.js';
+import { refreshAfterMasterImport, renderBackupView } from './backup.js';
 import { getCloudContext, waitForCloud } from './cloud.js';
 import { setSectionSummary } from './collapsible.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
+import { loadSettingsFromDb } from './storage.js';
 
 const UPLOAD_PARALLEL = 8;
 
@@ -323,7 +324,9 @@ async function reloadFromDb() {
   store.targets = targets ? sanitizeTargetList(targets) : defaultTargets();
   store.trash = sanitizeTrash(await dbGetTrash());
   store.mantisDeletedIds = mergeMantisDeletedIds(await dbGetMeta(MANTIS_DELETED_META_KEY, []));
-  await refreshAfterMasterImport();
+  await loadSettingsFromDb();
+  await refreshAfterMasterImport(); // zeichnet auch das Erfassen neu (MantisX-Karte je nach Einstellung)
+  if (store.activeView === 'backup') renderBackupView(); // Schalter in den Einstellungen
 }
 
 // quiet (automatisch): Hinweis nur, wenn Cloud-Stände übernommen wurden; nur Änderungen lesen und danach die Cloud

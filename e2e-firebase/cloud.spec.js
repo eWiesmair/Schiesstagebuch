@@ -439,20 +439,19 @@ test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import 
   expect(JSON.stringify(docs)).not.toContain('35657747'); // verschlüsselt
   expect(await sessionDocs(uid)).toHaveLength(1);
 
-  // Gerät B: Vorschau schon vor dem Abgleich offen – alles neu
+  // Gerät B: holt Eintrag und Löschliste – der gelöschte Eintrag wird nicht erneut angeboten
   const context2 = await browser.newContext({ serviceWorkers: 'block' });
   const page2 = await context2.newPage();
   await setUpDevice(page2, email, { first: false });
-  await openFeatures(page2);
-  await page2.setInputFiles('#inputMantisCsv', mantisFiles());
-  await expect(page2.locator('#mantisImportHint')).toContainText('Vorschau: 2 neu');
-  await expect(page2.locator('#btnMantisImport')).toBeEnabled();
-
-  // … Abgleich holt Eintrag und Löschliste: die offene Vorschau zieht nach, der gelöschte Eintrag wird nicht angeboten
-  await openBackupSection(page2, 'backupCloud');
   await page2.click('#btnCloudSync');
   await page2.click('#btnConfirmOk');
   await expect(syncResult(page2)).toContainText('heruntergeladen');
+  // Einstellung „MantisX“ kam über den Abgleich mit (auf Gerät A eingeschaltet)
+  await openBackupSection(page2, 'backupFeatures');
+  await expect(page2.locator('#toggleMantis')).toBeChecked();
+  await expect(page2.locator('#mantisImportCard')).toBeVisible();
+  await openFeatures(page2);
+  await page2.setInputFiles('#inputMantisCsv', mantisFiles());
   await expect(page2.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
   await expect(page2.locator('#mantisImportDays li').nth(1)).toContainText('16.10.2026 · Training – schon importiert, gelöscht');
   await expect(page2.locator('#btnMantisImport')).toBeDisabled();
@@ -463,13 +462,42 @@ test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import 
   await page2.click('#btnHeaderHome');
   await page2.click('#homeTileBackup');
   await expect(page2.locator('#cloudSyncInfo')).not.toContainText('ausstehend', { timeout: 15000 });
+  // Gerät B schaltet „Nach dem Speichern anbieten“ aus → wird automatisch hochgeladen
+  await openBackupSection(page2, 'backupData');
+  await openBackupSection(page2, 'backupJson');
+  await page2.locator('#toggleAfterSaveOffer').uncheck({ force: true });
+  const recordIds = async () => ((await api(`${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/users/${uid}/records?pageSize=100`)).documents || [])
+    .map(d => d.name.split('/').pop());
+  await expect.poll(recordIds, { timeout: 15000 }).toContain('setting:afterSaveOffer');
   await context2.close();
+
+  // Gerät C: Import-Vorschau schon vor dem ersten Abgleich offen – alles neu; der Abgleich bringt nur die
+  // Löschliste (beide Einträge sind gelöscht), die offene Vorschau zieht nach
+  const context3 = await browser.newContext({ serviceWorkers: 'block' });
+  const page3 = await context3.newPage();
+  await setUpDevice(page3, email, { first: false });
+  await openFeatures(page3);
+  await page3.setInputFiles('#inputMantisCsv', mantisFiles());
+  await expect(page3.locator('#mantisImportHint')).toContainText('Vorschau: 2 neu');
+  await expect(page3.locator('#btnMantisImport')).toBeEnabled();
+  await openBackupSection(page3, 'backupCloud');
+  await page3.click('#btnCloudSync');
+  await page3.click('#btnConfirmOk');
+  await expect(syncResult(page3)).toContainText('heruntergeladen');
+  await expect(page3.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
+  await expect(page3.locator('#mantisImportDays li').nth(0)).toContainText('29.10.2026 · DryFire – schon importiert, gelöscht');
+  await expect(page3.locator('#mantisImportDays li').nth(1)).toContainText('16.10.2026 · Training – schon importiert, gelöscht');
+  await expect(page3.locator('#btnMantisImport')).toBeDisabled();
+  await context3.close();
 
   // Gerät A: Abgleich, Papierkorb leeren – auch der 29.10. gilt als gelöscht (nur über die Löschliste bekannt)
   await page.click('#btnHeaderHome');
   await page.click('#homeTileBackup');
   await page.click('#btnCloudSync');
   await expect(syncResult(page)).toContainText('1 in den Papierkorb');
+  await openBackupSection(page, 'backupData');
+  await openBackupSection(page, 'backupJson');
+  await expect(page.locator('#toggleAfterSaveOffer')).not.toBeChecked();
   await openBackupSection(page, 'backupCleanup');
   await page.click('#btnEmptyTrash');
   await page.click('#btnConfirmOk');
