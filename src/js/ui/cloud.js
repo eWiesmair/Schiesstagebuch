@@ -6,11 +6,11 @@ import {
   CLOUD_CONFIG_META_KEY, CLOUD_KEY_META_KEY, classifyProbeError, describeCloudError, describeCloudStep,
   describeRulesStatus, getCloudStep, isKnownCloudError
 } from '../core/cloudSetup.js';
-import { CryptoError, createKeyring, unlockKeyring, validatePassphrase } from '../core/crypto.js';
+import { CryptoError, changePassphrase, createKeyring, unlockKeyring, validatePassphrase } from '../core/crypto.js';
 import { dbDeleteMeta, dbGetMeta, dbSetMeta } from '../core/db.js';
 import { parseFirebaseConfig, sanitizeFirebaseConfig } from '../core/firebaseConfig.js';
 import {
-  cloudSignIn, cloudSignOut, connectCloud, createKeyringIfMissing, disconnectCloud, getCloudUser, probeRules, readKeyring
+  cloudSignIn, cloudSignOut, connectCloud, createKeyringIfMissing, disconnectCloud, getCloudUser, probeRules, readKeyring, replaceKeyring
 } from '../cloud/firebase.js';
 import { copyText } from './about.js';
 import {
@@ -135,7 +135,7 @@ export function renderCloudSection() {
 
   const waiting = cloud.busy || Boolean(cloud.connecting);
   byId('cloudBusy').classList.toggle('hidden', !waiting || step === 'unavailable');
-  for (const id of ['btnCloudConfigSave', 'btnCloudSignIn', 'btnCloudCheckRules', 'btnCloudCreateKey', 'btnCloudUnlock', 'btnCloudSignOut', 'btnCloudRemove']) {
+  for (const id of ['btnCloudConfigSave', 'btnCloudSignIn', 'btnCloudCheckRules', 'btnCloudCreateKey', 'btnCloudUnlock', 'btnCloudSignOut', 'btnCloudRemove', 'btnCloudChangePass']) {
     byId(id).disabled = cloud.busy;
   }
   byId('cloudError').textContent = cloud.error;
@@ -226,6 +226,29 @@ function unlockSyncKey() {
   }).then(() => requestAutoSync('setup'));
 }
 
+// Sync-Passwort ändern: derselbe Datenschlüssel wird mit dem neuen Passwort neu verpackt (Datensätze bleiben
+// unverändert; andere Geräte bleiben entsperrt und brauchen das neue Passwort erst beim nächsten Entsperren)
+function changeSyncPassword() {
+  return run(async () => {
+    const oldPass = byId('inputCloudPassOld').value;
+    const pass = byId('inputCloudPassNew1').value;
+    const weak = validatePassphrase(pass);
+    if (weak) throw userError(weak);
+    if (pass !== byId('inputCloudPassNew2').value) throw userError('Die beiden neuen Sync-Passwörter stimmen nicht überein.');
+    if (pass === oldPass) throw userError('Das neue Sync-Passwort ist mit dem alten identisch.');
+    const keyring = await readKeyring(cloud.user.uid);
+    if (!keyring) {
+      cloud.keyring = false;
+      throw userError('In der Cloud ist kein Sync-Passwort mehr hinterlegt. Bitte abmelden und neu einrichten.');
+    }
+    const next = await changePassphrase(keyring, oldPass, pass); // falsches altes Passwort → 'wrong-passphrase'
+    const result = await replaceKeyring(cloud.user.uid, keyring.wrapped, next);
+    if (!result.replaced) throw userError('Das Sync-Passwort wurde inzwischen auf einem anderen Gerät geändert. Bitte erneut versuchen.');
+    for (const id of ['inputCloudPassOld', 'inputCloudPassNew1', 'inputCloudPassNew2']) byId(id).value = '';
+    showToast('Sync-Passwort geändert');
+  });
+}
+
 function signOutCloud() {
   openConfirm(
     'Abmelden?',
@@ -270,6 +293,7 @@ export function bindCloudEvents() {
   onSubmit('cloudStepLogin', signIn);
   onSubmit('cloudStepCreate', createSyncKey);
   onSubmit('cloudStepUnlock', unlockSyncKey);
+  onSubmit('cloudChangePass', changeSyncPassword);
   byId('btnCloudCheckRules').addEventListener('click', checkRules);
   byId('btnCloudCopyRules').addEventListener('click', copyRules);
   byId('btnCloudSignOut').addEventListener('click', signOutCloud);

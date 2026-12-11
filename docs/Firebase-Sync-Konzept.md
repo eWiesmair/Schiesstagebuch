@@ -55,7 +55,7 @@ Handy / PC (App im Browser)                                Eigenes Firebase-Proj
 | `src/js/core/firebaseConfig.js` | Schnipsel lesen (JSON oder JS), Felder prüfen, Geräte-Code `stb1.…` kodieren/lesen | rein |
 | `src/js/core/cloudSetup.js` | Einrichtungsschritt (`getCloudStep`), Kurzinfos, Fehlertexte (`describeCloudError`), Meta-Schlüssel | rein |
 | `src/js/core/cloudRules.js` | Vorlage der Sicherheitsregeln (`RULES_TEMPLATE`, `buildRules(uid)`), Feldlisten, `MAX_ENC_LENGTH` | rein |
-| `src/js/core/crypto.js` | Schlüsselbund, Ver-/Entschlüsseln, Passwort ändern (Web Crypto) | rein |
+| `src/js/core/crypto.js` | Schlüsselbund, Ver-/Entschlüsseln, Passwort ändern (`changePassphrase`, Web Crypto) | rein |
 | `src/js/core/journal.js` | Änderungsprotokoll: Fingerabdrücke, Grabsteine, Abgleich-Status (`y`) | rein |
 | `src/js/core/cloudSync.js` | Vergleich (`compareSyncState`), Lesezeiger (`planCloudRead`, `nextReadCursor`), Einspielen (`planRemoteApply`), Hochlade-Plan, Entscheidung Auto-Abgleich | rein |
 | `src/js/core/db.js` | IndexedDB; Journal nach jeder Änderung (nur betroffene Datensätze); `dbReadSyncState`, `dbGetJournal`, `dbApplyRemoteChanges`, `dbMarkSynced`, `onJournalChange` | IndexedDB |
@@ -236,6 +236,19 @@ Beim Start (`initCloud`) wird im Hintergrund verbunden (blockiert den App-Start 
 Liest die Cloud **nicht** (spart Lesevorgänge). Lehnen die Regeln einen Datensatz ab (Cloud neuer) → sofort ein
 Abgleich (automatisch, also mit Lesezeiger).
 
+### 8.3a Pflege: Sync-Passwort ändern, Cloud neu aufbauen (`ui/cloud.js`, `ui/cloudSync.js`)
+
+- **Sync-Passwort ändern** (`changeSyncPassword`): Schlüsselbund lesen → `changePassphrase` (prüft das alte Passwort,
+  verpackt denselben Datenschlüssel mit neuem Salz) → `replaceKeyring` (Transaktion: nur wenn `wrapped` seit dem Lesen
+  unverändert, sonst Hinweis „inzwischen auf einem anderen Gerät geändert“). Datensätze bleiben unberührt; Geräte mit
+  entsperrtem Schlüssel arbeiten weiter, nur ein neues Entsperren braucht das neue Passwort.
+- **Cloud-Daten löschen und neu hochladen** (`startCloudReupload`, Rückfrage): `deleteAllRecords` (alle Dokumente unter
+  `records`, in Stapeln zu 400; der Schlüsselbund bleibt) → `dbClearSyncedMarks` (entfernt `y` in allen Journal-Zeilen:
+  alles gilt als nicht abgeglichen; Löschungen nie abgeglichener Datensätze entfallen) → Lesezeiger/`cloudSync`-Meta
+  verwerfen → voller Abgleich (`executeSync`) lädt alles hoch. Andere Geräte: gleiche Stände gelten als gleich; nur
+  dort vorhandene, hier fehlende Datensätze laden sie beim nächsten Abgleich wieder hoch („lokal vorhanden, Cloud fehlt“).
+  Keine Datenstruktur geändert; gerätebezogen ist nur der Journal-/Lesezeiger-Stand (nicht im Backup/Abgleich).
+
 ### 8.4 Automatischer Abgleich (`requestAutoSync` → `decideAutoSync`)
 
 Voraussetzungen: Häkchen „Automatisch abgleichen“ an (Meta `cloudAutoSync`), Schritt `ready`, `navigator.onLine`.
@@ -288,7 +301,7 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
   schemaVersion, deviceId, enc`; Dokument-ID = `kind + ':' + id`; `serverTime == request.time`;
   `updatedAt` ≤ jetzt + 5 min (falsch gestellte Geräte-Uhr); `enc` < 700.000 Zeichen.
 - **Ändern** nur mit **neuerem** `updatedAt` und **nicht kleinerer** `schemaVersion` → serverseitig „neuester gewinnt“
-  und Schutz vor älteren App-Versionen. Löschen von Dokumenten erlaubt dem Besitzer (die App löscht nie, sie schreibt
+  und Schutz vor älteren App-Versionen. Löschen von Dokumenten erlaubt dem Besitzer (die App löscht nur bei „Cloud-Daten löschen und neu hochladen“, sonst schreibt sie
   Grabsteine).
 - **Regelprüfung** (`probeRules`): 1. eigener Schlüsselbund lesbar (sonst `missing`), 2. fremder Bereich
   (`users/stb-regelpruefung`) gesperrt und 3. absichtlich ungültiger Datensatz abgelehnt (sonst `too-open`).
@@ -372,7 +385,8 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
 | A | Firebase eingebettet, Anmeldung, Schlüsselbund, Regeln + Emulator-Tests in der CI, Einrichtung Schritte 1–4, Abmelden, Projekt entfernen, zweites Gerät per Sync-Passwort | ✅ |
 | B | „Jetzt abgleichen“, Erstabgleich mit Rückfrage, Löschung → Papierkorb, „Datenbanken“ Lokal/Cloud, automatischer Abgleich, ausstehende Änderungen; Lesezeiger über `serverTime` (PR #102) | ✅ |
 | B-Rest | Status-Symbol im App-Kopf (✓ / ↑3 / ⏸ / ⚠); gleichnamige Stammdaten zusammenführen statt überspringen; Timer „alle 5 min“; Wiederholen mit wachsendem Abstand; erfolgreicher Abgleich zählt als Backup (Backup-Erinnerung) | offen |
-| C | „Weiteres Gerät verbinden“ (Link/QR mit `encodeConfigToken` – Einlesen von `stb1.…` geht schon), „Sync-Passwort ändern“ (Logik vorhanden), „Cloud-Daten löschen und neu hochladen“, Rückfrage bei Kontowechsel (Daten zweier Projekte vermischen sich sonst) | offen |
+| C | „Sync-Passwort ändern“, „Cloud-Daten löschen und neu hochladen“ (Abschnitt 8.3a) | ✅ |
+| C-Rest | „Weiteres Gerät verbinden“ (Link/QR mit `encodeConfigToken` – Einlesen von `stb1.…` geht schon), Rückfrage bei Kontowechsel (Daten zweier Projekte vermischen sich sonst) | offen |
 | D (optional) | Live-Abgleich (volles SDK) | offen |
 
 Bekannte Einschränkungen: nur mit Emulator getestet (nicht gegen ein echtes Projekt in der CI); gleiche

@@ -260,6 +260,23 @@
               </div>
               <p id="cloudSyncResult" class="hidden text-[11px] break-words" role="status"></p>
               <label class="flex items-start gap-2 text-xs font-semibold text-slate-200 cursor-pointer select-none"><input id="inputCloudAutoSync" type="checkbox" class="mt-0.5 w-4 h-4 accent-gold-500 shrink-0" checked />Automatisch abgleichen – beim Öffnen der App, nach dem Speichern und sobald wieder eine Verbindung besteht</label>
+              <details class="rounded-xl bg-tactical-950 border border-white/10 p-3 space-y-2">
+                <summary class="cursor-pointer text-xs font-semibold text-slate-200">Sync-Passwort ändern</summary>
+                <form id="cloudChangePass" class="space-y-2 pt-2" novalidate>
+                  <p class="text-[11px] text-slate-400">Die Daten bleiben unverändert; nur der Datenschlüssel wird neu verpackt. Andere Geräte bleiben entsperrt und brauchen das neue Passwort erst beim nächsten Entsperren. Das Passwort kann nicht zurückgesetzt werden – bitte notieren.</p>
+                  <input id="inputCloudPassOld" type="password" autocomplete="current-password" placeholder="Bisheriges Sync-Passwort" aria-label="Bisheriges Sync-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
+                  <input id="inputCloudPassNew1" type="password" autocomplete="new-password" placeholder="Neues Sync-Passwort (mind. 10 Zeichen)" aria-label="Neues Sync-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
+                  <input id="inputCloudPassNew2" type="password" autocomplete="new-password" placeholder="Neues Sync-Passwort wiederholen" aria-label="Neues Sync-Passwort wiederholen" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
+                  <button id="btnCloudChangePass" type="submit" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 transition active:scale-95">Passwort ändern</button>
+                </form>
+              </details>
+              <details class="rounded-xl bg-tactical-950 border border-white/10 p-3 space-y-2">
+                <summary class="cursor-pointer text-xs font-semibold text-slate-200">Cloud-Daten löschen und neu hochladen</summary>
+                <div class="space-y-2 pt-2">
+                  <p class="text-[11px] text-slate-400">Für einen fehlerhaften Cloud-Stand: löscht alle Datensätze in der Cloud und lädt den Stand dieses Geräts vollständig neu hoch. Sync-Passwort und Anmeldung bleiben.</p>
+                  <button id="btnCloudReupload" type="button" class="px-3 py-2 rounded-xl bg-red-600/80 hover:bg-red-500 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-white transition active:scale-95">Löschen &amp; neu hochladen</button>
+                </div>
+              </details>
               <p class="text-[11px] text-slate-500">Lädt Änderungen dieses Geräts verschlüsselt hoch und holt neuere Stände aus der Cloud – bei gleichen Datensätzen gewinnt der neuere Stand; anderswo gelöschte Einträge kommen hier in den Papierkorb. Ohne Verbindung wird nur lokal gespeichert und später abgeglichen.</p>
             </div>
 

@@ -562,3 +562,100 @@ test('Trainingsnachweis: offener Dialog übernimmt Optionen aus dem Abgleich, ei
   await expect(page.locator('#recordShowResults')).not.toBeChecked();
   await expect(page.locator('#recordShowSignatureColumn')).not.toBeChecked();
 });
+
+const keyringWrapped = async (uid) => (await api(`${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/users/${uid}/meta/keyring`)).fields.wrapped.stringValue;
+const NEW_SYNC_PASSWORD = 'ein ganz neues Sync-Passwort';
+
+test('Sync-Passwort ändern: falsches altes Passwort wird abgelehnt, andere Geräte bleiben entsperrt, neues Gerät braucht das neue Passwort', async ({ page, browser }) => {
+  const email = `passwort-${Date.now()}@example.com`;
+  const uid = await createUser(email);
+  await page.goto(APP);
+  await captureAndSave(page, ['9', 'T']);
+  await setUpDevice(page, email, { first: true });
+  await expect(syncResult(page)).toContainText('hochgeladen');
+
+  // Zweites Gerät ist schon entsperrt
+  const context2 = await browser.newContext({ serviceWorkers: 'block' });
+  const page2 = await context2.newPage();
+  await setUpDevice(page2, email, { first: false });
+
+  const before = await keyringWrapped(uid);
+  await page.locator('#cloudStepReady summary', { hasText: 'Sync-Passwort ändern' }).click();
+  const change = async (oldPass, new1, new2) => {
+    await page.fill('#inputCloudPassOld', oldPass);
+    await page.fill('#inputCloudPassNew1', new1);
+    await page.fill('#inputCloudPassNew2', new2);
+    await page.click('#btnCloudChangePass');
+  };
+  await change('falsches Passwort!', NEW_SYNC_PASSWORD, NEW_SYNC_PASSWORD);
+  await expect(page.locator('#cloudError')).toHaveText('Das Sync-Passwort ist falsch.');
+  await change(SYNC_PASSWORD, 'kurz', 'kurz');
+  await expect(page.locator('#cloudError')).toContainText('mindestens 10 Zeichen');
+  await change(SYNC_PASSWORD, NEW_SYNC_PASSWORD, `${NEW_SYNC_PASSWORD}!`);
+  await expect(page.locator('#cloudError')).toContainText('stimmen nicht überein');
+  await change(SYNC_PASSWORD, SYNC_PASSWORD, SYNC_PASSWORD);
+  await expect(page.locator('#cloudError')).toContainText('identisch');
+  expect(await keyringWrapped(uid)).toBe(before); // bisher nichts verändert
+
+  await change(SYNC_PASSWORD, NEW_SYNC_PASSWORD, NEW_SYNC_PASSWORD);
+  await expect(page.locator('#toast')).toContainText('Sync-Passwort geändert');
+  await expect(page.locator('#cloudError')).toBeHidden();
+  await expect(page.locator('#inputCloudPassOld')).toHaveValue('');
+  expect(await keyringWrapped(uid)).not.toBe(before);
+
+  // Altes Passwort entsperrt nicht mehr, das neue schon; Daten bleiben lesbar (gleicher Datenschlüssel)
+  const context3 = await browser.newContext({ serviceWorkers: 'block' });
+  const page3 = await context3.newPage();
+  await openCloud(page3);
+  await enterConfigAndSignIn(page3, email);
+  await page3.fill('#inputCloudPassUnlock', SYNC_PASSWORD);
+  await page3.click('#btnCloudUnlock');
+  await expect(page3.locator('#cloudError')).toHaveText('Das Sync-Passwort ist falsch.');
+  await page3.fill('#inputCloudPassUnlock', NEW_SYNC_PASSWORD);
+  await page3.click('#btnCloudUnlock');
+  await expect(page3.locator('#cloudStepReady')).toBeVisible();
+  await page3.click('#btnCloudSync');
+  await page3.click('#btnConfirmOk');
+  await expect(syncResult(page3)).toContainText('heruntergeladen');
+  await context3.close();
+
+  // Zweites Gerät (mit dem alten Passwort entsperrt) liest neue Stände weiterhin: Gerät A erfasst einen weiteren Eintrag
+  await captureAndSave(page, ['8', '7']);
+  await expect(syncResult(page)).toContainText('hochgeladen');
+  await page2.click('#btnCloudSync');
+  await expect(syncResult(page2)).toContainText('heruntergeladen');
+  await context2.close();
+});
+
+test('Cloud-Daten löschen und neu hochladen: Altlasten verschwinden, der Stand dieses Geräts liegt vollständig in der Cloud', async ({ page }) => {
+  const email = `neu-hochladen-${Date.now()}@example.com`;
+  const uid = await createUser(email);
+  await page.goto(APP);
+  await captureAndSave(page, ['9', 'T']);
+  await setUpDevice(page, email, { first: true });
+  await expect(syncResult(page)).toContainText('hochgeladen');
+
+  const recordIds = async () => ((await api(`${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/users/${uid}/records?pageSize=100`)).documents || [])
+    .map(d => d.name.split('/').pop());
+  const before = await recordIds();
+  expect(before.filter(id => id.startsWith('session:'))).toHaveLength(1);
+
+  // Fehlerhafter Datensatz in der Cloud (nicht von diesem Gerät): kommt beim Neuaufbau nicht wieder
+  await api(`${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/users/${uid}/records/session:altlast`, {
+    method: 'PATCH',
+    body: { fields: { kind: { stringValue: 'session' }, id: { stringValue: 'altlast' }, enc: { stringValue: 'kaputt' } } }
+  });
+  expect(await recordIds()).toContain('session:altlast');
+
+  await page.locator('#cloudStepReady summary', { hasText: 'Cloud-Daten löschen und neu hochladen' }).click();
+  await page.click('#btnCloudReupload');
+  await expect(page.locator('#confirmMessage')).toContainText('Alle Datensätze in der Cloud werden gelöscht');
+  await page.click('#btnConfirmOk');
+  await expect(syncResult(page)).toContainText(`${before.length} hochgeladen`);
+
+  const after = await recordIds();
+  expect(after).not.toContain('session:altlast');
+  expect([...after].sort()).toEqual([...before].sort());
+  expect(await keyringWrapped(uid)).toBeTruthy(); // Schlüsselbund bleibt
+  await expect(page.locator('#cloudStepReady')).toBeVisible();
+});
