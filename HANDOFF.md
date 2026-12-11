@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-11 | **Branch/Tag:** `claude/nice-lamport-vshof6` (PR „Weiteres Gerät per Link/QR verbinden“, Basis main nach #127) | **Status:** `stabil`
+- **Datum:** 2026-12-11 | **Branch/Tag:** `claude/nice-lamport-vshof6` (PR „Status-Symbol im App-Kopf“, Basis main nach #128) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR): Weiteres Gerät per Link/QR verbinden.** Einstellungen → Cloud-Abgleich → Status → `#btnCloudDeviceLink` → `#deviceLinkModal` (QR als SVG, Link kopieren, Teilen via `navigator.share`).
-  - Link `<Origin+Pfad>#stb1.<Base64URL>` (`buildDeviceLink`, core/deviceLink.js): nur Pflichtfelder der Firebase-Konfiguration (≈ 300 Zeichen), kein Passwort/Schlüssel/Daten. QR: `qrcode-generator` (neue devDependency, per esbuild eingebettet; `core/qrCode.js`); Dekodierung mit jsQR einmalig geprüft (liefert exakt den Link).
-  - Empfänger: `takeDeviceLinkFromAddress` (main.js, Start + `hashchange`; `navHistory` ignoriert `#stb1.`), `acceptDeviceLink` (ui/deviceLink.js): ungültig → Hinweis; gleiches Projekt → „schon verbunden“; sonst **immer Rückfrage** mit Projekt-ID → `adoptCloudConfigFromLink` (ui/cloud.js, teilt `adoptConfig` mit „Übernehmen“) → Anmelden + Sync-Passwort wie gewohnt. `file://`: Hinweis.
-  - Keine Datenstruktur geändert (Konfiguration gerätebezogen), Konsistenz-Test grün; Doku: README, Firebase-Einrichtung (Abschnitt 8), Firebase-Sync-Konzept (Module, 8.5a, Stufen), Speicherkonzept.
+- **Neu (dieser PR): Status-Symbol im App-Kopf** (`#syncBadge` in `src/index.html`, links von `#headerSummaryBadge`; nur mit gespeicherter Cloud-Konfiguration, nicht über `file://`). `describeSyncBadge` (core/cloudSync.js, rein) → ✓ synchron · ↻ noch nicht abgeglichen · ↑N ausstehend · ⟳ gleicht ab · ⏸ offline/nicht erreichbar · ⚠ Einrichtung offen/Hinweis/Fehler; `renderSyncBadge` (ui/cloudSync.js) wird von `renderCloudSyncPanel`, `setPending`, online/offline-Ereignissen und `runSyncTask` aufgerufen; Tippen → `switchView('backup')` + `setSectionOpen('backupCloud')`. Zustand: `sync.pending`, `isOnline()`, `sync.busy`, `sync.resultTone`, neu `sync.unreachable` (Fehlercode `unavailable`/`deadline-exceeded`/`not-connected`/`auth/network-request-failed`).
+  - Keine Datenstruktur geändert, Konsistenz-Test grün; Doku: README, Firebase-Einrichtung („Im Alltag“), Firebase-Sync-Konzept (Abschnitt 11, Stufen, „Verworfene Ansätze“), Speicherkonzept.
+  - **Gestrichen:** „Rückfrage bei Kontowechsel“ (Begründung: Entscheidungen).
+- **Aus #128:** „Weiteres Gerät verbinden“ per Link/QR (`#btnCloudDeviceLink`, `#deviceLinkModal`, `#stb1.…` im Link, immer Rückfrage beim Öffnen, `qrcode-generator` eingebettet; Dateien `core/deviceLink.js`, `core/qrCode.js`, `ui/deviceLink.js`).
 - **Aus #127:** Cloud Stufe C Teil 1: „Sync-Passwort ändern“ (`changeSyncPassword`, `replaceKeyring`) und „Cloud-Daten löschen und neu hochladen“ (`startCloudReupload`, `deleteAllRecords`, `dbClearSyncedMarks`; Schlüsselbund bleibt, Rückfrage, nur im Emulator-E2E geprüft).
 - **Aus #126:** zu große Datensätze (`enc` ≥ 700.000) → eigener Zähler `tooLarge` (Warnung „nur lokal“, bleibt ausstehend, kein Voll-Abgleich nach dem Speichern); E2E „Durchgang verschieben“ gesperrt bei ungespeicherten Editor-Änderungen (Quelle/Ziel).
 - **Aus #125:** Trainingsnachweis-Dialog zieht beim Abgleich nach (`applyIncomingRecordOptions`, `mergeRecordOptions`, 3-Wege-Zusammenführung je Option).
@@ -14,10 +14,11 @@
 - **Aus #119:** offene MantisX-Import-Vorschau rechnet mit `store.mantisDeletedIds` (zieht bei Abgleich/Backup-Import nach).
 - **Aus #118/#120–#122:** Einstellungen (`mantisEnabled`, `afterSaveOffer`, `recordOptions`) im Cloud-Abgleich (`setting:<key>`) und JSON-Backup (`settings`); Regel Datenkonsistenz; Konsistenz-Test `tests/dataConsistency.test.js`.
 - **MantisX** (#115–#117): CSV-Import, Löschliste `mantis:deleted` (Vereinigung), Backup-Feld `mantisDeletedIds`. Android-Dateiauswahl und Foto-KI vom Nutzer geprüft.
-- Verifiziert lokal: Lint, Build, 504 Unit-Tests (+8 `tests/deviceLink.test.js`), 150 E2E (desktop + pixel7), `npm run test:firebase` (14 Regel-Tests + 10 Firebase-E2E; +1: Gerät verbinden – Link/QR, Rückfrage, Abbrechen, Verbinden, Anmelden, gleiches Projekt, beschädigter Code).
+- Verifiziert lokal: Lint, Build, 511 Unit-Tests (+7 `describeSyncBadge`), 150 E2E (desktop + pixel7), `npm run test:firebase` (14 Regel-Tests + 11 Firebase-E2E; +1: Symbol ✓ → ⏸ offline mit ausstehender Änderung → ✓, Tippen öffnet Cloud-Einstellungen, Abmelden → ⚠).
 
 ## Relevante Dateien
-- **Dieser PR:** `src/js/core/deviceLink.js` (`buildDeviceLink`, `parseDeviceLink`, `isDeviceLink`), `src/js/core/qrCode.js` (`qrSvg`), `src/js/ui/deviceLink.js` (Dialog, `acceptDeviceLink`, `takeDeviceLinkFromAddress`), `src/js/ui/cloud.js` (`adoptConfig`, `adoptCloudConfigFromLink`), `main.js`/`navHistory.js`/`backButton.js`/`events.js` angebunden, `src/views/backup.html` (`#btnCloudDeviceLink`), `src/views/dialogs.html` (`#deviceLinkModal`). Tests: `tests/deviceLink.test.js`, `e2e-firebase/cloud.spec.js` (Test „Weiteres Gerät verbinden“).
+- **Dieser PR:** `src/js/core/cloudSync.js` (`describeSyncBadge`), `src/js/ui/cloudSync.js` (`renderSyncBadge`, `BADGE_TONES`, Klick in `bindCloudSyncEvents`, `unreachable`), `src/index.html` (`#syncBadge`). Tests: `tests/cloudSync.test.js` (Block „Status-Symbol“), `e2e-firebase/cloud.spec.js` (Test „Status-Symbol im App-Kopf“).
+- **#128:** `core/deviceLink.js`, `core/qrCode.js`, `ui/deviceLink.js`, `ui/cloud.js` (`adoptConfig`), `backup.html` (`#btnCloudDeviceLink`), `dialogs.html` (`#deviceLinkModal`); Tests `tests/deviceLink.test.js`, `e2e-firebase/cloud.spec.js` („Weiteres Gerät verbinden“).
 - **#127:** `ui/cloud.js` (`changeSyncPassword`), `ui/cloudSync.js` (`startCloudReupload`), `cloud/firebase.js` (`replaceKeyring`, `deleteAllRecords`), `core/db.js` (`dbClearSyncedMarks`), `backup.html` (`#cloudChangePass`, `#btnCloudReupload`).
 - `src/js/ui/cloudSync.js`/`core/cloudSync.js` (#126): `tooLarge` in `uploadAll`/`describeSyncResult`; Test „gesperrt bei ungespeicherten Editor-Änderungen“ in `e2e/mantisImport.spec.js`.
 - `src/js/ui/record.js` (#125): `baseOpts`, `applyIncomingRecordOptions`; `src/js/core/record.js`: `mergeRecordOptions`; `reloadFromDb` ruft es auf.
@@ -32,6 +33,8 @@
 - Weiter wichtig: `core/mantisImport.js`, `core/sensor.js`, `core/journal.js`, `core/cloudSync.js`, `core/backup.js`, `ui/cloudSync.js` (`reloadFromDb`), `ui/sessions.js`.
 
 ## Entscheidungen & verworfene Ansätze
+- „Rückfrage bei Kontowechsel“ gestrichen (verworfen): Schutz besteht (Schlüssel anderer Konten/Projekte wird verworfen, Erstabgleich mit Daten auf beiden Seiten fragt nach, Geräte-Link fragt immer nach); offen nur „neues leeres Konto + lokale Daten → stilles Hochladen“ – für Einzelnutzer ohne Bedeutung.
+- Status-Symbol: ⏸ (offline/nicht erreichbar) ist kein Fehler; ⚠ nur bei Handlungsbedarf. Zustand von `resultTone`/`unreachable` gilt nur je Sitzung (nach Neustart zeigt das Symbol ✓/↑N, bis der nächste Abgleich lief).
 - Geräte-Link: immer Rückfrage vor dem Übernehmen (ein Link bestimmt, mit welchem Projekt sich die App verbindet); nur Pflichtfelder (kürzer, QR-tauglich); kein In-App-Scanner (Kamera-App genügt), kein automatisches Übernehmen. Eigene QR-Implementierung verworfen zugunsten `qrcode-generator` (geprüfte Bibliothek, keine Abhängigkeiten).
 - Cloud neu aufbauen löscht nur Datensätze, nicht den Schlüsselbund (Sync-Passwort/andere Geräte bleiben nutzbar); vergessenes Sync-Passwort löst es nicht (Notweg in docs/Firebase-Einrichtung.md bleibt). Kein automatischer Abgleich vor dem Löschen (bei defekter Cloud könnte er scheitern) – Warntext + Backup-Tipp stattdessen.
 - Passwort ändern per Transaktion mit Vergleich von `wrapped` (zwei Geräte gleichzeitig → eines bekommt Hinweis).
@@ -51,11 +54,11 @@
 - CI-Pin `ubuntu-24.04` lösen, sobald Playwright Ubuntu 26.04 unterstützt.
 - LP-Maße nicht nachgemessen; X-Statistik bei Wertung „plus“; alte Einträge ohne `scoringProfileId`; Profil-Formular aktualisiert Scheiben-Auswahl nicht live.
 - Konsistenz-Test prüft nicht: Papierkorb/Teilen/Export, Stores außer `sessions`/`meta`, `localStorage`.
+- Status-Symbol: Layout im schmalen App-Kopf (320–360 px) nicht per Screenshot geprüft; Aussehen/Texte nicht vom Nutzer gesehen.
 - Geräte-Link: Scannen/Öffnen auf echtem Handy (Kamera-App → Browser statt installierter PWA?) nicht geprüft; QR-Dichte (Version 12, 69 Module) auf kleinen Displays ungetestet.
 - Cloud neu aufbauen: nur im Emulator-E2E geprüft, nicht gegen echtes Projekt; Löschen in Stapeln zu 400 (große Cloud-Bestände ungetestet).
-- Unverändert offen: Journal-Beobachter lesen alle Zeilen; Migration/Lesezeiger nicht systematisch auf echtem Handy geprüft (Nutzer: bis #125 kein Datenverlust bemerkt); „Sync-Passwort vergessen“ nur manuell; Stufe C Rest (Rückfrage bei Kontowechsel – Daten zweier Projekte/Benutzer vermischen sich sonst); B-Rest (Status-Symbol im App-Kopf, Timer, Wiederholen mit Abstand); zu große Datensätze (≥ 700.000 Zeichen) bleiben nur lokal (Warnung, kein Aufteilen/Komprimieren; `tooLarge` nur per Unit-Test, nicht im Emulator-E2E); Papierkorb ohne „Rückgängig“; 320-px-Displays; Fallscheiben ohne Zeitnahme; E2E ohne Offline/Teilen/IPSC-Tastenfeld.
+- Unverändert offen: Journal-Beobachter lesen alle Zeilen; Migration/Lesezeiger nicht systematisch auf echtem Handy geprüft (Nutzer: bis #125 kein Datenverlust bemerkt); „Sync-Passwort vergessen“ nur manuell; B-Rest (gleichnamige Stammdaten zusammenführen statt überspringen, Timer „alle 5 min“, Wiederholen mit wachsendem Abstand, erfolgreicher Abgleich zählt als Backup); zu große Datensätze (≥ 700.000 Zeichen) bleiben nur lokal (Warnung, kein Aufteilen/Komprimieren; `tooLarge` nur per Unit-Test, nicht im Emulator-E2E); Papierkorb ohne „Rückgängig“; 320-px-Displays; Fallscheiben ohne Zeitnahme; E2E ohne Offline/Teilen/IPSC-Tastenfeld.
 
 ## Nächster Schritt
-- Nutzer: App aktualisieren; „Weiteres Gerät verbinden“ am Handy erzeugen, QR mit zweitem Gerät scannen; „Sync-Passwort ändern“ und „Cloud löschen + neu hochladen“ gegen das echte Projekt probieren (vorher JSON-Backup).
-- Danach Stufe C Rest: Rückfrage bei Kontowechsel (andere Benutzer-ID/Projekt auf einem Gerät mit lokalen Daten).
-- Optional: B-Rest (Status-Symbol im App-Kopf); `tooLarge` im Emulator-E2E; Konsistenz-Test auf Papierkorb/Teilen/Export erweitern; Fehlerbilder-Verlauf; Ø Ziehzeit-Trend.
+- Nutzer: App aktualisieren; Status-Symbol im Kopf beobachten (✓/↑N/⏸/⚠); „Weiteres Gerät verbinden“ (QR), „Sync-Passwort ändern“, „Cloud löschen + neu hochladen“ gegen das echte Projekt probieren (vorher JSON-Backup).
+- Danach optional: B-Rest (erfolgreicher Abgleich zählt als Backup → Backup-Erinnerung); `tooLarge` im Emulator-E2E; Konsistenz-Test auf Papierkorb/Teilen/Export erweitern; Fehlerbilder-Verlauf; Ø Ziehzeit-Trend.
