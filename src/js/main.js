@@ -32,6 +32,7 @@ import { bindCloudEvents, initCloud } from './ui/cloud.js';
 import { isShotLink } from './core/shotLink.js';
 import { bindShotPlotEvents, importShotLink } from './ui/shotPlot.js';
 import { bindMantisImportEvents } from './ui/mantisImport.js';
+import { bindDeviceLinkEvents, takeDeviceLinkFromAddress, acceptDeviceLink } from './ui/deviceLink.js';
 import { bindMoveRunEvents } from './ui/moveRun.js';
 
 // Entfernter Direkt-Sync (verknüpfte Backup-Datei): Reste älterer Versionen löschen.
@@ -55,6 +56,7 @@ function takeShotLinkFromAddress() {
 
 export async function init() {
   const pendingShotLink = takeShotLinkFromAddress();
+  const pendingDeviceLink = takeDeviceLinkFromAddress();
   initAppInfo();
   bindAboutEvents();
   bindEvents();
@@ -67,6 +69,7 @@ export async function init() {
   bindShotPlotEvents();
   bindMantisImportEvents();
   bindMoveRunEvents();
+  bindDeviceLinkEvents();
 
   // Neuere App-Version in einem anderen Tab hat die Datenbank aktualisiert: hier nicht weiter speichern
   window.addEventListener(DB_OUTDATED_EVENT, () => {
@@ -137,9 +140,12 @@ export async function init() {
 
   // Treffer-Link beim Start bzw. bei bereits offener App (nur der Teil nach „#“ ändert sich)
   if (pendingShotLink) importShotLink(pendingShotLink);
+  if (pendingDeviceLink) acceptDeviceLink(pendingDeviceLink);
   window.addEventListener('hashchange', () => {
     const hash = takeShotLinkFromAddress();
     if (hash) importShotLink(hash);
+    const deviceLink = takeDeviceLinkFromAddress();
+    if (deviceLink) acceptDeviceLink(deviceLink);
   });
 
   if (document.fonts && document.fonts.ready) {

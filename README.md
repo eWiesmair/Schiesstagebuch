@@ -161,8 +161,9 @@ verlässt sie die App.
   hochgeladen; automatisch gelesen werden nur die seit dem letzten Abgleich geänderten Datensätze („Jetzt abgleichen“
   und spätestens alle 7 Tage: alle). Offline wird nur lokal gespeichert und später abgeglichen; noch nicht hochgeladene
   Änderungen stehen unter „Jetzt abgleichen“. Im eingerichteten Zustand: **Sync-Passwort ändern** und **Cloud-Daten
-  löschen und neu hochladen** (für einen fehlerhaften Cloud-Stand). Noch offen: Gerät per Link/QR verbinden,
-  Status-Symbol im App-Kopf ([Anleitung](docs/Firebase-Einrichtung.md),
+  löschen und neu hochladen** (für einen fehlerhaften Cloud-Stand). **Weiteres Gerät verbinden:** Link/QR-Code (nur Projekt-Konfiguration,
+  kein Passwort) am eingerichteten Gerät erzeugen, am anderen öffnen und bestätigen. Noch offen: Rückfrage bei
+  Kontowechsel, Status-Symbol im App-Kopf ([Anleitung](docs/Firebase-Einrichtung.md),
   [Technik](docs/Firebase-Sync-Konzept.md))
 - **Datenbanken** – Einstellungen → „Datenbanken“: **Lokal** (kompakte Übersicht: Tagebuch – Einträge, Schüsse, Behördenkontakte – und alle Stammdaten in der
   Reihenfolge der Stammdaten-Ansicht; letztes Backup, letzter Abgleich nur bei eingerichteter Cloud, Speicherort, Schutz) und **Cloud** („Cloud-Stand prüfen“: je Datenart Anzahl lokal/Cloud und was
@@ -255,7 +256,8 @@ src/
       journal.js      Änderungsprotokoll je Datensatz (Fingerabdruck, Grabsteine, Abgleich-Status)
       cloudSync.js    Cloud-Abgleich: Vergleich lokal ↔ Cloud, Einspielen, Hochlade-Plan, Auto-Abgleich-Entscheidung
       cloudSetup.js   Cloud-Einrichtungsschritte und Fehlertexte; cloudRules.js Firestore-Sicherheitsregeln
-      crypto.js       Ende-zu-Ende-Verschlüsselung (Schlüsselbund, AES-GCM); firebaseConfig.js Konfiguration lesen
+      crypto.js       Ende-zu-Ende-Verschlüsselung (Schlüsselbund, AES-GCM); firebaseConfig.js Konfiguration lesen;
+                      deviceLink.js Geräte-Link `#stb1.…`; qrCode.js QR-Code als SVG (qrcode-generator, eingebettet)
       ammo.js         Munition (Bezeichnung, HV/SV, V0, Los) & Kaliber-Erkennung
       shotPlot.js     Trefferbild: Ring aus Lage + Kaliber (Maße aus der Scheibe), Grenzfälle, Treffpunkt/Streuung
       targets.js      Scheiben (Stammdaten): Maße, Wertung, Vorlagen, Zuordnung alter Daten, Kürzel für den Link
@@ -266,7 +268,7 @@ src/
                       grid (Treffer-Raster), report (Bewerbsbericht), plot (Trefferbild-PNG), activity (Arten ohne Schussdaten)
       db.js           IndexedDB
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Nachweis (proof),
-                      Einstellungen (backup), Papierkorb (trash), Cloud-Einrichtung (cloud) und -Abgleich (cloudSync)
+                      Einstellungen (backup), Papierkorb (trash), Cloud-Einrichtung (cloud), -Abgleich (cloudSync) und Geräte-Link (deviceLink)
       master.js       Stammdaten-Ansicht (Einstieg)
       master/         common (Listenzeile, Speichern), weapons, ranges, profiles, people; Munition in ui/ammo.js
 scripts/build.mjs     baut dist/: bündelt die App in eine Datei (esbuild + Tailwind CLI + Base64-Schriften), sw.js,

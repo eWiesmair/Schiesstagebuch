@@ -146,18 +146,28 @@ export function renderCloudSection() {
 
 /* ---------- Aktionen ---------- */
 
+// Konfiguration speichern und mit dem Projekt verbinden (Eingabe, Geräte-Link)
+async function adoptConfig(config) {
+  await dbSetMeta(CLOUD_CONFIG_META_KEY, config);
+  cloud.config = config;
+  cloud.user = null;
+  cloud.rules = 'unknown';
+  cloud.keyring = false;
+  byId('inputCloudConfig').value = '';
+  await connect();
+}
+
 function saveConfig() {
   return run(async () => {
     const { config, error } = parseFirebaseConfig(byId('inputCloudConfig').value);
     if (!config) throw userError(error);
-    await dbSetMeta(CLOUD_CONFIG_META_KEY, config);
-    cloud.config = config;
-    cloud.user = null;
-    cloud.rules = 'unknown';
-    cloud.keyring = false;
-    byId('inputCloudConfig').value = '';
-    await connect();
+    await adoptConfig(config);
   });
+}
+
+// Projekt aus einem Geräte-Link übernehmen (ui/deviceLink.js fragt vorher nach)
+export function adoptCloudConfigFromLink(config) {
+  return run(() => adoptConfig(config));
 }
 
 function signIn() {
