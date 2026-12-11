@@ -36,11 +36,16 @@ export const MANTIS_DELETED_RECORD_ID = 'deleted';
 // Bewusst NICHT synchronisiert (gerätebezogen): automatischer Abgleich, Cloud-Zugang/Schlüssel, letztes Backup.
 export const SYNC_SETTINGS = {
   mantisEnabled: 'boolean',  // Einstellungen → Funktionen: MantisX
-  afterSaveOffer: 'boolean', // Nach dem Speichern Backup & Grafik anbieten
   recordOptions: 'object'    // Optionen des Trainingsnachweises
 };
 export const SYNC_SETTING_KEYS = Object.keys(SYNC_SETTINGS);
 export const isSyncSettingKey = (key) => Object.prototype.hasOwnProperty.call(SYNC_SETTINGS, key);
+// Entfernte Einstellungen, die ältere App-Versionen noch abgleichen (afterSaveOffer: „Nach dem Speichern Backup & PNG
+// anbieten“). Sie werden weder übernommen noch gemeldet noch gelöscht: das Journal spiegelt nur den Cloud-Stand, damit
+// „Cloud-Stand prüfen“ keine Abweichung zeigt und ältere Geräte ihren eigenen Wert behalten.
+export const RETIRED_SYNC_SETTING_KEYS = ['afterSaveOffer'];
+export const isRetiredSyncSetting = (kind, id) => kind === 'setting' && RETIRED_SYNC_SETTING_KEYS.includes(id);
+const RETIRED_JOURNAL_KEYS = new Set(RETIRED_SYNC_SETTING_KEYS.map(key => `setting:${key}`));
 
 /**
  * Wert einer synchronisierten Einstellung prüfen: gültiger Wert oder undefined (dann nicht synchronisieren bzw.
@@ -230,7 +235,7 @@ export function reconcileJournal(journal, records, nowIso = new Date().toISOStri
   });
 
   Object.entries(entries).forEach(([key, e]) => {
-    if (seen.has(key) || e.d || !covers(key)) return;
+    if (seen.has(key) || e.d || !covers(key) || RETIRED_JOURNAL_KEYS.has(key)) return;
     seq += 1;
     entries[key] = { u: nowIso, h: '', r: seq, d: nowIso, ...syncedRev(e) };
     changed += 1;

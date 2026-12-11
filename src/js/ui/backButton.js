@@ -11,7 +11,6 @@ import { closeMoveRunModal } from './moveRun.js';
 import { closeRecordModal, closeRecordPreview } from './record.js';
 import { returnFromEditorToEntry } from './sessions.js';
 import { closeShotPlot } from './shotPlot.js';
-import { closeAfterSaveSheet } from './storage.js';
 
 // Oberstes zuerst (Bestätigung kann über anderen Dialogen liegen)
 const OVERLAYS = [
@@ -21,7 +20,6 @@ const OVERLAYS = [
   ['pngModal', closePngModal],
   ['moveRunModal', closeMoveRunModal],
   ['deviceLinkModal', closeDeviceLinkModal],
-  ['afterSaveModal', closeAfterSaveSheet],
   ['recordPreview', closeRecordPreview],
   ['recordModal', closeRecordModal]
 ];

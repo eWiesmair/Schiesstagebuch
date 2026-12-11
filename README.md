@@ -147,18 +147,21 @@ verlässt sie die App.
   Antrag/Meldung, Sonstiges), Behörde/Stelle (mit Vorschlägen), Anlass, Sachbearbeiter/Kontrollorgan, Geschäftszahl,
   Ergebnis (ohne/mit Beanstandung, offen), Frist/Wiedervorlage und Notiz; fällige Fristen werden hervorgehoben
   (auch auf der Startseite). Im JSON-Backup enthalten; der Import ergänzt neue und ersetzt nur neuere Stände.
-- **Backup** – Einstellungen → „Sicherung“ mit den Unterbereichen **JSON-Backup & Import** (am Handy über das Teilen-Menü), Import mit Zusammenführen und Vorschau,
-  **Stammdaten teilen** (nur Schießstände, Munition, Wertungsmodi, Vereine – ohne Trainings, Waffen und persönliche
-  Daten; einer pflegt, die anderen importieren: neue Datensätze kommen dazu, gleichnamige werden aktualisiert),
-  Backup-Erinnerung (Abzeichen auf der Startseite; zählt alle Daten – Einträge und Stammdaten – seit dem letzten Backup: ohne Cloud-Abgleich nach 14 Tagen oder 5 Änderungen, mit Cloud-Abgleich höchstens einmal im Monat; je Gerät abschaltbar unter „JSON-Backup & Import“), Speicherort-/Schutzanzeige, **Bereinigung** (Einstellungen → „Bereinigung“, dort auch „Cloud-Daten löschen und neu hochladen“) mit Papierkorb (gelöschte Einträge und
+- **Backup** – Einstellungen → „Sicherung“ (alles auf einer Seite, ohne Klapp-Unterpunkte): Backup-Erinnerung, **Sichern** mit
+  **JSON-Backup speichern** (vollständiges Tagebuch; am Handy über das Teilen-Menü) und darunter **Stammdaten sichern** mit Auswahl
+  (nur Schießstände, Munition, Scheiben, Wertungsmodi, Vereine – ohne Trainings, Waffen und persönliche Daten; einer pflegt,
+  die anderen importieren: neue Datensätze kommen dazu, gleichnamige werden aktualisiert) sowie **ein** Knopf **JSON importieren**
+  für beide Dateiarten (erkennt Backup bzw. Stammdaten am Inhalt; Zusammenführen mit Vorschau).
+  Backup-Erinnerung: Abzeichen auf der Startseite; zählt alle Daten – Einträge und Stammdaten – seit dem letzten Backup: ohne Cloud-Abgleich nach 14 Tagen oder 5 Änderungen, mit Cloud-Abgleich höchstens einmal im Monat; je Gerät abschaltbar.
+  Nach dem Speichern einer Aktivität erscheint nur ein Hinweis (kein Backup-/PNG-Angebot mehr). Außerdem Speicherort-/Schutzanzeige, **Bereinigung** (Einstellungen → „Bereinigung“, dort auch „Cloud-Daten löschen und neu hochladen“) mit Papierkorb (gelöschte Einträge und
   „Tagebuch leeren“ – 30 Tage wiederherstellbar, einzeln endgültig löschen oder Papierkorb leeren). Aufbau: **Übersicht** mit einer Zeile je Bereich
   (Kurzinfo als Pille, z. B. „Backup fällig“, „Verbunden“) und je Bereich eine **Unterseite** mit Zurück-Knopf (auch Android-Zurück);
   lange Erklärungen (MantisX, KI-Auswertung) stehen hinter einem ⓘ auf einer eigenen Info-Seite
 - **Cloud-Abgleich** – Einstellungen → „Cloud & Datenbank“ (Bereich „Cloud-Abgleich (Firebase)“): **eigenes, kostenloses Firebase-Projekt**
   verbinden, anmelden, Sicherheitsregeln prüfen, Sync-Passwort festlegen (Ende-zu-Ende-verschlüsselt; nur
   Webseite/installierte App). **„Jetzt abgleichen“** lädt Änderungen hoch und holt neuere Stände (neuester gewinnt,
-  anderswo Gelöschtes → Papierkorb). Auch Einstellungen werden abgeglichen (MantisX-Freigabe, „Nach dem Speichern
-  anbieten“, Nachweis-Optionen); gerätebezogen bleiben automatischer Abgleich, Cloud-Zugang und letztes Backup.
+  anderswo Gelöschtes → Papierkorb). Auch Einstellungen werden abgeglichen (MantisX-Freigabe,
+  Nachweis-Optionen); gerätebezogen bleiben automatischer Abgleich, Cloud-Zugang und letztes Backup.
   **Automatisch** (abschaltbar): beim Öffnen der App, wenn wieder eine Verbindung
   besteht und beim Zurückkehren in die App (höchstens alle 2 min); nach dem Speichern werden die Änderungen nach ~2 s
   hochgeladen; automatisch gelesen werden nur die seit dem letzten Abgleich geänderten Datensätze („Jetzt abgleichen“
@@ -190,7 +193,7 @@ vergleicht mit der veröffentlichten `version.json`; auf der GitHub-Seite geschi
 (höchstens alle 30 Minuten) und ein Hinweis bietet „Neu laden“ an. Die lokale Datei prüft nur auf Knopfdruck
 und verweist bei einer neueren Version auf die Webseite. „Infos kopieren“ liefert alle Angaben als Text für
 Fehlermeldungen. JSON-Backups enthalten die App-Version (`appVersion`, `appBuildDate`), die MantisX-IDs gelöschter Einträge (`mantisDeletedIds`)
-und die Einstellungen (`settings`: MantisX-Freigabe, „Nach dem Speichern anbieten“, Nachweis-Optionen; beim Import nur
+und die Einstellungen (`settings`: MantisX-Freigabe, Nachweis-Optionen; beim Import nur
 übernommen, wo auf dem Gerät noch nichts eingestellt ist).
 
 ## Entwicklung
@@ -257,7 +260,7 @@ src/
       backup.js       JSON-Backup, Import-Normalisierung
       mantisImport.js MantisX-CSV-Import: CSV lesen, Durchgänge je Session, Waffe zuordnen, Import planen
       moveRun.js      Durchgang zwischen Aktivitäten verschieben: Ziele, Plan mit beiden Einträgen
-      share.js        Stammdaten teilen: Export der Auswahl, Import mit Aktualisierung (ID/Name)
+      share.js        Stammdaten sichern/weitergeben: Export der Auswahl, Import mit Aktualisierung (ID/Name)
       trash.js        Papierkorb (30 Tage)
       journal.js      Änderungsprotokoll je Datensatz (Fingerabdruck, Grabsteine, Abgleich-Status)
       cloudSync.js    Cloud-Abgleich: Vergleich lokal ↔ Cloud, Einspielen, Hochlade-Plan, Auto-Abgleich-Entscheidung

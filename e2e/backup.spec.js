@@ -23,7 +23,6 @@ test('Backup: JSON-Backup', async ({ page }) => {
   await expect(page.locator('#backupCountSessions')).toHaveText('1');
 
   await openSection(page, 'backupData');
-  await openSection(page, 'backupJson');
   const [json] = await Promise.all([page.waitForEvent('download'), page.click('#btnExportJson')]);
   const backup = JSON.parse(fs.readFileSync(await json.path(), 'utf8'));
   expect(backup.sessions).toHaveLength(1);
@@ -42,16 +41,17 @@ test('Einstellungen: Übersicht mit Kurzinfo, Unterseiten mit Zurück', async ({
   await expect(page.locator('#settingsRow-db')).toHaveCount(0); // Datenbanken und Cloud sind eine Seite
   await expect(page.locator('#settingsRow-about [data-hub-summary]')).toHaveText('Nicht geprüft');
 
-  // Daten: Unterbereiche JSON-Backup und Stammdaten teilen sind auf der Seite schon offen, unabhängig zuklappbar
+  // Sicherung: alles direkt sichtbar (keine Klapp-Unterpunkte) – Erinnerung, Sichern (Backup, darunter nur Stammdaten), ein Import
   await openSection(page, 'backupData');
   await expect(page.locator('#settingsPageTitle')).toHaveText('Sicherung');
   await expect(page.locator('#settingsHub')).toBeHidden();
-  await expect(page.locator('#backupJsonBody')).toBeVisible();
-  await expect(page.locator('#backupShareBody')).toBeVisible();
-  await expect(page.locator('#backupLastExport')).toHaveText('Noch keines'); // letztes Backup direkt bei JSON-Backup
-  await page.click('#backupShare .master-toggle');
-  await expect(page.locator('#backupShareBody')).toBeHidden();
-  await expect(page.locator('#backupJsonBody')).toBeVisible();
+  await expect(page.locator('#backupData .master-toggle:visible')).toHaveCount(0);
+  for (const id of ['toggleBackupReminder', 'btnExportJson', 'btnExportShared', 'inputImportJson']) await expect(page.locator(`#${id}`)).toHaveCount(1);
+  await expect(page.locator('#backupExport')).toBeVisible();
+  await expect(page.locator('#backupImport')).toBeVisible();
+  await expect(page.locator('#backupLastExport')).toHaveText('Noch keines'); // letztes Backup direkt beim JSON-Backup
+  await expect(page.locator('#backupData input[type="file"]')).toHaveCount(1); // ein gemeinsamer Import
+  await expect(page.locator('#toggleAfterSaveOffer, #afterSaveModal')).toHaveCount(0); // „Nach dem Speichern anbieten“ entfernt
   await page.click('#btnSettingsBack');
   await visible(page, 'settingsHub');
   await expect(page.locator('#backupData')).toBeHidden();
@@ -142,8 +142,8 @@ const metaKeys = (page) => page.evaluate(() => new Promise((resolve, reject) => 
   };
 }));
 
-// Reste des entfernten Direkt-Sync (verknüpfte Backup-Datei) werden beim Start gelöscht
-test('Start: entfernt Reste des früheren Direkt-Sync', async ({ page }) => {
+// Reste des entfernten Direkt-Sync (verknüpfte Backup-Datei) und entfernter Einstellungen werden beim Start gelöscht
+test('Start: entfernt Reste des früheren Direkt-Sync und von „Nach dem Speichern anbieten“', async ({ page }) => {
   await page.evaluate(() => new Promise((resolve, reject) => {
     localStorage.setItem('schiesstagebuch_fsHandleRestorePending', '1');
     const req = indexedDB.open('SchiessTagebuchDB');
@@ -151,14 +151,16 @@ test('Start: entfernt Reste des früheren Direkt-Sync', async ({ page }) => {
     req.onsuccess = () => {
       const tx = req.result.transaction('meta', 'readwrite');
       tx.objectStore('meta').put({ key: 'backupFileSync', value: { at: null, error: null } });
+      tx.objectStore('meta').put({ key: 'afterSaveOffer', value: false });
       tx.oncomplete = () => { req.result.close(); resolve(); };
       tx.onerror = () => reject(tx.error);
     };
   }));
-  expect(await metaKeys(page)).toContain('backupFileSync');
+  expect(await metaKeys(page)).toEqual(expect.arrayContaining(['backupFileSync', 'afterSaveOffer']));
   await page.reload();
   await visible(page, 'viewHome');
   await expect.poll(() => metaKeys(page)).not.toContain('backupFileSync');
+  await expect.poll(() => metaKeys(page)).not.toContain('afterSaveOffer');
   expect(await page.evaluate(() => localStorage.getItem('schiesstagebuch_fsHandleRestorePending'))).toBeNull();
 });
 

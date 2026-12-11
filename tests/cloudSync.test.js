@@ -230,7 +230,7 @@ describe('planRemoteApply', () => {
     const item = (id, value, updatedAt = T1, deletedAt = null) => ({ kind: 'setting', id, updatedAt, deletedAt, record: deletedAt ? null : { value } });
 
     it('neuerer Cloud-Stand gewinnt (MantisX auf anderem Gerät eingeschaltet)', () => {
-      const state = withSettings({ mantisEnabled: false, afterSaveOffer: true });
+      const state = withSettings({ mantisEnabled: false });
       const plan = planRemoteApply(state, [item('mantisEnabled', true)], NOW);
       expect(plan.applied).toBe(1);
       expect(plan.meta).toEqual({ mantisEnabled: true });
@@ -251,11 +251,29 @@ describe('planRemoteApply', () => {
       const plan = planRemoteApply(withSettings({ mantisEnabled: true }), [
         item('mantisEnabled', null, T1, T1),
         item('autoSync', false),
-        item('afterSaveOffer', 'nein')
+        item('mantisEnabled', 'nein', T2)
       ], NOW);
       expect(plan.meta).toEqual({ mantisEnabled: null });
       expect(plan.journal.entries['setting:mantisEnabled']).toMatchObject({ d: T1 });
-      expect(plan.skipped).toEqual([{ kind: 'setting', id: 'autoSync', reason: 'kind' }, { kind: 'setting', id: 'afterSaveOffer', reason: 'kind' }]);
+      expect(plan.skipped).toEqual([{ kind: 'setting', id: 'autoSync', reason: 'kind' }, { kind: 'setting', id: 'mantisEnabled', reason: 'kind' }]);
+    });
+
+    it('entfernte Einstellung (afterSaveOffer von älterer App): still übergangen, nur im Journal vermerkt', () => {
+      const state = withSettings({ mantisEnabled: true });
+      const plan = planRemoteApply(state, [item('afterSaveOffer', false)], NOW);
+      expect(plan.applied).toBe(0);
+      expect(plan.meta).toEqual({});
+      expect(plan.skipped).toEqual([]);
+      const entry = plan.journal.entries['setting:afterSaveOffer'];
+      expect(entry).toMatchObject({ u: T1 });
+      expect(entry.y).toBe(entry.r);
+      // der Abgleich mit dem Bestand löscht den Eintrag nicht (sonst würde eine Löschung hochgeladen)
+      expect(reconcileJournal(plan.journal, collectSyncRecords(state), NOW).changed).toBe(0);
+      // „Cloud-Stand prüfen“: kein Unterschied
+      const cmp = compareSyncState(plan.journal, [remote('setting', 'afterSaveOffer', T1)]);
+      expect(cmp.byKind.setting.cloud).toBe(1);
+      expect(cmp.upload.filter(r => r.id === 'afterSaveOffer')).toEqual([]);
+      expect(cmp.download.filter(r => r.id === 'afterSaveOffer')).toEqual([]);
     });
   });
 });

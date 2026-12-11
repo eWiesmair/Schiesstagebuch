@@ -6,7 +6,7 @@
 // Entscheidung je Datensatz: der neuere Stand gewinnt (gleiche Zeit = gleicher Stand).
 import { SESSION_SCHEMA_VERSION } from './constants.js';
 import {
-  applyRemoteEntry, collectSyncRecords, isSyncSettingKey, MANTIS_DELETED_META_KEY, mergeMantisDeletedIds, reconcileJournal,
+  applyRemoteEntry, collectSyncRecords, isRetiredSyncSetting, isSyncSettingKey, MANTIS_DELETED_META_KEY, mergeMantisDeletedIds, reconcileJournal,
   sanitizeJournal, sanitizeSettingValue, SHOOTER_META_KEY, SYNC_LIST_KINDS
 } from './journal.js';
 import { addToTrash, sanitizeTrash } from './trash.js';
@@ -216,6 +216,7 @@ const normName = (v) => String(v === null || v === undefined ? '' : v).replace(/
  * Vereinigung mehr als der Cloud-Stand, gilt sie als eigene Änderung und wird beim nächsten Hochladen übertragen.
  * Einstellungen („setting“, id = Meta-Schlüssel): neuerer Stand gewinnt; unbekannte Einstellungen bzw. ungültige
  * Werte werden nicht übernommen (reason 'kind'), eine Löschung setzt die Einstellung auf den Standard zurück.
+ * Entfernte Einstellungen (journal.js: RETIRED_SYNC_SETTING_KEYS) werden still übergangen (nur Journal).
  */
 export function planRemoteApply(state, items, nowIso = new Date().toISOString()) {
   let journal = sanitizeJournal(state.journal);
@@ -276,6 +277,10 @@ export function planRemoteApply(state, items, nowIso = new Date().toISOString())
       meta[key] = list;
     } else if (kind === 'shooter') {
       meta[SHOOTER_META_KEY] = deletedAt ? null : record;
+    } else if (isRetiredSyncSetting(kind, id)) {
+      // Entfernte Einstellung (ältere App-Version): nur den Cloud-Stand im Journal vermerken, nichts übernehmen
+      journal = applyRemoteEntry(journal, { kind, id, updatedAt, deletedAt, record });
+      return;
     } else if (kind === 'setting') {
       const value = deletedAt ? null : sanitizeSettingValue(id, record.value);
       if (!isSyncSettingKey(id) || value === undefined) {

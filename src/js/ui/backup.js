@@ -1,4 +1,4 @@
-// Einstellungen-Ansicht (intern „backup“): Daten (JSON-Backup, Import, Stammdaten teilen).
+// Einstellungen-Ansicht (intern „backup“): Sicherung (JSON-Backup, nur Stammdaten sichern, gemeinsamer Import).
 import { sanitizeAmmoList } from '../core/ammo.js';
 import { mergeAuthorityLog } from '../core/authority.js';
 import { dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
@@ -26,7 +26,6 @@ import { markBackupDone, renderStorageStatus, shareOrDownloadJson } from './stor
 import { renderAllEditorUI } from './editor.js';
 import { renderMasterView } from './master.js';
 import { renderProofView } from './proof.js';
-import { triggerBlobDownload } from './export.js';
 import { applyMasterDataChange } from './sessions.js';
 import { renderTrashSection } from './trash.js';
 import { renderCloudSection } from './cloud.js';
@@ -51,7 +50,6 @@ export function renderBackupView() {
   byId('backupCountShooter').textContent = hasShooter(store.shooter) ? 'erfasst' : 'leer';
   byId('backupLastExport').textContent = store.lastBackupAt ? formatDateTime(store.lastBackupAt) : 'Noch keines';
 
-  byId('toggleAfterSaveOffer').checked = store.afterSaveOffer;
   byId('toggleBackupReminder').checked = store.backupReminderEnabled;
   byId('toggleMantis').checked = store.mantisEnabled;
   setSectionSummary('featureKi', 'Verfügbar', 'ok'); // KI-Scheibenfoto: ohne Schalter, immer nutzbar
@@ -61,16 +59,15 @@ export function renderBackupView() {
 
   const reminder = currentBackupReminder();
   const backupSummary = reminder.due ? 'Backup fällig' : (store.lastBackupAt ? `Zuletzt ${formatDateTime(store.lastBackupAt).slice(0, 10)}` : '');
-  // Überpunkt „Daten“ zeigt den Backup-Stand, damit „Backup fällig“ auch zugeklappt auffällt
+  // Seite „Sicherung“ zeigt den Backup-Stand (auch in der Übersicht), damit „Backup fällig“ auffällt
   setSectionSummary('backupData', backupSummary, reminder.due ? 'warn' : '');
-  setSectionSummary('backupJson', backupSummary, reminder.due ? 'warn' : '');
   renderShareSelection();
   renderTrashSection();
   renderCloudSection();
   renderDbSections();
 }
 
-/* ---------- Stammdaten teilen ---------- */
+/* ---------- Nur Stammdaten sichern (Datei zum Weitergeben) ---------- */
 
 const SHARE_COUNT_IDS = { ranges: 'shareCountRanges', ammo: 'shareCountAmmo', targets: 'shareCountTargets', profiles: 'shareCountProfiles', clubs: 'shareCountClubs' };
 const SHARE_STORE_KEYS = { ranges: 'customRanges', ammo: 'customAmmo', targets: 'targets', profiles: 'scoringProfiles', clubs: 'clubs' };
@@ -90,7 +87,7 @@ export function renderShareSelection() {
   });
   const count = countSelectedShareRecords();
   byId('btnExportShared').disabled = count === 0;
-  setSectionSummary('backupShare', count ? `${count} ${count === 1 ? 'Datensatz' : 'Datensätze'}` : '');
+  byId('shareSelectedCount').textContent = count ? `(${count})` : '';
 }
 
 export async function exportSharedMasterData() {
@@ -144,13 +141,13 @@ export function buildBackupJsonString() {
   return JSON.stringify(buildBackupObject(store), null, 2);
 }
 
+// Vollständiges Backup: am Handy über das Teilen-Menü (iCloud Drive, Google Drive, Mail …), sonst als Download
 export async function exportJsonBackup() {
-  const jsonStr = buildBackupJsonString();
-  const blob = new Blob([jsonStr], { type: 'application/json' });
   const filename = `SchiessTagebuch_Backup_${getTodayIso()}.json`;
-  triggerBlobDownload(blob, filename);
+  const result = await shareOrDownloadJson(buildBackupJsonString(), filename, 'Schießtagebuch-Backup');
+  if (result === 'aborted') return;
   await markBackupDone();
-  showToast(`Backup gespeichert: ${filename}`);
+  showToast(result === 'shared' ? 'Backup geteilt' : `Backup gespeichert: ${filename}`);
 }
 
 export async function importJsonBackup(file) {

@@ -1,4 +1,4 @@
-import { APP_URL, expect, expectPngDownload, goHome, openFeature, openSettingsPage, test, visible } from './helpers.js';
+import { APP_URL, expect, expectPngDownload, goHome, saveSession, openFeature, openSettingsPage, test, visible } from './helpers.js';
 
 // Präzisionsscheibe, 9 mm: X (Mitte) · 9 (40 mm) · 8 (60 mm) · 9 (51 mm, Rand berührt die 9er-Linie) · 8 (55,5 mm, Grenzfall 9/8)
 const LINK_SERIES_1 = '#treffer?v=1&scheibe=praezision&kal=9&t=0,0;0,-40;60,0;51,0;55.5,0';
@@ -41,9 +41,7 @@ test('Treffer-Link öffnet das Trefferbild, Grenzfall wählen, zweite Serie, Ein
   expect((await rowTiles(page, 1)).filter(t => t.trim() !== '–')).toHaveLength(3);
 
   // Speichern → Eintrag zeigt das Trefferbild
-  await page.click('#btnSaveSession');
-  await visible(page, 'afterSaveModal');
-  await page.click('#btnAfterSaveClose');
+  await saveSession(page);
   await goHome(page);
   await page.locator('#homeRecentList > button').first().click();
   await visible(page, 'viewEntry');

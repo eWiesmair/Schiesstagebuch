@@ -38,9 +38,7 @@ export async function captureHits(page, keys) {
 
 export async function saveSession(page) {
   await page.click('#btnSaveSession');
-  await visible(page, 'afterSaveModal');
-  await page.click('#btnAfterSaveClose');
-  await expect(page.locator('#afterSaveModal')).toBeHidden();
+  await expect(page.locator('#toast')).toContainText('gespeichert');
 }
 
 // Download auslösen und prüfen, dass eine echte PNG-Datei ankommt

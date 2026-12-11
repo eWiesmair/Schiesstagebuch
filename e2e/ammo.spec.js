@@ -67,7 +67,7 @@ test('Munition: Stammdaten-Datei mit HV/SV importieren und im Setup auswählen',
   };
   await page.click('#homeTileBackup');
   await visible(page, 'viewBackup');
-  await page.setInputFiles('#inputImportShared', { name: 'import.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(shared)) });
+  await page.setInputFiles('#inputImportJson', { name: 'import.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(shared)) });
   await visible(page, 'confirmModal');
   await expect(page.locator('#confirmMessage')).toContainText('Munition: 2 neu');
   await page.click('#btnConfirmOk');

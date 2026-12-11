@@ -13,7 +13,6 @@ import { openConfirm, showToast } from './dialogs.js';
 import { pickDiscipline } from './discipline.js';
 import { saveDraftToLocal } from './draft.js';
 import { renderHomeView } from './home.js';
-import { openAfterSaveSheet } from './storage.js';
 import { isEditingFromEntry, renderAllEditorUI, renderDatalists, renderSessionStatusUI, renderTabsUI, switchView } from './editor.js';
 import { openEntryView } from './entryView.js';
 import { renderLogbookView } from './logbook.js';
@@ -135,7 +134,7 @@ export async function saveCurrentSession(asCopy = false) {
       openEntryView(payload.id);
     }
 
-    if (!openAfterSaveSheet()) showToast(asCopy ? 'Als neuer Eintrag gespeichert' : 'Im Tagebuch gespeichert');
+    showToast(asCopy ? 'Als neuer Eintrag gespeichert' : 'Im Tagebuch gespeichert');
   } catch (err) {
     console.error('Fehler beim Speichern:', err);
     showToast(/nicht offen/i.test(String(err && err.message))

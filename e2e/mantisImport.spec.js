@@ -149,7 +149,8 @@ test('MantisX: gelöschte Sessions und Einstellungen stehen im JSON-Backup – n
   const backup = JSON.parse(fs.readFileSync(file, 'utf8'));
   expect(backup.sessions).toHaveLength(1);
   expect(backup.mantisDeletedIds).toEqual(['35657747']);
-  expect(backup.settings).toMatchObject({ mantisEnabled: true, afterSaveOffer: true });
+  expect(backup.settings).toMatchObject({ mantisEnabled: true });
+  expect(backup.settings).not.toHaveProperty('afterSaveOffer'); // entfernte Einstellung
 
   // Neues Gerät (leerer Speicher): Backup einspielen, dann denselben MantisX-Export wählen
   const context2 = await browser.newContext();

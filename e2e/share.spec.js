@@ -16,7 +16,7 @@ const FULL_BACKUP = {
 
 async function openShare(page) {
   await openSettingsPage(page, 'data');
-  await visible(page, 'backupShareBody');
+  await visible(page, 'btnExportShared');
 }
 
 // Datei als Puffer übergeben (Pfade mit Umlauten aus dem Testtitel kommen bei setInputFiles leer an)
@@ -24,7 +24,7 @@ async function importFile(page, input, data) {
   await page.setInputFiles(input, { name: 'import.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
 }
 
-test('Stammdaten teilen: Export nur der Auswahl, Import ergänzt und aktualisiert', async ({ page }) => {
+test('Nur Stammdaten sichern: Export nur der Auswahl, gemeinsamer Import ergänzt und aktualisiert', async ({ page }) => {
   await openShare(page);
   await expect(page.locator('#btnExportShared')).toBeDisabled(); // noch keine Stammdaten
 
@@ -38,7 +38,9 @@ test('Stammdaten teilen: Export nur der Auswahl, Import ergänzt und aktualisier
   }
   await expect(page.locator('#shareCountRanges')).toHaveText('1');
   await expect(page.locator('#shareCountAmmo')).toHaveText('1');
-  await expect(page.locator('#backupShare .master-summary')).toHaveText('2 Datensätze');
+  await expect(page.locator('#shareSelectedCount')).toHaveText('(2)');
+  await expect(page.locator('#btnExportShared')).toContainText('Stammdaten sichern');
+  await expect(page.locator('#inputImportShared')).toHaveCount(0); // ein Import-Knopf für Backup und Stammdaten
 
   // Export: Schießstände, Munition und Vereine – keine Trainings, Waffen, Schützendaten, Mitgliedsnummern
   await page.check('input[name="shareCategory"][value="clubs"]');
@@ -53,7 +55,7 @@ test('Stammdaten teilen: Export nur der Auswahl, Import ergänzt und aktualisier
   // Gepflegte Datei: Stand umbenannt, neuer Stand → Vorschau und Übernahme
   shared.customRanges[0].name = 'Schießstand Nord';
   shared.customRanges.push({ id: 'r_sued', name: 'Stand Süd' });
-  await importFile(page, '#inputImportShared', shared);
+  await importFile(page, '#inputImportJson', shared); // erkennt die Stammdaten-Datei am Inhalt
   await visible(page, 'confirmModal');
   await expect(page.locator('#confirmMessage')).toContainText('Schießstände: 1 neu, 1 aktualisiert');
   await expect(page.locator('#confirmMessage')).toContainText('Munition: 1 unverändert');
@@ -75,7 +77,7 @@ test('Stammdaten teilen: Export nur der Auswahl, Import ergänzt und aktualisier
   // Erneuter Import derselben Datei: nichts zu tun
   await page.click('#btnHeaderHome');
   await openSettingsPage(page, 'data');
-  await visible(page, 'backupShareBody');
-  await importFile(page, '#inputImportShared', shared);
+  await visible(page, 'btnExportShared');
+  await importFile(page, '#inputImportJson', shared);
   await expect(page.locator('#toast')).toContainText('bereits aktuell');
 });

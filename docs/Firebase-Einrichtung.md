@@ -107,7 +107,7 @@ anmelden/entsperren, oder der letzte Abgleich meldete einen Hinweis/Fehler – T
   30 Tage). Wiederherstellen bringt ihn auch auf die anderen Geräte zurück. Gelöschte Stammdaten werden entfernt.
 - **Was wird abgeglichen?** Einträge, Waffen, Munition, Schießstände, Wertungsmodi, Vereine, Behördenkontakte,
   Schützendaten, MantisX-IDs gelöschter Einträge (damit der CSV-Import sie auf keinem Gerät erneut anlegt),
-  Einstellungen (MantisX-Freigabe, „Nach dem Speichern Backup & PNG anbieten“, Optionen des Trainingsnachweises;
+  Einstellungen (MantisX-Freigabe, Optionen des Trainingsnachweises;
   neuere Änderung gewinnt). **Nicht:** gerätebezogene Einstellungen (automatischer Abgleich, Cloud-Zugang,
   letztes Backup), ungespeicherter Entwurf, Papierkorb.
 - **Kontrolle:** Einstellungen → **Cloud & Datenbank → „Cloud-Stand prüfen“** zeigt je Datenart, wie viele
@@ -115,8 +115,8 @@ anmelden/entsperren, oder der letzte Abgleich meldete einen Hinweis/Fehler – T
 - Der Cloud-Abgleich **ersetzt das JSON-Backup nicht**: Die Cloud ist eine Kopie desselben Bestands (ein versehentlich
   gelöschter oder überschriebener Eintrag wird mit abgeglichen). Deshalb erinnert die App auch mit Cloud-Abgleich
   **höchstens einmal im Monat** an ein JSON-Backup – und nur, wenn sich Einträge oder Stammdaten seit dem letzten Backup
-  geändert haben (ohne Cloud: nach 14 Tagen oder 5 Änderungen). Abschaltbar unter Einstellungen → Daten →
-  „JSON-Backup & Import“ → „Backup-Erinnerung anzeigen“ (gilt je Gerät).
+  geändert haben (ohne Cloud: nach 14 Tagen oder 5 Änderungen). Abschaltbar unter Einstellungen → Sicherung →
+  „Backup-Erinnerung anzeigen“ (gilt je Gerät).
 
 ## Abmelden, Projekt entfernen, Gerät wechseln
 
@@ -199,5 +199,5 @@ Einstellungen → Cloud & Datenbank, unterhalb von „Jetzt abgleichen“ (Cloud
   „Jetzt abgleichen“, „Cloud-Stand prüfen“ und spätestens alle 7 Tage. Wird ein Kontingent doch erreicht, pausiert
   der Abgleich bis zum nächsten Tag.
 - **Können zwei Personen ein Projekt teilen?** Nein. Die Regeln lassen genau einen Benutzer zu; jede Person richtet
-  ihr eigenes Projekt ein. Schießstände, Munition usw. lassen sich über „Stammdaten teilen“ weitergeben.
+  ihr eigenes Projekt ein. Schießstände, Munition usw. lassen sich über Einstellungen → Sicherung → „Stammdaten sichern“ weitergeben.
 - **Geht es auch ohne?** Ja. Ohne Cloud-Abgleich funktioniert die App wie bisher; Sicherung per JSON-Backup.

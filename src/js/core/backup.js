@@ -33,10 +33,10 @@ export function buildBackupObject({ customWeapons, customAmmo, scoringProfiles =
 }
 
 // Standardwerte der Einstellungen im Backup (Schlüssel = Meta- und Store-Schlüssel)
-export const BACKUP_SETTING_DEFAULTS = { mantisEnabled: false, afterSaveOffer: true, recordOptions: DEFAULT_RECORD_OPTIONS };
+// (Ältere Backups enthalten ggf. noch „afterSaveOffer“ – entfernte Einstellung, wird beim Import übergangen.)
+export const BACKUP_SETTING_DEFAULTS = { mantisEnabled: false, recordOptions: DEFAULT_RECORD_OPTIONS };
 export const BACKUP_SETTING_LABELS = {
   mantisEnabled: 'MantisX',
-  afterSaveOffer: '„Nach dem Speichern anbieten“',
   recordOptions: 'Optionen des Trainingsnachweises'
 };
 
