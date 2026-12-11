@@ -111,6 +111,23 @@ Einträge, Einstellungen wie im Cloud-Abgleich: MantisX-Freigabe, „Nach dem Sp
 `settings`) mit Zeitstempel im Namen,
 z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 
+**Felder der Backup-Datei** (`core/backup.js`: `buildBackupObject`; jedes Feld wird durch `tests/dataConsistency.test.js` geprüft):
+
+| Feld | Inhalt | Import |
+|---|---|---|
+| `app`, `schemaVersion`, `sessionSchemaVersion` | Kennung `SchiessTagebuch`, Format-Versionen | Prüfung/Normalisierung |
+| `appVersion`, `appBuildDate` | erstellende App-Version (fehlt bei älteren Backups) | nur Info |
+| `exportedAt` | Zeitpunkt des Exports | nur Info |
+| `sessions` | Einträge (Store `sessions`) | neuere `updatedAt` gewinnt |
+| `customWeapons`, `customAmmo`, `customRanges`, `targets`, `scoringProfiles`, `clubs` | Stammdaten (Meta gleichen Namens) | zusammenführen |
+| `shooterProfile` | Schützendaten (Meta `shooterProfile`) | nur wenn hier noch leer |
+| `authorityLog` | Behördenkontakte | zusammenführen |
+| `mantisDeletedIds` | MantisX-IDs gelöschter Einträge | Vereinigung |
+| `settings` | `mantisEnabled`, `afterSaveOffer`, `recordOptions` (wie Cloud-Abgleich) | nur hier nicht gesetzte, vom Standard abweichende |
+
+Nicht im Backup (gerätebezogen): `lastBackupAt`, Cloud-Konfiguration/-Schlüssel/-Lesezeiger, automatischer Abgleich,
+Änderungsprotokoll, Papierkorb, Entwurf.
+
 ### Ebene 4 – Abgleich zwischen Geräten/Adressen
 - **Import führt zusammen statt zu überschreiben:** Gleiche ID → der Eintrag mit dem neueren `updatedAt` gewinnt; neue Einträge werden ergänzt; nichts wird gelöscht.
 - **Einstellungen** aus dem Backup nur, wo auf diesem Gerät noch keine gespeichert ist (z. B. neues Gerät) und der Wert vom Standard abweicht; vorhandene bleiben.
