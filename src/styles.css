@@ -8,6 +8,10 @@
 ::-webkit-scrollbar-thumb { background: #2D3542; border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: #3E4859; }
 
+/* Setup-Karten im Editor (auf-/zuklappbar): offen → Knöpfe/Zähler im Kopf, zu → Kurzinfo (Pille) */
+.setup-card.is-collapsed .setup-open-only,
+.setup-card:not(.is-collapsed) .master-summary { display: none !important; }
+
 /* ------------------------------------------------------------------------ */
 /* Trainingsnachweis: weißes A4-Blatt (Vorschau am Bildschirm und Druck/PDF) */
 /* ------------------------------------------------------------------------ */

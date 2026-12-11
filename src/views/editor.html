@@ -152,8 +152,15 @@
           <div id="panelSetup" class="hidden space-y-3.5">
 
             <!-- Karte 1: Allgemein (Art, Datum, Schießstand, Name/Titel) -->
-            <div class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-3.5">
-              <div class="text-xs font-bold uppercase tracking-wider text-gold-400">Allgemein</div>
+            <div id="generalCard" class="setup-card rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" class="master-toggle min-w-0 flex-1 flex items-center gap-2 py-1 text-left touch-manipulation" aria-expanded="true" aria-controls="generalCardBody">
+                  <svg class="master-chevron rotate-90 w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  <span class="shrink-0 mr-auto text-xs font-bold uppercase tracking-wider text-gold-400">Allgemein</span>
+                  <span class="master-summary hidden min-w-0 shrink truncate px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                </button>
+              </div>
+              <div id="generalCardBody" class="space-y-3.5">
               <!-- Art: Auswahlpunkte aus SESSION_TYPE_PICKER_ORDER (discipline.js), spaltenweise -->
               <div id="sessionTypeButtons" role="group" aria-label="Art" class="grid grid-cols-[repeat(3,minmax(0,auto))] grid-rows-2 grid-flow-col justify-between gap-x-1 gap-y-1"></div>
 
@@ -171,30 +178,31 @@
                   <button type="button" data-goto-master="ranges" class="goto-master-btn text-xs font-semibold text-gold-400 hover:text-gold-300 px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20 transition active:scale-95">Stammdaten</button>
                 </div>
                 <select id="selectRange" class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white"></select>
-                <div id="rangeInfo" class="hidden flex items-center justify-between gap-2">
-                  <p id="rangeInfoText" class="min-w-0 text-[11px] text-slate-400 break-words"></p>
-                  <a id="rangeInfoRoute" href="#" target="_blank" rel="noopener noreferrer" class="hidden shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20">Route ↗</a>
-                </div>
               </div>
 
               <!-- Name des Bewerbs (Bewerb), Übung (DryFire), Titel (Weiterbildung), Cup (Siegerehrung) -->
-              <label id="competitionFields" class="hidden block space-y-1">
-                <span id="competitionNameLabel" class="text-[11px] text-slate-400">Name des Bewerbs (in der Grafik)</span>
+              <label id="competitionFields" class="hidden block space-y-1.5">
+                <span id="competitionNameLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-400">Name des Bewerbs</span>
                 <input id="inputCompetitionName" type="text" maxlength="80" list="competitionNameDatalist" placeholder="z. B. Vereinsmeisterschaft KK liegend" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
                 <datalist id="competitionNameDatalist"></datalist>
               </label>
+              </div>
             </div>
 
             <!-- Karte 2: Waffe & Munition (aus den Stammdaten) -->
-            <div id="weaponCard" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-4">
+            <div id="weaponCard" class="setup-card rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-4">
               <div class="flex items-center justify-between gap-2">
-                <span id="weaponCardTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Waffe & Munition</span>
-                <button type="button" data-goto-master="weapons" class="goto-master-btn text-xs font-semibold text-gold-400 hover:text-gold-300 px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20 transition active:scale-95">Stammdaten</button>
+                <button type="button" class="master-toggle min-w-0 flex-1 flex items-center gap-2 py-1 text-left touch-manipulation" aria-expanded="true" aria-controls="weaponCardBody">
+                  <svg class="master-chevron rotate-90 w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  <span id="weaponCardTitle" class="shrink-0 mr-auto text-xs font-bold uppercase tracking-wider text-gold-400">Waffe & Munition</span>
+                  <span class="master-summary hidden min-w-0 shrink truncate px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                </button>
+                <button type="button" data-goto-master="weapons" class="goto-master-btn setup-open-only shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20 transition active:scale-95">Stammdaten</button>
               </div>
+              <div id="weaponCardBody" class="space-y-4">
               <div class="space-y-1.5">
                 <label for="selectWeapon" class="text-xs font-bold uppercase tracking-wider text-slate-400">Waffe</label>
                 <select id="selectWeapon" class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500"></select>
-                <p id="weaponInfo" class="hidden text-[11px] text-slate-400"></p>
               </div>
               <div id="weaponCaliberWrap" class="hidden space-y-1.5">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Kaliber</span>
@@ -206,19 +214,24 @@
                 <p id="ammoInfo" class="hidden text-[11px] text-slate-400 break-words"></p>
                 <p id="ammoCaliberWarning" class="hidden text-[11px] font-semibold text-amber-300"></p>
               </div>
+              </div>
             </div>
 
             <!-- Karte 3: Wertung (Wertungsmodus, Distanz, Ablauf) bzw. Schuss (Weiterbildung);
                  „Abgegebene Schuss“ steht bei allen Arten am Ende dieser Karte -->
-            <div id="scoringCard" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-4">
+            <div id="scoringCard" class="setup-card rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-4">
               <div class="flex items-center justify-between gap-2">
-                <span id="scoringCardTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Wertung</span>
-                <button id="scoringMasterBtn" type="button" data-goto-master="profiles" class="goto-master-btn text-xs font-semibold text-gold-400 hover:text-gold-300 px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20 transition active:scale-95">Stammdaten</button>
+                <button type="button" class="master-toggle min-w-0 flex-1 flex items-center gap-2 py-1 text-left touch-manipulation" aria-expanded="true" aria-controls="scoringCardBody">
+                  <svg class="master-chevron rotate-90 w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  <span id="scoringCardTitle" class="shrink-0 mr-auto text-xs font-bold uppercase tracking-wider text-gold-400">Wertung</span>
+                  <span class="master-summary hidden min-w-0 shrink truncate px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                </button>
+                <button id="scoringMasterBtn" type="button" data-goto-master="profiles" class="goto-master-btn setup-open-only shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/20 transition active:scale-95">Stammdaten</button>
               </div>
+              <div id="scoringCardBody" class="space-y-4">
               <div id="scoringProfileWrap" class="space-y-1.5">
                 <label for="selectScoringProfile" class="text-xs font-bold uppercase tracking-wider text-slate-400">Wertungsmodus</label>
                 <select id="selectScoringProfile" class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500"></select>
-                <p id="profileInfo" class="text-[11px] text-slate-400"></p>
                 <!-- Scheibe der Aktivität (aus dem Wertungsmodus, Stammdaten → Scheiben): Höchstwert, Innenzehner, Trefferbild -->
                 <div id="sessionTargetInfo" class="hidden flex items-center gap-3 rounded-xl bg-tactical-950 border border-white/10 p-2">
                   <div id="sessionTargetPreview" class="w-10 h-10 shrink-0 rounded-lg overflow-hidden"></div>
@@ -233,7 +246,6 @@
                 <label for="inputDistance" class="text-xs font-bold uppercase tracking-wider text-slate-400">Distanz</label>
                 <input id="inputDistance" type="text" placeholder="z. B. 25m" class="w-full px-3.5 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
                 <div id="distChips" class="grid grid-cols-6 gap-1.5"></div>
-                <p id="distChipsHint" class="hidden text-[11px] text-slate-500"></p>
               </div>
 
               <div id="formatBlock" class="space-y-2">
@@ -275,7 +287,6 @@
                       <div class="self-end pb-2.5 text-[11px] text-slate-500">je 1 Treffer (S / M)</div>
                     </div>
                   </div>
-                  <p id="formatHint" class="text-[11px] text-slate-500"></p>
                 </div>
               </div>
 
@@ -285,11 +296,19 @@
                 <input id="inputShotCount" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="z. B. 120" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
                 <span id="shotCountHint" class="hidden block text-[11px] text-slate-500"></span>
               </label>
+              </div>
             </div>
 
             <!-- Karte 4: Ergebnis (Bewerb, Siegerehrung) -->
-            <div id="resultCard" class="hidden rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-2.5">
-              <div class="text-xs font-bold uppercase tracking-wider text-gold-400">Ergebnis</div>
+            <div id="resultCard" class="setup-card hidden rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" class="master-toggle min-w-0 flex-1 flex items-center gap-2 py-1 text-left touch-manipulation" aria-expanded="true" aria-controls="resultCardBody">
+                  <svg class="master-chevron rotate-90 w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  <span class="shrink-0 mr-auto text-xs font-bold uppercase tracking-wider text-gold-400">Ergebnis</span>
+                  <span class="master-summary hidden min-w-0 shrink truncate px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                </button>
+              </div>
+              <div id="resultCardBody" class="space-y-2.5">
               <div id="placementFields" class="grid grid-cols-2 items-end gap-2">
                 <label class="block space-y-1">
                   <span class="text-[11px] text-slate-400">Platz</span>
@@ -317,12 +336,20 @@
                 <input id="inputManualHitFactor" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 5,1234" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-500" />
                 <span class="block text-[11px] text-slate-500">Z. B. laut Auswertung – ersetzt den aus Treffern und Zeit berechneten Hit Factor. Leer = berechnen.</span>
               </label>
+              </div>
             </div>
 
             <!-- Karte 5: MantisX (Training, DryFire) – nur wenn in den Einstellungen freigeschaltet
                  oder der Eintrag schon MantisX-Daten hat -->
-            <div id="sensorBlock" class="hidden rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-3">
-              <div class="text-xs font-bold uppercase tracking-wider text-gold-400">MantisX</div>
+            <div id="sensorBlock" class="setup-card hidden rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" class="master-toggle min-w-0 flex-1 flex items-center gap-2 py-1 text-left touch-manipulation" aria-expanded="true" aria-controls="sensorBlockBody">
+                  <svg class="master-chevron rotate-90 w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  <span class="shrink-0 mr-auto text-xs font-bold uppercase tracking-wider text-gold-400">MantisX</span>
+                  <span class="master-summary hidden min-w-0 shrink truncate px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                </button>
+              </div>
+              <div id="sensorBlockBody" class="space-y-3">
               <label class="flex items-center gap-2 cursor-pointer select-none">
                 <input id="inputSensor" type="checkbox" class="w-4 h-4 accent-gold-500 shrink-0" />
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-400">MantisX-Daten (Score &amp; Zeit)</span>
@@ -340,16 +367,22 @@
                 <p id="sensorHint" class="text-[11px] text-slate-500"></p>
                 <datalist id="sensorDrillDatalist"></datalist>
               </div>
+              </div>
             </div>
 
             <!-- Karte 6: Notiz bzw. Bewerbsbericht (alle Arten mit Name/Titel) -->
-            <div id="notesCard" class="hidden rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-2">
+            <div id="notesCard" class="setup-card hidden rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <label id="competitionReportLabel" for="inputCompetitionReport" class="text-xs font-bold uppercase tracking-wider text-gold-400">Notiz</label>
-                <span id="competitionReportCount" class="text-[11px] text-slate-500">0 / 3000</span>
+                <button type="button" class="master-toggle min-w-0 flex-1 flex items-center gap-2 py-1 text-left touch-manipulation" aria-expanded="true" aria-controls="notesCardBody">
+                  <svg class="master-chevron rotate-90 w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  <span id="competitionReportLabel" class="shrink-0 mr-auto text-xs font-bold uppercase tracking-wider text-gold-400">Notiz</span>
+                  <span class="master-summary hidden min-w-0 shrink truncate px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                </button>
+                <span id="competitionReportCount" class="setup-open-only shrink-0 text-[11px] text-slate-500">0 / 3000</span>
               </div>
-              <textarea id="inputCompetitionReport" rows="5" maxlength="3000" placeholder="Ablauf, Wetter, Nervosität, Probleme, Erkenntnisse …" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-500 resize-y"></textarea>
-              <span id="competitionReportHint" class="block text-[11px] text-slate-500">Nicht in der Standard-Grafik – eigener Export „Bewerbsbericht“ (PNG im gleichen Design).</span>
+              <div id="notesCardBody">
+              <textarea id="inputCompetitionReport" aria-labelledby="competitionReportLabel" rows="5" maxlength="3000" placeholder="Ablauf, Wetter, Nervosität, Probleme, Erkenntnisse …" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-500 resize-y"></textarea>
+              </div>
             </div>
           </div>
 

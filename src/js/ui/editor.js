@@ -2,10 +2,10 @@
 import { formatShortDate, sortByName } from '../core/format.js';
 import { isShootingSession } from '../core/sessionType.js';
 import {
-  applyProfileToState, applyWeaponToState, countHits, describeProfile, findProfileForState, findWeaponForState,
+  applyProfileToState, applyWeaponToState, countHits, findProfileForState, findWeaponForState,
   getActiveCaliber, groupWeaponsByType, ringMaxForProfile
 } from '../core/masterdata.js';
-import { buildMapsRouteUrl, findRangeForState, formatRangeAddress, getRangeMeterDistances } from '../core/ranges.js';
+import { findRangeForState, getRangeMeterDistances } from '../core/ranges.js';
 import { store } from '../store.js';
 import { clearMismatchedAmmo, renderAmmoPresetsUI } from './ammo.js';
 import { renderBackupView } from './backup.js';
@@ -23,6 +23,7 @@ import { renderCanvas } from './preview.js';
 import { renderProofView } from './proof.js';
 import { applySettingsPage, parseViewName } from './settingsNav.js';
 import { renderSensorMoveUI } from './sensor.js';
+import { renderSetupCardSummaries } from './setupCards.js';
 import { renderStatsView } from './statsView.js';
 
 const VIEWS = ['home', 'editor', 'logbook', 'entry', 'master', 'stats', 'proof', 'backup'];
@@ -205,7 +206,6 @@ function renderWeaponSelect() {
   }
   select.value = current ? current.id : (currentName ? '__current__' : '');
 
-  const info = byId('weaponInfo');
   // Kaliber-Schnellauswahl nur bei mehreren Kalibern
   const multi = Boolean(current && current.calibers.length > 1);
   byId('weaponCaliberWrap').classList.toggle('hidden', !multi);
@@ -225,16 +225,6 @@ function renderWeaponSelect() {
       chips.appendChild(btn);
     });
   }
-
-  // Waffentyp (Icon) und Kaliber stehen schon in den Stammdaten bzw. im Auswahlfeld – nur Hinweise zeigen
-  if (current) {
-    info.textContent = '';
-  } else if (currentName) {
-    info.textContent = 'Diese Waffe stammt aus einem älteren Eintrag. Lege sie in den Stammdaten an, um sie wieder auswählen zu können.';
-  } else {
-    info.textContent = store.customWeapons.length ? '' : 'Lege deine Waffen unter „Stammdaten“ an – danach hier auswählen.';
-  }
-  info.classList.toggle('hidden', !info.textContent);
 }
 
 export function selectRangeById(id) {
@@ -268,17 +258,6 @@ function renderRangeSelect() {
     select.appendChild(opt);
   }
   select.value = current ? current.id : (currentName ? '__current__' : '');
-
-  const info = byId('rangeInfo');
-  const text = byId('rangeInfoText');
-  const route = byId('rangeInfoRoute');
-  const routeUrl = current ? buildMapsRouteUrl(current) : '';
-  if (current) text.textContent = formatRangeAddress(current) || 'Keine Adresse hinterlegt.';
-  else if (currentName) text.textContent = 'Dieser Stand stammt aus einem älteren Eintrag. Lege ihn in den Stammdaten an, um ihn wieder auswählen zu können.';
-  else text.textContent = store.customRanges.length ? '' : 'Lege deine Schießstände unter „Stammdaten“ an – danach hier auswählen.';
-  route.classList.toggle('hidden', !routeUrl);
-  route.href = routeUrl || '#';
-  info.classList.toggle('hidden', !text.textContent && !routeUrl);
 }
 
 // Schnellauswahl Distanz: Distanzen des gewählten Stands, sonst Standardwerte
@@ -301,9 +280,6 @@ function renderDistanceChips() {
     ].join(' ');
     wrap.appendChild(btn);
   });
-  const hint = byId('distChipsHint');
-  hint.textContent = fromRange ? `Distanzen am Stand ${range.name}` : '';
-  hint.classList.toggle('hidden', !fromRange);
 }
 
 function renderProfileSelect() {
@@ -323,7 +299,6 @@ function renderProfileSelect() {
     select.insertBefore(opt, select.firstChild);
   }
   select.value = current ? current.id : '';
-  byId('profileInfo').textContent = current ? describeProfile(current, store.targets) : '';
 }
 
 export function renderSetupUI() {
@@ -339,6 +314,7 @@ export function renderSetupUI() {
   renderAmmoPresetsUI();
   renderProfileSelect();
   renderDisciplineUI();
+  renderSetupCardSummaries();
 }
 
 export function renderAllEditorUI() {

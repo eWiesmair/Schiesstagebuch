@@ -380,7 +380,6 @@ test('Setup: Art-Auswahl in 3 Spalten, feste Kartenfolge, MantisX nur nach Freis
   const order = await Promise.all(['competitionFields', 'weaponCard', 'scoringCard', 'resultCard', 'notesCard'].map(top));
   expect([...order].sort((a, b) => a - b)).toEqual(order);
   await expect(page.locator('#competitionReportLabel')).toHaveText('Bewerbsbericht');
-  await expect(page.locator('#weaponInfo')).not.toContainText('Icon');
 
   // MantisX: Standard aus, nach dem Freischalten Karte bei Training und DryFire
   await page.click('#sessionTypeButtons [data-session-type="training"]');
@@ -412,4 +411,54 @@ test('Setup: Art-Auswahl in 3 Spalten, feste Kartenfolge, MantisX nur nach Freis
   await visible(page, 'confirmModal');
   await page.click('#btnConfirmOk');
   await expect(page.locator('#sensorBlock')).toBeHidden();
+});
+
+test('Setup: Karten auf-/zuklappbar mit Kurzinfo, ohne Infozeilen; neue Aktivität wieder alles offen', async ({ page }) => {
+  await page.click('#homeTileEditor');
+  await page.click('#tabBtnSetup');
+  await page.click('#sessionTypeButtons [data-session-type="competition"]');
+  // Infozeilen entfallen, Ablauf kurz
+  for (const id of ['rangeInfo', 'profileInfo', 'distChipsHint', 'formatHint', 'competitionReportHint', 'weaponInfo']) {
+    await expect(page.locator(`#${id}`)).toHaveCount(0);
+  }
+  await expect(page.locator('#competitionNameLabel')).toHaveText('Name des Bewerbs');
+  await expect(page.locator('#formatSummary')).toHaveText(/^\d+ × \d+ = \d+ Schuss$/);
+
+  // Standard: alle offen, Stammdaten-Knopf im Kopf, keine Pille
+  for (const id of ['generalCard', 'weaponCard', 'scoringCard', 'resultCard', 'notesCard']) {
+    await expect(page.locator(`#${id}Body`)).toBeVisible();
+    await expect(page.locator(`#${id} .master-summary`)).toBeHidden();
+  }
+  await expect(page.locator('#weaponCard [data-goto-master="weapons"]')).toBeVisible();
+
+  // Zuklappen: Körper weg, Pille mit Kurzinfo, Stammdaten-Knopf weg
+  await page.fill('#inputPlacement', '3');
+  await page.fill('#inputParticipants', '17');
+  await page.click('#generalCard .master-toggle');
+  await page.click('#weaponCard .master-toggle');
+  await page.click('#resultCard .master-toggle');
+  await expect(page.locator('#generalCardBody')).toBeHidden();
+  await expect(page.locator('#generalCard .master-toggle')).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#generalCard .master-summary')).toContainText('Bewerb · ');
+  await expect(page.locator('#weaponCard .master-summary')).toHaveText('Keine Waffe');
+  await expect(page.locator('#weaponCard [data-goto-master="weapons"]')).toBeHidden();
+  await expect(page.locator('#resultCard .master-summary')).toHaveText('Platz 3 / 17');
+
+  // Wechsel Treffer ↔ Setup: bleibt zu
+  await page.click('#tabBtnHits');
+  await page.click('#tabBtnSetup');
+  await expect(page.locator('#generalCardBody')).toBeHidden();
+  await expect(page.locator('#scoringCardBody')).toBeVisible();
+
+  // Wieder aufklappen
+  await page.click('#resultCard .master-toggle');
+  await expect(page.locator('#resultCardBody')).toBeVisible();
+  await expect(page.locator('#resultCard .master-summary')).toBeHidden();
+
+  // Speichern und neue Aktivität: alles wieder offen
+  await saveSession(page);
+  await goHome(page);
+  await page.click('#homeTileEditor');
+  await expect(page.locator('#generalCardBody')).toBeVisible();
+  await expect(page.locator('#weaponCardBody')).toBeVisible();
 });

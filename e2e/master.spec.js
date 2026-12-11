@@ -186,7 +186,6 @@ test('Stammdaten: Wertungsmodus wählt eine Scheibe, Setup zeigt sie (ohne Höch
   await page.selectOption('#selectScoringProfile', await option.getAttribute('value'));
   await expect(page.locator('#sessionTargetName')).toHaveText('Scheibe: Luftpistole 1–12');
   await expect(page.locator('#sessionTargetHint')).toContainText('Höchstwert 12');
-  await expect(page.locator('#profileInfo')).toContainText('Luftpistole 1–12');
   await page.click('#tabBtnHits');
   await expect(page.locator('#uiRoundRow_0')).toBeVisible();
   await expect(page.locator('#keypadGrid')).toContainText('12');

@@ -122,11 +122,8 @@ export function renderAmmoPresetsUI() {
   select.value = selectedId;
 
   const infoEl = byId('ammoInfo');
-  const info = current && selectedId !== '__current__' ? [describeAmmoDetails(current)] : [];
-  if (!total) info.push('Munition unter „Stammdaten“ anlegen – danach hier auswählen.');
-  else if (filtered && !list.length) info.push(`Noch keine Munition im Kaliber ${weaponCaliber} – unter „Stammdaten“ anlegen.`);
-  else if (!filtered && total) info.push(store.state.weaponName ? 'Kaliber der Waffe unbekannt – alle Munition wird angezeigt.' : 'Erst Waffe wählen – dann erscheint nur passende Munition.');
-  infoEl.textContent = info.filter(Boolean).join(' ');
+  // Nur Daten der gewählten Munition – keine Bedienhinweise (Stammdaten-Knopf steht im Kartenkopf)
+  infoEl.textContent = current && selectedId !== '__current__' ? describeAmmoDetails(current) : '';
   infoEl.classList.toggle('hidden', !infoEl.textContent);
 
   const warnEl = byId('ammoCaliberWarning');

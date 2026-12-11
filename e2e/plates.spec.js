@@ -26,7 +26,7 @@ test('Fallscheiben: Wertungsmodus anlegen, Treffer/Fehler erfassen, im Tagebuch 
   await page.locator('#inputRoundsCount').blur();
   await page.fill('#inputShotsPerRound', '3');
   await page.locator('#inputShotsPerRound').blur();
-  await expect(page.locator('#formatSummary')).toHaveText('2 Runden × 3 Fallscheiben = 6 Scheiben');
+  await expect(page.locator('#formatSummary')).toHaveText('2 × 3 = 6 Scheiben');
 
   // Treffer: nur S und M, per Klick und Tastatur (T = Treffer, 0 = Fehler)
   await page.click('#tabBtnHits');

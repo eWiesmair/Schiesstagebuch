@@ -28,6 +28,7 @@ import { closeWeaponForm } from './master/weapons.js';
 import { closeAuthorityForm, isAuthorityFormOpen } from './proof.js';
 import { canvas, renderCanvas } from './preview.js';
 import { confirmDeleteSession, openCaptureFromHome, returnFromEditorToEntry, saveCurrentSession, startNewSession } from './sessions.js';
+import { bindSetupCards, openAllSetupCards } from './setupCards.js';
 import { confirmEmptyTrash, moveSessionsToTrash } from './trash.js';
 import { closeShotPlot, isShotPlotOpen } from './shotPlot.js';
 import { renderStatsView } from './statsView.js';
@@ -56,6 +57,8 @@ export function bindEvents() {
   // Editor-Tabs
   byId('tabBtnHits').addEventListener('click', () => { store.activeTab = 'hits'; renderTabsUI(); });
   byId('tabBtnSetup').addEventListener('click', () => { store.activeTab = 'setup'; renderTabsUI(); });
+  // Setup-Karten auf-/zuklappen (Zustand bleibt beim Wechsel Treffer ↔ Setup)
+  bindSetupCards();
 
   // Vollbild & Export
   canvas.addEventListener('click', openZoomModal);
@@ -243,6 +246,7 @@ export function bindEvents() {
         store.state = createNewEditorState();
         store.isDirty = false;
         saveDraftToLocal();
+        openAllSetupCards();
         renderAllEditorUI();
         showToast('Tagebuch geleert – Einträge im Papierkorb');
       },

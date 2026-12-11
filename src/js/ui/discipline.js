@@ -4,7 +4,7 @@ import { awardResultUnit, COMPETITION_REPORT_MAX, normalizeAwardResult, normaliz
 import { createSensorRun, isEmptySensorRun } from '../core/sensor.js';
 import { countHitsOutside, getTargetPlan, normalizeRounds, normalizeShotCount, reshapeIpscRows, resolveFormat } from '../core/model.js';
 import {
-  describeFormatLong, getRoundsCount, getSessionType, getShotsPerRound, isPlates, isRingMode
+  describeFormat, describeFormatLong, getRoundsCount, getSessionType, getShotsPerRound, isPlates, isRingMode
 } from '../core/scoring.js';
 import { describeTarget, getInnerLabel } from '../core/targets.js';
 import { canDefineFormat, getSessionTypeConfig, normalizeSessionType } from '../core/sessionType.js';
@@ -298,10 +298,6 @@ export function renderDisciplineUI() {
   byId('sensorBlock').classList.toggle('hidden', !withSensor);
   if (withSensor) renderSensorUI();
 
-  // Bewerb ohne Ablauf: Grafik ohne Treffer, der Bericht steht darin wie eine Notiz
-  byId('competitionReportHint').textContent = type === 'competition' && cfg.shooting
-    ? 'Nicht in der Standard-Grafik – eigener Export „Bewerbsbericht“ (PNG im gleichen Design).'
-    : 'Erscheint in der Grafik (gekürzt, wenn sie zu lang ist).';
   setInputValue('inputCompetitionName', st.competitionName || '');
   setInputValue('inputPlacement', st.placement === '' || st.placement === undefined ? '' : st.placement);
   setInputValue('inputParticipants', st.participants === '' || st.participants === undefined ? '' : st.participants);
@@ -313,7 +309,8 @@ export function renderDisciplineUI() {
   updateReportCounter();
 
   const slots = getTargetPlan(st).reduce((acc, row) => acc + row.slots, 0);
-  byId('formatSummary').textContent = `${describeFormatLong(st)} = ${slots} ${isIpsc ? 'Treffer' : (plates ? 'Scheiben' : 'Schuss')}`;
+  // Kurz: "4 × 5 = 20 Schuss" bzw. "8 Papier + 4 Stahl = 20 Treffer"
+  byId('formatSummary').textContent = `${describeFormat(st)} = ${slots} ${isIpsc ? 'Treffer' : (plates ? 'Scheiben' : 'Schuss')}`;
 
   // Ringe/Punkte: Runden | Schuss/Runde (Höchstwert aus der Scheibe) – IPSC: Papierziele | Treffer/Papier | Stahlziele
   // Fallscheiben: Runden | Scheiben/Runde
@@ -325,11 +322,6 @@ export function renderDisciplineUI() {
   setInputValue('inputPaperTargets', st.paperTargets);
   setInputValue('inputHitsPerPaper', st.hitsPerPaper);
   setInputValue('inputSteelTargets', st.steelTargets);
-  byId('formatHint').textContent = isIpsc
-    ? 'Papierziele: A / C / D / M, N/A = Treffer nicht gewertet (z. B. nur 1 Treffer gefordert). Stahlziele (Popper, Platten): S = fällt (5 Pkt.), M = Fehler.'
-    : plates
-      ? 'Je 1–20. Je Fallscheibe ein Feld: S = getroffen (fällt, 1 Treffer), M = Fehler (0).'
-      : 'Je 1–20. 0 = Fehlschuss, X zählt wie der Höchstwert, N/A = Schuss nicht gewertet. Höchstwert und Wertung kommen aus der Scheibe.';
   renderSessionTarget();
 
   // Distanz bei Ringen/Punkten und Fallscheiben – auch ohne Ablauf und bei der Siegerehrung (nicht bei IPSC)
