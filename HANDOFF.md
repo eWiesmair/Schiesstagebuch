@@ -1,30 +1,28 @@
 # HANDOFF
-- **Datum:** 2026-12-11 | **Branch/Tag:** `claude/loving-curie-8xtufn` (PR „Setup aufgeräumt + Karten klappbar“, Basis main nach #144) | **Status:** `stabil`
+- **Datum:** 2026-12-11 | **Branch/Tag:** `claude/modest-fermat-jnzyrv` (PR „Sicherung: kürzere Kartennamen“, Basis main nach #145) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR): Setup aufgeräumt + Karten auf-/zuklappbar** (Konzept-Karte, Nutzer-Entscheid 1A–4A).
-  - Entfallen: `#rangeInfo` (Adresse + „Route ↗“, Stand-Hinweise), „ (in der Grafik)“ in allen `nameLabel`, `#profileInfo`, `#distChipsHint`, `#formatHint` (alle Modi), `#competitionReportHint`, `#weaponInfo`; `#ammoInfo` nur noch Munitionsdaten (keine „unter Stammdaten anlegen“-Hinweise).
-  - Bleiben: `#sessionTargetInfo`, `#ammoCaliberWarning`, `#shotCountHint`, Hit-Factor-Hinweis, `#sensorHint`, `#sensorMoveHint`, Feldbeschriftungen.
-  - `#competitionNameLabel` im Stil Datum/Schießstand (xs, fett, Großbuchstaben).
-  - `#formatSummary` kurz über `describeFormat`: „4 × 5 = 20 Schuss“ / „2 × 3 = 6 Scheiben“ / „8 Papier + 4 Stahl = 20 Treffer“.
-  - Karten `generalCard`, `weaponCard`, `scoringCard`, `resultCard`, `sensorBlock`, `notesCard`: Kopf-Knopf `.master-toggle` (Pfeil, Titel, `.master-summary`), Körper `#<id>Body`; Klasse `is-collapsed` blendet `.setup-open-only` (Stammdaten-Knöpfe, Bericht-Zähler) aus, offen ist die Pille aus (CSS in `src/styles.css`).
-  - Standard offen; `openAllSetupCards()` bei Laden, Vorlage, Neu, Erfassen-leer, Tagebuch leeren; Wechsel Treffer ↔ Setup und Speichern behalten den Zustand.
-  - Kurzinfos `getSetupCardSummaries(st, {ranges, profiles})`: Art · TT.MM. · Stand; Waffe (+ Munition) bzw. „Keine Waffe“; Wertungsmodus · Distanz · Ablauf (· Schuss); Platz/Gesamt/HF; MantisX „n Durchgänge“/„Aus“; Notiz „n Zeichen“/„Leer“.
-- **Aus #144:** Treffer-Tab aufgeräumt (Knopf „◎ Trefferbild“ in der Wertungs-Zeile).
-- **Aus #143:** Distanz bei der Siegerehrung. **Aus #142:** „Durchgang verschieben“ in Karte MantisX.
-- Verifiziert lokal: Lint, 532 Unit-Tests, 156 E2E (desktop + pixel7); Screenshots vorher/nachher (offen/zugeklappt) Pixel 7.
+- **Neu (dieser PR): Einstellungen → Sicherung umbenannt** (Konzept-Karte, Nutzer-Entscheid).
+  - Karten „JSON-Backup“ → **„Backup“**, „Stammdaten sichern“ → **„Stammdaten“**; Hub-Untertitel „Backup, Stammdaten, Importieren“.
+  - Knöpfe „Backup speichern“ / „Stammdaten speichern“, beide `min-w-[12rem] justify-center` (gleich breit; E2E prüft Breite).
+  - Pille „N Datensätze“ an der Stammdaten-Karte entfernt (Element + `setSectionSummary('backupShare', …)` in `ui/backup.js`); Backup-Pille „Zuletzt …“/„Backup fällig“ bleibt.
+  - Doku angepasst: README, `docs/Speicherkonzept.md`, `docs/Firebase-Einrichtung.md`.
+- **Aus #145:** Setup aufgeräumt, Karten `generalCard`, `weaponCard`, `scoringCard`, `resultCard`, `sensorBlock`, `notesCard` auf-/zuklappbar mit Kurzinfo (`ui/setupCards.js`); Standard offen, Zustand nur je Sitzung.
+- **Aus #144:** Treffer-Tab aufgeräumt (Knopf „Trefferbild“ in der Wertungs-Zeile). **Aus #143:** Distanz bei der Siegerehrung.
+- Verifiziert lokal: Lint, 532 Unit-Tests, 156 E2E (desktop + pixel7); Screenshot vorher/nachher (Pixel-7-Breite).
 
 ## Relevante Dateien
-- `src/js/ui/setupCards.js` (neu): `SETUP_CARD_IDS`, `setSetupCardOpen`, `openAllSetupCards`, `bindSetupCards`, `getSetupCardSummaries`, `renderSetupCardSummaries`.
-- `src/views/editor.html`: Setup-Karten mit Klapp-Kopf; Infozeilen entfernt; Notiz-Titel `<span>` + `aria-labelledby` am Textfeld.
-- `src/js/ui/editor.js` (Stand-/Waffen-/Profil-Hinweise raus, Kurzinfos in `renderSetupUI`), `ui/discipline.js` (Hinweise raus, Kurzform Ablauf), `ui/ammo.js`, `ui/events.js` (Bindung), `ui/sessions.js` (Reset), `core/constants.js` (nameLabel).
-- Tests: `tests/setupCards.test.js` (neu), `e2e/sessionTypes.spec.js` (neuer Test Klapp-Karten), `e2e/plates.spec.js`, `e2e/master.spec.js` angepasst.
+- `src/views/backup.html`: Karten `backupJson` / `backupShare` / `backupImport`; Knöpfe `#btnExportJson`, `#btnExportShared`.
+- `src/js/ui/backup.js`: `renderShareSelection` ohne Pille (nur Zähler je Kategorie + Knopf aktiv/inaktiv).
+- `e2e/backup.spec.js`, `e2e/share.spec.js` (Titel, keine Pille, Knopftexte, gleiche Breite), `e2e/backupReminder.spec.js` (Kommentar).
+- Aus #145: `src/js/ui/setupCards.js`, `src/views/editor.html`, `tests/setupCards.test.js`.
 
 ## Entscheidungen & verworfene Ansätze
 - Reset „alle offen“ explizit an den Öffnen-Stellen (statt Erkennung über Objekt-/ID-Wechsel in `renderAllEditorUI` – würde bei Trefferbild/Verschieben ungewollt zurücksetzen). „Fortsetzen“ eines Entwurfs setzt nicht zurück.
 - Ein-/Ausblenden über CSS-Klasse `is-collapsed`, damit `hidden`-Logik (z. B. `#scoringMasterBtn`) unberührt bleibt; `:has()` verworfen (ältere Android-WebViews).
 - Klapp-Zustand nicht gespeichert (nur Sitzung). Kurzinfo statt nur Titel (4B verworfen); Ablauf ganz entfernen / lang lassen verworfen (1B/1C).
-- Keine Datenstruktur-Änderung → Datenkonsistenz-Checkliste nicht betroffen.
+- Keine Datenstruktur-Änderung (#145, dieser PR) → Datenkonsistenz-Checkliste nicht betroffen.
+- Knopf-Texte mit Verb („… speichern“), Kartentitel ohne Verb; Dateiformat JSON nur noch bei „JSON importieren“ und im Untertitel der Import-Karte.
 - Bisherige gelten: Hauptknopf gold mit Symbol, Zweitknopf grau mit Rand; Datenkonsistenz-Test nie abschwächen; IndexedDB nur über `core/db.js`; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
