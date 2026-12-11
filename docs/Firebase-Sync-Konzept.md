@@ -124,6 +124,7 @@ Gelöschte Datensätze bleiben als Grabstein (`deletedAt`, `enc: ''`) dauerhaft 
 | `weapon` | Meta `customWeapons` | Waffen |
 | `ammo` | Meta `customAmmo` | Munition |
 | `range` | Meta `customRanges` | Schießstände |
+| `target` | Meta `targets` | Scheiben |
 | `profile` | Meta `scoringProfiles` | Wertungsmodi |
 | `club` | Meta `clubs` | Vereine |
 | `authority` | Meta `authorityLog` | Behördenkontakte |
