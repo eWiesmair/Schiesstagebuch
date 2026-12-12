@@ -1,6 +1,8 @@
+import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { sanitizeRangeList } from '../src/js/core/ranges.js';
 import { sanitizeClubList } from '../src/js/core/people.js';
+import { sanitizeTargetList } from '../src/js/core/targets.js';
 import {
   applySharedSelection, buildShareObject, CLUB_PRIVATE_FIELDS, defaultShareSelection, describeRecordChanges, describeSharedImport,
   formatShareValue, hasSharedChanges, isShareFile, mergeSharedList, planSharedImport, shareItemKey
@@ -173,5 +175,23 @@ describe('Vorschau: Unterschiede je Datensatz', () => {
     expect(formatShareValue('distances', ['25m', '50m'])).toBe('25m, 50m');
     expect(formatShareValue('rings', 10)).toBe('10');
     expect(describeRecordChanges({ id: 'a', x: 1 }, { id: 'b', x: 2 })).toEqual([{ field: 'x', label: 'x', from: '1', to: '2' }]);
+  });
+});
+
+describe('Stammdaten-Vorlage der App (public/vorlagen/stammdaten.json)', () => {
+  const template = JSON.parse(fs.readFileSync(new URL('../public/vorlagen/stammdaten.json', import.meta.url), 'utf8'));
+
+  it('ist eine gültige Stammdaten-Datei, die der Import unverändert übernimmt', () => {
+    expect(isShareFile(template)).toBe(true);
+    expect(sanitizeTargetList(template.targets)).toEqual(template.targets);
+    const plan = planSharedImport({}, template);
+    expect(plan.map(p => p.id)).toEqual(['targets']);
+    expect(plan[0].items.every(it => it.status === 'new')).toBe(true);
+  });
+
+  it('enthält nur Scheiben (öffentlich abrufbar: keine Stände, Vereine oder persönlichen Daten)', () => {
+    const lists = Object.keys(template).filter(k => Array.isArray(template[k]));
+    expect(lists).toEqual(['targets']);
+    expect(template.targets.length).toBeGreaterThan(0);
   });
 });
