@@ -1,8 +1,9 @@
 # HANDOFF
-- **Datum:** 2026-12-12 | **Branch/Tag:** `claude/elegant-franklin-3z73w1` (PR „Laser: überdeckte Felder zuordnen“, Basis main nach #153) | **Status:** `stabil`
+- **Datum:** 2026-12-12 | **Branch/Tag:** `claude/elegant-franklin-3z73w1` (PR „Laser: Serien-Zuordnung, ohne Laser-Trefferbild“, Basis main nach #154) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR): Fix Zuordnung 1-Punkt-Treffer** (Nutzer-Meldung mit Mantis-Screenshot der Session 06.05.): Formen- und Zahlenfelder überdecken sich im Bild (30 von 54 echten 1-Punkt-Treffern lagen auf beiden) → vorher „Scheibe unklar“. Jetzt zählt das Feld mit der näheren Mitte relativ zur Feldgröße (`laserFieldDistance`); stimmt bei der gemeldeten Session in allen 9 Fällen mit der Laser-Academy-Anzeige. „Unklar“ nur noch, wenn zusätzlich eine unbekannte Scheibe in Frage kommt. Lint, 573 Unit-Tests, Build, E2E 164/164.
+- **Neu (dieser PR):** (1) Zuordnung der 1-Punkt-Treffer verbessert (Nutzer-Meldung 23.02.: Randtreffer 34/35 auf Formen landeten bei Zahlen). `classifyLaserShots` je Durchgang: Abstand zur Feldmitte nach Herausrechnen der Gruppenlage auf der Ringscheibe (ab 3 Ringtreffern) + Aufschlag `LASER_SWITCH_COST` 0,5 je Scheibenwechsel zwischen aufeinanderfolgenden 1-Punkt-Treffern, günstigste Folge (Viterbi). Geprüft gegen Mantis-Screenshots 06.05. und 23.02.: alle 1-Punkt-Treffer richtig für Aufschläge 0,2 bis > 3; ohne Gruppenlage nur 0,5–5. (2) Eigenes Laser-Trefferbild (`#entryLaserPlot`) entfernt (Nutzerwunsch). Lint, 576 Unit-Tests, Build, E2E 164/164.
+- **#154 (gemergt):** überdeckte Felder → nähere Feldmitte statt „unklar“.
 - **#153 (gemergt): Import trägt „Übung / Programm“ ein** (Nutzerwunsch: Laser-/MantisX-Einträge per Suche finden).
   - `planMantisImport`: neu angelegte DryFire-Einträge bekommen `competitionName` = Quelle („Laser Academy“ / „MantisX“); bestehende Einträge behalten ihren Namen (auch wenn leer).
   - Einmaliges Nachtragen je Gerät beim Start (`ui/sessions.js` `fillImportNamesOnce` → `core/mantisImport.js` `fillImportName`): DryFire mit importierten Durchgängen + leerem Namen; `updatedAt` bleibt (neuere Änderung anderswo gewinnt); Merker `importNamesFilled` nur lokal. Danach nie wieder (Nutzerentscheid A: von Hand geleerter Name bleibt leer).
@@ -10,10 +11,10 @@
   - Filter: nur Textsuche (Nutzerentscheid, kein neuer Filter).
   - Verifiziert lokal: Lint, 569 Unit-Tests, Build, volle E2E 164/164; echter Export: Suche „laser“ findet 5 von 5 (vorher 0).
 - **PR 2 (#152, gemergt): Laser-Ansicht im Eintrag** (`#entryLaserSection`, nur mit Laser-Schüssen; keine Datenänderung).
-  - Auswahl „Alle“ / je Durchgang (Chips, ab 2 Laser-Durchgängen). Laser-Trefferbild der Ringscheibe in mm über `renderTargetSvg` (Ringtreffer, Ø, Treffpunkt, Streuung).
+  - Auswahl „Alle“ / je Durchgang (Chips, ab 2 Laser-Durchgängen). (Laser-Trefferbild wieder entfernt; `buildLaserWall().ring` liefert Punkte in mm für die Auswertung.)
   - Scheibenwand: alle Scheiben der Session (Reihenfolge wie im Export) als SVG im Bildmaß 396×512, Treffer farbig; unbekannte Scheibe als Platzhalter mit Hinweis. Legende: Ringtreffer, Formen/Zahlen, Scheibe unklar, daneben, nicht erkannt.
   - Zeit zum vorigen Schuss als Balken (Farbe je Art).
-  - Zuordnung beim Anzeigen (`core/laserWall.js`): gespeichertes `t` gilt, sonst Score ≥2 → einzige Ringscheibe, Score 1 → Formen-/Zahlenscheibe, auf deren vermessenem Feld die Lage liegt; auf beiden → nähere Feldmitte (relativ).
+  - Zuordnung beim Anzeigen (`core/laserWall.js`): gespeichertes `t` gilt, sonst Score ≥2 → einzige Ringscheibe, Score 1 → Formen-/Zahlenscheibe per Serien-Zuordnung (siehe oben).
   - Geprüft mit echtem Export (lokal): Ringgeometrie stimmt bei allen 52 Ringtreffern auf ±0,3 mm mit der Mantis-Wertung (10 ≤ 9,8 mm, 9 bis 19,6 mm …).
 - **PR 1 (#151, gemergt):** Laser Academy als eigene Funktion mit CSV-Import:
   - Einstellungen → Funktionen → Laser Academy, Schalter `laserEnabled` (Standard aus; Sync + Backup).
@@ -44,7 +45,8 @@
 
 ## Offene Punkte & bekannte Bugs
 - „Daneben“ (0 Punkte mit Lage) wird bei mehreren Scheiben nicht gezeichnet (Scheibe unbekannt); Laser Academy zeichnet sie an den Ecken (Marker). Beobachtung echte Daten: viele davon in Serien < 0,3 s an den Eckmarken → vermutlich Fehlerkennungen.
-- Reihenfolge der Scheibenwand weicht von der Laser-Academy-Anzeige ab (dort Zahlen, Ring, Formen) – Nutzerantwort offen.
+- Nutzerentscheid: Spalte `Image` nicht verwenden; Reihenfolge der Scheibenwand bleibt Export-Reihenfolge.
+- Zuordnung nur an 2 Sessions mit Mantis-Ansicht geprüft; weitere Vergleiche bei Bedarf (Mantis-Screenshot je Session).
 - Import-Namen: Backup-Einspielen nach dem ersten Start (Merker gesetzt) trägt nicht nach; MantisX-„live fire“ (Training) hat kein Namensfeld.
 - Ältere App-Versionen: verwerfen `laser`/`laserShots` und `la:`-IDs beim Speichern, melden `laserEnabled` als unbekannt (Löschliste wird von neueren per Vereinigung ergänzt).
 - Keine Auswertung über mehrere Einträge (PR 4). Laser-Ansicht nicht im PNG-Bild/Trainingsnachweis; kein „Als PNG“ für das Laser-Trefferbild.
