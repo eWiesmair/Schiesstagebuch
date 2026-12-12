@@ -68,8 +68,12 @@ verlässt sie die App.
     Training des Tages mit dieser Waffe (sonst neues Training ohne Ablauf, Schusszahl = Summe). Je MantisX-Session ein
     Durchgang: Ø Score aus den Einzelschüssen (der Session-Score der Liste ist bei Ziehübungen 0,0 und bei
     „1-Nachladen-1“ ein anderer Wert), bei Ziehübungen beste und Ø Ziehzeit, sonst Dauer bis zum letzten Schuss,
-    Fehlerbilder (Problem je Schuss, deutsch). Datum in der Zeitzone des Geräts. Schon importierte Sessions (MantisX-ID)
-    bleiben unverändert – auch wenn der Eintrag danach geändert wurde (z. B. Training → DryFire, Datum, Werte), ein
+    Fehlerbilder (Problem je Schuss, deutsch) und jeder Schuss (`mantisShots`, höchstens 1000 je Durchgang: Score, Fehlerbild,
+    Split, Winkel, Ziehzeit; bei „live fire“ Erholzeit, Rückstoß-Winkel/-Breite, Mündungshub). Eintragsansicht: Karte
+    „MantisX · Einzelschüsse“ mit einer aufklappbaren Tabelle je Durchgang (nur Spalten mit Werten; ein Durchgang → offen).
+    Datum in der Zeitzone des Geräts. Schon importierte Sessions (MantisX-ID) bekommen beim erneuten Import nur fehlende
+    Einzelschüsse nachgetragen (Vorschau „Einzelschüsse bei N Durchgängen nachgetragen“; im Editor offen → nicht) und
+    bleiben sonst unverändert – auch wenn der Eintrag danach geändert wurde (z. B. Training → DryFire, Datum, Werte), ein
     Durchgang entfernt (✕, gemerkt im Eintrag als `mantisSkipped`) oder der Eintrag gelöscht wurde (Papierkorb bzw.
     Liste `mantisDeletedIds`, per Cloud-Abgleich auf allen Geräten und im JSON-Backup; Import vereinigt, entfernt nie); ein von Hand eingetragener Durchgang mit gleicher Übung und Schusszahl wird ersetzt; nichts
     wird gelöscht; eine im Editor offene Aktivität wird übersprungen
@@ -320,6 +324,7 @@ src/
       session.js      gespeichertes Format, Kennzahlen, Schema-Version
       backup.js       JSON-Backup, Import-Normalisierung
       mantisImport.js MantisX-CSV-Import: CSV lesen, Durchgänge je Session, Waffe zuordnen, Import planen
+      mantisShots.js  MantisX-Einzelschüsse: Schuss aus der CSV lesen, normalisieren, Tabellen-Spalten
       laser.js        Laser Academy: Scheibenkatalog, Schüsse normalisieren, Lage in mm, Kennzahlen
       laserImport.js  Laser-Academy-CSV: Sessions/Schüsse lesen, Scheibe je Schuss, unbekannte Scheiben
       laserWall.js    Laser Academy: Schuss → Scheibe (Felder, Trefferflächen), Ringscheibe in mm, Scheibenwand

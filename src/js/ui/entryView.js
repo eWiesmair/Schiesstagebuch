@@ -16,6 +16,7 @@ import { openPlotView, openPngModal } from './export.js';
 import { openZoomModal } from './dialogs.js';
 import { renderTargetSvg } from './targetSvg.js';
 import { renderLaserView } from './laserView.js';
+import { bindMantisShotsEvents, renderMantisShotsView } from './mantisShotsView.js';
 import { confirmDeleteSession, duplicateSessionAsTemplate, loadSessionIntoEditor } from './sessions.js';
 
 export const entryCanvas = byId('entryCanvas');
@@ -160,10 +161,12 @@ export function renderEntryView() {
   if (shooting) renderRounds(state);
   renderPlot(state);
   renderLaserView(state);
+  renderMantisShotsView(state);
 }
 
 export function bindEntryEvents() {
   byId('btnEntryBack').addEventListener('click', () => switchView(store.entryBackView || 'logbook'));
+  bindMantisShotsEvents();
   byId('btnEntryEdit').addEventListener('click', () => {
     store.activeTab = 'hits';
     renderTabsUI();

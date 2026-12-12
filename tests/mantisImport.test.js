@@ -89,8 +89,20 @@ describe('MantisX-Sessions → Durchgänge', () => {
     expect(holster).toMatchObject({ date: '2026-11-12', live: false, firearm: 'Muster P1 .9mm' });
     expect(holster.run).toEqual({
       drill: 'Holster-Ziehen-Analyse', shots: 3, score: 84.5, time: 2.77, avgTime: 3.23, timeKind: 'draw',
-      problems: { HEELING: 1, 'PUSHING FORWARD': 2 }, mantisId: '10000500'
+      problems: { HEELING: 1, 'PUSHING FORWARD': 2 }, mantisId: '10000500',
+      mantisShots: [
+        { s: 89.1, sp: 2.77, a: 58.4, dr: 2.77, p: 'HEELING' },
+        { s: 77.4, sp: 3.53, a: 259.5, dr: 3.53, p: 'PUSHING FORWARD' },
+        { s: 87.1, sp: 3.4, a: 260, dr: 3.4, p: 'PUSHING FORWARD' }
+      ]
     });
+  });
+
+  it('Einzelschüsse in Zeitfolge; Split 0 (erster Schuss) entfällt', () => {
+    const run = read().find(i => i.mantisId === '10000400').run;
+    expect(run.mantisShots).toEqual([
+      { s: 80, a: 283.1, p: 'TIGHTENING GRIP' }, { s: 82, sp: 10, a: 254.9, p: 'TIGHTENING GRIP' }, { s: 82.2, sp: 36.5, a: 241.9, p: 'GREAT SHOT' }
+    ]);
   });
 
   it('übrige Übungen: Dauer vom Start bis zum letzten Schuss', () => {
@@ -188,6 +200,51 @@ describe('MantisX-Import planen', () => {
     expect(days.find(d => d.date === '2026-11-12').action).toBe('blocked');
     expect(toWrite.some(s => s.id === 'd1')).toBe(false);
     expect(describeMantisPlan(stats)).toBe('2 neu · 1 im Editor offen (übersprungen)');
+  });
+
+  // Stand vor dem Einzelschuss-Import: importierte Durchgänge ohne mantisShots
+  const withoutShots = (sessions) => sessions.map(x => ({
+    ...x, updatedAt: '2026-11-13T08:00:00.000Z', sensorRuns: x.sensorRuns.map(({ mantisShots, ...r }) => r) // eslint-disable-line no-unused-vars
+  }));
+
+  it('schon importierte Durchgänge ohne Einzelschüsse: nur diese werden nachgetragen', () => {
+    const old = withoutShots(plan().toWrite);
+    const { toWrite, days, stats } = plan(old);
+    expect(stats).toMatchObject({ created: 0, updated: 3, unchanged: 0, runsAdded: 0, runsFilled: 4 });
+    expect(describeMantisPlan(stats)).toBe('3 ergänzt · Einzelschüsse bei 4 Durchgängen nachgetragen');
+    expect(days.map(d => [d.date, d.action, d.filled])).toEqual([
+      ['2026-11-11', 'filled', 1], ['2026-11-11', 'filled', 1], ['2026-11-12', 'filled', 2]
+    ]);
+    const before = old.find(x => x.date === '2026-11-12');
+    const after = toWrite.find(x => x.id === before.id);
+    expect(after.updatedAt).toBe(NOW);
+    expect(after.sensorRuns.map(({ mantisShots, ...r }) => r)).toEqual(before.sensorRuns); // eslint-disable-line no-unused-vars
+    expect(after.sensorRuns.map(r => r.mantisShots.length)).toEqual([3, 3]);
+    expect(plan(toWrite).toWrite).toEqual([]); // danach nichts mehr zu tun
+  });
+
+  it('Einzelschüsse nachtragen: von Hand geänderte Werte bleiben, Eintrag im Editor offen → nicht nachgetragen', () => {
+    const old = withoutShots(plan().toWrite);
+    const dry = old.find(x => x.date === '2026-11-12');
+    dry.sensorRuns[0] = { ...dry.sensorRuns[0], drill: 'Umbenannt', score: 50 };
+    const filled = plan(old).toWrite.find(x => x.id === dry.id);
+    expect(filled.sensorRuns[0]).toMatchObject({ drill: 'Umbenannt', score: 50, mantisId: '10000400' });
+    expect(filled.sensorRuns[0].mantisShots).toHaveLength(3);
+    const blocked = plan(old, { editorId: dry.id });
+    expect(blocked.toWrite.some(x => x.id === dry.id)).toBe(false);
+    expect(blocked.days.find(d => d.date === '2026-11-12')).toMatchObject({ action: 'unchanged', filled: 0, fillBlocked: 2 });
+  });
+
+  it('Einzelschüsse nachtragen und neue Session am selben Tag: ein gemeinsamer Eintrag', () => {
+    const old = withoutShots(plan().toWrite);
+    const dry = old.find(x => x.date === '2026-11-12');
+    dry.sensorRuns = dry.sensorRuns.filter(r => r.mantisId === '10000400');
+    const { toWrite, days } = plan(old);
+    const day = days.find(d => d.date === '2026-11-12');
+    expect(day).toMatchObject({ action: 'update', added: 1, filled: 1 });
+    const saved = toWrite.filter(x => x.date === '2026-11-12');
+    expect(saved).toHaveLength(1);
+    expect(saved[0].sensorRuns.map(r => [r.mantisId, r.mantisShots.length])).toEqual([['10000400', 3], ['10000500', 3]]);
   });
 
   it('höchstens 30 Durchgänge je Aktivität', () => {

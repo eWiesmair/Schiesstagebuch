@@ -4,6 +4,7 @@
 import { MAX_SENSOR_RUNS } from './constants.js';
 import { mergeMantisDeletedIds } from './journal.js';
 import { applyWeaponToState } from './masterdata.js';
+import { readMantisShot } from './mantisShots.js';
 import { cloneSessionToEditor, createId } from './model.js';
 import { createSensorRun, getMantisIds, isEmptySensorRun, isLaserRun, normalizeMantisIdList } from './sensor.js';
 import { getSessionType } from './sessionType.js';
@@ -112,6 +113,7 @@ const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
  * - Übungen mit Ziehzeit („Holster-Total Time“): time = beste, avgTime = Ø Ziehzeit
  * - sonst time = Dauer vom Start der Session bis zum letzten Schuss
  * - problems: Fehlerbilder der Schüsse { CODE: Anzahl }
+ * - mantisShots: jeder Schuss (Score, Fehlerbild, Split, Winkel, Ziehzeit, Rückstoß-Werte; core/mantisShots.js)
  * Ergebnis: [{ mantisId, start, date, live, firearm, run }] nach Startzeit; Zeilen ohne ID/Datum entfallen.
  */
 export function readMantisSessions(sessionRows, shotRows = [], { timeZone } = {}) {
@@ -162,7 +164,8 @@ function buildRun(mantisId, row, shots, start) {
     score: scores.length ? round(mean(scores), 1) : (sessionScore > 0 ? sessionScore : ''),
     ...time,
     problems,
-    mantisId
+    mantisId,
+    mantisShots: shots.map(readMantisShot)
   });
 }
 
@@ -258,8 +261,11 @@ function findExisting(list, group, weaponId, source) {
  * - Aktivität im Editor offen (editorId) → übersprungen
  * - source 'laser' (Laser Academy): nur Einträge mit Laser-Durchgängen werden ergänzt, sonst ein neuer Eintrag;
  *   'mantisx' (Standard): nie ein Eintrag mit Laser-Durchgängen
+ * - schon importierte Durchgänge ohne Einzelschüsse bekommen nur diese nachgetragen (day.filled; im Editor offen →
+ *   day.fillBlocked, nichts geändert); action 'filled', wenn sonst nichts geändert wird
  * weaponFor(firearm) liefert die Waffe aus den Stammdaten oder null; trash/deletedIds: siehe collectKnownMantisIds.
- * Ergebnis { toWrite, days: [{ date, sessionType, firearm, weaponName, action, added, replaced, unchanged, removed, skipped }], stats }
+ * Ergebnis { toWrite, days: [{ date, sessionType, firearm, weaponName, action, added, replaced, unchanged, removed, skipped,
+ *   filled, fillBlocked }], stats }
  */
 export function planMantisImport(items, existingSessions, {
   source = 'mantisx', weaponFor = () => null, editorId = '', trash = [], deletedIds = [], nowIso = new Date().toISOString()
@@ -269,7 +275,47 @@ export function planMantisImport(items, existingSessions, {
   const touched = new Map();
   const created = new Set();
   const days = [];
-  const stats = { created: 0, updated: 0, unchanged: 0, blocked: 0, runsAdded: 0, runsReplaced: 0, runsSkipped: 0 };
+  const stats = { created: 0, updated: 0, unchanged: 0, blocked: 0, runsAdded: 0, runsReplaced: 0, runsSkipped: 0, runsFilled: 0 };
+  const save = (state, existing) => {
+    const meta = existing
+      ? { id: existing.id, createdAt: existing.createdAt || nowIso, updatedAt: nowIso }
+      : { id: createId(), createdAt: nowIso, updatedAt: nowIso };
+    const stored = toStoredSession(cloneSessionToEditor({ ...state, ...meta }), meta);
+    working.set(stored.id, stored);
+    touched.set(stored.id, stored);
+    return stored;
+  };
+
+  // Schon importierte Durchgänge ohne Einzelschüsse (vor dem Einzelschuss-Import angelegt): nur mantisShots nachtragen,
+  // sonst bleibt der Durchgang unverändert. Ergebnis { filled, fillBlocked } (Anzahl Durchgänge).
+  const fillShots = (knownItems) => {
+    const byHolder = new Map();
+    knownItems.forEach(item => {
+      const holder = known.get(item.mantisId);
+      if (!holder || !item.run.mantisShots) return;
+      if (!byHolder.has(holder.id)) byHolder.set(holder.id, []);
+      byHolder.get(holder.id).push(item);
+    });
+    let filled = 0;
+    let fillBlocked = 0;
+    byHolder.forEach((list, holderId) => {
+      const current = working.get(holderId);
+      if (!current) return;
+      const state = cloneSessionToEditor(current);
+      let n = 0;
+      list.forEach(item => {
+        const run = state.sensorRuns.find(r => r.mantisId === item.mantisId);
+        if (!run || run.mantisShots) return;
+        run.mantisShots = item.run.mantisShots;
+        n += 1;
+      });
+      if (!n) return;
+      if (editorId && holderId === editorId) { fillBlocked += n; return; }
+      save(state, current);
+      filled += n;
+    });
+    return { filled, fillBlocked };
+  };
 
   groupMantisSessions(items).forEach(group => {
     const weapon = weaponFor(group.firearm) || null;
@@ -281,17 +327,21 @@ export function planMantisImport(items, existingSessions, {
       removed: group.items.filter(i => known.has(i.mantisId) && !known.get(i.mantisId)).length
     };
     days.push(day);
+    const fill = fillShots(group.items.filter(i => known.has(i.mantisId)));
+    day.filled = fill.filled;
+    day.fillBlocked = fill.fillBlocked;
+    stats.runsFilled += fill.filled;
     if (!fresh.length) {
       // Alles schon importiert: Anzeige mit der Aktivität, in der die Durchgänge jetzt stehen
       const holder = group.items.map(i => known.get(i.mantisId)).find(Boolean);
       Object.assign(day, {
-        action: 'unchanged',
+        action: day.filled ? 'filled' : 'unchanged',
         sessionType: holder ? getSessionType(holder) : group.sessionType,
         date: holder && holder.date ? holder.date : group.date,
         weaponName: holder ? (holder.weaponName || '') : '',
         deleted: !holder // Eintrag gelöscht (bzw. alle Durchgänge entfernt)
       });
-      stats.unchanged += 1;
+      if (!day.filled) stats.unchanged += 1;
       return;
     }
     const existing = findExisting([...working.values()], group, weapon ? weapon.id : '', source);
@@ -317,8 +367,8 @@ export function planMantisImport(items, existingSessions, {
     stats.runsReplaced += day.replaced;
     stats.runsSkipped += day.skipped;
     if (!day.added && !day.replaced) { // nur über dem Höchstwert
-      day.action = 'unchanged';
-      stats.unchanged += 1;
+      day.action = day.filled ? 'filled' : 'unchanged';
+      if (!day.filled) stats.unchanged += 1;
       return;
     }
 
@@ -333,12 +383,7 @@ export function planMantisImport(items, existingSessions, {
         state.shotCount = runs.reduce((acc, r) => acc + (r.shots === '' ? 0 : r.shots), 0);
       }
     }
-    const meta = existing
-      ? { id: existing.id, createdAt: existing.createdAt || nowIso, updatedAt: nowIso }
-      : { id: createId(), createdAt: nowIso, updatedAt: nowIso };
-    const stored = toStoredSession(cloneSessionToEditor({ ...state, ...meta }), meta);
-    working.set(stored.id, stored);
-    touched.set(stored.id, stored);
+    const stored = save(state, existing);
     if (!existing) created.add(stored.id);
   });
 
@@ -354,6 +399,7 @@ export function describeMantisPlan(stats) {
   if (stats.updated) parts.push(`${stats.updated} ergänzt`);
   if (stats.unchanged) parts.push(`${stats.unchanged} unverändert`);
   if (stats.blocked) parts.push(`${stats.blocked} im Editor offen (übersprungen)`);
+  if (stats.runsFilled) parts.push(`Einzelschüsse bei ${stats.runsFilled} ${stats.runsFilled === 1 ? 'Durchgang' : 'Durchgängen'} nachgetragen`);
   return parts.join(' · ') || 'keine Sessions';
 }
 

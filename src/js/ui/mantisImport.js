@@ -153,7 +153,7 @@ function createCsvImport({ source, prefix, name, feature, enabled }) {
       // IDs aus gelöschten Einträgen (auch nach dem Leeren des Papierkorbs nicht erneut importieren)
       source, weaponFor, editorId: store.state.id || '', trash: store.trash, deletedIds: store.mantisDeletedIds
     });
-    hint.textContent = (pending.shots ? '' : 'Ohne …-shots.csv: Score aus der Session-Liste, ohne Ziehzeiten und Fehlerbilder. ')
+    hint.textContent = (pending.shots ? '' : 'Ohne …-shots.csv: Score aus der Session-Liste, ohne Ziehzeiten, Fehlerbilder und Einzelschüsse. ')
       + `Vorschau: ${describeMantisPlan(lastPlan.stats)}.`;
     days.replaceChildren(...lastPlan.days.slice().reverse().map(day => {
       const { head, detail, muted } = describeDay(day);
@@ -212,6 +212,7 @@ function describeDay(day) {
   const runs = (n) => `${n} ${n === 1 ? 'Durchgang' : 'Durchgänge'}`;
   const detail = [];
   if (day.action === 'blocked') detail.push('im Editor offen – erst speichern oder schließen');
+  else if (day.action === 'filled') detail.push('schon importiert');
   else if (day.action === 'unchanged') {
     if (day.deleted) detail.push('schon importiert, gelöscht');
     else detail.push(day.removed ? `schon importiert (${day.removed} entfernt)` : 'schon importiert');
@@ -222,6 +223,9 @@ function describeDay(day) {
     if (day.unchanged) detail.push(`${day.unchanged} schon importiert`);
   }
   if (day.skipped) detail.push(`${day.skipped} über dem Höchstwert von 30 entfallen`);
+  const atRuns = (n) => `${n} ${n === 1 ? 'Durchgang' : 'Durchgängen'}`;
+  if (day.filled) detail.push(`Einzelschüsse bei ${atRuns(day.filled)} nachgetragen`);
+  if (day.fillBlocked) detail.push(`Einzelschüsse bei ${atRuns(day.fillBlocked)} nicht nachgetragen (im Editor offen)`);
   return { head, detail: detail.join(', '), muted: day.action === 'unchanged' };
 }
 
