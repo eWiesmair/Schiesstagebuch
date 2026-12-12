@@ -6,6 +6,7 @@ import {
 } from './constants.js';
 import { getSessionType, getSessionTypeConfig } from './sessionType.js';
 import { collectLaserShots, normalizeLaserInfo, normalizeLaserShots, summarizeLaserShots } from './laser.js';
+import { normalizeMantisShots } from './mantisShots.js';
 
 const DEFAULT_TIME_KIND = 'duration';
 
@@ -84,7 +85,8 @@ export function normalizeSensorProblems(raw) {
 
 /**
  * Durchgang: Übung, Schuss, Ø Score, Zeit und Art der Zeit. Aus dem MantisX-CSV-Import zusätzlich
- * (nur wenn vorhanden): mantisId, avgTime (Ø Ziehzeit; time = beste) und problems (Fehlerbilder).
+ * (nur wenn vorhanden): mantisId, avgTime (Ø Ziehzeit; time = beste), problems (Fehlerbilder) und mantisShots
+ * (Einzelschüsse, siehe core/mantisShots.js).
  * Aus dem Laser-Academy-Import (mantisId „la:…“): laser { targets, dist } und laserShots (siehe core/laser.js).
  */
 export function createSensorRun(src = {}) {
@@ -101,6 +103,8 @@ export function createSensorRun(src = {}) {
   if (avgTime !== '') run.avgTime = avgTime;
   const problems = normalizeSensorProblems(src.problems);
   if (problems) run.problems = problems;
+  const mantisShots = normalizeMantisShots(src.mantisShots);
+  if (mantisShots) run.mantisShots = mantisShots;
   const laser = normalizeLaserInfo(src.laser);
   if (laser) run.laser = laser;
   const laserShots = normalizeLaserShots(src.laserShots);

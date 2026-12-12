@@ -123,7 +123,7 @@ Gelöschte Datensätze bleiben als Grabstein (`deletedAt`, `enc: ''`) dauerhaft 
 
 | `kind` | lokale Quelle (IndexedDB) | Anzeige |
 |---|---|---|
-| `session` | Store `sessions` (Laser-Academy-Durchgänge mit `laser`/`laserShots`; ältere App-Versionen verwerfen diese Felder, wenn sie den Eintrag neu speichern) | Einträge |
+| `session` | Store `sessions` (Laser-Academy-Durchgänge mit `laser`/`laserShots`, MantisX-Durchgänge mit `mantisShots`; ältere App-Versionen verwerfen diese Felder, wenn sie den Eintrag neu speichern) | Einträge |
 | `weapon` | Meta `customWeapons` | Waffen |
 | `ammo` | Meta `customAmmo` | Munition |
 | `range` | Meta `customRanges` | Schießstände |

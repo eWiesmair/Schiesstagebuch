@@ -63,6 +63,23 @@ test('MantisX-CSV-Import: Vorschau mit Waffe, Import, erneuter Import ohne Ände
   await expect(details).toContainText('Ø Ziehzeit');
   await expect(details).toContainText('Fehlerbilder');
 
+  // Einzelschüsse: je Durchgang eine aufklappbare Tabelle (bei zwei Durchgängen zugeklappt)
+  await visible(page, 'entryMantisSection');
+  await expect(page.locator('#entryMantisSummary')).toHaveText('4 Schuss · 2 Durchgänge');
+  const runs = page.locator('#entryMantisRuns [data-mantis-run]');
+  await expect(runs).toHaveCount(2);
+  await expect(runs.nth(0).locator('[data-mantis-toggle]')).toContainText('Nur Schießhand');
+  await expect(runs.nth(0).locator('[data-mantis-toggle]')).toContainText('2 Schuss · Ø 81,5 · 1× Guter Schuss');
+  await expect(runs.nth(0).locator('[data-mantis-body]')).toBeHidden();
+  await runs.nth(1).locator('[data-mantis-toggle]').click();
+  const holster = runs.nth(1).locator('[data-mantis-body]');
+  await expect(holster).toBeVisible();
+  await expect(holster.locator('th')).toHaveText(['#', 'Score', 'Fehlerbild', 'Split', 'Ziehzeit', 'Winkel']);
+  await expect(holster.locator('[data-mantis-shot]')).toHaveCount(2);
+  await expect(holster.locator('[data-mantis-shot]').nth(0)).toHaveText(/1\s*89,1\s*Handballen drückt\s*2,77 s\s*2,77 s\s*58,4°/);
+  await runs.nth(1).locator('[data-mantis-toggle]').click();
+  await expect(holster).toBeHidden();
+
   // Editor zeigt die Zusatzwerte je Durchgang
   await page.click('#btnEntryEdit');
   await visible(page, 'viewEditor');
@@ -265,4 +282,38 @@ test('Durchgang verschieben: im Editor gesperrt bei ungespeicherten Änderungen 
   await page.locator('#sensorRuns [data-field="drill"]').first().fill('Neu');
   await expect(page.locator('#btnSensorMoveRun')).toBeDisabled();
   await expect(page.locator('#sensorMoveHint')).toHaveText('Erst speichern, dann verschieben.');
+});
+
+test('MantisX-CSV-Import: Einzelschüsse bei schon importierten Durchgängen nachtragen', async ({ page }) => {
+  await openFeatures(page);
+  await page.locator('#toggleMantis').check({ force: true });
+  // zuerst nur die Session-Liste (Stand wie vor dem Einzelschuss-Import: keine Einzelschüsse)
+  await page.setInputFiles('#inputMantisCsv', [csv('demo-sessions.csv', SESSIONS)]);
+  await expect(page.locator('#mantisImportHint')).toContainText('ohne Ziehzeiten, Fehlerbilder und Einzelschüsse');
+  await page.click('#btnMantisImport');
+  await expect(page.locator('#toast')).toContainText('MantisX importiert: 2 neu');
+
+  // mit Schuss-Datei: nur die Einzelschüsse kommen dazu
+  await page.setInputFiles('#inputMantisCsv', mantisFiles());
+  await expect(page.locator('#mantisImportHint')).toContainText('2 ergänzt · Einzelschüsse bei 3 Durchgängen nachgetragen');
+  const days = page.locator('#mantisImportDays li');
+  await expect(days.nth(0)).toContainText('12.11.2026 · DryFire – schon importiert, Einzelschüsse bei 2 Durchgängen nachgetragen');
+  await page.click('#btnMantisImport');
+  await expect(page.locator('#toast')).toContainText('Einzelschüsse bei 3 Durchgängen nachgetragen');
+
+  // danach nichts mehr zu tun
+  await page.setInputFiles('#inputMantisCsv', mantisFiles());
+  await expect(page.locator('#mantisImportHint')).toContainText('2 unverändert');
+  await page.click('#btnMantisImportCancel');
+  await goHome(page);
+
+  // Training (ein Durchgang): Tabelle gleich offen
+  await page.click('#homeTileLogbook');
+  await page.locator('#logbookList > button', { hasText: 'Training' }).click();
+  await visible(page, 'viewEntry');
+  await expect(page.locator('#entryMantisSummary')).toHaveText('2 Schuss · 1 Durchgang');
+  const body = page.locator('#entryMantisRuns [data-mantis-body]');
+  await expect(body).toBeVisible();
+  await expect(body.locator('[data-mantis-shot]')).toHaveCount(2);
+  await expect(body.locator('[data-mantis-shot]').nth(1)).toContainText('Guter Schuss');
 });

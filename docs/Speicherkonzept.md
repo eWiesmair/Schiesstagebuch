@@ -121,7 +121,7 @@ z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 | `app`, `schemaVersion`, `sessionSchemaVersion` | Kennung `SchiessTagebuch`, Format-Versionen | Prüfung/Normalisierung |
 | `appVersion`, `appBuildDate` | erstellende App-Version (fehlt bei älteren Backups) | nur Info |
 | `exportedAt` | Zeitpunkt des Exports | nur Info |
-| `sessions` | Einträge (Store `sessions`) | neuere `updatedAt` gewinnt |
+| `sessions` | Einträge (Store `sessions`, inkl. Einzelschüsse `laserShots`/`mantisShots` der Durchgänge) | neuere `updatedAt` gewinnt |
 | `customWeapons`, `customAmmo`, `customRanges`, `targets`, `scoringProfiles`, `clubs` | Stammdaten (Meta gleichen Namens) | zusammenführen |
 | `shooterProfile` | Schützendaten (Meta `shooterProfile`) | nur wenn hier noch leer |
 | `authorityLog` | Behördenkontakte | zusammenführen |
