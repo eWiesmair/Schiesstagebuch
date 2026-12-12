@@ -28,6 +28,7 @@ export const store = {
   isDirty: false,           // Ungespeicherte Änderungen im Editor?
   storagePersisted: null,   // true = Browser löscht die Daten nicht von selbst
   mantisEnabled: false,     // Einstellungen → Funktionen: MantisX-Daten bei Training/DryFire erfassbar
+  laserEnabled: false,      // Einstellungen → Funktionen: Laser Academy (CSV-Import der Laser-Sessions)
   mantisDeletedIds: [],     // MantisX-IDs gelöschter Einträge (Meta mantisDeletedIds; Cloud-Abgleich + JSON-Backup)
   buildInfo: { version: '', commit: '', date: '', pr: '' }, // Version und Stand dieser App (aus <meta name="app-build">)
   update: { status: 'idle', remote: null, checkedAt: 0 },   // Update-Prüfung: idle | checking | current | update | ahead | error

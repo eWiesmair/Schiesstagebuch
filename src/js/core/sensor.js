@@ -5,6 +5,7 @@ import {
   SENSOR_GOOD_PROBLEM, SENSOR_PROBLEM_LABELS
 } from './constants.js';
 import { getSessionType, getSessionTypeConfig } from './sessionType.js';
+import { collectLaserShots, normalizeLaserInfo, normalizeLaserShots, summarizeLaserShots } from './laser.js';
 
 const DEFAULT_TIME_KIND = 'duration';
 
@@ -36,11 +37,16 @@ export function normalizeSensorTimeKind(value) {
   return Object.prototype.hasOwnProperty.call(SENSOR_TIME_KINDS, value) ? value : DEFAULT_TIME_KIND;
 }
 
-// ID der MantisX-Session (aus dem CSV-Import; erkennt bereits importierte Durchgänge)
+// ID der Session aus dem CSV-Import (erkennt bereits importierte Durchgänge):
+// MantisX nur Ziffern, Mantis Laser Academy mit Präfix „la:“ (eigene Nummernfolge)
+export const LASER_ID_PREFIX = 'la:';
 export function normalizeMantisId(value) {
   const str = String(value === null || value === undefined ? '' : value).trim();
-  return /^\d{1,20}$/.test(str) ? str : '';
+  return /^(?:la:)?\d{1,20}$/.test(str) ? str : '';
 }
+
+// Durchgang aus dem Laser-Academy-Import
+export const isLaserRun = (run) => Boolean(run && String(run.mantisId || '').startsWith(LASER_ID_PREFIX));
 
 // Liste von MantisX-IDs (gültig, je ID einmal, höchstens MAX_MANTIS_SKIPPED, die neuesten bleiben)
 export function normalizeMantisIdList(list) {
@@ -79,6 +85,7 @@ export function normalizeSensorProblems(raw) {
 /**
  * Durchgang: Übung, Schuss, Ø Score, Zeit und Art der Zeit. Aus dem MantisX-CSV-Import zusätzlich
  * (nur wenn vorhanden): mantisId, avgTime (Ø Ziehzeit; time = beste) und problems (Fehlerbilder).
+ * Aus dem Laser-Academy-Import (mantisId „la:…“): laser { targets, dist } und laserShots (siehe core/laser.js).
  */
 export function createSensorRun(src = {}) {
   const run = {
@@ -94,6 +101,10 @@ export function createSensorRun(src = {}) {
   if (avgTime !== '') run.avgTime = avgTime;
   const problems = normalizeSensorProblems(src.problems);
   if (problems) run.problems = problems;
+  const laser = normalizeLaserInfo(src.laser);
+  if (laser) run.laser = laser;
+  const laserShots = normalizeLaserShots(src.laserShots);
+  if (laserShots) run.laserShots = laserShots;
   return run;
 }
 
@@ -107,6 +118,15 @@ export function normalizeSensorRuns(arr) {
 // Durchgang ohne jede Angabe (neu angelegt, nichts eingetragen)
 export function isEmptySensorRun(run) {
   return !String(run.drill || '').trim() && run.shots === '' && run.score === '' && run.time === '';
+}
+
+// Anzeigename der Wertung: „Laser Academy“, wenn alle eingetragenen Durchgänge aus dem Laser-Academy-Import stammen,
+// sonst der Name des Sensors („MantisX“); ohne Sensor ''
+export function getSensorName(state) {
+  const sensor = normalizeSensor(state && state.sensor);
+  if (!sensor) return '';
+  const runs = normalizeSensorRuns(state.sensorRuns).filter(r => !isEmptySensorRun(r));
+  return runs.length && runs.every(isLaserRun) ? 'Laser Academy' : SENSORS[sensor];
 }
 
 // Art mit Sensor-Daten (DryFire, Training) und Sensor gewählt
@@ -149,7 +169,9 @@ export function summarizeSensor(state) {
     avgDraw: averageDraw(runs),
     bestSplit: splits.length ? Math.min(...splits) : null,
     duration: durations.length ? Math.round(durations.reduce((a, b) => a + b, 0) * 100) / 100 : null,
-    problems: sumProblems(runs)
+    problems: sumProblems(runs),
+    // Laser Academy: Punkte, Ringtreffer und Ø Ring der Laser-Schüsse (ohne Laser-Durchgänge null)
+    laser: runs.some(r => r.laserShots) ? summarizeLaserShots(collectLaserShots(runs)) : null
   };
 }
 
@@ -223,8 +245,10 @@ export function getSensorTimeKpi(summary) {
 
 // Große Werte (Editor: die ersten drei, Grafik: alle vier)
 export function getSensorKpis(summary) {
+  // Nur Laser-Durchgänge (ohne Score 0–100): Ø Ring der Laser-Schüsse an erster Stelle
+  const laserFirst = summary.avgScore === null && summary.laser && summary.laser.ringAvg !== null;
   return [
-    { value: formatSensorScore(summary.avgScore), label: 'Ø Score' },
+    laserFirst ? { value: formatSensorScore(summary.laser.ringAvg), label: 'Ø Ring' } : { value: formatSensorScore(summary.avgScore), label: 'Ø Score' },
     { value: summary.shots ? String(summary.shots) : '–', label: 'Schuss' },
     getSensorTimeKpi(summary),
     { value: String(summary.runs.length), label: summary.runs.length === 1 ? 'Durchgang' : 'Durchgänge' }
@@ -232,11 +256,15 @@ export function getSensorKpis(summary) {
 }
 
 // Ein Durchgang als Text: "Open Training: 11 Schuss · Score 85,3 · 56,3 s Dauer";
-// aus dem Import mit Ø Ziehzeit und häufigstem Fehler: "… · 2,77 s Ziehzeit · Ø 3,63 s · Nach vorn drücken (5×)"
+// aus dem Import mit Ø Ziehzeit und häufigstem Fehler: "… · 2,77 s Ziehzeit · Ø 3,63 s · Nach vorn drücken (5×)";
+// Laser Academy: "Bullseye 5-Shot: 5 Schuss · 44 Punkte · Ring Ø 8,8 · 62 s Dauer"
 export function describeSensorRun(run) {
+  const laser = run.laserShots ? summarizeLaserShots(run.laserShots) : null;
   const parts = [
     run.shots !== '' ? `${run.shots} Schuss` : '',
     run.score !== '' ? `Score ${formatSensorScore(run.score)}` : '',
+    laser ? `${laser.points} Punkte` : '',
+    laser && laser.ringAvg !== null ? `Ring Ø ${formatSensorScore(laser.ringAvg)}` : '',
     formatSensorRunTime(run),
     run.avgTime !== undefined && run.avgTime !== '' ? `Ø ${formatSensorSeconds(run.avgTime)}` : '',
     describeTopSensorProblem(run.problems)

@@ -58,7 +58,7 @@ verlässt sie die App.
     (z. B. „Bewerb · 01.06. · SV Musterstadt“, „Ringwertung · 25m · 4 × 5“, „Platz 3 / 20“), offen den
     „Stammdaten“-Knopf. Beim Öffnen oder Neuanlegen einer Aktivität sind alle Karten offen; beim Wechsel Treffer ↔ Setup
     bleiben zugeklappte Karten zu. Ablauf-Kurzform im Kopf von „Ablauf festlegen“: „4 × 5 = 20 Schuss“
-  - **Einstellungen → Funktionen**: jede Funktion (MantisX, KI-Scheibenfoto) als eigener Klapp-Punkt, beim Öffnen
+  - **Einstellungen → Funktionen**: jede Funktion (MantisX, Laser Academy, KI-Scheibenfoto) als eigener Klapp-Punkt, beim Öffnen
     immer zugeklappt; der Kopf zeigt den Status („Aktiviert“/„Aus“ bzw. „Verfügbar“), je Funktion ein ⓘ
   - **MantisX** (Training und DryFire, Häkchen „MantisX-Daten“) erst nach Freischalten unter **Einstellungen →
     Funktionen → MantisX** (Standard: aus; mit Cloud-Abgleich auf allen Geräten gleich); Einträge mit MantisX-Daten zeigen die Karte immer
@@ -73,6 +73,19 @@ verlässt sie die App.
     Durchgang entfernt (✕, gemerkt im Eintrag als `mantisSkipped`) oder der Eintrag gelöscht wurde (Papierkorb bzw.
     Liste `mantisDeletedIds`, per Cloud-Abgleich auf allen Geräten und im JSON-Backup; Import vereinigt, entfernt nie); ein von Hand eingetragener Durchgang mit gleicher Übung und Schusszahl wird ersetzt; nichts
     wird gelöscht; eine im Editor offene Aktivität wird übersprungen
+  - **Laser Academy** (eigene Funktion unter **Einstellungen → Funktionen → Laser Academy**, Standard: aus; Freigabe
+    `laserEnabled` mit Cloud-Abgleich und Backup): beide CSV-Dateien des Exports der Mantis Laser Academy
+    (`…-sessions.csv`, `…-shots.csv`) wählen → Waffe zuordnen → Vorschau je Tag → Importieren. Eigene
+    DryFire-Einträge, getrennt von MantisX-Einträgen am selben Tag (je Tag und Waffe ein Eintrag, je Session ein
+    Durchgang mit ID `la:<Session-ID>`, Dauer Start → Ende). Am Durchgang gespeichert: Scheiben (`laser.targets`,
+    IDs wie `4-7`), Entfernung in m und jeder Schuss (`laserShots`: Zeit, Score, Lage x/y als Anteil des Scheibenbilds).
+    Kennzahlen: Punkte, Ringtreffer mit Ø Ring (Score 2–10 = Ring der Ringscheibe `4-7`), Treffer auf Formen-/
+    Zahlenscheibe (Score 1), daneben, nicht erkannt (ohne Lage). Liste, Eckdaten und Bild zeigen „Laser Academy“ und
+    „Ø Ring“. **Unbekannte Scheiben** werden vor dem Import gemeldet (Sessions/Schüsse); sie werden mit allen Schüssen
+    importiert, aber nicht ausgewertet. Tutorials werden standardmäßig übersprungen (Häkchen). Erneuter Import, gelöschte
+    Einträge und entfernte Durchgänge wie bei MantisX (`mantisDeletedIds` enthält auch `la:`-IDs). Ringscheibe als
+    Vorlage „Laser Ringscheibe 1–10 + X“ (ISSF-Präzisionsscheibe verkleinert: 10er Ø 19,6 mm, Ringbreite 9,8 mm).
+    Ältere App-Versionen verwerfen beim Speichern eines solchen Eintrags die Laser-Felder.
   - **Durchgang verschieben** (Bearbeiten → Karte MantisX → „Durchgang verschieben …“ unter den Durchgängen):
     Durchgang und Ziel wählen (andere Training-/DryFire-Aktivität, nach Datumsnähe; voll bei 30 Durchgängen oder
     gleicher MantisX-ID). Beide Einträge werden zusammen gespeichert (Journal → Cloud-Abgleich); die MantisX-ID wandert
@@ -179,7 +192,7 @@ verlässt sie die App.
 - **Cloud-Abgleich** – Einstellungen → „Cloud & Datenbank“ (Bereich „Cloud-Abgleich“): **eigenes, kostenloses Firebase-Projekt**
   verbinden, anmelden, Sicherheitsregeln prüfen, Sync-Passwort festlegen (Ende-zu-Ende-verschlüsselt; nur
   Webseite/installierte App). **„Jetzt abgleichen“** lädt Änderungen hoch und holt neuere Stände (neuester gewinnt,
-  anderswo Gelöschtes → Papierkorb). Auch Einstellungen werden abgeglichen (MantisX-Freigabe,
+  anderswo Gelöschtes → Papierkorb). Auch Einstellungen werden abgeglichen (MantisX- und Laser-Academy-Freigabe,
   Nachweis-Optionen); gerätebezogen bleiben automatischer Abgleich, Cloud-Zugang, letztes Backup und Backup-Erinnerung.
   **Automatisch** (abschaltbar): beim Öffnen der App, wenn wieder eine Verbindung
   besteht und beim Zurückkehren in die App (höchstens alle 2 min); nach dem Speichern werden die Änderungen nach ~2 s
@@ -215,7 +228,7 @@ vergleicht mit der veröffentlichten `version.json`; auf der GitHub-Seite geschi
 (höchstens alle 30 Minuten) und ein Hinweis bietet „Neu laden“ an. Die lokale Datei prüft nur auf Knopfdruck
 und verweist bei einer neueren Version auf die Webseite. „Infos kopieren“ liefert alle Angaben als Text für
 Fehlermeldungen. JSON-Backups enthalten die App-Version (`appVersion`, `appBuildDate`), die MantisX-IDs gelöschter Einträge (`mantisDeletedIds`)
-und die Einstellungen (`settings`: MantisX-Freigabe, Nachweis-Optionen; beim Import nur
+und die Einstellungen (`settings`: MantisX- und Laser-Academy-Freigabe, Nachweis-Optionen; beim Import nur
 übernommen, wo auf dem Gerät noch nichts eingestellt ist).
 
 ## Entwicklung
@@ -285,6 +298,8 @@ src/
       session.js      gespeichertes Format, Kennzahlen, Schema-Version
       backup.js       JSON-Backup, Import-Normalisierung
       mantisImport.js MantisX-CSV-Import: CSV lesen, Durchgänge je Session, Waffe zuordnen, Import planen
+      laser.js        Laser Academy: Scheibenkatalog, Schüsse normalisieren, Lage in mm, Kennzahlen
+      laserImport.js  Laser-Academy-CSV: Sessions/Schüsse lesen, Scheibe je Schuss, unbekannte Scheiben
       moveRun.js      Durchgang zwischen Aktivitäten verschieben: Ziele, Plan mit beiden Einträgen
       share.js        Stammdaten speichern/weitergeben: Export der Auswahl, Import mit Aktualisierung (ID/Name),
                       Unterschiede je Datensatz und Übernahme nur der Auswahl

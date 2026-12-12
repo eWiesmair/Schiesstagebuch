@@ -3,9 +3,10 @@
 // zusätzlich zu den Treffern, bei DryFire die einzige Wertung.
 import { SENSOR_DRILL_SUGGESTIONS, SENSORS, SENSOR_TIME_KINDS, MAX_SENSOR_RUNS } from '../core/constants.js';
 import {
-  createSensorRun, describeSensorProblems, rememberRemovedMantisRuns, formatSensorSeconds, getSensorKpis, isDryfire, isEmptySensorRun, normalizeSensorScore, normalizeSensor,
-  normalizeSensorShots, normalizeSensorTime, normalizeSensorTimeKind, summarizeSensor
+  createSensorRun, describeSensorProblems, rememberRemovedMantisRuns, formatSensorScore, formatSensorSeconds, getSensorKpis, isDryfire, isEmptySensorRun,
+  isLaserRun, normalizeSensorScore, normalizeSensor, normalizeSensorShots, normalizeSensorTime, normalizeSensorTimeKind, summarizeSensor
 } from '../core/sensor.js';
+import { summarizeLaserShots } from '../core/laser.js';
 import { store } from '../store.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
@@ -167,12 +168,28 @@ function buildRunRow() {
 }
 
 // "MantisX-Import · Ø Ziehzeit 3,23 s · Nach vorn drücken 67 % · Handballen drückt 33 %"; ohne Import ''
+// Laser Academy: "Laser-Academy-Import · 189 Punkte · 19 Ringtreffer, Ø 9,6 · 7× Formen/Zahlen · 3,0 m"
 function describeImportExtras(run) {
   if (!run || !run.mantisId) return '';
+  if (isLaserRun(run)) return describeLaserExtras(run);
   return [
     'MantisX-Import',
     run.avgTime !== undefined && run.avgTime !== '' ? `Ø Ziehzeit ${formatSensorSeconds(run.avgTime)}` : '',
     describeSensorProblems(run.problems, 3)
+  ].filter(Boolean).join(' · ');
+}
+
+function describeLaserExtras(run) {
+  const d = summarizeLaserShots(run.laserShots);
+  const dist = run.laser && run.laser.dist ? `${String(run.laser.dist).replace('.', ',')} m` : '';
+  return [
+    'Laser-Academy-Import',
+    `${d.points} Punkte`,
+    d.ringHits ? `${d.ringHits} Ringtreffer, Ø ${formatSensorScore(d.ringAvg)}` : '',
+    d.hits1 ? `${d.hits1}× Formen/Zahlen` : '',
+    d.misses ? `${d.misses}× daneben` : '',
+    d.unseen ? `${d.unseen}× nicht erkannt` : '',
+    dist
   ].filter(Boolean).join(' · ');
 }
 

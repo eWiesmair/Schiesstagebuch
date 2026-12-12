@@ -1,7 +1,7 @@
 // Kopfbereich (Titel, Datum, Waffe, Training/Bewerb) und Kennzahlen-Box.
 import { fitText, getCompetitionName, getPlacementColor, getPlacementParts } from '../competition.js';
-import { formatSensorScore, hasSensor, summarizeSensor } from '../sensor.js';
-import { SENSORS, SESSION_TYPES } from '../constants.js';
+import { formatSensorScore, getSensorName, hasSensor, summarizeSensor } from '../sensor.js';
+import { SESSION_TYPES } from '../constants.js';
 import { formatGermanDate, formatGermanDecimal, formatHitFactor, formatSeconds } from '../format.js';
 import { getWeaponLabel } from '../model.js';
 import { getScoreUnit, getSessionType, getXLabel } from '../scoring.js';
@@ -277,7 +277,7 @@ export function drawSummaryBox(c, stats, targetState) {
   if (sensorScore !== null) {
     drawSummaryColumn(c, x + colW * (columns - 0.5), valY, lblY, {
       value: formatSensorScore(sensorScore), valueColor: '#F0CA7A',
-      label: `${SENSORS[targetState.sensor].toUpperCase()} Ø SCORE`, labelColor: '#C29B63'
+      label: `${getSensorName(targetState).toUpperCase()} Ø SCORE`, labelColor: '#C29B63'
     });
   }
 

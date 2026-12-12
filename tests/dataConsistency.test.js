@@ -87,6 +87,7 @@ function fullSample() {
   meta[SHOOTER_META_KEY] = { firstName: 'Max', lastName: 'Muster', country: 'AT' };
   meta[MANTIS_DELETED_META_KEY] = ['12345'];
   meta.mantisEnabled = true;
+  meta.laserEnabled = true;
   meta.recordOptions = sanitizeRecordOptions({ ...DEFAULT_RECORD_OPTIONS, showResults: false });
   const sessions = [{ id: 's-1', createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z', date: '2026-12-01' }];
   return { meta, sessions };

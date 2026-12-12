@@ -108,7 +108,7 @@ anmelden/entsperren, oder der letzte Abgleich meldete einen Hinweis/Fehler – T
   30 Tage). Wiederherstellen bringt ihn auch auf die anderen Geräte zurück. Gelöschte Stammdaten werden entfernt.
 - **Was wird abgeglichen?** Einträge, Waffen, Munition, Schießstände, Wertungsmodi, Vereine, Behördenkontakte,
   Schützendaten, MantisX-IDs gelöschter Einträge (damit der CSV-Import sie auf keinem Gerät erneut anlegt),
-  Einstellungen (MantisX-Freigabe, Optionen des Trainingsnachweises;
+  Einstellungen (MantisX- und Laser-Academy-Freigabe, Optionen des Trainingsnachweises;
   neuere Änderung gewinnt). **Nicht:** gerätebezogene Einstellungen (automatischer Abgleich, Cloud-Zugang,
   letztes Backup, Backup-Erinnerung), ungespeicherter Entwurf, Papierkorb.
 - **Kontrolle:** Einstellungen → **Cloud & Datenbank → „Cloud-Stand prüfen“** zeigt je Datenart, wie viele

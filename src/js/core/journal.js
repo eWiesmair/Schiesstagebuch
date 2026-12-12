@@ -36,6 +36,7 @@ export const MANTIS_DELETED_RECORD_ID = 'deleted';
 // Bewusst NICHT synchronisiert (gerätebezogen): automatischer Abgleich, Cloud-Zugang/Schlüssel, letztes Backup.
 export const SYNC_SETTINGS = {
   mantisEnabled: 'boolean',  // Einstellungen → Funktionen: MantisX
+  laserEnabled: 'boolean',   // Einstellungen → Funktionen: Laser Academy
   recordOptions: 'object'    // Optionen des Trainingsnachweises
 };
 export const SYNC_SETTING_KEYS = Object.keys(SYNC_SETTINGS);
@@ -82,9 +83,15 @@ export function metaKeyScope(key) {
   return kind ? { kind } : null;
 }
 
-const MANTIS_ID_RE = /^\d{1,20}$/;
-// MantisX-IDs numerisch vergleichen (gleich lange Ziffernfolgen ohne führende Nullen)
-const compareMantisIds = (a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0);
+// MantisX-ID (Ziffern) oder Laser-Academy-ID mit Präfix „la:“ (eigene Nummernfolge)
+const MANTIS_ID_RE = /^(?:la:)?\d{1,20}$/;
+// Erst MantisX, dann Laser Academy; je Art numerisch (gleich lange Ziffernfolgen ohne führende Nullen)
+const splitMantisId = (id) => (id.startsWith('la:') ? [1, id.slice(3)] : [0, id]);
+const compareMantisIds = (a, b) => {
+  const [ga, na] = splitMantisId(a);
+  const [gb, nb] = splitMantisId(b);
+  return ga - gb || na.length - nb.length || (na < nb ? -1 : na > nb ? 1 : 0);
+};
 
 /**
  * Liste gelöschter MantisX-IDs bereinigen bzw. mehrere Listen vereinigen: eindeutig, aufsteigend sortiert, höchstens
@@ -93,7 +100,7 @@ const compareMantisIds = (a, b) => a.length - b.length || (a < b ? -1 : a > b ? 
 export function mergeMantisDeletedIds(...lists) {
   const ids = new Set();
   lists.forEach(list => (Array.isArray(list) ? list : []).forEach(v => {
-    const id = String(v === null || v === undefined ? '' : v).trim().replace(/^0+(?=\d)/, '');
+    const id = String(v === null || v === undefined ? '' : v).trim().replace(/^(la:)?0+(?=\d)/, '$1');
     if (MANTIS_ID_RE.test(id)) ids.add(id);
   }));
   return [...ids].sort(compareMantisIds).slice(-MAX_MANTIS_DELETED);
