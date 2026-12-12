@@ -86,6 +86,13 @@ verlässt sie die App.
     Einträge und entfernte Durchgänge wie bei MantisX (`mantisDeletedIds` enthält auch `la:`-IDs). Ringscheibe als
     Vorlage „Laser Ringscheibe 1–10 + X“ (ISSF-Präzisionsscheibe verkleinert: 10er Ø 19,6 mm, Ringbreite 9,8 mm).
     Ältere App-Versionen verwerfen beim Speichern eines solchen Eintrags die Laser-Felder.
+  - **Laser-Ansicht im Eintrag** (Bereich „Laser Academy“, nur mit Laser-Schüssen; Auswahl „Alle“ oder je Durchgang):
+    **Laser-Trefferbild** der nachgebildeten Ringscheibe in mm (Ringtreffer, Ø, Treffpunkt, Streuung – wie beim
+    Trefferbild von Hand), **Scheibenwand** mit allen aufgestellten Scheiben (Reihenfolge wie im Export) und ihren
+    Treffern, Legende (Ringtreffer, Formen/Zahlen, Scheibe unklar, daneben, nicht erkannt) und **Zeit zum vorigen
+    Schuss** als Balken. 1-Punkt-Treffer werden beim Anzeigen über die vermessenen Felder der Formen-/Zahlenscheibe
+    zugeordnet (`core/laserWall.js`); liegt die Lage auf beiden, gilt sie als „Scheibe unklar“. Unbekannte Scheiben
+    erscheinen als Platzhalter. Nichts davon wird gespeichert.
   - **Durchgang verschieben** (Bearbeiten → Karte MantisX → „Durchgang verschieben …“ unter den Durchgängen):
     Durchgang und Ziel wählen (andere Training-/DryFire-Aktivität, nach Datumsnähe; voll bei 30 Durchgängen oder
     gleicher MantisX-ID). Beide Einträge werden zusammen gespeichert (Journal → Cloud-Abgleich); die MantisX-ID wandert
@@ -300,6 +307,7 @@ src/
       mantisImport.js MantisX-CSV-Import: CSV lesen, Durchgänge je Session, Waffe zuordnen, Import planen
       laser.js        Laser Academy: Scheibenkatalog, Schüsse normalisieren, Lage in mm, Kennzahlen
       laserImport.js  Laser-Academy-CSV: Sessions/Schüsse lesen, Scheibe je Schuss, unbekannte Scheiben
+      laserWall.js    Laser Academy: Schuss → Scheibe (Formen-/Zahlenfelder), Ringscheibe in mm, Scheibenwand
       moveRun.js      Durchgang zwischen Aktivitäten verschieben: Ziele, Plan mit beiden Einträgen
       share.js        Stammdaten speichern/weitergeben: Export der Auswahl, Import mit Aktualisierung (ID/Name),
                       Unterschiede je Datensatz und Übernahme nur der Auswahl

@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+import { LASER_SESSIONS, LASER_SHOTS } from '../e2e/laserCsv.js';
+import { readLaserSessions } from '../src/js/core/laserImport.js';
+import { parseMantisCsv } from '../src/js/core/mantisImport.js';
+import { buildLaserWall, classifyLaserShot, getLaserRingFace, getLaserRuns, isOnLaserField } from '../src/js/core/laserWall.js';
+import { scoreShot } from '../src/js/core/shotPlot.js';
+import { createSensorRun } from '../src/js/core/sensor.js';
+
+const runs = () => readLaserSessions(parseMantisCsv(LASER_SESSIONS).rows, parseMantisCsv(LASER_SHOTS).rows, { timeZone: 'Europe/Vienna' })
+  .map(i => createSensorRun(i.run));
+const run = (id) => runs().find(r => r.mantisId === `la:${id}`);
+const WALL = ['40-43', '28-31', '4-7'];
+
+describe('Laser Academy: Schuss einer Scheibe zuordnen', () => {
+  it('erkennt Felder der Formen- und Zahlenscheibe', () => {
+    expect(isOnLaserField('40-43', { x: 0.3, y: 0.27 })).toBe(true); // Sechseck bei 139/140 px
+    expect(isOnLaserField('28-31', { x: 0.3, y: 0.27 })).toBe(false);
+    expect(isOnLaserField('28-31', { x: 201 / 396, y: 55 / 512 })).toBe(true); // Kreis 1
+    expect(isOnLaserField('40-43', { x: 0.01, y: 0.99 })).toBe(false); // Rand ohne Feld
+    expect(isOnLaserField('4-7', { x: 0.5, y: 0.5 })).toBe(false); // Ringscheibe hat keine Felder
+    expect(isOnLaserField('12-15', { x: 0.5, y: 0.5 })).toBe(false); // unbekannt
+  });
+
+  it('ordnet Ringtreffer, 1-Punkt-Treffer, Unklares, Fehlschüsse und Nicht-Erkanntes zu', () => {
+    expect(classifyLaserShot(WALL, { s: 9, x: 0.5, y: 0.5 })).toEqual({ on: '4-7', kind: 'ring' });
+    expect(classifyLaserShot(WALL, { s: 1, x: 0.3, y: 0.27 })).toEqual({ on: '40-43', kind: 'hit' });
+    expect(classifyLaserShot(WALL, { s: 1, x: 0.51, y: 0.53 })).toEqual({ on: '', kind: 'unclear' }); // auf beiden
+    expect(classifyLaserShot(WALL, { s: 0, x: 0.9, y: 0.07 })).toEqual({ on: '', kind: 'miss' });
+    expect(classifyLaserShot(['4-7'], { s: 0, x: 0.9, y: 0.07 })).toEqual({ on: '4-7', kind: 'miss' });
+    expect(classifyLaserShot(WALL, { s: 0 })).toEqual({ on: '', kind: 'unseen' });
+    // gespeicherte Zuordnung gilt
+    expect(classifyLaserShot(WALL, { t: '28-31', s: 1, x: 0.51, y: 0.53 })).toEqual({ on: '28-31', kind: 'hit' });
+    // unbekannte Scheibe kommt für 1 Punkt in Frage, die Ringscheibe nicht
+    expect(classifyLaserShot(['4-7', '12-15'], { s: 1, x: 0.2, y: 0.3 })).toEqual({ on: '12-15', kind: 'hit' });
+    // Ringtreffer ohne (eindeutige) Ringscheibe
+    expect(classifyLaserShot(['40-43'], { s: 8, x: 0.5, y: 0.5 })).toEqual({ on: '', kind: 'unclear' });
+  });
+});
+
+describe('Laser Academy: Ringscheibe als Trefferbild', () => {
+  it('passt zur verkleinerten Präzisionsscheibe und wertet Lagen wie die Laser Academy', () => {
+    const face = getLaserRingFace();
+    expect(face).toMatchObject({ top: 10, rTop: 9.8, step: 9.8, rX: 4.9, blackFrom: 7, innerToken: 'X' });
+    // Mitte und Ring 8 (19,6–29,4 mm) – Laserpunkt ohne Durchmesser
+    expect(scoreShot(face, 0, 0, 4).token).toBe('X');
+    expect(scoreShot(face, 27, 0, 4).token).toBe('8');
+  });
+});
+
+describe('Laser Academy: Scheibenwand', () => {
+  it('liefert nur Durchgänge mit Laser-Schüssen', () => {
+    const state = { sensorRuns: [createSensorRun({ drill: 'Hand', shots: 5 }), run(30000002), run(30000003)] };
+    expect(getLaserRuns(state).map(r => [r.index, r.label])).toEqual([[1, 'Bullseye 5-Shot'], [2, 'Open Shooting - Multi-Target']]);
+    expect(getLaserRuns({})).toEqual([]);
+  });
+
+  it('zählt je Art, verteilt Treffer auf die Scheiben und rechnet Ringtreffer in mm', () => {
+    const wall = buildLaserWall(getLaserRuns({ sensorRuns: [run(30000002), run(30000003)] }));
+    expect(wall.counts).toEqual({ ring: 7, hit: 1, unclear: 1, miss: 1, unseen: 1 });
+    expect(wall.targets.map(t => [t.id, t.name, t.shots.length])).toEqual([
+      ['40-43', 'Formenscheibe', 1], ['28-31', 'Zahlenscheibe', 0], ['4-7', 'Ringscheibe', 7]
+    ]);
+    expect(wall.ring.points).toHaveLength(7);
+    expect(wall.ring.points.find(p => p.s === 10)).toEqual({ x: 0, y: 0, s: 10 });
+    expect(wall.sequence).toHaveLength(11);
+    expect(wall.sequence[0]).toMatchObject({ n: 1, kind: 'ring', d: 7 });
+  });
+
+  it('zeigt unbekannte Scheiben mit ihren Schüssen und ohne Ringtreffer kein Trefferbild', () => {
+    const wall = buildLaserWall(getLaserRuns({ sensorRuns: [run(30000004)] }));
+    expect(wall.targets.map(t => [t.id, t.known, t.shots.length])).toEqual([['4-7', true, 2], ['12-15', false, 1]]);
+    const tutorial = buildLaserWall(getLaserRuns({ sensorRuns: [run(30000001)] }));
+    expect(tutorial.ring).toBeNull();
+    expect(tutorial.counts.unseen).toBe(2);
+  });
+});
