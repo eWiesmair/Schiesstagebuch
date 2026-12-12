@@ -173,10 +173,10 @@ describe('planRemoteApply', () => {
 
     it('neues Gerät ohne eigene Liste übernimmt den Cloud-Stand (keine eigene Änderung)', () => {
       const state = withMantis(null);
-      const plan = planRemoteApply(state, [item(['35825165', '35813177'])], NOW);
+      const plan = planRemoteApply(state, [item(['10000500', '10000200'])], NOW);
       expect(plan.applied).toBe(1);
       expect(plan.localChanges).toBe(0);
-      expect(plan.meta.mantisDeletedIds).toEqual(['35813177', '35825165']);
+      expect(plan.meta.mantisDeletedIds).toEqual(['10000200', '10000500']);
       const entry = plan.journal.entries['mantis:deleted'];
       expect(entry).toMatchObject({ u: T1 });
       expect(entry.y).toBe(entry.r);

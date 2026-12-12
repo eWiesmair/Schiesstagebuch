@@ -12,7 +12,7 @@ test('MantisX-CSV-Import: Vorschau mit Waffe, Import, erneuter Import ohne Ände
   // Waffe in den Stammdaten (Zuordnung über den Namen)
   await page.click('#homeTileMaster');
   await page.click('#btnNewWeapon');
-  await page.fill('#weaponFormName', 'Titan 700');
+  await page.fill('#weaponFormName', 'Muster P1');
   await page.click('#btnWeaponFormSave');
   await goHome(page);
 
@@ -31,12 +31,12 @@ test('MantisX-CSV-Import: Vorschau mit Waffe, Import, erneuter Import ohne Ände
   await expect(page.locator('#mantisImportFiles')).toContainText('6 Schüsse');
   const select = page.locator('#mantisImportWeapons select');
   await expect(select).toHaveCount(1);
-  await expect(select.locator('option:checked')).toHaveText('Titan 700');
+  await expect(select.locator('option:checked')).toHaveText('Muster P1');
   await expect(page.locator('#mantisImportHint')).toContainText('2 neu');
   const days = page.locator('#mantisImportDays li');
   await expect(days).toHaveCount(2);
-  await expect(days.nth(0)).toContainText('29.10.2026 · DryFire · Titan 700 – neu, 2 Durchgänge');
-  await expect(days.nth(1)).toContainText('16.10.2026 · Training · Titan 700 – neu, 1 Durchgang');
+  await expect(days.nth(0)).toContainText('12.11.2026 · DryFire · Muster P1 – neu, 2 Durchgänge');
+  await expect(days.nth(1)).toContainText('30.10.2026 · Training · Muster P1 – neu, 1 Durchgang');
 
   await page.click('#btnMantisImport');
   await expect(page.locator('#mantisImportPreview')).toBeHidden();
@@ -58,7 +58,7 @@ test('MantisX-CSV-Import: Vorschau mit Waffe, Import, erneuter Import ohne Ände
   await card.click();
   await visible(page, 'viewEntry');
   const details = page.locator('#entryDetails');
-  await expect(details).toContainText('Titan 700');
+  await expect(details).toContainText('Muster P1');
   await expect(details).toContainText('Holster-Ziehen-Analyse: 2 Schuss · Score 83,3 · 2,77 s Ziehzeit · Ø 3,15 s');
   await expect(details).toContainText('Ø Ziehzeit');
   await expect(details).toContainText('Fehlerbilder');
@@ -81,7 +81,7 @@ test('MantisX-CSV-Import: nach dem Import geändert, entfernt oder gelöscht →
 
   // MantisX-Fehler ausbessern: „live fire“ war Trockentraining → Training auf DryFire umstellen
   await page.click('#homeTileLogbook');
-  await page.locator('#logbookList > button', { hasText: '16.10.2026' }).click();
+  await page.locator('#logbookList > button', { hasText: '30.10.2026' }).click();
   await visible(page, 'viewEntry');
   await page.click('#btnEntryEdit');
   await visible(page, 'viewEditor');
@@ -89,9 +89,9 @@ test('MantisX-CSV-Import: nach dem Import geändert, entfernt oder gelöscht →
   await saveSession(page);
   await goHome(page);
 
-  // 29.10.: einen Durchgang entfernen
+  // 12.11.: einen Durchgang entfernen
   await page.click('#homeTileLogbook');
-  await page.locator('#logbookList > button', { hasText: '29.10.2026' }).click();
+  await page.locator('#logbookList > button', { hasText: '12.11.2026' }).click();
   await page.click('#btnEntryEdit');
   await visible(page, 'viewEditor');
   await expect(page.locator('#sensorRuns .sensor-run')).toHaveCount(2);
@@ -104,15 +104,15 @@ test('MantisX-CSV-Import: nach dem Import geändert, entfernt oder gelöscht →
   await importFiles();
   await expect(page.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
   const days = page.locator('#mantisImportDays li');
-  await expect(days.nth(0)).toContainText('29.10.2026 · DryFire – schon importiert (1 entfernt)');
-  await expect(days.nth(1)).toContainText('16.10.2026 · DryFire – schon importiert');
+  await expect(days.nth(0)).toContainText('12.11.2026 · DryFire – schon importiert (1 entfernt)');
+  await expect(days.nth(1)).toContainText('30.10.2026 · DryFire – schon importiert');
   await expect(page.locator('#btnMantisImport')).toBeDisabled();
   await page.click('#btnMantisImportCancel');
   await goHome(page);
 
   // Eintrag löschen und Papierkorb leeren: wird trotzdem nicht erneut angelegt
   await page.click('#homeTileLogbook');
-  await page.locator('#logbookList > button', { hasText: '16.10.2026' }).click();
+  await page.locator('#logbookList > button', { hasText: '30.10.2026' }).click();
   await page.click('#btnEntryDelete');
   await page.click('#btnConfirmOk');
   await visible(page, 'viewLogbook');
@@ -125,7 +125,7 @@ test('MantisX-CSV-Import: nach dem Import geändert, entfernt oder gelöscht →
   await openFeatures(page);
   await importFiles();
   await expect(page.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
-  await expect(days.nth(1)).toContainText('16.10.2026 · Training – schon importiert, gelöscht');
+  await expect(days.nth(1)).toContainText('30.10.2026 · Training – schon importiert, gelöscht');
   await expect(page.locator('#btnMantisImport')).toBeDisabled();
 });
 
@@ -137,7 +137,7 @@ test('MantisX: gelöschte Sessions und Einstellungen stehen im JSON-Backup – n
   await expect(page.locator('#toast')).toContainText('MantisX importiert: 2 neu');
   await goHome(page);
   await page.click('#homeTileLogbook');
-  await page.locator('#logbookList > button', { hasText: '16.10.2026' }).click();
+  await page.locator('#logbookList > button', { hasText: '30.10.2026' }).click();
   await page.click('#btnEntryDelete');
   await page.click('#btnConfirmOk');
   await visible(page, 'viewLogbook');
@@ -149,7 +149,7 @@ test('MantisX: gelöschte Sessions und Einstellungen stehen im JSON-Backup – n
   const file = await download.path();
   const backup = JSON.parse(fs.readFileSync(file, 'utf8'));
   expect(backup.sessions).toHaveLength(1);
-  expect(backup.mantisDeletedIds).toEqual(['35657747']);
+  expect(backup.mantisDeletedIds).toEqual(['10000100']);
   expect(backup.settings).toMatchObject({ mantisEnabled: true });
   expect(backup.settings).not.toHaveProperty('afterSaveOffer'); // entfernte Einstellung
 
@@ -173,12 +173,12 @@ test('MantisX: gelöschte Sessions und Einstellungen stehen im JSON-Backup – n
   await visible(page2, 'mantisImportCard');
   await page2.setInputFiles('#inputMantisCsv', mantisFiles());
   await expect(page2.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
-  await expect(page2.locator('#mantisImportDays li').nth(1)).toContainText('16.10.2026 · Training – schon importiert, gelöscht');
+  await expect(page2.locator('#mantisImportDays li').nth(1)).toContainText('30.10.2026 · Training – schon importiert, gelöscht');
   await expect(page2.locator('#btnMantisImport')).toBeDisabled();
   await context2.close();
 });
 
-// MantisX-Import (DryFire 29.10. mit 2 Durchgängen, Training 16.10. mit 1) und DryFire im Editor öffnen
+// MantisX-Import (DryFire 12.11. mit 2 Durchgängen, Training 30.10. mit 1) und DryFire im Editor öffnen
 async function importAndEditDryfire(page) {
   await openFeatures(page);
   await page.locator('#toggleMantis').check({ force: true });
@@ -206,10 +206,10 @@ test('Durchgang verschieben: im Editor von DryFire ins Training, erneuter CSV-Im
   const runValue = await page.locator('#selectMoveRun option', { hasText: 'Nur Schießhand' }).getAttribute('value');
   await page.selectOption('#selectMoveRun', runValue);
   await expect(page.locator('#selectMoveRunTarget option')).toHaveCount(1);
-  await expect(page.locator('#selectMoveRunTarget option:checked')).toHaveText('16.10.2026 · Training · 1 Durchgang');
+  await expect(page.locator('#selectMoveRunTarget option:checked')).toHaveText('30.10.2026 · Training · 1 Durchgang');
   await page.click('#btnMoveRunOk');
   await expect(page.locator('#moveRunModal')).toBeHidden();
-  await expect(page.locator('#toast')).toContainText('Verschoben nach 16.10.2026 · Training');
+  await expect(page.locator('#toast')).toContainText('Verschoben nach 30.10.2026 · Training');
   // Editor sofort auf dem neuen Stand, ohne offene Änderungen
   await expect(page.locator('#sensorRuns .sensor-run')).toHaveCount(1);
   await expect(page.locator('#sensorRuns [data-field="drill"]')).toHaveValue('Holster-Ziehen-Analyse');
@@ -240,8 +240,8 @@ test('Durchgang verschieben: im Editor gesperrt bei ungespeicherten Änderungen 
   await expect(page.locator('#btnSensorMoveRun')).toBeEnabled();
 
   // Änderung → gesperrt mit Hinweis
-  await page.getByRole('textbox', { name: 'Datum' }).fill('2026-10-30');
-  await expect(page.locator('#viewEditor')).toContainText('Geändert 30.10.');
+  await page.getByRole('textbox', { name: 'Datum' }).fill('2026-11-13');
+  await expect(page.locator('#viewEditor')).toContainText('Geändert 13.11.');
   await expect(page.locator('#btnSensorMoveRun')).toBeDisabled();
   await expect(page.locator('#sensorMoveHint')).toHaveText('Ungespeicherte Änderungen – erst speichern, dann verschieben.');
 

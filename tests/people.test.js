@@ -6,12 +6,12 @@ import {
 
 describe('Schütze', () => {
   it('bereinigt Felder und verwirft ungültige Werte', () => {
-    const s = sanitizeShooter({ name: '  Max   Muster ', birthDate: '14.03.1987', country: 'deutschland', permitNo: 'WP 1', extra: 'x' });
+    const s = sanitizeShooter({ name: '  Max   Muster ', birthDate: '23.05.1980', country: 'deutschland', permitNo: 'WP 1', extra: 'x' });
     expect(s).toEqual({
       name: 'Max Muster', birthDate: '', street: '', zip: '', city: '', country: 'Deutschland',
       phone: '', email: '', permitNo: 'WP 1'
     });
-    expect(sanitizeShooter({ birthDate: '1987-03-14' }).birthDate).toBe('1987-03-14');
+    expect(sanitizeShooter({ birthDate: '1980-05-23' }).birthDate).toBe('1980-05-23');
     expect(sanitizeShooter(null).country).toBe('Österreich');
   });
 

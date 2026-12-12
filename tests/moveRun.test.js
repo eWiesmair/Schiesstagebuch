@@ -16,16 +16,16 @@ function stored(id, fields) {
 const run = (drill, shots, score, mantisId) => ({ drill, shots, score, time: '', timeKind: 'duration', ...(mantisId ? { mantisId } : {}) });
 
 const dry = stored('dry', {
-  sessionType: 'dryfire', date: '2026-10-28', sensor: 'mantisx',
-  sensorRuns: [run('Open Training', 3, 85.3, '35813259'), run('Nur Schießhand', 3, 80.2, '35813177')]
+  sessionType: 'dryfire', date: '2026-11-11', sensor: 'mantisx',
+  sensorRuns: [run('Open Training', 3, 85.3, '10000300'), run('Nur Schießhand', 3, 80.2, '10000200')]
 });
-const live = stored('live', { sessionType: 'training', date: '2026-10-28', withFormat: false, shotCount: '' });
+const live = stored('live', { sessionType: 'training', date: '2026-11-11', withFormat: false, shotCount: '' });
 const liveImported = stored('liveImp', {
-  sessionType: 'training', date: '2026-10-29', withFormat: false, sensor: 'mantisx',
+  sessionType: 'training', date: '2026-11-12', withFormat: false, sensor: 'mantisx',
   sensorRuns: [run('Speed', 5, 70, '1')], shotCount: 5
 });
-const course = stored('course', { sessionType: 'course', date: '2026-10-28' });
-const comp = stored('comp', { sessionType: 'competition', date: '2026-10-28' });
+const course = stored('course', { sessionType: 'course', date: '2026-11-11' });
+const comp = stored('comp', { sessionType: 'competition', date: '2026-11-11' });
 
 describe('Durchgang verschieben', () => {
   it('canMoveRunsFrom: nur mit Sensor und eingetragenen Durchgängen', () => {
@@ -44,10 +44,10 @@ describe('Durchgang verschieben', () => {
 
   it('listMoveTargets: Ziel mit 30 Durchgängen bzw. gleicher MantisX-ID ist „voll“', () => {
     const full = stored('full', {
-      sessionType: 'dryfire', date: '2026-10-28', sensor: 'mantisx',
+      sessionType: 'dryfire', date: '2026-11-11', sensor: 'mantisx',
       sensorRuns: Array.from({ length: 30 }, (_, i) => run(`D${i}`, 1, 50))
     });
-    const dup = stored('dup', { sessionType: 'dryfire', date: '2026-10-27', sensor: 'mantisx', sensorRuns: [run('X', 3, 85.3, '35813259')] });
+    const dup = stored('dup', { sessionType: 'dryfire', date: '2026-11-10', sensor: 'mantisx', sensorRuns: [run('X', 3, 85.3, '10000300')] });
     const list = listMoveTargets([full, dup], dry, 0);
     expect(list.map(t => [t.session.id, t.full])).toEqual([['full', true], ['dup', true]]);
     expect(listMoveTargets([dup], dry, 1)[0].full).toBe(false);
@@ -56,9 +56,9 @@ describe('Durchgang verschieben', () => {
   it('planMoveSensorRun: Durchgang wandert ins Training, Sensor gesetzt, Kennzahlen neu', () => {
     const plan = planMoveSensorRun(dry, live, 1, NOW);
     expect(plan.ok).toBe(true);
-    expect(plan.source.sensorRuns.map(r => r.mantisId)).toEqual(['35813259']);
+    expect(plan.source.sensorRuns.map(r => r.mantisId)).toEqual(['10000300']);
     expect(plan.target.sensor).toBe('mantisx');
-    expect(plan.target.sensorRuns).toEqual([expect.objectContaining({ drill: 'Nur Schießhand', mantisId: '35813177' })]);
+    expect(plan.target.sensorRuns).toEqual([expect.objectContaining({ drill: 'Nur Schießhand', mantisId: '10000200' })]);
     expect(plan.source.updatedAt).toBe(NOW);
     expect(plan.target.updatedAt).toBe(NOW);
     expect(plan.source.createdAt).toBe(T0);
@@ -69,7 +69,7 @@ describe('Durchgang verschieben', () => {
     // Training ohne Ablauf mit leerer Schusszahl: Summe der Durchgänge übernommen
     expect(plan.target.shotCount).toBe(3);
     const known = collectKnownMantisIds([plan.source, plan.target]);
-    expect(known.get('35813177').id).toBe('live');
+    expect(known.get('10000200').id).toBe('live');
   });
 
   it('planMoveSensorRun: Schusszahl von Hand nur nachgeführt, wenn sie der Summe entsprach', () => {
@@ -83,7 +83,7 @@ describe('Durchgang verschieben', () => {
   });
 
   it('planMoveSensorRun: im Ziel früher entfernte ID wird nicht mehr als entfernt geführt', () => {
-    const target = stored('t', { sessionType: 'dryfire', date: '2026-10-28', sensor: 'mantisx', sensorRuns: [run('B', 1, 60)], mantisSkipped: ['35813259', '99'] });
+    const target = stored('t', { sessionType: 'dryfire', date: '2026-11-11', sensor: 'mantisx', sensorRuns: [run('B', 1, 60)], mantisSkipped: ['10000300', '99'] });
     const plan = planMoveSensorRun(dry, target, 0, NOW);
     expect(plan.target.mantisSkipped).toEqual(['99']);
   });
@@ -94,7 +94,7 @@ describe('Durchgang verschieben', () => {
     expect(planMoveSensorRun(dry, comp, 0, NOW)).toEqual({ ok: false, reason: 'type' });
     expect(planMoveSensorRun(dry, live, 5, NOW)).toEqual({ ok: false, reason: 'run' });
     expect(planMoveSensorRun(live, dry, 0, NOW)).toEqual({ ok: false, reason: 'run' });
-    const dup = stored('dup', { sessionType: 'dryfire', date: '2026-10-27', sensor: 'mantisx', sensorRuns: [run('X', 3, 85.3, '35813259')] });
+    const dup = stored('dup', { sessionType: 'dryfire', date: '2026-11-10', sensor: 'mantisx', sensorRuns: [run('X', 3, 85.3, '10000300')] });
     expect(planMoveSensorRun(dry, dup, 0, NOW)).toEqual({ ok: false, reason: 'duplicate' });
   });
 });

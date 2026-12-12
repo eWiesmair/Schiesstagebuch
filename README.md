@@ -55,7 +55,7 @@ verlässt sie die App.
     Schießstands –, Ablauf; am Ende „Abgegebene Schuss“, wo von Hand; Weiterbildung: Karte „Schuss“) →
     **Ergebnis** (Platz/Teilnehmer, Gesamtergebnis, IPSC Hit Factor von Hand) → **MantisX** → **Notiz** bzw. Bewerbsbericht
   - Jede Setup-Karte ist per Kopf **auf- und zuklappbar** (Pfeil); zugeklappt zeigt der Kopf eine Kurzinfo
-    (z. B. „Bewerb · 11.12. · FSV1864 Amstetten“, „Ringwertung · 12.5m · 4 × 5“, „Platz 3 / 17“), offen den
+    (z. B. „Bewerb · 01.06. · SV Musterstadt“, „Ringwertung · 25m · 4 × 5“, „Platz 3 / 20“), offen den
     „Stammdaten“-Knopf. Beim Öffnen oder Neuanlegen einer Aktivität sind alle Karten offen; beim Wechsel Treffer ↔ Setup
     bleiben zugeklappte Karten zu. Ablauf-Kurzform im Kopf von „Ablauf festlegen“: „4 × 5 = 20 Schuss“
   - **Einstellungen → Funktionen**: jede Funktion (MantisX, KI-Scheibenfoto) als eigener Klapp-Punkt, beim Öffnen
@@ -234,6 +234,9 @@ npm run test:perf  # baut dist/ und misst Start, Tagebuch, Suche, Analyse, Speic
 npm run test:firebase  # baut dist/, startet Firebase-Emulatoren (Auth, Firestore) und testet Regeln + Oberfläche des Cloud-Abgleichs
 npm run icons      # nur nach Änderung an public/icons/icon.svg: erzeugt die PNG-App-Icons neu (committen)
 ```
+
+**Testdaten, Beispiele und Doku nur mit erfundenen Daten** (keine echten Vereine, Personen, Geburtsdaten,
+MantisX-/Backup-Exporte oder Session-IDs) – das Repository und die Seite sind öffentlich.
 
 Für die Oberflächentests einmalig den Browser installieren: `npx playwright install chromium`.
 Sie laufen als Desktop-Chrome und als Pixel 7 und prüfen u. a. Erfassen, Speichern, Tagebuch, Navigation/Zurück,

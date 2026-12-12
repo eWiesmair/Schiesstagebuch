@@ -65,7 +65,7 @@ export function parseMantisCsv(text) {
 
 /* ----------------------------- Zeit und Datum ---------------------------- */
 
-// "2026-10-29 17:48:31 UTC", "2026-10-29 17:48:48.890000+00:00" → Millisekunden (UTC) oder NaN
+// "2026-11-12 17:48:31 UTC", "2026-11-12 17:48:48.890000+00:00" → Millisekunden (UTC) oder NaN
 export function parseMantisTime(value) {
   const m = String(value || '').trim()
     .match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})(?:\.(\d+))?\s*(UTC|Z|[+-]\d{2}:?\d{2})?$/i);
@@ -160,7 +160,7 @@ function buildRun(mantisId, row, shots, start) {
 const tokens = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
 
 /**
- * Waffe aus den Stammdaten zum Namen in MantisX ("Titan 700 .9mm", "CZ-USA CZ Shadow 2 9x19mm"):
+ * Waffe aus den Stammdaten zum Namen in MantisX ("Muster P1 .9mm", "CZ-USA CZ Shadow 2 9x19mm"):
  * alle Wörter des Waffennamens kommen im MantisX-Namen vor; bei mehreren die mit den meisten Wörtern.
  */
 export function matchMantisWeapon(weapons, firearm) {

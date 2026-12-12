@@ -8,7 +8,8 @@
   - `docs/Speicherkonzept.md`: „Cloud & Datenbank → Datenbank → Speicher“ statt „→ Lokal“; Scheiben in Stammdaten-Listen; echte Fehlertexte beim Speichern; Schnappschuss als offen markiert; Vorschau-Text wie `describeImportPlan`; Vereins-Privatfelder vollständig; Hinweis Android + Cloud.
   - `README.md`: Backup-Absatz entwirrt (Backup-Erinnerung, Stammdaten-Vorlage, Bereinigung, Einstellungen-Aufbau je eigener Punkt); Stammdaten-Reihenfolge mit Scheiben; Status ↻; Node 22; E2E-Umfang; Struktur (`master/targets`, `public/vorlagen/`, `tests/`).
   - `docs/Performance-Konzept.md`: E = PR #102; `docs/Scheibenfoto-KI.md`: Name LP 10 m, Hinweis „Vorlage laden“; `core/cloudRules.js`: Kommentar verweist auf Abschnitt 10.
-- Verifiziert lokal: Lint, 540 Unit-Tests (inkl. `dataConsistency`), Build.
+- **Anonymisiert (Nutzerwunsch):** echte Daten aus Doku/Tests entfernt – Vereinsname/Ort (README-Beispiel, `tests/setupCards.test.js` → „SV Musterstadt“/„Musterort“), Geburtsdatum (`tests/people|record.test.js`, `e2e/record.spec.js` → 23.05.1980), MantisX-Export (`e2e/mantisCsv.js`, `tests/mantisImport.test.js` u. a.: Session-IDs → 10000100–10000500, Daten +14 Tage auf 30.10./10.–13.11.2026, Waffe „Titan 700“ → „Muster P1“). README-Regel: nur erfundene Testdaten.
+- Verifiziert lokal: Lint, 540 Unit-Tests (inkl. `dataConsistency`), Build, E2E MantisX-Import + Nachweis (16/16).
 - Stand aus #148 unverändert: Stammdaten-Vorlage (`public/vorlagen/stammdaten.json`, 7 Scheiben) + Vorschau „Stammdaten übernehmen“ (`ui/sharedImport.js`).
 
 ## Relevante Dateien
@@ -23,6 +24,7 @@
 - Bisherige gelten: Hauptknopf gold mit Symbol, Zweitknopf grau mit Rand; Datenkonsistenz-Test nie abschwächen; IndexedDB nur über `core/db.js`; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
+- **Git-Historie enthält die alten Werte weiter** (Vereinsname/Ort, Geburtsdatum, MantisX-Session-IDs/-Zeiten in früheren Commits und PR-Refs). Entfernen nur per History-Rewrite + Force-Push auf `main` und GitHub-Support für PR-Refs – nicht gemacht, Nutzerentscheid offen.
 - Vorlage enthält nur Scheiben; weitere Arten (Stände, Munition, Vereine) erst nach Nutzerentscheid und Prüfung auf persönliche Daten.
 - „Vorlage laden“ am echten Handy und auf GitHub Pages ungeprüft.
 - Import mit Umbenennung auf vergebenen Namen bleibt „Name vergeben“ (keine Auflösung in der Vorschau).
