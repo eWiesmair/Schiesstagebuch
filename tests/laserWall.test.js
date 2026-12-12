@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LASER_SESSIONS, LASER_SHOTS } from '../e2e/laserCsv.js';
 import { readLaserSessions } from '../src/js/core/laserImport.js';
 import { parseMantisCsv } from '../src/js/core/mantisImport.js';
-import { buildLaserWall, classifyLaserShot, getLaserRingFace, getLaserRuns, isOnLaserField } from '../src/js/core/laserWall.js';
+import { buildLaserWall, classifyLaserShot, classifyLaserShots, getLaserRingFace, getLaserRuns, isOnLaserField } from '../src/js/core/laserWall.js';
 import { scoreShot } from '../src/js/core/shotPlot.js';
 import { createSensorRun } from '../src/js/core/sensor.js';
 
@@ -54,6 +54,38 @@ describe('Laser Academy: überdeckte Felder wie in der Anzeige der Laser Academy
   });
 });
 
+describe('Laser Academy: Serien auf eine Scheibe', () => {
+  const at = (x, y, s = 1) => ({ s, x: x / 396, y: y / 512 });
+  // Serie auf die Formenscheibe, Treffer jeweils am linken oberen Rand der Felder (wie in der Laser Academy angezeigt)
+  const series = [at(17, 352), at(135, 346), at(235, 342), at(319, 359), at(41, 263)];
+
+  it('rechnet die Lage der Gruppe auf der Ringscheibe heraus', () => {
+    // Gruppe 10 px links, 16 px hoch; der 1-Punkt-Treffer liegt genauso verschoben neben Sechseck 2 (Formen) –
+    // ohne Verschiebung näher an der Zahl 5
+    const ring = [at(188, 238, 9), at(189, 237, 9), at(187, 239, 9)];
+    const hit = at(52, 274);
+    expect(classifyLaserShots(WALL, [hit])[0].on).toBe('28-31');
+    expect(classifyLaserShots(WALL, [...ring, hit])[3].on).toBe('40-43');
+  });
+
+  it('Randtreffer in einer Serie bleiben auf der Scheibe der Serie', () => {
+    // einzeln läge der 4. Treffer näher an der Zahl 10, der 5. näher an der Zahl 5
+    expect(classifyLaserShot(WALL, series[3]).on).toBe('28-31');
+    expect(classifyLaserShot(WALL, series[4]).on).toBe('28-31');
+    expect(classifyLaserShots(WALL, series).map(c => c.on)).toEqual(['40-43', '40-43', '40-43', '40-43', '40-43']);
+  });
+
+  it('Ringtreffer, Fehlschüsse und eindeutige Wechsel bleiben unberührt', () => {
+    const shots = [at(198, 254, 10), at(317, 164), at(183, 155), at(0, 0, 0), at(53, 202), { s: 0 }]; // Zahl 4, Zahl 3 (nur Zahlenfeld), Quadrat 2
+    expect(classifyLaserShots(WALL, shots)).toEqual([
+      { on: '4-7', kind: 'ring' }, { on: '28-31', kind: 'hit' }, { on: '28-31', kind: 'hit' },
+      { on: '', kind: 'miss' }, { on: '40-43', kind: 'hit' }, { on: '', kind: 'unseen' }
+    ]);
+    // mit unbekannter Scheibe: keine Folge, „unklar“ wie einzeln
+    expect(classifyLaserShots(['40-43', '28-31', '12-15'], [at(203, 57)])).toEqual([{ on: '', kind: 'unclear' }]);
+  });
+});
+
 describe('Laser Academy: Ringscheibe als Trefferbild', () => {
   it('passt zur verkleinerten Präzisionsscheibe und wertet Lagen wie die Laser Academy', () => {
     const face = getLaserRingFace();
@@ -74,6 +106,7 @@ describe('Laser Academy: Scheibenwand', () => {
   it('zählt je Art, verteilt Treffer auf die Scheiben und rechnet Ringtreffer in mm', () => {
     const wall = buildLaserWall(getLaserRuns({ sensorRuns: [run(30000002), run(30000003)] }));
     expect(wall.counts).toEqual({ ring: 7, hit: 2, unclear: 0, miss: 1, unseen: 1 });
+    // der zweite 1-Punkt-Treffer liegt fast in der Mitte der Zahl 6 – näher als ein Wechsel der Scheibe kostet
     expect(wall.targets.map(t => [t.id, t.name, t.shots.length])).toEqual([
       ['40-43', 'Formenscheibe', 1], ['28-31', 'Zahlenscheibe', 1], ['4-7', 'Ringscheibe', 7]
     ]);

@@ -1,12 +1,11 @@
-// Eintragsansicht: Laser Academy – Trefferbild der Ringscheibe (mm), Scheibenwand und Zeit je Schuss.
+// Eintragsansicht: Laser Academy – Scheibenwand (alle Scheiben mit Treffern) und Zeit je Schuss.
 // Nur lesen; die Zuordnung der Schüsse kommt aus core/laserWall.js.
 import { escapeHtml } from '../core/format.js';
 import { formatSensorScore } from '../core/sensor.js';
 import { LASER_IMAGE, getLaserTarget } from '../core/laser.js';
 import { LASER_NUMBERS, LASER_NUMBER_R, LASER_SHAPES, LASER_SHAPE_HALF, buildLaserWall, getLaserRuns } from '../core/laserWall.js';
-import { computeGroupStats, describeOffset, getViewRadius } from '../core/shotPlot.js';
 import { byId } from './dom.js';
-import { SHOT_COLORS, renderTargetSvg } from './targetSvg.js';
+import { SHOT_COLORS } from './targetSvg.js';
 
 // Farben je Art (Legende, Wand, Zeitbalken)
 export const LASER_COLORS = {
@@ -98,29 +97,6 @@ function renderChips(laserRuns) {
   wrap.innerHTML = chip('all', 'Alle') + laserRuns.map((r, i) => chip(r.index, `${i + 1} · ${r.label}`)).join('');
 }
 
-function renderRingPlot(wall) {
-  const box = byId('entryLaserPlot');
-  box.classList.toggle('hidden', !wall.ring);
-  if (!wall.ring) return;
-  const { face, points } = wall.ring;
-  const g = computeGroupStats(points);
-  byId('entryLaserPlotSvg').innerHTML = renderTargetSvg(face, {
-    R: getViewRadius(face, points),
-    shots: points.map(p => ({ x: p.x, y: p.y, kind: 'active' })),
-    caliberMm: face.caliber,
-    mean: g.count >= 2 ? { x: g.meanX, y: g.meanY } : null,
-    id: 'entryLaserPlotTarget',
-    className: 'w-full h-full block'
-  });
-  const avg = points.reduce((a, p) => a + p.s, 0) / points.length;
-  byId('entryLaserPlotStats').textContent = [
-    `${g.count} Ringtreffer`,
-    `Ø ${formatSensorScore(avg)}`,
-    g.count >= 2 ? `Treffpunkt ${describeOffset(g.meanX, g.meanY)}` : '',
-    g.count >= 2 ? `Streuung ${Math.round(g.spread)} mm` : ''
-  ].filter(Boolean).join(' · ');
-}
-
 function renderWall(wall) {
   const grid = byId('entryLaserWallTargets');
   grid.style.gridTemplateColumns = `repeat(${Math.min(3, Math.max(1, wall.targets.length))}, minmax(0, 1fr))`;
@@ -148,7 +124,6 @@ export function renderLaserView(state, entryId) {
   const chosen = selection.value === 'all' ? laserRuns : laserRuns.filter(r => r.index === selection.value);
   const wall = buildLaserWall(chosen);
   renderChips(laserRuns);
-  renderRingPlot(wall);
   renderWall(wall);
   const times = renderLaserTimes(wall.sequence);
   byId('entryLaserTimes').classList.toggle('hidden', !times);

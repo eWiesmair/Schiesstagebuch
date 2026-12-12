@@ -91,6 +91,61 @@ export function classifyLaserShot(targets, shot) {
   return { on: '', kind: 'unclear' };
 }
 
+// Aufschlag (in Feldgrößen) für einen Wechsel der Scheibe zwischen aufeinanderfolgenden 1-Punkt-Treffern und
+// Kosten für eine Lage auf keinem Feld der Scheibe (die Laser Academy hat trotzdem 1 Punkt vergeben)
+export const LASER_SWITCH_COST = 0.5;
+const OFF_FIELD_COST = 1.5;
+
+/**
+ * Alle Schüsse eines Durchgangs zuordnen (wie classifyLaserShot). Formen- und Zahlenfelder überdecken sich im Bild;
+ * am Feldrand liegt ein Treffer oft näher an der Mitte eines Felds der anderen Scheibe. Darum werden die
+ * 1-Punkt-Treffer gemeinsam zugeordnet: Abstand zur Feldmitte plus Aufschlag je Wechsel der Scheibe zwischen
+ * aufeinanderfolgenden Treffern (man schießt Serien auf eine Scheibe) – günstigste Folge (Viterbi). Treffer, die nur
+ * auf einer Scheibe ein Feld haben, legen die Folge fest. Vorher wird die Lage der Gruppe auf der Ringscheibe
+ * herausgerechnet. Gegen die Anzeige der Laser Academy geprüft (zwei Sessions, alle 1-Punkt-Treffer richtig für
+ * Aufschläge von 0,2 bis über 3 – gewählt 0,5).
+ */
+export function classifyLaserShots(targets, shots) {
+  const list = Array.isArray(targets) ? targets : [];
+  const all = Array.isArray(shots) ? shots : [];
+  const result = all.map(shot => classifyLaserShot(list, shot));
+  const fields = list.filter(id => ['shapes', 'numbers'].includes((getLaserTarget(id) || {}).kind));
+  if (fields.length < 2 || list.some(id => !getLaserTarget(id))) return result;
+  const idx = all.map((_, i) => i).filter(i => {
+    const shot = all[i];
+    return shot && shot.s === 1 && shot.x !== undefined && !(shot.t && list.includes(shot.t));
+  });
+  if (!idx.length) return result;
+  // Lage der Gruppe auf der Ringscheibe (ab 3 Ringtreffern): Wer dort z. B. links hoch trifft, trifft die Felder der
+  // anderen Scheiben ebenso – diese Verschiebung vor dem Vergleich mit den Feldmitten herausrechnen
+  const ringShots = all.filter((shot, i) => result[i].kind === 'ring' && getLaserTarget(result[i].on));
+  let dx = 0;
+  let dy = 0;
+  if (ringShots.length >= 3) {
+    const t = getLaserTarget(result[all.indexOf(ringShots[0])].on);
+    dx = ringShots.reduce((a, p) => a + p.x * LASER_IMAGE.width - t.cx, 0) / ringShots.length / LASER_IMAGE.width;
+    dy = ringShots.reduce((a, p) => a + p.y * LASER_IMAGE.height - t.cy, 0) / ringShots.length / LASER_IMAGE.height;
+  }
+  const cost = idx.map(i => fields.map(id => {
+    const d = laserFieldDistance(id, { ...all[i], x: all[i].x - dx, y: all[i].y - dy });
+    return d === null ? OFF_FIELD_COST : d;
+  }));
+  const step = (j, k) => (j === k ? 0 : LASER_SWITCH_COST);
+  let total = cost[0].slice();
+  const back = [];
+  for (let n = 1; n < idx.length; n++) {
+    const from = fields.map((_, k) => total.reduce((best, t, j) => (t + step(j, k) < total[best] + step(best, k) ? j : best), 0));
+    total = fields.map((_, k) => total[from[k]] + step(from[k], k) + cost[n][k]);
+    back.push(from);
+  }
+  let k = total.indexOf(Math.min(...total));
+  for (let n = idx.length - 1; n >= 0; n--) {
+    result[idx[n]] = { on: fields[k], kind: 'hit' };
+    if (n > 0) k = back[n - 1][k];
+  }
+  return result;
+}
+
 /** Scheibe der Ringscheibe als Stammdaten-Geometrie (für das Trefferbild in mm). */
 export function getLaserRingFace(targetId = '4-7') {
   const t = getLaserTarget(targetId);
@@ -130,8 +185,9 @@ export function buildLaserWall(laserRuns) {
       byId.set(id, entry);
       targets.push(entry);
     });
-    run.laserShots.forEach(shot => {
-      const c = classifyLaserShot(ids, shot);
+    const classes = classifyLaserShots(ids, run.laserShots);
+    run.laserShots.forEach((shot, i) => {
+      const c = classes[i];
       counts[c.kind] += 1;
       sequence.push({ n: sequence.length + 1, d: shot.d, s: shot.s, kind: c.kind, on: c.on });
       if (c.on && shot.x !== undefined) byId.get(c.on).shots.push({ x: shot.x, y: shot.y, kind: c.kind });

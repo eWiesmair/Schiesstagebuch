@@ -92,14 +92,15 @@ verlässt sie die App.
     (Merker `importNamesFilled`, nur auf dem Gerät; geänderte Einträge gehen per Cloud-Abgleich mit, ohne neues
     `updatedAt`). Ein danach von Hand geleerter Name bleibt leer.
   - **Laser-Ansicht im Eintrag** (Bereich „Laser Academy“, nur mit Laser-Schüssen; Auswahl „Alle“ oder je Durchgang):
-    **Laser-Trefferbild** der nachgebildeten Ringscheibe in mm (Ringtreffer, Ø, Treffpunkt, Streuung – wie beim
-    Trefferbild von Hand), **Scheibenwand** mit allen aufgestellten Scheiben (Reihenfolge wie im Export) und ihren
-    Treffern, Legende (Ringtreffer, Formen/Zahlen, Scheibe unklar, daneben, nicht erkannt) und **Zeit zum vorigen
-    Schuss** als Balken. 1-Punkt-Treffer werden beim Anzeigen über die vermessenen Felder der Formen-/Zahlenscheibe
-    zugeordnet (`core/laserWall.js`); liegt die Lage auf Feldern beider Scheiben (sie überdecken sich im Bild), zählt
-    das Feld, dessen Mitte relativ zur Feldgröße näher liegt (stimmt mit der Anzeige der Laser Academy überein);
-    „Scheibe unklar“ nur, wenn eine unbekannte Scheibe ebenfalls in Frage kommt. Unbekannte Scheiben
-    erscheinen als Platzhalter. Nichts davon wird gespeichert.
+    **Scheibenwand** mit allen aufgestellten Scheiben (Reihenfolge wie im Export) und ihren Treffern, Legende
+    (Ringtreffer, Formen/Zahlen, Scheibe unklar, daneben, nicht erkannt) und **Zeit zum vorigen Schuss** als Balken.
+    Kein eigenes Laser-Trefferbild (Nutzerwunsch; die Ringscheibe steht in der Wand). Der Export nennt die getroffene
+    Scheibe nicht (Spalte `Image` immer die erste Scheibe), darum ordnet `core/laserWall.js` die 1-Punkt-Treffer zu:
+    vermessene Felder der Formen-/Zahlenscheibe (überdecken sich im Bild), Abstand zur Feldmitte nach Herausrechnen
+    der Gruppenlage auf der Ringscheibe, dazu ein Aufschlag je Scheibenwechsel zwischen aufeinanderfolgenden Treffern
+    (Serien auf eine Scheibe; günstigste Folge). Geprüft gegen die Anzeige der Laser Academy. „Scheibe unklar“ nur,
+    wenn eine unbekannte Scheibe in Frage kommt; unbekannte Scheiben erscheinen als Platzhalter. Nichts davon wird
+    gespeichert.
   - **Durchgang verschieben** (Bearbeiten → Karte MantisX → „Durchgang verschieben …“ unter den Durchgängen):
     Durchgang und Ziel wählen (andere Training-/DryFire-Aktivität, nach Datumsnähe; voll bei 30 Durchgängen oder
     gleicher MantisX-ID). Beide Einträge werden zusammen gespeichert (Journal → Cloud-Abgleich); die MantisX-ID wandert
