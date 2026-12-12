@@ -39,6 +39,7 @@ const LOCAL_ONLY_META_KEYS = {
   [trash.LEGACY_TRASH_META_KEY]: 'alter Papierkorb (wird migriert)',
   backupFileHandle: 'entfernte Datei-Verknüpfung (wird beim Start gelöscht)',
   backupFileSync: 'entfernte Datei-Verknüpfung (wird beim Start gelöscht)',
+  importNamesFilled: 'Merker „Import-Namen einmal nachgetragen“ je Gerät (Einträge selbst reisen per Sync)',
   afterSaveOffer: 'entfernte Einstellung „Nach dem Speichern Backup & PNG anbieten“ (wird beim Start gelöscht)'
 };
 

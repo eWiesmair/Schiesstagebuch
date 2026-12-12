@@ -64,7 +64,7 @@ verlässt sie die App.
     Funktionen → MantisX** (Standard: aus; mit Cloud-Abgleich auf allen Geräten gleich); Einträge mit MantisX-Daten zeigen die Karte immer
   - **MantisX-Export importieren** (Einstellungen → Funktionen → MantisX, bei freigeschaltetem MantisX): beide CSV-Dateien des
     MantisX-Exports (`…-sessions.csv`, `…-shots.csv`) wählen → Waffe je MantisX-Waffe zuordnen (Vorschlag über den
-    Namen) → Vorschau je Tag → Importieren. Je Tag und Waffe eine DryFire-Aktivität; Sessions „live fire“ kommen zum
+    Namen) → Vorschau je Tag → Importieren. Je Tag und Waffe eine DryFire-Aktivität (neu angelegt mit „Übung / Programm“ = „MantisX“); Sessions „live fire“ kommen zum
     Training des Tages mit dieser Waffe (sonst neues Training ohne Ablauf, Schusszahl = Summe). Je MantisX-Session ein
     Durchgang: Ø Score aus den Einzelschüssen (der Session-Score der Liste ist bei Ziehübungen 0,0 und bei
     „1-Nachladen-1“ ein anderer Wert), bei Ziehübungen beste und Ø Ziehzeit, sonst Dauer bis zum letzten Schuss,
@@ -76,7 +76,7 @@ verlässt sie die App.
   - **Laser Academy** (eigene Funktion unter **Einstellungen → Funktionen → Laser Academy**, Standard: aus; Freigabe
     `laserEnabled` mit Cloud-Abgleich und Backup): beide CSV-Dateien des Exports der Mantis Laser Academy
     (`…-sessions.csv`, `…-shots.csv`) wählen → Waffe zuordnen → Vorschau je Tag → Importieren. Eigene
-    DryFire-Einträge, getrennt von MantisX-Einträgen am selben Tag (je Tag und Waffe ein Eintrag, je Session ein
+    DryFire-Einträge (neu angelegt mit „Übung / Programm“ = „Laser Academy“), getrennt von MantisX-Einträgen am selben Tag (je Tag und Waffe ein Eintrag, je Session ein
     Durchgang mit ID `la:<Session-ID>`, Dauer Start → Ende). Am Durchgang gespeichert: Scheiben (`laser.targets`,
     IDs wie `4-7`), Entfernung in m und jeder Schuss (`laserShots`: Zeit, Score, Lage x/y als Anteil des Scheibenbilds).
     Kennzahlen: Punkte, Ringtreffer mit Ø Ring (Score 2–10 = Ring der Ringscheibe `4-7`), Treffer auf Formen-/
@@ -86,6 +86,11 @@ verlässt sie die App.
     Einträge und entfernte Durchgänge wie bei MantisX (`mantisDeletedIds` enthält auch `la:`-IDs). Ringscheibe als
     Vorlage „Laser Ringscheibe 1–10 + X“ (ISSF-Präzisionsscheibe verkleinert: 10er Ø 19,6 mm, Ringbreite 9,8 mm).
     Ältere App-Versionen verwerfen beim Speichern eines solchen Eintrags die Laser-Felder.
+  - **Import-Name zum Suchen:** Der Import trägt bei neu angelegten DryFire-Einträgen die Quelle ins Feld „Übung /
+    Programm“ ein (Tagebuch-Suche „laser“ bzw. „mantisx“; auch im Bild, Trainingsnachweis und Dateinamen); bestehende
+    Einträge behalten ihren Namen. Ältere Import-Einträge ohne Namen werden je Gerät **einmal** beim Start ergänzt
+    (Merker `importNamesFilled`, nur auf dem Gerät; geänderte Einträge gehen per Cloud-Abgleich mit, ohne neues
+    `updatedAt`). Ein danach von Hand geleerter Name bleibt leer.
   - **Laser-Ansicht im Eintrag** (Bereich „Laser Academy“, nur mit Laser-Schüssen; Auswahl „Alle“ oder je Durchgang):
     **Laser-Trefferbild** der nachgebildeten Ringscheibe in mm (Ringtreffer, Ø, Treffpunkt, Streuung – wie beim
     Trefferbild von Hand), **Scheibenwand** mit allen aufgestellten Scheiben (Reihenfolge wie im Export) und ihren

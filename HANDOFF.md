@@ -1,14 +1,19 @@
 # HANDOFF
-- **Datum:** 2026-12-12 | **Branch/Tag:** `claude/elegant-franklin-3z73w1` (PR „Laser Academy – PR 2“, Basis main nach #151) | **Status:** `stabil`
+- **Datum:** 2026-12-12 | **Branch/Tag:** `claude/elegant-franklin-3z73w1` (PR „Import-Name Übung/Programm“, Basis main nach #152) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR, Laser Academy PR 2): Laser-Ansicht im Eintrag** (`#entryLaserSection`, nur mit Laser-Schüssen; keine Datenänderung).
+- **Neu (dieser PR): Import trägt „Übung / Programm“ ein** (Nutzerwunsch: Laser-/MantisX-Einträge per Suche finden).
+  - `planMantisImport`: neu angelegte DryFire-Einträge bekommen `competitionName` = Quelle („Laser Academy“ / „MantisX“); bestehende Einträge behalten ihren Namen (auch wenn leer).
+  - Einmaliges Nachtragen je Gerät beim Start (`ui/sessions.js` `fillImportNamesOnce` → `core/mantisImport.js` `fillImportName`): DryFire mit importierten Durchgängen + leerem Namen; `updatedAt` bleibt (neuere Änderung anderswo gewinnt); Merker `importNamesFilled` nur lokal. Danach nie wieder (Nutzerentscheid A: von Hand geleerter Name bleibt leer).
+  - Tagebuch-Karte: Quelle nicht doppelt (Unterzeile ohne Sensorname, wenn gleich dem Namen; `summarizeEntry`).
+  - Filter: nur Textsuche (Nutzerentscheid, kein neuer Filter).
+  - Verifiziert lokal: Lint, 569 Unit-Tests, Build, volle E2E 164/164; echter Export: Suche „laser“ findet 5 von 5 (vorher 0).
+- **PR 2 (#152, gemergt): Laser-Ansicht im Eintrag** (`#entryLaserSection`, nur mit Laser-Schüssen; keine Datenänderung).
   - Auswahl „Alle“ / je Durchgang (Chips, ab 2 Laser-Durchgängen). Laser-Trefferbild der Ringscheibe in mm über `renderTargetSvg` (Ringtreffer, Ø, Treffpunkt, Streuung).
   - Scheibenwand: alle Scheiben der Session (Reihenfolge wie im Export) als SVG im Bildmaß 396×512, Treffer farbig; unbekannte Scheibe als Platzhalter mit Hinweis. Legende: Ringtreffer, Formen/Zahlen, Scheibe unklar, daneben, nicht erkannt.
   - Zeit zum vorigen Schuss als Balken (Farbe je Art).
   - Zuordnung beim Anzeigen (`core/laserWall.js`): gespeichertes `t` gilt, sonst Score ≥2 → einzige Ringscheibe, Score 1 → Formen-/Zahlenscheibe, auf deren vermessenem Feld die Lage liegt (unbekannte Scheiben kommen immer in Frage), beide → „unklar“.
   - Geprüft mit echtem Export (lokal): Ringgeometrie stimmt bei allen 52 Ringtreffern auf ±0,3 mm mit der Mantis-Wertung (10 ≤ 9,8 mm, 9 bis 19,6 mm …).
-- Verifiziert lokal: Lint, 566 Unit-Tests (neu `tests/laserWall.test.js`), Build, volle E2E 162/162 (`e2e/laserImport.spec.js` erweitert).
 - **PR 1 (#151, gemergt):** Laser Academy als eigene Funktion mit CSV-Import:
   - Einstellungen → Funktionen → Laser Academy, Schalter `laserEnabled` (Standard aus; Sync + Backup).
   - CSV-Import des Exports der Mantis Laser Academy (`…-sessions.csv` + `…-shots.csv`): Waffe zuordnen → Vorschau je Tag → Import. Eigene DryFire-Einträge, **getrennt von MantisX** am selben Tag (`planMantisImport` Option `source`, Filter über Laser-Durchgänge).
@@ -37,6 +42,7 @@
 - Bisherige gelten: Datenkonsistenz-Test nie abschwächen; IndexedDB nur über `core/db.js`; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen; nur erfundene Testdaten.
 
 ## Offene Punkte & bekannte Bugs
+- Import-Namen: Backup-Einspielen nach dem ersten Start (Merker gesetzt) trägt nicht nach; MantisX-„live fire“ (Training) hat kein Namensfeld.
 - Ältere App-Versionen: verwerfen `laser`/`laserShots` und `la:`-IDs beim Speichern, melden `laserEnabled` als unbekannt (Löschliste wird von neueren per Vereinigung ergänzt).
 - Keine Auswertung über mehrere Einträge (PR 4). Laser-Ansicht nicht im PNG-Bild/Trainingsnachweis; kein „Als PNG“ für das Laser-Trefferbild.
 - Reihenfolge der Scheibenwand = Export-Reihenfolge, nicht die echte Aufstellung an der Wand (ungeprüft).
