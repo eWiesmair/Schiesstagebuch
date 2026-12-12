@@ -128,7 +128,7 @@ z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 | `mantisDeletedIds` | MantisX-IDs gelöschter Einträge (Laser Academy mit Präfix `la:`) | Vereinigung |
 | `settings` | `mantisEnabled`, `laserEnabled`, `recordOptions` (wie Cloud-Abgleich); ältere Backups ggf. mit `afterSaveOffer` (entfernt, wird übergangen) | nur hier nicht gesetzte, vom Standard abweichende |
 
-Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, Cloud-Konfiguration/-Schlüssel/-Lesezeiger, automatischer Abgleich,
+Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `importNamesFilled`, Cloud-Konfiguration/-Schlüssel/-Lesezeiger, automatischer Abgleich,
 Änderungsprotokoll, Papierkorb, Entwurf.
 
 ### Ebene 4 – Abgleich zwischen Geräten/Adressen

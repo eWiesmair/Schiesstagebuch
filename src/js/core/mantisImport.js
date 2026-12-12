@@ -326,6 +326,8 @@ export function planMantisImport(items, existingSessions, {
     state.sensorRuns = runs;
     if (!existing) {
       if (weapon) applyWeaponToState(state, weapon);
+      // DryFire: Quelle als „Übung / Programm“ (zum Suchen); bestehende Einträge behalten ihren Namen
+      if (group.sessionType === 'dryfire') state.competitionName = MANTIS_SOURCE_LABELS[source] || '';
       if (group.sessionType === 'training') {
         state.withFormat = false;
         state.shotCount = runs.reduce((acc, r) => acc + (r.shots === '' ? 0 : r.shots), 0);
@@ -353,4 +355,20 @@ export function describeMantisPlan(stats) {
   if (stats.unchanged) parts.push(`${stats.unchanged} unverändert`);
   if (stats.blocked) parts.push(`${stats.blocked} im Editor offen (übersprungen)`);
   return parts.join(' · ') || 'keine Sessions';
+}
+
+/**
+ * Einmaliges Nachtragen (vor dem Import-Namen angelegte Einträge): DryFire-Eintrag mit importierten Durchgängen und
+ * leerem „Übung / Programm“ bekommt die Quelle als Namen („Laser Academy“, wenn alle importierten Durchgänge aus der
+ * Laser Academy stammen, sonst „MantisX“). Ändert den gespeicherten Eintrag direkt; true, wenn geändert.
+ * updatedAt bleibt: Eine neuere Änderung auf einem anderen Gerät (z. B. Name gelöscht) gewinnt im Cloud-Abgleich.
+ */
+export function fillImportName(session) {
+  if (!session || getSessionType(session) !== 'dryfire' || String(session.competitionName || '').trim()) return false;
+  const imported = (Array.isArray(session.sensorRuns) ? session.sensorRuns : [])
+    .map(r => createSensorRun(r))
+    .filter(r => r.mantisId && !isEmptySensorRun(r));
+  if (!imported.length) return false;
+  session.competitionName = MANTIS_SOURCE_LABELS[imported.every(isLaserRun) ? 'laser' : 'mantisx'];
+  return true;
 }

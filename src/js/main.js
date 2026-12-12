@@ -26,7 +26,7 @@ import { bindMasterEvents } from './ui/master.js';
 import { bindProofEvents } from './ui/proof.js';
 import { renderCanvas } from './ui/preview.js';
 import { bindStorageEvents, initBackupReminder, loadSettingsFromDb, requestPersistentStorage } from './ui/storage.js';
-import { refreshSessionsFromDb } from './ui/sessions.js';
+import { fillImportNamesOnce, refreshSessionsFromDb } from './ui/sessions.js';
 import { loadTrash } from './ui/trash.js';
 import { bindCloudEvents, initCloud } from './ui/cloud.js';
 import { isShotLink } from './core/shotLink.js';
@@ -91,6 +91,7 @@ export async function init() {
     await loadSettingsFromDb();
     store.mantisDeletedIds = mergeMantisDeletedIds(await dbGetMeta(MANTIS_DELETED_META_KEY, []));
     await refreshSessionsFromDb();
+    await fillImportNamesOnce();
     // Wertungsmodi: beim ersten Start die Standard-Modi anlegen
     const savedProfiles = await dbGetMeta('scoringProfiles', null);
     store.scoringProfiles = sanitizeScoringProfileList(savedProfiles || DEFAULT_SCORING_PROFILES);

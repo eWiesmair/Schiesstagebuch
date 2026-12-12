@@ -90,9 +90,10 @@ test('Laser Academy: eigene Funktion, neue Scheibe gemeldet, Tutorials überspru
   await expect(page.locator('#entryLaserLegend')).toHaveText('5× Ringtreffer');
   await expect(page.locator('#entryLaserTimesSvg rect')).toHaveCount(5);
 
-  // Editor zeigt die Laser-Zusatzwerte je Durchgang
+  // Editor zeigt die Laser-Zusatzwerte je Durchgang; Übung / Programm = Quelle
   await page.click('#btnEntryEdit');
   await visible(page, 'viewEditor');
+  await expect(page.locator('#inputCompetitionName')).toHaveValue('Laser Academy');
   await expect(page.locator('#sensorRuns [data-role="extra"]').nth(1))
     .toContainText('Laser-Academy-Import · 21 Punkte · 2 Ringtreffer, Ø 9,5 · 2× Formen/Zahlen · 1× daneben · 1× nicht erkannt · 3 m');
 });
@@ -104,4 +105,55 @@ test('Laser Academy: Laser-Datei in der MantisX-Karte wird abgelehnt', async ({ 
   await page.setInputFiles('#inputMantisCsv', laserFiles());
   await expect(page.locator('#toast')).toContainText('stammt aus Laser Academy');
   await expect(page.locator('#mantisImportPreview')).toBeHidden();
+});
+
+// Einträge ändern bzw. Meta-Merker löschen, ohne die App (direkt in IndexedDB)
+function editDb(page, { clearNames = false, dropFlag = false }) {
+  return page.evaluate(({ clearNames, dropFlag }) => new Promise((resolve, reject) => {
+    const req = indexedDB.open('SchiessTagebuchDB');
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const tx = req.result.transaction(['sessions', 'meta'], 'readwrite');
+      if (dropFlag) tx.objectStore('meta').delete('importNamesFilled');
+      if (clearNames) {
+        const all = tx.objectStore('sessions').getAll();
+        all.onsuccess = () => all.result.forEach(s => tx.objectStore('sessions').put({ ...s, competitionName: '' }));
+      }
+      tx.oncomplete = () => { req.result.close(); resolve(); };
+      tx.onerror = () => reject(tx.error);
+    };
+  }), { clearNames, dropFlag });
+}
+
+test('Laser Academy: Import-Name wird für ältere Einträge einmal nachgetragen, danach nie wieder', async ({ page }) => {
+  await openLaser(page);
+  await page.locator('#toggleLaser').check({ force: true });
+  await page.setInputFiles('#inputLaserCsv', laserFiles());
+  await page.click('#btnLaserImport');
+  await expect(page.locator('#toast')).toContainText('Laser Academy importiert');
+  const nameOf = async (date) => {
+    await goHome(page);
+    await page.click('#homeTileLogbook');
+    await page.locator('#logbookList > button', { hasText: date }).click();
+    await page.click('#btnEntryEdit');
+    await visible(page, 'viewEditor');
+    return page.locator('#inputCompetitionName');
+  };
+
+  // wie vor dieser Version: Einträge ohne Namen, Merker fehlt → beim Start nachgetragen
+  await editDb(page, { clearNames: true, dropFlag: true });
+  await page.reload();
+  await visible(page, 'viewHome');
+  await expect(await nameOf('21.11.2026')).toHaveValue('Laser Academy');
+  // Suche findet die Einträge über den Namen
+  await goHome(page);
+  await page.click('#homeTileLogbook');
+  await page.fill('#filterSearch', 'laser academy');
+  await expect(page.locator('#logbookList > button')).toHaveCount(2);
+
+  // später von Hand geleert: bleibt leer
+  await editDb(page, { clearNames: true });
+  await page.reload();
+  await visible(page, 'viewHome');
+  await expect(await nameOf('21.11.2026')).toHaveValue('');
 });

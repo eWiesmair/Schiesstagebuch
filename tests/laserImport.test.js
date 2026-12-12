@@ -6,13 +6,14 @@ import {
 import {
   getLaserTarget, laserRingGeometryMm, laserShotToMm, normalizeLaserInfo, normalizeLaserShots, summarizeLaserShots
 } from '../src/js/core/laser.js';
-import { parseMantisCsv, planMantisImport, readMantisSessions } from '../src/js/core/mantisImport.js';
+import { fillImportName, parseMantisCsv, planMantisImport, readMantisSessions } from '../src/js/core/mantisImport.js';
 import {
   createSensorRun, describeSensorRun, getMantisIds, getSensorKpis, getSensorName, isLaserRun, normalizeMantisId, summarizeSensor
 } from '../src/js/core/sensor.js';
 import { mergeMantisDeletedIds } from '../src/js/core/journal.js';
 import { buildBackupObject, normalizeImportedSession } from '../src/js/core/backup.js';
-import { describeEntryDetails } from '../src/js/core/entry.js';
+import { describeEntryDetails, summarizeEntry } from '../src/js/core/entry.js';
+import { cloneSessionToEditor } from '../src/js/core/model.js';
 import { sanitizeTarget } from '../src/js/core/targets.js';
 
 const TZ = 'Europe/Vienna';
@@ -164,6 +165,49 @@ describe('Laser Academy: Import planen', () => {
     expect(day).toMatchObject({ sessionType: 'dryfire', sensor: 'mantisx' });
     expect(day.sensorRuns.map(r => r.mantisId)).toEqual(['la:30000002', 'la:30000003']);
     expect(day.sensorRuns[1].laserShots).toHaveLength(6);
+    expect(day.competitionName).toBe('Laser Academy'); // Übung / Programm = Quelle
+  });
+
+  it('Import-Name: neue MantisX-DryFire-Einträge heißen „MantisX“, bestehende behalten ihren Namen', () => {
+    const mxItems = readMantisSessions(parseMantisCsv(`ID,Date,Score,Fire Type,Gun Type,Firearm,Drill Name,Shot Count
+10000900,2026-11-21 16:00:00 UTC,80.0,dry practice,pistol,,Open Training,3
+`).rows, [], { timeZone: TZ });
+    const mx = planMantisImport(mxItems, [], { nowIso: '2026-12-01T09:00:00.000Z' }).toWrite;
+    expect(mx[0].competitionName).toBe('MantisX');
+    // Eintrag ohne Namen (z. B. von Hand geleert) bekommt beim Ergänzen keinen
+    const cleared = { ...mx[0], competitionName: '' };
+    const mx2 = readMantisSessions(parseMantisCsv(`ID,Date,Score,Fire Type,Gun Type,Firearm,Drill Name,Shot Count
+10000901,2026-11-21 16:30:00 UTC,82.0,dry practice,pistol,,Open Training,2
+`).rows, [], { timeZone: TZ });
+    const again = planMantisImport(mx2, [cleared], { nowIso: '2026-12-01T11:00:00.000Z' });
+    expect(again.toWrite[0].competitionName).toBe('');
+  });
+
+  it('Tagebuch-Karte: Name als Titel, Quelle nicht doppelt darunter', () => {
+    const day = plan().toWrite.find(s => s.date === '2026-11-21');
+    const card = summarizeEntry(cloneSessionToEditor(day));
+    expect(card.title).toBe('Laser Academy');
+    expect(card.subtitle).not.toContain('Laser Academy');
+    const own = summarizeEntry(cloneSessionToEditor({ ...day, competitionName: 'Ziehen' }));
+    expect(own.title).toBe('Ziehen');
+    expect(own.subtitle).toContain('Laser Academy');
+  });
+
+  it('Import-Name nachtragen: nur DryFire mit importierten Durchgängen und leerem Namen', () => {
+    const laser = plan().toWrite.map(s => ({ ...s, competitionName: '' }));
+    const s = laser[0];
+    expect(fillImportName(s)).toBe(true);
+    expect(s.competitionName).toBe('Laser Academy');
+    expect(s.updatedAt).toBe(laser[0].updatedAt);
+    expect(fillImportName(s)).toBe(false); // schon benannt
+    const mantis = { ...s, competitionName: '', sensorRuns: [{ drill: 'Open', shots: 3, mantisId: '123' }, ...s.sensorRuns] };
+    expect(fillImportName(mantis)).toBe(true);
+    expect(mantis.competitionName).toBe('MantisX');
+    const own = { ...s, competitionName: 'Ziehen' };
+    expect(fillImportName(own)).toBe(false);
+    expect(own.competitionName).toBe('Ziehen');
+    expect(fillImportName({ ...s, competitionName: '', sensorRuns: [{ drill: 'Hand', shots: 5 }] })).toBe(false);
+    expect(fillImportName({ ...s, competitionName: '', sessionType: 'training' })).toBe(false);
   });
 
   it('erneuter Import: nichts zu tun; gelöschte Laser-IDs werden nicht wieder angelegt', () => {

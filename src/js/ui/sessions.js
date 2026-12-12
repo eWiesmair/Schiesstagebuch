@@ -1,5 +1,6 @@
 // Tagebuch-Operationen: speichern, laden, löschen, Vorlage, Migration.
-import { dbGetAllSessions, dbPutSession, dbPutSessions } from '../core/db.js';
+import { dbGetAllSessions, dbGetMeta, dbPutSession, dbPutSessions, dbSetMeta } from '../core/db.js';
+import { fillImportName } from '../core/mantisImport.js';
 import { createSensorRun, isEmptySensorRun } from '../core/sensor.js';
 import { formatShortDate } from '../core/format.js';
 import { applyProfileToState } from '../core/masterdata.js';
@@ -70,6 +71,20 @@ async function normalizeStoredSessions() {
     await dbPutSessions([...changed]);
   } catch (err) {
     console.warn('Verknüpfung/Kennzahlen der Einträge nicht gespeichert:', err);
+  }
+}
+
+// Einmal je Gerät: Import-Einträgen ohne „Übung / Programm“ die Quelle als Namen geben (siehe fillImportName).
+// Danach nie wieder – ein später von Hand gelöschter Name bleibt leer.
+export async function fillImportNamesOnce() {
+  try {
+    if (await dbGetMeta('importNamesFilled', false)) return;
+    const changed = store.sessions.filter(fillImportName);
+    if (changed.length) await dbPutSessions(changed);
+    await dbSetMeta('importNamesFilled', true);
+    if (changed.length) renderSessionViews();
+  } catch (err) {
+    console.warn('Namen der Import-Einträge nicht nachgetragen:', err);
   }
 }
 

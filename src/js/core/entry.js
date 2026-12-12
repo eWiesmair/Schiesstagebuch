@@ -28,10 +28,11 @@ export function summarizeEntry(entry, profiles = []) {
   const distance = type.distance && !ipsc ? entry.distance : '';
   // Training (und Bewerb ohne Name): Disziplin wie „Fallscheibe · 200m“ als Titel, Waffe darunter
   const discipline = !name && type.live ? [getScoringLabel(entry, profiles), distance].filter(Boolean).join(' · ') : '';
+  const sensor = type.result ? '' : sensorLabel(entry); // DryFire "MantisX", Training "MantisX Ø 85,3"
   const details = [
     name || discipline ? weapon : '',
     discipline ? '' : distance,
-    type.result ? '' : sensorLabel(entry), // DryFire "MantisX", Training "MantisX Ø 85,3"
+    sensor.toLowerCase() === name.toLowerCase() ? '' : sensor, // nicht doppelt, wenn der Name die Quelle ist
     entry.location
   ];
   const { result, extra } = summarizeResult(entry, type, ipsc);
