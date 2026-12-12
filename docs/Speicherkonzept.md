@@ -110,7 +110,7 @@ speichern“ – Handy: Teilen-Menü, PC: Download – und Schalter Backup-Erinn
 (`main.js`: `removeLegacyData`). Variante C (automatischer Download) wurde nicht umgesetzt.
 
 Die Backup-Datei enthält immer **alles** (Einträge, alle Stammdaten, Schützendaten, Behördenkontakte, MantisX-IDs gelöschter
-Einträge, Einstellungen wie im Cloud-Abgleich: MantisX-Freigabe, Nachweis-Optionen – Feld
+Einträge, Einstellungen wie im Cloud-Abgleich: MantisX- und Laser-Academy-Freigabe, Nachweis-Optionen – Feld
 `settings`) mit Zeitstempel im Namen,
 z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 
@@ -125,8 +125,8 @@ z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 | `customWeapons`, `customAmmo`, `customRanges`, `targets`, `scoringProfiles`, `clubs` | Stammdaten (Meta gleichen Namens) | zusammenführen |
 | `shooterProfile` | Schützendaten (Meta `shooterProfile`) | nur wenn hier noch leer |
 | `authorityLog` | Behördenkontakte | zusammenführen |
-| `mantisDeletedIds` | MantisX-IDs gelöschter Einträge | Vereinigung |
-| `settings` | `mantisEnabled`, `recordOptions` (wie Cloud-Abgleich); ältere Backups ggf. mit `afterSaveOffer` (entfernt, wird übergangen) | nur hier nicht gesetzte, vom Standard abweichende |
+| `mantisDeletedIds` | MantisX-IDs gelöschter Einträge (Laser Academy mit Präfix `la:`) | Vereinigung |
+| `settings` | `mantisEnabled`, `laserEnabled`, `recordOptions` (wie Cloud-Abgleich); ältere Backups ggf. mit `afterSaveOffer` (entfernt, wird übergangen) | nur hier nicht gesetzte, vom Standard abweichende |
 
 Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, Cloud-Konfiguration/-Schlüssel/-Lesezeiger, automatischer Abgleich,
 Änderungsprotokoll, Papierkorb, Entwurf.

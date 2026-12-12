@@ -5,7 +5,7 @@ import { countChangesSince, describeStorageLocation, detectBrowser } from '../co
 import { store } from '../store.js';
 import { renderBackupView } from './backup.js';
 import { renderDisciplineUI } from './discipline.js';
-import { renderMantisImport } from './mantisImport.js';
+import { renderLaserImport, renderMantisImport } from './mantisImport.js';
 import { setSectionSummary } from './collapsible.js';
 import { byId } from './dom.js';
 import { triggerBlobDownload } from './export.js';
@@ -113,6 +113,7 @@ export async function shareOrDownloadJson(json, filename, title) {
 // Über den Cloud-Abgleich geteilte Einstellungen (journal.js: SYNC_SETTINGS) laden – beim Start und nach dem Einspielen
 export async function loadSettingsFromDb() {
   store.mantisEnabled = (await dbGetMeta('mantisEnabled', false)) === true;
+  store.laserEnabled = (await dbGetMeta('laserEnabled', false)) === true;
   store.recordOptions = sanitizeRecordOptions(await dbGetMeta('recordOptions', null));
 }
 
@@ -124,7 +125,15 @@ export async function setMantisEnabled(enabled) {
   renderMantisImport();
 }
 
+// Einstellungen → Funktionen: Laser Academy (wird über den Cloud-Abgleich geteilt)
+export async function setLaserEnabled(enabled) {
+  store.laserEnabled = Boolean(enabled);
+  await dbSetMeta('laserEnabled', store.laserEnabled);
+  renderLaserImport();
+}
+
 export function bindStorageEvents() {
   byId('toggleMantis').addEventListener('change', (e) => setMantisEnabled(e.target.checked));
+  byId('toggleLaser').addEventListener('change', (e) => setLaserEnabled(e.target.checked));
   byId('toggleBackupReminder').addEventListener('change', (e) => setBackupReminderEnabled(e.target.checked));
 }

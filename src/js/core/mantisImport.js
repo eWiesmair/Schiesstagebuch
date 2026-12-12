@@ -5,7 +5,7 @@ import { MAX_SENSOR_RUNS } from './constants.js';
 import { mergeMantisDeletedIds } from './journal.js';
 import { applyWeaponToState } from './masterdata.js';
 import { cloneSessionToEditor, createId } from './model.js';
-import { createSensorRun, getMantisIds, normalizeMantisIdList } from './sensor.js';
+import { createSensorRun, getMantisIds, isEmptySensorRun, isLaserRun, normalizeMantisIdList } from './sensor.js';
 import { getSessionType } from './sessionType.js';
 import { toStoredSession } from './session.js';
 
@@ -41,14 +41,24 @@ export function parseCsv(text) {
   return rows;
 }
 
+// Pflichtspalten je Export: MantisX (Sensor) und Mantis Laser Academy (Laser-Trockentraining)
 const REQUIRED = {
-  sessions: ['ID', 'Date', 'Score', 'Fire Type', 'Drill Name', 'Shot Count'],
-  shots: ['Session ID', 'Time Stamp', 'Score']
+  mantisx: {
+    sessions: ['ID', 'Date', 'Score', 'Fire Type', 'Drill Name', 'Shot Count'],
+    shots: ['Session ID', 'Time Stamp', 'Score']
+  },
+  laser: {
+    sessions: ['ID', 'Targets', 'Start Time', 'End Time', 'Drill Name'],
+    shots: ['Session ID', 'Score', 'Index', 'Position X', 'Position Y', 'Time']
+  }
 };
 
+// Bezeichnung des Exports für Texte
+export const MANTIS_SOURCE_LABELS = { mantisx: 'MantisX', laser: 'Laser Academy' };
+
 /**
- * Erkennt eine Datei des MantisX-Exports. Vor der Kopfzeile stehen Angaben wie „Username,…“.
- * Ergebnis { kind: 'sessions' | 'shots', rows: [{ Spalte: Wert }] } oder null (keine MantisX-CSV).
+ * Erkennt eine Datei des MantisX- oder Laser-Academy-Exports. Vor der Kopfzeile stehen Angaben wie „Username,…“.
+ * Ergebnis { kind: 'sessions' | 'shots', source: 'mantisx' | 'laser', rows: [{ Spalte: Wert }] } oder null.
  */
 export function parseMantisCsv(text) {
   const rows = parseCsv(text);
@@ -56,11 +66,12 @@ export function parseMantisCsv(text) {
   if (headIndex < 0) return null;
   const header = rows[headIndex].map(h => String(h).trim());
   const kind = header[0] === 'Session ID' ? 'shots' : 'sessions';
-  if (!REQUIRED[kind].every(col => header.includes(col))) return null;
+  const source = ['laser', 'mantisx'].find(src => REQUIRED[src][kind].every(col => header.includes(col)));
+  if (!source) return null;
   const records = rows.slice(headIndex + 1)
     .filter(r => r.some(v => String(v).trim() !== ''))
     .map(r => Object.fromEntries(header.map((h, i) => [h, String(r[i] === undefined ? '' : r[i]).trim()])));
-  return { kind, rows: records };
+  return { kind, source, rows: records };
 }
 
 /* ----------------------------- Zeit und Datum ---------------------------- */
@@ -220,11 +231,17 @@ export function collectKnownMantisIds(sessions, { trash = [], deletedIds = [] } 
   return known;
 }
 
+// Laser-Academy- und MantisX-Daten stehen in getrennten Einträgen: ein Eintrag „gehört“ der Laser Academy, sobald er
+// einen Laser-Durchgang enthält
+const hasLaserRuns = (s) => (s.sensorRuns || []).some(r => r && !isEmptySensorRun(createSensorRun(r)) && isLaserRun(r));
+const fitsSource = (s, source) => (source === 'laser' ? hasLaserRuns(s) : !hasLaserRuns(s));
+
 // Vorhandene Aktivität für eine Gruppe: zuerst eine mit schon importierten Sessions der Gruppe, sonst gleicher
-// Tag und gleiche Art mit derselben Waffe (oder einer Seite ohne Waffe)
-function findExisting(list, group, weaponId) {
+// Tag und gleiche Art mit derselben Waffe (oder einer Seite ohne Waffe) – nur Einträge desselben Exports
+// (Laser Academy: nur Einträge mit Laser-Durchgängen; MantisX: nur Einträge ohne)
+function findExisting(list, group, weaponId, source) {
   const ids = new Set(group.items.map(i => i.mantisId));
-  const sameDay = list.filter(s => s.date === group.date && getSessionType(s) === group.sessionType);
+  const sameDay = list.filter(s => s.date === group.date && getSessionType(s) === group.sessionType && fitsSource(s, source));
   return list.find(s => (s.sensorRuns || []).some(r => r && ids.has(String(r.mantisId || ''))))
     || sameDay.find(s => (s.weaponId || '') === weaponId)
     || sameDay.find(s => !s.weaponId || !weaponId)
@@ -239,11 +256,13 @@ function findExisting(list, group, weaponId) {
  * - schon importierte Sessions (collectKnownMantisIds: in irgendeiner Aktivität, auch nach Änderung von Tag,
  *   Art oder Waffe, sowie entfernte/gelöschte) bleiben unverändert und werden nicht erneut angelegt
  * - Aktivität im Editor offen (editorId) → übersprungen
+ * - source 'laser' (Laser Academy): nur Einträge mit Laser-Durchgängen werden ergänzt, sonst ein neuer Eintrag;
+ *   'mantisx' (Standard): nie ein Eintrag mit Laser-Durchgängen
  * weaponFor(firearm) liefert die Waffe aus den Stammdaten oder null; trash/deletedIds: siehe collectKnownMantisIds.
  * Ergebnis { toWrite, days: [{ date, sessionType, firearm, weaponName, action, added, replaced, unchanged, removed, skipped }], stats }
  */
 export function planMantisImport(items, existingSessions, {
-  weaponFor = () => null, editorId = '', trash = [], deletedIds = [], nowIso = new Date().toISOString()
+  source = 'mantisx', weaponFor = () => null, editorId = '', trash = [], deletedIds = [], nowIso = new Date().toISOString()
 } = {}) {
   const known = collectKnownMantisIds(existingSessions, { trash, deletedIds });
   const working = new Map((existingSessions || []).map(s => [s.id, s]));
@@ -275,7 +294,7 @@ export function planMantisImport(items, existingSessions, {
       stats.unchanged += 1;
       return;
     }
-    const existing = findExisting([...working.values()], group, weapon ? weapon.id : '');
+    const existing = findExisting([...working.values()], group, weapon ? weapon.id : '', source);
     day.weaponName = existing ? (existing.weaponName || '') : (weapon ? weapon.name : '');
     if (existing) day.action = 'update';
     if (existing && editorId && existing.id === editorId) {

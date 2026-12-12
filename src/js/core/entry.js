@@ -1,7 +1,6 @@
 // Gespeicherter Eintrag: Kurzfassung für die Tagebuch-Liste und Eckdaten für die Ansicht (reine Funktionen).
 import { formatAwardResult, formatPlacement, getCompetitionName, getPlacementParts, isCompetition } from './competition.js';
-import { SENSORS } from './constants.js';
-import { describeSensorProblems, describeSensorRun, formatSensorScore, formatSensorSeconds, hasSensor, isDryfire, summarizeSensor } from './sensor.js';
+import { describeSensorProblems, describeSensorRun, formatSensorScore, formatSensorSeconds, getSensorName, hasSensor, isDryfire, summarizeSensor } from './sensor.js';
 import { formatGermanDecimal, formatHitFactor, formatPercent, formatSeconds, formatShortDate } from './format.js';
 import { findProfileForState } from './masterdata.js';
 import { getShotsFired, getWeaponLabel } from './model.js';
@@ -71,7 +70,9 @@ function summarizeResult(entry, type, ipsc) {
   // DryFire mit Sensor-Wertung: Ø Score, dazu die Trockenschüsse (Training: Treffer bleiben das Ergebnis)
   if (hasSensor(entry) && isDryfire(entry)) {
     const d = summarizeSensor(entry);
-    return { result: d.avgScore === null ? '' : `Ø ${formatSensorScore(d.avgScore)}`, extra: d.shots ? `${d.shots} Schuss` : '' };
+    // Nur Laser-Durchgänge (ohne Score 0–100): Ø Ring der Laser-Schüsse
+    const laserRing = d.avgScore === null && d.laser && d.laser.ringAvg !== null ? `Ø Ring ${formatSensorScore(d.laser.ringAvg)}` : '';
+    return { result: d.avgScore === null ? laserRing : `Ø ${formatSensorScore(d.avgScore)}`, extra: d.shots ? `${d.shots} Schuss` : '' };
   }
   if (!type.shooting) {
     const award = formatAwardResult(entry);
@@ -94,7 +95,7 @@ const onlyManualHf = (st) => st.hitFactorManual && st.totalShots === 0 && st.pen
 // Sensor-Daten: DryFire "MantisX", Training "MantisX Ø 85,3" (mit Score); ohne Sensor ''
 function sensorLabel(entry) {
   if (!hasSensor(entry)) return '';
-  const name = SENSORS[entry.sensor];
+  const name = getSensorName(entry);
   if (isDryfire(entry)) return name;
   const { avgScore } = summarizeSensor(entry);
   return avgScore === null ? name : `${name} Ø ${formatSensorScore(avgScore)}`;
@@ -135,7 +136,7 @@ function sensorRows(entry) {
   if (!hasSensor(entry)) return [];
   const d = summarizeSensor(entry);
   const dry = isDryfire(entry);
-  const label = (text) => (dry ? text : `${SENSORS[entry.sensor]} ${text}`);
+  const label = (text) => (dry ? text : `${getSensorName(entry)} ${text}`);
   return [
     [label('Ø Score'), d.avgScore === null ? '' : formatSensorScore(d.avgScore)],
     [label('Schuss'), d.shots ? (dry ? `${d.shots} (trocken)` : String(d.shots)) : ''],
@@ -144,6 +145,9 @@ function sensorRows(entry) {
     [label(dry ? 'Bester Split' : 'bester Split'), d.bestSplit === null ? '' : formatSensorSeconds(d.bestSplit)],
     [label('Dauer'), d.duration === null ? '' : formatSensorSeconds(d.duration)],
     [label('Fehlerbilder'), describeSensorProblems(d.problems)],
+    // Laser Academy: Punkte und Ringtreffer der Laser-Schüsse
+    [label('Laser-Punkte'), d.laser ? String(d.laser.points) : ''],
+    [label('Laser Ø Ring'), d.laser && d.laser.ringAvg !== null ? `${formatSensorScore(d.laser.ringAvg)} (${d.laser.ringHits} Ringtreffer)` : ''],
     ...d.runs.map((r, i) => [`Durchgang ${i + 1}`, describeSensorRun(r)])
   ];
 }

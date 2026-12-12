@@ -33,7 +33,7 @@ import { applyMasterDataChange } from './sessions.js';
 import { renderTrashSection } from './trash.js';
 import { renderCloudSection } from './cloud.js';
 import { renderDbSections } from './cloudSync.js';
-import { renderMantisImport } from './mantisImport.js';
+import { renderLaserImport, renderMantisImport } from './mantisImport.js';
 import { openSharedImportModal } from './sharedImport.js';
 
 export function renderBackupView() {
@@ -56,8 +56,10 @@ export function renderBackupView() {
 
   byId('toggleBackupReminder').checked = store.backupReminderEnabled;
   byId('toggleMantis').checked = store.mantisEnabled;
+  byId('toggleLaser').checked = store.laserEnabled;
   setSectionSummary('featureKi', 'Verfügbar', 'ok'); // KI-Scheibenfoto: ohne Schalter, immer nutzbar
   renderMantisImport();
+  renderLaserImport();
   renderStorageStatus();
   renderAboutCard();
 

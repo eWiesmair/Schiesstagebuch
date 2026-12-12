@@ -97,6 +97,21 @@
       "caliber": 4.5
     },
     {
+      "id": "tg_laser_ring",
+      "name": "Laser Ringscheibe 1–10 + X",
+      "code": "laser",
+      "scaled": true,
+      "innerLabel": "Innenzehner",
+      "ringMax": 10,
+      "innerScoring": "x",
+      "rings": 10,
+      "topDiameter": 19.6,
+      "ringWidth": 9.8,
+      "innerDiameter": 9.8,
+      "blackFrom": 7,
+      "caliber": 4
+    },
+    {
       "id": "tg_rings_10",
       "name": "Ringe 0–10 (ohne Maße)",
       "code": "ringe",

@@ -124,6 +124,56 @@
                 </div>
               </div>
             </section>
+            <!-- Mantis Laser Academy: Schalter + CSV-Import (Import nur bei freigeschalteter Laser Academy) -->
+            <section id="featureLaser" class="rounded-xl bg-tactical-950 border border-white/10">
+              <h3>
+                <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="featureLaserBody">
+                  <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Laser Academy</span><span class="block text-[11px] text-slate-400 leading-snug">Laser-Trockentraining &amp; CSV-Import</span></span>
+                  <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                  <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                </button>
+              </h3>
+              <div id="featureLaserBody" class="master-body hidden px-3 pb-3 space-y-3">
+                <div class="flex items-center gap-2 p-3 rounded-xl bg-tactical-900 border border-white/10">
+                  <label class="flex-1 min-w-0 flex items-center justify-between gap-3 cursor-pointer select-none">
+                    <span class="min-w-0">
+                      <span class="block text-sm font-semibold text-slate-100">Laser Academy verwenden</span>
+                      <span class="block text-[11px] text-slate-400">Importiert Sessions der Mantis Laser Academy als eigene DryFire-Einträge mit Laser-Treffern.</span>
+                    </span>
+                    <span class="relative shrink-0">
+                      <input id="toggleLaser" type="checkbox" class="sr-only peer" />
+                      <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></span>
+                      <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
+                    </span>
+                  </label>
+                </div>
+                <p id="laserImportLocked" class="text-[11px] text-slate-500">CSV-Import des Laser-Academy-Exports ist nach dem Einschalten verfügbar.</p>
+                <div id="laserImportCard" class="hidden space-y-2">
+                  <div class="text-sm font-semibold text-slate-100">Export importieren (CSV)</div>
+                  <div class="text-[11px] text-slate-400">Beide CSV-Dateien des Laser-Academy-Exports wählen (<b>…-sessions.csv</b> und <b>…-shots.csv</b>).</div>
+                  <div class="flex flex-wrap gap-2">
+                    <label class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95 cursor-pointer">
+                      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                      <span>CSV-Dateien wählen</span>
+                      <input id="inputLaserCsv" type="file" accept=".csv,text/csv,text/comma-separated-values" multiple class="hidden" />
+                    </label>
+                  </div>
+                  <div id="laserImportPreview" class="hidden pt-2 border-t border-white/10 space-y-2">
+                    <div id="laserImportFiles" class="text-[11px] text-slate-300 space-y-0.5"></div>
+                    <div id="laserImportWeapons" class="space-y-1.5"></div>
+                    <!-- neue (unbekannte) Scheiben vor dem Import melden, mit Umgang -->
+                    <div id="laserNewTargets" class="hidden p-2.5 rounded-lg bg-gold-500/10 border border-gold-400/40 text-[11px] text-slate-200 space-y-1"></div>
+                    <label id="laserTutorialsWrap" class="hidden flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-900 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-xs font-semibold text-slate-200 cursor-pointer select-none"><input id="inputLaserSkipTutorials" type="checkbox" checked class="w-4 h-4 accent-gold-500 shrink-0" /><span id="laserTutorialsLabel" class="flex-1">Tutorials überspringen</span></label>
+                    <p id="laserImportHint" class="text-[11px] text-slate-400"></p>
+                    <ul id="laserImportDays" class="max-h-64 overflow-y-auto text-[11px] space-y-1"></ul>
+                    <div class="flex flex-wrap gap-2">
+                      <button id="btnLaserImport" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Importieren</span></button>
+                      <button id="btnLaserImportCancel" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Abbrechen</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
             <!-- Fotoauswertung über ein Claude-Projekt / Gemini-Skill: Antwort enthält einen Treffer-Link (#treffer?…); immer verfügbar (kein Schalter) -->
             <section id="featureKi" class="rounded-xl bg-tactical-950 border border-white/10">
               <h3>

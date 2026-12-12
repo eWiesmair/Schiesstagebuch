@@ -2,8 +2,8 @@
 // gleicher Kopf, bei Siegerehrung und Bewerb ohne Ablauf Platzierung & Gesamtergebnis, bei DryFire mit MantisX die Kennzahlen,
 // darunter Name, Eckdaten, Durchgänge (DryFire mit MantisX) und Notiz.
 import { awardResultUnit, formatPlacement, getAwardResultParts, getCompetitionName, isCompetition, getPlacementColor, getPlacementParts, wrapText, fitText } from '../competition.js';
-import { SENSORS } from '../constants.js';
-import { formatSensorRunTime, formatSensorScore, getSensorKpis, hasSensor, isDryfire, summarizeSensor } from '../sensor.js';
+import { formatSensorRunTime, formatSensorScore, getSensorKpis, getSensorName, hasSensor, isDryfire, summarizeSensor } from '../sensor.js';
+import { summarizeLaserShots } from '../laser.js';
 import { getShotsFired, getWeaponLabel } from '../model.js';
 import { describeScoring } from '../scoring.js';
 import { getSessionTypeConfig } from '../sessionType.js';
@@ -115,7 +115,7 @@ function drawAwardBox(c, state, y) {
 // MantisX (DryFire, Training ohne Ablauf): Ø Score, Schuss, Zeit (beste Ziehzeit / Split / Dauer), Durchgänge
 function drawSensorBox(c, state, y) {
   const h = 204;
-  drawPanel(c, y, h, isDryfire(state) ? 'ERGEBNIS' : SENSORS[state.sensor].toUpperCase());
+  drawPanel(c, y, h, isDryfire(state) ? 'ERGEBNIS' : getSensorName(state).toUpperCase());
   const kpis = getSensorKpis(summarizeSensor(state));
   const colW = BOX_W / kpis.length;
   kpis.forEach((k, i) => drawValue(c, BOX_X + colW * (i + 0.5), y + 122, y + 168, {
@@ -143,14 +143,17 @@ function drawSensorRun(c, run, x, y, right) {
     c.fillText(text || '–', xr, y);
   };
   dash(run.shots !== '' ? `${run.shots} Schuss` : '', x + RUN_COL.shotsR);
-  dash(run.score !== '' ? formatSensorScore(run.score) : '', x + RUN_COL.scoreR);
+  // Laser Academy (ohne Score 0–100): Ø Ring der Laser-Schüsse, Balken bis 10
+  const ring = run.score === '' && run.laserShots ? summarizeLaserShots(run.laserShots).ringAvg : null;
+  const pct = run.score !== '' ? run.score : ring !== null ? ring * 10 : null;
+  dash(run.score !== '' ? formatSensorScore(run.score) : ring !== null ? `Ø ${formatSensorScore(ring)}` : '', x + RUN_COL.scoreR);
   dash(formatSensorRunTime(run), right);
-  if (run.score !== '') {
+  if (pct !== null) {
     const by = y - 24, bh = 18;
     roundedRectPath(c, x + RUN_COL.barX, by, RUN_COL.barW, bh, bh / 2);
     c.fillStyle = 'rgba(255, 255, 255, 0.10)';
     c.fill();
-    const w = Math.max(bh, RUN_COL.barW * Math.min(100, Math.max(0, run.score)) / 100);
+    const w = Math.max(bh, RUN_COL.barW * Math.min(100, Math.max(0, pct)) / 100);
     roundedRectPath(c, x + RUN_COL.barX, by, w, bh, bh / 2);
     const grad = c.createLinearGradient(x + RUN_COL.barX, 0, x + RUN_COL.barX + RUN_COL.barW, 0);
     grad.addColorStop(0, '#B5893C');
@@ -183,7 +186,7 @@ export function layoutActivityCard(c, state) {
     type.result || type.live ? describeScoring(state) : '',
     type.live ? state.ammo : '',
     type.shotCount && state.shotCount !== '' ? `${getShotsFired(state, 0)} Schuss` : '',
-    sensor ? SENSORS[state.sensor] : '',
+    sensor ? getSensorName(state) : '',
     state.location
   ].map(v => String(v || '').trim()).filter(Boolean).join('  •  ');
   const metaLines = meta ? wrapText(meta, innerW, measureWith(FONT.meta)).slice(0, 2) : [];
