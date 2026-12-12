@@ -24,7 +24,8 @@ describe('Laser Academy: Schuss einer Scheibe zuordnen', () => {
   it('ordnet Ringtreffer, 1-Punkt-Treffer, Unklares, Fehlschüsse und Nicht-Erkanntes zu', () => {
     expect(classifyLaserShot(WALL, { s: 9, x: 0.5, y: 0.5 })).toEqual({ on: '4-7', kind: 'ring' });
     expect(classifyLaserShot(WALL, { s: 1, x: 0.3, y: 0.27 })).toEqual({ on: '40-43', kind: 'hit' });
-    expect(classifyLaserShot(WALL, { s: 1, x: 0.51, y: 0.53 })).toEqual({ on: '', kind: 'unclear' }); // auf beiden
+    // auf beiden Scheiben ein Feld: näher an der Mitte der Zahl 6 als am Sechseck
+    expect(classifyLaserShot(WALL, { s: 1, x: 0.51, y: 0.53 })).toEqual({ on: '28-31', kind: 'hit' });
     expect(classifyLaserShot(WALL, { s: 0, x: 0.9, y: 0.07 })).toEqual({ on: '', kind: 'miss' });
     expect(classifyLaserShot(['4-7'], { s: 0, x: 0.9, y: 0.07 })).toEqual({ on: '4-7', kind: 'miss' });
     expect(classifyLaserShot(WALL, { s: 0 })).toEqual({ on: '', kind: 'unseen' });
@@ -32,8 +33,24 @@ describe('Laser Academy: Schuss einer Scheibe zuordnen', () => {
     expect(classifyLaserShot(WALL, { t: '28-31', s: 1, x: 0.51, y: 0.53 })).toEqual({ on: '28-31', kind: 'hit' });
     // unbekannte Scheibe kommt für 1 Punkt in Frage, die Ringscheibe nicht
     expect(classifyLaserShot(['4-7', '12-15'], { s: 1, x: 0.2, y: 0.3 })).toEqual({ on: '12-15', kind: 'hit' });
+    // bekanntes Feld und unbekannte Scheibe: nicht entscheidbar
+    expect(classifyLaserShot(['40-43', '12-15'], { s: 1, x: 0.3, y: 0.27 })).toEqual({ on: '', kind: 'unclear' });
     // Ringtreffer ohne (eindeutige) Ringscheibe
     expect(classifyLaserShot(['40-43'], { s: 8, x: 0.5, y: 0.5 })).toEqual({ on: '', kind: 'unclear' });
+  });
+});
+
+describe('Laser Academy: überdeckte Felder wie in der Anzeige der Laser Academy', () => {
+  // Lage in px des Scheibenbilds (396 × 512) – Fälle, in denen ein Treffer auf Feldern beider Scheiben liegt
+  const at = (x, y) => ({ s: 1, x: x / 396, y: y / 512 });
+  it.each([
+    ['Zahl 1 statt Sechseck 2', at(203, 57), '28-31'],
+    ['Zahl 5 statt Sechseck 2', at(68, 269), '28-31'],
+    ['Zahl 6 statt Sechseck 1', at(179, 261), '28-31'],
+    ['Quadrat 2 statt Zahl 2', at(52, 196), '40-43']
+  ])('%s', (_, shot, expected) => {
+    expect(isOnLaserField('40-43', shot) && isOnLaserField('28-31', shot)).toBe(true);
+    expect(classifyLaserShot(WALL, shot)).toEqual({ on: expected, kind: 'hit' });
   });
 });
 
@@ -56,9 +73,9 @@ describe('Laser Academy: Scheibenwand', () => {
 
   it('zählt je Art, verteilt Treffer auf die Scheiben und rechnet Ringtreffer in mm', () => {
     const wall = buildLaserWall(getLaserRuns({ sensorRuns: [run(30000002), run(30000003)] }));
-    expect(wall.counts).toEqual({ ring: 7, hit: 1, unclear: 1, miss: 1, unseen: 1 });
+    expect(wall.counts).toEqual({ ring: 7, hit: 2, unclear: 0, miss: 1, unseen: 1 });
     expect(wall.targets.map(t => [t.id, t.name, t.shots.length])).toEqual([
-      ['40-43', 'Formenscheibe', 1], ['28-31', 'Zahlenscheibe', 0], ['4-7', 'Ringscheibe', 7]
+      ['40-43', 'Formenscheibe', 1], ['28-31', 'Zahlenscheibe', 1], ['4-7', 'Ringscheibe', 7]
     ]);
     expect(wall.ring.points).toHaveLength(7);
     expect(wall.ring.points.find(p => p.s === 10)).toEqual({ x: 0, y: 0, s: 10 });

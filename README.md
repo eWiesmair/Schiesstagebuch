@@ -96,7 +96,9 @@ verlässt sie die App.
     Trefferbild von Hand), **Scheibenwand** mit allen aufgestellten Scheiben (Reihenfolge wie im Export) und ihren
     Treffern, Legende (Ringtreffer, Formen/Zahlen, Scheibe unklar, daneben, nicht erkannt) und **Zeit zum vorigen
     Schuss** als Balken. 1-Punkt-Treffer werden beim Anzeigen über die vermessenen Felder der Formen-/Zahlenscheibe
-    zugeordnet (`core/laserWall.js`); liegt die Lage auf beiden, gilt sie als „Scheibe unklar“. Unbekannte Scheiben
+    zugeordnet (`core/laserWall.js`); liegt die Lage auf Feldern beider Scheiben (sie überdecken sich im Bild), zählt
+    das Feld, dessen Mitte relativ zur Feldgröße näher liegt (stimmt mit der Anzeige der Laser Academy überein);
+    „Scheibe unklar“ nur, wenn eine unbekannte Scheibe ebenfalls in Frage kommt. Unbekannte Scheiben
     erscheinen als Platzhalter. Nichts davon wird gespeichert.
   - **Durchgang verschieben** (Bearbeiten → Karte MantisX → „Durchgang verschieben …“ unter den Durchgängen):
     Durchgang und Ziel wählen (andere Training-/DryFire-Aktivität, nach Datumsnähe; voll bei 30 Durchgängen oder
