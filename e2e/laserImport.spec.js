@@ -79,9 +79,9 @@ test('Laser Academy: eigene Funktion, neue Scheibe gemeldet, Tutorials überspru
   const sheets = page.locator('#entryLaserWallTargets svg');
   await expect(sheets).toHaveCount(3);
   await expect(sheets.nth(0)).toHaveAttribute('data-shots', '1'); // Formenscheibe
-  await expect(sheets.nth(1)).toHaveAttribute('data-shots', '0'); // Zahlenscheibe (1 Treffer unklar)
+  await expect(sheets.nth(1)).toHaveAttribute('data-shots', '1'); // Zahlenscheibe (Feld näher als am Sechseck)
   await expect(sheets.nth(2)).toHaveAttribute('data-shots', '7'); // Ringscheibe
-  await expect(page.locator('#entryLaserLegend')).toHaveText(/7× Ringtreffer.*1× Formen\/Zahlen.*1× Scheibe unklar.*1× daneben.*1× nicht erkannt/);
+  await expect(page.locator('#entryLaserLegend')).toHaveText(/7× Ringtreffer.*2× Formen\/Zahlen.*1× daneben.*1× nicht erkannt/);
   await expect(page.locator('#entryLaserTimesSvg rect')).toHaveCount(11);
   // nur Durchgang 1
   await page.click('#entryLaserRuns [data-laser-run="0"]');

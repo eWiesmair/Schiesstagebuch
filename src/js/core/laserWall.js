@@ -23,36 +23,53 @@ export const LASER_NUMBER_R = 46;
 
 const toPx = (shot) => ({ x: shot.x * LASER_IMAGE.width, y: shot.y * LASER_IMAGE.height });
 
-/** Liegt die Lage (px) auf einem Feld der Formenscheibe? (1 px Toleranz für den Rand) */
-function onShapes(x, y) {
-  return LASER_SHAPES.some(([sx, sy, t]) => {
+// Abstand zur Feldmitte im Verhältnis zur Feldgröße (0 = Mitte, ~1 = Rand) oder null, wenn die Lage auf keinem Feld
+// liegt (1 px Toleranz für den Rand). Kleinster Wert über alle Felder der Scheibe.
+function shapeDistance(x, y) {
+  let best = null;
+  LASER_SHAPES.forEach(([sx, sy, t]) => {
     const dx = Math.abs(x - sx);
     const dy = Math.abs(y - sy);
-    if (t === 's') return dx <= LASER_SHAPE_HALF + 1 && dy <= LASER_SHAPE_HALF + 1;
-    if (t === 'c') return Math.hypot(dx, dy) <= LASER_SHAPE_HALF + 1;
-    return dy <= 36 && dx <= 41 - dy * 0.58;
+    const inside = t === 's' ? dx <= LASER_SHAPE_HALF + 1 && dy <= LASER_SHAPE_HALF + 1
+      : t === 'c' ? Math.hypot(dx, dy) <= LASER_SHAPE_HALF + 1
+        : dy <= 36 && dx <= 41 - dy * 0.58;
+    if (inside) best = Math.min(best === null ? Infinity : best, Math.hypot(dx, dy) / LASER_SHAPE_HALF);
   });
+  return best;
 }
 
-const onNumbers = (x, y) => LASER_NUMBERS.some(([sx, sy]) => Math.hypot(x - sx, y - sy) <= LASER_NUMBER_R + 1);
+function numberDistance(x, y) {
+  let best = null;
+  LASER_NUMBERS.forEach(([sx, sy]) => {
+    const d = Math.hypot(x - sx, y - sy);
+    if (d <= LASER_NUMBER_R + 1) best = Math.min(best === null ? Infinity : best, d / LASER_NUMBER_R);
+  });
+  return best;
+}
+
+/** Relativer Abstand zur nächsten Feldmitte dieser (bekannten Formen-/Zahlen-)Scheibe, null = auf keinem Feld. */
+export function laserFieldDistance(targetId, shot) {
+  const t = getLaserTarget(targetId);
+  if (!t || !shot || shot.x === undefined) return null;
+  const { x, y } = toPx(shot);
+  if (t.kind === 'shapes') return shapeDistance(x, y);
+  if (t.kind === 'numbers') return numberDistance(x, y);
+  return null;
+}
 
 /** Liegt ein Schuss auf einem Feld dieser (bekannten Formen-/Zahlen-)Scheibe? */
-export function isOnLaserField(targetId, shot) {
-  const t = getLaserTarget(targetId);
-  if (!t || !shot || shot.x === undefined) return false;
-  const { x, y } = toPx(shot);
-  if (t.kind === 'shapes') return onShapes(x, y);
-  if (t.kind === 'numbers') return onNumbers(x, y);
-  return false;
-}
+export const isOnLaserField = (targetId, shot) => laserFieldDistance(targetId, shot) !== null;
 
 /**
  * Scheibe eines Laser-Schusses für die Anzeige: { on, kind }
  * - on: Kennung der Scheibe oder '' (nicht zuzuordnen)
- * - kind: 'ring' (2–10 Punkte), 'hit' (1 Punkt), 'unclear' (1 Punkt, mehrere Scheiben möglich),
+ * - kind: 'ring' (2–10 Punkte), 'hit' (1 Punkt), 'unclear' (1 Punkt, Scheibe nicht bestimmbar),
  *   'miss' (0 Punkte mit Lage), 'unseen' (Laser nicht erkannt)
  * Gespeicherte Zuordnung (shot.t) gilt; sonst Ringtreffer → einzige Ringscheibe, 1 Punkt → die Formen-/
- * Zahlenscheibe, auf deren Feld die Lage liegt (unbekannte Scheiben kommen immer in Frage).
+ * Zahlenscheibe, auf deren Feld die Lage liegt. Liegt sie auf beiden (die Felder überdecken sich im Bild), zählt
+ * die Scheibe, deren Feldmitte relativ zur Feldgröße näher liegt – man zielt auf die Mitte eines Felds (geprüft
+ * gegen die Anzeige der Laser Academy). Unbekannte Scheiben sind nicht vermessbar: nur wenn sonst keine in Frage
+ * kommt, gilt die (einzige) unbekannte, sonst „unklar“.
  */
 export function classifyLaserShot(targets, shot) {
   const list = Array.isArray(targets) ? targets : [];
@@ -64,12 +81,14 @@ export function classifyLaserShot(targets, shot) {
     const rings = list.filter(id => (getLaserTarget(id) || {}).kind === 'ring');
     return rings.length === 1 ? { on: rings[0], kind } : { on: '', kind: 'unclear' };
   }
-  const candidates = list.filter(id => {
-    const t = getLaserTarget(id);
-    if (!t) return true;
-    return t.kind !== 'ring' && isOnLaserField(id, shot);
-  });
-  return candidates.length === 1 ? { on: candidates[0], kind } : { on: '', kind: 'unclear' };
+  const unknown = list.filter(id => !getLaserTarget(id));
+  const known = list
+    .map(id => ({ id, dist: laserFieldDistance(id, shot) }))
+    .filter(c => c.dist !== null)
+    .sort((a, b) => a.dist - b.dist);
+  if (known.length && !unknown.length) return { on: known[0].id, kind };
+  if (!known.length && unknown.length === 1) return { on: unknown[0], kind };
+  return { on: '', kind: 'unclear' };
 }
 
 /** Scheibe der Ringscheibe als Stammdaten-Geometrie (für das Trefferbild in mm). */
