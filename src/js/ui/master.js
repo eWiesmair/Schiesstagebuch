@@ -1,10 +1,11 @@
-// Stammdaten-Ansicht: Waffen, Munition, Schießstände, Scheiben, Wertungsmodi, Schütze und Vereine.
+// Stammdaten-Ansicht: Waffen, Munition, Schießstände, Scheiben, Laser-Scheiben, Wertungsmodi, Schütze und Vereine.
 // Die einzelnen Bereiche liegen in master/ (Munition in ammo.js).
 import { bindAmmoFormEvents, renderAmmoFormDatalists, renderAmmoList } from './ammo.js';
 import { byId } from './dom.js';
 import { switchView } from './editor.js';
 import { bindMasterSections, expandMasterSection } from './master/common.js';
 import { bindPeopleEvents, renderClubList, renderShooterView } from './master/people.js';
+import { renderLaserTargetList } from './master/laserTargets.js';
 import { bindProfileEvents, renderProfileList } from './master/profiles.js';
 import { bindRangeEvents, renderRangeList } from './master/ranges.js';
 import { bindTargetEvents, renderTargetList } from './master/targets.js';
@@ -15,6 +16,7 @@ export function renderMasterView() {
   renderAmmoList();
   renderRangeList();
   renderTargetList();
+  renderLaserTargetList();
   renderProfileList();
   renderShooterView();
   renderClubList();

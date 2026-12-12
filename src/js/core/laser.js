@@ -3,6 +3,8 @@
 // Scheibenbilds der Laser Academy (396 × 512 px, US Letter) –, damit Schüsse auf eine (noch) unbekannte Scheibe
 // erhalten bleiben und später gezeichnet werden können, sobald die Scheibe bekannt ist.
 
+import { LASER_CATALOG } from './laserCatalog.js';
+
 // Höchstzahl gespeicherter Laser-Schüsse je Durchgang (darüber wird abgeschnitten)
 export const MAX_LASER_SHOTS = 1000;
 // Höchstzahl Scheiben einer Laser-Session
@@ -17,14 +19,27 @@ export const LASER_IMAGE = { width: 396, height: 512, paperWidthMm: 215.9 };
  * Bekannte Scheiben (Kennung = Marker-Nummern „Start-Ende“ im Export). kind:
  * - ring: Ringscheibe mit Wertung 1–10, Mitte und Ringmaße in px des Scheibenbilds (vermessen)
  * - shapes / numbers: Formen- bzw. Zahlenscheibe, jeder Treffer zählt 1 Punkt
+ * - zones: weitere Scheiben der Laser Academy (core/laserCatalog.js): Zeichnung und Trefferflächen, Bildgröße w × h
  * Die Ringscheibe „4-7“ ist eine verkleinerte 25-m-Präzisionsscheibe: 10er Ø = 2 Ringbreiten,
- * Innenzehner Ø = 1 Ringbreite, Spiegel ab Ring 7.
+ * Innenzehner Ø = 1 Ringbreite, Spiegel ab Ring 7. Ring-, Formen- und Zahlenscheibe sind mit echten Treffern
+ * gegen die Anzeige der Laser Academy geprüft, die übrigen nur aus den Scheibenbildern vermessen.
  */
 export const LASER_TARGETS = {
   '4-7': { id: '4-7', kind: 'ring', name: 'Ringscheibe', cx: 198, cy: 254, ringPx: 18, innerPx: 9, rings: 10, blackFrom: 7 },
   '40-43': { id: '40-43', kind: 'shapes', name: 'Formenscheibe' },
   '28-31': { id: '28-31', kind: 'numbers', name: 'Zahlenscheibe' }
 };
+LASER_CATALOG.forEach(t => { LASER_TARGETS[t.id] = { ...t, kind: 'zones' }; });
+
+/** Bildgröße einer Scheibe in px: { w, h } (Standard 396 × 512, Querformat z. B. 512 × 384). */
+export function laserTargetSize(target) {
+  return target && target.w && target.h ? { w: target.w, h: target.h } : { w: LASER_IMAGE.width, h: LASER_IMAGE.height };
+}
+
+/** Alle bekannten Scheiben nach Kennung sortiert (für die Übersicht in den Stammdaten). */
+export function listLaserTargets() {
+  return Object.values(LASER_TARGETS).sort((a, b) => a.id.localeCompare(b.id, 'de', { numeric: true }));
+}
 
 const MM_PER_PX = LASER_IMAGE.paperWidthMm / LASER_IMAGE.width;
 const round = (n, digits) => Math.round(n * 10 ** digits) / 10 ** digits;

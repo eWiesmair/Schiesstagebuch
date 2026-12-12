@@ -81,8 +81,12 @@ verlässt sie die App.
     IDs wie `4-7`), Entfernung in m und jeder Schuss (`laserShots`: Zeit, Score, Lage x/y als Anteil des Scheibenbilds).
     Kennzahlen: Punkte, Ringtreffer mit Ø Ring (Score 2–10 = Ring der Ringscheibe `4-7`), Treffer auf Formen-/
     Zahlenscheibe (Score 1), daneben, nicht erkannt (ohne Lage). Liste, Eckdaten und Bild zeigen „Laser Academy“ und
-    „Ø Ring“. **Unbekannte Scheiben** werden vor dem Import gemeldet (Sessions/Schüsse); sie werden mit allen Schüssen
-    importiert, aber nicht ausgewertet. Tutorials werden standardmäßig übersprungen (Häkchen). Erneuter Import, gelöschte
+    „Ø Ring“. **Scheiben:** Die App kennt alle 27 Scheiben, die die Laser Academy anbietet (Kennungen 4-7 bis 152-155;
+    Ring-, Formen- und Zahlenscheibe vermessen und mit echten Treffern geprüft, die übrigen in `core/laserCatalog.js` als
+    eigene, vereinfachte Nachzeichnung mit Trefferflächen – Fotos/Zeichnungen nur als Silhouette, ohne Logos und
+    Eckmarken). Übersicht unter **Stammdaten → Laser-Scheiben** (nur mit eingeschalteter Funktion, nur ansehen).
+    **Unbekannte Scheiben** (neu bei der Laser Academy) werden vor dem Import gemeldet (Sessions/Schüsse, Kennung bitte
+    melden, dann wird sie eingebaut); sie werden mit allen Schüssen importiert und erscheinen nach dem Einbau. Tutorials werden standardmäßig übersprungen (Häkchen). Erneuter Import, gelöschte
     Einträge und entfernte Durchgänge wie bei MantisX (`mantisDeletedIds` enthält auch `la:`-IDs). Ringscheibe als
     Vorlage „Laser Ringscheibe 1–10 + X“ (ISSF-Präzisionsscheibe verkleinert: 10er Ø 19,6 mm, Ringbreite 9,8 mm).
     Ältere App-Versionen verwerfen beim Speichern eines solchen Eintrags die Laser-Felder.
@@ -91,12 +95,15 @@ verlässt sie die App.
     Einträge behalten ihren Namen. Ältere Import-Einträge ohne Namen werden je Gerät **einmal** beim Start ergänzt
     (Merker `importNamesFilled`, nur auf dem Gerät; geänderte Einträge gehen per Cloud-Abgleich mit, ohne neues
     `updatedAt`). Ein danach von Hand geleerter Name bleibt leer.
-  - **Laser-Ansicht im Eintrag** (Bereich „Laser Academy“, nur mit Laser-Schüssen; Auswahl „Alle“ oder je Durchgang):
-    **Scheibenwand** mit allen aufgestellten Scheiben (Reihenfolge wie im Export) und ihren Treffern, Legende
-    (Ringtreffer, Formen/Zahlen, Scheibe unklar, daneben, nicht erkannt) und **Zeit zum vorigen Schuss** als Balken.
+  - **Laser-Ansicht im Eintrag** (Bereich „Laser Academy“, nur mit Laser-Schüssen; alle Durchgänge zusammen, keine
+    Auswahl je Durchgang – Nutzerwunsch): **Scheibenwand** mit allen aufgestellten Scheiben (Reihenfolge wie im Export,
+    Querformat-Scheiben in eigenen Maßen) und ihren Treffern, Legende (Ringtreffer, Treffer, Scheibe unklar, daneben,
+    nicht erkannt) und **Zeit zum vorigen Schuss** als Balken.
     Kein eigenes Laser-Trefferbild (Nutzerwunsch; die Ringscheibe steht in der Wand). Der Export nennt die getroffene
-    Scheibe nicht (Spalte `Image` immer die erste Scheibe), darum ordnet `core/laserWall.js` die 1-Punkt-Treffer zu:
-    vermessene Felder der Formen-/Zahlenscheibe (überdecken sich im Bild), Abstand zur Feldmitte nach Herausrechnen
+    Scheibe nicht (Spalte `Targets` listet alle aufgestellten, `Image` immer die erste), darum ordnet `core/laserWall.js`
+    zu: eine einzelne Scheibe bekommt alle Treffer; bei mehreren entscheidet die Lage auf den Feldern bzw.
+    Trefferflächen (Score 2–10: Ringscheibe oder weitere Scheiben, Score 1: Formen-/Zahlen-/weitere Scheiben).
+    1-Punkt-Treffer: vermessene Felder der Formen-/Zahlenscheibe (überdecken sich im Bild), Abstand zur Feldmitte nach Herausrechnen
     der Gruppenlage auf der Ringscheibe, dazu ein Aufschlag je Scheibenwechsel zwischen aufeinanderfolgenden Treffern
     (Serien auf eine Scheibe; günstigste Folge). Geprüft gegen die Anzeige der Laser Academy. „Scheibe unklar“ nur,
     wenn eine unbekannte Scheibe in Frage kommt; unbekannte Scheiben erscheinen als Platzhalter. Nichts davon wird
@@ -315,7 +322,8 @@ src/
       mantisImport.js MantisX-CSV-Import: CSV lesen, Durchgänge je Session, Waffe zuordnen, Import planen
       laser.js        Laser Academy: Scheibenkatalog, Schüsse normalisieren, Lage in mm, Kennzahlen
       laserImport.js  Laser-Academy-CSV: Sessions/Schüsse lesen, Scheibe je Schuss, unbekannte Scheiben
-      laserWall.js    Laser Academy: Schuss → Scheibe (Formen-/Zahlenfelder), Ringscheibe in mm, Scheibenwand
+      laserWall.js    Laser Academy: Schuss → Scheibe (Felder, Trefferflächen), Ringscheibe in mm, Scheibenwand
+      laserCatalog.js Laser Academy: weitere 24 Scheiben (vereinfachte Zeichnung + Trefferflächen)
       moveRun.js      Durchgang zwischen Aktivitäten verschieben: Ziele, Plan mit beiden Einträgen
       share.js        Stammdaten speichern/weitergeben: Export der Auswahl, Import mit Aktualisierung (ID/Name),
                       Unterschiede je Datensatz und Übernahme nur der Auswahl
@@ -337,7 +345,7 @@ src/
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Nachweis (proof),
                       Einstellungen (backup; Übersicht/Unterseiten in settingsNav), Papierkorb (trash), Cloud-Einrichtung (cloud), -Abgleich (cloudSync) und Geräte-Link (deviceLink)
       master.js       Stammdaten-Ansicht (Einstieg)
-      master/         common (Listenzeile, Speichern), weapons, targets (Scheiben), profiles, people, ranges; Munition in ui/ammo.js
+      master/         common (Listenzeile, Speichern), weapons, targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, people, ranges; Munition in ui/ammo.js
 scripts/build.mjs     baut dist/: bündelt die App in eine Datei (esbuild + Tailwind CLI + Base64-Schriften), sw.js,
                       version.json (Version, Commit, Datum, PR – auch in <meta name="app-build"> der App), public/
 scripts/icons.mjs     erzeugt die PNG-App-Icons (192, 512, maskable, Apple 180) aus public/icons/icon.svg

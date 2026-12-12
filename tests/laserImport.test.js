@@ -71,14 +71,14 @@ describe('Laser Academy: Sessions → Durchgänge', () => {
     expect(assignLaserTarget(wall, 0, true)).toBe('');
     expect(assignLaserTarget(wall, 9, false)).toBe('');
     expect(assignLaserTarget(['40-43'], 0, true)).toBe('40-43'); // nur eine Scheibe
-    expect(assignLaserTarget(['4-7', '12-15'], 10, true)).toBe(''); // unbekannte Scheibe könnte auch Ringe haben
+    expect(assignLaserTarget(['4-7', '900-903'], 10, true)).toBe(''); // unbekannte Scheibe könnte auch Ringe haben
     expect(byId(30000004).run.laserShots.map(s => s.t)).toEqual(['', '', '']);
   });
 
   it('erkennt Tutorials und meldet unbekannte Scheiben mit Sessions und Schüssen', () => {
     expect(isLaserTutorial('Tutorial - Basics')).toBe(true);
     expect(isLaserTutorial('Bullseye 5-Shot')).toBe(false);
-    expect(findUnknownLaserTargets(items())).toEqual([{ id: '12-15', sessions: 1, shots: 3 }]);
+    expect(findUnknownLaserTargets(items())).toEqual([{ id: '900-903', sessions: 1, shots: 3 }]);
     expect(findUnknownLaserTargets(items().filter(i => i.mantisId !== 'la:30000004'))).toEqual([]);
   });
 });

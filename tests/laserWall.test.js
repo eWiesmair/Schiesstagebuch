@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LASER_SESSIONS, LASER_SHOTS } from '../e2e/laserCsv.js';
+import { getLaserTarget, isKnownLaserTarget, laserTargetSize, listLaserTargets, normalizeLaserTargetId } from '../src/js/core/laser.js';
+import { LASER_CATALOG } from '../src/js/core/laserCatalog.js';
 import { readLaserSessions } from '../src/js/core/laserImport.js';
 import { parseMantisCsv } from '../src/js/core/mantisImport.js';
 import { buildLaserWall, classifyLaserShot, classifyLaserShots, getLaserRingFace, getLaserRuns, isOnLaserField } from '../src/js/core/laserWall.js';
@@ -17,8 +19,9 @@ describe('Laser Academy: Schuss einer Scheibe zuordnen', () => {
     expect(isOnLaserField('28-31', { x: 0.3, y: 0.27 })).toBe(false);
     expect(isOnLaserField('28-31', { x: 201 / 396, y: 55 / 512 })).toBe(true); // Kreis 1
     expect(isOnLaserField('40-43', { x: 0.01, y: 0.99 })).toBe(false); // Rand ohne Feld
-    expect(isOnLaserField('4-7', { x: 0.5, y: 0.5 })).toBe(false); // Ringscheibe hat keine Felder
-    expect(isOnLaserField('12-15', { x: 0.5, y: 0.5 })).toBe(false); // unbekannt
+    expect(isOnLaserField('4-7', { x: 0.5, y: 0.5 })).toBe(true); // Ringscheibe: bis zum äußersten Ring
+    expect(isOnLaserField('4-7', { x: 0.02, y: 0.02 })).toBe(false);
+    expect(isOnLaserField('900-903', { x: 0.5, y: 0.5 })).toBe(false); // unbekannt
   });
 
   it('ordnet Ringtreffer, 1-Punkt-Treffer, Unklares, Fehlschüsse und Nicht-Erkanntes zu', () => {
@@ -32,9 +35,9 @@ describe('Laser Academy: Schuss einer Scheibe zuordnen', () => {
     // gespeicherte Zuordnung gilt
     expect(classifyLaserShot(WALL, { t: '28-31', s: 1, x: 0.51, y: 0.53 })).toEqual({ on: '28-31', kind: 'hit' });
     // unbekannte Scheibe kommt für 1 Punkt in Frage, die Ringscheibe nicht
-    expect(classifyLaserShot(['4-7', '12-15'], { s: 1, x: 0.2, y: 0.3 })).toEqual({ on: '12-15', kind: 'hit' });
+    expect(classifyLaserShot(['4-7', '900-903'], { s: 1, x: 0.2, y: 0.3 })).toEqual({ on: '900-903', kind: 'hit' });
     // bekanntes Feld und unbekannte Scheibe: nicht entscheidbar
-    expect(classifyLaserShot(['40-43', '12-15'], { s: 1, x: 0.3, y: 0.27 })).toEqual({ on: '', kind: 'unclear' });
+    expect(classifyLaserShot(['40-43', '900-903'], { s: 1, x: 0.3, y: 0.27 })).toEqual({ on: '', kind: 'unclear' });
     // Ringtreffer ohne (eindeutige) Ringscheibe
     expect(classifyLaserShot(['40-43'], { s: 8, x: 0.5, y: 0.5 })).toEqual({ on: '', kind: 'unclear' });
   });
@@ -82,7 +85,7 @@ describe('Laser Academy: Serien auf eine Scheibe', () => {
       { on: '', kind: 'miss' }, { on: '40-43', kind: 'hit' }, { on: '', kind: 'unseen' }
     ]);
     // mit unbekannter Scheibe: keine Folge, „unklar“ wie einzeln
-    expect(classifyLaserShots(['40-43', '28-31', '12-15'], [at(203, 57)])).toEqual([{ on: '', kind: 'unclear' }]);
+    expect(classifyLaserShots(['40-43', '28-31', '900-903'], [at(203, 57)])).toEqual([{ on: '', kind: 'unclear' }]);
   });
 });
 
@@ -118,9 +121,52 @@ describe('Laser Academy: Scheibenwand', () => {
 
   it('zeigt unbekannte Scheiben mit ihren Schüssen und ohne Ringtreffer kein Trefferbild', () => {
     const wall = buildLaserWall(getLaserRuns({ sensorRuns: [run(30000004)] }));
-    expect(wall.targets.map(t => [t.id, t.known, t.shots.length])).toEqual([['4-7', true, 2], ['12-15', false, 1]]);
+    expect(wall.targets.map(t => [t.id, t.known, t.shots.length])).toEqual([['4-7', true, 2], ['900-903', false, 1]]);
     const tutorial = buildLaserWall(getLaserRuns({ sensorRuns: [run(30000001)] }));
     expect(tutorial.ring).toBeNull();
     expect(tutorial.counts.unseen).toBe(2);
+  });
+});
+
+describe('Laser Academy: weitere Scheiben (Katalog)', () => {
+  it('kennt alle 27 Scheiben mit Zeichnung, Trefferflächen und Bildgröße', () => {
+    const all = listLaserTargets();
+    expect(all).toHaveLength(27);
+    expect(all.slice(0, 3).map(t => t.id)).toEqual(['4-7', '8-11', '12-15']);
+    expect(new Set(all.map(t => t.id)).size).toBe(27);
+    LASER_CATALOG.forEach(t => {
+      expect(normalizeLaserTargetId(t.id)).toBe(t.id);
+      expect(['4-7', '40-43', '28-31']).not.toContain(t.id);
+      expect(t.name.length).toBeGreaterThan(3);
+      expect(t.draw.length).toBeGreaterThan(0);
+      expect(t.zones.length).toBeGreaterThan(0);
+      expect(getLaserTarget(t.id).kind).toBe('zones');
+      expect(isKnownLaserTarget(t.id)).toBe(true);
+    });
+    expect(laserTargetSize(getLaserTarget('100-103'))).toEqual({ w: 512, h: 384 }); // Querformat
+    expect(laserTargetSize(getLaserTarget('4-7'))).toEqual({ w: 396, h: 512 });
+  });
+
+  it('erkennt Trefferflächen (Kreis, Vieleck) und ordnet Treffer bei mehreren Scheiben zu', () => {
+    // Zwei Kreise 132-135: großer Kreis um (198, 310)
+    expect(isOnLaserField('132-135', { x: 198 / 396, y: 310 / 512 })).toBe(true);
+    expect(isOnLaserField('132-135', { x: 0.05, y: 0.05 })).toBe(false);
+    // IPSC-Scheibe 96-99: Achteck in der Bildmitte
+    expect(isOnLaserField('96-99', { x: 0.5, y: 0.45 })).toBe(true);
+    expect(isOnLaserField('96-99', { x: 0.02, y: 0.98 })).toBe(false);
+    const L = ['96-99', '132-135'];
+    expect(classifyLaserShots(L, [
+      { s: 5, x: 0.513, y: 0.35 }, { s: 3, x: 0.5, y: 0.605 }, { s: 1, x: 0.25, y: 0.4 }, { s: 0, x: 0.95, y: 0.05 }
+    ])).toEqual([{ on: '96-99', kind: 'hit' }, { on: '132-135', kind: 'hit' }, { on: '96-99', kind: 'hit' }, { on: '', kind: 'miss' }]);
+    // Ringscheibe + weitere Scheibe: Ringtreffer nach Lage
+    expect(classifyLaserShot(['4-7', '132-135'], { s: 9, x: 0.5, y: 0.496 })).toEqual({ on: '4-7', kind: 'ring' });
+    expect(classifyLaserShot(['4-7', '132-135'], { s: 9, x: 200 / 396, y: 135 / 512 })).toEqual({ on: '132-135', kind: 'hit' });
+    // eine einzelne Scheibe bekommt den Treffer, auch neben der Fläche
+    expect(classifyLaserShot(['100-103'], { s: 1, x: 0.01, y: 0.01 })).toEqual({ on: '100-103', kind: 'hit' });
+  });
+
+  it('zeichnet Querformat-Scheiben in ihren eigenen Maßen in die Wand', () => {
+    const wall = buildLaserWall([{ run: { laser: { targets: ['100-103'] }, laserShots: [{ t: '100-103', s: 1, x: 0.5, y: 0.5 }] } }]);
+    expect(wall.targets).toEqual([{ id: '100-103', known: true, kind: 'zones', name: 'Symbole', w: 512, h: 384, shots: [{ x: 0.5, y: 0.5, kind: 'hit' }] }]);
   });
 });

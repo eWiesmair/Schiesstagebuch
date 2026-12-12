@@ -2,7 +2,7 @@
 // Ordnet jeden Laser-Schuss zur Anzeige einer Scheibe zu, rechnet Ringtreffer in mm um (Trefferbild der
 // nachgebildeten Ringscheibe) und liefert die Schussfolge mit Zeiten. Gespeichert wird dabei nichts:
 // Die Zuordnung entsteht beim Anzeigen, damit sie mit neuen Scheiben-Vermessungen besser werden kann.
-import { LASER_IMAGE, getLaserTarget, laserRingGeometryMm, laserShotToMm } from './laser.js';
+import { LASER_IMAGE, getLaserTarget, laserRingGeometryMm, laserShotToMm, laserTargetSize } from './laser.js';
 import { getTargetGeometry } from './targets.js';
 import { isLaserRun } from './sensor.js';
 
@@ -21,7 +21,10 @@ export const LASER_NUMBERS = [[201, 55], [72, 164], [201, 164], [331, 164], [72,
 export const LASER_SHAPE_HALF = 36.5;
 export const LASER_NUMBER_R = 46;
 
-const toPx = (shot) => ({ x: shot.x * LASER_IMAGE.width, y: shot.y * LASER_IMAGE.height });
+const toPx = (shot, target) => {
+  const { w, h } = laserTargetSize(target);
+  return { x: shot.x * w, y: shot.y * h };
+};
 
 // Abstand zur Feldmitte im Verhältnis zur Feldgröße (0 = Mitte, ~1 = Rand) oder null, wenn die Lage auf keinem Feld
 // liegt (1 px Toleranz für den Rand). Kleinster Wert über alle Felder der Scheibe.
@@ -47,47 +50,126 @@ function numberDistance(x, y) {
   return best;
 }
 
-/** Relativer Abstand zur nächsten Feldmitte dieser (bekannten Formen-/Zahlen-)Scheibe, null = auf keinem Feld. */
+// Trefferflächen der weiteren Scheiben (core/laserCatalog.js): je Fläche Test „liegt darin“ (1 px Toleranz),
+// Mitte und Größe (Radius eines Kreises gleicher Fläche) für den relativen Abstand
+function insidePolygon(x, y, p) {
+  let inside = false;
+  for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
+    if ((p[i + 1] > y) !== (p[j + 1] > y) && x < ((p[j] - p[i]) * (y - p[i + 1])) / (p[j + 1] - p[i + 1]) + p[i]) inside = !inside;
+  }
+  return inside;
+}
+
+function zoneShape(z) {
+  if (z[0] === 'c') {
+    const [, cx, cy, r] = z;
+    return { cx, cy, size: r, inside: (x, y) => Math.hypot(x - cx, y - cy) <= r + 1 };
+  }
+  if (z[0] === 'e') {
+    const [, cx, cy, rx, ry, deg = 0] = z;
+    const a = (-deg * Math.PI) / 180;
+    return {
+      cx, cy, size: Math.sqrt(rx * ry),
+      inside: (x, y) => {
+        const dx = (x - cx) * Math.cos(a) - (y - cy) * Math.sin(a);
+        const dy = (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a);
+        return (dx / (rx + 1)) ** 2 + (dy / (ry + 1)) ** 2 <= 1;
+      }
+    };
+  }
+  if (z[0] === 'r') {
+    const [, rx, ry, w, h] = z;
+    return { cx: rx + w / 2, cy: ry + h / 2, size: Math.sqrt((w * h) / Math.PI), inside: (x, y) => x >= rx - 1 && x <= rx + w + 1 && y >= ry - 1 && y <= ry + h + 1 };
+  }
+  const p = z[1];
+  let area = 0;
+  let cx = 0;
+  let cy = 0;
+  for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
+    const f = p[j] * p[i + 1] - p[i] * p[j + 1];
+    area += f;
+    cx += (p[j] + p[i]) * f;
+    cy += (p[j + 1] + p[i + 1]) * f;
+  }
+  area /= 2;
+  return {
+    cx: cx / (6 * area), cy: cy / (6 * area), size: Math.sqrt(Math.abs(area) / Math.PI),
+    // 1 px Toleranz: auch knapp außerhalb (Nachbarpunkte) gilt als darin
+    inside: (x, y) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => insidePolygon(x + a, y + b, p))
+  };
+}
+
+const zoneCache = new Map();
+function zonesOf(target) {
+  if (!zoneCache.has(target.id)) zoneCache.set(target.id, (target.zones || []).map(zoneShape));
+  return zoneCache.get(target.id);
+}
+
+function zoneDistance(target, x, y) {
+  let best = null;
+  zonesOf(target).forEach(z => {
+    if (z.inside(x, y)) best = Math.min(best === null ? Infinity : best, Math.hypot(x - z.cx, y - z.cy) / z.size);
+  });
+  return best;
+}
+
+/**
+ * Relativer Abstand zur nächsten Feldmitte einer bekannten Scheibe (0 = Mitte, ~1 = Rand), null = auf keinem Feld:
+ * Formen-/Zahlenscheibe je Feld, weitere Scheiben je Trefferfläche, Ringscheibe bis zum äußersten Ring.
+ */
 export function laserFieldDistance(targetId, shot) {
   const t = getLaserTarget(targetId);
   if (!t || !shot || shot.x === undefined) return null;
-  const { x, y } = toPx(shot);
+  const { x, y } = toPx(shot, t);
   if (t.kind === 'shapes') return shapeDistance(x, y);
   if (t.kind === 'numbers') return numberDistance(x, y);
+  if (t.kind === 'zones') return zoneDistance(t, x, y);
+  if (t.kind === 'ring') {
+    const outer = t.ringPx * t.rings;
+    const d = Math.hypot(x - t.cx, y - t.cy);
+    return d <= outer + 1 ? d / outer : null;
+  }
   return null;
 }
 
-/** Liegt ein Schuss auf einem Feld dieser (bekannten Formen-/Zahlen-)Scheibe? */
+/** Liegt ein Schuss auf einem Feld dieser (bekannten) Scheibe? */
 export const isOnLaserField = (targetId, shot) => laserFieldDistance(targetId, shot) !== null;
 
 /**
  * Scheibe eines Laser-Schusses für die Anzeige: { on, kind }
  * - on: Kennung der Scheibe oder '' (nicht zuzuordnen)
- * - kind: 'ring' (2–10 Punkte), 'hit' (1 Punkt), 'unclear' (1 Punkt, Scheibe nicht bestimmbar),
- *   'miss' (0 Punkte mit Lage), 'unseen' (Laser nicht erkannt)
- * Gespeicherte Zuordnung (shot.t) gilt; sonst Ringtreffer → einzige Ringscheibe, 1 Punkt → die Formen-/
- * Zahlenscheibe, auf deren Feld die Lage liegt. Liegt sie auf beiden (die Felder überdecken sich im Bild), zählt
- * die Scheibe, deren Feldmitte relativ zur Feldgröße näher liegt – man zielt auf die Mitte eines Felds (geprüft
- * gegen die Anzeige der Laser Academy). Unbekannte Scheiben sind nicht vermessbar: nur wenn sonst keine in Frage
- * kommt, gilt die (einzige) unbekannte, sonst „unklar“.
+ * - kind: 'ring' (2–10 Punkte auf der Ringscheibe), 'hit' (Treffer auf einer anderen Scheibe), 'unclear' (Scheibe
+ *   nicht bestimmbar), 'miss' (0 Punkte mit Lage), 'unseen' (Laser nicht erkannt)
+ * Gespeicherte Zuordnung (shot.t) gilt; eine einzelne (passende oder unbekannte) Scheibe bekommt den Treffer. Sonst kommen für 2–10 Punkte die
+ * Ringscheibe und die weiteren Scheiben in Frage (ohne weitere: die einzige Ringscheibe), für 1 Punkt Formen-, Zahlen-
+ * und weitere Scheiben. Unter diesen zählt die, auf deren Feld die Lage liegt; liegt sie auf mehreren (die Felder
+ * überdecken sich im Bild), die, deren Feldmitte relativ zur Feldgröße näher liegt – man zielt auf die Mitte eines
+ * Felds (geprüft gegen die Anzeige der Laser Academy). Liegt sie auf keinem Feld, gilt die einzige passende Scheibe.
+ * Unbekannte Scheiben sind nicht vermessbar: nur wenn sonst keine in Frage kommt, gilt die (einzige) unbekannte,
+ * sonst „unklar“.
  */
 export function classifyLaserShot(targets, shot) {
   const list = Array.isArray(targets) ? targets : [];
   if (!shot || shot.x === undefined) return { on: '', kind: 'unseen' };
   if (shot.s === 0) return { on: list.length === 1 ? list[0] : '', kind: 'miss' };
-  const kind = shot.s >= 2 ? 'ring' : 'hit';
-  if (shot.t && list.includes(shot.t)) return { on: shot.t, kind };
-  if (kind === 'ring') {
-    const rings = list.filter(id => (getLaserTarget(id) || {}).kind === 'ring');
-    return rings.length === 1 ? { on: rings[0], kind } : { on: '', kind: 'unclear' };
+  const kindOf = (id) => (getLaserTarget(id) || {}).kind;
+  const hitKind = (id) => (shot.s >= 2 && kindOf(id) === 'ring' ? 'ring' : 'hit');
+  if (shot.t && list.includes(shot.t)) return { on: shot.t, kind: hitKind(shot.t) };
+  const fits = shot.s >= 2 ? ['ring', 'zones'] : ['shapes', 'numbers', 'zones'];
+  if (list.length === 1 && (!kindOf(list[0]) || fits.includes(kindOf(list[0])))) return { on: list[0], kind: hitKind(list[0]) };
+  const candidates = list.filter(id => fits.includes(kindOf(id)));
+  // Nur Ring-, Formen- und Zahlenscheiben: Ringtreffer gehören zur einzigen Ringscheibe
+  if (shot.s >= 2 && !candidates.some(id => kindOf(id) === 'zones')) {
+    return candidates.length === 1 ? { on: candidates[0], kind: 'ring' } : { on: '', kind: 'unclear' };
   }
   const unknown = list.filter(id => !getLaserTarget(id));
-  const known = list
+  const inside = candidates
     .map(id => ({ id, dist: laserFieldDistance(id, shot) }))
     .filter(c => c.dist !== null)
     .sort((a, b) => a.dist - b.dist);
-  if (known.length && !unknown.length) return { on: known[0].id, kind };
-  if (!known.length && unknown.length === 1) return { on: unknown[0], kind };
+  if (inside.length && !unknown.length) return { on: inside[0].id, kind: hitKind(inside[0].id) };
+  if (!inside.length && unknown.length === 1) return { on: unknown[0], kind: 'hit' };
+  if (!unknown.length && candidates.length === 1) return { on: candidates[0], kind: hitKind(candidates[0]) };
   return { on: '', kind: 'unclear' };
 }
 
@@ -109,7 +191,7 @@ export function classifyLaserShots(targets, shots) {
   const list = Array.isArray(targets) ? targets : [];
   const all = Array.isArray(shots) ? shots : [];
   const result = all.map(shot => classifyLaserShot(list, shot));
-  const fields = list.filter(id => ['shapes', 'numbers'].includes((getLaserTarget(id) || {}).kind));
+  const fields = list.filter(id => ['shapes', 'numbers', 'zones'].includes((getLaserTarget(id) || {}).kind));
   if (fields.length < 2 || list.some(id => !getLaserTarget(id))) return result;
   const idx = all.map((_, i) => i).filter(i => {
     const shot = all[i];
@@ -165,7 +247,7 @@ export function getLaserRuns(state) {
 
 /**
  * Scheibenwand der gewählten Laser-Durchgänge:
- * { targets: [{ id, known, kind, name, shots: [{ x, y, kind }] }], sequence: [{ n, d, s, kind, on }],
+ * { targets: [{ id, known, kind, name, w, h, shots: [{ x, y, kind }] }], sequence: [{ n, d, s, kind, on }],
  *   counts: { ring, hit, unclear, miss, unseen }, ring: { id, face, points: [{ x, y, s }] } | null }
  * Reihenfolge der Scheiben wie im Export (erste Nennung zuerst). x/y der Wand-Schüsse als Anteil 0–1 des Bilds.
  */
@@ -181,7 +263,8 @@ export function buildLaserWall(laserRuns) {
     ids.forEach(id => {
       if (byId.has(id)) return;
       const t = getLaserTarget(id);
-      const entry = { id, known: Boolean(t), kind: t ? t.kind : 'unknown', name: t ? t.name : `Scheibe ${id}`, shots: [] };
+      const { w, h } = laserTargetSize(t);
+      const entry = { id, known: Boolean(t), kind: t ? t.kind : 'unknown', name: t ? t.name : `Scheibe ${id}`, w, h, shots: [] };
       byId.set(id, entry);
       targets.push(entry);
     });
