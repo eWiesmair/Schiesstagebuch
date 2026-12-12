@@ -3,7 +3,7 @@
 Ziel: **Kein Datenverlust**, auch ohne Cloud-Konto, offline am Stand und auf mehreren Geräten.
 Das Konzept beschreibt den Ist-Zustand, die Schwachstellen und einen Umsetzungsplan in Stufen.
 
-Stand: 2026-12-10. Cloud-Abgleich: [Firebase-Einrichtung.md](Firebase-Einrichtung.md) (Anleitung) und
+Stand: 2026-12-12. Cloud-Abgleich: [Firebase-Einrichtung.md](Firebase-Einrichtung.md) (Anleitung) und
 [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md) (Technik).
 
 ---
@@ -13,7 +13,7 @@ Stand: 2026-12-10. Cloud-Abgleich: [Firebase-Einrichtung.md](Firebase-Einrichtun
 | Daten | Speicherort | Lebensdauer |
 |---|---|---|
 | Gespeicherte Einträge (alle Arten) | IndexedDB `SchiessTagebuchDB`, Store `sessions` | bis der Browser die Website-Daten löscht |
-| Stammdaten (Waffen, Munition, Schießstände, Wertungsmodi, Schütze, Vereine), Behördenkontakte, Einstellungen, letztes Backup | IndexedDB, Store `meta` | wie oben |
+| Stammdaten (Waffen, Munition, Scheiben, Wertungsmodi, Schütze, Vereine, Schießstände), Behördenkontakte, Einstellungen, letztes Backup | IndexedDB, Store `meta` | wie oben |
 | Papierkorb (30 Tage), Änderungsprotokoll für den Cloud-Abgleich | IndexedDB, Stores `trash` und `journal` (seit Datenbank-Version 2; Kopf des Protokolls in `meta` `syncJournalHead`) | wie oben |
 | Cloud-Einrichtung (`cloudConfig`, `cloudKey`, `cloudSync`, `cloudAutoSync`) | IndexedDB, Store `meta` | wie oben |
 | Aktueller Entwurf (ungespeichert) | `localStorage` | wie oben |
@@ -52,7 +52,7 @@ Jede Kombination hat ihre **eigene, getrennte Datenbank**:
 **Empfehlung:** Eine **Hauptadresse** festlegen – die GitHub-Seite – und auf dem Handy über
 „Zum Home-Bildschirm“ als App installieren. Die lokale Datei nur als Notfall-/Offline-Kopie verwenden.
 
-> In der App: **Einstellungen → Cloud & Datenbank → Lokal** zeigt, **wo** die aktuelle Datenbank liegt
+> In der App: **Einstellungen → Cloud & Datenbank → Datenbank → Speicher** zeigt, **wo** die aktuelle Datenbank liegt
 > („GitHub-Seite“ / „lokale Datei“ + Browser) und ob sie geschützt ist. Der Cloud-Abgleich hebt die Trennung
 > zwischen Geräten/Browsern auf – aber nur für GitHub-Seite und installierte App, nicht für die lokale Datei.
 
@@ -80,15 +80,16 @@ Jede Kombination hat ihre **eigene, getrennte Datenbank**:
  Ebene 4  Geräte-Abgleich    Import mit Zusammenführen (Handy ↔ PC)              bei Bedarf
 ```
 
-### Ebene 1 – Primärspeicher absichern
+### Ebene 1 – Primärspeicher absichern ✅
 - Beim Start `navigator.storage.persist()` anfordern → Browser löscht nicht mehr von selbst.
-- Status in „Einstellungen → Cloud & Datenbank → Lokal“ anzeigen: **Geschützt** (grün) / **Nicht geschützt** (gelb + Hinweis „Zum Home-Bildschirm hinzufügen“).
+- Status in „Einstellungen → Cloud & Datenbank → Datenbank → Speicher“ anzeigen: **Geschützt** (grün) / **Nicht geschützt** (gelb + Hinweis „Zum Home-Bildschirm hinzufügen“).
 - Belegten Speicher anzeigen (`navigator.storage.estimate()`).
-- Verständliche Fehlermeldung, wenn Speichern scheitert (privater Modus, Speicher voll) – mit Angebot, sofort ein Backup zu sichern.
+- Verständliche Fehlermeldung, wenn Speichern scheitert: „Speichern nicht möglich: Dieser Browser erlaubt hier keine
+  Datenbank (z. B. privater Modus).“ bzw. „Speichern fehlgeschlagen – bitte Backup sichern.“ (`ui/sessions.js`).
 
 ### Ebene 2 – Interne Schnappschüsse & Papierkorb
 - **Papierkorb** ✅: Löschen und „Tagebuch leeren“ verschieben Einträge in den Papierkorb (Einstellungen → Bereinigung → Papierkorb); 30 Tage wiederherstellbar, danach endgültig entfernt. (Noch offen: „Rückgängig“ direkt im Hinweis nach dem Löschen.)
-- **Automatischer Schnappschuss** vor riskanten Aktionen (Import, „Alles löschen“): kompletter Stand wird intern abgelegt (die letzten 3 bleiben), Wiederherstellen mit einem Tipp.
+- **Automatischer Schnappschuss** (⏳ offen, Stufe 4) vor riskanten Aktionen (Import, „Alles löschen“): kompletter Stand wird intern abgelegt (die letzten 3 bleiben), Wiederherstellen mit einem Tipp.
 - Schützt vor **Fehlbedienung**, nicht vor dem Löschen durch den Browser → dafür Ebene 3.
 
 ### Ebene 3 – Externe Sicherung (auch „Export beim Speichern“)
@@ -133,14 +134,15 @@ Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, Cloud
 ### Ebene 4 – Abgleich zwischen Geräten/Adressen
 - **Import führt zusammen statt zu überschreiben:** Gleiche ID → der Eintrag mit dem neueren `updatedAt` gewinnt; neue Einträge werden ergänzt; nichts wird gelöscht.
 - **Einstellungen** aus dem Backup nur, wo auf diesem Gerät noch keine gespeichert ist (z. B. neues Gerät) und der Wert vom Standard abweicht; vorhandene bleiben.
-- **Vorschau vor dem Import:** „12 neu • 3 aktualisiert • 5 unverändert • 2 übersprungen (älter)“.
+- **Vorschau vor dem Import:** „12 neu • 3 aktualisiert • 5 unverändert • 2 übersprungen (älter als vorhanden)“
+  (`describeImportPlan`).
 - **Alles-oder-nichts:** Import in einer einzigen Datenbank-Transaktion.
 - **Prüfung der Daten:** Datum, Zahlen, Texte und Symbole werden validiert (schützt auch vor manipulierten Dateien).
 - Damit funktioniert der Weg *Handy → Backup teilen → PC → Import* ohne Datenverlust in beide Richtungen.
 
 **Stammdaten speichern** (Einstellungen → „Sicherung“ → „Stammdaten“): eigene Datei (`kind: "stammdaten"`,
-`SchiessTagebuch_Stammdaten_<Datum>.json`) nur mit den gewählten Listen (Schießstände, Munition, Wertungsmodi,
-Vereine ohne Mitglieds-/Lizenznummer) – keine Trainings, Waffen, Schützendaten oder Behördenkontakte. Hier gilt
+`SchiessTagebuch_Stammdaten_<Datum>.json`) nur mit den gewählten Listen (Schießstände, Munition, Scheiben, Wertungsmodi,
+Vereine ohne Mitglieds-Nr., „Mitglied seit“ und Lizenz-Nr.) – keine Trainings, Waffen, Schützendaten oder Behördenkontakte. Hier gilt
 die Datei als maßgeblich: gleiche ID, sonst gleicher Name → Felder aus der Datei, eigene ID und eigene
 Mitgliedsdaten bleiben; neue Datensätze werden ergänzt, nichts wird gelöscht. Der gemeinsame Knopf „JSON importieren“
 erkennt die Datei (`core/share.js`: `isShareFile`) und führt sie wie oben zusammen; ein eigener Stammdaten-Import-Knopf entfällt.
@@ -172,7 +174,8 @@ Hauptspeicher; JSON-Backup und Import bleiben als Notfallweg.
 
 ## 6. Entscheidungen
 
-1. **Hauptadressen:** Android → lokale Datei, iPhone → GitHub-Seite als installierte App (siehe 7).
+1. **Hauptadressen:** Android → lokale Datei, iPhone → GitHub-Seite als installierte App (siehe 7). Der Cloud-Abgleich
+   geht nur über die GitHub-Seite/installierte App – wer ihn nutzt, verwendet auch am Android-Handy die GitHub-Seite.
 2. **Nach dem Speichern:** nur Hinweis „Im Tagebuch gespeichert“; das frühere Backup-/PNG-Angebot ist entfernt (Nutzerwunsch 2026-12).
 3. **Beispieldaten:** komplett entfernt – jeder beginnt mit einem leeren Tagebuch.
 

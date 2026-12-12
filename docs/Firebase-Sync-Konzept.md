@@ -1,7 +1,8 @@
 # Firebase-Sync: Konzept und technische Dokumentation
 
-Stand: 2026-12-10. Einrichtung, manueller („Jetzt abgleichen“) und automatischer Abgleich sind umgesetzt und per
-Unit-, Regel- und Emulator-Oberflächentests abgedeckt. Offene Punkte: Abschnitt 15.
+Stand: 2026-12-12. Einrichtung, manueller („Jetzt abgleichen“) und automatischer Abgleich, Pflege (Sync-Passwort ändern,
+Cloud neu aufbauen), Geräte-Link/QR und Status-Symbol sind umgesetzt und per Unit-, Regel- und Emulator-Oberflächentests
+abgedeckt. Offene Punkte: Abschnitt 15.
 
 - **Anleitung für Nutzer** (Einrichtung, Bedienung, Fehlermeldungen): [Firebase-Einrichtung.md](Firebase-Einrichtung.md)
 - Dieses Dokument: Entscheidungen, Architektur, Datenmodell, Ablauf des Abgleichs, Regeln, Tests – für die Entwicklung.
@@ -61,8 +62,8 @@ Handy / PC (App im Browser)                                Eigenes Firebase-Proj
 | `src/js/core/journal.js` | Änderungsprotokoll: Fingerabdrücke, Grabsteine, Abgleich-Status (`y`) | rein |
 | `src/js/core/cloudSync.js` | Vergleich (`compareSyncState`), Lesezeiger (`planCloudRead`, `nextReadCursor`), Einspielen (`planRemoteApply`), Hochlade-Plan, Entscheidung Auto-Abgleich | rein |
 | `src/js/core/db.js` | IndexedDB; Journal nach jeder Änderung (nur betroffene Datensätze); `dbReadSyncState`, `dbGetJournal`, `dbApplyRemoteChanges`, `dbMarkSynced`, `onJournalChange` | IndexedDB |
-| `src/js/ui/cloud.js` | Abschnitt „Cloud-Abgleich“: Einrichtung, Abmelden, Projekt entfernen | DOM |
-| `src/js/ui/cloudSync.js` | „Jetzt abgleichen“, automatischer Abgleich, Anzeige „Cloud-Stand prüfen“ und „Gespeicherte Daten“ | DOM |
+| `src/js/ui/cloud.js` | Abschnitt „Cloud-Abgleich“: Einrichtung, Sync-Passwort ändern, Abmelden, Projekt entfernen | DOM |
+| `src/js/ui/cloudSync.js` | „Jetzt abgleichen“, automatischer Abgleich, Cloud neu aufbauen, Status-Symbol, Anzeige „Cloud-Stand prüfen“ und „Gespeicherte Daten“ | DOM |
 | `src/views/backup.html` | Oberfläche (Abschnitte `#backupCloud`, `#backupDb…`) | – |
 
 Reine Module (`core/`) sind per Vitest getestet; Netz/Oberfläche per Emulator (Abschnitt 14).
@@ -95,7 +96,7 @@ Reine Module (`core/`) sind per Vitest getestet; Netz/Oberfläche per Emulator (
   anderes Gerät inzwischen einen angelegt, wird das eingegebene Passwort gegen diesen geprüft (gleiches Passwort →
   übernehmen, sonst Meldung „bitte dieses eingeben“).
 - Mindestlänge Sync-Passwort: 10 Zeichen (`validatePassphrase`, nach `trim`).
-- `changePassphrase` (gleicher Datenschlüssel, neu verpackt) ist vorhanden und getestet, aber **noch ohne Oberfläche**.
+- `changePassphrase` (gleicher Datenschlüssel, neu verpackt): Oberfläche „Sync-Passwort ändern“, Abschnitt 8.6.
 - Unverschlüsselt bleiben nur technische Felder: Art, zufällige ID, Zeiten, Schema-Version, Geräte-ID.
 
 ## 6. Datenmodell
@@ -238,32 +239,6 @@ Beim Start (`initCloud`) wird im Hintergrund verbunden (blockiert den App-Start 
 Liest die Cloud **nicht** (spart Lesevorgänge). Lehnen die Regeln einen Datensatz ab (Cloud neuer) → sofort ein
 Abgleich (automatisch, also mit Lesezeiger).
 
-### 8.3a Pflege: Sync-Passwort ändern, Cloud neu aufbauen (`ui/cloud.js`, `ui/cloudSync.js`)
-
-- **Sync-Passwort ändern** (`changeSyncPassword`): Schlüsselbund lesen → `changePassphrase` (prüft das alte Passwort,
-  verpackt denselben Datenschlüssel mit neuem Salz) → `replaceKeyring` (Transaktion: nur wenn `wrapped` seit dem Lesen
-  unverändert, sonst Hinweis „inzwischen auf einem anderen Gerät geändert“). Datensätze bleiben unberührt; Geräte mit
-  entsperrtem Schlüssel arbeiten weiter, nur ein neues Entsperren braucht das neue Passwort.
-- **Cloud-Daten löschen und neu hochladen** (`startCloudReupload`, Rückfrage): `deleteAllRecords` (alle Dokumente unter
-  `records`, in Stapeln zu 400; der Schlüsselbund bleibt) → `dbClearSyncedMarks` (entfernt `y` in allen Journal-Zeilen:
-  alles gilt als nicht abgeglichen; Löschungen nie abgeglichener Datensätze entfallen) → Lesezeiger/`cloudSync`-Meta
-  verwerfen → voller Abgleich (`executeSync`) lädt alles hoch. Andere Geräte: gleiche Stände gelten als gleich; nur
-  dort vorhandene, hier fehlende Datensätze laden sie beim nächsten Abgleich wieder hoch („lokal vorhanden, Cloud fehlt“).
-  Keine Datenstruktur geändert; gerätebezogen ist nur der Journal-/Lesezeiger-Stand (nicht im Backup/Abgleich).
-
-### 8.5a Gerätelink/QR (`ui/deviceLink.js`)
-
-- Sender (Knopf in den Cloud-Status, nur mit gespeicherter Konfiguration und über http/https): `buildDeviceLink(origin+Pfad, config)` →
-  `…#stb1.<Base64URL der Pflichtfelder>`; QR als SVG. Enthält **nur** die Projektkonfiguration (laut Google nicht
-  geheim): kein Passwort, kein Schlüssel, keine Daten.
-- Empfänger: `takeDeviceLinkFromAddress` nimmt `#stb1.…` beim Start/bei `hashchange` aus der Adresse (nicht erneut beim
-  Neuladen; `navHistory` ignoriert ihn wie den Treffer-Link). `acceptDeviceLink`: ungültig → Hinweis; gleiches Projekt →
-  Hinweis „schon verbunden“; sonst **immer** Rückfrage mit Projekt-ID (ein Link bestimmt, mit welchem Projekt sich die App
-  verbindet) → Konfiguration speichern und verbinden; danach wie gewohnt Anmelden + Sync-Passwort. Über `file://`
-  nicht möglich (Hinweis). Verworfen: automatisches Übernehmen ohne Rückfrage; Scannen mit der In-App-Kamera
-  (die Kamera-App des Geräts genügt).
-- Keine Datenstruktur geändert (Konfiguration ist gerätebezogen, nicht im Backup/Abgleich).
-
 ### 8.4 Automatischer Abgleich (`requestAutoSync` → `decideAutoSync`)
 
 Voraussetzungen: Häkchen „Automatisch abgleichen“ an (Meta `cloudAutoSync`), Schritt `ready`, `navigator.onLine`.
@@ -290,6 +265,32 @@ Voraussetzungen: Häkchen „Automatisch abgleichen“ an (Meta `cloudAutoSync`)
 - Beide Seiten haben etwas zu übertragen → **„Jetzt abgleichen“** zeigt eine Rückfrage mit Vorschau
   („3 hochladen · 30 herunterladen“, Tipp: vorher JSON-Backup); der **automatische** Abgleich führt nichts aus und
   zeigt nur den Hinweis, „Jetzt abgleichen“ zu bestätigen.
+
+### 8.6 Pflege: Sync-Passwort ändern, Cloud neu aufbauen (`ui/cloud.js`, `ui/cloudSync.js`)
+
+- **Sync-Passwort ändern** (`changeSyncPassword`): Schlüsselbund lesen → `changePassphrase` (prüft das alte Passwort,
+  verpackt denselben Datenschlüssel mit neuem Salz) → `replaceKeyring` (Transaktion: nur wenn `wrapped` seit dem Lesen
+  unverändert, sonst Hinweis „inzwischen auf einem anderen Gerät geändert“). Datensätze bleiben unberührt; Geräte mit
+  entsperrtem Schlüssel arbeiten weiter, nur ein neues Entsperren braucht das neue Passwort.
+- **Cloud-Daten löschen und neu hochladen** (`startCloudReupload`, Rückfrage): `deleteAllRecords` (alle Dokumente unter
+  `records`, in Stapeln zu 400; der Schlüsselbund bleibt) → `dbClearSyncedMarks` (entfernt `y` in allen Journal-Zeilen:
+  alles gilt als nicht abgeglichen; Löschungen nie abgeglichener Datensätze entfallen) → Lesezeiger/`cloudSync`-Meta
+  verwerfen → voller Abgleich (`executeSync`) lädt alles hoch. Andere Geräte: gleiche Stände gelten als gleich; nur
+  dort vorhandene, hier fehlende Datensätze laden sie beim nächsten Abgleich wieder hoch („lokal vorhanden, Cloud fehlt“).
+  Keine Datenstruktur geändert; gerätebezogen ist nur der Journal-/Lesezeiger-Stand (nicht im Backup/Abgleich).
+
+### 8.7 Gerätelink/QR (`ui/deviceLink.js`)
+
+- Sender (Menüpunkt „Weiteres Gerät verbinden“ `#btnCloudDeviceLink`, nur mit gespeicherter Konfiguration und über http/https): `buildDeviceLink(origin+Pfad, config)` →
+  `…#stb1.<Base64URL der Pflichtfelder>`; QR als SVG. Enthält **nur** die Projektkonfiguration (laut Google nicht
+  geheim): kein Passwort, kein Schlüssel, keine Daten.
+- Empfänger: `takeDeviceLinkFromAddress` nimmt `#stb1.…` beim Start/bei `hashchange` aus der Adresse (nicht erneut beim
+  Neuladen; `navHistory` ignoriert ihn wie den Treffer-Link). `acceptDeviceLink`: ungültig → Hinweis; gleiches Projekt →
+  Hinweis „schon verbunden“; sonst **immer** Rückfrage mit Projekt-ID (ein Link bestimmt, mit welchem Projekt sich die App
+  verbindet) → Konfiguration speichern und verbinden; danach wie gewohnt Anmelden + Sync-Passwort. Über `file://`
+  nicht möglich (Hinweis). Verworfen: automatisches Übernehmen ohne Rückfrage; Scannen mit der In-App-Kamera
+  (die Kamera-App des Geräts genügt).
+- Keine Datenstruktur geändert (Konfiguration ist gerätebezogen, nicht im Backup/Abgleich).
 
 ## 9. Regeln beim Einspielen (`planRemoteApply`)
 
@@ -329,8 +330,7 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
 - Seite „Cloud & Datenbank“ mit zwei Bereichen (`#backupCloud`, `#backupDb`), beim Öffnen beide zugeklappt; Kopf wie
   unter „Funktionen“ (Titel, Untertitel, Kurzinfo, Pfeil rechts). Status-Symbol und Geräte-Link öffnen die Seite mit
   aufgeklapptem Cloud-Abgleich (`switchView('backup:cloud', { openSection: 'backupCloud' })`).
-- **„Cloud-Abgleich“** (`#backupCloud`): Statuskasten (Projekt, Benutzer, „Abmelden“, „Projekt
-  entfernen“), je Schritt ein Formular (`#cloudStepConfig`, `…Login`, `…Rules`, `…Create`, `…Unlock`, `…Ready`).
+- **„Cloud-Abgleich“** (`#backupCloud`): je Schritt ein Formular (`#cloudStepConfig`, `…Login`, `…Rules`, `…Create`, `…Unlock`, `…Ready`).
   In `ready`: **„Jetzt abgleichen“** (`#btnCloudSync`), Stand (`#cloudSyncInfo`: „Zuletzt abgeglichen …“,
   „N Änderungen ausstehend“, „offline – Abgleich folgt bei Verbindung“), Ergebnis (`#cloudSyncResult`), Häkchen
   „Automatisch abgleichen“ (`#inputCloudAutoSync`).
@@ -339,6 +339,8 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
   ↓ Herunter; liest nur die unverschlüsselten Zeitstempel, entschlüsselt nichts), „Weiteres Gerät verbinden“
   (`#btnCloudDeviceLink`, Dialog), „Sync-Passwort ändern“ (`#cloudPassword`, nur `ready`), „Konto & Projekt“
   (`#cloudStatus`: Projekt, Benutzer, Abmelden, Projekt entfernen).
+- **„Cloud-Daten löschen und neu hochladen“** (`#btnCloudReupload`) steht nicht hier, sondern unter Einstellungen →
+  Bereinigung (nur im Schritt `ready`, Rückfrage per Dialog; Abschnitt 8.6).
 - **„Datenbank“** (dieses Gerät, `#backupDb`): „Gespeicherte Daten“ (`#backupDbLocal`, Kurzinfo: Anzahl Datensätze)
   und „Speicher“ (`#backupDbStorage`, Kurzinfo: geschützt/nicht geschützt). Der letzte Abgleich steht nur unter
   „Jetzt abgleichen“.
@@ -376,13 +378,13 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
 - **Grenzen:** nur GitHub-Seite/installierte App; einmalige Einrichtung in der Firebase-Konsole; Sync-Passwort nicht
   wiederherstellbar; kein Live-Abgleich; Datensätze ≥ 700.000 Zeichen (verschlüsselt) werden nicht hochgeladen (Warnung „zu groß für die Cloud“, Eintrag bleibt lokal und im JSON-Backup).
 - **Größe:** firebase 13.x (`app` + `auth` + `firestore/lite`) wird beim Bauen minifiziert eingebettet
-  (`scripts/build.mjs`, `MINIFIED_MODULES`); `Schiesstagebuch.html` ≈ 1,2 MB (Stand 2026-12-10).
+  (`scripts/build.mjs`, `MINIFIED_MODULES`); `Schiesstagebuch.html` ≈ 1,5 MB gesamt (Stand 2026-12-12).
 
 ## 14. Tests und lokale Entwicklung
 
 | Ebene | Dateien | Start |
 |---|---|---|
-| Unit (rein) | `tests/cloudSync.test.js`, `cloudSetup`, `crypto`, `firebaseConfig`, `journal`, `trash` | `npm test` |
+| Unit (rein) | `tests/cloudSync.test.js`, `cloudSetup`, `crypto`, `firebaseConfig`, `deviceLink`, `journal`, `trash`, `dataConsistency` (Meta-Schlüssel ↔ Abgleich ↔ Backup ↔ Doku) | `npm test` |
 | Sicherheitsregeln | `tests-firebase/rules.test.js` (Firestore-Emulator, `@firebase/rules-unit-testing`) | `npm run test:firebase` |
 | Oberfläche gegen Emulatoren | `e2e-firebase/cloud.spec.js` (Playwright, Desktop-Chrome, 1 Worker) | `npm run test:firebase` |
 
@@ -416,8 +418,8 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
 | B | Status-Symbol im App-Kopf (`#syncBadge`, Abschnitt 11) | ✅ |
 | B-Rest | gleichnamige Stammdaten zusammenführen statt überspringen; Timer „alle 5 min“; Wiederholen mit wachsendem Abstand | offen |
 | B | Backup-Erinnerung getrennt vom Cloud-Abgleich: Cloud zählt **nicht** als Backup; mit Cloud höchstens monatlich, ohne Cloud 14 Tage/5 Änderungen, Zählung über alle Daten (Journal), Schalter je Gerät (`core/storage.js`, `ui/backupReminder.js`) | ✅ |
-| C | „Sync-Passwort ändern“, „Cloud-Daten löschen und neu hochladen“ (Abschnitt 8.3a) | ✅ |
-| C | „Weiteres Gerät verbinden“ (Link/QR, Abschnitt 8.5a) | ✅ |
+| C | „Sync-Passwort ändern“, „Cloud-Daten löschen und neu hochladen“ (Abschnitt 8.6) | ✅ |
+| C | „Weiteres Gerät verbinden“ (Link/QR, Abschnitt 8.7) | ✅ |
 | D (optional) | Live-Abgleich (volles SDK) | offen |
 
 Bekannte Einschränkungen: nur mit Emulator getestet (nicht gegen ein echtes Projekt in der CI); gleiche

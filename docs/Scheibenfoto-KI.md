@@ -14,9 +14,10 @@ Wertung eine eigene Scheibe. Vorlagen:
 | Präzision (`praezision`) | „Präzision 1–10 + X“ (Höchstwert 10), „Präzision 1–11“ (11) | ISSF 25-m-Präzision, Ringabstand 25 mm |
 | Duell (`duell`) | „Duell 1–10 + X“ (10), „Duell 1–11“ (11) | ISSF Duell, Ringabstand 40 mm |
 | Luftpistole 12-kreisig (`lp`) | „Luftpistole 1–11 + Mitte“ (11), „Luftpistole 1–12“ (12) | alle Ringe 5 mm breit, Mitte Ø 10 mm, 1er Ø 120 mm (Scheibendruck Schmid 1020 SN) |
-| Luftpistole 10 m ISSF (`lp10`) | „1–10 + X“ (10) | 10er Ø 11,5 mm, Ringabstand 8 mm |
+| Luftpistole 10 m ISSF (`lp10`) | „Luftpistole 10 m (ISSF) 1–10 + X“ (10) | 10er Ø 11,5 mm, Ringabstand 8 mm |
 
-Eigene Scheiben (Maße, Kürzel, Wertung) lassen sich unter Stammdaten → Scheiben anlegen; Scheiben ohne Maße (z. B.
+Eigene Scheiben (Maße, Kürzel, Wertung) lassen sich unter Stammdaten → Scheiben anlegen; gepflegte Scheiben (z. B.
+„Schnellfeuer“ mit Duell-Maßen) bringt **Einstellungen → Sicherung → Importieren → „Vorlage laden“** mit (nur online); Scheiben ohne Maße (z. B.
 Wildscheibe 0–5) geben nur den Höchstwert vor und haben kein Trefferbild. Bei „+ X“/„+ Mitte“ trägt die App den
 Innenzehner bzw. die Mitte als „X“ ein (zählt wie der höchste Ring), bei „1–11“ bzw. „1–12“ als Zahl 11 bzw. 12. Die KI
 erkennt die Scheibe am Foto (`scheibe=` = Kürzel); die Wertung kommt aus der Aktivität oder aus der Nachricht („bis 11“,

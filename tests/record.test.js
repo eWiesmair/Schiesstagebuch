@@ -272,7 +272,7 @@ describe('Inhalt', () => {
 
 describe('Dokument', () => {
   const data = buildRecordData([ses('2026-01-10', { location: 'Stand <A>' })], { from: '2026-01-01', to: '2026-01-31' });
-  const shooter = sanitizeShooter({ name: 'Max "M" Muster', birthDate: '1987-03-14' });
+  const shooter = sanitizeShooter({ name: 'Max "M" Muster', birthDate: '1980-05-23' });
   const clubs = sanitizeClubList([{ name: 'SV Eins', memberNo: '1' }, { name: 'SV Zwei' }]);
   const all = { showResults: true, showSignatureColumn: true, showShooterDeclaration: true, showClubConfirmation: true };
 

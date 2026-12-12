@@ -11,10 +11,10 @@ test('Stammdaten: Schütze und mehrere Vereine anlegen', async ({ page }) => {
   await page.click('#btnShooterFormSave');
   await visible(page, 'shooterFormError');
   await page.fill('#shooterFormName', 'Max Mustermann');
-  await page.fill('#shooterFormBirthDate', '1987-03-14');
+  await page.fill('#shooterFormBirthDate', '1980-05-23');
   await page.fill('#shooterFormCity', 'Linz');
   await page.click('#btnShooterFormSave');
-  await expect(page.locator('#shooterView')).toContainText('geb. 14.03.1987');
+  await expect(page.locator('#shooterView')).toContainText('geb. 23.05.1980');
 
   for (const [name, no] of [['SV Musterdorf', '0815'], ['IPSC Club Beispiel', 'A-77']]) {
     await page.click('#btnNewClub');

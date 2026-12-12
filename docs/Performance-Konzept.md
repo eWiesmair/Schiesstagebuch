@@ -66,7 +66,7 @@ Speichern wuchs linear mit der Gesamtzahl.
 
 ## 4. Stand / Fortsetzen
 
-- A1 + A2 umgesetzt (PR #95), B (PR #96), B2 (PR #97), C (PR #98), D (PR #99), F (PR #100), H (PR #101), E (Branch `claude/lucid-thompson-u0w9de`).
+- A1 + A2 umgesetzt (PR #95), B (PR #96), B2 (PR #97), C (PR #98), D (PR #99), F (PR #100), H (PR #101), E (PR #102).
 - **Regel:** Ändert sich `computeStatistics` oder `buildSummary`, `SUMMARY_VERSION` erhöhen.
 - **Regel:** Neue Stores/Felder → `DB_VERSION` erhöhen und Migration in `openDatabase` (`core/db.js`) ergänzen; ältere App-Versionen können eine neuere Datenbank nicht mehr öffnen.
 - **Regel:** Bei Performance-Änderungen `npm run test:perf` laufen lassen; nach Verbesserungen `LIMIT_MS` enger stellen.

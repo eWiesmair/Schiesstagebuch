@@ -7,14 +7,14 @@ import { describeEntryDetails, summarizeEntry } from '../src/js/core/entry.js';
 import { cloneSessionToEditor, getShotsFired } from '../src/js/core/model.js';
 import { computeStatistics } from '../src/js/core/stats.js';
 
-// Abend vom 28.10.: drei Durchgänge aus der MantisX-App
+// Abend vom 11.11.: drei Durchgänge aus der MantisX-App
 const RUNS = [
   { drill: 'Holster-Ziehen-Analyse', shots: 5, time: '3,01', timeKind: 'draw' },
   { drill: 'Open Training', shots: 11, score: '85,3', time: '56,3', timeKind: 'duration' },
   { drill: 'Nur Schießhand', shots: 10, score: 83.5 }
 ];
 const dryfire = (overrides = {}) => cloneSessionToEditor({
-  sessionType: 'dryfire', date: '2026-10-28', weaponName: 'Titan 700', location: 'Zuhause',
+  sessionType: 'dryfire', date: '2026-11-11', weaponName: 'Muster P1', location: 'Zuhause',
   sensor: 'mantisx', sensorRuns: RUNS, ...overrides
 });
 
@@ -107,7 +107,7 @@ describe('DryFire: Summen', () => {
 describe('DryFire: Tagebuch', () => {
   it('Karte: Ø Score als Hauptwert, Schuss als Zweitwert, MantisX bei den Angaben', () => {
     expect(summarizeEntry(dryfire({ competitionName: 'Abendtraining' }))).toMatchObject({
-      type: 'DryFire', primary: 'Ø 84,4', secondary: '26 Schuss', title: 'Abendtraining', subtitle: 'Titan 700 · MantisX · Zuhause'
+      type: 'DryFire', primary: 'Ø 84,4', secondary: '26 Schuss', title: 'Abendtraining', subtitle: 'Muster P1 · MantisX · Zuhause'
     });
     // ohne Sensor wie bisher
     expect(summarizeEntry(dryfire({ sensor: '' }))).toMatchObject({ primary: '', secondary: '', subtitle: 'Zuhause' });
@@ -115,7 +115,7 @@ describe('DryFire: Tagebuch', () => {
 
   it('Ansicht: Kennzahlen und Durchgänge', () => {
     expect(describeEntryDetails(dryfire()).map(r => [r.label, r.value])).toEqual([
-      ['Datum', '28.10.2026'], ['Art', 'DryFire'], ['Waffe', 'Titan 700'], ['Wertung', 'MantisX'], ['Schießstand', 'Zuhause'],
+      ['Datum', '11.11.2026'], ['Art', 'DryFire'], ['Waffe', 'Muster P1'], ['Wertung', 'MantisX'], ['Schießstand', 'Zuhause'],
       ['Ø Score', '84,4'], ['Schuss', '26 (trocken)'], ['Beste Ziehzeit', '3,01 s'], ['Dauer', '56,3 s'],
       ['Durchgang 1', 'Holster-Ziehen-Analyse: 5 Schuss · 3,01 s Ziehzeit'],
       ['Durchgang 2', 'Open Training: 11 Schuss · Score 85,3 · 56,3 s Dauer'],
@@ -128,7 +128,7 @@ describe('DryFire: Tagebuch', () => {
 describe('Training mit MantisX (scharf)', () => {
   const training = (overrides = {}) => {
     const st = cloneSessionToEditor({
-      date: '2026-10-16', weaponName: 'Titan 700', distance: '15m', location: 'SV Nord', roundsCount: 1, shotsPerRound: 5,
+      date: '2026-10-30', weaponName: 'Muster P1', distance: '15m', location: 'SV Nord', roundsCount: 1, shotsPerRound: 5,
       sensor: 'mantisx', sensorRuns: [{ drill: 'Open Training', shots: 24, score: '89,9', time: 420, timeKind: 'duration' }], ...overrides
     });
     st.rounds[0] = ['10', '9', '9', '8', '10'];
@@ -137,7 +137,7 @@ describe('Training mit MantisX (scharf)', () => {
 
   it('Karte: Treffer bleiben das Ergebnis, MantisX mit Ø Score bei den Angaben', () => {
     expect(summarizeEntry(training())).toMatchObject({
-      type: 'Training', primary: '46 / 50', secondary: 'Ø 9,2', title: 'Ringe 0–10 · 15m', subtitle: 'Titan 700 · MantisX Ø 89,9 · SV Nord'
+      type: 'Training', primary: '46 / 50', secondary: 'Ø 9,2', title: 'Ringe 0–10 · 15m', subtitle: 'Muster P1 · MantisX Ø 89,9 · SV Nord'
     });
   });
 

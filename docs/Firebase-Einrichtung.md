@@ -1,8 +1,8 @@
 # Cloud-Abgleich: Anleitung (eigenes Firebase-Projekt)
 
-> **Stand 2026-12-11:** Einrichtung, „Jetzt abgleichen“, automatischer Abgleich, „Sync-Passwort ändern“ und
-> „Cloud-Daten löschen und neu hochladen“ sind in der App verfügbar (Abschnitt „Pflege“ unten).
-> Außerdem verfügbar: „Weiteres Gerät verbinden“ per Link/QR-Code (Abschnitt 8). Technik: [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md).
+> **Stand 2026-12-12:** Einrichtung, „Jetzt abgleichen“, automatischer Abgleich, „Sync-Passwort ändern“ und
+> „Cloud-Daten löschen und neu hochladen“ sind in der App verfügbar (Abschnitt „Pflege“ unten), ebenso
+> „Weiteres Gerät verbinden“ per Link/QR-Code (Abschnitt 8). Technik: [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md).
 
 Mit einem eigenen, kostenlosen Firebase-Projekt (Google) gleicht das Schießtagebuch Handy und PC ab und
 sichert alles außerhalb des Browsers. **Niemand außer dir hat Zugriff**, und alle Inhalte werden auf deinem
@@ -13,7 +13,7 @@ Du brauchst: ein Google-Konto und die App über die GitHub-Seite
 gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 
 **Inhalt:** [Einrichtung (1–7)](#1-projekt-anlegen) · [Weiteres Gerät](#8-weiteres-gerät-verbinden) ·
-[Im Alltag](#im-alltag) · [Abmelden & Projekt entfernen](#abmelden-projekt-entfernen-gerät-wechseln) ·
+[Im Alltag](#im-alltag) · [Pflege](#pflege-im-eingerichteten-zustand) · [Abmelden & Projekt entfernen](#abmelden-projekt-entfernen-gerät-wechseln) ·
 [Fehlermeldungen](#fehlermeldungen-und-lösungen) · [Notfälle](#notfälle) · [Häufige Fragen](#häufige-fragen)
 
 ## 1. Projekt anlegen
@@ -41,7 +41,8 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
    (Später wieder zu finden unter Projekteinstellungen → Allgemein → Meine Apps – dort holst du ihn auch für weitere Geräte.)
 
 ## 5. In der App verbinden
-1. Schießtagebuch → **Einstellungen → Cloud & Datenbank** öffnen → Konfiguration einfügen → **Übernehmen**.
+1. Schießtagebuch → **Einstellungen → Cloud & Datenbank** öffnen → Bereich **Cloud-Abgleich** aufklappen →
+   Konfiguration einfügen → **Übernehmen**.
    Die App prüft den Block sofort (Pflicht: `apiKey`, `authDomain`, `projectId`, `appId`; JSON oder JavaScript).
 2. Mit E-Mail und **Anmelde-Passwort** aus Schritt 2 anmelden.
 
@@ -62,8 +63,8 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 ## 8. Weiteres Gerät verbinden
 
 **Am einfachsten per Link/QR-Code:**
-1. Am eingerichteten Gerät: **Einstellungen → Cloud & Datenbank → Weiteres Gerät verbinden** (QR-Code, Link kopieren oder
-   teilen). Der Link enthält nur die Projekt-Konfiguration – **kein** Anmelde- oder Sync-Passwort und keine Daten.
+1. Am eingerichteten Gerät: **Einstellungen → Cloud & Datenbank → Cloud-Abgleich → Weiteres Gerät verbinden** (QR-Code,
+   Link kopieren oder teilen). Der Link enthält nur die Projekt-Konfiguration – **kein** Anmelde- oder Sync-Passwort und keine Daten.
 2. Am zweiten Gerät den QR-Code mit der Kamera scannen bzw. den Link öffnen und **Verbinden** bestätigen (die App
    fragt immer nach und nennt das Projekt – nur bestätigen, wenn du den Link selbst erzeugt hast). Ist das Gerät schon
    mit einem anderen Projekt verbunden, wird die Verbindung ersetzt (Daten bleiben).
@@ -73,7 +74,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 
 **Oder von Hand:**
 1. Am zweiten Gerät die App über die GitHub-Seite öffnen (am Handy am besten installieren, siehe README).
-2. **Einstellungen → Cloud & Datenbank** → dieselbe Konfiguration einfügen (aus der Firebase-Konsole, Schritt 4) →
+2. **Einstellungen → Cloud & Datenbank → Cloud-Abgleich** → dieselbe Konfiguration einfügen (aus der Firebase-Konsole, Schritt 4) →
    mit **demselben** Benutzer anmelden. Die Regeln sind schon gesetzt, die App prüft sie selbst.
 3. Die App fragt nach dem **Sync-Passwort** → **Entsperren**.
 4. Liegen auf diesem Gerät **und** in der Cloud schon Daten, fragt „Jetzt abgleichen“ einmal nach
@@ -83,7 +84,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 ## Im Alltag
 
 **Status-Symbol oben rechts** (erscheint, sobald die Cloud verbunden ist; Tippen öffnet Einstellungen → Cloud-Abgleich):
-✓ alles abgeglichen · ↑3 drei Änderungen warten auf den Abgleich · ⟳ gleicht gerade ab · ⏸ offline bzw. Cloud nicht
+✓ alles abgeglichen · ↻ noch nicht abgeglichen (z. B. direkt nach der Einrichtung) · ↑3 drei Änderungen warten auf den Abgleich · ⟳ gleicht gerade ab · ⏸ offline bzw. Cloud nicht
 erreichbar (normal – der Abgleich folgt automatisch) · ⚠ Handlung nötig (Einrichtung nicht abgeschlossen, z. B. neu
 anmelden/entsperren, oder der letzte Abgleich meldete einen Hinweis/Fehler – Text im Abschnitt „Cloud-Abgleich“).
 
@@ -109,14 +110,14 @@ anmelden/entsperren, oder der letzte Abgleich meldete einen Hinweis/Fehler – T
   Schützendaten, MantisX-IDs gelöschter Einträge (damit der CSV-Import sie auf keinem Gerät erneut anlegt),
   Einstellungen (MantisX-Freigabe, Optionen des Trainingsnachweises;
   neuere Änderung gewinnt). **Nicht:** gerätebezogene Einstellungen (automatischer Abgleich, Cloud-Zugang,
-  letztes Backup), ungespeicherter Entwurf, Papierkorb.
+  letztes Backup, Backup-Erinnerung), ungespeicherter Entwurf, Papierkorb.
 - **Kontrolle:** Einstellungen → **Cloud & Datenbank → „Cloud-Stand prüfen“** zeigt je Datenart, wie viele
   Datensätze hier und in der Cloud liegen und was hoch- bzw. heruntergeladen würde.
 - Der Cloud-Abgleich **ersetzt das JSON-Backup nicht**: Die Cloud ist eine Kopie desselben Bestands (ein versehentlich
   gelöschter oder überschriebener Eintrag wird mit abgeglichen). Deshalb erinnert die App auch mit Cloud-Abgleich
   **höchstens einmal im Monat** an ein JSON-Backup – und nur, wenn sich Einträge oder Stammdaten seit dem letzten Backup
   geändert haben (ohne Cloud: nach 14 Tagen oder 5 Änderungen). Abschaltbar unter Einstellungen → Sicherung →
-  JSON-Backup → „Backup-Erinnerung anzeigen“ (gilt je Gerät).
+  Backup → „Backup-Erinnerung anzeigen“ (gilt je Gerät).
 
 ## Abmelden, Projekt entfernen, Gerät wechseln
 
@@ -162,7 +163,8 @@ anmelden/entsperren, oder der letzte Abgleich meldete einen Hinweis/Fehler – T
 
 ## Pflege (im eingerichteten Zustand)
 
-Einstellungen → Cloud & Datenbank, unterhalb von „Jetzt abgleichen“ (Cloud-Daten löschen: Einstellungen → Bereinigung → Cloud):
+„Sync-Passwort ändern“: Einstellungen → Cloud & Datenbank → Cloud-Abgleich (Menüpunkt unter „Jetzt abgleichen“).
+„Cloud-Daten löschen und neu hochladen“: Einstellungen → Bereinigung.
 
 - **Sync-Passwort ändern:** bisheriges Passwort, neues Passwort (mind. 10 Zeichen) und Wiederholung eingeben. Die
   Datensätze bleiben unverändert – nur der Datenschlüssel wird mit dem neuen Passwort neu verpackt. Andere Geräte

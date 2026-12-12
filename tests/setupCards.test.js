@@ -4,17 +4,17 @@ import { getSetupCardSummaries } from '../src/js/ui/setupCards.js';
 
 // Kurzinfos der zugeklappten Setup-Karten (Pille im Kartenkopf)
 describe('getSetupCardSummaries', () => {
-  const ranges = [{ id: 'r1', name: 'FSV1864 Amstetten', city: 'Mauer', distances: [] }];
+  const ranges = [{ id: 'r1', name: 'SV Musterstadt', city: 'Musterort', distances: [] }];
   const profiles = [{ id: 'p1', name: 'Ringwertung', scoringMode: 'rings' }];
 
   it('Bewerb: Art · Datum · Stand, Waffe, Wertung · Distanz · Ablauf, Platz, Bericht', () => {
     const st = createNewEditorState({
-      sessionType: 'competition', date: '2026-12-11', rangeId: 'r1', location: 'FSV1864 Amstetten',
+      sessionType: 'competition', date: '2026-12-11', rangeId: 'r1', location: 'SV Musterstadt',
       distance: '12.5m', roundsCount: 4, shotsPerRound: 5, placement: 3, participants: 17,
       competitionReport: 'x'.repeat(180)
     });
     const s = getSetupCardSummaries(st, { ranges, profiles: [] });
-    expect(s.generalCard).toBe('Bewerb · 11.12. · FSV1864 Amstetten');
+    expect(s.generalCard).toBe('Bewerb · 11.12. · SV Musterstadt');
     expect(s.weaponCard).toBe('Keine Waffe');
     expect(s.scoringCard).toMatch(/ · 12\.5m · 4 × 5$/);
     expect(s.resultCard).toBe('Platz 3 / 17');

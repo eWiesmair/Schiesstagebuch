@@ -55,7 +55,7 @@ verlässt sie die App.
     Schießstands –, Ablauf; am Ende „Abgegebene Schuss“, wo von Hand; Weiterbildung: Karte „Schuss“) →
     **Ergebnis** (Platz/Teilnehmer, Gesamtergebnis, IPSC Hit Factor von Hand) → **MantisX** → **Notiz** bzw. Bewerbsbericht
   - Jede Setup-Karte ist per Kopf **auf- und zuklappbar** (Pfeil); zugeklappt zeigt der Kopf eine Kurzinfo
-    (z. B. „Bewerb · 11.12. · FSV1864 Amstetten“, „Ringwertung · 12.5m · 4 × 5“, „Platz 3 / 17“), offen den
+    (z. B. „Bewerb · 01.06. · SV Musterstadt“, „Ringwertung · 25m · 4 × 5“, „Platz 3 / 20“), offen den
     „Stammdaten“-Knopf. Beim Öffnen oder Neuanlegen einer Aktivität sind alle Karten offen; beim Wechsel Treffer ↔ Setup
     bleiben zugeklappte Karten zu. Ablauf-Kurzform im Kopf von „Ablauf festlegen“: „4 × 5 = 20 Schuss“
   - **Einstellungen → Funktionen**: jede Funktion (MantisX, KI-Scheibenfoto) als eigener Klapp-Punkt, beim Öffnen
@@ -141,7 +141,7 @@ verlässt sie die App.
   Außerdem **Schütze** (Name, Geburtsdatum, Waffendokument-Nr., Adresse & Kontakt) und **Vereine** (mehrere möglich;
   wie bei den Schießständen Adresse, Homepage, Telefon, E-Mail, Ansprechperson mit Navigation, dazu Mitglieds-Nr.,
   Mitglied seit, Verband, Lizenz-Nr.) für den Trainingsnachweis (Nachweis) – Formulare einspaltig (eine Zeile je Feld).
-  Reihenfolge: Waffen, Munition, Wertungsmodi, Schütze, Vereine, Schießstände.
+  Reihenfolge: Waffen, Munition, Scheiben, Wertungsmodi, Schütze, Vereine, Schießstände.
 - **Analyse** – Kennzahlen, Leistungsverlauf (Leistung %, Gesamt, Ø/Schuss, Hit Factor) mit Trendlinie
   (ab 60 Einträgen als Jahresmittel mit Anzahl je Jahr),
   Einschätzung „besser / gleichbleibend / schlechter“ und Schussbelastung je Waffe
@@ -163,27 +163,31 @@ verlässt sie die App.
   Stammdaten-Dateien und Vorlage öffnen die Vorschau **„Stammdaten übernehmen“**: je Art (Schießstände, Munition …) alle
   Datensätze mit Neu/Geändert/Gleich/Name vergeben, bei Geändert die Felder alt → neu; Häkchen je Datensatz (Neu und
   Geändert vorausgewählt), übernommen werden nur die angehakten.
+  **Backup-Erinnerung:** Abzeichen auf der Startseite; zählt alle Daten – Einträge und Stammdaten – seit dem letzten
+  Backup: ohne Cloud-Abgleich nach 14 Tagen oder 5 Änderungen, mit Cloud-Abgleich höchstens einmal im Monat; je Gerät
+  abschaltbar. Nach dem Speichern einer Aktivität erscheint nur ein Hinweis (kein Backup-/PNG-Angebot mehr).
 - **Stammdaten-Vorlage** – `public/vorlagen/stammdaten.json` (eine mit „Stammdaten speichern“ erzeugte Datei; derzeit nur
   Scheiben, keine Personennamen oder Mitgliedsdaten, da öffentlich abrufbar) liegt neben
   der App auf GitHub Pages und wird nur auf Knopfdruck geladen (nicht im App-HTML, nicht im Offline-Cache; nur mit
   Internet). Aktualisieren: Datei im Git ersetzen und mergen – kein App-Update nötig.
-  Backup-Erinnerung: Abzeichen auf der Startseite; zählt alle Daten – Einträge und Stammdaten – seit dem letzten Backup: ohne Cloud-Abgleich nach 14 Tagen oder 5 Änderungen, mit Cloud-Abgleich höchstens einmal im Monat; je Gerät abschaltbar.
-  Nach dem Speichern einer Aktivität erscheint nur ein Hinweis (kein Backup-/PNG-Angebot mehr). Außerdem Speicherort-/Schutzanzeige, **Bereinigung** (Einstellungen → „Bereinigung“, dort auch „Cloud-Daten löschen und neu hochladen“) mit Papierkorb (gelöschte Einträge und
-  „Tagebuch leeren“ – 30 Tage wiederherstellbar, einzeln endgültig löschen oder Papierkorb leeren). Aufbau: **Übersicht** mit einer Zeile je Bereich
-  (Kurzinfo als Pille, z. B. „Backup fällig“, „Verbunden“) und je Bereich eine **Unterseite** mit Zurück-Knopf (auch Android-Zurück);
-  lange Erklärungen (MantisX, KI-Auswertung) stehen hinter einem ⓘ auf einer eigenen Info-Seite
+- **Bereinigung** (Einstellungen → „Bereinigung“): Papierkorb (gelöschte Einträge und „Tagebuch leeren“ – 30 Tage
+  wiederherstellbar, einzeln endgültig löschen oder Papierkorb leeren) und „Cloud-Daten löschen und neu hochladen“.
+- **Einstellungen – Aufbau:** **Übersicht** mit einer Zeile je Bereich (Funktionen, Sicherung, Cloud & Datenbank,
+  Bereinigung, Über die App; Kurzinfo als Pille, z. B. „Backup fällig“, „Verbunden“) und je Bereich eine **Unterseite**
+  mit Zurück-Knopf (auch Android-Zurück); lange Erklärungen (MantisX, KI-Auswertung) stehen hinter einem ⓘ auf einer
+  eigenen Info-Seite. Speicherort und Schutz vor Löschen: Cloud & Datenbank → Datenbank → Speicher.
 - **Cloud-Abgleich** – Einstellungen → „Cloud & Datenbank“ (Bereich „Cloud-Abgleich“): **eigenes, kostenloses Firebase-Projekt**
   verbinden, anmelden, Sicherheitsregeln prüfen, Sync-Passwort festlegen (Ende-zu-Ende-verschlüsselt; nur
   Webseite/installierte App). **„Jetzt abgleichen“** lädt Änderungen hoch und holt neuere Stände (neuester gewinnt,
   anderswo Gelöschtes → Papierkorb). Auch Einstellungen werden abgeglichen (MantisX-Freigabe,
-  Nachweis-Optionen); gerätebezogen bleiben automatischer Abgleich, Cloud-Zugang und letztes Backup.
+  Nachweis-Optionen); gerätebezogen bleiben automatischer Abgleich, Cloud-Zugang, letztes Backup und Backup-Erinnerung.
   **Automatisch** (abschaltbar): beim Öffnen der App, wenn wieder eine Verbindung
   besteht und beim Zurückkehren in die App (höchstens alle 2 min); nach dem Speichern werden die Änderungen nach ~2 s
   hochgeladen; automatisch gelesen werden nur die seit dem letzten Abgleich geänderten Datensätze („Jetzt abgleichen“
   und spätestens alle 7 Tage: alle). Offline wird nur lokal gespeichert und später abgeglichen; noch nicht hochgeladene
   Änderungen stehen unter „Jetzt abgleichen“. Im eingerichteten Zustand: **Sync-Passwort ändern**; **Cloud-Daten
   löschen und neu hochladen** (für einen fehlerhaften Cloud-Stand) steht unter Einstellungen → Bereinigung. **Weiteres Gerät verbinden:** Link/QR-Code (nur Projekt-Konfiguration,
-  kein Passwort) am eingerichteten Gerät erzeugen, am anderen öffnen und bestätigen. **Status-Symbol im App-Kopf** (nur mit eingerichteter Cloud; ✓ synchron · ↑N
+  kein Passwort) am eingerichteten Gerät erzeugen, am anderen öffnen und bestätigen. **Status-Symbol im App-Kopf** (nur mit eingerichteter Cloud; ✓ synchron · ↻ noch nicht abgeglichen · ↑N
   ausstehend · ⟳ gleicht ab · ⏸ offline/nicht erreichbar · ⚠ Handlung nötig; Tippen öffnet die Cloud-Einstellungen) ([Anleitung](docs/Firebase-Einrichtung.md),
   [Technik](docs/Firebase-Sync-Konzept.md))
 - **Cloud & Datenbank** (Einstellungen): zwei Bereiche, beim Öffnen zugeklappt (Kopf wie unter Funktionen: Titel,
@@ -221,7 +225,7 @@ Nach dem Merge in `main` baut GitHub Actions die Seite, testet sie und veröffen
 (Einstellung: *Settings → Pages → Source: GitHub Actions*).
 
 ```bash
-npm install        # einmalig (Node.js 20+)
+npm install        # einmalig (Node.js 22 wie in der CI)
 npm run build      # src/ + public/ -> dist/ (Schiesstagebuch.html als Single-File, sw.js, Manifest, Icons)
 npm test           # Unit-Tests (Vitest)
 npm run lint       # ESLint
@@ -231,9 +235,13 @@ npm run test:firebase  # baut dist/, startet Firebase-Emulatoren (Auth, Firestor
 npm run icons      # nur nach Änderung an public/icons/icon.svg: erzeugt die PNG-App-Icons neu (committen)
 ```
 
+**Testdaten, Beispiele und Doku nur mit erfundenen Daten** (keine echten Vereine, Personen, Geburtsdaten,
+MantisX-/Backup-Exporte oder Session-IDs) – das Repository und die Seite sind öffentlich.
+
 Für die Oberflächentests einmalig den Browser installieren: `npx playwright install chromium`.
-Sie laufen als Desktop-Chrome und als Pixel 7 und prüfen u. a. Erfassen, Speichern, Tagebuch,
-PNG-Export (Speichern/Ansehen), Bewerbsbericht, Stammdaten, Analyse, JSON-Backup und „Über die App“
+Sie laufen als Desktop-Chrome und als Pixel 7 und prüfen u. a. Erfassen, Speichern, Tagebuch, Navigation/Zurück,
+PNG-Export (Speichern/Ansehen), Bewerbsbericht, Trefferbild, Stammdaten (inkl. Scheiben, Weitergeben, Vorlage),
+Munition, MantisX-Import, Papierkorb, Analyse, JSON-Backup samt Erinnerung und „Über die App“
 (als lokale Datei und über einen kleinen Test-Server als Webseite).
 
 Lokal ansehen: `npm run build`, dann `dist/Schiesstagebuch.html` im Browser öffnen (als Datei ist der
@@ -298,14 +306,15 @@ src/
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Nachweis (proof),
                       Einstellungen (backup; Übersicht/Unterseiten in settingsNav), Papierkorb (trash), Cloud-Einrichtung (cloud), -Abgleich (cloudSync) und Geräte-Link (deviceLink)
       master.js       Stammdaten-Ansicht (Einstieg)
-      master/         common (Listenzeile, Speichern), weapons, ranges, profiles, people; Munition in ui/ammo.js
+      master/         common (Listenzeile, Speichern), weapons, targets (Scheiben), profiles, people, ranges; Munition in ui/ammo.js
 scripts/build.mjs     baut dist/: bündelt die App in eine Datei (esbuild + Tailwind CLI + Base64-Schriften), sw.js,
                       version.json (Version, Commit, Datum, PR – auch in <meta name="app-build"> der App), public/
 scripts/icons.mjs     erzeugt die PNG-App-Icons (192, 512, maskable, Apple 180) aus public/icons/icon.svg
 scripts/serve.mjs     kleiner Webserver für dist/ (Tests mit Firebase; als Datei ist Firebase abgeschaltet)
 src/sw.template.js    Offline-Cache für die GitHub-Seite (Version = Prüfsumme der App)
-public/               unverändert veröffentlicht: index.html (Weiterleitung), manifest.webmanifest, icons/ (icon.svg = Quelle)
-tests/                Unit-Tests (Vitest, nur core/)
+public/               unverändert veröffentlicht: index.html (Weiterleitung), manifest.webmanifest, icons/ (icon.svg = Quelle),
+                      vorlagen/stammdaten.json (Stammdaten-Vorlage, nur auf Knopfdruck geladen)
+tests/                Unit-Tests (Vitest; core/, dazu Build und ui/setupCards), u. a. dataConsistency (Datenkonsistenz)
 e2e/                  Oberflächentests (Playwright)
 tests-firebase/       Sicherheitsregeln gegen den Firestore-Emulator
 e2e-firebase/         Oberflächentests des Cloud-Abgleichs gegen die Emulatoren

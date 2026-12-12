@@ -1,7 +1,7 @@
 // Sicherheitsregeln für das eigene Firebase-Projekt (reine Funktionen).
 // Die App zeigt sie nach der Anmeldung mit der eigenen Benutzer-ID zum Kopieren an; der Nutzer fügt sie in
 // der Firebase-Konsole unter Firestore Database → Regeln ein. Dieselbe Vorlage prüfen die Emulator-Tests
-// (tests-firebase/rules.test.js). Siehe docs/Firebase-Sync-Konzept.md, Abschnitt 8.
+// (tests-firebase/rules.test.js). Siehe docs/Firebase-Sync-Konzept.md, Abschnitt 10.
 
 export const RULES_UID_PLACEHOLDER = 'EIGENE_BENUTZER_ID';
 export const RULES_VERSION_TAG = 'schiesstagebuch-regeln v1';

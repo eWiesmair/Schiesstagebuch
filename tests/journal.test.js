@@ -80,8 +80,8 @@ describe('collectSyncRecords', () => {
   });
 
   it('MantisX-IDs gelöschter Einträge: ein Datensatz mantis:deleted (nur wenn nicht leer)', () => {
-    const records = collectSyncRecords({ meta: { mantisDeletedIds: ['35825165', '35813177', 'x', '35813177'] } });
-    expect(records).toEqual([{ kind: 'mantis', id: 'deleted', updatedAt: '', record: { ids: ['35813177', '35825165'] } }]);
+    const records = collectSyncRecords({ meta: { mantisDeletedIds: ['10000500', '10000200', 'x', '10000200'] } });
+    expect(records).toEqual([{ kind: 'mantis', id: 'deleted', updatedAt: '', record: { ids: ['10000200', '10000500'] } }]);
     expect(collectSyncRecords({ meta: { mantisDeletedIds: [] } })).toEqual([]);
     expect(collectSyncRecords({ meta: { mantisDeletedIds: null } })).toEqual([]);
   });
