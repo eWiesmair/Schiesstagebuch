@@ -4,7 +4,7 @@ import { getRingMax, getRoundsCount, getShotsPerRound } from '../core/scoring.js
 import { store } from '../store.js';
 import { closeAmmoForm, isAmmoFormOpen, selectAmmoById } from './ammo.js';
 import {
-  exportJsonBackup, exportSharedMasterData, importJsonBackup, renderShareSelection
+  exportJsonBackup, exportSharedMasterData, importJsonBackup, loadMasterTemplate, renderShareSelection
 } from './backup.js';
 import { bindCollapsibleSections } from './collapsible.js';
 import { settingsBackTarget } from './settingsNav.js';
@@ -230,6 +230,7 @@ export function bindEvents() {
     e.target.value = '';
   });
   byId('btnExportShared').addEventListener('click', exportSharedMasterData);
+  byId('btnLoadMasterTemplate').addEventListener('click', loadMasterTemplate);
   document.querySelectorAll('input[name="shareCategory"]').forEach(el => el.addEventListener('change', renderShareSelection));
   byId('btnWipeDatabase').addEventListener('click', () => {
     openConfirm(

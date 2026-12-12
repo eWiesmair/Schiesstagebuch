@@ -144,6 +144,11 @@ Vereine ohne Mitglieds-/Lizenznummer) – keine Trainings, Waffen, Schützendate
 die Datei als maßgeblich: gleiche ID, sonst gleicher Name → Felder aus der Datei, eigene ID und eigene
 Mitgliedsdaten bleiben; neue Datensätze werden ergänzt, nichts wird gelöscht. Der gemeinsame Knopf „JSON importieren“
 erkennt die Datei (`core/share.js`: `isShareFile`) und führt sie wie oben zusammen; ein eigener Stammdaten-Import-Knopf entfällt.
+Vor dem Übernehmen zeigt die Vorschau „Stammdaten übernehmen“ (`ui/sharedImport.js`) je Datensatz Neu/Geändert/Gleich/
+Name vergeben und die geänderten Felder; übernommen werden nur angehakte Datensätze (`applySharedSelection`).
+**Stammdaten-Vorlage:** dieselbe Dateiart unter `public/vorlagen/stammdaten.json`, auf Knopfdruck („Vorlage laden“)
+von der Webseite geladen (lokale Datei: von der GitHub-Seite), nur online, nicht im Offline-Cache; keine neue
+Datenstruktur, kein neuer Meta-Schlüssel.
 
 **Echte Synchronisierung** (automatisch, ohne Datei): umgesetzt als freiwilliger **Cloud-Abgleich** über das
 eigene Firebase-Projekt jedes Nutzers, Ende-zu-Ende-verschlüsselt (Stufe 7). Die lokale Datenbank bleibt

@@ -8,6 +8,7 @@ import { closePngModal } from './export.js';
 import { bindNavHistory } from './navHistory.js';
 import { closeDeviceLinkModal } from './deviceLink.js';
 import { closeMoveRunModal } from './moveRun.js';
+import { closeSharedImportModal } from './sharedImport.js';
 import { closeRecordModal, closeRecordPreview } from './record.js';
 import { returnFromEditorToEntry } from './sessions.js';
 import { closeShotPlot } from './shotPlot.js';
@@ -19,6 +20,7 @@ const OVERLAYS = [
   ['shotPlotModal', closeShotPlot],
   ['pngModal', closePngModal],
   ['moveRunModal', closeMoveRunModal],
+  ['sharedImportModal', closeSharedImportModal],
   ['deviceLinkModal', closeDeviceLinkModal],
   ['recordPreview', closeRecordPreview],
   ['recordModal', closeRecordModal]

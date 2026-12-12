@@ -61,10 +61,18 @@ test('Nur Stammdaten speichern: Export nur der Auswahl, gemeinsamer Import ergä
   shared.customRanges[0].name = 'Schießstand Nord';
   shared.customRanges.push({ id: 'r_sued', name: 'Stand Süd' });
   await importFile(page, '#inputImportJson', shared); // erkennt die Stammdaten-Datei am Inhalt
-  await visible(page, 'confirmModal');
-  await expect(page.locator('#confirmMessage')).toContainText('Schießstände: 1 neu, 1 aktualisiert');
-  await expect(page.locator('#confirmMessage')).toContainText('Munition: 1 unverändert');
-  await page.click('#btnConfirmOk');
+  await visible(page, 'sharedImportModal');
+  await expect(page.locator('#sharedImportSource')).toHaveText(/^Datei · Stand \d{2}\.\d{2}\.\d{4}$/);
+  await expect(page.locator('#sharedImportCounts')).toHaveText('1 neu · 1 geändert · 0 gleich');
+  const changed = page.locator('#sharedImportList li[data-status="changed"]');
+  await expect(changed).toContainText('Schießstand Nord');
+  await expect(changed).toContainText('Stand Nord → Schießstand Nord');
+  await expect(page.locator('#btnSharedImportOk')).toHaveText('Übernehmen (2)'); // neue und geänderte vorausgewählt
+  await page.click('#sharedImportCats [data-category="ammo"]');
+  await expect(page.locator('#sharedImportCounts')).toHaveText('0 neu · 0 geändert · 1 gleich');
+  await expect(page.locator('#sharedImportList input[type="checkbox"]')).toBeDisabled();
+  await page.click('#btnSharedImportOk');
+  await expect(page.locator('#toast')).toContainText('Stammdaten: 1 neu, 1 aktualisiert');
   await expect(page.locator('#shareCountRanges')).toHaveText('2');
 
   // Eigene Mitgliedsnummer bleibt, Training folgt der Umbenennung
@@ -84,4 +92,50 @@ test('Nur Stammdaten speichern: Export nur der Auswahl, gemeinsamer Import ergä
   await openShare(page);
   await importFile(page, '#inputImportJson', shared);
   await expect(page.locator('#toast')).toContainText('bereits aktuell');
+});
+
+// Vorlage der App: nur online; kommt in der Testumgebung (lokale Datei) von der GitHub-Seite → abgefangen
+const TEMPLATE_URL = /\/vorlagen\/stammdaten\.json$/;
+const TEMPLATE = {
+  app: 'SchiessTagebuch', kind: 'stammdaten', schemaVersion: 1, exportedAt: '2026-12-11T10:00:00.000Z',
+  customRanges: [{ id: 'r_t1', name: 'Stand Nord', city: 'Linz', phone: '0732 1' }, { id: 'r_t2', name: 'Stand West' }],
+  clubs: [{ id: 'c_t1', name: 'SV Vorlage', city: 'Wels' }]
+};
+
+test('Vorlage laden: Vorschau mit Auswahl, nur angehakte Datensätze werden übernommen', async ({ page }) => {
+  await openSettingsPage(page, 'data');
+  await importFile(page, '#inputImportJson', FULL_BACKUP);
+  await visible(page, 'confirmModal');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#backupCountSessions')).toHaveText('1');
+
+  await page.route(TEMPLATE_URL, route => route.fulfill({ contentType: 'application/json', body: JSON.stringify(TEMPLATE) }));
+  await openCard(page, 'backupImport');
+  await page.click('#btnLoadMasterTemplate');
+  await visible(page, 'sharedImportModal');
+  await expect(page.locator('#sharedImportSource')).toHaveText('Vorlage · Stand 11.12.2026');
+  await expect(page.locator('#sharedImportCats [data-category="ranges"]')).toHaveText('Schießstände 2/2');
+  await expect(page.locator('#sharedImportList li[data-status="changed"]')).toContainText('Telefon');
+  // geänderten eigenen Stand nicht übernehmen
+  await page.locator('#sharedImportList li[data-status="changed"] input').uncheck();
+  await expect(page.locator('#sharedImportCats [data-category="ranges"]')).toHaveText('Schießstände 1/2');
+  await page.click('#sharedImportCats [data-category="clubs"]');
+  await page.click('#btnSharedImportNone');
+  await expect(page.locator('#btnSharedImportOk')).toHaveText('Übernehmen (1)');
+  await page.click('#btnSharedImportOk');
+  await expect(page.locator('#toast')).toContainText('Stammdaten: 1 neu, 0 aktualisiert');
+  await expect(page.locator('#backupCountRanges')).toHaveText('2');
+  await expect(page.locator('#backupCountClubs')).toHaveText('1'); // Verein der Vorlage nicht übernommen
+
+  // Ohne Internet bzw. ungültige Vorlage: Hinweis, nichts geändert
+  // (Netzfehler/404 selbst nicht hier: der Browser meldet sie als Konsolenfehler)
+  await page.context().setOffline(true);
+  await page.click('#btnLoadMasterTemplate');
+  await expect(page.locator('#toast')).toContainText('Vorlage nur mit Internet abrufbar.');
+  await page.context().setOffline(false);
+  await page.unroute(TEMPLATE_URL);
+  await page.route(TEMPLATE_URL, route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ sessions: [] }) }));
+  await page.click('#btnLoadMasterTemplate');
+  await expect(page.locator('#toast')).toContainText('Vorlage ist ungültig.');
+  await expect(page.locator('#sharedImportModal')).toBeHidden();
 });

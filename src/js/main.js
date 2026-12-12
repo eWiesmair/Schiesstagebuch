@@ -34,6 +34,7 @@ import { bindShotPlotEvents, importShotLink } from './ui/shotPlot.js';
 import { bindMantisImportEvents } from './ui/mantisImport.js';
 import { bindDeviceLinkEvents, takeDeviceLinkFromAddress, acceptDeviceLink } from './ui/deviceLink.js';
 import { bindMoveRunEvents } from './ui/moveRun.js';
+import { bindSharedImportEvents } from './ui/sharedImport.js';
 
 // Entfernter Direkt-Sync (verknüpfte Backup-Datei) und entfernte Einstellungen: Reste älterer Versionen löschen.
 // Nur löschen, nie lesen – manche Chrome-Versionen stürzen beim Lesen gespeicherter Datei-Verknüpfungen ab.
@@ -70,6 +71,7 @@ export async function init() {
   bindShotPlotEvents();
   bindMantisImportEvents();
   bindMoveRunEvents();
+  bindSharedImportEvents();
   bindDeviceLinkEvents();
 
   // Neuere App-Version in einem anderen Tab hat die Datenbank aktualisiert: hier nicht weiter speichern
