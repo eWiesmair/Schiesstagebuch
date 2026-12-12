@@ -70,6 +70,26 @@ test('Laser Academy: eigene Funktion, neue Scheibe gemeldet, Tutorials überspru
   await expect(details).toContainText('9,3 (7 Ringtreffer)');
   await expect(details).toContainText('Bullseye 5-Shot: 5 Schuss · 46 Punkte · Ring Ø 9,2 · 60 s Dauer');
 
+  // Laser-Bereich: Trefferbild der Ringscheibe, Scheibenwand, Zeit je Schuss
+  await visible(page, 'entryLaserSection');
+  await expect(page.locator('#entryPlot')).toBeHidden(); // Trefferbild von Hand bleibt aus
+  await expect(page.locator('#entryLaserRuns button')).toHaveText(['Alle', '1 · Bullseye 5-Shot', '2 · Open Shooting - Multi-Target']);
+  await expect(page.locator('#entryLaserPlotTarget circle[fill="#38bdf8"]')).toHaveCount(7);
+  await expect(page.locator('#entryLaserPlotStats')).toContainText('7 Ringtreffer · Ø 9,3 · Treffpunkt');
+  const sheets = page.locator('#entryLaserWallTargets svg');
+  await expect(sheets).toHaveCount(3);
+  await expect(sheets.nth(0)).toHaveAttribute('data-shots', '1'); // Formenscheibe
+  await expect(sheets.nth(1)).toHaveAttribute('data-shots', '0'); // Zahlenscheibe (1 Treffer unklar)
+  await expect(sheets.nth(2)).toHaveAttribute('data-shots', '7'); // Ringscheibe
+  await expect(page.locator('#entryLaserLegend')).toHaveText(/7× Ringtreffer.*1× Formen\/Zahlen.*1× Scheibe unklar.*1× daneben.*1× nicht erkannt/);
+  await expect(page.locator('#entryLaserTimesSvg rect')).toHaveCount(11);
+  // nur Durchgang 1
+  await page.click('#entryLaserRuns [data-laser-run="0"]');
+  await expect(page.locator('#entryLaserRuns [data-laser-run="0"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#entryLaserPlotStats')).toContainText('5 Ringtreffer · Ø 9,2');
+  await expect(page.locator('#entryLaserLegend')).toHaveText('5× Ringtreffer');
+  await expect(page.locator('#entryLaserTimesSvg rect')).toHaveCount(5);
+
   // Editor zeigt die Laser-Zusatzwerte je Durchgang
   await page.click('#btnEntryEdit');
   await visible(page, 'viewEditor');
