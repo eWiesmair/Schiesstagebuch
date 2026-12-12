@@ -32,7 +32,7 @@ test('Laser Academy: eigene Funktion, neue Scheibe gemeldet, Tutorials überspru
   await expect(page.locator('#laserImportFiles')).toContainText('16 Schüsse');
   // neue Scheibe vor dem Import gemeldet, mit Umgang
   await visible(page, 'laserNewTargets');
-  await expect(page.locator('#laserNewTargets')).toContainText('Scheibe 12-15: aufgestellt in 1 Session (3 Schüsse)');
+  await expect(page.locator('#laserNewTargets')).toContainText('Scheibe 900-903: aufgestellt in 1 Session (3 Schüsse)');
   await expect(page.locator('#laserNewTargets')).toContainText('So wird importiert');
   // Tutorials standardmäßig übersprungen
   await expect(page.locator('#laserTutorialsLabel')).toHaveText('Tutorials überspringen (1)');
@@ -73,21 +73,15 @@ test('Laser Academy: eigene Funktion, neue Scheibe gemeldet, Tutorials überspru
   // Laser-Bereich: Scheibenwand, Zeit je Schuss
   await visible(page, 'entryLaserSection');
   await expect(page.locator('#entryPlot')).toBeHidden(); // Trefferbild von Hand bleibt aus
-  await expect(page.locator('#entryLaserRuns button')).toHaveText(['Alle', '1 · Bullseye 5-Shot', '2 · Open Shooting - Multi-Target']);
+  await expect(page.locator('#entryLaserRuns')).toHaveCount(0); // keine Auswahl je Durchgang (Nutzerwunsch)
   await expect(page.locator('#entryLaserPlot')).toHaveCount(0); // kein eigenes Laser-Trefferbild (Nutzerwunsch)
   const sheets = page.locator('#entryLaserWallTargets svg');
   await expect(sheets).toHaveCount(3);
   await expect(sheets.nth(0)).toHaveAttribute('data-shots', '1'); // Formenscheibe
   await expect(sheets.nth(1)).toHaveAttribute('data-shots', '1'); // Zahlenscheibe (Feld näher als am Sechseck)
   await expect(sheets.nth(2)).toHaveAttribute('data-shots', '7'); // Ringscheibe
-  await expect(page.locator('#entryLaserLegend')).toHaveText(/7× Ringtreffer.*2× Formen\/Zahlen.*1× daneben.*1× nicht erkannt/);
+  await expect(page.locator('#entryLaserLegend')).toHaveText(/7× Ringtreffer.*2× Treffer.*1× daneben.*1× nicht erkannt/);
   await expect(page.locator('#entryLaserTimesSvg rect')).toHaveCount(11);
-  // nur Durchgang 1
-  await page.click('#entryLaserRuns [data-laser-run="0"]');
-  await expect(page.locator('#entryLaserRuns [data-laser-run="0"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#entryLaserWallTargets svg').nth(2)).toHaveAttribute('data-shots', '5');
-  await expect(page.locator('#entryLaserLegend')).toHaveText('5× Ringtreffer');
-  await expect(page.locator('#entryLaserTimesSvg rect')).toHaveCount(5);
 
   // Editor zeigt die Laser-Zusatzwerte je Durchgang; Übung / Programm = Quelle
   await page.click('#btnEntryEdit');

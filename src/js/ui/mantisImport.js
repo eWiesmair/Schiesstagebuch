@@ -103,7 +103,8 @@ function createCsvImport({ source, prefix, name, feature, enabled }) {
       const how = document.createElement('div');
       how.className = 'text-slate-300';
       how.textContent = 'So wird importiert: Alle Schüsse werden mit Punkten, Zeit und Lage gespeichert. '
-        + 'Ringschnitt und Trefferbild für diese Scheibe fehlen, bis die App sie kennt – dann erscheinen sie auch für diesen Import.';
+        + 'Die App kennt alle Scheiben, die die Laser Academy bisher anbietet – diese ist neu. Bitte die Kennung melden: '
+        + 'Sobald sie eingebaut ist, erscheint sie samt Treffern auch für diesen Import.';
       box.replaceChildren(head, ...lines, how);
     }
     byId('laserTutorialsWrap').classList.toggle('hidden', !(unknown && tutorials));

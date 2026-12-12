@@ -15,7 +15,7 @@ import { switchView, renderTabsUI } from './editor.js';
 import { openPlotView, openPngModal } from './export.js';
 import { openZoomModal } from './dialogs.js';
 import { renderTargetSvg } from './targetSvg.js';
-import { bindLaserViewEvents, renderLaserView } from './laserView.js';
+import { renderLaserView } from './laserView.js';
 import { confirmDeleteSession, duplicateSessionAsTemplate, loadSessionIntoEditor } from './sessions.js';
 
 export const entryCanvas = byId('entryCanvas');
@@ -159,7 +159,7 @@ export function renderEntryView() {
   byId('entryRoundsSection').classList.toggle('hidden', !shooting);
   if (shooting) renderRounds(state);
   renderPlot(state);
-  renderLaserView(state, store.viewEntryId);
+  renderLaserView(state);
 }
 
 export function bindEntryEvents() {
@@ -174,5 +174,4 @@ export function bindEntryEvents() {
   byId('btnEntryTemplate').addEventListener('click', () => duplicateSessionAsTemplate(store.viewEntryId));
   byId('btnEntryDelete').addEventListener('click', () => confirmDeleteSession(store.viewEntryId));
   entryCanvas.addEventListener('click', openZoomModal);
-  bindLaserViewEvents(() => { if (store.viewState) renderLaserView(store.viewState, store.viewEntryId); });
 }
