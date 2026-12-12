@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { sanitizeRangeList } from '../src/js/core/ranges.js';
 import { sanitizeClubList } from '../src/js/core/people.js';
 import {
-  buildShareObject, CLUB_PRIVATE_FIELDS, describeSharedImport, hasSharedChanges, isShareFile, mergeSharedList, planSharedImport
+  applySharedSelection, buildShareObject, CLUB_PRIVATE_FIELDS, defaultShareSelection, describeRecordChanges, describeSharedImport,
+  formatShareValue, hasSharedChanges, isShareFile, mergeSharedList, planSharedImport, shareItemKey
 } from '../src/js/core/share.js';
 
 const data = {
@@ -95,5 +96,82 @@ describe('Import planen', () => {
     const plan = planSharedImport({ customRanges: sanitizeRangeList(data.customRanges) }, file);
     expect(hasSharedChanges(plan)).toBe(false);
     expect(describeSharedImport([])).toBe('keine Stammdaten');
+  });
+});
+
+describe('Vorschau: Unterschiede je Datensatz', () => {
+  const local = sanitizeRangeList([
+    { id: 'r1', name: 'Stand Nord', city: 'Linz', openingHours: { mi: { from: '17:00', to: '21:00' } } },
+    { id: 'r2', name: 'Stand Süd', city: 'Graz' },
+    { id: 'r3', name: 'Mein Keller' },
+    { id: 'r4', name: 'Halle' }
+  ]);
+  const file = {
+    kind: 'stammdaten',
+    customRanges: [
+      { id: 'm1', name: 'Stand Nord', city: 'Linz', phone: '0732 1', openingHours: { mi: { from: '16:00', to: '21:00' }, sa: { from: '10:00', to: '14:00' } } },
+      { id: 'r2', name: 'Stand Süd', city: 'Graz' },
+      { id: 'r3', name: 'Halle' }, // Umbenennung auf vergebenen Namen
+      { id: 'm4', name: 'Stand West', distances: ['25m', '50m'] }
+    ]
+  };
+
+  it('liefert Status und geänderte Felder mit lesbaren Werten', () => {
+    const [p] = planSharedImport({ customRanges: local }, file);
+    const byName = Object.fromEntries(p.items.map(it => [`${it.name}#${it.index}`, it]));
+    const statuses = p.items.map(it => it.status).sort();
+    expect(statuses).toEqual(['changed', 'conflict', 'new', 'same']);
+    const changed = p.items.find(it => it.status === 'changed');
+    expect(changed.name).toBe('Stand Nord');
+    expect(changed.changes).toEqual([
+      { field: 'phone', label: 'Telefon', from: '—', to: '0732 1' },
+      { field: 'openingHours', label: 'Öffnungszeiten', from: 'Mi 17:00–21:00', to: 'Mi 16:00–21:00, Sa 10:00–14:00' }
+    ]);
+    expect(Object.keys(byName)).toHaveLength(4);
+    expect(p.incoming).toHaveLength(4);
+  });
+
+  it('wählt neue und geänderte vor und übernimmt nur die Auswahl', () => {
+    const plan = planSharedImport({ customRanges: local }, file);
+    const selection = defaultShareSelection(plan);
+    const [p] = plan;
+    const newItem = p.items.find(it => it.status === 'new');
+    const changedItem = p.items.find(it => it.status === 'changed');
+    expect([...selection].sort()).toEqual([shareItemKey('ranges', newItem.index), shareItemKey('ranges', changedItem.index)].sort());
+
+    // nur der neue Stand, die Änderung abgewählt
+    selection.delete(shareItemKey('ranges', changedItem.index));
+    const [res] = applySharedSelection({ customRanges: local }, plan, selection);
+    expect(res).toMatchObject({ id: 'ranges', key: 'customRanges', added: 1, updated: 0 });
+    expect(res.list.find(r => r.id === 'r1').phone).toBe(''); // eigener Stand bleibt
+    expect(res.list.map(r => r.name)).toContain('Stand West');
+    expect(res.list).toHaveLength(5);
+  });
+
+  it('übernimmt eine Änderung mit eigener ID und meldet ohne Auswahl nichts', () => {
+    const plan = planSharedImport({ customRanges: local }, file);
+    const changedItem = plan[0].items.find(it => it.status === 'changed');
+    const [res] = applySharedSelection({ customRanges: local }, plan, new Set([shareItemKey('ranges', changedItem.index)]));
+    expect(res).toMatchObject({ added: 0, updated: 1 });
+    expect(res.list.find(r => r.id === 'r1')).toMatchObject({ phone: '0732 1' });
+    expect(applySharedSelection({ customRanges: local }, plan, new Set())).toEqual([]);
+  });
+
+  it('zeigt private Vereinsfelder nicht als Unterschied', () => {
+    const clubs = sanitizeClubList([{ id: 'c1', name: 'SV Linz', memberNo: '42', city: 'Linz' }]);
+    const [p] = planSharedImport({ clubs }, { kind: 'stammdaten', clubs: [{ id: 'c9', name: 'SV Linz', memberNo: '', city: 'Linz-Urfahr' }] });
+    expect(p.items[0].changes).toEqual([{ field: 'city', label: 'Ort', from: 'Linz', to: 'Linz-Urfahr' }]);
+    const [res] = applySharedSelection({ clubs }, [p], defaultShareSelection([p]));
+    expect(res.list[0]).toMatchObject({ id: 'c1', memberNo: '42', city: 'Linz-Urfahr' });
+  });
+
+  it('formatiert Werte für die Anzeige', () => {
+    expect(formatShareValue('phone', '')).toBe('—');
+    expect(formatShareValue('distances', [])).toBe('—');
+    expect(formatShareValue('openingHours', {})).toBe('—');
+    expect(formatShareValue('scaled', true)).toBe('ja');
+    expect(formatShareValue('distances', ['25m', '50m'])).toBe('25m, 50m');
+    expect(formatShareValue('rings', 10)).toBe('10');
+    expect(describeRecordChanges({ id: 'a', x: 1 }, { id: 'b', x: 2 })).toEqual([{ field: 'x', label: 'x', from: '1', to: '2' }]);
   });
 });

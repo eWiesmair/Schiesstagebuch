@@ -52,6 +52,16 @@ export function getUpdateUrl(loc) {
   return `${PAGES_URL}version.json`;
 }
 
+// Stammdaten-Vorlage (public/vorlagen/stammdaten.json): neben der Webseite, sonst (lokale Datei) von der GitHub-Seite.
+// Wird nur auf Knopfdruck geladen (Einstellungen → Sicherung → Importieren → „Vorlage laden“), braucht Internet.
+export const MASTER_TEMPLATE_PATH = 'vorlagen/stammdaten.json';
+
+export function getMasterTemplateUrl(loc) {
+  const protocol = String(loc && loc.protocol || '');
+  if (/^https?:$/.test(protocol) && loc.href) return new URL(MASTER_TEMPLATE_PATH, loc.href).href;
+  return `${PAGES_URL}${MASTER_TEMPLATE_PATH}`;
+}
+
 /**
  * Vergleicht diese App mit der veröffentlichten:
  * 'current' gleiche Version, 'update' veröffentlichte ist anders und nicht älter,

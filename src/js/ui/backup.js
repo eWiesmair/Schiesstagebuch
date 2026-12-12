@@ -1,4 +1,4 @@
-// Einstellungen-Ansicht (intern „backup“): Sicherung (Backup, nur Stammdaten speichern, gemeinsamer Import).
+// Einstellungen-Ansicht (intern „backup“): Sicherung (Backup, nur Stammdaten speichern, gemeinsamer Import, Vorlage).
 import { sanitizeAmmoList } from '../core/ammo.js';
 import { mergeAuthorityLog } from '../core/authority.js';
 import { dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
@@ -15,7 +15,10 @@ import { hasShooter, sanitizeClubList, sanitizeShooter } from '../core/people.js
 import { sanitizeRangeList } from '../core/ranges.js';
 import { sanitizeTargetList } from '../core/targets.js';
 import { getSessionSummary } from '../core/session.js';
-import { buildShareObject, describeSharedImport, hasSharedChanges, isShareFile, planSharedImport } from '../core/share.js';
+import {
+  applySharedSelection, buildShareObject, describeSharedImport, hasSharedChanges, isShareFile, planSharedImport
+} from '../core/share.js';
+import { getMasterTemplateUrl } from '../core/appinfo.js';
 import { store } from '../store.js';
 import { renderAboutCard } from './about.js';
 import { renderAmmoPresetsUI } from './ammo.js';
@@ -31,6 +34,7 @@ import { renderTrashSection } from './trash.js';
 import { renderCloudSection } from './cloud.js';
 import { renderDbSections } from './cloudSync.js';
 import { renderMantisImport } from './mantisImport.js';
+import { openSharedImportModal } from './sharedImport.js';
 
 export function renderBackupView() {
   const totalShots = store.sessions.reduce((acc, s) => acc + getSessionSummary(s).totalShots, 0);
@@ -100,32 +104,60 @@ export async function exportSharedMasterData() {
   else if (result === 'downloaded') showToast(`Stammdaten gespeichert: ${filename}`);
 }
 
-function importSharedMasterData(parsed) {
-  const plan = planSharedImport(store, parsed);
-  if (!plan.length) return showToast('Die Datei enthält keine Stammdaten.');
-  if (!hasSharedChanges(plan)) return showToast(`Stammdaten sind bereits aktuell (${describeSharedImport(plan)}).`);
-  openConfirm(
-    'Stammdaten importieren?',
-    `${describeSharedImport(plan)}. Bereits vorhandene Datensätze (gleicher Name) werden auf den Stand der Datei gebracht. Trainings, Waffen und persönliche Daten bleiben unberührt.`,
-    () => { applySharedImport(plan); }
-  );
+// Stand der Datei für die Vorschau: „Vorlage · Stand 11.12.2026“
+function describeShareSource(parsed, prefix) {
+  const date = formatDateTime(parsed && parsed.exportedAt).slice(0, 10);
+  return /^\d{2}\.\d{2}\.\d{4}$/.test(date) ? `${prefix} · Stand ${date}` : prefix;
 }
 
-async function applySharedImport(plan) {
+// Stammdaten-Datei bzw. Vorlage: Vorschau mit Unterschieden, übernommen werden nur die angehakten Datensätze
+function importSharedMasterData(parsed, sourceLabel = 'Datei') {
+  const plan = planSharedImport(store, parsed);
+  if (!plan.some(p => p.items.length)) return showToast('Die Datei enthält keine Stammdaten.');
+  if (!hasSharedChanges(plan)) return showToast(`Stammdaten sind bereits aktuell (${describeSharedImport(plan)}).`);
+  openSharedImportModal(plan, describeShareSource(parsed, sourceLabel), applySharedImport);
+}
+
+async function applySharedImport(plan, selection) {
   try {
-    for (const p of plan) {
-      if (!p.added && !p.updated) continue;
-      store[p.key] = p.list;
-      await dbSetMeta(p.key, p.list);
+    const changes = applySharedSelection(store, plan, selection);
+    for (const c of changes) {
+      store[c.key] = c.list;
+      await dbSetMeta(c.key, c.list);
     }
     await refreshAfterMasterImport();
-    const added = plan.reduce((acc, p) => acc + p.added, 0);
-    const updated = plan.reduce((acc, p) => acc + p.updated, 0);
+    if (store.activeView === 'backup') renderBackupView(); // Anzahlen
+    const added = changes.reduce((acc, c) => acc + c.added, 0);
+    const updated = changes.reduce((acc, c) => acc + c.updated, 0);
     showToast(`Stammdaten: ${added} neu, ${updated} aktualisiert`);
   } catch (err) {
     console.error('Stammdaten-Import fehlgeschlagen:', err);
     showToast('Import fehlgeschlagen.');
   }
+}
+
+// Vorlage der App (public/vorlagen/stammdaten.json) laden – nur mit Internet, nicht im Offline-Cache
+export async function loadMasterTemplate() {
+  const btn = byId('btnLoadMasterTemplate');
+  if (navigator.onLine === false) return showToast('Vorlage nur mit Internet abrufbar.');
+  btn.disabled = true;
+  let parsed;
+  try {
+    const res = await fetch(getMasterTemplateUrl(location), { cache: 'no-store' });
+    if (!res.ok) {
+      showToast(res.status === 404 ? 'Keine Vorlage verfügbar.' : 'Vorlage konnte nicht geladen werden.');
+      return;
+    }
+    parsed = await res.json();
+  } catch (err) {
+    console.warn('Vorlage nicht geladen:', err);
+    showToast('Vorlage nur mit Internet abrufbar.');
+    return;
+  } finally {
+    btn.disabled = false;
+  }
+  if (!isShareFile(parsed)) return showToast('Vorlage ist ungültig.');
+  importSharedMasterData(parsed, 'Vorlage');
 }
 
 // Nach einem Import von Stammdaten bzw. einem Cloud-Abgleich: Einträge verknüpfen (Umbenennungen nachführen) und Ansichten neu zeichnen

@@ -159,7 +159,13 @@ verlässt sie die App.
   Schalter Backup-Erinnerung), **Stammdaten** (ohne Pille; Knopf „Stammdaten speichern“, gleich breit wie „Backup speichern“) mit Auswahl (nur Schießstände, Munition, Scheiben, Wertungsmodi, Vereine –
   ohne Trainings, Waffen und persönliche Daten; einer pflegt, die anderen importieren: neue Datensätze kommen dazu, gleichnamige
   werden aktualisiert) und **Importieren** mit **einem** Knopf „JSON importieren“ für beide Dateiarten (erkennt Backup bzw.
-  Stammdaten am Inhalt; Zusammenführen mit Vorschau).
+  Stammdaten am Inhalt; Zusammenführen mit Vorschau) sowie „Vorlage laden“ (Stammdaten-Vorlage der App, s. u.).
+  Stammdaten-Dateien und Vorlage öffnen die Vorschau **„Stammdaten übernehmen“**: je Art (Schießstände, Munition …) alle
+  Datensätze mit Neu/Geändert/Gleich/Name vergeben, bei Geändert die Felder alt → neu; Häkchen je Datensatz (Neu und
+  Geändert vorausgewählt), übernommen werden nur die angehakten.
+- **Stammdaten-Vorlage** – `public/vorlagen/stammdaten.json` (eine mit „Stammdaten speichern“ erzeugte Datei) liegt neben
+  der App auf GitHub Pages und wird nur auf Knopfdruck geladen (nicht im App-HTML, nicht im Offline-Cache; nur mit
+  Internet). Aktualisieren: Datei im Git ersetzen und mergen – kein App-Update nötig.
   Backup-Erinnerung: Abzeichen auf der Startseite; zählt alle Daten – Einträge und Stammdaten – seit dem letzten Backup: ohne Cloud-Abgleich nach 14 Tagen oder 5 Änderungen, mit Cloud-Abgleich höchstens einmal im Monat; je Gerät abschaltbar.
   Nach dem Speichern einer Aktivität erscheint nur ein Hinweis (kein Backup-/PNG-Angebot mehr). Außerdem Speicherort-/Schutzanzeige, **Bereinigung** (Einstellungen → „Bereinigung“, dort auch „Cloud-Daten löschen und neu hochladen“) mit Papierkorb (gelöschte Einträge und
   „Tagebuch leeren“ – 30 Tage wiederherstellbar, einzeln endgültig löschen oder Papierkorb leeren). Aufbau: **Übersicht** mit einer Zeile je Bereich
@@ -271,7 +277,8 @@ src/
       backup.js       JSON-Backup, Import-Normalisierung
       mantisImport.js MantisX-CSV-Import: CSV lesen, Durchgänge je Session, Waffe zuordnen, Import planen
       moveRun.js      Durchgang zwischen Aktivitäten verschieben: Ziele, Plan mit beiden Einträgen
-      share.js        Stammdaten speichern/weitergeben: Export der Auswahl, Import mit Aktualisierung (ID/Name)
+      share.js        Stammdaten speichern/weitergeben: Export der Auswahl, Import mit Aktualisierung (ID/Name),
+                      Unterschiede je Datensatz und Übernahme nur der Auswahl
       trash.js        Papierkorb (30 Tage)
       journal.js      Änderungsprotokoll je Datensatz (Fingerabdruck, Grabsteine, Abgleich-Status)
       cloudSync.js    Cloud-Abgleich: Vergleich lokal ↔ Cloud, Einspielen, Hochlade-Plan, Auto-Abgleich-Entscheidung

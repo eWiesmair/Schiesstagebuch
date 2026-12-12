@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildAppInfoText, compareBuilds, DATA_FORMAT_LABEL, DATA_FORMAT_PARTS, describeBuild, describeEnvironment, environmentParts, formatBuildDate,
-  getUpdateUrl, normalizeBuildInfo, PAGES_URL, REPO_URL
+  getMasterTemplateUrl, getUpdateUrl, normalizeBuildInfo, PAGES_URL, REPO_URL
 } from '../src/js/core/appinfo.js';
 
 const COMMIT = 'abcdef0123456789abcdef0123456789abcdef01';
@@ -88,5 +88,13 @@ describe('Umgebung und kopierbare Infos', () => {
     expect(text).toContain(`Datenformat: ${DATA_FORMAT_LABEL}`);
     expect(text).toContain('Einträge: 12');
     expect(buildAppInfoText({ build: {}, environment: '', entries: 0 })).toContain('Update: nicht geprüft');
+  });
+});
+
+describe('getMasterTemplateUrl', () => {
+  it('liegt neben der Webseite, bei lokaler Datei auf der GitHub-Seite', () => {
+    expect(getMasterTemplateUrl({ protocol: 'https:', href: 'https://ewiesmair.github.io/Schiesstagebuch/Schiesstagebuch.html' }))
+      .toBe('https://ewiesmair.github.io/Schiesstagebuch/vorlagen/stammdaten.json');
+    expect(getMasterTemplateUrl({ protocol: 'file:', href: 'file:///C:/Schiesstagebuch.html' })).toBe(`${PAGES_URL}vorlagen/stammdaten.json`);
   });
 });
