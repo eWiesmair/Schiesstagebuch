@@ -1,6 +1,7 @@
 // Cloud-Abgleich einrichten – gegen die Firebase-Emulatoren (Auth 9099, Firestore 8080).
 // Ablauf wie in docs/Firebase-Einrichtung.md: Konfiguration → Anmelden → Regeln → Sync-Passwort.
 import { expect, test as base } from '@playwright/test';
+import { seedDefaultMasterData } from '../e2e/seed.js';
 import { mantisFiles } from '../e2e/mantisCsv.js';
 
 const PROJECT = 'demo-schiesstagebuch';
@@ -52,9 +53,19 @@ async function createUser(email) {
 const DENY_ALL = "rules_version = '2';\nservice cloud.firestore { match /databases/{database}/documents { match /{document=**} { allow read, write: if false; } } }";
 const ALLOW_ALL = "rules_version = '2';\nservice cloud.firestore { match /databases/{database}/documents { match /{document=**} { allow read, write: if true; } } }";
 
-async function openCloud(page) {
+// App öffnen. Die Abläufe hier bauen auf den eingebauten Standard-Wertungsmodi und -Scheiben auf (eine neue App
+// startet ohne): je Gerät (Browser-Kontext) beim ersten Öffnen anlegen – außer mit { empty: true } (neues, leeres Gerät).
+const seededContexts = new WeakSet();
+async function openApp(page, { empty = false } = {}) {
   await page.goto(APP);
   await expect(page.locator('#viewHome')).toBeVisible();
+  if (empty || seededContexts.has(page.context())) return;
+  seededContexts.add(page.context());
+  await seedDefaultMasterData(page);
+}
+
+async function openCloud(page, options) {
+  await openApp(page, options);
   await gotoSettingsPage(page, 'cloud');
 }
 
@@ -237,8 +248,8 @@ async function openBackupSection(page, id) {
 }
 
 // Gerät komplett einrichten (erstes Gerät: Regeln veröffentlichen und Sync-Passwort festlegen)
-async function setUpDevice(page, email, { first }) {
-  await openCloud(page);
+async function setUpDevice(page, email, { first, empty = false }) {
+  await openCloud(page, { empty });
   await enterConfigAndSignIn(page, email);
   if (first) {
     await expect(page.locator('#cloudStepRules')).toBeVisible();
@@ -266,7 +277,7 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   const uid = await createUser(email);
 
   // Gerät A: Eintrag erfassen, Cloud einrichten → lädt automatisch hoch
-  await page.goto(APP);
+  await openApp(page);
   await captureAndSave(page, ['9', 'T']);
   await setUpDevice(page, email, { first: true });
   await expect(page.locator('#inputCloudAutoSync')).toBeChecked();
@@ -360,7 +371,7 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
 test('Automatischer Abgleich liest nur Änderungen seit dem letzten Abgleich, „Jetzt abgleichen“ alles', async ({ page, browser }) => {
   const email = `lesezeiger-${Date.now()}@example.com`;
   await createUser(email);
-  await page.goto(APP);
+  await openApp(page);
   await captureAndSave(page, ['9', 'T']);
   await setUpDevice(page, email, { first: true });
   await expect(syncResult(page)).toContainText('hochgeladen');
@@ -413,7 +424,7 @@ test('Automatischer Abgleich liest nur Änderungen seit dem letzten Abgleich, �
 test('Abgleich ohne Verbindung: erst wenn das Gerät wieder online ist', async ({ page, context }) => {
   const email = `offline-${Date.now()}@example.com`;
   const uid = await createUser(email);
-  await page.goto(APP);
+  await openApp(page);
   await setUpDevice(page, email, { first: true });
   await expect(syncResult(page)).toContainText('hochgeladen');
 
@@ -450,7 +461,7 @@ test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import 
   const uid = await createUser(email);
 
   // Gerät A: MantisX-Export importieren, Training vom 30.10. löschen, dann Cloud einrichten
-  await page.goto(APP);
+  await openApp(page);
   await openFeatures(page);
   await page.setInputFiles('#inputMantisCsv', mantisFiles());
   await page.click('#btnMantisImport');
@@ -535,7 +546,7 @@ test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import 
 test('Trainingsnachweis: offener Dialog übernimmt Optionen aus dem Abgleich, eigene Änderungen bleiben', async ({ page, context, browser }) => {
   const email = `nachweis-${Date.now()}@example.com`;
   const uid = await createUser(email);
-  await page.goto(APP);
+  await openApp(page);
   await captureAndSave(page, ['9', 'T']);
   await setUpDevice(page, email, { first: true });
   await expect(syncResult(page)).toContainText('hochgeladen');
@@ -589,7 +600,7 @@ const NEW_SYNC_PASSWORD = 'ein ganz neues Sync-Passwort';
 test('Sync-Passwort ändern: falsches altes Passwort wird abgelehnt, andere Geräte bleiben entsperrt, neues Gerät braucht das neue Passwort', async ({ page, browser }) => {
   const email = `passwort-${Date.now()}@example.com`;
   const uid = await createUser(email);
-  await page.goto(APP);
+  await openApp(page);
   await captureAndSave(page, ['9', 'T']);
   await setUpDevice(page, email, { first: true });
   await expect(syncResult(page)).toContainText('hochgeladen');
@@ -647,10 +658,53 @@ test('Sync-Passwort ändern: falsches altes Passwort wird abgelehnt, andere Ger�
   await context2.close();
 });
 
+// Stammdaten → Wertungsmodi (aufgeklappt) von überall aus
+async function openProfiles(page) {
+  await page.click('#btnHeaderHome');
+  await page.click('#homeTileMaster');
+  if (await page.locator('#masterProfilesBody').isHidden()) await page.click('#masterProfiles .master-toggle');
+  await expect(page.locator('#masterProfilesBody')).toBeVisible();
+}
+
+test('Neues, leeres Gerät (z. B. nach Löschen der Browserdaten): holt alles ohne Rückfrage, geänderter Wertungsmodus bleibt', async ({ page, browser }) => {
+  const email = `leer-${Date.now()}@example.com`;
+  await createUser(email);
+
+  // Gerät A: Eintrag erfassen, Standard-Wertungsmodus „Ringwertung“ umbenennen, Cloud einrichten
+  await openApp(page);
+  await captureAndSave(page, ['9', 'T']);
+  await openProfiles(page);
+  await page.click('#profileList button[aria-label^="Ringwertung"][aria-label$="bearbeiten"]');
+  await page.fill('#profileFormName', 'Ringwertung Verein');
+  await page.click('#btnProfileFormSave');
+  await expect(page.locator('#profileList')).toContainText('Ringwertung Verein');
+  await setUpDevice(page, email, { first: true });
+  await expect(syncResult(page)).toContainText('hochgeladen');
+
+  // Gerät B startet leer: nichts hochzuladen → automatischer Abgleich holt alles ohne Rückfrage
+  const context2 = await browser.newContext({ serviceWorkers: 'block' });
+  const page2 = await context2.newPage();
+  await setUpDevice(page2, email, { first: false, empty: true });
+  await expect(syncResult(page2)).toContainText('heruntergeladen', { timeout: 15000 });
+  await expect(syncResult(page2)).not.toContainText('hochgeladen');
+  await expect(page2.locator('#backupCountSessions')).toHaveText('1');
+  await page2.click('#btnHeaderHome');
+  await expect(page2.locator('#homeSetupHint')).toBeHidden();
+  await openProfiles(page2);
+  await expect(page2.locator('#profileList')).toContainText('Ringwertung Verein');
+
+  // Gerät A: nichts Neues aus der Cloud – die Umbenennung wurde nicht überschrieben
+  await clickSync(page);
+  await expect(syncResult(page)).toHaveText('Alles aktuell');
+  await openProfiles(page);
+  await expect(page.locator('#profileList')).toContainText('Ringwertung Verein');
+  await context2.close();
+});
+
 test('Cloud-Daten löschen und neu hochladen: Altlasten verschwinden, der Stand dieses Geräts liegt vollständig in der Cloud', async ({ page }) => {
   const email = `neu-hochladen-${Date.now()}@example.com`;
   const uid = await createUser(email);
-  await page.goto(APP);
+  await openApp(page);
   await captureAndSave(page, ['9', 'T']);
   await setUpDevice(page, email, { first: true });
   await expect(syncResult(page)).toContainText('hochgeladen');
@@ -686,7 +740,7 @@ test('Cloud-Daten löschen und neu hochladen: Altlasten verschwinden, der Stand 
 test('Weiteres Gerät verbinden: Link/QR vom eingerichteten Gerät, zweites Gerät übernimmt das Projekt nach Rückfrage und meldet sich an', async ({ page, browser }) => {
   const email = `geraet-${Date.now()}@example.com`;
   await createUser(email);
-  await page.goto(APP);
+  await openApp(page);
   await setUpDevice(page, email, { first: true });
 
   // Gerät A: Link und QR-Code (kein Passwort, keine Daten im Link)
@@ -744,7 +798,7 @@ test('Weiteres Gerät verbinden: Link/QR vom eingerichteten Gerät, zweites Ger�
 test('Status-Symbol im App-Kopf: ✓ synchron, ⏸ offline mit ausstehender Änderung, danach wieder ✓; Tippen öffnet die Cloud-Einstellungen', async ({ page, context }) => {
   const email = `symbol-${Date.now()}@example.com`;
   await createUser(email);
-  await page.goto(APP);
+  await openApp(page);
   const badge = page.locator('#syncBadge');
   await expect(badge).toBeHidden(); // Cloud nicht eingerichtet
 

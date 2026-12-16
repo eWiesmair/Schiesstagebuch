@@ -171,6 +171,11 @@ verlässt sie die App.
   verwendete Scheibe lässt sich nicht löschen) und Wertungsmodi (Ringe/Punkte mit **Scheibe** – sie gibt Höchstwert, Bezeichnung
   des Innenzehners, z. B. „Mitte“, und Maße für das Trefferbild vor –, IPSC Minor/Major oder Fallscheiben, Zielscheiben-Icon
   inkl. „Fallscheibe“, Darstellung). In der Aktivität wird nur noch ausgewählt; sie speichert eine Kopie der Scheibe.
+  **Neue App startet leer:** Es werden keine Wertungsmodi oder Scheiben mehr automatisch angelegt (nichts zum Abgleichen,
+  nach dem Löschen der Browserdaten überschreibt nichts den Cloud-Stand). Solange es keinen Wertungsmodus gibt, zeigt die
+  Startseite „Noch kein Wertungsmodus“ mit **Vorlage laden** (Stammdaten-Vorlage, s. u.) und **Selbst anlegen**
+  (Stammdaten → Wertungsmodi). Erfassen geht auch ohne (Ringe 0–10). Treffer-Links nutzen ohne eigene Scheibe der Art
+  die eingebaute Vorlage (nur in der Aktivität). Bestehende Wertungsmodi und Scheiben bleiben unverändert.
   Ältere Wertungsmodi und Aktivitäten (Art der Zielscheibe + Höchstwert) werden der passenden Vorlage zugeordnet;
   Sonderwerte ohne Vorlage fallen auf die Standardwertung der Art zurück (höhere Treffer entfallen).
   Einträge sind über **eindeutige IDs** mit Waffe, Munition, Schießstand und Wertungsmodus verknüpft: Wird ein Datensatz
@@ -205,8 +210,9 @@ verlässt sie die App.
   **Backup-Erinnerung:** Abzeichen auf der Startseite; zählt alle Daten – Einträge und Stammdaten – seit dem letzten
   Backup: ohne Cloud-Abgleich nach 14 Tagen oder 5 Änderungen, mit Cloud-Abgleich höchstens einmal im Monat; je Gerät
   abschaltbar. Nach dem Speichern einer Aktivität erscheint nur ein Hinweis (kein Backup-/PNG-Angebot mehr).
-- **Stammdaten-Vorlage** – `public/vorlagen/stammdaten.json` (eine mit „Stammdaten speichern“ erzeugte Datei; derzeit nur
-  Scheiben, keine Personennamen oder Mitgliedsdaten, da öffentlich abrufbar) liegt neben
+- **Stammdaten-Vorlage** – `public/vorlagen/stammdaten.json` (eine mit „Stammdaten speichern“ erzeugte Datei; nur
+  Scheiben – alle eingebauten plus Laser-Ringscheibe – und die Wertungsmodi Ringwertung, IPSC Minor, Fallscheiben; keine
+  Personennamen oder Mitgliedsdaten, da öffentlich abrufbar) liegt neben
   der App auf GitHub Pages und wird nur auf Knopfdruck geladen (nicht im App-HTML, nicht im Offline-Cache; nur mit
   Internet). Aktualisieren: Datei im Git ersetzen und mergen – kein App-Update nötig.
 - **Bereinigung** (Einstellungen → „Bereinigung“): Papierkorb (gelöschte Einträge und „Tagebuch leeren“ – 30 Tage

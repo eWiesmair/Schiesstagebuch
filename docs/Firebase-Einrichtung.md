@@ -127,6 +127,10 @@ anmelden/entsperren, oder der letzte Abgleich meldete einen Hinweis/Fehler – T
 - Mit einem **anderen** Benutzer/Projekt anmelden: Der gespeicherte Schlüssel wird verworfen, die lokalen Daten
   bleiben – und werden beim nächsten Abgleich **in das neue Projekt hochgeladen**. Wer zwei Tagebücher getrennt
   halten will, nutzt dafür getrennte Browser bzw. Geräte.
+- **Browserdaten gelöscht** (oder App neu installiert): Die Cloud-Daten sind nicht weg. Den Geräte-Link (Abschnitt 8)
+  öffnen bzw. die Konfiguration eintragen, anmelden, Sync-Passwort eingeben – die App holt alles ohne Rückfrage. Eine
+  neue App startet ohne Wertungsmodi und Scheiben, es wird also nichts darüber hochgeladen. Tipp: den Geräte-Link
+  („Link kopieren“) z. B. in einer Notiz aufheben.
 - Altes Gerät abgeben: **Projekt entfernen**, dann die Website-Daten im Browser löschen (sonst bleiben die lokalen
   Daten dort lesbar).
 

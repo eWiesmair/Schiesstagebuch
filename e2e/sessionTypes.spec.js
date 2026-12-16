@@ -1,5 +1,8 @@
 import { captureHits, enableMantis, expect, goHome, openFeature, saveSession, openSettingsPage, test, visible } from './helpers.js';
 
+// Diese Tests bauen auf den eingebauten Standard-Wertungsmodi und -Scheiben auf (neue App startet ohne)
+test.use({ masterData: 'defaults' });
+
 // Neue Aktivität mit gewählter Art (Setup ist nach „Erfassen“ offen)
 async function startWithType(page, type) {
   await page.click('#homeTileEditor');

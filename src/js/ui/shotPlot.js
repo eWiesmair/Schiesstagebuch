@@ -11,7 +11,7 @@ import {
   computeGroupStats, describeOffset, getPlotCaliberMm, getPlotFace, getViewRadius, MAX_PLOT_MM,
   isSamePlotValue, normalizeCaliberMm, normalizeShotPlots, scoreShot
 } from '../core/shotPlot.js';
-import { findTargetForLink } from '../core/targets.js';
+import { defaultTargets, findTargetForLink } from '../core/targets.js';
 import { store } from '../store.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { pickDiscipline } from './discipline.js';
@@ -390,12 +390,14 @@ export function renderShotPlotButton() {
 // ---------------------------------------------------------------- Import per Link
 
 // Scheibe aus den Stammdaten passend zum Link (Kürzel, Höchstwert) setzen – über einen Wertungsmodus mit
-// dieser Scheibe, sonst direkt. Ohne passende Scheibe bleibt die Aktivität unverändert.
+// dieser Scheibe, sonst direkt. Ohne eigene Scheibe dieser Art (z. B. neue App ohne Scheiben) gilt die eingebaute
+// Vorlage – sie steckt dann nur in der Aktivität, Stammdaten werden nicht angelegt. Sonst bleibt die Aktivität unverändert.
 function setTargetForLink(state, code, ringMax) {
   const current = state.scoringMode === 'rings' && state.target && state.target.scaled ? state.target : null;
   const wanted = code || (current && current.code) || 'praezision';
   const preferId = current ? current.id : '';
-  const target = findTargetForLink(store.targets, wanted, ringMax, preferId) || findTargetForLink(store.targets, wanted, null, preferId);
+  const find = (list, prefer = '') => findTargetForLink(list, wanted, ringMax, prefer) || findTargetForLink(list, wanted, null, prefer);
+  const target = find(store.targets, preferId) || find(defaultTargets());
   if (!target) return state;
   const profiles = store.scoringProfiles.filter(p => p.mode === 'rings' && p.targetId === target.id);
   const profile = profiles.find(p => p.targetType === 'target') || profiles[0];

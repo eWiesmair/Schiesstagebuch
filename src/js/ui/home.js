@@ -24,6 +24,7 @@ export function renderHomeView() {
   const today = getTodayIso();
   const recent = summarizeRecentRecord(sessions, today);
 
+  byId('homeSetupHint').classList.toggle('hidden', store.scoringProfiles.length > 0);
   byId('homeKpiEntries').textContent = formatCount(sessions.length);
   byId('homeKpiShots').textContent = formatCount(recent.shots);
   byId('homeKpiTermine').textContent = formatCount(recent.count);

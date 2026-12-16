@@ -1,5 +1,8 @@
 import { APP_URL, expect, expectPngDownload, goHome, saveSession, openFeature, openSettingsPage, test, visible } from './helpers.js';
 
+// Diese Tests bauen auf den eingebauten Standard-Wertungsmodi und -Scheiben auf (neue App startet ohne)
+test.use({ masterData: 'defaults' });
+
 // Präzisionsscheibe, 9 mm: X (Mitte) · 9 (40 mm) · 8 (60 mm) · 9 (51 mm, Rand berührt die 9er-Linie) · 8 (55,5 mm, Grenzfall 9/8)
 const LINK_SERIES_1 = '#treffer?v=1&scheibe=praezision&kal=9&t=0,0;0,-40;60,0;51,0;55.5,0';
 const LINK_SERIES_2 = '#treffer?v=1&kal=9&t=-10,-10;20,-30;-35,5';

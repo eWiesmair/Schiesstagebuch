@@ -4,7 +4,39 @@
   "schemaVersion": 1,
   "appVersion": "ca02209d2ca3",
   "appBuildDate": "2026-12-12T00:47:41+01:00",
-  "exportedAt": "2026-12-12T00:03:41.832Z",
+  "exportedAt": "2026-12-16T12:00:00.000Z",
+  "scoringProfiles": [
+    {
+      "id": "sp_rings",
+      "name": "Ringwertung",
+      "mode": "rings",
+      "ipscFactor": "minor",
+      "targetType": "target",
+      "targetId": "tg_precision_x",
+      "sortRoundHitsDesc": true,
+      "showXCount": true
+    },
+    {
+      "id": "sp_ipsc",
+      "name": "IPSC Minor",
+      "mode": "ipsc",
+      "ipscFactor": "minor",
+      "targetType": "ipsc",
+      "targetId": "",
+      "sortRoundHitsDesc": true,
+      "showXCount": false
+    },
+    {
+      "id": "sp_plates",
+      "name": "Fallscheiben",
+      "mode": "plates",
+      "ipscFactor": "minor",
+      "targetType": "plate",
+      "targetId": "",
+      "sortRoundHitsDesc": false,
+      "showXCount": false
+    }
+  ],
   "targets": [
     {
       "id": "tg_precision_x",
@@ -97,19 +129,19 @@
       "caliber": 4.5
     },
     {
-      "id": "tg_laser_ring",
-      "name": "Laser Ringscheibe 1–10 + X",
-      "code": "laser",
+      "id": "tg_lp10_x",
+      "name": "Luftpistole 10 m (ISSF) 1–10 + X",
+      "code": "lp10",
       "scaled": true,
       "innerLabel": "Innenzehner",
       "ringMax": 10,
       "innerScoring": "x",
       "rings": 10,
-      "topDiameter": 19.6,
-      "ringWidth": 9.8,
-      "innerDiameter": 9.8,
+      "topDiameter": 11.5,
+      "ringWidth": 8,
+      "innerDiameter": 5,
       "blackFrom": 7,
-      "caliber": 4
+      "caliber": 4.5
     },
     {
       "id": "tg_rings_10",
@@ -125,6 +157,21 @@
       "innerDiameter": null,
       "blackFrom": null,
       "caliber": null
+    },
+    {
+      "id": "tg_laser_ring",
+      "name": "Laser Ringscheibe 1–10 + X",
+      "code": "laser",
+      "scaled": true,
+      "innerLabel": "Innenzehner",
+      "ringMax": 10,
+      "innerScoring": "x",
+      "rings": 10,
+      "topDiameter": 19.6,
+      "ringWidth": 9.8,
+      "innerDiameter": 9.8,
+      "blackFrom": 7,
+      "caliber": 4
     }
   ]
 }

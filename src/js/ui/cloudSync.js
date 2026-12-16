@@ -19,10 +19,9 @@ import {
 } from '../core/db.js';
 import { formatDateTime } from '../core/format.js';
 import { MANTIS_DELETED_META_KEY, mergeMantisDeletedIds, sanitizeJournal } from '../core/journal.js';
-import { DEFAULT_SCORING_PROFILES, sanitizeScoringProfileList, sanitizeWeaponList } from '../core/masterdata.js';
+import { resolveStartupMasterData, sanitizeWeaponList } from '../core/masterdata.js';
 import { sanitizeClubList, sanitizeShooter } from '../core/people.js';
 import { sanitizeRangeList } from '../core/ranges.js';
-import { defaultTargets, sanitizeTargetList } from '../core/targets.js';
 import { sanitizeTrash } from '../core/trash.js';
 import { deleteAllRecords, listRecords, listRecordsSince, putRecord } from '../cloud/firebase.js';
 import { store } from '../store.js';
@@ -347,9 +346,9 @@ async function reloadFromDb() {
   store.shooter = sanitizeShooter(await dbGetMeta('shooterProfile', null));
   store.clubs = sanitizeClubList(await dbGetMeta('clubs', []));
   store.authorityLog = sanitizeAuthorityLog(await dbGetMeta('authorityLog', []));
-  store.scoringProfiles = sanitizeScoringProfileList((await dbGetMeta('scoringProfiles', null)) || DEFAULT_SCORING_PROFILES);
-  const targets = await dbGetMeta('targets', null);
-  store.targets = targets ? sanitizeTargetList(targets) : defaultTargets();
+  const master = resolveStartupMasterData(await dbGetMeta('scoringProfiles', null), await dbGetMeta('targets', null));
+  store.scoringProfiles = master.profiles;
+  store.targets = master.targets;
   store.trash = sanitizeTrash(await dbGetTrash());
   store.mantisDeletedIds = mergeMantisDeletedIds(await dbGetMeta(MANTIS_DELETED_META_KEY, []));
   await loadSettingsFromDb();

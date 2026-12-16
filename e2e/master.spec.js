@@ -1,5 +1,8 @@
 import { expect, test, visible } from './helpers.js';
 
+// Diese Tests bauen auf den eingebauten Standard-Wertungsmodi und -Scheiben auf (neue App startet ohne)
+test.use({ masterData: 'defaults' });
+
 async function openMaster(page) {
   await page.click('#homeTileMaster');
   await visible(page, 'viewMaster');

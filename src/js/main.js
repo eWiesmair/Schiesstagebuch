@@ -3,14 +3,12 @@ import { sanitizeAmmoList } from './core/ammo.js';
 import { sanitizeAuthorityLog } from './core/authority.js';
 import { DB_OUTDATED_EVENT, dbDeleteMeta, dbGetMeta, dbSetMeta, dbUpdateJournal, openDatabase } from './core/db.js';
 import {
-  applyProfileToState, DEFAULT_SCORING_PROFILES, findProfileForState,
-  sanitizeScoringProfileList, sanitizeWeaponList
+  applyProfileToState, findProfileForState, resolveStartupMasterData, sanitizeWeaponList
 } from './core/masterdata.js';
 import { MANTIS_DELETED_META_KEY, mergeMantisDeletedIds } from './core/journal.js';
 import { cloneSessionToEditor, createNewEditorState } from './core/model.js';
 import { sanitizeClubList, sanitizeShooter } from './core/people.js';
 import { sanitizeRangeList } from './core/ranges.js';
-import { defaultTargets, sanitizeTargetList } from './core/targets.js';
 import { linkSessionRefs } from './core/refs.js';
 import { store } from './store.js';
 import { bindAboutEvents, initAppInfo } from './ui/about.js';
@@ -92,14 +90,11 @@ export async function init() {
     store.mantisDeletedIds = mergeMantisDeletedIds(await dbGetMeta(MANTIS_DELETED_META_KEY, []));
     await refreshSessionsFromDb();
     await fillImportNamesOnce();
-    // Wertungsmodi: beim ersten Start die Standard-Modi anlegen
-    const savedProfiles = await dbGetMeta('scoringProfiles', null);
-    store.scoringProfiles = sanitizeScoringProfileList(savedProfiles || DEFAULT_SCORING_PROFILES);
-    if (!savedProfiles) await dbSetMeta('scoringProfiles', store.scoringProfiles);
-    // Scheiben: beim ersten Start die Vorlagen anlegen
-    const savedTargets = await dbGetMeta('targets', null);
-    store.targets = savedTargets ? sanitizeTargetList(savedTargets) : defaultTargets();
-    if (!savedTargets) await dbSetMeta('targets', store.targets);
+    // Wertungsmodi und Scheiben: eine neue App startet ohne (Vorlage über „Vorlage laden“ oder selbst anlegen)
+    const master = resolveStartupMasterData(await dbGetMeta('scoringProfiles', null), await dbGetMeta('targets', null));
+    store.scoringProfiles = master.profiles;
+    store.targets = master.targets;
+    for (const [key, list] of Object.entries(master.persist)) await dbSetMeta(key, list);
     await loadTrash();
     // Änderungsprotokoll für den Server-Sync anlegen bzw. mit dem Datenbestand abgleichen
     await dbUpdateJournal();
@@ -132,7 +127,6 @@ export async function init() {
   }
 
   // Wertungsmodus der aktuellen Aktivität zuordnen (neue Aktivität: erster Modus)
-  if (!store.scoringProfiles.length) store.scoringProfiles = sanitizeScoringProfileList(DEFAULT_SCORING_PROFILES);
   const profile = findProfileForState(store.scoringProfiles, store.state);
   if (profile) store.state.scoringProfileId = profile.id;
   else if (!store.state.id && !store.isDirty) applyProfileToState(store.state, store.scoringProfiles[0], store.targets);

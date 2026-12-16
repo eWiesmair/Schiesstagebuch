@@ -261,7 +261,9 @@ Voraussetzungen: Häkchen „Automatisch abgleichen“ an (Meta `cloudAutoSync`)
 
 „Erstes Mal“ = kein `cloudSync` für dieses Projekt + diesen Benutzer (dann wird immer alles gelesen).
 
-- Nur eine Seite hat Daten → ohne Rückfrage hoch- bzw. herunterladen.
+- Nur eine Seite hat Daten → ohne Rückfrage hoch- bzw. herunterladen. Eine **neue App** (auch nach dem Löschen der
+  Browserdaten) hat keine Daten: Sie legt keine Standard-Wertungsmodi/-Scheiben mehr an (`resolveStartupMasterData`),
+  holt also alles ohne Rückfrage und überschreibt keine geänderten Standards in der Cloud (Emulator-Test „Neues, leeres Gerät“).
 - Beide Seiten haben etwas zu übertragen → **„Jetzt abgleichen“** zeigt eine Rückfrage mit Vorschau
   („3 hochladen · 30 herunterladen“, Tipp: vorher JSON-Backup); der **automatische** Abgleich führt nichts aus und
   zeigt nur den Hinweis, „Jetzt abgleichen“ zu bestätigen.
