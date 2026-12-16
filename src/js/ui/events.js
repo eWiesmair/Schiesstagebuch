@@ -21,6 +21,7 @@ import {
 } from './export.js';
 import { getKeypadTokens, handleBackspace, setIpscTime, stepIpscPenalty, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
 import { FILTER_IDS, renderLogbookView, resetLogbookPaging, showMoreLogbookEntries, toggleFilterPanel } from './logbook.js';
+import { gotoMaster } from './master.js';
 import { closeClubForm, closeShooterForm } from './master/people.js';
 import { closeProfileForm } from './master/profiles.js';
 import { closeRangeForm } from './master/ranges.js';
@@ -231,6 +232,9 @@ export function bindEvents() {
   });
   byId('btnExportShared').addEventListener('click', exportSharedMasterData);
   byId('btnLoadMasterTemplate').addEventListener('click', loadMasterTemplate);
+  // Startseite, neue App ohne Wertungsmodi: Vorlage laden oder zu den Wertungsmodi
+  byId('btnHomeLoadTemplate').addEventListener('click', loadMasterTemplate);
+  byId('btnHomeCreateProfile').addEventListener('click', () => gotoMaster('profiles'));
   document.querySelectorAll('input[name="shareCategory"]').forEach(el => el.addEventListener('change', renderShareSelection));
   byId('btnWipeDatabase').addEventListener('click', () => {
     openConfirm(

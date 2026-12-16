@@ -1,5 +1,8 @@
 import { captureHits, expect, goHome, openSettingsPage, saveSession, test, visible } from './helpers.js';
 
+// Diese Tests bauen auf den eingebauten Standard-Wertungsmodi und -Scheiben auf (neue App startet ohne)
+test.use({ masterData: 'defaults' });
+
 async function openBackupSection(page, id) {
   await openSettingsPage(page, 'cleanup');
   await visible(page, `${id}Body`);

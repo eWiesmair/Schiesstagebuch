@@ -27,6 +27,7 @@ import { byId } from './dom.js';
 import { setSectionSummary } from './collapsible.js';
 import { markBackupDone, renderStorageStatus, shareOrDownloadJson } from './storage.js';
 import { renderAllEditorUI } from './editor.js';
+import { renderHomeView } from './home.js';
 import { renderMasterView } from './master.js';
 import { renderProofView } from './proof.js';
 import { applyMasterDataChange } from './sessions.js';
@@ -139,10 +140,13 @@ async function applySharedImport(plan, selection) {
 }
 
 // Vorlage der App (public/vorlagen/stammdaten.json) laden – nur mit Internet, nicht im Offline-Cache
+// (Knöpfe: Einstellungen → Importieren und Hinweis auf der Startseite)
+const TEMPLATE_BUTTONS = ['btnLoadMasterTemplate', 'btnHomeLoadTemplate'];
+const setTemplateButtonsDisabled = (disabled) => TEMPLATE_BUTTONS.forEach(id => { byId(id).disabled = disabled; });
+
 export async function loadMasterTemplate() {
-  const btn = byId('btnLoadMasterTemplate');
   if (navigator.onLine === false) return showToast('Vorlage nur mit Internet abrufbar.');
-  btn.disabled = true;
+  setTemplateButtonsDisabled(true);
   let parsed;
   try {
     const res = await fetch(getMasterTemplateUrl(location), { cache: 'no-store' });
@@ -156,7 +160,7 @@ export async function loadMasterTemplate() {
     showToast('Vorlage nur mit Internet abrufbar.');
     return;
   } finally {
-    btn.disabled = false;
+    setTemplateButtonsDisabled(false);
   }
   if (!isShareFile(parsed)) return showToast('Vorlage ist ungültig.');
   importSharedMasterData(parsed, 'Vorlage');
@@ -168,6 +172,7 @@ export async function refreshAfterMasterImport() {
   renderAllEditorUI();
   if (store.activeView === 'master') renderMasterView();
   if (store.activeView === 'proof') renderProofView();
+  if (store.activeView === 'home') renderHomeView(); // Hinweis „Noch kein Wertungsmodus“
   renderAmmoPresetsUI();
 }
 

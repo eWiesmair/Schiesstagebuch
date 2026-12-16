@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { sanitizeRangeList } from '../src/js/core/ranges.js';
 import { sanitizeClubList } from '../src/js/core/people.js';
-import { sanitizeTargetList } from '../src/js/core/targets.js';
+import { sanitizeTargetList, TARGET_TEMPLATES } from '../src/js/core/targets.js';
+import { DEFAULT_SCORING_PROFILES, sanitizeScoringProfileList } from '../src/js/core/masterdata.js';
 import {
   applySharedSelection, buildShareObject, CLUB_PRIVATE_FIELDS, defaultShareSelection, describeRecordChanges, describeSharedImport,
   formatShareValue, hasSharedChanges, isShareFile, mergeSharedList, planSharedImport, shareItemKey
@@ -184,14 +185,23 @@ describe('Stammdaten-Vorlage der App (public/vorlagen/stammdaten.json)', () => {
   it('ist eine gültige Stammdaten-Datei, die der Import unverändert übernimmt', () => {
     expect(isShareFile(template)).toBe(true);
     expect(sanitizeTargetList(template.targets)).toEqual(template.targets);
+    expect(sanitizeScoringProfileList(template.scoringProfiles)).toEqual(template.scoringProfiles);
     const plan = planSharedImport({}, template);
-    expect(plan.map(p => p.id)).toEqual(['targets']);
-    expect(plan[0].items.every(it => it.status === 'new')).toBe(true);
+    expect(plan.map(p => p.id).sort()).toEqual(['profiles', 'targets']);
+    expect(plan.every(cat => cat.items.every(it => it.status === 'new'))).toBe(true);
   });
 
-  it('enthält nur Scheiben (öffentlich abrufbar: keine Stände, Vereine oder persönlichen Daten)', () => {
+  it('enthält nur Scheiben und Wertungsmodi (öffentlich abrufbar: keine Stände, Vereine oder persönlichen Daten)', () => {
     const lists = Object.keys(template).filter(k => Array.isArray(template[k]));
-    expect(lists).toEqual(['targets']);
-    expect(template.targets.length).toBeGreaterThan(0);
+    expect(lists.sort()).toEqual(['scoringProfiles', 'targets']);
+  });
+
+  it('ersetzt die früher automatisch angelegten Standards: alle eingebauten Scheiben und Wertungsmodi', () => {
+    // Eine neue App legt nichts mehr an (resolveStartupMasterData) – die Vorlage muss sie vollständig anbieten
+    const ids = template.targets.map(t => t.id);
+    TARGET_TEMPLATES.forEach(t => expect(ids).toContain(t.id));
+    expect(template.scoringProfiles).toEqual(sanitizeScoringProfileList(DEFAULT_SCORING_PROFILES));
+    // Ringwertung verweist auf eine Scheibe der Vorlage
+    template.scoringProfiles.filter(p => p.mode === 'rings').forEach(p => expect(ids).toContain(p.targetId));
   });
 });

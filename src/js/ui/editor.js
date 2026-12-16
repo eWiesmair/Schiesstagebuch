@@ -295,7 +295,7 @@ function renderProfileSelect() {
   if (!current) {
     const opt = document.createElement('option');
     opt.value = '';
-    opt.textContent = '— Wertungsmodus wählen —';
+    opt.textContent = store.scoringProfiles.length ? '— Wertungsmodus wählen —' : '— Noch keine Wertungsmodi in den Stammdaten —';
     select.insertBefore(opt, select.firstChild);
   }
   select.value = current ? current.id : '';

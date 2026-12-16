@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildBackupObject } from '../src/js/core/backup.js';
 import {
-  applyProfileToState, applyWeaponToState, countHits, DEFAULT_SCORING_PROFILES, describeProfile,
+  applyProfileToState, applyWeaponToState, countHits, DEFAULT_SCORING_PROFILES, describeProfile, resolveStartupMasterData,
   findProfileForState, findWeaponByName, getActiveCaliber, getAmmoForWeapon, groupWeaponsByType, ringMaxForProfile, sanitizeCalibers, sortAmmo,
   sanitizeScoringProfile, sanitizeScoringProfileList, sanitizeWeapon, sanitizeWeaponList
 } from '../src/js/core/masterdata.js';
@@ -189,6 +189,26 @@ describe('Wertungsmodi', () => {
     expect(cloneSessionToEditor({ scoringProfileId: 'sp_x' }).scoringProfileId).toBe('sp_x');
     const backup = buildBackupObject({ customWeapons: [], customAmmo: [], scoringProfiles: DEFAULT_SCORING_PROFILES, sessions: [] });
     expect(backup.scoringProfiles).toHaveLength(DEFAULT_SCORING_PROFILES.length);
+  });
+});
+
+describe('Wertungsmodi und Scheiben beim Start (resolveStartupMasterData)', () => {
+  it('neue App: nichts anlegen, leere Listen merken', () => {
+    expect(resolveStartupMasterData(null, null)).toEqual({ profiles: [], targets: [], persist: { scoringProfiles: [], targets: [] } });
+  });
+
+  it('gespeicherte Listen (auch leere) bleiben, nichts wird nachgelegt', () => {
+    const profiles = sanitizeScoringProfileList([{ id: 'sp_x', name: 'Eigene', mode: 'plates' }]);
+    const targets = defaultTargets().slice(0, 1);
+    expect(resolveStartupMasterData(profiles, targets)).toEqual({ profiles, targets, persist: {} });
+    expect(resolveStartupMasterData([], [])).toEqual({ profiles: [], targets: [], persist: {} });
+  });
+
+  it('ältere Datenbank mit Wertungsmodi, aber ohne Scheiben-Liste: eingebaute Scheiben wie bisher', () => {
+    const profiles = sanitizeScoringProfileList(DEFAULT_SCORING_PROFILES);
+    const result = resolveStartupMasterData(profiles, null);
+    expect(result.targets).toEqual(defaultTargets());
+    expect(result.persist).toEqual({ targets: defaultTargets() });
   });
 });
 

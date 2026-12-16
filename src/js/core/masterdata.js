@@ -3,7 +3,7 @@ import { extractCaliberFromWeaponName, normalizeCaliber } from './ammo.js';
 import { compareAlphanumeric, sortByName } from './format.js';
 import { cloneSessionToEditor, createId, defaultTargetType } from './model.js';
 import { getRingMax, normalizeScoringMode } from './scoring.js';
-import { legacyProfileTargetId, resolveSessionTarget } from './targets.js';
+import { defaultTargets, legacyProfileTargetId, resolveSessionTarget, sanitizeTargetList } from './targets.js';
 
 export const WEAPON_TYPES = [
   { id: 'pistol', label: 'Pistole' },
@@ -118,11 +118,35 @@ export function weaponTypeLabel(icon) {
 
 /* ----------------------------- Wertungsmodi ------------------------------ */
 
+// Eingebaute Standard-Wertungsmodi: werden nicht mehr automatisch angelegt, sondern kommen über „Vorlage laden“
+// (public/vorlagen/stammdaten.json enthält genau diese; Test in tests/share.test.js).
 export const DEFAULT_SCORING_PROFILES = [
   { id: 'sp_rings', name: 'Ringwertung', mode: 'rings', ipscFactor: 'minor', targetType: 'target', targetId: 'tg_precision_x', sortRoundHitsDesc: true, showXCount: true },
   { id: 'sp_ipsc', name: 'IPSC Minor', mode: 'ipsc', ipscFactor: 'minor', targetType: 'ipsc', sortRoundHitsDesc: true, showXCount: false },
   { id: 'sp_plates', name: 'Fallscheiben', mode: 'plates', ipscFactor: 'minor', targetType: 'plate', sortRoundHitsDesc: false, showXCount: false }
 ];
+
+/**
+ * Wertungsmodi und Scheiben beim Start aus den gespeicherten Meta-Werten (null = nie gespeichert).
+ * Neue App: leere Listen – nichts wird angelegt oder abgeglichen; Wertungsmodi und Scheiben kommen über
+ * „Vorlage laden“ oder werden selbst angelegt. `persist` nennt die Listen, die leer gespeichert werden, damit ein
+ * späterer Start die App nicht für eine ältere Datenbank hält.
+ * Ältere Datenbank mit Wertungsmodi, aber ohne Scheiben-Liste (vor Einführung der Scheiben): eingebaute Scheiben
+ * wie bisher, damit Ringwertungen ihre Scheibe behalten.
+ * Ergebnis: { profiles, targets, persist: { scoringProfiles?, targets? } }
+ */
+export function resolveStartupMasterData(savedProfiles, savedTargets) {
+  const persist = {};
+  const profiles = sanitizeScoringProfileList(savedProfiles || []);
+  if (!Array.isArray(savedProfiles)) persist.scoringProfiles = profiles;
+  let targets;
+  if (Array.isArray(savedTargets)) targets = sanitizeTargetList(savedTargets);
+  else {
+    targets = Array.isArray(savedProfiles) ? defaultTargets() : [];
+    persist.targets = targets;
+  }
+  return { profiles, targets, persist };
+}
 
 export function sanitizeScoringProfile(raw) {
   if (!raw || typeof raw !== 'object') return null;

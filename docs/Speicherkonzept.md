@@ -148,9 +148,13 @@ Mitgliedsdaten bleiben; neue Datensätze werden ergänzt, nichts wird gelöscht.
 erkennt die Datei (`core/share.js`: `isShareFile`) und führt sie wie oben zusammen; ein eigener Stammdaten-Import-Knopf entfällt.
 Vor dem Übernehmen zeigt die Vorschau „Stammdaten übernehmen“ (`ui/sharedImport.js`) je Datensatz Neu/Geändert/Gleich/
 Name vergeben und die geänderten Felder; übernommen werden nur angehakte Datensätze (`applySharedSelection`).
-**Stammdaten-Vorlage:** dieselbe Dateiart unter `public/vorlagen/stammdaten.json`, auf Knopfdruck („Vorlage laden“)
-von der Webseite geladen (lokale Datei: von der GitHub-Seite), nur online, nicht im Offline-Cache; keine neue
-Datenstruktur, kein neuer Meta-Schlüssel.
+**Stammdaten-Vorlage:** dieselbe Dateiart unter `public/vorlagen/stammdaten.json` (Scheiben und Wertungsmodi), auf
+Knopfdruck („Vorlage laden“ unter Importieren bzw. im Startseiten-Hinweis) von der Webseite geladen (lokale Datei: von
+der GitHub-Seite), nur online, nicht im Offline-Cache; keine neue Datenstruktur, kein neuer Meta-Schlüssel.
+**Neue Datenbank:** `scoringProfiles` und `targets` werden beim ersten Start als **leere Listen** gespeichert
+(`resolveStartupMasterData` in `core/masterdata.js`) – früher 3 Wertungsmodi und 8 Scheiben, die sofort im
+Änderungsprotokoll standen und nach dem Löschen der Browserdaten mit neuem Zeitstempel geänderte Cloud-Stände
+überschreiben konnten. Ältere Datenbanken mit Wertungsmodi, aber ohne `targets`, bekommen wie bisher die eingebauten Scheiben.
 
 **Echte Synchronisierung** (automatisch, ohne Datei): umgesetzt als freiwilliger **Cloud-Abgleich** über das
 eigene Firebase-Projekt jedes Nutzers, Ende-zu-Ende-verschlüsselt (Stufe 7). Die lokale Datenbank bleibt

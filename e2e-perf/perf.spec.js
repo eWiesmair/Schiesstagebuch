@@ -3,6 +3,9 @@
 // Grenzwerte mit reichlich Reserve für schwankende CI-Rechner (gemessene Werte stehen im Testbericht).
 import { captureHits, expect, goHome, test } from '../e2e/helpers.js';
 
+// Bestand wie bei einem echten Nutzer: mit den Standard-Wertungsmodi und -Scheiben (eine neue App startet ohne)
+test.use({ masterData: 'defaults' });
+
 const COUNT = 5000;
 const CPU_SLOWDOWN = 4;
 // Grenzwerte (ms) – gemessen in der Seite (performance.now bis zum nächsten Bild), nicht mit Playwright-Wartezeiten,
