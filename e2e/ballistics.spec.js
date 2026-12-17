@@ -13,6 +13,19 @@ async function enableBallistics(page, on = true) {
   await goHome(page);
 }
 
+// Gespeicherten Meta-Wert direkt aus der Datenbank lesen (vor dem Neuladen abwarten, bis gespeichert ist)
+function readMeta(page, key) {
+  return page.evaluate(k => new Promise((resolve, reject) => {
+    const req = indexedDB.open('SchiessTagebuchDB');
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const get = req.result.transaction('meta').objectStore('meta').get(k);
+      get.onsuccess = () => { req.result.close(); resolve(get.result ? get.result.value : null); };
+      get.onerror = () => reject(get.error);
+    };
+  }), key);
+}
+
 async function openMaster(page) {
   await page.click('#homeTileMaster');
   await visible(page, 'viewMaster');
@@ -63,6 +76,7 @@ test('Optik aus dem Katalog und eigene Eingabe (cm auf 100 m) – bleibt nach Ne
   await page.click('#btnOpticFormSave');
   await expect(page.locator('#opticList')).toContainText('FFP · 0,1 mrad/Klick · 4–16× · Testabsehen');
   await expect(page.locator('#masterOptics .master-summary')).toHaveText('2');
+  await expect.poll(async () => ((await readMeta(page, 'customOptics')) || []).length).toBe(2);
 
   await page.reload();
   await openMaster(page);

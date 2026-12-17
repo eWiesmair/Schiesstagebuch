@@ -107,7 +107,7 @@ describe('JSON-Backup', () => {
   });
 
   it('Ballistik: Optiken, Laufdaten und Ballistik-Angaben überstehen Export und Import (ältere Backups ohne Optiken)', () => {
-    const customOptics = sanitizeOpticList([{ name: 'Testoptik 4-16x44', focalPlane: 'sfp', calibrationMag: 12, clickValue: 0.1, reticleId: 'scom25', zeroStop: true, travelAboveZero: 8 }]);
+    const customOptics = sanitizeOpticList([{ name: 'Testoptik 4-16x44', focalPlane: 'sfp', calibrationMag: 12, clickValue: 0.1, reticleId: 'vpa2', zeroStop: true, travelAboveZero: 8 }]);
     const customWeapons = sanitizeWeaponList([{ name: 'Testbüchse', icon: 'precision', calibers: ['.22 lr'], barrels: [{ caliber: '.22 lr', lengthMm: 500, twistIn: 16 }] }]);
     const customAmmo = sanitizeAmmoList([{ manufacturer: 'Testmarke', caliber: '.22 lr', ballistics: { dragModel: 'g1', bc: 0.12, tempCoef: 0.8 } }]);
     const backup = JSON.parse(JSON.stringify(buildBackupObject({ customWeapons, customAmmo, customOptics, sessions: [], ballisticsEnabled: true })));

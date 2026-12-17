@@ -3,13 +3,26 @@
 
 export const RETICLES = [
   {
-    id: 'scom25',
-    name: 'SCOM-25',
+    // Paragon 3-15x50 SFP Gen II (Modell SCOM-25), Maße aus der Herstellerzeichnung (mil)
+    id: 'vpa2',
+    name: 'VPA-2 MIL',
     maker: 'Vector Optics',
     unit: 'mrad',
     focalPlane: 'sfp',
     calibrationMag: 10,
     holdMarks: true,
+    // Strichskala ab der Mitte: oben/links/rechts 5, unten 10 (beschriftet 2, 4, 6, 8, 10), Teilung 0,5
+    scale: { up: 5, down: 10, left: 5, right: 5, step: 0.5 },
+    // Wind-Punktreihen unter der Mitte: Punkte alle 1 mrad bis ±max, Striche dazwischen
+    windRows: [
+      { drop: 1, max: 1 },
+      { drop: 3, max: 2 },
+      { drop: 5, max: 3 },
+      { drop: 7, max: 4 },
+      { drop: 9, max: 5 }
+    ],
+    centerDot: 0.1, // Leuchtpunkt-Ø
+    postsFrom: 6, // dicke Balken (0,5 breit) ab 6 mrad, unten ab 11
     note: 'Haltepunkte in mrad, stimmen bei 10×'
   },
   {

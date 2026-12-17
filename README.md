@@ -170,7 +170,7 @@ verlässt sie die App.
   gehört zur Bezeichnung, „Als neue Munition speichern“ legt ein neues Los an; nach Kaliber gruppiert),
   **Ballistik** (Funktion unter Einstellungen → Funktionen, Standard: aus; Freigabe `ballisticsEnabled` mit Cloud-Abgleich
   und Backup; ausgeschaltet bleiben alle Angaben erhalten): **Optiken** (Katalog mit Herstellerangaben – Vector Optics Paragon
-  3-15x50 SCOM-25, Constantine 1-8x24 VCO-1 MIL, Steiner Ranger 6 3-18x56 4A-I – oder eigene Eingabe: Bildebene FFP/SFP mit
+  3-15x50 SFP Gen II (SCOM-25) mit VPA-2 MIL, Constantine 1-8x24 VCO-1 MIL, Steiner Ranger 6 3-18x56 4A-I – oder eigene Eingabe: Bildebene FFP/SFP mit
   Kalibrier-Vergrößerung, Vergrößerung, Einheit mrad/MOA, Klickwert, Verstellweg Höhe/Seite, Türme mit Kappen, Zero-Stop mit
   Weg über Null, Absehen aus dem Absehen-Katalog oder eigener Name; Winkel auch als „1 cm/100 m“, „1/10 MIL“ oder „170 cm“),
   **Laufdaten je Kaliber** an der Waffe (Lauflänge in mm oder Zoll, Drall 1:x″ rechts/links) und ein Block **Ballistik**

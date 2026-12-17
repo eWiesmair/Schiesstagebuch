@@ -58,7 +58,7 @@ describe('Optik: Datensatz', () => {
   });
 
   it('Katalog-Absehen statt eigenem Namen', () => {
-    expect(sanitizeOptic(optic({ reticleId: 'scom25', reticleName: 'egal' }))).toMatchObject({ reticleId: 'scom25', reticleName: '' });
+    expect(sanitizeOptic(optic({ reticleId: 'vpa2', reticleName: 'egal' }))).toMatchObject({ reticleId: 'vpa2', reticleName: '' });
     expect(sanitizeOptic(optic({ reticleName: 'Eigenes Absehen' }))).toMatchObject({ reticleId: '', reticleName: 'Eigenes Absehen' });
   });
 
@@ -69,8 +69,8 @@ describe('Optik: Datensatz', () => {
   });
 
   it('Beschreibung für die Liste', () => {
-    expect(describeOptic(sanitizeOptic(optic({ focalPlane: 'sfp', reticleId: 'scom25', zeroStop: true }))))
-      .toBe('SFP · 0,1 mrad/Klick · 4–16× · SCOM-25 · Zero-Stop');
+    expect(describeOptic(sanitizeOptic(optic({ focalPlane: 'sfp', reticleId: 'vpa2', zeroStop: true }))))
+      .toBe('SFP · 0,1 mrad/Klick · 4–16× · VPA-2 MIL · Zero-Stop');
     expect(describeOptic(sanitizeOptic({ name: 'Nur Name', unit: 'moa' }))).toBe('SFP · MOA');
   });
 });
@@ -87,7 +87,9 @@ describe('Optik- und Absehen-Katalog', () => {
 
   it('Zero-Stop und Verstellweg der Steiner, SFP-Kalibrierung der Paragon', () => {
     expect(sanitizeOptic(findCatalogOptic('steiner-ranger6-3-18x56'))).toMatchObject({ zeroStop: true, travelAboveZero: 7.4, travelElevation: 17, turretCaps: true });
-    expect(sanitizeOptic(findCatalogOptic('vo-paragon-3-15x50'))).toMatchObject({ focalPlane: 'sfp', calibrationMag: 10 });
+    expect(sanitizeOptic(findCatalogOptic('vo-paragon-3-15x50'))).toMatchObject({
+      focalPlane: 'sfp', calibrationMag: 10, travelElevation: 26, travelWindage: 26, turretCaps: false, reticleId: 'vpa2'
+    });
     expect(findCatalogOptic('gibtsnicht')).toBeNull();
   });
 
@@ -95,7 +97,14 @@ describe('Optik- und Absehen-Katalog', () => {
     expect(new Set(RETICLES.map(r => r.id)).size).toBe(RETICLES.length);
     expect(findReticle('4a-i').holdMarks).toBe(false);
     expect(findReticle('vco1-mil').bdc.map(p => p.mrad)).toEqual([0.7, 1.63, 2.76, 4.25, 5.56]);
-    expect(reticleLabel('scom25')).toBe('SCOM-25 (Vector Optics)');
+    expect(reticleLabel('vpa2')).toBe('VPA-2 MIL (Vector Optics)');
+    // VPA-2: Wind-Punktreihen bei 1, 3, 5, 7, 9 mrad, je Reihe ein Punkt mehr; Skala unten bis 10
+    const vpa = findReticle('vpa2');
+    expect(vpa.windRows.map(r => r.drop)).toEqual([1, 3, 5, 7, 9]);
+    expect(vpa.windRows.map(r => r.max)).toEqual([1, 2, 3, 4, 5]);
+    expect(vpa.scale.down).toBe(10);
+    // Jeder Katalog-Eintrag verweist auf ein vorhandenes Absehen
+    OPTIC_CATALOG.forEach(o => expect(findReticle(o.reticleId)).not.toBeNull());
     expect(reticleLabel('')).toBe('');
   });
 });

@@ -94,7 +94,7 @@ export function sanitizeOpticList(list) {
 const de = (n) => String(n).replace('.', ',');
 const unitShort = (unit) => (unit === 'moa' ? 'MOA' : 'mrad');
 
-// Untertitel für Listen: "SFP · 0,1 mrad/Klick · 3–15× · SCOM-25 · Zero-Stop"
+// Untertitel für Listen: "SFP · 0,1 mrad/Klick · 3–15× · VPA-2 MIL · Zero-Stop"
 export function describeOptic(o) {
   if (!o) return '';
   const mag = o.magMin !== null && o.magMax !== null ? `${de(o.magMin)}–${de(o.magMax)}×` : '';
@@ -113,10 +113,10 @@ export function describeOptic(o) {
 export const OPTIC_CATALOG = [
   {
     catalogId: 'vo-paragon-3-15x50',
-    name: 'Vector Optics Paragon 3-15x50 (Gen II)',
+    name: 'Vector Optics Paragon 3-15x50 SFP Gen II (SCOM-25)',
     focalPlane: 'sfp', calibrationMag: 10, magMin: 3, magMax: 15,
-    unit: 'mrad', clickValue: 0.1, travelElevation: null, travelWindage: null,
-    zeroStop: false, travelAboveZero: null, turretCaps: false, reticleId: 'scom25'
+    unit: 'mrad', clickValue: 0.1, travelElevation: 26, travelWindage: 26,
+    zeroStop: false, travelAboveZero: null, turretCaps: false, reticleId: 'vpa2'
   },
   {
     catalogId: 'vo-constantine-1-8x24',
