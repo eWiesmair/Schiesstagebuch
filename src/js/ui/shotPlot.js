@@ -8,7 +8,7 @@ import { getShotValueForMode } from '../core/stats.js';
 import { PAGES_URL } from '../core/appinfo.js';
 import { buildPhotoInstructions, extractShotLink, isShotLink, parseShotLink } from '../core/shotLink.js';
 import {
-  computeGroupStats, describeOffset, getPlotCaliberMm, getPlotFace, getViewRadius, MAX_PLOT_MM,
+  computeGroupStats, describeGroupAngles, describeOffset, getGroupAngles, getPlotCaliberMm, getPlotFace, getViewRadius, MAX_PLOT_MM,
   isSamePlotValue, normalizeCaliberMm, normalizeShotPlots, scoreShot
 } from '../core/shotPlot.js';
 import { defaultTargets, findTargetForLink } from '../core/targets.js';
@@ -149,6 +149,10 @@ function renderShotPlot() {
   if (groupNow && groupNow.count >= 2) parts.push(`Treffpunkt ${describeOffset(groupNow.meanX, groupNow.meanY)}`, `Streuung ${Math.round(groupNow.spread)} mm`);
   if (borderCount) parts.push(`⚠ ${borderCount} Grenzfall${borderCount > 1 ? 'fälle' : ''} (gelb) – antippen und Wert wählen`);
   byId('plotStats').textContent = parts.join(' · ');
+  // Visierkorrektur und Streuung als Winkel (Distanz der Aktivität, aktuelle Runde)
+  const angles = describeGroupAngles(getGroupAngles(store.state, groupNow));
+  byId('plotAngles').textContent = angles.join('\n');
+  byId('plotAngles').classList.toggle('hidden', !angles.length);
 }
 
 function renderSelected() {

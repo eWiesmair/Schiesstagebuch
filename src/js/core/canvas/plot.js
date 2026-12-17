@@ -3,7 +3,7 @@
 import { getRowLabel } from '../scoring.js';
 import { getTargetPlan } from '../model.js';
 import {
-  computeGroupStats, describeOffset, getPlotCaliberMm, getPlotFace, getViewRadius, normalizeShotPlots, ringRadius
+  computeGroupStats, describeOffset, getGroupAngles, getPlotCaliberMm, getPlotFace, getViewRadius, normalizeShotPlots, ringRadius
 } from '../shotPlot.js';
 import { computeStatistics } from '../stats.js';
 import { drawHeader, drawSummaryBox } from './header.js';
@@ -148,13 +148,23 @@ export function describeShotPlotImage(state) {
   const colorOf = (r) => (multi ? ROUND_COLORS[usedRounds.indexOf(r) % ROUND_COLORS.length] : ROUND_COLORS[0]);
   const totalHits = state.rounds.reduce((a, row) => a + row.filter(Boolean).length, 0);
   const target = state.target;
+  const angles = getGroupAngles(state, group);
+  const corr = angles && angles.correction;
+  const axis = (a) => `${a.arrow ? `${a.arrow} ` : ''}${a.mrad}`;
   return {
     plots, group, legend,
     shots: plots.map(p => ({ x: p.x, y: p.y, color: colorOf(p.r) })),
     kpis: group ? [
       { label: 'TREFFPUNKT', value: group.count >= 2 ? describeOffset(group.meanX, group.meanY) : '–' },
-      { label: 'STREUUNG (GRÖSSTER ABSTAND)', value: group.count >= 2 ? `${Math.round(group.spread)} mm` : '–' },
-      { label: 'Ø ABSTAND ZUM TREFFPUNKT', value: group.count >= 2 ? `${Math.round(group.meanRadius)} mm` : '–' }
+      {
+        label: 'STREUUNG (GRÖSSTER ABSTAND)',
+        value: group.count >= 2 ? [`${Math.round(group.spread)} mm`, angles ? `${angles.spread.mrad} mrad · ${angles.spread.moa} MOA` : ''].filter(Boolean).join(' · ') : '–'
+      },
+      { label: 'Ø ABSTAND ZUM TREFFPUNKT', value: group.count >= 2 ? `${Math.round(group.meanRadius)} mm` : '–' },
+      ...(corr ? [{
+        label: `VISIER BEI ${angles.distance.toUpperCase()} (${axis({ ...corr.up, mrad: corr.up.moa })} · ${axis({ ...corr.right, mrad: corr.right.moa })} MOA)`,
+        value: `${axis(corr.up)} · ${axis(corr.right)} mrad`
+      }] : [])
     ] : [],
     info: [
       `${plots.length} von ${totalHits} Treffern mit Lage`,
@@ -185,6 +195,7 @@ export function renderShotPlotTo(c, state) {
   // Kennzahlen rechts
   const left = TARGET.x + TARGET.size + 80;
   let y = BOX.y + 120;
+  const step = d.kpis.length > 3 ? 120 : 150; // mit Visier-Kachel enger, damit Legende und Hinweis Platz haben
   c.textAlign = 'left';
   c.textBaseline = 'alphabetic';
   d.kpis.forEach(k => {
@@ -194,7 +205,7 @@ export function renderShotPlotTo(c, state) {
     c.font = `700 62px ${COND}`;
     c.fillStyle = '#E2B862';
     c.fillText(k.value.toUpperCase(), left, y + 64);
-    y += 150;
+    y += step;
   });
   c.font = '400 28px Inter, "Segoe UI", sans-serif';
   c.fillStyle = '#E3E7EC';
@@ -203,7 +214,7 @@ export function renderShotPlotTo(c, state) {
 
   // Legende: Farbe je Runde mit Ringsumme
   if (d.legend.length) {
-    const cols = 4;
+    const cols = d.kpis.length > 3 ? 5 : 4; // mit Visier-Kachel weniger Höhe frei: 10 Runden in zwei Zeilen
     const colW = (BOX.x + BOX.w - 50 - left) / cols;
     const top = y + 50;
     c.font = `600 30px ${COND}`;

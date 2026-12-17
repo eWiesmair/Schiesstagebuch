@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { cloneSessionToEditor, createNewEditorState } from '../src/js/core/model.js';
 import {
-  computeGroupStats, DEFAULT_CALIBER_MM, describeOffset, getPlotCaliberMm, getPlotFace, getViewRadius,
-  isSamePlotValue, normalizeCaliberMm,
-  normalizeShotPlots, parseCaliberMm, ringRadius, scoreShot
+  computeGroupStats, DEFAULT_CALIBER_MM, describeGroupAngles, describeOffset, getGroupAngles, getPlotCaliberMm, getPlotFace,
+  getViewRadius, isSamePlotValue, isSightCorrectionWeapon, MOA_PER_MRAD, normalizeCaliberMm,
+  normalizeShotPlots, parseCaliberMm, parseDistance, ringRadius, scoreShot
 } from '../src/js/core/shotPlot.js';
 import { getTargetGeometry, sanitizeTarget, TARGET_TEMPLATES } from '../src/js/core/targets.js';
 import { buildPhotoInstructions, buildShotLink, extractShotLink, isShotLink, parseShotLink } from '../src/js/core/shotLink.js';
@@ -272,6 +272,80 @@ describe('Treffer-Link aus eingefügtem Text', () => {
   });
 });
 
+describe('Winkel: Visierkorrektur und Streuung', () => {
+  const group = (meanX, meanY, { count = 5, spread = 26 } = {}) => ({ count, meanX, meanY, spread, meanRadius: 10 });
+  const st = (extra = {}) => ({ distance: '50m', weaponId: '', weaponName: '', weaponIcon: 'pistol', ...extra });
+
+  it('Distanz aus dem Freitext lesen', () => {
+    expect(parseDistance('50m')).toEqual({ meters: 50, label: '50 m' });
+    expect(parseDistance(' 50 m ')).toEqual({ meters: 50, label: '50 m' });
+    expect(parseDistance('25 Meter')).toEqual({ meters: 25, label: '25 m' });
+    expect(parseDistance('100')).toEqual({ meters: 100, label: '100 m' });
+    expect(parseDistance('12,5m')).toEqual({ meters: 12.5, label: '12,5 m' });
+    expect(parseDistance('100 yd').meters).toBeCloseTo(91.44, 6);
+    expect(parseDistance('100 Yards').label).toBe('100 yd');
+    expect(parseDistance('')).toBeNull();
+    expect(parseDistance(undefined)).toBeNull();
+    expect(parseDistance('25m Halle')).toBeNull();
+    expect(parseDistance('25/50m')).toBeNull();
+    expect(parseDistance('0m')).toBeNull();
+    expect(parseDistance('5000 m')).toBeNull();
+  });
+
+  it('1 MOA = 1/60°: 1 mrad ≈ 3,4377 MOA', () => {
+    expect(MOA_PER_MRAD).toBeCloseTo(3.4377, 4);
+  });
+
+  it('Korrektur zeigt, wohin der Treffpunkt verlegt wird – alle vier Richtungen', () => {
+    // Treffpunkt links unten → hoch und rechts
+    const a = getGroupAngles(st(), group(-18, -25));
+    expect(a.correction.up).toEqual({ arrow: '↑', mrad: '0,50', moa: '1,7' });
+    expect(a.correction.right).toEqual({ arrow: '→', mrad: '0,36', moa: '1,2' });
+    // Treffpunkt rechts oben → tief und links
+    const b = getGroupAngles(st(), group(18, 25));
+    expect(b.correction.up.arrow).toBe('↓');
+    expect(b.correction.right.arrow).toBe('←');
+    // links oben / rechts unten
+    expect(getGroupAngles(st(), group(-18, 25)).correction.up.arrow).toBe('↓');
+    expect(getGroupAngles(st(), group(-18, 25)).correction.right.arrow).toBe('→');
+    expect(getGroupAngles(st(), group(18, -25)).correction.up.arrow).toBe('↑');
+    expect(getGroupAngles(st(), group(18, -25)).correction.right.arrow).toBe('←');
+  });
+
+  it('ohne Abweichung kein Pfeil, Streuung in mrad und MOA', () => {
+    const a = getGroupAngles(st({ distance: '100m' }), group(0.2, 0, { spread: 30 }));
+    expect(a.correction.up).toEqual({ arrow: '', mrad: '0,00', moa: '0,0' });
+    expect(a.correction.right).toEqual({ arrow: '', mrad: '0,00', moa: '0,0' });
+    expect(a.spread).toEqual({ mrad: '0,30', moa: '1,0' });
+  });
+
+  it('Texte für Editor und Eintrag', () => {
+    expect(describeGroupAngles(getGroupAngles(st(), group(-18, -25)))).toEqual([
+      'Visier (50 m): ↑ 0,50 mrad (1,7 MOA) · → 0,36 mrad (1,2 MOA)',
+      'Streuung 0,52 mrad = 1,8 MOA'
+    ]);
+    expect(describeGroupAngles(null)).toEqual([]);
+  });
+
+  it('Visierzeile nur bei Langwaffen oder ohne Waffe, ab 3 Treffern', () => {
+    expect(isSightCorrectionWeapon(st())).toBe(true);
+    expect(isSightCorrectionWeapon(st({ weaponName: 'Ruger', weaponIcon: 'precision' }))).toBe(true);
+    expect(isSightCorrectionWeapon(st({ weaponName: 'AR15', weaponIcon: 'ar' }))).toBe(true);
+    expect(isSightCorrectionWeapon(st({ weaponName: 'CZ Shadow 2', weaponIcon: 'pistol' }))).toBe(false);
+    const pistol = getGroupAngles(st({ weaponName: 'CZ Shadow 2', distance: '25m' }), group(-18, -25));
+    expect(pistol.correction).toBeNull();
+    expect(describeGroupAngles(pistol)).toEqual(['Streuung 1,04 mrad = 3,6 MOA']);
+    expect(getGroupAngles(st(), group(-18, -25, { count: 2 })).correction).toBeNull();
+    expect(getGroupAngles(st(), group(-18, -25, { count: 1 }))).toBeNull();
+  });
+
+  it('ohne lesbare Distanz keine Winkel', () => {
+    expect(getGroupAngles(st({ distance: '' }), group(-18, -25))).toBeNull();
+    expect(getGroupAngles(st({ distance: 'Halle' }), group(-18, -25))).toBeNull();
+    expect(getGroupAngles(st(), null)).toBeNull();
+  });
+});
+
 describe('Trefferbild als PNG', () => {
   const withPlots = () => cloneSessionToEditor({
     ...ringState({ roundsCount: 2, shotsPerRound: 2, withFormat: true }),
@@ -292,6 +366,15 @@ describe('Trefferbild als PNG', () => {
     expect(d.legend.map(l => [l.label, l.sum])).toEqual([['R01', 19], ['R02', 8]]);
     expect(d.kpis[0].value).toBe('10 mm links, 20 mm tief');
     expect(d.info[0]).toBe('3 von 3 Treffern mit Lage');
+    expect(d.kpis).toHaveLength(3); // ohne Distanz keine Winkel
+  });
+  it('mit Distanz: Streuung als Winkel, Visier-Kachel nur bei Langwaffe und ab 3 Treffern', () => {
+    const pistol = describeShotPlotImage({ ...withPlots(), distance: '25m' });
+    expect(pistol.kpis).toHaveLength(3);
+    expect(pistol.kpis[1].value).toBe('72 mm · 2,88 mrad · 9,9 MOA');
+    const rifle = describeShotPlotImage({ ...withPlots(), distance: '50m', weaponName: 'Ruger', weaponIcon: 'precision' });
+    expect(rifle.kpis).toHaveLength(4);
+    expect(rifle.kpis[3]).toEqual({ label: 'VISIER BEI 50 M (↑ 1,4 · → 0,7 MOA)', value: '↑ 0,40 · → 0,20 mrad' });
   });
   it('Dateiname', () => {
     expect(buildPlotFilename(withPlots())).toBe('2026-12-10_Trefferbild_CZ-Shadow-2.png');

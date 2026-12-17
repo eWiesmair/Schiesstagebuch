@@ -64,6 +64,34 @@ test('Treffer-Link öffnet das Trefferbild, Grenzfall wählen, zweite Serie, Ein
   await expectPngDownload(page, () => page.click('#btnPlotPngDownload'), /_Trefferbild_.*\.png$/);
 });
 
+test('Visierkorrektur und Streuung als Winkel: mit Distanz im Trefferbild und im Eintrag', async ({ page }) => {
+  await page.click('#homeTileEditor');
+  await visible(page, 'viewEditor');
+  await page.fill('#inputDistance', '50m');
+  await page.locator('#inputDistance').dispatchEvent('change');
+  // Gruppe 18 mm links, 25 mm tief (ohne Waffe → Visierzeile wie bei Langwaffen)
+  await page.evaluate(() => { location.hash = '#treffer?v=1&scheibe=praezision&kal=5.6&t=-15,-20;-25,-30;-10,-12;-22,-35;-18,-28'; });
+  await visible(page, 'shotPlotModal');
+  await expect(page.locator('#plotAngles')).toHaveText(
+    'Visier (50 m): ↑ 0,50 mrad (1,7 MOA) · → 0,36 mrad (1,2 MOA)\nStreuung 0,52 mrad = 1,8 MOA'
+  );
+  await page.click('#btnPlotApply');
+  await saveSession(page);
+  await goHome(page);
+  await page.locator('#homeRecentList > button').first().click();
+  await visible(page, 'viewEntry');
+  await expect(page.locator('#entryPlotAngles')).toHaveText(
+    'Visier (50 m): ↑ 0,50 mrad (1,7 MOA) · → 0,36 mrad (1,2 MOA) · Streuung 0,52 mrad = 1,8 MOA'
+  );
+});
+
+test('Ohne Distanz keine Winkel im Trefferbild', async ({ page }) => {
+  await page.evaluate((h) => { location.hash = h; }, LINK_SERIES_1);
+  await visible(page, 'shotPlotModal');
+  await expect(page.locator('#plotStats')).toContainText('Treffpunkt');
+  await expect(page.locator('#plotAngles')).toBeHidden();
+});
+
 test('Treffer-Link beim Start der App', async ({ page }) => {
   await page.goto('about:blank');
   await page.goto(APP_URL + LINK_SERIES_1);
