@@ -14,6 +14,7 @@ import { byId } from './dom.js';
 import { markDirty } from './draft.js';
 import { renderDatalists } from './editor.js';
 import { createMasterRow, expandMasterSection, groupHeading, setMasterSummary, usageHint } from './master/common.js';
+import { comboUsageHint, renderComboList } from './master/combos.js';
 import { applyMasterDataChange } from './sessions.js';
 
 /* ---------- Munitions-Datensätze: Auswahl, Kaliber-Filter, Formular ---------- */
@@ -326,7 +327,7 @@ export function confirmRemoveAmmo(id) {
   if (!rec) return;
   openConfirm(
     'Munition entfernen?',
-    `„${rec.name}“ aus den Munitions-Datensätzen entfernen?${usageHint(countSessionsUsing(store.sessions, 'ammoId', id))} Bereits gespeicherte Trainings behalten ihre Munitionsangabe.`,
+    `„${rec.name}“ aus den Munitions-Datensätzen entfernen?${usageHint(countSessionsUsing(store.sessions, 'ammoId', id))}${comboUsageHint('ammoId', id)} Bereits gespeicherte Trainings behalten ihre Munitionsangabe.`,
     async () => {
       store.customAmmo = store.customAmmo.filter(a => a.id !== id);
       if (store.ammoEditId === id) closeAmmoForm();
@@ -342,6 +343,7 @@ export function confirmRemoveAmmo(id) {
 export function renderAmmoList() {
   const wrap = byId('ammoList');
   wrap.innerHTML = '';
+  renderComboList(); // Namen in den Kombinationen
   setMasterSummary('masterAmmo', String(store.customAmmo.length));
   const sorted = getSortedAmmo();
   if (!sorted.length) {

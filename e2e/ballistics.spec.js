@@ -143,3 +143,81 @@ test('Laufdaten je Kaliber und Ballistik der Munition – bleiben bei ausgeschal
   await openSection(page, 'masterAmmo');
   await expect(page.locator('#ammoList')).toContainText('G1 BC 0,12');
 });
+
+test('Kombination: Auswahl nach Kaliber, Kontrolltabelle, Löschhinweis – bleibt nach Neuladen', async ({ page }) => {
+  await enableBallistics(page);
+  await openMaster(page);
+  await expect(page.locator('#masterCombos')).toBeVisible();
+  // Stammdaten: Waffe mit Laufdaten, Optik aus dem Katalog, Munition mit V0 und BC
+  await page.click('#btnNewWeapon');
+  await page.fill('#weaponFormName', 'Testbüchse KK');
+  await page.fill('#weaponFormCaliber', '.22 lr');
+  await page.click('#btnWeaponAddCaliber');
+  await page.fill('input[aria-label="Lauflänge .22 lr"]', '457');
+  await page.fill('input[aria-label="Drall .22 lr"]', '1:16');
+  await page.click('#btnWeaponFormSave');
+  await openSection(page, 'masterOptics');
+  await page.click('#btnNewOptic');
+  await page.selectOption('#opticFormCatalog', 'vo-paragon-3-15x50');
+  await page.click('#btnOpticFormSave');
+  await openSection(page, 'masterAmmo');
+  await page.click('#btnNewAmmo');
+  await page.fill('#ammoFormManufacturer', 'Testmarke');
+  await page.fill('#ammoFormCaliber', '.22 lr');
+  if (await page.locator('#ammoFormVelocity').isHidden()) await page.click('#ammoFormDetails summary');
+  await page.fill('#ammoFormWeight', '40');
+  await page.fill('#ammoFormVelocity', '327');
+  await page.selectOption('#ammoFormVelocityUnit', 'm/s');
+  await page.selectOption('#ammoFormDrag', 'kk');
+  await page.fill('#ammoFormBc', '0,12');
+  await page.fill('#ammoFormTestBarrel', '610');
+  await page.click('#btnAmmoFormSave');
+  await expect(page.locator('#ammoList')).toContainText('Testmarke');
+
+  // Kombination: Kontrolle zeigt fehlende Angaben, dann die Tabelle
+  await openSection(page, 'masterCombos');
+  await page.click('#btnNewCombo');
+  await expect(page.locator('#comboFormCaliber')).toHaveValue('.22 lr');
+  await expect(page.locator('#comboFormAmmo option')).toHaveCount(1);
+  await expect(page.locator('#comboCheckBody')).toContainText('fehlt: Visierhöhe, Fleck-Entfernung');
+  await page.fill('#comboFormSightHeight', '55');
+  await page.fill('#comboFormZero', '50');
+  const check = page.locator('#comboCheckBody');
+  await expect(check.locator('tbody tr')).toHaveCount(3);
+  await expect(check.locator('tbody tr').nth(1)).toContainText('50 m');
+  await expect(check.locator('tbody tr').nth(2)).toContainText('↑');
+  await expect(check).toContainText('V0 möglichst messen');
+  await expect(check).toContainText('KK-Modell rechnet wie G1');
+  // gemessene V0: Hinweis zum kurzen Lauf entfällt; ungültige Eingabe wird gemeldet
+  await page.fill('#comboFormV0', 'schnell');
+  await page.click('#btnComboFormSave');
+  await expect(page.locator('#comboFormError')).toContainText('V0');
+  await page.fill('#comboFormV0', '1050 fps');
+  await expect(check).not.toContainText('V0 möglichst messen');
+  await page.click('#btnComboFormSave');
+  const list = page.locator('#comboList');
+  await expect(list).toContainText('Testbüchse KK');
+  await expect(list).toContainText('Gen II (SCOM-25) · Testmarke');
+  await expect(list).toContainText('.22 lr · Fleck 50 m · Visierhöhe 55 mm · V0 320 m/s (gemessen)');
+  await expect(page.locator('#masterCombos .master-summary')).toHaveText('1');
+
+  // Löschen der Optik nennt die Kombination
+  await openSection(page, 'masterOptics');
+  await page.locator('#opticList button[aria-label$="löschen"]').first().click();
+  await expect(page.locator('#confirmModal')).toContainText('In 1 Kombination verwendet');
+  await page.click('#btnConfirmCancel');
+
+  await expect.poll(async () => ((await readMeta(page, 'customCombos')) || []).length).toBe(1);
+  await page.reload();
+  await openMaster(page);
+  await openSection(page, 'masterCombos');
+  await expect(page.locator('#comboList')).toContainText('V0 320 m/s (gemessen)');
+  await page.click('#comboList button[aria-label$="bearbeiten"]');
+  await expect(page.locator('#comboFormV0')).toHaveValue('320');
+  await expect(page.locator('#comboCheckBody tbody tr')).toHaveCount(3);
+
+  // Funktion aus → Karte ausgeblendet
+  await enableBallistics(page, false);
+  await openMaster(page);
+  await expect(page.locator('#masterCombos')).toBeHidden();
+});

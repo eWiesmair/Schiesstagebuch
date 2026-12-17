@@ -127,6 +127,7 @@ Gelöschte Datensätze bleiben als Grabstein (`deletedAt`, `enc: ''`) dauerhaft 
 | `weapon` | Meta `customWeapons` (mit Funktion „Ballistik“ zusätzlich `barrels`: Laufdaten je Kaliber) | Waffen |
 | `ammo` | Meta `customAmmo` (mit Funktion „Ballistik“ zusätzlich `ballistics`: BC, Modell, Geschoss, Testlauf, Temperatur-Einfluss) | Munition |
 | `optic` | Meta `customOptics` (Optiken der Funktion „Ballistik“; ältere App-Versionen melden die Art als unbekannt) | Optiken |
+| `combo` | Meta `customCombos` (Kombinationen der Funktion „Ballistik“: Waffe + Kaliber + Optik + Munition über deren IDs, Visierhöhe, Fleck, Fleck-Wetter, gemessene V0; ältere App-Versionen melden die Art als unbekannt) | Kombinationen |
 | `range` | Meta `customRanges` | Schießstände |
 | `target` | Meta `targets` | Scheiben |
 | `profile` | Meta `scoringProfiles` | Wertungsmodi |

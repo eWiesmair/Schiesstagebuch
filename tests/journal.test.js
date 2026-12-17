@@ -53,9 +53,9 @@ describe('collectSyncRecords', () => {
   });
 
   it('kennt die Meta-Schlüssel der synchronisierten Daten', () => {
-    expect(SYNC_META_KEYS).toEqual(['customWeapons', 'customAmmo', 'customOptics', 'customRanges', 'scoringProfiles', 'targets', 'clubs', 'authorityLog', 'shooterProfile',
+    expect(SYNC_META_KEYS).toEqual(['customWeapons', 'customAmmo', 'customOptics', 'customCombos', 'customRanges', 'scoringProfiles', 'targets', 'clubs', 'authorityLog', 'shooterProfile',
       'mantisDeletedIds', 'mantisEnabled', 'laserEnabled', 'ballisticsEnabled', 'recordOptions']);
-    expect(SYNC_META_KEYS.map(metaKeyKind)).toEqual(['weapon', 'ammo', 'optic', 'range', 'profile', 'target', 'club', 'authority', 'shooter', 'mantis',
+    expect(SYNC_META_KEYS.map(metaKeyKind)).toEqual(['weapon', 'ammo', 'optic', 'combo', 'range', 'profile', 'target', 'club', 'authority', 'shooter', 'mantis',
       'setting', 'setting', 'setting', 'setting']);
     // Gerätebezogenes bleibt lokal
     ['autoSync', 'cloudSync', 'cloudConfig', 'lastBackupAt'].forEach(key => expect(SYNC_META_KEYS).not.toContain(key));

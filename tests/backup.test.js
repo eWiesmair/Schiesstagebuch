@@ -6,6 +6,7 @@ import {
 import { sanitizeAmmoList } from '../src/js/core/ammo.js';
 import { sanitizeWeaponList } from '../src/js/core/masterdata.js';
 import { sanitizeOpticList } from '../src/js/core/optics.js';
+import { sanitizeComboList } from '../src/js/core/combos.js';
 import { SESSION_SCHEMA_VERSION } from '../src/js/core/constants.js';
 import { createNewEditorState } from '../src/js/core/model.js';
 import {
@@ -121,6 +122,22 @@ describe('JSON-Backup', () => {
     delete old.customOptics;
     expect(mergeMasterList([], old.customOptics, sanitizeOpticList)).toEqual([]);
     expect(sanitizeWeaponList(old.customWeapons)[0]).not.toHaveProperty('barrels');
+  });
+
+  it('Ballistik: Kombinationen überstehen Export und Import, Zusammenführen nach ID (ältere Backups ohne Kombinationen)', () => {
+    const customCombos = sanitizeComboList([{
+      id: 'cmb_1', weaponId: 'w_1', caliber: '.22 lr', opticId: 'opt_1', ammoId: 'ammo_1', sightHeightMm: 55, zeroDistanceM: 50,
+      zeroTempC: 12, zeroPressureHpa: 980, measuredV0: 320, name: 'Test-KK', remark: 'Testmontage'
+    }]);
+    const backup = JSON.parse(JSON.stringify(buildBackupObject({ customWeapons: [], customAmmo: [], customCombos, sessions: [] })));
+    expect(mergeMasterList([], backup.customCombos, sanitizeComboList)).toEqual(customCombos);
+    // gleiche ID schon vorhanden → lokaler Stand bleibt, neue IDs kommen dazu
+    const local = sanitizeComboList([{ ...customCombos[0], name: 'Lokal' }]);
+    const other = { ...customCombos[0], id: 'cmb_2' };
+    expect(mergeMasterList(local, [...backup.customCombos, other], sanitizeComboList).map(c => [c.id, c.name])).toEqual([['cmb_1', 'Lokal'], ['cmb_2', 'Test-KK']]);
+    const old = buildBackupObject({ customWeapons: [], customAmmo: [], sessions: [] });
+    delete old.customCombos;
+    expect(mergeMasterList([], old.customCombos, sanitizeComboList)).toEqual([]);
   });
 
   it('enthält die MantisX-IDs gelöschter Einträge (bereinigt, sortiert)', () => {

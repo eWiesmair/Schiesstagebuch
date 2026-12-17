@@ -1,4 +1,4 @@
-// Stammdaten-Ansicht: Waffen, Munition, Optiken (Ballistik), Schießstände, Scheiben, Laser-Scheiben, Wertungsmodi, Schütze und Vereine.
+// Stammdaten-Ansicht: Waffen, Munition, Optiken und Kombinationen (Ballistik), Schießstände, Scheiben, Laser-Scheiben, Wertungsmodi, Schütze und Vereine.
 // Die einzelnen Bereiche liegen in master/ (Munition in ammo.js).
 import { bindAmmoFormEvents, renderAmmoFormDatalists, renderAmmoList } from './ammo.js';
 import { byId } from './dom.js';
@@ -10,6 +10,7 @@ import { bindProfileEvents, renderProfileList } from './master/profiles.js';
 import { bindRangeEvents, renderRangeList } from './master/ranges.js';
 import { bindTargetEvents, renderTargetList } from './master/targets.js';
 import { bindWeaponEvents, renderWeaponList } from './master/weapons.js';
+import { bindComboEvents } from './master/combos.js';
 import { bindOpticEvents, renderBallisticsUI } from './master/optics.js';
 
 export function renderMasterView() {
@@ -43,5 +44,6 @@ export function bindMasterEvents() {
   bindPeopleEvents();
   bindAmmoFormEvents();
   bindOpticEvents();
+  bindComboEvents();
   document.querySelectorAll('.goto-master-btn').forEach(btn => btn.addEventListener('click', () => gotoMaster(btn.dataset.gotoMaster)));
 }

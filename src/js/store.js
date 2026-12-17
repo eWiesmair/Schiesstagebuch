@@ -7,6 +7,7 @@ export const store = {
   sessions: [],             // Alle aus IndexedDB geladenen Einträge
   customWeapons: [],        // In IndexedDB Meta gespeichert
   customOptics: [],         // Optiken (Ballistik), in IndexedDB Meta gespeichert
+  customCombos: [],         // Kombinationen (Ballistik: Waffe + Optik + Munition), in IndexedDB Meta gespeichert
   customAmmo: [],           // Munitions-Datensätze, in IndexedDB Meta gespeichert
   scoringProfiles: [],      // Wertungsmodi (Stammdaten)
   targets: [],              // Scheiben: Maße und Punktewertung (Stammdaten)
@@ -18,6 +19,7 @@ export const store = {
   trash: [],                // Papierkorb: gelöschte Einträge [{ id, deletedAt, session }] (30 Tage)
   weaponEditId: null,       // Stammdaten: bearbeitete Waffe (null = neu)
   opticEditId: null,        // Stammdaten: bearbeitete Optik (null = neu)
+  comboEditId: null,        // Stammdaten: bearbeitete Kombination (null = neu)
   profileEditId: null,      // Stammdaten: bearbeiteter Wertungsmodus (null = neu)
   targetEditId: null,       // Stammdaten: bearbeitete Scheibe (null = neu)
   rangeEditId: null,        // Stammdaten: bearbeiteter Schießstand (null = neu)

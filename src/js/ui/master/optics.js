@@ -10,6 +10,7 @@ import { setSectionSummary } from '../collapsible.js';
 import { openConfirm, showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { createMasterRow, emptyHint, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
+import { closeComboForm, comboUsageHint, renderComboList } from './combos.js';
 import { renderWeaponBallistics } from './weapons.js';
 
 const de = (n) => (n === null || n === undefined ? '' : String(n).replace('.', ','));
@@ -21,8 +22,9 @@ export function renderBallisticsUI() {
   setSectionSummary('featureBallistics', on ? 'Aktiviert' : 'Aus', on ? 'ok' : '');
   byId('toggleBallistics').checked = on;
   byId('masterOptics').classList.toggle('hidden', !on);
+  byId('masterCombos').classList.toggle('hidden', !on);
   byId('ammoFormBallistics').classList.toggle('hidden', !on);
-  if (!on) closeOpticForm();
+  if (!on) { closeOpticForm(); closeComboForm(); }
   renderOpticList();
   renderWeaponBallistics();
   renderAmmoList();
@@ -32,6 +34,7 @@ export function renderBallisticsUI() {
 export function renderOpticList() {
   const wrap = byId('opticList');
   wrap.innerHTML = '';
+  renderComboList(); // Namen in den Kombinationen
   setMasterSummary('masterOptics', String(store.customOptics.length));
   if (!store.customOptics.length) {
     wrap.appendChild(emptyHint('Noch keine Optiken. Über „+ Neue Optik“ aus dem Katalog wählen oder selbst eingeben.'));
@@ -182,7 +185,7 @@ export async function saveOpticForm() {
 function confirmRemoveOptic(id) {
   const o = store.customOptics.find(x => x.id === id);
   if (!o) return;
-  openConfirm('Optik löschen?', `„${o.name}“ aus den Stammdaten löschen?`, async () => {
+  openConfirm('Optik löschen?', `„${o.name}“ aus den Stammdaten löschen?${comboUsageHint('opticId', id)}`, async () => {
     store.customOptics = store.customOptics.filter(x => x.id !== id);
     if (store.opticEditId === id) closeOpticForm();
     renderOpticList();
