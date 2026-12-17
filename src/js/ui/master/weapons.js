@@ -11,6 +11,7 @@ import { byId } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
 import { applyMasterDataChange } from '../sessions.js';
+import { comboUsageHint, renderComboList } from './combos.js';
 import {
   CHOICE_BASE, CHOICE_OFF, CHOICE_ON, createMasterRow, emptyHint, expandMasterSection, groupHeading, persist, setError, setMasterSummary, usageHint
 } from './common.js';
@@ -148,6 +149,7 @@ function addWeaponFormCaliber() {
 export function renderWeaponList() {
   const wrap = byId('weaponList');
   wrap.innerHTML = '';
+  renderComboList(); // Namen in den Kombinationen
   setMasterSummary('masterWeapons', String(store.customWeapons.length));
   if (!store.customWeapons.length) {
     wrap.appendChild(emptyHint('Noch keine Waffen. Über „+ Neue Waffe“ anlegen – in der Aktivität wählst du sie dann nur noch aus.'));
@@ -235,7 +237,7 @@ export async function saveWeaponForm() {
 function confirmRemoveWeapon(id) {
   const w = store.customWeapons.find(x => x.id === id);
   if (!w) return;
-  openConfirm('Waffe löschen?', `„${w.name}“ aus den Stammdaten löschen?${usageHint(countSessionsUsing(store.sessions, 'weaponId', id))} Gespeicherte Aktivitäten behalten ihre Angaben.`, async () => {
+  openConfirm('Waffe löschen?', `„${w.name}“ aus den Stammdaten löschen?${usageHint(countSessionsUsing(store.sessions, 'weaponId', id))}${comboUsageHint('weaponId', id)} Gespeicherte Aktivitäten behalten ihre Angaben.`, async () => {
     store.customWeapons = store.customWeapons.filter(x => x.id !== id);
     if (store.weaponEditId === id) closeWeaponForm();
     renderWeaponList();

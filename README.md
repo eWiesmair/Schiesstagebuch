@@ -174,8 +174,10 @@ verlässt sie die App.
   Kalibrier-Vergrößerung, Vergrößerung, Einheit mrad/MOA, Klickwert, Verstellweg Höhe/Seite, Türme mit Kappen, Zero-Stop mit
   Weg über Null, Absehen aus dem Absehen-Katalog oder eigener Name; Winkel auch als „1 cm/100 m“, „1/10 MIL“ oder „170 cm“),
   **Laufdaten je Kaliber** an der Waffe (Lauflänge in mm oder Zoll, Drall 1:x″ rechts/links) und ein Block **Ballistik**
-  bei der Munition (Luftwiderstand G1/G7/KK-Modell, BC, Geschosslänge, Ø, Testlauf, Temperatur-Einfluss der V0);
-  Rechner und Schusstafel folgen, **Schießstände** (Adresse mit Länderauswahl – Standard Österreich –, Homepage,
+  bei der Munition (Luftwiderstand G1/G7/KK-Modell, BC, Geschosslänge, Ø, Testlauf, Temperatur-Einfluss der V0) sowie
+  **Kombinationen** (Waffe + Kaliber + Optik + Munition mit Visierhöhe, Fleck, optional Fleck-Wetter und gemessener V0;
+  Kontrolltabelle aus dem Rechenkern: Höhe in mrad/MOA, Klicks, Geschwindigkeit; Hinweise zu Drallstabilität,
+  Schallgrenze und kurzem Lauf); Rechner und Schusstafel folgen, **Schießstände** (Adresse mit Länderauswahl – Standard Österreich –, Homepage,
   Telefon, E-Mail, Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC, Öffnungszeiten je Wochentag mit
   Von/Bis – in der Liste jeder Tag eine Zeile –, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps), **Scheiben** (Maße – höchster Ring, Ø, Ringbreite, Ø Innenzone, Spiegel, übliches Kaliber – und
   Punktewertung: Innenzone „als X“ oder „eigene Zahl“, z. B. „Präzision 1–10 + X“ / „Präzision 1–11“; ohne Maße nur Höchstwert; gezeichnetes Bild;
@@ -332,6 +334,10 @@ src/
       masterdata.js   Stammdaten: Waffen & Wertungsmodi (bestimmen die Icons), Munition zur Waffe, Laufdaten je Kaliber
       optics.js       Stammdaten Optik (Ballistik): Datensatz, Winkel lesen (mrad/MOA/cm auf 100 m), Optik-Katalog
       reticles.js     Absehen-Katalog (Ballistik): Einheit, Bildebene, Kalibrierung, Haltemarken
+      combos.js       Stammdaten Kombination (Ballistik): Waffe + Kaliber + Optik + Munition, Visierhöhe, Fleck, V0
+      ballistics/     Rechenkern: dragTables (G1/G7-Normtabellen), atmosphere (Luftdichte, Schall), trajectory
+                      (Punktmasse, Runge-Kutta, Wind, Schusswinkel, Fleck), stability (Miller, Drall-Abdrift),
+                      shots (Kombination → Korrekturen in mrad/MOA/Klicks, V, Energie)
       ranges.js       Stammdaten: Schießstände, Adresse, Google-Maps-Route
       people.js       Stammdaten: Schütze und Vereine; authority.js Behördenkontakte & Kontrollen
       refs.js         Verknüpfung Eintrag ↔ Stammdaten über IDs (Zuordnung älterer Einträge, Namen nachführen)
@@ -371,7 +377,7 @@ src/
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Nachweis (proof),
                       Einstellungen (backup; Übersicht/Unterseiten in settingsNav), Papierkorb (trash), Cloud-Einrichtung (cloud), -Abgleich (cloudSync) und Geräte-Link (deviceLink)
       master.js       Stammdaten-Ansicht (Einstieg)
-      master/         common (Listenzeile, Speichern), weapons, optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, people, ranges; Munition in ui/ammo.js
+      master/         common (Listenzeile, Speichern), weapons, optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), combos (Kombinationen + Kontrolltabelle), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, people, ranges; Munition in ui/ammo.js
 scripts/build.mjs     baut dist/: bündelt die App in eine Datei (esbuild + Tailwind CLI + Base64-Schriften), sw.js,
                       version.json (Version, Commit, Datum, PR – auch in <meta name="app-build"> der App), public/
 scripts/icons.mjs     erzeugt die PNG-App-Icons (192, 512, maskable, Apple 180) aus public/icons/icon.svg

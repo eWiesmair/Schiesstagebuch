@@ -126,6 +126,17 @@ describe('planRemoteApply', () => {
     expect(plan.journal.entries['optic:opt_1'].h).toBe(hashRecord(optic));
   });
 
+  it('Ballistik: Kombination kommt vollständig an (Art combo, Meta customCombos)', () => {
+    const combo = {
+      id: 'cmb_1', name: '', weaponId: 'w1', caliber: '.22 lr', opticId: 'opt_1', ammoId: 'ammo_1', sightHeightMm: 55,
+      zeroDistanceM: 50, zeroTempC: null, zeroPressureHpa: null, measuredV0: 320, remark: ''
+    };
+    const plan = planRemoteApply(baseState(), [{ kind: 'combo', id: 'cmb_1', updatedAt: T1, deletedAt: null, record: combo }], NOW);
+    expect(plan.skipped).toEqual([]);
+    expect(plan.meta.customCombos).toEqual([combo]);
+    expect(plan.journal.entries['combo:cmb_1'].h).toBe(hashRecord(combo));
+  });
+
   it('eingespielte Stände gelten danach nicht als lokale Änderung (kein Zurückschicken)', () => {
     const state = baseState();
     const s2 = { id: 's2', updatedAt: T1, date: '2026-12-02' };

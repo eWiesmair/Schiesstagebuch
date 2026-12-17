@@ -14,6 +14,7 @@ import {
 import { CryptoError, decryptJson, encryptJson } from '../core/crypto.js';
 import { sanitizeAmmoList } from '../core/ammo.js';
 import { sanitizeOpticList } from '../core/optics.js';
+import { sanitizeComboList } from '../core/combos.js';
 import { sanitizeAuthorityLog } from '../core/authority.js';
 import {
   dbApplyRemoteChanges, dbClearSyncedMarks, dbDeleteMeta, dbGetJournal, dbGetMeta, dbGetTrash, dbMarkSynced, dbReadSyncState, dbSetMeta, onJournalChange
@@ -344,6 +345,7 @@ async function reloadFromDb() {
   store.customWeapons = sanitizeWeaponList(await dbGetMeta('customWeapons', []));
   store.customAmmo = sanitizeAmmoList(await dbGetMeta('customAmmo', []));
   store.customOptics = sanitizeOpticList(await dbGetMeta('customOptics', []));
+  store.customCombos = sanitizeComboList(await dbGetMeta('customCombos', []));
   store.customRanges = sanitizeRangeList(await dbGetMeta('customRanges', []));
   store.shooter = sanitizeShooter(await dbGetMeta('shooterProfile', null));
   store.clubs = sanitizeClubList(await dbGetMeta('clubs', []));

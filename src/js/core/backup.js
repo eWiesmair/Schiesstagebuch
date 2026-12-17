@@ -7,7 +7,7 @@ import { clampFutureTimestamps, toStoredSession } from './session.js';
 
 export const BACKUP_SCHEMA_VERSION = 1;
 
-export function buildBackupObject({ customWeapons, customAmmo, customOptics = [], scoringProfiles = [], targets = [], customRanges = [], shooter = null, clubs = [], authorityLog = [], mantisDeletedIds = [], sessions, buildInfo = null, ...rest }, now = new Date()) {
+export function buildBackupObject({ customWeapons, customAmmo, customOptics = [], customCombos = [], scoringProfiles = [], targets = [], customRanges = [], shooter = null, clubs = [], authorityLog = [], mantisDeletedIds = [], sessions, buildInfo = null, ...rest }, now = new Date()) {
   return {
     app: 'SchiessTagebuch',
     schemaVersion: BACKUP_SCHEMA_VERSION,
@@ -20,6 +20,8 @@ export function buildBackupObject({ customWeapons, customAmmo, customOptics = []
     customAmmo,
     // Optiken (Ballistik); fehlt bei älteren Backups
     customOptics,
+    // Kombinationen (Ballistik: Waffe + Optik + Munition); fehlt bei älteren Backups
+    customCombos,
     scoringProfiles,
     targets,
     customRanges,

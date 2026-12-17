@@ -177,6 +177,7 @@ const LOCAL_STORAGE_CLASSIFICATION = {
 const NOT_SHARED_META_KEYS = {
   customWeapons: 'persönlich (Waffenbestand)',
   customOptics: 'persönlich (Ausrüstung der eigenen Waffen, Ballistik)',
+  customCombos: 'persönlich (eigene Waffe + Optik + Munition, Ballistik)',
   shooterProfile: 'persönliche Schützendaten',
   authorityLog: 'persönliche Behördenkontakte',
   [MANTIS_DELETED_META_KEY]: 'gerätebezogene Import-Hilfe',
