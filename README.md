@@ -143,6 +143,11 @@ verlässt sie die App.
     Präzision/Duell „1–10 + X“ oder „1–11“, Luftpistole „1–11 + Mitte“ oder „1–12“): Treffer auf einer maßstabsgetreuen Scheibe
     antippen bzw. verschieben – die App rechnet den Ring aus Lage und **Kaliber** (Linienberührung zählt); Grenzfälle
     (< 1/10 Ringbreite, höchstens 2 mm an der Linie) gelb, Wert per Antippen wählen. Zeigt mittleren Treffpunkt und Streuung, auch in der Ansicht des Eintrags.
+    **Winkel:** Ist die Distanz lesbar („50m“, „50 m“, „25“, „100 yd“; sonst keine Winkel), zeigen Trefferbild, Eintrag und
+    Trefferbild-PNG die Streuung zusätzlich in mrad und MOA (mrad = mm ÷ m, 1 MOA = 1/60°) und – ab 3 Treffern, bei
+    Langwaffen (AR, Präzision) und Aktivitäten ohne Waffe – die **Visierkorrektur** in mrad und MOA, z. B. „Visier (50 m):
+    ↑ 0,50 mrad (1,7 MOA) · → 0,36 mrad (1,2 MOA)“ (Pfeile: wohin der Treffpunkt verlegt wird, wie die Turm-Beschriftung).
+    Klicks folgen mit den Optik-Stammdaten (Ballistik, Phase 1).
     Öffnen über den goldenen Knopf **Trefferbild** in der Wertungs-Zeile des Treffer-Tabs (neben „Treffer leeren“;
     die Zeile zeigt nur den Wertungsmodus, der Ablauf steht im Setup)
   - **Scheibenfoto mit KI auswerten (Claude oder Gemini)**: Foto je Serie in ein Claude-Projekt bzw. einen Gemini-Skill
@@ -344,7 +349,8 @@ src/
       crypto.js       Ende-zu-Ende-Verschlüsselung (Schlüsselbund, AES-GCM); firebaseConfig.js Konfiguration lesen;
                       deviceLink.js Geräte-Link `#stb1.…`; qrCode.js QR-Code als SVG (qrcode-generator, eingebettet)
       ammo.js         Munition (Bezeichnung, HV/SV, V0, Los) & Kaliber-Erkennung
-      shotPlot.js     Trefferbild: Ring aus Lage + Kaliber (Maße aus der Scheibe), Grenzfälle, Treffpunkt/Streuung
+      shotPlot.js     Trefferbild: Ring aus Lage + Kaliber (Maße aus der Scheibe), Grenzfälle, Treffpunkt/Streuung,
+                      Distanz lesen, Visierkorrektur und Streuung als Winkel (mrad/MOA)
       targets.js      Scheiben (Stammdaten): Maße, Wertung, Vorlagen, Zuordnung alter Daten, Kürzel für den Link
       shotLink.js     Treffer-Link (#treffer?…) lesen/bauen/aus Text holen, Auftrag für Claude-Projekt/Gemini-Skill
       format.js       Datums-/Zahlenformat, Escaping, Dateinamen

@@ -176,3 +176,70 @@ export function getViewRadius(face, points = [], { full = false } = {}) {
   const ringsOut = Math.ceil((need - face.rTop) / face.step);
   return Math.min(outer, face.rTop + ringsOut * face.step) + face.step * 0.4;
 }
+
+/* ----------------------------- Winkel (Visier) ----------------------------- */
+// Treffpunkt und Streuung als Winkel: mrad = mm ÷ m (Strich-Regel), 1 MOA = 1/60° (2,91 cm auf 100 m)
+export const MOA_PER_MRAD = 10.8 / Math.PI; // 3,4377…
+// Visierkorrektur erst ab so vielen Treffern (aus 2 Schuss ist die Korrektur zu unsicher)
+export const MIN_CORRECTION_SHOTS = 3;
+// Waffenarten mit verstellbarem Visier in mrad/MOA (Pistole: Kimme/Korn – keine Visierzeile)
+const SIGHT_CORRECTION_WEAPONS = ['ar', 'precision'];
+const MAX_DISTANCE_M = 3000;
+const METERS_PER_YARD = 0.9144;
+
+const deFixed = (n, digits) => n.toFixed(digits).replace('.', ',');
+
+/**
+ * Distanz aus dem Freitextfeld lesen: „50m“, „50 m“, „50 Meter“, „25“ (Meter), „100 yd“/„100 Yards“.
+ * Ergebnis { meters, label } (label z. B. „50 m“, „100 yd“) oder null (leer, unlesbar oder außerhalb 1–3000 m).
+ */
+export function parseDistance(text) {
+  const m = String(text || '').trim().match(/^(\d+(?:[.,]\d+)?)\s*(m|meter|metern|yd|yds|yard|yards)?\.?$/i);
+  if (!m) return null;
+  const value = Number(m[1].replace(',', '.'));
+  const yards = /^y/i.test(m[2] || '');
+  const meters = yards ? value * METERS_PER_YARD : value;
+  if (!(meters >= 1 && meters <= MAX_DISTANCE_M)) return null;
+  return { meters, label: `${m[1].replace('.', ',')} ${yards ? 'yd' : 'm'}` };
+}
+
+/** Zeigt die Aktivität eine Visierkorrektur? Langwaffen (AR, Präzision) und Aktivitäten ohne Waffe. */
+export function isSightCorrectionWeapon(state) {
+  if (!state || (!state.weaponId && !String(state.weaponName || '').trim())) return true;
+  return SIGHT_CORRECTION_WEAPONS.includes(state.weaponIcon);
+}
+
+// Eine Richtung der Korrektur: Pfeil nur, wenn auf 0,01 mrad gerundet nicht 0
+function axisCorrection(mrad, pos, neg) {
+  const abs = Math.abs(mrad);
+  const zero = Math.round(abs * 100) === 0;
+  return { arrow: zero ? '' : (mrad > 0 ? pos : neg), mrad: deFixed(zero ? 0 : abs, 2), moa: deFixed(zero ? 0 : abs * MOA_PER_MRAD, 1) };
+}
+
+/**
+ * Winkel einer Trefferlage bei der Distanz der Aktivität (Gruppe aus computeGroupStats).
+ * null ohne lesbare Distanz oder mit weniger als 2 Treffern. Sonst:
+ * { distance: „50 m“, spread: { mrad, moa }, correction: null | { up, right } } – correction (wohin der Treffpunkt
+ * verlegt wird: ↑/↓, →/←) nur ab MIN_CORRECTION_SHOTS Treffern und für Waffen laut isSightCorrectionWeapon.
+ */
+export function getGroupAngles(state, group) {
+  const dist = parseDistance(state && state.distance);
+  if (!dist || !group || group.count < 2) return null;
+  const toMrad = (mm) => mm / dist.meters;
+  const spread = toMrad(group.spread);
+  const correction = group.count >= MIN_CORRECTION_SHOTS && isSightCorrectionWeapon(state)
+    ? { up: axisCorrection(toMrad(-group.meanY), '↑', '↓'), right: axisCorrection(toMrad(-group.meanX), '→', '←') }
+    : null;
+  return { distance: dist.label, spread: { mrad: deFixed(spread, 2), moa: deFixed(spread * MOA_PER_MRAD, 1) }, correction };
+}
+
+const axisText = (a) => `${a.arrow ? `${a.arrow} ` : ''}${a.mrad} mrad (${a.moa} MOA)`;
+
+/** Textzeilen für Editor und Eintrag: [„Visier (50 m): ↑ 0,50 mrad (1,7 MOA) · → 0,36 mrad (1,2 MOA)“, „Streuung 0,52 mrad = 1,8 MOA“]. */
+export function describeGroupAngles(angles) {
+  if (!angles) return [];
+  const lines = [];
+  if (angles.correction) lines.push(`Visier (${angles.distance}): ${axisText(angles.correction.up)} · ${axisText(angles.correction.right)}`);
+  lines.push(`Streuung ${angles.spread.mrad} mrad = ${angles.spread.moa} MOA`);
+  return lines;
+}

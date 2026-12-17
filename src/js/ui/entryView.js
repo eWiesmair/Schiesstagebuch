@@ -7,7 +7,9 @@ import { formatShortDate } from '../core/format.js';
 import { cloneSessionToEditor, getTargetPlan } from '../core/model.js';
 import { getRingMax, getRowLabel, getTileStyle } from '../core/scoring.js';
 import { isShootingSession } from '../core/sessionType.js';
-import { computeGroupStats, describeOffset, getPlotCaliberMm, getPlotFace, getViewRadius, normalizeShotPlots } from '../core/shotPlot.js';
+import {
+  computeGroupStats, describeGroupAngles, describeOffset, getGroupAngles, getPlotCaliberMm, getPlotFace, getViewRadius, normalizeShotPlots
+} from '../core/shotPlot.js';
 import { computeStatistics, getCurrentRounds } from '../core/stats.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
@@ -144,6 +146,9 @@ function renderPlot(state) {
     g.count >= 2 ? `Streuung ${Math.round(g.spread)} mm` : '',
     missing > 0 ? `${missing} ohne Lage` : ''
   ].filter(Boolean).join(' · ');
+  const angles = describeGroupAngles(getGroupAngles(state, g));
+  byId('entryPlotAngles').textContent = angles.join(' · ');
+  byId('entryPlotAngles').classList.toggle('hidden', !angles.length);
 }
 
 export function renderEntryView() {
