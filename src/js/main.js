@@ -1,5 +1,6 @@
 // Einstiegspunkt: Datenbank öffnen, Zustand wiederherstellen, UI starten.
 import { sanitizeAmmoList } from './core/ammo.js';
+import { sanitizeOpticList } from './core/optics.js';
 import { sanitizeAuthorityLog } from './core/authority.js';
 import { DB_OUTDATED_EVENT, dbDeleteMeta, dbGetMeta, dbSetMeta, dbUpdateJournal, openDatabase } from './core/db.js';
 import {
@@ -81,6 +82,7 @@ export async function init() {
     await openDatabase();
     store.customWeapons = sanitizeWeaponList(await dbGetMeta('customWeapons', []));
     store.customAmmo = sanitizeAmmoList(await dbGetMeta('customAmmo', []));
+    store.customOptics = sanitizeOpticList(await dbGetMeta('customOptics', []));
     store.customRanges = sanitizeRangeList(await dbGetMeta('customRanges', []));
     store.shooter = sanitizeShooter(await dbGetMeta('shooterProfile', null));
     store.clubs = sanitizeClubList(await dbGetMeta('clubs', []));

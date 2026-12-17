@@ -174,6 +174,32 @@
                 </div>
               </div>
             </section>
+            <!-- Ballistik: Schalter (Stammdaten Optiken, Laufdaten je Kaliber, Ballistik-Angaben der Munition) -->
+            <section id="featureBallistics" class="rounded-xl bg-tactical-950 border border-white/10">
+              <h3>
+                <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="featureBallisticsBody">
+                  <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Ballistik</span><span class="block text-[11px] text-slate-400 leading-snug">Optiken, Lauf- &amp; Geschossdaten</span></span>
+                  <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                  <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                </button>
+              </h3>
+              <div id="featureBallisticsBody" class="master-body hidden px-3 pb-3 space-y-3">
+                <div class="flex items-center gap-2 p-3 rounded-xl bg-tactical-900 border border-white/10">
+                  <label class="flex-1 min-w-0 flex items-center justify-between gap-3 cursor-pointer select-none">
+                    <span class="min-w-0">
+                      <span class="block text-sm font-semibold text-slate-100">Ballistik verwenden</span>
+                      <span class="block text-[11px] text-slate-400">Zeigt in den Stammdaten die Optiken, die Laufdaten je Kaliber und die Ballistik-Angaben der Munition.</span>
+                    </span>
+                    <span class="relative shrink-0">
+                      <input id="toggleBallistics" type="checkbox" class="sr-only peer" />
+                      <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></span>
+                      <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
+                    </span>
+                  </label>
+                </div>
+                <p class="text-[11px] text-slate-500">Ausschalten blendet die Angaben nur aus – gespeicherte Optiken und Ballistik-Daten bleiben erhalten. Rechner und Schusstafel folgen.</p>
+              </div>
+            </section>
             <!-- Fotoauswertung über ein Claude-Projekt / Gemini-Skill: Antwort enthält einen Treffer-Link (#treffer?…); immer verfügbar (kein Schalter) -->
             <section id="featureKi" class="rounded-xl bg-tactical-950 border border-white/10">
               <h3>
@@ -506,6 +532,7 @@
                 <div class="grid grid-cols-2 gap-x-4 gap-y-1">
                   <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Waffen</span><span id="backupCountWeapons" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
                   <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Munition</span><span id="backupCountAmmo" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
+                  <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Optiken</span><span id="backupCountOptics" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
                   <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Scheiben</span><span id="backupCountTargets" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
                   <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Wertungsmodi</span><span id="backupCountProfiles" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
                   <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Schütze</span><span id="backupCountShooter" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>

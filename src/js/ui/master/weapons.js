@@ -1,6 +1,8 @@
-// Stammdaten: Waffen (Name, Kaliber, Waffenart).
+// Stammdaten: Waffen (Name, Kaliber, Waffenart; mit Funktion „Ballistik“ Laufdaten je Kaliber).
+import { normalizeCaliber } from '../../core/ammo.js';
 import {
-  applyWeaponToState, groupWeaponsByType, sanitizeCalibers, sanitizeWeapon, sanitizeWeaponList
+  applyWeaponToState, describeBarrel, getBarrel, groupWeaponsByType, parseBarrelLength, parseTwist, sanitizeCalibers,
+  sanitizeWeapon, sanitizeWeaponList
 } from '../../core/masterdata.js';
 import { countSessionsUsing } from '../../core/refs.js';
 import { store } from '../../store.js';
@@ -21,6 +23,10 @@ const WEAPON_ICON_PATHS = {
 
 let weaponFormType = 'pistol';
 let weaponFormCalibers = [];
+// Laufdaten im Formular je Kaliber (normalisiert): { length, twist, dir } als Eingabetext
+let weaponFormBarrels = new Map();
+const INPUT_CLASS = 'w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500';
+const de = (n) => (n === null || n === undefined ? '' : String(n).replace('.', ','));
 
 function weaponIconSvg(icon) {
   const [viewBox, d] = WEAPON_ICON_PATHS[icon] || WEAPON_ICON_PATHS.pistol;
@@ -58,6 +64,74 @@ function renderWeaponCaliberChips() {
     wrap.appendChild(chip);
   });
   wrap.classList.toggle('hidden', !weaponFormCalibers.length);
+  renderWeaponBarrels();
+}
+
+// Laufdaten-Zeilen je Kaliber (Funktion „Ballistik“); Eingaben bleiben beim Neuzeichnen erhalten
+function renderWeaponBarrels() {
+  const rows = byId('weaponFormBarrelRows');
+  rows.innerHTML = '';
+  byId('weaponFormBarrels').classList.toggle('hidden', !store.ballisticsEnabled || !weaponFormCalibers.length);
+  if (weaponFormCalibers.length) {
+    const head = document.createElement('div');
+    head.className = 'grid grid-cols-[1fr_1fr_5.5rem] gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-400';
+    ['Länge (mm)', 'Drall (1:x″)', 'Richtung'].forEach(t => {
+      const span = document.createElement('span');
+      span.textContent = t;
+      head.appendChild(span);
+    });
+    rows.appendChild(head);
+  }
+  weaponFormCalibers.forEach((caliber, i) => {
+    const key = normalizeCaliber(caliber);
+    if (!weaponFormBarrels.has(key)) weaponFormBarrels.set(key, { length: '', twist: '', dir: 'right' });
+    const data = weaponFormBarrels.get(key);
+    const row = document.createElement('div');
+    row.className = 'space-y-1';
+    const title = document.createElement('div');
+    title.className = 'text-xs font-semibold text-gold-300';
+    title.textContent = caliber;
+    const grid = document.createElement('div');
+    grid.className = 'grid grid-cols-[1fr_1fr_5.5rem] gap-2';
+    const input = (field, label, placeholder) => {
+      const el = document.createElement('input');
+      el.type = 'text';
+      el.id = `weaponBarrel${field}-${i}`;
+      el.maxLength = 16;
+      el.autocomplete = 'off';
+      el.placeholder = placeholder;
+      el.className = INPUT_CLASS;
+      el.value = data[field.toLowerCase()];
+      el.setAttribute('aria-label', `${label} ${caliber}`);
+      el.addEventListener('input', () => { data[field.toLowerCase()] = el.value; setError('weaponFormError', ''); });
+      return el;
+    };
+    const dir = document.createElement('select');
+    dir.id = `weaponBarrelDir-${i}`;
+    dir.className = INPUT_CLASS.replace('px-3', 'px-2');
+    dir.setAttribute('aria-label', `Drall-Richtung ${caliber}`);
+    dir.append(new Option('rechts', 'right'), new Option('links', 'left'));
+    dir.value = data.dir;
+    dir.addEventListener('change', () => { data.dir = dir.value; });
+    grid.append(input('Length', 'Lauflänge', 'Lauflänge, z. B. 457'), input('Twist', 'Drall', 'Drall, z. B. 1:16'), dir);
+    row.append(title, grid);
+    rows.appendChild(row);
+  });
+}
+
+// Laufdaten aus dem Formular: { barrels } oder { error }
+function readWeaponBarrels() {
+  const barrels = [];
+  for (const caliber of weaponFormCalibers) {
+    const data = weaponFormBarrels.get(normalizeCaliber(caliber));
+    if (!data) continue;
+    const length = parseBarrelLength(data.length);
+    if (!length) return { error: `Lauflänge für ${caliber} bitte in mm oder Zoll angeben (z. B. 457 oder 18″).` };
+    const twist = parseTwist(data.twist);
+    if (!twist) return { error: `Drall für ${caliber} bitte als 1:16 (Zoll je Umdrehung) angeben.` };
+    barrels.push({ caliber, lengthMm: length.value, twistIn: twist.value, twistDir: data.dir });
+  }
+  return { barrels };
 }
 
 // Eingabefeld übernehmen; true, wenn etwas hinzugefügt wurde
@@ -84,7 +158,10 @@ export function renderWeaponList() {
     g.items.forEach(w => wrap.appendChild(createMasterRow({
       icon: weaponIconSvg(w.icon),
       title: w.name,
-      subtitle: w.calibers.join(' · '),
+      subtitle: w.calibers.map(c => {
+        const barrel = store.ballisticsEnabled ? describeBarrel(getBarrel(w, c)) : '';
+        return barrel ? `${c} (${barrel})` : c;
+      }).join(' · '),
       onEdit: () => openWeaponForm(w.id),
       onRemove: () => confirmRemoveWeapon(w.id)
     })));
@@ -98,6 +175,9 @@ export function openWeaponForm(id = null) {
   byId('weaponFormTitle').textContent = w ? 'Waffe bearbeiten' : 'Neue Waffe';
   byId('weaponFormName').value = w ? w.name : '';
   weaponFormCalibers = w ? [...w.calibers] : [];
+  weaponFormBarrels = new Map((w && w.barrels ? w.barrels : []).map(b => [normalizeCaliber(b.caliber), {
+    length: de(b.lengthMm), twist: b.twistIn === null ? '' : `1:${de(b.twistIn)}`, dir: b.twistDir
+  }]));
   byId('weaponFormCaliber').value = '';
   renderWeaponCaliberChips();
   setError('weaponFormError', '');
@@ -115,11 +195,14 @@ export function closeWeaponForm() {
 export async function saveWeaponForm() {
   const existing = store.weaponEditId ? store.customWeapons.find(w => w.id === store.weaponEditId) : null;
   addWeaponFormCaliber(); // noch nicht übernommenes Kaliber im Eingabefeld mitnehmen
+  const { barrels, error } = readWeaponBarrels();
+  if (error) return setError('weaponFormError', error);
   const rec = sanitizeWeapon({
     id: existing ? existing.id : undefined,
     name: byId('weaponFormName').value,
     calibers: weaponFormCalibers,
-    icon: weaponFormType
+    icon: weaponFormType,
+    barrels
   });
   if (!rec) return setError('weaponFormError', 'Bitte einen Namen angeben.');
   if (store.customWeapons.some(w => w.id !== rec.id && w.name.toLowerCase() === rec.name.toLowerCase())) {
@@ -184,4 +267,10 @@ export function bindWeaponEvents() {
     addWeaponFormCaliber();
     byId('weaponFormCaliber').focus();
   });
+}
+
+// Funktion „Ballistik“ umgeschaltet: Laufdaten im offenen Formular und in der Liste ein-/ausblenden
+export function renderWeaponBallistics() {
+  renderWeaponBarrels();
+  renderWeaponList();
 }

@@ -1,5 +1,6 @@
 // Munitions-Datensätze und Kaliber-Erkennung (reine Funktionen).
 import { createId } from './model.js';
+import { toNumberOrNull } from './optics.js';
 
 // Vereinheitlicht Kaliber-Schreibweisen für den Vergleich:
 // "9×19" = "9x19" = "9mm Luger" = "9 mm Para", ".22lr" = ".22 LR" = ".22 l.f.B.",
@@ -195,8 +196,49 @@ export function sanitizeAmmoRecord(raw) {
     packSize: normalizePackSize(raw.packSize) || '',
     remark: clean(raw.remark, 160)
   };
+  const ballistics = sanitizeAmmoBallistics(raw.ballistics);
+  if (ballistics) rec.ballistics = ballistics;
   rec.name = buildAmmoLabel(rec);
   return rec.name ? rec : null;
+}
+
+/* ------------------------------- Ballistik -------------------------------- */
+// Luftwiderstand: G1/G7 mit BC (lb/in²); „kk“ = eigenes Modell für .22 lr (BC optional)
+export const DRAG_MODELS = [
+  { id: 'g1', label: 'G1' },
+  { id: 'g7', label: 'G7' },
+  { id: 'kk', label: 'KK-Modell (.22 lr)' }
+];
+const DRAG_IDS = DRAG_MODELS.map(d => d.id);
+
+// { dragModel, bc, bulletLengthMm, bulletDiameterMm, testBarrelMm, tempCoef } oder null (keine Angaben).
+// tempCoef = Änderung der V0 in m/s je °C.
+export function sanitizeAmmoBallistics(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const b = {
+    dragModel: DRAG_IDS.includes(raw.dragModel) ? raw.dragModel : '',
+    bc: toNumberOrNull(raw.bc, 0.01, 2),
+    bulletLengthMm: toNumberOrNull(raw.bulletLengthMm, 1, 100),
+    bulletDiameterMm: toNumberOrNull(raw.bulletDiameterMm, 1, 30),
+    testBarrelMm: toNumberOrNull(raw.testBarrelMm, 50, 2000),
+    tempCoef: toNumberOrNull(raw.tempCoef, 0, 10)
+  };
+  const any = b.dragModel || Object.entries(b).some(([k, v]) => k !== 'dragModel' && v !== null);
+  return any ? b : null;
+}
+
+// "G1 0,120 · Geschoss 12,7 mm · Ø 5,7 mm · Testlauf 610 mm · 0,8 m/s je °C"
+export function describeAmmoBallistics(b) {
+  if (!b) return '';
+  const de = (n) => String(n).replace('.', ',');
+  const model = DRAG_MODELS.find(d => d.id === b.dragModel);
+  return [
+    [model ? (b.dragModel === 'kk' ? 'KK-Modell' : model.label) : '', b.bc !== null ? `BC ${de(b.bc)}` : ''].filter(Boolean).join(' '),
+    b.bulletLengthMm !== null ? `Geschoss ${de(b.bulletLengthMm)} mm` : '',
+    b.bulletDiameterMm !== null ? `Ø ${de(b.bulletDiameterMm)} mm` : '',
+    b.testBarrelMm !== null ? `Testlauf ${de(b.testBarrelMm)} mm` : '',
+    b.tempCoef !== null ? `${de(b.tempCoef)} m/s je °C` : ''
+  ].filter(Boolean).join(' · ');
 }
 
 export function sanitizeAmmoList(list) {

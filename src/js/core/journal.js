@@ -21,6 +21,7 @@ export const LEGACY_JOURNAL_META_KEY = 'syncJournal';
 export const SYNC_LIST_KINDS = {
   customWeapons: 'weapon',
   customAmmo: 'ammo',
+  customOptics: 'optic',
   customRanges: 'range',
   scoringProfiles: 'profile',
   targets: 'target',
@@ -37,6 +38,7 @@ export const MANTIS_DELETED_RECORD_ID = 'deleted';
 export const SYNC_SETTINGS = {
   mantisEnabled: 'boolean',  // Einstellungen → Funktionen: MantisX
   laserEnabled: 'boolean',   // Einstellungen → Funktionen: Laser Academy
+  ballisticsEnabled: 'boolean', // Einstellungen → Funktionen: Ballistik
   recordOptions: 'object'    // Optionen des Trainingsnachweises
 };
 export const SYNC_SETTING_KEYS = Object.keys(SYNC_SETTINGS);

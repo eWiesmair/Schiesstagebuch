@@ -110,7 +110,7 @@ speichern“ – Handy: Teilen-Menü, PC: Download – und Schalter Backup-Erinn
 (`main.js`: `removeLegacyData`). Variante C (automatischer Download) wurde nicht umgesetzt.
 
 Die Backup-Datei enthält immer **alles** (Einträge, alle Stammdaten, Schützendaten, Behördenkontakte, MantisX-IDs gelöschter
-Einträge, Einstellungen wie im Cloud-Abgleich: MantisX- und Laser-Academy-Freigabe, Nachweis-Optionen – Feld
+Einträge, Einstellungen wie im Cloud-Abgleich: MantisX-, Laser-Academy- und Ballistik-Freigabe, Nachweis-Optionen – Feld
 `settings`) mit Zeitstempel im Namen,
 z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 
@@ -122,11 +122,12 @@ z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 | `appVersion`, `appBuildDate` | erstellende App-Version (fehlt bei älteren Backups) | nur Info |
 | `exportedAt` | Zeitpunkt des Exports | nur Info |
 | `sessions` | Einträge (Store `sessions`, inkl. Einzelschüsse `laserShots`/`mantisShots` der Durchgänge) | neuere `updatedAt` gewinnt |
-| `customWeapons`, `customAmmo`, `customRanges`, `targets`, `scoringProfiles`, `clubs` | Stammdaten (Meta gleichen Namens) | zusammenführen |
+| `customWeapons`, `customAmmo`, `customRanges`, `targets`, `scoringProfiles`, `clubs` | Stammdaten (Meta gleichen Namens; Waffen ggf. mit `barrels`, Munition mit `ballistics`) | zusammenführen |
+| `customOptics` | Optiken der Funktion „Ballistik“ (Meta gleichen Namens; fehlt bei älteren Backups) | zusammenführen |
 | `shooterProfile` | Schützendaten (Meta `shooterProfile`) | nur wenn hier noch leer |
 | `authorityLog` | Behördenkontakte | zusammenführen |
 | `mantisDeletedIds` | MantisX-IDs gelöschter Einträge (Laser Academy mit Präfix `la:`) | Vereinigung |
-| `settings` | `mantisEnabled`, `laserEnabled`, `recordOptions` (wie Cloud-Abgleich); ältere Backups ggf. mit `afterSaveOffer` (entfernt, wird übergangen) | nur hier nicht gesetzte, vom Standard abweichende |
+| `settings` | `mantisEnabled`, `laserEnabled`, `ballisticsEnabled`, `recordOptions` (wie Cloud-Abgleich); ältere Backups ggf. mit `afterSaveOffer` (entfernt, wird übergangen) | nur hier nicht gesetzte, vom Standard abweichende |
 
 Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `importNamesFilled`, Cloud-Konfiguration/-Schlüssel/-Lesezeiger, automatischer Abgleich,
 Änderungsprotokoll, Papierkorb, Entwurf.

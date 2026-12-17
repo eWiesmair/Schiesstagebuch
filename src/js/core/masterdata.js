@@ -2,6 +2,7 @@
 import { extractCaliberFromWeaponName, normalizeCaliber } from './ammo.js';
 import { compareAlphanumeric, sortByName } from './format.js';
 import { cloneSessionToEditor, createId, defaultTargetType } from './model.js';
+import { toNumberOrNull } from './optics.js';
 import { getRingMax, normalizeScoringMode } from './scoring.js';
 import { defaultTargets, legacyProfileTargetId, resolveSessionTarget, sanitizeTargetList } from './targets.js';
 
@@ -40,17 +41,86 @@ export function sanitizeCalibers(raw) {
   return out.slice(0, MAX_CALIBERS);
 }
 
+export const TWIST_DIRECTIONS = [
+  { id: 'right', label: 'rechts' },
+  { id: 'left', label: 'links' }
+];
+
+// Laufdaten je Kaliber (Ballistik): [{ caliber, lengthMm, twistIn, twistDir }] – nur für Kaliber der Waffe,
+// ohne Leere und Doppelte. Lauflänge in mm, Drall in Zoll pro Umdrehung (1:16″ → 16).
+export function sanitizeBarrels(raw, calibers) {
+  const out = [];
+  const seen = new Set();
+  (Array.isArray(raw) ? raw : []).forEach(b => {
+    if (!b || typeof b !== 'object') return;
+    const key = normalizeCaliber(b.caliber);
+    const caliber = calibers.find(c => normalizeCaliber(c) === key);
+    if (!caliber || seen.has(key)) return;
+    const lengthMm = toNumberOrNull(b.lengthMm, 50, 2000);
+    const twistIn = toNumberOrNull(b.twistIn, 1, 100);
+    if (lengthMm === null && twistIn === null) return;
+    seen.add(key);
+    out.push({ caliber, lengthMm, twistIn, twistDir: b.twistDir === 'left' ? 'left' : 'right' });
+  });
+  return out;
+}
+
+// Lauflänge aus der Eingabe: "457", "457 mm", "45,7 cm", "18\"", "18 in", "18 Zoll" → mm (gerundet auf 0,1);
+// { value: null } bei leer, null bei ungültig
+export function parseBarrelLength(text) {
+  const s = String(text === null || text === undefined ? '' : text).trim().toLowerCase();
+  if (!s) return { value: null };
+  const m = s.match(/^(\d+(?:[.,]\d+)?)\s*(mm|cm|"|″|in|inch|zoll)?$/);
+  if (!m) return null;
+  let n = Number(m[1].replace(',', '.'));
+  if (m[2] === 'cm') n *= 10;
+  else if (m[2] && m[2] !== 'mm') n *= 25.4;
+  const value = toNumberOrNull(Math.round(n * 10) / 10, 50, 2000);
+  return value === null ? null : { value };
+}
+
+// Drall aus der Eingabe: "16", "1:16", "1:16\"", "1/7 in", "1:254 mm" → Zoll pro Umdrehung; wie parseBarrelLength
+export function parseTwist(text) {
+  const s = String(text === null || text === undefined ? '' : text).trim().toLowerCase();
+  if (!s) return { value: null };
+  const m = s.match(/^(?:1\s*[:/]\s*)?(\d+(?:[.,]\d+)?)\s*(mm|"|″|in|inch|zoll)?$/);
+  if (!m) return null;
+  let n = Number(m[1].replace(',', '.'));
+  if (m[2] === 'mm') n /= 25.4;
+  const value = toNumberOrNull(Math.round(n * 100) / 100, 1, 100);
+  return value === null ? null : { value };
+}
+
+// "457 mm · 1:16″" bzw. "1:7″ links" ('' ohne Angaben); Drall-Richtung nur, wenn links
+export function describeBarrel(barrel) {
+  if (!barrel) return '';
+  const de = (n) => String(n).replace('.', ',');
+  return [
+    barrel.lengthMm !== null ? `${de(barrel.lengthMm)} mm` : '',
+    barrel.twistIn !== null ? `1:${de(barrel.twistIn)}″${barrel.twistDir === 'left' ? ' links' : ''}` : ''
+  ].filter(Boolean).join(' · ');
+}
+
+export function getBarrel(weapon, caliber) {
+  const key = normalizeCaliber(caliber);
+  return (weapon && Array.isArray(weapon.barrels) && weapon.barrels.find(b => normalizeCaliber(b.caliber) === key)) || null;
+}
+
 export function sanitizeWeapon(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const name = clean(raw.name, 120);
   if (!name) return null;
-  return {
+  // früher ein einzelnes Feld "caliber"
+  const calibers = sanitizeCalibers(Array.isArray(raw.calibers) ? raw.calibers : raw.caliber);
+  const weapon = {
     id: clean(raw.id, 80) || `w_${createId()}`,
     name,
     icon: WEAPON_TYPE_IDS.includes(raw.icon) ? raw.icon : 'pistol',
-    // früher ein einzelnes Feld "caliber"
-    calibers: sanitizeCalibers(Array.isArray(raw.calibers) ? raw.calibers : raw.caliber)
+    calibers
   };
+  const barrels = sanitizeBarrels(raw.barrels, calibers);
+  if (barrels.length) weapon.barrels = barrels;
+  return weapon;
 }
 
 // Entfernt leere und doppelte Namen, vergibt fehlende/doppelte IDs.

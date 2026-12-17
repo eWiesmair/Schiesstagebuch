@@ -1,5 +1,6 @@
 // Einstellungen-Ansicht (intern „backup“): Sicherung (Backup, nur Stammdaten speichern, gemeinsamer Import, Vorlage).
 import { sanitizeAmmoList } from '../core/ammo.js';
+import { sanitizeOpticList } from '../core/optics.js';
 import { mergeAuthorityLog } from '../core/authority.js';
 import { dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
 import {
@@ -29,6 +30,7 @@ import { markBackupDone, renderStorageStatus, shareOrDownloadJson } from './stor
 import { renderAllEditorUI } from './editor.js';
 import { renderHomeView } from './home.js';
 import { renderMasterView } from './master.js';
+import { renderBallisticsUI } from './master/optics.js';
 import { renderProofView } from './proof.js';
 import { applyMasterDataChange } from './sessions.js';
 import { renderTrashSection } from './trash.js';
@@ -46,6 +48,7 @@ export function renderBackupView() {
     backupCountAuthority: store.authorityLog.length,
     backupCountWeapons: store.customWeapons.length,
     backupCountAmmo: store.customAmmo.length,
+    backupCountOptics: store.customOptics.length,
     backupCountProfiles: store.scoringProfiles.length,
     backupCountTargets: store.targets.length,
     backupCountClubs: store.clubs.length,
@@ -58,6 +61,7 @@ export function renderBackupView() {
   byId('toggleBackupReminder').checked = store.backupReminderEnabled;
   byId('toggleMantis').checked = store.mantisEnabled;
   byId('toggleLaser').checked = store.laserEnabled;
+  renderBallisticsUI(); // Schalter und Status „Ballistik“
   setSectionSummary('featureKi', 'Verfügbar', 'ok'); // KI-Scheibenfoto: ohne Schalter, immer nutzbar
   renderMantisImport();
   renderLaserImport();
@@ -174,6 +178,7 @@ export async function refreshAfterMasterImport() {
   if (store.activeView === 'proof') renderProofView();
   if (store.activeView === 'home') renderHomeView(); // Hinweis „Noch kein Wertungsmodus“
   renderAmmoPresetsUI();
+  renderBallisticsUI(); // Einstellung „Ballistik“ kann mitgekommen sein
 }
 
 export function buildBackupJsonString() {
@@ -213,19 +218,20 @@ export async function importJsonBackup(file) {
   const authorityPlan = mergeAuthorityLog(store.authorityLog, parsed.authorityLog);
   const newAuthority = authorityPlan.added + authorityPlan.updated;
   const newAmmo = added(store.customAmmo, parsed.customAmmo, sanitizeAmmoList);
+  const newOptics = added(store.customOptics, parsed.customOptics, sanitizeOpticList);
   const newMantis = mergeBackupMantisIds(store.mantisDeletedIds, parsed.mantisDeletedIds).added;
   const settings = planBackupSettings(await readStoredSettings(), parsed.settings);
   const settingKeys = Object.keys(settings);
 
   const extras = [
-    newWeapons ? `${newWeapons} Waffen` : '', newAmmo ? `${newAmmo} Munitions-Datensätze` : '',
+    newWeapons ? `${newWeapons} Waffen` : '', newAmmo ? `${newAmmo} Munitions-Datensätze` : '', newOptics ? `${newOptics} Optiken` : '',
     newRanges ? `${newRanges} Schießstände` : '', newTargets ? `${newTargets} Scheiben` : '', newProfiles ? `${newProfiles} Wertungsmodi` : '',
     newClubs ? `${newClubs} Vereine` : '', newShooter ? 'Schützendaten' : '',
     newAuthority ? `${newAuthority} Behördenkontakte/Kontrollen` : '',
     newMantis ? `${newMantis} gelöschte MantisX-Sessions` : '',
     settingKeys.length ? `Einstellungen (${settingKeys.map(k => BACKUP_SETTING_LABELS[k]).join(', ')})` : ''
   ].filter(Boolean).join(', ');
-  if (!toWrite.length && !newWeapons && !newAmmo && !newRanges && !newProfiles && !newTargets && !newClubs && !newShooter && !newAuthority && !newMantis
+  if (!toWrite.length && !newWeapons && !newAmmo && !newOptics && !newRanges && !newProfiles && !newTargets && !newClubs && !newShooter && !newAuthority && !newMantis
     && !settingKeys.length) {
     return showToast(`Nichts Neues im Backup (${describeImportPlan(stats)}).`);
   }
@@ -250,6 +256,11 @@ async function applyImport(parsed, toWrite, stats, settings = {}) {
     if (Array.isArray(parsed.customWeapons)) {
       store.customWeapons = mergeMasterList(store.customWeapons, parsed.customWeapons, sanitizeWeaponList);
       await dbSetMeta('customWeapons', store.customWeapons);
+    }
+    // Optiken (Ballistik): fehlen in älteren Backups
+    if (Array.isArray(parsed.customOptics)) {
+      store.customOptics = mergeMasterList(store.customOptics, parsed.customOptics, sanitizeOpticList);
+      await dbSetMeta('customOptics', store.customOptics);
     }
     if (Array.isArray(parsed.customRanges)) {
       store.customRanges = mergeMasterList(store.customRanges, parsed.customRanges, sanitizeRangeList);

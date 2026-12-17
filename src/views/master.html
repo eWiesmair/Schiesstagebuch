@@ -31,6 +31,12 @@
                   <button id="btnWeaponAddCaliber" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-xs font-bold text-gold-300 transition active:scale-95">+ Kaliber</button>
                 </div>
               </div>
+              <!-- Laufdaten je Kaliber (nur sichtbar mit Funktion „Ballistik“; Werte bleiben sonst erhalten) -->
+              <fieldset id="weaponFormBarrels" class="hidden rounded-xl border border-gold-500/25 p-3 space-y-2.5">
+                <legend class="px-1 text-[11px] font-bold uppercase tracking-wider text-gold-400">Laufdaten je Kaliber</legend>
+                <div id="weaponFormBarrelRows" class="space-y-2.5"></div>
+                <p class="text-[11px] text-slate-500">Lauflänge in mm oder Zoll (z. B. 18″), Drall als 1:16 (Zoll je Umdrehung). Leer lassen geht.</p>
+              </fieldset>
               <div class="space-y-1">
                 <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Waffenart (Icon)</span>
                 <div class="grid grid-cols-3 gap-2">
@@ -131,6 +137,42 @@
                       <input id="ammoFormRemark" type="text" maxlength="160" autocomplete="off" placeholder="z. B. Händler, Präzisionseindruck" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
                     </div>
                   </div>
+                  <!-- Ballistik-Angaben (nur sichtbar mit Einstellungen → Funktionen → Ballistik; Werte bleiben sonst erhalten) -->
+                  <fieldset id="ammoFormBallistics" class="hidden rounded-xl border border-gold-500/25 p-3 space-y-2.5">
+                    <legend class="px-1 text-[11px] font-bold uppercase tracking-wider text-gold-400">Ballistik</legend>
+                    <div class="grid grid-cols-2 gap-2.5">
+                      <div class="space-y-1 min-w-0">
+                        <label for="ammoFormDrag" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Luftwiderstand</label>
+                        <select id="ammoFormDrag" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500">
+                          <option value="">–</option>
+                          <option value="g1">G1</option>
+                          <option value="g7">G7</option>
+                          <option value="kk">KK-Modell (.22 lr)</option>
+                        </select>
+                      </div>
+                      <div class="space-y-1 min-w-0">
+                        <label for="ammoFormBc" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">BC <span class="normal-case font-normal text-slate-500">(lb/in²)</span></label>
+                        <input id="ammoFormBc" type="text" maxlength="10" autocomplete="off" inputmode="decimal" placeholder="z. B. 0,120" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                      </div>
+                      <div class="space-y-1 min-w-0">
+                        <label for="ammoFormBulletLength" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Geschosslänge <span class="normal-case font-normal text-slate-500">(mm)</span></label>
+                        <input id="ammoFormBulletLength" type="text" maxlength="10" autocomplete="off" inputmode="decimal" placeholder="z. B. 12,7" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                      </div>
+                      <div class="space-y-1 min-w-0">
+                        <label for="ammoFormBulletDiameter" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Durchmesser <span class="normal-case font-normal text-slate-500">(mm)</span></label>
+                        <input id="ammoFormBulletDiameter" type="text" maxlength="10" autocomplete="off" inputmode="decimal" placeholder="z. B. 5,7" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                      </div>
+                      <div class="space-y-1 min-w-0">
+                        <label for="ammoFormTestBarrel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Testlauf <span class="normal-case font-normal text-slate-500">(mm)</span></label>
+                        <input id="ammoFormTestBarrel" type="text" maxlength="10" autocomplete="off" inputmode="decimal" placeholder="z. B. 610" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                      </div>
+                      <div class="space-y-1 min-w-0">
+                        <label for="ammoFormTempCoef" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Temp.-Einfluss <span class="normal-case font-normal text-slate-500">(m/s je °C)</span></label>
+                        <input id="ammoFormTempCoef" type="text" maxlength="10" autocomplete="off" inputmode="decimal" placeholder="z. B. 0,8" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                      </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500">BC und Modell von der Packung oder der Hersteller-Seite. G1 ist am häufigsten angegeben; G7 passt besser zu langen Bootsheck-Geschossen. V0 oben gilt für den Testlauf.</p>
+                  </fieldset>
                   <p class="text-[11px] text-slate-500">Das Los gehört zur Bezeichnung: für ein neues Los „Als neue Munition speichern“ – bisherige Trainings behalten ihr Los.</p>
 
                   <div class="text-xs text-slate-400 break-words">Bezeichnung: <span id="ammoFormPreview" class="font-semibold text-white">–</span></div>
@@ -149,6 +191,99 @@
                   <datalist id="bulletTypeDatalist"></datalist>
                 </div>
             <div id="ammoList" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- Optiken (Ballistik): nur sichtbar mit Einstellungen → Funktionen → Ballistik -->
+        <section id="masterOptics" class="hidden rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="min-w-0 flex-1">
+              <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="masterOpticsBody">
+                <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                <span class="truncate">Optiken</span>
+                <span class="master-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+              </button>
+            </h2>
+            <button id="btnNewOptic" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">+ Neue Optik</button>
+          </div>
+          <div id="masterOpticsBody" class="master-body hidden space-y-3.5">
+            <p class="text-[11px] text-slate-400">Zielfernrohre mit Bildebene, Klickwert, Verstellweg und Absehen – Grundlage für den Ballistik-Rechner.</p>
+            <div id="opticForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
+              <div id="opticFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neue Optik</div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="col-span-2 space-y-1 min-w-0">
+                  <label for="opticFormCatalog" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Aus Katalog</label>
+                  <select id="opticFormCatalog" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"><option value="">– eigene Eingabe –</option></select>
+                </div>
+                <div class="col-span-2 space-y-1 min-w-0">
+                  <label for="opticFormName" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Name *</label>
+                  <input id="opticFormName" type="text" maxlength="120" autocomplete="off" inputmode="text" placeholder="z. B. Hersteller Modell 3-15x50" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                </div>
+                <div class="space-y-1 min-w-0">
+                  <label for="opticFormPlane" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Bildebene</label>
+                  <select id="opticFormPlane" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"><option value="ffp">FFP (1. Ebene)</option><option value="sfp">SFP (2. Ebene)</option></select>
+                </div>
+                <div id="opticFormCalMagWrap" class="space-y-1 min-w-0">
+                  <label for="opticFormCalMag" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Kalibriert bei <span class="normal-case font-normal text-slate-500">(×)</span></label>
+                  <input id="opticFormCalMag" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 10" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                </div>
+                <div class="space-y-1 min-w-0">
+                  <label for="opticFormMagMin" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Vergrößerung von <span class="normal-case font-normal text-slate-500">(×)</span></label>
+                  <input id="opticFormMagMin" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 3" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                </div>
+                <div class="space-y-1 min-w-0">
+                  <label for="opticFormMagMax" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">bis <span class="normal-case font-normal text-slate-500">(×)</span></label>
+                  <input id="opticFormMagMax" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 15" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                </div>
+                <div class="space-y-1 min-w-0">
+                  <label for="opticFormUnit" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Einheit</label>
+                  <select id="opticFormUnit" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"><option value="mrad">mrad (MIL)</option><option value="moa">MOA</option></select>
+                </div>
+                <div class="space-y-1 min-w-0">
+                  <label for="opticFormClick" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Klickwert <span class="normal-case font-normal text-slate-500">(je Klick)</span></label>
+                  <input id="opticFormClick" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 0,1 oder 1 cm/100 m" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                </div>
+                <div class="space-y-1 min-w-0">
+                  <label for="opticFormTravelElev" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Verstellweg Höhe</label>
+                  <input id="opticFormTravelElev" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 25" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                </div>
+                <div class="space-y-1 min-w-0">
+                  <label for="opticFormTravelWind" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Verstellweg Seite</label>
+                  <input id="opticFormTravelWind" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 11" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                </div>
+                <label class="col-span-2 flex items-center gap-2.5 px-3 py-2 rounded-xl border border-white/10 bg-tactical-900 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 cursor-pointer select-none">
+                  <input id="opticFormCaps" type="checkbox" class="optic-form-input w-4 h-4 accent-gold-500 shrink-0" />
+                  <span class="min-w-0"><span class="block text-xs font-semibold text-slate-200">Türme mit Schutzkappen</span><span class="block text-[11px] text-slate-400">Ohne Klicks am Stand: Rechner zeigt zuerst den Haltepunkt (bei Absehen mit Haltemarken).</span></span>
+                </label>
+                <label class="col-span-2 flex items-center gap-2.5 px-3 py-2 rounded-xl border border-white/10 bg-tactical-900 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 cursor-pointer select-none">
+                  <input id="opticFormZeroStop" type="checkbox" class="optic-form-input w-4 h-4 accent-gold-500 shrink-0" />
+                  <span class="min-w-0"><span class="block text-xs font-semibold text-slate-200">Zero-Stop</span><span class="block text-[11px] text-slate-400">Höhenturm lässt sich nur bis zum Anschlag unter Null drehen.</span></span>
+                </label>
+                <div id="opticFormAboveZeroWrap" class="col-span-2 space-y-1 min-w-0">
+                  <label for="opticFormAboveZero" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Verstellweg über Null</label>
+                  <input id="opticFormAboveZero" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 7,4 oder 74 cm" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                </div>
+                <div class="col-span-2 space-y-1 min-w-0">
+                  <label for="opticFormReticle" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Absehen</label>
+                  <select id="opticFormReticle" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"><option value="">– eigenes Absehen (ohne Katalog) –</option></select>
+                </div>
+                <div id="opticFormReticleNameWrap" class="col-span-2 space-y-1 min-w-0">
+                  <label for="opticFormReticleName" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Name des Absehens</label>
+                  <input id="opticFormReticleName" type="text" maxlength="60" autocomplete="off" inputmode="text" placeholder="z. B. Absehen 4" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                </div>
+                <div class="col-span-2 space-y-1 min-w-0">
+                  <label for="opticFormRemark" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Bemerkung (optional)</label>
+                  <input id="opticFormRemark" type="text" maxlength="160" autocomplete="off" inputmode="text" placeholder="z. B. Seriennummer, Montage" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                </div>
+              </div>
+              <p id="opticFormHint" class="text-[11px] text-slate-500"></p>
+              <div id="opticFormError" class="hidden text-xs font-semibold text-red-300"></div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btnOpticFormCancel" type="button" class="py-2 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs sm:text-sm font-semibold text-slate-200 transition active:scale-95">Abbrechen</button>
+                <button id="btnOpticFormSave" type="button" class="py-2 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-xs sm:text-sm font-bold text-slate-950 transition active:scale-95">Speichern</button>
+              </div>
+            </div>
+            <div id="opticList" class="space-y-2"></div>
           </div>
         </section>
 

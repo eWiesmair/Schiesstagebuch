@@ -1,8 +1,9 @@
 // Munition: Auswahl im Setup der Aktivität, Liste & Formular in den Stammdaten.
 import {
-  AMMO_VELOCITY_CLASSES, createAmmoId, describeAmmoDetails, findAmmoForState, normalizeBulletWeight,
-  normalizeCaliber, normalizePackSize, normalizeVelocity, normalizeVelocityUnit, sanitizeAmmoRecord
+  AMMO_VELOCITY_CLASSES, createAmmoId, describeAmmoBallistics, describeAmmoDetails, findAmmoForState, normalizeBulletWeight,
+  normalizeCaliber, normalizePackSize, normalizeVelocity, normalizeVelocityUnit, sanitizeAmmoBallistics, sanitizeAmmoRecord
 } from '../core/ammo.js';
+import { toNumberOrNull } from '../core/optics.js';
 import { COMMON_AMMO_MANUFACTURERS, COMMON_BULLET_TYPES, COMMON_CALIBERS } from '../core/constants.js';
 import { dbSetMeta } from '../core/db.js';
 import { getAmmoForWeapon as selectAmmoForWeapon, sortAmmo } from '../core/masterdata.js';
@@ -191,8 +192,29 @@ const AMMO_FORM_FIELDS = {
   remark: 'ammoFormRemark'
 };
 
+// Ballistik-Angaben: Feld → [Eingabefeld, kleinster, größter Wert, Bezeichnung im Fehlertext] (core/ammo.js: sanitizeAmmoBallistics)
+const AMMO_BALLISTICS_FIELDS = {
+  bc: ['ammoFormBc', 0.01, 2, 'BC (z. B. 0,120)'],
+  bulletLengthMm: ['ammoFormBulletLength', 1, 100, 'Geschosslänge in mm'],
+  bulletDiameterMm: ['ammoFormBulletDiameter', 1, 30, 'Durchmesser in mm'],
+  testBarrelMm: ['ammoFormTestBarrel', 50, 2000, 'Testlauf in mm'],
+  tempCoef: ['ammoFormTempCoef', 0, 10, 'Temperatur-Einfluss in m/s je °C']
+};
+
 export function readAmmoForm() {
   return Object.fromEntries(Object.entries(AMMO_FORM_FIELDS).map(([key, id]) => [key, byId(id).value]));
+}
+
+// Ballistik-Angaben lesen: { ballistics } oder { error }. Die Felder sind immer da (nur ausgeblendet), damit
+// Bearbeiten bei ausgeschalteter Funktion nichts verliert.
+function readAmmoBallistics() {
+  const raw = { dragModel: byId('ammoFormDrag').value };
+  for (const [key, [id, min, max, label]] of Object.entries(AMMO_BALLISTICS_FIELDS)) {
+    const text = byId(id).value.trim();
+    raw[key] = text;
+    if (text && toNumberOrNull(text, min, max) === null) return { error: `${label} bitte als Zahl angeben.` };
+  }
+  return { ballistics: sanitizeAmmoBallistics(raw) };
 }
 
 function writeAmmoForm(rec) {
@@ -201,6 +223,11 @@ function writeAmmoForm(rec) {
     if (key === 'bulletWeight') value = value.replace('.', ',');
     if (key === 'velocityUnit') value = value || 'fps';
     byId(id).value = value;
+  });
+  const b = (rec && rec.ballistics) || {};
+  byId('ammoFormDrag').value = b.dragModel || '';
+  Object.entries(AMMO_BALLISTICS_FIELDS).forEach(([key, [id]]) => {
+    byId(id).value = b[key] === null || b[key] === undefined ? '' : String(b[key]).replace('.', ',');
   });
 }
 
@@ -261,6 +288,8 @@ export async function saveAmmoForm({ asNew = false } = {}) {
   if (velocity === null) return setAmmoFormError('V0 bitte als Zahl angeben (z. B. 1240 fps oder 378 m/s).');
   const packSize = normalizePackSize(d.packSize);
   if (packSize === null) return setAmmoFormError('Stück pro Packung bitte als ganze Zahl angeben (z. B. 50).');
+  const { ballistics, error } = readAmmoBallistics();
+  if (error) return setAmmoFormError(error);
 
   const editId = asNew ? null : store.ammoEditId;
   const existing = editId ? store.customAmmo.find(a => a.id === editId) : null;
@@ -269,7 +298,7 @@ export async function saveAmmoForm({ asNew = false } = {}) {
     return;
   }
 
-  const rec = sanitizeAmmoRecord({ ...d, id: existing ? existing.id : createAmmoId(), bulletWeight: weight, velocity, velocityUnit: normalizeVelocityUnit(d.velocityUnit, d.velocity), packSize });
+  const rec = sanitizeAmmoRecord({ ...d, id: existing ? existing.id : createAmmoId(), bulletWeight: weight, velocity, velocityUnit: normalizeVelocityUnit(d.velocityUnit, d.velocity), packSize, ballistics });
   if (!rec) return setAmmoFormError('Bitte die Munition genauer beschreiben.');
   const duplicate = store.customAmmo.some(a => a.id !== rec.id && a.name.toLowerCase() === rec.name.toLowerCase());
   if (duplicate) return setAmmoFormError(`„${rec.name}“ ist bereits als Datensatz vorhanden.`);
@@ -326,7 +355,7 @@ export function renderAmmoList() {
     wrap.appendChild(groupHeading(g.caliber));
     g.items.forEach(a => wrap.appendChild(createMasterRow({
       title: a.name,
-      subtitle: describeAmmoDetails(a),
+      subtitle: [describeAmmoDetails(a), store.ballisticsEnabled ? describeAmmoBallistics(a.ballistics) : ''].filter(Boolean).join(' · '),
       onEdit: () => openAmmoForm(a.id),
       onRemove: () => confirmRemoveAmmo(a.id)
     })));

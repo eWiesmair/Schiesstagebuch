@@ -7,7 +7,7 @@ import { clampFutureTimestamps, toStoredSession } from './session.js';
 
 export const BACKUP_SCHEMA_VERSION = 1;
 
-export function buildBackupObject({ customWeapons, customAmmo, scoringProfiles = [], targets = [], customRanges = [], shooter = null, clubs = [], authorityLog = [], mantisDeletedIds = [], sessions, buildInfo = null, ...rest }, now = new Date()) {
+export function buildBackupObject({ customWeapons, customAmmo, customOptics = [], scoringProfiles = [], targets = [], customRanges = [], shooter = null, clubs = [], authorityLog = [], mantisDeletedIds = [], sessions, buildInfo = null, ...rest }, now = new Date()) {
   return {
     app: 'SchiessTagebuch',
     schemaVersion: BACKUP_SCHEMA_VERSION,
@@ -18,6 +18,8 @@ export function buildBackupObject({ customWeapons, customAmmo, scoringProfiles =
     exportedAt: now.toISOString(),
     customWeapons,
     customAmmo,
+    // Optiken (Ballistik); fehlt bei älteren Backups
+    customOptics,
     scoringProfiles,
     targets,
     customRanges,
@@ -34,10 +36,11 @@ export function buildBackupObject({ customWeapons, customAmmo, scoringProfiles =
 
 // Standardwerte der Einstellungen im Backup (Schlüssel = Meta- und Store-Schlüssel)
 // (Ältere Backups enthalten ggf. noch „afterSaveOffer“ – entfernte Einstellung, wird beim Import übergangen.)
-export const BACKUP_SETTING_DEFAULTS = { mantisEnabled: false, laserEnabled: false, recordOptions: DEFAULT_RECORD_OPTIONS };
+export const BACKUP_SETTING_DEFAULTS = { mantisEnabled: false, laserEnabled: false, ballisticsEnabled: false, recordOptions: DEFAULT_RECORD_OPTIONS };
 export const BACKUP_SETTING_LABELS = {
   mantisEnabled: 'MantisX',
   laserEnabled: 'Laser Academy',
+  ballisticsEnabled: 'Ballistik',
   recordOptions: 'Optionen des Trainingsnachweises'
 };
 
