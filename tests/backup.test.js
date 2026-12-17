@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildBackupObject, extractBackupSessions, mergeBackupMantisIds, normalizeImportedSession, planBackupSettings, sanitizeBackupSettings
+  buildBackupObject, extractBackupSessions, mergeBackupMantisIds, mergeMasterList, normalizeImportedSession, planBackupSettings,
+  sanitizeBackupSettings
 } from '../src/js/core/backup.js';
+import { sanitizeAmmoList } from '../src/js/core/ammo.js';
+import { sanitizeWeaponList } from '../src/js/core/masterdata.js';
+import { sanitizeOpticList } from '../src/js/core/optics.js';
 import { SESSION_SCHEMA_VERSION } from '../src/js/core/constants.js';
 import { createNewEditorState } from '../src/js/core/model.js';
 import {
@@ -100,6 +104,23 @@ describe('JSON-Backup', () => {
     const backup = JSON.parse(JSON.stringify(buildBackupObject({ customWeapons: [], customAmmo: [], sessions: [s] })));
     expect(backup).toMatchObject({ app: 'SchiessTagebuch', schemaVersion: 1 });
     expect(normalizeImportedSession(backup.sessions[0])).toEqual(s);
+  });
+
+  it('Ballistik: Optiken, Laufdaten und Ballistik-Angaben überstehen Export und Import (ältere Backups ohne Optiken)', () => {
+    const customOptics = sanitizeOpticList([{ name: 'Testoptik 4-16x44', focalPlane: 'sfp', calibrationMag: 12, clickValue: 0.1, reticleId: 'vpa2', zeroStop: true, travelAboveZero: 8 }]);
+    const customWeapons = sanitizeWeaponList([{ name: 'Testbüchse', icon: 'precision', calibers: ['.22 lr'], barrels: [{ caliber: '.22 lr', lengthMm: 500, twistIn: 16 }] }]);
+    const customAmmo = sanitizeAmmoList([{ manufacturer: 'Testmarke', caliber: '.22 lr', ballistics: { dragModel: 'g1', bc: 0.12, tempCoef: 0.8 } }]);
+    const backup = JSON.parse(JSON.stringify(buildBackupObject({ customWeapons, customAmmo, customOptics, sessions: [], ballisticsEnabled: true })));
+    expect(mergeMasterList([], backup.customOptics, sanitizeOpticList)).toEqual(customOptics);
+    expect(mergeMasterList([], backup.customWeapons, sanitizeWeaponList)).toEqual(customWeapons);
+    expect(mergeMasterList([], backup.customAmmo, sanitizeAmmoList)).toEqual(customAmmo);
+    expect(backup.settings).toEqual({ ballisticsEnabled: true });
+    expect(planBackupSettings({}, backup.settings)).toEqual({ ballisticsEnabled: true });
+    // Backup einer älteren App-Version: ohne Feld customOptics, Waffen/Munition ohne Ballistik
+    const old = buildBackupObject({ customWeapons: [{ name: 'Alt', calibers: ['9x19'] }], customAmmo: [], sessions: [] });
+    delete old.customOptics;
+    expect(mergeMasterList([], old.customOptics, sanitizeOpticList)).toEqual([]);
+    expect(sanitizeWeaponList(old.customWeapons)[0]).not.toHaveProperty('barrels');
   });
 
   it('enthält die MantisX-IDs gelöschter Einträge (bereinigt, sortiert)', () => {

@@ -10,6 +10,7 @@ import { setSectionSummary } from './collapsible.js';
 import { byId } from './dom.js';
 import { triggerBlobDownload } from './export.js';
 import { renderHomeView } from './home.js';
+import { renderBallisticsUI } from './master/optics.js';
 
 // Browser bitten, die Daten nicht von selbst zu löschen (Safari: 7-Tage-Regel, Android: Speicherknappheit).
 export async function requestPersistentStorage() {
@@ -114,6 +115,7 @@ export async function shareOrDownloadJson(json, filename, title) {
 export async function loadSettingsFromDb() {
   store.mantisEnabled = (await dbGetMeta('mantisEnabled', false)) === true;
   store.laserEnabled = (await dbGetMeta('laserEnabled', false)) === true;
+  store.ballisticsEnabled = (await dbGetMeta('ballisticsEnabled', false)) === true;
   store.recordOptions = sanitizeRecordOptions(await dbGetMeta('recordOptions', null));
 }
 
@@ -132,8 +134,16 @@ export async function setLaserEnabled(enabled) {
   renderLaserImport();
 }
 
+// Einstellungen → Funktionen: Ballistik (wird über den Cloud-Abgleich geteilt)
+export async function setBallisticsEnabled(enabled) {
+  store.ballisticsEnabled = Boolean(enabled);
+  await dbSetMeta('ballisticsEnabled', store.ballisticsEnabled);
+  renderBallisticsUI();
+}
+
 export function bindStorageEvents() {
   byId('toggleMantis').addEventListener('change', (e) => setMantisEnabled(e.target.checked));
   byId('toggleLaser').addEventListener('change', (e) => setLaserEnabled(e.target.checked));
+  byId('toggleBallistics').addEventListener('change', (e) => setBallisticsEnabled(e.target.checked));
   byId('toggleBackupReminder').addEventListener('change', (e) => setBackupReminderEnabled(e.target.checked));
 }

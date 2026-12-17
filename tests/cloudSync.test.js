@@ -111,6 +111,21 @@ describe('planRemoteApply', () => {
     expect(plan.journal.entries['weapon:w1'].h).toBe(hashRecord(w1));
   });
 
+  it('Ballistik: Optik und Laufdaten/Ballistik-Angaben kommen vollständig an (Art optic, Meta customOptics)', () => {
+    const optic = { id: 'opt_1', name: 'Testoptik 4-16x44', focalPlane: 'sfp', calibrationMag: 12, unit: 'mrad', clickValue: 0.1, zeroStop: true, travelAboveZero: 8 };
+    const w1 = { id: 'w1', name: 'Testbüchse', calibers: ['.22 lr'], barrels: [{ caliber: '.22 lr', lengthMm: 500, twistIn: 16, twistDir: 'right' }] };
+    const plan = planRemoteApply(baseState(), [
+      { kind: 'optic', id: 'opt_1', updatedAt: T1, deletedAt: null, record: optic },
+      { kind: 'weapon', id: 'w1', updatedAt: T1, deletedAt: null, record: w1 },
+      { kind: 'setting', id: 'ballisticsEnabled', updatedAt: T1, deletedAt: null, record: { value: true } }
+    ], NOW);
+    expect(plan.skipped).toEqual([]);
+    expect(plan.meta.customOptics).toEqual([optic]);
+    expect(plan.meta.customWeapons).toEqual([w1]);
+    expect(plan.meta.ballisticsEnabled).toBe(true);
+    expect(plan.journal.entries['optic:opt_1'].h).toBe(hashRecord(optic));
+  });
+
   it('eingespielte Stände gelten danach nicht als lokale Änderung (kein Zurückschicken)', () => {
     const state = baseState();
     const s2 = { id: 's2', updatedAt: T1, date: '2026-12-02' };

@@ -6,6 +6,7 @@ export const store = {
   state: createNewEditorState(), // Aktuell im Editor bearbeitetes Training
   sessions: [],             // Alle aus IndexedDB geladenen Einträge
   customWeapons: [],        // In IndexedDB Meta gespeichert
+  customOptics: [],         // Optiken (Ballistik), in IndexedDB Meta gespeichert
   customAmmo: [],           // Munitions-Datensätze, in IndexedDB Meta gespeichert
   scoringProfiles: [],      // Wertungsmodi (Stammdaten)
   targets: [],              // Scheiben: Maße und Punktewertung (Stammdaten)
@@ -16,6 +17,7 @@ export const store = {
   authorityLog: [],         // Nachweis: Behördenkontakte & Kontrollen (neueste zuerst)
   trash: [],                // Papierkorb: gelöschte Einträge [{ id, deletedAt, session }] (30 Tage)
   weaponEditId: null,       // Stammdaten: bearbeitete Waffe (null = neu)
+  opticEditId: null,        // Stammdaten: bearbeitete Optik (null = neu)
   profileEditId: null,      // Stammdaten: bearbeiteter Wertungsmodus (null = neu)
   targetEditId: null,       // Stammdaten: bearbeitete Scheibe (null = neu)
   rangeEditId: null,        // Stammdaten: bearbeiteter Schießstand (null = neu)
@@ -28,6 +30,7 @@ export const store = {
   isDirty: false,           // Ungespeicherte Änderungen im Editor?
   storagePersisted: null,   // true = Browser löscht die Daten nicht von selbst
   mantisEnabled: false,     // Einstellungen → Funktionen: MantisX-Daten bei Training/DryFire erfassbar
+  ballisticsEnabled: false, // Einstellungen → Funktionen: Ballistik (Optiken, Lauf- und Geschossdaten)
   laserEnabled: false,      // Einstellungen → Funktionen: Laser Academy (CSV-Import der Laser-Sessions)
   mantisDeletedIds: [],     // MantisX-IDs gelöschter Einträge (Meta mantisDeletedIds; Cloud-Abgleich + JSON-Backup)
   buildInfo: { version: '', commit: '', date: '', pr: '' }, // Version und Stand dieser App (aus <meta name="app-build">)

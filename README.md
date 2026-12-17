@@ -58,7 +58,7 @@ verlässt sie die App.
     (z. B. „Bewerb · 01.06. · SV Musterstadt“, „Ringwertung · 25m · 4 × 5“, „Platz 3 / 20“), offen den
     „Stammdaten“-Knopf. Beim Öffnen oder Neuanlegen einer Aktivität sind alle Karten offen; beim Wechsel Treffer ↔ Setup
     bleiben zugeklappte Karten zu. Ablauf-Kurzform im Kopf von „Ablauf festlegen“: „4 × 5 = 20 Schuss“
-  - **Einstellungen → Funktionen**: jede Funktion (MantisX, Laser Academy, KI-Scheibenfoto) als eigener Klapp-Punkt, beim Öffnen
+  - **Einstellungen → Funktionen**: jede Funktion (MantisX, Laser Academy, Ballistik, KI-Scheibenfoto) als eigener Klapp-Punkt, beim Öffnen
     immer zugeklappt; der Kopf zeigt den Status („Aktiviert“/„Aus“ bzw. „Verfügbar“), je Funktion ein ⓘ
   - **MantisX** (Training und DryFire, Häkchen „MantisX-Daten“) erst nach Freischalten unter **Einstellungen →
     Funktionen → MantisX** (Standard: aus; mit Cloud-Abgleich auf allen Geräten gleich); Einträge mit MantisX-Daten zeigen die Karte immer
@@ -147,7 +147,7 @@ verlässt sie die App.
     Trefferbild-PNG die Streuung zusätzlich in mrad und MOA (mrad = mm ÷ m, 1 MOA = 1/60°) und – ab 3 Treffern, bei
     Langwaffen (AR, Präzision) und Aktivitäten ohne Waffe – die **Visierkorrektur** in mrad und MOA, z. B. „Visier (50 m):
     ↑ 0,50 mrad (1,7 MOA) · → 0,36 mrad (1,2 MOA)“ (Pfeile: wohin der Treffpunkt verlegt wird, wie die Turm-Beschriftung).
-    Klicks folgen mit den Optik-Stammdaten (Ballistik, Phase 1).
+    Klicks folgen mit dem Ballistik-Rechner (Optik aus den Stammdaten).
     Öffnen über den goldenen Knopf **Trefferbild** in der Wertungs-Zeile des Treffer-Tabs (neben „Treffer leeren“;
     die Zeile zeigt nur den Wertungsmodus, der Ablauf steht im Setup)
   - **Scheibenfoto mit KI auswerten (Claude oder Gemini)**: Foto je Serie in ein Claude-Projekt bzw. einen Gemini-Skill
@@ -167,7 +167,15 @@ verlässt sie die App.
   Schnellauswahl; Waffenart → Waffen-Icon; nach Waffenart gruppiert), Munition
   (Hersteller, Produktlinie, Kaliber, Geschosstyp, Gewicht in gr mit Umrechnung in g, **Geschwindigkeitsklasse**
   Subsonic/SV/HV/Hyper, V0 in fps oder m/s mit Umrechnung, Stück je Packung, Artikel-Nr., **Los-Nr.** – das Los
-  gehört zur Bezeichnung, „Als neue Munition speichern“ legt ein neues Los an; nach Kaliber gruppiert), **Schießstände** (Adresse mit Länderauswahl – Standard Österreich –, Homepage,
+  gehört zur Bezeichnung, „Als neue Munition speichern“ legt ein neues Los an; nach Kaliber gruppiert),
+  **Ballistik** (Funktion unter Einstellungen → Funktionen, Standard: aus; Freigabe `ballisticsEnabled` mit Cloud-Abgleich
+  und Backup; ausgeschaltet bleiben alle Angaben erhalten): **Optiken** (Katalog mit Herstellerangaben – Vector Optics Paragon
+  3-15x50 SFP Gen II (SCOM-25) mit VPA-2 MIL, Constantine 1-8x24 VCO-1 MIL, Steiner Ranger 6 3-18x56 4A-I – oder eigene Eingabe: Bildebene FFP/SFP mit
+  Kalibrier-Vergrößerung, Vergrößerung, Einheit mrad/MOA, Klickwert, Verstellweg Höhe/Seite, Türme mit Kappen, Zero-Stop mit
+  Weg über Null, Absehen aus dem Absehen-Katalog oder eigener Name; Winkel auch als „1 cm/100 m“, „1/10 MIL“ oder „170 cm“),
+  **Laufdaten je Kaliber** an der Waffe (Lauflänge in mm oder Zoll, Drall 1:x″ rechts/links) und ein Block **Ballistik**
+  bei der Munition (Luftwiderstand G1/G7/KK-Modell, BC, Geschosslänge, Ø, Testlauf, Temperatur-Einfluss der V0);
+  Rechner und Schusstafel folgen, **Schießstände** (Adresse mit Länderauswahl – Standard Österreich –, Homepage,
   Telefon, E-Mail, Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC, Öffnungszeiten je Wochentag mit
   Von/Bis – in der Liste jeder Tag eine Zeile –, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps), **Scheiben** (Maße – höchster Ring, Ø, Ringbreite, Ø Innenzone, Spiegel, übliches Kaliber – und
   Punktewertung: Innenzone „als X“ oder „eigene Zahl“, z. B. „Präzision 1–10 + X“ / „Präzision 1–11“; ohne Maße nur Höchstwert; gezeichnetes Bild;
@@ -321,7 +329,9 @@ src/
       sessionType.js  Arten (Training, Bewerb, DryFire, Weiterbildung, Siegerehrung): Schussdaten, Zählung
       record.js       Trainingsnachweis (Zeitraum, Filter, Druck-HTML); sensor.js MantisX-Daten; navStack.js Zurück-Verlauf
       competition.js  Name, Platzierung, Gesamtergebnis (Siegerehrung, Bewerb ohne Ablauf), Bericht/Notiz, Textumbruch
-      masterdata.js   Stammdaten: Waffen & Wertungsmodi (bestimmen die Icons), Munition zur Waffe
+      masterdata.js   Stammdaten: Waffen & Wertungsmodi (bestimmen die Icons), Munition zur Waffe, Laufdaten je Kaliber
+      optics.js       Stammdaten Optik (Ballistik): Datensatz, Winkel lesen (mrad/MOA/cm auf 100 m), Optik-Katalog
+      reticles.js     Absehen-Katalog (Ballistik): Einheit, Bildebene, Kalibrierung, Haltemarken
       ranges.js       Stammdaten: Schießstände, Adresse, Google-Maps-Route
       people.js       Stammdaten: Schütze und Vereine; authority.js Behördenkontakte & Kontrollen
       refs.js         Verknüpfung Eintrag ↔ Stammdaten über IDs (Zuordnung älterer Einträge, Namen nachführen)
@@ -361,7 +371,7 @@ src/
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Nachweis (proof),
                       Einstellungen (backup; Übersicht/Unterseiten in settingsNav), Papierkorb (trash), Cloud-Einrichtung (cloud), -Abgleich (cloudSync) und Geräte-Link (deviceLink)
       master.js       Stammdaten-Ansicht (Einstieg)
-      master/         common (Listenzeile, Speichern), weapons, targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, people, ranges; Munition in ui/ammo.js
+      master/         common (Listenzeile, Speichern), weapons, optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, people, ranges; Munition in ui/ammo.js
 scripts/build.mjs     baut dist/: bündelt die App in eine Datei (esbuild + Tailwind CLI + Base64-Schriften), sw.js,
                       version.json (Version, Commit, Datum, PR – auch in <meta name="app-build"> der App), public/
 scripts/icons.mjs     erzeugt die PNG-App-Icons (192, 512, maskable, Apple 180) aus public/icons/icon.svg
