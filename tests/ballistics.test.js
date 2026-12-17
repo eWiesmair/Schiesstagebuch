@@ -111,6 +111,34 @@ describe('Flugbahn', () => {
   });
 });
 
+// Unabhängige Referenz: py-ballisticcalc 2.1.0 (Fleck bei 15 °C / 1013,25 hPa / 0 % Feuchte, ohne Drall-Abdrift;
+// Wind 4,4704 m/s von rechts). Werte: [Entfernung m, Korrektur in NATO-Strich (6400), Seite m, v m/s, Zeit s].
+describe('Flugbahn gegen Referenzrechnung (py-ballisticcalc)', () => {
+  const MIL_TO_MRAD = ((2 * Math.PI) / 6400) * 1000;
+  const CASES = [
+    ['KK G1 0,12 · 327 m/s · Fleck 50 m', { bc: 0.12, dragModel: 'g1', v0: 327, sightHeight: 0.055, zero: 50 }, {},
+      [[25, 0.187, 0, 309.5, 0.0787], [50, 0.004, 0, 295.3, 0.1614], [100, -2.297, 0, 272.8, 0.3378], [150, -5.301, 0, 254.7, 0.5277]]],
+    ['G1 0,462 · 792 m/s · Wind 3 Uhr', { bc: 0.462, dragModel: 'g1', v0: 792, sightHeight: 0.04, zero: 100 }, { wind: { speed: 4.4704, clock: 3 } },
+      [[100, 0.001, -0.0242, 728.4, 0.1317], [300, -1.736, -0.2367, 610.1, 0.4317], [600, -5.819, -1.0876, 457.3, 1.0009], [900, -12.082, -2.7839, 348.5, 1.7591]]],
+    ['G7 0,223 · 838 m/s', { bc: 0.223, dragModel: 'g7', v0: 838, sightHeight: 0.05, zero: 100 }, {},
+      [[100, 0, 0, 769.6, 0.1245], [300, -1.461, 0, 642.6, 0.409], [600, -5.126, 0, 474.7, 0.952], [1000, -13.721, 0, 312.8, 2.0202]]],
+    ['G7 0,223 · 838 m/s · −5 °C / 950 hPa', { bc: 0.223, dragModel: 'g7', v0: 838, sightHeight: 0.05, zero: 100 }, { weather: { tempC: -5, pressureHpa: 950, humidity: 0 } },
+      [[100, 0.001, 0, 770.3, 0.1245], [300, -1.457, 0, 644.1, 0.4085], [600, -5.1, 0, 477.7, 0.9492], [1000, -13.595, 0, 307.4, 2.0136]]]
+  ];
+  it.each(CASES)('%s: Korrektur ±0,01 mrad, v ±0,3 m/s, Zeit ±1 ms, Seite ±3 mm', (_, g, c, rows) => {
+    const { zero, ...gun } = g;
+    const elevation = findZeroElevation({ ...gun, zeroRange: zero, weather: STANDARD_WEATHER });
+    const pts = flyTrajectory({ ...gun, elevation, weather: c.weather || STANDARD_WEATHER, wind: c.wind, ranges: rows.map((r) => r[0]) });
+    rows.forEach(([range, mil, side, v, t], i) => {
+      const p = pts[i];
+      expect(Math.abs(Math.atan2(p.up, range) * 1000 - mil * MIL_TO_MRAD)).toBeLessThan(0.01);
+      expect(Math.abs(p.velocity - v)).toBeLessThan(0.3);
+      expect(Math.abs(p.time - t)).toBeLessThan(0.001);
+      expect(Math.abs(p.right - side)).toBeLessThan(0.003);
+    });
+  });
+});
+
 describe('Drall', () => {
   it('Miller: gewohnter Bereich, Formel mit Umrechnung, Bewertung', () => {
     // .308, 168 gr, 30,9 mm lang, Drall 1:12″, 2800 fps, Standardwetter
