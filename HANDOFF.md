@@ -1,44 +1,40 @@
 # HANDOFF
-- **Datum:** 2026-12-17 | **Branch/Tag:** `claude/upbeat-hopper-3398pt` (PR „Stammdaten-Vorlage: Laser Ringscheibe entfernt“, Basis main nach #158) | **Status:** `stabil`
+- **Datum:** 2026-12-17 | **Branch/Tag:** `claude/nifty-cerf-3xzl4x` (PR #160 „Ballistik Phase 0“, Basis main nach #159) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu: Vorlage ohne Laser Ringscheibe.** `tg_laser_ring` aus `public/vorlagen/stammdaten.json` entfernt (Ringscheibe `4-7` ist fest in `core/laser.js` eingebaut, Trefferbild über `getLaserRingFace`; Vorlageneintrag wurde nie gebraucht). Test „Vorlage passt zu Maßen“ entfernt; E2E `emptyApp.spec.js` auf 8 Scheiben / 11 Datensätze angepasst; README angepasst. Verifiziert: 594 Unit-Tests, E2E 174/174 (emptyApp lokal grün, Rest unverändert). Schon übernommene Scheibe bleibt in Nutzerdaten, manuell löschbar.
-- **Neu (#158): neue App startet leer.** Nutzerentscheid: Standards nicht mehr automatisch, Vorlage mit allen Scheiben + 3 Wertungsmodi (1A), Vorlage nur online (2A), Hinweis nur auf der Startseite; bestehende Daten bleiben (2A).
-  - `resolveStartupMasterData(savedProfiles, savedTargets)` (`core/masterdata.js`): neue DB → `scoringProfiles`/`targets` als `[]` gespeichert, Journal leer (vorher 11 Datensätze). Ältere DB mit Wertungsmodi ohne `targets` → eingebaute Scheiben wie bisher. Genutzt in `main.js` und `ui/cloudSync.js` (`reloadFromDb`).
-  - Bugfix dadurch: nach Löschen der Browserdaten bekamen neu angelegte Standards einen neuen Zeitstempel und überschrieben beim ersten Abgleich geänderte Standards in der Cloud. Jetzt: leeres Gerät holt alles ohne Rückfrage.
-  - Startseite `#homeSetupHint` („Noch kein Wertungsmodus“, nur bei 0 Wertungsmodi): `#btnHomeLoadTemplate` → `loadMasterTemplate` (Vorschau wie bisher), `#btnHomeCreateProfile` → `gotoMaster('profiles')`. `refreshAfterMasterImport` zeichnet die Startseite neu.
-  - Vorlage `public/vorlagen/stammdaten.json`: 8 Scheiben (alle `TARGET_TEMPLATES`) + Wertungsmodi = `DEFAULT_SCORING_PROFILES` (Unit-Test sichert Gleichheit).
-  - Erfassen ohne Wertungsmodus geht (Ringe 0–10); Auswahl zeigt „— Noch keine Wertungsmodi in den Stammdaten —“.
-  - Treffer-Link (`ui/shotPlot.js` `setTargetForLink`): ohne eigene Scheibe der Art → eingebaute Vorlage, nur in der Aktivität.
-  - Verifiziert lokal: Lint, 595 Unit-Tests, E2E 174/174, Firebase-Emulator 12/12 + Regeln 14/14; Screenshots vorher/nachher (Pixel 7).
-- **#157:** MantisX-Einzelschüsse (`mantisShots`, Tabelle je Durchgang, Nachtragen). **#156:** 27 Laser-Academy-Scheiben. **#152/#151:** Laser Academy (`laserEnabled`, CSV-Import).
+- **Neu: Ballistik Phase 0 – Visierkorrektur und Streuung als Winkel im Trefferbild.** Nur Anzeige, keine Datenänderung.
+  - `core/shotPlot.js`: `parseDistance` (Freitext „50m“, „50 m“, „25“, „100 yd“ → `{ meters, label }`, sonst `null`; 1–3000 m), `getGroupAngles(state, group)`, `describeGroupAngles`, `isSightCorrectionWeapon` (Waffenart `ar`/`precision` oder keine Waffe), `MOA_PER_MRAD` (1 MOA = 1/60°), `MIN_CORRECTION_SHOTS = 3`. mrad = mm ÷ m.
+  - Anzeige: Editor-Trefferbild `#plotAngles` (aktuelle Runde, zwei Zeilen), Eintrag `#entryPlotAngles` (alle Treffer), PNG (`core/canvas/plot.js`): Streuung mit mrad/MOA, 4. Kachel „Visier bei 50 m“ → Abstand 120 statt 150 px, Legende 5-spaltig.
+  - Pfeile = wohin der Treffpunkt verlegt wird (↑/↓, →/←); auf 0,01 mrad gerundet 0 → kein Pfeil.
+  - Verifiziert lokal: Lint, 602 Unit-Tests, E2E 178/178; Screenshots vorher/nachher (Pixel 7), PNG mit 1 und 10 Runden.
+- **#159/#158:** neue App startet ohne Standard-Wertungsmodi/Scheiben; Vorlage `public/vorlagen/stammdaten.json` (8 Scheiben + 3 Wertungsmodi), Hinweis auf der Startseite.
+- **#157:** MantisX-Einzelschüsse. **#156:** 27 Laser-Academy-Scheiben. **#152/#151:** Laser Academy.
 
 ## Relevante Dateien
-- `src/js/core/masterdata.js`: `resolveStartupMasterData`, `DEFAULT_SCORING_PROFILES` (nur noch Referenz für Vorlage/Tests).
-- `src/js/main.js`, `src/js/ui/cloudSync.js`: Startlogik ohne Standards.
-- `src/views/home.html`, `src/js/ui/home.js`, `src/js/ui/events.js`, `src/js/ui/backup.js` (`loadMasterTemplate` sperrt beide Knöpfe).
-- `src/js/ui/shotPlot.js`: Rückfall auf eingebaute Scheiben beim Treffer-Link.
-- `public/vorlagen/stammdaten.json`: Vorlage (Scheiben + Wertungsmodi).
-- Tests: `tests/masterdata.test.js` (Startlogik), `tests/share.test.js` (Vorlage), `e2e/emptyApp.spec.js` (neu), `e2e/seed.js` (neu: `seedDefaultMasterData`), `e2e/helpers.js` (Option `masterData: 'empty' | 'defaults'`), `e2e-firebase/cloud.spec.js` (`openApp` legt Standards je Gerät an; Test „Neues, leeres Gerät“).
+- `src/js/core/shotPlot.js`: Winkel-Funktionen (neu, am Dateiende).
+- `src/js/ui/shotPlot.js`, `src/js/ui/entryView.js`, `src/views/dialogs.html`, `src/views/entry.html`: Winkel-Zeilen.
+- `src/js/core/canvas/plot.js`: PNG-Kacheln/Legende.
+- Tests: `tests/shotPlot.test.js` („Winkel: Visierkorrektur und Streuung“, PNG-Kacheln), `e2e/shotPlot.spec.js` (Editor + Eintrag, ohne Distanz).
+- Ballistik-Konzept (klickbarer Entwurf, privat): https://claude.ai/artifact/4CXgWNa2pstGf7W785HACF
 
 ## Entscheidungen & verworfene Ansätze
-- E2E-Standard ist die leere App; Specs, die auf Standards aufbauen (master, sessionTypes, shotPlot, trash, perf, firebase), setzen sie per Seed (Meta direkt in IndexedDB + Reload; Journal gleicht die App beim Start ab).
-- Datenkonsistenz: keine neue Datenstruktur/Meta, kein `DB_VERSION`/Schema-Wechsel; Backup/Sync unverändert.
-- Treffer-Link: Rückfall nur, wenn keine eigene Scheibe der Art existiert (eigene Auswahl bleibt maßgeblich).
-- Verworfen: Vorlagen sichtbar lassen, aber erst bei Änderung abgleichen (komplexe Sync-Logik); Vorlage zusätzlich offline einbauen; Hinweis auch beim Erfassen; vorhandene unveränderte Standards automatisch löschen.
-- Bisherige gelten: Datenkonsistenz-Test nie abschwächen; IndexedDB nur über `core/db.js`; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen; nur erfundene Testdaten.
+- **Ballistik-Konzept (Nutzer):** Stand + Long Range, Physik vollständig, Oberfläche zuerst für den Stand; Funktion „Ballistik“ unter Einstellungen → Funktionen (Standard aus); Wetter offline + optional Open-Meteo per Knopf; kleine Geschoss-Vorlage (Herstellerangaben, online wie Stammdaten-Vorlage); keine lizenzierten Bibliotheken.
+- **Datenmodell Ballistik (Nutzer):** Laufdaten (Lauflänge, Drall) an der Waffe je Kaliber (neben `calibers`, damit alte Versionen lesen); Geschossdaten (BC/Modell, Länge, Ø, Testlauf, Temperatur-Koeffizient) an der Munition; neue Stammdaten **Optik** (Einheit, Klickwert, Verstellweg, Turm-Faktor, Bildebene, Kalibrier-Vergrößerung, Vergrößerungsbereich, Absehen aus Katalog); neuer Datensatz **Kombination** (Waffe+Kaliber+Optik+Munition: Visierhöhe, Fleck, Bedingungen, gemessene V0, Kalibrierung). Zwei Lauflängen im selben Kaliber = zwei Waffen. Neue Felder mit höherer Schema-Version (Cloud-Abgleich überschreibt höhere Version nicht).
+- **Nutzer-Waffen:** Ruger Precision Rifle .22 lr mit Vector Optics Paragon 3-15x50 SFP, Absehen SCOM-25 (0,1 mrad/Klick, kalibriert bei 10×); AR15 mit anderer Optik; geplantes Jagdgewehr mit eigener Optik.
+- **Aus Nutzer-Tool (SCOM-25-Absehenrechner) übernehmen:** Haltepunkt (X) im Absehen, Modi Turm/Absehen/kombiniert, SFP-Umrechnung (Strich × Kalibrier-Vergr. ÷ Vergr.), Warnung außerhalb der Skala, Korrektur als Winkeldifferenz. Nicht übernehmen: erfundene Baum-Ebenen 2/4/6/8 (echtes SCOM-25 nur 1,3,5,7,9), Herstellerlogo, dessen Rechenkern/Technik.
+- Phase 0: Klicks erst mit Optik (1A); Visierzeile nur Langwaffe/ohne Waffe (2B); ab 3 Treffern (3B).
+- Bisherige gelten: Datenkonsistenz-Test nie abschwächen; IndexedDB nur über `core/db.js`; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen; nur erfundene Testdaten; E2E-Standard leere App, Standards per Seed.
 
 ## Offene Punkte & bekannte Bugs
-- Perf-Test (`e2e-perf`) scheitert in der Claude-Cloud-Umgebung auch auf main (Klick auf `#tabBtnHits` unter CPU-Drosselung); in der CI grün.
-- Vorlage-Namen „Schnellfeuer …“ (Datei) ≠ eingebaut „Duell …“ (gleiche IDs) – nicht angeglichen (Datei so übernommen).
-- Wertungsmodus „Ringwertung“ aus der Vorlage ohne deren Scheibe übernommen → „Scheibe fehlt“ (Vorschau erlaubt Einzelauswahl).
-- Mehrbenutzer: Sicherheitsregeln an eine `uid` gebunden; Kontowechsel im selben Browser lädt lokale Daten ins neue Konto (dokumentiert, keine Sperre).
-- Idee offen: „Wiederherstellungs-Link“ (Geräte-Link als Lesezeichen) bzw. Cloud-Konfiguration im JSON-Backup.
-- MantisX: Einheiten `rw`/`mr`/„Angle“ nicht am echten Export geprüft; Einzelschüsse nicht im PNG/Nachweis; ältere App-Versionen verwerfen `mantisShots`/`laser`/`laserShots` beim Neuspeichern.
-- Laser: 24 Scheiben nur aus Bildern vermessen; Score ≥ 2 als Ring gewertet; „daneben“ bei mehreren Scheiben nicht gezeichnet.
-- **Git-Historie enthält alte echte Werte** (frühere Commits/PR-Refs) – Nutzerentscheid offen.
-- Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2 (3, 4, 5, 6, 9, 10, 12, 13), Schnappschuss vor Import, „Rückgängig“ im Lösch-Hinweis, Geräte-Link/QR am Handy, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
+- Distanz-Freitext mit Zusatz („25m Halle“) → keine Winkel (bewusst streng).
+- Perf-Test (`e2e-perf`) scheitert in der Claude-Cloud-Umgebung auch auf main; in der CI grün.
+- Vorlage-Namen „Schnellfeuer …“ (Datei) ≠ eingebaut „Duell …“; „Ringwertung“ aus Vorlage ohne Scheibe → „Scheibe fehlt“.
+- Mehrbenutzer: Regeln an eine `uid` gebunden; Kontowechsel im selben Browser lädt lokale Daten ins neue Konto.
+- MantisX: Einheiten `rw`/`mr`/„Angle“ nicht am echten Export geprüft; Einzelschüsse nicht im PNG/Nachweis; ältere Versionen verwerfen `mantisShots`/`laser`/`laserShots` beim Neuspeichern.
+- Laser: 24 Scheiben nur aus Bildern vermessen; Score ≥ 2 als Ring; „daneben“ bei mehreren Scheiben nicht gezeichnet.
+- **Git-Historie enthält alte echte Werte** – Nutzerentscheid offen.
+- Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, Schnappschuss vor Import, „Rückgängig“ im Lösch-Hinweis, Geräte-Link/QR am Handy, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Nutzer: neue App (z. B. privates Fenster) öffnen → Hinweis prüfen → „Vorlage laden“; Gerät nach Löschen der Browserdaten per Geräte-Link neu verbinden und prüfen, dass alles ohne Rückfrage kommt.
-- Danach: Wiederherstellungs-Link (Konzept-Karte) oder PR 4 Auswertung (Verlauf Ø Ring/Score, Treffpunkt, Tempo).
+- Ballistik **Phase 1**, PR 1: Stammdaten erweitern (Waffe je Kaliber: Lauflänge/Drall; Munition: BC/Geschoss; Optik neu inkl. Sync-Art, Backup, Papierkorb, `dataConsistency`, Doku) → vorher Konzept-Karte zeigen. Offen beim Nutzer: Art der AR15-Optik (Leuchtpunkt oder Zielfernrohr).
+- Danach PR 2 Kombination + Rechenkern `core/ballistics/` (G1/G7 + KK-Modell, GEE, Energie), PR 3 Rechner/Schusstafel.
