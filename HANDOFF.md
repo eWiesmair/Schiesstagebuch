@@ -7,7 +7,7 @@
   - **Kontrolltabelle** im Formular (Standardwetter, kein Wind): Fleck ≤ 75 m → 25/50/100 m, sonst 100/200/300 m; Höhe in mrad/MOA, Klicks ↑/↓, V. Hinweise: Drallstabilität (Miller), Schallgrenze, KK = G1, „V0 messen“ bei Lauf > 25 mm kürzer als Testlauf, fehlende Angaben.
   - Löschen von Waffe/Optik/Munition nennt „In n Kombinationen verwendet“; Liste zeigt „Optik fehlt“ usw.
   - **Rechenkern `core/ballistics/`:** G1/G7-Normtabellen (79/84 Punkte, gegen py-ballisticcalc 2.1.0 Tabellen geprüft: identisch), Luftdichte (Temperatur, Druck, Feuchte) und Schall, Punktmasse mit RK4 (Schritt 0,5 ms), Wind als Uhrzeit, Schusswinkel, Fleck-Suche, Drall-Abdrift (Litz, auf Fleck genullt), Energie, Unterschall-Entfernung (5-m-Raster).
-  - Verifiziert lokal: Lint, 646 Unit-Tests (u. a. Wurfparabel ohne Widerstand, Fleck, Schrittweite, Wind-Symmetrie, Schusswinkel), E2E 186/186; Screenshots vorher/nachher (Pixel 7). `e2e-firebase` nur in der CI.
+  - Verifiziert lokal: Lint, 650 Unit-Tests (u. a. Wurfparabel ohne Widerstand, Fleck, Schrittweite, Wind-Symmetrie, Schusswinkel; Flugbahn gegen py-ballisticcalc 2.1.0 in 4 Fällen G1/G7/KK/Wind/Kälte bis 1000 m: max. 0,004 mrad, 0,1 m/s, 1 mm Seite), E2E 186/186; Screenshots vorher/nachher (Pixel 7). `e2e-firebase` nur in der CI.
 - **#161:** Ballistik-Stammdaten – Funktion „Ballistik“ (`ballisticsEnabled`), Optiken mit Katalog (Paragon 3-15×50 SFP Gen II/VPA-2 MIL, Constantine 1-8×24/VCO-1 MIL, Steiner Ranger 6 3-18×56/4A-I), Absehen-Katalog (Zahlen), Laufdaten je Kaliber an der Waffe, Ballistik-Block der Munition; Schema 5 → 6.
 - **#160:** Ballistik Phase 0 – Visierkorrektur und Streuung als Winkel im Trefferbild.
 
@@ -30,7 +30,7 @@
 - Bisherige gelten: Datenkonsistenz-Test nie abschwächen; IndexedDB nur über `core/db.js`; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen; nur erfundene Testdaten.
 
 ## Offene Punkte & bekannte Bugs
-- Vergleich der Flugbahn mit einer unabhängigen Referenzrechnung (py-ballisticcalc als Prüfwerkzeug) nicht abgeschlossen: Lauf wurde in der Sitzung blockiert; Physik-Grenzfälle sind getestet. Herstellertafeln der Nutzer-Munition fehlen noch (Munition unbekannt).
+- Herstellertafeln der Nutzer-Munition fehlen noch (Munition unbekannt).
 - Miller-Stabilität ist für Rundkopf-Blei (.22 lr) nur grob (zeigt „grenzwertig“ ~1,1 bei 1:16).
 - Absehen-Grafik (Phase 2): VPA-2-Feinmaße nur grob aus der Zeichnung; VCO-1-Wind-Punkte ohne Maße.
 - Perf-Test (`e2e-perf`) scheitert in der Claude-Cloud-Umgebung auch auf main; in der CI grün.
