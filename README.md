@@ -91,8 +91,7 @@ verlässt sie die App.
     Eckmarken). Übersicht unter **Stammdaten → Laser-Scheiben** (nur mit eingeschalteter Funktion, nur ansehen).
     **Unbekannte Scheiben** (neu bei der Laser Academy) werden vor dem Import gemeldet (Sessions/Schüsse, Kennung bitte
     melden, dann wird sie eingebaut); sie werden mit allen Schüssen importiert und erscheinen nach dem Einbau. Tutorials werden standardmäßig übersprungen (Häkchen). Erneuter Import, gelöschte
-    Einträge und entfernte Durchgänge wie bei MantisX (`mantisDeletedIds` enthält auch `la:`-IDs). Ringscheibe als
-    Vorlage „Laser Ringscheibe 1–10 + X“ (ISSF-Präzisionsscheibe verkleinert: 10er Ø 19,6 mm, Ringbreite 9,8 mm).
+    Einträge und entfernte Durchgänge wie bei MantisX (`mantisDeletedIds` enthält auch `la:`-IDs). Die Ringscheibe ist fest eingebaut (ISSF-Präzisionsscheibe verkleinert: 10er Ø 19,6 mm, Ringbreite 9,8 mm), keine Vorlage in den Stammdaten.
     Ältere App-Versionen verwerfen beim Speichern eines solchen Eintrags die Laser-Felder.
   - **Import-Name zum Suchen:** Der Import trägt bei neu angelegten DryFire-Einträgen die Quelle ins Feld „Übung /
     Programm“ ein (Tagebuch-Suche „laser“ bzw. „mantisx“; auch im Bild, Trainingsnachweis und Dateinamen); bestehende
@@ -211,7 +210,7 @@ verlässt sie die App.
   Backup: ohne Cloud-Abgleich nach 14 Tagen oder 5 Änderungen, mit Cloud-Abgleich höchstens einmal im Monat; je Gerät
   abschaltbar. Nach dem Speichern einer Aktivität erscheint nur ein Hinweis (kein Backup-/PNG-Angebot mehr).
 - **Stammdaten-Vorlage** – `public/vorlagen/stammdaten.json` (eine mit „Stammdaten speichern“ erzeugte Datei; nur
-  Scheiben – alle eingebauten plus Laser-Ringscheibe – und die Wertungsmodi Ringwertung, IPSC Minor, Fallscheiben; keine
+  Scheiben – alle eingebauten – und die Wertungsmodi Ringwertung, IPSC Minor, Fallscheiben; keine
   Personennamen oder Mitgliedsdaten, da öffentlich abrufbar) liegt neben
   der App auf GitHub Pages und wird nur auf Knopfdruck geladen (nicht im App-HTML, nicht im Offline-Cache; nur mit
   Internet). Aktualisieren: Datei im Git ersetzen und mergen – kein App-Update nötig.

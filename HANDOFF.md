@@ -1,12 +1,13 @@
 # HANDOFF
-- **Datum:** 2026-12-16 | **Branch/Tag:** `claude/happy-mayer-f8acu5` (PR #158 „Neue App startet ohne Standard-Wertungsmodi und -Scheiben“, Basis main nach #157) | **Status:** `stabil`
+- **Datum:** 2026-12-17 | **Branch/Tag:** `claude/upbeat-hopper-3398pt` (PR „Stammdaten-Vorlage: Laser Ringscheibe entfernt“, Basis main nach #158) | **Status:** `stabil`
 
 ## Aktueller Stand
+- **Neu: Vorlage ohne Laser Ringscheibe.** `tg_laser_ring` aus `public/vorlagen/stammdaten.json` entfernt (Ringscheibe `4-7` ist fest in `core/laser.js` eingebaut, Trefferbild über `getLaserRingFace`; Vorlageneintrag wurde nie gebraucht). Test „Vorlage passt zu Maßen“ entfernt; E2E `emptyApp.spec.js` auf 8 Scheiben / 11 Datensätze angepasst; README angepasst. Verifiziert: 594 Unit-Tests, E2E 174/174 (emptyApp lokal grün, Rest unverändert). Schon übernommene Scheibe bleibt in Nutzerdaten, manuell löschbar.
 - **Neu (#158): neue App startet leer.** Nutzerentscheid: Standards nicht mehr automatisch, Vorlage mit allen Scheiben + 3 Wertungsmodi (1A), Vorlage nur online (2A), Hinweis nur auf der Startseite; bestehende Daten bleiben (2A).
   - `resolveStartupMasterData(savedProfiles, savedTargets)` (`core/masterdata.js`): neue DB → `scoringProfiles`/`targets` als `[]` gespeichert, Journal leer (vorher 11 Datensätze). Ältere DB mit Wertungsmodi ohne `targets` → eingebaute Scheiben wie bisher. Genutzt in `main.js` und `ui/cloudSync.js` (`reloadFromDb`).
   - Bugfix dadurch: nach Löschen der Browserdaten bekamen neu angelegte Standards einen neuen Zeitstempel und überschrieben beim ersten Abgleich geänderte Standards in der Cloud. Jetzt: leeres Gerät holt alles ohne Rückfrage.
   - Startseite `#homeSetupHint` („Noch kein Wertungsmodus“, nur bei 0 Wertungsmodi): `#btnHomeLoadTemplate` → `loadMasterTemplate` (Vorschau wie bisher), `#btnHomeCreateProfile` → `gotoMaster('profiles')`. `refreshAfterMasterImport` zeichnet die Startseite neu.
-  - Vorlage `public/vorlagen/stammdaten.json`: 9 Scheiben (alle `TARGET_TEMPLATES` + `tg_laser_ring`) + Wertungsmodi = `DEFAULT_SCORING_PROFILES` (Unit-Test sichert Gleichheit).
+  - Vorlage `public/vorlagen/stammdaten.json`: 8 Scheiben (alle `TARGET_TEMPLATES`) + Wertungsmodi = `DEFAULT_SCORING_PROFILES` (Unit-Test sichert Gleichheit).
   - Erfassen ohne Wertungsmodus geht (Ringe 0–10); Auswahl zeigt „— Noch keine Wertungsmodi in den Stammdaten —“.
   - Treffer-Link (`ui/shotPlot.js` `setTargetForLink`): ohne eigene Scheibe der Art → eingebaute Vorlage, nur in der Aktivität.
   - Verifiziert lokal: Lint, 595 Unit-Tests, E2E 174/174, Firebase-Emulator 12/12 + Regeln 14/14; Screenshots vorher/nachher (Pixel 7).

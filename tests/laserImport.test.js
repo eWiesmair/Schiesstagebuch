@@ -14,7 +14,6 @@ import { mergeMantisDeletedIds } from '../src/js/core/journal.js';
 import { buildBackupObject, normalizeImportedSession } from '../src/js/core/backup.js';
 import { describeEntryDetails, summarizeEntry } from '../src/js/core/entry.js';
 import { cloneSessionToEditor } from '../src/js/core/model.js';
-import { sanitizeTarget } from '../src/js/core/targets.js';
 
 const TZ = 'Europe/Vienna';
 const sessionsCsv = parseMantisCsv(LASER_SESSIONS);
@@ -103,13 +102,6 @@ describe('Laser-Schüsse und Scheiben', () => {
     expect(laserShotToMm(ring, { x: 0.5, y: 236 / 512 })).toEqual({ x: 0, y: 9.8 }); // 18 px höher = 1 Ringbreite
     expect(laserShotToMm(ring, { s: 0 })).toBeNull();
     expect(laserShotToMm(getLaserTarget('40-43'), { x: 0.5, y: 0.5 })).toBeNull();
-  });
-
-  it('die Vorlage „Laser Ringscheibe“ passt zu den vermessenen Maßen', async () => {
-    const fs = await import('node:fs');
-    const template = JSON.parse(fs.readFileSync(new URL('../public/vorlagen/stammdaten.json', import.meta.url), 'utf8'));
-    const t = sanitizeTarget(template.targets.find(x => x.id === 'tg_laser_ring'));
-    expect(t).toMatchObject({ scaled: true, ringMax: 10, innerScoring: 'x', ...laserRingGeometryMm(getLaserTarget('4-7')) });
   });
 
   it('Kennzahlen: Punkte, Ringtreffer mit Ø, 1-Punkt-Treffer, daneben, nicht erkannt', () => {

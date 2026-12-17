@@ -33,12 +33,12 @@ test('Neue App: keine Datensätze, Hinweis auf der Startseite, Vorlage laden üb
   await page.route(TEMPLATE_URL, route => route.fulfill({ contentType: 'application/json', body: TEMPLATE }));
   await page.click('#btnHomeLoadTemplate');
   await visible(page, 'sharedImportModal');
-  await expect(page.locator('#sharedImportCats [data-category="targets"]')).toHaveText('Scheiben 9/9');
+  await expect(page.locator('#sharedImportCats [data-category="targets"]')).toHaveText('Scheiben 8/8');
   await expect(page.locator('#sharedImportCats [data-category="profiles"]')).toHaveText('Wertungsmodi 3/3');
   await page.click('#btnSharedImportOk');
-  await expect(page.locator('#toast')).toContainText('Stammdaten: 12 neu, 0 aktualisiert');
+  await expect(page.locator('#toast')).toContainText('Stammdaten: 11 neu, 0 aktualisiert');
   await expect(page.locator('#homeSetupHint')).toBeHidden();
-  expect(await journalCount(page)).toBe(12);
+  expect(await journalCount(page)).toBe(11);
 
   // Erfassen: erster Wertungsmodus der Vorlage ist gewählt
   await page.click('#homeTileEditor');
