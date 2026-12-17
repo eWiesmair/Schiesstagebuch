@@ -4,7 +4,7 @@
 ## Aktueller Stand
 - **Neu: Ballistik Phase 1, PR 1 – Stammdaten.** Funktion „Ballistik“ (Einstellungen → Funktionen, Standard aus, Setting `ballisticsEnabled`, abgeglichen). Aus = Felder nur ausgeblendet, Daten bleiben.
   - **Optiken** (neue Stammdaten, Meta-Schlüssel `customOptics`, Sync-Art `optic`): Katalog zuerst, eigene Eingabe als zweite Variante. Felder: Name, catalogId, Bildebene ffp/sfp, Kalibrier-Vergr. (nur SFP), Vergr. von/bis, Einheit mrad/moa, Klickwert, Verstellweg Höhe/Seite, Zero-Stop + Weg über Null, Turmkappen, Absehen (Katalog-ID oder Freitext-Name), Bemerkung. Winkel-Eingabe auch „1 cm/100 m“, „170 cm“, „>35 mil“ (`parseAngleText`).
-  - **Optik-Katalog** (`OPTIC_CATALOG`): Vector Optics Paragon 3-15×50 SFP Gen II, Modell SCOM-25 (SFP, kal. 10×, 26/26 mrad, offene Türme, VPA-2 MIL), Constantine 1-8×24 SCFF-60 (FFP, 35/35 mrad, Kappen, VCO-1 MIL), Steiner Ranger 6 3-18×56 2024 (SFP, 17/11 mrad, Zero-Stop 7,4 mrad über Null, Kappen, 4A-I).
+  - **Optik-Katalog** (`OPTIC_CATALOG`): Vector Optics Paragon 3-15×50 SFP Gen II, Modell SCOM-25 (SFP, kal. 10×, 26/26 mrad, offene Türme, kein Zero-Stop, VPA-2 MIL; vom Nutzer bestätigt), Constantine 1-8×24 SCFF-60 (FFP, 35/35 mrad, Kappen, VCO-1 MIL), Steiner Ranger 6 3-18×56 2024 (SFP, 17/11 mrad, Zero-Stop 7,4 mrad über Null, Kappen, 4A-I).
   - **Absehen-Katalog** (`core/reticles.js`): VPA-2 MIL (Skala oben 5/unten 10 mrad, Wind-Punktreihen bei 1/3/5/7/9 mrad mit ±1…±5), VCO-1 MIL (BDC 4–8), 4A-I (Maße in cm/100 m je Vergr., keine Haltemarken) – nur Zahlen, Grafik folgt.
   - **Waffe:** `barrels: [{ caliber, lengthMm, twistIn, twistDir }]` je Kaliber (nur wenn befüllt). Eingabe mm/cm/Zoll, Drall „1:16“/„1:254 mm“.
   - **Munition:** `ballistics: { dragModel g1|g7|kk, bc, bulletLengthMm, bulletDiameterMm, testBarrelMm, tempCoef }`.
@@ -35,7 +35,6 @@
 - Bisherige gelten: Datenkonsistenz-Test nie abschwächen; IndexedDB nur über `core/db.js`; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen; nur erfundene Testdaten.
 
 ## Offene Punkte & bekannte Bugs
-- Paragon: Zero-Stop laut Anleitung „falls vorhanden“ – im Katalog aus, vom Nutzer zu bestätigen; Kalibrier-Vergr. 10× stammt aus dem Nutzer-Tool, nicht aus dem Datenblatt.
 - Absehen-Grafik (Phase 2): VPA-2 Maße der Teilstriche/Punkte nur grob aus der Zeichnung; VCO-1-Wind-Punkte ohne Maße.
 - Distanz-Freitext mit Zusatz („25m Halle“) → keine Winkel (bewusst streng).
 - Perf-Test (`e2e-perf`) scheitert in der Claude-Cloud-Umgebung auch auf main; in der CI grün.
