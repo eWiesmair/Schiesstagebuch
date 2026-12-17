@@ -40,7 +40,7 @@ export const store = {
   updateDismissedVersion: null, // Update-Hinweis für diese Version mit „Später“ ausgeblendet (bis zum nächsten Start)
 
   settingsPage: null,       // Einstellungen: geöffnete Unterseite (Schlüssel aus ui/settingsNav.js) oder null = Übersicht
-  activeView: 'home',       // 'home' | 'editor' | 'logbook' | 'entry' | 'master' | 'stats' | 'proof' | 'backup'
+  activeView: 'home',       // 'home' | 'editor' | 'logbook' | 'entry' | 'master' | 'stats' | 'proof' | 'backup' | 'ballistics'
   entryBackView: 'logbook', // Ansicht: Ziel von „Zurück“ (Tagebuch bzw. Startseite)
   viewEntryId: null,        // Ansicht: angezeigter Eintrag (schreibgeschützt)
   viewState: null,          // Ansicht: Eintrag im Editor-Format (unabhängig vom Entwurf)

@@ -7,6 +7,7 @@ import { summarizeEntry } from '../core/entry.js';
 import { formatDateTime, formatGermanDecimal, formatShortDate } from '../core/format.js';
 import { cloneSessionToEditor, getTodayIso, getWeaponLabel } from '../core/model.js';
 import { summarizeRecentRecord } from '../core/record.js';
+import { ballisticsHomeInfo } from './ballistics.js';
 import { currentBackupReminder } from './backupReminder.js';
 import { analyzeTrend, sparklinePoints, TREND_MIN_ENTRIES } from '../core/trend.js';
 import { chronological, getSessionSummary } from '../core/session.js';
@@ -38,6 +39,9 @@ export function renderHomeView() {
     ? plural(sessions.length, 'Eintrag', 'Einträge')
     : 'Noch keine Einträge';
   renderRecent(sessions);
+
+  byId('homeTileBallistics').classList.toggle('hidden', !store.ballisticsEnabled);
+  if (store.ballisticsEnabled) byId('homeBallisticsInfo').textContent = ballisticsHomeInfo();
 
   const authority = summarizeAuthorityLog(store.authorityLog, today);
   byId('homeProofInfo').textContent = `${plural(recent.count, 'Termin', 'Termine')} in 12 Mon.`

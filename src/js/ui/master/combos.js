@@ -1,7 +1,7 @@
 // Stammdaten: Kombinationen (Funktion „Ballistik“) – Waffe + Kaliber + Optik + Munition mit Visierhöhe und Fleck,
 // dazu eine Kontrolltabelle aus dem Rechenkern (Standardwetter, kein Wind).
 import { normalizeCaliber } from '../../core/ammo.js';
-import { buildSetup, checkRanges, computeShots } from '../../core/ballistics/shots.js';
+import { buildSetup, checkRanges, computeShots, resultNotes } from '../../core/ballistics/shots.js';
 import { comboLabel, comboRowText, describeCombo, parseVelocityText, sanitizeCombo, sanitizeComboList } from '../../core/combos.js';
 import { toNumberOrNull } from '../../core/optics.js';
 import { MOA_PER_MRAD } from '../../core/shotPlot.js';
@@ -177,11 +177,7 @@ export function renderComboCheck() {
   });
   table.appendChild(tbody);
   body.appendChild(table);
-  const notes = [];
-  if (result.sg !== null) notes.push(`Drallstabilität ${result.stability} (Sg ${de(result.sg, 2)} nach Miller)`);
-  if (result.startMach >= 1 && result.sonicAt !== null) notes.push(`unter Schall ab ${result.sonicAt} m – um die Schallgrenze ist die Rechnung ungenauer`);
-  else if (result.startMach >= 1 && setup.dragModel === 'kk') notes.push('startet über Schall – um die Schallgrenze ist die Rechnung ungenauer');
-  [...notes, ...hints].forEach(text => {
+  [...resultNotes(result, setup), ...hints].forEach(text => {
     const p = document.createElement('p');
     p.className = 'text-[11px] text-slate-400';
     p.textContent = text;

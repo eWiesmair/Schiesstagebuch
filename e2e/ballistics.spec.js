@@ -221,3 +221,108 @@ test('Kombination: Auswahl nach Kaliber, Kontrolltabelle, Löschhinweis – blei
   await openMaster(page);
   await expect(page.locator('#masterCombos')).toBeHidden();
 });
+
+// Stammdaten für eine KK-Kombination über die Oberfläche anlegen (Paragon aus dem Katalog, erfundene Munition)
+async function createKkCombo(page) {
+  if (await page.locator('#viewMaster').isHidden()) await openMaster(page);
+  await page.click('#btnNewWeapon');
+  await page.fill('#weaponFormName', 'Testbüchse KK');
+  await page.fill('#weaponFormCaliber', '.22 lr');
+  await page.click('#btnWeaponAddCaliber');
+  await page.fill('input[aria-label="Lauflänge .22 lr"]', '457');
+  await page.fill('input[aria-label="Drall .22 lr"]', '1:16');
+  await page.click('#btnWeaponFormSave');
+  await openSection(page, 'masterOptics');
+  await page.click('#btnNewOptic');
+  await page.selectOption('#opticFormCatalog', 'vo-paragon-3-15x50');
+  await page.click('#btnOpticFormSave');
+  await openSection(page, 'masterAmmo');
+  await page.click('#btnNewAmmo');
+  await page.fill('#ammoFormManufacturer', 'Testmarke');
+  await page.fill('#ammoFormCaliber', '.22 lr');
+  if (await page.locator('#ammoFormVelocity').isHidden()) await page.click('#ammoFormDetails summary');
+  await page.fill('#ammoFormWeight', '40');
+  await page.fill('#ammoFormVelocity', '327');
+  await page.selectOption('#ammoFormVelocityUnit', 'm/s');
+  await page.selectOption('#ammoFormDrag', 'kk');
+  await page.fill('#ammoFormBc', '0,12');
+  await page.click('#btnAmmoFormSave');
+  await openSection(page, 'masterCombos');
+  await page.click('#btnNewCombo');
+  await page.fill('#comboFormSightHeight', '55');
+  await page.fill('#comboFormZero', '50');
+  await page.click('#btnComboFormSave');
+  await expect(page.locator('#masterCombos .master-summary')).toHaveText('1');
+}
+
+const outNumber = async (page, i) => Number((await page.locator('#balOut > div').nth(i).locator('div').nth(1).innerText())
+  .replace(/[^\d,]/g, '').replace(',', '.'));
+
+test('Ballistik-Rechner: Kachel, Turm/Absehen mit SFP, Wind als Uhrzeit, Schusstafel – Eingaben bleiben auf dem Gerät', async ({ page }) => {
+  await expect(page.locator('#homeTileBallistics')).toBeHidden();
+  await enableBallistics(page);
+  // ohne Kombination führt die Zeile zu den Kombinationen
+  await expect(page.locator('#homeBallisticsInfo')).toHaveText('Kombination anlegen');
+  await page.click('#homeTileBallistics');
+  await visible(page, 'viewMaster');
+  await expect(page.locator('#masterCombosBody')).toBeVisible();
+
+  await createKkCombo(page);
+  await goHome(page);
+  await expect(page.locator('#homeBallisticsInfo')).toContainText('Testbüchse KK');
+  await page.click('#homeTileBallistics');
+  await visible(page, 'viewBallistics');
+
+  // Fleck 50 m: Start 100 m, Raster 25–200 m; offene Türme → Turm
+  await expect(page.locator('#balDistance')).toHaveValue('100');
+  await expect(page.locator('#balDistChips button')).toHaveCount(8);
+  await expect(page.locator('#balTableBody tr')).toHaveCount(8);
+  await expect(page.locator('#balTableBody tr[aria-current="true"]')).toHaveAttribute('data-range', '100');
+  await expect(page.locator('#balMode [data-mode="turret"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#balOut')).toContainText('Höhe · Turm');
+  await expect(page.locator('#balOut > div').first()).toContainText('▲');
+  await expect(page.locator('#balWeatherSummary')).toHaveText('Wetter 15 °C · 1013 hPa (Fleck)');
+
+  // Wind 3 m/s von 9 Uhr (links) → Korrektur nach links
+  for (let i = 0; i < 6; i++) await page.click('#btnBalWindPlus');
+  await page.click('#balClock [data-clock="9"]');
+  await expect(page.locator('#balWindText')).toHaveText('3,0 m/s voll von links (9 Uhr)');
+  await expect(page.locator('#balOut > div').nth(1)).toContainText('L ');
+
+  // Absehen (SFP): bei 10× stimmt das Absehen, bei 5× halbe Ablesung
+  await page.click('#balMode [data-mode="reticle"]');
+  await expect(page.locator('#balMagText')).toHaveText('10× – Absehen stimmt');
+  const at10 = await outNumber(page, 0);
+  await page.locator('#balMag').fill('5');
+  await expect(page.locator('#balMagText')).toHaveText('5×');
+  const at5 = await outNumber(page, 0);
+  expect(Math.abs(at5 - at10 / 2)).toBeLessThanOrEqual(0.1);
+
+  // Schusstafel: Zeile übernimmt die Entfernung, Raster änderbar
+  await page.locator('#balTableBody tr[data-range="150"]').click();
+  await expect(page.locator('#balDistance')).toHaveValue('150');
+  await page.fill('#balGridStep', '50');
+  await page.press('#balGridStep', 'Enter');
+  await expect(page.locator('#balTableBody tr')).toHaveCount(4);
+  await page.click('#balWeather summary');
+  await page.fill('#balTemp', '-10');
+  await page.press('#balTemp', 'Enter');
+  await expect(page.locator('#balWeatherSummary')).toHaveText('Wetter −10 °C · 1013 hPa');
+
+  // gemerkt nur auf diesem Gerät
+  await expect.poll(async () => ((await readMeta(page, 'ballisticsCalc')) || {}).tempC).toBe(-10);
+  await page.reload();
+  await page.click('#homeTileBallistics');
+  await visible(page, 'viewBallistics');
+  await expect(page.locator('#balDistance')).toHaveValue('150');
+  await expect(page.locator('#balMode [data-mode="reticle"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#balMagText')).toHaveText('5×');
+  await expect(page.locator('#balTableBody tr')).toHaveCount(4);
+  await expect(page.locator('#balWindText')).toHaveText('3,0 m/s voll von links (9 Uhr)');
+
+  // Zurück-Taste → Startseite; Funktion aus → Zeile weg
+  await page.goBack();
+  await visible(page, 'viewHome');
+  await enableBallistics(page, false);
+  await expect(page.locator('#homeTileBallistics')).toBeHidden();
+});

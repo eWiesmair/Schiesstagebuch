@@ -22,6 +22,7 @@ import { bindEntryEvents } from './ui/entryView.js';
 import { bindEvents } from './ui/events.js';
 import { initNavHistory } from './ui/navHistory.js';
 import { bindRecordEvents } from './ui/record.js';
+import { loadBallisticsCalc } from './ui/ballistics.js';
 import { bindMasterEvents } from './ui/master.js';
 import { bindProofEvents } from './ui/proof.js';
 import { renderCanvas } from './ui/preview.js';
@@ -91,6 +92,7 @@ export async function init() {
     store.authorityLog = sanitizeAuthorityLog(await dbGetMeta('authorityLog', []));
     store.lastBackupAt = await dbGetMeta('lastBackupAt', null);
     await loadSettingsFromDb();
+    await loadBallisticsCalc();
     store.mantisDeletedIds = mergeMantisDeletedIds(await dbGetMeta(MANTIS_DELETED_META_KEY, []));
     await refreshSessionsFromDb();
     await fillImportNamesOnce();

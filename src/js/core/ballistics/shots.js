@@ -146,6 +146,16 @@ export function computeShots(setup, conditions = {}) {
   };
 }
 
+// Hinweise zu einem Rechenergebnis: Drallstabilität und Schallgrenze (vor den Hinweisen aus buildSetup)
+export function resultNotes(result, setup) {
+  const notes = [];
+  if (!result || !result.ok) return notes;
+  if (result.sg !== null) notes.push(`Drallstabilität ${result.stability} (Sg ${de(result.sg, 2)} nach Miller)`);
+  if (result.startMach >= 1 && result.sonicAt !== null) notes.push(`unter Schall ab ${result.sonicAt} m – um die Schallgrenze ist die Rechnung ungenauer`);
+  else if (result.startMach >= 1 && setup.dragModel === 'kk') notes.push('startet über Schall – um die Schallgrenze ist die Rechnung ungenauer');
+  return notes;
+}
+
 // Entfernungen der Kontrolltabelle: kurzer Fleck (bis 75 m) → 25/50/100 m, sonst 100/200/300 m
 export function checkRanges(zeroDistanceM) {
   return zeroDistanceM !== null && zeroDistanceM <= 75 ? [25, 50, 100] : [100, 200, 300];

@@ -36,7 +36,7 @@ Details: [docs/Speicherkonzept.md](docs/Speicherkonzept.md); Performance bei vie
 ## Funktionen
 
 Beim Start erscheint ein **Home-Screen**: oben Kennzahlen (Einträge, Schuss und Termine der letzten 12 Monate) mit
-Trend und kleiner Kurve (antippen → Analyse), darunter groß **Erfassen** und **Tagebuch**, dann **Zuletzt** (die drei
+Trend und kleiner Kurve (antippen → Analyse), darunter groß **Erfassen** und **Tagebuch**, mit der Funktion „Ballistik“ die Zeile **Ballistik**, dann **Zuletzt** (die drei
 neuesten Einträge, antippen öffnet den Eintrag, „Zurück“ führt zur Startseite) und gruppiert **Auswerten** (Analyse,
 Nachweis) sowie **Verwalten** (Stammdaten, Einstellungen). Warnungen stehen als Abzeichen am Ziel („⚠ Backup“ bei
 Einstellungen, „⚠ Frist fällig“ beim Nachweis). Eine Navigationsleiste gibt es nicht – das Logo links oben
@@ -147,7 +147,7 @@ verlässt sie die App.
     Trefferbild-PNG die Streuung zusätzlich in mrad und MOA (mrad = mm ÷ m, 1 MOA = 1/60°) und – ab 3 Treffern, bei
     Langwaffen (AR, Präzision) und Aktivitäten ohne Waffe – die **Visierkorrektur** in mrad und MOA, z. B. „Visier (50 m):
     ↑ 0,50 mrad (1,7 MOA) · → 0,36 mrad (1,2 MOA)“ (Pfeile: wohin der Treffpunkt verlegt wird, wie die Turm-Beschriftung).
-    Klicks folgen mit dem Ballistik-Rechner (Optik aus den Stammdaten).
+    Klicks für eine Entfernung rechnet der Ballistik-Rechner (Optik aus den Stammdaten).
     Öffnen über den goldenen Knopf **Trefferbild** in der Wertungs-Zeile des Treffer-Tabs (neben „Treffer leeren“;
     die Zeile zeigt nur den Wertungsmodus, der Ablauf steht im Setup)
   - **Scheibenfoto mit KI auswerten (Claude oder Gemini)**: Foto je Serie in ein Claude-Projekt bzw. einen Gemini-Skill
@@ -177,7 +177,7 @@ verlässt sie die App.
   bei der Munition (Luftwiderstand G1/G7/KK-Modell, BC, Geschosslänge, Ø, Testlauf, Temperatur-Einfluss der V0) sowie
   **Kombinationen** (Waffe + Kaliber + Optik + Munition mit Visierhöhe, Fleck, optional Fleck-Wetter und gemessener V0;
   Kontrolltabelle aus dem Rechenkern: Höhe in mrad/MOA, Klicks, Geschwindigkeit; Hinweise zu Drallstabilität,
-  Schallgrenze und kurzem Lauf); Rechner und Schusstafel folgen, **Schießstände** (Adresse mit Länderauswahl – Standard Österreich –, Homepage,
+  Schallgrenze und kurzem Lauf), **Schießstände** (Adresse mit Länderauswahl – Standard Österreich –, Homepage,
   Telefon, E-Mail, Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC, Öffnungszeiten je Wochentag mit
   Von/Bis – in der Liste jeder Tag eine Zeile –, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps), **Scheiben** (Maße – höchster Ring, Ø, Ringbreite, Ø Innenzone, Spiegel, übliches Kaliber – und
   Punktewertung: Innenzone „als X“ oder „eigene Zahl“, z. B. „Präzision 1–10 + X“ / „Präzision 1–11“; ohne Maße nur Höchstwert; gezeichnetes Bild;
@@ -200,6 +200,18 @@ verlässt sie die App.
   wie bei den Schießständen Adresse, Homepage, Telefon, E-Mail, Ansprechperson mit Navigation, dazu Mitglieds-Nr.,
   Mitglied seit, Verband, Lizenz-Nr.) für den Trainingsnachweis (Nachweis) – Formulare einspaltig (eine Zeile je Feld).
   Reihenfolge: Waffen, Munition, Scheiben, Wertungsmodi, Schütze, Vereine, Schießstände.
+- **Ballistik** (nur mit der Funktion „Ballistik“; Zeile auf der Startseite, ohne Kombination führt sie zu Stammdaten →
+  Kombinationen) – **Rechner**: Kombination wählen, Entfernung (Zahl mit − / + und Schnellwahl aus dem Tafel-Raster),
+  Wind in m/s mit Richtung als Uhrzeit (3 Uhr = von rechts), Wetter (Temperatur, Luftdruck am Ort; Start mit dem
+  Fleck-Wetter) und Schusswinkel. Ausgabe **Turm** (Klicks ▲/▼ und R/L, Winkel, cm), **Absehen** (Haltepunkt; bei SFP
+  für die eingestellte Vergrößerung umgerechnet, Start bei der Kalibrier-Vergrößerung; bei Fallpunkt-Absehen wie VCO-1
+  der nächste Punkt plus Rest) oder **Kombiniert** (Höhe am Turm, Wind im Absehen); voreingestellt nach der Optik:
+  Türme mit Kappe und Absehen mit Haltemarken → Absehen, sonst Turm, Absehen ohne Haltemarken (4A-I) nur Turm.
+  Dazu V0, Geschwindigkeit, Energie, Flugzeit; Zero-Stop: reicht der Weg über Null nicht, Klicks bis zum Anschlag plus
+  Rest zum Halten (Tafel: „+“); Warnungen (unter dem Fleck mit Zero-Stop, mehr als die Hälfte des Verstellwegs, Schallgrenze), Hinweise zu Drallstabilität und Kombination. **Schusstafel**: Raster nach
+  Fleck (bis 75 m: 25–200 m alle 25 m, sonst 100–600 m alle 50 m; von/bis/Schritt änderbar, je Kombination), Höhe und
+  Seite in mrad/MOA mit Klicks, Geschwindigkeit und Energie für den eingegebenen Wind und das Wetter; Antippen übernimmt
+  die Entfernung. Die Eingaben merkt sich nur dieses Gerät (Meta `ballisticsCalc`, nicht abgeglichen, nicht im Backup)
 - **Analyse** – Kennzahlen, Leistungsverlauf (Leistung %, Gesamt, Ø/Schuss, Hit Factor) mit Trendlinie
   (ab 60 Einträgen als Jahresmittel mit Anzahl je Jahr),
   Einschätzung „besser / gleichbleibend / schlechter“ und Schussbelastung je Waffe
@@ -337,7 +349,8 @@ src/
       combos.js       Stammdaten Kombination (Ballistik): Waffe + Kaliber + Optik + Munition, Visierhöhe, Fleck, V0
       ballistics/     Rechenkern: dragTables (G1/G7-Normtabellen), atmosphere (Luftdichte, Schall), trajectory
                       (Punktmasse, Runge-Kutta, Wind, Schusswinkel, Fleck), stability (Miller, Drall-Abdrift),
-                      shots (Kombination → Korrekturen in mrad/MOA/Klicks, V, Energie)
+                      shots (Kombination → Korrekturen in mrad/MOA/Klicks, V, Energie), hold (Turm/Absehen,
+                      SFP-Umrechnung, Fallpunkte, Verstellweg, Tafel-Raster, gemerkte Eingaben)
       ranges.js       Stammdaten: Schießstände, Adresse, Google-Maps-Route
       people.js       Stammdaten: Schütze und Vereine; authority.js Behördenkontakte & Kontrollen
       refs.js         Verknüpfung Eintrag ↔ Stammdaten über IDs (Zuordnung älterer Einträge, Namen nachführen)
@@ -374,7 +387,7 @@ src/
       canvas/         shapes (Hintergrund, Rundrechteck), icons (Waffen/Zielscheiben), header (Kopf + Kennzahlen),
                       grid (Treffer-Raster), report (Bewerbsbericht), plot (Trefferbild-PNG), activity (Arten ohne Schussdaten)
       db.js           IndexedDB
-    ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Nachweis (proof),
+    ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Nachweis (proof), Ballistik (Rechner + Schusstafel),
                       Einstellungen (backup; Übersicht/Unterseiten in settingsNav), Papierkorb (trash), Cloud-Einrichtung (cloud), -Abgleich (cloudSync) und Geräte-Link (deviceLink)
       master.js       Stammdaten-Ansicht (Einstieg)
       master/         common (Listenzeile, Speichern), weapons, optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), combos (Kombinationen + Kontrolltabelle), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, people, ranges; Munition in ui/ammo.js

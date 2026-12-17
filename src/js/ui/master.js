@@ -29,7 +29,7 @@ export function renderMasterView() {
 // Aus der Aktivität direkt zum passenden Stammdaten-Bereich springen
 export function gotoMaster(section) {
   switchView('master');
-  const id = { weapons: 'masterWeapons', ammo: 'masterAmmo', ranges: 'masterRanges', targets: 'masterTargets', profiles: 'masterProfiles', shooter: 'masterShooter', clubs: 'masterClubs' }[section];
+  const id = { weapons: 'masterWeapons', ammo: 'masterAmmo', ranges: 'masterRanges', targets: 'masterTargets', profiles: 'masterProfiles', shooter: 'masterShooter', clubs: 'masterClubs', optics: 'masterOptics', combos: 'masterCombos' }[section];
   const el = id && byId(id);
   if (el) expandMasterSection(id);
   if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);

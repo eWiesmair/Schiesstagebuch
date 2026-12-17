@@ -17,6 +17,7 @@ import { renderKeypadUI, renderRoundsUI } from './hits.js';
 import { renderHomeView } from './home.js';
 import { renderLogbookView, resetLogbookPaging } from './logbook.js';
 import { renderEntryView } from './entryView.js';
+import { renderBallisticsView } from './ballistics.js';
 import { renderMasterView } from './master.js';
 import { recordView } from './navHistory.js';
 import { renderCanvas } from './preview.js';
@@ -26,8 +27,8 @@ import { renderSensorMoveUI } from './sensor.js';
 import { renderSetupCardSummaries } from './setupCards.js';
 import { renderStatsView } from './statsView.js';
 
-const VIEWS = ['home', 'editor', 'logbook', 'entry', 'master', 'stats', 'proof', 'backup'];
-const VIEW_TITLES = { home: 'Schießtagebuch', editor: 'Erfassen', logbook: 'Tagebuch', entry: 'Eintrag', master: 'Stammdaten', stats: 'Analyse', proof: 'Nachweis', backup: 'Einstellungen' };
+const VIEWS = ['home', 'editor', 'logbook', 'entry', 'master', 'stats', 'proof', 'backup', 'ballistics'];
+const VIEW_TITLES = { home: 'Schießtagebuch', editor: 'Erfassen', logbook: 'Tagebuch', entry: 'Eintrag', master: 'Stammdaten', stats: 'Analyse', proof: 'Nachweis', backup: 'Einstellungen', ballistics: 'Ballistik' };
 export const DEFAULT_DISTANCES = ['10m', '15m', '25m', '50m', '100m', '200m'];
 
 // viewName: Ansicht, bei den Einstellungen auch „backup:<Seite>“ (Unterseite, eigener Verlaufseintrag)
@@ -53,6 +54,7 @@ export function switchView(viewName, { fromHistory = false, openSection = null }
   if (view === 'master') renderMasterView();
   if (view === 'stats') renderStatsView();
   if (view === 'proof') renderProofView();
+  if (view === 'ballistics') renderBallisticsView();
   if (view === 'backup') { applySettingsPage(parsed.page, { openSection }); renderBackupView(); }
   window.scrollTo({ top: 0 });
 }

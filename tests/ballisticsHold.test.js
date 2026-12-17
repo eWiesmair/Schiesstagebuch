@@ -1,0 +1,165 @@
+import { describe, expect, it } from 'vitest';
+import {
+  availableModes, defaultGrid, defaultMode, gridRanges, holdOutput, magRange, MAX_TABLE_ROWS, nearestBdc, opticReticle,
+  reticleFactor, sanitizeCalcState, sanitizeGrid, windText
+} from '../src/js/core/ballistics/hold.js';
+import { OPTIC_CATALOG, sanitizeOptic } from '../src/js/core/optics.js';
+import { MOA_PER_MRAD } from '../src/js/core/shotPlot.js';
+
+// Optiken aus dem Katalog (Herstellerangaben), dazu erfundene eigene
+const fromCatalog = (id) => sanitizeOptic({ ...OPTIC_CATALOG.find(c => c.catalogId === id), id: `opt_${id}` });
+const PARAGON = fromCatalog('vo-paragon-3-15x50'); // SFP, 10×, offene Türme, VPA-2
+const CONSTANTINE = fromCatalog('vo-constantine-1-8x24'); // FFP, Kappen, VCO-1 mit Fallpunkten
+const RANGER = fromCatalog('steiner-ranger6-3-18x56'); // SFP, Kappen, 4A-I ohne Haltemarken, Zero-Stop 7,4
+const CUSTOM_MOA = sanitizeOptic({ id: 'opt_moa', name: 'Testoptik MOA', focalPlane: 'ffp', unit: 'moa', clickValue: 0.25, reticleName: 'Eigenes' });
+
+describe('Absehen und Ausgabe-Art', () => {
+  it('Katalog-Absehen liefern Haltemarken, eigenes ist unbekannt', () => {
+    expect(opticReticle(PARAGON)).toMatchObject({ name: 'VPA-2 MIL', focalPlane: 'sfp', calibrationMag: 10, holdMarks: true });
+    expect(opticReticle(CONSTANTINE).bdc).toHaveLength(5);
+    expect(opticReticle(RANGER).holdMarks).toBe(false);
+    expect(opticReticle(CUSTOM_MOA)).toMatchObject({ name: 'Eigenes', unit: 'moa', holdMarks: null });
+  });
+
+  it('Entscheidung 2A: Kappe + Haltemarken → Absehen, sonst Turm; ohne Haltemarken nur Turm', () => {
+    expect(defaultMode(CONSTANTINE)).toBe('reticle');
+    expect(defaultMode(PARAGON)).toBe('turret');
+    expect(defaultMode(RANGER)).toBe('turret');
+    expect(defaultMode(CUSTOM_MOA)).toBe('turret');
+    expect(availableModes(RANGER)).toEqual(['turret']);
+    expect(availableModes(PARAGON)).toEqual(['turret', 'reticle', 'combined']);
+    expect(availableModes(CUSTOM_MOA)).toEqual(['turret', 'reticle', 'combined']);
+  });
+
+  it('Vergrößerung: Bereich der Optik, Start bei der Kalibrier-Vergrößerung', () => {
+    expect(magRange(PARAGON)).toEqual({ min: 3, max: 15, start: 10 });
+    expect(magRange(RANGER)).toEqual({ min: 3, max: 18, start: 18 });
+  });
+});
+
+describe('SFP-Umrechnung', () => {
+  it('FFP immer 1; SFP Vergrößerung / Kalibrier-Vergrößerung; ohne Kalibrier-Vergrößerung ungenau', () => {
+    expect(reticleFactor(CONSTANTINE, 4)).toEqual({ factor: 1, exact: true });
+    expect(reticleFactor(PARAGON, 10)).toEqual({ factor: 1, exact: true });
+    expect(reticleFactor(PARAGON, 5)).toEqual({ factor: 0.5, exact: true });
+    expect(reticleFactor(PARAGON, 15).factor).toBeCloseTo(1.5);
+    expect(reticleFactor(RANGER, 6)).toEqual({ factor: 1, exact: false });
+  });
+
+  it('Paragon bei 5×: 2,0 mrad wahre Korrektur → Ablesung 1,0 Strich', () => {
+    const out = holdOutput({ range: 100, upMrad: 2, rightMrad: 0.6 }, PARAGON, { mode: 'reticle', mag: 5 });
+    expect(out.elevation).toMatchObject({ kind: 'reticle', unit: 'mrad' });
+    expect(out.elevation.value).toBeCloseTo(1);
+    expect(out.windage.value).toBeCloseTo(0.3);
+    expect(out.elevation.cm).toBeCloseTo(20);
+    expect(out.warnings).toEqual([]);
+  });
+});
+
+describe('Turm, kombiniert, Richtungen', () => {
+  it('Klicks aus dem Klickwert, Vorzeichen bleibt (+ = hoch/rechts)', () => {
+    const out = holdOutput({ range: 300, upMrad: 2.34, rightMrad: -0.86 }, PARAGON, { mode: 'turret' });
+    expect(out.elevation).toMatchObject({ kind: 'turret', clicks: 23 });
+    expect(out.windage).toMatchObject({ kind: 'turret', clicks: -9 });
+    expect(out.windage.cm).toBeCloseTo(25.8);
+  });
+
+  it('MOA-Optik: Winkel und Klicks in MOA', () => {
+    const out = holdOutput({ range: 100, upMrad: 1, rightMrad: 0 }, CUSTOM_MOA, { mode: 'turret' });
+    expect(out.elevation.unit).toBe('moa');
+    expect(out.elevation.value).toBeCloseTo(MOA_PER_MRAD);
+    expect(out.elevation.clicks).toBe(Math.round(MOA_PER_MRAD / 0.25));
+  });
+
+  it('kombiniert: Höhe am Turm, Seite im Absehen', () => {
+    const out = holdOutput({ range: 200, upMrad: 1.2, rightMrad: 0.4 }, PARAGON, { mode: 'combined', mag: 10 });
+    expect(out.elevation.kind).toBe('turret');
+    expect(out.windage.kind).toBe('reticle');
+  });
+
+  it('Absehen ohne Haltemarken: Wunsch „Absehen“ wird Turm', () => {
+    expect(holdOutput({ range: 100, upMrad: 1, rightMrad: 0 }, RANGER, { mode: 'reticle' }).mode).toBe('turret');
+  });
+});
+
+describe('Fallpunkte (VCO-1)', () => {
+  it('nächster Punkt und Rest', () => {
+    const bdc = opticReticle(CONSTANTINE).bdc;
+    expect(nearestBdc(bdc, 1.7)).toMatchObject({ label: '5' });
+    expect(nearestBdc(bdc, 1.7).rest).toBeCloseTo(0.07);
+    expect(nearestBdc(bdc, 2.5).label).toBe('6');
+    expect(nearestBdc(bdc, 2.5).rest).toBeLessThan(0);
+    expect(nearestBdc(bdc, 0)).toBeNull();
+    expect(nearestBdc(bdc, -1)).toBeNull();
+    const out = holdOutput({ range: 400, upMrad: 2.8, rightMrad: 0.5 }, CONSTANTINE, { mode: 'reticle' });
+    expect(out.elevation.bdc.label).toBe('6');
+    expect(out.windage.bdc).toBeNull();
+  });
+});
+
+describe('Verstellweg und Zero-Stop', () => {
+  it('Ranger 6: über 7,4 mrad → Anschlag + Rest halten; unter dem Fleck → tiefer halten', () => {
+    const over = holdOutput({ range: 600, upMrad: 9, rightMrad: 0 }, RANGER, { mode: 'turret' });
+    expect(over.elevation.clicks).toBe(90);
+    expect(over.elevation.stop).toMatchObject({ value: 7.4, clicks: 74 });
+    expect(over.elevation.stop.rest).toBeCloseTo(1.6);
+    expect(over.elevation.stop.restCm).toBeCloseTo(96);
+    expect(over.warnings).toEqual([]);
+    expect(holdOutput({ range: 300, upMrad: 3, rightMrad: 0 }, RANGER, { mode: 'turret' }).elevation.stop).toBeUndefined();
+    const below = holdOutput({ range: 50, upMrad: -0.6, rightMrad: 0 }, RANGER, { mode: 'turret' });
+    expect(below.warnings[0]).toBe('Zero-Stop: unter den Fleck nicht drehbar – 3 cm tiefer halten.');
+    expect(holdOutput({ range: 300, upMrad: 3, rightMrad: 0 }, RANGER, { mode: 'turret' }).warnings).toEqual([]);
+  });
+
+  it('ohne Zero-Stop: Hinweis ab der Hälfte des Verstellwegs; im Absehen keine Turm-Warnung', () => {
+    const w = holdOutput({ range: 300, upMrad: 14, rightMrad: 14 }, PARAGON, { mode: 'turret' }).warnings;
+    expect(w).toEqual([
+      'Höhe über der Hälfte des Verstellwegs (26 mrad) – Restweg der Optik prüfen.',
+      'Seite über der Hälfte des Verstellwegs (26 mrad).'
+    ]);
+    expect(holdOutput({ range: 300, upMrad: 14, rightMrad: 0 }, PARAGON, { mode: 'reticle', mag: 10 }).warnings).toEqual([]);
+  });
+
+  it('SFP ohne Kalibrier-Vergrößerung im Absehen → Hinweis; fehlender Klickwert → Hinweis', () => {
+    const sfp = sanitizeOptic({ id: 'o1', name: 'SFP ohne Angabe', focalPlane: 'sfp', unit: 'mrad', reticleName: 'Mil-Dot' });
+    const w = holdOutput({ range: 100, upMrad: 1, rightMrad: 0 }, sfp, { mode: 'combined', mag: 6 }).warnings;
+    expect(w).toContain('Klickwert der Optik fehlt – Turm nur als Winkel.');
+    expect(w.some(t => t.startsWith('Kalibrier-Vergrößerung der Optik fehlt'))).toBe(true);
+    expect(holdOutput({ range: 100, upMrad: 1, rightMrad: 0 }, sfp, { mode: 'turret' }).elevation.clicks).toBeNull();
+  });
+});
+
+describe('Schusstafel-Raster', () => {
+  it('Entscheidung 2A: nach Fleck; änderbar, Grenzen und Höchstzahl', () => {
+    expect(defaultGrid(50)).toEqual({ from: 25, to: 200, step: 25 });
+    expect(defaultGrid(100)).toEqual({ from: 100, to: 600, step: 50 });
+    expect(defaultGrid(null)).toEqual({ from: 100, to: 600, step: 50 });
+    expect(gridRanges(defaultGrid(50))).toEqual([25, 50, 75, 100, 125, 150, 175, 200]);
+    expect(sanitizeGrid({ from: 300, to: 100, step: 0 }, 100)).toEqual({ from: 300, to: 300, step: 50 });
+    expect(sanitizeGrid('x', 50)).toEqual({ from: 25, to: 200, step: 25 });
+    expect(gridRanges({ from: 5, to: 2000, step: 5 })).toHaveLength(MAX_TABLE_ROWS);
+  });
+});
+
+describe('gemerkte Eingaben', () => {
+  it('Standard ohne Daten; Werte im Bereich, Unbekanntes fällt weg', () => {
+    expect(sanitizeCalcState(null)).toEqual({
+      comboId: '', distanceM: null, windSpeed: 0, windClock: 3, tempC: null, pressureHpa: null, lookAngleDeg: 0,
+      modes: {}, mags: {}, grids: {}
+    });
+    const s = sanitizeCalcState({
+      comboId: 'cmb_1', distanceM: 150, windSpeed: 4.5, windClock: 9, tempC: -5, pressureHpa: 960, lookAngleDeg: 99,
+      modes: { cmb_1: 'reticle', cmb_2: 'quatsch' }, mags: { cmb_1: 6, cmb_2: 0 }, grids: { cmb_1: { from: 50, to: 300, step: 50 } },
+      extra: 1
+    });
+    expect(s).toEqual({
+      comboId: 'cmb_1', distanceM: 150, windSpeed: 4.5, windClock: 9, tempC: -5, pressureHpa: 960, lookAngleDeg: 0,
+      modes: { cmb_1: 'reticle' }, mags: { cmb_1: 6 }, grids: { cmb_1: { from: 50, to: 300, step: 50 } }
+    });
+  });
+
+  it('Wind als Text', () => {
+    expect(windText(3, 3)).toBe('3,0 m/s voll von rechts (3 Uhr)');
+    expect(windText(0, 9)).toBe('kein Wind');
+  });
+});

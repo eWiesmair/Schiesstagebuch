@@ -1,0 +1,234 @@
+// Ballistik-Rechner: aus den Korrekturen des Rechenkerns (mrad) die Ausgabe für die Optik machen –
+// Klicks am Turm oder Haltepunkt im Absehen (SFP umgerechnet, Fallpunkte), Warnungen zum Verstellweg,
+// Raster der Schusstafel und die auf dem Gerät gemerkten Eingaben des Rechners.
+import { findReticle } from '../reticles.js';
+import { MOA_PER_MRAD } from '../shotPlot.js';
+
+export const OUTPUT_MODES = ['turret', 'reticle', 'combined'];
+export const OUTPUT_MODE_LABELS = { turret: 'Turm', reticle: 'Absehen', combined: 'Kombiniert' };
+// Schusstafel: höchstens so viele Zeilen
+export const MAX_TABLE_ROWS = 60;
+
+// Zahl mit Komma; gerundete Null ohne Minus („0,0“ statt „−0,0“)
+const de = (n, digits = 1) => {
+  const s = n.toFixed(digits);
+  return (Number(s) === 0 ? s.replace('-', '') : s).replace('.', ',').replace(/^-/, '−');
+};
+const unitShort = (unit) => (unit === 'moa' ? 'MOA' : 'mrad');
+const toUnit = (mrad, unit) => (unit === 'moa' ? mrad * MOA_PER_MRAD : mrad);
+const finite = (n) => typeof n === 'number' && Number.isFinite(n);
+
+/**
+ * Absehen einer Optik: Katalog-Absehen oder eigenes (nur Name). holdMarks: true/false aus dem Katalog,
+ * null = unbekannt (eigenes oder kein Absehen) – dann darf der Haltepunkt trotzdem als Zahl gezeigt werden.
+ */
+export function opticReticle(optic) {
+  const r = optic ? findReticle(optic.reticleId) : null;
+  return {
+    name: r ? r.name : (optic && optic.reticleName) || '',
+    unit: r ? r.unit : (optic && optic.unit) || 'mrad',
+    focalPlane: (optic && optic.focalPlane) || 'sfp',
+    calibrationMag: (optic && finite(optic.calibrationMag) ? optic.calibrationMag : null) || (r && r.calibrationMag) || null,
+    holdMarks: r ? r.holdMarks === true : null,
+    bdc: r && Array.isArray(r.bdc) ? r.bdc : null
+  };
+}
+
+// Absehen ohne Haltemarken (z. B. 4A-I) → nur Turm
+export function availableModes(optic) {
+  return opticReticle(optic).holdMarks === false ? ['turret'] : OUTPUT_MODES.slice();
+}
+
+// Entscheidung 2A: Türme mit Kappe UND Absehen mit Haltemarken → Absehen, sonst Turm
+export function defaultMode(optic) {
+  return optic && optic.turretCaps === true && opticReticle(optic).holdMarks === true ? 'reticle' : 'turret';
+}
+
+// Vergrößerungsbereich für den Regler (nur SFP relevant) und Startwert = Kalibrier-Vergrößerung
+export function magRange(optic) {
+  const ret = opticReticle(optic);
+  const cal = ret.calibrationMag;
+  let min = optic && finite(optic.magMin) ? optic.magMin : null;
+  let max = optic && finite(optic.magMax) ? optic.magMax : null;
+  if (min === null) min = cal !== null ? Math.min(cal, max !== null ? max : cal) : 1;
+  if (max === null) max = Math.max(min, cal !== null ? cal : min);
+  const start = cal !== null ? Math.min(max, Math.max(min, cal)) : max;
+  return { min, max, start };
+}
+
+/**
+ * Faktor vom wahren Winkel zur Ablesung im Absehen: FFP 1, SFP Vergrößerung / Kalibrier-Vergrößerung
+ * (bei kleinerer Vergrößerung deckt ein Strich mehr ab → kleinere Ablesung). exact = false, wenn die
+ * Kalibrier-Vergrößerung einer SFP-Optik fehlt (Ablesung gilt dann nur bei dieser Vergrößerung).
+ */
+export function reticleFactor(optic, mag) {
+  const ret = opticReticle(optic);
+  if (ret.focalPlane !== 'sfp') return { factor: 1, exact: true };
+  if (ret.calibrationMag === null) return { factor: 1, exact: false };
+  if (!finite(mag) || mag <= 0) return { factor: 1, exact: true };
+  return { factor: mag / ret.calibrationMag, exact: true };
+}
+
+// Nächster Fallpunkt zur Ablesung (Absehen-Einheit): { label, value, rest } – rest > 0: Ziel um rest unter den Punkt
+export function nearestBdc(bdc, reading) {
+  if (!Array.isArray(bdc) || !bdc.length || !finite(reading) || reading <= 0) return null;
+  const near = bdc.reduce((a, b) => (Math.abs(b.mrad - reading) < Math.abs(a.mrad - reading) ? b : a));
+  return { label: near.label, value: near.mrad, rest: reading - near.mrad };
+}
+
+function turretPart(mrad, optic, range) {
+  const unit = (optic && optic.unit) || 'mrad';
+  const value = toUnit(mrad, unit);
+  const click = optic && finite(optic.clickValue) && optic.clickValue > 0 ? optic.clickValue : null;
+  return {
+    kind: 'turret',
+    unit,
+    value,
+    clicks: click ? Math.round(value / click) : null,
+    cm: (Math.abs(mrad) * range) / 10
+  };
+}
+
+function reticlePart(mrad, optic, factor, range, withBdc) {
+  const ret = opticReticle(optic);
+  const reading = toUnit(mrad, ret.unit) * factor;
+  return {
+    kind: 'reticle',
+    unit: ret.unit,
+    value: reading,
+    cm: (Math.abs(mrad) * range) / 10,
+    bdc: withBdc && ret.unit === 'mrad' ? nearestBdc(ret.bdc, reading) : null
+  };
+}
+
+/**
+ * Ausgabe für eine Zeile des Rechenkerns ({ range, upMrad, rightMrad }).
+ * mode: turret | reticle | combined (Höhe am Turm, Wind im Absehen); mag: eingestellte Vergrößerung (SFP).
+ * Liefert { mode, elevation, windage, warnings[] }; elevation/windage je { kind, unit, value, clicks?, cm, bdc? };
+ * elevation.stop = { value, clicks, rest, restCm }, wenn der Zero-Stop-Weg nicht reicht (Anschlag, Rest halten).
+ * Vorzeichen: elevation.value + = höher (Turm hoch drehen bzw. höher halten), windage.value + = nach rechts.
+ */
+export function holdOutput(row, optic, { mode = 'turret', mag = null } = {}) {
+  const modes = availableModes(optic);
+  const m = modes.includes(mode) ? mode : 'turret';
+  const { factor, exact } = reticleFactor(optic, mag);
+  const elevation = m === 'reticle'
+    ? reticlePart(row.upMrad, optic, factor, row.range, true)
+    : turretPart(row.upMrad, optic, row.range);
+  const windage = m === 'turret'
+    ? turretPart(row.rightMrad, optic, row.range)
+    : reticlePart(row.rightMrad, optic, factor, row.range, false);
+  // Zero-Stop: über den Weg über Null hinaus lässt sich nicht drehen → Anschlag, Rest halten
+  if (elevation.kind === 'turret' && optic && optic.zeroStop && finite(optic.travelAboveZero)) {
+    const half = finite(optic.clickValue) ? optic.clickValue / 2 : 0.05;
+    if (elevation.value > optic.travelAboveZero + half) {
+      const rest = elevation.value - optic.travelAboveZero;
+      elevation.stop = {
+        value: optic.travelAboveZero,
+        clicks: elevation.clicks === null ? null : Math.round(optic.travelAboveZero / optic.clickValue),
+        rest,
+        restCm: elevation.cm * (rest / elevation.value)
+      };
+    }
+  }
+  return { mode: m, elevation, windage, warnings: travelWarnings(row, optic, m, exact) };
+}
+
+function travelWarnings(row, optic, mode, exact) {
+  const out = [];
+  if (!optic) return out;
+  const unit = optic.unit || 'mrad';
+  const u = unitShort(unit);
+  const up = toUnit(row.upMrad, unit);
+  const right = toUnit(row.rightMrad, unit);
+  const half = finite(optic.clickValue) ? optic.clickValue / 2 : 0.05;
+  if (mode !== 'reticle') {
+    // über dem Zero-Stop-Weg steht der Anschlag samt Rest schon in elevation.stop
+    const overStop = optic.zeroStop && finite(optic.travelAboveZero) && up > optic.travelAboveZero + half;
+    if (!overStop && optic.zeroStop && up < -half) {
+      out.push(`Zero-Stop: unter den Fleck nicht drehbar – ${de((Math.abs(row.upMrad) * row.range) / 10, 0)} cm tiefer halten.`);
+    } else if (!overStop && finite(optic.travelElevation) && optic.travelElevation > 0 && Math.abs(up) > optic.travelElevation / 2) {
+      out.push(`Höhe über der Hälfte des Verstellwegs (${de(optic.travelElevation, 0)} ${u}) – Restweg der Optik prüfen.`);
+    }
+    if (!finite(optic.clickValue)) out.push('Klickwert der Optik fehlt – Turm nur als Winkel.');
+  }
+  if (mode === 'turret' && finite(optic.travelWindage) && optic.travelWindage > 0 && Math.abs(right) > optic.travelWindage / 2) {
+    out.push(`Seite über der Hälfte des Verstellwegs (${de(optic.travelWindage, 0)} ${u}).`);
+  }
+  if (mode !== 'turret' && !exact) {
+    out.push('Kalibrier-Vergrößerung der Optik fehlt – der Haltepunkt stimmt nur bei der Vergrößerung, für die das Absehen gilt.');
+  }
+  return out;
+}
+
+/* ------------------------------ Schusstafel ------------------------------ */
+// Entscheidung 2A: Fleck bis 75 m → 25–200 m alle 25 m, sonst 100–600 m alle 50 m
+export function defaultGrid(zeroDistanceM) {
+  return finite(zeroDistanceM) && zeroDistanceM <= 75 ? { from: 25, to: 200, step: 25 } : { from: 100, to: 600, step: 50 };
+}
+
+const intIn = (v, min, max) => {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n >= min && n <= max ? n : null;
+};
+
+export function sanitizeGrid(raw, zeroDistanceM = null) {
+  const base = defaultGrid(zeroDistanceM);
+  if (!raw || typeof raw !== 'object') return base;
+  const from = intIn(raw.from, 5, 2000) ?? base.from;
+  const step = intIn(raw.step, 5, 500) ?? base.step;
+  let to = intIn(raw.to, 5, 2000) ?? base.to;
+  if (to < from) to = from;
+  return { from, to, step };
+}
+
+// Entfernungen der Tafel (höchstens MAX_TABLE_ROWS)
+export function gridRanges(grid) {
+  const out = [];
+  for (let r = grid.from; r <= grid.to && out.length < MAX_TABLE_ROWS; r += grid.step) out.push(r);
+  return out;
+}
+
+/* ----------------------- gemerkte Eingaben (Gerät) ----------------------- */
+// Meta „ballisticsCalc“ (nur dieses Gerät, Entscheidung 4A): letzte Kombination, Entfernung, Wind, Wetter,
+// je Kombination Ausgabe, Vergrößerung und Tafel-Raster. Wetter null = Fleck-Wetter der Kombination.
+const MAX_MAP_ENTRIES = 200;
+const num = (v, min, max) => (typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? Math.round(v * 100) / 100 : null);
+
+function cleanMap(raw, clean) {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  Object.entries(raw).slice(0, MAX_MAP_ENTRIES).forEach(([k, v]) => {
+    const value = clean(v);
+    if (typeof k === 'string' && k.length <= 80 && value !== null) out[k] = value;
+  });
+  return out;
+}
+
+export function sanitizeCalcState(raw) {
+  const s = raw && typeof raw === 'object' ? raw : {};
+  const clock = intIn(s.windClock, 1, 12);
+  return {
+    comboId: typeof s.comboId === 'string' ? s.comboId.slice(0, 80) : '',
+    distanceM: num(s.distanceM, 5, 2000),
+    windSpeed: num(s.windSpeed, 0, 30) ?? 0,
+    windClock: clock ?? 3,
+    tempC: num(s.tempC, -40, 60),
+    pressureHpa: num(s.pressureHpa, 500, 1100),
+    lookAngleDeg: num(s.lookAngleDeg, -60, 60) ?? 0,
+    modes: cleanMap(s.modes, v => (OUTPUT_MODES.includes(v) ? v : null)),
+    mags: cleanMap(s.mags, v => num(v, 0.5, 100)),
+    grids: cleanMap(s.grids, v => (v && typeof v === 'object' ? sanitizeGrid(v) : null))
+  };
+}
+
+/* --------------------------------- Texte --------------------------------- */
+const CLOCK_WORDS = {
+  12: 'von vorn', 1: 'von vorn rechts', 2: 'von rechts vorn', 3: 'voll von rechts', 4: 'von rechts hinten',
+  5: 'von hinten rechts', 6: 'von hinten', 7: 'von hinten links', 8: 'von links hinten', 9: 'voll von links',
+  10: 'von links vorn', 11: 'von vorn links'
+};
+export function windText(speed, clock) {
+  if (!finite(speed) || speed <= 0) return 'kein Wind';
+  return `${de(speed)} m/s ${CLOCK_WORDS[clock] || ''} (${clock} Uhr)`;
+}

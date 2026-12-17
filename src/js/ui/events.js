@@ -6,6 +6,7 @@ import { closeAmmoForm, isAmmoFormOpen, selectAmmoById } from './ammo.js';
 import {
   exportJsonBackup, exportSharedMasterData, importJsonBackup, loadMasterTemplate, renderShareSelection
 } from './backup.js';
+import { bindBallisticsEvents } from './ballistics.js';
 import { bindCollapsibleSections } from './collapsible.js';
 import { settingsBackTarget } from './settingsNav.js';
 import { closeDeviceLinkModal } from './deviceLink.js';
@@ -22,6 +23,7 @@ import {
 import { getKeypadTokens, handleBackspace, setIpscTime, stepIpscPenalty, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
 import { FILTER_IDS, renderLogbookView, resetLogbookPaging, showMoreLogbookEntries, toggleFilterPanel } from './logbook.js';
 import { gotoMaster } from './master.js';
+import { openComboForm } from './master/combos.js';
 import { closeClubForm, closeShooterForm } from './master/people.js';
 import { closeProfileForm } from './master/profiles.js';
 import { closeRangeForm } from './master/ranges.js';
@@ -42,6 +44,15 @@ export function bindEvents() {
     ['homeTileBackup', 'backup'], ['homeTrendLink', 'stats'], ['homeRecentAll', 'logbook']
   ].forEach(([id, view]) => byId(id).addEventListener('click', () => switchView(view)));
   byId('homeTileEditor').addEventListener('click', openCaptureFromHome);
+  // Ballistik: ohne Kombination direkt zu Stammdaten → Kombinationen
+  byId('homeTileBallistics').addEventListener('click', () => {
+    if (store.customCombos.length) switchView('ballistics');
+    else gotoMaster('combos');
+  });
+  bindBallisticsEvents((comboId) => {
+    gotoMaster('combos');
+    openComboForm(comboId || null);
+  }, () => switchView('backup:features', { openSection: 'backupFeatures' }));
   byId('homeAboutLink').addEventListener('click', () => {
     switchView('backup:about');
   });
