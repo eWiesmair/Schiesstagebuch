@@ -4,6 +4,7 @@
 import { normalizeCaliber } from './ammo.js';
 import { createId } from './model.js';
 import { toNumberOrNull } from './optics.js';
+import { formatPlain } from './format.js';
 
 const clean = (v, max) => String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
 const MS_PER_FPS = 0.3048;
@@ -200,17 +201,16 @@ export function comboRowText(combo, refs) {
   };
 }
 
-const de = (n) => String(n).replace('.', ',');
 
 // Untertitel für Listen: "Fleck 50 m · Visierhöhe 55 mm · V0 327 m/s (gemessen)"
 export function describeCombo(combo, refs) {
   const r = resolveCombo(combo, refs);
   const missing = [!r.weapon && 'Waffe', !r.optic && 'Optik', !r.ammo && 'Munition'].filter(Boolean);
-  const v0 = combo.measuredV0 !== null ? `V0 ${de(combo.measuredV0)} m/s (gemessen)` : '';
+  const v0 = combo.measuredV0 !== null ? `V0 ${formatPlain(combo.measuredV0)} m/s (gemessen)` : '';
   return [
     combo.caliber,
-    combo.zeroDistanceM !== null ? `Fleck ${de(combo.zeroDistanceM)} m` : '',
-    combo.sightHeightMm !== null ? `Visierhöhe ${de(combo.sightHeightMm)} mm` : '',
+    combo.zeroDistanceM !== null ? `Fleck ${formatPlain(combo.zeroDistanceM)} m` : '',
+    combo.sightHeightMm !== null ? `Visierhöhe ${formatPlain(combo.sightHeightMm)} mm` : '',
     v0,
     missing.length ? `fehlt: ${missing.join(', ')}` : (!r.caliberOk ? 'Kaliber fehlt an der Waffe' : '')
   ].filter(Boolean).join(' · ');

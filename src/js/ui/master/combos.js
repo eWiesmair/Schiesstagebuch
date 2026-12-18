@@ -9,8 +9,8 @@ import { store } from '../../store.js';
 import { openConfirm, showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { createMasterRow, emptyHint, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
+import { formatFixed } from '../../core/format.js';
 
-const de = (n, digits = 1) => n.toFixed(digits).replace('.', ',').replace(/^-/, '−');
 const refs = () => ({ weapons: store.customWeapons, optics: store.customOptics, ammo: store.customAmmo });
 const byName = (a, b) => a.localeCompare(b, 'de');
 // Klicks mit Richtung: "24 ↑", "3 ↓", "0"; ohne Klickwert "–"
@@ -168,7 +168,7 @@ export function renderComboCheck() {
   result.rows.forEach((row, i) => {
     const tr = document.createElement('tr');
     const cells = row
-      ? [`${row.range} m`, de(row.upMrad * factor, 1), clickText(row.upClicks), String(Math.round(row.velocity))]
+      ? [`${row.range} m`, formatFixed(row.upMrad * factor, 1), clickText(row.upClicks), String(Math.round(row.velocity))]
       : [`${ranges[i]} m`, '–', '–', '–'];
     cells.forEach((text, i) => {
       const td = document.createElement('td');

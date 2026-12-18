@@ -1,9 +1,34 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildExportFilename, compareAlphanumeric, escapeHtml, formatGermanDate, formatGermanDecimal, formatHitFactor, formatSeconds, formatShortDate, sortByName
+  buildExportFilename, compareAlphanumeric, escapeHtml, formatFixed, formatGermanDate, formatGermanDecimal, formatHitFactor, formatMm1, formatPlain,
+  formatSeconds, formatShortDate, sortByName
 } from '../src/js/core/format.js';
 
 describe('Formatierung', () => {
+  it('formatFixed: feste Stellen, Komma, echtes Minus, gerundete Null ohne Vorzeichen', () => {
+    expect(formatFixed(1.23)).toBe('1,2');
+    expect(formatFixed(-1.25, 2)).toBe('−1,25');
+    expect(formatFixed(-0.04)).toBe('0,0'); // nicht „−0,0“
+    expect(formatFixed(-0.4, 0)).toBe('0');
+    expect(formatFixed(812.6, 0)).toBe('813');
+    expect(formatFixed(0, 3)).toBe('0,000');
+  });
+
+  it('formatPlain: Eingabewert wie gespeichert mit Komma, fehlend → leer', () => {
+    expect(formatPlain(0.1)).toBe('0,1');
+    expect(formatPlain(406)).toBe('406');
+    expect(formatPlain(-2.5)).toBe('-2,5');
+    expect(formatPlain(null)).toBe('');
+    expect(formatPlain(undefined)).toBe('');
+    expect(formatPlain('')).toBe('');
+  });
+
+  it('formatMm1: auf eine Nachkommastelle gerundet, ohne feste Stellen', () => {
+    expect(formatMm1(12)).toBe('12');
+    expect(formatMm1(12.46)).toBe('12,5');
+    expect(formatMm1(-3.04)).toBe('-3');
+  });
+
   it('formatiert Zahlen mit Komma und einer Nachkommastelle', () => {
     expect(formatGermanDecimal(8.85)).toBe('8,8'); // toFixed-Rundung wie bisher
     expect(formatGermanDecimal(44)).toBe('44,0');

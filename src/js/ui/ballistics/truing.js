@@ -5,10 +5,12 @@ import {
   fitTruing, predictUpMrad, sameTruing, setupWith, truingKind, truingRecord, usablePoints
 } from '../../core/ballistics/truing.js';
 import { comboLabel, sanitizeDope, sanitizeTruing } from '../../core/combos.js';
+import { formatFixed } from '../../core/format.js';
+import { unitShort } from '../../core/optics.js';
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
-import { currentCombo, de, gridOf, opticOf, refs, state, unitShort, weatherLine, weatherOf } from './calcState.js';
+import { currentCombo, gridOf, opticOf, refs, state, weatherLine, weatherOf } from './calcState.js';
 import { clickOf, dayText, saveCombos, todayIso, unitMrad } from './dope.js';
 import { addLine, renderBallisticsView } from './view.js';
 
@@ -16,17 +18,17 @@ import { addLine, renderBallisticsView } from './view.js';
 // Genau ein Wert wird an die Messpunkte angepasst: die wirksame V0 – bei gemessener V0 ein Faktor auf den BC.
 // Vorschau (Rest je Punkt, Tafel vorher/nachher) → Übernehmen; Rückgängig stellt den vorigen Stand her.
 const isTrueDialogOpen = () => !byId('balTrueModal').classList.contains('hidden');
-const signed = (n, digits = 2) => (Math.abs(n) < 0.5 * 10 ** -digits ? de(0, digits) : `${n > 0 ? '+' : '−'}${de(Math.abs(n), digits)}`);
+const signed = (n, digits = 2) => (Math.abs(n) < 0.5 * 10 ** -digits ? formatFixed(0, digits) : `${n > 0 ? '+' : '−'}${formatFixed(Math.abs(n), digits)}`);
 export const pointsText = (n) => `${n} ${n === 1 ? 'Messpunkt' : 'Messpunkten'}`;
 let trueFit = null;
 
 // „V0 312 m/s“ bzw. „BC 0,102 (× 0,85)“
 export function truingValueText(truing, baseSetup) {
   return truing.kind === 'bc'
-    ? `BC ${de(baseSetup.bc * truing.bcFactor, 3)} (× ${de(truing.bcFactor, 2)})`
-    : `V0 ${de(truing.v0, 0)} m/s`;
+    ? `BC ${formatFixed(baseSetup.bc * truing.bcFactor, 3)} (× ${formatFixed(truing.bcFactor, 2)})`
+    : `V0 ${formatFixed(truing.v0, 0)} m/s`;
 }
-const baseValueText = (kind, baseSetup) => (kind === 'bc' ? `BC ${de(baseSetup.bc, 3)}` : `V0 ${de(baseSetup.v0Ref, 0)} m/s`);
+const baseValueText = (kind, baseSetup) => (kind === 'bc' ? `BC ${formatFixed(baseSetup.bc, 3)}` : `V0 ${formatFixed(baseSetup.v0Ref, 0)} m/s`);
 
 function trueContext() {
   const combo = currentCombo();
@@ -85,7 +87,7 @@ function renderTruePoints(ctx, fit) {
     box.appendChild(chk);
     cell(tr, dayText(p.date).slice(0, 6), 'text-left');
     cell(tr, String(p.distanceM));
-    cell(tr, de(p.upMrad, 2));
+    cell(tr, formatFixed(p.upMrad, 2));
     cell(tr, before === null ? '–' : signed(before));
     cell(tr, used && r.after !== null ? signed(r.after) : '–', used ? 'font-semibold text-gold-300' : '');
     body.appendChild(tr);
@@ -106,15 +108,15 @@ function renderTrueResult(ctx, fit) {
   const record = truingRecord(fit, null, todayIso());
   line(`Ergebnis aus ${pointsText(fit.used)}: ${fit.kind === 'bc' ? 'BC' : 'V0'} angepasst`, 'font-semibold text-white');
   if (fit.kind === 'bc') {
-    line(`V0 ${de(ctx.baseSetup.v0Ref, 0)} m/s (gemessen, bleibt)`);
-    line(`BC ${de(ctx.baseSetup.bc, 3)} → ${de(ctx.baseSetup.bc * fit.value, 3)} (× ${de(fit.value, 2)})`, 'text-gold-300 font-semibold');
+    line(`V0 ${formatFixed(ctx.baseSetup.v0Ref, 0)} m/s (gemessen, bleibt)`);
+    line(`BC ${formatFixed(ctx.baseSetup.bc, 3)} → ${formatFixed(ctx.baseSetup.bc * fit.value, 3)} (× ${formatFixed(fit.value, 2)})`, 'text-gold-300 font-semibold');
   } else {
-    line(`V0 ${de(fit.baseValue, 0)} → ${de(fit.value, 0)} m/s (${signed(fit.deviation * 100, 1)} %)`, 'text-gold-300 font-semibold');
-    line(`BC ${de(ctx.baseSetup.bc, 3)} (Packung, bleibt)`);
+    line(`V0 ${formatFixed(fit.baseValue, 0)} → ${formatFixed(fit.value, 0)} m/s (${signed(fit.deviation * 100, 1)} %)`, 'text-gold-300 font-semibold');
+    line(`BC ${formatFixed(ctx.baseSetup.bc, 3)} (Packung, bleibt)`);
   }
   const click = clickOf(ctx.optic);
   const clickMrad = click ? click * unitMrad(ctx.optic.unit) : null;
-  line(`Rest: max. ${de(fit.maxRest, 2)} mrad${clickMrad ? (fit.maxRest < clickMrad / 2 ? ' (unter ½ Klick)' : ` (${de(fit.maxRest / clickMrad, 1)} Klicks)`) : ''}`);
+  line(`Rest: max. ${formatFixed(fit.maxRest, 2)} mrad${clickMrad ? (fit.maxRest < clickMrad / 2 ? ' (unter ½ Klick)' : ` (${formatFixed(fit.maxRest / clickMrad, 1)} Klicks)`) : ''}`);
   line(fit.kind === 'bc'
     ? 'Deine V0 ist gemessen, deshalb wird der BC angepasst. Am meisten bringt ein Punkt auf deiner weitesten Entfernung.'
     : 'V0 und BC wirken auf Stand-Entfernungen fast gleich, deshalb wird nur ein Wert angepasst: die V0, mit der die Rechnung deine Treffer trifft. Am meisten bringt ein Punkt auf deiner weitesten Entfernung.', 'text-[11px] text-slate-400');
@@ -147,7 +149,7 @@ function renderTrueTable(ctx, fit) {
     if (!row) return { text: '–', n: null };
     const o = holdOutput(row, ctx.optic, { mode: 'turret' }).elevation;
     if (byClicks && o.clicks !== null) return { text: `${o.clicks > 0 ? '▲' : o.clicks < 0 ? '▼' : ''}${Math.abs(o.clicks)}`, n: o.clicks };
-    return { text: de(o.value), n: o.value };
+    return { text: formatFixed(o.value), n: o.value };
   };
   ranges.forEach((range, i) => {
     const a = fmt(before.rows[i]);
@@ -163,7 +165,7 @@ function renderTrueTable(ctx, fit) {
   });
   table.appendChild(body);
   wrap.appendChild(table);
-  addLine(wrap, `Bei ${weatherLine(w)}, ohne Wind${state.lookAngleDeg ? `, Winkel ${de(state.lookAngleDeg, 0)}°` : ''}.`, 'text-[11px] text-slate-400');
+  addLine(wrap, `Bei ${weatherLine(w)}, ohne Wind${state.lookAngleDeg ? `, Winkel ${formatFixed(state.lookAngleDeg, 0)}°` : ''}.`, 'text-[11px] text-slate-400');
 }
 
 function renderTrueDialog() {

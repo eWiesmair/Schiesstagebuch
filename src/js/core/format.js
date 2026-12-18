@@ -1,6 +1,25 @@
 // Formatierung (deutsche Zahlen/Daten), HTML-Escaping, Dateinamen.
 import { GERMAN_MONTHS, SESSION_TYPES } from './constants.js';
 
+/**
+ * Messwert mit fester Anzahl Nachkommastellen: Komma, echtes Minus „−“, gerundete Null ohne Vorzeichen
+ * („0,0“ statt „−0,0“). Für Rechner, Tafel, Absehen, Kontrolltabelle.
+ */
+export function formatFixed(n, digits = 1) {
+  const s = n.toFixed(digits);
+  return (Number(s) === 0 ? s.replace('-', '') : s).replace('.', ',').replace(/^-/, '−');
+}
+
+/** Eingabewert, wie gespeichert, mit Komma („0,1“); fehlend (null/undefined/'') → ''. Für Formularfelder. */
+export function formatPlain(n) {
+  return n === null || n === undefined || n === '' ? '' : String(n).replace('.', ',');
+}
+
+/** Auf eine Nachkommastelle gerundet, ohne feste Stellen („12“, „12,5“) – z. B. mm im Trefferbild. */
+export function formatMm1(v) {
+  return String(Math.round(v * 10) / 10).replace('.', ',');
+}
+
 export function formatGermanDecimal(num) {
   return Number(num || 0).toFixed(1).replace('.', ',');
 }

@@ -13,8 +13,8 @@ import { byId } from '../dom.js';
 import { createMasterRow, emptyHint, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
 import { closeComboForm, comboUsageHint, renderComboList } from './combos.js';
 import { renderWeaponBallistics } from './weapons.js';
+import { formatPlain } from '../../core/format.js';
 
-const de = (n) => (n === null || n === undefined ? '' : String(n).replace('.', ','));
 const unitLabel = (unit) => (unit === 'moa' ? 'MOA' : 'mrad');
 
 /* ------------------------- Funktion „Ballistik“ -------------------------- */
@@ -62,16 +62,16 @@ function writeOpticForm(o) {
   const v = o || {};
   byId('opticFormName').value = v.name || '';
   byId('opticFormPlane').value = v.focalPlane || 'sfp';
-  byId('opticFormCalMag').value = de(v.calibrationMag);
-  byId('opticFormMagMin').value = de(v.magMin);
-  byId('opticFormMagMax').value = de(v.magMax);
+  byId('opticFormCalMag').value = formatPlain(v.calibrationMag);
+  byId('opticFormMagMin').value = formatPlain(v.magMin);
+  byId('opticFormMagMax').value = formatPlain(v.magMax);
   byId('opticFormUnit').value = v.unit || 'mrad';
-  byId('opticFormClick').value = de(v.clickValue);
-  byId('opticFormTravelElev').value = de(v.travelElevation);
-  byId('opticFormTravelWind').value = de(v.travelWindage);
+  byId('opticFormClick').value = formatPlain(v.clickValue);
+  byId('opticFormTravelElev').value = formatPlain(v.travelElevation);
+  byId('opticFormTravelWind').value = formatPlain(v.travelWindage);
   byId('opticFormCaps').checked = v.turretCaps === true;
   byId('opticFormZeroStop').checked = v.zeroStop === true;
-  byId('opticFormAboveZero').value = de(v.travelAboveZero);
+  byId('opticFormAboveZero').value = formatPlain(v.travelAboveZero);
   byId('opticFormReticle').value = v.reticleId || '';
   byId('opticFormReticleName').value = v.reticleName || '';
   byId('opticFormRemark').value = v.remark || '';

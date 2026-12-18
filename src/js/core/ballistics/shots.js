@@ -6,6 +6,7 @@ import { MOA_PER_MRAD } from '../shotPlot.js';
 import { normalizeWeather, speedOfSound, STANDARD_WEATHER } from './atmosphere.js';
 import { millerStability, spinDrift, stabilityRating } from './stability.js';
 import { findZeroElevation, flyTrajectory, sonicCrossing } from './trajectory.js';
+import { formatFixed } from '../format.js';
 
 const MS_PER_FPS = 0.3048;
 const GRAMS_PER_GRAIN = 0.06479891;
@@ -14,7 +15,6 @@ export const V0_REFERENCE_TEMP_C = 15;
 // Lauf um mehr als so viel kürzer als der Testlauf → Hinweis „V0 messen“
 const BARREL_HINT_MM = 25;
 
-const de = (n, digits = 0) => n.toFixed(digits).replace('.', ',');
 
 function ammoVelocityMs(ammo) {
   const n = Number(ammo && ammo.velocity);
@@ -50,7 +50,7 @@ export function buildSetup(combo, refs) {
   if (dragModel === 'kk' && !trued) hints.push('KK-Modell rechnet wie G1 mit dem BC der Packung; deine Treffer gleichen es später ab.');
   const barrel = weapon ? getBarrel(weapon, combo.caliber) : null;
   if (combo.measuredV0 === null && !trued && barrel && b.testBarrelMm && barrel.lengthMm < b.testBarrelMm - BARREL_HINT_MM) {
-    hints.push(`Lauf (${de(barrel.lengthMm)} mm) kürzer als der Testlauf (${de(b.testBarrelMm)} mm): V0 möglichst messen.`);
+    hints.push(`Lauf (${formatFixed(barrel.lengthMm, 0)} mm) kürzer als der Testlauf (${formatFixed(b.testBarrelMm, 0)} mm): V0 möglichst messen.`);
   }
   const massGr = Number(ammo.bulletWeight) > 0 ? Number(ammo.bulletWeight) : null;
   const spin = barrel && b.bulletLengthMm && b.bulletDiameterMm && massGr
@@ -173,7 +173,7 @@ export function computeShots(setup, conditions = {}) {
 export function resultNotes(result, setup) {
   const notes = [];
   if (!result || !result.ok) return notes;
-  if (result.sg !== null) notes.push(`Drallstabilität ${result.stability} (Sg ${de(result.sg, 2)} nach Miller)`);
+  if (result.sg !== null) notes.push(`Drallstabilität ${result.stability} (Sg ${formatFixed(result.sg, 2)} nach Miller)`);
   if (result.startMach >= 1 && result.sonicAt !== null) notes.push(`unter Schall ab ${result.sonicAt} m – um die Schallgrenze ist die Rechnung ungenauer`);
   else if (result.startMach >= 1 && setup.dragModel === 'kk') notes.push('startet über Schall – um die Schallgrenze ist die Rechnung ungenauer');
   return notes;

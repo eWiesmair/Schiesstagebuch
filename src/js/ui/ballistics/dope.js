@@ -4,12 +4,13 @@ import { holdOutput, usableClick } from '../../core/ballistics/hold.js';
 import { weatherClock } from '../../core/ballistics/weather.js';
 import { addDopePoint, dopeNeededMrad, removeDopePoint } from '../../core/combos.js';
 import { dbSetMeta } from '../../core/db.js';
-import { toNumberOrNull } from '../../core/optics.js';
+import { formatFixed } from '../../core/format.js';
+import { toNumberOrNull, unitShort } from '../../core/optics.js';
 import { MOA_PER_MRAD } from '../../core/shotPlot.js';
 import { store } from '../../store.js';
 import { openConfirm, showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
-import { currentCombo, de, distanceOf, opticOf, state, unitShort, weatherLine, weatherOf } from './calcState.js';
+import { currentCombo, distanceOf, opticOf, state, weatherLine, weatherOf } from './calcState.js';
 import { compute, renderBallisticsView } from './view.js';
 
 /* ------------------------ Messpunkte („Treffer bestätigen“) ------------------------ */
@@ -50,15 +51,15 @@ export function renderDope(combo) {
     text.className = 'min-w-0 flex-1';
     const main = document.createElement('div');
     main.className = 'text-slate-200 tabular-nums';
-    main.textContent = `${p.distanceM} m · nötig ${de(p.upMrad, 2)} mrad${p.clicks !== null ? ` (${p.clicks > 0 ? '▲' : p.clicks < 0 ? '▼' : ''}${Math.abs(p.clicks)} Kl. gedreht)` : ''}`;
+    main.textContent = `${p.distanceM} m · nötig ${formatFixed(p.upMrad, 2)} mrad${p.clicks !== null ? ` (${p.clicks > 0 ? '▲' : p.clicks < 0 ? '▼' : ''}${Math.abs(p.clicks)} Kl. gedreht)` : ''}`;
     const sub = document.createElement('div');
     sub.className = 'text-[11px] text-slate-400';
     sub.textContent = [
       dayText(p.date),
-      p.offsetCm ? `Gruppe ${de(Math.abs(p.offsetCm), 1)} cm ${p.offsetCm > 0 ? 'hoch' : 'tief'}` : '',
-      p.tempC !== null ? `${de(p.tempC, 0)} °C` : '',
-      p.pressureHpa !== null ? `${de(p.pressureHpa, 0)} hPa` : '',
-      p.lookAngleDeg ? `Winkel ${de(p.lookAngleDeg, 0)}°` : '',
+      p.offsetCm ? `Gruppe ${formatFixed(Math.abs(p.offsetCm), 1)} cm ${p.offsetCm > 0 ? 'hoch' : 'tief'}` : '',
+      p.tempC !== null ? `${formatFixed(p.tempC, 0)} °C` : '',
+      p.pressureHpa !== null ? `${formatFixed(p.pressureHpa, 0)} hPa` : '',
+      p.lookAngleDeg ? `Winkel ${formatFixed(p.lookAngleDeg, 0)}°` : '',
       dopeSourceLabel(p, id => entryIds.has(id)),
       p.use === false ? 'nicht verwendet' : ''
     ].filter(Boolean).join(' · ');
@@ -111,7 +112,7 @@ export function renderDopeDialog() {
   const o = ctx.row ? holdOutput(ctx.row, ctx.optic, { mode: 'turret' }).elevation : null;
   byId('balDopeCalc').textContent = ctx.atZero
     ? 'Das ist die Fleck-Entfernung – dort ist die Höhe immer 0, ein Messpunkt sagt hier nichts aus.'
-    : o ? `Rechner: ${o.value >= 0 ? '▲' : '▼'} ${o.clicks !== null ? `${Math.abs(o.clicks)} Klicks (${de(Math.abs(o.value))} ${u})` : `${de(Math.abs(o.value))} ${u}`}` : 'Für diese Entfernung gibt es keine Rechnung.';
+    : o ? `Rechner: ${o.value >= 0 ? '▲' : '▼'} ${o.clicks !== null ? `${Math.abs(o.clicks)} Klicks (${formatFixed(Math.abs(o.value))} ${u})` : `${formatFixed(Math.abs(o.value))} ${u}`}` : 'Für diese Entfernung gibt es keine Rechnung.';
   // Ohne Klicks bleibt nur der Winkel: keine Umschaltung, Eingabe = Korrektur (gedreht + gehalten)
   byId('balDopeUnit').classList.toggle('hidden', !ctx.click);
   byId('balDopeValueName').textContent = ctx.click ? 'Gedreht' : `Korrektur in ${u} (gedreht + gehalten)`;
@@ -129,7 +130,7 @@ export function renderDopeDialog() {
   });
   const w = weatherOf(ctx.combo);
   byId('balDopeWx').textContent = `Gespeichert mit Wetter und Winkel aus dem Rechner: ${weatherLine(w)}${w.fromZero ? ' (Fleck)' : state.weatherAt ? ` (online ${weatherClock(state.weatherAt)})` : ''}`
-    + ` · Winkel ${de(state.lookAngleDeg, 0)}° · ${dayText(todayIso())}`;
+    + ` · Winkel ${formatFixed(state.lookAngleDeg, 0)}° · ${dayText(todayIso())}`;
   updateDopeNeed(ctx);
 }
 
@@ -137,7 +138,7 @@ export function updateDopeNeed(ctx = dopeContext()) {
   const r = ctx ? readDope(ctx) : null;
   const u = unitShort(ctx ? ctx.unit : 'mrad');
   byId('balDopeNeed').textContent = r
-    ? `Nötig: ${de(r.upMrad, 2)} mrad${ctx.unit === 'moa' ? ` (${de(r.upMrad * MOA_PER_MRAD, 2)} ${u})` : ''}${ctx.click ? ` · ${de(r.upMrad / (ctx.click * unitMrad(ctx.unit)), 1)} Klicks` : ''}`
+    ? `Nötig: ${formatFixed(r.upMrad, 2)} mrad${ctx.unit === 'moa' ? ` (${formatFixed(r.upMrad * MOA_PER_MRAD, 2)} ${u})` : ''}${ctx.click ? ` · ${formatFixed(r.upMrad / (ctx.click * unitMrad(ctx.unit)), 1)} Klicks` : ''}`
     : 'Bitte die Höhe als Zahl eingeben.';
   byId('btnBalDopeSave').disabled = !r || ctx.atZero;
 }
@@ -149,7 +150,7 @@ export function openDopeDialog() {
   dp.unit = ctx.click ? 'clicks' : 'angle';
   dp.dir = -1;
   const o = ctx.row ? holdOutput(ctx.row, ctx.optic, { mode: 'turret' }).elevation : null;
-  byId('balDopeValue').value = !o ? '' : dp.unit === 'clicks' && o.clicks !== null ? String(o.clicks) : de(o.value, 1);
+  byId('balDopeValue').value = !o ? '' : dp.unit === 'clicks' && o.clicks !== null ? String(o.clicks) : formatFixed(o.value, 1);
   byId('balDopeCm').value = '';
   renderDopeDialog();
   byId('balDopeModal').classList.remove('hidden');
@@ -167,7 +168,7 @@ export function switchDopeUnit(unit) {
   const ctx = dopeContext();
   if (!ctx || unit === dp.unit || (unit === 'clicks' && !ctx.click)) return;
   const v = toNumberOrNull(byId('balDopeValue').value, -3000, 3000);
-  if (v !== null) byId('balDopeValue').value = unit === 'clicks' ? String(Math.round(v / ctx.click)) : de(v * ctx.click, 2);
+  if (v !== null) byId('balDopeValue').value = unit === 'clicks' ? String(Math.round(v / ctx.click)) : formatFixed(v * ctx.click, 2);
   dp.unit = unit;
   renderDopeDialog();
 }
