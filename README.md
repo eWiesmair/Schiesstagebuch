@@ -147,7 +147,10 @@ verlässt sie die App.
     Trefferbild-PNG die Streuung zusätzlich in mrad und MOA (mrad = mm ÷ m, 1 MOA = 1/60°) und – ab 3 Treffern, bei
     Langwaffen (AR, Präzision) und Aktivitäten ohne Waffe – die **Visierkorrektur** in mrad und MOA, z. B. „Visier (50 m):
     ↑ 0,50 mrad (1,7 MOA) · → 0,36 mrad (1,2 MOA)“ (Pfeile: wohin der Treffpunkt verlegt wird, wie die Turm-Beschriftung).
-    Klicks für eine Entfernung rechnet der Ballistik-Rechner (Optik aus den Stammdaten).
+    Klicks für eine Entfernung rechnet der Ballistik-Rechner (Optik aus den Stammdaten). Mit der Funktion „Ballistik“
+    zeigt der Eintrag darunter **„Für die Ballistik“**: Kombination (passende Waffe zuerst), bei diesem Training gedrehte
+    Klicks (vorbelegt mit dem Rechnerwert) → **Als Messpunkt übernehmen** (Distanz und Lage der Gruppe aus dem Eintrag,
+    Fleck-Wetter der Kombination; ab 3 Treffern; ein zweites Mal ersetzt den Punkt dieses Eintrags).
     Öffnen über den goldenen Knopf **Trefferbild** in der Wertungs-Zeile des Treffer-Tabs (neben „Treffer leeren“;
     die Zeile zeigt nur den Wertungsmodus, der Ablauf steht im Setup)
   - **Scheibenfoto mit KI auswerten (Claude oder Gemini)**: Foto je Serie in ein Claude-Projekt bzw. einen Gemini-Skill
@@ -375,7 +378,8 @@ src/
                       reticleDraw (Absehen als SVG mit X-Haltepunkt, Hilfsraster, Teilung),
                       weather (Wetter per Knopf: Open-Meteo-Anfrage mit gerundetem Standort, Antwort prüfen)
                       dopeCard (Schusstafel zum Mitnehmen: Inhalt, PNG-Zeichnung, Druckblatt),
-                      truing (Abgleich an Messpunkten: ein Wert – V0 oder BC-Faktor –, Rest je Punkt)
+                      truing (Abgleich an Messpunkten: ein Wert – V0 oder BC-Faktor –, Rest je Punkt),
+                      entryDope (Messpunkt aus einem Tagebuch-Eintrag: Distanz, Lage der Gruppe, Kombination)
       ranges.js       Stammdaten: Schießstände, Adresse, Google-Maps-Route
       people.js       Stammdaten: Schütze und Vereine; authority.js Behördenkontakte & Kontrollen
       refs.js         Verknüpfung Eintrag ↔ Stammdaten über IDs (Zuordnung älterer Einträge, Namen nachführen)
