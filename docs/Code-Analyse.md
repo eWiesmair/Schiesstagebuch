@@ -7,8 +7,8 @@ verschoben haben.
 
 Status: ✅ erledigt · ⏳ offen · ❓ Entscheidung nötig · ➖ bewusst so gelassen
 
-**Stand der Umsetzung (2026-12-18):** Pakete A, Löschen, B, C, E, D und 3.6 sind umgesetzt. Offen sind noch die Entscheidung 3.1
-und die Abläufe 3.4, 3.5, 3.7. Die vollständige Liste steht am Ende unter [Offene Punkte](#offene-punkte).
+**Stand der Umsetzung (2026-12-18):** Pakete A, Löschen, B, C, E, D, 3.6 und 3.7 sind umgesetzt. Offen sind noch die Entscheidung 3.1
+und die Abläufe 3.4 und 3.5. Die vollständige Liste steht am Ende unter [Offene Punkte](#offene-punkte).
 
 ## Übersicht der Pakete
 
@@ -21,8 +21,9 @@ und die Abläufe 3.4, 3.5, 3.7. Die vollständige Liste steht am Ende unter [Off
 | E | Stil und Begriffe: Tailwind-Bausteine; Begriff **„Eintrag“ überall** (Nutzer, 2026-12-18) | ✅ PR #186 |
 | D | Grafik-Bausteine: eine Box mit Reiter **im Stil der Kopf-Grafik** (Nutzer, 2026-12-18), Schriften/Farben an einer Stelle | ✅ PR #187 |
 | 3.1 | Backup-Import geänderter Stammdaten: X / Y / Z | ❓ Nutzer entscheidet |
-| 3.6 | Ereignisse verbinden: jeder Bereich `bind…Events`, Liste in `main.js` | ✅ PR „3.6“ |
-| 3.4, 3.5, 3.7 | Dialoge, Formulare lesen/füllen, Grafiken teilen | 3.7 als Nächstes (Nutzer), 3.4/3.5 ⏳ besprechen |
+| 3.6 | Ereignisse verbinden: jeder Bereich `bind…Events`, Liste in `main.js` | ✅ PR #188 |
+| 3.7 | Grafiken teilen: PNG-„Speichern“ wie Backup (Handy Teilen-Menü, PC Download; Nutzer, 2026-12-18) | ✅ PR „3.7“ |
+| 3.4, 3.5 | Dialoge, Formulare lesen/füllen | ⏳ besprechen |
 
 Reihenfolge laut Nutzer (2026-12-18): **B → C → E → D**, ohne Konzept-Karte; Fragen nur bei Unklarheit.
 
@@ -118,14 +119,18 @@ Ausgangslage (Spalte Status = heute):
    (Wetter-Dialog). Klick auf den Hintergrund schließt nicht alle gleich.
 5. ⏳ **Formulare lesen/füllen:** mal Feldtabelle (`people`, `ranges`, `ammo`), mal Feld für Feld (`targets`, `optics`,
    `combos`, `weapons`). Bearbeitungs-ID mal im `store` (`weaponEditId` …), mal im Modul (`proof.js` `editId`).
-6. ✅ **Ereignisse verbinden** (PR „3.6“): Regel „jeder Bereich verbindet seine Bedienelemente selbst“ – `bind<Bereich>Events()`
+6. ✅ **Ereignisse verbinden** (PR #188): Regel „jeder Bereich verbindet seine Bedienelemente selbst“ – `bind<Bereich>Events()`
    im Modul des Bereichs, `main.js` ruft alle aus einer Liste (`BIND_EVENTS`) auf; Unterbereiche ruft ihr Bereich auf
    (Stammdaten → Waffen …, Eintrag → MantisX-Schüsse, Cloud → Abgleich). Die Sammeldatei `events.js` (vorher Editor,
    Tagebuch, Statistik, Backup, Export, Rückfrage und Tastatur gemischt) ist aufgeteilt: `editorEvents.js` (Editor inkl.
    Tastatur und Warnung beim Schließen), `bindExportEvents` (`export.js`), `bindDialogEvents` (`dialogs.js`),
    `bindLogbookEvents`, `bindStatsEvents`, `bindBackupEvents`; `events.js` behält Navigation und Escape. Verhalten gleich.
    Vorher: teils zentral in `events.js` (auch Ballistik, Sensor, Import-Rückgängig), teils eigene `bind…Events` in `main.js`.
-7. ⏳ **Grafiken teilen:** Schusstafel über Teilen-Menü; Trainingsgrafik, Bewerbsbericht, Trefferbild nur Download.
+7. ✅ **Grafiken teilen** (PR „3.7“, Nutzerentscheid „Speichern wie Backup“): „Speichern“ für Ergebnisgrafik, Bewerbsbericht
+   und Trefferbild (PNG-Dialog und Vollbild) läuft über `shareOrDownload` – am Handy Teilen-Menü (z. B. „Bild sichern“,
+   Fotos, Drive, Messenger), am PC Download-Ordner; gleich wie JSON-Backup, Stammdaten-Datei und Schusstafel. Keine neuen
+   Knöpfe. Die Bilder werden beim Öffnen vorbereitet, damit das Teilen-Menü noch im Antippen startet (iPhone).
+   Vorher: Schusstafel über Teilen-Menü, die übrigen Grafiken nur als Download (Test verlangte „kein Teilen“).
 
 ## 4. Schönheitsfehler – B ✅, E ✅, D ✅
 
@@ -150,10 +155,8 @@ Entscheidung nötig:
 Noch keinem Paket zugeordnet (besprechen):
 - ⏳ **3.4 Dialoge:** 12 Fenster mit eigenem `open…`/`close…`, mal Callback, mal Promise; Klick auf den Hintergrund schließt nicht alle gleich.
 - ⏳ **3.5 Formulare lesen/füllen:** mal Feldtabelle, mal Feld für Feld; Bearbeitungs-ID mal im `store`, mal im Modul (`proof.js`).
-- ⏳ **3.7 Grafiken teilen:** Trainingsgrafik, Bewerbsbericht und Trefferbild nur als Download; Schusstafel schon über das
-  Teilen-Menü. Mit `shareOrDownload` (B) ist das jetzt einfach.
 
-Kleinere Reste (bewusst nicht im Paket erledigt, bei Gelegenheit):
+Kleinere Reste (Nutzer, 2026-12-18: als Nächstes Exporte, dann Kaliber):
 - ⏳ Fehlendes Scheiben-Kaliber wird beim Prüfen 4 mm (Untergrenze) statt 9 mm. Nicht geändert, weil gespeicherte Scheiben sich ändern würden.
 - ⏳ Ca. 140 Exporte werden nur in ihrer eigenen Datei gebraucht (`export` könnte weg).
 - ⏳ Code-Kommentare und Testnamen sagen teils noch „Aktivität“ (sichtbare Texte sind umgestellt).

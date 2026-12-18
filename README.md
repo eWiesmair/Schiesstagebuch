@@ -160,9 +160,8 @@ Formulare der Ansicht (Stammdaten, Nachweis).
     öffnet das Trefferbild mit den Treffern zum Prüfen; Rückfallweg: Antwort/Link unter **Einstellungen → Funktionen →
     KI-Scheibenfoto** einfügen ([Anleitung](docs/Scheibenfoto-KI.md); Auftrag ebenda)
   - **PNG erstellen**: Ergebnis-Grafik, Bewerbsbericht bzw. **Trefferbild** (Scheibe mit Treffern je Runde, Treffpunkt,
-    Streuung) – **Speichern** legt die PNG auf allen Geräten im
-    Download-Ordner ab (Android: Dateien › Downloads, iPhone: Dateien-App › Downloads); **Ansehen** zeigt das Bild groß
-    (lange drücken → „Bild herunterladen“, kopieren oder teilen)
+    Streuung) – **Speichern** wie beim Backup: am Handy Teilen-Menü (z. B. „Bild sichern“, Fotos, Drive, Messenger),
+    am PC Download-Ordner; **Ansehen** zeigt das Bild groß (lange drücken → „Bild herunterladen“, kopieren oder teilen)
 - **Tagebuch** – kompakte Liste (Datum, Art, Ergebnis; Bewerbsname bzw. beim Training die Disziplin „Wertung · Distanz“; darunter Waffe und Stand); Suche immer sichtbar, Filter (Jahr, Waffe,
   Distanz, Modus, Art) und Sortierung einklappbar (Standard: eingeklappt); zeigt je 50 Einträge, „Weitere anzeigen“ lädt
   die nächsten 50 (Suche/Filter wirken immer auf alle Einträge); mehrere Einträge eines Tages nach Titel (natürlich, „Runde 4“ über
