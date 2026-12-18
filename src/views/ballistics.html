@@ -43,7 +43,12 @@
 
           <details id="balWeather" class="rounded-xl bg-tactical-950 border border-white/10 px-3 py-2">
             <summary class="cursor-pointer min-h-[36px] flex items-center text-sm font-semibold text-white"><span id="balWeatherSummary"></span></summary>
-            <div class="grid grid-cols-3 gap-2 pt-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <p id="balWeatherSource" class="text-[11px] text-slate-400 min-w-0 flex-1"></p>
+              <button id="btnBalFetchWeather" type="button" class="min-h-[40px] inline-flex items-center gap-1.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-sm font-bold transition active:scale-95">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v3M4.9 4.9l2.1 2.1M2 12h3M19.1 4.9 17 7"/><path d="M7 17a5 5 0 1 1 9.6-2H18a3 3 0 0 1 0 6H8a3 3 0 0 1-1-5.8"/></svg>Wetter holen</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
               <div class="space-y-1 min-w-0">
                 <label for="balTemp" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Temp. <span class="normal-case font-normal text-slate-500">°C</span></label>
                 <input id="balTemp" type="text" inputmode="decimal" autocomplete="off" maxlength="6" class="bal-input w-full px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white" />
@@ -51,6 +56,10 @@
               <div class="space-y-1 min-w-0">
                 <label for="balPressure" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">hPa <span class="normal-case font-normal text-slate-500">am Ort</span></label>
                 <input id="balPressure" type="text" inputmode="decimal" autocomplete="off" maxlength="7" class="bal-input w-full px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="balHumidity" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Feuchte <span class="normal-case font-normal text-slate-500">%</span></label>
+                <input id="balHumidity" type="text" inputmode="decimal" autocomplete="off" maxlength="5" class="bal-input w-full px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white" />
               </div>
               <div class="space-y-1 min-w-0">
                 <label for="balAngle" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Winkel <span class="normal-case font-normal text-slate-500">°</span></label>

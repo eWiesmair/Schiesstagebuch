@@ -38,6 +38,19 @@
     </div>
   </div>
 
+  <!-- ================= BALLISTIK: WETTER PER KNOPF (Open-Meteo) ================= -->
+  <div id="balWxModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="balWxTitle">
+    <div class="w-full max-w-md rounded-2xl bg-tactical-900 border border-gold-500/30 p-4 shadow-2xl space-y-3">
+      <h3 id="balWxTitle" class="text-base font-bold text-white"></h3>
+      <div id="balWxBody" class="text-sm text-slate-200 space-y-2" aria-live="polite"></div>
+      <label id="balWxTakeWindWrap" class="hidden flex items-center gap-2 text-sm text-slate-200 min-h-[40px]"><input id="balWxTakeWind" type="checkbox" class="w-5 h-5 accent-[#D8B46E]" /> <span id="balWxTakeWindText"></span></label>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnBalWxCancel" type="button" class="py-2.5 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-sm font-semibold text-slate-200 transition active:scale-95">Abbrechen</button>
+        <button id="btnBalWxOk" type="button" class="py-2.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition active:scale-95 disabled:opacity-50"></button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= TREFFERBILD (Treffer auf der Scheibe setzen/prüfen, Import per Link) ================= -->
   <div id="shotPlotModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
     <div class="w-full max-w-md max-h-full overflow-y-auto rounded-2xl bg-tactical-900 border border-gold-500/30 p-3 sm:p-4 shadow-2xl space-y-2.5">
