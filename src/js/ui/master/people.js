@@ -5,9 +5,9 @@ import {
   buildMapsRouteUrl, DEFAULT_RANGE_COUNTRY, displayHomepage, formatRangeAddress, phoneHref, RANGE_COUNTRIES
 } from '../../core/ranges.js';
 import { store } from '../../store.js';
-import { openConfirm, showToast } from '../dialogs.js';
+import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
-import { contactLink, createMasterRow, emptyHint, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
+import { confirmRemoveMaster, contactLink, createMasterRow, emptyHint, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
 
 const SHOOTER_FIELDS = {
   name: 'shooterFormName', birthDate: 'shooterFormBirthDate', permitNo: 'shooterFormPermitNo', street: 'shooterFormStreet',
@@ -165,12 +165,9 @@ export async function saveClubForm() {
 function confirmRemoveClub(id) {
   const c = store.clubs.find(x => x.id === id);
   if (!c) return;
-  openConfirm('Verein löschen?', `„${c.name}“ aus den Stammdaten löschen?`, async () => {
-    store.clubs = store.clubs.filter(x => x.id !== id);
-    if (store.clubEditId === id) closeClubForm();
-    renderClubList();
-    showToast('Verein gelöscht');
-    await persist('clubs', store.clubs);
+  confirmRemoveMaster({
+    kind: 'club', id, storeKey: 'clubs', label: 'Verein', name: c.name,
+    isEditing: () => store.clubEditId === id, closeForm: closeClubForm, rerender: renderClubList
   });
 }
 

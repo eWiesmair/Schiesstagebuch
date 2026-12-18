@@ -8,10 +8,10 @@ import { findReticle, RETICLES } from '../../core/reticles.js';
 import { store } from '../../store.js';
 import { renderAmmoList } from '../ammo.js';
 import { setSectionSummary } from '../collapsible.js';
-import { openConfirm, showToast } from '../dialogs.js';
+import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
-import { createMasterRow, emptyHint, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
-import { closeComboForm, comboUsageHint, renderComboList } from './combos.js';
+import { confirmRemoveMaster, createMasterRow, emptyHint, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
+import { closeComboForm, renderComboList } from './combos.js';
 import { renderWeaponBallistics } from './weapons.js';
 import { formatPlain } from '../../core/format.js';
 
@@ -191,12 +191,9 @@ export async function saveOpticForm() {
 function confirmRemoveOptic(id) {
   const o = store.customOptics.find(x => x.id === id);
   if (!o) return;
-  openConfirm('Optik löschen?', `„${o.name}“ aus den Stammdaten löschen?${comboUsageHint('opticId', id)}`, async () => {
-    store.customOptics = store.customOptics.filter(x => x.id !== id);
-    if (store.opticEditId === id) closeOpticForm();
-    renderOpticList();
-    showToast('Optik gelöscht');
-    await persist('customOptics', store.customOptics);
+  confirmRemoveMaster({
+    kind: 'optic', id, storeKey: 'customOptics', label: 'Optik', name: o.name,
+    isEditing: () => store.opticEditId === id, closeForm: closeOpticForm, rerender: renderOpticList
   });
 }
 

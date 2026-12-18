@@ -4,16 +4,16 @@ import {
   applyWeaponToState, describeBarrel, getBarrel, groupWeaponsByType, parseBarrelLength, parseTwist, sanitizeCalibers,
   sanitizeWeapon, sanitizeWeaponList
 } from '../../core/masterdata.js';
-import { countSessionsUsing } from '../../core/refs.js';
 import { store } from '../../store.js';
-import { openConfirm, showToast } from '../dialogs.js';
+import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
 import { applyMasterDataChange } from '../sessions.js';
-import { comboUsageHint, renderComboList } from './combos.js';
+import { renderComboList } from './combos.js';
 import {
-  CHOICE_BASE, CHOICE_OFF, CHOICE_ON, createMasterRow, emptyHint, expandMasterSection, groupHeading, persist, setError, setMasterSummary, usageHint
+  CHOICE_BASE, CHOICE_OFF, CHOICE_ON, confirmRemoveMaster, createMasterRow, emptyHint, expandMasterSection, groupHeading,
+  persist, setError, setMasterSummary
 } from './common.js';
 import { formatPlain } from '../../core/format.js';
 
@@ -237,13 +237,10 @@ export async function saveWeaponForm() {
 function confirmRemoveWeapon(id) {
   const w = store.customWeapons.find(x => x.id === id);
   if (!w) return;
-  openConfirm('Waffe löschen?', `„${w.name}“ aus den Stammdaten löschen?${usageHint(countSessionsUsing(store.sessions, 'weaponId', id))}${comboUsageHint('weaponId', id)} Gespeicherte Aktivitäten behalten ihre Angaben.`, async () => {
-    store.customWeapons = store.customWeapons.filter(x => x.id !== id);
-    if (store.weaponEditId === id) closeWeaponForm();
-    renderWeaponList();
-    renderAllEditorUI();
-    showToast('Waffe gelöscht');
-    await persist('customWeapons', store.customWeapons);
+  confirmRemoveMaster({
+    kind: 'weapon', id, storeKey: 'customWeapons', label: 'Waffe', name: w.name,
+    isEditing: () => store.weaponEditId === id, closeForm: closeWeaponForm,
+    rerender: () => { renderWeaponList(); renderAllEditorUI(); }
   });
 }
 

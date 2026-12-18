@@ -5,11 +5,11 @@ import {
 } from '../../core/masterdata.js';
 import { describeTarget, getInnerLabel } from '../../core/targets.js';
 import { store } from '../../store.js';
-import { openConfirm, showToast } from '../dialogs.js';
+import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
-import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, createMasterRow, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
+import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, confirmRemoveMaster, createMasterRow, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
 import { renderTargetPreview } from '../targetSvg.js';
 
 let profileFormMode = 'rings';   // 'rings' | 'ipsc-minor' | 'ipsc-major' | 'plates'
@@ -117,14 +117,11 @@ export async function saveProfileForm() {
 
 function confirmRemoveProfile(id) {
   const p = store.scoringProfiles.find(x => x.id === id);
-  if (!p || store.scoringProfiles.length <= 1) return;
-  openConfirm('Wertungsmodus löschen?', `„${p.name}“ löschen? Gespeicherte Aktivitäten behalten ihre Wertung.`, async () => {
-    store.scoringProfiles = store.scoringProfiles.filter(x => x.id !== id);
-    if (store.profileEditId === id) closeProfileForm();
-    renderProfileList();
-    renderAllEditorUI();
-    showToast('Wertungsmodus gelöscht');
-    await persist('scoringProfiles', store.scoringProfiles);
+  if (!p || store.scoringProfiles.length <= 1) return; // der letzte Wertungsmodus bleibt (Knopf ausgeblendet)
+  confirmRemoveMaster({
+    kind: 'profile', id, storeKey: 'scoringProfiles', label: 'Wertungsmodus', name: p.name,
+    isEditing: () => store.profileEditId === id, closeForm: closeProfileForm,
+    rerender: () => { renderProfileList(); renderAllEditorUI(); }
   });
 }
 

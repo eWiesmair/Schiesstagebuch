@@ -3,16 +3,15 @@ import { formatPlain, sortByName } from '../../core/format.js';
 import { describeTarget, sanitizeTarget, TARGET_TEMPLATES } from '../../core/targets.js';
 import { cloneSessionToEditor } from '../../core/model.js';
 import { store } from '../../store.js';
-import { openConfirm, showToast } from '../dialogs.js';
+import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
 import { renderTargetPreview } from '../targetSvg.js';
-import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, createMasterRow, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
+import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, confirmRemoveMaster, createMasterRow, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
 import { renderProfileList } from './profiles.js';
 
 let formInnerScoring = 'x';
-
 
 function readForm() {
   const v = (id) => byId(id).value;
@@ -140,18 +139,11 @@ export async function saveTargetForm() {
 
 function confirmRemoveTarget(id) {
   const t = store.targets.find(x => x.id === id);
-  if (!t || store.targets.length <= 1) return;
-  const usedBy = store.scoringProfiles.filter(p => p.mode === 'rings' && p.targetId === id);
-  if (usedBy.length) {
-    showToast(`„${t.name}“ wird von ${usedBy.map(p => `„${p.name}“`).join(', ')} verwendet – dort zuerst eine andere Scheibe wählen.`);
-    return;
-  }
-  openConfirm('Scheibe löschen?', `„${t.name}“ löschen? Gespeicherte Aktivitäten behalten ihre Scheibe und Wertung.`, async () => {
-    store.targets = store.targets.filter(x => x.id !== id);
-    if (store.targetEditId === id) closeTargetForm();
-    renderTargetList();
-    showToast('Scheibe gelöscht');
-    await persist('targets', store.targets);
+  if (!t || store.targets.length <= 1) return; // die letzte Scheibe bleibt (Knopf ausgeblendet)
+  confirmRemoveMaster({
+    kind: 'target', id, storeKey: 'targets', label: 'Scheibe', name: t.name,
+    note: 'Gespeicherte Einträge behalten ihre Scheibe und Wertung.',
+    isEditing: () => store.targetEditId === id, closeForm: closeTargetForm, rerender: renderTargetList
   });
 }
 

@@ -8,9 +8,9 @@ import { getTodayIso } from '../core/model.js';
 import { hasShooter } from '../core/people.js';
 import { summarizeRecentRecord } from '../core/record.js';
 import { store } from '../store.js';
-import { openConfirm, showToast } from './dialogs.js';
+import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
-import { createMasterRow, emptyHint, persist, setError } from './master/common.js';
+import { confirmRemoveMaster, createMasterRow, emptyHint, persist, setError } from './master/common.js';
 
 const FIELDS = {
   date: 'authorityFormDate', type: 'authorityFormType', authority: 'authorityFormAuthority', subject: 'authorityFormSubject',
@@ -167,12 +167,10 @@ export async function saveAuthorityForm() {
 function confirmRemoveAuthority(id) {
   const e = store.authorityLog.find(x => x.id === id);
   if (!e) return;
-  openConfirm('Eintrag löschen?', `${authorityTypeLabel(e.type)} vom ${formatShortDate(e.date)} (${e.authority}) löschen?`, async () => {
-    store.authorityLog = store.authorityLog.filter(x => x.id !== id);
-    if (editId === id) closeAuthorityForm();
-    renderAuthorityList();
-    showToast('Eintrag gelöscht');
-    await persist('authorityLog', store.authorityLog);
+  confirmRemoveMaster({
+    kind: 'authority', id, storeKey: 'authorityLog', label: 'Behördenkontakt',
+    name: `${authorityTypeLabel(e.type)} vom ${formatShortDate(e.date)} (${e.authority})`,
+    isEditing: () => editId === id, closeForm: closeAuthorityForm, rerender: renderAuthorityList
   });
 }
 

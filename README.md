@@ -199,8 +199,10 @@ Formulare der Ansicht (Stammdaten, Nachweis).
   Sonderwerte ohne Vorlage fallen auf die Standardwertung der Art zurück (höhere Treffer entfallen).
   Einträge sind über **eindeutige IDs** mit Waffe, Munition, Schießstand und Wertungsmodus verknüpft: Wird ein Datensatz
   umbenannt (oder die Waffenart geändert), übernehmen alle Einträge die Änderung automatisch. Ältere Einträge ohne ID
-  werden beim Start einmalig über den Namen zugeordnet. Gelöschte Datensätze: Einträge behalten ihre Angaben (der
-  Lösch-Dialog nennt die Anzahl betroffener Einträge). Beim Backup-Import gilt gleiche ID = gleicher Datensatz.
+  werden beim Start einmalig über den Namen zugeordnet. **Stammdaten löschen** (alle Arten gleich, `core/masterRemoval.js`):
+  gesperrt, solange ein anderer Datensatz davon abhängt (Waffe/Optik/Munition in einer Kombination, Scheibe in einem
+  Wertungsmodus – der Hinweis nennt ihn); sonst Rückfrage (nennt die Anzahl betroffener Einträge, die ihre Angaben
+  behalten) und danach „Rückgängig“ im Hinweis (10 s). Beim Backup-Import gilt gleiche ID = gleicher Datensatz.
   **Import rückgängig:** Vor jedem Import (JSON-Backup, Stammdaten-Datei, Vorlage, MantisX, Laser Academy) merkt sich die
   App die betroffenen Datensätze; „Rückgängig“ im Hinweis danach oder unter Daten & Sicherung → Importieren (letzter Import,
   30 Tage; seitdem bearbeitete Datensätze bleiben, neue Einträge gehen in den Papierkorb – bei MantisX/Laser werden sie
@@ -417,6 +419,7 @@ src/
       ranges.js       Stammdaten: Schießstände, Adresse, Google-Maps-Route
       people.js       Stammdaten: Schütze und Vereine; authority.js Behördenkontakte & Kontrollen
       refs.js         Verknüpfung Eintrag ↔ Stammdaten über IDs (Zuordnung älterer Einträge, Namen nachführen)
+      masterRemoval.js Stammdaten löschen: Sperre bei Abhängigkeit, Rückfrage-Text, Wiederherstellen
       entry.js        Eintrag: Kurzfassung für die Tagebuch-Liste, Eckdaten für die Ansicht
       trend.js        Trendlinie & Einschätzung besser/gleich/schlechter
       storage.js      Speicherort, Browser, Backup-Erinnerung (getBackupReminder, countChangesSince)

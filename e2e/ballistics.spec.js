@@ -225,11 +225,15 @@ test('Kombination: Auswahl nach Kaliber, Kontrolltabelle, Löschhinweis – blei
   await expect(list).toContainText('.22 lr · Fleck 50 m · Visierhöhe 55 mm · V0 320 m/s (gemessen)');
   await expect(page.locator('#masterCombos .master-summary')).toHaveText('1');
 
-  // Löschen der Optik nennt die Kombination
+  // Optik und Waffe einer Kombination lassen sich nicht löschen (Hinweis nennt die Kombination)
   await openSection(page, 'masterOptics');
   await page.locator('#opticList button[aria-label$="löschen"]').first().click();
-  await expect(page.locator('#confirmModal')).toContainText('In 1 Kombination verwendet');
-  await page.click('#btnConfirmCancel');
+  await expect(page.locator('#toastInner')).toContainText('wird noch verwendet: Kombination „Testbüchse KK');
+  await expect(page.locator('#confirmModal')).toBeHidden();
+  await openSection(page, 'masterWeapons');
+  await page.click('#weaponList button[aria-label="Testbüchse KK löschen"]');
+  await expect(page.locator('#toastInner')).toContainText('„Testbüchse KK“ wird noch verwendet: Kombination');
+  await expect(page.locator('#confirmModal')).toBeHidden();
 
   await expect.poll(async () => ((await readMeta(page, 'customCombos')) || []).length).toBe(1);
   await page.reload();
