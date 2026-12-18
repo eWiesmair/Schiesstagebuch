@@ -215,6 +215,10 @@ export function sanitizeCalcState(raw) {
     windClock: clock ?? 3,
     tempC: num(s.tempC, -40, 60),
     pressureHpa: num(s.pressureHpa, 500, 1100),
+    humidity: num(s.humidity, 0, 100),
+    // Zeitpunkt (Ortszeit „JJJJ-MM-TTTHH:MM“) des zuletzt per Knopf geholten Wetters; Hinweis zum Standort bestätigt
+    weatherAt: typeof s.weatherAt === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s.weatherAt) ? s.weatherAt : null,
+    weatherConsent: s.weatherConsent === true,
     lookAngleDeg: num(s.lookAngleDeg, -60, 60) ?? 0,
     modes: cleanMap(s.modes, v => (OUTPUT_MODES.includes(v) ? v : null)),
     mags: cleanMap(s.mags, v => num(v, 0.5, 100)),

@@ -8,6 +8,7 @@ import {
 } from '../core/ballistics/hold.js';
 import { autoHalf, drawableReticle, markCaption, markOutside, reticleMark, reticleSvg } from '../core/ballistics/reticleDraw.js';
 import { buildSetup, computeShots, resultNotes } from '../core/ballistics/shots.js';
+import { compassText, fetchWeather, WEATHER_ERRORS, weatherClock } from '../core/ballistics/weather.js';
 import { comboLabel } from '../core/combos.js';
 import { dbGetMeta, dbSetMeta } from '../core/db.js';
 import { toNumberOrNull } from '../core/optics.js';
@@ -69,16 +70,19 @@ function magOf(combo, optic) {
   return m !== undefined ? Math.min(range.max, Math.max(range.min, m)) : range.start;
 }
 
-// Wetter: eigene Eingabe, sonst Fleck-Wetter der Kombination, sonst Standard
+// Wetter: eigene Eingabe bzw. per Knopf geholt, sonst Fleck-Wetter der Kombination, sonst Standard (Feuchte 0 %)
 function weatherOf(combo) {
   const zeroT = combo.zeroTempC ?? STANDARD_WEATHER.tempC;
   const zeroP = combo.zeroPressureHpa ?? STANDARD_WEATHER.pressureHpa;
   return {
     tempC: state.tempC ?? zeroT,
     pressureHpa: state.pressureHpa ?? zeroP,
-    fromZero: state.tempC === null && state.pressureHpa === null
+    humidity: state.humidity ?? STANDARD_WEATHER.humidity,
+    fromZero: state.tempC === null && state.pressureHpa === null && state.humidity === null
   };
 }
+
+const weatherLine = (w) => `${de(w.tempC, 0)} °C · ${de(w.pressureHpa, 0)} hPa${state.humidity !== null ? ` · ${de(w.humidity, 0)} %` : ''}`;
 
 /* ------------------------------- Darstellung ------------------------------- */
 export function renderBallisticsView() {
@@ -131,9 +135,13 @@ function renderInputs(combo) {
   const w = weatherOf(combo);
   byId('balTemp').value = de(w.tempC, 0);
   byId('balPressure').value = de(w.pressureHpa, 0);
+  byId('balHumidity').value = de(w.humidity, 0);
   byId('balAngle').value = de(state.lookAngleDeg, 0);
-  byId('balWeatherSummary').textContent = `Wetter ${de(w.tempC, 0)} °C · ${de(w.pressureHpa, 0)} hPa${w.fromZero ? ' (Fleck)' : ''}`
+  byId('balWeatherSummary').textContent = `Wetter ${weatherLine(w)}${w.fromZero ? ' (Fleck)' : state.weatherAt ? ` (online ${weatherClock(state.weatherAt)})` : ''}`
     + (state.lookAngleDeg ? ` · Winkel ${de(state.lookAngleDeg, 0)}°` : '');
+  byId('balWeatherSource').textContent = state.weatherAt
+    ? `Wetter von ${weatherClock(state.weatherAt)} Uhr (Open-Meteo, ~1 km) – änderbar.`
+    : w.fromZero ? 'Fleck-Wetter der Kombination. „Wetter holen“ fragt den Wetterdienst für deinen Standort.' : 'Eigene Eingabe.';
   byId('btnBalZeroWeather').classList.toggle('hidden', w.fromZero);
 
   const optic = opticOf(combo);
@@ -201,7 +209,7 @@ function compute(combo, ranges) {
   const w = weatherOf(combo);
   const result = computeShots(setup, {
     ranges,
-    weather: { tempC: w.tempC, pressureHpa: w.pressureHpa },
+    weather: { tempC: w.tempC, pressureHpa: w.pressureHpa, humidity: w.humidity },
     wind: { speed: state.windSpeed, clock: state.windClock },
     lookAngleDeg: state.lookAngleDeg
   });
@@ -491,7 +499,7 @@ function renderTable(combo, rows, ranges, dist, optic = null) {
   head.innerHTML = '';
   body.innerHTML = '';
   const w = weatherOf(combo);
-  byId('balTableHead').textContent = `${comboLabel(combo, refs())} · ${windText(state.windSpeed, state.windClock)} · ${de(w.tempC, 0)} °C · ${de(w.pressureHpa, 0)} hPa`
+  byId('balTableHead').textContent = `${comboLabel(combo, refs())} · ${windText(state.windSpeed, state.windClock)} · ${weatherLine(w)}`
     + (state.lookAngleDeg ? ` · Winkel ${de(state.lookAngleDeg, 0)}°` : '');
   const tr = document.createElement('tr');
   tr.className = 'text-slate-400';
@@ -594,7 +602,16 @@ export function bindBallisticsEvents(goToCombos, goToFeatures) {
   byId('balClock').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickClock(e.target); }
   });
-  byId('btnBalZeroWeather').addEventListener('click', () => update(() => { state.tempC = null; state.pressureHpa = null; }));
+  byId('btnBalZeroWeather').addEventListener('click', () => update(() => {
+    state.tempC = null;
+    state.pressureHpa = null;
+    state.humidity = null;
+    state.weatherAt = null;
+  }));
+  byId('btnBalFetchWeather').addEventListener('click', openWeatherDialog);
+  byId('btnBalWxCancel').addEventListener('click', closeWeatherDialog);
+  byId('btnBalWxOk').addEventListener('click', weatherDialogOk);
+  byId('balWxModal').addEventListener('click', (e) => { if (e.target.id === 'balWxModal') closeWeatherDialog(); });
   byId('balMode').addEventListener('click', (e) => {
     const b = e.target.closest('[data-mode]');
     const combo = currentCombo();
@@ -615,8 +632,9 @@ export function bindBallisticsEvents(goToCombos, goToFeatures) {
   const fields = {
     balDistance: () => { const n = readNumber('balDistance', 5, 2000); if (n !== null) state.distanceM = Math.round(n); },
     balWindSpeed: () => { const n = readNumber('balWindSpeed', 0, 30); if (n !== null) state.windSpeed = Math.round(n * 10) / 10; },
-    balTemp: () => { const n = readNumber('balTemp', -40, 60); if (n !== null) state.tempC = n; },
-    balPressure: () => { const n = readNumber('balPressure', 500, 1100); if (n !== null) state.pressureHpa = n; },
+    balTemp: () => { const n = readNumber('balTemp', -40, 60); if (n !== null) { state.tempC = n; state.weatherAt = null; } },
+    balPressure: () => { const n = readNumber('balPressure', 500, 1100); if (n !== null) { state.pressureHpa = n; state.weatherAt = null; } },
+    balHumidity: () => { const n = readNumber('balHumidity', 0, 100); if (n !== null) { state.humidity = n; state.weatherAt = null; } },
     balAngle: () => { const n = readNumber('balAngle', -60, 60); if (n !== null) state.lookAngleDeg = n; }
   };
   Object.entries(fields).forEach(([id, apply]) => {
@@ -636,6 +654,138 @@ export function bindBallisticsEvents(goToCombos, goToFeatures) {
     const r = e.target.closest('[data-range]');
     if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setDistance(Number(r.dataset.range)); }
   });
+}
+
+/* ------------------------- Wetter per Knopf (Open-Meteo) ------------------------- */
+// Ablauf: Hinweis zum Standort (nur beim ersten Mal) → Standort + Abfrage → Werte zeigen → übernehmen oder verwerfen
+let wx = { phase: 'closed', result: null, error: null, run: 0 };
+
+const isWeatherDialogOpen = () => !byId('balWxModal').classList.contains('hidden');
+
+function openWeatherDialog() {
+  byId('balWxModal').classList.remove('hidden');
+  if (state.weatherConsent) startWeatherFetch();
+  else showWeather({ phase: 'consent' });
+}
+
+export function closeWeatherDialog() {
+  const wasOpen = isWeatherDialogOpen();
+  wx = { phase: 'closed', result: null, error: null, run: wx.run + 1 };
+  byId('balWxModal').classList.add('hidden');
+  if (wasOpen) byId('btnBalFetchWeather').focus();
+}
+
+function currentPosition() {
+  return new Promise((resolve) => {
+    if (!navigator.geolocation || typeof navigator.geolocation.getCurrentPosition !== 'function') {
+      resolve({ error: 'unsupported' });
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+      (err) => resolve({ error: err && err.code === 1 ? 'denied' : 'position' }),
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 10 * 60 * 1000 }
+    );
+  });
+}
+
+async function startWeatherFetch() {
+  const run = wx.run + 1;
+  showWeather({ phase: 'loading', run });
+  const pos = await currentPosition();
+  if (wx.run !== run) return; // inzwischen geschlossen
+  if (pos.error) { showWeather({ phase: 'error', error: pos.error, run }); return; }
+  if (navigator.onLine === false) { showWeather({ phase: 'error', error: 'offline', run }); return; }
+  const res = await fetchWeather(pos.lat, pos.lon);
+  if (wx.run !== run) return;
+  showWeather(res.weather ? { phase: 'result', result: res.weather, run } : { phase: 'error', error: res.error, run });
+}
+
+function showWeather(next) {
+  wx = { result: null, error: null, run: wx.run, ...next };
+  const title = byId('balWxTitle');
+  const body = byId('balWxBody');
+  const ok = byId('btnBalWxOk');
+  const cancel = byId('btnBalWxCancel');
+  const take = byId('balWxTakeWindWrap');
+  body.innerHTML = '';
+  take.classList.add('hidden');
+  ok.disabled = false;
+  cancel.textContent = 'Abbrechen';
+  const para = (text, cls = '') => { const p = document.createElement('p'); p.textContent = text; if (cls) p.className = cls; body.appendChild(p); };
+  if (wx.phase === 'consent') {
+    title.textContent = 'Wetter online holen?';
+    para('Dein Standort wird auf etwa 1 km gerundet an den freien Wetterdienst Open-Meteo geschickt. Gespeichert werden nur die Werte, nicht der Ort.');
+    para('Das Handy fragt beim ersten Mal nach der Standort-Freigabe. Ohne Knopfdruck geht nichts ins Netz.', 'text-xs text-slate-400');
+    ok.textContent = 'Wetter holen';
+  } else if (wx.phase === 'loading') {
+    title.textContent = 'Wetter wird geholt …';
+    para('Standort bestimmen und Open-Meteo fragen (höchstens 10 s).', 'text-slate-300');
+    ok.textContent = 'Bitte warten';
+    ok.disabled = true;
+  } else if (wx.phase === 'error') {
+    title.textContent = 'Kein Wetter';
+    para(WEATHER_ERRORS[wx.error] || WEATHER_ERRORS.data, 'text-amber-200');
+    cancel.textContent = 'Schließen';
+    ok.textContent = 'Nochmal';
+  } else if (wx.phase === 'result') {
+    const r = wx.result;
+    title.textContent = `Wetter${r.time ? ` um ${weatherClock(r.time)} Uhr` : ''}`;
+    const dl = document.createElement('dl');
+    dl.className = 'grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1';
+    const row = (k, v) => {
+      if (v === null) return;
+      const dt = document.createElement('dt');
+      dt.className = 'text-slate-400';
+      dt.textContent = k;
+      const dd = document.createElement('dd');
+      dd.className = 'font-semibold text-white';
+      dd.textContent = v;
+      dl.append(dt, dd);
+    };
+    row('Temperatur', `${de(r.tempC)} °C`);
+    row('Luftdruck am Ort', `${de(r.pressureHpa, 0)} hPa`);
+    row('Luftfeuchte', r.humidity === null ? null : `${de(r.humidity, 0)} %`);
+    row('Wind (10 m Höhe)', r.windSpeed === null ? null
+      : `${de(r.windSpeed)} m/s${r.windFromDeg !== null && r.windSpeed > 0 ? ` aus ${compassText(r.windFromDeg)} (${de(r.windFromDeg, 0)}°)` : ''}${r.windGust !== null ? `, Böen ${de(r.windGust)}` : ''}`);
+    body.appendChild(dl);
+    if (r.windSpeed !== null) {
+      para('Wind in 10 m Höhe – am Stand meist schwächer. Die Richtung stellst du an der Uhr, weil die App deine Schussrichtung nicht kennt.', 'text-xs text-slate-400');
+      take.classList.remove('hidden');
+      byId('balWxTakeWind').checked = false;
+      byId('balWxTakeWindText').textContent = `Windstärke ${de(Math.min(30, r.windSpeed))} m/s auch übernehmen`;
+    }
+    cancel.textContent = 'Verwerfen';
+    ok.textContent = 'Übernehmen';
+  }
+}
+
+// Ortszeit „JJJJ-MM-TTTHH:MM“ (falls die Antwort keine Zeit nennt)
+function localMinute() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function weatherDialogOk() {
+  if (wx.phase === 'consent') {
+    state.weatherConsent = true;
+    saveSoon();
+    startWeatherFetch();
+  } else if (wx.phase === 'error') {
+    startWeatherFetch();
+  } else if (wx.phase === 'result') {
+    const r = wx.result;
+    const takeWind = byId('balWxTakeWind').checked && r.windSpeed !== null;
+    update(() => {
+      state.tempC = Math.round(r.tempC * 10) / 10;
+      state.pressureHpa = Math.round(r.pressureHpa);
+      if (r.humidity !== null) state.humidity = Math.round(r.humidity);
+      state.weatherAt = r.time || localMinute();
+      if (takeWind) state.windSpeed = Math.min(30, Math.round(r.windSpeed * 2) / 2);
+    });
+    closeWeatherDialog();
+  }
 }
 
 // Startseite: Info-Zeile der Kachel „Ballistik“

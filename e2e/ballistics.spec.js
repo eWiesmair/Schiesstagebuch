@@ -389,3 +389,78 @@ test('Absehen-Grafik: X an der richtigen Stelle, Vollbild mit Zoom, Zurück schl
   await page.keyboard.press('Escape');
   await expect(page.locator('#balRetModal')).toBeHidden();
 });
+
+test('Wetter per Knopf: Hinweis beim ersten Mal, Standort gerundet, Werte übernehmen, Fehler ohne Änderung', async ({ page, context }) => {
+  // Erfundene Antwort von Open-Meteo; der Test geht nicht ins Netz
+  const asked = [];
+  await page.route('https://api.open-meteo.com/**', async (route) => {
+    asked.push(route.request().url());
+    const body = asked.length === 1
+      ? { current: { time: '2026-05-01T14:30', temperature_2m: 6.1, relative_humidity_2m: 82, surface_pressure: 968.4, wind_speed_10m: 4.2, wind_direction_10m: 250, wind_gusts_10m: 7.8 } }
+      : { current: {} };
+    await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(body) });
+  });
+  await enableBallistics(page);
+  await createKkCombo(page);
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await visible(page, 'viewBallistics');
+  await page.click('#balWeather summary');
+  await expect(page.locator('#balWeatherSource')).toContainText('Fleck-Wetter');
+  const before = await page.locator('#balTableBody').innerText();
+
+  // ohne Standort-Freigabe: Hinweis, dann Fehlertext, Felder bleiben
+  await page.click('#btnBalFetchWeather');
+  await expect(page.locator('#balWxTitle')).toHaveText('Wetter online holen?');
+  await expect(page.locator('#balWxBody')).toContainText('etwa 1 km gerundet');
+  await page.click('#btnBalWxOk');
+  await expect(page.locator('#balWxTitle')).toHaveText('Kein Wetter');
+  await expect(page.locator('#balWxBody')).toContainText('Standort nicht freigegeben');
+  await page.click('#btnBalWxCancel');
+  await expect(page.locator('#balWxModal')).toBeHidden();
+  expect(asked).toHaveLength(0);
+  await expect(page.locator('#balTemp')).toHaveValue('15');
+
+  // mit Freigabe: kein zweiter Hinweis, Abfrage mit gerundetem Standort
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 47.512345, longitude: 13.246789 });
+  await page.click('#btnBalFetchWeather');
+  await expect(page.locator('#balWxTitle')).toHaveText('Wetter um 14:30 Uhr');
+  expect(asked).toHaveLength(1);
+  expect(asked[0]).toContain('latitude=47.51&longitude=13.25');
+  await expect(page.locator('#balWxBody')).toContainText('968 hPa');
+  await expect(page.locator('#balWxBody')).toContainText('4,2 m/s aus WSW (250°), Böen 7,8');
+  await page.check('#balWxTakeWind');
+  await page.click('#btnBalWxOk');
+  await expect(page.locator('#balWxModal')).toBeHidden();
+  await expect(page.locator('#balTemp')).toHaveValue('6');
+  await expect(page.locator('#balPressure')).toHaveValue('968');
+  await expect(page.locator('#balHumidity')).toHaveValue('82');
+  await expect(page.locator('#balWindSpeed')).toHaveValue('4,0');
+  await expect(page.locator('#balWeatherSummary')).toHaveText('Wetter 6 °C · 968 hPa · 82 % (online 14:30)');
+  await expect(page.locator('#balWeatherSource')).toContainText('Wetter von 14:30 Uhr (Open-Meteo');
+  // kälter, dünnere Luft, mehr Wind → andere Schusstafel
+  await expect.poll(() => page.locator('#balTableBody').innerText()).not.toBe(before);
+
+  // gemerkt nur auf dem Gerät, ohne Standort
+  await expect.poll(async () => ((await readMeta(page, 'ballisticsCalc')) || {}).humidity).toBe(82);
+  const saved = await readMeta(page, 'ballisticsCalc');
+  expect(saved).toMatchObject({ tempC: 6.1, pressureHpa: 968, weatherAt: '2026-05-01T14:30', weatherConsent: true });
+  expect(JSON.stringify(saved)).not.toMatch(/47\.5|13\.2/);
+
+  // unbrauchbare Antwort: Fehlertext, Werte bleiben; Zurück-Taste schließt den Dialog
+  await page.click('#btnBalFetchWeather');
+  await expect(page.locator('#balWxBody')).toContainText('unbrauchbar');
+  await page.goBack();
+  await expect(page.locator('#balWxModal')).toBeHidden();
+  await expect(page.locator('#viewBallistics')).toBeVisible();
+  await expect(page.locator('#balTemp')).toHaveValue('6');
+
+  // eigene Eingabe ersetzt den Online-Stand; Fleck-Wetter setzt alles zurück
+  await page.fill('#balHumidity', '40');
+  await page.press('#balHumidity', 'Enter');
+  await expect(page.locator('#balWeatherSource')).toHaveText('Eigene Eingabe.');
+  await page.click('#btnBalZeroWeather');
+  await expect(page.locator('#balWeatherSummary')).toHaveText('Wetter 15 °C · 1013 hPa (Fleck)');
+  await expect(page.locator('#balHumidity')).toHaveValue('0');
+});

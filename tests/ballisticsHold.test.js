@@ -144,16 +144,19 @@ describe('Schusstafel-Raster', () => {
 describe('gemerkte Eingaben', () => {
   it('Standard ohne Daten; Werte im Bereich, Unbekanntes fällt weg', () => {
     expect(sanitizeCalcState(null)).toEqual({
-      comboId: '', distanceM: null, windSpeed: 0, windClock: 3, tempC: null, pressureHpa: null, lookAngleDeg: 0,
-      modes: {}, mags: {}, grids: {}
+      comboId: '', distanceM: null, windSpeed: 0, windClock: 3, tempC: null, pressureHpa: null, humidity: null,
+      weatherAt: null, weatherConsent: false, lookAngleDeg: 0, modes: {}, mags: {}, grids: {}
     });
     const s = sanitizeCalcState({
       comboId: 'cmb_1', distanceM: 150, windSpeed: 4.5, windClock: 9, tempC: -5, pressureHpa: 960, lookAngleDeg: 99,
+      humidity: 82, weatherAt: '2026-05-01T14:30', weatherConsent: true,
       modes: { cmb_1: 'reticle', cmb_2: 'quatsch' }, mags: { cmb_1: 6, cmb_2: 0 }, grids: { cmb_1: { from: 50, to: 300, step: 50 } },
       extra: 1
     });
+    expect(sanitizeCalcState({ humidity: 120, weatherAt: '14:30', weatherConsent: 'ja' })).toMatchObject({ humidity: null, weatherAt: null, weatherConsent: false });
     expect(s).toEqual({
-      comboId: 'cmb_1', distanceM: 150, windSpeed: 4.5, windClock: 9, tempC: -5, pressureHpa: 960, lookAngleDeg: 0,
+      comboId: 'cmb_1', distanceM: 150, windSpeed: 4.5, windClock: 9, tempC: -5, pressureHpa: 960, humidity: 82,
+      weatherAt: '2026-05-01T14:30', weatherConsent: true, lookAngleDeg: 0,
       modes: { cmb_1: 'reticle' }, mags: { cmb_1: 6 }, grids: { cmb_1: { from: 50, to: 300, step: 50 } }
     });
   });

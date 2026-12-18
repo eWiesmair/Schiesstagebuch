@@ -202,8 +202,12 @@ verlässt sie die App.
   Reihenfolge: Waffen, Munition, Scheiben, Wertungsmodi, Schütze, Vereine, Schießstände.
 - **Ballistik** (nur mit der Funktion „Ballistik“; Zeile auf der Startseite, ohne Kombination führt sie zu Stammdaten →
   Kombinationen) – **Rechner**: Kombination wählen, Entfernung (Zahl mit − / + und Schnellwahl aus dem Tafel-Raster),
-  Wind in m/s mit Richtung als Uhrzeit (3 Uhr = von rechts), Wetter (Temperatur, Luftdruck am Ort; Start mit dem
-  Fleck-Wetter) und Schusswinkel. Ausgabe **Turm** (Klicks ▲/▼ und R/L, Winkel, cm), **Absehen** (Haltepunkt; bei SFP
+  Wind in m/s mit Richtung als Uhrzeit (3 Uhr = von rechts), Wetter (Temperatur, Luftdruck am Ort, Luftfeuchte; Start mit dem
+  Fleck-Wetter) und Schusswinkel. **Wetter holen** (nur auf Knopfdruck): beim ersten Mal ein Hinweis, dann Standort des
+  Handys, auf 2 Nachkommastellen (~1 km) gerundet an den freien Wetterdienst Open-Meteo; Anzeige von Temperatur, Luftdruck
+  am Ort, Feuchte und Wind in 10 m Höhe (Stärke, Himmelsrichtung, Böen) – „Übernehmen“ setzt Temperatur, Luftdruck und
+  Feuchte, die Windstärke nur per Haken (die Richtung bleibt an der Uhr). Der Ort wird nicht gespeichert; ohne Freigabe,
+  ohne Netz oder nach 10 s ein Hinweis, die Felder bleiben. Ausgabe **Turm** (Klicks ▲/▼ und R/L, Winkel, cm), **Absehen** (Haltepunkt; bei SFP
   für die eingestellte Vergrößerung umgerechnet, Start bei der Kalibrier-Vergrößerung; bei Fallpunkt-Absehen wie VCO-1
   der nächste Punkt plus Rest) oder **Kombiniert** (Höhe am Turm, Wind im Absehen); voreingestellt nach der Optik:
   Türme mit Kappe und Absehen mit Haltemarken → Absehen, sonst Turm, Absehen ohne Haltemarken (4A-I) nur Turm.
@@ -279,7 +283,8 @@ verlässt sie die App.
 
 `Schiesstagebuch.html` ist vollständig eigenständig: JavaScript, CSS (Tailwind) und die Schriften
 Inter und Barlow Condensed (SIL Open Font License) sind eingebettet. Zur Laufzeit wird nichts aus dem
-Internet geladen (Ausnahme: „Nach Update suchen“ auf Knopfdruck, siehe unten).
+Internet geladen (Ausnahmen nur auf Knopfdruck: „Nach Update suchen“, siehe unten, und „Wetter holen“ im
+Ballistik-Rechner – Anfrage an `api.open-meteo.com` mit dem auf ~1 km gerundeten Standort, ohne Kennung).
 
 Auf der GitHub-Seite hält ein Service Worker die App offline bereit. Die App-Seite selbst wird bei
 Internetverbindung immer frisch geladen, Updates sind also nach einmal Neuladen sichtbar.
@@ -356,7 +361,8 @@ src/
                       (Punktmasse, Runge-Kutta, Wind, Schusswinkel, Fleck), stability (Miller, Drall-Abdrift),
                       shots (Kombination → Korrekturen in mrad/MOA/Klicks, V, Energie), hold (Turm/Absehen,
                       SFP-Umrechnung, Fallpunkte, Verstellweg, Tafel-Raster, gemerkte Eingaben),
-                      reticleDraw (Absehen als SVG mit X-Haltepunkt, Hilfsraster, Teilung)
+                      reticleDraw (Absehen als SVG mit X-Haltepunkt, Hilfsraster, Teilung),
+                      weather (Wetter per Knopf: Open-Meteo-Anfrage mit gerundetem Standort, Antwort prüfen)
       ranges.js       Stammdaten: Schießstände, Adresse, Google-Maps-Route
       people.js       Stammdaten: Schütze und Vereine; authority.js Behördenkontakte & Kontrollen
       refs.js         Verknüpfung Eintrag ↔ Stammdaten über IDs (Zuordnung älterer Einträge, Namen nachführen)
