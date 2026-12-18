@@ -229,6 +229,9 @@ verlässt sie die App.
   (Fall → unter der Mitte, Wind von rechts → links); Kombiniert = grüner Kreis „Turm ▲ n Kl.“ in der Mitte, X für den
   Rest, grau „ohne Korrektur“ mit Linie; Turm = X in der Mitte mit den Klicks und grau „ohne Korrektur“. VPA-2 schreibt
   an die Striche wahlweise die **echten mrad** bei der eingestellten Vergrößerung oder den **Aufdruck** (2, 4 … 10);
+  die Beschriftung folgt diesem Schalter: bei „echte mrad“ nennen große Zeile, Schild am X und Bildunterschrift die
+  Marke in echten mrad (Strich-Ablesung dazu, z. B. „Marke 2,1 mrad“ · „Strich 3,2“), bei „Aufdruck“ in Strichen
+  („Marke 3,2“ · „3,2 Striche unter der Mitte“); die Zahlen liegen über dem X, das Schild steht links der Achse.
   **Nacht** zeigt dunkles Glas mit hellen Strichen (beides gemerkt auf dem Gerät). Ansicht VPA-2: **Haltebereich**
   (ganzer Vorhalte-Baum), **Strichplatte**, **Gesamt**, **Mitte**. Liegt der Haltepunkt außerhalb der Teilung: X rot am
   Rand mit Pfeil und Hinweis „passt bis 11,5×“ bzw. „ab 20 Klicks am Turm“ („Kombiniert“). Bei FFP-Optiken mit Sehfeld
