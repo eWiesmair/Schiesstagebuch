@@ -6,7 +6,7 @@ import {
 import { sanitizeAmmoList } from '../src/js/core/ammo.js';
 import { sanitizeWeaponList } from '../src/js/core/masterdata.js';
 import { sanitizeOpticList } from '../src/js/core/optics.js';
-import { mergeComboDope, sanitizeComboList } from '../src/js/core/combos.js';
+import { mergeComboDope, planComboTruing, sanitizeComboList } from '../src/js/core/combos.js';
 import { SESSION_SCHEMA_VERSION } from '../src/js/core/constants.js';
 import { createNewEditorState } from '../src/js/core/model.js';
 import {
@@ -160,6 +160,37 @@ describe('JSON-Backup', () => {
     expect(merged[0].dope.map(p => p.id)).toEqual(['dp_1', 'dp_2', 'dp_9']);
     // ältere Backups: Kombination ohne Messpunkte
     expect(sanitizeComboList([{ id: 'cmb_x', weaponId: 'w', opticId: 'o', ammoId: 'a' }])[0]).toMatchObject({ dope: [], truing: null });
+  });
+
+  it('V4: anderer Abgleich im Backup wird erkannt; gewählt kommen Abgleich und Häkchen, sonst bleibt der lokale', () => {
+    const point = (id, use = true) => ({ id, date: '2026-12-02', distanceM: 100, upMrad: 2.5, use });
+    const base = { id: 'cmb_1', weaponId: 'w_1', caliber: '.22 lr', opticId: 'opt_1', ammoId: 'ammo_1', zeroDistanceM: 50 };
+    const local = sanitizeComboList([{ ...base, name: 'Lokal', dope: [point('dp_1'), point('dp_2')],
+      truing: { kind: 'v0', v0: 312.4, at: '2026-12-02', points: 2 } }]);
+    const file = JSON.parse(JSON.stringify(sanitizeComboList([{ ...base, dope: [point('dp_1'), point('dp_2', false), point('dp_3')],
+      truing: { kind: 'v0', v0: 309.8, at: '2026-12-16', points: 2, prev: { kind: 'v0', v0: 312.4, at: '2026-12-02', points: 2 } } }])));
+    const plan = planComboTruing(local, file);
+    expect(plan).toEqual([{
+      id: 'cmb_1', newer: 'file',
+      local: { truing: local[0].truing, used: 2, total: 2 },
+      file: { truing: file[0].truing, used: 2, total: 3 }
+    }]);
+    // nicht gewählt: wie bisher (lokaler Abgleich und Häkchen bleiben, neuer Punkt kommt dazu)
+    const keep = mergeComboDope(local, file)[0];
+    expect(keep.truing.v0).toBe(312.4);
+    expect(keep.dope.map(p => [p.id, p.use])).toEqual([['dp_1', true], ['dp_2', true], ['dp_3', true]]);
+    // gewählt (7A): Abgleich samt „vorher“ und Häkchen aus dem Backup
+    const take = mergeComboDope(local, file, ['cmb_1'])[0];
+    expect(take.truing).toMatchObject({ v0: 309.8, at: '2026-12-16', prev: { v0: 312.4 } });
+    expect(take.dope.map(p => [p.id, p.use])).toEqual([['dp_1', true], ['dp_2', false], ['dp_3', true]]);
+    expect(take.name).toBe('Lokal');
+    // gleicher Abgleich, nur ein neuer Punkt: kein Vergleich nötig; ohne Abgleich auf beiden Seiten ebenso
+    expect(planComboTruing(take ? [take] : [], file)).toEqual([]);
+    expect(planComboTruing(sanitizeComboList([{ ...base, dope: [point('dp_1')] }]), [{ ...base, dope: [point('dp_1', false)] }])).toEqual([]);
+    // nur Häkchen verschieden (bei Abgleich): erkannt, Datum gleich → newer leer
+    const flags = planComboTruing(local, [{ ...local[0], dope: [point('dp_1', false), point('dp_2')] }]);
+    expect(flags).toHaveLength(1);
+    expect(flags[0].newer).toBe('');
   });
 
   it('enthält die MantisX-IDs gelöschter Einträge (bereinigt, sortiert)', () => {

@@ -101,18 +101,60 @@ export function removeDopePoint(combo, pointId) {
   return { ...combo, dope: (combo.dope || []).filter(p => p.id !== pointId) };
 }
 
-// Backup-Import: vorhandene Kombination bleibt, fehlende Messpunkte (nach ID) kommen dazu
-export function mergeComboDope(local, incoming) {
+// Backup-Import: vorhandene Kombination bleibt, fehlende Messpunkte (nach ID) kommen dazu.
+// takeTruing: IDs, bei denen der Nutzer den Abgleich aus dem Backup gewählt hat (V4) – dann kommen Abgleich (samt
+// „vorher“-Stand) und die Häkchen „im Abgleich verwenden“ der gemeinsamen Messpunkte aus dem Backup (7A).
+export function mergeComboDope(local, incoming, takeTruing = []) {
   const list = Array.isArray(local) ? local : [];
+  const take = new Set(takeTruing);
   const extra = new Map();
-  (Array.isArray(incoming) ? incoming : []).forEach(c => { if (c && typeof c === 'object' && c.id) extra.set(String(c.id).trim(), c.dope); });
+  (Array.isArray(incoming) ? incoming : []).forEach(c => { if (c && typeof c === 'object' && c.id) extra.set(String(c.id).trim(), c); });
   return list.map(c => {
-    const more = extra.get(c.id);
-    if (!Array.isArray(more) || !more.length) return c;
+    const other = extra.get(c.id);
+    if (!other) return c;
+    const more = Array.isArray(other.dope) ? other.dope : [];
     const have = new Set((c.dope || []).map(p => p.id));
     const fresh = more.filter(p => p && !have.has(String(p.id || '').trim()));
-    return fresh.length ? { ...c, dope: sanitizeDope([...(c.dope || []), ...fresh]) } : c;
+    let next = fresh.length ? { ...c, dope: sanitizeDope([...(c.dope || []), ...fresh]) } : c;
+    if (take.has(c.id)) {
+      const use = new Map(sanitizeDope(more).map(p => [p.id, p.use]));
+      next = { ...next, truing: sanitizeTruing(other.truing), dope: next.dope.map(p => (use.has(p.id) ? { ...p, use: use.get(p.id) } : p)) };
+    }
+    return next;
   });
+}
+
+// Kurzfassung des Abgleichs einer Kombination für den Vergleich beim Import
+function truingSide(combo, sharedIds) {
+  const dope = combo.dope || [];
+  return {
+    truing: combo.truing || null,
+    used: dope.filter(p => p.use).length,
+    total: dope.length,
+    off: dope.filter(p => sharedIds.has(p.id) && !p.use).map(p => p.id).sort()
+  };
+}
+
+/**
+ * V4: Kombinationen, deren Abgleich im Backup anders ist als hier (Abgleich selbst oder Häkchen „im Abgleich
+ * verwenden“ gemeinsamer Messpunkte, sofern eine Seite abgeglichen ist). Liefert
+ * [{ id, local, file, newer: 'file' | 'local' | '' }] – local/file: { truing, used, total }; newer nach Abgleich-Datum.
+ */
+export function planComboTruing(local, incoming) {
+  const files = new Map(sanitizeComboList(incoming).map(c => [c.id, c]));
+  const out = [];
+  (Array.isArray(local) ? local : []).forEach(c => {
+    const other = files.get(c.id);
+    if (!other || (!c.truing && !other.truing)) return;
+    const shared = new Set((c.dope || []).map(p => p.id).filter(id => (other.dope || []).some(p => p.id === id)));
+    const a = truingSide(c, shared);
+    const b = truingSide(other, shared);
+    if (JSON.stringify([a.truing, a.off]) === JSON.stringify([b.truing, b.off])) return;
+    const at = (t) => (t && t.at) || '';
+    const newer = at(b.truing) > at(a.truing) ? 'file' : at(a.truing) > at(b.truing) ? 'local' : '';
+    out.push({ id: c.id, local: { truing: a.truing, used: a.used, total: a.total }, file: { truing: b.truing, used: b.used, total: b.total }, newer });
+  });
+  return out;
 }
 
 /* --------------------------------- Abgleich --------------------------------- */
