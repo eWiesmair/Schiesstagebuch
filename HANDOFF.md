@@ -1,12 +1,17 @@
 # HANDOFF
-- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/bold-fermat-eywrrr` (PR „VCO-1: Fallpunkte, komplettes Absehen, FFP-Ansicht“, Basis main nach #170) | **Status:** `stabil`
+- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/bold-fermat-eywrrr` (PR „VPA-2 / Absehen-Rechner wie Vorlage“, Basis main nach #171) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu: VCO-1 (Constantine 1-8x24, FFP) korrigiert und komplett** (Nutzer-Freigabe 2A–4A, Maßzeichnung + maßstäbliches Herstellerbild vom Nutzer):
-  - **Bugfix Fallpunkte:** waren um eine Reihe verschoben. Jetzt `bdc`: 0,7 = Querstrich ohne Zahl (`name: 'Querstrich'`), 4 = 1,63 · 5 = 2,76 · 6 = 4,25 · 7 = 5,56 · 8 = 7,33 (Zeichnung nennt für 8 irrtümlich nochmals 5,56; 7,33 gemessen). `nearestBdc` liefert `name` („Fallpunkt 6“ bzw. „Querstrich“).
-  - **Zeichnung komplett** (`drawVco1`): Hufeisen Außen-Ø 3,5/Strich 0,44/unten 120° offen, Stamm 0,7–7,33 mit Querstrichen, Wind-Punkte Ø 0,15 je Reihe, Seitenskala ±3–10 (gerade ±0,25 beschriftet, ungerade 0,25 bzw. halbe 0,125 nach unten), Entfernungsmesser 3/4/5/6 (9,33/8,42/7,87/7,5 mil über Mitte), Strich bei 5,67, 1×-Ring r 33,2 mit Lücken. Teilung für „außerhalb“: unten 7,33, seitlich 10.
-  - **FFP-Ansicht** `#balRetView`/`#balRetModalView`: „Auto · 1× · 2× · 4× · 6× · 8×“; Auto = Ausschnitt um das X, sonst Sehfeld (`fieldOfView`, Katalogfeld `fovAtMaxMag` = 4,7 m/100 m bei 8×, aus Herstellerbild geschätzt, ~1/Vergrößerung). Werte/X bleiben gleich; Wahl je Kombination nur für die Sitzung (`retViews`, nicht gespeichert). Kleineres X bei Sehfeld-Ansicht.
-  - Verifiziert: Lint, 719 Unit-Tests, E2E 204/204, Screenshots vorher/nachher (Pixel 7). Keine Datenstruktur-Änderung (nur Code-Kataloge).
+- **Neu: VPA-2-Nachbesserung / Absehen-Rechner wie Nutzer-Vorlage** (Konzept https://claude.ai/artifact/6nP7wyrVW8BVyoSbUJd6sS, Nutzer „Jetzt … bauen“ = Empfehlungen 1A–5A):
+  - **Kombiniert neu (1A):** `holdOutput(…, { turretClicks })` → höchstens so viele Klicks am Turm (nie mehr als nötig, Zero-Stop: bis Anschlag, unter Fleck 0), Rest der Höhe + Wind im Absehen; `elevation.kind = 'reticle'` mit `elevation.turret = { clicks, value, unit, need, max }`. Start = alle Klicks (= altes Verhalten), Wert je Kombination in `ballisticsCalc.clicks`. Neu im Ergebnis: `factor`, `full` (ganze Korrektur als Ablesung).
+  - **Grafik in allen Modi mit Schildern (`drawMark`):** Absehen „Marke …“ am X; Kombiniert grüner Kreis „Turm ▲ n Kl.“ + X für Rest + grau „ohne Korrektur“ mit Linie; Turm X in der Mitte mit Klicks + „ohne Korrektur“. Schilder außerhalb des Clip-Kreises.
+  - **Layout (3A):** `#balCalc` über beide Spalten, innen `#balInputs` (rechts) / `#balShow` (links, `lg:sticky`); Turm = 2 Kästen, sonst eine große Zeile `holdBox` (`data-up`/`data-right`); Absehen bis 520 px.
+  - **SFP (2A/4A):** Schnellwahl `sfpMags`, ±0,5, Kennzahlen, einklappbare SFP-Tabelle `sfpTable` (Kopf setzt Vergrößerung); VPA-2-Zahlen echte mrad (`labels.mode 'real'`, Strich ÷ Faktor) oder Aufdruck; Nacht-Palette; beides in `ballisticsCalc.retLabels`/`retNight`.
+  - **Ansichten VPA-2:** Haltebereich (ganzer Baum, `viewFrame`), Strichplatte, Gesamt, Mitte; Glas-Kreis fest r 12,4 um die Mitte. FFP-Ansicht VCO-1 unverändert.
+  - **Außerhalb (5A):** `outsideAdvice` → „passt bis 11,5×“ (SFP) und „ab n Klicks am Turm“; X rot am Rand mit Pfeil, nur wenn außerhalb des Ausschnitts.
+  - **VPA-2-Zeichnung:** Mitte offen (0,25), Halbstriche ±0,125, 0,2-mil-Striche **zwischen** Wind-Punkten (ab 2. Punkt), Zahlen rechts, keine Linie 10→11 (Balken mit 1 mil Lücke).
+  - Verifiziert: Lint, 728 Unit-Tests, E2E komplett 206/206 (Ballistik 28/28), Screenshots vorher/nachher (Pixel 7, Desktop).
+- **VCO-1 (#171):** Fallpunkte nach Maßzeichnung (0,7 Querstrich, 4 = 1,63 … 8 = 7,33), komplette Zeichnung, FFP-Ansicht Auto/1×–8× (Sehfeld `fovAtMaxMag` 4,7 m/100 m geschätzt).
 - **#170 Startseite Ballistik ⇄ Tagebuch:** mit Funktion „Ballistik“ Kachel `#homeTileBallistics` neben Erfassen, Tagebuch als Zeile `#homeRowLogbook`.
 - **Ballistik Phase 3 (Truing) komplett** (#167–#169) (1A–6A, Konzept-Karte https://claude.ai/artifact/Q9t14ddVGZ6PLQcewX1KHf; 6A Chrono-Serien/Turm-Faktor → Phase 4).
 - **#169 (PR 3) – Messpunkt aus dem Trefferbild** (keine neuen Daten; nutzt `dope[].sessionId`).
@@ -19,8 +24,9 @@
 - **Phase 1/0:** #163 Rechner + Schusstafel, #162 Kombinationen + Rechenkern (gegen py-ballisticcalc geprüft), #161 Stammdaten Ballistik, #160 Trefferkorrektur.
 
 ## Relevante Dateien
-- `src/js/core/reticles.js` (VCO-1-Maße), `src/js/core/ballistics/reticleDraw.js` (`drawVco1`, `arc`, `smallMark`), `src/js/core/ballistics/hold.js` (`nearestBdc.name`, `fieldOfView`, `viewMags`), `src/js/core/optics.js` (`fovAtMaxMag`), `src/js/ui/ballistics.js` (`ffpViews`, `viewHalf`, `renderViewChips`, `setReticleView`), `src/views/ballistics.html`, `src/views/dialogs.html`.
-- Tests: `tests/ballisticsHold.test.js`, `tests/ballisticsReticle.test.js`, `tests/optics.test.js`, `e2e/ballistics.spec.js` (VCO-1-Test, `createArCombo`).
+- `src/js/core/ballistics/hold.js` (`combinedElevation`, `sfpMags`, `sfpTable`, `sanitizeCalcState` clicks/retLabels/retNight), `src/js/core/ballistics/reticleDraw.js` (`drawVpa2`, Palette Tag/Nacht, `drawMark`/`tag`, `viewFrame`, `reticleViews`, `outsideAdvice`, `markCaption` turret/outside), `src/js/ui/ballistics.js` (`renderMagBox`, `renderClickBox`, `holdBox`, `frameOf`, `renderReticleOpts`, `retView.frame`), `src/views/ballistics.html` (`#balClickBox`, `#balMagChips`, `#balSfpTable`, `#balRetOpts`, `#balShow`), `src/views/dialogs.html`.
+- Tests: `tests/ballisticsHold.test.js`, `tests/ballisticsReticle.test.js`, `e2e/ballistics.spec.js` (neuer VPA-2-Test, `outNumber` liest `data-up`).
+- `src/js/core/reticles.js` (VCO-1-Maße), `src/js/core/optics.js` (`fovAtMaxMag`).
 - `src/views/home.html`, `src/js/ui/home.js` (#170).
 - `src/js/core/ballistics/entryDope.js` (neu), `src/js/ui/entryDope.js` (neu), `src/views/entry.html` (`#entryDope`), `src/js/ui/entryView.js` (Aufruf/Bindung).
 - `src/js/core/ballistics/truing.js` (#168): `fitTruing`, `predictUpMrad`, `usablePoints`, `truingRecord`, `sameTruing`.
@@ -34,7 +40,8 @@
 - **Phase 3 (Nutzer, 1A–6A):** 1 Messpunkte aus Rechner **und** Trefferbild; 2 Eingabe gedrehte Klicks + optional cm-Lage der Gruppe; 3 **nur ein Wert** wird angepasst: wirksame V0, bei gemessener V0 stattdessen BC-Faktor; 4 Vorschau (Rest je Punkt, Tafel vorher/nachher) → Übernehmen, Rückgängig (`truing.prev`), Warnung bei V0 > 10 % bzw. BC-Faktor > 20 % Abweichung; 5 Daten an der Kombination (Backup + Cloud), Schema 7; 6 Chrono-Serien und Turm-Faktor → Phase 4.
 - Verworfen: V0 und BC gemeinsam fitten – bis 200 m (KK) / 500 m (AR) im Probelauf nicht trennbar (311/0,120 ≈ 318/0,106 bei 100/150 m).
 - VCO-1: Fallpunkt-Werte nur aus Herstellerunterlagen; das Herstellerbild 1×/8× (Werbebild) ist **nicht** maßstäblich zueinander – Maße aus der Maßzeichnung bzw. dem Silhouetten-Bild (23 px/mil) nehmen.
-- FFP-Ansicht ändert nur den Ausschnitt (keine Umrechnung); Ansicht nicht gespeichert, um `ballisticsCalc` nicht zu ändern.
+- FFP-Ansicht ändert nur den Ansicht-Ausschnitt (keine Umrechnung); Ansichten (auch VPA-2) nur je Sitzung, nicht gespeichert.
+- VPA-2-Nachbesserung: weggelassen Bemaßung, „Alle Ebenen 1–9“ (gibt es im echten VPA-2 nicht), Munitions-Presets (4A). Ergebnis-Text: „Marke“ = Ablesung an der Skala, X links bei Wind von rechts (wie Vorlage); „wahr“ = Winkel ohne SFP-Faktor. Neue `ballisticsCalc`-Felder bleiben gerätebezogen (Doku ergänzt, kein Schema-Wechsel).
 - Messpunkt speichert die **nötige Höhe** (unabhängig von Klickwert-Änderungen) plus Rohwerte (Klicks, cm) zur Anzeige.
 - Startseite: Tagebuch-Kachel und -Zeile sind zwei Elemente (statt eines umgebauten), damit `#homeTileLogbook` in allen E2E-Tests ohne Ballistik gleich bleibt.
 - Bisherige gelten: X = Ziel aufs X; Tafel zeigt Turm-Werte; `ballisticsCalc` gerätebezogen; Vorzeichen + = hoch/rechts; Wind 3 Uhr = von rechts; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen; nur erfundene Testdaten.
@@ -46,7 +53,8 @@
 - Messpunkt aus dem Eintrag nutzt das Fleck-Wetter der Kombination (Eintrag hat kein Wetter); Punkt bleibt, wenn der Eintrag gelöscht wird.
 - Messpunkte/Abgleich noch nicht mit echten Nutzerdaten geprüft.
 - Teilen/Drucken der Tafel und „Wetter holen“ noch nicht am echten Handy geprüft.
-- VPA-2-Feinmaße geschätzt; VPA-2-Nachbesserung (Einbindung Nutzer-Absehen-Rechner) als Konzept offen, Freigabe ausstehend; Herstellertafeln der Nutzer-Munition fehlen.
+- VPA-2-Maße aus der Nutzer-Vorlage (Mitte offen, Striche), nicht aus einer Herstellerzeichnung geprüft; Glas-Radius 12,4 angenommen. Herstellertafeln der Nutzer-Munition fehlen.
+- Neue Rechner-Ansicht noch nicht am echten Handy geprüft; Schilder können sich bei sehr kleinen Ausschnitten überlappen.
 - Sehfeld der Constantine geschätzt (≈ 47 mil bei 8×); echter Datenblatt-Wert fehlt. Bedeutung der VCO-1-Wind-Punkte (Wind je Entfernung) nicht dokumentiert → nur gezeichnet, nicht gerechnet.
 - Perf-Test (`e2e-perf`) scheitert in der Claude-Cloud-Umgebung auch auf main; in der CI grün.
 - Vorlage-Namen „Schnellfeuer …“ (Datei) ≠ eingebaut „Duell …“; „Ringwertung“ aus Vorlage ohne Scheibe → „Scheibe fehlt“.
@@ -56,4 +64,4 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, Schnappschuss vor Import, „Rückgängig“ im Lösch-Hinweis, Geräte-Link/QR am Handy, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Nutzer: VCO-1 am Handy prüfen (Fallpunkt-Text, Ansicht 1×–8×), Sehfeld aus dem Datenblatt nachreichen → `fovAtMaxMag` anpassen. VPA-2-Nachbesserung nach Freigabe bauen. Phase 3 am Stand ausprobieren. Danach Phase 4 (Long Range: Chrono-Serien, Turm-Faktor, Coriolis/Sensoren) – erst Konzept-Karte zeigen, Bau nach Freigabe.
+- Nutzer: neuen Rechner (Kombiniert mit Klicks, Schnellwahl, Schilder, Nacht) und VCO-1 am Handy prüfen; Sehfeld der Constantine nachreichen → `fovAtMaxMag`. Phase 3 am Stand ausprobieren. Danach Phase 4 (Long Range: Chrono-Serien, Turm-Faktor, Coriolis/Sensoren) – erst Konzept-Karte zeigen, Bau nach Freigabe.
