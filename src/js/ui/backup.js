@@ -10,7 +10,7 @@ import {
   planBackupSettings, planImport
 } from '../core/backup.js';
 import { MANTIS_DELETED_META_KEY, SYNC_SETTING_KEYS } from '../core/journal.js';
-import { formatDateTime } from '../core/format.js';
+import { formatCount, formatDateTime } from '../core/format.js';
 import { currentBackupReminder } from './backupReminder.js';
 import { getTodayIso } from '../core/model.js';
 import { sanitizeScoringProfileList, sanitizeWeaponList } from '../core/masterdata.js';
@@ -61,7 +61,7 @@ export function renderBackupView() {
     backupCountClubs: store.clubs.length,
     backupCountRanges: store.customRanges.length
   };
-  Object.entries(counts).forEach(([id, n]) => { byId(id).textContent = n.toLocaleString('de-DE'); });
+  Object.entries(counts).forEach(([id, n]) => { byId(id).textContent = formatCount(n); });
   byId('backupCountShooter').textContent = hasShooter(store.shooter) ? 'erfasst' : 'leer';
   byId('backupLastExport').textContent = store.lastBackupAt ? formatDateTime(store.lastBackupAt) : 'Noch keines';
 

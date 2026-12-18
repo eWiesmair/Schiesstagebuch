@@ -24,6 +24,11 @@ export function formatGermanDecimal(num) {
   return Number(num || 0).toFixed(1).replace('.', ',');
 }
 
+/** Ganze Anzahl mit Tausenderpunkt („12.345“), überall gleich (unabhängig von den Sprachdaten des Browsers). */
+export function formatCount(n) {
+  return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
 // Prozent ganzzahlig gerundet ("85 %"), z. B. Trefferquote der Fallscheiben
 export function formatPercent(value) {
   return `${Math.round(Number(value) || 0)} %`;
@@ -64,8 +69,9 @@ export function formatDateTime(isoTs) {
   }
 }
 
+// Für Text und Attribute in doppelten Anführungszeichen; Zahlen bleiben erhalten (0 → „0“), null/undefined → ''
 export function escapeHtml(str) {
-  return String(str || '')
+  return String(str ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')

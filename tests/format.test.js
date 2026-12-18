@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildExportFilename, compareAlphanumeric, escapeHtml, formatFixed, formatGermanDate, formatGermanDecimal, formatHitFactor, formatMm1, formatPlain,
+  buildExportFilename, compareAlphanumeric, escapeHtml, formatCount, formatFixed, formatGermanDate, formatGermanDecimal, formatHitFactor, formatMm1, formatPlain,
   formatSeconds, formatShortDate, sortByName
 } from '../src/js/core/format.js';
 
@@ -52,6 +52,19 @@ describe('Formatierung', () => {
   it('escaped HTML-Sonderzeichen', () => {
     expect(escapeHtml('<b a="1">&</b>')).toBe('&lt;b a=&quot;1&quot;&gt;&amp;&lt;/b&gt;');
     expect(escapeHtml(null)).toBe('');
+    expect(escapeHtml(undefined)).toBe('');
+    // Zahlen bleiben erhalten (früher wurde 0 zu einem leeren Text)
+    expect(escapeHtml(0)).toBe('0');
+    expect(escapeHtml(12.5)).toBe('12.5');
+  });
+
+  it('Anzahl mit Tausenderpunkt, überall gleich', () => {
+    expect(formatCount(0)).toBe('0');
+    expect(formatCount(999)).toBe('999');
+    expect(formatCount(1000)).toBe('1.000');
+    expect(formatCount(12345)).toBe('12.345');
+    expect(formatCount(1234567)).toBe('1.234.567');
+    expect(formatCount(null)).toBe('0');
   });
 
   it('erzeugt sichere Dateinamen für den PNG-Export', () => {

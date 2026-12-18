@@ -3,7 +3,7 @@
 // für 1 m/s Wind voll von der Seite (3 bzw. 9 Uhr), damit man bei Windwechsel am Stand nachrechnen kann.
 import { MOA_PER_MRAD } from '../shotPlot.js';
 import { holdOutput, opticReticle, windText } from './hold.js';
-import { formatFixed } from '../format.js';
+import { escapeHtml, formatFixed } from '../format.js';
 import { unitShort } from '../optics.js';
 
 const toUnit = (mrad, unit) => (unit === 'moa' ? mrad * MOA_PER_MRAD : mrad);
@@ -186,7 +186,7 @@ export function renderDopeCardTo(ctx, card, layout) {
 }
 
 /* ------------------------------- Druckblatt ------------------------------- */
-const esc = (s) => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const esc = escapeHtml;
 
 /** HTML für das Druckblatt (Kartengröße, oben auf der Seite, mit Schnittkante). */
 export function dopeCardHtml(card) {

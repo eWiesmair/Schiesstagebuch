@@ -48,6 +48,20 @@ test('Ballistik ist aus: keine Optiken, keine Laufdaten, kein Ballistik-Block', 
   await expect(page.locator('#ammoFormBallistics')).toBeHidden();
 });
 
+test('Escape schließt das Optik- und das Kombinationsformular', async ({ page }) => {
+  await enableBallistics(page);
+  await openMaster(page);
+  await page.click('#btnNewOptic');
+  await visible(page, 'opticForm');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#opticForm')).toBeHidden();
+  await openSection(page, 'masterCombos');
+  await page.click('#btnNewCombo');
+  await visible(page, 'comboForm');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#comboForm')).toBeHidden();
+});
+
 test('Optik aus dem Katalog und eigene Eingabe (cm auf 100 m) – bleibt nach Neuladen', async ({ page }) => {
   await enableBallistics(page);
   await openMaster(page);

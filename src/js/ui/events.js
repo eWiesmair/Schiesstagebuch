@@ -2,16 +2,15 @@
 import { createNewEditorState, getTargetPlan, getTodayIso, normalizeRows } from '../core/model.js';
 import { getRingMax, getRoundsCount, getShotsPerRound } from '../core/scoring.js';
 import { store } from '../store.js';
-import { closeAmmoForm, isAmmoFormOpen, selectAmmoById } from './ammo.js';
+import { closeAmmoForm, selectAmmoById } from './ammo.js';
 import {
   exportJsonBackup, exportSharedMasterData, importJsonBackup, loadMasterTemplate, refreshAfterMasterImport, renderShareSelection
 } from './backup.js';
 import { bindImportUndoEvents, setImportUndoRefresh } from './importUndo.js';
-import { bindBallisticsEvents, closeDopeDialog, closeReticleModal, closeTrueDialog, closeWeatherDialog } from './ballistics.js';
+import { bindBallisticsEvents } from './ballistics.js';
+import { closeTopOverlay } from './backButton.js';
 import { bindCollapsibleSections } from './collapsible.js';
 import { settingsBackTarget } from './settingsNav.js';
-import { closeDeviceLinkModal } from './deviceLink.js';
-import { closeMoveRunModal } from './moveRun.js';
 import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
 import { applyFormat, applyIpscFormat, renderDisciplineUI, setWithFormat, updateCompetitionField } from './discipline.js';
 import { byId } from './dom.js';
@@ -24,17 +23,19 @@ import {
 import { getKeypadTokens, handleBackspace, setIpscTime, stepIpscPenalty, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
 import { FILTER_IDS, renderLogbookView, resetLogbookPaging, showMoreLogbookEntries, toggleFilterPanel } from './logbook.js';
 import { gotoMaster } from './master.js';
-import { openComboForm } from './master/combos.js';
+import { closeComboForm, openComboForm } from './master/combos.js';
+import { closeOpticForm } from './master/optics.js';
 import { closeClubForm, closeShooterForm } from './master/people.js';
 import { closeProfileForm } from './master/profiles.js';
 import { closeRangeForm } from './master/ranges.js';
+import { closeTargetForm } from './master/targets.js';
 import { closeWeaponForm } from './master/weapons.js';
-import { closeAuthorityForm, isAuthorityFormOpen } from './proof.js';
+import { closeAuthorityForm } from './proof.js';
 import { canvas, renderCanvas } from './preview.js';
 import { confirmDeleteSession, openCaptureFromHome, returnFromEditorToEntry, saveCurrentSession, startNewSession } from './sessions.js';
 import { bindSetupCards, openAllSetupCards } from './setupCards.js';
 import { confirmEmptyTrash, moveSessionsToTrash } from './trash.js';
-import { closeShotPlot, isShotPlotOpen } from './shotPlot.js';
+import { isShotPlotOpen } from './shotPlot.js';
 import { renderStatsView } from './statsView.js';
 
 export function bindEvents() {
@@ -276,10 +277,17 @@ export function bindEvents() {
   byId('btnEmptyTrash').addEventListener('click', confirmEmptyTrash);
 
   // Tastatursteuerung
-  // Escape in den Stammdaten: offene Formulare schließen (Munition siehe unten)
-  const MASTER_FORMS = [['weaponForm', closeWeaponForm], ['profileForm', closeProfileForm], ['rangeForm', closeRangeForm],
-    ['shooterForm', closeShooterForm], ['clubForm', closeClubForm]];
-  const closeOpenMasterForms = () => MASTER_FORMS.forEach(([id, close]) => { if (!byId(id).classList.contains('hidden')) close(); });
+  // Escape: oberstes offenes Fenster schließen (gleiche Reihenfolge wie die Zurück-Taste, ui/backButton.js);
+  // ist keines offen, die offenen Formulare der aktuellen Ansicht
+  const VIEW_FORMS = {
+    master: [['weaponForm', closeWeaponForm], ['ammoForm', closeAmmoForm], ['opticForm', closeOpticForm], ['comboForm', closeComboForm],
+      ['rangeForm', closeRangeForm], ['targetForm', closeTargetForm], ['profileForm', closeProfileForm], ['shooterForm', closeShooterForm],
+      ['clubForm', closeClubForm]],
+    proof: [['authorityForm', closeAuthorityForm]]
+  };
+  const closeOpenForms = () => (VIEW_FORMS[store.activeView] || []).forEach(([id, close]) => {
+    if (!byId(id).classList.contains('hidden')) close();
+  });
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
       if (store.activeView === 'editor') {
@@ -290,22 +298,7 @@ export function bindEvents() {
     }
 
     if (e.key === 'Escape') {
-      const confirmOpen = !byId('confirmModal').classList.contains('hidden');
-      const zoomOpen = !byId('zoomModal').classList.contains('hidden');
-      if (!confirmOpen && !zoomOpen && isAmmoFormOpen()) closeAmmoForm();
-      if (!confirmOpen && store.activeView === 'master') closeOpenMasterForms();
-      const recordOpen = !byId('recordModal').classList.contains('hidden') || !byId('recordPreview').classList.contains('hidden');
-      if (!confirmOpen && !recordOpen && store.activeView === 'proof' && isAuthorityFormOpen()) closeAuthorityForm();
-      if (!confirmOpen) closeShotPlot();
-      closeZoomModal();
-      if (!confirmOpen) closeReticleModal();
-      if (!confirmOpen) closeWeatherDialog();
-      if (!confirmOpen) closeDopeDialog();
-      if (!confirmOpen) closeTrueDialog();
-      closePngModal();
-      if (!confirmOpen) closeMoveRunModal();
-      if (!confirmOpen) closeDeviceLinkModal();
-      closeConfirm();
+      if (!closeTopOverlay()) closeOpenForms();
       return;
     }
 

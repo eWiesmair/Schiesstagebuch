@@ -1,7 +1,7 @@
 // Trainingsnachweis (Druck / PDF): Zeitraum, Filter, Kennzahlen und HTML-Dokument – reine Funktionen.
 import { formatAwardResult, formatPlacement, getCompetitionName, isCompetition } from './competition.js';
 import { SESSION_TYPES, SESSION_TYPE_IDS } from './constants.js';
-import { escapeHtml, formatHitFactor, formatShortDate } from './format.js';
+import { escapeHtml, formatCount, formatHitFactor, formatShortDate } from './format.js';
 import { findProfileForState } from './masterdata.js';
 import { cloneSessionToEditor, getCountedShots, getWeaponLabel } from './model.js';
 import { describeFederation, describeMembership } from './people.js';
@@ -332,7 +332,7 @@ function summaryBlock(data) {
   return `<div class="tn-box"><h2>Zusammenfassung</h2>
     <div class="tn-kpis">
       <div class="tn-kpi"><b>${t.count}</b><span>${t.count === 1 ? 'Termin' : 'Termine'}</span></div>
-      <div class="tn-kpi"><b>${t.shots.toLocaleString('de-AT')}</b><span>Schuss</span></div>
+      <div class="tn-kpi"><b>${formatCount(t.shots)}</b><span>Schuss</span></div>
       <div class="tn-types">${breakdown}</div>
     </div>
     ${months ? `<div class="tn-months" style="grid-template-columns: repeat(${data.months.length === 13 ? 13 : Math.min(12, data.months.length)}, 1fr)">${months}</div>` : ''}
