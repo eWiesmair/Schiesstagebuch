@@ -1,7 +1,7 @@
 // Einstellungen-Ansicht (intern „backup“): Sicherung (Backup, nur Stammdaten speichern, gemeinsamer Import, Vorlage).
 import { sanitizeAmmoList } from '../core/ammo.js';
 import { sanitizeOpticList } from '../core/optics.js';
-import { sanitizeComboList } from '../core/combos.js';
+import { mergeComboDope, sanitizeComboList } from '../core/combos.js';
 import { mergeAuthorityLog } from '../core/authority.js';
 import { dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
 import {
@@ -222,19 +222,21 @@ export async function importJsonBackup(file) {
   const newAmmo = added(store.customAmmo, parsed.customAmmo, sanitizeAmmoList);
   const newOptics = added(store.customOptics, parsed.customOptics, sanitizeOpticList);
   const newCombos = added(store.customCombos, parsed.customCombos, sanitizeComboList);
+  const dopeCount = (list) => list.reduce((n, c) => n + (c.dope ? c.dope.length : 0), 0);
+  const newDope = dopeCount(mergeComboDope(store.customCombos, parsed.customCombos)) - dopeCount(store.customCombos);
   const newMantis = mergeBackupMantisIds(store.mantisDeletedIds, parsed.mantisDeletedIds).added;
   const settings = planBackupSettings(await readStoredSettings(), parsed.settings);
   const settingKeys = Object.keys(settings);
 
   const extras = [
-    newWeapons ? `${newWeapons} Waffen` : '', newAmmo ? `${newAmmo} Munitions-Datensätze` : '', newOptics ? `${newOptics} Optiken` : '', newCombos ? `${newCombos} Kombinationen` : '',
+    newWeapons ? `${newWeapons} Waffen` : '', newAmmo ? `${newAmmo} Munitions-Datensätze` : '', newOptics ? `${newOptics} Optiken` : '', newCombos ? `${newCombos} Kombinationen` : '', newDope ? `${newDope} Messpunkte` : '',
     newRanges ? `${newRanges} Schießstände` : '', newTargets ? `${newTargets} Scheiben` : '', newProfiles ? `${newProfiles} Wertungsmodi` : '',
     newClubs ? `${newClubs} Vereine` : '', newShooter ? 'Schützendaten' : '',
     newAuthority ? `${newAuthority} Behördenkontakte/Kontrollen` : '',
     newMantis ? `${newMantis} gelöschte MantisX-Sessions` : '',
     settingKeys.length ? `Einstellungen (${settingKeys.map(k => BACKUP_SETTING_LABELS[k]).join(', ')})` : ''
   ].filter(Boolean).join(', ');
-  if (!toWrite.length && !newWeapons && !newAmmo && !newOptics && !newCombos && !newRanges && !newProfiles && !newTargets && !newClubs && !newShooter && !newAuthority && !newMantis
+  if (!toWrite.length && !newWeapons && !newAmmo && !newOptics && !newCombos && !newDope && !newRanges && !newProfiles && !newTargets && !newClubs && !newShooter && !newAuthority && !newMantis
     && !settingKeys.length) {
     return showToast(`Nichts Neues im Backup (${describeImportPlan(stats)}).`);
   }
@@ -267,7 +269,8 @@ async function applyImport(parsed, toWrite, stats, settings = {}) {
     }
     // Kombinationen (Ballistik): fehlen in älteren Backups
     if (Array.isArray(parsed.customCombos)) {
-      store.customCombos = mergeMasterList(store.customCombos, parsed.customCombos, sanitizeComboList);
+      // vorhandene Kombinationen bleiben; ihre Messpunkte aus dem Backup kommen dazu
+      store.customCombos = mergeMasterList(mergeComboDope(store.customCombos, parsed.customCombos), parsed.customCombos, sanitizeComboList);
       await dbSetMeta('customCombos', store.customCombos);
     }
     if (Array.isArray(parsed.customRanges)) {

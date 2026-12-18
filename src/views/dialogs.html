@@ -51,6 +51,40 @@
     </div>
   </div>
 
+  <!-- Ballistik: Messpunkt („Treffer bestätigen“) -->
+  <div id="balDopeModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="balDopeModalTitle">
+    <div class="w-full max-w-md max-h-full overflow-y-auto rounded-2xl bg-tactical-900 border border-gold-500/30 p-4 shadow-2xl space-y-3">
+      <h3 id="balDopeModalTitle" class="text-base font-bold text-white"></h3>
+      <p id="balDopeCalc" class="text-sm text-slate-300"></p>
+      <div class="space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <label for="balDopeValue" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Gedreht <span class="normal-case font-normal text-slate-500">(+ = hoch)</span></label>
+          <div id="balDopeUnit" class="flex gap-1" role="group" aria-label="Einheit">
+            <button type="button" data-unit="clicks" class="min-h-[32px] px-2.5 rounded-lg border text-xs font-semibold">Klicks</button>
+            <button type="button" data-unit="angle" class="min-h-[32px] px-2.5 rounded-lg border text-xs font-semibold"></button>
+          </div>
+        </div>
+        <input id="balDopeValue" type="text" inputmode="decimal" autocomplete="off" maxlength="7" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-base font-medium text-white" />
+      </div>
+      <div class="space-y-1">
+        <label for="balDopeCm" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Gruppe lag noch <span class="normal-case font-normal text-slate-500">(optional, cm)</span></label>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="balDopeCm" type="text" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="0" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-base font-medium text-white" />
+          <div id="balDopeDir" class="grid grid-cols-2 gap-1" role="group" aria-label="Richtung">
+            <button type="button" data-dir="-1" class="min-h-[44px] rounded-xl border text-sm font-semibold">tief</button>
+            <button type="button" data-dir="1" class="min-h-[44px] rounded-xl border text-sm font-semibold">hoch</button>
+          </div>
+        </div>
+      </div>
+      <p id="balDopeNeed" class="text-sm font-semibold text-gold-300" aria-live="polite"></p>
+      <p id="balDopeWx" class="text-xs text-slate-400"></p>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnBalDopeCancel" type="button" class="py-2.5 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-sm font-semibold text-slate-200 transition active:scale-95">Abbrechen</button>
+        <button id="btnBalDopeSave" type="button" class="py-2.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition active:scale-95 disabled:opacity-50">Speichern</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= TREFFERBILD (Treffer auf der Scheibe setzen/prüfen, Import per Link) ================= -->
   <div id="shotPlotModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
     <div class="w-full max-w-md max-h-full overflow-y-auto rounded-2xl bg-tactical-900 border border-gold-500/30 p-3 sm:p-4 shadow-2xl space-y-2.5">

@@ -129,7 +129,10 @@ describe('planRemoteApply', () => {
   it('Ballistik: Kombination kommt vollständig an (Art combo, Meta customCombos)', () => {
     const combo = {
       id: 'cmb_1', name: '', weaponId: 'w1', caliber: '.22 lr', opticId: 'opt_1', ammoId: 'ammo_1', sightHeightMm: 55,
-      zeroDistanceM: 50, zeroTempC: null, zeroPressureHpa: null, measuredV0: 320, remark: ''
+      zeroDistanceM: 50, zeroTempC: null, zeroPressureHpa: null, measuredV0: 320, remark: '',
+      // Phase 3: Messpunkte und Abgleich reisen mit der Kombination
+      dope: [{ id: 'dp_1', date: '2026-05-01', distanceM: 150, upMrad: 5.6, clicks: 56, offsetCm: null, tempC: 6, pressureHpa: 968, humidity: null, lookAngleDeg: 0, use: true, sessionId: '' }],
+      truing: { kind: 'v0', v0: 311.2, bcFactor: null, at: '2026-05-01', points: 1, prev: null }
     };
     const plan = planRemoteApply(baseState(), [{ kind: 'combo', id: 'cmb_1', updatedAt: T1, deletedAt: null, record: combo }], NOW);
     expect(plan.skipped).toEqual([]);
