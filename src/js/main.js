@@ -7,11 +7,16 @@ import { linkSessionRefs } from './core/refs.js';
 import { store } from './store.js';
 import { bindAboutEvents, initAppInfo } from './ui/about.js';
 import { bindBackButton } from './ui/backButton.js';
-import { showToast } from './ui/dialogs.js';
 import { loadDraftFromLocal } from './ui/draft.js';
 import { renderAllEditorUI, renderTabsUI, switchView } from './ui/editor.js';
 import { bindEntryEvents } from './ui/entryView.js';
-import { bindEvents } from './ui/events.js';
+import { bindNavigationEvents } from './ui/events.js';
+import { bindEditorEvents } from './ui/editorEvents.js';
+import { bindDialogEvents, showToast } from './ui/dialogs.js';
+import { bindExportEvents } from './ui/export.js';
+import { bindLogbookEvents } from './ui/logbook.js';
+import { bindStatsEvents } from './ui/statsView.js';
+import { bindBackupEvents } from './ui/backup.js';
 import { initNavHistory } from './ui/navHistory.js';
 import { bindRecordEvents } from './ui/record.js';
 import { loadBallisticsCalc } from './ui/ballistics.js';
@@ -51,23 +56,19 @@ function takeShotLinkFromAddress() {
   return hash;
 }
 
+// Jeder Bereich verbindet seine Bedienelemente selbst (bind…Events im Modul des Bereichs); hier nur die Liste.
+// Neue Bereiche hier eintragen; Unterbereiche ruft ihr Bereich auf (z. B. Stammdaten → Waffen, Eintrag → MantisX-Schüsse).
+const BIND_EVENTS = [
+  bindNavigationEvents, bindDialogEvents, bindEditorEvents, bindExportEvents, bindLogbookEvents, bindStatsEvents,
+  bindBackupEvents, bindStorageEvents, bindAboutEvents, bindMasterEvents, bindEntryEvents, bindRecordEvents, bindProofEvents,
+  bindCloudEvents, bindShotPlotEvents, bindMantisImportEvents, bindMoveRunEvents, bindSharedImportEvents, bindDeviceLinkEvents
+];
+
 export async function init() {
   const pendingShotLink = takeShotLinkFromAddress();
   const pendingDeviceLink = takeDeviceLinkFromAddress();
   initAppInfo();
-  bindAboutEvents();
-  bindEvents();
-  bindStorageEvents();
-  bindMasterEvents();
-  bindEntryEvents();
-  bindRecordEvents();
-  bindProofEvents();
-  bindCloudEvents();
-  bindShotPlotEvents();
-  bindMantisImportEvents();
-  bindMoveRunEvents();
-  bindSharedImportEvents();
-  bindDeviceLinkEvents();
+  BIND_EVENTS.forEach(bind => bind());
 
   // Neuere App-Version in einem anderen Tab hat die Datenbank aktualisiert: hier nicht weiter speichern
   window.addEventListener(DB_OUTDATED_EVENT, () => {

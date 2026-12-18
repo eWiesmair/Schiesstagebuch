@@ -7,6 +7,7 @@ import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { entryCanvas, renderEntryCanvas } from './entryView.js';
 import { canvas, renderCanvas } from './preview.js';
+import { closeZoomModal, openZoomModal } from './dialogs.js';
 
 // Was gerade exportiert wird: in der Ansicht der angezeigte Eintrag, sonst die Aktivität im Erfassen-Modus
 export function getExportTarget() {
@@ -257,4 +258,25 @@ export function openPngModal() {
 
 export function closePngModal() {
   byId('pngModal').classList.add('hidden');
+}
+
+// Vollbild und PNG-Dialog (Ergebnisgrafik, Bewerbsbericht, Trefferbild)
+export function bindExportEvents() {
+  // Vollbild & Export
+  canvas.addEventListener('click', openZoomModal);
+  byId('btnOpenZoom').addEventListener('click', openZoomModal);
+  byId('btnCloseZoom').addEventListener('click', closeZoomModal);
+  byId('zoomModal').addEventListener('click', (e) => { if (e.target.id === 'zoomModal') closeZoomModal(); });
+  byId('btnZoomDownload').addEventListener('click', downloadZoom);
+  enableRepeatDownloads();
+  // PNG erstellen (Ergebnis-Grafik / Bewerbsbericht – speichern oder ansehen)
+  byId('btnCreatePng').addEventListener('click', openPngModal);
+  byId('btnPngClose').addEventListener('click', closePngModal);
+  byId('pngModal').addEventListener('click', (e) => { if (e.target.id === 'pngModal') closePngModal(); });
+  byId('btnPngDownload').addEventListener('click', downloadPng);
+  byId('btnReportDownload').addEventListener('click', downloadReport);
+  byId('btnPngView').addEventListener('click', () => { closePngModal(); openZoomModal(); });
+  byId('btnReportView').addEventListener('click', openReportView);
+  byId('btnPlotPngDownload').addEventListener('click', downloadPlotPng);
+  byId('btnPlotPngView').addEventListener('click', openPlotView);
 }

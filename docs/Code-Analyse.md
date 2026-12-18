@@ -7,8 +7,8 @@ verschoben haben.
 
 Status: ✅ erledigt · ⏳ offen · ❓ Entscheidung nötig · ➖ bewusst so gelassen
 
-**Stand der Umsetzung (2026-12-18):** Pakete A, Löschen, B, C, E und D sind umgesetzt. Offen sind noch die Entscheidung 3.1
-und die Abläufe 3.4–3.7. Die vollständige Liste steht am Ende unter [Offene Punkte](#offene-punkte).
+**Stand der Umsetzung (2026-12-18):** Pakete A, Löschen, B, C, E, D und 3.6 sind umgesetzt. Offen sind noch die Entscheidung 3.1
+und die Abläufe 3.4, 3.5, 3.7. Die vollständige Liste steht am Ende unter [Offene Punkte](#offene-punkte).
 
 ## Übersicht der Pakete
 
@@ -19,9 +19,10 @@ und die Abläufe 3.4–3.7. Die vollständige Liste steht am Ende unter [Offene 
 | B | Hilfsfunktionen zusammenlegen (Abschnitt 2), tote Exporte entfernen, Speicherfehler (3.3) | ✅ PR #184 |
 | C | Eine Tabelle für die Stammdaten-Schlüssel + gemeinsame `sanitize…List` | ✅ PR #185 |
 | E | Stil und Begriffe: Tailwind-Bausteine; Begriff **„Eintrag“ überall** (Nutzer, 2026-12-18) | ✅ PR #186 |
-| D | Grafik-Bausteine: eine Box mit Reiter **im Stil der Kopf-Grafik** (Nutzer, 2026-12-18), Schriften/Farben an einer Stelle | ✅ PR „Paket D“ |
+| D | Grafik-Bausteine: eine Box mit Reiter **im Stil der Kopf-Grafik** (Nutzer, 2026-12-18), Schriften/Farben an einer Stelle | ✅ PR #187 |
 | 3.1 | Backup-Import geänderter Stammdaten: X / Y / Z | ❓ Nutzer entscheidet |
-| 3.4–3.7 | Dialoge, Formulare lesen/füllen, Ereignisse verbinden, Grafiken teilen; noch keinem Paket zugeordnet | ⏳ besprechen |
+| 3.6 | Ereignisse verbinden: jeder Bereich `bind…Events`, Liste in `main.js` | ✅ PR „3.6“ |
+| 3.4, 3.5, 3.7 | Dialoge, Formulare lesen/füllen, Grafiken teilen | 3.7 als Nächstes (Nutzer), 3.4/3.5 ⏳ besprechen |
 
 Reihenfolge laut Nutzer (2026-12-18): **B → C → E → D**, ohne Konzept-Karte; Fragen nur bei Unklarheit.
 
@@ -117,8 +118,13 @@ Ausgangslage (Spalte Status = heute):
    (Wetter-Dialog). Klick auf den Hintergrund schließt nicht alle gleich.
 5. ⏳ **Formulare lesen/füllen:** mal Feldtabelle (`people`, `ranges`, `ammo`), mal Feld für Feld (`targets`, `optics`,
    `combos`, `weapons`). Bearbeitungs-ID mal im `store` (`weaponEditId` …), mal im Modul (`proof.js` `editId`).
-6. ⏳ **Ereignisse verbinden:** teils zentral in `events.js` (auch Ballistik, Sensor, Import-Rückgängig), teils eigene
-   `bind…Events` in `main.js`.
+6. ✅ **Ereignisse verbinden** (PR „3.6“): Regel „jeder Bereich verbindet seine Bedienelemente selbst“ – `bind<Bereich>Events()`
+   im Modul des Bereichs, `main.js` ruft alle aus einer Liste (`BIND_EVENTS`) auf; Unterbereiche ruft ihr Bereich auf
+   (Stammdaten → Waffen …, Eintrag → MantisX-Schüsse, Cloud → Abgleich). Die Sammeldatei `events.js` (vorher Editor,
+   Tagebuch, Statistik, Backup, Export, Rückfrage und Tastatur gemischt) ist aufgeteilt: `editorEvents.js` (Editor inkl.
+   Tastatur und Warnung beim Schließen), `bindExportEvents` (`export.js`), `bindDialogEvents` (`dialogs.js`),
+   `bindLogbookEvents`, `bindStatsEvents`, `bindBackupEvents`; `events.js` behält Navigation und Escape. Verhalten gleich.
+   Vorher: teils zentral in `events.js` (auch Ballistik, Sensor, Import-Rückgängig), teils eigene `bind…Events` in `main.js`.
 7. ⏳ **Grafiken teilen:** Schusstafel über Teilen-Menü; Trainingsgrafik, Bewerbsbericht, Trefferbild nur Download.
 
 ## 4. Schönheitsfehler – B ✅, E ✅, D ✅
@@ -144,7 +150,6 @@ Entscheidung nötig:
 Noch keinem Paket zugeordnet (besprechen):
 - ⏳ **3.4 Dialoge:** 12 Fenster mit eigenem `open…`/`close…`, mal Callback, mal Promise; Klick auf den Hintergrund schließt nicht alle gleich.
 - ⏳ **3.5 Formulare lesen/füllen:** mal Feldtabelle, mal Feld für Feld; Bearbeitungs-ID mal im `store`, mal im Modul (`proof.js`).
-- ⏳ **3.6 Ereignisse verbinden:** teils zentral in `events.js`, teils eigene `bind…Events` in `main.js`.
 - ⏳ **3.7 Grafiken teilen:** Trainingsgrafik, Bewerbsbericht und Trefferbild nur als Download; Schusstafel schon über das
   Teilen-Menü. Mit `shareOrDownload` (B) ist das jetzt einfach.
 

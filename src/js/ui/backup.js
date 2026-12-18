@@ -45,6 +45,15 @@ import { refs } from './ballistics/calcState.js';
 import { truingValueText } from './ballistics/truing.js';
 import { shareOrDownload } from './export.js';
 import { MASTER_LIST_KEYS, mergeBackupMasterList } from '../core/masterLists.js';
+import { bindCollapsibleSections } from './collapsible.js';
+import { switchView } from './editor.js';
+import { settingsBackTarget } from './settingsNav.js';
+import { bindImportUndoEvents, setImportUndoRefresh } from './importUndo.js';
+import { deleteWithUndo } from './dialogs.js';
+import { confirmEmptyTrash, moveSessionsToTrash, restoreSessionsFromTrash } from './trash.js';
+import { createNewEditorState } from '../core/model.js';
+import { saveDraftToLocal } from './draft.js';
+import { openAllSetupCards } from './setupCards.js';
 
 export function renderBackupView() {
   const totalShots = store.sessions.reduce((acc, s) => acc + getSessionSummary(s).totalShots, 0);
@@ -347,4 +356,46 @@ async function applyImport(parsed, toWrite, stats, settings = {}, takeTruing = [
     console.error('Import fehlgeschlagen:', err);
     showToast('Import fehlgeschlagen – es wurde nichts geändert.');
   }
+}
+
+// Einstellungen: Unterseiten, Backup, Stammdaten-Datei, Import rückgängig, Tagebuch leeren, Papierkorb
+export function bindBackupEvents() {
+  // Backup
+  bindCollapsibleSections('#viewBackup');
+  document.querySelectorAll('[data-settings-page]').forEach(el => el.addEventListener('click', () => switchView(`backup:${el.dataset.settingsPage}`)));
+  byId('btnSettingsBack').addEventListener('click', () => switchView(settingsBackTarget()));
+  byId('btnExportJson').addEventListener('click', exportJsonBackup);
+  byId('inputImportJson').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (file) importJsonBackup(file); // erkennt Backup- bzw. Stammdaten-Dateien selbst
+    e.target.value = '';
+  });
+  byId('btnExportShared').addEventListener('click', exportSharedMasterData);
+  byId('btnLoadMasterTemplate').addEventListener('click', loadMasterTemplate);
+  // Import rückgängig (E4): Zeile unter Importieren; danach Ansichten wie nach einem Stammdaten-Import nachführen
+  bindImportUndoEvents();
+  setImportUndoRefresh(refreshAfterMasterImport);
+  document.querySelectorAll('input[name="shareCategory"]').forEach(el => el.addEventListener('change', renderShareSelection));
+  byId('btnWipeDatabase').addEventListener('click', () => {
+    let ids = [];
+    deleteWithUndo({
+      title: 'Gesamtes Tagebuch leeren?',
+      message: `Alle ${store.sessions.length} Einträge kommen in den Papierkorb und können dort 30 Tage lang wiederhergestellt werden. Stammdaten bleiben erhalten.`,
+      okLabel: 'Leeren',
+      done: 'Tagebuch geleert – Einträge im Papierkorb',
+      undone: 'Einträge wiederhergestellt',
+      failed: 'Tagebuch leeren fehlgeschlagen.',
+      remove: async () => {
+        ids = store.sessions.map(s => s.id);
+        await moveSessionsToTrash(ids);
+        store.state = createNewEditorState();
+        store.isDirty = false;
+        saveDraftToLocal();
+        openAllSetupCards();
+        renderAllEditorUI();
+      },
+      undo: async () => (await restoreSessionsFromTrash(ids)) > 0
+    });
+  });
+  byId('btnEmptyTrash').addEventListener('click', confirmEmptyTrash);
 }

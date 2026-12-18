@@ -355,3 +355,17 @@ export function renderWeaponStatsTable() {
     tbody.appendChild(tr);
   });
 }
+
+// Analyse: Filter und Kennzahl des Verlaufs
+export function bindStatsEvents() {
+  // Statistik-Filter & Chart-Metrik
+  ['statsFilterWeapon', 'statsFilterDistance', 'statsFilterMode', 'statsFilterType'].forEach(id => {
+    byId(id).addEventListener('change', renderStatsView);
+  });
+  document.querySelectorAll('.chart-metric-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      store.chartMetric = btn.dataset.metric;
+      renderStatsView();
+    });
+  });
+}

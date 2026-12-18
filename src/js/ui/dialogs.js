@@ -85,3 +85,18 @@ export function openZoomModal() {
 export function closeZoomModal() {
   byId('zoomModal').classList.add('hidden');
 }
+
+// Rückfrage-Fenster: Abbrechen / OK
+export function bindDialogEvents() {
+  // Confirm Modal
+  byId('btnConfirmCancel').addEventListener('click', () => {
+    const cb = store.confirmCancelCallback;
+    closeConfirm();
+    if (typeof cb === 'function') cb();
+  });
+  byId('btnConfirmOk').addEventListener('click', () => {
+    const cb = store.confirmCallback;
+    closeConfirm();
+    if (typeof cb === 'function') cb();
+  });
+}
