@@ -1,8 +1,10 @@
 # HANDOFF
-- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/fervent-heisenberg-getjna` (PR „Paket E: Begriffe und Stilbausteine“, Basis main nach #185) | **Status:** `stabil`
+- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/fervent-heisenberg-getjna` (PR „Paket D: Grafik-Bausteine“, Basis main nach #186) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu: Paket E Begriffe + Stilbausteine:** Texte sagen überall „Eintrag“ statt „Aktivität“ (Nutzerentscheid; MantisX-„Sessions“ bleiben, Code-Kommentare/Testnamen unverändert). `src/styles.css` `@layer components`: `.field-label` (116×), `.field-input` (101×, Hintergrund je Feld `bg-tactical-900`/`-950`), `.collapse-head`, `.collapse-row`. Klapp-Haken umbenannt `master-toggle/-chevron/-summary` → `collapse-toggle/-chevron/-summary` (src, e2e, css).
+- **Neu: Paket D Grafik-Bausteine:** `core/canvas/style.js` – `FONT`, `font(weight, size, family)`, `COLOR` (wiederkehrende Farben mit Bedeutung), `drawPanel(c, { x, y, w, h, label, tabWidth })` (Kasten mit Reiter im Stil der Kopf-Grafik: Glanzkante, Rahmen am Reiter; Nutzerentscheid), `drawValue` (Kennzahl-Spalte). Alle vier Kästen (`header.js`, `report.js`, `activity.js`, `plot.js`) darüber; keine Schrift mehr als Text in `core/canvas/`.
+  - Verifiziert: Lint, 774 Unit-Tests, E2E 230/230, Pixelvergleich aller 7 Grafik-Arten: Ergebnisgrafik Training/Bewerb gleich, übrige nur Reiter-Streifen geändert.
+- **#186 Paket E Begriffe + Stilbausteine:** Texte sagen überall „Eintrag“ statt „Aktivität“ (Nutzerentscheid; MantisX-„Sessions“ bleiben, Code-Kommentare/Testnamen unverändert). `src/styles.css` `@layer components`: `.field-label` (116×), `.field-input` (101×, Hintergrund je Feld `bg-tactical-900`/`-950`), `.collapse-head`, `.collapse-row`. Klapp-Haken umbenannt `master-toggle/-chevron/-summary` → `collapse-toggle/-chevron/-summary` (src, e2e, css).
   - Verifiziert: Lint, 774 Unit-Tests, E2E 230/230, `npm run test:firebase` lokal 14+14 (Haken auch in `e2e-firebase/`), Pixelvergleich vorher/nachher (Stammdaten/Funktionen 0 Abweichung, sonst nur Textänderungen).
 - **#185 Paket C Stammdaten-Listen an einer Stelle:** `core/masterLists.js` `MASTER_LISTS` (Meta-Schlüssel = store-Feld → `sanitize`, optional `merge`), `readMasterData(getMeta)` (Start `main.js`, `ui/cloudSync.js` `reloadFromDb`), `mergeBackupMasterList` (Backup-Import `ui/backup.js` `applyImport`, Schleife über `MASTER_LIST_KEYS`). `core/util.js` `sanitizeList` für alle 7 `sanitize…List`.
   - Verifiziert: Lint, Build, 774 Unit-Tests (neu `tests/masterLists.test.js`; `tests/dataConsistency.test.js` prüft Tabelle ↔ `SYNC_LIST_KINDS` und Backup-Import je Liste mit echtem Datensatz), E2E 230/230, `npm run test:firebase` lokal 14+14 grün.
@@ -24,6 +26,7 @@
 - **Ballistik Phase 0–3 fertig** (#160–#175): Rechenkern, Tafel, Absehen (VPA-2, VCO-1, 4A-I, VEP-CDR), Wetter, Messpunkte `dope`, Abgleich.
 
 ## Relevante Dateien
+- `src/js/core/canvas/style.js` (Grafik-Bausteine), `src/js/core/canvas/*.js`.
 - `src/styles.css` (Bausteine), `src/js/ui/collapsible.js`, `src/js/ui/setupCards.js` (`collapse-*`), `src/views/*.html`.
 - `src/js/core/masterLists.js`, `tests/masterLists.test.js`, `tests/dataConsistency.test.js`.
 - `src/js/core/util.js`, `src/js/core/format.js`, `src/js/ui/dom.js`, `src/js/ui/persist.js`, `src/js/ui/export.js` (`shareOrDownload`), `src/js/ui/master/ammo.js`, `tests/util.test.js`.
@@ -35,9 +38,10 @@
 - Ballistik: `src/js/ui/ballistics.js` + `ui/ballistics/*.js`, `src/js/core/ballistics/*.js`, `src/js/core/optics.js`, `src/js/core/reticles.js`.
 
 ## Entscheidungen & verworfene Ansätze
+- **Paket D:** Canvas-Farben bleiben eigene Werte in `COLOR` (Canvas liest keine Tailwind-Klassen); Schusstafel (`dopeCard.js`) bewusst eigene Gestaltung (Druckvorlage). Neue Grafik-Kästen: `drawPanel` + `FONT`/`COLOR`.
 - **Paket E:** Stilbausteine nur für oft wiederholte Klassen; seltene Eingabe-Varianten bleiben inline. Neue Felder: `field-label`/`field-input` + Hintergrundklasse verwenden.
 - **Paket C:** neue Stammdaten-Liste = Eintrag in `MASTER_LISTS` + `SYNC_LIST_KINDS` (Test erzwingt Gleichstand). Schützendaten, Teilen-Kategorien (`share.js`) und Import-Rückgängig bewusst nicht über die Tabelle (Sonderregeln bzw. generisch). Wertungsmodi/Scheiben werden beim Start jetzt mit den übrigen Stammdaten vor den Einträgen gelesen.
-- **Paket B:** reine Umbauten ohne Verhaltensänderung; gespeicherte Daten bleiben gleich (`targets.js` `num`: leer weiter = Untergrenze, obwohl fehlendes Kaliber so 4 mm wird). Parser mit eigener Vorverarbeitung und `toFixed`-Rundung (`combos`/`truing`) bewusst nicht vereinheitlicht. Nutzer-Entscheid D = Box im Stil der Kopf-Grafik (Glanzkante, Rahmen am Reiter).
+- **Paket B:** reine Umbauten ohne Verhaltensänderung; gespeicherte Daten bleiben gleich (`targets.js` `num`: leer weiter = Untergrenze, obwohl fehlendes Kaliber so 4 mm wird). Parser mit eigener Vorverarbeitung und `toFixed`-Rundung (`combos`/`truing`) bewusst nicht vereinheitlicht.
 - **Löschen:** ein Helfer für alle Lösch-Abläufe (Nutzer: „vereinheitlichen auf eine saubere Lösung“, Toast-Rückgängig, „sperren, wenn sonst etwas kaputtgeht“). Einträge behalten zusätzlich den Papierkorb (30 Tage) als zweites Netz. Stammdaten ohne Papierkorb (kein DB/Backup/Sync-Umbau). Neue Stammdaten-Art: Regel in `REMOVAL_RULES`.
 - MantisX-Durchgang ohne Rückfrage (häufige, kleine Aktion), nur Rückgängig. Rückgängig im Editor nur, solange dieselbe Aktivität offen ist (sonst würde es in eine andere schreiben).
 - Escape = Zurück-Taste (eine Fenster-Liste, nur oberstes Fenster). Tausenderpunkt eigene Umsetzung (unabhängig von Sprachdaten).
@@ -48,7 +52,7 @@
 - Bisherige gelten: X = Ziel aufs X; `ballisticsCalc` gerätebezogen; + = hoch/rechts; Wind 3 Uhr = von rechts; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- **Code-Analyse offen** (Details `docs/Code-Analyse.md`): D Canvas-Box (Kopf-Grafik-Stil)/`FONT`; Abläufe 3.4–3.7 (Dialoge, Formulare, Ereignisse, Grafiken teilen) nach D besprechen.
+- **Code-Analyse offen** (Details `docs/Code-Analyse.md`, Abschnitt „Offene Punkte“): 3.6 Ereignisse, 3.7 Grafiken teilen (Nutzer: als Nächstes, in dieser Reihenfolge), 3.4 Dialoge, 3.5 Formulare, kleinere Reste.
 - Fehlendes Scheiben-Kaliber wird beim Prüfen zu 4 mm (Untergrenze) statt 9 mm – nicht geändert (würde gespeicherte Scheiben ändern).
 - **Nutzerentscheidung offen (3.1):** geänderte Stammdaten im Backup werden nicht übernommen (Gerät gewinnt), Einträge schon – X so lassen / Y neuerer gewinnt / Z Vorschau mit Häkchen.
 - Toast-Rückgängig, V4-Auswahl, Messpunkte/Abgleich, Tafel teilen/drucken, „Wetter holen“, Kontowechsel-Dialog nicht am echten Handy geprüft.
@@ -59,4 +63,4 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, Geräte-Link/QR am Handy, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Paket D: eine gemeinsame Canvas-Box mit Reiter im Stil der Kopf-Grafik (`canvas/header.js` `drawSummaryBox`) für `report.js`, `activity.js`, `plot.js`; `FONT`-Tabelle für alle Grafiken; Screenshots vorher/nachher. Danach 3.4–3.7 und Entscheidung 3.1 (X/Y/Z) mit Nutzer besprechen.
+- 3.6 Ereignisse verbinden (jeder Bereich `bind…Events` im eigenen Modul, Liste in `main.js`), danach 3.7 Grafiken teilen (Trainingsgrafik, Bewerbsbericht, Trefferbild über `shareOrDownload`), dann `docs/Code-Analyse.md` aktualisieren (Nutzerauftrag). Entscheidung 3.1 (X/Y/Z) weiter offen.
