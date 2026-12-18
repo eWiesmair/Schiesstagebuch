@@ -1,8 +1,10 @@
 # HANDOFF
-- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/fervent-heisenberg-getjna` (PR „Exporte nur für die eigene Datei“, Basis main nach #189) | **Status:** `stabil`
+- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/fervent-heisenberg-getjna` (PR #191 „Scheiben-Kaliber“, Basis main nach #190) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu: Exporte aufgeräumt:** 151 Funktionen/Konstanten in 65 Dateien ohne `export` (nur in der eigenen Datei gebraucht, auch nicht in Tests/E2E/Skripten); `isAuthorityFormOpen`, `isAmmoFormOpen` entfernt (unbenutzt).
+- **Neu: Scheiben-Kaliber (#191):** `core/targets.js` `sanitizeTarget`: fehlendes/leeres Kaliber = 9 mm (`DEFAULT_TARGET_CALIBER`), vorher Untergrenze 4 mm; gültig 4–13 mm; gespeicherte Werte (auch 4 mm) bleiben.
+  - Verifiziert: Lint, 775 Unit-Tests (neu: Kaliber-Regeln in `tests/targets.test.js`), E2E 231 + 1 übersprungen.
+- **#190 Exporte aufgeräumt:** 151 Funktionen/Konstanten in 65 Dateien ohne `export` (nur in der eigenen Datei gebraucht, auch nicht in Tests/E2E/Skripten); `isAuthorityFormOpen`, `isAmmoFormOpen` entfernt (unbenutzt).
   - Verifiziert: Lint (keine unbenutzten Funktionen), 774 Unit-Tests, E2E 231 + 1 übersprungen, `npm run test:firebase` lokal 14+14.
 - **#189 3.7 Grafiken teilen:** PNG-„Speichern“ (Ergebnisgrafik, Bewerbsbericht, Trefferbild; PNG-Dialog und Vollbild) über `shareOrDownload` wie Backup/Schusstafel: Handy Teilen-Menü, PC Download-Ordner (Nutzerentscheid). Bilder werden beim Öffnen vorbereitet → Teilen-Menü startet im Antippen (iPhone).
   - Verifiziert: Lint, 774 Unit-Tests, E2E 231 + 1 übersprungen (neuer Test Teilen-Menü nur auf Touch), Screenshot vorher/nachher Pixel 7.
@@ -45,13 +47,14 @@
 - Ballistik: `src/js/ui/ballistics.js` + `ui/ballistics/*.js`, `src/js/core/ballistics/*.js`, `src/js/core/optics.js`, `src/js/core/reticles.js`.
 
 ## Entscheidungen & verworfene Ansätze
+- **Kaliber:** keine Migration gespeicherter 4 mm (nicht von bewusst eingetragener 4 unterscheidbar).
 - **Exporte:** `export` nur für Namen, die eine andere Datei (inkl. Tests) braucht. Ausnahme bleibt: Konstanten, die `tests/dataConsistency.test.js` über `import * as` durchsucht (`STORE_*` in `constants.js`).
 - **3.7:** kein eigener „Teilen“-Knopf; „Speichern“ entscheidet nach Gerät (wie Backup). Vorher war „Teilen“ im PNG-Dialog per Test ausgeschlossen.
 - **3.6:** neue Bedienelemente im Modul ihres Bereichs verbinden; neuer Bereich → `bind…Events` in `BIND_EVENTS` (`main.js`) eintragen.
 - **Paket D:** Canvas-Farben bleiben eigene Werte in `COLOR` (Canvas liest keine Tailwind-Klassen); Schusstafel (`dopeCard.js`) bewusst eigene Gestaltung (Druckvorlage). Neue Grafik-Kästen: `drawPanel` + `FONT`/`COLOR`.
 - **Paket E:** Stilbausteine nur für oft wiederholte Klassen; seltene Eingabe-Varianten bleiben inline. Neue Felder: `field-label`/`field-input` + Hintergrundklasse verwenden.
 - **Paket C:** neue Stammdaten-Liste = Eintrag in `MASTER_LISTS` + `SYNC_LIST_KINDS` (Test erzwingt Gleichstand). Schützendaten, Teilen-Kategorien (`share.js`) und Import-Rückgängig bewusst nicht über die Tabelle (Sonderregeln bzw. generisch). Wertungsmodi/Scheiben werden beim Start jetzt mit den übrigen Stammdaten vor den Einträgen gelesen.
-- **Paket B:** reine Umbauten ohne Verhaltensänderung; gespeicherte Daten bleiben gleich (`targets.js` `num`: leer weiter = Untergrenze, obwohl fehlendes Kaliber so 4 mm wird). Parser mit eigener Vorverarbeitung und `toFixed`-Rundung (`combos`/`truing`) bewusst nicht vereinheitlicht.
+- **Paket B:** reine Umbauten ohne Verhaltensänderung; gespeicherte Daten bleiben gleich (`targets.js` `num`: leere Maße = Untergrenze; Kaliber seit #191 eigene Regel). Parser mit eigener Vorverarbeitung und `toFixed`-Rundung (`combos`/`truing`) bewusst nicht vereinheitlicht.
 - **Löschen:** ein Helfer für alle Lösch-Abläufe (Nutzer: „vereinheitlichen auf eine saubere Lösung“, Toast-Rückgängig, „sperren, wenn sonst etwas kaputtgeht“). Einträge behalten zusätzlich den Papierkorb (30 Tage) als zweites Netz. Stammdaten ohne Papierkorb (kein DB/Backup/Sync-Umbau). Neue Stammdaten-Art: Regel in `REMOVAL_RULES`.
 - MantisX-Durchgang ohne Rückfrage (häufige, kleine Aktion), nur Rückgängig. Rückgängig im Editor nur, solange dieselbe Aktivität offen ist (sonst würde es in eine andere schreiben).
 - Escape = Zurück-Taste (eine Fenster-Liste, nur oberstes Fenster). Tausenderpunkt eigene Umsetzung (unabhängig von Sprachdaten).
@@ -62,8 +65,7 @@
 - Bisherige gelten: X = Ziel aufs X; `ballisticsCalc` gerätebezogen; + = hoch/rechts; Wind 3 Uhr = von rechts; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- **Code-Analyse offen** (Details `docs/Code-Analyse.md`, Abschnitt „Offene Punkte“): 3.4 Dialoge, 3.5 Formulare (besprechen), kleinere Reste (Kaliber, Kommentare „Aktivität“).
-- Fehlendes Scheiben-Kaliber wird beim Prüfen zu 4 mm (Untergrenze) statt 9 mm – nicht geändert (würde gespeicherte Scheiben ändern).
+- **Code-Analyse offen** (Details `docs/Code-Analyse.md`, Abschnitt „Offene Punkte“): 3.4 Dialoge, 3.5 Formulare (besprechen); Rest: Code-Kommentare/Testnamen sagen teils noch „Aktivität“.
 - **Nutzerentscheidung offen (3.1):** geänderte Stammdaten im Backup werden nicht übernommen (Gerät gewinnt), Einträge schon – X so lassen / Y neuerer gewinnt / Z Vorschau mit Häkchen.
 - PNG-Teilen-Menü, Toast-Rückgängig, V4-Auswahl, Messpunkte/Abgleich, Tafel teilen/drucken, „Wetter holen“, Kontowechsel-Dialog nicht am echten Handy geprüft.
 - E4: kein Schnappschuss vor Cloud-Einspielen. V4: übrige Kombinationsfelder bleiben beim Import wie auf dem Gerät.
@@ -73,4 +75,4 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, Geräte-Link/QR am Handy, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Scheiben-Kaliber: fehlend/leer = 9 mm statt 4 mm (`core/targets.js` `sanitizeTarget`; gespeicherte 4 mm bleiben). Danach 3.4/3.5 und Entscheidung 3.1 (X/Y/Z) besprechen.
+- Code-Analyse-Aufträge abgeschlossen (Stand `docs/Code-Analyse.md`, Abschnitt „Offene Punkte“). Mit Nutzer besprechen: 3.4 Dialoge, 3.5 Formulare, Entscheidung 3.1 (X/Y/Z, Empfehlung Z).

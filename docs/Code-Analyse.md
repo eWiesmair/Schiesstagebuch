@@ -7,7 +7,8 @@ verschoben haben.
 
 Status: ✅ erledigt · ⏳ offen · ❓ Entscheidung nötig · ➖ bewusst so gelassen
 
-**Stand der Umsetzung (2026-12-18):** Pakete A, Löschen, B, C, E, D, 3.6 und 3.7 sind umgesetzt, dazu die Reste „Exporte“ und „Kaliber“. Offen sind noch die Entscheidung 3.1
+**Stand der Umsetzung (2026-12-18, nach PR #191):** Pakete A, Löschen, B, C, E, D, 3.6 und 3.7 sind umgesetzt, dazu die Reste
+„Exporte“ (#190) und „Kaliber“ (#191). Offen sind noch die Entscheidung 3.1
 und die Abläufe 3.4 und 3.5. Die vollständige Liste steht am Ende unter [Offene Punkte](#offene-punkte).
 
 ## Übersicht der Pakete
@@ -24,8 +25,9 @@ und die Abläufe 3.4 und 3.5. Die vollständige Liste steht am Ende unter [Offen
 | 3.6 | Ereignisse verbinden: jeder Bereich `bind…Events`, Liste in `main.js` | ✅ PR #188 |
 | 3.7 | Grafiken teilen: PNG-„Speichern“ wie Backup (Handy Teilen-Menü, PC Download; Nutzer, 2026-12-18) | ✅ PR #189 |
 | 3.4, 3.5 | Dialoge, Formulare lesen/füllen | ⏳ besprechen |
+| Reste | Exporte nur für die eigene Datei · Scheiben-Kaliber fehlend = 9 mm | ✅ PR #190 · #191 |
 
-Reihenfolge laut Nutzer (2026-12-18): **B → C → E → D**, ohne Konzept-Karte; Fragen nur bei Unklarheit.
+Reihenfolge laut Nutzer (2026-12-18): **B → C → E → D**, danach **3.6 → 3.7 → Exporte → Kaliber**, ohne Konzept-Karte; Fragen nur bei Unklarheit.
 
 ## 1. Echte Fehler – ✅ alle behoben (PR #181)
 
@@ -48,7 +50,7 @@ Umsetzung Paket B:
 - Munition: Liste/Formular nach `ui/master/ammo.js`; `ui/ammo.js` nur noch Auswahl im Editor.
 - 37 Mehrzahl-Texte `${n} ${n === 1 ? … : …}` → `plural()`; übrige Fälle (z. B. „bleibt/bleiben“) bewusst so gelassen.
 - Bewusst nicht zusammengelegt: Parser mit eigener Vorverarbeitung (Gewicht „gr“, Geschwindigkeit mit Tausendertrennung, Bewerbsergebnis mit Tausenderpunkt, Kaliber-Text); `round` über `toFixed` in `combos.js`/`truing.js` (andere Rundung bei ,5).
-- ✅ Nachgezogen (PR „Kaliber“, Nutzer 2026-12-18): `sanitizeTarget` machte aus fehlendem Kaliber 4 mm (leer = Untergrenze); jetzt Standard 9 mm. Gespeicherte Werte (auch 4 mm) bleiben.
+- ✅ Nachgezogen (PR #191, Nutzer 2026-12-18): `sanitizeTarget` machte aus fehlendem Kaliber 4 mm (leer = Untergrenze); jetzt Standard 9 mm. Gespeicherte Werte (auch 4 mm) bleiben.
 
 Umsetzung Paket C:
 - `core/masterLists.js` (neu): `MASTER_LISTS` (Meta-Schlüssel = Feld im store → `sanitize`, optional `merge`), `readMasterData(getMeta)`,
