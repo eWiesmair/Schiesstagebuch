@@ -15,6 +15,29 @@
     </div>
   </div>
 
+  <!-- ================= BALLISTIK: ABSEHEN GROSS (Zoom, Verschieben) ================= -->
+  <div id="balRetModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="balRetModalTitle">
+    <div class="w-full max-w-lg space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span id="balRetModalTitle" class="text-sm font-semibold text-slate-200"></span>
+        <button id="btnBalRetClose" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-semibold text-white transition">Schließen ✕</button>
+      </div>
+      <div class="relative mx-auto w-full max-w-[min(92vw,62vh)]">
+        <div id="balRetStage" class="aspect-square w-full rounded-full overflow-hidden select-none" style="touch-action:none"></div>
+        <div class="absolute right-0 bottom-0 flex flex-col gap-2">
+          <button id="btnBalRetZoomIn" type="button" class="w-11 h-11 rounded-xl bg-tactical-900/90 border border-white/20 text-xl font-bold text-white active:scale-95" aria-label="Näher heran">+</button>
+          <button id="btnBalRetZoomOut" type="button" class="w-11 h-11 rounded-xl bg-tactical-900/90 border border-white/20 text-xl font-bold text-white active:scale-95" aria-label="Weiter weg">−</button>
+        </div>
+      </div>
+      <p id="balRetModalCap" class="text-sm text-slate-100 text-center leading-snug"></p>
+      <div id="balRetModalMagBox" class="hidden rounded-xl bg-tactical-900 border border-white/10 px-3 py-2">
+        <label for="balRetModalMag" class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">Vergrößerung <span id="balRetModalMagText" class="normal-case text-sm text-gold-300"></span></label>
+        <input id="balRetModalMag" type="range" step="0.5" class="w-full h-8 accent-[#D8B46E]" />
+      </div>
+      <p class="text-[11px] text-slate-400 text-center">Zwei Finger: zoomen · ziehen: verschieben · Doppeltipp: ganz zeigen</p>
+    </div>
+  </div>
+
   <!-- ================= TREFFERBILD (Treffer auf der Scheibe setzen/prüfen, Import per Link) ================= -->
   <div id="shotPlotModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
     <div class="w-full max-w-md max-h-full overflow-y-auto rounded-2xl bg-tactical-900 border border-gold-500/30 p-3 sm:p-4 shadow-2xl space-y-2.5">

@@ -3,6 +3,7 @@
 import {
   describeOptic, findCatalogOptic, OPTIC_CATALOG, parseAngleText, sanitizeOptic, sanitizeOpticList, toNumberOrNull
 } from '../../core/optics.js';
+import { drawableReticle, reticleSvg } from '../../core/ballistics/reticleDraw.js';
 import { findReticle, RETICLES } from '../../core/reticles.js';
 import { store } from '../../store.js';
 import { renderAmmoList } from '../ammo.js';
@@ -84,6 +85,11 @@ function updateOpticFormVisibility() {
   byId('opticFormCalMagWrap').classList.toggle('hidden', !sfp);
   byId('opticFormAboveZeroWrap').classList.toggle('hidden', !byId('opticFormZeroStop').checked);
   byId('opticFormReticleNameWrap').classList.toggle('hidden', Boolean(reticle));
+  // Vorschau nur für gezeichnete Katalog-Absehen (eigene Absehen: im Rechner als Hilfsraster)
+  const drawable = reticle ? drawableReticle({ reticleId: reticle.id }) : null;
+  const preview = byId('opticFormReticlePreview');
+  preview.classList.toggle('hidden', !drawable);
+  preview.innerHTML = drawable ? reticleSvg(drawable, { half: drawable.kind === 'vpa2' ? 11 : 7, id: 'opticRetPrev' }) : '';
   const unit = unitLabel(byId('opticFormUnit').value);
   const hints = [`Winkel in ${unit}; Eingaben in cm auf 100 m werden umgerechnet (1 cm = 0,1 mrad).`];
   if (reticle) {
