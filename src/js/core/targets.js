@@ -14,9 +14,12 @@ const INNER_SCORING = ['x', 'plus'];
 
 const round1 = (v) => roundTo(v, 1);
 
+const DEFAULT_TARGET_CALIBER = 9;
+const isBlank = (v) => String(v === null || v === undefined ? '' : v).trim() === '';
+
 // Leer zählt (wie bisher) als 0, also als Untergrenze; nur Ungültiges nimmt den Ersatzwert
 function num(v, min, max, fallback) {
-  const n = String(v === null || v === undefined ? '' : v).trim() === '' ? 0 : parseDecimal(v);
+  const n = isBlank(v) ? 0 : parseDecimal(v);
   if (!Number.isFinite(n)) return fallback;
   return round1(Math.min(max, Math.max(min, n)));
 }
@@ -98,7 +101,8 @@ export function sanitizeTarget(raw) {
     ringWidth,
     innerDiameter,
     blackFrom: clampInt(raw.blackFrom, 0, rings, 0), // 0 = ohne schwarzen Spiegel
-    caliber: num(raw.caliber, 4, 13, 9)
+    // fehlendes Kaliber = übliches 9 mm (nicht die Untergrenze 4 mm wie bei den übrigen leeren Maßen)
+    caliber: isBlank(raw.caliber) ? DEFAULT_TARGET_CALIBER : num(raw.caliber, 4, 13, DEFAULT_TARGET_CALIBER)
   };
 }
 

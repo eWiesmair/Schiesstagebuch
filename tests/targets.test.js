@@ -50,6 +50,19 @@ describe('Scheiben (Stammdaten)', () => {
     expect(sanitizeTarget({ name: 'Wild', scaled: false, ringMax: 99 }).ringMax).toBe(20);
     expect(targetCodeFromName('Präzision 1–11')).toBe('praezision111');
   });
+  it('Kaliber: fehlend oder leer = 9 mm, sonst 4–13 mm', () => {
+    const tg = (caliber) => sanitizeTarget({ name: 'K', scaled: true, rings: 10, caliber }).caliber;
+    expect(tg(undefined)).toBe(9);
+    expect(tg('')).toBe(9);
+    expect(tg('  ')).toBe(9);
+    expect(tg(null)).toBe(9);
+    expect(tg('4,5')).toBe(4.5);
+    expect(tg(5.6)).toBe(5.6);
+    expect(tg(2)).toBe(4);   // Untergrenze
+    expect(tg(20)).toBe(13); // Obergrenze
+    expect(tg('x')).toBe(9); // ungültig → Standard
+    expect(tg(4)).toBe(4);   // gespeicherte 4 mm bleiben
+  });
   it('Liste: doppelte Namen und IDs', () => {
     const list = sanitizeTargetList([{ id: 'a', name: 'A' }, { id: 'a', name: 'B' }, { id: 'c', name: 'a' }, null]);
     expect(list.map(t => t.name)).toEqual(['A', 'B']);

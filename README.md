@@ -184,7 +184,7 @@ Formulare der Ansicht (Stammdaten, Nachweis).
   Kontrolltabelle aus dem Rechenkern: Höhe in mrad/MOA, Klicks, Geschwindigkeit; Hinweise zu Drallstabilität,
   Schallgrenze und kurzem Lauf), **Schießstände** (Adresse mit Länderauswahl – Standard Österreich –, Homepage,
   Telefon, E-Mail, Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC, Öffnungszeiten je Wochentag mit
-  Von/Bis – in der Liste jeder Tag eine Zeile –, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps), **Scheiben** (Maße – höchster Ring, Ø, Ringbreite, Ø Innenzone, Spiegel, übliches Kaliber – und
+  Von/Bis – in der Liste jeder Tag eine Zeile –, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps), **Scheiben** (Maße – höchster Ring, Ø, Ringbreite, Ø Innenzone, Spiegel, übliches Kaliber 4–13 mm, leer = 9 mm – und
   Punktewertung: Innenzone „als X“ oder „eigene Zahl“, z. B. „Präzision 1–10 + X“ / „Präzision 1–11“; ohne Maße nur Höchstwert; gezeichnetes Bild;
   Vorlagen Präzision, Schnellfeuer (Duell-Maße), Luftpistole 1–11 + X bzw. 1–12, Luftpistole 10 m ISSF, Ringe 0–10; eine von einem Wertungsmodus
   verwendete Scheibe lässt sich nicht löschen) und Wertungsmodi (Ringe/Punkte mit **Scheibe** – sie gibt Höchstwert, Bezeichnung
