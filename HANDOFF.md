@@ -1,16 +1,14 @@
 # HANDOFF
-- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/bold-fermat-eywrrr` (PR „VPA-2 / Absehen-Rechner wie Vorlage“, Basis main nach #171) | **Status:** `stabil`
+- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/epic-ptolemy-he8zgj` (PR „Absehen: Beschriftung folgt dem Zahlen-Schalter“, Basis main nach #172) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu: VPA-2-Nachbesserung / Absehen-Rechner wie Nutzer-Vorlage** (Konzept https://claude.ai/artifact/6nP7wyrVW8BVyoSbUJd6sS, Nutzer „Jetzt … bauen“ = Empfehlungen 1A–5A):
-  - **Kombiniert neu (1A):** `holdOutput(…, { turretClicks })` → höchstens so viele Klicks am Turm (nie mehr als nötig, Zero-Stop: bis Anschlag, unter Fleck 0), Rest der Höhe + Wind im Absehen; `elevation.kind = 'reticle'` mit `elevation.turret = { clicks, value, unit, need, max }`. Start = alle Klicks (= altes Verhalten), Wert je Kombination in `ballisticsCalc.clicks`. Neu im Ergebnis: `factor`, `full` (ganze Korrektur als Ablesung).
-  - **Grafik in allen Modi mit Schildern (`drawMark`):** Absehen „Marke …“ am X; Kombiniert grüner Kreis „Turm ▲ n Kl.“ + X für Rest + grau „ohne Korrektur“ mit Linie; Turm X in der Mitte mit Klicks + „ohne Korrektur“. Schilder außerhalb des Clip-Kreises.
-  - **Layout (3A):** `#balCalc` über beide Spalten, innen `#balInputs` (rechts) / `#balShow` (links, `lg:sticky`); Turm = 2 Kästen, sonst eine große Zeile `holdBox` (`data-up`/`data-right`); Absehen bis 520 px.
-  - **SFP (2A/4A):** Schnellwahl `sfpMags`, ±0,5, Kennzahlen, einklappbare SFP-Tabelle `sfpTable` (Kopf setzt Vergrößerung); VPA-2-Zahlen echte mrad (`labels.mode 'real'`, Strich ÷ Faktor) oder Aufdruck; Nacht-Palette; beides in `ballisticsCalc.retLabels`/`retNight`.
-  - **Ansichten VPA-2:** Haltebereich (ganzer Baum, `viewFrame`), Strichplatte, Gesamt, Mitte; Glas-Kreis fest r 12,4 um die Mitte. FFP-Ansicht VCO-1 unverändert.
-  - **Außerhalb (5A):** `outsideAdvice` → „passt bis 11,5×“ (SFP) und „ab n Klicks am Turm“; X rot am Rand mit Pfeil, nur wenn außerhalb des Ausschnitts.
-  - **VPA-2-Zeichnung:** Mitte offen (0,25), Halbstriche ±0,125, 0,2-mil-Striche **zwischen** Wind-Punkten (ab 2. Punkt), Zahlen rechts, keine Linie 10→11 (Balken mit 1 mil Lücke).
-  - Verifiziert: Lint, 728 Unit-Tests, E2E komplett 206/206 (Ballistik 28/28), Screenshots vorher/nachher (Pixel 7, Desktop).
+- **Neu: Beschriftung folgt dem Zahlen-Schalter** (Nutzer-Meldung: „Marke 3,2“ bei 15×, X aber über „2,67“; Nutzer wählte Variante A):
+  - Ursache: X-Lage war richtig (3,2 Striche ÷ 1,5 = 2,1 mrad echt), aber „Marke“ zählte Striche, die Skala zeigte echte mrad; `markCaption` schrieb fälschlich „3,2 mrad unter der Mitte“.
+  - `markScale({ sfp, labels, factor, unit })` in `reticleDraw.js`: SFP + Faktor ≠ 1 → `real` (Werte ÷ Faktor) bzw. `strokes` („Striche“); FFP/Faktor 1 unverändert. Echte Zahlen nur bei VPA-2, sonst immer Striche.
+  - `holdBox`: „echte mrad“ → „▲ n Kl. + Marke 2,1 mrad“, Unterzeile „Strich 3,2 auf der Strichplatte“; „Aufdruck“ wie bisher. Schild am X und Bildunterschrift („2,1 mrad unter der Mitte (Strich 3,2)“ bzw. „3,2 Striche unter der Mitte“) ebenso. `data-up`/`data-y` bleiben Ablesung.
+  - VPA-2-Zahlen werden über dem X gezeichnet (Rand in Glasfarbe, `paint-order`); `drawMark` `tagSide` → Schild am X bei VPA-2 links der Achse.
+  - Verifiziert: Lint, 732 Unit-Tests, E2E Ballistik 28/28 (Pixel 7 + Desktop), Screenshots vorher/nachher (Pixel 7, 15×, Kombiniert 0 Klicks).
+- **#172 VPA-2-Nachbesserung:** Kombiniert mit `turretClicks` (Rest im Absehen), Schilder in allen Modi (`drawMark`), großes Absehen/Layout `#balShow`, SFP-Schnellwahl/±0,5/SFP-Tabelle, Zahlen echte mrad/Aufdruck, Nacht, Ansichten Haltebereich/Strichplatte/Gesamt/Mitte, `outsideAdvice`, genauere VPA-2-Zeichnung.
 - **VCO-1 (#171):** Fallpunkte nach Maßzeichnung (0,7 Querstrich, 4 = 1,63 … 8 = 7,33), komplette Zeichnung, FFP-Ansicht Auto/1×–8× (Sehfeld `fovAtMaxMag` 4,7 m/100 m geschätzt).
 - **#170 Startseite Ballistik ⇄ Tagebuch:** mit Funktion „Ballistik“ Kachel `#homeTileBallistics` neben Erfassen, Tagebuch als Zeile `#homeRowLogbook`.
 - **Ballistik Phase 3 (Truing) komplett** (#167–#169) (1A–6A, Konzept-Karte https://claude.ai/artifact/Q9t14ddVGZ6PLQcewX1KHf; 6A Chrono-Serien/Turm-Faktor → Phase 4).
@@ -24,8 +22,8 @@
 - **Phase 1/0:** #163 Rechner + Schusstafel, #162 Kombinationen + Rechenkern (gegen py-ballisticcalc geprüft), #161 Stammdaten Ballistik, #160 Trefferkorrektur.
 
 ## Relevante Dateien
-- `src/js/core/ballistics/hold.js` (`combinedElevation`, `sfpMags`, `sfpTable`, `sanitizeCalcState` clicks/retLabels/retNight), `src/js/core/ballistics/reticleDraw.js` (`drawVpa2`, Palette Tag/Nacht, `drawMark`/`tag`, `viewFrame`, `reticleViews`, `outsideAdvice`, `markCaption` turret/outside), `src/js/ui/ballistics.js` (`renderMagBox`, `renderClickBox`, `holdBox`, `frameOf`, `renderReticleOpts`, `retView.frame`), `src/views/ballistics.html` (`#balClickBox`, `#balMagChips`, `#balSfpTable`, `#balRetOpts`, `#balShow`), `src/views/dialogs.html`.
-- Tests: `tests/ballisticsHold.test.js`, `tests/ballisticsReticle.test.js`, `e2e/ballistics.spec.js` (neuer VPA-2-Test, `outNumber` liest `data-up`).
+- `src/js/core/ballistics/hold.js` (`combinedElevation`, `sfpMags`, `sfpTable`, `sanitizeCalcState` clicks/retLabels/retNight), `src/js/core/ballistics/reticleDraw.js` (`drawVpa2`, Palette Tag/Nacht, `drawMark`/`tag`, `viewFrame`, `reticleViews`, `outsideAdvice`, `markCaption` turret/outside/scale, `markScale`), `src/js/ui/ballistics.js` (`renderMagBox`, `renderClickBox`, `holdBox`, `frameOf`, `renderReticleOpts`, `retView.frame`), `src/views/ballistics.html` (`#balClickBox`, `#balMagChips`, `#balSfpTable`, `#balRetOpts`, `#balShow`), `src/views/dialogs.html`.
+- Tests: `tests/ballisticsHold.test.js`, `tests/ballisticsReticle.test.js` (markScale, Zahlen über X), `e2e/ballistics.spec.js` (VPA-2-Test prüft Beschriftung je Schalter, `outNumber` liest `data-up`).
 - `src/js/core/reticles.js` (VCO-1-Maße), `src/js/core/optics.js` (`fovAtMaxMag`).
 - `src/views/home.html`, `src/js/ui/home.js` (#170).
 - `src/js/core/ballistics/entryDope.js` (neu), `src/js/ui/entryDope.js` (neu), `src/views/entry.html` (`#entryDope`), `src/js/ui/entryView.js` (Aufruf/Bindung).
@@ -41,7 +39,7 @@
 - Verworfen: V0 und BC gemeinsam fitten – bis 200 m (KK) / 500 m (AR) im Probelauf nicht trennbar (311/0,120 ≈ 318/0,106 bei 100/150 m).
 - VCO-1: Fallpunkt-Werte nur aus Herstellerunterlagen; das Herstellerbild 1×/8× (Werbebild) ist **nicht** maßstäblich zueinander – Maße aus der Maßzeichnung bzw. dem Silhouetten-Bild (23 px/mil) nehmen.
 - FFP-Ansicht ändert nur den Ansicht-Ausschnitt (keine Umrechnung); Ansichten (auch VPA-2) nur je Sitzung, nicht gespeichert.
-- VPA-2-Nachbesserung: weggelassen Bemaßung, „Alle Ebenen 1–9“ (gibt es im echten VPA-2 nicht), Munitions-Presets (4A). Ergebnis-Text: „Marke“ = Ablesung an der Skala, X links bei Wind von rechts (wie Vorlage); „wahr“ = Winkel ohne SFP-Faktor. Neue `ballisticsCalc`-Felder bleiben gerätebezogen (Doku ergänzt, kein Schema-Wechsel).
+- VPA-2-Nachbesserung: weggelassen Bemaßung, „Alle Ebenen 1–9“ (gibt es im echten VPA-2 nicht), Munitions-Presets (4A). Ergebnis-Text: „Marke“ folgt dem Zahlen-Schalter (echte mrad bzw. Striche), X links bei Wind von rechts (wie Vorlage); „wahr“ = Winkel ohne SFP-Faktor. Verworfen: immer beide Werte (zu lang) bzw. nur Unterschrift korrigieren (Mischung bliebe). Neue `ballisticsCalc`-Felder bleiben gerätebezogen (Doku ergänzt, kein Schema-Wechsel).
 - Messpunkt speichert die **nötige Höhe** (unabhängig von Klickwert-Änderungen) plus Rohwerte (Klicks, cm) zur Anzeige.
 - Startseite: Tagebuch-Kachel und -Zeile sind zwei Elemente (statt eines umgebauten), damit `#homeTileLogbook` in allen E2E-Tests ohne Ballistik gleich bleibt.
 - Bisherige gelten: X = Ziel aufs X; Tafel zeigt Turm-Werte; `ballisticsCalc` gerätebezogen; Vorzeichen + = hoch/rechts; Wind 3 Uhr = von rechts; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen; nur erfundene Testdaten.
@@ -64,4 +62,4 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, Schnappschuss vor Import, „Rückgängig“ im Lösch-Hinweis, Geräte-Link/QR am Handy, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Nutzer: neuen Rechner (Kombiniert mit Klicks, Schnellwahl, Schilder, Nacht) und VCO-1 am Handy prüfen; Sehfeld der Constantine nachreichen → `fovAtMaxMag`. Phase 3 am Stand ausprobieren. Danach Phase 4 (Long Range: Chrono-Serien, Turm-Faktor, Coriolis/Sensoren) – erst Konzept-Karte zeigen, Bau nach Freigabe.
+- Nutzer: neue Beschriftung (echte mrad/Aufdruck) und Rechner (Kombiniert mit Klicks, Schnellwahl, Schilder, Nacht) und VCO-1 am Handy prüfen; Sehfeld der Constantine nachreichen → `fovAtMaxMag`. Phase 3 am Stand ausprobieren. Danach Phase 4 (Long Range: Chrono-Serien, Turm-Faktor, Coriolis/Sensoren) – erst Konzept-Karte zeigen, Bau nach Freigabe.
