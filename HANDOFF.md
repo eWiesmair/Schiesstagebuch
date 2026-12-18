@@ -1,13 +1,16 @@
 # HANDOFF
-- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/epic-ptolemy-he8zgj` (PR „Absehen: Beschriftung folgt dem Zahlen-Schalter“, Basis main nach #172) | **Status:** `stabil`
+- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/epic-ptolemy-he8zgj` (PR „Optik-Katalog: Paragon 1x18 Prism (SCPS-M10) mit VEP-CDR“, Basis main nach #173) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu: Beschriftung folgt dem Zahlen-Schalter** (Nutzer-Meldung: „Marke 3,2“ bei 15×, X aber über „2,67“; Nutzer wählte Variante A):
-  - Ursache: X-Lage war richtig (3,2 Striche ÷ 1,5 = 2,1 mrad echt), aber „Marke“ zählte Striche, die Skala zeigte echte mrad; `markCaption` schrieb fälschlich „3,2 mrad unter der Mitte“.
-  - `markScale({ sfp, labels, factor, unit })` in `reticleDraw.js`: SFP + Faktor ≠ 1 → `real` (Werte ÷ Faktor) bzw. `strokes` („Striche“); FFP/Faktor 1 unverändert. Echte Zahlen nur bei VPA-2, sonst immer Striche.
-  - `holdBox`: „echte mrad“ → „▲ n Kl. + Marke 2,1 mrad“, Unterzeile „Strich 3,2 auf der Strichplatte“; „Aufdruck“ wie bisher. Schild am X und Bildunterschrift („2,1 mrad unter der Mitte (Strich 3,2)“ bzw. „3,2 Striche unter der Mitte“) ebenso. `data-up`/`data-y` bleiben Ablesung.
-  - VPA-2-Zahlen werden über dem X gezeichnet (Rand in Glasfarbe, `paint-order`); `drawMark` `tagSide` → Schild am X bei VPA-2 links der Achse.
-  - Verifiziert: Lint, 732 Unit-Tests, E2E Ballistik 28/28 (Pixel 7 + Desktop), Screenshots vorher/nachher (Pixel 7, 15×, Kombiniert 0 Klicks).
+- **Neu: Prisma Paragon 1x18 (SCPS-M10) mit VEP-CDR** (Konzept-Karten Stand 1+2 als PNG; Nutzer: E1 „keine Klicks, nur das X in der Grafik“, E2 A nur VEP-CDR, 3A, 4A):
+  - Katalog `vo-paragon-1x18-prism`: FFP, 1×, MOA, Klick 1, Verstellweg 100/100 („>100 MOA“), Kappen, kein Zero-Stop. Objektiv 18 mm (Tabelle) ≠ 24 mm (Werbebild) – nicht gespeichert.
+  - Absehen `vep-cdr` (MOA, FFP, `holdMarks: true`, `holdOnly: true`): Punkt 2, Ring Ø 62/68, Pfeile außen 44, seitlich innen 24, Marke unten 37,5 (7 yd); aus dem Herstellerbild, Pfeilform vereinfacht.
+  - `opticReticle().holdOnly` → `availableModes` = `['reticle']`, `defaultMode` = reticle; UI blendet `#balMode` aus; `holdOnlyBox` „X 4,0 MOA tief · 2,8 L“ + „≈ 35 cm höher / 25 cm rechts halten · Punkt = 2 MOA“; Schild am X `holdTag` („4,0 tief · 2,8 L“).
+  - `drawCdr`, `viewFrame` kind `cdr`: immer ganzes Absehen (half ≥ 48, mit X weiter weg größer), X klein (`smallMark`); `reticleExtent` null.
+  - Tafel (`renderTable`) und Bild/Druck (`buildDopeCard`) bei holdOnly ohne Klick-Spalten: Höhe/Seite als ▲/▼ bzw. R/L zum Halten.
+  - `describeOptic`: feste Vergrößerung „1×“. Keine neuen Felder/Stores (nur Katalog) → DB/Backup/Sync unverändert.
+  - Verifiziert: Lint, 736 Unit-Tests, E2E komplett 208/208, Screenshots aus der App (Pixel 7, 300 m, 3 m/s von rechts).
+- **#173 Beschriftung folgt dem Zahlen-Schalter:** `markScale` (SFP: echte mrad ÷ Faktor bzw. Striche), `holdBox`/Schild/`markCaption` danach; VPA-2-Zahlen über dem X, Schild links der Achse.
 - **#172 VPA-2-Nachbesserung:** Kombiniert mit `turretClicks` (Rest im Absehen), Schilder in allen Modi (`drawMark`), großes Absehen/Layout `#balShow`, SFP-Schnellwahl/±0,5/SFP-Tabelle, Zahlen echte mrad/Aufdruck, Nacht, Ansichten Haltebereich/Strichplatte/Gesamt/Mitte, `outsideAdvice`, genauere VPA-2-Zeichnung.
 - **VCO-1 (#171):** Fallpunkte nach Maßzeichnung (0,7 Querstrich, 4 = 1,63 … 8 = 7,33), komplette Zeichnung, FFP-Ansicht Auto/1×–8× (Sehfeld `fovAtMaxMag` 4,7 m/100 m geschätzt).
 - **#170 Startseite Ballistik ⇄ Tagebuch:** mit Funktion „Ballistik“ Kachel `#homeTileBallistics` neben Erfassen, Tagebuch als Zeile `#homeRowLogbook`.
@@ -22,7 +25,7 @@
 - **Phase 1/0:** #163 Rechner + Schusstafel, #162 Kombinationen + Rechenkern (gegen py-ballisticcalc geprüft), #161 Stammdaten Ballistik, #160 Trefferkorrektur.
 
 ## Relevante Dateien
-- `src/js/core/ballistics/hold.js` (`combinedElevation`, `sfpMags`, `sfpTable`, `sanitizeCalcState` clicks/retLabels/retNight), `src/js/core/ballistics/reticleDraw.js` (`drawVpa2`, Palette Tag/Nacht, `drawMark`/`tag`, `viewFrame`, `reticleViews`, `outsideAdvice`, `markCaption` turret/outside/scale, `markScale`), `src/js/ui/ballistics.js` (`renderMagBox`, `renderClickBox`, `holdBox`, `frameOf`, `renderReticleOpts`, `retView.frame`), `src/views/ballistics.html` (`#balClickBox`, `#balMagChips`, `#balSfpTable`, `#balRetOpts`, `#balShow`), `src/views/dialogs.html`.
+- `src/js/core/ballistics/hold.js` (`combinedElevation`, `sfpMags`, `sfpTable`, `sanitizeCalcState` clicks/retLabels/retNight), `src/js/core/ballistics/reticleDraw.js` (`drawVpa2`, Palette Tag/Nacht, `drawMark`/`tag`, `viewFrame`, `reticleViews`, `outsideAdvice`, `markCaption` turret/outside/scale, `markScale`, `drawCdr`), `src/js/core/reticles.js` (`vep-cdr`), `src/js/core/optics.js` (Katalog, `describeOptic`), `src/js/core/ballistics/dopeCard.js` (holdOnly), `src/js/ui/ballistics.js` (`renderMagBox`, `renderClickBox`, `holdBox`, `holdOnlyBox`, `holdTag`, `holdText`, `frameOf`, `renderReticleOpts`, `retView.frame`), `src/views/ballistics.html` (`#balClickBox`, `#balMagChips`, `#balSfpTable`, `#balRetOpts`, `#balShow`), `src/views/dialogs.html`.
 - Tests: `tests/ballisticsHold.test.js`, `tests/ballisticsReticle.test.js` (markScale, Zahlen über X), `e2e/ballistics.spec.js` (VPA-2-Test prüft Beschriftung je Schalter, `outNumber` liest `data-up`).
 - `src/js/core/reticles.js` (VCO-1-Maße), `src/js/core/optics.js` (`fovAtMaxMag`).
 - `src/views/home.html`, `src/js/ui/home.js` (#170).
@@ -52,6 +55,7 @@
 - Messpunkte/Abgleich noch nicht mit echten Nutzerdaten geprüft.
 - Teilen/Drucken der Tafel und „Wetter holen“ noch nicht am echten Handy geprüft.
 - VPA-2-Maße aus der Nutzer-Vorlage (Mitte offen, Striche), nicht aus einer Herstellerzeichnung geprüft; Glas-Radius 12,4 angenommen. Herstellertafeln der Nutzer-Munition fehlen.
+- VEP-CDR-Maße aus dem Herstellerbild (Pfeilform genähert); „Treffer bestätigen“ fragt beim Prisma weiter nach Klicks (0 eintragen, Lage in cm).
 - Neue Rechner-Ansicht noch nicht am echten Handy geprüft; Schilder können sich bei sehr kleinen Ausschnitten überlappen.
 - Sehfeld der Constantine geschätzt (≈ 47 mil bei 8×); echter Datenblatt-Wert fehlt. Bedeutung der VCO-1-Wind-Punkte (Wind je Entfernung) nicht dokumentiert → nur gezeichnet, nicht gerechnet.
 - Perf-Test (`e2e-perf`) scheitert in der Claude-Cloud-Umgebung auch auf main; in der CI grün.
@@ -62,4 +66,4 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, Schnappschuss vor Import, „Rückgängig“ im Lösch-Hinweis, Geräte-Link/QR am Handy, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Nutzer: neue Beschriftung (echte mrad/Aufdruck) und Rechner (Kombiniert mit Klicks, Schnellwahl, Schilder, Nacht) und VCO-1 am Handy prüfen; Sehfeld der Constantine nachreichen → `fovAtMaxMag`. Phase 3 am Stand ausprobieren. Danach Phase 4 (Long Range: Chrono-Serien, Turm-Faktor, Coriolis/Sensoren) – erst Konzept-Karte zeigen, Bau nach Freigabe.
+- Nutzer: Prisma (VEP-CDR mit X), neue Beschriftung (echte mrad/Aufdruck) und Rechner (Kombiniert mit Klicks, Schnellwahl, Schilder, Nacht) und VCO-1 am Handy prüfen; Sehfeld der Constantine nachreichen → `fovAtMaxMag`. Phase 3 am Stand ausprobieren. Danach Phase 4 (Long Range: Chrono-Serien, Turm-Faktor, Coriolis/Sensoren) – erst Konzept-Karte zeigen, Bau nach Freigabe.
