@@ -460,7 +460,8 @@ src/
       util.js         kleine Helfer: createId, Zahl mit Komma/CSV einlesen, runden, Mittelwert, clampInt, sanitizeList (Stammdaten-Listen prüfen)
       canvas.js       Zeichnen der 1920×1080-Grafik (Einstieg)
       canvas/         shapes (Hintergrund, Rundrechteck), icons (Waffen/Zielscheiben), header (Kopf + Kennzahlen),
-                      grid (Treffer-Raster), report (Bewerbsbericht), plot (Trefferbild-PNG), activity (Arten ohne Schussdaten)
+                      grid (Treffer-Raster), report (Bewerbsbericht), plot (Trefferbild-PNG), activity (Arten ohne Schussdaten),
+                      style (Schriften FONT, Farben COLOR, Kasten mit Reiter drawPanel, Kennzahl drawValue – für alle Grafiken)
       db.js           IndexedDB
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Nachweis (proof), Ballistik (Rechner + Schusstafel),
                       Einstellungen (backup; Übersicht/Unterseiten in settingsNav), Papierkorb (trash), Import rückgängig (importUndo), Cloud-Einrichtung (cloud), -Abgleich (cloudSync) und Geräte-Link (deviceLink)

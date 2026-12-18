@@ -3,6 +3,7 @@ import { getTargetPlan } from '../model.js';
 import { getRingMax, getRowLabel, getScoreUnit, getTileStyle } from '../scoring.js';
 import { getCurrentRounds, getDisplayRow } from '../stats.js';
 import { roundedRectPath } from './shapes.js';
+import { font } from './style.js';
 
 export function drawHitTile(c, x, y, w, h, token, mode, ringMax) {
   const k = Math.min(w / 70, h / 68); // Skalierung gegenüber der Standardgröße 70 × 68
@@ -20,7 +21,7 @@ export function drawHitTile(c, x, y, w, h, token, mode, ringMax) {
     c.stroke();
     c.setLineDash([]);
 
-    c.font = `600 ${36 * k}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+    c.font = font(600, 36 * k);
     c.fillStyle = 'rgba(255, 255, 255, 0.22)';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
@@ -58,10 +59,10 @@ export function drawHitTile(c, x, y, w, h, token, mode, ringMax) {
   c.stroke();
 
   let fontSize = 46 * k;
-  c.font = `700 ${fontSize}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+  c.font = font(700, fontSize);
   while (c.measureText(token).width > w * 0.78 && fontSize > 12) {
     fontSize -= 2;
-    c.font = `700 ${fontSize}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+    c.font = font(700, fontSize);
   }
   c.fillStyle = style.text;
   c.textAlign = 'center';
@@ -121,7 +122,7 @@ export function drawRoundsGrid(c, stats, targetState) {
 
   const L = computeGridLayout(rounds.length, maxSlots);
   const k = L.scale;
-  const font = (weight, size) => `${weight} ${size * k}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+  const fontK = (weight, size) => font(weight, size * k);
 
   for (let i = 0; i < rounds.length; i++) {
     const col = Math.floor(i / L.rows);
@@ -163,7 +164,7 @@ export function drawRoundsGrid(c, stats, targetState) {
 
     const centerY = ry + rowH / 2;
     const roundLabel = getRowLabel(plan[i] || { kind: 'round', index: i + 1 }).long.toUpperCase();
-    c.font = font(500, 41);
+    c.font = fontK(500, 41);
     c.fillStyle = '#F3F4F6';
     c.textAlign = 'left';
     c.textBaseline = 'middle';
@@ -205,12 +206,12 @@ export function drawRoundsGrid(c, stats, targetState) {
     const sumText = rs.count > 0 ? String(rs.sum) : '–';
     c.textBaseline = 'middle';
     c.textAlign = 'right';
-    c.font = font(700, 45);
+    c.font = fontK(700, 45);
     c.fillStyle = above ? '#38B86A' : '#C8CCD2';
     c.fillText(sumText, rightX - 138 * k, centerY + 2 * k);
 
     c.textAlign = 'left';
-    c.font = font(500, 39);
+    c.font = fontK(500, 39);
     c.fillStyle = above ? '#38B86A' : '#DFE2E6';
     c.fillText(unitLabel, rightX - 128 * k, centerY + 2 * k);
 
