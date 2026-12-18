@@ -203,7 +203,7 @@ verlässt sie die App.
   Außerdem **Schütze** (Name, Geburtsdatum, Waffendokument-Nr., Adresse & Kontakt) und **Vereine** (mehrere möglich;
   wie bei den Schießständen Adresse, Homepage, Telefon, E-Mail, Ansprechperson mit Navigation, dazu Mitglieds-Nr.,
   Mitglied seit, Verband, Lizenz-Nr.) für den Trainingsnachweis (Nachweis) – Formulare einspaltig (eine Zeile je Feld).
-  Reihenfolge: Waffen, Munition, Scheiben, Wertungsmodi, Schütze, Vereine, Schießstände.
+  Reihenfolge: Munition, Waffen, Scheiben, Wertungsmodi, Schütze, Vereine, Schießstände.
 - **Ballistik** (nur mit der Funktion „Ballistik“; Kachel neben Erfassen auf der Startseite, ohne Kombination führt sie zu Stammdaten →
   Kombinationen) – **Rechner**: Kombination wählen, Entfernung (Zahl mit − / + und Schnellwahl aus dem Tafel-Raster),
   Wind in m/s mit Richtung als Uhrzeit (3 Uhr = von rechts), Wetter (Temperatur, Luftdruck am Ort, Luftfeuchte; Start mit dem

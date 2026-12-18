@@ -1,69 +1,8 @@
     <!-- =================================================================== -->
-    <!-- STAMMDATEN: WAFFEN, MUNITION, WERTUNG, SCHÜTZE, VEREINE, STÄNDE  -->
+    <!-- STAMMDATEN: MUNITION, WAFFEN, WERTUNG, SCHÜTZE, VEREINE, STÄNDE  -->
     <!-- =================================================================== -->
     <main id="viewMaster" class="hidden space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-        <!-- Waffen -->
-        <section id="masterWeapons" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="min-w-0 flex-1">
-              <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="masterWeaponsBody">
-                <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-                <span class="truncate">Waffen</span>
-                <span class="master-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-              </button>
-            </h2>
-            <button id="btnNewWeapon" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">+ Neue Waffe</button>
-          </div>
-          <div id="masterWeaponsBody" class="master-body hidden space-y-3.5">
-            <p class="text-[11px] text-slate-400">Name, Kaliber und Waffenart – die Art bestimmt das Waffen-Icon der Grafik.</p>
-            <div id="weaponForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
-              <div id="weaponFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neue Waffe</div>
-              <div class="space-y-1">
-                <label for="weaponFormName" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Name *</label>
-                <input id="weaponFormName" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Glock 17 Gen 5" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
-              </div>
-              <div class="space-y-1.5">
-                <label for="weaponFormCaliber" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Kaliber <span class="normal-case font-normal text-slate-500">(mehrere bei Wechselsystem)</span></label>
-                <div id="weaponFormCaliberChips" class="flex flex-wrap gap-1.5"></div>
-                <div class="flex items-center gap-2">
-                  <input id="weaponFormCaliber" type="text" maxlength="40" autocomplete="off" list="caliberDatalist" placeholder="z. B. 9×19" class="min-w-0 flex-1 px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
-                  <button id="btnWeaponAddCaliber" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-xs font-bold text-gold-300 transition active:scale-95">+ Kaliber</button>
-                </div>
-              </div>
-              <!-- Laufdaten je Kaliber (nur sichtbar mit Funktion „Ballistik“; Werte bleiben sonst erhalten) -->
-              <fieldset id="weaponFormBarrels" class="hidden rounded-xl border border-gold-500/25 p-3 space-y-2.5">
-                <legend class="px-1 text-[11px] font-bold uppercase tracking-wider text-gold-400">Laufdaten je Kaliber</legend>
-                <div id="weaponFormBarrelRows" class="space-y-2.5"></div>
-                <p class="text-[11px] text-slate-500">Lauflänge in mm oder Zoll (z. B. 18″), Drall als 1:16 (Zoll je Umdrehung). Leer lassen geht.</p>
-              </fieldset>
-              <div class="space-y-1">
-                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Waffenart (Icon)</span>
-                <div class="grid grid-cols-3 gap-2">
-                  <button type="button" data-weapon-type="pistol" class="weapon-type-btn icon-choice-btn p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95">
-                    <svg class="w-10 h-6 text-gold-400" viewBox="0 0 120 70" fill="currentColor"><path d="M10 14h84c4 0 7 2 8 5l3 3h-5v5l-4 3v5l8 27c1 3-1 5-4 5H80c-3 0-5-2-6-5l-7-22H48l-3 7c-1 2-3 3-5 3H30c-3 0-5-2-5-5v-8H14l-4-4V14zm26 19v10h11l3-10H36z"/></svg>
-                    Pistole
-                  </button>
-                  <button type="button" data-weapon-type="ar" class="weapon-type-btn icon-choice-btn p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95">
-                    <svg class="w-12 h-6 text-gold-400" viewBox="0 0 175 70" fill="currentColor"><path d="M4 26h14v-3h4v3h38v-4h50v-6h14v6h10l34 2v22h-6l-8-11h-26v6l5 16h-10l-7-14h-12l-5 20H88l4-20H64v-4H22v3h-4v-3H4v-7z"/></svg>
-                    AR-Gewehr
-                  </button>
-                  <button type="button" data-weapon-type="precision" class="weapon-type-btn icon-choice-btn p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95">
-                    <svg class="w-12 h-6 text-gold-400" viewBox="0 0 185 70" fill="currentColor"><path d="M4 27h12v-2h58v-4h4v-8H68v-4h18v-2h24v2h18v4h-10v8h12v4l46 2v22h-8l-8-10h-22l-5 15h-10l3-15h-12v10H92V37H38l-6 13h-6l6-13H16v-2H4v-8z"/></svg>
-                    Präzision
-                  </button>
-                </div>
-              </div>
-              <div id="weaponFormError" class="hidden text-xs font-semibold text-red-300"></div>
-              <div class="grid grid-cols-2 gap-2">
-                  <button id="btnWeaponFormCancel" type="button" class="py-2 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs sm:text-sm font-semibold text-slate-200 transition active:scale-95">Abbrechen</button>
-                  <button id="btnWeaponFormSave" type="button" class="py-2 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-xs sm:text-sm font-bold text-slate-950 transition active:scale-95">Speichern</button>
-                </div>
-            </div>
-            <div id="weaponList" class="space-y-2"></div>
-          </div>
-        </section>
-
         <!-- Munition -->
         <section id="masterAmmo" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
@@ -191,6 +130,67 @@
                   <datalist id="bulletTypeDatalist"></datalist>
                 </div>
             <div id="ammoList" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- Waffen -->
+        <section id="masterWeapons" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="min-w-0 flex-1">
+              <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="masterWeaponsBody">
+                <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                <span class="truncate">Waffen</span>
+                <span class="master-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+              </button>
+            </h2>
+            <button id="btnNewWeapon" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">+ Neue Waffe</button>
+          </div>
+          <div id="masterWeaponsBody" class="master-body hidden space-y-3.5">
+            <p class="text-[11px] text-slate-400">Name, Kaliber und Waffenart – die Art bestimmt das Waffen-Icon der Grafik.</p>
+            <div id="weaponForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
+              <div id="weaponFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neue Waffe</div>
+              <div class="space-y-1">
+                <label for="weaponFormName" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Name *</label>
+                <input id="weaponFormName" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Glock 17 Gen 5" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+              </div>
+              <div class="space-y-1.5">
+                <label for="weaponFormCaliber" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Kaliber <span class="normal-case font-normal text-slate-500">(mehrere bei Wechselsystem)</span></label>
+                <div id="weaponFormCaliberChips" class="flex flex-wrap gap-1.5"></div>
+                <div class="flex items-center gap-2">
+                  <input id="weaponFormCaliber" type="text" maxlength="40" autocomplete="off" list="caliberDatalist" placeholder="z. B. 9×19" class="min-w-0 flex-1 px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <button id="btnWeaponAddCaliber" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-xs font-bold text-gold-300 transition active:scale-95">+ Kaliber</button>
+                </div>
+              </div>
+              <!-- Laufdaten je Kaliber (nur sichtbar mit Funktion „Ballistik“; Werte bleiben sonst erhalten) -->
+              <fieldset id="weaponFormBarrels" class="hidden rounded-xl border border-gold-500/25 p-3 space-y-2.5">
+                <legend class="px-1 text-[11px] font-bold uppercase tracking-wider text-gold-400">Laufdaten je Kaliber</legend>
+                <div id="weaponFormBarrelRows" class="space-y-2.5"></div>
+                <p class="text-[11px] text-slate-500">Lauflänge in mm oder Zoll (z. B. 18″), Drall als 1:16 (Zoll je Umdrehung). Leer lassen geht.</p>
+              </fieldset>
+              <div class="space-y-1">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Waffenart (Icon)</span>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" data-weapon-type="pistol" class="weapon-type-btn icon-choice-btn p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95">
+                    <svg class="w-10 h-6 text-gold-400" viewBox="0 0 120 70" fill="currentColor"><path d="M10 14h84c4 0 7 2 8 5l3 3h-5v5l-4 3v5l8 27c1 3-1 5-4 5H80c-3 0-5-2-6-5l-7-22H48l-3 7c-1 2-3 3-5 3H30c-3 0-5-2-5-5v-8H14l-4-4V14zm26 19v10h11l3-10H36z"/></svg>
+                    Pistole
+                  </button>
+                  <button type="button" data-weapon-type="ar" class="weapon-type-btn icon-choice-btn p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95">
+                    <svg class="w-12 h-6 text-gold-400" viewBox="0 0 175 70" fill="currentColor"><path d="M4 26h14v-3h4v3h38v-4h50v-6h14v6h10l34 2v22h-6l-8-11h-26v6l5 16h-10l-7-14h-12l-5 20H88l4-20H64v-4H22v3h-4v-3H4v-7z"/></svg>
+                    AR-Gewehr
+                  </button>
+                  <button type="button" data-weapon-type="precision" class="weapon-type-btn icon-choice-btn p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95">
+                    <svg class="w-12 h-6 text-gold-400" viewBox="0 0 185 70" fill="currentColor"><path d="M4 27h12v-2h58v-4h4v-8H68v-4h18v-2h24v2h18v4h-10v8h12v4l46 2v22h-8l-8-10h-22l-5 15h-10l3-15h-12v10H92V37H38l-6 13h-6l6-13H16v-2H4v-8z"/></svg>
+                    Präzision
+                  </button>
+                </div>
+              </div>
+              <div id="weaponFormError" class="hidden text-xs font-semibold text-red-300"></div>
+              <div class="grid grid-cols-2 gap-2">
+                  <button id="btnWeaponFormCancel" type="button" class="py-2 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs sm:text-sm font-semibold text-slate-200 transition active:scale-95">Abbrechen</button>
+                  <button id="btnWeaponFormSave" type="button" class="py-2 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-xs sm:text-sm font-bold text-slate-950 transition active:scale-95">Speichern</button>
+                </div>
+            </div>
+            <div id="weaponList" class="space-y-2"></div>
           </div>
         </section>
 
