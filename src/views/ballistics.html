@@ -11,8 +11,10 @@
 
       <div id="balMain" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
         <!-- Rechner -->
-        <section id="balCalc" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5" aria-labelledby="balCalcTitle">
+        <section id="balCalc" class="lg:col-span-2 rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5" aria-labelledby="balCalcTitle">
           <h2 id="balCalcTitle" class="text-base font-bold text-white">Rechner</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-x-5 gap-y-3.5 items-start">
+          <div id="balInputs" class="space-y-3.5 min-w-0 lg:order-2">
           <div class="space-y-1 min-w-0">
             <label for="balCombo" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Kombination</label>
             <select id="balCombo" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white"></select>
@@ -74,9 +76,30 @@
 
           <div id="balMode" class="grid grid-cols-3 gap-1.5" role="group" aria-label="Ausgabe"></div>
 
-          <div id="balMagBox" class="hidden rounded-xl bg-tactical-950 border border-white/10 px-3 py-2">
+          <div id="balClickBox" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 px-3 py-2 space-y-1">
+            <label for="balClicks" class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Turm-Klicks <span id="balClicksText" class="normal-case text-sm text-gold-300 text-right"></span></label>
+            <div class="grid grid-cols-[44px_minmax(0,1fr)_44px] gap-2 items-center">
+              <button id="btnBalClicksMinus" type="button" class="h-10 rounded-xl bg-tactical-900 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Ein Klick weniger">−</button>
+              <input id="balClicks" type="range" min="0" step="1" class="w-full h-8 accent-[#D8B46E]" />
+              <button id="btnBalClicksPlus" type="button" class="h-10 rounded-xl bg-tactical-900 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Ein Klick mehr">+</button>
+            </div>
+            <p class="text-[11px] text-slate-400">Fest bzw. höchstens so viele Klicks am Turm, den Rest der Höhe und den Wind hältst du im Absehen.</p>
+          </div>
+
+          <div id="balMagBox" class="hidden rounded-xl bg-tactical-950 border border-white/10 px-3 py-2 space-y-2">
             <label for="balMag" class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">Vergrößerung <span id="balMagText" class="normal-case text-sm text-gold-300"></span></label>
-            <input id="balMag" type="range" step="0.5" class="w-full h-8 accent-[#D8B46E]" />
+            <div id="balMagChips" class="flex gap-1.5 overflow-x-auto pb-0.5" role="group" aria-label="Vergrößerung wählen"></div>
+            <div class="grid grid-cols-[52px_minmax(0,1fr)_52px] gap-2 items-center">
+              <button id="btnBalMagMinus" type="button" class="h-10 rounded-xl bg-tactical-900 border border-white/15 text-sm font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Vergrößerung 0,5 kleiner">−0,5</button>
+              <input id="balMag" type="range" step="0.5" class="w-full h-8 accent-[#D8B46E]" />
+              <button id="btnBalMagPlus" type="button" class="h-10 rounded-xl bg-tactical-900 border border-white/15 text-sm font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Vergrößerung 0,5 größer">+0,5</button>
+            </div>
+            <div id="balMagFacts" class="grid grid-cols-3 gap-1.5 text-center"></div>
+            <details id="balSfpTable" class="rounded-lg bg-tactical-900 border border-white/10 px-2 py-1">
+              <summary class="cursor-pointer min-h-[36px] flex items-center text-xs font-semibold text-white">SFP-Tabelle: Striche je Vergrößerung</summary>
+              <div class="overflow-x-auto -mx-1 pb-1"><table class="w-full text-[11px] tabular-nums"><tbody id="balSfpBody"></tbody></table></div>
+              <p class="text-[11px] text-slate-400 pb-1">Echter Wert der ganzen Striche in mrad. Spaltenkopf antippen setzt die Vergrößerung.</p>
+            </details>
           </div>
 
           <div id="balMissing" class="hidden rounded-xl bg-amber-400/10 border border-amber-400/35 p-3 space-y-2">
@@ -84,19 +107,26 @@
             <button id="btnBalEditCombo" type="button" class="text-xs font-semibold text-gold-400 hover:text-gold-300 px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">Kombination bearbeiten</button>
           </div>
 
+          </div>
+
+          <!-- Ergebnis und Absehen: am Handy unter den Eingaben, am PC links fest -->
+          <div id="balShow" class="space-y-3 min-w-0 lg:order-1 lg:sticky lg:top-4">
           <div id="balOut" class="grid grid-cols-2 gap-2" aria-live="polite"></div>
-          <div id="balRetBox" class="hidden rounded-xl bg-tactical-950 border border-white/10 p-3 space-y-2">
+          <div id="balRetBox" class="hidden rounded-xl bg-tactical-950 border border-white/10 p-2.5 sm:p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span id="balRetName" class="text-[11px] font-bold uppercase tracking-wider text-slate-400"></span>
               <button id="btnBalRetBig" type="button" class="min-h-[36px] text-xs font-semibold text-gold-400 hover:text-gold-300 px-3 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95" aria-label="Absehen groß anzeigen">Groß ›</button>
             </div>
-            <button id="balRetMini" type="button" class="block w-full max-w-[220px] mx-auto aspect-square rounded-full" aria-label="Absehen groß anzeigen"></button>
+            <button id="balRetMini" type="button" class="block w-full max-w-[520px] mx-auto aspect-square rounded-xl overflow-hidden" aria-label="Absehen groß anzeigen"></button>
             <p id="balRetCap" class="text-xs text-slate-200 text-center leading-snug"></p>
             <div id="balRetView" class="hidden space-y-1"></div>
+            <div id="balRetOpts" class="flex flex-wrap justify-center gap-1.5" role="group" aria-label="Darstellung"></div>
           </div>
-          <div id="balFacts" class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300 tabular-nums"></div>
           <div id="balWarn" class="space-y-1"></div>
+          <div id="balFacts" class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300 tabular-nums"></div>
           <div id="balNotes" class="space-y-0.5"></div>
+          </div>
+          </div>
         </section>
 
         <!-- Messpunkte (Phase 3): was am Stand wirklich nötig war -->

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { holdOutput } from '../src/js/core/ballistics/hold.js';
 import {
-  autoHalf, drawableReticle, markCaption, markOutside, reticleExtent, reticleMark, reticleSvg
+  autoHalf, drawableReticle, markCaption, markOutside, outsideAdvice, reticleExtent, reticleMark, reticleSvg, reticleViews, viewFrame
 } from '../src/js/core/ballistics/reticleDraw.js';
 import { OPTIC_CATALOG, sanitizeOptic } from '../src/js/core/optics.js';
 import { MOA_PER_MRAD } from '../src/js/core/shotPlot.js';
@@ -43,18 +43,21 @@ describe('X = Stelle des Absehens, die aufs Ziel kommt', () => {
     expect(markCaption(m, 'mrad')).toBe('X aufs Ziel legen: 1,5 mrad unter der Mitte, 0,6 links');
   });
 
-  it('Kombiniert: Höhe ist am Turm gedreht → X nur seitlich', () => {
-    const o = holdOutput(ROW, CONSTANTINE, { mode: 'combined' });
+  it('Kombiniert: Turm-Klicks gedreht → X für den Rest der Höhe und den Wind', () => {
+    const o = holdOutput(ROW, CONSTANTINE, { mode: 'combined', turretClicks: 10 });
     const m = reticleMark(o);
-    expect(m.y).toBe(0);
+    expect(m.y).toBeCloseTo(0.5, 6);
     expect(m.x).toBeCloseTo(-0.6, 6);
-    expect(markCaption(m, 'mrad', { combined: true })).toBe('X aufs Ziel legen: 0,6 links · Höhe am Turm gedreht');
+    expect(markCaption(m, 'mrad', { turret: 'Turm ▲ 10 Kl.' })).toBe('X aufs Ziel legen: 0,5 mrad unter der Mitte, 0,6 links · Turm ▲ 10 Kl.');
+    // ohne Vorgabe alles am Turm → X nur seitlich
+    expect(reticleMark(holdOutput(ROW, CONSTANTINE, { mode: 'combined' })).y).toBe(0);
   });
 
   it('Turm: nichts im Absehen → Mitte', () => {
     const m = reticleMark(holdOutput(ROW, CONSTANTINE, { mode: 'turret' }));
     expect(m).toEqual({ x: 0, y: 0 });
     expect(markCaption(m, 'mrad')).toBe('X aufs Ziel legen: Mitte');
+    expect(markCaption(m, 'mrad', { turret: true })).toBe('Absehen-Mitte aufs Ziel legen – Höhe und Seite sind am Turm gedreht');
   });
 
   it('Hochschuss (negativer Fall) → X über der Mitte, Wind von links → X rechts', () => {
@@ -87,7 +90,38 @@ describe('X = Stelle des Absehens, die aufs Ziel kommt', () => {
     expect(markOutside(drawableReticle(CONSTANTINE), { x: 0, y: 7.7 })).toBe(true);
     expect(markOutside(drawableReticle(CONSTANTINE), { x: -10.5, y: 0 })).toBe(true);
     expect(markOutside(drawableReticle(CUSTOM_MIL), { x: 30, y: 30 })).toBe(false);
-    expect(markCaption({ x: 0, y: 11 }, 'mrad', { outside: true })).toMatch(/außerhalb der Teilung – Turm benutzen$/);
+    expect(markCaption({ x: 0, y: 11 }, 'mrad', { outside: true })).toMatch(/ · außerhalb der Teilung$/);
+  });
+
+  it('Außerhalb (Entscheidung 5A): bis welche Vergrößerung es passt bzw. ab wie vielen Turm-Klicks', () => {
+    const vpa = drawableReticle(PARAGON);
+    const row = { range: 200, upMrad: 8.6, rightMrad: 1.2 };
+    // bei 15× 12,9 abgelesen → passt bis 11,5× (10 × 10 / 8,6 = 11,6); Turm ab 20 Klicks ((8,6 − 10 / 1,5) / 0,1 = 19,3)
+    const r = holdOutput(row, PARAGON, { mode: 'reticle', mag: 15 });
+    expect(outsideAdvice(vpa, r, PARAGON)).toBe('Haltepunkt außerhalb der Teilung – passt bis 11,5× · oder „Kombiniert“ ab 20 Klicks am Turm');
+    const c = holdOutput(row, PARAGON, { mode: 'combined', mag: 15, turretClicks: 10 });
+    expect(outsideAdvice(vpa, c, PARAGON)).toBe('Haltepunkt außerhalb der Teilung – passt bis 13× · ab 20 Klicks am Turm');
+    expect(outsideAdvice(vpa, holdOutput(row, PARAGON, { mode: 'reticle', mag: 10 }), PARAGON)).toBeNull();
+    expect(outsideAdvice(vpa, holdOutput(row, PARAGON, { mode: 'turret' }), PARAGON)).toBeNull();
+    // seitlich: 7 mrad Wind bei 10× → passt bis 7×
+    const side = holdOutput({ range: 200, upMrad: 1, rightMrad: 7 }, PARAGON, { mode: 'reticle', mag: 10 });
+    expect(outsideAdvice(vpa, side, PARAGON)).toBe('Haltepunkt außerhalb der Teilung – passt bis 7×');
+  });
+});
+
+describe('Ansichten', () => {
+  it('VPA-2: Haltebereich zeigt den ganzen Baum (wie die Vorlage), dazu Strichplatte/Gesamt/Mitte', () => {
+    const vpa = drawableReticle(PARAGON);
+    expect(reticleViews(vpa).map(v => v.label)).toEqual(['Haltebereich', 'Strichplatte', 'Gesamt', 'Mitte']);
+    expect(reticleViews(drawableReticle(CONSTANTINE))).toBeNull();
+    expect(viewFrame(vpa, 'auto', { x: -0.5, y: 2 })).toEqual({ cx: 0, cy: 5.05, half: 6.35, glass: 12.4 });
+    // Haltepunkt über der Mitte bleibt im Bild
+    const up = viewFrame(vpa, 'auto', { x: 0, y: -3 });
+    expect(up.cy - up.half).toBeLessThan(-4.19);
+    expect(viewFrame(vpa, 'all')).toMatchObject({ cx: 0, cy: 0, half: 12.6 });
+    expect(viewFrame(vpa, 'mid')).toMatchObject({ half: 3.2 });
+    // andere Absehen: Ausschnitt um das X
+    expect(viewFrame(drawableReticle(CONSTANTINE), 'auto', { x: 0, y: 6 })).toEqual({ cx: 0, cy: 0, half: autoHalf({ x: 0, y: 6 }), glass: null });
   });
 });
 
@@ -136,6 +170,50 @@ describe('SVG', () => {
     const small = reticleSvg(drawableReticle(CONSTANTINE), { mark: { x: 0, y: 2 }, half: 26, id: 'b', smallMark: true });
     const r = (svg) => Number(svg.match(/<g data-mark="x"[^>]*><line[^>]*\/><circle cx="[^"]*" cy="[^"]*" r="([^"]*)"/)[1]);
     expect(r(small)).toBeCloseTo(r(big) / 2, 3);
+  });
+
+  it('VPA-2 wie Vorlage: Mitte offen, 0,2-Striche zwischen den Wind-Punkten, Zahlen rechts, Lücke vor dem Balken', () => {
+    const svg = reticleSvg(drawableReticle(PARAGON), { half: 12.6, id: 'p', labels: { mode: 'print', factor: 1 } });
+    expect(svg).toContain('x1="0" y1="0.25" x2="0" y2="10"');
+    // Reihe 5 mrad (3 Punkte): Striche 1,4–1,6 und 2,4–2,6, keiner zwischen Mitte und erstem Punkt
+    expect(svg).toContain('x1="1.4" y1="5" x2="1.6" y2="5"');
+    expect(svg).toContain('x1="-2.4" y1="5" x2="-2.6" y2="5"');
+    expect(svg).not.toContain('x1="0.4" y1="5"');
+    expect(svg).not.toContain('x1="2.4" y1="1"');
+    // Aufdruck rechts der Achse
+    expect(svg).toMatch(/<text x="0.5" y="10"[^>]*>10<\/text>/);
+    // kein Strich von 10 bis zum Balken (Balken ab 11)
+    expect(svg).not.toContain('y1="10" x2="0" y2="11"');
+  });
+
+  it('VPA-2 echte mrad bei 5×: ganze Striche zeigen 2, 4 … 20; Nacht mit dunklem Glas', () => {
+    const svg = reticleSvg(drawableReticle(PARAGON), { half: 12.6, id: 'r', labels: { mode: 'real', factor: 0.5 }, night: true });
+    expect(svg).toContain('>20</text>');
+    expect(svg).toContain('>2</text>');
+    expect(svg).toContain('data-night="true"');
+    expect(svg).toContain('#0b111b');
+    const at6 = reticleSvg(drawableReticle(PARAGON), { half: 12.6, id: 's', labels: { mode: 'real', factor: 0.6 } });
+    expect(at6).toContain('>1,67</text>');
+  });
+
+  it('Schilder: Marke am X, „ohne Korrektur“, Turm-Klicks in der Mitte, Pfeil außerhalb', () => {
+    const svg = reticleSvg(drawableReticle(PARAGON), {
+      mark: { x: -0.5, y: 2 }, half: 6.35, cy: 5.05, glass: 12.4, id: 'm',
+      marks: { ghost: { x: -0.9, y: 5 }, tag: 'Marke 2,0 · 0,5 L', turretTag: 'Turm ▲ 30 Kl.', line: 'ghost' }
+    });
+    expect(svg).toContain('data-tag="Marke 2,0 · 0,5 L"');
+    expect(svg).toContain('data-tag="ohne Korrektur"');
+    expect(svg).toContain('data-tag="Turm ▲ 30 Kl."');
+    expect(svg).toContain('data-ghost="x" data-x="-0.9" data-y="5"');
+    expect(svg).toContain('data-turret="center"');
+    expect(svg).not.toContain('data-arrow');
+    // X in der Mitte (Turm) am Rand des Ausschnitts bleibt normal
+    const turret = reticleSvg(drawableReticle(PARAGON), { mark: { x: 0, y: 0 }, half: 6.35, cy: 5.05, id: 't', marks: { tag: 'Turm ▲ 52 · R 9' } });
+    expect(turret).not.toContain('data-arrow');
+    expect(turret).toContain('data-tag="Turm ▲ 52 · R 9"');
+    const out = reticleSvg(drawableReticle(PARAGON), { mark: { x: 0, y: 16 }, half: 6.35, cy: 5.05, glass: 12.4, id: 'o', marks: { tag: 'Marke 16,0', outside: true } });
+    expect(out).toContain('data-arrow="out"');
+    expect(out).toContain('data-tag="→ Marke 16,0"');
   });
 
   it('Hilfsraster trägt die Beschriftung, ohne Absehen nichts', () => {

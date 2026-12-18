@@ -262,8 +262,13 @@ async function createKkCombo(page) {
   await expect(page.locator('#masterCombos .master-summary')).toHaveText('1');
 }
 
-const outNumber = async (page, i) => Number((await page.locator('#balOut > div').nth(i).locator('div').nth(1).innerText())
-  .replace(/[^\d,]/g, '').replace(',', '.'));
+// Zahl im Ergebnis: Turm-Kasten (große Zahl) bzw. Absehen-Zeile (Ablesung der Höhe aus data-up)
+async function outNumber(page, i) {
+  const box = page.locator('#balOut > div').nth(i);
+  const up = await box.getAttribute('data-up');
+  if (up !== null) return Math.abs(Number(up));
+  return Number((await box.locator('div').nth(1).innerText()).replace(/[^\d,]/g, '').replace(',', '.'));
+}
 
 test('Ballistik-Rechner: Kachel, Turm/Absehen mit SFP, Wind als Uhrzeit, Schusstafel – Eingaben bleiben auf dem Gerät', async ({ page }) => {
   await expect(page.locator('#homeTileBallistics')).toBeHidden();
@@ -354,8 +359,12 @@ test('Absehen-Grafik: X an der richtigen Stelle, Vollbild mit Zoom, Zurück schl
   await page.click('#homeTileBallistics');
   await visible(page, 'viewBallistics');
 
-  // Turm: keine Grafik
-  await expect(page.locator('#balRetBox')).toBeHidden();
+  // Turm: X in der Mitte mit den Klicks, grau „ohne Korrektur“ an der Stelle, die man sonst halten müsste
+  await expect(page.locator('#balRetBox')).toBeVisible();
+  await expect(page.locator('#balRetMini [data-mark="x"]')).toHaveAttribute('data-y', '0');
+  await expect(page.locator('#balRetMini [data-tag^="Turm ▲"]')).toHaveCount(1);
+  await expect(page.locator('#balRetMini [data-ghost="x"]')).toHaveCount(1);
+  await expect(page.locator('#balRetCap')).toHaveText('Absehen-Mitte aufs Ziel legen – Höhe und Seite sind am Turm gedreht');
 
   // Wind von links (9 Uhr) → nach links halten → X rechts der Mitte; Fall auf 100 m → X unter der Mitte
   for (let i = 0; i < 6; i++) await page.click('#btnBalWindPlus');
@@ -375,10 +384,11 @@ test('Absehen-Grafik: X an der richtigen Stelle, Vollbild mit Zoom, Zurück schl
   await expect(page.locator('#balRetName')).toHaveText('Absehen VPA-2 MIL · 5×');
   await expect.poll(async () => Number(await mark.getAttribute('data-y'))).toBeCloseTo(at10.y / 2, 1);
 
-  // Kombiniert: Höhe am Turm → X nur seitlich
+  // Kombiniert: Start = alles am Turm (Rest nur Rundung), Klicks einstellbar → Rest im Absehen
   await page.click('#balMode [data-mode="combined"]');
-  await expect(mark).toHaveAttribute('data-y', '0');
-  await expect(page.locator('#balRetCap')).toContainText('Höhe am Turm gedreht');
+  await expect(page.locator('#balClickBox')).toBeVisible();
+  await expect.poll(async () => Math.abs(Number(await mark.getAttribute('data-y')))).toBeLessThan(0.05);
+  await expect(page.locator('#balRetCap')).toContainText('Turm ▲');
 
   // Vollbild: Zoom, Vergrößerung, Zurück-Taste schließt nur das Vollbild
   await page.click('#balMode [data-mode="reticle"]');
@@ -402,6 +412,77 @@ test('Absehen-Grafik: X an der richtigen Stelle, Vollbild mit Zoom, Zurück schl
   await expect(page.locator('#balRetModal')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#balRetModal')).toBeHidden();
+});
+
+test('VPA-2 wie Vorlage: Kombiniert mit fester Klickzahl, Schnellwahl, echte mrad, Ansichten, außerhalb der Teilung', async ({ page }) => {
+  await enableBallistics(page);
+  await createKkCombo(page);
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await visible(page, 'viewBallistics');
+  await page.fill('#balDistance', '150');
+  await page.press('#balDistance', 'Enter');
+  await page.click('#balMode [data-mode="reticle"]');
+
+  // Vergrößerung: Schnellwahl aus dem Bereich der Optik, ±0,5, „1 Strich = …“, SFP-Tabelle
+  await expect(page.locator('#balMagChips [data-mag]')).toHaveText(['3×', '4×', '5×', '6×', '8×', '10×Kal.', '12×', '15×']);
+  await page.click('#balMagChips [data-mag="5"]');
+  await expect(page.locator('#balMagText')).toHaveText('5×');
+  await expect(page.locator('#balMagFacts')).toContainText('2,00 mrad');
+  await page.click('#btnBalMagPlus');
+  await expect(page.locator('#balMagText')).toHaveText('5,5×');
+  await page.click('#balSfpTable summary');
+  await page.click('#balSfpBody th[data-mag="6"]');
+  await expect(page.locator('#balMagText')).toHaveText('6×');
+  await expect(page.locator('#balRetName')).toHaveText('Absehen VPA-2 MIL · 6×');
+  // echte mrad an den Strichen (1 Strich = 1,67 bei 6×), Umschalter auf Aufdruck
+  await expect(page.locator('#balRetMini text', { hasText: /^1,67$/ })).toHaveCount(4);
+  await page.click('#balRetOpts [data-opt="print"]');
+  await expect(page.locator('#balRetMini text', { hasText: /^1,67$/ })).toHaveCount(0);
+  await expect(page.locator('#balRetMini text', { hasText: /^10$/ })).toHaveCount(1);
+  // Ergebniszeile und Schild am X nennen die Marke
+  const hold = await outNumber(page, 0);
+  await expect(page.locator('#balOut > div').first()).toContainText(`Marke ${String(hold.toFixed(1)).replace('.', ',')}`);
+  await expect(page.locator('#balRetMini [data-tag^="Marke"]')).toHaveCount(1);
+
+  // Kombiniert: 20 Klicks fest → Rest im Absehen, Kreis mit Klicks in der Mitte, „ohne Korrektur“ grau
+  await page.click('#balMode [data-mode="combined"]');
+  await page.locator('#balClicks').fill('20');
+  await expect(page.locator('#balClicksText')).toContainText('▲ 20 Kl. = 2,0 mrad');
+  await expect(page.locator('#balOut > div').first()).toContainText('▲ 20 Kl. + Marke');
+  const rest = await outNumber(page, 0);
+  expect(Math.abs(rest - (hold - 2 * 0.6))).toBeLessThanOrEqual(0.02);
+  await expect(page.locator('#balRetMini [data-turret="center"]')).toHaveCount(1);
+  await expect(page.locator('#balRetMini [data-tag="Turm ▲ 20 Kl."]')).toHaveCount(1);
+  await expect(page.locator('#balRetMini [data-ghost="x"]')).toHaveCount(1);
+  await page.click('#btnBalClicksMinus');
+  await expect(page.locator('#balClicksText')).toContainText('▲ 19 Kl.');
+
+  // Ansichten: Haltebereich (ganzer Baum), Gesamt, Mitte
+  const mini = page.locator('#balRetMini svg');
+  await expect(page.locator('#balRetView [data-view]')).toHaveText(['Haltebereich', 'Strichplatte', 'Gesamt', 'Mitte']);
+  await page.click('#balRetView [data-view="all"]');
+  await expect(mini).toHaveAttribute('data-half', '12.6');
+  await page.click('#balRetView [data-view="mid"]');
+  await expect(mini).toHaveAttribute('data-half', '3.2');
+  await page.click('#balRetView [data-view="auto"]');
+  // Nacht
+  await page.click('#balRetOpts [data-opt="night"]');
+  await expect(mini).toHaveAttribute('data-night', 'true');
+
+  // außerhalb der Teilung: 200 m bei 15× im Absehen → rote Zeile mit Lösung
+  await page.click('#balMode [data-mode="reticle"]');
+  await page.fill('#balDistance', '200');
+  await page.press('#balDistance', 'Enter');
+  await page.click('#balMagChips [data-mag="15"]');
+  await expect(page.locator('#balWarn')).toContainText(/Haltepunkt außerhalb der Teilung – passt bis \d+(,5)?× · oder „Kombiniert“ ab \d+ Klicks am Turm/);
+  await expect(page.locator('#balRetMini [data-mark="x"]')).toHaveCount(1);
+
+  // gemerkt auf dem Gerät: Klicks, Zahlen, Nacht
+  await expect.poll(async () => {
+    const m = (await readMeta(page, 'ballisticsCalc')) || {};
+    return [Object.values(m.clicks || {})[0], m.retLabels, m.retNight];
+  }).toEqual([19, 'print', true]);
 });
 
 // AR-Kombination mit der Constantine aus dem Katalog (FFP, VCO-1), erfundene .223-Munition

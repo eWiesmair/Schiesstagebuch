@@ -5,9 +5,11 @@ import { STANDARD_WEATHER } from '../core/ballistics/atmosphere.js';
 import { buildDopeCard, DOPE_PNG, dopeCardFilename, dopeCardHtml, layoutDopeCard, renderDopeCardTo } from '../core/ballistics/dopeCard.js';
 import {
   availableModes, defaultGrid, defaultMode, fieldOfView, gridRanges, holdOutput, magRange, OUTPUT_MODE_LABELS, opticReticle,
-  sanitizeCalcState, sanitizeGrid, viewMags, windText
+  sanitizeCalcState, sanitizeGrid, sfpMags, sfpTable, viewMags, windText
 } from '../core/ballistics/hold.js';
-import { autoHalf, drawableReticle, markCaption, markOutside, reticleMark, reticleSvg } from '../core/ballistics/reticleDraw.js';
+import {
+  drawableReticle, markCaption, outsideAdvice, reticleExtent, reticleMark, reticleSvg, reticleViews, viewFrame
+} from '../core/ballistics/reticleDraw.js';
 import { buildSetup, computeShots, resultNotes } from '../core/ballistics/shots.js';
 import { fitTruing, predictUpMrad, sameTruing, setupWith, truingKind, truingRecord, usablePoints } from '../core/ballistics/truing.js';
 import { compassText, fetchWeather, WEATHER_ERRORS, weatherClock } from '../core/ballistics/weather.js';
@@ -35,9 +37,10 @@ let saveTimer = null;
 let retView = null;
 const retZoom = { z: 1, cx: 0, cy: 0 };
 const MAX_RET_ZOOM = 8;
-// FFP-Ansicht je Kombination: 'auto' (Ausschnitt um das X) oder eine Vergrößerung (Sehfeld wie im Glas);
-// nur für diese Sitzung, nicht gespeichert
+// Ansicht je Kombination: 'auto' (Haltebereich bzw. Ausschnitt um das X), VPA-2 'ret' | 'all' | 'mid',
+// FFP eine Vergrößerung (Sehfeld wie im Glas); nur für diese Sitzung, nicht gespeichert
 const retViews = {};
+const magText = (m) => `${de(m, m % 1 ? 1 : 0)}×`;
 
 // Gemerkte Eingaben beim Start laden (gerätebezogen)
 export async function loadBallisticsCalc() {
@@ -77,6 +80,14 @@ function magOf(combo, optic) {
   const m = state.mags[combo.id];
   return m !== undefined ? Math.min(range.max, Math.max(range.min, m)) : range.start;
 }
+
+// Kombiniert: gemerkte Turm-Klicks; fehlt = alles am Turm (Startwert, Entscheidung 1A)
+const clicksOf = (combo) => (state.clicks[combo.id] !== undefined ? state.clicks[combo.id] : null);
+// SFP mit Kalibrier-Vergrößerung: Vergrößerung wirkt auf den Haltepunkt
+const sfpOf = (optic) => {
+  const ret = optic ? opticReticle(optic) : null;
+  return Boolean(ret && ret.focalPlane === 'sfp' && ret.calibrationMag !== null);
+};
 
 // Wetter: eigene Eingabe bzw. per Knopf geholt, sonst Fleck-Wetter der Kombination, sonst Standard (Feuchte 0 %)
 function weatherOf(combo) {
@@ -172,22 +183,91 @@ function renderInputs(combo) {
     modeWrap.appendChild(b);
   });
 
-  const ret = optic ? opticReticle(optic) : null;
-  const showMag = Boolean(ret && ret.focalPlane === 'sfp' && mode !== 'turret' && ret.calibrationMag !== null);
+  const showMag = sfpOf(optic) && mode !== 'turret';
   byId('balMagBox').classList.toggle('hidden', !showMag);
-  if (showMag) {
-    const range = magRange(optic);
-    const mag = magOf(combo, optic);
-    const input = byId('balMag');
-    input.min = String(range.min);
-    input.max = String(range.max);
-    input.value = String(mag);
-    byId('balMagText').textContent = `${de(mag, mag % 1 ? 1 : 0)}×${mag === ret.calibrationMag ? ' – Absehen stimmt' : ''}`;
-  }
+  if (showMag) renderMagBox(combo, optic);
 
   byId('balGridFrom').value = String(grid.from);
   byId('balGridTo').value = String(grid.to);
   byId('balGridStep').value = String(grid.step);
+}
+
+// Vergrößerung (SFP): Schnellwahl, ±0,5, Regler, „1 Strich = …“, SFP-Tabelle (Entscheidung 4)
+function renderMagBox(combo, optic) {
+  const ret = opticReticle(optic);
+  const range = magRange(optic);
+  const mag = magOf(combo, optic);
+  const f = mag / ret.calibrationMag;
+  const input = byId('balMag');
+  input.min = String(range.min);
+  input.max = String(range.max);
+  input.value = String(mag);
+  byId('balMagText').textContent = `${magText(mag)}${mag === ret.calibrationMag ? ' – Absehen stimmt' : ''}`;
+  byId('btnBalMagMinus').disabled = mag <= range.min;
+  byId('btnBalMagPlus').disabled = mag >= range.max;
+  const mags = sfpMags(optic);
+  const chips = byId('balMagChips');
+  chips.innerHTML = '';
+  mags.forEach(m => {
+    const b = document.createElement('button');
+    const on = m === mag;
+    b.type = 'button';
+    b.dataset.mag = String(m);
+    b.setAttribute('aria-pressed', String(on));
+    b.className = `shrink-0 min-h-[38px] min-w-[44px] px-2.5 rounded-full border text-xs font-semibold leading-none transition active:scale-95 ${on
+      ? 'bg-gold-500/15 border-gold-400 text-gold-300' : 'bg-tactical-900 border-white/15 text-slate-200 hover:border-gold-400'}`;
+    b.innerHTML = `<span></span>${m === ret.calibrationMag ? '<small class="block text-[9px] font-bold text-emerald-300">Kal.</small>' : ''}`;
+    b.firstChild.textContent = magText(m);
+    chips.appendChild(b);
+  });
+  const u = unitShort(ret.unit);
+  const ext = reticleExtent(drawableReticle(optic));
+  const facts = [
+    ['1 Strich =', `${de(1 / f, 2)} ${u}`],
+    ['auf 100 m', ret.unit === 'mrad' ? `${de(10 / f, 1)} cm` : `${de(2.908 / f, 1)} cm`],
+    ['Skala unten', ext && ext.down ? `bis ${de(ext.down / f, 1)}` : '–']
+  ];
+  const wrap = byId('balMagFacts');
+  wrap.innerHTML = '';
+  facts.forEach(([k, v]) => {
+    const d = document.createElement('div');
+    d.className = 'rounded-lg bg-tactical-900 border border-white/10 px-1.5 py-1 min-w-0';
+    d.innerHTML = '<small class="block text-[10px] font-semibold text-slate-400"></small><b class="block text-sm text-white tabular-nums"></b>';
+    d.firstChild.textContent = k;
+    d.lastChild.textContent = v;
+    wrap.appendChild(d);
+  });
+  const cols = mags.includes(mag) ? mags : [...mags, mag].sort((a, b) => a - b);
+  const table = sfpTable(optic, cols);
+  const body = byId('balSfpBody');
+  body.innerHTML = '';
+  if (!table) return;
+  const cur = (m) => (m === mag ? ' bg-gold-500/15 text-gold-300 font-bold' : '');
+  const head = document.createElement('tr');
+  head.innerHTML = `<th class="px-1 py-1 text-left text-slate-400 font-semibold">Strich</th>${cols.map(m => `<th class="px-1 py-1 text-right font-semibold cursor-pointer text-slate-300${cur(m)}" data-mag="${m}" tabindex="0">${magText(m)}</th>`).join('')}`;
+  body.appendChild(head);
+  table.forEach(({ line, values }) => {
+    const tr = document.createElement('tr');
+    tr.className = 'border-t border-white/[0.06]';
+    tr.innerHTML = `<td class="px-1 py-0.5 text-slate-400">${line}</td>${values.map((v, i) => `<td class="px-1 py-0.5 text-right text-slate-200${cur(cols[i])}">${de(v, 2)}</td>`).join('')}`;
+    body.appendChild(tr);
+  });
+}
+
+// Kombiniert: Turm-Klicks (fest bzw. höchstens), Regler bis „alles am Turm“
+function renderClickBox(combo, o) {
+  const t = o && o.mode === 'combined' && o.elevation.turret ? o.elevation.turret : null;
+  byId('balClickBox').classList.toggle('hidden', !t);
+  if (!t) return;
+  const wanted = clicksOf(combo);
+  const n = Math.abs(t.clicks);
+  const input = byId('balClicks');
+  input.max = String(Math.max(t.max, wanted ?? 0, 1));
+  input.value = String(wanted ?? n);
+  byId('btnBalClicksMinus').disabled = (wanted ?? n) <= 0;
+  byId('btnBalClicksPlus').disabled = (wanted ?? n) >= Number(input.max);
+  const dir = t.clicks < 0 ? '▼' : '▲';
+  byId('balClicksText').textContent = `${dir} ${n} Kl. = ${de(Math.abs(t.value))} ${unitShort(t.unit)}${n < Math.abs(t.need) ? ` (alles: ${Math.abs(t.need)})` : ''}`;
 }
 
 const CLOCK_C = 66;
@@ -242,6 +322,7 @@ function renderResult(combo) {
     if (calc.missing) byId('balMissingText').textContent = `Für die Rechnung fehlt: ${calc.missing.join(', ')}.`;
     else addLine(warn, calc.error || 'Keine Rechnung möglich.', 'text-amber-300 text-sm');
     hideReticle();
+    renderClickBox(combo, null);
     renderTable(combo, null, ranges, dist);
     return;
   }
@@ -250,11 +331,17 @@ function renderResult(combo) {
   if (!row) {
     addLine(warn, `Das Geschoss erreicht ${dist} m nicht.`, 'text-amber-300 text-sm');
     hideReticle();
+    renderClickBox(combo, null);
   } else {
     const mode = modeOf(combo, optic);
-    const o = holdOutput(row, optic, { mode, mag: magOf(combo, optic) });
-    out.append(outBox('Höhe', o.elevation, false, o.mode), outBox('Seite', o.windage, true, o.mode));
-    renderReticle(combo, optic, o);
+    const mag = magOf(combo, optic);
+    const o = holdOutput(row, optic, { mode, mag, turretClicks: clicksOf(combo) });
+    // Turm: zwei Kästen; Absehen/Kombiniert: eine große Zeile über dem Absehen (Entscheidung 3A)
+    if (o.mode === 'turret') out.append(outBox('Höhe', o.elevation, false, o.mode), outBox('Seite', o.windage, true, o.mode));
+    else out.append(holdBox(o, sfpOf(optic) ? mag : null));
+    renderClickBox(combo, o);
+    const advice = renderReticle(combo, optic, o);
+    if (advice) addLine(warn, `${advice}.`, 'text-red-300 text-sm font-semibold');
     [
       ['V0', `${de(result.v0, 0)} m/s`],
       ['v', `${de(row.velocity, 0)} m/s`],
@@ -289,102 +376,180 @@ function ffpViews(optic) {
   return { mags: viewMags(optic), fov: (mag) => fieldOfView(optic, mag, cat) };
 }
 
-// halbe Kantenlänge des Ausschnitts ohne Zoom: Auto = um X und Mitte, sonst halbes Sehfeld bei der Vergrößerung
-function viewHalf() {
-  if (!retView) return 4;
-  return retView.view === 'auto' ? autoHalf(retView.mark, retView.drawable.unit) : retView.ffp.fov(retView.view) / 2;
+// Ausschnitt ohne Zoom: FFP-Ansicht = Sehfeld bei der Vergrößerung, sonst viewFrame (VPA-2: Haltebereich usw.)
+function frameOf(drawable, ffp, view, focus) {
+  if (ffp && view !== 'auto') return { cx: 0, cy: 0, half: ffp.fov(view) / 2, glass: ffp.fov(view) / 2 };
+  return viewFrame(drawable, ffp ? 'auto' : view, focus);
 }
 
-// Knöpfe „Auto · 1× · …“ (Rechner und Vollbild)
+// Knöpfe der Ansicht (Rechner und Vollbild): VPA-2 Haltebereich/Strichplatte/Gesamt/Mitte, FFP Auto/1×–8×
 function renderViewChips(wrapId) {
   const wrap = byId(wrapId);
-  wrap.classList.toggle('hidden', !retView || !retView.ffp);
+  const options = !retView ? null
+    : retView.ffp ? ['auto', ...retView.ffp.mags].map(v => ({ key: v, label: v === 'auto' ? 'Auto' : magText(v) }))
+      : reticleViews(retView.drawable);
+  wrap.classList.toggle('hidden', !options);
   wrap.innerHTML = '';
-  if (!retView || !retView.ffp) return;
+  if (!options) return;
   const row = document.createElement('div');
   row.className = 'flex flex-wrap justify-center gap-1.5';
   row.setAttribute('role', 'group');
-  row.setAttribute('aria-label', 'Ansicht nach Vergrößerung');
-  ['auto', ...retView.ffp.mags].forEach((v) => {
+  row.setAttribute('aria-label', retView.ffp ? 'Ansicht nach Vergrößerung' : 'Ansicht');
+  options.forEach(({ key, label }) => {
     const b = document.createElement('button');
-    const on = v === retView.view;
+    const on = key === retView.view;
     b.type = 'button';
-    b.dataset.view = String(v);
+    b.dataset.view = String(key);
     b.setAttribute('aria-pressed', String(on));
     b.className = `min-h-[36px] min-w-[44px] px-2.5 rounded-lg border text-xs font-semibold transition active:scale-95 ${on
       ? 'bg-gold-500/15 border-gold-400 text-gold-300' : 'bg-tactical-950 border-white/15 text-white hover:border-gold-400'}`;
-    b.textContent = v === 'auto' ? 'Auto' : `${de(v, v % 1 ? 1 : 0)}×`;
+    b.textContent = label;
     row.appendChild(b);
   });
+  wrap.appendChild(row);
+  if (!retView.ffp) return;
   const note = document.createElement('p');
   note.className = 'text-[11px] text-slate-400 text-center leading-snug pt-1';
   note.textContent = retView.view === 'auto'
     ? 'FFP: Haltewerte gelten bei jeder Vergrößerung. Die Ansicht zeigt nur einen anderen Ausschnitt.'
-    : `FFP: Haltewerte gelten bei jeder Vergrößerung. Sehfeld bei ${de(retView.view, retView.view % 1 ? 1 : 0)}× ≈ ${de(retView.ffp.fov(retView.view), 0)} ${unitShort(retView.drawable.unit)} (geschätzt).`;
-  wrap.append(row, note);
+    : `FFP: Haltewerte gelten bei jeder Vergrößerung. Sehfeld bei ${magText(retView.view)} ≈ ${de(retView.ffp.fov(retView.view), 0)} ${unitShort(retView.drawable.unit)} (geschätzt).`;
+  wrap.appendChild(note);
+}
+
+// Zahlen im SFP-Absehen (echte mrad / Aufdruck) und Tag/Nacht – gemerkt auf dem Gerät
+function renderReticleOpts() {
+  const wrap = byId('balRetOpts');
+  wrap.innerHTML = '';
+  if (!retView) return;
+  const btn = (key, label, on) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.opt = key;
+    b.setAttribute('aria-pressed', String(on));
+    b.className = `min-h-[36px] px-2.5 rounded-lg border text-xs font-semibold transition active:scale-95 ${on
+      ? 'bg-sky-400/15 border-sky-300 text-sky-200' : 'bg-tactical-950 border-white/15 text-slate-300 hover:border-sky-300'}`;
+    b.textContent = label;
+    wrap.appendChild(b);
+  };
+  if (retView.drawable.kind === 'vpa2' && retView.sfp) {
+    btn('real', `Zahlen: echte ${unitShort(retView.drawable.unit)}`, state.retLabels === 'real');
+    btn('print', 'Zahlen: Aufdruck', state.retLabels === 'print');
+  }
+  btn('night', 'Nacht', state.retNight);
 }
 
 function setReticleView(v) {
-  if (!retView || !retView.ffp) return;
-  const view = v === 'auto' ? 'auto' : Number(v);
-  if (view !== 'auto' && !retView.ffp.mags.includes(view)) return;
+  if (!retView) return;
+  const view = v === 'auto' || !retView.ffp ? v : Number(v);
+  const ok = retView.ffp ? view === 'auto' || retView.ffp.mags.includes(view) : (reticleViews(retView.drawable) || []).some(o => o.key === view);
+  if (!ok) return;
   retViews[retView.comboId] = view;
   retZoom.z = 1;
-  retZoom.cx = 0;
-  retZoom.cy = 0;
   renderBallisticsView();
 }
 
-// Absehen mit X (nur in den Modi Absehen/Kombiniert und nur für Absehen mit Haltemarken bzw. eigene Absehen)
+function svgOpts(extra) {
+  return {
+    mark: retView.mark,
+    night: state.retNight,
+    labels: retView.labels,
+    marks: retView.marks,
+    ...extra
+  };
+}
+
+/**
+ * Absehen mit X in allen Modi (Entscheidung 2/3): Turm = X in der Mitte mit den Klicks, „ohne Korrektur“ grau;
+ * Absehen = X mit „Marke …“; Kombiniert = Kreis in der Mitte mit den Turm-Klicks, X für den Rest.
+ * Liefert den Hinweis, wenn der Haltepunkt außerhalb der Teilung liegt (sonst null).
+ */
 function renderReticle(combo, optic, o) {
-  const drawable = o.mode !== 'turret' ? drawableReticle(optic) : null;
-  if (!drawable) { hideReticle(); return; }
+  const drawable = drawableReticle(optic);
+  if (!drawable) { hideReticle(); return null; }
   const mark = reticleMark(o);
-  const ret = opticReticle(optic);
+  const ghost = { x: -o.full.right, y: o.full.up };
   const mag = magOf(combo, optic);
-  const sfp = ret.focalPlane === 'sfp' && ret.calibrationMag !== null;
+  const sfp = sfpOf(optic);
   const grid = drawable.kind === 'grid';
   const ffp = ffpViews(optic);
+  const options = ffp ? ['auto', ...ffp.mags] : (reticleViews(drawable) || []).map(v => v.key);
   const wanted = retViews[combo.id];
-  const view = ffp && wanted !== undefined && (wanted === 'auto' || ffp.mags.includes(wanted)) ? wanted : 'auto';
+  const view = wanted !== undefined && options.includes(wanted) ? wanted : 'auto';
+  const advice = outsideAdvice(drawable, o, optic);
+  const u = unitShort(drawable.unit);
+  const side = Math.abs(mark.x) >= 0.05 ? ` · ${de(Math.abs(mark.x))} ${mark.x < 0 ? 'L' : 'R'}` : '';
+  const t = o.elevation.turret;
+  let marks;
+  let caption;
+  if (o.mode === 'turret') {
+    const e = o.elevation;
+    const w = o.windage;
+    const kl = (p, isSide) => (p.clicks !== null
+      ? `${isSide ? (p.clicks >= 0 ? 'R' : 'L') : (p.clicks >= 0 ? '▲' : '▼')} ${Math.abs(p.clicks)}`
+      : `${de(Math.abs(p.value))} ${isSide ? (p.value >= 0 ? 'R' : 'L') : (p.value >= 0 ? '▲' : '▼')}`);
+    marks = { ghost, tag: `Turm ${kl(e.stop ? { ...e, clicks: e.stop.clicks, value: e.stop.value } : e, false)} · ${kl(w, true)}`, line: null };
+    caption = markCaption(mark, drawable.unit, { turret: true });
+  } else {
+    const turretTag = t ? `Turm ${t.clicks < 0 ? '▼' : '▲'} ${Math.abs(t.clicks)} Kl.` : null;
+    marks = {
+      ghost: o.mode === 'combined' ? ghost : null,
+      tag: `Marke ${de(mark.y)}${side}`,
+      turretTag,
+      outside: Boolean(advice),
+      line: o.mode === 'combined' ? 'ghost' : 'center'
+    };
+    caption = markCaption(mark, drawable.unit, { turret: turretTag, outside: Boolean(advice) });
+  }
+  const focus = o.mode === 'turret' ? ghost : mark;
   retView = {
     comboId: combo.id,
     drawable,
     mark,
+    marks,
+    focus,
+    labels: drawable.kind === 'vpa2' && sfp ? { mode: state.retLabels, factor: o.factor } : null,
+    frame: frameOf(drawable, ffp, view, focus),
     label: grid ? 'Hilfsraster – nicht dein Absehen' : '',
-    caption: markCaption(mark, drawable.unit, { combined: o.mode === 'combined', outside: markOutside(drawable, mark) }),
-    title: `${grid ? `Hilfsraster (${unitShort(drawable.unit)})` : `Absehen ${drawable.name}`}${sfp ? ` · ${de(mag, mag % 1 ? 1 : 0)}×` : ''}${view !== 'auto' ? ` · Ansicht ${de(view, view % 1 ? 1 : 0)}×` : ''}`,
+    caption,
+    title: `${grid ? `Hilfsraster (${u})` : `Absehen ${drawable.name}`}${sfp ? ` · ${magText(mag)}` : ''}${ffp && view !== 'auto' ? ` · Ansicht ${magText(view)}` : ''}`,
     sfp,
+    magBox: sfp && o.mode !== 'turret',
     ffp,
     view
   };
+  const f = retView.frame;
   byId('balRetBox').classList.remove('hidden');
   byId('balRetName').textContent = retView.title;
-  byId('balRetMini').innerHTML = reticleSvg(drawable, { mark, half: viewHalf(), id: 'balRetMiniSvg', label: retView.label, smallMark: view !== 'auto' });
-  byId('balRetCap').textContent = retView.caption;
+  byId('balRetMini').innerHTML = reticleSvg(drawable, svgOpts({
+    half: f.half, cx: f.cx, cy: f.cy, glass: f.glass, id: 'balRetMiniSvg', label: retView.label, smallMark: Boolean(ffp) && view !== 'auto'
+  }));
+  byId('balRetCap').textContent = caption;
   renderViewChips('balRetView');
+  renderReticleOpts();
   if (isReticleModalOpen()) renderReticleModal();
+  return advice;
 }
 
 const isReticleModalOpen = () => !byId('balRetModal').classList.contains('hidden');
 
 function renderReticleModal() {
   if (!retView) return;
-  const base = viewHalf();
-  const half = base / retZoom.z;
+  const f = retView.frame;
+  if (retZoom.z <= 1) { retZoom.cx = f.cx; retZoom.cy = f.cy; }
+  const half = f.half / retZoom.z;
   byId('balRetModalTitle').textContent = retView.title;
-  byId('balRetStage').innerHTML = reticleSvg(retView.drawable, {
-    mark: retView.mark, half, cx: retZoom.cx, cy: retZoom.cy, id: 'balRetBigSvg', label: retZoom.z === 1 ? retView.label : '',
-    smallMark: retView.view !== 'auto' && retZoom.z < 3
-  });
+  byId('balRetStage').innerHTML = reticleSvg(retView.drawable, svgOpts({
+    half, cx: retZoom.cx, cy: retZoom.cy, glass: f.glass, id: 'balRetBigSvg', label: retZoom.z === 1 ? retView.label : '',
+    smallMark: Boolean(retView.ffp) && retView.view !== 'auto' && retZoom.z < 3
+  }));
   renderViewChips('balRetModalView');
   byId('balRetModalCap').textContent = retView.caption;
   byId('btnBalRetZoomIn').disabled = retZoom.z >= MAX_RET_ZOOM;
   byId('btnBalRetZoomOut').disabled = retZoom.z <= 1;
   const combo = currentCombo();
   const optic = combo ? opticOf(combo) : null;
-  byId('balRetModalMagBox').classList.toggle('hidden', !retView.sfp || !optic);
-  if (retView.sfp && optic) {
+  byId('balRetModalMagBox').classList.toggle('hidden', !retView.magBox || !optic);
+  if (retView.magBox && optic) {
     const range = magRange(optic);
     const mag = magOf(combo, optic);
     const input = byId('balRetModalMag');
@@ -395,7 +560,7 @@ function renderReticleModal() {
   }
 }
 
-// Zoom um einen Punkt (Absehen-Einheiten); bei z = 1 wieder mittig
+// Zoom um einen Punkt (Absehen-Einheiten); bei z = 1 wieder auf den Ausschnitt der Ansicht
 function zoomReticle(factor, at = null) {
   if (!retView) return;
   const z = Math.min(MAX_RET_ZOOM, Math.max(1, retZoom.z * factor));
@@ -409,13 +574,13 @@ function zoomReticle(factor, at = null) {
   renderReticleModal();
 }
 
-// Knöpfe: Ausschnitt auf die Mitte zwischen Absehen-Mitte und X legen (beides im Bild);
-// passt beides nicht mehr hinein, auf das X
+// Knöpfe: Ausschnitt auf die Mitte zwischen Absehen-Mitte und X (bzw. „ohne Korrektur“) legen;
+// passt beides nicht mehr hinein, auf diesen Punkt
 function stepReticleZoom(factor) {
   if (!retView) return;
   retZoom.z = Math.min(MAX_RET_ZOOM, Math.max(1, retZoom.z * factor));
-  const half = viewHalf() / retZoom.z;
-  const { x, y } = retView.mark;
+  const half = retView.frame.half / retZoom.z;
+  const { x, y } = retView.focus;
   const both = Math.max(Math.abs(x), Math.abs(y)) / 2 + half * 0.25 <= half;
   retZoom.cx = both ? x / 2 : x;
   retZoom.cy = both ? y / 2 : y;
@@ -430,18 +595,17 @@ function resetReticleZoom() {
 }
 
 function clampPan() {
-  if (retZoom.z <= 1) { retZoom.cx = 0; retZoom.cy = 0; return; }
-  const base = viewHalf();
-  const lim = base * 1.6;
-  retZoom.cx = Math.min(lim, Math.max(-lim, retZoom.cx));
-  retZoom.cy = Math.min(lim, Math.max(-lim, retZoom.cy));
+  if (!retView) return;
+  const f = retView.frame;
+  if (retZoom.z <= 1) { retZoom.cx = f.cx; retZoom.cy = f.cy; return; }
+  const lim = f.half * 1.6;
+  retZoom.cx = Math.min(f.cx + lim, Math.max(f.cx - lim, retZoom.cx));
+  retZoom.cy = Math.min(f.cy + lim, Math.max(f.cy - lim, retZoom.cy));
 }
 
 export function openReticleModal() {
   if (!retView) return;
   retZoom.z = 1;
-  retZoom.cx = 0;
-  retZoom.cy = 0;
   byId('balRetModal').classList.remove('hidden');
   renderReticleModal();
   byId('btnBalRetClose').focus();
@@ -457,8 +621,7 @@ export function closeReticleModal() {
 // Bildschirm-Punkt → Absehen-Einheiten im aktuellen Ausschnitt
 function stagePoint(clientX, clientY) {
   const rect = byId('balRetStage').getBoundingClientRect();
-  const base = viewHalf();
-  const half = base / retZoom.z;
+  const half = retView.frame.half / retZoom.z;
   return {
     x: retZoom.cx - half + ((clientX - rect.left) / rect.width) * 2 * half,
     y: retZoom.cy - half + ((clientY - rect.top) / rect.height) * 2 * half
@@ -496,7 +659,7 @@ function bindReticleGestures() {
       if (pinch.dist > 0) zoomReticle((pinch.z * d) / pinch.dist / retZoom.z, stagePoint((a.x + b.x) / 2, (a.y + b.y) / 2));
     } else if (drag && retZoom.z > 1) {
       const rect = stage.getBoundingClientRect();
-      const half = viewHalf() / retZoom.z;
+      const half = retView.frame.half / retZoom.z;
       retZoom.cx = drag.cx - ((e.clientX - drag.x) / rect.width) * 2 * half;
       retZoom.cy = drag.cy - ((e.clientY - drag.y) / rect.height) * 2 * half;
       clampPan();
@@ -522,6 +685,47 @@ function addLine(wrap, text, cls) {
   p.className = cls;
   p.textContent = text;
   wrap.appendChild(p);
+}
+
+// Ergebnis im Absehen/Kombiniert als eine große Zeile: „Marke 5,4 · 0,9 links“ bzw. „▲ 30 Kl. + Marke 2,1“.
+// Marke = Ablesung an der Skala (SFP bei der eingestellten Vergrößerung), wahr = Winkel unabhängig von der Vergrößerung.
+function holdBox(o, mag) {
+  const box = document.createElement('div');
+  box.className = 'col-span-2 rounded-xl bg-tactical-950 border border-gold-500/30 px-3 py-2.5 min-w-0';
+  const u = unitShort(o.elevation.unit);
+  const y = o.elevation.value;
+  const x = -o.windage.value;
+  const side = Math.abs(x) >= 0.05 ? ` · ${de(Math.abs(x))} ${x < 0 ? 'links' : 'rechts'}` : '';
+  const t = o.elevation.turret;
+  const at = mag !== null ? ` bei ${magText(mag)}` : '';
+  const f = o.factor || 1;
+  const upTrue = o.full.up / f;
+  const rightTrue = o.full.right / f;
+  const title = t ? `Turm + Absehen${at}` : `Absehen${at}`;
+  const sideShort = Math.abs(x) >= 0.05 ? ` · ${de(Math.abs(x))} ${x < 0 ? 'L' : 'R'}` : '';
+  const big = t
+    ? `${t.clicks < 0 ? '▼' : '▲'} ${Math.abs(t.clicks)} Kl. + Marke ${de(y)}${sideShort}`
+    : `Marke ${de(y)}${side}`;
+  const sub = t
+    ? `Turm ${de(Math.abs(t.value))} ${unitShort(t.unit)} · Rest ${de(y / f)} ${u} im Absehen · wahr ${de(Math.abs(upTrue))} ${u} ${upTrue >= 0 ? 'hoch' : 'tief'}`
+    : `wahr ${de(Math.abs(upTrue))} ${u} ${upTrue >= 0 ? 'hoch' : 'tief'}, ${de(Math.abs(rightTrue))} ${rightTrue >= 0 ? 'rechts' : 'links'} · ${de(o.elevation.cm, 0)} cm`;
+  box.innerHTML = '<div class="text-[11px] font-bold uppercase tracking-wider text-slate-400"></div>'
+    + `<div class="${t ? 'text-[26px]' : 'text-3xl'} font-condensed font-bold text-gold-300 leading-tight"></div>`
+    + '<div class="text-xs text-slate-300 leading-snug"></div>';
+  const [a, b, c] = box.children;
+  a.textContent = title;
+  b.textContent = big;
+  c.textContent = sub;
+  if (o.elevation.bdc) {
+    const r = o.elevation.bdc.rest;
+    addLine(box, Math.abs(r) < 0.05
+      ? `${o.elevation.bdc.name} genau`
+      : `${o.elevation.bdc.name}, Ziel ${de(Math.abs(r))} ${r > 0 ? 'unter' : 'über'} den Punkt`, 'text-xs text-gold-200 pt-0.5');
+  }
+  box.dataset.mode = o.mode;
+  box.dataset.up = String(Math.round(y * 100) / 100);
+  box.dataset.right = String(Math.round(o.windage.value * 100) / 100);
+  return box;
 }
 
 // Ausgabe-Kasten: Turm (Klicks) oder Absehen (Haltepunkt)
@@ -1231,10 +1435,39 @@ export function bindBallisticsEvents(goToCombos, goToFeatures) {
     const combo = currentCombo();
     if (b && !b.disabled && combo) update(() => { state.modes[combo.id] = b.dataset.mode; });
   });
-  ['balMag', 'balRetModalMag'].forEach(id => byId(id).addEventListener('input', (e) => {
+  const setMag = (m) => {
     const combo = currentCombo();
-    if (combo) update(() => { state.mags[combo.id] = Number(e.target.value); });
+    const optic = combo ? opticOf(combo) : null;
+    if (!optic || !Number.isFinite(m)) return;
+    const { min, max } = magRange(optic);
+    update(() => { state.mags[combo.id] = Math.min(max, Math.max(min, Math.round(m * 2) / 2)); });
+  };
+  ['balMag', 'balRetModalMag'].forEach(id => byId(id).addEventListener('input', (e) => setMag(Number(e.target.value))));
+  byId('btnBalMagMinus').addEventListener('click', () => setMag(Number(byId('balMag').value) - 0.5));
+  byId('btnBalMagPlus').addEventListener('click', () => setMag(Number(byId('balMag').value) + 0.5));
+  ['balMagChips', 'balSfpBody'].forEach(id => byId(id).addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mag]');
+    if (b) setMag(Number(b.dataset.mag));
   }));
+  byId('balSfpBody').addEventListener('keydown', (e) => {
+    const b = e.target.closest('[data-mag]');
+    if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setMag(Number(b.dataset.mag)); }
+  });
+  const setClicks = (n) => {
+    const combo = currentCombo();
+    if (combo && Number.isFinite(n)) update(() => { state.clicks[combo.id] = Math.max(0, Math.min(Number(byId('balClicks').max), Math.round(n))); });
+  };
+  byId('balClicks').addEventListener('input', (e) => setClicks(Number(e.target.value)));
+  byId('btnBalClicksMinus').addEventListener('click', () => setClicks(Number(byId('balClicks').value) - 1));
+  byId('btnBalClicksPlus').addEventListener('click', () => setClicks(Number(byId('balClicks').value) + 1));
+  byId('balRetOpts').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-opt]');
+    if (!b) return;
+    update(() => {
+      if (b.dataset.opt === 'night') state.retNight = !state.retNight;
+      else state.retLabels = b.dataset.opt;
+    });
+  });
   ['balRetView', 'balRetModalView'].forEach(id => byId(id).addEventListener('click', (e) => {
     const b = e.target.closest('[data-view]');
     if (b) setReticleView(b.dataset.view);
