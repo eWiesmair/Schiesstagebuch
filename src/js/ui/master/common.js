@@ -1,10 +1,10 @@
 // Stammdaten: gemeinsame Bausteine (Listenzeile, Gruppenüberschrift, Fehlertext, Speichern).
-import { dbSetMeta } from '../../core/db.js';
 import { describeRemovalBlock, describeRemovalQuestion, planMasterRemoval, restoreRemoved } from '../../core/masterRemoval.js';
 import { store } from '../../store.js';
-import { bindCollapsibleSections, isSectionOpen, setSectionOpen, setSectionSummary } from '../collapsible.js';
+import { bindCollapsibleSections, setSectionOpen, setSectionSummary } from '../collapsible.js';
 import { deleteWithUndo, showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
+import { persist } from '../persist.js';
 
 export const CHOICE_BASE = 'p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95';
 export const CHOICE_ON = 'bg-gold-500/15 border-gold-400 text-gold-300';
@@ -70,7 +70,6 @@ export function groupHeading(text) {
   return heading;
 }
 
-
 export function emptyHint(text) {
   const p = document.createElement('p');
   p.className = 'text-xs text-slate-400 leading-relaxed';
@@ -78,21 +77,7 @@ export function emptyHint(text) {
   return p;
 }
 
-// Speichern mit Fehlerhinweis; false = nicht gespeichert
-export async function persist(key, value) {
-  try {
-    await dbSetMeta(key, value);
-    return true;
-  } catch (err) {
-    console.error('Stammdaten speichern fehlgeschlagen:', err);
-    showToast('Konnte nicht dauerhaft gespeichert werden.');
-    return false;
-  }
-}
-
 // Auf- und zuklappbare Bereiche: gemeinsame Umsetzung in ../collapsible.js
-export const setMasterSectionOpen = setSectionOpen;
-export const isMasterSectionOpen = isSectionOpen;
 export const setMasterSummary = (sectionId, text) => setSectionSummary(sectionId, text);
 
 export function expandMasterSection(sectionId) {

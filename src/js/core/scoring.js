@@ -4,6 +4,8 @@ import {
   MAX_RING_MAX, MIN_RING_MAX, PLATE_HIT, PLATE_MISS, RING_TILE_STYLES, SCORING_MODES
 } from './constants.js';
 import { getInnerLabel } from './targets.js';
+import { clampInt } from './util.js';
+import { plural } from './format.js';
 
 export { getSessionType, getSessionTypeLabel } from './sessionType.js';
 
@@ -21,11 +23,6 @@ export function isRingMode(state) {
   return normalizeScoringMode(state && state.scoringMode) === 'rings';
 }
 
-export function clampInt(value, min, max, fallback) {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.min(max, Math.max(min, Math.round(n)));
-}
 
 // Bezeichnung des X-Treffers aus der Scheibe: Innenzehner/X bzw. z. B. Mitte
 export function getXLabel(state) {
@@ -116,7 +113,6 @@ export function getRowLabel(row) {
   return { long: `Runde ${nn}`, short: `R${nn}` };
 }
 
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 function ipscParts(state) {
   const parts = [];

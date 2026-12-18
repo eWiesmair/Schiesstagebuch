@@ -1,7 +1,7 @@
 // Trainingsnachweis (Druck / PDF): Zeitraum, Filter, Kennzahlen und HTML-Dokument – reine Funktionen.
 import { formatAwardResult, formatPlacement, getCompetitionName, isCompetition } from './competition.js';
 import { SESSION_TYPES, SESSION_TYPE_IDS } from './constants.js';
-import { escapeHtml, formatCount, formatHitFactor, formatShortDate } from './format.js';
+import { escapeHtml, formatCount, formatHitFactor, formatShortDate, plural, toIsoDate } from './format.js';
 import { findProfileForState } from './masterdata.js';
 import { cloneSessionToEditor, getCountedShots, getWeaponLabel } from './model.js';
 import { describeFederation, describeMembership } from './people.js';
@@ -83,7 +83,6 @@ function sanitizeExcludedTypes(src) {
 export const selectedRecordTypes = (opts) => SESSION_TYPE_IDS.filter(id => !(opts.excludedTypes || []).includes(id));
 
 const pad = (n) => String(n).padStart(2, '0');
-const toIso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const parseIso = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d, 12); };
 
 /**
@@ -101,12 +100,12 @@ export function resolveRecordPeriod(period, todayIso, custom = {}) {
   const day = Math.min(today.getDate(), new Date(y - 1, today.getMonth() + 1, 0).getDate());
   const yearAgo = new Date(y - 1, today.getMonth(), day + 1, 12);
   if (period === 'custom') {
-    let from = ISO.test(custom.from || '') ? custom.from : toIso(yearAgo);
+    let from = ISO.test(custom.from || '') ? custom.from : toIsoDate(yearAgo);
     let to = ISO.test(custom.to || '') ? custom.to : todayIso;
     if (from > to) [from, to] = [to, from];
     return { from, to };
   }
-  return { from: toIso(yearAgo), to: todayIso };
+  return { from: toIsoDate(yearAgo), to: todayIso };
 }
 
 const locationKey = (s) => String((s && s.location) || '').trim();
@@ -341,7 +340,7 @@ function summaryBlock(data) {
 
 function weaponBlock(data) {
   if (!data.weapons.length) return '';
-  const rows = data.weapons.map(w => `<tr><td>${e(w.label)}</td><td>${w.category}</td><td class="tn-r">${w.count} ${w.count === 1 ? 'Termin' : 'Termine'}</td><td class="tn-r">${w.shots} Schuss</td></tr>`).join('');
+  const rows = data.weapons.map(w => `<tr><td>${e(w.label)}</td><td>${w.category}</td><td class="tn-r">${plural(w.count, 'Termin', 'Termine')}</td><td class="tn-r">${w.shots} Schuss</td></tr>`).join('');
   return `<div class="tn-box tn-gap"><h2>Waffen im Zeitraum</h2><table class="tn-wtab">${rows}</table></div>`;
 }
 
@@ -414,7 +413,7 @@ export function buildRecordHtml(data, opts, { shooter = null, clubs = [], create
     <div class="tn-head">
       <div><h1>Trainingsnachweis Sportschießen</h1>
         <div class="tn-period">Zeitraum <b>${period}</b>${note ? ` (${e(note)})` : ''}</div></div>
-      <div class="tn-meta">Erstellt am ${formatShortDate(createdIso)}<br>aus Schießtagebuch · ${data.rows.length} ${data.rows.length === 1 ? 'Eintrag' : 'Einträge'}</div>
+      <div class="tn-meta">Erstellt am ${formatShortDate(createdIso)}<br>aus Schießtagebuch · ${plural(data.rows.length, 'Eintrag', 'Einträge')}</div>
     </div>
     <div class="tn-grid">${shooterBlock(shooter, clubs)}${summaryBlock(data)}</div>
     ${weaponBlock(data)}

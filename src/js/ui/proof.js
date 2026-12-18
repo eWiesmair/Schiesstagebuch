@@ -3,14 +3,15 @@ import {
   AUTHORITY_RESULTS, AUTHORITY_TYPES, authorityResultLabel, authorityTypeLabel, isFollowUpDue, listAuthorities,
   sanitizeAuthorityEntry, sanitizeAuthorityLog, summarizeAuthorityLog
 } from '../core/authority.js';
-import { formatShortDate } from '../core/format.js';
+import { formatShortDate, plural } from '../core/format.js';
 import { getTodayIso } from '../core/model.js';
 import { hasShooter } from '../core/people.js';
 import { summarizeRecentRecord } from '../core/record.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
-import { byId } from './dom.js';
-import { confirmRemoveMaster, createMasterRow, emptyHint, persist, setError } from './master/common.js';
+import { byId, fillSelect } from './dom.js';
+import { confirmRemoveMaster, createMasterRow, emptyHint, setError } from './master/common.js';
+import { persist } from './persist.js';
 
 const FIELDS = {
   date: 'authorityFormDate', type: 'authorityFormType', authority: 'authorityFormAuthority', subject: 'authorityFormSubject',
@@ -28,7 +29,7 @@ let editId = null;
 export function renderProofView() {
   const today = getTodayIso();
   const recent = summarizeRecentRecord(store.sessions, today);
-  byId('proofRecordCount').textContent = `${recent.count} ${recent.count === 1 ? 'Termin' : 'Termine'}`;
+  byId('proofRecordCount').textContent = `${plural(recent.count, 'Termin', 'Termine')}`;
   byId('proofRecordMonths').textContent = `${recent.activeMonths} / ${recent.months}`;
   byId('proofShooterHint').classList.toggle('hidden', hasShooter(store.shooter));
   renderAuthorityList();
@@ -174,19 +175,10 @@ function confirmRemoveAuthority(id) {
   });
 }
 
-function fillSelect(id, options) {
-  const select = byId(id);
-  options.forEach(({ id: value, label }) => {
-    const o = document.createElement('option');
-    o.value = value;
-    o.textContent = label;
-    select.appendChild(o);
-  });
-}
 
 export function bindProofEvents() {
-  fillSelect('authorityFormType', AUTHORITY_TYPES);
-  fillSelect('authorityFormResult', AUTHORITY_RESULTS);
+  fillSelect(byId('authorityFormType'), AUTHORITY_TYPES.map(t => [t.id, t.label]));
+  fillSelect(byId('authorityFormResult'), AUTHORITY_RESULTS.map(r => [r.id, r.label]));
   byId('btnNewAuthority').addEventListener('click', () => openAuthorityForm());
   byId('btnAuthorityFormCancel').addEventListener('click', closeAuthorityForm);
   byId('btnAuthorityFormSave').addEventListener('click', saveAuthorityForm);

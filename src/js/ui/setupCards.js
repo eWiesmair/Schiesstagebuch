@@ -11,6 +11,7 @@ import { getSessionTypeConfig, getSessionTypeLabel } from '../core/sessionType.j
 import { store } from '../store.js';
 import { isSectionOpen, setSectionOpen, setSectionSummary } from './collapsible.js';
 import { byId } from './dom.js';
+import { formatDayMonth, formatPlain, plural } from '../core/format.js';
 
 export const SETUP_CARD_IDS = ['generalCard', 'weaponCard', 'scoringCard', 'resultCard', 'sensorBlock', 'notesCard'];
 
@@ -34,14 +35,8 @@ export function bindSetupCards() {
   });
 }
 
-const decimal = (v) => (v === '' || v === undefined || v === null ? '' : String(v).replace('.', ','));
 const filled = (v) => v !== '' && v !== undefined && v !== null;
 
-// "2026-12-11" → "11.12."
-function shortDate(iso) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
-  return m ? `${m[3]}.${m[2]}.` : '';
-}
 
 // Kurzinfos der Karten aus dem aktuellen Stand (nur Anzeige)
 export function getSetupCardSummaries(st, { ranges = [], profiles = [] } = {}) {
@@ -50,7 +45,7 @@ export function getSetupCardSummaries(st, { ranges = [], profiles = [] } = {}) {
   const range = findRangeForState(ranges, st);
   const general = [
     getSessionTypeLabel(st),
-    shortDate(st.date),
+    formatDayMonth(st.date),
     range ? range.name : String(st.location || '').trim()
   ].filter(Boolean).join(' · ');
 
@@ -73,14 +68,14 @@ export function getSetupCardSummaries(st, { ranges = [], profiles = [] } = {}) {
   let award = '';
   if (cfg.result && filled(st.awardResult)) {
     award = isIpsc
-      ? `HF ${decimal(st.awardResult)}`
-      : `${decimal(st.awardResult)}${filled(st.awardMax) ? ` / ${decimal(st.awardMax)}` : ''} ${awardResultUnit(st)}`;
+      ? `HF ${formatPlain(st.awardResult)}`
+      : `${formatPlain(st.awardResult)}${filled(st.awardMax) ? ` / ${formatPlain(st.awardMax)}` : ''} ${awardResultUnit(st)}`;
   }
-  const manualHf = isIpsc && filled(st.manualHitFactor) ? `HF ${decimal(st.manualHitFactor)}` : '';
+  const manualHf = isIpsc && filled(st.manualHitFactor) ? `HF ${formatPlain(st.manualHitFactor)}` : '';
   const result = [placement, award, manualHf].filter(Boolean).join(' · ');
 
   const runs = Array.isArray(st.sensorRuns) ? st.sensorRuns.length : 0;
-  const sensor = st.sensor ? `${runs} ${runs === 1 ? 'Durchgang' : 'Durchgänge'}` : 'Aus';
+  const sensor = st.sensor ? `${plural(runs, 'Durchgang', 'Durchgänge')}` : 'Aus';
 
   const len = String(st.competitionReport || '').length;
   const notes = len ? `${len} Zeichen` : 'Leer';

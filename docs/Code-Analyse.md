@@ -12,14 +12,15 @@ Status: ✅ erledigt · ⏳ offen · ❓ Entscheidung nötig
 | Paket | Inhalt | Status |
 |---|---|---|
 | A | Fehler F1–F5 | ✅ PR #181 |
-| Löschen | Einheitlicher Ablauf (Sperre, Rückfrage, „Rückgängig“) – aus Punkt 3.2 | ✅ PR #182 (Stammdaten) + Folge-PR (Einträge, Messpunkt, Editor) |
-| B | Hilfsfunktionen zusammenlegen (Abschnitt 2), tote Exporte entfernen | ⏳ |
+| Löschen | Einheitlicher Ablauf (Sperre, Rückfrage, „Rückgängig“) – aus Punkt 3.2 | ✅ PR #182 (Stammdaten) + #183 (Einträge, Messpunkt, Editor) |
+| B | Hilfsfunktionen zusammenlegen (Abschnitt 2), tote Exporte entfernen, Speicherfehler (3.3) | ✅ PR „Paket B“ |
 | C | Eine Tabelle für die Stammdaten-Schlüssel + gemeinsame `sanitize…List` | ⏳ (berührt die Datenkonsistenz-Regeln) |
-| D | Grafik-Bausteine: gemeinsame Box mit Reiter, `FONT`-Tabelle | ⏳ (Screenshots vorher/nachher nötig) |
-| E | Stil und Begriffe: Tailwind-Klassen, „Aktivität“ oder „Eintrag“ | ⏳ |
+| D | Grafik-Bausteine: gemeinsame Box mit Reiter **im Stil der Kopf-Grafik** (Glanzkante, Rahmen am Reiter; Nutzer, 2026-12-18), `FONT`-Tabelle | ⏳ (Screenshots vorher/nachher nötig) |
+| E | Stil und Begriffe: Tailwind-Klassen; Begriff **„Eintrag“ überall** (Nutzer, 2026-12-18) | ⏳ |
 | 3.1 | Backup-Import geänderter Stammdaten: X / Y / Z | ❓ |
+| 3.4–3.7 | Dialoge, Formulare lesen/füllen, Ereignisse verbinden, Grafiken teilen – keinem Paket zugeordnet | ⏳ nach D besprechen (3.7 jetzt einfach über `shareOrDownload`) |
 
-Empfohlene Reihenfolge danach: Entscheidung 3.1 → B → C → D → E.
+Reihenfolge laut Nutzer (2026-12-18): **B → C → E → D**, ohne Konzept-Karte; Fragen nur bei Unklarheit. Entscheidung 3.1 weiter offen.
 
 ## 1. Echte Fehler – ✅ alle behoben (PR #181)
 
@@ -31,7 +32,21 @@ Empfohlene Reihenfolge danach: Entscheidung 3.1 → B → C → D → E.
 | F4 | Tausendertrennung uneinheitlich („12.345“ gegen „12 345“, `de-DE`/`de-AT`) | `formatCount()` in `core/format.js` überall |
 | F5 | `escapeHtml(0)` lieferte leeren Text (`str \|\| ''`); eigene Kopie `esc` in `dopeCard.js` | `String(str ?? '')`; Kopie entfernt |
 
-## 2. Doppelungen – ⏳ Paket B (bzw. C)
+## 2. Doppelungen – ✅ Paket B (außer `sanitize…List`/Stammdaten laden → C, Grafik-Box → D)
+
+Umsetzung Paket B:
+- `core/util.js` (neu): `createId`, `parseDecimal` (Komma/Punkt), `csvNumber`, `roundTo`, `mean`, `clampInt`.
+- `core/format.js`: `cleanText`, `plural`, `toIsoDate`, `formatDayMonth` (dazu vorhandene `formatShortDate`, `formatPlain`, `formatHitFactor`, `formatFixed`).
+- `ui/dom.js`: `addOption`, `fillSelect`, `addCurrentOption`/`CURRENT_OPTION` („… (nicht in den Stammdaten)“).
+- `ui/persist.js` (neu): `persist(key, value)` – Speichern mit Fehlerhinweis überall (auch Einstellungen, Trainingsnachweis-Optionen, Rechner-Eingaben, vorher teils still).
+- `ui/export.js` `shareOrDownload(blob, name, title)` für JSON-Backup, Stammdaten-Datei und Schusstafel-Bild.
+- Munition: Liste/Formular nach `ui/master/ammo.js`; `ui/ammo.js` nur noch Auswahl im Editor.
+- 37 Mehrzahl-Texte `${n} ${n === 1 ? … : …}` → `plural()`; übrige Fälle (z. B. „bleibt/bleiben“) bewusst so gelassen.
+- Bewusst nicht zusammengelegt: Parser mit eigener Vorverarbeitung (Gewicht „gr“, Geschwindigkeit mit Tausendertrennung, Bewerbsergebnis mit Tausenderpunkt, Kaliber-Text); `round` über `toFixed` in `combos.js`/`truing.js` (andere Rundung bei ,5).
+- Auffällig, aber nicht geändert (gespeicherte Daten bleiben gleich): `sanitizeTarget` macht aus fehlendem Kaliber 4 mm (leer = Untergrenze) statt Standard 9 mm.
+
+Ausgangslage:
+
 
 | Was | Kopien | Wo |
 |---|---|---|
@@ -73,7 +88,7 @@ Empfohlene Reihenfolge danach: Entscheidung 3.1 → B → C → D → E.
      (Rückgängig holt aus dem Papierkorb), Messpunkt, „Alle Treffer leeren“, MantisX-Durchgang (✕, ohne Rückfrage);
      Editor-Rückfragen mit Knopf „Treffer entfernen“.
    - Bewusst anders: endgültig löschen / Papierkorb leeren, Cloud-Daten löschen, Abmelden, Projekt entfernen.
-3. ⏳ **Fehler beim Speichern:** mal Toast (`persist`), mal nur `console.warn` (`record.js:155`), mal stumm verschluckt
+3. ✅ **Fehler beim Speichern** (Paket B, `ui/persist.js`) – vorher: mal Toast (`persist`), mal nur `console.warn` (`record.js:155`), mal stumm verschluckt
    (`calcState.js:30`); die Schalter in `ui/storage.js` fangen ihn gar nicht ab.
 4. ⏳ **Dialoge:** 12 Fenster mit je eigenem `open…`/`close…`, mal Callback (`openConfirm`), mal Promise
    (Wetter-Dialog). Klick auf den Hintergrund schließt nicht alle gleich.
@@ -83,9 +98,9 @@ Empfohlene Reihenfolge danach: Entscheidung 3.1 → B → C → D → E.
    `bind…Events` in `main.js`.
 7. ⏳ **Grafiken teilen:** Schusstafel über Teilen-Menü; Trainingsgrafik, Bewerbsbericht, Trefferbild nur Download.
 
-## 4. Schönheitsfehler – ⏳ Pakete B, D, E
+## 4. Schönheitsfehler – B ✅, D/E ⏳
 
-- **11 tote Exporte** (nirgends verwendet): `VELOCITY_UNITS`, `FORMAT_PRESETS`, `describeLaserTarget`,
+- ✅ **11 tote Exporte** entfernt (B): `VELOCITY_UNITS`, `FORMAT_PRESETS`, `describeLaserTarget`,
   `TWIST_DIRECTIONS`, `weaponTypeLabel`, `isCeremony`, `resetMantisImport`, `resetLaserImport`, `isMasterSectionOpen`,
   `setMasterSectionOpen`, `currentStack`. Dazu ca. 140 Exporte, die nur in ihrer eigenen Datei gebraucht werden. → B
 - **Begriffe:** „Aktivität“ (132×) und „Eintrag“ (284×) meinen dasselbe; dazu „Session“ in Texten, teils beides in
@@ -94,7 +109,7 @@ Empfohlene Reihenfolge danach: Entscheidung 3.1 → B → C → D → E.
   (`ammo-form-input`, `optic-form-input` …); zwei Stile für Klapp-Köpfe (passt zu „Stil-Standard Teil 2“). → E
 - **Canvas:** Schriften nur in `activity.js` als `FONT`-Tabelle, sonst über 40-mal als Text; Farben fest im Code statt
   Tailwind-Palette. → D
-- **Ablage:** Munition in `ui/ammo.js` statt `ui/master/`; `shareOrDownloadJson` in `storage.js` statt neben
+- ✅ **Ablage** (B, außer `master-toggle` → E): Munition in `ui/ammo.js` statt `ui/master/`; `shareOrDownloadJson` in `storage.js` statt neben
   `triggerBlobDownload` in `export.js`; Klasse `master-toggle` auch für Editor-Karten. → B
 
 ## Arbeitsweise für die nächsten Pakete

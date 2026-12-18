@@ -5,13 +5,13 @@ import { entryDopePoint, entryGroup, entryPointOf, putEntryPoint, rankCombosForE
 import { holdOutput, usableClick } from '../core/ballistics/hold.js';
 import { buildSetup, computeShots } from '../core/ballistics/shots.js';
 import { comboLabel } from '../core/combos.js';
-import { dbSetMeta } from '../core/db.js';
 import { toNumberOrNull } from '../core/optics.js';
 import { isSightCorrectionWeapon, MOA_PER_MRAD } from '../core/shotPlot.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { formatFixed } from '../core/format.js';
+import { persist } from './persist.js';
 
 const refs = () => ({ weapons: store.customWeapons, optics: store.customOptics, ammo: store.customAmmo });
 const ed = { sessionId: null, comboId: null };
@@ -128,12 +128,7 @@ async function saveEntryDope() {
   store.customCombos = store.customCombos.map(c => (c.id === next.id ? next : c));
   renderEntryDope();
   showToast(`Messpunkt ${p.distanceM} m ${ctx.existing ? 'ersetzt' : 'gespeichert'}`);
-  try {
-    await dbSetMeta('customCombos', store.customCombos);
-  } catch (err) {
-    console.error('Kombination speichern fehlgeschlagen:', err);
-    showToast('Konnte nicht dauerhaft gespeichert werden.');
-  }
+  await persist('customCombos', store.customCombos);
 }
 
 export function bindEntryDopeEvents() {

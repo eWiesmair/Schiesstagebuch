@@ -1,5 +1,5 @@
 // Speicherschutz, Speicherort, Backup-Erinnerung, Backup teilen und Funktionen (MantisX).
-import { dbGetJournal, dbGetMeta, dbSetMeta, onJournalChange } from '../core/db.js';
+import { dbGetJournal, dbGetMeta, onJournalChange } from '../core/db.js';
 import { sanitizeRecordOptions } from '../core/record.js';
 import { countChangesSince, describeStorageLocation, detectBrowser } from '../core/storage.js';
 import { store } from '../store.js';
@@ -8,9 +8,9 @@ import { renderDisciplineUI } from './discipline.js';
 import { renderLaserImport, renderMantisImport } from './mantisImport.js';
 import { setSectionSummary } from './collapsible.js';
 import { byId } from './dom.js';
-import { triggerBlobDownload } from './export.js';
 import { renderHomeView } from './home.js';
 import { renderBallisticsUI } from './master/optics.js';
+import { persist } from './persist.js';
 
 // Browser bitten, die Daten nicht von selbst zu löschen (Safari: 7-Tage-Regel, Android: Speicherknappheit).
 export async function requestPersistentStorage() {
@@ -69,7 +69,7 @@ function renderBackupReminderViews() {
 
 export async function markBackupDone() {
   store.lastBackupAt = new Date().toISOString();
-  await dbSetMeta('lastBackupAt', store.lastBackupAt);
+  await persist('lastBackupAt', store.lastBackupAt);
   store.changedSinceBackup = 0;
   renderBackupView();
   if (store.activeView === 'home') renderHomeView();
@@ -89,26 +89,8 @@ export async function initBackupReminder() {
 
 export async function setBackupReminderEnabled(enabled) {
   store.backupReminderEnabled = Boolean(enabled);
-  await dbSetMeta('backupReminderEnabled', store.backupReminderEnabled);
+  await persist('backupReminderEnabled', store.backupReminderEnabled);
   renderBackupReminderViews();
-}
-
-// JSON-Datei über das Teilen-Menü (Handy: iCloud Drive, Google Drive, Mail, Messenger …), sonst als Download.
-// Liefert 'shared', 'downloaded' oder 'aborted' (Teilen abgebrochen).
-export async function shareOrDownloadJson(json, filename, title) {
-  const file = new File([json], filename, { type: 'application/json' });
-  const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-  if (isTouch && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title });
-      return 'shared';
-    } catch (err) {
-      if (err && err.name === 'AbortError') return 'aborted';
-      // Teilen fehlgeschlagen -> Download
-    }
-  }
-  triggerBlobDownload(new Blob([json], { type: 'application/json' }), filename);
-  return 'downloaded';
 }
 
 // Über den Cloud-Abgleich geteilte Einstellungen (journal.js: SYNC_SETTINGS) laden – beim Start und nach dem Einspielen
@@ -122,7 +104,7 @@ export async function loadSettingsFromDb() {
 // Einstellungen → Funktionen: MantisX (wird über den Cloud-Abgleich geteilt)
 export async function setMantisEnabled(enabled) {
   store.mantisEnabled = Boolean(enabled);
-  await dbSetMeta('mantisEnabled', store.mantisEnabled);
+  await persist('mantisEnabled', store.mantisEnabled);
   renderDisciplineUI();
   renderMantisImport();
 }
@@ -130,14 +112,14 @@ export async function setMantisEnabled(enabled) {
 // Einstellungen → Funktionen: Laser Academy (wird über den Cloud-Abgleich geteilt)
 export async function setLaserEnabled(enabled) {
   store.laserEnabled = Boolean(enabled);
-  await dbSetMeta('laserEnabled', store.laserEnabled);
+  await persist('laserEnabled', store.laserEnabled);
   renderLaserImport();
 }
 
 // Einstellungen → Funktionen: Ballistik (wird über den Cloud-Abgleich geteilt)
 export async function setBallisticsEnabled(enabled) {
   store.ballisticsEnabled = Boolean(enabled);
-  await dbSetMeta('ballisticsEnabled', store.ballisticsEnabled);
+  await persist('ballisticsEnabled', store.ballisticsEnabled);
   renderBallisticsUI();
 }
 

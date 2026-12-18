@@ -12,20 +12,13 @@
 //   rw Rückstoß-Breite                      (Spalte „Recoil Width“, nur live fire)
 //   mr Mündungshub                          (Spalte „Muzzle Rise“, nur live fire)
 // Einheiten der Rückstoß-Werte sind nicht an einem echten Live-Fire-Export geprüft (Anzeige ohne Einheit).
+import { csvNumber, roundTo } from './util.js';
 
 // Höchstzahl gespeicherter Einzelschüsse je Durchgang (darüber wird abgeschnitten)
 export const MAX_MANTIS_SHOTS = 1000;
 const MAX_VALUE = 99999;
 const MAX_ANGLE = 360;
 
-const round = (n, digits) => Math.round(n * 10 ** digits) / 10 ** digits;
-const num = (v) => {
-  if (v === undefined || v === null) return NaN;
-  const s = String(v).trim();
-  if (!s) return NaN;
-  const n = Number(s);
-  return Number.isFinite(n) ? n : NaN;
-};
 
 // Zahlenfelder: Schlüssel → { Spalte im Export, Nachkommastellen, kleinster Wert, 0 entfällt }
 const NUMBER_FIELDS = {
@@ -40,9 +33,9 @@ const NUMBER_FIELDS = {
 };
 
 function cleanNumber(value, { digits, min, max, dropZero }) {
-  const n = num(value);
+  const n = csvNumber(value);
   if (!Number.isFinite(n) || n < min || n > max || (dropZero && n === 0)) return undefined;
-  return round(n, digits);
+  return roundTo(n, digits);
 }
 
 // Fehlerbild-Code wie bei den Fehlerbildern je Durchgang (normalizeSensorProblems)

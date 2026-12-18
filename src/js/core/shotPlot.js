@@ -2,6 +2,7 @@
 // Koordinaten in mm ab Scheibenmitte: x nach rechts, y nach oben (positiv = hoch).
 import { isRingMode } from './scoring.js';
 import { getTargetGeometry } from './targets.js';
+import { parseDecimal, roundTo } from './util.js';
 
 /*
  * Maße kommen aus der Scheibe der Aktivität (Stammdaten → Scheiben, siehe getTargetGeometry):
@@ -40,7 +41,7 @@ function boundaries(face) {
   return list;
 }
 
-const round1 = (v) => Math.round(v * 10) / 10;
+const round1 = (v) => roundTo(v, 1);
 
 /**
  * Ringwert eines Treffers. Berührt das Loch die Ringlinie, zählt der höhere Wert:
@@ -66,7 +67,7 @@ export function scoreShot(face, x, y, caliberMm = DEFAULT_CALIBER_MM) {
 
 /** Kaliber in mm auf den erlaubten Bereich bringen (sonst Standard). */
 export function normalizeCaliberMm(value) {
-  const n = Number(String(value === null || value === undefined ? '' : value).replace(',', '.'));
+  const n = parseDecimal(value);
   if (!Number.isFinite(n) || n <= 0) return DEFAULT_CALIBER_MM;
   return round1(Math.min(MAX_CALIBER_MM, Math.max(MIN_CALIBER_MM, n)));
 }
@@ -196,7 +197,7 @@ const deFixed = (n, digits) => n.toFixed(digits).replace('.', ',');
 export function parseDistance(text) {
   const m = String(text || '').trim().match(/^(\d+(?:[.,]\d+)?)\s*(m|meter|metern|yd|yds|yard|yards)?\.?$/i);
   if (!m) return null;
-  const value = Number(m[1].replace(',', '.'));
+  const value = parseDecimal(m[1]);
   const yards = /^y/i.test(m[2] || '');
   const meters = yards ? value * METERS_PER_YARD : value;
   if (!(meters >= 1 && meters <= MAX_DISTANCE_M)) return null;

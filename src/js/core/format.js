@@ -56,6 +56,19 @@ export function formatShortDate(isoDate) {
   return `${d}.${m}.${y}`;
 }
 
+// "2026-12-11" → "11.12." ('' bei ungültigem Datum)
+export function formatDayMonth(isoDate) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || ''));
+  return m ? `${m[3]}.${m[2]}.` : '';
+}
+
+const pad2 = (n) => String(n).padStart(2, '0');
+
+/** Datum (lokale Zeit) als „JJJJ-MM-TT“. */
+export function toIsoDate(date) {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
 export function formatDateTime(isoTs) {
   if (!isoTs) return '–';
   try {
@@ -68,6 +81,14 @@ export function formatDateTime(isoTs) {
     return isoTs;
   }
 }
+
+/** Text säubern: Leerraum zu einem Leerzeichen, außen gekürzt, höchstens `max` Zeichen; null/undefined → ''. */
+export function cleanText(value, max) {
+  return String(value === null || value === undefined ? '' : value).replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+/** Anzahl mit passendem Wort: plural(1, 'Eintrag', 'Einträge') → „1 Eintrag“. */
+export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 // Für Text und Attribute in doppelten Anführungszeichen; Zahlen bleiben erhalten (0 → „0“), null/undefined → ''
 export function escapeHtml(str) {

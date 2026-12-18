@@ -44,18 +44,6 @@ export const DEFAULT_RING_MAX = 10;
 export const MIN_RING_MAX = 1;
 export const MAX_RING_MAX = 20;
 
-// Schnellauswahl im Setup (Runden × Schuss)
-export const FORMAT_PRESETS = [
-  { rounds: 10, shots: 5 },
-  { rounds: 6, shots: 10 },
-  { rounds: 4, shots: 10 },
-  { rounds: 6, shots: 5 },
-  { rounds: 4, shots: 5 },
-  { rounds: 4, shots: 3 },
-  { rounds: 3, shots: 10 },
-  { rounds: 1, shots: 10 }
-];
-
 /**
  * Arten einer Aktivität (Reihenfolge = Filter/Listen; im Setup siehe SESSION_TYPE_PICKER_ORDER):
  * - shooting: mit Treffern, Ablauf und Munition (sonst nur Eckdaten)

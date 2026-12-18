@@ -5,26 +5,18 @@ import {
   MAX_IPSC_PENALTY_COUNT, MAX_IPSC_TIME, MAX_SHOTS_PER_ROUND, MAX_SHOT_COUNT, MIN_ROUNDS, MIN_SHOTS_PER_ROUND
 } from './constants.js';
 import { normalizeCompetitionFields } from './competition.js';
+import { toIsoDate } from './format.js';
 import { getMantisIds, normalizeMantisIdList, normalizeSensorRuns, normalizeSensor } from './sensor.js';
-import { clampInt, getRingMax, normalizeScoringMode } from './scoring.js';
+import { getRingMax, normalizeScoringMode } from './scoring.js';
+import { clampInt, createId, parseDecimal } from './util.js';
 import { iconFaceForTarget, resolveSessionTarget } from './targets.js';
 import { getPlotFace, normalizeCaliberMm, normalizeShotPlots } from './shotPlot.js';
 import { canDefineFormat, getSessionTypeConfig, normalizeSessionType } from './sessionType.js';
 
-export function createId() {
-  if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') {
-    return globalThis.crypto.randomUUID();
-  }
-  return 'sess_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9);
-}
+export { createId };
 
-export function getTodayIso() {
-  const now = new Date();
-  const yyyy = now.getFullYear();
-  const mm = String(now.getMonth() + 1).padStart(2, '0');
-  const dd = String(now.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
-}
+/** Heutiges Datum (lokal) als „JJJJ-MM-TT“. */
+export const getTodayIso = () => toIsoDate(new Date());
 
 export function createEmptyRounds(roundsCount = DEFAULT_ROUNDS_COUNT, shotsPerRound = DEFAULT_SHOTS_PER_ROUND) {
   return Array.from({ length: roundsCount }, () => Array(shotsPerRound).fill(''));
@@ -130,9 +122,7 @@ export function reshapeIpscRows(rows, oldFormat, newFormat) {
 
 // Zeit in Sekunden ("18,53" oder 18.53) -> Zahl mit 2 Nachkommastellen, sonst ''
 export function normalizeIpscTime(value) {
-  const str = String(value === null || value === undefined ? '' : value).trim().replace(',', '.');
-  if (!str) return '';
-  const n = Number(str);
+  const n = parseDecimal(value);
   if (!Number.isFinite(n) || n <= 0 || n > MAX_IPSC_TIME) return '';
   return Math.round(n * 100) / 100;
 }

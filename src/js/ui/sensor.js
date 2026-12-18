@@ -13,6 +13,7 @@ import { byId } from './dom.js';
 import { markDirty } from './draft.js';
 import { canMoveRunsFromEntry, openMoveRunModal } from './moveRun.js';
 import { renderCanvas } from './preview.js';
+import { formatPlain, plural } from '../core/format.js';
 
 const INPUT = 'w-full min-w-0 px-2 py-2 rounded-lg bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-600';
 
@@ -48,7 +49,7 @@ export function setSensor(value) {
     renderSensorUI(); // Häkchen bis zur Bestätigung gesetzt
     openConfirm(
       'MantisX-Daten entfernen?',
-      `${filled} ${filled === 1 ? 'eingetragener Durchgang wird' : 'eingetragene Durchgänge werden'} entfernt.`,
+      `${plural(filled, 'eingetragener Durchgang wird', 'eingetragene Durchgänge werden')} entfernt.`,
       apply,
       { okLabel: 'Durchgänge entfernen' }
     );
@@ -113,12 +114,11 @@ export function updateSensorRun(index, field, value) {
   renderCanvas();
 }
 
-const decimal = (v) => (v === '' || v === undefined || v === null ? '' : String(v).replace('.', ','));
 
 // Anzeige eines Felds im Eingabefeld (deutsche Dezimalzahl, leer wenn nicht eingetragen)
 function displayValue(run, name) {
   if (name === 'drill') return run.drill || '';
-  return decimal(run[name]);
+  return formatPlain(run[name]);
 }
 
 function field(label, input) {
@@ -198,7 +198,7 @@ function describeImportExtras(run) {
 
 function describeLaserExtras(run) {
   const d = summarizeLaserShots(run.laserShots);
-  const dist = run.laser && run.laser.dist ? `${String(run.laser.dist).replace('.', ',')} m` : '';
+  const dist = run.laser && run.laser.dist ? `${formatPlain(run.laser.dist)} m` : '';
   return [
     'Laser-Academy-Import',
     `${d.points} Punkte`,

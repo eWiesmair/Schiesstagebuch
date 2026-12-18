@@ -5,21 +5,22 @@ import {
   fitTruing, predictUpMrad, sameTruing, setupWith, truingKind, truingRecord, usablePoints
 } from '../../core/ballistics/truing.js';
 import { comboLabel, sanitizeDope, sanitizeTruing } from '../../core/combos.js';
-import { formatFixed } from '../../core/format.js';
+import { formatDayMonth, formatFixed, formatShortDate, plural } from '../../core/format.js';
 import { unitShort } from '../../core/optics.js';
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { currentCombo, gridOf, opticOf, refs, state, weatherLine, weatherOf } from './calcState.js';
-import { clickOf, dayText, saveCombos, todayIso, unitMrad } from './dope.js';
+import { clickOf, saveCombos, unitMrad } from './dope.js';
 import { addLine, renderBallisticsView } from './view.js';
+import { getTodayIso } from '../../core/model.js';
 
 /* ------------------------ Abgleich (Truing) ------------------------ */
 // Genau ein Wert wird an die Messpunkte angepasst: die wirksame V0 – bei gemessener V0 ein Faktor auf den BC.
 // Vorschau (Rest je Punkt, Tafel vorher/nachher) → Übernehmen; Rückgängig stellt den vorigen Stand her.
 const isTrueDialogOpen = () => !byId('balTrueModal').classList.contains('hidden');
 const signed = (n, digits = 2) => (Math.abs(n) < 0.5 * 10 ** -digits ? formatFixed(0, digits) : `${n > 0 ? '+' : '−'}${formatFixed(Math.abs(n), digits)}`);
-export const pointsText = (n) => `${n} ${n === 1 ? 'Messpunkt' : 'Messpunkten'}`;
+export const pointsText = (n) => `${plural(n, 'Messpunkt', 'Messpunkten')}`;
 let trueFit = null;
 
 // „V0 312 m/s“ bzw. „BC 0,102 (× 0,85)“ (ohne Rechen-Grundlage nur „BC × 0,85“)
@@ -45,7 +46,7 @@ export function renderTrueBox(combo) {
   byId('btnBalTrue').disabled = !s.ok || (!usable && !combo.truing);
   byId('btnBalTrue').textContent = combo.truing ? 'Abgleich ansehen' : 'Abgleichen';
   if (!s.ok) info.textContent = 'Abgleich erst, wenn die Kombination vollständig ist.';
-  else if (s.truing) info.textContent = `Abgeglichen am ${dayText(s.truing.at)} aus ${pointsText(s.truing.points)}: rechnet mit ${truingValueText(s.truing, s.baseSetup)} statt ${baseValueText(s.truing.kind, s.baseSetup)}.`;
+  else if (s.truing) info.textContent = `Abgeglichen am ${formatShortDate(s.truing.at)} aus ${pointsText(s.truing.points)}: rechnet mit ${truingValueText(s.truing, s.baseSetup)} statt ${baseValueText(s.truing.kind, s.baseSetup)}.`;
   else if (combo.truing) info.textContent = 'Der gespeicherte Abgleich passt nicht mehr zur Kombination (V0 gemessen bzw. entfernt) – bitte neu abgleichen.';
   else if (usable) info.textContent = `Noch nicht abgeglichen – die Rechnung nutzt ${truingKind(combo) === 'bc' ? 'deine gemessene V0 und den BC der Packung' : 'V0 und BC der Packung'}.`;
   else info.textContent = 'Abgleich ab einem Messpunkt außerhalb der Fleck-Entfernung.';
@@ -84,9 +85,9 @@ function renderTruePoints(ctx, fit) {
     chk.dataset.use = p.id;
     chk.checked = p.use !== false;
     chk.disabled = atZero;
-    chk.setAttribute('aria-label', atZero ? `Punkt ${p.distanceM} m liegt auf der Fleck-Entfernung` : `Punkt ${p.distanceM} m vom ${dayText(p.date)} verwenden`);
+    chk.setAttribute('aria-label', atZero ? `Punkt ${p.distanceM} m liegt auf der Fleck-Entfernung` : `Punkt ${p.distanceM} m vom ${formatShortDate(p.date)} verwenden`);
     box.appendChild(chk);
-    cell(tr, dayText(p.date).slice(0, 6), 'text-left');
+    cell(tr, formatDayMonth(p.date), 'text-left');
     cell(tr, String(p.distanceM));
     cell(tr, formatFixed(p.upMrad, 2));
     cell(tr, before === null ? '–' : signed(before));
@@ -106,7 +107,7 @@ function renderTrueResult(ctx, fit) {
       : 'Für den Abgleich braucht es mindestens einen Messpunkt mit Haken außerhalb der Fleck-Entfernung.', 'text-slate-400 text-xs');
     return;
   }
-  const record = truingRecord(fit, null, todayIso());
+  const record = truingRecord(fit, null, getTodayIso());
   line(`Ergebnis aus ${pointsText(fit.used)}: ${fit.kind === 'bc' ? 'BC' : 'V0'} angepasst`, 'font-semibold text-white');
   if (fit.kind === 'bc') {
     line(`V0 ${formatFixed(ctx.baseSetup.v0Ref, 0)} m/s (gemessen, bleibt)`);
@@ -178,7 +179,7 @@ function renderTrueDialog() {
   renderTruePoints(ctx, fit);
   renderTrueResult(ctx, fit);
   renderTrueTable(ctx, fit);
-  const already = fit.ok && ctx.truing && sameTruing(ctx.truing, truingRecord(fit, null, todayIso()));
+  const already = fit.ok && ctx.truing && sameTruing(ctx.truing, truingRecord(fit, null, getTodayIso()));
   byId('btnBalTrueApply').disabled = !fit.ok || already;
   byId('btnBalTrueUndo').disabled = !ctx.combo.truing;
 }
@@ -213,7 +214,7 @@ export async function toggleTruePoint(pointId, use) {
 export async function applyTrue() {
   const ctx = trueContext();
   if (!ctx || !trueFit) return;
-  const truing = sanitizeTruing(truingRecord(trueFit, ctx.combo.truing, todayIso()));
+  const truing = sanitizeTruing(truingRecord(trueFit, ctx.combo.truing, getTodayIso()));
   replaceCombo({ ...ctx.combo, truing });
   closeTrueDialog();
   renderBallisticsView();

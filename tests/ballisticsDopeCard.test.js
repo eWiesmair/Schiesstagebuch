@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildDopeCard, dateText, dopeCardFilename, dopeCardHtml, isoDate, layoutDopeCard, renderDopeCardTo
+  buildDopeCard, dopeCardFilename, dopeCardHtml, layoutDopeCard, renderDopeCardTo
 } from '../src/js/core/ballistics/dopeCard.js';
 import { OPTIC_CATALOG, sanitizeOptic } from '../src/js/core/optics.js';
 import { MOA_PER_MRAD } from '../src/js/core/shotPlot.js';
@@ -80,8 +80,6 @@ describe('Schusstafel zum Mitnehmen: Inhalt', () => {
   });
 
   it('Datum und Dateiname', () => {
-    expect(dateText(DATE)).toBe('18.12.2026');
-    expect(isoDate(DATE)).toBe('2026-12-18');
     expect(dopeCardFilename('Testbüchse · Testoptik 3–15×50', DATE)).toBe('2026-12-18_Schusstafel_Testbuechse-Testoptik-3-15x50.png');
     expect(dopeCardFilename('', DATE)).toBe('2026-12-18_Schusstafel.png');
   });

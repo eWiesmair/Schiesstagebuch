@@ -10,7 +10,7 @@ import {
   planBackupSettings, planImport
 } from '../core/backup.js';
 import { MANTIS_DELETED_META_KEY, SYNC_SETTING_KEYS } from '../core/journal.js';
-import { formatCount, formatDateTime } from '../core/format.js';
+import { formatCount, formatDateTime, formatShortDate, plural } from '../core/format.js';
 import { currentBackupReminder } from './backupReminder.js';
 import { getTodayIso } from '../core/model.js';
 import { sanitizeScoringProfileList, sanitizeWeaponList } from '../core/masterdata.js';
@@ -28,7 +28,7 @@ import { renderAmmoPresetsUI } from './ammo.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { setSectionSummary } from './collapsible.js';
-import { markBackupDone, renderStorageStatus, shareOrDownloadJson } from './storage.js';
+import { markBackupDone, renderStorageStatus } from './storage.js';
 import { renderAllEditorUI } from './editor.js';
 import { renderHomeView } from './home.js';
 import { renderMasterView } from './master.js';
@@ -42,8 +42,8 @@ import { renderLaserImport, renderMantisImport } from './mantisImport.js';
 import { openSharedImportModal } from './sharedImport.js';
 import { renderImportUndo, runImportWithUndo, showImportToast } from './importUndo.js';
 import { refs } from './ballistics/calcState.js';
-import { dayText } from './ballistics/dope.js';
 import { truingValueText } from './ballistics/truing.js';
+import { shareOrDownload } from './export.js';
 
 export function renderBackupView() {
   const totalShots = store.sessions.reduce((acc, s) => acc + getSessionSummary(s).totalShots, 0);
@@ -114,7 +114,7 @@ export async function exportSharedMasterData() {
   if (!countSelectedShareRecords()) return showToast('Keine Stammdaten in der Auswahl.');
   const json = JSON.stringify(buildShareObject(store, categories, store.buildInfo), null, 2);
   const filename = `SchiessTagebuch_Stammdaten_${getTodayIso()}.json`;
-  const result = await shareOrDownloadJson(json, filename, 'Schießtagebuch-Stammdaten');
+  const result = await shareOrDownload(new Blob([json], { type: 'application/json' }), filename, 'Schießtagebuch-Stammdaten');
   if (result === 'shared') showToast('Stammdaten geteilt');
   else if (result === 'downloaded') showToast(`Stammdaten gespeichert: ${filename}`);
 }
@@ -199,7 +199,7 @@ export function buildBackupJsonString() {
 // Vollständiges Backup: am Handy über das Teilen-Menü (iCloud Drive, Google Drive, Mail …), sonst als Download
 export async function exportJsonBackup() {
   const filename = `SchiessTagebuch_Backup_${getTodayIso()}.json`;
-  const result = await shareOrDownloadJson(buildBackupJsonString(), filename, 'Schießtagebuch-Backup');
+  const result = await shareOrDownload(new Blob([buildBackupJsonString()], { type: 'application/json' }), filename, 'Schießtagebuch-Backup');
   if (result === 'aborted') return;
   await markBackupDone();
   showToast(result === 'shared' ? 'Backup geteilt' : `Backup gespeichert: ${filename}`);
@@ -245,8 +245,8 @@ export async function importJsonBackup(file) {
   }
   const confirmImport = (takeTruing) => {
     const extras = [
-      newWeapons ? `${newWeapons} Waffen` : '', newAmmo ? `${newAmmo} Munitions-Datensätze` : '', newOptics ? `${newOptics} Optiken` : '', newCombos ? `${newCombos} Kombinationen` : '', newDope ? `${newDope} ${newDope === 1 ? 'Messpunkt' : 'Messpunkte'}` : '',
-      takeTruing.length ? `${takeTruing.length} ${takeTruing.length === 1 ? 'Abgleich' : 'Abgleiche'} aus dem Backup` : '',
+      newWeapons ? `${newWeapons} Waffen` : '', newAmmo ? `${newAmmo} Munitions-Datensätze` : '', newOptics ? `${newOptics} Optiken` : '', newCombos ? `${newCombos} Kombinationen` : '', newDope ? `${plural(newDope, 'Messpunkt', 'Messpunkte')}` : '',
+      takeTruing.length ? `${plural(takeTruing.length, 'Abgleich', 'Abgleiche')} aus dem Backup` : '',
       newRanges ? `${newRanges} Schießstände` : '', newTargets ? `${newTargets} Scheiben` : '', newProfiles ? `${newProfiles} Wertungsmodi` : '',
       newClubs ? `${newClubs} Vereine` : '', newShooter ? 'Schützendaten' : '',
       newAuthority ? `${newAuthority} Behördenkontakte/Kontrollen` : '',
@@ -280,7 +280,7 @@ function openTruingChoice(truingPlan, next) {
       preselect: t.newer === 'file',
       changes: [
         row('Abgleich', value(t.local.truing, combo), value(t.file.truing, combo)),
-        row('Abgeglichen am', t.local.truing && t.local.truing.at ? dayText(t.local.truing.at) : '—', t.file.truing && t.file.truing.at ? dayText(t.file.truing.at) : '—'),
+        row('Abgeglichen am', t.local.truing && t.local.truing.at ? formatShortDate(t.local.truing.at) : '—', t.file.truing && t.file.truing.at ? formatShortDate(t.file.truing.at) : '—'),
         row('Messpunkte verwendet', `${t.local.used} von ${t.local.total}`, `${t.file.used} von ${t.file.total}`)
       ].filter(c => c.from !== c.to)
     };

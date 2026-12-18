@@ -9,8 +9,9 @@ import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
-import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, confirmRemoveMaster, createMasterRow, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
+import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, confirmRemoveMaster, createMasterRow, expandMasterSection, setError, setMasterSummary } from './common.js';
 import { renderTargetPreview } from '../targetSvg.js';
+import { persist } from '../persist.js';
 
 let profileFormMode = 'rings';   // 'rings' | 'ipsc-minor' | 'ipsc-major' | 'plates'
 // Zielscheiben-Icon, das zur Wertung gehört (beim Wechsel der Wertung mitgewählt)

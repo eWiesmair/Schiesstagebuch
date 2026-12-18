@@ -3,7 +3,7 @@ import { dbGetMeta, dbGetTrash, dbMoveSessionsToTrash, dbRestoreFromTrash, dbSet
 import { mergeMantisDeletedIds } from '../core/journal.js';
 import { addDeletedMantisIds, MANTIS_DELETED_META_KEY } from '../core/mantisImport.js';
 import { summarizeEntry } from '../core/entry.js';
-import { formatShortDate } from '../core/format.js';
+import { formatShortDate, plural } from '../core/format.js';
 import { cloneSessionToEditor } from '../core/model.js';
 import { addToTrash, daysUntilPurge, pruneTrash, restoreTrashedSession, TRASH_DAYS } from '../core/trash.js';
 import { store } from '../store.js';
@@ -105,7 +105,7 @@ export function confirmEmptyTrash() {
   if (!count) return;
   openConfirm(
     'Papierkorb leeren?',
-    `${count} ${count === 1 ? 'Eintrag wird' : 'Einträge werden'} endgültig gelöscht und ${count === 1 ? 'kann' : 'können'} nicht mehr wiederhergestellt werden.`,
+    `${plural(count, 'Eintrag wird', 'Einträge werden')} endgültig gelöscht und ${count === 1 ? 'kann' : 'können'} nicht mehr wiederhergestellt werden.`,
     () => saveTrash([], 'Papierkorb geleert'),
     { okLabel: 'Endgültig löschen' }
   );
@@ -158,7 +158,7 @@ export function renderTrashSection() {
   byId('trashDays').textContent = String(TRASH_DAYS);
   const count = byId('trashCount');
   count.textContent = String(items.length);
-  count.setAttribute('aria-label', `${items.length} ${items.length === 1 ? 'Eintrag' : 'Einträge'} im Papierkorb`);
+  count.setAttribute('aria-label', `${plural(items.length, 'Eintrag', 'Einträge')} im Papierkorb`);
   count.classList.toggle('hidden', items.length === 0);
-  setSectionSummary('backupCleanup', items.length ? `Papierkorb: ${items.length} ${items.length === 1 ? 'Eintrag' : 'Einträge'}` : '');
+  setSectionSummary('backupCleanup', items.length ? `Papierkorb: ${plural(items.length, 'Eintrag', 'Einträge')}` : '');
 }

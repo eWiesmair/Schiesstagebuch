@@ -1,5 +1,6 @@
 // Nachweis: Behördenkontakte, Kontrollen und Überprüfungen – reine Funktionen.
 import { createId } from './model.js';
+import { cleanText } from './format.js';
 
 export const AUTHORITY_TYPES = [
   { id: 'check', label: 'Kontrolle / Überprüfung', short: 'Kontrolle' },
@@ -17,9 +18,8 @@ export const AUTHORITY_RESULTS = [
 ];
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
-const clean = (v, max) => String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
 // Notiz: Zeilenumbrüche bleiben erhalten, sonst wie clean
-const cleanText = (v, max) => String(v === null || v === undefined ? '' : v)
+const cleanNote = (v, max) => String(v === null || v === undefined ? '' : v)
   .replace(/\r\n?/g, '\n').split('\n').map(l => l.replace(/[ \t]+/g, ' ').trim()).join('\n')
   .replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
 const isoDate = (v) => (typeof v === 'string' && ISO.test(v.trim()) ? v.trim() : '');
@@ -36,19 +36,19 @@ export const authorityResultLabel = (id) => (AUTHORITY_RESULTS.find(r => r.id ==
 export function sanitizeAuthorityEntry(raw, nowIso = new Date().toISOString()) {
   if (!raw || typeof raw !== 'object') return null;
   const date = isoDate(raw.date);
-  const authority = clean(raw.authority, 120);
+  const authority = cleanText(raw.authority, 120);
   if (!date || !authority) return null;
   return {
-    id: clean(raw.id, 80) || `a_${createId()}`,
+    id: cleanText(raw.id, 80) || `a_${createId()}`,
     date,
     type: AUTHORITY_TYPES.some(t => t.id === raw.type) ? raw.type : 'other',
     authority,
-    person: clean(raw.person, 120),
-    reference: clean(raw.reference, 80),
-    subject: clean(raw.subject, 200),
+    person: cleanText(raw.person, 120),
+    reference: cleanText(raw.reference, 80),
+    subject: cleanText(raw.subject, 200),
     result: AUTHORITY_RESULTS.some(r => r.id === raw.result) ? raw.result : '',
     followUp: isoDate(raw.followUp),
-    note: cleanText(raw.note, 2000),
+    note: cleanNote(raw.note, 2000),
     updatedAt: validTs(raw.updatedAt) || nowIso
   };
 }

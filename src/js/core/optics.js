@@ -3,7 +3,8 @@
 import { createId } from './model.js';
 import { findReticle } from './reticles.js';
 import { MOA_PER_MRAD } from './shotPlot.js';
-import { formatPlain } from './format.js';
+import { cleanText, formatPlain } from './format.js';
+import { parseDecimal } from './util.js';
 
 export const OPTIC_UNITS = [
   { id: 'mrad', label: 'mrad (MIL)' },
@@ -16,12 +17,11 @@ export const FOCAL_PLANES = [
 const UNIT_IDS = OPTIC_UNITS.map(u => u.id);
 const PLANE_IDS = FOCAL_PLANES.map(p => p.id);
 
-const clean = (v, max) => String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
 
 // Zahl aus Eingabe oder gespeichertem Wert: Zahl im Bereich, sonst null (leer oder ungültig)
 export function toNumberOrNull(value, min, max) {
   if (value === null || value === undefined || value === '') return null;
-  const n = typeof value === 'number' ? value : Number(String(value).trim().replace(',', '.'));
+  const n = parseDecimal(value);
   return Number.isFinite(n) && n >= min && n <= max ? Math.round(n * 10000) / 10000 : null;
 }
 
@@ -34,7 +34,7 @@ export function parseAngleText(text, unit = 'mrad') {
   if (!s) return { value: null };
   const m = s.match(/^(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?\s*(mrad|mil|mils|moa|cm(?:\s*\/\s*100\s*m)?)?$/);
   if (!m) return null;
-  let n = Number(m[1].replace(',', '.'));
+  let n = parseDecimal(m[1]);
   if (m[2]) n /= Number(m[2]);
   if (!Number.isFinite(n) || n < 0) return null;
   const given = !m[3] ? unit : (m[3] === 'moa' ? 'moa' : 'mrad');
@@ -46,7 +46,7 @@ export function parseAngleText(text, unit = 'mrad') {
 
 export function sanitizeOptic(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  const name = clean(raw.name, 120);
+  const name = cleanText(raw.name, 120);
   if (!name) return null;
   const focalPlane = PLANE_IDS.includes(raw.focalPlane) ? raw.focalPlane : 'sfp';
   let magMin = toNumberOrNull(raw.magMin, 0.5, 100);
@@ -55,7 +55,7 @@ export function sanitizeOptic(raw) {
   const zeroStop = raw.zeroStop === true;
   const reticle = findReticle(raw.reticleId);
   return {
-    id: clean(raw.id, 80) || `opt_${createId()}`,
+    id: cleanText(raw.id, 80) || `opt_${createId()}`,
     name,
     catalogId: OPTIC_CATALOG.some(c => c.catalogId === raw.catalogId) ? raw.catalogId : '',
     focalPlane,
@@ -71,8 +71,8 @@ export function sanitizeOptic(raw) {
     turretCaps: raw.turretCaps === true,
     reticleId: reticle ? reticle.id : '',
     // eigenes Absehen ohne Katalog-Eintrag: nur der Name (Haltepunkt als Zahl)
-    reticleName: reticle ? '' : clean(raw.reticleName, 60),
-    remark: clean(raw.remark, 160)
+    reticleName: reticle ? '' : cleanText(raw.reticleName, 60),
+    remark: cleanText(raw.remark, 160)
   };
 }
 

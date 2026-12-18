@@ -1,5 +1,5 @@
 // Statistik-Ansicht: Kennzahlen, Leistungsverlauf, Waffen-Tabelle.
-import { escapeHtml, formatGermanDecimal, formatHitFactor, formatShortDate } from '../core/format.js';
+import { escapeHtml, formatGermanDecimal, formatHitFactor, formatShortDate, plural } from '../core/format.js';
 import { getWeaponLabel } from '../core/model.js';
 import { getCompetitionName } from '../core/competition.js';
 import { getSessionType } from '../core/scoring.js';
@@ -239,7 +239,7 @@ export function renderTrendChart(allItems, sameMode) {
   }
 
   const yearNode = (p) => {
-    const title = `${p.year}: Ø ${formatMetric(p.val)} aus ${p.count} ${p.count === 1 ? 'Eintrag' : 'Einträgen'}`;
+    const title = `${p.year}: Ø ${formatMetric(p.val)} aus ${plural(p.count, 'Eintrag', 'Einträgen')}`;
     const x = p.x.toFixed(1), y = p.y.toFixed(1);
     return `
       <g class="chart-year">

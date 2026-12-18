@@ -8,8 +8,9 @@ import { byId } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
 import { renderTargetPreview } from '../targetSvg.js';
-import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, confirmRemoveMaster, createMasterRow, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
+import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, confirmRemoveMaster, createMasterRow, expandMasterSection, setError, setMasterSummary } from './common.js';
 import { renderProfileList } from './profiles.js';
+import { persist } from '../persist.js';
 
 let formInnerScoring = 'x';
 

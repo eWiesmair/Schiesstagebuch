@@ -8,6 +8,7 @@
 // Gespeichert gerätebezogen unter IMPORT_UNDO_META_KEY (nicht abgeglichen, nicht im Backup); nur der letzte Import,
 // höchstens IMPORT_UNDO_DAYS Tage (3A).
 import { hashRecord, SYNC_LIST_KINDS } from './journal.js';
+import { plural } from './format.js';
 
 export const IMPORT_UNDO_VERSION = 1;
 export const IMPORT_UNDO_DAYS = 30;
@@ -154,7 +155,7 @@ export function describeImportUndo(undo) {
   const parts = [
     undo.added ? `${undo.added} neu` : '',
     undo.updated ? `${undo.updated} aktualisiert` : '',
-    undo.records ? `${undo.records} ${undo.records === 1 ? 'Stammdaten-Änderung' : 'Stammdaten-Änderungen'}` : ''
+    undo.records ? `${plural(undo.records, 'Stammdaten-Änderung', 'Stammdaten-Änderungen')}` : ''
   ].filter(Boolean);
   return `${undo.label} · ${parts.join(', ') || 'keine Änderungen'}`;
 }

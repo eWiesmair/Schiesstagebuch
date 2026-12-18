@@ -1,6 +1,8 @@
 // Stammdaten: Scheiben – Abmessungen (maßstabsgetreu, für Trefferbild und Foto-Auswertung) und Punktewertung.
 // Gleiche Kreise können verschieden gewertet werden (z. B. Präzision „1–10 + X“ oder „1–11“): je Wertung eine Scheibe.
 // Ohne Maße („Ringe 0–5“) gibt eine Scheibe nur den Höchstwert vor (kein Trefferbild).
+import { cleanText } from './format.js';
+import { clampInt, createId, parseDecimal, roundTo } from './util.js';
 
 export const MAX_TARGET_RINGS = 20;
 export const MIN_TARGET_RING_MAX = 1;
@@ -10,31 +12,23 @@ export const MAX_TARGET_MM = 1000;
 /** Wertung der inneren Zone (Innenzehner/Mitte): „x“ = X, zählt wie der höchste Ring · „plus“ = eigene Zahl (höchster Ring + 1). */
 export const INNER_SCORING = ['x', 'plus'];
 
-const clean = (v, max) => String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
-const round1 = (v) => Math.round(v * 10) / 10;
+const round1 = (v) => roundTo(v, 1);
 
+// Leer zählt (wie bisher) als 0, also als Untergrenze; nur Ungültiges nimmt den Ersatzwert
 function num(v, min, max, fallback) {
-  const n = Number(String(v === null || v === undefined ? '' : v).replace(',', '.'));
+  const n = String(v === null || v === undefined ? '' : v).trim() === '' ? 0 : parseDecimal(v);
   if (!Number.isFinite(n)) return fallback;
   return round1(Math.min(max, Math.max(min, n)));
 }
 
-function int(v, min, max, fallback) {
-  const n = Number(v);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.min(max, Math.max(min, Math.round(n)));
-}
 
 function newTargetId() {
-  const rnd = globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function'
-    ? globalThis.crypto.randomUUID()
-    : `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
-  return `tg_${rnd}`;
+  return `tg_${createId()}`;
 }
 
 /** Kürzel für den Foto-Link (scheibe=…): Kleinbuchstaben und Ziffern aus dem Namen. */
 export function targetCodeFromName(name) {
-  return clean(name, 60).toLowerCase()
+  return cleanText(name, 60).toLowerCase()
     .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
     .replace(/[^a-z0-9]+/g, '').slice(0, 20);
 }
@@ -76,21 +70,21 @@ export function defaultTargets() {
  */
 export function sanitizeTarget(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  const name = clean(raw.name, 60);
+  const name = cleanText(raw.name, 60);
   if (!name) return null;
   const scaled = Boolean(raw.scaled);
-  const innerLabel = clean(raw.innerLabel, 20) || 'Innenzehner';
+  const innerLabel = cleanText(raw.innerLabel, 20) || 'Innenzehner';
   const code = targetCodeFromName(raw.code) || targetCodeFromName(name) || 'scheibe';
-  const base = { id: clean(raw.id, 80) || newTargetId(), name, code, scaled, innerLabel };
+  const base = { id: cleanText(raw.id, 80) || newTargetId(), name, code, scaled, innerLabel };
   if (!scaled) {
     return {
       ...base,
-      ringMax: int(raw.ringMax, MIN_TARGET_RING_MAX, MAX_TARGET_RING_MAX, 10),
+      ringMax: clampInt(raw.ringMax, MIN_TARGET_RING_MAX, MAX_TARGET_RING_MAX, 10),
       innerScoring: 'x',
       rings: null, topDiameter: null, ringWidth: null, innerDiameter: null, blackFrom: null, caliber: null
     };
   }
-  const rings = int(raw.rings, 1, MAX_TARGET_RINGS, 10);
+  const rings = clampInt(raw.rings, 1, MAX_TARGET_RINGS, 10);
   const innerScoring = INNER_SCORING.includes(raw.innerScoring) ? raw.innerScoring : 'x';
   const topDiameter = num(raw.topDiameter, 0.5, MAX_TARGET_MM, 50);
   const ringWidth = num(raw.ringWidth, 0.5, MAX_TARGET_MM, 25);
@@ -103,7 +97,7 @@ export function sanitizeTarget(raw) {
     topDiameter,
     ringWidth,
     innerDiameter,
-    blackFrom: int(raw.blackFrom, 0, rings, 0), // 0 = ohne schwarzen Spiegel
+    blackFrom: clampInt(raw.blackFrom, 0, rings, 0), // 0 = ohne schwarzen Spiegel
     caliber: num(raw.caliber, 4, 13, 9)
   };
 }
@@ -199,7 +193,7 @@ export function resolveSessionTarget(src, targetType) {
   const own = src && sanitizeTarget(src.target);
   if (own) return own;
   const face = targetType === 'target' ? ((src && src.targetFace) || 'precision') : '';
-  return legacySessionTarget(targetType, face, int(src && src.ringMax, MIN_TARGET_RING_MAX, MAX_TARGET_RING_MAX, 10));
+  return legacySessionTarget(targetType, face, clampInt(src && src.ringMax, MIN_TARGET_RING_MAX, MAX_TARGET_RING_MAX, 10));
 }
 
 /** Symbol in Grafik/Wasserzeichen: 'duel' | 'lp' | 'precision' (nach Kürzel bzw. Maßen). */

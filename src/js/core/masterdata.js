@@ -1,10 +1,11 @@
 // Stammdaten: Waffen und Wertungsmodi. Sie bestimmen Waffen-Icon bzw. Wertung, Scheibe & Zielscheiben-Icon.
 import { extractCaliberFromWeaponName, normalizeCaliber } from './ammo.js';
-import { compareAlphanumeric, sortByName } from './format.js';
+import { cleanText, compareAlphanumeric, sortByName } from './format.js';
 import { cloneSessionToEditor, createId, defaultTargetType } from './model.js';
 import { toNumberOrNull } from './optics.js';
 import { getRingMax, normalizeScoringMode } from './scoring.js';
 import { defaultTargets, legacyProfileTargetId, resolveSessionTarget, sanitizeTargetList } from './targets.js';
+import { parseDecimal } from './util.js';
 
 export const WEAPON_TYPES = [
   { id: 'pistol', label: 'Pistole' },
@@ -21,7 +22,6 @@ export const TARGET_TYPES = [
 
 const WEAPON_TYPE_IDS = WEAPON_TYPES.map(t => t.id);
 const TARGET_TYPE_IDS = TARGET_TYPES.map(t => t.id);
-const clean = (v, max) => String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
 const MAX_CALIBERS = 6;
 
 /* ------------------------------- Waffen ---------------------------------- */
@@ -32,7 +32,7 @@ export function sanitizeCalibers(raw) {
   const out = [];
   const seen = new Set();
   parts.forEach(c => {
-    const text = clean(c, 40);
+    const text = cleanText(c, 40);
     const key = normalizeCaliber(text);
     if (!text || seen.has(key)) return;
     seen.add(key);
@@ -40,11 +40,6 @@ export function sanitizeCalibers(raw) {
   });
   return out.slice(0, MAX_CALIBERS);
 }
-
-export const TWIST_DIRECTIONS = [
-  { id: 'right', label: 'rechts' },
-  { id: 'left', label: 'links' }
-];
 
 // Laufdaten je Kaliber (Ballistik): [{ caliber, lengthMm, twistIn, twistDir }] – nur für Kaliber der Waffe,
 // ohne Leere und Doppelte. Lauflänge in mm, Drall in Zoll pro Umdrehung (1:16″ → 16).
@@ -72,7 +67,7 @@ export function parseBarrelLength(text) {
   if (!s) return { value: null };
   const m = s.match(/^(\d+(?:[.,]\d+)?)\s*(mm|cm|"|″|in|inch|zoll)?$/);
   if (!m) return null;
-  let n = Number(m[1].replace(',', '.'));
+  let n = parseDecimal(m[1]);
   if (m[2] === 'cm') n *= 10;
   else if (m[2] && m[2] !== 'mm') n *= 25.4;
   const value = toNumberOrNull(Math.round(n * 10) / 10, 50, 2000);
@@ -85,7 +80,7 @@ export function parseTwist(text) {
   if (!s) return { value: null };
   const m = s.match(/^(?:1\s*[:/]\s*)?(\d+(?:[.,]\d+)?)\s*(mm|"|″|in|inch|zoll)?$/);
   if (!m) return null;
-  let n = Number(m[1].replace(',', '.'));
+  let n = parseDecimal(m[1]);
   if (m[2] === 'mm') n /= 25.4;
   const value = toNumberOrNull(Math.round(n * 100) / 100, 1, 100);
   return value === null ? null : { value };
@@ -108,12 +103,12 @@ export function getBarrel(weapon, caliber) {
 
 export function sanitizeWeapon(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  const name = clean(raw.name, 120);
+  const name = cleanText(raw.name, 120);
   if (!name) return null;
   // früher ein einzelnes Feld "caliber"
   const calibers = sanitizeCalibers(Array.isArray(raw.calibers) ? raw.calibers : raw.caliber);
   const weapon = {
-    id: clean(raw.id, 80) || `w_${createId()}`,
+    id: cleanText(raw.id, 80) || `w_${createId()}`,
     name,
     icon: WEAPON_TYPE_IDS.includes(raw.icon) ? raw.icon : 'pistol',
     calibers
@@ -152,7 +147,7 @@ export function findWeaponForState(weapons, state) {
 
 // Kaliber einer Aktivität: gewähltes Kaliber, sonst das einzige der Waffe, sonst aus dem Namen ("Name - Kaliber")
 export function getActiveCaliber(weapons, state) {
-  const own = clean(state && state.weaponCaliber, 40);
+  const own = cleanText(state && state.weaponCaliber, 40);
   if (own) return own;
   const w = findWeaponForState(weapons, state);
   if (w) return w.calibers.length === 1 ? w.calibers[0] : '';
@@ -179,11 +174,6 @@ export function getAmmoForWeapon(ammo, weapons, state) {
   const key = normalizeCaliber(weaponCaliber);
   const sorted = sortAmmo(ammo);
   return { weaponCaliber, filtered: Boolean(key), list: key ? sorted.filter(a => normalizeCaliber(a.caliber) === key) : sorted };
-}
-
-export function weaponTypeLabel(icon) {
-  const t = WEAPON_TYPES.find(x => x.id === icon);
-  return t ? t.label : 'Pistole';
 }
 
 /* ----------------------------- Wertungsmodi ------------------------------ */
@@ -220,18 +210,18 @@ export function resolveStartupMasterData(savedProfiles, savedTargets) {
 
 export function sanitizeScoringProfile(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  const name = clean(raw.name, 60);
+  const name = cleanText(raw.name, 60);
   if (!name) return null;
   const mode = normalizeScoringMode(raw.mode);
   const targetType = TARGET_TYPE_IDS.includes(raw.targetType) ? raw.targetType : defaultTargetType(mode);
   return {
-    id: clean(raw.id, 80) || `sp_${createId()}`,
+    id: cleanText(raw.id, 80) || `sp_${createId()}`,
     name,
     mode,
     ipscFactor: raw.ipscFactor === 'major' ? 'major' : 'minor',
     targetType,
     // Scheibe aus den Stammdaten (nur Ringwertung); alte Form (Art der Zielscheibe) → passende Vorlage
-    targetId: mode !== 'rings' ? '' : (clean(raw.targetId, 80) || legacyProfileTargetId(targetType, raw.targetFace || 'precision')),
+    targetId: mode !== 'rings' ? '' : (cleanText(raw.targetId, 80) || legacyProfileTargetId(targetType, raw.targetFace || 'precision')),
     sortRoundHitsDesc: raw.sortRoundHitsDesc !== undefined ? Boolean(raw.sortRoundHitsDesc) : true,
     showXCount: raw.showXCount !== undefined ? Boolean(raw.showXCount) : mode === 'rings'
   };

@@ -11,11 +11,9 @@ import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
 import { applyMasterDataChange } from '../sessions.js';
 import { renderComboList } from './combos.js';
-import {
-  CHOICE_BASE, CHOICE_OFF, CHOICE_ON, confirmRemoveMaster, createMasterRow, emptyHint, expandMasterSection, groupHeading,
-  persist, setError, setMasterSummary
-} from './common.js';
+import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, confirmRemoveMaster, createMasterRow, emptyHint, expandMasterSection, groupHeading, setError, setMasterSummary } from './common.js';
 import { formatPlain } from '../../core/format.js';
+import { persist } from '../persist.js';
 
 const WEAPON_ICON_PATHS = {
   pistol: ['0 0 120 70', 'M10 14h84c4 0 7 2 8 5l3 3h-5v5l-4 3v5l8 27c1 3-1 5-4 5H80c-3 0-5-2-6-5l-7-22H48l-3 7c-1 2-3 3-5 3H30c-3 0-5-2-5-5v-8H14l-4-4V14zm26 19v10h11l3-10H36z'],

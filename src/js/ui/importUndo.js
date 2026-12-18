@@ -3,7 +3,7 @@
 // Planung und Rückgängig-Regeln: core/importUndo.js.
 import { IMPORT_UNDO_META_KEY } from '../core/constants.js';
 import { dbDeleteMeta, dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
-import { formatDateTime } from '../core/format.js';
+import { formatDateTime, plural } from '../core/format.js';
 import {
   buildImportUndo, describeImportUndo, isImportUndoExpired, planImportUndo, sanitizeImportUndo
 } from '../core/importUndo.js';
@@ -103,7 +103,6 @@ export function showImportToast(message, undo) {
   showToast(message, undo ? { action: { label: 'Rückgängig', run: confirmImportUndo } } : {});
 }
 
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 export function confirmImportUndo() {
   const undo = store.importUndo;

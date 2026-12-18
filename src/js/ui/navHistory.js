@@ -31,10 +31,6 @@ export function recordView(view) {
   } catch { /* Verlauf nicht verfügbar */ }
 }
 
-export function currentStack() {
-  return stack.slice();
-}
-
 // handler(fromView, toView, undo) übernimmt Zurück/Vor; undo() stellt den eben verlassenen Eintrag wieder her
 // (z. B. wenn Zurück nur einen Dialog geschlossen hat).
 export function bindNavHistory(handler) {

@@ -9,7 +9,8 @@ import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { renderAllEditorUI } from '../editor.js';
 import { applyMasterDataChange } from '../sessions.js';
-import { confirmRemoveMaster, contactLink, createMasterRow, emptyHint, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
+import { confirmRemoveMaster, contactLink, createMasterRow, emptyHint, expandMasterSection, setError, setMasterSummary } from './common.js';
+import { persist } from '../persist.js';
 
 // Textfelder des Formulars (Land, Distanzen und Öffnungszeiten werden eigens behandelt)
 const RANGE_FIELDS = {

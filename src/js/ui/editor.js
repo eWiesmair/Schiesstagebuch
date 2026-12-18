@@ -1,5 +1,5 @@
 // Navigation, Status-Anzeigen, Tabs und das Setup einer Aktivität.
-import { formatShortDate, sortByName } from '../core/format.js';
+import { formatShortDate, plural, sortByName } from '../core/format.js';
 import { isShootingSession } from '../core/sessionType.js';
 import {
   applyProfileToState, applyWeaponToState, countHits, findProfileForState, findWeaponForState,
@@ -11,7 +11,7 @@ import { clearMismatchedAmmo, renderAmmoPresetsUI } from './ammo.js';
 import { renderBackupView } from './backup.js';
 import { openConfirm } from './dialogs.js';
 import { renderDisciplineUI } from './discipline.js';
-import { byId } from './dom.js';
+import { addCurrentOption, addOption, byId, fillSelect } from './dom.js';
 import { markDirty } from './draft.js';
 import { renderKeypadUI, renderRoundsUI } from './hits.js';
 import { renderHomeView } from './home.js';
@@ -173,7 +173,7 @@ export function selectScoringProfileById(id) {
     renderSetupUI();
     openConfirm(
       'Scheibe wechseln?',
-      `„${profile.name}“ wertet bis ${ringMax}. ${lost} ${lost === 1 ? 'Treffer ist' : 'Treffer sind'} höher und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
+      `„${profile.name}“ wertet bis ${ringMax}. ${plural(lost, 'Treffer ist', 'Treffer sind')} höher und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
       apply,
       { okLabel: 'Treffer entfernen' }
     );
@@ -186,29 +186,14 @@ function renderWeaponSelect() {
   const select = byId('selectWeapon');
   const current = findWeaponForState(store.customWeapons, store.state);
   const currentName = (store.state.weaponName || '').trim();
-  select.innerHTML = '';
-  const placeholder = document.createElement('option');
-  placeholder.value = '';
-  placeholder.textContent = store.customWeapons.length ? '— Waffe wählen —' : '— Noch keine Waffen in den Stammdaten —';
-  select.appendChild(placeholder);
+  fillSelect(select, [], { first: ['', store.customWeapons.length ? '— Waffe wählen —' : '— Noch keine Waffen in den Stammdaten —'] });
   groupWeaponsByType(store.customWeapons).forEach(g => {
     const og = document.createElement('optgroup');
     og.label = g.label;
-    g.items.forEach(w => {
-      const opt = document.createElement('option');
-      opt.value = w.id;
-      opt.textContent = w.calibers.length ? `${w.name} (${w.calibers.join(', ')})` : w.name;
-      og.appendChild(opt);
-    });
+    g.items.forEach(w => addOption(og, w.id, w.calibers.length ? `${w.name} (${w.calibers.join(', ')})` : w.name));
     select.appendChild(og);
   });
-  if (currentName && !current) {
-    const opt = document.createElement('option');
-    opt.value = '__current__';
-    opt.textContent = `${currentName} (nicht in den Stammdaten)`;
-    select.appendChild(opt);
-  }
-  select.value = current ? current.id : (currentName ? '__current__' : '');
+  select.value = current ? current.id : (currentName ? addCurrentOption(select, currentName) : '');
 
   // Kaliber-Schnellauswahl nur bei mehreren Kalibern
   const multi = Boolean(current && current.calibers.length > 1);
@@ -244,24 +229,9 @@ function renderRangeSelect() {
   const select = byId('selectRange');
   const current = findRangeForState(store.customRanges, store.state);
   const currentName = (store.state.location || '').trim();
-  select.innerHTML = '';
-  const placeholder = document.createElement('option');
-  placeholder.value = '';
-  placeholder.textContent = store.customRanges.length ? '— Kein Schießstand —' : '— Noch keine Schießstände in den Stammdaten —';
-  select.appendChild(placeholder);
-  sortByName(store.customRanges).forEach(r => {
-    const opt = document.createElement('option');
-    opt.value = r.id;
-    opt.textContent = r.city ? `${r.name} (${r.city})` : r.name;
-    select.appendChild(opt);
-  });
-  if (currentName && !current) {
-    const opt = document.createElement('option');
-    opt.value = '__current__';
-    opt.textContent = `${currentName} (nicht in den Stammdaten)`;
-    select.appendChild(opt);
-  }
-  select.value = current ? current.id : (currentName ? '__current__' : '');
+  fillSelect(select, sortByName(store.customRanges).map(r => [r.id, r.city ? `${r.name} (${r.city})` : r.name]),
+    { first: ['', store.customRanges.length ? '— Kein Schießstand —' : '— Noch keine Schießstände in den Stammdaten —'] });
+  select.value = current ? current.id : (currentName ? addCurrentOption(select, currentName) : '');
 }
 
 // Schnellauswahl Distanz: Distanzen des gewählten Stands, sonst Standardwerte

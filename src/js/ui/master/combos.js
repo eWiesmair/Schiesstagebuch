@@ -7,9 +7,10 @@ import { toNumberOrNull } from '../../core/optics.js';
 import { MOA_PER_MRAD } from '../../core/shotPlot.js';
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
-import { byId } from '../dom.js';
-import { confirmRemoveMaster, createMasterRow, emptyHint, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
+import { addOption, byId, fillSelect } from '../dom.js';
+import { confirmRemoveMaster, createMasterRow, emptyHint, expandMasterSection, setError, setMasterSummary } from './common.js';
 import { formatFixed } from '../../core/format.js';
+import { persist } from '../persist.js';
 
 const refs = () => ({ weapons: store.customWeapons, optics: store.customOptics, ammo: store.customAmmo });
 const byName = (a, b) => a.localeCompare(b, 'de');
@@ -53,12 +54,11 @@ export function renderComboList() {
 
 // Zusatz im Lösch-Dialog von Waffe, Optik und Munition: " In 2 Kombinationen verwendet."
 /* -------------------------------- Formular -------------------------------- */
-function fillSelect(id, options, value, emptyLabel) {
+// Auswahl füllen; leer → Hinweis-Eintrag; gespeicherter Wert, der fehlt, bleibt als „(nicht mehr vorhanden)“ wählbar
+function fillComboSelect(id, options, value, emptyLabel) {
   const sel = byId(id);
-  sel.innerHTML = '';
-  if (!options.length) sel.append(new Option(emptyLabel, ''));
-  options.forEach(([v, label]) => sel.append(new Option(label, v)));
-  if (value && !options.some(([v]) => v === value)) sel.append(new Option(`${value} (nicht mehr vorhanden)`, value));
+  fillSelect(sel, options, { first: options.length ? null : ['', emptyLabel] });
+  if (value && !options.some(([v]) => v === value)) addOption(sel, value, `${value} (nicht mehr vorhanden)`);
   sel.value = value || (options[0] ? options[0][0] : '');
 }
 
@@ -70,22 +70,22 @@ function selectedWeapon() {
 function fillCaliberAndAmmo(caliber, ammoId) {
   const w = selectedWeapon();
   const calibers = w ? w.calibers || [] : [];
-  fillSelect('comboFormCaliber', calibers.map(c => [c, c]), caliber || calibers[0] || '', '– Waffe ohne Kaliber –');
+  fillComboSelect('comboFormCaliber', calibers.map(c => [c, c]), caliber || calibers[0] || '', '– Waffe ohne Kaliber –');
   const key = normalizeCaliber(byId('comboFormCaliber').value);
   const ammo = store.customAmmo
     .filter(a => key && normalizeCaliber(a.caliber) === key)
     .map(a => [a.id, a.name])
     .sort((a, b) => byName(a[1], b[1]));
-  fillSelect('comboFormAmmo', ammo, ammoId, '– keine Munition in diesem Kaliber –');
+  fillComboSelect('comboFormAmmo', ammo, ammoId, '– keine Munition in diesem Kaliber –');
 }
 
 function writeComboForm(c) {
   const v = c || {};
   const txt = (n) => (n === null || n === undefined ? '' : String(n).replace('.', ','));
   const weapons = [...store.customWeapons].sort((a, b) => byName(a.name, b.name)).map(w => [w.id, w.name]);
-  fillSelect('comboFormWeapon', weapons, v.weaponId, '– keine Waffe angelegt –');
+  fillComboSelect('comboFormWeapon', weapons, v.weaponId, '– keine Waffe angelegt –');
   const optics = store.customOptics.map(o => [o.id, o.name]);
-  fillSelect('comboFormOptic', optics, v.opticId, '– keine Optik angelegt –');
+  fillComboSelect('comboFormOptic', optics, v.opticId, '– keine Optik angelegt –');
   fillCaliberAndAmmo(v.caliber, v.ammoId);
   byId('comboFormSightHeight').value = txt(v.sightHeightMm);
   byId('comboFormZero').value = txt(v.zeroDistanceM);

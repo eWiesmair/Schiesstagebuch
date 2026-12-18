@@ -6,14 +6,15 @@ import {
 import { drawableReticle, reticleSvg } from '../../core/ballistics/reticleDraw.js';
 import { findReticle, RETICLES } from '../../core/reticles.js';
 import { store } from '../../store.js';
-import { renderAmmoList } from '../ammo.js';
+import { renderAmmoList } from './ammo.js';
 import { setSectionSummary } from '../collapsible.js';
 import { showToast } from '../dialogs.js';
-import { byId } from '../dom.js';
-import { confirmRemoveMaster, createMasterRow, emptyHint, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
+import { byId, fillSelect } from '../dom.js';
+import { confirmRemoveMaster, createMasterRow, emptyHint, expandMasterSection, setError, setMasterSummary } from './common.js';
 import { closeComboForm, renderComboList } from './combos.js';
 import { renderWeaponBallistics } from './weapons.js';
 import { formatPlain } from '../../core/format.js';
+import { persist } from '../persist.js';
 
 const unitLabel = (unit) => (unit === 'moa' ? 'MOA' : 'mrad');
 
@@ -50,13 +51,6 @@ export function renderOpticList() {
 }
 
 /* -------------------------------- Formular -------------------------------- */
-function fillSelect(id, options) {
-  const sel = byId(id);
-  const first = sel.options[0];
-  sel.innerHTML = '';
-  sel.append(first, ...options.map(([value, label]) => new Option(label, value)));
-}
-
 // Formular aus einem Datensatz (oder Katalog-Eintrag) füllen
 function writeOpticForm(o) {
   const v = o || {};
@@ -148,8 +142,8 @@ export function openOpticForm(id = null) {
   const o = id ? store.customOptics.find(x => x.id === id) : null;
   store.opticEditId = o ? o.id : null;
   byId('opticFormTitle').textContent = o ? 'Optik bearbeiten' : 'Neue Optik';
-  fillSelect('opticFormCatalog', OPTIC_CATALOG.map(c => [c.catalogId, c.name]));
-  fillSelect('opticFormReticle', RETICLES.map(r => [r.id, `${r.name} (${r.maker})`]));
+  fillSelect(byId('opticFormCatalog'), OPTIC_CATALOG.map(c => [c.catalogId, c.name]), { keepFirst: true });
+  fillSelect(byId('opticFormReticle'), RETICLES.map(r => [r.id, `${r.name} (${r.maker})`]), { keepFirst: true });
   byId('opticFormCatalog').value = o ? o.catalogId : '';
   writeOpticForm(o);
   setError('opticFormError', '');

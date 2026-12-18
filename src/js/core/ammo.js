@@ -1,6 +1,7 @@
 // Munitions-Datensätze und Kaliber-Erkennung (reine Funktionen).
 import { createId } from './model.js';
 import { toNumberOrNull } from './optics.js';
+import { cleanText } from './format.js';
 
 // Vereinheitlicht Kaliber-Schreibweisen für den Vergleich:
 // "9×19" = "9x19" = "9mm Luger" = "9 mm Para", ".22lr" = ".22 LR" = ".22 l.f.B.",
@@ -101,8 +102,6 @@ export function velocityClassLabel(id) {
 }
 
 /* --------------------------- Mündungsgeschwindigkeit ---------------------- */
-export const VELOCITY_UNITS = ['fps', 'm/s'];
-
 // Einheit aus der Angabe oder dem Text ("378 m/s") – Standard fps (wie auf den meisten Packungen)
 export function normalizeVelocityUnit(unit, text = '') {
   const s = `${unit || ''} ${text || ''}`.toLowerCase();
@@ -179,22 +178,21 @@ export function describeAmmoDetails(rec) {
 
 export function sanitizeAmmoRecord(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  const clean = (v, max) => String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
   const velocity = normalizeVelocity(raw.velocity) || '';
   const rec = {
-    id: clean(raw.id, 80) || createAmmoId(),
-    manufacturer: clean(raw.manufacturer, 60),
-    product: clean(raw.product, 60),
-    caliber: clean(raw.caliber, 40),
-    bulletType: clean(raw.bulletType, 60),
+    id: cleanText(raw.id, 80) || createAmmoId(),
+    manufacturer: cleanText(raw.manufacturer, 60),
+    product: cleanText(raw.product, 60),
+    caliber: cleanText(raw.caliber, 40),
+    bulletType: cleanText(raw.bulletType, 60),
     bulletWeight: normalizeBulletWeight(raw.bulletWeight) || '',
     velocityClass: normalizeVelocityClass(raw.velocityClass),
     velocity,
     velocityUnit: normalizeVelocityUnit(raw.velocityUnit, typeof raw.velocity === 'string' ? raw.velocity : ''),
-    articleNo: clean(raw.articleNo, 40),
-    lotNo: clean(raw.lotNo, 40),
+    articleNo: cleanText(raw.articleNo, 40),
+    lotNo: cleanText(raw.lotNo, 40),
     packSize: normalizePackSize(raw.packSize) || '',
-    remark: clean(raw.remark, 160)
+    remark: cleanText(raw.remark, 160)
   };
   const ballistics = sanitizeAmmoBallistics(raw.ballistics);
   if (ballistics) rec.ballistics = ballistics;

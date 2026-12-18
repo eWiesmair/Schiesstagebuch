@@ -4,6 +4,7 @@
 // erhalten bleiben und später gezeichnet werden können, sobald die Scheibe bekannt ist.
 
 import { LASER_CATALOG } from './laserCatalog.js';
+import { roundTo } from './util.js';
 
 // Höchstzahl gespeicherter Laser-Schüsse je Durchgang (darüber wird abgeschnitten)
 export const MAX_LASER_SHOTS = 1000;
@@ -42,7 +43,6 @@ export function listLaserTargets() {
 }
 
 const MM_PER_PX = LASER_IMAGE.paperWidthMm / LASER_IMAGE.width;
-const round = (n, digits) => Math.round(n * 10 ** digits) / 10 ** digits;
 
 /** Scheiben-Kennung „Start-Ende“ (z. B. „4-7“, „40-43“) oder ''. */
 export function normalizeLaserTargetId(value) {
@@ -56,20 +56,14 @@ export function getLaserTarget(id) {
 
 export const isKnownLaserTarget = (id) => Boolean(getLaserTarget(id));
 
-/** Name einer Scheibe für Texte: „Ringscheibe“ bzw. „Scheibe 12-15“ (unbekannt). */
-export function describeLaserTarget(id) {
-  const t = getLaserTarget(id);
-  return t ? t.name : `Scheibe ${id}`;
-}
-
 /** Maße der Ringscheibe in mm (Radien), passend zu einer maßstabsgetreuen Scheibe der Stammdaten. */
 export function laserRingGeometryMm(target) {
   if (!target || target.kind !== 'ring') return null;
   return {
     rings: target.rings,
-    topDiameter: round(target.ringPx * 2 * MM_PER_PX, 1),
-    ringWidth: round(target.ringPx * MM_PER_PX, 1),
-    innerDiameter: round(target.innerPx * 2 * MM_PER_PX, 1),
+    topDiameter: roundTo(target.ringPx * 2 * MM_PER_PX, 1),
+    ringWidth: roundTo(target.ringPx * MM_PER_PX, 1),
+    innerDiameter: roundTo(target.innerPx * 2 * MM_PER_PX, 1),
     blackFrom: target.blackFrom
   };
 }
@@ -78,8 +72,8 @@ export function laserRingGeometryMm(target) {
 export function laserShotToMm(target, shot) {
   if (!target || target.kind !== 'ring' || !shot || shot.x === undefined || shot.y === undefined) return null;
   return {
-    x: round((shot.x * LASER_IMAGE.width - target.cx) * MM_PER_PX, 1) || 0, // || 0: kein „-0“
-    y: round((target.cy - shot.y * LASER_IMAGE.height) * MM_PER_PX, 1) || 0
+    x: roundTo((shot.x * LASER_IMAGE.width - target.cx) * MM_PER_PX, 1) || 0, // || 0: kein „-0“
+    y: roundTo((target.cy - shot.y * LASER_IMAGE.height) * MM_PER_PX, 1) || 0
   };
 }
 
@@ -104,11 +98,11 @@ export function normalizeLaserShots(list) {
     const y = Number(raw.y);
     if (raw.x !== undefined && raw.y !== undefined && raw.x !== null && raw.y !== null
       && Number.isFinite(x) && Number.isFinite(y) && x >= 0 && x <= 1 && y >= 0 && y <= 1) {
-      shot.x = round(x, 4);
-      shot.y = round(y, 4);
+      shot.x = roundTo(x, 4);
+      shot.y = roundTo(y, 4);
     }
     const d = Number(raw.d);
-    if (raw.d !== undefined && raw.d !== null && raw.d !== '' && Number.isFinite(d) && d >= 0 && d <= MAX_LASER_TIME) shot.d = round(d, 2);
+    if (raw.d !== undefined && raw.d !== null && raw.d !== '' && Number.isFinite(d) && d >= 0 && d <= MAX_LASER_TIME) shot.d = roundTo(d, 2);
     out.push(shot);
   }
   return out.length ? out : null;
@@ -122,7 +116,7 @@ export function normalizeLaserInfo(raw) {
   const n = Number(raw.dist);
   const out = {};
   if (targets.length) out.targets = targets;
-  if (raw.dist !== undefined && raw.dist !== null && raw.dist !== '' && Number.isFinite(n) && n > 0 && n <= MAX_LASER_DIST_M) out.dist = round(n, 2);
+  if (raw.dist !== undefined && raw.dist !== null && raw.dist !== '' && Number.isFinite(n) && n > 0 && n <= MAX_LASER_DIST_M) out.dist = roundTo(n, 2);
   return Object.keys(out).length ? out : null;
 }
 

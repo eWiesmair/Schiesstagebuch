@@ -10,6 +10,7 @@ import {
   sanitizeJournal, sanitizeSettingValue, SHOOTER_META_KEY, SYNC_LIST_KINDS
 } from './journal.js';
 import { addToTrash, sanitizeTrash } from './trash.js';
+import { plural } from './format.js';
 
 // Format, mit dem diese App-Version schreibt (Regel: ein älteres Format darf ein neueres nicht überschreiben)
 export const SYNC_SCHEMA_VERSION = SESSION_SCHEMA_VERSION;
@@ -350,7 +351,7 @@ export function describeSyncBadge({
   if (!configured || step === 'unavailable') return null;
   if (step !== 'ready') return { state: 'attention', symbol: '⚠', label: 'Cloud-Abgleich: Einrichtung nicht abgeschlossen – antippen' };
   if (busy) return { state: 'busy', symbol: '⟳', label: 'Gleiche mit der Cloud ab …' };
-  const changes = `${pending} ${pending === 1 ? 'Änderung' : 'Änderungen'} ausstehend`;
+  const changes = `${plural(pending, 'Änderung', 'Änderungen')} ausstehend`;
   if (resultTone === 'error') {
     return unreachable
       ? { state: 'offline', symbol: '⏸', label: `Cloud nicht erreichbar – Abgleich folgt automatisch${pending ? ` (${changes})` : ''}` }
@@ -375,7 +376,7 @@ export function describeSyncResult({
   if (skippedKind) parts.push(`${skippedKind} nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)`);
   if (newerApp) parts.push(`${newerApp} aus neuerer App-Version – bitte App aktualisieren`);
   // Zu groß (verschlüsselt ≥ MAX_ENC_LENGTH): ein erneuter Abgleich hilft nicht – der Eintrag bleibt nur lokal
-  if (tooLarge) parts.push(`${tooLarge} ${tooLarge === 1 ? 'Datensatz ist' : 'Datensätze sind'} zu groß für die Cloud – nur lokal, bitte per JSON-Backup sichern (Einträge mit weniger Durchgängen/Daten aufteilen)`);
+  if (tooLarge) parts.push(`${plural(tooLarge, 'Datensatz ist', 'Datensätze sind')} zu groß für die Cloud – nur lokal, bitte per JSON-Backup sichern (Einträge mit weniger Durchgängen/Daten aufteilen)`);
   if (failed) parts.push(`${failed} fehlgeschlagen – bitte erneut abgleichen`);
   return parts.join(' · ') || 'Alles aktuell';
 }
