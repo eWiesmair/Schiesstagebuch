@@ -172,10 +172,14 @@ async function getReport() {
   return getPrepared('report') || buildReport(state);
 }
 
+// „Speichern“ wie beim Backup: Handy → Teilen-Menü (dort auch „Bild sichern“), PC → Download-Ordner.
+// Das Bild ist vorbereitet, damit das Teilen-Menü noch im Antippen startet (iPhone verlangt das).
 function saveItem(item, label) {
   if (!item || !item.blob) return showToast(`${label} konnte nicht erstellt werden.`);
-  triggerBlobDownload(item.blob, item.filename);
-  showToast(`Im Download-Ordner gespeichert: ${item.filename}`);
+  shareOrDownload(item.blob, item.filename, label === 'PNG' ? 'Ergebnisgrafik' : label).then(result => {
+    if (result === 'shared') showToast(`${label === 'PNG' ? 'Grafik' : label} geteilt`);
+    else if (result === 'downloaded') showToast(`Im Download-Ordner gespeichert: ${item.filename}`);
+  });
 }
 
 // Vorbereitetes Bild sofort verwenden, sonst erst erzeugen

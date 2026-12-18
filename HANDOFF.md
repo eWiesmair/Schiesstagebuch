@@ -1,8 +1,10 @@
 # HANDOFF
-- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/fervent-heisenberg-getjna` (PR „3.6 Ereignisse verbinden“, Basis main nach #187) | **Status:** `stabil`
+- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/fervent-heisenberg-getjna` (PR „3.7 Grafiken teilen“, Basis main nach #188) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu: 3.6 Ereignisse verbinden:** Regel „jeder Bereich verbindet seine Bedienelemente selbst“ (`bind<Bereich>Events()` im Modul des Bereichs); `main.js` ruft alle aus `BIND_EVENTS` auf, Unterbereiche ruft ihr Bereich auf. `events.js` aufgeteilt: `ui/editorEvents.js` (Editor, Tastatur, Warnung beim Schließen), `bindExportEvents`, `bindDialogEvents`, `bindLogbookEvents`, `bindStatsEvents`, `bindBackupEvents`; `events.js` = `bindNavigationEvents` (Navigation, Escape). Verhalten gleich.
+- **Neu: 3.7 Grafiken teilen:** PNG-„Speichern“ (Ergebnisgrafik, Bewerbsbericht, Trefferbild; PNG-Dialog und Vollbild) über `shareOrDownload` wie Backup/Schusstafel: Handy Teilen-Menü, PC Download-Ordner (Nutzerentscheid). Bilder werden beim Öffnen vorbereitet → Teilen-Menü startet im Antippen (iPhone).
+  - Verifiziert: Lint, 774 Unit-Tests, E2E 231 + 1 übersprungen (neuer Test Teilen-Menü nur auf Touch), Screenshot vorher/nachher Pixel 7.
+- **#188 3.6 Ereignisse verbinden:** Regel „jeder Bereich verbindet seine Bedienelemente selbst“ (`bind<Bereich>Events()` im Modul des Bereichs); `main.js` ruft alle aus `BIND_EVENTS` auf, Unterbereiche ruft ihr Bereich auf. `events.js` aufgeteilt: `ui/editorEvents.js` (Editor, Tastatur, Warnung beim Schließen), `bindExportEvents`, `bindDialogEvents`, `bindLogbookEvents`, `bindStatsEvents`, `bindBackupEvents`; `events.js` = `bindNavigationEvents` (Navigation, Escape). Verhalten gleich.
   - Verifiziert: Lint, 774 Unit-Tests, E2E 230/230, `npm run test:firebase` lokal 14+14.
 - **#187 Paket D Grafik-Bausteine:** `core/canvas/style.js` – `FONT`, `font(weight, size, family)`, `COLOR` (wiederkehrende Farben mit Bedeutung), `drawPanel(c, { x, y, w, h, label, tabWidth })` (Kasten mit Reiter im Stil der Kopf-Grafik: Glanzkante, Rahmen am Reiter; Nutzerentscheid), `drawValue` (Kennzahl-Spalte). Alle vier Kästen (`header.js`, `report.js`, `activity.js`, `plot.js`) darüber; keine Schrift mehr als Text in `core/canvas/`.
   - Verifiziert: Lint, 774 Unit-Tests, E2E 230/230, Pixelvergleich aller 7 Grafik-Arten: Ergebnisgrafik Training/Bewerb gleich, übrige nur Reiter-Streifen geändert.
@@ -41,6 +43,7 @@
 - Ballistik: `src/js/ui/ballistics.js` + `ui/ballistics/*.js`, `src/js/core/ballistics/*.js`, `src/js/core/optics.js`, `src/js/core/reticles.js`.
 
 ## Entscheidungen & verworfene Ansätze
+- **3.7:** kein eigener „Teilen“-Knopf; „Speichern“ entscheidet nach Gerät (wie Backup). Vorher war „Teilen“ im PNG-Dialog per Test ausgeschlossen.
 - **3.6:** neue Bedienelemente im Modul ihres Bereichs verbinden; neuer Bereich → `bind…Events` in `BIND_EVENTS` (`main.js`) eintragen.
 - **Paket D:** Canvas-Farben bleiben eigene Werte in `COLOR` (Canvas liest keine Tailwind-Klassen); Schusstafel (`dopeCard.js`) bewusst eigene Gestaltung (Druckvorlage). Neue Grafik-Kästen: `drawPanel` + `FONT`/`COLOR`.
 - **Paket E:** Stilbausteine nur für oft wiederholte Klassen; seltene Eingabe-Varianten bleiben inline. Neue Felder: `field-label`/`field-input` + Hintergrundklasse verwenden.
@@ -56,10 +59,10 @@
 - Bisherige gelten: X = Ziel aufs X; `ballisticsCalc` gerätebezogen; + = hoch/rechts; Wind 3 Uhr = von rechts; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- **Code-Analyse offen** (Details `docs/Code-Analyse.md`, Abschnitt „Offene Punkte“): 3.7 Grafiken teilen (Nutzer: als Nächstes; Entscheid: „Speichern“ wie Backup = am Handy Teilen-Menü, am PC Download), 3.4 Dialoge, 3.5 Formulare, kleinere Reste.
+- **Code-Analyse offen** (Details `docs/Code-Analyse.md`, Abschnitt „Offene Punkte“): 3.4 Dialoge, 3.5 Formulare (besprechen), kleinere Reste (Exporte, Kaliber, Kommentare „Aktivität“).
 - Fehlendes Scheiben-Kaliber wird beim Prüfen zu 4 mm (Untergrenze) statt 9 mm – nicht geändert (würde gespeicherte Scheiben ändern).
 - **Nutzerentscheidung offen (3.1):** geänderte Stammdaten im Backup werden nicht übernommen (Gerät gewinnt), Einträge schon – X so lassen / Y neuerer gewinnt / Z Vorschau mit Häkchen.
-- Toast-Rückgängig, V4-Auswahl, Messpunkte/Abgleich, Tafel teilen/drucken, „Wetter holen“, Kontowechsel-Dialog nicht am echten Handy geprüft.
+- PNG-Teilen-Menü, Toast-Rückgängig, V4-Auswahl, Messpunkte/Abgleich, Tafel teilen/drucken, „Wetter holen“, Kontowechsel-Dialog nicht am echten Handy geprüft.
 - E4: kein Schnappschuss vor Cloud-Einspielen. V4: übrige Kombinationsfelder bleiben beim Import wie auf dem Gerät.
 - Abgleich nur Höhe; Seite/Wind, Turm-Faktor, Chrono-Serien fehlen (Phase 4). GEE/Jagd-Funktionen nicht gebaut.
 - VPA-2-Maße aus Nutzer-Vorlage, VEP-CDR genähert, Sehfeld Constantine geschätzt. „Ringwertung“ aus Vorlage ohne Scheibe → „Scheibe fehlt“.
@@ -67,4 +70,4 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, Geräte-Link/QR am Handy, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Reihenfolge (Nutzer): 3.7 Grafiken teilen (PNG-„Speichern“ über `shareOrDownload`) → `docs/Code-Analyse.md` aktualisieren → Exporte entfernen, die nur in der eigenen Datei gebraucht werden (ca. 140) → Scheiben-Kaliber: fehlend = 9 mm statt 4 mm. Entscheidung 3.1 (X/Y/Z) weiter offen.
+- Reihenfolge (Nutzer): Exporte entfernen, die nur in der eigenen Datei gebraucht werden (153 laut Prüfskript, 2 ganz unbenutzt: `isAuthorityFormOpen`, `isAmmoFormOpen`) → Scheiben-Kaliber: fehlend = 9 mm statt 4 mm (gespeicherte 4 mm bleiben). Danach 3.4/3.5 und Entscheidung 3.1 (X/Y/Z) besprechen.
