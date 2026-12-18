@@ -200,6 +200,10 @@ verlässt sie die App.
   umbenannt (oder die Waffenart geändert), übernehmen alle Einträge die Änderung automatisch. Ältere Einträge ohne ID
   werden beim Start einmalig über den Namen zugeordnet. Gelöschte Datensätze: Einträge behalten ihre Angaben (der
   Lösch-Dialog nennt die Anzahl betroffener Einträge). Beim Backup-Import gilt gleiche ID = gleicher Datensatz.
+  **Import rückgängig:** Vor jedem Import (JSON-Backup, Stammdaten-Datei, Vorlage, MantisX, Laser Academy) merkt sich die
+  App die betroffenen Datensätze; „Rückgängig“ im Hinweis danach oder unter Daten & Sicherung → Importieren (letzter Import,
+  30 Tage; seitdem bearbeitete Datensätze bleiben, neue Einträge gehen in den Papierkorb – bei MantisX/Laser werden sie
+  entfernt, damit die CSV erneut importierbar bleibt). Meta `importUndo`, gerätebezogen (nicht abgeglichen, nicht im Backup).
   Außerdem **Schütze** (Name, Geburtsdatum, Waffendokument-Nr., Adresse & Kontakt) und **Vereine** (mehrere möglich;
   wie bei den Schießständen Adresse, Homepage, Telefon, E-Mail, Ansprechperson mit Navigation, dazu Mitglieds-Nr.,
   Mitglied seit, Verband, Lizenz-Nr.) für den Trainingsnachweis (Nachweis) – Formulare einspaltig (eine Zeile je Feld).
@@ -427,6 +431,7 @@ src/
       share.js        Stammdaten speichern/weitergeben: Export der Auswahl, Import mit Aktualisierung (ID/Name),
                       Unterschiede je Datensatz und Übernahme nur der Auswahl
       trash.js        Papierkorb (30 Tage)
+      importUndo.js   Schnappschuss vor einem Import: geänderte Datensätze merken, Rückgängig planen (nur Unverändertes)
       journal.js      Änderungsprotokoll je Datensatz (Fingerabdruck, Grabsteine, Abgleich-Status)
       cloudSync.js    Cloud-Abgleich: Vergleich lokal ↔ Cloud, Einspielen, Hochlade-Plan, Auto-Abgleich-Entscheidung
       cloudSetup.js   Cloud-Einrichtungsschritte und Fehlertexte; cloudRules.js Firestore-Sicherheitsregeln
@@ -443,7 +448,7 @@ src/
                       grid (Treffer-Raster), report (Bewerbsbericht), plot (Trefferbild-PNG), activity (Arten ohne Schussdaten)
       db.js           IndexedDB
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Nachweis (proof), Ballistik (Rechner + Schusstafel),
-                      Einstellungen (backup; Übersicht/Unterseiten in settingsNav), Papierkorb (trash), Cloud-Einrichtung (cloud), -Abgleich (cloudSync) und Geräte-Link (deviceLink)
+                      Einstellungen (backup; Übersicht/Unterseiten in settingsNav), Papierkorb (trash), Import rückgängig (importUndo), Cloud-Einrichtung (cloud), -Abgleich (cloudSync) und Geräte-Link (deviceLink)
       ballistics.js   Ballistik-Ansicht (Einstieg: Bedienung binden, Startseiten-Info)
       ballistics/     calcState (gemerkte Eingaben), view (Rechner, Ergebnis, Schusstafel), reticle (Absehen-Grafik, Vollbild),
                       dopeCardExport (Tafel als Bild/Druck), dope (Messpunkte), truing (Abgleich), weatherDialog (Wetter per Knopf)

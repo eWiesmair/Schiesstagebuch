@@ -317,3 +317,20 @@ test('MantisX-CSV-Import: Einzelschüsse bei schon importierten Durchgängen nac
   await expect(body.locator('[data-mantis-shot]')).toHaveCount(2);
   await expect(body.locator('[data-mantis-shot]').nth(1)).toContainText('Guter Schuss');
 });
+
+test('MantisX-Import rückgängig: neue Einträge entfernt (ohne Papierkorb), derselbe Import ist danach wieder möglich', async ({ page }) => {
+  await openFeatures(page);
+  await page.locator('#toggleMantis').check({ force: true });
+  await page.setInputFiles('#inputMantisCsv', [csv('demo-sessions.csv', SESSIONS), csv('demo-shots.csv', SHOTS)]);
+  await expect(page.locator('#mantisImportHint')).toContainText('2 neu');
+  await page.click('#btnMantisImport');
+  await expect(page.locator('#toastText')).toContainText('MantisX importiert: 2 neu');
+  await page.click('#toastAction');
+  await expect(page.locator('#confirmMessage')).toContainText('2 neue Einträge werden entfernt (die Datei lässt sich danach erneut importieren).');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#toastText')).toHaveText('Import rückgängig gemacht · 2 entfernt');
+
+  // IDs nicht als „gelöscht“ gemerkt: dieselben Dateien lassen sich erneut importieren
+  await page.setInputFiles('#inputMantisCsv', [csv('demo-sessions.csv', SESSIONS), csv('demo-shots.csv', SHOTS)]);
+  await expect(page.locator('#mantisImportHint')).toContainText('2 neu');
+});

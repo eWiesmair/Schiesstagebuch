@@ -39,6 +39,7 @@ import { renderCloudSection } from './cloud.js';
 import { renderDbSections } from './cloudSync.js';
 import { renderLaserImport, renderMantisImport } from './mantisImport.js';
 import { openSharedImportModal } from './sharedImport.js';
+import { renderImportUndo, runImportWithUndo, showImportToast } from './importUndo.js';
 
 export function renderBackupView() {
   const totalShots = store.sessions.reduce((acc, s) => acc + getSessionSummary(s).totalShots, 0);
@@ -76,6 +77,7 @@ export function renderBackupView() {
   setSectionSummary('backupData', backupSummary, reminder.due ? 'warn' : '');
   setSectionSummary('backupJson', backupSummary, reminder.due ? 'warn' : '');
   renderShareSelection();
+  renderImportUndo();
   renderTrashSection();
   renderCloudSection();
   renderDbSections();
@@ -124,21 +126,24 @@ function importSharedMasterData(parsed, sourceLabel = 'Datei') {
   const plan = planSharedImport(store, parsed);
   if (!plan.some(p => p.items.length)) return showToast('Die Datei enthält keine Stammdaten.');
   if (!hasSharedChanges(plan)) return showToast(`Stammdaten sind bereits aktuell (${describeSharedImport(plan)}).`);
-  openSharedImportModal(plan, describeShareSource(parsed, sourceLabel), applySharedImport);
+  const undoLabel = sourceLabel === 'Vorlage' ? 'Vorlage' : 'Stammdaten-Datei';
+  openSharedImportModal(plan, describeShareSource(parsed, sourceLabel), (p, selection) => applySharedImport(p, selection, undoLabel));
 }
 
-async function applySharedImport(plan, selection) {
+async function applySharedImport(plan, selection, undoLabel) {
   try {
     const changes = applySharedSelection(store, plan, selection);
-    for (const c of changes) {
-      store[c.key] = c.list;
-      await dbSetMeta(c.key, c.list);
-    }
-    await refreshAfterMasterImport();
+    const undo = await runImportWithUndo(undoLabel, async () => {
+      for (const c of changes) {
+        store[c.key] = c.list;
+        await dbSetMeta(c.key, c.list);
+      }
+      await refreshAfterMasterImport();
+    });
     if (store.activeView === 'backup') renderBackupView(); // Anzahlen
     const added = changes.reduce((acc, c) => acc + c.added, 0);
     const updated = changes.reduce((acc, c) => acc + c.updated, 0);
-    showToast(`Stammdaten: ${added} neu, ${updated} aktualisiert`);
+    showImportToast(`Stammdaten: ${added} neu, ${updated} aktualisiert`, undo);
   } catch (err) {
     console.error('Stammdaten-Import fehlgeschlagen:', err);
     showToast('Import fehlgeschlagen.');
@@ -255,75 +260,78 @@ async function readStoredSettings() {
 }
 
 async function applyImport(parsed, toWrite, stats, settings = {}) {
+  let importedAmmoCount = 0;
   try {
-    if (toWrite.length) await dbPutSessions(toWrite); // alles oder nichts
+    // Schnappschuss davor (E4); bricht der Import mittendrin ab, wird alles Geschriebene zurückgesetzt
+    const undo = await runImportWithUndo('JSON-Backup', async () => {
+      if (toWrite.length) await dbPutSessions(toWrite); // alles oder nichts
 
-    if (Array.isArray(parsed.customWeapons)) {
-      store.customWeapons = mergeMasterList(store.customWeapons, parsed.customWeapons, sanitizeWeaponList);
-      await dbSetMeta('customWeapons', store.customWeapons);
-    }
-    // Optiken (Ballistik): fehlen in älteren Backups
-    if (Array.isArray(parsed.customOptics)) {
-      store.customOptics = mergeMasterList(store.customOptics, parsed.customOptics, sanitizeOpticList);
-      await dbSetMeta('customOptics', store.customOptics);
-    }
-    // Kombinationen (Ballistik): fehlen in älteren Backups
-    if (Array.isArray(parsed.customCombos)) {
-      // vorhandene Kombinationen bleiben; ihre Messpunkte aus dem Backup kommen dazu
-      store.customCombos = mergeMasterList(mergeComboDope(store.customCombos, parsed.customCombos), parsed.customCombos, sanitizeComboList);
-      await dbSetMeta('customCombos', store.customCombos);
-    }
-    if (Array.isArray(parsed.customRanges)) {
-      store.customRanges = mergeMasterList(store.customRanges, parsed.customRanges, sanitizeRangeList);
-      await dbSetMeta('customRanges', store.customRanges);
-    }
-    if (Array.isArray(parsed.clubs)) {
-      store.clubs = mergeMasterList(store.clubs, parsed.clubs, sanitizeClubList);
-      await dbSetMeta('clubs', store.clubs);
-    }
-    // Schützendaten nur übernehmen, wenn hier noch keine angelegt sind (nichts überschreiben)
-    if (!hasShooter(store.shooter) && hasShooter(sanitizeShooter(parsed.shooterProfile))) {
-      store.shooter = sanitizeShooter(parsed.shooterProfile);
-      await dbSetMeta('shooterProfile', store.shooter);
-    }
-    if (Array.isArray(parsed.authorityLog)) {
-      store.authorityLog = mergeAuthorityLog(store.authorityLog, parsed.authorityLog).list;
-      await dbSetMeta('authorityLog', store.authorityLog);
-    }
-    if (Array.isArray(parsed.targets)) {
-      store.targets = mergeMasterList(store.targets, parsed.targets, sanitizeTargetList);
-      await dbSetMeta('targets', store.targets);
-    }
-    if (Array.isArray(parsed.scoringProfiles)) {
-      store.scoringProfiles = mergeMasterList(store.scoringProfiles, parsed.scoringProfiles, sanitizeScoringProfileList);
-      await dbSetMeta('scoringProfiles', store.scoringProfiles);
-    }
+      if (Array.isArray(parsed.customWeapons)) {
+        store.customWeapons = mergeMasterList(store.customWeapons, parsed.customWeapons, sanitizeWeaponList);
+        await dbSetMeta('customWeapons', store.customWeapons);
+      }
+      // Optiken (Ballistik): fehlen in älteren Backups
+      if (Array.isArray(parsed.customOptics)) {
+        store.customOptics = mergeMasterList(store.customOptics, parsed.customOptics, sanitizeOpticList);
+        await dbSetMeta('customOptics', store.customOptics);
+      }
+      // Kombinationen (Ballistik): fehlen in älteren Backups
+      if (Array.isArray(parsed.customCombos)) {
+        // vorhandene Kombinationen bleiben; ihre Messpunkte aus dem Backup kommen dazu
+        store.customCombos = mergeMasterList(mergeComboDope(store.customCombos, parsed.customCombos), parsed.customCombos, sanitizeComboList);
+        await dbSetMeta('customCombos', store.customCombos);
+      }
+      if (Array.isArray(parsed.customRanges)) {
+        store.customRanges = mergeMasterList(store.customRanges, parsed.customRanges, sanitizeRangeList);
+        await dbSetMeta('customRanges', store.customRanges);
+      }
+      if (Array.isArray(parsed.clubs)) {
+        store.clubs = mergeMasterList(store.clubs, parsed.clubs, sanitizeClubList);
+        await dbSetMeta('clubs', store.clubs);
+      }
+      // Schützendaten nur übernehmen, wenn hier noch keine angelegt sind (nichts überschreiben)
+      if (!hasShooter(store.shooter) && hasShooter(sanitizeShooter(parsed.shooterProfile))) {
+        store.shooter = sanitizeShooter(parsed.shooterProfile);
+        await dbSetMeta('shooterProfile', store.shooter);
+      }
+      if (Array.isArray(parsed.authorityLog)) {
+        store.authorityLog = mergeAuthorityLog(store.authorityLog, parsed.authorityLog).list;
+        await dbSetMeta('authorityLog', store.authorityLog);
+      }
+      if (Array.isArray(parsed.targets)) {
+        store.targets = mergeMasterList(store.targets, parsed.targets, sanitizeTargetList);
+        await dbSetMeta('targets', store.targets);
+      }
+      if (Array.isArray(parsed.scoringProfiles)) {
+        store.scoringProfiles = mergeMasterList(store.scoringProfiles, parsed.scoringProfiles, sanitizeScoringProfileList);
+        await dbSetMeta('scoringProfiles', store.scoringProfiles);
+      }
 
-    // MantisX-IDs gelöschter Einträge: vereinigen (der CSV-Import legt sie nicht erneut an)
-    const mantis = mergeBackupMantisIds(store.mantisDeletedIds, parsed.mantisDeletedIds);
-    if (mantis.added) {
-      store.mantisDeletedIds = mantis.list;
-      await dbSetMeta(MANTIS_DELETED_META_KEY, mantis.list);
-    }
+      // MantisX-IDs gelöschter Einträge: vereinigen (der CSV-Import legt sie nicht erneut an)
+      const mantis = mergeBackupMantisIds(store.mantisDeletedIds, parsed.mantisDeletedIds);
+      if (mantis.added) {
+        store.mantisDeletedIds = mantis.list;
+        await dbSetMeta(MANTIS_DELETED_META_KEY, mantis.list);
+      }
 
-    // Einstellungen: nur auf diesem Gerät noch nicht gesetzte (planBackupSettings); Store-Schlüssel = Meta-Schlüssel
-    for (const [key, value] of Object.entries(settings)) {
-      store[key] = value;
-      await dbSetMeta(key, value);
-    }
+      // Einstellungen: nur auf diesem Gerät noch nicht gesetzte (planBackupSettings); Store-Schlüssel = Meta-Schlüssel
+      for (const [key, value] of Object.entries(settings)) {
+        store[key] = value;
+        await dbSetMeta(key, value);
+      }
 
-    let importedAmmoCount = 0;
-    if (Array.isArray(parsed.customAmmo)) {
-      const before = store.customAmmo.length;
-      store.customAmmo = mergeMasterList(store.customAmmo, parsed.customAmmo, sanitizeAmmoList);
-      importedAmmoCount = store.customAmmo.length - before;
-      await dbSetMeta('customAmmo', store.customAmmo);
-    }
+      if (Array.isArray(parsed.customAmmo)) {
+        const before = store.customAmmo.length;
+        store.customAmmo = mergeMasterList(store.customAmmo, parsed.customAmmo, sanitizeAmmoList);
+        importedAmmoCount = store.customAmmo.length - before;
+        await dbSetMeta('customAmmo', store.customAmmo);
+      }
 
-    // Einträge (auch ältere ohne IDs) mit den zusammengeführten Stammdaten verknüpfen
-    await refreshAfterMasterImport();
-    if (Object.keys(settings).length && store.activeView === 'backup') renderBackupView(); // Schalter
-    showToast(`Import: ${stats.added} neu, ${stats.updated} aktualisiert${importedAmmoCount > 0 ? ` • ${importedAmmoCount} Munitions-Datensätze` : ''}`);
+      // Einträge (auch ältere ohne IDs) mit den zusammengeführten Stammdaten verknüpfen
+      await refreshAfterMasterImport();
+    });
+    if (store.activeView === 'backup') renderBackupView(); // Schalter, Zeile „Rückgängig“
+    showImportToast(`Import: ${stats.added} neu, ${stats.updated} aktualisiert${importedAmmoCount > 0 ? ` • ${importedAmmoCount} Munitions-Datensätze` : ''}`, undo);
   } catch (err) {
     console.error('Import fehlgeschlagen:', err);
     showToast('Import fehlgeschlagen – es wurde nichts geändert.');

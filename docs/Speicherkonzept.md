@@ -89,7 +89,7 @@ Jede Kombination hat ihre **eigene, getrennte Datenbank**:
 
 ### Ebene 2 – Interne Schnappschüsse & Papierkorb
 - **Papierkorb** ✅: Löschen und „Tagebuch leeren“ verschieben Einträge in den Papierkorb (Einstellungen → Bereinigung → Papierkorb); 30 Tage wiederherstellbar, danach endgültig entfernt. (Noch offen: „Rückgängig“ direkt im Hinweis nach dem Löschen.)
-- **Automatischer Schnappschuss** (⏳ offen, Stufe 4) vor riskanten Aktionen (Import, „Alles löschen“): kompletter Stand wird intern abgelegt (die letzten 3 bleiben), Wiederherstellen mit einem Tipp.
+- **Schnappschuss vor jedem Import** ✅ (`core/importUndo.js`, `ui/importUndo.js`): JSON-Backup, Stammdaten-Datei, Vorlage, MantisX und Laser Academy merken sich vorher nur die Datensätze, die sie ändern (Stand davor + Fingerabdruck danach; Meta `importUndo`, gerätebezogen, nur der letzte Import, höchstens 30 Tage). „Rückgängig“ im Hinweis nach dem Import und unter Daten & Sicherung → Importieren; zurückgesetzt werden nur seitdem unveränderte Datensätze, bearbeitete bleiben. Neue Einträge gehen in den Papierkorb (MantisX/Laser: entfernt, damit dieselbe CSV wieder importierbar bleibt). Bricht ein Import mittendrin ab, wird der Stand automatisch zurückgesetzt. (Offen: Schnappschuss vor „Tagebuch leeren“ – dort schützt der Papierkorb.)
 - Schützt vor **Fehlbedienung**, nicht vor dem Löschen durch den Browser → dafür Ebene 3.
 
 ### Ebene 3 – Externe Sicherung (auch „Export beim Speichern“)
@@ -130,7 +130,7 @@ z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 | `mantisDeletedIds` | MantisX-IDs gelöschter Einträge (Laser Academy mit Präfix `la:`) | Vereinigung |
 | `settings` | `mantisEnabled`, `laserEnabled`, `ballisticsEnabled`, `recordOptions` (wie Cloud-Abgleich); ältere Backups ggf. mit `afterSaveOffer` (entfernt, wird übergangen) | nur hier nicht gesetzte, vom Standard abweichende |
 
-Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `importNamesFilled`, `ballisticsCalc` (Eingaben des Ballistik-Rechners inkl. Wetter/Luftfeuchte, Turm-Klicks „Kombiniert“, Absehen-Darstellung; kein Standort), Cloud-Konfiguration/-Schlüssel/-Lesezeiger, automatischer Abgleich,
+Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `importNamesFilled`, `importUndo` (Schnappschuss vor dem letzten Import), `ballisticsCalc` (Eingaben des Ballistik-Rechners inkl. Wetter/Luftfeuchte, Turm-Klicks „Kombiniert“, Absehen-Darstellung; kein Standort), Cloud-Konfiguration/-Schlüssel/-Lesezeiger, automatischer Abgleich,
 Änderungsprotokoll, Papierkorb, Entwurf.
 
 ### Ebene 4 – Abgleich zwischen Geräten/Adressen
@@ -138,7 +138,8 @@ Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `impo
 - **Einstellungen** aus dem Backup nur, wo auf diesem Gerät noch keine gespeichert ist (z. B. neues Gerät) und der Wert vom Standard abweicht; vorhandene bleiben.
 - **Vorschau vor dem Import:** „12 neu • 3 aktualisiert • 5 unverändert • 2 übersprungen (älter als vorhanden)“
   (`describeImportPlan`).
-- **Alles-oder-nichts:** Import in einer einzigen Datenbank-Transaktion.
+- **Alles-oder-nichts:** Einträge in einer einzigen Datenbank-Transaktion; scheitert danach ein Schritt (Stammdaten, Einstellungen), setzt der Schnappschuss alles Geschriebene zurück.
+- **Rückgängig:** siehe Ebene 2 (Schnappschuss vor jedem Import).
 - **Prüfung der Daten:** Datum, Zahlen, Texte und Symbole werden validiert (schützt auch vor manipulierten Dateien).
 - Damit funktioniert der Weg *Handy → Backup teilen → PC → Import* ohne Datenverlust in beide Richtungen.
 

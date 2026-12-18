@@ -4,8 +4,9 @@ import { getRingMax, getRoundsCount, getShotsPerRound } from '../core/scoring.js
 import { store } from '../store.js';
 import { closeAmmoForm, isAmmoFormOpen, selectAmmoById } from './ammo.js';
 import {
-  exportJsonBackup, exportSharedMasterData, importJsonBackup, loadMasterTemplate, renderShareSelection
+  exportJsonBackup, exportSharedMasterData, importJsonBackup, loadMasterTemplate, refreshAfterMasterImport, renderShareSelection
 } from './backup.js';
+import { bindImportUndoEvents, setImportUndoRefresh } from './importUndo.js';
 import { bindBallisticsEvents, closeDopeDialog, closeReticleModal, closeTrueDialog, closeWeatherDialog } from './ballistics.js';
 import { bindCollapsibleSections } from './collapsible.js';
 import { settingsBackTarget } from './settingsNav.js';
@@ -243,6 +244,9 @@ export function bindEvents() {
   });
   byId('btnExportShared').addEventListener('click', exportSharedMasterData);
   byId('btnLoadMasterTemplate').addEventListener('click', loadMasterTemplate);
+  // Import rückgängig (E4): Zeile unter Importieren; danach Ansichten wie nach einem Stammdaten-Import nachführen
+  bindImportUndoEvents();
+  setImportUndoRefresh(refreshAfterMasterImport);
   // Startseite, neue App ohne Wertungsmodi: Vorlage laden oder zu den Wertungsmodi
   byId('btnHomeLoadTemplate').addEventListener('click', loadMasterTemplate);
   byId('btnHomeCreateProfile').addEventListener('click', () => gotoMaster('profiles'));

@@ -14,6 +14,7 @@ import { findUnknownLaserTargets, readLaserSessions } from '../core/laserImport.
 import { SESSION_TYPES } from '../core/constants.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
+import { runImportWithUndo, showImportToast } from './importUndo.js';
 import { setSectionSummary } from './collapsible.js';
 import { byId } from './dom.js';
 import { refreshSessionsFromDb } from './sessions.js';
@@ -172,10 +173,13 @@ function createCsvImport({ source, prefix, name, feature, enabled }) {
     if (!lastPlan || !lastPlan.toWrite.length) return;
     const { stats, toWrite } = lastPlan;
     try {
-      await dbPutSessions(toWrite); // alles oder nichts
-      await refreshSessionsFromDb();
+      // Schnappschuss davor (E4): „Rückgängig“ im Hinweis und unter Daten & Sicherung → Importieren
+      const undo = await runImportWithUndo(label, async () => {
+        await dbPutSessions(toWrite); // alles oder nichts
+        await refreshSessionsFromDb();
+      }, { trashNew: false }); // Rückgängig entfernt neue Einträge ohne Papierkorb: dieselbe CSV bleibt importierbar
       reset();
-      showToast(`${label} importiert: ${describeMantisPlan(stats)}`);
+      showImportToast(`${label} importiert: ${describeMantisPlan(stats)}`, undo);
     } catch (err) {
       console.error(`${label}-Import fehlgeschlagen:`, err);
       showToast('Import fehlgeschlagen – es wurde nichts geändert.');

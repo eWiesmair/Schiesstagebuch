@@ -7,6 +7,8 @@ export const STORE_META = 'meta';
 export const STORE_JOURNAL = 'journal'; // { k: "kind:id", u, h, r, d?, y? } – Kopf (version, deviceId, seq) in meta
 export const STORE_TRASH = 'trash';     // { id, deletedAt, session }
 
+// Schnappschuss vor dem letzten Import (core/importUndo.js): gerätebezogen, nicht abgeglichen, nicht im Backup
+export const IMPORT_UNDO_META_KEY = 'importUndo';
 export const DRAFT_STORAGE_KEY = 'schiesstagebuch_draft_v3';
 
 // Version des Datensatz-Formats eines Trainings (für spätere Migrationen)
