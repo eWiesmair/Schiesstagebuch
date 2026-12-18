@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { holdOutput } from '../src/js/core/ballistics/hold.js';
 import {
-  autoHalf, drawableReticle, markCaption, markOutside, outsideAdvice, reticleExtent, reticleMark, reticleSvg, reticleViews, viewFrame
+  autoHalf, drawableReticle, markCaption, markOutside, markScale, outsideAdvice, reticleExtent, reticleMark, reticleSvg, reticleViews, viewFrame
 } from '../src/js/core/ballistics/reticleDraw.js';
 import { OPTIC_CATALOG, sanitizeOptic } from '../src/js/core/optics.js';
 import { MOA_PER_MRAD } from '../src/js/core/shotPlot.js';
@@ -31,6 +31,31 @@ describe('Was gezeichnet wird', () => {
     expect(reticleExtent(drawableReticle(PARAGON))).toEqual({ up: 5, down: 10, side: 5 });
     expect(reticleExtent(drawableReticle(CONSTANTINE))).toEqual({ up: null, down: 7.33, side: 10 });
     expect(reticleExtent(drawableReticle(CUSTOM_MIL))).toBeNull();
+  });
+});
+
+describe('Beschriftung folgt dem Zahlen-Schalter (SFP)', () => {
+  // Fall des Nutzers: VPA-2 bei 15× (kalibriert 10×) → Ablesung 3,2 Striche = 2,13 mrad echt
+  const mark = { x: 0, y: 3.2 };
+
+  it('echte mrad: Werte ÷ Faktor, Strich-Ablesung in Klammern', () => {
+    const sc = markScale({ sfp: true, labels: 'real', factor: 1.5, unit: 'mrad' });
+    expect(sc).toEqual({ div: 1.5, unit: 'mrad', real: true, strokes: false });
+    expect(markCaption(mark, 'mrad', { scale: sc, turret: 'Turm ▲ 0 Kl.' }))
+      .toBe('X aufs Ziel legen: 2,1 mrad unter der Mitte (Strich 3,2) · Turm ▲ 0 Kl.');
+    expect(markCaption({ x: -0.75, y: 3.2 }, 'mrad', { scale: sc })).toBe('X aufs Ziel legen: 2,1 mrad unter der Mitte (Strich 3,2), 0,5 links');
+  });
+
+  it('Aufdruck: Striche statt mrad (vorher fälschlich „3,2 mrad“)', () => {
+    const sc = markScale({ sfp: true, labels: 'print', factor: 1.5, unit: 'mrad' });
+    expect(sc.strokes).toBe(true);
+    expect(markCaption(mark, 'mrad', { scale: sc })).toBe('X aufs Ziel legen: 3,2 Striche unter der Mitte');
+  });
+
+  it('Kalibrier-Vergrößerung und FFP: Ablesung = echter Wert, Text wie bisher', () => {
+    expect(markScale({ sfp: true, labels: 'real', factor: 1, unit: 'mrad' })).toEqual({ div: 1, unit: 'mrad', real: false, strokes: false });
+    expect(markScale({ sfp: false, labels: 'print', factor: 1.5, unit: 'moa' })).toEqual({ div: 1, unit: 'MOA', real: false, strokes: false });
+    expect(markCaption(mark, 'mrad', { scale: markScale({ sfp: false, factor: 1 }) })).toBe('X aufs Ziel legen: 3,2 mrad unter der Mitte');
   });
 });
 
@@ -214,6 +239,20 @@ describe('SVG', () => {
     const out = reticleSvg(drawableReticle(PARAGON), { mark: { x: 0, y: 16 }, half: 6.35, cy: 5.05, glass: 12.4, id: 'o', marks: { tag: 'Marke 16,0', outside: true } });
     expect(out).toContain('data-arrow="out"');
     expect(out).toContain('data-tag="→ Marke 16,0"');
+  });
+
+  it('VPA-2: Zahlen liegen über dem X (mit Rand), Schild am X wahlweise links', () => {
+    const svg = reticleSvg(drawableReticle(PARAGON), {
+      mark: { x: 0, y: 3.2 }, half: 6.35, cy: 5.05, glass: 12.4, id: 'z', labels: { mode: 'real', factor: 1.5 },
+      marks: { tag: 'Marke 2,1', tagSide: -1, line: 'center' }
+    });
+    // „2“ = Strich 3 bei 15× steht nach dem X im Bild, also darüber, mit Rand in Glasfarbe
+    const two = svg.indexOf('>2</text>');
+    expect(two).toBeGreaterThan(svg.indexOf('data-mark="x"'));
+    expect(svg).toMatch(/<text x="0.33" y="2.75"[^>]*stroke="#eef0ea"[^>]*paint-order="stroke">2<\/text>/);
+    // Schild links des X (endet vor der Achse, wo rechts die Zahlen stehen)
+    const rect = svg.match(/<g data-tag="Marke 2,1"><rect x="([-\d.]+)" y="[-\d.]+" width="([\d.]+)"/);
+    expect(Number(rect[1]) + Number(rect[2])).toBeLessThan(0);
   });
 
   it('Hilfsraster trägt die Beschriftung, ohne Absehen nichts', () => {

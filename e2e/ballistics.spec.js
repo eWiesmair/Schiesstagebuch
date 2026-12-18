@@ -437,7 +437,15 @@ test('VPA-2 wie Vorlage: Kombiniert mit fester Klickzahl, Schnellwahl, echte mra
   await expect(page.locator('#balRetName')).toHaveText('Absehen VPA-2 MIL · 6×');
   // echte mrad an den Strichen (1 Strich = 1,67 bei 6×), Umschalter auf Aufdruck
   await expect(page.locator('#balRetMini text', { hasText: /^1,67$/ })).toHaveCount(4);
+  // Beschriftung folgt den Zahlen: Marke in echten mrad (Ablesung ÷ 0,6), Strich-Ablesung dazu
+  const reading = Number(await page.locator('#balRetMini [data-mark="x"]').getAttribute('data-y'));
+  const realText = String((reading / 0.6).toFixed(1)).replace('.', ',');
+  await expect(page.locator('#balOut > div').first()).toContainText(`Marke ${realText} mrad`);
+  await expect(page.locator('#balOut > div').first()).toContainText(`Strich ${String(reading.toFixed(1)).replace('.', ',')}`);
+  await expect(page.locator('#balRetMini [data-tag^="Marke"]')).toHaveAttribute('data-tag', new RegExp(`^Marke ${realText}`));
+  await expect(page.locator('#balRetCap')).toContainText(new RegExp(`^X aufs Ziel legen: ${realText} mrad unter der Mitte \\(Strich \\d+,\\d\\)`));
   await page.click('#balRetOpts [data-opt="print"]');
+  await expect(page.locator('#balRetCap')).toContainText(/^X aufs Ziel legen: \d+,\d Striche unter der Mitte/);
   await expect(page.locator('#balRetMini text', { hasText: /^1,67$/ })).toHaveCount(0);
   await expect(page.locator('#balRetMini text', { hasText: /^10$/ })).toHaveCount(1);
   // Ergebniszeile und Schild am X nennen die Marke

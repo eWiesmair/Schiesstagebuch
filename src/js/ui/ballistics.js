@@ -8,7 +8,7 @@ import {
   sanitizeCalcState, sanitizeGrid, sfpMags, sfpTable, viewMags, windText
 } from '../core/ballistics/hold.js';
 import {
-  drawableReticle, markCaption, outsideAdvice, reticleExtent, reticleMark, reticleSvg, reticleViews, viewFrame
+  drawableReticle, markCaption, markScale, outsideAdvice, reticleExtent, reticleMark, reticleSvg, reticleViews, viewFrame
 } from '../core/ballistics/reticleDraw.js';
 import { buildSetup, computeShots, resultNotes } from '../core/ballistics/shots.js';
 import { fitTruing, predictUpMrad, sameTruing, setupWith, truingKind, truingRecord, usablePoints } from '../core/ballistics/truing.js';
@@ -87,6 +87,11 @@ const clicksOf = (combo) => (state.clicks[combo.id] !== undefined ? state.clicks
 const sfpOf = (optic) => {
   const ret = optic ? opticReticle(optic) : null;
   return Boolean(ret && ret.focalPlane === 'sfp' && ret.calibrationMag !== null);
+};
+// Beschriftung der Haltewerte folgt dem Zahlen-Schalter (echte Zahlen an den Strichen gibt es nur im VPA-2)
+const scaleOf = (optic, o) => {
+  const d = drawableReticle(optic);
+  return markScale({ sfp: sfpOf(optic), labels: d && d.kind === 'vpa2' ? state.retLabels : 'print', factor: o.factor, unit: opticReticle(optic).unit });
 };
 
 // Wetter: eigene Eingabe bzw. per Knopf geholt, sonst Fleck-Wetter der Kombination, sonst Standard (Feuchte 0 %)
@@ -338,7 +343,7 @@ function renderResult(combo) {
     const o = holdOutput(row, optic, { mode, mag, turretClicks: clicksOf(combo) });
     // Turm: zwei Kästen; Absehen/Kombiniert: eine große Zeile über dem Absehen (Entscheidung 3A)
     if (o.mode === 'turret') out.append(outBox('Höhe', o.elevation, false, o.mode), outBox('Seite', o.windage, true, o.mode));
-    else out.append(holdBox(o, sfpOf(optic) ? mag : null));
+    else out.append(holdBox(o, sfpOf(optic) ? mag : null, scaleOf(optic, o)));
     renderClickBox(combo, o);
     const advice = renderReticle(combo, optic, o);
     if (advice) addLine(warn, `${advice}.`, 'text-red-300 text-sm font-semibold');
@@ -477,7 +482,8 @@ function renderReticle(combo, optic, o) {
   const view = wanted !== undefined && options.includes(wanted) ? wanted : 'auto';
   const advice = outsideAdvice(drawable, o, optic);
   const u = unitShort(drawable.unit);
-  const side = Math.abs(mark.x) >= 0.05 ? ` · ${de(Math.abs(mark.x))} ${mark.x < 0 ? 'L' : 'R'}` : '';
+  const scale = scaleOf(optic, o);
+  const side = Math.abs(mark.x) >= 0.05 ? ` · ${de(Math.abs(mark.x) / scale.div)} ${mark.x < 0 ? 'L' : 'R'}` : '';
   const t = o.elevation.turret;
   let marks;
   let caption;
@@ -493,12 +499,14 @@ function renderReticle(combo, optic, o) {
     const turretTag = t ? `Turm ${t.clicks < 0 ? '▼' : '▲'} ${Math.abs(t.clicks)} Kl.` : null;
     marks = {
       ghost: o.mode === 'combined' ? ghost : null,
-      tag: `Marke ${de(mark.y)}${side}`,
+      tag: `Marke ${de(mark.y / scale.div)}${side}`,
       turretTag,
+      // VPA-2: Zahlen stehen rechts der Achse → Schild links, damit es sie nicht verdeckt
+      tagSide: drawable.kind === 'vpa2' ? -1 : null,
       outside: Boolean(advice),
       line: o.mode === 'combined' ? 'ghost' : 'center'
     };
-    caption = markCaption(mark, drawable.unit, { turret: turretTag, outside: Boolean(advice) });
+    caption = markCaption(mark, drawable.unit, { turret: turretTag, outside: Boolean(advice), scale });
   }
   const focus = o.mode === 'turret' ? ghost : mark;
   retView = {
@@ -689,26 +697,34 @@ function addLine(wrap, text, cls) {
 
 // Ergebnis im Absehen/Kombiniert als eine große Zeile: „Marke 5,4 · 0,9 links“ bzw. „▲ 30 Kl. + Marke 2,1“.
 // Marke = Ablesung an der Skala (SFP bei der eingestellten Vergrößerung), wahr = Winkel unabhängig von der Vergrößerung.
-function holdBox(o, mag) {
+// scale (markScale) folgt dem Zahlen-Schalter: „echte mrad“ → Marke in echten mrad, Strich-Ablesung in der Unterzeile.
+function holdBox(o, mag, scale = { div: 1, real: false }) {
   const box = document.createElement('div');
   box.className = 'col-span-2 rounded-xl bg-tactical-950 border border-gold-500/30 px-3 py-2.5 min-w-0';
   const u = unitShort(o.elevation.unit);
   const y = o.elevation.value;
   const x = -o.windage.value;
-  const side = Math.abs(x) >= 0.05 ? ` · ${de(Math.abs(x))} ${x < 0 ? 'links' : 'rechts'}` : '';
   const t = o.elevation.turret;
   const at = mag !== null ? ` bei ${magText(mag)}` : '';
   const f = o.factor || 1;
+  const k = scale.div || 1;
   const upTrue = o.full.up / f;
   const rightTrue = o.full.right / f;
   const title = t ? `Turm + Absehen${at}` : `Absehen${at}`;
-  const sideShort = Math.abs(x) >= 0.05 ? ` · ${de(Math.abs(x))} ${x < 0 ? 'L' : 'R'}` : '';
+  const sideOf = (v, word) => (Math.abs(x) >= 0.05 ? ` · ${de(Math.abs(v))} ${x < 0 ? (word ? 'links' : 'L') : (word ? 'rechts' : 'R')}` : '');
+  const markText = `Marke ${de(y / k)}${scale.real ? ` ${u}` : ''}`;
   const big = t
-    ? `${t.clicks < 0 ? '▼' : '▲'} ${Math.abs(t.clicks)} Kl. + Marke ${de(y)}${sideShort}`
-    : `Marke ${de(y)}${side}`;
-  const sub = t
-    ? `Turm ${de(Math.abs(t.value))} ${unitShort(t.unit)} · Rest ${de(y / f)} ${u} im Absehen · wahr ${de(Math.abs(upTrue))} ${u} ${upTrue >= 0 ? 'hoch' : 'tief'}`
-    : `wahr ${de(Math.abs(upTrue))} ${u} ${upTrue >= 0 ? 'hoch' : 'tief'}, ${de(Math.abs(rightTrue))} ${rightTrue >= 0 ? 'rechts' : 'links'} · ${de(o.elevation.cm, 0)} cm`;
+    ? `${t.clicks < 0 ? '▼' : '▲'} ${Math.abs(t.clicks)} Kl. + ${markText}${sideOf(x / k, false)}`
+    : `${markText}${sideOf(x / k, true)}`;
+  const strokes = `Strich ${de(y)}${sideOf(x, false)} auf der Strichplatte`;
+  let sub;
+  if (t) {
+    sub = `Turm ${de(Math.abs(t.value))} ${unitShort(t.unit)} · ${scale.real ? strokes : `Rest ${de(y / f)} ${u} im Absehen`} · wahr ${de(Math.abs(upTrue))} ${u} ${upTrue >= 0 ? 'hoch' : 'tief'}`;
+  } else if (scale.real) {
+    sub = `${strokes} · ${de(o.elevation.cm, 0)} cm`;
+  } else {
+    sub = `wahr ${de(Math.abs(upTrue))} ${u} ${upTrue >= 0 ? 'hoch' : 'tief'}, ${de(Math.abs(rightTrue))} ${rightTrue >= 0 ? 'rechts' : 'links'} · ${de(o.elevation.cm, 0)} cm`;
+  }
   box.innerHTML = '<div class="text-[11px] font-bold uppercase tracking-wider text-slate-400"></div>'
     + `<div class="${t ? 'text-[26px]' : 'text-3xl'} font-condensed font-bold text-gold-300 leading-tight"></div>`
     + '<div class="text-xs text-slate-300 leading-snug"></div>';

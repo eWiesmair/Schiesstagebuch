@@ -75,15 +75,30 @@ export function autoHalf(mark, unit = 'mrad') {
 }
 
 /**
- * Beschriftung unter der Grafik, z. B. „X aufs Ziel legen: 1,2 mrad unter der Mitte, 0,8 links“.
- * opts: { turret: Text der Turm-Klicks (Kombiniert) bzw. true im Modus Turm, outside: Hinweis-Text bzw. true }
+ * Wie Haltewerte beschriftet werden – folgt dem Zahlen-Schalter am Absehen. SFP abseits der Kalibrier-Vergrößerung:
+ * labels 'real' → echte Einheit (Ablesung ÷ Faktor, wie die Zahlen an den Strichen), sonst Striche (Aufdruck).
+ * FFP bzw. Faktor 1: Ablesung = echter Wert. Liefert { div, unit, real, strokes }.
  */
-export function markCaption(mark, unit, { turret = null, outside = false } = {}) {
+export function markScale({ sfp = false, labels = 'print', factor = 1, unit = 'mrad' } = {}) {
+  const f = sfp && finite(factor) && factor > 0 && Math.abs(factor - 1) > 1e-6 ? factor : 1;
+  if (f === 1) return { div: 1, unit: unitShort(unit), real: false, strokes: false };
+  if (labels === 'real') return { div: f, unit: unitShort(unit), real: true, strokes: false };
+  return { div: 1, unit: 'Striche', real: false, strokes: true };
+}
+
+/**
+ * Beschriftung unter der Grafik, z. B. „X aufs Ziel legen: 1,2 mrad unter der Mitte, 0,8 links“.
+ * mark in Absehen-Strichen (Ablesung); scale aus markScale: echte Werte mit „= Strich …“ bzw. „… Striche“.
+ * opts: { turret: Text der Turm-Klicks (Kombiniert) bzw. true im Modus Turm, outside: Hinweis-Text bzw. true, scale }
+ */
+export function markCaption(mark, unit, { turret = null, outside = false, scale = null } = {}) {
   if (turret === true) return 'Absehen-Mitte aufs Ziel legen – Höhe und Seite sind am Turm gedreht';
-  const u = unitShort(unit);
+  const sc = scale || markScale({ unit });
   const parts = [];
-  if (Math.abs(mark.y) >= 0.05) parts.push(`${de(Math.abs(mark.y))} ${u} ${mark.y > 0 ? 'unter' : 'über'} der Mitte`);
-  if (Math.abs(mark.x) >= 0.05) parts.push(`${de(Math.abs(mark.x))} ${mark.x < 0 ? 'links' : 'rechts'}`);
+  if (Math.abs(mark.y) >= 0.05) {
+    parts.push(`${de(Math.abs(mark.y) / sc.div)} ${sc.unit} ${mark.y > 0 ? 'unter' : 'über'} der Mitte${sc.real ? ` (Strich ${de(Math.abs(mark.y))})` : ''}`);
+  }
+  if (Math.abs(mark.x) >= 0.05) parts.push(`${de(Math.abs(mark.x) / sc.div)} ${mark.x < 0 ? 'links' : 'rechts'}`);
   let text = `X aufs Ziel legen: ${parts.length ? parts.join(', ') : 'Mitte'}`;
   if (turret) text += ` · ${turret}`;
   if (outside) text += ` · ${typeof outside === 'string' ? outside : 'außerhalb der Teilung'}`;
@@ -190,23 +205,28 @@ function drawVpa2(r, half, labels) {
       if (i < max) out.push(line(i + 0.4, drop, i + 0.6, drop), line(-(i + 0.4), drop, -(i + 0.6), drop));
     }
   });
+  // Zahlen über dem X (mit Rand in Glasfarbe), damit der Haltepunkt sie nicht verdeckt
+  const top = [];
   const fs = Math.max(0.27, half / 23);
+  const num = (x, y, s, size, color, anchor) => top.push(text(x, y, s, size, color, anchor)
+    .replace('>', ` stroke="${pal.bg0}" stroke-width="${r3(size * 0.4)}" stroke-linejoin="round" paint-order="stroke">`));
   if (labels && labels.mode === 'real' && finite(labels.factor) && labels.factor > 0) {
     const v = (i) => realText(i / labels.factor);
-    for (let i = 1; i <= down; i++) out.push(text(0.33, i - (i % 2 ? 0.25 : 0), v(i), fs, pal.label));
-    for (let i = 1; i <= up; i++) out.push(text(0.33, -i, v(i), fs, pal.label));
+    for (let i = 1; i <= down; i++) num(0.33, i - (i % 2 ? 0.25 : 0), v(i), fs, pal.label);
+    for (let i = 1; i <= up; i++) num(0.33, -i, v(i), fs, pal.label);
     for (let i = 1; i <= Math.min(left, right); i++) {
-      out.push(text(i, -0.5, v(i), fs, pal.label, 'middle'), text(-i, -0.5, v(i), fs, pal.label, 'middle'));
+      num(i, -0.5, v(i), fs, pal.label, 'middle');
+      num(-i, -0.5, v(i), fs, pal.label, 'middle');
     }
   } else {
-    for (let n = 2; n <= down; n += 2) out.push(text(0.5, n, String(n), fs * 1.25));
+    for (let n = 2; n <= down; n += 2) num(0.5, n, String(n), fs * 1.25, pal.ink);
   }
   const w = r.postWidth;
   const far = 60;
   out.push(rect(r.postsFrom, -w / 2, far, w), rect(-r.postsFrom - far, -w / 2, far, w));
   out.push(rect(-w / 2, -r.postsFrom - far, w, far), rect(-w / 2, r.postsBottomFrom, w, far));
   out.push(dot(0, 0, Math.max(r.centerDot / 2, minDot * 1.2), pal.illum));
-  return out;
+  return { body: out, top };
 }
 
 // echter Strichwert: ganze Zahl ohne, sonst mit bis zu zwei Nachkommastellen (2 · 1,5 · 1,25 · 0,83)
@@ -321,7 +341,8 @@ function xShape(x, y, s, color, width = 4, opacity = 1) {
 
 /**
  * X samt Schildern. o: { ghost: {x,y} | null (Stelle ohne Korrektur), tag (Text am X), turretTag (Kreis + Text in
- * der Mitte, Kombiniert), outside (rot + Pfeil), line: 'center' | 'ghost' | null }.
+ * der Mitte, Kombiniert), outside (rot + Pfeil), line: 'center' | 'ghost' | null, tagSide: 1 | -1 (Schild am X
+ * rechts/links; fehlt = weg von der Mitte) }.
  * Liefert { clip, over }: clip im Sehfeld, over (Schilder) darüber, damit sie am Rand nicht abgeschnitten werden.
  */
 function drawMark(mark, view, size, o = {}) {
@@ -366,7 +387,7 @@ function drawMark(mark, view, size, o = {}) {
   if (o.tag) {
     // nicht auf das Schild in der Mitte legen
     const dy = o.turretTag && Math.abs(y) < fs * 1.8 ? fs * 1.8 - y : 0;
-    over.push(tag(x, y + dy, `${cut ? '→ ' : ''}${o.tag}`, color, fs, view, x > 0.3 ? -1 : 1));
+    over.push(tag(x, y + dy, `${cut ? '→ ' : ''}${o.tag}`, color, fs, view, o.tagSide || (x > 0.3 ? -1 : 1)));
   }
   return { clip, over };
 }
@@ -386,7 +407,8 @@ export function reticleSvg(drawable, {
   const h = finite(half) && half > 0 ? half : autoHalf(mark, drawable.unit);
   const view = { x0: cx - h, x1: cx + h, y0: cy - h, y1: cy + h };
   let body;
-  if (drawable.kind === 'vpa2') body = drawVpa2(drawable.reticle, h, labels);
+  let top = [];
+  if (drawable.kind === 'vpa2') ({ body, top } = drawVpa2(drawable.reticle, h, labels));
   else if (drawable.kind === 'vco1') body = drawVco1(drawable.reticle, h);
   else body = drawGrid(drawable.unit, view);
   const clip = `${id}-clip`;
@@ -402,6 +424,7 @@ export function reticleSvg(drawable, {
     `<g clip-path="url(#${clip})">`,
     ...body,
     ...m.clip,
+    ...top,
     '</g>',
     ...m.over,
     label ? text(cx, cy + h * 0.78, label, h / 13, '#8b1d1d', 'middle').replace('font-weight="600"', 'font-weight="700"') : '',
