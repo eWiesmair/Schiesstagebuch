@@ -556,6 +556,16 @@ test('Prisma 1x18 mit VEP-CDR: nur Absehen mit X, keine Klicks, Tafel zum Halten
   // Tafel ohne Klick-Spalten, Höhe zum Halten mit ▲
   await expect(page.locator('#balTableHeadRow th')).toHaveText(['m', 'Höhe MOA', 'Seite MOA', 'm/s', 'J']);
   await expect(page.locator('#balTableBody tr[data-range="300"] td').nth(1)).toHaveText(/^▲\d+,\d$/);
+  // Treffer bestätigen: auch hier keine Klicks – Korrektur in MOA, vorbelegt mit der Rechnung
+  await page.click('#btnBalDopeAdd');
+  await expect(page.locator('#balDopeCalc')).toHaveText(/^Rechner: ▲ \d+,\d MOA$/);
+  await expect(page.locator('#balDopeUnit')).toBeHidden();
+  await expect(page.locator('#balDopeValueName')).toHaveText('Korrektur in MOA (gedreht + gehalten)');
+  await expect(page.locator('#balDopeValue')).toHaveValue(/^\d+,\d$/);
+  await expect(page.locator('#balDopeNeed')).not.toContainText('Klicks');
+  await page.click('#btnBalDopeSave');
+  await expect(page.locator('#balDopeList li')).toHaveCount(1);
+  await expect(page.locator('#balDopeList li')).not.toContainText('Kl.');
 });
 
 test('VCO-1 (FFP): Fallpunkte nach Herstellerzeichnung, komplettes Absehen, Ansicht nach Vergrößerung', async ({ page }) => {
@@ -959,6 +969,25 @@ test('Messpunkt aus dem Trefferbild: Eintrag › „Für die Ballistik“ übern
   await goHome(page);
   await page.click('#homeTileBallistics');
   await expect(page.locator('#balDopeList li')).toHaveCount(1);
+  await expect(page.locator('#balDopeList li')).toContainText('aus dem Tagebuch');
+
+  // Eintrag gelöscht: Punkt bleibt (zählt weiter), Hinweis „aus gelöschtem Eintrag“; aus dem Papierkorb zurück → wie vorher
+  await goHome(page);
+  await page.locator('#homeRecentList > button').first().click();
+  await visible(page, 'viewEntry');
+  await page.click('#btnEntryDelete');
+  await page.click('#btnConfirmOk');
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await expect(page.locator('#balDopeList li')).toHaveCount(1);
+  await expect(page.locator('#balDopeList li')).toContainText('aus gelöschtem Eintrag');
+  expect((await readMeta(page, 'customCombos'))[0].dope).toHaveLength(1);
+  await goHome(page);
+  await openSettingsPage(page, 'cleanup');
+  await page.locator('#trashList button', { hasText: 'Wiederherstellen' }).click();
+  await expect(page.locator('#trashList > *')).toHaveCount(0);
+  await goHome(page);
+  await page.click('#homeTileBallistics');
   await expect(page.locator('#balDopeList li')).toContainText('aus dem Tagebuch');
 });
 

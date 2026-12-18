@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AUTO_SYNC_RESUME_MS, buildLocalRecordIndex, CLOUD_FULL_READ_MS, CLOUD_READ_OVERLAP_MS, compareSyncState, decideAutoSync,
-  countSkipped, describeSyncBadge, describeSyncPlan, describeSyncResult, nextReadCursor, planCloudRead,
+  countSkipped, describeSyncBadge, describeSyncPlan, describeSyncResult, isAccountSwitch, nextReadCursor, planCloudRead,
   planPendingUpload, planRemoteApply, sanitizeRemoteRecord, summarizeLocalJournal, SYNC_SCHEMA_VERSION
 } from '../src/js/core/cloudSync.js';
 import { collectSyncRecords, createJournal, hashRecord, listPendingChanges, markSynced, reconcileJournal } from '../src/js/core/journal.js';
@@ -372,6 +372,16 @@ describe('automatischer Abgleich', () => {
     ]);
     expect(plan.markOnly).toEqual([{ kind: 'session', id: 'c', rev: 3 }]);
     expect(planPendingUpload(null)).toEqual({ upload: [], markOnly: [] });
+  });
+
+  it('isAccountSwitch: letzter Abgleich mit anderem Konto oder Projekt → Wechsel; noch nie abgeglichen → kein Wechsel', () => {
+    const last = { projectId: 'p1', uid: 'u1', at: T1 };
+    expect(isAccountSwitch(last, { projectId: 'p1', uid: 'u1' })).toBe(false);
+    expect(isAccountSwitch(last, { projectId: 'p1', uid: 'u2' })).toBe(true);
+    expect(isAccountSwitch(last, { projectId: 'p2', uid: 'u1' })).toBe(true);
+    expect(isAccountSwitch(null, { projectId: 'p1', uid: 'u1' })).toBe(false);
+    expect(isAccountSwitch({ projectId: 'p1' }, { projectId: 'p1', uid: 'u1' })).toBe(false);
+    expect(isAccountSwitch(last, { projectId: 'p1', uid: '' })).toBe(false);
   });
 
   it('decideAutoSync: aus, nicht eingerichtet oder offline → nichts', () => {

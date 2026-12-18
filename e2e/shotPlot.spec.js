@@ -126,7 +126,7 @@ test('Bewerb per Link mit max=11: Scheibe „Präzision 1–11“, Innenzehner w
   expect((await slotTexts(page)).map(t => t.trim())[0]).toBe('11');
 });
 
-test('Luftpistole per Link: neue Aktivität mit LP-Scheibe, Mitte als X (1–11 + Mitte)', async ({ page }) => {
+test('Luftpistole per Link: neue Aktivität mit LP-Scheibe, Mitte als X (1–11 + X)', async ({ page }) => {
   // Mitte · 11 (8 mm) · 10 (16 mm) · 9 (17,5 mm, Grenzfall 10/9) – Kaliber 4,5 mm
   await page.evaluate((h) => { location.hash = h; }, '#treffer?v=1&scheibe=lp&kal=4.5&t=0,0;8,0;0,-16;0,-17.5');
   await visible(page, 'viewEditor');
@@ -137,7 +137,7 @@ test('Luftpistole per Link: neue Aktivität mit LP-Scheibe, Mitte als X (1–11 
   await expect(page.locator('#plotStats')).toContainText('1 Grenzfall');
   await page.click('#btnPlotApply');
   await page.click('#tabBtnSetup');
-  await expect(page.locator('#sessionTargetName')).toHaveText('Scheibe: Luftpistole 1–11 + Mitte');
+  await expect(page.locator('#sessionTargetName')).toHaveText('Scheibe: Luftpistole 1–11 + X');
 });
 
 test('Luftpistole per Link mit Wertung max=12: Mitte wird als 12 eingetragen', async ({ page }) => {

@@ -196,6 +196,13 @@ Projekt + Benutzer vorhanden). Abgleichen geht nur in `ready`.
 Beim Start (`initCloud`) wird im Hintergrund verbunden (blockiert den App-Start nicht). Passt ein gespeicherter
 `cloudKey` nicht zu Benutzer/Projekt der Anmeldung, wird er verworfen (Schutz bei Kontowechsel).
 
+**Rückfrage bei Kontowechsel** (`isAccountSwitch`, Nutzerentscheid 2026-12-18): Lief der letzte Abgleich dieses Geräts
+(Meta `cloudSync`: `uid`/`projectId`) mit einem anderen Konto oder Projekt, gleicht die App nicht von selbst ab, sondern
+fragt „Anderes Konto angemeldet – Daten dieses Geräts mit dem Konto … abgleichen?“ (automatisch höchstens einmal je
+Sitzung und Konto; „Jetzt abgleichen“ fragt immer). „Nicht abgleichen“ (oder Schließen): nichts wird hochgeladen, auch
+nicht nach dem Speichern; Anzeige „Abgleich angehalten – anderes Konto …“. „Ja, abgleichen“ gleicht ab, danach gilt das
+neue Konto als zuletzt abgeglichen. Die erste Einrichtung (noch nie abgeglichen) ist kein Wechsel.
+
 ### 8.2 Abgleich hoch + herunter (`executeSync`)
 
 1. **Lesen:** `dbReadSyncState()` (wartet laufende Journal-Abgleiche ab – das Journal ist nach jeder Änderung
@@ -442,6 +449,5 @@ Zusammenführen).
 - **Google Drive / Tabellen, Home Assistant:** vom Nutzer zugunsten Firebase zurückgestellt.
 - **CSV-Export, Direkt-Sync (verknüpfte Datei):** entfernt; Direkt-Sync ging nur am PC (Android-Chrome verweigert
   den Dateizugriff). JSON-Backup/Import bleibt als Notfallweg ohne Cloud.
-- **Rückfrage bei Kontowechsel:** verworfen. Schutz besteht schon (Schlüssel eines anderen Kontos/Projekts wird verworfen,
-  Erstabgleich mit Daten auf beiden Seiten fragt nach, Geräte-Link fragt immer nach); offen bliebe nur „neues leeres Konto +
-  lokale Daten → stilles Hochladen“ – für Einzelnutzer mit einem Projekt praktisch ohne Bedeutung.
+- **Kontowechsel ohne Rückfrage:** früher verworfen (galt für Einzelnutzer als unbedeutend); seit 2026-12-18 fragt die
+  App doch (Abschnitt 8.1), weil sonst ein neues, leeres Konto still die Daten des Geräts bekam.

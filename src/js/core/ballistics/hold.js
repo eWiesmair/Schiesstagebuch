@@ -117,10 +117,20 @@ export function viewMags(optic) {
   return [...new Set([min, ...steps, max])];
 }
 
+/**
+ * Klickwert, mit dem gerechnet und gefragt wird – null, wenn die Optik keinen Klickwert hat oder ihr Absehen
+ * „nur halten“ ist (Prisma): dann gibt es überall nur Winkel, nie Klicks. Neue Prisma-Optiken brauchen nur
+ * das Katalog-Merkmal holdOnly am Absehen.
+ */
+export function usableClick(optic) {
+  if (!optic || !finite(optic.clickValue) || !(optic.clickValue > 0)) return null;
+  return opticReticle(optic).holdOnly ? null : optic.clickValue;
+}
+
 function turretPart(mrad, optic, range) {
   const unit = (optic && optic.unit) || 'mrad';
   const value = toUnit(mrad, unit);
-  const click = optic && finite(optic.clickValue) && optic.clickValue > 0 ? optic.clickValue : null;
+  const click = usableClick(optic);
   return {
     kind: 'turret',
     unit,

@@ -55,9 +55,9 @@ const LP10 = { scaled: true, rings: 10, topDiameter: 11.5, ringWidth: 8, innerDi
 export const TARGET_TEMPLATES = [
   { id: 'tg_precision_x', name: 'Präzision 1–10 + X', ...PRECISION, innerScoring: 'x' },
   { id: 'tg_precision_11', name: 'Präzision 1–11', ...PRECISION, innerScoring: 'plus' },
-  { id: 'tg_duel_x', name: 'Duell 1–10 + X', ...DUEL, innerScoring: 'x' },
-  { id: 'tg_duel_11', name: 'Duell 1–11', ...DUEL, innerScoring: 'plus' },
-  { id: 'tg_lp_mitte', name: 'Luftpistole 1–11 + Mitte', ...LP12, innerScoring: 'x' },
+  { id: 'tg_duel_x', name: 'Schnellfeuer 1–10 + X', ...DUEL, innerScoring: 'x' },
+  { id: 'tg_duel_11', name: 'Schnellfeuer 1–11', ...DUEL, innerScoring: 'plus' },
+  { id: 'tg_lp_mitte', name: 'Luftpistole 1–11 + X', ...LP12, innerScoring: 'x' },
   { id: 'tg_lp_12', name: 'Luftpistole 1–12', ...LP12, innerScoring: 'plus' },
   { id: 'tg_lp10_x', name: 'Luftpistole 10 m (ISSF) 1–10 + X', ...LP10, innerScoring: 'x' },
   { id: 'tg_rings_10', name: 'Ringe 0–10 (ohne Maße)', scaled: false, ringMax: 10, innerLabel: 'Innenzehner', code: 'ringe' }
@@ -145,12 +145,12 @@ export function getTargetGeometry(target) {
   };
 }
 
-/** Kurzbeschreibung der Wertung: „1–10 + X“, „1–11“, „1–11 + Mitte“, „0–5“. */
+/** Kurzbeschreibung der Wertung: „1–10 + X“, „1–11“, „1–11 + X“ (Mitte als X gezählt), „0–5“. */
 export function describeTargetScoring(target) {
   if (!target) return '';
   if (!target.scaled) return `0–${target.ringMax}`;
   if (!target.innerDiameter) return `1–${target.rings}`;
-  return target.innerScoring === 'plus' ? `1–${target.ringMax}` : `1–${target.rings} + ${target.innerLabel === 'Innenzehner' ? 'X' : target.innerLabel}`;
+  return target.innerScoring === 'plus' ? `1–${target.ringMax}` : `1–${target.rings} + X`;
 }
 
 /** Eine Zeile für Listen: Wertung und Maße. */

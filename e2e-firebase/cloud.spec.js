@@ -421,6 +421,55 @@ test('Automatischer Abgleich liest nur Änderungen seit dem letzten Abgleich, �
   await context2.close();
 });
 
+test('Kontowechsel: anderes Konto angemeldet → erst Rückfrage, „Nicht abgleichen“ lädt nichts hoch, „Ja, abgleichen“ schon', async ({ page }) => {
+  const emailA = `konto-a-${Date.now()}@example.com`;
+  const emailB = `konto-b-${Date.now()}@example.com`;
+  await createUser(emailA);
+  const uidB = await createUser(emailB);
+
+  // Gerät mit Konto A abgeglichen
+  await openApp(page);
+  await captureAndSave(page, ['9', 'T']);
+  await setUpDevice(page, emailA, { first: true });
+  await expect(syncResult(page)).toContainText('hochgeladen');
+
+  // Abmelden, mit Konto B anmelden und einrichten → keine automatische Übernahme, sondern Rückfrage
+  await expandCloudItem(page, 'cloudStatus');
+  await page.click('#btnCloudSignOut');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#cloudStepLogin')).toBeVisible();
+  await page.fill('#inputCloudEmail', emailB);
+  await page.fill('#inputCloudPassword', LOGIN_PASSWORD);
+  await page.click('#btnCloudSignIn');
+  await expect(page.locator('#cloudStepRules')).toBeVisible();
+  await publishRules(await page.inputValue('#cloudRulesText'));
+  await page.click('#btnCloudCheckRules');
+  await page.fill('#inputCloudPass1', SYNC_PASSWORD);
+  await page.fill('#inputCloudPass2', SYNC_PASSWORD);
+  await page.click('#btnCloudCreateKey');
+  await expect(page.locator('#cloudStepReady')).toBeVisible();
+  await expect(page.locator('#confirmTitle')).toHaveText('Anderes Konto angemeldet');
+  await expect(page.locator('#confirmMessage')).toContainText(emailB);
+  await page.click('#btnConfirmCancel');
+  await expect(syncResult(page)).toContainText('Abgleich angehalten – anderes Konto');
+  expect(await sessionDocs(uidB)).toHaveLength(0);
+  // Nach dem Speichern wird auch nichts hochgeladen
+  await captureAndSave(page, ['8']);
+  await page.waitForTimeout(2500);
+  expect(await sessionDocs(uidB)).toHaveLength(0);
+
+  // „Jetzt abgleichen“ fragt erneut; „Ja, abgleichen“ gleicht ab – danach keine Rückfrage mehr
+  await page.click('#btnHeaderHome');
+  await clickSync(page);
+  await expect(page.locator('#confirmTitle')).toHaveText('Anderes Konto angemeldet');
+  await page.click('#btnConfirmOk');
+  await expect(syncResult(page)).toContainText('hochgeladen');
+  expect(await sessionDocs(uidB)).toHaveLength(2);
+  await page.click('#btnCloudSync');
+  await expect(page.locator('#confirmModal')).toBeHidden();
+  await expect(syncResult(page)).not.toContainText('angehalten');
+});
+
 test('Abgleich ohne Verbindung: erst wenn das Gerät wieder online ist', async ({ page, context }) => {
   const email = `offline-${Date.now()}@example.com`;
   const uid = await createUser(email);

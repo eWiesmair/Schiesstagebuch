@@ -52,6 +52,16 @@ export function entryDopePoint({ state, sessionId, combo, group, clicks, clickMr
   });
 }
 
+/**
+ * Herkunft eines Messpunkts für die Liste: '' (Rechner), „aus dem Tagebuch“ oder – wenn der Eintrag gelöscht ist –
+ * „aus gelöschtem Eintrag“. Der Punkt bleibt und zählt weiter (die Messung war echt); kommt der Eintrag aus dem
+ * Papierkorb zurück (gleiche id), passt die Anzeige von selbst wieder. hasEntry(id) → Eintrag vorhanden?
+ */
+export function dopeSourceLabel(point, hasEntry) {
+  if (!point || !point.sessionId) return '';
+  return hasEntry(point.sessionId) ? 'aus dem Tagebuch' : 'aus gelöschtem Eintrag';
+}
+
 // Punkt an die Kombination hängen; ein früher übernommener Punkt desselben Eintrags wird ersetzt
 export function putEntryPoint(combo, point) {
   if (!combo || !point) return combo;

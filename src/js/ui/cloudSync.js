@@ -8,7 +8,7 @@ import { MAX_ENC_LENGTH } from '../core/cloudRules.js';
 import { describeCloudError, isKnownCloudError } from '../core/cloudSetup.js';
 import {
   AUTO_SYNC_DEBOUNCE_MS, AUTO_SYNC_META_KEY, buildLocalRecordIndex, CLOUD_SYNC_META_KEY, compareSyncState, decideAutoSync,
-  countSkipped, describeSyncBadge, describeSyncPlan, describeSyncResult, nextReadCursor, planCloudRead, planPendingUpload, summarizeLocalJournal,
+  countSkipped, describeSyncBadge, describeSyncPlan, describeSyncResult, isAccountSwitch, nextReadCursor, planCloudRead, planPendingUpload, summarizeLocalJournal,
   SYNC_KIND_LABELS, SYNC_KINDS, SYNC_SCHEMA_VERSION
 } from '../core/cloudSync.js';
 import { CryptoError, decryptJson, encryptJson } from '../core/crypto.js';
@@ -57,6 +57,10 @@ const auto = {
   lastAttemptAt: 0    // letzter automatischer voller Abgleich (ms)
 };
 
+// Kontowechsel (Entscheidung F1 A): je angemeldetem Konto höchstens einmal je Sitzung von selbst fragen
+const accountGate = { askedFor: '' };
+const ACCOUNT_PAUSED = 'Abgleich angehalten – anderes Konto als beim letzten Abgleich. „Jetzt abgleichen“ fragt erneut.';
+
 const isOnline = () => navigator.onLine !== false;
 
 export async function initCloudSync() {
@@ -80,6 +84,7 @@ export function resetCloudCompare() {
   sync.compare = null;
   sync.compareError = '';
   sync.result = '';
+  accountGate.askedFor = '';
 }
 
 // Letzter Abgleich gehört zum aktuellen Projekt/Benutzer?
@@ -89,6 +94,10 @@ function lastSyncForContext(ctx) {
 }
 
 const isReady = (ctx) => ctx.step === 'ready' && ctx.user && ctx.localKey && ctx.localKey.key;
+
+// Dieses Gerät lief zuletzt mit einem anderen Konto/Projekt → erst fragen
+const switchedAccount = (ctx) => !lastSyncForContext(ctx)
+  && isAccountSwitch(sync.last, { projectId: ctx.config && ctx.config.projectId, uid: ctx.user && ctx.user.uid });
 
 /* ---------- Anzeige: Cloud-Abgleich ---------- */
 
@@ -462,9 +471,36 @@ function runQueuedAutoSync() {
   if (mode) setTimeout(() => runAutoSync(mode), 0);
 }
 
+// Rückfrage beim Kontowechsel; bis zur Antwort (und bei „Nicht abgleichen“) bleibt der Abgleich angehalten
+function confirmAccountSwitch(ctx, cmp) {
+  accountGate.askedFor = ctx.user.uid;
+  sync.result = ACCOUNT_PAUSED;
+  sync.resultTone = 'warn';
+  const plan = describeSyncPlan(cmp);
+  openConfirm(
+    'Anderes Konto angemeldet',
+    `Dieses Gerät wurde bisher mit einem anderen Konto abgeglichen. Sollen die Daten dieses Geräts mit dem Konto ${ctx.user.email || ctx.user.uid} abgeglichen werden?${plan ? ` (${plan})` : ''} Bei gleichen Datensätzen gewinnt jeweils der neuere Stand. Ohne Abgleich bleibt alles, wie es ist.`,
+    () => runSyncTask(() => {
+      const now = getCloudContext();
+      if (!isReady(now)) throw Object.assign(new Error('nicht bereit'), { userMessage: 'Cloud-Abgleich ist nicht mehr eingerichtet.' });
+      return executeSync(now);
+    }),
+    { okLabel: 'Ja, abgleichen', cancelLabel: 'Nicht abgleichen', onCancel: () => renderCloudSyncPanel() }
+  );
+}
+
 // Abgleich im Hintergrund (liest nur Änderungen seit dem Lesezeiger); erster Abgleich mit Daten auf beiden Seiten
-// braucht die Bestätigung („Jetzt abgleichen“)
+// braucht die Bestätigung („Jetzt abgleichen“), ein Kontowechsel eine Rückfrage
 async function autoFullSync(ctx) {
+  if (switchedAccount(ctx)) {
+    if (accountGate.askedFor === ctx.user.uid) {
+      sync.result = ACCOUNT_PAUSED;
+      sync.resultTone = 'warn';
+      return;
+    }
+    confirmAccountSwitch(ctx, (await loadComparison(ctx)).cmp);
+    return;
+  }
   const prepared = await loadComparison(ctx, { full: false });
   const { cmp } = prepared;
   if (!lastSyncForContext(ctx) && cmp.upload.length && cmp.download.length) {
@@ -516,6 +552,10 @@ export function startCloudSync() {
   return runSyncTask(async () => {
     const prepared = await loadComparison(ctx);
     const { cmp } = prepared;
+    if (switchedAccount(ctx)) {
+      confirmAccountSwitch(ctx, cmp);
+      return;
+    }
     const first = !lastSyncForContext(ctx);
     if (first && cmp.upload.length && cmp.download.length) {
       openConfirm(
