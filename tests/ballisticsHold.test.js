@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   availableModes, defaultGrid, defaultMode, fieldOfView, gridRanges, holdOutput, magRange, MAX_TABLE_ROWS, nearestBdc,
-  opticReticle, reticleFactor, sanitizeCalcState, sanitizeGrid, sfpMags, sfpTable, viewMags, windText
+  opticReticle, reticleFactor, sanitizeCalcState, sanitizeGrid, sfpMags, sfpTable, usableClick, viewMags, windText
 } from '../src/js/core/ballistics/hold.js';
 import { OPTIC_CATALOG, sanitizeOptic } from '../src/js/core/optics.js';
 import { MOA_PER_MRAD } from '../src/js/core/shotPlot.js';
@@ -32,6 +32,17 @@ describe('Absehen und Ausgabe-Art', () => {
     expect(availableModes(RANGER)).toEqual(['turret']);
     expect(availableModes(PARAGON)).toEqual(['turret', 'reticle', 'combined']);
     expect(availableModes(CUSTOM_MOA)).toEqual(['turret', 'reticle', 'combined']);
+  });
+
+  it('usableClick: Klickwert nur bei Optiken mit Klicks – Prisma (nur halten) und fehlender Klickwert → null', () => {
+    expect(usableClick(PARAGON)).toBe(0.1);
+    expect(usableClick(PRISM)).toBeNull();
+    expect(usableClick({ ...PARAGON, clickValue: null })).toBeNull();
+    expect(usableClick(null)).toBeNull();
+    // Turm-Ausgabe beim Prisma (Messpunkt-Dialog): nur Winkel, keine Klicks
+    const t = holdOutput({ range: 100, upMrad: 1, rightMrad: 0 }, PRISM, { mode: 'turret' }).elevation;
+    expect(t.clicks).toBeNull();
+    expect(t.value).toBeCloseTo(MOA_PER_MRAD, 6);
   });
 
   it('Prisma mit VEP-CDR: nur halten – nur Absehen, keine Klicks im Ergebnis', () => {

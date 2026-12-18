@@ -423,6 +423,15 @@ export function planPendingUpload(journal) {
 }
 
 /**
+ * Kontowechsel: Der letzte Abgleich dieses Geräts lief mit einem anderen Konto (oder Firebase-Projekt). Dann wird
+ * nicht von selbst abgeglichen – sonst landeten die Daten dieses Geräts ungefragt im neuen Konto –, sondern erst nach
+ * Rückfrage. Die erste Einrichtung (noch nie abgeglichen) ist kein Wechsel.
+ */
+export function isAccountSwitch(last, { projectId, uid } = {}) {
+  return Boolean(last && last.uid && uid && (last.uid !== uid || last.projectId !== projectId));
+}
+
+/**
  * Soll jetzt automatisch abgeglichen werden? Liefert 'full' (Cloud lesen + abgleichen; gelesen werden nur die Änderungen
  * seit dem Lesezeiger, siehe planCloudRead), 'push' (nur hochladen) oder null.
  * reason: 'start' | 'setup' | 'enable' | 'online' | 'visible' | 'change'

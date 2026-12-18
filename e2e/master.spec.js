@@ -206,10 +206,10 @@ test('Stammdaten: Scheiben – Vorlagen mit Bild, neue Scheibe aus Vorlage, ohne
   await page.click('#masterTargets .master-toggle');
   await visible(page, 'targetList');
   await expect(page.locator('#targetList')).toContainText('Präzision 1–10 + X');
-  await expect(page.locator('#targetList')).toContainText('Wertung 1–11 + Mitte · Ø 120 mm, Ringbreite 5 mm');
+  await expect(page.locator('#targetList')).toContainText('Wertung 1–11 + X · Ø 120 mm, Ringbreite 5 mm');
   await expect(page.locator('#targetList svg')).toHaveCount(8); // Bild je Scheibe
 
-  // Neue Scheibe aus Vorlage „Duell 1–11“, eigener Name
+  // Neue Scheibe aus Vorlage „Schnellfeuer 1–11“, eigener Name
   await page.click('#btnNewTarget');
   await visible(page, 'targetForm');
   await page.fill('#targetFormName', 'Duell Verein');
@@ -270,8 +270,8 @@ test('Stammdaten: Einträge alphanumerisch sortiert (Vereine, Stände, Wertungen
 
   // Vorlagen und Standard-Wertungsmodi stehen ebenfalls sortiert
   await expect(titles('targetList')).toHaveText([
-    'Duell 1–10 + X', 'Duell 1–11', 'Luftpistole 1–11 + Mitte', 'Luftpistole 1–12', 'Luftpistole 10 m (ISSF) 1–10 + X',
-    'Präzision 1–10 + X', 'Präzision 1–11', 'Ringe 0–10 (ohne Maße)'
+    'Luftpistole 1–11 + X', 'Luftpistole 1–12', 'Luftpistole 10 m (ISSF) 1–10 + X',
+    'Präzision 1–10 + X', 'Präzision 1–11', 'Ringe 0–10 (ohne Maße)', 'Schnellfeuer 1–10 + X', 'Schnellfeuer 1–11'
   ]);
   await expect(titles('profileList')).toHaveText([/^Fallscheiben/, /^IPSC Minor/, /^Ringwertung/]);
   await expect(page.locator('#selectScoringProfile option')).toHaveText(['Fallscheiben', 'IPSC Minor', 'Ringwertung']);

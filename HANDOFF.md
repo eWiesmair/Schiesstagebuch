@@ -1,71 +1,51 @@
 # HANDOFF
-- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/happy-einstein-sy6lq6` (PR „Stammdaten: Munition an Position 1“, Basis main nach #174) | **Status:** `stabil`
+- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/practical-heisenberg-215v12` (PR „Fixes: Kontowechsel-Rückfrage, Prisma ohne Klicks, gelöschte Einträge, Scheibennamen“, Basis main nach #175) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu: Stammdaten-Reihenfolge Munition zuerst** (Konzept-Karte PNG, Nutzer: ok + „Gespeicherte Daten“ mitziehen): `src/views/master.html` Munition vor Waffen, Rest unverändert (Optiken/Kombinationen nach Waffen); Einstellungen → Cloud & Datenbank → „Gespeicherte Daten“ (`backup.html`, `ui/backup.js` counts) gleich. Keine Datenänderung. Verifiziert: Lint, 736 Unit-Tests, E2E 208/208, Screenshots vorher/nachher.
-- **#174 Prisma Paragon 1x18 (SCPS-M10) mit VEP-CDR** (Konzept-Karten Stand 1+2 als PNG; Nutzer: E1 „keine Klicks, nur das X in der Grafik“, E2 A nur VEP-CDR, 3A, 4A):
-  - Katalog `vo-paragon-1x18-prism`: FFP, 1×, MOA, Klick 1, Verstellweg 100/100 („>100 MOA“), Kappen, kein Zero-Stop. Objektiv 18 mm (Tabelle) ≠ 24 mm (Werbebild) – nicht gespeichert.
-  - Absehen `vep-cdr` (MOA, FFP, `holdMarks: true`, `holdOnly: true`): Punkt 2, Ring Ø 62/68, Pfeile außen 44, seitlich innen 24, Marke unten 37,5 (7 yd); aus dem Herstellerbild, Pfeilform vereinfacht.
-  - `opticReticle().holdOnly` → `availableModes` = `['reticle']`, `defaultMode` = reticle; UI blendet `#balMode` aus; `holdOnlyBox` „X 4,0 MOA tief · 2,8 L“ + „≈ 35 cm höher / 25 cm rechts halten · Punkt = 2 MOA“; Schild am X `holdTag` („4,0 tief · 2,8 L“).
-  - `drawCdr`, `viewFrame` kind `cdr`: immer ganzes Absehen (half ≥ 48, mit X weiter weg größer), X klein (`smallMark`); `reticleExtent` null.
-  - Tafel (`renderTable`) und Bild/Druck (`buildDopeCard`) bei holdOnly ohne Klick-Spalten: Höhe/Seite als ▲/▼ bzw. R/L zum Halten.
-  - `describeOptic`: feste Vergrößerung „1×“. Keine neuen Felder/Stores (nur Katalog) → DB/Backup/Sync unverändert.
-  - Verifiziert: Lint, 736 Unit-Tests, E2E komplett 208/208, Screenshots aus der App (Pixel 7, 300 m, 3 m/s von rechts).
-- **#173 Beschriftung folgt dem Zahlen-Schalter:** `markScale` (SFP: echte mrad ÷ Faktor bzw. Striche), `holdBox`/Schild/`markCaption` danach; VPA-2-Zahlen über dem X, Schild links der Achse.
-- **#172 VPA-2-Nachbesserung:** Kombiniert mit `turretClicks` (Rest im Absehen), Schilder in allen Modi (`drawMark`), großes Absehen/Layout `#balShow`, SFP-Schnellwahl/±0,5/SFP-Tabelle, Zahlen echte mrad/Aufdruck, Nacht, Ansichten Haltebereich/Strichplatte/Gesamt/Mitte, `outsideAdvice`, genauere VPA-2-Zeichnung.
-- **VCO-1 (#171):** Fallpunkte nach Maßzeichnung (0,7 Querstrich, 4 = 1,63 … 8 = 7,33), komplette Zeichnung, FFP-Ansicht Auto/1×–8× (Sehfeld `fovAtMaxMag` 4,7 m/100 m geschätzt).
-- **#170 Startseite Ballistik ⇄ Tagebuch:** mit Funktion „Ballistik“ Kachel `#homeTileBallistics` neben Erfassen, Tagebuch als Zeile `#homeRowLogbook`.
-- **Ballistik Phase 3 (Truing) komplett** (#167–#169) (1A–6A, Konzept-Karte https://claude.ai/artifact/Q9t14ddVGZ6PLQcewX1KHf; 6A Chrono-Serien/Turm-Faktor → Phase 4).
-- **#169 (PR 3) – Messpunkt aus dem Trefferbild** (keine neuen Daten; nutzt `dope[].sessionId`).
-  - `core/ballistics/entryDope.js`: `entryGroup` (Distanz per `parseDistance` → ganze m, Lage `meanY`/10 cm, ab `MIN_CORRECTION_SHOTS` = 3; sonst `reason` distance/shots), `rankCombosForEntry` (Waffe 4 · Kaliber 2 · Munition 1), `entryDopePoint` (Fleck-Wetter der Kombination, Winkel 0), `entryPointOf`, `putEntryPoint` (ersetzt Punkt desselben Eintrags).
-  - `ui/entryDope.js`: Block `#entryDope` im Eintrag unter dem Trefferbild (nur Funktion „Ballistik“ + Kombination + `isSightCorrectionWeapon`); Vorbelegung = Turm-Wert des Rechners bei Fleck-Wetter bzw. gespeicherter Punkt; „Messpunkt ersetzen“; bei Fleck-Distanz gesperrt.
-  - Ballistik-Liste kennzeichnet „aus dem Tagebuch“.
-- **#168 (PR 2):** Abgleich `core/ballistics/truing.js` – ein Wert (wirksame V0 bzw. BC-Faktor bei gemessener V0), Vorschau mit Haken/Rest/Tafel vorher-nachher, Übernehmen/Rückgängig, Rechner/Tafel/Bild/Druck rechnen damit.
-- **#167 (PR 1):** Messpunkte `dope` an der Kombination, „Treffer bestätigen“, Schema 6 → 7, Backup-Merge, Firebase-E2E.
-- **Phase 2 fertig:** #164 Absehen-Grafik, #165 Wetter per Knopf + Luftfeuchte, #166 Schusstafel als Bild/Druck („je 1 m/s“).
-- **Phase 1/0:** #163 Rechner + Schusstafel, #162 Kombinationen + Rechenkern (gegen py-ballisticcalc geprüft), #161 Stammdaten Ballistik, #160 Trefferkorrektur.
+- **Neu: Fixes F1–F4** (Prüfung offener Punkte; Konzept-Karte PNG; Nutzer: F1 A, F2 A, F3 A, F4 B, F5 A):
+  - **F1 Kontowechsel:** `core/cloudSync.js` `isAccountSwitch(last, {projectId, uid})`; `ui/cloudSync.js` `switchedAccount`, `confirmAccountSwitch`, `accountGate` (automatisch je Sitzung/Konto einmal fragen, „Jetzt abgleichen“ fragt immer). Dialog „Anderes Konto angemeldet“ (Ja, abgleichen / Nicht abgleichen); bis dahin kein Hoch-/Runterladen, auch nicht nach dem Speichern; Anzeige „Abgleich angehalten – anderes Konto …“. Erste Einrichtung = kein Wechsel.
+  - **F2 Prisma ohne Klicks:** `hold.js` `usableClick(optic)` (null bei fehlendem Klickwert oder Absehen `holdOnly`) ersetzt 3 doppelte Klick-Abfragen (`turretPart`, `ui/ballistics.js` `clickOf`, `ui/entryDope.js`). „Treffer bestätigen“: ohne Klicks keine Umschaltung (`#balDopeUnit` aus), Label `#balDopeValueName` „Korrektur in MOA (gedreht + gehalten)“, Rechner-Zeile „▲ 4,0 MOA“; Trefferbild-Block analog. Neue Prisma-Optik = nur Katalog-Merkmal.
+  - **F3 Messpunkt gelöschter Eintrag:** `entryDope.js` `dopeSourceLabel` → Liste „aus gelöschtem Eintrag“ (Punkt bleibt, zählt weiter); Papierkorb-Wiederherstellung (gleiche id) → wieder „aus dem Tagebuch“.
+  - **F4 Scheibennamen wie Vorlage:** eingebaut „Schnellfeuer 1–10 + X“, „Schnellfeuer 1–11“, „Luftpistole 1–11 + X“; Wertungszeile `describeTargetScoring` immer „+ X“ (auch LP). `innerLabel` „Mitte“ bleibt (Chips/KI-Text). Gespeicherte Scheiben behalten ihren Namen.
+  - Keine neuen Felder/Stores/Meta-Schlüssel → DB, Backup, Sync-Format unverändert.
+  - Verifiziert: Lint, 739 Unit-Tests, E2E komplett 208/208, Firebase-E2E „Kontowechsel“ + Einrichtung/Abgleich/Status-Symbol (Emulator), Screenshots vorher/nachher (Pixel 7).
+- **#175** Stammdaten: Munition zuerst (auch „Gespeicherte Daten“).
+- **#174** Prisma Paragon 1x18 (SCPS-M10) mit VEP-CDR (`holdOnly`: nur Absehen, Tafel/Bild ohne Klick-Spalten, `drawCdr`).
+- **#171–#173** VCO-1 nach Maßzeichnung + FFP-Ansicht; VPA-2-Nachbesserung (Kombiniert mit `turretClicks`, Schilder, SFP-Schnellwahl, Nacht, Ansichten); Beschriftung folgt dem Zahlen-Schalter (`markScale`).
+- **#170** Startseite: Ballistik-Kachel neben Erfassen, Tagebuch als Zeile.
+- **Ballistik Phase 0–3 fertig** (#160–#169): Trefferkorrektur, Stammdaten, Rechenkern (gegen py-ballisticcalc geprüft), Rechner + Tafel, Absehen-Grafik, Wetter per Knopf, Tafel als Bild/Druck, Messpunkte `dope` (Schema 7), Abgleich (wirksame V0 bzw. BC-Faktor), Messpunkt aus dem Trefferbild.
 
 ## Relevante Dateien
-- `src/views/master.html` (Reihenfolge der Stammdaten-Karten; `e2e/record.spec.js` prüft sie), `src/views/backup.html` + `src/js/ui/backup.js` („Gespeicherte Daten“ in derselben Reihenfolge).
-- `src/js/core/ballistics/hold.js` (`combinedElevation`, `sfpMags`, `sfpTable`, `sanitizeCalcState` clicks/retLabels/retNight), `src/js/core/ballistics/reticleDraw.js` (`drawVpa2`, Palette Tag/Nacht, `drawMark`/`tag`, `viewFrame`, `reticleViews`, `outsideAdvice`, `markCaption` turret/outside/scale, `markScale`, `drawCdr`), `src/js/core/reticles.js` (`vep-cdr`), `src/js/core/optics.js` (Katalog, `describeOptic`), `src/js/core/ballistics/dopeCard.js` (holdOnly), `src/js/ui/ballistics.js` (`renderMagBox`, `renderClickBox`, `holdBox`, `holdOnlyBox`, `holdTag`, `holdText`, `frameOf`, `renderReticleOpts`, `retView.frame`), `src/views/ballistics.html` (`#balClickBox`, `#balMagChips`, `#balSfpTable`, `#balRetOpts`, `#balShow`), `src/views/dialogs.html`.
-- Tests: `tests/ballisticsHold.test.js`, `tests/ballisticsReticle.test.js` (markScale, Zahlen über X), `e2e/ballistics.spec.js` (VPA-2-Test prüft Beschriftung je Schalter, `outNumber` liest `data-up`).
-- `src/js/core/reticles.js` (VCO-1-Maße), `src/js/core/optics.js` (`fovAtMaxMag`).
-- `src/views/home.html`, `src/js/ui/home.js` (#170).
-- `src/js/core/ballistics/entryDope.js` (neu), `src/js/ui/entryDope.js` (neu), `src/views/entry.html` (`#entryDope`), `src/js/ui/entryView.js` (Aufruf/Bindung).
-- `src/js/core/ballistics/truing.js` (#168): `fitTruing`, `predictUpMrad`, `usablePoints`, `truingRecord`, `sameTruing`.
-- `src/js/core/ballistics/shots.js`: `buildSetup` → `setup`/`baseSetup`/`truing`; `truingKind`, `setupWith`, `applyTruing`.
-- `src/js/ui/ballistics.js`: Messpunkte (`renderDope`, Dialog „Treffer bestätigen“), Abgleich (`renderTrueBox`, `renderTrueDialog`, `applyTrue`, `undoTrue`).
-- `src/js/core/combos.js` (#167): `dope`/`truing`-Sanitizer, `dopeNeededMrad`, `mergeComboDope`.
-- Tests: `tests/ballisticsEntryDope.test.js` (neu), `tests/ballisticsTruing.test.js`, `tests/combosDope.test.js`, `e2e/ballistics.spec.js` (Messpunkte, Abgleich, Trefferbild), `e2e-firebase/cloud.spec.js`.
-- Doku: README (Trefferbild-Absatz, Ballistik-Absatz, Dateibaum), `docs/Firebase-Sync-Konzept.md`, `docs/Speicherkonzept.md`.
+- `src/js/core/cloudSync.js` (`isAccountSwitch`), `src/js/ui/cloudSync.js` (Rückfrage, `autoFullSync`, `startCloudSync`), `e2e-firebase/cloud.spec.js` (Test „Kontowechsel“).
+- `src/js/core/ballistics/hold.js` (`usableClick`, `turretPart`, `combinedElevation`, `sfpTable`), `src/js/ui/ballistics.js` (Messpunkte `renderDope`/Dialog, Abgleich, Rechner), `src/views/dialogs.html` (`#balDopeValueName`).
+- `src/js/core/ballistics/entryDope.js` (`dopeSourceLabel`, `entryGroup`, `entryDopePoint`), `src/js/ui/entryDope.js`.
+- `src/js/core/targets.js` (`TARGET_TEMPLATES`, `describeTargetScoring`), `public/vorlagen/stammdaten.json` (gleiche Namen).
+- `src/js/core/ballistics/reticleDraw.js` (`drawVpa2`, `drawCdr`, `markScale`), `src/js/core/reticles.js`, `src/js/core/optics.js` (Katalog), `src/js/core/ballistics/truing.js`, `shots.js`, `dopeCard.js`, `src/js/core/combos.js`.
+- Tests: `tests/cloudSync.test.js`, `tests/ballisticsHold.test.js`, `tests/ballisticsEntryDope.test.js`, `tests/targets.test.js`, `e2e/ballistics.spec.js` (Prisma-Dialog, gelöschter Eintrag), `e2e/master.spec.js` (Scheiben-Sortierung).
+- Doku: `docs/Firebase-Sync-Konzept.md` (8.1 Rückfrage bei Kontowechsel), `docs/Firebase-Einrichtung.md` (Meldung „Abgleich angehalten“), `docs/Scheibenfoto-KI.md`, README.
 
 ## Entscheidungen & verworfene Ansätze
-- **Phase 3 (Nutzer, 1A–6A):** 1 Messpunkte aus Rechner **und** Trefferbild; 2 Eingabe gedrehte Klicks + optional cm-Lage der Gruppe; 3 **nur ein Wert** wird angepasst: wirksame V0, bei gemessener V0 stattdessen BC-Faktor; 4 Vorschau (Rest je Punkt, Tafel vorher/nachher) → Übernehmen, Rückgängig (`truing.prev`), Warnung bei V0 > 10 % bzw. BC-Faktor > 20 % Abweichung; 5 Daten an der Kombination (Backup + Cloud), Schema 7; 6 Chrono-Serien und Turm-Faktor → Phase 4.
-- Verworfen: V0 und BC gemeinsam fitten – bis 200 m (KK) / 500 m (AR) im Probelauf nicht trennbar (311/0,120 ≈ 318/0,106 bei 100/150 m).
-- VCO-1: Fallpunkt-Werte nur aus Herstellerunterlagen; das Herstellerbild 1×/8× (Werbebild) ist **nicht** maßstäblich zueinander – Maße aus der Maßzeichnung bzw. dem Silhouetten-Bild (23 px/mil) nehmen.
-- FFP-Ansicht ändert nur den Ansicht-Ausschnitt (keine Umrechnung); Ansichten (auch VPA-2) nur je Sitzung, nicht gespeichert.
-- VPA-2-Nachbesserung: weggelassen Bemaßung, „Alle Ebenen 1–9“ (gibt es im echten VPA-2 nicht), Munitions-Presets (4A). Ergebnis-Text: „Marke“ folgt dem Zahlen-Schalter (echte mrad bzw. Striche), X links bei Wind von rechts (wie Vorlage); „wahr“ = Winkel ohne SFP-Faktor. Verworfen: immer beide Werte (zu lang) bzw. nur Unterschrift korrigieren (Mischung bliebe). Neue `ballisticsCalc`-Felder bleiben gerätebezogen (Doku ergänzt, kein Schema-Wechsel).
-- Messpunkt speichert die **nötige Höhe** (unabhängig von Klickwert-Änderungen) plus Rohwerte (Klicks, cm) zur Anzeige.
-- Startseite: Tagebuch-Kachel und -Zeile sind zwei Elemente (statt eines umgebauten), damit `#homeTileLogbook` in allen E2E-Tests ohne Ballistik gleich bleibt.
-- Bisherige gelten: X = Ziel aufs X; Tafel zeigt Turm-Werte; `ballisticsCalc` gerätebezogen; Vorzeichen + = hoch/rechts; Wind 3 Uhr = von rechts; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen; nur erfundene Testdaten.
-- **Nutzer-Waffen:** Ruger Precision Rifle .22 lr + Paragon (VPA-2, kein Zero-Stop, kal. 10×); AR15 + Constantine (VCO-1); Steiner Ranger 6 (4A-I) auf geplantem Jagdgewehr.
+- **F1 A:** Rückfrage nur, wenn der letzte Abgleich (Meta `cloudSync` uid/projectId) zu einem anderen Konto/Projekt gehörte; früher als „unbedeutend“ verworfen, jetzt Nutzerentscheid (neues leeres Konto bekam sonst still alle Daten).
+- **F2 A:** gemeinsame Regel statt Sonderfall „Klicks = 0“ (weniger Code, neue Prisma-Optiken ohne Code).
+- **F3 A:** Punkt behalten und kennzeichnen statt mitlöschen/nachfragen (Messung bleibt gültig, kein Datenmodell-Eingriff).
+- **F4 B:** Name und Wertungszeile „+ X“ (Nutzerwunsch), Begriff „Mitte“ für den Mittelkreis bleibt intern (`innerLabel`).
+- **F5 A:** Git-Historie (alte echte Werte; Repo öffentlich, 0 Forks) bleibt unverändert; Besitzangaben nicht mehr ins HANDOFF schreiben.
+- Phase 3: nur ein Wert wird abgeglichen (V0 und BC auf Stand-Entfernungen nicht trennbar); Messpunkt speichert die nötige Höhe.
+- VCO-1-Werte nur aus Herstellerunterlagen (Werbebild 1×/8× nicht maßstäblich); FFP-Ansicht ändert nur den Ausschnitt.
+- Nutzer-Optiken (für Katalog/Tests relevant): Paragon 3-15x50 (VPA-2, SFP, kal. 10×), Constantine 1-8x24 (VCO-1, FFP), Steiner Ranger 6 (4A-I), Paragon 1x18 Prism (VEP-CDR).
+- Bisherige gelten: X = Ziel aufs X; `ballisticsCalc` gerätebezogen; + = hoch/rechts; Wind 3 Uhr = von rechts; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen; nur erfundene Testdaten.
 
 ## Offene Punkte & bekannte Bugs
-- Backup-Import: bei vorhandener Kombination gewinnt deren `truing`/`use` (wie Stammdaten allgemein); nur fehlende Messpunkte kommen dazu.
-- Abgleich nur der Höhe; Seite/Wind und Turm-Faktor nicht (Phase 4).
-- Messpunkt aus dem Eintrag nutzt das Fleck-Wetter der Kombination (Eintrag hat kein Wetter); Punkt bleibt, wenn der Eintrag gelöscht wird.
-- Messpunkte/Abgleich noch nicht mit echten Nutzerdaten geprüft.
-- Teilen/Drucken der Tafel und „Wetter holen“ noch nicht am echten Handy geprüft.
-- VPA-2-Maße aus der Nutzer-Vorlage (Mitte offen, Striche), nicht aus einer Herstellerzeichnung geprüft; Glas-Radius 12,4 angenommen. Herstellertafeln der Nutzer-Munition fehlen.
-- VEP-CDR-Maße aus dem Herstellerbild (Pfeilform genähert); „Treffer bestätigen“ fragt beim Prisma weiter nach Klicks (0 eintragen, Lage in cm).
-- Neue Rechner-Ansicht noch nicht am echten Handy geprüft; Schilder können sich bei sehr kleinen Ausschnitten überlappen.
-- Sehfeld der Constantine geschätzt (≈ 47 mil bei 8×); echter Datenblatt-Wert fehlt. Bedeutung der VCO-1-Wind-Punkte (Wind je Entfernung) nicht dokumentiert → nur gezeichnet, nicht gerechnet.
+- Git-Historie enthält weiter alte echte Werte (Verein/Ort, Geburtsdatum, MantisX-Export) – Nutzer: so lassen (F5 A).
+- Backup-Import: bei vorhandener Kombination gewinnt deren `truing`/`use`; nur fehlende Messpunkte kommen dazu (Vorschlag V4: neuerer gewinnt).
+- Abgleich nur der Höhe; Seite/Wind, Turm-Faktor, Chrono-Serien fehlen (Phase 4). Messpunkt aus dem Eintrag nutzt Fleck-Wetter (Vorschlag: Wetter am Eintrag nachträglich holen).
+- Nicht am echten Handy/Stand geprüft: Messpunkte/Abgleich, Tafel teilen/drucken, „Wetter holen“, neue Rechner-Ansicht, Kontowechsel-Dialog. Schilder können sich bei sehr kleinen Ausschnitten überlappen.
+- VPA-2-Maße aus Nutzer-Vorlage, VEP-CDR aus Herstellerbild (Pfeilform genähert); Sehfeld der Constantine geschätzt; VCO-1-Wind-Punkte nur gezeichnet.
+- Code: `ui/ballistics.js` ~1720 Zeilen (Aufteilen vorgeschlagen, V1); Zahlenformat `de()` in 11 Dateien doppelt (V2).
+- „Ringwertung“ aus der Vorlage ohne Scheibe → „Scheibe fehlt“. GEE/Jagd-Funktionen aus dem Konzept noch nicht gebaut.
 - Perf-Test (`e2e-perf`) scheitert in der Claude-Cloud-Umgebung auch auf main; in der CI grün.
-- Vorlage-Namen „Schnellfeuer …“ (Datei) ≠ eingebaut „Duell …“; „Ringwertung“ aus Vorlage ohne Scheibe → „Scheibe fehlt“.
-- Mehrbenutzer: Regeln an eine `uid` gebunden; Kontowechsel im selben Browser lädt lokale Daten ins neue Konto.
 - MantisX: Einheiten `rw`/`mr`/„Angle“ nicht am echten Export geprüft.
-- **Git-Historie enthält alte echte Werte** – Nutzerentscheid offen.
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, Schnappschuss vor Import, „Rückgängig“ im Lösch-Hinweis, Geräte-Link/QR am Handy, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Nutzer: Prisma (VEP-CDR mit X), neue Beschriftung (echte mrad/Aufdruck) und Rechner (Kombiniert mit Klicks, Schnellwahl, Schilder, Nacht) und VCO-1 am Handy prüfen; Sehfeld der Constantine nachreichen → `fovAtMaxMag`. Phase 3 am Stand ausprobieren. Danach Phase 4 (Long Range: Chrono-Serien, Turm-Faktor, Coriolis/Sensoren) – erst Konzept-Karte zeigen, Bau nach Freigabe.
+- Nutzer: Fixes am Handy prüfen (Prisma-Dialog, Scheibennamen, ggf. Kontowechsel). Danach laut Empfehlung: V1 `ui/ballistics.js` aufteilen (reine Umstrukturierung), dann Phase 4 (Chrono-Serien, Turm-Faktor, Seitenabgleich, Coriolis) – je erst Konzept-Karte, Bau nach Freigabe.

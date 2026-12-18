@@ -21,11 +21,11 @@ describe('Scheiben (Stammdaten)', () => {
   it('Wertung als Kurztext', () => {
     expect(describeTargetScoring(byId('tg_precision_x'))).toBe('1–10 + X');
     expect(describeTargetScoring(byId('tg_precision_11'))).toBe('1–11');
-    expect(describeTargetScoring(byId('tg_lp_mitte'))).toBe('1–11 + Mitte');
+    expect(describeTargetScoring(byId('tg_lp_mitte'))).toBe('1–11 + X');
     expect(describeTargetScoring(byId('tg_lp_12'))).toBe('1–12');
     expect(describeTargetScoring(sanitizeTarget({ name: 'Wild', scaled: false, ringMax: 5 }))).toBe('0–5');
     expect(describeTarget(byId('tg_precision_x'))).toBe('Wertung 1–10 + X · Ø 500 mm, Ringbreite 25 mm');
-    expect(describeTarget(byId('tg_lp_mitte'))).toBe('Wertung 1–11 + Mitte · Ø 120 mm, Ringbreite 5 mm');
+    expect(describeTarget(byId('tg_lp_mitte'))).toBe('Wertung 1–11 + X · Ø 120 mm, Ringbreite 5 mm');
   });
   it('Maße wie die bisherigen Scheiben des Trefferbilds', () => {
     const state = (face, ringMax) => createNewEditorState({ scoringMode: 'rings', ringMax, targetType: 'target', targetFace: face });

@@ -140,7 +140,7 @@ verlässt sie die App.
   - Treffer per Touch-Tastenfeld oder Tastatur (0–9, T = 10, E = 11, X; IPSC: A/C/D/M bzw. S/M;
     Fallscheiben: S/T/1 = Treffer, M/F/0 = Fehler)
   - **Trefferbild** (Training und Bewerb mit Ablauf; Ringwertung mit einer Scheibe mit Maßen aus den Stammdaten, z. B.
-    Präzision/Duell „1–10 + X“ oder „1–11“, Luftpistole „1–11 + Mitte“ oder „1–12“): Treffer auf einer maßstabsgetreuen Scheibe
+    Präzision/Schnellfeuer „1–10 + X“ oder „1–11“, Luftpistole „1–11 + X“ oder „1–12“): Treffer auf einer maßstabsgetreuen Scheibe
     antippen bzw. verschieben – die App rechnet den Ring aus Lage und **Kaliber** (Linienberührung zählt); Grenzfälle
     (< 1/10 Ringbreite, höchstens 2 mm an der Linie) gelb, Wert per Antippen wählen. Zeigt mittleren Treffpunkt und Streuung, auch in der Ansicht des Eintrags.
     **Winkel:** Ist die Distanz lesbar („50m“, „50 m“, „25“, „100 yd“; sonst keine Winkel), zeigen Trefferbild, Eintrag und
@@ -185,7 +185,7 @@ verlässt sie die App.
   Telefon, E-Mail, Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC, Öffnungszeiten je Wochentag mit
   Von/Bis – in der Liste jeder Tag eine Zeile –, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps), **Scheiben** (Maße – höchster Ring, Ø, Ringbreite, Ø Innenzone, Spiegel, übliches Kaliber – und
   Punktewertung: Innenzone „als X“ oder „eigene Zahl“, z. B. „Präzision 1–10 + X“ / „Präzision 1–11“; ohne Maße nur Höchstwert; gezeichnetes Bild;
-  Vorlagen Präzision, Duell, Luftpistole 1–11 + Mitte bzw. 1–12, Luftpistole 10 m ISSF, Ringe 0–10; eine von einem Wertungsmodus
+  Vorlagen Präzision, Schnellfeuer (Duell-Maße), Luftpistole 1–11 + X bzw. 1–12, Luftpistole 10 m ISSF, Ringe 0–10; eine von einem Wertungsmodus
   verwendete Scheibe lässt sich nicht löschen) und Wertungsmodi (Ringe/Punkte mit **Scheibe** – sie gibt Höchstwert, Bezeichnung
   des Innenzehners, z. B. „Mitte“, und Maße für das Trefferbild vor –, IPSC Minor/Major oder Fallscheiben, Zielscheiben-Icon
   inkl. „Fallscheibe“, Darstellung). In der Aktivität wird nur noch ausgewählt; sie speichert eine Kopie der Scheibe.
@@ -252,7 +252,9 @@ verlässt sie die App.
   Zusatzspalte „je 1 m/s“ aus (Seite für 1 m/s Wind voll von der Seite, ohne Drall-Abdrift – für Windwechsel am Stand
   mal Windstärke nehmen). **Messpunkte**: „Treffer bestätigen“ speichert zur gewählten Entfernung die tatsächlich
   nötige Höhe (gedrehte Klicks bzw. Winkel, vorbelegt mit dem Rechnerwert, plus Lage der Gruppe in cm hoch/tief) samt
-  Datum, Wetter und Winkel an der Kombination (Liste, Löschen mit Rückfrage; abgeglichen und im Backup). **Abgleich**:
+  Datum, Wetter und Winkel an der Kombination (Liste, Löschen mit Rückfrage; abgeglichen und im Backup). Optiken ohne
+  Klicks (Prisma mit Absehen „nur halten“, z. B. VEP-CDR) fragen auch hier keine Klicks, sondern die Korrektur als Winkel
+  (gedreht + gehalten). Punkte aus einem später gelöschten Eintrag bleiben und zählen weiter („aus gelöschtem Eintrag“). **Abgleich**:
   passt genau einen Wert an die Messpunkte an – die wirksame V0, bei gemessener V0 einen Faktor auf den BC (auf
   Stand-Entfernungen sind V0 und BC aus Treffern nicht trennbar); Vorschau mit Rest je Punkt („bisher“/„danach“, Haken
   = Punkt verwenden) und Schusstafel vorher/nachher, Warnung bei mehr als 10 % (V0) bzw. 20 % (BC) Abweichung,

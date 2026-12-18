@@ -2,7 +2,7 @@
 // bei diesem Training gedrehten Klicks einen Messpunkt an einer Kombination speichern (ersetzt einen früheren
 // Punkt desselben Eintrags). Wetter = Fleck-Wetter der Kombination, weil der Eintrag keines kennt.
 import { entryDopePoint, entryGroup, entryPointOf, putEntryPoint, rankCombosForEntry } from '../core/ballistics/entryDope.js';
-import { holdOutput } from '../core/ballistics/hold.js';
+import { holdOutput, usableClick } from '../core/ballistics/hold.js';
 import { buildSetup, computeShots } from '../core/ballistics/shots.js';
 import { comboLabel } from '../core/combos.js';
 import { dbSetMeta } from '../core/db.js';
@@ -27,7 +27,7 @@ function context() {
   const optic = store.customOptics.find(o => o.id === combo.opticId) || null;
   const unit = optic && optic.unit === 'moa' ? 'moa' : 'mrad';
   const unitMrad = unit === 'moa' ? 1 / MOA_PER_MRAD : 1;
-  const click = optic && typeof optic.clickValue === 'number' && optic.clickValue > 0 ? optic.clickValue : null;
+  const click = usableClick(optic);
   return {
     state, sessionId, combo, optic, unit,
     isClicks: !!click,
@@ -60,14 +60,14 @@ function updateNeed(ctx) {
   const atZero = ctx.group.distanceM === ctx.combo.zeroDistanceM;
   byId('entryDopeNeed').textContent = atZero
     ? 'Distanz = Fleck-Entfernung – dort ist die Höhe immer 0, ein Messpunkt sagt hier nichts aus.'
-    : p ? `Nötig: ${de(p.upMrad, 2)} mrad${ctx.unit === 'moa' ? ` (${de(p.upMrad * MOA_PER_MRAD, 2)} MOA)` : ''}` : 'Bitte die gedrehte Höhe als Zahl eingeben.';
+    : p ? `Nötig: ${de(p.upMrad, 2)} mrad${ctx.unit === 'moa' ? ` (${de(p.upMrad * MOA_PER_MRAD, 2)} MOA)` : ''}` : 'Bitte die Höhe als Zahl eingeben.';
   byId('btnEntryDope').disabled = !p || atZero;
 }
 
 // Eingaben (Kombination, Vorbelegung) neu setzen
 function fillForm(ctx) {
   const u = ctx.unit === 'moa' ? 'MOA' : 'mrad';
-  byId('entryDopeValueLabel').textContent = ctx.isClicks ? `Gedreht bei diesem Training (Klicks, + = hoch)` : `Gedreht bei diesem Training (${u}, + = hoch)`;
+  byId('entryDopeValueLabel').textContent = ctx.isClicks ? `Gedreht bei diesem Training (Klicks, + = hoch)` : `Korrektur bei diesem Training (${u}, gedreht + gehalten, + = hoch)`;
   const v = ctx.existing
     ? (ctx.isClicks && ctx.existing.clicks !== null ? ctx.existing.clicks : (ctx.existing.upMrad + (ctx.existing.offsetCm * 10) / ctx.existing.distanceM) / ctx.stepMrad)
     : calcValue(ctx);

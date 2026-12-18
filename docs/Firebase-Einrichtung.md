@@ -158,6 +158,7 @@ anmelden/entsperren, oder der letzte Abgleich meldete einen Hinweis/Fehler – T
 | „Keine Verbindung zu Firebase.“ / „Firebase antwortet nicht.“ | Internet prüfen; der Abgleich folgt automatisch |
 | „Tageskontingent des Firebase-Projekts erreicht.“ | morgen geht es weiter; lokal wird normal gespeichert |
 | „Erster Abgleich dieses Geräts (…): bitte „Jetzt abgleichen“ antippen und bestätigen.“ | einmal bestätigen (Schritt 8.4) |
+| „Abgleich angehalten – anderes Konto als beim letzten Abgleich …“ | Gerät war mit einem anderen Konto abgeglichen: „Jetzt abgleichen“ → „Ja, abgleichen“, wenn die Daten dieses Geräts in das angemeldete Konto sollen; sonst abmelden und mit dem bisherigen Konto anmelden |
 | „N nicht übernommen (gleicher Name, andere ID – bitte einen umbenennen)“ | gleichnamige Stammdaten wurden auf zwei Geräten getrennt angelegt: auf einem Gerät umbenennen (oder löschen), dann erneut abgleichen |
 | „N nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)“ | ein Gerät mit neuerer App hat eine neue Datenart oder Einstellung hochgeladen: Seite neu laden („Nach Update suchen“); der nächste Abgleich übernimmt sie |
 | „N aus neuerer App-Version – bitte App aktualisieren“ | dieses Gerät hat eine ältere App: Seite neu laden („Nach Update suchen“) |

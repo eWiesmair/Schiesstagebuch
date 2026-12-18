@@ -3,9 +3,10 @@
 // dieses Gerät (Meta „ballisticsCalc“, nicht abgeglichen, nicht im Backup).
 import { STANDARD_WEATHER } from '../core/ballistics/atmosphere.js';
 import { buildDopeCard, DOPE_PNG, dopeCardFilename, dopeCardHtml, layoutDopeCard, renderDopeCardTo } from '../core/ballistics/dopeCard.js';
+import { dopeSourceLabel } from '../core/ballistics/entryDope.js';
 import {
   availableModes, defaultGrid, defaultMode, fieldOfView, gridRanges, holdOutput, magRange, OUTPUT_MODE_LABELS, opticReticle,
-  sanitizeCalcState, sanitizeGrid, sfpMags, sfpTable, viewMags, windText
+  sanitizeCalcState, sanitizeGrid, sfpMags, sfpTable, usableClick, viewMags, windText
 } from '../core/ballistics/hold.js';
 import {
   drawableReticle, markCaption, markScale, outsideAdvice, reticleExtent, reticleMark, reticleSvg, reticleViews, viewFrame
@@ -1007,7 +1008,8 @@ const todayIso = () => {
 const dayText = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
 // 1 Einheit der Optik in mrad
 const unitMrad = (unit) => (unit === 'moa' ? 1 / MOA_PER_MRAD : 1);
-const clickOf = (optic) => (optic && typeof optic.clickValue === 'number' && optic.clickValue > 0 ? optic.clickValue : null);
+// Prisma (Absehen „nur halten“) und Optiken ohne Klickwert: Eingabe nur als Winkel
+const clickOf = usableClick;
 
 async function saveCombos() {
   try {
@@ -1023,6 +1025,7 @@ function renderDope(combo) {
   const points = [...(combo.dope || [])].reverse();
   byId('balDopeCount').textContent = points.length ? `${points.length} gespeichert` : '';
   list.innerHTML = '';
+  const entryIds = new Set(store.sessions.map(s => s.id));
   points.forEach(p => {
     const li = document.createElement('li');
     li.className = 'flex items-center gap-2 py-2';
@@ -1040,7 +1043,7 @@ function renderDope(combo) {
       p.tempC !== null ? `${de(p.tempC, 0)} °C` : '',
       p.pressureHpa !== null ? `${de(p.pressureHpa, 0)} hPa` : '',
       p.lookAngleDeg ? `Winkel ${de(p.lookAngleDeg, 0)}°` : '',
-      p.sessionId ? 'aus dem Tagebuch' : '',
+      dopeSourceLabel(p, id => entryIds.has(id)),
       p.use === false ? 'nicht verwendet' : ''
     ].filter(Boolean).join(' · ');
     text.append(main, sub);
@@ -1092,7 +1095,10 @@ function renderDopeDialog() {
   const o = ctx.row ? holdOutput(ctx.row, ctx.optic, { mode: 'turret' }).elevation : null;
   byId('balDopeCalc').textContent = ctx.atZero
     ? 'Das ist die Fleck-Entfernung – dort ist die Höhe immer 0, ein Messpunkt sagt hier nichts aus.'
-    : o ? `Rechner: ${o.clicks !== null ? `${o.clicks >= 0 ? '▲' : '▼'} ${Math.abs(o.clicks)} Klicks (${de(o.value)} ${u})` : `${de(o.value)} ${u}`}` : 'Für diese Entfernung gibt es keine Rechnung.';
+    : o ? `Rechner: ${o.value >= 0 ? '▲' : '▼'} ${o.clicks !== null ? `${Math.abs(o.clicks)} Klicks (${de(Math.abs(o.value))} ${u})` : `${de(Math.abs(o.value))} ${u}`}` : 'Für diese Entfernung gibt es keine Rechnung.';
+  // Ohne Klicks bleibt nur der Winkel: keine Umschaltung, Eingabe = Korrektur (gedreht + gehalten)
+  byId('balDopeUnit').classList.toggle('hidden', !ctx.click);
+  byId('balDopeValueName').textContent = ctx.click ? 'Gedreht' : `Korrektur in ${u} (gedreht + gehalten)`;
   byId('balDopeUnit').querySelectorAll('button').forEach(b => {
     const on = b.dataset.unit === dp.unit;
     if (b.dataset.unit === 'angle') b.textContent = u;
@@ -1116,7 +1122,7 @@ function updateDopeNeed(ctx = dopeContext()) {
   const u = unitShort(ctx ? ctx.unit : 'mrad');
   byId('balDopeNeed').textContent = r
     ? `Nötig: ${de(r.upMrad, 2)} mrad${ctx.unit === 'moa' ? ` (${de(r.upMrad * MOA_PER_MRAD, 2)} ${u})` : ''}${ctx.click ? ` · ${de(r.upMrad / (ctx.click * unitMrad(ctx.unit)), 1)} Klicks` : ''}`
-    : 'Bitte die gedrehte Höhe als Zahl eingeben.';
+    : 'Bitte die Höhe als Zahl eingeben.';
   byId('btnBalDopeSave').disabled = !r || ctx.atZero;
 }
 

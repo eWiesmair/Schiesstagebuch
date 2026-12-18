@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { entryDopePoint, entryGroup, entryPointOf, putEntryPoint, rankCombosForEntry } from '../src/js/core/ballistics/entryDope.js';
+import { dopeSourceLabel, entryDopePoint, entryGroup, entryPointOf, putEntryPoint, rankCombosForEntry } from '../src/js/core/ballistics/entryDope.js';
 import { sanitizeCombo } from '../src/js/core/combos.js';
 import { createNewEditorState } from '../src/js/core/model.js';
 import { sanitizeTarget, TARGET_TEMPLATES } from '../src/js/core/targets.js';
@@ -45,5 +45,16 @@ describe('Messpunkt aus dem Trefferbild', () => {
     // Winkel statt Klicks (Optik ohne Klickwert): keine Klickzahl gespeichert
     expect(entryDopePoint({ state: entry(), sessionId: 's1', combo: c, group, clicks: 2.3, clickMrad: 1, isClicks: false })).toMatchObject({ clicks: null, upMrad: 2.5 });
     expect(entryDopePoint({ state: entry(), sessionId: 's1', combo: c, group, clicks: NaN, clickMrad: 0.1 })).toBeNull();
+  });
+
+  it('Herkunft in der Liste: Rechner leer, Eintrag vorhanden „aus dem Tagebuch“, gelöscht „aus gelöschtem Eintrag“', () => {
+    const ids = new Set(['s_1']);
+    const has = (id) => ids.has(id);
+    expect(dopeSourceLabel({ sessionId: '' }, has)).toBe('');
+    expect(dopeSourceLabel({ sessionId: 's_1' }, has)).toBe('aus dem Tagebuch');
+    expect(dopeSourceLabel({ sessionId: 's_2' }, has)).toBe('aus gelöschtem Eintrag');
+    // Eintrag aus dem Papierkorb zurück (gleiche id) → wieder „aus dem Tagebuch“
+    ids.add('s_2');
+    expect(dopeSourceLabel({ sessionId: 's_2' }, has)).toBe('aus dem Tagebuch');
   });
 });

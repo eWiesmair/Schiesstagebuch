@@ -85,7 +85,7 @@ describe('Ringwert aus Lage und Kaliber', () => {
     expect(scoreShot(own, 0, 0, 4.5).token).toBe('5');
     expect(scoreShot(own, 0, 15, 4.5).token).toBe('4');
   });
-  it('Luftpistolenscheibe 1–11 + Mitte (5-mm-Ringe, 4,5 mm Kaliber)', () => {
+  it('Luftpistolenscheibe 1–11 + X (5-mm-Ringe, 4,5 mm Kaliber)', () => {
     expect(ringRadius(L, 11)).toBe(10);
     expect(ringRadius(L, 10)).toBe(15);
     expect(ringRadius(L, 1)).toBe(60);
@@ -242,7 +242,7 @@ describe('Treffer-Link', () => {
     const text = buildPhotoInstructions(base);
     expect(text).toContain('- praezision („Präzision 1–10 + X“, „Präzision 1–11“): Ringe 1–10');
     expect(text).toContain('Innenzehner 12,5 mm · 10 = 25 mm · 7 = 100 mm (Rand des Spiegels)');
-    expect(text).toContain('Wertungen: 1–11 + Mitte (max=11), 1–12 (max=12)');
+    expect(text).toContain('Wertungen: 1–11 + X (max=11), 1–12 (max=12)');
     expect(text).not.toContain('ringe'); // Scheiben ohne Maße fehlen
     const own = buildPhotoInstructions(base, [sanitizeTarget({ name: 'Meine 25', code: 'meine', scaled: true, rings: 10, topDiameter: 40, ringWidth: 20, innerDiameter: 0, blackFrom: 0 })]);
     expect(own).toContain('- meine („Meine 25“): Ringe 1–10, ohne schwarzen Spiegel. Radius ab Mitte: 10 = 20 mm · jeder weitere Ring +20 mm · 1 = 200 mm');
