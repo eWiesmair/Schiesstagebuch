@@ -163,12 +163,14 @@ export function planSharedImport(current, parsed) {
 // Auswahl-Schlüssel eines Datensatzes in der Vorschau
 export const shareItemKey = (categoryId, index) => `${categoryId}:${index}`;
 
-// Wählbar sind neue und geänderte Datensätze; vorausgewählt sind alle wählbaren
+// Wählbar sind neue und geänderte Datensätze; vorausgewählt sind alle wählbaren (außer preselect: false)
 export const isSelectableShareItem = (item) => item.status === 'new' || item.status === 'changed';
 
 export function defaultShareSelection(plan) {
   const out = new Set();
-  (plan || []).forEach(p => p.items.forEach(it => { if (isSelectableShareItem(it)) out.add(shareItemKey(p.id, it.index)); }));
+  (plan || []).forEach(p => p.items.forEach(it => {
+    if (isSelectableShareItem(it) && it.preselect !== false) out.add(shareItemKey(p.id, it.index));
+  }));
   return out;
 }
 

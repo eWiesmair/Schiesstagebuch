@@ -22,8 +22,9 @@ const signed = (n, digits = 2) => (Math.abs(n) < 0.5 * 10 ** -digits ? formatFix
 export const pointsText = (n) => `${n} ${n === 1 ? 'Messpunkt' : 'Messpunkten'}`;
 let trueFit = null;
 
-// „V0 312 m/s“ bzw. „BC 0,102 (× 0,85)“
+// „V0 312 m/s“ bzw. „BC 0,102 (× 0,85)“ (ohne Rechen-Grundlage nur „BC × 0,85“)
 export function truingValueText(truing, baseSetup) {
+  if (truing.kind === 'bc' && !(baseSetup && baseSetup.bc)) return `BC × ${formatFixed(truing.bcFactor, 2)}`;
   return truing.kind === 'bc'
     ? `BC ${formatFixed(baseSetup.bc * truing.bcFactor, 3)} (× ${formatFixed(truing.bcFactor, 2)})`
     : `V0 ${formatFixed(truing.v0, 0)} m/s`;

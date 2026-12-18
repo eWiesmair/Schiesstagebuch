@@ -124,7 +124,7 @@ z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 | `sessions` | Einträge (Store `sessions`, inkl. Einzelschüsse `laserShots`/`mantisShots` der Durchgänge) | neuere `updatedAt` gewinnt |
 | `customWeapons`, `customAmmo`, `customRanges`, `targets`, `scoringProfiles`, `clubs` | Stammdaten (Meta gleichen Namens; Waffen ggf. mit `barrels`, Munition mit `ballistics`) | zusammenführen |
 | `customOptics` | Optiken der Funktion „Ballistik“ (Meta gleichen Namens; fehlt bei älteren Backups) | zusammenführen |
-| `customCombos` | Kombinationen der Funktion „Ballistik“ mit Messpunkten `dope` und Abgleich `truing` (Meta gleichen Namens; fehlt bei älteren Backups) | zusammenführen; fehlende Messpunkte werden an vorhandene Kombinationen angehängt |
+| `customCombos` | Kombinationen der Funktion „Ballistik“ mit Messpunkten `dope` und Abgleich `truing` (Meta gleichen Namens; fehlt bei älteren Backups) | zusammenführen; fehlende Messpunkte werden an vorhandene Kombinationen angehängt; ist der Abgleich einer vorhandenen Kombination anders (Abgleich oder Häkchen „im Abgleich verwenden“), wird vorher gefragt (Vergleich Gerät → Backup, je Kombination; vorausgewählt, wenn der im Backup neuer ist) – gewählt kommen Abgleich samt „vorher“-Stand und Häkchen aus dem Backup |
 | `shooterProfile` | Schützendaten (Meta `shooterProfile`) | nur wenn hier noch leer |
 | `authorityLog` | Behördenkontakte | zusammenführen |
 | `mantisDeletedIds` | MantisX-IDs gelöschter Einträge (Laser Academy mit Präfix `la:`) | Vereinigung |

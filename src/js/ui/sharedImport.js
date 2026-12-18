@@ -1,10 +1,17 @@
 // Stammdaten übernehmen: Vorschau mit Unterschieden und Häkchen je Datensatz (Datei-Import und Vorlage der App).
 // Neue und geänderte Datensätze sind vorausgewählt; gleiche und Namenskonflikte sind nicht wählbar.
+// Auch für den Abgleich-Vergleich beim Backup-Import (V4): eigener Titel/Hinweis, Weiter ohne Auswahl möglich.
 import { defaultShareSelection, isSelectableShareItem, shareItemKey } from '../core/share.js';
 import { byId } from './dom.js';
 
 const modal = () => byId('sharedImportModal');
-let current = { plan: [], selection: new Set(), categoryId: '', onApply: null };
+const DEFAULTS = {
+  title: 'Stammdaten übernehmen',
+  hint: 'Häkchen = übernehmen. Geänderte Datensätze werden auf den Stand der Datei gebracht; Trainings, Waffen und persönliche Daten bleiben unberührt.',
+  okLabel: (n) => `Übernehmen (${n})`,
+  allowEmpty: false
+};
+let current = { plan: [], selection: new Set(), categoryId: '', onApply: null, opts: DEFAULTS };
 
 const STATUS = {
   new: { label: 'Neu', cls: 'bg-emerald-500/15 text-emerald-300' },
@@ -49,7 +56,7 @@ function renderRow(p, item) {
   box.dataset.key = key;
   box.checked = current.selection.has(key);
   box.disabled = !selectable;
-  const st = STATUS[item.status];
+  const st = { ...STATUS[item.status], ...(item.statusLabel ? { label: item.statusLabel } : {}) };
   label.append(box, el('span', 'flex-1 min-w-0 text-sm font-semibold text-slate-100 break-words', item.name),
     el('span', `shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${st.cls}`, st.label));
   li.append(label);
@@ -74,8 +81,8 @@ function renderRow(p, item) {
 function renderSummary() {
   renderCategories();
   const total = current.selection.size;
-  byId('btnSharedImportOk').textContent = `Übernehmen (${total})`;
-  byId('btnSharedImportOk').disabled = total === 0;
+  byId('btnSharedImportOk').textContent = current.opts.okLabel(total);
+  byId('btnSharedImportOk').disabled = total === 0 && !current.opts.allowEmpty;
 }
 
 function render() {
@@ -90,11 +97,14 @@ function render() {
 
 /**
  * Vorschau öffnen. plan: planSharedImport(); source: Zeile unter dem Titel (z. B. „Vorlage · Stand 11.12.2026“);
- * onApply(selection): übernimmt die ausgewählten Datensätze (Set von shareItemKey).
+ * onApply(plan, selection): übernimmt die ausgewählten Datensätze (Set von shareItemKey).
+ * opts: { title, hint, okLabel(n), allowEmpty } – Standard: Stammdaten übernehmen.
  */
-export function openSharedImportModal(plan, source, onApply) {
+export function openSharedImportModal(plan, source, onApply, opts = {}) {
   const first = plan.find(p => p.items.some(isSelectableShareItem)) || plan[0];
-  current = { plan, selection: defaultShareSelection(plan), categoryId: first ? first.id : '', onApply };
+  current = { plan, selection: defaultShareSelection(plan), categoryId: first ? first.id : '', onApply, opts: { ...DEFAULTS, ...opts } };
+  byId('sharedImportTitle').textContent = current.opts.title;
+  byId('sharedImportHint').textContent = current.opts.hint;
   byId('sharedImportSource').textContent = source || '';
   render();
   modal().classList.remove('hidden');
@@ -102,7 +112,7 @@ export function openSharedImportModal(plan, source, onApply) {
 
 export function closeSharedImportModal() {
   modal().classList.add('hidden');
-  current = { plan: [], selection: new Set(), categoryId: '', onApply: null };
+  current = { plan: [], selection: new Set(), categoryId: '', onApply: null, opts: DEFAULTS };
 }
 
 function setAllInCategory(on) {
@@ -116,7 +126,7 @@ function setAllInCategory(on) {
 
 function confirmImport() {
   const { selection, onApply } = current;
-  if (!selection.size || !onApply) return;
+  if ((!selection.size && !current.opts.allowEmpty) || !onApply) return;
   const plan = current.plan;
   closeSharedImportModal();
   onApply(plan, selection);

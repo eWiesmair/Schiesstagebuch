@@ -204,6 +204,9 @@ verlässt sie die App.
   App die betroffenen Datensätze; „Rückgängig“ im Hinweis danach oder unter Daten & Sicherung → Importieren (letzter Import,
   30 Tage; seitdem bearbeitete Datensätze bleiben, neue Einträge gehen in den Papierkorb – bei MantisX/Laser werden sie
   entfernt, damit die CSV erneut importierbar bleibt). Meta `importUndo`, gerätebezogen (nicht abgeglichen, nicht im Backup).
+  **Abgleich im Backup anders** (Ballistik-Kombination): vor der Import-Frage zeigt die Vergleichs-Vorschau je Kombination
+  Gerät → Backup (Wert, Datum, verwendete Messpunkte); Häkchen = Abgleich samt Häkchen „im Abgleich verwenden“ aus dem
+  Backup übernehmen (vorausgewählt, wenn er dort neuer ist), sonst bleibt der dieses Geräts. Neue Messpunkte kommen immer dazu.
   Außerdem **Schütze** (Name, Geburtsdatum, Waffendokument-Nr., Adresse & Kontakt) und **Vereine** (mehrere möglich;
   wie bei den Schießständen Adresse, Homepage, Telefon, E-Mail, Ansprechperson mit Navigation, dazu Mitglieds-Nr.,
   Mitglied seit, Verband, Lizenz-Nr.) für den Trainingsnachweis (Nachweis) – Formulare einspaltig (eine Zeile je Feld).

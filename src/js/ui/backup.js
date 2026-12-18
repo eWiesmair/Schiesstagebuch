@@ -1,7 +1,8 @@
 // Einstellungen-Ansicht (intern „backup“): Sicherung (Backup, nur Stammdaten speichern, gemeinsamer Import, Vorlage).
 import { sanitizeAmmoList } from '../core/ammo.js';
 import { sanitizeOpticList } from '../core/optics.js';
-import { mergeComboDope, sanitizeComboList } from '../core/combos.js';
+import { buildSetup } from '../core/ballistics/shots.js';
+import { comboLabel, mergeComboDope, planComboTruing, sanitizeComboList } from '../core/combos.js';
 import { mergeAuthorityLog } from '../core/authority.js';
 import { dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
 import {
@@ -18,7 +19,7 @@ import { sanitizeRangeList } from '../core/ranges.js';
 import { sanitizeTargetList } from '../core/targets.js';
 import { getSessionSummary } from '../core/session.js';
 import {
-  applySharedSelection, buildShareObject, describeSharedImport, hasSharedChanges, isShareFile, planSharedImport
+  applySharedSelection, buildShareObject, describeSharedImport, hasSharedChanges, isShareFile, planSharedImport, shareItemKey
 } from '../core/share.js';
 import { getMasterTemplateUrl } from '../core/appinfo.js';
 import { store } from '../store.js';
@@ -40,6 +41,9 @@ import { renderDbSections } from './cloudSync.js';
 import { renderLaserImport, renderMantisImport } from './mantisImport.js';
 import { openSharedImportModal } from './sharedImport.js';
 import { renderImportUndo, runImportWithUndo, showImportToast } from './importUndo.js';
+import { refs } from './ballistics/calcState.js';
+import { dayText } from './ballistics/dope.js';
+import { truingValueText } from './ballistics/truing.js';
 
 export function renderBackupView() {
   const totalShots = store.sessions.reduce((acc, s) => acc + getSessionSummary(s).totalShots, 0);
@@ -232,24 +236,62 @@ export async function importJsonBackup(file) {
   const newMantis = mergeBackupMantisIds(store.mantisDeletedIds, parsed.mantisDeletedIds).added;
   const settings = planBackupSettings(await readStoredSettings(), parsed.settings);
   const settingKeys = Object.keys(settings);
+  // V4: Kombinationen mit anderem Abgleich im Backup – vor der Import-Frage von Hand wählen
+  const truingPlan = planComboTruing(store.customCombos, parsed.customCombos);
 
-  const extras = [
-    newWeapons ? `${newWeapons} Waffen` : '', newAmmo ? `${newAmmo} Munitions-Datensätze` : '', newOptics ? `${newOptics} Optiken` : '', newCombos ? `${newCombos} Kombinationen` : '', newDope ? `${newDope} Messpunkte` : '',
-    newRanges ? `${newRanges} Schießstände` : '', newTargets ? `${newTargets} Scheiben` : '', newProfiles ? `${newProfiles} Wertungsmodi` : '',
-    newClubs ? `${newClubs} Vereine` : '', newShooter ? 'Schützendaten' : '',
-    newAuthority ? `${newAuthority} Behördenkontakte/Kontrollen` : '',
-    newMantis ? `${newMantis} gelöschte MantisX-Sessions` : '',
-    settingKeys.length ? `Einstellungen (${settingKeys.map(k => BACKUP_SETTING_LABELS[k]).join(', ')})` : ''
-  ].filter(Boolean).join(', ');
   if (!toWrite.length && !newWeapons && !newAmmo && !newOptics && !newCombos && !newDope && !newRanges && !newProfiles && !newTargets && !newClubs && !newShooter && !newAuthority && !newMantis
-    && !settingKeys.length) {
+    && !settingKeys.length && !truingPlan.length) {
     return showToast(`Nichts Neues im Backup (${describeImportPlan(stats)}).`);
   }
-  openConfirm(
-    'Backup importieren?',
-    `Einträge: ${describeImportPlan(stats)}.${extras ? ` Zusätzlich: ${extras}.` : ''} Vorhandene Einträge werden nur durch neuere Stände ersetzt, nichts wird gelöscht.`,
-    () => { applyImport(parsed, toWrite, stats, settings); }
-  );
+  const confirmImport = (takeTruing) => {
+    const extras = [
+      newWeapons ? `${newWeapons} Waffen` : '', newAmmo ? `${newAmmo} Munitions-Datensätze` : '', newOptics ? `${newOptics} Optiken` : '', newCombos ? `${newCombos} Kombinationen` : '', newDope ? `${newDope} ${newDope === 1 ? 'Messpunkt' : 'Messpunkte'}` : '',
+      takeTruing.length ? `${takeTruing.length} ${takeTruing.length === 1 ? 'Abgleich' : 'Abgleiche'} aus dem Backup` : '',
+      newRanges ? `${newRanges} Schießstände` : '', newTargets ? `${newTargets} Scheiben` : '', newProfiles ? `${newProfiles} Wertungsmodi` : '',
+      newClubs ? `${newClubs} Vereine` : '', newShooter ? 'Schützendaten' : '',
+      newAuthority ? `${newAuthority} Behördenkontakte/Kontrollen` : '',
+      newMantis ? `${newMantis} gelöschte MantisX-Sessions` : '',
+      settingKeys.length ? `Einstellungen (${settingKeys.map(k => BACKUP_SETTING_LABELS[k]).join(', ')})` : ''
+    ].filter(Boolean).join(', ');
+    if (!toWrite.length && !extras) return showToast(`Nichts übernommen (${describeImportPlan(stats)}).`);
+    openConfirm(
+      'Backup importieren?',
+      `Einträge: ${describeImportPlan(stats)}.${extras ? ` Zusätzlich: ${extras}.` : ''} Vorhandene Einträge werden nur durch neuere Stände ersetzt, nichts wird gelöscht. „Rückgängig“ ist danach möglich.`,
+      () => { applyImport(parsed, toWrite, stats, settings, takeTruing); }
+    );
+  };
+  if (truingPlan.length) openTruingChoice(truingPlan, confirmImport);
+  else confirmImport([]);
+}
+
+// V4: Abgleich je Kombination wählen (Vergleichs-Vorschau wie beim Stammdaten-Import; Häkchen = Backup übernehmen,
+// vorausgewählt nur, wo der Abgleich im Backup neuer ist). Weiter auch ohne Häkchen (alles bleibt wie hier).
+function openTruingChoice(truingPlan, next) {
+  const r = refs();
+  const value = (t, combo) => (t ? truingValueText(t, buildSetup(combo, r).baseSetup) : 'kein Abgleich');
+  const items = truingPlan.map((t, index) => {
+    const combo = store.customCombos.find(c => c.id === t.id);
+    const row = (label, from, to) => ({ field: label, label, from, to });
+    return {
+      index,
+      name: comboLabel(combo, r),
+      status: 'changed',
+      statusLabel: t.newer === 'file' ? 'Backup neuer' : t.newer === 'local' ? 'Gerät neuer' : 'Unterschied',
+      preselect: t.newer === 'file',
+      changes: [
+        row('Abgleich', value(t.local.truing, combo), value(t.file.truing, combo)),
+        row('Abgeglichen am', t.local.truing && t.local.truing.at ? dayText(t.local.truing.at) : '—', t.file.truing && t.file.truing.at ? dayText(t.file.truing.at) : '—'),
+        row('Messpunkte verwendet', `${t.local.used} von ${t.local.total}`, `${t.file.used} von ${t.file.total}`)
+      ].filter(c => c.from !== c.to)
+    };
+  });
+  openSharedImportModal([{ id: 'truing', key: 'customCombos', label: 'Abgleich', items }], 'Je Zeile: dieses Gerät → Backup',
+    (plan, selection) => next(truingPlan.filter((t, i) => selection.has(shareItemKey('truing', i))).map(t => t.id)), {
+      title: 'Abgleich unterschiedlich',
+      hint: 'Häkchen = Abgleich samt Häkchen „im Abgleich verwenden“ aus dem Backup übernehmen; ohne Häkchen bleibt der dieses Geräts. Neue Messpunkte aus dem Backup kommen in jedem Fall dazu.',
+      okLabel: () => 'Weiter',
+      allowEmpty: true
+    });
 }
 
 // Gespeicherte Einstellungen (null = auf diesem Gerät nie gesetzt bzw. Standard)
@@ -259,7 +301,7 @@ async function readStoredSettings() {
   return out;
 }
 
-async function applyImport(parsed, toWrite, stats, settings = {}) {
+async function applyImport(parsed, toWrite, stats, settings = {}, takeTruing = []) {
   let importedAmmoCount = 0;
   try {
     // Schnappschuss davor (E4); bricht der Import mittendrin ab, wird alles Geschriebene zurückgesetzt
@@ -277,8 +319,9 @@ async function applyImport(parsed, toWrite, stats, settings = {}) {
       }
       // Kombinationen (Ballistik): fehlen in älteren Backups
       if (Array.isArray(parsed.customCombos)) {
-        // vorhandene Kombinationen bleiben; ihre Messpunkte aus dem Backup kommen dazu
-        store.customCombos = mergeMasterList(mergeComboDope(store.customCombos, parsed.customCombos), parsed.customCombos, sanitizeComboList);
+        // vorhandene Kombinationen bleiben; ihre Messpunkte aus dem Backup kommen dazu, bei gewähltem Abgleich (V4)
+        // auch Abgleich und Häkchen „im Abgleich verwenden“
+        store.customCombos = mergeMasterList(mergeComboDope(store.customCombos, parsed.customCombos, takeTruing), parsed.customCombos, sanitizeComboList);
         await dbSetMeta('customCombos', store.customCombos);
       }
       if (Array.isArray(parsed.customRanges)) {
