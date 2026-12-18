@@ -1,16 +1,8 @@
 // Einstiegspunkt: Datenbank öffnen, Zustand wiederherstellen, UI starten.
-import { sanitizeAmmoList } from './core/ammo.js';
-import { sanitizeOpticList } from './core/optics.js';
-import { sanitizeComboList } from './core/combos.js';
-import { sanitizeAuthorityLog } from './core/authority.js';
 import { DB_OUTDATED_EVENT, dbDeleteMeta, dbGetMeta, dbSetMeta, dbUpdateJournal, openDatabase } from './core/db.js';
-import {
-  applyProfileToState, findProfileForState, resolveStartupMasterData, sanitizeWeaponList
-} from './core/masterdata.js';
+import { applyProfileToState, findProfileForState } from './core/masterdata.js';
 import { MANTIS_DELETED_META_KEY, mergeMantisDeletedIds } from './core/journal.js';
 import { cloneSessionToEditor, createNewEditorState } from './core/model.js';
-import { sanitizeClubList, sanitizeShooter } from './core/people.js';
-import { sanitizeRangeList } from './core/ranges.js';
 import { linkSessionRefs } from './core/refs.js';
 import { store } from './store.js';
 import { bindAboutEvents, initAppInfo } from './ui/about.js';
@@ -37,6 +29,7 @@ import { bindMantisImportEvents } from './ui/mantisImport.js';
 import { bindDeviceLinkEvents, takeDeviceLinkFromAddress, acceptDeviceLink } from './ui/deviceLink.js';
 import { bindMoveRunEvents } from './ui/moveRun.js';
 import { bindSharedImportEvents } from './ui/sharedImport.js';
+import { readMasterData } from './core/masterLists.js';
 
 // Entfernter Direkt-Sync (verknüpfte Backup-Datei) und entfernte Einstellungen: Reste älterer Versionen löschen.
 // Nur löschen, nie lesen – manche Chrome-Versionen stürzen beim Lesen gespeicherter Datei-Verknüpfungen ab.
@@ -83,25 +76,17 @@ export async function init() {
 
   try {
     await openDatabase();
-    store.customWeapons = sanitizeWeaponList(await dbGetMeta('customWeapons', []));
-    store.customAmmo = sanitizeAmmoList(await dbGetMeta('customAmmo', []));
-    store.customOptics = sanitizeOpticList(await dbGetMeta('customOptics', []));
-    store.customCombos = sanitizeComboList(await dbGetMeta('customCombos', []));
-    store.customRanges = sanitizeRangeList(await dbGetMeta('customRanges', []));
-    store.shooter = sanitizeShooter(await dbGetMeta('shooterProfile', null));
-    store.clubs = sanitizeClubList(await dbGetMeta('clubs', []));
-    store.authorityLog = sanitizeAuthorityLog(await dbGetMeta('authorityLog', []));
+    // Stammdaten (Tabelle core/masterLists.js); Wertungsmodi und Scheiben: eine neue App startet ohne
+    // (Vorlage über „Vorlage laden“ oder selbst anlegen)
+    const master = await readMasterData(dbGetMeta);
+    Object.assign(store, master.values);
+    for (const [key, list] of Object.entries(master.persist)) await dbSetMeta(key, list);
     store.lastBackupAt = await dbGetMeta('lastBackupAt', null);
     await loadSettingsFromDb();
     await loadBallisticsCalc();
     store.mantisDeletedIds = mergeMantisDeletedIds(await dbGetMeta(MANTIS_DELETED_META_KEY, []));
     await refreshSessionsFromDb();
     await fillImportNamesOnce();
-    // Wertungsmodi und Scheiben: eine neue App startet ohne (Vorlage über „Vorlage laden“ oder selbst anlegen)
-    const master = resolveStartupMasterData(await dbGetMeta('scoringProfiles', null), await dbGetMeta('targets', null));
-    store.scoringProfiles = master.profiles;
-    store.targets = master.targets;
-    for (const [key, list] of Object.entries(master.persist)) await dbSetMeta(key, list);
     await loadTrash();
     await loadImportUndo(); // Schnappschuss vor dem letzten Import (nach 30 Tagen verworfen)
     // Änderungsprotokoll für den Server-Sync anlegen bzw. mit dem Datenbestand abgleichen

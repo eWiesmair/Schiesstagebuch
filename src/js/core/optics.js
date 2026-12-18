@@ -4,7 +4,7 @@ import { createId } from './model.js';
 import { findReticle } from './reticles.js';
 import { MOA_PER_MRAD } from './shotPlot.js';
 import { cleanText, formatPlain } from './format.js';
-import { parseDecimal } from './util.js';
+import { parseDecimal, sanitizeList } from './util.js';
 
 export const OPTIC_UNITS = [
   { id: 'mrad', label: 'mrad (MIL)' },
@@ -78,18 +78,8 @@ export function sanitizeOptic(raw) {
 
 // Entfernt leere und doppelte Namen, vergibt fehlende/doppelte IDs; nach Namen sortiert
 export function sanitizeOpticList(list) {
-  const out = [];
-  const names = new Set();
-  const ids = new Set();
-  (Array.isArray(list) ? list : []).forEach(raw => {
-    const o = sanitizeOptic(raw);
-    if (!o || names.has(o.name.toLowerCase())) return;
-    if (ids.has(o.id)) o.id = `opt_${createId()}`;
-    names.add(o.name.toLowerCase());
-    ids.add(o.id);
-    out.push(o);
-  });
-  return out.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  return sanitizeList(list, sanitizeOptic, { newId: () => `opt_${createId()}` })
+    .sort((a, b) => a.name.localeCompare(b.name, 'de'));
 }
 
 export const unitShort = (unit) => (unit === 'moa' ? 'MOA' : 'mrad');

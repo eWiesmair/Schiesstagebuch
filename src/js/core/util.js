@@ -37,3 +37,25 @@ export function clampInt(value, min, max, fallback) {
   if (!Number.isFinite(n)) return fallback;
   return Math.min(max, Math.max(min, Math.round(n)));
 }
+
+/**
+ * Liste von Stammdaten-Datensätzen prüfen (gleich für alle Arten): jeder Eintrag über `sanitize` (null = verwerfen);
+ * gleicher Name (Groß-/Kleinschreibung egal) nur einmal, außer `uniqueName: false`; doppelte ID → neue über `newId()`.
+ * Reihenfolge bleibt; sortieren macht der Aufrufer.
+ */
+export function sanitizeList(list, sanitize, { newId, uniqueName = true }) {
+  const out = [];
+  const names = new Set();
+  const ids = new Set();
+  (Array.isArray(list) ? list : []).forEach(raw => {
+    const rec = sanitize(raw);
+    if (!rec) return;
+    const name = uniqueName ? String(rec.name).toLowerCase() : '';
+    if (uniqueName && names.has(name)) return;
+    if (ids.has(rec.id)) rec.id = newId();
+    if (uniqueName) names.add(name);
+    ids.add(rec.id);
+    out.push(rec);
+  });
+  return out;
+}

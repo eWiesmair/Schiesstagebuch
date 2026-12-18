@@ -14,7 +14,7 @@ Status: ✅ erledigt · ⏳ offen · ❓ Entscheidung nötig
 | A | Fehler F1–F5 | ✅ PR #181 |
 | Löschen | Einheitlicher Ablauf (Sperre, Rückfrage, „Rückgängig“) – aus Punkt 3.2 | ✅ PR #182 (Stammdaten) + #183 (Einträge, Messpunkt, Editor) |
 | B | Hilfsfunktionen zusammenlegen (Abschnitt 2), tote Exporte entfernen, Speicherfehler (3.3) | ✅ PR „Paket B“ |
-| C | Eine Tabelle für die Stammdaten-Schlüssel + gemeinsame `sanitize…List` | ⏳ (berührt die Datenkonsistenz-Regeln) |
+| C | Eine Tabelle für die Stammdaten-Schlüssel + gemeinsame `sanitize…List` | ✅ PR „Paket C“ |
 | D | Grafik-Bausteine: gemeinsame Box mit Reiter **im Stil der Kopf-Grafik** (Glanzkante, Rahmen am Reiter; Nutzer, 2026-12-18), `FONT`-Tabelle | ⏳ (Screenshots vorher/nachher nötig) |
 | E | Stil und Begriffe: Tailwind-Klassen; Begriff **„Eintrag“ überall** (Nutzer, 2026-12-18) | ⏳ |
 | 3.1 | Backup-Import geänderter Stammdaten: X / Y / Z | ❓ |
@@ -32,7 +32,7 @@ Reihenfolge laut Nutzer (2026-12-18): **B → C → E → D**, ohne Konzept-Kart
 | F4 | Tausendertrennung uneinheitlich („12.345“ gegen „12 345“, `de-DE`/`de-AT`) | `formatCount()` in `core/format.js` überall |
 | F5 | `escapeHtml(0)` lieferte leeren Text (`str \|\| ''`); eigene Kopie `esc` in `dopeCard.js` | `String(str ?? '')`; Kopie entfernt |
 
-## 2. Doppelungen – ✅ Paket B (außer `sanitize…List`/Stammdaten laden → C, Grafik-Box → D)
+## 2. Doppelungen – ✅ Pakete B und C (außer Grafik-Box → D)
 
 Umsetzung Paket B:
 - `core/util.js` (neu): `createId`, `parseDecimal` (Komma/Punkt), `csvNumber`, `roundTo`, `mean`, `clampInt`.
@@ -45,14 +45,22 @@ Umsetzung Paket B:
 - Bewusst nicht zusammengelegt: Parser mit eigener Vorverarbeitung (Gewicht „gr“, Geschwindigkeit mit Tausendertrennung, Bewerbsergebnis mit Tausenderpunkt, Kaliber-Text); `round` über `toFixed` in `combos.js`/`truing.js` (andere Rundung bei ,5).
 - Auffällig, aber nicht geändert (gespeicherte Daten bleiben gleich): `sanitizeTarget` macht aus fehlendem Kaliber 4 mm (leer = Untergrenze) statt Standard 9 mm.
 
+Umsetzung Paket C:
+- `core/masterLists.js` (neu): `MASTER_LISTS` (Meta-Schlüssel = Feld im store → `sanitize`, optional `merge`), `readMasterData(getMeta)`,
+  `mergeBackupMasterList(key, local, incoming, { takeTruing })`. Kombinationen: Messpunkte/Abgleich (V4), Behördenkontakte: neuerer gewinnt.
+- Start (`main.js`) und Cloud-Neuladen (`ui/cloudSync.js` `reloadFromDb`) lesen über `readMasterData`; Backup-Import (`ui/backup.js` `applyImport`) läuft über die Tabelle.
+- Wertungsmodi/Scheiben werden beim Start jetzt zusammen mit den übrigen Stammdaten gelesen (vorher erst nach den Einträgen; die Einträge brauchen sie dabei nicht).
+- `tests/dataConsistency.test.js`: prüft jetzt Tabelle ↔ `SYNC_LIST_KINDS` und je Liste mit einem gültigen Datensatz, dass der Backup-Import ihn übernimmt (vorher nur Text-Suche nach `dbSetMeta('…'`).
+- Bewusst nicht in der Tabelle: Schützendaten (ein Datensatz, Sonderregel „nur wenn leer“), Teilen-Kategorien (`share.js`, eigene Auswahl und private Felder), Import-Rückgängig (arbeitet generisch über `SYNC_LIST_KINDS`).
+
 Ausgangslage:
 
 
 | Was | Kopien | Wo |
 |---|---|---|
 | `clean(v, max)` wortgleich | 7 | `core/`: `optics`, `combos`, `masterdata`, `authority`, `targets`, `ranges`, `people` |
-| `sanitize…List` (doppelte Namen entfernen, doppelte IDs neu vergeben, sortieren), fast gleich | 7 | Waffen, Wertungsmodi, Stände, Vereine, Optiken, Munition, Scheiben → **Paket C** |
-| Stammdaten aus der DB laden (8 Schlüssel samt Prüfung) | 2 | `src/js/main.js:86`, `src/js/ui/cloudSync.js:353` → **Paket C** |
+| `sanitize…List` (doppelte Namen entfernen, doppelte IDs neu vergeben, sortieren), fast gleich | 7 | ✅ C: `sanitizeList` in `core/util.js` (Kombinationen ohne Namensprüfung) |
+| Stammdaten aus der DB laden (8 Schlüssel samt Prüfung) | 2 | ✅ C: `readMasterData` (`core/masterLists.js`) in `main.js` und `ui/cloudSync.js` `reloadFromDb`; Backup-Import über `mergeBackupMasterList` |
 | Speichern mit Fehler-Toast | 4 | `persist` (`ui/master/common.js`), `persistCustomAmmo` (`ui/ammo.js`), Kopie in `ui/entryDope.js:130`; `saveCombos` in `ui/ballistics/dope.js` nutzt seit dem Lösch-PR bereits `persist` |
 | Heutiges Datum „JJJJ-MM-TT“ | 4 | `core/model.js:20`, `ui/ballistics/dope.js:21`, `core/ballistics/dopeCard.js:13`, `core/record.js:86` |
 | Datum „TT.MM.JJJJ“ / „TT.MM.“ neben `formatShortDate` | 4 | `dope.js` (`dayText`), `dopeCard.js:12`, `setupCards.js` (`shortDate`), `home.js:108` |
