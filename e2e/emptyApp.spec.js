@@ -33,6 +33,12 @@ test('Neue App: keine Datensätze, Hinweis auf der Startseite, Vorlage laden üb
   await page.route(TEMPLATE_URL, route => route.fulfill({ contentType: 'application/json', body: TEMPLATE }));
   await page.click('#btnHomeLoadTemplate');
   await visible(page, 'sharedImportModal');
+  // Escape schließt die Vorschau (nichts übernommen), danach erneut öffnen
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#sharedImportModal')).toBeHidden();
+  expect(await journalCount(page)).toBe(0);
+  await page.click('#btnHomeLoadTemplate');
+  await visible(page, 'sharedImportModal');
   await expect(page.locator('#sharedImportCats [data-category="targets"]')).toHaveText('Scheiben 8/8');
   await expect(page.locator('#sharedImportCats [data-category="profiles"]')).toHaveText('Wertungsmodi 3/3');
   await page.click('#btnSharedImportOk');

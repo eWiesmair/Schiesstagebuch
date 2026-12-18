@@ -42,7 +42,8 @@ Nachweis) sowie **Verwalten** (Stammdaten, Einstellungen). Warnungen stehen als 
 Einstellungen, „⚠ Frist fällig“ beim Nachweis). Eine Navigationsleiste gibt es nicht – das Logo links oben
 führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte). Die Zurück-Taste des Handys bzw.
 Browsers schließt zuerst einen offenen Dialog und führt dann zur vorherigen Ansicht; erst auf dem Home-Screen
-verlässt sie die App.
+verlässt sie die App. Escape (Tastatur) schließt ebenfalls das oberste offene Fenster, ist keines offen, die offenen
+Formulare der Ansicht (Stammdaten, Nachweis).
 
 - **Erfassen** – Training, Bewerb, DryFire, Weiterbildung oder Siegerehrung erfassen (Tabs *Treffer* und *Setup*). Vom Home-Screen startet immer eine
   leere Aktivität (bei ungespeicherter Aktivität: *Fortsetzen* oder *Verwerfen & neu*). Aktionen als Icons oben in der

@@ -1,8 +1,13 @@
 # HANDOFF
-- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/practical-heisenberg-215v12` (PR „V4: abweichenden Abgleich beim Backup-Import von Hand wählen“, Basis main nach #179) | **Status:** `stabil`
+- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/fervent-heisenberg-getjna` (PR „F1–F5: Escape, Anzahl-Format, escapeHtml“, Basis main nach #180) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu: V4 Abgleich beim Backup-Import von Hand wählen** (Nutzer: 6B + 7A): `core/combos.js` `planComboTruing(local, incoming)` listet Kombinationen, deren `truing` oder `use`-Häkchen gemeinsamer Messpunkte abweichen (mind. eine Seite mit Abgleich; `newer` = file/local nach `truing.at`); `mergeComboDope(local, incoming, takeTruing)` übernimmt für gewählte IDs `truing` (inkl. `prev`) + `use`-Häkchen aus der Datei.
+- **Neu: F1–F5 aus der Code-Analyse** (Nutzer: ohne Konzept-Karte):
+  - F1–F3 Escape: `ui/events.js` ruft `closeTopOverlay()` aus `ui/backButton.js` (gleiche Fenster-Liste `OVERLAYS` wie die Zurück-Taste, oberstes zuerst); ist keines offen → `VIEW_FORMS` der aktiven Ansicht (Stammdaten: alle 9 Formulare inkl. Scheibe/Optik/Kombination/Munition; Nachweis: Behördenkontakt). Stammdaten-Vorschau `sharedImportModal` schließt jetzt auch. Eigener Escape-Handler in `ui/record.js` entfernt. Munitionsformular schließt nur noch in den Stammdaten.
+  - F4: `core/format.js` `formatCount` (Tausenderpunkt, ohne Browser-Sprachdaten) für Startseite, Backup-Anzahlen, Trainingsnachweis (vorher de-DE „12.345“ vs. de-AT „12 345“).
+  - F5: `escapeHtml` mit `??` (0 → „0“); `core/ballistics/dopeCard.js` nutzt es statt eigener `esc`-Kopie.
+  - Verifiziert: Lint, Build, 756 Unit-Tests, E2E 224/224 (neu: Escape Optik/Kombination/Scheibe, Vorschau, Rückfrage über Formular). Keine Screenshots: keine sichtbare Änderung außer Zahlen ≥ 1000.
+- **#180 V4 Abgleich beim Backup-Import von Hand wählen** (Nutzer: 6B + 7A): `core/combos.js` `planComboTruing(local, incoming)` listet Kombinationen, deren `truing` oder `use`-Häkchen gemeinsamer Messpunkte abweichen (mind. eine Seite mit Abgleich; `newer` = file/local nach `truing.at`); `mergeComboDope(local, incoming, takeTruing)` übernimmt für gewählte IDs `truing` (inkl. `prev`) + `use`-Häkchen aus der Datei.
   - Auswahl in `ui/backup.js` `openTruingChoice` vor der Import-Frage über die vorhandene Vorschau `ui/sharedImport.js` (neu: Optionen `title`/`hint`/`okLabel`/`allowEmpty`, `item.statusLabel`; `share.js` `defaultShareSelection` beachtet `preselect`). Zeilen „dieses Gerät → Backup“: Abgleich, Abgeglichen am, Messpunkte verwendet; vorbelegt nur bei „Backup neuer“.
   - „Nichts Neues“ zählt abweichende Abgleiche mit; leere Auswahl + nichts sonst → „Nichts übernommen“. Import-Frage endet mit „„Rückgängig“ ist danach möglich.“ (E4 greift auch hier).
   - Verifiziert: Lint, Build, 755 Unit-Tests (neu in `tests/backup.test.js`), E2E 220/220 (2 neue V4-Fälle in `e2e/importUndo.spec.js`), Screenshots vorher/nachher.
@@ -17,6 +22,7 @@
 - **Ballistik Phase 0–3 fertig** (#160–#169): Trefferkorrektur, Stammdaten, Rechenkern (gegen py-ballisticcalc geprüft), Rechner + Tafel, Absehen-Grafik, Wetter per Knopf, Tafel als Bild/Druck, Messpunkte `dope` (Schema 7), Abgleich (wirksame V0 bzw. BC-Faktor), Messpunkt aus dem Trefferbild.
 
 ## Relevante Dateien
+- `src/js/ui/events.js` (Escape → `closeTopOverlay`/`VIEW_FORMS`), `src/js/ui/backButton.js` (`OVERLAYS`, `closeTopOverlay` exportiert), `src/js/core/format.js` (`formatCount`, `escapeHtml`), `tests/format.test.js`, `e2e/master.spec.js`, `e2e/ballistics.spec.js`, `e2e/emptyApp.spec.js`.
 - `src/js/core/cloudSync.js` (`isAccountSwitch`), `src/js/ui/cloudSync.js` (Rückfrage, `autoFullSync`, `startCloudSync`), `e2e-firebase/cloud.spec.js` (Test „Kontowechsel“).
 - `src/js/core/combos.js` (`planComboTruing`, `mergeComboDope`), `src/js/ui/backup.js` (`openTruingChoice`, `confirmImport`), `src/js/ui/sharedImport.js` (Optionen), `tests/backup.test.js`.
 - `src/js/core/importUndo.js`, `src/js/ui/importUndo.js`, `src/views/backup.html` (`#importUndoBox`), `src/views/dialogs.html` (Toast mit Aktion), `src/js/ui/dialogs.js` (`showToast` mit `action`), `tests/importUndo.test.js`, `e2e/importUndo.spec.js`.
@@ -30,6 +36,7 @@
 - Doku: `docs/Speicherkonzept.md` (Ebene 2 Schnappschuss, Ebene 4 Abbruch), `docs/Firebase-Sync-Konzept.md` („Nicht abgeglichen“: `importUndo`; 8.1 Kontowechsel), README (Import rückgängig, „Abgleich im Backup anders“, Dateibaum); `docs/Speicherkonzept.md` (customCombos-Zeile).
 
 ## Entscheidungen & verworfene Ansätze
+- **F1–F3:** eine Fenster-Liste für Zurück-Taste und Escape (neues Fenster nur in `OVERLAYS` eintragen); Escape schließt nur das oberste Fenster, nicht alle. **F4:** Tausenderpunkt (wie bisher Startseite/Backup) statt de-AT-Leerzeichen; eigene Umsetzung, damit es nicht von den Sprachdaten abhängt.
 - **F1 A:** Rückfrage nur, wenn der letzte Abgleich (Meta `cloudSync` uid/projectId) zu einem anderen Konto/Projekt gehörte; früher als „unbedeutend“ verworfen, jetzt Nutzerentscheid (neues leeres Konto bekam sonst still alle Daten).
 - **F2 A:** gemeinsame Regel statt Sonderfall „Klicks = 0“ (weniger Code, neue Prisma-Optiken ohne Code).
 - **F3 A:** Punkt behalten und kennzeichnen statt mitlöschen/nachfragen (Messung bleibt gültig, kein Datenmodell-Eingriff).
@@ -45,6 +52,8 @@
 - Bisherige gelten: X = Ziel aufs X; `ballisticsCalc` gerätebezogen; + = hoch/rechts; Wind 3 Uhr = von rechts; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen; nur erfundene Testdaten.
 
 ## Offene Punkte & bekannte Bugs
+- Aus der Code-Analyse (2026-12-18) offen, Pakete laut Nutzer-Auswahl: **B** Hilfsfunktionen zusammenlegen (`clean` 7×, Datum 4×, Komma-Zahl 14×, `num` 3×, `fillSelect` 4× mit verschiedenen Parametern, `plural`, Speichern-mit-Toast 4×, Teilen/Download 2×, 11 tote Exporte); **C** Tabelle Meta-Schlüssel ↔ Store ↔ Prüffunktion (Start `main.js` = `ui/cloudSync.js` `reloadFromDb`, Backup-Import, Rückgängig) + gemeinsame `sanitize…List`; **D** Canvas-Box/Reiter 4× + `FONT`; **E** Tailwind-Klassen, Begriff „Aktivität“ vs. „Eintrag“.
+- Offene Nutzerentscheidung: geänderte Stammdaten im Backup werden nicht übernommen (Gerät gewinnt), Einträge schon (neuerer gewinnt) – so lassen (X), neuerer gewinnt (Y) oder Vorschau mit Häkchen (Z)?
 - Git-Historie enthält weiter alte echte Werte (Verein/Ort, Geburtsdatum, MantisX-Export) – Nutzer: so lassen (F5 A).
 - V4: übrige Kombinationsfelder (Visierhöhe, Fleck, V0 …) einer vorhandenen Kombination bleiben beim Backup-Import wie auf dem Gerät; Messpunkte nur ergänzt (nicht gelöscht). Auswahl nicht am echten Handy geprüft.
 - E4: kein Schnappschuss vor „Tagebuch leeren“ (dort Papierkorb) und vor Cloud-Einspielen; Toast-Aktion nicht am echten Handy geprüft.
@@ -57,4 +66,4 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, „Rückgängig“ im Lösch-Hinweis (jetzt mit `showToast`-Aktion einfach machbar), Geräte-Link/QR am Handy, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Phase 4 (Chrono-Serien, Turm-Faktor, Seitenabgleich, Coriolis): erst Konzept-Karte zeigen, bauen nach Freigabe.
+- Nutzer fragen: Paket B (Hilfsfunktionen) oder Entscheidung X/Y/Z zum Backup-Import; danach Phase 4 (Chrono-Serien, Turm-Faktor, Seitenabgleich, Coriolis) mit Konzept-Karte.

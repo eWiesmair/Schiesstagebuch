@@ -243,11 +243,6 @@ export function bindRecordEvents() {
     gotoMaster(btn.dataset.gotoMaster);
   });
   window.addEventListener('resize', () => { if (!byId('recordPreview').classList.contains('hidden')) fitSheet(); });
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    if (!byId('recordPreview').classList.contains('hidden')) closeRecordPreview();
-    else closeRecordModal();
-  });
 }
 
 /**

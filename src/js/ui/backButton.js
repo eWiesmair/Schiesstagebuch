@@ -31,7 +31,8 @@ const OVERLAYS = [
   ['recordModal', closeRecordModal]
 ];
 
-function closeTopOverlay() {
+// Oberstes offenes Fenster schließen (auch für Escape, ui/events.js); false = keines offen
+export function closeTopOverlay() {
   const open = OVERLAYS.find(([id]) => !byId(id).classList.contains('hidden'));
   if (!open) return false;
   open[1]();

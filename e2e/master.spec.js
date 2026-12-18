@@ -70,12 +70,30 @@ test('Stammdaten: Pflichtfeld-Fehler und Abbrechen', async ({ page }) => {
 test('Stammdaten: Escape schließt das offene Formular', async ({ page }) => {
   await openMaster(page);
   for (const [button, form] of [['btnNewWeapon', 'weaponForm'], ['btnNewRange', 'rangeForm'], ['btnNewProfile', 'profileForm'],
-    ['btnNewClub', 'clubForm'], ['btnEditShooter', 'shooterForm'], ['btnNewAmmo', 'ammoForm']]) {
+    ['btnNewClub', 'clubForm'], ['btnEditShooter', 'shooterForm'], ['btnNewAmmo', 'ammoForm'], ['btnNewTarget', 'targetForm']]) {
     await page.click(`#${button}`);
     await visible(page, form);
     await page.keyboard.press('Escape');
     await expect(page.locator(`#${form}`)).toBeHidden();
   }
+});
+
+test('Escape schließt nur das oberste Fenster: Rückfrage zu, Formular bleibt offen', async ({ page }) => {
+  await openMaster(page);
+  await page.click('#btnNewWeapon');
+  await page.fill('#weaponFormName', 'Escape-Test');
+  await page.click('[data-weapon-type="precision"]');
+  await page.click('#btnWeaponFormSave');
+  await page.click('#weaponList button[aria-label="Escape-Test bearbeiten"]');
+  await visible(page, 'weaponForm');
+  await page.click('#weaponList button[aria-label="Escape-Test löschen"]');
+  await visible(page, 'confirmModal');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#confirmModal')).toBeHidden();
+  await visible(page, 'weaponForm');
+  await expect(page.locator('#weaponList')).toContainText('Escape-Test');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#weaponForm')).toBeHidden();
 });
 
 test('Stammdaten: Waffe bearbeiten und löschen', async ({ page }) => {
