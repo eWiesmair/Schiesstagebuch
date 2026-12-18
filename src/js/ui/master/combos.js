@@ -6,9 +6,9 @@ import { comboLabel, comboRowText, describeCombo, parseVelocityText, sanitizeCom
 import { toNumberOrNull } from '../../core/optics.js';
 import { MOA_PER_MRAD } from '../../core/shotPlot.js';
 import { store } from '../../store.js';
-import { openConfirm, showToast } from '../dialogs.js';
+import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
-import { createMasterRow, emptyHint, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
+import { confirmRemoveMaster, createMasterRow, emptyHint, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
 import { formatFixed } from '../../core/format.js';
 
 const refs = () => ({ weapons: store.customWeapons, optics: store.customOptics, ammo: store.customAmmo });
@@ -52,12 +52,6 @@ export function renderComboList() {
 }
 
 // Zusatz im Lösch-Dialog von Waffe, Optik und Munition: " In 2 Kombinationen verwendet."
-export function comboUsageHint(field, id) {
-  const n = store.customCombos.filter(c => c[field] === id).length;
-  if (!n) return '';
-  return ` In ${n} ${n === 1 ? 'Kombination' : 'Kombinationen'} verwendet.`;
-}
-
 /* -------------------------------- Formular -------------------------------- */
 function fillSelect(id, options, value, emptyLabel) {
   const sel = byId(id);
@@ -223,12 +217,10 @@ export async function saveComboForm() {
 function confirmRemoveCombo(id) {
   const c = store.customCombos.find(x => x.id === id);
   if (!c) return;
-  openConfirm('Kombination löschen?', `„${comboLabel(c, refs())}“ löschen? Waffe, Optik und Munition bleiben erhalten.`, async () => {
-    store.customCombos = store.customCombos.filter(x => x.id !== id);
-    if (store.comboEditId === id) closeComboForm();
-    renderComboList();
-    showToast('Kombination gelöscht');
-    await persist('customCombos', store.customCombos);
+  confirmRemoveMaster({
+    kind: 'combo', id, storeKey: 'customCombos', label: 'Kombination', name: comboLabel(c, refs()),
+    note: 'Waffe, Optik und Munition bleiben erhalten.',
+    isEditing: () => store.comboEditId === id, closeForm: closeComboForm, rerender: renderComboList
   });
 }
 

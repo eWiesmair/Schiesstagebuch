@@ -112,8 +112,33 @@ test('Stammdaten: Waffe bearbeiten und löschen', async ({ page }) => {
 
   await page.click('#weaponList button[aria-label="Neuname löschen"]');
   await visible(page, 'confirmModal');
+  await expect(page.locator('#confirmMessage')).toContainText('Danach kurz rückgängig machbar.');
   await page.click('#btnConfirmOk');
   await expect(page.locator('#weaponList')).not.toContainText('Neuname');
+
+  // Rückgängig im Hinweis stellt die Waffe wieder her (auch nach Neuladen)
+  await expect(page.locator('#toastText')).toHaveText('Waffe gelöscht');
+  await page.click('#toastAction');
+  await expect(page.locator('#toastText')).toHaveText('Waffe wiederhergestellt');
+  await expect(page.locator('#weaponList')).toContainText('Neuname');
+  await page.reload();
+  await openMaster(page);
+  await expect(page.locator('#weaponList')).toContainText('Neuname');
+});
+
+test('Stammdaten: Verein löschen mit Rückfrage und Rückgängig', async ({ page }) => {
+  await openMaster(page);
+  await page.click('#btnNewClub');
+  await page.fill('#clubFormName', 'Testverein');
+  await page.click('#btnClubFormSave');
+  await expect(page.locator('#clubList')).toContainText('Testverein');
+  await page.click('#clubList button[aria-label="Testverein löschen"]');
+  await expect(page.locator('#confirmTitle')).toHaveText('Verein löschen?');
+  await expect(page.locator('#confirmMessage')).toHaveText('„Testverein“ löschen? Danach kurz rückgängig machbar.');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#clubList')).not.toContainText('Testverein');
+  await page.click('#toastAction');
+  await expect(page.locator('#clubList')).toContainText('Testverein');
 });
 
 test('Stammdaten: IPSC-Wertungsmodus mit Öffnungszeiten-Stand', async ({ page }) => {
@@ -195,7 +220,7 @@ test('Stammdaten: Wertungsmodus wählt eine Scheibe, Setup zeigt sie (ohne Höch
   // Verwendete Scheibe lässt sich nicht löschen
   await page.click('#masterTargets .master-toggle');
   await page.click('#targetList button[aria-label="Luftpistole 1–12 löschen"]');
-  await expect(page.locator('#toastInner')).toContainText('„LP 1–12“ verwendet');
+  await expect(page.locator('#toastInner')).toContainText('„Luftpistole 1–12“ wird noch verwendet: Wertungsmodus „LP 1–12“');
   await expect(page.locator('#confirmModal')).toBeHidden();
 
   await page.click('#btnHeaderHome');

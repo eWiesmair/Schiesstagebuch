@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+import {
+  describeRemovalBlock, describeRemovalQuestion, MASTER_REMOVAL_KINDS, planMasterRemoval, restoreRemoved
+} from '../src/js/core/masterRemoval.js';
+
+const data = {
+  sessions: [{ id: 's1', weaponId: 'w1', ammoId: 'a1', rangeId: 'r1', scoringProfileId: 'p1' }, { id: 's2', weaponId: 'w1' }],
+  customWeapons: [{ id: 'w1', name: 'Testpistole', calibers: ['9mm'] }, { id: 'w2', name: 'Frei', calibers: [] }],
+  customOptics: [{ id: 'o1', name: 'Testoptik' }],
+  customAmmo: [{ id: 'a1', name: 'Testmunition' }],
+  customCombos: [{ id: 'c1', name: '', weaponId: 'w1', opticId: 'o1', ammoId: 'a1' }, { id: 'c2', name: 'Zweite', weaponId: 'w1' }],
+  scoringProfiles: [{ id: 'p1', name: 'LP', mode: 'rings', targetId: 't1' }, { id: 'p2', name: 'IPSC', mode: 'ipsc', targetId: 't2' }]
+};
+
+describe('Stammdaten löschen', () => {
+  it('kennt alle Arten', () => {
+    expect(MASTER_REMOVAL_KINDS).toEqual(['weapon', 'ammo', 'optic', 'range', 'profile', 'target', 'combo', 'club', 'authority']);
+  });
+
+  it('sperrt, wenn eine Kombination bzw. ein Ring-Wertungsmodus davon abhängt', () => {
+    expect(planMasterRemoval('weapon', 'w1', data).blockers).toEqual([
+      { label: 'Kombinationen', names: ['Testpistole · Testoptik · Testmunition', 'Zweite'] }
+    ]);
+    expect(planMasterRemoval('optic', 'o1', data).blockers).toEqual([{ label: 'Kombination', names: ['Testpistole · Testoptik · Testmunition'] }]);
+    expect(planMasterRemoval('ammo', 'a1', data).blockers).toHaveLength(1);
+    expect(planMasterRemoval('target', 't1', data).blockers).toEqual([{ label: 'Wertungsmodus', names: ['LP'] }]);
+    // IPSC verwendet keine Scheibe
+    expect(planMasterRemoval('target', 't2', data).blockers).toEqual([]);
+  });
+
+  it('gespeicherte Einträge sperren nicht, werden aber gezählt', () => {
+    expect(planMasterRemoval('weapon', 'w2', data)).toEqual({ blockers: [], sessions: 0 });
+    expect(planMasterRemoval('range', 'r1', data)).toEqual({ blockers: [], sessions: 1 });
+    expect(planMasterRemoval('profile', 'p1', data)).toEqual({ blockers: [], sessions: 1 });
+    expect(planMasterRemoval('weapon', 'w1', data).sessions).toBe(2);
+    expect(planMasterRemoval('club', 'x', data)).toEqual({ blockers: [], sessions: 0 });
+    expect(planMasterRemoval('unbekannt', 'x', {})).toEqual({ blockers: [], sessions: 0 });
+  });
+
+  it('Texte: Sperre und Rückfrage', () => {
+    expect(describeRemovalBlock('Testpistole', planMasterRemoval('weapon', 'w1', data)))
+      .toBe('„Testpistole“ wird noch verwendet: Kombinationen „Testpistole · Testoptik · Testmunition“, „Zweite“ – dort zuerst ändern oder löschen.');
+    expect(describeRemovalQuestion('Stand', { blockers: [], sessions: 1 }))
+      .toBe('„Stand“ löschen? In 1 Eintrag verwendet – gespeicherte Einträge behalten ihre Angaben. Danach kurz rückgängig machbar.');
+    expect(describeRemovalQuestion('Verein', { blockers: [], sessions: 0 })).toBe('„Verein“ löschen? Danach kurz rückgängig machbar.');
+    expect(describeRemovalQuestion('K', { blockers: [], sessions: 3 }, 'Waffe bleibt.'))
+      .toBe('„K“ löschen? In 3 Einträgen verwendet – gespeicherte Einträge behalten ihre Angaben. Waffe bleibt. Danach kurz rückgängig machbar.');
+  });
+
+  it('Wiederherstellen an der alten Stelle, ohne doppelte ID', () => {
+    const a = { id: 'a' }, b = { id: 'b' }, c = { id: 'c' };
+    expect(restoreRemoved([a, c], b, 1)).toEqual([a, b, c]);
+    expect(restoreRemoved([a], c, 5)).toEqual([a, c]);
+    expect(restoreRemoved([], a, 0)).toEqual([a]);
+    expect(restoreRemoved([a, b], { id: 'b', name: 'neu' }, 0)).toEqual([a, b]);
+    expect(restoreRemoved(null, a, 0)).toEqual([a]);
+  });
+});

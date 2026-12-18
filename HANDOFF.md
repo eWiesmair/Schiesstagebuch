@@ -1,12 +1,16 @@
 # HANDOFF
-- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/fervent-heisenberg-getjna` (PR „F1–F5: Escape, Anzahl-Format, escapeHtml“, Basis main nach #180) | **Status:** `stabil`
+- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/fervent-heisenberg-getjna` (PR „Stammdaten löschen einheitlich“, Basis main nach #181) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu: F1–F5 aus der Code-Analyse** (Nutzer: ohne Konzept-Karte):
+- **Neu: Stammdaten löschen einheitlich** (Nutzer: Toast-Rückgängig + „sperren, wenn sonst etwas kaputtgeht“):
+  - `core/masterRemoval.js` `planMasterRemoval(kind, id, store)`: Sperre, wenn Waffe/Optik/Munition in einer Kombination bzw. Scheibe in einem Ring-Wertungsmodus steckt (Hinweis nennt sie); gespeicherte Einträge sperren nie, Rückfrage nennt Anzahl (Waffe, Munition, Stand, Wertungsmodus). `describeRemovalBlock`/`describeRemovalQuestion`/`restoreRemoved`.
+  - `ui/master/common.js` `confirmRemoveMaster({ kind, id, storeKey, label, name, note, isEditing, closeForm, rerender })` für alle 9 Arten (inkl. Verein, Behördenkontakt); Toast „X gelöscht“ mit „Rückgängig“ (10 s) → an alter Stelle wieder einfügen + speichern. Letzte Scheibe/letzter Wertungsmodus weiter nicht löschbar (Knopf ausgeblendet).
+  - Cloud: Wiederherstellen ist eine neue Änderung (Journal-Eintrag ohne `d`, neuer als die Löschung) – kein Datenmodell geändert.
+  - Verifiziert: Lint, Build, 761 Unit-Tests (`tests/masterRemoval.test.js`), E2E 226/226, Screenshots vorher/nachher (Rückfrage, Hinweis mit Rückgängig).
+- **#181 F1–F5 aus der Code-Analyse** (Nutzer: ohne Konzept-Karte):
   - F1–F3 Escape: `ui/events.js` ruft `closeTopOverlay()` aus `ui/backButton.js` (gleiche Fenster-Liste `OVERLAYS` wie die Zurück-Taste, oberstes zuerst); ist keines offen → `VIEW_FORMS` der aktiven Ansicht (Stammdaten: alle 9 Formulare inkl. Scheibe/Optik/Kombination/Munition; Nachweis: Behördenkontakt). Stammdaten-Vorschau `sharedImportModal` schließt jetzt auch. Eigener Escape-Handler in `ui/record.js` entfernt. Munitionsformular schließt nur noch in den Stammdaten.
   - F4: `core/format.js` `formatCount` (Tausenderpunkt, ohne Browser-Sprachdaten) für Startseite, Backup-Anzahlen, Trainingsnachweis (vorher de-DE „12.345“ vs. de-AT „12 345“).
   - F5: `escapeHtml` mit `??` (0 → „0“); `core/ballistics/dopeCard.js` nutzt es statt eigener `esc`-Kopie.
-  - Verifiziert: Lint, Build, 756 Unit-Tests, E2E 224/224 (neu: Escape Optik/Kombination/Scheibe, Vorschau, Rückfrage über Formular). Keine Screenshots: keine sichtbare Änderung außer Zahlen ≥ 1000.
 - **#180 V4 Abgleich beim Backup-Import von Hand wählen** (Nutzer: 6B + 7A): `core/combos.js` `planComboTruing(local, incoming)` listet Kombinationen, deren `truing` oder `use`-Häkchen gemeinsamer Messpunkte abweichen (mind. eine Seite mit Abgleich; `newer` = file/local nach `truing.at`); `mergeComboDope(local, incoming, takeTruing)` übernimmt für gewählte IDs `truing` (inkl. `prev`) + `use`-Häkchen aus der Datei.
   - Auswahl in `ui/backup.js` `openTruingChoice` vor der Import-Frage über die vorhandene Vorschau `ui/sharedImport.js` (neu: Optionen `title`/`hint`/`okLabel`/`allowEmpty`, `item.statusLabel`; `share.js` `defaultShareSelection` beachtet `preselect`). Zeilen „dieses Gerät → Backup“: Abgleich, Abgeglichen am, Messpunkte verwendet; vorbelegt nur bei „Backup neuer“.
   - „Nichts Neues“ zählt abweichende Abgleiche mit; leere Auswahl + nichts sonst → „Nichts übernommen“. Import-Frage endet mit „„Rückgängig“ ist danach möglich.“ (E4 greift auch hier).
@@ -22,6 +26,7 @@
 - **Ballistik Phase 0–3 fertig** (#160–#169): Trefferkorrektur, Stammdaten, Rechenkern (gegen py-ballisticcalc geprüft), Rechner + Tafel, Absehen-Grafik, Wetter per Knopf, Tafel als Bild/Druck, Messpunkte `dope` (Schema 7), Abgleich (wirksame V0 bzw. BC-Faktor), Messpunkt aus dem Trefferbild.
 
 ## Relevante Dateien
+- `src/js/core/masterRemoval.js`, `src/js/ui/master/common.js` (`confirmRemoveMaster`), `confirmRemove…` in `ui/master/*.js`, `ui/ammo.js`, `ui/proof.js`; `tests/masterRemoval.test.js`, `e2e/master.spec.js`, `e2e/ballistics.spec.js`.
 - `src/js/ui/events.js` (Escape → `closeTopOverlay`/`VIEW_FORMS`), `src/js/ui/backButton.js` (`OVERLAYS`, `closeTopOverlay` exportiert), `src/js/core/format.js` (`formatCount`, `escapeHtml`), `tests/format.test.js`, `e2e/master.spec.js`, `e2e/ballistics.spec.js`, `e2e/emptyApp.spec.js`.
 - `src/js/core/cloudSync.js` (`isAccountSwitch`), `src/js/ui/cloudSync.js` (Rückfrage, `autoFullSync`, `startCloudSync`), `e2e-firebase/cloud.spec.js` (Test „Kontowechsel“).
 - `src/js/core/combos.js` (`planComboTruing`, `mergeComboDope`), `src/js/ui/backup.js` (`openTruingChoice`, `confirmImport`), `src/js/ui/sharedImport.js` (Optionen), `tests/backup.test.js`.
@@ -36,6 +41,7 @@
 - Doku: `docs/Speicherkonzept.md` (Ebene 2 Schnappschuss, Ebene 4 Abbruch), `docs/Firebase-Sync-Konzept.md` („Nicht abgeglichen“: `importUndo`; 8.1 Kontowechsel), README (Import rückgängig, „Abgleich im Backup anders“, Dateibaum); `docs/Speicherkonzept.md` (customCombos-Zeile).
 
 ## Entscheidungen & verworfene Ansätze
+- **Löschen:** Toast-Rückgängig statt Papierkorb für Stammdaten (kein DB/Backup/Sync-Umbau); sperren nur bei abhängigen Stammdaten, Einträge behalten ihre Angaben (ID + Name). Neue Stammdaten-Art: Regel in `REMOVAL_RULES` ergänzen.
 - **F1–F3:** eine Fenster-Liste für Zurück-Taste und Escape (neues Fenster nur in `OVERLAYS` eintragen); Escape schließt nur das oberste Fenster, nicht alle. **F4:** Tausenderpunkt (wie bisher Startseite/Backup) statt de-AT-Leerzeichen; eigene Umsetzung, damit es nicht von den Sprachdaten abhängt.
 - **F1 A:** Rückfrage nur, wenn der letzte Abgleich (Meta `cloudSync` uid/projectId) zu einem anderen Konto/Projekt gehörte; früher als „unbedeutend“ verworfen, jetzt Nutzerentscheid (neues leeres Konto bekam sonst still alle Daten).
 - **F2 A:** gemeinsame Regel statt Sonderfall „Klicks = 0“ (weniger Code, neue Prisma-Optiken ohne Code).
@@ -63,7 +69,7 @@
 - „Ringwertung“ aus der Vorlage ohne Scheibe → „Scheibe fehlt“. GEE/Jagd-Funktionen aus dem Konzept noch nicht gebaut.
 - Perf-Test (`e2e-perf`) scheitert in der Claude-Cloud-Umgebung auch auf main; in der CI grün.
 - MantisX: Einheiten `rw`/`mr`/„Angle“ nicht am echten Export geprüft.
-- Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, „Rückgängig“ im Lösch-Hinweis (jetzt mit `showToast`-Aktion einfach machbar), Geräte-Link/QR am Handy, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
+- Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, Geräte-Link/QR am Handy, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
 - Nutzer fragen: Paket B (Hilfsfunktionen) oder Entscheidung X/Y/Z zum Backup-Import; danach Phase 4 (Chrono-Serien, Turm-Faktor, Seitenabgleich, Coriolis) mit Konzept-Karte.

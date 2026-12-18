@@ -7,14 +7,13 @@ import { toNumberOrNull } from '../core/optics.js';
 import { COMMON_AMMO_MANUFACTURERS, COMMON_BULLET_TYPES, COMMON_CALIBERS } from '../core/constants.js';
 import { dbSetMeta } from '../core/db.js';
 import { getAmmoForWeapon as selectAmmoForWeapon, sortAmmo } from '../core/masterdata.js';
-import { countSessionsUsing } from '../core/refs.js';
 import { store } from '../store.js';
-import { openConfirm, showToast } from './dialogs.js';
+import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { markDirty } from './draft.js';
 import { renderDatalists } from './editor.js';
-import { createMasterRow, expandMasterSection, groupHeading, setMasterSummary, usageHint } from './master/common.js';
-import { comboUsageHint, renderComboList } from './master/combos.js';
+import { confirmRemoveMaster, createMasterRow, expandMasterSection, groupHeading, setMasterSummary } from './master/common.js';
+import { renderComboList } from './master/combos.js';
 import { applyMasterDataChange } from './sessions.js';
 
 /* ---------- Munitions-Datensätze: Auswahl, Kaliber-Filter, Formular ---------- */
@@ -325,18 +324,11 @@ export async function saveAmmoForm({ asNew = false } = {}) {
 export function confirmRemoveAmmo(id) {
   const rec = store.customAmmo.find(a => a.id === id);
   if (!rec) return;
-  openConfirm(
-    'Munition entfernen?',
-    `„${rec.name}“ aus den Munitions-Datensätzen entfernen?${usageHint(countSessionsUsing(store.sessions, 'ammoId', id))}${comboUsageHint('ammoId', id)} Bereits gespeicherte Trainings behalten ihre Munitionsangabe.`,
-    async () => {
-      store.customAmmo = store.customAmmo.filter(a => a.id !== id);
-      if (store.ammoEditId === id) closeAmmoForm();
-      renderAmmoPresetsUI();
-      renderAmmoList();
-      await persistCustomAmmo();
-      showToast('Munitions-Datensatz entfernt');
-    }
-  );
+  confirmRemoveMaster({
+    kind: 'ammo', id, storeKey: 'customAmmo', label: 'Munition', name: rec.name,
+    isEditing: () => store.ammoEditId === id, closeForm: closeAmmoForm,
+    rerender: () => { renderAmmoPresetsUI(); renderAmmoList(); }
+  });
 }
 
 // Stammdaten: Liste aller Munitions-Datensätze, nach Kaliber gruppiert

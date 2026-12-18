@@ -4,13 +4,12 @@ import {
   RANGE_COUNTRIES, RANGE_DISTANCE_OPTIONS, sanitizeRange, sanitizeRangeList, WEEKDAYS
 } from '../../core/ranges.js';
 import { sortByName } from '../../core/format.js';
-import { countSessionsUsing } from '../../core/refs.js';
 import { store } from '../../store.js';
-import { openConfirm, showToast } from '../dialogs.js';
+import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { renderAllEditorUI } from '../editor.js';
 import { applyMasterDataChange } from '../sessions.js';
-import { contactLink, createMasterRow, emptyHint, expandMasterSection, persist, setError, setMasterSummary, usageHint } from './common.js';
+import { confirmRemoveMaster, contactLink, createMasterRow, emptyHint, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
 
 // Textfelder des Formulars (Land, Distanzen und Öffnungszeiten werden eigens behandelt)
 const RANGE_FIELDS = {
@@ -228,13 +227,10 @@ export async function saveRangeForm() {
 function confirmRemoveRange(id) {
   const r = store.customRanges.find(x => x.id === id);
   if (!r) return;
-  openConfirm('Schießstand löschen?', `„${r.name}“ aus den Stammdaten löschen?${usageHint(countSessionsUsing(store.sessions, 'rangeId', id))} Gespeicherte Aktivitäten behalten ihre Angabe.`, async () => {
-    store.customRanges = store.customRanges.filter(x => x.id !== id);
-    if (store.rangeEditId === id) closeRangeForm();
-    renderRangeList();
-    renderAllEditorUI();
-    showToast('Schießstand gelöscht');
-    await persist('customRanges', store.customRanges);
+  confirmRemoveMaster({
+    kind: 'range', id, storeKey: 'customRanges', label: 'Schießstand', name: r.name,
+    isEditing: () => store.rangeEditId === id, closeForm: closeRangeForm,
+    rerender: () => { renderRangeList(); renderAllEditorUI(); }
   });
 }
 
