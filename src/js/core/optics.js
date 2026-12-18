@@ -97,7 +97,7 @@ const unitShort = (unit) => (unit === 'moa' ? 'MOA' : 'mrad');
 // Untertitel für Listen: "SFP · 0,1 mrad/Klick · 3–15× · VPA-2 MIL · Zero-Stop"
 export function describeOptic(o) {
   if (!o) return '';
-  const mag = o.magMin !== null && o.magMax !== null ? `${de(o.magMin)}–${de(o.magMax)}×` : '';
+  const mag = o.magMin !== null && o.magMax !== null ? (o.magMin === o.magMax ? `${de(o.magMin)}×` : `${de(o.magMin)}–${de(o.magMax)}×`) : '';
   const reticle = findReticle(o.reticleId);
   return [
     o.focalPlane.toUpperCase(),
@@ -133,6 +133,15 @@ export const OPTIC_CATALOG = [
     focalPlane: 'sfp', calibrationMag: null, magMin: 3, magMax: 18,
     unit: 'mrad', clickValue: 0.1, travelElevation: 17, travelWindage: 11,
     zeroStop: true, travelAboveZero: 7.4, turretCaps: true, reticleId: '4a-i'
+  },
+  {
+    // Prismen-Optik 1× (Anleitung „Paragon Prism Scope“ + Shop-Tabelle): Klick 1 MOA, Verstellweg „>100 MOA“,
+    // Parallaxe fest 100 yd; Absehen VEP-CDR (nur halten)
+    catalogId: 'vo-paragon-1x18-prism',
+    name: 'Vector Optics Paragon 1x18 Prism (SCPS-M10)',
+    focalPlane: 'ffp', calibrationMag: null, magMin: 1, magMax: 1,
+    unit: 'moa', clickValue: 1, travelElevation: 100, travelWindage: 100,
+    zeroStop: false, travelAboveZero: null, turretCaps: true, reticleId: 'vep-cdr'
   }
 ];
 

@@ -69,6 +69,25 @@ export const RETICLES = [
     note: 'Hufeisen 3,5 mil, Punkt 0,3 mil, Fallpunkte 4–8'
   },
   {
+    // Paragon 1x18 Prism (SCPS-M10), Maße in MOA aus dem Herstellerbild (Pfeilform vereinfacht): Punkt 2 MOA
+    // (Fleck 50/200 yd), Ring Ø 62/68, Pfeile oben/seitlich außen bis 44, seitlich innen bis 24, untere Marke 37,5 (7 yd)
+    id: 'vep-cdr',
+    name: 'VEP-CDR MOA',
+    maker: 'Vector Optics',
+    unit: 'moa',
+    focalPlane: 'ffp',
+    calibrationMag: null,
+    holdMarks: true,
+    // Im Gebrauch wird nicht verstellt: nur halten (kein Turm/Kombiniert, Tafel ohne Klicks)
+    holdOnly: true,
+    dot: 2,
+    ring: { inner: 62, outer: 68 },
+    tipOuter: 44,
+    tipInnerSide: 24,
+    bottomMark: 37.5,
+    note: 'Punkt 2 MOA (Fleck 50/200 yd), Ring Ø 62/68 MOA, untere Marke 7 yd'
+  },
+  {
     id: '4a-i',
     name: '4A-I',
     maker: 'Steiner',

@@ -72,6 +72,16 @@ describe('Optik: Datensatz', () => {
     expect(describeOptic(sanitizeOptic(optic({ focalPlane: 'sfp', reticleId: 'vpa2', zeroStop: true }))))
       .toBe('SFP · 0,1 mrad/Klick · 4–16× · VPA-2 MIL · Zero-Stop');
     expect(describeOptic(sanitizeOptic({ name: 'Nur Name', unit: 'moa' }))).toBe('SFP · MOA');
+    // feste Vergrößerung: „1×“ statt „1–1×“
+    expect(describeOptic(sanitizeOptic(findCatalogOptic('vo-paragon-1x18-prism')))).toBe('FFP · 1 MOA/Klick · 1× · VEP-CDR MOA');
+  });
+
+  it('Prisma 1x18 (SCPS-M10) nach Anleitung und Shop-Tabelle', () => {
+    expect(sanitizeOptic(findCatalogOptic('vo-paragon-1x18-prism'))).toMatchObject({
+      focalPlane: 'ffp', magMin: 1, magMax: 1, unit: 'moa', clickValue: 1, travelElevation: 100, travelWindage: 100,
+      zeroStop: false, reticleId: 'vep-cdr'
+    });
+    expect(findReticle('vep-cdr')).toMatchObject({ unit: 'moa', focalPlane: 'ffp', holdMarks: true, holdOnly: true, dot: 2 });
   });
 });
 

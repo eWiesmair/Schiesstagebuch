@@ -2,7 +2,7 @@
 // Kopf mit Kombination, Fleck, Wetter, Wind, Winkel und Datum; Zusatzspalte „je 1 m/s“ = Seitenwinkel
 // für 1 m/s Wind voll von der Seite (3 bzw. 9 Uhr), damit man bei Windwechsel am Stand nachrechnen kann.
 import { MOA_PER_MRAD } from '../shotPlot.js';
-import { holdOutput, windText } from './hold.js';
+import { holdOutput, opticReticle, windText } from './hold.js';
 
 const de = (n, digits = 1) => {
   const s = n.toFixed(digits);
@@ -15,6 +15,8 @@ const pad2 = (n) => String(n).padStart(2, '0');
 export const dateText = (d) => `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`;
 export const isoDate = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 
+// Haltewert mit Richtung (Absehen „nur halten“): ▲ höher / ▼ tiefer, R / L
+const hold = (v, side) => (Math.abs(v) < 0.05 ? '0' : `${side ? (v > 0 ? 'R' : 'L') : (v > 0 ? '▲' : '▼')}${de(Math.abs(v))}`);
 const clk = (c, side) => (c === null || c === undefined ? '–' : c === 0 ? '0' : `${side ? (c > 0 ? 'R' : 'L') : (c > 0 ? '▲' : '▼')}${Math.abs(c)}`);
 
 /**
@@ -36,17 +38,23 @@ export function buildDopeCard({ title, zeroM = null, trued = null, weather, wind
     dateText(date)
   ].filter(Boolean);
 
-  const columns = ['m', 'Höhe Kl.', `Höhe ${u}`, 'Seite Kl.', `je 1 m/s ${u}`, 'm/s', 'J'];
+  // Absehen „nur halten“ (Prisma): Höhe und Seite zum Halten statt Klicks
+  const holdOnly = Boolean(optic) && opticReticle(optic).holdOnly;
+  const columns = holdOnly
+    ? ['m', `Höhe ${u}`, `Seite ${u}`, `je 1 m/s ${u}`, 'm/s', 'J']
+    : ['m', 'Höhe Kl.', `Höhe ${u}`, 'Seite Kl.', `je 1 m/s ${u}`, 'm/s', 'J'];
   let stopped = false;
   const body = ranges.map((range, i) => {
     const r = rows && rows[i];
-    if (!r) return [String(range), '–', '–', '–', '–', '–', '–'];
+    if (!r) return columns.map((_, j) => (j ? '–' : String(range)));
     const o = holdOutput(r, optic, { mode: 'turret' });
     const up = o.elevation;
     if (up.stop) stopped = true;
     const c = calm && calm[i];
     const p = perMs && perMs[i];
     const one = c && p ? de(toUnit(Math.abs(p.rightMrad - c.rightMrad), unit), 2) : '–';
+    const tail = [one, de(r.velocity, 0), r.energyJ === null || r.energyJ === undefined ? '–' : de(r.energyJ, 0)];
+    if (holdOnly) return [String(range), hold(up.value, false), hold(o.windage.value, true), ...tail];
     return [
       String(range),
       up.stop ? `${clk(up.stop.clicks, false)}+` : clk(up.clicks, false),
@@ -61,7 +69,7 @@ export function buildDopeCard({ title, zeroM = null, trued = null, weather, wind
   const click = optic && typeof optic.clickValue === 'number' && Number.isFinite(optic.clickValue)
     ? `Klick ${de(optic.clickValue, optic.clickValue < 0.1 ? 3 : 2).replace(/0$/, '')} ${u}` : 'ohne Klickwert';
   const foot = [
-    `${click} · ▲ hoch / ▼ tief, R rechts / L links`,
+    holdOnly ? `Werte zum Halten (Absehen) · ▲ höher / ▼ tiefer, R rechts / L links halten` : `${click} · ▲ hoch / ▼ tief, R rechts / L links`,
     `„je 1 m/s“: Seite für 1 m/s Wind voll von der Seite – mal Windstärke nehmen${stopped ? ' · „+“: Zero-Stop, Rest höher halten' : ''}`,
     'Schießtagebuch · Rechenwerte, am Stand prüfen'
   ];

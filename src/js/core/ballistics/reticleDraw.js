@@ -33,6 +33,7 @@ export function drawableReticle(optic) {
     if (r.holdMarks !== true) return null;
     if (r.id === 'vpa2') return { kind: 'vpa2', unit: r.unit, name: r.name, reticle: r };
     if (r.id === 'vco1-mil') return { kind: 'vco1', unit: r.unit, name: r.name, reticle: r };
+    if (r.id === 'vep-cdr') return { kind: 'cdr', unit: r.unit, name: r.name, reticle: r };
     return null;
   }
   const unit = opticReticle(optic).unit === 'moa' ? 'moa' : 'mrad';
@@ -118,6 +119,11 @@ export function reticleViews(drawable) {
  */
 export function viewFrame(drawable, view = 'auto', focus = null) {
   const unit = drawable ? drawable.unit : 'mrad';
+  // VEP-CDR (Entscheidung 3A): immer das ganze Absehen mit Ring, das X darin
+  if (drawable && drawable.kind === 'cdr') {
+    const f = focus && finite(focus.x) && finite(focus.y) ? focus : { x: 0, y: 0 };
+    return { cx: 0, cy: 0, half: r3(Math.max(drawable.reticle.tipOuter + 4, Math.abs(f.x) + 8, Math.abs(f.y) + 8)), glass: null };
+  }
   if (!drawable || drawable.kind !== 'vpa2') return { cx: 0, cy: 0, half: autoHalf(focus, unit), glass: null };
   const glass = 12.4;
   if (view === 'ret') return { cx: 0, cy: 0, half: 8, glass };
@@ -295,6 +301,27 @@ function drawVco1(r, half) {
   return out;
 }
 
+// VEP-CDR (MOA): Leuchtpunkt, Ring mit Lücken an den vier Marken, Pfeile oben/seitlich, Bogen-Marke unten (7 yd)
+function drawCdr(r, half) {
+  const c = pal.illum;
+  const ri = r.ring.inner / 2;
+  const ro = r.ring.outer / 2;
+  const mid = (ri + ro) / 2;
+  const out = [];
+  [0, 90, 180, 270].forEach(a => out.push(arc(mid, a + 12, a + 78, c, ro - ri)));
+  const poly = (pts) => `<polygon points="${pts.map(([x, y]) => `${r3(x)},${r3(y)}`).join(' ')}" fill="${c}"/>`;
+  const tip = r.tipOuter;
+  const w = 2.2;
+  [-1, 1].forEach(s => out.push(poly([
+    [s * r.tipInnerSide, 0], [s * ri, -w], [s * ri, -9], [s * ro, -w], [s * tip, 0], [s * ro, w], [s * ri, 9], [s * ri, w]
+  ])));
+  out.push(poly([[0, -tip], [w, -ro], [9, -ri], [w, -ri], [0, -ri + 4], [-w, -ri], [-9, -ri], [-w, -ro]]));
+  const b = r.bottomMark;
+  out.push(poly([[0, b], [-3, ro - 1], [-12, ri], [-12, ri - 2], [-3, ri - 0.5], [0, ri + 1], [3, ri - 0.5], [12, ri - 2], [12, ri], [3, ro - 1]]));
+  out.push(dot(0, 0, Math.max(r.dot / 2, half / 120), c));
+  return out;
+}
+
 function drawGrid(unit, view) {
   const out = [];
   const k = unitScale(unit);
@@ -410,6 +437,7 @@ export function reticleSvg(drawable, {
   let top = [];
   if (drawable.kind === 'vpa2') ({ body, top } = drawVpa2(drawable.reticle, h, labels));
   else if (drawable.kind === 'vco1') body = drawVco1(drawable.reticle, h);
+  else if (drawable.kind === 'cdr') body = drawCdr(drawable.reticle, h);
   else body = drawGrid(drawable.unit, view);
   const clip = `${id}-clip`;
   const aria = drawable.kind === 'grid' ? 'Hilfsraster' : `Absehen ${drawable.name}`;

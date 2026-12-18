@@ -10,6 +10,7 @@ import { MOA_PER_MRAD } from '../src/js/core/shotPlot.js';
 const fromCatalog = (id) => sanitizeOptic({ ...OPTIC_CATALOG.find(c => c.catalogId === id), id: `opt_${id}` });
 const PARAGON = fromCatalog('vo-paragon-3-15x50'); // SFP, 10×, offene Türme, VPA-2
 const CONSTANTINE = fromCatalog('vo-constantine-1-8x24'); // FFP, Kappen, VCO-1 mit Fallpunkten
+const PRISM = fromCatalog('vo-paragon-1x18-prism'); // 1×, MOA, VEP-CDR „nur halten“
 const RANGER = fromCatalog('steiner-ranger6-3-18x56'); // SFP, Kappen, 4A-I ohne Haltemarken, Zero-Stop 7,4
 const CUSTOM_MOA = sanitizeOptic({ id: 'opt_moa', name: 'Testoptik MOA', focalPlane: 'ffp', unit: 'moa', clickValue: 0.25, reticleName: 'Eigenes' });
 // erfunden: Ranger mit Zero-Stop, aber eigenem Absehen (damit „Kombiniert“ möglich ist)
@@ -31,6 +32,17 @@ describe('Absehen und Ausgabe-Art', () => {
     expect(availableModes(RANGER)).toEqual(['turret']);
     expect(availableModes(PARAGON)).toEqual(['turret', 'reticle', 'combined']);
     expect(availableModes(CUSTOM_MOA)).toEqual(['turret', 'reticle', 'combined']);
+  });
+
+  it('Prisma mit VEP-CDR: nur halten – nur Absehen, keine Klicks im Ergebnis', () => {
+    expect(opticReticle(PRISM)).toMatchObject({ unit: 'moa', holdMarks: true, holdOnly: true });
+    expect(opticReticle(PARAGON).holdOnly).toBe(false);
+    expect(availableModes(PRISM)).toEqual(['reticle']);
+    expect(defaultMode(PRISM)).toBe('reticle');
+    const o = holdOutput({ range: 300, upMrad: 1.2, rightMrad: -0.8 }, PRISM, { mode: 'reticle' });
+    expect(o.elevation).toMatchObject({ kind: 'reticle', unit: 'moa' });
+    expect(o.elevation.value).toBeCloseTo(1.2 * MOA_PER_MRAD, 6);
+    expect(o.windage.value).toBeCloseTo(-0.8 * MOA_PER_MRAD, 6);
   });
 
   it('Vergrößerung: Bereich der Optik, Start bei der Kalibrier-Vergrößerung', () => {

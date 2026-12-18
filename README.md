@@ -173,7 +173,8 @@ verlässt sie die App.
   gehört zur Bezeichnung, „Als neue Munition speichern“ legt ein neues Los an; nach Kaliber gruppiert),
   **Ballistik** (Funktion unter Einstellungen → Funktionen, Standard: aus; Freigabe `ballisticsEnabled` mit Cloud-Abgleich
   und Backup; ausgeschaltet bleiben alle Angaben erhalten): **Optiken** (Katalog mit Herstellerangaben – Vector Optics Paragon
-  3-15x50 SFP Gen II (SCOM-25) mit VPA-2 MIL, Constantine 1-8x24 VCO-1 MIL, Steiner Ranger 6 3-18x56 4A-I – oder eigene Eingabe: Bildebene FFP/SFP mit
+  3-15x50 SFP Gen II (SCOM-25) mit VPA-2 MIL, Constantine 1-8x24 VCO-1 MIL, Paragon 1x18 Prism (SCPS-M10) mit VEP-CDR MOA,
+  Steiner Ranger 6 3-18x56 4A-I – oder eigene Eingabe: Bildebene FFP/SFP mit
   Kalibrier-Vergrößerung, Vergrößerung, Einheit mrad/MOA, Klickwert, Verstellweg Höhe/Seite, Türme mit Kappen, Zero-Stop mit
   Weg über Null, Absehen aus dem Absehen-Katalog oder eigener Name; Winkel auch als „1 cm/100 m“, „1/10 MIL“ oder „170 cm“),
   **Laufdaten je Kaliber** an der Waffe (Lauflänge in mm oder Zoll, Drall 1:x″ rechts/links) und ein Block **Ballistik**
@@ -239,6 +240,9 @@ verlässt sie die App.
   **Ansicht „Auto · 1× · 2× · 4× · 6× · 8×“** den Ausschnitt wie im Glas (Auto = um das X); die Haltewerte bleiben gleich,
   die Ansicht gilt nur für die laufende Sitzung. Antippen bzw. „Groß“ öffnet das Vollbild (zwei Finger zoomen, ziehen verschiebt, Doppeltipp zeigt
   alles, + / −, Vergrößerung; Zurück-Taste und Escape schließen). Die Optik-Stammdaten zeigen das gewählte Absehen als Vorschau.
+  Absehen „nur halten“ (**VEP-CDR** des Prismas 1×: Punkt 2 MOA, Ring Ø 62/68 MOA, Marke unten 7 yd, nach dem Herstellerbild):
+  keine Wahl Turm/Absehen/Kombiniert und keine Klicks – nur das ganze Absehen mit dem X und „X 4,0 MOA tief · 2,8 L“ samt
+  „≈ 35 cm höher / 25 cm rechts halten“; die Schusstafel (auch Bild/Druck) zeigt Höhe und Seite zum Halten (▲/▼, R/L) ohne Klick-Spalten.
   Dazu V0, Geschwindigkeit, Energie, Flugzeit; Zero-Stop: reicht der Weg über Null nicht, Klicks bis zum Anschlag plus
   Rest zum Halten (Tafel: „+“); Warnungen (unter dem Fleck mit Zero-Stop, mehr als die Hälfte des Verstellwegs, Schallgrenze), Hinweise zu Drallstabilität und Kombination. **Schusstafel**: Raster nach
   Fleck (bis 75 m: 25–200 m alle 25 m, sonst 100–600 m alle 50 m; von/bis/Schritt änderbar, je Kombination), Höhe und
