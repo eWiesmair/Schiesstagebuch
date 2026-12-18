@@ -9,6 +9,7 @@ import { getSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
 import { byId, fillSelect } from './dom.js';
 import { openEntryView } from './entryView.js';
+import { startNewSession } from './sessions.js';
 
 export const FILTER_IDS = ['filterYear', 'filterWeapon', 'filterDistance', 'filterMode', 'filterType'];
 export const LOGBOOK_PAGE_SIZE = 50;
@@ -174,4 +175,23 @@ export function renderLogbookView() {
     frag.appendChild(btn);
   });
   listEl.appendChild(frag);
+}
+
+// Tagebuch: Suche, Filter, Sortierung, „Mehr anzeigen“
+export function bindLogbookEvents() {
+  // Tagebuch-Filter
+  // Neue Suche/Filter/Sortierung: wieder ab der ersten Seite anzeigen
+  ['filterSearch', ...FILTER_IDS, 'filterSort'].forEach(id => {
+    const ev = id === 'filterSearch' ? 'input' : 'change';
+    byId(id).addEventListener(ev, () => { resetLogbookPaging(); renderLogbookView(); });
+  });
+  byId('btnLogbookMore').addEventListener('click', showMoreLogbookEntries);
+  byId('btnToggleFilters').addEventListener('click', toggleFilterPanel);
+  byId('btnResetFilters').addEventListener('click', () => {
+    ['filterSearch', ...FILTER_IDS].forEach(id => { byId(id).value = ''; });
+    byId('filterSort').value = 'date_desc';
+    resetLogbookPaging();
+    renderLogbookView();
+  });
+  byId('btnEmptyNewSession').addEventListener('click', startNewSession);
 }

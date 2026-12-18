@@ -1,8 +1,10 @@
 # HANDOFF
-- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/fervent-heisenberg-getjna` (PR „Paket D: Grafik-Bausteine“, Basis main nach #186) | **Status:** `stabil`
+- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/fervent-heisenberg-getjna` (PR „3.6 Ereignisse verbinden“, Basis main nach #187) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu: Paket D Grafik-Bausteine:** `core/canvas/style.js` – `FONT`, `font(weight, size, family)`, `COLOR` (wiederkehrende Farben mit Bedeutung), `drawPanel(c, { x, y, w, h, label, tabWidth })` (Kasten mit Reiter im Stil der Kopf-Grafik: Glanzkante, Rahmen am Reiter; Nutzerentscheid), `drawValue` (Kennzahl-Spalte). Alle vier Kästen (`header.js`, `report.js`, `activity.js`, `plot.js`) darüber; keine Schrift mehr als Text in `core/canvas/`.
+- **Neu: 3.6 Ereignisse verbinden:** Regel „jeder Bereich verbindet seine Bedienelemente selbst“ (`bind<Bereich>Events()` im Modul des Bereichs); `main.js` ruft alle aus `BIND_EVENTS` auf, Unterbereiche ruft ihr Bereich auf. `events.js` aufgeteilt: `ui/editorEvents.js` (Editor, Tastatur, Warnung beim Schließen), `bindExportEvents`, `bindDialogEvents`, `bindLogbookEvents`, `bindStatsEvents`, `bindBackupEvents`; `events.js` = `bindNavigationEvents` (Navigation, Escape). Verhalten gleich.
+  - Verifiziert: Lint, 774 Unit-Tests, E2E 230/230, `npm run test:firebase` lokal 14+14.
+- **#187 Paket D Grafik-Bausteine:** `core/canvas/style.js` – `FONT`, `font(weight, size, family)`, `COLOR` (wiederkehrende Farben mit Bedeutung), `drawPanel(c, { x, y, w, h, label, tabWidth })` (Kasten mit Reiter im Stil der Kopf-Grafik: Glanzkante, Rahmen am Reiter; Nutzerentscheid), `drawValue` (Kennzahl-Spalte). Alle vier Kästen (`header.js`, `report.js`, `activity.js`, `plot.js`) darüber; keine Schrift mehr als Text in `core/canvas/`.
   - Verifiziert: Lint, 774 Unit-Tests, E2E 230/230, Pixelvergleich aller 7 Grafik-Arten: Ergebnisgrafik Training/Bewerb gleich, übrige nur Reiter-Streifen geändert.
 - **#186 Paket E Begriffe + Stilbausteine:** Texte sagen überall „Eintrag“ statt „Aktivität“ (Nutzerentscheid; MantisX-„Sessions“ bleiben, Code-Kommentare/Testnamen unverändert). `src/styles.css` `@layer components`: `.field-label` (116×), `.field-input` (101×, Hintergrund je Feld `bg-tactical-900`/`-950`), `.collapse-head`, `.collapse-row`. Klapp-Haken umbenannt `master-toggle/-chevron/-summary` → `collapse-toggle/-chevron/-summary` (src, e2e, css).
   - Verifiziert: Lint, 774 Unit-Tests, E2E 230/230, `npm run test:firebase` lokal 14+14 (Haken auch in `e2e-firebase/`), Pixelvergleich vorher/nachher (Stammdaten/Funktionen 0 Abweichung, sonst nur Textänderungen).
@@ -26,6 +28,7 @@
 - **Ballistik Phase 0–3 fertig** (#160–#175): Rechenkern, Tafel, Absehen (VPA-2, VCO-1, 4A-I, VEP-CDR), Wetter, Messpunkte `dope`, Abgleich.
 
 ## Relevante Dateien
+- `src/js/main.js` (`BIND_EVENTS`), `src/js/ui/editorEvents.js`, `src/js/ui/events.js`.
 - `src/js/core/canvas/style.js` (Grafik-Bausteine), `src/js/core/canvas/*.js`.
 - `src/styles.css` (Bausteine), `src/js/ui/collapsible.js`, `src/js/ui/setupCards.js` (`collapse-*`), `src/views/*.html`.
 - `src/js/core/masterLists.js`, `tests/masterLists.test.js`, `tests/dataConsistency.test.js`.
@@ -38,6 +41,7 @@
 - Ballistik: `src/js/ui/ballistics.js` + `ui/ballistics/*.js`, `src/js/core/ballistics/*.js`, `src/js/core/optics.js`, `src/js/core/reticles.js`.
 
 ## Entscheidungen & verworfene Ansätze
+- **3.6:** neue Bedienelemente im Modul ihres Bereichs verbinden; neuer Bereich → `bind…Events` in `BIND_EVENTS` (`main.js`) eintragen.
 - **Paket D:** Canvas-Farben bleiben eigene Werte in `COLOR` (Canvas liest keine Tailwind-Klassen); Schusstafel (`dopeCard.js`) bewusst eigene Gestaltung (Druckvorlage). Neue Grafik-Kästen: `drawPanel` + `FONT`/`COLOR`.
 - **Paket E:** Stilbausteine nur für oft wiederholte Klassen; seltene Eingabe-Varianten bleiben inline. Neue Felder: `field-label`/`field-input` + Hintergrundklasse verwenden.
 - **Paket C:** neue Stammdaten-Liste = Eintrag in `MASTER_LISTS` + `SYNC_LIST_KINDS` (Test erzwingt Gleichstand). Schützendaten, Teilen-Kategorien (`share.js`) und Import-Rückgängig bewusst nicht über die Tabelle (Sonderregeln bzw. generisch). Wertungsmodi/Scheiben werden beim Start jetzt mit den übrigen Stammdaten vor den Einträgen gelesen.
@@ -52,7 +56,7 @@
 - Bisherige gelten: X = Ziel aufs X; `ballisticsCalc` gerätebezogen; + = hoch/rechts; Wind 3 Uhr = von rechts; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- **Code-Analyse offen** (Details `docs/Code-Analyse.md`, Abschnitt „Offene Punkte“): 3.6 Ereignisse, 3.7 Grafiken teilen (Nutzer: als Nächstes, in dieser Reihenfolge), 3.4 Dialoge, 3.5 Formulare, kleinere Reste.
+- **Code-Analyse offen** (Details `docs/Code-Analyse.md`, Abschnitt „Offene Punkte“): 3.7 Grafiken teilen (Nutzer: als Nächstes; Entscheid: „Speichern“ wie Backup = am Handy Teilen-Menü, am PC Download), 3.4 Dialoge, 3.5 Formulare, kleinere Reste.
 - Fehlendes Scheiben-Kaliber wird beim Prüfen zu 4 mm (Untergrenze) statt 9 mm – nicht geändert (würde gespeicherte Scheiben ändern).
 - **Nutzerentscheidung offen (3.1):** geänderte Stammdaten im Backup werden nicht übernommen (Gerät gewinnt), Einträge schon – X so lassen / Y neuerer gewinnt / Z Vorschau mit Häkchen.
 - Toast-Rückgängig, V4-Auswahl, Messpunkte/Abgleich, Tafel teilen/drucken, „Wetter holen“, Kontowechsel-Dialog nicht am echten Handy geprüft.
@@ -63,4 +67,4 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, Geräte-Link/QR am Handy, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- 3.6 Ereignisse verbinden (jeder Bereich `bind…Events` im eigenen Modul, Liste in `main.js`), danach 3.7 Grafiken teilen (Trainingsgrafik, Bewerbsbericht, Trefferbild über `shareOrDownload`), dann `docs/Code-Analyse.md` aktualisieren (Nutzerauftrag). Entscheidung 3.1 (X/Y/Z) weiter offen.
+- Reihenfolge (Nutzer): 3.7 Grafiken teilen (PNG-„Speichern“ über `shareOrDownload`) → `docs/Code-Analyse.md` aktualisieren → Exporte entfernen, die nur in der eigenen Datei gebraucht werden (ca. 140) → Scheiben-Kaliber: fehlend = 9 mm statt 4 mm. Entscheidung 3.1 (X/Y/Z) weiter offen.

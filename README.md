@@ -398,7 +398,7 @@ src/
                       eingebunden per <!-- @include views/….html --> (eigene Zeile)
   styles.css          Tailwind-Einstieg, gemeinsame Bausteine (field-label, field-input, collapse-head/-row) + eigene Styles
   js/
-    main.js           Start: Datenbank öffnen, Zustand wiederherstellen, Cloud im Hintergrund verbinden
+    main.js           Start: Bedienelemente verbinden (Liste BIND_EVENTS), Datenbank öffnen, Zustand wiederherstellen, Cloud im Hintergrund verbinden
     store.js          gemeinsamer UI-Zustand
     cloud/firebase.js einziges Modul mit Firebase-SDK (Anmeldung, Schlüsselbund, Datensätze, Regelprüfung)
     core/             reine Logik ohne DOM – per Unit-Tests abgedeckt
@@ -471,7 +471,9 @@ src/
       master.js       Stammdaten-Ansicht (Einstieg)
       master/         common (Listenzeile, Löschen), weapons, optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), combos (Kombinationen + Kontrolltabelle), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, people, ranges, ammo (Munition); Auswahl der Munition im Editor: ui/ammo.js
       dom.js          byId, Auswahlfelder füllen (fillSelect, „nicht in den Stammdaten“); persist.js Speichern mit Fehlerhinweis;
-                      export.js u. a. shareOrDownload (Teilen-Menü, sonst Download)
+                      export.js u. a. shareOrDownload (Teilen-Menü, sonst Download);
+                      Ereignisse: jeder Bereich verbindet seine Knöpfe selbst (bind…Events), editorEvents.js = Editor,
+                      events.js = Navigation und Escape
 scripts/build.mjs     baut dist/: bündelt die App in eine Datei (esbuild + Tailwind CLI + Base64-Schriften), sw.js,
                       version.json (Version, Commit, Datum, PR – auch in <meta name="app-build"> der App), public/
 scripts/icons.mjs     erzeugt die PNG-App-Icons (192, 512, maskable, Apple 180) aus public/icons/icon.svg
