@@ -6,7 +6,7 @@ import {
 import { sanitizeAmmoList } from '../src/js/core/ammo.js';
 import { sanitizeWeaponList } from '../src/js/core/masterdata.js';
 import { sanitizeOpticList } from '../src/js/core/optics.js';
-import { sanitizeComboList } from '../src/js/core/combos.js';
+import { mergeComboDope, sanitizeComboList } from '../src/js/core/combos.js';
 import { SESSION_SCHEMA_VERSION } from '../src/js/core/constants.js';
 import { createNewEditorState } from '../src/js/core/model.js';
 import {
@@ -138,6 +138,28 @@ describe('JSON-Backup', () => {
     const old = buildBackupObject({ customWeapons: [], customAmmo: [], sessions: [] });
     delete old.customCombos;
     expect(mergeMasterList([], old.customCombos, sanitizeComboList)).toEqual([]);
+  });
+
+  it('Ballistik Phase 3: Messpunkte und Abgleich überstehen Export und Import; fehlende Messpunkte kommen zu vorhandenen Kombinationen', () => {
+    const point = (id, distanceM, upMrad, date = '2026-05-01') => ({ id, date, distanceM, upMrad, clicks: Math.round(upMrad * 10), offsetCm: -2, tempC: 6, pressureHpa: 968, humidity: 70, lookAngleDeg: 0 });
+    const customCombos = sanitizeComboList([{
+      id: 'cmb_1', weaponId: 'w_1', caliber: '.22 lr', opticId: 'opt_1', ammoId: 'ammo_1', zeroDistanceM: 50,
+      dope: [point('dp_1', 100, 2.5), point('dp_2', 150, 5.7)],
+      truing: { kind: 'v0', v0: 311.4, at: '2026-05-01', points: 2, prev: { kind: 'v0', v0: 315, at: '2026-04-01', points: 1 } }
+    }]);
+    const backup = JSON.parse(JSON.stringify(buildBackupObject({ customWeapons: [], customAmmo: [], customCombos, sessions: [] })));
+    expect(mergeMasterList([], backup.customCombos, sanitizeComboList)).toEqual(customCombos);
+    expect(customCombos[0].dope).toHaveLength(2);
+    expect(customCombos[0].truing.prev).toMatchObject({ kind: 'v0', v0: 315 });
+    // vorhandene Kombination mit einem eigenen Punkt: Backup-Punkte kommen dazu, Abgleich und Name bleiben lokal
+    const local = sanitizeComboList([{ ...customCombos[0], name: 'Lokal', truing: null, dope: [point('dp_1', 100, 2.5), point('dp_9', 200, 9.1, '2026-06-01')] }]);
+    const merged = mergeMasterList(mergeComboDope(local, backup.customCombos), backup.customCombos, sanitizeComboList);
+    expect(merged).toHaveLength(1);
+    expect(merged[0].name).toBe('Lokal');
+    expect(merged[0].truing).toBeNull();
+    expect(merged[0].dope.map(p => p.id)).toEqual(['dp_1', 'dp_2', 'dp_9']);
+    // ältere Backups: Kombination ohne Messpunkte
+    expect(sanitizeComboList([{ id: 'cmb_x', weaponId: 'w', opticId: 'o', ammoId: 'a' }])[0]).toMatchObject({ dope: [], truing: null });
   });
 
   it('enthält die MantisX-IDs gelöschter Einträge (bereinigt, sortiert)', () => {

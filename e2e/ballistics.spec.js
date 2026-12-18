@@ -533,3 +533,76 @@ test('Schusstafel als Bild und zum Drucken: Kopfzeile, Spalte „je 1 m/s“, im
   expect(await page.title()).toBe(oldTitle);
   await expect(page.locator('#viewBallistics')).toBeVisible();
 });
+
+test('Messpunkte: Treffer bestätigen speichert die nötige Höhe an der Kombination – bleibt beim Bearbeiten, Neuladen, Löschen mit Rückfrage', async ({ page }) => {
+  await enableBallistics(page);
+  await createKkCombo(page);
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await visible(page, 'viewBallistics');
+  await expect(page.locator('#balDopeList li')).toHaveCount(0);
+
+  // Fleck-Entfernung: kein Messpunkt möglich
+  await page.fill('#balDistance', '50');
+  await page.press('#balDistance', 'Enter');
+  await page.click('#btnBalDopeAdd');
+  await expect(page.locator('#balDopeCalc')).toContainText('Fleck-Entfernung');
+  await expect(page.locator('#btnBalDopeSave')).toBeDisabled();
+  await page.goBack();
+  await expect(page.locator('#balDopeModal')).toBeHidden();
+  await visible(page, 'viewBallistics');
+
+  // 150 m: vorbelegt mit den Klicks der Rechnung; 3 Klicks mehr gedreht, Gruppe lag noch 3 cm tief
+  await page.fill('#balDistance', '150');
+  await page.press('#balDistance', 'Enter');
+  await page.click('#btnBalDopeAdd');
+  await expect(page.locator('#balDopeModalTitle')).toHaveText('Treffer bestätigen · 150 m');
+  const calc = Number(await page.inputValue('#balDopeValue'));
+  expect(calc).toBeGreaterThan(20);
+  await expect(page.locator('#balDopeCalc')).toContainText(`▲ ${calc} Klicks`);
+  await page.fill('#balDopeValue', String(calc + 3));
+  await page.fill('#balDopeCm', '3');
+  const need = (calc + 3) * 0.1 + 0.2; // 3 cm auf 150 m = 0,2 mrad
+  await expect(page.locator('#balDopeNeed')).toContainText(`Nötig: ${need.toFixed(2).replace('.', ',')} mrad`);
+  await expect(page.locator('#balDopeWx')).toContainText('15 °C · 1013 hPa (Fleck)');
+  // Einheit umschalten: Klicks ↔ mrad bleibt derselbe Wert
+  await page.click('#balDopeUnit [data-unit="angle"]');
+  await expect(page.locator('#balDopeValue')).toHaveValue(((calc + 3) / 10).toFixed(2).replace('.', ','));
+  await expect(page.locator('#balDopeNeed')).toContainText(`Nötig: ${need.toFixed(2).replace('.', ',')} mrad`);
+  await page.click('#balDopeUnit [data-unit="clicks"]');
+  await expect(page.locator('#balDopeValue')).toHaveValue(String(calc + 3));
+  await page.click('#btnBalDopeSave');
+  await expect(page.locator('#balDopeModal')).toBeHidden();
+  await expect(page.locator('#balDopeCount')).toHaveText('1 gespeichert');
+  await expect(page.locator('#balDopeList li')).toHaveCount(1);
+  await expect(page.locator('#balDopeList li')).toContainText(`150 m · nötig ${need.toFixed(2).replace('.', ',')} mrad (▲${calc + 3} Kl. gedreht)`);
+  await expect(page.locator('#balDopeList li')).toContainText('Gruppe 3,0 cm tief · 15 °C · 1013 hPa');
+  await expect.poll(async () => (((await readMeta(page, 'customCombos')) || [])[0] || {}).dope?.length).toBe(1);
+  const [saved] = (await readMeta(page, 'customCombos'))[0].dope;
+  expect(saved).toMatchObject({ distanceM: 150, clicks: calc + 3, offsetCm: -3, tempC: 15, pressureHpa: 1013.3, humidity: null, lookAngleDeg: 0, use: true, sessionId: '' });
+  expect(saved.upMrad).toBeCloseTo(need, 3);
+
+  // Kombination in den Stammdaten bearbeiten: Messpunkt bleibt
+  await goHome(page);
+  await openMaster(page);
+  await openSection(page, 'masterCombos');
+  await page.click('#comboList button[aria-label$="bearbeiten"]');
+  await page.fill('#comboFormRemark', 'Testmontage');
+  await page.click('#btnComboFormSave');
+  await expect.poll(async () => ((await readMeta(page, 'customCombos'))[0] || {}).remark).toBe('Testmontage');
+  expect((await readMeta(page, 'customCombos'))[0].dope).toHaveLength(1);
+
+  // nach Neuladen noch da; Löschen mit Rückfrage
+  await page.reload();
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await expect(page.locator('#balDopeList li')).toHaveCount(1);
+  await page.click('#balDopeList button[aria-label^="Messpunkt 150 m"]');
+  await expect(page.locator('#confirmModal')).toContainText('Messpunkt 150 m vom');
+  await page.click('#btnConfirmCancel');
+  await expect(page.locator('#balDopeList li')).toHaveCount(1);
+  await page.click('#balDopeList button[aria-label^="Messpunkt 150 m"]');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#balDopeList li')).toHaveCount(0);
+  await expect.poll(async () => ((await readMeta(page, 'customCombos'))[0] || {}).dope?.length).toBe(0);
+});

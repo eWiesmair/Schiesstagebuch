@@ -10,7 +10,7 @@ export const STORE_TRASH = 'trash';     // { id, deletedAt, session }
 export const DRAFT_STORAGE_KEY = 'schiesstagebuch_draft_v3';
 
 // Version des Datensatz-Formats eines Trainings (für spätere Migrationen)
-export const SESSION_SCHEMA_VERSION = 6; // 5: Trefferbild (shotPlots, plotCaliberMm) · 6: Ballistik-Stammdaten (Optiken, Laufdaten, Munition-Ballistik)
+export const SESSION_SCHEMA_VERSION = 7; // 5: Trefferbild (shotPlots, plotCaliberMm) · 6: Ballistik-Stammdaten (Optiken, Laufdaten, Munition-Ballistik) · 7: Messpunkte und Abgleich an der Kombination
 
 // Ablauf eines Trainings: Anzahl Runden (Serien) × Schuss je Runde, frei wählbar.
 export const DEFAULT_ROUNDS_COUNT = 10;

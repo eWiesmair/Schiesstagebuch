@@ -833,3 +833,61 @@ test('Status-Symbol im App-Kopf: ✓ synchron, ⏸ offline mit ausstehender Änd
   await expect(badge).toHaveAttribute('data-state', 'attention');
   await expect(page.locator('#syncBadgeSymbol')).toHaveText('⚠');
 });
+
+// Meta-Wert direkt in die Datenbank schreiben bzw. lesen (Testdaten ohne Bedienung; beim Neustart trägt die App das Änderungsprotokoll nach)
+async function writeMeta(page, key, value) {
+  await page.evaluate(({ key, value }) => new Promise((resolve, reject) => {
+    const req = indexedDB.open('SchiessTagebuchDB');
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const tx = req.result.transaction('meta', 'readwrite');
+      tx.objectStore('meta').put({ key, value });
+      tx.oncomplete = () => { req.result.close(); resolve(); };
+      tx.onerror = () => reject(tx.error);
+    };
+  }), { key, value });
+}
+function readMeta(page, key) {
+  return page.evaluate(k => new Promise((resolve, reject) => {
+    const req = indexedDB.open('SchiessTagebuchDB');
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const get = req.result.transaction('meta').objectStore('meta').get(k);
+      get.onsuccess = () => { req.result.close(); resolve(get.result ? get.result.value : null); };
+      get.onerror = () => reject(get.error);
+    };
+  }), key);
+}
+
+test('Ballistik: Kombination mit Messpunkten und Abgleich kommt vollständig auf dem zweiten Gerät an', async ({ page, browser }) => {
+  const email = `messpunkte-${Date.now()}@example.com`;
+  await createUser(email);
+  const combo = {
+    id: 'cmb_test1', name: 'Test-KK', weaponId: 'w1', caliber: '.22 lr', opticId: 'o1', ammoId: 'a1',
+    sightHeightMm: 60, zeroDistanceM: 50, zeroTempC: null, zeroPressureHpa: null, measuredV0: null, remark: '',
+    dope: [
+      { id: 'dp_a', date: '2026-11-02', distanceM: 100, upMrad: 2.4, clicks: 24, offsetCm: 0, tempC: 8, pressureHpa: 1009.5, humidity: 70, lookAngleDeg: 0, use: true, sessionId: '' },
+      { id: 'dp_b', date: '2026-11-02', distanceM: 150, upMrad: 6.13, clicks: 62, offsetCm: -1, tempC: 8, pressureHpa: 1009.5, humidity: 70, lookAngleDeg: 0, use: false, sessionId: '' }
+    ],
+    truing: { kind: 'v0', v0: 318.5, bcFactor: null, at: '2026-11-03', points: 1, prev: null }
+  };
+
+  // Gerät A: Kombination anlegen (direkt in der Datenbank), Cloud einrichten → hochladen
+  await openApp(page);
+  await writeMeta(page, 'customCombos', [combo]);
+  await page.reload();
+  await expect(page.locator('#viewHome')).toBeVisible();
+  await setUpDevice(page, email, { first: true });
+  await expect(syncResult(page)).toContainText('hochgeladen');
+
+  // Gerät B (leer) holt alles: Messpunkte samt Wetter, Schalter „verwenden“ und Abgleich unverändert
+  const context2 = await browser.newContext({ serviceWorkers: 'block' });
+  const page2 = await context2.newPage();
+  await setUpDevice(page2, email, { first: false, empty: true });
+  await expect(syncResult(page2)).toContainText('heruntergeladen', { timeout: 15000 });
+  const combos = await readMeta(page2, 'customCombos');
+  expect(combos).toHaveLength(1);
+  expect(combos[0].dope).toEqual(combo.dope);
+  expect(combos[0].truing).toEqual(combo.truing);
+  await context2.close();
+});

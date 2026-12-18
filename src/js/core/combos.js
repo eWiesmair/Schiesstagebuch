@@ -1,5 +1,6 @@
 // Stammdaten Kombination (Ballistik): Waffe + Kaliber + Optik + Munition mit Visierhöhe, Fleck-Entfernung,
 // Fleck-Wetter und gemessener V0. Verweise über die IDs der Stammdaten; Zahlen als Zahl (null = keine Angabe).
+// Dazu (Phase 3, Schema 7) Messpunkte am Stand (`dope`) und der Abgleich der Rechnung daran (`truing`).
 import { normalizeCaliber } from './ammo.js';
 import { createId } from './model.js';
 import { toNumberOrNull } from './optics.js';
@@ -25,8 +26,116 @@ export function sanitizeCombo(raw) {
     zeroTempC: toNumberOrNull(raw.zeroTempC, -40, 60),
     zeroPressureHpa: toNumberOrNull(raw.zeroPressureHpa, 500, 1100),
     measuredV0: toNumberOrNull(raw.measuredV0, 30, 2000), // m/s
-    remark: clean(raw.remark, 160)
+    remark: clean(raw.remark, 160),
+    dope: sanitizeDope(raw.dope),
+    truing: sanitizeTruing(raw.truing)
   };
+}
+
+/* ------------------------------ Messpunkte (DOPE) ------------------------------ */
+export const MAX_DOPE_POINTS = 60;
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const round = (n, digits) => (n === null ? null : Number(n.toFixed(digits)));
+const intOrNull = (v, min, max) => {
+  const n = toNumberOrNull(v, min, max);
+  return n === null ? null : Math.round(n);
+};
+
+/**
+ * Messpunkt: an diesem Tag auf distanceM war upMrad Höhe nötig (Winkel in mrad, + = höher; aus den gedrehten
+ * Klicks und der Lage der Gruppe). clicks/offsetCm nur zur Anzeige (offsetCm + = Gruppe lag hoch).
+ * Wetter und Schusswinkel des Tages; use = im Abgleich verwenden; sessionId = Tagebuch-Eintrag (leer = Rechner).
+ */
+export function sanitizeDopePoint(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const distanceM = intOrNull(raw.distanceM, 5, 2000);
+  const upMrad = toNumberOrNull(raw.upMrad, -60, 60);
+  const date = typeof raw.date === 'string' && ISO_DAY.test(raw.date) ? raw.date : '';
+  if (distanceM === null || upMrad === null || !date) return null;
+  return {
+    id: clean(raw.id, 80) || `dp_${createId()}`,
+    date,
+    distanceM,
+    upMrad: round(upMrad, 3),
+    clicks: intOrNull(raw.clicks, -3000, 3000),
+    offsetCm: round(toNumberOrNull(raw.offsetCm, -500, 500), 1),
+    tempC: round(toNumberOrNull(raw.tempC, -40, 60), 1),
+    pressureHpa: round(toNumberOrNull(raw.pressureHpa, 500, 1100), 1),
+    humidity: round(toNumberOrNull(raw.humidity, 0, 100), 0),
+    lookAngleDeg: round(toNumberOrNull(raw.lookAngleDeg, -60, 60) ?? 0, 1),
+    use: raw.use !== false,
+    sessionId: clean(raw.sessionId, 100)
+  };
+}
+
+// Gültige Punkte, IDs eindeutig, nach Datum und Entfernung sortiert; bei mehr als MAX_DOPE_POINTS fallen die ältesten weg
+export function sanitizeDope(list) {
+  const ids = new Set();
+  const out = [];
+  (Array.isArray(list) ? list : []).forEach(raw => {
+    const p = sanitizeDopePoint(raw);
+    if (!p) return;
+    if (ids.has(p.id)) p.id = `dp_${createId()}`;
+    ids.add(p.id);
+    out.push(p);
+  });
+  out.sort((a, b) => a.date.localeCompare(b.date) || a.distanceM - b.distanceM);
+  return out.slice(-MAX_DOPE_POINTS);
+}
+
+// Nötige Höhe in mrad: gedrehte Klicks × Klickwert (in mrad) + Lage der Gruppe (tief → mehr Höhe nötig)
+export function dopeNeededMrad({ clicks, clickMrad, offsetCm = 0, distanceM }) {
+  if (!Number.isFinite(clicks) || !Number.isFinite(clickMrad) || !(distanceM > 0)) return null;
+  const off = Number.isFinite(offsetCm) ? offsetCm : 0;
+  return clicks * clickMrad - (off * 10) / distanceM;
+}
+
+export function addDopePoint(combo, raw) {
+  const point = sanitizeDopePoint(raw);
+  if (!point) return null;
+  return { ...combo, dope: sanitizeDope([...(combo.dope || []), point]) };
+}
+
+export function removeDopePoint(combo, pointId) {
+  return { ...combo, dope: (combo.dope || []).filter(p => p.id !== pointId) };
+}
+
+// Backup-Import: vorhandene Kombination bleibt, fehlende Messpunkte (nach ID) kommen dazu
+export function mergeComboDope(local, incoming) {
+  const list = Array.isArray(local) ? local : [];
+  const extra = new Map();
+  (Array.isArray(incoming) ? incoming : []).forEach(c => { if (c && typeof c === 'object' && c.id) extra.set(String(c.id).trim(), c.dope); });
+  return list.map(c => {
+    const more = extra.get(c.id);
+    if (!Array.isArray(more) || !more.length) return c;
+    const have = new Set((c.dope || []).map(p => p.id));
+    const fresh = more.filter(p => p && !have.has(String(p.id || '').trim()));
+    return fresh.length ? { ...c, dope: sanitizeDope([...(c.dope || []), ...fresh]) } : c;
+  });
+}
+
+/* --------------------------------- Abgleich --------------------------------- */
+// Abgleich an den Messpunkten: kind 'v0' (wirksame V0) oder 'bc' (BC-Faktor bei gemessener V0); prev = Stand davor
+function sanitizeTruingCore(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const kind = raw.kind === 'bc' ? 'bc' : raw.kind === 'v0' ? 'v0' : null;
+  if (!kind) return null;
+  const v0 = round(toNumberOrNull(raw.v0, 30, 2000), 1);
+  const bcFactor = round(toNumberOrNull(raw.bcFactor, 0.3, 3), 4);
+  if (kind === 'v0' ? v0 === null : bcFactor === null) return null;
+  return {
+    kind,
+    v0: kind === 'v0' ? v0 : null,
+    bcFactor: kind === 'bc' ? bcFactor : null,
+    at: typeof raw.at === 'string' && ISO_DAY.test(raw.at) ? raw.at : '',
+    points: intOrNull(raw.points, 0, MAX_DOPE_POINTS) ?? 0
+  };
+}
+
+export function sanitizeTruing(raw) {
+  const t = sanitizeTruingCore(raw);
+  if (!t) return null;
+  return { ...t, prev: sanitizeTruingCore(raw.prev) };
 }
 
 // Entfernt unbrauchbare Einträge, vergibt fehlende/doppelte IDs (Reihenfolge bleibt)

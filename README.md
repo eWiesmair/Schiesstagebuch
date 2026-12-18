@@ -223,7 +223,10 @@ verlässt sie die App.
   die Entfernung. **Bild teilen** (Handy: Teilen-Menü, PC: PNG-Download) und **Drucken** (Kartengröße oben auf A4, mit
   Schnittkante) geben die Tafel mit Kopfzeile (Kombination, Fleck, Wetter samt Quelle, Wind, Winkel, Datum) und der
   Zusatzspalte „je 1 m/s“ aus (Seite für 1 m/s Wind voll von der Seite, ohne Drall-Abdrift – für Windwechsel am Stand
-  mal Windstärke nehmen). Die Eingaben merkt sich nur dieses Gerät (Meta `ballisticsCalc`, nicht abgeglichen, nicht im Backup)
+  mal Windstärke nehmen). **Messpunkte**: „Treffer bestätigen“ speichert zur gewählten Entfernung die tatsächlich
+  nötige Höhe (gedrehte Klicks bzw. Winkel, vorbelegt mit dem Rechnerwert, plus Lage der Gruppe in cm hoch/tief) samt
+  Datum, Wetter und Winkel an der Kombination (Liste, Löschen mit Rückfrage; abgeglichen und im Backup; Grundlage für
+  den Abgleich der Flugbahn). Die Eingaben merkt sich nur dieses Gerät (Meta `ballisticsCalc`, nicht abgeglichen, nicht im Backup)
 - **Analyse** – Kennzahlen, Leistungsverlauf (Leistung %, Gesamt, Ø/Schuss, Hit Factor) mit Trendlinie
   (ab 60 Einträgen als Jahresmittel mit Anzahl je Jahr),
   Einschätzung „besser / gleichbleibend / schlechter“ und Schussbelastung je Waffe
@@ -359,7 +362,8 @@ src/
       masterdata.js   Stammdaten: Waffen & Wertungsmodi (bestimmen die Icons), Munition zur Waffe, Laufdaten je Kaliber
       optics.js       Stammdaten Optik (Ballistik): Datensatz, Winkel lesen (mrad/MOA/cm auf 100 m), Optik-Katalog
       reticles.js     Absehen-Katalog (Ballistik): Einheit, Bildebene, Kalibrierung, Haltemarken, Maße zum Zeichnen
-      combos.js       Stammdaten Kombination (Ballistik): Waffe + Kaliber + Optik + Munition, Visierhöhe, Fleck, V0
+      combos.js       Stammdaten Kombination (Ballistik): Waffe + Kaliber + Optik + Munition, Visierhöhe, Fleck, V0,
+                      Messpunkte (`dope`) und Abgleich (`truing`)
       ballistics/     Rechenkern: dragTables (G1/G7-Normtabellen), atmosphere (Luftdichte, Schall), trajectory
                       (Punktmasse, Runge-Kutta, Wind, Schusswinkel, Fleck), stability (Miller, Drall-Abdrift),
                       shots (Kombination → Korrekturen in mrad/MOA/Klicks, V, Energie), hold (Turm/Absehen,

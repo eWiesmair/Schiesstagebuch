@@ -110,9 +110,12 @@ const NUMBER_FIELDS = [
 ];
 
 // Formular lesen: { rec } oder { error }
-function readComboForm(id) {
+// existing: gespeicherte Kombination – Messpunkte und Abgleich hat das Formular nicht, sie bleiben erhalten
+function readComboForm(id, existing = null) {
   const raw = {
     id,
+    dope: existing ? existing.dope : [],
+    truing: existing ? existing.truing : null,
     weaponId: byId('comboFormWeapon').value,
     caliber: byId('comboFormCaliber').value,
     opticId: byId('comboFormOptic').value,
@@ -204,7 +207,7 @@ export function closeComboForm() {
 
 export async function saveComboForm() {
   const existing = store.comboEditId ? store.customCombos.find(c => c.id === store.comboEditId) : null;
-  const { rec, error } = readComboForm(existing ? existing.id : undefined);
+  const { rec, error } = readComboForm(existing ? existing.id : undefined, existing);
   if (error) return setError('comboFormError', error);
   store.customCombos = sanitizeComboList(existing
     ? store.customCombos.map(c => (c.id === rec.id ? rec : c))
