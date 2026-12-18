@@ -1,5 +1,5 @@
 // Zeichnet die Ergebnisgrafik (1920 × 1080) auf einen Canvas-Kontext.
-// Die Bausteine liegen in canvas/: shapes, icons, header, grid, report.
+// Die Bausteine liegen in canvas/: shapes, style (Schriften, Farben, Kasten mit Reiter), icons, header, grid, report, plot, activity.
 import { renderActivityCardTo } from './canvas/activity.js';
 import { drawRoundsGrid } from './canvas/grid.js';
 import { drawHeader, drawSummaryBox } from './canvas/header.js';

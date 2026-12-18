@@ -1,4 +1,5 @@
 // Zielscheiben-Wasserzeichen, Waffen- und Zielscheiben-Icons.
+import { font } from './style.js';
 
 // Wasserzeichen der Scheibenarten mit gleichmäßigen Ringen (Präzision: eigene Zeichnung unten).
 // ten = Radius des 10ers, step = Ringbreite, black = Radius des Spiegels, inner = Innenzehner bzw. Mitte.
@@ -70,7 +71,7 @@ export function drawTargetWatermark(c, targetState) {
       c.stroke();
     });
 
-    c.font = '600 22px "Barlow Condensed", sans-serif';
+    c.font = font(600, 22);
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillStyle = 'rgba(10, 12, 15, 0.78)';
@@ -142,7 +143,7 @@ export function drawTargetWatermark(c, targetState) {
     c.setLineDash([]);
 
     c.fillStyle = 'rgba(15, 17, 20, 0.7)';
-    c.font = '700 32px "Barlow Condensed", sans-serif';
+    c.font = font(700, 32);
     c.textAlign = 'center';
     c.fillText('A', 155, 210);
     c.fillText('C', 225, 210);

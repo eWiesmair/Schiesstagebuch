@@ -8,58 +8,20 @@ import {
 import { computeStatistics } from '../stats.js';
 import { drawHeader, drawSummaryBox } from './header.js';
 import { drawBackground, roundedRectPath } from './shapes.js';
+import { COLOR, SANS, drawPanel, font } from './style.js';
 
 export const PLOT_PNG = { width: 1920, height: 1320 };
 const BOX = { x: 50, y: 432, w: 1820, h: 838 };
 const TARGET = { x: 100, y: 500, size: 730 };
 export const ROUND_COLORS = ['#38BDF8', '#F59E0B', '#22C55E', '#EF4444', '#A78BFA', '#F472B6', '#14B8A6', '#EAB308', '#FB923C', '#60A5FA'];
-const COND = '"Barlow Condensed", "Arial Narrow", sans-serif';
 
 /** Hat die Aktivität Treffer mit Lage (Voraussetzung für das Trefferbild-PNG)? */
 export function hasShotPlotImage(state) {
   return Boolean(getPlotFace(state)) && normalizeShotPlots(state.shotPlots, state.rounds).length > 0;
 }
 
-function drawBox(c) {
-  const { x, y, w, h } = BOX;
-  c.save();
-  c.shadowColor = 'rgba(0, 0, 0, 0.55)';
-  c.shadowBlur = 28;
-  c.shadowOffsetY = 12;
-  roundedRectPath(c, x, y, w, h, 22);
-  const g = c.createLinearGradient(0, y, 0, y + h);
-  g.addColorStop(0, 'rgba(46, 51, 60, 0.78)');
-  g.addColorStop(1, 'rgba(22, 25, 30, 0.88)');
-  c.fillStyle = g;
-  c.fill();
-  c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0;
-  c.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-  c.lineWidth = 2;
-  c.stroke();
-  // Reiter "TREFFERBILD"
-  const tabTopW = 420, tabBotW = 356, tabH = 44, midX = x + w / 2;
-  c.save();
-  roundedRectPath(c, x + 1, y + 1, w - 2, h - 2, 21);
-  c.clip();
-  c.beginPath();
-  c.moveTo(midX - tabTopW / 2, y);
-  c.lineTo(midX + tabTopW / 2, y);
-  c.lineTo(midX + tabBotW / 2, y + tabH);
-  c.lineTo(midX - tabBotW / 2, y + tabH);
-  c.closePath();
-  const tg = c.createLinearGradient(0, y, 0, y + tabH);
-  tg.addColorStop(0, 'rgba(92, 99, 110, 0.78)');
-  tg.addColorStop(1, 'rgba(62, 67, 76, 0.72)');
-  c.fillStyle = tg;
-  c.fill();
-  c.restore();
-  c.font = `700 32px ${COND}`;
-  c.fillStyle = '#FFFFFF';
-  c.textAlign = 'center';
-  c.textBaseline = 'middle';
-  c.fillText('TREFFERBILD', midX, y + 24);
-  c.restore();
-}
+// Kasten mit Reiter „TREFFERBILD“ um Scheibe, Kennzahlen und Legende
+const drawBox = (c) => drawPanel(c, { ...BOX, label: 'TREFFERBILD', tabWidth: 420 });
 
 /** Scheibe mit Treffern in ein Quadrat (x, y, size) zeichnen. shots: [{ x, y, color }] in mm. */
 export function drawTargetFace(c, { x, y, size }, face, { R, shots, caliberMm, mean }) {
@@ -92,7 +54,7 @@ export function drawTargetFace(c, { x, y, size }, face, { R, shots, caliberMm, m
   }
   // Ringzahlen links und rechts
   const fs = Math.round(face.step * 0.42 * scale);
-  c.font = `600 ${fs}px ${COND}`;
+  c.font = font(600, fs);
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   for (let n = 1; n < face.top; n++) {
@@ -199,16 +161,16 @@ export function renderShotPlotTo(c, state) {
   c.textAlign = 'left';
   c.textBaseline = 'alphabetic';
   d.kpis.forEach(k => {
-    c.font = `600 30px ${COND}`;
-    c.fillStyle = '#B89B72';
+    c.font = font(600, 30);
+    c.fillStyle = COLOR.meta;
     c.fillText(k.label, left, y);
-    c.font = `700 62px ${COND}`;
-    c.fillStyle = '#E2B862';
+    c.font = font(700, 62);
+    c.fillStyle = COLOR.title;
     c.fillText(k.value.toUpperCase(), left, y + 64);
     y += step;
   });
-  c.font = '400 28px Inter, "Segoe UI", sans-serif';
-  c.fillStyle = '#E3E7EC';
+  c.font = font(400, 28, SANS);
+  c.fillStyle = COLOR.text;
   d.info.forEach((line, i) => c.fillText(line, left, y - 10 + i * 40));
   y += 40;
 
@@ -217,7 +179,7 @@ export function renderShotPlotTo(c, state) {
     const cols = d.kpis.length > 3 ? 5 : 4; // mit Visier-Kachel weniger Höhe frei: 10 Runden in zwei Zeilen
     const colW = (BOX.x + BOX.w - 50 - left) / cols;
     const top = y + 50;
-    c.font = `600 30px ${COND}`;
+    c.font = font(600, 30);
     d.legend.forEach((item, i) => {
       const lx = left + (i % cols) * colW;
       const ly = top + Math.floor(i / cols) * 46;
@@ -225,13 +187,13 @@ export function renderShotPlotTo(c, state) {
       c.beginPath();
       c.arc(lx + 11, ly - 10, 11, 0, Math.PI * 2);
       c.fill();
-      c.fillStyle = '#E3E7EC';
+      c.fillStyle = COLOR.text;
       c.fillText(`${item.label}  ${item.sum}`, lx + 32, ly);
     });
   }
   // Mittlerer Treffpunkt erklären
-  c.font = '400 24px Inter, "Segoe UI", sans-serif';
-  c.fillStyle = '#8E9299';
+  c.font = font(400, 24, SANS);
+  c.fillStyle = COLOR.muted;
   c.fillText('✚ mittlerer Treffpunkt · Lage in mm ab Scheibenmitte', left, BOX.y + BOX.h - 40);
   return stats;
 }
