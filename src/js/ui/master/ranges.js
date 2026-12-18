@@ -153,7 +153,7 @@ export function renderRangeList() {
   })));
 }
 
-export function openRangeForm(id = null) {
+function openRangeForm(id = null) {
   const r = id ? store.customRanges.find(x => x.id === id) : null;
   store.rangeEditId = r ? r.id : null;
   byId('rangeFormTitle').textContent = r ? 'Schießstand bearbeiten' : 'Neuer Schießstand';
@@ -184,7 +184,7 @@ export function closeRangeForm() {
   byId('rangeForm').classList.add('hidden');
 }
 
-export async function saveRangeForm() {
+async function saveRangeForm() {
   const existing = store.rangeEditId ? store.customRanges.find(r => r.id === store.rangeEditId) : null;
   const raw = {
     ...Object.fromEntries(Object.entries(RANGE_FIELDS).map(([key, elId]) => [key, byId(elId).value])),

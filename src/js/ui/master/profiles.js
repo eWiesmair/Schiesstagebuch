@@ -61,7 +61,7 @@ export function renderProfileList() {
   })));
 }
 
-export function openProfileForm(id = null) {
+function openProfileForm(id = null) {
   const p = id ? store.scoringProfiles.find(x => x.id === id) : null;
   store.profileEditId = p ? p.id : null;
   profileFormMode = p ? (p.mode === 'ipsc' ? `ipsc-${p.ipscFactor}` : p.mode) : 'rings';
@@ -84,7 +84,7 @@ export function closeProfileForm() {
   byId('profileForm').classList.add('hidden');
 }
 
-export async function saveProfileForm() {
+async function saveProfileForm() {
   const existing = store.profileEditId ? store.scoringProfiles.find(p => p.id === store.profileEditId) : null;
   const isIpsc = profileFormMode.startsWith('ipsc');
   const rec = sanitizeScoringProfile({

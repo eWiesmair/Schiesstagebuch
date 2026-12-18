@@ -10,8 +10,8 @@ import { defaultTargets, describeTargetScoring, getTargetGeometry, targetCodeFro
 import { formatMm1 } from './format.js';
 import { parseDecimal } from './util.js';
 
-export const SHOT_LINK_PREFIX = '#treffer';
-export const SHOT_LINK_VERSION = 1;
+const SHOT_LINK_PREFIX = '#treffer';
+const SHOT_LINK_VERSION = 1;
 
 // Andere Schreibweisen der Kürzel der Vorlagen
 const CODE_ALIASES = {
@@ -21,7 +21,7 @@ const CODE_ALIASES = {
 };
 
 /** Kürzel der Scheibe aus dem Link (scheibe=…): bekannte Schreibweisen vereinheitlicht, sonst wie in den Stammdaten. */
-export function normalizeLinkCode(raw) {
+function normalizeLinkCode(raw) {
   const code = targetCodeFromName(raw);
   return CODE_ALIASES[code] || code;
 }

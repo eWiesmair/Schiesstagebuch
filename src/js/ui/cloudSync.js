@@ -106,7 +106,7 @@ const BADGE_TONES = {
 };
 
 // Status-Symbol im App-Kopf (nur mit eingerichteter Cloud); Tippen öffnet Einstellungen → Cloud-Abgleich
-export function renderSyncBadge() {
+function renderSyncBadge() {
   const el = byId('syncBadge');
   if (!el) return;
   const ctx = getCloudContext();
@@ -264,7 +264,7 @@ async function loadComparison(ctx, { full = true } = {}) {
   return { state, remote, since, cmp: compareSyncState(state.journal, remote, { partial: Boolean(since) }) };
 }
 
-export async function checkCloudState() {
+async function checkCloudState() {
   const ctx = getCloudContext();
   if (!isReady(ctx) || sync.compareBusy || sync.busy) return;
   sync.compareBusy = true;
@@ -532,7 +532,7 @@ async function setAutoSync(enabled) {
 /**
  * „Jetzt abgleichen“. Erster Abgleich dieses Geräts mit Daten auf beiden Seiten: vorher Rückfrage mit Vorschau.
  */
-export function startCloudSync() {
+function startCloudSync() {
   const ctx = getCloudContext();
   if (!isReady(ctx) || sync.busy) return;
   return runSyncTask(async () => {
@@ -566,7 +566,7 @@ export function startCloudSync() {
  * Andere Geräte laden beim nächsten Abgleich nichts Neues: gleiche Stände gelten als gleich, nur dort noch vorhandene
  * (hier fehlende) Datensätze laden sie wieder hoch.
  */
-export function startCloudReupload() {
+function startCloudReupload() {
   const ctx = getCloudContext();
   if (!isReady(ctx) || sync.busy) return;
   openConfirm(

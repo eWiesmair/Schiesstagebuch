@@ -6,11 +6,11 @@ import { MOA_PER_MRAD } from './shotPlot.js';
 import { cleanText, formatPlain } from './format.js';
 import { parseDecimal, sanitizeList } from './util.js';
 
-export const OPTIC_UNITS = [
+const OPTIC_UNITS = [
   { id: 'mrad', label: 'mrad (MIL)' },
   { id: 'moa', label: 'MOA' }
 ];
-export const FOCAL_PLANES = [
+const FOCAL_PLANES = [
   { id: 'ffp', label: 'FFP (1. Bildebene)' },
   { id: 'sfp', label: 'SFP (2. Bildebene)' }
 ];

@@ -11,7 +11,7 @@
 //   y = Änderungsnummer, die zuletzt mit der Cloud abgeglichen wurde (fehlt/≠ r → noch hochzuladen)
 import { MAX_MANTIS_DELETED } from './constants.js';
 
-export const JOURNAL_VERSION = 1;
+const JOURNAL_VERSION = 1;
 // Gespeichert (ab Datenbank-Version 2): Kopf { version, deviceId, seq } in meta, Einträge je Zeile im Store „journal“
 // ({ k: "kind:id", ...Eintrag }). Bis Version 1 lag das ganze Journal als ein Meta-Wert unter LEGACY_JOURNAL_META_KEY.
 export const JOURNAL_HEAD_META_KEY = 'syncJournalHead';
@@ -30,10 +30,10 @@ export const SYNC_LIST_KINDS = {
   authorityLog: 'authority'
 };
 export const SHOOTER_META_KEY = 'shooterProfile';
-export const SHOOTER_RECORD_ID = 'me';
+const SHOOTER_RECORD_ID = 'me';
 // MantisX-IDs gelöschter Einträge (der CSV-Import legt sie nicht erneut an): ein Datensatz „mantis:deleted“ { ids }
 export const MANTIS_DELETED_META_KEY = 'mantisDeletedIds';
-export const MANTIS_DELETED_RECORD_ID = 'deleted';
+const MANTIS_DELETED_RECORD_ID = 'deleted';
 // Geräteübergreifende Einstellungen: je Einstellung ein Datensatz „setting:<Meta-Schlüssel>“ { value }.
 // Bewusst NICHT synchronisiert (gerätebezogen): automatischer Abgleich, Cloud-Zugang/Schlüssel, letztes Backup.
 export const SYNC_SETTINGS = {

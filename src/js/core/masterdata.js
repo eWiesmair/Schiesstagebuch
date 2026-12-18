@@ -7,7 +7,7 @@ import { getRingMax, normalizeScoringMode } from './scoring.js';
 import { defaultTargets, legacyProfileTargetId, resolveSessionTarget, sanitizeTargetList } from './targets.js';
 import { parseDecimal, sanitizeList } from './util.js';
 
-export const WEAPON_TYPES = [
+const WEAPON_TYPES = [
   { id: 'pistol', label: 'Pistole' },
   { id: 'ar', label: 'AR-Gewehr' },
   { id: 'precision', label: 'Präzisionsgewehr' }
@@ -236,7 +236,7 @@ export function findProfileForState(profiles, state) {
 }
 
 /** Scheibe eines Wertungsmodus aus den Stammdaten (nur Ringwertung) oder null. */
-export function getProfileTarget(profile, targets) {
+function getProfileTarget(profile, targets) {
   if (!profile || profile.mode !== 'rings' || !profile.targetId) return null;
   return (targets || []).find(t => t.id === profile.targetId) || null;
 }

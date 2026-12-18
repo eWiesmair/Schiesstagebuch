@@ -98,7 +98,7 @@ function renderTemplateOptions() {
   sel.value = '';
 }
 
-export function openTargetForm(id = null) {
+function openTargetForm(id = null) {
   const t = id ? store.targets.find(x => x.id === id) : null;
   store.targetEditId = t ? t.id : null;
   byId('targetFormTitle').textContent = t ? 'Scheibe bearbeiten' : 'Neue Scheibe';
@@ -116,7 +116,7 @@ export function closeTargetForm() {
   byId('targetForm').classList.add('hidden');
 }
 
-export async function saveTargetForm() {
+async function saveTargetForm() {
   const existing = store.targetEditId ? store.targets.find(t => t.id === store.targetEditId) : null;
   const rec = sanitizeTarget({ ...readForm(), id: existing ? existing.id : undefined });
   if (!rec) return setError('targetFormError', 'Bitte einen Namen angeben.');

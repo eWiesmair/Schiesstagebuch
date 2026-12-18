@@ -33,7 +33,7 @@ export function formatBuildDate(date) {
   return m ? `${m[3]}.${m[2]}.${m[1]}` : '';
 }
 
-export const shortCommit = (commit) => clean(commit).slice(0, 7);
+const shortCommit = (commit) => clean(commit).slice(0, 7);
 
 export function describeBuild(info) {
   const b = normalizeBuildInfo(info);
@@ -54,7 +54,7 @@ export function getUpdateUrl(loc) {
 
 // Stammdaten-Vorlage (public/vorlagen/stammdaten.json): neben der Webseite, sonst (lokale Datei) von der GitHub-Seite.
 // Wird nur auf Knopfdruck geladen (Einstellungen → Sicherung → Importieren → „Vorlage laden“), braucht Internet.
-export const MASTER_TEMPLATE_PATH = 'vorlagen/stammdaten.json';
+const MASTER_TEMPLATE_PATH = 'vorlagen/stammdaten.json';
 
 export function getMasterTemplateUrl(loc) {
   const protocol = String(loc && loc.protocol || '');

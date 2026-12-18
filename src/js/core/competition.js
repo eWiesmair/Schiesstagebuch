@@ -5,9 +5,9 @@ import { getScoreUnit } from './scoring.js';
 import { getSessionType, getSessionTypeConfig } from './sessionType.js';
 import { formatHitFactor, formatPlain } from './format.js';
 
-export const COMPETITION_NAME_MAX = 80;
+const COMPETITION_NAME_MAX = 80;
 export const COMPETITION_REPORT_MAX = 3000;
-export const PLACEMENT_MAX = 9999;
+const PLACEMENT_MAX = 9999;
 
 // '' (leer) oder ganze Zahl 1 … 9999
 export function normalizePlacementNumber(value) {
@@ -87,7 +87,7 @@ export function getCompetitionName(state) {
 }
 
 // Platzierung bei Bewerb und Siegerehrung
-export function hasPlacement(state) {
+function hasPlacement(state) {
   return getSessionTypeConfig(state).placement && normalizePlacementNumber(state.placement) !== '';
 }
 

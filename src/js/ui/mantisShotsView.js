@@ -23,7 +23,7 @@ function cell(shot, col) {
 }
 
 /** Tabelle der Einzelschüsse eines Durchgangs (HTML). */
-export function renderMantisShotTable(shots) {
+function renderMantisShotTable(shots) {
   const cols = mantisShotColumns(shots);
   const head = `<tr><th class="py-1 px-1.5 font-medium">#</th>${cols.map(c => `<th class="py-1 px-1.5 font-medium whitespace-nowrap">${c.label}</th>`).join('')}</tr>`;
   const rows = shots.map((shot, i) => `<tr class="border-t border-white/5" data-mantis-shot><td class="py-1 px-1.5 text-slate-400 tabular-nums">${i + 1}</td>${cols.map(c => cell(shot, c)).join('')}</tr>`).join('');
@@ -42,7 +42,7 @@ function describeRun(shots) {
 }
 
 // Importierte MantisX-Durchgänge mit Einzelschüssen (Laser Academy hat eine eigene Ansicht)
-export function getMantisShotRuns(state) {
+function getMantisShotRuns(state) {
   if (!state || !hasSensor(state)) return [];
   return normalizeSensorRuns(state.sensorRuns).filter(r => r.mantisShots && !isLaserRun(r));
 }

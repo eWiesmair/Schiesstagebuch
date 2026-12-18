@@ -3,7 +3,7 @@
 // Luftdruck = surface_pressure (am Ort, nicht auf Meereshöhe umgerechnet) – so wie der Rechner ihn braucht.
 
 export const WEATHER_HOST = 'api.open-meteo.com';
-export const WEATHER_TIMEOUT_MS = 10000;
+const WEATHER_TIMEOUT_MS = 10000;
 const CURRENT_FIELDS = ['temperature_2m', 'relative_humidity_2m', 'surface_pressure', 'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m'];
 
 const finite = (n) => typeof n === 'number' && Number.isFinite(n);

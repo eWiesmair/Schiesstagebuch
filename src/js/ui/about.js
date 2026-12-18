@@ -12,7 +12,7 @@ const UPDATE_TIMEOUT_MS = 8000;
 const isWebPage = () => /^https?:$/.test(location.protocol);
 
 // Version und Stand dieser App aus <meta name="app-build"> (beim Build eingesetzt)
-export function readBuildInfo() {
+function readBuildInfo() {
   const meta = document.querySelector('meta[name="app-build"]');
   return normalizeBuildInfo(meta ? { ...meta.dataset } : {});
 }
@@ -100,7 +100,7 @@ export function renderAboutCard() {
   hint.classList.toggle('hidden', !hint.textContent);
 }
 
-export function renderUpdateBanner() {
+function renderUpdateBanner() {
   const { status, remote } = store.update;
   const show = status === 'update' && remote && store.updateDismissedVersion !== remote.version;
   byId('updateBanner').classList.toggle('hidden', !show);
@@ -119,7 +119,7 @@ function renderHomeAbout() {
     : `Über die App${date ? ` · Stand ${date}` : ''}`;
 }
 
-export function renderAppInfo() {
+function renderAppInfo() {
   renderHomeAbout();
   renderUpdateBanner();
   if (store.activeView === 'backup') renderAboutCard();
@@ -138,7 +138,7 @@ async function fetchPublishedBuild() {
 }
 
 // silent: automatische Prüfung (kein Toast, Fehler bleiben unauffällig)
-export async function checkForUpdate({ silent = false } = {}) {
+async function checkForUpdate({ silent = false } = {}) {
   if (store.update.status === 'checking') return;
   const previous = store.update;
   store.update = { ...previous, status: 'checking' };
@@ -159,7 +159,7 @@ export async function checkForUpdate({ silent = false } = {}) {
   renderAppInfo();
 }
 
-export async function applyUpdate() {
+async function applyUpdate() {
   if (!isWebPage()) {
     window.open(`${PAGES_URL}Schiesstagebuch.html`, '_blank', 'noopener');
     return;
@@ -192,7 +192,7 @@ export async function copyText(text) {
   return ok;
 }
 
-export function getAppInfoText() {
+function getAppInfoText() {
   return buildAppInfoText({
     build: store.buildInfo,
     environment: currentEnvironment(),
@@ -204,7 +204,7 @@ export function getAppInfoText() {
   });
 }
 
-export async function copyAppInfo() {
+async function copyAppInfo() {
   const ok = await copyText(getAppInfoText());
   showToast(ok ? 'App-Infos kopiert' : 'Kopieren nicht möglich');
 }

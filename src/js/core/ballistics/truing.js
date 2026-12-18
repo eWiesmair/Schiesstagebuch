@@ -6,8 +6,8 @@ import { computeShots, setupWith } from './shots.js';
 export { applyTruing, setupWith, truingKind } from './shots.js';
 
 // Ab so viel Abweichung vom Ausgangswert warnen (eher Visierhöhe, Fleck oder Klickwert falsch)
-export const TRUING_WARN_V0 = 0.10;
-export const TRUING_WARN_BC = 0.20;
+const TRUING_WARN_V0 = 0.10;
+const TRUING_WARN_BC = 0.20;
 // Suchbereich: V0 ± 40 %, BC-Faktor wie im gespeicherten Datensatz (0,3 … 3)
 const V0_SPAN = 0.4;
 const BC_MIN = 0.3;

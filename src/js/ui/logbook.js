@@ -11,15 +11,15 @@ import { byId, fillSelect } from './dom.js';
 import { openEntryView } from './entryView.js';
 import { startNewSession } from './sessions.js';
 
-export const FILTER_IDS = ['filterYear', 'filterWeapon', 'filterDistance', 'filterMode', 'filterType'];
-export const LOGBOOK_PAGE_SIZE = 50;
+const FILTER_IDS = ['filterYear', 'filterWeapon', 'filterDistance', 'filterMode', 'filterType'];
+const LOGBOOK_PAGE_SIZE = 50;
 
 // Anzeige wieder auf die erste Seite begrenzen (neue Suche/Filter, Wechsel ins Tagebuch)
 export function resetLogbookPaging() {
   store.logbookLimit = LOGBOOK_PAGE_SIZE;
 }
 
-export function showMoreLogbookEntries() {
+function showMoreLogbookEntries() {
   store.logbookLimit += LOGBOOK_PAGE_SIZE;
   renderLogbookView();
 }
@@ -27,14 +27,14 @@ export function showMoreLogbookEntries() {
 const entryYear = (s) => String(s.date || '').slice(0, 4);
 
 // Filter ein-/ausklappen (Standard: eingeklappt)
-export function renderFilterPanel() {
+function renderFilterPanel() {
   const open = store.logbookFiltersOpen;
   byId('logbookFilterPanel').classList.toggle('hidden', !open);
   byId('btnToggleFilters').setAttribute('aria-expanded', String(open));
   byId('filterChevron').classList.toggle('rotate-180', open);
 }
 
-export function toggleFilterPanel() {
+function toggleFilterPanel() {
   store.logbookFiltersOpen = !store.logbookFiltersOpen;
   renderFilterPanel();
 }

@@ -26,8 +26,8 @@ export function phoneHref(phone) {
 }
 
 // Feste Auswahl: Distanzen bzw. IPSC-Bereich des Stands
-export const RANGE_DISTANCES = ['25m', '50m', '100m', '200m', '300m'];
-export const RANGE_FEATURE_IPSC = 'IPSC';
+const RANGE_DISTANCES = ['25m', '50m', '100m', '200m', '300m'];
+const RANGE_FEATURE_IPSC = 'IPSC';
 export const RANGE_DISTANCE_OPTIONS = [...RANGE_DISTANCES, RANGE_FEATURE_IPSC];
 
 // Länder (Österreich + Nachbarländer); Österreich ist Standard

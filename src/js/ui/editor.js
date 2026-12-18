@@ -29,7 +29,7 @@ import { renderStatsView } from './statsView.js';
 
 const VIEWS = ['home', 'editor', 'logbook', 'entry', 'master', 'stats', 'proof', 'backup', 'ballistics'];
 const VIEW_TITLES = { home: 'Schießtagebuch', editor: 'Erfassen', logbook: 'Tagebuch', entry: 'Eintrag', master: 'Stammdaten', stats: 'Analyse', proof: 'Nachweis', backup: 'Einstellungen', ballistics: 'Ballistik' };
-export const DEFAULT_DISTANCES = ['10m', '15m', '25m', '50m', '100m', '200m'];
+const DEFAULT_DISTANCES = ['10m', '15m', '25m', '50m', '100m', '200m'];
 
 // viewName: Ansicht, bei den Einstellungen auch „backup:<Seite>“ (Unterseite, eigener Verlaufseintrag)
 // fromHistory: Wechsel kam über die Zurück-/Vor-Taste → Verlauf nicht erneut ändern

@@ -1,7 +1,7 @@
 // Entwicklung über die Zeit: Trendlinie und Einschätzung "besser / gleich / schlechter".
 
 export const TREND_MIN_ENTRIES = 6;     // ab so vielen Einträgen gibt es eine Einschätzung (3 gegen 3)
-export const TREND_BLOCK_SIZE = 5;      // Vergleich: letzte 5 gegen die 5 davor
+const TREND_BLOCK_SIZE = 5;      // Vergleich: letzte 5 gegen die 5 davor
 export const TREND_STABLE_POINTS = 1.5; // Unterschied (in %-Punkten), der noch als "gleich" gilt
 
 const DAY_MS = 24 * 60 * 60 * 1000;

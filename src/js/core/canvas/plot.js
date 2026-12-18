@@ -13,7 +13,7 @@ import { COLOR, SANS, drawPanel, font } from './style.js';
 export const PLOT_PNG = { width: 1920, height: 1320 };
 const BOX = { x: 50, y: 432, w: 1820, h: 838 };
 const TARGET = { x: 100, y: 500, size: 730 };
-export const ROUND_COLORS = ['#38BDF8', '#F59E0B', '#22C55E', '#EF4444', '#A78BFA', '#F472B6', '#14B8A6', '#EAB308', '#FB923C', '#60A5FA'];
+const ROUND_COLORS = ['#38BDF8', '#F59E0B', '#22C55E', '#EF4444', '#A78BFA', '#F472B6', '#14B8A6', '#EAB308', '#FB923C', '#60A5FA'];
 
 /** Hat die Aktivität Treffer mit Lage (Voraussetzung für das Trefferbild-PNG)? */
 export function hasShotPlotImage(state) {
@@ -24,7 +24,7 @@ export function hasShotPlotImage(state) {
 const drawBox = (c) => drawPanel(c, { ...BOX, label: 'TREFFERBILD', tabWidth: 420 });
 
 /** Scheibe mit Treffern in ein Quadrat (x, y, size) zeichnen. shots: [{ x, y, color }] in mm. */
-export function drawTargetFace(c, { x, y, size }, face, { R, shots, caliberMm, mean }) {
+function drawTargetFace(c, { x, y, size }, face, { R, shots, caliberMm, mean }) {
   const scale = size / (2 * R);
   const cx = x + size / 2;
   const cy = y + size / 2;

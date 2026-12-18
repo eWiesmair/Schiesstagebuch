@@ -37,7 +37,7 @@ const cloud = {
 
 const isFileProtocol = () => location.protocol === 'file:';
 
-export function currentCloudStep() {
+function currentCloudStep() {
   return getCloudStep({ fileProtocol: isFileProtocol(), ...cloud });
 }
 

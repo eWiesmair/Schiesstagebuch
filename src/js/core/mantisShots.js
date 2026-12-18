@@ -71,7 +71,7 @@ export function normalizeMantisShots(list) {
 }
 
 // Spalten der Tabelle in der Eintragsansicht (unit: 's', '°' oder '' = ohne Einheit)
-export const MANTIS_SHOT_COLUMNS = [
+const MANTIS_SHOT_COLUMNS = [
   { key: 's', label: 'Score', unit: '', always: true },
   { key: 'p', label: 'Fehlerbild', unit: '', always: true },
   { key: 'sp', label: 'Split', unit: 's' },

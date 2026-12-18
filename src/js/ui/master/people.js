@@ -76,7 +76,7 @@ export function renderShooterView() {
   }));
 }
 
-export function openShooterForm() {
+function openShooterForm() {
   const s = store.shooter || sanitizeShooter({});
   Object.entries(SHOOTER_FIELDS).forEach(([key, id]) => { byId(id).value = s[key] || ''; });
   if (!byId('shooterFormCountry').value) byId('shooterFormCountry').value = DEFAULT_RANGE_COUNTRY;
@@ -92,7 +92,7 @@ export function closeShooterForm() {
   byId('shooterForm').classList.add('hidden');
 }
 
-export async function saveShooterForm() {
+async function saveShooterForm() {
   const raw = readForm(SHOOTER_FIELDS);
   const rec = sanitizeShooter(raw);
   if (!rec.name) return setError('shooterFormError', 'Bitte den Namen angeben.');
@@ -127,7 +127,7 @@ export function renderClubList() {
   })));
 }
 
-export function openClubForm(id = null) {
+function openClubForm(id = null) {
   const c = id ? store.clubs.find(x => x.id === id) : null;
   store.clubEditId = c ? c.id : null;
   byId('clubFormTitle').textContent = c ? 'Verein bearbeiten' : 'Neuer Verein';
@@ -146,7 +146,7 @@ export function closeClubForm() {
   byId('clubForm').classList.add('hidden');
 }
 
-export async function saveClubForm() {
+async function saveClubForm() {
   const existing = store.clubEditId ? store.clubs.find(c => c.id === store.clubEditId) : null;
   const raw = readForm(CLUB_FIELDS);
   if (!validEmail(raw.email)) return setError('clubFormError', 'Bitte eine gültige E-Mail-Adresse angeben.');

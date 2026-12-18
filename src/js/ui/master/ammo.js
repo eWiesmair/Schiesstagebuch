@@ -82,7 +82,7 @@ const AMMO_BALLISTICS_FIELDS = {
   tempCoef: ['ammoFormTempCoef', 0, 10, 'Temperatur-Einfluss in m/s je °C']
 };
 
-export function readAmmoForm() {
+function readAmmoForm() {
   return Object.fromEntries(Object.entries(AMMO_FORM_FIELDS).map(([key, id]) => [key, byId(id).value]));
 }
 
@@ -112,7 +112,7 @@ function writeAmmoForm(rec) {
   });
 }
 
-export function updateAmmoFormPreview() {
+function updateAmmoFormPreview() {
   // Ungültige Zahlen fallen in der Vorschau weg; der Fehler kommt beim Speichern
   const rec = sanitizeAmmoRecord({ ...readAmmoForm(), id: 'preview' });
   byId('ammoFormPreview').textContent = rec ? rec.name : '–';
@@ -121,11 +121,7 @@ export function updateAmmoFormPreview() {
   details.classList.toggle('hidden', !details.textContent);
 }
 
-export function isAmmoFormOpen() {
-  return !byId('ammoForm').classList.contains('hidden');
-}
-
-export function openAmmoForm(editId = null) {
+function openAmmoForm(editId = null) {
   const rec = editId ? store.customAmmo.find(a => a.id === editId) : null;
   if (editId && !rec) return;
   store.ammoEditId = rec ? rec.id : null;
@@ -153,7 +149,7 @@ export function closeAmmoForm() {
 }
 
 // asNew: bearbeiteten Datensatz als Vorlage für einen neuen nutzen (z. B. neues Los)
-export async function saveAmmoForm({ asNew = false } = {}) {
+async function saveAmmoForm({ asNew = false } = {}) {
   const d = readAmmoForm();
   if (!d.manufacturer.trim()) return setError('ammoFormError', 'Bitte einen Hersteller angeben.');
   if (!d.caliber.trim()) return setError('ammoFormError', 'Bitte ein Kaliber angeben.');
@@ -196,7 +192,7 @@ export async function saveAmmoForm({ asNew = false } = {}) {
   }
 }
 
-export function confirmRemoveAmmo(id) {
+function confirmRemoveAmmo(id) {
   const rec = store.customAmmo.find(a => a.id === id);
   if (!rec) return;
   confirmRemoveMaster({

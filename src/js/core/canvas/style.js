@@ -2,7 +2,7 @@
 // Neue Grafik-Teile nehmen Schrift und Farbe von hier, damit alle PNGs gleich aussehen.
 import { roundedRectPath } from './shapes.js';
 
-export const COND = '"Barlow Condensed", "Arial Narrow", sans-serif';
+const COND = '"Barlow Condensed", "Arial Narrow", sans-serif';
 export const SANS = 'Inter, "Segoe UI", sans-serif';
 
 /** Schrift-Angabe für den Canvas, z. B. font(700, 84) → '700 84px "Barlow Condensed", …' */

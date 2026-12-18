@@ -17,7 +17,7 @@ export function closeDeviceLinkModal() {
   byId('deviceLinkText').value = '';
 }
 
-export function openDeviceLinkModal() {
+function openDeviceLinkModal() {
   const { config } = getCloudContext();
   if (!config) return;
   const error = byId('deviceLinkError');

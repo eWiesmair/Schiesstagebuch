@@ -1,7 +1,7 @@
 // QR-Code als SVG-Text (Bibliothek „qrcode-generator“, beim Bauen eingebettet; keine Netzverbindung nötig).
 import qrcode from 'qrcode-generator';
 
-export const QR_MARGIN = 4; // Ruhezone in Modulen (Vorgabe der Norm)
+const QR_MARGIN = 4; // Ruhezone in Modulen (Vorgabe der Norm)
 
 /**
  * Text → { svg, modules }. svg ist ein eigenständiges <svg> (schwarz auf weiß, skaliert per viewBox);

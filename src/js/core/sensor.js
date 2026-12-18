@@ -217,7 +217,7 @@ export function describeSensorProblems(problems, limit = 5) {
 }
 
 // Häufigster Fehler (ohne „Guter Schuss“) als Text "Nach vorn drücken (4×)"; ohne → ''
-export function describeTopSensorProblem(problems) {
+function describeTopSensorProblem(problems) {
   const [top] = Object.entries(problems || {})
     .filter(([code, n]) => code !== SENSOR_GOOD_PROBLEM && n > 0)
     .sort((a, b) => b[1] - a[1] || sensorProblemLabel(a[0]).localeCompare(sensorProblemLabel(b[0]), 'de'));
@@ -240,7 +240,7 @@ export function formatSensorRunTime(run) {
 }
 
 // Kennzahl Zeit: beste Ziehzeit, sonst bester Split, sonst Gesamtdauer
-export function getSensorTimeKpi(summary) {
+function getSensorTimeKpi(summary) {
   if (summary.bestDraw !== null) return { value: formatSensorSeconds(summary.bestDraw), label: 'Beste Ziehzeit' };
   if (summary.bestSplit !== null) return { value: formatSensorSeconds(summary.bestSplit), label: 'Bester Split' };
   if (summary.duration !== null) return { value: formatSensorSeconds(summary.duration), label: 'Dauer' };

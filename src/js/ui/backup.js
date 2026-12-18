@@ -111,7 +111,7 @@ function countSelectedShareRecords() {
 }
 
 // Anzahl je Kategorie; Export nur mit mindestens einem Datensatz in der Auswahl
-export function renderShareSelection() {
+function renderShareSelection() {
   Object.entries(SHARE_COUNT_IDS).forEach(([id, elId]) => {
     byId(elId).textContent = String((store[SHARE_STORE_KEYS[id]] || []).length);
   });
@@ -119,7 +119,7 @@ export function renderShareSelection() {
   byId('btnExportShared').disabled = count === 0;
 }
 
-export async function exportSharedMasterData() {
+async function exportSharedMasterData() {
   const categories = getSelectedShareCategories();
   if (!countSelectedShareRecords()) return showToast('Keine Stammdaten in der Auswahl.');
   const json = JSON.stringify(buildShareObject(store, categories, store.buildInfo), null, 2);
@@ -202,12 +202,12 @@ export async function refreshAfterMasterImport() {
   renderBallisticsUI(); // Einstellung „Ballistik“ kann mitgekommen sein
 }
 
-export function buildBackupJsonString() {
+function buildBackupJsonString() {
   return JSON.stringify(buildBackupObject(store), null, 2);
 }
 
 // Vollständiges Backup: am Handy über das Teilen-Menü (iCloud Drive, Google Drive, Mail …), sonst als Download
-export async function exportJsonBackup() {
+async function exportJsonBackup() {
   const filename = `SchiessTagebuch_Backup_${getTodayIso()}.json`;
   const result = await shareOrDownload(new Blob([buildBackupJsonString()], { type: 'application/json' }), filename, 'Schießtagebuch-Backup');
   if (result === 'aborted') return;
@@ -215,7 +215,7 @@ export async function exportJsonBackup() {
   showToast(result === 'shared' ? 'Backup geteilt' : `Backup gespeichert: ${filename}`);
 }
 
-export async function importJsonBackup(file) {
+async function importJsonBackup(file) {
   if (!file) return;
   let parsed;
   try {

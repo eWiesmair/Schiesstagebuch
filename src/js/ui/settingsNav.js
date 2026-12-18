@@ -6,7 +6,7 @@ import { byId } from './dom.js';
 
 // Seite → Abschnitte der Ansicht (eine Seite kann mehrere zeigen), Titel; parent: Seite, zu der „Zurück“ führt (sonst Übersicht);
 // collapsed: Unterpunkte (verschachtelte Abschnitte) beim Öffnen der Seite zugeklappt statt offen
-export const SETTINGS_PAGES = {
+const SETTINGS_PAGES = {
   features: { sections: ['backupFeatures'], title: 'Funktionen', collapsed: true },
   data: { sections: ['backupData'], title: 'Sicherung', collapsed: true },
   cloud: { sections: ['backupCloud', 'backupDb'], title: 'Cloud & Datenbank', collapsed: true },

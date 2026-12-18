@@ -117,7 +117,7 @@ function zoneDistance(target, x, y) {
  * Relativer Abstand zur nächsten Feldmitte einer bekannten Scheibe (0 = Mitte, ~1 = Rand), null = auf keinem Feld:
  * Formen-/Zahlenscheibe je Feld, weitere Scheiben je Trefferfläche, Ringscheibe bis zum äußersten Ring.
  */
-export function laserFieldDistance(targetId, shot) {
+function laserFieldDistance(targetId, shot) {
   const t = getLaserTarget(targetId);
   if (!t || !shot || shot.x === undefined) return null;
   const { x, y } = toPx(shot, t);
@@ -175,7 +175,7 @@ export function classifyLaserShot(targets, shot) {
 
 // Aufschlag (in Feldgrößen) für einen Wechsel der Scheibe zwischen aufeinanderfolgenden 1-Punkt-Treffern und
 // Kosten für eine Lage auf keinem Feld der Scheibe (die Laser Academy hat trotzdem 1 Punkt vergeben)
-export const LASER_SWITCH_COST = 0.5;
+const LASER_SWITCH_COST = 0.5;
 const OFF_FIELD_COST = 1.5;
 
 /**

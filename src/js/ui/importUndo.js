@@ -104,7 +104,7 @@ export function showImportToast(message, undo) {
 }
 
 
-export function confirmImportUndo() {
+function confirmImportUndo() {
   const undo = store.importUndo;
   if (!undo) return showToast('Kein Import zum Rückgängigmachen.');
   const plan = planImportUndo(undo, captureState());

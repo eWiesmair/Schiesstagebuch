@@ -23,7 +23,7 @@ const runs = () => {
 };
 
 // Sensor an/aus (Häkchen); beim Abwählen gehen eingetragene Durchgänge erst nach Rückfrage verloren.
-export function setSensor(value) {
+function setSensor(value) {
   const st = store.state;
   const next = normalizeSensor(value);
   if ((st.sensor || '') === next) {
@@ -58,7 +58,7 @@ export function setSensor(value) {
   }
 }
 
-export function addSensorRun() {
+function addSensorRun() {
   if (runs().length >= MAX_SENSOR_RUNS) {
     showToast(`Höchstens ${MAX_SENSOR_RUNS} Durchgänge`);
     return;
@@ -75,7 +75,7 @@ export function addSensorRun() {
 
 // ✕ an einem Durchgang: sofort entfernen, „Rückgängig“ im Hinweis (ui/dialogs.js deleteWithUndo). Rückgängig nur,
 // solange dieselbe Aktivität im Editor offen ist.
-export function removeSensorRun(index) {
+function removeSensorRun(index) {
   const list = runs();
   if (!list[index]) return;
   const st = store.state;
@@ -100,7 +100,7 @@ export function removeSensorRun(index) {
 }
 
 // Eingabe in einem Durchgang (Text wird beim Tippen nicht umformatiert, siehe renderSensorUI)
-export function updateSensorRun(index, field, value) {
+function updateSensorRun(index, field, value) {
   const run = runs()[index];
   if (!run) return;
   if (field === 'drill') run.drill = String(value || '').slice(0, 60);

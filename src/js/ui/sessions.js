@@ -21,7 +21,7 @@ import { openAllSetupCards } from './setupCards.js';
 import { renderStatsView } from './statsView.js';
 import { moveSessionsToTrash, restoreSessionsFromTrash } from './trash.js';
 
-export function buildSessionPayload(forceNewId = false) {
+function buildSessionPayload(forceNewId = false) {
   const nowIso = new Date().toISOString();
   const st = store.state;
   const id = (!forceNewId && st.id) ? st.id : createId();
@@ -159,7 +159,7 @@ export async function saveCurrentSession(asCopy = false) {
   }
 }
 
-export function guardUnsavedChanges(action) {
+function guardUnsavedChanges(action) {
   if (!store.isDirty) {
     action();
     return;

@@ -11,8 +11,8 @@ import { parseDecimal, roundTo } from './util.js';
 
 // Kaliber für die Linienberührung, wenn weder erkannt noch durch die Scheibe vorgegeben (mm)
 export const DEFAULT_CALIBER_MM = 9;
-export const MIN_CALIBER_MM = 4;
-export const MAX_CALIBER_MM = 13;
+const MIN_CALIBER_MM = 4;
+const MAX_CALIBER_MM = 13;
 // Größte erlaubte Entfernung von der Mitte (mm) – weiter weg ist kein Treffer auf der Scheibe mehr
 export const MAX_PLOT_MM = 400;
 

@@ -1,9 +1,9 @@
 // Speicherort, Browser und Backup-Erinnerung (reine Funktionen, ohne DOM).
 import { plural } from './format.js';
 
-export const BACKUP_REMINDER_DAYS = 14;        // ohne Cloud-Abgleich
-export const BACKUP_REMINDER_DAYS_CLOUD = 30;  // mit Cloud-Abgleich (Cloud ist eine Kopie, aber kein unabhängiges Backup)
-export const BACKUP_REMINDER_ENTRIES = 5;       // ohne Cloud-Abgleich: so viele Änderungen lösen die Erinnerung sofort aus
+const BACKUP_REMINDER_DAYS = 14;        // ohne Cloud-Abgleich
+const BACKUP_REMINDER_DAYS_CLOUD = 30;  // mit Cloud-Abgleich (Cloud ist eine Kopie, aber kein unabhängiges Backup)
+const BACKUP_REMINDER_ENTRIES = 5;       // ohne Cloud-Abgleich: so viele Änderungen lösen die Erinnerung sofort aus
 
 // Wo liegt die aktuelle Datenbank? Jede Adresse (und jeder Browser) hat eine eigene.
 export function describeStorageLocation(loc) {

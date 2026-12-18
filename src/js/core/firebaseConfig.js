@@ -4,7 +4,7 @@
 // kein Geheimnis; geschützt wird über Anmeldung und Sicherheitsregeln.
 
 export const REQUIRED_FIREBASE_KEYS = ['apiKey', 'authDomain', 'projectId', 'appId'];
-export const OPTIONAL_FIREBASE_KEYS = ['storageBucket', 'messagingSenderId'];
+const OPTIONAL_FIREBASE_KEYS = ['storageBucket', 'messagingSenderId'];
 const ALL_KEYS = [...REQUIRED_FIREBASE_KEYS, ...OPTIONAL_FIREBASE_KEYS];
 
 // Kürzel für den Gerätelink/QR-Code (Konfiguration aufs zweite Gerät übertragen)
