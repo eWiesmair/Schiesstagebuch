@@ -444,6 +444,9 @@ src/
       db.js           IndexedDB
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Nachweis (proof), Ballistik (Rechner + Schusstafel),
                       Einstellungen (backup; Übersicht/Unterseiten in settingsNav), Papierkorb (trash), Cloud-Einrichtung (cloud), -Abgleich (cloudSync) und Geräte-Link (deviceLink)
+      ballistics.js   Ballistik-Ansicht (Einstieg: Bedienung binden, Startseiten-Info)
+      ballistics/     calcState (gemerkte Eingaben), view (Rechner, Ergebnis, Schusstafel), reticle (Absehen-Grafik, Vollbild),
+                      dopeCardExport (Tafel als Bild/Druck), dope (Messpunkte), truing (Abgleich), weatherDialog (Wetter per Knopf)
       master.js       Stammdaten-Ansicht (Einstieg)
       master/         common (Listenzeile, Speichern), weapons, optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), combos (Kombinationen + Kontrolltabelle), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, people, ranges; Munition in ui/ammo.js
 scripts/build.mjs     baut dist/: bündelt die App in eine Datei (esbuild + Tailwind CLI + Base64-Schriften), sw.js,
