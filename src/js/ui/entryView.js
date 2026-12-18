@@ -18,6 +18,7 @@ import { openPlotView, openPngModal } from './export.js';
 import { openZoomModal } from './dialogs.js';
 import { renderTargetSvg } from './targetSvg.js';
 import { renderLaserView } from './laserView.js';
+import { bindEntryDopeEvents, renderEntryDope } from './entryDope.js';
 import { bindMantisShotsEvents, renderMantisShotsView } from './mantisShotsView.js';
 import { confirmDeleteSession, duplicateSessionAsTemplate, loadSessionIntoEditor } from './sessions.js';
 
@@ -165,6 +166,7 @@ export function renderEntryView() {
   byId('entryRoundsSection').classList.toggle('hidden', !shooting);
   if (shooting) renderRounds(state);
   renderPlot(state);
+  renderEntryDope();
   renderLaserView(state);
   renderMantisShotsView(state);
 }
@@ -172,6 +174,7 @@ export function renderEntryView() {
 export function bindEntryEvents() {
   byId('btnEntryBack').addEventListener('click', () => switchView(store.entryBackView || 'logbook'));
   bindMantisShotsEvents();
+  bindEntryDopeEvents();
   byId('btnEntryEdit').addEventListener('click', () => {
     store.activeTab = 'hits';
     renderTabsUI();

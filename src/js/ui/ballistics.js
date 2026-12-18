@@ -704,6 +704,7 @@ function renderDope(combo) {
       p.tempC !== null ? `${de(p.tempC, 0)} °C` : '',
       p.pressureHpa !== null ? `${de(p.pressureHpa, 0)} hPa` : '',
       p.lookAngleDeg ? `Winkel ${de(p.lookAngleDeg, 0)}°` : '',
+      p.sessionId ? 'aus dem Tagebuch' : '',
       p.use === false ? 'nicht verwendet' : ''
     ].filter(Boolean).join(' · ');
     text.append(main, sub);

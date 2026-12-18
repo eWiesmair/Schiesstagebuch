@@ -49,6 +49,24 @@
             <div id="entryPlotSvg" class="w-full max-w-xs mx-auto aspect-square rounded-lg overflow-hidden"></div>
             <p id="entryPlotStats" class="text-xs text-slate-300 text-center"></p>
             <p id="entryPlotAngles" class="hidden text-xs font-semibold text-gold-300 text-center"></p>
+            <!-- Funktion „Ballistik“: Messpunkt aus diesem Training an einer Kombination -->
+            <div id="entryDope" class="hidden rounded-lg bg-tactical-950 border border-white/10 p-3 space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-gold-400">Für die Ballistik</div>
+              <p id="entryDopeMissing" class="hidden text-xs text-slate-400"></p>
+              <div id="entryDopeForm" class="space-y-2">
+                <div class="space-y-1">
+                  <label for="entryDopeCombo" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Kombination</label>
+                  <select id="entryDopeCombo" class="w-full px-3 py-2.5 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white"></select>
+                </div>
+                <div class="space-y-1">
+                  <label id="entryDopeValueLabel" for="entryDopeValue" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400"></label>
+                  <input id="entryDopeValue" type="text" inputmode="decimal" autocomplete="off" maxlength="7" class="w-full px-3 py-2.5 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-base font-medium text-white" />
+                </div>
+                <p id="entryDopeNeed" class="text-sm font-semibold text-gold-300" aria-live="polite"></p>
+                <p id="entryDopeInfo" class="text-[11px] text-slate-400"></p>
+                <button id="btnEntryDope" type="button" class="w-full min-h-[44px] rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-sm font-bold transition active:scale-95 disabled:opacity-50">Als Messpunkt übernehmen</button>
+              </div>
+            </div>
           </div>
         </section>
         <!-- Laser Academy: Scheibenwand, Zeit je Schuss (nur mit Laser-Schüssen) -->

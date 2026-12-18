@@ -1,7 +1,7 @@
 // Ballistik Phase 1: Funktion „Ballistik“, Stammdaten Optiken (Katalog/eigene Eingabe), Laufdaten je Kaliber,
 // Ballistik-Angaben der Munition. Nur erfundene Testdaten.
 import fs from 'node:fs';
-import { expect, goHome, openFeature, openSettingsPage, test, visible } from './helpers.js';
+import { expect, goHome, openFeature, openSettingsPage, saveSession, seedDefaultMasterData, test, visible } from './helpers.js';
 
 async function enableBallistics(page, on = true) {
   if (await page.locator('#viewHome').isHidden()) await goHome(page);
@@ -691,4 +691,77 @@ test('Abgleich: aus Messpunkten die wirksame V0 – Vorschau, Haken, Übernehmen
   await page.keyboard.press('Escape');
   await expect(page.locator('#balTrueModal')).toBeHidden();
   await expect(page.locator('#balNotes')).not.toContainText('Abgeglichen am');
+});
+
+test('Messpunkt aus dem Trefferbild: Eintrag › „Für die Ballistik“ übernimmt Distanz und Lage der Gruppe, ersetzt beim zweiten Mal', async ({ page }) => {
+  await seedDefaultMasterData(page);
+  await enableBallistics(page);
+  await createKkCombo(page);
+  await goHome(page);
+
+  // Training auf 100 m, Gruppe 20 mm tief (Treffer-Link wie beim Foto-Import)
+  await page.click('#homeTileEditor');
+  await visible(page, 'viewEditor');
+  await page.fill('#inputDistance', '100 m');
+  await page.locator('#inputDistance').dispatchEvent('change');
+  await page.evaluate(() => { location.hash = '#treffer?v=1&scheibe=praezision&kal=5.6&t=0,-15;5,-25;-5,-20;3,-18;-3,-22'; });
+  await visible(page, 'shotPlotModal');
+  await page.click('#btnPlotApply');
+  await saveSession(page);
+  await goHome(page);
+  await page.locator('#homeRecentList > button').first().click();
+  await visible(page, 'viewEntry');
+  await visible(page, 'entryDope');
+  await expect(page.locator('#entryDopeInfo')).toContainText('100 m · Gruppe 2,0 cm tief (5 Treffer) · Wetter: Fleck-Wetter der Kombination');
+
+  // vorbelegt mit dem Rechnerwert; 2 Klicks mehr gedreht → nötig = Klicks + 2 cm auf 100 m (0,2 mrad)
+  const calc = Number(await page.inputValue('#entryDopeValue'));
+  expect(calc).toBeGreaterThan(15);
+  await page.fill('#entryDopeValue', String(calc + 2));
+  const need = (calc + 2) / 10 + 0.2;
+  await expect(page.locator('#entryDopeNeed')).toHaveText(`Nötig: ${need.toFixed(2).replace('.', ',')} mrad`);
+  await page.click('#btnEntryDope');
+  await expect(page.locator('#toast')).toContainText('Messpunkt 100 m gespeichert');
+  await expect.poll(async () => ((await readMeta(page, 'customCombos'))[0].dope || []).length).toBe(1);
+  const [p] = (await readMeta(page, 'customCombos'))[0].dope;
+  expect(p).toMatchObject({ distanceM: 100, clicks: calc + 2, offsetCm: -2, tempC: null, pressureHpa: null });
+  expect(p.sessionId).toMatch(/\S/);
+  expect(p.upMrad).toBeCloseTo(need, 3);
+
+  // zweites Mal: derselbe Eintrag ersetzt seinen Punkt
+  await expect(page.locator('#btnEntryDope')).toHaveText('Messpunkt ersetzen');
+  await expect(page.locator('#entryDopeValue')).toHaveValue(String(calc + 2));
+  await page.fill('#entryDopeValue', String(calc + 3));
+  await page.click('#btnEntryDope');
+  await expect(page.locator('#toast')).toContainText('Messpunkt 100 m ersetzt');
+  await expect.poll(async () => (await readMeta(page, 'customCombos'))[0].dope[0].clicks).toBe(calc + 3);
+  expect((await readMeta(page, 'customCombos'))[0].dope).toHaveLength(1);
+
+  // in der Ballistik-Ansicht als Punkt aus dem Tagebuch
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await expect(page.locator('#balDopeList li')).toHaveCount(1);
+  await expect(page.locator('#balDopeList li')).toContainText('aus dem Tagebuch');
+});
+
+test('Messpunkt aus dem Trefferbild: ohne Funktion „Ballistik“ kein Block, ohne Distanz ein Hinweis', async ({ page }) => {
+  await seedDefaultMasterData(page);
+  await page.click('#homeTileEditor');
+  await visible(page, 'viewEditor');
+  await page.evaluate(() => { location.hash = '#treffer?v=1&scheibe=praezision&kal=5.6&t=0,-15;5,-25;-5,-20'; });
+  await visible(page, 'shotPlotModal');
+  await page.click('#btnPlotApply');
+  await saveSession(page);
+  await goHome(page);
+  await page.locator('#homeRecentList > button').first().click();
+  await visible(page, 'entryPlot');
+  await expect(page.locator('#entryDope')).toBeHidden();
+
+  await enableBallistics(page);
+  await createKkCombo(page);
+  await goHome(page);
+  await page.locator('#homeRecentList > button').first().click();
+  await visible(page, 'entryDope');
+  await expect(page.locator('#entryDopeMissing')).toHaveText('Für einen Messpunkt die Distanz des Trainings eintragen (z. B. „100 m“).');
+  await expect(page.locator('#entryDopeForm')).toBeHidden();
 });
