@@ -267,8 +267,19 @@ const outNumber = async (page, i) => Number((await page.locator('#balOut > div')
 
 test('Ballistik-Rechner: Kachel, Turm/Absehen mit SFP, Wind als Uhrzeit, Schusstafel – Eingaben bleiben auf dem Gerät', async ({ page }) => {
   await expect(page.locator('#homeTileBallistics')).toBeHidden();
+  await expect(page.locator('#homeTileLogbook')).toBeVisible();
+  await expect(page.locator('#homeRowLogbook')).toBeHidden();
   await enableBallistics(page);
-  // ohne Kombination führt die Zeile zu den Kombinationen
+  // Ballistik-Kachel steht neben Erfassen, Tagebuch rückt in die Zeile darunter
+  await expect(page.locator('#homeTileLogbook')).toBeHidden();
+  await expect(page.locator('#homeRowLogbook')).toBeVisible();
+  await expect(page.locator('#homeLogbookRowInfo')).toHaveText('Noch keine Einträge');
+  const [editorBox, ballisticsBox] = [await page.locator('#homeTileEditor').boundingBox(), await page.locator('#homeTileBallistics').boundingBox()];
+  expect(Math.abs(editorBox.y - ballisticsBox.y)).toBeLessThan(2);
+  await page.click('#homeRowLogbook');
+  await visible(page, 'viewLogbook');
+  await goHome(page);
+  // ohne Kombination führt die Kachel zu den Kombinationen
   await expect(page.locator('#homeBallisticsInfo')).toHaveText('Kombination anlegen');
   await page.click('#homeTileBallistics');
   await visible(page, 'viewMaster');
@@ -327,11 +338,13 @@ test('Ballistik-Rechner: Kachel, Turm/Absehen mit SFP, Wind als Uhrzeit, Schusst
   await expect(page.locator('#balTableBody tr')).toHaveCount(4);
   await expect(page.locator('#balWindText')).toHaveText('3,0 m/s voll von links (9 Uhr)');
 
-  // Zurück-Taste → Startseite; Funktion aus → Zeile weg
+  // Zurück-Taste → Startseite; Funktion aus → Kachel weg, Tagebuch wieder als Kachel neben Erfassen
   await page.goBack();
   await visible(page, 'viewHome');
   await enableBallistics(page, false);
   await expect(page.locator('#homeTileBallistics')).toBeHidden();
+  await expect(page.locator('#homeTileLogbook')).toBeVisible();
+  await expect(page.locator('#homeRowLogbook')).toBeHidden();
 });
 
 test('Absehen-Grafik: X an der richtigen Stelle, Vollbild mit Zoom, Zurück schließt nur das Vollbild', async ({ page }) => {

@@ -36,7 +36,7 @@ Details: [docs/Speicherkonzept.md](docs/Speicherkonzept.md); Performance bei vie
 ## Funktionen
 
 Beim Start erscheint ein **Home-Screen**: oben Kennzahlen (Einträge, Schuss und Termine der letzten 12 Monate) mit
-Trend und kleiner Kurve (antippen → Analyse), darunter groß **Erfassen** und **Tagebuch**, mit der Funktion „Ballistik“ die Zeile **Ballistik**, dann **Zuletzt** (die drei
+Trend und kleiner Kurve (antippen → Analyse), darunter groß **Erfassen** und **Tagebuch** (mit der Funktion „Ballistik“ steht dort **Ballistik**, Tagebuch als Zeile darunter), dann **Zuletzt** (die drei
 neuesten Einträge, antippen öffnet den Eintrag, „Zurück“ führt zur Startseite) und gruppiert **Auswerten** (Analyse,
 Nachweis) sowie **Verwalten** (Stammdaten, Einstellungen). Warnungen stehen als Abzeichen am Ziel („⚠ Backup“ bei
 Einstellungen, „⚠ Frist fällig“ beim Nachweis). Eine Navigationsleiste gibt es nicht – das Logo links oben
@@ -203,7 +203,7 @@ verlässt sie die App.
   wie bei den Schießständen Adresse, Homepage, Telefon, E-Mail, Ansprechperson mit Navigation, dazu Mitglieds-Nr.,
   Mitglied seit, Verband, Lizenz-Nr.) für den Trainingsnachweis (Nachweis) – Formulare einspaltig (eine Zeile je Feld).
   Reihenfolge: Waffen, Munition, Scheiben, Wertungsmodi, Schütze, Vereine, Schießstände.
-- **Ballistik** (nur mit der Funktion „Ballistik“; Zeile auf der Startseite, ohne Kombination führt sie zu Stammdaten →
+- **Ballistik** (nur mit der Funktion „Ballistik“; Kachel neben Erfassen auf der Startseite, ohne Kombination führt sie zu Stammdaten →
   Kombinationen) – **Rechner**: Kombination wählen, Entfernung (Zahl mit − / + und Schnellwahl aus dem Tafel-Raster),
   Wind in m/s mit Richtung als Uhrzeit (3 Uhr = von rechts), Wetter (Temperatur, Luftdruck am Ort, Luftfeuchte; Start mit dem
   Fleck-Wetter) und Schusswinkel. **Wetter holen** (nur auf Knopfdruck): beim ersten Mal ein Hinweis, dann Standort des

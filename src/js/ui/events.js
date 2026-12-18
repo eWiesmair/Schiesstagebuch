@@ -39,7 +39,7 @@ import { renderStatsView } from './statsView.js';
 export function bindEvents() {
   // Navigation: Logo links oben -> Home-Screen, von dort in die Bereiche
   [
-    ['btnHeaderHome', 'home'], ['homeTileLogbook', 'logbook'],
+    ['btnHeaderHome', 'home'], ['homeTileLogbook', 'logbook'], ['homeRowLogbook', 'logbook'],
     ['homeTileMaster', 'master'], ['homeTileStats', 'stats'], ['homeTileProof', 'proof'],
     ['homeTileBackup', 'backup'], ['homeTrendLink', 'stats'], ['homeRecentAll', 'logbook']
   ].forEach(([id, view]) => byId(id).addEventListener('click', () => switchView(view)));
