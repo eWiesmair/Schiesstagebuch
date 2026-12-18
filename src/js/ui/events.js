@@ -6,7 +6,7 @@ import { closeAmmoForm, isAmmoFormOpen, selectAmmoById } from './ammo.js';
 import {
   exportJsonBackup, exportSharedMasterData, importJsonBackup, loadMasterTemplate, renderShareSelection
 } from './backup.js';
-import { bindBallisticsEvents, closeDopeDialog, closeReticleModal, closeWeatherDialog } from './ballistics.js';
+import { bindBallisticsEvents, closeDopeDialog, closeReticleModal, closeTrueDialog, closeWeatherDialog } from './ballistics.js';
 import { bindCollapsibleSections } from './collapsible.js';
 import { settingsBackTarget } from './settingsNav.js';
 import { closeDeviceLinkModal } from './deviceLink.js';
@@ -297,6 +297,7 @@ export function bindEvents() {
       if (!confirmOpen) closeReticleModal();
       if (!confirmOpen) closeWeatherDialog();
       if (!confirmOpen) closeDopeDialog();
+      if (!confirmOpen) closeTrueDialog();
       closePngModal();
       if (!confirmOpen) closeMoveRunModal();
       if (!confirmOpen) closeDeviceLinkModal();

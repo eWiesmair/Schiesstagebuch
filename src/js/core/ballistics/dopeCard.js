@@ -22,12 +22,13 @@ const clk = (c, side) => (c === null || c === undefined ? '–' : c === 0 ? '0' 
  * rows: Zeilen von computeShots mit dem eingestellten Wind; calm: ohne Wind; perMs: 1 m/s von 3 Uhr –
  * alle drei für dieselben ranges. „je 1 m/s“ = |perMs − calm| (nur der Wind, ohne Drall-Abdrift).
  */
-export function buildDopeCard({ title, zeroM = null, weather, wind, lookAngleDeg = 0, date, optic = null, ranges, rows, calm, perMs }) {
+export function buildDopeCard({ title, zeroM = null, trued = null, weather, wind, lookAngleDeg = 0, date, optic = null, ranges, rows, calm, perMs }) {
   const unit = optic && optic.unit === 'moa' ? 'moa' : 'mrad';
   const u = unitShort(unit);
   const w = weather || {};
   const meta = [
     zeroM ? `Fleck ${de(zeroM, 0)} m` : null,
+    trued || null, // z. B. „abgeglichen 08.11.2026 (V0 312 m/s)“
     `${de(w.tempC, 0)} °C · ${de(w.pressureHpa, 0)} hPa${w.humidity !== null && w.humidity !== undefined ? ` · ${de(w.humidity, 0)} %` : ''}`
       + (w.source === 'zero' ? ' (Fleck-Wetter)' : w.source === 'online' && w.at ? ` (online ${w.at})` : ''),
     wind.speed > 0 ? `Wind ${windText(wind.speed, wind.clock)}` : 'kein Wind',

@@ -225,8 +225,12 @@ verlässt sie die App.
   Zusatzspalte „je 1 m/s“ aus (Seite für 1 m/s Wind voll von der Seite, ohne Drall-Abdrift – für Windwechsel am Stand
   mal Windstärke nehmen). **Messpunkte**: „Treffer bestätigen“ speichert zur gewählten Entfernung die tatsächlich
   nötige Höhe (gedrehte Klicks bzw. Winkel, vorbelegt mit dem Rechnerwert, plus Lage der Gruppe in cm hoch/tief) samt
-  Datum, Wetter und Winkel an der Kombination (Liste, Löschen mit Rückfrage; abgeglichen und im Backup; Grundlage für
-  den Abgleich der Flugbahn). Die Eingaben merkt sich nur dieses Gerät (Meta `ballisticsCalc`, nicht abgeglichen, nicht im Backup)
+  Datum, Wetter und Winkel an der Kombination (Liste, Löschen mit Rückfrage; abgeglichen und im Backup). **Abgleich**:
+  passt genau einen Wert an die Messpunkte an – die wirksame V0, bei gemessener V0 einen Faktor auf den BC (auf
+  Stand-Entfernungen sind V0 und BC aus Treffern nicht trennbar); Vorschau mit Rest je Punkt („bisher“/„danach“, Haken
+  = Punkt verwenden) und Schusstafel vorher/nachher, Warnung bei mehr als 10 % (V0) bzw. 20 % (BC) Abweichung,
+  **Übernehmen** / **Rückgängig** (eine Stufe zurück). Rechner, Tafel, Bild und Druck rechnen dann damit („abgeglichen
+  am … aus n Messpunkten“); die Kontrolltabelle der Kombination zeigt weiter die Ausgangswerte. Die Eingaben merkt sich nur dieses Gerät (Meta `ballisticsCalc`, nicht abgeglichen, nicht im Backup)
 - **Analyse** – Kennzahlen, Leistungsverlauf (Leistung %, Gesamt, Ø/Schuss, Hit Factor) mit Trendlinie
   (ab 60 Einträgen als Jahresmittel mit Anzahl je Jahr),
   Einschätzung „besser / gleichbleibend / schlechter“ und Schussbelastung je Waffe
@@ -366,11 +370,12 @@ src/
                       Messpunkte (`dope`) und Abgleich (`truing`)
       ballistics/     Rechenkern: dragTables (G1/G7-Normtabellen), atmosphere (Luftdichte, Schall), trajectory
                       (Punktmasse, Runge-Kutta, Wind, Schusswinkel, Fleck), stability (Miller, Drall-Abdrift),
-                      shots (Kombination → Korrekturen in mrad/MOA/Klicks, V, Energie), hold (Turm/Absehen,
+                      shots (Kombination → Korrekturen in mrad/MOA/Klicks, V, Energie; gespeicherter Abgleich), hold (Turm/Absehen,
                       SFP-Umrechnung, Fallpunkte, Verstellweg, Tafel-Raster, gemerkte Eingaben),
                       reticleDraw (Absehen als SVG mit X-Haltepunkt, Hilfsraster, Teilung),
                       weather (Wetter per Knopf: Open-Meteo-Anfrage mit gerundetem Standort, Antwort prüfen)
-                      dopeCard (Schusstafel zum Mitnehmen: Inhalt, PNG-Zeichnung, Druckblatt)
+                      dopeCard (Schusstafel zum Mitnehmen: Inhalt, PNG-Zeichnung, Druckblatt),
+                      truing (Abgleich an Messpunkten: ein Wert – V0 oder BC-Faktor –, Rest je Punkt)
       ranges.js       Stammdaten: Schießstände, Adresse, Google-Maps-Route
       people.js       Stammdaten: Schütze und Vereine; authority.js Behördenkontakte & Kontrollen
       refs.js         Verknüpfung Eintrag ↔ Stammdaten über IDs (Zuordnung älterer Einträge, Namen nachführen)

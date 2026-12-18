@@ -606,3 +606,89 @@ test('Messpunkte: Treffer bestätigen speichert die nötige Höhe an der Kombina
   await expect(page.locator('#balDopeList li')).toHaveCount(0);
   await expect.poll(async () => ((await readMeta(page, 'customCombos'))[0] || {}).dope?.length).toBe(0);
 });
+
+test('Abgleich: aus Messpunkten die wirksame V0 – Vorschau, Haken, Übernehmen, Rechner rechnet damit, Rückgängig', async ({ page }) => {
+  await enableBallistics(page);
+  await createKkCombo(page);
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await visible(page, 'viewBallistics');
+  await expect(page.locator('#btnBalTrue')).toBeDisabled();
+  await expect(page.locator('#balTrueInfo')).toContainText('Abgleich ab einem Messpunkt');
+
+  // Zwei Messpunkte: die Munition braucht mehr Höhe als gerechnet (langsamer als auf der Packung)
+  const addPoint = async (dist, more) => {
+    await page.fill('#balDistance', String(dist));
+    await page.press('#balDistance', 'Enter');
+    await page.click('#btnBalDopeAdd');
+    const calc = Number(await page.inputValue('#balDopeValue'));
+    await page.fill('#balDopeValue', String(calc + more));
+    await page.click('#btnBalDopeSave');
+    await expect(page.locator('#balDopeModal')).toBeHidden();
+    return calc;
+  };
+  await addPoint(100, 2);
+  const calc150 = await addPoint(150, 5);
+  await expect(page.locator('#balTrueInfo')).toContainText('Noch nicht abgeglichen');
+
+  // Vorschau
+  await page.click('#btnBalTrue');
+  await expect(page.locator('#balTrueModal')).toBeVisible();
+  await expect(page.locator('#balTruePts tbody tr')).toHaveCount(2);
+  await expect(page.locator('#balTrueRes')).toContainText('Ergebnis aus 2 Messpunkten: V0 angepasst');
+  await expect(page.locator('#balTrueRes')).toContainText('V0 327 →');
+  await expect(page.locator('#balTrueRes')).toContainText('BC 0,120 (Packung, bleibt)');
+  await expect(page.locator('#balTrueTable tbody tr').first()).toBeVisible();
+  await expect(page.locator('#btnBalTrueUndo')).toBeDisabled();
+
+  // Haken weg: Punkt zählt nicht (gespeichert), wieder setzen
+  await page.locator('#balTruePts input[aria-label^="Punkt 100 m"]').uncheck();
+  await expect(page.locator('#balTrueRes')).toContainText('Ergebnis aus 1 Messpunkt:');
+  await expect.poll(async () => (await readMeta(page, 'customCombos'))[0].dope.find(p => p.distanceM === 100).use).toBe(false);
+  await expect(page.locator('#balDopeList')).toContainText('nicht verwendet');
+  await page.locator('#balTruePts input[aria-label^="Punkt 100 m"]').check();
+  await expect(page.locator('#balTrueRes')).toContainText('Ergebnis aus 2 Messpunkten');
+
+  // Übernehmen → Rechner rechnet mit der neuen V0
+  await page.click('#btnBalTrueApply');
+  await expect(page.locator('#balTrueModal')).toBeHidden();
+  await expect(page.locator('#toast')).toContainText('Abgleich übernommen: V0');
+  await expect(page.locator('#balNotes')).toContainText('Abgeglichen am');
+  await expect(page.locator('#balTrueInfo')).toContainText('aus 2 Messpunkten: rechnet mit V0');
+  await expect(page.locator('#balTrueInfo')).toContainText('statt V0 327 m/s');
+  await expect.poll(async () => (await readMeta(page, 'customCombos'))[0].truing?.kind).toBe('v0');
+  const first = (await readMeta(page, 'customCombos'))[0].truing;
+  expect(first.v0).toBeLessThan(327);
+  expect(first).toMatchObject({ points: 2, prev: null });
+  expect(Math.abs(await outNumber(page, 0) - (calc150 + 5))).toBeLessThanOrEqual(1);
+
+  // Neu laden: bleibt; derselbe Abgleich ist schon übernommen; Zurück-Taste schließt
+  await page.reload();
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await page.click('#btnBalTrue');
+  await expect(page.locator('#balTrueRes')).toContainText('bereits übernommen');
+  await expect(page.locator('#btnBalTrueApply')).toBeDisabled();
+  await page.goBack();
+  await expect(page.locator('#balTrueModal')).toBeHidden();
+  await visible(page, 'viewBallistics');
+
+  // Zweiter Abgleich nur aus dem 150-m-Punkt; Rückgängig stellt den ersten wieder her, nochmal → ohne Abgleich
+  await page.click('#btnBalTrue');
+  await page.locator('#balTruePts input[aria-label^="Punkt 100 m"]').uncheck();
+  await expect(page.locator('#btnBalTrueApply')).toBeEnabled();
+  await page.click('#btnBalTrueApply');
+  await expect.poll(async () => (await readMeta(page, 'customCombos'))[0].truing?.points).toBe(1);
+  await page.click('#btnBalTrue');
+  await page.click('#btnBalTrueUndo');
+  await expect(page.locator('#toast')).toContainText('Vorheriger Abgleich wiederhergestellt');
+  await expect.poll(async () => (await readMeta(page, 'customCombos'))[0].truing?.points).toBe(2);
+  expect((await readMeta(page, 'customCombos'))[0].truing.v0).toBe(first.v0);
+  await page.click('#btnBalTrueUndo');
+  await expect(page.locator('#toast')).toContainText('Abgleich zurückgenommen');
+  await expect(page.locator('#btnBalTrueUndo')).toBeDisabled();
+  await expect.poll(async () => (await readMeta(page, 'customCombos'))[0].truing).toBeNull();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#balTrueModal')).toBeHidden();
+  await expect(page.locator('#balNotes')).not.toContainText('Abgeglichen am');
+});
