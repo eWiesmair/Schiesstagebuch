@@ -29,6 +29,9 @@ export const RETICLES = [
     note: 'Haltepunkte in mrad, stimmen bei 10×'
   },
   {
+    // Constantine 1-8x24 (FFP). Maße aus der Maßzeichnung des Herstellers (mil); Wind-Punkte, Entfernungsmesser,
+    // Strichlängen und Fallpunkt 8 aus dem maßstäblichen Herstellerbild gemessen (±0,05 mil). Die Maßzeichnung
+    // nennt für Punkt 8 versehentlich ein zweites Mal 5,56 – gemessen sind 7,33.
     id: 'vco1-mil',
     name: 'VCO-1 MIL',
     maker: 'Vector Optics',
@@ -36,17 +39,33 @@ export const RETICLES = [
     focalPlane: 'ffp',
     calibrationMag: null,
     holdMarks: true,
-    // Fallpunkte unter der Mitte (Herstellerzeichnung, mil)
+    // Haltemarken unter der Mitte: 0,7 = Querstrich am Stamm-Anfang (ohne Zahl), dann die Fallpunkte 4–8.
+    // width = Länge des Querstrichs am Stamm, wind = Wind-Punkte je Seite, labelAt = Abstand der Zahlen
     bdc: [
-      { label: '4', mrad: 0.7 },
-      { label: '5', mrad: 1.63 },
-      { label: '6', mrad: 2.76 },
-      { label: '7', mrad: 4.25 },
-      { label: '8', mrad: 5.56 }
+      { label: '', name: 'Querstrich', mrad: 0.7, width: 1.17, wind: [], labelAt: null },
+      { label: '4', mrad: 1.63, width: 0.87, wind: [0.65, 1.33], labelAt: 2.24 },
+      { label: '5', mrad: 2.76, width: 0.7, wind: [0.87, 1.74], labelAt: 2.65 },
+      { label: '6', mrad: 4.25, width: 0.6, wind: [1.16, 2.32], labelAt: 3.25 },
+      { label: '7', mrad: 5.56, width: 0.55, wind: [1.3, 2.62], labelAt: 3.78 },
+      { label: '8', mrad: 7.33, width: 0.48, wind: [1.74, 3.2], labelAt: 4.5 }
     ],
-    horseshoe: 3.5, // Ø des Hufeisens (unten offen)
+    windDot: 0.15, // Ø der Wind-Punkte
+    horseshoe: 3.5, // Außen-Ø des Hufeisens (Strich 0,44, unten 120° offen)
+    horseshoeStroke: 0.44,
+    horseshoeGap: 120,
     centerDot: 0.3, // Leuchtpunkt-Ø
-    // Wind-Punkte und Entfernungsmesser: Abstände stehen nicht im Datenblatt → nicht gezeichnet
+    // Seitenskala ±3 bis ±10: gerade Zahlen ±0,25 (beschriftet 4, 6, 8, 10), ungerade 0,25 nach unten, halbe 0,125
+    sideScale: { from: 3, to: 10 },
+    // Entfernungsmesser über der Mitte (45 cm Schulterbreite): Balken je Entfernung (y = mil über der Mitte)
+    ranging: [
+      { label: '3', up: 9.33, width: 1.76, side: 1 },
+      { label: '4', up: 8.42, width: 1.48, side: -1 },
+      { label: '5', up: 7.87, width: 1.17, side: 1 },
+      { label: '6', up: 7.5, width: 0.9, side: -1 }
+    ],
+    topDash: { up: 5.67, width: 0.61 },
+    // 1×-Ring (Leuchtring für 1×): Mittellinie r 33,2, Strich 1,6; Lücken unten 90°, oben je 10° bei ±55° von oben
+    ring: { r: 33.2, stroke: 1.6, gaps: [[45, 135], [210, 220], [320, 330]] },
     note: 'Hufeisen 3,5 mil, Punkt 0,3 mil, Fallpunkte 4–8'
   },
   {

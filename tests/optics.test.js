@@ -96,7 +96,13 @@ describe('Optik- und Absehen-Katalog', () => {
   it('Absehen: eindeutige IDs, Haltemarken, Bezeichnung', () => {
     expect(new Set(RETICLES.map(r => r.id)).size).toBe(RETICLES.length);
     expect(findReticle('4a-i').holdMarks).toBe(false);
-    expect(findReticle('vco1-mil').bdc.map(p => p.mrad)).toEqual([0.7, 1.63, 2.76, 4.25, 5.56]);
+    // VCO-1 laut Maßzeichnung: 0,7 = Querstrich ohne Zahl, dann Fallpunkte 4–8 (8 gemessen, Zeichnung nennt 5,56 doppelt)
+    const vco = findReticle('vco1-mil');
+    expect(vco.bdc.map(p => p.mrad)).toEqual([0.7, 1.63, 2.76, 4.25, 5.56, 7.33]);
+    expect(vco.bdc.map(p => p.label)).toEqual(['', '4', '5', '6', '7', '8']);
+    expect(vco.bdc[0].name).toBe('Querstrich');
+    expect(vco.ranging.map(r => r.label)).toEqual(['3', '4', '5', '6']);
+    expect(findCatalogOptic('vo-constantine-1-8x24').fovAtMaxMag).toBe(4.7);
     expect(reticleLabel('vpa2')).toBe('VPA-2 MIL (Vector Optics)');
     // VPA-2: Wind-Punktreihen bei 1, 3, 5, 7, 9 mrad, je Reihe ein Punkt mehr; Skala unten bis 10
     const vpa = findReticle('vpa2');
