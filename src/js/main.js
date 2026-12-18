@@ -29,6 +29,7 @@ import { renderCanvas } from './ui/preview.js';
 import { bindStorageEvents, initBackupReminder, loadSettingsFromDb, requestPersistentStorage } from './ui/storage.js';
 import { fillImportNamesOnce, refreshSessionsFromDb } from './ui/sessions.js';
 import { loadTrash } from './ui/trash.js';
+import { loadImportUndo } from './ui/importUndo.js';
 import { bindCloudEvents, initCloud } from './ui/cloud.js';
 import { isShotLink } from './core/shotLink.js';
 import { bindShotPlotEvents, importShotLink } from './ui/shotPlot.js';
@@ -102,6 +103,7 @@ export async function init() {
     store.targets = master.targets;
     for (const [key, list] of Object.entries(master.persist)) await dbSetMeta(key, list);
     await loadTrash();
+    await loadImportUndo(); // Schnappschuss vor dem letzten Import (nach 30 Tagen verworfen)
     // Änderungsprotokoll für den Server-Sync anlegen bzw. mit dem Datenbestand abgleichen
     await dbUpdateJournal();
     await initBackupReminder();

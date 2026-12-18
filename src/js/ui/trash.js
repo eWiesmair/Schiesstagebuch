@@ -32,16 +32,18 @@ async function rememberDeletedMantisIds(sessions) {
   }
 }
 
-// Einträge in den Papierkorb verschieben (eine Transaktion); true = erledigt
-export async function moveSessionsToTrash(ids) {
+// Einträge in den Papierkorb verschieben (eine Transaktion); true = erledigt.
+// Import rückgängig (ui/importUndo.js): rememberMantis false (MantisX-Import später wiederholbar),
+// toTrash false = ohne Papierkorb entfernen (Zurücksetzen nach abgebrochenem Import).
+export async function moveSessionsToTrash(ids, { rememberMantis = true, toTrash = true } = {}) {
   const wanted = new Set(ids);
   const sessions = store.sessions.filter(s => wanted.has(s.id));
   if (!sessions.length) return false;
-  const trash = addToTrash(store.trash, sessions);
+  const trash = toTrash ? addToTrash(store.trash, sessions) : store.trash;
   await dbMoveSessionsToTrash(sessions.map(s => s.id), trash);
   store.trash = trash;
   removeStoreSessions(sessions.map(s => s.id));
-  await rememberDeletedMantisIds(sessions);
+  if (rememberMantis) await rememberDeletedMantisIds(sessions);
   return true;
 }
 

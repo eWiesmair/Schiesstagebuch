@@ -41,6 +41,7 @@ const LOCAL_ONLY_META_KEYS = {
   backupFileSync: 'entfernte Datei-Verknüpfung (wird beim Start gelöscht)',
   importNamesFilled: 'Merker „Import-Namen einmal nachgetragen“ je Gerät (Einträge selbst reisen per Sync)',
   ballisticsCalc: 'letzte Eingaben des Ballistik-Rechners je Gerät (Entscheidung 4A: nicht abgeglichen, nicht im Backup)',
+  [constants.IMPORT_UNDO_META_KEY]: 'Schnappschuss vor dem letzten Import (Rückgängig je Gerät; 30 Tage, nicht abgeglichen, nicht im Backup)',
   afterSaveOffer: 'entfernte Einstellung „Nach dem Speichern Backup & PNG anbieten“ (wird beim Start gelöscht)'
 };
 

@@ -321,6 +321,13 @@
                     </label>
                     <button id="btnLoadMasterTemplate" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-slate-200 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Vorlage laden</span></button>
                   </div>
+                  <!-- Schnappschuss vor dem letzten Import (ui/importUndo.js): nur sichtbar, solange „Rückgängig“ möglich ist -->
+                  <div id="importUndoBox" class="hidden rounded-xl border border-gold-500/30 bg-gold-500/5 p-3 space-y-2">
+                    <p class="text-sm font-semibold text-slate-100">Letzten Import rückgängig machen</p>
+                    <p id="importUndoInfo" class="text-[11px] text-slate-300"></p>
+                    <button id="btnImportUndo" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Rückgängig …</span></button>
+                    <p class="text-[11px] text-slate-400">Gilt für JSON-Backup, Stammdaten-Datei, Vorlage, MantisX und Laser Academy. Möglich bis zum nächsten Import, höchstens 30 Tage; seitdem bearbeitete Datensätze bleiben.</p>
+                  </div>
                 </div>
               </section>
             </div>
