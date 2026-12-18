@@ -4,7 +4,7 @@
 import { summarizeAuthorityLog } from '../core/authority.js';
 import { GERMAN_MONTHS } from '../core/constants.js';
 import { summarizeEntry } from '../core/entry.js';
-import { formatCount, formatDateTime, formatGermanDecimal, formatShortDate } from '../core/format.js';
+import { formatCount, formatDateTime, formatGermanDecimal, formatShortDate, plural } from '../core/format.js';
 import { cloneSessionToEditor, getTodayIso, getWeaponLabel } from '../core/model.js';
 import { summarizeRecentRecord } from '../core/record.js';
 import { ballisticsHomeInfo } from './ballistics.js';
@@ -17,7 +17,6 @@ import { openEntryView } from './entryView.js';
 
 export const HOME_RECENT_COUNT = 3;   // Einträge unter „Zuletzt“
 const SPARK_POINTS = 12;              // Werte in der Trend-Kurve
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 export function renderHomeView() {
   const sessions = store.sessions; // sortiert: neueste zuerst

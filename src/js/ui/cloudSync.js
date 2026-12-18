@@ -19,7 +19,7 @@ import { sanitizeAuthorityLog } from '../core/authority.js';
 import {
   dbApplyRemoteChanges, dbClearSyncedMarks, dbDeleteMeta, dbGetJournal, dbGetMeta, dbGetTrash, dbMarkSynced, dbReadSyncState, dbSetMeta, onJournalChange
 } from '../core/db.js';
-import { formatDateTime } from '../core/format.js';
+import { formatDateTime, plural } from '../core/format.js';
 import { MANTIS_DELETED_META_KEY, mergeMantisDeletedIds, sanitizeJournal } from '../core/journal.js';
 import { resolveStartupMasterData, sanitizeWeaponList } from '../core/masterdata.js';
 import { sanitizeClubList, sanitizeShooter } from '../core/people.js';
@@ -151,7 +151,7 @@ function renderSyncInfo() {
   if (!el) return;
   const last = lastSyncForContext(getCloudContext());
   const parts = [last ? `Zuletzt abgeglichen: ${formatDateTime(last.at)}` : 'Noch nicht abgeglichen'];
-  if (last && sync.pending) parts.push(`${sync.pending} ${sync.pending === 1 ? 'Änderung' : 'Änderungen'} ausstehend`);
+  if (last && sync.pending) parts.push(`${plural(sync.pending, 'Änderung', 'Änderungen')} ausstehend`);
   if (auto.enabled && !isOnline()) parts.push('offline – Abgleich folgt bei Verbindung');
   el.textContent = parts.join(' · ');
 }
@@ -213,8 +213,8 @@ function describeCompare(cmp) {
       : { text: 'Weder hier noch in der Cloud sind Daten vorhanden.', tone: '' };
   }
   const parts = [];
-  if (up) parts.push(`${up} ${up === 1 ? 'Datensatz ist' : 'Datensätze sind'} hier neuer oder fehlen in der Cloud`);
-  if (down) parts.push(`${down} ${down === 1 ? 'Datensatz ist' : 'Datensätze sind'} in der Cloud neuer oder fehlen hier`);
+  if (up) parts.push(`${plural(up, 'Datensatz ist', 'Datensätze sind')} hier neuer oder fehlen in der Cloud`);
+  if (down) parts.push(`${plural(down, 'Datensatz ist', 'Datensätze sind')} in der Cloud neuer oder fehlen hier`);
   return { text: `${parts.join('; ')}. „Jetzt abgleichen“ (Cloud-Abgleich) bringt beide auf den gleichen Stand.`, tone: 'warn' };
 }
 

@@ -45,7 +45,3 @@ export function isShootingSession(state) {
 export function isCountedSession(state) {
   return getSessionTypeConfig(state).counted;
 }
-
-export function isCeremony(state) {
-  return getSessionType(state) === 'ceremony';
-}

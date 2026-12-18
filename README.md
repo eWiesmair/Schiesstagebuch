@@ -454,7 +454,8 @@ src/
                       Distanz lesen, Visierkorrektur und Streuung als Winkel (mrad/MOA)
       targets.js      Scheiben (Stammdaten): Maße, Wertung, Vorlagen, Zuordnung alter Daten, Kürzel für den Link
       shotLink.js     Treffer-Link (#treffer?…) lesen/bauen/aus Text holen, Auftrag für Claude-Projekt/Gemini-Skill
-      format.js       Datums-/Zahlenformat, Escaping, Dateinamen
+      format.js       Datums-/Zahlenformat, Mehrzahl (plural), Text säubern (cleanText), Escaping, Dateinamen
+      util.js         kleine Helfer: createId, Zahl mit Komma/CSV einlesen, runden, Mittelwert, clampInt
       canvas.js       Zeichnen der 1920×1080-Grafik (Einstieg)
       canvas/         shapes (Hintergrund, Rundrechteck), icons (Waffen/Zielscheiben), header (Kopf + Kennzahlen),
                       grid (Treffer-Raster), report (Bewerbsbericht), plot (Trefferbild-PNG), activity (Arten ohne Schussdaten)
@@ -465,7 +466,9 @@ src/
       ballistics/     calcState (gemerkte Eingaben), view (Rechner, Ergebnis, Schusstafel), reticle (Absehen-Grafik, Vollbild),
                       dopeCardExport (Tafel als Bild/Druck), dope (Messpunkte), truing (Abgleich), weatherDialog (Wetter per Knopf)
       master.js       Stammdaten-Ansicht (Einstieg)
-      master/         common (Listenzeile, Speichern), weapons, optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), combos (Kombinationen + Kontrolltabelle), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, people, ranges; Munition in ui/ammo.js
+      master/         common (Listenzeile, Löschen), weapons, optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), combos (Kombinationen + Kontrolltabelle), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, people, ranges, ammo (Munition); Auswahl der Munition im Editor: ui/ammo.js
+      dom.js          byId, Auswahlfelder füllen (fillSelect, „nicht in den Stammdaten“); persist.js Speichern mit Fehlerhinweis;
+                      export.js u. a. shareOrDownload (Teilen-Menü, sonst Download)
 scripts/build.mjs     baut dist/: bündelt die App in eine Datei (esbuild + Tailwind CLI + Base64-Schriften), sw.js,
                       version.json (Version, Commit, Datum, PR – auch in <meta name="app-build"> der App), public/
 scripts/icons.mjs     erzeugt die PNG-App-Icons (192, 512, maskable, Apple 180) aus public/icons/icon.svg

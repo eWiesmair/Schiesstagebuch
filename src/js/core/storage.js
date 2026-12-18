@@ -1,4 +1,5 @@
 // Speicherort, Browser und Backup-Erinnerung (reine Funktionen, ohne DOM).
+import { plural } from './format.js';
 
 export const BACKUP_REMINDER_DAYS = 14;        // ohne Cloud-Abgleich
 export const BACKUP_REMINDER_DAYS_CLOUD = 30;  // mit Cloud-Abgleich (Cloud ist eine Kopie, aber kein unabhängiges Backup)
@@ -58,7 +59,6 @@ export function countChangesSince(journal, lastBackupAt) {
   return count;
 }
 
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 /**
  * Soll an ein Backup erinnert werden?
@@ -85,7 +85,7 @@ export function getBackupReminder(lastBackupAt, sessions, now = new Date(), { en
   if (enabled && hasData) {
     if (!hasBackup) {
       due = true;
-      reason = `Noch kein Backup – ${list.length} ${list.length === 1 ? 'Eintrag ist' : 'Einträge sind'} nur in diesem Browser gespeichert.`;
+      reason = `Noch kein Backup – ${plural(list.length, 'Eintrag ist', 'Einträge sind')} nur in diesem Browser gespeichert.`;
     } else if (cloud) {
       if (unsaved > 0 && daysSince >= BACKUP_REMINDER_DAYS_CLOUD) {
         due = true;

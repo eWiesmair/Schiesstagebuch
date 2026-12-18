@@ -4,22 +4,22 @@
 import { normalizeCaliber } from './ammo.js';
 import { createId } from './model.js';
 import { toNumberOrNull } from './optics.js';
-import { formatPlain } from './format.js';
+import { cleanText, formatPlain } from './format.js';
+import { parseDecimal } from './util.js';
 
-const clean = (v, max) => String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
 const MS_PER_FPS = 0.3048;
 
 export function sanitizeCombo(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  const weaponId = clean(raw.weaponId, 80);
-  const opticId = clean(raw.opticId, 80);
-  const ammoId = clean(raw.ammoId, 80);
+  const weaponId = cleanText(raw.weaponId, 80);
+  const opticId = cleanText(raw.opticId, 80);
+  const ammoId = cleanText(raw.ammoId, 80);
   if (!weaponId || !opticId || !ammoId) return null;
   return {
-    id: clean(raw.id, 80) || `cmb_${createId()}`,
-    name: clean(raw.name, 120), // leer = Name aus Waffe · Optik · Munition
+    id: cleanText(raw.id, 80) || `cmb_${createId()}`,
+    name: cleanText(raw.name, 120), // leer = Name aus Waffe · Optik · Munition
     weaponId,
-    caliber: clean(raw.caliber, 40),
+    caliber: cleanText(raw.caliber, 40),
     opticId,
     ammoId,
     sightHeightMm: toNumberOrNull(raw.sightHeightMm, 5, 200),
@@ -27,7 +27,7 @@ export function sanitizeCombo(raw) {
     zeroTempC: toNumberOrNull(raw.zeroTempC, -40, 60),
     zeroPressureHpa: toNumberOrNull(raw.zeroPressureHpa, 500, 1100),
     measuredV0: toNumberOrNull(raw.measuredV0, 30, 2000), // m/s
-    remark: clean(raw.remark, 160),
+    remark: cleanText(raw.remark, 160),
     dope: sanitizeDope(raw.dope),
     truing: sanitizeTruing(raw.truing)
   };
@@ -54,7 +54,7 @@ export function sanitizeDopePoint(raw) {
   const date = typeof raw.date === 'string' && ISO_DAY.test(raw.date) ? raw.date : '';
   if (distanceM === null || upMrad === null || !date) return null;
   return {
-    id: clean(raw.id, 80) || `dp_${createId()}`,
+    id: cleanText(raw.id, 80) || `dp_${createId()}`,
     date,
     distanceM,
     upMrad: round(upMrad, 3),
@@ -65,7 +65,7 @@ export function sanitizeDopePoint(raw) {
     humidity: round(toNumberOrNull(raw.humidity, 0, 100), 0),
     lookAngleDeg: round(toNumberOrNull(raw.lookAngleDeg, -60, 60) ?? 0, 1),
     use: raw.use !== false,
-    sessionId: clean(raw.sessionId, 100)
+    sessionId: cleanText(raw.sessionId, 100)
   };
 }
 
@@ -204,7 +204,7 @@ export function parseVelocityText(text) {
   if (!s) return { value: null };
   const m = s.match(/^(\d+(?:[.,]\d+)?)\s*(m\/s|ms|fps|ft\/s)?$/);
   if (!m) return null;
-  let n = Number(m[1].replace(',', '.'));
+  let n = parseDecimal(m[1]);
   if (m[2] === 'fps' || m[2] === 'ft/s') n *= MS_PER_FPS;
   if (!Number.isFinite(n) || n < 30 || n > 2000) return null;
   return { value: Math.round(n * 10) / 10 };

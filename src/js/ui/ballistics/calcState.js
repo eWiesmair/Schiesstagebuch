@@ -6,9 +6,10 @@ import {
 } from '../../core/ballistics/hold.js';
 import { drawableReticle, markScale } from '../../core/ballistics/reticleDraw.js';
 import { comboLabel } from '../../core/combos.js';
-import { dbGetMeta, dbSetMeta } from '../../core/db.js';
+import { dbGetMeta } from '../../core/db.js';
 import { formatFixed } from '../../core/format.js';
 import { store } from '../../store.js';
+import { persist } from '../persist.js';
 
 // Zahl mit Komma; gerundete Null ohne Minus („0,0“ statt „−0,0“)
 export const refs = () => ({ weapons: store.customWeapons, optics: store.customOptics, ammo: store.customAmmo });
@@ -27,7 +28,7 @@ export async function loadBallisticsCalc() {
 export function saveSoon() {
   if (!loaded) return;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => { dbSetMeta('ballisticsCalc', state).catch(() => {}); }, 400);
+  saveTimer = setTimeout(() => persist('ballisticsCalc', state), 400);
 }
 
 export function combos() {

@@ -6,6 +6,7 @@
 // Rückfrage und Rückgängig: ui/master/common.js (confirmRemoveMaster) über ui/dialogs.js (deleteWithUndo).
 import { comboLabel } from './combos.js';
 import { countSessionsUsing } from './refs.js';
+import { plural } from './format.js';
 
 // Je Art: Feld der Einträge mit der ID (Anzahl in der Rückfrage) und abhängige Stammdaten (sperren)
 const REMOVAL_RULES = {
@@ -53,7 +54,7 @@ export function describeRemovalBlock(name, plan) {
 // Text der Rückfrage; note: Zusatz der Art (z. B. „Waffe, Optik und Munition bleiben erhalten.“)
 export function describeRemovalQuestion(name, plan, note = '') {
   const used = plan.sessions
-    ? ` In ${plan.sessions} ${plan.sessions === 1 ? 'Eintrag' : 'Einträgen'} verwendet – gespeicherte Einträge behalten ihre Angaben.`
+    ? ` In ${plural(plan.sessions, 'Eintrag', 'Einträgen')} verwendet – gespeicherte Einträge behalten ihre Angaben.`
     : '';
   return `„${name}“ löschen?${used}${note ? ` ${note}` : ''}`;
 }

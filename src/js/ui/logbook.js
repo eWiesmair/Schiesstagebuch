@@ -2,12 +2,12 @@
 // Seitenweise Anzeige: Gefiltert und sortiert wird über alle Einträge (im Speicher, schnell),
 // Karten gebaut werden nur für die ersten LOGBOOK_PAGE_SIZE (weitere über „Weitere anzeigen“).
 import { compareEntriesByDate, summarizeEntry } from '../core/entry.js';
-import { formatShortDate } from '../core/format.js';
+import { formatShortDate, plural } from '../core/format.js';
 import { cloneSessionToEditor, getWeaponLabel } from '../core/model.js';
 import { getSessionType, getSessionTypeLabel } from '../core/scoring.js';
 import { getSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
-import { byId } from './dom.js';
+import { byId, fillSelect } from './dom.js';
 import { openEntryView } from './entryView.js';
 
 export const FILTER_IDS = ['filterYear', 'filterWeapon', 'filterDistance', 'filterMode', 'filterType'];
@@ -41,18 +41,13 @@ export function toggleFilterPanel() {
 // Zuletzt eingetragene Auswahlwerte je Auswahlfeld (gleiche Werte → DOM bleibt unverändert)
 const filledOptions = new Map();
 
-function fillSelect(elId, allLabel, values) {
+function fillFilterSelect(elId, allLabel, values) {
   const sel = byId(elId);
   const signature = `${allLabel}\n${values.join('\n')}`;
   if (filledOptions.get(elId) === signature && sel.options.length === values.length + 1) return;
   filledOptions.set(elId, signature);
   const prev = sel.value;
-  sel.innerHTML = '';
-  [['', allLabel], ...values.map(v => [v, v])].forEach(([value, label]) => {
-    const opt = document.createElement('option');
-    opt.value = value; opt.textContent = label;
-    sel.appendChild(opt);
-  });
+  fillSelect(sel, values.map(v => [v, v]), { first: ['', allLabel] });
   sel.value = values.includes(prev) ? prev : '';
 }
 
@@ -73,10 +68,10 @@ export function populateFilterDropdowns() {
   });
 
   const years = [...new Set(store.sessions.map(entryYear).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
-  fillSelect('filterYear', 'Alle Jahre', years);
+  fillFilterSelect('filterYear', 'Alle Jahre', years);
 
-  ['filterWeapon', 'statsFilterWeapon'].forEach(elId => fillSelect(elId, 'Alle Waffen', weapons));
-  ['filterDistance', 'statsFilterDistance'].forEach(elId => fillSelect(elId, 'Alle Distanzen', distances));
+  ['filterWeapon', 'statsFilterWeapon'].forEach(elId => fillFilterSelect(elId, 'Alle Waffen', weapons));
+  ['filterDistance', 'statsFilterDistance'].forEach(elId => fillFilterSelect(elId, 'Alle Distanzen', distances));
 }
 
 export function renderLogbookView() {
@@ -137,8 +132,8 @@ export function renderLogbookView() {
   const shown = filtered.slice(0, Math.max(LOGBOOK_PAGE_SIZE, store.logbookLimit || 0));
   const rest = filtered.length - shown.length;
   const count = filtered.length === total
-    ? `${total} ${total === 1 ? 'Eintrag' : 'Einträge'}`
-    : `${filtered.length} von ${total} ${total === 1 ? 'Eintrag' : 'Einträgen'}`;
+    ? `${plural(total, 'Eintrag', 'Einträge')}`
+    : `${filtered.length} von ${plural(total, 'Eintrag', 'Einträgen')}`;
   byId('logbookFilterSummary').textContent = rest ? `${count} · ${shown.length} angezeigt` : count;
   const moreBtn = byId('btnLogbookMore');
   moreBtn.classList.toggle('hidden', !rest);

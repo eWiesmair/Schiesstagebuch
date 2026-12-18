@@ -12,15 +12,9 @@
 import { getLaserTarget, isKnownLaserTarget, normalizeLaserTargetId } from './laser.js';
 import { localIsoDate, parseMantisTime } from './mantisImport.js';
 import { createSensorRun, LASER_ID_PREFIX } from './sensor.js';
+import { csvNumber, roundTo } from './util.js';
 
 const YARD_M = 0.9144;
-const num = (v) => {
-  const s = String(v === undefined || v === null ? '' : v).trim();
-  if (!s) return NaN;
-  const n = Number(s);
-  return Number.isFinite(n) ? n : NaN;
-};
-const round = (n, digits) => Math.round(n * 10 ** digits) / 10 ** digits;
 
 // Übungen der Laser Academy zum Kennenlernen der App (Import standardmäßig übersprungen)
 export const isLaserTutorial = (drill) => /^\s*tutorial\b/i.test(String(drill || ''));
@@ -71,13 +65,13 @@ export function readLaserSessions(sessionRows, shotRows = [], { timeZone } = {})
     seen.add(id);
     const end = parseMantisTime(row['End Time']);
     const targets = readLaserTargets(row.Targets);
-    const yards = num(row['Target Distance Yards']);
+    const yards = csvNumber(row['Target Distance Yards']);
     const shots = (shotsById.get(id) || [])
-      .map((s, i) => ({ s, index: Number.isFinite(num(s.Index)) ? num(s.Index) : i }))
+      .map((s, i) => ({ s, index: Number.isFinite(csvNumber(s.Index)) ? csvNumber(s.Index) : i }))
       .sort((a, b) => a.index - b.index)
       .map(({ s }) => readShot(s, targets));
     const drill = String(row['Drill Name'] || '').trim() || 'Laser Academy';
-    const duration = Number.isFinite(end) && end > start ? round((end - start) / 1000, 1) : '';
+    const duration = Number.isFinite(end) && end > start ? roundTo((end - start) / 1000, 1) : '';
     out.push({
       mantisId: `${LASER_ID_PREFIX}${id}`,
       start,
@@ -93,7 +87,7 @@ export function readLaserSessions(sessionRows, shotRows = [], { timeZone } = {})
         time: duration,
         timeKind: 'duration',
         mantisId: `${LASER_ID_PREFIX}${id}`,
-        laser: { targets, dist: yards > 0 ? round(yards * YARD_M, 2) : '' },
+        laser: { targets, dist: yards > 0 ? roundTo(yards * YARD_M, 2) : '' },
         laserShots: shots
       })
     });
@@ -102,14 +96,14 @@ export function readLaserSessions(sessionRows, shotRows = [], { timeZone } = {})
 }
 
 function readShot(row, targets) {
-  const s = Math.round(num(row.Score));
+  const s = Math.round(csvNumber(row.Score));
   const score = Number.isInteger(s) && s >= 0 && s <= 10 ? s : 0;
-  const x = num(row['Position X']);
-  const y = num(row['Position Y']);
+  const x = csvNumber(row['Position X']);
+  const y = csvNumber(row['Position Y']);
   const hasPosition = Number.isFinite(x) && Number.isFinite(y) && !(x === 0 && y === 0);
   const shot = { t: assignLaserTarget(targets, score, hasPosition), s: score };
   if (hasPosition) { shot.x = x; shot.y = y; }
-  const d = num(row.Time);
+  const d = csvNumber(row.Time);
   if (d >= 0) shot.d = d;
   return shot;
 }

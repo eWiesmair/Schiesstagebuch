@@ -1,7 +1,7 @@
 // Editor → Karte MantisX → „Durchgang verschieben …“: einen Durchgang (Sensor-Daten) in eine andere Aktivität
 // (Training/DryFire) verschieben. Beide Einträge werden zusammen gespeichert (Journal → Cloud-Abgleich).
 import { dbPutSessions } from '../core/db.js';
-import { formatShortDate } from '../core/format.js';
+import { formatShortDate, plural } from '../core/format.js';
 import { cloneSessionToEditor, getWeaponLabel } from '../core/model.js';
 import { canMoveRunsFrom, listMoveTargets, MOVE_RUN_REASONS, planMoveSensorRun } from '../core/moveRun.js';
 import { describeSensorRun, isEmptySensorRun } from '../core/sensor.js';
@@ -17,7 +17,7 @@ const modal = () => byId('moveRunModal');
 let current = { sourceId: null, onMoved: null };
 
 const findSession = (id) => store.sessions.find(s => s.id === id) || null;
-const runsText = (n) => `${n} ${n === 1 ? 'Durchgang' : 'Durchgänge'}`;
+const runsText = (n) => `${plural(n, 'Durchgang', 'Durchgänge')}`;
 
 export function describeMoveTarget({ session, runs, full }) {
   const weapon = getWeaponLabel(session);

@@ -6,12 +6,12 @@ import { drawableReticle, reticleExtent, reticleMark } from '../../core/ballisti
 import { buildSetup, computeShots, resultNotes } from '../../core/ballistics/shots.js';
 import { weatherClock } from '../../core/ballistics/weather.js';
 import { comboLabel } from '../../core/combos.js';
-import { formatFixed } from '../../core/format.js';
+import { formatFixed, formatShortDate } from '../../core/format.js';
 import { unitShort } from '../../core/optics.js';
 import { store } from '../../store.js';
 import { byId } from '../dom.js';
 import { clicksOf, combos, currentCombo, distanceOf, gridOf, magOf, magText, modeOf, opticOf, refs, saveSoon, scaleOf, sfpOf, state, weatherLine, weatherOf } from './calcState.js';
-import { dayText, renderDope } from './dope.js';
+import { renderDope } from './dope.js';
 import { hideReticle, renderReticle } from './reticle.js';
 import { pointsText, renderTrueBox, truingValueText } from './truing.js';
 
@@ -271,7 +271,7 @@ function renderResult(combo) {
     o.warnings.forEach(t => addLine(warn, t, 'text-amber-300 text-sm'));
     if (row.mach < 1.2 && row.mach > 0.9 && result.startMach > 1) addLine(warn, 'Geschoss nahe der Schallgrenze – die Streuung kann zunehmen.', 'text-amber-300 text-sm');
   }
-  if (calc.truing) addLine(notes, `Abgeglichen am ${dayText(calc.truing.at)} aus ${pointsText(calc.truing.points)}: ${truingValueText(calc.truing, calc.baseSetup)}.`, 'text-[11px] text-gold-300');
+  if (calc.truing) addLine(notes, `Abgeglichen am ${formatShortDate(calc.truing.at)} aus ${pointsText(calc.truing.points)}: ${truingValueText(calc.truing, calc.baseSetup)}.`, 'text-[11px] text-gold-300');
   [...resultNotes(result, setup), ...calc.hints].forEach(t => addLine(notes, t, 'text-[11px] text-slate-400'));
   renderTable(combo, tableRows, ranges, dist, optic);
 }

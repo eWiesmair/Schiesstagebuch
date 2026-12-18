@@ -7,7 +7,8 @@ import {
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
-import { confirmRemoveMaster, contactLink, createMasterRow, emptyHint, expandMasterSection, persist, setError, setMasterSummary } from './common.js';
+import { confirmRemoveMaster, contactLink, createMasterRow, emptyHint, expandMasterSection, setError, setMasterSummary } from './common.js';
+import { persist } from '../persist.js';
 
 const SHOOTER_FIELDS = {
   name: 'shooterFormName', birthDate: 'shooterFormBirthDate', permitNo: 'shooterFormPermitNo', street: 'shooterFormStreet',

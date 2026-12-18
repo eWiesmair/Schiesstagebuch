@@ -8,10 +8,10 @@ import { weatherClock } from '../../core/ballistics/weather.js';
 import { comboLabel } from '../../core/combos.js';
 import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
-import { dataUrlToBlob, triggerBlobDownload } from '../export.js';
+import { dataUrlToBlob, shareOrDownload } from '../export.js';
 import { currentCombo, gridOf, opticOf, refs, state, weatherOf } from './calcState.js';
-import { dayText } from './dope.js';
 import { truingValueText } from './truing.js';
+import { formatShortDate } from '../../core/format.js';
 
 /* ------------------------ Schusstafel als Bild / Druck ------------------------ */
 // Tafel wie am Schirm (Raster, Wetter, Wind, Winkel), dazu „je 1 m/s“: ohne Wind und mit 1 m/s von 3 Uhr gerechnet
@@ -37,7 +37,7 @@ function currentDopeCard() {
   const card = buildDopeCard({
     title,
     zeroM: combo.zeroDistanceM,
-    trued: truing ? `abgeglichen ${dayText(truing.at)} (${truingValueText(truing, baseSetup)})` : null,
+    trued: truing ? `abgeglichen ${formatShortDate(truing.at)} (${truingValueText(truing, baseSetup)})` : null,
     weather: {
       tempC: w.tempC,
       pressureHpa: w.pressureHpa,
@@ -74,27 +74,14 @@ function dopeCardBlob(card) {
   }
 }
 
-function saveDopeCard(blob, filename) {
-  triggerBlobDownload(blob, filename);
-  showToast(`Im Download-Ordner gespeichert: ${filename}`);
-}
-
 export function shareDopeCard() {
   const made = currentDopeCard();
   if (!made) return showToast(NO_CARD);
   const blob = dopeCardBlob(made.card);
   if (!blob) return showToast('Das Bild konnte nicht erstellt werden.');
-  const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-  const file = typeof File === 'function' ? new File([blob], made.filename, { type: 'image/png' }) : null;
-  if (isTouch && file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-    navigator.share({ files: [file], title: 'Schusstafel' }).catch(err => {
-      if (err && err.name === 'AbortError') return;
-      saveDopeCard(blob, made.filename);
-    });
-    return undefined;
-  }
-  saveDopeCard(blob, made.filename);
-  return undefined;
+  return shareOrDownload(blob, made.filename, 'Schusstafel').then(result => {
+    if (result === 'downloaded') showToast(`Im Download-Ordner gespeichert: ${made.filename}`);
+  });
 }
 
 // Druckdialog: nur die Tafel (Kartengröße oben auf der Seite); der Titel wird zum Vorschlag für den PDF-Namen

@@ -3,14 +3,10 @@
 // für 1 m/s Wind voll von der Seite (3 bzw. 9 Uhr), damit man bei Windwechsel am Stand nachrechnen kann.
 import { MOA_PER_MRAD } from '../shotPlot.js';
 import { holdOutput, opticReticle, windText } from './hold.js';
-import { escapeHtml, formatFixed } from '../format.js';
+import { escapeHtml, formatFixed, formatShortDate, toIsoDate } from '../format.js';
 import { unitShort } from '../optics.js';
 
 const toUnit = (mrad, unit) => (unit === 'moa' ? mrad * MOA_PER_MRAD : mrad);
-const pad2 = (n) => String(n).padStart(2, '0');
-
-export const dateText = (d) => `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`;
-export const isoDate = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 
 // Haltewert mit Richtung (Absehen „nur halten“): ▲ höher / ▼ tiefer, R / L
 const hold = (v, side) => (Math.abs(v) < 0.05 ? '0' : `${side ? (v > 0 ? 'R' : 'L') : (v > 0 ? '▲' : '▼')}${formatFixed(Math.abs(v))}`);
@@ -32,7 +28,7 @@ export function buildDopeCard({ title, zeroM = null, trued = null, weather, wind
       + (w.source === 'zero' ? ' (Fleck-Wetter)' : w.source === 'online' && w.at ? ` (online ${w.at})` : ''),
     wind.speed > 0 ? `Wind ${windText(wind.speed, wind.clock)}` : 'kein Wind',
     lookAngleDeg ? `Winkel ${formatFixed(lookAngleDeg, 0)}°` : null,
-    dateText(date)
+    formatShortDate(toIsoDate(date))
   ].filter(Boolean);
 
   // Absehen „nur halten“ (Prisma): Höhe und Seite zum Halten statt Klicks
@@ -78,7 +74,7 @@ export function dopeCardFilename(title, date) {
     .replace(/×/g, 'x').replace(/ä/gi, 'ae').replace(/ö/gi, 'oe').replace(/ü/gi, 'ue').replace(/ß/gi, 'ss')
     .replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '')
     .slice(0, 60);
-  return `${isoDate(date)}_Schusstafel${name ? `_${name}` : ''}.png`;
+  return `${toIsoDate(date)}_Schusstafel${name ? `_${name}` : ''}.png`;
 }
 
 /* --------------------------------- Bild ---------------------------------- */

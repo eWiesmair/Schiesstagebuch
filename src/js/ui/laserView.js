@@ -1,6 +1,6 @@
 // Eintragsansicht: Laser Academy – Scheibenwand (alle Scheiben mit Treffern) und Zeit je Schuss.
 // Nur lesen; die Zuordnung der Schüsse kommt aus core/laserWall.js.
-import { escapeHtml } from '../core/format.js';
+import { escapeHtml, plural } from '../core/format.js';
 import { formatSensorScore } from '../core/sensor.js';
 import { LASER_IMAGE, getLaserTarget, laserTargetSize } from '../core/laser.js';
 import { LASER_NUMBERS, LASER_NUMBER_R, LASER_SHAPES, LASER_SHAPE_HALF, buildLaserWall, getLaserRuns } from '../core/laserWall.js';
@@ -124,7 +124,7 @@ function renderWall(wall) {
   const hint = byId('entryLaserWallHint');
   hint.classList.toggle('hidden', !unknown.length);
   hint.textContent = unknown.length
-    ? `${unknown.map(t => `${t.id} (${t.shots.length} ${t.shots.length === 1 ? 'Schuss' : 'Schüsse'})`).join(', ')}: neue Scheibe der Laser Academy, der App noch nicht bekannt – die Schüsse sind gespeichert und erscheinen, sobald sie eingebaut ist (Kennung bitte melden).`
+    ? `${unknown.map(t => `${t.id} (${plural(t.shots.length, 'Schuss', 'Schüsse')})`).join(', ')}: neue Scheibe der Laser Academy, der App noch nicht bekannt – die Schüsse sind gespeichert und erscheinen, sobald sie eingebaut ist (Kennung bitte melden).`
     : '';
 }
 

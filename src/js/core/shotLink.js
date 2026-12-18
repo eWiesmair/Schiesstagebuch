@@ -8,6 +8,7 @@ import { MAX_RING_MAX, MAX_ROUNDS, MAX_SHOTS_PER_ROUND, MIN_RING_MAX } from './c
 import { MAX_PLOT_MM, normalizeCaliberMm, ringRadius } from './shotPlot.js';
 import { defaultTargets, describeTargetScoring, getTargetGeometry, targetCodeFromName } from './targets.js';
 import { formatMm1 } from './format.js';
+import { parseDecimal } from './util.js';
 
 export const SHOT_LINK_PREFIX = '#treffer';
 export const SHOT_LINK_VERSION = 1;
@@ -68,8 +69,7 @@ export function parseShotLink(hash) {
 
   const code = normalizeLinkCode(params.get('scheibe'));
   const kal = params.get('kal');
-  const caliberMm = kal !== null && String(kal).trim() !== '' && Number.isFinite(Number(String(kal).replace(',', '.')))
-    ? normalizeCaliberMm(kal) : null;
+  const caliberMm = Number.isFinite(parseDecimal(kal)) ? normalizeCaliberMm(kal) : null;
   const maxNum = Number(params.get('max'));
   const ringMax = Number.isInteger(maxNum) && maxNum >= MIN_RING_MAX && maxNum <= MAX_RING_MAX ? maxNum : null;
   const serieNum = Number(params.get('serie'));

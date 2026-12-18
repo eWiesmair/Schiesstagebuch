@@ -9,6 +9,8 @@ import { cloneSessionToEditor, createId } from './model.js';
 import { createSensorRun, getMantisIds, isEmptySensorRun, isLaserRun, normalizeMantisIdList } from './sensor.js';
 import { getSessionType } from './sessionType.js';
 import { toStoredSession } from './session.js';
+import { csvNumber, mean, roundTo } from './util.js';
+import { plural } from './format.js';
 
 // Meta-Schlüssel: MantisX-IDs aus gelöschten Einträgen, die nicht erneut importiert werden (Cloud-Abgleich: „mantis:deleted“)
 export { MANTIS_DELETED_META_KEY } from './journal.js';
@@ -97,14 +99,6 @@ export function localIsoDate(ms, timeZone) {
 
 /* --------------------------- Sessions → Durchgänge ----------------------- */
 
-const num = (v) => {
-  const s = String(v === undefined || v === null ? '' : v).trim();
-  if (!s) return NaN;
-  const n = Number(s);
-  return Number.isFinite(n) ? n : NaN;
-};
-const round = (n, digits) => Math.round(n * 10 ** digits) / 10 ** digits;
-const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
 
 /**
  * Ein Durchgang je MantisX-Session:
@@ -145,23 +139,23 @@ export function readMantisSessions(sessionRows, shotRows = [], { timeZone } = {}
 }
 
 function buildRun(mantisId, row, shots, start) {
-  const shotCount = num(row['Shot Count']);
-  const scores = shots.map(s => num(s.Score)).filter(n => Number.isFinite(n));
-  const sessionScore = num(row.Score);
-  const draws = shots.map(s => num(s['Holster-Total Time'])).filter(n => n > 0);
+  const shotCount = csvNumber(row['Shot Count']);
+  const scores = shots.map(s => csvNumber(s.Score)).filter(n => Number.isFinite(n));
+  const sessionScore = csvNumber(row.Score);
+  const draws = shots.map(s => csvNumber(s['Holster-Total Time'])).filter(n => n > 0);
   const problems = {};
   shots.forEach(s => {
     const code = String(s.Problem || '').trim().toUpperCase();
     if (code) problems[code] = (problems[code] || 0) + 1;
   });
   const last = shots.length ? shots[shots.length - 1].ts : NaN;
-  const duration = Number.isFinite(last) ? round((last - start) / 1000, 1) : NaN;
-  const time = draws.length ? { time: round(Math.min(...draws), 2), avgTime: round(mean(draws), 2), timeKind: 'draw' }
+  const duration = Number.isFinite(last) ? roundTo((last - start) / 1000, 1) : NaN;
+  const time = draws.length ? { time: roundTo(Math.min(...draws), 2), avgTime: roundTo(mean(draws), 2), timeKind: 'draw' }
     : { time: duration > 0 ? duration : '', timeKind: 'duration' };
   return createSensorRun({
     drill: row['Drill Name'] || 'MantisX',
     shots: Number.isInteger(shotCount) && shotCount >= 0 ? shotCount : shots.length,
-    score: scores.length ? round(mean(scores), 1) : (sessionScore > 0 ? sessionScore : ''),
+    score: scores.length ? roundTo(mean(scores), 1) : (sessionScore > 0 ? sessionScore : ''),
     ...time,
     problems,
     mantisId,
@@ -399,7 +393,7 @@ export function describeMantisPlan(stats) {
   if (stats.updated) parts.push(`${stats.updated} ergänzt`);
   if (stats.unchanged) parts.push(`${stats.unchanged} unverändert`);
   if (stats.blocked) parts.push(`${stats.blocked} im Editor offen (übersprungen)`);
-  if (stats.runsFilled) parts.push(`Einzelschüsse bei ${stats.runsFilled} ${stats.runsFilled === 1 ? 'Durchgang' : 'Durchgängen'} nachgetragen`);
+  if (stats.runsFilled) parts.push(`Einzelschüsse bei ${plural(stats.runsFilled, 'Durchgang', 'Durchgängen')} nachgetragen`);
   return parts.join(' · ') || 'keine Sessions';
 }
 

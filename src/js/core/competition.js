@@ -3,6 +3,7 @@
 import { MAX_AWARD_RESULT } from './constants.js';
 import { getScoreUnit } from './scoring.js';
 import { getSessionType, getSessionTypeConfig } from './sessionType.js';
+import { formatHitFactor, formatPlain } from './format.js';
 
 export const COMPETITION_NAME_MAX = 80;
 export const COMPETITION_REPORT_MAX = 3000;
@@ -49,10 +50,10 @@ export function getAwardResultParts(state) {
   if (!getSessionTypeConfig(state).result) return null;
   const n = normalizeAwardResult(state.awardResult);
   if (n === '') return null;
-  if (state.scoringMode === 'ipsc') return { value: n.toFixed(4).replace('.', ','), max: '' };
+  if (state.scoringMode === 'ipsc') return { value: formatHitFactor(n), max: '' };
   const max = normalizeAwardResult(state.awardMax);
-  const num = (v) => String(v).replace('.', ','); // ohne Tausenderpunkt (wie die übrigen Ergebnisse)
-  return { value: num(n), max: max === '' ? '' : num(max) };
+  // ohne Tausenderpunkt (wie die übrigen Ergebnisse)
+  return { value: formatPlain(n), max: formatPlain(max) };
 }
 
 // Gesamtergebnis als Text: IPSC "HF 5,1234", sonst "512 Ringe" / "1124 / 1200 Ringe" / "1024,5 Punkte"; '' ohne Ergebnis

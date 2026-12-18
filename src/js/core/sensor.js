@@ -7,6 +7,8 @@ import {
 import { getSessionType, getSessionTypeConfig } from './sessionType.js';
 import { collectLaserShots, normalizeLaserInfo, normalizeLaserShots, summarizeLaserShots } from './laser.js';
 import { normalizeMantisShots } from './mantisShots.js';
+import { parseDecimal } from './util.js';
+import { formatFixed } from './format.js';
 
 const DEFAULT_TIME_KIND = 'duration';
 
@@ -17,9 +19,7 @@ export function normalizeSensor(value) {
 
 // Dezimalzahl aus Eingabe ("85,3" oder 85.3) im Bereich (min, max], gerundet; sonst ''
 function decimal(value, { min = 0, max, digits, allowZero = true }) {
-  const str = String(value === null || value === undefined ? '' : value).trim().replace(',', '.');
-  if (!str) return '';
-  const n = Number(str);
+  const n = parseDecimal(value);
   if (!Number.isFinite(n) || n < min || n > max || (!allowZero && n === 0)) return '';
   const f = 10 ** digits;
   return Math.round(n * f) / f;
@@ -225,7 +225,7 @@ export function describeTopSensorProblem(problems) {
 }
 
 export function formatSensorScore(value) {
-  return value === null || value === undefined || value === '' ? '–' : Number(value).toFixed(1).replace('.', ',');
+  return value === null || value === undefined || value === '' ? '–' : formatFixed(Number(value), 1);
 }
 
 // Sekunden: bis 2 Nachkommastellen ohne überflüssige Nullen ("3,01 s", "56,3 s", "420 s")

@@ -1,6 +1,5 @@
 // Trainingsnachweis: Optionen (Zeitraum, Filter, Inhalt), Vorschau als A4-Blatt und Drucken / PDF.
-import { dbSetMeta } from '../core/db.js';
-import { sortByName } from '../core/format.js';
+import { plural, sortByName } from '../core/format.js';
 import { getTodayIso } from '../core/model.js';
 import { hasShooter } from '../core/people.js';
 import {
@@ -12,6 +11,7 @@ import { store } from '../store.js';
 import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { gotoMaster } from './master.js';
+import { persist } from './persist.js';
 
 const CHIP = 'px-2.5 py-2 rounded-xl border text-xs font-semibold transition active:scale-95';
 const CHIP_ON = 'bg-gold-500/15 border-gold-400 text-gold-300';
@@ -131,8 +131,8 @@ function renderRecordCount() {
   const list = filterRecordSessions(store.sessions, currentFilter());
   const { count, ceremonies, shots } = buildRecordData(list, period()).totals;
   byId('recordCount').textContent = [
-    `${count} ${count === 1 ? 'Termin' : 'Termine'}`,
-    ceremonies ? `+ ${ceremonies} ${ceremonies === 1 ? 'Siegerehrung' : 'Siegerehrungen'}` : '',
+    `${plural(count, 'Termin', 'Termine')}`,
+    ceremonies ? `+ ${plural(ceremonies, 'Siegerehrung', 'Siegerehrungen')}` : '',
     `${shots} Schuss`
   ].filter(Boolean).join(' · ');
 }
@@ -152,7 +152,7 @@ export function closeRecordModal() {
 function saveOptions() {
   store.recordOptions = { ...opts };
   baseOpts = { ...opts };
-  dbSetMeta('recordOptions', store.recordOptions).catch(err => console.warn('Optionen nicht gespeichert:', err));
+  persist('recordOptions', store.recordOptions);
 }
 
 // Blatt an die Bildschirmbreite anpassen (beim Drucken immer 100 %)

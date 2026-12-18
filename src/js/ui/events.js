@@ -2,7 +2,8 @@
 import { createNewEditorState, getTargetPlan, getTodayIso, normalizeRows } from '../core/model.js';
 import { getRingMax, getRoundsCount, getShotsPerRound } from '../core/scoring.js';
 import { store } from '../store.js';
-import { closeAmmoForm, selectAmmoById } from './ammo.js';
+import { selectAmmoById } from './ammo.js';
+import { closeAmmoForm } from './master/ammo.js';
 import {
   exportJsonBackup, exportSharedMasterData, importJsonBackup, loadMasterTemplate, refreshAfterMasterImport, renderShareSelection
 } from './backup.js';
@@ -13,7 +14,7 @@ import { bindCollapsibleSections } from './collapsible.js';
 import { settingsBackTarget } from './settingsNav.js';
 import { closeConfirm, closeZoomModal, deleteWithUndo, openZoomModal, showToast } from './dialogs.js';
 import { applyFormat, applyIpscFormat, renderDisciplineUI, setWithFormat, updateCompetitionField } from './discipline.js';
-import { byId } from './dom.js';
+import { byId, CURRENT_OPTION } from './dom.js';
 import { bindSensorEvents } from './sensor.js';
 import { markDirty, saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI, renderSetupUI, renderTabsUI, selectRangeById, selectScoringProfileById, selectWeaponById, selectWeaponCaliber, switchView } from './editor.js';
@@ -175,7 +176,7 @@ export function bindEvents() {
 
   // Setup: Waffe & Wertungsmodus (aus den Stammdaten)
   byId('selectWeapon').addEventListener('change', (e) => {
-    if (e.target.value === '__current__') return;
+    if (e.target.value === CURRENT_OPTION) return;
     selectWeaponById(e.target.value);
   });
   byId('weaponCaliberChips').addEventListener('click', (e) => {
@@ -199,7 +200,7 @@ export function bindEvents() {
 
   // Schießstand (aus den Stammdaten)
   byId('selectRange').addEventListener('change', (e) => {
-    if (e.target.value === '__current__') return;
+    if (e.target.value === CURRENT_OPTION) return;
     selectRangeById(e.target.value);
   });
 
@@ -215,7 +216,7 @@ export function bindEvents() {
 
   // Munition (Setup)
   byId('selectAmmoPreset').addEventListener('change', (e) => {
-    if (e.target.value === '__current__') return;
+    if (e.target.value === CURRENT_OPTION) return;
     selectAmmoById(e.target.value);
   });
 

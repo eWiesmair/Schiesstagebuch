@@ -36,6 +36,24 @@ export function triggerBlobDownload(blob, filename) {
   }, 60000);
 }
 
+// Datei über das Teilen-Menü (Handy: iCloud Drive, Google Drive, Mail, Messenger …), sonst als Download.
+// Liefert 'shared', 'downloaded' oder 'aborted' (Teilen abgebrochen).
+export async function shareOrDownload(blob, filename, title) {
+  const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  const file = typeof File === 'function' ? new File([blob], filename, { type: blob.type }) : null;
+  if (isTouch && file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title });
+      return 'shared';
+    } catch (err) {
+      if (err && err.name === 'AbortError') return 'aborted';
+      // Teilen fehlgeschlagen -> Download
+    }
+  }
+  triggerBlobDownload(blob, filename);
+  return 'downloaded';
+}
+
 export function dataUrlToBlob(dataUrl) {
   const [head, b64] = dataUrl.split(',');
   const bin = atob(b64 || '');

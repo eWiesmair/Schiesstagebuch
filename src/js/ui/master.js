@@ -1,6 +1,6 @@
 // Stammdaten-Ansicht: Waffen, Munition, Optiken und Kombinationen (Ballistik), Schießstände, Scheiben, Laser-Scheiben, Wertungsmodi, Schütze und Vereine.
 // Die einzelnen Bereiche liegen in master/ (Munition in ammo.js).
-import { bindAmmoFormEvents, renderAmmoFormDatalists, renderAmmoList } from './ammo.js';
+import { bindAmmoFormEvents, renderAmmoFormDatalists, renderAmmoList } from './master/ammo.js';
 import { byId } from './dom.js';
 import { switchView } from './editor.js';
 import { bindMasterSections, expandMasterSection } from './master/common.js';

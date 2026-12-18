@@ -6,7 +6,7 @@
 // Die Vorschau rechnet bei jedem Zeichnen mit dem aktuellen Stand (Einträge, Papierkorb, gelöschte IDs) –
 // auch nach einem eingehenden Cloud-Abgleich oder Backup-Import bei offener Vorschau.
 import { dbPutSessions } from '../core/db.js';
-import { formatShortDate } from '../core/format.js';
+import { formatShortDate, plural } from '../core/format.js';
 import {
   describeMantisPlan, MANTIS_SOURCE_LABELS, matchMantisWeapon, parseMantisCsv, planMantisImport, readMantisSessions
 } from '../core/mantisImport.js';
@@ -99,7 +99,7 @@ function createCsvImport({ source, prefix, name, feature, enabled }) {
       head.className = 'font-semibold text-gold-300';
       head.textContent = list.length === 1 ? 'Neue Scheibe im Export' : `${list.length} neue Scheiben im Export`;
       const lines = list.map(t => Object.assign(document.createElement('div'), {
-        textContent: `Scheibe ${t.id}: aufgestellt in ${t.sessions} ${t.sessions === 1 ? 'Session' : 'Sessions'} (${t.shots} Schüsse)`
+        textContent: `Scheibe ${t.id}: aufgestellt in ${plural(t.sessions, 'Session', 'Sessions')} (${t.shots} Schüsse)`
       }));
       const how = document.createElement('div');
       how.className = 'text-slate-300';
@@ -213,7 +213,7 @@ function createCsvImport({ source, prefix, name, feature, enabled }) {
 function describeDay(day) {
   const type = SESSION_TYPES[day.sessionType].label;
   const head = `${formatShortDate(day.date)} · ${type}${day.weaponName ? ` · ${day.weaponName}` : ''}`;
-  const runs = (n) => `${n} ${n === 1 ? 'Durchgang' : 'Durchgänge'}`;
+  const runs = (n) => `${plural(n, 'Durchgang', 'Durchgänge')}`;
   const detail = [];
   if (day.action === 'blocked') detail.push('im Editor offen – erst speichern oder schließen');
   else if (day.action === 'filled') detail.push('schon importiert');
@@ -227,7 +227,7 @@ function describeDay(day) {
     if (day.unchanged) detail.push(`${day.unchanged} schon importiert`);
   }
   if (day.skipped) detail.push(`${day.skipped} über dem Höchstwert von 30 entfallen`);
-  const atRuns = (n) => `${n} ${n === 1 ? 'Durchgang' : 'Durchgängen'}`;
+  const atRuns = (n) => `${plural(n, 'Durchgang', 'Durchgängen')}`;
   if (day.filled) detail.push(`Einzelschüsse bei ${atRuns(day.filled)} nachgetragen`);
   if (day.fillBlocked) detail.push(`Einzelschüsse bei ${atRuns(day.fillBlocked)} nicht nachgetragen (im Editor offen)`);
   return { head, detail: detail.join(', '), muted: day.action === 'unchanged' };
@@ -236,9 +236,7 @@ function describeDay(day) {
 const mantisImport = createCsvImport({ source: 'mantisx', prefix: 'mantis', name: 'Mantis', feature: 'featureMantis', enabled: () => store.mantisEnabled });
 const laserImport = createCsvImport({ source: 'laser', prefix: 'laser', name: 'Laser', feature: 'featureLaser', enabled: () => store.laserEnabled });
 
-export const resetMantisImport = () => mantisImport.reset();
 export const renderMantisImport = () => mantisImport.render();
-export const resetLaserImport = () => laserImport.reset();
 export const renderLaserImport = () => laserImport.render();
 
 export function bindMantisImportEvents() {

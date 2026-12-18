@@ -1,12 +1,11 @@
 // Stammdaten: Schießstände (Adresse, Kontakt, Öffnungszeiten je Wochentag, Distanzen) – reine Funktionen.
-import { sortByName } from './format.js';
+import { cleanText, sortByName } from './format.js';
 import { createId } from './model.js';
 
-const clean = (v, max) => String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
 
 // "www.verein.at" -> "https://www.verein.at"; nur http(s) zulassen
 export function normalizeHomepage(raw) {
-  const s = clean(raw, 200).replace(/\s/g, '');
+  const s = cleanText(raw, 200).replace(/\s/g, '');
   if (!s) return '';
   if (/^https?:\/\//i.test(s)) return s;
   if (/^[a-z][a-z0-9+.-]*:/i.test(s)) return ''; // andere Schemata (javascript:, mailto: …) verwerfen
@@ -44,7 +43,7 @@ export const WEEKDAYS = [
 
 // "25" / "25 m" / "ipsc" -> Wert aus RANGE_DISTANCE_OPTIONS, sonst ''
 function normalizeDistanceOption(raw) {
-  const s = clean(raw, 20).toLowerCase().replace(/\s+/g, '');
+  const s = cleanText(raw, 20).toLowerCase().replace(/\s+/g, '');
   if (!s) return '';
   if (s === 'ipsc') return RANGE_FEATURE_IPSC;
   const m = s.match(/^(\d{1,4})m?$/);
@@ -64,7 +63,7 @@ export function getRangeMeterDistances(range) {
 }
 
 export function sanitizeCountry(raw) {
-  const key = clean(raw, 60).toLowerCase();
+  const key = cleanText(raw, 60).toLowerCase();
   return RANGE_COUNTRIES.find(c => c.toLowerCase() === key) || DEFAULT_RANGE_COUNTRY;
 }
 
@@ -109,22 +108,22 @@ export function getOpeningNotes(range) {
 
 export function sanitizeRange(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  const name = clean(raw.name, 120);
+  const name = cleanText(raw.name, 120);
   if (!name) return null;
   return {
-    id: clean(raw.id, 80) || `r_${createId()}`,
+    id: cleanText(raw.id, 80) || `r_${createId()}`,
     name,
-    street: clean(raw.street, 120),
-    zip: clean(raw.zip, 12),
-    city: clean(raw.city, 80),
+    street: cleanText(raw.street, 120),
+    zip: cleanText(raw.zip, 12),
+    city: cleanText(raw.city, 80),
     country: sanitizeCountry(raw.country),
     homepage: normalizeHomepage(raw.homepage),
-    phone: clean(raw.phone, 40),
-    email: clean(raw.email, 120),
+    phone: cleanText(raw.phone, 40),
+    email: cleanText(raw.email, 120),
     openingHours: sanitizeOpeningHours(raw.openingHours),
     closedOnHolidays: Boolean(raw.closedOnHolidays),
     appointmentOnly: Boolean(raw.appointmentOnly),
-    openingNote: clean(raw.openingNote, 120),
+    openingNote: cleanText(raw.openingNote, 120),
     distances: sanitizeDistances(raw.distances)
   };
 }

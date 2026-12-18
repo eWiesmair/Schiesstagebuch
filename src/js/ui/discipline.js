@@ -17,6 +17,7 @@ import { renderAllEditorUI } from './editor.js';
 import { renderIpscScoreCard } from './hits.js';
 import { renderCanvas } from './preview.js';
 import { renderTargetPreview } from './targetSvg.js';
+import { plural } from '../core/format.js';
 
 
 // Wechsel der Art. DryFire, Weiterbildung und Siegerehrung haben keine Treffer, nur DryFire und Training
@@ -41,8 +42,8 @@ export function setSessionType(type) {
   const hits = t.shooting ? 0 : st.rounds.reduce((acc, row) => acc + row.filter(Boolean).length, 0);
   const runs = t.sensor || !st.sensor ? 0 : (st.sensorRuns || []).filter(r => !isEmptySensorRun(createSensorRun(r))).length;
   const lost = [
-    hits ? `${hits} ${hits === 1 ? 'eingetragener Treffer wird' : 'eingetragene Treffer werden'} entfernt.` : '',
-    runs ? `${runs} ${runs === 1 ? 'MantisX-Durchgang wird' : 'MantisX-Durchgänge werden'} entfernt.` : ''
+    hits ? `${plural(hits, 'eingetragener Treffer wird', 'eingetragene Treffer werden')} entfernt.` : '',
+    runs ? `${plural(runs, 'MantisX-Durchgang wird', 'MantisX-Durchgänge werden')} entfernt.` : ''
   ].filter(Boolean);
   if (lost.length) {
     const why = hits && runs ? 'hat weder Treffer noch MantisX-Daten' : (hits ? 'hat keine Treffer' : 'hat keine MantisX-Daten');
@@ -85,7 +86,7 @@ export function setWithFormat(on) {
     renderDisciplineUI(); // Häkchen bis zur Bestätigung gesetzt lassen
     openConfirm(
       'Ohne Ablauf erfassen?',
-      `Ohne Ablauf gibt es keine Treffer. ${hits} ${hits === 1 ? 'eingetragener Treffer wird' : 'eingetragene Treffer werden'} entfernt.`,
+      `Ohne Ablauf gibt es keine Treffer. ${plural(hits, 'eingetragener Treffer wird', 'eingetragene Treffer werden')} entfernt.`,
       apply,
       { okLabel: 'Treffer entfernen' }
     );
@@ -148,7 +149,7 @@ export function applyFormat(roundsCount, shotsPerRound) {
     renderDisciplineUI(); // Eingabefelder bis zur Bestätigung auf den alten Stand
     openConfirm(
       'Ablauf verkleinern?',
-      `${lost} ${lost === 1 ? 'eingetragener Treffer liegt' : 'eingetragene Treffer liegen'} außerhalb von ${label} und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
+      `${plural(lost, 'eingetragener Treffer liegt', 'eingetragene Treffer liegen')} außerhalb von ${label} und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
       apply,
       { okLabel: 'Treffer entfernen' }
     );
@@ -185,7 +186,7 @@ export function applyIpscFormat(changes) {
     renderDisciplineUI();
     openConfirm(
       'Ziele verringern?',
-      `${lost} ${lost === 1 ? 'eingetragener Treffer passt' : 'eingetragene Treffer passen'} nicht mehr in den neuen Ablauf und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
+      `${plural(lost, 'eingetragener Treffer passt', 'eingetragene Treffer passen')} nicht mehr in den neuen Ablauf und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
       apply,
       { okLabel: 'Treffer entfernen' }
     );

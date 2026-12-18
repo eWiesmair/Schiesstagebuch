@@ -1,7 +1,7 @@
 // Eintragsansicht: MantisX-Einzelschüsse – je importiertem Durchgang eine aufklappbare Tabelle
 // (Nr., Score, Fehlerbild, Split, Ziehzeit, Winkel, Rückstoß-Werte; nur Spalten mit Werten). Nur lesen.
 import { SENSOR_GOOD_PROBLEM } from '../core/constants.js';
-import { escapeHtml } from '../core/format.js';
+import { escapeHtml, plural } from '../core/format.js';
 import { mantisShotColumns } from '../core/mantisShots.js';
 import { formatSensorScore, hasSensor, isLaserRun, normalizeSensorRuns, sensorProblemLabel } from '../core/sensor.js';
 import { byId } from './dom.js';
@@ -60,7 +60,7 @@ export function renderMantisShotsView(state) {
   const container = byId('entryMantisRuns');
   if (!runs.length) { container.innerHTML = ''; return; }
   const total = runs.reduce((a, r) => a + r.mantisShots.length, 0);
-  byId('entryMantisSummary').textContent = `${total} Schuss · ${runs.length} ${runs.length === 1 ? 'Durchgang' : 'Durchgänge'}`;
+  byId('entryMantisSummary').textContent = `${total} Schuss · ${plural(runs.length, 'Durchgang', 'Durchgänge')}`;
   container.innerHTML = runs.map((run, i) => `<div class="rounded-xl bg-tactical-900 border border-white/10" data-mantis-run="${i}">
     <button type="button" class="w-full flex items-center gap-2 px-3 py-2 text-left" aria-expanded="false" data-mantis-toggle>
       ${CHEVRON}<span class="text-sm font-semibold text-white truncate">${escapeHtml(String(run.drill || '').trim() || 'Durchgang')}</span>
