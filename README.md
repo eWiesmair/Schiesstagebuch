@@ -220,7 +220,10 @@ verlässt sie die App.
   Rest zum Halten (Tafel: „+“); Warnungen (unter dem Fleck mit Zero-Stop, mehr als die Hälfte des Verstellwegs, Schallgrenze), Hinweise zu Drallstabilität und Kombination. **Schusstafel**: Raster nach
   Fleck (bis 75 m: 25–200 m alle 25 m, sonst 100–600 m alle 50 m; von/bis/Schritt änderbar, je Kombination), Höhe und
   Seite in mrad/MOA mit Klicks, Geschwindigkeit und Energie für den eingegebenen Wind und das Wetter; Antippen übernimmt
-  die Entfernung. Die Eingaben merkt sich nur dieses Gerät (Meta `ballisticsCalc`, nicht abgeglichen, nicht im Backup)
+  die Entfernung. **Bild teilen** (Handy: Teilen-Menü, PC: PNG-Download) und **Drucken** (Kartengröße oben auf A4, mit
+  Schnittkante) geben die Tafel mit Kopfzeile (Kombination, Fleck, Wetter samt Quelle, Wind, Winkel, Datum) und der
+  Zusatzspalte „je 1 m/s“ aus (Seite für 1 m/s Wind voll von der Seite, ohne Drall-Abdrift – für Windwechsel am Stand
+  mal Windstärke nehmen). Die Eingaben merkt sich nur dieses Gerät (Meta `ballisticsCalc`, nicht abgeglichen, nicht im Backup)
 - **Analyse** – Kennzahlen, Leistungsverlauf (Leistung %, Gesamt, Ø/Schuss, Hit Factor) mit Trendlinie
   (ab 60 Einträgen als Jahresmittel mit Anzahl je Jahr),
   Einschätzung „besser / gleichbleibend / schlechter“ und Schussbelastung je Waffe
@@ -363,6 +366,7 @@ src/
                       SFP-Umrechnung, Fallpunkte, Verstellweg, Tafel-Raster, gemerkte Eingaben),
                       reticleDraw (Absehen als SVG mit X-Haltepunkt, Hilfsraster, Teilung),
                       weather (Wetter per Knopf: Open-Meteo-Anfrage mit gerundetem Standort, Antwort prüfen)
+                      dopeCard (Schusstafel zum Mitnehmen: Inhalt, PNG-Zeichnung, Druckblatt)
       ranges.js       Stammdaten: Schießstände, Adresse, Google-Maps-Route
       people.js       Stammdaten: Schütze und Vereine; authority.js Behördenkontakte & Kontrollen
       refs.js         Verknüpfung Eintrag ↔ Stammdaten über IDs (Zuordnung älterer Einträge, Namen nachführen)

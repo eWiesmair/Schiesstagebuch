@@ -36,7 +36,7 @@ export function triggerBlobDownload(blob, filename) {
   }, 60000);
 }
 
-function dataUrlToBlob(dataUrl) {
+export function dataUrlToBlob(dataUrl) {
   const [head, b64] = dataUrl.split(',');
   const bin = atob(b64 || '');
   const bytes = new Uint8Array(bin.length);
