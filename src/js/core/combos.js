@@ -5,7 +5,7 @@ import { normalizeCaliber } from './ammo.js';
 import { createId } from './model.js';
 import { toNumberOrNull } from './optics.js';
 import { cleanText, formatPlain } from './format.js';
-import { parseDecimal } from './util.js';
+import { parseDecimal, sanitizeList } from './util.js';
 
 const MS_PER_FPS = 0.3048;
 
@@ -183,16 +183,7 @@ export function sanitizeTruing(raw) {
 
 // Entfernt unbrauchbare Einträge, vergibt fehlende/doppelte IDs (Reihenfolge bleibt)
 export function sanitizeComboList(list) {
-  const out = [];
-  const ids = new Set();
-  (Array.isArray(list) ? list : []).forEach(raw => {
-    const c = sanitizeCombo(raw);
-    if (!c) return;
-    if (ids.has(c.id)) c.id = `cmb_${createId()}`;
-    ids.add(c.id);
-    out.push(c);
-  });
-  return out;
+  return sanitizeList(list, sanitizeCombo, { newId: () => `cmb_${createId()}`, uniqueName: false });
 }
 
 /**

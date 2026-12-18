@@ -2,6 +2,7 @@
 import { cleanText, sortByName } from './format.js';
 import { createId } from './model.js';
 import { normalizeHomepage, sanitizeCountry } from './ranges.js';
+import { sanitizeList } from './util.js';
 
 const isoDate = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.trim()) ? v.trim() : '');
 
@@ -53,18 +54,7 @@ export function sanitizeClub(raw) {
 
 // Entfernt leere und doppelte Namen, vergibt fehlende/doppelte IDs, sortiert nach Name.
 export function sanitizeClubList(list) {
-  const out = [];
-  const names = new Set();
-  const ids = new Set();
-  (Array.isArray(list) ? list : []).forEach(raw => {
-    const c = sanitizeClub(raw);
-    if (!c || names.has(c.name.toLowerCase())) return;
-    if (ids.has(c.id)) c.id = `c_${createId()}`;
-    names.add(c.name.toLowerCase());
-    ids.add(c.id);
-    out.push(c);
-  });
-  return sortByName(out);
+  return sortByName(sanitizeList(list, sanitizeClub, { newId: () => `c_${createId()}` }));
 }
 
 // "Mitgl.-Nr. 0815 · seit 2019" bzw. "Landesverband · Lizenz-Nr. 12345" (leere Teile entfallen)

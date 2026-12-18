@@ -424,6 +424,8 @@ src/
       ranges.js       Stammdaten: Schießstände, Adresse, Google-Maps-Route
       people.js       Stammdaten: Schütze und Vereine; authority.js Behördenkontakte & Kontrollen
       refs.js         Verknüpfung Eintrag ↔ Stammdaten über IDs (Zuordnung älterer Einträge, Namen nachführen)
+      masterLists.js  Stammdaten-Listen an einer Stelle: Meta-Schlüssel → Prüffunktion, Lesen (Start, nach Cloud-Abgleich),
+                      Zusammenführen beim Backup-Import (neue Liste: hier und in journal.js SYNC_LIST_KINDS eintragen)
       masterRemoval.js Stammdaten löschen: Sperre bei Abhängigkeit, Rückfrage-Text, Wiederherstellen
       entry.js        Eintrag: Kurzfassung für die Tagebuch-Liste, Eckdaten für die Ansicht
       trend.js        Trendlinie & Einschätzung besser/gleich/schlechter
@@ -455,7 +457,7 @@ src/
       targets.js      Scheiben (Stammdaten): Maße, Wertung, Vorlagen, Zuordnung alter Daten, Kürzel für den Link
       shotLink.js     Treffer-Link (#treffer?…) lesen/bauen/aus Text holen, Auftrag für Claude-Projekt/Gemini-Skill
       format.js       Datums-/Zahlenformat, Mehrzahl (plural), Text säubern (cleanText), Escaping, Dateinamen
-      util.js         kleine Helfer: createId, Zahl mit Komma/CSV einlesen, runden, Mittelwert, clampInt
+      util.js         kleine Helfer: createId, Zahl mit Komma/CSV einlesen, runden, Mittelwert, clampInt, sanitizeList (Stammdaten-Listen prüfen)
       canvas.js       Zeichnen der 1920×1080-Grafik (Einstieg)
       canvas/         shapes (Hintergrund, Rundrechteck), icons (Waffen/Zielscheiben), header (Kopf + Kennzahlen),
                       grid (Treffer-Raster), report (Bewerbsbericht), plot (Trefferbild-PNG), activity (Arten ohne Schussdaten)

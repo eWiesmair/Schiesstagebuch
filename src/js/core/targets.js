@@ -2,7 +2,7 @@
 // Gleiche Kreise können verschieden gewertet werden (z. B. Präzision „1–10 + X“ oder „1–11“): je Wertung eine Scheibe.
 // Ohne Maße („Ringe 0–5“) gibt eine Scheibe nur den Höchstwert vor (kein Trefferbild).
 import { cleanText } from './format.js';
-import { clampInt, createId, parseDecimal, roundTo } from './util.js';
+import { clampInt, createId, parseDecimal, roundTo, sanitizeList } from './util.js';
 
 export const MAX_TARGET_RINGS = 20;
 export const MIN_TARGET_RING_MAX = 1;
@@ -103,18 +103,7 @@ export function sanitizeTarget(raw) {
 }
 
 export function sanitizeTargetList(list) {
-  const out = [];
-  const names = new Set();
-  const ids = new Set();
-  (Array.isArray(list) ? list : []).forEach(raw => {
-    const t = sanitizeTarget(raw);
-    if (!t || names.has(t.name.toLowerCase())) return;
-    if (ids.has(t.id)) t.id = newTargetId();
-    names.add(t.name.toLowerCase());
-    ids.add(t.id);
-    out.push(t);
-  });
-  return out;
+  return sanitizeList(list, sanitizeTarget, { newId: newTargetId });
 }
 
 /**

@@ -1,6 +1,7 @@
 // Stammdaten: Schießstände (Adresse, Kontakt, Öffnungszeiten je Wochentag, Distanzen) – reine Funktionen.
 import { cleanText, sortByName } from './format.js';
 import { createId } from './model.js';
+import { sanitizeList } from './util.js';
 
 
 // "www.verein.at" -> "https://www.verein.at"; nur http(s) zulassen
@@ -130,18 +131,7 @@ export function sanitizeRange(raw) {
 
 // Entfernt leere und doppelte Namen, vergibt fehlende/doppelte IDs, sortiert nach Name.
 export function sanitizeRangeList(list) {
-  const out = [];
-  const names = new Set();
-  const ids = new Set();
-  (Array.isArray(list) ? list : []).forEach(raw => {
-    const r = sanitizeRange(raw);
-    if (!r || names.has(r.name.toLowerCase())) return;
-    if (ids.has(r.id)) r.id = `r_${createId()}`;
-    names.add(r.name.toLowerCase());
-    ids.add(r.id);
-    out.push(r);
-  });
-  return sortByName(out);
+  return sortByName(sanitizeList(list, sanitizeRange, { newId: () => `r_${createId()}` }));
 }
 
 export function findRangeByName(ranges, name) {

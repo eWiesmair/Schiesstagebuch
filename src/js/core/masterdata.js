@@ -5,7 +5,7 @@ import { cloneSessionToEditor, createId, defaultTargetType } from './model.js';
 import { toNumberOrNull } from './optics.js';
 import { getRingMax, normalizeScoringMode } from './scoring.js';
 import { defaultTargets, legacyProfileTargetId, resolveSessionTarget, sanitizeTargetList } from './targets.js';
-import { parseDecimal } from './util.js';
+import { parseDecimal, sanitizeList } from './util.js';
 
 export const WEAPON_TYPES = [
   { id: 'pistol', label: 'Pistole' },
@@ -120,18 +120,7 @@ export function sanitizeWeapon(raw) {
 
 // Entfernt leere und doppelte Namen, vergibt fehlende/doppelte IDs.
 export function sanitizeWeaponList(list) {
-  const out = [];
-  const names = new Set();
-  const ids = new Set();
-  (Array.isArray(list) ? list : []).forEach(raw => {
-    const w = sanitizeWeapon(raw);
-    if (!w || names.has(w.name.toLowerCase())) return;
-    if (ids.has(w.id)) w.id = `w_${createId()}`;
-    names.add(w.name.toLowerCase());
-    ids.add(w.id);
-    out.push(w);
-  });
-  return sortByName(out);
+  return sortByName(sanitizeList(list, sanitizeWeapon, { newId: () => `w_${createId()}` }));
 }
 
 export function findWeaponByName(weapons, name) {
@@ -228,18 +217,7 @@ export function sanitizeScoringProfile(raw) {
 }
 
 export function sanitizeScoringProfileList(list) {
-  const out = [];
-  const names = new Set();
-  const ids = new Set();
-  (Array.isArray(list) ? list : []).forEach(raw => {
-    const p = sanitizeScoringProfile(raw);
-    if (!p || names.has(p.name.toLowerCase())) return;
-    if (ids.has(p.id)) p.id = `sp_${createId()}`;
-    names.add(p.name.toLowerCase());
-    ids.add(p.id);
-    out.push(p);
-  });
-  return out;
+  return sanitizeList(list, sanitizeScoringProfile, { newId: () => `sp_${createId()}` });
 }
 
 const profileKey = (mode, factor, target, targetId) => `${mode}|${mode === 'ipsc' ? factor : ''}|${target}|${mode === 'rings' ? targetId : ''}`;

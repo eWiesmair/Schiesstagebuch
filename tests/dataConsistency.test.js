@@ -5,6 +5,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { MASTER_LIST_KEYS, mergeBackupMasterList } from '../src/js/core/masterLists.js';
 import {
   buildBackupObject, extractBackupSessions, mergeBackupMantisIds, normalizeImportedSession, planBackupSettings,
   sanitizeBackupSettings
@@ -141,12 +142,34 @@ describe('Datenkonsistenz: lokale DB ↔ Cloud-Abgleich ↔ JSON-Backup', () => 
     expect(Object.keys(planBackupSettings({}, backup.settings)).sort()).toEqual([...SYNC_SETTING_KEYS].sort());
     expect(Object.keys(sanitizeBackupSettings(backup.settings)).sort()).toEqual([...SYNC_SETTING_KEYS].sort());
     expect(mergeBackupMantisIds([], backup.mantisDeletedIds).added).toBe(1);
-    // Listen und Schützendaten: applyImport (ui/backup.js) speichert jeden Schlüssel
+    // Listen: jede synchronisierte Liste steht in der Stammdaten-Tabelle (core/masterLists.js) und kommt beim
+    // Zusammenführen vollständig an; applyImport (ui/backup.js) speichert jede Liste der Tabelle und die Schützendaten
+    expect([...MASTER_LIST_KEYS].sort(), 'core/masterLists.js: MASTER_LISTS ↔ journal.js: SYNC_LIST_KINDS').toEqual(Object.keys(SYNC_LIST_KINDS).sort());
+    // je Liste ein gültiger Datensatz: kommt in eine leere und eine gefüllte Liste (andere ID) vollständig an
+    const valid = {
+      customWeapons: { id: 'w-1', name: 'Testpistole' },
+      customAmmo: { id: 'a-1', manufacturer: 'Testhersteller', product: 'Test', caliber: '9 mm' },
+      customOptics: { id: 'o-1', name: 'Testoptik' },
+      customCombos: { id: 'c-1', weaponId: 'w-1', opticId: 'o-1', ammoId: 'a-1' },
+      customRanges: { id: 'r-1', name: 'Teststand' },
+      clubs: { id: 'cl-1', name: 'Testverein' },
+      authorityLog: { id: 'au-1', authority: 'Testbehörde', date: '2026-12-01', type: 'check', updatedAt: '2026-12-01T10:00:00.000Z' },
+      targets: { id: 't-1', name: 'Testscheibe' },
+      scoringProfiles: { id: 'p-1', name: 'Testwertung', mode: 'rings' }
+    };
+    expect(Object.keys(valid).sort(), 'Testdaten je Stammdaten-Liste ergänzen').toEqual([...MASTER_LIST_KEYS].sort());
+    MASTER_LIST_KEYS.forEach(key => {
+      const file = JSON.parse(JSON.stringify(buildBackupObject({ sessions: [], [key]: [valid[key]] })))[key];
+      const other = { ...valid[key], id: `${valid[key].id}-alt`, name: `${valid[key].name || ''} B`.trim(), product: 'Test B' };
+      const ids = (list) => list.map(r => r.id).sort();
+      expect(ids(mergeBackupMasterList(key, [], file)), `Backup-Import ${key} (leer)`).toEqual([valid[key].id]);
+      expect(ids(mergeBackupMasterList(key, [other], file)), `Backup-Import ${key} (ergänzt)`).toEqual([other.id, valid[key].id].sort());
+    });
     const src = read('src/js/ui/backup.js');
     const applyImport = src.slice(src.indexOf('async function applyImport'));
-    [...Object.keys(SYNC_LIST_KINDS), SHOOTER_META_KEY].forEach(key => {
-      expect(applyImport.includes(`dbSetMeta('${key}'`), `ui/backup.js applyImport: dbSetMeta('${key}', …)`).toBe(true);
-    });
+    expect(applyImport.includes('for (const key of MASTER_LIST_KEYS)'), 'ui/backup.js applyImport: Schleife über MASTER_LIST_KEYS').toBe(true);
+    expect(applyImport.includes('await dbSetMeta(key, store[key])'), 'ui/backup.js applyImport: dbSetMeta(key, …)').toBe(true);
+    expect(applyImport.includes(`dbSetMeta('${SHOOTER_META_KEY}'`), `ui/backup.js applyImport: dbSetMeta('${SHOOTER_META_KEY}', …)`).toBe(true);
     expect(applyImport.includes('dbSetMeta(MANTIS_DELETED_META_KEY')).toBe(true);
   });
 

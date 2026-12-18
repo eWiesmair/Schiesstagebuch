@@ -2,6 +2,7 @@
 import { createId } from './model.js';
 import { toNumberOrNull } from './optics.js';
 import { cleanText } from './format.js';
+import { sanitizeList } from './util.js';
 
 // Vereinheitlicht Kaliber-Schreibweisen für den Vergleich:
 // "9×19" = "9x19" = "9mm Luger" = "9 mm Para", ".22lr" = ".22 LR" = ".22 l.f.B.",
@@ -240,19 +241,5 @@ export function describeAmmoBallistics(b) {
 }
 
 export function sanitizeAmmoList(list) {
-  if (!Array.isArray(list)) return [];
-  const result = [];
-  const names = new Set();
-  const ids = new Set();
-  list.forEach(raw => {
-    const rec = sanitizeAmmoRecord(raw);
-    if (!rec) return;
-    const key = rec.name.toLowerCase();
-    if (names.has(key)) return;
-    if (ids.has(rec.id)) rec.id = createAmmoId();
-    names.add(key);
-    ids.add(rec.id);
-    result.push(rec);
-  });
-  return result;
+  return sanitizeList(list, sanitizeAmmoRecord, { newId: createAmmoId });
 }

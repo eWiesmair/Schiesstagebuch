@@ -7,23 +7,18 @@
 import { MAX_ENC_LENGTH } from '../core/cloudRules.js';
 import { describeCloudError, isKnownCloudError } from '../core/cloudSetup.js';
 import {
-  AUTO_SYNC_DEBOUNCE_MS, AUTO_SYNC_META_KEY, buildLocalRecordIndex, CLOUD_SYNC_META_KEY, compareSyncState, decideAutoSync,
-  countSkipped, describeSyncBadge, describeSyncPlan, describeSyncResult, isAccountSwitch, nextReadCursor, planCloudRead, planPendingUpload, summarizeLocalJournal,
-  SYNC_KIND_LABELS, SYNC_KINDS, SYNC_SCHEMA_VERSION
+  AUTO_SYNC_DEBOUNCE_MS, AUTO_SYNC_META_KEY, buildLocalRecordIndex, CLOUD_SYNC_META_KEY, compareSyncState,
+  decideAutoSync, countSkipped, describeSyncBadge, describeSyncPlan, describeSyncResult, isAccountSwitch,
+  nextReadCursor, planCloudRead, planPendingUpload, summarizeLocalJournal, SYNC_KIND_LABELS, SYNC_KINDS,
+  SYNC_SCHEMA_VERSION
 } from '../core/cloudSync.js';
 import { CryptoError, decryptJson, encryptJson } from '../core/crypto.js';
-import { sanitizeAmmoList } from '../core/ammo.js';
-import { sanitizeOpticList } from '../core/optics.js';
-import { sanitizeComboList } from '../core/combos.js';
-import { sanitizeAuthorityLog } from '../core/authority.js';
 import {
-  dbApplyRemoteChanges, dbClearSyncedMarks, dbDeleteMeta, dbGetJournal, dbGetMeta, dbGetTrash, dbMarkSynced, dbReadSyncState, dbSetMeta, onJournalChange
+  dbApplyRemoteChanges, dbClearSyncedMarks, dbDeleteMeta, dbGetJournal, dbGetMeta, dbGetTrash, dbMarkSynced,
+  dbReadSyncState, dbSetMeta, onJournalChange
 } from '../core/db.js';
 import { formatDateTime, plural } from '../core/format.js';
 import { MANTIS_DELETED_META_KEY, mergeMantisDeletedIds, sanitizeJournal } from '../core/journal.js';
-import { resolveStartupMasterData, sanitizeWeaponList } from '../core/masterdata.js';
-import { sanitizeClubList, sanitizeShooter } from '../core/people.js';
-import { sanitizeRangeList } from '../core/ranges.js';
 import { sanitizeTrash } from '../core/trash.js';
 import { deleteAllRecords, listRecords, listRecordsSince, putRecord } from '../cloud/firebase.js';
 import { store } from '../store.js';
@@ -35,6 +30,7 @@ import { byId } from './dom.js';
 import { switchView } from './editor.js';
 import { applyIncomingRecordOptions } from './record.js';
 import { loadSettingsFromDb } from './storage.js';
+import { readMasterData } from '../core/masterLists.js';
 
 const UPLOAD_PARALLEL = 8;
 
@@ -351,17 +347,7 @@ async function uploadAll(cmp, state, uid, key) {
 
 // Store und Ansichten nach eingespielten Cloud-Ständen neu laden
 async function reloadFromDb() {
-  store.customWeapons = sanitizeWeaponList(await dbGetMeta('customWeapons', []));
-  store.customAmmo = sanitizeAmmoList(await dbGetMeta('customAmmo', []));
-  store.customOptics = sanitizeOpticList(await dbGetMeta('customOptics', []));
-  store.customCombos = sanitizeComboList(await dbGetMeta('customCombos', []));
-  store.customRanges = sanitizeRangeList(await dbGetMeta('customRanges', []));
-  store.shooter = sanitizeShooter(await dbGetMeta('shooterProfile', null));
-  store.clubs = sanitizeClubList(await dbGetMeta('clubs', []));
-  store.authorityLog = sanitizeAuthorityLog(await dbGetMeta('authorityLog', []));
-  const master = resolveStartupMasterData(await dbGetMeta('scoringProfiles', null), await dbGetMeta('targets', null));
-  store.scoringProfiles = master.profiles;
-  store.targets = master.targets;
+  Object.assign(store, (await readMasterData(dbGetMeta)).values);
   store.trash = sanitizeTrash(await dbGetTrash());
   store.mantisDeletedIds = mergeMantisDeletedIds(await dbGetMeta(MANTIS_DELETED_META_KEY, []));
   await loadSettingsFromDb();
