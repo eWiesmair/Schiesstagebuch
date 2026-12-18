@@ -114,6 +114,11 @@ test('MantisX-CSV-Import: nach dem Import geändert, entfernt oder gelöscht →
   await expect(page.locator('#sensorRuns .sensor-run')).toHaveCount(2);
   await page.locator('#sensorRuns [data-action="remove"]').first().click();
   await expect(page.locator('#sensorRuns .sensor-run')).toHaveCount(1);
+  await page.click('#toastAction'); // Rückgängig
+  await expect(page.locator('#sensorRuns .sensor-run')).toHaveCount(2);
+  await page.locator('#sensorRuns [data-action="remove"]').first().click();
+  await expect(page.locator('#toastText')).toHaveText('Durchgang entfernt');
+  await expect(page.locator('#sensorRuns .sensor-run')).toHaveCount(1);
   await saveSession(page);
   await goHome(page);
 

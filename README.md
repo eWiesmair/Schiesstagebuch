@@ -29,6 +29,7 @@ Details: [docs/Speicherkonzept.md](docs/Speicherkonzept.md); Performance bei vie
 | [docs/Firebase-Sync-Konzept.md](docs/Firebase-Sync-Konzept.md) | Entwicklung | Cloud-Abgleich: Architektur, Verschlüsselung, Datenmodell, Ablauf, Konfliktregeln, Sicherheitsregeln, Tests, offene Punkte |
 | [docs/Speicherkonzept.md](docs/Speicherkonzept.md) | beide | Wo die Daten liegen, Risiken, Schutzebenen (Backup, Papierkorb, Import), Gerätehinweise |
 | [docs/Performance-Konzept.md](docs/Performance-Konzept.md) | Entwicklung | Performance bei vielen Einträgen: Analyse, Entscheidungen, Messungen (`npm run test:perf`) |
+| [docs/Code-Analyse.md](docs/Code-Analyse.md) | Entwicklung | Code-Analyse: Doppelungen, Schönheitsfehler, verschieden gelöste Abläufe; Aufräum-Pakete A–E mit Status |
 | [docs/SQL-Sync-Konzept.md](docs/SQL-Sync-Konzept.md) | Archiv | verworfener Weg mit eigenem SQL-Server (nur Stufe 1 „Journal, Papierkorb“ umgesetzt) |
 | [docs/Scheibenfoto-KI.md](docs/Scheibenfoto-KI.md) | beide | Scheibenfoto mit Claude oder Gemini auswerten: Einrichtung, Ablauf am Stand, Link-Format, Ringberechnung, Trefferbild-PNG |
 | [HANDOFF.md](HANDOFF.md) | Entwicklung | aktueller Arbeitsstand, offene Punkte, nächster Schritt |
@@ -262,7 +263,7 @@ Formulare der Ansicht (Stammdaten, Nachweis).
   Zusatzspalte „je 1 m/s“ aus (Seite für 1 m/s Wind voll von der Seite, ohne Drall-Abdrift – für Windwechsel am Stand
   mal Windstärke nehmen). **Messpunkte**: „Treffer bestätigen“ speichert zur gewählten Entfernung die tatsächlich
   nötige Höhe (gedrehte Klicks bzw. Winkel, vorbelegt mit dem Rechnerwert, plus Lage der Gruppe in cm hoch/tief) samt
-  Datum, Wetter und Winkel an der Kombination (Liste, Löschen mit Rückfrage; abgeglichen und im Backup). Optiken ohne
+  Datum, Wetter und Winkel an der Kombination (Liste, Löschen mit Rückfrage und Rückgängig; abgeglichen und im Backup). Optiken ohne
   Klicks (Prisma mit Absehen „nur halten“, z. B. VEP-CDR) fragen auch hier keine Klicks, sondern die Korrektur als Winkel
   (gedreht + gehalten). Punkte aus einem später gelöschten Eintrag bleiben und zählen weiter („aus gelöschtem Eintrag“). **Abgleich**:
   passt genau einen Wert an die Messpunkte an – die wirksame V0, bei gemessener V0 einen Faktor auf den BC (auf
@@ -299,6 +300,10 @@ Formulare der Ansicht (Stammdaten, Nachweis).
   Personennamen oder Mitgliedsdaten, da öffentlich abrufbar) liegt neben
   der App auf GitHub Pages und wird nur auf Knopfdruck geladen (nicht im App-HTML, nicht im Offline-Cache; nur mit
   Internet). Aktualisieren: Datei im Git ersetzen und mergen – kein App-Update nötig.
+- **Löschen – überall gleich** (`deleteWithUndo` in `ui/dialogs.js`): Rückfrage (Knopf nennt die Aktion, z. B.
+  „Löschen“, „Treffer leeren“), danach „Rückgängig“ im Hinweis (10 s) – für Einträge, „Tagebuch leeren“, Stammdaten,
+  Messpunkte, „Alle Treffer leeren“; ein MantisX-Durchgang (✕) wird ohne Rückfrage entfernt, nur mit „Rückgängig“.
+  Ausnahmen mit eigener deutlicher Rückfrage und ohne Rückgängig: endgültig aus dem Papierkorb löschen und Cloud-Daten löschen.
 - **Bereinigung** (Einstellungen → „Bereinigung“): Papierkorb (gelöschte Einträge und „Tagebuch leeren“ – 30 Tage
   wiederherstellbar, einzeln endgültig löschen oder Papierkorb leeren) und „Cloud-Daten löschen und neu hochladen“.
 - **Einstellungen – Aufbau:** **Übersicht** mit einer Zeile je Bereich (Funktionen, Sicherung, Cloud & Datenbank,

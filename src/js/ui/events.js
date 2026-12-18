@@ -11,7 +11,7 @@ import { bindBallisticsEvents } from './ballistics.js';
 import { closeTopOverlay } from './backButton.js';
 import { bindCollapsibleSections } from './collapsible.js';
 import { settingsBackTarget } from './settingsNav.js';
-import { closeConfirm, closeZoomModal, openConfirm, openZoomModal, showToast } from './dialogs.js';
+import { closeConfirm, closeZoomModal, deleteWithUndo, openZoomModal, showToast } from './dialogs.js';
 import { applyFormat, applyIpscFormat, renderDisciplineUI, setWithFormat, updateCompetitionField } from './discipline.js';
 import { byId } from './dom.js';
 import { bindSensorEvents } from './sensor.js';
@@ -34,7 +34,7 @@ import { closeAuthorityForm } from './proof.js';
 import { canvas, renderCanvas } from './preview.js';
 import { confirmDeleteSession, openCaptureFromHome, returnFromEditorToEntry, saveCurrentSession, startNewSession } from './sessions.js';
 import { bindSetupCards, openAllSetupCards } from './setupCards.js';
-import { confirmEmptyTrash, moveSessionsToTrash } from './trash.js';
+import { confirmEmptyTrash, moveSessionsToTrash, restoreSessionsFromTrash } from './trash.js';
 import { isShotPlotOpen } from './shotPlot.js';
 import { renderStatsView } from './statsView.js';
 
@@ -110,20 +110,33 @@ export function bindEvents() {
   byId('btnKeyNextRound').addEventListener('click', handleNextRound);
 
   byId('btnClearAll').addEventListener('click', () => {
-    const isIpscMode = store.state.scoringMode === 'ipsc';
-    openConfirm(
-      'Alle Treffer leeren?',
-      isIpscMode
+    const st = store.state;
+    const mode = st.scoringMode;
+    const isIpscMode = mode === 'ipsc';
+    const before = JSON.parse(JSON.stringify({ rounds: st.rounds, ipscTime: st.ipscTime, ipscNoShoots: st.ipscNoShoots, ipscProcedurals: st.ipscProcedurals }));
+    deleteWithUndo({
+      title: 'Alle Treffer leeren?',
+      message: isIpscMode
         ? 'Alle Treffer sowie Zeit, No-Shoots und Verfahrensfehler dieser Aktivität zurücksetzen?'
-        : 'Möchtest du alle eingetragenen Treffer dieser Aktivität leeren?',
-      () => {
-        store.state.rounds = normalizeRows([], getTargetPlan(store.state));
-        if (isIpscMode) Object.assign(store.state, { ipscTime: '', ipscNoShoots: 0, ipscProcedurals: 0 });
+        : 'Alle eingetragenen Treffer dieser Aktivität leeren?',
+      okLabel: 'Treffer leeren',
+      done: 'Treffer geleert',
+      undone: 'Treffer wiederhergestellt',
+      remove: () => {
+        st.rounds = normalizeRows([], getTargetPlan(st));
+        if (isIpscMode) Object.assign(st, { ipscTime: '', ipscNoShoots: 0, ipscProcedurals: 0 });
         store.activeRound = 0; store.activeShot = 0;
         markDirty(); renderAllEditorUI();
-        showToast('Treffer geleert');
+      },
+      // nur, solange dieselbe Aktivität mit gleichem Ablauf offen ist
+      undo: () => {
+        if (store.state !== st || st.scoringMode !== mode) return false;
+        Object.assign(st, isIpscMode ? before : { rounds: before.rounds });
+        st.rounds = normalizeRows(st.rounds, getTargetPlan(st));
+        markDirty(); renderAllEditorUI();
+        return true;
       }
-    );
+    });
   });
 
   // IPSC: Zeit & Strafen
@@ -253,26 +266,25 @@ export function bindEvents() {
   byId('btnHomeCreateProfile').addEventListener('click', () => gotoMaster('profiles'));
   document.querySelectorAll('input[name="shareCategory"]').forEach(el => el.addEventListener('change', renderShareSelection));
   byId('btnWipeDatabase').addEventListener('click', () => {
-    openConfirm(
-      'Gesamtes Tagebuch leeren?',
-      `Alle ${store.sessions.length} Einträge kommen in den Papierkorb und können dort 30 Tage lang wiederhergestellt werden. Stammdaten bleiben erhalten.`,
-      async () => {
-        try {
-          await moveSessionsToTrash(store.sessions.map(s => s.id));
-        } catch (err) {
-          console.error('Tagebuch leeren fehlgeschlagen:', err);
-          showToast('Tagebuch leeren fehlgeschlagen.');
-          return;
-        }
+    let ids = [];
+    deleteWithUndo({
+      title: 'Gesamtes Tagebuch leeren?',
+      message: `Alle ${store.sessions.length} Einträge kommen in den Papierkorb und können dort 30 Tage lang wiederhergestellt werden. Stammdaten bleiben erhalten.`,
+      okLabel: 'Leeren',
+      done: 'Tagebuch geleert – Einträge im Papierkorb',
+      undone: 'Einträge wiederhergestellt',
+      failed: 'Tagebuch leeren fehlgeschlagen.',
+      remove: async () => {
+        ids = store.sessions.map(s => s.id);
+        await moveSessionsToTrash(ids);
         store.state = createNewEditorState();
         store.isDirty = false;
         saveDraftToLocal();
         openAllSetupCards();
         renderAllEditorUI();
-        showToast('Tagebuch geleert – Einträge im Papierkorb');
       },
-      { okLabel: 'Leeren' }
-    );
+      undo: async () => (await restoreSessionsFromTrash(ids)) > 0
+    });
   });
   byId('btnEmptyTrash').addEventListener('click', confirmEmptyTrash);
 

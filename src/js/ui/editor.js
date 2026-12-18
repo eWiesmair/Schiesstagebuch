@@ -166,14 +166,16 @@ export function selectScoringProfileById(id) {
     openConfirm(
       'Wertungsart wechseln?',
       `„${profile.name}“ nutzt ${{ ipsc: 'IPSC (Ziele)', plates: 'Fallscheiben (Treffer/Fehler)' }[profile.mode] || 'Ringe/Punkte (Runden)'}. Die ${hits} eingetragenen Treffer werden dabei geleert.`,
-      apply
+      apply,
+      { okLabel: 'Treffer entfernen' }
     );
   } else if (!modeChanges && lost > 0) {
     renderSetupUI();
     openConfirm(
       'Scheibe wechseln?',
       `„${profile.name}“ wertet bis ${ringMax}. ${lost} ${lost === 1 ? 'Treffer ist' : 'Treffer sind'} höher und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
-      apply
+      apply,
+      { okLabel: 'Treffer entfernen' }
     );
   } else {
     apply();

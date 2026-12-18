@@ -8,7 +8,7 @@ import {
 } from '../core/sensor.js';
 import { summarizeLaserShots } from '../core/laser.js';
 import { store } from '../store.js';
-import { openConfirm, showToast } from './dialogs.js';
+import { deleteWithUndo, openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { markDirty } from './draft.js';
 import { canMoveRunsFromEntry, openMoveRunModal } from './moveRun.js';
@@ -72,13 +72,30 @@ export function addSensorRun() {
   if (inputs.length) inputs[inputs.length - 1].focus();
 }
 
+// ✕ an einem Durchgang: sofort entfernen, „Rückgängig“ im Hinweis (ui/dialogs.js deleteWithUndo). Rückgängig nur,
+// solange dieselbe Aktivität im Editor offen ist.
 export function removeSensorRun(index) {
   const list = runs();
   if (!list[index]) return;
-  rememberRemovedMantisRuns(store.state, list.splice(index, 1));
-  markDirty();
-  renderSensorUI();
-  renderCanvas();
+  const st = store.state;
+  const run = list[index];
+  const skippedBefore = st.mantisSkipped;
+  const refresh = () => { markDirty(); renderSensorUI(); renderCanvas(); };
+  deleteWithUndo({
+    done: 'Durchgang entfernt',
+    undone: 'Durchgang wiederhergestellt',
+    remove: () => {
+      rememberRemovedMantisRuns(st, list.splice(index, 1));
+      refresh();
+    },
+    undo: () => {
+      if (store.state !== st || runs().includes(run)) return false;
+      runs().splice(Math.min(index, runs().length), 0, run);
+      st.mantisSkipped = skippedBefore;
+      refresh();
+      return true;
+    }
+  });
 }
 
 // Eingabe in einem Durchgang (Text wird beim Tippen nicht umformatiert, siehe renderSensorUI)

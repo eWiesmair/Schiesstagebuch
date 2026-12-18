@@ -63,6 +63,24 @@ test('Training erfassen, speichern und nach Neuladen im Tagebuch öffnen', async
   await visible(page, 'viewEditor');
 });
 
+test('Alle Treffer leeren: Rückfrage, dann Rückgängig im Hinweis', async ({ page }) => {
+  await captureHits(page, ['9', 'T', '8']);
+  const hits = () => page.evaluate(() => {
+    const draft = JSON.parse(localStorage.getItem('schiesstagebuch_draft_v3'));
+    return draft.state.rounds.flat().filter(Boolean);
+  });
+  await expect.poll(hits).toEqual(['9', '10', '8']);
+  await page.click('#btnClearAll');
+  await expect(page.locator('#confirmTitle')).toHaveText('Alle Treffer leeren?');
+  await expect(page.locator('#btnConfirmOk')).toHaveText('Treffer leeren');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#toastText')).toHaveText('Treffer geleert');
+  await expect.poll(hits).toEqual([]);
+  await page.click('#toastAction');
+  await expect(page.locator('#toastText')).toHaveText('Treffer wiederhergestellt');
+  await expect.poll(hits).toEqual(['9', '10', '8']);
+});
+
 test('Tagebuch-Suche filtert die Einträge', async ({ page }) => {
   await captureHits(page, ['9']);
   await saveSession(page);

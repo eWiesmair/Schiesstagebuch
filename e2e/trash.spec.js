@@ -67,6 +67,33 @@ test('Papierkorb: Eintrag löschen, wiederherstellen und Änderungsprotokoll', a
 
   await goHome(page);
   await expect(page.locator('#homeLogbookInfo')).toContainText('1 Eintrag');
+
+  // Löschen mit „Rückgängig“ im Hinweis: Eintrag sofort zurück, Papierkorb wieder leer
+  await page.click('#homeTileLogbook');
+  await page.locator('#logbookList > *').first().click();
+  await page.click('#btnEntryDelete');
+  await expect(page.locator('#confirmMessage')).toContainText('Danach kurz rückgängig machbar.');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#toastText')).toHaveText('Eintrag in den Papierkorb verschoben');
+  await page.click('#toastAction');
+  await expect(page.locator('#toastText')).toHaveText('Eintrag wiederhergestellt');
+  await expect(page.locator('#logbookList > *')).toHaveCount(1);
+  await expect.poll(async () => sessionEntry(await readJournal(page)).d).toBeUndefined();
+  await goHome(page);
+  await openBackupSection(page, 'backupCleanup');
+  await visible(page, 'trashEmpty');
+});
+
+test('Eintrag im Editor löschen und rückgängig: Editor zeigt ihn wieder als gespeichert', async ({ page }) => {
+  await captureHits(page, ['9', 'T']);
+  await saveSession(page);
+  await page.click('#btnDeleteCurrentSession');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#btnDeleteCurrentSession')).toBeHidden();
+  await page.click('#toastAction');
+  await expect(page.locator('#toastText')).toHaveText('Eintrag wiederhergestellt');
+  await expect(page.locator('#btnDeleteCurrentSession')).toBeVisible();
+  await expect(page.locator('#btnSaveAsCopy')).toBeVisible();
 });
 
 test('Papierkorb: Tagebuch leeren, endgültig löschen und Papierkorb leeren', async ({ page }) => {
@@ -78,6 +105,16 @@ test('Papierkorb: Tagebuch leeren, endgültig löschen und Papierkorb leeren', a
   await openBackupSection(page, 'backupCleanup');
   await page.click('#btnWipeDatabase');
   await expect(page.locator('#confirmMessage')).toContainText('Alle 3 Einträge');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#backupCountSessions')).toHaveText('0');
+  await expect(page.locator('#trashList > *')).toHaveCount(3);
+
+  // Rückgängig holt alle zurück, dann erneut leeren
+  await page.click('#toastAction');
+  await expect(page.locator('#toastText')).toHaveText('Einträge wiederhergestellt');
+  await expect(page.locator('#backupCountSessions')).toHaveText('3');
+  await expect(page.locator('#trashList > *')).toHaveCount(0);
+  await page.click('#btnWipeDatabase');
   await page.click('#btnConfirmOk');
   await expect(page.locator('#backupCountSessions')).toHaveText('0');
 

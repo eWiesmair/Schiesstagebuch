@@ -10,7 +10,7 @@ import { clampFutureTimestamps, toStoredSession, upgradeSessionSummary } from '.
 import { TRASH_DAYS } from '../core/trash.js';
 import { store } from '../store.js';
 import { renderBackupView } from './backup.js';
-import { openConfirm, showToast } from './dialogs.js';
+import { deleteWithUndo, openConfirm, showToast } from './dialogs.js';
 import { pickDiscipline } from './discipline.js';
 import { saveDraftToLocal } from './draft.js';
 import { renderHomeView } from './home.js';
@@ -19,7 +19,7 @@ import { openEntryView } from './entryView.js';
 import { renderLogbookView } from './logbook.js';
 import { openAllSetupCards } from './setupCards.js';
 import { renderStatsView } from './statsView.js';
-import { moveSessionsToTrash } from './trash.js';
+import { moveSessionsToTrash, restoreSessionsFromTrash } from './trash.js';
 
 export function buildSessionPayload(forceNewId = false) {
   const nowIso = new Date().toISOString();
@@ -277,31 +277,42 @@ export function openCaptureFromHome() {
   );
 }
 
+// Eintrag löschen: Rückfrage, Papierkorb (30 Tage) und „Rückgängig“ im Hinweis (ui/dialogs.js deleteWithUndo)
 export function confirmDeleteSession(id) {
   const found = store.sessions.find(s => s.id === id);
   if (!found) return;
-  openConfirm(
-    'Eintrag löschen?',
-    `Der Eintrag vom ${formatShortDate(found.date)}${getWeaponLabel(found) ? ` (${getWeaponLabel(found)})` : ''} kommt in den Papierkorb und kann dort ${TRASH_DAYS} Tage lang wiederhergestellt werden (Einstellungen → Bereinigung → Papierkorb).`,
-    async () => {
-      try {
-        await moveSessionsToTrash([id]);
-      } catch (err) {
-        console.error('Löschen fehlgeschlagen:', err);
-        showToast('Löschen fehlgeschlagen.');
-        return;
-      }
+  // War er im Editor offen und wurde dort seither nicht geändert, bekommt der Editor beim Rückgängig den Eintrag wieder
+  let editorBefore = null;
+  deleteWithUndo({
+    title: 'Eintrag löschen?',
+    message: `Der Eintrag vom ${formatShortDate(found.date)}${getWeaponLabel(found) ? ` (${getWeaponLabel(found)})` : ''} kommt in den Papierkorb und kann dort ${TRASH_DAYS} Tage lang wiederhergestellt werden (Einstellungen → Bereinigung → Papierkorb).`,
+    done: 'Eintrag in den Papierkorb verschoben',
+    undone: 'Eintrag wiederhergestellt',
+    remove: async () => {
+      await moveSessionsToTrash([id]);
       if (store.state.id === id) {
+        const wasDirty = store.isDirty;
         store.state.id = null;
         store.state.createdAt = null;
         store.state.updatedAt = null;
         store.isDirty = true;
         saveDraftToLocal();
+        if (!wasDirty) editorBefore = JSON.stringify(store.state);
       }
       renderSessionStatusUI();
       if (store.activeView === 'entry' && store.viewEntryId === id) switchView('logbook');
-      showToast('Eintrag in den Papierkorb verschoben');
     },
-    { okLabel: 'Löschen' }
-  );
+    undo: async () => {
+      if (!(await restoreSessionsFromTrash([id]))) return false;
+      const restored = store.sessions.find(s => s.id === id);
+      if (editorBefore && restored && !store.state.id && JSON.stringify(store.state) === editorBefore) {
+        store.state = cloneSessionToEditor(restored);
+        store.isDirty = false;
+        saveDraftToLocal();
+        renderAllEditorUI();
+      }
+      renderSessionStatusUI();
+      return true;
+    }
+  });
 }
