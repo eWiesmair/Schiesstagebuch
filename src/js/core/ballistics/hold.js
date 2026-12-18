@@ -3,18 +3,14 @@
 // Raster der Schusstafel und die auf dem Gerät gemerkten Eingaben des Rechners.
 import { findReticle } from '../reticles.js';
 import { MOA_PER_MRAD } from '../shotPlot.js';
+import { formatFixed } from '../format.js';
+import { unitShort } from '../optics.js';
 
 export const OUTPUT_MODES = ['turret', 'reticle', 'combined'];
 export const OUTPUT_MODE_LABELS = { turret: 'Turm', reticle: 'Absehen', combined: 'Kombiniert' };
 // Schusstafel: höchstens so viele Zeilen
 export const MAX_TABLE_ROWS = 60;
 
-// Zahl mit Komma; gerundete Null ohne Minus („0,0“ statt „−0,0“)
-const de = (n, digits = 1) => {
-  const s = n.toFixed(digits);
-  return (Number(s) === 0 ? s.replace('-', '') : s).replace('.', ',').replace(/^-/, '−');
-};
-const unitShort = (unit) => (unit === 'moa' ? 'MOA' : 'mrad');
 const toUnit = (mrad, unit) => (unit === 'moa' ? mrad * MOA_PER_MRAD : mrad);
 const finite = (n) => typeof n === 'number' && Number.isFinite(n);
 
@@ -219,14 +215,14 @@ function travelWarnings(row, optic, mode, exact) {
     // über dem Zero-Stop-Weg steht der Anschlag samt Rest schon in elevation.stop (Kombiniert: Rest wird gehalten)
     const overStop = mode === 'combined' || (optic.zeroStop && finite(optic.travelAboveZero) && up > optic.travelAboveZero + half);
     if (!overStop && optic.zeroStop && up < -half) {
-      out.push(`Zero-Stop: unter den Fleck nicht drehbar – ${de((Math.abs(row.upMrad) * row.range) / 10, 0)} cm tiefer halten.`);
+      out.push(`Zero-Stop: unter den Fleck nicht drehbar – ${formatFixed((Math.abs(row.upMrad) * row.range) / 10, 0)} cm tiefer halten.`);
     } else if (!overStop && finite(optic.travelElevation) && optic.travelElevation > 0 && Math.abs(up) > optic.travelElevation / 2) {
-      out.push(`Höhe über der Hälfte des Verstellwegs (${de(optic.travelElevation, 0)} ${u}) – Restweg der Optik prüfen.`);
+      out.push(`Höhe über der Hälfte des Verstellwegs (${formatFixed(optic.travelElevation, 0)} ${u}) – Restweg der Optik prüfen.`);
     }
     if (!finite(optic.clickValue)) out.push('Klickwert der Optik fehlt – Turm nur als Winkel.');
   }
   if (mode === 'turret' && finite(optic.travelWindage) && optic.travelWindage > 0 && Math.abs(right) > optic.travelWindage / 2) {
-    out.push(`Seite über der Hälfte des Verstellwegs (${de(optic.travelWindage, 0)} ${u}).`);
+    out.push(`Seite über der Hälfte des Verstellwegs (${formatFixed(optic.travelWindage, 0)} ${u}).`);
   }
   if (mode !== 'turret' && !exact) {
     out.push('Kalibrier-Vergrößerung der Optik fehlt – der Haltepunkt stimmt nur bei der Vergrößerung, für die das Absehen gilt.');
@@ -312,5 +308,5 @@ const CLOCK_WORDS = {
 };
 export function windText(speed, clock) {
   if (!finite(speed) || speed <= 0) return 'kein Wind';
-  return `${de(speed)} m/s ${CLOCK_WORDS[clock] || ''} (${clock} Uhr)`;
+  return `${formatFixed(speed)} m/s ${CLOCK_WORDS[clock] || ''} (${clock} Uhr)`;
 }

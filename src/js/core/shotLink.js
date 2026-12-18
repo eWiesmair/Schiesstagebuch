@@ -7,6 +7,7 @@
 import { MAX_RING_MAX, MAX_ROUNDS, MAX_SHOTS_PER_ROUND, MIN_RING_MAX } from './constants.js';
 import { MAX_PLOT_MM, normalizeCaliberMm, ringRadius } from './shotPlot.js';
 import { defaultTargets, describeTargetScoring, getTargetGeometry, targetCodeFromName } from './targets.js';
+import { formatMm1 } from './format.js';
 
 export const SHOT_LINK_PREFIX = '#treffer';
 export const SHOT_LINK_VERSION = 1;
@@ -100,7 +101,6 @@ export function buildShotLink(base, { code = 'praezision', ringMax = null, calib
   return `${base}${SHOT_LINK_PREFIX}?${parts.join('&')}`;
 }
 
-const fmtMm = (v) => String(Math.round(v * 10) / 10).replace('.', ',');
 
 /** Eine Zeile je Kürzel: Aufbau, Radien und Wertungen (max) der Scheiben mit diesem Kürzel. */
 function describeTargetsForPhoto(targets) {
@@ -115,12 +115,12 @@ function describeTargetsForPhoto(targets) {
     const black = t.blackFrom ? `schwarzer Spiegel ${t.blackFrom}–${t.rings}` : 'ohne schwarzen Spiegel';
     const inner = t.innerDiameter > 0 ? `, innen ${t.innerLabel === 'Innenzehner' ? 'Innenzehner' : `unbeschriftete ${t.innerLabel}`}` : '';
     const radii = [];
-    if (geo.rX > 0) radii.push(`${t.innerLabel} ${fmtMm(geo.rX)} mm`);
-    radii.push(`${t.rings} = ${fmtMm(geo.rTop)} mm`);
-    if (t.blackFrom && t.blackFrom < t.rings) radii.push(`${t.blackFrom} = ${fmtMm(ringRadius(geo, t.blackFrom))} mm (Rand des Spiegels)`);
-    if (t.rings > 1) radii.push(`jeder weitere Ring +${fmtMm(geo.step)} mm`, `1 = ${fmtMm(ringRadius(geo, 1))} mm`);
+    if (geo.rX > 0) radii.push(`${t.innerLabel} ${formatMm1(geo.rX)} mm`);
+    radii.push(`${t.rings} = ${formatMm1(geo.rTop)} mm`);
+    if (t.blackFrom && t.blackFrom < t.rings) radii.push(`${t.blackFrom} = ${formatMm1(ringRadius(geo, t.blackFrom))} mm (Rand des Spiegels)`);
+    if (t.rings > 1) radii.push(`jeder weitere Ring +${formatMm1(geo.step)} mm`, `1 = ${formatMm1(ringRadius(geo, 1))} mm`);
     const scorings = list.map(x => `${describeTargetScoring(x)} (max=${x.ringMax})`).join(', ');
-    return `- ${code} („${list.map(x => x.name).join('“, „')}“): Ringe 1–${t.rings}${inner}, ${black}. Radius ab Mitte: ${radii.join(' · ')}. Grenzfall ⚠ unter ${fmtMm(geo.border)} mm. Wertungen: ${scorings}.`;
+    return `- ${code} („${list.map(x => x.name).join('“, „')}“): Ringe 1–${t.rings}${inner}, ${black}. Radius ab Mitte: ${radii.join(' · ')}. Grenzfall ⚠ unter ${formatMm1(geo.border)} mm. Wertungen: ${scorings}.`;
   }).join('\n');
 }
 

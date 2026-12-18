@@ -7,20 +7,16 @@ import {
 import { drawableReticle, markScale } from '../../core/ballistics/reticleDraw.js';
 import { comboLabel } from '../../core/combos.js';
 import { dbGetMeta, dbSetMeta } from '../../core/db.js';
+import { formatFixed } from '../../core/format.js';
 import { store } from '../../store.js';
 
 // Zahl mit Komma; gerundete Null ohne Minus („0,0“ statt „−0,0“)
-export const de = (n, digits = 1) => {
-  const s = n.toFixed(digits);
-  return (Number(s) === 0 ? s.replace('-', '') : s).replace('.', ',').replace(/^-/, '−');
-};
 export const refs = () => ({ weapons: store.customWeapons, optics: store.customOptics, ammo: store.customAmmo });
-export const unitShort = (unit) => (unit === 'moa' ? 'MOA' : 'mrad');
 
 export let state = sanitizeCalcState(null);
 let loaded = false;
 let saveTimer = null;
-export const magText = (m) => `${de(m, m % 1 ? 1 : 0)}×`;
+export const magText = (m) => `${formatFixed(m, m % 1 ? 1 : 0)}×`;
 
 // Gemerkte Eingaben beim Start laden (gerätebezogen)
 export async function loadBallisticsCalc() {
@@ -86,4 +82,4 @@ export function weatherOf(combo) {
   };
 }
 
-export const weatherLine = (w) => `${de(w.tempC, 0)} °C · ${de(w.pressureHpa, 0)} hPa${state.humidity !== null ? ` · ${de(w.humidity, 0)} %` : ''}`;
+export const weatherLine = (w) => `${formatFixed(w.tempC, 0)} °C · ${formatFixed(w.pressureHpa, 0)} hPa${state.humidity !== null ? ` · ${formatFixed(w.humidity, 0)} %` : ''}`;

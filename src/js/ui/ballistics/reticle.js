@@ -3,9 +3,10 @@ import { fieldOfView, magRange, viewMags } from '../../core/ballistics/hold.js';
 import {
   drawableReticle, markCaption, outsideAdvice, reticleMark, reticleSvg, reticleViews, viewFrame
 } from '../../core/ballistics/reticleDraw.js';
-import { findCatalogOptic } from '../../core/optics.js';
+import { formatFixed } from '../../core/format.js';
+import { findCatalogOptic, unitShort } from '../../core/optics.js';
 import { byId } from '../dom.js';
-import { currentCombo, de, magOf, magText, opticOf, scaleOf, sfpOf, state, unitShort } from './calcState.js';
+import { currentCombo, magOf, magText, opticOf, scaleOf, sfpOf, state } from './calcState.js';
 import { holdTag, renderBallisticsView } from './view.js';
 
 // Absehen-Grafik: was zuletzt gezeichnet wurde (für das Vollbild) und Zoom/Ausschnitt im Vollbild
@@ -67,7 +68,7 @@ function renderViewChips(wrapId) {
   note.className = 'text-[11px] text-slate-400 text-center leading-snug pt-1';
   note.textContent = retView.view === 'auto'
     ? 'FFP: Haltewerte gelten bei jeder Vergrößerung. Die Ansicht zeigt nur einen anderen Ausschnitt.'
-    : `FFP: Haltewerte gelten bei jeder Vergrößerung. Sehfeld bei ${magText(retView.view)} ≈ ${de(retView.ffp.fov(retView.view), 0)} ${unitShort(retView.drawable.unit)} (geschätzt).`;
+    : `FFP: Haltewerte gelten bei jeder Vergrößerung. Sehfeld bei ${magText(retView.view)} ≈ ${formatFixed(retView.ffp.fov(retView.view), 0)} ${unitShort(retView.drawable.unit)} (geschätzt).`;
   wrap.appendChild(note);
 }
 
@@ -133,7 +134,7 @@ export function renderReticle(combo, optic, o) {
   const advice = outsideAdvice(drawable, o, optic);
   const u = unitShort(drawable.unit);
   const scale = scaleOf(optic, o);
-  const side = Math.abs(mark.x) >= 0.05 ? ` · ${de(Math.abs(mark.x) / scale.div)} ${mark.x < 0 ? 'L' : 'R'}` : '';
+  const side = Math.abs(mark.x) >= 0.05 ? ` · ${formatFixed(Math.abs(mark.x) / scale.div)} ${mark.x < 0 ? 'L' : 'R'}` : '';
   const t = o.elevation.turret;
   let marks;
   let caption;
@@ -142,14 +143,14 @@ export function renderReticle(combo, optic, o) {
     const w = o.windage;
     const kl = (p, isSide) => (p.clicks !== null
       ? `${isSide ? (p.clicks >= 0 ? 'R' : 'L') : (p.clicks >= 0 ? '▲' : '▼')} ${Math.abs(p.clicks)}`
-      : `${de(Math.abs(p.value))} ${isSide ? (p.value >= 0 ? 'R' : 'L') : (p.value >= 0 ? '▲' : '▼')}`);
+      : `${formatFixed(Math.abs(p.value))} ${isSide ? (p.value >= 0 ? 'R' : 'L') : (p.value >= 0 ? '▲' : '▼')}`);
     marks = { ghost, tag: `Turm ${kl(e.stop ? { ...e, clicks: e.stop.clicks, value: e.stop.value } : e, false)} · ${kl(w, true)}`, line: null };
     caption = markCaption(mark, drawable.unit, { turret: true });
   } else {
     const turretTag = t ? `Turm ${t.clicks < 0 ? '▼' : '▲'} ${Math.abs(t.clicks)} Kl.` : null;
     marks = {
       ghost: o.mode === 'combined' ? ghost : null,
-      tag: drawable.kind === 'cdr' ? holdTag(mark) : `Marke ${de(mark.y / scale.div)}${side}`,
+      tag: drawable.kind === 'cdr' ? holdTag(mark) : `Marke ${formatFixed(mark.y / scale.div)}${side}`,
       turretTag,
       // VPA-2: Zahlen stehen rechts der Achse → Schild links, damit es sie nicht verdeckt
       tagSide: drawable.kind === 'vpa2' ? -1 : null,

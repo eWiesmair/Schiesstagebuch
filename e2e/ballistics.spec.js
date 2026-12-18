@@ -192,6 +192,9 @@ test('Kombination: Auswahl nach Kaliber, Kontrolltabelle, Löschhinweis – blei
   const check = page.locator('#comboCheckBody');
   await expect(check.locator('tbody tr')).toHaveCount(3);
   await expect(check.locator('tbody tr').nth(1)).toContainText('50 m');
+  // Fleck-Zeile: Höhe 0 ohne Vorzeichen (gemeinsames Zahlenformat, nie „−0,0“)
+  await expect(check.locator('tbody tr').nth(1).locator('td').nth(1)).toHaveText('0,0');
+  await expect(check).not.toContainText('−0,0');
   await expect(check.locator('tbody tr').nth(2)).toContainText('↑');
   await expect(check).toContainText('V0 möglichst messen');
   await expect(check).toContainText('KK-Modell rechnet wie G1');

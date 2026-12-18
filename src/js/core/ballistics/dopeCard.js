@@ -3,12 +3,9 @@
 // für 1 m/s Wind voll von der Seite (3 bzw. 9 Uhr), damit man bei Windwechsel am Stand nachrechnen kann.
 import { MOA_PER_MRAD } from '../shotPlot.js';
 import { holdOutput, opticReticle, windText } from './hold.js';
+import { formatFixed } from '../format.js';
+import { unitShort } from '../optics.js';
 
-const de = (n, digits = 1) => {
-  const s = n.toFixed(digits);
-  return (Number(s) === 0 ? s.replace('-', '') : s).replace('.', ',').replace(/^-/, '−');
-};
-const unitShort = (unit) => (unit === 'moa' ? 'MOA' : 'mrad');
 const toUnit = (mrad, unit) => (unit === 'moa' ? mrad * MOA_PER_MRAD : mrad);
 const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -16,7 +13,7 @@ export const dateText = (d) => `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.$
 export const isoDate = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 
 // Haltewert mit Richtung (Absehen „nur halten“): ▲ höher / ▼ tiefer, R / L
-const hold = (v, side) => (Math.abs(v) < 0.05 ? '0' : `${side ? (v > 0 ? 'R' : 'L') : (v > 0 ? '▲' : '▼')}${de(Math.abs(v))}`);
+const hold = (v, side) => (Math.abs(v) < 0.05 ? '0' : `${side ? (v > 0 ? 'R' : 'L') : (v > 0 ? '▲' : '▼')}${formatFixed(Math.abs(v))}`);
 const clk = (c, side) => (c === null || c === undefined ? '–' : c === 0 ? '0' : `${side ? (c > 0 ? 'R' : 'L') : (c > 0 ? '▲' : '▼')}${Math.abs(c)}`);
 
 /**
@@ -29,12 +26,12 @@ export function buildDopeCard({ title, zeroM = null, trued = null, weather, wind
   const u = unitShort(unit);
   const w = weather || {};
   const meta = [
-    zeroM ? `Fleck ${de(zeroM, 0)} m` : null,
+    zeroM ? `Fleck ${formatFixed(zeroM, 0)} m` : null,
     trued || null, // z. B. „abgeglichen 08.11.2026 (V0 312 m/s)“
-    `${de(w.tempC, 0)} °C · ${de(w.pressureHpa, 0)} hPa${w.humidity !== null && w.humidity !== undefined ? ` · ${de(w.humidity, 0)} %` : ''}`
+    `${formatFixed(w.tempC, 0)} °C · ${formatFixed(w.pressureHpa, 0)} hPa${w.humidity !== null && w.humidity !== undefined ? ` · ${formatFixed(w.humidity, 0)} %` : ''}`
       + (w.source === 'zero' ? ' (Fleck-Wetter)' : w.source === 'online' && w.at ? ` (online ${w.at})` : ''),
     wind.speed > 0 ? `Wind ${windText(wind.speed, wind.clock)}` : 'kein Wind',
-    lookAngleDeg ? `Winkel ${de(lookAngleDeg, 0)}°` : null,
+    lookAngleDeg ? `Winkel ${formatFixed(lookAngleDeg, 0)}°` : null,
     dateText(date)
   ].filter(Boolean);
 
@@ -52,22 +49,22 @@ export function buildDopeCard({ title, zeroM = null, trued = null, weather, wind
     if (up.stop) stopped = true;
     const c = calm && calm[i];
     const p = perMs && perMs[i];
-    const one = c && p ? de(toUnit(Math.abs(p.rightMrad - c.rightMrad), unit), 2) : '–';
-    const tail = [one, de(r.velocity, 0), r.energyJ === null || r.energyJ === undefined ? '–' : de(r.energyJ, 0)];
+    const one = c && p ? formatFixed(toUnit(Math.abs(p.rightMrad - c.rightMrad), unit), 2) : '–';
+    const tail = [one, formatFixed(r.velocity, 0), r.energyJ === null || r.energyJ === undefined ? '–' : formatFixed(r.energyJ, 0)];
     if (holdOnly) return [String(range), hold(up.value, false), hold(o.windage.value, true), ...tail];
     return [
       String(range),
       up.stop ? `${clk(up.stop.clicks, false)}+` : clk(up.clicks, false),
-      de(up.value),
+      formatFixed(up.value),
       clk(o.windage.clicks, true),
       one,
-      de(r.velocity, 0),
-      r.energyJ === null || r.energyJ === undefined ? '–' : de(r.energyJ, 0)
+      formatFixed(r.velocity, 0),
+      r.energyJ === null || r.energyJ === undefined ? '–' : formatFixed(r.energyJ, 0)
     ];
   });
 
   const click = optic && typeof optic.clickValue === 'number' && Number.isFinite(optic.clickValue)
-    ? `Klick ${de(optic.clickValue, optic.clickValue < 0.1 ? 3 : 2).replace(/0$/, '')} ${u}` : 'ohne Klickwert';
+    ? `Klick ${formatFixed(optic.clickValue, optic.clickValue < 0.1 ? 3 : 2).replace(/0$/, '')} ${u}` : 'ohne Klickwert';
   const foot = [
     holdOnly ? `Werte zum Halten (Absehen) · ▲ höher / ▼ tiefer, R rechts / L links halten` : `${click} · ▲ hoch / ▼ tief, R rechts / L links`,
     `„je 1 m/s“: Seite für 1 m/s Wind voll von der Seite – mal Windstärke nehmen${stopped ? ' · „+“: Zero-Stop, Rest höher halten' : ''}`,

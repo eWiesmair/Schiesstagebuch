@@ -1,7 +1,8 @@
 // Ballistik-Ansicht: Wetter per Knopf (Open-Meteo, Standort nur beim Tippen).
 import { compassText, fetchWeather, WEATHER_ERRORS, weatherClock } from '../../core/ballistics/weather.js';
+import { formatFixed } from '../../core/format.js';
 import { byId } from '../dom.js';
-import { de, saveSoon, state } from './calcState.js';
+import { saveSoon, state } from './calcState.js';
 import { update } from './view.js';
 
 /* ------------------------- Wetter per Knopf (Open-Meteo) ------------------------- */
@@ -91,17 +92,17 @@ function showWeather(next) {
       dd.textContent = v;
       dl.append(dt, dd);
     };
-    row('Temperatur', `${de(r.tempC)} °C`);
-    row('Luftdruck am Ort', `${de(r.pressureHpa, 0)} hPa`);
-    row('Luftfeuchte', r.humidity === null ? null : `${de(r.humidity, 0)} %`);
+    row('Temperatur', `${formatFixed(r.tempC)} °C`);
+    row('Luftdruck am Ort', `${formatFixed(r.pressureHpa, 0)} hPa`);
+    row('Luftfeuchte', r.humidity === null ? null : `${formatFixed(r.humidity, 0)} %`);
     row('Wind (10 m Höhe)', r.windSpeed === null ? null
-      : `${de(r.windSpeed)} m/s${r.windFromDeg !== null && r.windSpeed > 0 ? ` aus ${compassText(r.windFromDeg)} (${de(r.windFromDeg, 0)}°)` : ''}${r.windGust !== null ? `, Böen ${de(r.windGust)}` : ''}`);
+      : `${formatFixed(r.windSpeed)} m/s${r.windFromDeg !== null && r.windSpeed > 0 ? ` aus ${compassText(r.windFromDeg)} (${formatFixed(r.windFromDeg, 0)}°)` : ''}${r.windGust !== null ? `, Böen ${formatFixed(r.windGust)}` : ''}`);
     body.appendChild(dl);
     if (r.windSpeed !== null) {
       para('Wind in 10 m Höhe – am Stand meist schwächer. Die Richtung stellst du an der Uhr, weil die App deine Schussrichtung nicht kennt.', 'text-xs text-slate-400');
       take.classList.remove('hidden');
       byId('balWxTakeWind').checked = false;
-      byId('balWxTakeWindText').textContent = `Windstärke ${de(Math.min(30, r.windSpeed))} m/s auch übernehmen`;
+      byId('balWxTakeWindText').textContent = `Windstärke ${formatFixed(Math.min(30, r.windSpeed))} m/s auch übernehmen`;
     }
     cancel.textContent = 'Verwerfen';
     ok.textContent = 'Übernehmen';

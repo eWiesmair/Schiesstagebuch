@@ -3,6 +3,7 @@
 import { createId } from './model.js';
 import { findReticle } from './reticles.js';
 import { MOA_PER_MRAD } from './shotPlot.js';
+import { formatPlain } from './format.js';
 
 export const OPTIC_UNITS = [
   { id: 'mrad', label: 'mrad (MIL)' },
@@ -91,17 +92,16 @@ export function sanitizeOpticList(list) {
   return out.sort((a, b) => a.name.localeCompare(b.name, 'de'));
 }
 
-const de = (n) => String(n).replace('.', ',');
-const unitShort = (unit) => (unit === 'moa' ? 'MOA' : 'mrad');
+export const unitShort = (unit) => (unit === 'moa' ? 'MOA' : 'mrad');
 
 // Untertitel für Listen: "SFP · 0,1 mrad/Klick · 3–15× · VPA-2 MIL · Zero-Stop"
 export function describeOptic(o) {
   if (!o) return '';
-  const mag = o.magMin !== null && o.magMax !== null ? (o.magMin === o.magMax ? `${de(o.magMin)}×` : `${de(o.magMin)}–${de(o.magMax)}×`) : '';
+  const mag = o.magMin !== null && o.magMax !== null ? (o.magMin === o.magMax ? `${formatPlain(o.magMin)}×` : `${formatPlain(o.magMin)}–${formatPlain(o.magMax)}×`) : '';
   const reticle = findReticle(o.reticleId);
   return [
     o.focalPlane.toUpperCase(),
-    o.clickValue !== null ? `${de(o.clickValue)} ${unitShort(o.unit)}/Klick` : unitShort(o.unit),
+    o.clickValue !== null ? `${formatPlain(o.clickValue)} ${unitShort(o.unit)}/Klick` : unitShort(o.unit),
     mag,
     reticle ? reticle.name : o.reticleName,
     o.zeroStop ? 'Zero-Stop' : ''

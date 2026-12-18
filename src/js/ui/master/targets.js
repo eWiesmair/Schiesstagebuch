@@ -1,5 +1,5 @@
 // Stammdaten: Scheiben – Maße (maßstabsgetreu) und Punktewertung, Vorlagen, gezeichnete Vorschau.
-import { sortByName } from '../../core/format.js';
+import { formatPlain, sortByName } from '../../core/format.js';
 import { describeTarget, sanitizeTarget, TARGET_TEMPLATES } from '../../core/targets.js';
 import { cloneSessionToEditor } from '../../core/model.js';
 import { store } from '../../store.js';
@@ -13,7 +13,6 @@ import { renderProfileList } from './profiles.js';
 
 let formInnerScoring = 'x';
 
-const fmt = (v) => (v === null || v === undefined || v === '' ? '' : String(v).replace('.', ','));
 
 function readForm() {
   const v = (id) => byId(id).value;
@@ -34,7 +33,7 @@ function readForm() {
 }
 
 function fillForm(t) {
-  const set = (id, val) => { byId(id).value = fmt(val); };
+  const set = (id, val) => { byId(id).value = formatPlain(val); };
   set('targetFormName', t ? t.name : '');
   set('targetFormCode', t ? t.code : '');
   byId('targetFormScaled').checked = t ? t.scaled : true;

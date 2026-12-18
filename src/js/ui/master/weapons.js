@@ -15,6 +15,7 @@ import { comboUsageHint, renderComboList } from './combos.js';
 import {
   CHOICE_BASE, CHOICE_OFF, CHOICE_ON, createMasterRow, emptyHint, expandMasterSection, groupHeading, persist, setError, setMasterSummary, usageHint
 } from './common.js';
+import { formatPlain } from '../../core/format.js';
 
 const WEAPON_ICON_PATHS = {
   pistol: ['0 0 120 70', 'M10 14h84c4 0 7 2 8 5l3 3h-5v5l-4 3v5l8 27c1 3-1 5-4 5H80c-3 0-5-2-6-5l-7-22H48l-3 7c-1 2-3 3-5 3H30c-3 0-5-2-5-5v-8H14l-4-4V14zm26 19v10h11l3-10H36z'],
@@ -27,7 +28,6 @@ let weaponFormCalibers = [];
 // Laufdaten im Formular je Kaliber (normalisiert): { length, twist, dir } als Eingabetext
 let weaponFormBarrels = new Map();
 const INPUT_CLASS = 'w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500';
-const de = (n) => (n === null || n === undefined ? '' : String(n).replace('.', ','));
 
 function weaponIconSvg(icon) {
   const [viewBox, d] = WEAPON_ICON_PATHS[icon] || WEAPON_ICON_PATHS.pistol;
@@ -178,7 +178,7 @@ export function openWeaponForm(id = null) {
   byId('weaponFormName').value = w ? w.name : '';
   weaponFormCalibers = w ? [...w.calibers] : [];
   weaponFormBarrels = new Map((w && w.barrels ? w.barrels : []).map(b => [normalizeCaliber(b.caliber), {
-    length: de(b.lengthMm), twist: b.twistIn === null ? '' : `1:${de(b.twistIn)}`, dir: b.twistDir
+    length: formatPlain(b.lengthMm), twist: b.twistIn === null ? '' : `1:${formatPlain(b.twistIn)}`, dir: b.twistDir
   }]));
   byId('weaponFormCaliber').value = '';
   renderWeaponCaliberChips();

@@ -7,14 +7,11 @@
 import { findReticle } from '../reticles.js';
 import { MOA_PER_MRAD } from '../shotPlot.js';
 import { magRange, opticReticle } from './hold.js';
+import { formatFixed } from '../format.js';
+import { unitShort } from '../optics.js';
 
 const finite = (n) => typeof n === 'number' && Number.isFinite(n);
 const unitScale = (unit) => (unit === 'moa' ? MOA_PER_MRAD : 1);
-const de = (n, digits = 1) => {
-  const s = n.toFixed(digits);
-  return (Number(s) === 0 ? s.replace('-', '') : s).replace('.', ',').replace(/^-/, '−');
-};
-const unitShort = (unit) => (unit === 'moa' ? 'MOA' : 'mrad');
 const r3 = (n) => Math.round(n * 1000) / 1000;
 
 // Farben je Darstellung (Tag: helles Glas, Nacht: dunkles Glas, helle Striche); reticleSvg setzt die Palette
@@ -97,9 +94,9 @@ export function markCaption(mark, unit, { turret = null, outside = false, scale 
   const sc = scale || markScale({ unit });
   const parts = [];
   if (Math.abs(mark.y) >= 0.05) {
-    parts.push(`${de(Math.abs(mark.y) / sc.div)} ${sc.unit} ${mark.y > 0 ? 'unter' : 'über'} der Mitte${sc.real ? ` (Strich ${de(Math.abs(mark.y))})` : ''}`);
+    parts.push(`${formatFixed(Math.abs(mark.y) / sc.div)} ${sc.unit} ${mark.y > 0 ? 'unter' : 'über'} der Mitte${sc.real ? ` (Strich ${formatFixed(Math.abs(mark.y))})` : ''}`);
   }
-  if (Math.abs(mark.x) >= 0.05) parts.push(`${de(Math.abs(mark.x) / sc.div)} ${mark.x < 0 ? 'links' : 'rechts'}`);
+  if (Math.abs(mark.x) >= 0.05) parts.push(`${formatFixed(Math.abs(mark.x) / sc.div)} ${mark.x < 0 ? 'links' : 'rechts'}`);
   let text = `X aufs Ziel legen: ${parts.length ? parts.join(', ') : 'Mitte'}`;
   if (turret) text += ` · ${turret}`;
   if (outside) text += ` · ${typeof outside === 'string' ? outside : 'außerhalb der Teilung'}`;
@@ -159,7 +156,7 @@ export function outsideAdvice(drawable, o, optic) {
     if (lowOut) limits.push(ext.up / -mark.y);
     if (sideOut) limits.push(ext.side / Math.abs(mark.x));
     const fit = Math.floor(mag * Math.min(...limits) * 2) / 2;
-    parts.push(fit >= magRange(optic).min ? `passt bis ${de(fit, fit % 1 ? 1 : 0)}×` : 'passt bei keiner Vergrößerung');
+    parts.push(fit >= magRange(optic).min ? `passt bis ${formatFixed(fit, fit % 1 ? 1 : 0)}×` : 'passt bei keiner Vergrößerung');
   }
   if (highOut && optic && finite(optic.clickValue) && optic.clickValue > 0) {
     const click = (optic.unit || 'mrad') === ret.unit ? optic.clickValue
@@ -238,7 +235,7 @@ function drawVpa2(r, half, labels) {
 // echter Strichwert: ganze Zahl ohne, sonst mit bis zu zwei Nachkommastellen (2 · 1,5 · 1,25 · 0,83)
 function realText(n) {
   if (Math.abs(n - Math.round(n)) < 0.005) return String(Math.round(n));
-  return de(n, Math.abs(n * 10 - Math.round(n * 10)) < 0.05 ? 1 : 2);
+  return formatFixed(n, Math.abs(n * 10 - Math.round(n * 10)) < 0.05 ? 1 : 2);
 }
 
 // Kreisbogen (Winkel in Grad, 0 = rechts, im Uhrzeigersinn, weil y nach unten zeigt) von a0 bis a1

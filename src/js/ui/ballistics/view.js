@@ -6,12 +6,11 @@ import { drawableReticle, reticleExtent, reticleMark } from '../../core/ballisti
 import { buildSetup, computeShots, resultNotes } from '../../core/ballistics/shots.js';
 import { weatherClock } from '../../core/ballistics/weather.js';
 import { comboLabel } from '../../core/combos.js';
+import { formatFixed } from '../../core/format.js';
+import { unitShort } from '../../core/optics.js';
 import { store } from '../../store.js';
 import { byId } from '../dom.js';
-import {
-  clicksOf, combos, currentCombo, de, distanceOf, gridOf, magOf, magText, modeOf, opticOf, refs, saveSoon, scaleOf,
-  sfpOf, state, unitShort, weatherLine, weatherOf
-} from './calcState.js';
+import { clicksOf, combos, currentCombo, distanceOf, gridOf, magOf, magText, modeOf, opticOf, refs, saveSoon, scaleOf, sfpOf, state, weatherLine, weatherOf } from './calcState.js';
 import { dayText, renderDope } from './dope.js';
 import { hideReticle, renderReticle } from './reticle.js';
 import { pointsText, renderTrueBox, truingValueText } from './truing.js';
@@ -62,17 +61,17 @@ function renderInputs(combo) {
     chips.appendChild(b);
   });
 
-  byId('balWindSpeed').value = de(state.windSpeed);
+  byId('balWindSpeed').value = formatFixed(state.windSpeed);
   byId('balWindText').textContent = windText(state.windSpeed, state.windClock);
   renderClock();
 
   const w = weatherOf(combo);
-  byId('balTemp').value = de(w.tempC, 0);
-  byId('balPressure').value = de(w.pressureHpa, 0);
-  byId('balHumidity').value = de(w.humidity, 0);
-  byId('balAngle').value = de(state.lookAngleDeg, 0);
+  byId('balTemp').value = formatFixed(w.tempC, 0);
+  byId('balPressure').value = formatFixed(w.pressureHpa, 0);
+  byId('balHumidity').value = formatFixed(w.humidity, 0);
+  byId('balAngle').value = formatFixed(state.lookAngleDeg, 0);
   byId('balWeatherSummary').textContent = `Wetter ${weatherLine(w)}${w.fromZero ? ' (Fleck)' : state.weatherAt ? ` (online ${weatherClock(state.weatherAt)})` : ''}`
-    + (state.lookAngleDeg ? ` · Winkel ${de(state.lookAngleDeg, 0)}°` : '');
+    + (state.lookAngleDeg ? ` · Winkel ${formatFixed(state.lookAngleDeg, 0)}°` : '');
   byId('balWeatherSource').textContent = state.weatherAt
     ? `Wetter von ${weatherClock(state.weatherAt)} Uhr (Open-Meteo, ~1 km) – änderbar.`
     : w.fromZero ? 'Fleck-Wetter der Kombination. „Wetter holen“ fragt den Wetterdienst für deinen Standort.' : 'Eigene Eingabe.';
@@ -138,9 +137,9 @@ function renderMagBox(combo, optic) {
   const u = unitShort(ret.unit);
   const ext = reticleExtent(drawableReticle(optic));
   const facts = [
-    ['1 Strich =', `${de(1 / f, 2)} ${u}`],
-    ['auf 100 m', ret.unit === 'mrad' ? `${de(10 / f, 1)} cm` : `${de(2.908 / f, 1)} cm`],
-    ['Skala unten', ext && ext.down ? `bis ${de(ext.down / f, 1)}` : '–']
+    ['1 Strich =', `${formatFixed(1 / f, 2)} ${u}`],
+    ['auf 100 m', ret.unit === 'mrad' ? `${formatFixed(10 / f, 1)} cm` : `${formatFixed(2.908 / f, 1)} cm`],
+    ['Skala unten', ext && ext.down ? `bis ${formatFixed(ext.down / f, 1)}` : '–']
   ];
   const wrap = byId('balMagFacts');
   wrap.innerHTML = '';
@@ -164,7 +163,7 @@ function renderMagBox(combo, optic) {
   table.forEach(({ line, values }) => {
     const tr = document.createElement('tr');
     tr.className = 'border-t border-white/[0.06]';
-    tr.innerHTML = `<td class="px-1 py-0.5 text-slate-400">${line}</td>${values.map((v, i) => `<td class="px-1 py-0.5 text-right text-slate-200${cur(cols[i])}">${de(v, 2)}</td>`).join('')}`;
+    tr.innerHTML = `<td class="px-1 py-0.5 text-slate-400">${line}</td>${values.map((v, i) => `<td class="px-1 py-0.5 text-right text-slate-200${cur(cols[i])}">${formatFixed(v, 2)}</td>`).join('')}`;
     body.appendChild(tr);
   });
 }
@@ -182,7 +181,7 @@ function renderClickBox(combo, o) {
   byId('btnBalClicksMinus').disabled = (wanted ?? n) <= 0;
   byId('btnBalClicksPlus').disabled = (wanted ?? n) >= Number(input.max);
   const dir = t.clicks < 0 ? '▼' : '▲';
-  byId('balClicksText').textContent = `${dir} ${n} Kl. = ${de(Math.abs(t.value))} ${unitShort(t.unit)}${n < Math.abs(t.need) ? ` (alles: ${Math.abs(t.need)})` : ''}`;
+  byId('balClicksText').textContent = `${dir} ${n} Kl. = ${formatFixed(Math.abs(t.value))} ${unitShort(t.unit)}${n < Math.abs(t.need) ? ` (alles: ${Math.abs(t.need)})` : ''}`;
 }
 
 const CLOCK_C = 66;
@@ -259,10 +258,10 @@ function renderResult(combo) {
     const advice = renderReticle(combo, optic, o);
     if (advice) addLine(warn, `${advice}.`, 'text-red-300 text-sm font-semibold');
     [
-      ['V0', `${de(result.v0, 0)} m/s`],
-      ['v', `${de(row.velocity, 0)} m/s`],
-      row.energyJ !== null ? ['E', `${de(row.energyJ, 0)} J`] : null,
-      ['Flugzeit', `${de(row.time, 2)} s`]
+      ['V0', `${formatFixed(result.v0, 0)} m/s`],
+      ['v', `${formatFixed(row.velocity, 0)} m/s`],
+      row.energyJ !== null ? ['E', `${formatFixed(row.energyJ, 0)} J`] : null,
+      ['Flugzeit', `${formatFixed(row.time, 2)} s`]
     ].filter(Boolean).forEach(([k, v]) => {
       const span = document.createElement('span');
       span.innerHTML = `${k} <b class="text-white font-semibold"></b>`;
@@ -300,19 +299,19 @@ function holdBox(o, mag, scale = { div: 1, real: false }) {
   const upTrue = o.full.up / f;
   const rightTrue = o.full.right / f;
   const title = t ? `Turm + Absehen${at}` : `Absehen${at}`;
-  const sideOf = (v, word) => (Math.abs(x) >= 0.05 ? ` · ${de(Math.abs(v))} ${x < 0 ? (word ? 'links' : 'L') : (word ? 'rechts' : 'R')}` : '');
-  const markText = `Marke ${de(y / k)}${scale.real ? ` ${u}` : ''}`;
+  const sideOf = (v, word) => (Math.abs(x) >= 0.05 ? ` · ${formatFixed(Math.abs(v))} ${x < 0 ? (word ? 'links' : 'L') : (word ? 'rechts' : 'R')}` : '');
+  const markText = `Marke ${formatFixed(y / k)}${scale.real ? ` ${u}` : ''}`;
   const big = t
     ? `${t.clicks < 0 ? '▼' : '▲'} ${Math.abs(t.clicks)} Kl. + ${markText}${sideOf(x / k, false)}`
     : `${markText}${sideOf(x / k, true)}`;
-  const strokes = `Strich ${de(y)}${sideOf(x, false)} auf der Strichplatte`;
+  const strokes = `Strich ${formatFixed(y)}${sideOf(x, false)} auf der Strichplatte`;
   let sub;
   if (t) {
-    sub = `Turm ${de(Math.abs(t.value))} ${unitShort(t.unit)} · ${scale.real ? strokes : `Rest ${de(y / f)} ${u} im Absehen`} · wahr ${de(Math.abs(upTrue))} ${u} ${upTrue >= 0 ? 'hoch' : 'tief'}`;
+    sub = `Turm ${formatFixed(Math.abs(t.value))} ${unitShort(t.unit)} · ${scale.real ? strokes : `Rest ${formatFixed(y / f)} ${u} im Absehen`} · wahr ${formatFixed(Math.abs(upTrue))} ${u} ${upTrue >= 0 ? 'hoch' : 'tief'}`;
   } else if (scale.real) {
-    sub = `${strokes} · ${de(o.elevation.cm, 0)} cm`;
+    sub = `${strokes} · ${formatFixed(o.elevation.cm, 0)} cm`;
   } else {
-    sub = `wahr ${de(Math.abs(upTrue))} ${u} ${upTrue >= 0 ? 'hoch' : 'tief'}, ${de(Math.abs(rightTrue))} ${rightTrue >= 0 ? 'rechts' : 'links'} · ${de(o.elevation.cm, 0)} cm`;
+    sub = `wahr ${formatFixed(Math.abs(upTrue))} ${u} ${upTrue >= 0 ? 'hoch' : 'tief'}, ${formatFixed(Math.abs(rightTrue))} ${rightTrue >= 0 ? 'rechts' : 'links'} · ${formatFixed(o.elevation.cm, 0)} cm`;
   }
   box.innerHTML = '<div class="text-[11px] font-bold uppercase tracking-wider text-slate-400"></div>'
     + `<div class="${t ? 'text-[26px]' : 'text-3xl'} font-condensed font-bold text-gold-300 leading-tight"></div>`
@@ -325,7 +324,7 @@ function holdBox(o, mag, scale = { div: 1, real: false }) {
     const r = o.elevation.bdc.rest;
     addLine(box, Math.abs(r) < 0.05
       ? `${o.elevation.bdc.name} genau`
-      : `${o.elevation.bdc.name}, Ziel ${de(Math.abs(r))} ${r > 0 ? 'unter' : 'über'} den Punkt`, 'text-xs text-gold-200 pt-0.5');
+      : `${o.elevation.bdc.name}, Ziel ${formatFixed(Math.abs(r))} ${r > 0 ? 'unter' : 'über'} den Punkt`, 'text-xs text-gold-200 pt-0.5');
   }
   box.dataset.mode = o.mode;
   box.dataset.up = String(Math.round(y * 100) / 100);
@@ -336,14 +335,14 @@ function holdBox(o, mag, scale = { div: 1, real: false }) {
 // Haltewert mit Richtung: „▲4,2“ (höher halten) bzw. „R3,3“ (rechts halten), 0 ohne Zeichen
 function holdText(v, isSide) {
   if (Math.abs(v) < 0.05) return '0';
-  return `${isSide ? (v > 0 ? 'R' : 'L') : (v > 0 ? '▲' : '▼')}${de(Math.abs(v))}`;
+  return `${isSide ? (v > 0 ? 'R' : 'L') : (v > 0 ? '▲' : '▼')}${formatFixed(Math.abs(v))}`;
 }
 
 // Schild am X für Absehen ohne Skala (VEP-CDR): „4,2 tief · 3,3 L“
 export function holdTag(mark) {
   const parts = [];
-  if (Math.abs(mark.y) >= 0.05) parts.push(`${de(Math.abs(mark.y))} ${mark.y > 0 ? 'tief' : 'hoch'}`);
-  if (Math.abs(mark.x) >= 0.05) parts.push(`${de(Math.abs(mark.x))} ${mark.x < 0 ? 'L' : 'R'}`);
+  if (Math.abs(mark.y) >= 0.05) parts.push(`${formatFixed(Math.abs(mark.y))} ${mark.y > 0 ? 'tief' : 'hoch'}`);
+  if (Math.abs(mark.x) >= 0.05) parts.push(`${formatFixed(Math.abs(mark.x))} ${mark.x < 0 ? 'L' : 'R'}`);
   return parts.length ? parts.join(' · ') : 'auf den Punkt';
 }
 
@@ -354,17 +353,17 @@ function holdOnlyBox(o, drawable) {
   const u = unitShort(o.elevation.unit);
   const mark = reticleMark(o);
   const parts = [];
-  if (Math.abs(mark.y) >= 0.05) parts.push(`${de(Math.abs(mark.y))} ${u} ${mark.y > 0 ? 'tief' : 'hoch'}`);
-  if (Math.abs(mark.x) >= 0.05) parts.push(`${de(Math.abs(mark.x))}${parts.length ? '' : ` ${u}`} ${mark.x < 0 ? 'L' : 'R'}`);
+  if (Math.abs(mark.y) >= 0.05) parts.push(`${formatFixed(Math.abs(mark.y))} ${u} ${mark.y > 0 ? 'tief' : 'hoch'}`);
+  if (Math.abs(mark.x) >= 0.05) parts.push(`${formatFixed(Math.abs(mark.x))}${parts.length ? '' : ` ${u}`} ${mark.x < 0 ? 'L' : 'R'}`);
   const big = parts.length ? `X ${parts.join(' · ')}` : 'X auf den Punkt';
   const e = o.elevation;
   const w = o.windage;
   const cm = [
-    Math.abs(e.value) >= 0.05 ? `${de(e.cm, 0)} cm ${e.value > 0 ? 'höher' : 'tiefer'}` : null,
-    Math.abs(w.value) >= 0.05 ? `${de(w.cm, 0)} cm ${w.value > 0 ? 'rechts' : 'links'}` : null
+    Math.abs(e.value) >= 0.05 ? `${formatFixed(e.cm, 0)} cm ${e.value > 0 ? 'höher' : 'tiefer'}` : null,
+    Math.abs(w.value) >= 0.05 ? `${formatFixed(w.cm, 0)} cm ${w.value > 0 ? 'rechts' : 'links'}` : null
   ].filter(Boolean);
   const dot = drawable && drawable.reticle && drawable.reticle.dot;
-  const sub = ['X aufs Ziel', cm.length ? `≈ ${cm.join(' / ')} halten` : null, dot ? `Punkt = ${de(dot, 0)} ${u}` : null].filter(Boolean).join(' · ');
+  const sub = ['X aufs Ziel', cm.length ? `≈ ${cm.join(' / ')} halten` : null, dot ? `Punkt = ${formatFixed(dot, 0)} ${u}` : null].filter(Boolean).join(' · ');
   box.innerHTML = '<div class="text-[11px] font-bold uppercase tracking-wider text-slate-400"></div>'
     + '<div class="text-3xl font-condensed font-bold text-gold-300 leading-tight"></div>'
     + '<div class="text-xs text-slate-300 leading-snug"></div>';
@@ -388,18 +387,18 @@ function outBox(title, part, side, mode) {
   let big;
   let sub;
   if (part.kind === 'turret' && part.stop) {
-    big = `▲ ${part.stop.clicks !== null ? part.stop.clicks : de(part.stop.value)}`;
-    sub = `${part.stop.clicks !== null ? 'Klicks hoch' : unitShort(part.unit)} bis zum Anschlag (Zero-Stop) · Rest ${de(part.stop.rest)} ${unitShort(part.unit)} ≈ ${de(part.stop.restCm, 0)} cm höher halten`;
+    big = `▲ ${part.stop.clicks !== null ? part.stop.clicks : formatFixed(part.stop.value)}`;
+    sub = `${part.stop.clicks !== null ? 'Klicks hoch' : unitShort(part.unit)} bis zum Anschlag (Zero-Stop) · Rest ${formatFixed(part.stop.rest)} ${unitShort(part.unit)} ≈ ${formatFixed(part.stop.restCm, 0)} cm höher halten`;
   } else if (part.kind === 'turret' && part.clicks !== null) {
     big = zero || part.clicks === 0 ? '0' : `${side ? (part.clicks > 0 ? 'R' : 'L') : (part.clicks > 0 ? '▲' : '▼')} ${Math.abs(part.clicks)}`;
-    sub = part.clicks === 0 ? 'Klicks · bleibt auf Null' : `Klicks ${dir} · ${de(Math.abs(part.value))} ${unitShort(part.unit)} · ${de(part.cm, 0)} cm`;
+    sub = part.clicks === 0 ? 'Klicks · bleibt auf Null' : `Klicks ${dir} · ${formatFixed(Math.abs(part.value))} ${unitShort(part.unit)} · ${formatFixed(part.cm, 0)} cm`;
   } else if (part.kind === 'turret') {
-    big = zero ? '0' : de(Math.abs(part.value));
-    sub = zero ? `${unitShort(part.unit)} · bleibt auf Null` : `${unitShort(part.unit)} ${dir} · ${de(part.cm, 0)} cm`;
+    big = zero ? '0' : formatFixed(Math.abs(part.value));
+    sub = zero ? `${unitShort(part.unit)} · bleibt auf Null` : `${unitShort(part.unit)} ${dir} · ${formatFixed(part.cm, 0)} cm`;
   } else {
-    big = zero ? '0' : de(Math.abs(part.value));
+    big = zero ? '0' : formatFixed(Math.abs(part.value));
     const holdDir = side ? (part.value >= 0 ? 'rechts' : 'links') : (part.value >= 0 ? 'höher' : 'tiefer');
-    sub = zero ? 'Mitte halten' : `${unitShort(part.unit)} ${holdDir} halten · ${de(part.cm, 0)} cm`;
+    sub = zero ? 'Mitte halten' : `${unitShort(part.unit)} ${holdDir} halten · ${formatFixed(part.cm, 0)} cm`;
   }
   box.innerHTML = '<div class="text-[11px] font-bold uppercase tracking-wider text-slate-400"></div>'
     + '<div class="text-3xl font-condensed font-bold text-gold-300 leading-tight"></div>'
@@ -412,7 +411,7 @@ function outBox(title, part, side, mode) {
     const r = part.bdc.rest;
     addLine(box, Math.abs(r) < 0.05
       ? `${part.bdc.name} genau`
-      : `${part.bdc.name}, Ziel ${de(Math.abs(r))} ${r > 0 ? 'unter' : 'über'} den Punkt`, 'text-xs text-gold-200 pt-0.5');
+      : `${part.bdc.name}, Ziel ${formatFixed(Math.abs(r))} ${r > 0 ? 'unter' : 'über'} den Punkt`, 'text-xs text-gold-200 pt-0.5');
   }
   box.dataset.mode = mode;
   return box;
@@ -428,7 +427,7 @@ function renderTable(combo, rows, ranges, dist, optic = null) {
   body.innerHTML = '';
   const w = weatherOf(combo);
   byId('balTableHead').textContent = `${comboLabel(combo, refs())} · ${windText(state.windSpeed, state.windClock)} · ${weatherLine(w)}`
-    + (state.lookAngleDeg ? ` · Winkel ${de(state.lookAngleDeg, 0)}°` : '');
+    + (state.lookAngleDeg ? ` · Winkel ${formatFixed(state.lookAngleDeg, 0)}°` : '');
   const tr = document.createElement('tr');
   tr.className = 'text-slate-400';
   const cols = holdOnly ? ['m', `Höhe ${unit}`, `Seite ${unit}`, 'm/s', 'J'] : ['m', `Höhe ${unit}`, 'Klicks', `Seite ${unit}`, 'Klicks', 'm/s', 'J'];
@@ -457,8 +456,8 @@ function renderTable(combo, rows, ranges, dist, optic = null) {
       const side = o.windage;
       const clk = (c, isSide) => (c === null ? '–' : c === 0 ? '0' : `${isSide ? (c > 0 ? 'R' : 'L') : (c > 0 ? '▲' : '▼')}${Math.abs(c)}`);
       if (up.stop) stopped = true;
-      if (holdOnly) cells = [String(range), holdText(up.value, false), holdText(side.value, true), de(r.velocity, 0), r.energyJ === null ? '–' : de(r.energyJ, 0)];
-      else cells = [String(range), de(up.value), up.stop ? `${clk(up.stop.clicks, false)}+` : clk(up.clicks, false), de(side.value), clk(side.clicks, true), de(r.velocity, 0), r.energyJ === null ? '–' : de(r.energyJ, 0)];
+      if (holdOnly) cells = [String(range), holdText(up.value, false), holdText(side.value, true), formatFixed(r.velocity, 0), r.energyJ === null ? '–' : formatFixed(r.energyJ, 0)];
+      else cells = [String(range), formatFixed(up.value), up.stop ? `${clk(up.stop.clicks, false)}+` : clk(up.clicks, false), formatFixed(side.value), clk(side.clicks, true), formatFixed(r.velocity, 0), r.energyJ === null ? '–' : formatFixed(r.energyJ, 0)];
     }
     cells.forEach((t, j) => {
       const td = document.createElement('td');

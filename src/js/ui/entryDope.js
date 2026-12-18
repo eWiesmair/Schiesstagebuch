@@ -11,12 +11,9 @@ import { isSightCorrectionWeapon, MOA_PER_MRAD } from '../core/shotPlot.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
+import { formatFixed } from '../core/format.js';
 
 const refs = () => ({ weapons: store.customWeapons, optics: store.customOptics, ammo: store.customAmmo });
-const de = (n, digits = 1) => {
-  const s = n.toFixed(digits);
-  return (Number(s) === 0 ? s.replace('-', '') : s).replace('.', ',').replace(/^-/, '−');
-};
 const ed = { sessionId: null, comboId: null };
 
 function context() {
@@ -60,7 +57,7 @@ function updateNeed(ctx) {
   const atZero = ctx.group.distanceM === ctx.combo.zeroDistanceM;
   byId('entryDopeNeed').textContent = atZero
     ? 'Distanz = Fleck-Entfernung – dort ist die Höhe immer 0, ein Messpunkt sagt hier nichts aus.'
-    : p ? `Nötig: ${de(p.upMrad, 2)} mrad${ctx.unit === 'moa' ? ` (${de(p.upMrad * MOA_PER_MRAD, 2)} MOA)` : ''}` : 'Bitte die Höhe als Zahl eingeben.';
+    : p ? `Nötig: ${formatFixed(p.upMrad, 2)} mrad${ctx.unit === 'moa' ? ` (${formatFixed(p.upMrad * MOA_PER_MRAD, 2)} MOA)` : ''}` : 'Bitte die Höhe als Zahl eingeben.';
   byId('btnEntryDope').disabled = !p || atZero;
 }
 
@@ -71,18 +68,18 @@ function fillForm(ctx) {
   const v = ctx.existing
     ? (ctx.isClicks && ctx.existing.clicks !== null ? ctx.existing.clicks : (ctx.existing.upMrad + (ctx.existing.offsetCm * 10) / ctx.existing.distanceM) / ctx.stepMrad)
     : calcValue(ctx);
-  byId('entryDopeValue').value = v === null || v === undefined ? '' : ctx.isClicks ? String(Math.round(v)) : de(v, 2);
+  byId('entryDopeValue').value = v === null || v === undefined ? '' : ctx.isClicks ? String(Math.round(v)) : formatFixed(v, 2);
 }
 
 function renderInfo(ctx) {
   const g = ctx.group;
   const z = ctx.combo;
-  const wx = `${de(z.zeroTempC ?? 15, 0)} °C · ${de(z.zeroPressureHpa ?? 1013.25, 0)} hPa`;
+  const wx = `${formatFixed(z.zeroTempC ?? 15, 0)} °C · ${formatFixed(z.zeroPressureHpa ?? 1013.25, 0)} hPa`;
   byId('entryDopeInfo').textContent = [
     `${g.distanceM} m`,
-    g.offsetCm ? `Gruppe ${de(Math.abs(g.offsetCm), 1)} cm ${g.offsetCm > 0 ? 'hoch' : 'tief'} (${g.count} Treffer)` : `Gruppe mittig (${g.count} Treffer)`,
+    g.offsetCm ? `Gruppe ${formatFixed(Math.abs(g.offsetCm), 1)} cm ${g.offsetCm > 0 ? 'hoch' : 'tief'} (${g.count} Treffer)` : `Gruppe mittig (${g.count} Treffer)`,
     `Wetter: Fleck-Wetter der Kombination (${wx})`,
-    ctx.existing ? `schon übernommen: nötig ${de(ctx.existing.upMrad, 2)} mrad – Speichern ersetzt ihn` : ''
+    ctx.existing ? `schon übernommen: nötig ${formatFixed(ctx.existing.upMrad, 2)} mrad – Speichern ersetzt ihn` : ''
   ].filter(Boolean).join(' · ');
   byId('btnEntryDope').textContent = ctx.existing ? 'Messpunkt ersetzen' : 'Als Messpunkt übernehmen';
 }

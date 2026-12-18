@@ -21,12 +21,12 @@ import { renderAllEditorUI, renderTabsUI, switchView } from './editor.js';
 import { renderRoundsUI } from './hits.js';
 import { renderCanvas } from './preview.js';
 import { renderTargetSvg } from './targetSvg.js';
+import { formatMm1 } from '../core/format.js';
 
 let work = null; // { face, ringMax, rounds, plots: Map('r:s' → {x,y}), manual: Set('r:s'), round, selected, caliber, full, note }
 let drag = null;
 
 const key = (r, s) => `${r}:${s}`;
-const fmtMm = (v) => String(Math.round(v * 10) / 10).replace('.', ',');
 
 export function isShotPlotOpen() {
   return !byId('shotPlotModal').classList.contains('hidden');
@@ -67,7 +67,7 @@ export function openShotPlot({ round = store.activeRound, imported = null } = {}
     if (!isSamePlotValue(face, scoreShot(face, p.x, p.y, work.caliber).token, rounds[r][s])) work.manual.add(k);
   });
   if (imported) applyImport(imported);
-  byId('inputPlotCaliber').value = fmtMm(work.caliber);
+  byId('inputPlotCaliber').value = formatMm1(work.caliber);
   byId('shotPlotModal').classList.remove('hidden');
   renderShotPlot();
   return true;
@@ -164,8 +164,8 @@ function renderSelected() {
   const token = work.rounds[work.round][s];
   const sc = scoreShot(work.face, p.x, p.y, work.caliber);
   const manual = work.manual.has(key(work.round, s));
-  const info = [`Schuss ${s + 1}: ${token || '–'}`, `${fmtMm(sc.distance)} mm von der Mitte`];
-  if (sc.borderline) info.push(`${fmtMm(sc.borderline.gap)} mm an der Linie ${sc.borderline.options.join('/')}`);
+  const info = [`Schuss ${s + 1}: ${token || '–'}`, `${formatMm1(sc.distance)} mm von der Mitte`];
+  if (sc.borderline) info.push(`${formatMm1(sc.borderline.gap)} mm an der Linie ${sc.borderline.options.join('/')}`);
   if (manual) info.push('von Hand gewählt');
   byId('plotSelectedText').textContent = info.join(' · ');
   const opts = byId('plotSelectedOptions');
@@ -307,7 +307,7 @@ export function bindShotPlotEvents() {
     work.plots.forEach((_, k) => { const [r, s] = k.split(':').map(Number); rescore(r, s); });
     renderShotPlot();
   });
-  caliberInput.addEventListener('blur', () => { if (work) caliberInput.value = fmtMm(work.caliber); });
+  caliberInput.addEventListener('blur', () => { if (work) caliberInput.value = formatMm1(work.caliber); });
 
   // Einstellungen → Funktionen: Auftrag für das Claude-Projekt bzw. den Gemini-Skill
   const textEl = byId('photoInstructionsText');
