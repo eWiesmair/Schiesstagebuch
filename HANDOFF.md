@@ -1,8 +1,9 @@
 # HANDOFF
-- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/epic-ptolemy-he8zgj` (PR „Optik-Katalog: Paragon 1x18 Prism (SCPS-M10) mit VEP-CDR“, Basis main nach #173) | **Status:** `stabil`
+- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/happy-einstein-sy6lq6` (PR „Stammdaten: Munition an Position 1“, Basis main nach #174) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu: Prisma Paragon 1x18 (SCPS-M10) mit VEP-CDR** (Konzept-Karten Stand 1+2 als PNG; Nutzer: E1 „keine Klicks, nur das X in der Grafik“, E2 A nur VEP-CDR, 3A, 4A):
+- **Neu: Stammdaten-Reihenfolge Munition zuerst** (Konzept-Karte PNG, Nutzer: ok + „Gespeicherte Daten“ mitziehen): `src/views/master.html` Munition vor Waffen, Rest unverändert (Optiken/Kombinationen nach Waffen); Einstellungen → Cloud & Datenbank → „Gespeicherte Daten“ (`backup.html`, `ui/backup.js` counts) gleich. Keine Datenänderung. Verifiziert: Lint, 736 Unit-Tests, E2E 208/208, Screenshots vorher/nachher.
+- **#174 Prisma Paragon 1x18 (SCPS-M10) mit VEP-CDR** (Konzept-Karten Stand 1+2 als PNG; Nutzer: E1 „keine Klicks, nur das X in der Grafik“, E2 A nur VEP-CDR, 3A, 4A):
   - Katalog `vo-paragon-1x18-prism`: FFP, 1×, MOA, Klick 1, Verstellweg 100/100 („>100 MOA“), Kappen, kein Zero-Stop. Objektiv 18 mm (Tabelle) ≠ 24 mm (Werbebild) – nicht gespeichert.
   - Absehen `vep-cdr` (MOA, FFP, `holdMarks: true`, `holdOnly: true`): Punkt 2, Ring Ø 62/68, Pfeile außen 44, seitlich innen 24, Marke unten 37,5 (7 yd); aus dem Herstellerbild, Pfeilform vereinfacht.
   - `opticReticle().holdOnly` → `availableModes` = `['reticle']`, `defaultMode` = reticle; UI blendet `#balMode` aus; `holdOnlyBox` „X 4,0 MOA tief · 2,8 L“ + „≈ 35 cm höher / 25 cm rechts halten · Punkt = 2 MOA“; Schild am X `holdTag` („4,0 tief · 2,8 L“).
@@ -25,6 +26,7 @@
 - **Phase 1/0:** #163 Rechner + Schusstafel, #162 Kombinationen + Rechenkern (gegen py-ballisticcalc geprüft), #161 Stammdaten Ballistik, #160 Trefferkorrektur.
 
 ## Relevante Dateien
+- `src/views/master.html` (Reihenfolge der Stammdaten-Karten; `e2e/record.spec.js` prüft sie), `src/views/backup.html` + `src/js/ui/backup.js` („Gespeicherte Daten“ in derselben Reihenfolge).
 - `src/js/core/ballistics/hold.js` (`combinedElevation`, `sfpMags`, `sfpTable`, `sanitizeCalcState` clicks/retLabels/retNight), `src/js/core/ballistics/reticleDraw.js` (`drawVpa2`, Palette Tag/Nacht, `drawMark`/`tag`, `viewFrame`, `reticleViews`, `outsideAdvice`, `markCaption` turret/outside/scale, `markScale`, `drawCdr`), `src/js/core/reticles.js` (`vep-cdr`), `src/js/core/optics.js` (Katalog, `describeOptic`), `src/js/core/ballistics/dopeCard.js` (holdOnly), `src/js/ui/ballistics.js` (`renderMagBox`, `renderClickBox`, `holdBox`, `holdOnlyBox`, `holdTag`, `holdText`, `frameOf`, `renderReticleOpts`, `retView.frame`), `src/views/ballistics.html` (`#balClickBox`, `#balMagChips`, `#balSfpTable`, `#balRetOpts`, `#balShow`), `src/views/dialogs.html`.
 - Tests: `tests/ballisticsHold.test.js`, `tests/ballisticsReticle.test.js` (markScale, Zahlen über X), `e2e/ballistics.spec.js` (VPA-2-Test prüft Beschriftung je Schalter, `outNumber` liest `data-up`).
 - `src/js/core/reticles.js` (VCO-1-Maße), `src/js/core/optics.js` (`fovAtMaxMag`).
