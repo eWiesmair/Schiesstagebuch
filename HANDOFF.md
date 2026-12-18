@@ -3,7 +3,7 @@
 
 ## Aktueller Stand
 - **Neu: Paket E Begriffe + Stilbausteine:** Texte sagen überall „Eintrag“ statt „Aktivität“ (Nutzerentscheid; MantisX-„Sessions“ bleiben, Code-Kommentare/Testnamen unverändert). `src/styles.css` `@layer components`: `.field-label` (116×), `.field-input` (101×, Hintergrund je Feld `bg-tactical-900`/`-950`), `.collapse-head`, `.collapse-row`. Klapp-Haken umbenannt `master-toggle/-chevron/-summary` → `collapse-toggle/-chevron/-summary` (src, e2e, css).
-  - Verifiziert: Lint, 774 Unit-Tests, E2E 230/230, Pixelvergleich vorher/nachher (Stammdaten/Funktionen 0 Abweichung, sonst nur Textänderungen).
+  - Verifiziert: Lint, 774 Unit-Tests, E2E 230/230, `npm run test:firebase` lokal 14+14 (Haken auch in `e2e-firebase/`), Pixelvergleich vorher/nachher (Stammdaten/Funktionen 0 Abweichung, sonst nur Textänderungen).
 - **#185 Paket C Stammdaten-Listen an einer Stelle:** `core/masterLists.js` `MASTER_LISTS` (Meta-Schlüssel = store-Feld → `sanitize`, optional `merge`), `readMasterData(getMeta)` (Start `main.js`, `ui/cloudSync.js` `reloadFromDb`), `mergeBackupMasterList` (Backup-Import `ui/backup.js` `applyImport`, Schleife über `MASTER_LIST_KEYS`). `core/util.js` `sanitizeList` für alle 7 `sanitize…List`.
   - Verifiziert: Lint, Build, 774 Unit-Tests (neu `tests/masterLists.test.js`; `tests/dataConsistency.test.js` prüft Tabelle ↔ `SYNC_LIST_KINDS` und Backup-Import je Liste mit echtem Datensatz), E2E 230/230, `npm run test:firebase` lokal 14+14 grün.
 - **#184 Paket B Hilfsfunktionen** (Nutzer: Reihenfolge B → C → E → D, ohne Konzept-Karte):
