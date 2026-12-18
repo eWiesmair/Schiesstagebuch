@@ -19,7 +19,7 @@ const PROBE_FOREIGN_UID = 'stb-regelpruefung';
 
 let current = null; // { app, auth, db, signature }
 
-export const isEmulatorProject = (config) => /^demo-/.test(String(config && config.projectId || ''));
+const isEmulatorProject = (config) => /^demo-/.test(String(config && config.projectId || ''));
 
 // Mit dem Projekt verbinden (gleiche Konfiguration → bestehende Verbindung). Wartet auf die gespeicherte Anmeldung.
 export async function connectCloud(config) {

@@ -22,7 +22,7 @@ und die Abläufe 3.4 und 3.5. Die vollständige Liste steht am Ende unter [Offen
 | D | Grafik-Bausteine: eine Box mit Reiter **im Stil der Kopf-Grafik** (Nutzer, 2026-12-18), Schriften/Farben an einer Stelle | ✅ PR #187 |
 | 3.1 | Backup-Import geänderter Stammdaten: X / Y / Z | ❓ Nutzer entscheidet |
 | 3.6 | Ereignisse verbinden: jeder Bereich `bind…Events`, Liste in `main.js` | ✅ PR #188 |
-| 3.7 | Grafiken teilen: PNG-„Speichern“ wie Backup (Handy Teilen-Menü, PC Download; Nutzer, 2026-12-18) | ✅ PR „3.7“ |
+| 3.7 | Grafiken teilen: PNG-„Speichern“ wie Backup (Handy Teilen-Menü, PC Download; Nutzer, 2026-12-18) | ✅ PR #189 |
 | 3.4, 3.5 | Dialoge, Formulare lesen/füllen | ⏳ besprechen |
 
 Reihenfolge laut Nutzer (2026-12-18): **B → C → E → D**, ohne Konzept-Karte; Fragen nur bei Unklarheit.
@@ -126,7 +126,7 @@ Ausgangslage (Spalte Status = heute):
    Tastatur und Warnung beim Schließen), `bindExportEvents` (`export.js`), `bindDialogEvents` (`dialogs.js`),
    `bindLogbookEvents`, `bindStatsEvents`, `bindBackupEvents`; `events.js` behält Navigation und Escape. Verhalten gleich.
    Vorher: teils zentral in `events.js` (auch Ballistik, Sensor, Import-Rückgängig), teils eigene `bind…Events` in `main.js`.
-7. ✅ **Grafiken teilen** (PR „3.7“, Nutzerentscheid „Speichern wie Backup“): „Speichern“ für Ergebnisgrafik, Bewerbsbericht
+7. ✅ **Grafiken teilen** (PR #189, Nutzerentscheid „Speichern wie Backup“): „Speichern“ für Ergebnisgrafik, Bewerbsbericht
    und Trefferbild (PNG-Dialog und Vollbild) läuft über `shareOrDownload` – am Handy Teilen-Menü (z. B. „Bild sichern“,
    Fotos, Drive, Messenger), am PC Download-Ordner; gleich wie JSON-Backup, Stammdaten-Datei und Schusstafel. Keine neuen
    Knöpfe. Die Bilder werden beim Öffnen vorbereitet, damit das Teilen-Menü noch im Antippen startet (iPhone).
@@ -136,7 +136,10 @@ Ausgangslage (Spalte Status = heute):
 
 - ✅ **11 tote Exporte** entfernt (B): `VELOCITY_UNITS`, `FORMAT_PRESETS`, `describeLaserTarget`,
   `TWIST_DIRECTIONS`, `weaponTypeLabel`, `isCeremony`, `resetMantisImport`, `resetLaserImport`, `isMasterSectionOpen`,
-  `setMasterSectionOpen`, `currentStack`. Dazu ca. 140 Exporte, die nur in ihrer eigenen Datei gebraucht werden. → B
+  `setMasterSectionOpen`, `currentStack`. → B
+- ✅ **Exporte nur für die eigene Datei** (PR „Exporte“): 151 Funktionen/Konstanten ohne `export` (werden nur in ihrer
+  Datei gebraucht, auch nicht in Tests), `isAuthorityFormOpen` und `isAmmoFormOpen` entfernt (gar nicht benutzt).
+  Prüfung: Skript sucht jeden exportierten Namen in `src/`, `tests/`, `e2e*/`, `scripts/`; Lint meldet keine unbenutzten Funktionen.
 - ✅ **Begriffe** (E): alle sichtbaren Texte, README und KI-Anleitung sagen „Eintrag“ (z. B. „Neuer Eintrag“, „dieses Eintrags“); MantisX-„Sessions“ bleiben (Begriff von MantisX); im Trainingsnachweis „die oben aufgeführten Termine“ statt „Aktivitäten“ (Einträge kann man nicht „wahrnehmen“). Code-Kommentare und Testnamen nicht geändert. Vorher: „Aktivität“ (132×) und „Eintrag“ (284×) meinen dasselbe; dazu „Session“ in Texten, teils beides in
   einem Satz. → E
 - ✅ **Tailwind** (E): `@layer components` in `src/styles.css`: `field-label` (116×), `field-input` + Hintergrund `bg-tactical-900/950` (101×), `collapse-head` (Abschnitt, 14×) und `collapse-row` (Zeile, 17×); Haken `master-toggle/-chevron/-summary` → `collapse-toggle/-chevron/-summary` (auch Editor-Karten und Einstellungen). Pixelvergleich vorher/nachher: gleich (außer Texten). `hover:text-gold-200` entfernt (Farbe gibt es nicht, war wirkungslos). Seltene Feld-Varianten (andere Schrift/Platzhalterfarbe) bewusst so gelassen. Vorher: Feldbeschriftung 116-mal wortgleich im HTML; Eingabefeld-Klasse 7-mal kopiert mit eigenem Vorsatz
@@ -156,9 +159,8 @@ Noch keinem Paket zugeordnet (besprechen):
 - ⏳ **3.4 Dialoge:** 12 Fenster mit eigenem `open…`/`close…`, mal Callback, mal Promise; Klick auf den Hintergrund schließt nicht alle gleich.
 - ⏳ **3.5 Formulare lesen/füllen:** mal Feldtabelle, mal Feld für Feld; Bearbeitungs-ID mal im `store`, mal im Modul (`proof.js`).
 
-Kleinere Reste (Nutzer, 2026-12-18: als Nächstes Exporte, dann Kaliber):
+Kleinere Reste (Nutzer, 2026-12-18: als Nächstes Kaliber):
 - ⏳ Fehlendes Scheiben-Kaliber wird beim Prüfen 4 mm (Untergrenze) statt 9 mm. Nicht geändert, weil gespeicherte Scheiben sich ändern würden.
-- ⏳ Ca. 140 Exporte werden nur in ihrer eigenen Datei gebraucht (`export` könnte weg).
 - ⏳ Code-Kommentare und Testnamen sagen teils noch „Aktivität“ (sichtbare Texte sind umgestellt).
 - ➖ Bewusst so gelassen: Parser mit eigener Vorverarbeitung, `toFixed`-Rundung in `combos.js`/`truing.js`, seltene
   Eingabefeld-Varianten, Schützendaten/Teilen-Kategorien außerhalb von `MASTER_LISTS`, eigene Schusstafel-Gestaltung.

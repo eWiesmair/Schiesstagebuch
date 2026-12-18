@@ -33,7 +33,7 @@ export function renderBallisticsUI() {
 }
 
 /* --------------------------------- Liste --------------------------------- */
-export function renderOpticList() {
+function renderOpticList() {
   const wrap = byId('opticList');
   wrap.innerHTML = '';
   renderComboList(); // Namen in den Kombinationen
@@ -138,7 +138,7 @@ function readOpticForm(id) {
   return { rec: sanitizeOptic(raw) };
 }
 
-export function openOpticForm(id = null) {
+function openOpticForm(id = null) {
   const o = id ? store.customOptics.find(x => x.id === id) : null;
   store.opticEditId = o ? o.id : null;
   byId('opticFormTitle').textContent = o ? 'Optik bearbeiten' : 'Neue Optik';
@@ -166,7 +166,7 @@ function applyCatalogChoice() {
   writeOpticForm({ ...c, name: keepName ? name : c.name, remark: byId('opticFormRemark').value });
 }
 
-export async function saveOpticForm() {
+async function saveOpticForm() {
   const existing = store.opticEditId ? store.customOptics.find(o => o.id === store.opticEditId) : null;
   const { rec, error } = readOpticForm(existing ? existing.id : undefined);
   if (error) return setError('opticFormError', error);

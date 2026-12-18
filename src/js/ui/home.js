@@ -15,7 +15,7 @@ import { store } from '../store.js';
 import { byId } from './dom.js';
 import { openEntryView } from './entryView.js';
 
-export const HOME_RECENT_COUNT = 3;   // Einträge unter „Zuletzt“
+const HOME_RECENT_COUNT = 3;   // Einträge unter „Zuletzt“
 const SPARK_POINTS = 12;              // Werte in der Trend-Kurve
 
 export function renderHomeView() {

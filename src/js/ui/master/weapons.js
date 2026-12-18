@@ -168,7 +168,7 @@ export function renderWeaponList() {
   });
 }
 
-export function openWeaponForm(id = null) {
+function openWeaponForm(id = null) {
   const w = id ? store.customWeapons.find(x => x.id === id) : null;
   store.weaponEditId = w ? w.id : null;
   weaponFormType = w ? w.icon : 'pistol';
@@ -192,7 +192,7 @@ export function closeWeaponForm() {
   byId('weaponForm').classList.add('hidden');
 }
 
-export async function saveWeaponForm() {
+async function saveWeaponForm() {
   const existing = store.weaponEditId ? store.customWeapons.find(w => w.id === store.weaponEditId) : null;
   addWeaponFormCaliber(); // noch nicht übernommenes Kaliber im Eingabefeld mitnehmen
   const { barrels, error } = readWeaponBarrels();

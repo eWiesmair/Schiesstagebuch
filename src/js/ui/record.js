@@ -137,7 +137,7 @@ function renderRecordCount() {
   ].filter(Boolean).join(' · ');
 }
 
-export function openRecordModal() {
+function openRecordModal() {
   opts = sanitizeRecordOptions(store.recordOptions);
   baseOpts = { ...opts };
   selectedLocations = new Set(allLocations().map(l => l.name.toLowerCase()));
@@ -170,7 +170,7 @@ function fitSheet() {
 
 let documentTitle = '';
 
-export function openRecordPreview() {
+function openRecordPreview() {
   const filter = currentFilter();
   const sessions = filterRecordSessions(store.sessions, filter);
   if (!sessions.length) return showToast('Keine Einträge für diese Auswahl.');
@@ -194,7 +194,7 @@ export function closeRecordPreview() {
 }
 
 // Druckdialog des Browsers: nur das Blatt wird gedruckt; der Titel wird zum Vorschlag für den PDF-Dateinamen.
-export function printRecord() {
+function printRecord() {
   const oldTitle = document.title;
   const restore = () => {
     document.body.classList.remove('print-record');

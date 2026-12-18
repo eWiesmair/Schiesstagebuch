@@ -10,7 +10,7 @@
 import { hashRecord, SYNC_LIST_KINDS } from './journal.js';
 import { plural } from './format.js';
 
-export const IMPORT_UNDO_VERSION = 1;
+const IMPORT_UNDO_VERSION = 1;
 export const IMPORT_UNDO_DAYS = 30;
 
 const DAY_MS = 24 * 60 * 60 * 1000;

@@ -7,9 +7,9 @@ import { LASER_CATALOG } from './laserCatalog.js';
 import { roundTo } from './util.js';
 
 // Höchstzahl gespeicherter Laser-Schüsse je Durchgang (darüber wird abgeschnitten)
-export const MAX_LASER_SHOTS = 1000;
+const MAX_LASER_SHOTS = 1000;
 // Höchstzahl Scheiben einer Laser-Session
-export const MAX_LASER_TARGETS = 12;
+const MAX_LASER_TARGETS = 12;
 const MAX_LASER_TIME = 9999;
 const MAX_LASER_DIST_M = 100;
 
@@ -25,7 +25,7 @@ export const LASER_IMAGE = { width: 396, height: 512, paperWidthMm: 215.9 };
  * Innenzehner Ø = 1 Ringbreite, Spiegel ab Ring 7. Ring-, Formen- und Zahlenscheibe sind mit echten Treffern
  * gegen die Anzeige der Laser Academy geprüft, die übrigen nur aus den Scheibenbildern vermessen.
  */
-export const LASER_TARGETS = {
+const LASER_TARGETS = {
   '4-7': { id: '4-7', kind: 'ring', name: 'Ringscheibe', cx: 198, cy: 254, ringPx: 18, innerPx: 9, rings: 10, blackFrom: 7 },
   '40-43': { id: '40-43', kind: 'shapes', name: 'Formenscheibe' },
   '28-31': { id: '28-31', kind: 'numbers', name: 'Zahlenscheibe' }

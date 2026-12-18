@@ -64,7 +64,7 @@ const BIND_EVENTS = [
   bindCloudEvents, bindShotPlotEvents, bindMantisImportEvents, bindMoveRunEvents, bindSharedImportEvents, bindDeviceLinkEvents
 ];
 
-export async function init() {
+async function init() {
   const pendingShotLink = takeShotLinkFromAddress();
   const pendingDeviceLink = takeDeviceLinkFromAddress();
   initAppInfo();

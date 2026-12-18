@@ -134,7 +134,7 @@ function readComboForm(id, existing = null) {
 }
 
 // Kontrolltabelle aus dem aktuellen Formularstand (ohne Speichern)
-export function renderComboCheck() {
+function renderComboCheck() {
   const body = byId('comboCheckBody');
   body.innerHTML = '';
   const { rec } = readComboForm(store.comboEditId || 'vorschau');
@@ -201,7 +201,7 @@ export function closeComboForm() {
   byId('comboForm').classList.add('hidden');
 }
 
-export async function saveComboForm() {
+async function saveComboForm() {
   const existing = store.comboEditId ? store.customCombos.find(c => c.id === store.comboEditId) : null;
   const { rec, error } = readComboForm(existing ? existing.id : undefined, existing);
   if (error) return setError('comboFormError', error);

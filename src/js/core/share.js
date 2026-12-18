@@ -7,8 +7,8 @@ import { sanitizeClubList } from './people.js';
 import { getOpeningRows, sanitizeRangeList } from './ranges.js';
 import { sanitizeTargetList } from './targets.js';
 
-export const SHARE_KIND = 'stammdaten';
-export const SHARE_SCHEMA_VERSION = 1;
+const SHARE_KIND = 'stammdaten';
+const SHARE_SCHEMA_VERSION = 1;
 
 // Persönliche Felder eines Vereins (Mitgliedschaft) – werden nicht geteilt und beim Import behalten
 export const CLUB_PRIVATE_FIELDS = ['memberNo', 'memberSince', 'licenseNo'];

@@ -87,7 +87,7 @@ export async function initBackupReminder() {
   });
 }
 
-export async function setBackupReminderEnabled(enabled) {
+async function setBackupReminderEnabled(enabled) {
   store.backupReminderEnabled = Boolean(enabled);
   await persist('backupReminderEnabled', store.backupReminderEnabled);
   renderBackupReminderViews();
@@ -102,7 +102,7 @@ export async function loadSettingsFromDb() {
 }
 
 // Einstellungen → Funktionen: MantisX (wird über den Cloud-Abgleich geteilt)
-export async function setMantisEnabled(enabled) {
+async function setMantisEnabled(enabled) {
   store.mantisEnabled = Boolean(enabled);
   await persist('mantisEnabled', store.mantisEnabled);
   renderDisciplineUI();
@@ -110,14 +110,14 @@ export async function setMantisEnabled(enabled) {
 }
 
 // Einstellungen → Funktionen: Laser Academy (wird über den Cloud-Abgleich geteilt)
-export async function setLaserEnabled(enabled) {
+async function setLaserEnabled(enabled) {
   store.laserEnabled = Boolean(enabled);
   await persist('laserEnabled', store.laserEnabled);
   renderLaserImport();
 }
 
 // Einstellungen → Funktionen: Ballistik (wird über den Cloud-Abgleich geteilt)
-export async function setBallisticsEnabled(enabled) {
+async function setBallisticsEnabled(enabled) {
   store.ballisticsEnabled = Boolean(enabled);
   await persist('ballisticsEnabled', store.ballisticsEnabled);
   renderBallisticsUI();

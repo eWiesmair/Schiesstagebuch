@@ -11,7 +11,7 @@ import { formatFixed } from '../format.js';
 const MS_PER_FPS = 0.3048;
 const GRAMS_PER_GRAIN = 0.06479891;
 // Bezugstemperatur der Packungs-V0 (Standardwetter)
-export const V0_REFERENCE_TEMP_C = 15;
+const V0_REFERENCE_TEMP_C = 15;
 // Lauf um mehr als so viel kürzer als der Testlauf → Hinweis „V0 messen“
 const BARREL_HINT_MM = 25;
 

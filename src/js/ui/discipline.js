@@ -22,7 +22,7 @@ import { plural } from '../core/format.js';
 
 // Wechsel der Art. DryFire, Weiterbildung und Siegerehrung haben keine Treffer, nur DryFire und Training
 // MantisX-Daten: eingetragene Treffer bzw. Durchgänge gehen erst nach Rückfrage verloren.
-export function setSessionType(type) {
+function setSessionType(type) {
   const next = normalizeSessionType(type);
   const st = store.state;
   if (getSessionType(st) === next) return;

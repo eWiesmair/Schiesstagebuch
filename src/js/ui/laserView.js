@@ -8,7 +8,7 @@ import { byId } from './dom.js';
 import { SHOT_COLORS } from './targetSvg.js';
 
 // Farben je Art (Legende, Wand, Zeitbalken)
-export const LASER_COLORS = {
+const LASER_COLORS = {
   ring: SHOT_COLORS.active,
   hit: '#E2B862',
   unclear: '#8a8f99',
@@ -71,7 +71,7 @@ function zoneElement(shape, attrs) {
 }
 
 /** Zeichnung einer weiteren Scheibe (ohne Treffer) als SVG-Inhalt in ihren Bildmaßen. */
-export function zonesSheet(target) {
+function zonesSheet(target) {
   const t = getLaserTarget(target.id);
   const { w, h } = laserTargetSize(t);
   return `<rect width="${w}" height="${h}" fill="${grey(t.bg)}"/>` + t.draw.map(e => {
@@ -97,7 +97,7 @@ export function renderLaserSheet(target) {
 }
 
 /** Zeit zum vorigen Schuss als Balken, Farbe je Art. */
-export function renderLaserTimes(sequence) {
+function renderLaserTimes(sequence) {
   const withTime = sequence.filter(p => p.d !== undefined);
   if (!withTime.length) return '';
   const max = Math.max(...withTime.map(p => p.d), 0.1);

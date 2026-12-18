@@ -19,7 +19,7 @@ let current = { sourceId: null, onMoved: null };
 const findSession = (id) => store.sessions.find(s => s.id === id) || null;
 const runsText = (n) => `${plural(n, 'Durchgang', 'Durchgänge')}`;
 
-export function describeMoveTarget({ session, runs, full }) {
+function describeMoveTarget({ session, runs, full }) {
   const weapon = getWeaponLabel(session);
   return [formatShortDate(session.date), getSessionTypeLabel(session), weapon, runs ? runsText(runs) : 'ohne Durchgänge']
     .filter(Boolean).join(' · ') + (full ? ' – nicht möglich' : '');

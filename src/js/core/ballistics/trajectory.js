@@ -9,7 +9,7 @@ import { dragCoefficient, dragTableFor } from './dragTables.js';
 export const GRAVITY = 9.80665;
 // BC in lb/in² → kg/m²
 const BC_TO_KG_M2 = 0.45359237 / (0.0254 * 0.0254);
-export const DEFAULT_STEP_S = 0.0005;
+const DEFAULT_STEP_S = 0.0005;
 const MAX_TIME_S = 30;
 
 const rad = (deg) => (deg * Math.PI) / 180;

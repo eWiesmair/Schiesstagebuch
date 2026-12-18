@@ -81,7 +81,7 @@ export function drawHeader(c, targetState) {
 }
 
 // "TRAINING", "DRYFIRE", "WEITERBILDUNG" (dezent) bzw. "BEWERB", "SIEGEREHRUNG" (gold) neben der Distanz
-export function drawSessionTypeBadge(c, x, y, targetState) {
+function drawSessionTypeBadge(c, x, y, targetState) {
   const type = getSessionType(targetState);
   const isCompetition = SESSION_TYPES[type].placement;
   const label = SESSION_TYPES[type].canvasLabel;

@@ -96,7 +96,7 @@ function entryDetails(e, today) {
   return box.childElementCount ? box : null;
 }
 
-export function renderAuthorityList() {
+function renderAuthorityList() {
   renderSummary();
   const wrap = byId('authorityList');
   wrap.innerHTML = '';
@@ -125,7 +125,7 @@ function fillSuggestions() {
   });
 }
 
-export function openAuthorityForm(id = null) {
+function openAuthorityForm(id = null) {
   const e = id ? store.authorityLog.find(x => x.id === id) : null;
   editId = e ? e.id : null;
   byId('authorityFormTitle').textContent = e ? 'Eintrag bearbeiten' : 'Neuer Eintrag';
@@ -147,9 +147,7 @@ export function closeAuthorityForm() {
   byId('authorityForm').classList.add('hidden');
 }
 
-export const isAuthorityFormOpen = () => !byId('authorityForm').classList.contains('hidden');
-
-export async function saveAuthorityForm() {
+async function saveAuthorityForm() {
   const raw = Object.fromEntries(Object.entries(FIELDS).map(([key, id]) => [key, byId(id).value]));
   if (!raw.date) return setError('authorityFormError', 'Bitte das Datum angeben.');
   if (!raw.authority.trim()) return setError('authorityFormError', 'Bitte die Behörde bzw. Stelle angeben.');

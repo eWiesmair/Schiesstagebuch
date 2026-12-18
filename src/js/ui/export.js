@@ -22,7 +22,7 @@ export function getExportTarget() {
 // Datei in den Download-Ordner laden (PC, Android, iPhone: Dateien-App › Downloads).
 // Die Blob-URL bleibt bewusst lange gültig: Android-Chrome übergibt den Download an den Download-Manager,
 // der die Datei erst verzögert liest – ein frühes revokeObjectURL lässt den Download dort scheitern.
-export function triggerBlobDownload(blob, filename) {
+function triggerBlobDownload(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -83,7 +83,7 @@ const canvasToBlob = (c) => new Promise(resolve => {
 // Chrome lässt pro Seite nur einen Download zu, bis der Nutzer wieder mit der Seite interagiert. Am Handy zählt
 // dafür nur ein Touch-Ereignis – und das meldet Chrome nur, wenn die Seite Touch-Listener hat. Ohne diesen
 // (leeren, passiven) Listener blockiert Android-Chrome den zweiten Download (z. B. Bericht nach Grafik) bis zum Neuladen.
-export function enableRepeatDownloads() {
+function enableRepeatDownloads() {
   const noop = () => {};
   document.addEventListener('touchstart', noop, { passive: true });
   document.addEventListener('pointerdown', noop, { passive: true });
@@ -204,14 +204,14 @@ function withPlot(fn) {
   buildPlot(state).then(item => fn(item, 'Trefferbild'), () => fn(null, 'Trefferbild'));
 }
 
-export const downloadPng = () => withGraphic(saveItem);
-export const downloadReport = () => withReport(saveItem);
-export const downloadPlotPng = () => withPlot(saveItem);
+const downloadPng = () => withGraphic(saveItem);
+const downloadReport = () => withReport(saveItem);
+const downloadPlotPng = () => withPlot(saveItem);
 
 // Vollbild-Ansicht zeigt Grafik oder Bewerbsbericht; „Speichern“ dort richtet sich danach.
 // Ausweichweg, falls ein Download blockiert wird: Bild lange drücken → „Bild herunterladen“.
 const zoomKind = () => byId('zoomModal').dataset.kind || 'graphic';
-export function downloadZoom() {
+function downloadZoom() {
   const kind = zoomKind();
   if (kind === 'report') return downloadReport();
   if (kind === 'plot') return downloadPlotPng();
@@ -232,7 +232,7 @@ export function setZoomImage(kind, src, title) {
 }
 
 // Bewerbsbericht in der Vollbild-Ansicht öffnen
-export function openReportView() {
+function openReportView() {
   withReport((item, label) => {
     if (!item || !item.blob) return showToast(`${label} konnte nicht erstellt werden.`);
     closePngModal();

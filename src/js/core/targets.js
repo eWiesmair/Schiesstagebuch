@@ -4,13 +4,13 @@
 import { cleanText } from './format.js';
 import { clampInt, createId, parseDecimal, roundTo, sanitizeList } from './util.js';
 
-export const MAX_TARGET_RINGS = 20;
-export const MIN_TARGET_RING_MAX = 1;
-export const MAX_TARGET_RING_MAX = 20;
-export const MAX_TARGET_MM = 1000;
+const MAX_TARGET_RINGS = 20;
+const MIN_TARGET_RING_MAX = 1;
+const MAX_TARGET_RING_MAX = 20;
+const MAX_TARGET_MM = 1000;
 
 /** Wertung der inneren Zone (Innenzehner/Mitte): „x“ = X, zählt wie der höchste Ring · „plus“ = eigene Zahl (höchster Ring + 1). */
-export const INNER_SCORING = ['x', 'plus'];
+const INNER_SCORING = ['x', 'plus'];
 
 const round1 = (v) => roundTo(v, 1);
 

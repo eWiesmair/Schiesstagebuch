@@ -6,11 +6,11 @@
 // (verpackter Datenschlüssel + Salz + Iterationen) liegt in der Cloud. Passwort ändern = neu verpacken,
 // die Datensätze bleiben unverändert. Ohne Passwort ist nichts lesbar – auch nicht für Google.
 
-export const KEYRING_VERSION = 1;
-export const KEYRING_ALG = 'PBKDF2-SHA256/AES-GCM-256';
+const KEYRING_VERSION = 1;
+const KEYRING_ALG = 'PBKDF2-SHA256/AES-GCM-256';
 export const DEFAULT_ITERATIONS = 600000; // Empfehlung OWASP für PBKDF2-SHA-256
 export const MIN_ITERATIONS = 100000;
-export const MIN_PASSPHRASE_LENGTH = 10;
+const MIN_PASSPHRASE_LENGTH = 10;
 
 export class CryptoError extends Error {
   constructor(code, message) {

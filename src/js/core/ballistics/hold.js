@@ -6,7 +6,7 @@ import { MOA_PER_MRAD } from '../shotPlot.js';
 import { formatFixed } from '../format.js';
 import { unitShort } from '../optics.js';
 
-export const OUTPUT_MODES = ['turret', 'reticle', 'combined'];
+const OUTPUT_MODES = ['turret', 'reticle', 'combined'];
 export const OUTPUT_MODE_LABELS = { turret: 'Turm', reticle: 'Absehen', combined: 'Kombiniert' };
 // Schusstafel: höchstens so viele Zeilen
 export const MAX_TABLE_ROWS = 60;

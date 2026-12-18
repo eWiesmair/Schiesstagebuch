@@ -4,12 +4,12 @@
 // (tests-firebase/rules.test.js). Siehe docs/Firebase-Sync-Konzept.md, Abschnitt 10.
 
 export const RULES_UID_PLACEHOLDER = 'EIGENE_BENUTZER_ID';
-export const RULES_VERSION_TAG = 'schiesstagebuch-regeln v1';
+const RULES_VERSION_TAG = 'schiesstagebuch-regeln v1';
 
 // Felder eines Datensatz-Dokuments users/{uid}/records/{kind:id}
-export const RECORD_FIELDS = ['kind', 'id', 'updatedAt', 'deletedAt', 'serverTime', 'schemaVersion', 'deviceId', 'enc'];
+const RECORD_FIELDS = ['kind', 'id', 'updatedAt', 'deletedAt', 'serverTime', 'schemaVersion', 'deviceId', 'enc'];
 // Felder des Schlüsselbunds users/{uid}/meta/keyring
-export const KEYRING_FIELDS = ['v', 'alg', 'iterations', 'salt', 'iv', 'wrapped', 'updatedAt'];
+const KEYRING_FIELDS = ['v', 'alg', 'iterations', 'salt', 'iv', 'wrapped', 'updatedAt'];
 export const MAX_ENC_LENGTH = 700000;
 
 const list = (fields) => fields.map(f => `'${f}'`).join(', ');

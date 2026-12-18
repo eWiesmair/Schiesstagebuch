@@ -13,15 +13,15 @@ import { isSectionOpen, setSectionOpen, setSectionSummary } from './collapsible.
 import { byId } from './dom.js';
 import { formatDayMonth, formatPlain, plural } from '../core/format.js';
 
-export const SETUP_CARD_IDS = ['generalCard', 'weaponCard', 'scoringCard', 'resultCard', 'sensorBlock', 'notesCard'];
+const SETUP_CARD_IDS = ['generalCard', 'weaponCard', 'scoringCard', 'resultCard', 'sensorBlock', 'notesCard'];
 
-export function setSetupCardOpen(cardId, open) {
+function setSetupCardOpen(cardId, open) {
   if (!open) renderSetupCardSummaries();
   setSectionOpen(cardId, open);
   byId(cardId)?.classList.toggle('is-collapsed', !open);
 }
 
-export function isSetupCardOpen(cardId) {
+function isSetupCardOpen(cardId) {
   return isSectionOpen(cardId);
 }
 

@@ -49,7 +49,7 @@ function rescore(r, s) {
  * Dialog öffnen. imported: Ergebnis von parseShotLink (Treffer werden in eine Runde eingesetzt).
  * true, wenn geöffnet (nur bei Ringwertung mit passender Scheibe, siehe getPlotFace).
  */
-export function openShotPlot({ round = store.activeRound, imported = null } = {}) {
+function openShotPlot({ round = store.activeRound, imported = null } = {}) {
   const face = getPlotFace(store.state);
   if (!face) {
     showToast('Trefferbild nur mit einer Scheibe mit Maßen (Stammdaten → Scheiben, im Wertungsmodus wählen).');
@@ -380,7 +380,7 @@ export function bindShotPlotEvents() {
 }
 
 // Adresse dieser App für Treffer-Links (als lokale Datei: die veröffentlichte Seite)
-export function getAppUrl() {
+function getAppUrl() {
   if (/^https?:$/.test(location.protocol)) return `${location.origin}${location.pathname}`;
   return `${PAGES_URL}Schiesstagebuch.html`;
 }

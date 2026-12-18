@@ -102,7 +102,7 @@ function formatMetric(v) {
 const formatSigned = (v) => `${v >= 0 ? '+' : '−'}${formatGermanDecimal(Math.abs(v))}`;
 
 // Einschätzung "besser / gleich / schlechter" auf Basis von "Leistung %"
-export function renderTrendVerdict(items) {
+function renderTrendVerdict(items) {
   const withShots = items.filter(it => it.stats.totalShots > 0);
   const trend = analyzeTrend(withShots.map(it => ({ date: it.session.date, value: it.stats.performancePct })));
   const badge = byId('trendVerdictBadge');
@@ -142,7 +142,7 @@ export function renderTrendVerdict(items) {
   return trend;
 }
 
-export function renderTrendChart(allItems, sameMode) {
+function renderTrendChart(allItems, sameMode) {
   // Hit Factor gibt es nur bei IPSC-Einträgen mit Zeit
   const items = store.chartMetric === 'hitFactor' ? allItems.filter(it => it.stats.hitFactor !== null) : allItems;
   const container = byId('trendChartContainer');
@@ -298,7 +298,7 @@ export function renderTrendChart(allItems, sameMode) {
   };
 }
 
-export function renderWeaponStatsTable() {
+function renderWeaponStatsTable() {
   const tbody = byId('weaponStatsTableBody');
   tbody.innerHTML = '';
 

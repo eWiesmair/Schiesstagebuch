@@ -38,7 +38,7 @@ export function buildBackupObject({ customWeapons, customAmmo, customOptics = []
 
 // Standardwerte der Einstellungen im Backup (Schlüssel = Meta- und Store-Schlüssel)
 // (Ältere Backups enthalten ggf. noch „afterSaveOffer“ – entfernte Einstellung, wird beim Import übergangen.)
-export const BACKUP_SETTING_DEFAULTS = { mantisEnabled: false, laserEnabled: false, ballisticsEnabled: false, recordOptions: DEFAULT_RECORD_OPTIONS };
+const BACKUP_SETTING_DEFAULTS = { mantisEnabled: false, laserEnabled: false, ballisticsEnabled: false, recordOptions: DEFAULT_RECORD_OPTIONS };
 export const BACKUP_SETTING_LABELS = {
   mantisEnabled: 'MantisX',
   laserEnabled: 'Laser Academy',

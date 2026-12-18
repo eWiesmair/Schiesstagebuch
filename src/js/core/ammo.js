@@ -34,7 +34,7 @@ export function extractCaliberFromWeaponName(name) {
   return m ? m[1].trim() : '';
 }
 
-export function findAmmoByName(ammo, name) {
+function findAmmoByName(ammo, name) {
   const key = String(name || '').trim().toLowerCase();
   return key ? (ammo || []).find(a => a.name.toLowerCase() === key) || null : null;
 }
@@ -97,7 +97,7 @@ export function normalizeVelocityClass(value) {
   return byText ? byText.id : '';
 }
 
-export function velocityClassLabel(id) {
+function velocityClassLabel(id) {
   const c = AMMO_VELOCITY_CLASSES.find(x => x.id === id);
   return c ? c.label : '';
 }
@@ -203,7 +203,7 @@ export function sanitizeAmmoRecord(raw) {
 
 /* ------------------------------- Ballistik -------------------------------- */
 // Luftwiderstand: G1/G7 mit BC (lb/in²); „kk“ = eigenes Modell für .22 lr (BC optional)
-export const DRAG_MODELS = [
+const DRAG_MODELS = [
   { id: 'g1', label: 'G1' },
   { id: 'g7', label: 'G7' },
   { id: 'kk', label: 'KK-Modell (.22 lr)' }

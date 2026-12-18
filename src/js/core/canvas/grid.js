@@ -5,7 +5,7 @@ import { getCurrentRounds, getDisplayRow } from '../stats.js';
 import { roundedRectPath } from './shapes.js';
 import { font } from './style.js';
 
-export function drawHitTile(c, x, y, w, h, token, mode, ringMax) {
+function drawHitTile(c, x, y, w, h, token, mode, ringMax) {
   const k = Math.min(w / 70, h / 68); // Skalierung gegenüber der Standardgröße 70 × 68
   const radius = 14 * k;
   const style = getTileStyle(token, mode, ringMax);
