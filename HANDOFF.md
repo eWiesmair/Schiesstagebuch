@@ -1,12 +1,13 @@
 # HANDOFF
-- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/fervent-heisenberg-getjna` (PR „Paket B: Hilfsfunktionen“, Basis main nach #183) | **Status:** `stabil`
+- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/fervent-heisenberg-getjna` (PR „Paket C: Stammdaten-Listen“, Basis main nach #184) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu: Paket B Hilfsfunktionen** (Nutzer: Reihenfolge B → C → E → D, ohne Konzept-Karte):
+- **Neu: Paket C Stammdaten-Listen an einer Stelle:** `core/masterLists.js` `MASTER_LISTS` (Meta-Schlüssel = store-Feld → `sanitize`, optional `merge`), `readMasterData(getMeta)` (Start `main.js`, `ui/cloudSync.js` `reloadFromDb`), `mergeBackupMasterList` (Backup-Import `ui/backup.js` `applyImport`, Schleife über `MASTER_LIST_KEYS`). `core/util.js` `sanitizeList` für alle 7 `sanitize…List`.
+  - Verifiziert: Lint, Build, 774 Unit-Tests (neu `tests/masterLists.test.js`; `tests/dataConsistency.test.js` prüft Tabelle ↔ `SYNC_LIST_KINDS` und Backup-Import je Liste mit echtem Datensatz), E2E 230/230, `npm run test:firebase` lokal 14+14 grün.
+- **#184 Paket B Hilfsfunktionen** (Nutzer: Reihenfolge B → C → E → D, ohne Konzept-Karte):
   - `core/util.js` (neu: `createId`, `parseDecimal`, `csvNumber`, `roundTo`, `mean`, `clampInt`); `core/format.js` + `cleanText`, `plural`, `toIsoDate`, `formatDayMonth`; `model.js` re-exportiert `createId`, `getTodayIso` = `toIsoDate(new Date())`.
   - `ui/dom.js` `addOption`/`fillSelect`/`addCurrentOption`/`CURRENT_OPTION`; `ui/persist.js` `persist(key, value)` für alle Meta-Speicherungen (Fehler → Hinweis); `ui/export.js` `shareOrDownload`.
   - Munition-Liste/Formular in `ui/master/ammo.js`, Editor-Auswahl in `ui/ammo.js`. 11 tote Exporte entfernt.
-  - Verifiziert: Lint, Build, 768 Unit-Tests (neu `tests/util.test.js`), E2E 230/230. Keine sichtbare Änderung (außer Fehlerhinweis bei Speicherfehlern) → keine Screenshots.
 - **Code-Analyse mit Status:** `docs/Code-Analyse.md` (Fehler, Doppelungen, verschieden gelöste Abläufe, Schönheitsfehler, Pakete A–E). Nach jedem Paket Status-Spalte pflegen.
 - **#183 Löschen überall gleich** – `ui/dialogs.js` `deleteWithUndo({ title, message, okLabel, remove, undo, done, undone })`: Rückfrage (Knopf nennt Aktion, Text endet „Danach kurz rückgängig machbar.“), danach Toast mit „Rückgängig“ (10 s); ohne `title` keine Rückfrage. `remove`/`undo` geben `false` zurück → kein Toast.
   - Eintrag löschen (Ansicht + Editor) und „Tagebuch leeren“: Rückgängig über `ui/trash.js` `restoreSessionsFromTrash(ids)` (`db.js` `dbRestoreFromTrash` nimmt jetzt auch eine Liste, eine Transaktion). War der Eintrag unverändert im Editor offen, steht er danach wieder im Editor.
@@ -21,6 +22,7 @@
 - **Ballistik Phase 0–3 fertig** (#160–#175): Rechenkern, Tafel, Absehen (VPA-2, VCO-1, 4A-I, VEP-CDR), Wetter, Messpunkte `dope`, Abgleich.
 
 ## Relevante Dateien
+- `src/js/core/masterLists.js`, `tests/masterLists.test.js`, `tests/dataConsistency.test.js`.
 - `src/js/core/util.js`, `src/js/core/format.js`, `src/js/ui/dom.js`, `src/js/ui/persist.js`, `src/js/ui/export.js` (`shareOrDownload`), `src/js/ui/master/ammo.js`, `tests/util.test.js`.
 - `src/js/ui/dialogs.js` (`deleteWithUndo`, `openConfirm`, `showToast` mit `action`), `src/js/ui/trash.js` (`restoreSessionsFromTrash`), `src/js/core/db.js` (`dbRestoreFromTrash`).
 - `src/js/ui/sessions.js` (`confirmDeleteSession`), `src/js/ui/events.js` (Tagebuch leeren, Alle Treffer leeren, Escape), `src/js/ui/sensor.js` (`removeSensorRun`), `src/js/ui/ballistics/dope.js` (`confirmDeleteDope`), `src/js/ui/editor.js`, `src/js/ui/discipline.js`.
@@ -30,6 +32,7 @@
 - Ballistik: `src/js/ui/ballistics.js` + `ui/ballistics/*.js`, `src/js/core/ballistics/*.js`, `src/js/core/optics.js`, `src/js/core/reticles.js`.
 
 ## Entscheidungen & verworfene Ansätze
+- **Paket C:** neue Stammdaten-Liste = Eintrag in `MASTER_LISTS` + `SYNC_LIST_KINDS` (Test erzwingt Gleichstand). Schützendaten, Teilen-Kategorien (`share.js`) und Import-Rückgängig bewusst nicht über die Tabelle (Sonderregeln bzw. generisch). Wertungsmodi/Scheiben werden beim Start jetzt mit den übrigen Stammdaten vor den Einträgen gelesen.
 - **Paket B:** reine Umbauten ohne Verhaltensänderung; gespeicherte Daten bleiben gleich (`targets.js` `num`: leer weiter = Untergrenze, obwohl fehlendes Kaliber so 4 mm wird). Parser mit eigener Vorverarbeitung und `toFixed`-Rundung (`combos`/`truing`) bewusst nicht vereinheitlicht. Nutzer-Entscheide für später: E = „Eintrag“ überall, D = Box im Stil der Kopf-Grafik.
 - **Löschen:** ein Helfer für alle Lösch-Abläufe (Nutzer: „vereinheitlichen auf eine saubere Lösung“, Toast-Rückgängig, „sperren, wenn sonst etwas kaputtgeht“). Einträge behalten zusätzlich den Papierkorb (30 Tage) als zweites Netz. Stammdaten ohne Papierkorb (kein DB/Backup/Sync-Umbau). Neue Stammdaten-Art: Regel in `REMOVAL_RULES`.
 - MantisX-Durchgang ohne Rückfrage (häufige, kleine Aktion), nur Rückgängig. Rückgängig im Editor nur, solange dieselbe Aktivität offen ist (sonst würde es in eine andere schreiben).
@@ -41,7 +44,7 @@
 - Bisherige gelten: X = Ziel aufs X; `ballisticsCalc` gerätebezogen; + = hoch/rechts; Wind 3 Uhr = von rechts; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- **Code-Analyse offen** (Details `docs/Code-Analyse.md`): C Tabelle der Stammdaten-Schlüssel + gemeinsame `sanitize…List`; E Tailwind-Klassen + „Eintrag“ überall; D Canvas-Box (Kopf-Grafik-Stil)/`FONT`; Abläufe 3.4–3.7 (Dialoge, Formulare, Ereignisse, Grafiken teilen) nach D besprechen.
+- **Code-Analyse offen** (Details `docs/Code-Analyse.md`): E Tailwind-Klassen + „Eintrag“ überall; D Canvas-Box (Kopf-Grafik-Stil)/`FONT`; Abläufe 3.4–3.7 (Dialoge, Formulare, Ereignisse, Grafiken teilen) nach D besprechen.
 - Fehlendes Scheiben-Kaliber wird beim Prüfen zu 4 mm (Untergrenze) statt 9 mm – nicht geändert (würde gespeicherte Scheiben ändern).
 - **Nutzerentscheidung offen (3.1):** geänderte Stammdaten im Backup werden nicht übernommen (Gerät gewinnt), Einträge schon – X so lassen / Y neuerer gewinnt / Z Vorschau mit Häkchen.
 - Toast-Rückgängig, V4-Auswahl, Messpunkte/Abgleich, Tafel teilen/drucken, „Wetter holen“, Kontowechsel-Dialog nicht am echten Handy geprüft.
@@ -52,4 +55,4 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, Geräte-Link/QR am Handy, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Paket C: eine Tabelle Meta-Schlüssel ↔ Store ↔ Prüffunktion (Start `main.js`, `ui/cloudSync.js` `reloadFromDb`, Backup-Import, Rückgängig) + gemeinsame `sanitize…List`; Datenkonsistenz-Checkliste. Danach E, dann D. Entscheidung 3.1 (X/Y/Z) weiter offen.
+- Paket E: Begriff „Eintrag“ überall statt „Aktivität“/„Session“ in Texten (Nutzerentscheid), Tailwind-Klassen zusammenfassen (Feldbeschriftung 116×, Eingabefeld 7×, zwei Klapp-Kopf-Stile, `master-toggle` für Editor-Karten); Screenshots vorher/nachher. Danach D (Box im Stil der Kopf-Grafik, `FONT`). Entscheidung 3.1 (X/Y/Z) weiter offen.
