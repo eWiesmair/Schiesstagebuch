@@ -69,11 +69,32 @@ export function reticleFactor(optic, mag) {
   return { factor: mag / ret.calibrationMag, exact: true };
 }
 
-// Nächster Fallpunkt zur Ablesung (Absehen-Einheit): { label, value, rest } – rest > 0: Ziel um rest unter den Punkt
+// Nächste Haltemarke zur Ablesung (Absehen-Einheit): { label, name, value, rest } – rest > 0: Ziel um rest unter
+// den Punkt. name = wie die Marke im Text heißt („Fallpunkt 5“ bzw. „Querstrich“ für Marken ohne Zahl).
 export function nearestBdc(bdc, reading) {
   if (!Array.isArray(bdc) || !bdc.length || !finite(reading) || reading <= 0) return null;
   const near = bdc.reduce((a, b) => (Math.abs(b.mrad - reading) < Math.abs(a.mrad - reading) ? b : a));
-  return { label: near.label, value: near.mrad, rest: reading - near.mrad };
+  return { label: near.label, name: near.name || `Fallpunkt ${near.label}`, value: near.mrad, rest: reading - near.mrad };
+}
+
+/**
+ * Sehfeld im Glas (Absehen-Einheit, ganze Breite) bei Vergrößerung mag – nur für FFP-Optiken aus dem Katalog mit
+ * Sehfeld-Angabe (fovAtMaxMag in m/100 m bei der größten Vergrößerung). Näherung: Sehfeld ~ 1 / Vergrößerung.
+ * null, wenn unbekannt.
+ */
+export function fieldOfView(optic, mag, catalogEntry) {
+  if (!optic || optic.focalPlane !== 'ffp' || !catalogEntry || !finite(catalogEntry.fovAtMaxMag)) return null;
+  const max = finite(optic.magMax) ? optic.magMax : catalogEntry.magMax;
+  if (!finite(max) || !finite(mag) || mag <= 0) return null;
+  const mrad = catalogEntry.fovAtMaxMag * 10 * (max / mag); // 1 m auf 100 m = 10 mrad
+  return opticReticle(optic).unit === 'moa' ? mrad * MOA_PER_MRAD : mrad;
+}
+
+// Vergrößerungen für die FFP-Ansicht: kleinste, gerade Stufen dazwischen, größte
+export function viewMags(optic) {
+  const { min, max } = magRange(optic);
+  const steps = [1, 2, 4, 6, 8, 10, 12, 16, 20, 24].filter(m => m > min && m < max);
+  return [...new Set([min, ...steps, max])];
 }
 
 function turretPart(mrad, optic, range) {

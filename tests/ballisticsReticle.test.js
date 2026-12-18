@@ -27,9 +27,9 @@ describe('Was gezeichnet wird', () => {
     expect(drawableReticle(null)).toBeNull();
   });
 
-  it('Teilung: VPA-2 bis 10 unten und ±5 seitlich, VCO-1 bis zum letzten Fallpunkt', () => {
+  it('Teilung: VPA-2 bis 10 unten und ±5 seitlich, VCO-1 bis Fallpunkt 8 und Seitenskala ±10', () => {
     expect(reticleExtent(drawableReticle(PARAGON))).toEqual({ up: 5, down: 10, side: 5 });
-    expect(reticleExtent(drawableReticle(CONSTANTINE))).toEqual({ up: null, down: 5.56, side: null });
+    expect(reticleExtent(drawableReticle(CONSTANTINE))).toEqual({ up: null, down: 7.33, side: 10 });
     expect(reticleExtent(drawableReticle(CUSTOM_MIL))).toBeNull();
   });
 });
@@ -83,7 +83,9 @@ describe('X = Stelle des Absehens, die aufs Ziel kommt', () => {
     expect(markOutside(vpa, { x: 0, y: 9.9 })).toBe(false);
     expect(markOutside(vpa, { x: 0, y: 10.6 })).toBe(true);
     expect(markOutside(vpa, { x: -5.6, y: 3 })).toBe(true);
-    expect(markOutside(drawableReticle(CONSTANTINE), { x: 0, y: 6.2 })).toBe(true);
+    expect(markOutside(drawableReticle(CONSTANTINE), { x: 0, y: 7.4 })).toBe(false);
+    expect(markOutside(drawableReticle(CONSTANTINE), { x: 0, y: 7.7 })).toBe(true);
+    expect(markOutside(drawableReticle(CONSTANTINE), { x: -10.5, y: 0 })).toBe(true);
     expect(markOutside(drawableReticle(CUSTOM_MIL), { x: 30, y: 30 })).toBe(false);
     expect(markCaption({ x: 0, y: 11 }, 'mrad', { outside: true })).toMatch(/außerhalb der Teilung – Turm benutzen$/);
   });
@@ -110,6 +112,30 @@ describe('SVG', () => {
     const svg = reticleSvg(drawableReticle(CONSTANTINE), { half: 2, cx: 0, cy: 3 });
     expect(svg).toMatch(/viewBox="-2 1 4 4"/);
     expect(svg).not.toContain('data-mark');
+  });
+
+  it('VCO-1 komplett: Hufeisen, Stamm, Fallpunkte 4–8 mit Wind-Punkten, Seitenskala, Entfernungsmesser, 1×-Ring', () => {
+    const svg = reticleSvg(drawableReticle(CONSTANTINE), { half: 40, id: 'v' });
+    // Stamm vom Querstrich (0,7) bis Fallpunkt 8 (7,33)
+    expect(svg).toContain('x1="0" y1="0.7" x2="0" y2="7.33"');
+    // Fallpunkt 6 bei 4,25 mit Wind-Punkten bei ±1,16 und ±2,32
+    expect(svg).toContain('cx="2.32" cy="4.25"');
+    expect(svg).toContain('cx="-1.16" cy="4.25"');
+    // Seitenskala bis ±10, Entfernungsmesser-Balken „3“ 1,76 breit bei 9,33 über der Mitte
+    expect(svg).toContain('x1="-3" y1="0" x2="-10" y2="0"');
+    expect(svg).toContain('x1="-0.88" y1="-9.33" x2="0.88" y2="-9.33"');
+    // Hufeisen (Außen-Ø 3,5, Strich 0,44) und drei Bögen des 1×-Rings (r 33,2)
+    expect(svg).toContain('A 1.53 1.53 0 1 1');
+    expect((svg.match(/A 33\.2 33\.2/g) || []).length).toBe(3);
+    // keine Zahl am Querstrich: Ziffern 4–8 je zweimal an den Reihen
+    for (const n of ['4', '5', '6', '7', '8']) expect(svg).toContain(`>${n}</text>`);
+  });
+
+  it('kleines X für die Ansicht mit ganzem Sehfeld', () => {
+    const big = reticleSvg(drawableReticle(CONSTANTINE), { mark: { x: 0, y: 2 }, half: 26, id: 'a' });
+    const small = reticleSvg(drawableReticle(CONSTANTINE), { mark: { x: 0, y: 2 }, half: 26, id: 'b', smallMark: true });
+    const r = (svg) => Number(svg.match(/<g data-mark="x"[^>]*><line[^>]*\/><circle cx="[^"]*" cy="[^"]*" r="([^"]*)"/)[1]);
+    expect(r(small)).toBeCloseTo(r(big) / 2, 3);
   });
 
   it('Hilfsraster trägt die Beschriftung, ohne Absehen nichts', () => {

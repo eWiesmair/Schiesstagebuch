@@ -4,8 +4,8 @@
 import { STANDARD_WEATHER } from '../core/ballistics/atmosphere.js';
 import { buildDopeCard, DOPE_PNG, dopeCardFilename, dopeCardHtml, layoutDopeCard, renderDopeCardTo } from '../core/ballistics/dopeCard.js';
 import {
-  availableModes, defaultGrid, defaultMode, gridRanges, holdOutput, magRange, OUTPUT_MODE_LABELS, opticReticle,
-  sanitizeCalcState, sanitizeGrid, windText
+  availableModes, defaultGrid, defaultMode, fieldOfView, gridRanges, holdOutput, magRange, OUTPUT_MODE_LABELS, opticReticle,
+  sanitizeCalcState, sanitizeGrid, viewMags, windText
 } from '../core/ballistics/hold.js';
 import { autoHalf, drawableReticle, markCaption, markOutside, reticleMark, reticleSvg } from '../core/ballistics/reticleDraw.js';
 import { buildSetup, computeShots, resultNotes } from '../core/ballistics/shots.js';
@@ -13,7 +13,7 @@ import { fitTruing, predictUpMrad, sameTruing, setupWith, truingKind, truingReco
 import { compassText, fetchWeather, WEATHER_ERRORS, weatherClock } from '../core/ballistics/weather.js';
 import { addDopePoint, comboLabel, dopeNeededMrad, removeDopePoint, sanitizeDope, sanitizeTruing } from '../core/combos.js';
 import { dbGetMeta, dbSetMeta } from '../core/db.js';
-import { toNumberOrNull } from '../core/optics.js';
+import { findCatalogOptic, toNumberOrNull } from '../core/optics.js';
 import { MOA_PER_MRAD } from '../core/shotPlot.js';
 import { store } from '../store.js';
 import { openConfirm, showToast } from './dialogs.js';
@@ -35,6 +35,9 @@ let saveTimer = null;
 let retView = null;
 const retZoom = { z: 1, cx: 0, cy: 0 };
 const MAX_RET_ZOOM = 8;
+// FFP-Ansicht je Kombination: 'auto' (Ausschnitt um das X) oder eine Vergrößerung (Sehfeld wie im Glas);
+// nur für diese Sitzung, nicht gespeichert
+const retViews = {};
 
 // Gemerkte Eingaben beim Start laden (gerätebezogen)
 export async function loadBallisticsCalc() {
@@ -279,6 +282,59 @@ function hideReticle() {
   if (isReticleModalOpen()) closeReticleModal();
 }
 
+// FFP mit bekanntem Sehfeld: Ansicht nach Vergrößerung wählbar (Werte bleiben gleich, nur der Ausschnitt ändert sich)
+function ffpViews(optic) {
+  const cat = findCatalogOptic(optic.catalogId);
+  if (fieldOfView(optic, 1, cat) === null) return null;
+  return { mags: viewMags(optic), fov: (mag) => fieldOfView(optic, mag, cat) };
+}
+
+// halbe Kantenlänge des Ausschnitts ohne Zoom: Auto = um X und Mitte, sonst halbes Sehfeld bei der Vergrößerung
+function viewHalf() {
+  if (!retView) return 4;
+  return retView.view === 'auto' ? autoHalf(retView.mark, retView.drawable.unit) : retView.ffp.fov(retView.view) / 2;
+}
+
+// Knöpfe „Auto · 1× · …“ (Rechner und Vollbild)
+function renderViewChips(wrapId) {
+  const wrap = byId(wrapId);
+  wrap.classList.toggle('hidden', !retView || !retView.ffp);
+  wrap.innerHTML = '';
+  if (!retView || !retView.ffp) return;
+  const row = document.createElement('div');
+  row.className = 'flex flex-wrap justify-center gap-1.5';
+  row.setAttribute('role', 'group');
+  row.setAttribute('aria-label', 'Ansicht nach Vergrößerung');
+  ['auto', ...retView.ffp.mags].forEach((v) => {
+    const b = document.createElement('button');
+    const on = v === retView.view;
+    b.type = 'button';
+    b.dataset.view = String(v);
+    b.setAttribute('aria-pressed', String(on));
+    b.className = `min-h-[36px] min-w-[44px] px-2.5 rounded-lg border text-xs font-semibold transition active:scale-95 ${on
+      ? 'bg-gold-500/15 border-gold-400 text-gold-300' : 'bg-tactical-950 border-white/15 text-white hover:border-gold-400'}`;
+    b.textContent = v === 'auto' ? 'Auto' : `${de(v, v % 1 ? 1 : 0)}×`;
+    row.appendChild(b);
+  });
+  const note = document.createElement('p');
+  note.className = 'text-[11px] text-slate-400 text-center leading-snug pt-1';
+  note.textContent = retView.view === 'auto'
+    ? 'FFP: Haltewerte gelten bei jeder Vergrößerung. Die Ansicht zeigt nur einen anderen Ausschnitt.'
+    : `FFP: Haltewerte gelten bei jeder Vergrößerung. Sehfeld bei ${de(retView.view, retView.view % 1 ? 1 : 0)}× ≈ ${de(retView.ffp.fov(retView.view), 0)} ${unitShort(retView.drawable.unit)} (geschätzt).`;
+  wrap.append(row, note);
+}
+
+function setReticleView(v) {
+  if (!retView || !retView.ffp) return;
+  const view = v === 'auto' ? 'auto' : Number(v);
+  if (view !== 'auto' && !retView.ffp.mags.includes(view)) return;
+  retViews[retView.comboId] = view;
+  retZoom.z = 1;
+  retZoom.cx = 0;
+  retZoom.cy = 0;
+  renderBallisticsView();
+}
+
 // Absehen mit X (nur in den Modi Absehen/Kombiniert und nur für Absehen mit Haltemarken bzw. eigene Absehen)
 function renderReticle(combo, optic, o) {
   const drawable = o.mode !== 'turret' ? drawableReticle(optic) : null;
@@ -288,19 +344,25 @@ function renderReticle(combo, optic, o) {
   const mag = magOf(combo, optic);
   const sfp = ret.focalPlane === 'sfp' && ret.calibrationMag !== null;
   const grid = drawable.kind === 'grid';
+  const ffp = ffpViews(optic);
+  const wanted = retViews[combo.id];
+  const view = ffp && wanted !== undefined && (wanted === 'auto' || ffp.mags.includes(wanted)) ? wanted : 'auto';
   retView = {
     comboId: combo.id,
     drawable,
     mark,
     label: grid ? 'Hilfsraster – nicht dein Absehen' : '',
     caption: markCaption(mark, drawable.unit, { combined: o.mode === 'combined', outside: markOutside(drawable, mark) }),
-    title: `${grid ? `Hilfsraster (${unitShort(drawable.unit)})` : `Absehen ${drawable.name}`}${sfp ? ` · ${de(mag, mag % 1 ? 1 : 0)}×` : ''}`,
-    sfp
+    title: `${grid ? `Hilfsraster (${unitShort(drawable.unit)})` : `Absehen ${drawable.name}`}${sfp ? ` · ${de(mag, mag % 1 ? 1 : 0)}×` : ''}${view !== 'auto' ? ` · Ansicht ${de(view, view % 1 ? 1 : 0)}×` : ''}`,
+    sfp,
+    ffp,
+    view
   };
   byId('balRetBox').classList.remove('hidden');
   byId('balRetName').textContent = retView.title;
-  byId('balRetMini').innerHTML = reticleSvg(drawable, { mark, id: 'balRetMiniSvg', label: retView.label });
+  byId('balRetMini').innerHTML = reticleSvg(drawable, { mark, half: viewHalf(), id: 'balRetMiniSvg', label: retView.label, smallMark: view !== 'auto' });
   byId('balRetCap').textContent = retView.caption;
+  renderViewChips('balRetView');
   if (isReticleModalOpen()) renderReticleModal();
 }
 
@@ -308,12 +370,14 @@ const isReticleModalOpen = () => !byId('balRetModal').classList.contains('hidden
 
 function renderReticleModal() {
   if (!retView) return;
-  const base = autoHalf(retView.mark, retView.drawable.unit);
+  const base = viewHalf();
   const half = base / retZoom.z;
   byId('balRetModalTitle').textContent = retView.title;
   byId('balRetStage').innerHTML = reticleSvg(retView.drawable, {
-    mark: retView.mark, half, cx: retZoom.cx, cy: retZoom.cy, id: 'balRetBigSvg', label: retZoom.z === 1 ? retView.label : ''
+    mark: retView.mark, half, cx: retZoom.cx, cy: retZoom.cy, id: 'balRetBigSvg', label: retZoom.z === 1 ? retView.label : '',
+    smallMark: retView.view !== 'auto' && retZoom.z < 3
   });
+  renderViewChips('balRetModalView');
   byId('balRetModalCap').textContent = retView.caption;
   byId('btnBalRetZoomIn').disabled = retZoom.z >= MAX_RET_ZOOM;
   byId('btnBalRetZoomOut').disabled = retZoom.z <= 1;
@@ -350,7 +414,7 @@ function zoomReticle(factor, at = null) {
 function stepReticleZoom(factor) {
   if (!retView) return;
   retZoom.z = Math.min(MAX_RET_ZOOM, Math.max(1, retZoom.z * factor));
-  const half = autoHalf(retView.mark, retView.drawable.unit) / retZoom.z;
+  const half = viewHalf() / retZoom.z;
   const { x, y } = retView.mark;
   const both = Math.max(Math.abs(x), Math.abs(y)) / 2 + half * 0.25 <= half;
   retZoom.cx = both ? x / 2 : x;
@@ -367,7 +431,7 @@ function resetReticleZoom() {
 
 function clampPan() {
   if (retZoom.z <= 1) { retZoom.cx = 0; retZoom.cy = 0; return; }
-  const base = autoHalf(retView.mark, retView.drawable.unit);
+  const base = viewHalf();
   const lim = base * 1.6;
   retZoom.cx = Math.min(lim, Math.max(-lim, retZoom.cx));
   retZoom.cy = Math.min(lim, Math.max(-lim, retZoom.cy));
@@ -393,7 +457,7 @@ export function closeReticleModal() {
 // Bildschirm-Punkt → Absehen-Einheiten im aktuellen Ausschnitt
 function stagePoint(clientX, clientY) {
   const rect = byId('balRetStage').getBoundingClientRect();
-  const base = autoHalf(retView.mark, retView.drawable.unit);
+  const base = viewHalf();
   const half = base / retZoom.z;
   return {
     x: retZoom.cx - half + ((clientX - rect.left) / rect.width) * 2 * half,
@@ -432,7 +496,7 @@ function bindReticleGestures() {
       if (pinch.dist > 0) zoomReticle((pinch.z * d) / pinch.dist / retZoom.z, stagePoint((a.x + b.x) / 2, (a.y + b.y) / 2));
     } else if (drag && retZoom.z > 1) {
       const rect = stage.getBoundingClientRect();
-      const half = autoHalf(retView.mark, retView.drawable.unit) / retZoom.z;
+      const half = viewHalf() / retZoom.z;
       retZoom.cx = drag.cx - ((e.clientX - drag.x) / rect.width) * 2 * half;
       retZoom.cy = drag.cy - ((e.clientY - drag.y) / rect.height) * 2 * half;
       clampPan();
@@ -493,8 +557,8 @@ function outBox(title, part, side, mode) {
   if (part.bdc) {
     const r = part.bdc.rest;
     addLine(box, Math.abs(r) < 0.05
-      ? `Fallpunkt ${part.bdc.label} genau`
-      : `Fallpunkt ${part.bdc.label}, Ziel ${de(Math.abs(r))} ${r > 0 ? 'unter' : 'über'} den Punkt`, 'text-xs text-gold-200 pt-0.5');
+      ? `${part.bdc.name} genau`
+      : `${part.bdc.name}, Ziel ${de(Math.abs(r))} ${r > 0 ? 'unter' : 'über'} den Punkt`, 'text-xs text-gold-200 pt-0.5');
   }
   box.dataset.mode = mode;
   return box;
@@ -1170,6 +1234,10 @@ export function bindBallisticsEvents(goToCombos, goToFeatures) {
   ['balMag', 'balRetModalMag'].forEach(id => byId(id).addEventListener('input', (e) => {
     const combo = currentCombo();
     if (combo) update(() => { state.mags[combo.id] = Number(e.target.value); });
+  }));
+  ['balRetView', 'balRetModalView'].forEach(id => byId(id).addEventListener('click', (e) => {
+    const b = e.target.closest('[data-view]');
+    if (b) setReticleView(b.dataset.view);
   }));
   byId('btnBalRetBig').addEventListener('click', openReticleModal);
   byId('balRetMini').addEventListener('click', openReticleModal);

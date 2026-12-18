@@ -52,7 +52,7 @@ export function reticleExtent(drawable) {
   if (!drawable) return null;
   const r = drawable.reticle;
   if (drawable.kind === 'vpa2') return { up: r.scale.up, down: r.scale.down, side: r.scale.left };
-  if (drawable.kind === 'vco1') return { up: null, down: r.bdc[r.bdc.length - 1].mrad, side: null };
+  if (drawable.kind === 'vco1') return { up: null, down: r.bdc[r.bdc.length - 1].mrad, side: r.sideScale.to };
   return null;
 }
 
@@ -131,18 +131,63 @@ function drawVpa2(r, half) {
   return out;
 }
 
+// Kreisbogen (Winkel in Grad, 0 = rechts, im Uhrzeigersinn, weil y nach unten zeigt) von a0 bis a1
+function arc(rad, a0, a1, color, width) {
+  const p = (a) => [rad * Math.cos((a * Math.PI) / 180), rad * Math.sin((a * Math.PI) / 180)];
+  const [x0, y0] = p(a0);
+  const [x1, y1] = p(a1);
+  const sweep = (((a1 - a0) % 360) + 360) % 360;
+  return `<path d="M ${r3(x0)} ${r3(y0)} A ${r3(rad)} ${r3(rad)} 0 ${sweep > 180 ? 1 : 0} 1 ${r3(x1)} ${r3(y1)}" fill="none" stroke="${color}" stroke-width="${r3(width)}"/>`;
+}
+
+// Ring mit Lücken: gaps = [[von, bis], …] in Grad (aufsteigend), gezeichnet wird alles dazwischen
+function gappedRing(rad, gaps, color, width) {
+  return gaps.map(([, end], i) => arc(rad, end, gaps[(i + 1) % gaps.length][0], color, width));
+}
+
 function drawVco1(r, half) {
   const out = [];
-  const rad = r.horseshoe / 2;
-  // Hufeisen unten offen (Lücke ±35° um 6 Uhr)
-  const a0 = (125 * Math.PI) / 180;
-  const a1 = (55 * Math.PI) / 180;
-  out.push(`<path d="M ${r3(rad * Math.cos(a0))} ${r3(rad * Math.sin(a0))} A ${rad} ${rad} 0 1 1 ${r3(rad * Math.cos(a1))} ${r3(rad * Math.sin(a1))}" fill="none" stroke="${ILLUM}" stroke-width="2.4" vector-effect="non-scaling-stroke"/>`);
-  out.push(dot(0, 0, Math.max(r.centerDot / 2, half / 90), ILLUM));
-  r.bdc.forEach(({ label, mrad }) => {
-    out.push(dot(0, mrad, Math.max(0.1, half / 110)));
-    out.push(text(0.35, mrad, label, half / 18, MUTED));
+  const minDot = half / 150;
+  // Schrift wie im Glas: wächst nicht mit dem Ausschnitt mit (sonst überdecken die Zahlen bei 1× alles)
+  const fs = Math.min(half / 18, 0.5);
+  const ink = (w) => line(...w, 1.3);
+  // 1×-Ring (nur bei kleiner Vergrößerung im Bild)
+  if (r.ring) out.push(...gappedRing(r.ring.r, r.ring.gaps, ILLUM, Math.max(r.ring.stroke, half / 90)));
+  // Hufeisen: Außen-Ø, Strichstärke, unten offen
+  const w = Math.max(r.horseshoeStroke, half / 120);
+  const g = r.horseshoeGap / 2;
+  out.push(arc(r.horseshoe / 2 - r.horseshoeStroke / 2, 90 + g, 90 - g, ILLUM, w));
+  // Seitenskala
+  const { from, to } = r.sideScale;
+  [-1, 1].forEach((s) => {
+    out.push(ink([from * s, 0, to * s, 0]));
+    for (let v = from + 0.5; v <= to + 1e-9; v += 0.5) {
+      const whole = Math.abs(v - Math.round(v)) < 1e-9;
+      if (whole && Math.round(v) % 2 === 0) {
+        out.push(ink([v * s, -0.25, v * s, 0.25]));
+        out.push(text(v * s, -0.25 - fs * 0.9, String(Math.round(v)), fs * 0.8, INK, 'middle'));
+      } else out.push(ink([v * s, 0, v * s, whole ? 0.25 : 0.125]));
+    }
   });
+  // Stamm mit Querstrichen, Wind-Punkten und Zahlen der Fallpunkte
+  const first = r.bdc[0].mrad;
+  const last = r.bdc[r.bdc.length - 1].mrad;
+  out.push(ink([0, first, 0, last]));
+  r.bdc.forEach(({ label, mrad, width, wind, labelAt }) => {
+    out.push(ink([-width / 2, mrad, width / 2, mrad]));
+    (wind || []).forEach(d => out.push(dot(d, mrad, Math.max(r.windDot / 2, minDot)), dot(-d, mrad, Math.max(r.windDot / 2, minDot))));
+    if (label && labelAt !== null) out.push(text(labelAt, mrad, label, fs, INK, 'middle'), text(-labelAt, mrad, label, fs, INK, 'middle'));
+  });
+  // Entfernungsmesser oben (Schulterbreite 45 cm) und Strich darunter
+  const top = r.ranging[0].up;
+  const bottom = r.ranging[r.ranging.length - 1].up;
+  out.push(ink([0, -top, 0, -bottom]));
+  r.ranging.forEach(({ label, up, width, side }) => {
+    out.push(ink([-width / 2, -up, width / 2, -up]));
+    out.push(text(side * (width / 2 + fs * 0.7), -up - fs * 0.15, label, fs * 0.8, INK, 'middle'));
+  });
+  out.push(line(-r.topDash.width / 2, -r.topDash.up, r.topDash.width / 2, -r.topDash.up, 2.4));
+  out.push(dot(0, 0, Math.max(r.centerDot / 2, half / 90), ILLUM));
   return out;
 }
 
@@ -169,9 +214,9 @@ function drawGrid(unit, view) {
   return out;
 }
 
-function drawMark(mark, view) {
+function drawMark(mark, view, size) {
   const half = (view.x1 - view.x0) / 2;
-  const s = half / 13;
+  const s = half / size;
   const inset = s * 1.9;
   const x = Math.min(view.x1 - inset, Math.max(view.x0 + inset, mark.x));
   const y = Math.min(view.y1 - inset, Math.max(view.y0 + inset, mark.y));
@@ -186,10 +231,11 @@ function drawMark(mark, view) {
 }
 
 /**
- * SVG als Text. opts: { mark: {x,y} | null, half, cx, cy, id, label }
+ * SVG als Text. opts: { mark: {x,y} | null, half, cx, cy, id, label, smallMark }
  * half = halbe Kantenlänge des Ausschnitts, cx/cy = Mitte des Ausschnitts (Verschieben im Vollbild).
+ * smallMark: X kleiner zeichnen (Ansicht mit ganzem Sehfeld, in der das Absehen selbst klein ist).
  */
-export function reticleSvg(drawable, { mark = null, half = null, cx = 0, cy = 0, id = 'ret', label = '' } = {}) {
+export function reticleSvg(drawable, { mark = null, half = null, cx = 0, cy = 0, id = 'ret', label = '', smallMark = false } = {}) {
   if (!drawable) return '';
   const h = finite(half) && half > 0 ? half : autoHalf(mark, drawable.unit);
   const view = { x0: cx - h, x1: cx + h, y0: cy - h, y1: cy + h };
@@ -206,7 +252,7 @@ export function reticleSvg(drawable, { mark = null, half = null, cx = 0, cy = 0,
     `<circle cx="${r3(cx)}" cy="${r3(cy)}" r="${r3(h * 0.985)}" fill="url(#${id}-bg)"/>`,
     `<g clip-path="url(#${clip})">`,
     ...body,
-    mark ? drawMark(mark, view) : '',
+    mark ? drawMark(mark, view, smallMark ? (h > 60 ? 40 : 26) : 13) : '',
     '</g>',
     label ? text(cx, cy + h * 0.78, label, h / 13, '#8b1d1d', 'middle').replace('font-weight="600"', 'font-weight="700"') : '',
     '</svg>'

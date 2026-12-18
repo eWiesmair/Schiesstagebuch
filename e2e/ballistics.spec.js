@@ -404,6 +404,90 @@ test('Absehen-Grafik: X an der richtigen Stelle, Vollbild mit Zoom, Zurück schl
   await expect(page.locator('#balRetModal')).toBeHidden();
 });
 
+// AR-Kombination mit der Constantine aus dem Katalog (FFP, VCO-1), erfundene .223-Munition
+async function createArCombo(page) {
+  if (await page.locator('#viewMaster').isHidden()) await openMaster(page);
+  await page.click('#btnNewWeapon');
+  await page.fill('#weaponFormName', 'Test AR');
+  await page.fill('#weaponFormCaliber', '.223 Rem');
+  await page.click('#btnWeaponAddCaliber');
+  await page.fill('input[aria-label="Lauflänge .223 Rem"]', '406');
+  await page.fill('input[aria-label="Drall .223 Rem"]', '1:8');
+  await page.click('#btnWeaponFormSave');
+  await openSection(page, 'masterOptics');
+  await page.click('#btnNewOptic');
+  await page.selectOption('#opticFormCatalog', 'vo-constantine-1-8x24');
+  await page.click('#btnOpticFormSave');
+  await openSection(page, 'masterAmmo');
+  await page.click('#btnNewAmmo');
+  await page.fill('#ammoFormManufacturer', 'Testmarke');
+  await page.fill('#ammoFormCaliber', '.223 Rem');
+  if (await page.locator('#ammoFormVelocity').isHidden()) await page.click('#ammoFormDetails summary');
+  await page.fill('#ammoFormWeight', '55');
+  await page.fill('#ammoFormVelocity', '960');
+  await page.selectOption('#ammoFormVelocityUnit', 'm/s');
+  await page.selectOption('#ammoFormDrag', 'g1');
+  await page.fill('#ammoFormBc', '0,25');
+  await page.click('#btnAmmoFormSave');
+  await openSection(page, 'masterCombos');
+  await page.click('#btnNewCombo');
+  await page.fill('#comboFormSightHeight', '65');
+  await page.fill('#comboFormZero', '100');
+  await page.click('#btnComboFormSave');
+  await expect(page.locator('#masterCombos .master-summary')).toHaveText('1');
+}
+
+test('VCO-1 (FFP): Fallpunkte nach Herstellerzeichnung, komplettes Absehen, Ansicht nach Vergrößerung', async ({ page }) => {
+  await enableBallistics(page);
+  await createArCombo(page);
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await visible(page, 'viewBallistics');
+  // Kappen + Haltemarken → Absehen; FFP → kein Vergrößerungsregler, aber Ansicht wählbar
+  await expect(page.locator('#balMode [data-mode="reticle"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#balMagBox')).toBeHidden();
+  await page.fill('#balDistance', '500');
+  await page.press('#balDistance', 'Enter');
+  const hold = await outNumber(page, 0);
+  // Fallpunkt-Name passt zur Herstellerzeichnung (4 = 1,63 · 5 = 2,76 · 6 = 4,25 · 7 = 5,56 · 8 = 7,33)
+  const marks = [['4', 1.63], ['5', 2.76], ['6', 4.25], ['7', 5.56], ['8', 7.33]];
+  const near = marks.reduce((a, b) => (Math.abs(b[1] - hold) < Math.abs(a[1] - hold) ? b : a));
+  await expect(page.locator('#balOut > div').first()).toContainText(`Fallpunkt ${near[0]}`);
+
+  await expect(page.locator('#balRetName')).toHaveText('Absehen VCO-1 MIL');
+  const chips = page.locator('#balRetView [data-view]');
+  await expect(chips).toHaveText(['Auto', '1×', '2×', '4×', '6×', '8×']);
+  await expect(page.locator('#balRetView [data-view="auto"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#balRetView')).toContainText('FFP: Haltewerte gelten bei jeder Vergrößerung');
+  // Absehen komplett: Wind-Punkte der Reihe 6 bei 4,25
+  await expect(page.locator('#balRetMini circle[cy="4.25"]')).toHaveCount(4);
+  const mini = page.locator('#balRetMini svg');
+  const auto = Number(await mini.getAttribute('data-half'));
+
+  // Ansicht 8×: Sehfeld ≈ 47 mil, Werte und X bleiben gleich
+  const markY = await page.locator('#balRetMini [data-mark="x"]').getAttribute('data-y');
+  await page.click('#balRetView [data-view="8"]');
+  await expect(page.locator('#balRetName')).toHaveText('Absehen VCO-1 MIL · Ansicht 8×');
+  await expect(mini).toHaveAttribute('data-half', '23.5');
+  await expect(page.locator('#balRetView')).toContainText('Sehfeld bei 8× ≈ 47 mrad');
+  await expect(page.locator('#balRetMini [data-mark="x"]')).toHaveAttribute('data-y', markY);
+  expect(await outNumber(page, 0)).toBe(hold);
+
+  // Vollbild übernimmt die Ansicht; 1× zeigt das ganze Sehfeld, Zoom geht weiter
+  await page.click('#btnBalRetBig');
+  await expect(page.locator('#balRetModalTitle')).toHaveText('Absehen VCO-1 MIL · Ansicht 8×');
+  await expect(page.locator('#balRetModalView [data-view="8"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.click('#balRetModalView [data-view="1"]');
+  await expect(page.locator('#balRetStage svg')).toHaveAttribute('data-half', '188');
+  await page.click('#btnBalRetZoomIn');
+  await expect.poll(async () => Number(await page.locator('#balRetStage svg').getAttribute('data-half'))).toBeLessThan(188);
+  await page.click('#balRetModalView [data-view="auto"]');
+  await expect(page.locator('#balRetStage svg')).toHaveAttribute('data-half', String(auto));
+  await expect(page.locator('#balRetModalTitle')).toHaveText('Absehen VCO-1 MIL');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#balRetModal')).toBeHidden();
+});
+
 test('Wetter per Knopf: Hinweis beim ersten Mal, Standort gerundet, Werte übernehmen, Fehler ohne Änderung', async ({ page, context }) => {
   // Erfundene Antwort von Open-Meteo; der Test geht nicht ins Netz
   const asked = [];

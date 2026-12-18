@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  availableModes, defaultGrid, defaultMode, gridRanges, holdOutput, magRange, MAX_TABLE_ROWS, nearestBdc, opticReticle,
-  reticleFactor, sanitizeCalcState, sanitizeGrid, windText
+  availableModes, defaultGrid, defaultMode, fieldOfView, gridRanges, holdOutput, magRange, MAX_TABLE_ROWS, nearestBdc,
+  opticReticle, reticleFactor, sanitizeCalcState, sanitizeGrid, viewMags, windText
 } from '../src/js/core/ballistics/hold.js';
 import { OPTIC_CATALOG, sanitizeOptic } from '../src/js/core/optics.js';
 import { MOA_PER_MRAD } from '../src/js/core/shotPlot.js';
@@ -16,7 +16,7 @@ const CUSTOM_MOA = sanitizeOptic({ id: 'opt_moa', name: 'Testoptik MOA', focalPl
 describe('Absehen und Ausgabe-Art', () => {
   it('Katalog-Absehen liefern Haltemarken, eigenes ist unbekannt', () => {
     expect(opticReticle(PARAGON)).toMatchObject({ name: 'VPA-2 MIL', focalPlane: 'sfp', calibrationMag: 10, holdMarks: true });
-    expect(opticReticle(CONSTANTINE).bdc).toHaveLength(5);
+    expect(opticReticle(CONSTANTINE).bdc).toHaveLength(6);
     expect(opticReticle(RANGER).holdMarks).toBe(false);
     expect(opticReticle(CUSTOM_MOA)).toMatchObject({ name: 'Eigenes', unit: 'moa', holdMarks: null });
   });
@@ -85,15 +85,40 @@ describe('Turm, kombiniert, Richtungen', () => {
 describe('Fallpunkte (VCO-1)', () => {
   it('nächster Punkt und Rest', () => {
     const bdc = opticReticle(CONSTANTINE).bdc;
-    expect(nearestBdc(bdc, 1.7)).toMatchObject({ label: '5' });
+    // Herstellerzeichnung: 4 = 1,63 · 5 = 2,76 · 6 = 4,25 (früher um eine Reihe verschoben)
+    expect(nearestBdc(bdc, 1.7)).toMatchObject({ label: '4', name: 'Fallpunkt 4' });
     expect(nearestBdc(bdc, 1.7).rest).toBeCloseTo(0.07);
-    expect(nearestBdc(bdc, 2.5).label).toBe('6');
+    expect(nearestBdc(bdc, 2.5).label).toBe('5');
     expect(nearestBdc(bdc, 2.5).rest).toBeLessThan(0);
+    expect(nearestBdc(bdc, 3.7)).toMatchObject({ label: '6', name: 'Fallpunkt 6' });
+    expect(nearestBdc(bdc, 7.2).label).toBe('8');
+    // Querstrich am Stamm-Anfang hat keine Zahl
+    expect(nearestBdc(bdc, 0.75)).toMatchObject({ label: '', name: 'Querstrich' });
     expect(nearestBdc(bdc, 0)).toBeNull();
     expect(nearestBdc(bdc, -1)).toBeNull();
     const out = holdOutput({ range: 400, upMrad: 2.8, rightMrad: 0.5 }, CONSTANTINE, { mode: 'reticle' });
-    expect(out.elevation.bdc.label).toBe('6');
+    expect(out.elevation.bdc.label).toBe('5');
     expect(out.windage.bdc).toBeNull();
+  });
+});
+
+describe('FFP-Ansicht (Sehfeld)', () => {
+  const cat = (id) => OPTIC_CATALOG.find(c => c.catalogId === id);
+  it('Constantine: Sehfeld ~ 1 / Vergrößerung, ≈ 47 mrad bei 8×', () => {
+    const c = cat('vo-constantine-1-8x24');
+    expect(fieldOfView(CONSTANTINE, 8, c)).toBeCloseTo(47, 6);
+    expect(fieldOfView(CONSTANTINE, 1, c)).toBeCloseTo(376, 6);
+    expect(fieldOfView(CONSTANTINE, 4, c)).toBeCloseTo(94, 6);
+    expect(viewMags(CONSTANTINE)).toEqual([1, 2, 4, 6, 8]);
+  });
+  it('ohne Sehfeld-Angabe oder SFP: keine Ansicht', () => {
+    expect(fieldOfView(PARAGON, 10, cat('vo-paragon-3-15x50'))).toBeNull();
+    expect(fieldOfView(CUSTOM_MOA, 4, null)).toBeNull();
+    expect(fieldOfView({ ...CONSTANTINE, focalPlane: 'sfp' }, 4, cat('vo-constantine-1-8x24'))).toBeNull();
+    expect(fieldOfView(CONSTANTINE, 0, cat('vo-constantine-1-8x24'))).toBeNull();
+  });
+  it('Stufen zwischen kleinster und größter Vergrößerung', () => {
+    expect(viewMags({ ...CONSTANTINE, magMin: 1.5, magMax: 10 })).toEqual([1.5, 2, 4, 6, 8, 10]);
   });
 });
 

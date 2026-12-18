@@ -212,12 +212,16 @@ verlässt sie die App.
   Feuchte, die Windstärke nur per Haken (die Richtung bleibt an der Uhr). Der Ort wird nicht gespeichert; ohne Freigabe,
   ohne Netz oder nach 10 s ein Hinweis, die Felder bleiben. Ausgabe **Turm** (Klicks ▲/▼ und R/L, Winkel, cm), **Absehen** (Haltepunkt; bei SFP
   für die eingestellte Vergrößerung umgerechnet, Start bei der Kalibrier-Vergrößerung; bei Fallpunkt-Absehen wie VCO-1
-  der nächste Punkt plus Rest) oder **Kombiniert** (Höhe am Turm, Wind im Absehen); voreingestellt nach der Optik:
+  der nächste Punkt plus Rest – VCO-1 nach der Maßzeichnung des Herstellers: 0,7 mil = Querstrich ohne Zahl, Fallpunkte
+  4 = 1,63 · 5 = 2,76 · 6 = 4,25 · 7 = 5,56 · 8 = 7,33 mil) oder **Kombiniert** (Höhe am Turm, Wind im Absehen); voreingestellt nach der Optik:
   Türme mit Kappe und Absehen mit Haltemarken → Absehen, sonst Turm, Absehen ohne Haltemarken (4A-I) nur Turm.
-  Bei Absehen und Kombiniert zeigt eine **Absehen-Grafik** das echte Absehen (VPA-2, VCO-1 mit Fallpunkten; eigenes
+  Bei Absehen und Kombiniert zeigt eine **Absehen-Grafik** das echte Absehen (VPA-2; VCO-1 komplett mit Hufeisen, Stamm,
+  Fallpunkten 4–8 und Wind-Punkten, Seitenskala 3–10 mil, Entfernungsmesser für 45 cm Schulterbreite und 1×-Ring; eigenes
   Absehen als beschriftetes Hilfsraster in mrad/MOA) mit einem **X**: diese Stelle aufs Ziel legen (Fall → unter der
   Mitte, Wind von rechts → links); bei SFP für die eingestellte Vergrößerung, jenseits der Teilung mit Hinweis
-  „Turm benutzen“. Antippen bzw. „Groß“ öffnet das Vollbild (zwei Finger zoomen, ziehen verschiebt, Doppeltipp zeigt
+  „Turm benutzen“. Bei FFP-Optiken mit Sehfeld im Katalog (Constantine, ≈ 4,7 m/100 m bei 8×, geschätzt) wählt
+  **Ansicht „Auto · 1× · 2× · 4× · 6× · 8×“** den Ausschnitt wie im Glas (Auto = um das X); die Haltewerte bleiben gleich,
+  die Wahl gilt nur für die laufende Sitzung. Antippen bzw. „Groß“ öffnet das Vollbild (zwei Finger zoomen, ziehen verschiebt, Doppeltipp zeigt
   alles, + / −, Vergrößerung; Zurück-Taste und Escape schließen). Die Optik-Stammdaten zeigen das gewählte Absehen als Vorschau.
   Dazu V0, Geschwindigkeit, Energie, Flugzeit; Zero-Stop: reicht der Weg über Null nicht, Klicks bis zum Anschlag plus
   Rest zum Halten (Tafel: „+“); Warnungen (unter dem Fleck mit Zero-Stop, mehr als die Hälfte des Verstellwegs, Schallgrenze), Hinweise zu Drallstabilität und Kombination. **Schusstafel**: Raster nach
