@@ -1,5 +1,6 @@
 // Ballistik Phase 1: Funktion „Ballistik“, Stammdaten Optiken (Katalog/eigene Eingabe), Laufdaten je Kaliber,
 // Ballistik-Angaben der Munition. Nur erfundene Testdaten.
+import fs from 'node:fs';
 import { expect, goHome, openFeature, openSettingsPage, test, visible } from './helpers.js';
 
 async function enableBallistics(page, on = true) {
@@ -463,4 +464,72 @@ test('Wetter per Knopf: Hinweis beim ersten Mal, Standort gerundet, Werte übern
   await page.click('#btnBalZeroWeather');
   await expect(page.locator('#balWeatherSummary')).toHaveText('Wetter 15 °C · 1013 hPa (Fleck)');
   await expect(page.locator('#balHumidity')).toHaveValue('0');
+});
+
+test('Schusstafel als Bild und zum Drucken: Kopfzeile, Spalte „je 1 m/s“, im Druck nur die Tafel', async ({ page }) => {
+  await enableBallistics(page);
+  await createKkCombo(page);
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await visible(page, 'viewBallistics');
+  // Wind 2 m/s von 3 Uhr
+  for (let i = 0; i < 4; i++) await page.click('#btnBalWindPlus');
+  await page.click('#balClock [data-clock="3"]');
+  const name = /^\d{4}-\d{2}-\d{2}_Schusstafel_Testbuechse-KK-.+\.png$/;
+
+  // Bild: am Handy das Teilen-Menü (hier nachgebildet), am PC ein Download – PNG 1080 px breit
+  const touch = await page.evaluate(() => window.matchMedia('(pointer: coarse)').matches);
+  if (touch) {
+    await page.evaluate(() => {
+      window.__shared = [];
+      navigator.canShare = () => true;
+      navigator.share = async ({ files }) => {
+        const bmp = await createImageBitmap(files[0]);
+        window.__shared.push({ name: files[0].name, type: files[0].type, width: bmp.width, height: bmp.height });
+      };
+    });
+    await page.click('#btnBalShareTable');
+    await expect.poll(() => page.evaluate(() => window.__shared.length)).toBe(1);
+    const [img] = await page.evaluate(() => window.__shared);
+    expect(img.name).toMatch(name);
+    expect(img.type).toBe('image/png');
+    expect(img.width).toBe(1080);
+    expect(img.height).toBeGreaterThan(700);
+  } else {
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('#btnBalShareTable')]);
+    expect(download.suggestedFilename()).toMatch(name);
+    const png = fs.readFileSync(await download.path());
+    expect(png.subarray(1, 4).toString()).toBe('PNG');
+    expect(png.readUInt32BE(16)).toBe(1080);
+    expect(png.readUInt32BE(20)).toBeGreaterThan(700);
+    await expect(page.locator('#toast')).toContainText('Im Download-Ordner gespeichert');
+  }
+
+  // Drucken: nur das Druckblatt mit Kopfzeile und allen Zeilen; danach ist alles wie vorher
+  const oldTitle = await page.title();
+  await page.evaluate(() => { window.__prints = []; window.print = () => window.__prints.push([document.title, document.body.className]); });
+  await page.click('#btnBalPrintTable');
+  const [[title, bodyClass]] = await page.evaluate(() => window.__prints);
+  expect(`${title}.png`).toMatch(name);
+  expect(bodyClass).toContain('print-dope');
+  const sheet = page.locator('#balPrintSheet');
+  await expect(sheet.locator('h1')).toContainText('Testbüchse KK');
+  await expect(sheet.locator('.dope-meta')).toContainText('Fleck 50 m · 15 °C · 1013 hPa (Fleck-Wetter) · Wind 2,0 m/s voll von rechts (3 Uhr)');
+  await expect(sheet.locator('th')).toHaveText(['m', 'Höhe Kl.', 'Höhe mrad', 'Seite Kl.', 'je 1 m/s mrad', 'm/s', 'J']);
+  await expect(sheet.locator('tbody tr')).toHaveCount(8);
+  // Wind von rechts → Seite nach rechts; „je 1 m/s“ wächst mit der Entfernung
+  await expect(sheet.locator('tbody tr').last().locator('td').nth(3)).toHaveText(/^R\d+$/);
+  const perMs = await sheet.locator('tbody tr td:nth-child(5)').allInnerTexts();
+  const nums = perMs.map(t => Number(t.replace(',', '.')));
+  expect(nums[7]).toBeGreaterThan(nums[0]);
+  await page.emulateMedia({ media: 'print' });
+  await expect(sheet).toBeVisible();
+  await expect(page.locator('#viewBallistics')).toBeHidden();
+  await page.emulateMedia({ media: 'screen' });
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect(page.locator('body')).not.toHaveClass(/print-dope/);
+  await expect(sheet).toBeHidden();
+  await expect(sheet).toBeEmpty();
+  expect(await page.title()).toBe(oldTitle);
+  await expect(page.locator('#viewBallistics')).toBeVisible();
 });
