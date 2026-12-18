@@ -31,7 +31,7 @@ export function openAllSetupCards() {
 
 export function bindSetupCards() {
   SETUP_CARD_IDS.forEach(id => {
-    byId(id)?.querySelector('.master-toggle')?.addEventListener('click', () => setSetupCardOpen(id, !isSetupCardOpen(id)));
+    byId(id)?.querySelector('.collapse-toggle')?.addEventListener('click', () => setSetupCardOpen(id, !isSetupCardOpen(id)));
   });
 }
 

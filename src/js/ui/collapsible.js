@@ -1,19 +1,19 @@
 // Auf- und zuklappbare Bereiche (Stammdaten, Backup). Standard: zugeklappt.
-// Aufbau: <section id="X"> mit Knopf .master-toggle (inkl. .master-chevron, .master-summary)
+// Aufbau: <section id="X"> mit Knopf .collapse-toggle (inkl. .collapse-chevron, .collapse-summary)
 // und Körper #XBody. Der Kopf bleibt sichtbar und zeigt eine Kurzinfo (z. B. Anzahl).
 import { byId } from './dom.js';
 
 export function setSectionOpen(sectionId, open) {
   const section = byId(sectionId);
-  const toggle = section && section.querySelector('.master-toggle');
+  const toggle = section && section.querySelector('.collapse-toggle');
   if (!toggle) return;
   toggle.setAttribute('aria-expanded', String(open));
-  toggle.querySelector('.master-chevron').classList.toggle('rotate-90', open);
+  toggle.querySelector('.collapse-chevron').classList.toggle('rotate-90', open);
   byId(`${sectionId}Body`).classList.toggle('hidden', !open);
 }
 
 export function isSectionOpen(sectionId) {
-  const toggle = byId(sectionId)?.querySelector('.master-toggle');
+  const toggle = byId(sectionId)?.querySelector('.collapse-toggle');
   return toggle?.getAttribute('aria-expanded') === 'true';
 }
 
@@ -35,13 +35,13 @@ export function setSectionSummary(sectionId, text, tone = '') {
     el.classList.toggle('hidden', !text);
     Object.values(SUMMARY_TONES).flat().forEach(cls => el.classList.toggle(cls, active.includes(cls)));
   };
-  fill(byId(sectionId)?.querySelector('.master-summary'));
+  fill(byId(sectionId)?.querySelector('.collapse-summary'));
   fill(document.querySelector(`[data-hub-summary="${sectionId}"]`));
 }
 
 // Alle Klapp-Knöpfe einer Ansicht verbinden (z. B. '#viewMaster').
 export function bindCollapsibleSections(rootSelector) {
-  document.querySelectorAll(`${rootSelector} .master-toggle`).forEach(toggle => {
+  document.querySelectorAll(`${rootSelector} .collapse-toggle`).forEach(toggle => {
     const sectionId = toggle.closest('section').id;
     toggle.addEventListener('click', () => setSectionOpen(sectionId, !isSectionOpen(sectionId)));
   });

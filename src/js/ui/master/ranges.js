@@ -141,7 +141,7 @@ export function renderRangeList() {
   wrap.innerHTML = '';
   setMasterSummary('masterRanges', String(store.customRanges.length));
   if (!store.customRanges.length) {
-    wrap.appendChild(emptyHint('Noch keine Schießstände. Über „+ Neuer Stand“ anlegen – in der Aktivität wählst du ihn dann nur noch aus.'));
+    wrap.appendChild(emptyHint('Noch keine Schießstände. Über „+ Neuer Stand“ anlegen – im Eintrag wählst du ihn dann nur noch aus.'));
     return;
   }
   sortByName(store.customRanges).forEach(r => wrap.appendChild(createMasterRow({

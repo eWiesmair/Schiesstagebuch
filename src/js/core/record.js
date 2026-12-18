@@ -384,7 +384,7 @@ function confirmBlocks(opts, clubs) {
   const boxes = [];
   if (opts.showShooterDeclaration) {
     boxes.push(`<div class="tn-box tn-confirm"><h2>Erklärung des Schützen</h2>
-      <p>Ich bestätige, dass die oben aufgeführten Aktivitäten von mir persönlich durchgeführt wurden und die Angaben vollständig und richtig sind.</p>
+      <p>Ich bestätige, dass die oben aufgeführten Termine von mir persönlich wahrgenommen wurden und die Angaben vollständig und richtig sind.</p>
       <div class="tn-line"><span>Ort, Datum</span><span>Unterschrift</span></div></div>`);
   }
   if (opts.showClubConfirmation) {

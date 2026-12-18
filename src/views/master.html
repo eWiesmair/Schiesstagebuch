@@ -7,16 +7,16 @@
         <section id="masterAmmo" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <h2 class="min-w-0 flex-1">
-              <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="masterAmmoBody">
-                <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="masterAmmoBody">
+                <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                 <span class="truncate">Munition</span>
-                <span class="master-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                <span class="collapse-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
               </button>
             </h2>
             <button id="btnNewAmmo" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">+ Neue Munition</button>
           </div>
           <div id="masterAmmoBody" class="master-body hidden space-y-3.5">
-            <p class="text-[11px] text-slate-400">Hersteller, Kaliber, Geschoss, Gewicht, Geschwindigkeit (HV/SV) und Los einmal anlegen – in der Aktivität nur noch auswählen.</p>
+            <p class="text-[11px] text-slate-400">Hersteller, Kaliber, Geschoss, Gewicht, Geschwindigkeit (HV/SV) und Los einmal anlegen – im Eintrag nur noch auswählen.</p>
             <!-- Formular: Munitions-Datensatz anlegen / bearbeiten -->
                 <div id="ammoForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
                   <div class="flex items-center justify-between gap-2">
@@ -26,31 +26,31 @@
 
                   <div class="grid grid-cols-2 gap-2.5">
                     <div class="space-y-1 min-w-0">
-                      <label for="ammoFormManufacturer" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Hersteller *</label>
-                      <input id="ammoFormManufacturer" type="text" maxlength="60" autocomplete="off" list="ammoManufacturerDatalist" placeholder="z. B. S&amp;B, SK" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                      <label for="ammoFormManufacturer" class="field-label">Hersteller *</label>
+                      <input id="ammoFormManufacturer" type="text" maxlength="60" autocomplete="off" list="ammoManufacturerDatalist" placeholder="z. B. S&amp;B, SK" class="ammo-form-input field-input bg-tactical-900" />
                     </div>
                     <div class="space-y-1 min-w-0">
-                      <label for="ammoFormProduct" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Produktlinie</label>
-                      <input id="ammoFormProduct" type="text" maxlength="60" autocomplete="off" list="ammoProductDatalist" placeholder="z. B. Rifle Match" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                      <label for="ammoFormProduct" class="field-label">Produktlinie</label>
+                      <input id="ammoFormProduct" type="text" maxlength="60" autocomplete="off" list="ammoProductDatalist" placeholder="z. B. Rifle Match" class="ammo-form-input field-input bg-tactical-900" />
                     </div>
                     <div class="space-y-1 min-w-0">
-                      <label for="ammoFormCaliber" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Kaliber *</label>
-                      <input id="ammoFormCaliber" type="text" maxlength="40" autocomplete="off" list="caliberDatalist" placeholder="z. B. 9×19, .22lr" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                      <label for="ammoFormCaliber" class="field-label">Kaliber *</label>
+                      <input id="ammoFormCaliber" type="text" maxlength="40" autocomplete="off" list="caliberDatalist" placeholder="z. B. 9×19, .22lr" class="ammo-form-input field-input bg-tactical-900" />
                     </div>
                     <div class="space-y-1 min-w-0">
-                      <label for="ammoFormBulletType" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Geschosstyp</label>
-                      <input id="ammoFormBulletType" type="text" maxlength="60" autocomplete="off" list="bulletTypeDatalist" placeholder="z. B. FMJ, LRN" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                      <label for="ammoFormBulletType" class="field-label">Geschosstyp</label>
+                      <input id="ammoFormBulletType" type="text" maxlength="60" autocomplete="off" list="bulletTypeDatalist" placeholder="z. B. FMJ, LRN" class="ammo-form-input field-input bg-tactical-900" />
                     </div>
                     <div class="space-y-1 min-w-0">
-                      <label for="ammoFormWeight" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Gewicht (gr)</label>
-                      <input id="ammoFormWeight" type="text" maxlength="8" autocomplete="off" inputmode="decimal" placeholder="z. B. 124" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                      <label for="ammoFormWeight" class="field-label">Gewicht (gr)</label>
+                      <input id="ammoFormWeight" type="text" maxlength="8" autocomplete="off" inputmode="decimal" placeholder="z. B. 124" class="ammo-form-input field-input bg-tactical-900" />
                     </div>
                     <div class="space-y-1 min-w-0">
-                      <label for="ammoFormVelocityClass" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Geschwindigkeit</label>
-                      <select id="ammoFormVelocityClass" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"></select>
+                      <label for="ammoFormVelocityClass" class="field-label">Geschwindigkeit</label>
+                      <select id="ammoFormVelocityClass" class="ammo-form-input field-input bg-tactical-900"></select>
                     </div>
                     <div class="space-y-1 min-w-0">
-                      <label for="ammoFormVelocity" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">V0</label>
+                      <label for="ammoFormVelocity" class="field-label">V0</label>
                       <div class="flex gap-1.5">
                         <input id="ammoFormVelocity" type="text" maxlength="8" autocomplete="off" inputmode="numeric" placeholder="z. B. 1240" class="ammo-form-input min-w-0 flex-1 px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
                         <select id="ammoFormVelocityUnit" aria-label="Einheit der Geschwindigkeit" class="ammo-form-input shrink-0 px-2 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white">
@@ -60,20 +60,20 @@
                       </div>
                     </div>
                     <div class="space-y-1 min-w-0">
-                      <label for="ammoFormPackSize" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Stück / Packung</label>
-                      <input id="ammoFormPackSize" type="text" maxlength="5" autocomplete="off" inputmode="numeric" placeholder="z. B. 50" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                      <label for="ammoFormPackSize" class="field-label">Stück / Packung</label>
+                      <input id="ammoFormPackSize" type="text" maxlength="5" autocomplete="off" inputmode="numeric" placeholder="z. B. 50" class="ammo-form-input field-input bg-tactical-900" />
                     </div>
                     <div class="space-y-1 min-w-0">
-                      <label for="ammoFormArticleNo" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Artikel-Nr.</label>
-                      <input id="ammoFormArticleNo" type="text" maxlength="40" autocomplete="off" placeholder="z. B. 510" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                      <label for="ammoFormArticleNo" class="field-label">Artikel-Nr.</label>
+                      <input id="ammoFormArticleNo" type="text" maxlength="40" autocomplete="off" placeholder="z. B. 510" class="ammo-form-input field-input bg-tactical-900" />
                     </div>
                     <div class="space-y-1 min-w-0">
-                      <label for="ammoFormLotNo" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Los-Nr.</label>
-                      <input id="ammoFormLotNo" type="text" maxlength="40" autocomplete="off" placeholder="z. B. 19260/23554" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                      <label for="ammoFormLotNo" class="field-label">Los-Nr.</label>
+                      <input id="ammoFormLotNo" type="text" maxlength="40" autocomplete="off" placeholder="z. B. 19260/23554" class="ammo-form-input field-input bg-tactical-900" />
                     </div>
                     <div class="col-span-2 space-y-1 min-w-0">
-                      <label for="ammoFormRemark" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Bemerkung (optional)</label>
-                      <input id="ammoFormRemark" type="text" maxlength="160" autocomplete="off" placeholder="z. B. Händler, Präzisionseindruck" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                      <label for="ammoFormRemark" class="field-label">Bemerkung (optional)</label>
+                      <input id="ammoFormRemark" type="text" maxlength="160" autocomplete="off" placeholder="z. B. Händler, Präzisionseindruck" class="ammo-form-input field-input bg-tactical-900" />
                     </div>
                   </div>
                   <!-- Ballistik-Angaben (nur sichtbar mit Einstellungen → Funktionen → Ballistik; Werte bleiben sonst erhalten) -->
@@ -81,8 +81,8 @@
                     <legend class="px-1 text-[11px] font-bold uppercase tracking-wider text-gold-400">Ballistik</legend>
                     <div class="grid grid-cols-2 gap-2.5">
                       <div class="space-y-1 min-w-0">
-                        <label for="ammoFormDrag" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Luftwiderstand</label>
-                        <select id="ammoFormDrag" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500">
+                        <label for="ammoFormDrag" class="field-label">Luftwiderstand</label>
+                        <select id="ammoFormDrag" class="ammo-form-input field-input bg-tactical-900">
                           <option value="">–</option>
                           <option value="g1">G1</option>
                           <option value="g7">G7</option>
@@ -90,24 +90,24 @@
                         </select>
                       </div>
                       <div class="space-y-1 min-w-0">
-                        <label for="ammoFormBc" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">BC <span class="normal-case font-normal text-slate-500">(lb/in²)</span></label>
-                        <input id="ammoFormBc" type="text" maxlength="10" autocomplete="off" inputmode="decimal" placeholder="z. B. 0,120" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                        <label for="ammoFormBc" class="field-label">BC <span class="normal-case font-normal text-slate-500">(lb/in²)</span></label>
+                        <input id="ammoFormBc" type="text" maxlength="10" autocomplete="off" inputmode="decimal" placeholder="z. B. 0,120" class="ammo-form-input field-input bg-tactical-900" />
                       </div>
                       <div class="space-y-1 min-w-0">
-                        <label for="ammoFormBulletLength" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Geschosslänge <span class="normal-case font-normal text-slate-500">(mm)</span></label>
-                        <input id="ammoFormBulletLength" type="text" maxlength="10" autocomplete="off" inputmode="decimal" placeholder="z. B. 12,7" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                        <label for="ammoFormBulletLength" class="field-label">Geschosslänge <span class="normal-case font-normal text-slate-500">(mm)</span></label>
+                        <input id="ammoFormBulletLength" type="text" maxlength="10" autocomplete="off" inputmode="decimal" placeholder="z. B. 12,7" class="ammo-form-input field-input bg-tactical-900" />
                       </div>
                       <div class="space-y-1 min-w-0">
-                        <label for="ammoFormBulletDiameter" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Durchmesser <span class="normal-case font-normal text-slate-500">(mm)</span></label>
-                        <input id="ammoFormBulletDiameter" type="text" maxlength="10" autocomplete="off" inputmode="decimal" placeholder="z. B. 5,7" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                        <label for="ammoFormBulletDiameter" class="field-label">Durchmesser <span class="normal-case font-normal text-slate-500">(mm)</span></label>
+                        <input id="ammoFormBulletDiameter" type="text" maxlength="10" autocomplete="off" inputmode="decimal" placeholder="z. B. 5,7" class="ammo-form-input field-input bg-tactical-900" />
                       </div>
                       <div class="space-y-1 min-w-0">
-                        <label for="ammoFormTestBarrel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Testlauf <span class="normal-case font-normal text-slate-500">(mm)</span></label>
-                        <input id="ammoFormTestBarrel" type="text" maxlength="10" autocomplete="off" inputmode="decimal" placeholder="z. B. 610" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                        <label for="ammoFormTestBarrel" class="field-label">Testlauf <span class="normal-case font-normal text-slate-500">(mm)</span></label>
+                        <input id="ammoFormTestBarrel" type="text" maxlength="10" autocomplete="off" inputmode="decimal" placeholder="z. B. 610" class="ammo-form-input field-input bg-tactical-900" />
                       </div>
                       <div class="space-y-1 min-w-0">
-                        <label for="ammoFormTempCoef" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Temp.-Einfluss <span class="normal-case font-normal text-slate-500">(m/s je °C)</span></label>
-                        <input id="ammoFormTempCoef" type="text" maxlength="10" autocomplete="off" inputmode="decimal" placeholder="z. B. 0,8" class="ammo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                        <label for="ammoFormTempCoef" class="field-label">Temp.-Einfluss <span class="normal-case font-normal text-slate-500">(m/s je °C)</span></label>
+                        <input id="ammoFormTempCoef" type="text" maxlength="10" autocomplete="off" inputmode="decimal" placeholder="z. B. 0,8" class="ammo-form-input field-input bg-tactical-900" />
                       </div>
                     </div>
                     <p class="text-[11px] text-slate-500">BC und Modell von der Packung oder der Hersteller-Seite. G1 ist am häufigsten angegeben; G7 passt besser zu langen Bootsheck-Geschossen. V0 oben gilt für den Testlauf.</p>
@@ -137,10 +137,10 @@
         <section id="masterWeapons" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <h2 class="min-w-0 flex-1">
-              <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="masterWeaponsBody">
-                <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="masterWeaponsBody">
+                <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                 <span class="truncate">Waffen</span>
-                <span class="master-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                <span class="collapse-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
               </button>
             </h2>
             <button id="btnNewWeapon" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">+ Neue Waffe</button>
@@ -150,11 +150,11 @@
             <div id="weaponForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
               <div id="weaponFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neue Waffe</div>
               <div class="space-y-1">
-                <label for="weaponFormName" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Name *</label>
-                <input id="weaponFormName" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Glock 17 Gen 5" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                <label for="weaponFormName" class="field-label">Name *</label>
+                <input id="weaponFormName" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Glock 17 Gen 5" class="field-input bg-tactical-950" />
               </div>
               <div class="space-y-1.5">
-                <label for="weaponFormCaliber" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Kaliber <span class="normal-case font-normal text-slate-500">(mehrere bei Wechselsystem)</span></label>
+                <label for="weaponFormCaliber" class="field-label">Kaliber <span class="normal-case font-normal text-slate-500">(mehrere bei Wechselsystem)</span></label>
                 <div id="weaponFormCaliberChips" class="flex flex-wrap gap-1.5"></div>
                 <div class="flex items-center gap-2">
                   <input id="weaponFormCaliber" type="text" maxlength="40" autocomplete="off" list="caliberDatalist" placeholder="z. B. 9×19" class="min-w-0 flex-1 px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
@@ -168,7 +168,7 @@
                 <p class="text-[11px] text-slate-500">Lauflänge in mm oder Zoll (z. B. 18″), Drall als 1:16 (Zoll je Umdrehung). Leer lassen geht.</p>
               </fieldset>
               <div class="space-y-1">
-                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Waffenart (Icon)</span>
+                <span class="field-label">Waffenart (Icon)</span>
                 <div class="grid grid-cols-3 gap-2">
                   <button type="button" data-weapon-type="pistol" class="weapon-type-btn icon-choice-btn p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95">
                     <svg class="w-10 h-6 text-gold-400" viewBox="0 0 120 70" fill="currentColor"><path d="M10 14h84c4 0 7 2 8 5l3 3h-5v5l-4 3v5l8 27c1 3-1 5-4 5H80c-3 0-5-2-6-5l-7-22H48l-3 7c-1 2-3 3-5 3H30c-3 0-5-2-5-5v-8H14l-4-4V14zm26 19v10h11l3-10H36z"/></svg>
@@ -198,10 +198,10 @@
         <section id="masterOptics" class="hidden rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <h2 class="min-w-0 flex-1">
-              <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="masterOpticsBody">
-                <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="masterOpticsBody">
+                <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                 <span class="truncate">Optiken</span>
-                <span class="master-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                <span class="collapse-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
               </button>
             </h2>
             <button id="btnNewOptic" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">+ Neue Optik</button>
@@ -212,44 +212,44 @@
               <div id="opticFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neue Optik</div>
               <div class="grid grid-cols-2 gap-2.5">
                 <div class="col-span-2 space-y-1 min-w-0">
-                  <label for="opticFormCatalog" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Aus Katalog</label>
-                  <select id="opticFormCatalog" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"><option value="">– eigene Eingabe –</option></select>
+                  <label for="opticFormCatalog" class="field-label">Aus Katalog</label>
+                  <select id="opticFormCatalog" class="optic-form-input field-input bg-tactical-900"><option value="">– eigene Eingabe –</option></select>
                 </div>
                 <div class="col-span-2 space-y-1 min-w-0">
-                  <label for="opticFormName" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Name *</label>
-                  <input id="opticFormName" type="text" maxlength="120" autocomplete="off" inputmode="text" placeholder="z. B. Hersteller Modell 3-15x50" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="opticFormName" class="field-label">Name *</label>
+                  <input id="opticFormName" type="text" maxlength="120" autocomplete="off" inputmode="text" placeholder="z. B. Hersteller Modell 3-15x50" class="optic-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="opticFormPlane" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Bildebene</label>
-                  <select id="opticFormPlane" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"><option value="ffp">FFP (1. Ebene)</option><option value="sfp">SFP (2. Ebene)</option></select>
+                  <label for="opticFormPlane" class="field-label">Bildebene</label>
+                  <select id="opticFormPlane" class="optic-form-input field-input bg-tactical-900"><option value="ffp">FFP (1. Ebene)</option><option value="sfp">SFP (2. Ebene)</option></select>
                 </div>
                 <div id="opticFormCalMagWrap" class="space-y-1 min-w-0">
-                  <label for="opticFormCalMag" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Kalibriert bei <span class="normal-case font-normal text-slate-500">(×)</span></label>
-                  <input id="opticFormCalMag" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 10" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="opticFormCalMag" class="field-label">Kalibriert bei <span class="normal-case font-normal text-slate-500">(×)</span></label>
+                  <input id="opticFormCalMag" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 10" class="optic-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="opticFormMagMin" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Vergrößerung von <span class="normal-case font-normal text-slate-500">(×)</span></label>
-                  <input id="opticFormMagMin" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 3" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="opticFormMagMin" class="field-label">Vergrößerung von <span class="normal-case font-normal text-slate-500">(×)</span></label>
+                  <input id="opticFormMagMin" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 3" class="optic-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="opticFormMagMax" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">bis <span class="normal-case font-normal text-slate-500">(×)</span></label>
-                  <input id="opticFormMagMax" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 15" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="opticFormMagMax" class="field-label">bis <span class="normal-case font-normal text-slate-500">(×)</span></label>
+                  <input id="opticFormMagMax" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 15" class="optic-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="opticFormUnit" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Einheit</label>
-                  <select id="opticFormUnit" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"><option value="mrad">mrad (MIL)</option><option value="moa">MOA</option></select>
+                  <label for="opticFormUnit" class="field-label">Einheit</label>
+                  <select id="opticFormUnit" class="optic-form-input field-input bg-tactical-900"><option value="mrad">mrad (MIL)</option><option value="moa">MOA</option></select>
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="opticFormClick" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Klickwert <span class="normal-case font-normal text-slate-500">(je Klick)</span></label>
-                  <input id="opticFormClick" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 0,1 oder 1 cm/100 m" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="opticFormClick" class="field-label">Klickwert <span class="normal-case font-normal text-slate-500">(je Klick)</span></label>
+                  <input id="opticFormClick" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 0,1 oder 1 cm/100 m" class="optic-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="opticFormTravelElev" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Verstellweg Höhe</label>
-                  <input id="opticFormTravelElev" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 25" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="opticFormTravelElev" class="field-label">Verstellweg Höhe</label>
+                  <input id="opticFormTravelElev" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 25" class="optic-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="opticFormTravelWind" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Verstellweg Seite</label>
-                  <input id="opticFormTravelWind" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 11" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="opticFormTravelWind" class="field-label">Verstellweg Seite</label>
+                  <input id="opticFormTravelWind" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 11" class="optic-form-input field-input bg-tactical-900" />
                 </div>
                 <label class="col-span-2 flex items-center gap-2.5 px-3 py-2 rounded-xl border border-white/10 bg-tactical-900 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 cursor-pointer select-none">
                   <input id="opticFormCaps" type="checkbox" class="optic-form-input w-4 h-4 accent-gold-500 shrink-0" />
@@ -260,21 +260,21 @@
                   <span class="min-w-0"><span class="block text-xs font-semibold text-slate-200">Zero-Stop</span><span class="block text-[11px] text-slate-400">Höhenturm lässt sich nur bis zum Anschlag unter Null drehen.</span></span>
                 </label>
                 <div id="opticFormAboveZeroWrap" class="col-span-2 space-y-1 min-w-0">
-                  <label for="opticFormAboveZero" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Verstellweg über Null</label>
-                  <input id="opticFormAboveZero" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 7,4 oder 74 cm" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="opticFormAboveZero" class="field-label">Verstellweg über Null</label>
+                  <input id="opticFormAboveZero" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 7,4 oder 74 cm" class="optic-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="col-span-2 space-y-1 min-w-0">
-                  <label for="opticFormReticle" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Absehen</label>
-                  <select id="opticFormReticle" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"><option value="">– eigenes Absehen (ohne Katalog) –</option></select>
+                  <label for="opticFormReticle" class="field-label">Absehen</label>
+                  <select id="opticFormReticle" class="optic-form-input field-input bg-tactical-900"><option value="">– eigenes Absehen (ohne Katalog) –</option></select>
                   <div id="opticFormReticlePreview" class="hidden w-32 h-32 mx-auto mt-2 rounded-full" role="img" aria-label="Vorschau des Absehens"></div>
                 </div>
                 <div id="opticFormReticleNameWrap" class="col-span-2 space-y-1 min-w-0">
-                  <label for="opticFormReticleName" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Name des Absehens</label>
-                  <input id="opticFormReticleName" type="text" maxlength="60" autocomplete="off" inputmode="text" placeholder="z. B. Absehen 4" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="opticFormReticleName" class="field-label">Name des Absehens</label>
+                  <input id="opticFormReticleName" type="text" maxlength="60" autocomplete="off" inputmode="text" placeholder="z. B. Absehen 4" class="optic-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="col-span-2 space-y-1 min-w-0">
-                  <label for="opticFormRemark" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Bemerkung (optional)</label>
-                  <input id="opticFormRemark" type="text" maxlength="160" autocomplete="off" inputmode="text" placeholder="z. B. Seriennummer, Montage" class="optic-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="opticFormRemark" class="field-label">Bemerkung (optional)</label>
+                  <input id="opticFormRemark" type="text" maxlength="160" autocomplete="off" inputmode="text" placeholder="z. B. Seriennummer, Montage" class="optic-form-input field-input bg-tactical-900" />
                 </div>
               </div>
               <p id="opticFormHint" class="text-[11px] text-slate-500"></p>
@@ -292,10 +292,10 @@
         <section id="masterCombos" class="hidden rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <h2 class="min-w-0 flex-1">
-              <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="masterCombosBody">
-                <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="masterCombosBody">
+                <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                 <span class="truncate">Kombinationen</span>
-                <span class="master-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                <span class="collapse-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
               </button>
             </h2>
             <button id="btnNewCombo" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">+ Neue Kombination</button>
@@ -306,48 +306,48 @@
               <div id="comboFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neue Kombination</div>
               <div class="grid grid-cols-2 gap-2.5">
                 <div class="space-y-1 min-w-0">
-                  <label for="comboFormWeapon" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Waffe *</label>
-                  <select id="comboFormWeapon" class="combo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"></select>
+                  <label for="comboFormWeapon" class="field-label">Waffe *</label>
+                  <select id="comboFormWeapon" class="combo-form-input field-input bg-tactical-900"></select>
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="comboFormCaliber" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Kaliber *</label>
-                  <select id="comboFormCaliber" class="combo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"></select>
+                  <label for="comboFormCaliber" class="field-label">Kaliber *</label>
+                  <select id="comboFormCaliber" class="combo-form-input field-input bg-tactical-900"></select>
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="comboFormOptic" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Optik *</label>
-                  <select id="comboFormOptic" class="combo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"></select>
+                  <label for="comboFormOptic" class="field-label">Optik *</label>
+                  <select id="comboFormOptic" class="combo-form-input field-input bg-tactical-900"></select>
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="comboFormAmmo" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Munition *</label>
-                  <select id="comboFormAmmo" class="combo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"></select>
+                  <label for="comboFormAmmo" class="field-label">Munition *</label>
+                  <select id="comboFormAmmo" class="combo-form-input field-input bg-tactical-900"></select>
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="comboFormSightHeight" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Visierhöhe <span class="normal-case font-normal text-slate-500">(mm)</span></label>
-                  <input id="comboFormSightHeight" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 55" class="combo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="comboFormSightHeight" class="field-label">Visierhöhe <span class="normal-case font-normal text-slate-500">(mm)</span></label>
+                  <input id="comboFormSightHeight" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 55" class="combo-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="comboFormZero" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Fleck <span class="normal-case font-normal text-slate-500">(m)</span></label>
-                  <input id="comboFormZero" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 50" class="combo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="comboFormZero" class="field-label">Fleck <span class="normal-case font-normal text-slate-500">(m)</span></label>
+                  <input id="comboFormZero" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 50" class="combo-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="comboFormZeroTemp" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Fleck-Temperatur <span class="normal-case font-normal text-slate-500">(°C)</span></label>
-                  <input id="comboFormZeroTemp" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="15" class="combo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="comboFormZeroTemp" class="field-label">Fleck-Temperatur <span class="normal-case font-normal text-slate-500">(°C)</span></label>
+                  <input id="comboFormZeroTemp" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="15" class="combo-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="comboFormZeroPressure" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Fleck-Luftdruck <span class="normal-case font-normal text-slate-500">(hPa)</span></label>
-                  <input id="comboFormZeroPressure" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="1013 (am Ort)" class="combo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="comboFormZeroPressure" class="field-label">Fleck-Luftdruck <span class="normal-case font-normal text-slate-500">(hPa)</span></label>
+                  <input id="comboFormZeroPressure" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="1013 (am Ort)" class="combo-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="col-span-2 space-y-1 min-w-0">
-                  <label for="comboFormV0" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">V0 gemessen <span class="normal-case font-normal text-slate-500">(m/s oder fps)</span></label>
-                  <input id="comboFormV0" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="leer = Packung" class="combo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="comboFormV0" class="field-label">V0 gemessen <span class="normal-case font-normal text-slate-500">(m/s oder fps)</span></label>
+                  <input id="comboFormV0" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="leer = Packung" class="combo-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="col-span-2 space-y-1 min-w-0">
-                  <label for="comboFormName" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Name (optional)</label>
-                  <input id="comboFormName" type="text" maxlength="120" autocomplete="off" inputmode="text" placeholder="automatisch: Waffe · Optik · Munition" class="combo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="comboFormName" class="field-label">Name (optional)</label>
+                  <input id="comboFormName" type="text" maxlength="120" autocomplete="off" inputmode="text" placeholder="automatisch: Waffe · Optik · Munition" class="combo-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="col-span-2 space-y-1 min-w-0">
-                  <label for="comboFormRemark" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Bemerkung (optional)</label>
-                  <input id="comboFormRemark" type="text" maxlength="160" autocomplete="off" inputmode="text" placeholder="z. B. Montage, Schalldämpfer" class="combo-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="comboFormRemark" class="field-label">Bemerkung (optional)</label>
+                  <input id="comboFormRemark" type="text" maxlength="160" autocomplete="off" inputmode="text" placeholder="z. B. Montage, Schalldämpfer" class="combo-form-input field-input bg-tactical-900" />
                 </div>
               </div>
               <div id="comboCheck" class="rounded-xl border border-dashed border-gold-500/40 bg-gold-500/5 p-3 space-y-1.5">
@@ -368,10 +368,10 @@
         <section id="masterTargets" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <h2 class="min-w-0 flex-1">
-              <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="masterTargetsBody">
-                <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="masterTargetsBody">
+                <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                 <span class="truncate">Scheiben</span>
-                <span class="master-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                <span class="collapse-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
               </button>
             </h2>
             <button id="btnNewTarget" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">+ Neue Scheibe</button>
@@ -381,12 +381,12 @@
             <div id="targetForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
               <div id="targetFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neue Scheibe</div>
               <label class="block space-y-1">
-                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Vorlage übernehmen</span>
-                <select id="targetFormTemplate" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"></select>
+                <span class="field-label">Vorlage übernehmen</span>
+                <select id="targetFormTemplate" class="field-input bg-tactical-950"></select>
               </label>
               <label class="block space-y-1">
-                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Name *</span>
-                <input id="targetFormName" type="text" maxlength="60" autocomplete="off" placeholder="z. B. Präzision 1–10 + X, Wildscheibe 0–5" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                <span class="field-label">Name *</span>
+                <input id="targetFormName" type="text" maxlength="60" autocomplete="off" placeholder="z. B. Präzision 1–10 + X, Wildscheibe 0–5" class="field-input bg-tactical-950" />
               </label>
               <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
                 <div>
@@ -401,47 +401,47 @@
               </label>
               <div id="targetFormUnscaled" class="grid grid-cols-2 gap-2">
                   <label class="block space-y-1">
-                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Höchstwert</span>
-                    <input id="targetFormRingMax" type="text" inputmode="numeric" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                    <span class="field-label">Höchstwert</span>
+                    <input id="targetFormRingMax" type="text" inputmode="numeric" autocomplete="off" class="field-input bg-tactical-950" />
                   </label>
               </div>
               <div id="targetFormScaledFields" class="space-y-2">
                 <div class="grid grid-cols-2 gap-2">
                   <label class="block space-y-1">
-                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Höchster Ring</span>
-                    <input id="targetFormRings" type="text" inputmode="numeric" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                    <span class="field-label">Höchster Ring</span>
+                    <input id="targetFormRings" type="text" inputmode="numeric" autocomplete="off" class="field-input bg-tactical-950" />
                   </label>
                   <label class="block space-y-1">
-                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Ø höchster Ring (mm)</span>
-                    <input id="targetFormTopDiameter" type="text" inputmode="decimal" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                    <span class="field-label">Ø höchster Ring (mm)</span>
+                    <input id="targetFormTopDiameter" type="text" inputmode="decimal" autocomplete="off" class="field-input bg-tactical-950" />
                   </label>
                   <label class="block space-y-1">
-                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Ringbreite (mm)</span>
-                    <input id="targetFormRingWidth" type="text" inputmode="decimal" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                    <span class="field-label">Ringbreite (mm)</span>
+                    <input id="targetFormRingWidth" type="text" inputmode="decimal" autocomplete="off" class="field-input bg-tactical-950" />
                   </label>
                   <label class="block space-y-1">
-                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Ø Innenzone (mm, 0 = keine)</span>
-                    <input id="targetFormInnerDiameter" type="text" inputmode="decimal" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                    <span class="field-label">Ø Innenzone (mm, 0 = keine)</span>
+                    <input id="targetFormInnerDiameter" type="text" inputmode="decimal" autocomplete="off" class="field-input bg-tactical-950" />
                   </label>
                   <label class="block space-y-1">
-                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Spiegel ab Ring (0 = keiner)</span>
-                    <input id="targetFormBlackFrom" type="text" inputmode="numeric" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                    <span class="field-label">Spiegel ab Ring (0 = keiner)</span>
+                    <input id="targetFormBlackFrom" type="text" inputmode="numeric" autocomplete="off" class="field-input bg-tactical-950" />
                   </label>
                   <label class="block space-y-1">
-                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Übliches Kaliber (mm)</span>
-                    <input id="targetFormCaliber" type="text" inputmode="decimal" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                    <span class="field-label">Übliches Kaliber (mm)</span>
+                    <input id="targetFormCaliber" type="text" inputmode="decimal" autocomplete="off" class="field-input bg-tactical-950" />
                   </label>
                   <label class="block space-y-1">
-                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Name der Innenzone</span>
-                    <input id="targetFormInnerLabel" type="text" maxlength="20" autocomplete="off" placeholder="Innenzehner, Mitte" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                    <span class="field-label">Name der Innenzone</span>
+                    <input id="targetFormInnerLabel" type="text" maxlength="20" autocomplete="off" placeholder="Innenzehner, Mitte" class="field-input bg-tactical-950" />
                   </label>
                   <label class="block space-y-1">
-                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Kürzel (Foto-Link)</span>
-                    <input id="targetFormCode" type="text" maxlength="20" autocomplete="off" placeholder="z. B. praezision" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                    <span class="field-label">Kürzel (Foto-Link)</span>
+                    <input id="targetFormCode" type="text" maxlength="20" autocomplete="off" placeholder="z. B. praezision" class="field-input bg-tactical-950" />
                   </label>
                 </div>
                 <div id="targetFormInnerWrap" class="space-y-1">
-                  <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Wertung der Innenzone</span>
+                  <span class="field-label">Wertung der Innenzone</span>
                   <div class="grid grid-cols-2 gap-2">
                     <button type="button" data-inner-scoring="x" class="target-inner-btn p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1 text-xs font-semibold transition active:scale-95">als X<span class="text-[10px] font-normal text-slate-400">zählt wie der höchste Ring</span></button>
                     <button type="button" data-inner-scoring="plus" class="target-inner-btn p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1 text-xs font-semibold transition active:scale-95">eigene Zahl<span class="text-[10px] font-normal text-slate-400">höchster Ring + 1</span></button>
@@ -465,10 +465,10 @@
         <!-- Laser-Scheiben der Laser Academy (nur mit eingeschalteter Funktion; nur ansehen, fest in der App) -->
         <section id="masterLaser" class="hidden rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
           <h2>
-            <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="masterLaserBody">
-              <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="masterLaserBody">
+              <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               <span class="truncate">Laser-Scheiben</span>
-              <span class="master-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+              <span class="collapse-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
             </button>
           </h2>
           <div id="masterLaserBody" class="master-body hidden space-y-3.5">
@@ -481,24 +481,24 @@
         <section id="masterProfiles" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <h2 class="min-w-0 flex-1">
-              <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="masterProfilesBody">
-                <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="masterProfilesBody">
+                <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                 <span class="truncate">Wertungsmodi</span>
-                <span class="master-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                <span class="collapse-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
               </button>
             </h2>
             <button id="btnNewProfile" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">+ Neuer Modus</button>
           </div>
           <div id="masterProfilesBody" class="master-body hidden space-y-3.5">
-            <p class="text-[11px] text-slate-400">Wertung mit Scheibe, Zielscheiben-Icon und Darstellung – in der Aktivität nur noch auswählen.</p>
+            <p class="text-[11px] text-slate-400">Wertung mit Scheibe, Zielscheiben-Icon und Darstellung – im Eintrag nur noch auswählen.</p>
             <div id="profileForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
               <div id="profileFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neuer Wertungsmodus</div>
               <div class="space-y-1">
-                <label for="profileFormName" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Name *</label>
-                <input id="profileFormName" type="text" maxlength="60" autocomplete="off" placeholder="z. B. KK 50m, Wildscheibe, IPSC Major, Fallscheiben" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                <label for="profileFormName" class="field-label">Name *</label>
+                <input id="profileFormName" type="text" maxlength="60" autocomplete="off" placeholder="z. B. KK 50m, Wildscheibe, IPSC Major, Fallscheiben" class="field-input bg-tactical-950" />
               </div>
               <div class="space-y-1">
-                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Wertung</span>
+                <span class="field-label">Wertung</span>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <button type="button" data-profile-mode="rings" class="profile-mode-btn icon-choice-btn p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95">Ringe / Punkte<span class="text-[10px] font-normal text-slate-400">0–Höchstwert + X</span></button>
                   <button type="button" data-profile-mode="ipsc-minor" class="profile-mode-btn icon-choice-btn p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95">IPSC Minor<span class="text-[10px] font-normal text-slate-400">A5 C3 D1 M0</span></button>
@@ -507,7 +507,7 @@
                 </div>
               </div>
               <div class="space-y-1">
-                <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Zielscheiben-Icon</span>
+                <span class="field-label">Zielscheiben-Icon</span>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <button type="button" data-target-type="target" class="profile-target-btn icon-choice-btn p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95">
                     <svg class="w-7 h-7" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#C2A478" stroke="#2B2825" stroke-width="2"/><circle cx="32" cy="32" r="22" fill="none" stroke="#2B2825" stroke-width="1.5"/><circle cx="32" cy="32" r="15" fill="#2B2825"/><circle cx="32" cy="32" r="9" fill="none" stroke="#C2A478" stroke-width="1.3"/><circle cx="32" cy="32" r="3" fill="#C2A478"/></svg>
@@ -528,7 +528,7 @@
                 </div>
               </div>
               <div id="profileFormTargetWrap" class="space-y-1">
-                <label for="profileFormTarget" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Scheibe</label>
+                <label for="profileFormTarget" class="field-label">Scheibe</label>
                 <div class="flex items-center gap-3">
                   <div id="profileFormTargetPreview" class="w-14 h-14 shrink-0 rounded-lg overflow-hidden"></div>
                   <select id="profileFormTarget" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white"></select>
@@ -571,10 +571,10 @@
         <section id="masterShooter" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <h2 class="min-w-0 flex-1">
-              <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="masterShooterBody">
-                <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="masterShooterBody">
+                <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                 <span class="truncate">Schütze</span>
-                <span class="master-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                <span class="collapse-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
               </button>
             </h2>
             <button id="btnEditShooter" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">Bearbeiten</button>
@@ -585,41 +585,41 @@
               <div class="text-xs font-bold uppercase tracking-wider text-gold-400">Schützendaten</div>
               <div class="space-y-2.5">
                 <div class="space-y-1 min-w-0">
-                  <label for="shooterFormName" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Vor- und Nachname *</label>
-                  <input id="shooterFormName" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Max Mustermann" class="shooter-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="shooterFormName" class="field-label">Vor- und Nachname *</label>
+                  <input id="shooterFormName" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Max Mustermann" class="shooter-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="shooterFormBirthDate" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Geburtsdatum</label>
-                  <input id="shooterFormBirthDate" type="date" class="shooter-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500 [color-scheme:dark]" />
+                  <label for="shooterFormBirthDate" class="field-label">Geburtsdatum</label>
+                  <input id="shooterFormBirthDate" type="date" class="shooter-form-input field-input bg-tactical-900 [color-scheme:dark]" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="shooterFormPermitNo" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Waffendokument-Nr. (Waffenpass / WBK)</label>
-                  <input id="shooterFormPermitNo" type="text" maxlength="60" autocomplete="off" placeholder="z. B. WP 123456" class="shooter-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="shooterFormPermitNo" class="field-label">Waffendokument-Nr. (Waffenpass / WBK)</label>
+                  <input id="shooterFormPermitNo" type="text" maxlength="60" autocomplete="off" placeholder="z. B. WP 123456" class="shooter-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="pt-1 text-[11px] font-bold uppercase tracking-wider text-gold-400/80">Adresse & Kontakt</div>
                 <div class="space-y-1 min-w-0">
-                  <label for="shooterFormStreet" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Straße & Nr.</label>
-                  <input id="shooterFormStreet" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Beispielgasse 7" class="shooter-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="shooterFormStreet" class="field-label">Straße & Nr.</label>
+                  <input id="shooterFormStreet" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Beispielgasse 7" class="shooter-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="shooterFormZip" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">PLZ</label>
-                  <input id="shooterFormZip" type="text" maxlength="12" autocomplete="off" inputmode="numeric" placeholder="z. B. 4020" class="shooter-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="shooterFormZip" class="field-label">PLZ</label>
+                  <input id="shooterFormZip" type="text" maxlength="12" autocomplete="off" inputmode="numeric" placeholder="z. B. 4020" class="shooter-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="shooterFormCity" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Ort</label>
-                  <input id="shooterFormCity" type="text" maxlength="80" autocomplete="off" placeholder="z. B. Linz" class="shooter-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="shooterFormCity" class="field-label">Ort</label>
+                  <input id="shooterFormCity" type="text" maxlength="80" autocomplete="off" placeholder="z. B. Linz" class="shooter-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="shooterFormCountry" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Land</label>
-                  <select id="shooterFormCountry" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"></select>
+                  <label for="shooterFormCountry" class="field-label">Land</label>
+                  <select id="shooterFormCountry" class="field-input bg-tactical-900"></select>
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="shooterFormPhone" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Telefon</label>
-                  <input id="shooterFormPhone" type="text" maxlength="40" autocomplete="off" inputmode="tel" placeholder="z. B. +43 660 1234567" class="shooter-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="shooterFormPhone" class="field-label">Telefon</label>
+                  <input id="shooterFormPhone" type="text" maxlength="40" autocomplete="off" inputmode="tel" placeholder="z. B. +43 660 1234567" class="shooter-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="shooterFormEmail" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">E-Mail</label>
-                  <input id="shooterFormEmail" type="text" maxlength="120" autocomplete="off" inputmode="email" placeholder="z. B. max@example.at" class="shooter-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="shooterFormEmail" class="field-label">E-Mail</label>
+                  <input id="shooterFormEmail" type="text" maxlength="120" autocomplete="off" inputmode="email" placeholder="z. B. max@example.at" class="shooter-form-input field-input bg-tactical-900" />
                 </div>
               </div>
               <div id="shooterFormError" class="hidden text-xs font-semibold text-red-300"></div>
@@ -636,10 +636,10 @@
         <section id="masterClubs" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <h2 class="min-w-0 flex-1">
-              <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="masterClubsBody">
-                <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="masterClubsBody">
+                <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                 <span class="truncate">Vereine</span>
-                <span class="master-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                <span class="collapse-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
               </button>
             </h2>
             <button id="btnNewClub" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">+ Neuer Verein</button>
@@ -650,58 +650,58 @@
               <div id="clubFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neuer Verein</div>
               <div class="space-y-2.5">
                 <div class="space-y-1 min-w-0">
-                  <label for="clubFormName" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Name *</label>
-                  <input id="clubFormName" type="text" maxlength="120" autocomplete="off" placeholder="z. B. SV Musterdorf" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="clubFormName" class="field-label">Name *</label>
+                  <input id="clubFormName" type="text" maxlength="120" autocomplete="off" placeholder="z. B. SV Musterdorf" class="club-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="pt-1 text-[11px] font-bold uppercase tracking-wider text-gold-400/80">Adresse & Kontakt</div>
                 <div class="space-y-1 min-w-0">
-                  <label for="clubFormStreet" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Straße & Nr.</label>
-                  <input id="clubFormStreet" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Schützenweg 5" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="clubFormStreet" class="field-label">Straße & Nr.</label>
+                  <input id="clubFormStreet" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Schützenweg 5" class="club-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="clubFormZip" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">PLZ</label>
-                  <input id="clubFormZip" type="text" maxlength="12" autocomplete="off" inputmode="numeric" placeholder="z. B. 4020" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="clubFormZip" class="field-label">PLZ</label>
+                  <input id="clubFormZip" type="text" maxlength="12" autocomplete="off" inputmode="numeric" placeholder="z. B. 4020" class="club-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="clubFormCity" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Ort</label>
-                  <input id="clubFormCity" type="text" maxlength="80" autocomplete="off" placeholder="z. B. Linz" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="clubFormCity" class="field-label">Ort</label>
+                  <input id="clubFormCity" type="text" maxlength="80" autocomplete="off" placeholder="z. B. Linz" class="club-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="clubFormCountry" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Land</label>
-                  <select id="clubFormCountry" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"></select>
+                  <label for="clubFormCountry" class="field-label">Land</label>
+                  <select id="clubFormCountry" class="field-input bg-tactical-900"></select>
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="clubFormHomepage" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Homepage</label>
-                  <input id="clubFormHomepage" type="text" maxlength="200" autocomplete="off" inputmode="url" placeholder="z. B. www.verein.at" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="clubFormHomepage" class="field-label">Homepage</label>
+                  <input id="clubFormHomepage" type="text" maxlength="200" autocomplete="off" inputmode="url" placeholder="z. B. www.verein.at" class="club-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="clubFormPhone" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Telefon</label>
-                  <input id="clubFormPhone" type="text" maxlength="40" autocomplete="off" inputmode="tel" placeholder="z. B. +43 732 123456" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="clubFormPhone" class="field-label">Telefon</label>
+                  <input id="clubFormPhone" type="text" maxlength="40" autocomplete="off" inputmode="tel" placeholder="z. B. +43 732 123456" class="club-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="clubFormEmail" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">E-Mail</label>
-                  <input id="clubFormEmail" type="text" maxlength="120" autocomplete="off" inputmode="email" placeholder="z. B. info@verein.at" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="clubFormEmail" class="field-label">E-Mail</label>
+                  <input id="clubFormEmail" type="text" maxlength="120" autocomplete="off" inputmode="email" placeholder="z. B. info@verein.at" class="club-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="clubFormContact" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Ansprechperson</label>
-                  <input id="clubFormContact" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Oberschützenmeister Hans Huber" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="clubFormContact" class="field-label">Ansprechperson</label>
+                  <input id="clubFormContact" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Oberschützenmeister Hans Huber" class="club-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="pt-1 text-[11px] font-bold uppercase tracking-wider text-gold-400/80">Mitgliedschaft</div>
                 <div class="space-y-1 min-w-0">
-                  <label for="clubFormMemberNo" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Mitgliedsnummer</label>
-                  <input id="clubFormMemberNo" type="text" maxlength="40" autocomplete="off" placeholder="z. B. 0815" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="clubFormMemberNo" class="field-label">Mitgliedsnummer</label>
+                  <input id="clubFormMemberNo" type="text" maxlength="40" autocomplete="off" placeholder="z. B. 0815" class="club-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="clubFormMemberSince" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Mitglied seit</label>
-                  <input id="clubFormMemberSince" type="text" maxlength="20" autocomplete="off" placeholder="z. B. 2019" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="clubFormMemberSince" class="field-label">Mitglied seit</label>
+                  <input id="clubFormMemberSince" type="text" maxlength="20" autocomplete="off" placeholder="z. B. 2019" class="club-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="clubFormFederation" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Verband</label>
-                  <input id="clubFormFederation" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Landesschützenverband" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="clubFormFederation" class="field-label">Verband</label>
+                  <input id="clubFormFederation" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Landesschützenverband" class="club-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="clubFormLicenseNo" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Lizenz- / Sportpass-Nr.</label>
-                  <input id="clubFormLicenseNo" type="text" maxlength="40" autocomplete="off" placeholder="z. B. 12345" class="club-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="clubFormLicenseNo" class="field-label">Lizenz- / Sportpass-Nr.</label>
+                  <input id="clubFormLicenseNo" type="text" maxlength="40" autocomplete="off" placeholder="z. B. 12345" class="club-form-input field-input bg-tactical-900" />
                 </div>
               </div>
               <div id="clubFormError" class="hidden text-xs font-semibold text-red-300"></div>
@@ -718,10 +718,10 @@
         <section id="masterRanges" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <h2 class="min-w-0 flex-1">
-              <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="masterRangesBody">
-                <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="masterRangesBody">
+                <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                 <span class="truncate">Schießstände</span>
-                <span class="master-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                <span class="collapse-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
               </button>
             </h2>
             <button id="btnNewRange" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">+ Neuer Stand</button>
@@ -732,44 +732,44 @@
               <div id="rangeFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neuer Schießstand</div>
               <div class="grid grid-cols-2 gap-2.5">
                 <div class="col-span-2 space-y-1 min-w-0">
-                  <label for="rangeFormName" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Name *</label>
-                  <input id="rangeFormName" type="text" maxlength="120" autocomplete="off" placeholder="z. B. SV Musterdorf – Stand 1" class="range-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="rangeFormName" class="field-label">Name *</label>
+                  <input id="rangeFormName" type="text" maxlength="120" autocomplete="off" placeholder="z. B. SV Musterdorf – Stand 1" class="range-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="col-span-2 space-y-1 min-w-0">
-                  <label for="rangeFormStreet" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Straße & Nr.</label>
-                  <input id="rangeFormStreet" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Schützenweg 5" class="range-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="rangeFormStreet" class="field-label">Straße & Nr.</label>
+                  <input id="rangeFormStreet" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Schützenweg 5" class="range-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="rangeFormZip" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">PLZ</label>
-                  <input id="rangeFormZip" type="text" maxlength="12" autocomplete="off" inputmode="numeric" placeholder="z. B. 4020" class="range-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="rangeFormZip" class="field-label">PLZ</label>
+                  <input id="rangeFormZip" type="text" maxlength="12" autocomplete="off" inputmode="numeric" placeholder="z. B. 4020" class="range-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="space-y-1 min-w-0">
-                  <label for="rangeFormCity" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Ort</label>
-                  <input id="rangeFormCity" type="text" maxlength="80" autocomplete="off" placeholder="z. B. Linz" class="range-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="rangeFormCity" class="field-label">Ort</label>
+                  <input id="rangeFormCity" type="text" maxlength="80" autocomplete="off" placeholder="z. B. Linz" class="range-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="col-span-2 space-y-1 min-w-0">
-                  <label for="rangeFormCountry" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Land</label>
-                  <select id="rangeFormCountry" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500"></select>
+                  <label for="rangeFormCountry" class="field-label">Land</label>
+                  <select id="rangeFormCountry" class="field-input bg-tactical-900"></select>
                 </div>
                 <div class="col-span-2 space-y-1 min-w-0">
-                  <label for="rangeFormHomepage" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Homepage</label>
-                  <input id="rangeFormHomepage" type="text" maxlength="200" autocomplete="off" inputmode="url" placeholder="z. B. www.verein.at" class="range-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="rangeFormHomepage" class="field-label">Homepage</label>
+                  <input id="rangeFormHomepage" type="text" maxlength="200" autocomplete="off" inputmode="url" placeholder="z. B. www.verein.at" class="range-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="col-span-2 space-y-1 min-w-0">
-                  <label for="rangeFormPhone" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Telefon</label>
-                  <input id="rangeFormPhone" type="text" maxlength="40" autocomplete="off" inputmode="tel" placeholder="z. B. +43 732 123456" class="range-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="rangeFormPhone" class="field-label">Telefon</label>
+                  <input id="rangeFormPhone" type="text" maxlength="40" autocomplete="off" inputmode="tel" placeholder="z. B. +43 732 123456" class="range-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="col-span-2 space-y-1 min-w-0">
-                  <label for="rangeFormEmail" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">E-Mail</label>
-                  <input id="rangeFormEmail" type="text" maxlength="120" autocomplete="off" inputmode="email" placeholder="z. B. info@verein.at" class="range-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="rangeFormEmail" class="field-label">E-Mail</label>
+                  <input id="rangeFormEmail" type="text" maxlength="120" autocomplete="off" inputmode="email" placeholder="z. B. info@verein.at" class="range-form-input field-input bg-tactical-900" />
                 </div>
                 <div class="col-span-2 space-y-1.5 min-w-0">
-                  <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Verfügbare Distanzen</span>
+                  <span class="field-label">Verfügbare Distanzen</span>
                   <div id="rangeFormDistances" class="grid grid-cols-3 gap-2"></div>
                   <p class="text-[11px] text-slate-500">Die Meter-Distanzen erscheinen bei Auswahl des Stands im Setup als Schnellauswahl.</p>
                 </div>
                 <div class="col-span-2 space-y-1.5 min-w-0">
-                  <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Öffnungszeiten</span>
+                  <span class="field-label">Öffnungszeiten</span>
                   <div id="rangeFormHours" class="space-y-1.5"></div>
                 </div>
                 <div class="col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -777,8 +777,8 @@
                   <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-900 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none"><input id="rangeFormAppointmentOnly" type="checkbox" class="w-4 h-4 accent-gold-500 shrink-0" />Nur nach Voranmeldung</label>
                 </div>
                 <div class="col-span-2 space-y-1 min-w-0">
-                  <label for="rangeFormOpeningNote" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Weitere Hinweise</label>
-                  <input id="rangeFormOpeningNote" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Sommerpause im August" class="range-form-input w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <label for="rangeFormOpeningNote" class="field-label">Weitere Hinweise</label>
+                  <input id="rangeFormOpeningNote" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Sommerpause im August" class="range-form-input field-input bg-tactical-900" />
                 </div>
               </div>
               <div id="rangeFormError" class="hidden text-xs font-semibold text-red-300"></div>

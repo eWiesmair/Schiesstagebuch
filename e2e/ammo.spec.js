@@ -53,7 +53,7 @@ test('Munition: alle Angaben pflegen, neues Los als eigener Datensatz', async ({
 
   await page.reload();
   await page.click('#homeTileMaster');
-  await expect(page.locator('#masterAmmo .master-summary')).toHaveText('2');
+  await expect(page.locator('#masterAmmo .collapse-summary')).toHaveText('2');
   for (const lot of ['A1', 'A2']) await expect(page.locator('#ammoList')).toContainText(`(Los ${lot})`);
 });
 

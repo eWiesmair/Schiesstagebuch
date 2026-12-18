@@ -68,10 +68,10 @@
         <!-- Funktionen: optionale Bereiche der App freischalten (mit Cloud-Abgleich auf allen Geräten) -->
         <section id="backupFeatures" class="space-y-3.5">
           <h2>
-            <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupFeaturesBody">
-              <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="backupFeaturesBody">
+              <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               <span class="min-w-0 flex-1 truncate">Funktionen</span>
-              <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+              <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
             </button>
           </h2>
           <!-- Jede Funktion als eigener Klapp-Unterpunkt (Standard: zugeklappt, Status als Pille im Kopf); je Funktion genau ein ⓘ -->
@@ -79,10 +79,10 @@
             <!-- MantisX: Schalter + CSV-Import (Import nur bei freigeschaltetem MantisX) -->
             <section id="featureMantis" class="rounded-xl bg-tactical-950 border border-white/10">
               <h3>
-                <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="featureMantisBody">
+                <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="featureMantisBody">
                   <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">MantisX</span><span class="block text-[11px] text-slate-400 leading-snug">Sensor-Daten &amp; CSV-Import</span></span>
-                  <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                  <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                  <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                 </button>
               </h3>
               <div id="featureMantisBody" class="master-body hidden px-3 pb-3 space-y-3">
@@ -127,10 +127,10 @@
             <!-- Mantis Laser Academy: Schalter + CSV-Import (Import nur bei freigeschalteter Laser Academy) -->
             <section id="featureLaser" class="rounded-xl bg-tactical-950 border border-white/10">
               <h3>
-                <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="featureLaserBody">
+                <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="featureLaserBody">
                   <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Laser Academy</span><span class="block text-[11px] text-slate-400 leading-snug">Laser-Trockentraining &amp; CSV-Import</span></span>
-                  <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                  <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                  <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                 </button>
               </h3>
               <div id="featureLaserBody" class="master-body hidden px-3 pb-3 space-y-3">
@@ -177,10 +177,10 @@
             <!-- Ballistik: Schalter (Stammdaten Optiken, Laufdaten je Kaliber, Ballistik-Angaben der Munition) -->
             <section id="featureBallistics" class="rounded-xl bg-tactical-950 border border-white/10">
               <h3>
-                <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="featureBallisticsBody">
+                <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="featureBallisticsBody">
                   <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Ballistik</span><span class="block text-[11px] text-slate-400 leading-snug">Optiken, Lauf- &amp; Geschossdaten</span></span>
-                  <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                  <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                  <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                 </button>
               </h3>
               <div id="featureBallisticsBody" class="master-body hidden px-3 pb-3 space-y-3">
@@ -203,10 +203,10 @@
             <!-- Fotoauswertung über ein Claude-Projekt / Gemini-Skill: Antwort enthält einen Treffer-Link (#treffer?…); immer verfügbar (kein Schalter) -->
             <section id="featureKi" class="rounded-xl bg-tactical-950 border border-white/10">
               <h3>
-                <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="featureKiBody">
+                <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="featureKiBody">
                   <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">KI-Scheibenfoto</span><span class="block text-[11px] text-slate-400 leading-snug">Auswertung mit Claude oder Gemini</span></span>
-                  <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                  <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                  <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                 </button>
               </h3>
               <div id="featureKiBody" class="master-body hidden px-3 pb-3">
@@ -236,10 +236,10 @@
         <!-- Sicherung: Klapp-Karten Backup (mit Backup-Erinnerung), Stammdaten, Importieren -->
         <section id="backupData" class="space-y-3.5">
           <h2>
-            <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupDataBody">
-              <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="backupDataBody">
+              <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               <span class="min-w-0 flex-1 truncate">Sicherung</span>
-              <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+              <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
             </button>
           </h2>
           <!-- Klapp-Karten im Stil von „Funktionen“ (Standard: zugeklappt, Status als Pille im Kopf) -->
@@ -248,10 +248,10 @@
               <!-- Backup: vollständiges Tagebuch; Backup-Erinnerung (je Gerät) gehört dazu -->
               <section id="backupJson" class="rounded-xl bg-tactical-950 border border-white/10">
                 <h3>
-                  <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="backupJsonBody">
+                  <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="backupJsonBody">
                     <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Backup</span><span class="block text-[11px] text-slate-400 leading-snug">Vollständiges Tagebuch sichern</span></span>
-                    <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                    <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                    <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                    <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                   </button>
                 </h3>
                 <div id="backupJsonBody" class="master-body hidden px-3 pb-3 space-y-3">
@@ -276,9 +276,9 @@
               <!-- Nur Stammdaten: eigene Datei zum Weitergeben (core/share.js) -->
               <section id="backupShare" class="rounded-xl bg-tactical-950 border border-white/10">
                 <h3>
-                  <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="backupShareBody">
+                  <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="backupShareBody">
                     <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Stammdaten</span><span class="block text-[11px] text-slate-400 leading-snug">Auswahl zum Weitergeben, ohne persönliche Daten</span></span>
-                    <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                    <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                   </button>
                 </h3>
                 <div id="backupShareBody" class="master-body hidden px-3 pb-3 space-y-3">
@@ -300,10 +300,10 @@
               <!-- Importieren: ein Knopf für beide Dateiarten (erkennt Backup bzw. Stammdaten am Inhalt) -->
               <section id="backupImport" class="rounded-xl bg-tactical-950 border border-white/10">
                 <h3>
-                  <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="backupImportBody">
+                  <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="backupImportBody">
                     <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Importieren</span><span class="block text-[11px] text-slate-400 leading-snug">Backup oder Stammdaten (JSON)</span></span>
-                    <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                    <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                    <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                    <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                   </button>
                 </h3>
                 <div id="backupImportBody" class="master-body hidden px-3 pb-3 space-y-3">
@@ -338,10 +338,10 @@
              Oben Status/Einrichtung und „Jetzt abgleichen“, darunter die Menüpunkte untereinander (zugeklappt). -->
         <section id="backupCloud">
           <h2>
-            <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="backupCloudBody">
+            <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="backupCloudBody">
               <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Cloud-Abgleich</span><span class="block text-[11px] text-slate-400 leading-snug">Verschlüsselt über Firebase</span></span>
-              <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-              <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+              <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
             </button>
           </h2>
           <div id="backupCloudBody" class="master-body hidden px-3 pb-3 space-y-3">
@@ -415,11 +415,11 @@
               <!-- Cloud-Stand prüfen: Vergleich mit dem Stand im eigenen Firebase-Projekt -->
               <section id="backupDbCloud" class="hidden rounded-xl bg-tactical-900 border border-white/10">
                 <h3>
-                  <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="backupDbCloudBody">
+                  <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="backupDbCloudBody">
                     <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-800 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v15m0 0l-3-3m3 3l3-3M16 20V5m0 0l-3 3m3-3l3 3"/></svg></span>
                     <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Cloud-Stand prüfen</span><span class="block text-[11px] text-slate-400 leading-snug">Datenbank dieses Geräts mit der Cloud vergleichen</span></span>
-                    <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                    <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                    <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                    <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                   </button>
                 </h3>
                 <div id="backupDbCloudBody" class="master-body hidden px-3 pb-3 space-y-3">
@@ -455,10 +455,10 @@
               <!-- Sync-Passwort ändern -->
               <section id="cloudPassword" class="hidden rounded-xl bg-tactical-900 border border-white/10">
                 <h3>
-                  <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="cloudPasswordBody">
+                  <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="cloudPasswordBody">
                     <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-800 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>
                     <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Sync-Passwort ändern</span><span class="block text-[11px] text-slate-400 leading-snug">Passwort für die Verschlüsselung</span></span>
-                    <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                    <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                   </button>
                 </h3>
                 <div id="cloudPasswordBody" class="master-body hidden px-3 pb-3">
@@ -475,10 +475,10 @@
               <!-- Konto & Projekt: Projekt-ID, Anmeldung, Abmelden, Projekt entfernen -->
               <section id="cloudStatus" class="hidden rounded-xl bg-tactical-900 border border-white/10">
                 <h3>
-                  <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="cloudStatusBody">
+                  <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="cloudStatusBody">
                     <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-800 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0"/></svg></span>
                     <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Konto &amp; Projekt</span><span id="cloudAccountInfo" class="block text-[11px] text-slate-400 leading-snug break-all">–</span></span>
-                    <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                    <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                   </button>
                 </h3>
                 <div id="cloudStatusBody" class="master-body hidden px-3 pb-3 space-y-2.5 text-xs">
@@ -509,10 +509,10 @@
         <!-- Datenbank dieses Geräts (IndexedDB): Inhalt und Speicher, je zugeklappt -->
         <section id="backupDb">
           <h2>
-            <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="backupDbBody">
+            <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="backupDbBody">
               <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Datenbank</span><span class="block text-[11px] text-slate-400 leading-snug">Dieses Gerät · Tagebuch &amp; Stammdaten</span></span>
-              <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-              <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+              <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
             </button>
           </h2>
           <div id="backupDbBody" class="master-body hidden px-3 pb-3 space-y-2">
@@ -521,11 +521,11 @@
             <!-- Gespeicherte Daten: Tagebuch, dann Stammdaten in der Reihenfolge der Stammdaten-Ansicht -->
             <section id="backupDbLocal" class="rounded-xl bg-tactical-900 border border-white/10">
               <h3>
-                <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="backupDbLocalBody">
+                <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="backupDbLocalBody">
                   <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-800 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg></span>
                   <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Gespeicherte Daten</span><span class="block text-[11px] text-slate-400 leading-snug">Tagebuch und Stammdaten</span></span>
-                  <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                  <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                  <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                 </button>
               </h3>
               <div id="backupDbLocalBody" class="master-body hidden px-3 pb-3 space-y-2 text-xs">
@@ -553,11 +553,11 @@
             <!-- Speicher: wo die Datenbank liegt, ob der Browser sie automatisch löschen darf, Belegung -->
             <section id="backupDbStorage" class="rounded-xl bg-tactical-900 border border-white/10">
               <h3>
-                <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="backupDbStorageBody">
+                <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="backupDbStorageBody">
                   <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-800 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.6-3.4 7.9-8 9-4.6-1.1-8-4.4-8-9V6z"/></svg></span>
                   <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Speicher</span><span class="block text-[11px] text-slate-400 leading-snug">Ort, Schutz vor Löschen, Belegung</span></span>
-                  <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                  <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                  <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                 </button>
               </h3>
               <div id="backupDbStorageBody" class="master-body hidden px-3 pb-3 space-y-1.5 text-xs">
@@ -583,10 +583,10 @@
         <!-- Bereinigung: Papierkorb und Tagebuch leeren -->
         <section id="backupCleanup" class="space-y-3.5">
           <h2>
-            <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="backupCleanupBody">
-              <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="backupCleanupBody">
+              <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               <span class="min-w-0 flex-1 truncate">Bereinigung</span>
-              <span class="master-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+              <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
             </button>
           </h2>
           <div id="backupCleanupBody" class="master-body hidden space-y-3.5">
@@ -630,10 +630,10 @@
       <!-- Über die App: Version, Stand, Update-Prüfung -->
       <section id="aboutCard" class="space-y-3.5">
         <h2>
-          <button type="button" class="master-toggle w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white hover:text-gold-200 transition" aria-expanded="false" aria-controls="aboutCardBody">
-            <svg class="master-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="aboutCardBody">
+            <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
             <span class="min-w-0 flex-1 truncate">Über die App</span>
-            <span class="master-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400">Nicht geprüft</span>
+            <span class="collapse-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400">Nicht geprüft</span>
           </button>
         </h2>
         <!-- Klapp-Karten im Stil von „Sicherung“ (Standard: zugeklappt); je Angabe eine Zeile -->
@@ -641,10 +641,10 @@
           <div class="space-y-2.5">
             <section id="aboutVersionCard" class="rounded-xl bg-tactical-950 border border-white/10">
               <h3>
-                <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="aboutVersionCardBody">
+                <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="aboutVersionCardBody">
                   <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Version &amp; Update</span><span id="aboutVersionSub" class="block text-[11px] text-slate-400 leading-snug">Stand –</span></span>
-                  <span id="aboutUpdateBadge" class="master-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400">Nicht geprüft</span>
-                  <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  <span id="aboutUpdateBadge" class="collapse-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400">Nicht geprüft</span>
+                  <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                 </button>
               </h3>
               <div id="aboutVersionCardBody" class="master-body hidden px-3 pb-3 space-y-3">
@@ -676,9 +676,9 @@
             </section>
             <section id="aboutFormatCard" class="rounded-xl bg-tactical-950 border border-white/10">
               <h3>
-                <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="aboutFormatCardBody">
+                <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="aboutFormatCardBody">
                   <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Datenformat</span><span class="block text-[11px] text-slate-400 leading-snug">Einträge, Backup, Datenbank</span></span>
-                  <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                 </button>
               </h3>
               <div id="aboutFormatCardBody" class="master-body hidden px-3 pb-3 space-y-3">
@@ -700,9 +700,9 @@
             </section>
             <section id="aboutEnvCard" class="rounded-xl bg-tactical-950 border border-white/10">
               <h3>
-                <button type="button" class="master-toggle w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition" aria-expanded="false" aria-controls="aboutEnvCardBody">
+                <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="aboutEnvCardBody">
                   <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Umgebung &amp; Hilfe</span><span class="block text-[11px] text-slate-400 leading-snug">Browser, Fehlermeldung, Quellcode</span></span>
-                  <svg class="master-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                 </button>
               </h3>
               <div id="aboutEnvCardBody" class="master-body hidden px-3 pb-3 space-y-3">
@@ -739,7 +739,7 @@
         <p class="text-sm text-slate-200 leading-relaxed">Zeigt bei Training und DryFire das Häkchen „MantisX-Daten“ (Score &amp; Zeit je Durchgang). Einträge mit MantisX-Daten zeigen sie immer. Mit Cloud-Abgleich gilt die Einstellung auf allen Geräten.</p>
         <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 pt-1">Export importieren (CSV)</h3>
         <p class="text-sm text-slate-300 leading-relaxed">Beide Dateien aus dem MantisX-Export wählen: <b>…-sessions.csv</b> und <b>…-shots.csv</b>. Je Tag und Waffe
-                eine DryFire-Aktivität; Sessions „live fire“ kommen zum Training des Tages (sonst neues Training).
+                ein DryFire-Eintrag; Sessions „live fire“ kommen zum Training des Tages (sonst neues Training).
                 Je Session ein Durchgang mit Ø Score aus den Einzelschüssen, Ziehzeit (beste und Ø) bzw. Dauer und Fehlerbildern.
                 Schon importierte Sessions werden übersprungen – auch wenn du den Eintrag danach geändert, einen Durchgang entfernt oder den Eintrag gelöscht hast. Nichts wird gelöscht.</p>
       </section>
@@ -749,7 +749,7 @@
         <p class="text-sm text-slate-300 leading-relaxed">Einmalig in der Claude-App ein <b>Projekt</b> bzw. in der Gemini-App einen <b>Skill</b> anlegen und diesen Auftrag als Anweisung einfügen.
                 Danach das Foto jeder Serie (vor dem Abkleben) dorthin schicken, z.&nbsp;B. mit „Serie 2, 9 mm“ –
                 die Antwort endet mit dem Link „Im Schießtagebuch übernehmen“. Antippen öffnet das Trefferbild zum Prüfen.
-                Funktioniert mit Präzisions-, Schnellfeuer- (Duell) und Luftpistolenscheibe (1–11 + X); die KI erkennt die Scheibe am Foto. Wertung („1–10 + X“/„1–11“ bzw. „1–11 + X“/„1–12“) kommt aus der Aktivität (Setup) oder aus der Nachricht, z. B. „Serie 2, bis 11“.</p>
+                Funktioniert mit Präzisions-, Schnellfeuer- (Duell) und Luftpistolenscheibe (1–11 + X); die KI erkennt die Scheibe am Foto. Wertung („1–10 + X“/„1–11“ bzw. „1–11 + X“/„1–12“) kommt aus dem Eintrag (Setup) oder aus der Nachricht, z. B. „Serie 2, bis 11“.</p>
         <p class="text-[11px] text-slate-400">Auftrag kopieren, Anzeigen und das Einfügefeld für den Link stehen unter Einstellungen → Funktionen → KI-Scheibenfoto.</p>
       </section>
     </main>

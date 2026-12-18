@@ -25,7 +25,7 @@ let weaponFormType = 'pistol';
 let weaponFormCalibers = [];
 // Laufdaten im Formular je Kaliber (normalisiert): { length, twist, dir } als Eingabetext
 let weaponFormBarrels = new Map();
-const INPUT_CLASS = 'w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500';
+const INPUT_CLASS = 'field-input bg-tactical-900';
 
 function weaponIconSvg(icon) {
   const [viewBox, d] = WEAPON_ICON_PATHS[icon] || WEAPON_ICON_PATHS.pistol;
@@ -150,7 +150,7 @@ export function renderWeaponList() {
   renderComboList(); // Namen in den Kombinationen
   setMasterSummary('masterWeapons', String(store.customWeapons.length));
   if (!store.customWeapons.length) {
-    wrap.appendChild(emptyHint('Noch keine Waffen. Über „+ Neue Waffe“ anlegen – in der Aktivität wählst du sie dann nur noch aus.'));
+    wrap.appendChild(emptyHint('Noch keine Waffen. Über „+ Neue Waffe“ anlegen – im Eintrag wählst du sie dann nur noch aus.'));
     return;
   }
   groupWeaponsByType(store.customWeapons).forEach(g => {

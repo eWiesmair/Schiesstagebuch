@@ -248,7 +248,7 @@ export function startNewSession() {
     store.activeTab = 'hits';
     renderTabsUI();
     renderAllEditorUI();
-    showToast('Neue Aktivität gestartet');
+    showToast('Neuer Eintrag gestartet');
   });
 }
 
@@ -270,8 +270,8 @@ export function openCaptureFromHome() {
   };
   if (!store.isDirty) { fresh(); return; }
   openConfirm(
-    'Ungespeicherte Aktivität',
-    'Es ist noch eine ungespeicherte Aktivität offen. Fortsetzen oder verwerfen und mit einer leeren Aktivität beginnen?',
+    'Ungespeicherter Eintrag',
+    'Es ist noch ein ungespeicherter Eintrag offen. Fortsetzen oder verwerfen und mit einem leeren Eintrag beginnen?',
     fresh,
     { okLabel: 'Verwerfen & neu', cancelLabel: 'Fortsetzen', onCancel: () => switchView('editor') }
   );

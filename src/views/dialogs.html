@@ -88,7 +88,7 @@
         <input id="balDopeValue" type="text" inputmode="decimal" autocomplete="off" maxlength="7" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-base font-medium text-white" />
       </div>
       <div class="space-y-1">
-        <label for="balDopeCm" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Gruppe lag noch <span class="normal-case font-normal text-slate-500">(optional, cm)</span></label>
+        <label for="balDopeCm" class="field-label">Gruppe lag noch <span class="normal-case font-normal text-slate-500">(optional, cm)</span></label>
         <div class="grid grid-cols-2 gap-2">
           <input id="balDopeCm" type="text" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="0" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-base font-medium text-white" />
           <div id="balDopeDir" class="grid grid-cols-2 gap-1" role="group" aria-label="Richtung">
@@ -167,10 +167,10 @@
         <select id="selectMoveRun" class="w-full min-w-0 px-2.5 py-2 rounded-lg bg-tactical-950 border border-white/15 text-sm text-white"></select>
       </label>
       <label class="block space-y-1">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">In Aktivität</span>
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">In Eintrag</span>
         <select id="selectMoveRunTarget" class="w-full min-w-0 px-2.5 py-2 rounded-lg bg-tactical-950 border border-white/15 text-sm text-white"></select>
       </label>
-      <p id="moveRunHint" class="text-[11px] text-slate-400">Nur Training und DryFire. Beide Aktivitäten werden gespeichert (auch im Cloud-Abgleich).</p>
+      <p id="moveRunHint" class="text-[11px] text-slate-400">Nur Training und DryFire. Beide Einträge werden gespeichert (auch im Cloud-Abgleich).</p>
       <div class="grid grid-cols-2 gap-2.5 pt-1">
         <button id="btnMoveRunCancel" type="button" class="py-2.5 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-sm font-semibold text-slate-200 transition">Abbrechen</button>
         <button id="btnMoveRunOk" type="button" class="py-2.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-sm font-bold text-slate-950 transition">Verschieben</button>
@@ -262,7 +262,7 @@
       <div class="flex items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-white">Trainingsnachweis</h2>
-          <p class="text-[11px] text-slate-400">Zum Ausdrucken oder als PDF – Nachweis über deine Trainings, Bewerbe und weiteren Aktivitäten.</p>
+          <p class="text-[11px] text-slate-400">Zum Ausdrucken oder als PDF – Nachweis über deine Trainings, Bewerbe und weiteren Einträge.</p>
         </div>
         <button id="btnRecordClose" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 text-sm font-semibold transition" aria-label="Schließen">✕</button>
       </div>
@@ -284,7 +284,7 @@
       <div class="space-y-2">
         <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Art</div>
         <div id="recordTypes" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
-        <p class="text-[11px] text-slate-500">Mehrere Aktivitäten an einem Tag zählen als ein Termin – außer bei anderem Bewerb (Name) bzw. anderer Waffe. Siegerehrungen erscheinen in der Liste, zählen aber nicht als Termin.</p>
+        <p class="text-[11px] text-slate-500">Mehrere Einträge an einem Tag zählen als ein Termin – außer bei anderem Bewerb (Name) bzw. anderer Waffe. Siegerehrungen erscheinen in der Liste, zählen aber nicht als Termin.</p>
       </div>
 
       <div class="space-y-2">

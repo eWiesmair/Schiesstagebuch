@@ -98,7 +98,7 @@ export function planMoveSensorRun(source, target, runIndex, nowIso = new Date().
 
 export const MOVE_RUN_REASONS = {
   run: 'Durchgang nicht gefunden',
-  same: 'Ziel ist dieselbe Aktivität',
+  same: 'Ziel ist derselbe Eintrag',
   type: 'Ziel hat keine Sensor-Daten (nur Training und DryFire)',
   sensor: 'Ziel nutzt einen anderen Sensor',
   full: `Ziel hat schon ${MAX_SENSOR_RUNS} Durchgänge`,

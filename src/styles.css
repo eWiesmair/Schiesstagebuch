@@ -1,5 +1,16 @@
 @tailwind base;
 @tailwind components;
+
+/* Gemeinsame Bausteine (statt derselben Klassenliste an vielen Stellen) */
+@layer components {
+  /* Beschriftung über einem Eingabefeld */
+  .field-label { @apply block text-[11px] font-bold uppercase tracking-wider text-slate-400; }
+  /* Eingabefeld; Hintergrund passend zur Fläche dazu: bg-tactical-900 (Formular) bzw. bg-tactical-950 (Karte) */
+  .field-input { @apply w-full px-3 py-2 rounded-xl border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500; }
+  /* Auf-/zuklappbare Bereiche (Haken für ui/collapsible.js: .collapse-toggle): Kopf eines Abschnitts bzw. einer Zeile */
+  .collapse-head { @apply w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white transition; }
+  .collapse-row { @apply w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition; }
+}
 @tailwind utilities;
 
 /* Dezente Scrollbars im Dark-Theme */
@@ -10,7 +21,7 @@
 
 /* Setup-Karten im Editor (auf-/zuklappbar): offen → Knöpfe/Zähler im Kopf, zu → Kurzinfo (Pille) */
 .setup-card.is-collapsed .setup-open-only,
-.setup-card:not(.is-collapsed) .master-summary { display: none !important; }
+.setup-card:not(.is-collapsed) .collapse-summary { display: none !important; }
 
 /* ------------------------------------------------------------------------ */
 /* Trainingsnachweis: weißes A4-Blatt (Vorschau am Bildschirm und Druck/PDF) */

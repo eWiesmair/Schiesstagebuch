@@ -43,7 +43,7 @@ function renderTargets() {
     opt.disabled = t.full;
     return opt;
   }));
-  if (!targets.length) select.append(Object.assign(new Option('Keine andere Training- oder DryFire-Aktivität', ''), { disabled: true }));
+  if (!targets.length) select.append(Object.assign(new Option('Kein anderer Trainings- oder DryFire-Eintrag', ''), { disabled: true }));
   const firstFree = targets.find(t => !t.full);
   select.value = targets.some(t => t.session.id === previous && !t.full) ? previous : (firstFree ? firstFree.session.id : '');
   renderState();
@@ -53,8 +53,8 @@ function renderState() {
   const targetId = byId('selectMoveRunTarget').value;
   const blocked = Boolean(targetId) && openInEditor(current.sourceId, targetId);
   byId('moveRunHint').textContent = blocked
-    ? 'Eine der Aktivitäten ist im Editor mit ungespeicherten Änderungen offen – erst speichern oder verwerfen.'
-    : 'Nur Training und DryFire. Beide Aktivitäten werden gespeichert (auch im Cloud-Abgleich).';
+    ? 'Einer der Einträge ist im Editor mit ungespeicherten Änderungen offen – erst speichern oder verwerfen.'
+    : 'Nur Training und DryFire. Beide Einträge werden gespeichert (auch im Cloud-Abgleich).';
   byId('moveRunHint').classList.toggle('text-amber-300', blocked);
   byId('btnMoveRunOk').disabled = !targetId || blocked;
 }

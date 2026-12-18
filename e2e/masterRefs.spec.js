@@ -28,7 +28,7 @@ async function renameAll(page) {
   await openMaster(page);
   // Bereiche sind nach einem Neuladen zugeklappt
   for (const id of ['masterWeapons', 'masterAmmo', 'masterRanges']) {
-    const toggle = page.locator(`#${id} .master-toggle`);
+    const toggle = page.locator(`#${id} .collapse-toggle`);
     if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
   }
   await page.click('#weaponList button[aria-label="Pistole Alt bearbeiten"]');

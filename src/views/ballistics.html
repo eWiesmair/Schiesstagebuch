@@ -16,12 +16,12 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-x-5 gap-y-3.5 items-start">
           <div id="balInputs" class="space-y-3.5 min-w-0 lg:order-2">
           <div class="space-y-1 min-w-0">
-            <label for="balCombo" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Kombination</label>
+            <label for="balCombo" class="field-label">Kombination</label>
             <select id="balCombo" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white"></select>
           </div>
 
           <div class="space-y-1 min-w-0">
-            <label for="balDistance" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Entfernung <span class="normal-case font-normal text-slate-500">(m)</span></label>
+            <label for="balDistance" class="field-label">Entfernung <span class="normal-case font-normal text-slate-500">(m)</span></label>
             <div class="grid grid-cols-[44px_minmax(0,1fr)_44px] gap-2">
               <button id="btnBalDistMinus" type="button" class="h-11 rounded-xl bg-tactical-950 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Entfernung kleiner">−</button>
               <input id="balDistance" type="text" inputmode="numeric" autocomplete="off" maxlength="6" class="bal-input h-11 w-full px-3 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-center text-base font-bold text-white" />
@@ -32,7 +32,7 @@
 
           <div class="grid grid-cols-[minmax(0,1fr)_132px] gap-3 items-center">
             <div class="space-y-1 min-w-0">
-              <label for="balWindSpeed" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Wind <span class="normal-case font-normal text-slate-500">(m/s)</span></label>
+              <label for="balWindSpeed" class="field-label">Wind <span class="normal-case font-normal text-slate-500">(m/s)</span></label>
               <div class="grid grid-cols-[44px_minmax(0,1fr)_44px] gap-2">
                 <button id="btnBalWindMinus" type="button" class="h-11 rounded-xl bg-tactical-950 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Wind schwächer">−</button>
                 <input id="balWindSpeed" type="text" inputmode="decimal" autocomplete="off" maxlength="5" class="bal-input h-11 w-full px-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-center text-base font-bold text-white" />
@@ -52,19 +52,19 @@
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
               <div class="space-y-1 min-w-0">
-                <label for="balTemp" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Temp. <span class="normal-case font-normal text-slate-500">°C</span></label>
+                <label for="balTemp" class="field-label">Temp. <span class="normal-case font-normal text-slate-500">°C</span></label>
                 <input id="balTemp" type="text" inputmode="decimal" autocomplete="off" maxlength="6" class="bal-input w-full px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white" />
               </div>
               <div class="space-y-1 min-w-0">
-                <label for="balPressure" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">hPa <span class="normal-case font-normal text-slate-500">am Ort</span></label>
+                <label for="balPressure" class="field-label">hPa <span class="normal-case font-normal text-slate-500">am Ort</span></label>
                 <input id="balPressure" type="text" inputmode="decimal" autocomplete="off" maxlength="7" class="bal-input w-full px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white" />
               </div>
               <div class="space-y-1 min-w-0">
-                <label for="balHumidity" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Feuchte <span class="normal-case font-normal text-slate-500">%</span></label>
+                <label for="balHumidity" class="field-label">Feuchte <span class="normal-case font-normal text-slate-500">%</span></label>
                 <input id="balHumidity" type="text" inputmode="decimal" autocomplete="off" maxlength="5" class="bal-input w-full px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white" />
               </div>
               <div class="space-y-1 min-w-0">
-                <label for="balAngle" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Winkel <span class="normal-case font-normal text-slate-500">°</span></label>
+                <label for="balAngle" class="field-label">Winkel <span class="normal-case font-normal text-slate-500">°</span></label>
                 <input id="balAngle" type="text" inputmode="decimal" autocomplete="off" maxlength="5" class="bal-input w-full px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white" />
               </div>
             </div>
@@ -149,15 +149,15 @@
           <h2 id="balTableTitle" class="text-base font-bold text-white">Schusstafel</h2>
           <div class="grid grid-cols-3 gap-2">
             <div class="space-y-1 min-w-0">
-              <label for="balGridFrom" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">von <span class="normal-case font-normal text-slate-500">m</span></label>
+              <label for="balGridFrom" class="field-label">von <span class="normal-case font-normal text-slate-500">m</span></label>
               <input id="balGridFrom" type="text" inputmode="numeric" autocomplete="off" maxlength="5" class="bal-input w-full px-2.5 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white" />
             </div>
             <div class="space-y-1 min-w-0">
-              <label for="balGridTo" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">bis <span class="normal-case font-normal text-slate-500">m</span></label>
+              <label for="balGridTo" class="field-label">bis <span class="normal-case font-normal text-slate-500">m</span></label>
               <input id="balGridTo" type="text" inputmode="numeric" autocomplete="off" maxlength="5" class="bal-input w-full px-2.5 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white" />
             </div>
             <div class="space-y-1 min-w-0">
-              <label for="balGridStep" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Schritt <span class="normal-case font-normal text-slate-500">m</span></label>
+              <label for="balGridStep" class="field-label">Schritt <span class="normal-case font-normal text-slate-500">m</span></label>
               <input id="balGridStep" type="text" inputmode="numeric" autocomplete="off" maxlength="4" class="bal-input w-full px-2.5 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white" />
             </div>
           </div>

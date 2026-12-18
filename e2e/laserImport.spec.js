@@ -10,11 +10,11 @@ async function openLaser(page) {
 
 test('Laser Academy: eigene Funktion, neue Scheibe gemeldet, Tutorials übersprungen, Import und Eintrag', async ({ page }) => {
   await openLaser(page);
-  await expect(page.locator('#featureLaser .master-summary')).toHaveText('Aus');
+  await expect(page.locator('#featureLaser .collapse-summary')).toHaveText('Aus');
   await expect(page.locator('#laserImportCard')).toBeHidden(); // erst mit Laser Academy
   await page.locator('#toggleLaser').check({ force: true });
   await visible(page, 'laserImportCard');
-  await expect(page.locator('#featureLaser .master-summary')).toHaveText('Aktiviert');
+  await expect(page.locator('#featureLaser .collapse-summary')).toHaveText('Aktiviert');
   await expect(page.locator('#mantisImportCard')).toBeHidden(); // MantisX bleibt eigenständig aus
 
   // MantisX-Datei in der Laser-Karte: abgelehnt mit Hinweis auf die richtige Karte

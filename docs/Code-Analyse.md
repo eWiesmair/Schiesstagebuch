@@ -16,7 +16,7 @@ Status: ✅ erledigt · ⏳ offen · ❓ Entscheidung nötig
 | B | Hilfsfunktionen zusammenlegen (Abschnitt 2), tote Exporte entfernen, Speicherfehler (3.3) | ✅ PR „Paket B“ |
 | C | Eine Tabelle für die Stammdaten-Schlüssel + gemeinsame `sanitize…List` | ✅ PR „Paket C“ |
 | D | Grafik-Bausteine: gemeinsame Box mit Reiter **im Stil der Kopf-Grafik** (Glanzkante, Rahmen am Reiter; Nutzer, 2026-12-18), `FONT`-Tabelle | ⏳ (Screenshots vorher/nachher nötig) |
-| E | Stil und Begriffe: Tailwind-Klassen; Begriff **„Eintrag“ überall** (Nutzer, 2026-12-18) | ⏳ |
+| E | Stil und Begriffe: Tailwind-Klassen; Begriff **„Eintrag“ überall** (Nutzer, 2026-12-18) | ✅ PR „Paket E“ |
 | 3.1 | Backup-Import geänderter Stammdaten: X / Y / Z | ❓ |
 | 3.4–3.7 | Dialoge, Formulare lesen/füllen, Ereignisse verbinden, Grafiken teilen – keinem Paket zugeordnet | ⏳ nach D besprechen (3.7 jetzt einfach über `shareOrDownload`) |
 
@@ -106,19 +106,19 @@ Ausgangslage:
    `bind…Events` in `main.js`.
 7. ⏳ **Grafiken teilen:** Schusstafel über Teilen-Menü; Trainingsgrafik, Bewerbsbericht, Trefferbild nur Download.
 
-## 4. Schönheitsfehler – B ✅, D/E ⏳
+## 4. Schönheitsfehler – B ✅, E ✅, D ⏳
 
 - ✅ **11 tote Exporte** entfernt (B): `VELOCITY_UNITS`, `FORMAT_PRESETS`, `describeLaserTarget`,
   `TWIST_DIRECTIONS`, `weaponTypeLabel`, `isCeremony`, `resetMantisImport`, `resetLaserImport`, `isMasterSectionOpen`,
   `setMasterSectionOpen`, `currentStack`. Dazu ca. 140 Exporte, die nur in ihrer eigenen Datei gebraucht werden. → B
-- **Begriffe:** „Aktivität“ (132×) und „Eintrag“ (284×) meinen dasselbe; dazu „Session“ in Texten, teils beides in
+- ✅ **Begriffe** (E): alle sichtbaren Texte, README und KI-Anleitung sagen „Eintrag“ (z. B. „Neuer Eintrag“, „dieses Eintrags“); MantisX-„Sessions“ bleiben (Begriff von MantisX); im Trainingsnachweis „die oben aufgeführten Termine“ statt „Aktivitäten“ (Einträge kann man nicht „wahrnehmen“). Code-Kommentare und Testnamen nicht geändert. Vorher: „Aktivität“ (132×) und „Eintrag“ (284×) meinen dasselbe; dazu „Session“ in Texten, teils beides in
   einem Satz. → E
-- **Tailwind:** Feldbeschriftung 116-mal wortgleich im HTML; Eingabefeld-Klasse 7-mal kopiert mit eigenem Vorsatz
+- ✅ **Tailwind** (E): `@layer components` in `src/styles.css`: `field-label` (116×), `field-input` + Hintergrund `bg-tactical-900/950` (101×), `collapse-head` (Abschnitt, 14×) und `collapse-row` (Zeile, 17×); Haken `master-toggle/-chevron/-summary` → `collapse-toggle/-chevron/-summary` (auch Editor-Karten und Einstellungen). Pixelvergleich vorher/nachher: gleich (außer Texten). `hover:text-gold-200` entfernt (Farbe gibt es nicht, war wirkungslos). Seltene Feld-Varianten (andere Schrift/Platzhalterfarbe) bewusst so gelassen. Vorher: Feldbeschriftung 116-mal wortgleich im HTML; Eingabefeld-Klasse 7-mal kopiert mit eigenem Vorsatz
   (`ammo-form-input`, `optic-form-input` …); zwei Stile für Klapp-Köpfe (passt zu „Stil-Standard Teil 2“). → E
 - **Canvas:** Schriften nur in `activity.js` als `FONT`-Tabelle, sonst über 40-mal als Text; Farben fest im Code statt
   Tailwind-Palette. → D
 - ✅ **Ablage** (B, außer `master-toggle` → E): Munition in `ui/ammo.js` statt `ui/master/`; `shareOrDownloadJson` in `storage.js` statt neben
-  `triggerBlobDownload` in `export.js`; Klasse `master-toggle` auch für Editor-Karten. → B
+  `triggerBlobDownload` in `export.js`; Klasse `master-toggle` auch für Editor-Karten (→ E: jetzt `collapse-toggle`).
 
 ## Arbeitsweise für die nächsten Pakete
 

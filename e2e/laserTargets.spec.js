@@ -38,8 +38,8 @@ test('Laser Academy: weitere Scheiben werden erkannt, gezeichnet und in den Stam
   await goHome(page);
   await page.click('#homeTileMaster');
   await visible(page, 'masterLaser');
-  await expect(page.locator('#masterLaser .master-summary')).toHaveText('27');
-  await page.click('#masterLaser .master-toggle');
+  await expect(page.locator('#masterLaser .collapse-summary')).toHaveText('27');
+  await page.click('#masterLaser .collapse-toggle');
   await visible(page, 'masterLaserBody');
   const list = page.locator('#laserTargetList figure');
   await expect(list).toHaveCount(27);
