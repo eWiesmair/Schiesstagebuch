@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   availableModes, defaultGrid, defaultMode, fieldOfView, gridRanges, holdOutput, magRange, MAX_TABLE_ROWS, nearestBdc,
-  opticReticle, reticleFactor, sanitizeCalcState, sanitizeGrid, viewMags, windText
+  opticReticle, reticleFactor, sanitizeCalcState, sanitizeGrid, sfpMags, sfpTable, viewMags, windText
 } from '../src/js/core/ballistics/hold.js';
 import { OPTIC_CATALOG, sanitizeOptic } from '../src/js/core/optics.js';
 import { MOA_PER_MRAD } from '../src/js/core/shotPlot.js';
@@ -12,6 +12,8 @@ const PARAGON = fromCatalog('vo-paragon-3-15x50'); // SFP, 10×, offene Türme, 
 const CONSTANTINE = fromCatalog('vo-constantine-1-8x24'); // FFP, Kappen, VCO-1 mit Fallpunkten
 const RANGER = fromCatalog('steiner-ranger6-3-18x56'); // SFP, Kappen, 4A-I ohne Haltemarken, Zero-Stop 7,4
 const CUSTOM_MOA = sanitizeOptic({ id: 'opt_moa', name: 'Testoptik MOA', focalPlane: 'ffp', unit: 'moa', clickValue: 0.25, reticleName: 'Eigenes' });
+// erfunden: Ranger mit Zero-Stop, aber eigenem Absehen (damit „Kombiniert“ möglich ist)
+const RANGER_HOLD = sanitizeOptic({ ...RANGER, id: 'opt_rh', reticleId: '', reticleName: 'Eigenes', focalPlane: 'ffp' });
 
 describe('Absehen und Ausgabe-Art', () => {
   it('Katalog-Absehen liefern Haltemarken, eigenes ist unbekannt', () => {
@@ -71,14 +73,57 @@ describe('Turm, kombiniert, Richtungen', () => {
     expect(out.elevation.clicks).toBe(Math.round(MOA_PER_MRAD / 0.25));
   });
 
-  it('kombiniert: Höhe am Turm, Seite im Absehen', () => {
-    const out = holdOutput({ range: 200, upMrad: 1.2, rightMrad: 0.4 }, PARAGON, { mode: 'combined', mag: 10 });
-    expect(out.elevation.kind).toBe('turret');
+  it('kombiniert ohne Vorgabe: alles am Turm (Startwert), Rundungsrest und Wind im Absehen', () => {
+    const out = holdOutput({ range: 200, upMrad: 1.23, rightMrad: 0.4 }, PARAGON, { mode: 'combined', mag: 10 });
+    expect(out.elevation.kind).toBe('reticle');
+    expect(out.elevation.turret).toMatchObject({ clicks: 12, need: 12, max: 12, unit: 'mrad' });
+    expect(out.elevation.turret.value).toBeCloseTo(1.2);
+    expect(out.elevation.value).toBeCloseTo(0.03);
     expect(out.windage.kind).toBe('reticle');
+  });
+
+  it('kombiniert (Entscheidung 1A): feste Turm-Klicks, Rest im Absehen – SFP umgerechnet, nie mehr als nötig', () => {
+    const row = { range: 150, upMrad: 5.2, rightMrad: 0.9 };
+    const out = holdOutput(row, PARAGON, { mode: 'combined', mag: 6, turretClicks: 30 });
+    expect(out.elevation.turret.clicks).toBe(30);
+    // Rest 2,2 mrad, bei 6× (Faktor 0,6) abgelesen 1,32; Wind 0,9 → 0,54
+    expect(out.elevation.value).toBeCloseTo(1.32);
+    expect(out.windage.value).toBeCloseTo(0.54);
+    expect(out.full.up).toBeCloseTo(3.12);
+    expect(out.factor).toBeCloseTo(0.6);
+    // mehr Klicks als nötig → nur so viele wie nötig
+    expect(holdOutput(row, PARAGON, { mode: 'combined', mag: 6, turretClicks: 90 }).elevation.turret.clicks).toBe(52);
+    // Hochschuss (unter dem Fleck): Klicks nach unten
+    const low = holdOutput({ range: 25, upMrad: -0.35, rightMrad: 0 }, PARAGON, { mode: 'combined', mag: 10, turretClicks: 2 });
+    expect(low.elevation.turret.clicks).toBe(-2);
+    expect(low.elevation.value).toBeCloseTo(-0.15);
+  });
+
+  it('kombiniert mit Zero-Stop: höchstens bis zum Anschlag, unter den Fleck gar nicht', () => {
+    const high = holdOutput({ range: 400, upMrad: 9, rightMrad: 0 }, RANGER_HOLD, { mode: 'combined', mag: 18 });
+    expect(high.elevation.turret).toMatchObject({ clicks: 74, need: 90, max: 74 });
+    expect(high.elevation.value).toBeCloseTo(1.6);
+    const low = holdOutput({ range: 30, upMrad: -0.5, rightMrad: 0 }, RANGER_HOLD, { mode: 'combined', mag: 18 });
+    expect(low.elevation.turret.clicks).toBe(0);
+    expect(low.warnings.join(' ')).not.toContain('Zero-Stop');
   });
 
   it('Absehen ohne Haltemarken: Wunsch „Absehen“ wird Turm', () => {
     expect(holdOutput({ range: 100, upMrad: 1, rightMrad: 0 }, RANGER, { mode: 'reticle' }).mode).toBe('turret');
+  });
+});
+
+describe('SFP-Schnellwahl und Tabelle', () => {
+  it('Paragon 3–15×: kleinste, übliche Stufen, 10× (Kalibrierung), größte', () => {
+    expect(sfpMags(PARAGON)).toEqual([3, 4, 5, 6, 8, 10, 12, 15]);
+  });
+
+  it('Tabelle: echter Wert der ganzen Striche (Strich × 10 / Vergrößerung)', () => {
+    const t = sfpTable(PARAGON, [5, 10, 15]);
+    expect(t).toHaveLength(10);
+    expect(t[0]).toEqual({ line: 1, values: [2, 1, 10 / 15] });
+    expect(t[9].values[0]).toBe(20);
+    expect(sfpTable(CONSTANTINE, [1, 8])).toBeNull();
   });
 });
 
@@ -170,19 +215,22 @@ describe('gemerkte Eingaben', () => {
   it('Standard ohne Daten; Werte im Bereich, Unbekanntes fällt weg', () => {
     expect(sanitizeCalcState(null)).toEqual({
       comboId: '', distanceM: null, windSpeed: 0, windClock: 3, tempC: null, pressureHpa: null, humidity: null,
-      weatherAt: null, weatherConsent: false, lookAngleDeg: 0, modes: {}, mags: {}, grids: {}
+      weatherAt: null, weatherConsent: false, lookAngleDeg: 0, modes: {}, mags: {}, clicks: {}, retLabels: 'real', retNight: false, grids: {}
     });
     const s = sanitizeCalcState({
       comboId: 'cmb_1', distanceM: 150, windSpeed: 4.5, windClock: 9, tempC: -5, pressureHpa: 960, lookAngleDeg: 99,
       humidity: 82, weatherAt: '2026-05-01T14:30', weatherConsent: true,
       modes: { cmb_1: 'reticle', cmb_2: 'quatsch' }, mags: { cmb_1: 6, cmb_2: 0 }, grids: { cmb_1: { from: 50, to: 300, step: 50 } },
+      clicks: { cmb_1: 30, cmb_2: -4, cmb_3: 'x' }, retLabels: 'print', retNight: true,
       extra: 1
     });
+    expect(sanitizeCalcState({ retLabels: 'quatsch', retNight: 'ja' })).toMatchObject({ retLabels: 'real', retNight: false });
     expect(sanitizeCalcState({ humidity: 120, weatherAt: '14:30', weatherConsent: 'ja' })).toMatchObject({ humidity: null, weatherAt: null, weatherConsent: false });
     expect(s).toEqual({
       comboId: 'cmb_1', distanceM: 150, windSpeed: 4.5, windClock: 9, tempC: -5, pressureHpa: 960, humidity: 82,
       weatherAt: '2026-05-01T14:30', weatherConsent: true, lookAngleDeg: 0,
-      modes: { cmb_1: 'reticle' }, mags: { cmb_1: 6 }, grids: { cmb_1: { from: 50, to: 300, step: 50 } }
+      modes: { cmb_1: 'reticle' }, mags: { cmb_1: 6 }, clicks: { cmb_1: 30 }, retLabels: 'print', retNight: true,
+      grids: { cmb_1: { from: 50, to: 300, step: 50 } }
     });
   });
 

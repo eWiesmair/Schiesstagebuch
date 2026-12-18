@@ -6,7 +6,7 @@
 // Seite + = nach rechts halten (Wind von rechts) → X links der Mitte (x < 0).
 import { findReticle } from '../reticles.js';
 import { MOA_PER_MRAD } from '../shotPlot.js';
-import { opticReticle } from './hold.js';
+import { magRange, opticReticle } from './hold.js';
 
 const finite = (n) => typeof n === 'number' && Number.isFinite(n);
 const unitScale = (unit) => (unit === 'moa' ? MOA_PER_MRAD : 1);
@@ -17,10 +17,10 @@ const de = (n, digits = 1) => {
 const unitShort = (unit) => (unit === 'moa' ? 'MOA' : 'mrad');
 const r3 = (n) => Math.round(n * 1000) / 1000;
 
-const INK = '#16191f';
-const MUTED = '#6b7280';
-const ILLUM = '#d32f2f';
-const MARK = '#c27c00';
+// Farben je Darstellung (Tag: helles Glas, Nacht: dunkles Glas, helle Striche); reticleSvg setzt die Palette
+const DAY = { ink: '#16191f', muted: '#6b7280', illum: '#d32f2f', mark: '#c27c00', bg0: '#eef0ea', bg1: '#c7cbc1', label: '#0b5c8c', ghost: '#7b8494', turret: '#0f8a5f', out: '#c62828' };
+const NIGHT = { ink: '#dfe6ee', muted: '#8b97a8', illum: '#ff4d4d', mark: '#f5b53d', bg0: '#0b111b', bg1: '#05080f', label: '#5fd3f5', ghost: '#8b97a8', turret: '#3ddc97', out: '#ff6b6b' };
+let pal = DAY;
 
 /**
  * Was sich zeichnen lässt: { kind: 'vpa2' | 'vco1' | 'grid', unit, name, reticle } oder null
@@ -76,59 +76,143 @@ export function autoHalf(mark, unit = 'mrad') {
 
 /**
  * Beschriftung unter der Grafik, z. B. „X aufs Ziel legen: 1,2 mrad unter der Mitte, 0,8 links“.
- * opts: { combined, outside }
+ * opts: { turret: Text der Turm-Klicks (Kombiniert) bzw. true im Modus Turm, outside: Hinweis-Text bzw. true }
  */
-export function markCaption(mark, unit, { combined = false, outside = false } = {}) {
+export function markCaption(mark, unit, { turret = null, outside = false } = {}) {
+  if (turret === true) return 'Absehen-Mitte aufs Ziel legen – Höhe und Seite sind am Turm gedreht';
   const u = unitShort(unit);
   const parts = [];
   if (Math.abs(mark.y) >= 0.05) parts.push(`${de(Math.abs(mark.y))} ${u} ${mark.y > 0 ? 'unter' : 'über'} der Mitte`);
   if (Math.abs(mark.x) >= 0.05) parts.push(`${de(Math.abs(mark.x))} ${mark.x < 0 ? 'links' : 'rechts'}`);
   let text = `X aufs Ziel legen: ${parts.length ? parts.join(', ') : 'Mitte'}`;
-  if (combined) text += ' · Höhe am Turm gedreht';
-  if (outside) text += ' · außerhalb der Teilung – Turm benutzen';
+  if (turret) text += ` · ${turret}`;
+  if (outside) text += ` · ${typeof outside === 'string' ? outside : 'außerhalb der Teilung'}`;
   return text;
 }
 
+// Ansicht-Knöpfe (Entscheidung 4A) für Absehen mit fester Zeichnung; FFP mit Sehfeld hat eigene Knöpfe (1×–8×)
+const VPA2_VIEWS = [['auto', 'Haltebereich'], ['ret', 'Strichplatte'], ['all', 'Gesamt'], ['mid', 'Mitte']];
+export function reticleViews(drawable) {
+  return drawable && drawable.kind === 'vpa2' ? VPA2_VIEWS.map(([key, label]) => ({ key, label })) : null;
+}
+
+/**
+ * Ausschnitt { cx, cy, half, glass } für eine Ansicht. focus = Punkt, der sicher im Bild sein soll (X bzw. im Modus
+ * Turm die Stelle „ohne Korrektur“). VPA-2 „Haltebereich“ zeigt den ganzen Vorhalte-Baum (wie die Vorlage) und den
+ * Punkt; glass = Radius des Sehfelds um die Absehen-Mitte (null = Kreis um den Ausschnitt).
+ */
+export function viewFrame(drawable, view = 'auto', focus = null) {
+  const unit = drawable ? drawable.unit : 'mrad';
+  if (!drawable || drawable.kind !== 'vpa2') return { cx: 0, cy: 0, half: autoHalf(focus, unit), glass: null };
+  const glass = 12.4;
+  if (view === 'ret') return { cx: 0, cy: 0, half: 8, glass };
+  if (view === 'all') return { cx: 0, cy: 0, half: 12.6, glass };
+  if (view === 'mid') return { cx: 0, cy: 0, half: 3.2, glass };
+  const f = focus && finite(focus.x) && finite(focus.y) ? focus : { x: 0, y: 0 };
+  const fy = Math.max(-12, Math.min(12, f.y));
+  const y0 = Math.min(-1.3, fy - 1.2);
+  const y1 = Math.max(11.4, fy + 1.2);
+  const half = Math.min(12.6, Math.max((y1 - y0) / 2, 5.6, Math.abs(f.x) + 1.2));
+  return { cx: 0, cy: r3(Math.max(-12.6 + half, Math.min(12.6 - half, (y0 + y1) / 2))), half: r3(half), glass };
+}
+
+/**
+ * Hinweis, wenn der Haltepunkt außerhalb der Teilung liegt (Entscheidung 5A): bis zu welcher Vergrößerung er passt
+ * (SFP) bzw. ab wie vielen Turm-Klicks (Kombiniert). o = holdOutput, null = passt.
+ */
+export function outsideAdvice(drawable, o, optic) {
+  if (!drawable || !o || o.mode === 'turret') return null;
+  const ext = reticleExtent(drawable);
+  const mark = reticleMark(o);
+  if (!ext || !markOutside(drawable, mark)) return null;
+  const ret = opticReticle(optic);
+  const f = finite(o.factor) && o.factor > 0 ? o.factor : 1;
+  const parts = [];
+  const highOut = finite(ext.down) && mark.y > ext.down + 0.25;
+  const lowOut = finite(ext.up) && mark.y < -(ext.up + 0.25);
+  const sideOut = finite(ext.side) && Math.abs(mark.x) > ext.side + 0.25;
+  if (ret.focalPlane === 'sfp' && finite(ret.calibrationMag)) {
+    const mag = f * ret.calibrationMag;
+    const limits = [];
+    if (highOut) limits.push(ext.down / mark.y);
+    if (lowOut) limits.push(ext.up / -mark.y);
+    if (sideOut) limits.push(ext.side / Math.abs(mark.x));
+    const fit = Math.floor(mag * Math.min(...limits) * 2) / 2;
+    parts.push(fit >= magRange(optic).min ? `passt bis ${de(fit, fit % 1 ? 1 : 0)}×` : 'passt bei keiner Vergrößerung');
+  }
+  if (highOut && optic && finite(optic.clickValue) && optic.clickValue > 0) {
+    const click = (optic.unit || 'mrad') === ret.unit ? optic.clickValue
+      : ret.unit === 'moa' ? optic.clickValue * MOA_PER_MRAD : optic.clickValue / MOA_PER_MRAD;
+    const n = Math.ceil((o.full.up - ext.down) / f / click - 1e-9);
+    parts.push(o.mode === 'combined' ? `ab ${n} Klicks am Turm` : `oder „Kombiniert“ ab ${n} Klicks am Turm`);
+  }
+  if (sideOut && !parts.length) parts.push('Seite am Turm drehen');
+  return `Haltepunkt außerhalb der Teilung – ${parts.join(' · ')}`;
+}
+
 /* --------------------------------- Zeichnung --------------------------------- */
-function line(x1, y1, x2, y2, width = 1.2, color = INK) {
+function line(x1, y1, x2, y2, width = 1.2, color = pal.ink) {
   return `<line x1="${r3(x1)}" y1="${r3(y1)}" x2="${r3(x2)}" y2="${r3(y2)}" stroke="${color}" stroke-width="${width}" vector-effect="non-scaling-stroke"/>`;
 }
-function dot(x, y, r, color = INK) {
+function dot(x, y, r, color = pal.ink) {
   return `<circle cx="${r3(x)}" cy="${r3(y)}" r="${r3(r)}" fill="${color}"/>`;
 }
-function rect(x, y, w, h, color = INK) {
+function rect(x, y, w, h, color = pal.ink) {
   return `<rect x="${r3(x)}" y="${r3(y)}" width="${r3(w)}" height="${r3(h)}" fill="${color}"/>`;
 }
-function text(x, y, s, size, color = INK, anchor = 'start') {
+function text(x, y, s, size, color = pal.ink, anchor = 'start') {
   return `<text x="${r3(x)}" y="${r3(y)}" font-size="${r3(size)}" fill="${color}" font-family="Inter,system-ui,sans-serif" font-weight="600" text-anchor="${anchor}" dominant-baseline="central">${s}</text>`;
 }
 
-function drawVpa2(r, half) {
+/**
+ * VPA-2 nach Werkszeichnung (wie die Vorlage des Nutzers): Mitte offen (0,25) mit Leuchtpunkt, Skala 0,5er-Teilung,
+ * Zahlen rechts der Achse, Wind-Punktreihen mit waagrechten 0,2-Strichen zwischen den Punkten (ab dem 2. Punkt),
+ * Balken mit 1 mil Abstand zur Skala. labels: { mode: 'real' | 'print', factor } – „real“ schreibt an jeden ganzen
+ * Strich den echten Wert bei der eingestellten Vergrößerung (Strich ÷ Faktor), „print“ den Aufdruck 2, 4 … 10.
+ */
+function drawVpa2(r, half, labels) {
   const out = [];
   const { up, down, left, right, step } = r.scale;
   const minDot = half / 110;
-  out.push(line(-left, 0, right, 0), line(0, -up, 0, down), line(0, down, 0, r.postsBottomFrom));
+  const gap = 0.25;
+  out.push(line(-left, 0, -gap, 0), line(gap, 0, right, 0), line(0, -up, 0, -gap), line(0, gap, 0, down));
   const isWhole = (v) => Math.abs(v - Math.round(v)) < 1e-9;
   for (let v = step; v <= Math.max(up, down, left, right) + 1e-9; v += step) {
-    const t = isWhole(v) ? 0.25 : 0.12;
+    const t = isWhole(v) ? 0.25 : 0.125;
     if (v <= right) out.push(line(v, -t, v, t));
     if (v <= left) out.push(line(-v, -t, -v, t));
     if (v <= up) out.push(line(-t, -v, t, -v));
     if (v <= down) out.push(line(-t, v, t, v));
   }
-  for (let n = 2; n <= down; n += 2) out.push(text(-0.5, n, String(n), half / 18, INK, 'end'));
   r.windRows.forEach(({ drop, max }) => {
     for (let i = 1; i <= max; i++) {
-      out.push(dot(i, drop, Math.max(0.06, minDot)), dot(-i, drop, Math.max(0.06, minDot)));
-      out.push(line(i - 0.5, drop - 0.08, i - 0.5, drop + 0.08), line(-(i - 0.5), drop - 0.08, -(i - 0.5), drop + 0.08));
+      out.push(dot(i, drop, Math.max(0.05, minDot)), dot(-i, drop, Math.max(0.05, minDot)));
+      if (i < max) out.push(line(i + 0.4, drop, i + 0.6, drop), line(-(i + 0.4), drop, -(i + 0.6), drop));
     }
   });
+  const fs = Math.max(0.27, half / 23);
+  if (labels && labels.mode === 'real' && finite(labels.factor) && labels.factor > 0) {
+    const v = (i) => realText(i / labels.factor);
+    for (let i = 1; i <= down; i++) out.push(text(0.33, i - (i % 2 ? 0.25 : 0), v(i), fs, pal.label));
+    for (let i = 1; i <= up; i++) out.push(text(0.33, -i, v(i), fs, pal.label));
+    for (let i = 1; i <= Math.min(left, right); i++) {
+      out.push(text(i, -0.5, v(i), fs, pal.label, 'middle'), text(-i, -0.5, v(i), fs, pal.label, 'middle'));
+    }
+  } else {
+    for (let n = 2; n <= down; n += 2) out.push(text(0.5, n, String(n), fs * 1.25));
+  }
   const w = r.postWidth;
   const far = 60;
   out.push(rect(r.postsFrom, -w / 2, far, w), rect(-r.postsFrom - far, -w / 2, far, w));
   out.push(rect(-w / 2, -r.postsFrom - far, w, far), rect(-w / 2, r.postsBottomFrom, w, far));
-  out.push(dot(0, 0, Math.max(r.centerDot / 2, minDot * 1.2), ILLUM));
+  out.push(dot(0, 0, Math.max(r.centerDot / 2, minDot * 1.2), pal.illum));
   return out;
+}
+
+// echter Strichwert: ganze Zahl ohne, sonst mit bis zu zwei Nachkommastellen (2 · 1,5 · 1,25 · 0,83)
+function realText(n) {
+  if (Math.abs(n - Math.round(n)) < 0.005) return String(Math.round(n));
+  return de(n, Math.abs(n * 10 - Math.round(n * 10)) < 0.05 ? 1 : 2);
 }
 
 // Kreisbogen (Winkel in Grad, 0 = rechts, im Uhrzeigersinn, weil y nach unten zeigt) von a0 bis a1
@@ -152,11 +236,11 @@ function drawVco1(r, half) {
   const fs = Math.min(half / 18, 0.5);
   const ink = (w) => line(...w, 1.3);
   // 1×-Ring (nur bei kleiner Vergrößerung im Bild)
-  if (r.ring) out.push(...gappedRing(r.ring.r, r.ring.gaps, ILLUM, Math.max(r.ring.stroke, half / 90)));
+  if (r.ring) out.push(...gappedRing(r.ring.r, r.ring.gaps, pal.illum, Math.max(r.ring.stroke, half / 90)));
   // Hufeisen: Außen-Ø, Strichstärke, unten offen
   const w = Math.max(r.horseshoeStroke, half / 120);
   const g = r.horseshoeGap / 2;
-  out.push(arc(r.horseshoe / 2 - r.horseshoeStroke / 2, 90 + g, 90 - g, ILLUM, w));
+  out.push(arc(r.horseshoe / 2 - r.horseshoeStroke / 2, 90 + g, 90 - g, pal.illum, w));
   // Seitenskala
   const { from, to } = r.sideScale;
   [-1, 1].forEach((s) => {
@@ -165,7 +249,7 @@ function drawVco1(r, half) {
       const whole = Math.abs(v - Math.round(v)) < 1e-9;
       if (whole && Math.round(v) % 2 === 0) {
         out.push(ink([v * s, -0.25, v * s, 0.25]));
-        out.push(text(v * s, -0.25 - fs * 0.9, String(Math.round(v)), fs * 0.8, INK, 'middle'));
+        out.push(text(v * s, -0.25 - fs * 0.9, String(Math.round(v)), fs * 0.8, pal.ink, 'middle'));
       } else out.push(ink([v * s, 0, v * s, whole ? 0.25 : 0.125]));
     }
   });
@@ -176,7 +260,7 @@ function drawVco1(r, half) {
   r.bdc.forEach(({ label, mrad, width, wind, labelAt }) => {
     out.push(ink([-width / 2, mrad, width / 2, mrad]));
     (wind || []).forEach(d => out.push(dot(d, mrad, Math.max(r.windDot / 2, minDot)), dot(-d, mrad, Math.max(r.windDot / 2, minDot))));
-    if (label && labelAt !== null) out.push(text(labelAt, mrad, label, fs, INK, 'middle'), text(-labelAt, mrad, label, fs, INK, 'middle'));
+    if (label && labelAt !== null) out.push(text(labelAt, mrad, label, fs, pal.ink, 'middle'), text(-labelAt, mrad, label, fs, pal.ink, 'middle'));
   });
   // Entfernungsmesser oben (Schulterbreite 45 cm) und Strich darunter
   const top = r.ranging[0].up;
@@ -184,10 +268,10 @@ function drawVco1(r, half) {
   out.push(ink([0, -top, 0, -bottom]));
   r.ranging.forEach(({ label, up, width, side }) => {
     out.push(ink([-width / 2, -up, width / 2, -up]));
-    out.push(text(side * (width / 2 + fs * 0.7), -up - fs * 0.15, label, fs * 0.8, INK, 'middle'));
+    out.push(text(side * (width / 2 + fs * 0.7), -up - fs * 0.15, label, fs * 0.8, pal.ink, 'middle'));
   });
   out.push(line(-r.topDash.width / 2, -r.topDash.up, r.topDash.width / 2, -r.topDash.up, 2.4));
-  out.push(dot(0, 0, Math.max(r.centerDot / 2, half / 90), ILLUM));
+  out.push(dot(0, 0, Math.max(r.centerDot / 2, half / 90), pal.illum));
   return out;
 }
 
@@ -207,53 +291,119 @@ function drawGrid(unit, view) {
   out.push(line(lo, 0, hi, 0, 1.6), line(0, lo, 0, hi, 1.6));
   const size = Math.max(0.3 * k, (view.x1 - view.x0) / 34);
   for (let v = label; v <= hi; v += label) {
-    out.push(text(size * 0.6, v, String(v), size, MUTED));
-    out.push(text(v, -size * 0.9, String(v), size, MUTED, 'middle'));
-    out.push(text(-v, -size * 0.9, String(v), size, MUTED, 'middle'));
+    out.push(text(size * 0.6, v, String(v), size, pal.muted));
+    out.push(text(v, -size * 0.9, String(v), size, pal.muted, 'middle'));
+    out.push(text(-v, -size * 0.9, String(v), size, pal.muted, 'middle'));
   }
   return out;
 }
 
-function drawMark(mark, view, size) {
-  const half = (view.x1 - view.x0) / 2;
-  const s = half / size;
-  const inset = s * 1.9;
-  const x = Math.min(view.x1 - inset, Math.max(view.x0 + inset, mark.x));
-  const y = Math.min(view.y1 - inset, Math.max(view.y0 + inset, mark.y));
+// Schild (Text mit Kasten) neben einem Punkt; side 1 = rechts, -1 = links; bleibt im Ausschnitt
+function tag(x, y, label, color, fs, view, side = 1) {
+  const w = label.length * fs * 0.58 + fs * 0.8;
+  const h = fs * 1.55;
+  const gap = fs * 1.1;
+  let x0 = side > 0 ? x + gap : x - gap - w;
+  if (x0 + w > view.x1 - fs * 0.3) x0 = x - gap - w;
+  if (x0 < view.x0 + fs * 0.3) x0 = Math.min(view.x1 - fs * 0.3 - w, x + gap);
+  const y0 = Math.min(view.y1 - h - fs * 0.3, Math.max(view.y0 + fs * 0.3, y - h / 2));
+  return `<g data-tag="${label.replace(/"/g, '')}"><rect x="${r3(x0)}" y="${r3(y0)}" width="${r3(w)}" height="${r3(h)}" rx="${r3(fs * 0.3)}" fill="#0f172a" fill-opacity="0.9" stroke="${color}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`
+    + `${text(x0 + fs * 0.4, y0 + h / 2, label, fs, color)}</g>`;
+}
+
+function xShape(x, y, s, color, width = 4, opacity = 1) {
+  const op = opacity < 1 ? ` opacity="${opacity}"` : '';
   return [
-    `<g data-mark="x" data-x="${r3(mark.x)}" data-y="${r3(mark.y)}">`,
-    line(0, 0, x, y, 1.6, MARK).replace('/>', ' stroke-dasharray="5 4"/>'),
-    `<circle cx="${r3(x)}" cy="${r3(y)}" r="${r3(s * 1.6)}" fill="none" stroke="${MARK}" stroke-width="2" vector-effect="non-scaling-stroke"/>`,
-    line(x - s, y - s, x + s, y + s, 4, MARK).replace('/>', ' stroke-linecap="round"/>'),
-    line(x - s, y + s, x + s, y - s, 4, MARK).replace('/>', ' stroke-linecap="round"/>'),
-    '</g>'
+    line(x - s, y - s, x + s, y + s, width, color).replace('/>', ` stroke-linecap="round"${op}/>`),
+    line(x - s, y + s, x + s, y - s, width, color).replace('/>', ` stroke-linecap="round"${op}/>`)
   ].join('');
 }
 
 /**
- * SVG als Text. opts: { mark: {x,y} | null, half, cx, cy, id, label, smallMark }
+ * X samt Schildern. o: { ghost: {x,y} | null (Stelle ohne Korrektur), tag (Text am X), turretTag (Kreis + Text in
+ * der Mitte, Kombiniert), outside (rot + Pfeil), line: 'center' | 'ghost' | null }.
+ * Liefert { clip, over }: clip im Sehfeld, over (Schilder) darüber, damit sie am Rand nicht abgeschnitten werden.
+ */
+function drawMark(mark, view, size, o = {}) {
+  const half = (view.x1 - view.x0) / 2;
+  const s = half / size;
+  const fs = half / (size > 13 ? 22 : 16);
+  const inset = s * 1.9;
+  const keep = (p) => ({
+    x: Math.min(view.x1 - inset, Math.max(view.x0 + inset, p.x)),
+    y: Math.min(view.y1 - inset, Math.max(view.y0 + inset, p.y))
+  });
+  // nur an den Rand setzen (rot, mit Pfeil), wenn der Punkt wirklich außerhalb des Ausschnitts liegt
+  const cut = mark.x < view.x0 || mark.x > view.x1 || mark.y < view.y0 || mark.y > view.y1;
+  const { x, y } = cut ? keep(mark) : mark;
+  const color = o.outside || cut ? pal.out : pal.mark;
+  const clip = [];
+  const over = [];
+  const ghost = o.ghost && Math.hypot(o.ghost.x - mark.x, o.ghost.y - mark.y) > 0.05 ? keep(o.ghost) : null;
+  const inside = (p) => p.x >= view.x0 && p.x <= view.x1 && p.y >= view.y0 && p.y <= view.y1;
+  if (ghost) {
+    clip.push(`<g data-ghost="x" data-x="${r3(o.ghost.x)}" data-y="${r3(o.ghost.y)}">${xShape(ghost.x, ghost.y, s * 0.7, pal.ghost, 3, 0.7)}</g>`);
+    over.push(tag(ghost.x, ghost.y, `${inside(o.ghost) ? '' : '→ '}ohne Korrektur`, pal.ghost, fs * 0.9, view, ghost.x > 0.3 ? -1 : 1));
+  }
+  const from = o.line === 'ghost' && ghost ? ghost : o.line === 'center' ? { x: 0, y: 0 } : null;
+  clip.push(`<g data-mark="x" data-x="${r3(mark.x)}" data-y="${r3(mark.y)}">`);
+  clip.push(from ? line(from.x, from.y, x, y, 1.6, color).replace('/>', ' stroke-dasharray="5 4"/>') : line(x, y, x, y, 1.6, color));
+  clip.push(`<circle cx="${r3(x)}" cy="${r3(y)}" r="${r3(s * 1.6)}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/>`);
+  clip.push(xShape(x, y, s, color));
+  if (cut) {
+    // Pfeil vom Rand in Richtung des echten Haltepunkts
+    const a = Math.atan2(mark.y - y, mark.x - x);
+    const tip = [x + Math.cos(a) * s * 2.6, y + Math.sin(a) * s * 2.6];
+    const b1 = [x + Math.cos(a + 0.5) * s * 1.7, y + Math.sin(a + 0.5) * s * 1.7];
+    const b2 = [x + Math.cos(a - 0.5) * s * 1.7, y + Math.sin(a - 0.5) * s * 1.7];
+    clip.push(`<path data-arrow="out" d="M ${r3(tip[0])} ${r3(tip[1])} L ${r3(b1[0])} ${r3(b1[1])} L ${r3(b2[0])} ${r3(b2[1])} Z" fill="${color}"/>`);
+  }
+  clip.push('</g>');
+  if (o.turretTag) {
+    clip.push(`<circle data-turret="center" cx="0" cy="0" r="${r3(s * 1.2)}" fill="none" stroke="${pal.turret}" stroke-width="2.4" vector-effect="non-scaling-stroke"/>`);
+    over.push(tag(0, 0, o.turretTag, pal.turret, fs, view, x > 0.3 ? -1 : 1));
+  }
+  if (o.tag) {
+    // nicht auf das Schild in der Mitte legen
+    const dy = o.turretTag && Math.abs(y) < fs * 1.8 ? fs * 1.8 - y : 0;
+    over.push(tag(x, y + dy, `${cut ? '→ ' : ''}${o.tag}`, color, fs, view, x > 0.3 ? -1 : 1));
+  }
+  return { clip, over };
+}
+
+/**
+ * SVG als Text. opts: { mark: {x,y} | null, half, cx, cy, id, label, smallMark, glass, night, labels, marks }
  * half = halbe Kantenlänge des Ausschnitts, cx/cy = Mitte des Ausschnitts (Verschieben im Vollbild).
  * smallMark: X kleiner zeichnen (Ansicht mit ganzem Sehfeld, in der das Absehen selbst klein ist).
+ * glass: Radius des Sehfelds um die Absehen-Mitte (sonst Kreis um den Ausschnitt); night: dunkles Glas;
+ * labels: Zahlen im VPA-2 ({ mode, factor }); marks: Schilder/„ohne Korrektur“ für drawMark.
  */
-export function reticleSvg(drawable, { mark = null, half = null, cx = 0, cy = 0, id = 'ret', label = '', smallMark = false } = {}) {
+export function reticleSvg(drawable, {
+  mark = null, half = null, cx = 0, cy = 0, id = 'ret', label = '', smallMark = false, glass = null, night = false, labels = null, marks = {}
+} = {}) {
   if (!drawable) return '';
+  pal = night ? NIGHT : DAY;
   const h = finite(half) && half > 0 ? half : autoHalf(mark, drawable.unit);
   const view = { x0: cx - h, x1: cx + h, y0: cy - h, y1: cy + h };
   let body;
-  if (drawable.kind === 'vpa2') body = drawVpa2(drawable.reticle, h);
+  if (drawable.kind === 'vpa2') body = drawVpa2(drawable.reticle, h, labels);
   else if (drawable.kind === 'vco1') body = drawVco1(drawable.reticle, h);
   else body = drawGrid(drawable.unit, view);
   const clip = `${id}-clip`;
   const aria = drawable.kind === 'grid' ? 'Hilfsraster' : `Absehen ${drawable.name}`;
+  const [gx, gy, gr] = finite(glass) && glass > 0 ? [0, 0, glass] : [cx, cy, h * 0.985];
+  const m = mark ? drawMark(mark, view, smallMark ? (h > 60 ? 40 : 26) : 13, marks) : { clip: [], over: [] };
   const parts = [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${r3(view.x0)} ${r3(view.y0)} ${r3(2 * h)} ${r3(2 * h)}" role="img" aria-label="${aria}${mark ? ' mit Haltepunkt' : ''}" data-kind="${drawable.kind}" data-half="${r3(h)}">`,
-    `<defs><clipPath id="${clip}"><circle cx="${r3(cx)}" cy="${r3(cy)}" r="${r3(h * 0.985)}"/></clipPath>`,
-    `<radialGradient id="${id}-bg"><stop offset="0.82" stop-color="#eef0ea"/><stop offset="1" stop-color="#c7cbc1"/></radialGradient></defs>`,
-    `<circle cx="${r3(cx)}" cy="${r3(cy)}" r="${r3(h * 0.985)}" fill="url(#${id}-bg)"/>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${r3(view.x0)} ${r3(view.y0)} ${r3(2 * h)} ${r3(2 * h)}" role="img" aria-label="${aria}${mark ? ' mit Haltepunkt' : ''}" data-kind="${drawable.kind}" data-half="${r3(h)}" data-night="${night}">`,
+    `<defs><clipPath id="${clip}"><circle cx="${r3(gx)}" cy="${r3(gy)}" r="${r3(gr)}"/></clipPath>`,
+    `<radialGradient id="${id}-bg" cx="${r3(gx)}" cy="${r3(gy)}" r="${r3(gr)}" gradientUnits="userSpaceOnUse"><stop offset="0.82" stop-color="${pal.bg0}"/><stop offset="1" stop-color="${pal.bg1}"/></radialGradient></defs>`,
+    `<rect x="${r3(view.x0)}" y="${r3(view.y0)}" width="${r3(2 * h)}" height="${r3(2 * h)}" fill="${night ? '#020409' : '#1b2029'}"/>`,
+    `<circle cx="${r3(gx)}" cy="${r3(gy)}" r="${r3(gr)}" fill="url(#${id}-bg)"/>`,
     `<g clip-path="url(#${clip})">`,
     ...body,
-    mark ? drawMark(mark, view, smallMark ? (h > 60 ? 40 : 26) : 13) : '',
+    ...m.clip,
     '</g>',
+    ...m.over,
     label ? text(cx, cy + h * 0.78, label, h / 13, '#8b1d1d', 'middle').replace('font-weight="600"', 'font-weight="700"') : '',
     '</svg>'
   ];

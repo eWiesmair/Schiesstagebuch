@@ -90,6 +90,21 @@ export function fieldOfView(optic, mag, catalogEntry) {
   return opticReticle(optic).unit === 'moa' ? mrad * MOA_PER_MRAD : mrad;
 }
 
+// SFP-Schnellwahl (Entscheidung 4): kleinste, übliche Stufen, Kalibrier-Vergrößerung, größte
+export function sfpMags(optic) {
+  const { min, max } = magRange(optic);
+  const cal = opticReticle(optic).calibrationMag;
+  const steps = [2, 3, 4, 5, 6, 8, 10, 12, 15, 16, 18, 20, 24, 25].filter(m => m > min && m < max);
+  return [...new Set([min, ...steps, ...(finite(cal) && cal >= min && cal <= max ? [cal] : []), max])].sort((a, b) => a - b);
+}
+
+// SFP-Tabelle: echter Wert der ganzen Striche 1–n bei jeder Vergrößerung (Strich × Kalibrier- / eingestellte Vergr.)
+export function sfpTable(optic, mags, lines = 10) {
+  const cal = opticReticle(optic).calibrationMag;
+  if (!finite(cal)) return null;
+  return Array.from({ length: lines }, (_, i) => ({ line: i + 1, values: mags.map(m => ((i + 1) * cal) / m) }));
+}
+
 // Vergrößerungen für die FFP-Ansicht: kleinste, gerade Stufen dazwischen, größte
 export function viewMags(optic) {
   const { min, max } = magRange(optic);
@@ -124,18 +139,23 @@ function reticlePart(mrad, optic, factor, range, withBdc) {
 
 /**
  * Ausgabe für eine Zeile des Rechenkerns ({ range, upMrad, rightMrad }).
- * mode: turret | reticle | combined (Höhe am Turm, Wind im Absehen); mag: eingestellte Vergrößerung (SFP).
- * Liefert { mode, elevation, windage, warnings[] }; elevation/windage je { kind, unit, value, clicks?, cm, bdc? };
- * elevation.stop = { value, clicks, rest, restCm }, wenn der Zero-Stop-Weg nicht reicht (Anschlag, Rest halten).
+ * mode: turret | reticle | combined; mag: eingestellte Vergrößerung (SFP);
+ * turretClicks (nur combined): so viele Klicks höchstens am Turm, Rest der Höhe im Absehen (null = alles am Turm).
+ * Liefert { mode, elevation, windage, warnings[], factor, full };
+ * elevation/windage je { kind, unit, value, clicks?, cm, bdc? };
+ * elevation.stop = { value, clicks, rest, restCm }, wenn der Zero-Stop-Weg nicht reicht (Anschlag, Rest halten);
+ * elevation.turret (combined) = { clicks, value, unit, need, max }: gedrehter Anteil, Klicks für alles, Höchstwert.
+ * full = ganze Korrektur als Ablesung im Absehen ({ up, right }, Absehen-Einheit) – „ohne Korrektur“ in der Grafik.
  * Vorzeichen: elevation.value + = höher (Turm hoch drehen bzw. höher halten), windage.value + = nach rechts.
  */
-export function holdOutput(row, optic, { mode = 'turret', mag = null } = {}) {
+export function holdOutput(row, optic, { mode = 'turret', mag = null, turretClicks = null } = {}) {
   const modes = availableModes(optic);
   const m = modes.includes(mode) ? mode : 'turret';
   const { factor, exact } = reticleFactor(optic, mag);
-  const elevation = m === 'reticle'
+  let elevation = m === 'reticle'
     ? reticlePart(row.upMrad, optic, factor, row.range, true)
     : turretPart(row.upMrad, optic, row.range);
+  if (m === 'combined' && elevation.clicks !== null) elevation = combinedElevation(row, optic, factor, elevation, turretClicks);
   const windage = m === 'turret'
     ? turretPart(row.rightMrad, optic, row.range)
     : reticlePart(row.rightMrad, optic, factor, row.range, false);
@@ -152,7 +172,24 @@ export function holdOutput(row, optic, { mode = 'turret', mag = null } = {}) {
       };
     }
   }
-  return { mode: m, elevation, windage, warnings: travelWarnings(row, optic, m, exact) };
+  const retUnit = opticReticle(optic).unit;
+  const full = { up: toUnit(row.upMrad, retUnit) * factor, right: toUnit(row.rightMrad, retUnit) * factor };
+  return { mode: m, elevation, windage, warnings: travelWarnings(row, optic, m, exact), factor, full };
+}
+
+// Kombiniert (Entscheidung 1A): höchstens turretClicks am Turm (nie mehr als nötig, Zero-Stop beachtet), Rest halten
+function combinedElevation(row, optic, factor, turret, turretClicks) {
+  const need = turret.clicks;
+  let max = Math.abs(need);
+  if (optic.zeroStop && need < 0) max = 0;
+  if (optic.zeroStop && need > 0 && finite(optic.travelAboveZero)) max = Math.min(max, Math.round(optic.travelAboveZero / optic.clickValue));
+  const n = finite(turretClicks) ? Math.min(Math.max(0, Math.round(turretClicks)), max) : max;
+  const clicks = n === 0 ? 0 : Math.sign(need) * n;
+  const value = clicks * optic.clickValue;
+  const valueMrad = turret.unit === 'moa' ? value / MOA_PER_MRAD : value;
+  const rest = reticlePart(row.upMrad - valueMrad, optic, factor, row.range, true);
+  rest.turret = { clicks, value, unit: turret.unit, need, max };
+  return rest;
 }
 
 function travelWarnings(row, optic, mode, exact) {
@@ -164,8 +201,8 @@ function travelWarnings(row, optic, mode, exact) {
   const right = toUnit(row.rightMrad, unit);
   const half = finite(optic.clickValue) ? optic.clickValue / 2 : 0.05;
   if (mode !== 'reticle') {
-    // über dem Zero-Stop-Weg steht der Anschlag samt Rest schon in elevation.stop
-    const overStop = optic.zeroStop && finite(optic.travelAboveZero) && up > optic.travelAboveZero + half;
+    // über dem Zero-Stop-Weg steht der Anschlag samt Rest schon in elevation.stop (Kombiniert: Rest wird gehalten)
+    const overStop = mode === 'combined' || (optic.zeroStop && finite(optic.travelAboveZero) && up > optic.travelAboveZero + half);
     if (!overStop && optic.zeroStop && up < -half) {
       out.push(`Zero-Stop: unter den Fleck nicht drehbar – ${de((Math.abs(row.upMrad) * row.range) / 10, 0)} cm tiefer halten.`);
     } else if (!overStop && finite(optic.travelElevation) && optic.travelElevation > 0 && Math.abs(up) > optic.travelElevation / 2) {
@@ -243,6 +280,11 @@ export function sanitizeCalcState(raw) {
     lookAngleDeg: num(s.lookAngleDeg, -60, 60) ?? 0,
     modes: cleanMap(s.modes, v => (OUTPUT_MODES.includes(v) ? v : null)),
     mags: cleanMap(s.mags, v => num(v, 0.5, 100)),
+    // Kombiniert: Turm-Klicks (fest bzw. höchstens) je Kombination; fehlt = alles am Turm
+    clicks: cleanMap(s.clicks, v => intIn(v, 0, 2000)),
+    // Absehen-Grafik: Zahlen echte mrad bzw. Aufdruck (SFP), Nacht-Darstellung
+    retLabels: s.retLabels === 'print' ? 'print' : 'real',
+    retNight: s.retNight === true,
     grids: cleanMap(s.grids, v => (v && typeof v === 'object' ? sanitizeGrid(v) : null))
   };
 }

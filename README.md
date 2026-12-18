@@ -213,15 +213,28 @@ verlässt sie die App.
   ohne Netz oder nach 10 s ein Hinweis, die Felder bleiben. Ausgabe **Turm** (Klicks ▲/▼ und R/L, Winkel, cm), **Absehen** (Haltepunkt; bei SFP
   für die eingestellte Vergrößerung umgerechnet, Start bei der Kalibrier-Vergrößerung; bei Fallpunkt-Absehen wie VCO-1
   der nächste Punkt plus Rest – VCO-1 nach der Maßzeichnung des Herstellers: 0,7 mil = Querstrich ohne Zahl, Fallpunkte
-  4 = 1,63 · 5 = 2,76 · 6 = 4,25 · 7 = 5,56 · 8 = 7,33 mil) oder **Kombiniert** (Höhe am Turm, Wind im Absehen); voreingestellt nach der Optik:
+  4 = 1,63 · 5 = 2,76 · 6 = 4,25 · 7 = 5,56 · 8 = 7,33 mil) oder **Kombiniert** (feste bzw. höchstens so viele
+  **Turm-Klicks** wie eingestellt – Start: alle nötigen, gemerkt je Kombination –, Rest der Höhe und Wind im Absehen;
+  mit Zero-Stop höchstens bis zum Anschlag); voreingestellt nach der Optik:
   Türme mit Kappe und Absehen mit Haltemarken → Absehen, sonst Turm, Absehen ohne Haltemarken (4A-I) nur Turm.
-  Bei Absehen und Kombiniert zeigt eine **Absehen-Grafik** das echte Absehen (VPA-2; VCO-1 komplett mit Hufeisen, Stamm,
+  Bei Turm zwei Kästen (Höhe/Seite), bei Absehen und Kombiniert eine große Zeile („Marke 3,1 · 0,6 links“ bzw.
+  „▲ 30 Kl. + Marke 1,3 · 0,6 L“, darunter der wahre Winkel). SFP: **Vergrößerung** per Schnellwahl aus dem Bereich der
+  Optik (Kalibrierung markiert), ±0,5 und Regler, dazu „1 Strich = … mrad“, „auf 100 m“ und „Skala unten bis …“ sowie
+  eine einklappbare **SFP-Tabelle** (echter Wert der Striche 1–10 je Vergrößerung, Spaltenkopf setzt die Vergrößerung).
+  In allen drei Modi zeigt eine **Absehen-Grafik** (groß; am PC links fest neben den Eingaben) das echte Absehen
+  (VPA-2 nach der Werkszeichnung wie die Vorlage: Mitte offen mit Leuchtpunkt, Zahlen rechts der Achse, 0,2-mil-Striche
+  zwischen den Wind-Punkten ab dem 2. Punkt, Balken 1 mil nach der Skala; VCO-1 komplett mit Hufeisen, Stamm,
   Fallpunkten 4–8 und Wind-Punkten, Seitenskala 3–10 mil, Entfernungsmesser für 45 cm Schulterbreite und 1×-Ring; eigenes
-  Absehen als beschriftetes Hilfsraster in mrad/MOA) mit einem **X**: diese Stelle aufs Ziel legen (Fall → unter der
-  Mitte, Wind von rechts → links); bei SFP für die eingestellte Vergrößerung, jenseits der Teilung mit Hinweis
-  „Turm benutzen“. Bei FFP-Optiken mit Sehfeld im Katalog (Constantine, ≈ 4,7 m/100 m bei 8×, geschätzt) wählt
+  Absehen als beschriftetes Hilfsraster in mrad/MOA) mit einem **X** und Schildern im Bild: Absehen = „Marke …“ am X
+  (Fall → unter der Mitte, Wind von rechts → links); Kombiniert = grüner Kreis „Turm ▲ n Kl.“ in der Mitte, X für den
+  Rest, grau „ohne Korrektur“ mit Linie; Turm = X in der Mitte mit den Klicks und grau „ohne Korrektur“. VPA-2 schreibt
+  an die Striche wahlweise die **echten mrad** bei der eingestellten Vergrößerung oder den **Aufdruck** (2, 4 … 10);
+  **Nacht** zeigt dunkles Glas mit hellen Strichen (beides gemerkt auf dem Gerät). Ansicht VPA-2: **Haltebereich**
+  (ganzer Vorhalte-Baum), **Strichplatte**, **Gesamt**, **Mitte**. Liegt der Haltepunkt außerhalb der Teilung: X rot am
+  Rand mit Pfeil und Hinweis „passt bis 11,5×“ bzw. „ab 20 Klicks am Turm“ („Kombiniert“). Bei FFP-Optiken mit Sehfeld
+  im Katalog (Constantine, ≈ 4,7 m/100 m bei 8×, geschätzt) wählt
   **Ansicht „Auto · 1× · 2× · 4× · 6× · 8×“** den Ausschnitt wie im Glas (Auto = um das X); die Haltewerte bleiben gleich,
-  die Wahl gilt nur für die laufende Sitzung. Antippen bzw. „Groß“ öffnet das Vollbild (zwei Finger zoomen, ziehen verschiebt, Doppeltipp zeigt
+  die Ansicht gilt nur für die laufende Sitzung. Antippen bzw. „Groß“ öffnet das Vollbild (zwei Finger zoomen, ziehen verschiebt, Doppeltipp zeigt
   alles, + / −, Vergrößerung; Zurück-Taste und Escape schließen). Die Optik-Stammdaten zeigen das gewählte Absehen als Vorschau.
   Dazu V0, Geschwindigkeit, Energie, Flugzeit; Zero-Stop: reicht der Weg über Null nicht, Klicks bis zum Anschlag plus
   Rest zum Halten (Tafel: „+“); Warnungen (unter dem Fleck mit Zero-Stop, mehr als die Hälfte des Verstellwegs, Schallgrenze), Hinweise zu Drallstabilität und Kombination. **Schusstafel**: Raster nach
