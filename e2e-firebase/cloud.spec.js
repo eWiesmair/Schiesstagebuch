@@ -82,7 +82,7 @@ async function gotoSettingsPage(page, key) {
   if (key === 'cloud') await expandCloudItem(page, 'backupCloud'); // Bereiche der Cloud-Seite starten zugeklappt
 }
 
-const summary = (page) => page.locator('#backupCloud > h2 .master-summary');
+const summary = (page) => page.locator('#backupCloud > h2 .collapse-summary');
 
 // Menüpunkt der Cloud-Seite aufklappen (Cloud-Stand prüfen, Sync-Passwort ändern, Konto & Projekt starten zugeklappt)
 async function expandCloudItem(page, id) {
@@ -296,10 +296,10 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   await openBackupSection(page, 'backupDbCloud');
   await page.click('#btnCloudCompare');
   await expect(page.locator('#dbCloudSummary')).toHaveText('Alle Daten dieses Geräts liegen aktuell in der Cloud.');
-  await expect(page.locator('#backupDbCloud .master-summary')).toHaveText('Gleicher Stand');
+  await expect(page.locator('#backupDbCloud .collapse-summary')).toHaveText('Gleicher Stand');
   await expect(page.locator('#dbCloudRows tr', { hasText: 'Einträge' })).toContainText('11');
   await openBackupSection(page, 'backupDbLocal');
-  await expect(page.locator('#backupDbLocal .master-summary')).toHaveText(/^\d+ Datensätze$/);
+  await expect(page.locator('#backupDbLocal .collapse-summary')).toHaveText(/^\d+ Datensätze$/);
   await expect(page.locator('#cloudSyncInfo')).not.toContainText('ausstehend');
 
   // Gerät B: entsperren → automatischer Abgleich wartet auf Bestätigung; Vergleich zeigt Unterschiede; erster Abgleich mit Rückfrage
@@ -310,13 +310,13 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   await openBackupSection(page2, 'backupDb');
   await openBackupSection(page2, 'backupDbCloud');
   await page2.click('#btnCloudCompare');
-  await expect(page2.locator('#backupDbCloud .master-summary')).toHaveText(/Unterschiede/);
+  await expect(page2.locator('#backupDbCloud .collapse-summary')).toHaveText(/Unterschiede/);
   await expect(page2.locator('#dbCloudSummary')).toContainText('in der Cloud neuer oder fehlen hier');
   await clickSync(page2);
   await expect(page2.locator('#confirmMessage')).toContainText('Hier und in der Cloud liegen bereits Daten');
   await page2.click('#btnConfirmOk');
   await expect(syncResult(page2)).toContainText('heruntergeladen');
-  await expect(page2.locator('#backupDbCloud .master-summary')).toHaveText('Gleicher Stand');
+  await expect(page2.locator('#backupDbCloud .collapse-summary')).toHaveText('Gleicher Stand');
   await page2.click('#btnHeaderHome');
   await expect(page2.locator('#homeLogbookInfo')).toContainText('1 Eintrag');
 
@@ -336,7 +336,7 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   await clickSync(page);
   await expect(syncResult(page)).toContainText('1 in den Papierkorb');
   await expect(page.locator('#backupCountSessions')).toHaveText('0');
-  await expect(page.locator('#backupCleanup .master-summary')).toHaveText('Papierkorb: 1 Eintrag');
+  await expect(page.locator('#backupCleanup .collapse-summary')).toHaveText('Papierkorb: 1 Eintrag');
 
   // Nochmals: nichts mehr zu tun
   await clickSync(page);
@@ -711,7 +711,7 @@ test('Sync-Passwort ändern: falsches altes Passwort wird abgelehnt, andere Ger�
 async function openProfiles(page) {
   await page.click('#btnHeaderHome');
   await page.click('#homeTileMaster');
-  if (await page.locator('#masterProfilesBody').isHidden()) await page.click('#masterProfiles .master-toggle');
+  if (await page.locator('#masterProfilesBody').isHidden()) await page.click('#masterProfiles .collapse-toggle');
   await expect(page.locator('#masterProfilesBody')).toBeVisible();
 }
 
