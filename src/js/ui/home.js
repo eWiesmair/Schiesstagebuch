@@ -1,4 +1,4 @@
-// Home-Screen: Kennzahlen + Trend, Erfassen/Tagebuch, die neuesten Einträge („Zuletzt“) und
+// Home-Screen: Kennzahlen + Trend, Erfassen/Tagebuch (mit Ballistik: Erfassen/Ballistik + Tagebuch-Zeile), die neuesten Einträge („Zuletzt“) und
 // gruppierte Einstiege (Auswerten: Analyse, Nachweis · Verwalten: Stammdaten, Einstellungen).
 // Warnungen (Backup, Fristen) stehen als Abzeichen direkt am Ziel.
 import { summarizeAuthorityLog } from '../core/authority.js';
@@ -35,13 +35,19 @@ export function renderHomeView() {
   byId('homeEditorInfo').textContent = store.isDirty
     ? `⚠ Ungespeicherte Aktivität offen${weapon ? ` (${weapon})` : ''}`
     : 'Neuer Eintrag';
-  byId('homeLogbookInfo').textContent = sessions.length
+  const logbookInfo = sessions.length
     ? plural(sessions.length, 'Eintrag', 'Einträge')
     : 'Noch keine Einträge';
+  byId('homeLogbookInfo').textContent = logbookInfo;
+  byId('homeLogbookRowInfo').textContent = logbookInfo;
   renderRecent(sessions);
 
-  byId('homeTileBallistics').classList.toggle('hidden', !store.ballisticsEnabled);
-  if (store.ballisticsEnabled) byId('homeBallisticsInfo').textContent = ballisticsHomeInfo();
+  // Mit Funktion „Ballistik“: Ballistik-Kachel neben Erfassen, Tagebuch als Zeile darunter; sonst Tagebuch-Kachel
+  const ballistics = store.ballisticsEnabled;
+  byId('homeTileBallistics').classList.toggle('hidden', !ballistics);
+  byId('homeTileLogbook').classList.toggle('hidden', ballistics);
+  byId('homeRowLogbook').classList.toggle('hidden', !ballistics);
+  if (ballistics) byId('homeBallisticsInfo').textContent = ballisticsHomeInfo();
 
   const authority = summarizeAuthorityLog(store.authorityLog, today);
   byId('homeProofInfo').textContent = `${plural(recent.count, 'Termin', 'Termine')} in 12 Mon.`

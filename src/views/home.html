@@ -1,6 +1,7 @@
     <!-- =================================================================== -->
     <!-- HOME-SCREEN                                                         -->
-    <!-- Reihenfolge: Kennzahlen + Trend · Erfassen/Tagebuch · Zuletzt ·     -->
+    <!-- Reihenfolge: Kennzahlen + Trend · Erfassen/Tagebuch (mit Ballistik:   -->
+    <!-- Erfassen/Ballistik + Tagebuch-Zeile) · Zuletzt ·                     -->
     <!-- Auswerten (Analyse, Nachweis) · Verwalten (Stammdaten, Einstellungen) -->
     <!-- =================================================================== -->
     <main id="viewHome" class="hidden space-y-4">
@@ -38,12 +39,18 @@
         </button>
       </section>
 
-      <!-- Hauptaktionen -->
+      <!-- Hauptaktionen: Erfassen + Ballistik bzw. (Ballistik aus) Erfassen + Tagebuch -->
       <div class="grid grid-cols-2 gap-3">
         <button id="homeTileEditor" type="button" class="home-tile group text-left rounded-2xl bg-gradient-to-br from-gold-500/20 to-tactical-900 to-70% hover:bg-tactical-850 border border-gold-500/45 hover:border-gold-500/70 p-3.5 sm:p-5 transition active:scale-[0.99] touch-manipulation flex flex-col gap-2 min-h-[118px] sm:min-h-[140px]">
           <div class="w-10 h-10 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div>
           <div class="text-base sm:text-lg font-bold text-white">Erfassen</div>
           <div id="homeEditorInfo" class="mt-auto text-[11px] sm:text-xs font-semibold text-gold-300 leading-snug"></div>
+        </button>
+        <!-- Ballistik (nur mit Funktion „Ballistik“): Kachel neben Erfassen, Tagebuch rückt in die Zeile darunter -->
+        <button id="homeTileBallistics" type="button" class="hidden home-tile group text-left rounded-2xl bg-gradient-to-br from-gold-500/15 to-tactical-900 to-70% hover:bg-tactical-850 border border-gold-500/35 hover:border-gold-500/60 p-3.5 sm:p-5 transition active:scale-[0.99] touch-manipulation flex flex-col gap-2 min-h-[118px] sm:min-h-[140px]">
+          <div class="w-10 h-10 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg></div>
+          <div class="text-base sm:text-lg font-bold text-white">Ballistik</div>
+          <div id="homeBallisticsInfo" class="mt-auto text-[11px] sm:text-xs font-semibold text-gold-300 leading-snug line-clamp-2 break-words"></div>
         </button>
         <button id="homeTileLogbook" type="button" class="home-tile group text-left rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 p-3.5 sm:p-5 transition active:scale-[0.99] touch-manipulation flex flex-col gap-2 min-h-[118px] sm:min-h-[140px]">
           <div class="w-10 h-10 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 7h8M8 11h6" stroke-linecap="round"/></svg></div>
@@ -52,10 +59,10 @@
         </button>
       </div>
 
-      <!-- Ballistik-Rechner (nur mit Funktion „Ballistik“) -->
-      <button id="homeTileBallistics" type="button" class="hidden home-row w-full flex items-center gap-3 px-3.5 py-3 text-left rounded-2xl bg-gradient-to-br from-gold-500/15 to-tactical-900 to-70% hover:bg-tactical-850 border border-gold-500/35 hover:border-gold-500/60 transition active:scale-[0.99] touch-manipulation">
-        <span class="w-9 h-9 shrink-0 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg></span>
-        <span class="flex-1 min-w-0"><span class="block text-sm sm:text-base font-bold text-white">Ballistik</span><span id="homeBallisticsInfo" class="block text-xs text-gold-300 truncate"></span></span>
+      <!-- Tagebuch als Zeile (nur mit Funktion „Ballistik“; sonst Kachel neben Erfassen) -->
+      <button id="homeRowLogbook" type="button" class="hidden home-row w-full flex items-center gap-3 px-3.5 py-3 text-left rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 transition active:scale-[0.99] touch-manipulation">
+        <span class="w-9 h-9 shrink-0 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 7h8M8 11h6" stroke-linecap="round"/></svg></span>
+        <span class="flex-1 min-w-0"><span class="block text-sm sm:text-base font-bold text-white">Tagebuch</span><span id="homeLogbookRowInfo" class="block text-xs font-semibold text-gold-300 truncate"></span></span>
         <span class="text-slate-500 text-xl">›</span>
       </button>
 
