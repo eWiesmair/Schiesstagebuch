@@ -180,7 +180,9 @@ export function renderComboCheck() {
   });
   table.appendChild(tbody);
   body.appendChild(table);
-  [...resultNotes(result, setup), ...hints].forEach(text => {
+  const saved = store.comboEditId ? store.customCombos.find(c => c.id === store.comboEditId) : null;
+  const extra = saved && saved.truing ? ['Mit den Ausgangswerten gerechnet – der Abgleich aus Messpunkten gilt im Rechner.'] : [];
+  [...resultNotes(result, setup), ...hints, ...extra].forEach(text => {
     const p = document.createElement('p');
     p.className = 'text-[11px] text-slate-400';
     p.textContent = text;

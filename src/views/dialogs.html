@@ -52,6 +52,26 @@
   </div>
 
   <!-- Ballistik: Messpunkt („Treffer bestätigen“) -->
+  <div id="balTrueModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="balTrueModalTitle">
+    <div class="w-full max-w-lg max-h-full overflow-y-auto rounded-2xl bg-tactical-900 border border-gold-500/30 p-4 shadow-2xl space-y-3">
+      <div>
+        <h3 id="balTrueModalTitle" class="text-base font-bold text-white">Abgleich</h3>
+        <p id="balTrueCombo" class="text-xs text-slate-400"></p>
+      </div>
+      <div class="overflow-x-auto">
+        <table id="balTruePts" class="w-full text-sm tabular-nums"></table>
+      </div>
+      <p class="text-[11px] text-slate-400">„bisher“ / „danach“: um so viel mrad lag die Rechnung neben dem Messpunkt (+ = Rechnung zu hoch). Haken weg = Punkt nicht verwenden (z. B. Ausreißer). Nur die Höhe zählt, die Seite hängt am Wind.</p>
+      <div id="balTrueRes" class="rounded-xl bg-tactical-950 border border-white/10 p-3 space-y-1.5 text-sm" aria-live="polite"></div>
+      <div id="balTrueTable" class="space-y-1.5"></div>
+      <div class="grid grid-cols-3 gap-2">
+        <button id="btnBalTrueUndo" type="button" class="py-2.5 px-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-sm font-semibold text-slate-200 transition active:scale-95 disabled:opacity-40">Rückgängig</button>
+        <button id="btnBalTrueClose" type="button" class="py-2.5 px-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-sm font-semibold text-slate-200 transition active:scale-95">Schließen</button>
+        <button id="btnBalTrueApply" type="button" class="py-2.5 px-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition active:scale-95 disabled:opacity-50">Übernehmen</button>
+      </div>
+    </div>
+  </div>
+
   <div id="balDopeModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="balDopeModalTitle">
     <div class="w-full max-w-md max-h-full overflow-y-auto rounded-2xl bg-tactical-900 border border-gold-500/30 p-4 shadow-2xl space-y-3">
       <h3 id="balDopeModalTitle" class="text-base font-bold text-white"></h3>

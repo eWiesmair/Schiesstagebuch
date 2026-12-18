@@ -23,8 +23,9 @@ function ammoVelocityMs(ammo) {
 }
 
 /**
- * Rechen-Grundlage einer Kombination. Liefert { ok, missing: string[], hints: string[], setup }.
- * missing = fehlende Pflichtangaben (dann ok = false), hints = Hinweise zur Genauigkeit.
+ * Rechen-Grundlage einer Kombination. Liefert { ok, missing: string[], hints: string[], setup, baseSetup, truing }.
+ * missing = fehlende Pflichtangaben (dann ok = false), hints = Hinweise zur Genauigkeit; setup rechnet mit dem
+ * gespeicherten Abgleich (truing = der angewandte, sonst null), baseSetup ohne ihn (Grundlage für einen neuen Abgleich).
  */
 export function buildSetup(combo, refs) {
   const { weapon, optic, ammo, caliberOk } = resolveCombo(combo, refs);
@@ -44,9 +45,11 @@ export function buildSetup(combo, refs) {
 
   const dragModel = b.dragModel || 'g1';
   if (!b.dragModel) hints.push('Widerstandsmodell nicht angegeben – G1 angenommen.');
-  if (dragModel === 'kk') hints.push('KK-Modell rechnet wie G1 mit dem BC der Packung; deine Treffer gleichen es später ab.');
+  // Mit Abgleich aus Messpunkten entfallen die Hinweise auf spätere Treffer und auf die geschätzte V0
+  const trued = !!combo.truing && combo.truing.kind === truingKind(combo);
+  if (dragModel === 'kk' && !trued) hints.push('KK-Modell rechnet wie G1 mit dem BC der Packung; deine Treffer gleichen es später ab.');
   const barrel = weapon ? getBarrel(weapon, combo.caliber) : null;
-  if (combo.measuredV0 === null && barrel && b.testBarrelMm && barrel.lengthMm < b.testBarrelMm - BARREL_HINT_MM) {
+  if (combo.measuredV0 === null && !trued && barrel && b.testBarrelMm && barrel.lengthMm < b.testBarrelMm - BARREL_HINT_MM) {
     hints.push(`Lauf (${de(barrel.lengthMm)} mm) kürzer als der Testlauf (${de(b.testBarrelMm)} mm): V0 möglichst messen.`);
   }
   const massGr = Number(ammo.bulletWeight) > 0 ? Number(ammo.bulletWeight) : null;
@@ -57,25 +60,45 @@ export function buildSetup(combo, refs) {
     tempC: combo.zeroTempC === null ? undefined : combo.zeroTempC,
     pressureHpa: combo.zeroPressureHpa === null ? undefined : combo.zeroPressureHpa
   });
-  return {
-    ok: true,
-    missing,
-    hints,
-    setup: {
-      dragModel,
-      bc: b.bc,
-      massGr,
-      // gemessene V0 gilt bei der Fleck-Temperatur, die Packungs-V0 bei 15 °C
-      v0Ref: combo.measuredV0 !== null ? combo.measuredV0 : packageV0,
-      v0RefTempC: combo.measuredV0 !== null ? zeroWeather.tempC : V0_REFERENCE_TEMP_C,
-      tempCoef: b.tempCoef || 0,
-      sightHeight: combo.sightHeightMm / 1000,
-      zeroRange: combo.zeroDistanceM,
-      zeroWeather,
-      spin,
-      optic: { unit: optic.unit, clickValue: optic.clickValue }
-    }
+  const baseSetup = {
+    dragModel,
+    bc: b.bc,
+    massGr,
+    // gemessene V0 gilt bei der Fleck-Temperatur, die Packungs-V0 bei 15 °C
+    v0Ref: combo.measuredV0 !== null ? combo.measuredV0 : packageV0,
+    v0RefTempC: combo.measuredV0 !== null ? zeroWeather.tempC : V0_REFERENCE_TEMP_C,
+    tempCoef: b.tempCoef || 0,
+    sightHeight: combo.sightHeightMm / 1000,
+    zeroRange: combo.zeroDistanceM,
+    zeroWeather,
+    spin,
+    optic: { unit: optic.unit, clickValue: optic.clickValue }
   };
+  // Abgleich aus Messpunkten: rechnet mit der wirksamen V0 bzw. dem BC-Faktor; passt er nicht mehr zur
+  // Kombination (V0 inzwischen gemessen oder gelöscht), gilt er nicht
+  const kind = truingKind(combo);
+  const truing = combo.truing || null;
+  if (truing && truing.kind !== kind) hints.push('Abgleich passt nicht mehr (V0 gemessen bzw. entfernt) – bitte neu abgleichen.');
+  const setup = applyTruing(baseSetup, truing, kind);
+  return { ok: true, missing, hints, setup, baseSetup, truing: setup === baseSetup ? null : truing };
+}
+
+/* ------------------------------ Abgleich (Truing) ------------------------------ */
+// Welcher Wert wird abgeglichen? Gemessene V0 bleibt, dann ein Faktor auf den BC – sonst die wirksame V0.
+export function truingKind(combo) {
+  return combo && combo.measuredV0 !== null && combo.measuredV0 !== undefined ? 'bc' : 'v0';
+}
+
+// Rechen-Grundlage mit einem Wert: V0 (Bezug wie v0Ref) bzw. BC-Faktor
+export function setupWith(setup, kind, value) {
+  return kind === 'bc' ? { ...setup, bc: setup.bc * value } : { ...setup, v0Ref: value };
+}
+
+// Gespeicherten Abgleich anwenden – nur, wenn er zur Kombination passt (Art gleich)
+export function applyTruing(setup, truing, kind) {
+  if (!setup || !truing || truing.kind !== kind) return setup;
+  const value = kind === 'bc' ? truing.bcFactor : truing.v0;
+  return value > 0 ? setupWith(setup, kind, value) : setup;
 }
 
 // V0 bei einer Temperatur (Temperatur-Einfluss der Munition)
