@@ -69,7 +69,7 @@ export async function openSettingsPage(page, key) {
 
 // Einstellungen: eine Klapp-Karte aufklappen (Standard: alle zugeklappt), z. B. backupJson | backupShare | backupImport
 export async function openCard(page, id) {
-  if (await page.locator(`#${id}Body`).isHidden()) await page.click(`#${id} .master-toggle`);
+  if (await page.locator(`#${id}Body`).isHidden()) await page.click(`#${id} .collapse-toggle`);
   await visible(page, `${id}Body`);
 }
 

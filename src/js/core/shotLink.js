@@ -134,7 +134,7 @@ export function buildPhotoInstructions(appUrl, targets = defaultTargets()) {
 SCHEIBE – erkenne sie am Foto (oder ich nenne sie). Kürzel, Aufbau und Maße als Radius ab Mitte:
 ${describeTargetsForPhoto(targets)}
 
-WERTUNG – gleiche Kreise können verschieden gewertet werden (z. B. Innenzehner als X oder als eigene Zahl). Schreibe ich z. B. „bis 11“, „Innenzehner 11“, „Mitte 12“ oder „bis 12“, gib den Höchstwert als max an (mögliche Werte siehe „Wertungen“ oben). Sonst max weglassen – die App nimmt die Wertung der Aktivität.
+WERTUNG – gleiche Kreise können verschieden gewertet werden (z. B. Innenzehner als X oder als eigene Zahl). Schreibe ich z. B. „bis 11“, „Innenzehner 11“, „Mitte 12“ oder „bis 12“, gib den Höchstwert als max an (mögliche Werte siehe „Wertungen“ oben). Sonst max weglassen – die App nimmt die Wertung des Eintrags.
 
 SO GEHST DU VOR
 1. Mitte und Maßstab über die gedruckten Ringlinien bestimmen (nicht über die Ziffern). Bei schräger Aufnahme sind die Ringe Ellipsen – entsprechend entzerren.

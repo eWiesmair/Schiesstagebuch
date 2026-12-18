@@ -73,7 +73,7 @@ test('Rückgängig später unter Importieren: bearbeitete Einträge bleiben, Zei
   }));
   await page.reload();
   await openSettingsPage(page, 'data');
-  await expect(page.locator('#backupImport .master-summary')).toHaveText('Rückgängig möglich');
+  await expect(page.locator('#backupImport .collapse-summary')).toHaveText('Rückgängig möglich');
   await openCard(page, 'backupImport');
   await visible(page, 'importUndoBox');
   await expect(page.locator('#importUndoInfo')).toContainText('JSON-Backup · 2 neu, 1 Stammdaten-Änderung');
@@ -84,7 +84,7 @@ test('Rückgängig später unter Importieren: bearbeitete Einträge bleiben, Zei
   await page.click('#btnConfirmOk');
   await expect(page.locator('#toastText')).toHaveText('Import rückgängig gemacht · 1 im Papierkorb · 1 bearbeitete blieben');
   await expect(page.locator('#importUndoBox')).toBeHidden();
-  await expect(page.locator('#backupImport .master-summary')).toBeHidden();
+  await expect(page.locator('#backupImport .collapse-summary')).toBeHidden();
   expect((await readDb(page)).sessions).toEqual(['imp-2']);
 });
 

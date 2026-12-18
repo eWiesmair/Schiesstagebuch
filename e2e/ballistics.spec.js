@@ -10,7 +10,7 @@ async function enableBallistics(page, on = true) {
   const toggle = page.locator('#toggleBallistics');
   if (on) await toggle.check({ force: true });
   else await toggle.uncheck({ force: true });
-  await expect(page.locator('#featureBallistics .master-summary')).toHaveText(on ? 'Aktiviert' : 'Aus');
+  await expect(page.locator('#featureBallistics .collapse-summary')).toHaveText(on ? 'Aktiviert' : 'Aus');
   await goHome(page);
 }
 
@@ -33,7 +33,7 @@ async function openMaster(page) {
 }
 
 async function openSection(page, id) {
-  if (await page.locator(`#${id}Body`).isHidden()) await page.click(`#${id} .master-toggle`);
+  if (await page.locator(`#${id}Body`).isHidden()) await page.click(`#${id} .collapse-toggle`);
   await visible(page, `${id}Body`);
 }
 
@@ -96,7 +96,7 @@ test('Optik aus dem Katalog und eigene Eingabe (cm auf 100 m) – bleibt nach Ne
   await page.fill('#opticFormMagMax', '16');
   await page.click('#btnOpticFormSave');
   await expect(page.locator('#opticList')).toContainText('FFP · 0,1 mrad/Klick · 4–16× · Testabsehen');
-  await expect(page.locator('#masterOptics .master-summary')).toHaveText('2');
+  await expect(page.locator('#masterOptics .collapse-summary')).toHaveText('2');
   await expect.poll(async () => ((await readMeta(page, 'customOptics')) || []).length).toBe(2);
 
   await page.reload();
@@ -223,7 +223,7 @@ test('Kombination: Auswahl nach Kaliber, Kontrolltabelle, Löschhinweis – blei
   await expect(list).toContainText('Testbüchse KK');
   await expect(list).toContainText('Gen II (SCOM-25) · Testmarke');
   await expect(list).toContainText('.22 lr · Fleck 50 m · Visierhöhe 55 mm · V0 320 m/s (gemessen)');
-  await expect(page.locator('#masterCombos .master-summary')).toHaveText('1');
+  await expect(page.locator('#masterCombos .collapse-summary')).toHaveText('1');
 
   // Optik und Waffe einer Kombination lassen sich nicht löschen (Hinweis nennt die Kombination)
   await openSection(page, 'masterOptics');
@@ -280,7 +280,7 @@ async function createKkCombo(page) {
   await page.fill('#comboFormSightHeight', '55');
   await page.fill('#comboFormZero', '50');
   await page.click('#btnComboFormSave');
-  await expect(page.locator('#masterCombos .master-summary')).toHaveText('1');
+  await expect(page.locator('#masterCombos .collapse-summary')).toHaveText('1');
 }
 
 // Zahl im Ergebnis: Turm-Kasten (große Zahl) bzw. Absehen-Zeile (Ablesung der Höhe aus data-up)
@@ -544,7 +544,7 @@ async function createArCombo(page, opticId = 'vo-constantine-1-8x24') {
   await page.fill('#comboFormSightHeight', '65');
   await page.fill('#comboFormZero', '100');
   await page.click('#btnComboFormSave');
-  await expect(page.locator('#masterCombos .master-summary')).toHaveText('1');
+  await expect(page.locator('#masterCombos .collapse-summary')).toHaveText('1');
 }
 
 test('Prisma 1x18 mit VEP-CDR: nur Absehen mit X, keine Klicks, Tafel zum Halten', async ({ page }) => {

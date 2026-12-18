@@ -437,7 +437,7 @@ export function importShotLink(hash) {
     return true;
   }
   if (parsed.code && !store.targets.some(t => t.scaled && t.code === parsed.code)) {
-    showToast(`Scheibe „${parsed.code}“ fehlt unter Stammdaten → Scheiben – Treffer kommen auf die Scheibe der Aktivität.`);
+    showToast(`Scheibe „${parsed.code}“ fehlt unter Stammdaten → Scheiben – Treffer kommen auf die Scheibe des Eintrags.`);
     parsed.code = '';
   }
   const run = () => {
@@ -453,8 +453,8 @@ export function importShotLink(hash) {
   const continues = isShootingSession(st) && st.withFormat && getPlotFace(st) && st.date === getTodayIso();
   if (continues || !store.isDirty) { run(); return true; }
   openConfirm(
-    'Ungespeicherte Aktivität',
-    'Im Editor ist noch eine ungespeicherte Aktivität offen, in die die Treffer nicht passen. Verwerfen und eine neue Aktivität für die Treffer anlegen?',
+    'Ungespeicherter Eintrag',
+    'Im Editor ist noch ein ungespeicherter Eintrag offen, in den die Treffer nicht passen. Verwerfen und einen neuen Eintrag für die Treffer anlegen?',
     () => { store.isDirty = false; run(); },
     { okLabel: 'Verwerfen & neu', cancelLabel: 'Abbrechen' }
   );

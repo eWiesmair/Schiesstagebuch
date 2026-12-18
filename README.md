@@ -47,7 +47,7 @@ verlässt sie die App. Escape (Tastatur) schließt ebenfalls das oberste offene 
 Formulare der Ansicht (Stammdaten, Nachweis).
 
 - **Erfassen** – Training, Bewerb, DryFire, Weiterbildung oder Siegerehrung erfassen (Tabs *Treffer* und *Setup*). Vom Home-Screen startet immer eine
-  leere Aktivität (bei ungespeicherter Aktivität: *Fortsetzen* oder *Verwerfen & neu*). Aktionen als Icons oben in der
+  leerer Eintrag (bei ungespeichertem Eintrag: *Fortsetzen* oder *Verwerfen & neu*). Aktionen als Icons oben in der
   Statusleiste: Speichern, PNG erstellen, Neu, Als Kopie, Löschen
   - Setup mit **fester Kartenfolge für alle Arten** (nicht benötigte Felder fallen weg, die übrigen behalten ihre
     Reihenfolge): **Allgemein** (Art als Auswahlpunkte in 3 Spalten – Training/DryFire, Bewerb/Siegerehrung,
@@ -58,7 +58,7 @@ Formulare der Ansicht (Stammdaten, Nachweis).
     **Ergebnis** (Platz/Teilnehmer, Gesamtergebnis, IPSC Hit Factor von Hand) → **MantisX** → **Notiz** bzw. Bewerbsbericht
   - Jede Setup-Karte ist per Kopf **auf- und zuklappbar** (Pfeil); zugeklappt zeigt der Kopf eine Kurzinfo
     (z. B. „Bewerb · 01.06. · SV Musterstadt“, „Ringwertung · 25m · 4 × 5“, „Platz 3 / 20“), offen den
-    „Stammdaten“-Knopf. Beim Öffnen oder Neuanlegen einer Aktivität sind alle Karten offen; beim Wechsel Treffer ↔ Setup
+    „Stammdaten“-Knopf. Beim Öffnen oder Neuanlegen eines Eintrags sind alle Karten offen; beim Wechsel Treffer ↔ Setup
     bleiben zugeklappte Karten zu. Ablauf-Kurzform im Kopf von „Ablauf festlegen“: „4 × 5 = 20 Schuss“
   - **Einstellungen → Funktionen**: jede Funktion (MantisX, Laser Academy, Ballistik, KI-Scheibenfoto) als eigener Klapp-Punkt, beim Öffnen
     immer zugeklappt; der Kopf zeigt den Status („Aktiviert“/„Aus“ bzw. „Verfügbar“), je Funktion ein ⓘ
@@ -66,7 +66,7 @@ Formulare der Ansicht (Stammdaten, Nachweis).
     Funktionen → MantisX** (Standard: aus; mit Cloud-Abgleich auf allen Geräten gleich); Einträge mit MantisX-Daten zeigen die Karte immer
   - **MantisX-Export importieren** (Einstellungen → Funktionen → MantisX, bei freigeschaltetem MantisX): beide CSV-Dateien des
     MantisX-Exports (`…-sessions.csv`, `…-shots.csv`) wählen → Waffe je MantisX-Waffe zuordnen (Vorschlag über den
-    Namen) → Vorschau je Tag → Importieren. Je Tag und Waffe eine DryFire-Aktivität (neu angelegt mit „Übung / Programm“ = „MantisX“); Sessions „live fire“ kommen zum
+    Namen) → Vorschau je Tag → Importieren. Je Tag und Waffe ein DryFire-Eintrag (neu angelegt mit „Übung / Programm“ = „MantisX“); Sessions „live fire“ kommen zum
     Training des Tages mit dieser Waffe (sonst neues Training ohne Ablauf, Schusszahl = Summe). Je MantisX-Session ein
     Durchgang: Ø Score aus den Einzelschüssen (der Session-Score der Liste ist bei Ziehübungen 0,0 und bei
     „1-Nachladen-1“ ein anderer Wert), bei Ziehübungen beste und Ø Ziehzeit, sonst Dauer bis zum letzten Schuss,
@@ -78,7 +78,7 @@ Formulare der Ansicht (Stammdaten, Nachweis).
     bleiben sonst unverändert – auch wenn der Eintrag danach geändert wurde (z. B. Training → DryFire, Datum, Werte), ein
     Durchgang entfernt (✕, gemerkt im Eintrag als `mantisSkipped`) oder der Eintrag gelöscht wurde (Papierkorb bzw.
     Liste `mantisDeletedIds`, per Cloud-Abgleich auf allen Geräten und im JSON-Backup; Import vereinigt, entfernt nie); ein von Hand eingetragener Durchgang mit gleicher Übung und Schusszahl wird ersetzt; nichts
-    wird gelöscht; eine im Editor offene Aktivität wird übersprungen
+    wird gelöscht; ein im Editor offener Eintrag wird übersprungen
   - **Laser Academy** (eigene Funktion unter **Einstellungen → Funktionen → Laser Academy**, Standard: aus; Freigabe
     `laserEnabled` mit Cloud-Abgleich und Backup): beide CSV-Dateien des Exports der Mantis Laser Academy
     (`…-sessions.csv`, `…-shots.csv`) wählen → Waffe zuordnen → Vorschau je Tag → Importieren. Eigene
@@ -114,10 +114,10 @@ Formulare der Ansicht (Stammdaten, Nachweis).
     wenn eine unbekannte Scheibe in Frage kommt; unbekannte Scheiben erscheinen als Platzhalter. Nichts davon wird
     gespeichert.
   - **Durchgang verschieben** (Bearbeiten → Karte MantisX → „Durchgang verschieben …“ unter den Durchgängen):
-    Durchgang und Ziel wählen (andere Training-/DryFire-Aktivität, nach Datumsnähe; voll bei 30 Durchgängen oder
+    Durchgang und Ziel wählen (anderer Trainings-/DryFire-Eintrag, nach Datumsnähe; voll bei 30 Durchgängen oder
     gleicher MantisX-ID). Beide Einträge werden zusammen gespeichert (Journal → Cloud-Abgleich); die MantisX-ID wandert
     mit (der CSV-Import legt den Durchgang nicht erneut an). Training ohne Ablauf: entsprach die Schusszahl der Summe
-    der Durchgänge, wird sie nachgeführt. Gesperrt (Hinweis „Erst speichern, dann verschieben“), solange die Aktivität
+    der Durchgänge, wird sie nachgeführt. Gesperrt (Hinweis „Erst speichern, dann verschieben“), solange der Eintrag
     neu ist oder ungespeicherte Änderungen hat; der Editor zeigt danach sofort den neuen Stand
   - Ablauf Ringe/Punkte: Runden × Schuss (Standard 10 × 5); Höchstwert und Wertung des Innenzehners kommen aus der
     **Scheibe** des Wertungsmodus (Anzeige im Setup mit Bild, z. B. „Präzision 1–10 + X · Höchstwert 10“);
@@ -147,7 +147,7 @@ Formulare der Ansicht (Stammdaten, Nachweis).
     (< 1/10 Ringbreite, höchstens 2 mm an der Linie) gelb, Wert per Antippen wählen. Zeigt mittleren Treffpunkt und Streuung, auch in der Ansicht des Eintrags.
     **Winkel:** Ist die Distanz lesbar („50m“, „50 m“, „25“, „100 yd“; sonst keine Winkel), zeigen Trefferbild, Eintrag und
     Trefferbild-PNG die Streuung zusätzlich in mrad und MOA (mrad = mm ÷ m, 1 MOA = 1/60°) und – ab 3 Treffern, bei
-    Langwaffen (AR, Präzision) und Aktivitäten ohne Waffe – die **Visierkorrektur** in mrad und MOA, z. B. „Visier (50 m):
+    Langwaffen (AR, Präzision) und Einträge ohne Waffe – die **Visierkorrektur** in mrad und MOA, z. B. „Visier (50 m):
     ↑ 0,50 mrad (1,7 MOA) · → 0,36 mrad (1,2 MOA)“ (Pfeile: wohin der Treffpunkt verlegt wird, wie die Turm-Beschriftung).
     Klicks für eine Entfernung rechnet der Ballistik-Rechner (Optik aus den Stammdaten). Mit der Funktion „Ballistik“
     zeigt der Eintrag darunter **„Für die Ballistik“**: Kombination (passende Waffe zuerst), bei diesem Training gedrehte
@@ -190,13 +190,13 @@ Formulare der Ansicht (Stammdaten, Nachweis).
   Vorlagen Präzision, Schnellfeuer (Duell-Maße), Luftpistole 1–11 + X bzw. 1–12, Luftpistole 10 m ISSF, Ringe 0–10; eine von einem Wertungsmodus
   verwendete Scheibe lässt sich nicht löschen) und Wertungsmodi (Ringe/Punkte mit **Scheibe** – sie gibt Höchstwert, Bezeichnung
   des Innenzehners, z. B. „Mitte“, und Maße für das Trefferbild vor –, IPSC Minor/Major oder Fallscheiben, Zielscheiben-Icon
-  inkl. „Fallscheibe“, Darstellung). In der Aktivität wird nur noch ausgewählt; sie speichert eine Kopie der Scheibe.
+  inkl. „Fallscheibe“, Darstellung). Im Eintrag wird nur noch ausgewählt; er speichert eine Kopie der Scheibe.
   **Neue App startet leer:** Es werden keine Wertungsmodi oder Scheiben mehr automatisch angelegt (nichts zum Abgleichen,
   nach dem Löschen der Browserdaten überschreibt nichts den Cloud-Stand). Solange es keinen Wertungsmodus gibt, zeigt die
   Startseite „Noch kein Wertungsmodus“ mit **Vorlage laden** (Stammdaten-Vorlage, s. u.) und **Selbst anlegen**
   (Stammdaten → Wertungsmodi). Erfassen geht auch ohne (Ringe 0–10). Treffer-Links nutzen ohne eigene Scheibe der Art
-  die eingebaute Vorlage (nur in der Aktivität). Bestehende Wertungsmodi und Scheiben bleiben unverändert.
-  Ältere Wertungsmodi und Aktivitäten (Art der Zielscheibe + Höchstwert) werden der passenden Vorlage zugeordnet;
+  die eingebaute Vorlage (nur im Eintrag). Bestehende Wertungsmodi und Scheiben bleiben unverändert.
+  Ältere Wertungsmodi und Einträge (Art der Zielscheibe + Höchstwert) werden der passenden Vorlage zugeordnet;
   Sonderwerte ohne Vorlage fallen auf die Standardwertung der Art zurück (höhere Treffer entfallen).
   Einträge sind über **eindeutige IDs** mit Waffe, Munition, Schießstand und Wertungsmodus verknüpft: Wird ein Datensatz
   umbenannt (oder die Waffenart geändert), übernehmen alle Einträge die Änderung automatisch. Ältere Einträge ohne ID
@@ -294,7 +294,7 @@ Formulare der Ansicht (Stammdaten, Nachweis).
   Geändert vorausgewählt), übernommen werden nur die angehakten.
   **Backup-Erinnerung:** Abzeichen auf der Startseite; zählt alle Daten – Einträge und Stammdaten – seit dem letzten
   Backup: ohne Cloud-Abgleich nach 14 Tagen oder 5 Änderungen, mit Cloud-Abgleich höchstens einmal im Monat; je Gerät
-  abschaltbar. Nach dem Speichern einer Aktivität erscheint nur ein Hinweis (kein Backup-/PNG-Angebot mehr).
+  abschaltbar. Nach dem Speichern eines Eintrags erscheint nur ein Hinweis (kein Backup-/PNG-Angebot mehr).
 - **Stammdaten-Vorlage** – `public/vorlagen/stammdaten.json` (eine mit „Stammdaten speichern“ erzeugte Datei; nur
   Scheiben – alle eingebauten – und die Wertungsmodi Ringwertung, IPSC Minor, Fallscheiben; keine
   Personennamen oder Mitgliedsdaten, da öffentlich abrufbar) liegt neben
@@ -396,7 +396,7 @@ src/
   index.html          HTML-Gerüst mit Platzhaltern für CSS und JS, bindet die Ansichten ein
   views/              Ansichten als Teildateien (home, editor, logbook, entry, stats, master, proof, backup, dialogs),
                       eingebunden per <!-- @include views/….html --> (eigene Zeile)
-  styles.css          Tailwind-Einstieg + eigene Styles
+  styles.css          Tailwind-Einstieg, gemeinsame Bausteine (field-label, field-input, collapse-head/-row) + eigene Styles
   js/
     main.js           Start: Datenbank öffnen, Zustand wiederherstellen, Cloud im Hintergrund verbinden
     store.js          gemeinsamer UI-Zustand
@@ -441,7 +441,7 @@ src/
       laserImport.js  Laser-Academy-CSV: Sessions/Schüsse lesen, Scheibe je Schuss, unbekannte Scheiben
       laserWall.js    Laser Academy: Schuss → Scheibe (Felder, Trefferflächen), Ringscheibe in mm, Scheibenwand
       laserCatalog.js Laser Academy: weitere 24 Scheiben (vereinfachte Zeichnung + Trefferflächen)
-      moveRun.js      Durchgang zwischen Aktivitäten verschieben: Ziele, Plan mit beiden Einträgen
+      moveRun.js      Durchgang zwischen Einträgen verschieben: Ziele, Plan mit beiden Einträgen
       share.js        Stammdaten speichern/weitergeben: Export der Auswahl, Import mit Aktualisierung (ID/Name),
                       Unterschiede je Datensatz und Übernahme nur der Auswahl
       trash.js        Papierkorb (30 Tage)

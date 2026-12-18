@@ -430,22 +430,22 @@ test('Setup: Karten auf-/zuklappbar mit Kurzinfo, ohne Infozeilen; neue Aktivit�
   // Standard: alle offen, Stammdaten-Knopf im Kopf, keine Pille
   for (const id of ['generalCard', 'weaponCard', 'scoringCard', 'resultCard', 'notesCard']) {
     await expect(page.locator(`#${id}Body`)).toBeVisible();
-    await expect(page.locator(`#${id} .master-summary`)).toBeHidden();
+    await expect(page.locator(`#${id} .collapse-summary`)).toBeHidden();
   }
   await expect(page.locator('#weaponCard [data-goto-master="weapons"]')).toBeVisible();
 
   // Zuklappen: Körper weg, Pille mit Kurzinfo, Stammdaten-Knopf weg
   await page.fill('#inputPlacement', '3');
   await page.fill('#inputParticipants', '17');
-  await page.click('#generalCard .master-toggle');
-  await page.click('#weaponCard .master-toggle');
-  await page.click('#resultCard .master-toggle');
+  await page.click('#generalCard .collapse-toggle');
+  await page.click('#weaponCard .collapse-toggle');
+  await page.click('#resultCard .collapse-toggle');
   await expect(page.locator('#generalCardBody')).toBeHidden();
-  await expect(page.locator('#generalCard .master-toggle')).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('#generalCard .master-summary')).toContainText('Bewerb · ');
-  await expect(page.locator('#weaponCard .master-summary')).toHaveText('Keine Waffe');
+  await expect(page.locator('#generalCard .collapse-toggle')).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#generalCard .collapse-summary')).toContainText('Bewerb · ');
+  await expect(page.locator('#weaponCard .collapse-summary')).toHaveText('Keine Waffe');
   await expect(page.locator('#weaponCard [data-goto-master="weapons"]')).toBeHidden();
-  await expect(page.locator('#resultCard .master-summary')).toHaveText('Platz 3 / 17');
+  await expect(page.locator('#resultCard .collapse-summary')).toHaveText('Platz 3 / 17');
 
   // Wechsel Treffer ↔ Setup: bleibt zu
   await page.click('#tabBtnHits');
@@ -454,9 +454,9 @@ test('Setup: Karten auf-/zuklappbar mit Kurzinfo, ohne Infozeilen; neue Aktivit�
   await expect(page.locator('#scoringCardBody')).toBeVisible();
 
   // Wieder aufklappen
-  await page.click('#resultCard .master-toggle');
+  await page.click('#resultCard .collapse-toggle');
   await expect(page.locator('#resultCardBody')).toBeVisible();
-  await expect(page.locator('#resultCard .master-summary')).toBeHidden();
+  await expect(page.locator('#resultCard .collapse-summary')).toBeHidden();
 
   // Speichern und neue Aktivität: alles wieder offen
   await saveSession(page);

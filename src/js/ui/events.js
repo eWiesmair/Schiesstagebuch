@@ -118,8 +118,8 @@ export function bindEvents() {
     deleteWithUndo({
       title: 'Alle Treffer leeren?',
       message: isIpscMode
-        ? 'Alle Treffer sowie Zeit, No-Shoots und Verfahrensfehler dieser Aktivität zurücksetzen?'
-        : 'Alle eingetragenen Treffer dieser Aktivität leeren?',
+        ? 'Alle Treffer sowie Zeit, No-Shoots und Verfahrensfehler dieses Eintrags zurücksetzen?'
+        : 'Alle eingetragenen Treffer dieses Eintrags leeren?',
       okLabel: 'Treffer leeren',
       done: 'Treffer geleert',
       undone: 'Treffer wiederhergestellt',

@@ -19,7 +19,7 @@ Wertung eine eigene Scheibe. Vorlagen:
 Eigene Scheiben (Maße, Kürzel, Wertung) lassen sich unter Stammdaten → Scheiben anlegen; gepflegte Scheiben bringt **Einstellungen → Sicherung → Importieren → „Vorlage laden“** mit (nur online); Scheiben ohne Maße (z. B.
 Wildscheibe 0–5) geben nur den Höchstwert vor und haben kein Trefferbild. Bei „+ X“ trägt die App den
 Innenzehner bzw. die Mitte als „X“ ein (zählt wie der höchste Ring), bei „1–11“ bzw. „1–12“ als Zahl 11 bzw. 12. Die KI
-erkennt die Scheibe am Foto (`scheibe=` = Kürzel); die Wertung kommt aus der Aktivität oder aus der Nachricht („bis 11“,
+erkennt die Scheibe am Foto (`scheibe=` = Kürzel); die Wertung kommt aus dem Eintrag oder aus der Nachricht („bis 11“,
 „Mitte 12“ → Link mit `max=`, wählt die Scheibe mit diesem Höchstwert). Die Luftpistolen-Maße sind aus einem Foto
 abgeleitet (5-mm-Raster) – mit Lineal prüfen. Am Android-Handy öffnet der Link die installierte App direkt.
 
@@ -52,10 +52,10 @@ Text in einem Codeblock. „Anzeigen“ zeigt den Text zum Nachlesen.
    - Falsch erkannte Treffer verschieben (ziehen), löschen oder fehlende antippen.
 6. **Übernehmen**, und bei der nächsten Serie weiter ab Schritt 1. Am Ende wie gewohnt **Speichern**.
 
-Welche Aktivität bekommt die Treffer? Eine Aktivität von **heute** im Editor (Ringwertung mit Scheibe mit Maßen) wird
-fortgesetzt, auch eine schon gespeicherte. Sonst legt die App eine neue Aktivität mit den bisherigen Einstellungen an
-(Waffe, Munition, Stand, Ablauf). Ist noch eine unpassende, ungespeicherte Aktivität offen, fragt die App vorher nach.
-Passt die Scheibe aus dem Link (Kürzel, `max`) nicht und hat die Aktivität noch keine Treffer, wechselt die App auf die
+Welcher Eintrag bekommt die Treffer? Ein Eintrag von **heute** im Editor (Ringwertung mit Scheibe mit Maßen) wird
+fortgesetzt, auch ein schon gespeicherter. Sonst legt die App einen neuen Eintrag mit den bisherigen Einstellungen an
+(Waffe, Munition, Stand, Ablauf). Ist noch ein unpassender, ungespeicherter Eintrag offen, fragt die App vorher nach.
+Passt die Scheibe aus dem Link (Kürzel, `max`) nicht und hat der Eintrag noch keine Treffer, wechselt die App auf die
 passende Scheibe – über einen Wertungsmodus mit dieser Scheibe, sonst direkt. Mit Treffern bleibt die Scheibe (Hinweis).
 
 Fotos ohne Netz am Stand: später zu Hause an Claude bzw. Gemini schicken; die Links funktionieren jederzeit.
@@ -63,11 +63,11 @@ Fotos ohne Netz am Stand: später zu Hause an Claude bzw. Gemini schicken; die L
 ## So rechnet die App
 
 - Lage je Treffer in mm ab Scheibenmitte, x nach rechts, y nach oben.
-- Maße aus der Scheibe der Aktivität (Radius = halber Durchmesser): höchster Ring, jeder weitere Ring + Ringbreite,
+- Maße aus der Scheibe des Eintrags (Radius = halber Durchmesser): höchster Ring, jeder weitere Ring + Ringbreite,
   Innenzone. Beispiel Präzision: Innenzehn 12,5 mm, 10 = 25 mm, jeder weitere Ring +25 mm, Spiegel bis Ring 7 (100 mm);
   Duell: Innenzehn 25 mm, 10 = 50 mm, +40 mm, Spiegel bis Ring 5 (250 mm). Die 26×26-Scheiben sind der Mittelteil
   dieser Scheiben in Originalgröße.
-- Die Aktivität speichert eine Kopie ihrer Scheibe: spätere Änderungen in den Stammdaten ändern gespeicherte Einträge nicht.
+- Der Eintrag speichert eine Kopie seiner Scheibe: spätere Änderungen in den Stammdaten ändern gespeicherte Einträge nicht.
 - **Linienberührung zählt:** wirksamer Abstand = Abstand der Lochmitte − halber Geschossdurchmesser. Der Ring ist
   der kleinste, dessen Radius ≥ wirksamer Abstand ist.
 - Das Kaliber kommt aus dem Link (`kal`), sonst aus Waffe bzw. Munition (z. B. „9 mm Luger“ → 9, „.22 lr“ → 5,6,

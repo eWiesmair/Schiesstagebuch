@@ -31,7 +31,7 @@ export function renderHomeView() {
 
   const weapon = getWeaponLabel(store.state);
   byId('homeEditorInfo').textContent = store.isDirty
-    ? `⚠ Ungespeicherte Aktivität offen${weapon ? ` (${weapon})` : ''}`
+    ? `⚠ Ungespeicherter Eintrag offen${weapon ? ` (${weapon})` : ''}`
     : 'Neuer Eintrag';
   const logbookInfo = sessions.length
     ? plural(sessions.length, 'Eintrag', 'Einträge')

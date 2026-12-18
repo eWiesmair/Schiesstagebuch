@@ -80,11 +80,11 @@ export function renderSessionStatusUI() {
     gold: ['bg-gold-500/15 border-gold-500/35 text-gold-300', 'bg-gold-400']
   };
   const day = formatShortDate(store.state.date).slice(0, 6); // "07.12."
-  let style, label, saveTitle = 'Aktivität speichern (Strg+S)';
+  let style, label, saveTitle = 'Eintrag speichern (Strg+S)';
   if (saved && store.isDirty) { style = styles.amber; label = `Geändert ${day}`; saveTitle = 'Änderungen speichern (Strg+S)'; }
   else if (saved) { style = styles.green; label = `Gespeichert ${day}`; }
   else if (store.isDirty) { style = styles.amber; label = 'Ungespeichert'; }
-  else { style = styles.gold; label = 'Neue Aktivität'; }
+  else { style = styles.gold; label = 'Neuer Eintrag'; }
   pill.className = `inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border min-w-0 ${style[0]}`;
   pill.title = saved ? `Eintrag vom ${formatShortDate(store.state.date)}` : label;
   dot.className = `w-2 h-2 rounded-full shrink-0 ${style[1]}`;

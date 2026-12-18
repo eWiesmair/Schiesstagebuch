@@ -172,17 +172,17 @@ test('Stammdaten: Bereiche sind zugeklappt und lassen sich auf- und zuklappen', 
   await openMaster(page);
   const sections = ['masterWeapons', 'masterAmmo', 'masterTargets', 'masterProfiles', 'masterShooter', 'masterClubs', 'masterRanges'];
   for (const id of sections) {
-    await expect(page.locator(`#${id} .master-toggle`)).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator(`#${id} .collapse-toggle`)).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator(`#${id}Body`)).toBeHidden();
   }
-  await expect(page.locator('#masterWeapons .master-summary')).toHaveText('0');
-  await expect(page.locator('#masterShooter .master-summary')).toHaveText('leer');
+  await expect(page.locator('#masterWeapons .collapse-summary')).toHaveText('0');
+  await expect(page.locator('#masterShooter .collapse-summary')).toHaveText('leer');
 
   // Kopf antippen klappt auf und wieder zu
-  await page.click('#masterRanges .master-toggle');
-  await expect(page.locator('#masterRanges .master-toggle')).toHaveAttribute('aria-expanded', 'true');
+  await page.click('#masterRanges .collapse-toggle');
+  await expect(page.locator('#masterRanges .collapse-toggle')).toHaveAttribute('aria-expanded', 'true');
   await visible(page, 'rangeList');
-  await page.click('#masterRanges .master-toggle');
+  await page.click('#masterRanges .collapse-toggle');
   await expect(page.locator('#masterRangesBody')).toBeHidden();
 
   // „+ Neu“ klappt den Bereich automatisch auf; Anzahl im Kopf folgt
@@ -190,7 +190,7 @@ test('Stammdaten: Bereiche sind zugeklappt und lassen sich auf- und zuklappen', 
   await visible(page, 'weaponForm');
   await page.fill('#weaponFormName', 'Klapppistole');
   await page.click('#btnWeaponFormSave');
-  await expect(page.locator('#masterWeapons .master-summary')).toHaveText('1');
+  await expect(page.locator('#masterWeapons .collapse-summary')).toHaveText('1');
   await expect(page.locator('#masterAmmoBody')).toBeHidden();
 
   // Sprung aus der Aktivität öffnet den passenden Bereich
@@ -218,7 +218,7 @@ test('Stammdaten: Wertungsmodus wählt eine Scheibe, Setup zeigt sie (ohne Höch
   await expect(page.locator('#profileList')).toContainText('Ringe/Punkte • Zielscheibe • Luftpistole 1–12');
 
   // Verwendete Scheibe lässt sich nicht löschen
-  await page.click('#masterTargets .master-toggle');
+  await page.click('#masterTargets .collapse-toggle');
   await page.click('#targetList button[aria-label="Luftpistole 1–12 löschen"]');
   await expect(page.locator('#toastInner')).toContainText('„Luftpistole 1–12“ wird noch verwendet: Wertungsmodus „LP 1–12“');
   await expect(page.locator('#confirmModal')).toBeHidden();
@@ -245,8 +245,8 @@ test('Stammdaten: Wertungsmodus wählt eine Scheibe, Setup zeigt sie (ohne Höch
 
 test('Stammdaten: Scheiben – Vorlagen mit Bild, neue Scheibe aus Vorlage, ohne Maße', async ({ page }) => {
   await openMaster(page);
-  await expect(page.locator('#masterTargets .master-summary')).toHaveText('8');
-  await page.click('#masterTargets .master-toggle');
+  await expect(page.locator('#masterTargets .collapse-summary')).toHaveText('8');
+  await page.click('#masterTargets .collapse-toggle');
   await visible(page, 'targetList');
   await expect(page.locator('#targetList')).toContainText('Präzision 1–10 + X');
   await expect(page.locator('#targetList')).toContainText('Wertung 1–11 + X · Ø 120 mm, Ringbreite 5 mm');
@@ -267,7 +267,7 @@ test('Stammdaten: Scheiben – Vorlagen mit Bild, neue Scheibe aus Vorlage, ohne
   await expect(page.locator('#targetFormSummary')).toContainText('Höchstwert 10');
   await page.click('#btnTargetFormSave');
   await expect(page.locator('#targetForm')).toBeHidden();
-  await expect(page.locator('#masterTargets .master-summary')).toHaveText('9');
+  await expect(page.locator('#masterTargets .collapse-summary')).toHaveText('9');
   await expect(page.locator('#targetList')).toContainText('Duell Verein');
 
   // Ohne Maße: nur Höchstwert
@@ -283,7 +283,7 @@ test('Stammdaten: Scheiben – Vorlagen mit Bild, neue Scheibe aus Vorlage, ohne
   // Bleibt nach Neuladen erhalten
   await page.reload();
   await openMaster(page);
-  await expect(page.locator('#masterTargets .master-summary')).toHaveText('10');
+  await expect(page.locator('#masterTargets .collapse-summary')).toHaveText('10');
 });
 
 test('Stammdaten: Einträge alphanumerisch sortiert (Vereine, Stände, Wertungen, Scheiben, Waffen je Art)', async ({ page }) => {

@@ -46,7 +46,7 @@ test('Training erfassen, speichern und nach Neuladen im Tagebuch öffnen', async
   await captureHits(page, ['9', 'T', '8', 'X', '7']);
   await expect(page.locator('#roundsList')).toContainText('R01');
   await saveSession(page);
-  await expect(page.locator('#sessionStatusText')).not.toContainText('Neue Aktivität');
+  await expect(page.locator('#sessionStatusText')).not.toContainText('Neuer Eintrag');
 
   await page.reload();
   await visible(page, 'viewHome');
