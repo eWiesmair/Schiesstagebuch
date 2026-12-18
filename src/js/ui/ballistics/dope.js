@@ -3,12 +3,13 @@ import { dopeSourceLabel } from '../../core/ballistics/entryDope.js';
 import { holdOutput, usableClick } from '../../core/ballistics/hold.js';
 import { weatherClock } from '../../core/ballistics/weather.js';
 import { addDopePoint, dopeNeededMrad, removeDopePoint } from '../../core/combos.js';
-import { dbSetMeta } from '../../core/db.js';
 import { formatFixed } from '../../core/format.js';
+import { restoreRemoved } from '../../core/masterRemoval.js';
 import { toNumberOrNull, unitShort } from '../../core/optics.js';
 import { MOA_PER_MRAD } from '../../core/shotPlot.js';
 import { store } from '../../store.js';
-import { openConfirm, showToast } from '../dialogs.js';
+import { deleteWithUndo, showToast } from '../dialogs.js';
+import { persist } from '../master/common.js';
 import { byId } from '../dom.js';
 import { currentCombo, distanceOf, opticOf, state, weatherLine, weatherOf } from './calcState.js';
 import { compute, renderBallisticsView } from './view.js';
@@ -28,14 +29,8 @@ export const unitMrad = (unit) => (unit === 'moa' ? 1 / MOA_PER_MRAD : 1);
 // Prisma (Absehen „nur halten“) und Optiken ohne Klickwert: Eingabe nur als Winkel
 export const clickOf = usableClick;
 
-export async function saveCombos() {
-  try {
-    await dbSetMeta('customCombos', store.customCombos);
-  } catch (err) {
-    console.error('Kombination speichern fehlgeschlagen:', err);
-    showToast('Konnte nicht dauerhaft gespeichert werden.');
-  }
-}
+// Kombinationen speichern (mit Fehlerhinweis); false = nicht gespeichert
+export const saveCombos = () => persist('customCombos', store.customCombos);
 
 export function renderDope(combo) {
   const list = byId('balDopeList');
@@ -201,13 +196,22 @@ export function confirmDeleteDope(pointId) {
   const combo = currentCombo();
   const p = combo && (combo.dope || []).find(x => x.id === pointId);
   if (!p) return;
-  openConfirm('Messpunkt löschen?', `Messpunkt ${p.distanceM} m vom ${dayText(p.date)} löschen?`, async () => {
+  const index = combo.dope.indexOf(p);
+  // Kombination im Store durch next(alt) ersetzen und speichern; false = Kombination nicht mehr da
+  const update = (next) => {
     const fresh = store.customCombos.find(c => c.id === combo.id);
-    if (!fresh) return;
-    const next = removeDopePoint(fresh, pointId);
-    store.customCombos = store.customCombos.map(c => (c.id === next.id ? next : c));
+    if (!fresh) return false;
+    const changed = next(fresh);
+    store.customCombos = store.customCombos.map(c => (c.id === changed.id ? changed : c));
     renderBallisticsView();
-    showToast('Messpunkt gelöscht');
-    await saveCombos();
-  }, { okLabel: 'Löschen' });
+    return saveCombos();
+  };
+  deleteWithUndo({
+    title: 'Messpunkt löschen?',
+    message: `Messpunkt ${p.distanceM} m vom ${dayText(p.date)} löschen?`,
+    done: 'Messpunkt gelöscht',
+    undone: 'Messpunkt wiederhergestellt',
+    remove: () => update(c => removeDopePoint(c, pointId)),
+    undo: () => update(c => ({ ...c, dope: restoreRemoved(c.dope, p, index) }))
+  });
 }

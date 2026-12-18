@@ -3,7 +3,7 @@ import { dbSetMeta } from '../../core/db.js';
 import { describeRemovalBlock, describeRemovalQuestion, planMasterRemoval, restoreRemoved } from '../../core/masterRemoval.js';
 import { store } from '../../store.js';
 import { bindCollapsibleSections, isSectionOpen, setSectionOpen, setSectionSummary } from '../collapsible.js';
-import { openConfirm, showToast } from '../dialogs.js';
+import { deleteWithUndo, showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 
 export const CHOICE_BASE = 'p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95';
@@ -78,12 +78,15 @@ export function emptyHint(text) {
   return p;
 }
 
+// Speichern mit Fehlerhinweis; false = nicht gespeichert
 export async function persist(key, value) {
   try {
     await dbSetMeta(key, value);
+    return true;
   } catch (err) {
     console.error('Stammdaten speichern fehlgeschlagen:', err);
     showToast('Konnte nicht dauerhaft gespeichert werden.');
+    return false;
   }
 }
 
@@ -102,11 +105,10 @@ export function bindMasterSections() {
 
 /**
  * Stammdatensatz löschen – gleich für alle Arten (Regeln: core/masterRemoval.js). Hängt ein anderer Datensatz davon
- * ab, nur ein Hinweis (gesperrt); sonst Rückfrage, Löschen und „Rückgängig“ im Hinweis (stellt ihn unverändert
- * wieder her). Store-Schlüssel = Meta-Schlüssel.
+ * ab, nur ein Hinweis (gesperrt); sonst Rückfrage, Löschen und „Rückgängig“ im Hinweis (ui/dialogs.js deleteWithUndo:
+ * stellt ihn unverändert an der alten Stelle wieder her). Store-Schlüssel = Meta-Schlüssel.
  * opts: kind (core/masterRemoval.js), id, storeKey, label („Waffe“), name (Anzeige), note (Zusatz der Rückfrage),
- * isEditing() / closeForm() (offenes Formular dieses Datensatzes), rerender() (Listen/Auswahlfelder neu zeichnen),
- * Wiederherstellen fügt ihn an der alten Stelle ein (Listen sind sortiert, die Reihenfolge stimmt damit).
+ * isEditing() / closeForm() (offenes Formular dieses Datensatzes), rerender() (Listen/Auswahlfelder neu zeichnen).
  */
 export function confirmRemoveMaster({ kind, id, storeKey, label, name, note = '', isEditing = () => false, closeForm = () => {}, rerender }) {
   const index = (store[storeKey] || []).findIndex(x => x && x.id === id);
@@ -117,17 +119,21 @@ export function confirmRemoveMaster({ kind, id, storeKey, label, name, note = ''
     showToast(describeRemovalBlock(name, plan), { ms: 6000 });
     return;
   }
-  const restore = async () => {
-    store[storeKey] = restoreRemoved(store[storeKey], record, index);
-    rerender();
-    showToast(`${label} wiederhergestellt`);
-    await persist(storeKey, store[storeKey]);
-  };
-  openConfirm(`${label} löschen?`, describeRemovalQuestion(name, plan, note), async () => {
-    store[storeKey] = store[storeKey].filter(x => x.id !== id);
-    if (isEditing()) closeForm();
-    rerender();
-    showToast(`${label} gelöscht`, { action: { label: 'Rückgängig', run: restore } });
-    await persist(storeKey, store[storeKey]);
-  }, { okLabel: 'Löschen' });
+  deleteWithUndo({
+    title: `${label} löschen?`,
+    message: describeRemovalQuestion(name, plan, note),
+    done: `${label} gelöscht`,
+    undone: `${label} wiederhergestellt`,
+    remove: () => {
+      store[storeKey] = store[storeKey].filter(x => x.id !== id);
+      if (isEditing()) closeForm();
+      rerender();
+      return persist(storeKey, store[storeKey]);
+    },
+    undo: () => {
+      store[storeKey] = restoreRemoved(store[storeKey], record, index);
+      rerender();
+      return persist(storeKey, store[storeKey]);
+    }
+  });
 }

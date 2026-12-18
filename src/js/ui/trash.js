@@ -49,20 +49,30 @@ export async function moveSessionsToTrash(ids, { rememberMantis = true, toTrash 
 
 const liveIds = () => new Set(store.sessions.map(s => s.id));
 
+/**
+ * Einträge aus dem Papierkorb zurück ins Tagebuch (eine Transaktion) – Papierkorb-Liste und „Rückgängig“ nach dem
+ * Löschen. Inzwischen wieder vorhandene Einträge (z. B. per Import) behalten ihren aktuellen Stand und verlassen nur
+ * den Papierkorb. Liefert die Anzahl wiederhergestellter Einträge.
+ */
+export async function restoreSessionsFromTrash(ids) {
+  const wanted = new Set(ids);
+  const live = liveIds();
+  const items = store.trash.filter(t => wanted.has(t.id));
+  if (!items.length) return 0;
+  const sessions = items.filter(t => !live.has(t.id)).map(t => restoreTrashedSession(t)).filter(Boolean);
+  const trash = store.trash.filter(t => !wanted.has(t.id));
+  if (sessions.length) await dbRestoreFromTrash(sessions.map(prepareSessionForStore), trash);
+  else await dbSetTrash(trash);
+  store.trash = trash;
+  if (sessions.length) upsertStoreSessions(sessions);
+  renderTrashSection();
+  return sessions.length;
+}
+
 async function restoreItem(item) {
-  const session = restoreTrashedSession(item);
-  if (!session) return;
-  // Inzwischen wieder im Tagebuch (z. B. per Import): den aktuellen Stand nicht überschreiben
-  if (liveIds().has(item.id)) {
-    await saveTrash(store.trash.filter(t => t.id !== item.id), 'Eintrag ist bereits im Tagebuch');
-    return;
-  }
   try {
-    const trash = store.trash.filter(t => t.id !== item.id);
-    await dbRestoreFromTrash(prepareSessionForStore(session), trash);
-    store.trash = trash;
-    upsertStoreSessions([session]);
-    showToast('Eintrag wiederhergestellt');
+    const restored = await restoreSessionsFromTrash([item.id]);
+    showToast(restored ? 'Eintrag wiederhergestellt' : 'Eintrag ist bereits im Tagebuch');
   } catch (err) {
     console.error('Wiederherstellen fehlgeschlagen:', err);
     showToast('Wiederherstellen fehlgeschlagen.');

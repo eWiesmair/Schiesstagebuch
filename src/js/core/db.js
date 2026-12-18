@@ -167,13 +167,15 @@ export function dbMoveSessionsToTrash(ids, trash) {
 }
 
 // Eintrag aus dem Papierkorb zurückholen: Eintrag schreiben und Papierkorb (ohne ihn) speichern – eine Transaktion.
-export function dbRestoreFromTrash(session, trash) {
+// sessions: ein Eintrag oder eine Liste (eine Transaktion)
+export function dbRestoreFromTrash(sessions, trash) {
+  const list = Array.isArray(sessions) ? sessions : [sessions];
   return new Promise((resolve, reject) => {
     if (!db) return reject(new Error('Datenbank nicht offen'));
     const tx = db.transaction([STORE_SESSIONS, STORE_TRASH], 'readwrite');
-    tx.objectStore(STORE_SESSIONS).put(session);
+    list.forEach(s => tx.objectStore(STORE_SESSIONS).put(s));
     writeTrashInTx(tx, trash);
-    tx.oncomplete = () => dbUpdateJournal(null, { sessionIds: [session.id] }).then(() => resolve(session));
+    tx.oncomplete = () => dbUpdateJournal(null, { sessionIds: list.map(s => s.id) }).then(() => resolve(sessions));
     tx.onerror = () => reject(tx.error);
     tx.onabort = () => reject(tx.error || new Error('Wiederherstellen abgebrochen'));
   });

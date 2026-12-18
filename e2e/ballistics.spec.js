@@ -854,6 +854,13 @@ test('Messpunkte: Treffer bestätigen speichert die nötige Höhe an der Kombina
   await page.click('#btnConfirmOk');
   await expect(page.locator('#balDopeList li')).toHaveCount(0);
   await expect.poll(async () => ((await readMeta(page, 'customCombos'))[0] || {}).dope?.length).toBe(0);
+  // Rückgängig im Hinweis, dann endgültig löschen
+  await page.click('#toastAction');
+  await expect(page.locator('#balDopeList li')).toHaveCount(1);
+  await expect.poll(async () => ((await readMeta(page, 'customCombos'))[0] || {}).dope?.length).toBe(1);
+  await page.click('#balDopeList button[aria-label^="Messpunkt 150 m"]');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#balDopeList li')).toHaveCount(0);
 });
 
 test('Abgleich: aus Messpunkten die wirksame V0 – Vorschau, Haken, Übernehmen, Rechner rechnet damit, Rückgängig', async ({ page }) => {

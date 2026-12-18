@@ -149,7 +149,8 @@ export function applyFormat(roundsCount, shotsPerRound) {
     openConfirm(
       'Ablauf verkleinern?',
       `${lost} ${lost === 1 ? 'eingetragener Treffer liegt' : 'eingetragene Treffer liegen'} außerhalb von ${label} und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
-      apply
+      apply,
+      { okLabel: 'Treffer entfernen' }
     );
   } else {
     apply();
@@ -185,7 +186,8 @@ export function applyIpscFormat(changes) {
     openConfirm(
       'Ziele verringern?',
       `${lost} ${lost === 1 ? 'eingetragener Treffer passt' : 'eingetragene Treffer passen'} nicht mehr in den neuen Ablauf und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
-      apply
+      apply,
+      { okLabel: 'Treffer entfernen' }
     );
   } else {
     apply();

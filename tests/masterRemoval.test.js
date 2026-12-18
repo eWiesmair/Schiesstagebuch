@@ -41,10 +41,10 @@ describe('Stammdaten löschen', () => {
     expect(describeRemovalBlock('Testpistole', planMasterRemoval('weapon', 'w1', data)))
       .toBe('„Testpistole“ wird noch verwendet: Kombinationen „Testpistole · Testoptik · Testmunition“, „Zweite“ – dort zuerst ändern oder löschen.');
     expect(describeRemovalQuestion('Stand', { blockers: [], sessions: 1 }))
-      .toBe('„Stand“ löschen? In 1 Eintrag verwendet – gespeicherte Einträge behalten ihre Angaben. Danach kurz rückgängig machbar.');
-    expect(describeRemovalQuestion('Verein', { blockers: [], sessions: 0 })).toBe('„Verein“ löschen? Danach kurz rückgängig machbar.');
+      .toBe('„Stand“ löschen? In 1 Eintrag verwendet – gespeicherte Einträge behalten ihre Angaben.');
+    expect(describeRemovalQuestion('Verein', { blockers: [], sessions: 0 })).toBe('„Verein“ löschen?');
     expect(describeRemovalQuestion('K', { blockers: [], sessions: 3 }, 'Waffe bleibt.'))
-      .toBe('„K“ löschen? In 3 Einträgen verwendet – gespeicherte Einträge behalten ihre Angaben. Waffe bleibt. Danach kurz rückgängig machbar.');
+      .toBe('„K“ löschen? In 3 Einträgen verwendet – gespeicherte Einträge behalten ihre Angaben. Waffe bleibt.');
   });
 
   it('Wiederherstellen an der alten Stelle, ohne doppelte ID', () => {

@@ -40,6 +40,35 @@ export function openConfirm(title, message, onConfirm, { okLabel = 'Bestätigen'
   byId('confirmModal').classList.remove('hidden');
 }
 
+/**
+ * Einheitliches Löschen (Stammdaten, Einträge, Messpunkte, Treffer, MantisX-Durchgang): Rückfrage mit Knopf „Löschen“,
+ * danach Hinweis mit „Rückgängig“ (10 s). Ohne title ohne Rückfrage (z. B. ✕ an einem Durchgang).
+ * remove(): löscht – false bzw. ein Fehler = nicht gelöscht (dann kein Hinweis bzw. failed). undo(): Stand davor
+ * wiederherstellen (false = nichts zurückzuholen). done/undone: Texte der Hinweise.
+ */
+export function deleteWithUndo({ title = '', message = '', okLabel = 'Löschen', remove, undo, done, undone, failed = 'Löschen fehlgeschlagen.' }) {
+  const runUndo = async () => {
+    try {
+      if ((await undo()) !== false) showToast(undone);
+    } catch (err) {
+      console.error('Rückgängig fehlgeschlagen:', err);
+      showToast('Rückgängig fehlgeschlagen.');
+    }
+  };
+  const run = async () => {
+    try {
+      if ((await remove()) === false) return;
+    } catch (err) {
+      console.error(failed, err);
+      showToast(failed);
+      return;
+    }
+    showToast(done, { action: { label: 'Rückgängig', run: runUndo } });
+  };
+  if (title) openConfirm(title, `${message} Danach kurz rückgängig machbar.`.trim(), run, { okLabel });
+  else run();
+}
+
 export function closeConfirm() {
   byId('confirmModal').classList.add('hidden');
   store.confirmCallback = null;

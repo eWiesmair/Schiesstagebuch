@@ -3,7 +3,7 @@
 // - Gesperrt, solange ein anderer Stammdatensatz davon abhängt und sonst unbrauchbar würde
 //   (Waffe/Optik/Munition in einer Kombination, Scheibe in einem Wertungsmodus mit Ringwertung).
 // - Gespeicherte Einträge sperren nicht: sie behalten ihre Angaben (ID und Name); die Rückfrage nennt die Anzahl.
-// Rückgängig: ui/master/common.js (confirmRemoveMaster).
+// Rückfrage und Rückgängig: ui/master/common.js (confirmRemoveMaster) über ui/dialogs.js (deleteWithUndo).
 import { comboLabel } from './combos.js';
 import { countSessionsUsing } from './refs.js';
 
@@ -55,7 +55,7 @@ export function describeRemovalQuestion(name, plan, note = '') {
   const used = plan.sessions
     ? ` In ${plan.sessions} ${plan.sessions === 1 ? 'Eintrag' : 'Einträgen'} verwendet – gespeicherte Einträge behalten ihre Angaben.`
     : '';
-  return `„${name}“ löschen?${used}${note ? ` ${note}` : ''} Danach kurz rückgängig machbar.`;
+  return `„${name}“ löschen?${used}${note ? ` ${note}` : ''}`;
 }
 
 /** Gelöschten Datensatz an seiner alten Stelle wieder einfügen (unverändert, falls die ID inzwischen wieder da ist). */
