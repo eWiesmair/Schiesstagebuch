@@ -7,7 +7,8 @@ verschoben haben.
 
 Status: ✅ erledigt · ⏳ offen · ❓ Entscheidung nötig · ➖ bewusst so gelassen
 
-**Stand der Umsetzung (2026-12-18):** Pakete A, Löschen, B, C, E, D, 3.6 und 3.7 sind umgesetzt. Offen sind noch die Entscheidung 3.1
+**Stand der Umsetzung (2026-12-18, nach PR #191):** Pakete A, Löschen, B, C, E, D, 3.6 und 3.7 sind umgesetzt, dazu die Reste
+„Exporte“ (#190) und „Kaliber“ (#191). Offen sind noch die Entscheidung 3.1
 und die Abläufe 3.4 und 3.5. Die vollständige Liste steht am Ende unter [Offene Punkte](#offene-punkte).
 
 ## Übersicht der Pakete
@@ -24,8 +25,9 @@ und die Abläufe 3.4 und 3.5. Die vollständige Liste steht am Ende unter [Offen
 | 3.6 | Ereignisse verbinden: jeder Bereich `bind…Events`, Liste in `main.js` | ✅ PR #188 |
 | 3.7 | Grafiken teilen: PNG-„Speichern“ wie Backup (Handy Teilen-Menü, PC Download; Nutzer, 2026-12-18) | ✅ PR #189 |
 | 3.4, 3.5 | Dialoge, Formulare lesen/füllen | ⏳ besprechen |
+| Reste | Exporte nur für die eigene Datei · Scheiben-Kaliber fehlend = 9 mm | ✅ PR #190 · #191 |
 
-Reihenfolge laut Nutzer (2026-12-18): **B → C → E → D**, ohne Konzept-Karte; Fragen nur bei Unklarheit.
+Reihenfolge laut Nutzer (2026-12-18): **B → C → E → D**, danach **3.6 → 3.7 → Exporte → Kaliber**, ohne Konzept-Karte; Fragen nur bei Unklarheit.
 
 ## 1. Echte Fehler – ✅ alle behoben (PR #181)
 
@@ -48,7 +50,7 @@ Umsetzung Paket B:
 - Munition: Liste/Formular nach `ui/master/ammo.js`; `ui/ammo.js` nur noch Auswahl im Editor.
 - 37 Mehrzahl-Texte `${n} ${n === 1 ? … : …}` → `plural()`; übrige Fälle (z. B. „bleibt/bleiben“) bewusst so gelassen.
 - Bewusst nicht zusammengelegt: Parser mit eigener Vorverarbeitung (Gewicht „gr“, Geschwindigkeit mit Tausendertrennung, Bewerbsergebnis mit Tausenderpunkt, Kaliber-Text); `round` über `toFixed` in `combos.js`/`truing.js` (andere Rundung bei ,5).
-- Auffällig, aber nicht geändert (gespeicherte Daten bleiben gleich): `sanitizeTarget` macht aus fehlendem Kaliber 4 mm (leer = Untergrenze) statt Standard 9 mm.
+- ✅ Nachgezogen (PR #191, Nutzer 2026-12-18): `sanitizeTarget` machte aus fehlendem Kaliber 4 mm (leer = Untergrenze); jetzt Standard 9 mm. Gespeicherte Werte (auch 4 mm) bleiben.
 
 Umsetzung Paket C:
 - `core/masterLists.js` (neu): `MASTER_LISTS` (Meta-Schlüssel = Feld im store → `sanitize`, optional `merge`), `readMasterData(getMeta)`,
@@ -137,7 +139,7 @@ Ausgangslage (Spalte Status = heute):
 - ✅ **11 tote Exporte** entfernt (B): `VELOCITY_UNITS`, `FORMAT_PRESETS`, `describeLaserTarget`,
   `TWIST_DIRECTIONS`, `weaponTypeLabel`, `isCeremony`, `resetMantisImport`, `resetLaserImport`, `isMasterSectionOpen`,
   `setMasterSectionOpen`, `currentStack`. → B
-- ✅ **Exporte nur für die eigene Datei** (PR „Exporte“): 151 Funktionen/Konstanten ohne `export` (werden nur in ihrer
+- ✅ **Exporte nur für die eigene Datei** (PR #190): 151 Funktionen/Konstanten ohne `export` (werden nur in ihrer
   Datei gebraucht, auch nicht in Tests), `isAuthorityFormOpen` und `isAmmoFormOpen` entfernt (gar nicht benutzt).
   Prüfung: Skript sucht jeden exportierten Namen in `src/`, `tests/`, `e2e*/`, `scripts/`; Lint meldet keine unbenutzten Funktionen.
 - ✅ **Begriffe** (E): alle sichtbaren Texte, README und KI-Anleitung sagen „Eintrag“ (z. B. „Neuer Eintrag“, „dieses Eintrags“); MantisX-„Sessions“ bleiben (Begriff von MantisX); im Trainingsnachweis „die oben aufgeführten Termine“ statt „Aktivitäten“ (Einträge kann man nicht „wahrnehmen“). Code-Kommentare und Testnamen nicht geändert. Vorher: „Aktivität“ (132×) und „Eintrag“ (284×) meinen dasselbe; dazu „Session“ in Texten, teils beides in
@@ -159,8 +161,7 @@ Noch keinem Paket zugeordnet (besprechen):
 - ⏳ **3.4 Dialoge:** 12 Fenster mit eigenem `open…`/`close…`, mal Callback, mal Promise; Klick auf den Hintergrund schließt nicht alle gleich.
 - ⏳ **3.5 Formulare lesen/füllen:** mal Feldtabelle, mal Feld für Feld; Bearbeitungs-ID mal im `store`, mal im Modul (`proof.js`).
 
-Kleinere Reste (Nutzer, 2026-12-18: als Nächstes Kaliber):
-- ⏳ Fehlendes Scheiben-Kaliber wird beim Prüfen 4 mm (Untergrenze) statt 9 mm. Nicht geändert, weil gespeicherte Scheiben sich ändern würden.
+Kleinere Reste:
 - ⏳ Code-Kommentare und Testnamen sagen teils noch „Aktivität“ (sichtbare Texte sind umgestellt).
 - ➖ Bewusst so gelassen: Parser mit eigener Vorverarbeitung, `toFixed`-Rundung in `combos.js`/`truing.js`, seltene
   Eingabefeld-Varianten, Schützendaten/Teilen-Kategorien außerhalb von `MASTER_LISTS`, eigene Schusstafel-Gestaltung.
