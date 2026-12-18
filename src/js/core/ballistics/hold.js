@@ -30,17 +30,22 @@ export function opticReticle(optic) {
     focalPlane: (optic && optic.focalPlane) || 'sfp',
     calibrationMag: (optic && finite(optic.calibrationMag) ? optic.calibrationMag : null) || (r && r.calibrationMag) || null,
     holdMarks: r ? r.holdMarks === true : null,
+    // nur halten (z. B. Prisma mit VEP-CDR): keine Klicks im Gebrauch
+    holdOnly: Boolean(r && r.holdOnly === true),
     bdc: r && Array.isArray(r.bdc) ? r.bdc : null
   };
 }
 
-// Absehen ohne Haltemarken (z. B. 4A-I) → nur Turm
+// Absehen ohne Haltemarken (z. B. 4A-I) → nur Turm; Absehen „nur halten“ (VEP-CDR) → nur Absehen
 export function availableModes(optic) {
-  return opticReticle(optic).holdMarks === false ? ['turret'] : OUTPUT_MODES.slice();
+  const ret = opticReticle(optic);
+  if (ret.holdOnly) return ['reticle'];
+  return ret.holdMarks === false ? ['turret'] : OUTPUT_MODES.slice();
 }
 
 // Entscheidung 2A: Türme mit Kappe UND Absehen mit Haltemarken → Absehen, sonst Turm
 export function defaultMode(optic) {
+  if (opticReticle(optic).holdOnly) return 'reticle';
   return optic && optic.turretCaps === true && opticReticle(optic).holdMarks === true ? 'reticle' : 'turret';
 }
 

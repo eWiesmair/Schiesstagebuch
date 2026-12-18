@@ -173,6 +173,8 @@ function renderInputs(combo) {
   const optic = opticOf(combo);
   const modeWrap = byId('balMode');
   modeWrap.innerHTML = '';
+  // Absehen „nur halten“ (Prisma mit VEP-CDR): keine Wahl Turm/Absehen/Kombiniert
+  modeWrap.classList.toggle('hidden', Boolean(optic) && opticReticle(optic).holdOnly);
   const modes = optic ? availableModes(optic) : ['turret'];
   const mode = optic ? modeOf(combo, optic) : 'turret';
   Object.entries(OUTPUT_MODE_LABELS).forEach(([key, label]) => {
@@ -343,6 +345,7 @@ function renderResult(combo) {
     const o = holdOutput(row, optic, { mode, mag, turretClicks: clicksOf(combo) });
     // Turm: zwei Kästen; Absehen/Kombiniert: eine große Zeile über dem Absehen (Entscheidung 3A)
     if (o.mode === 'turret') out.append(outBox('Höhe', o.elevation, false, o.mode), outBox('Seite', o.windage, true, o.mode));
+    else if (opticReticle(optic).holdOnly) out.append(holdOnlyBox(o, drawableReticle(optic)));
     else out.append(holdBox(o, sfpOf(optic) ? mag : null, scaleOf(optic, o)));
     renderClickBox(combo, o);
     const advice = renderReticle(combo, optic, o);
@@ -499,7 +502,7 @@ function renderReticle(combo, optic, o) {
     const turretTag = t ? `Turm ${t.clicks < 0 ? '▼' : '▲'} ${Math.abs(t.clicks)} Kl.` : null;
     marks = {
       ghost: o.mode === 'combined' ? ghost : null,
-      tag: `Marke ${de(mark.y / scale.div)}${side}`,
+      tag: drawable.kind === 'cdr' ? holdTag(mark) : `Marke ${de(mark.y / scale.div)}${side}`,
       turretTag,
       // VPA-2: Zahlen stehen rechts der Achse → Schild links, damit es sie nicht verdeckt
       tagSide: drawable.kind === 'vpa2' ? -1 : null,
@@ -529,7 +532,7 @@ function renderReticle(combo, optic, o) {
   byId('balRetBox').classList.remove('hidden');
   byId('balRetName').textContent = retView.title;
   byId('balRetMini').innerHTML = reticleSvg(drawable, svgOpts({
-    half: f.half, cx: f.cx, cy: f.cy, glass: f.glass, id: 'balRetMiniSvg', label: retView.label, smallMark: Boolean(ffp) && view !== 'auto'
+    half: f.half, cx: f.cx, cy: f.cy, glass: f.glass, id: 'balRetMiniSvg', label: retView.label, smallMark: (Boolean(ffp) && view !== 'auto') || drawable.kind === 'cdr'
   }));
   byId('balRetCap').textContent = caption;
   renderViewChips('balRetView');
@@ -548,7 +551,7 @@ function renderReticleModal() {
   byId('balRetModalTitle').textContent = retView.title;
   byId('balRetStage').innerHTML = reticleSvg(retView.drawable, svgOpts({
     half, cx: retZoom.cx, cy: retZoom.cy, glass: f.glass, id: 'balRetBigSvg', label: retZoom.z === 1 ? retView.label : '',
-    smallMark: Boolean(retView.ffp) && retView.view !== 'auto' && retZoom.z < 3
+    smallMark: ((Boolean(retView.ffp) && retView.view !== 'auto') || retView.drawable.kind === 'cdr') && retZoom.z < 3
   }));
   renderViewChips('balRetModalView');
   byId('balRetModalCap').textContent = retView.caption;
@@ -744,6 +747,51 @@ function holdBox(o, mag, scale = { div: 1, real: false }) {
   return box;
 }
 
+// Haltewert mit Richtung: „▲4,2“ (höher halten) bzw. „R3,3“ (rechts halten), 0 ohne Zeichen
+function holdText(v, isSide) {
+  if (Math.abs(v) < 0.05) return '0';
+  return `${isSide ? (v > 0 ? 'R' : 'L') : (v > 0 ? '▲' : '▼')}${de(Math.abs(v))}`;
+}
+
+// Schild am X für Absehen ohne Skala (VEP-CDR): „4,2 tief · 3,3 L“
+function holdTag(mark) {
+  const parts = [];
+  if (Math.abs(mark.y) >= 0.05) parts.push(`${de(Math.abs(mark.y))} ${mark.y > 0 ? 'tief' : 'hoch'}`);
+  if (Math.abs(mark.x) >= 0.05) parts.push(`${de(Math.abs(mark.x))} ${mark.x < 0 ? 'L' : 'R'}`);
+  return parts.length ? parts.join(' · ') : 'auf den Punkt';
+}
+
+// Ergebnis für Absehen „nur halten“ (Prisma, Entscheidung E1): „X 4,2 MOA tief · 3,3 L“, darunter in cm halten
+function holdOnlyBox(o, drawable) {
+  const box = document.createElement('div');
+  box.className = 'col-span-2 rounded-xl bg-tactical-950 border border-gold-500/30 px-3 py-2.5 min-w-0';
+  const u = unitShort(o.elevation.unit);
+  const mark = reticleMark(o);
+  const parts = [];
+  if (Math.abs(mark.y) >= 0.05) parts.push(`${de(Math.abs(mark.y))} ${u} ${mark.y > 0 ? 'tief' : 'hoch'}`);
+  if (Math.abs(mark.x) >= 0.05) parts.push(`${de(Math.abs(mark.x))}${parts.length ? '' : ` ${u}`} ${mark.x < 0 ? 'L' : 'R'}`);
+  const big = parts.length ? `X ${parts.join(' · ')}` : 'X auf den Punkt';
+  const e = o.elevation;
+  const w = o.windage;
+  const cm = [
+    Math.abs(e.value) >= 0.05 ? `${de(e.cm, 0)} cm ${e.value > 0 ? 'höher' : 'tiefer'}` : null,
+    Math.abs(w.value) >= 0.05 ? `${de(w.cm, 0)} cm ${w.value > 0 ? 'rechts' : 'links'}` : null
+  ].filter(Boolean);
+  const dot = drawable && drawable.reticle && drawable.reticle.dot;
+  const sub = ['X aufs Ziel', cm.length ? `≈ ${cm.join(' / ')} halten` : null, dot ? `Punkt = ${de(dot, 0)} ${u}` : null].filter(Boolean).join(' · ');
+  box.innerHTML = '<div class="text-[11px] font-bold uppercase tracking-wider text-slate-400"></div>'
+    + '<div class="text-3xl font-condensed font-bold text-gold-300 leading-tight"></div>'
+    + '<div class="text-xs text-slate-300 leading-snug"></div>';
+  const [a, b, c] = box.children;
+  a.textContent = `Absehen${drawable ? ` · ${drawable.name}` : ''}`;
+  b.textContent = big;
+  c.textContent = sub;
+  box.dataset.mode = o.mode;
+  box.dataset.up = String(Math.round(e.value * 100) / 100);
+  box.dataset.right = String(Math.round(w.value * 100) / 100);
+  return box;
+}
+
 // Ausgabe-Kasten: Turm (Klicks) oder Absehen (Haltepunkt)
 function outBox(title, part, side, mode) {
   const box = document.createElement('div');
@@ -788,6 +836,8 @@ function renderTable(combo, rows, ranges, dist, optic = null) {
   const head = byId('balTableHeadRow');
   const body = byId('balTableBody');
   const unit = unitShort(optic ? optic.unit : 'mrad');
+  // Absehen „nur halten“ (Entscheidung 4A): Höhe und Seite zum Halten, keine Klick-Spalten
+  const holdOnly = Boolean(optic) && opticReticle(optic).holdOnly;
   head.innerHTML = '';
   body.innerHTML = '';
   const w = weatherOf(combo);
@@ -795,7 +845,8 @@ function renderTable(combo, rows, ranges, dist, optic = null) {
     + (state.lookAngleDeg ? ` · Winkel ${de(state.lookAngleDeg, 0)}°` : '');
   const tr = document.createElement('tr');
   tr.className = 'text-slate-400';
-  ['m', `Höhe ${unit}`, 'Klicks', `Seite ${unit}`, 'Klicks', 'm/s', 'J'].forEach((t, i) => {
+  const cols = holdOnly ? ['m', `Höhe ${unit}`, `Seite ${unit}`, 'm/s', 'J'] : ['m', `Höhe ${unit}`, 'Klicks', `Seite ${unit}`, 'Klicks', 'm/s', 'J'];
+  cols.forEach((t, i) => {
     const th = document.createElement('th');
     th.className = `px-1 py-1.5 font-semibold whitespace-nowrap ${i ? 'text-right' : 'text-left'}`;
     th.textContent = t;
@@ -813,14 +864,15 @@ function renderTable(combo, rows, ranges, dist, optic = null) {
     row.className = `cursor-pointer border-t border-white/[0.06] hover:bg-white/[0.03] ${range === dist ? 'bg-gold-500/10 text-gold-300 font-bold' : 'text-slate-200'}`;
     if (range === dist) row.setAttribute('aria-current', 'true');
     let cells;
-    if (!r) cells = [String(range), '–', '–', '–', '–', '–', '–'];
+    if (!r) cells = cols.map((_, j) => (j ? '–' : String(range)));
     else {
       const o = holdOutput(r, optic, { mode: 'turret' });
       const up = o.elevation;
       const side = o.windage;
       const clk = (c, isSide) => (c === null ? '–' : c === 0 ? '0' : `${isSide ? (c > 0 ? 'R' : 'L') : (c > 0 ? '▲' : '▼')}${Math.abs(c)}`);
       if (up.stop) stopped = true;
-      cells = [String(range), de(up.value), up.stop ? `${clk(up.stop.clicks, false)}+` : clk(up.clicks, false), de(side.value), clk(side.clicks, true), de(r.velocity, 0), r.energyJ === null ? '–' : de(r.energyJ, 0)];
+      if (holdOnly) cells = [String(range), holdText(up.value, false), holdText(side.value, true), de(r.velocity, 0), r.energyJ === null ? '–' : de(r.energyJ, 0)];
+      else cells = [String(range), de(up.value), up.stop ? `${clk(up.stop.clicks, false)}+` : clk(up.clicks, false), de(side.value), clk(side.clicks, true), de(r.velocity, 0), r.energyJ === null ? '–' : de(r.energyJ, 0)];
     }
     cells.forEach((t, j) => {
       const td = document.createElement('td');

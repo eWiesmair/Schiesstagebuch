@@ -494,7 +494,7 @@ test('VPA-2 wie Vorlage: Kombiniert mit fester Klickzahl, Schnellwahl, echte mra
 });
 
 // AR-Kombination mit der Constantine aus dem Katalog (FFP, VCO-1), erfundene .223-Munition
-async function createArCombo(page) {
+async function createArCombo(page, opticId = 'vo-constantine-1-8x24') {
   if (await page.locator('#viewMaster').isHidden()) await openMaster(page);
   await page.click('#btnNewWeapon');
   await page.fill('#weaponFormName', 'Test AR');
@@ -505,7 +505,7 @@ async function createArCombo(page) {
   await page.click('#btnWeaponFormSave');
   await openSection(page, 'masterOptics');
   await page.click('#btnNewOptic');
-  await page.selectOption('#opticFormCatalog', 'vo-constantine-1-8x24');
+  await page.selectOption('#opticFormCatalog', opticId);
   await page.click('#btnOpticFormSave');
   await openSection(page, 'masterAmmo');
   await page.click('#btnNewAmmo');
@@ -525,6 +525,38 @@ async function createArCombo(page) {
   await page.click('#btnComboFormSave');
   await expect(page.locator('#masterCombos .master-summary')).toHaveText('1');
 }
+
+test('Prisma 1x18 mit VEP-CDR: nur Absehen mit X, keine Klicks, Tafel zum Halten', async ({ page }) => {
+  await enableBallistics(page);
+  await createArCombo(page, 'vo-paragon-1x18-prism');
+  await expect(page.locator('#masterOptics')).toContainText('FFP · 1 MOA/Klick · 1× · VEP-CDR MOA');
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await visible(page, 'viewBallistics');
+  // keine Wahl Turm/Absehen/Kombiniert, keine Vergrößerung, keine Klicks
+  await expect(page.locator('#balMode')).toBeHidden();
+  await expect(page.locator('#balMagBox')).toBeHidden();
+  await expect(page.locator('#balClickBox')).toBeHidden();
+  await page.fill('#balDistance', '300');
+  await page.press('#balDistance', 'Enter');
+  const box = page.locator('#balOut > div').first();
+  await expect(box).toHaveAttribute('data-mode', 'reticle');
+  await expect(box).toContainText(/^Absehen · VEP-CDR MOAX \d+,\d MOA tief/);
+  await expect(box).toContainText('X aufs Ziel · ≈');
+  await expect(box).toContainText('Punkt = 2 MOA');
+  await expect(box).not.toContainText('Kl.');
+  // Grafik: ganzes Absehen (Ring) im Bild, X darin, Schild ohne „Marke“
+  await expect(page.locator('#balRetName')).toHaveText('Absehen VEP-CDR MOA');
+  await expect(page.locator('#balRetView [data-view]')).toHaveCount(0);
+  expect(Number(await page.locator('#balRetMini svg').getAttribute('data-half'))).toBeGreaterThanOrEqual(48);
+  const mark = page.locator('#balRetMini [data-mark="x"]');
+  expect(Math.abs(Number(await mark.getAttribute('data-y')) - await outNumber(page, 0))).toBeLessThanOrEqual(0.06);
+  await expect(page.locator('#balRetMini [data-tag$="tief"]')).toHaveCount(1);
+  await expect(page.locator('#balRetCap')).toHaveText(/^X aufs Ziel legen: \d+,\d MOA unter der Mitte$/);
+  // Tafel ohne Klick-Spalten, Höhe zum Halten mit ▲
+  await expect(page.locator('#balTableHeadRow th')).toHaveText(['m', 'Höhe MOA', 'Seite MOA', 'm/s', 'J']);
+  await expect(page.locator('#balTableBody tr[data-range="300"] td').nth(1)).toHaveText(/^▲\d+,\d$/);
+});
 
 test('VCO-1 (FFP): Fallpunkte nach Herstellerzeichnung, komplettes Absehen, Ansicht nach Vergrößerung', async ({ page }) => {
   await enableBallistics(page);

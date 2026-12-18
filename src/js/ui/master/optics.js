@@ -89,7 +89,7 @@ function updateOpticFormVisibility() {
   const drawable = reticle ? drawableReticle({ reticleId: reticle.id }) : null;
   const preview = byId('opticFormReticlePreview');
   preview.classList.toggle('hidden', !drawable);
-  preview.innerHTML = drawable ? reticleSvg(drawable, { half: drawable.kind === 'vpa2' ? 11 : 7, id: 'opticRetPrev' }) : '';
+  preview.innerHTML = drawable ? reticleSvg(drawable, { half: drawable.kind === 'vpa2' ? 11 : drawable.kind === 'cdr' ? 48 : 7, id: 'opticRetPrev' }) : '';
   const unit = unitLabel(byId('opticFormUnit').value);
   const hints = [`Winkel in ${unit}; Eingaben in cm auf 100 m werden umgerechnet (1 cm = 0,1 mrad).`];
   if (reticle) {

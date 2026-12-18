@@ -11,6 +11,7 @@ const fromCatalog = (id) => sanitizeOptic({ ...OPTIC_CATALOG.find(c => c.catalog
 const PARAGON = fromCatalog('vo-paragon-3-15x50'); // SFP, 10×, VPA-2
 const CONSTANTINE = fromCatalog('vo-constantine-1-8x24'); // FFP, VCO-1 mit Fallpunkten
 const RANGER = fromCatalog('steiner-ranger6-3-18x56'); // 4A-I ohne Haltemarken
+const PRISM = fromCatalog('vo-paragon-1x18-prism'); // VEP-CDR, MOA, nur halten
 const CUSTOM_MIL = sanitizeOptic({ id: 'opt_mil', name: 'Testoptik', focalPlane: 'ffp', unit: 'mrad', clickValue: 0.1, reticleName: 'Eigenes' });
 const CUSTOM_MOA = sanitizeOptic({ id: 'opt_moa', name: 'Testoptik MOA', focalPlane: 'ffp', unit: 'moa', clickValue: 0.25, reticleName: 'Eigenes' });
 
@@ -253,6 +254,22 @@ describe('SVG', () => {
     // Schild links des X (endet vor der Achse, wo rechts die Zahlen stehen)
     const rect = svg.match(/<g data-tag="Marke 2,1"><rect x="([-\d.]+)" y="[-\d.]+" width="([\d.]+)"/);
     expect(Number(rect[1]) + Number(rect[2])).toBeLessThan(0);
+  });
+
+  it('VEP-CDR (Prisma): Ring, vier Marken, Punkt 2 MOA; Ausschnitt immer mit ganzem Absehen (3A)', () => {
+    const d = drawableReticle(PRISM);
+    expect(d).toMatchObject({ kind: 'cdr', unit: 'moa', name: 'VEP-CDR MOA' });
+    expect(reticleExtent(d)).toBeNull();
+    expect(reticleViews(d)).toBeNull();
+    // ganzes Absehen (Pfeile bis 44 MOA) im Bild, auch wenn das X nah an der Mitte liegt; weit weg → größer
+    expect(viewFrame(d, 'auto', { x: -2.8, y: 4 })).toEqual({ cx: 0, cy: 0, half: 48, glass: null });
+    expect(viewFrame(d, 'auto', { x: 0, y: 60 }).half).toBe(68);
+    const svg = reticleSvg(d, { mark: { x: -2.8, y: 4 }, half: 48, id: 'c', smallMark: true, marks: { tag: '4,0 tief · 2,8 L', line: 'center' } });
+    expect(svg.match(/<path /g)).toHaveLength(4); // Ring-Bögen zwischen den Marken
+    expect(svg.match(/<polygon /g)).toHaveLength(4); // Pfeile links/rechts/oben, Marke unten
+    expect(svg).toContain('points="0,37.5'); // untere Marke 7 yd
+    expect(svg).toMatch(/<circle cx="0" cy="0" r="1" fill="#d32f2f"\/>/); // Punkt 2 MOA
+    expect(svg).toContain('data-tag="4,0 tief · 2,8 L"');
   });
 
   it('Hilfsraster trägt die Beschriftung, ohne Absehen nichts', () => {

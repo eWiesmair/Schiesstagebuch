@@ -8,6 +8,7 @@ import { MOA_PER_MRAD } from '../src/js/core/shotPlot.js';
 // Erfundene Optiken und Zeilen (Form wie computeShots)
 const MRAD = sanitizeOptic({ id: 'opt_t', name: 'Testoptik', focalPlane: 'ffp', unit: 'mrad', clickValue: 0.1, reticleName: 'Eigenes' });
 const MOA = sanitizeOptic({ id: 'opt_m', name: 'Testoptik MOA', focalPlane: 'ffp', unit: 'moa', clickValue: 0.25, reticleName: 'Eigenes' });
+const PRISM = sanitizeOptic({ ...OPTIC_CATALOG.find(c => c.catalogId === 'vo-paragon-1x18-prism'), id: 'opt_p' }); // nur halten
 const RANGER = sanitizeOptic({ ...OPTIC_CATALOG.find(c => c.catalogId === 'steiner-ranger6-3-18x56'), id: 'opt_r' }); // Zero-Stop 7,4
 const row = (range, upMrad, rightMrad, velocity = 700, energyJ = 2000) => ({ range, upMrad, rightMrad, velocity, energyJ });
 const DATE = new Date(2026, 11, 18, 9, 30);
@@ -113,5 +114,17 @@ describe('Schusstafel zum Mitnehmen: Druck und Bild', () => {
     renderDopeCardTo(ctx, small, a);
     small.body.flat().forEach(t => expect(texts).toContain(t));
     expect(texts).toContain(small.title);
+  });
+});
+
+describe('Tafel für Absehen „nur halten“ (Prisma, Entscheidung 4A)', () => {
+  it('ohne Klick-Spalten: Höhe und Seite in MOA zum Halten mit Richtung', () => {
+    const card = base({ optic: PRISM });
+    expect(card.columns).toEqual(['m', 'Höhe MOA', 'Seite MOA', 'je 1 m/s MOA', 'm/s', 'J']);
+    const k = MOA_PER_MRAD;
+    expect(card.body[0]).toEqual(['100', '0', `R${(0.4 * k).toFixed(1).replace('.', ',')}`, ((0.12 - 0.02) * k).toFixed(2).replace('.', ','), '700', '2000']);
+    expect(card.body[1][1]).toBe(`▲${(1.23 * k).toFixed(1).replace('.', ',')}`);
+    expect(card.body[2]).toEqual(['300', '–', '–', '–', '–', '–']);
+    expect(card.foot[0]).toMatch(/^Werte zum Halten \(Absehen\)/);
   });
 });
