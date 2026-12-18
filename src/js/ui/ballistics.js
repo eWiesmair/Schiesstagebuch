@@ -6,6 +6,7 @@ import {
   availableModes, defaultGrid, defaultMode, gridRanges, holdOutput, magRange, OUTPUT_MODE_LABELS, opticReticle,
   sanitizeCalcState, sanitizeGrid, windText
 } from '../core/ballistics/hold.js';
+import { autoHalf, drawableReticle, markCaption, markOutside, reticleMark, reticleSvg } from '../core/ballistics/reticleDraw.js';
 import { buildSetup, computeShots, resultNotes } from '../core/ballistics/shots.js';
 import { comboLabel } from '../core/combos.js';
 import { dbGetMeta, dbSetMeta } from '../core/db.js';
@@ -24,6 +25,10 @@ const unitShort = (unit) => (unit === 'moa' ? 'MOA' : 'mrad');
 let state = sanitizeCalcState(null);
 let loaded = false;
 let saveTimer = null;
+// Absehen-Grafik: was zuletzt gezeichnet wurde (für das Vollbild) und Zoom/Ausschnitt im Vollbild
+let retView = null;
+const retZoom = { z: 1, cx: 0, cy: 0 };
+const MAX_RET_ZOOM = 8;
 
 // Gemerkte Eingaben beim Start laden (gerätebezogen)
 export async function loadBallisticsCalc() {
@@ -87,6 +92,7 @@ export function renderBallisticsView() {
       ? 'Noch keine Kombination. Lege in den Stammdaten Waffe, Optik und Munition an und verbinde sie zu einer Kombination.'
       : 'Die Funktion „Ballistik“ ist aus. Du kannst sie unter Einstellungen → Funktionen einschalten.';
     byId('btnBalEmptyGo').textContent = store.ballisticsEnabled ? 'Kombination anlegen' : 'Zu den Funktionen';
+    hideReticle();
     return;
   }
   empty.classList.add('hidden');
@@ -217,6 +223,7 @@ function renderResult(combo) {
   if (!calc.ok) {
     if (calc.missing) byId('balMissingText').textContent = `Für die Rechnung fehlt: ${calc.missing.join(', ')}.`;
     else addLine(warn, calc.error || 'Keine Rechnung möglich.', 'text-amber-300 text-sm');
+    hideReticle();
     renderTable(combo, null, ranges, dist);
     return;
   }
@@ -224,10 +231,12 @@ function renderResult(combo) {
   const [row, ...tableRows] = result.rows;
   if (!row) {
     addLine(warn, `Das Geschoss erreicht ${dist} m nicht.`, 'text-amber-300 text-sm');
+    hideReticle();
   } else {
     const mode = modeOf(combo, optic);
     const o = holdOutput(row, optic, { mode, mag: magOf(combo, optic) });
     out.append(outBox('Höhe', o.elevation, false, o.mode), outBox('Seite', o.windage, true, o.mode));
+    renderReticle(combo, optic, o);
     [
       ['V0', `${de(result.v0, 0)} m/s`],
       ['v', `${de(row.velocity, 0)} m/s`],
@@ -244,6 +253,188 @@ function renderResult(combo) {
   }
   [...resultNotes(result, setup), ...calc.hints].forEach(t => addLine(notes, t, 'text-[11px] text-slate-400'));
   renderTable(combo, tableRows, ranges, dist, optic);
+}
+
+/* ------------------------------ Absehen-Grafik ------------------------------ */
+function hideReticle() {
+  byId('balRetBox').classList.add('hidden');
+  byId('balRetMini').innerHTML = '';
+  retView = null;
+  if (isReticleModalOpen()) closeReticleModal();
+}
+
+// Absehen mit X (nur in den Modi Absehen/Kombiniert und nur für Absehen mit Haltemarken bzw. eigene Absehen)
+function renderReticle(combo, optic, o) {
+  const drawable = o.mode !== 'turret' ? drawableReticle(optic) : null;
+  if (!drawable) { hideReticle(); return; }
+  const mark = reticleMark(o);
+  const ret = opticReticle(optic);
+  const mag = magOf(combo, optic);
+  const sfp = ret.focalPlane === 'sfp' && ret.calibrationMag !== null;
+  const grid = drawable.kind === 'grid';
+  retView = {
+    comboId: combo.id,
+    drawable,
+    mark,
+    label: grid ? 'Hilfsraster – nicht dein Absehen' : '',
+    caption: markCaption(mark, drawable.unit, { combined: o.mode === 'combined', outside: markOutside(drawable, mark) }),
+    title: `${grid ? `Hilfsraster (${unitShort(drawable.unit)})` : `Absehen ${drawable.name}`}${sfp ? ` · ${de(mag, mag % 1 ? 1 : 0)}×` : ''}`,
+    sfp
+  };
+  byId('balRetBox').classList.remove('hidden');
+  byId('balRetName').textContent = retView.title;
+  byId('balRetMini').innerHTML = reticleSvg(drawable, { mark, id: 'balRetMiniSvg', label: retView.label });
+  byId('balRetCap').textContent = retView.caption;
+  if (isReticleModalOpen()) renderReticleModal();
+}
+
+const isReticleModalOpen = () => !byId('balRetModal').classList.contains('hidden');
+
+function renderReticleModal() {
+  if (!retView) return;
+  const base = autoHalf(retView.mark, retView.drawable.unit);
+  const half = base / retZoom.z;
+  byId('balRetModalTitle').textContent = retView.title;
+  byId('balRetStage').innerHTML = reticleSvg(retView.drawable, {
+    mark: retView.mark, half, cx: retZoom.cx, cy: retZoom.cy, id: 'balRetBigSvg', label: retZoom.z === 1 ? retView.label : ''
+  });
+  byId('balRetModalCap').textContent = retView.caption;
+  byId('btnBalRetZoomIn').disabled = retZoom.z >= MAX_RET_ZOOM;
+  byId('btnBalRetZoomOut').disabled = retZoom.z <= 1;
+  const combo = currentCombo();
+  const optic = combo ? opticOf(combo) : null;
+  byId('balRetModalMagBox').classList.toggle('hidden', !retView.sfp || !optic);
+  if (retView.sfp && optic) {
+    const range = magRange(optic);
+    const mag = magOf(combo, optic);
+    const input = byId('balRetModalMag');
+    input.min = String(range.min);
+    input.max = String(range.max);
+    input.value = String(mag);
+    byId('balRetModalMagText').textContent = byId('balMagText').textContent;
+  }
+}
+
+// Zoom um einen Punkt (Absehen-Einheiten); bei z = 1 wieder mittig
+function zoomReticle(factor, at = null) {
+  if (!retView) return;
+  const z = Math.min(MAX_RET_ZOOM, Math.max(1, retZoom.z * factor));
+  if (at) {
+    const k = retZoom.z / z;
+    retZoom.cx = at.x - (at.x - retZoom.cx) * k;
+    retZoom.cy = at.y - (at.y - retZoom.cy) * k;
+  }
+  retZoom.z = z;
+  clampPan();
+  renderReticleModal();
+}
+
+// Knöpfe: Ausschnitt auf die Mitte zwischen Absehen-Mitte und X legen (beides im Bild);
+// passt beides nicht mehr hinein, auf das X
+function stepReticleZoom(factor) {
+  if (!retView) return;
+  retZoom.z = Math.min(MAX_RET_ZOOM, Math.max(1, retZoom.z * factor));
+  const half = autoHalf(retView.mark, retView.drawable.unit) / retZoom.z;
+  const { x, y } = retView.mark;
+  const both = Math.max(Math.abs(x), Math.abs(y)) / 2 + half * 0.25 <= half;
+  retZoom.cx = both ? x / 2 : x;
+  retZoom.cy = both ? y / 2 : y;
+  clampPan();
+  renderReticleModal();
+}
+
+function resetReticleZoom() {
+  retZoom.z = 1;
+  clampPan();
+  renderReticleModal();
+}
+
+function clampPan() {
+  if (retZoom.z <= 1) { retZoom.cx = 0; retZoom.cy = 0; return; }
+  const base = autoHalf(retView.mark, retView.drawable.unit);
+  const lim = base * 1.6;
+  retZoom.cx = Math.min(lim, Math.max(-lim, retZoom.cx));
+  retZoom.cy = Math.min(lim, Math.max(-lim, retZoom.cy));
+}
+
+export function openReticleModal() {
+  if (!retView) return;
+  retZoom.z = 1;
+  retZoom.cx = 0;
+  retZoom.cy = 0;
+  byId('balRetModal').classList.remove('hidden');
+  renderReticleModal();
+  byId('btnBalRetClose').focus();
+}
+
+export function closeReticleModal() {
+  const wasOpen = isReticleModalOpen();
+  byId('balRetModal').classList.add('hidden');
+  byId('balRetStage').innerHTML = '';
+  if (wasOpen && !byId('balRetBox').classList.contains('hidden')) byId('btnBalRetBig').focus();
+}
+
+// Bildschirm-Punkt → Absehen-Einheiten im aktuellen Ausschnitt
+function stagePoint(clientX, clientY) {
+  const rect = byId('balRetStage').getBoundingClientRect();
+  const base = autoHalf(retView.mark, retView.drawable.unit);
+  const half = base / retZoom.z;
+  return {
+    x: retZoom.cx - half + ((clientX - rect.left) / rect.width) * 2 * half,
+    y: retZoom.cy - half + ((clientY - rect.top) / rect.height) * 2 * half
+  };
+}
+
+// Zwei Finger: zoomen; ein Finger/Maus: verschieben; Doppeltipp: ganz zeigen; Mausrad: zoomen
+function bindReticleGestures() {
+  const stage = byId('balRetStage');
+  const pointers = new Map();
+  let pinch = null;
+  let drag = null;
+  let lastTap = 0;
+  stage.addEventListener('pointerdown', (e) => {
+    if (!retView) return;
+    stage.setPointerCapture?.(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y), z: retZoom.z };
+      drag = null;
+    } else if (pointers.size === 1) {
+      drag = { x: e.clientX, y: e.clientY, cx: retZoom.cx, cy: retZoom.cy };
+      const now = Date.now();
+      if (now - lastTap < 320) { resetReticleZoom(); lastTap = 0; drag = null; return; }
+      lastTap = now;
+    }
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!retView || !pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pointers.size >= 2) {
+      const [a, b] = [...pointers.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinch.dist > 0) zoomReticle((pinch.z * d) / pinch.dist / retZoom.z, stagePoint((a.x + b.x) / 2, (a.y + b.y) / 2));
+    } else if (drag && retZoom.z > 1) {
+      const rect = stage.getBoundingClientRect();
+      const half = autoHalf(retView.mark, retView.drawable.unit) / retZoom.z;
+      retZoom.cx = drag.cx - ((e.clientX - drag.x) / rect.width) * 2 * half;
+      retZoom.cy = drag.cy - ((e.clientY - drag.y) / rect.height) * 2 * half;
+      clampPan();
+      renderReticleModal();
+    }
+  });
+  const end = (e) => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch = null;
+    if (!pointers.size) drag = null;
+  };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+  stage.addEventListener('wheel', (e) => {
+    if (!retView) return;
+    e.preventDefault();
+    zoomReticle(e.deltaY < 0 ? 1.25 : 0.8, stagePoint(e.clientX, e.clientY));
+  }, { passive: false });
 }
 
 function addLine(wrap, text, cls) {
@@ -409,10 +600,17 @@ export function bindBallisticsEvents(goToCombos, goToFeatures) {
     const combo = currentCombo();
     if (b && !b.disabled && combo) update(() => { state.modes[combo.id] = b.dataset.mode; });
   });
-  byId('balMag').addEventListener('input', (e) => {
+  ['balMag', 'balRetModalMag'].forEach(id => byId(id).addEventListener('input', (e) => {
     const combo = currentCombo();
     if (combo) update(() => { state.mags[combo.id] = Number(e.target.value); });
-  });
+  }));
+  byId('btnBalRetBig').addEventListener('click', openReticleModal);
+  byId('balRetMini').addEventListener('click', openReticleModal);
+  byId('btnBalRetClose').addEventListener('click', closeReticleModal);
+  byId('balRetModal').addEventListener('click', (e) => { if (e.target.id === 'balRetModal') closeReticleModal(); });
+  byId('btnBalRetZoomIn').addEventListener('click', () => stepReticleZoom(1.5));
+  byId('btnBalRetZoomOut').addEventListener('click', () => stepReticleZoom(1 / 1.5));
+  bindReticleGestures();
   // Zahlenfelder: beim Verlassen bzw. Enter übernehmen; ungültige Eingaben stellt die Anzeige wieder her
   const fields = {
     balDistance: () => { const n = readNumber('balDistance', 5, 2000); if (n !== null) state.distanceM = Math.round(n); },

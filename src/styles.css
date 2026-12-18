@@ -75,3 +75,6 @@
   body.print-record #recordSheet .tn-doc { padding: 0; width: 186mm; box-shadow: none; }
   body.print-record * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Ballistik: Absehen-Grafik füllt ihren (quadratischen) Rahmen */
+#balRetMini > svg, #balRetStage > svg, #opticFormReticlePreview > svg { display: block; width: 100%; height: 100%; }

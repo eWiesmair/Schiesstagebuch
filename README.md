@@ -207,6 +207,11 @@ verlässt sie die App.
   für die eingestellte Vergrößerung umgerechnet, Start bei der Kalibrier-Vergrößerung; bei Fallpunkt-Absehen wie VCO-1
   der nächste Punkt plus Rest) oder **Kombiniert** (Höhe am Turm, Wind im Absehen); voreingestellt nach der Optik:
   Türme mit Kappe und Absehen mit Haltemarken → Absehen, sonst Turm, Absehen ohne Haltemarken (4A-I) nur Turm.
+  Bei Absehen und Kombiniert zeigt eine **Absehen-Grafik** das echte Absehen (VPA-2, VCO-1 mit Fallpunkten; eigenes
+  Absehen als beschriftetes Hilfsraster in mrad/MOA) mit einem **X**: diese Stelle aufs Ziel legen (Fall → unter der
+  Mitte, Wind von rechts → links); bei SFP für die eingestellte Vergrößerung, jenseits der Teilung mit Hinweis
+  „Turm benutzen“. Antippen bzw. „Groß“ öffnet das Vollbild (zwei Finger zoomen, ziehen verschiebt, Doppeltipp zeigt
+  alles, + / −, Vergrößerung; Zurück-Taste und Escape schließen). Die Optik-Stammdaten zeigen das gewählte Absehen als Vorschau.
   Dazu V0, Geschwindigkeit, Energie, Flugzeit; Zero-Stop: reicht der Weg über Null nicht, Klicks bis zum Anschlag plus
   Rest zum Halten (Tafel: „+“); Warnungen (unter dem Fleck mit Zero-Stop, mehr als die Hälfte des Verstellwegs, Schallgrenze), Hinweise zu Drallstabilität und Kombination. **Schusstafel**: Raster nach
   Fleck (bis 75 m: 25–200 m alle 25 m, sonst 100–600 m alle 50 m; von/bis/Schritt änderbar, je Kombination), Höhe und
@@ -345,12 +350,13 @@ src/
       competition.js  Name, Platzierung, Gesamtergebnis (Siegerehrung, Bewerb ohne Ablauf), Bericht/Notiz, Textumbruch
       masterdata.js   Stammdaten: Waffen & Wertungsmodi (bestimmen die Icons), Munition zur Waffe, Laufdaten je Kaliber
       optics.js       Stammdaten Optik (Ballistik): Datensatz, Winkel lesen (mrad/MOA/cm auf 100 m), Optik-Katalog
-      reticles.js     Absehen-Katalog (Ballistik): Einheit, Bildebene, Kalibrierung, Haltemarken
+      reticles.js     Absehen-Katalog (Ballistik): Einheit, Bildebene, Kalibrierung, Haltemarken, Maße zum Zeichnen
       combos.js       Stammdaten Kombination (Ballistik): Waffe + Kaliber + Optik + Munition, Visierhöhe, Fleck, V0
       ballistics/     Rechenkern: dragTables (G1/G7-Normtabellen), atmosphere (Luftdichte, Schall), trajectory
                       (Punktmasse, Runge-Kutta, Wind, Schusswinkel, Fleck), stability (Miller, Drall-Abdrift),
                       shots (Kombination → Korrekturen in mrad/MOA/Klicks, V, Energie), hold (Turm/Absehen,
-                      SFP-Umrechnung, Fallpunkte, Verstellweg, Tafel-Raster, gemerkte Eingaben)
+                      SFP-Umrechnung, Fallpunkte, Verstellweg, Tafel-Raster, gemerkte Eingaben),
+                      reticleDraw (Absehen als SVG mit X-Haltepunkt, Hilfsraster, Teilung)
       ranges.js       Stammdaten: Schießstände, Adresse, Google-Maps-Route
       people.js       Stammdaten: Schütze und Vereine; authority.js Behördenkontakte & Kontrollen
       refs.js         Verknüpfung Eintrag ↔ Stammdaten über IDs (Zuordnung älterer Einträge, Namen nachführen)

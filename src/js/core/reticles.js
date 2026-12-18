@@ -1,5 +1,6 @@
 // Absehen-Katalog (Ballistik): eingebaute Absehen mit Herstellerangaben. Die Optik verweist über reticleId darauf.
-// Phase 1 nutzt Einheit, Bildebene, Kalibrier-Vergrößerung und ob es Haltemarken gibt; die Zeichnung folgt in Phase 2.
+// Phase 1 nutzt Einheit, Bildebene, Kalibrier-Vergrößerung und ob es Haltemarken gibt; Phase 2 zeichnet Absehen mit
+// Haltemarken daraus (core/ballistics/reticleDraw.js).
 
 export const RETICLES = [
   {
@@ -23,6 +24,8 @@ export const RETICLES = [
     ],
     centerDot: 0.1, // Leuchtpunkt-Ø
     postsFrom: 6, // dicke Balken (0,5 breit) ab 6 mrad, unten ab 11
+    postsBottomFrom: 11,
+    postWidth: 0.5,
     note: 'Haltepunkte in mrad, stimmen bei 10×'
   },
   {
@@ -41,6 +44,9 @@ export const RETICLES = [
       { label: '7', mrad: 4.25 },
       { label: '8', mrad: 5.56 }
     ],
+    horseshoe: 3.5, // Ø des Hufeisens (unten offen)
+    centerDot: 0.3, // Leuchtpunkt-Ø
+    // Wind-Punkte und Entfernungsmesser: Abstände stehen nicht im Datenblatt → nicht gezeichnet
     note: 'Hufeisen 3,5 mil, Punkt 0,3 mil, Fallpunkte 4–8'
   },
   {

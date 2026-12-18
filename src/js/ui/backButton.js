@@ -1,5 +1,6 @@
 // Zurück-Taste (Android-Navigationsleiste, Browser): erst offene Dialoge schließen, dann zur vorherigen Ansicht.
 import { store } from '../store.js';
+import { closeReticleModal } from './ballistics.js';
 import { closeConfirm, closeZoomModal } from './dialogs.js';
 import { byId } from './dom.js';
 import { isEditingFromEntry, switchView } from './editor.js';
@@ -17,6 +18,7 @@ import { closeShotPlot } from './shotPlot.js';
 const OVERLAYS = [
   ['confirmModal', closeConfirm],
   ['zoomModal', closeZoomModal],
+  ['balRetModal', closeReticleModal],
   ['shotPlotModal', closeShotPlot],
   ['pngModal', closePngModal],
   ['moveRunModal', closeMoveRunModal],

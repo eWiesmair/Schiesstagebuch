@@ -58,6 +58,12 @@ test('Optik aus dem Katalog und eigene Eingabe (cm auf 100 m) – bleibt nach Ne
   await expect(page.locator('#opticFormAboveZero')).toHaveValue('7,4');
   await expect(page.locator('#opticFormReticle')).toHaveValue('4a-i');
   await expect(page.locator('#opticFormReticleNameWrap')).toBeHidden();
+  // Vorschau nur für gezeichnete Absehen mit Haltemarken (4A-I hat keine)
+  await expect(page.locator('#opticFormReticlePreview')).toBeHidden();
+  await page.selectOption('#opticFormReticle', 'vpa2');
+  await expect(page.locator('#opticFormReticlePreview svg[data-kind="vpa2"]')).toBeVisible();
+  await page.selectOption('#opticFormReticle', '4a-i');
+  await expect(page.locator('#opticFormReticlePreview')).toBeHidden();
   await page.click('#btnOpticFormSave');
   await expect(page.locator('#opticList')).toContainText('SFP · 0,1 mrad/Klick · 3–18× · 4A-I · Zero-Stop');
 
@@ -325,4 +331,61 @@ test('Ballistik-Rechner: Kachel, Turm/Absehen mit SFP, Wind als Uhrzeit, Schusst
   await visible(page, 'viewHome');
   await enableBallistics(page, false);
   await expect(page.locator('#homeTileBallistics')).toBeHidden();
+});
+
+test('Absehen-Grafik: X an der richtigen Stelle, Vollbild mit Zoom, Zurück schließt nur das Vollbild', async ({ page }) => {
+  await enableBallistics(page);
+  await createKkCombo(page);
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await visible(page, 'viewBallistics');
+
+  // Turm: keine Grafik
+  await expect(page.locator('#balRetBox')).toBeHidden();
+
+  // Wind von links (9 Uhr) → nach links halten → X rechts der Mitte; Fall auf 100 m → X unter der Mitte
+  for (let i = 0; i < 6; i++) await page.click('#btnBalWindPlus');
+  await page.click('#balClock [data-clock="9"]');
+  await page.click('#balMode [data-mode="reticle"]');
+  await expect(page.locator('#balRetBox')).toBeVisible();
+  await expect(page.locator('#balRetName')).toHaveText('Absehen VPA-2 MIL · 10×');
+  const mark = page.locator('#balRetMini [data-mark="x"]');
+  const at10 = { x: Number(await mark.getAttribute('data-x')), y: Number(await mark.getAttribute('data-y')) };
+  expect(at10.x).toBeGreaterThan(0);
+  expect(at10.y).toBeGreaterThan(0);
+  expect(Math.abs(at10.y - await outNumber(page, 0))).toBeLessThanOrEqual(0.06);
+  await expect(page.locator('#balRetCap')).toContainText(/^X aufs Ziel legen: \d+,\d mrad unter der Mitte, \d+,\d rechts$/);
+
+  // SFP: bei 5× halbe Ablesung
+  await page.locator('#balMag').fill('5');
+  await expect(page.locator('#balRetName')).toHaveText('Absehen VPA-2 MIL · 5×');
+  await expect.poll(async () => Number(await mark.getAttribute('data-y'))).toBeCloseTo(at10.y / 2, 1);
+
+  // Kombiniert: Höhe am Turm → X nur seitlich
+  await page.click('#balMode [data-mode="combined"]');
+  await expect(mark).toHaveAttribute('data-y', '0');
+  await expect(page.locator('#balRetCap')).toContainText('Höhe am Turm gedreht');
+
+  // Vollbild: Zoom, Vergrößerung, Zurück-Taste schließt nur das Vollbild
+  await page.click('#balMode [data-mode="reticle"]');
+  await page.click('#btnBalRetBig');
+  await expect(page.locator('#balRetModal')).toBeVisible();
+  await expect(page.locator('#btnBalRetZoomOut')).toBeDisabled();
+  const half = async () => Number(await page.locator('#balRetStage svg').getAttribute('data-half'));
+  const full = await half();
+  await page.click('#btnBalRetZoomIn');
+  await expect.poll(half).toBeLessThan(full);
+  await expect(page.locator('#balRetStage [data-mark="x"]')).toHaveCount(1);
+  await page.locator('#balRetModalMag').fill('10');
+  await expect(page.locator('#balRetModalTitle')).toHaveText('Absehen VPA-2 MIL · 10×');
+  await expect(page.locator('#balMagText')).toHaveText('10× – Absehen stimmt');
+  await page.goBack();
+  await expect(page.locator('#balRetModal')).toBeHidden();
+  await expect(page.locator('#viewBallistics')).toBeVisible();
+
+  // Escape schließt ebenfalls
+  await page.click('#balRetMini');
+  await expect(page.locator('#balRetModal')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#balRetModal')).toBeHidden();
 });

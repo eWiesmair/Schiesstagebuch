@@ -1,38 +1,35 @@
 # HANDOFF
-- **Datum:** 2026-12-17 | **Branch/Tag:** `claude/nifty-cerf-3xzl4x` (PR „Ballistik Phase 1 · Rechner + Schusstafel“, Basis main nach #162) | **Status:** `stabil`
+- **Datum:** 2026-12-18 | **Branch/Tag:** `claude/nifty-cerf-3xzl4x` (PR „Ballistik Phase 2 · Absehen-Grafik“, Basis main nach #163) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu: Ballistik Phase 1, PR 3 – Rechner + Schusstafel** (Konzept-Entscheidungen 1A–5A vom Nutzer freigegeben).
-  - **Startseite:** Zeile `#homeTileBallistics` unter Erfassen/Tagebuch, nur mit `ballisticsEnabled`; ohne Kombination → Stammdaten → Kombinationen.
-  - **Ansicht `ballistics`** (`switchView('ballistics')`, Titel „Ballistik“): Kombination, Entfernung (Zahl ± Rasterschritt, Schnellwahl-Chips aus dem Tafel-Raster), Wind m/s + Uhr-Auswahl (SVG, `data-clock`), Wetter (°C, hPa am Ort; Start = Fleck-Wetter, Knopf „Fleck-Wetter“), Schusswinkel.
-  - **Ausgabe** Turm / Absehen / Kombiniert (Höhe Turm, Wind Absehen); Start nach Optik: Kappen + Katalog-Haltemarken → Absehen, sonst Turm; 4A-I (ohne Haltemarken) nur Turm. SFP: Vergrößerungsregler (Start Kalibrier-Vergrößerung), Ablesung = wahrer Winkel × Vergrößerung / Kalibrier-Vergrößerung. VCO-1: nächster Fallpunkt + Rest. Zero-Stop: Klicks bis Anschlag + Rest halten (Tafel „▲74+“).
-  - Warnungen: unter dem Fleck mit Zero-Stop, > ½ Verstellweg Höhe/Seite, fehlender Klickwert, SFP ohne Kalibrier-Vergrößerung, Mach 0,9–1,2; Hinweise Drallstabilität/Schallgrenze/Kombination.
-  - **Schusstafel:** Raster Fleck ≤ 75 m → 25–200/25, sonst 100–600/50; von/bis/Schritt je Kombination, max. 60 Zeilen; Spalten m, Höhe, Klicks, Seite, Klicks, m/s, J (Turm-Ausgabe, eingegebener Wind); Zeile antippen → Entfernung.
-  - **Gemerkt nur auf dem Gerät:** Meta `ballisticsCalc` `{ comboId, distanceM, windSpeed, windClock, tempC, pressureHpa, lookAngleDeg, modes{}, mags{}, grids{} }` (tempC/pressureHpa null = Fleck-Wetter), nicht abgeglichen, nicht im Backup.
-  - Verifiziert lokal: Lint, 666 Unit-Tests, E2E 188/188 (Desktop + Pixel 7); Screenshots vorher/nachher (Pixel 7, erfundene Daten). `e2e-firebase` nur in der CI.
-- **#162:** Kombinationen (Meta `customCombos`, Sync-Art `combo`) + Rechenkern `core/ballistics/` (G1/G7, RK4 0,5 ms, Luftdichte, Wind, Winkel, Fleck, Miller/Litz); Flugbahn gegen py-ballisticcalc 2.1.0 geprüft (max. 0,004 mrad / 0,1 m/s / 1 mm).
-- **#161:** Funktion „Ballistik“, Optiken mit Katalog (Paragon/VPA-2, Constantine/VCO-1, Ranger 6/4A-I), Laufdaten je Kaliber, Ballistik-Block der Munition; Schema 6. **#160:** Phase 0 (Visierkorrektur/Streuung als Winkel).
+- **Neu: Ballistik Phase 2, PR 1 – Absehen-Grafik** (Konzept Phase 2, Entscheidungen 1A–6A vom Nutzer freigegeben; Entwurf: https://claude.ai/artifact/GJkMz7UL8P2myiEojzoUsm).
+  - Rechner, Modus Absehen/Kombiniert: `#balRetBox` unter dem Ergebnis mit SVG des Absehens und **X** = Stelle des Absehens, die aufs Ziel kommt (Fall → unter der Mitte, Korrektur rechts/Wind von rechts → X links). Kombiniert: X nur seitlich („Höhe am Turm gedreht“). SFP: Werte für die eingestellte Vergrößerung (aus `holdOutput`).
+  - Gezeichnet: VPA-2 (Skala 5/10, Wind-Punktreihen, Balken ab 6 bzw. 11, Leuchtpunkt), VCO-1 (Hufeisen Ø 3,5 unten offen, Punkt 0,3, Fallpunkte 4–8 beschriftet; Wind-Punkte/Entfernungsmesser fehlen mangels Maßen). Eigenes Absehen → Hilfsraster in mrad bzw. MOA, beschriftet „Hilfsraster – nicht dein Absehen“. 4A-I (ohne Haltemarken) und Modus Turm → keine Grafik.
+  - Jenseits der Teilung (VPA-2 > 10 unten/±5 seitlich, VCO-1 unter letztem Fallpunkt; Toleranz 0,25) Hinweis „außerhalb der Teilung – Turm benutzen“.
+  - **Vollbild** `#balRetModal` (in `views/dialogs.html`): + / − (Ausschnitt auf Mitte zwischen Absehen-Mitte und X, sonst auf X), Pinch-Zoom, Ziehen, Doppeltipp = ganz, Mausrad, Vergrößerungsregler (gleicher Zustand wie im Rechner); Zurück-Taste (`backButton.js` OVERLAYS) und Escape schließen.
+  - Stammdaten Optik: `#opticFormReticlePreview` zeigt VPA-2/VCO-1 ohne X.
+  - Keine Datenstruktur-Änderung (kein Meta-Schlüssel, Schema 6, Backup/Sync unverändert).
+  - Verifiziert lokal: Lint, 679 Unit-Tests, E2E 190/190 (Desktop + Pixel 7); Screenshots vorher/nachher (Pixel 7, erfundene Daten). `e2e-firebase` nur in der CI.
+- **#163:** Rechner + Schusstafel (Ansicht `ballistics`, Turm/Absehen/Kombiniert, SFP, Fallpunkt, Zero-Stop, Tafel-Raster, Meta `ballisticsCalc` nur auf dem Gerät).
+- **#162:** Kombinationen (`customCombos`, Sync-Art `combo`) + Rechenkern `core/ballistics/` (G1/G7, RK4, gegen py-ballisticcalc 2.1.0 geprüft). **#161:** Funktion „Ballistik“, Optiken mit Katalog, Laufdaten, Munition-Ballistik; Schema 6. **#160:** Phase 0.
 
 ## Relevante Dateien
-- `src/js/core/ballistics/hold.js` (neu): `opticReticle`, `availableModes`, `defaultMode`, `magRange`, `reticleFactor`, `nearestBdc`, `holdOutput` (inkl. `elevation.stop`), `defaultGrid`/`sanitizeGrid`/`gridRanges`, `sanitizeCalcState`, `windText`.
-- `src/js/core/ballistics/shots.js`: neu `resultNotes` (gemeinsam für Kontrolltabelle und Rechner).
-- `src/js/ui/ballistics.js` (neu): `loadBallisticsCalc`, `renderBallisticsView`, `bindBallisticsEvents`, `ballisticsHomeInfo`; `src/views/ballistics.html` (neu, `#viewBallistics`).
-- Verdrahtung: `ui/editor.js` (VIEWS/Titel), `ui/events.js` (Kachel, Sprung zu Kombinationen/Funktionen), `ui/home.js`, `views/home.html`, `ui/master.js` (`gotoMaster('combos'|'optics')`), `main.js`, `index.html`.
-- Tests: `tests/ballisticsHold.test.js` (neu), `tests/dataConsistency.test.js` (`ballisticsCalc` in `LOCAL_ONLY_META_KEYS`), `e2e/ballistics.spec.js` (Rechner-Ablauf, Helfer `createKkCombo`).
-- Doku: README (Startseite, Ballistik, Dateibaum), `docs/Firebase-Sync-Konzept.md` („Nicht abgeglichen“), `docs/Speicherkonzept.md` („Nicht im Backup“).
+- `src/js/core/ballistics/reticleDraw.js` (neu): `drawableReticle`, `reticleMark`, `reticleExtent`, `markOutside`, `autoHalf`, `markCaption`, `reticleSvg` (Absehen-Einheiten, y nach unten, `vector-effect` für gleich dicke Linien, `data-mark`/`data-x`/`data-y`/`data-half` für Tests).
+- `src/js/core/reticles.js`: Zeichen-Maße (VPA-2 `postsBottomFrom`, `postWidth`; VCO-1 `horseshoe`, `centerDot`).
+- `src/js/ui/ballistics.js`: `renderReticle`, `hideReticle`, Vollbild (`openReticleModal`/`closeReticleModal`, `stepReticleZoom`, Gesten); `src/views/ballistics.html` (`#balRetBox`), `src/views/dialogs.html` (`#balRetModal`), `src/styles.css` (SVG füllt Rahmen).
+- `src/js/ui/master/optics.js` + `views/master.html`: Absehen-Vorschau. `ui/backButton.js`, `ui/events.js`: Schließen per Zurück/Escape.
+- Tests: `tests/ballisticsReticle.test.js` (neu, Seite/Höhe des X, SFP, MOA, Teilung, SVG), `e2e/ballistics.spec.js` (Absehen-Grafik, Vollbild, Optik-Vorschau). Doku: README (Ballistik, Dateibaum).
 
 ## Entscheidungen & verworfene Ansätze
-- **PR 3 (Nutzer, 1A–5A):** Entfernung Zahlenfeld ± + Schnellwahl (Schieberegler verworfen); Tafel-Raster automatisch nach Fleck, änderbar; Wind-Spalte für eingegebenen Wind (Windkarte je 1 m/s verworfen); Eingaben nur gerätebezogen (Cloud-Abgleich verworfen); SFP-Vergrößerung wählbar mit Umrechnung.
-- Zero-Stop-Überschreitung steht im Ausgabekasten (Anschlag + Rest), keine doppelte Warnung. Tafel zeigt immer Turm-Werte.
-- Eigenes Absehen (ohne Katalog): Haltemarken unbekannt → alle Modi erlaubt, Start Turm.
-- Luftdruck = am Ort (keine QNH-Umrechnung); Feuchte im Rechner nicht abgefragt (0 %).
-- Frühere: KK = G1 mit Packungs-BC; Packungs-V0 bei 15 °C, gemessene bei Fleck-Temperatur; Vorzeichen `upMrad`/`rightMrad` + = hoch/rechts; Wind 3 Uhr = von rechts; Schema bleibt 6.
-- **Nutzer-Waffen:** Ruger Precision Rifle .22 lr + Paragon (kein Zero-Stop, kal. 10×); AR15 + Constantine; Steiner Ranger 6 auf geplantem Jagdgewehr.
+- **Phase 2 (Nutzer, 1A–6A):** 1 Absehen klein im Rechner + Vollbild (eigene Seite verworfen); 2 Hilfsraster für eigene Absehen; 3 Wetter: Handy-Standort nur beim Tippen, auf ~1 km gerundet an Open-Meteo, nichts gespeichert außer Werten, Hinweis beim ersten Mal (Ortssuche über Stand-Anschrift und Koordinaten am Stand verworfen); 4 Wind vom Wetterdienst nur anzeigen, Stärke optional übernehmen (Richtung bleibt Uhr); 5 Tafel als Bild **und** Druck mit Kopfzeile + Spalte „je 1 m/s“; 6 Sensoren/Coriolis/aerodynamischer Sprung → Phase 4 (bei 200–400 m ≤ 1–2 cm).
+- X-Semantik: Ziel kommt auf das X (wie „höher/rechts halten“ der Zahlen); Kombiniert ohne Höhe im Absehen.
+- Frühere gelten: Tafel zeigt Turm-Werte; Eingaben nur gerätebezogen; Luftdruck am Ort; KK = G1 mit Packungs-BC; Vorzeichen `upMrad`/`rightMrad` + = hoch/rechts; Wind 3 Uhr = von rechts.
+- **Nutzer-Waffen:** Ruger Precision Rifle .22 lr + Paragon (VPA-2, kein Zero-Stop, kal. 10×); AR15 + Constantine (VCO-1); Steiner Ranger 6 (4A-I) auf geplantem Jagdgewehr.
 - Bisherige gelten: Datenkonsistenz-Test nie abschwächen; IndexedDB nur über `core/db.js`; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen; nur erfundene Testdaten.
 
 ## Offene Punkte & bekannte Bugs
-- Herstellertafeln der Nutzer-Munition fehlen (Munition unbekannt); Miller für Rundkopf-Blei nur grob.
-- Phase 2 (laut Gesamtkonzept): Wetter online (Open-Meteo), Absehen als Grafik mit Haltepunkt (VPA-2-Feinmaße grob, VCO-1-Wind-Punkte ohne Maße), Tafel drucken/teilen. Phase 3: Abgleich mit eigenen Treffern (Truing). Phase 4: Long Range.
+- VPA-2-Feinmaße (Strichlängen, Punkt-Ø) geschätzt; VCO-1 Wind-Punkte und Entfernungsmesser nicht gezeichnet (Maße fehlen, ggf. vom Nutzer nachmessen).
+- Herstellertafeln der Nutzer-Munition fehlen; Miller für Rundkopf-Blei nur grob.
 - Perf-Test (`e2e-perf`) scheitert in der Claude-Cloud-Umgebung auch auf main; in der CI grün.
 - Vorlage-Namen „Schnellfeuer …“ (Datei) ≠ eingebaut „Duell …“; „Ringwertung“ aus Vorlage ohne Scheibe → „Scheibe fehlt“.
 - Mehrbenutzer: Regeln an eine `uid` gebunden; Kontowechsel im selben Browser lädt lokale Daten ins neue Konto.
@@ -41,4 +38,4 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, Schnappschuss vor Import, „Rückgängig“ im Lösch-Hinweis, Geräte-Link/QR am Handy, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Nutzer bat um „Konzept für 4“: klären, ob Phase 2 (nächster Schritt am Stand) oder Phase 4 (Long Range) gemeint ist; dann Konzept-Karte (klickbar) erstellen, bauen erst nach „ok“.
+- Phase 2, PR 2 „Wetter per Knopf“ (freigegeben, 3A/4A): Knopf im Wetter-Bereich des Rechners, `navigator.geolocation` nur beim Tippen, Koordinaten auf 2 Nachkommastellen, `api.open-meteo.com` (temperature_2m, surface_pressure, relative_humidity_2m, wind_speed_10m/direction/gusts, m/s), Zeitlimit 10 s, Hinweis beim ersten Mal; neues Feld Luftfeuchte in `ballisticsCalc` (`sanitizeCalcState`, an `computeShots` weitergeben); Doku „Offline & Abhängigkeiten“. Danach PR 3 „Tafel als Bild/Druck“.
