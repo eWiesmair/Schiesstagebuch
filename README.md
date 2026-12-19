@@ -295,7 +295,8 @@ Tippen neben das Fenster schließt es nicht (ein Fehltipp verwirft keine Eingabe
   Stammdaten am Inhalt; Abgleich-Dialog mit Häkchen) sowie „Vorlage laden“ (Stammdaten-Vorlage der App, s. u.).
   Stammdaten-Dateien und Vorlage öffnen die Vorschau **„Stammdaten übernehmen“**: je Art (Schießstände, Munition …) alle
   Datensätze mit Neu/Geändert/Gleich/Name vergeben, bei Geändert die Felder alt → neu; Häkchen je Datensatz (Neu und
-  Geändert vorausgewählt), übernommen werden nur die angehakten.
+  Geändert vorausgewählt), übernommen werden nur die angehakten. Eigene Datensätze, die in der Datei bzw. Vorlage fehlen,
+  stehen als „Nur hier“ dabei (bleiben, nicht wählbar); Zählzeile und Begriffe wie beim Backup einspielen.
   **Backup-Erinnerung:** Abzeichen auf der Startseite; zählt alle Daten – Einträge und Stammdaten – seit dem letzten
   Backup: ohne Cloud-Abgleich nach 14 Tagen oder 5 Änderungen, mit Cloud-Abgleich höchstens einmal im Monat; je Gerät
   abschaltbar. Nach dem Speichern eines Eintrags erscheint nur ein Hinweis (kein Backup-/PNG-Angebot mehr).
@@ -440,6 +441,7 @@ src/
       session.js      gespeichertes Format, Kennzahlen, Schema-Version
       backup.js       JSON-Backup, Import-Normalisierung, Änderungszeiten (changedAt)
       backupPlan.js   Backup einspielen: Abgleich-Plan je Bereich (neu/geändert/gleich/nur hier), Auswahl anwenden
+      importPlan.js   Gemeinsame Vergleichslogik für Backup und Stammdaten-Datei: Feldnamen, Werte, Unterschiede, Sortierung, Zählzeile
       mantisImport.js MantisX-CSV-Import: CSV lesen, Durchgänge je Session, Waffe zuordnen, Import planen
       mantisShots.js  MantisX-Einzelschüsse: Schuss aus der CSV lesen, normalisieren, Tabellen-Spalten
       laser.js        Laser Academy: Scheibenkatalog, Schüsse normalisieren, Lage in mm, Kennzahlen
@@ -448,7 +450,7 @@ src/
       laserCatalog.js Laser Academy: weitere 24 Scheiben (vereinfachte Zeichnung + Trefferflächen)
       moveRun.js      Durchgang zwischen Einträgen verschieben: Ziele, Plan mit beiden Einträgen
       share.js        Stammdaten speichern/weitergeben: Export der Auswahl, Import mit Aktualisierung (ID/Name),
-                      Unterschiede je Datensatz und Übernahme nur der Auswahl
+                      Plan mit „Nur hier“-Zeilen und Übernahme nur der Auswahl
       trash.js        Papierkorb (30 Tage)
       importUndo.js   Schnappschuss vor einem Import: geänderte Datensätze merken, Rückgängig planen (nur Unverändertes)
       journal.js      Änderungsprotokoll je Datensatz (Fingerabdruck, Grabsteine, Abgleich-Status)

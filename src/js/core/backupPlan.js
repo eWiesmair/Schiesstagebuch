@@ -11,14 +11,14 @@
 // Zeiten: Einträge und Behördenkontakte haben eigene updatedAt; die übrigen Stammdaten, Schützendaten und
 // Einstellungen die Änderungszeit aus dem Änderungsprotokoll (Backup: Feld changedAt, Gerät: Journal).
 import { BACKUP_SETTING_DEFAULTS, BACKUP_SETTING_LABELS, normalizeImportedSession, sanitizeBackupSettings } from './backup.js';
-import { comboLabel, mergeComboDope, sanitizeTruing } from './combos.js';
+import { comboLabel, mergeComboDope } from './combos.js';
+import { byStatus, describeChanges, FIELD_LABELS, formatShareValue, onlyLocalItem, same } from './importPlan.js';
 import { formatCount, formatShortDate, plural } from './format.js';
-import { mergeMantisDeletedIds, SHOOTER_META_KEY, stableStringify, SYNC_LIST_KINDS, SYNC_SETTING_KEYS } from './journal.js';
+import { mergeMantisDeletedIds, SHOOTER_META_KEY, SYNC_LIST_KINDS, SYNC_SETTING_KEYS } from './journal.js';
 import { MASTER_LISTS } from './masterLists.js';
 import { hasShooter, sanitizeShooter } from './people.js';
 import { getSessionTypeLabel } from './scoring.js';
 import { getSessionSummary } from './session.js';
-import { formatShareValue, SHARE_FIELD_LABELS } from './share.js';
 
 // Reiter des Dialogs in der Reihenfolge der Cloud-Ansicht (SYNC_KINDS)
 const LIST_LABELS = {
@@ -33,23 +33,6 @@ const LIST_LABELS = {
   authorityLog: 'Behördenkontakte'
 };
 const LIST_ORDER = ['customWeapons', 'customAmmo', 'customOptics', 'customCombos', 'customRanges', 'targets', 'scoringProfiles', 'clubs', 'authorityLog'];
-
-// Feldnamen für die Unterschiede (ergänzt die der Stammdaten-Datei in share.js)
-const FIELD_LABELS = {
-  name: 'Name', icon: 'Art', calibers: 'Kaliber', barrels: 'Läufe', caliber: 'Kaliber', remark: 'Bemerkung',
-  catalogId: 'Katalog', focalPlane: 'Bildebene', calibrationMag: 'Kalibrier-Vergrößerung', magMin: 'Vergrößerung von',
-  magMax: 'Vergrößerung bis', unit: 'Einheit', clickValue: 'Klickwert', travelElevation: 'Verstellweg Höhe',
-  travelWindage: 'Verstellweg Seite', zeroStop: 'Zero-Stop', travelAboveZero: 'Verstellweg über Null',
-  turretCaps: 'Turmkappen', reticleId: 'Absehen', reticleName: 'Absehen',
-  weaponId: 'Waffe', opticId: 'Optik', ammoId: 'Munition', sightHeightMm: 'Visierhöhe (mm)', zeroDistanceM: 'Fleck (m)',
-  zeroTempC: 'Temperatur Fleck (°C)', zeroPressureHpa: 'Luftdruck Fleck (hPa)', measuredV0: 'V0 gemessen (m/s)',
-  truing: 'Abgleich', dopeUse: 'Im Abgleich verwendet',
-  date: 'Datum', type: 'Art', authority: 'Behörde', person: 'Person', reference: 'Aktenzeichen', subject: 'Betreff',
-  result: 'Ergebnis', followUp: 'Wiedervorlage', note: 'Notiz',
-  birthDate: 'Geburtsdatum', permitNo: 'Waffenpass / WBK', memberNo: 'Mitgliedsnummer', memberSince: 'Mitglied seit',
-  licenseNo: 'Lizenznummer'
-};
-const fieldLabel = (field) => FIELD_LABELS[field] || SHARE_FIELD_LABELS[field] || field;
 
 // Einträge: Felder mit eigener Beschriftung in der Kurzfassung (5A); alle übrigen zählen als „Weitere Angaben“
 const SESSION_FIELDS = [
@@ -70,7 +53,6 @@ const SESSION_FIELDS = [
 const SESSION_IGNORED = new Set(['id', 'createdAt', 'updatedAt', 'summary', 'schemaVersion']);
 
 const time = (v) => { const t = Date.parse(v || ''); return Number.isFinite(t) ? t : 0; };
-const same = (a, b) => stableStringify(a) === stableStringify(b);
 const isObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 
 function sessionResult(s) {
@@ -100,38 +82,6 @@ export function describeSessionChanges(local, incoming) {
     .filter(k => !covered.has(k) && !SESSION_IGNORED.has(k) && !same(local[k], incoming[k]));
   if (rest.length) out.push({ field: 'other', label: 'Weitere Angaben', from: 'bisher', to: 'geändert' });
   return out;
-}
-
-// Wert für die Anzeige; Objekte/Listen von Objekten nur als „vorhanden“
-function formatValue(field, value, refs) {
-  if (field === 'truing') {
-    const t = sanitizeTruing(value);
-    if (!t) return 'kein Abgleich';
-    const v = t.kind === 'v0' ? `V0 ${String(t.v0).replace('.', ',')} m/s` : `BC-Faktor ${String(t.bcFactor).replace('.', ',')}`;
-    return t.at ? `${v} (${formatShortDate(t.at)})` : v;
-  }
-  if (field === 'weaponId' || field === 'opticId' || field === 'ammoId') {
-    const list = { weaponId: refs.weapons, opticId: refs.optics, ammoId: refs.ammo }[field] || [];
-    const rec = list.find(r => r.id === value);
-    return rec ? rec.name : (value ? 'unbekannt' : '—');
-  }
-  if (field === 'openingHours') return formatShareValue(field, value);
-  if (isObject(value) || (Array.isArray(value) && value.some(v => v && typeof v === 'object'))) {
-    return (Array.isArray(value) ? value.length : Object.keys(value).length) ? 'vorhanden' : '—';
-  }
-  return formatShareValue(field, value);
-}
-
-function describeChanges(local, next, { skip = [], refs }) {
-  const ignore = new Set(['id', 'updatedAt', ...skip]);
-  return [...new Set([...Object.keys(local || {}), ...Object.keys(next || {})])]
-    .filter(k => !ignore.has(k) && !same(local[k], next[k]))
-    .map(k => {
-      let from = formatValue(k, local[k], refs);
-      let to = formatValue(k, next[k], refs);
-      if (from === to) { from = 'bisher'; to = 'geändert'; }
-      return { field: k, label: fieldLabel(k), from, to };
-    });
 }
 
 // Kombination ohne Messpunkte (die kommen immer dazu, E2) plus Häkchen „im Abgleich verwenden“ gemeinsamer Punkte
@@ -164,9 +114,6 @@ function judgeChanged(fileAt, localAt) {
   if (f && l && l > f) return { status: 'changed', statusLabel: 'Gerät neuer', preselect: false, newer: 'local' };
   return { status: 'changed', statusLabel: 'Unterschied', preselect: false, newer: '' };
 }
-
-const STATUS_RANK = { new: 0, changed: 1, merge: 2, conflict: 3, same: 4, onlyLocal: 5, info: 6 };
-const byStatus = (a, b) => (STATUS_RANK[a.status] - STATUS_RANK[b.status]);
 
 /* ------------------------------ Einträge ------------------------------ */
 
@@ -203,7 +150,7 @@ function planSessions(localSessions, incomingRaw, nowIso) {
   });
   local.forEach((s, id) => {
     if (newest.has(id)) return;
-    items.push({ name: sessionTitle(s), date: s.date, sub: 'fehlt im Backup', status: 'onlyLocal', changes: [], note: 'Bleibt auf diesem Gerät.' });
+    items.push({ ...onlyLocalItem(sessionTitle(s), 'im Backup'), date: s.date });
   });
   items.sort((a, b) => byStatus(a, b) || String(b.date || '').localeCompare(String(a.date || '')));
   return { items, invalid };
@@ -275,7 +222,7 @@ function planList(def, localList, incomingList, { fileTimes, localTimes, refs })
   });
   localS.forEach(rec => {
     if (fileIds.has(rec.id)) return;
-    items.push({ name: recordName(key, rec, refs), sub: 'fehlt im Backup', status: 'onlyLocal', changes: [], note: 'Bleibt auf diesem Gerät.' });
+    items.push(onlyLocalItem(recordName(key, rec, refs), 'im Backup'));
   });
   items.sort((a, b) => byStatus(a, b) || String(a.name).localeCompare(String(b.name), 'de'));
   return items;
@@ -407,19 +354,6 @@ function extractSessions(parsed) {
   return parsed && Array.isArray(parsed.sessions) ? parsed.sessions : [];
 }
 
-// Kurzfassung über alle Bereiche: „7 neu · 5 geändert · 1 nur auf diesem Gerät“
-export function describeRestorePlan(plan) {
-  const all = (plan || []).flatMap(p => p.items);
-  const n = (s) => all.filter(it => it.status === s).length;
-  return [
-    n('new') ? `${formatCount(n('new'))} neu` : '',
-    n('changed') ? `${formatCount(n('changed'))} geändert` : '',
-    n('merge') ? `${formatCount(n('merge'))} ergänzt` : '',
-    n('same') ? `${formatCount(n('same'))} gleich` : '',
-    n('onlyLocal') ? `${formatCount(n('onlyLocal'))} nur auf diesem Gerät` : '',
-    n('conflict') ? `${formatCount(n('conflict'))} Name vergeben` : ''
-  ].filter(Boolean).join(' · ');
-}
 
 /**
  * Auswahl übernehmen. selection: Set von shareItemKey(Bereich, index). Liefert, was zu speichern ist:

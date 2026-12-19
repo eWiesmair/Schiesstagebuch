@@ -2,9 +2,10 @@
 // und Import mit Aktualisierung. Einer pflegt die Daten, die anderen importieren die Datei –
 // bereits übernommene Datensätze werden dabei auf den Stand der Datei gebracht.
 import { sanitizeAmmoList } from './ammo.js';
+import { byStatus, describeChanges, describePlanCounts, onlyLocalItem } from './importPlan.js';
 import { sanitizeScoringProfileList } from './masterdata.js';
 import { sanitizeClubList } from './people.js';
-import { getOpeningRows, sanitizeRangeList } from './ranges.js';
+import { sanitizeRangeList } from './ranges.js';
 import { sanitizeTargetList } from './targets.js';
 
 const SHARE_KIND = 'stammdaten';
@@ -58,44 +59,6 @@ function sameRecord(a, b) {
   return [...keys].every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));
 }
 
-// Feldnamen für die Unterschiede in der Import-Vorschau (Schießstände, Munition, Scheiben, Wertungsmodi, Vereine)
-export const SHARE_FIELD_LABELS = {
-  name: 'Name', street: 'Straße', zip: 'PLZ', city: 'Ort', country: 'Land', homepage: 'Homepage', phone: 'Telefon',
-  email: 'E-Mail', contact: 'Ansprechpartner', federation: 'Verband',
-  openingHours: 'Öffnungszeiten', closedOnHolidays: 'An Feiertagen geschlossen', appointmentOnly: 'Nur nach Voranmeldung',
-  openingNote: 'Hinweis Öffnungszeiten', distances: 'Distanzen',
-  manufacturer: 'Hersteller', product: 'Produkt', caliber: 'Kaliber', bulletType: 'Geschossart', bulletWeight: 'Geschossgewicht',
-  velocityClass: 'Geschwindigkeitsklasse', velocity: 'Geschwindigkeit', velocityUnit: 'Einheit Geschwindigkeit',
-  articleNo: 'Artikelnummer', lotNo: 'Losnummer', packSize: 'Packungsgröße', remark: 'Bemerkung',
-  code: 'Kennung', scaled: 'Maßstabsgetreu', ringMax: 'Höchstwert', innerLabel: 'Bezeichnung Mitte', innerScoring: 'Wertung Mitte',
-  rings: 'Ringe', topDiameter: 'Durchmesser (mm)', ringWidth: 'Ringbreite (mm)', innerDiameter: 'Innenzehner (mm)',
-  blackFrom: 'Spiegel ab Ring',
-  mode: 'Wertung', ipscFactor: 'IPSC-Faktor', targetType: 'Zielscheiben-Art', targetId: 'Scheibe',
-  sortRoundHitsDesc: 'Treffer absteigend sortieren', showXCount: 'Innenzehner zählen'
-};
-
-const isEmptyValue = (v) => v === null || v === undefined || v === ''
-  || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v) && v !== null && !Object.keys(v).length);
-
-// Wert für die Anzeige der Unterschiede: leer → „—“, Öffnungszeiten je Tag, Listen mit Komma
-export function formatShareValue(field, value) {
-  if (isEmptyValue(value)) return '—';
-  if (typeof value === 'boolean') return value ? 'ja' : 'nein';
-  if (field === 'openingHours') return getOpeningRows(value).map(r => `${r.day} ${r.time}`).join(', ') || '—';
-  if (Array.isArray(value)) return value.map(String).join(', ');
-  if (typeof value === 'object') return JSON.stringify(value);
-  return String(value);
-}
-
-// Geänderte Felder (ohne ID und private Felder): [{ field, label, from, to }]
-export function describeRecordChanges(local, next, privateFields = []) {
-  const skip = new Set(['id', ...privateFields]);
-  const keys = [...new Set([...Object.keys(local || {}), ...Object.keys(next || {})])].filter(k => !skip.has(k));
-  return keys
-    .filter(k => JSON.stringify(local[k]) !== JSON.stringify(next[k]))
-    .map(k => ({ field: k, label: SHARE_FIELD_LABELS[k] || k, from: formatShareValue(k, local[k]), to: formatShareValue(k, next[k]) }));
-}
-
 /**
  * Führt geteilte Stammdaten zusammen; die Datei gilt als maßgeblicher Stand.
  * - gleiche ID, sonst gleicher Name (Groß/klein egal) -> derselbe Datensatz: Felder aus der Datei,
@@ -103,9 +66,10 @@ export function describeRecordChanges(local, next, privateFields = []) {
  * - sonst                                            -> neu hinzufügen
  * - neuer Name gehört schon einem anderen Datensatz   -> Konflikt, nichts ändern
  * include(index): nur diese Datensätze der (bereinigten) Datei übernehmen (Auswahl in der Vorschau); ohne = alle.
+ * refs: Listen zum Nachschlagen von Namen in den Unterschieden (z. B. { targets } für die Scheibe eines Wertungsmodus).
  * items: je Datensatz der Datei { index, name, status: 'new' | 'changed' | 'same' | 'conflict', changes }.
  */
-export function mergeSharedList(existing, incoming, sanitizeList, privateFields = [], include = null) {
+export function mergeSharedList(existing, incoming, sanitizeList, privateFields = [], include = null, refs = {}) {
   const result = sanitizeList(existing).map(r => ({ ...r })); // vergleichbar machen (ältere Datensätze)
   const stats = { added: 0, updated: 0, unchanged: 0, conflicts: 0 };
   const items = [];
@@ -114,7 +78,7 @@ export function mergeSharedList(existing, incoming, sanitizeList, privateFields 
 
   sanitizeList(incoming).forEach((rec, index) => {
     const key = nameOf(rec);
-    const item = { index, name: rec.name, status: 'same', changes: [] };
+    const item = { index, name: rec.name, sub: '', status: 'same', changes: [] };
     items.push(item);
     let idx = result.findIndex(r => r.id === rec.id);
     if (idx < 0) idx = result.findIndex(r => nameOf(r) === key);
@@ -127,18 +91,21 @@ export function mergeSharedList(existing, incoming, sanitizeList, privateFields 
     }
     if (result.some((r, i) => i !== idx && nameOf(r) === key)) {
       item.status = 'conflict';
+      item.matchedId = result[idx].id;
       stats.conflicts += 1;
       return;
     }
     const local = result[idx];
     const next = { ...rec, id: local.id };
     privateFields.forEach(f => { next[f] = local[f] === undefined ? '' : local[f]; });
+    item.matchedId = local.id;
     if (sameRecord(local, next)) {
+      item.sub = 'gleicher Stand';
       stats.unchanged += 1;
       return;
     }
     item.status = 'changed';
-    item.changes = describeRecordChanges(local, next, privateFields);
+    item.changes = describeChanges(local, next, { skip: privateFields, refs });
     if (!wanted(index)) return;
     result[idx] = next;
     stats.updated += 1;
@@ -149,14 +116,26 @@ export function mergeSharedList(existing, incoming, sanitizeList, privateFields 
 /**
  * Plant den Import einer Stammdaten-Datei, ohne etwas zu schreiben.
  * Liefert je enthaltener Kategorie { id, key, label, incoming, items, list, added, updated, unchanged, conflicts }
- * (incoming = bereinigte Datensätze der Datei; items[i].index zeigt darauf).
+ * (incoming = bereinigte Datensätze der Datei; items[i].index zeigt darauf). Dazu Zeilen „nur auf diesem Gerät“
+ * (status onlyLocal, index „local-n“, nicht wählbar; where: „in der Datei“ / „in der Vorlage“). Sortiert wie beim Backup einspielen (core/importPlan.js).
  */
-export function planSharedImport(current, parsed) {
+export function planSharedImport(current, parsed, where = 'in der Datei') {
+  const refs = { targets: [...sanitizeTargetList(current && current.targets), ...sanitizeTargetList(parsed && parsed.targets)] };
   return SHARE_CATEGORIES
     .filter(c => parsed && Array.isArray(parsed[c.key]))
     .map(c => {
       const incoming = c.sanitize(parsed[c.key]);
-      return { id: c.id, key: c.key, label: c.label, incoming, ...mergeSharedList(current && current[c.key], incoming, c.sanitize, c.privateFields) };
+      const res = mergeSharedList(current && current[c.key], incoming, c.sanitize, c.privateFields, null, refs);
+      // Datensätze nur auf diesem Gerät: nur zur Info (bleiben), wie beim Backup einspielen
+      // (ein gleichnamiger Datensatz der Datei zählt als vorhanden, auch wenn er wegen „Name vergeben“ nicht zugeordnet ist)
+      const matched = new Set(res.items.map(it => it.matchedId).filter(Boolean));
+      const names = new Set(incoming.map(r => String(r.name || '').toLowerCase()));
+      const onlyLocal = c.sanitize(current && current[c.key])
+        .filter(r => !matched.has(r.id) && !names.has(String(r.name || '').toLowerCase()))
+        .map((r, i) => ({ ...onlyLocalItem(r.name, where), index: `local-${i}` }));
+      const items = [...res.items, ...onlyLocal]
+        .sort((x, y) => byStatus(x, y) || String(x.name).localeCompare(String(y.name), 'de'));
+      return { id: c.id, key: c.key, label: c.label, incoming, ...res, items };
     });
 }
 
@@ -194,16 +173,7 @@ export function hasSharedChanges(plan) {
   return (plan || []).some(p => p.added || p.updated);
 }
 
-// "Schießstände: 2 neu, 1 aktualisiert • Munition: 3 unverändert"
+// Zählzeile wie beim Backup einspielen: „1 neu · 2 gleich · 1 nur auf diesem Gerät“
 export function describeSharedImport(plan) {
-  const parts = (plan || []).map(p => {
-    const counts = [
-      p.added ? `${p.added} neu` : '',
-      p.updated ? `${p.updated} aktualisiert` : '',
-      p.unchanged ? `${p.unchanged} unverändert` : '',
-      p.conflicts ? `${p.conflicts} übersprungen (Name schon vergeben)` : ''
-    ].filter(Boolean).join(', ');
-    return `${p.label}: ${counts || 'keine'}`;
-  });
-  return parts.join(' • ') || 'keine Stammdaten';
+  return describePlanCounts(plan) || 'keine Stammdaten';
 }

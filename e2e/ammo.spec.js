@@ -69,7 +69,7 @@ test('Munition: Stammdaten-Datei mit HV/SV importieren und im Setup auswählen',
   await visible(page, 'viewBackup');
   await page.setInputFiles('#inputImportJson', { name: 'import.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(shared)) });
   await visible(page, 'sharedImportModal');
-  await expect(page.locator('#sharedImportCounts')).toHaveText('2 neu · 0 geändert · 0 gleich');
+  await expect(page.locator('#sharedImportCounts')).toHaveText('2 neu');
   await page.click('#btnSharedImportOk');
 
   await page.click('#btnHeaderHome');

@@ -2,6 +2,7 @@
 // JSON-Backup (core/backupPlan.js). Übernommen wird nur, was angehakt ist; die App entscheidet nichts selbst.
 // Wählbar sind neue und geänderte Datensätze (Vorauswahl je Datensatz: preselect); gleiche, Namenskonflikte,
 // „nur auf diesem Gerät“ und immer Ergänztes („Ergänzt“) werden nur angezeigt.
+import { describePlanCounts } from '../core/importPlan.js';
 import { defaultShareSelection, isSelectableShareItem, shareItemKey } from '../core/share.js';
 import { byId } from './dom.js';
 import { hideModal, showModal } from './modal.js';
@@ -11,12 +12,8 @@ const DEFAULTS = {
   hint: 'Häkchen = übernehmen. Geänderte Datensätze werden auf den Stand der Datei gebracht; Trainings, Waffen und persönliche Daten bleiben unberührt.',
   okLabel: (n) => `Übernehmen (${n})`,
   allowEmpty: false,
-  // Zählzeile des gewählten Bereichs (Standard: Stammdaten-Datei)
-  counts: (p) => {
-    const n = (s) => p.items.filter(it => it.status === s).length;
-    return [`${n('new')} neu`, `${n('changed')} geändert`, `${n('same')} gleich`, n('conflict') ? `${n('conflict')} Name vergeben` : '']
-      .filter(Boolean).join(' · ');
-  }
+  // Zählzeile des gewählten Bereichs – gleiche Begriffe für Datei, Vorlage und Backup (core/importPlan.js)
+  counts: (p) => describePlanCounts([p]) || 'keine Einträge'
 };
 let current = { plan: [], selection: new Set(), categoryId: '', onApply: null, opts: DEFAULTS };
 

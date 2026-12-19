@@ -1,0 +1,111 @@
+// Gemeinsame Bausteine der Abgleich-Pläne (Backup einspielen: core/backupPlan.js, Stammdaten-Datei/Vorlage:
+// core/share.js): Feldnamen, Werte für die Anzeige, Unterschiede „alt → neu“, Sortierung nach Status, Zählzeile.
+// Dialog: ui/sharedImport.js. Status je Datensatz: new · changed · merge · conflict · same · onlyLocal.
+import { formatCount, formatShortDate } from './format.js';
+import { stableStringify } from './journal.js';
+import { getOpeningRows } from './ranges.js';
+import { sanitizeTruing } from './combos.js';
+
+export const same = (a, b) => stableStringify(a) === stableStringify(b);
+const isObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+
+// Feldnamen der Stammdaten-Datei (Schießstände, Munition, Scheiben, Wertungsmodi, Vereine)
+export const SHARE_FIELD_LABELS = {
+  name: 'Name', street: 'Straße', zip: 'PLZ', city: 'Ort', country: 'Land', homepage: 'Homepage', phone: 'Telefon',
+  email: 'E-Mail', contact: 'Ansprechpartner', federation: 'Verband',
+  openingHours: 'Öffnungszeiten', closedOnHolidays: 'An Feiertagen geschlossen', appointmentOnly: 'Nur nach Voranmeldung',
+  openingNote: 'Hinweis Öffnungszeiten', distances: 'Distanzen',
+  manufacturer: 'Hersteller', product: 'Produkt', caliber: 'Kaliber', bulletType: 'Geschossart', bulletWeight: 'Geschossgewicht',
+  velocityClass: 'Geschwindigkeitsklasse', velocity: 'Geschwindigkeit', velocityUnit: 'Einheit Geschwindigkeit',
+  articleNo: 'Artikelnummer', lotNo: 'Losnummer', packSize: 'Packungsgröße', remark: 'Bemerkung',
+  code: 'Kennung', scaled: 'Maßstabsgetreu', ringMax: 'Höchstwert', innerLabel: 'Bezeichnung Mitte', innerScoring: 'Wertung Mitte',
+  rings: 'Ringe', topDiameter: 'Durchmesser (mm)', ringWidth: 'Ringbreite (mm)', innerDiameter: 'Innenzehner (mm)',
+  blackFrom: 'Spiegel ab Ring',
+  mode: 'Wertung', ipscFactor: 'IPSC-Faktor', targetType: 'Zielscheiben-Art', targetId: 'Scheibe',
+  sortRoundHitsDesc: 'Treffer absteigend sortieren', showXCount: 'Innenzehner zählen'
+};
+
+const isEmptyValue = (v) => v === null || v === undefined || v === ''
+  || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v) && v !== null && !Object.keys(v).length);
+
+// Wert für die Anzeige der Unterschiede: leer → „—“, Öffnungszeiten je Tag, Listen mit Komma
+export function formatShareValue(field, value) {
+  if (isEmptyValue(value)) return '—';
+  if (typeof value === 'boolean') return value ? 'ja' : 'nein';
+  if (field === 'openingHours') return getOpeningRows(value).map(r => `${r.day} ${r.time}`).join(', ') || '—';
+  if (Array.isArray(value)) return value.map(String).join(', ');
+  if (typeof value === 'object') return JSON.stringify(value);
+  return String(value);
+}
+
+// Weitere Feldnamen (Backup: Waffen, Optiken, Kombinationen, Behördenkontakte, Schütze)
+export const FIELD_LABELS = {
+  name: 'Name', icon: 'Art', calibers: 'Kaliber', barrels: 'Läufe', caliber: 'Kaliber', remark: 'Bemerkung',
+  catalogId: 'Katalog', focalPlane: 'Bildebene', calibrationMag: 'Kalibrier-Vergrößerung', magMin: 'Vergrößerung von',
+  magMax: 'Vergrößerung bis', unit: 'Einheit', clickValue: 'Klickwert', travelElevation: 'Verstellweg Höhe',
+  travelWindage: 'Verstellweg Seite', zeroStop: 'Zero-Stop', travelAboveZero: 'Verstellweg über Null',
+  turretCaps: 'Turmkappen', reticleId: 'Absehen', reticleName: 'Absehen',
+  weaponId: 'Waffe', opticId: 'Optik', ammoId: 'Munition', sightHeightMm: 'Visierhöhe (mm)', zeroDistanceM: 'Fleck (m)',
+  zeroTempC: 'Temperatur Fleck (°C)', zeroPressureHpa: 'Luftdruck Fleck (hPa)', measuredV0: 'V0 gemessen (m/s)',
+  truing: 'Abgleich', dopeUse: 'Im Abgleich verwendet',
+  date: 'Datum', type: 'Art', authority: 'Behörde', person: 'Person', reference: 'Aktenzeichen', subject: 'Betreff',
+  result: 'Ergebnis', followUp: 'Wiedervorlage', note: 'Notiz',
+  birthDate: 'Geburtsdatum', permitNo: 'Waffenpass / WBK', memberNo: 'Mitgliedsnummer', memberSince: 'Mitglied seit',
+  licenseNo: 'Lizenznummer'
+};
+export const fieldLabel = (field) => FIELD_LABELS[field] || SHARE_FIELD_LABELS[field] || field;
+
+// Wert für die Anzeige; Verweise (Waffe, Optik, Munition, Scheibe) mit Namen; Objekte/Listen von Objekten nur als „vorhanden“
+// refs: { weapons, optics, ammo, targets } (Listen zum Nachschlagen der Namen)
+export function formatValue(field, value, refs = {}) {
+  if (field === 'truing') {
+    const t = sanitizeTruing(value);
+    if (!t) return 'kein Abgleich';
+    const v = t.kind === 'v0' ? `V0 ${String(t.v0).replace('.', ',')} m/s` : `BC-Faktor ${String(t.bcFactor).replace('.', ',')}`;
+    return t.at ? `${v} (${formatShortDate(t.at)})` : v;
+  }
+  const refList = { weaponId: refs.weapons, opticId: refs.optics, ammoId: refs.ammo, targetId: refs.targets }[field];
+  if (refList) {
+    const rec = refList.find(r => r.id === value);
+    return rec ? rec.name : (value ? 'unbekannt' : '—');
+  }
+  if (field === 'openingHours') return formatShareValue(field, value);
+  if (isObject(value) || (Array.isArray(value) && value.some(v => v && typeof v === 'object'))) {
+    return (Array.isArray(value) ? value.length : Object.keys(value).length) ? 'vorhanden' : '—';
+  }
+  return formatShareValue(field, value);
+}
+
+// Geänderte Felder (ohne ID, updatedAt und skip): [{ field, label, from, to }]
+export function describeChanges(local, next, { skip = [], refs = {} } = {}) {
+  const ignore = new Set(['id', 'updatedAt', ...skip]);
+  return [...new Set([...Object.keys(local || {}), ...Object.keys(next || {})])]
+    .filter(k => !ignore.has(k) && !same(local[k], next[k]))
+    .map(k => {
+      let from = formatValue(k, local[k], refs);
+      let to = formatValue(k, next[k], refs);
+      if (from === to) { from = 'bisher'; to = 'geändert'; }
+      return { field: k, label: fieldLabel(k), from, to };
+    });
+}
+
+// Reihenfolge im Dialog: erst Wählbares, dann Info
+const STATUS_RANK = { new: 0, changed: 1, merge: 2, conflict: 3, same: 4, onlyLocal: 5, info: 6 };
+export const byStatus = (a, b) => (STATUS_RANK[a.status] - STATUS_RANK[b.status]);
+
+// Datensatz, der nur auf diesem Gerät steht (bleibt; where = „im Backup“ / „in der Datei“)
+export const onlyLocalItem = (name, where) => ({ name, sub: `fehlt ${where}`, status: 'onlyLocal', changes: [], note: 'Bleibt auf diesem Gerät.' });
+
+// Zählzeile: „2 neu · 1 geändert · 3 gleich · 1 nur auf diesem Gerät“ (nur vorkommende)
+export function describePlanCounts(plan) {
+  const all = (plan || []).flatMap(p => p.items);
+  const n = (s) => all.filter(it => it.status === s).length;
+  return [
+    n('new') ? `${formatCount(n('new'))} neu` : '',
+    n('changed') ? `${formatCount(n('changed'))} geändert` : '',
+    n('merge') ? `${formatCount(n('merge'))} ergänzt` : '',
+    n('same') ? `${formatCount(n('same'))} gleich` : '',
+    n('onlyLocal') ? `${formatCount(n('onlyLocal'))} nur auf diesem Gerät` : '',
+    n('conflict') ? `${formatCount(n('conflict'))} Name vergeben` : ''
+  ].filter(Boolean).join(' · ');
+}

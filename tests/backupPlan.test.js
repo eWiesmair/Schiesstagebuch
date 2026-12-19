@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { sanitizeAmmoList } from '../src/js/core/ammo.js';
 import { backupChangedAt, buildBackupObject } from '../src/js/core/backup.js';
 import {
-  applyRestoreSelection, backupTimes, describeRestorePlan, journalTimes, planBackupRestore
+  applyRestoreSelection, backupTimes, journalTimes, planBackupRestore
 } from '../src/js/core/backupPlan.js';
+import { describePlanCounts } from '../src/js/core/importPlan.js';
 import { sanitizeComboList } from '../src/js/core/combos.js';
 import { sanitizeWeaponList } from '../src/js/core/masterdata.js';
 import { cloneSessionToEditor, createNewEditorState } from '../src/js/core/model.js';
@@ -270,8 +271,8 @@ describe('Backup einspielen: Schützendaten, Einstellungen, MantisX', () => {
   it('Kurzfassung über alle Bereiche', () => {
     const file = backup({ sessions: [stored('a', '2026-11-01T00:00:00.000Z')], customWeapons: [{ id: 'w9', name: 'Neu' }] });
     const res = planBackupRestore(empty({ sessions: [stored('b', '2026-11-01T00:00:00.000Z')] }), file, { nowIso: NOW });
-    expect(describeRestorePlan(res.plan)).toBe('2 neu · 1 nur auf diesem Gerät');
-    expect(describeRestorePlan([])).toBe('');
+    expect(describePlanCounts(res.plan)).toBe('2 neu · 1 nur auf diesem Gerät');
+    expect(describePlanCounts([])).toBe('');
   });
 });
 

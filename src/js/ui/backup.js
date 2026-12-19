@@ -1,7 +1,8 @@
 // Einstellungen-Ansicht (intern „backup“): Sicherung (Backup, nur Stammdaten speichern, gemeinsamer Import, Vorlage).
 import { dbGetJournal, dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
 import { backupChangedAt, buildBackupObject, extractBackupSessions } from '../core/backup.js';
-import { applyRestoreSelection, describeRestorePlan, journalTimes, planBackupRestore, RESTORE_HINT } from '../core/backupPlan.js';
+import { applyRestoreSelection, journalTimes, planBackupRestore, RESTORE_HINT } from '../core/backupPlan.js';
+import { describePlanCounts } from '../core/importPlan.js';
 import { MANTIS_DELETED_META_KEY, SYNC_SETTING_KEYS } from '../core/journal.js';
 import { formatCount, formatDateTime, plural } from '../core/format.js';
 import { currentBackupReminder } from './backupReminder.js';
@@ -125,8 +126,8 @@ function describeShareSource(parsed, prefix) {
 
 // Stammdaten-Datei bzw. Vorlage: Vorschau mit Unterschieden, übernommen werden nur die angehakten Datensätze
 function importSharedMasterData(parsed, sourceLabel = 'Datei') {
-  const plan = planSharedImport(store, parsed);
-  if (!plan.some(p => p.items.length)) return showToast('Die Datei enthält keine Stammdaten.');
+  const plan = planSharedImport(store, parsed, sourceLabel === 'Vorlage' ? 'in der Vorlage' : 'in der Datei');
+  if (!plan.some(p => p.incoming.length)) return showToast('Die Datei enthält keine Stammdaten.');
   if (!hasSharedChanges(plan)) return showToast(`Stammdaten sind bereits aktuell (${describeSharedImport(plan)}).`);
   const undoLabel = sourceLabel === 'Vorlage' ? 'Vorlage' : 'Stammdaten-Datei';
   openSharedImportModal(plan, describeShareSource(parsed, sourceLabel), (p, selection) => applySharedImport(p, selection, undoLabel));
@@ -222,15 +223,14 @@ async function importJsonBackup(file) {
   const current = await readRestoreState();
   const { plan, invalid, choices, merges } = planBackupRestore(current, parsed, { localTimes: journalTimes(await dbGetJournal()) });
   if (!choices && !merges) {
-    const summary = describeRestorePlan(plan);
+    const summary = describePlanCounts(plan);
     return showToast(`Nichts Neues im Backup${summary ? ` (${summary})` : ''}.`);
   }
   openSharedImportModal(plan, describeBackupSource(parsed, invalid), (p, selection) => applyImport(parsed, current, p, selection), {
     title: 'Backup einspielen',
     hint: RESTORE_HINT,
     okLabel: (n) => (n ? `Übernehmen (${n})` : 'Nur Ergänzungen übernehmen'),
-    allowEmpty: merges > 0,
-    counts: (p) => describeRestorePlan([p])
+    allowEmpty: merges > 0
   });
 }
 
