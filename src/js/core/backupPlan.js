@@ -251,7 +251,7 @@ const RECORD_OPTION_LABELS = {
   showClubConfirmation: 'Bestätigung des Vereins', excludedClubIds: 'Abgewählte Vereine'
 };
 
-function settingChanges(key, from, to) {
+export function settingChanges(key, from, to) {
   const show = (v) => (typeof v === 'boolean' ? (v ? 'ein' : 'aus') : v === null || v === undefined ? 'nicht gesetzt' : formatShareValue('', v));
   if (key !== 'recordOptions' || !isObject(from) || !isObject(to)) return [{ field: key, label: 'Wert', from: show(from), to: show(to) }];
   return Object.keys(RECORD_OPTION_LABELS)

@@ -16,7 +16,7 @@ abgedeckt. Offene Punkte: Abschnitt 15.
 | Gemeinsames Projekt für alle? | **Nein** (aktuell nicht vorgesehen) | Betreiberrolle, Datenschutz-Verantwortung, geteilte Kontingente |
 | Verschlüsselung | **Immer an (Pflicht)** | Sehr private Daten (Waffen, Waffendokument-Nr., Adressen, Behördenkontakte) |
 | Ohne Cloud nutzbar | **Ja**, wie zuvor | Abgleich ist freiwillig |
-| Konflikte | **Neuester Stand gewinnt** je Datensatz | wie beim JSON-Import; Konflikte bei einer Person mit wenigen Geräten selten |
+| Konflikte | ~~Neuester Stand gewinnt~~ → seit 2026-12-19: **keine automatische Entscheidung bei Strittigem** (Abschnitt 8.8) | Nutzer will volle Kontrolle; eindeutige Fälle (nur eine Seite geändert) laufen weiter automatisch |
 
 ## 2. Ziel
 
@@ -52,16 +52,17 @@ Handy / PC (App im Browser)                                Eigenes Firebase-Proj
 
 | Datei | Rolle | DOM/Netz |
 |---|---|---|
-| `src/js/cloud/firebase.js` | **einziges** Modul mit Firebase-SDK: verbinden, anmelden, Schlüsselbund, `listRecords` (alle), `listRecordsSince` (nur Änderungen), `putRecord`, `probeRules`; `demo-…`-Projekte → Emulatoren | Netz |
+| `src/js/cloud/firebase.js` | **einziges** Modul mit Firebase-SDK: verbinden, anmelden, Schlüsselbund, `listRecords` (alle), `listRecordsSince` (nur Änderungen), `putRecord` (mit Basis: Prüfung per Transaktion, `sync-conflict`), `probeRules`; `demo-…`-Projekte → Emulatoren | Netz |
 | `src/js/core/firebaseConfig.js` | Schnipsel lesen (JSON oder JS), Felder prüfen, Geräte-Code `stb1.…` kodieren/lesen | rein |
 | `src/js/core/deviceLink.js`, `core/qrCode.js` | Geräte-Link `<App-Adresse>#stb1.…` (nur Pflichtfelder, ≈ 300 Zeichen) bauen/lesen; QR-Code als SVG (`qrcode-generator`, beim Bauen eingebettet) | rein |
 | `src/js/ui/deviceLink.js` | „Weiteres Gerät verbinden“: Dialog mit QR/Link/Teilen; Link beim Öffnen (`#stb1.…`) aus der Adresse nehmen, Rückfrage, Projekt übernehmen | DOM |
 | `src/js/core/cloudSetup.js` | Einrichtungsschritt (`getCloudStep`), Kurzinfos, Fehlertexte (`describeCloudError`), Meta-Schlüssel | rein |
 | `src/js/core/cloudRules.js` | Vorlage der Sicherheitsregeln (`RULES_TEMPLATE`, `buildRules(uid)`), Feldlisten, `MAX_ENC_LENGTH` | rein |
 | `src/js/core/crypto.js` | Schlüsselbund, Ver-/Entschlüsseln, Passwort ändern (`changePassphrase`, Web Crypto) | rein |
-| `src/js/core/journal.js` | Änderungsprotokoll: Fingerabdrücke, Grabsteine, Abgleich-Status (`y`) | rein |
-| `src/js/core/cloudSync.js` | Vergleich (`compareSyncState`), Lesezeiger (`planCloudRead`, `nextReadCursor`), Einspielen (`planRemoteApply`), Hochlade-Plan, Entscheidung Auto-Abgleich | rein |
-| `src/js/core/db.js` | IndexedDB; Journal nach jeder Änderung (nur betroffene Datensätze); `dbReadSyncState`, `dbGetJournal`, `dbApplyRemoteChanges`, `dbMarkSynced`, `onJournalChange` | IndexedDB |
+| `src/js/core/journal.js` | Änderungsprotokoll: Fingerabdrücke, Grabsteine, Abgleich-Status (`y`), Basis (`c`), `keepLocalEntries` | rein |
+| `src/js/core/cloudPlan.js` | Abgleich-Dialog: Posten je Art (`planCloudDialog`), gleiche Inhalte (`settleEqualConflicts`), Auswahl umsetzen (`resolveCloudSelection`) | rein |
+| `src/js/core/cloudSync.js` | Vergleich (`compareSyncState`, wartende `waitingKeys`), Lesezeiger (`planCloudRead`, `nextReadCursor`), Einspielen (`planRemoteApply`), Hochlade-Plan, Entscheidung Auto-Abgleich | rein |
+| `src/js/core/db.js` | IndexedDB; Journal nach jeder Änderung (nur betroffene Datensätze); `dbReadSyncState`, `dbGetJournal`, `dbApplyRemoteChanges`, `dbMarkSynced`, `dbKeepLocal`, `onJournalChange` | IndexedDB |
 | `src/js/ui/cloud.js` | Abschnitt „Cloud-Abgleich“: Einrichtung, Sync-Passwort ändern, Abmelden, Projekt entfernen | DOM |
 | `src/js/ui/cloudSync.js` | „Jetzt abgleichen“, automatischer Abgleich, Cloud neu aufbauen, Status-Symbol, Anzeige „Cloud-Stand prüfen“ und „Gespeicherte Daten“ | DOM |
 | `src/views/backup.html` | Oberfläche (Abschnitte `#backupCloud`, `#backupDb…`) | – |
@@ -159,10 +160,14 @@ selbst speichert das SDK in seiner eigenen IndexedDB (`firebaseLocalStorageDb`).
 ## 7. Änderungsprotokoll (Journal) – `core/journal.js`
 
 ```
-journal = { version: 1, deviceId, seq, entries: { "kind:id": { u, h, r, d?, y? } } }   (im Speicher; gespeichert als Kopf + Zeilen)
+journal = { version: 1, deviceId, seq, entries: { "kind:id": { u, h, r, d?, y?, c? } } }   (im Speicher; gespeichert als Kopf + Zeilen)
   u = Änderungszeit (ISO) · h = Fingerabdruck (cyrb53 über stabil sortiertes JSON) · r = Änderungsnummer
   d = Löschzeit (Grabstein) · y = zuletzt mit der Cloud abgeglichene Änderungsnummer
+  c = Basis: updatedAt des Cloud-Dokuments beim letzten Abgleich (seit 2026-12-19; „hat sich die Cloud seither geändert?“)
 ```
+
+Ältere Journale ohne `c`: `sanitizeJournal` setzt für abgeglichene Einträge (`y = r`) `c = u`; bei ausstehenden
+(`y ≠ r`) fehlt die Basis → der Vergleich nimmt „Cloud neuer als `u`“ als Cloud-Änderung (wie früher).
 
 - `core/db.js` ruft nach **jeder** Schreiboperation auf Einträge oder abgeglichene Stammdaten `dbUpdateJournal`
   auf – mit Ausschnitt (`scope`: betroffene Schlüssel bzw. Arten), damit beim Speichern nicht alles gehasht wird;
@@ -170,7 +175,8 @@ journal = { version: 1, deviceId, seq, entries: { "kind:id": { u, h, r, d?, y? }
   (`journalQueue`); geschrieben werden nur geänderte Zeilen (`changedJournalRows`). Details: Performance-Konzept.md.
 - `reconcileJournal`: Inhalt neu/geändert → neue Nummer `r`; `u` = eigenes `updatedAt` des Datensatzes, wenn neuer
   als der bisherige Stand und nicht in der Zukunft, sonst „jetzt“. Fehlender Datensatz → Grabstein (`d = u = jetzt`).
-  `y` bleibt bei neuen Änderungen erhalten (der Datensatz war schon in der Cloud – wichtig für Löschungen).
+  `y` und `c` bleiben bei neuen Änderungen erhalten (der Datensatz war schon in der Cloud – wichtig für Löschungen
+  und um „beide geändert“ zu erkennen).
 - Nach jeder Änderung meldet `notifyJournalChange` das neue Journal an Beobachter (`onJournalChange`) → Auto-Abgleich.
 
 | Zustand eines Eintrags | Bedeutung |
@@ -180,9 +186,13 @@ journal = { version: 1, deviceId, seq, entries: { "kind:id": { u, h, r, d?, y? }
 | `y` vorhanden, `y ≠ r` | seit dem letzten Abgleich geändert/gelöscht → ausstehend |
 | `d` gesetzt, `y` fehlt | lokal angelegt und gelöscht, nie in der Cloud → nichts hochzuladen (nur markieren) |
 
-- `markSynced(journal, [{kind, id, rev}])` setzt `y = rev` nur, wenn `r` noch gleich ist (während des Hochladens
-  erneut Geändertes bleibt ausstehend).
-- `applyRemoteEntry` trägt Cloud-Stände mit `y = r` ein → gelten sofort als abgeglichen (**kein Echo**).
+- `markSynced(journal, [{kind, id, rev, cloudAt?}])` setzt `y = rev` und `c = cloudAt` (Standard `u`) nur, wenn `r`
+  noch gleich ist (während des Hochladens erneut Geändertes bleibt ausstehend; `c` rückt trotzdem auf `cloudAt` nach,
+  sonst sähe der eigene Upload beim nächsten Mal wie eine fremde Änderung aus).
+- `applyRemoteEntry` trägt Cloud-Stände mit `y = r`, `c = u` ein → gelten sofort als abgeglichen (**kein Echo**).
+- `keepLocalEntries(journal, [{kind, id, expectRev, cloudAt}])` – „Stand dieses Geräts gilt“ (Dialog ohne Häkchen):
+  neue Nummer, `u` = max(jetzt, `cloudAt` + 1 ms) (die Regeln verlangen ein neueres `updatedAt`), `c = cloudAt`;
+  Grabsteine bleiben Grabsteine (`d = u`). Nur wenn `r = expectRev` (seit dem Dialog unverändert).
 - „Ausstehend“ in der Anzeige: `summarizeLocalJournal` (zählt `y ≠ r`, außer nie abgeglichene Löschungen).
 
 ## 8. Ablauf des Abgleichs – `ui/cloudSync.js` + `core/cloudSync.js`
@@ -201,7 +211,7 @@ Beim Start (`initCloud`) wird im Hintergrund verbunden (blockiert den App-Start 
 fragt „Anderes Konto angemeldet – Daten dieses Geräts mit dem Konto … abgleichen?“ (automatisch höchstens einmal je
 Sitzung und Konto; „Jetzt abgleichen“ fragt immer). „Nicht abgleichen“ (oder Schließen): nichts wird hochgeladen, auch
 nicht nach dem Speichern; Anzeige „Abgleich angehalten – anderes Konto …“. „Ja, abgleichen“ gleicht ab, danach gilt das
-neue Konto als zuletzt abgeglichen. Die erste Einrichtung (noch nie abgeglichen) ist kein Wechsel.
+neue Konto als zuletzt abgeglichen; was aus der Cloud kommt, zeigt danach der Abgleich-Dialog (8.8). Die erste Einrichtung (noch nie abgeglichen) ist kein Wechsel.
 
 ### 8.2 Abgleich hoch + herunter (`executeSync`)
 
@@ -211,27 +221,37 @@ neue Konto als zuletzt abgeglichen. Die erste Einrichtung (noch nie abgeglichen)
      diesem Projekt/Benutzer, ohne Lesezeiger und wenn das letzte vollständige Lesen (`fullAt`) ≥ 7 Tage her ist;
    - sonst **nur Änderungen** (`listRecordsSince`): Dokumente mit `serverTime >` `cursor` − 10 min (Überlappung für
      verspätet sichtbare Schreibvorgänge; Doppelte sind harmlos). Firestore legt den Einzelfeld-Index selbst an.
-2. **Vergleichen:** `compareSyncState(journal, remote, { partial })` – je `kind:id` nach Zeit (nicht nach Inhalt).
+2. **Vergleichen:** `compareSyncState(journal, remote, { partial, waiting })` – je `kind:id`: **hier geändert**
+   (`y ≠ r`) und **Cloud geändert** (`updatedAt ≠ c`; ohne `c`: nie abgeglichen → ja, sonst Cloud neuer als `u`).
    Mit `partial` (nur Änderungen gelesen) werden nur die gelesenen Dokumente und die **ausstehenden** lokalen
    Einträge verglichen; ein ausstehender Datensatz, der nicht in der Liste ist, wird hochgeladen (eine Löschung nur,
-   wenn er schon einmal abgeglichen war); die Zähler je Art umfassen dann nur diese Datensätze.
+   wenn er schon einmal abgeglichen war) – außer er **wartet** auf eine Entscheidung (`waiting`); die Zähler je Art
+   umfassen dann nur diese Datensätze.
 
    | Lokal (Journal) | Cloud | Ergebnis |
    |---|---|---|
    | vorhanden | fehlt | hochladen |
    | Grabstein | fehlt | nur als abgeglichen markieren |
-   | fehlt | vorhanden oder Grabstein | herunterladen |
-   | Grabstein | Grabstein | nur markieren |
-   | `u` neuer als `updatedAt` | – | hochladen (auch Löschung) |
-   | `updatedAt` neuer als `u` | – | herunterladen (auch Löschung) |
-   | gleiche Zeit | – | gleicher Stand, nur markieren |
+   | fehlt | vorhanden oder Grabstein | herunterladen (`expectRev: 0`) |
+   | Grabstein | Grabstein · gleiche Zeit und gleicher Lösch-Zustand | nur markieren (`c` = Cloud-Zeit) |
+   | hier geändert | nicht geändert | hochladen (auch Löschung) |
+   | nicht geändert | nicht geändert | gleicher Stand |
+   | nicht geändert | geändert | herunterladen (`expectRev` = `r`); MantisX-Liste immer herunterladen (vereinigen) |
+   | nicht geändert | gelöscht | **wartet** (`cloudDeleted`) – nie automatisch löschen |
+   | hier geändert | geändert/gelöscht | **wartet** (`conflicts`, „beide geändert“); gleicher Inhalt (Fingerabdruck) → nur markieren (`settleEqualConflicts`) |
    | Cloud-`schemaVersion` > eigene | – | übersprungen, Zähler `newerApp` („App aktualisieren“) |
 
 3. **Herunterladen** (`downloadAll`): Cloud-Stände entschlüsseln (AAD `kind:id`). Ist kein einziger lesbar →
    Fehler `decrypt-failed` (falscher Schlüssel). Einzelne unlesbare zählen als „fehlgeschlagen“.
-4. **Einspielen** (`dbApplyRemoteChanges` → `planRemoteApply`): in **einer** IndexedDB-Transaktion, Plan wird
+4. **Entscheiden:** manuell („Jetzt abgleichen“) zuerst der Abgleich-Dialog (8.8); automatisch nur Eindeutiges,
+   Strittiges wartet.
+   **Einspielen** (`dbApplyRemoteChanges` → `planRemoteApply`): in **einer** IndexedDB-Transaktion, Plan wird
    erst darin mit dem dann aktuellen Stand berechnet. Regeln: Abschnitt 9. Danach Store/Ansichten neu laden.
-5. **Hochladen** (`uploadAll`): je Datensatz verschlüsseln und mit `putRecord` schreiben, 8 parallel.
+5. **Hochladen** (`uploadAll`): je Datensatz verschlüsseln und mit `putRecord` schreiben, 8 parallel. **Prüfung vor
+   dem Schreiben** (Nutzer D4 A): mit Basis (`base` = `c`; nie abgeglichen: `null` = „darf es noch nicht geben“) in
+   einer Transaktion – 1 Lesevorgang je Datensatz; steht in der Cloud etwas anderes → Fehler `sync-conflict`, nichts
+   geschrieben, Zähler `conflicted` („inzwischen in der Cloud geändert – folgt beim nächsten Abgleich“). Ältere
+   Journale ohne Basis (`base` undefiniert) schreiben ohne Prüfung.
    `enc` ≥ 700.000 Zeichen → nicht hochgeladen, eigener Zähler `tooLarge` („zu groß für die Cloud – nur lokal“, Warnung; bleibt ausstehend, löst keinen
    Voll-Abgleich nach dem Speichern aus; Sicherung per JSON-Backup). Fehler `unavailable`, `deadline-exceeded`,
    `resource-exhausted`, `unauthenticated` brechen die Runde ab; andere (z. B. `permission-denied`, weil die Cloud
@@ -244,9 +264,10 @@ neue Konto als zuletzt abgeglichen. Die erste Einrichtung (noch nie abgeglichen)
 
 ### 8.3 Nur hochladen nach dem Speichern (`pushPending`)
 
-`planPendingUpload(journal)`: alle Einträge mit `y ≠ r`, älteste zuerst; nie abgeglichene Löschungen nur markieren.
-Liest die Cloud **nicht** (spart Lesevorgänge). Lehnen die Regeln einen Datensatz ab (Cloud neuer) → sofort ein
-Abgleich (automatisch, also mit Lesezeiger).
+`planPendingUpload(journal, waiting)`: alle Einträge mit `y ≠ r`, älteste zuerst, ohne wartende; nie abgeglichene
+Löschungen nur markieren. Liest keine Liste aus der Cloud (nur die Prüfung je Datensatz, 8.2 Schritt 5). Lehnen
+die Regeln einen Datensatz ab → sofort ein Abgleich (automatisch, mit Lesezeiger); bei `sync-conflict` liest dieser
+Abgleich alles (`full`) → „beide geändert“ wartet auf die Entscheidung.
 
 ### 8.4 Automatischer Abgleich (`requestAutoSync` → `decideAutoSync`)
 
@@ -264,6 +285,9 @@ Voraussetzungen: Häkchen „Automatisch abgleichen“ an (Meta `cloudAutoSync`)
 - „Abgleich“ heißt intern `full` (hoch + herunter); gelesen wird dabei per Lesezeiger nur Geändertes (8.2).
 - Läuft gerade ein Abgleich, wird der neue vorgemerkt (Abgleich schlägt „nur hochladen“) und danach ausgeführt.
 - Automatisch läuft „leise“: Hinweis nur, wenn Cloud-Stände übernommen wurden; kein zweites Lesen der Cloud.
+  Übernommen wird nur Eindeutiges (Nutzer 1A); „beide geändert“ und Cloud-Löschungen **warten** (8.8). Wurde beim
+  Hochladen ein `sync-conflict` gemeldet, folgt einmal ein vollständiges Lesen.
+- Während der Abgleich-Dialog offen ist, wird kein automatischer Abgleich ausgeführt (vorgemerkt, danach).
 - Kein Timer, kein Hintergrund-Sync des Browsers: Abgleich nur, solange die App offen ist.
 
 ### 8.5 Erstes Verbinden eines Geräts
@@ -273,9 +297,10 @@ Voraussetzungen: Häkchen „Automatisch abgleichen“ an (Meta `cloudAutoSync`)
 - Nur eine Seite hat Daten → ohne Rückfrage hoch- bzw. herunterladen. Eine **neue App** (auch nach dem Löschen der
   Browserdaten) hat keine Daten: Sie legt keine Standard-Wertungsmodi/-Scheiben mehr an (`resolveStartupMasterData`),
   holt also alles ohne Rückfrage und überschreibt keine geänderten Standards in der Cloud (Emulator-Test „Neues, leeres Gerät“).
-- Beide Seiten haben etwas zu übertragen → **„Jetzt abgleichen“** zeigt eine Rückfrage mit Vorschau
-  („3 hochladen · 30 herunterladen“, Tipp: vorher JSON-Backup); der **automatische** Abgleich führt nichts aus und
-  zeigt nur den Hinweis, „Jetzt abgleichen“ zu bestätigen.
+  Gleiche Datensätze auf beiden Seiten (gleicher Fingerabdruck) gelten als abgeglichen, nichts wird übertragen.
+- Beide Seiten haben Eigenes zu übertragen bzw. etwas wartet → der **automatische** Abgleich führt nichts aus und
+  zeigt nur den Hinweis „Jetzt abgleichen“; dort zeigt der **Abgleich-Dialog** (8.8) alles (Nutzer D3 A: ersetzt die
+  frühere Rückfrage „Hier und in der Cloud liegen bereits Daten“).
 
 ### 8.6 Pflege: Sync-Passwort ändern, Cloud neu aufbauen (`ui/cloud.js`, `ui/cloudSync.js`)
 
@@ -303,11 +328,37 @@ Voraussetzungen: Häkchen „Automatisch abgleichen“ an (Meta `cloudAutoSync`)
   (die Kamera-App des Geräts genügt).
 - Keine Datenstruktur geändert (Konfiguration ist gerätebezogen, nicht im Backup/Abgleich).
 
+### 8.8 Abgleich-Dialog (Nutzer 2026-12-19: 1A–6A, D1–D4 je A) – `core/cloudPlan.js`, `ui/sharedImport.js`
+
+„Jetzt abgleichen“ liest alles, entschlüsselt, `settleEqualConflicts` und zeigt dann den gemeinsamen Abgleich-Dialog
+(`#sharedImportModal`, Titel „Cloud abgleichen“), je Datensatz-Art ein Reiter (`planCloudDialog`):
+
+| Zeile | Häkchen vorbelegt | Häkchen = | ohne Häkchen = |
+|---|---|---|---|
+| Neu (nur in der Cloud) | – (Info, immer übernommen) | – | – |
+| Cloud neuer (nur dort geändert) | ja | Cloud-Stand übernehmen | Stand dieses Geräts gilt überall (D1 A) |
+| Beide geändert · Cloud neuer / Gerät neuer | nur bei „Cloud neuer“ (3A) | Cloud-Stand | Gerätestand, wird hochgeladen |
+| In der Cloud gelöscht (auch „· hier geändert“) | nie (4A) | hier löschen (Einträge → Papierkorb) | kommt in der Cloud wieder |
+| Hier gelöscht · Cloud geändert | ja | Cloud-Stand wiederherstellen | bleibt gelöscht, auch in der Cloud |
+| Name vergeben / Unbekannt | nicht wählbar | – | – |
+| Reiter „Hochladen“ | – (Info) | – | – |
+
+- MantisX-Löschliste: Zeile „Ergänzt“, immer vereinigt (6A). Grabsteine hier unbekannter Datensätze und entfernte
+  Einstellungen laufen still mit (nur Journal).
+- Nur Hochladen (kein Reiter außer „Hochladen“) → kein Dialog (E3 A). „Abbrechen“ ändert nichts; Wartendes bleibt.
+- Umsetzung (`resolveCloudSelection`): angehakte bzw. nicht wählbare Posten → `planRemoteApply` mit `expectRev`
+  (nur wenn seit dem Dialog unverändert); ohne Häkchen → `dbKeepLocal` (`keepLocalEntries`), danach Hochladen mit Basis.
+- **Warten** (D2 A): Status-Symbol ⚠N, Zeile in der Cloud-Karte („⚠ N Datensätze warten auf deine Entscheidung –
+  „Jetzt abgleichen““), einmal je Sitzung ein Hinweis mit „Ansehen“; kein Fenster öffnet sich von selbst. Gemerkt
+  in `sync.last.waiting` (nur Sitzung; der nächste Abgleich erkennt es aus Journal + Cloud neu).
+
 ## 9. Regeln beim Einspielen (`planRemoteApply`)
 
-- Nur wenn der Cloud-Stand **neuer** ist als der Journal-Eintrag (inzwischen lokal geändert → bleibt lokal).
-- **Eintrag in der Cloud gelöscht** → hier in den **Papierkorb** (30 Tage), nicht endgültig. Wiederherstellen setzt
-  `updatedAt = jetzt` → gewinnt beim nächsten Abgleich gegen die Löschung.
+- Mit `expectRev` (aus Vergleich bzw. Dialog): nur, wenn der Journal-Eintrag noch diese Nummer hat (0 = fehlt) –
+  auch wenn der Cloud-Stand älter ist (im Dialog gewählt). Ohne `expectRev`: nur, wenn der Cloud-Stand **neuer** ist
+  als der Journal-Eintrag (inzwischen lokal geändert → bleibt lokal).
+- **Eintrag in der Cloud gelöscht** (im Dialog angehakt) → hier in den **Papierkorb** (30 Tage), nicht endgültig.
+  Wiederherstellen setzt `updatedAt = jetzt` → wird beim nächsten Abgleich hochgeladen.
 - **Stammdaten gelöscht** → aus der Liste entfernt (kein Papierkorb für Stammdaten).
 - **Stammdaten mit gleichem Namen, aber anderer ID** (offline auf zwei Geräten angelegt) → **nicht** übernommen,
   Meldung „gleicher Name, andere ID – bitte einen umbenennen“. Grund: die Bereinigung (`sanitize…List`) würde sonst
@@ -327,8 +378,9 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
 - `users/{uid}/records/{kind:id}`: nur Besitzer; Felder genau `kind, id, updatedAt, deletedAt, serverTime,
   schemaVersion, deviceId, enc`; Dokument-ID = `kind + ':' + id`; `serverTime == request.time`;
   `updatedAt` ≤ jetzt + 5 min (falsch gestellte Geräte-Uhr); `enc` < 700.000 Zeichen.
-- **Ändern** nur mit **neuerem** `updatedAt` und **nicht kleinerer** `schemaVersion` → serverseitig „neuester gewinnt“
-  und Schutz vor älteren App-Versionen. Löschen von Dokumenten erlaubt dem Besitzer (die App löscht nur bei „Cloud-Daten löschen und neu hochladen“, sonst schreibt sie
+- **Ändern** nur mit **neuerem** `updatedAt` und **nicht kleinerer** `schemaVersion` → Schutz vor veralteten Ständen
+  und älteren App-Versionen (die Basis-Prüfung „beide geändert“ macht die App selbst per Transaktion, 8.2 Schritt 5;
+  keine Regeländerung nötig). Löschen von Dokumenten erlaubt dem Besitzer (die App löscht nur bei „Cloud-Daten löschen und neu hochladen“, sonst schreibt sie
   Grabsteine).
 - **Regelprüfung** (`probeRules`): 1. eigener Schlüsselbund lesbar (sonst `missing`), 2. fremder Bereich
   (`users/stb-regelpruefung`) gesperrt und 3. absichtlich ungültiger Datensatz abgelehnt (sonst `too-open`).
@@ -358,7 +410,7 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
 - **Status-Symbol im App-Kopf** (`#syncBadge`, `describeSyncBadge` in `core/cloudSync.js`, `renderSyncBadge` in `ui/cloudSync.js`; nur mit
   gespeicherter Konfiguration und nicht über `file://`; Tippen → Einstellungen mit geöffnetem Cloud-Abgleich):
   ✓ synchron · ↻ noch nicht abgeglichen · ↑N ausstehend · ⟳ gleicht ab · ⏸ offline bzw. Cloud nicht erreichbar
-  (normal, kein Fehler; Abgleich folgt automatisch) · ⚠ Handlung nötig (Einrichtung nicht abgeschlossen, Abgleich
+  (normal, kein Fehler; Abgleich folgt automatisch) · ⚠N N Datensätze warten auf eine Entscheidung (8.8) · ⚠ Handlung nötig (Einrichtung nicht abgeschlossen, Abgleich
   mit Hinweis wie „zu groß“/„App aktualisieren“, anderer Fehler). Zustand: `sync.pending` (Journal), `isOnline()`,
   `sync.busy`, `sync.resultTone`/`sync.unreachable` des letzten Abgleichs (nur in dieser Sitzung).
 - Link „Anleitung“ im Abschnitt zeigt auf `docs/Firebase-Einrichtung.md` auf GitHub (Dateiname nicht ändern).
@@ -368,6 +420,7 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
 - Firebase- und Krypto-Fehlercodes → verständliche Texte in `describeCloudError` (`core/cloudSetup.js`); die
   Nutzer-Tabelle steht in [Firebase-Einrichtung.md](Firebase-Einrichtung.md#fehlermeldungen-und-lösungen).
 - Unbekannte Fehler: „Unerwarteter Fehler (code)“ + `console.error`; bekannte nur als Text.
+- `sync-conflict` (Prüfung vor dem Hochladen): kein Fehler für den Nutzer; der folgende Abgleich zeigt „beide geändert“.
 - Ein fehlgeschlagener Abgleich ändert nichts Lokales außer bereits erfolgreich hochgeladenen Markierungen; der
   nächste Abgleich wiederholt den Rest (idempotent: gleiche Zeit = gleicher Stand).
 - Kein automatisches Wiederholen mit wachsendem Abstand – der nächste Auslöser (Start, online, sichtbar, Speichern)
@@ -427,15 +480,17 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
 | A | Firebase eingebettet, Anmeldung, Schlüsselbund, Regeln + Emulator-Tests in der CI, Einrichtung Schritte 1–4, Abmelden, Projekt entfernen, zweites Gerät per Sync-Passwort | ✅ |
 | B | „Jetzt abgleichen“, Erstabgleich mit Rückfrage, Löschung → Papierkorb, „Datenbanken“ Lokal/Cloud, automatischer Abgleich, ausstehende Änderungen; Lesezeiger über `serverTime` (PR #102) | ✅ |
 | B | Status-Symbol im App-Kopf (`#syncBadge`, Abschnitt 11) | ✅ |
+| B | Abgleich-Dialog: keine automatische Entscheidung bei Strittigem, Basis `c`, Prüfung vor dem Hochladen, ⚠N (Abschnitt 8.8) | ✅ |
 | B-Rest | gleichnamige Stammdaten zusammenführen statt überspringen; Timer „alle 5 min“; Wiederholen mit wachsendem Abstand | offen |
 | B | Backup-Erinnerung getrennt vom Cloud-Abgleich: Cloud zählt **nicht** als Backup; mit Cloud höchstens monatlich, ohne Cloud 14 Tage/5 Änderungen, Zählung über alle Daten (Journal), Schalter je Gerät (`core/storage.js`, `ui/backupReminder.js`) | ✅ |
 | C | „Sync-Passwort ändern“, „Cloud-Daten löschen und neu hochladen“ (Abschnitt 8.6) | ✅ |
 | C | „Weiteres Gerät verbinden“ (Link/QR, Abschnitt 8.7) | ✅ |
 | D (optional) | Live-Abgleich (volles SDK) | offen |
 
-Bekannte Einschränkungen: nur mit Emulator getestet (nicht gegen ein echtes Projekt in der CI); gleiche
-Änderungszeit auf zwei Geräten gilt als gleicher Stand; neuester gewinnt ganzer Datensatz (kein feldweises
-Zusammenführen).
+Bekannte Einschränkungen: nur mit Emulator getestet (nicht gegen ein echtes Projekt in der CI); Entscheidung je ganzem
+Datensatz (kein feldweises Zusammenführen; auch Messpunkte einer Kombination werden im Cloud-Dialog nicht vereinigt);
+ältere App-Versionen gleichen weiter nach „neuester gewinnt“ ab; kein Rückgängig für übernommene Cloud-Stände
+(Papierkorb für Einträge bleibt).
 
 ## 16. Verworfene Ansätze
 
@@ -449,5 +504,8 @@ Zusammenführen).
 - **Google Drive / Tabellen, Home Assistant:** vom Nutzer zugunsten Firebase zurückgestellt.
 - **CSV-Export, Direkt-Sync (verknüpfte Datei):** entfernt; Direkt-Sync ging nur am PC (Android-Chrome verweigert
   den Dateizugriff). JSON-Backup/Import bleibt als Notfallweg ohne Cloud.
+- **„Neuester Stand gewinnt“ automatisch** (bis 2026-12-19): überschrieb still Änderungen eines anderen Geräts und
+  löschte Cloud-Löschungen ohne Nachfrage → ersetzt durch Abgleich-Dialog (8.8).
+- **Fenster öffnet sich von selbst, wenn etwas wartet:** verworfen (D2 A) – stört beim Erfassen; ⚠N + Hinweis genügt.
 - **Kontowechsel ohne Rückfrage:** früher verworfen (galt für Einzelnutzer als unbedeutend); seit 2026-12-18 fragt die
   App doch (Abschnitt 8.1), weil sonst ein neues, leeres Konto still die Daten des Geräts bekam.

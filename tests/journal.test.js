@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  applyRemoteEntry, changedJournalRows, collectSyncRecords, createJournal, journalFromRows, journalHead, hashRecord, hasShooterData, listChangesSince, listPendingChanges, markSynced,
+  applyRemoteEntry, changedJournalRows, collectSyncRecords, createJournal, journalFromRows, journalHead, hashRecord, hasShooterData, keepLocalEntries, listChangesSince, listPendingChanges, markSynced,
   mergeMantisDeletedIds, metaKeyKind, metaKeyScope, reconcileJournal, sanitizeJournal, sanitizeSettingValue, stableStringify,
   SYNC_META_KEYS
 } from '../src/js/core/journal.js';
@@ -314,6 +314,98 @@ describe('Abgleich-Status (Cloud)', () => {
     expect(sanitizeJournal(JSON.parse(JSON.stringify(j)))).toEqual(j);
     const broken = sanitizeJournal({ ...j, entries: { 'weapon:w1': { u: T0, h: 'x', r: 2, y: 5 } } });
     expect(broken.entries['weapon:w1'].y).toBeUndefined();
+  });
+});
+
+describe('Basis c: Cloud-Stand beim letzten Abgleich', () => {
+  const rec = (kind, id, record, updatedAt = '') => ({ kind, id, updatedAt, record });
+  const base = () => reconcileJournal(createJournal('dev1'), [
+    rec('session', 's1', { id: 's1', v: 1 }, T0),
+    rec('weapon', 'w1', { id: 'w1', name: 'Glock' })
+  ], T0).journal;
+  const CLOUD = '2026-12-02T12:00:00.000Z';
+
+  it('markSynced setzt c auf die Zeit in der Cloud (Standard: eigene Änderungszeit)', () => {
+    let j = base();
+    j = markSynced(j, [{ kind: 'session', id: 's1', rev: 1, cloudAt: CLOUD }, { kind: 'weapon', id: 'w1', rev: 2 }]);
+    expect(j.entries['session:s1']).toMatchObject({ y: 1, c: CLOUD });
+    expect(j.entries['weapon:w1']).toMatchObject({ y: 2, c: T0 });
+  });
+
+  it('während des Hochladens erneut geändert: bleibt ausstehend, die Basis rückt trotzdem nach', () => {
+    let j = base();
+    j = reconcileJournal(j, [rec('session', 's1', { id: 's1', v: 9 }, T1), rec('weapon', 'w1', { id: 'w1', name: 'Glock' })], T1).journal;
+    j = markSynced(j, [{ kind: 'session', id: 's1', rev: 1, cloudAt: CLOUD }]);
+    expect(j.entries['session:s1'].y).toBeUndefined();
+    expect(j.entries['session:s1'].c).toBe(CLOUD);
+    expect(listPendingChanges(j).map(c => c.id).sort()).toEqual(['s1', 'w1']);
+    // ohne cloudAt und mit anderer Nummer: nichts
+    const same = markSynced(j, [{ kind: 'weapon', id: 'w1', rev: 99 }]);
+    expect(same.entries['weapon:w1']).toEqual(j.entries['weapon:w1']);
+  });
+
+  it('aus der Cloud eingespielt: c = Cloud-Zeit', () => {
+    const j = applyRemoteEntry(base(), { kind: 'weapon', id: 'w2', updatedAt: T1, record: { id: 'w2' } });
+    expect(j.entries['weapon:w2']).toMatchObject({ u: T1, c: T1 });
+    const del = applyRemoteEntry(j, { kind: 'weapon', id: 'w2', updatedAt: T2, deletedAt: T2 });
+    expect(del.entries['weapon:w2']).toMatchObject({ d: T2, c: T2 });
+  });
+
+  it('ältere Journale ohne c: abgeglichen (y = r) → c = u; ausstehend → ohne c; Unbrauchbares verworfen', () => {
+    const j = sanitizeJournal({ ...createJournal('dev1'), seq: 3, entries: {
+      'weapon:w1': { u: T0, h: 'x', r: 2, y: 2 },
+      'weapon:w2': { u: T1, h: 'y', r: 3, y: 1 },
+      'weapon:w3': { u: T1, h: 'z', r: 1, y: 1, c: 'nie' }
+    } });
+    expect(j.entries['weapon:w1'].c).toBe(T0);
+    expect(j.entries['weapon:w2'].c).toBeUndefined();
+    expect(j.entries['weapon:w3'].c).toBe(T1);
+    expect(sanitizeJournal(JSON.parse(JSON.stringify(j)))).toEqual(j);
+  });
+
+  it('c-Änderung wird als geänderte Zeile gespeichert', () => {
+    const before = markSynced(base(), listPendingChanges(base()));
+    const after = markSynced(before, [{ kind: 'weapon', id: 'w1', rev: 2, cloudAt: CLOUD }]);
+    expect(changedJournalRows(before, after).map(r => r.k)).toEqual(['weapon:w1']);
+  });
+});
+
+describe('keepLocalEntries („Stand dieses Geräts gilt“)', () => {
+  const rec = (kind, id, record, updatedAt = '') => ({ kind, id, updatedAt, record });
+  const synced = () => {
+    const j = reconcileJournal(createJournal('dev1'), [rec('session', 's1', { id: 's1', v: 1 }, T0), rec('weapon', 'w1', { id: 'w1' })], T0).journal;
+    return markSynced(j, listPendingChanges(j));
+  };
+
+  it('macht den Eintrag wieder ausstehend – Zeit nach dem Cloud-Stand, Basis = gesehener Cloud-Stand', () => {
+    const { journal, kept } = keepLocalEntries(synced(), [{ kind: 'session', id: 's1', expectRev: 1, cloudAt: T1 }], T2);
+    expect(kept).toBe(1);
+    expect(journal.entries['session:s1']).toMatchObject({ u: T2, r: 3, y: 1, c: T1 });
+    expect(journal.seq).toBe(3);
+    expect(listPendingChanges(journal).map(c => c.id)).toEqual(['s1']);
+  });
+
+  it('Cloud-Zeit liegt in der Zukunft (andere Uhr): 1 ms danach', () => {
+    const { journal } = keepLocalEntries(synced(), [{ kind: 'weapon', id: 'w1', expectRev: 2, cloudAt: T2 }], T1);
+    expect(journal.entries['weapon:w1'].u).toBe('2026-12-03T10:00:00.001Z');
+  });
+
+  it('Grabstein bleibt Grabstein (Löschung wird erneut hochgeladen)', () => {
+    let j = reconcileJournal(synced(), [rec('session', 's1', { id: 's1', v: 1 }, T0)], T1).journal; // w1 gelöscht
+    const rev = j.entries['weapon:w1'].r;
+    j = keepLocalEntries(j, [{ kind: 'weapon', id: 'w1', expectRev: rev, cloudAt: T1 }], T2).journal;
+    expect(j.entries['weapon:w1']).toMatchObject({ u: T2, d: T2, h: '', c: T1 });
+  });
+
+  it('inzwischen geändert (r ≠ expectRev), unbekannt oder ohne Cloud-Zeit: nichts', () => {
+    const j = synced();
+    const res = keepLocalEntries(j, [
+      { kind: 'session', id: 's1', expectRev: 7, cloudAt: T1 },
+      { kind: 'session', id: 'fehlt', expectRev: 0, cloudAt: T1 },
+      { kind: 'weapon', id: 'w1', expectRev: 2, cloudAt: '' }
+    ], T2);
+    expect(res.kept).toBe(0);
+    expect(res.journal).toEqual(j);
   });
 });
 

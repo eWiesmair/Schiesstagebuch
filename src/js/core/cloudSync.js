@@ -3,7 +3,8 @@
 //
 // Grundlage ist das Änderungsprotokoll (journal.js): je Datensatz „kind:id“ die Änderungszeit u (bzw. Löschzeit d).
 // In der Cloud liegt je Datensatz ein Dokument mit updatedAt/deletedAt (unverschlüsselt) und dem verschlüsselten Inhalt.
-// Entscheidung je Datensatz: der neuere Stand gewinnt (gleiche Zeit = gleicher Stand).
+// Entscheidung je Datensatz: nur eine Seite geändert → deren Stand; beide geändert bzw. in der Cloud gelöscht → wartet
+// auf den Abgleich-Dialog (cloudPlan.js). „Cloud geändert“ = updatedAt ≠ Basis c im Journal (Stand beim letzten Abgleich).
 import { SESSION_SCHEMA_VERSION } from './constants.js';
 import {
   applyRemoteEntry, collectSyncRecords, isRetiredSyncSetting, isSyncSettingKey, MANTIS_DELETED_META_KEY, mergeMantisDeletedIds, reconcileJournal,
@@ -97,23 +98,37 @@ export function nextReadCursor(previous, { remoteList = [], since = '', clean = 
   };
 }
 
-const emptyKindStats = () => ({ local: 0, cloud: 0, same: 0, upload: 0, download: 0 });
+const emptyKindStats = () => ({ local: 0, cloud: 0, same: 0, upload: 0, download: 0, wait: 0 });
+
+// Basis für das abgesicherte Hochladen (Nutzer D4 A, firebase.js putRecord): Cloud-Stand beim letzten Abgleich;
+// null = war nie in der Cloud (darf dort nicht stehen); undefined = unbekannt (älteres Journal: ohne Prüfung)
+const uploadBase = (e) => (e.c ? e.c : (e.y ? undefined : null));
+const uploadItem = (kind, id, e) => ({ kind, id, updatedAt: e.u, deletedAt: e.d || null, rev: e.r, base: uploadBase(e) });
 
 /**
- * Lokalen Stand (Journal) mit der Cloud vergleichen.
+ * Lokalen Stand (Journal) mit der Cloud vergleichen (Grundsatz Nutzer 2026-12-19: Strittiges entscheidet die App
+ * nicht selbst). Je Datensatz: hier geändert = Journal ausstehend (y ≠ r); in der Cloud geändert = Cloud-Zeit weicht
+ * von der Basis c ab (älteres Journal ohne c: Cloud neuer als u).
+ * - nur hier geändert                    → upload
+ * - nur in der Cloud geändert oder neu  → download (eindeutig, 1A)
+ * - nur in der Cloud gelöscht           → cloudDeleted (wartet auf den Dialog, 1A/4A)
+ * - beide geändert                      → conflicts (wartet auf den Dialog; gleicher Inhalt klärt executeSync)
+ * - gleiche Zeit bzw. beide gelöscht    → markOnly (nur als abgeglichen merken)
+ * MantisX-Löschliste: beide geändert → download (wird vereinigt, 6A).
  * partial: remoteList enthält nur die seit dem Lesezeiger geänderten Dokumente. Dann werden nur diese und die
  * ausstehenden lokalen Änderungen verglichen; fehlt ein ausstehender Datensatz in der Liste, wird er hochgeladen
- * (Löschung nur, wenn er schon einmal abgeglichen war). byKind/totals zählen dann nur die verglichenen Datensätze.
+ * (Löschung nur, wenn er schon einmal abgeglichen war) – außer er wartet schon auf eine Entscheidung (waiting).
  * Liefert {
- *   upload:   [{ kind, id, updatedAt, deletedAt, rev }]  – hier neuer oder in der Cloud nicht vorhanden
- *   download: [remote]                                   – in der Cloud neuer oder hier nicht vorhanden
- *   markOnly: [{ kind, id, rev }]                        – gleicher Stand, nur noch als abgeglichen markieren
+ *   upload:   [{ kind, id, updatedAt, deletedAt, rev, base }]
+ *   download: [remote + { expectRev }]     – expectRev: Änderungsnummer hier (0 = fehlt), Schutz beim Einspielen
+ *   conflicts, cloudDeleted: [remote + { local: { rev, u, d, h } }]
+ *   markOnly: [{ kind, id, rev, cloudAt }]
  *   newerApp: Anzahl Cloud-Stände aus einer neueren App-Version (nicht übernommen)
- *   byKind:   { kind: { local, cloud, same, upload, download } } – local/cloud zählen vorhandene (nicht gelöschte) Datensätze
+ *   byKind:   { kind: { local, cloud, same, upload, download, wait } } – local/cloud zählen vorhandene Datensätze
  *   totals:   Summen wie byKind
  * }
  */
-export function compareSyncState(journal, remoteList, { partial = false } = {}) {
+export function compareSyncState(journal, remoteList, { partial = false, waiting = [] } = {}) {
   const j = sanitizeJournal(journal);
   const remote = new Map();
   (remoteList || []).forEach(raw => {
@@ -121,12 +136,14 @@ export function compareSyncState(journal, remoteList, { partial = false } = {}) 
     if (r) remote.set(`${r.kind}:${r.id}`, r);
   });
 
-  const result = { upload: [], download: [], markOnly: [], newerApp: 0, byKind: {}, totals: emptyKindStats(), partial };
+  const result = { upload: [], download: [], conflicts: [], cloudDeleted: [], markOnly: [], newerApp: 0, byKind: {}, totals: emptyKindStats(), partial };
   const stats = (kind) => {
     if (!result.byKind[kind]) result.byKind[kind] = emptyKindStats();
     return result.byKind[kind];
   };
-  const localKeys = Object.keys(j.entries).filter(key => !partial || j.entries[key].y !== j.entries[key].r);
+  const parked = new Set(partial ? waiting : []);
+  const localKeys = Object.keys(j.entries)
+    .filter(key => !partial || (j.entries[key].y !== j.entries[key].r && !parked.has(key)));
   const keys = new Set([...localKeys, ...remote.keys()]);
 
   [...keys].sort().forEach(key => {
@@ -136,7 +153,7 @@ export function compareSyncState(journal, remoteList, { partial = false } = {}) 
     const s = stats(kind);
     if (local && !local.d) s.local += 1;
     if (cloud && !cloud.deletedAt) s.cloud += 1;
-    const pending = local && local.y !== local.r;
+    const pending = Boolean(local) && local.y !== local.r;
 
     if (local && !cloud) {
       if (local.d && (!partial || !local.y)) {
@@ -144,38 +161,45 @@ export function compareSyncState(journal, remoteList, { partial = false } = {}) 
         if (pending) result.markOnly.push({ kind, id, rev: local.r });
         return;
       }
-      if (local.d) {
-        // Nur Änderungen gelesen: nach dem letzten Abgleich hier gelöscht → Löschung hochladen
-        result.upload.push({ kind, id, updatedAt: local.u, deletedAt: local.d, rev: local.r });
-        s.upload += 1;
-        return;
-      }
-      result.upload.push({ kind, id, updatedAt: local.u, deletedAt: null, rev: local.r });
+      // fehlt in der Cloud (bzw. nur Änderungen gelesen): eigene Änderung/Löschung hochladen
+      result.upload.push(uploadItem(kind, id, local));
       s.upload += 1;
       return;
     }
     if (!local) {
       if (cloud.schemaVersion > SYNC_SCHEMA_VERSION) { result.newerApp += 1; return; }
-      result.download.push(cloud);
+      result.download.push({ ...cloud, expectRev: 0 });
       if (!cloud.deletedAt) s.download += 1;
       return;
     }
     const tLocal = time(local.u);
     const tCloud = time(cloud.updatedAt);
-    if (local.d && cloud.deletedAt) {
-      // Auf beiden Seiten gelöscht: nichts zu tun
-      if (pending) result.markOnly.push({ kind, id, rev: local.r });
-    } else if (tLocal > tCloud) {
-      if (cloud.schemaVersion > SYNC_SCHEMA_VERSION) { result.newerApp += 1; return; }
-      result.upload.push({ kind, id, updatedAt: local.u, deletedAt: local.d || null, rev: local.r });
-      s.upload += 1;
-    } else if (tCloud > tLocal) {
-      if (cloud.schemaVersion > SYNC_SCHEMA_VERSION) { result.newerApp += 1; return; }
-      result.download.push(cloud);
-      s.download += 1;
-    } else {
+    if ((local.d && cloud.deletedAt) || (tLocal === tCloud && Boolean(local.d) === Boolean(cloud.deletedAt))) {
+      // Auf beiden Seiten gelöscht bzw. gleicher Stand: nur merken
       s.same += 1;
-      if (pending) result.markOnly.push({ kind, id, rev: local.r });
+      if (pending) result.markOnly.push({ kind, id, rev: local.r, cloudAt: cloud.updatedAt });
+      return;
+    }
+    if (cloud.schemaVersion > SYNC_SCHEMA_VERSION) { result.newerApp += 1; return; }
+    let cloudChanged;
+    if (local.c) cloudChanged = time(local.c) !== tCloud;
+    else if (local.y) cloudChanged = tCloud > tLocal; // älteres Journal: Basis unbekannt → wie bisher nach Zeit
+    else cloudChanged = true;                       // hier nie abgeglichen, aber in der Cloud vorhanden
+    const both = { ...cloud, local: { rev: local.r, u: local.u, d: local.d || null, h: local.h } };
+    if (pending && !cloudChanged) {
+      result.upload.push(uploadItem(kind, id, local));
+      s.upload += 1;
+    } else if (!cloudChanged) {
+      s.same += 1;
+    } else if (kind === 'mantis' || (!pending && !cloud.deletedAt)) {
+      result.download.push({ ...cloud, expectRev: local.r });
+      s.download += 1;
+    } else if (!pending) {
+      result.cloudDeleted.push(both);
+      s.wait += 1;
+    } else {
+      result.conflicts.push(both);
+      s.wait += 1;
     }
   });
 
@@ -185,11 +209,16 @@ export function compareSyncState(journal, remoteList, { partial = false } = {}) 
   return result;
 }
 
+// Schlüssel der Datensätze, die auf eine Entscheidung warten („kind:id“)
+export const waitingKeys = (cmp) => [...(cmp.conflicts || []), ...(cmp.cloudDeleted || [])].map(r => `${r.kind}:${r.id}`);
+
 // Kurztext eines Vergleichs, z. B. „3 hochladen · 2 herunterladen“ ('' = alles abgeglichen)
 export function describeSyncPlan(cmp) {
   const parts = [];
+  const wait = waitingKeys(cmp).length;
   if (cmp.upload.length) parts.push(`${cmp.upload.length} hochladen`);
   if (cmp.download.length) parts.push(`${cmp.download.length} herunterladen`);
+  if (wait) parts.push(`${wait} zu entscheiden`);
   return parts.join(' · ');
 }
 
@@ -205,14 +234,16 @@ const normName = (v) => String(v === null || v === undefined ? '' : v).replace(/
 /**
  * Cloud-Stände einspielen (innerhalb einer IndexedDB-Transaktion aufgerufen; prüft den Stand erneut).
  * state = { sessions: [...], meta: { customWeapons: [...], …, shooterProfile }, journal, trash }
- * items = [{ kind, id, updatedAt, deletedAt, record }] – record entschlüsselt (null bei Löschung)
+ * items = [{ kind, id, updatedAt, deletedAt, record, expectRev? }] – record entschlüsselt (null bei Löschung);
+ *   expectRev (aus dem Vergleich bzw. Dialog): nur einspielen, wenn das Journal hier noch diese Änderungsnummer hat
+ *   (0 = Datensatz fehlt hier) – auch wenn der Cloud-Stand älter ist (im Dialog gewählt)
  * Liefert {
  *   sessionPuts, sessionDeletes (IDs), meta (nur geänderte Schlüssel), trash (null = unverändert), journal,
  *   applied: Anzahl übernommen, trashed: Anzahl in den Papierkorb verschoben,
  *   skipped: [{ kind, id, reason: 'name' | 'kind' }],
  *   localChanges: Anzahl beim Zusammenführen entstandener eigener Änderungen (im Journal ausstehend → hochladen)
  * }
- * Regeln: Nur wenn der Cloud-Stand neuer ist als das Journal. Gelöschte Einträge kommen in den Papierkorb,
+ * Regeln: Ohne expectRev nur, wenn der Cloud-Stand neuer ist als das Journal. Gelöschte Einträge kommen in den Papierkorb,
  * gelöschte Stammdaten werden entfernt. Stammdaten mit gleichem Namen, aber anderer ID werden nicht übernommen
  * (sonst verwürfe die Bereinigung beim Laden einen davon stillschweigend).
  * MantisX-Löschliste („mantis“): Vereinigung beider Stände statt Ersetzen (IDs gehen nie verloren). Enthält die
@@ -245,7 +276,9 @@ export function planRemoteApply(state, items, nowIso = new Date().toISOString())
     const updatedAt = validIso(item.updatedAt) || deletedAt;
     if (!kind || !id || !updatedAt) return;
     const current = journal.entries[`${kind}:${id}`];
-    if (current && time(current.u) >= time(updatedAt)) return; // inzwischen hier gleich oder neuer
+    if (Number.isInteger(item.expectRev)) {
+      if ((current ? current.r : 0) !== item.expectRev) return; // seit dem Vergleich hier geändert
+    } else if (current && time(current.u) >= time(updatedAt)) return; // inzwischen hier gleich oder neuer
     const record = deletedAt ? null : item.record;
     if (!deletedAt && (!record || typeof record !== 'object')) return;
 
@@ -344,9 +377,11 @@ export function countSkipped(skipped) {
  * { state, symbol, label }:
  *   ok ✓ synchron · pending ↑N ausstehend (bzw. ↻ noch nicht abgeglichen) · busy ⟳ gleicht ab ·
  *   offline ⏸ keine Verbindung (normal, kein Fehler) · attention ⚠ Handlung nötig (Einrichtung offen, Hinweis, Fehler)
+ *   bzw. ⚠N Datensätze warten auf eine Entscheidung (waiting)
  */
 export function describeSyncBadge({
-  configured = false, step = '', online = true, busy = false, pending = 0, lastSynced = false, resultTone = '', unreachable = false
+  configured = false, step = '', online = true, busy = false, pending = 0, lastSynced = false, resultTone = '', unreachable = false,
+  waiting = 0
 } = {}) {
   if (!configured || step === 'unavailable') return null;
   if (step !== 'ready') return { state: 'attention', symbol: '⚠', label: 'Cloud-Abgleich: Einrichtung nicht abgeschlossen – antippen' };
@@ -358,6 +393,8 @@ export function describeSyncBadge({
       : { state: 'attention', symbol: '⚠', label: 'Letzter Abgleich fehlgeschlagen – antippen' };
   }
   if (!online) return { state: 'offline', symbol: '⏸', label: `Offline – Abgleich folgt bei Verbindung${pending ? ` (${changes})` : ''}` };
+  // Strittiges wartet auf den Abgleich-Dialog (Nutzer D2 A)
+  if (waiting > 0) return { state: 'attention', symbol: `⚠${waiting}`, label: `${plural(waiting, 'Datensatz wartet', 'Datensätze warten')} auf deine Entscheidung – antippen` };
   if (resultTone === 'warn') return { state: 'attention', symbol: '⚠', label: 'Abgleich mit Hinweis – antippen' };
   if (pending > 0) return { state: 'pending', symbol: `↑${pending}`, label: changes };
   if (!lastSynced) return { state: 'pending', symbol: '↻', label: 'Noch nicht abgeglichen' };
@@ -366,12 +403,15 @@ export function describeSyncBadge({
 
 // Ergebnis eines Abgleichs als kurzer Text
 export function describeSyncResult({
-  uploaded = 0, downloaded = 0, trashed = 0, skippedName = 0, skippedKind = 0, failed = 0, newerApp = 0, tooLarge = 0
+  uploaded = 0, downloaded = 0, trashed = 0, skippedName = 0, skippedKind = 0, failed = 0, newerApp = 0, tooLarge = 0,
+  waiting = 0, conflicted = 0
 } = {}) {
   const parts = [];
   if (uploaded) parts.push(`${uploaded} hochgeladen`);
   if (downloaded) parts.push(`${downloaded} heruntergeladen`);
   if (trashed) parts.push(`${trashed} in den Papierkorb`);
+  if (waiting) parts.push(`${plural(waiting, 'Datensatz wartet', 'Datensätze warten')} auf deine Entscheidung („Jetzt abgleichen“)`);
+  if (conflicted) parts.push(`${conflicted} inzwischen in der Cloud geändert – folgt beim nächsten Abgleich`);
   if (skippedName) parts.push(`${skippedName} nicht übernommen (gleicher Name, andere ID – bitte einen umbenennen)`);
   if (skippedKind) parts.push(`${skippedKind} nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)`);
   if (newerApp) parts.push(`${newerApp} aus neuerer App-Version – bitte App aktualisieren`);
@@ -404,21 +444,23 @@ export const AUTO_SYNC_RESUME_MS = 2 * 60 * 1000;       // App wieder sichtbar: 
 
 /**
  * Noch nicht abgeglichene Änderungen laut Journal – zum schnellen Hochladen ohne Lesen der Cloud.
- * Liefert { upload: [{ kind, id, updatedAt, deletedAt, rev }], markOnly: [{ kind, id, rev }] } (älteste zuerst).
- * Löschungen nie abgeglichener Datensätze werden nur markiert (in der Cloud gibt es sie nicht).
- * Ist die Cloud neuer, lehnen die Regeln das Schreiben ab → dann folgt ein voller Abgleich.
+ * Liefert { upload: [{ kind, id, updatedAt, deletedAt, rev, base }], markOnly: [{ kind, id, rev }] } (älteste zuerst).
+ * Löschungen nie abgeglichener Datensätze werden nur markiert (in der Cloud gibt es sie nicht). Datensätze, die auf
+ * eine Entscheidung warten (waiting: „kind:id“), bleiben liegen. Hat sich die Cloud seit der Basis geändert, lehnt
+ * das abgesicherte Hochladen ab (bzw. die Regeln bei neuerem Stand) → dann folgt ein Abgleich.
  */
-export function planPendingUpload(journal) {
+export function planPendingUpload(journal, waiting = []) {
+  const parked = new Set(waiting);
   const j = sanitizeJournal(journal);
   const upload = [];
   const markOnly = [];
   Object.entries(j.entries)
-    .filter(([, e]) => e.y !== e.r)
+    .filter(([key, e]) => e.y !== e.r && !parked.has(key))
     .sort((a, b) => a[1].r - b[1].r)
     .forEach(([key, e]) => {
       const { kind, id } = splitKey(key);
       if (e.d && !e.y) markOnly.push({ kind, id, rev: e.r });
-      else upload.push({ kind, id, updatedAt: e.u, deletedAt: e.d || null, rev: e.r });
+      else upload.push(uploadItem(kind, id, e));
     });
   return { upload, markOnly };
 }

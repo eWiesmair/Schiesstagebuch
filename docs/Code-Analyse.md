@@ -7,9 +7,9 @@ verschoben haben.
 
 Status: ✅ erledigt · ⏳ offen · ❓ Entscheidung nötig · ➖ bewusst so gelassen
 
-**Stand der Umsetzung (2026-12-19, nach PR #193 und dem PR „Stammdaten-Datei/Vorlage“):** Pakete A, Löschen, B, C, E, D
+**Stand der Umsetzung (2026-12-19, nach PR #194 und dem PR „Cloud-Abgleich mit Dialog“):** Pakete A, Löschen, B, C, E, D
 sowie 3.1, 3.4, 3.6 und 3.7 sind umgesetzt, dazu die Reste „Exporte“ (#190) und „Kaliber“ (#191). 3.1 (Variante Z,
-Abgleich-Dialog) ist für JSON-Backup (#192) und Stammdaten-Datei/Vorlage fertig; der Cloud-Abgleich folgt. Offen ist noch der
+Abgleich-Dialog) ist für JSON-Backup (#192), Stammdaten-Datei/Vorlage (#194) und Cloud-Abgleich fertig. Offen ist noch der
 Ablauf 3.5. Die vollständige Liste steht am Ende unter [Offene Punkte](#offene-punkte).
 
 ## Übersicht der Pakete
@@ -22,7 +22,7 @@ Ablauf 3.5. Die vollständige Liste steht am Ende unter [Offene Punkte](#offene-
 | C | Eine Tabelle für die Stammdaten-Schlüssel + gemeinsame `sanitize…List` | ✅ PR #185 |
 | E | Stil und Begriffe: Tailwind-Bausteine; Begriff **„Eintrag“ überall** (Nutzer, 2026-12-18) | ✅ PR #186 |
 | D | Grafik-Bausteine: eine Box mit Reiter **im Stil der Kopf-Grafik** (Nutzer, 2026-12-18), Schriften/Farben an einer Stelle | ✅ PR #187 |
-| 3.1 | Zusammenführen: Z = Abgleich-Dialog mit Häkchen (Nutzer, 2026-12-19) | ✅ JSON-Backup (#192), Stammdaten-Datei/Vorlage · ⏳ Cloud |
+| 3.1 | Zusammenführen: Z = Abgleich-Dialog mit Häkchen (Nutzer, 2026-12-19) | ✅ JSON-Backup (#192), Stammdaten-Datei/Vorlage (#194), Cloud-Abgleich |
 | 3.6 | Ereignisse verbinden: jeder Bereich `bind…Events`, Liste in `main.js` | ✅ PR #188 |
 | 3.7 | Grafiken teilen: PNG-„Speichern“ wie Backup (Handy Teilen-Menü, PC Download; Nutzer, 2026-12-18) | ✅ PR #189 |
 | 3.4 | Dialoge: `ui/modal.js` für alle Fenster; Hintergrund schließt nicht, ✕ überall, Zurück/Escape = Abbrechen (Nutzer, 2026-12-19) | ✅ PR zu 3.4 |
@@ -109,7 +109,10 @@ Ausgangslage (Spalte Status = heute):
    - ✅ **Stammdaten-Datei und Vorlage:** gemeinsame Vergleichslogik `core/importPlan.js` (Feldnamen, Werte, Unterschiede,
      Sortierung, Zählzeile) für `share.js` und `backupPlan.js`; „Nur hier“-Zeilen, gleiche Zählzeile wie beim Backup;
      geänderte bleiben vorausgewählt (E1).
-   - ⏳ **Cloud-Abgleich:** automatisch nur Eindeutiges; „beide geändert“ und Cloud-Löschungen warten auf den Dialog.
+   - ✅ **Cloud-Abgleich:** automatisch nur Eindeutiges; „beide geändert“ und Cloud-Löschungen warten (⚠N, Hinweis einmal
+     je Sitzung) auf den Dialog bei „Jetzt abgleichen“ (`core/cloudPlan.js`). Basis `c` im Änderungsprotokoll erkennt
+     „beide geändert“; Hochladen prüft die Cloud vorher (Transaktion, `sync-conflict`). Ohne Häkchen gilt der Stand dieses
+     Geräts überall (D1–D4 je A).
 
    Vorher: Backup-Einträge neuerer gewinnt, Backup-Stammdaten Gerät gewinnt (eine anderswo geänderte Waffe kam **nicht**
    an), Abgleich der Kombinationen eigener Dialog (V4), Schütze nur wenn leer, Einstellungen nur ungesetzte; Stammdaten-Datei
@@ -167,9 +170,6 @@ Ausgangslage (Spalte Status = heute):
 
 Noch keinem Paket zugeordnet (besprechen):
 - ⏳ **3.5 Formulare lesen/füllen:** mal Feldtabelle, mal Feld für Feld; Bearbeitungs-ID mal im `store`, mal im Modul (`proof.js`).
-
-In Arbeit (3.1, entschieden):
-- ⏳ **Abgleich-Dialog für den Cloud-Abgleich** (PR 3 von 3): „beide geändert“ und Cloud-Löschungen erkennen.
 
 Bei 3.4 gefunden (älter, nicht Teil des Auftrags):
 - ⏳ Auf der **Startseite** verlässt die Zurück-Taste die App, auch wenn ein Fenster offen ist (dort liegt kein
