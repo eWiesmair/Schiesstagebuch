@@ -6,7 +6,7 @@ import {
 import { describeTarget, getInnerLabel } from '../../core/targets.js';
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
-import { byId } from '../dom.js';
+import { byId, setFieldOff } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
 import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, confirmRemoveMaster, createMasterRow, expandMasterSection, setError, setMasterSummary } from './common.js';
@@ -36,16 +36,15 @@ function renderProfileFormButtons() {
     btn.className = `profile-target-btn ${CHOICE_BASE} ${btn.dataset.targetType === profileFormTarget ? CHOICE_ON : CHOICE_OFF}`;
   });
   const rings = profileFormMode === 'rings';
-  byId('profileFormTargetWrap').classList.toggle('hidden', !rings);
+  setFieldOff(byId('profileFormTargetWrap'), !rings);
   const target = store.targets.find(t => t.id === profileFormTargetId);
-  byId('profileFormTargetPreview').innerHTML = rings && target ? renderTargetPreview(target) : '';
+  byId('profileFormTargetPreview').innerHTML = target ? renderTargetPreview(target) : '';
   const label = getInnerLabel(target);
   const inner = target && target.innerScoring === 'x' && (!target.scaled || target.innerDiameter > 0)
     ? `, ${label.short === label.long ? label.long : `${label.short} = ${label.long}`} zählt wie der Höchstwert` : '';
-  byId('profileFormTargetHint').textContent = rings && target
-    ? `${describeTarget(target)} – Höchstwert ${target.ringMax}${inner}. Scheiben unter Stammdaten → Scheiben.`
-    : '';
-  byId('profileFormShowXWrap').classList.toggle('hidden', profileFormMode !== 'rings');
+  byId('profileFormTargetHint').textContent = !rings ? 'nur bei Ringwertung'
+    : target ? `${describeTarget(target)} – Höchstwert ${target.ringMax}${inner}. Scheiben unter Stammdaten → Scheiben.` : '';
+  setFieldOff(byId('profileFormShowXWrap'), !rings);
 }
 
 export function renderProfileList() {

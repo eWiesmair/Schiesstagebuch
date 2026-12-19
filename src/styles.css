@@ -4,7 +4,16 @@
 /* Gemeinsame Bausteine (statt derselben Klassenliste an vielen Stellen) */
 @layer components {
   /* Beschriftung über einem Eingabefeld */
-  .field-label { @apply block text-[11px] font-bold uppercase tracking-wider text-slate-400; }
+  .field-label { @apply block truncate text-[11px] font-bold uppercase tracking-wider text-slate-400; }
+  /* Einheit im Feld: <div class="field-affix"><input class="field-input …"><span class="field-suffix">mm</span></div> */
+  .field-affix { @apply relative block; }
+  .field-affix > .field-input { @apply pr-12; }
+  .field-suffix { @apply absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400 pointer-events-none; }
+  /* Erklärung unter dem Feld (statt in der Beschriftung) */
+  .field-hint { @apply block text-[11px] leading-snug text-slate-500; }
+  /* Feld gilt gerade nicht (ausgegraut statt ausgeblendet, damit nichts springt): ui/dom.js setFieldOff */
+  .field-off .field-input, .field-off .field-suffix, .field-off .field-dim { @apply opacity-40; }
+  .field-off .field-hint { @apply text-slate-400; }
   /* Eingabefeld; Hintergrund passend zur Fläche dazu: bg-tactical-900 (Formular) bzw. bg-tactical-950 (Karte) */
   .field-input { @apply w-full px-3 py-2 rounded-xl border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500; }
   /* Auf-/zuklappbare Bereiche (Haken für ui/collapsible.js: .collapse-toggle): Kopf eines Abschnitts bzw. einer Zeile */

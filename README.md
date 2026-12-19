@@ -52,6 +52,10 @@ Tippen neben das Fenster schließt es nicht (ein Fehltipp verwirft keine Eingabe
 Bewerbsname; MantisX-Übung) erscheinen als Liste direkt unter dem Feld (`ui/suggest.js`, keine `<datalist>`: deren
 Popup blieb am Handy beim Scrollen mitten im Formular hängen) – beim Tippen, Antippen des Felds oder Pfeil runter;
 antippen bzw. Pfeiltasten + Enter übernimmt, Escape schließt zuerst nur die Liste.
+**Formularfelder – überall gleich** (`styles.css`: `.field-affix`/`.field-suffix`/`.field-hint`/`.field-off`): Beschriftung
+einzeilig, Einheit im Feld (z. B. „mm“, „×“, bei Optiken mrad/MOA je nach Einheit), Erklärung darunter; Felder, die gerade
+nicht gelten, bleiben stehen und werden ausgegraut statt ausgeblendet (`setFieldOff` in `ui/dom.js`, z. B. „Kalibriert bei“
+nur bei SFP, „Verstellweg über Null“ nur mit Zero-Stop, Scheibe nur bei Ringwertung) – so springt das Formular nicht.
 
 - **Erfassen** – Training, Bewerb, DryFire, Weiterbildung oder Siegerehrung erfassen (Tabs *Treffer* und *Setup*). Vom Home-Screen startet immer eine
   leerer Eintrag (bei ungespeichertem Eintrag: *Fortsetzen* oder *Verwerfen & neu*). Aktionen als Icons oben in der
