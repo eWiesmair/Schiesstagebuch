@@ -7,10 +7,11 @@ verschoben haben.
 
 Status: ✅ erledigt · ⏳ offen · ❓ Entscheidung nötig · ➖ bewusst so gelassen
 
-**Stand der Umsetzung (2026-12-19, nach PR #194 und dem PR „Cloud-Abgleich mit Dialog“):** Pakete A, Löschen, B, C, E, D
-sowie 3.1, 3.4, 3.6 und 3.7 sind umgesetzt, dazu die Reste „Exporte“ (#190) und „Kaliber“ (#191). 3.1 (Variante Z,
-Abgleich-Dialog) ist für JSON-Backup (#192), Stammdaten-Datei/Vorlage (#194) und Cloud-Abgleich fertig. Offen ist noch der
-Ablauf 3.5. Die vollständige Liste steht am Ende unter [Offene Punkte](#offene-punkte).
+**Stand der Umsetzung (2026-12-19, nach PR #197):** Pakete A, Löschen, B, C, E, D sowie 3.1, 3.4, 3.6 und 3.7 sind
+umgesetzt, dazu die Reste „Exporte“ (#190), „Kaliber“ (#191), „Startseite + Zurück-Taste“ (#196) und „Kleinkram“ (#197).
+3.1 (Variante Z, Abgleich-Dialog) ist für JSON-Backup (#192), Stammdaten-Datei/Vorlage (#194) und Cloud-Abgleich (#195)
+fertig. Offen ist nur noch der Ablauf 3.5 (Formulare, Entscheidung nötig). Die Liste steht am Ende unter
+[Offene Punkte](#offene-punkte).
 
 ## Übersicht der Pakete
 
@@ -22,15 +23,15 @@ Ablauf 3.5. Die vollständige Liste steht am Ende unter [Offene Punkte](#offene-
 | C | Eine Tabelle für die Stammdaten-Schlüssel + gemeinsame `sanitize…List` | ✅ PR #185 |
 | E | Stil und Begriffe: Tailwind-Bausteine; Begriff **„Eintrag“ überall** (Nutzer, 2026-12-18) | ✅ PR #186 |
 | D | Grafik-Bausteine: eine Box mit Reiter **im Stil der Kopf-Grafik** (Nutzer, 2026-12-18), Schriften/Farben an einer Stelle | ✅ PR #187 |
-| 3.1 | Zusammenführen: Z = Abgleich-Dialog mit Häkchen (Nutzer, 2026-12-19) | ✅ JSON-Backup (#192), Stammdaten-Datei/Vorlage (#194), Cloud-Abgleich |
+| 3.1 | Zusammenführen: Z = Abgleich-Dialog mit Häkchen (Nutzer, 2026-12-19) | ✅ JSON-Backup (#192), Stammdaten-Datei/Vorlage (#194), Cloud-Abgleich (#195) |
 | 3.6 | Ereignisse verbinden: jeder Bereich `bind…Events`, Liste in `main.js` | ✅ PR #188 |
 | 3.7 | Grafiken teilen: PNG-„Speichern“ wie Backup (Handy Teilen-Menü, PC Download; Nutzer, 2026-12-18) | ✅ PR #189 |
-| 3.4 | Dialoge: `ui/modal.js` für alle Fenster; Hintergrund schließt nicht, ✕ überall, Zurück/Escape = Abbrechen (Nutzer, 2026-12-19) | ✅ PR zu 3.4 |
-| 3.5 | Formulare lesen/füllen | ⏳ besprechen |
-| Reste | Exporte nur für die eigene Datei · Scheiben-Kaliber fehlend = 9 mm | ✅ PR #190 · #191 |
+| 3.4 | Dialoge: `ui/modal.js` für alle Fenster; Hintergrund schließt nicht, ✕ überall, Zurück/Escape = Abbrechen (Nutzer, 2026-12-19) | ✅ PR #193 |
+| 3.5 | Formulare lesen/füllen, öffnen/speichern | ❓ Entscheidung nötig (siehe [Offene Punkte](#offene-punkte)) |
+| Reste | Exporte nur für die eigene Datei · Scheiben-Kaliber fehlend = 9 mm · Startseite + Zurück-Taste · Kleinkram (Hinweis „Stand der Vorlage“, „Aktivität“ in Kommentaren/Testnamen) | ✅ PR #190 · #191 · #196 · #197 |
 
 Reihenfolge laut Nutzer (2026-12-18): **B → C → E → D**, danach **3.6 → 3.7 → Exporte → Kaliber**, ohne Konzept-Karte; Fragen nur bei Unklarheit.
-Danach (2026-12-19): 3.1 und 3.4 mit Konzept-Karte und Nutzerentscheiden.
+Danach (2026-12-19): 3.1 und 3.4 mit Konzept-Karte und Nutzerentscheiden; dann Cloud-Abgleich → Zurück-Taste (C) → Kleinkram (D).
 
 ## 1. Echte Fehler – ✅ alle behoben (PR #181)
 
@@ -100,7 +101,7 @@ Ausgangslage (Spalte Status = heute):
 
 ## 3. Gleiche Abläufe, verschieden gelöst
 
-1. ✅ / ⏳ **Zusammenführen – was gewinnt, war je Weg verschieden** (wichtigster Punkt). Entschieden: **Z**, Abgleich-Dialog
+1. ✅ **Zusammenführen – was gewinnt, war je Weg verschieden** (wichtigster Punkt). Entschieden: **Z**, Abgleich-Dialog
    mit Häkchen, grundsätzlich keine automatische Entscheidung (Nutzer, 2026-12-19; MantisX/Laser-Import außen vor).
    - ✅ **JSON-Backup (PR #192):** `core/backupPlan.js` + gemeinsamer Dialog `ui/sharedImport.js`, je Bereich (Einträge,
      alle Stammdaten, Schütze, Einstellungen): neu angehakt, „Backup neuer“ angehakt, „Gerät neuer“/„Unterschied“ nicht,
@@ -109,7 +110,7 @@ Ausgangslage (Spalte Status = heute):
    - ✅ **Stammdaten-Datei und Vorlage:** gemeinsame Vergleichslogik `core/importPlan.js` (Feldnamen, Werte, Unterschiede,
      Sortierung, Zählzeile) für `share.js` und `backupPlan.js`; „Nur hier“-Zeilen, gleiche Zählzeile wie beim Backup;
      geänderte bleiben vorausgewählt (E1).
-   - ✅ **Cloud-Abgleich:** automatisch nur Eindeutiges; „beide geändert“ und Cloud-Löschungen warten (⚠N, Hinweis einmal
+   - ✅ **Cloud-Abgleich (PR #195):** automatisch nur Eindeutiges; „beide geändert“ und Cloud-Löschungen warten (⚠N, Hinweis einmal
      je Sitzung) auf den Dialog bei „Jetzt abgleichen“ (`core/cloudPlan.js`). Basis `c` im Änderungsprotokoll erkennt
      „beide geändert“; Hochladen prüft die Cloud vorher (Transaktion, `sync-conflict`). Ohne Häkchen gilt der Stand dieses
      Geräts überall (D1–D4 je A).
@@ -127,15 +128,14 @@ Ausgangslage (Spalte Status = heute):
    - Bewusst anders: endgültig löschen / Papierkorb leeren, Cloud-Daten löschen, Abmelden, Projekt entfernen.
 3. ✅ **Fehler beim Speichern** (Paket B, `ui/persist.js`) – vorher: mal Toast (`persist`), mal nur `console.warn` (`record.js:155`), mal stumm verschluckt
    (`calcState.js:30`); die Schalter in `ui/storage.js` fangen ihn gar nicht ab.
-4. ✅ **Dialoge** (Nutzerentscheide 1C, 2A, 3A, E1 A, E2 A, 2026-12-19): ein Baustein `ui/modal.js` (`showModal`,
+4. ✅ **Dialoge** (PR #193, Nutzerentscheide 1C, 2A, 3A, E1 A, E2 A, 2026-12-19): ein Baustein `ui/modal.js` (`showModal`,
    `hideModal`, `dismissTopModal`) für alle 13 Fenster. Tippen auf den Hintergrund schließt keines mehr (vorher 9 von 13);
    geschlossen wird über ✕ oben rechts (in jedem Fenster, Klasse `modal-close`), Abbrechen, Zurück-Taste oder Escape.
    Zurück-Taste/Escape/✕ einer Rückfrage = „Abbrechen“ (`onCancel`, z. B. „Fortsetzen“ → Editor; vorher nur der Knopf).
    Fokus geht nach dem Schließen auf den öffnenden Knopf zurück (vorher nur in 4 Ballistik-Fenstern). Die feste Liste
    `OVERLAYS` in `ui/backButton.js` ist durch den Stapel offener Fenster ersetzt. Callback statt Promise bleibt –
    die Analyse irrte: kein Fenster nutzt Promise (der Wetter-Dialog wartet nur intern auf den Standort).
-5. ⏳ **Formulare lesen/füllen:** mal Feldtabelle (`people`, `ranges`, `ammo`), mal Feld für Feld (`targets`, `optics`,
-   `combos`, `weapons`). Bearbeitungs-ID mal im `store` (`weaponEditId` …), mal im Modul (`proof.js` `editId`).
+5. ❓ **Formulare lesen/füllen, öffnen/speichern:** Details und Entscheidung unter [Offene Punkte](#offene-punkte).
 6. ✅ **Ereignisse verbinden** (PR #188): Regel „jeder Bereich verbindet seine Bedienelemente selbst“ – `bind<Bereich>Events()`
    im Modul des Bereichs, `main.js` ruft alle aus einer Liste (`BIND_EVENTS`) auf; Unterbereiche ruft ihr Bereich auf
    (Stammdaten → Waffen …, Eintrag → MantisX-Schüsse, Cloud → Abgleich). Die Sammeldatei `events.js` (vorher Editor,
@@ -157,7 +157,7 @@ Ausgangslage (Spalte Status = heute):
 - ✅ **Exporte nur für die eigene Datei** (PR #190): 151 Funktionen/Konstanten ohne `export` (werden nur in ihrer
   Datei gebraucht, auch nicht in Tests), `isAuthorityFormOpen` und `isAmmoFormOpen` entfernt (gar nicht benutzt).
   Prüfung: Skript sucht jeden exportierten Namen in `src/`, `tests/`, `e2e*/`, `scripts/`; Lint meldet keine unbenutzten Funktionen.
-- ✅ **Begriffe** (E): alle sichtbaren Texte, README und KI-Anleitung sagen „Eintrag“ (z. B. „Neuer Eintrag“, „dieses Eintrags“); MantisX-„Sessions“ bleiben (Begriff von MantisX); im Trainingsnachweis „die oben aufgeführten Termine“ statt „Aktivitäten“ (Einträge kann man nicht „wahrnehmen“). Code-Kommentare und Testnamen seit dem PR „Kleinkram (D)“ ebenfalls (109 Stellen; nur ein historischer Knopfname in `docs/Speicherkonzept.md` bleibt). Vorher: „Aktivität“ (132×) und „Eintrag“ (284×) meinen dasselbe; dazu „Session“ in Texten, teils beides in
+- ✅ **Begriffe** (E): alle sichtbaren Texte, README und KI-Anleitung sagen „Eintrag“ (z. B. „Neuer Eintrag“, „dieses Eintrags“); MantisX-„Sessions“ bleiben (Begriff von MantisX); im Trainingsnachweis „die oben aufgeführten Termine“ statt „Aktivitäten“ (Einträge kann man nicht „wahrnehmen“). Code-Kommentare und Testnamen seit PR #197 ebenfalls (109 Stellen; nur ein historischer Knopfname in `docs/Speicherkonzept.md` bleibt). Vorher: „Aktivität“ (132×) und „Eintrag“ (284×) meinen dasselbe; dazu „Session“ in Texten, teils beides in
   einem Satz. → E
 - ✅ **Tailwind** (E): `@layer components` in `src/styles.css`: `field-label` (116×), `field-input` + Hintergrund `bg-tactical-900/950` (101×), `collapse-head` (Abschnitt, 14×) und `collapse-row` (Zeile, 17×); Haken `master-toggle/-chevron/-summary` → `collapse-toggle/-chevron/-summary` (auch Editor-Karten und Einstellungen). Pixelvergleich vorher/nachher: gleich (außer Texten). `hover:text-gold-200` entfernt (Farbe gibt es nicht, war wirkungslos). Seltene Feld-Varianten (andere Schrift/Platzhalterfarbe) bewusst so gelassen. Vorher: Feldbeschriftung 116-mal wortgleich im HTML; Eingabefeld-Klasse 7-mal kopiert mit eigenem Vorsatz
   (`ammo-form-input`, `optic-form-input` …); zwei Stile für Klapp-Köpfe (passt zu „Stil-Standard Teil 2“). → E
@@ -168,11 +168,22 @@ Ausgangslage (Spalte Status = heute):
 
 ## Offene Punkte
 
-Noch keinem Paket zugeordnet (besprechen):
-- ⏳ **3.5 Formulare lesen/füllen:** mal Feldtabelle, mal Feld für Feld; Bearbeitungs-ID mal im `store`, mal im Modul (`proof.js`).
+Einziger offener Punkt der Analyse – ❓ **3.5 Formulare** (Stand 2026-12-19 nachgeprüft). Betroffen sind 9 Formulare
+mit gleichem Ablauf „öffnen → füllen → prüfen → speichern → Liste neu → Hinweis → sichern“: Waffen, Optiken, Munition,
+Kombinationen, Scheiben, Wertungsmodi, Schießstände, Vereine/Schütze (`ui/master/*.js`) und Behördenkontakte (`ui/proof.js`).
+- **Lesen/Füllen verschieden:** Feldtabelle in `people`, `ranges`, `ammo`, `proof`; Feld für Feld in `weapons`, `optics`,
+  `targets`, `combos`, `profiles`. Waffen (Kaliber-Chips, Läufe) und Optiken (Zahlen/Winkel mit Einheit) passen nicht in eine
+  einfache Tabelle.
+- **Ablauf je Formular nachgebaut:** `open…Form`/`close…Form`/`save…Form` je ~15–25 Zeilen fast gleich (Datensatz suchen,
+  Bearbeitungs-ID merken, Titel „Neu/bearbeiten“, Fehler leeren, Bereich aufklappen, Formular zeigen, Fokus; beim Speichern
+  Namensdoppel prüfen, Liste ersetzen/ergänzen, schließen, neu zeichnen, Hinweis, `persist`).
+- **Bearbeitungs-ID:** 8× im `store` (`weaponEditId` …), 1× im Modul (`proof.js` `editId`).
+- **Kleine Verhaltensunterschiede (sichtbar):** Enter speichert in 7 Formularen, nicht bei Scheiben und Wertungsmodi; ins Bild
+  gescrollt wird nur bei Munition, Schießständen, Vereinen/Schütze, Behördenkontakten (sonst kann das Formular am Handy
+  außerhalb des Bildes aufgehen).
 
-Bei 3.4 gefunden (älter, nicht Teil des Auftrags):
-- ✅ **Startseite + Zurück-Taste** (Nutzer C1 A / C2 A, 2026-12-19): solange dort ein Fenster offen ist, liegt ein
+Erledigt (bei 3.4 gefunden, älter):
+- ✅ **Startseite + Zurück-Taste** (PR #196, Nutzer C1 A / C2 A, 2026-12-19): solange dort ein Fenster offen ist, liegt ein
   vorübergehender Verlaufseintrag dahinter (`guardModal`/`releaseModalGuard` in `ui/navHistory.js`, aufgerufen aus
   `ui/modal.js`); Zurück schließt das Fenster wie ✕/Abbrechen. Ohne Fenster verlässt Zurück die App wie bisher.
 
