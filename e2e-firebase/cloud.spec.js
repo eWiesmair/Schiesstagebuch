@@ -733,9 +733,11 @@ test('Neues, leeres Gerät (z. B. nach Löschen der Browserdaten): holt alles oh
   await openApp(page);
   await captureAndSave(page, ['9', 'T']);
   await openProfiles(page);
-  await page.click('#profileList button[aria-label^="Ringwertung"][aria-label$="bearbeiten"]');
+  await page.click('#profileList button[aria-label^="Ringwertung"][aria-label$="öffnen"]');
+  await page.click('#btnItemEdit');
   await page.fill('#profileFormName', 'Ringwertung Verein');
   await page.click('#btnProfileFormSave');
+  await page.click('#btnItemBack');
   await expect(page.locator('#profileList')).toContainText('Ringwertung Verein');
   await setUpDevice(page, email, { first: true });
   await expect(syncResult(page)).toContainText('hochgeladen');
@@ -762,9 +764,11 @@ test('Neues, leeres Gerät (z. B. nach Löschen der Browserdaten): holt alles oh
 
 async function renameProfile(page, name) {
   await openProfiles(page);
-  await page.click('#profileList button[aria-label^="Ringwertung"][aria-label$="bearbeiten"]');
+  await page.click('#profileList button[aria-label^="Ringwertung"][aria-label$="öffnen"]');
+  await page.click('#btnItemEdit');
   await page.fill('#profileFormName', name);
   await page.click('#btnProfileFormSave');
+  await page.click('#btnItemBack');
   await expect(page.locator('#profileList')).toContainText(name);
 }
 

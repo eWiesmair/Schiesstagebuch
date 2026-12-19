@@ -1,4 +1,4 @@
-import { captureHits, expect, goHome, openSettingsPage, saveSession, test, visible } from './helpers.js';
+import { backToList, captureHits, editItem, expect, goHome, openSettingsPage, saveSession, test, visible } from './helpers.js';
 
 // Diese Tests bauen auf den eingebauten Standard-Wertungsmodi und -Scheiben auf (neue App startet ohne)
 test.use({ masterData: 'defaults' });
@@ -153,13 +153,14 @@ test('Änderungsprotokoll: Waffe anlegen, umbenennen und löschen', async ({ pag
   await expect.poll(weaponEntry).toMatchObject({ r: expect.any(Number) });
   const created = await weaponEntry();
 
-  await page.click('#weaponList button[aria-label="Journalwaffe bearbeiten"]');
+  await backToList(page);
+  await editItem(page, 'weaponList', 'Journalwaffe');
   await page.fill('#weaponFormName', 'Journalwaffe 2');
   await page.click('#btnWeaponFormSave');
   await expect.poll(async () => (await weaponEntry()).r).toBeGreaterThan(created.r);
   expect((await weaponEntry()).d).toBeUndefined();
 
-  await page.click('#weaponList button[aria-label="Journalwaffe 2 löschen"]');
+  await page.click('#btnItemDelete');
   await page.click('#btnConfirmOk');
   await expect.poll(async () => (await weaponEntry()).d).toEqual(expect.any(String));
 });

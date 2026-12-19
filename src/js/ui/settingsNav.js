@@ -20,10 +20,12 @@ const SETTINGS_PAGES = {
 // gleiche Optik wie die Klapp-Zeilen unter „Funktionen“ (Titel + Untertitel, Pille, Pfeil rechts)
 const CARD_CLASSES = ['rounded-xl', 'bg-tactical-950', 'border', 'border-white/10'];
 
-// „backup:cloud“ → { view: 'backup', page: 'cloud' }; unbekannte Seite → Übersicht
+// „backup:cloud“ → { view: 'backup', page: 'cloud' }; unbekannte Seite → Übersicht.
+// Datensatz-Seite (ui/itemPage.js): „item“ = Details, „item:edit“ = Formular.
 export function parseViewName(name) {
   const [view, page] = String(name).split(':');
-  return { view, page: view === 'backup' && SETTINGS_PAGES[page] ? page : null };
+  const valid = (view === 'backup' && SETTINGS_PAGES[page]) || (view === 'item' && page === 'edit');
+  return { view, page: valid ? page : null };
 }
 
 // Ziel des Zurück-Knopfs einer Unterseite (Name für switchView)

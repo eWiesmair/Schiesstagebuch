@@ -7,7 +7,7 @@ import { getRingMax, normalizeScoringMode } from './scoring.js';
 import { defaultTargets, legacyProfileTargetId, resolveSessionTarget, sanitizeTargetList } from './targets.js';
 import { parseDecimal, sanitizeList } from './util.js';
 
-const WEAPON_TYPES = [
+export const WEAPON_TYPES = [
   { id: 'pistol', label: 'Pistole' },
   { id: 'ar', label: 'AR-Gewehr' },
   { id: 'precision', label: 'Präzisionsgewehr' }

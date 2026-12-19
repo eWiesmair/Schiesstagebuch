@@ -44,8 +44,8 @@ Einstellungen, „⚠ Frist fällig“ beim Nachweis). Eine Navigationsleiste gi
 führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte). Die Zurück-Taste des Handys bzw.
 Browsers schließt zuerst einen offenen Dialog und führt dann zur vorherigen Ansicht; erst auf dem Home-Screen
 ohne offenes Fenster verlässt sie die App (ist dort ein Fenster offen, liegt solange ein vorübergehender Verlaufseintrag
-dahinter – Zurück schließt dann das Fenster). Escape (Tastatur) schließt ebenfalls das oberste offene Fenster, ist keines offen, die offenen
-Formulare der Ansicht (Stammdaten, Nachweis). **Fenster – überall gleich** (`ui/modal.js`): jedes hat oben rechts ein ✕;
+dahinter – Zurück schließt dann das Fenster). Escape (Tastatur) schließt ebenfalls das oberste offene Fenster, ist keines offen, geht es auf der Datensatz-Seite
+einen Schritt zurück (Bearbeiten → Details → Liste). **Fenster – überall gleich** (`ui/modal.js`): jedes hat oben rechts ein ✕;
 Tippen neben das Fenster schließt es nicht (ein Fehltipp verwirft keine Eingaben). Zurück-Taste, Escape und ✕ wirken wie
 „Abbrechen“ – bei einer Rückfrage z. B. „Fortsetzen“. Danach steht der Fokus wieder auf dem Knopf, der das Fenster öffnete.
 **Vorschläge** bei Freitextfeldern (Munition: Hersteller, Produktlinie, Kaliber, Geschosstyp; Waffen-Kaliber; Behörde;
@@ -56,6 +56,14 @@ antippen bzw. Pfeiltasten + Enter übernimmt, Escape schließt zuerst nur die Li
 einzeilig, Einheit im Feld (z. B. „mm“, „×“, bei Optiken mrad/MOA je nach Einheit), Erklärung darunter; Felder, die gerade
 nicht gelten, bleiben stehen und werden ausgegraut statt ausgeblendet (`setFieldOff` in `ui/dom.js`, z. B. „Kalibriert bei“
 nur bei SFP, „Verstellweg über Null“ nur mit Zero-Stop, Scheibe nur bei Ringwertung) – so springt das Formular nicht.
+**Datensätze – eigene Seite** (`ui/itemPage.js`, `views/item.html`; alle Stammdaten-Listen, Schützendaten und
+Behördenkontakte): Die Liste zeigt je Datensatz eine Zeile mit „›“; Antippen öffnet die **Details** (nur lesen: alle
+Angaben, bei Scheiben/Optiken die Grafik, Links wie Navigation/Homepage/Telefon). Dort **Bearbeiten** – dieselbe Seite wird
+zum Formular – und **Löschen**. „+ Neu“ öffnet direkt das Formular. Nach dem Speichern stehen wieder die Details offen.
+Zurück (Knopf, Zurück-Taste, Escape) geht Bearbeiten → Details → Liste; mit ungespeicherten Änderungen fragt die App
+erst „Änderungen verwerfen?“. **Verwendet in** (zugeklappt, Zählung als Pille; aus `core/masterRemoval.js`): Waffe und
+Munition – Kombinationen und Anzahl der Einträge, Optik – Kombinationen, Scheibe – Wertungsmodi, Wertungsmodus und
+Schießstand – Anzahl der Einträge. Schützendaten lassen sich nicht löschen.
 
 - **Erfassen** – Training, Bewerb, DryFire, Weiterbildung oder Siegerehrung erfassen (Tabs *Treffer* und *Setup*). Vom Home-Screen startet immer eine
   leerer Eintrag (bei ungespeichertem Eintrag: *Fortsetzen* oder *Verwerfen & neu*). Aktionen als Icons oben in der
@@ -195,7 +203,7 @@ nur bei SFP, „Verstellweg über Null“ nur mit Zero-Stop, Scheibe nur bei Rin
   Kontrolltabelle aus dem Rechenkern: Höhe in mrad/MOA, Klicks, Geschwindigkeit; Hinweise zu Drallstabilität,
   Schallgrenze und kurzem Lauf), **Schießstände** (Adresse mit Länderauswahl – Standard Österreich –, Homepage,
   Telefon, E-Mail, Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC, Öffnungszeiten je Wochentag mit
-  Von/Bis – in der Liste jeder Tag eine Zeile –, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps), **Scheiben** (Maße – höchster Ring, Ø, Ringbreite, Ø Innenzone, Spiegel, übliches Kaliber 4–13 mm, leer = 9 mm – und
+  Von/Bis – in den Details jeder Tag eine Zeile –, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps), **Scheiben** (Maße – höchster Ring, Ø, Ringbreite, Ø Innenzone, Spiegel, übliches Kaliber 4–13 mm, leer = 9 mm – und
   Punktewertung: Innenzone „als X“ oder „eigene Zahl“, z. B. „Präzision 1–10 + X“ / „Präzision 1–11“; ohne Maße nur Höchstwert; gezeichnetes Bild;
   Vorlagen Präzision, Schnellfeuer (Duell-Maße), Luftpistole 1–11 + X bzw. 1–12, Luftpistole 10 m ISSF, Ringe 0–10; eine von einem Wertungsmodus
   verwendete Scheibe lässt sich nicht löschen) und Wertungsmodi (Ringe/Punkte mit **Scheibe** – sie gibt Höchstwert, Bezeichnung
@@ -489,6 +497,7 @@ src/
       ballistics/     calcState (gemerkte Eingaben), view (Rechner, Ergebnis, Schusstafel), reticle (Absehen-Grafik, Vollbild),
                       dopeCardExport (Tafel als Bild/Druck), dope (Messpunkte), truing (Abgleich), weatherDialog (Wetter per Knopf)
       master.js       Stammdaten-Ansicht (Einstieg)
+      itemPage.js     Datensatz-Seite: Details, Bearbeiten, Zurück/Rückfrage, „Verwendet in“ (Arten melden sich mit registerRecordKind an)
       master/         common (Listenzeile, Löschen), weapons, optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), combos (Kombinationen + Kontrolltabelle), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, people, ranges, ammo (Munition); Auswahl der Munition im Editor: ui/ammo.js
       dom.js          byId, Auswahlfelder füllen (fillSelect, „nicht in den Stammdaten“); persist.js Speichern mit Fehlerhinweis;
                       export.js u. a. shareOrDownload (Teilen-Menü, sonst Download);

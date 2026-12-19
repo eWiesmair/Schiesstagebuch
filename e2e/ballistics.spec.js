@@ -1,7 +1,7 @@
 // Ballistik Phase 1: Funktion „Ballistik“, Stammdaten Optiken (Katalog/eigene Eingabe), Laufdaten je Kaliber,
 // Ballistik-Angaben der Munition. Nur erfundene Testdaten.
 import fs from 'node:fs';
-import { expect, goHome, openFeature, openSettingsPage, saveSession, seedDefaultMasterData, test, visible } from './helpers.js';
+import { backToList, editItem, expect, goHome, openFeature, openSettingsPage, saveSession, removeItem, seedDefaultMasterData, test, visible } from './helpers.js';
 
 async function enableBallistics(page, on = true) {
   if (await page.locator('#viewHome').isHidden()) await goHome(page);
@@ -44,6 +44,9 @@ test('Ballistik ist aus: keine Optiken, keine Laufdaten, kein Ballistik-Block', 
   await page.fill('#weaponFormCaliber', '.22 lr');
   await page.click('#btnWeaponAddCaliber');
   await expect(page.locator('#weaponFormBarrels')).toBeHidden();
+  await page.click('#btnWeaponFormCancel'); // geändert: Rückfrage
+  await page.click('#btnConfirmOk');
+  await visible(page, 'viewMaster');
   await page.click('#btnNewAmmo');
   await expect(page.locator('#ammoFormBallistics')).toBeHidden();
 });
@@ -83,6 +86,7 @@ test('Optik aus dem Katalog und eigene Eingabe (cm auf 100 m) – bleibt nach Ne
   await page.selectOption('#opticFormReticle', '4a-i');
   await expect(page.locator('#opticFormReticlePreview')).toBeHidden();
   await page.click('#btnOpticFormSave');
+  await backToList(page);
   await expect(page.locator('#opticList')).toContainText('SFP · 0,1 mrad/Klick · 3–18× · 4A-I · Zero-Stop');
 
   // Eigene Eingabe: Klickwert in cm auf 100 m, Absehen ohne Katalog
@@ -101,6 +105,7 @@ test('Optik aus dem Katalog und eigene Eingabe (cm auf 100 m) – bleibt nach Ne
   await page.fill('#opticFormMagMin', '4');
   await page.fill('#opticFormMagMax', '16');
   await page.click('#btnOpticFormSave');
+  await backToList(page);
   await expect(page.locator('#opticList')).toContainText('FFP · 0,1 mrad/Klick · 4–16× · Testabsehen');
   await expect(page.locator('#masterOptics .collapse-summary')).toHaveText('2');
   await expect.poll(async () => ((await readMeta(page, 'customOptics')) || []).length).toBe(2);
@@ -109,7 +114,7 @@ test('Optik aus dem Katalog und eigene Eingabe (cm auf 100 m) – bleibt nach Ne
   await openMaster(page);
   await openSection(page, 'masterOptics');
   await expect(page.locator('#opticList')).toContainText('Testoptik 4-16x44');
-  await page.click('button[aria-label="Testoptik 4-16x44 bearbeiten"]');
+  await editItem(page, 'opticList', 'Testoptik 4-16x44');
   await expect(page.locator('#opticFormClick')).toHaveValue('0,1');
   await expect(page.locator('#opticFormReticleName')).toHaveValue('Testabsehen');
 });
@@ -129,6 +134,7 @@ test('Laufdaten je Kaliber und Ballistik der Munition – bleiben bei ausgeschal
   await expect(page.locator('#weaponFormError')).toContainText('Drall');
   await page.fill('input[aria-label="Drall .22 lr"]', '1:16');
   await page.click('#btnWeaponFormSave');
+  await backToList(page);
   await expect(page.locator('#weaponList')).toContainText('.22 lr (457,2 mm · 1:16″)');
 
   // Munition mit Ballistik-Angaben
@@ -143,6 +149,7 @@ test('Laufdaten je Kaliber und Ballistik der Munition – bleiben bei ausgeschal
   await page.fill('#ammoFormBc', '0,12');
   await page.fill('#ammoFormTempCoef', '0,8');
   await page.click('#btnAmmoFormSave');
+  await backToList(page);
   await expect(page.locator('#ammoList')).toContainText('G1 BC 0,12 · 0,8 m/s je °C');
 
   // Funktion aus: Angaben ausgeblendet; Bearbeiten und Speichern verliert nichts
@@ -151,16 +158,19 @@ test('Laufdaten je Kaliber und Ballistik der Munition – bleiben bei ausgeschal
   await expect(page.locator('#masterOptics')).toBeHidden();
   await openSection(page, 'masterWeapons');
   await expect(page.locator('#weaponList')).not.toContainText('457,2 mm');
-  await page.click('button[aria-label="Testbüchse KK bearbeiten"]');
+  await editItem(page, 'weaponList', 'Testbüchse KK');
   await expect(page.locator('#weaponFormBarrels')).toBeHidden();
   await page.fill('#weaponFormName', 'Testbüchse KK 2');
   await page.click('#btnWeaponFormSave');
+  await backToList(page);
   await openSection(page, 'masterAmmo');
   await expect(page.locator('#ammoList')).not.toContainText('BC 0,12');
-  await page.locator('#ammoList button[aria-label$="bearbeiten"]').first().click();
+  await page.locator('#ammoList > button').first().click();
+  await page.click('#btnItemEdit');
   await expect(page.locator('#ammoFormBallistics')).toBeHidden();
   await page.fill('#ammoFormRemark', 'Testnotiz');
   await page.click('#btnAmmoFormSave');
+  await backToList(page);
 
   await enableBallistics(page, true);
   await openMaster(page);
@@ -183,10 +193,12 @@ test('Kombination: Auswahl nach Kaliber, Kontrolltabelle, Löschhinweis – blei
   await page.fill('input[aria-label="Lauflänge .22 lr"]', '457');
   await page.fill('input[aria-label="Drall .22 lr"]', '1:16');
   await page.click('#btnWeaponFormSave');
+  await backToList(page);
   await openSection(page, 'masterOptics');
   await page.click('#btnNewOptic');
   await page.selectOption('#opticFormCatalog', 'vo-paragon-3-15x50');
   await page.click('#btnOpticFormSave');
+  await backToList(page);
   await openSection(page, 'masterAmmo');
   await page.click('#btnNewAmmo');
   await page.fill('#ammoFormManufacturer', 'Testmarke');
@@ -199,6 +211,7 @@ test('Kombination: Auswahl nach Kaliber, Kontrolltabelle, Löschhinweis – blei
   await page.fill('#ammoFormBc', '0,12');
   await page.fill('#ammoFormTestBarrel', '610');
   await page.click('#btnAmmoFormSave');
+  await backToList(page);
   await expect(page.locator('#ammoList')).toContainText('Testmarke');
 
   // Kombination: Kontrolle zeigt fehlende Angaben, dann die Tabelle
@@ -225,28 +238,41 @@ test('Kombination: Auswahl nach Kaliber, Kontrolltabelle, Löschhinweis – blei
   await page.fill('#comboFormV0', '1050 fps');
   await expect(check).not.toContainText('V0 möglichst messen');
   await page.click('#btnComboFormSave');
+  // Detailseite: alle Angaben lesbar
+  const facts = page.locator('#itemFacts');
+  for (const t of ['.22 lr', '55 mm', '50 m', '320 m/s']) await expect(facts).toContainText(t);
+  await backToList(page);
   const list = page.locator('#comboList');
   await expect(list).toContainText('Testbüchse KK');
   await expect(list).toContainText('Gen II (SCOM-25) · Testmarke');
-  await expect(list).toContainText('.22 lr · Fleck 50 m · Visierhöhe 55 mm · V0 320 m/s (gemessen)');
   await expect(page.locator('#masterCombos .collapse-summary')).toHaveText('1');
 
   // Optik und Waffe einer Kombination lassen sich nicht löschen (Hinweis nennt die Kombination)
   await openSection(page, 'masterOptics');
-  await page.locator('#opticList button[aria-label$="löschen"]').first().click();
+  await page.locator('#opticList > button').first().click();
+  // Detailseite: „Verwendet in“ zugeklappt, zeigt aufgeklappt die Kombination
+  await expect(page.locator('#itemUsage .collapse-summary')).toHaveText('1 Kombination');
+  await expect(page.locator('#itemUsageBody')).toBeHidden();
+  await page.click('#itemUsage .collapse-toggle');
+  await expect(page.locator('#itemUsageBody')).toContainText('Testbüchse KK');
+  await page.click('#btnItemDelete');
   await expect(page.locator('#toastInner')).toContainText('wird noch verwendet: Kombination „Testbüchse KK');
   await expect(page.locator('#confirmModal')).toBeHidden();
+  await expect(page.locator('#itemDetail')).toBeVisible();
+  await backToList(page);
   await openSection(page, 'masterWeapons');
-  await page.click('#weaponList button[aria-label="Testbüchse KK löschen"]');
+  await removeItem(page, 'weaponList', 'Testbüchse KK');
   await expect(page.locator('#toastInner')).toContainText('„Testbüchse KK“ wird noch verwendet: Kombination');
   await expect(page.locator('#confirmModal')).toBeHidden();
+  await backToList(page);
 
   await expect.poll(async () => ((await readMeta(page, 'customCombos')) || []).length).toBe(1);
   await page.reload();
   await openMaster(page);
   await openSection(page, 'masterCombos');
-  await expect(page.locator('#comboList')).toContainText('V0 320 m/s (gemessen)');
-  await page.click('#comboList button[aria-label$="bearbeiten"]');
+  await page.locator('#comboList > button').first().click();
+  await expect(page.locator('#itemFacts')).toContainText('320 m/s');
+  await page.click('#btnItemEdit');
   await expect(page.locator('#comboFormV0')).toHaveValue('320');
   await expect(page.locator('#comboCheckBody tbody tr')).toHaveCount(3);
 
@@ -266,10 +292,12 @@ async function createKkCombo(page) {
   await page.fill('input[aria-label="Lauflänge .22 lr"]', '457');
   await page.fill('input[aria-label="Drall .22 lr"]', '1:16');
   await page.click('#btnWeaponFormSave');
+  await backToList(page);
   await openSection(page, 'masterOptics');
   await page.click('#btnNewOptic');
   await page.selectOption('#opticFormCatalog', 'vo-paragon-3-15x50');
   await page.click('#btnOpticFormSave');
+  await backToList(page);
   await openSection(page, 'masterAmmo');
   await page.click('#btnNewAmmo');
   await page.fill('#ammoFormManufacturer', 'Testmarke');
@@ -281,11 +309,13 @@ async function createKkCombo(page) {
   await page.selectOption('#ammoFormDrag', 'kk');
   await page.fill('#ammoFormBc', '0,12');
   await page.click('#btnAmmoFormSave');
+  await backToList(page);
   await openSection(page, 'masterCombos');
   await page.click('#btnNewCombo');
   await page.fill('#comboFormSightHeight', '55');
   await page.fill('#comboFormZero', '50');
   await page.click('#btnComboFormSave');
+  await backToList(page);
   await expect(page.locator('#masterCombos .collapse-summary')).toHaveText('1');
 }
 
@@ -530,10 +560,12 @@ async function createArCombo(page, opticId = 'vo-constantine-1-8x24') {
   await page.fill('input[aria-label="Lauflänge .223 Rem"]', '406');
   await page.fill('input[aria-label="Drall .223 Rem"]', '1:8');
   await page.click('#btnWeaponFormSave');
+  await backToList(page);
   await openSection(page, 'masterOptics');
   await page.click('#btnNewOptic');
   await page.selectOption('#opticFormCatalog', opticId);
   await page.click('#btnOpticFormSave');
+  await backToList(page);
   await openSection(page, 'masterAmmo');
   await page.click('#btnNewAmmo');
   await page.fill('#ammoFormManufacturer', 'Testmarke');
@@ -545,11 +577,13 @@ async function createArCombo(page, opticId = 'vo-constantine-1-8x24') {
   await page.selectOption('#ammoFormDrag', 'g1');
   await page.fill('#ammoFormBc', '0,25');
   await page.click('#btnAmmoFormSave');
+  await backToList(page);
   await openSection(page, 'masterCombos');
   await page.click('#btnNewCombo');
   await page.fill('#comboFormSightHeight', '65');
   await page.fill('#comboFormZero', '100');
   await page.click('#btnComboFormSave');
+  await backToList(page);
   await expect(page.locator('#masterCombos .collapse-summary')).toHaveText('1');
 }
 
@@ -841,9 +875,11 @@ test('Messpunkte: Treffer bestätigen speichert die nötige Höhe an der Kombina
   await goHome(page);
   await openMaster(page);
   await openSection(page, 'masterCombos');
-  await page.click('#comboList button[aria-label$="bearbeiten"]');
+  await page.locator('#comboList > button').first().click();
+  await page.click('#btnItemEdit');
   await page.fill('#comboFormRemark', 'Testmontage');
   await page.click('#btnComboFormSave');
+  await backToList(page);
   await expect.poll(async () => ((await readMeta(page, 'customCombos'))[0] || {}).remark).toBe('Testmontage');
   expect((await readMeta(page, 'customCombos'))[0].dope).toHaveLength(1);
 

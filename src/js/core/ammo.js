@@ -97,7 +97,7 @@ export function normalizeVelocityClass(value) {
   return byText ? byText.id : '';
 }
 
-function velocityClassLabel(id) {
+export function velocityClassLabel(id) {
   const c = AMMO_VELOCITY_CLASSES.find(x => x.id === id);
   return c ? c.label : '';
 }

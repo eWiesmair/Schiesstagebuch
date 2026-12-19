@@ -1,7 +1,7 @@
 // Stammdaten: Wertungsmodi (Ringe/Punkte mit Scheibe, IPSC Minor/Major, Fallscheiben, Zielscheiben-Icon).
 import { sortByName } from '../../core/format.js';
 import {
-  applyProfileToState, describeProfile, findProfileForState, sanitizeScoringProfile
+  applyProfileToState, describeProfile, findProfileForState, sanitizeScoringProfile, TARGET_TYPES
 } from '../../core/masterdata.js';
 import { describeTarget, getInnerLabel } from '../../core/targets.js';
 import { store } from '../../store.js';
@@ -12,6 +12,7 @@ import { renderAllEditorUI } from '../editor.js';
 import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, confirmRemoveMaster, createMasterRow, expandMasterSection, setError, setMasterSummary } from './common.js';
 import { renderTargetPreview } from '../targetSvg.js';
 import { persist } from '../persist.js';
+import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
 
 let profileFormMode = 'rings';   // 'rings' | 'ipsc-minor' | 'ipsc-major' | 'plates'
 // Zielscheiben-Icon, das zur Wertung gehört (beim Wechsel der Wertung mitgewählt)
@@ -55,8 +56,8 @@ export function renderProfileList() {
   sortByName(store.scoringProfiles).forEach(p => wrap.appendChild(createMasterRow({
     title: p.name + (current && current.id === p.id ? '  ✓' : ''),
     subtitle: describeProfile(p, store.targets),
-    onEdit: () => openProfileForm(p.id),
-    onRemove: store.scoringProfiles.length > 1 ? () => confirmRemoveProfile(p.id) : null
+    label: p.name,
+    onOpen: () => openRecord('profile', p.id)
   })));
 }
 
@@ -108,7 +109,7 @@ async function saveProfileForm() {
     applyProfileToState(store.state, rec, store.targets);
     markDirty();
   }
-  closeProfileForm();
+  recordSaved(rec.id);
   renderProfileList();
   renderAllEditorUI();
   showToast(existing ? 'Wertungsmodus aktualisiert' : `${rec.name} angelegt`);
@@ -120,14 +121,33 @@ function confirmRemoveProfile(id) {
   if (!p || store.scoringProfiles.length <= 1) return; // der letzte Wertungsmodus bleibt (Knopf ausgeblendet)
   confirmRemoveMaster({
     kind: 'profile', id, storeKey: 'scoringProfiles', label: 'Wertungsmodus', name: p.name,
-    isEditing: () => store.profileEditId === id, closeForm: closeProfileForm,
     rerender: () => { renderProfileList(); renderAllEditorUI(); }
   });
 }
 
+// Detailseite (ui/itemPage.js)
+function profileFacts(p) {
+  const target = TARGET_TYPES.find(t => t.id === p.targetType);
+  const sheet = p.mode === 'rings' ? store.targets.find(t => t.id === p.targetId) : null;
+  const mode = { ipsc: `IPSC ${p.ipscFactor === 'major' ? 'Major' : 'Minor'}`, plates: 'Fallscheiben (Treffer/Fehler)' }[p.mode] || 'Ringe/Punkte';
+  return [
+    ['Wertung', mode], ['Zielscheiben-Icon', target ? target.label : ''],
+    ['Scheibe', p.mode === 'rings' ? (sheet ? `${sheet.name} (${describeTarget(sheet)})` : 'fehlt') : ''],
+    ['Treffer je Runde', p.sortRoundHitsDesc ? 'absteigend sortiert' : 'in Schussfolge'],
+    ['X-Anzahl in der Grafik', p.mode === 'rings' ? (p.showXCount ? 'anzeigen' : 'nicht anzeigen') : '']
+  ];
+}
+
 export function bindProfileEvents() {
-  byId('btnNewProfile').addEventListener('click', () => openProfileForm());
-  byId('btnProfileFormCancel').addEventListener('click', closeProfileForm);
+  registerRecordKind({
+    kind: 'profile', label: 'Wertungsmodus', newTitle: 'Neuer Wertungsmodus', formId: 'profileForm',
+    find: (id) => store.scoringProfiles.find(p => p.id === id) || null,
+    title: (p) => p.name, facts: profileFacts,
+    open: openProfileForm, close: closeProfileForm, remove: confirmRemoveProfile,
+    canRemove: () => store.scoringProfiles.length > 1 // der letzte Wertungsmodus bleibt
+  });
+  byId('btnNewProfile').addEventListener('click', () => newRecord('profile'));
+  byId('btnProfileFormCancel').addEventListener('click', cancelRecordEdit);
   byId('btnProfileFormSave').addEventListener('click', saveProfileForm);
   document.querySelectorAll('.profile-mode-btn').forEach(btn => btn.addEventListener('click', () => {
     // Icon folgt der Wertung, solange es das zur bisherigen Wertung passende war

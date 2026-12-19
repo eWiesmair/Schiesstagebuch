@@ -84,3 +84,22 @@ export async function enableMantis(page) {
   await expect(page.locator('#toggleMantis')).toBeChecked();
   await goHome(page);
 }
+
+// Datensatz-Seite (ui/itemPage.js): Zeile der Liste öffnet die Details; dort Bearbeiten, Löschen, Zurück zur Liste
+export async function openItem(page, list, name) {
+  await page.click(`#${list} button[aria-label="${name} öffnen"]`);
+  await expect(page.locator('#itemDetail')).toBeVisible();
+}
+export async function editItem(page, list, name) {
+  await openItem(page, list, name);
+  await page.click('#btnItemEdit');
+}
+export async function removeItem(page, list, name) {
+  await openItem(page, list, name);
+  await page.click('#btnItemDelete');
+}
+// Nach dem Speichern stehen die Details offen: zurück zur Liste
+export async function backToList(page) {
+  await page.click('#btnItemBack');
+  await expect(page.locator('#viewItem')).toBeHidden();
+}

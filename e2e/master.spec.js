@@ -1,4 +1,4 @@
-import { expect, test, visible } from './helpers.js';
+import { backToList, editItem, expect, openItem, removeItem, test, visible } from './helpers.js';
 
 // Diese Tests bauen auf den eingebauten Standard-Wertungsmodi und -Scheiben auf (neue App startet ohne)
 test.use({ masterData: 'defaults' });
@@ -19,6 +19,10 @@ test('Stammdaten: Waffe mit zwei Kalibern anlegen und im Setup auswählen', asyn
   }
   await page.click('#btnWeaponFormSave');
   await expect(page.locator('#weaponForm')).toBeHidden();
+  // Nach dem Speichern: Detailseite der neuen Waffe (Nutzer G2 A), Zurück zur Liste
+  await expect(page.locator('#itemTitle')).toHaveText('Testpistole');
+  await expect(page.locator('#itemFacts')).toContainText('9×19 · .22lr');
+  await backToList(page);
   await expect(page.locator('#weaponList')).toContainText('Testpistole');
 
   await page.click('#btnHeaderHome');
@@ -37,6 +41,7 @@ test('Stammdaten: Munition, Schießstand und Wertungsmodus anlegen', async ({ pa
   await page.fill('#ammoFormManufacturer', 'Testhersteller');
   await page.fill('#ammoFormCaliber', '9×19');
   await page.click('#btnAmmoFormSave');
+  await backToList(page);
   await expect(page.locator('#ammoList')).toContainText('Testhersteller');
 
   await page.click('#btnNewRange');
@@ -44,6 +49,7 @@ test('Stammdaten: Munition, Schießstand und Wertungsmodus anlegen', async ({ pa
   await page.fill('#rangeFormCity', 'Linz');
   await page.locator('#rangeFormDistances input[type="checkbox"]').first().check();
   await page.click('#btnRangeFormSave');
+  await backToList(page);
   await expect(page.locator('#rangeList')).toContainText('Teststand Nord');
 
   await page.click('#btnNewProfile');
@@ -94,8 +100,12 @@ test('Stammdaten: Vorschläge stehen als Liste unter dem Feld (keine Datalist), 
   await page.keyboard.press('Escape');
   await expect(list).toHaveCount(0);
   await visible(page, 'ammoForm');
+  // Formular mit Eingaben: Escape fragt erst nach (Nutzer G3 A)
   await page.keyboard.press('Escape');
+  await expect(page.locator('#confirmTitle')).toHaveText('Änderungen verwerfen?');
+  await page.click('#btnConfirmOk');
   await expect(page.locator('#ammoForm')).toBeHidden();
+  await visible(page, 'viewMaster');
 });
 
 test('Stammdaten: Waffen-Kaliber – Vorschlagsliste unter der ganzen Zeile', async ({ page }) => {
@@ -117,8 +127,9 @@ test('Stammdaten: Pflichtfeld-Fehler und Abbrechen', async ({ page }) => {
   await page.click('#btnNewWeapon');
   await page.click('#btnWeaponFormSave');
   await visible(page, 'weaponFormError');
-  await page.click('#btnWeaponFormCancel');
+  await page.click('#btnWeaponFormCancel'); // nichts eingegeben: ohne Rückfrage zurück zur Liste
   await expect(page.locator('#weaponForm')).toBeHidden();
+  await visible(page, 'viewMaster');
 });
 
 test('Stammdaten: Escape schließt das offene Formular', async ({ page }) => {
@@ -129,6 +140,7 @@ test('Stammdaten: Escape schließt das offene Formular', async ({ page }) => {
     await visible(page, form);
     await page.keyboard.press('Escape');
     await expect(page.locator(`#${form}`)).toBeHidden();
+    await visible(page, 'viewMaster');
   }
 });
 
@@ -138,16 +150,56 @@ test('Escape schließt nur das oberste Fenster: Rückfrage zu, Formular bleibt o
   await page.fill('#weaponFormName', 'Escape-Test');
   await page.click('[data-weapon-type="precision"]');
   await page.click('#btnWeaponFormSave');
-  await page.click('#weaponList button[aria-label="Escape-Test bearbeiten"]');
-  await visible(page, 'weaponForm');
-  await page.click('#weaponList button[aria-label="Escape-Test löschen"]');
-  await visible(page, 'confirmModal');
+  await page.click('#btnItemEdit');
+  await page.fill('#weaponFormName', 'Escape-Test geändert');
   await page.keyboard.press('Escape');
+  await expect(page.locator('#confirmTitle')).toHaveText('Änderungen verwerfen?');
+  await page.keyboard.press('Escape'); // schließt nur die Rückfrage
   await expect(page.locator('#confirmModal')).toBeHidden();
   await visible(page, 'weaponForm');
-  await expect(page.locator('#weaponList')).toContainText('Escape-Test');
+  await expect(page.locator('#weaponFormName')).toHaveValue('Escape-Test geändert');
   await page.keyboard.press('Escape');
+  await page.click('#btnConfirmOk');
   await expect(page.locator('#weaponForm')).toBeHidden();
+  await expect(page.locator('#itemTitle')).toHaveText('Escape-Test'); // Details, unverändert
+  await page.keyboard.press('Escape');
+  await visible(page, 'viewMaster');
+  await expect(page.locator('#weaponList')).toContainText('Escape-Test');
+});
+
+test('Zurück-Taste (Android): Bearbeiten → Details → Liste; geänderte Eingaben fragen erst nach', async ({ page }) => {
+  await openMaster(page);
+  await page.click('#btnNewWeapon');
+  await page.fill('#weaponFormName', 'Zurück-Test');
+  await page.click('[data-weapon-type="precision"]');
+  await page.click('#btnWeaponFormSave');
+  await expect(page.locator('#itemTitle')).toHaveText('Zurück-Test');
+  await expect(page.locator('#toastInner')).toContainText('Zurück-Test angelegt');
+  await page.click('#btnItemEdit');
+  await page.fill('#weaponFormName', 'Zurück-Test geändert');
+  // Zurück mit Änderungen: Rückfrage, Formular bleibt offen
+  await page.goBack();
+  await expect(page.locator('#confirmTitle')).toHaveText('Änderungen verwerfen?');
+  await page.click('#btnConfirmCancel');
+  await visible(page, 'weaponForm');
+  await expect(page.locator('#weaponFormName')).toHaveValue('Zurück-Test geändert');
+  // Erneut Zurück und verwerfen: Details mit dem alten Namen
+  await page.goBack();
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#weaponForm')).toBeHidden();
+  await expect(page.locator('#itemTitle')).toHaveText('Zurück-Test');
+  // Unverändertes Formular: Zurück ohne Rückfrage
+  await page.click('#btnItemEdit');
+  await page.goBack();
+  await expect(page.locator('#confirmModal')).toBeHidden();
+  await expect(page.locator('#itemDetail')).toBeVisible();
+  // Details → Liste (der neu angelegte Datensatz liegt nicht doppelt im Verlauf)
+  await page.goBack();
+  await visible(page, 'viewMaster');
+  await expect(page.locator('#weaponList')).toContainText('Zurück-Test');
+  await expect(page.locator('#weaponList')).not.toContainText('geändert');
+  await page.goBack();
+  await visible(page, 'viewHome');
 });
 
 test('Stammdaten: Waffe bearbeiten und löschen', async ({ page }) => {
@@ -156,18 +208,23 @@ test('Stammdaten: Waffe bearbeiten und löschen', async ({ page }) => {
   await page.fill('#weaponFormName', 'Altname');
   await page.click('[data-weapon-type="precision"]');
   await page.click('#btnWeaponFormSave');
+  await backToList(page);
 
-  await page.click('#weaponList button[aria-label="Altname bearbeiten"]');
+  await editItem(page, 'weaponList', 'Altname');
   await expect(page.locator('#weaponFormName')).toHaveValue('Altname');
   await page.fill('#weaponFormName', 'Neuname');
   await page.click('#btnWeaponFormSave');
+  await expect(page.locator('#toastText')).toHaveText('Waffe aktualisiert');
+  await expect(page.locator('#itemTitle')).toHaveText('Neuname');
   await expect(page.locator('#weaponList')).toContainText('Neuname');
   await expect(page.locator('#weaponList')).not.toContainText('Altname');
 
-  await page.click('#weaponList button[aria-label="Neuname löschen"]');
+  // Löschen auf der Detailseite; danach zurück in der Liste
+  await page.click('#btnItemDelete');
   await visible(page, 'confirmModal');
   await expect(page.locator('#confirmMessage')).toContainText('Danach kurz rückgängig machbar.');
   await page.click('#btnConfirmOk');
+  await visible(page, 'viewMaster');
   await expect(page.locator('#weaponList')).not.toContainText('Neuname');
 
   // Rückgängig im Hinweis stellt die Waffe wieder her (auch nach Neuladen)
@@ -185,8 +242,9 @@ test('Stammdaten: Verein löschen mit Rückfrage und Rückgängig', async ({ pag
   await page.click('#btnNewClub');
   await page.fill('#clubFormName', 'Testverein');
   await page.click('#btnClubFormSave');
+  await backToList(page);
   await expect(page.locator('#clubList')).toContainText('Testverein');
-  await page.click('#clubList button[aria-label="Testverein löschen"]');
+  await removeItem(page, 'clubList', 'Testverein');
   await expect(page.locator('#confirmTitle')).toHaveText('Verein löschen?');
   await expect(page.locator('#confirmMessage')).toHaveText('„Testverein“ löschen? Danach kurz rückgängig machbar.');
   await page.click('#btnConfirmOk');
@@ -201,6 +259,7 @@ test('Stammdaten: IPSC-Wertungsmodus mit Öffnungszeiten-Stand', async ({ page }
   await page.fill('#profileFormName', 'IPSC Major Test');
   await page.click('[data-profile-mode="ipsc-major"]');
   await page.click('#btnProfileFormSave');
+  await backToList(page);
   await expect(page.locator('#profileList')).toContainText('IPSC Major Test');
 
   await page.click('#btnNewRange');
@@ -211,7 +270,9 @@ test('Stammdaten: IPSC-Wertungsmodus mit Öffnungszeiten-Stand', async ({ page }
   await monday.locator('input[type="time"]').first().fill('09:00');
   await monday.locator('input[type="time"]').last().fill('18:00');
   await page.click('#btnRangeFormSave');
-  await expect(page.locator('#rangeList')).toContainText('09:00');
+  // Öffnungszeiten stehen auf der Detailseite (nicht mehr in der Liste)
+  await expect(page.locator('#itemFacts')).toContainText('09:00');
+  await expect(page.locator('#itemUsage .collapse-summary')).toHaveText('nirgends');
 });
 
 test('Setup: Sprung zu den Stammdaten', async ({ page }) => {
@@ -244,6 +305,7 @@ test('Stammdaten: Bereiche sind zugeklappt und lassen sich auf- und zuklappen', 
   await visible(page, 'weaponForm');
   await page.fill('#weaponFormName', 'Klapppistole');
   await page.click('#btnWeaponFormSave');
+  await backToList(page);
   await expect(page.locator('#masterWeapons .collapse-summary')).toHaveText('1');
   await expect(page.locator('#masterAmmoBody')).toBeHidden();
 
@@ -271,13 +333,21 @@ test('Stammdaten: Wertungsmodus wählt eine Scheibe, Setup zeigt sie (ohne Höch
   await expect(page.locator('#profileFormTargetHint')).toHaveText('nur bei Ringwertung');
   await page.click('[data-profile-mode="rings"]');
   await page.click('#btnProfileFormSave');
+  await expect(page.locator('#itemFacts')).toContainText('Luftpistole 1–12');
+  await backToList(page);
   await expect(page.locator('#profileList')).toContainText('Ringe/Punkte • Zielscheibe • Luftpistole 1–12');
 
-  // Verwendete Scheibe lässt sich nicht löschen
+  // Verwendete Scheibe lässt sich nicht löschen; „Verwendet in“ nennt den Wertungsmodus (zugeklappt)
   await page.click('#masterTargets .collapse-toggle');
-  await page.click('#targetList button[aria-label="Luftpistole 1–12 löschen"]');
+  await openItem(page, 'targetList', 'Luftpistole 1–12');
+  await expect(page.locator('#itemUsage .collapse-summary')).toHaveText('1 Wertungsmodus');
+  await expect(page.locator('#itemUsageBody')).toBeHidden();
+  await page.click('#itemUsage .collapse-toggle');
+  await expect(page.locator('#itemUsageBody')).toContainText('LP 1–12');
+  await page.click('#btnItemDelete');
   await expect(page.locator('#toastInner')).toContainText('„Luftpistole 1–12“ wird noch verwendet: Wertungsmodus „LP 1–12“');
   await expect(page.locator('#confirmModal')).toBeHidden();
+  await visible(page, 'viewItem');
 
   await page.click('#btnHeaderHome');
   await page.click('#homeTileEditor');
@@ -323,6 +393,8 @@ test('Stammdaten: Scheiben – Vorlagen mit Bild, neue Scheibe aus Vorlage, ohne
   await expect(page.locator('#targetFormSummary')).toContainText('Höchstwert 10');
   await page.click('#btnTargetFormSave');
   await expect(page.locator('#targetForm')).toBeHidden();
+  await expect(page.locator('#itemExtra svg')).toHaveCount(1); // Bild auf der Detailseite
+  await backToList(page);
   await expect(page.locator('#masterTargets .collapse-summary')).toHaveText('9');
   await expect(page.locator('#targetList')).toContainText('Duell Verein');
 
@@ -344,12 +416,13 @@ test('Stammdaten: Scheiben – Vorlagen mit Bild, neue Scheibe aus Vorlage, ohne
 
 test('Stammdaten: Einträge alphanumerisch sortiert (Vereine, Stände, Wertungen, Scheiben, Waffen je Art)', async ({ page }) => {
   await openMaster(page);
-  const titles = (list) => page.locator(`#${list} > div > div.min-w-0 > div:first-child`);
+  const titles = (list) => page.locator(`#${list} > button > span.min-w-0 > span:first-child`);
 
   for (const name of ['P10', 'p2', 'Glock 17']) {
     await page.click('#btnNewWeapon');
     await page.fill('#weaponFormName', name);
     await page.click('#btnWeaponFormSave');
+    await backToList(page);
   }
   await expect(titles('weaponList')).toHaveText(['Glock 17', 'p2', 'P10']);
 
@@ -357,6 +430,7 @@ test('Stammdaten: Einträge alphanumerisch sortiert (Vereine, Stände, Wertungen
     await page.click('#btnNewRange');
     await page.fill('#rangeFormName', name);
     await page.click('#btnRangeFormSave');
+    await backToList(page);
   }
   await expect(titles('rangeList')).toHaveText(['Alpen', 'Stand 9', 'Stand 10']);
 
@@ -364,6 +438,7 @@ test('Stammdaten: Einträge alphanumerisch sortiert (Vereine, Stände, Wertungen
     await page.click('#btnNewClub');
     await page.fill('#clubFormName', name);
     await page.click('#btnClubFormSave');
+    await backToList(page);
   }
   await expect(titles('clubList')).toHaveText(['Adler', 'sv 3', 'SV 12']);
 

@@ -7,10 +7,10 @@ verschoben haben.
 
 Status: ✅ erledigt · ⏳ offen · ❓ Entscheidung nötig · ➖ bewusst so gelassen
 
-**Stand der Umsetzung (2026-12-19, nach PR #197):** Pakete A, Löschen, B, C, E, D sowie 3.1, 3.4, 3.6 und 3.7 sind
+**Stand der Umsetzung (2026-12-19, nach Umbau „Stammdaten: Detailseite“):** Pakete A, Löschen, B, C, E, D sowie 3.1, 3.4, 3.6 und 3.7 sind
 umgesetzt, dazu die Reste „Exporte“ (#190), „Kaliber“ (#191), „Startseite + Zurück-Taste“ (#196) und „Kleinkram“ (#197).
 3.1 (Variante Z, Abgleich-Dialog) ist für JSON-Backup (#192), Stammdaten-Datei/Vorlage (#194) und Cloud-Abgleich (#195)
-fertig. 3.5 (Formulare) ist entschieden und geht im Umbau „Stammdaten: Detailseite und Formulare“ auf (3 PRs; ① #199 und ② erledigt). Die Liste steht am Ende unter
+fertig. 3.5 (Formulare) ist im Umbau „Stammdaten: Detailseite und Formulare“ erledigt (① #199, ② #200, ③ Detailseite). Reste stehen am Ende unter
 [Offene Punkte](#offene-punkte).
 
 ## Übersicht der Pakete
@@ -27,7 +27,7 @@ fertig. 3.5 (Formulare) ist entschieden und geht im Umbau „Stammdaten: Details
 | 3.6 | Ereignisse verbinden: jeder Bereich `bind…Events`, Liste in `main.js` | ✅ PR #188 |
 | 3.7 | Grafiken teilen: PNG-„Speichern“ wie Backup (Handy Teilen-Menü, PC Download; Nutzer, 2026-12-18) | ✅ PR #189 |
 | 3.4 | Dialoge: `ui/modal.js` für alle Fenster; Hintergrund schließt nicht, ✕ überall, Zurück/Escape = Abbrechen (Nutzer, 2026-12-19) | ✅ PR #193 |
-| 3.5 | Formulare lesen/füllen, öffnen/speichern → Umbau „Stammdaten: Detailseite und Formulare“ (Nutzer F1–F5, G1–G4) | ⏳ ① Vorschlagsliste ✅ · ② Feld-Anordnung ✅ · ③ Detailseite + Formular-Baustein |
+| 3.5 | Formulare lesen/füllen, öffnen/speichern → Umbau „Stammdaten: Detailseite und Formulare“ (Nutzer F1–F5, G1–G4) | ✅ ① Vorschlagsliste (#199) · ② Feld-Anordnung (#200) · ③ Detailseite + gemeinsamer Ablauf (`ui/itemPage.js`) |
 | Reste | Exporte nur für die eigene Datei · Scheiben-Kaliber fehlend = 9 mm · Startseite + Zurück-Taste · Kleinkram (Hinweis „Stand der Vorlage“, „Aktivität“ in Kommentaren/Testnamen) | ✅ PR #190 · #191 · #196 · #197 |
 
 Reihenfolge laut Nutzer (2026-12-18): **B → C → E → D**, danach **3.6 → 3.7 → Exporte → Kaliber**, ohne Konzept-Karte; Fragen nur bei Unklarheit.
@@ -168,26 +168,20 @@ Ausgangslage (Spalte Status = heute):
 
 ## Offene Punkte
 
-Einziger offener Punkt der Analyse – ⏳ **3.5 Formulare**, entschieden (Nutzer 2026-12-19, Entwurf
-https://claude.ai/artifact/U5WozX4WpqnmYah7xv7rRi): F1 A eigene Detailseite je Datensatz, „Bearbeiten“ auf derselben Seite;
-F2 A für alle 9 Listen (gemeinsamer Formular-Baustein); F3 A Feld-Regel (Beschriftung einzeilig, Einheit im Feld, Erklärung
-darunter, ausgrauen statt ausblenden; Optik „Vergrößerung von – bis ×“); F4 A eigene Vorschlagsliste; G1 A Liste nur „›“,
-Löschen auf der Detailseite; G2 A nach Speichern zurück zu den Details; G3 A Rückfrage „Änderungen verwerfen?“; G4 A
-„Verwendet in“ auf der Detailseite, zuklappbar, zu. Umsetzung in 3 PRs: ① Vorschlagsliste ✅ (`ui/suggest.js` statt
-`<datalist>`, 8 Felder) · ② Feld-Anordnung ✅ (`.field-affix`/`.field-suffix`/`.field-hint`/`.field-off`, `setFieldOff`;
-Optik-Zeile „Vergrößerung“, Einheiten im Feld, Erklärungen darunter, ausgrauen statt ausblenden) · ③ Detailseite + Formular-Baustein. Befund (Stand 2026-12-19 nachgeprüft): Betroffen sind 9 Formulare
-mit gleichem Ablauf „öffnen → füllen → prüfen → speichern → Liste neu → Hinweis → sichern“: Waffen, Optiken, Munition,
-Kombinationen, Scheiben, Wertungsmodi, Schießstände, Vereine/Schütze (`ui/master/*.js`) und Behördenkontakte (`ui/proof.js`).
-- **Lesen/Füllen verschieden:** Feldtabelle in `people`, `ranges`, `ammo`, `proof`; Feld für Feld in `weapons`, `optics`,
-  `targets`, `combos`, `profiles`. Waffen (Kaliber-Chips, Läufe) und Optiken (Zahlen/Winkel mit Einheit) passen nicht in eine
-  einfache Tabelle.
-- **Ablauf je Formular nachgebaut:** `open…Form`/`close…Form`/`save…Form` je ~15–25 Zeilen fast gleich (Datensatz suchen,
-  Bearbeitungs-ID merken, Titel „Neu/bearbeiten“, Fehler leeren, Bereich aufklappen, Formular zeigen, Fokus; beim Speichern
-  Namensdoppel prüfen, Liste ersetzen/ergänzen, schließen, neu zeichnen, Hinweis, `persist`).
-- **Bearbeitungs-ID:** 8× im `store` (`weaponEditId` …), 1× im Modul (`proof.js` `editId`).
-- **Kleine Verhaltensunterschiede (sichtbar):** Enter speichert in 7 Formularen, nicht bei Scheiben und Wertungsmodi; ins Bild
-  gescrollt wird nur bei Munition, Schießständen, Vereinen/Schütze, Behördenkontakten (sonst kann das Formular am Handy
-  außerhalb des Bildes aufgehen).
+Kein offener Punkt der Analyse mehr. ✅ **3.5 Formulare** (Nutzer 2026-12-19, F1–F5, G1–G4 je A, Entwurf
+https://claude.ai/artifact/U5WozX4WpqnmYah7xv7rRi), in 3 PRs:
+- ① Vorschlagsliste (#199): `ui/suggest.js` statt `<datalist>`, 8 Felder.
+- ② Feld-Anordnung (#200): `.field-affix`/`.field-suffix`/`.field-hint`/`.field-off`, `setFieldOff`; Optik-Zeile
+  „Vergrößerung“, Einheiten im Feld, Erklärungen darunter, ausgrauen statt ausblenden.
+- ③ Detailseite: eine Seite für alle 9 Listen + Schützendaten (`views/item.html`, `ui/itemPage.js`). Der gemeinsame Ablauf
+  (Details lesen, Bearbeiten auf derselben Seite, Speichern → Details, Zurück/Escape/Zurück-Taste mit Rückfrage
+  „Änderungen verwerfen?“, Löschen, „Verwendet in“) steht einmal in `itemPage.js`; jede Art meldet sich mit
+  `registerRecordKind` an (Titel, Angaben-Liste, öffnen/schließen/löschen). Listenzeilen nur noch „›“ (`createMasterRow`);
+  ✎/× und die alten „Formular schließen“-Pfade (`VIEW_FORMS`, `isEditing`/`closeForm` beim Löschen) entfallen. Ins Bild
+  scrollen ist hinfällig (eigene Seite).
+- ➖ Bewusst je Formular gelassen: Lesen/Füllen/Prüfen der Felder (Waffen mit Kaliber-Chips/Läufen und Optiken mit
+  Winkeln passen nicht in eine einfache Feldtabelle) und die Bearbeitungs-ID je Art im `store`.
+- ⏳ Kleinigkeit: Enter speichert in 7 Formularen, nicht bei Scheiben und Wertungsmodi.
 
 Erledigt (bei 3.4 gefunden, älter):
 - ✅ **Startseite + Zurück-Taste** (PR #196, Nutzer C1 A / C2 A, 2026-12-19): solange dort ein Fenster offen ist, liegt ein
