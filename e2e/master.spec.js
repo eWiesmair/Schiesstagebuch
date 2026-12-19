@@ -260,13 +260,15 @@ test('Stammdaten: Wertungsmodus wählt eine Scheibe, Setup zeigt sie (ohne Höch
   await openMaster(page);
   await page.click('#btnNewProfile');
   await page.fill('#profileFormName', 'LP 1–12');
-  await expect(page.locator('#profileFormTargetWrap')).toBeVisible();
+  await expect(page.locator('#profileFormTarget')).toBeEnabled();
   await expect(page.locator('#profileFormTarget option')).toHaveCount(8); // alle Scheiben aus den Stammdaten
   await page.selectOption('#profileFormTarget', 'tg_lp_12');
   await expect(page.locator('#profileFormTargetHint')).toContainText('Höchstwert 12');
   await expect(page.locator('#profileFormTargetPreview svg')).toHaveCount(1);
   await page.click('[data-profile-mode="ipsc-minor"]');
-  await expect(page.locator('#profileFormTargetWrap')).toBeHidden();
+  await expect(page.locator('#profileFormTargetWrap')).toBeVisible(); // ausgegraut statt ausgeblendet
+  await expect(page.locator('#profileFormTarget')).toBeDisabled();
+  await expect(page.locator('#profileFormTargetHint')).toHaveText('nur bei Ringwertung');
   await page.click('[data-profile-mode="rings"]');
   await page.click('#btnProfileFormSave');
   await expect(page.locator('#profileList')).toContainText('Ringe/Punkte • Zielscheibe • Luftpistole 1–12');

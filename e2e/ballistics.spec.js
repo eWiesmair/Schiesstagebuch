@@ -72,7 +72,10 @@ test('Optik aus dem Katalog und eigene Eingabe (cm auf 100 m) – bleibt nach Ne
   await expect(page.locator('#opticFormPlane')).toHaveValue('sfp');
   await expect(page.locator('#opticFormAboveZero')).toHaveValue('7,4');
   await expect(page.locator('#opticFormReticle')).toHaveValue('4a-i');
-  await expect(page.locator('#opticFormReticleNameWrap')).toBeHidden();
+  // Abhängige Felder bleiben stehen und werden nur ausgegraut (Formular springt nicht)
+  await expect(page.locator('#opticFormReticleNameWrap')).toHaveClass(/field-off/);
+  await expect(page.locator('#opticFormReticleName')).toBeDisabled();
+  await expect(page.locator('#opticFormCalMag')).toBeEnabled();
   // Vorschau nur für gezeichnete Absehen mit Haltemarken (4A-I hat keine)
   await expect(page.locator('#opticFormReticlePreview')).toBeHidden();
   await page.selectOption('#opticFormReticle', 'vpa2');
@@ -86,7 +89,10 @@ test('Optik aus dem Katalog und eigene Eingabe (cm auf 100 m) – bleibt nach Ne
   await page.click('#btnNewOptic');
   await page.fill('#opticFormName', 'Testoptik 4-16x44');
   await page.selectOption('#opticFormPlane', 'ffp');
-  await expect(page.locator('#opticFormCalMagWrap')).toBeHidden();
+  await expect(page.locator('#opticFormCalMagWrap')).toBeVisible();
+  await expect(page.locator('#opticFormCalMag')).toBeDisabled();
+  await expect(page.locator('#opticFormCalMagHint')).toHaveText('nur bei SFP');
+  await expect(page.locator('#opticFormReticleName')).toBeEnabled();
   await page.fill('#opticFormClick', 'viel');
   await page.fill('#opticFormReticleName', 'Testabsehen');
   await page.click('#btnOpticFormSave');

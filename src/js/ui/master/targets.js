@@ -4,7 +4,7 @@ import { describeTarget, sanitizeTarget, TARGET_TEMPLATES } from '../../core/tar
 import { cloneSessionToEditor } from '../../core/model.js';
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
-import { byId } from '../dom.js';
+import { byId, setFieldOff } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
 import { renderTargetPreview } from '../targetSvg.js';
@@ -57,7 +57,7 @@ function renderFormState() {
     btn.className = `target-inner-btn ${CHOICE_BASE} ${btn.dataset.innerScoring === formInnerScoring ? CHOICE_ON : CHOICE_OFF}`;
   });
   const preview = sanitizeTarget({ ...readForm(), name: byId('targetFormName').value || 'Vorschau' });
-  byId('targetFormInnerWrap').classList.toggle('hidden', !preview || !preview.innerDiameter);
+  setFieldOff(byId('targetFormInnerWrap'), !preview || !preview.innerDiameter);
   byId('targetFormPreview').innerHTML = preview ? renderTargetPreview(preview) : '';
   byId('targetFormSummary').textContent = preview
     ? `${describeTarget(preview)}${preview.scaled ? ` · Höchstwert ${preview.ringMax}` : ''}`

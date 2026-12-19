@@ -9,7 +9,7 @@ import { store } from '../../store.js';
 import { renderAmmoList } from './ammo.js';
 import { setSectionSummary } from '../collapsible.js';
 import { showToast } from '../dialogs.js';
-import { byId, fillSelect } from '../dom.js';
+import { byId, fillSelect, setFieldOff } from '../dom.js';
 import { confirmRemoveMaster, createMasterRow, emptyHint, expandMasterSection, setError, setMasterSummary } from './common.js';
 import { closeComboForm, renderComboList } from './combos.js';
 import { renderWeaponBallistics } from './weapons.js';
@@ -72,13 +72,15 @@ function writeOpticForm(o) {
   updateOpticFormVisibility();
 }
 
-// Abhängige Felder: Kalibrierung nur bei SFP, Weg über Null nur mit Zero-Stop, Absehen-Name nur ohne Katalog
+// Abhängige Felder (ausgegraut statt ausgeblendet): Kalibrierung nur bei SFP, Weg über Null nur mit Zero-Stop,
+// Absehen-Name nur ohne Katalog; Winkelfelder zeigen die gewählte Einheit
 function updateOpticFormVisibility() {
   const sfp = byId('opticFormPlane').value === 'sfp';
   const reticle = findReticle(byId('opticFormReticle').value);
-  byId('opticFormCalMagWrap').classList.toggle('hidden', !sfp);
-  byId('opticFormAboveZeroWrap').classList.toggle('hidden', !byId('opticFormZeroStop').checked);
-  byId('opticFormReticleNameWrap').classList.toggle('hidden', Boolean(reticle));
+  setFieldOff(byId('opticFormCalMagWrap'), !sfp);
+  setFieldOff(byId('opticFormAboveZeroWrap'), !byId('opticFormZeroStop').checked);
+  setFieldOff(byId('opticFormReticleNameWrap'), Boolean(reticle));
+  document.querySelectorAll('.optic-unit-suffix').forEach(el => { el.textContent = unitLabel(byId('opticFormUnit').value); });
   // Vorschau nur für gezeichnete Katalog-Absehen (eigene Absehen: im Rechner als Hilfsraster)
   const drawable = reticle ? drawableReticle({ reticleId: reticle.id }) : null;
   const preview = byId('opticFormReticlePreview');

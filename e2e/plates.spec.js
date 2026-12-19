@@ -8,8 +8,8 @@ test('Fallscheiben: Wertungsmodus anlegen, Treffer/Fehler erfassen, im Tagebuch 
   await page.fill('#profileFormName', 'Popper 10m');
   await page.click('[data-profile-mode="plates"]');
   await expect(page.locator('[data-target-type="plate"]')).toHaveClass(/border-gold-400/);
-  await expect(page.locator('#profileFormShowXWrap')).toBeHidden();
-  await expect(page.locator('#profileFormTargetWrap')).toBeHidden(); // Scheibe nur bei Ringwertung
+  await expect(page.locator('#profileFormShowX')).toBeDisabled();
+  await expect(page.locator('#profileFormTarget')).toBeDisabled(); // Scheibe nur bei Ringwertung (ausgegraut)
   await page.click('#btnProfileFormSave');
   await expect(page.locator('#profileList')).toContainText('Popper 10m');
   await expect(page.locator('#profileList')).toContainText('Fallscheiben (Treffer/Fehler) • Fallscheibe');

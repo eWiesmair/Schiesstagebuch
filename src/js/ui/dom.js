@@ -27,3 +27,9 @@ export const CURRENT_OPTION = '__current__';
 export function addCurrentOption(select, name, note = 'nicht in den Stammdaten') {
   return addOption(select, CURRENT_OPTION, `${name} (${note})`).value;
 }
+
+// Feld ausgrauen statt ausblenden (Formular springt nicht): Bereich bekommt .field-off, Eingaben darin werden gesperrt
+export function setFieldOff(wrap, off) {
+  wrap.classList.toggle('field-off', off);
+  wrap.querySelectorAll('input, select, textarea, button').forEach(el => { el.disabled = off; });
+}
