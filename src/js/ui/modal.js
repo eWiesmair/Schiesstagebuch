@@ -5,6 +5,7 @@
 // - Zurück-Taste/Escape schließen das oberste Fenster und tun dasselbe wie dessen ✕/Abbrechen (`dismiss`).
 // - Nach dem Schließen bekommt der Knopf, der das Fenster geöffnet hat, den Fokus zurück (wenn noch sichtbar).
 import { byId } from './dom.js';
+import { guardModal, releaseModalGuard } from './navHistory.js';
 
 // Offene Fenster, oberstes zuletzt: { id, dismiss, opener }
 let stack = [];
@@ -22,6 +23,7 @@ export function showModal(id, { dismiss }) {
   const opener = prev ? prev.opener : (active instanceof HTMLButtonElement ? active : null);
   stack = [...stack.filter(m => m.id !== id), { id, dismiss, opener }];
   byId(id).classList.remove('hidden');
+  guardModal(); // nur auf der Startseite (navHistory.js)
 }
 
 // Fenster verbergen (auch wenn es schon zu ist); Fokus zurück auf den Öffner
@@ -29,6 +31,7 @@ export function hideModal(id) {
   const entry = stack.find(m => m.id === id);
   stack = stack.filter(m => m.id !== id);
   byId(id).classList.add('hidden');
+  if (!hasOpenModal()) releaseModalGuard();
   if (entry && entry.opener && isVisible(entry.opener) && !entry.opener.closest('.hidden')) {
     entry.opener.focus({ preventScroll: true });
   }

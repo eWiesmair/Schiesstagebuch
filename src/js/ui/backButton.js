@@ -3,7 +3,7 @@ import { store } from '../store.js';
 import { isEditingFromEntry, switchView } from './editor.js';
 import { openEntryView } from './entryView.js';
 import { dismissTopModal, hasOpenModal } from './modal.js';
-import { bindNavHistory, whenHistorySettled } from './navHistory.js';
+import { bindNavHistory, guardModal, whenHistorySettled } from './navHistory.js';
 import { returnFromEditorToEntry } from './sessions.js';
 
 export function bindBackButton() {
@@ -20,5 +20,10 @@ export function bindBackButton() {
       if (to === 'entry' && store.viewEntryId) { openEntryView(store.viewEntryId); return; }
     }
     switchView(to, { fromHistory: true });
+  }, {
+    // Startseite mit offenem Fenster (Schutz-Eintrag): Fenster wie ✕/Abbrechen schließen; liegt noch eins darunter,
+    // wieder schützen
+    guardBack: () => { dismissTopModal(); if (hasOpenModal()) guardModal(); }
   });
+  if (hasOpenModal()) guardModal(); // schon beim Start offen
 }

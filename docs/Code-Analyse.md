@@ -172,8 +172,9 @@ Noch keinem Paket zugeordnet (besprechen):
 - ⏳ **3.5 Formulare lesen/füllen:** mal Feldtabelle, mal Feld für Feld; Bearbeitungs-ID mal im `store`, mal im Modul (`proof.js`).
 
 Bei 3.4 gefunden (älter, nicht Teil des Auftrags):
-- ⏳ Auf der **Startseite** verlässt die Zurück-Taste die App, auch wenn ein Fenster offen ist (dort liegt kein
-  Verlaufseintrag dahinter, z. B. Rückfrage „Ungespeicherter Eintrag“). Escape und ✕ schließen dort richtig.
+- ✅ **Startseite + Zurück-Taste** (Nutzer C1 A / C2 A, 2026-12-19): solange dort ein Fenster offen ist, liegt ein
+  vorübergehender Verlaufseintrag dahinter (`guardModal`/`releaseModalGuard` in `ui/navHistory.js`, aufgerufen aus
+  `ui/modal.js`); Zurück schließt das Fenster wie ✕/Abbrechen. Ohne Fenster verlässt Zurück die App wie bisher.
 
 Kleinere Reste:
 - ⏳ Code-Kommentare und Testnamen sagen teils noch „Aktivität“ (sichtbare Texte sind umgestellt).
