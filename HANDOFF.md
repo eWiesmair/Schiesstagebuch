@@ -1,49 +1,58 @@
 # HANDOFF
-- **Datum:** 2026-12-19 | **Branch/Tag:** `claude/youthful-edison-dmuepj` (PR „Vorschlagsliste unter dem Feld“, Basis main nach #198) | **Status:** `stabil`
+- **Datum:** 2026-12-19 | **Branch/Tag:** `claude/youthful-edison-dmuepj` (PR „Feld-Anordnung“, Basis main nach #199) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu: Vorschlagsliste unter dem Feld (Umbau Stammdaten ①):** `ui/suggest.js` ersetzt `<datalist>` (Android-Popup blieb beim Scrollen mitten im Formular hängen). Felder mit `data-suggest="<datalist-id>"` (Munition: Hersteller/Produktlinie/Kaliber/Geschosstyp, Waffen-Kaliber, Behörde, Bewerbsname, MantisX-Übung); die `<datalist>` bleibt Datenquelle. Filter `core/suggest.js` `filterSuggestions` (Anfang vor Enthalten, max. 6, ohne exakten Wert). Öffnet beim Tippen/Antippen/Pfeil runter, nicht beim Fokus durch Formular-Öffnen; steht unter der ganzen Zeile, wenn das Feld in einer Flex-Zeile sitzt; Enter/Escape im Capture (Escape schließt erst die Liste). Verifiziert: Lint, 810 Unit-Tests, E2E 243 + 1 übersprungen (+3 neu), Screenshot vorher/nachher.
-- **#198** Code-Analyse auf Stand nach #197.
-- **#197 Kleinkram (D):** Abgleich-Dialog nennt bei der Vorlage „Stand der Vorlage“ (`sharedImportHint(source)` in `ui/sharedImport.js`, Aufruf in `ui/backup.js`; `e2e/share.spec.js` prüft Datei- und Vorlage-Text). Kommentare/Testnamen „Aktivität“ → „Eintrag“ (109 Stellen in 45 Dateien; nur ein historischer Button-Name in `docs/Speicherkonzept.md` bleibt). Verifiziert: Lint, 806 Unit-Tests, E2E 239 + 1 übersprungen, Screenshot vorher/nachher.
-- **#196 Zurück-Taste auf der Startseite (Nutzer C1 A / C2 A, 2026-12-19):** solange dort ein Fenster offen ist, liegt ein vorübergehender Verlaufseintrag dahinter (`guardModal` in `showModal`, `releaseModalGuard` beim Schließen des letzten Fensters, `guardBack` in `bindNavHistory` → `dismissTopModal`). Ohne Fenster verlässt Zurück die App wie bisher. `recordView` trägt während eines eigenen Verlaufssprungs erst danach ein (`whenHistorySettled`); ein Ansichtswechsel bei offenem Schutz übernimmt dessen Eintrag (`replaceState`). Verifiziert: Lint, 806 Unit-Tests, E2E 239 + 1 übersprungen (neu in `e2e/navigation.spec.js`, schlägt ohne Änderung fehl), `npm run test:firebase` 14 + 15. Keine sichtbare Änderung → kein Screenshot.
-- **#195 Cloud-Abgleich ohne automatische Entscheidung bei Strittigem (Nutzer 1A–6A, D1–D4 je A, 2026-12-19):**
-  - Journal-Eintrag `{u,h,r,d?,y?,c?}`: `c` = `updatedAt` des Cloud-Dokuments beim letzten Abgleich (Basis). `sanitizeJournal` leitet für alte Journale ab (`y = r` → `c = u`); `markSynced` mit `cloudAt` (c rückt auch nach, wenn r inzwischen anders); `applyRemoteEntry` setzt `c = u`; `keepLocalEntries` („Stand dieses Geräts gilt“: neue Nummer, `u` = max(jetzt, cloudAt + 1 ms), Grabstein bleibt).
-  - `compareSyncState(journal, remote, { partial, waiting })`: hier geändert (`y ≠ r`) × Cloud geändert (`updatedAt ≠ c`; ohne c: nie abgeglichen → ja, sonst Cloud neuer als u) → `upload` / `download` (mit `expectRev`) / `conflicts` (beide) / `cloudDeleted` (nie automatisch löschen) / `markOnly` (mit `cloudAt`); MantisX-Liste immer herunterladen. `waitingKeys(cmp)`.
-  - `core/cloudPlan.js` (neu): `settleEqualConflicts` (gleicher Fingerabdruck → nur markieren), `planCloudDialog` (Reiter je Art + „Hochladen“: Neu = Info immer übernommen; „Cloud neuer“ angehakt; „Beide geändert · Cloud/Gerät neuer“ (nur Cloud neuer angehakt); „In der Cloud gelöscht“ nie angehakt; „Hier gelöscht · Cloud geändert“; Name vergeben/Unbekannt nicht wählbar), `describeCloudCounts`, `resolveCloudSelection` → `{apply, keep}`, `CLOUD_HINT`.
-  - „Jetzt abgleichen“ (`startCloudSync`): liest alles → Dialog `#sharedImportModal` (Titel „Cloud abgleichen“); nur Hochladen → ohne Dialog (E3); ersetzt die Rückfrage „Erster Abgleich“ (D3); Kontowechsel „Ja, abgleichen“ → Dialog. Ohne Häkchen → `dbKeepLocal` + Hochladen (D1).
-  - Automatisch: nur Eindeutiges; Wartendes in `sync.last.waiting` (Sitzung), ⚠N im App-Kopf, Zeile in der Cloud-Karte, Toast einmal je Sitzung mit „Ansehen“ (D2). Während der Dialog offen ist, wird der Auto-Abgleich vorgemerkt.
-  - Hochladen mit Prüfung (D4): `putRecord(…, base)` per `runTransaction`; Cloud ≠ Basis (bzw. `base null` und Dokument existiert) → `sync-conflict`, Zähler `conflicted`, danach voller Abgleich → wartet. `base undefined` (altes Journal) → `setDoc` ohne Prüfung.
-  - `planRemoteApply`: `expectRev` → nur einspielen, wenn `r` noch gleich (0 = fehlt), auch bei älterem Cloud-Stand.
-  - Verifiziert: Lint, 806 Unit-Tests (neu `tests/cloudPlan.test.js`, Basis/keepLocal in `tests/journal.test.js`, expectRev/Badge/Ergebnis in `tests/cloudSync.test.js`), E2E 237 + 1 übersprungen, `npm run test:firebase` 14 Regeln + 15 Oberfläche (neu: „Beide geändert / in der Cloud gelöscht …“), Screenshots vorher/nachher.
-- **#194** Abgleich-Dialog Stammdaten-Datei/Vorlage (`core/importPlan.js`, „Nur hier“, `describePlanCounts`). **#193** 3.4 Dialoge (`ui/modal.js`). **#192** Abgleich-Dialog JSON-Backup (`core/backupPlan.js`, Format 2 mit `changedAt`).
-- **#191** Scheiben-Kaliber. **#190** Exporte. **#189 3.7** PNG-Speichern. **#188 3.6** `bind…Events`. **#187 D**, **#186 E**, **#185 C**, **#184 B**, **#183/#182** Löschen, **#179** Schnappschuss vor Import, Ballistik Phase 0–3.
+- **Neu: Formularfelder einheitlich (Umbau Stammdaten ②, Nutzer F3 A):**
+  - `styles.css`: `.field-label` einzeilig (`truncate`), `.field-affix` + `.field-suffix` (Einheit im Feld, Eingabe `pr-12`), `.field-hint` (Erklärung unter dem Feld), `.field-off` (graut `.field-input`/`.field-suffix`/`.field-dim` aus, Hinweis heller).
+  - `ui/dom.js` `setFieldOff(wrap, off)`: Klasse + `disabled` für alle Eingaben im Bereich. Werte bleiben im Feld; `sanitizeOptic` verwirft sie beim Speichern wie bisher.
+  - Optik: Zeile „Vergrößerung [von] – [bis ×]“ (aria-labels); „Kalibriert bei“ (nur bei SFP), „Verstellweg über Null“ (nur mit Zero-Stop), „Name des Absehens“ (nur ohne Katalog) ausgegraut statt ausgeblendet; `.optic-unit-suffix` zeigt mrad/MOA.
+  - Munition/Kombination/Scheibe: Einheiten im Feld (Einheit für Screenreader als `sr-only` in der Beschriftung), Zusätze darunter; Munition V0 und Los-Nr. ganze Zeile. Waffe/Schütze: Zusatz als Hinweis; Schütze/Verein PLZ | Ort zweispaltig.
+  - Wertungsmodus: Scheibe + „X-Anzahl“ außerhalb Ringwertung ausgegraut („nur bei Ringwertung“), Vorschau bleibt. Scheibe: „Wertung der Innenzone“ ohne Ø ausgegraut.
+  - Verifiziert: Lint, 810 Unit-Tests, E2E 245 + 1 übersprungen; per Skript bei 360 px keine abgeschnittene Beschriftung in 10 Formularen; Screenshots vorher/nachher.
+- **#199 Vorschlagsliste unter dem Feld (①):** `ui/suggest.js` + `core/suggest.js` statt `<datalist>` (`data-suggest="<datalist-id>"`, 8 Felder); Escape schließt erst die Liste.
+- **#198** Code-Analyse auf Stand nach #197. **#197** Kleinkram (Vorlage-Hinweis im Abgleich-Dialog, „Aktivität“ → „Eintrag“). **#196** Zurück-Taste auf der Startseite schließt offene Fenster (`guardModal`/`guardBack` in `ui/navHistory.js`).
+- **#195** Cloud-Abgleich ohne automatische Entscheidung bei Strittigem (Journal-Basis `c`, `compareSyncState`, `core/cloudPlan.js`, Dialog „Cloud abgleichen“, ⚠N, Hochladen mit Prüfung per Transaktion). **#194** Abgleich-Dialog Stammdaten-Datei/Vorlage. **#193** 3.4 Dialoge (`ui/modal.js`). **#192** Abgleich-Dialog JSON-Backup.
+- Früher: #191 Scheiben-Kaliber, #190 Exporte, #189 PNG-Speichern, #188 `bind…Events`, #184–#187 Pakete B/C/E/D, #182/#183 Löschen, #179 Schnappschuss vor Import, Ballistik Phase 0–3.
 
 ## Relevante Dateien
-- `src/js/ui/suggest.js`, `core/suggest.js` (neu), `tests/suggest.test.js`, Views mit `data-suggest`, `ui/sensor.js`, `e2e/master.spec.js` / `sessionTypes.spec.js` (Vorschlags-Tests).
-- `src/js/ui/sharedImport.js` (`sharedImportHint`), `ui/backup.js`, `e2e/share.spec.js`.
-- `src/js/ui/navHistory.js` (`guardModal`, `releaseModalGuard`, `guardBack`), `ui/modal.js`, `ui/backButton.js`, `e2e/navigation.spec.js`.
-- `src/js/core/cloudPlan.js` (neu), `core/cloudSync.js` (Vergleich, `waitingKeys`, `planPendingUpload(journal, waiting)`, `uploadItem` mit `base`, Badge ⚠N, Ergebnis `waiting`/`conflicted`), `core/journal.js` (`c`, `keepLocalEntries`), `core/db.js` (`dbKeepLocal`, `dbMarkSynced` mit `cloudAt`), `cloud/firebase.js` (`putRecord` mit Transaktion).
-- `src/js/ui/cloudSync.js` (`prepareSync`, `executeSync` mit `choices`, `startCloudSync`, `hintWaitingOnce`, `waitingNow`), `ui/sharedImport.js` (Status `info`, Töne `both/device/deleted`, `opts.onClose`), `core/backupPlan.js` (`settingChanges` exportiert).
-- Tests: `tests/cloudPlan.test.js`, `tests/journal.test.js`, `tests/cloudSync.test.js`, `e2e-firebase/cloud.spec.js` (`syncWithDialog`, `dialogRow`, `renameProfile`, `waitUploaded`).
-- Doku: `docs/Firebase-Sync-Konzept.md` (1, 3, 7, 8.2–8.5, neu 8.8, 9–12, 15, 16), `docs/Firebase-Einrichtung.md`, README, `docs/Speicherkonzept.md`, `docs/Code-Analyse.md` (3.1 ✅).
+- `src/styles.css` (Feld-Bausteine), `src/js/ui/dom.js` (`setFieldOff`), `src/views/master.html`, `src/views/proof.html` (Platzhalter).
+- `src/js/ui/master/optics.js` (`updateOpticFormVisibility`), `profiles.js` (`renderProfileFormButtons`), `targets.js` (`renderFormState`).
+- `e2e/ballistics.spec.js`, `e2e/master.spec.js`, `e2e/plates.spec.js` (ausgegraut statt ausgeblendet).
+- `src/js/ui/suggest.js`, `core/suggest.js`, `tests/suggest.test.js` (Vorschlagsliste).
+- `core/masterRemoval.js` `planMasterRemoval` (Quelle für „Verwendet in“ in ③); `ui/master/*.js`, `ui/proof.js` (Formulare für ③).
+- Doku: README (Abschnitte „Vorschläge“, „Formularfelder“), `docs/Code-Analyse.md` (3.5: ① ✅, ② ✅).
 
 ## Entscheidungen & verworfene Ansätze
-- **Umbau Stammdaten (Nutzer 2026-12-19, ersetzt Code-Analyse 3.5):** F1 A eigene Detailseite je Datensatz, „Bearbeiten“ auf derselben Seite, Zurück: Bearbeiten → Details → Liste; F2 A alle 9 Listen (+ Schütze), gemeinsamer Formular-Baustein; F3 A Beschriftung einzeilig, Einheit im Feld, Erklärung darunter, ausgrauen statt ausblenden, Optik „Vergrößerung von – bis ×“; F4 A eigene Vorschlagsliste; G1 A Liste nur „›“ (✎/× entfallen, Löschen auf der Detailseite); G2 A nach Speichern zurück zu Details; G3 A Rückfrage „Änderungen verwerfen?“; G4 A „Verwendet in“ (aus `planMasterRemoval`), zuklappbar, standardmäßig zu. 3 PRs: ① Vorschlagsliste ✅ → ② Feld-Anordnung → ③ Detailseite. Entwurf (privat): https://claude.ai/artifact/U5WozX4WpqnmYah7xv7rRi
-- **Abgleich (Nutzer 2026-12-19):** keine automatische Entscheidung bei Backup/Datei/Vorlage/Cloud; MantisX/Laser-Import außen vor. Häkchen je Datensatz + „Alle/Keine“; Löschungen nie vorausgewählt; technische Listen vereinigt. E1–E4 je A.
-- **Cloud D1–D4 je A:** kein Häkchen = Gerätestand gilt überall (Cloud-Löschung kommt in der Cloud wieder); ⚠N + Zeile + Hinweis, kein Fenster von selbst; Dialog ersetzt Rückfrage „Erster Abgleich“; Hochladen vorher prüfen (1 Lesevorgang je Datensatz).
-- „Neu“ aus der Cloud ist Info und wird immer übernommen (sonst wäre „ohne Häkchen“ undefiniert; der Auto-Abgleich holt es ohnehin, 1A).
-- Keine Regeländerung, kein neuer Meta-Schlüssel, kein neues Cloud-/Backup-Format, kein `DB_VERSION` (Journal-Zeilen schemafrei, `c` optional). `waiting` nur im Sitzungsspeicher (wird aus Journal + Cloud neu erkannt).
-- Verworfen: „neuester gewinnt“ automatisch (überschrieb still, löschte ohne Nachfrage); Fenster öffnet sich von selbst; eigener V4-Dialog; Backdrop-Klick schließt.
-- Konzept-Entwürfe (privat): https://claude.ai/artifact/MZps3gCsUCeLKZLUcU1f2F, Cloud: https://claude.ai/artifact/Ds4aGrpyJUK39RVXnFnD31
-- Bisherige gelten: neue Stammdaten-Liste = `MASTER_LISTS` + `SYNC_LIST_KINDS`; Escape = Zurück-Taste; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen.
+- **Umbau Stammdaten (Nutzer 2026-12-19, ersetzt Code-Analyse 3.5):**
+  - F1 A: eigene Detailseite je Datensatz; „Bearbeiten“ auf derselben Seite; Zurück: Bearbeiten → Details → Liste.
+  - F2 A: alle 9 Listen + Schütze; gemeinsamer Formular-Baustein.
+  - F3 A: Feld-Regel (umgesetzt).
+  - F4 A: Vorschlagsliste (umgesetzt).
+  - G1 A: Liste nur „›“; ✎/× entfallen; Löschen auf der Detailseite.
+  - G2 A: nach Speichern zurück zu den Details, mit Hinweis.
+  - G3 A: Rückfrage „Änderungen verwerfen?“.
+  - G4 A: „Verwendet in“ (Waffe/Munition: Kombinationen + Anzahl Einträge; Optik: Kombinationen; Scheibe: Wertungsmodi; Wertungsmodus/Schießstand: Anzahl Einträge), zuklappbar, standardmäßig zu.
+  - 3 PRs: ① ✅ → ② ✅ → ③.
+  - Entwurf (privat): https://claude.ai/artifact/U5WozX4WpqnmYah7xv7rRi
+- Ein-/Ausblenden bleibt nur bei Schaltern, die einen ganzen Abschnitt steuern (Scheibe „Maßstabsgetreu“, Munition „Ballistik“, Waffe „Läufe“); einzelne abhängige Felder werden ausgegraut.
+- Einheit im Feld statt in der Beschriftung. Verworfen: Einheit in Klammern in der Beschriftung (diese brach in halben Spalten zweizeilig um, und die Felder standen versetzt).
+- Abgleich (Nutzer 2026-12-19): keine automatische Entscheidung bei Backup/Datei/Vorlage/Cloud; Löschungen nie vorausgewählt; Cloud D1–D4 je A. Verworfen: „neuester gewinnt“ automatisch; Fenster öffnet sich von selbst; Backdrop-Klick schließt.
+- Gelten weiter: neue Stammdaten-Liste = `MASTER_LISTS` + `SYNC_LIST_KINDS`; Escape = Zurück-Taste; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- Cloud: ältere App-Versionen gleichen weiter nach „neuester gewinnt“ ab; kein Rückgängig/Schnappschuss für übernommene Cloud-Stände (Einträge → Papierkorb bleibt); Kombinationen im Cloud-Dialog ganz ersetzt (Messpunkte nicht vereinigt, anders als beim Backup); „Abbrechen“ lässt Wartendes liegen; Hinweistext je Zeile wiederholt den Fußtext.
-- Umbau Stammdaten: ② Feld-Anordnung und ③ Detailseite offen. Vorschlagsliste nicht am echten Handy geprüft.
-- Abgleich-Dialoge (Backup/Datei/Cloud), ⚠N, Zurück-Taste auf der Startseite, PNG-Teilen-Menü, Toast-Rückgängig, Messpunkte, Tafel teilen/drucken, „Wetter holen“, Kontowechsel nicht am echten Handy geprüft; Cloud nur gegen Emulator getestet.
-- Ballistik: Abgleich nur Höhe; Seite/Wind, Turm-Faktor, Chrono-Serien fehlen (Phase 4). VPA-2/VEP-CDR/Constantine-Maße genähert.
-- Perf-Test (`e2e-perf`) scheitert in der Claude-Cloud-Umgebung, in der CI grün. MantisX-Einheiten `rw`/`mr`/„Angle“ nicht am echten Export geprüft.
+- **Umbau Stammdaten ③** (Detailseite + Formular-Baustein) offen.
+- Kombination: Auswahlfelder (Waffe/Kaliber/Optik/Munition) schneiden bei 360 px den Text ab; das bestand schon vorher und ist für ③ vorgemerkt.
+- Lange Platzhalter (Name/Bemerkung) können abgeschnitten werden; die störendsten sind gekürzt.
+- Am echten Handy nicht geprüft: Vorschlagsliste, Feld-Anordnung, Abgleich-Dialoge, ⚠N, Zurück-Taste, PNG-Teilen, Toast-Rückgängig, „Wetter holen“, Kontowechsel. Cloud ist nur gegen den Emulator getestet.
+- Cloud: Ältere App-Versionen gleichen weiter nach „neuester gewinnt“ ab. Für übernommene Cloud-Stände gibt es kein Rückgängig. Kombinationen werden im Cloud-Dialog ganz ersetzt. „Abbrechen“ lässt Wartendes liegen.
+- Ballistik: Der Abgleich deckt nur die Höhe ab; Seite/Wind, Turm-Faktor und Chrono-Serien fehlen (Phase 4). Die Maße von VPA-2, VEP-CDR und Constantine sind genähert.
+- Der Perf-Test (`e2e-perf`) scheitert in der Claude-Cloud-Umgebung, in der CI ist er grün. Die MantisX-Einheiten `rw`/`mr`/„Angle“ sind nicht am echten Export geprüft.
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Umbau Stammdaten ②: Feld-Regel (F3 A) in allen Formularen umsetzen – zuerst Optik (Vergrößerung-Zeile, „Kalibriert bei“ ausgegraut) und Scheibe (Einheiten ins Feld); Screenshots vorher/nachher. Danach ③ Detailseite + Formular-Baustein (Code-Analyse 3.5).
+- Umbau Stammdaten ③:
+  - Detailseite je Datensatz (read-only) mit „Bearbeiten“, „Löschen“ und „Verwendet in“ (aus `planMasterRemoval`, zugeklappt).
+  - Liste nur mit „›“; „+ Neu“ öffnet direkt im Bearbeiten-Modus.
+  - Zurück-Kette über `ui/navHistory.js`; Rückfrage „Änderungen verwerfen?“.
+  - Gemeinsamer Formular-Baustein für `ui/master/*.js` + `ui/proof.js` (open/close/save).
+  - Danach Code-Analyse 3.5 → ✅.
