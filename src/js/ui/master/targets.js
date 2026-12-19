@@ -198,4 +198,8 @@ export function bindTargetEvents() {
     formInnerScoring = btn.dataset.innerScoring;
     renderFormState();
   }));
+  // Enter in einem Eingabefeld speichert (wie in den übrigen Formularen)
+  document.querySelectorAll('#targetForm input:not([type="checkbox"])').forEach(inp => inp.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); saveTargetForm(); }
+  }));
 }

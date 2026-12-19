@@ -7,10 +7,11 @@ verschoben haben.
 
 Status: ✅ erledigt · ⏳ offen · ❓ Entscheidung nötig · ➖ bewusst so gelassen
 
-**Stand der Umsetzung (2026-12-19, nach Umbau „Stammdaten: Detailseite“):** Pakete A, Löschen, B, C, E, D sowie 3.1, 3.4, 3.6 und 3.7 sind
+**Stand der Umsetzung (2026-12-19, nach Enter-Taste und Kombinations-Formular):** Pakete A, Löschen, B, C, E, D sowie 3.1, 3.4, 3.6 und 3.7 sind
 umgesetzt, dazu die Reste „Exporte“ (#190), „Kaliber“ (#191), „Startseite + Zurück-Taste“ (#196) und „Kleinkram“ (#197).
 3.1 (Variante Z, Abgleich-Dialog) ist für JSON-Backup (#192), Stammdaten-Datei/Vorlage (#194) und Cloud-Abgleich (#195)
-fertig. 3.5 (Formulare) ist im Umbau „Stammdaten: Detailseite und Formulare“ erledigt (① #199, ② #200, ③ Detailseite). Reste stehen am Ende unter
+fertig. 3.5 (Formulare) ist im Umbau „Stammdaten: Detailseite und Formulare“ erledigt (① #199, ② #200, ③ #201), die letzte Kleinigkeit
+(Enter-Taste bei Scheiben und Wertungsmodi) ist nachgezogen. Es ist kein Punkt mehr offen; Einzelheiten unter
 [Offene Punkte](#offene-punkte).
 
 ## Übersicht der Pakete
@@ -27,7 +28,7 @@ fertig. 3.5 (Formulare) ist im Umbau „Stammdaten: Detailseite und Formulare“
 | 3.6 | Ereignisse verbinden: jeder Bereich `bind…Events`, Liste in `main.js` | ✅ PR #188 |
 | 3.7 | Grafiken teilen: PNG-„Speichern“ wie Backup (Handy Teilen-Menü, PC Download; Nutzer, 2026-12-18) | ✅ PR #189 |
 | 3.4 | Dialoge: `ui/modal.js` für alle Fenster; Hintergrund schließt nicht, ✕ überall, Zurück/Escape = Abbrechen (Nutzer, 2026-12-19) | ✅ PR #193 |
-| 3.5 | Formulare lesen/füllen, öffnen/speichern → Umbau „Stammdaten: Detailseite und Formulare“ (Nutzer F1–F5, G1–G4) | ✅ ① Vorschlagsliste (#199) · ② Feld-Anordnung (#200) · ③ Detailseite + gemeinsamer Ablauf (`ui/itemPage.js`) |
+| 3.5 | Formulare lesen/füllen, öffnen/speichern → Umbau „Stammdaten: Detailseite und Formulare“ (Nutzer F1–F5, G1–G4) | ✅ ① Vorschlagsliste (#199) · ② Feld-Anordnung (#200) · ③ Detailseite + gemeinsamer Ablauf (`ui/itemPage.js`, #201) · Enter-Taste bei Scheiben/Wertungsmodi |
 | Reste | Exporte nur für die eigene Datei · Scheiben-Kaliber fehlend = 9 mm · Startseite + Zurück-Taste · Kleinkram (Hinweis „Stand der Vorlage“, „Aktivität“ in Kommentaren/Testnamen) | ✅ PR #190 · #191 · #196 · #197 |
 
 Reihenfolge laut Nutzer (2026-12-18): **B → C → E → D**, danach **3.6 → 3.7 → Exporte → Kaliber**, ohne Konzept-Karte; Fragen nur bei Unklarheit.
@@ -135,7 +136,8 @@ Ausgangslage (Spalte Status = heute):
    Fokus geht nach dem Schließen auf den öffnenden Knopf zurück (vorher nur in 4 Ballistik-Fenstern). Die feste Liste
    `OVERLAYS` in `ui/backButton.js` ist durch den Stapel offener Fenster ersetzt. Callback statt Promise bleibt –
    die Analyse irrte: kein Fenster nutzt Promise (der Wetter-Dialog wartet nur intern auf den Standort).
-5. ❓ **Formulare lesen/füllen, öffnen/speichern:** Details und Entscheidung unter [Offene Punkte](#offene-punkte).
+5. ✅ **Formulare lesen/füllen, öffnen/speichern** (Umbau „Stammdaten: Detailseite und Formulare“, #199–#201, Nutzer F1–F5,
+   G1–G4 je A): Details unter [Offene Punkte](#offene-punkte).
 6. ✅ **Ereignisse verbinden** (PR #188): Regel „jeder Bereich verbindet seine Bedienelemente selbst“ – `bind<Bereich>Events()`
    im Modul des Bereichs, `main.js` ruft alle aus einer Liste (`BIND_EVENTS`) auf; Unterbereiche ruft ihr Bereich auf
    (Stammdaten → Waffen …, Eintrag → MantisX-Schüsse, Cloud → Abgleich). Die Sammeldatei `events.js` (vorher Editor,
@@ -173,7 +175,7 @@ https://claude.ai/artifact/U5WozX4WpqnmYah7xv7rRi), in 3 PRs:
 - ① Vorschlagsliste (#199): `ui/suggest.js` statt `<datalist>`, 8 Felder.
 - ② Feld-Anordnung (#200): `.field-affix`/`.field-suffix`/`.field-hint`/`.field-off`, `setFieldOff`; Optik-Zeile
   „Vergrößerung“, Einheiten im Feld, Erklärungen darunter, ausgrauen statt ausblenden.
-- ③ Detailseite: eine Seite für alle 9 Listen + Schützendaten (`views/item.html`, `ui/itemPage.js`). Der gemeinsame Ablauf
+- ③ Detailseite (#201): eine Seite für alle 9 Listen + Schützendaten (`views/item.html`, `ui/itemPage.js`). Der gemeinsame Ablauf
   (Details lesen, Bearbeiten auf derselben Seite, Speichern → Details, Zurück/Escape/Zurück-Taste mit Rückfrage
   „Änderungen verwerfen?“, Löschen, „Verwendet in“) steht einmal in `itemPage.js`; jede Art meldet sich mit
   `registerRecordKind` an (Titel, Angaben-Liste, öffnen/schließen/löschen). Listenzeilen nur noch „›“ (`createMasterRow`);
@@ -181,7 +183,8 @@ https://claude.ai/artifact/U5WozX4WpqnmYah7xv7rRi), in 3 PRs:
   scrollen ist hinfällig (eigene Seite).
 - ➖ Bewusst je Formular gelassen: Lesen/Füllen/Prüfen der Felder (Waffen mit Kaliber-Chips/Läufen und Optiken mit
   Winkeln passen nicht in eine einfache Feldtabelle) und die Bearbeitungs-ID je Art im `store`.
-- ⏳ Kleinigkeit: Enter speichert in 7 Formularen, nicht bei Scheiben und Wertungsmodi.
+- ✅ Enter-Taste: speichert jetzt auch bei Scheiben (jedes Eingabefeld außer Häkchen) und Wertungsmodi (Name), wie in den
+  übrigen Stammdaten-Formularen (vorher nur dort).
 
 Erledigt (bei 3.4 gefunden, älter):
 - ✅ **Startseite + Zurück-Taste** (PR #196, Nutzer C1 A / C2 A, 2026-12-19): solange dort ein Fenster offen ist, liegt ein
