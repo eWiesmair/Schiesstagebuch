@@ -8,8 +8,8 @@ verschoben haben.
 Status: ✅ erledigt · ⏳ offen · ❓ Entscheidung nötig · ➖ bewusst so gelassen
 
 **Stand der Umsetzung (2026-12-18, nach PR #191):** Pakete A, Löschen, B, C, E, D, 3.6 und 3.7 sind umgesetzt, dazu die Reste
-„Exporte“ (#190) und „Kaliber“ (#191). Offen sind noch die Entscheidung 3.1
-und die Abläufe 3.4 und 3.5. Die vollständige Liste steht am Ende unter [Offene Punkte](#offene-punkte).
+„Exporte“ (#190) und „Kaliber“ (#191). 3.1 ist mit dem Abgleich-Dialog entschieden (Variante Z, Nutzer 2026-12-19).
+Offen sind noch die Abläufe 3.4 und 3.5. Die vollständige Liste steht am Ende unter [Offene Punkte](#offene-punkte).
 
 ## Übersicht der Pakete
 
@@ -21,7 +21,7 @@ und die Abläufe 3.4 und 3.5. Die vollständige Liste steht am Ende unter [Offen
 | C | Eine Tabelle für die Stammdaten-Schlüssel + gemeinsame `sanitize…List` | ✅ PR #185 |
 | E | Stil und Begriffe: Tailwind-Bausteine; Begriff **„Eintrag“ überall** (Nutzer, 2026-12-18) | ✅ PR #186 |
 | D | Grafik-Bausteine: eine Box mit Reiter **im Stil der Kopf-Grafik** (Nutzer, 2026-12-18), Schriften/Farben an einer Stelle | ✅ PR #187 |
-| 3.1 | Backup-Import geänderter Stammdaten: X / Y / Z | ❓ Nutzer entscheidet |
+| 3.1 | Backup-Import geänderter Stammdaten: Z = Abgleich-Dialog mit Häkchen (Nutzer, 2026-12-19) | ✅ Abgleich-Dialog (Backup) |
 | 3.6 | Ereignisse verbinden: jeder Bereich `bind…Events`, Liste in `main.js` | ✅ PR #188 |
 | 3.7 | Grafiken teilen: PNG-„Speichern“ wie Backup (Handy Teilen-Menü, PC Download; Nutzer, 2026-12-18) | ✅ PR #189 |
 | 3.4, 3.5 | Dialoge, Formulare lesen/füllen | ⏳ besprechen |
@@ -152,10 +152,6 @@ Ausgangslage (Spalte Status = heute):
   `triggerBlobDownload` in `export.js`; Klasse `master-toggle` auch für Editor-Karten (→ E: jetzt `collapse-toggle`).
 
 ## Offene Punkte
-
-Entscheidung nötig:
-- ❓ **3.1 Backup-Import geänderter Stammdaten:** heute gewinnt das Gerät (eine anderswo geänderte Waffe kommt über das
-  Backup nicht an, ein geänderter Eintrag schon). X = so lassen · Y = neuerer Stand gewinnt · **Z = Vorschau mit Häkchen (Empfehlung)**.
 
 Noch keinem Paket zugeordnet (besprechen):
 - ⏳ **3.4 Dialoge:** 12 Fenster mit eigenem `open…`/`close…`, mal Callback, mal Promise; Klick auf den Hintergrund schließt nicht alle gleich.

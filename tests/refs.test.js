@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { findAmmoForState, sanitizeAmmoList } from '../src/js/core/ammo.js';
-import { mergeMasterList, normalizeImportedSession } from '../src/js/core/backup.js';
+import { normalizeImportedSession } from '../src/js/core/backup.js';
 import { applyWeaponToState, findWeaponForState, getActiveCaliber, sanitizeWeaponList } from '../src/js/core/masterdata.js';
 import { cloneSessionToEditor } from '../src/js/core/model.js';
 import { findRangeForState, sanitizeRangeList } from '../src/js/core/ranges.js';
@@ -81,19 +81,5 @@ describe('Verknüpfen und Namen nachführen', () => {
     const s = normalizeImportedSession({ id: 'x', date: '2026-01-02', weaponId: 'w1', ammoId: 'a1', rangeId: 'r1' });
     expect(s).toMatchObject({ weaponId: 'w1', ammoId: 'a1', rangeId: 'r1' });
     expect(cloneSessionToEditor({})).toMatchObject({ weaponId: '', ammoId: '', rangeId: '' });
-  });
-});
-
-describe('Stammdaten-Import', () => {
-  it('gleiche ID: vorhandener Datensatz bleibt (auch nach Umbenennung), kein Duplikat', () => {
-    const incoming = [{ id: 'w1', name: 'Glock (alt)', icon: 'pistol' }, { id: 'w3', name: 'CZ Shadow 2', icon: 'pistol' }];
-    const merged = mergeMasterList(weapons, incoming, sanitizeWeaponList);
-    expect(merged.map(w => `${w.id}:${w.name}`)).toEqual(['w3:CZ Shadow 2', 'w1:Glock 17', 'w2:Tikka T3x']);
-  });
-
-  it('gleicher Name mit anderer ID wird nicht doppelt angelegt', () => {
-    const merged = mergeMasterList(ranges, [{ id: 'r7', name: 'SSV NORD' }, { name: 'Neu' }], sanitizeRangeList);
-    expect(merged.map(r => r.name)).toEqual(['Neu', 'SSV Nord']);
-    expect(mergeMasterList(ammo, [{ id: 'a1', manufacturer: 'Anders', caliber: '9×19' }], sanitizeAmmoList)).toHaveLength(1);
   });
 });

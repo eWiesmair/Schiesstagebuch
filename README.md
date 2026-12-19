@@ -207,9 +207,12 @@ Formulare der Ansicht (Stammdaten, Nachweis).
   App die betroffenen Datensätze; „Rückgängig“ im Hinweis danach oder unter Daten & Sicherung → Importieren (letzter Import,
   30 Tage; seitdem bearbeitete Datensätze bleiben, neue Einträge gehen in den Papierkorb – bei MantisX/Laser werden sie
   entfernt, damit die CSV erneut importierbar bleibt). Meta `importUndo`, gerätebezogen (nicht abgeglichen, nicht im Backup).
-  **Abgleich im Backup anders** (Ballistik-Kombination): vor der Import-Frage zeigt die Vergleichs-Vorschau je Kombination
-  Gerät → Backup (Wert, Datum, verwendete Messpunkte); Häkchen = Abgleich samt Häkchen „im Abgleich verwenden“ aus dem
-  Backup übernehmen (vorausgewählt, wenn er dort neuer ist), sonst bleibt der dieses Geräts. Neue Messpunkte kommen immer dazu.
+  **Backup einspielen – Abgleich-Dialog** (`core/backupPlan.js`): vor dem Übernehmen je Bereich (Einträge, Waffen, Munition,
+  Optiken, Kombinationen, Schießstände, Scheiben, Wertungsmodi, Vereine, Behördenkontakte, Schütze, Einstellungen) alle
+  Datensätze mit Status und kurzem Unterschied (Einträge: Datum, Disziplin); Häkchen je Datensatz und „Alle/Keine“.
+  Keine automatische Entscheidung: neu angehakt, geändert mit „Backup neuer“ (angehakt) / „Gerät neuer“ / „Unterschied“
+  (ältere Backups ohne Zeiten; nicht angehakt), „Nur hier“ bleibt, gelöscht wird nichts. Immer ergänzt (nur Info):
+  neue Messpunkte der Kombinationen und MantisX-IDs gelöschter Einträge. Ab Backup-Format 2 mit Änderungszeiten (`changedAt`).
   Außerdem **Schütze** (Name, Geburtsdatum, Waffendokument-Nr., Adresse & Kontakt) und **Vereine** (mehrere möglich;
   wie bei den Schießständen Adresse, Homepage, Telefon, E-Mail, Ansprechperson mit Navigation, dazu Mitglieds-Nr.,
   Mitglied seit, Verband, Lizenz-Nr.) für den Trainingsnachweis (Nachweis) – Formulare einspaltig (eine Zeile je Feld).
@@ -281,13 +284,13 @@ Formulare der Ansicht (Stammdaten, Nachweis).
   Dazu **Behördenkontakte & Kontrollen**: Datum, Art (Kontrolle/Überprüfung, Kontakt/Gespräch, Schreiben/Bescheid,
   Antrag/Meldung, Sonstiges), Behörde/Stelle (mit Vorschlägen), Anlass, Sachbearbeiter/Kontrollorgan, Geschäftszahl,
   Ergebnis (ohne/mit Beanstandung, offen), Frist/Wiedervorlage und Notiz; fällige Fristen werden hervorgehoben
-  (auch auf der Startseite). Im JSON-Backup enthalten; der Import ergänzt neue und ersetzt nur neuere Stände.
+  (auch auf der Startseite). Im JSON-Backup enthalten; beim Einspielen Auswahl im Abgleich-Dialog.
 - **Backup** – Einstellungen → „Sicherung“ mit drei Klapp-Karten wie bei „Funktionen“ (beim Öffnen zugeklappt, Status als Pille):
   **Backup** (Knopf „Backup speichern“: vollständiges Tagebuch als JSON, am Handy über das Teilen-Menü; Pille „Zuletzt …“/„Backup fällig“; darin der
   Schalter Backup-Erinnerung), **Stammdaten** (ohne Pille; Knopf „Stammdaten speichern“, gleich breit wie „Backup speichern“) mit Auswahl (nur Schießstände, Munition, Scheiben, Wertungsmodi, Vereine –
   ohne Trainings, Waffen und persönliche Daten; einer pflegt, die anderen importieren: neue Datensätze kommen dazu, gleichnamige
   werden aktualisiert) und **Importieren** mit **einem** Knopf „JSON importieren“ für beide Dateiarten (erkennt Backup bzw.
-  Stammdaten am Inhalt; Zusammenführen mit Vorschau) sowie „Vorlage laden“ (Stammdaten-Vorlage der App, s. u.).
+  Stammdaten am Inhalt; Abgleich-Dialog mit Häkchen) sowie „Vorlage laden“ (Stammdaten-Vorlage der App, s. u.).
   Stammdaten-Dateien und Vorlage öffnen die Vorschau **„Stammdaten übernehmen“**: je Art (Schießstände, Munition …) alle
   Datensätze mit Neu/Geändert/Gleich/Name vergeben, bei Geändert die Felder alt → neu; Häkchen je Datensatz (Neu und
   Geändert vorausgewählt), übernommen werden nur die angehakten.
@@ -423,8 +426,8 @@ src/
       ranges.js       Stammdaten: Schießstände, Adresse, Google-Maps-Route
       people.js       Stammdaten: Schütze und Vereine; authority.js Behördenkontakte & Kontrollen
       refs.js         Verknüpfung Eintrag ↔ Stammdaten über IDs (Zuordnung älterer Einträge, Namen nachführen)
-      masterLists.js  Stammdaten-Listen an einer Stelle: Meta-Schlüssel → Prüffunktion, Lesen (Start, nach Cloud-Abgleich),
-                      Zusammenführen beim Backup-Import (neue Liste: hier und in journal.js SYNC_LIST_KINDS eintragen)
+      masterLists.js  Stammdaten-Listen an einer Stelle: Meta-Schlüssel → Prüffunktion, Lesen (Start, nach Cloud-Abgleich)
+                      (neue Liste: hier und in journal.js SYNC_LIST_KINDS eintragen)
       masterRemoval.js Stammdaten löschen: Sperre bei Abhängigkeit, Rückfrage-Text, Wiederherstellen
       entry.js        Eintrag: Kurzfassung für die Tagebuch-Liste, Eckdaten für die Ansicht
       trend.js        Trendlinie & Einschätzung besser/gleich/schlechter
@@ -433,7 +436,8 @@ src/
       model.js        Datenmodell eines Trainings
       stats.js        Wertung & Statistik (Ringe, IPSC Minor/Major, Fallscheiben)
       session.js      gespeichertes Format, Kennzahlen, Schema-Version
-      backup.js       JSON-Backup, Import-Normalisierung
+      backup.js       JSON-Backup, Import-Normalisierung, Änderungszeiten (changedAt)
+      backupPlan.js   Backup einspielen: Abgleich-Plan je Bereich (neu/geändert/gleich/nur hier), Auswahl anwenden
       mantisImport.js MantisX-CSV-Import: CSV lesen, Durchgänge je Session, Waffe zuordnen, Import planen
       mantisShots.js  MantisX-Einzelschüsse: Schuss aus der CSV lesen, normalisieren, Tabellen-Spalten
       laser.js        Laser Academy: Scheibenkatalog, Schüsse normalisieren, Lage in mm, Kennzahlen

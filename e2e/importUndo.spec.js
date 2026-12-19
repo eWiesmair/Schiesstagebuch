@@ -28,15 +28,17 @@ async function importBackup(page) {
   await page.click('#homeTileBackup');
   await visible(page, 'viewBackup');
   await page.setInputFiles('#inputImportJson', file(backup));
-  await visible(page, 'confirmModal');
-  await page.click('#btnConfirmOk');
+  await visible(page, 'sharedImportModal');
+  await expect(page.locator('#sharedImportTitle')).toHaveText('Backup einspielen');
+  await expect(page.locator('#btnSharedImportOk')).toHaveText('Übernehmen (3)'); // 2 Einträge + 1 Waffe, alle neu
+  await page.click('#btnSharedImportOk');
   await expect(page.locator('#backupCountSessions')).toHaveText('2');
   await expect(page.locator('#backupCountWeapons')).toHaveText('1');
 }
 
 test('JSON-Backup: „Rückgängig“ im Hinweis legt neue Einträge in den Papierkorb und nimmt Stammdaten zurück', async ({ page }) => {
   await importBackup(page);
-  await expect(page.locator('#toastText')).toHaveText('Import: 2 neu, 0 aktualisiert');
+  await expect(page.locator('#toastText')).toHaveText('Backup: 3 neu, 0 aktualisiert');
   await expect(page.locator('#toastAction')).toHaveText('Rückgängig');
   expect((await readDb(page)).undo).toMatchObject({ label: 'JSON-Backup', added: 2, updated: 0 });
 
@@ -106,17 +108,19 @@ test('Stammdaten-Datei: Rückgängig nimmt übernommene Munition zurück', async
   await expect(page.locator('#backupCountAmmo')).toHaveText('0');
 });
 
-// V4: anderer Abgleich einer vorhandenen Kombination im Backup – vor der Import-Frage von Hand wählen
+// Abgleich-Dialog: anderer Abgleich einer vorhandenen Kombination im Backup – von Hand wählen
 const point = (id, use = true) => ({ id, date: '2026-12-02', distanceM: 100, upMrad: 2.5, use });
 const combo = (truing, dope) => ({
   id: 'cmb_test', name: 'KK-Test · Probeoptik', weaponId: 'w_kk', caliber: '.22 lr', opticId: 'opt_test', ammoId: 'ammo_kk', zeroDistanceM: 50, dope, truing
 });
 const deviceState = { app: 'SchiessTagebuch', schemaVersion: 1, sessions: [], customCombos: [combo({ kind: 'v0', v0: 312.4, at: '2026-12-02', points: 2 }, [point('dp_1'), point('dp_2')])] };
-const otherDevice = {
-  app: 'SchiessTagebuch', schemaVersion: 1, sessions: [],
+// Backup-Format 2: Änderungszeit der Kombination später als die dieses Geräts → „Backup neuer“
+const otherDevice = () => ({
+  app: 'SchiessTagebuch', schemaVersion: 2, sessions: [],
+  changedAt: { 'combo:cmb_test': new Date(Date.now() + 60_000).toISOString() },
   customCombos: [combo({ kind: 'v0', v0: 309.8, at: '2026-12-16', points: 2, prev: { kind: 'v0', v0: 312.4, at: '2026-12-02', points: 2 } },
     [point('dp_1'), point('dp_2', false), point('dp_3')])]
-};
+});
 const readCombo = (page) => page.evaluate(() => new Promise((resolve) => {
   const req = indexedDB.open('SchiessTagebuchDB');
   req.onsuccess = () => {
@@ -129,42 +133,43 @@ async function importBoth(page) {
   await page.click('#homeTileBackup');
   await visible(page, 'viewBackup');
   await page.setInputFiles('#inputImportJson', file(deviceState));
-  await page.click('#btnConfirmOk');
+  await page.click('#btnSharedImportOk');
   await expect(page.locator('#backupCountCombos')).toHaveText('1');
-  await page.setInputFiles('#inputImportJson', file(otherDevice));
+  await page.setInputFiles('#inputImportJson', file(otherDevice()));
   await visible(page, 'sharedImportModal');
-  await expect(page.locator('#sharedImportTitle')).toHaveText('Abgleich unterschiedlich');
+  await expect(page.locator('#sharedImportTitle')).toHaveText('Backup einspielen');
+  await expect(page.locator('#sharedImportCats [data-category="customCombos"]')).toHaveAttribute('aria-selected', 'true');
   const row = page.locator('#sharedImportList li');
   await expect(row).toHaveCount(1);
   await expect(row).toContainText('KK-Test · Probeoptik');
   await expect(row).toContainText('Backup neuer');
-  await expect(row).toContainText('V0 312 m/s → V0 310 m/s');
-  await expect(row).toContainText('02.12.2026 → 16.12.2026');
-  await expect(row).toContainText('2 von 2 → 2 von 3');
+  await expect(row).toContainText('V0 312,4 m/s (02.12.2026)');
+  await expect(row).toContainText('V0 309,8 m/s (16.12.2026)');
+  await expect(row).toContainText('2 von 2');
+  await expect(row).toContainText('1 von 2');
+  await expect(row).toContainText('1 neuer Messpunkt kommt in jedem Fall dazu.');
   await expect(row.locator('input[type=checkbox]')).toBeChecked(); // Backup neuer → vorausgewählt
   return row;
 }
 
-test('V4: neuerer Abgleich aus dem Backup gewählt – Abgleich und Häkchen kommen mit', async ({ page }) => {
+test('Abgleich-Dialog: neuerer Abgleich aus dem Backup gewählt – Abgleich und Häkchen kommen mit', async ({ page }) => {
   await importBoth(page);
-  await expect(page.locator('#btnSharedImportOk')).toHaveText('Weiter');
+  await expect(page.locator('#btnSharedImportOk')).toHaveText('Übernehmen (1)');
   await page.click('#btnSharedImportOk');
-  await expect(page.locator('#confirmMessage')).toContainText('1 Messpunkt, 1 Abgleich aus dem Backup');
-  await page.click('#btnConfirmOk');
+  await expect(page.locator('#toastText')).toHaveText('Backup: 0 neu, 1 aktualisiert');
   await expect(page.locator('#toastAction')).toHaveText('Rückgängig');
   const c = await readCombo(page);
   expect(c.truing).toMatchObject({ v0: 309.8, at: '2026-12-16', prev: { v0: 312.4 } });
   expect(c.dope.map(p => [p.id, p.use])).toEqual([['dp_1', true], ['dp_2', false], ['dp_3', true]]);
 });
 
-test('V4: Häkchen weg – Abgleich dieses Geräts bleibt, neuer Messpunkt kommt trotzdem dazu', async ({ page }) => {
+test('Abgleich-Dialog: Häkchen weg – Abgleich dieses Geräts bleibt, neuer Messpunkt kommt trotzdem dazu', async ({ page }) => {
   const row = await importBoth(page);
   await row.locator('input[type=checkbox]').uncheck();
+  await expect(page.locator('#btnSharedImportOk')).toHaveText('Nur Ergänzungen übernehmen');
   await expect(page.locator('#btnSharedImportOk')).toBeEnabled();
   await page.click('#btnSharedImportOk');
-  await expect(page.locator('#confirmMessage')).toContainText('Zusätzlich: 1 Messpunkt.');
-  await page.click('#btnConfirmOk');
-  await expect(page.locator('#toastText')).toContainText('Import:');
+  await expect(page.locator('#toastText')).toContainText('Backup: 0 neu, 0 aktualisiert');
   const c = await readCombo(page);
   expect(c.truing.v0).toBe(312.4);
   expect(c.dope.map(p => [p.id, p.use])).toEqual([['dp_1', true], ['dp_2', true], ['dp_3', true]]);

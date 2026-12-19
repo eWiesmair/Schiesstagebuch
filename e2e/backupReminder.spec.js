@@ -32,8 +32,8 @@ test('Import mit Zeitstempeln in der Zukunft: Backup beendet die Erinnerung', as
   await page.click('#homeTileBackup');
   await visible(page, 'viewBackup');
   await page.setInputFiles('#inputImportJson', file);
-  await visible(page, 'confirmModal');
-  await page.click('#btnConfirmOk');
+  await visible(page, 'sharedImportModal');
+  await page.click('#btnSharedImportOk');
   await expect(page.locator('#backupCountSessions')).toHaveText('6');
   await backupAndExpectNoReminder(page);
 });
@@ -60,7 +60,7 @@ test('Backup-Erinnerung lässt sich abschalten (je Gerät, bleibt nach dem Neula
   await page.click('#homeTileBackup');
   await visible(page, 'viewBackup');
   await page.setInputFiles('#inputImportJson', file);
-  await page.click('#btnConfirmOk');
+  await page.click('#btnSharedImportOk');
   await expect(page.locator('#backupCountSessions')).toHaveText('6');
 
   await expect(page.locator('#settingsRow-data [data-hub-summary]')).toHaveText('Backup fällig');

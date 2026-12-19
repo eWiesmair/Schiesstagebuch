@@ -1,6 +1,7 @@
-// Stammdaten übernehmen: Vorschau mit Unterschieden und Häkchen je Datensatz (Datei-Import und Vorlage der App).
-// Neue und geänderte Datensätze sind vorausgewählt; gleiche und Namenskonflikte sind nicht wählbar.
-// Auch für den Abgleich-Vergleich beim Backup-Import (V4): eigener Titel/Hinweis, Weiter ohne Auswahl möglich.
+// Abgleich-Dialog: Vorschau mit Unterschieden und Häkchen je Datensatz – Stammdaten-Datei, Vorlage der App und
+// JSON-Backup (core/backupPlan.js). Übernommen wird nur, was angehakt ist; die App entscheidet nichts selbst.
+// Wählbar sind neue und geänderte Datensätze (Vorauswahl je Datensatz: preselect); gleiche, Namenskonflikte,
+// „nur auf diesem Gerät“ und immer Ergänztes („Ergänzt“) werden nur angezeigt.
 import { defaultShareSelection, isSelectableShareItem, shareItemKey } from '../core/share.js';
 import { byId } from './dom.js';
 
@@ -9,7 +10,13 @@ const DEFAULTS = {
   title: 'Stammdaten übernehmen',
   hint: 'Häkchen = übernehmen. Geänderte Datensätze werden auf den Stand der Datei gebracht; Trainings, Waffen und persönliche Daten bleiben unberührt.',
   okLabel: (n) => `Übernehmen (${n})`,
-  allowEmpty: false
+  allowEmpty: false,
+  // Zählzeile des gewählten Bereichs (Standard: Stammdaten-Datei)
+  counts: (p) => {
+    const n = (s) => p.items.filter(it => it.status === s).length;
+    return [`${n('new')} neu`, `${n('changed')} geändert`, `${n('same')} gleich`, n('conflict') ? `${n('conflict')} Name vergeben` : '']
+      .filter(Boolean).join(' · ');
+  }
 };
 let current = { plan: [], selection: new Set(), categoryId: '', onApply: null, opts: DEFAULTS };
 
@@ -17,7 +24,14 @@ const STATUS = {
   new: { label: 'Neu', cls: 'bg-emerald-500/15 text-emerald-300' },
   changed: { label: 'Geändert', cls: 'bg-sky-500/15 text-sky-300' },
   same: { label: 'Gleich', cls: 'bg-white/5 text-slate-400' },
-  conflict: { label: 'Name vergeben', cls: 'bg-amber-500/15 text-amber-300' }
+  conflict: { label: 'Name vergeben', cls: 'bg-amber-500/15 text-amber-300' },
+  merge: { label: 'Ergänzt', cls: 'bg-teal-500/15 text-teal-300' },
+  onlyLocal: { label: 'Nur hier', cls: 'bg-white/5 text-slate-300' }
+};
+// Schild geänderter Datensätze je Vorschlag (Backup: Zeitvergleich)
+const CHANGED_TONE = {
+  'Gerät neuer': 'bg-amber-500/15 text-amber-300',
+  Unterschied: 'bg-violet-500/15 text-violet-300'
 };
 
 const el = (tag, cls, text) => {
@@ -28,6 +42,7 @@ const el = (tag, cls, text) => {
 };
 
 const selectedIn = (p) => p.items.filter(it => current.selection.has(shareItemKey(p.id, it.index))).length;
+const selectableIn = (p) => p.items.filter(isSelectableShareItem).length;
 const currentCategory = () => current.plan.find(p => p.id === current.categoryId) || current.plan[0];
 
 function renderCategories() {
@@ -36,7 +51,7 @@ function renderCategories() {
     const on = p.id === currentCategory().id;
     const btn = el('button', `shrink-0 px-3 py-2 rounded-full border text-xs font-semibold transition ${on
       ? 'border-gold-400 text-gold-300 bg-gold-500/10' : 'border-white/10 text-slate-400 bg-tactical-850 hover:text-slate-200'}`,
-    `${p.label} ${selectedIn(p)}/${p.items.length}`);
+    selectableIn(p) ? `${p.label} ${selectedIn(p)}/${selectableIn(p)}` : p.label);
     btn.type = 'button';
     btn.dataset.category = p.id;
     btn.setAttribute('role', 'tab');
@@ -48,7 +63,7 @@ function renderCategories() {
 function renderRow(p, item) {
   const key = shareItemKey(p.id, item.index);
   const selectable = isSelectableShareItem(item);
-  const li = el('li', `rounded-xl border border-white/10 bg-tactical-850${item.status === 'same' ? ' opacity-60' : ''}`);
+  const li = el('li', `rounded-xl border border-white/10 bg-tactical-850${item.status === 'same' || item.status === 'onlyLocal' ? ' opacity-60' : ''}`);
   li.dataset.status = item.status;
   const label = el('label', `flex items-center gap-2.5 px-3 py-2 min-h-[44px] ${selectable ? 'cursor-pointer' : ''}`);
   const box = el('input', 'w-[18px] h-[18px] accent-gold-500 shrink-0');
@@ -57,8 +72,11 @@ function renderRow(p, item) {
   box.checked = current.selection.has(key);
   box.disabled = !selectable;
   const st = { ...STATUS[item.status], ...(item.statusLabel ? { label: item.statusLabel } : {}) };
-  label.append(box, el('span', 'flex-1 min-w-0 text-sm font-semibold text-slate-100 break-words', item.name),
-    el('span', `shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${st.cls}`, st.label));
+  if (item.status === 'changed' && CHANGED_TONE[st.label]) st.cls = CHANGED_TONE[st.label];
+  const title = el('span', 'flex-1 min-w-0 flex flex-col');
+  title.append(el('span', 'text-sm font-semibold text-slate-100 break-words', item.name));
+  if (item.sub) title.append(el('span', 'text-[11px] text-slate-400 break-words', item.sub));
+  label.append(box, title, el('span', `shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${st.cls}`, st.label));
   li.append(label);
   if (item.changes.length) {
     const dl = el('dl', 'pl-10 pr-3 pb-2 space-y-0.5 text-[11px]');
@@ -71,9 +89,8 @@ function renderRow(p, item) {
     });
     li.append(dl);
   }
-  if (item.status === 'conflict') {
-    li.append(el('p', 'pl-10 pr-3 pb-2 text-[11px] text-amber-200/80', 'Ein anderer eigener Datensatz trägt schon diesen Namen – bleibt unverändert.'));
-  }
+  const note = item.note || (item.status === 'conflict' ? 'Ein anderer eigener Datensatz trägt schon diesen Namen – bleibt unverändert.' : '');
+  if (note) li.append(el('p', 'pl-10 pr-3 pb-2 text-[11px] text-amber-200/80', note));
   return li;
 }
 
@@ -87,10 +104,10 @@ function renderSummary() {
 
 function render() {
   const p = currentCategory();
-  const n = (s) => p.items.filter(it => it.status === s).length;
-  byId('sharedImportCounts').textContent = [
-    `${n('new')} neu`, `${n('changed')} geändert`, `${n('same')} gleich`, n('conflict') ? `${n('conflict')} Name vergeben` : ''
-  ].filter(Boolean).join(' · ');
+  byId('sharedImportCounts').textContent = current.opts.counts(p);
+  const selectable = selectableIn(p) > 0;
+  byId('btnSharedImportAll').disabled = !selectable;
+  byId('btnSharedImportNone').disabled = !selectable;
   byId('sharedImportList').replaceChildren(...p.items.map(it => renderRow(p, it)));
   renderSummary();
 }
@@ -98,7 +115,7 @@ function render() {
 /**
  * Vorschau öffnen. plan: planSharedImport(); source: Zeile unter dem Titel (z. B. „Vorlage · Stand 11.12.2026“);
  * onApply(plan, selection): übernimmt die ausgewählten Datensätze (Set von shareItemKey).
- * opts: { title, hint, okLabel(n), allowEmpty } – Standard: Stammdaten übernehmen.
+ * opts: { title, hint, okLabel(n), allowEmpty, counts(Bereich) } – Standard: Stammdaten übernehmen.
  */
 export function openSharedImportModal(plan, source, onApply, opts = {}) {
   const first = plan.find(p => p.items.some(isSelectableShareItem)) || plan[0];

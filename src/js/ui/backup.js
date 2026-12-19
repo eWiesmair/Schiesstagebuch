@@ -1,22 +1,12 @@
 // Einstellungen-Ansicht (intern „backup“): Sicherung (Backup, nur Stammdaten speichern, gemeinsamer Import, Vorlage).
-import { sanitizeAmmoList } from '../core/ammo.js';
-import { sanitizeOpticList } from '../core/optics.js';
-import { buildSetup } from '../core/ballistics/shots.js';
-import { comboLabel, mergeComboDope, planComboTruing, sanitizeComboList } from '../core/combos.js';
-import { mergeAuthorityLog } from '../core/authority.js';
-import { dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
-import {
-  BACKUP_SETTING_LABELS, buildBackupObject, describeImportPlan, extractBackupSessions, mergeBackupMantisIds, mergeMasterList,
-  planBackupSettings, planImport
-} from '../core/backup.js';
+import { dbGetJournal, dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
+import { backupChangedAt, buildBackupObject, extractBackupSessions } from '../core/backup.js';
+import { applyRestoreSelection, describeRestorePlan, journalTimes, planBackupRestore, RESTORE_HINT } from '../core/backupPlan.js';
 import { MANTIS_DELETED_META_KEY, SYNC_SETTING_KEYS } from '../core/journal.js';
-import { formatCount, formatDateTime, formatShortDate, plural } from '../core/format.js';
+import { formatCount, formatDateTime, plural } from '../core/format.js';
 import { currentBackupReminder } from './backupReminder.js';
 import { getTodayIso } from '../core/model.js';
-import { sanitizeScoringProfileList, sanitizeWeaponList } from '../core/masterdata.js';
-import { hasShooter, sanitizeClubList, sanitizeShooter } from '../core/people.js';
-import { sanitizeRangeList } from '../core/ranges.js';
-import { sanitizeTargetList } from '../core/targets.js';
+import { hasShooter } from '../core/people.js';
 import { getSessionSummary } from '../core/session.js';
 import {
   applySharedSelection, buildShareObject, describeSharedImport, hasSharedChanges, isShareFile, planSharedImport, shareItemKey
@@ -25,7 +15,7 @@ import { getMasterTemplateUrl } from '../core/appinfo.js';
 import { store } from '../store.js';
 import { renderAboutCard } from './about.js';
 import { renderAmmoPresetsUI } from './ammo.js';
-import { openConfirm, showToast } from './dialogs.js';
+import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { setSectionSummary } from './collapsible.js';
 import { markBackupDone, renderStorageStatus } from './storage.js';
@@ -41,10 +31,8 @@ import { renderDbSections } from './cloudSync.js';
 import { renderLaserImport, renderMantisImport } from './mantisImport.js';
 import { openSharedImportModal } from './sharedImport.js';
 import { renderImportUndo, runImportWithUndo, showImportToast } from './importUndo.js';
-import { refs } from './ballistics/calcState.js';
-import { truingValueText } from './ballistics/truing.js';
 import { shareOrDownload } from './export.js';
-import { MASTER_LIST_KEYS, mergeBackupMasterList } from '../core/masterLists.js';
+import { MASTER_LIST_KEYS } from '../core/masterLists.js';
 import { bindCollapsibleSections } from './collapsible.js';
 import { switchView } from './editor.js';
 import { settingsBackTarget } from './settingsNav.js';
@@ -202,14 +190,16 @@ export async function refreshAfterMasterImport() {
   renderBallisticsUI(); // Einstellung „Ballistik“ kann mitgekommen sein
 }
 
-function buildBackupJsonString() {
-  return JSON.stringify(buildBackupObject(store), null, 2);
+// Backup mit Änderungszeiten aus dem Änderungsprotokoll (für „Backup neuer / Gerät neuer“ beim Einspielen)
+async function buildBackupJsonString() {
+  const changedAt = backupChangedAt(await dbGetJournal());
+  return JSON.stringify(buildBackupObject({ ...store, changedAt }), null, 2);
 }
 
 // Vollständiges Backup: am Handy über das Teilen-Menü (iCloud Drive, Google Drive, Mail …), sonst als Download
 async function exportJsonBackup() {
   const filename = `SchiessTagebuch_Backup_${getTodayIso()}.json`;
-  const result = await shareOrDownload(new Blob([buildBackupJsonString()], { type: 'application/json' }), filename, 'Schießtagebuch-Backup');
+  const result = await shareOrDownload(new Blob([await buildBackupJsonString()], { type: 'application/json' }), filename, 'Schießtagebuch-Backup');
   if (result === 'aborted') return;
   await markBackupDone();
   showToast(result === 'shared' ? 'Backup geteilt' : `Backup gespeichert: ${filename}`);
@@ -225,83 +215,46 @@ async function importJsonBackup(file) {
     return showToast('Datei ist kein gültiges JSON-Backup.');
   }
   if (isShareFile(parsed)) return importSharedMasterData(parsed);
-  const incomingSessions = extractBackupSessions(parsed);
-  if (!incomingSessions) return showToast('Ungültiges Backup-Format.');
+  if (!extractBackupSessions(parsed)) return showToast('Ungültiges Backup-Format.');
 
-  const { toWrite, stats } = planImport(store.sessions, incomingSessions);
-  const added = (list, incoming, sanitizeList) => mergeMasterList(list, incoming, sanitizeList).length - list.length;
-  const newWeapons = added(store.customWeapons, parsed.customWeapons, sanitizeWeaponList);
-  const newProfiles = added(store.scoringProfiles, parsed.scoringProfiles, sanitizeScoringProfileList);
-  const newTargets = added(store.targets, parsed.targets, sanitizeTargetList);
-  const newRanges = added(store.customRanges, parsed.customRanges, sanitizeRangeList);
-  const newClubs = added(store.clubs, parsed.clubs, sanitizeClubList);
-  const newShooter = !hasShooter(store.shooter) && hasShooter(sanitizeShooter(parsed.shooterProfile));
-  const authorityPlan = mergeAuthorityLog(store.authorityLog, parsed.authorityLog);
-  const newAuthority = authorityPlan.added + authorityPlan.updated;
-  const newAmmo = added(store.customAmmo, parsed.customAmmo, sanitizeAmmoList);
-  const newOptics = added(store.customOptics, parsed.customOptics, sanitizeOpticList);
-  const newCombos = added(store.customCombos, parsed.customCombos, sanitizeComboList);
-  const dopeCount = (list) => list.reduce((n, c) => n + (c.dope ? c.dope.length : 0), 0);
-  const newDope = dopeCount(mergeComboDope(store.customCombos, parsed.customCombos)) - dopeCount(store.customCombos);
-  const newMantis = mergeBackupMantisIds(store.mantisDeletedIds, parsed.mantisDeletedIds).added;
-  const settings = planBackupSettings(await readStoredSettings(), parsed.settings);
-  const settingKeys = Object.keys(settings);
-  // V4: Kombinationen mit anderem Abgleich im Backup – vor der Import-Frage von Hand wählen
-  const truingPlan = planComboTruing(store.customCombos, parsed.customCombos);
-
-  if (!toWrite.length && !newWeapons && !newAmmo && !newOptics && !newCombos && !newDope && !newRanges && !newProfiles && !newTargets && !newClubs && !newShooter && !newAuthority && !newMantis
-    && !settingKeys.length && !truingPlan.length) {
-    return showToast(`Nichts Neues im Backup (${describeImportPlan(stats)}).`);
+  // Abgleich-Dialog (Nutzer, 2026-12-19): je Datensatz zeigen, was das Backup mitbringt; übernommen wird nur,
+  // was angehakt ist (core/backupPlan.js)
+  const current = await readRestoreState();
+  const { plan, invalid, choices, merges } = planBackupRestore(current, parsed, { localTimes: journalTimes(await dbGetJournal()) });
+  if (!choices && !merges) {
+    const summary = describeRestorePlan(plan);
+    return showToast(`Nichts Neues im Backup${summary ? ` (${summary})` : ''}.`);
   }
-  const confirmImport = (takeTruing) => {
-    const extras = [
-      newWeapons ? `${newWeapons} Waffen` : '', newAmmo ? `${newAmmo} Munitions-Datensätze` : '', newOptics ? `${newOptics} Optiken` : '', newCombos ? `${newCombos} Kombinationen` : '', newDope ? `${plural(newDope, 'Messpunkt', 'Messpunkte')}` : '',
-      takeTruing.length ? `${plural(takeTruing.length, 'Abgleich', 'Abgleiche')} aus dem Backup` : '',
-      newRanges ? `${newRanges} Schießstände` : '', newTargets ? `${newTargets} Scheiben` : '', newProfiles ? `${newProfiles} Wertungsmodi` : '',
-      newClubs ? `${newClubs} Vereine` : '', newShooter ? 'Schützendaten' : '',
-      newAuthority ? `${newAuthority} Behördenkontakte/Kontrollen` : '',
-      newMantis ? `${newMantis} gelöschte MantisX-Sessions` : '',
-      settingKeys.length ? `Einstellungen (${settingKeys.map(k => BACKUP_SETTING_LABELS[k]).join(', ')})` : ''
-    ].filter(Boolean).join(', ');
-    if (!toWrite.length && !extras) return showToast(`Nichts übernommen (${describeImportPlan(stats)}).`);
-    openConfirm(
-      'Backup importieren?',
-      `Einträge: ${describeImportPlan(stats)}.${extras ? ` Zusätzlich: ${extras}.` : ''} Vorhandene Einträge werden nur durch neuere Stände ersetzt, nichts wird gelöscht. „Rückgängig“ ist danach möglich.`,
-      () => { applyImport(parsed, toWrite, stats, settings, takeTruing); }
-    );
-  };
-  if (truingPlan.length) openTruingChoice(truingPlan, confirmImport);
-  else confirmImport([]);
+  openSharedImportModal(plan, describeBackupSource(parsed, invalid), (p, selection) => applyImport(parsed, current, p, selection), {
+    title: 'Backup einspielen',
+    hint: RESTORE_HINT,
+    okLabel: (n) => (n ? `Übernehmen (${n})` : 'Nur Ergänzungen übernehmen'),
+    allowEmpty: merges > 0,
+    counts: (p) => describeRestorePlan([p])
+  });
 }
 
-// V4: Abgleich je Kombination wählen (Vergleichs-Vorschau wie beim Stammdaten-Import; Häkchen = Backup übernehmen,
-// vorausgewählt nur, wo der Abgleich im Backup neuer ist). Weiter auch ohne Häkchen (alles bleibt wie hier).
-function openTruingChoice(truingPlan, next) {
-  const r = refs();
-  const value = (t, combo) => (t ? truingValueText(t, buildSetup(combo, r).baseSetup) : 'kein Abgleich');
-  const items = truingPlan.map((t, index) => {
-    const combo = store.customCombos.find(c => c.id === t.id);
-    const row = (label, from, to) => ({ field: label, label, from, to });
-    return {
-      index,
-      name: comboLabel(combo, r),
-      status: 'changed',
-      statusLabel: t.newer === 'file' ? 'Backup neuer' : t.newer === 'local' ? 'Gerät neuer' : 'Unterschied',
-      preselect: t.newer === 'file',
-      changes: [
-        row('Abgleich', value(t.local.truing, combo), value(t.file.truing, combo)),
-        row('Abgeglichen am', t.local.truing && t.local.truing.at ? formatShortDate(t.local.truing.at) : '—', t.file.truing && t.file.truing.at ? formatShortDate(t.file.truing.at) : '—'),
-        row('Messpunkte verwendet', `${t.local.used} von ${t.local.total}`, `${t.file.used} von ${t.file.total}`)
-      ].filter(c => c.from !== c.to)
-    };
-  });
-  openSharedImportModal([{ id: 'truing', key: 'customCombos', label: 'Abgleich', items }], 'Je Zeile: dieses Gerät → Backup',
-    (plan, selection) => next(truingPlan.filter((t, i) => selection.has(shareItemKey('truing', i))).map(t => t.id)), {
-      title: 'Abgleich unterschiedlich',
-      hint: 'Häkchen = Abgleich samt Häkchen „im Abgleich verwenden“ aus dem Backup übernehmen; ohne Häkchen bleibt der dieses Geräts. Neue Messpunkte aus dem Backup kommen in jedem Fall dazu.',
-      okLabel: () => 'Weiter',
-      allowEmpty: true
-    });
+// Zeile unter dem Titel: „Backup · Stand 12.12.2026 · App 3.7 · 2 ungültige Einträge“
+function describeBackupSource(parsed, invalid) {
+  const date = formatDateTime(parsed && parsed.exportedAt).slice(0, 10);
+  return [
+    /^\d{2}\.\d{2}\.\d{4}$/.test(date) ? `Backup · Stand ${date}` : 'Backup',
+    parsed && parsed.appVersion ? `App ${parsed.appVersion}` : '',
+    invalid ? `${plural(invalid, 'ungültiger Eintrag', 'ungültige Einträge')} (übergangen)` : ''
+  ].filter(Boolean).join(' · ');
+}
+
+// Stand dieses Geräts für den Abgleich: Einträge, Stammdaten, Schützendaten, gespeicherte Einstellungen
+// (null = auf diesem Gerät nie gesetzt), MantisX-Löschliste
+async function readRestoreState() {
+  const lists = Object.fromEntries(MASTER_LIST_KEYS.map(key => [key, store[key]]));
+  return {
+    sessions: store.sessions,
+    ...lists,
+    shooter: store.shooter,
+    settings: await readStoredSettings(),
+    mantisDeletedIds: store.mantisDeletedIds
+  };
 }
 
 // Gespeicherte Einstellungen (null = auf diesem Gerät nie gesetzt bzw. Standard)
@@ -311,38 +264,31 @@ async function readStoredSettings() {
   return out;
 }
 
-async function applyImport(parsed, toWrite, stats, settings = {}, takeTruing = []) {
-  let importedAmmoCount = 0;
+// Angehakte Datensätze speichern (Schnappschuss davor für „Rückgängig“; bricht es mittendrin ab, wird alles
+// Geschriebene zurückgesetzt). Messpunkte und MantisX-Löschliste werden immer ergänzt.
+async function applyImport(parsed, current, plan, selection) {
   try {
-    // Schnappschuss davor (E4); bricht der Import mittendrin ab, wird alles Geschriebene zurückgesetzt
+    const result = applyRestoreSelection(current, parsed, plan, selection, shareItemKey);
     const undo = await runImportWithUndo('JSON-Backup', async () => {
-      if (toWrite.length) await dbPutSessions(toWrite); // alles oder nichts
+      if (result.sessions.length) await dbPutSessions(result.sessions); // alles oder nichts
 
-      // Stammdaten (Tabelle core/masterLists.js): vorhandene bleiben, neue kommen dazu; Kombinationen bringen Messpunkte
-      // (bei gewähltem Abgleich auch den Abgleich) mit, Behördenkontakte: neuerer Stand gewinnt. Listen, die in älteren
-      // Backups fehlen (z. B. Optiken, Kombinationen), bleiben unverändert.
-      const ammoBefore = store.customAmmo.length;
+      // Stammdaten (Tabelle core/masterLists.js): nur Listen mit Änderungen
       for (const key of MASTER_LIST_KEYS) {
-        if (!Array.isArray(parsed[key])) continue;
-        store[key] = mergeBackupMasterList(key, store[key], parsed[key], { takeTruing });
+        if (!result.meta[key]) continue;
+        store[key] = result.meta[key];
         await dbSetMeta(key, store[key]);
       }
-      importedAmmoCount = store.customAmmo.length - ammoBefore;
-      // Schützendaten nur übernehmen, wenn hier noch keine angelegt sind (nichts überschreiben)
-      if (!hasShooter(store.shooter) && hasShooter(sanitizeShooter(parsed.shooterProfile))) {
-        store.shooter = sanitizeShooter(parsed.shooterProfile);
+      if (result.shooter) {
+        store.shooter = result.shooter;
         await dbSetMeta('shooterProfile', store.shooter);
       }
-
-      // MantisX-IDs gelöschter Einträge: vereinigen (der CSV-Import legt sie nicht erneut an)
-      const mantis = mergeBackupMantisIds(store.mantisDeletedIds, parsed.mantisDeletedIds);
-      if (mantis.added) {
-        store.mantisDeletedIds = mantis.list;
-        await dbSetMeta(MANTIS_DELETED_META_KEY, mantis.list);
+      // MantisX-IDs gelöschter Einträge: vereinigt (der CSV-Import legt sie nicht erneut an)
+      if (result.mantisDeletedIds) {
+        store.mantisDeletedIds = result.mantisDeletedIds;
+        await dbSetMeta(MANTIS_DELETED_META_KEY, result.mantisDeletedIds);
       }
-
-      // Einstellungen: nur auf diesem Gerät noch nicht gesetzte (planBackupSettings); Store-Schlüssel = Meta-Schlüssel
-      for (const [key, value] of Object.entries(settings)) {
+      // Einstellungen: Store-Schlüssel = Meta-Schlüssel
+      for (const [key, value] of Object.entries(result.settings)) {
         store[key] = value;
         await dbSetMeta(key, value);
       }
@@ -351,7 +297,7 @@ async function applyImport(parsed, toWrite, stats, settings = {}, takeTruing = [
       await refreshAfterMasterImport();
     });
     if (store.activeView === 'backup') renderBackupView(); // Schalter, Zeile „Rückgängig“
-    showImportToast(`Import: ${stats.added} neu, ${stats.updated} aktualisiert${importedAmmoCount > 0 ? ` • ${importedAmmoCount} Munitions-Datensätze` : ''}`, undo);
+    showImportToast(`Backup: ${result.added} neu, ${result.updated} aktualisiert`, undo);
   } catch (err) {
     console.error('Import fehlgeschlagen:', err);
     showToast('Import fehlgeschlagen – es wurde nichts geändert.');

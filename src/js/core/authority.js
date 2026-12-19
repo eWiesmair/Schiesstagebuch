@@ -68,23 +68,6 @@ export function sanitizeAuthorityLog(list, nowIso) {
   return [...byId.values()].sort(newestFirst);
 }
 
-/**
- * Import zusammenführen: neue IDs werden ergänzt, vorhandene nur durch neuere Stände ersetzt.
- * Liefert { list, added, updated }.
- */
-export function mergeAuthorityLog(existing, incoming, nowIso) {
-  const current = sanitizeAuthorityLog(existing, nowIso);
-  const map = new Map(current.map(e => [e.id, e]));
-  let added = 0;
-  let updated = 0;
-  sanitizeAuthorityLog(incoming, nowIso).forEach(e => {
-    const prev = map.get(e.id);
-    if (!prev) { map.set(e.id, e); added += 1; return; }
-    if (Date.parse(e.updatedAt) > Date.parse(prev.updatedAt)) { map.set(e.id, e); updated += 1; }
-  });
-  return { list: [...map.values()].sort(newestFirst), added, updated };
-}
-
 // Fällige Wiedervorlage: Datum gesetzt, nicht in der Zukunft, und nicht ohne Beanstandung erledigt
 export const isFollowUpDue = (e, todayIso) => Boolean(e.followUp && e.followUp <= todayIso && e.result !== 'ok');
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SYNC_LIST_KINDS } from '../src/js/core/journal.js';
-import { MASTER_LIST_KEYS, mergeBackupMasterList, readMasterData } from '../src/js/core/masterLists.js';
+import { MASTER_LIST_KEYS, readMasterData } from '../src/js/core/masterLists.js';
 import { sanitizeList } from '../src/js/core/util.js';
 
 const fakeMeta = (values) => async (key, fallback) => (key in values ? values[key] : fallback);
@@ -24,13 +24,6 @@ describe('Stammdaten-Tabelle (core/masterLists.js)', () => {
     }));
     expect(values.customWeapons.map(w => w.id)).toEqual(['w1', 'w2']);
     expect(persist).toEqual({});
-  });
-
-  it('mergeBackupMasterList: vorhandene bleiben, neue kommen dazu; unbekannte Liste → Fehler', () => {
-    const local = [{ id: 'w1', name: 'Hier umbenannt' }];
-    const merged = mergeBackupMasterList('customWeapons', local, [{ id: 'w1', name: 'Alt' }, { id: 'w2', name: 'Neu' }]);
-    expect(merged.map(w => [w.id, w.name])).toEqual([['w1', 'Hier umbenannt'], ['w2', 'Neu']]);
-    expect(() => mergeBackupMasterList('unbekannt', [], [])).toThrow();
   });
 });
 
