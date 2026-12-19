@@ -58,6 +58,60 @@ test('Stammdaten: Munition, Schießstand und Wertungsmodus anlegen', async ({ pa
   }
 });
 
+test('Stammdaten: Vorschläge stehen als Liste unter dem Feld (keine Datalist), Escape schließt erst die Liste', async ({ page }) => {
+  await openMaster(page);
+  await expect(page.locator('input[list]')).toHaveCount(0);
+  await page.click('#btnNewAmmo');
+  const list = page.locator('#suggestList');
+  await expect(list).toHaveCount(0); // Fokus beim Öffnen allein öffnet keine Liste
+
+  const maker = page.locator('#ammoFormManufacturer');
+  await maker.click();
+  await maker.pressSequentially('p');
+  await expect(page.locator('#ammoFormManufacturer + #suggestList')).toBeVisible();
+  await expect(list.getByRole('option').first()).toHaveText('PMC');
+  await list.getByRole('option', { name: 'Prvi Partizan' }).click();
+  await expect(maker).toHaveValue('Prvi Partizan');
+  await expect(list).toHaveCount(0);
+  await expect(maker).toBeFocused();
+
+  // Tastatur: Pfeil runter + Enter übernimmt, statt das Formular zu speichern
+  const caliber = page.locator('#ammoFormCaliber');
+  await caliber.click();
+  await caliber.pressSequentially('.22');
+  await caliber.press('ArrowDown');
+  await caliber.press('Enter');
+  await expect(caliber).toHaveValue('.22lr');
+  await visible(page, 'ammoForm');
+
+  // Escape: zuerst nur die Liste, dann das Formular (leeres Feld + Pfeil runter: die ersten Vorschläge)
+  await caliber.fill('');
+  await page.click('#ammoFormProduct');
+  await expect(list).toHaveCount(0);
+  await caliber.focus();
+  await caliber.press('ArrowDown');
+  await expect(list).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(list).toHaveCount(0);
+  await visible(page, 'ammoForm');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#ammoForm')).toBeHidden();
+});
+
+test('Stammdaten: Waffen-Kaliber – Vorschlagsliste unter der ganzen Zeile', async ({ page }) => {
+  await openMaster(page);
+  await page.click('#btnNewWeapon');
+  const cal = page.locator('#weaponFormCaliber');
+  await cal.click();
+  await cal.pressSequentially('9×');
+  const list = page.locator('#suggestList');
+  await expect(list).toBeVisible();
+  // steht nicht in der Zeile neben dem „+“-Knopf, sondern darunter
+  await expect(page.locator('#weaponFormCaliber ~ #suggestList')).toHaveCount(0);
+  await list.getByRole('option', { name: '9×21' }).click();
+  await expect(cal).toHaveValue('9×21');
+});
+
 test('Stammdaten: Pflichtfeld-Fehler und Abbrechen', async ({ page }) => {
   await openMaster(page);
   await page.click('#btnNewWeapon');

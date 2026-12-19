@@ -10,7 +10,7 @@ Status: ✅ erledigt · ⏳ offen · ❓ Entscheidung nötig · ➖ bewusst so g
 **Stand der Umsetzung (2026-12-19, nach PR #197):** Pakete A, Löschen, B, C, E, D sowie 3.1, 3.4, 3.6 und 3.7 sind
 umgesetzt, dazu die Reste „Exporte“ (#190), „Kaliber“ (#191), „Startseite + Zurück-Taste“ (#196) und „Kleinkram“ (#197).
 3.1 (Variante Z, Abgleich-Dialog) ist für JSON-Backup (#192), Stammdaten-Datei/Vorlage (#194) und Cloud-Abgleich (#195)
-fertig. Offen ist nur noch der Ablauf 3.5 (Formulare, Entscheidung nötig). Die Liste steht am Ende unter
+fertig. 3.5 (Formulare) ist entschieden und geht im Umbau „Stammdaten: Detailseite und Formulare“ auf (3 PRs). Die Liste steht am Ende unter
 [Offene Punkte](#offene-punkte).
 
 ## Übersicht der Pakete
@@ -27,7 +27,7 @@ fertig. Offen ist nur noch der Ablauf 3.5 (Formulare, Entscheidung nötig). Die 
 | 3.6 | Ereignisse verbinden: jeder Bereich `bind…Events`, Liste in `main.js` | ✅ PR #188 |
 | 3.7 | Grafiken teilen: PNG-„Speichern“ wie Backup (Handy Teilen-Menü, PC Download; Nutzer, 2026-12-18) | ✅ PR #189 |
 | 3.4 | Dialoge: `ui/modal.js` für alle Fenster; Hintergrund schließt nicht, ✕ überall, Zurück/Escape = Abbrechen (Nutzer, 2026-12-19) | ✅ PR #193 |
-| 3.5 | Formulare lesen/füllen, öffnen/speichern | ❓ Entscheidung nötig (siehe [Offene Punkte](#offene-punkte)) |
+| 3.5 | Formulare lesen/füllen, öffnen/speichern → Umbau „Stammdaten: Detailseite und Formulare“ (Nutzer F1–F5, G1–G4) | ⏳ ① Vorschlagsliste ✅ · ② Feld-Anordnung · ③ Detailseite + Formular-Baustein |
 | Reste | Exporte nur für die eigene Datei · Scheiben-Kaliber fehlend = 9 mm · Startseite + Zurück-Taste · Kleinkram (Hinweis „Stand der Vorlage“, „Aktivität“ in Kommentaren/Testnamen) | ✅ PR #190 · #191 · #196 · #197 |
 
 Reihenfolge laut Nutzer (2026-12-18): **B → C → E → D**, danach **3.6 → 3.7 → Exporte → Kaliber**, ohne Konzept-Karte; Fragen nur bei Unklarheit.
@@ -168,7 +168,13 @@ Ausgangslage (Spalte Status = heute):
 
 ## Offene Punkte
 
-Einziger offener Punkt der Analyse – ❓ **3.5 Formulare** (Stand 2026-12-19 nachgeprüft). Betroffen sind 9 Formulare
+Einziger offener Punkt der Analyse – ⏳ **3.5 Formulare**, entschieden (Nutzer 2026-12-19, Entwurf
+https://claude.ai/artifact/U5WozX4WpqnmYah7xv7rRi): F1 A eigene Detailseite je Datensatz, „Bearbeiten“ auf derselben Seite;
+F2 A für alle 9 Listen (gemeinsamer Formular-Baustein); F3 A Feld-Regel (Beschriftung einzeilig, Einheit im Feld, Erklärung
+darunter, ausgrauen statt ausblenden; Optik „Vergrößerung von – bis ×“); F4 A eigene Vorschlagsliste; G1 A Liste nur „›“,
+Löschen auf der Detailseite; G2 A nach Speichern zurück zu den Details; G3 A Rückfrage „Änderungen verwerfen?“; G4 A
+„Verwendet in“ auf der Detailseite, zuklappbar, zu. Umsetzung in 3 PRs: ① Vorschlagsliste ✅ (`ui/suggest.js` statt
+`<datalist>`, 8 Felder) · ② Feld-Anordnung · ③ Detailseite + Formular-Baustein. Befund (Stand 2026-12-19 nachgeprüft): Betroffen sind 9 Formulare
 mit gleichem Ablauf „öffnen → füllen → prüfen → speichern → Liste neu → Hinweis → sichern“: Waffen, Optiken, Munition,
 Kombinationen, Scheiben, Wertungsmodi, Schießstände, Vereine/Schütze (`ui/master/*.js`) und Behördenkontakte (`ui/proof.js`).
 - **Lesen/Füllen verschieden:** Feldtabelle in `people`, `ranges`, `ammo`, `proof`; Feld für Feld in `weapons`, `optics`,

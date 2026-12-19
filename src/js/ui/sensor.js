@@ -150,7 +150,7 @@ function buildRunRow() {
   head.className = 'flex items-center gap-2';
   const drill = textInput('drill', { placeholder: 'Übung, z. B. Open Training', inputmode: 'text' });
   drill.maxLength = 60;
-  drill.setAttribute('list', 'sensorDrillDatalist');
+  drill.dataset.suggest = 'sensorDrillDatalist';
   drill.setAttribute('aria-label', 'Übung');
   const remove = document.createElement('button');
   remove.type = 'button';
