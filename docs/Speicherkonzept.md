@@ -141,7 +141,10 @@ Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `impo
   „Unterschied“ (ohne Zeiten, nicht angehakt); **gleich** und **„Nur hier“** (nur auf diesem Gerät) nur zur Info – es wird
   nichts gelöscht. Name schon vergeben → nicht wählbar.
 - **Immer zusammengeführt** (ohne Häkchen, nur Info): fehlende Messpunkte der Kombinationen, MantisX-IDs gelöschter Einträge.
-- **Zählung:** „12 neu · 3 geändert · 5 gleich · 2 nur hier“ (`describeRestorePlan`); nichts Neues → nur Hinweis, kein Dialog.
+- **Zählung:** „12 neu · 3 geändert · 5 gleich · 2 nur auf diesem Gerät“ (`describePlanCounts`, `core/importPlan.js`, gleich für Stammdaten-Datei und Vorlage); nichts Neues → nur Hinweis, kein Dialog.
+- **Gemeinsame Vergleichslogik** (`core/importPlan.js`): Feldnamen, Wertanzeige (auch Namen statt IDs für Waffe, Optik,
+  Munition, Scheibe), Unterschiede je Datensatz, Sortierung (neu → geändert → … → nur hier) und Zählzeile – für Backup
+  (`backupPlan.js`) und Stammdaten-Datei/Vorlage (`share.js`).
 - **Alles-oder-nichts:** Einträge in einer einzigen Datenbank-Transaktion; scheitert danach ein Schritt (Stammdaten, Einstellungen), setzt der Schnappschuss alles Geschriebene zurück.
 - **Rückgängig:** siehe Ebene 2 (Schnappschuss vor jedem Import).
 - **Prüfung der Daten:** Datum, Zahlen, Texte und Symbole werden validiert (schützt auch vor manipulierten Dateien).
@@ -154,7 +157,8 @@ die Datei als maßgeblich: gleiche ID, sonst gleicher Name → Felder aus der Da
 Mitgliedsdaten bleiben; neue Datensätze werden ergänzt, nichts wird gelöscht. Der gemeinsame Knopf „JSON importieren“
 erkennt die Datei (`core/share.js`: `isShareFile`) und führt sie wie oben zusammen; ein eigener Stammdaten-Import-Knopf entfällt.
 Vor dem Übernehmen zeigt die Vorschau „Stammdaten übernehmen“ (`ui/sharedImport.js`) je Datensatz Neu/Geändert/Gleich/
-Name vergeben und die geänderten Felder; übernommen werden nur angehakte Datensätze (`applySharedSelection`).
+Name vergeben und die geänderten Felder; eigene Datensätze, die in der Datei fehlen (weder gleiche ID noch gleicher Name),
+als „Nur hier“ (bleiben, nicht wählbar). Übernommen werden nur angehakte Datensätze (`applySharedSelection`).
 **Stammdaten-Vorlage:** dieselbe Dateiart unter `public/vorlagen/stammdaten.json` (Scheiben und Wertungsmodi), auf
 Knopfdruck („Vorlage laden“ unter Importieren bzw. im Startseiten-Hinweis) von der Webseite geladen (lokale Datei: von
 der GitHub-Seite), nur online, nicht im Offline-Cache; keine neue Datenstruktur, kein neuer Meta-Schlüssel.

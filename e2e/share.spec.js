@@ -63,13 +63,13 @@ test('Nur Stammdaten speichern: Export nur der Auswahl, gemeinsamer Import ergä
   await importFile(page, '#inputImportJson', shared); // erkennt die Stammdaten-Datei am Inhalt
   await visible(page, 'sharedImportModal');
   await expect(page.locator('#sharedImportSource')).toHaveText(/^Datei · Stand \d{2}\.\d{2}\.\d{4}$/);
-  await expect(page.locator('#sharedImportCounts')).toHaveText('1 neu · 1 geändert · 0 gleich');
+  await expect(page.locator('#sharedImportCounts')).toHaveText('1 neu · 1 geändert');
   const changed = page.locator('#sharedImportList li[data-status="changed"]');
   await expect(changed).toContainText('Schießstand Nord');
   await expect(changed).toContainText('Stand Nord → Schießstand Nord');
   await expect(page.locator('#btnSharedImportOk')).toHaveText('Übernehmen (2)'); // neue und geänderte vorausgewählt
   await page.click('#sharedImportCats [data-category="ammo"]');
-  await expect(page.locator('#sharedImportCounts')).toHaveText('0 neu · 0 geändert · 1 gleich');
+  await expect(page.locator('#sharedImportCounts')).toHaveText('1 gleich');
   await expect(page.locator('#sharedImportList input[type="checkbox"]')).toBeDisabled();
   await page.click('#btnSharedImportOk');
   await expect(page.locator('#toast')).toContainText('Stammdaten: 1 neu, 1 aktualisiert');
@@ -120,6 +120,13 @@ test('Vorlage laden: Vorschau mit Auswahl, nur angehakte Datensätze werden übe
   await page.locator('#sharedImportList li[data-status="changed"] input').uncheck();
   await expect(page.locator('#sharedImportCats [data-category="ranges"]')).toHaveText('Schießstände 1/2');
   await page.click('#sharedImportCats [data-category="clubs"]');
+  // eigener Verein fehlt in der Vorlage: nur Info, bleibt
+  await expect(page.locator('#sharedImportCounts')).toHaveText('1 neu · 1 nur auf diesem Gerät');
+  const onlyHere = page.locator('#sharedImportList li[data-status="onlyLocal"]');
+  await expect(onlyHere).toContainText('SV Linz');
+  await expect(onlyHere).toContainText('Nur hier');
+  await expect(onlyHere).toContainText('fehlt in der Vorlage');
+  await expect(onlyHere.locator('input')).toBeDisabled();
   await page.click('#btnSharedImportNone');
   await expect(page.locator('#btnSharedImportOk')).toHaveText('Übernehmen (1)');
   await page.click('#btnSharedImportOk');

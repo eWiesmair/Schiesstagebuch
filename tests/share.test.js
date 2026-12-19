@@ -5,9 +5,10 @@ import { sanitizeClubList } from '../src/js/core/people.js';
 import { sanitizeTargetList, TARGET_TEMPLATES } from '../src/js/core/targets.js';
 import { DEFAULT_SCORING_PROFILES, sanitizeScoringProfileList } from '../src/js/core/masterdata.js';
 import {
-  applySharedSelection, buildShareObject, CLUB_PRIVATE_FIELDS, defaultShareSelection, describeRecordChanges, describeSharedImport,
-  formatShareValue, hasSharedChanges, isShareFile, mergeSharedList, planSharedImport, shareItemKey
+  applySharedSelection, buildShareObject, CLUB_PRIVATE_FIELDS, defaultShareSelection, describeSharedImport,
+  hasSharedChanges, isShareFile, mergeSharedList, planSharedImport, shareItemKey
 } from '../src/js/core/share.js';
+import { describeChanges, formatShareValue } from '../src/js/core/importPlan.js';
 
 const data = {
   customRanges: [{ id: 'r1', name: 'Stand Nord', city: 'Linz', distances: ['25m'] }],
@@ -91,7 +92,7 @@ describe('Import planen', () => {
     const plan = planSharedImport({ customRanges: [], customAmmo: data.customAmmo, clubs: [{ id: 'c', name: 'X' }] }, file);
     expect(plan.map(p => p.id)).toEqual(['ranges', 'ammo']);
     expect(hasSharedChanges(plan)).toBe(true);
-    expect(describeSharedImport(plan)).toBe('Schießstände: 1 neu • Munition: 1 unverändert');
+    expect(describeSharedImport(plan)).toBe('1 neu · 1 gleich');
   });
 
   it('meldet keine Änderungen, wenn alles aktuell ist', () => {
@@ -122,8 +123,9 @@ describe('Vorschau: Unterschiede je Datensatz', () => {
   it('liefert Status und geänderte Felder mit lesbaren Werten', () => {
     const [p] = planSharedImport({ customRanges: local }, file);
     const byName = Object.fromEntries(p.items.map(it => [`${it.name}#${it.index}`, it]));
-    const statuses = p.items.map(it => it.status).sort();
-    expect(statuses).toEqual(['changed', 'conflict', 'new', 'same']);
+    // sortiert wie beim Backup einspielen: neu, geändert, Name vergeben, gleich
+    expect(p.items.map(it => it.status)).toEqual(['new', 'changed', 'conflict', 'same']);
+    expect(p.items.find(it => it.status === 'same').sub).toBe('gleicher Stand');
     const changed = p.items.find(it => it.status === 'changed');
     expect(changed.name).toBe('Stand Nord');
     expect(changed.changes).toEqual([
@@ -175,7 +177,28 @@ describe('Vorschau: Unterschiede je Datensatz', () => {
     expect(formatShareValue('scaled', true)).toBe('ja');
     expect(formatShareValue('distances', ['25m', '50m'])).toBe('25m, 50m');
     expect(formatShareValue('rings', 10)).toBe('10');
-    expect(describeRecordChanges({ id: 'a', x: 1 }, { id: 'b', x: 2 })).toEqual([{ field: 'x', label: 'x', from: '1', to: '2' }]);
+    expect(describeChanges({ id: 'a', x: 1 }, { id: 'b', x: 2 })).toEqual([{ field: 'x', label: 'x', from: '1', to: '2' }]);
+  });
+
+  it('zeigt Datensätze, die nur auf diesem Gerät stehen, als nicht wählbare Info', () => {
+    const plan = planSharedImport({ customRanges: local }, { kind: 'stammdaten', customRanges: [{ id: 'r2', name: 'Stand Süd', city: 'Graz' }] });
+    const [p] = plan;
+    expect(p.items.map(it => [it.status, it.name])).toEqual([
+      ['same', 'Stand Süd'], ['onlyLocal', 'Halle'], ['onlyLocal', 'Mein Keller'], ['onlyLocal', 'Stand Nord']
+    ]);
+    expect(p.items[1]).toMatchObject({ sub: 'fehlt in der Datei', note: 'Bleibt auf diesem Gerät.', index: expect.stringMatching(/^local-/) });
+    expect(describeSharedImport(plan)).toBe('1 gleich · 3 nur auf diesem Gerät');
+    expect(defaultShareSelection(plan).size).toBe(0);
+    expect(hasSharedChanges(plan)).toBe(false);
+    expect(applySharedSelection({ customRanges: local }, plan, new Set(p.items.map(it => shareItemKey('ranges', it.index))))).toEqual([]);
+  });
+
+  it('nennt im Unterschied die Scheibe eines Wertungsmodus beim Namen', () => {
+    const targets = sanitizeTargetList([{ id: 't1', name: 'LG 10 m' }, { id: 't2', name: 'LP 10 m' }]);
+    const profiles = sanitizeScoringProfileList([{ id: 'p1', name: 'Mein Modus', targetId: 't1' }]);
+    const [p] = planSharedImport({ targets, scoringProfiles: profiles }, { kind: 'stammdaten', scoringProfiles: [{ id: 'p1', name: 'Mein Modus', targetId: 't2' }] });
+    const change = p.items[0].changes.find(c => c.field === 'targetId');
+    expect(change).toMatchObject({ from: 'LG 10 m', to: 'LP 10 m' });
   });
 });
 
