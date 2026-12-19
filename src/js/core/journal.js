@@ -6,9 +6,12 @@
 // Datensätze bleiben als „Grabstein“ (Löschzeitpunkt) stehen, damit der Abgleich sie nicht zurückbringt.
 // Die Datensätze selbst bleiben unverändert (Backups, Stammdaten-Dateien und Tests sind nicht betroffen).
 //
-// journal = { version, deviceId, seq, entries: { "kind:id": { u, h, r, d?, y? } } }
+// journal = { version, deviceId, seq, entries: { "kind:id": { u, h, r, d?, y?, c? } } }
 //   u = Änderungszeit (ISO), h = Fingerabdruck, r = Änderungsnummer, d = Löschzeit (nur bei Grabsteinen),
-//   y = Änderungsnummer, die zuletzt mit der Cloud abgeglichen wurde (fehlt/≠ r → noch hochzuladen)
+//   y = Änderungsnummer, die zuletzt mit der Cloud abgeglichen wurde (fehlt/≠ r → noch hochzuladen),
+//   c = Änderungszeit des Cloud-Stands beim letzten Abgleich (Basis: weicht die Cloud davon ab, wurde sie
+//       inzwischen anderswo geändert → bei eigener Änderung „beide geändert“). Ältere Journale ohne c:
+//       abgeglichene Einträge (y = r) nehmen u; bei ausstehenden ist die Basis unbekannt.
 import { MAX_MANTIS_DELETED } from './constants.js';
 
 const JOURNAL_VERSION = 1;
@@ -187,6 +190,8 @@ export function sanitizeJournal(raw, deviceIdFallback = '') {
     if (!r || !u) return;
     entries[key] = d ? { u, h: '', r, d } : { u, h: String(e.h || ''), r };
     if (Number.isInteger(e.y) && e.y > 0 && e.y <= r) entries[key].y = e.y;
+    const c = validIso(e.c) || (entries[key].y === r ? u : '');
+    if (c) entries[key].c = c;
     maxRev = Math.max(maxRev, r);
   });
   return {
@@ -208,9 +213,9 @@ export function sanitizeJournal(raw, deviceIdFallback = '') {
  *   { keys: ["session:<id>", …] } und/oder { kinds: ["weapon", …] }. Grabsteine entstehen nur für Datensätze
  *   im Ausschnitt; alles andere bleibt unverändert (so muss beim Speichern eines Eintrags nicht alles gehasht werden).
  */
-// Zuletzt abgeglichene Änderungsnummer bleibt bei einer neuen Änderung erhalten (Datensatz war schon in der Cloud –
-// wichtig für Löschungen: nur dann gibt es dort etwas zu löschen)
-const syncedRev = (prev) => (prev && prev.y ? { y: prev.y } : {});
+// Zuletzt abgeglichene Änderungsnummer und Cloud-Basis bleiben bei einer neuen Änderung erhalten (Datensatz war
+// schon in der Cloud – wichtig für Löschungen und um „beide geändert“ zu erkennen)
+const syncedRev = (prev) => ({ ...(prev && prev.y ? { y: prev.y } : {}), ...(prev && prev.c ? { c: prev.c } : {}) });
 
 // Prüft, ob ein Journal-Schlüssel ("kind:id") im Ausschnitt liegt (ohne scope: immer)
 function inScope(scope) {
@@ -278,18 +283,47 @@ export function listPendingChanges(journal) {
 }
 
 /**
- * Hochgeladene Stände als abgeglichen markieren: items = [{ kind, id, rev }].
- * Wurde ein Datensatz inzwischen erneut geändert (r ≠ rev), bleibt er ausstehend.
+ * Hochgeladene Stände als abgeglichen markieren: items = [{ kind, id, rev, cloudAt? }].
+ * cloudAt = Änderungszeit, die jetzt in der Cloud steht (Standard: u des Eintrags) → neue Basis c.
+ * Wurde ein Datensatz inzwischen erneut geändert (r ≠ rev), bleibt er ausstehend; die Basis rückt trotzdem nach
+ * (sonst sähe der eigene hochgeladene Stand beim nächsten Abgleich wie eine fremde Änderung aus).
  */
 export function markSynced(journal, items) {
   const j = sanitizeJournal(journal);
   const entries = { ...j.entries };
-  (items || []).forEach(({ kind, id, rev }) => {
-    const key = `${kind}:${id}`;
+  (items || []).forEach(item => {
+    const key = `${item.kind}:${item.id}`;
     const e = entries[key];
-    if (e && e.r === rev) entries[key] = { ...e, y: rev };
+    if (!e) return;
+    const cloudAt = validIso(item.cloudAt);
+    if (e.r === item.rev) entries[key] = { ...e, y: item.rev, c: cloudAt || e.u };
+    else if (cloudAt) entries[key] = { ...e, c: cloudAt };
   });
   return { ...j, entries };
+}
+
+/**
+ * „Stand dieses Geräts gilt“ (Abgleich-Dialog ohne Häkchen, Nutzer D1 A): Eintrag erneut als eigene Änderung
+ * vormerken – mit Zeit nach dem Cloud-Stand (die Regeln verlangen einen neueren Stand) und dem gesehenen
+ * Cloud-Stand als Basis. items = [{ kind, id, expectRev, cloudAt }]; nur wenn der Eintrag seit dem Dialog
+ * unverändert ist (r = expectRev). Grabsteine bleiben Grabsteine (die Löschung wird erneut hochgeladen).
+ */
+export function keepLocalEntries(journal, items, nowIso = new Date().toISOString()) {
+  const j = sanitizeJournal(journal);
+  const entries = { ...j.entries };
+  let seq = j.seq;
+  let kept = 0;
+  (items || []).forEach(({ kind, id, expectRev, cloudAt }) => {
+    const key = `${kind}:${id}`;
+    const e = entries[key];
+    const base = validIso(cloudAt);
+    if (!e || e.r !== expectRev || !base) return;
+    const stamp = time(nowIso) > time(base) ? nowIso : new Date(time(base) + 1).toISOString();
+    seq += 1;
+    entries[key] = e.d ? { ...e, u: stamp, d: stamp, r: seq, c: base } : { ...e, u: stamp, r: seq, c: base };
+    kept += 1;
+  });
+  return { journal: { ...j, seq, entries }, kept };
 }
 
 /**
@@ -302,7 +336,7 @@ export function applyRemoteEntry(journal, { kind, id, updatedAt, deletedAt = nul
   const d = validIso(deletedAt);
   const u = validIso(updatedAt) || d;
   if (!kind || !id || !u) return j;
-  const entry = d ? { u, h: '', r: seq, d, y: seq } : { u, h: hashRecord(record), r: seq, y: seq };
+  const entry = d ? { u, h: '', r: seq, d, y: seq, c: u } : { u, h: hashRecord(record), r: seq, y: seq, c: u };
   return { ...j, seq, entries: { ...j.entries, [`${kind}:${id}`]: entry } };
 }
 
@@ -326,7 +360,7 @@ export function journalFromRows(head, rows = []) {
 }
 
 const sameEntry = (a, b) => Boolean(a && b) && a.u === b.u && a.h === b.h && a.r === b.r
-  && (a.d || '') === (b.d || '') && (a.y || 0) === (b.y || 0);
+  && (a.d || '') === (b.d || '') && (a.y || 0) === (b.y || 0) && (a.c || '') === (b.c || '');
 
 // Zeilen, die sich gegenüber dem vorherigen Stand geändert haben (neu oder anders) – nur diese werden geschrieben
 export function changedJournalRows(before, after) {

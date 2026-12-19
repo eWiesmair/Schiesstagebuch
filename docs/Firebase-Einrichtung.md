@@ -77,16 +77,17 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 2. **Einstellungen → Cloud & Datenbank → Cloud-Abgleich** → dieselbe Konfiguration einfügen (aus der Firebase-Konsole, Schritt 4) →
    mit **demselben** Benutzer anmelden. Die Regeln sind schon gesetzt, die App prüft sie selbst.
 3. Die App fragt nach dem **Sync-Passwort** → **Entsperren**.
-4. Liegen auf diesem Gerät **und** in der Cloud schon Daten, fragt „Jetzt abgleichen“ einmal nach
-   („3 hochladen · 30 herunterladen“) – vorher am besten ein JSON-Backup sichern. Ist eine Seite leer, läuft der
-   Abgleich ohne Rückfrage.
+4. Liegen auf diesem Gerät **und** in der Cloud verschiedene Daten, wartet der Abgleich: **„Jetzt abgleichen“** zeigt
+   im Abgleich-Dialog, was aus der Cloud kommt und was sich ändert (siehe „Im Alltag“) – vorher am besten ein
+   JSON-Backup sichern. Ist eine Seite leer oder sind die Daten gleich, läuft der Abgleich ohne Rückfrage.
 
 ## Im Alltag
 
 **Status-Symbol oben rechts** (erscheint, sobald die Cloud verbunden ist; Tippen öffnet Einstellungen → Cloud-Abgleich):
 ✓ alles abgeglichen · ↻ noch nicht abgeglichen (z. B. direkt nach der Einrichtung) · ↑3 drei Änderungen warten auf den Abgleich · ⟳ gleicht gerade ab · ⏸ offline bzw. Cloud nicht
 erreichbar (normal – der Abgleich folgt automatisch) · ⚠ Handlung nötig (Einrichtung nicht abgeschlossen, z. B. neu
-anmelden/entsperren, oder der letzte Abgleich meldete einen Hinweis/Fehler – Text im Abschnitt „Cloud-Abgleich“).
+anmelden/entsperren, oder der letzte Abgleich meldete einen Hinweis/Fehler – Text im Abschnitt „Cloud-Abgleich“) ·
+⚠2 zwei Datensätze warten auf deine Entscheidung („Jetzt abgleichen“).
 
 **Automatisch abgleichen** (Häkchen im Abschnitt, Standard: an, gilt je Gerät):
 
@@ -99,17 +100,25 @@ anmelden/entsperren, oder der letzte Abgleich meldete einen Hinweis/Fehler – T
 
 - **Ohne Internet** (am Stand) wird ganz normal lokal gespeichert. Unter „Jetzt abgleichen“ steht dann
   „offline – Abgleich folgt bei Verbindung“ bzw. „N Änderungen ausstehend“.
-- **Jetzt abgleichen** startet jederzeit von Hand einen Abgleich, der **alle** Cloud-Daten liest (gründlicher, etwas langsamer), und zeigt das Ergebnis, z. B.
+- **Jetzt abgleichen** startet jederzeit von Hand einen Abgleich, der **alle** Cloud-Daten liest (gründlicher, etwas
+  langsamer). Kommt etwas aus der Cloud, zeigt der **Abgleich-Dialog** je Datenart, was neu ist und was sich ändert
+  (Häkchen = Cloud-Stand übernehmen); gibt es nur Eigenes hochzuladen, läuft er ohne Dialog. Danach das Ergebnis, z. B.
   „3 hochgeladen · 1 heruntergeladen · 1 in den Papierkorb“ oder „Alles aktuell“.
 - Abgeglichen wird nur, solange die App offen ist. Vor dem Wechsel aufs andere Gerät die App kurz online öffnen
   (oder „Jetzt abgleichen“), damit die letzten Änderungen oben sind.
-- **Gleicher Datensatz auf zwei Geräten geändert:** der **neuere** Stand gewinnt (ganzer Eintrag, keine Mischung).
-- **Auf einem Gerät gelöscht:** am anderen landet der Eintrag im **Papierkorb** (Einstellungen → Bereinigung,
-  30 Tage). Wiederherstellen bringt ihn auch auf die anderen Geräte zurück. Gelöschte Stammdaten werden entfernt.
+- **Nur auf einem Gerät geändert:** kommt automatisch auf die anderen (bzw. im Dialog vorausgewählt, „Cloud neuer“).
+- **Gleicher Datensatz auf zwei Geräten geändert:** die App entscheidet **nicht** selbst. Der Datensatz wartet (⚠ im
+  App-Kopf, Hinweis einmal je Sitzung); „Jetzt abgleichen“ zeigt beide Stände („Beide geändert · Cloud neuer“ ist
+  angehakt, „… Gerät neuer“ nicht). Ohne Häkchen gilt der Stand dieses Geräts überall und wird hochgeladen.
+  Entschieden wird je ganzem Datensatz (keine Mischung). Auch beim Hochladen nach dem Speichern prüft die App
+  vorher, ob ein anderes Gerät denselben Datensatz inzwischen geändert hat.
+- **Auf einem Gerät gelöscht:** am anderen wartet die Löschung auf deine Entscheidung – sie ist im Dialog **nie**
+  vorausgewählt. Angehakt: der Eintrag kommt in den **Papierkorb** (Einstellungen → Bereinigung, 30 Tage), gelöschte
+  Stammdaten werden entfernt. Ohne Häkchen bleibt er und kommt auch in der Cloud wieder.
 - **Was wird abgeglichen?** Einträge, Waffen, Munition, Optiken, Kombinationen, Schießstände, Wertungsmodi, Vereine, Behördenkontakte,
   Schützendaten, MantisX-IDs gelöschter Einträge (damit der CSV-Import sie auf keinem Gerät erneut anlegt),
   Einstellungen (MantisX-, Laser-Academy- und Ballistik-Freigabe, Optionen des Trainingsnachweises;
-  neuere Änderung gewinnt). **Nicht:** gerätebezogene Einstellungen (automatischer Abgleich, Cloud-Zugang,
+  wie alles andere: eindeutig automatisch, sonst im Dialog). **Nicht:** gerätebezogene Einstellungen (automatischer Abgleich, Cloud-Zugang,
   letztes Backup, Backup-Erinnerung), ungespeicherter Entwurf, Papierkorb.
 - **Kontrolle:** Einstellungen → **Cloud & Datenbank → „Cloud-Stand prüfen“** zeigt je Datenart, wie viele
   Datensätze hier und in der Cloud liegen und was hoch- bzw. heruntergeladen würde.
@@ -157,7 +166,9 @@ anmelden/entsperren, oder der letzte Abgleich meldete einen Hinweis/Fehler – T
 | „Der Schlüsselbund in der Cloud ist beschädigt oder stammt von einer neueren App-Version.“ | App neu laden (Update); sonst Notfall „Sync-Passwort vergessen“ |
 | „Keine Verbindung zu Firebase.“ / „Firebase antwortet nicht.“ | Internet prüfen; der Abgleich folgt automatisch |
 | „Tageskontingent des Firebase-Projekts erreicht.“ | morgen geht es weiter; lokal wird normal gespeichert |
-| „Erster Abgleich dieses Geräts (…): bitte „Jetzt abgleichen“ antippen und bestätigen.“ | einmal bestätigen (Schritt 8.4) |
+| „Erster Abgleich dieses Geräts (…): bitte „Jetzt abgleichen“ antippen.“ | „Jetzt abgleichen“ → im Abgleich-Dialog prüfen und übernehmen (Schritt 8.4) |
+| „N Datensätze warten auf deine Entscheidung („Jetzt abgleichen“)“ | auf zwei Geräten geändert bzw. anderswo gelöscht: „Jetzt abgleichen“ → je Datensatz wählen |
+| „N inzwischen in der Cloud geändert – folgt beim nächsten Abgleich“ | ein anderes Gerät war schneller; der nächste Abgleich zeigt den Datensatz zur Entscheidung |
 | „Abgleich angehalten – anderes Konto als beim letzten Abgleich …“ | Gerät war mit einem anderen Konto abgeglichen: „Jetzt abgleichen“ → „Ja, abgleichen“, wenn die Daten dieses Geräts in das angemeldete Konto sollen; sonst abmelden und mit dem bisherigen Konto anmelden |
 | „N nicht übernommen (gleicher Name, andere ID – bitte einen umbenennen)“ | gleichnamige Stammdaten wurden auf zwei Geräten getrennt angelegt: auf einem Gerät umbenennen (oder löschen), dann erneut abgleichen |
 | „N nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)“ | ein Gerät mit neuerer App hat eine neue Datenart oder Einstellung hochgeladen: Seite neu laden („Nach Update suchen“); der nächste Abgleich übernimmt sie |

@@ -8,7 +8,7 @@
 import { DB_NAME, DB_VERSION, STORE_JOURNAL, STORE_META, STORE_SESSIONS, STORE_TRASH } from './constants.js';
 import { planRemoteApply } from './cloudSync.js';
 import {
-  changedJournalRows, collectSyncRecords, createJournal, JOURNAL_HEAD_META_KEY, journalFromRows, journalHead,
+  changedJournalRows, collectSyncRecords, createJournal, JOURNAL_HEAD_META_KEY, journalFromRows, journalHead, keepLocalEntries,
   LEGACY_JOURNAL_META_KEY, metaKeyScope, reconcileJournal, sanitizeJournal, SYNC_META_KEYS
 } from './journal.js';
 import { createId } from './model.js';
@@ -435,6 +435,30 @@ export function dbApplyRemoteChanges(items, nowIso) {
 // Alle „abgeglichen“-Markierungen (y) im Journal entfernen: alles gilt als nicht in der Cloud (z. B. nach „Cloud-Daten
 // löschen und neu hochladen“). Die Daten selbst bleiben unverändert; Löschungen nie abgeglichener Datensätze entfallen
 // beim nächsten Abgleich (nichts hochzuladen). Liefert die Anzahl geänderter Zeilen.
+/**
+ * Abgleich-Dialog ohne Häkchen (Nutzer D1 A): Stand dieses Geräts gilt – Einträge erneut als eigene Änderung
+ * vormerken (journal.js keepLocalEntries; items = [{ kind, id, expectRev, cloudAt }]). Liefert die Anzahl.
+ */
+export function dbKeepLocal(items, nowIso) {
+  if (!db || !items || !items.length) return Promise.resolve(0);
+  return enqueueJournalTask(() => new Promise((resolve, reject) => {
+    const tx = db.transaction([STORE_META, STORE_JOURNAL], 'readwrite');
+    let journalOf = () => null;
+    let kept = 0;
+    const reader = createReader(() => {
+      const before = journalOf();
+      const res = keepLocalEntries(before, items, nowIso || new Date().toISOString());
+      kept = res.kept;
+      if (kept) writeJournalInTx(tx, before, res.journal);
+    });
+    readJournalInTx(tx, reader, (fn) => { journalOf = fn; });
+    reader.start();
+    tx.oncomplete = () => resolve(kept);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('Vormerken abgebrochen'));
+  }));
+}
+
 export function dbClearSyncedMarks() {
   if (!db) return Promise.reject(new Error('Datenbank nicht offen'));
   return enqueueJournalTask(() => new Promise((resolve, reject) => {
@@ -444,8 +468,8 @@ export function dbClearSyncedMarks() {
     rows.openCursor().onsuccess = (e) => {
       const cursor = e.target.result;
       if (!cursor) return;
-      if (cursor.value.y) {
-        const { y, ...rest } = cursor.value; // eslint-disable-line no-unused-vars
+      if (cursor.value.y || cursor.value.c) {
+        const { y, c, ...rest } = cursor.value; // eslint-disable-line no-unused-vars
         cursor.update(rest);
         cleared += 1;
       }
@@ -457,18 +481,21 @@ export function dbClearSyncedMarks() {
   }));
 }
 
-// Hochgeladene Stände im Journal als abgeglichen markieren: items = [{ kind, id, rev }].
-// Wurde ein Datensatz inzwischen erneut geändert (r ≠ rev), bleibt er ausstehend (wie markSynced in journal.js).
+// Hochgeladene Stände im Journal als abgeglichen markieren: items = [{ kind, id, rev, cloudAt? }].
+// Wurde ein Datensatz inzwischen erneut geändert (r ≠ rev), bleibt er ausstehend; die Cloud-Basis c rückt trotzdem
+// nach (wie markSynced in journal.js).
 export function dbMarkSynced(items) {
   if (!db || !items || !items.length) return Promise.resolve();
   return enqueueJournalTask(() => new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_JOURNAL, 'readwrite');
     const rows = tx.objectStore(STORE_JOURNAL);
-    items.forEach(({ kind, id, rev }) => {
+    items.forEach(({ kind, id, rev, cloudAt }) => {
       const req = rows.get(`${kind}:${id}`);
       req.onsuccess = () => {
         const row = req.result;
-        if (row && row.r === rev && row.y !== rev) rows.put({ ...row, y: rev });
+        if (!row) return;
+        if (row.r === rev && (row.y !== rev || row.c !== (cloudAt || row.u))) rows.put({ ...row, y: rev, c: cloudAt || row.u });
+        else if (row.r !== rev && cloudAt && row.c !== cloudAt) rows.put({ ...row, c: cloudAt });
       };
     });
     tx.oncomplete = () => resolve();

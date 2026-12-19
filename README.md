@@ -317,8 +317,11 @@ Tippen neben das Fenster schließt es nicht (ein Fehltipp verwirft keine Eingabe
   eigenen Info-Seite. Speicherort und Schutz vor Löschen: Cloud & Datenbank → Datenbank → Speicher.
 - **Cloud-Abgleich** – Einstellungen → „Cloud & Datenbank“ (Bereich „Cloud-Abgleich“): **eigenes, kostenloses Firebase-Projekt**
   verbinden, anmelden, Sicherheitsregeln prüfen, Sync-Passwort festlegen (Ende-zu-Ende-verschlüsselt; nur
-  Webseite/installierte App). **„Jetzt abgleichen“** lädt Änderungen hoch und holt neuere Stände (neuester gewinnt,
-  anderswo Gelöschtes → Papierkorb). Auch Einstellungen werden abgeglichen (MantisX- und Laser-Academy-Freigabe,
+  Webseite/installierte App). **„Jetzt abgleichen“** lädt Änderungen hoch und zeigt im **Abgleich-Dialog**, was aus der
+  Cloud kommt (je Datenart; Häkchen = Cloud-Stand, ohne Häkchen gilt der Stand dieses Geräts überall). **Keine
+  automatische Entscheidung bei Strittigem:** auf zwei Geräten geändert oder anderswo gelöscht → wartet (⚠N im
+  App-Kopf, Hinweis einmal je Sitzung); Löschungen nie vorausgewählt (angehakt → Papierkorb). Vor dem Hochladen prüft
+  die App, ob die Cloud inzwischen anders ist. Auch Einstellungen werden abgeglichen (MantisX- und Laser-Academy-Freigabe,
   Nachweis-Optionen); gerätebezogen bleiben automatischer Abgleich, Cloud-Zugang, letztes Backup und Backup-Erinnerung.
   **Automatisch** (abschaltbar): beim Öffnen der App, wenn wieder eine Verbindung
   besteht und beim Zurückkehren in die App (höchstens alle 2 min); nach dem Speichern werden die Änderungen nach ~2 s
@@ -327,7 +330,7 @@ Tippen neben das Fenster schließt es nicht (ein Fehltipp verwirft keine Eingabe
   Änderungen stehen unter „Jetzt abgleichen“. Im eingerichteten Zustand: **Sync-Passwort ändern**; **Cloud-Daten
   löschen und neu hochladen** (für einen fehlerhaften Cloud-Stand) steht unter Einstellungen → Bereinigung. **Weiteres Gerät verbinden:** Link/QR-Code (nur Projekt-Konfiguration,
   kein Passwort) am eingerichteten Gerät erzeugen, am anderen öffnen und bestätigen. **Status-Symbol im App-Kopf** (nur mit eingerichteter Cloud; ✓ synchron · ↻ noch nicht abgeglichen · ↑N
-  ausstehend · ⟳ gleicht ab · ⏸ offline/nicht erreichbar · ⚠ Handlung nötig; Tippen öffnet die Cloud-Einstellungen) ([Anleitung](docs/Firebase-Einrichtung.md),
+  ausstehend · ⟳ gleicht ab · ⏸ offline/nicht erreichbar · ⚠N wartet auf Entscheidung · ⚠ Handlung nötig; Tippen öffnet die Cloud-Einstellungen) ([Anleitung](docs/Firebase-Einrichtung.md),
   [Technik](docs/Firebase-Sync-Konzept.md))
 - **Cloud & Datenbank** (Einstellungen): zwei Bereiche, beim Öffnen zugeklappt (Kopf wie unter Funktionen: Titel,
   Untertitel, Kurzinfo, Pfeil rechts; über das Status-Symbol bzw. einen Geräte-Link öffnet sich „Cloud-Abgleich“ gleich mit).
@@ -454,7 +457,8 @@ src/
       trash.js        Papierkorb (30 Tage)
       importUndo.js   Schnappschuss vor einem Import: geänderte Datensätze merken, Rückgängig planen (nur Unverändertes)
       journal.js      Änderungsprotokoll je Datensatz (Fingerabdruck, Grabsteine, Abgleich-Status)
-      cloudSync.js    Cloud-Abgleich: Vergleich lokal ↔ Cloud, Einspielen, Hochlade-Plan, Auto-Abgleich-Entscheidung
+      cloudSync.js    Cloud-Abgleich: Vergleich lokal ↔ Cloud (hier/Cloud geändert, Wartendes), Einspielen, Hochlade-Plan, Auto-Abgleich-Entscheidung
+      cloudPlan.js    Cloud-Abgleich-Dialog: Posten je Datenart, gleiche Inhalte, Auswahl → einspielen bzw. Gerätestand behalten
       cloudSetup.js   Cloud-Einrichtungsschritte und Fehlertexte; cloudRules.js Firestore-Sicherheitsregeln
       crypto.js       Ende-zu-Ende-Verschlüsselung (Schlüsselbund, AES-GCM); firebaseConfig.js Konfiguration lesen;
                       deviceLink.js Geräte-Link `#stb1.…`; qrCode.js QR-Code als SVG (qrcode-generator, eingebettet)

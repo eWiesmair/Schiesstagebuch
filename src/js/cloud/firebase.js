@@ -154,10 +154,17 @@ export async function deleteAllRecords(uid) {
   return snap.docs.length;
 }
 
-// Einen Datensatz schreiben (Regeln: nur neuere Stände; enc '' bei Löschung)
-export async function putRecord(uid, { kind, id, updatedAt, deletedAt = null, schemaVersion, deviceId, enc }) {
+/**
+ * Einen Datensatz schreiben (Regeln: nur neuere Stände; enc '' bei Löschung).
+ * base (abgesichertes Hochladen, Nutzer D4 A): Cloud-Stand beim letzten Abgleich. Steht in der Cloud inzwischen ein
+ * anderer Stand, wird nicht geschrieben (Fehler code 'sync-conflict' → „beide geändert“ im Abgleich).
+ *   ISO-Zeit → Dokument fehlt oder hat genau diese Änderungszeit; null → Dokument darf noch nicht existieren;
+ *   undefined → ohne Prüfung (älteres Journal ohne Basis). Kostet einen Lesevorgang je Datensatz.
+ */
+export async function putRecord(uid, { kind, id, updatedAt, deletedAt = null, schemaVersion, deviceId, enc, base }) {
   const { db } = need();
-  await setDoc(doc(recordsRef(db, uid), `${kind}:${id}`), {
+  const ref = doc(recordsRef(db, uid), `${kind}:${id}`);
+  const data = {
     kind,
     id,
     updatedAt: Timestamp.fromMillis(Date.parse(updatedAt)),
@@ -166,6 +173,21 @@ export async function putRecord(uid, { kind, id, updatedAt, deletedAt = null, sc
     schemaVersion,
     deviceId: String(deviceId || ''),
     enc: enc || ''
+  };
+  if (base === undefined) {
+    await setDoc(ref, data);
+    return;
+  }
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref);
+    if (snap.exists()) {
+      const at = snap.data().updatedAt;
+      const cloudMs = at && typeof at.toMillis === 'function' ? at.toMillis() : NaN;
+      if (base === null || cloudMs !== Date.parse(base)) {
+        throw Object.assign(new Error(`In der Cloud inzwischen geändert: ${kind}:${id}`), { code: 'sync-conflict' });
+      }
+    }
+    tx.set(ref, data);
   });
 }
 

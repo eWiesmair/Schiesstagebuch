@@ -3,7 +3,7 @@
 Ziel: **Kein Datenverlust**, auch ohne Cloud-Konto, offline am Stand und auf mehreren Geräten.
 Das Konzept beschreibt den Ist-Zustand, die Schwachstellen und einen Umsetzungsplan in Stufen.
 
-Stand: 2026-12-12. Cloud-Abgleich: [Firebase-Einrichtung.md](Firebase-Einrichtung.md) (Anleitung) und
+Stand: 2026-12-19. Cloud-Abgleich: [Firebase-Einrichtung.md](Firebase-Einrichtung.md) (Anleitung) und
 [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md) (Technik).
 
 ---
@@ -14,7 +14,7 @@ Stand: 2026-12-12. Cloud-Abgleich: [Firebase-Einrichtung.md](Firebase-Einrichtun
 |---|---|---|
 | Gespeicherte Einträge (alle Arten) | IndexedDB `SchiessTagebuchDB`, Store `sessions` | bis der Browser die Website-Daten löscht |
 | Stammdaten (Waffen, Munition, Scheiben, Wertungsmodi, Schütze, Vereine, Schießstände), Behördenkontakte, Einstellungen, letztes Backup | IndexedDB, Store `meta` | wie oben |
-| Papierkorb (30 Tage), Änderungsprotokoll für den Cloud-Abgleich | IndexedDB, Stores `trash` und `journal` (seit Datenbank-Version 2; Kopf des Protokolls in `meta` `syncJournalHead`) | wie oben |
+| Papierkorb (30 Tage), Änderungsprotokoll für den Cloud-Abgleich (je Datensatz Änderungszeit, Fingerabdruck, Abgleich-Stand und Cloud-Basis zum Erkennen von „beide geändert“) | IndexedDB, Stores `trash` und `journal` (seit Datenbank-Version 2; Kopf des Protokolls in `meta` `syncJournalHead`) | wie oben |
 | Cloud-Einrichtung (`cloudConfig`, `cloudKey`, `cloudSync`, `cloudAutoSync`) | IndexedDB, Store `meta` | wie oben |
 | Aktueller Entwurf (ungespeichert) | `localStorage` | wie oben |
 | Sicherung | manuell: JSON-Datei | so lange die Datei existiert |

@@ -1,48 +1,43 @@
 # HANDOFF
-- **Datum:** 2026-12-19 | **Branch/Tag:** `claude/youthful-edison-dmuepj` (PR „Abgleich-Dialog Stammdaten-Datei/Vorlage“, PR 2 von 3, Basis main nach #193) | **Status:** `stabil`
+- **Datum:** 2026-12-19 | **Branch/Tag:** `claude/youthful-edison-dmuepj` (PR „Cloud-Abgleich mit Dialog“, PR 3 von 3, Basis main nach #194) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu: Abgleich-Dialog für Stammdaten-Datei und Vorlage (PR 2 von 3, Nutzer „wie empfohlen A“, 2026-12-19):**
-  - `core/importPlan.js` (neu): gemeinsame Vergleichslogik für Backup und Stammdaten-Datei – `FIELD_LABELS`/`SHARE_FIELD_LABELS`, `fieldLabel`, `formatValue` (Namen statt IDs für Waffe, Optik, Munition, jetzt auch Scheibe `targetId`), `formatShareValue`, `describeChanges`, `same`, `byStatus` (neu → geändert → ergänzt → Name vergeben → gleich → nur hier), `onlyLocalItem`, `describePlanCounts`.
-  - `planSharedImport(current, parsed, where)`: Zeilen „Nur hier“ (`fehlt in der Datei` / `fehlt in der Vorlage`, nicht wählbar, bleiben) für eigene Datensätze ohne gleiche ID und ohne gleichen Namen in der Datei; Liste sortiert wie beim Backup.
-  - Zählzeile überall `describePlanCounts` („1 neu · 1 geändert · 1 nur auf diesem Gerät“, Nullen entfallen); Standard in `ui/sharedImport.js`, Backup nutzt ihn mit. `describeSharedImport` = dieselbe Zählung.
-  - „Datei enthält keine Stammdaten“ prüft jetzt `incoming` statt `items` (sonst zählten „Nur hier“-Zeilen).
-  - Entfernt: `describeRestorePlan` (`backupPlan.js`), `describeRecordChanges` und Feld-/Werthelfer in `share.js` (→ `importPlan.js`).
-  - Unverändert: E1 (geänderte vorausgewählt), Zuordnung ID → Name, private Vereinsfelder nicht geteilt.
-  - Verifiziert: Lint, 785 Unit-Tests (neu in `tests/share.test.js`: „Nur hier“, Scheibenname), E2E 237 + 1 übersprungen (`share.spec.js` prüft „Nur hier“ bei der Vorlage), `npm run test:firebase` 14+14, Screenshot vorher/nachher.
-- **#193 3.4 Dialoge einheitlich:** `ui/modal.js` (`showModal(id, { dismiss })`, `hideModal`, `dismissTopModal`, `hasOpenModal`) für alle 13 Fenster; Hintergrund schließt nichts; ✕ oben rechts (`.modal-close`); Rückfrage ✕/Escape/Zurück = Abbrechen; Zurück-Taste über `whenHistorySettled(dismissTopModal)`; Fokus zurück auf den öffnenden Knopf.
-- **#192 Abgleich-Dialog JSON-Backup (PR 1 von 3):** `core/backupPlan.js` (`planBackupRestore`, `applyRestoreSelection`); Status neu/„Backup neuer“ (angehakt), „Gerät neuer“/„Unterschied“ (nicht), gleich, Nur hier, Name vergeben, Ergänzt; nichts gelöscht; Messpunkte + MantisX-Löschliste immer ergänzt; Backup-Format 2 mit `changedAt`.
-- **#191** Scheiben-Kaliber 4–13 mm (fehlend = 9). **#190** Exporte nur bei Bedarf. **#189 3.7** PNG-Speichern wie Backup. **#188 3.6** `bind<Bereich>Events()`.
-- **#187 D** `core/canvas/style.js`. **#186 E** Begriff „Eintrag“, `.field-label`/`.field-input`. **#185 C** `MASTER_LISTS`. **#184 B** `core/util.js`, `ui/persist.js`.
-- **#183/#182** Löschen über `deleteWithUndo`. **#179 E4** Schnappschuss vor jedem Import. **Ballistik Phase 0–3** (#160–#175).
+- **Neu: Cloud-Abgleich ohne automatische Entscheidung bei Strittigem (Nutzer 1A–6A, D1–D4 je A, 2026-12-19):**
+  - Journal-Eintrag `{u,h,r,d?,y?,c?}`: `c` = `updatedAt` des Cloud-Dokuments beim letzten Abgleich (Basis). `sanitizeJournal` leitet für alte Journale ab (`y = r` → `c = u`); `markSynced` mit `cloudAt` (c rückt auch nach, wenn r inzwischen anders); `applyRemoteEntry` setzt `c = u`; `keepLocalEntries` („Stand dieses Geräts gilt“: neue Nummer, `u` = max(jetzt, cloudAt + 1 ms), Grabstein bleibt).
+  - `compareSyncState(journal, remote, { partial, waiting })`: hier geändert (`y ≠ r`) × Cloud geändert (`updatedAt ≠ c`; ohne c: nie abgeglichen → ja, sonst Cloud neuer als u) → `upload` / `download` (mit `expectRev`) / `conflicts` (beide) / `cloudDeleted` (nie automatisch löschen) / `markOnly` (mit `cloudAt`); MantisX-Liste immer herunterladen. `waitingKeys(cmp)`.
+  - `core/cloudPlan.js` (neu): `settleEqualConflicts` (gleicher Fingerabdruck → nur markieren), `planCloudDialog` (Reiter je Art + „Hochladen“: Neu = Info immer übernommen; „Cloud neuer“ angehakt; „Beide geändert · Cloud/Gerät neuer“ (nur Cloud neuer angehakt); „In der Cloud gelöscht“ nie angehakt; „Hier gelöscht · Cloud geändert“; Name vergeben/Unbekannt nicht wählbar), `describeCloudCounts`, `resolveCloudSelection` → `{apply, keep}`, `CLOUD_HINT`.
+  - „Jetzt abgleichen“ (`startCloudSync`): liest alles → Dialog `#sharedImportModal` (Titel „Cloud abgleichen“); nur Hochladen → ohne Dialog (E3); ersetzt die Rückfrage „Erster Abgleich“ (D3); Kontowechsel „Ja, abgleichen“ → Dialog. Ohne Häkchen → `dbKeepLocal` + Hochladen (D1).
+  - Automatisch: nur Eindeutiges; Wartendes in `sync.last.waiting` (Sitzung), ⚠N im App-Kopf, Zeile in der Cloud-Karte, Toast einmal je Sitzung mit „Ansehen“ (D2). Während der Dialog offen ist, wird der Auto-Abgleich vorgemerkt.
+  - Hochladen mit Prüfung (D4): `putRecord(…, base)` per `runTransaction`; Cloud ≠ Basis (bzw. `base null` und Dokument existiert) → `sync-conflict`, Zähler `conflicted`, danach voller Abgleich → wartet. `base undefined` (altes Journal) → `setDoc` ohne Prüfung.
+  - `planRemoteApply`: `expectRev` → nur einspielen, wenn `r` noch gleich (0 = fehlt), auch bei älterem Cloud-Stand.
+  - Verifiziert: Lint, 806 Unit-Tests (neu `tests/cloudPlan.test.js`, Basis/keepLocal in `tests/journal.test.js`, expectRev/Badge/Ergebnis in `tests/cloudSync.test.js`), E2E 237 + 1 übersprungen, `npm run test:firebase` 14 Regeln + 15 Oberfläche (neu: „Beide geändert / in der Cloud gelöscht …“), Screenshots vorher/nachher.
+- **#194** Abgleich-Dialog Stammdaten-Datei/Vorlage (`core/importPlan.js`, „Nur hier“, `describePlanCounts`). **#193** 3.4 Dialoge (`ui/modal.js`). **#192** Abgleich-Dialog JSON-Backup (`core/backupPlan.js`, Format 2 mit `changedAt`).
+- **#191** Scheiben-Kaliber. **#190** Exporte. **#189 3.7** PNG-Speichern. **#188 3.6** `bind…Events`. **#187 D**, **#186 E**, **#185 C**, **#184 B**, **#183/#182** Löschen, **#179** Schnappschuss vor Import, Ballistik Phase 0–3.
 
 ## Relevante Dateien
-- `src/js/core/importPlan.js` (neu), `src/js/core/share.js` (`planSharedImport` mit „Nur hier“, `mergeSharedList` mit `refs`/`matchedId`/`sub`), `src/js/core/backupPlan.js` (nutzt `importPlan.js`).
-- `src/js/ui/sharedImport.js` (Standard-Zählzeile), `src/js/ui/backup.js` (`importSharedMasterData`: `where`, Leer-Prüfung über `incoming`).
-- `tests/share.test.js`, `tests/backupPlan.test.js`, `e2e/share.spec.js`, `e2e/ammo.spec.js`.
-- Doku: README (Stammdaten übernehmen, Dateiübersicht), `docs/Speicherkonzept.md` (Ebene 4, Stammdaten speichern), `docs/Code-Analyse.md` (3.1 Datei/Vorlage ✅).
-- Aus #193: `src/js/ui/modal.js`, `ui/dialogs.js`, `ui/backButton.js`, `ui/navHistory.js`, `src/views/dialogs.html`.
+- `src/js/core/cloudPlan.js` (neu), `core/cloudSync.js` (Vergleich, `waitingKeys`, `planPendingUpload(journal, waiting)`, `uploadItem` mit `base`, Badge ⚠N, Ergebnis `waiting`/`conflicted`), `core/journal.js` (`c`, `keepLocalEntries`), `core/db.js` (`dbKeepLocal`, `dbMarkSynced` mit `cloudAt`), `cloud/firebase.js` (`putRecord` mit Transaktion).
+- `src/js/ui/cloudSync.js` (`prepareSync`, `executeSync` mit `choices`, `startCloudSync`, `hintWaitingOnce`, `waitingNow`), `ui/sharedImport.js` (Status `info`, Töne `both/device/deleted`, `opts.onClose`), `core/backupPlan.js` (`settingChanges` exportiert).
+- Tests: `tests/cloudPlan.test.js`, `tests/journal.test.js`, `tests/cloudSync.test.js`, `e2e-firebase/cloud.spec.js` (`syncWithDialog`, `dialogRow`, `renameProfile`, `waitUploaded`).
+- Doku: `docs/Firebase-Sync-Konzept.md` (1, 3, 7, 8.2–8.5, neu 8.8, 9–12, 15, 16), `docs/Firebase-Einrichtung.md`, README, `docs/Speicherkonzept.md`, `docs/Code-Analyse.md` (3.1 ✅).
 
 ## Entscheidungen & verworfene Ansätze
-- **Abgleich (Nutzer 2026-12-19):** grundsätzlich keine automatische Entscheidung bei Backup/Stammdaten-Datei/Vorlage/Cloud; MantisX/Laser-Import außen vor. Häkchen je Datensatz + „Alle/Keine“; Löschungen nie vorausgewählt; technische Listen immer vereinigt.
-- E1: Datei/Vorlage – geänderte vorausgewählt (Datei maßgeblich). E2: Messpunkte immer zusammenführen. E3: „Jetzt abgleichen“ nur mit Hochladen → kein Dialog. E4: Änderungszeiten ins Backup (Format 2).
-- „Nur hier“ bei der Datei: ein gleichnamiger Datensatz der Datei zählt als vorhanden, auch bei „Name vergeben“ (sonst stünde derselbe Name doppelt da).
-- Keine Datenstruktur geändert (kein neuer Meta-Schlüssel, kein Sync-/Backup-Format) → DB, Sync, Firebase-Doku unberührt.
-- **Fenster (3.4):** immer `showModal`/`hideModal`, ✕ `class="modal-close"`, kein Backdrop-Klick. Verworfen: Schließen per Hintergrund (1C), Rückmeldung beim Tippen daneben (E2 A).
-- Verworfen: „neuester gewinnt“ beim Backup-Import, eigener V4-Dialog, Rückfrage „Backup importieren?“ nach dem Dialog.
-- Konzept-Entwurf (privat): https://claude.ai/artifact/MZps3gCsUCeLKZLUcU1f2F
+- **Abgleich (Nutzer 2026-12-19):** keine automatische Entscheidung bei Backup/Datei/Vorlage/Cloud; MantisX/Laser-Import außen vor. Häkchen je Datensatz + „Alle/Keine“; Löschungen nie vorausgewählt; technische Listen vereinigt. E1–E4 je A.
+- **Cloud D1–D4 je A:** kein Häkchen = Gerätestand gilt überall (Cloud-Löschung kommt in der Cloud wieder); ⚠N + Zeile + Hinweis, kein Fenster von selbst; Dialog ersetzt Rückfrage „Erster Abgleich“; Hochladen vorher prüfen (1 Lesevorgang je Datensatz).
+- „Neu“ aus der Cloud ist Info und wird immer übernommen (sonst wäre „ohne Häkchen“ undefiniert; der Auto-Abgleich holt es ohnehin, 1A).
+- Keine Regeländerung, kein neuer Meta-Schlüssel, kein neues Cloud-/Backup-Format, kein `DB_VERSION` (Journal-Zeilen schemafrei, `c` optional). `waiting` nur im Sitzungsspeicher (wird aus Journal + Cloud neu erkannt).
+- Verworfen: „neuester gewinnt“ automatisch (überschrieb still, löschte ohne Nachfrage); Fenster öffnet sich von selbst; eigener V4-Dialog; Backdrop-Klick schließt.
+- Konzept-Entwürfe (privat): https://claude.ai/artifact/MZps3gCsUCeLKZLUcU1f2F, Cloud: https://claude.ai/artifact/Ds4aGrpyJUK39RVXnFnD31
 - Bisherige gelten: neue Stammdaten-Liste = `MASTER_LISTS` + `SYNC_LIST_KINDS`; Escape = Zurück-Taste; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- **PR 3 (offen):** Cloud – Journal merkt Cloud-Stand beim letzten Abgleich; „beide geändert“/Cloud-Löschung erkennen; Dialog bei „Jetzt abgleichen“ (außer nur Hochladen); automatischer Abgleich lässt nur strittige Datensätze warten; `e2e-firebase/`. Bis dahin Cloud unverändert „neuester gewinnt“.
-- **Code-Analyse:** 3.5 Formulare (besprechen); Kommentare/Testnamen teils noch „Aktivität“.
-- **Startseite + Zurück-Taste:** kein Verlaufseintrag dahinter → Zurück verlässt die App, auch bei offenem Fenster (Escape/✕ gehen). Lösung nicht entschieden.
-- Hinweistext im Stammdaten-Dialog sagt auch bei der Vorlage „Stand der Datei“.
-- Abgleich-Dialog, PNG-Teilen-Menü, Toast-Rückgängig, Messpunkte/Abgleich, Tafel teilen/drucken, „Wetter holen“, Kontowechsel-Dialog nicht am echten Handy geprüft.
-- Kein Schnappschuss vor Cloud-Einspielen. Abgleich nur Höhe; Seite/Wind, Turm-Faktor, Chrono-Serien fehlen (Phase 4).
-- VPA-2-Maße aus Nutzer-Vorlage, VEP-CDR genähert, Sehfeld Constantine geschätzt. „Ringwertung“ aus Vorlage ohne Scheibe → „Scheibe fehlt“.
+- Cloud: ältere App-Versionen gleichen weiter nach „neuester gewinnt“ ab; kein Rückgängig/Schnappschuss für übernommene Cloud-Stände (Einträge → Papierkorb bleibt); Kombinationen im Cloud-Dialog ganz ersetzt (Messpunkte nicht vereinigt, anders als beim Backup); „Abbrechen“ lässt Wartendes liegen; Hinweistext je Zeile wiederholt den Fußtext.
+- **Startseite + Zurück-Taste (C, nächster Punkt):** kein Verlaufseintrag dahinter → Zurück verlässt die App, auch bei offenem Fenster (Escape/✕ gehen). Lösung nicht entschieden.
+- **Kleinkram (D):** Stammdaten-Dialog sagt bei der Vorlage „Stand der Datei“; Kommentare/Testnamen teils noch „Aktivität“.
+- Code-Analyse 3.5 Formulare (besprechen).
+- Abgleich-Dialoge (Backup/Datei/Cloud), ⚠N, PNG-Teilen-Menü, Toast-Rückgängig, Messpunkte, Tafel teilen/drucken, „Wetter holen“, Kontowechsel nicht am echten Handy geprüft; Cloud nur gegen Emulator getestet.
+- Ballistik: Abgleich nur Höhe; Seite/Wind, Turm-Faktor, Chrono-Serien fehlen (Phase 4). VPA-2/VEP-CDR/Constantine-Maße genähert.
 - Perf-Test (`e2e-perf`) scheitert in der Claude-Cloud-Umgebung, in der CI grün. MantisX-Einheiten `rw`/`mr`/„Angle“ nicht am echten Export geprüft.
-- Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, Geräte-Link/QR am Handy, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
+- Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- PR 3 des Abgleich-Dialogs (Cloud) mit Konzept-Karte zu den offenen Detailfragen, oder 3.5 Formulare / Startseite + Zurück-Taste besprechen.
+- Punkt C (Zurück-Taste auf der Startseite bei offenem Fenster): Lösung mit dem Nutzer entscheiden, dann D (Kleinkram).

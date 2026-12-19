@@ -1,5 +1,6 @@
 // Abgleich-Dialog: Vorschau mit Unterschieden und Häkchen je Datensatz – Stammdaten-Datei, Vorlage der App und
-// JSON-Backup (core/backupPlan.js). Übernommen wird nur, was angehakt ist; die App entscheidet nichts selbst.
+// JSON-Backup (core/backupPlan.js) und Cloud-Abgleich (core/cloudPlan.js). Übernommen wird nur, was angehakt ist;
+// die App entscheidet nichts selbst.
 // Wählbar sind neue und geänderte Datensätze (Vorauswahl je Datensatz: preselect); gleiche, Namenskonflikte,
 // „nur auf diesem Gerät“ und immer Ergänztes („Ergänzt“) werden nur angezeigt.
 import { describePlanCounts } from '../core/importPlan.js';
@@ -23,7 +24,14 @@ const STATUS = {
   same: { label: 'Gleich', cls: 'bg-white/5 text-slate-400' },
   conflict: { label: 'Name vergeben', cls: 'bg-amber-500/15 text-amber-300' },
   merge: { label: 'Ergänzt', cls: 'bg-teal-500/15 text-teal-300' },
-  onlyLocal: { label: 'Nur hier', cls: 'bg-white/5 text-slate-300' }
+  onlyLocal: { label: 'Nur hier', cls: 'bg-white/5 text-slate-300' },
+  info: { label: 'Info', cls: 'bg-white/5 text-slate-300' }
+};
+// Schild nach Art der Änderung (Cloud-Abgleich: item.tone)
+const TONES = {
+  both: 'bg-violet-500/15 text-violet-300',
+  device: 'bg-amber-500/15 text-amber-300',
+  deleted: 'bg-red-500/15 text-red-300'
 };
 // Schild geänderter Datensätze je Vorschlag (Backup: Zeitvergleich)
 const CHANGED_TONE = {
@@ -60,7 +68,7 @@ function renderCategories() {
 function renderRow(p, item) {
   const key = shareItemKey(p.id, item.index);
   const selectable = isSelectableShareItem(item);
-  const li = el('li', `rounded-xl border border-white/10 bg-tactical-850${item.status === 'same' || item.status === 'onlyLocal' ? ' opacity-60' : ''}`);
+  const li = el('li', `rounded-xl border border-white/10 bg-tactical-850${['same', 'onlyLocal', 'info'].includes(item.status) ? ' opacity-60' : ''}`);
   li.dataset.status = item.status;
   const label = el('label', `flex items-center gap-2.5 px-3 py-2 min-h-[44px] ${selectable ? 'cursor-pointer' : ''}`);
   const box = el('input', 'w-[18px] h-[18px] accent-gold-500 shrink-0');
@@ -70,6 +78,7 @@ function renderRow(p, item) {
   box.disabled = !selectable;
   const st = { ...STATUS[item.status], ...(item.statusLabel ? { label: item.statusLabel } : {}) };
   if (item.status === 'changed' && CHANGED_TONE[st.label]) st.cls = CHANGED_TONE[st.label];
+  if (item.tone && TONES[item.tone]) st.cls = TONES[item.tone];
   const title = el('span', 'flex-1 min-w-0 flex flex-col');
   title.append(el('span', 'text-sm font-semibold text-slate-100 break-words', item.name));
   if (item.sub) title.append(el('span', 'text-[11px] text-slate-400 break-words', item.sub));
@@ -112,7 +121,8 @@ function render() {
 /**
  * Vorschau öffnen. plan: planSharedImport(); source: Zeile unter dem Titel (z. B. „Vorlage · Stand 11.12.2026“);
  * onApply(plan, selection): übernimmt die ausgewählten Datensätze (Set von shareItemKey).
- * opts: { title, hint, okLabel(n), allowEmpty, counts(Bereich) } – Standard: Stammdaten übernehmen.
+ * opts: { title, hint, okLabel(n), allowEmpty, counts(Bereich), onClose } – Standard: Stammdaten übernehmen.
+ * onClose: läuft bei jedem Schließen (Übernehmen, Abbrechen, ✕, Escape, Zurück-Taste) vor onApply.
  */
 export function openSharedImportModal(plan, source, onApply, opts = {}) {
   const first = plan.find(p => p.items.some(isSelectableShareItem)) || plan[0];
@@ -125,8 +135,10 @@ export function openSharedImportModal(plan, source, onApply, opts = {}) {
 }
 
 export function closeSharedImportModal() {
+  const { onClose } = current.opts;
   hideModal('sharedImportModal');
   current = { plan: [], selection: new Set(), categoryId: '', onApply: null, opts: DEFAULTS };
+  if (typeof onClose === 'function') onClose();
 }
 
 function setAllInCategory(on) {

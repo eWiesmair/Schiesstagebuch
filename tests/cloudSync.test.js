@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AUTO_SYNC_RESUME_MS, buildLocalRecordIndex, CLOUD_FULL_READ_MS, CLOUD_READ_OVERLAP_MS, compareSyncState, decideAutoSync,
   countSkipped, describeSyncBadge, describeSyncPlan, describeSyncResult, isAccountSwitch, nextReadCursor, planCloudRead,
-  planPendingUpload, planRemoteApply, sanitizeRemoteRecord, summarizeLocalJournal, SYNC_SCHEMA_VERSION
+  planPendingUpload, planRemoteApply, sanitizeRemoteRecord, summarizeLocalJournal, SYNC_SCHEMA_VERSION, waitingKeys
 } from '../src/js/core/cloudSync.js';
 import { collectSyncRecords, createJournal, hashRecord, listPendingChanges, markSynced, reconcileJournal } from '../src/js/core/journal.js';
 
@@ -34,25 +34,62 @@ describe('compareSyncState', () => {
     const cmp = compareSyncState(j, [remote('session', 'b', T1), remote('session', 'c', T2), remote('weapon', 'w1', T0)]);
     expect(cmp.upload.map(u => u.id)).toEqual(['a']);
     expect(cmp.download.map(d => d.id)).toEqual(['c']);
-    expect(cmp.markOnly).toEqual([{ kind: 'weapon', id: 'w1', rev: 3 }]); // gleicher Stand, aber noch nicht markiert
-    expect(cmp.byKind.session).toEqual({ local: 2, cloud: 2, same: 1, upload: 1, download: 1 });
-    expect(cmp.totals).toEqual({ local: 3, cloud: 3, same: 2, upload: 1, download: 1 });
+    expect(cmp.markOnly).toEqual([{ kind: 'weapon', id: 'w1', rev: 3, cloudAt: T0 }]); // gleicher Stand, aber noch nicht markiert
+    expect(cmp.byKind.session).toEqual({ local: 2, cloud: 2, same: 1, upload: 1, download: 1, wait: 0 });
+    expect(cmp.totals).toEqual({ local: 3, cloud: 3, same: 2, upload: 1, download: 1, wait: 0 });
+    expect(cmp.upload[0].base).toBeNull(); // nie in der Cloud: darf dort nicht stehen
+    expect(cmp.download[0].expectRev).toBe(0);
     expect(describeSyncPlan(cmp)).toBe('1 hochladen · 1 herunterladen');
   });
 
-  it('der neuere Stand gewinnt – auch bei Löschungen', () => {
+  it('nur eine Seite geändert → eindeutig; beide geändert oder in der Cloud gelöscht → wartet (Nutzer 1A)', () => {
     const j = journal({
-      'session:a': { u: T2, h: 'h', r: 1 },                 // hier neuer
-      'session:b': { u: T0, h: 'h', r: 2, y: 2 },           // Cloud neuer
-      'session:c': { u: T2, h: '', r: 3, d: T2 },           // hier gelöscht, nach dem Cloud-Stand
-      'session:d': { u: T0, h: 'h', r: 4, y: 4 }            // in der Cloud später gelöscht
+      'session:a': { u: T2, h: 'h', r: 5, y: 1, c: T0 },     // hier geändert, Cloud unverändert (Basis T0)
+      'session:b': { u: T0, h: 'h', r: 2, y: 2 },            // nur Cloud geändert (Basis = u)
+      'session:c': { u: T2, h: '', r: 6, d: T2, y: 3, c: T0 }, // hier gelöscht, Cloud unverändert
+      'session:d': { u: T0, h: 'h', r: 4, y: 4 },            // in der Cloud gelöscht
+      'session:e': { u: T2, h: 'h', r: 7, y: 1, c: T0 },     // beide geändert
+      'session:f': { u: T2, h: '', r: 8, d: T2, y: 1, c: T0 }, // hier gelöscht, Cloud geändert
+      'session:g': { u: T1, h: 'h', r: 9 }                   // hier nie abgeglichen, Cloud hat ihn (z. B. aus demselben Backup)
     });
     const cmp = compareSyncState(j, [
-      remote('session', 'a', T1), remote('session', 'b', T1), remote('session', 'c', T1),
-      remote('session', 'd', T1, { deletedAt: T1, enc: '' })
+      remote('session', 'a', T0), remote('session', 'b', T1), remote('session', 'c', T0),
+      remote('session', 'd', T1, { deletedAt: T1, enc: '' }), remote('session', 'e', T1), remote('session', 'f', T1),
+      remote('session', 'g', T0)
     ]);
-    expect(cmp.upload.map(u => [u.id, u.deletedAt])).toEqual([['a', null], ['c', T2]]);
-    expect(cmp.download.map(d => [d.id, d.deletedAt])).toEqual([['b', null], ['d', T1]]);
+    expect(cmp.upload.map(u => [u.id, u.deletedAt, u.base])).toEqual([['a', null, T0], ['c', T2, T0]]);
+    expect(cmp.download.map(d => [d.id, d.expectRev])).toEqual([['b', 2]]);
+    expect(cmp.cloudDeleted.map(d => d.id)).toEqual(['d']);
+    expect(cmp.conflicts.map(d => [d.id, d.local.rev, d.local.d])).toEqual([['e', 7, null], ['f', 8, T2], ['g', 9, null]]);
+    expect(cmp.totals.wait).toBe(4);
+    expect(waitingKeys(cmp)).toEqual(['session:e', 'session:f', 'session:g', 'session:d']);
+    expect(describeSyncPlan(cmp)).toBe('2 hochladen · 1 herunterladen · 4 zu entscheiden');
+  });
+
+  it('älteres Journal ohne Basis: ausstehend und Cloud neuer → wartet, hier neuer → hochladen ohne Prüfung', () => {
+    const j = journal({
+      'session:a': { u: T1, h: 'h', r: 5, y: 1 },
+      'session:b': { u: T2, h: 'h', r: 6, y: 2 }
+    });
+    const cmp = compareSyncState(j, [remote('session', 'a', T2), remote('session', 'b', T1)]);
+    expect(cmp.conflicts.map(d => d.id)).toEqual(['a']);
+    expect(cmp.upload).toEqual([{ kind: 'session', id: 'b', updatedAt: T2, deletedAt: null, rev: 6, base: undefined }]);
+  });
+
+  it('MantisX-Löschliste: beide geändert → herunterladen (wird vereinigt, 6A)', () => {
+    const j = journal({ 'mantis:deleted': { u: T2, h: 'h', r: 5, y: 1, c: T0 } });
+    const cmp = compareSyncState(j, [remote('mantis', 'deleted', T1)]);
+    expect(cmp.download.map(d => [d.id, d.expectRev])).toEqual([['deleted', 5]]);
+    expect(cmp.conflicts).toEqual([]);
+  });
+
+  it('nur Änderungen gelesen: wartende Datensätze werden nicht hochgeladen', () => {
+    const j = journal({
+      'session:e': { u: T2, h: 'h', r: 7, y: 1, c: T0 },
+      'session:a': { u: T2, h: 'h', r: 8, y: 1, c: T0 }
+    });
+    const cmp = compareSyncState(j, [], { partial: true, waiting: ['session:e'] });
+    expect(cmp.upload.map(u => u.id)).toEqual(['a']);
   });
 
   it('nie abgeglichene lokale Löschung: nichts hochladen, nur markieren; beidseitig gelöscht: nichts', () => {
@@ -109,6 +146,23 @@ describe('planRemoteApply', () => {
     expect(plan.journal.entries['session:s2']).toMatchObject({ u: T1, h: hashRecord(s2) });
     expect(plan.journal.entries['session:s2'].y).toBe(plan.journal.entries['session:s2'].r);
     expect(plan.journal.entries['weapon:w1'].h).toBe(hashRecord(w1));
+  });
+
+  it('expectRev (Abgleich-Dialog): nur einspielen, wenn der Datensatz seit dem Dialog unverändert ist', () => {
+    const w1 = { id: 'w1', name: 'Glock 17 Gen5' };
+    const older = '2026-11-01T10:00:00.000Z';
+    // Cloud-Stand älter als der lokale, aber im Dialog angehakt → wird eingespielt
+    const ok = planRemoteApply(baseState(), [{ kind: 'weapon', id: 'w1', updatedAt: older, deletedAt: null, record: w1, expectRev: 2 }], NOW);
+    expect(ok.applied).toBe(1);
+    expect(ok.meta.customWeapons).toEqual([w1]);
+    // inzwischen erneut geändert (r ≠ expectRev) → bleibt
+    const stale = planRemoteApply(baseState(), [{ kind: 'weapon', id: 'w1', updatedAt: T2, deletedAt: null, record: w1, expectRev: 1 }], NOW);
+    expect(stale.applied).toBe(0);
+    expect(stale.meta.customWeapons).toBeUndefined(); // meta enthält nur Geändertes
+    // neu (expectRev 0): nur, wenn es den Datensatz hier weiterhin nicht gibt
+    const s2 = { id: 's2', updatedAt: T1, date: '2026-12-02' };
+    expect(planRemoteApply(baseState(), [{ kind: 'session', id: 's2', updatedAt: T1, deletedAt: null, record: s2, expectRev: 0 }], NOW).applied).toBe(1);
+    expect(planRemoteApply(baseState(), [{ kind: 'session', id: 's1', updatedAt: T2, deletedAt: null, record: s2, expectRev: 0 }], NOW).applied).toBe(0);
   });
 
   it('Ballistik: Optik und Laufdaten/Ballistik-Angaben kommen vollständig an (Art optic, Meta customOptics)', () => {
@@ -333,6 +387,9 @@ describe('Hilfen', () => {
     expect(describeSyncResult({ tooLarge: 1 })).not.toContain('fehlgeschlagen');
     expect(describeSyncResult({ skippedName: 1 })).toBe('1 nicht übernommen (gleicher Name, andere ID – bitte einen umbenennen)');
     expect(describeSyncResult({ skippedKind: 2 })).toBe('2 nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)');
+    expect(describeSyncResult({ downloaded: 1, waiting: 2 })).toBe('1 heruntergeladen · 2 Datensätze warten auf deine Entscheidung („Jetzt abgleichen“)');
+    expect(describeSyncResult({ waiting: 1 })).toBe('1 Datensatz wartet auf deine Entscheidung („Jetzt abgleichen“)');
+    expect(describeSyncResult({ uploaded: 1, conflicted: 1 })).toBe('1 hochgeladen · 1 inzwischen in der Cloud geändert – folgt beim nächsten Abgleich');
     expect(describeSyncResult({ downloaded: 1, skippedName: 1, skippedKind: 1 }))
       .toBe('1 heruntergeladen · 1 nicht übernommen (gleicher Name, andere ID – bitte einen umbenennen) · 1 nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)');
   });
@@ -367,10 +424,11 @@ describe('automatischer Abgleich', () => {
       'ammo:m': { u: T2, h: '', r: 5, d: T2, y: 1 }       // nach dem Abgleich gelöscht
     }));
     expect(plan.upload).toEqual([
-      { kind: 'session', id: 'b', updatedAt: T1, deletedAt: null, rev: 4 },
-      { kind: 'ammo', id: 'm', updatedAt: T2, deletedAt: T2, rev: 5 }
+      { kind: 'session', id: 'b', updatedAt: T1, deletedAt: null, rev: 4, base: null },
+      { kind: 'ammo', id: 'm', updatedAt: T2, deletedAt: T2, rev: 5, base: undefined }
     ]);
     expect(plan.markOnly).toEqual([{ kind: 'session', id: 'c', rev: 3 }]);
+    expect(planPendingUpload(journal({ 'session:b': { u: T1, h: 'h', r: 4, y: 1, c: T0 } }), ['session:b']).upload).toEqual([]);
     expect(planPendingUpload(null)).toEqual({ upload: [], markOnly: [] });
   });
 
@@ -479,6 +537,13 @@ describe('Status-Symbol im App-Kopf (describeSyncBadge)', () => {
 
   it('läuft gerade → ⟳ (vor allem anderen im eingerichteten Zustand)', () => {
     expect(describeSyncBadge({ ...ready, busy: true, pending: 2, online: false })).toMatchObject({ state: 'busy', symbol: '⟳' });
+  });
+
+  it('Datensätze warten auf eine Entscheidung → ⚠N (vor ausstehenden Änderungen und Hinweisen, nach offline)', () => {
+    expect(describeSyncBadge({ ...ready, waiting: 2, pending: 1, resultTone: 'warn' }))
+      .toEqual({ state: 'attention', symbol: '⚠2', label: '2 Datensätze warten auf deine Entscheidung – antippen' });
+    expect(describeSyncBadge({ ...ready, waiting: 1 }).label).toBe('1 Datensatz wartet auf deine Entscheidung – antippen');
+    expect(describeSyncBadge({ ...ready, waiting: 1, online: false })).toMatchObject({ state: 'offline' });
   });
 
   it('offline → ⏸ (kein Fehler), mit Zahl der ausstehenden Änderungen', () => {
