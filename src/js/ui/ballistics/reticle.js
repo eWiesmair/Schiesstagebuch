@@ -6,6 +6,7 @@ import {
 import { formatFixed } from '../../core/format.js';
 import { findCatalogOptic, unitShort } from '../../core/optics.js';
 import { byId } from '../dom.js';
+import { hideModal, showModal } from '../modal.js';
 import { currentCombo, magOf, magText, opticOf, scaleOf, sfpOf, state } from './calcState.js';
 import { holdTag, renderBallisticsView } from './view.js';
 
@@ -265,16 +266,14 @@ function clampPan() {
 export function openReticleModal() {
   if (!retView) return;
   retZoom.z = 1;
-  byId('balRetModal').classList.remove('hidden');
+  showModal('balRetModal', { dismiss: closeReticleModal });
   renderReticleModal();
   byId('btnBalRetClose').focus();
 }
 
 export function closeReticleModal() {
-  const wasOpen = isReticleModalOpen();
-  byId('balRetModal').classList.add('hidden');
+  hideModal('balRetModal');
   byId('balRetStage').innerHTML = '';
-  if (wasOpen && !byId('balRetBox').classList.contains('hidden')) byId('btnBalRetBig').focus();
 }
 
 // Bildschirm-Punkt → Absehen-Einheiten im aktuellen Ausschnitt

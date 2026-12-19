@@ -44,7 +44,9 @@ Einstellungen, „⚠ Frist fällig“ beim Nachweis). Eine Navigationsleiste gi
 führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte). Die Zurück-Taste des Handys bzw.
 Browsers schließt zuerst einen offenen Dialog und führt dann zur vorherigen Ansicht; erst auf dem Home-Screen
 verlässt sie die App. Escape (Tastatur) schließt ebenfalls das oberste offene Fenster, ist keines offen, die offenen
-Formulare der Ansicht (Stammdaten, Nachweis).
+Formulare der Ansicht (Stammdaten, Nachweis). **Fenster – überall gleich** (`ui/modal.js`): jedes hat oben rechts ein ✕;
+Tippen neben das Fenster schließt es nicht (ein Fehltipp verwirft keine Eingaben). Zurück-Taste, Escape und ✕ wirken wie
+„Abbrechen“ – bei einer Rückfrage z. B. „Fortsetzen“. Danach steht der Fokus wieder auf dem Knopf, der das Fenster öffnete.
 
 - **Erfassen** – Training, Bewerb, DryFire, Weiterbildung oder Siegerehrung erfassen (Tabs *Treffer* und *Setup*). Vom Home-Screen startet immer eine
   leerer Eintrag (bei ungespeichertem Eintrag: *Fortsetzen* oder *Verwerfen & neu*). Aktionen als Icons oben in der
@@ -476,7 +478,7 @@ src/
       dom.js          byId, Auswahlfelder füllen (fillSelect, „nicht in den Stammdaten“); persist.js Speichern mit Fehlerhinweis;
                       export.js u. a. shareOrDownload (Teilen-Menü, sonst Download);
                       Ereignisse: jeder Bereich verbindet seine Knöpfe selbst (bind…Events), editorEvents.js = Editor,
-                      events.js = Navigation und Escape
+                      events.js = Navigation und Escape; modal.js Fenster öffnen/schließen (✕, Zurück-Taste, Escape, Fokus)
 scripts/build.mjs     baut dist/: bündelt die App in eine Datei (esbuild + Tailwind CLI + Base64-Schriften), sw.js,
                       version.json (Version, Commit, Datum, PR – auch in <meta name="app-build"> der App), public/
 scripts/icons.mjs     erzeugt die PNG-App-Icons (192, 512, maskable, Apple 180) aus public/icons/icon.svg

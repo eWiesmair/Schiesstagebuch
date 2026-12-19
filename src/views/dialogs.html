@@ -3,7 +3,7 @@
     <div class="w-full max-w-6xl space-y-3">
       <div class="flex items-center justify-between">
         <span id="zoomTitle" class="text-sm font-semibold text-slate-200">Vorschau 1920 × 1080 px (16:9)</span>
-        <button id="btnCloseZoom" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-semibold text-white transition">Schließen ✕</button>
+        <button id="btnCloseZoom" type="button" class="modal-close" aria-label="Schließen">✕</button>
       </div>
       <div class="rounded-2xl overflow-auto max-h-[75vh] border border-white/15 shadow-2xl bg-[#12151a]">
         <img id="zoomPreviewImg" src="" alt="Vollbild-Vorschau der Trainingsgrafik" class="w-full h-auto block" />
@@ -20,7 +20,7 @@
     <div class="w-full max-w-lg space-y-3">
       <div class="flex items-center justify-between gap-2">
         <span id="balRetModalTitle" class="text-sm font-semibold text-slate-200"></span>
-        <button id="btnBalRetClose" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-semibold text-white transition">Schließen ✕</button>
+        <button id="btnBalRetClose" type="button" class="modal-close" aria-label="Schließen">✕</button>
       </div>
       <div class="relative mx-auto w-full max-w-[min(92vw,62vh)]">
         <div id="balRetStage" class="aspect-square w-full rounded-2xl overflow-hidden select-none" style="touch-action:none"></div>
@@ -42,7 +42,10 @@
   <!-- ================= BALLISTIK: WETTER PER KNOPF (Open-Meteo) ================= -->
   <div id="balWxModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="balWxTitle">
     <div class="w-full max-w-md rounded-2xl bg-tactical-900 border border-gold-500/30 p-4 shadow-2xl space-y-3">
-      <h3 id="balWxTitle" class="text-base font-bold text-white"></h3>
+      <div class="flex items-start justify-between gap-3">
+        <h3 id="balWxTitle" class="text-base font-bold text-white"></h3>
+        <button id="btnBalWxClose" type="button" class="modal-close" aria-label="Schließen">✕</button>
+      </div>
       <div id="balWxBody" class="text-sm text-slate-200 space-y-2" aria-live="polite"></div>
       <label id="balWxTakeWindWrap" class="hidden flex items-center gap-2 text-sm text-slate-200 min-h-[40px]"><input id="balWxTakeWind" type="checkbox" class="w-5 h-5 accent-[#D8B46E]" /> <span id="balWxTakeWindText"></span></label>
       <div class="grid grid-cols-2 gap-2">
@@ -55,9 +58,12 @@
   <!-- Ballistik: Messpunkt („Treffer bestätigen“) -->
   <div id="balTrueModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="balTrueModalTitle">
     <div class="w-full max-w-lg max-h-full overflow-y-auto rounded-2xl bg-tactical-900 border border-gold-500/30 p-4 shadow-2xl space-y-3">
-      <div>
-        <h3 id="balTrueModalTitle" class="text-base font-bold text-white">Abgleich</h3>
-        <p id="balTrueCombo" class="text-xs text-slate-400"></p>
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="balTrueModalTitle" class="text-base font-bold text-white">Abgleich</h3>
+          <p id="balTrueCombo" class="text-xs text-slate-400"></p>
+        </div>
+        <button id="btnBalTrueX" type="button" class="modal-close" aria-label="Schließen">✕</button>
       </div>
       <div class="overflow-x-auto">
         <table id="balTruePts" class="w-full text-sm tabular-nums"></table>
@@ -75,7 +81,10 @@
 
   <div id="balDopeModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="balDopeModalTitle">
     <div class="w-full max-w-md max-h-full overflow-y-auto rounded-2xl bg-tactical-900 border border-gold-500/30 p-4 shadow-2xl space-y-3">
-      <h3 id="balDopeModalTitle" class="text-base font-bold text-white"></h3>
+      <div class="flex items-start justify-between gap-3">
+        <h3 id="balDopeModalTitle" class="text-base font-bold text-white"></h3>
+        <button id="btnBalDopeClose" type="button" class="modal-close" aria-label="Schließen">✕</button>
+      </div>
       <p id="balDopeCalc" class="text-sm text-slate-300"></p>
       <div class="space-y-1">
         <div class="flex items-center justify-between gap-2">
@@ -116,7 +125,7 @@
           <span id="plotRoundLabel" class="min-w-[5.5rem] text-center text-sm font-bold font-condensed text-gold-400">Runde 01</span>
           <button id="btnPlotNextRound" type="button" class="px-2.5 py-1 rounded-lg bg-tactical-800 border border-white/10 text-slate-200 text-sm font-bold" aria-label="Nächste Runde">▶</button>
         </div>
-        <button id="btnPlotClose" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 text-sm font-semibold transition" aria-label="Schließen">✕</button>
+        <button id="btnPlotClose" type="button" class="modal-close" aria-label="Schließen">✕</button>
       </div>
       <p id="plotNote" class="hidden px-3 py-2 rounded-xl bg-gold-500/10 border border-gold-500/30 text-xs text-gold-200"></p>
       <div id="plotTargetWrap" class="relative w-full aspect-square rounded-xl overflow-hidden border border-white/10 touch-none select-none"></div>
@@ -146,7 +155,10 @@
   <!-- ================= BESTÄTIGUNGS-MODAL ================= -->
   <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-2xl bg-tactical-900 border border-white/15 p-5 shadow-2xl space-y-4">
-      <h2 id="confirmTitle" class="text-base font-bold text-white">Bestätigen</h2>
+      <div class="flex items-start justify-between gap-3">
+        <h2 id="confirmTitle" class="text-base font-bold text-white">Bestätigen</h2>
+        <button id="btnConfirmClose" type="button" class="modal-close" aria-label="Schließen">✕</button>
+      </div>
       <p id="confirmMessage" class="text-sm text-slate-300 leading-relaxed"></p>
       <div class="grid grid-cols-2 gap-2.5 pt-1">
         <button id="btnConfirmCancel" type="button" class="py-2.5 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-sm font-semibold text-slate-200 transition">Abbrechen</button>
@@ -160,7 +172,7 @@
     <div class="w-full max-w-md rounded-2xl bg-tactical-900 border border-gold-500/30 p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between gap-3">
         <h2 class="text-base font-bold text-white">Durchgang verschieben</h2>
-        <button id="btnMoveRunClose" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 text-sm font-semibold transition" aria-label="Schließen">✕</button>
+        <button id="btnMoveRunClose" type="button" class="modal-close" aria-label="Schließen">✕</button>
       </div>
       <label class="block space-y-1">
         <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Durchgang</span>
@@ -184,7 +196,7 @@
       <div class="px-5 pt-5 pb-2 space-y-1">
         <div class="flex items-center justify-between gap-3">
           <h2 id="sharedImportTitle" class="text-base font-bold text-white">Stammdaten übernehmen</h2>
-          <button id="btnSharedImportClose" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 text-sm font-semibold transition" aria-label="Schließen">✕</button>
+          <button id="btnSharedImportClose" type="button" class="modal-close" aria-label="Schließen">✕</button>
         </div>
         <p id="sharedImportSource" class="text-[11px] text-slate-400"></p>
       </div>
@@ -210,7 +222,7 @@
     <div class="w-full max-w-md max-h-full overflow-y-auto rounded-2xl bg-tactical-900 border border-gold-500/30 p-5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between gap-3">
         <h2 class="text-base font-bold text-white">Weiteres Gerät verbinden</h2>
-        <button id="btnDeviceLinkClose" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 text-sm font-semibold transition" aria-label="Schließen">✕</button>
+        <button id="btnDeviceLinkClose" type="button" class="modal-close" aria-label="Schließen">✕</button>
       </div>
       <p class="text-[11px] text-slate-400">Auf dem anderen Gerät diesen QR-Code mit der Kamera scannen oder den Link öffnen. Er enthält nur die Projekt-Konfiguration – kein Passwort, keine Daten. Dort folgen Anmeldung und Sync-Passwort.</p>
       <div id="deviceLinkQr" class="mx-auto w-full max-w-[18rem] rounded-xl overflow-hidden bg-white" role="img" aria-label="QR-Code mit dem Geräte-Link"></div>
@@ -228,7 +240,7 @@
     <div class="w-full max-w-md rounded-2xl bg-tactical-900 border border-gold-500/30 p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between gap-3">
         <h2 class="text-base font-bold text-white">PNG erstellen</h2>
-        <button id="btnPngClose" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 text-sm font-semibold transition" aria-label="Schließen">✕</button>
+        <button id="btnPngClose" type="button" class="modal-close" aria-label="Schließen">✕</button>
       </div>
       <div class="space-y-2">
         <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Ergebnis-Grafik (1920 × 1080)</div>
@@ -264,7 +276,7 @@
           <h2 class="text-base font-bold text-white">Trainingsnachweis</h2>
           <p class="text-[11px] text-slate-400">Zum Ausdrucken oder als PDF – Nachweis über deine Trainings, Bewerbe und weiteren Einträge.</p>
         </div>
-        <button id="btnRecordClose" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 text-sm font-semibold transition" aria-label="Schließen">✕</button>
+        <button id="btnRecordClose" type="button" class="modal-close" aria-label="Schließen">✕</button>
       </div>
 
       <div id="recordShooterHint" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/35 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">

@@ -95,8 +95,8 @@ export function bindBallisticsEvents(goToCombos, goToFeatures) {
   byId('btnBalShareTable').addEventListener('click', shareDopeCard);
   byId('btnBalDopeAdd').addEventListener('click', openDopeDialog);
   byId('btnBalDopeCancel').addEventListener('click', closeDopeDialog);
+  byId('btnBalDopeClose').addEventListener('click', closeDopeDialog);
   byId('btnBalDopeSave').addEventListener('click', saveDopeDialog);
-  byId('balDopeModal').addEventListener('click', (e) => { if (e.target.id === 'balDopeModal') closeDopeDialog(); });
   ['balDopeValue', 'balDopeCm'].forEach(id => byId(id).addEventListener('input', () => updateDopeNeed()));
   byId('balDopeUnit').addEventListener('click', (e) => { const b = e.target.closest('[data-unit]'); if (b) switchDopeUnit(b.dataset.unit); });
   byId('balDopeDir').addEventListener('click', (e) => {
@@ -108,14 +108,14 @@ export function bindBallisticsEvents(goToCombos, goToFeatures) {
   byId('balDopeList').addEventListener('click', (e) => { const b = e.target.closest('[data-delete]'); if (b) confirmDeleteDope(b.dataset.delete); });
   byId('btnBalTrue').addEventListener('click', openTrueDialog);
   byId('btnBalTrueClose').addEventListener('click', closeTrueDialog);
+  byId('btnBalTrueX').addEventListener('click', closeTrueDialog);
   byId('btnBalTrueApply').addEventListener('click', applyTrue);
   byId('btnBalTrueUndo').addEventListener('click', undoTrue);
-  byId('balTrueModal').addEventListener('click', (e) => { if (e.target.id === 'balTrueModal') closeTrueDialog(); });
   byId('balTruePts').addEventListener('change', (e) => { const c = e.target.closest('[data-use]'); if (c) toggleTruePoint(c.dataset.use, c.checked); });
   byId('btnBalPrintTable').addEventListener('click', printDopeCard);
   byId('btnBalWxCancel').addEventListener('click', closeWeatherDialog);
+  byId('btnBalWxClose').addEventListener('click', closeWeatherDialog);
   byId('btnBalWxOk').addEventListener('click', weatherDialogOk);
-  byId('balWxModal').addEventListener('click', (e) => { if (e.target.id === 'balWxModal') closeWeatherDialog(); });
   byId('balMode').addEventListener('click', (e) => {
     const b = e.target.closest('[data-mode]');
     const combo = currentCombo();
@@ -161,7 +161,6 @@ export function bindBallisticsEvents(goToCombos, goToFeatures) {
   byId('btnBalRetBig').addEventListener('click', openReticleModal);
   byId('balRetMini').addEventListener('click', openReticleModal);
   byId('btnBalRetClose').addEventListener('click', closeReticleModal);
-  byId('balRetModal').addEventListener('click', (e) => { if (e.target.id === 'balRetModal') closeReticleModal(); });
   byId('btnBalRetZoomIn').addEventListener('click', () => stepReticleZoom(1.5));
   byId('btnBalRetZoomOut').addEventListener('click', () => stepReticleZoom(1 / 1.5));
   bindReticleGestures();

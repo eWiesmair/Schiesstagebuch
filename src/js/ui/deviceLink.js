@@ -7,12 +7,12 @@ import { copyText } from './about.js';
 import { adoptCloudConfigFromLink, getCloudContext } from './cloud.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
+import { hideModal, showModal } from './modal.js';
 import { switchView } from './editor.js';
 
-const modal = () => byId('deviceLinkModal');
 
 export function closeDeviceLinkModal() {
-  modal().classList.add('hidden');
+  hideModal('deviceLinkModal');
   byId('deviceLinkQr').innerHTML = '';
   byId('deviceLinkText').value = '';
 }
@@ -33,7 +33,7 @@ function openDeviceLinkModal() {
   }
   byId('deviceLinkText').value = link;
   byId('btnDeviceLinkShare').classList.toggle('hidden', typeof navigator.share !== 'function');
-  modal().classList.remove('hidden');
+  showModal('deviceLinkModal', { dismiss: closeDeviceLinkModal });
 }
 
 // Geräte-Link (#stb1.…) aus der Adresse nehmen, damit er beim Neuladen nicht erneut greift (wie beim Treffer-Link)

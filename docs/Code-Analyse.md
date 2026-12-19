@@ -7,9 +7,10 @@ verschoben haben.
 
 Status: ✅ erledigt · ⏳ offen · ❓ Entscheidung nötig · ➖ bewusst so gelassen
 
-**Stand der Umsetzung (2026-12-18, nach PR #191):** Pakete A, Löschen, B, C, E, D, 3.6 und 3.7 sind umgesetzt, dazu die Reste
-„Exporte“ (#190) und „Kaliber“ (#191). 3.1 ist mit dem Abgleich-Dialog entschieden (Variante Z, Nutzer 2026-12-19).
-Offen sind noch die Abläufe 3.4 und 3.5. Die vollständige Liste steht am Ende unter [Offene Punkte](#offene-punkte).
+**Stand der Umsetzung (2026-12-19, nach PR #192 und dem PR zu 3.4):** Pakete A, Löschen, B, C, E, D sowie 3.1, 3.4, 3.6
+und 3.7 sind umgesetzt, dazu die Reste „Exporte“ (#190) und „Kaliber“ (#191). 3.1 (Variante Z, Abgleich-Dialog) ist für
+das JSON-Backup fertig (#192); Stammdaten-Datei/Vorlage und Cloud-Abgleich folgen als eigene PRs. Offen ist noch der
+Ablauf 3.5. Die vollständige Liste steht am Ende unter [Offene Punkte](#offene-punkte).
 
 ## Übersicht der Pakete
 
@@ -21,21 +22,23 @@ Offen sind noch die Abläufe 3.4 und 3.5. Die vollständige Liste steht am Ende 
 | C | Eine Tabelle für die Stammdaten-Schlüssel + gemeinsame `sanitize…List` | ✅ PR #185 |
 | E | Stil und Begriffe: Tailwind-Bausteine; Begriff **„Eintrag“ überall** (Nutzer, 2026-12-18) | ✅ PR #186 |
 | D | Grafik-Bausteine: eine Box mit Reiter **im Stil der Kopf-Grafik** (Nutzer, 2026-12-18), Schriften/Farben an einer Stelle | ✅ PR #187 |
-| 3.1 | Backup-Import geänderter Stammdaten: Z = Abgleich-Dialog mit Häkchen (Nutzer, 2026-12-19) | ✅ Abgleich-Dialog (Backup) |
+| 3.1 | Zusammenführen: Z = Abgleich-Dialog mit Häkchen (Nutzer, 2026-12-19) | ✅ PR #192 (JSON-Backup) · ⏳ Stammdaten-Datei/Vorlage, Cloud |
 | 3.6 | Ereignisse verbinden: jeder Bereich `bind…Events`, Liste in `main.js` | ✅ PR #188 |
 | 3.7 | Grafiken teilen: PNG-„Speichern“ wie Backup (Handy Teilen-Menü, PC Download; Nutzer, 2026-12-18) | ✅ PR #189 |
-| 3.4, 3.5 | Dialoge, Formulare lesen/füllen | ⏳ besprechen |
+| 3.4 | Dialoge: `ui/modal.js` für alle Fenster; Hintergrund schließt nicht, ✕ überall, Zurück/Escape = Abbrechen (Nutzer, 2026-12-19) | ✅ PR zu 3.4 |
+| 3.5 | Formulare lesen/füllen | ⏳ besprechen |
 | Reste | Exporte nur für die eigene Datei · Scheiben-Kaliber fehlend = 9 mm | ✅ PR #190 · #191 |
 
 Reihenfolge laut Nutzer (2026-12-18): **B → C → E → D**, danach **3.6 → 3.7 → Exporte → Kaliber**, ohne Konzept-Karte; Fragen nur bei Unklarheit.
+Danach (2026-12-19): 3.1 und 3.4 mit Konzept-Karte und Nutzerentscheiden.
 
 ## 1. Echte Fehler – ✅ alle behoben (PR #181)
 
 | # | Fehler | Lösung |
 |---|---|---|
 | F1 | Escape schloss die Formulare für Scheibe, Optik, Kombination nicht (`ui/events.js`) | Formular-Liste je Ansicht vollständig |
-| F2 | Escape schloss die Stammdaten-Vorschau (`sharedImportModal`) nicht | Escape nutzt die Fenster-Liste aus `ui/backButton.js` |
-| F3 | Escape dreimal verschieden (`backButton.js`, `events.js`, eigener Handler in `record.js`) | Nur noch `closeTopOverlay()`; sonst offene Formulare der Ansicht; `record.js`-Handler entfernt |
+| F2 | Escape schloss die Stammdaten-Vorschau (`sharedImportModal`) nicht | Escape nutzt die Fenster-Liste (seit 3.4: offene Fenster in `ui/modal.js`) |
+| F3 | Escape dreimal verschieden (`backButton.js`, `events.js`, eigener Handler in `record.js`) | Nur noch das oberste Fenster (heute `dismissTopModal()` in `ui/modal.js`, 3.4); sonst offene Formulare der Ansicht; `record.js`-Handler entfernt |
 | F4 | Tausendertrennung uneinheitlich („12.345“ gegen „12 345“, `de-DE`/`de-AT`) | `formatCount()` in `core/format.js` überall |
 | F5 | `escapeHtml(0)` lieferte leeren Text (`str \|\| ''`); eigene Kopie `esc` in `dopeCard.js` | `String(str ?? '')`; Kopie entfernt |
 
@@ -53,12 +56,12 @@ Umsetzung Paket B:
 - ✅ Nachgezogen (PR #191, Nutzer 2026-12-18): `sanitizeTarget` machte aus fehlendem Kaliber 4 mm (leer = Untergrenze); jetzt Standard 9 mm. Gespeicherte Werte (auch 4 mm) bleiben.
 
 Umsetzung Paket C:
-- `core/masterLists.js` (neu): `MASTER_LISTS` (Meta-Schlüssel = Feld im store → `sanitize`, optional `merge`), `readMasterData(getMeta)`,
-  `mergeBackupMasterList(key, local, incoming, { takeTruing })`. Kombinationen: Messpunkte/Abgleich (V4), Behördenkontakte: neuerer gewinnt.
-- Start (`main.js`) und Cloud-Neuladen (`ui/cloudSync.js` `reloadFromDb`) lesen über `readMasterData`; Backup-Import (`ui/backup.js` `applyImport`) läuft über die Tabelle.
+- `core/masterLists.js` (neu): `MASTER_LISTS` (Meta-Schlüssel = Feld im store → `sanitize`), `readMasterData(getMeta)`.
+  (Das Zusammenführen beim Backup-Import, `mergeBackupMasterList`, ist seit 3.1/PR #192 durch den Abgleich-Plan `core/backupPlan.js` ersetzt.)
+- Start (`main.js`) und Cloud-Neuladen (`ui/cloudSync.js` `reloadFromDb`) lesen über `readMasterData`; Backup-Import (`ui/backup.js` `applyImport`) schreibt je Liste aus der Tabelle.
 - Wertungsmodi/Scheiben werden beim Start jetzt zusammen mit den übrigen Stammdaten gelesen (vorher erst nach den Einträgen; die Einträge brauchen sie dabei nicht).
-- `tests/dataConsistency.test.js`: prüft jetzt Tabelle ↔ `SYNC_LIST_KINDS` und je Liste mit einem gültigen Datensatz, dass der Backup-Import ihn übernimmt (vorher nur Text-Suche nach `dbSetMeta('…'`).
-- Bewusst nicht in der Tabelle: Schützendaten (ein Datensatz, Sonderregel „nur wenn leer“), Teilen-Kategorien (`share.js`, eigene Auswahl und private Felder), Import-Rückgängig (arbeitet generisch über `SYNC_LIST_KINDS`).
+- `tests/dataConsistency.test.js`: prüft jetzt Tabelle ↔ `SYNC_LIST_KINDS` und je Liste mit einem gültigen Datensatz, dass der Backup-Import ihn übernimmt (vorher nur Text-Suche nach `dbSetMeta('…'`; seit #192 über Plan und Auswahl des Abgleich-Dialogs).
+- Bewusst nicht in der Tabelle: Schützendaten (ein Datensatz, eigener Meta-Schlüssel), Teilen-Kategorien (`share.js`, eigene Auswahl und private Felder), Import-Rückgängig (arbeitet generisch über `SYNC_LIST_KINDS`).
 
 Umsetzung Paket D:
 - `core/canvas/style.js` (neu): `FONT` (feste Schriften der Kästen), `font(weight, size, family)`, `COND`/`SANS`, `COLOR`
@@ -79,7 +82,7 @@ Ausgangslage (Spalte Status = heute):
 |---|---|---|---|
 | `clean(v, max)` wortgleich | 7 | `core/`: `optics`, `combos`, `masterdata`, `authority`, `targets`, `ranges`, `people` | ✅ B `cleanText` |
 | `sanitize…List` (doppelte Namen entfernen, doppelte IDs neu vergeben, sortieren), fast gleich | 7 | jetzt `sanitizeList` in `core/util.js` (Kombinationen ohne Namensprüfung) | ✅ C |
-| Stammdaten aus der DB laden (8 Schlüssel samt Prüfung) | 2 | jetzt `readMasterData` (`core/masterLists.js`) in `main.js` und `ui/cloudSync.js` `reloadFromDb`; Backup-Import über `mergeBackupMasterList` | ✅ C |
+| Stammdaten aus der DB laden (8 Schlüssel samt Prüfung) | 2 | jetzt `readMasterData` (`core/masterLists.js`) in `main.js` und `ui/cloudSync.js` `reloadFromDb`; Backup-Import seit #192 über `core/backupPlan.js` | ✅ C |
 | Speichern mit Fehler-Toast | 4 | `persist` (`ui/master/common.js`), `persistCustomAmmo` (`ui/ammo.js`), Kopie in `ui/entryDope.js:130`; `saveCombos` in `ui/ballistics/dope.js` nutzt seit dem Lösch-PR bereits `persist` | ✅ B `persist` |
 | Heutiges Datum „JJJJ-MM-TT“ | 4 | `core/model.js:20`, `ui/ballistics/dope.js:21`, `core/ballistics/dopeCard.js:13`, `core/record.js:86` | ✅ B `getTodayIso` |
 | Datum „TT.MM.JJJJ“ / „TT.MM.“ neben `formatShortDate` | 4 | `dope.js` (`dayText`), `dopeCard.js:12`, `setupCards.js` (`shortDate`), `home.js:108` | ✅ B |
@@ -97,16 +100,18 @@ Ausgangslage (Spalte Status = heute):
 
 ## 3. Gleiche Abläufe, verschieden gelöst
 
-1. ❓ **Zusammenführen – was gewinnt, ist je Weg verschieden** (wichtigster Punkt):
-   - Backup, Einträge: neuerer Stand gewinnt.
-   - Backup, Stammdaten: Gerät gewinnt, nur neue Datensätze kommen dazu (`mergeMasterList`).
-   - Backup, Abgleich: Auswahl von Hand (V4). Schütze: nur wenn auf dem Gerät keiner angelegt ist.
-     Einstellungen: nur die auf dem Gerät noch nicht gesetzten.
-   - Stammdaten-Datei: Vorschau mit Häkchen. Cloud: neuerer Stand laut Änderungsprotokoll.
+1. ✅ / ⏳ **Zusammenführen – was gewinnt, war je Weg verschieden** (wichtigster Punkt). Entschieden: **Z**, Abgleich-Dialog
+   mit Häkchen, grundsätzlich keine automatische Entscheidung (Nutzer, 2026-12-19; MantisX/Laser-Import außen vor).
+   - ✅ **JSON-Backup (PR #192):** `core/backupPlan.js` + gemeinsamer Dialog `ui/sharedImport.js`, je Bereich (Einträge,
+     alle Stammdaten, Schütze, Einstellungen): neu angehakt, „Backup neuer“ angehakt, „Gerät neuer“/„Unterschied“ nicht,
+     „Nur hier“ bleibt, nichts wird gelöscht. Messpunkte und MantisX-Löschliste immer ergänzt. Backup-Format 2 mit
+     Änderungszeiten `changedAt`.
+   - ⏳ **Stammdaten-Datei und Vorlage:** auf denselben Plan/Dialog (geänderte bleiben vorausgewählt, E1).
+   - ⏳ **Cloud-Abgleich:** automatisch nur Eindeutiges; „beide geändert“ und Cloud-Löschungen warten auf den Dialog.
 
-   Folge: Eine auf einem anderen Gerät geänderte Waffe kommt über das Backup **nicht** an, ein geänderter Eintrag schon.
-   **Entscheidung offen:** X = so lassen (Gerät gewinnt) · Y = neuerer Stand gewinnt wie bei Einträgen ·
-   Z = Vorschau mit Häkchen wie bei der Stammdaten-Datei.
+   Vorher: Backup-Einträge neuerer gewinnt, Backup-Stammdaten Gerät gewinnt (eine anderswo geänderte Waffe kam **nicht**
+   an), Abgleich der Kombinationen eigener Dialog (V4), Schütze nur wenn leer, Einstellungen nur ungesetzte; Stammdaten-Datei
+   mit Häkchen; Cloud neuerer Stand laut Änderungsprotokoll.
 2. ✅ **Löschen** – jetzt überall gleich:
    - Stammdaten (PR #182, `core/masterRemoval.js`, `confirmRemoveMaster`): gesperrt nur, wenn sonst ein anderer
      Datensatz unbrauchbar würde (Waffe/Optik/Munition in Kombination, Scheibe in Wertungsmodus); sonst Rückfrage mit
@@ -117,8 +122,13 @@ Ausgangslage (Spalte Status = heute):
    - Bewusst anders: endgültig löschen / Papierkorb leeren, Cloud-Daten löschen, Abmelden, Projekt entfernen.
 3. ✅ **Fehler beim Speichern** (Paket B, `ui/persist.js`) – vorher: mal Toast (`persist`), mal nur `console.warn` (`record.js:155`), mal stumm verschluckt
    (`calcState.js:30`); die Schalter in `ui/storage.js` fangen ihn gar nicht ab.
-4. ⏳ **Dialoge:** 12 Fenster mit je eigenem `open…`/`close…`, mal Callback (`openConfirm`), mal Promise
-   (Wetter-Dialog). Klick auf den Hintergrund schließt nicht alle gleich.
+4. ✅ **Dialoge** (Nutzerentscheide 1C, 2A, 3A, E1 A, E2 A, 2026-12-19): ein Baustein `ui/modal.js` (`showModal`,
+   `hideModal`, `dismissTopModal`) für alle 13 Fenster. Tippen auf den Hintergrund schließt keines mehr (vorher 9 von 13);
+   geschlossen wird über ✕ oben rechts (in jedem Fenster, Klasse `modal-close`), Abbrechen, Zurück-Taste oder Escape.
+   Zurück-Taste/Escape/✕ einer Rückfrage = „Abbrechen“ (`onCancel`, z. B. „Fortsetzen“ → Editor; vorher nur der Knopf).
+   Fokus geht nach dem Schließen auf den öffnenden Knopf zurück (vorher nur in 4 Ballistik-Fenstern). Die feste Liste
+   `OVERLAYS` in `ui/backButton.js` ist durch den Stapel offener Fenster ersetzt. Callback statt Promise bleibt –
+   die Analyse irrte: kein Fenster nutzt Promise (der Wetter-Dialog wartet nur intern auf den Standort).
 5. ⏳ **Formulare lesen/füllen:** mal Feldtabelle (`people`, `ranges`, `ammo`), mal Feld für Feld (`targets`, `optics`,
    `combos`, `weapons`). Bearbeitungs-ID mal im `store` (`weaponEditId` …), mal im Modul (`proof.js` `editId`).
 6. ✅ **Ereignisse verbinden** (PR #188): Regel „jeder Bereich verbindet seine Bedienelemente selbst“ – `bind<Bereich>Events()`
@@ -154,8 +164,15 @@ Ausgangslage (Spalte Status = heute):
 ## Offene Punkte
 
 Noch keinem Paket zugeordnet (besprechen):
-- ⏳ **3.4 Dialoge:** 12 Fenster mit eigenem `open…`/`close…`, mal Callback, mal Promise; Klick auf den Hintergrund schließt nicht alle gleich.
 - ⏳ **3.5 Formulare lesen/füllen:** mal Feldtabelle, mal Feld für Feld; Bearbeitungs-ID mal im `store`, mal im Modul (`proof.js`).
+
+In Arbeit (3.1, entschieden):
+- ⏳ **Abgleich-Dialog für Stammdaten-Datei und Vorlage** (PR 2 von 3).
+- ⏳ **Abgleich-Dialog für den Cloud-Abgleich** (PR 3 von 3): „beide geändert“ und Cloud-Löschungen erkennen.
+
+Bei 3.4 gefunden (älter, nicht Teil des Auftrags):
+- ⏳ Auf der **Startseite** verlässt die Zurück-Taste die App, auch wenn ein Fenster offen ist (dort liegt kein
+  Verlaufseintrag dahinter, z. B. Rückfrage „Ungespeicherter Eintrag“). Escape und ✕ schließen dort richtig.
 
 Kleinere Reste:
 - ⏳ Code-Kommentare und Testnamen sagen teils noch „Aktivität“ (sichtbare Texte sind umgestellt).

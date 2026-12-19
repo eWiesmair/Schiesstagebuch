@@ -1,6 +1,7 @@
 // Toast-Meldungen, Bestätigungsdialog und Vollbild-Vorschau.
 import { store } from '../store.js';
 import { byId } from './dom.js';
+import { hideModal, showModal } from './modal.js';
 import { getExportTarget, prepareExports, setZoomImage, showGraphicBlobInZoom } from './export.js';
 
 /**
@@ -29,7 +30,7 @@ function hideToast() {
   byId('toastAction').onclick = null;
 }
 
-// Optionen: okLabel, cancelLabel, onCancel (nur beim Antippen von "Abbrechen", nicht bei Escape)
+// Optionen: okLabel, cancelLabel, onCancel (bei „Abbrechen“, ✕, Zurück-Taste und Escape – Nutzer, 2026-12-19)
 export function openConfirm(title, message, onConfirm, { okLabel = 'Bestätigen', cancelLabel = 'Abbrechen', onCancel = null } = {}) {
   byId('confirmTitle').textContent = title;
   byId('confirmMessage').textContent = message;
@@ -37,7 +38,14 @@ export function openConfirm(title, message, onConfirm, { okLabel = 'Bestätigen'
   byId('btnConfirmCancel').textContent = cancelLabel;
   store.confirmCallback = onConfirm;
   store.confirmCancelCallback = onCancel;
-  byId('confirmModal').classList.remove('hidden');
+  showModal('confirmModal', { dismiss: cancelConfirm });
+}
+
+// „Abbrechen“, ✕, Zurück-Taste, Escape: schließen und onCancel ausführen
+function cancelConfirm() {
+  const cb = store.confirmCancelCallback;
+  closeConfirm();
+  if (typeof cb === 'function') cb();
 }
 
 /**
@@ -70,7 +78,7 @@ export function deleteWithUndo({ title = '', message = '', okLabel = 'Löschen',
 }
 
 export function closeConfirm() {
-  byId('confirmModal').classList.add('hidden');
+  hideModal('confirmModal');
   store.confirmCallback = null;
   store.confirmCancelCallback = null;
 }
@@ -78,22 +86,24 @@ export function closeConfirm() {
 export function openZoomModal() {
   setZoomImage('graphic', getExportTarget().canvas.toDataURL('image/png'), 'Vorschau 1920 × 1080 px (16:9)');
   prepareExports();
-  byId('zoomModal').classList.remove('hidden');
+  showZoomModal();
   showGraphicBlobInZoom();
 }
 
+// Vollbild-Ansicht zeigen (Bild vorher mit setZoomImage setzen)
+export function showZoomModal() {
+  showModal('zoomModal', { dismiss: closeZoomModal });
+}
+
 export function closeZoomModal() {
-  byId('zoomModal').classList.add('hidden');
+  hideModal('zoomModal');
 }
 
 // Rückfrage-Fenster: Abbrechen / OK
 export function bindDialogEvents() {
   // Confirm Modal
-  byId('btnConfirmCancel').addEventListener('click', () => {
-    const cb = store.confirmCancelCallback;
-    closeConfirm();
-    if (typeof cb === 'function') cb();
-  });
+  byId('btnConfirmCancel').addEventListener('click', cancelConfirm);
+  byId('btnConfirmClose').addEventListener('click', cancelConfirm);
   byId('btnConfirmOk').addEventListener('click', () => {
     const cb = store.confirmCallback;
     closeConfirm();

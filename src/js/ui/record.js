@@ -10,6 +10,7 @@ import { getSessionType } from '../core/sessionType.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
+import { hideModal, showModal } from './modal.js';
 import { gotoMaster } from './master.js';
 import { persist } from './persist.js';
 
@@ -142,11 +143,11 @@ function openRecordModal() {
   baseOpts = { ...opts };
   selectedLocations = new Set(allLocations().map(l => l.name.toLowerCase()));
   renderRecordModal();
-  byId('recordModal').classList.remove('hidden');
+  showModal('recordModal', { dismiss: closeRecordModal });
 }
 
 export function closeRecordModal() {
-  byId('recordModal').classList.add('hidden');
+  hideModal('recordModal');
 }
 
 function saveOptions() {
@@ -184,12 +185,12 @@ function openRecordPreview() {
   }, { shooter: store.shooter, clubs: selectedClubs(), createdIso: getTodayIso() });
   documentTitle = buildRecordTitle(store.shooter, filter.from, filter.to);
   closeRecordModal();
-  byId('recordPreview').classList.remove('hidden');
+  showModal('recordPreview', { dismiss: closeRecordPreview });
   fitSheet();
 }
 
 export function closeRecordPreview() {
-  byId('recordPreview').classList.add('hidden');
+  hideModal('recordPreview');
   byId('recordSheet').innerHTML = '';
 }
 
@@ -216,7 +217,6 @@ function printRecord() {
 export function bindRecordEvents() {
   byId('btnOpenRecord').addEventListener('click', openRecordModal);
   byId('btnRecordClose').addEventListener('click', closeRecordModal);
-  byId('recordModal').addEventListener('click', (e) => { if (e.target.id === 'recordModal') closeRecordModal(); });
   byId('btnRecordPreview').addEventListener('click', openRecordPreview);
   byId('btnRecordBack').addEventListener('click', () => { closeRecordPreview(); openRecordModalKeep(); });
   byId('btnRecordPrint').addEventListener('click', printRecord);
@@ -261,5 +261,5 @@ export function applyIncomingRecordOptions() {
 // Zurück aus der Vorschau: Optionen und Standauswahl bleiben erhalten
 function openRecordModalKeep() {
   renderRecordModal();
-  byId('recordModal').classList.remove('hidden');
+  showModal('recordModal', { dismiss: closeRecordModal });
 }

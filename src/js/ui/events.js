@@ -4,7 +4,7 @@ import { store } from '../store.js';
 import { closeAmmoForm } from './master/ammo.js';
 import { loadMasterTemplate } from './backup.js';
 import { bindBallisticsEvents } from './ballistics.js';
-import { closeTopOverlay } from './backButton.js';
+import { dismissTopModal } from './modal.js';
 import { byId } from './dom.js';
 import { switchView } from './editor.js';
 import { gotoMaster } from './master.js';
@@ -58,6 +58,6 @@ export function bindNavigationEvents() {
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (!closeTopOverlay()) closeOpenForms();
+    if (!dismissTopModal()) closeOpenForms();
   });
 }

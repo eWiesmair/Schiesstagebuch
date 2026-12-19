@@ -10,6 +10,7 @@ import { unitShort } from '../../core/optics.js';
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
+import { hideModal, showModal } from '../modal.js';
 import { currentCombo, gridOf, opticOf, refs, state, weatherLine, weatherOf } from './calcState.js';
 import { clickOf, saveCombos, unitMrad } from './dope.js';
 import { addLine, renderBallisticsView } from './view.js';
@@ -186,16 +187,14 @@ function renderTrueDialog() {
 
 export function openTrueDialog() {
   if (!trueContext()) return;
-  byId('balTrueModal').classList.remove('hidden');
+  showModal('balTrueModal', { dismiss: closeTrueDialog });
   renderTrueDialog();
   byId('btnBalTrueClose').focus({ preventScroll: true });
 }
 
 export function closeTrueDialog() {
-  const wasOpen = isTrueDialogOpen();
-  byId('balTrueModal').classList.add('hidden');
+  hideModal('balTrueModal');
   trueFit = null;
-  if (wasOpen) byId('btnBalTrue').focus();
 }
 
 function replaceCombo(next) {

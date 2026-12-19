@@ -5,9 +5,10 @@ import { buildExportFilename, buildPlotFilename, buildReportFilename } from '../
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
+import { hideModal, showModal } from './modal.js';
 import { entryCanvas, renderEntryCanvas } from './entryView.js';
 import { canvas, renderCanvas } from './preview.js';
-import { closeZoomModal, openZoomModal } from './dialogs.js';
+import { closeZoomModal, openZoomModal, showZoomModal } from './dialogs.js';
 
 // Was gerade exportiert wird: in der Ansicht der angezeigte Eintrag, sonst die Aktivität im Erfassen-Modus
 export function getExportTarget() {
@@ -237,7 +238,7 @@ function openReportView() {
     if (!item || !item.blob) return showToast(`${label} konnte nicht erstellt werden.`);
     closePngModal();
     setZoomImage('report', URL.createObjectURL(item.blob), 'Bewerbsbericht');
-    byId('zoomModal').classList.remove('hidden');
+    showZoomModal();
   });
 }
 
@@ -247,7 +248,7 @@ export function openPlotView() {
     if (!item || !item.blob) return showToast(`${label} konnte nicht erstellt werden.`);
     closePngModal();
     setZoomImage('plot', URL.createObjectURL(item.blob), 'Trefferbild');
-    byId('zoomModal').classList.remove('hidden');
+    showZoomModal();
   });
 }
 
@@ -257,11 +258,11 @@ export function openPngModal() {
   byId('pngReportBlock').classList.toggle('hidden', !isCompetition(state));
   byId('pngPlotBlock').classList.toggle('hidden', !hasShotPlotImage(state));
   prepareExports();
-  byId('pngModal').classList.remove('hidden');
+  showModal('pngModal', { dismiss: closePngModal });
 }
 
 export function closePngModal() {
-  byId('pngModal').classList.add('hidden');
+  hideModal('pngModal');
 }
 
 // Vollbild und PNG-Dialog (Ergebnisgrafik, Bewerbsbericht, Trefferbild)
@@ -270,13 +271,11 @@ export function bindExportEvents() {
   canvas.addEventListener('click', openZoomModal);
   byId('btnOpenZoom').addEventListener('click', openZoomModal);
   byId('btnCloseZoom').addEventListener('click', closeZoomModal);
-  byId('zoomModal').addEventListener('click', (e) => { if (e.target.id === 'zoomModal') closeZoomModal(); });
   byId('btnZoomDownload').addEventListener('click', downloadZoom);
   enableRepeatDownloads();
   // PNG erstellen (Ergebnis-Grafik / Bewerbsbericht – speichern oder ansehen)
   byId('btnCreatePng').addEventListener('click', openPngModal);
   byId('btnPngClose').addEventListener('click', closePngModal);
-  byId('pngModal').addEventListener('click', (e) => { if (e.target.id === 'pngModal') closePngModal(); });
   byId('btnPngDownload').addEventListener('click', downloadPng);
   byId('btnReportDownload').addEventListener('click', downloadReport);
   byId('btnPngView').addEventListener('click', () => { closePngModal(); openZoomModal(); });

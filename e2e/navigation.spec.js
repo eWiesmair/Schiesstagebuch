@@ -34,6 +34,54 @@ test('Zurück-Taste schließt zuerst einen offenen Dialog', async ({ page }) => 
   await visible(page, 'viewHome');
 });
 
+// 3.4 (Nutzer, 2026-12-19): Tippen auf den Hintergrund schließt kein Fenster – nur ✕, Abbrechen, Zurück-Taste, Escape
+test('Tippen neben ein Fenster schließt es nicht; ✕ schließt und gibt den Fokus zurück', async ({ page }) => {
+  await captureHits(page, ['9']);
+  await page.click('#btnOpenZoom');
+  await visible(page, 'zoomModal');
+  await page.locator('#zoomModal').click({ position: { x: 4, y: 4 } });
+  await expect(page.locator('#zoomModal')).toBeVisible();
+  await page.click('#btnCloseZoom');
+  await expect(page.locator('#zoomModal')).toBeHidden();
+  await expect(page.locator('#btnOpenZoom')).toBeFocused();
+
+  await page.click('#btnCreatePng');
+  await visible(page, 'pngModal');
+  await page.locator('#pngModal').click({ position: { x: 4, y: 4 } });
+  await expect(page.locator('#pngModal')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pngModal')).toBeHidden();
+});
+
+test('Rückfrage: Tippen daneben schließt nicht; Escape und ✕ wirken wie „Abbrechen“', async ({ page }) => {
+  await captureHits(page, ['9']);
+  await goHome(page);
+  await page.click('#homeTileEditor'); // ungespeicherter Eintrag offen → Rückfrage „Fortsetzen“ / „Verwerfen & neu“
+  await visible(page, 'confirmModal');
+  await expect(page.locator('#btnConfirmCancel')).toHaveText('Fortsetzen');
+  await page.locator('#confirmModal').click({ position: { x: 4, y: 4 } });
+  await expect(page.locator('#confirmModal')).toBeVisible();
+  await page.keyboard.press('Escape'); // = „Fortsetzen“
+  await expect(page.locator('#confirmModal')).toBeHidden();
+  await visible(page, 'viewEditor');
+  await goHome(page);
+  await page.click('#homeTileEditor');
+  await visible(page, 'confirmModal');
+  await page.click('#btnConfirmClose'); // ✕ = „Fortsetzen“
+  await visible(page, 'viewEditor');
+});
+
+test('Rückfrage: Zurück-Taste = „Abbrechen“, der Verlauf bleibt stimmig', async ({ page }) => {
+  await captureHits(page, ['9', '8']);
+  await page.click('#btnClearAll');
+  await visible(page, 'confirmModal');
+  await page.goBack();
+  await expect(page.locator('#confirmModal')).toBeHidden();
+  await visible(page, 'viewEditor');
+  await page.goBack();
+  await visible(page, 'viewHome');
+});
+
 test('Zurück-Taste beim Bearbeiten aus der Eintrag-Ansicht', async ({ page }) => {
   await captureHits(page, ['9', '8']);
   await saveSession(page);
