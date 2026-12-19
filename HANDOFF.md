@@ -1,8 +1,9 @@
 # HANDOFF
-- **Datum:** 2026-12-19 | **Branch/Tag:** `claude/youthful-edison-dmuepj` (PR „Startseite: Zurück-Taste schließt erst ein offenes Fenster“, Basis main nach #195) | **Status:** `stabil`
+- **Datum:** 2026-12-19 | **Branch/Tag:** `claude/youthful-edison-dmuepj` (PR „Kleinkram (D)“, Basis main nach #196) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu: Zurück-Taste auf der Startseite (Nutzer C1 A / C2 A, 2026-12-19):** solange dort ein Fenster offen ist, liegt ein vorübergehender Verlaufseintrag dahinter (`guardModal` in `showModal`, `releaseModalGuard` beim Schließen des letzten Fensters, `guardBack` in `bindNavHistory` → `dismissTopModal`). Ohne Fenster verlässt Zurück die App wie bisher. `recordView` trägt während eines eigenen Verlaufssprungs erst danach ein (`whenHistorySettled`); ein Ansichtswechsel bei offenem Schutz übernimmt dessen Eintrag (`replaceState`). Verifiziert: Lint, 806 Unit-Tests, E2E 239 + 1 übersprungen (neu in `e2e/navigation.spec.js`, schlägt ohne Änderung fehl), `npm run test:firebase` 14 + 15. Keine sichtbare Änderung → kein Screenshot.
+- **Neu: Kleinkram (D):** Abgleich-Dialog nennt bei der Vorlage „Stand der Vorlage“ (`sharedImportHint(source)` in `ui/sharedImport.js`, Aufruf in `ui/backup.js`; `e2e/share.spec.js` prüft Datei- und Vorlage-Text). Kommentare/Testnamen „Aktivität“ → „Eintrag“ (109 Stellen in 45 Dateien; nur ein historischer Button-Name in `docs/Speicherkonzept.md` bleibt). Verifiziert: Lint, 806 Unit-Tests, E2E 239 + 1 übersprungen, Screenshot vorher/nachher.
+- **#196 Zurück-Taste auf der Startseite (Nutzer C1 A / C2 A, 2026-12-19):** solange dort ein Fenster offen ist, liegt ein vorübergehender Verlaufseintrag dahinter (`guardModal` in `showModal`, `releaseModalGuard` beim Schließen des letzten Fensters, `guardBack` in `bindNavHistory` → `dismissTopModal`). Ohne Fenster verlässt Zurück die App wie bisher. `recordView` trägt während eines eigenen Verlaufssprungs erst danach ein (`whenHistorySettled`); ein Ansichtswechsel bei offenem Schutz übernimmt dessen Eintrag (`replaceState`). Verifiziert: Lint, 806 Unit-Tests, E2E 239 + 1 übersprungen (neu in `e2e/navigation.spec.js`, schlägt ohne Änderung fehl), `npm run test:firebase` 14 + 15. Keine sichtbare Änderung → kein Screenshot.
 - **#195 Cloud-Abgleich ohne automatische Entscheidung bei Strittigem (Nutzer 1A–6A, D1–D4 je A, 2026-12-19):**
   - Journal-Eintrag `{u,h,r,d?,y?,c?}`: `c` = `updatedAt` des Cloud-Dokuments beim letzten Abgleich (Basis). `sanitizeJournal` leitet für alte Journale ab (`y = r` → `c = u`); `markSynced` mit `cloudAt` (c rückt auch nach, wenn r inzwischen anders); `applyRemoteEntry` setzt `c = u`; `keepLocalEntries` („Stand dieses Geräts gilt“: neue Nummer, `u` = max(jetzt, cloudAt + 1 ms), Grabstein bleibt).
   - `compareSyncState(journal, remote, { partial, waiting })`: hier geändert (`y ≠ r`) × Cloud geändert (`updatedAt ≠ c`; ohne c: nie abgeglichen → ja, sonst Cloud neuer als u) → `upload` / `download` (mit `expectRev`) / `conflicts` (beide) / `cloudDeleted` (nie automatisch löschen) / `markOnly` (mit `cloudAt`); MantisX-Liste immer herunterladen. `waitingKeys(cmp)`.
@@ -16,6 +17,7 @@
 - **#191** Scheiben-Kaliber. **#190** Exporte. **#189 3.7** PNG-Speichern. **#188 3.6** `bind…Events`. **#187 D**, **#186 E**, **#185 C**, **#184 B**, **#183/#182** Löschen, **#179** Schnappschuss vor Import, Ballistik Phase 0–3.
 
 ## Relevante Dateien
+- `src/js/ui/sharedImport.js` (`sharedImportHint`), `ui/backup.js`, `e2e/share.spec.js`.
 - `src/js/ui/navHistory.js` (`guardModal`, `releaseModalGuard`, `guardBack`), `ui/modal.js`, `ui/backButton.js`, `e2e/navigation.spec.js`.
 - `src/js/core/cloudPlan.js` (neu), `core/cloudSync.js` (Vergleich, `waitingKeys`, `planPendingUpload(journal, waiting)`, `uploadItem` mit `base`, Badge ⚠N, Ergebnis `waiting`/`conflicted`), `core/journal.js` (`c`, `keepLocalEntries`), `core/db.js` (`dbKeepLocal`, `dbMarkSynced` mit `cloudAt`), `cloud/firebase.js` (`putRecord` mit Transaktion).
 - `src/js/ui/cloudSync.js` (`prepareSync`, `executeSync` mit `choices`, `startCloudSync`, `hintWaitingOnce`, `waitingNow`), `ui/sharedImport.js` (Status `info`, Töne `both/device/deleted`, `opts.onClose`), `core/backupPlan.js` (`settingChanges` exportiert).
@@ -33,12 +35,11 @@
 
 ## Offene Punkte & bekannte Bugs
 - Cloud: ältere App-Versionen gleichen weiter nach „neuester gewinnt“ ab; kein Rückgängig/Schnappschuss für übernommene Cloud-Stände (Einträge → Papierkorb bleibt); Kombinationen im Cloud-Dialog ganz ersetzt (Messpunkte nicht vereinigt, anders als beim Backup); „Abbrechen“ lässt Wartendes liegen; Hinweistext je Zeile wiederholt den Fußtext.
-- **Kleinkram (D, nächster Punkt):** Stammdaten-Dialog sagt bei der Vorlage „Stand der Datei“; Kommentare/Testnamen teils noch „Aktivität“.
-- Code-Analyse 3.5 Formulare (besprechen).
+- Code-Analyse 3.5 Formulare (besprechen, nächster Punkt).
 - Abgleich-Dialoge (Backup/Datei/Cloud), ⚠N, Zurück-Taste auf der Startseite, PNG-Teilen-Menü, Toast-Rückgängig, Messpunkte, Tafel teilen/drucken, „Wetter holen“, Kontowechsel nicht am echten Handy geprüft; Cloud nur gegen Emulator getestet.
 - Ballistik: Abgleich nur Höhe; Seite/Wind, Turm-Faktor, Chrono-Serien fehlen (Phase 4). VPA-2/VEP-CDR/Constantine-Maße genähert.
 - Perf-Test (`e2e-perf`) scheitert in der Claude-Cloud-Umgebung, in der CI grün. MantisX-Einheiten `rw`/`mr`/„Angle“ nicht am echten Export geprüft.
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- D (Kleinkram): Hinweistext „Stand der Datei“ bei der Vorlage, „Aktivität“ in Kommentaren/Testnamen; danach 3.5 Formulare besprechen.
+- Code-Analyse 3.5 Formulare: Punkte aus `docs/Code-Analyse.md` vorstellen, Entscheidungen (A/B/C mit Empfehlung) einholen, dann Konzept-Karte.
