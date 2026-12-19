@@ -5,7 +5,7 @@ import { getTargetGeometry } from './targets.js';
 import { parseDecimal, roundTo } from './util.js';
 
 /*
- * Maße kommen aus der Scheibe der Aktivität (Stammdaten → Scheiben, siehe getTargetGeometry):
+ * Maße kommen aus der Scheibe des Eintrags (Stammdaten → Scheiben, siehe getTargetGeometry):
  * face = { id, top, rTop, step, rX, blackFrom, border, caliber, ringMax, innerToken } – Radien in mm.
  */
 
@@ -23,7 +23,7 @@ export function isSamePlotValue(face, a, b) {
   return inner.includes(a) && inner.includes(b);
 }
 
-/** Scheibenmaße der Aktivität oder null (nur Ringwertung mit maßstabsgetreuer Scheibe). */
+/** Scheibenmaße des Eintrags oder null (nur Ringwertung mit maßstabsgetreuer Scheibe). */
 export function getPlotFace(state) {
   if (!state || !isRingMode(state)) return null;
   return getTargetGeometry(state.target);
@@ -106,7 +106,7 @@ export function parseCaliberMm(text) {
   return null;
 }
 
-/** Kaliber der Aktivität: gespeicherter Wert, sonst aus Waffe/Munition erkannt, sonst übliches der Scheibe. */
+/** Kaliber des Eintrags: gespeicherter Wert, sonst aus Waffe/Munition erkannt, sonst übliches der Scheibe. */
 export function getPlotCaliberMm(state) {
   if (state && state.plotCaliberMm) return normalizeCaliberMm(state.plotCaliberMm);
   const face = getPlotFace(state);
@@ -204,7 +204,7 @@ export function parseDistance(text) {
   return { meters, label: `${m[1].replace('.', ',')} ${yards ? 'yd' : 'm'}` };
 }
 
-/** Zeigt die Aktivität eine Visierkorrektur? Langwaffen (AR, Präzision) und Aktivitäten ohne Waffe. */
+/** Zeigt der Eintrag eine Visierkorrektur? Langwaffen (AR, Präzision) und Einträge ohne Waffe. */
 export function isSightCorrectionWeapon(state) {
   if (!state || (!state.weaponId && !String(state.weaponName || '').trim())) return true;
   return SIGHT_CORRECTION_WEAPONS.includes(state.weaponIcon);
@@ -218,7 +218,7 @@ function axisCorrection(mrad, pos, neg) {
 }
 
 /**
- * Winkel einer Trefferlage bei der Distanz der Aktivität (Gruppe aus computeGroupStats).
+ * Winkel einer Trefferlage bei der Distanz des Eintrags (Gruppe aus computeGroupStats).
  * null ohne lesbare Distanz oder mit weniger als 2 Treffern. Sonst:
  * { distance: „50 m“, spread: { mrad, moa }, correction: null | { up, right } } – correction (wohin der Treffpunkt
  * verlegt wird: ↑/↓, →/←) nur ab MIN_CORRECTION_SHOTS Treffern und für Waffen laut isSightCorrectionWeapon.

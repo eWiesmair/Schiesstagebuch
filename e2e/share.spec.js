@@ -63,6 +63,7 @@ test('Nur Stammdaten speichern: Export nur der Auswahl, gemeinsamer Import ergä
   await importFile(page, '#inputImportJson', shared); // erkennt die Stammdaten-Datei am Inhalt
   await visible(page, 'sharedImportModal');
   await expect(page.locator('#sharedImportSource')).toHaveText(/^Datei · Stand \d{2}\.\d{2}\.\d{4}$/);
+  await expect(page.locator('#sharedImportHint')).toContainText('auf den Stand der Datei gebracht');
   await expect(page.locator('#sharedImportCounts')).toHaveText('1 neu · 1 geändert');
   const changed = page.locator('#sharedImportList li[data-status="changed"]');
   await expect(changed).toContainText('Schießstand Nord');
@@ -114,6 +115,7 @@ test('Vorlage laden: Vorschau mit Auswahl, nur angehakte Datensätze werden übe
   await page.click('#btnLoadMasterTemplate');
   await visible(page, 'sharedImportModal');
   await expect(page.locator('#sharedImportSource')).toHaveText('Vorlage · Stand 11.12.2026');
+  await expect(page.locator('#sharedImportHint')).toContainText('auf den Stand der Vorlage gebracht');
   await expect(page.locator('#sharedImportCats [data-category="ranges"]')).toHaveText('Schießstände 2/2');
   await expect(page.locator('#sharedImportList li[data-status="changed"]')).toContainText('Telefon');
   // geänderten eigenen Stand nicht übernehmen

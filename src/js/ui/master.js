@@ -26,7 +26,7 @@ export function renderMasterView() {
   renderAmmoFormDatalists();
 }
 
-// Aus der Aktivität direkt zum passenden Stammdaten-Bereich springen
+// Aus dem Eintrag direkt zum passenden Stammdaten-Bereich springen
 export function gotoMaster(section) {
   switchView('master');
   const id = { weapons: 'masterWeapons', ammo: 'masterAmmo', ranges: 'masterRanges', targets: 'masterTargets', profiles: 'masterProfiles', shooter: 'masterShooter', clubs: 'masterClubs', optics: 'masterOptics', combos: 'masterCombos' }[section];

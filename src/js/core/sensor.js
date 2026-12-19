@@ -61,7 +61,7 @@ export function getMantisIds(runs) {
 }
 
 /**
- * Entfernte importierte Durchgänge in der Aktivität merken (state.mantisSkipped), damit ein späterer
+ * Entfernte importierte Durchgänge im Eintrag merken (state.mantisSkipped), damit ein späterer
  * CSV-Import sie nicht wieder anlegt. Verändert state; ohne importierte Durchgänge unverändert.
  */
 export function rememberRemovedMantisRuns(state, removedRuns) {

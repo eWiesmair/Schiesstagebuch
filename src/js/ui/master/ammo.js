@@ -1,4 +1,4 @@
-// Stammdaten: Munition – Liste und Formular (Auswahl im Setup der Aktivität: ../ammo.js).
+// Stammdaten: Munition – Liste und Formular (Auswahl im Setup des Eintrags: ../ammo.js).
 import {
   AMMO_VELOCITY_CLASSES, createAmmoId, describeAmmoBallistics, describeAmmoDetails, normalizeBulletWeight,
   normalizeCaliber, normalizePackSize, normalizeVelocity, normalizeVelocityUnit, sanitizeAmmoBallistics,

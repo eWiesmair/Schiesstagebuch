@@ -174,7 +174,7 @@ anmelden/entsperren, oder der letzte Abgleich meldete einen Hinweis/Fehler – T
 | „N nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)“ | ein Gerät mit neuerer App hat eine neue Datenart oder Einstellung hochgeladen: Seite neu laden („Nach Update suchen“); der nächste Abgleich übernimmt sie |
 | „N aus neuerer App-Version – bitte App aktualisieren“ | dieses Gerät hat eine ältere App: Seite neu laden („Nach Update suchen“) |
 | „N fehlgeschlagen – bitte erneut abgleichen“ | erneut abgleichen; bleibt es: „Über die App → Infos kopieren“ und melden |
-| „N Datensatz ist zu groß für die Cloud – nur lokal …“ | der Eintrag (verschlüsselt ≥ 700.000 Zeichen) liegt nur auf diesem Gerät: JSON-Backup sichern, Eintrag verkleinern oder aufteilen (z. B. weniger Durchgänge je Aktivität) |
+| „N Datensatz ist zu groß für die Cloud – nur lokal …“ | der Eintrag (verschlüsselt ≥ 700.000 Zeichen) liegt nur auf diesem Gerät: JSON-Backup sichern, Eintrag verkleinern oder aufteilen (z. B. weniger Durchgänge je Eintrag) |
 | „Unerwarteter Fehler (…)“ | erneut versuchen; sonst „Über die App → Infos kopieren“ und melden |
 
 ## Pflege (im eingerichteten Zustand)

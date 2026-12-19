@@ -8,9 +8,13 @@ import { defaultShareSelection, isSelectableShareItem, shareItemKey } from '../c
 import { byId } from './dom.js';
 import { hideModal, showModal } from './modal.js';
 
+// Hinweis unter dem Titel; source: „Datei“ bzw. „Vorlage“
+export const sharedImportHint = (source = 'Datei') =>
+  `Häkchen = übernehmen. Geänderte Datensätze werden auf den Stand der ${source} gebracht; Trainings, Waffen und persönliche Daten bleiben unberührt.`;
+
 const DEFAULTS = {
   title: 'Stammdaten übernehmen',
-  hint: 'Häkchen = übernehmen. Geänderte Datensätze werden auf den Stand der Datei gebracht; Trainings, Waffen und persönliche Daten bleiben unberührt.',
+  hint: sharedImportHint(),
   okLabel: (n) => `Übernehmen (${n})`,
   allowEmpty: false,
   // Zählzeile des gewählten Bereichs – gleiche Begriffe für Datei, Vorlage und Backup (core/importPlan.js)

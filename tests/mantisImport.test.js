@@ -194,7 +194,7 @@ describe('MantisX-Import planen', () => {
     ]);
   });
 
-  it('Aktivität im Editor offen → übersprungen', () => {
+  it('Eintrag im Editor offen → übersprungen', () => {
     const open = { id: 'd1', sessionType: 'dryfire', date: '2026-11-12', weaponId: 'w_muster', createdAt: NOW, updatedAt: NOW };
     const { toWrite, days, stats } = plan([open], { editorId: 'd1' });
     expect(days.find(d => d.date === '2026-11-12').action).toBe('blocked');
@@ -247,7 +247,7 @@ describe('MantisX-Import planen', () => {
     expect(saved[0].sensorRuns.map(r => [r.mantisId, r.mantisShots.length])).toEqual([['10000400', 3], ['10000500', 3]]);
   });
 
-  it('höchstens 30 Durchgänge je Aktivität', () => {
+  it('höchstens 30 Durchgänge je Eintrag', () => {
     const full = { id: 'd1', sessionType: 'dryfire', date: '2026-11-12', weaponId: 'w_muster', sensor: 'mantisx',
       sensorRuns: Array.from({ length: 30 }, (_, i) => ({ drill: `Übung ${i}`, shots: 1 })), createdAt: NOW, updatedAt: NOW };
     const { days, toWrite } = plan([full]);
@@ -300,7 +300,7 @@ describe('MantisX-Import planen', () => {
     expect(days.find(d => d.sessionType === 'training')).toMatchObject({ action: 'unchanged', removed: 1, deleted: true });
   });
 
-  it('neue Session am Tag einer geänderten Aktivität: kommt zur Aktivität mit den schon importierten', () => {
+  it('neue Session am Tag eines geänderten Eintrags: kommt zum Eintrag mit den schon importierten', () => {
     const first = plan().toWrite;
     const dry = first.find(s => s.date === '2026-11-12');
     const without = cloneSessionToEditor(dry);
@@ -313,7 +313,7 @@ describe('MantisX-Import planen', () => {
     expect(days.find(d => d.date === '2026-11-12')).toMatchObject({ action: 'update', added: 1, unchanged: 1 });
   });
 
-  it('ohne Waffe: neue Aktivität ohne Waffe', () => {
+  it('ohne Waffe: neuer Eintrag ohne Waffe', () => {
     const { toWrite } = plan([], { weaponFor: () => null });
     expect(toWrite.every(s => s.weaponId === '' && s.weaponName === '')).toBe(true);
   });

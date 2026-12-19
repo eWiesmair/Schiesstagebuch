@@ -107,7 +107,7 @@ test('Analyse zeigt Kennzahlen und Verlauf', async ({ page }) => {
 test('Bearbeiten aus der Ansicht: Zurück-Button und nach dem Speichern zurück zur Ansicht', async ({ page }) => {
   await captureHits(page, ['9', '8']);
   await saveSession(page);
-  // Neu erfasste Aktivität: kein Zurück-Button
+  // Neu erfasster Eintrag: kein Zurück-Button
   await expect(page.locator('#btnEditorBack')).toBeHidden();
   await goHome(page);
   await page.click('#homeTileLogbook');

@@ -10,7 +10,7 @@ import { entryCanvas, renderEntryCanvas } from './entryView.js';
 import { canvas, renderCanvas } from './preview.js';
 import { closeZoomModal, openZoomModal, showZoomModal } from './dialogs.js';
 
-// Was gerade exportiert wird: in der Ansicht der angezeigte Eintrag, sonst die Aktivität im Erfassen-Modus
+// Was gerade exportiert wird: in der Ansicht der angezeigte Eintrag, sonst der Eintrag im Erfassen-Modus
 export function getExportTarget() {
   if (store.activeView === 'entry' && store.viewState) {
     renderEntryCanvas();

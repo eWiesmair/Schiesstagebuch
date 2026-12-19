@@ -74,7 +74,7 @@ function addSensorRun() {
 }
 
 // ✕ an einem Durchgang: sofort entfernen, „Rückgängig“ im Hinweis (ui/dialogs.js deleteWithUndo). Rückgängig nur,
-// solange dieselbe Aktivität im Editor offen ist.
+// solange derselbe Eintrag im Editor offen ist.
 function removeSensorRun(index) {
   const list = runs();
   if (!list[index]) return;
@@ -280,7 +280,7 @@ export function renderSensorUI() {
 }
 
 // „Durchgang verschieben …“ unter den Durchgängen: sichtbar bei eingetragenen Durchgängen, nur frei, wenn die
-// Aktivität gespeichert ist und keine offenen Änderungen hat (das Verschieben speichert beide Aktivitäten sofort).
+// Eintrag gespeichert ist und keine offenen Änderungen hat (das Verschieben speichert beide Einträge sofort).
 export function renderSensorMoveUI() {
   const st = store.state;
   const filled = st && normalizeSensor(st.sensor) && Array.isArray(st.sensorRuns)

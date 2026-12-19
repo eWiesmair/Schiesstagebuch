@@ -30,7 +30,7 @@ import { renderTrashSection } from './trash.js';
 import { renderCloudSection } from './cloud.js';
 import { renderDbSections } from './cloudSync.js';
 import { renderLaserImport, renderMantisImport } from './mantisImport.js';
-import { openSharedImportModal } from './sharedImport.js';
+import { openSharedImportModal, sharedImportHint } from './sharedImport.js';
 import { renderImportUndo, runImportWithUndo, showImportToast } from './importUndo.js';
 import { shareOrDownload } from './export.js';
 import { MASTER_LIST_KEYS } from '../core/masterLists.js';
@@ -118,7 +118,7 @@ async function exportSharedMasterData() {
   else if (result === 'downloaded') showToast(`Stammdaten gespeichert: ${filename}`);
 }
 
-// Stand der Datei für die Vorschau: „Vorlage · Stand 11.12.2026“
+// Stand der Datei bzw. Vorlage für die Vorschau: „Vorlage · Stand 11.12.2026“
 function describeShareSource(parsed, prefix) {
   const date = formatDateTime(parsed && parsed.exportedAt).slice(0, 10);
   return /^\d{2}\.\d{2}\.\d{4}$/.test(date) ? `${prefix} · Stand ${date}` : prefix;
@@ -130,7 +130,8 @@ function importSharedMasterData(parsed, sourceLabel = 'Datei') {
   if (!plan.some(p => p.incoming.length)) return showToast('Die Datei enthält keine Stammdaten.');
   if (!hasSharedChanges(plan)) return showToast(`Stammdaten sind bereits aktuell (${describeSharedImport(plan)}).`);
   const undoLabel = sourceLabel === 'Vorlage' ? 'Vorlage' : 'Stammdaten-Datei';
-  openSharedImportModal(plan, describeShareSource(parsed, sourceLabel), (p, selection) => applySharedImport(p, selection, undoLabel));
+  openSharedImportModal(plan, describeShareSource(parsed, sourceLabel), (p, selection) => applySharedImport(p, selection, undoLabel),
+    { hint: sharedImportHint(sourceLabel === 'Vorlage' ? 'Vorlage' : 'Datei') });
 }
 
 async function applySharedImport(plan, selection, undoLabel) {

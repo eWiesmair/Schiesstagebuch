@@ -157,7 +157,7 @@ Ausgangslage (Spalte Status = heute):
 - ✅ **Exporte nur für die eigene Datei** (PR #190): 151 Funktionen/Konstanten ohne `export` (werden nur in ihrer
   Datei gebraucht, auch nicht in Tests), `isAuthorityFormOpen` und `isAmmoFormOpen` entfernt (gar nicht benutzt).
   Prüfung: Skript sucht jeden exportierten Namen in `src/`, `tests/`, `e2e*/`, `scripts/`; Lint meldet keine unbenutzten Funktionen.
-- ✅ **Begriffe** (E): alle sichtbaren Texte, README und KI-Anleitung sagen „Eintrag“ (z. B. „Neuer Eintrag“, „dieses Eintrags“); MantisX-„Sessions“ bleiben (Begriff von MantisX); im Trainingsnachweis „die oben aufgeführten Termine“ statt „Aktivitäten“ (Einträge kann man nicht „wahrnehmen“). Code-Kommentare und Testnamen nicht geändert. Vorher: „Aktivität“ (132×) und „Eintrag“ (284×) meinen dasselbe; dazu „Session“ in Texten, teils beides in
+- ✅ **Begriffe** (E): alle sichtbaren Texte, README und KI-Anleitung sagen „Eintrag“ (z. B. „Neuer Eintrag“, „dieses Eintrags“); MantisX-„Sessions“ bleiben (Begriff von MantisX); im Trainingsnachweis „die oben aufgeführten Termine“ statt „Aktivitäten“ (Einträge kann man nicht „wahrnehmen“). Code-Kommentare und Testnamen seit dem PR „Kleinkram (D)“ ebenfalls (109 Stellen; nur ein historischer Knopfname in `docs/Speicherkonzept.md` bleibt). Vorher: „Aktivität“ (132×) und „Eintrag“ (284×) meinen dasselbe; dazu „Session“ in Texten, teils beides in
   einem Satz. → E
 - ✅ **Tailwind** (E): `@layer components` in `src/styles.css`: `field-label` (116×), `field-input` + Hintergrund `bg-tactical-900/950` (101×), `collapse-head` (Abschnitt, 14×) und `collapse-row` (Zeile, 17×); Haken `master-toggle/-chevron/-summary` → `collapse-toggle/-chevron/-summary` (auch Editor-Karten und Einstellungen). Pixelvergleich vorher/nachher: gleich (außer Texten). `hover:text-gold-200` entfernt (Farbe gibt es nicht, war wirkungslos). Seltene Feld-Varianten (andere Schrift/Platzhalterfarbe) bewusst so gelassen. Vorher: Feldbeschriftung 116-mal wortgleich im HTML; Eingabefeld-Klasse 7-mal kopiert mit eigenem Vorsatz
   (`ammo-form-input`, `optic-form-input` …); zwei Stile für Klapp-Köpfe (passt zu „Stil-Standard Teil 2“). → E
@@ -177,7 +177,6 @@ Bei 3.4 gefunden (älter, nicht Teil des Auftrags):
   `ui/modal.js`); Zurück schließt das Fenster wie ✕/Abbrechen. Ohne Fenster verlässt Zurück die App wie bisher.
 
 Kleinere Reste:
-- ⏳ Code-Kommentare und Testnamen sagen teils noch „Aktivität“ (sichtbare Texte sind umgestellt).
 - ➖ Bewusst so gelassen: Parser mit eigener Vorverarbeitung, `toFixed`-Rundung in `combos.js`/`truing.js`, seltene
   Eingabefeld-Varianten, Schützendaten/Teilen-Kategorien außerhalb von `MASTER_LISTS`, eigene Schusstafel-Gestaltung.
 

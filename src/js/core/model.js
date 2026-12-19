@@ -56,7 +56,7 @@ const text = (v, max = 200) => (v === null || v === undefined ? '' : String(v)).
 const isoDate = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
 
 /**
- * Ablauf einer Aktivität je Wertung:
+ * Ablauf eines Eintrags je Wertung:
  * - Ringe/Punkte: Runden (1–20) × Schuss je Runde (1–20)
  * - IPSC: Papierziele (0–30, je 1–3 Treffer) + Stahlziele (0–20, je 1 Treffer), mindestens 1 Ziel
  * - Fallscheiben: Runden (1–20) × Fallscheiben je Runde (1–20), je Scheibe Treffer oder Fehler
@@ -153,7 +153,7 @@ function dropAboveRingMax(rows, target) {
   return rows.map(row => row.map(t => (/^\d+$/.test(t) && Number(t) > target.ringMax ? '' : t)));
 }
 
-// Bringt eine Aktivität (Entwurf, gespeicherter Eintrag oder Import) in das gültige Format.
+// Bringt einen Eintrag (Entwurf, gespeicherter Eintrag oder Import) in das gültige Format.
 export function cloneSessionToEditor(src = {}) {
   const scoringMode = normalizeScoringMode(src.scoringMode);
   const format = resolveFormat({ ...src, scoringMode });
@@ -254,7 +254,7 @@ export function getWeaponLabel(state) {
   return name && caliber ? `${name} · ${caliber}` : name;
 }
 
-// Neue, leere Aktivität (optional mit Vorgaben aus "base")
+// Neuer, leerer Eintrag (optional mit Vorgaben aus "base")
 export function createNewEditorState(base = {}) {
   return cloneSessionToEditor({ ...base, id: null, createdAt: null, updatedAt: null });
 }

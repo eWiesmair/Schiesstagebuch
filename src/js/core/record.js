@@ -141,8 +141,8 @@ export function filterRecordSessions(sessions, { from, to, types = null, locatio
 const norm = (v) => String(v || '').trim().toLowerCase();
 
 /**
- * Schlüssel des Termins, zu dem eine Aktivität zählt (null = zählt nicht, Siegerehrung).
- * Mehrere Aktivitäten am selben Tag ergeben nur dann eigene Termine, wenn sich die Art ändert oder
+ * Schlüssel des Termins, zu dem ein Eintrag zählt (null = zählt nicht, Siegerehrung).
+ * Mehrere Einträge am selben Tag ergeben nur dann eigene Termine, wenn sich die Art ändert oder
  * - beim Bewerb (und der Weiterbildung) der Name,
  * - beim Training (und DryFire) die Waffe (ohne Waffenname: die Waffenart).
  * Dieselbe Waffe mit anderer Distanz oder Disziplin ist kein eigenes Training.
@@ -156,11 +156,11 @@ export function recordTerminKey(s) {
   return `${s.date}|${type}|${what}`;
 }
 
-// Anzahl der Termine (verschiedene Termin-Schlüssel) in einer Liste von Aktivitäten
+// Anzahl der Termine (verschiedene Termin-Schlüssel) in einer Liste von Einträgen
 export const countTermine = (sessions) => new Set(sessions.map(recordTerminKey).filter(Boolean)).size;
 
 // Kalendermonate des Zeitraums: [{ key: '2026-01', label: 'Jän', year: 2026, count }]
-// Gezählt werden nur Termine (keine Siegerehrungen; mehrere Aktivitäten eines Termins einmal).
+// Gezählt werden nur Termine (keine Siegerehrungen; mehrere Einträge eines Termins einmal).
 export function buildMonthStrip(from, to, allSessions) {
   const sessions = allSessions.filter(isCountedSession);
   const out = [];
@@ -188,7 +188,7 @@ export function summarizeRecentRecord(sessions, todayIso) {
   return { from, to, count: countTermine(list), shots, activeMonths: months.filter(m => m.count > 0).length, months: months.length };
 }
 
-// Kurz- oder Langwaffe aus der Waffenart der Aktivität
+// Kurz- oder Langwaffe aus der Waffenart des Eintrags
 export const weaponCategory = (icon) => (icon === 'ar' || icon === 'precision' ? 'Langwaffe' : 'Kurzwaffe');
 
 // Ohne erfasste Treffer kein Ergebnis (statt „0 / 500“); IPSC-Bewerb mit Hit Factor von Hand zeigt diesen
@@ -212,7 +212,7 @@ export function buildRecordData(sessions, { from, to }, { profiles = [], ranges 
     const profile = findProfileForState(profiles, ed);
     const scoring = profile ? profile.name : describeScoring(ed);
     const key = recordTerminKey(ed);
-    const repeat = Boolean(key) && terminNr.has(key); // weitere Aktivität eines schon gezählten Termins
+    const repeat = Boolean(key) && terminNr.has(key); // weiterer Eintrag eines schon gezählten Termins
     if (key && !repeat) terminNr.set(key, terminNr.size + 1);
     return {
       date: ed.date,
@@ -248,7 +248,7 @@ export function buildRecordData(sessions, { from, to }, { profiles = [], ranges 
   });
   const counted = rows.filter(r => r.counted);
 
-  // Je Waffe: Termine (ein Termin mit mehreren Aktivitäten derselben Waffe einmal) und Schuss
+  // Je Waffe: Termine (ein Termin mit mehreren Einträgen derselben Waffe einmal) und Schuss
   const weapons = new Map();
   counted.filter(r => SESSION_TYPES[r.type].weapon).forEach(r => {
     const key = (r.weaponLabel || '').toLowerCase();
@@ -354,7 +354,7 @@ function listTable(data, opts) {
     `<th class="tn-r tn-score">${opts.showResults ? 'Schuss /<br>Ergebnis' : 'Schuss'}</th>`,
     opts.showSignatureColumn ? '<th class="tn-sign">Bestätigung Standaufsicht</th>' : ''
   ].join('');
-  // Laufende Nummer je Termin (Siegerehrung ohne Nummer); weitere Aktivitäten desselben Termins
+  // Laufende Nummer je Termin (Siegerehrung ohne Nummer); weitere Einträge desselben Termins
   // tragen dessen Nummer gedämpft
   const body = data.rows.map(r => {
     const label = r.type === 'competition' || r.type === 'ceremony' ? `<b>${e(r.typeLabel)}</b>` : e(r.typeLabel);

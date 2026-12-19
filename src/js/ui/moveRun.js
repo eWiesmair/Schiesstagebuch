@@ -1,4 +1,4 @@
-// Editor → Karte MantisX → „Durchgang verschieben …“: einen Durchgang (Sensor-Daten) in eine andere Aktivität
+// Editor → Karte MantisX → „Durchgang verschieben …“: einen Durchgang (Sensor-Daten) in einen anderen Eintrag
 // (Training/DryFire) verschieben. Beide Einträge werden zusammen gespeichert (Journal → Cloud-Abgleich).
 import { dbPutSessions } from '../core/db.js';
 import { formatShortDate, plural } from '../core/format.js';
@@ -29,7 +29,7 @@ export function canMoveRunsFromEntry(id) {
   return canMoveRunsFrom(findSession(id));
 }
 
-// Aktivität mit ungespeicherten Änderungen im Editor: nicht verändern (sonst überschreibt das Speichern den Stand)
+// Eintrag mit ungespeicherten Änderungen im Editor: nicht verändern (sonst überschreibt das Speichern den Stand)
 const openInEditor = (...ids) => store.isDirty && ids.includes(store.state && store.state.id);
 
 function renderTargets() {

@@ -193,7 +193,7 @@ test('Stammdaten: Bereiche sind zugeklappt und lassen sich auf- und zuklappen', 
   await expect(page.locator('#masterWeapons .collapse-summary')).toHaveText('1');
   await expect(page.locator('#masterAmmoBody')).toBeHidden();
 
-  // Sprung aus der Aktivität öffnet den passenden Bereich
+  // Sprung aus dem Eintrag öffnet den passenden Bereich
   await page.click('#btnHeaderHome');
   await page.click('#homeTileEditor');
   await page.click('#tabBtnSetup');

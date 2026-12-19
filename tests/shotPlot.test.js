@@ -37,7 +37,7 @@ describe('Scheibenmaße', () => {
     expect(getPlotFace(ringState({ target: tpl('tg_rings_10') }))).toBeNull();
     expect(getPlotFace(ringState({ targetType: 'wild', target: null }))).toBeNull(); // alte Wildscheibe: Ringe 0–10 ohne Maße
     expect(getPlotFace(createNewEditorState({ scoringMode: 'ipsc' }))).toBeNull();
-    // alte Aktivitäten: Art + Höchstwert → Vorlage
+    // alte Einträge: Art + Höchstwert → Vorlage
     expect(getPlotFace(cloneSessionToEditor({ targetFace: 'lp', ringMax: 12 })).id).toBe('tg_lp_12');
   });
 });
@@ -132,7 +132,7 @@ describe('Kaliber', () => {
     expect(normalizeCaliberMm(50)).toBe(13);
     expect(normalizeCaliberMm('abc')).toBe(DEFAULT_CALIBER_MM);
   });
-  it('Kaliber der Aktivität: gespeichert, sonst aus Waffe/Munition', () => {
+  it('Kaliber des Eintrags: gespeichert, sonst aus Waffe/Munition', () => {
     expect(getPlotCaliberMm({ weaponCaliber: '.22 lr' })).toBe(5.6);
     expect(getPlotCaliberMm({ weaponCaliber: '', ammo: 'Geco 9mm Luger FMJ' })).toBe(DEFAULT_CALIBER_MM);
     expect(getPlotCaliberMm({ plotCaliberMm: 11.5, weaponCaliber: '.22' })).toBe(11.5);

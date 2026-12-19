@@ -1,4 +1,4 @@
-// Navigation, Status-Anzeigen, Tabs und das Setup einer Aktivität.
+// Navigation, Status-Anzeigen, Tabs und das Setup eines Eintrags.
 import { formatShortDate, plural, sortByName } from '../core/format.js';
 import { isShootingSession } from '../core/sessionType.js';
 import {

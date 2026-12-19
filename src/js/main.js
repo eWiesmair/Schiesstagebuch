@@ -101,7 +101,7 @@ async function init() {
     showToast('Warnung: IndexedDB blockiert – nur Sitzungsspeicher aktiv.');
   }
 
-  // Letzten Entwurf wiederherstellen oder aktuellste Aktivität laden
+  // Letzten Entwurf wiederherstellen oder den aktuellsten Eintrag laden
   const draft = loadDraftFromLocal();
   if (draft && draft.state) {
     store.state = cloneSessionToEditor(draft.state);
@@ -120,7 +120,7 @@ async function init() {
     store.isDirty = false;
   }
 
-  // Wertungsmodus der aktuellen Aktivität zuordnen (neue Aktivität: erster Modus)
+  // Wertungsmodus des aktuellen Eintrags zuordnen (neuer Eintrag: erster Modus)
   const profile = findProfileForState(store.scoringProfiles, store.state);
   if (profile) store.state.scoringProfileId = profile.id;
   else if (!store.state.id && !store.isDirty) applyProfileToState(store.state, store.scoringProfiles[0], store.targets);

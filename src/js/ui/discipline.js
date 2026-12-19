@@ -331,7 +331,7 @@ export function renderDisciplineUI() {
   byId('distanceWrap').classList.toggle('hidden', isIpsc || !cfg.distance);
 }
 
-// Scheibe der Aktivität (aus dem Wertungsmodus): Bild, Wertung, Höchstwert – nur Anzeige, geändert wird über
+// Scheibe des Eintrags (aus dem Wertungsmodus): Bild, Wertung, Höchstwert – nur Anzeige, geändert wird über
 // Stammdaten → Wertungsmodi bzw. Scheiben
 function renderSessionTarget() {
   const target = isRingMode(store.state) ? store.state.target : null;
@@ -344,7 +344,7 @@ function renderSessionTarget() {
   byId('sessionTargetHint').textContent = `${describeTarget(target)} · Höchstwert ${target.ringMax}${inner}`;
 }
 
-// Für "Neue Aktivität" und "Als Vorlage": Einstellungen übernehmen, Treffer leeren
+// Für "Neuer Eintrag" und "Als Vorlage": Einstellungen übernehmen, Treffer leeren
 export function pickDiscipline(source) {
   const keys = [
     'sessionType', 'competitionName', 'weaponId', 'weaponName', 'weaponCaliber', 'weaponIcon', 'ammoId', 'ammo',
@@ -352,6 +352,6 @@ export function pickDiscipline(source) {
     'distance', 'withFormat', 'sensor', 'roundsCount', 'shotsPerRound', 'ringMax', 'paperTargets', 'hitsPerPaper', 'steelTargets', 'rangeId', 'location'
   ];
   const picked = Object.fromEntries(keys.map(k => [k, source[k]]));
-  if (!store.mantisEnabled) picked.sensor = ''; // MantisX in den Einstellungen aus: nicht in neue Aktivitäten übernehmen
+  if (!store.mantisEnabled) picked.sensor = ''; // MantisX in den Einstellungen aus: nicht in neue Einträge übernehmen
   return picked;
 }

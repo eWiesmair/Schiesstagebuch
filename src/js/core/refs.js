@@ -1,8 +1,8 @@
-// Verknüpfung der Aktivitäten mit den Stammdaten (Waffe, Munition, Schießstand) über eindeutige IDs.
-// Die Aktivität speichert die ID und eine Kopie des Namens. Der Name wird hier aus den Stammdaten
+// Verknüpfung der Einträge mit den Stammdaten (Waffe, Munition, Schießstand) über eindeutige IDs.
+// Der Eintrag speichert die ID und eine Kopie des Namens. Der Name wird hier aus den Stammdaten
 // nachgeführt – eine Umbenennung in den Stammdaten wirkt damit auf alle Einträge.
 // Ältere Einträge ohne ID werden einmalig über den Namen zugeordnet. Ist der Datensatz gelöscht,
-// bleiben ID und Name der Aktivität erhalten.
+// bleiben ID und Name des Eintrags erhalten.
 import { findAmmoForState } from './ammo.js';
 import { findWeaponForState } from './masterdata.js';
 import { findRangeForState } from './ranges.js';
@@ -31,7 +31,7 @@ export function resolveSessionRefs(session, { weapons = [], ammo = [], ranges = 
   return Object.fromEntries(Object.entries(next).filter(([k, v]) => (session[k] || '') !== v && REF_KEYS.includes(k)));
 }
 
-// Bringt eine Aktivität auf den Stand der Stammdaten (verändert das Objekt). true = geändert.
+// Bringt einen Eintrag auf den Stand der Stammdaten (verändert das Objekt). true = geändert.
 export function linkSessionRefs(session, master) {
   const changes = resolveSessionRefs(session, master);
   if (!Object.keys(changes).length) return false;
@@ -39,12 +39,12 @@ export function linkSessionRefs(session, master) {
   return true;
 }
 
-// Verknüpft alle Aktivitäten; liefert die geänderten (zum Zurückschreiben in die Datenbank).
+// Verknüpft alle Einträge; liefert die geänderten (zum Zurückschreiben in die Datenbank).
 export function linkAllSessions(sessions, master) {
   return (sessions || []).filter(s => linkSessionRefs(s, master));
 }
 
-// Anzahl der Aktivitäten, die einen Stammdatensatz verwenden (über die ID)
+// Anzahl der Einträge, die einen Stammdatensatz verwenden (über die ID)
 export function countSessionsUsing(sessions, key, id) {
   return id ? (sessions || []).filter(s => s && s[key] === id).length : 0;
 }

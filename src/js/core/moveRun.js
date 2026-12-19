@@ -1,4 +1,4 @@
-// Durchgang (Sensor-Daten, z. B. MantisX) von einer Aktivität in eine andere verschieben.
+// Durchgang (Sensor-Daten, z. B. MantisX) von einem Eintrag in einen anderen verschieben.
 // Reine Funktionen: Ziel-Auswahl und Plan mit beiden neuen Datensätzen (werden zusammen gespeichert).
 import { MAX_SENSOR_RUNS } from './constants.js';
 import { cloneSessionToEditor } from './model.js';
@@ -15,14 +15,14 @@ function shotCountFollowsRuns(state) {
   return (state.shotCount === '' ? 0 : state.shotCount) === sumShots(filledRuns(state));
 }
 
-// Aktivität mit Durchgängen, aus der verschoben werden kann
+// Eintrag mit Durchgängen, aus dem verschoben werden kann
 export function canMoveRunsFrom(session) {
   if (!session) return false;
   const state = cloneSessionToEditor(session);
   return hasSensor(state) && filledRuns(state).length > 0;
 }
 
-// Grund, warum die Aktivität kein Ziel sein kann ('' = möglich)
+// Grund, warum der Eintrag kein Ziel sein kann ('' = möglich)
 function targetProblem(state, run) {
   if (!getSessionTypeConfig(state).sensor) return 'type';
   if (state.sensor && state.sensor !== normalizeSensor(run && run.sensor)) return 'sensor';
@@ -33,7 +33,7 @@ function targetProblem(state, run) {
 }
 
 /**
- * Mögliche Ziele für einen Durchgang: alle anderen Aktivitäten mit Sensor-Daten-Art (Training, DryFire),
+ * Mögliche Ziele für einen Durchgang: alle anderen Einträge mit Sensor-Daten-Art (Training, DryFire),
  * nach Abstand zum Datum der Quelle, bei gleichem Abstand neueste zuerst.
  * Ergebnis [{ session, runs (Anzahl), full (Höchstzahl erreicht bzw. Durchgang schon enthalten) }]
  */

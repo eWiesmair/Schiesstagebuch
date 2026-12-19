@@ -128,13 +128,13 @@ export function findWeaponByName(weapons, name) {
   return key ? (weapons || []).find(w => w.name.toLowerCase() === key) || null : null;
 }
 
-// Waffe einer Aktivität: über die ID, sonst (ältere Einträge ohne ID) über den Namen
+// Waffe eines Eintrags: über die ID, sonst (ältere Einträge ohne ID) über den Namen
 export function findWeaponForState(weapons, state) {
   const id = state && state.weaponId;
   return (id && (weapons || []).find(w => w.id === id)) || findWeaponByName(weapons, state && state.weaponName);
 }
 
-// Kaliber einer Aktivität: gewähltes Kaliber, sonst das einzige der Waffe, sonst aus dem Namen ("Name - Kaliber")
+// Kaliber eines Eintrags: gewähltes Kaliber, sonst das einzige der Waffe, sonst aus dem Namen ("Name - Kaliber")
 export function getActiveCaliber(weapons, state) {
   const own = cleanText(state && state.weaponCaliber, 40);
   if (own) return own;
@@ -222,7 +222,7 @@ export function sanitizeScoringProfileList(list) {
 
 const profileKey = (mode, factor, target, targetId) => `${mode}|${mode === 'ipsc' ? factor : ''}|${target}|${mode === 'rings' ? targetId : ''}`;
 
-// Wertungsmodus einer Aktivität: gespeicherte ID, sonst passende Kombination aus Modus/Faktor/Ziel/Scheibe.
+// Wertungsmodus eines Eintrags: gespeicherte ID, sonst passende Kombination aus Modus/Faktor/Ziel/Scheibe.
 export function findProfileForState(profiles, state) {
   const list = profiles || [];
   const byId = state.scoringProfileId && list.find(p => p.id === state.scoringProfileId);
@@ -264,7 +264,7 @@ export function ringMaxForProfile(state, profile, targets = []) {
   return { ringMax, lost };
 }
 
-/* --------------------- Übernahme in eine Aktivität ----------------------- */
+/* --------------------- Übernahme in einen Eintrag ----------------------- */
 
 export function applyWeaponToState(state, weapon) {
   state.weaponId = weapon ? weapon.id : '';

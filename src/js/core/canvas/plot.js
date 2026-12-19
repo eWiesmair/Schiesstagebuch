@@ -15,7 +15,7 @@ const BOX = { x: 50, y: 432, w: 1820, h: 838 };
 const TARGET = { x: 100, y: 500, size: 730 };
 const ROUND_COLORS = ['#38BDF8', '#F59E0B', '#22C55E', '#EF4444', '#A78BFA', '#F472B6', '#14B8A6', '#EAB308', '#FB923C', '#60A5FA'];
 
-/** Hat die Aktivität Treffer mit Lage (Voraussetzung für das Trefferbild-PNG)? */
+/** Hat der Eintrag Treffer mit Lage (Voraussetzung für das Trefferbild-PNG)? */
 export function hasShotPlotImage(state) {
   return Boolean(getPlotFace(state)) && normalizeShotPlots(state.shotPlots, state.rounds).length > 0;
 }

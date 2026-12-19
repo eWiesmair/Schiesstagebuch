@@ -209,7 +209,7 @@ async function saveWeaponForm() {
     return setError('weaponFormError', `„${rec.name}“ ist bereits vorhanden.`);
   }
   if (existing) {
-    // Kaliber der gerade bearbeiteten Aktivität anpassen, falls es die Waffe nicht mehr hat
+    // Kaliber des gerade bearbeiteten Eintrags anpassen, falls es die Waffe nicht mehr hat
     if (store.state.weaponId === existing.id) {
       const before = store.state.weaponCaliber;
       applyWeaponToState(store.state, rec);

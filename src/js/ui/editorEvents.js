@@ -53,7 +53,7 @@ export function bindEditorEvents() {
         store.activeRound = 0; store.activeShot = 0;
         markDirty(); renderAllEditorUI();
       },
-      // nur, solange dieselbe Aktivität mit gleichem Ablauf offen ist
+      // nur, solange derselbe Eintrag mit gleichem Ablauf offen ist
       undo: () => {
         if (store.state !== st || st.scoringMode !== mode) return false;
         Object.assign(st, isIpscMode ? before : { rounds: before.rounds });
