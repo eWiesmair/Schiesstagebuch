@@ -7,6 +7,7 @@ import { isShotLink } from '../core/shotLink.js';
 const LOAD_ID = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 let stack = [];
 let ignorePops = 0; // eigene history.go()-Sprünge, deren popstate nur den Stapel abgleicht
+let settled = []; // warten, bis diese Sprünge angekommen sind (whenHistorySettled)
 
 const entryState = () => ({ stbNav: stack.slice(), stbLoad: LOAD_ID });
 
@@ -31,6 +32,23 @@ export function recordView(view) {
   } catch { /* Verlauf nicht verfügbar */ }
 }
 
+function flushSettled() {
+  if (ignorePops > 0) return;
+  const fns = settled;
+  settled = [];
+  fns.forEach(fn => fn());
+}
+
+// fn ausführen, sobald eigene Verlaufssprünge (z. B. undo() unten) angekommen sind – sofort, wenn keiner aussteht.
+// Sicherheitsnetz: spätestens nach 400 ms (falls ein Sprung kein popstate auslöst).
+export function whenHistorySettled(fn) {
+  let done = false;
+  const once = () => { if (!done) { done = true; fn(); } };
+  settled.push(once);
+  flushSettled();
+  setTimeout(() => { settled = settled.filter(f => f !== once); once(); }, 400);
+}
+
 // handler(fromView, toView, undo) übernimmt Zurück/Vor; undo() stellt den eben verlassenen Eintrag wieder her
 // (z. B. wenn Zurück nur einen Dialog geschlossen hat).
 export function bindNavHistory(handler) {
@@ -46,7 +64,7 @@ export function bindNavHistory(handler) {
     }
     const before = stack;
     stack = state.stbNav.slice();
-    if (ignorePops > 0) { ignorePops--; return; }
+    if (ignorePops > 0) { ignorePops--; flushSettled(); return; }
     const undo = () => {
       stack = before;
       ignorePops++;

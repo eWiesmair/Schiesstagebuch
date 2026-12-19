@@ -16,6 +16,7 @@ import { store } from '../store.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { pickDiscipline } from './discipline.js';
 import { byId } from './dom.js';
+import { hideModal, showModal } from './modal.js';
 import { markDirty, saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI, renderTabsUI, switchView } from './editor.js';
 import { renderRoundsUI } from './hits.js';
@@ -33,7 +34,7 @@ export function isShotPlotOpen() {
 }
 
 export function closeShotPlot() {
-  byId('shotPlotModal').classList.add('hidden');
+  hideModal('shotPlotModal');
   work = null;
   drag = null;
 }
@@ -68,7 +69,7 @@ function openShotPlot({ round = store.activeRound, imported = null } = {}) {
   });
   if (imported) applyImport(imported);
   byId('inputPlotCaliber').value = formatMm1(work.caliber);
-  byId('shotPlotModal').classList.remove('hidden');
+  showModal('shotPlotModal', { dismiss: closeShotPlot });
   renderShotPlot();
   return true;
 }

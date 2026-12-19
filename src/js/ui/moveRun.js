@@ -9,11 +9,11 @@ import { getSessionTypeLabel } from '../core/sessionType.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
+import { hideModal, showModal } from './modal.js';
 import { saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI } from './editor.js';
 import { prepareSessionForStore, upsertStoreSessions } from './sessions.js';
 
-const modal = () => byId('moveRunModal');
 let current = { sourceId: null, onMoved: null };
 
 const findSession = (id) => store.sessions.find(s => s.id === id) || null;
@@ -67,11 +67,11 @@ export function openMoveRunModal(sourceId, onMoved) {
   byId('selectMoveRun').replaceChildren(...runs.map((r, i) => new Option(`${i + 1}. ${describeSensorRun(r)}`, String(i))));
   byId('selectMoveRun').value = '0';
   renderTargets();
-  modal().classList.remove('hidden');
+  showModal('moveRunModal', { dismiss: closeMoveRunModal });
 }
 
 export function closeMoveRunModal() {
-  modal().classList.add('hidden');
+  hideModal('moveRunModal');
   current = { sourceId: null, onMoved: null };
 }
 
@@ -110,5 +110,4 @@ export function bindMoveRunEvents() {
   byId('btnMoveRunOk').addEventListener('click', runMove);
   byId('btnMoveRunCancel').addEventListener('click', closeMoveRunModal);
   byId('btnMoveRunClose').addEventListener('click', closeMoveRunModal);
-  modal().addEventListener('click', (e) => { if (e.target.id === 'moveRunModal') closeMoveRunModal(); });
 }

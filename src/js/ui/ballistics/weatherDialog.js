@@ -2,6 +2,7 @@
 import { compassText, fetchWeather, WEATHER_ERRORS, weatherClock } from '../../core/ballistics/weather.js';
 import { formatFixed } from '../../core/format.js';
 import { byId } from '../dom.js';
+import { hideModal, showModal } from '../modal.js';
 import { saveSoon, state } from './calcState.js';
 import { update } from './view.js';
 
@@ -9,19 +10,16 @@ import { update } from './view.js';
 // Ablauf: Hinweis zum Standort (nur beim ersten Mal) → Standort + Abfrage → Werte zeigen → übernehmen oder verwerfen
 let wx = { phase: 'closed', result: null, error: null, run: 0 };
 
-const isWeatherDialogOpen = () => !byId('balWxModal').classList.contains('hidden');
 
 export function openWeatherDialog() {
-  byId('balWxModal').classList.remove('hidden');
+  showModal('balWxModal', { dismiss: closeWeatherDialog });
   if (state.weatherConsent) startWeatherFetch();
   else showWeather({ phase: 'consent' });
 }
 
 export function closeWeatherDialog() {
-  const wasOpen = isWeatherDialogOpen();
   wx = { phase: 'closed', result: null, error: null, run: wx.run + 1 };
-  byId('balWxModal').classList.add('hidden');
-  if (wasOpen) byId('btnBalFetchWeather').focus();
+  hideModal('balWxModal');
 }
 
 function currentPosition() {

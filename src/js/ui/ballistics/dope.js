@@ -10,6 +10,7 @@ import { MOA_PER_MRAD } from '../../core/shotPlot.js';
 import { store } from '../../store.js';
 import { deleteWithUndo, showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
+import { hideModal, showModal } from '../modal.js';
 import { currentCombo, distanceOf, opticOf, state, weatherLine, weatherOf } from './calcState.js';
 import { compute, renderBallisticsView } from './view.js';
 import { getTodayIso } from '../../core/model.js';
@@ -19,7 +20,6 @@ import { persist } from '../persist.js';
 // Ein Messpunkt hält fest, welche Höhe auf einer Entfernung wirklich nötig war (gedreht + Lage der Gruppe),
 // mit Wetter und Winkel des Rechners. Gespeichert an der Kombination (abgeglichen, im Backup).
 export const dp = { unit: 'clicks', dir: -1 };
-const isDopeDialogOpen = () => !byId('balDopeModal').classList.contains('hidden');
 // 1 Einheit der Optik in mrad
 export const unitMrad = (unit) => (unit === 'moa' ? 1 / MOA_PER_MRAD : 1);
 // Prisma (Absehen „nur halten“) und Optiken ohne Klickwert: Eingabe nur als Winkel
@@ -144,14 +144,12 @@ export function openDopeDialog() {
   byId('balDopeValue').value = !o ? '' : dp.unit === 'clicks' && o.clicks !== null ? String(o.clicks) : formatFixed(o.value, 1);
   byId('balDopeCm').value = '';
   renderDopeDialog();
-  byId('balDopeModal').classList.remove('hidden');
+  showModal('balDopeModal', { dismiss: closeDopeDialog });
   byId('balDopeValue').focus({ preventScroll: true });
 }
 
 export function closeDopeDialog() {
-  const wasOpen = isDopeDialogOpen();
-  byId('balDopeModal').classList.add('hidden');
-  if (wasOpen) byId('btnBalDopeAdd').focus();
+  hideModal('balDopeModal');
 }
 
 // Klicks ↔ Winkel umrechnen, damit der eingegebene Wert erhalten bleibt

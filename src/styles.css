@@ -9,6 +9,8 @@
   .field-input { @apply w-full px-3 py-2 rounded-xl border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500; }
   /* Auf-/zuklappbare Bereiche (Haken für ui/collapsible.js: .collapse-toggle): Kopf eines Abschnitts bzw. einer Zeile */
   .collapse-head { @apply w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white transition; }
+  /* ✕ oben rechts in jedem Fenster (ui/modal.js: Hintergrund schließt nicht, nur ✕/Abbrechen/Zurück/Escape) */
+  .modal-close { @apply shrink-0 min-w-[36px] min-h-[36px] px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 text-base font-semibold leading-none transition; }
   .collapse-row { @apply w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition; }
 }
 @tailwind utilities;

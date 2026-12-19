@@ -4,8 +4,8 @@
 // „nur auf diesem Gerät“ und immer Ergänztes („Ergänzt“) werden nur angezeigt.
 import { defaultShareSelection, isSelectableShareItem, shareItemKey } from '../core/share.js';
 import { byId } from './dom.js';
+import { hideModal, showModal } from './modal.js';
 
-const modal = () => byId('sharedImportModal');
 const DEFAULTS = {
   title: 'Stammdaten übernehmen',
   hint: 'Häkchen = übernehmen. Geänderte Datensätze werden auf den Stand der Datei gebracht; Trainings, Waffen und persönliche Daten bleiben unberührt.',
@@ -124,11 +124,11 @@ export function openSharedImportModal(plan, source, onApply, opts = {}) {
   byId('sharedImportHint').textContent = current.opts.hint;
   byId('sharedImportSource').textContent = source || '';
   render();
-  modal().classList.remove('hidden');
+  showModal('sharedImportModal', { dismiss: closeSharedImportModal });
 }
 
 export function closeSharedImportModal() {
-  modal().classList.add('hidden');
+  hideModal('sharedImportModal');
   current = { plan: [], selection: new Set(), categoryId: '', onApply: null, opts: DEFAULTS };
 }
 
@@ -167,5 +167,4 @@ export function bindSharedImportEvents() {
   byId('btnSharedImportOk').addEventListener('click', confirmImport);
   byId('btnSharedImportCancel').addEventListener('click', closeSharedImportModal);
   byId('btnSharedImportClose').addEventListener('click', closeSharedImportModal);
-  modal().addEventListener('click', (e) => { if (e.target.id === 'sharedImportModal') closeSharedImportModal(); });
 }
