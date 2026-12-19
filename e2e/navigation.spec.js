@@ -82,6 +82,47 @@ test('Rückfrage: Zurück-Taste = „Abbrechen“, der Verlauf bleibt stimmig', 
   await visible(page, 'viewHome');
 });
 
+// C (Nutzer C1 A / C2 A, 2026-12-19): Fenster auf der Startseite – Zurück schließt es (vorübergehender Verlaufseintrag);
+// ohne Fenster verlässt Zurück die App wie bisher
+test('Startseite: Zurück schließt erst ein offenes Fenster, ohne Fenster verlässt Zurück die App', async ({ page }) => {
+  const nav = () => page.evaluate(() => history.state && history.state.stbNav);
+  await captureHits(page, ['9']);
+  await goHome(page);
+  await expect.poll(nav).toEqual(['home']);
+
+  // Zurück = „Fortsetzen“ (wie ✕/Abbrechen) → Editor; die App bleibt offen
+  await page.click('#homeTileEditor');
+  await visible(page, 'confirmModal');
+  await page.goBack();
+  await expect(page.locator('#confirmModal')).toBeHidden();
+  await visible(page, 'viewEditor');
+  await expect.poll(nav).toEqual(['home', 'editor']);
+  await page.goBack();
+  await visible(page, 'viewHome');
+
+  // anders geschlossen (Escape bzw. Knopf): kein Eintrag bleibt übrig
+  await page.click('#homeTileEditor');
+  await visible(page, 'confirmModal');
+  await page.keyboard.press('Escape');
+  await visible(page, 'viewEditor');
+  await expect.poll(nav).toEqual(['home', 'editor']);
+  await page.goBack();
+  await visible(page, 'viewHome');
+  await page.click('#homeTileEditor');
+  await visible(page, 'confirmModal');
+  await page.click('#btnConfirmCancel');
+  await visible(page, 'viewEditor');
+  await expect.poll(nav).toEqual(['home', 'editor']);
+  await page.goBack();
+  await visible(page, 'viewHome');
+  await expect.poll(nav).toEqual(['home']);
+
+  // ohne Fenster: Zurück verlässt die App
+  const app = page.url();
+  await page.goBack();
+  await expect.poll(() => page.url()).not.toBe(app);
+});
+
 test('Zurück-Taste beim Bearbeiten aus der Eintrag-Ansicht', async ({ page }) => {
   await captureHits(page, ['9', '8']);
   await saveSession(page);

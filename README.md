@@ -43,7 +43,8 @@ Nachweis) sowie **Verwalten** (Stammdaten, Einstellungen). Warnungen stehen als 
 Einstellungen, „⚠ Frist fällig“ beim Nachweis). Eine Navigationsleiste gibt es nicht – das Logo links oben
 führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte). Die Zurück-Taste des Handys bzw.
 Browsers schließt zuerst einen offenen Dialog und führt dann zur vorherigen Ansicht; erst auf dem Home-Screen
-verlässt sie die App. Escape (Tastatur) schließt ebenfalls das oberste offene Fenster, ist keines offen, die offenen
+ohne offenes Fenster verlässt sie die App (ist dort ein Fenster offen, liegt solange ein vorübergehender Verlaufseintrag
+dahinter – Zurück schließt dann das Fenster). Escape (Tastatur) schließt ebenfalls das oberste offene Fenster, ist keines offen, die offenen
 Formulare der Ansicht (Stammdaten, Nachweis). **Fenster – überall gleich** (`ui/modal.js`): jedes hat oben rechts ein ✕;
 Tippen neben das Fenster schließt es nicht (ein Fehltipp verwirft keine Eingaben). Zurück-Taste, Escape und ✕ wirken wie
 „Abbrechen“ – bei einer Rückfrage z. B. „Fortsetzen“. Danach steht der Fokus wieder auf dem Knopf, der das Fenster öffnete.
