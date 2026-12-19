@@ -48,6 +48,10 @@ dahinter – Zurück schließt dann das Fenster). Escape (Tastatur) schließt eb
 Formulare der Ansicht (Stammdaten, Nachweis). **Fenster – überall gleich** (`ui/modal.js`): jedes hat oben rechts ein ✕;
 Tippen neben das Fenster schließt es nicht (ein Fehltipp verwirft keine Eingaben). Zurück-Taste, Escape und ✕ wirken wie
 „Abbrechen“ – bei einer Rückfrage z. B. „Fortsetzen“. Danach steht der Fokus wieder auf dem Knopf, der das Fenster öffnete.
+**Vorschläge** bei Freitextfeldern (Munition: Hersteller, Produktlinie, Kaliber, Geschosstyp; Waffen-Kaliber; Behörde;
+Bewerbsname; MantisX-Übung) erscheinen als Liste direkt unter dem Feld (`ui/suggest.js`, keine `<datalist>`: deren
+Popup blieb am Handy beim Scrollen mitten im Formular hängen) – beim Tippen, Antippen des Felds oder Pfeil runter;
+antippen bzw. Pfeiltasten + Enter übernimmt, Escape schließt zuerst nur die Liste.
 
 - **Erfassen** – Training, Bewerb, DryFire, Weiterbildung oder Siegerehrung erfassen (Tabs *Treffer* und *Setup*). Vom Home-Screen startet immer eine
   leerer Eintrag (bei ungespeichertem Eintrag: *Fortsetzen* oder *Verwerfen & neu*). Aktionen als Icons oben in der

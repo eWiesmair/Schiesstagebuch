@@ -134,6 +134,20 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await expect(sheet.locator('tr', { hasText: 'Kampfrichterkurs' })).toContainText('120');
 });
 
+test('DryFire mit MantisX: Übung aus der Vorschlagsliste unter dem Feld wählen', async ({ page }) => {
+  await enableMantis(page);
+  await startWithType(page, 'dryfire');
+  await page.check('#inputSensor');
+  const drill = page.locator('#sensorRuns .sensor-run').first().locator('[data-field="drill"]');
+  await drill.click();
+  await drill.pressSequentially('open');
+  const list = page.locator('#sensorRuns #suggestList');
+  await expect(list).toBeVisible();
+  await list.getByRole('option', { name: 'Open Training' }).click();
+  await expect(drill).toHaveValue('Open Training');
+  await expect(page.locator('#suggestList')).toHaveCount(0);
+});
+
 test('DryFire mit MantisX: Durchgänge, Summen, Tagebuch', async ({ page }) => {
   await enableMantis(page);
   await startWithType(page, 'dryfire');

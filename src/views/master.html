@@ -27,19 +27,19 @@
                   <div class="grid grid-cols-2 gap-2.5">
                     <div class="space-y-1 min-w-0">
                       <label for="ammoFormManufacturer" class="field-label">Hersteller *</label>
-                      <input id="ammoFormManufacturer" type="text" maxlength="60" autocomplete="off" list="ammoManufacturerDatalist" placeholder="z. B. S&amp;B, SK" class="ammo-form-input field-input bg-tactical-900" />
+                      <input id="ammoFormManufacturer" type="text" maxlength="60" autocomplete="off" data-suggest="ammoManufacturerDatalist" placeholder="z. B. S&amp;B, SK" class="ammo-form-input field-input bg-tactical-900" />
                     </div>
                     <div class="space-y-1 min-w-0">
                       <label for="ammoFormProduct" class="field-label">Produktlinie</label>
-                      <input id="ammoFormProduct" type="text" maxlength="60" autocomplete="off" list="ammoProductDatalist" placeholder="z. B. Rifle Match" class="ammo-form-input field-input bg-tactical-900" />
+                      <input id="ammoFormProduct" type="text" maxlength="60" autocomplete="off" data-suggest="ammoProductDatalist" placeholder="z. B. Rifle Match" class="ammo-form-input field-input bg-tactical-900" />
                     </div>
                     <div class="space-y-1 min-w-0">
                       <label for="ammoFormCaliber" class="field-label">Kaliber *</label>
-                      <input id="ammoFormCaliber" type="text" maxlength="40" autocomplete="off" list="caliberDatalist" placeholder="z. B. 9×19, .22lr" class="ammo-form-input field-input bg-tactical-900" />
+                      <input id="ammoFormCaliber" type="text" maxlength="40" autocomplete="off" data-suggest="caliberDatalist" placeholder="z. B. 9×19, .22lr" class="ammo-form-input field-input bg-tactical-900" />
                     </div>
                     <div class="space-y-1 min-w-0">
                       <label for="ammoFormBulletType" class="field-label">Geschosstyp</label>
-                      <input id="ammoFormBulletType" type="text" maxlength="60" autocomplete="off" list="bulletTypeDatalist" placeholder="z. B. FMJ, LRN" class="ammo-form-input field-input bg-tactical-900" />
+                      <input id="ammoFormBulletType" type="text" maxlength="60" autocomplete="off" data-suggest="bulletTypeDatalist" placeholder="z. B. FMJ, LRN" class="ammo-form-input field-input bg-tactical-900" />
                     </div>
                     <div class="space-y-1 min-w-0">
                       <label for="ammoFormWeight" class="field-label">Gewicht (gr)</label>
@@ -157,7 +157,7 @@
                 <label for="weaponFormCaliber" class="field-label">Kaliber <span class="normal-case font-normal text-slate-500">(mehrere bei Wechselsystem)</span></label>
                 <div id="weaponFormCaliberChips" class="flex flex-wrap gap-1.5"></div>
                 <div class="flex items-center gap-2">
-                  <input id="weaponFormCaliber" type="text" maxlength="40" autocomplete="off" list="caliberDatalist" placeholder="z. B. 9×19" class="min-w-0 flex-1 px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                  <input id="weaponFormCaliber" type="text" maxlength="40" autocomplete="off" data-suggest="caliberDatalist" placeholder="z. B. 9×19" class="min-w-0 flex-1 px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
                   <button id="btnWeaponAddCaliber" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-xs font-bold text-gold-300 transition active:scale-95">+ Kaliber</button>
                 </div>
               </div>
