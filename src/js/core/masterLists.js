@@ -1,11 +1,10 @@
-// Stammdaten-Listen an einer Stelle: Meta-Schlüssel (= Feld im store) → Prüffunktion und Zusammenführen beim
-// Backup-Import. Genutzt beim Start, nach dem Cloud-Abgleich (Neuladen) und beim Backup-Import.
+// Stammdaten-Listen an einer Stelle: Meta-Schlüssel (= Feld im store) → Prüffunktion. Genutzt beim Start, nach dem
+// Cloud-Abgleich (Neuladen) und beim Backup-Import (Abgleich-Dialog, core/backupPlan.js).
 // Die Datensatz-Art für Journal/Cloud steht in journal.js (SYNC_LIST_KINDS); tests/masterLists.test.js prüft,
 // dass beide Listen dieselben Schlüssel haben.
 import { sanitizeAmmoList } from './ammo.js';
-import { mergeAuthorityLog, sanitizeAuthorityLog } from './authority.js';
-import { mergeMasterList } from './backup.js';
-import { mergeComboDope, sanitizeComboList } from './combos.js';
+import { sanitizeAuthorityLog } from './authority.js';
+import { sanitizeComboList } from './combos.js';
 import { SHOOTER_META_KEY } from './journal.js';
 import { resolveStartupMasterData, sanitizeScoringProfileList, sanitizeWeaponList } from './masterdata.js';
 import { sanitizeOpticList } from './optics.js';
@@ -13,26 +12,15 @@ import { sanitizeClubList, sanitizeShooter } from './people.js';
 import { sanitizeRangeList } from './ranges.js';
 import { sanitizeTargetList } from './targets.js';
 
-/**
- * key: Meta-Schlüssel und Feld im store · sanitize: Liste prüfen · merge (optional): Backup-Import zusammenführen
- * (Standard: vorhandene bleiben, neue IDs kommen dazu – mergeMasterList).
- */
+/** key: Meta-Schlüssel und Feld im store · sanitize: Liste prüfen */
 export const MASTER_LISTS = [
   { key: 'customWeapons', sanitize: sanitizeWeaponList },
   { key: 'customAmmo', sanitize: sanitizeAmmoList },
   { key: 'customOptics', sanitize: sanitizeOpticList },
-  {
-    key: 'customCombos',
-    sanitize: sanitizeComboList,
-    // vorhandene Kombinationen bleiben; ihre Messpunkte aus dem Backup kommen dazu, bei gewähltem Abgleich (V4)
-    // auch Abgleich und Häkchen „im Abgleich verwenden“
-    merge: (local, incoming, { takeTruing = [] } = {}) =>
-      mergeMasterList(mergeComboDope(local, incoming, takeTruing), incoming, sanitizeComboList)
-  },
+  { key: 'customCombos', sanitize: sanitizeComboList },
   { key: 'customRanges', sanitize: sanitizeRangeList },
   { key: 'clubs', sanitize: sanitizeClubList },
-  // Behördenkontakte: neuerer Stand gewinnt (je Eintrag eigenes Änderungsdatum)
-  { key: 'authorityLog', sanitize: sanitizeAuthorityLog, merge: (local, incoming) => mergeAuthorityLog(local, incoming).list },
+  { key: 'authorityLog', sanitize: sanitizeAuthorityLog },
   { key: 'targets', sanitize: sanitizeTargetList },
   { key: 'scoringProfiles', sanitize: sanitizeScoringProfileList }
 ];
@@ -57,11 +45,4 @@ export async function readMasterData(getMeta) {
   values.scoringProfiles = master.profiles;
   values.targets = master.targets;
   return { values, persist: master.persist };
-}
-
-/** Stammdaten-Liste aus einem Backup mit der vorhandenen zusammenführen (siehe MASTER_LISTS). */
-export function mergeBackupMasterList(key, local, incoming, options = {}) {
-  const def = MASTER_LISTS.find(l => l.key === key);
-  if (!def) throw new Error(`Unbekannte Stammdaten-Liste: ${key}`);
-  return def.merge ? def.merge(local, incoming, options) : mergeMasterList(local, incoming, def.sanitize);
 }

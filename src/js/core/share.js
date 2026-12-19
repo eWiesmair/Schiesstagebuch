@@ -59,7 +59,7 @@ function sameRecord(a, b) {
 }
 
 // Feldnamen für die Unterschiede in der Import-Vorschau (Schießstände, Munition, Scheiben, Wertungsmodi, Vereine)
-const FIELD_LABELS = {
+export const SHARE_FIELD_LABELS = {
   name: 'Name', street: 'Straße', zip: 'PLZ', city: 'Ort', country: 'Land', homepage: 'Homepage', phone: 'Telefon',
   email: 'E-Mail', contact: 'Ansprechpartner', federation: 'Verband',
   openingHours: 'Öffnungszeiten', closedOnHolidays: 'An Feiertagen geschlossen', appointmentOnly: 'Nur nach Voranmeldung',
@@ -93,7 +93,7 @@ export function describeRecordChanges(local, next, privateFields = []) {
   const keys = [...new Set([...Object.keys(local || {}), ...Object.keys(next || {})])].filter(k => !skip.has(k));
   return keys
     .filter(k => JSON.stringify(local[k]) !== JSON.stringify(next[k]))
-    .map(k => ({ field: k, label: FIELD_LABELS[k] || k, from: formatShareValue(k, local[k]), to: formatShareValue(k, next[k]) }));
+    .map(k => ({ field: k, label: SHARE_FIELD_LABELS[k] || k, from: formatShareValue(k, local[k]), to: formatShareValue(k, next[k]) }));
 }
 
 /**

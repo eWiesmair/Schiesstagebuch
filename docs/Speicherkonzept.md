@@ -121,23 +121,27 @@ z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 | `app`, `schemaVersion`, `sessionSchemaVersion` | Kennung `SchiessTagebuch`, Format-Versionen | Prüfung/Normalisierung |
 | `appVersion`, `appBuildDate` | erstellende App-Version (fehlt bei älteren Backups) | nur Info |
 | `exportedAt` | Zeitpunkt des Exports | nur Info |
-| `sessions` | Einträge (Store `sessions`, inkl. Einzelschüsse `laserShots`/`mantisShots` der Durchgänge) | neuere `updatedAt` gewinnt |
-| `customWeapons`, `customAmmo`, `customRanges`, `targets`, `scoringProfiles`, `clubs` | Stammdaten (Meta gleichen Namens; Waffen ggf. mit `barrels`, Munition mit `ballistics`) | zusammenführen |
-| `customOptics` | Optiken der Funktion „Ballistik“ (Meta gleichen Namens; fehlt bei älteren Backups) | zusammenführen |
-| `customCombos` | Kombinationen der Funktion „Ballistik“ mit Messpunkten `dope` und Abgleich `truing` (Meta gleichen Namens; fehlt bei älteren Backups) | zusammenführen; fehlende Messpunkte werden an vorhandene Kombinationen angehängt; ist der Abgleich einer vorhandenen Kombination anders (Abgleich oder Häkchen „im Abgleich verwenden“), wird vorher gefragt (Vergleich Gerät → Backup, je Kombination; vorausgewählt, wenn der im Backup neuer ist) – gewählt kommen Abgleich samt „vorher“-Stand und Häkchen aus dem Backup |
-| `shooterProfile` | Schützendaten (Meta `shooterProfile`) | nur wenn hier noch leer |
-| `authorityLog` | Behördenkontakte | zusammenführen |
-| `mantisDeletedIds` | MantisX-IDs gelöschter Einträge (Laser Academy mit Präfix `la:`) | Vereinigung |
-| `settings` | `mantisEnabled`, `laserEnabled`, `ballisticsEnabled`, `recordOptions` (wie Cloud-Abgleich); ältere Backups ggf. mit `afterSaveOffer` (entfernt, wird übergangen) | nur hier nicht gesetzte, vom Standard abweichende |
+| `sessions` | Einträge (Store `sessions`, inkl. Einzelschüsse `laserShots`/`mantisShots` der Durchgänge) | Abgleich-Dialog: neue angehakt; geänderte nach `updatedAt` („Backup neuer“ angehakt, „Gerät neuer“ nicht) |
+| `customWeapons`, `customAmmo`, `customRanges`, `targets`, `scoringProfiles`, `clubs` | Stammdaten (Meta gleichen Namens; Waffen ggf. mit `barrels`, Munition mit `ballistics`) | Abgleich-Dialog (Zeiten aus `changedAt`; ohne Zeiten „Unterschied“, nicht angehakt) |
+| `customOptics` | Optiken der Funktion „Ballistik“ (Meta gleichen Namens; fehlt bei älteren Backups) | Abgleich-Dialog |
+| `customCombos` | Kombinationen der Funktion „Ballistik“ mit Messpunkten `dope` und Abgleich `truing` (Meta gleichen Namens; fehlt bei älteren Backups) | Abgleich-Dialog für Name, Abgleich und „im Abgleich verwenden“; fehlende Messpunkte kommen immer dazu (auch ohne Häkchen) |
+| `shooterProfile` | Schützendaten (Meta `shooterProfile`) | Abgleich-Dialog (Unterschied je Feld) |
+| `authorityLog` | Behördenkontakte | Abgleich-Dialog (Zeiten aus `updatedAt`) |
+| `mantisDeletedIds` | MantisX-IDs gelöschter Einträge (Laser Academy mit Präfix `la:`) | immer Vereinigung (nur Info-Zeile) |
+| `settings` | `mantisEnabled`, `laserEnabled`, `ballisticsEnabled`, `recordOptions` (wie Cloud-Abgleich); ältere Backups ggf. mit `afterSaveOffer` (entfernt, wird übergangen) | Abgleich-Dialog: hier nicht gesetzte, vom Standard abweichende angehakt; abweichende nach `changedAt` |
+| `changedAt` | Änderungszeiten „Art:ID“ → ISO-Zeit aus dem Änderungsprotokoll (Stammdaten außer Behördenkontakte, Schützendaten, Einstellungen; ab Backup-Format 2, fehlt bei älteren Backups) | nur Vergleich („Backup neuer“ / „Gerät neuer“) |
 
 Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `importNamesFilled`, `importUndo` (Schnappschuss vor dem letzten Import), `ballisticsCalc` (Eingaben des Ballistik-Rechners inkl. Wetter/Luftfeuchte, Turm-Klicks „Kombiniert“, Absehen-Darstellung; kein Standort), Cloud-Konfiguration/-Schlüssel/-Lesezeiger, automatischer Abgleich,
 Änderungsprotokoll, Papierkorb, Entwurf.
 
 ### Ebene 4 – Abgleich zwischen Geräten/Adressen
-- **Import führt zusammen statt zu überschreiben:** Gleiche ID → der Eintrag mit dem neueren `updatedAt` gewinnt; neue Einträge werden ergänzt; nichts wird gelöscht.
-- **Einstellungen** aus dem Backup nur, wo auf diesem Gerät noch keine gespeichert ist (z. B. neues Gerät) und der Wert vom Standard abweicht; vorhandene bleiben.
-- **Vorschau vor dem Import:** „12 neu • 3 aktualisiert • 5 unverändert • 2 übersprungen (älter als vorhanden)“
-  (`describeImportPlan`).
+- **Abgleich-Dialog vor jedem Backup-Import** (`core/backupPlan.js`: `planBackupRestore`, `applyRestoreSelection`;
+  Anzeige `ui/sharedImport.js`): je Bereich eine Liste mit Häkchen je Datensatz und „Alle/Keine“. Keine automatische
+  Entscheidung: **neu** angehakt; **geändert** mit Kennzeichnung „Backup neuer“ (angehakt), „Gerät neuer“ oder
+  „Unterschied“ (ohne Zeiten, nicht angehakt); **gleich** und **„Nur hier“** (nur auf diesem Gerät) nur zur Info – es wird
+  nichts gelöscht. Name schon vergeben → nicht wählbar.
+- **Immer zusammengeführt** (ohne Häkchen, nur Info): fehlende Messpunkte der Kombinationen, MantisX-IDs gelöschter Einträge.
+- **Zählung:** „12 neu · 3 geändert · 5 gleich · 2 nur hier“ (`describeRestorePlan`); nichts Neues → nur Hinweis, kein Dialog.
 - **Alles-oder-nichts:** Einträge in einer einzigen Datenbank-Transaktion; scheitert danach ein Schritt (Stammdaten, Einstellungen), setzt der Schnappschuss alles Geschriebene zurück.
 - **Rückgängig:** siehe Ebene 2 (Schnappschuss vor jedem Import).
 - **Prüfung der Daten:** Datum, Zahlen, Texte und Symbole werden validiert (schützt auch vor manipulierten Dateien).

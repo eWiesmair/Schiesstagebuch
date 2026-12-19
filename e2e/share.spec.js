@@ -29,8 +29,8 @@ test('Nur Stammdaten speichern: Export nur der Auswahl, gemeinsamer Import ergä
   await expect(page.locator('#btnExportShared')).toBeDisabled(); // noch keine Stammdaten
 
   await importFile(page, '#inputImportJson', FULL_BACKUP);
-  await visible(page, 'confirmModal');
-  await page.click('#btnConfirmOk');
+  await visible(page, 'sharedImportModal');
+  await page.click('#btnSharedImportOk');
   await expect(page.locator('#backupCountSessions')).toHaveText('1');
   // Datenbanken → Lokal zeigt alle Stammdaten (auch Vereine und Schütze)
   for (const [id, text] of [['Weapons', '1'], ['Ammo', '1'], ['Profiles', /^\d+$/], ['Shooter', 'erfasst'], ['Clubs', '1'], ['Ranges', '1'], ['Authority', '0']]) {
@@ -105,8 +105,8 @@ const TEMPLATE = {
 test('Vorlage laden: Vorschau mit Auswahl, nur angehakte Datensätze werden übernommen', async ({ page }) => {
   await openSettingsPage(page, 'data');
   await importFile(page, '#inputImportJson', FULL_BACKUP);
-  await visible(page, 'confirmModal');
-  await page.click('#btnConfirmOk');
+  await visible(page, 'sharedImportModal');
+  await page.click('#btnSharedImportOk');
   await expect(page.locator('#backupCountSessions')).toHaveText('1');
 
   await page.route(TEMPLATE_URL, route => route.fulfill({ contentType: 'application/json', body: JSON.stringify(TEMPLATE) }));

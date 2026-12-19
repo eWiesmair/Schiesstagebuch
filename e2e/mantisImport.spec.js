@@ -181,10 +181,14 @@ test('MantisX: gelöschte Sessions und Einstellungen stehen im JSON-Backup – n
   await page2.goto(APP_URL);
   await page2.click('#homeTileBackup');
   await page2.setInputFiles('#inputImportJson', file);
-  await expect(page2.locator('#confirmMessage')).toContainText('1 gelöschte MantisX-Sessions');
-  await expect(page2.locator('#confirmMessage')).toContainText('Einstellungen (MantisX)');
-  await page2.click('#btnConfirmOk');
-  await expect(page2.locator('#toast')).toContainText('Import: 1 neu');
+  await page2.locator('#sharedImportModal').waitFor();
+  await page2.click('#sharedImportCats [data-category="settings"]');
+  await expect(page2.locator('#sharedImportList li[data-status="new"]')).toContainText('MantisX');
+  await page2.click('#sharedImportCats [data-category="info"]');
+  await expect(page2.locator('#sharedImportList li')).toContainText('Gelöschte MantisX-Sessions');
+  await expect(page2.locator('#sharedImportList li')).toContainText('+1 ID');
+  await page2.click('#btnSharedImportOk');
+  await expect(page2.locator('#toast')).toContainText('Backup: 2 neu'); // Eintrag + Einstellung MantisX
   // Erneut einspielen: nichts Neues (auch nicht die Löschliste)
   await page2.setInputFiles('#inputImportJson', file);
   await expect(page2.locator('#toast')).toContainText('Nichts Neues im Backup');

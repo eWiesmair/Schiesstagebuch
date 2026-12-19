@@ -101,8 +101,8 @@ export function removeDopePoint(combo, pointId) {
   return { ...combo, dope: (combo.dope || []).filter(p => p.id !== pointId) };
 }
 
-// Backup-Import: vorhandene Kombination bleibt, fehlende Messpunkte (nach ID) kommen dazu.
-// takeTruing: IDs, bei denen der Nutzer den Abgleich aus dem Backup gewählt hat (V4) – dann kommen Abgleich (samt
+// Backup-Import: fehlende Messpunkte (nach ID) kommen immer dazu (E2, nichts geht verloren).
+// takeTruing: IDs der Kombinationen, die im Abgleich-Dialog angehakt sind – dann kommen Abgleich (samt
 // „vorher“-Stand) und die Häkchen „im Abgleich verwenden“ der gemeinsamen Messpunkte aus dem Backup (7A).
 export function mergeComboDope(local, incoming, takeTruing = []) {
   const list = Array.isArray(local) ? local : [];
@@ -122,39 +122,6 @@ export function mergeComboDope(local, incoming, takeTruing = []) {
     }
     return next;
   });
-}
-
-// Kurzfassung des Abgleichs einer Kombination für den Vergleich beim Import
-function truingSide(combo, sharedIds) {
-  const dope = combo.dope || [];
-  return {
-    truing: combo.truing || null,
-    used: dope.filter(p => p.use).length,
-    total: dope.length,
-    off: dope.filter(p => sharedIds.has(p.id) && !p.use).map(p => p.id).sort()
-  };
-}
-
-/**
- * V4: Kombinationen, deren Abgleich im Backup anders ist als hier (Abgleich selbst oder Häkchen „im Abgleich
- * verwenden“ gemeinsamer Messpunkte, sofern eine Seite abgeglichen ist). Liefert
- * [{ id, local, file, newer: 'file' | 'local' | '' }] – local/file: { truing, used, total }; newer nach Abgleich-Datum.
- */
-export function planComboTruing(local, incoming) {
-  const files = new Map(sanitizeComboList(incoming).map(c => [c.id, c]));
-  const out = [];
-  (Array.isArray(local) ? local : []).forEach(c => {
-    const other = files.get(c.id);
-    if (!other || (!c.truing && !other.truing)) return;
-    const shared = new Set((c.dope || []).map(p => p.id).filter(id => (other.dope || []).some(p => p.id === id)));
-    const a = truingSide(c, shared);
-    const b = truingSide(other, shared);
-    if (JSON.stringify([a.truing, a.off]) === JSON.stringify([b.truing, b.off])) return;
-    const at = (t) => (t && t.at) || '';
-    const newer = at(b.truing) > at(a.truing) ? 'file' : at(a.truing) > at(b.truing) ? 'local' : '';
-    out.push({ id: c.id, local: { truing: a.truing, used: a.used, total: a.total }, file: { truing: b.truing, used: b.used, total: b.total }, newer });
-  });
-  return out;
 }
 
 /* --------------------------------- Abgleich --------------------------------- */

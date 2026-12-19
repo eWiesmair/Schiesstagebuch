@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  authorityResultLabel, authorityTypeLabel, isFollowUpDue, listAuthorities, mergeAuthorityLog,
+  authorityResultLabel, authorityTypeLabel, isFollowUpDue, listAuthorities,
   sanitizeAuthorityEntry, sanitizeAuthorityLog, summarizeAuthorityLog
 } from '../src/js/core/authority.js';
 import { buildBackupObject } from '../src/js/core/backup.js';
@@ -49,20 +49,6 @@ describe('Behördenkontakte: Liste', () => {
     ], NOW);
     expect(list.map(e => [e.id, e.date])).toEqual([['b', '2026-01-15'], ['a', '2025-05-02']]);
     expect(sanitizeAuthorityLog('kein Array')).toEqual([]);
-  });
-
-  it('führt beim Import zusammen: neu ergänzt, nur neuere Stände ersetzt', () => {
-    const existing = [entry({ id: 'a', subject: 'alt', updatedAt: '2026-01-01T00:00:00Z' }), entry({ id: 'b', subject: 'lokal', updatedAt: '2026-05-01T00:00:00Z' })];
-    const incoming = [
-      entry({ id: 'a', subject: 'neu', updatedAt: '2026-02-01T00:00:00Z' }),
-      entry({ id: 'b', subject: 'älter', updatedAt: '2026-04-01T00:00:00Z' }),
-      entry({ id: 'c', date: '2026-11-11', updatedAt: '2026-11-11T00:00:00Z' })
-    ];
-    const { list, added, updated } = mergeAuthorityLog(existing, incoming, NOW);
-    expect([added, updated]).toEqual([1, 1]);
-    expect(Object.fromEntries(list.map(e => [e.id, e.subject]))).toEqual({ a: 'neu', b: 'lokal', c: '' });
-    expect(list[0].id).toBe('c');
-    expect(mergeAuthorityLog(existing, undefined, NOW)).toMatchObject({ added: 0, updated: 0 });
   });
 
   it('erkennt fällige Fristen und fasst zusammen', () => {

@@ -175,7 +175,7 @@ Anmeldung einmal je Gerät mit Benutzername + Passwort; danach jede Anfrage mit 
   "changes":  [ /* alle Datensätze mit rev > since, außer den gerade angenommenen */ ] }
 ```
 
-**Regeln (wie beim heutigen JSON-Import, `planImport`):**
+**Regeln (wie beim früheren JSON-Import, vor dem Abgleich-Dialog):**
 - Pro Datensatz gewinnt der neuere `updatedAt` („neuester gewinnt“). Gleich alt → unverändert.
 - Server: nimmt nur an, wenn neuer als gespeichert; vergibt `rev`; Zeitstempel weit in der Zukunft werden auf
   „jetzt“ gekürzt (wie `clampFutureTimestamps`).

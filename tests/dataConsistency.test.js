@@ -5,11 +5,10 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { MASTER_LIST_KEYS, mergeBackupMasterList } from '../src/js/core/masterLists.js';
-import {
-  buildBackupObject, extractBackupSessions, mergeBackupMantisIds, normalizeImportedSession, planBackupSettings,
-  sanitizeBackupSettings
-} from '../src/js/core/backup.js';
+import { MASTER_LIST_KEYS, MASTER_LISTS } from '../src/js/core/masterLists.js';
+import { buildBackupObject, extractBackupSessions, normalizeImportedSession, sanitizeBackupSettings } from '../src/js/core/backup.js';
+import { applyRestoreSelection, planBackupRestore } from '../src/js/core/backupPlan.js';
+import { isSelectableShareItem, shareItemKey } from '../src/js/core/share.js';
 import * as cloudSetup from '../src/js/core/cloudSetup.js';
 import * as cloudSync from '../src/js/core/cloudSync.js';
 import * as constants from '../src/js/core/constants.js';
@@ -88,7 +87,7 @@ function fullSample() {
   Object.entries(SYNC_LIST_KINDS).forEach(([key, kind]) => {
     meta[key] = [{ id: `${kind}-1`, name: `Test ${kind}`, updatedAt: '2026-12-01T10:00:00.000Z' }];
   });
-  meta[SHOOTER_META_KEY] = { firstName: 'Max', lastName: 'Muster', country: 'AT' };
+  meta[SHOOTER_META_KEY] = { name: 'Max Muster', city: 'Linz', country: 'Österreich' }; // Felder wie sanitizeShooter (core/people.js)
   meta[MANTIS_DELETED_META_KEY] = ['12345'];
   meta.mantisEnabled = true;
   meta.laserEnabled = true;
@@ -138,10 +137,30 @@ describe('Datenkonsistenz: lokale DB ↔ Cloud-Abgleich ↔ JSON-Backup', () => 
   it('der Backup-Import übernimmt jeden synchronisierten Meta-Schlüssel', () => {
     const { meta, sessions } = fullSample();
     const backup = JSON.parse(JSON.stringify(buildBackupObject({ sessions, ...meta, shooter: meta[SHOOTER_META_KEY] })));
-    // Einstellungen und MantisX-Löschliste: reine Planungsfunktionen
-    expect(Object.keys(planBackupSettings({}, backup.settings)).sort()).toEqual([...SYNC_SETTING_KEYS].sort());
     expect(Object.keys(sanitizeBackupSettings(backup.settings)).sort()).toEqual([...SYNC_SETTING_KEYS].sort());
-    expect(mergeBackupMantisIds([], backup.mantisDeletedIds).added).toBe(1);
+    // Abgleich-Dialog (core/backupPlan.js) auf einem leeren Gerät, alles angehakt: jeder Schlüssel kommt an
+    const emptyDevice = {
+      sessions: [], ...Object.fromEntries(MASTER_LIST_KEYS.map(k => [k, []])), shooter: null,
+      settings: Object.fromEntries(SYNC_SETTING_KEYS.map(k => [k, null])), mantisDeletedIds: []
+    };
+    const restoreAll = (current, file) => {
+      const { plan } = planBackupRestore(current, file);
+      const all = new Set(plan.flatMap(p => p.items.filter(isSelectableShareItem).map(it => shareItemKey(p.id, it.index))));
+      return applyRestoreSelection(current, file, plan, all, shareItemKey);
+    };
+    const result = restoreAll(emptyDevice, backup);
+    const arrived = {
+      ...result.meta, [SHOOTER_META_KEY]: result.shooter, [MANTIS_DELETED_META_KEY]: result.mantisDeletedIds, ...result.settings
+    };
+    const where = (key) => `Backup-Import ${key} (core/backupPlan.js: planBackupRestore/applyRestoreSelection)`;
+    SYNC_META_KEYS.forEach(key => {
+      // Listen kommen geprüft an (wie beim Laden: sanitize der Tabelle); sonst gleicher Wert
+      const def = MASTER_LISTS.find(l => l.key === key);
+      if (def) expect(arrived[key] || [], where(key)).toEqual(def.sanitize(meta[key]));
+      else if (key === SHOOTER_META_KEY) expect(arrived[key], where(key)).toMatchObject(meta[key]);
+      else expect(arrived[key], where(key)).toEqual(meta[key]);
+    });
+    expect(result.sessions.map(s => s.id)).toEqual(['s-1']);
     // Listen: jede synchronisierte Liste steht in der Stammdaten-Tabelle (core/masterLists.js) und kommt beim
     // Zusammenführen vollständig an; applyImport (ui/backup.js) speichert jede Liste der Tabelle und die Schützendaten
     expect([...MASTER_LIST_KEYS].sort(), 'core/masterLists.js: MASTER_LISTS ↔ journal.js: SYNC_LIST_KINDS').toEqual(Object.keys(SYNC_LIST_KINDS).sort());
@@ -159,18 +178,20 @@ describe('Datenkonsistenz: lokale DB ↔ Cloud-Abgleich ↔ JSON-Backup', () => 
     };
     expect(Object.keys(valid).sort(), 'Testdaten je Stammdaten-Liste ergänzen').toEqual([...MASTER_LIST_KEYS].sort());
     MASTER_LIST_KEYS.forEach(key => {
-      const file = JSON.parse(JSON.stringify(buildBackupObject({ sessions: [], [key]: [valid[key]] })))[key];
+      const file = JSON.parse(JSON.stringify(buildBackupObject({ sessions: [], [key]: [valid[key]] })));
       const other = { ...valid[key], id: `${valid[key].id}-alt`, name: `${valid[key].name || ''} B`.trim(), product: 'Test B' };
-      const ids = (list) => list.map(r => r.id).sort();
-      expect(ids(mergeBackupMasterList(key, [], file)), `Backup-Import ${key} (leer)`).toEqual([valid[key].id]);
-      expect(ids(mergeBackupMasterList(key, [other], file)), `Backup-Import ${key} (ergänzt)`).toEqual([other.id, valid[key].id].sort());
+      const ids = (list) => (list || []).map(r => r.id).sort();
+      expect(ids(restoreAll(emptyDevice, file).meta[key]), `Backup-Import ${key} (leer)`).toEqual([valid[key].id]);
+      expect(ids(restoreAll({ ...emptyDevice, [key]: [other] }, file).meta[key]), `Backup-Import ${key} (ergänzt)`).toEqual([other.id, valid[key].id].sort());
     });
     const src = read('src/js/ui/backup.js');
     const applyImport = src.slice(src.indexOf('async function applyImport'));
+    expect(applyImport.includes('applyRestoreSelection('), 'ui/backup.js applyImport: applyRestoreSelection').toBe(true);
     expect(applyImport.includes('for (const key of MASTER_LIST_KEYS)'), 'ui/backup.js applyImport: Schleife über MASTER_LIST_KEYS').toBe(true);
     expect(applyImport.includes('await dbSetMeta(key, store[key])'), 'ui/backup.js applyImport: dbSetMeta(key, …)').toBe(true);
     expect(applyImport.includes(`dbSetMeta('${SHOOTER_META_KEY}'`), `ui/backup.js applyImport: dbSetMeta('${SHOOTER_META_KEY}', …)`).toBe(true);
     expect(applyImport.includes('dbSetMeta(MANTIS_DELETED_META_KEY')).toBe(true);
+    expect(applyImport.includes('Object.entries(result.settings)'), 'ui/backup.js applyImport: Einstellungen speichern').toBe(true);
   });
 
   it('jedes Feld der Backup-Datei ist dokumentiert', () => {
