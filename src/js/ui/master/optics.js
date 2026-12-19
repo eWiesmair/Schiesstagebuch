@@ -15,6 +15,7 @@ import { closeComboForm, renderComboList } from './combos.js';
 import { renderWeaponBallistics } from './weapons.js';
 import { formatPlain } from '../../core/format.js';
 import { persist } from '../persist.js';
+import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
 
 const unitLabel = (unit) => (unit === 'moa' ? 'MOA' : 'mrad');
 
@@ -45,8 +46,7 @@ function renderOpticList() {
   store.customOptics.forEach(o => wrap.appendChild(createMasterRow({
     title: o.name,
     subtitle: describeOptic(o),
-    onEdit: () => openOpticForm(o.id),
-    onRemove: () => confirmRemoveOptic(o.id)
+    onOpen: () => openRecord('optic', o.id)
   })));
 }
 
@@ -178,7 +178,7 @@ async function saveOpticForm() {
   store.customOptics = sanitizeOpticList(existing
     ? store.customOptics.map(o => (o.id === rec.id ? rec : o))
     : [...store.customOptics, rec]);
-  closeOpticForm();
+  recordSaved(rec.id);
   renderOpticList();
   showToast(existing ? 'Optik aktualisiert' : `${rec.name} angelegt`);
   await persist('customOptics', store.customOptics);
@@ -189,13 +189,51 @@ function confirmRemoveOptic(id) {
   if (!o) return;
   confirmRemoveMaster({
     kind: 'optic', id, storeKey: 'customOptics', label: 'Optik', name: o.name,
-    isEditing: () => store.opticEditId === id, closeForm: closeOpticForm, rerender: renderOpticList
+    rerender: renderOpticList
   });
 }
 
+// Detailseite (ui/itemPage.js)
+function opticFacts(o) {
+  const unit = unitLabel(o.unit);
+  const angle = (v) => (v === null || v === undefined ? '' : `${formatPlain(v)} ${unit}`);
+  const reticle = findReticle(o.reticleId);
+  const mag = o.magMin !== null && o.magMax !== null
+    ? (o.magMin === o.magMax ? `${formatPlain(o.magMin)}×` : `${formatPlain(o.magMin)}–${formatPlain(o.magMax)}×`) : '';
+  return [
+    ['Bildebene', o.focalPlane === 'sfp' ? 'SFP (2. Ebene)' : 'FFP (1. Ebene)'],
+    ['Kalibriert bei', o.focalPlane === 'sfp' && o.calibrationMag !== null ? `${formatPlain(o.calibrationMag)}×` : ''],
+    ['Vergrößerung', mag], ['Einheit', o.unit === 'moa' ? 'MOA' : 'mrad (MIL)'],
+    ['Klickwert', o.clickValue !== null ? `${angle(o.clickValue)} je Klick` : ''],
+    ['Verstellweg Höhe', angle(o.travelElevation)], ['Verstellweg Seite', angle(o.travelWindage)],
+    ['Türme', o.turretCaps ? 'mit Schutzkappen' : ''],
+    ['Zero-Stop', o.zeroStop ? (o.travelAboveZero !== null ? `ja, ${angle(o.travelAboveZero)} über Null` : 'ja') : ''],
+    ['Absehen', reticle ? `${reticle.name} (${reticle.maker})` : o.reticleName],
+    ['Bemerkung', o.remark]
+  ];
+}
+
+// Vorschau des Absehens (wie im Formular), nur für gezeichnete Katalog-Absehen
+function opticPreview(o) {
+  const drawable = o.reticleId ? drawableReticle({ reticleId: o.reticleId }) : null;
+  if (!drawable) return null;
+  const box = document.createElement('div');
+  box.className = 'w-32 h-32 mx-auto rounded-full';
+  box.setAttribute('role', 'img');
+  box.setAttribute('aria-label', 'Vorschau des Absehens');
+  box.innerHTML = reticleSvg(drawable, { half: drawable.kind === 'vpa2' ? 11 : drawable.kind === 'cdr' ? 48 : 7, id: 'recordRetPrev' });
+  return box;
+}
+
 export function bindOpticEvents() {
-  byId('btnNewOptic').addEventListener('click', () => openOpticForm());
-  byId('btnOpticFormCancel').addEventListener('click', closeOpticForm);
+  registerRecordKind({
+    kind: 'optic', label: 'Optik', newTitle: 'Neue Optik', formId: 'opticForm',
+    find: (id) => store.customOptics.find(o => o.id === id) || null,
+    title: (o) => o.name, facts: opticFacts, extra: opticPreview,
+    open: openOpticForm, close: closeOpticForm, remove: confirmRemoveOptic
+  });
+  byId('btnNewOptic').addEventListener('click', () => newRecord('optic'));
+  byId('btnOpticFormCancel').addEventListener('click', cancelRecordEdit);
   byId('btnOpticFormSave').addEventListener('click', saveOpticForm);
   byId('opticFormCatalog').addEventListener('change', applyCatalogChoice);
   document.querySelectorAll('.optic-form-input').forEach(el => {

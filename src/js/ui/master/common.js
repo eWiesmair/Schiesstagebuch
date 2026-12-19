@@ -4,6 +4,8 @@ import { store } from '../../store.js';
 import { bindCollapsibleSections, setSectionOpen, setSectionSummary } from '../collapsible.js';
 import { deleteWithUndo, showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
+import { recordRemoved } from '../itemPage.js';
+import { displayHomepage, phoneHref } from '../../core/ranges.js';
 import { persist } from '../persist.js';
 
 export const CHOICE_BASE = 'p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95';
@@ -16,38 +18,45 @@ export function setError(id, message) {
   el.classList.toggle('hidden', !message);
 }
 
-// Listenzeile mit Titel, Untertitel, optionalen Details, Bearbeiten und Löschen
-export function createMasterRow({ icon, title, subtitle, details, onEdit, onRemove, removeTitle }) {
-  const row = document.createElement('div');
-  row.className = 'flex items-center gap-3 px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/10';
+// Listenzeile (Nutzer G1 A): ganze Zeile öffnet die Detailseite (ui/itemPage.js), rechts nur „›“.
+// label: Name für die Ansage „… öffnen“ (Standard: Titel)
+export function createMasterRow({ icon, title, subtitle, label, onOpen }) {
+  const row = document.createElement('button');
+  row.type = 'button';
+  row.className = 'w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl bg-tactical-950 hover:bg-tactical-800 border border-white/10 text-left transition active:scale-[0.99]';
+  row.setAttribute('aria-label', `${label || title} öffnen`);
   if (icon) row.appendChild(icon);
-  const text = document.createElement('div');
+  const text = document.createElement('span');
   text.className = 'min-w-0 flex-1';
-  const t = document.createElement('div');
-  t.className = 'text-sm font-semibold text-white truncate';
+  const t = document.createElement('span');
+  t.className = 'block text-sm font-semibold text-white truncate';
   t.textContent = title;
   text.appendChild(t);
   if (subtitle) {
-    const st = document.createElement('div');
-    st.className = 'text-[11px] text-slate-400 truncate';
+    const st = document.createElement('span');
+    st.className = 'block text-[11px] text-slate-400 truncate';
     st.textContent = subtitle;
     text.appendChild(st);
   }
-  if (details) text.appendChild(details);
   row.appendChild(text);
-  const mk = (label, cls, aria, fn) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = `shrink-0 px-2.5 py-1.5 rounded-lg text-sm transition ${cls}`;
-    b.textContent = label;
-    b.setAttribute('aria-label', aria);
-    b.title = aria;
-    b.addEventListener('click', fn);
-    return b;
-  };
-  row.appendChild(mk('✎', 'text-slate-400 hover:text-gold-300 hover:bg-white/5', `${title} bearbeiten`, onEdit));
-  if (onRemove) row.appendChild(mk('×', 'text-slate-400 hover:text-red-400 hover:bg-red-500/15', removeTitle || `${title} löschen`, onRemove));
+  const chevron = document.createElement('span');
+  chevron.className = 'shrink-0 text-lg leading-none text-slate-500';
+  chevron.setAttribute('aria-hidden', 'true');
+  chevron.textContent = '›';
+  row.appendChild(chevron);
+  row.addEventListener('click', onOpen);
   return row;
+}
+
+// Werte-Zeilen und Link-Chips der Detailseite (Adresse, Navigation, Homepage, Telefon, E-Mail)
+export function contactLinks({ route = '', homepage = '', phone = '', email = '', name = '' } = {}) {
+  const links = document.createElement('div');
+  links.className = 'flex flex-wrap gap-1.5';
+  if (route) links.appendChild(contactLink('Navigation ↗', route, `Route zu ${name} in Google Maps`));
+  if (homepage) links.appendChild(contactLink('Homepage ↗', homepage, displayHomepage(homepage)));
+  if (phoneHref(phone)) links.appendChild(contactLink(`☎ ${phone}`, phoneHref(phone), `${phone} anrufen`, false));
+  if (email) links.appendChild(contactLink('E-Mail', `mailto:${email}`, email, false));
+  return links.childElementCount ? links : null;
 }
 
 // Link-Chip (Navigation, Homepage, Telefon, E-Mail) in Listenzeilen
@@ -93,9 +102,9 @@ export function bindMasterSections() {
  * ab, nur ein Hinweis (gesperrt); sonst Rückfrage, Löschen und „Rückgängig“ im Hinweis (ui/dialogs.js deleteWithUndo:
  * stellt ihn unverändert an der alten Stelle wieder her). Store-Schlüssel = Meta-Schlüssel.
  * opts: kind (core/masterRemoval.js), id, storeKey, label („Waffe“), name (Anzeige), note (Zusatz der Rückfrage),
- * isEditing() / closeForm() (offenes Formular dieses Datensatzes), rerender() (Listen/Auswahlfelder neu zeichnen).
+ * rerender() (Listen/Auswahlfelder neu zeichnen). Steht der Datensatz auf der Detailseite offen, geht es zurück zur Liste.
  */
-export function confirmRemoveMaster({ kind, id, storeKey, label, name, note = '', isEditing = () => false, closeForm = () => {}, rerender }) {
+export function confirmRemoveMaster({ kind, id, storeKey, label, name, note = '', rerender }) {
   const index = (store[storeKey] || []).findIndex(x => x && x.id === id);
   if (index < 0) return;
   const record = store[storeKey][index];
@@ -111,7 +120,7 @@ export function confirmRemoveMaster({ kind, id, storeKey, label, name, note = ''
     undone: `${label} wiederhergestellt`,
     remove: () => {
       store[storeKey] = store[storeKey].filter(x => x.id !== id);
-      if (isEditing()) closeForm();
+      recordRemoved(kind, id);
       rerender();
       return persist(storeKey, store[storeKey]);
     },

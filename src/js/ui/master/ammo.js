@@ -1,6 +1,7 @@
 // Stammdaten: Munition – Liste und Formular (Auswahl im Setup des Eintrags: ../ammo.js).
 import {
-  AMMO_VELOCITY_CLASSES, createAmmoId, describeAmmoBallistics, describeAmmoDetails, normalizeBulletWeight,
+  AMMO_VELOCITY_CLASSES, createAmmoId, describeAmmoBallistics, describeAmmoDetails, formatBulletWeight, formatBulletWeightGrams,
+  formatVelocity, normalizeBulletWeight, velocityClassLabel,
   normalizeCaliber, normalizePackSize, normalizeVelocity, normalizeVelocityUnit, sanitizeAmmoBallistics,
   sanitizeAmmoRecord
 } from '../../core/ammo.js';
@@ -13,6 +14,7 @@ import { confirmRemoveMaster, createMasterRow, expandMasterSection, groupHeading
 import { renderComboList } from './combos.js';
 import { applyMasterDataChange } from '../sessions.js';
 import { getSortedAmmo, groupAmmoByCaliber, persistCustomAmmo, renderAmmoPresetsUI } from '../ammo.js';
+import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
 
 export function renderAmmoFormDatalists() {
   const calibers = new Map();
@@ -164,10 +166,7 @@ async function saveAmmoForm({ asNew = false } = {}) {
 
   const editId = asNew ? null : store.ammoEditId;
   const existing = editId ? store.customAmmo.find(a => a.id === editId) : null;
-  if (editId && !existing) {
-    closeAmmoForm();
-    return;
-  }
+  if (editId && !existing) return setError('ammoFormError', 'Dieser Datensatz ist nicht mehr vorhanden.');
 
   const rec = sanitizeAmmoRecord({ ...d, id: existing ? existing.id : createAmmoId(), bulletWeight: weight, velocity, velocityUnit: normalizeVelocityUnit(d.velocityUnit, d.velocity), packSize, ballistics });
   if (!rec) return setError('ammoFormError', 'Bitte die Munition genauer beschreiben.');
@@ -182,7 +181,7 @@ async function saveAmmoForm({ asNew = false } = {}) {
     showToast(`${rec.name} angelegt`);
   }
 
-  closeAmmoForm();
+  recordSaved(rec.id);
   renderAmmoPresetsUI();
   renderAmmoList();
   await persistCustomAmmo();
@@ -197,7 +196,6 @@ function confirmRemoveAmmo(id) {
   if (!rec) return;
   confirmRemoveMaster({
     kind: 'ammo', id, storeKey: 'customAmmo', label: 'Munition', name: rec.name,
-    isEditing: () => store.ammoEditId === id, closeForm: closeAmmoForm,
     rerender: () => { renderAmmoPresetsUI(); renderAmmoList(); }
   });
 }
@@ -221,16 +219,32 @@ export function renderAmmoList() {
     g.items.forEach(a => wrap.appendChild(createMasterRow({
       title: a.name,
       subtitle: [describeAmmoDetails(a), store.ballisticsEnabled ? describeAmmoBallistics(a.ballistics) : ''].filter(Boolean).join(' · '),
-      onEdit: () => openAmmoForm(a.id),
-      onRemove: () => confirmRemoveAmmo(a.id)
+      onOpen: () => openRecord('ammo', a.id)
     })));
   });
 }
 
+// Detailseite (ui/itemPage.js)
+function ammoFacts(a) {
+  const b = a.ballistics;
+  return [
+    ['Hersteller', a.manufacturer], ['Produktlinie', a.product], ['Kaliber', a.caliber], ['Geschosstyp', a.bulletType],
+    ['Gewicht', a.bulletWeight ? `${formatBulletWeight(a.bulletWeight)} / ${formatBulletWeightGrams(a.bulletWeight)}` : ''],
+    ['Geschwindigkeit', velocityClassLabel(a.velocityClass)], ['V0', formatVelocity(a.velocity, a.velocityUnit)],
+    ['Stück / Packung', a.packSize], ['Artikel-Nr.', a.articleNo], ['Los-Nr.', a.lotNo], ['Bemerkung', a.remark],
+    ['Ballistik', store.ballisticsEnabled && b ? describeAmmoBallistics(b) : '']
+  ];
+}
+
 export function bindAmmoFormEvents() {
-  byId('btnNewAmmo').addEventListener('click', () => openAmmoForm());
-  byId('btnAmmoFormClose').addEventListener('click', closeAmmoForm);
-  byId('btnAmmoFormCancel').addEventListener('click', closeAmmoForm);
+  registerRecordKind({
+    kind: 'ammo', label: 'Munition', newTitle: 'Neue Munition', formId: 'ammoForm',
+    find: (id) => store.customAmmo.find(a => a.id === id) || null,
+    title: (a) => a.name, facts: ammoFacts,
+    open: openAmmoForm, close: closeAmmoForm, remove: confirmRemoveAmmo
+  });
+  byId('btnNewAmmo').addEventListener('click', () => newRecord('ammo'));
+  byId('btnAmmoFormCancel').addEventListener('click', cancelRecordEdit);
   byId('btnAmmoFormSave').addEventListener('click', () => saveAmmoForm());
   byId('btnAmmoFormSaveCopy').addEventListener('click', () => saveAmmoForm({ asNew: true }));
   document.querySelectorAll('.ammo-form-input').forEach(inp => {

@@ -22,13 +22,14 @@ import { renderMasterView } from './master.js';
 import { recordView } from './navHistory.js';
 import { renderCanvas } from './preview.js';
 import { renderProofView } from './proof.js';
+import { renderItemPage } from './itemPage.js';
 import { applySettingsPage, parseViewName } from './settingsNav.js';
 import { renderSensorMoveUI } from './sensor.js';
 import { renderSetupCardSummaries } from './setupCards.js';
 import { renderStatsView } from './statsView.js';
 
-const VIEWS = ['home', 'editor', 'logbook', 'entry', 'master', 'stats', 'proof', 'backup', 'ballistics'];
-const VIEW_TITLES = { home: 'Schießtagebuch', editor: 'Erfassen', logbook: 'Tagebuch', entry: 'Eintrag', master: 'Stammdaten', stats: 'Analyse', proof: 'Nachweis', backup: 'Einstellungen', ballistics: 'Ballistik' };
+const VIEWS = ['home', 'editor', 'logbook', 'entry', 'master', 'stats', 'proof', 'backup', 'ballistics', 'item'];
+const VIEW_TITLES = { home: 'Schießtagebuch', editor: 'Erfassen', logbook: 'Tagebuch', entry: 'Eintrag', master: 'Stammdaten', stats: 'Analyse', proof: 'Nachweis', backup: 'Einstellungen', ballistics: 'Ballistik', item: 'Stammdaten' };
 const DEFAULT_DISTANCES = ['10m', '15m', '25m', '50m', '100m', '200m'];
 
 // viewName: Ansicht, bei den Einstellungen auch „backup:<Seite>“ (Unterseite, eigener Verlaufseintrag)
@@ -38,7 +39,7 @@ export function switchView(viewName, { fromHistory = false, openSection = null }
   const parsed = parseViewName(viewName);
   store.activeView = VIEWS.includes(parsed.view) ? parsed.view : 'home';
   const view = store.activeView;
-  if (!fromHistory) recordView(view === 'backup' && parsed.page ? `backup:${parsed.page}` : view);
+  if (!fromHistory) recordView(parsed.page ? `${view}:${parsed.page}` : view);
   VIEWS.forEach(v => {
     const cap = v.charAt(0).toUpperCase() + v.slice(1);
     byId('view' + cap).classList.toggle('hidden', v !== view);
@@ -56,6 +57,7 @@ export function switchView(viewName, { fromHistory = false, openSection = null }
   if (view === 'proof') renderProofView();
   if (view === 'ballistics') renderBallisticsView();
   if (view === 'backup') { applySettingsPage(parsed.page, { openSection }); renderBackupView(); }
+  if (view === 'item') renderItemPage(parsed.page);
   window.scrollTo({ top: 0 });
 }
 

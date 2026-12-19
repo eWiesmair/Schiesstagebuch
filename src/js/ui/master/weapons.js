@@ -2,7 +2,7 @@
 import { normalizeCaliber } from '../../core/ammo.js';
 import {
   applyWeaponToState, describeBarrel, getBarrel, groupWeaponsByType, parseBarrelLength, parseTwist, sanitizeCalibers,
-  sanitizeWeapon, sanitizeWeaponList
+  sanitizeWeapon, sanitizeWeaponList, WEAPON_TYPES
 } from '../../core/masterdata.js';
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
@@ -14,6 +14,7 @@ import { renderComboList } from './combos.js';
 import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, confirmRemoveMaster, createMasterRow, emptyHint, expandMasterSection, groupHeading, setError, setMasterSummary } from './common.js';
 import { formatPlain } from '../../core/format.js';
 import { persist } from '../persist.js';
+import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
 
 const WEAPON_ICON_PATHS = {
   pistol: ['0 0 120 70', 'M10 14h84c4 0 7 2 8 5l3 3h-5v5l-4 3v5l8 27c1 3-1 5-4 5H80c-3 0-5-2-6-5l-7-22H48l-3 7c-1 2-3 3-5 3H30c-3 0-5-2-5-5v-8H14l-4-4V14zm26 19v10h11l3-10H36z'],
@@ -162,8 +163,7 @@ export function renderWeaponList() {
         const barrel = store.ballisticsEnabled ? describeBarrel(getBarrel(w, c)) : '';
         return barrel ? `${c} (${barrel})` : c;
       }).join(' · '),
-      onEdit: () => openWeaponForm(w.id),
-      onRemove: () => confirmRemoveWeapon(w.id)
+      onOpen: () => openRecord('weapon', w.id)
     })));
   });
 }
@@ -220,7 +220,7 @@ async function saveWeaponForm() {
     store.customWeapons.push(rec);
   }
   store.customWeapons = sanitizeWeaponList(store.customWeapons);
-  closeWeaponForm();
+  recordSaved(rec.id);
   renderWeaponList();
   renderAllEditorUI();
   showToast(existing ? 'Waffe aktualisiert' : `${rec.name} angelegt`);
@@ -237,14 +237,29 @@ function confirmRemoveWeapon(id) {
   if (!w) return;
   confirmRemoveMaster({
     kind: 'weapon', id, storeKey: 'customWeapons', label: 'Waffe', name: w.name,
-    isEditing: () => store.weaponEditId === id, closeForm: closeWeaponForm,
     rerender: () => { renderWeaponList(); renderAllEditorUI(); }
   });
 }
 
+// Detailseite (ui/itemPage.js)
+function weaponFacts(w) {
+  const type = WEAPON_TYPES.find(t => t.id === w.icon);
+  return [
+    ['Waffenart', type ? type.label : ''],
+    [w.calibers.length === 1 ? 'Kaliber' : 'Kaliber (Wechselsystem)', w.calibers.join(' · ')],
+    ...(store.ballisticsEnabled ? w.calibers.map(c => [`Lauf ${c}`, describeBarrel(getBarrel(w, c))]) : [])
+  ];
+}
+
 export function bindWeaponEvents() {
-  byId('btnNewWeapon').addEventListener('click', () => openWeaponForm());
-  byId('btnWeaponFormCancel').addEventListener('click', closeWeaponForm);
+  registerRecordKind({
+    kind: 'weapon', label: 'Waffe', newTitle: 'Neue Waffe', formId: 'weaponForm',
+    find: (id) => store.customWeapons.find(w => w.id === id) || null,
+    title: (w) => w.name, facts: weaponFacts, extra: (w) => weaponIconSvg(w.icon),
+    open: openWeaponForm, close: closeWeaponForm, remove: confirmRemoveWeapon
+  });
+  byId('btnNewWeapon').addEventListener('click', () => newRecord('weapon'));
+  byId('btnWeaponFormCancel').addEventListener('click', cancelRecordEdit);
   byId('btnWeaponFormSave').addEventListener('click', saveWeaponForm);
   document.querySelectorAll('.weapon-type-btn').forEach(btn => btn.addEventListener('click', () => {
     weaponFormType = btn.dataset.weaponType;

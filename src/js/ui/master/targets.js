@@ -1,6 +1,6 @@
 // Stammdaten: Scheiben – Maße (maßstabsgetreu) und Punktewertung, Vorlagen, gezeichnete Vorschau.
 import { formatPlain, sortByName } from '../../core/format.js';
-import { describeTarget, sanitizeTarget, TARGET_TEMPLATES } from '../../core/targets.js';
+import { describeTarget, describeTargetScoring, getInnerLabel, sanitizeTarget, TARGET_TEMPLATES } from '../../core/targets.js';
 import { cloneSessionToEditor } from '../../core/model.js';
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
@@ -11,6 +11,7 @@ import { renderTargetPreview } from '../targetSvg.js';
 import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, confirmRemoveMaster, createMasterRow, expandMasterSection, setError, setMasterSummary } from './common.js';
 import { renderProfileList } from './profiles.js';
 import { persist } from '../persist.js';
+import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
 
 let formInnerScoring = 'x';
 
@@ -76,8 +77,7 @@ export function renderTargetList() {
       icon,
       title: t.name,
       subtitle: describeTarget(t),
-      onEdit: () => openTargetForm(t.id),
-      onRemove: store.targets.length > 1 ? () => confirmRemoveTarget(t.id) : null
+      onOpen: () => openRecord('target', t.id)
     }));
   });
 }
@@ -130,7 +130,7 @@ async function saveTargetForm() {
     Object.assign(store.state, cloneSessionToEditor(store.state));
     markDirty();
   }
-  closeTargetForm();
+  recordSaved(rec.id);
   renderTargetList();
   renderProfileList();
   renderAllEditorUI();
@@ -144,13 +144,44 @@ function confirmRemoveTarget(id) {
   confirmRemoveMaster({
     kind: 'target', id, storeKey: 'targets', label: 'Scheibe', name: t.name,
     note: 'Gespeicherte Einträge behalten ihre Scheibe und Wertung.',
-    isEditing: () => store.targetEditId === id, closeForm: closeTargetForm, rerender: renderTargetList
+    rerender: renderTargetList
   });
 }
 
+// Detailseite (ui/itemPage.js)
+function targetFacts(t) {
+  const mm = (v) => (v === null || v === undefined ? '' : `${String(v).replace('.', ',')} mm`);
+  const inner = getInnerLabel(t).long;
+  return [
+    ['Wertung', describeTargetScoring(t)],
+    ['Maßstabsgetreu', t.scaled ? 'ja (Trefferbild, Foto-Auswertung)' : 'nein (ohne Maße)'],
+    ...(t.scaled ? [
+      ['Höchster Ring', t.rings], ['Ø höchster Ring', mm(t.topDiameter)], ['Ringbreite', mm(t.ringWidth)],
+      ['Ø Innenzone', t.innerDiameter ? mm(t.innerDiameter) : 'keine'],
+      ['Wertung Innenzone', t.innerDiameter ? (t.innerScoring === 'plus' ? `${inner} als eigene Zahl (${t.ringMax})` : `${inner} als X`) : ''],
+      ['Spiegel ab Ring', t.blackFrom ? t.blackFrom : 'keiner'], ['Übliches Kaliber', mm(t.caliber)]
+    ] : []),
+    ['Kürzel', t.code]
+  ];
+}
+
+function targetPreview(t) {
+  const box = document.createElement('div');
+  box.className = 'w-40 h-40 mx-auto rounded-lg overflow-hidden';
+  box.innerHTML = renderTargetPreview(t);
+  return box;
+}
+
 export function bindTargetEvents() {
-  byId('btnNewTarget').addEventListener('click', () => openTargetForm());
-  byId('btnTargetFormCancel').addEventListener('click', closeTargetForm);
+  registerRecordKind({
+    kind: 'target', label: 'Scheibe', newTitle: 'Neue Scheibe', formId: 'targetForm',
+    find: (id) => store.targets.find(t => t.id === id) || null,
+    title: (t) => t.name, facts: targetFacts, extra: targetPreview,
+    open: openTargetForm, close: closeTargetForm, remove: confirmRemoveTarget,
+    canRemove: () => store.targets.length > 1 // die letzte Scheibe bleibt
+  });
+  byId('btnNewTarget').addEventListener('click', () => newRecord('target'));
+  byId('btnTargetFormCancel').addEventListener('click', cancelRecordEdit);
   byId('btnTargetFormSave').addEventListener('click', saveTargetForm);
   byId('targetFormTemplate').addEventListener('change', (e) => {
     const tpl = TARGET_TEMPLATES.find(t => t.id === e.target.value);

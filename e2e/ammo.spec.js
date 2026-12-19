@@ -1,4 +1,4 @@
-import { expect, test, visible } from './helpers.js';
+import { backToList, editItem, expect, test, visible } from './helpers.js';
 
 async function openAmmo(page) {
   await page.click('#homeTileMaster');
@@ -29,11 +29,13 @@ test('Munition: alle Angaben pflegen, neues Los als eigener Datensatz', async ({
   await expect(page.locator('#ammoFormDetails')).toContainText('378 m/s');
   await expect(page.locator('#btnAmmoFormSaveCopy')).toBeHidden(); // nur beim Bearbeiten
   await page.click('#btnAmmoFormSave');
+  await expect(page.locator('#itemTitle')).toHaveText('Federal Champion .22 LR 40gr Solid HV (Los A1)');
+  await backToList(page);
   await expect(page.locator('#ammoList')).toContainText('Federal Champion .22 LR 40gr Solid HV (Los A1)');
   await expect(page.locator('#ammoList')).toContainText('Art.-Nr. 510');
 
   // Neues Los aus dem bestehenden Datensatz: der alte bleibt
-  await page.click('#ammoList button[aria-label="Federal Champion .22 LR 40gr Solid HV (Los A1) bearbeiten"]');
+  await editItem(page, 'ammoList', 'Federal Champion .22 LR 40gr Solid HV (Los A1)');
   await expect(page.locator('#ammoFormVelocityClass')).toHaveValue('high');
   await expect(page.locator('#ammoFormVelocity')).toHaveValue('1240');
   await page.click('#btnAmmoFormSaveCopy'); // gleiches Los -> gleiche Bezeichnung
@@ -41,6 +43,8 @@ test('Munition: alle Angaben pflegen, neues Los als eigener Datensatz', async ({
   await page.fill('#ammoFormLotNo', 'A2');
   await page.click('#btnAmmoFormSaveCopy');
   await expect(page.locator('#ammoForm')).toBeHidden();
+  await expect(page.locator('#itemTitle')).toContainText('(Los A2)');
+  await backToList(page);
   await expect(page.locator('#ammoList')).toContainText('(Los A2)');
 
   // Gespeichert wird nach dem Schließen des Formulars (IndexedDB) – vor dem Neuladen abwarten

@@ -33,6 +33,7 @@ import { bindShotPlotEvents, importShotLink } from './ui/shotPlot.js';
 import { bindMantisImportEvents } from './ui/mantisImport.js';
 import { bindDeviceLinkEvents, takeDeviceLinkFromAddress, acceptDeviceLink } from './ui/deviceLink.js';
 import { bindSuggestEvents } from './ui/suggest.js';
+import { bindItemPageEvents } from './ui/itemPage.js';
 import { bindMoveRunEvents } from './ui/moveRun.js';
 import { bindSharedImportEvents } from './ui/sharedImport.js';
 import { readMasterData } from './core/masterLists.js';
@@ -63,7 +64,7 @@ const BIND_EVENTS = [
   bindNavigationEvents, bindDialogEvents, bindEditorEvents, bindExportEvents, bindLogbookEvents, bindStatsEvents,
   bindBackupEvents, bindStorageEvents, bindAboutEvents, bindMasterEvents, bindEntryEvents, bindRecordEvents, bindProofEvents,
   bindCloudEvents, bindShotPlotEvents, bindMantisImportEvents, bindMoveRunEvents, bindSharedImportEvents, bindDeviceLinkEvents,
-  bindSuggestEvents
+  bindSuggestEvents, bindItemPageEvents
 ];
 
 async function init() {

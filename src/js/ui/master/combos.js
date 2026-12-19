@@ -2,15 +2,16 @@
 // dazu eine Kontrolltabelle aus dem Rechenkern (Standardwetter, kein Wind).
 import { normalizeCaliber } from '../../core/ammo.js';
 import { buildSetup, checkRanges, computeShots, resultNotes } from '../../core/ballistics/shots.js';
-import { comboLabel, comboRowText, describeCombo, parseVelocityText, sanitizeCombo, sanitizeComboList } from '../../core/combos.js';
+import { comboLabel, comboRowText, describeCombo, parseVelocityText, resolveCombo, sanitizeCombo, sanitizeComboList } from '../../core/combos.js';
 import { toNumberOrNull } from '../../core/optics.js';
 import { MOA_PER_MRAD } from '../../core/shotPlot.js';
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
 import { addOption, byId, fillSelect } from '../dom.js';
 import { confirmRemoveMaster, createMasterRow, emptyHint, expandMasterSection, setError, setMasterSummary } from './common.js';
-import { formatFixed } from '../../core/format.js';
+import { formatFixed, formatPlain } from '../../core/format.js';
 import { persist } from '../persist.js';
+import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
 
 const refs = () => ({ weapons: store.customWeapons, optics: store.customOptics, ammo: store.customAmmo });
 const byName = (a, b) => a.localeCompare(b, 'de');
@@ -31,25 +32,12 @@ export function renderComboList() {
   [...store.customCombos]
     .map(c => ({ c, label: comboLabel(c, r), text: comboRowText(c, r) }))
     .sort((a, b) => byName(a.label, b.label))
-    .forEach(({ c, label, text }) => {
-      // Ausrüstung und Angaben umbrechen statt abschneiden (Optik-Namen sind lang)
-      const details = document.createElement('div');
-      details.className = 'text-[11px] text-slate-400 leading-snug';
-      [text.gear, describeCombo(c, r)].forEach(line => {
-        const div = document.createElement('div');
-        div.textContent = line;
-        details.appendChild(div);
-      });
-      const row = createMasterRow({
-        title: text.title,
-        details,
-        onEdit: () => openComboForm(c.id),
-        onRemove: () => confirmRemoveCombo(c.id),
-        removeTitle: `${label} löschen`
-      });
-      row.querySelector('button').setAttribute('aria-label', `${label} bearbeiten`);
-      wrap.appendChild(row);
-    });
+    .forEach(({ c, label, text }) => wrap.appendChild(createMasterRow({
+      title: text.title,
+      subtitle: text.gear,
+      label,
+      onOpen: () => openRecord('combo', c.id)
+    })));
 }
 
 // Zusatz im Lösch-Dialog von Waffe, Optik und Munition: " In 2 Kombinationen verwendet."
@@ -208,7 +196,7 @@ async function saveComboForm() {
   store.customCombos = sanitizeComboList(existing
     ? store.customCombos.map(c => (c.id === rec.id ? rec : c))
     : [...store.customCombos, rec]);
-  closeComboForm();
+  recordSaved(rec.id);
   renderComboList();
   showToast(existing ? 'Kombination aktualisiert' : 'Kombination angelegt');
   await persist('customCombos', store.customCombos);
@@ -220,13 +208,33 @@ function confirmRemoveCombo(id) {
   confirmRemoveMaster({
     kind: 'combo', id, storeKey: 'customCombos', label: 'Kombination', name: comboLabel(c, refs()),
     note: 'Waffe, Optik und Munition bleiben erhalten.',
-    isEditing: () => store.comboEditId === id, closeForm: closeComboForm, rerender: renderComboList
+    rerender: renderComboList
   });
 }
 
+// Detailseite (ui/itemPage.js)
+function comboFacts(c) {
+  const r = resolveCombo(c, refs());
+  const num = (v, unit) => (v === null || v === undefined ? '' : `${formatPlain(v)} ${unit}`);
+  return [
+    ['Waffe', r.weapon ? r.weapon.name : 'fehlt'], ['Kaliber', c.caliber], ['Optik', r.optic ? r.optic.name : 'fehlt'],
+    ['Munition', r.ammo ? r.ammo.name : 'fehlt'],
+    ['Visierhöhe', num(c.sightHeightMm, 'mm')], ['Fleck', num(c.zeroDistanceM, 'm')],
+    ['Fleck-Temperatur', num(c.zeroTempC, '°C')], ['Fleck-Luftdruck', num(c.zeroPressureHpa, 'hPa')],
+    ['V0 gemessen', num(c.measuredV0, 'm/s')], ['Bemerkung', c.remark],
+    ['Hinweis', describeCombo(c, refs()).includes('fehlt') ? describeCombo(c, refs()) : '']
+  ];
+}
+
 export function bindComboEvents() {
-  byId('btnNewCombo').addEventListener('click', () => openComboForm());
-  byId('btnComboFormCancel').addEventListener('click', closeComboForm);
+  registerRecordKind({
+    kind: 'combo', label: 'Kombination', newTitle: 'Neue Kombination', formId: 'comboForm',
+    find: (id) => store.customCombos.find(c => c.id === id) || null,
+    title: (c) => comboLabel(c, refs()), facts: comboFacts,
+    open: openComboForm, close: closeComboForm, remove: confirmRemoveCombo
+  });
+  byId('btnNewCombo').addEventListener('click', () => newRecord('combo'));
+  byId('btnComboFormCancel').addEventListener('click', cancelRecordEdit);
   byId('btnComboFormSave').addEventListener('click', saveComboForm);
   byId('comboFormWeapon').addEventListener('change', () => fillCaliberAndAmmo('', byId('comboFormAmmo').value));
   byId('comboFormCaliber').addEventListener('change', () => fillCaliberAndAmmo(byId('comboFormCaliber').value, byId('comboFormAmmo').value));

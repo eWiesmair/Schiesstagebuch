@@ -1,4 +1,4 @@
-import { captureHits, expect, goHome, saveSession, test, visible } from './helpers.js';
+import { backToList, captureHits, editItem, expect, goHome, removeItem, saveSession, test, visible } from './helpers.js';
 
 test('Stammdaten: Schütze und mehrere Vereine anlegen', async ({ page }) => {
   await page.click('#homeTileMaster');
@@ -14,16 +14,28 @@ test('Stammdaten: Schütze und mehrere Vereine anlegen', async ({ page }) => {
   await page.fill('#shooterFormBirthDate', '1980-05-23');
   await page.fill('#shooterFormCity', 'Linz');
   await page.click('#btnShooterFormSave');
+  // Nach dem Speichern: Detailseite (nur lesen); Schützendaten lassen sich nicht löschen
+  await expect(page.locator('#itemTitle')).toHaveText('Max Mustermann');
+  await expect(page.locator('#itemFacts')).toContainText('23.05.1980');
+  await expect(page.locator('#btnItemDelete')).toBeHidden();
+  await backToList(page);
   await expect(page.locator('#shooterView')).toContainText('geb. 23.05.1980');
+  await expect(page.locator('#btnEditShooter')).toBeHidden();
+  await editItem(page, 'shooterView', 'Max Mustermann');
+  await expect(page.locator('#shooterFormCity')).toHaveValue('Linz');
+  await page.click('#btnShooterFormCancel'); // unverändert: keine Rückfrage
+  await expect(page.locator('#itemDetail')).toBeVisible();
+  await backToList(page);
 
   for (const [name, no] of [['SV Musterdorf', '0815'], ['IPSC Club Beispiel', 'A-77']]) {
     await page.click('#btnNewClub');
     await page.fill('#clubFormName', name);
     await page.fill('#clubFormMemberNo', no);
     await page.click('#btnClubFormSave');
+    await backToList(page);
   }
   // Wie beim Schießstand: Adresse, Homepage (geprüft) und Links
-  await page.click('#clubList button[aria-label="SV Musterdorf bearbeiten"]');
+  await editItem(page, 'clubList', 'SV Musterdorf');
   await page.fill('#clubFormHomepage', 'javascript:alert(1)');
   await page.click('#btnClubFormSave');
   await expect(page.locator('#clubFormError')).toContainText('gültige Homepage');
@@ -31,16 +43,22 @@ test('Stammdaten: Schütze und mehrere Vereine anlegen', async ({ page }) => {
   await page.fill('#clubFormCity', 'Linz');
   await page.fill('#clubFormPhone', '+43 732 123456');
   await page.click('#btnClubFormSave');
-  const club = page.locator('#clubList > div', { hasText: 'SV Musterdorf' });
+  const club = page.locator('#itemFacts');
   await expect(club).toContainText('Linz, Österreich');
   await expect(club.locator('a', { hasText: 'Homepage' })).toHaveAttribute('href', 'https://www.sv-musterdorf.at');
   await expect(club.locator('a', { hasText: 'Navigation' })).toHaveCount(1);
   await expect(club.locator('a[href^="tel:"]')).toHaveCount(1);
+  await expect(page.locator('#itemUsage')).toBeHidden(); // Vereine: keine „Verwendet in“-Box
+  await backToList(page);
+  await expect(page.locator('#clubList')).toContainText('Linz, Österreich');
   await page.click('#btnNewClub');
   await page.fill('#clubFormName', 'sv musterdorf');
   await page.click('#btnClubFormSave');
   await expect(page.locator('#clubFormError')).toContainText('bereits vorhanden');
-  await page.click('#btnClubFormCancel');
+  await page.click('#btnClubFormCancel'); // geändert: Rückfrage
+  await expect(page.locator('#confirmModal')).toContainText('Änderungen verwerfen?');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#viewMaster')).toBeVisible();
 
   await page.reload();
   await page.click('#homeTileMaster');
@@ -50,8 +68,9 @@ test('Stammdaten: Schütze und mehrere Vereine anlegen', async ({ page }) => {
   await expect(page.locator('#masterClubs .collapse-summary')).toHaveText('2');
 
   await page.click('#masterClubs .collapse-toggle');
-  await page.click('#clubList button[aria-label="IPSC Club Beispiel löschen"]');
+  await removeItem(page, 'clubList', 'IPSC Club Beispiel');
   await page.click('#btnConfirmOk');
+  await expect(page.locator('#viewMaster')).toBeVisible();
   await expect(page.locator('#clubList')).not.toContainText('IPSC Club Beispiel');
 });
 
@@ -143,6 +162,11 @@ test('Nachweis: Behördenkontakte & Kontrollen erfassen, bearbeiten, löschen', 
   await page.fill('#authorityFormNote', 'Tresor kontrolliert');
   await page.click('#btnAuthorityFormSave');
   await expect(page.locator('#authorityForm')).toBeHidden();
+  await expect(page.locator('#headerTitle')).toHaveText('Nachweis');
+  await expect(page.locator('#itemTitle')).toHaveText('10.02.2026 · Kontrolle');
+  await expect(page.locator('#itemFacts')).toContainText('Ohne Beanstandung');
+  await backToList(page);
+  await visible(page, 'viewProof');
 
   // Zweiter Eintrag mit fälliger Frist
   await page.click('#btnNewAuthority');
@@ -153,20 +177,22 @@ test('Nachweis: Behördenkontakte & Kontrollen erfassen, bearbeiten, löschen', 
   await page.selectOption('#authorityFormResult', 'pending');
   await page.fill('#authorityFormFollowUp', '2020-01-31');
   await page.click('#btnAuthorityFormSave');
+  await backToList(page);
 
-  const rows = page.locator('#authorityList > div');
+  const rows = page.locator('#authorityList > button');
   await expect(rows).toHaveCount(2);
   await expect(rows.first()).toContainText('10.02.2026 · Kontrolle'); // neueste zuerst
-  await expect(rows.first()).toContainText('GZ: LLS-2026-123');
+  await expect(rows.first()).toContainText('BH Linz-Land');
   await expect(rows.first()).toContainText('Ohne Beanstandung');
   await expect(rows.nth(1)).toContainText('⚠ Frist 31.01.2020');
   await expect(page.locator('#authoritySummary')).toContainText('Letzte Kontrolle / Überprüfung: 10.02.2026');
   await expect(page.locator('#authoritySummary')).toContainText('Frist fällig: 31.01.2020');
 
-  // Escape schließt das Formular
+  // Escape schließt das (unveränderte) Formular
   await page.click('#btnNewAuthority');
   await page.keyboard.press('Escape');
   await expect(page.locator('#authorityForm')).toBeHidden();
+  await visible(page, 'viewProof');
 
   // Nach Neuladen vorhanden; Startseite zeigt die fällige Frist
   await page.reload();
@@ -176,16 +202,20 @@ test('Nachweis: Behördenkontakte & Kontrollen erfassen, bearbeiten, löschen', 
   await expect(rows).toHaveCount(2);
 
   // Bearbeiten: Frist erledigt -> keine Warnung mehr
-  await rows.nth(1).locator('button[aria-label$="bearbeiten"]').click();
-  await expect(page.locator('#authorityFormTitle')).toHaveText('Eintrag bearbeiten');
+  await editItem(page, 'authorityList', 'Eintrag vom 05.01.2026');
+  await expect(page.locator('#itemKind')).toHaveText('Behördenkontakt bearbeiten');
+  await expect(page.locator('#itemTitle')).toHaveText('05.01.2026 · Schreiben');
   await expect(page.locator('#authorityFormSubject')).toHaveValue('Nachreichung Unterlagen');
   await page.selectOption('#authorityFormResult', 'ok');
   await page.click('#btnAuthorityFormSave');
+  await expect(page.locator('#itemFacts')).not.toContainText('⚠');
+  await backToList(page);
   await expect(page.locator('#authorityList')).not.toContainText('⚠');
 
   // Löschen
-  await page.click('#authorityList button[aria-label="Eintrag vom 05.01.2026 löschen"]');
+  await removeItem(page, 'authorityList', 'Eintrag vom 05.01.2026');
   await page.click('#btnConfirmOk');
+  await visible(page, 'viewProof');
   await expect(rows).toHaveCount(1);
 
   // Hinweis-Link öffnet die Schützendaten in den Stammdaten

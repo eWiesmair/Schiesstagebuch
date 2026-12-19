@@ -1,4 +1,4 @@
-import { captureHits, expect, goHome, saveSession, test, visible } from './helpers.js';
+import { backToList, captureHits, editItem, expect, goHome, openItem, saveSession, test, visible } from './helpers.js';
 
 // Stammdaten sind über IDs mit den Einträgen verknüpft: Umbenennen wirkt auf alle Einträge.
 
@@ -13,13 +13,16 @@ async function createMasterData(page) {
   await page.fill('#weaponFormName', 'Pistole Alt');
   await page.fill('#weaponFormCaliber', '9×19');
   await page.click('#btnWeaponFormSave');
+  await backToList(page);
   await page.click('#btnNewAmmo');
   await page.fill('#ammoFormManufacturer', 'Hersteller Alt');
   await page.fill('#ammoFormCaliber', '9×19');
   await page.click('#btnAmmoFormSave');
+  await backToList(page);
   await page.click('#btnNewRange');
   await page.fill('#rangeFormName', 'Stand Alt');
   await page.click('#btnRangeFormSave');
+  await backToList(page);
   await expect(page.locator('#rangeList')).toContainText('Stand Alt');
   await goHome(page);
 }
@@ -31,17 +34,20 @@ async function renameAll(page) {
     const toggle = page.locator(`#${id} .collapse-toggle`);
     if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
   }
-  await page.click('#weaponList button[aria-label="Pistole Alt bearbeiten"]');
+  await editItem(page, 'weaponList', 'Pistole Alt');
   await page.fill('#weaponFormName', 'Pistole Neu');
   await page.click('#btnWeaponFormSave');
+  await backToList(page);
   await expect(page.locator('#weaponList')).toContainText('Pistole Neu');
-  await page.click('#ammoList button[aria-label="Hersteller Alt 9×19 bearbeiten"]');
+  await editItem(page, 'ammoList', 'Hersteller Alt 9×19');
   await page.fill('#ammoFormManufacturer', 'Hersteller Neu');
   await page.click('#btnAmmoFormSave');
+  await backToList(page);
   await expect(page.locator('#ammoList')).toContainText('Hersteller Neu');
-  await page.click('#rangeList button[aria-label="Stand Alt bearbeiten"]');
+  await editItem(page, 'rangeList', 'Stand Alt');
   await page.fill('#rangeFormName', 'Stand Neu');
   await page.click('#btnRangeFormSave');
+  await backToList(page);
   await expect(page.locator('#rangeList')).toContainText('Stand Neu');
   await goHome(page);
 }
@@ -83,7 +89,10 @@ test('Umbenennen von Waffe, Munition und Stand wirkt auf gespeicherte Einträge'
   // Löschen fragt mit Anzahl der verwendenden Einträge; der Eintrag behält den Namen
   await goHome(page);
   await openMaster(page);
-  await page.click('#weaponList button[aria-label="Pistole Neu löschen"]');
+  await openItem(page, 'weaponList', 'Pistole Neu');
+  await page.click('#itemUsage .collapse-toggle');
+  await expect(page.locator('#itemUsageBody')).toContainText('In 1 Eintrag im Tagebuch');
+  await page.click('#btnItemDelete');
   await expect(page.locator('#confirmModal')).toContainText('In 1 Eintrag verwendet');
   await page.click('#btnConfirmOk');
   await page.reload();

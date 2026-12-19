@@ -1,6 +1,6 @@
 // Stammdaten: Schießstände (Adresse, Kontakt, Distanzen, Öffnungszeiten).
 import {
-  buildMapsRouteUrl, DEFAULT_RANGE_COUNTRY, displayHomepage, formatRangeAddress, getOpeningNotes, getOpeningRows, phoneHref,
+  buildMapsRouteUrl, DEFAULT_RANGE_COUNTRY, displayHomepage, formatRangeAddress, getOpeningNotes, getOpeningRows,
   RANGE_COUNTRIES, RANGE_DISTANCE_OPTIONS, sanitizeRange, sanitizeRangeList, WEEKDAYS
 } from '../../core/ranges.js';
 import { sortByName } from '../../core/format.js';
@@ -9,8 +9,9 @@ import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { renderAllEditorUI } from '../editor.js';
 import { applyMasterDataChange } from '../sessions.js';
-import { confirmRemoveMaster, contactLink, createMasterRow, emptyHint, expandMasterSection, setError, setMasterSummary } from './common.js';
+import { confirmRemoveMaster, contactLinks, createMasterRow, emptyHint, expandMasterSection, setError, setMasterSummary } from './common.js';
 import { persist } from '../persist.js';
+import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
 
 // Textfelder des Formulars (Land, Distanzen und Öffnungszeiten werden eigens behandelt)
 const RANGE_FIELDS = {
@@ -82,58 +83,42 @@ function readRangeHours() {
   return out;
 }
 
-function rangeDetails(r) {
-  const box = document.createElement('div');
-  box.className = 'mt-1.5 space-y-1.5';
-  const text = (t, cls = 'text-[11px] text-slate-400 break-words') => {
-    const p = document.createElement('p');
-    p.className = cls;
-    p.textContent = t;
-    box.appendChild(p);
-  };
-  if (r.distances.length) text(`Distanzen: ${r.distances.join(', ')}`);
-
-  // Öffnungszeiten: jeder Tag eine eigene Zeile, darunter die Hinweise
+// Öffnungszeiten für die Detailseite: jeder Tag eine eigene Zeile, darunter die Hinweise
+function openingHoursNode(r) {
   const rows = getOpeningRows(r.openingHours);
   const notes = getOpeningNotes(r);
-  if (rows.length || notes.length) {
-    const block = document.createElement('div');
-    block.className = 'text-[11px] text-slate-400';
-    const head = document.createElement('div');
-    head.className = 'font-semibold text-slate-300';
-    head.textContent = 'Öffnungszeiten';
-    block.appendChild(head);
-    if (rows.length) {
-      const grid = document.createElement('div');
-      grid.className = 'grid grid-cols-[2rem,auto] gap-x-2 tabular-nums';
-      rows.forEach(({ day, label, time }) => {
-        const d = document.createElement('span');
-        d.textContent = day;
-        d.title = label;
-        const t = document.createElement('span');
-        t.className = 'text-slate-200';
-        t.textContent = time;
-        grid.append(d, t);
-      });
-      block.appendChild(grid);
-    }
-    notes.forEach(n => {
-      const p = document.createElement('div');
-      p.className = 'break-words';
-      p.textContent = n;
-      block.appendChild(p);
+  if (!rows.length && !notes.length) return null;
+  const block = document.createElement('div');
+  if (rows.length) {
+    const grid = document.createElement('div');
+    grid.className = 'grid grid-cols-[2rem,auto] gap-x-2 tabular-nums';
+    rows.forEach(({ day, label, time }) => {
+      const d = document.createElement('span');
+      d.className = 'text-slate-400';
+      d.textContent = day;
+      d.title = label;
+      const t = document.createElement('span');
+      t.textContent = time;
+      grid.append(d, t);
     });
-    box.appendChild(block);
+    block.appendChild(grid);
   }
-  const links = document.createElement('div');
-  links.className = 'flex flex-wrap gap-1.5';
-  const route = buildMapsRouteUrl(r);
-  if (route) links.appendChild(contactLink('Navigation ↗', route, `Route zu ${r.name} in Google Maps`));
-  if (r.homepage) links.appendChild(contactLink('Homepage ↗', r.homepage, displayHomepage(r.homepage)));
-  if (phoneHref(r.phone)) links.appendChild(contactLink(`☎ ${r.phone}`, phoneHref(r.phone), `${r.phone} anrufen`, false));
-  if (r.email) links.appendChild(contactLink('E-Mail', `mailto:${r.email}`, r.email, false));
-  if (links.childElementCount) box.appendChild(links);
-  return box.childElementCount ? box : null;
+  notes.forEach(n => {
+    const p = document.createElement('div');
+    p.className = 'text-slate-300 break-words';
+    p.textContent = n;
+    block.appendChild(p);
+  });
+  return block;
+}
+
+// Detailseite (ui/itemPage.js)
+function rangeFacts(r) {
+  return [
+    ['Adresse', formatRangeAddress(r)], ['Distanzen', r.distances.join(', ')], ['Öffnungszeiten', openingHoursNode(r)],
+    ['Homepage', r.homepage ? displayHomepage(r.homepage) : ''], ['Telefon', r.phone], ['E-Mail', r.email],
+    ['Öffnen', contactLinks({ route: buildMapsRouteUrl(r), homepage: r.homepage, phone: r.phone, email: r.email, name: r.name })]
+  ];
 }
 
 export function renderRangeList() {
@@ -147,9 +132,7 @@ export function renderRangeList() {
   sortByName(store.customRanges).forEach(r => wrap.appendChild(createMasterRow({
     title: r.name,
     subtitle: formatRangeAddress(r),
-    details: rangeDetails(r),
-    onEdit: () => openRangeForm(r.id),
-    onRemove: () => confirmRemoveRange(r.id)
+    onOpen: () => openRecord('range', r.id)
   })));
 }
 
@@ -213,7 +196,7 @@ async function saveRangeForm() {
     store.customRanges.push(rec);
   }
   store.customRanges = sanitizeRangeList(store.customRanges);
-  closeRangeForm();
+  recordSaved(rec.id);
   renderRangeList();
   renderAllEditorUI();
   showToast(existing ? 'Schießstand aktualisiert' : `${rec.name} angelegt`);
@@ -230,15 +213,20 @@ function confirmRemoveRange(id) {
   if (!r) return;
   confirmRemoveMaster({
     kind: 'range', id, storeKey: 'customRanges', label: 'Schießstand', name: r.name,
-    isEditing: () => store.rangeEditId === id, closeForm: closeRangeForm,
     rerender: () => { renderRangeList(); renderAllEditorUI(); }
   });
 }
 
 export function bindRangeEvents() {
   buildRangeFormControls();
-  byId('btnNewRange').addEventListener('click', () => openRangeForm());
-  byId('btnRangeFormCancel').addEventListener('click', closeRangeForm);
+  registerRecordKind({
+    kind: 'range', label: 'Schießstand', newTitle: 'Neuer Schießstand', formId: 'rangeForm',
+    find: (id) => store.customRanges.find(r => r.id === id) || null,
+    title: (r) => r.name, facts: rangeFacts,
+    open: openRangeForm, close: closeRangeForm, remove: confirmRemoveRange
+  });
+  byId('btnNewRange').addEventListener('click', () => newRecord('range'));
+  byId('btnRangeFormCancel').addEventListener('click', cancelRecordEdit);
   byId('btnRangeFormSave').addEventListener('click', saveRangeForm);
   document.querySelectorAll('.range-form-input').forEach(inp => inp.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); saveRangeForm(); }

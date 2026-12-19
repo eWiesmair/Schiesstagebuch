@@ -12,6 +12,7 @@ import { showToast } from './dialogs.js';
 import { byId, fillSelect } from './dom.js';
 import { confirmRemoveMaster, createMasterRow, emptyHint, setError } from './master/common.js';
 import { persist } from './persist.js';
+import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from './itemPage.js';
 
 const FIELDS = {
   date: 'authorityFormDate', type: 'authorityFormType', authority: 'authorityFormAuthority', subject: 'authorityFormSubject',
@@ -65,35 +66,27 @@ function badge(text, cls) {
   return span;
 }
 
-function entryDetails(e, today) {
-  const box = document.createElement('div');
-  box.className = 'mt-1.5 space-y-1.5';
-  [
-    e.subject,
-    e.person ? `Sachbearbeiter / Kontrollorgan: ${e.person}` : '',
-    e.reference ? `GZ: ${e.reference}` : ''
-  ].filter(Boolean).forEach(t => {
-    const p = document.createElement('p');
-    p.className = 'text-[11px] text-slate-400 break-words';
-    p.textContent = t;
-    box.appendChild(p);
-  });
-  const badges = document.createElement('div');
-  badges.className = 'flex flex-wrap gap-1.5';
-  if (e.result) badges.appendChild(badge(authorityResultLabel(e.result), RESULT_STYLE[e.result]));
-  if (e.followUp) {
-    const due = isFollowUpDue(e, today);
-    badges.appendChild(badge(`${due ? '⚠ ' : ''}Frist ${formatShortDate(e.followUp)}`,
-      due ? 'bg-amber-500/15 border-amber-500/35 text-amber-300' : 'bg-tactical-900 border-white/10 text-slate-300'));
-  }
-  if (badges.childElementCount) box.appendChild(badges);
-  if (e.note) {
-    const p = document.createElement('p');
-    p.className = 'text-[11px] text-slate-300 whitespace-pre-line break-words';
-    p.textContent = e.note;
-    box.appendChild(p);
-  }
-  return box.childElementCount ? box : null;
+// Detailseite (ui/itemPage.js)
+function authorityFacts(e) {
+  const due = e.followUp && isFollowUpDue(e, getTodayIso());
+  return [
+    ['Datum', formatShortDate(e.date)], ['Art', authorityTypeLabel(e.type)], ['Behörde / Stelle', e.authority],
+    ['Anlass / Betreff', e.subject], ['Sachbearbeiter / Kontrollorgan', e.person], ['Geschäftszahl', e.reference],
+    ['Ergebnis', e.result ? badge(authorityResultLabel(e.result), RESULT_STYLE[e.result]) : ''],
+    ['Frist / Wiedervorlage', e.followUp
+      ? badge(`${due ? '⚠ ' : ''}${formatShortDate(e.followUp)}`, due ? 'bg-amber-500/15 border-amber-500/35 text-amber-300' : 'bg-tactical-900 border-white/10 text-slate-300')
+      : ''],
+    ['Notiz', e.note]
+  ];
+}
+
+// Listenzeile: Behörde, Ergebnis und (fällige) Frist in einer Zeile
+function authoritySubtitle(e, today) {
+  const due = e.followUp && isFollowUpDue(e, today);
+  return [
+    e.authority, e.result ? authorityResultLabel(e.result) : '',
+    e.followUp ? `${due ? '⚠ ' : ''}Frist ${formatShortDate(e.followUp)}` : ''
+  ].filter(Boolean).join(' · ');
 }
 
 function renderAuthorityList() {
@@ -107,11 +100,9 @@ function renderAuthorityList() {
   const today = getTodayIso();
   store.authorityLog.forEach(e => wrap.appendChild(createMasterRow({
     title: `${formatShortDate(e.date)} · ${authorityTypeLabel(e.type, true)}`,
-    subtitle: e.authority,
-    details: entryDetails(e, today),
-    onEdit: () => openAuthorityForm(e.id),
-    onRemove: () => confirmRemoveAuthority(e.id),
-    removeTitle: `Eintrag vom ${formatShortDate(e.date)} löschen`
+    subtitle: authoritySubtitle(e, today),
+    label: `Eintrag vom ${formatShortDate(e.date)}`,
+    onOpen: () => openRecord('authority', e.id)
   })));
 }
 
@@ -157,7 +148,7 @@ async function saveAuthorityForm() {
   store.authorityLog = sanitizeAuthorityLog(existing
     ? store.authorityLog.map(x => (x.id === rec.id ? rec : x))
     : [...store.authorityLog, rec]);
-  closeAuthorityForm();
+  recordSaved(rec.id);
   renderAuthorityList();
   showToast(existing ? 'Eintrag aktualisiert' : 'Eintrag gespeichert');
   await persist('authorityLog', store.authorityLog);
@@ -169,7 +160,7 @@ function confirmRemoveAuthority(id) {
   confirmRemoveMaster({
     kind: 'authority', id, storeKey: 'authorityLog', label: 'Behördenkontakt',
     name: `${authorityTypeLabel(e.type)} vom ${formatShortDate(e.date)} (${e.authority})`,
-    isEditing: () => editId === id, closeForm: closeAuthorityForm, rerender: renderAuthorityList
+    rerender: renderAuthorityList
   });
 }
 
@@ -177,8 +168,15 @@ function confirmRemoveAuthority(id) {
 export function bindProofEvents() {
   fillSelect(byId('authorityFormType'), AUTHORITY_TYPES.map(t => [t.id, t.label]));
   fillSelect(byId('authorityFormResult'), AUTHORITY_RESULTS.map(r => [r.id, r.label]));
-  byId('btnNewAuthority').addEventListener('click', () => openAuthorityForm());
-  byId('btnAuthorityFormCancel').addEventListener('click', closeAuthorityForm);
+  registerRecordKind({
+    kind: 'authority', label: 'Behördenkontakt', newTitle: 'Neuer Eintrag', formId: 'authorityForm',
+    listView: 'proof', header: 'Nachweis',
+    find: (id) => store.authorityLog.find(x => x.id === id) || null,
+    title: (e) => `${formatShortDate(e.date)} · ${authorityTypeLabel(e.type, true)}`, facts: authorityFacts,
+    open: openAuthorityForm, close: closeAuthorityForm, remove: confirmRemoveAuthority
+  });
+  byId('btnNewAuthority').addEventListener('click', () => newRecord('authority'));
+  byId('btnAuthorityFormCancel').addEventListener('click', cancelRecordEdit);
   byId('btnAuthorityFormSave').addEventListener('click', saveAuthorityForm);
   document.querySelectorAll('.authority-form-input').forEach(inp => inp.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); saveAuthorityForm(); }

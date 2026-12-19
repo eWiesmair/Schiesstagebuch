@@ -1,21 +1,13 @@
 // Navigation (Home, Kopfzeile, Ballistik-Einstieg) und Escape für die ganze App.
 // Die Bedienelemente der einzelnen Bereiche verbindet jeder Bereich selbst (bind…Events, Liste in main.js).
 import { store } from '../store.js';
-import { closeAmmoForm } from './master/ammo.js';
 import { loadMasterTemplate } from './backup.js';
 import { bindBallisticsEvents } from './ballistics.js';
 import { dismissTopModal } from './modal.js';
 import { byId } from './dom.js';
 import { switchView } from './editor.js';
+import { newRecord, openRecordEditor, recordBack } from './itemPage.js';
 import { gotoMaster } from './master.js';
-import { closeComboForm, openComboForm } from './master/combos.js';
-import { closeOpticForm } from './master/optics.js';
-import { closeClubForm, closeShooterForm } from './master/people.js';
-import { closeProfileForm } from './master/profiles.js';
-import { closeRangeForm } from './master/ranges.js';
-import { closeTargetForm } from './master/targets.js';
-import { closeWeaponForm } from './master/weapons.js';
-import { closeAuthorityForm } from './proof.js';
 import { openCaptureFromHome, startNewSession } from './sessions.js';
 
 export function bindNavigationEvents() {
@@ -31,9 +23,10 @@ export function bindNavigationEvents() {
     if (store.customCombos.length) switchView('ballistics');
     else gotoMaster('combos');
   });
+  // Kombination aus dem Rechner anlegen/bearbeiten: Datensatz-Seite im Bearbeiten-Modus, Zurück führt zum Rechner
   bindBallisticsEvents((comboId) => {
-    gotoMaster('combos');
-    openComboForm(comboId || null);
+    if (comboId) openRecordEditor('combo', comboId);
+    else newRecord('combo');
   }, () => switchView('backup:features', { openSection: 'backupFeatures' }));
   byId('homeAboutLink').addEventListener('click', () => {
     switchView('backup:about');
@@ -46,18 +39,9 @@ export function bindNavigationEvents() {
   byId('btnHomeCreateProfile').addEventListener('click', () => gotoMaster('profiles'));
 
   // Escape: oberstes offenes Fenster schließen (gleiche Reihenfolge wie die Zurück-Taste, ui/backButton.js);
-  // ist keines offen, die offenen Formulare der aktuellen Ansicht
-  const VIEW_FORMS = {
-    master: [['weaponForm', closeWeaponForm], ['ammoForm', closeAmmoForm], ['opticForm', closeOpticForm], ['comboForm', closeComboForm],
-      ['rangeForm', closeRangeForm], ['targetForm', closeTargetForm], ['profileForm', closeProfileForm], ['shooterForm', closeShooterForm],
-      ['clubForm', closeClubForm]],
-    proof: [['authorityForm', closeAuthorityForm]]
-  };
-  const closeOpenForms = () => (VIEW_FORMS[store.activeView] || []).forEach(([id, close]) => {
-    if (!byId(id).classList.contains('hidden')) close();
-  });
+  // ist keines offen, auf der Datensatz-Seite wie deren Zurück-Knopf (Formular → Details → Liste)
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (!dismissTopModal()) closeOpenForms();
+    if (!dismissTopModal() && store.activeView === 'item') recordBack();
   });
 }

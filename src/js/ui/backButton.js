@@ -1,6 +1,7 @@
 // Zurück-Taste (Android-Navigationsleiste, Browser): erst offene Dialoge schließen, dann zur vorherigen Ansicht.
 import { store } from '../store.js';
 import { isEditingFromEntry, switchView } from './editor.js';
+import { handleRecordHistory } from './itemPage.js';
 import { openEntryView } from './entryView.js';
 import { dismissTopModal, hasOpenModal } from './modal.js';
 import { bindNavHistory, guardModal, whenHistorySettled } from './navHistory.js';
@@ -19,6 +20,8 @@ export function bindBackButton() {
       store.editReturnEntryId = null;
       if (to === 'entry' && store.viewEntryId) { openEntryView(store.viewEntryId); return; }
     }
+    // Datensatz-Seite: aus dem Formular mit ungespeicherten Änderungen erst nachfragen (ui/itemPage.js)
+    if (handleRecordHistory(from, to, undo)) return;
     switchView(to, { fromHistory: true });
   }, {
     // Startseite mit offenem Fenster (Schutz-Eintrag): Fenster wie ✕/Abbrechen schließen; liegt noch eins darunter,

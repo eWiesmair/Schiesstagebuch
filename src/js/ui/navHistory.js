@@ -103,3 +103,8 @@ export function bindNavHistory(handler, { guardBack } = {}) {
     handler(before[before.length - 1], stack[stack.length - 1], undo);
   });
 }
+
+// Verlaufseintrag unter der aktuellen Ansicht (z. B. Liste unter der Datensatz-Seite); null = keiner
+export function previousView() {
+  return stack.length > 1 ? stack[stack.length - 2] : null;
+}
