@@ -54,7 +54,9 @@ test('Stammdaten: Munition, Schießstand und Wertungsmodus anlegen', async ({ pa
 
   await page.click('#btnNewProfile');
   await page.fill('#profileFormName', 'Testwertung');
-  await page.click('#btnProfileFormSave');
+  await page.press('#profileFormName', 'Enter'); // Enter speichert
+  await expect(page.locator('#itemTitle')).toHaveText('Testwertung');
+  await backToList(page);
   await expect(page.locator('#profileList')).toContainText('Testwertung');
 
   await page.reload();
@@ -405,7 +407,9 @@ test('Stammdaten: Scheiben – Vorlagen mit Bild, neue Scheibe aus Vorlage, ohne
   await visible(page, 'targetFormRingMax');
   await page.fill('#targetFormRingMax', '5');
   await expect(page.locator('#targetFormSummary')).toContainText('Wertung 0–5 · ohne Maße');
-  await page.click('#btnTargetFormSave');
+  await page.press('#targetFormRingMax', 'Enter'); // Enter speichert
+  await expect(page.locator('#targetForm')).toBeHidden();
+  await expect(page.locator('#itemTitle')).toHaveText('Wildscheibe 0–5');
   await expect(page.locator('#targetList')).toContainText('Wildscheibe 0–5');
 
   // Bleibt nach Neuladen erhalten

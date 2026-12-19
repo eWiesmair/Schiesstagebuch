@@ -166,4 +166,8 @@ export function bindProfileEvents() {
     profileFormTargetId = e.target.value;
     renderProfileFormButtons();
   });
+  // Enter im Namensfeld speichert (wie in den übrigen Formularen)
+  byId('profileFormName').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); saveProfileForm(); }
+  });
 }
