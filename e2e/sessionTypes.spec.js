@@ -3,7 +3,7 @@ import { captureHits, enableMantis, expect, goHome, openFeature, saveSession, op
 // Diese Tests bauen auf den eingebauten Standard-Wertungsmodi und -Scheiben auf (neue App startet ohne)
 test.use({ masterData: 'defaults' });
 
-// Neue Aktivität mit gewählter Art (Setup ist nach „Erfassen“ offen)
+// Neuer Eintrag mit gewählter Art (Setup ist nach „Erfassen“ offen)
 async function startWithType(page, type) {
   await page.click('#homeTileEditor');
   await visible(page, 'viewEditor');
@@ -416,7 +416,7 @@ test('Setup: Art-Auswahl in 3 Spalten, feste Kartenfolge, MantisX nur nach Freis
   await expect(page.locator('#sensorBlock')).toBeHidden();
 });
 
-test('Setup: Karten auf-/zuklappbar mit Kurzinfo, ohne Infozeilen; neue Aktivität wieder alles offen', async ({ page }) => {
+test('Setup: Karten auf-/zuklappbar mit Kurzinfo, ohne Infozeilen; neuer Eintrag wieder alles offen', async ({ page }) => {
   await page.click('#homeTileEditor');
   await page.click('#tabBtnSetup');
   await page.click('#sessionTypeButtons [data-session-type="competition"]');
@@ -458,7 +458,7 @@ test('Setup: Karten auf-/zuklappbar mit Kurzinfo, ohne Infozeilen; neue Aktivit�
   await expect(page.locator('#resultCardBody')).toBeVisible();
   await expect(page.locator('#resultCard .collapse-summary')).toBeHidden();
 
-  // Speichern und neue Aktivität: alles wieder offen
+  // Speichern und neuer Eintrag: alles wieder offen
   await saveSession(page);
   await goHome(page);
   await page.click('#homeTileEditor');

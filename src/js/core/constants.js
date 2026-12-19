@@ -45,7 +45,7 @@ export const MIN_RING_MAX = 1;
 export const MAX_RING_MAX = 20;
 
 /**
- * Arten einer Aktivität (Reihenfolge = Filter/Listen; im Setup siehe SESSION_TYPE_PICKER_ORDER):
+ * Arten eines Eintrags (Reihenfolge = Filter/Listen; im Setup siehe SESSION_TYPE_PICKER_ORDER):
  * - shooting: mit Treffern, Ablauf und Munition (sonst nur Eckdaten)
  * - live: mit Munition und Distanz – auch wenn kein Ablauf festgelegt ist (Training/Bewerb ohne Ablauf:
  *   keine Treffer, Schusszahl von Hand; siehe getSessionTypeConfig)
@@ -102,7 +102,7 @@ export const SENSORS = { mantisx: 'MantisX' };
 // Bedeutung der Zeit eines Durchgangs (je nach Übung der App)
 export const SENSOR_TIME_KINDS = { duration: 'Dauer', draw: 'Ziehzeit', split: 'Split' };
 export const MAX_SENSOR_RUNS = 30;
-// Gemerkte IDs entfernter MantisX-Durchgänge je Aktivität (werden nicht erneut importiert)
+// Gemerkte IDs entfernter MantisX-Durchgänge je Eintrag (werden nicht erneut importiert)
 export const MAX_MANTIS_SKIPPED = 300;
 // … und aus gelöschten Einträgen (Meta mantisDeletedIds, synchronisiert als Datensatz „mantis:deleted“)
 export const MAX_MANTIS_DELETED = 5000;

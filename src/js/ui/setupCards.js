@@ -1,5 +1,5 @@
 // Setup-Karten im Editor (Allgemein, Waffe & Munition, Wertung, Ergebnis, MantisX, Notiz/Bericht):
-// per Kopf auf- und zuklappbar. Standard: alle offen – beim Öffnen/Neuanlegen einer Aktivität wieder alle offen;
+// per Kopf auf- und zuklappbar. Standard: alle offen – beim Öffnen/Neuanlegen eines Eintrags wieder alle offen;
 // zugeklappte Karten bleiben zu, solange man zwischen Treffer und Setup wechselt.
 // Zugeklappt zeigt der Kopf eine Kurzinfo (Pille wie in den Einstellungen), offen die Knöpfe (z. B. „Stammdaten“).
 import { awardResultUnit } from '../core/competition.js';

@@ -150,7 +150,7 @@ export function describeTarget(target) {
   return `Wertung ${scoring} · Ø ${fmt(round1(outer))} mm, Ringbreite ${fmt(target.ringWidth)} mm`;
 }
 
-/* ------------------- Verwendung in Wertungsmodus und Aktivität ------------------- */
+/* ------------------- Verwendung in Wertungsmodus und Eintrag ------------------- */
 
 // Bisherige feste Scheiben (bis zum Umbau auf Stammdaten): Art → Vorlage je Höchstwert
 const LEGACY_FACE_TEMPLATES = {
@@ -167,7 +167,7 @@ export function legacyProfileTargetId(targetType, face) {
 }
 
 /**
- * Scheibe einer Aktivität alter Form (ohne gespeicherte Scheibe): Art + Höchstwert → passende Vorlage;
+ * Scheibe eines Eintrags alter Form (ohne gespeicherte Scheibe): Art + Höchstwert → passende Vorlage;
  * Höchstwerte ohne Vorlage (Sonderwerte) → Standard-Vorlage der Art; Wild/ohne Art → Scheibe ohne Maße 0–Höchstwert.
  */
 export function legacySessionTarget(targetType, face, ringMax) {
@@ -179,7 +179,7 @@ export function legacySessionTarget(targetType, face, ringMax) {
 }
 
 /**
- * Scheibe einer Aktivität mit Ringwertung: gespeicherte Kopie, sonst aus alter Form abgeleitet
+ * Scheibe eines Eintrags mit Ringwertung: gespeicherte Kopie, sonst aus alter Form abgeleitet
  * (Zielscheibe + Art + Höchstwert). Zielscheibe ohne Art = Präzision.
  */
 export function resolveSessionTarget(src, targetType) {
@@ -205,7 +205,7 @@ export function getInnerLabel(target) {
 
 /**
  * Scheibe zu einem Foto-Link: gleiches Kürzel, bei Angabe des Höchstwerts dieser, sonst bevorzugt „als X“.
- * preferId: diese Scheibe nehmen, wenn sie passt (z. B. die der offenen Aktivität).
+ * preferId: diese Scheibe nehmen, wenn sie passt (z. B. die des offenen Eintrags).
  */
 export function findTargetForLink(targets, code, ringMax = null, preferId = '') {
   const list = (targets || []).filter(t => t.scaled && (!code || t.code === code));

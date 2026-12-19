@@ -1,4 +1,4 @@
-// Art einer Aktivität (Training, Bewerb, DryFire, Weiterbildung, Siegerehrung) und was sie mitbringt.
+// Art eines Eintrags (Training, Bewerb, DryFire, Weiterbildung, Siegerehrung) und was sie mitbringt.
 import { SESSION_TYPES, SESSION_TYPE_IDS } from './constants.js';
 
 // Unbekannte oder fehlende Art -> Training (ältere Einträge, Importe)
@@ -41,7 +41,7 @@ export function isShootingSession(state) {
   return getSessionTypeConfig(state).shooting;
 }
 
-// Zählt als Termin / Aktivität (alle außer Siegerehrung)
+// Zählt als Termin / Eintrag (alle außer Siegerehrung)
 export function isCountedSession(state) {
   return getSessionTypeConfig(state).counted;
 }

@@ -1,6 +1,6 @@
 // MantisX-CSV-Import (reine Funktionen, ohne DOM): liest den Export der MantisX-App
 // (…-sessions.csv: eine Zeile je Session; …-shots.csv: eine Zeile je Schuss), bildet je MantisX-Session
-// einen Durchgang und plant, welche Aktivitäten neu entstehen oder ergänzt werden. Geschrieben wird nichts.
+// einen Durchgang und plant, welche Einträge neu entstehen oder ergänzt werden. Geschrieben wird nichts.
 import { MAX_SENSOR_RUNS } from './constants.js';
 import { mergeMantisDeletedIds } from './journal.js';
 import { applyWeaponToState } from './masterdata.js';
@@ -208,7 +208,7 @@ export function addDeletedMantisIds(list, sessions) {
 }
 
 /**
- * Schon bekannte MantisX-IDs: id → Aktivität mit diesem Durchgang (egal welcher Tag, welche Art, welche Waffe –
+ * Schon bekannte MantisX-IDs: id → Eintrag mit diesem Durchgang (egal welcher Tag, welche Art, welche Waffe –
  * nach dem Import geänderte Einträge gelten weiter als importiert) bzw. null, wenn der Durchgang entfernt
  * (mantisSkipped) oder der Eintrag gelöscht wurde (Papierkorb, deletedIds).
  */
@@ -233,7 +233,7 @@ export function collectKnownMantisIds(sessions, { trash = [], deletedIds = [] } 
 const hasLaserRuns = (s) => (s.sensorRuns || []).some(r => r && !isEmptySensorRun(createSensorRun(r)) && isLaserRun(r));
 const fitsSource = (s, source) => (source === 'laser' ? hasLaserRuns(s) : !hasLaserRuns(s));
 
-// Vorhandene Aktivität für eine Gruppe: zuerst eine mit schon importierten Sessions der Gruppe, sonst gleicher
+// Vorhandener Eintrag für eine Gruppe: zuerst einer mit schon importierten Sessions der Gruppe, sonst gleicher
 // Tag und gleiche Art mit derselben Waffe (oder einer Seite ohne Waffe) – nur Einträge desselben Exports
 // (Laser Academy: nur Einträge mit Laser-Durchgängen; MantisX: nur Einträge ohne)
 function findExisting(list, group, weaponId, source) {
@@ -247,12 +247,12 @@ function findExisting(list, group, weaponId, source) {
 
 /**
  * Plant den Import ohne zu schreiben:
- * - Gruppe ohne passende Aktivität → neue DryFire bzw. neues Training (ohne Ablauf, Schusszahl = Summe)
- * - mit passender Aktivität → Durchgänge ergänzen; ein von Hand eingetragener Durchgang mit gleicher Übung und
+ * - Gruppe ohne passenden Eintrag → neue DryFire bzw. neues Training (ohne Ablauf, Schusszahl = Summe)
+ * - mit passendem Eintrag → Durchgänge ergänzen; ein von Hand eingetragener Durchgang mit gleicher Übung und
  *   Schusszahl wird durch den importierten ersetzt
- * - schon importierte Sessions (collectKnownMantisIds: in irgendeiner Aktivität, auch nach Änderung von Tag,
+ * - schon importierte Sessions (collectKnownMantisIds: in irgendeinem Eintrag, auch nach Änderung von Tag,
  *   Art oder Waffe, sowie entfernte/gelöschte) bleiben unverändert und werden nicht erneut angelegt
- * - Aktivität im Editor offen (editorId) → übersprungen
+ * - Eintrag im Editor offen (editorId) → übersprungen
  * - source 'laser' (Laser Academy): nur Einträge mit Laser-Durchgängen werden ergänzt, sonst ein neuer Eintrag;
  *   'mantisx' (Standard): nie ein Eintrag mit Laser-Durchgängen
  * - schon importierte Durchgänge ohne Einzelschüsse bekommen nur diese nachgetragen (day.filled; im Editor offen →
@@ -326,7 +326,7 @@ export function planMantisImport(items, existingSessions, {
     day.fillBlocked = fill.fillBlocked;
     stats.runsFilled += fill.filled;
     if (!fresh.length) {
-      // Alles schon importiert: Anzeige mit der Aktivität, in der die Durchgänge jetzt stehen
+      // Alles schon importiert: Anzeige mit dem Eintrag, in dem die Durchgänge jetzt stehen
       const holder = group.items.map(i => known.get(i.mantisId)).find(Boolean);
       Object.assign(day, {
         action: day.filled ? 'filled' : 'unchanged',

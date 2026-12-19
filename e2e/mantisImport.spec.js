@@ -261,7 +261,7 @@ test('Durchgang verschieben: im Editor von DryFire ins Training, erneuter CSV-Im
   await expect(page.locator('#btnMantisImport')).toBeDisabled();
 });
 
-test('Durchgang verschieben: im Editor gesperrt bei ungespeicherten Änderungen und bei neuer Aktivität', async ({ page }) => {
+test('Durchgang verschieben: im Editor gesperrt bei ungespeicherten Änderungen und bei neuem Eintrag', async ({ page }) => {
   await importAndEditDryfire(page);
   await expect(page.locator('#btnSensorMoveRun')).toBeEnabled();
 
@@ -279,7 +279,7 @@ test('Durchgang verschieben: im Editor gesperrt bei ungespeicherten Änderungen 
   await expect(page.locator('#btnSensorMoveRun')).toBeEnabled();
   await expect(page.locator('#sensorMoveHint')).toBeHidden();
 
-  // Neue Aktivität aus der Vorlage (noch nicht gespeichert) mit eingetragenem Durchgang: gesperrt, „Erst speichern“
+  // Neuer Eintrag aus der Vorlage (noch nicht gespeichert) mit eingetragenem Durchgang: gesperrt, „Erst speichern“
   await goHome(page);
   await page.click('#homeTileLogbook');
   await page.locator('#logbookList > button', { hasText: 'DryFire' }).click();

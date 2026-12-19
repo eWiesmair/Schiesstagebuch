@@ -14,7 +14,7 @@ const ammo = sanitizeAmmoList([{ id: 'a1', manufacturer: 'S&B', caliber: '9×19'
 const ranges = sanitizeRangeList([{ id: 'r1', name: 'SSV Nord', city: 'Linz' }]);
 const master = { weapons, ammo, ranges };
 
-describe('Stammdaten-Zuordnung einer Aktivität', () => {
+describe('Stammdaten-Zuordnung eines Eintrags', () => {
   it('findet Datensätze über die ID, auch wenn der Name abweicht', () => {
     const s = { weaponId: 'w2', weaponName: 'Glock 17', ammoId: 'a1', ammo: 'alt', rangeId: 'r1', location: 'alt' };
     expect(findWeaponForState(weapons, s).id).toBe('w2');
@@ -51,7 +51,7 @@ describe('Verknüpfen und Namen nachführen', () => {
     expect(linkSessionRefs(s, master)).toBe(false); // danach unverändert
   });
 
-  it('übernimmt umbenannte Stammdaten (Name, Waffenart) in die Aktivität', () => {
+  it('übernimmt umbenannte Stammdaten (Name, Waffenart) in den Eintrag', () => {
     const s = { weaponId: 'w1', weaponName: 'Glock', weaponIcon: 'ar', ammoId: 'a1', ammo: 'S&B 9mm', rangeId: 'r1', location: 'Nord' };
     expect(resolveSessionRefs(s, master)).toEqual({
       weaponName: 'Glock 17', weaponIcon: 'pistol', ammo: 'S&B 9×19 124gr FMJ', location: 'SSV Nord'

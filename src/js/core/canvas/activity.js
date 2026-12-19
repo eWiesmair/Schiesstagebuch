@@ -1,4 +1,4 @@
-// Grafik für Aktivitäten ohne Schussdaten (DryFire, Weiterbildung, Siegerehrung):
+// Grafik für Einträge ohne Schussdaten (DryFire, Weiterbildung, Siegerehrung):
 // gleicher Kopf, bei Siegerehrung und Bewerb ohne Ablauf Platzierung & Gesamtergebnis, bei DryFire mit MantisX die Kennzahlen,
 // darunter Name, Eckdaten, Durchgänge (DryFire mit MantisX) und Notiz.
 import { awardResultUnit, formatPlacement, getAwardResultParts, getCompetitionName, isCompetition, getPlacementColor, getPlacementParts, wrapText, fitText } from '../competition.js';

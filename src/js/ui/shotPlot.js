@@ -1,5 +1,5 @@
 // Trefferbild-Dialog: Treffer auf der Scheibe setzen, verschieben und prüfen; Import per Link (#treffer?…).
-// Der Dialog arbeitet auf einer Kopie (Runden + Lagen) – erst „Übernehmen“ schreibt in die Aktivität.
+// Der Dialog arbeitet auf einer Kopie (Runden + Lagen) – erst „Übernehmen“ schreibt in den Eintrag.
 import { applyProfileToState } from '../core/masterdata.js';
 import { cloneSessionToEditor, createNewEditorState, getTargetPlan, getTodayIso } from '../core/model.js';
 import { getRowLabel, getTileStyle } from '../core/scoring.js';
@@ -150,7 +150,7 @@ function renderShotPlot() {
   if (groupNow && groupNow.count >= 2) parts.push(`Treffpunkt ${describeOffset(groupNow.meanX, groupNow.meanY)}`, `Streuung ${Math.round(groupNow.spread)} mm`);
   if (borderCount) parts.push(`⚠ ${borderCount} Grenzfall${borderCount > 1 ? 'fälle' : ''} (gelb) – antippen und Wert wählen`);
   byId('plotStats').textContent = parts.join(' · ');
-  // Visierkorrektur und Streuung als Winkel (Distanz der Aktivität, aktuelle Runde)
+  // Visierkorrektur und Streuung als Winkel (Distanz des Eintrags, aktuelle Runde)
   const angles = describeGroupAngles(getGroupAngles(store.state, groupNow));
   byId('plotAngles').textContent = angles.join('\n');
   byId('plotAngles').classList.toggle('hidden', !angles.length);
@@ -396,7 +396,7 @@ export function renderShotPlotButton() {
 
 // Scheibe aus den Stammdaten passend zum Link (Kürzel, Höchstwert) setzen – über einen Wertungsmodus mit
 // dieser Scheibe, sonst direkt. Ohne eigene Scheibe dieser Art (z. B. neue App ohne Scheiben) gilt die eingebaute
-// Vorlage – sie steckt dann nur in der Aktivität, Stammdaten werden nicht angelegt. Sonst bleibt die Aktivität unverändert.
+// Vorlage – sie steckt dann nur im Eintrag, Stammdaten werden nicht angelegt. Sonst bleibt der Eintrag unverändert.
 function setTargetForLink(state, code, ringMax) {
   const current = state.scoringMode === 'rings' && state.target && state.target.scaled ? state.target : null;
   const wanted = code || (current && current.code) || 'praezision';
@@ -410,8 +410,8 @@ function setTargetForLink(state, code, ringMax) {
   return Object.assign(state, cloneSessionToEditor({ ...state, scoringProfileId: '', scoringMode: 'rings', targetType: 'target', target: { ...target } }));
 }
 
-// Aktivität für den Import: heutige Aktivität im Editor fortsetzen, sonst neue mit denselben Einstellungen.
-// Scheibe/Wertung aus dem Link nur übernehmen, solange die Aktivität noch keine Treffer hat.
+// Eintrag für den Import: heutigen Eintrag im Editor fortsetzen, sonst einen neuen mit denselben Einstellungen.
+// Scheibe/Wertung aus dem Link nur übernehmen, solange der Eintrag noch keine Treffer hat.
 function prepareStateForImport(code, ringMax) {
   const fits = (s) => getPlotFace(s) && (!code || s.target.code === code) && (!ringMax || s.target.ringMax === ringMax);
   const st = store.state;

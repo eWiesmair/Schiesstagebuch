@@ -207,7 +207,7 @@ describe('Inhalt', () => {
     expect(html).toContain('<td class="tn-r tn-nowrap tn-score">Platz 2 von 9</td>');
   });
 
-  it('mehrere Aktivitäten am selben Tag: Bewerb je Name, Training je Waffe', () => {
+  it('mehrere Einträge am selben Tag: Bewerb je Name, Training je Waffe', () => {
     const sessions = [
       ses('2026-05-02', { distance: '25m' }),
       ses('2026-05-02', { distance: '50m', scoringMode: 'ipsc' }), // gleiche Waffe, andere Distanz/Disziplin

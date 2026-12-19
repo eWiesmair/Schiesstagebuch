@@ -1,4 +1,4 @@
-// Wertung und Statistik einer Aktivität (Ringe mit frei wählbarem Höchstwert / IPSC mit Strafen & Hit Factor).
+// Wertung und Statistik eines Eintrags (Ringe mit frei wählbarem Höchstwert / IPSC mit Strafen & Hit Factor).
 import { DEFAULT_RING_MAX, IPSC_NOT_SCORED, IPSC_PENALTY_POINTS, IPSC_POINTS, IPSC_SORT_WEIGHT, PLATE_MISS, PLATE_POINTS } from './constants.js';
 import { getManualHitFactor } from './competition.js';
 import { getRingMax } from './scoring.js';

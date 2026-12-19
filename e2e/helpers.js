@@ -33,7 +33,7 @@ export async function goHome(page) {
   await visible(page, 'viewHome');
 }
 
-// Neue Aktivität öffnen und Treffer über die Tastatur eingeben
+// Neuen Eintrag öffnen und Treffer über die Tastatur eingeben
 export async function captureHits(page, keys) {
   await page.click('#homeTileEditor');
   await visible(page, 'viewEditor');

@@ -70,7 +70,7 @@ describe('Scheiben (Stammdaten)', () => {
   });
 });
 
-describe('Scheiben in Wertungsmodus, Aktivität und Foto-Link', () => {
+describe('Scheiben in Wertungsmodus, Eintrag und Foto-Link', () => {
   it('Eintrag der Innenzone: X bzw. eigene Zahl', () => {
     expect(getTargetGeometry(byId('tg_precision_x')).innerToken).toBe('X');
     expect(getTargetGeometry(byId('tg_precision_11')).innerToken).toBe('11');
@@ -93,7 +93,7 @@ describe('Scheiben in Wertungsmodus, Aktivität und Foto-Link', () => {
     expect(legacySessionTarget('wild', '', 10).id).toBe('tg_rings_10');
     expect(legacySessionTarget('wild', '', 5)).toMatchObject({ id: 'tg_rings_5', scaled: false, ringMax: 5 });
   });
-  it('Scheibe zum Link: Kürzel, Höchstwert, bevorzugt die der Aktivität bzw. „als X“', () => {
+  it('Scheibe zum Link: Kürzel, Höchstwert, bevorzugt die des Eintrags bzw. „als X“', () => {
     const list = defaultTargets();
     expect(findTargetForLink(list, 'praezision').id).toBe('tg_precision_x');
     expect(findTargetForLink(list, 'praezision', 11).id).toBe('tg_precision_11');

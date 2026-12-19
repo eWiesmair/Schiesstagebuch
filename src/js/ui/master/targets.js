@@ -124,7 +124,7 @@ async function saveTargetForm() {
     return setError('targetFormError', `„${rec.name}“ ist bereits vorhanden.`);
   }
   store.targets = existing ? store.targets.map(t => (t.id === rec.id ? rec : t)) : [...store.targets, rec];
-  // Offene Aktivität mit dieser Scheibe übernimmt die Änderung (gespeicherte behalten ihre Kopie)
+  // Offener Eintrag mit dieser Scheibe übernimmt die Änderung (gespeicherte behalten ihre Kopie)
   if (existing && store.state.target && store.state.target.id === rec.id) {
     store.state.target = { ...rec };
     Object.assign(store.state, cloneSessionToEditor(store.state));

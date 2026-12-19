@@ -74,7 +74,7 @@ describe('Waffen-Stammdaten', () => {
     expect(groupWeaponsByType([])).toEqual([]);
   });
 
-  it('bestimmt das Waffen-Icon der Aktivität', () => {
+  it('bestimmt das Waffen-Icon des Eintrags', () => {
     const st = createNewEditorState();
     applyWeaponToState(st, sanitizeWeapon({ name: 'RMS', icon: 'precision' }));
     expect(st).toMatchObject({ weaponName: 'RMS', weaponIcon: 'precision' });
@@ -90,7 +90,7 @@ describe('Wertungsmodi', () => {
     expect(sanitizeScoringProfile({ name: '' })).toBeNull();
   });
 
-  it('bestimmt Wertung, Zielscheiben-Icon und Darstellung der Aktivität', () => {
+  it('bestimmt Wertung, Zielscheiben-Icon und Darstellung des Eintrags', () => {
     const p = sanitizeScoringProfile({ name: 'IPSC Major', mode: 'ipsc', ipscFactor: 'major', targetType: 'ipsc', sortRoundHitsDesc: false });
     const st = applyProfileToState(createNewEditorState(), p);
     expect(st).toMatchObject({ scoringProfileId: p.id, scoringMode: 'ipsc', ipscFactor: 'major', targetType: 'ipsc', sortRoundHitsDesc: false });
@@ -167,7 +167,7 @@ describe('Wertungsmodi', () => {
     expect(ringMaxForProfile(st, sanitizeScoringProfile({ name: 'Wild', targetType: 'wild' }), targets)).toEqual({ ringMax: 10, lost: 0 });
   });
 
-  it('leitet die Scheibe alter Aktivitäten aus Art und Höchstwert ab (Sonderwerte entfallen)', () => {
+  it('leitet die Scheibe alter Einträge aus Art und Höchstwert ab (Sonderwerte entfallen)', () => {
     expect(cloneSessionToEditor({}).target.id).toBe('tg_precision_x');
     expect(cloneSessionToEditor({ targetFace: 'lp' })).toMatchObject({ targetFace: 'lp', ringMax: 11 });
     expect(cloneSessionToEditor({ targetFace: 'lp', ringMax: 12 }).target.id).toBe('tg_lp_12');
@@ -185,7 +185,7 @@ describe('Wertungsmodi', () => {
     expect(getXLabel({ targetType: 'wild' })).toEqual({ long: 'Innenzehner', short: 'X' });
   });
 
-  it('wird mit der Aktivität gespeichert und ins Backup übernommen', () => {
+  it('wird mit dem Eintrag gespeichert und ins Backup übernommen', () => {
     expect(cloneSessionToEditor({ scoringProfileId: 'sp_x' }).scoringProfileId).toBe('sp_x');
     const backup = buildBackupObject({ customWeapons: [], customAmmo: [], scoringProfiles: DEFAULT_SCORING_PROFILES, sessions: [] });
     expect(backup.scoringProfiles).toHaveLength(DEFAULT_SCORING_PROFILES.length);

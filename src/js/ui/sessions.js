@@ -181,7 +181,7 @@ export function loadSessionIntoEditor(id, { fromEntry = false } = {}) {
   guardUnsavedChanges(() => {
     store.state = cloneSessionToEditor(found);
     store.editReturnEntryId = fromEntry ? id : null;
-    openAllSetupCards(); // andere/neue Aktivität: alle Setup-Karten wieder offen
+    openAllSetupCards(); // anderer/neuer Eintrag: alle Setup-Karten wieder offen
     store.isDirty = false;
     store.activeRound = 0;
     store.activeShot = 0;
@@ -222,7 +222,7 @@ export function duplicateSessionAsTemplate(id) {
   guardUnsavedChanges(() => {
     const template = cloneSessionToEditor(found);
     store.state = createNewEditorState({ ...pickDiscipline(template), date: getTodayIso() });
-    openAllSetupCards(); // andere/neue Aktivität: alle Setup-Karten wieder offen
+    openAllSetupCards(); // anderer/neuer Eintrag: alle Setup-Karten wieder offen
     store.isDirty = false;
     store.activeRound = 0;
     store.activeShot = 0;
@@ -239,7 +239,7 @@ export function startNewSession() {
   guardUnsavedChanges(() => {
     // Einstellungen (Art, Waffe, Munition, Wertung, Ablauf, Stand) behalten – Treffer leeren
     store.state = createNewEditorState({ ...pickDiscipline(store.state), date: getTodayIso() });
-    openAllSetupCards(); // andere/neue Aktivität: alle Setup-Karten wieder offen
+    openAllSetupCards(); // anderer/neuer Eintrag: alle Setup-Karten wieder offen
     store.isDirty = false;
     store.activeRound = 0;
     store.activeShot = 0;
@@ -253,11 +253,11 @@ export function startNewSession() {
 }
 
 // Home → Erfassen: komplett leere Maske (heute, Training, erster Wertungsmodus, sonst nichts gewählt).
-// Ist noch eine ungespeicherte Aktivität offen: fortsetzen oder verwerfen & neu.
+// Ist noch ein ungespeicherter Eintrag offen: fortsetzen oder verwerfen & neu.
 export function openCaptureFromHome() {
   const fresh = () => {
     store.state = createNewEditorState({ date: getTodayIso() });
-    openAllSetupCards(); // andere/neue Aktivität: alle Setup-Karten wieder offen
+    openAllSetupCards(); // anderer/neuer Eintrag: alle Setup-Karten wieder offen
     if (store.scoringProfiles[0]) applyProfileToState(store.state, store.scoringProfiles[0], store.targets);
     store.isDirty = false;
     store.activeRound = 0;

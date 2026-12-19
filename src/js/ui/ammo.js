@@ -1,4 +1,4 @@
-// Munition: Auswahl im Setup der Aktivität (Liste & Formular in den Stammdaten: master/ammo.js).
+// Munition: Auswahl im Setup des Eintrags (Liste & Formular in den Stammdaten: master/ammo.js).
 import { describeAmmoDetails, findAmmoForState, normalizeCaliber } from '../core/ammo.js';
 import { getAmmoForWeapon as selectAmmoForWeapon, sortAmmo } from '../core/masterdata.js';
 import { store } from '../store.js';
@@ -8,7 +8,7 @@ import { renderDatalists } from './editor.js';
 import { persist } from './persist.js';
 
 /* ---------- Munitions-Datensätze: Auswahl und Kaliber-Filter ---------- */
-// Munition der aktuellen Aktivität (über die ID, ältere Einträge über die Bezeichnung)
+// Munition des aktuellen Eintrags (über die ID, ältere Einträge über die Bezeichnung)
 const currentAmmo = () => findAmmoForState(store.customAmmo, store.state);
 
 export function getSortedAmmo() {
@@ -36,7 +36,7 @@ export async function persistCustomAmmo() {
   renderDatalists();
 }
 
-// Munition der Aktivität setzen (null = keine)
+// Munition des Eintrags setzen (null = keine)
 export function selectAmmoById(id) {
   const rec = id ? store.customAmmo.find(a => a.id === id) : null;
   if (id && !rec) return;

@@ -119,14 +119,14 @@ test('Bewerb per Link mit max=11: Scheibe „Präzision 1–11“, Innenzehner w
   await expect(page.locator('#sessionTypeButtons [data-session-type="competition"]')).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('#sessionTargetName')).toHaveText('Scheibe: Präzision 1–11');
   await expect(page.locator('#sessionTargetHint')).toContainText('Höchstwert 11');
-  // Weiterer Link mit anderer Wertung: Aktivität hat schon Treffer → Scheibe bleibt, Hinweis
+  // Weiterer Link mit anderer Wertung: Eintrag hat schon Treffer → Scheibe bleibt, Hinweis
   await page.evaluate((h) => { location.hash = h; }, '#treffer?v=1&scheibe=praezision&max=10&kal=9&t=0,0');
   await visible(page, 'shotPlotModal');
   await expect(page.locator('#plotNote')).toContainText('Wertung bis 10 aus dem Link nicht übernommen');
   expect((await slotTexts(page)).map(t => t.trim())[0]).toBe('11');
 });
 
-test('Luftpistole per Link: neue Aktivität mit LP-Scheibe, Mitte als X (1–11 + X)', async ({ page }) => {
+test('Luftpistole per Link: neuer Eintrag mit LP-Scheibe, Mitte als X (1–11 + X)', async ({ page }) => {
   // Mitte · 11 (8 mm) · 10 (16 mm) · 9 (17,5 mm, Grenzfall 10/9) – Kaliber 4,5 mm
   await page.evaluate((h) => { location.hash = h; }, '#treffer?v=1&scheibe=lp&kal=4.5&t=0,0;8,0;0,-16;0,-17.5');
   await visible(page, 'viewEditor');

@@ -71,7 +71,7 @@ describe('Ablauf je Wertung', () => {
   });
 });
 
-describe('Aktivität', () => {
+describe('Eintrag', () => {
   it('startet leer mit sinnvollen Standardwerten', () => {
     const s = createNewEditorState();
     expect(s).toMatchObject({

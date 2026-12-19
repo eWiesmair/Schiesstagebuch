@@ -39,7 +39,7 @@ function findAmmoByName(ammo, name) {
   return key ? (ammo || []).find(a => a.name.toLowerCase() === key) || null : null;
 }
 
-// Munition einer Aktivität: über die ID, sonst (ältere Einträge ohne ID) über die Bezeichnung
+// Munition eines Eintrags: über die ID, sonst (ältere Einträge ohne ID) über die Bezeichnung
 export function findAmmoForState(ammo, state) {
   const id = state && state.ammoId;
   return (id && (ammo || []).find(a => a.id === id)) || findAmmoByName(ammo, state && state.ammo);
