@@ -1,58 +1,62 @@
 # HANDOFF
-- **Datum:** 2026-12-19 | **Branch/Tag:** `claude/youthful-edison-dmuepj` (PR „Feld-Anordnung“, Basis main nach #199) | **Status:** `stabil`
+- **Datum:** 2026-12-19 | **Branch/Tag:** `claude/youthful-edison-dmuepj` (PR „Stammdaten: Detailseite“, Basis main nach #200) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu: Formularfelder einheitlich (Umbau Stammdaten ②, Nutzer F3 A):**
-  - `styles.css`: `.field-label` einzeilig (`truncate`), `.field-affix` + `.field-suffix` (Einheit im Feld, Eingabe `pr-12`), `.field-hint` (Erklärung unter dem Feld), `.field-off` (graut `.field-input`/`.field-suffix`/`.field-dim` aus, Hinweis heller).
-  - `ui/dom.js` `setFieldOff(wrap, off)`: Klasse + `disabled` für alle Eingaben im Bereich. Werte bleiben im Feld; `sanitizeOptic` verwirft sie beim Speichern wie bisher.
-  - Optik: Zeile „Vergrößerung [von] – [bis ×]“ (aria-labels); „Kalibriert bei“ (nur bei SFP), „Verstellweg über Null“ (nur mit Zero-Stop), „Name des Absehens“ (nur ohne Katalog) ausgegraut statt ausgeblendet; `.optic-unit-suffix` zeigt mrad/MOA.
-  - Munition/Kombination/Scheibe: Einheiten im Feld (Einheit für Screenreader als `sr-only` in der Beschriftung), Zusätze darunter; Munition V0 und Los-Nr. ganze Zeile. Waffe/Schütze: Zusatz als Hinweis; Schütze/Verein PLZ | Ort zweispaltig.
-  - Wertungsmodus: Scheibe + „X-Anzahl“ außerhalb Ringwertung ausgegraut („nur bei Ringwertung“), Vorschau bleibt. Scheibe: „Wertung der Innenzone“ ohne Ø ausgegraut.
-  - Verifiziert: Lint, 810 Unit-Tests, E2E 245 + 1 übersprungen; per Skript bei 360 px keine abgeschnittene Beschriftung in 10 Formularen; Screenshots vorher/nachher.
-- **#199 Vorschlagsliste unter dem Feld (①):** `ui/suggest.js` + `core/suggest.js` statt `<datalist>` (`data-suggest="<datalist-id>"`, 8 Felder); Escape schließt erst die Liste.
-- **#198** Code-Analyse auf Stand nach #197. **#197** Kleinkram (Vorlage-Hinweis im Abgleich-Dialog, „Aktivität“ → „Eintrag“). **#196** Zurück-Taste auf der Startseite schließt offene Fenster (`guardModal`/`guardBack` in `ui/navHistory.js`).
-- **#195** Cloud-Abgleich ohne automatische Entscheidung bei Strittigem (Journal-Basis `c`, `compareSyncState`, `core/cloudPlan.js`, Dialog „Cloud abgleichen“, ⚠N, Hochladen mit Prüfung per Transaktion). **#194** Abgleich-Dialog Stammdaten-Datei/Vorlage. **#193** 3.4 Dialoge (`ui/modal.js`). **#192** Abgleich-Dialog JSON-Backup.
-- Früher: #191 Scheiben-Kaliber, #190 Exporte, #189 PNG-Speichern, #188 `bind…Events`, #184–#187 Pakete B/C/E/D, #182/#183 Löschen, #179 Schnappschuss vor Import, Ballistik Phase 0–3.
+- **Neu: eigene Datensatz-Seite (Umbau Stammdaten ③, Nutzer F1/F2/G1–G4 je A):**
+  - Ansicht `item` (`src/views/item.html`) + `src/js/ui/itemPage.js`. Gilt für die 9 Listen (Waffen, Optiken, Munition, Kombinationen, Scheiben, Wertungsmodi, Schießstände, Vereine, Behördenkontakte) und die Schützendaten.
+  - Listenzeile = ganze Zeile als Knopf mit „›“ (`createMasterRow`, aria-label „… öffnen“); ✎/× entfallen.
+  - Details (nur lesen): Angaben als `dl#itemFacts` (leere Werte ausgelassen), Grafik in `#itemExtra` (Scheibe, Absehen der Optik, Waffen-Icon), Links (Navigation/Homepage/Telefon/E-Mail).
+  - „Bearbeiten“: das Formular der Liste wird in `#itemFormHost` umgehängt. Der Seitenkopf zeigt „Optik bearbeiten“ und den vollen Namen (bis 2 Zeilen); der alte Formulartitel ist per CSS ausgeblendet.
+  - „+ Neu“ öffnet direkt das Formular. Speichern → Details (Hinweis wie bisher). Löschen auf der Detailseite (Sperre/Rückfrage/Rückgängig wie bisher); Schützendaten ohne Löschen.
+  - Zurück (Knopf, Escape, Zurück-Taste): Bearbeiten → Details → Liste. Bei ungespeicherten Änderungen kommt die Rückfrage „Änderungen verwerfen?“ (Verwerfen / Weiter bearbeiten). Vergleich: Schnappschuss aller Feldwerte und Knopf-Klassen beim Öffnen.
+  - Verlauf: `item` und `item:edit` sind eigene Einträge (`parseViewName`). Nach dem Speichern wird der Formular-Eintrag zurückgenommen (`previousView`), damit kein Eintrag doppelt im Verlauf liegt. Zurück-Taste aus geändertem Formular: `handleRecordHistory` in `ui/backButton.js` (undo + Rückfrage).
+  - „Verwendet in“ (zugeklappt, Pille mit Zählung, aus `planMasterRemoval`): Waffe/Munition → Kombinationen + Anzahl Einträge; Optik → Kombinationen; Scheibe → Wertungsmodi; Wertungsmodus/Schießstand → Anzahl Einträge; sonst keine Box.
+  - Vereine: in der Liste Mitgliedsnummer · Adresse.
+  - Verifiziert: Lint, 810 Unit-Tests, E2E 247 + 1 übersprungen (desktop + pixel7), Firebase-E2E 15/15. Screenshots vorher/nachher bei 360 px.
+- **#200** Feld-Anordnung (②): `.field-affix`/`.field-suffix`/`.field-hint`/`.field-off`, `setFieldOff` (ausgrauen statt ausblenden).
+- **#199** Vorschlagsliste (①): `ui/suggest.js` statt `<datalist>`.
+- **#198** Code-Analyse. **#197** Kleinkram. **#196** Zurück-Taste auf der Startseite. **#192–#195** Abgleich-Dialoge (Backup, Datei/Vorlage, Cloud). **#193** 3.4 Dialoge (`ui/modal.js`).
+- Früher: #191 Scheiben-Kaliber, #190 Exporte, #188 `bind…Events`, #184–#187 Pakete B/C/E/D, #182/#183 Löschen, Ballistik Phase 0–3.
 
 ## Relevante Dateien
-- `src/styles.css` (Feld-Bausteine), `src/js/ui/dom.js` (`setFieldOff`), `src/views/master.html`, `src/views/proof.html` (Platzhalter).
-- `src/js/ui/master/optics.js` (`updateOpticFormVisibility`), `profiles.js` (`renderProfileFormButtons`), `targets.js` (`renderFormState`).
-- `e2e/ballistics.spec.js`, `e2e/master.spec.js`, `e2e/plates.spec.js` (ausgegraut statt ausgeblendet).
-- `src/js/ui/suggest.js`, `core/suggest.js`, `tests/suggest.test.js` (Vorschlagsliste).
-- `core/masterRemoval.js` `planMasterRemoval` (Quelle für „Verwendet in“ in ③); `ui/master/*.js`, `ui/proof.js` (Formulare für ③).
-- Doku: README (Abschnitte „Vorschläge“, „Formularfelder“), `docs/Code-Analyse.md` (3.5: ① ✅, ② ✅).
+- `src/js/ui/itemPage.js`: `registerRecordKind(def)` mit kind, label, newTitle, formId, find, title, facts, extra?, open, close, remove?, canRemove?, listView ('master'), header.
+  - Weitere Funktionen: `openRecord`, `newRecord`, `openRecordEditor`, `cancelRecordEdit`, `recordBack`, `recordSaved`, `recordRemoved`, `handleRecordHistory`, `renderItemPage`.
+- `src/views/item.html`; `src/styles.css` (`#itemFormHost [id$="FormTitle"]`).
+- `ui/master/*.js` + `ui/proof.js`: je Art `…Facts()` und Anmeldung. Formulare schließen über `recordSaved`/`cancelRecordEdit`.
+- `ui/master/common.js`: `createMasterRow`, `contactLinks`, `confirmRemoveMaster` (ruft `recordRemoved`).
+- `ui/navHistory.js` (`previousView`), `ui/settingsNav.js` (`parseViewName`), `ui/editor.js` (VIEWS/`switchView`), `ui/events.js` (Escape → `recordBack`), `ui/backButton.js`.
+- E2E: `e2e/helpers.js` (`openItem`/`editItem`/`removeItem`/`backToList`); angepasst: master, ammo, masterRefs, record, trash, ballistics, `e2e-firebase/cloud.spec.js`.
+- Doku: README (Absatz „Datensätze – eigene Seite“), `docs/Code-Analyse.md` (3.5 ✅).
 
 ## Entscheidungen & verworfene Ansätze
-- **Umbau Stammdaten (Nutzer 2026-12-19, ersetzt Code-Analyse 3.5):**
-  - F1 A: eigene Detailseite je Datensatz; „Bearbeiten“ auf derselben Seite; Zurück: Bearbeiten → Details → Liste.
-  - F2 A: alle 9 Listen + Schütze; gemeinsamer Formular-Baustein.
-  - F3 A: Feld-Regel (umgesetzt).
-  - F4 A: Vorschlagsliste (umgesetzt).
-  - G1 A: Liste nur „›“; ✎/× entfallen; Löschen auf der Detailseite.
-  - G2 A: nach Speichern zurück zu den Details, mit Hinweis.
-  - G3 A: Rückfrage „Änderungen verwerfen?“.
-  - G4 A: „Verwendet in“ (Waffe/Munition: Kombinationen + Anzahl Einträge; Optik: Kombinationen; Scheibe: Wertungsmodi; Wertungsmodus/Schießstand: Anzahl Einträge), zuklappbar, standardmäßig zu.
-  - 3 PRs: ① ✅ → ② ✅ → ③.
+- **Umbau Stammdaten (Nutzer 2026-12-19):**
+  - F1 A Detailseite, Bearbeiten auf derselben Seite. F2 A alle Listen. F3 A Feld-Regel. F4 A Vorschlagsliste.
+  - G1 A Liste nur „›“. G2 A Speichern → Details. G3 A Rückfrage. G4 A „Verwendet in“ zugeklappt.
+  - 3 PRs: #199, #200, dieser.
   - Entwurf (privat): https://claude.ai/artifact/U5WozX4WpqnmYah7xv7rRi
-- Ein-/Ausblenden bleibt nur bei Schaltern, die einen ganzen Abschnitt steuern (Scheibe „Maßstabsgetreu“, Munition „Ballistik“, Waffe „Läufe“); einzelne abhängige Felder werden ausgegraut.
-- Einheit im Feld statt in der Beschriftung. Verworfen: Einheit in Klammern in der Beschriftung (diese brach in halben Spalten zweizeilig um, und die Felder standen versetzt).
-- Abgleich (Nutzer 2026-12-19): keine automatische Entscheidung bei Backup/Datei/Vorlage/Cloud; Löschungen nie vorausgewählt; Cloud D1–D4 je A. Verworfen: „neuester gewinnt“ automatisch; Fenster öffnet sich von selbst; Backdrop-Klick schließt.
-- Gelten weiter: neue Stammdaten-Liste = `MASTER_LISTS` + `SYNC_LIST_KINDS`; Escape = Zurück-Taste; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen.
+- Gemeinsam ist nur der Ablauf (`itemPage.js`). Lesen, Füllen und Prüfen der Felder bleibt je Formular: Waffen (Kaliber-Chips, Läufe) und Optiken (Winkel mit Einheit) passen nicht in eine Feldtabelle. Die Bearbeitungs-ID je Art bleibt im `store`.
+- IDs der neuen Ansicht heißen `item*`. Verworfen: `record*`, weil es mit dem Trainingsnachweis-Fenster (`btnRecordBack`, `recordModal`) kollidiert.
+- Formulare werden umgehängt, nicht kopiert: Ereignisse und IDs bleiben, keine doppelten Felder.
+- Ein-/Ausblenden nur für ganze Abschnitte; einzelne Felder werden ausgegraut. Einheit steht im Feld.
+- Abgleich: keine automatische Entscheidung bei Backup, Datei, Vorlage oder Cloud.
+- Gelten weiter:
+  - Neue Stammdaten-Liste = `MASTER_LISTS` + `SYNC_LIST_KINDS`. Escape = Zurück-Taste.
+  - Datenkonsistenz-Test nie abschwächen.
+  - Je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- **Umbau Stammdaten ③** (Detailseite + Formular-Baustein) offen.
-- Kombination: Auswahlfelder (Waffe/Kaliber/Optik/Munition) schneiden bei 360 px den Text ab; das bestand schon vorher und ist für ③ vorgemerkt.
-- Lange Platzhalter (Name/Bemerkung) können abgeschnitten werden; die störendsten sind gekürzt.
-- Am echten Handy nicht geprüft: Vorschlagsliste, Feld-Anordnung, Abgleich-Dialoge, ⚠N, Zurück-Taste, PNG-Teilen, Toast-Rückgängig, „Wetter holen“, Kontowechsel. Cloud ist nur gegen den Emulator getestet.
-- Cloud: Ältere App-Versionen gleichen weiter nach „neuester gewinnt“ ab. Für übernommene Cloud-Stände gibt es kein Rückgängig. Kombinationen werden im Cloud-Dialog ganz ersetzt. „Abbrechen“ lässt Wartendes liegen.
-- Ballistik: Der Abgleich deckt nur die Höhe ab; Seite/Wind, Turm-Faktor und Chrono-Serien fehlen (Phase 4). Die Maße von VPA-2, VEP-CDR und Constantine sind genähert.
-- Der Perf-Test (`e2e-perf`) scheitert in der Claude-Cloud-Umgebung, in der CI ist er grün. Die MantisX-Einheiten `rw`/`mr`/„Angle“ sind nicht am echten Export geprüft.
+- Kombination: Bei 360 px kürzen die Auswahlfelder Optik/Munition lange Namen ab, weil sie nur halb so breit sind. Möglicher Ausweg: diese Felder ganzzeilig.
+- Enter speichert in 7 Formularen, aber nicht bei Scheiben und Wertungsmodi.
+- Lange Platzhalter (Name/Bemerkung) können abgeschnitten werden.
+- Am echten Handy nicht geprüft: Detailseite und Zurück-Taste mit Rückfrage, Vorschlagsliste, Feld-Anordnung, Abgleich-Dialoge, PNG-Teilen, „Wetter holen“. Cloud ist nur gegen den Emulator getestet.
+- Cloud: Ältere App-Versionen gleichen nach „neuester gewinnt“ ab. Für übernommene Cloud-Stände gibt es kein Rückgängig. Kombinationen werden im Cloud-Dialog ganz ersetzt.
+- Ballistik: Der Abgleich deckt nur die Höhe ab; Seite/Wind, Turm-Faktor und Chrono fehlen (Phase 4). Die Maße von VPA-2, VEP-CDR und Constantine sind genähert.
+- `e2e-perf` scheitert in der Claude-Cloud-Umgebung, in der CI ist er grün. MantisX `rw`/`mr`/„Angle“ ungeprüft.
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Umbau Stammdaten ③:
-  - Detailseite je Datensatz (read-only) mit „Bearbeiten“, „Löschen“ und „Verwendet in“ (aus `planMasterRemoval`, zugeklappt).
-  - Liste nur mit „›“; „+ Neu“ öffnet direkt im Bearbeiten-Modus.
-  - Zurück-Kette über `ui/navHistory.js`; Rückfrage „Änderungen verwerfen?“.
-  - Gemeinsamer Formular-Baustein für `ui/master/*.js` + `ui/proof.js` (open/close/save).
-  - Danach Code-Analyse 3.5 → ✅.
+- Code-Analyse ist abgeschlossen (nur Kleinigkeiten oben).
+- Nutzer fragen, ob er die Detailseite am Handy getestet hat und welches Thema als Nächstes kommt. Kandidaten:
+  - Kombination: Auswahlfelder ganzzeilig.
+  - Enter bei Scheiben und Wertungsmodi.
+  - Ballistik Phase 4.
