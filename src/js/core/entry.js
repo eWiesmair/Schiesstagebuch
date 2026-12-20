@@ -2,7 +2,7 @@
 import { formatAwardResult, formatPlacement, getCompetitionName, getPlacementParts, isCompetition } from './competition.js';
 import { describeSensorProblems, describeSensorRun, formatSensorScore, formatSensorSeconds, getSensorName, hasSensor, isDryfire, summarizeSensor } from './sensor.js';
 import { formatGermanDecimal, formatHitFactor, formatPercent, formatSeconds, formatShortDate } from './format.js';
-import { findProfileForState } from './masterdata.js';
+import { findProfileForState } from './profiles.js';
 import { getShotsFired, getWeaponLabel } from './model.js';
 import { describeFormatLong, describeScoring, getSessionTypeLabel, getXLabel } from './scoring.js';
 import { getSessionTypeConfig } from './sessionType.js';

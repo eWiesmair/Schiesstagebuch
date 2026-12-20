@@ -1,9 +1,6 @@
 // Stammdaten: Waffen (Name, Kaliber, Waffenart; mit Funktion „Ballistik“ Laufdaten je Kaliber).
 import { normalizeCaliber } from '../../core/ammo.js';
-import {
-  applyWeaponToState, describeBarrel, getBarrel, groupWeaponsByType, parseBarrelLength, parseTwist, sanitizeCalibers,
-  sanitizeWeapon, sanitizeWeaponList, WEAPON_TYPES
-} from '../../core/masterdata.js';
+import { applyWeaponToState, describeBarrel, getBarrel, groupWeaponsByType, parseBarrelLength, parseTwist, sanitizeCalibers, sanitizeWeapon, sanitizeWeaponList, WEAPON_TYPES } from '../../core/weapons.js';
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';

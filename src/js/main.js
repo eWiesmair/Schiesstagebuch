@@ -1,6 +1,6 @@
 // Einstiegspunkt: Datenbank öffnen, Zustand wiederherstellen, UI starten.
 import { DB_OUTDATED_EVENT, dbDeleteMeta, dbGetMeta, dbSetMeta, dbUpdateJournal, openDatabase } from './core/db.js';
-import { applyProfileToState, findProfileForState } from './core/masterdata.js';
+import { applyProfileToState, findProfileForState } from './core/profiles.js';
 import { MANTIS_DELETED_META_KEY, mergeMantisDeletedIds } from './core/journal.js';
 import { cloneSessionToEditor, createNewEditorState } from './core/model.js';
 import { linkSessionRefs } from './core/refs.js';

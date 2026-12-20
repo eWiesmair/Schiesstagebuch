@@ -2,9 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { formatAwardResult } from '../src/js/core/competition.js';
 import { IPSC_TILE_STYLES } from '../src/js/core/constants.js';
 import { describeEntryDetails, summarizeEntry } from '../src/js/core/entry.js';
-import {
-  applyProfileToState, DEFAULT_SCORING_PROFILES, describeProfile, findProfileForState, sanitizeScoringProfile, sanitizeScoringProfileList
-} from '../src/js/core/masterdata.js';
+import { applyProfileToState, DEFAULT_SCORING_PROFILES, describeProfile, findProfileForState, sanitizeScoringProfile, sanitizeScoringProfileList } from '../src/js/core/profiles.js';
 import { cloneSessionToEditor, getTargetPlan } from '../src/js/core/model.js';
 import {
   describeFormatLong, describeScoring, getScoreUnit, getTileStyle, isRingsCountedAsRings

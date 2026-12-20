@@ -1,6 +1,6 @@
 // Nachweis: Behördenkontakte, Kontrollen und Überprüfungen – reine Funktionen.
-import { createId } from './model.js';
-import { cleanText } from './format.js';
+import { createId } from './util.js';
+import { cleanIsoDate, cleanText } from './format.js';
 
 export const AUTHORITY_TYPES = [
   { id: 'check', label: 'Kontrolle / Überprüfung', short: 'Kontrolle' },
@@ -17,12 +17,10 @@ export const AUTHORITY_RESULTS = [
   { id: 'pending', label: 'Offen / in Bearbeitung' }
 ];
 
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
 // Notiz: Zeilenumbrüche bleiben erhalten, sonst wie clean
 const cleanNote = (v, max) => String(v === null || v === undefined ? '' : v)
   .replace(/\r\n?/g, '\n').split('\n').map(l => l.replace(/[ \t]+/g, ' ').trim()).join('\n')
   .replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
-const isoDate = (v) => (typeof v === 'string' && ISO.test(v.trim()) ? v.trim() : '');
 const validTs = (v) => (typeof v === 'string' && Number.isFinite(Date.parse(v)) ? v : '');
 
 const findType = (id) => AUTHORITY_TYPES.find(t => t.id === id) || AUTHORITY_TYPES[AUTHORITY_TYPES.length - 1];
@@ -35,7 +33,7 @@ export const authorityResultLabel = (id) => (AUTHORITY_RESULTS.find(r => r.id ==
  */
 export function sanitizeAuthorityEntry(raw, nowIso = new Date().toISOString()) {
   if (!raw || typeof raw !== 'object') return null;
-  const date = isoDate(raw.date);
+  const date = cleanIsoDate(raw.date);
   const authority = cleanText(raw.authority, 120);
   if (!date || !authority) return null;
   return {
@@ -47,7 +45,7 @@ export function sanitizeAuthorityEntry(raw, nowIso = new Date().toISOString()) {
     reference: cleanText(raw.reference, 80),
     subject: cleanText(raw.subject, 200),
     result: AUTHORITY_RESULTS.some(r => r.id === raw.result) ? raw.result : '',
-    followUp: isoDate(raw.followUp),
+    followUp: cleanIsoDate(raw.followUp),
     note: cleanNote(raw.note, 2000),
     updatedAt: validTs(raw.updatedAt) || nowIso
   };

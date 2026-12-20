@@ -1,10 +1,8 @@
 // Stammdaten: Schütze (eigene Person) und Vereine (Mitgliedschaften) – reine Funktionen.
-import { cleanText, sortByName } from './format.js';
-import { createId } from './model.js';
-import { normalizeHomepage, sanitizeCountry } from './ranges.js';
-import { sanitizeList } from './util.js';
+import { cleanIsoDate, cleanText, sortByName } from './format.js';
+import { createId, sanitizeList } from './util.js';
+import { normalizeHomepage, sanitizeCountry } from './contact.js';
 
-const isoDate = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.trim()) ? v.trim() : '');
 
 /* -------------------------------- Schütze -------------------------------- */
 
@@ -12,7 +10,7 @@ export function sanitizeShooter(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
   return {
     name: cleanText(src.name, 120),
-    birthDate: isoDate(src.birthDate),
+    birthDate: cleanIsoDate(src.birthDate),
     street: cleanText(src.street, 120),
     zip: cleanText(src.zip, 12),
     city: cleanText(src.city, 80),

@@ -1,14 +1,14 @@
 // Rechnung für eine Kombination: Angaben aus Waffe, Optik, Munition und Kombination zusammenführen,
 // Fleck rechnen und Korrekturen je Entfernung liefern (Höhe/Seite als Winkel, Klicks, Geschwindigkeit, Energie).
 import { resolveCombo } from '../combos.js';
-import { getBarrel } from '../masterdata.js';
+import { getBarrel } from '../weapons.js';
 import { MOA_PER_MRAD } from '../shotPlot.js';
 import { normalizeWeather, speedOfSound, STANDARD_WEATHER } from './atmosphere.js';
 import { millerStability, spinDrift, stabilityRating } from './stability.js';
 import { findZeroElevation, flyTrajectory, sonicCrossing } from './trajectory.js';
 import { formatFixed } from '../format.js';
+import { MS_PER_FPS } from '../util.js';
 
-const MS_PER_FPS = 0.3048;
 const GRAMS_PER_GRAIN = 0.06479891;
 // Bezugstemperatur der Packungs-V0 (Standardwetter)
 const V0_REFERENCE_TEMP_C = 15;

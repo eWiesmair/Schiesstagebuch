@@ -8,12 +8,10 @@ import { normalizeCompetitionFields } from './competition.js';
 import { toIsoDate } from './format.js';
 import { getMantisIds, normalizeMantisIdList, normalizeSensorRuns, normalizeSensor } from './sensor.js';
 import { getRingMax, normalizeScoringMode } from './scoring.js';
-import { clampInt, createId, parseDecimal } from './util.js';
+import { clampInt, parseDecimal } from './util.js';
 import { iconFaceForTarget, resolveSessionTarget } from './targets.js';
 import { getPlotFace, normalizeCaliberMm, normalizeShotPlots } from './shotPlot.js';
 import { canDefineFormat, getSessionTypeConfig, normalizeSessionType } from './sessionType.js';
-
-export { createId };
 
 /** Heutiges Datum (lokal) als „JJJJ-MM-TT“. */
 export const getTodayIso = () => toIsoDate(new Date());
@@ -33,6 +31,11 @@ export function normalizeRounds(arr, roundsCount = DEFAULT_ROUNDS_COUNT, shotsPe
       return v === null || v === undefined ? '' : String(v);
     });
   });
+}
+
+// Anzahl eingetragener Treffer
+export function countHits(rounds) {
+  return (rounds || []).reduce((acc, row) => acc + row.filter(Boolean).length, 0);
 }
 
 // Anzahl Treffer, die beim Verkleinern auf rounds × shots wegfallen würden.

@@ -1,8 +1,8 @@
 // Drallstabilität nach Miller und Drall-Abdrift nach Litz (Näherungsformeln für Langgeschosse).
 import { normalizeWeather } from './atmosphere.js';
+import { MS_PER_FPS } from '../util.js';
 
 const MM_PER_INCH = 25.4;
-const MS_PER_FPS = 0.3048;
 
 /**
  * Stabilitätsfaktor Sg (Miller) oder null, wenn Angaben fehlen.

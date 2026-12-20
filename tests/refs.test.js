@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { findAmmoForState, sanitizeAmmoList } from '../src/js/core/ammo.js';
 import { normalizeImportedSession } from '../src/js/core/backup.js';
-import { applyWeaponToState, findWeaponForState, getActiveCaliber, sanitizeWeaponList } from '../src/js/core/masterdata.js';
+import { applyWeaponToState, findWeaponForState, getActiveCaliber, sanitizeWeaponList } from '../src/js/core/weapons.js';
 import { cloneSessionToEditor } from '../src/js/core/model.js';
 import { findRangeForState, sanitizeRangeList } from '../src/js/core/ranges.js';
 import { countSessionsUsing, linkAllSessions, linkSessionRefs, resolveSessionRefs } from '../src/js/core/refs.js';

@@ -1,8 +1,7 @@
 // Stammdaten: Optiken (Funktion „Ballistik“) – Katalog oder eigene Eingabe; außerdem das Ein-/Ausblenden aller
 // Ballistik-Angaben (Optiken, Laufdaten der Waffen, Ballistik-Block der Munition).
-import {
-  describeOptic, findCatalogOptic, OPTIC_CATALOG, parseAngleText, sanitizeOptic, sanitizeOpticList, toNumberOrNull
-} from '../../core/optics.js';
+import { describeOptic, findCatalogOptic, OPTIC_CATALOG, parseAngleText, sanitizeOptic, sanitizeOpticList } from '../../core/optics.js';
+import { toNumberOrNull } from '../../core/util.js';
 import { drawableReticle, reticleSvg } from '../../core/ballistics/reticleDraw.js';
 import { findReticle, RETICLES } from '../../core/reticles.js';
 import { store } from '../../store.js';

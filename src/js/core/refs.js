@@ -4,7 +4,7 @@
 // Ältere Einträge ohne ID werden einmalig über den Namen zugeordnet. Ist der Datensatz gelöscht,
 // bleiben ID und Name des Eintrags erhalten.
 import { findAmmoForState } from './ammo.js';
-import { findWeaponForState } from './masterdata.js';
+import { findWeaponForState } from './weapons.js';
 import { findRangeForState } from './ranges.js';
 
 const REF_KEYS = ['weaponId', 'weaponName', 'weaponIcon', 'ammoId', 'ammo', 'rangeId', 'location'];

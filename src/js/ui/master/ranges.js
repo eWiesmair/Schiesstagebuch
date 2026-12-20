@@ -1,8 +1,6 @@
 // Stammdaten: Schießstände (Adresse, Kontakt, Distanzen, Öffnungszeiten).
-import {
-  buildMapsRouteUrl, DEFAULT_RANGE_COUNTRY, displayHomepage, formatRangeAddress, getOpeningNotes, getOpeningRows,
-  RANGE_COUNTRIES, RANGE_DISTANCE_OPTIONS, sanitizeRange, sanitizeRangeList, WEEKDAYS
-} from '../../core/ranges.js';
+import { buildMapsRouteUrl, COUNTRIES, DEFAULT_COUNTRY, displayHomepage, formatAddress } from '../../core/contact.js';
+import { getOpeningNotes, getOpeningRows, RANGE_DISTANCE_OPTIONS, sanitizeRange, sanitizeRangeList, WEEKDAYS } from '../../core/ranges.js';
 import { sortByName } from '../../core/format.js';
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
@@ -24,7 +22,7 @@ const CHECK_TILE = 'flex items-center gap-2 px-2.5 py-2 rounded-xl border border
 // Länderliste, Distanz-Checkboxen und Wochentag-Zeilen einmalig aufbauen
 function buildRangeFormControls() {
   const country = byId('rangeFormCountry');
-  RANGE_COUNTRIES.forEach(c => {
+  COUNTRIES.forEach(c => {
     const o = document.createElement('option');
     o.value = c; o.textContent = c;
     country.appendChild(o);
@@ -115,7 +113,7 @@ function openingHoursNode(r) {
 // Detailseite (ui/itemPage.js)
 function rangeFacts(r) {
   return [
-    ['Adresse', formatRangeAddress(r)], ['Distanzen', r.distances.join(', ')], ['Öffnungszeiten', openingHoursNode(r)],
+    ['Adresse', formatAddress(r)], ['Distanzen', r.distances.join(', ')], ['Öffnungszeiten', openingHoursNode(r)],
     ['Homepage', r.homepage ? displayHomepage(r.homepage) : ''], ['Telefon', r.phone], ['E-Mail', r.email],
     ['Öffnen', contactLinks({ route: buildMapsRouteUrl(r), homepage: r.homepage, phone: r.phone, email: r.email, name: r.name })]
   ];
@@ -131,7 +129,7 @@ export function renderRangeList() {
   }
   sortByName(store.customRanges).forEach(r => wrap.appendChild(createMasterRow({
     title: r.name,
-    subtitle: formatRangeAddress(r),
+    subtitle: formatAddress(r),
     onOpen: () => openRecord('range', r.id)
   })));
 }
@@ -142,7 +140,7 @@ function openRangeForm(id = null) {
   Object.entries(RANGE_FIELDS).forEach(([key, elId]) => {
     byId(elId).value = r ? r[key] || '' : '';
   });
-  byId('rangeFormCountry').value = r ? r.country : DEFAULT_RANGE_COUNTRY;
+  byId('rangeFormCountry').value = r ? r.country : DEFAULT_COUNTRY;
   byId('rangeFormClosedOnHolidays').checked = Boolean(r && r.closedOnHolidays);
   byId('rangeFormAppointmentOnly').checked = Boolean(r && r.appointmentOnly);
   document.querySelectorAll('.range-dist-cb').forEach(cb => { cb.checked = Boolean(r && r.distances.includes(cb.value)); });

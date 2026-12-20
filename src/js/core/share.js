@@ -3,7 +3,7 @@
 // bereits übernommene Datensätze werden dabei auf den Stand der Datei gebracht.
 import { sanitizeAmmoList } from './ammo.js';
 import { byStatus, describeChanges, describePlanCounts, onlyLocalItem } from './importPlan.js';
-import { sanitizeScoringProfileList } from './masterdata.js';
+import { sanitizeScoringProfileList } from './profiles.js';
 import { sanitizeClubList } from './people.js';
 import { sanitizeRangeList } from './ranges.js';
 import { sanitizeTargetList } from './targets.js';

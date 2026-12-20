@@ -1,7 +1,7 @@
 // Testdaten für die Oberflächentests (ohne Fixtures, auch von e2e-firebase genutzt).
 import { expect } from '@playwright/test';
 import { DB_NAME, STORE_META } from '../src/js/core/constants.js';
-import { DEFAULT_SCORING_PROFILES, sanitizeScoringProfileList } from '../src/js/core/masterdata.js';
+import { DEFAULT_SCORING_PROFILES, sanitizeScoringProfileList } from '../src/js/core/profiles.js';
 import { defaultTargets } from '../src/js/core/targets.js';
 
 // Eingebaute Standard-Wertungsmodi und -Scheiben direkt in die Datenbank schreiben und neu laden

@@ -5,7 +5,7 @@ import { entryDopePoint, entryGroup, entryPointOf, putEntryPoint, rankCombosForE
 import { holdOutput, usableClick } from '../core/ballistics/hold.js';
 import { buildSetup, computeShots } from '../core/ballistics/shots.js';
 import { comboLabel } from '../core/combos.js';
-import { toNumberOrNull } from '../core/optics.js';
+import { toNumberOrNull } from '../core/util.js';
 import { isSightCorrectionWeapon, MOA_PER_MRAD } from '../core/shotPlot.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';

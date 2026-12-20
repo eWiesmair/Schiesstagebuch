@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compareEntriesByDate, describeEntryDetails, getScoringLabel, summarizeEntry } from '../src/js/core/entry.js';
-import { DEFAULT_SCORING_PROFILES, sanitizeScoringProfileList } from '../src/js/core/masterdata.js';
+import { DEFAULT_SCORING_PROFILES, sanitizeScoringProfileList } from '../src/js/core/profiles.js';
 import { cloneSessionToEditor, createNewEditorState } from '../src/js/core/model.js';
 
 const profiles = sanitizeScoringProfileList(DEFAULT_SCORING_PROFILES);

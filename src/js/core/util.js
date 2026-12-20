@@ -17,6 +17,16 @@ export function parseDecimal(value) {
   return Number.isFinite(n) ? n : NaN;
 }
 
+/** Zahl aus Eingabe oder gespeichertem Wert: Zahl im Bereich [min, max] (auf 4 Stellen gerundet), sonst null (leer oder ungültig). */
+export function toNumberOrNull(value, min, max) {
+  if (value === null || value === undefined || value === '') return null;
+  const n = parseDecimal(value);
+  return Number.isFinite(n) && n >= min && n <= max ? Math.round(n * 10000) / 10000 : null;
+}
+
+/** Meter je Sekunde pro Fuß je Sekunde (fps → m/s). */
+export const MS_PER_FPS = 0.3048;
+
 /** Zahl aus einer CSV-Zelle (Punkt als Dezimaltrenner); leer oder ungültig → NaN. */
 export function csvNumber(value) {
   const s = String(value === null || value === undefined ? '' : value).trim();

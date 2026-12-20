@@ -11,7 +11,7 @@ import {
   changedJournalRows, collectSyncRecords, createJournal, JOURNAL_HEAD_META_KEY, journalFromRows, journalHead, keepLocalEntries,
   LEGACY_JOURNAL_META_KEY, metaKeyScope, reconcileJournal, sanitizeJournal, SYNC_META_KEYS
 } from './journal.js';
-import { createId } from './model.js';
+import { createId } from './util.js';
 import { diffTrash, LEGACY_TRASH_META_KEY, sanitizeTrash } from './trash.js';
 
 // Offene Datenbankverbindung (wird von openDatabase gesetzt).

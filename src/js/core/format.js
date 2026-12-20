@@ -65,6 +65,12 @@ export function formatDayMonth(isoDate) {
 const pad2 = (n) => String(n).padStart(2, '0');
 
 /** Datum (lokale Zeit) als „JJJJ-MM-TT“. */
+/** Tag als ISO-Text „JJJJ-MM-TT“ (Leerzeichen am Rand entfernt), sonst '' – zum Prüfen gespeicherter Daten. */
+export function cleanIsoDate(value) {
+  const s = typeof value === 'string' ? value.trim() : '';
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+}
+
 export function toIsoDate(date) {
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 }

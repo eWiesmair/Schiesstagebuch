@@ -3,7 +3,7 @@
 // zugeklappte Karten bleiben zu, solange man zwischen Treffer und Setup wechselt.
 // Zugeklappt zeigt der Kopf eine Kurzinfo (Pille wie in den Einstellungen), offen die Knöpfe (z. B. „Stammdaten“).
 import { awardResultUnit } from '../core/competition.js';
-import { findProfileForState } from '../core/masterdata.js';
+import { findProfileForState } from '../core/profiles.js';
 import { getWeaponLabel } from '../core/model.js';
 import { findRangeForState } from '../core/ranges.js';
 import { describeFormat, describeScoring } from '../core/scoring.js';

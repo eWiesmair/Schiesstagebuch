@@ -2,7 +2,7 @@
 import { formatAwardResult, formatPlacement, getCompetitionName, isCompetition } from './competition.js';
 import { SESSION_TYPES, SESSION_TYPE_IDS } from './constants.js';
 import { escapeHtml, formatCount, formatHitFactor, formatShortDate, plural, toIsoDate } from './format.js';
-import { findProfileForState } from './masterdata.js';
+import { findProfileForState } from './profiles.js';
 import { cloneSessionToEditor, getCountedShots, getWeaponLabel } from './model.js';
 import { describeFederation, describeMembership } from './people.js';
 import { findRangeForState } from './ranges.js';

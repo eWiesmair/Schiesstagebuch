@@ -5,7 +5,7 @@ import { bindCollapsibleSections, setSectionOpen, setSectionSummary } from '../c
 import { deleteWithUndo, showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { recordRemoved } from '../itemPage.js';
-import { displayHomepage, phoneHref } from '../../core/ranges.js';
+import { displayHomepage, phoneHref } from '../../core/contact.js';
 import { persist } from '../persist.js';
 
 export const CHOICE_BASE = 'p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95';

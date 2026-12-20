@@ -5,7 +5,7 @@
 // hier: Bedienung binden, Info der Startseite und die Funktionen, die andere Teile der App brauchen.
 import { magRange, sanitizeGrid } from '../core/ballistics/hold.js';
 import { comboLabel } from '../core/combos.js';
-import { toNumberOrNull } from '../core/optics.js';
+import { toNumberOrNull } from '../core/util.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
 import { currentCombo, distanceOf, gridOf, opticOf, refs, state } from './ballistics/calcState.js';

@@ -1,8 +1,6 @@
 // Stammdaten: Wertungsmodi (Ringe/Punkte mit Scheibe, IPSC Minor/Major, Fallscheiben, Zielscheiben-Icon).
 import { sortByName } from '../../core/format.js';
-import {
-  applyProfileToState, describeProfile, findProfileForState, sanitizeScoringProfile, TARGET_TYPES
-} from '../../core/masterdata.js';
+import { applyProfileToState, describeProfile, findProfileForState, sanitizeScoringProfile, TARGET_TYPES } from '../../core/profiles.js';
 import { describeTarget, getInnerLabel } from '../../core/targets.js';
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
