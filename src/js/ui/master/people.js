@@ -1,11 +1,13 @@
 // Stammdaten: Schütze (eigene Person) und Vereine (Mitgliedschaften).
 import { formatShortDate, sortByName } from '../../core/format.js';
 import { describeFederation, describeMembership, hasShooter, sanitizeClub, sanitizeClubList, sanitizeShooter } from '../../core/people.js';
-import { buildMapsRouteUrl, COUNTRIES, DEFAULT_COUNTRY, displayHomepage, formatAddress } from '../../core/contact.js';
+import { buildMapsRouteUrl, COUNTRIES, DEFAULT_COUNTRY, displayHomepage, formatAddress, isValidEmail, isValidHomepage } from '../../core/contact.js';
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
-import { byId } from '../dom.js';
-import { confirmRemoveMaster, contactLinks, createMasterRow, emptyHint, setError, setMasterSummary } from './common.js';
+import { byId, fillSelect } from '../dom.js';
+import {
+  confirmRemoveMaster, contactLinks, createMasterRow, EMAIL_ERROR, emptyHint, HOMEPAGE_ERROR, setError, setMasterSummary
+} from './common.js';
 import { persist } from '../persist.js';
 import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
 
@@ -18,17 +20,9 @@ const CLUB_FIELDS = {
   licenseNo: 'clubFormLicenseNo', street: 'clubFormStreet', zip: 'clubFormZip', city: 'clubFormCity', country: 'clubFormCountry',
   homepage: 'clubFormHomepage', contact: 'clubFormContact', phone: 'clubFormPhone', email: 'clubFormEmail'
 };
-const validEmail = (v) => !v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 const readForm = (fields) => Object.fromEntries(Object.entries(fields).map(([key, id]) => [key, byId(id).value]));
 
-function fillCountries(id) {
-  const select = byId(id);
-  COUNTRIES.forEach(c => {
-    const o = document.createElement('option');
-    o.value = c; o.textContent = c;
-    select.appendChild(o);
-  });
-}
+const fillCountries = (id) => fillSelect(byId(id), COUNTRIES.map(c => [c, c]));
 
 const hasAddress = (x) => Boolean(x && (x.street || x.zip || x.city));
 const SHOOTER_ID = 'shooter'; // ein einziger Datensatz (Schützendaten)
@@ -88,7 +82,7 @@ async function saveShooterForm() {
   const raw = readForm(SHOOTER_FIELDS);
   const rec = sanitizeShooter(raw);
   if (!rec.name) return setError('shooterFormError', 'Bitte den Namen angeben.');
-  if (!validEmail(raw.email)) return setError('shooterFormError', 'Bitte eine gültige E-Mail-Adresse angeben.');
+  if (!isValidEmail(raw.email)) return setError('shooterFormError', EMAIL_ERROR);
   store.shooter = rec;
   recordSaved(SHOOTER_ID);
   renderShooterView();
@@ -132,10 +126,10 @@ function closeClubForm() {
 async function saveClubForm() {
   const existing = store.clubEditId ? store.clubs.find(c => c.id === store.clubEditId) : null;
   const raw = readForm(CLUB_FIELDS);
-  if (!validEmail(raw.email)) return setError('clubFormError', 'Bitte eine gültige E-Mail-Adresse angeben.');
+  if (!isValidEmail(raw.email)) return setError('clubFormError', EMAIL_ERROR);
   const rec = sanitizeClub({ ...raw, id: existing ? existing.id : undefined });
   if (!rec) return setError('clubFormError', 'Bitte einen Namen angeben.');
-  if (raw.homepage.trim() && !rec.homepage) return setError('clubFormError', 'Bitte eine gültige Homepage angeben (z. B. www.verein.at).');
+  if (!isValidHomepage(raw.homepage)) return setError('clubFormError', HOMEPAGE_ERROR);
   if (store.clubs.some(c => c.id !== rec.id && c.name.toLowerCase() === rec.name.toLowerCase())) {
     return setError('clubFormError', `„${rec.name}“ ist bereits vorhanden.`);
   }
@@ -162,13 +156,13 @@ export function bindPeopleEvents() {
     kind: 'shooter', label: 'Schütze', section: 'masterShooter', newTitle: 'Schützendaten', formId: 'shooterForm',
     find: () => (hasShooter(store.shooter) ? store.shooter : null),
     title: (sh) => sh.name, facts: shooterFacts,
-    open: openShooterForm, close: closeShooterForm // kein Löschen (nur leeren über die Felder)
+    open: openShooterForm, close: closeShooterForm, save: saveShooterForm // kein Löschen (nur leeren über die Felder)
   });
   registerRecordKind({
     kind: 'club', label: 'Verein', section: 'masterClubs', newTitle: 'Neuer Verein', formId: 'clubForm',
     find: (id) => store.clubs.find(c => c.id === id) || null,
     title: (c) => c.name, facts: clubFacts,
-    open: openClubForm, close: closeClubForm, remove: confirmRemoveClub
+    open: openClubForm, close: closeClubForm, remove: confirmRemoveClub, save: saveClubForm
   });
   byId('btnEditShooter').addEventListener('click', () => newRecord('shooter'));
   byId('btnShooterFormCancel').addEventListener('click', cancelRecordEdit);
@@ -176,9 +170,4 @@ export function bindPeopleEvents() {
   byId('btnNewClub').addEventListener('click', () => newRecord('club'));
   byId('btnClubFormCancel').addEventListener('click', cancelRecordEdit);
   byId('btnClubFormSave').addEventListener('click', saveClubForm);
-  [['.shooter-form-input', saveShooterForm], ['.club-form-input', saveClubForm]].forEach(([sel, save]) => {
-    document.querySelectorAll(sel).forEach(inp => inp.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); save(); }
-    }));
-  });
 }

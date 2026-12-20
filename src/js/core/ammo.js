@@ -1,5 +1,5 @@
 // Munitions-Datensätze und Kaliber-Erkennung (reine Funktionen).
-import { cleanText, compareAlphanumeric } from './format.js';
+import { cleanText, compareAlphanumeric, formatPlain } from './format.js';
 import { createId, MS_PER_FPS, sanitizeList, toNumberOrNull } from './util.js';
 
 // Vereinheitlicht Kaliber-Schreibweisen für den Vergleich:
@@ -67,7 +67,7 @@ export function normalizeBulletWeight(value) {
 }
 
 export function formatBulletWeight(weight) {
-  return weight ? `${String(weight).replace('.', ',')}gr` : '';
+  return weight ? `${formatPlain(weight)}gr` : '';
 }
 
 const GRAMS_PER_GRAIN = 0.06479891;
@@ -232,14 +232,13 @@ export function sanitizeAmmoBallistics(raw) {
 // "G1 0,120 · Geschoss 12,7 mm · Ø 5,7 mm · Testlauf 610 mm · 0,8 m/s je °C"
 export function describeAmmoBallistics(b) {
   if (!b) return '';
-  const de = (n) => String(n).replace('.', ',');
   const model = DRAG_MODELS.find(d => d.id === b.dragModel);
   return [
-    [model ? (b.dragModel === 'kk' ? 'KK-Modell' : model.label) : '', b.bc !== null ? `BC ${de(b.bc)}` : ''].filter(Boolean).join(' '),
-    b.bulletLengthMm !== null ? `Geschoss ${de(b.bulletLengthMm)} mm` : '',
-    b.bulletDiameterMm !== null ? `Ø ${de(b.bulletDiameterMm)} mm` : '',
-    b.testBarrelMm !== null ? `Testlauf ${de(b.testBarrelMm)} mm` : '',
-    b.tempCoef !== null ? `${de(b.tempCoef)} m/s je °C` : ''
+    [model ? (b.dragModel === 'kk' ? 'KK-Modell' : model.label) : '', b.bc !== null ? `BC ${formatPlain(b.bc)}` : ''].filter(Boolean).join(' '),
+    b.bulletLengthMm !== null ? `Geschoss ${formatPlain(b.bulletLengthMm)} mm` : '',
+    b.bulletDiameterMm !== null ? `Ø ${formatPlain(b.bulletDiameterMm)} mm` : '',
+    b.testBarrelMm !== null ? `Testlauf ${formatPlain(b.testBarrelMm)} mm` : '',
+    b.tempCoef !== null ? `${formatPlain(b.tempCoef)} m/s je °C` : ''
   ].filter(Boolean).join(' · ');
 }
 

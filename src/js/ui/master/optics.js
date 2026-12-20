@@ -1,8 +1,10 @@
 // Stammdaten: Optiken (Funktion „Ballistik“) – Katalog oder eigene Eingabe; außerdem das Ein-/Ausblenden aller
 // Ballistik-Angaben (Optiken, Laufdaten der Waffen, Ballistik-Block der Munition).
-import { describeOptic, findCatalogOptic, OPTIC_CATALOG, parseAngleText, sanitizeOptic, sanitizeOpticList } from '../../core/optics.js';
+import {
+  describeOptic, findCatalogOptic, OPTIC_CATALOG, parseAngleText, sanitizeOptic, sanitizeOpticList, unitShort
+} from '../../core/optics.js';
 import { toNumberOrNull } from '../../core/util.js';
-import { drawableReticle, reticleSvg } from '../../core/ballistics/reticleDraw.js';
+import { drawableReticle, reticlePreviewSvg } from '../../core/ballistics/reticleDraw.js';
 import { findReticle, RETICLES } from '../../core/reticles.js';
 import { store } from '../../store.js';
 import { renderAmmoList } from './ammo.js';
@@ -16,7 +18,6 @@ import { formatPlain } from '../../core/format.js';
 import { persist } from '../persist.js';
 import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
 
-const unitLabel = (unit) => (unit === 'moa' ? 'MOA' : 'mrad');
 
 /* ------------------------- Funktion „Ballistik“ -------------------------- */
 export function renderBallisticsUI() {
@@ -79,13 +80,13 @@ function updateOpticFormVisibility() {
   setFieldOff(byId('opticFormCalMagWrap'), !sfp);
   setFieldOff(byId('opticFormAboveZeroWrap'), !byId('opticFormZeroStop').checked);
   setFieldOff(byId('opticFormReticleNameWrap'), Boolean(reticle));
-  document.querySelectorAll('.optic-unit-suffix').forEach(el => { el.textContent = unitLabel(byId('opticFormUnit').value); });
+  document.querySelectorAll('.optic-unit-suffix').forEach(el => { el.textContent = unitShort(byId('opticFormUnit').value); });
   // Vorschau nur für gezeichnete Katalog-Absehen (eigene Absehen: im Rechner als Hilfsraster)
   const drawable = reticle ? drawableReticle({ reticleId: reticle.id }) : null;
   const preview = byId('opticFormReticlePreview');
   preview.classList.toggle('hidden', !drawable);
-  preview.innerHTML = drawable ? reticleSvg(drawable, { half: drawable.kind === 'vpa2' ? 11 : drawable.kind === 'cdr' ? 48 : 7, id: 'opticRetPrev' }) : '';
-  const unit = unitLabel(byId('opticFormUnit').value);
+  preview.innerHTML = drawable ? reticlePreviewSvg(drawable, 'opticRetPrev') : '';
+  const unit = unitShort(byId('opticFormUnit').value);
   const hints = [`Winkel in ${unit}; Eingaben in cm auf 100 m werden umgerechnet (1 cm = 0,1 mrad).`];
   if (reticle) {
     hints.push(`Absehen ${reticle.name}: ${reticle.focalPlane.toUpperCase()}, ${reticle.note}.`);
@@ -133,7 +134,7 @@ function readOpticForm(id) {
     if (key === 'travelAboveZero' && !raw.zeroStop) continue;
     const parsed = parseAngleText(byId(inputId).value, unit);
     const ok = parsed && (parsed.value === null || (parsed.value >= min && parsed.value <= max));
-    if (!ok) return { error: `${label} bitte als Zahl in ${unitLabel(unit)} angeben (oder in cm auf 100 m, z. B. 1 cm/100 m).` };
+    if (!ok) return { error: `${label} bitte als Zahl in ${unitShort(unit)} angeben (oder in cm auf 100 m, z. B. 1 cm/100 m).` };
     raw[key] = parsed.value;
   }
   return { rec: sanitizeOptic(raw) };
@@ -192,7 +193,7 @@ function confirmRemoveOptic(id) {
 
 // Detailseite (ui/itemPage.js)
 function opticFacts(o) {
-  const unit = unitLabel(o.unit);
+  const unit = unitShort(o.unit);
   const angle = (v) => (v === null || v === undefined ? '' : `${formatPlain(v)} ${unit}`);
   const reticle = findReticle(o.reticleId);
   const mag = o.magMin !== null && o.magMax !== null
@@ -218,7 +219,7 @@ function opticPreview(o) {
   box.className = 'w-32 h-32 mx-auto rounded-full';
   box.setAttribute('role', 'img');
   box.setAttribute('aria-label', 'Vorschau des Absehens');
-  box.innerHTML = reticleSvg(drawable, { half: drawable.kind === 'vpa2' ? 11 : drawable.kind === 'cdr' ? 48 : 7, id: 'recordRetPrev' });
+  box.innerHTML = reticlePreviewSvg(drawable, 'recordRetPrev');
   return box;
 }
 
@@ -227,7 +228,7 @@ export function bindOpticEvents() {
     kind: 'optic', label: 'Optik', section: 'masterOptics', newTitle: 'Neue Optik', formId: 'opticForm',
     find: (id) => store.customOptics.find(o => o.id === id) || null,
     title: (o) => o.name, facts: opticFacts, extra: opticPreview,
-    open: openOpticForm, close: closeOpticForm, remove: confirmRemoveOptic
+    open: openOpticForm, close: closeOpticForm, remove: confirmRemoveOptic, save: saveOpticForm
   });
   byId('btnNewOptic').addEventListener('click', () => newRecord('optic'));
   byId('btnOpticFormCancel').addEventListener('click', cancelRecordEdit);
@@ -236,8 +237,5 @@ export function bindOpticEvents() {
   document.querySelectorAll('.optic-form-input').forEach(el => {
     el.addEventListener('input', () => setError('opticFormError', ''));
     el.addEventListener('change', updateOpticFormVisibility);
-    if (el.tagName === 'INPUT' && el.type === 'text') {
-      el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveOpticForm(); } });
-    }
   });
 }

@@ -7,7 +7,7 @@ import { showToast } from '../dialogs.js';
 import { byId, setFieldOff } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
-import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, confirmRemoveMaster, createMasterRow, setError, setMasterSummary } from './common.js';
+import { confirmRemoveMaster, createMasterRow, renderChoiceButtons, setError, setMasterSummary } from './common.js';
 import { renderTargetPreview } from '../targetSvg.js';
 import { persist } from '../persist.js';
 import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
@@ -28,12 +28,8 @@ function renderProfileTargetSelect() {
 }
 
 function renderProfileFormButtons() {
-  document.querySelectorAll('.profile-mode-btn').forEach(btn => {
-    btn.className = `profile-mode-btn ${CHOICE_BASE} ${btn.dataset.profileMode === profileFormMode ? CHOICE_ON : CHOICE_OFF}`;
-  });
-  document.querySelectorAll('.profile-target-btn').forEach(btn => {
-    btn.className = `profile-target-btn ${CHOICE_BASE} ${btn.dataset.targetType === profileFormTarget ? CHOICE_ON : CHOICE_OFF}`;
-  });
+  renderChoiceButtons('profile-mode-btn', 'profileMode', profileFormMode);
+  renderChoiceButtons('profile-target-btn', 'targetType', profileFormTarget);
   const rings = profileFormMode === 'rings';
   setFieldOff(byId('profileFormTargetWrap'), !rings);
   const target = store.targets.find(t => t.id === profileFormTargetId);
@@ -139,7 +135,7 @@ export function bindProfileEvents() {
     kind: 'profile', label: 'Wertungsmodus', section: 'masterProfiles', newTitle: 'Neuer Wertungsmodus', formId: 'profileForm',
     find: (id) => store.scoringProfiles.find(p => p.id === id) || null,
     title: (p) => p.name, facts: profileFacts,
-    open: openProfileForm, close: closeProfileForm, remove: confirmRemoveProfile,
+    open: openProfileForm, close: closeProfileForm, remove: confirmRemoveProfile, save: saveProfileForm,
     canRemove: () => store.scoringProfiles.length > 1 // der letzte Wertungsmodus bleibt
   });
   byId('btnNewProfile').addEventListener('click', () => newRecord('profile'));
@@ -161,9 +157,5 @@ export function bindProfileEvents() {
   byId('profileFormTarget').addEventListener('change', (e) => {
     profileFormTargetId = e.target.value;
     renderProfileFormButtons();
-  });
-  // Enter im Namensfeld speichert (wie in den übrigen Formularen)
-  byId('profileFormName').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); saveProfileForm(); }
   });
 }

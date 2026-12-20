@@ -9,12 +9,11 @@ import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
 import { addOption, byId, fillSelect } from '../dom.js';
 import { confirmRemoveMaster, createMasterRow, emptyHint, setError, setMasterSummary } from './common.js';
-import { formatFixed, formatPlain } from '../../core/format.js';
+import { compareAlphanumeric, formatFixed, formatPlain, sortByName } from '../../core/format.js';
 import { persist } from '../persist.js';
 import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
 
 const refs = () => ({ weapons: store.customWeapons, optics: store.customOptics, ammo: store.customAmmo });
-const byName = (a, b) => a.localeCompare(b, 'de');
 // Klicks mit Richtung: "24 ↑", "3 ↓", "0"; ohne Klickwert "–"
 const clickText = (n) => (n === null ? '–' : (n === 0 ? '0' : `${Math.abs(n)} ${n > 0 ? '↑' : '↓'}`));
 
@@ -31,7 +30,7 @@ export function renderComboList() {
   const r = refs();
   [...store.customCombos]
     .map(c => ({ c, label: comboLabel(c, r), text: comboRowText(c, r) }))
-    .sort((a, b) => byName(a.label, b.label))
+    .sort((a, b) => compareAlphanumeric(a.label, b.label))
     .forEach(({ c, label, text }) => wrap.appendChild(createMasterRow({
       title: text.title,
       subtitle: text.gear,
@@ -62,23 +61,22 @@ function fillCaliberAndAmmo(caliber, ammoId) {
   const ammo = store.customAmmo
     .filter(a => key && normalizeCaliber(a.caliber) === key)
     .map(a => [a.id, a.name])
-    .sort((a, b) => byName(a[1], b[1]));
+    .sort((a, b) => compareAlphanumeric(a[1], b[1]));
   fillComboSelect('comboFormAmmo', ammo, ammoId, '– keine Munition in diesem Kaliber –');
 }
 
 function writeComboForm(c) {
   const v = c || {};
-  const txt = (n) => (n === null || n === undefined ? '' : String(n).replace('.', ','));
-  const weapons = [...store.customWeapons].sort((a, b) => byName(a.name, b.name)).map(w => [w.id, w.name]);
+  const weapons = sortByName(store.customWeapons).map(w => [w.id, w.name]);
   fillComboSelect('comboFormWeapon', weapons, v.weaponId, '– keine Waffe angelegt –');
   const optics = store.customOptics.map(o => [o.id, o.name]);
   fillComboSelect('comboFormOptic', optics, v.opticId, '– keine Optik angelegt –');
   fillCaliberAndAmmo(v.caliber, v.ammoId);
-  byId('comboFormSightHeight').value = txt(v.sightHeightMm);
-  byId('comboFormZero').value = txt(v.zeroDistanceM);
-  byId('comboFormZeroTemp').value = txt(v.zeroTempC);
-  byId('comboFormZeroPressure').value = txt(v.zeroPressureHpa);
-  byId('comboFormV0').value = txt(v.measuredV0);
+  byId('comboFormSightHeight').value = formatPlain(v.sightHeightMm);
+  byId('comboFormZero').value = formatPlain(v.zeroDistanceM);
+  byId('comboFormZeroTemp').value = formatPlain(v.zeroTempC);
+  byId('comboFormZeroPressure').value = formatPlain(v.zeroPressureHpa);
+  byId('comboFormV0').value = formatPlain(v.measuredV0);
   byId('comboFormName').value = v.name || '';
   byId('comboFormRemark').value = v.remark || '';
 }
@@ -228,7 +226,7 @@ export function bindComboEvents() {
     kind: 'combo', label: 'Kombination', section: 'masterCombos', newTitle: 'Neue Kombination', formId: 'comboForm',
     find: (id) => store.customCombos.find(c => c.id === id) || null,
     title: (c) => comboLabel(c, refs()), facts: comboFacts,
-    open: openComboForm, close: closeComboForm, remove: confirmRemoveCombo
+    open: openComboForm, close: closeComboForm, remove: confirmRemoveCombo, save: saveComboForm
   });
   byId('btnNewCombo').addEventListener('click', () => newRecord('combo'));
   byId('btnComboFormCancel').addEventListener('click', cancelRecordEdit);
@@ -238,8 +236,5 @@ export function bindComboEvents() {
   document.querySelectorAll('.combo-form-input').forEach(el => {
     el.addEventListener('input', () => { setError('comboFormError', ''); renderComboCheck(); });
     el.addEventListener('change', renderComboCheck);
-    if (el.tagName === 'INPUT') {
-      el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveComboForm(); } });
-    }
   });
 }

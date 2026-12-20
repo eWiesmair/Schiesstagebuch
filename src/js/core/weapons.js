@@ -1,7 +1,7 @@
 // Stammdaten Waffen: Name, Kaliber (Wechselsystem), Waffenart (Icon) und Laufdaten je Kaliber (Ballistik); dazu die
 // Übernahme in einen Eintrag und die passende Munition zur gewählten Waffe.
 import { extractCaliberFromWeaponName, normalizeCaliber, sortAmmo } from './ammo.js';
-import { cleanText, sortByName } from './format.js';
+import { cleanText, formatPlain, sortByName } from './format.js';
 import { createId, parseDecimal, sanitizeList, toNumberOrNull } from './util.js';
 
 export const WEAPON_TYPES = [
@@ -76,10 +76,9 @@ export function parseTwist(text) {
 // "457 mm · 1:16″" bzw. "1:7″ links" ('' ohne Angaben); Drall-Richtung nur, wenn links
 export function describeBarrel(barrel) {
   if (!barrel) return '';
-  const de = (n) => String(n).replace('.', ',');
   return [
-    barrel.lengthMm !== null ? `${de(barrel.lengthMm)} mm` : '',
-    barrel.twistIn !== null ? `1:${de(barrel.twistIn)}″${barrel.twistDir === 'left' ? ' links' : ''}` : ''
+    barrel.lengthMm !== null ? `${formatPlain(barrel.lengthMm)} mm` : '',
+    barrel.twistIn !== null ? `1:${formatPlain(barrel.twistIn)}″${barrel.twistDir === 'left' ? ' links' : ''}` : ''
   ].filter(Boolean).join(' · ');
 }
 

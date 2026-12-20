@@ -124,6 +124,27 @@ test('Stammdaten: Waffen-Kaliber – Vorschlagsliste unter der ganzen Zeile', as
   await expect(cal).toHaveValue('9×21');
 });
 
+test('Stammdaten: Enter speichert in jedem Formular, im Kaliber-Feld fügt Enter erst das Kaliber hinzu', async ({ page }) => {
+  await openMaster(page);
+  await page.click('#btnNewWeapon');
+  await page.fill('#weaponFormName', 'Enter-Pistole');
+  await page.fill('#weaponFormCaliber', '9×19');
+  await page.press('#weaponFormCaliber', 'Enter');
+  await expect(page.locator('#weaponFormCaliberChips')).toContainText('9×19');
+  await visible(page, 'weaponForm');
+  await page.press('#weaponFormCaliber', 'Enter'); // leeres Feld: speichern
+  await expect(page.locator('#weaponForm')).toBeHidden();
+  await expect(page.locator('#itemTitle')).toHaveText('Enter-Pistole');
+  await backToList(page);
+
+  await page.click('#btnNewClub');
+  await page.fill('#clubFormName', 'SV Enter');
+  await page.press('#clubFormCity', 'Enter');
+  await expect(page.locator('#itemTitle')).toHaveText('SV Enter');
+  await backToList(page);
+  await expect(page.locator('#clubList')).toContainText('SV Enter');
+});
+
 test('Stammdaten: Pflichtfeld-Fehler und Abbrechen', async ({ page }) => {
   await openMaster(page);
   await page.click('#btnNewWeapon');

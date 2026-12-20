@@ -9,7 +9,7 @@ import { hasShooter } from '../core/people.js';
 import { summarizeRecentRecord } from '../core/record.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
-import { byId, fillSelect } from './dom.js';
+import { byId, fillDatalist, fillSelect } from './dom.js';
 import { confirmRemoveMaster, createMasterRow, emptyHint, setError } from './master/common.js';
 import { persist } from './persist.js';
 import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from './itemPage.js';
@@ -106,16 +106,6 @@ function renderAuthorityList() {
   })));
 }
 
-function fillSuggestions() {
-  const dl = byId('authoritySuggestions');
-  dl.innerHTML = '';
-  listAuthorities(store.authorityLog).forEach(name => {
-    const o = document.createElement('option');
-    o.value = name;
-    dl.appendChild(o);
-  });
-}
-
 function openAuthorityForm(id = null) {
   const e = id ? store.authorityLog.find(x => x.id === id) : null;
   editId = e ? e.id : null;
@@ -124,7 +114,7 @@ function openAuthorityForm(id = null) {
     byId('authorityFormDate').value = getTodayIso();
     byId('authorityFormType').value = 'check';
   }
-  fillSuggestions();
+  fillDatalist('authoritySuggestions', listAuthorities(store.authorityLog));
   setError('authorityFormError', '');
   const form = byId('authorityForm');
   form.classList.remove('hidden');
@@ -171,12 +161,9 @@ export function bindProofEvents() {
     listView: 'proof', header: 'Nachweis',
     find: (id) => store.authorityLog.find(x => x.id === id) || null,
     title: (e) => `${formatShortDate(e.date)} · ${authorityTypeLabel(e.type, true)}`, facts: authorityFacts,
-    open: openAuthorityForm, close: closeAuthorityForm, remove: confirmRemoveAuthority
+    open: openAuthorityForm, close: closeAuthorityForm, remove: confirmRemoveAuthority, save: saveAuthorityForm
   });
   byId('btnNewAuthority').addEventListener('click', () => newRecord('authority'));
   byId('btnAuthorityFormCancel').addEventListener('click', cancelRecordEdit);
   byId('btnAuthorityFormSave').addEventListener('click', saveAuthorityForm);
-  document.querySelectorAll('.authority-form-input').forEach(inp => inp.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); saveAuthorityForm(); }
-  }));
 }

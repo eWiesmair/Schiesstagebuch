@@ -1,13 +1,15 @@
 // Stammdaten: Schießstände (Adresse, Kontakt, Distanzen, Öffnungszeiten).
-import { buildMapsRouteUrl, COUNTRIES, DEFAULT_COUNTRY, displayHomepage, formatAddress } from '../../core/contact.js';
+import { buildMapsRouteUrl, COUNTRIES, DEFAULT_COUNTRY, displayHomepage, formatAddress, isValidEmail, isValidHomepage } from '../../core/contact.js';
 import { getOpeningNotes, getOpeningRows, RANGE_DISTANCE_OPTIONS, sanitizeRange, sanitizeRangeList, WEEKDAYS } from '../../core/ranges.js';
 import { sortByName } from '../../core/format.js';
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
-import { byId } from '../dom.js';
+import { byId, fillSelect } from '../dom.js';
 import { renderAllEditorUI } from '../editor.js';
 import { applyMasterDataChange } from '../sessions.js';
-import { confirmRemoveMaster, contactLinks, createMasterRow, emptyHint, setError, setMasterSummary } from './common.js';
+import {
+  confirmRemoveMaster, contactLinks, createMasterRow, EMAIL_ERROR, emptyHint, HOMEPAGE_ERROR, setError, setMasterSummary
+} from './common.js';
 import { persist } from '../persist.js';
 import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
 
@@ -21,12 +23,7 @@ const CHECK_TILE = 'flex items-center gap-2 px-2.5 py-2 rounded-xl border border
 
 // Länderliste, Distanz-Checkboxen und Wochentag-Zeilen einmalig aufbauen
 function buildRangeFormControls() {
-  const country = byId('rangeFormCountry');
-  COUNTRIES.forEach(c => {
-    const o = document.createElement('option');
-    o.value = c; o.textContent = c;
-    country.appendChild(o);
-  });
+  fillSelect(byId('rangeFormCountry'), COUNTRIES.map(c => [c, c]));
 
   const dist = byId('rangeFormDistances');
   RANGE_DISTANCE_OPTIONS.forEach(d => {
@@ -177,11 +174,10 @@ async function saveRangeForm() {
     return d && d.from && d.to && d.from >= d.to;
   });
   if (badDay) return setError('rangeFormError', `${badDay.label}: „Bis“ muss nach „Von“ liegen.`);
-  const email = raw.email.trim();
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError('rangeFormError', 'Bitte eine gültige E-Mail-Adresse angeben.');
+  if (!isValidEmail(raw.email)) return setError('rangeFormError', EMAIL_ERROR);
   const rec = sanitizeRange({ ...raw, id: existing ? existing.id : undefined });
   if (!rec) return setError('rangeFormError', 'Bitte einen Namen angeben.');
-  if (raw.homepage.trim() && !rec.homepage) return setError('rangeFormError', 'Bitte eine gültige Homepage angeben (z. B. www.verein.at).');
+  if (!isValidHomepage(raw.homepage)) return setError('rangeFormError', HOMEPAGE_ERROR);
   if (store.customRanges.some(r => r.id !== rec.id && r.name.toLowerCase() === rec.name.toLowerCase())) {
     return setError('rangeFormError', `„${rec.name}“ ist bereits vorhanden.`);
   }
@@ -218,12 +214,9 @@ export function bindRangeEvents() {
     kind: 'range', label: 'Schießstand', section: 'masterRanges', newTitle: 'Neuer Schießstand', formId: 'rangeForm',
     find: (id) => store.customRanges.find(r => r.id === id) || null,
     title: (r) => r.name, facts: rangeFacts,
-    open: openRangeForm, close: closeRangeForm, remove: confirmRemoveRange
+    open: openRangeForm, close: closeRangeForm, remove: confirmRemoveRange, save: saveRangeForm
   });
   byId('btnNewRange').addEventListener('click', () => newRecord('range'));
   byId('btnRangeFormCancel').addEventListener('click', cancelRecordEdit);
   byId('btnRangeFormSave').addEventListener('click', saveRangeForm);
-  document.querySelectorAll('.range-form-input').forEach(inp => inp.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); saveRangeForm(); }
-  }));
 }

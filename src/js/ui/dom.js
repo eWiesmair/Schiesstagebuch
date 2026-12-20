@@ -20,6 +20,21 @@ export function fillSelect(select, options, { first = null, keepFirst = false } 
   options.forEach(([value, label]) => addOption(select, value, label));
 }
 
+/**
+ * Datenquelle einer Vorschlagsliste (<datalist>, ui/suggest.js) füllen: ohne Leere und Doppelte (Groß/klein egal),
+ * die erste Schreibweise gewinnt.
+ */
+export function fillDatalist(id, values) {
+  const unique = new Map();
+  values.forEach(v => {
+    const text = String(v || '').trim();
+    if (text && !unique.has(text.toLowerCase())) unique.set(text.toLowerCase(), text);
+  });
+  const dl = byId(id);
+  dl.innerHTML = '';
+  unique.forEach(text => addOption(dl, text, text));
+}
+
 /** Wert des Eintrags für eine gespeicherte Angabe, die nicht (mehr) in den Stammdaten steht. */
 export const CURRENT_OPTION = '__current__';
 
