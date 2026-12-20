@@ -18,7 +18,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 | # | Bereich | Umfang (ca. Zeilen) | Stand |
 |---|---|---|---|
 | 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | ✅ Analyse (2026-12-20), Entscheide E1–E4 und Umsetzung S1–S6 (#205–#209) |
-| 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | noch nicht analysiert |
+| 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | Analyse ✅ (2026-12-20) · Entscheide D1–D5 ❓ |
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | noch nicht analysiert |
 | 4 | Ballistik | 3.700 | noch nicht analysiert |
 | 5 | Sensor und Import (MantisX, Laser) | 2.200 | noch nicht analysiert |
@@ -183,7 +183,7 @@ Umgesetzt (#208):
   - Die Stammdaten hängen über `editor.js` und `sessions.js` mit drin.
   - Das funktioniert, weil die Aufrufe erst zur Laufzeit passieren, ist aber anfällig (Reihenfolge beim Laden, schwer zu testen).
   - Gehört zu Bereich 3 (Navigation/Einstellungen) und wird dort bewertet.
-- Die Zahl-mit-Komma-Sonderlösungen (S3) gibt es auch außerhalb der Stammdaten (`mantisShotsView.js`, `discipline.js`, `storage.js`, `shotPlot.js`, `sensor.js` u. a.). Die werden im jeweiligen Bereich nachgezogen.
+- Die Zahl-mit-Komma-Sonderlösungen (S3) gibt es auch außerhalb der Stammdaten (`mantisShotsView.js`, `discipline.js`, `storage.js`, `shotPlot.js`, `sensor.js` u. a.). Die werden im jeweiligen Bereich nachgezogen (Bereich 2: T8).
 
 ### Entscheidungen – ✅ (Nutzer 2026-12-20, „alles A“)
 
@@ -205,3 +205,153 @@ Umgesetzt (#208):
 | S5 Formulare in eigene HTML-Dateien | ✅ PR #209: `views/forms/*.html` in `views/item.html`, rekursives `@include`, Umhängen/Ausblenden in `itemPage.js` entfällt. Bildvergleich gleich, volle E2E-Suite unverändert grün |
 
 Bereich 1 ist damit abgeschlossen. Als Nächstes folgt die Analyse von Bereich 2 (Einträge).
+
+---
+
+## 2. Einträge
+
+Umfang: Editor (`ui/editor.js` 302, `editorEvents.js` 197, `discipline.js` 357, `hits.js` 254, `setupCards.js` 89, `ammo.js` 109, `draft.js`, `preview.js`), Tagebuch und Eintrag (`sessions.js` 319, `logbook.js` 197, `entryView.js` 188, `entryDope.js` 141, `home.js` 137), Trefferbild (`ui/shotPlot.js` 463), Analyse (`statsView.js` 371), Trainingsnachweis (`ui/record.js` 265), Export (`export.js` 285). Kern: `model.js` 263, `record.js` 436, `entry.js` 185, `scoring.js` 158, `stats.js` 116, `session.js` 96, `sessionType.js`, `competition.js`, `trend.js`, `shotPlot.js` 246. HTML: `views/editor.html` 390 und kleinere Ansichten.
+
+**Gesamturteil:** Der Kern ist sauber getrennt und gut getestet; keine Datei ist zu groß. Die Schwächen liegen im UI:
+- Gleiche Abläufe stehen mehrfach von Hand da: Eintrag in den Editor laden 5× (dazu 2× teilweise), Rückfrage „Treffer gehen verloren“ 6×, Treffer-Raster 2×.
+- `sessions.js` und `editor.js` mischen je zwei Themen.
+- Rechen-Logik der Analyse steht im UI und hat deshalb keine Unit-Tests.
+
+Alle Befunde ändern nichts Sichtbares.
+
+### T1 Treffer-Raster doppelt gebaut – ⏳
+
+Mittel.
+- Editor (`hits.js` `renderRoundsUI`) und Eintrag-Ansicht (`entryView.js` `renderRounds`) bauen dieselbe Zeile. Gleich sind:
+  - Hintergrund „über dem Schnitt“ (grün), Beschriftung der Runde bzw. des Ziels.
+  - Spalten des Rasters nach derselben Formel (`maxSlots <= 10 ? maxSlots : Math.ceil(maxSlots / 2)`).
+  - Kachel je Treffer, Summe rechts mit ▲.
+  - Unterschied: Der Editor ist anklickbar und markiert das aktive Feld; die Ansicht ist kleiner und blendet leere Runden aus.
+- Die Kachel-Farbe (`linear-gradient(180deg, top, bottom)`, Schrift, Rand) wird 5× von Hand gesetzt: `hits.js` 3×, `entryView.js`, `ui/shotPlot.js`.
+- Empfehlung: neues Modul `ui/roundsGrid.js` mit `buildRoundRow({ label, tokens, stats, ringMax, mode, size, selected, onSlot })` und `applyTileStyle(el, style)`. Editor und Ansicht nutzen beide den Baustein.
+
+### T2 Eintrag in den Editor laden – 5 Varianten – ⏳
+
+Mittel.
+- Diese Stellen setzen alle denselben Ablauf von Hand:
+  - `loadSessionIntoEditor`, `duplicateSessionAsTemplate`, `startNewSession`, `openCaptureFromHome` (`sessions.js`).
+  - `importShotLink` / `prepareStateForImport` (`ui/shotPlot.js`).
+  - teilweise `returnFromEditorToEntry` und Rückgängig in `confirmDeleteSession`.
+- Der Ablauf: `store.state = …` → `openAllSetupCards()` → `isDirty = false` → aktive Runde/Schuss auf 0 → `saveDraftToLocal()` → `switchView('editor')` → `activeTab` → `renderTabsUI()` → `renderAllEditorUI()` → Hinweis.
+  - `renderTabsUI()` ist doppelt, weil `renderAllEditorUI()` es ohnehin aufruft.
+- Rückfrage bei ungespeicherten Änderungen gibt es 4× mit eigenem Text und eigener Logik: `guardUnsavedChanges`, `openCaptureFromHome`, `returnFromEditorToEntry`, `importShotLink`.
+- Empfehlung:
+  - Ein Baustein `openInEditor(state, { tab, toast, returnEntryId })` für den Ablauf.
+  - Ein Baustein `confirmDiscard({ title, message, okLabel, cancelLabel, onCancel }, action)` für die Rückfrage.
+  - Die Texte bleiben je Stelle, weil sie Unterschiedliches sagen (D2).
+
+### T3 Rückfrage „Treffer gehen verloren“ und „Änderung übernehmen“ – ⏳
+
+Mittel.
+- 6 Stellen folgen demselben Muster: Verlust berechnen; wenn etwas verloren geht, Anzeige zurücksetzen und `openConfirm(…, { okLabel: 'Treffer entfernen' })`; sonst gleich übernehmen.
+  - `selectScoringProfileById` (2 Fälle, `editor.js`)
+  - `setSessionType`, `setWithFormat`, `applyFormat`, `applyIpscFormat` (`discipline.js`)
+- Das Übernehmen endet jedes Mal mit `markDirty(); renderAllEditorUI(); showToast(…)`. `markDirty()` mit anschließendem Neuzeichnen steht im Editor 26× (`editor`, `editorEvents`, `discipline`, `hits`, `ammo`, `sensor`, `shotPlot`).
+- Empfehlung:
+  - `confirmHitLoss({ lost, title, message, revert, apply })`.
+  - `commitEditorChange({ render, toast })`. Neu zeichnen und Hinweis sind dann an einer Stelle.
+
+### T4 Treffer zählen und leeren von Hand – ⏳
+
+Klein.
+- `countHits` steht in `core/model.js`, wird aber 4× von Hand nachgebaut (`rows.reduce((a, row) => a + row.filter(Boolean).length, 0)`):
+  - `discipline.js` 2×, `entryView.js`, `core/canvas/plot.js`.
+- „Alle Treffer leeren“ (`rows.map(row => row.map(() => ''))`) steht 3× da: `discipline.js` 2×, `model.js` `stripUnusedFields`.
+- `normalizeRounds` und `normalizeRows` (`model.js`) haben dieselbe Zell-Bereinigung.
+- Empfehlung: `countHits` nutzen; `clearRows(rows)` und eine gemeinsame Zell-Funktion in `model.js` (mit Tests).
+
+### T5 Tastatur → Treffer im UI, ohne Test – ⏳
+
+Klein.
+- Welche Taste welchen Treffer gibt, steht in `editorEvents.js` im `keydown`-Handler:
+  - Fallscheiben S/T/1 bzw. M/F/0.
+  - IPSC N → N/A.
+  - Ringe T/+/* = 10, E = 11, X, nur bis zum Höchstwert.
+- Die Tasten des Tastenfelds kommen dagegen aus dem Kern (`getRingTokens`, `PLATE_TOKENS`).
+- Empfehlung: `tokenForKey(key, state, rowKind)` in `core/scoring.js` mit Unit-Tests. Der Handler fragt nur noch ab.
+
+### T6 Filter und Kennzahlen der Analyse im UI – ⏳
+
+Mittel.
+- Tagebuch (`logbook.js`) und Analyse (`statsView.js`) filtern mit derselben Bedingung (Waffe + Kaliber, Distanz, Wertung, Art), je von Hand.
+- Die Analyse rechnet im UI:
+  - Summen, bester Eintrag und Ø (`renderStatsView`).
+  - Die Waffen-Tabelle (`renderWeaponStatsTable`): Gruppieren, bester Anteil, letzter Termin.
+  - Das ist reine Logik ohne Unit-Test.
+- Empfehlung:
+  - `matchesEntryFilter(session, filter)` in `core/entry.js`.
+  - `summarizeAnalysis(items)` und `aggregateByWeapon(sessions)` in den Kern (z. B. neu `core/analysis.js`), mit Tests.
+  - Das UI zeigt nur noch an.
+
+### T7 `sessions.js` und `editor.js` machen je zwei Dinge – ⏳
+
+Mittel.
+- `sessions.js` (319) enthält:
+  - Tagebuch-Daten: laden, verknüpfen, Kennzahlen nachführen, `upsert`/`remove`, `renderSessionViews`, `applyMasterDataChange`.
+  - Editor-Abläufe: speichern, laden, neu, Vorlage, löschen.
+  - Die Stammdaten brauchen nur `applyMasterDataChange`, ziehen über diese Datei aber den ganzen Editor mit.
+- `editor.js` (302) enthält:
+  - Router (`switchView`), Status-Pille, Tabs.
+  - Das Setup: Auswahl von Waffe, Stand und Wertungsmodus, Distanz-Chips, rund 150 Zeilen.
+  - Das Setup gehört fachlich zu `discipline.js` (Art, Ablauf, Ergebnis).
+- `pickDiscipline` (`discipline.js`) ist reine Logik, eine Liste der Felder einer Vorlage, und hat keinen Test.
+- Empfehlung:
+  - `sessions.js` teilen in `ui/sessionStore.js` (Daten, Neuzeichnen der Ansichten) und `ui/editorSession.js` (Abläufe, inkl. T2).
+  - Das Setup aus `editor.js` nach `ui/editorSetup.js`.
+  - `pickDiscipline` als `pickTemplateFields(state, { sensor })` nach `core/model.js`, mit Test.
+  - Der Router bleibt vorerst in `editor.js`; er wird mit den Import-Kreisen in Bereich 3 gelöst.
+
+### T8 Kleine Sonderlösungen – ⏳
+
+Klein.
+
+| Sonderlösung | Stellen | Empfehlung |
+|---|---|---|
+| ISO-Datum mit eigener Regex `/^\d{4}-\d{2}-\d{2}$/` | `model.js` (`isoDate`), `record.js` (`ISO`), `format.js` 5× (neben `cleanIsoDate` selbst) | `isIsoDate()` / `cleanIsoDate()` aus `format.js` |
+| `scoring.js` reicht `getSessionType`/`getSessionTypeLabel` aus `sessionType.js` weiter | 3 Importe (`logbook`, `statsView`, `preview`) | direkt aus `sessionType.js`, Weiterleitung weg (wie `createId` in S4) |
+| Vorschlagsliste Bewerbsname von Hand (`renderDatalists`) | `editor.js` | `fillDatalist` |
+| Auswahl Wertungsmodus von Hand (`renderProfileSelect`) | `editor.js` | `fillSelect` |
+| Zahl mit Komma von Hand | `discipline.js` (`decimal`), `core/shotPlot.js` (`deFixed`), `core/canvas/plot.js`; aus Bereich 1 übrig: `core/ammo.js` (`deNumber`) | `formatPlain` bzw. `formatFixed` |
+| Strafen-Obergrenze `99` fest im Code | `hits.js` (`stepIpscPenalty`) | `MAX_IPSC_PENALTY_COUNT` |
+
+### T9 Doppeltes Zeichnen im Editor – ⏳
+
+Klein, ähnlich wie S6.
+- Ein `renderAllEditorUI()` zeichnet das Tastenfeld 2×, weil `renderRoundsUI` `renderKeypadUI` schon aufruft.
+- `computeStatistics` rechnet je Treffer-Eingabe 3×: Raster, IPSC-Karte, Vorschau.
+- Empfehlung: Das Tastenfeld nur einmal zeichnen. Die Kennzahlen einmal je Zeichnen berechnen und weitergeben.
+- Passt zu T3: `commitEditorChange` legt fest, was neu gezeichnet wird.
+
+### T10 `core/record.js` mischt Daten und HTML – ➖ Empfehlung: lassen
+
+- 436 Zeilen: Zeitraum, Filter und Daten des Trainingsnachweises, dazu das HTML des A4-Blatts (`buildRecordHtml` mit Blöcken, rund 130 Zeilen).
+- Beides gehört zum selben Thema, ist getestet und ändert sich meist gemeinsam. Eine Teilung (`core/recordHtml.js`) brächte wenig.
+
+### Tests
+
+- Der Kern ist gut abgedeckt: `model`, `entry`, `scoring`, `stats`, `record`, `competition`, `trend`, `shotPlot`, `setupCards` und weitere.
+- E2E deckt den Bereich breit ab: `session`, `sessionTypes`, `logbook`, `shotPlot`, `record`, `plates`, `export`.
+- Lücken, die T5–T7 schließen: Tastatur-Zuordnung, Filter und Kennzahlen der Analyse, Felder der Vorlage.
+
+### Bereichsübergreifend (festgehalten)
+
+- **Chip an/aus:** Die Klassen für gewählt/nicht gewählt stehen in 8 Dateien von Hand, mit leicht unterschiedlichen Farben:
+  - `bg-gold-500/15` bzw. `/20`, Hintergrund `tactical-800/900/950`.
+  - Dateien: Editor, Trainingsnachweis, Stammdaten 2 (`common`, `ranges`), Ballistik 3 (`dope`, `reticle`, `view`), Import.
+  - Ein gemeinsamer Stil (`.chip`/`.chip-on` in `styles.css`) gehört zum offenen „Stil-Standard Teil 2“. Das ist eine sichtbare Änderung und braucht deshalb eine Konzept-Karte.
+- **Router:** siehe Bereich 1 (68 Import-Kreise), wird in Bereich 3 behandelt.
+
+### Entscheidungen – ❓
+
+| # | Frage | Optionen | Empfehlung |
+|---|---|---|---|
+| D1 | Aufteilen (T7) | A: `sessions.js` → `sessionStore.js` + `editorSession.js`, Setup aus `editor.js` → `editorSetup.js` · B: nur `sessions.js` teilen · C: lassen | A |
+| D2 | Rückfrage bei ungespeicherten Änderungen (T2) | A: gemeinsamer Baustein, Texte bleiben je Stelle · B: auch die Texte vereinheitlichen (sichtbar, mit Konzept-Karte) | A |
+| D3 | Analyse-Logik in den Kern (T6) | A: Filter, Kennzahlen und Waffen-Tabelle in den Kern, mit Tests · B: nur den gemeinsamen Filter | A |
+| D4 | `core/record.js` (T10) | A: lassen · B: HTML in `core/recordHtml.js` | A |
+| D5 | Reihenfolge der PRs | A: T8 + T4 + T5 (klein) → T1 → T2 + T3 + T9 → T6 → T7, je eigener PR, ohne Konzept-Karte (nichts Sichtbares), selbst mergen bei grüner CI · B: alles in einem PR | A |
