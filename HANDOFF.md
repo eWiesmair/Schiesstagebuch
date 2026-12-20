@@ -1,12 +1,9 @@
 # HANDOFF
-- **Datum:** 2026-12-19 | **Branch/Tag:** `claude/determined-noether-tye4p6` (PR „Enter-Taste + Kombination ganzzeilig“, Basis main nach #201) | **Status:** `stabil`
+- **Datum:** 2026-12-20 | **Branch/Tag:** `claude/dreamy-hamilton-iodhr8` (PR „Untertitel Funktionen“, Basis main nach #202) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR):**
-  - Enter speichert jetzt auch bei Scheiben (jedes Eingabefeld außer Häkchen, `ui/master/targets.js`) und Wertungsmodi (Name, `ui/master/profiles.js`); damit in allen Stammdaten-Formularen.
-  - Kombination: Auswahlfelder Optik und Munition ganzzeilig (`col-span-2` in `src/views/master.html`); Waffe | Kaliber bleiben nebeneinander.
-  - `docs/Code-Analyse.md`: 3.5 ❓ → ✅, Enter ✅, #201 ergänzt. Code-Analyse damit vollständig erledigt.
-  - Verifiziert: Lint, 810 Unit-Tests, E2E 247 + 1 übersprungen (desktop + pixel7). Screenshot vorher/nachher Kombination bei 360 px.
+- **Neu (dieser PR):** Einstellungen → Zeile „Funktionen“: Untertitel „MantisX, KI-Scheibenauswertung“ → „Zusatzfunktionen ein- und ausschalten“ (`src/views/backup.html`). Grund: Seite enthält auch Laser Academy und Ballistik; Aufzählung würde mit jeder neuen Funktion länger (Nutzer: Variante C). Verifiziert: Lint, 810 Unit-Tests, `e2e/backup.spec.js`, Screenshot vorher/nachher (Pixel 7).
+- **#202** Enter speichert in allen Stammdaten-Formularen (Scheiben, Wertungsmodi ergänzt); Kombination: Optik/Munition ganzzeilig (`col-span-2`). Code-Analyse (`docs/Code-Analyse.md`) vollständig erledigt.
 - **#201 eigene Datensatz-Seite (Umbau Stammdaten ③, Nutzer F1/F2/G1–G4 je A):**
   - Ansicht `item` (`src/views/item.html`) + `src/js/ui/itemPage.js`. Gilt für die 9 Listen (Waffen, Optiken, Munition, Kombinationen, Scheiben, Wertungsmodi, Schießstände, Vereine, Behördenkontakte) und die Schützendaten.
   - Listenzeile = ganze Zeile als Knopf mit „›“ (`createMasterRow`, aria-label „… öffnen“); ✎/× entfallen.
@@ -26,6 +23,7 @@
 - `src/js/ui/itemPage.js`: `registerRecordKind(def)` mit kind, label, newTitle, formId, find, title, facts, extra?, open, close, remove?, canRemove?, listView ('master'), header.
   - Weitere Funktionen: `openRecord`, `newRecord`, `openRecordEditor`, `cancelRecordEdit`, `recordBack`, `recordSaved`, `recordRemoved`, `handleRecordHistory`, `renderItemPage`.
 - `src/views/item.html`; `src/styles.css` (`#itemFormHost [id$="FormTitle"]`).
+- `src/views/backup.html`: Einstellungen-Übersicht (Hub) + Seite „Funktionen“ (MantisX, Laser Academy, Ballistik, KI-Scheibenfoto).
 - `src/views/master.html` (Kombination: Optik/Munition `col-span-2`), `ui/master/targets.js` + `profiles.js` (Enter speichert), `e2e/master.spec.js`.
 - `ui/master/*.js` + `ui/proof.js`: je Art `…Facts()` und Anmeldung. Formulare schließen über `recordSaved`/`cancelRecordEdit`.
 - `ui/master/common.js`: `createMasterRow`, `contactLinks`, `confirmRemoveMaster` (ruft `recordRemoved`).
@@ -39,6 +37,7 @@
   - G1 A Liste nur „›“. G2 A Speichern → Details. G3 A Rückfrage. G4 A „Verwendet in“ zugeklappt.
   - 3 PRs: #199, #200, #201.
   - Entwurf (privat): https://claude.ai/artifact/U5WozX4WpqnmYah7xv7rRi
+- Untertitel „Funktionen“ allgemein gehalten statt Aufzählung (wächst sonst mit jeder Funktion). Verworfen: alle vier nennen / Kurzformen.
 - Gemeinsam ist nur der Ablauf (`itemPage.js`). Lesen, Füllen und Prüfen der Felder bleibt je Formular: Waffen (Kaliber-Chips, Läufe) und Optiken (Winkel mit Einheit) passen nicht in eine Feldtabelle. Die Bearbeitungs-ID je Art bleibt im `store`.
 - IDs der neuen Ansicht heißen `item*`. Verworfen: `record*`, weil es mit dem Trainingsnachweis-Fenster (`btnRecordBack`, `recordModal`) kollidiert.
 - Formulare werden umgehängt, nicht kopiert: Ereignisse und IDs bleiben, keine doppelten Felder.
