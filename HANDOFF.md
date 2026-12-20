@@ -1,15 +1,19 @@
 # HANDOFF
-- **Datum:** 2026-12-20 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #208 „Stammdaten S2 + S6“, Basis main nach #207) | **Status:** `stabil`
+- **Datum:** 2026-12-20 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #209 „Stammdaten S5“, Basis main nach #208) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR #208, Code-Analyse 2 Pakete S2 + S6):**
+- **Neu (dieser PR #209, Code-Analyse 2 Paket S5 – Bereich 1 Stammdaten damit abgeschlossen):**
+  - 10 Formulare in `src/views/forms/<art>.html` (weapon, ammo, optic, combo, range, target, profile, shooter, club, authority), eingebunden in `#itemFormHost` (`views/item.html`); `master.html` 793 → 183, `proof.html` 92 → 45 Zeilen. IDs unverändert.
+  - `scripts/build.mjs`: `@include` rekursiv (`resolveIncludes`, max. 5 Ebenen). Test `tests/build.test.js`: jedes Formular genau einmal eingebunden.
+  - `itemPage.js`: kein Umhängen/Ausblenden mehr; `setCurrent(kind, id)` schließt ein noch offenes Formular.
+  - Verifiziert: Lint, Build, 814 Unit-Tests, volle E2E 249 + 1 übersprungen, Bildvergleich 8 Formulare 0 Pixel.
+- **#208 (S2 + S6):**
   - `registerMasterKind({ storeKey, name, render, removeNote, canRemove, … })` (`ui/master/common.js`): `find`/`remove` aus `storeKey`, ruft `registerRecordKind`; die 9 `confirmRemoveX` entfallen. Schütze bleibt `registerRecordKind` (kein Löschen).
   - `saveMasterRecord({ storeKey, rec, label, errorId, sanitizeList, uniqueName, createdText, updatedText, duplicateText, beforeStore, relink, persistList })`: einheitlicher Speichern-Ablauf; Hinweistexte unverändert.
   - `currentRecordId()` (`ui/itemPage.js`, ID der Detailseite) statt 8× `store.…EditId` (aus `store.js` entfernt) und `editId` in `proof.js`.
   - Neuzeichnen: `DEPENDENTS` + `rerenderMaster(storeKey)` + `renderMasterLists(keys?)` in `common.js`; Editor über `registerRenderer('editor', renderAllEditorUI)` in `ui/master.js`. Listen rufen `renderComboList` nicht mehr; `renderMasterView` zeichnet jede Liste einmal.
   - `renderBallisticsUI` von `master/optics.js` nach `ui/master.js` (Importe `backup.js`, `storage.js`); `renderWeaponBarrels` exportiert, `closeOpticForm` exportiert.
   - Löschen zeichnet jetzt dieselben Abhängigen wie Speichern (z. B. Kombinationen nach Löschen einer Optik).
-  - Verifiziert: Lint, Build, 813 Unit-Tests, volle E2E 249 + 1 übersprungen.
 - **#207 (S3):** Enter speichert zentral (`def.save`, `onFormEnter` in `itemPage.js`; Kaliber-Feld der Waffe fügt hinzu); `renderChoiceButtons`; `isValidEmail`/`isValidHomepage` (`core/contact.js`); `fillDatalist`/`fillSelect`; `formatPlain`; `reticlePreviewSvg`; `unitShort`; `sortByName` für Optiken/Kombinationen.
 - **#206 (S4):** `core/masterdata.js` → `core/weapons.js` + `core/profiles.js`; `core/contact.js`; `toNumberOrNull`/`MS_PER_FPS`/`createId` aus `util.js`; `cleanIsoDate` (`core/format.js`).
 - **#205 (S1):** Formular-Titel, `scrollIntoView`, unnötige `export` entfernt; E1 A: `registerRecordKind({ section })` klappt die Liste zentral auf.
@@ -19,11 +23,11 @@
 
 ## Relevante Dateien
 - `docs/Code-Analyse-2.md`: Analyse je Bereich, Status ✅/⏳/❓/➖, Entscheidungstabelle, „Stand der Umsetzung“.
-- `src/js/ui/itemPage.js`: `registerRecordKind(def)`, `currentRecordId`, `recordSaved`/`recordRemoved`, Enter speichert, Formular-Umhängen in `startForm`.
+- `src/js/ui/itemPage.js`: `registerRecordKind(def)`, `currentRecordId`, `setCurrent`, `recordSaved`/`recordRemoved`, Enter speichert.
 - `src/js/ui/master/common.js`: `registerMasterKind`, `saveMasterRecord`, `rerenderMaster`/`DEPENDENTS`/`renderMasterLists`, privat `confirmRemoveMaster`; `createMasterRow`, `contactLinks`, `renderChoiceButtons`.
 - `src/js/ui/master.js`: `renderMasterView`, `renderBallisticsUI`, `gotoMaster`, `bindMasterEvents` (meldet Editor an).
 - `src/js/ui/master/*.js`, `src/js/ui/proof.js`: je Art Liste, Formular lesen/prüfen, `…Facts()`.
-- `src/views/master.html` (801 Zeilen, davon ca. 600 Formulare), `src/views/item.html`, `scripts/build.mjs` (`@include` nur in `index.html`).
+- `src/views/forms/*.html` (Formulare), `src/views/item.html` (Datensatz-Seite), `src/views/master.html` (nur Listen), `scripts/build.mjs` (`@include` rekursiv).
 
 ## Entscheidungen & verworfene Ansätze
 - Code-Analyse 2 (Nutzer 2026-12-20, „alles A“): Bereiche Stammdaten → Einträge → Einstellungen/Daten/Sync → Ballistik → Sensor/Import → Grafiken; nach jedem Bereich anhalten und entscheiden lassen; `docs/Code-Analyse-2.md` nach jedem Abschluss aktualisieren. Stammdaten E1–E4 je A: Liste aufklappen zentral; Formulare in eigene HTML-Dateien; keine Konzept-Karte; Reihenfolge S1 → S4 → S3 → S2 + S6 → S5, je PR, selbst mergen bei grüner CI.
@@ -33,7 +37,7 @@
 - Gelten weiter: neue Stammdaten-Liste = `MASTER_LISTS` + `SYNC_LIST_KINDS`; Escape = Zurück-Taste; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- Code-Analyse 2, Stammdaten: S5 offen. Bereiche 2–6 noch nicht analysiert. Für Bereich 2 notiert: `core/model.js` prüft das Eintragsdatum eigens (→ `cleanIsoDate`); 68 Import-Kreise in `ui/` (Ursache `ui/editor.js` als Router) → Bereich 3.
+- Code-Analyse 2: Bereich 1 erledigt; Bereiche 2–6 noch nicht analysiert. Für Bereich 2 notiert: `core/model.js` prüft das Eintragsdatum eigens (→ `cleanIsoDate`); 68 Import-Kreise in `ui/` (Ursache `ui/editor.js` als Router) → Bereich 3.
 - ESLint erkennt fehlende Exporte nicht (nur der Build); nach Export-Änderungen immer `npm run build`.
 - UI-Module ohne Unit-Tests; `registerMasterKind`/`saveMasterRecord` nur über E2E abgesichert.
 - Kombination: Auswahlfeld Waffe bei 360 px halb breit, lange Namen gekürzt. Lange Platzhalter können abgeschnitten werden.
@@ -44,5 +48,4 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- S5: jedes Formular nach `src/views/forms/<art>.html`, direkt in `views/item.html` eingebunden; `@include` in `scripts/build.mjs` rekursiv; danach Umhängen in `startForm` und Ausblenden der übrigen Formulare in `renderItemPage` (`itemPage.js`) entfernen. IDs bleiben, E2E sollte unverändert laufen. Danach `docs/Code-Analyse-2.md` aktualisieren.
-- Dann Bereich 2 Einträge analysieren und anhalten (Nutzer entscheidet).
+- Bereich 2 Einträge analysieren (Editor `ui/editor.js`/`editorEvents.js`/`discipline.js`/`hits.js`, Tagebuch, Eintrag-Ansicht, Trefferbild, Analyse, Trainingsnachweis, `core/model.js`/`record.js`/`stats.js`), Befunde mit Empfehlung in `docs/Code-Analyse-2.md`, dann anhalten (Nutzer entscheidet).
