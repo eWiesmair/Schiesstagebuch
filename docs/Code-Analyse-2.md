@@ -17,7 +17,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 
 | # | Bereich | Umfang (ca. Zeilen) | Stand |
 |---|---|---|---|
-| 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | Analyse ✅ (2026-12-20) · Entscheide E1–E4 ✅ · Umsetzung: S1 ✅ (#205), S4 ✅ (#206), S3 ✅ (#207), S2 + S6 → S5 ⏳ |
+| 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | Analyse ✅ (2026-12-20) · Entscheide E1–E4 ✅ · Umsetzung: S1 ✅ (#205), S4 ✅ (#206), S3 ✅ (#207), S2 + S6 ✅ (#208), S5 ⏳ |
 | 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | noch nicht analysiert |
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | noch nicht analysiert |
 | 4 | Ballistik | 3.700 | noch nicht analysiert |
@@ -54,7 +54,7 @@ Klein, ohne sichtbare Änderung.
 | Leer-Hinweis Munition von Hand gebaut statt `emptyHint()` | `ui/master/ammo.js:211` | `emptyHint()` nutzen |
 | `expandMasterSection(…)` beim Öffnen jedes Formulars. Wirkt nur noch nebenbei: Die Liste im Hintergrund ist beim Zurückkommen aufgeklappt | 9× in `open…Form` | E1 A: bleibt, aber einmal in `itemPage.js` (`section` in `registerRecordKind`) |
 
-### S2 Gemeinsamer Ablauf für Speichern, Löschen und Anmelden – ⏳
+### S2 Gemeinsamer Ablauf für Speichern, Löschen und Anmelden – ✅ PR #208
 
 Mittel, der größte Gewinn in diesem Bereich. Ohne sichtbare Änderung.
 
@@ -75,6 +75,17 @@ Empfehlung:
 - Ein gemeinsamer Baustein `saveMasterRecord({ kind, rec, existing, toast, after })` in `ui/master/common.js` übernimmt die Schritte 3–6. Jedes Formular liest und prüft nur noch seine eigenen Felder.
 - Die Bearbeitungs-ID kommt aus `itemPage.js` (`currentRecordId()`); die 8 `store`-Felder entfallen.
 - Geschätzt 150–200 Zeilen weniger. Abgesichert durch die E2E-Tests der Stammdaten.
+
+Umgesetzt (#208, zusammen mit S6):
+- `registerMasterKind({ storeKey, name, render, removeNote, canRemove, … })` in `ui/master/common.js` baut `find` und `remove` und ruft `registerRecordKind`. Die 9 `confirmRemoveX` entfallen. Der Schütze bleibt bei `registerRecordKind`: Er ist ein Einzeldatensatz ohne Löschen.
+- `saveMasterRecord({ storeKey, rec, label, errorId, … })` übernimmt die Schritte 3–6. Abweichungen sind Optionen:
+  - `uniqueName: false` bei Kombination und Behördenkontakt.
+  - eigene Hinweistexte (`createdText`, `updatedText`, `duplicateText`).
+  - `beforeStore(existing)`: offenen Eintrag anpassen (Waffe: Kaliber, Scheibe, Wertungsmodus).
+  - `relink`: Einträge nachführen (Waffe, Munition, Stand).
+  - `persistList`: Munition, damit auch die Vorschlagslisten aufgefrischt werden.
+- `currentRecordId()` aus `itemPage.js` ersetzt die 8 `store.…EditId` und `editId` in `proof.js`.
+- Ergebnis: 15 Dateien, rund 155 Zeilen weniger.
 
 ### S3 Kleine Sonderlösungen in den Formularen – ✅ PR #207
 
@@ -126,7 +137,7 @@ Mittel, ohne sichtbare Änderung.
   - `master.html` schrumpft auf rund 200 Zeilen (nur Listen).
 - IDs bleiben gleich, die E2E-Tests sollten also unverändert laufen.
 
-### S6 Neuzeichnen entwirren – ⏳
+### S6 Neuzeichnen entwirren – ✅ PR #208
 
 Mittel, ohne sichtbare Änderung.
 - `renderWeaponList`, `renderOpticList` und `renderAmmoList` rufen je `renderComboList` auf. `renderBallisticsUI` zeichnet zusätzlich Optiken, Waffen und Munition.
@@ -137,6 +148,19 @@ Mittel, ohne sichtbare Änderung.
   - Eine Tabelle in `ui/master.js`, wer von wem abhängt (Waffe → Kombinationen, Editor; Scheibe → Wertungsmodi, Editor; …), und eine Funktion `rerenderMaster(storeKey)`.
   - Der Ballistik-Schalter zieht nach `ui/master.js`.
   - Passt gut zu S2: Der gemeinsame Speichern-Baustein ruft `rerenderMaster`.
+
+Umgesetzt (#208):
+- Die Tabelle `DEPENDENTS` liegt in `ui/master/common.js` neben `rerenderMaster(storeKey)`, weil Speichern und Löschen dort stehen:
+  - Waffe und Munition → Kombinationen, Editor
+  - Optik → Kombinationen
+  - Scheibe → Wertungsmodi, Editor
+  - Wertungsmodus und Stand → Editor
+- Jede Liste meldet ihr Zeichnen über `registerMasterKind` an, der Editor über `registerRenderer('editor', renderAllEditorUI)` in `ui/master.js`.
+- Die Listen rufen `renderComboList` nicht mehr selbst. `renderMasterView` zeichnet jede Liste genau einmal (`renderMasterLists()`).
+- Der Ballistik-Schalter `renderBallisticsUI` liegt jetzt in `ui/master.js`. `optics.js` importiert Waffen, Munition und Kombination nicht mehr.
+- Abweichungen von vorher, alle nur zusätzliches Neuzeichnen:
+  - Löschen von Munition, Scheibe oder Optik zeichnet jetzt dieselben abhängigen Listen wie Speichern, also z. B. „fehlt“ in den Kombinationen.
+  - Nach Munition wird der ganze Editor neu gezeichnet, nicht nur die Munitionsauswahl.
 
 ### Tests
 
@@ -169,5 +193,5 @@ Mittel, ohne sichtbare Änderung.
 | S1 Reste | ✅ PR #205: Formular-Titel samt CSS, `scrollIntoView`, unnötige `export`, verwaister Kommentar entfernt; `emptyHint()` bei Munition; Aufklappen der Liste über `section` (E1). Bildvergleich der Formulare vorher/nachher: gleich |
 | S4 Kern ordnen | ✅ PR #206: `core/weapons.js`, `core/profiles.js`, `core/contact.js`; `toNumberOrNull`/`MS_PER_FPS` in `util.js`; `cleanIsoDate`; Tests `weapons`/`profiles`. Volle E2E-Suite unverändert grün |
 | S3 Sonderlösungen | ✅ PR #207: Enter speichert zentral (`def.save`), `renderChoiceButtons`, `isValidEmail`/`isValidHomepage`, `fillSelect`/`fillDatalist`, `formatPlain`, `reticlePreviewSvg`, `unitShort`, `sortByName` für Optiken/Kombinationen (Namen mit Zahlen jetzt natürlich sortiert). Neue Tests: `contact.test.js`, `cleanIsoDate`, E2E Enter |
-| S2 + S6 gemeinsamer Ablauf, Neuzeichnen | ⏳ als Nächstes |
-| S5 Formulare in eigene HTML-Dateien | ⏳ |
+| S2 + S6 gemeinsamer Ablauf, Neuzeichnen | ✅ PR #208: `registerMasterKind`, `saveMasterRecord`, `currentRecordId`, `rerenderMaster` mit Abhängigkeits-Tabelle, Ballistik-Schalter in `ui/master.js`. Volle E2E-Suite unverändert grün |
+| S5 Formulare in eigene HTML-Dateien | ⏳ als Nächstes |
