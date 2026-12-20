@@ -17,7 +17,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 
 | # | Bereich | Umfang (ca. Zeilen) | Stand |
 |---|---|---|---|
-| 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | Analyse ✅ (2026-12-20) · Entscheide E1–E4 ✅ · Umsetzung: S1 ✅ (#205), S4 ✅ (#206), S3 → S2 + S6 → S5 ⏳ |
+| 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | Analyse ✅ (2026-12-20) · Entscheide E1–E4 ✅ · Umsetzung: S1 ✅ (#205), S4 ✅ (#206), S3 ✅ (#207), S2 + S6 → S5 ⏳ |
 | 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | noch nicht analysiert |
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | noch nicht analysiert |
 | 4 | Ballistik | 3.700 | noch nicht analysiert |
@@ -76,7 +76,7 @@ Empfehlung:
 - Die Bearbeitungs-ID kommt aus `itemPage.js` (`currentRecordId()`); die 8 `store`-Felder entfallen.
 - Geschätzt 150–200 Zeilen weniger. Abgesichert durch die E2E-Tests der Stammdaten.
 
-### S3 Kleine Sonderlösungen in den Formularen – ⏳
+### S3 Kleine Sonderlösungen in den Formularen – ✅ PR #207
 
 Klein, ohne sichtbare Änderung.
 
@@ -90,6 +90,11 @@ Klein, ohne sichtbare Änderung.
 | Absehen-Vorschau mit derselben Größen-Formel (`vpa2 ? 11 : cdr ? 48 : 7`) 2× | `optics.js:88`, `optics.js:224` | eine Funktion `reticlePreviewSvg(reticleId, id)` |
 | Einheit-Beschriftung doppelt: `unitLabel` (UI) = `unitShort` (Kern) | `ui/master/optics.js:20` | `unitShort` nutzen |
 | Sortieren nach Name doppelt: eigenes `byName` bzw. `localeCompare` neben `sortByName` | `combos.js:17`, `core/optics.js:82` | `sortByName` |
+
+Umgesetzt (#207), dazu nachgezogen:
+- Die Vorschlagslisten bei Munition und Behördenkontakt werden über das neue `fillDatalist` in `ui/dom.js` gefüllt.
+- Ungenutzte Klassen `*-form-input` sind aus dem HTML entfernt.
+- Enter speichert jetzt in jedem Eingabefeld; Ausnahmen sind Häkchen, Auswahlfelder und mehrzeilige Felder. Vorher speicherte Enter bei der Munition auch in Auswahlfeldern, bei der Waffe dafür nicht in den Lauf-Feldern.
 
 ### S4 Kern ordnen: `core/masterdata.js` aufteilen, Hilfen an ihren Platz – ✅ PR #206
 
@@ -163,6 +168,6 @@ Mittel, ohne sichtbare Änderung.
 |---|---|
 | S1 Reste | ✅ PR #205: Formular-Titel samt CSS, `scrollIntoView`, unnötige `export`, verwaister Kommentar entfernt; `emptyHint()` bei Munition; Aufklappen der Liste über `section` (E1). Bildvergleich der Formulare vorher/nachher: gleich |
 | S4 Kern ordnen | ✅ PR #206: `core/weapons.js`, `core/profiles.js`, `core/contact.js`; `toNumberOrNull`/`MS_PER_FPS` in `util.js`; `cleanIsoDate`; Tests `weapons`/`profiles`. Volle E2E-Suite unverändert grün |
-| S3 Sonderlösungen | ⏳ als Nächstes |
-| S2 + S6 gemeinsamer Ablauf, Neuzeichnen | ⏳ |
+| S3 Sonderlösungen | ✅ PR #207: Enter speichert zentral (`def.save`), `renderChoiceButtons`, `isValidEmail`/`isValidHomepage`, `fillSelect`/`fillDatalist`, `formatPlain`, `reticlePreviewSvg`, `unitShort`, `sortByName` für Optiken/Kombinationen (Namen mit Zahlen jetzt natürlich sortiert). Neue Tests: `contact.test.js`, `cleanIsoDate`, E2E Enter |
+| S2 + S6 gemeinsamer Ablauf, Neuzeichnen | ⏳ als Nächstes |
 | S5 Formulare in eigene HTML-Dateien | ⏳ |

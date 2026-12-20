@@ -1,13 +1,12 @@
 # HANDOFF
-- **Datum:** 2026-12-20 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #206 „Stammdaten S4“, Basis main nach #205) | **Status:** `stabil`
+- **Datum:** 2026-12-20 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #207 „Stammdaten S3“, Basis main nach #206) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR #206, Code-Analyse 2 Paket S4, ohne sichtbare Änderung):**
-  - `core/masterdata.js` entfällt → `core/weapons.js` (Waffen, Läufe, `getAmmoForWeapon`, `applyWeaponToState`) + `core/profiles.js` (Wertungsmodi, `resolveStartupMasterData`, `applyProfileToState`); `sortAmmo` → `core/ammo.js`; `countHits` → `core/model.js`. Tests: `weapons.test.js` + `profiles.test.js`.
-  - `core/util.js`: `toNumberOrNull`, `MS_PER_FPS` (vorher 4×); `createId` direkt aus `util.js` (Weiterleitung in `model.js` weg).
-  - Neu `core/contact.js`: `normalizeHomepage`, `displayHomepage`, `phoneHref`, `COUNTRIES`/`DEFAULT_COUNTRY` (vorher `RANGE_…`), `sanitizeCountry`, `formatAddress` (vorher `formatRangeAddress`), `buildMapsRouteUrl`.
-  - `cleanIsoDate` in `core/format.js` (Schütze, Behördenkontakt, Messpunkte/Abgleich; Messpunkt-Datum mit Leerzeichen wird jetzt bereinigt statt verworfen).
-  - Verifiziert: Lint, Build, 810 Unit-Tests, volle E2E 247 + 1 übersprungen; `madge` core ohne Kreise.
+- **Neu (dieser PR #207, Code-Analyse 2 Paket S3):**
+  - Enter speichert zentral: `registerRecordKind({ save })`, Listener auf `#itemFormHost` (`onFormEnter` in `itemPage.js`); nicht bei Häkchen/Auswahl/Textarea. Waffe: Kaliber-Feld mit Inhalt fügt hinzu (`stopPropagation`); Vorschlagsliste fängt Enter ab (Capture).
+  - `renderChoiceButtons(cls, key, value)` (`ui/master/common.js`); `isValidEmail`/`isValidHomepage` (`core/contact.js`), `EMAIL_ERROR`/`HOMEPAGE_ERROR`; `fillDatalist` (`ui/dom.js`); `fillSelect` für Länder/Vorlagen/Geschwindigkeitsklasse; `formatPlain` statt `replace('.', ',')`; `reticlePreviewSvg`; `unitShort`; Optiken/Kombinationen nach `sortByName`.
+  - Tests: `contact.test.js`, `cleanIsoDate`, E2E „Enter speichert in jedem Formular“. Verifiziert: Lint, Build, 813 Unit-Tests, volle E2E 249 + 1 übersprungen.
+- **#206 (Paket S4):** `core/masterdata.js` → `core/weapons.js` + `core/profiles.js`; `core/contact.js` (Adresse/Kontakt, `COUNTRIES`, `formatAddress`); `toNumberOrNull`/`MS_PER_FPS`/`createId` aus `util.js`; `cleanIsoDate` (`core/format.js`).
 - **#205 (Paket S1):**
   - Formular-Titel entfernt (9× `…FormTitle` in JS/HTML, CSS-Regel `#itemFormHost [id$="FormTitle"]`), `scrollIntoView` in 5 `open…Form`, unnötige `export`, verwaister Kommentar; Munition-Leerhinweis über `emptyHint()`.
   - E1 A: `registerRecordKind({ section })` – `itemPage.js` (`startForm`) klappt den Listen-Abschnitt auf; die 9 `expandMasterSection`-Aufrufe in den Formularen entfallen (`expandMasterSection` bleibt für `gotoMaster`).
@@ -53,7 +52,7 @@
   - Je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- Code-Analyse 2, Stammdaten: S3, S2 + S6, S5 offen. Bereiche 2–6 noch nicht analysiert. Bereich 2: `core/model.js` prüft das Eintragsdatum noch eigens (→ `cleanIsoDate`).
+- Code-Analyse 2, Stammdaten: S2 + S6, S5 offen. Bereiche 2–6 noch nicht analysiert. Bereich 2: `core/model.js` prüft das Eintragsdatum noch eigens (→ `cleanIsoDate`).
 - ESLint erkennt fehlende Exporte nicht (nur der Build); nach Export-Änderungen immer `npm run build`.
 - Kombination: Auswahlfeld Waffe bei 360 px halb breit, lange Waffennamen werden gekürzt. Lange Platzhalter (Name/Bemerkung) können abgeschnitten werden.
 - Am echten Handy nicht geprüft: Detailseite und Zurück-Taste mit Rückfrage, Vorschlagsliste, Feld-Anordnung, Abgleich-Dialoge, PNG-Teilen, „Wetter holen“. Cloud nur gegen den Emulator getestet.
@@ -63,5 +62,5 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Stammdaten S3 (Sonderlösungen) als eigener PR: Enter speichert einmal in `itemPage.js` (`def.save`, Kaliber-Feld der Waffe bleibt eigen), `renderChoiceButtons`, `isValidEmail` (in `core/contact.js`), `fillSelect` für Länder/Vorlagen/Geschwindigkeitsklasse, `formatPlain` statt `replace('.', ',')`, `reticlePreviewSvg`, `unitShort`, `sortByName`; danach `docs/Code-Analyse-2.md` aktualisieren.
-- Dann S2 + S6 → S5; danach Bereich 2 Einträge analysieren.
+- Stammdaten S2 + S6 als ein PR: `registerRecordKind` mit `storeKey`/`name` (find/remove daraus, `confirmRemoveX` entfällt), `saveMasterRecord` in `ui/master/common.js` (Doppel-Name, ersetzen/anhängen, `sanitize…List`, `recordSaved`, Hinweis, `persist`), Bearbeitungs-ID aus `itemPage.js` statt 8 `store.…EditId`; Tabelle der Abhängigkeiten + `rerenderMaster(storeKey)` in `ui/master.js`, Ballistik-Schalter aus `optics.js` dorthin. Danach `docs/Code-Analyse-2.md` aktualisieren.
+- Dann S5 (Formulare in `views/forms/*.html`, rekursives `@include`); danach Bereich 2 Einträge analysieren.
