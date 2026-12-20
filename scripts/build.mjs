@@ -76,10 +76,18 @@ async function buildJs() {
   return result.outputFiles[0].text.trim();
 }
 
-// src/index.html bindet die Ansichten aus src/views/ per <!-- @include views/datei.html --> ein (eigene Zeile).
+// src/index.html bindet die Ansichten aus src/views/ per <!-- @include views/datei.html --> ein (eigene Zeile, Pfad ab
+// src/); eingebundene Dateien dürfen selbst einbinden (z. B. views/item.html die Formulare aus views/forms/).
+const INCLUDE = /^[ \t]*<!-- @include (\S+) -->$/gm;
+const MAX_INCLUDE_DEPTH = 5;
+
+function resolveIncludes(text, depth = 0) {
+  if (depth > MAX_INCLUDE_DEPTH) throw new Error('@include zu tief verschachtelt (Kreis?).');
+  return text.replace(INCLUDE, (_, file) => resolveIncludes(fs.readFileSync(r('src', file), 'utf8').replace(/\n$/, ''), depth + 1));
+}
+
 export function loadTemplate() {
-  return fs.readFileSync(r('src', 'index.html'), 'utf8')
-    .replace(/^[ \t]*<!-- @include (\S+) -->$/gm, (_, file) => fs.readFileSync(r('src', file), 'utf8').replace(/\n$/, ''));
+  return resolveIncludes(fs.readFileSync(r('src', 'index.html'), 'utf8'));
 }
 
 export async function buildHtml() {

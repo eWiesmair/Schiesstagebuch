@@ -57,31 +57,35 @@ function isRecordDirty() {
   return Boolean(def && current.editing && formState(byId(def.formId)) !== current.snapshot);
 }
 
+// Formulare stehen je Art in views/forms/ im Halter #itemFormHost (views/item.html); open() zeigt das eigene
 function startForm(def, id) {
-  const host = byId('itemFormHost');
-  const form = byId(def.formId);
-  if (form.parentElement !== host) host.appendChild(form);
   if (def.section) setSectionOpen(def.section, true);
   def.open(id);
   current.editing = true;
-  current.snapshot = formState(form);
+  current.snapshot = formState(byId(def.formId));
+}
+
+// Anderen Datensatz öffnen; ein noch offenes Formular wird vorher geschlossen (es ist immer höchstens eines sichtbar)
+function setCurrent(kind, id) {
+  if (current && current.editing) currentDef().close();
+  current = { kind, id, editing: false, snapshot: null };
 }
 
 /** Liste → Details eines Datensatzes */
 export function openRecord(kind, id) {
-  current = { kind, id, editing: false, snapshot: null };
+  setCurrent(kind, id);
   switchView('item');
 }
 
 /** „+ Neu“: gleich im Bearbeiten-Modus (das Formular füllt renderItemPage, sobald die Seite sichtbar ist) */
 export function newRecord(kind) {
-  current = { kind, id: null, editing: false, snapshot: null };
+  setCurrent(kind, null);
   switchView('item:edit');
 }
 
 /** Gleich das Formular eines Datensatzes (z. B. aus dem Ballistik-Rechner); Zurück führt dorthin */
 export function openRecordEditor(kind, id) {
-  current = { kind, id, editing: false, snapshot: null };
+  setCurrent(kind, id);
   switchView('item:edit');
 }
 
@@ -241,8 +245,6 @@ export function renderItemPage(page) {
   byId('headerTitle').textContent = def.header;
   byId('itemDetail').classList.toggle('hidden', editing);
   byId('itemFormHost').classList.toggle('hidden', !editing);
-  // Nur das Formular dieser Art zeigen (die anderen liegen ausgeblendet mit im Halter)
-  [...byId('itemFormHost').children].forEach(f => f.classList.toggle('hidden', !editing || f.id !== def.formId));
   // Formular erst füllen, wenn die Seite sichtbar ist (Fokus aufs erste Feld); bleibt beim Zurückkehren erhalten
   if (editing && !current.editing) startForm(def, current.id);
   if (editing) {

@@ -1,0 +1,108 @@
+        <!-- Formular: Munitions-Datensatz anlegen / bearbeiten -->
+        <div id="ammoForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="space-y-1 min-w-0">
+              <label for="ammoFormManufacturer" class="field-label">Hersteller *</label>
+              <input id="ammoFormManufacturer" type="text" maxlength="60" autocomplete="off" data-suggest="ammoManufacturerDatalist" placeholder="z. B. S&amp;B, SK" class="ammo-form-input field-input bg-tactical-900" />
+            </div>
+            <div class="space-y-1 min-w-0">
+              <label for="ammoFormProduct" class="field-label">Produktlinie</label>
+              <input id="ammoFormProduct" type="text" maxlength="60" autocomplete="off" data-suggest="ammoProductDatalist" placeholder="z. B. Match" class="ammo-form-input field-input bg-tactical-900" />
+            </div>
+            <div class="space-y-1 min-w-0">
+              <label for="ammoFormCaliber" class="field-label">Kaliber *</label>
+              <input id="ammoFormCaliber" type="text" maxlength="40" autocomplete="off" data-suggest="caliberDatalist" placeholder="z. B. 9×19, .22lr" class="ammo-form-input field-input bg-tactical-900" />
+            </div>
+            <div class="space-y-1 min-w-0">
+              <label for="ammoFormBulletType" class="field-label">Geschosstyp</label>
+              <input id="ammoFormBulletType" type="text" maxlength="60" autocomplete="off" data-suggest="bulletTypeDatalist" placeholder="z. B. FMJ, LRN" class="ammo-form-input field-input bg-tactical-900" />
+            </div>
+            <div class="space-y-1 min-w-0">
+              <label for="ammoFormWeight" class="field-label">Gewicht<span class="sr-only"> (gr)</span></label>
+              <span class="field-affix"><input id="ammoFormWeight" type="text" maxlength="8" autocomplete="off" inputmode="decimal" placeholder="z. B. 124" class="ammo-form-input field-input bg-tactical-900" /><span class="field-suffix" aria-hidden="true">gr</span></span>
+            </div>
+            <div class="space-y-1 min-w-0">
+              <label for="ammoFormVelocityClass" class="field-label">Geschwindigkeit</label>
+              <select id="ammoFormVelocityClass" class="ammo-form-input field-input bg-tactical-900"></select>
+            </div>
+            <div class="col-span-2 space-y-1 min-w-0">
+              <label for="ammoFormVelocity" class="field-label">V0</label>
+              <div class="flex gap-1.5">
+                <input id="ammoFormVelocity" type="text" maxlength="8" autocomplete="off" inputmode="numeric" placeholder="z. B. 1240" class="ammo-form-input min-w-0 flex-1 px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500" />
+                <select id="ammoFormVelocityUnit" aria-label="Einheit der Geschwindigkeit" class="ammo-form-input shrink-0 px-2 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white">
+                  <option value="fps">fps</option>
+                  <option value="m/s">m/s</option>
+                </select>
+              </div>
+            </div>
+            <div class="space-y-1 min-w-0">
+              <label for="ammoFormPackSize" class="field-label">Stück / Packung</label>
+              <input id="ammoFormPackSize" type="text" maxlength="5" autocomplete="off" inputmode="numeric" placeholder="z. B. 50" class="ammo-form-input field-input bg-tactical-900" />
+            </div>
+            <div class="space-y-1 min-w-0">
+              <label for="ammoFormArticleNo" class="field-label">Artikel-Nr.</label>
+              <input id="ammoFormArticleNo" type="text" maxlength="40" autocomplete="off" placeholder="z. B. 510" class="ammo-form-input field-input bg-tactical-900" />
+            </div>
+            <div class="col-span-2 space-y-1 min-w-0">
+              <label for="ammoFormLotNo" class="field-label">Los-Nr.</label>
+              <input id="ammoFormLotNo" type="text" maxlength="40" autocomplete="off" placeholder="z. B. 19260/23554" class="ammo-form-input field-input bg-tactical-900" />
+            </div>
+            <div class="col-span-2 space-y-1 min-w-0">
+              <label for="ammoFormRemark" class="field-label">Bemerkung (optional)</label>
+              <input id="ammoFormRemark" type="text" maxlength="160" autocomplete="off" placeholder="z. B. Händler, Präzisionseindruck" class="ammo-form-input field-input bg-tactical-900" />
+            </div>
+          </div>
+          <!-- Ballistik-Angaben (nur sichtbar mit Einstellungen → Funktionen → Ballistik; Werte bleiben sonst erhalten) -->
+          <fieldset id="ammoFormBallistics" class="hidden rounded-xl border border-gold-500/25 p-3 space-y-2.5">
+            <legend class="px-1 text-[11px] font-bold uppercase tracking-wider text-gold-400">Ballistik</legend>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="space-y-1 min-w-0">
+                <label for="ammoFormDrag" class="field-label">Luftwiderstand</label>
+                <select id="ammoFormDrag" class="ammo-form-input field-input bg-tactical-900">
+                  <option value="">–</option>
+                  <option value="g1">G1</option>
+                  <option value="g7">G7</option>
+                  <option value="kk">KK-Modell (.22 lr)</option>
+                </select>
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="ammoFormBc" class="field-label">BC<span class="sr-only"> (lb/in²)</span></label>
+                <span class="field-affix"><input id="ammoFormBc" type="text" maxlength="10" autocomplete="off" inputmode="decimal" placeholder="z. B. 0,2" class="ammo-form-input field-input bg-tactical-900" /><span class="field-suffix" aria-hidden="true">lb/in²</span></span>
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="ammoFormBulletLength" class="field-label">Geschosslänge<span class="sr-only"> (mm)</span></label>
+                <span class="field-affix"><input id="ammoFormBulletLength" type="text" maxlength="10" autocomplete="off" inputmode="decimal" placeholder="z. B. 13" class="ammo-form-input field-input bg-tactical-900" /><span class="field-suffix" aria-hidden="true">mm</span></span>
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="ammoFormBulletDiameter" class="field-label">Durchmesser<span class="sr-only"> (mm)</span></label>
+                <span class="field-affix"><input id="ammoFormBulletDiameter" type="text" maxlength="10" autocomplete="off" inputmode="decimal" placeholder="z. B. 5,7" class="ammo-form-input field-input bg-tactical-900" /><span class="field-suffix" aria-hidden="true">mm</span></span>
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="ammoFormTestBarrel" class="field-label">Testlauf<span class="sr-only"> (mm)</span></label>
+                <span class="field-affix"><input id="ammoFormTestBarrel" type="text" maxlength="10" autocomplete="off" inputmode="decimal" placeholder="z. B. 610" class="ammo-form-input field-input bg-tactical-900" /><span class="field-suffix" aria-hidden="true">mm</span></span>
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="ammoFormTempCoef" class="field-label">Temp.-Einfluss<span class="sr-only"> (m/s je °C)</span></label>
+                <span class="field-affix"><input id="ammoFormTempCoef" type="text" maxlength="10" autocomplete="off" inputmode="decimal" placeholder="z. B. 0,8" aria-describedby="ammoFormTempCoefHint" class="ammo-form-input field-input bg-tactical-900" /><span class="field-suffix" aria-hidden="true">m/s</span></span><span id="ammoFormTempCoefHint" class="field-hint">Änderung der V0 je °C</span>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500">BC und Modell von der Packung oder der Hersteller-Seite. G1 ist am häufigsten angegeben; G7 passt besser zu langen Bootsheck-Geschossen. V0 oben gilt für den Testlauf.</p>
+          </fieldset>
+          <p class="text-[11px] text-slate-500">Das Los gehört zur Bezeichnung: für ein neues Los „Als neue Munition speichern“ – bisherige Trainings behalten ihr Los.</p>
+
+          <div class="text-xs text-slate-400 break-words">Bezeichnung: <span id="ammoFormPreview" class="font-semibold text-white">–</span></div>
+          <div id="ammoFormDetails" class="hidden text-[11px] text-slate-400 break-words"></div>
+          <div id="ammoFormError" class="hidden text-xs font-semibold text-red-300"></div>
+
+          <button id="btnAmmoFormSaveCopy" type="button" class="hidden w-full py-2 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-gold-500/30 text-xs sm:text-sm font-semibold text-gold-300 transition active:scale-95">Als neue Munition speichern</button>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnAmmoFormCancel" type="button" class="py-2 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs sm:text-sm font-semibold text-slate-200 transition active:scale-95">Abbrechen</button>
+            <button id="btnAmmoFormSave" type="button" class="py-2 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-xs sm:text-sm font-bold text-slate-950 transition active:scale-95">Speichern</button>
+          </div>
+
+          <datalist id="ammoManufacturerDatalist"></datalist>
+          <datalist id="ammoProductDatalist"></datalist>
+          <datalist id="caliberDatalist"></datalist>
+          <datalist id="bulletTypeDatalist"></datalist>
+        </div>

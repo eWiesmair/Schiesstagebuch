@@ -1,0 +1,65 @@
+        <div id="clubForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
+          <div class="space-y-2.5">
+            <div class="space-y-1 min-w-0">
+              <label for="clubFormName" class="field-label">Name *</label>
+              <input id="clubFormName" type="text" maxlength="120" autocomplete="off" placeholder="z. B. SV Musterdorf" class="field-input bg-tactical-900" />
+            </div>
+            <div class="pt-1 text-[11px] font-bold uppercase tracking-wider text-gold-400/80">Adresse & Kontakt</div>
+            <div class="space-y-1 min-w-0">
+              <label for="clubFormStreet" class="field-label">Straße & Nr.</label>
+              <input id="clubFormStreet" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Schützenweg 5" class="field-input bg-tactical-900" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="space-y-1 min-w-0">
+                <label for="clubFormZip" class="field-label">PLZ</label>
+                <input id="clubFormZip" type="text" maxlength="12" autocomplete="off" inputmode="numeric" placeholder="z. B. 4020" class="field-input bg-tactical-900" />
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="clubFormCity" class="field-label">Ort</label>
+                <input id="clubFormCity" type="text" maxlength="80" autocomplete="off" placeholder="z. B. Linz" class="field-input bg-tactical-900" />
+              </div>
+            </div>
+            <div class="space-y-1 min-w-0">
+              <label for="clubFormCountry" class="field-label">Land</label>
+              <select id="clubFormCountry" class="field-input bg-tactical-900"></select>
+            </div>
+            <div class="space-y-1 min-w-0">
+              <label for="clubFormHomepage" class="field-label">Homepage</label>
+              <input id="clubFormHomepage" type="text" maxlength="200" autocomplete="off" inputmode="url" placeholder="z. B. www.verein.at" class="field-input bg-tactical-900" />
+            </div>
+            <div class="space-y-1 min-w-0">
+              <label for="clubFormPhone" class="field-label">Telefon</label>
+              <input id="clubFormPhone" type="text" maxlength="40" autocomplete="off" inputmode="tel" placeholder="z. B. +43 732 123456" class="field-input bg-tactical-900" />
+            </div>
+            <div class="space-y-1 min-w-0">
+              <label for="clubFormEmail" class="field-label">E-Mail</label>
+              <input id="clubFormEmail" type="text" maxlength="120" autocomplete="off" inputmode="email" placeholder="z. B. info@verein.at" class="field-input bg-tactical-900" />
+            </div>
+            <div class="space-y-1 min-w-0">
+              <label for="clubFormContact" class="field-label">Ansprechperson</label>
+              <input id="clubFormContact" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Oberschützenmeister" class="field-input bg-tactical-900" />
+            </div>
+            <div class="pt-1 text-[11px] font-bold uppercase tracking-wider text-gold-400/80">Mitgliedschaft</div>
+            <div class="space-y-1 min-w-0">
+              <label for="clubFormMemberNo" class="field-label">Mitgliedsnummer</label>
+              <input id="clubFormMemberNo" type="text" maxlength="40" autocomplete="off" placeholder="z. B. 0815" class="field-input bg-tactical-900" />
+            </div>
+            <div class="space-y-1 min-w-0">
+              <label for="clubFormMemberSince" class="field-label">Mitglied seit</label>
+              <input id="clubFormMemberSince" type="text" maxlength="20" autocomplete="off" placeholder="z. B. 2019" class="field-input bg-tactical-900" />
+            </div>
+            <div class="space-y-1 min-w-0">
+              <label for="clubFormFederation" class="field-label">Verband</label>
+              <input id="clubFormFederation" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Landesschützenverband" class="field-input bg-tactical-900" />
+            </div>
+            <div class="space-y-1 min-w-0">
+              <label for="clubFormLicenseNo" class="field-label">Lizenz- / Sportpass-Nr.</label>
+              <input id="clubFormLicenseNo" type="text" maxlength="40" autocomplete="off" placeholder="z. B. 12345" class="field-input bg-tactical-900" />
+            </div>
+          </div>
+          <div id="clubFormError" class="hidden text-xs font-semibold text-red-300"></div>
+          <div class="grid grid-cols-2 gap-2">
+              <button id="btnClubFormCancel" type="button" class="py-2 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs sm:text-sm font-semibold text-slate-200 transition active:scale-95">Abbrechen</button>
+              <button id="btnClubFormSave" type="button" class="py-2 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-xs sm:text-sm font-bold text-slate-950 transition active:scale-95">Speichern</button>
+            </div>
+        </div>

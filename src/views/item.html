@@ -1,7 +1,7 @@
     <!-- ================= DATENSATZ (Stammdaten, Behördenkontakte) ================= -->
     <!-- Eigene Unterseite je Datensatz (Nutzer F1 A, 2026-12-19): Details lesen; „Bearbeiten“ macht dieselbe Seite zum
-         Formular. Verlauf: „item“ (Details) und „item:edit“ (Formular). Steuerung: ui/itemPage.js; die Formulare der
-         Listen werden beim Start in #itemFormHost umgehängt. -->
+         Formular. Verlauf: „item“ (Details) und „item:edit“ (Formular). Steuerung: ui/itemPage.js; die Formulare stehen
+         je Art in views/forms/ (ausgeblendet, das offene zeigt die Liste mit open()). -->
     <main id="viewItem" class="hidden space-y-4">
       <div class="flex items-center gap-3">
         <button id="btnItemBack" type="button" aria-label="Zurück" class="shrink-0 w-10 h-10 rounded-xl bg-tactical-900 hover:bg-tactical-800 border border-white/10 flex items-center justify-center transition active:scale-95">
@@ -37,5 +37,16 @@
         </div>
       </div>
 
-      <div id="itemFormHost"></div>
+      <div id="itemFormHost">
+      <!-- @include views/forms/weapon.html -->
+      <!-- @include views/forms/ammo.html -->
+      <!-- @include views/forms/optic.html -->
+      <!-- @include views/forms/combo.html -->
+      <!-- @include views/forms/range.html -->
+      <!-- @include views/forms/target.html -->
+      <!-- @include views/forms/profile.html -->
+      <!-- @include views/forms/shooter.html -->
+      <!-- @include views/forms/club.html -->
+      <!-- @include views/forms/authority.html -->
+      </div>
     </main>

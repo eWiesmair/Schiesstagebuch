@@ -17,14 +17,14 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 
 | # | Bereich | Umfang (ca. Zeilen) | Stand |
 |---|---|---|---|
-| 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | Analyse ✅ (2026-12-20) · Entscheide E1–E4 ✅ · Umsetzung: S1 ✅ (#205), S4 ✅ (#206), S3 ✅ (#207), S2 + S6 ✅ (#208), S5 ⏳ |
+| 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | ✅ Analyse (2026-12-20), Entscheide E1–E4 und Umsetzung S1–S6 (#205–#209) |
 | 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | noch nicht analysiert |
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | noch nicht analysiert |
 | 4 | Ballistik | 3.700 | noch nicht analysiert |
 | 5 | Sensor und Import (MantisX, Laser) | 2.200 | noch nicht analysiert |
 | 6 | Grafiken (Canvas) | 1.500 | noch nicht analysiert |
 
-Gesamt: 141 JS-Module, ca. 28.000 Zeilen. Größte JS-Datei `ui/cloudSync.js` (703), größte HTML-Ansicht `views/master.html` (801).
+Gesamt: 141 JS-Module, ca. 28.000 Zeilen. Größte JS-Datei `ui/cloudSync.js` (703), größte HTML-Ansicht `views/master.html` (801, nach S5: 183).
 
 ---
 
@@ -126,7 +126,7 @@ Mittel, ohne sichtbare Änderung. Es ändern sich nur Importe und Testdateien.
 
 Umgesetzt (#206): `masterdata.js` entfällt, Importe direkt umgestellt. `countHits` liegt in `core/model.js` neben `countHitsOutside`. In `core/contact.js` heißen die Namen jetzt allgemein: `COUNTRIES`, `DEFAULT_COUNTRY`, `formatAddress`. `cleanIsoDate` steht in `core/format.js`. Dazu kommt: `createId` wird direkt aus `util.js` importiert; die Weiterleitung in `model.js` ist entfernt. Noch offen für Bereich 2: Das Datum des Eintrags (`core/model.js`) hat eine eigene Prüfung.
 
-### S5 Formulare aus der Liste lösen: eigene HTML-Dateien – ⏳
+### S5 Formulare aus der Liste lösen: eigene HTML-Dateien – ✅ PR #209
 
 Mittel, ohne sichtbare Änderung.
 - Rund 600 der 801 Zeilen in `views/master.html` sind die 9 Formulare. Sie stehen in den Listen-Abschnitten, werden dort aber nie gezeigt: Beim ersten „Bearbeiten“ hängt `itemPage.js` (`startForm`) sie in `#itemFormHost` um. Beim Behördenkontakt (`views/proof.html`) ist es genauso.
@@ -136,6 +136,14 @@ Mittel, ohne sichtbare Änderung.
   - Danach entfallen das Umhängen und das Ausblenden der übrigen Formulare im Halter.
   - `master.html` schrumpft auf rund 200 Zeilen (nur Listen).
 - IDs bleiben gleich, die E2E-Tests sollten also unverändert laufen.
+
+Umgesetzt (#209):
+- 10 Dateien in `views/forms/`: `weapon`, `ammo`, `optic`, `combo`, `range`, `target`, `profile`, `shooter`, `club`, `authority`. Alle stehen in `#itemFormHost` in `views/item.html`.
+- `master.html` hat jetzt 183 statt 793 Zeilen, `proof.html` 45 statt 92.
+- `scripts/build.mjs`: `@include` wirkt jetzt auch in eingebundenen Dateien, höchstens 5 Ebenen tief.
+- Neuer Test in `tests/build.test.js`: Jedes Formular ist genau einmal eingebunden, und seine ID kommt genau einmal vor.
+- `itemPage.js` hängt nichts mehr um und blendet nichts mehr aus. Stattdessen schließt `setCurrent` beim Öffnen eines anderen Datensatzes ein noch offenes Formular, damit immer nur eines sichtbar ist.
+- Bildvergleich der 8 Formulare vorher/nachher bei 412 px: 0 Pixel verschieden.
 
 ### S6 Neuzeichnen entwirren – ✅ PR #208
 
@@ -194,4 +202,6 @@ Umgesetzt (#208):
 | S4 Kern ordnen | ✅ PR #206: `core/weapons.js`, `core/profiles.js`, `core/contact.js`; `toNumberOrNull`/`MS_PER_FPS` in `util.js`; `cleanIsoDate`; Tests `weapons`/`profiles`. Volle E2E-Suite unverändert grün |
 | S3 Sonderlösungen | ✅ PR #207: Enter speichert zentral (`def.save`), `renderChoiceButtons`, `isValidEmail`/`isValidHomepage`, `fillSelect`/`fillDatalist`, `formatPlain`, `reticlePreviewSvg`, `unitShort`, `sortByName` für Optiken/Kombinationen (Namen mit Zahlen jetzt natürlich sortiert). Neue Tests: `contact.test.js`, `cleanIsoDate`, E2E Enter |
 | S2 + S6 gemeinsamer Ablauf, Neuzeichnen | ✅ PR #208: `registerMasterKind`, `saveMasterRecord`, `currentRecordId`, `rerenderMaster` mit Abhängigkeits-Tabelle, Ballistik-Schalter in `ui/master.js`. Volle E2E-Suite unverändert grün |
-| S5 Formulare in eigene HTML-Dateien | ⏳ als Nächstes |
+| S5 Formulare in eigene HTML-Dateien | ✅ PR #209: `views/forms/*.html` in `views/item.html`, rekursives `@include`, Umhängen/Ausblenden in `itemPage.js` entfällt. Bildvergleich gleich, volle E2E-Suite unverändert grün |
+
+Bereich 1 ist damit abgeschlossen. Als Nächstes folgt die Analyse von Bereich 2 (Einträge).
