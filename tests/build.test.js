@@ -102,4 +102,16 @@ describe('HTML-Gerüst aus src/views/', () => {
     expect(template).not.toContain('@include');
     for (const id of ['viewHome', 'viewEditor', 'viewMaster', 'pngModal']) expect(template).toContain(`id="${id}"`);
   });
+
+  it('bindet jedes Formular aus views/forms/ genau einmal in die Datensatz-Seite ein', () => {
+    const item = fs.readFileSync(new URL('../src/views/item.html', import.meta.url), 'utf8');
+    const forms = fs.readdirSync(new URL('../src/views/forms/', import.meta.url)).filter(f => f.endsWith('.html'));
+    expect(forms.length).toBeGreaterThan(0);
+    const template = loadTemplate();
+    for (const form of forms) {
+      expect(item.split(`<!-- @include views/forms/${form} -->`)).toHaveLength(2);
+      const id = `${form.replace('.html', '')}Form`;
+      expect(template.split(`id="${id}"`)).toHaveLength(2);
+    }
+  });
 });

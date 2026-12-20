@@ -420,8 +420,10 @@ immer mit den lokalen Emulatoren (Auth 9099, Firestore 8080) – nie mit Google.
 ```
 src/
   index.html          HTML-Gerüst mit Platzhaltern für CSS und JS, bindet die Ansichten ein
-  views/              Ansichten als Teildateien (home, editor, logbook, entry, stats, master, proof, backup, dialogs),
-                      eingebunden per <!-- @include views/….html --> (eigene Zeile)
+  views/              Ansichten als Teildateien (home, editor, logbook, entry, stats, master, proof, item, backup, dialogs),
+                      eingebunden per <!-- @include views/….html --> (eigene Zeile, auch in eingebundenen Dateien)
+    forms/            Formulare der Datensatz-Seite je Art (weapon, ammo, optic, combo, range, target, profile, shooter,
+                      club, authority), eingebunden in views/item.html
   styles.css          Tailwind-Einstieg, gemeinsame Bausteine (field-label, field-input, collapse-head/-row) + eigene Styles
   js/
     main.js           Start: Bedienelemente verbinden (Liste BIND_EVENTS), Datenbank öffnen, Zustand wiederherstellen, Cloud im Hintergrund verbinden
