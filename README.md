@@ -30,6 +30,7 @@ Details: [docs/Speicherkonzept.md](docs/Speicherkonzept.md); Performance bei vie
 | [docs/Speicherkonzept.md](docs/Speicherkonzept.md) | beide | Wo die Daten liegen, Risiken, Schutzebenen (Backup, Papierkorb, Import), Gerätehinweise |
 | [docs/Performance-Konzept.md](docs/Performance-Konzept.md) | Entwicklung | Performance bei vielen Einträgen: Analyse, Entscheidungen, Messungen (`npm run test:perf`) |
 | [docs/Code-Analyse.md](docs/Code-Analyse.md) | Entwicklung | Code-Analyse: Doppelungen, Schönheitsfehler, verschieden gelöste Abläufe; Aufräum-Pakete A–E mit Status |
+| [docs/Code-Analyse-2.md](docs/Code-Analyse-2.md) | Entwicklung | Code-Analyse 2: Wartbarkeit je Bereich (Aufteilung, Wiederverwendung, Sonderlösungen) mit Befunden, Entscheidungen und Status |
 | [docs/SQL-Sync-Konzept.md](docs/SQL-Sync-Konzept.md) | Archiv | verworfener Weg mit eigenem SQL-Server (nur Stufe 1 „Journal, Papierkorb“ umgesetzt) |
 | [docs/Scheibenfoto-KI.md](docs/Scheibenfoto-KI.md) | beide | Scheibenfoto mit Claude oder Gemini auswerten: Einrichtung, Ablauf am Stand, Link-Format, Ringberechnung, Trefferbild-PNG |
 | [HANDOFF.md](HANDOFF.md) | Entwicklung | aktueller Arbeitsstand, offene Punkte, nächster Schritt |
