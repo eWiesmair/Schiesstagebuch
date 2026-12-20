@@ -7,7 +7,7 @@ import {
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
-import { confirmRemoveMaster, contactLinks, createMasterRow, emptyHint, expandMasterSection, setError, setMasterSummary } from './common.js';
+import { confirmRemoveMaster, contactLinks, createMasterRow, emptyHint, setError, setMasterSummary } from './common.js';
 import { persist } from '../persist.js';
 import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
 
@@ -78,13 +78,11 @@ function openShooterForm() {
   if (!byId('shooterFormCountry').value) byId('shooterFormCountry').value = DEFAULT_RANGE_COUNTRY;
   setError('shooterFormError', '');
   const form = byId('shooterForm');
-  expandMasterSection('masterShooter');
   form.classList.remove('hidden');
-  form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   byId('shooterFormName').focus({ preventScroll: true });
 }
 
-export function closeShooterForm() {
+function closeShooterForm() {
   byId('shooterForm').classList.add('hidden');
 }
 
@@ -120,18 +118,15 @@ export function renderClubList() {
 function openClubForm(id = null) {
   const c = id ? store.clubs.find(x => x.id === id) : null;
   store.clubEditId = c ? c.id : null;
-  byId('clubFormTitle').textContent = c ? 'Verein bearbeiten' : 'Neuer Verein';
   Object.entries(CLUB_FIELDS).forEach(([key, elId]) => { byId(elId).value = c ? c[key] || '' : ''; });
   if (!c) byId('clubFormCountry').value = DEFAULT_RANGE_COUNTRY;
   setError('clubFormError', '');
   const form = byId('clubForm');
-  expandMasterSection('masterClubs');
   form.classList.remove('hidden');
-  form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   byId('clubFormName').focus({ preventScroll: true });
 }
 
-export function closeClubForm() {
+function closeClubForm() {
   store.clubEditId = null;
   byId('clubForm').classList.add('hidden');
 }
@@ -166,13 +161,13 @@ export function bindPeopleEvents() {
   fillCountries('shooterFormCountry');
   fillCountries('clubFormCountry');
   registerRecordKind({
-    kind: 'shooter', label: 'Schütze', newTitle: 'Schützendaten', formId: 'shooterForm',
+    kind: 'shooter', label: 'Schütze', section: 'masterShooter', newTitle: 'Schützendaten', formId: 'shooterForm',
     find: () => (hasShooter(store.shooter) ? store.shooter : null),
     title: (sh) => sh.name, facts: shooterFacts,
     open: openShooterForm, close: closeShooterForm // kein Löschen (nur leeren über die Felder)
   });
   registerRecordKind({
-    kind: 'club', label: 'Verein', newTitle: 'Neuer Verein', formId: 'clubForm',
+    kind: 'club', label: 'Verein', section: 'masterClubs', newTitle: 'Neuer Verein', formId: 'clubForm',
     find: (id) => store.clubs.find(c => c.id === id) || null,
     title: (c) => c.name, facts: clubFacts,
     open: openClubForm, close: closeClubForm, remove: confirmRemoveClub

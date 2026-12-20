@@ -51,7 +51,7 @@ function setExpanded(input, open) {
   if (!open) input.removeAttribute('aria-activedescendant');
 }
 
-export function closeSuggestions() {
+function closeSuggestions() {
   if (current) setExpanded(current, false);
   if (box) { box.remove(); box.replaceChildren(); }
   current = null;

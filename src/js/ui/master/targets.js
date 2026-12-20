@@ -8,7 +8,7 @@ import { byId, setFieldOff } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
 import { renderTargetPreview } from '../targetSvg.js';
-import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, confirmRemoveMaster, createMasterRow, expandMasterSection, setError, setMasterSummary } from './common.js';
+import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, confirmRemoveMaster, createMasterRow, setError, setMasterSummary } from './common.js';
 import { renderProfileList } from './profiles.js';
 import { persist } from '../persist.js';
 import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
@@ -101,17 +101,15 @@ function renderTemplateOptions() {
 function openTargetForm(id = null) {
   const t = id ? store.targets.find(x => x.id === id) : null;
   store.targetEditId = t ? t.id : null;
-  byId('targetFormTitle').textContent = t ? 'Scheibe bearbeiten' : 'Neue Scheibe';
   renderTemplateOptions();
   fillForm(t);
   setError('targetFormError', '');
   renderFormState();
-  expandMasterSection('masterTargets');
   byId('targetForm').classList.remove('hidden');
   byId('targetFormName').focus({ preventScroll: true });
 }
 
-export function closeTargetForm() {
+function closeTargetForm() {
   store.targetEditId = null;
   byId('targetForm').classList.add('hidden');
 }
@@ -174,7 +172,7 @@ function targetPreview(t) {
 
 export function bindTargetEvents() {
   registerRecordKind({
-    kind: 'target', label: 'Scheibe', newTitle: 'Neue Scheibe', formId: 'targetForm',
+    kind: 'target', label: 'Scheibe', section: 'masterTargets', newTitle: 'Neue Scheibe', formId: 'targetForm',
     find: (id) => store.targets.find(t => t.id === id) || null,
     title: (t) => t.name, facts: targetFacts, extra: targetPreview,
     open: openTargetForm, close: closeTargetForm, remove: confirmRemoveTarget,

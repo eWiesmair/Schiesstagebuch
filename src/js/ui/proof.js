@@ -119,7 +119,6 @@ function fillSuggestions() {
 function openAuthorityForm(id = null) {
   const e = id ? store.authorityLog.find(x => x.id === id) : null;
   editId = e ? e.id : null;
-  byId('authorityFormTitle').textContent = e ? 'Eintrag bearbeiten' : 'Neuer Eintrag';
   Object.entries(FIELDS).forEach(([key, elId]) => { byId(elId).value = e ? e[key] || '' : ''; });
   if (!e) {
     byId('authorityFormDate').value = getTodayIso();
@@ -129,11 +128,10 @@ function openAuthorityForm(id = null) {
   setError('authorityFormError', '');
   const form = byId('authorityForm');
   form.classList.remove('hidden');
-  form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   byId('authorityFormAuthority').focus({ preventScroll: true });
 }
 
-export function closeAuthorityForm() {
+function closeAuthorityForm() {
   editId = null;
   byId('authorityForm').classList.add('hidden');
 }

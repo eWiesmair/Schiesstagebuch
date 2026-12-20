@@ -119,7 +119,3 @@
 /* Ballistik: Absehen-Grafik füllt ihren (quadratischen) Rahmen */
 #balRetMini > svg, #balRetStage > svg, #opticFormReticlePreview > svg { display: block; width: 100%; height: 100%; }
 
-/* Datensatz-Seite (ui/itemPage.js): den Titel nennt der Seitenkopf, nicht das Formular */
-#itemFormHost [id$="FormTitle"] { display: none; }
-/* … und zählt beim Abstand nicht mit (space-y gibt sonst dem ersten Feld einen Rand oben) */
-#itemFormHost [id$="FormTitle"] + * { margin-top: 0; }
