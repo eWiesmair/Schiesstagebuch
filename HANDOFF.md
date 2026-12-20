@@ -1,64 +1,57 @@
 # HANDOFF
-- **Datum:** 2026-12-20 | **Branch/Tag:** `claude/dreamy-hamilton-iodhr8` (PR „Untertitel Funktionen“, Basis main nach #202) | **Status:** `stabil`
+- **Datum:** 2026-12-20 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR „Code-Analyse 2: Stammdaten“, Basis main nach #203) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR):** Einstellungen → Zeile „Funktionen“: Untertitel „MantisX, KI-Scheibenauswertung“ → „Zusatzfunktionen ein- und ausschalten“ (`src/views/backup.html`). Grund: Seite enthält auch Laser Academy und Ballistik; Aufzählung würde mit jeder neuen Funktion länger (Nutzer: Variante C). Verifiziert: Lint, 810 Unit-Tests, `e2e/backup.spec.js`, Screenshot vorher/nachher (Pixel 7).
-- **#202** Enter speichert in allen Stammdaten-Formularen (Scheiben, Wertungsmodi ergänzt); Kombination: Optik/Munition ganzzeilig (`col-span-2`). Code-Analyse (`docs/Code-Analyse.md`) vollständig erledigt.
-- **#201 eigene Datensatz-Seite (Umbau Stammdaten ③, Nutzer F1/F2/G1–G4 je A):**
-  - Ansicht `item` (`src/views/item.html`) + `src/js/ui/itemPage.js`. Gilt für die 9 Listen (Waffen, Optiken, Munition, Kombinationen, Scheiben, Wertungsmodi, Schießstände, Vereine, Behördenkontakte) und die Schützendaten.
-  - Listenzeile = ganze Zeile als Knopf mit „›“ (`createMasterRow`, aria-label „… öffnen“); ✎/× entfallen.
-  - Details (nur lesen): Angaben als `dl#itemFacts` (leere Werte ausgelassen), Grafik in `#itemExtra` (Scheibe, Absehen der Optik, Waffen-Icon), Links (Navigation/Homepage/Telefon/E-Mail).
-  - „Bearbeiten“: das Formular der Liste wird in `#itemFormHost` umgehängt. Der Seitenkopf zeigt „Optik bearbeiten“ und den vollen Namen (bis 2 Zeilen); der alte Formulartitel ist per CSS ausgeblendet.
-  - „+ Neu“ öffnet direkt das Formular. Speichern → Details (Hinweis wie bisher). Löschen auf der Detailseite (Sperre/Rückfrage/Rückgängig wie bisher); Schützendaten ohne Löschen.
-  - Zurück (Knopf, Escape, Zurück-Taste): Bearbeiten → Details → Liste. Bei ungespeicherten Änderungen kommt die Rückfrage „Änderungen verwerfen?“ (Verwerfen / Weiter bearbeiten). Vergleich: Schnappschuss aller Feldwerte und Knopf-Klassen beim Öffnen.
-  - Verlauf: `item` und `item:edit` sind eigene Einträge (`parseViewName`). Nach dem Speichern wird der Formular-Eintrag zurückgenommen (`previousView`), damit kein Eintrag doppelt im Verlauf liegt. Zurück-Taste aus geändertem Formular: `handleRecordHistory` in `ui/backButton.js` (undo + Rückfrage).
-  - „Verwendet in“ (zugeklappt, Pille mit Zählung, aus `planMasterRemoval`): Waffe/Munition → Kombinationen + Anzahl Einträge; Optik → Kombinationen; Scheibe → Wertungsmodi; Wertungsmodus/Schießstand → Anzahl Einträge; sonst keine Box.
-  - Vereine: in der Liste Mitgliedsnummer · Adresse.
-- **#200** Feld-Anordnung (②): `.field-affix`/`.field-suffix`/`.field-hint`/`.field-off`, `setFieldOff` (ausgrauen statt ausblenden).
-- **#199** Vorschlagsliste (①): `ui/suggest.js` statt `<datalist>`.
-- **#198** Code-Analyse. **#197** Kleinkram. **#196** Zurück-Taste auf der Startseite. **#192–#195** Abgleich-Dialoge (Backup, Datei/Vorlage, Cloud). **#193** 3.4 Dialoge (`ui/modal.js`).
-- Früher: #191 Scheiben-Kaliber, #190 Exporte, #188 `bind…Events`, #184–#187 Pakete B/C/E/D, #182/#183 Löschen, Ballistik Phase 0–3.
+- **Neu (dieser PR, nur Doku):** `docs/Code-Analyse-2.md` angelegt, eine zweite Analyse zur Wartbarkeit je Bereich (Nutzer 2026-12-20, „alles A“).
+  - Reihenfolge: Stammdaten → Einträge → Einstellungen/Daten/Sync → Ballistik → Sensor/Import → Grafiken.
+  - Nach jedem Bereich anhalten; Nutzer entscheidet; nach jedem Abschluss die Datei aktualisieren und mergen.
+  - Bereich 1 Stammdaten analysiert: gut wartbar. Befunde S1–S6, alle ⏳:
+    - S1 Reste seit der Detailseite: Formular-Titel, `scrollIntoView`, unnötige `export`.
+    - S2 gemeinsames Speichern, Löschen und Anmelden (`storeKey` in `registerRecordKind`, `saveMasterRecord`, Bearbeitungs-ID aus `itemPage.js`).
+    - S3 kleine Sonderlösungen: Enter, Auswahl-Knöpfe, E-Mail-Prüfung, `fillSelect`, `formatPlain`, Absehen-Vorschau.
+    - S4 `core/masterdata.js` aufteilen (`weapons.js`, `profiles.js`), `toNumberOrNull`/`MS_PER_FPS` nach `util`, neu `core/contact.js`.
+    - S5 Formulare in eigene `views/forms/*.html`, direkt in `item.html` (rekursives `@include`).
+    - S6 Neuzeichnen entwirren (Kombinationen werden 5× gezeichnet; Ballistik-Schalter aus `optics.js` lösen).
+  - Offene Entscheidungen E1–E4 (Liste aufklappen, Formular-Dateien, Konzept-Karte, Reihenfolge).
+  - Bereichsübergreifend festgehalten: 68 Import-Kreise in `ui/` (Ursache: `ui/editor.js` ist Router und importiert alle Ansichten); wird in Bereich 3 behandelt.
+  - README: Doku-Tabelle um `docs/Code-Analyse-2.md` ergänzt.
+- **#203** Einstellungen → „Funktionen“: Untertitel allgemein („Zusatzfunktionen ein- und ausschalten“).
+- **#202** Enter speichert in allen Stammdaten-Formularen; Kombination: Optik/Munition ganzzeilig. Code-Analyse 1 vollständig erledigt.
+- **#201** Eigene Datensatz-Seite (`views/item.html`, `ui/itemPage.js`) für 8 Stammdaten-Listen, Schützendaten und Behördenkontakte:
+  - Details nur lesen, „Bearbeiten“ auf derselben Seite (Formular wird in `#itemFormHost` umgehängt), „+ Neu“ direkt im Formular.
+  - Zurück: Bearbeiten → Details → Liste, mit Rückfrage bei ungespeicherten Änderungen. „Verwendet in“ zugeklappt.
+- **#199/#200** Vorschlagsliste (`ui/suggest.js`) und Feld-Anordnung (`setFieldOff`, Einheit im Feld).
+- Früher: #192–#197 Abgleich-Dialoge, Dialoge (`ui/modal.js`), Zurück-Taste Startseite, Kleinkram; #181–#191 Code-Analyse 1; Ballistik Phase 0–3.
 
 ## Relevante Dateien
-- `src/js/ui/itemPage.js`: `registerRecordKind(def)` mit kind, label, newTitle, formId, find, title, facts, extra?, open, close, remove?, canRemove?, listView ('master'), header.
-  - Weitere Funktionen: `openRecord`, `newRecord`, `openRecordEditor`, `cancelRecordEdit`, `recordBack`, `recordSaved`, `recordRemoved`, `handleRecordHistory`, `renderItemPage`.
-- `src/views/item.html`; `src/styles.css` (`#itemFormHost [id$="FormTitle"]`).
-- `src/views/backup.html`: Einstellungen-Übersicht (Hub) + Seite „Funktionen“ (MantisX, Laser Academy, Ballistik, KI-Scheibenfoto).
-- `src/views/master.html` (Kombination: Optik/Munition `col-span-2`), `ui/master/targets.js` + `profiles.js` (Enter speichert), `e2e/master.spec.js`.
-- `ui/master/*.js` + `ui/proof.js`: je Art `…Facts()` und Anmeldung. Formulare schließen über `recordSaved`/`cancelRecordEdit`.
-- `ui/master/common.js`: `createMasterRow`, `contactLinks`, `confirmRemoveMaster` (ruft `recordRemoved`).
-- `ui/navHistory.js` (`previousView`), `ui/settingsNav.js` (`parseViewName`), `ui/editor.js` (VIEWS/`switchView`), `ui/events.js` (Escape → `recordBack`), `ui/backButton.js`.
-- E2E: `e2e/helpers.js` (`openItem`/`editItem`/`removeItem`/`backToList`); angepasst: master, ammo, masterRefs, record, trash, ballistics, `e2e-firebase/cloud.spec.js`.
-- Doku: README (Absatz „Datensätze – eigene Seite“), `docs/Code-Analyse.md` (3.5 ✅).
+- `docs/Code-Analyse-2.md`: neue Analyse, Abschnitt je Bereich mit Status ✅/⏳/❓/➖ und Entscheidungstabelle.
+- `docs/Code-Analyse.md`: erste Analyse (abgeschlossen).
+- `src/js/ui/itemPage.js`: `registerRecordKind(def)` (kind, label, newTitle, formId, find, title, facts, extra?, open, close, remove?, canRemove?, listView, header).
+- `src/js/ui/master/*.js`, `src/js/ui/proof.js`: Liste, Formular, `…Facts()` je Art; `ui/master/common.js` (`createMasterRow`, `contactLinks`, `confirmRemoveMaster`).
+- `src/js/core/masterdata.js`: Waffen, Läufe, Wertungsmodi, Munition sortieren, `countHits` (Aufteilung laut S4 geplant).
+- `src/views/master.html` (801 Zeilen, davon ca. 600 Formulare), `src/views/item.html`, `scripts/build.mjs` (`@include` nur in `index.html`).
 
 ## Entscheidungen & verworfene Ansätze
-- **Umbau Stammdaten (Nutzer 2026-12-19):**
-  - F1 A Detailseite, Bearbeiten auf derselben Seite. F2 A alle Listen. F3 A Feld-Regel. F4 A Vorschlagsliste.
-  - G1 A Liste nur „›“. G2 A Speichern → Details. G3 A Rückfrage. G4 A „Verwendet in“ zugeklappt.
-  - 3 PRs: #199, #200, #201.
-  - Entwurf (privat): https://claude.ai/artifact/U5WozX4WpqnmYah7xv7rRi
-- Untertitel „Funktionen“ allgemein gehalten statt Aufzählung (wächst sonst mit jeder Funktion). Verworfen: alle vier nennen / Kurzformen.
-- Gemeinsam ist nur der Ablauf (`itemPage.js`). Lesen, Füllen und Prüfen der Felder bleibt je Formular: Waffen (Kaliber-Chips, Läufe) und Optiken (Winkel mit Einheit) passen nicht in eine Feldtabelle. Die Bearbeitungs-ID je Art bleibt im `store`.
-- IDs der neuen Ansicht heißen `item*`. Verworfen: `record*`, weil es mit dem Trainingsnachweis-Fenster (`btnRecordBack`, `recordModal`) kollidiert.
-- Formulare werden umgehängt, nicht kopiert: Ereignisse und IDs bleiben, keine doppelten Felder.
-- Ein-/Ausblenden nur für ganze Abschnitte; einzelne Felder werden ausgegraut. Einheit steht im Feld.
-- Abgleich: keine automatische Entscheidung bei Backup, Datei, Vorlage oder Cloud.
+- Code-Analyse 2 (Nutzer 2026-12-20): Reihenfolge der Bereiche wie oben; Ergebnisse in `docs/Code-Analyse-2.md` per PR; nach jedem Bereich anhalten und entscheiden lassen; Datei nach jedem Abschluss aktualisieren.
+- Umbau Stammdaten (Nutzer 2026-12-19): F1–F4 A, G1–G4 A. Entwurf (privat): https://claude.ai/artifact/U5WozX4WpqnmYah7xv7rRi
+  - Gemeinsam ist nur der Ablauf (`itemPage.js`); Lesen, Füllen und Prüfen der Felder bleibt je Formular (Waffen und Optiken passen nicht in eine Feldtabelle).
+  - IDs der Detailseite heißen `item*`. Verworfen: `record*` (kollidiert mit dem Trainingsnachweis).
+  - Formulare werden umgehängt, nicht kopiert (IDs/Ereignisse bleiben). S5 schlägt vor, sie gleich in `item.html` einzubinden.
+- Ein-/Ausblenden nur für ganze Abschnitte; einzelne Felder ausgrauen. Abgleich: keine automatische Entscheidung (Backup, Datei, Vorlage, Cloud).
 - Gelten weiter:
-  - Neue Stammdaten-Liste = `MASTER_LISTS` + `SYNC_LIST_KINDS`. Escape = Zurück-Taste.
-  - Datenkonsistenz-Test nie abschwächen.
+  - Neue Stammdaten-Liste = `MASTER_LISTS` + `SYNC_LIST_KINDS`. Escape = Zurück-Taste. Datenkonsistenz-Test nie abschwächen.
   - Je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- Kombination: Auswahlfeld Waffe ist bei 360 px weiter halb breit und kürzt lange Waffennamen (Optik/Munition jetzt ganzzeilig).
-- Lange Platzhalter (Name/Bemerkung) können abgeschnitten werden.
-- Am echten Handy nicht geprüft: Detailseite und Zurück-Taste mit Rückfrage, Vorschlagsliste, Feld-Anordnung, Abgleich-Dialoge, PNG-Teilen, „Wetter holen“. Cloud ist nur gegen den Emulator getestet.
-- Cloud: Ältere App-Versionen gleichen nach „neuester gewinnt“ ab. Für übernommene Cloud-Stände gibt es kein Rückgängig. Kombinationen werden im Cloud-Dialog ganz ersetzt.
-- Ballistik: Der Abgleich deckt nur die Höhe ab; Seite/Wind, Turm-Faktor und Chrono fehlen (Phase 4). Die Maße von VPA-2, VEP-CDR und Constantine sind genähert.
-- `e2e-perf` scheitert in der Claude-Cloud-Umgebung, in der CI ist er grün. MantisX `rw`/`mr`/„Angle“ ungeprüft.
+- Code-Analyse 2, Stammdaten: Entscheidungen E1–E4 offen, S1–S6 nicht umgesetzt. Bereiche 2–6 noch nicht analysiert.
+- Kombination: Auswahlfeld Waffe bei 360 px halb breit, lange Waffennamen werden gekürzt. Lange Platzhalter (Name/Bemerkung) können abgeschnitten werden.
+- Am echten Handy nicht geprüft: Detailseite und Zurück-Taste mit Rückfrage, Vorschlagsliste, Feld-Anordnung, Abgleich-Dialoge, PNG-Teilen, „Wetter holen“. Cloud nur gegen den Emulator getestet.
+- Cloud: Ältere App-Versionen gleichen nach „neuester gewinnt“ ab; kein Rückgängig für übernommene Cloud-Stände; Kombinationen werden im Cloud-Dialog ganz ersetzt.
+- Ballistik: Abgleich nur für die Höhe; Seite/Wind, Turm-Faktor und Chrono fehlen (Phase 4). Maße von VPA-2, VEP-CDR und Constantine genähert.
+- `e2e-perf` scheitert in der Claude-Cloud-Umgebung (in der CI grün). MantisX `rw`/`mr`/„Angle“ ungeprüft.
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Code-Analyse ist vollständig abgeschlossen (`docs/Code-Analyse.md`, kein ⏳/❓ mehr).
-- Nutzer fragen, ob die Detailseite am Handy getestet ist und welches Thema als Nächstes kommt. Kandidaten:
-  - Lange Platzhalter (Name/Bemerkung), ggf. Waffe in der Kombination ganzzeilig.
-  - Ballistik Phase 4.
+- Nutzer entscheidet E1–E4 in `docs/Code-Analyse-2.md` (Abschnitt 1, „Entscheidungen“).
+- Danach Stammdaten-Pakete je als eigener PR in der gewählten Reihenfolge (Empfehlung S1 → S4 → S3 → S2 + S6 → S5); nach jedem PR `docs/Code-Analyse-2.md` aktualisieren.
+- Wenn die Stammdaten erledigt sind: Bereich 2 Einträge analysieren.
