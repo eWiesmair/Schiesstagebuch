@@ -10,7 +10,7 @@ import { COMMON_AMMO_MANUFACTURERS, COMMON_BULLET_TYPES, COMMON_CALIBERS } from 
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
-import { confirmRemoveMaster, createMasterRow, expandMasterSection, groupHeading, setError, setMasterSummary } from './common.js';
+import { confirmRemoveMaster, createMasterRow, emptyHint, groupHeading, setError, setMasterSummary } from './common.js';
 import { renderComboList } from './combos.js';
 import { applyMasterDataChange } from '../sessions.js';
 import { getSortedAmmo, groupAmmoByCaliber, persistCustomAmmo, renderAmmoPresetsUI } from '../ammo.js';
@@ -128,7 +128,6 @@ function openAmmoForm(editId = null) {
   if (editId && !rec) return;
   store.ammoEditId = rec ? rec.id : null;
 
-  byId('ammoFormTitle').textContent = rec ? 'Munition bearbeiten' : 'Neue Munition anlegen';
   byId('btnAmmoFormSave').textContent = rec ? 'Änderungen speichern' : 'Speichern';
   byId('btnAmmoFormSaveCopy').classList.toggle('hidden', !rec);
 
@@ -137,14 +136,12 @@ function openAmmoForm(editId = null) {
   setError('ammoFormError', '');
   updateAmmoFormPreview();
 
-  expandMasterSection('masterAmmo');
   const form = byId('ammoForm');
   form.classList.remove('hidden');
-  form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   byId('ammoFormManufacturer').focus({ preventScroll: true });
 }
 
-export function closeAmmoForm() {
+function closeAmmoForm() {
   store.ammoEditId = null;
   setError('ammoFormError', '');
   byId('ammoForm').classList.add('hidden');
@@ -208,10 +205,7 @@ export function renderAmmoList() {
   setMasterSummary('masterAmmo', String(store.customAmmo.length));
   const sorted = getSortedAmmo();
   if (!sorted.length) {
-    const p = document.createElement('p');
-    p.className = 'text-xs text-slate-400 leading-relaxed';
-    p.textContent = 'Noch keine Munition. Über „+ Neue Munition“ anlegen.';
-    wrap.appendChild(p);
+    wrap.appendChild(emptyHint('Noch keine Munition. Über „+ Neue Munition“ anlegen.'));
     return;
   }
   groupAmmoByCaliber(sorted).forEach(g => {
@@ -238,7 +232,7 @@ function ammoFacts(a) {
 
 export function bindAmmoFormEvents() {
   registerRecordKind({
-    kind: 'ammo', label: 'Munition', newTitle: 'Neue Munition', formId: 'ammoForm',
+    kind: 'ammo', label: 'Munition', section: 'masterAmmo', newTitle: 'Neue Munition', formId: 'ammoForm',
     find: (id) => store.customAmmo.find(a => a.id === id) || null,
     title: (a) => a.name, facts: ammoFacts,
     open: openAmmoForm, close: closeAmmoForm, remove: confirmRemoveAmmo

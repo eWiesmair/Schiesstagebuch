@@ -19,7 +19,6 @@
             <p class="text-[11px] text-slate-400">Hersteller, Kaliber, Geschoss, Gewicht, Geschwindigkeit (HV/SV) und Los einmal anlegen – im Eintrag nur noch auswählen.</p>
             <!-- Formular: Munitions-Datensatz anlegen / bearbeiten -->
                 <div id="ammoForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
-                  <div id="ammoFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neue Munition anlegen</div>
 
                   <div class="grid grid-cols-2 gap-2.5">
                     <div class="space-y-1 min-w-0">
@@ -145,7 +144,6 @@
           <div id="masterWeaponsBody" class="master-body hidden space-y-3.5">
             <p class="text-[11px] text-slate-400">Name, Kaliber und Waffenart – die Art bestimmt das Waffen-Icon der Grafik.</p>
             <div id="weaponForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
-              <div id="weaponFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neue Waffe</div>
               <div class="space-y-1">
                 <label for="weaponFormName" class="field-label">Name *</label>
                 <input id="weaponFormName" type="text" maxlength="120" autocomplete="off" placeholder="z. B. Glock 17 Gen 5" class="field-input bg-tactical-950" />
@@ -207,7 +205,6 @@
           <div id="masterOpticsBody" class="master-body hidden space-y-3.5">
             <p class="text-[11px] text-slate-400">Zielfernrohre mit Bildebene, Klickwert, Verstellweg und Absehen – Grundlage für den Ballistik-Rechner.</p>
             <div id="opticForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
-              <div id="opticFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neue Optik</div>
               <div class="grid grid-cols-2 gap-2.5">
                 <div class="col-span-2 space-y-1 min-w-0">
                   <label for="opticFormCatalog" class="field-label">Aus Katalog</label>
@@ -305,7 +302,6 @@
           <div id="masterCombosBody" class="master-body hidden space-y-3.5">
             <p class="text-[11px] text-slate-400">Waffe, Optik und Munition, wie du sie schießt – mit Visierhöhe und Fleck. Daraus rechnet der Ballistik-Rechner.</p>
             <div id="comboForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
-              <div id="comboFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neue Kombination</div>
               <div class="grid grid-cols-2 gap-2.5">
                 <div class="space-y-1 min-w-0">
                   <label for="comboFormWeapon" class="field-label">Waffe *</label>
@@ -381,7 +377,6 @@
           <div id="masterTargetsBody" class="master-body hidden space-y-3.5">
             <p class="text-[11px] text-slate-400">Maße und Punktewertung je Scheibe. Gleiche Kreise mit anderer Wertung (z. B. „1–10 + X“ und „1–11“) als eigene Scheibe. Mit Maßen gibt es Trefferbild und Foto-Auswertung.</p>
             <div id="targetForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
-              <div id="targetFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neue Scheibe</div>
               <label class="block space-y-1">
                 <span class="field-label">Vorlage übernehmen</span>
                 <select id="targetFormTemplate" class="field-input bg-tactical-950"></select>
@@ -495,7 +490,6 @@
           <div id="masterProfilesBody" class="master-body hidden space-y-3.5">
             <p class="text-[11px] text-slate-400">Wertung mit Scheibe, Zielscheiben-Icon und Darstellung – im Eintrag nur noch auswählen.</p>
             <div id="profileForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
-              <div id="profileFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neuer Wertungsmodus</div>
               <div class="space-y-1">
                 <label for="profileFormName" class="field-label">Name *</label>
                 <input id="profileFormName" type="text" maxlength="60" autocomplete="off" placeholder="z. B. KK 50m, IPSC Major" class="field-input bg-tactical-950" />
@@ -652,7 +646,6 @@
           <div id="masterClubsBody" class="master-body hidden space-y-3.5">
             <p class="text-[11px] text-slate-400">Adresse, Kontakt und Mitgliedschaft – mit Navigation über Google Maps; erscheinen auf dem Trainingsnachweis.</p>
             <div id="clubForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
-              <div id="clubFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neuer Verein</div>
               <div class="space-y-2.5">
                 <div class="space-y-1 min-w-0">
                   <label for="clubFormName" class="field-label">Name *</label>
@@ -736,7 +729,6 @@
           <div id="masterRangesBody" class="master-body hidden space-y-3.5">
             <p class="text-[11px] text-slate-400">Adresse, Kontakt, Öffnungszeiten und Distanzen – mit Navigation über Google Maps.</p>
             <div id="rangeForm" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 p-3.5 space-y-3">
-              <div id="rangeFormTitle" class="text-xs font-bold uppercase tracking-wider text-gold-400">Neuer Schießstand</div>
               <div class="grid grid-cols-2 gap-2.5">
                 <div class="col-span-2 space-y-1 min-w-0">
                   <label for="rangeFormName" class="field-label">Name *</label>

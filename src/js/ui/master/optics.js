@@ -10,7 +10,7 @@ import { renderAmmoList } from './ammo.js';
 import { setSectionSummary } from '../collapsible.js';
 import { showToast } from '../dialogs.js';
 import { byId, fillSelect, setFieldOff } from '../dom.js';
-import { confirmRemoveMaster, createMasterRow, emptyHint, expandMasterSection, setError, setMasterSummary } from './common.js';
+import { confirmRemoveMaster, createMasterRow, emptyHint, setError, setMasterSummary } from './common.js';
 import { closeComboForm, renderComboList } from './combos.js';
 import { renderWeaponBallistics } from './weapons.js';
 import { formatPlain } from '../../core/format.js';
@@ -143,18 +143,16 @@ function readOpticForm(id) {
 function openOpticForm(id = null) {
   const o = id ? store.customOptics.find(x => x.id === id) : null;
   store.opticEditId = o ? o.id : null;
-  byId('opticFormTitle').textContent = o ? 'Optik bearbeiten' : 'Neue Optik';
   fillSelect(byId('opticFormCatalog'), OPTIC_CATALOG.map(c => [c.catalogId, c.name]), { keepFirst: true });
   fillSelect(byId('opticFormReticle'), RETICLES.map(r => [r.id, `${r.name} (${r.maker})`]), { keepFirst: true });
   byId('opticFormCatalog').value = o ? o.catalogId : '';
   writeOpticForm(o);
   setError('opticFormError', '');
-  expandMasterSection('masterOptics');
   byId('opticForm').classList.remove('hidden');
   byId(o ? 'opticFormName' : 'opticFormCatalog').focus({ preventScroll: true });
 }
 
-export function closeOpticForm() {
+function closeOpticForm() {
   store.opticEditId = null;
   byId('opticForm').classList.add('hidden');
 }
@@ -227,7 +225,7 @@ function opticPreview(o) {
 
 export function bindOpticEvents() {
   registerRecordKind({
-    kind: 'optic', label: 'Optik', newTitle: 'Neue Optik', formId: 'opticForm',
+    kind: 'optic', label: 'Optik', section: 'masterOptics', newTitle: 'Neue Optik', formId: 'opticForm',
     find: (id) => store.customOptics.find(o => o.id === id) || null,
     title: (o) => o.name, facts: opticFacts, extra: opticPreview,
     open: openOpticForm, close: closeOpticForm, remove: confirmRemoveOptic

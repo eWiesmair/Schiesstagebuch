@@ -60,7 +60,7 @@ export function contactLinks({ route = '', homepage = '', phone = '', email = ''
 }
 
 // Link-Chip (Navigation, Homepage, Telefon, E-Mail) in Listenzeilen
-export function contactLink(label, href, title, external = true) {
+function contactLink(label, href, title, external = true) {
   const a = document.createElement('a');
   a.href = href;
   a.textContent = label;

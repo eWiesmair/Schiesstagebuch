@@ -9,7 +9,7 @@ import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { renderAllEditorUI } from '../editor.js';
 import { applyMasterDataChange } from '../sessions.js';
-import { confirmRemoveMaster, contactLinks, createMasterRow, emptyHint, expandMasterSection, setError, setMasterSummary } from './common.js';
+import { confirmRemoveMaster, contactLinks, createMasterRow, emptyHint, setError, setMasterSummary } from './common.js';
 import { persist } from '../persist.js';
 import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
 
@@ -139,7 +139,6 @@ export function renderRangeList() {
 function openRangeForm(id = null) {
   const r = id ? store.customRanges.find(x => x.id === id) : null;
   store.rangeEditId = r ? r.id : null;
-  byId('rangeFormTitle').textContent = r ? 'Schießstand bearbeiten' : 'Neuer Schießstand';
   Object.entries(RANGE_FIELDS).forEach(([key, elId]) => {
     byId(elId).value = r ? r[key] || '' : '';
   });
@@ -156,13 +155,11 @@ function openRangeForm(id = null) {
   });
   setError('rangeFormError', '');
   const form = byId('rangeForm');
-  expandMasterSection('masterRanges');
   form.classList.remove('hidden');
-  form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   byId('rangeFormName').focus({ preventScroll: true });
 }
 
-export function closeRangeForm() {
+function closeRangeForm() {
   store.rangeEditId = null;
   byId('rangeForm').classList.add('hidden');
 }
@@ -220,7 +217,7 @@ function confirmRemoveRange(id) {
 export function bindRangeEvents() {
   buildRangeFormControls();
   registerRecordKind({
-    kind: 'range', label: 'Schießstand', newTitle: 'Neuer Schießstand', formId: 'rangeForm',
+    kind: 'range', label: 'Schießstand', section: 'masterRanges', newTitle: 'Neuer Schießstand', formId: 'rangeForm',
     find: (id) => store.customRanges.find(r => r.id === id) || null,
     title: (r) => r.name, facts: rangeFacts,
     open: openRangeForm, close: closeRangeForm, remove: confirmRemoveRange

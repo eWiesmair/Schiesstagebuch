@@ -11,7 +11,7 @@ import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
 import { applyMasterDataChange } from '../sessions.js';
 import { renderComboList } from './combos.js';
-import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, confirmRemoveMaster, createMasterRow, emptyHint, expandMasterSection, groupHeading, setError, setMasterSummary } from './common.js';
+import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, confirmRemoveMaster, createMasterRow, emptyHint, groupHeading, setError, setMasterSummary } from './common.js';
 import { formatPlain } from '../../core/format.js';
 import { persist } from '../persist.js';
 import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
@@ -172,7 +172,6 @@ function openWeaponForm(id = null) {
   const w = id ? store.customWeapons.find(x => x.id === id) : null;
   store.weaponEditId = w ? w.id : null;
   weaponFormType = w ? w.icon : 'pistol';
-  byId('weaponFormTitle').textContent = w ? 'Waffe bearbeiten' : 'Neue Waffe';
   byId('weaponFormName').value = w ? w.name : '';
   weaponFormCalibers = w ? [...w.calibers] : [];
   weaponFormBarrels = new Map((w && w.barrels ? w.barrels : []).map(b => [normalizeCaliber(b.caliber), {
@@ -182,12 +181,11 @@ function openWeaponForm(id = null) {
   renderWeaponCaliberChips();
   setError('weaponFormError', '');
   renderWeaponTypeButtons();
-  expandMasterSection('masterWeapons');
   byId('weaponForm').classList.remove('hidden');
   byId('weaponFormName').focus({ preventScroll: true });
 }
 
-export function closeWeaponForm() {
+function closeWeaponForm() {
   store.weaponEditId = null;
   byId('weaponForm').classList.add('hidden');
 }
@@ -253,7 +251,7 @@ function weaponFacts(w) {
 
 export function bindWeaponEvents() {
   registerRecordKind({
-    kind: 'weapon', label: 'Waffe', newTitle: 'Neue Waffe', formId: 'weaponForm',
+    kind: 'weapon', label: 'Waffe', section: 'masterWeapons', newTitle: 'Neue Waffe', formId: 'weaponForm',
     find: (id) => store.customWeapons.find(w => w.id === id) || null,
     title: (w) => w.name, facts: weaponFacts, extra: (w) => weaponIconSvg(w.icon),
     open: openWeaponForm, close: closeWeaponForm, remove: confirmRemoveWeapon

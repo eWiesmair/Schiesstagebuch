@@ -28,7 +28,8 @@ const USAGE_KINDS = new Set(['weapon', 'ammo', 'optic', 'target', 'profile', 'ra
  *   header (Titel im App-Kopf), formId, find(id) → Datensatz | null, title(rec), facts(rec) → [[Beschriftung, Wert]]
  *   (leere Werte entfallen; Wert Text oder Element), extra?(rec) → Element | null (Vorschau, Links),
  *   open(id | null) füllt und zeigt das Formular, close() blendet es aus, remove?(id) Löschen mit Rückfrage,
- *   canRemove?(rec)
+ *   canRemove?(rec), section? (Abschnitt der Liste, der beim Bearbeiten im Hintergrund aufklappt – beim Zurückkommen
+ *   ist er offen; Nutzer E1 A, 2026-12-20)
  * }
  */
 export function registerRecordKind(def) {
@@ -48,7 +49,7 @@ function formState(form) {
   return JSON.stringify(parts);
 }
 
-export function isRecordDirty() {
+function isRecordDirty() {
   const def = currentDef();
   return Boolean(def && current.editing && formState(byId(def.formId)) !== current.snapshot);
 }
@@ -57,6 +58,7 @@ function startForm(def, id) {
   const host = byId('itemFormHost');
   const form = byId(def.formId);
   if (form.parentElement !== host) host.appendChild(form);
+  if (def.section) setSectionOpen(def.section, true);
   def.open(id);
   current.editing = true;
   current.snapshot = formState(form);

@@ -9,7 +9,7 @@ import { showToast } from '../dialogs.js';
 import { byId, setFieldOff } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
-import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, confirmRemoveMaster, createMasterRow, expandMasterSection, setError, setMasterSummary } from './common.js';
+import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, confirmRemoveMaster, createMasterRow, setError, setMasterSummary } from './common.js';
 import { renderTargetPreview } from '../targetSvg.js';
 import { persist } from '../persist.js';
 import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
@@ -68,18 +68,16 @@ function openProfileForm(id = null) {
   profileFormTarget = p ? p.targetType : 'target';
   profileFormTargetId = (p && p.targetId) || '';
   renderProfileTargetSelect();
-  byId('profileFormTitle').textContent = p ? 'Wertungsmodus bearbeiten' : 'Neuer Wertungsmodus';
   byId('profileFormName').value = p ? p.name : '';
   byId('profileFormSort').checked = p ? p.sortRoundHitsDesc : true;
   byId('profileFormShowX').checked = p ? p.showXCount : true;
   setError('profileFormError', '');
   renderProfileFormButtons();
-  expandMasterSection('masterProfiles');
   byId('profileForm').classList.remove('hidden');
   byId('profileFormName').focus({ preventScroll: true });
 }
 
-export function closeProfileForm() {
+function closeProfileForm() {
   store.profileEditId = null;
   byId('profileForm').classList.add('hidden');
 }
@@ -140,7 +138,7 @@ function profileFacts(p) {
 
 export function bindProfileEvents() {
   registerRecordKind({
-    kind: 'profile', label: 'Wertungsmodus', newTitle: 'Neuer Wertungsmodus', formId: 'profileForm',
+    kind: 'profile', label: 'Wertungsmodus', section: 'masterProfiles', newTitle: 'Neuer Wertungsmodus', formId: 'profileForm',
     find: (id) => store.scoringProfiles.find(p => p.id === id) || null,
     title: (p) => p.name, facts: profileFacts,
     open: openProfileForm, close: closeProfileForm, remove: confirmRemoveProfile,

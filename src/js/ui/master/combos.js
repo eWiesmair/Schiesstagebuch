@@ -8,7 +8,7 @@ import { MOA_PER_MRAD } from '../../core/shotPlot.js';
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
 import { addOption, byId, fillSelect } from '../dom.js';
-import { confirmRemoveMaster, createMasterRow, emptyHint, expandMasterSection, setError, setMasterSummary } from './common.js';
+import { confirmRemoveMaster, createMasterRow, emptyHint, setError, setMasterSummary } from './common.js';
 import { formatFixed, formatPlain } from '../../core/format.js';
 import { persist } from '../persist.js';
 import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
@@ -40,7 +40,6 @@ export function renderComboList() {
     })));
 }
 
-// Zusatz im Lösch-Dialog von Waffe, Optik und Munition: " In 2 Kombinationen verwendet."
 /* -------------------------------- Formular -------------------------------- */
 // Auswahl füllen; leer → Hinweis-Eintrag; gespeicherter Wert, der fehlt, bleibt als „(nicht mehr vorhanden)“ wählbar
 function fillComboSelect(id, options, value, emptyLabel) {
@@ -172,13 +171,11 @@ function renderComboCheck() {
   });
 }
 
-export function openComboForm(id = null) {
+function openComboForm(id = null) {
   const c = id ? store.customCombos.find(x => x.id === id) : null;
   store.comboEditId = c ? c.id : null;
-  byId('comboFormTitle').textContent = c ? 'Kombination bearbeiten' : 'Neue Kombination';
   writeComboForm(c);
   setError('comboFormError', '');
-  expandMasterSection('masterCombos');
   byId('comboForm').classList.remove('hidden');
   renderComboCheck();
   byId('comboFormWeapon').focus({ preventScroll: true });
@@ -228,7 +225,7 @@ function comboFacts(c) {
 
 export function bindComboEvents() {
   registerRecordKind({
-    kind: 'combo', label: 'Kombination', newTitle: 'Neue Kombination', formId: 'comboForm',
+    kind: 'combo', label: 'Kombination', section: 'masterCombos', newTitle: 'Neue Kombination', formId: 'comboForm',
     find: (id) => store.customCombos.find(c => c.id === id) || null,
     title: (c) => comboLabel(c, refs()), facts: comboFacts,
     open: openComboForm, close: closeComboForm, remove: confirmRemoveCombo
