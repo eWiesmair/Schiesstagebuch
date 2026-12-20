@@ -17,14 +17,6 @@ export const store = {
   recordOptions: null,      // Trainingsnachweis: zuletzt gewählte Optionen
   authorityLog: [],         // Nachweis: Behördenkontakte & Kontrollen (neueste zuerst)
   trash: [],                // Papierkorb: gelöschte Einträge [{ id, deletedAt, session }] (30 Tage)
-  weaponEditId: null,       // Stammdaten: bearbeitete Waffe (null = neu)
-  opticEditId: null,        // Stammdaten: bearbeitete Optik (null = neu)
-  comboEditId: null,        // Stammdaten: bearbeitete Kombination (null = neu)
-  profileEditId: null,      // Stammdaten: bearbeiteter Wertungsmodus (null = neu)
-  targetEditId: null,       // Stammdaten: bearbeitete Scheibe (null = neu)
-  rangeEditId: null,        // Stammdaten: bearbeiteter Schießstand (null = neu)
-  clubEditId: null,         // Stammdaten: bearbeiteter Verein (null = neu)
-  ammoEditId: null,         // null = Formular für neuen Datensatz, sonst ID des bearbeiteten
   lastBackupAt: null,
   importUndo: null,         // Schnappschuss vor dem letzten Import (core/importUndo.js), gerätebezogen
   backupReminderEnabled: true, // Einstellungen: Backup-Erinnerung anzeigen (je Gerät, Meta backupReminderEnabled)

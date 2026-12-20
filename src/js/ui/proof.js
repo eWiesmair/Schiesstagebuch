@@ -8,11 +8,9 @@ import { getTodayIso } from '../core/model.js';
 import { hasShooter } from '../core/people.js';
 import { summarizeRecentRecord } from '../core/record.js';
 import { store } from '../store.js';
-import { showToast } from './dialogs.js';
 import { byId, fillDatalist, fillSelect } from './dom.js';
-import { confirmRemoveMaster, createMasterRow, emptyHint, setError } from './master/common.js';
-import { persist } from './persist.js';
-import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from './itemPage.js';
+import { createMasterRow, emptyHint, registerMasterKind, saveMasterRecord, setError } from './master/common.js';
+import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from './itemPage.js';
 
 const FIELDS = {
   date: 'authorityFormDate', type: 'authorityFormType', authority: 'authorityFormAuthority', subject: 'authorityFormSubject',
@@ -24,8 +22,6 @@ const RESULT_STYLE = {
   issue: 'bg-red-500/15 border-red-500/35 text-red-300',
   pending: 'bg-amber-500/15 border-amber-500/35 text-amber-300'
 };
-
-let editId = null;
 
 export function renderProofView() {
   const today = getTodayIso();
@@ -108,7 +104,6 @@ function renderAuthorityList() {
 
 function openAuthorityForm(id = null) {
   const e = id ? store.authorityLog.find(x => x.id === id) : null;
-  editId = e ? e.id : null;
   Object.entries(FIELDS).forEach(([key, elId]) => { byId(elId).value = e ? e[key] || '' : ''; });
   if (!e) {
     byId('authorityFormDate').value = getTodayIso();
@@ -122,7 +117,6 @@ function openAuthorityForm(id = null) {
 }
 
 function closeAuthorityForm() {
-  editId = null;
   byId('authorityForm').classList.add('hidden');
 }
 
@@ -130,38 +124,23 @@ async function saveAuthorityForm() {
   const raw = Object.fromEntries(Object.entries(FIELDS).map(([key, id]) => [key, byId(id).value]));
   if (!raw.date) return setError('authorityFormError', 'Bitte das Datum angeben.');
   if (!raw.authority.trim()) return setError('authorityFormError', 'Bitte die Behörde bzw. Stelle angeben.');
-  const existing = editId ? store.authorityLog.find(x => x.id === editId) : null;
-  const rec = sanitizeAuthorityEntry({ ...raw, id: existing ? existing.id : undefined, updatedAt: new Date().toISOString() });
+  const rec = sanitizeAuthorityEntry({ ...raw, id: currentRecordId() || undefined, updatedAt: new Date().toISOString() });
   if (!rec) return setError('authorityFormError', 'Bitte ein gültiges Datum angeben.');
-  store.authorityLog = sanitizeAuthorityLog(existing
-    ? store.authorityLog.map(x => (x.id === rec.id ? rec : x))
-    : [...store.authorityLog, rec]);
-  recordSaved(rec.id);
-  renderAuthorityList();
-  showToast(existing ? 'Eintrag aktualisiert' : 'Eintrag gespeichert');
-  await persist('authorityLog', store.authorityLog);
-}
-
-function confirmRemoveAuthority(id) {
-  const e = store.authorityLog.find(x => x.id === id);
-  if (!e) return;
-  confirmRemoveMaster({
-    kind: 'authority', id, storeKey: 'authorityLog', label: 'Behördenkontakt',
-    name: `${authorityTypeLabel(e.type)} vom ${formatShortDate(e.date)} (${e.authority})`,
-    rerender: renderAuthorityList
+  await saveMasterRecord({
+    storeKey: 'authorityLog', rec, label: 'Behördenkontakt', errorId: 'authorityFormError', sanitizeList: sanitizeAuthorityLog,
+    uniqueName: false, createdText: () => 'Eintrag gespeichert', updatedText: 'Eintrag aktualisiert'
   });
 }
-
 
 export function bindProofEvents() {
   fillSelect(byId('authorityFormType'), AUTHORITY_TYPES.map(t => [t.id, t.label]));
   fillSelect(byId('authorityFormResult'), AUTHORITY_RESULTS.map(r => [r.id, r.label]));
-  registerRecordKind({
-    kind: 'authority', label: 'Behördenkontakt', newTitle: 'Neuer Eintrag', formId: 'authorityForm',
+  registerMasterKind({
+    kind: 'authority', storeKey: 'authorityLog', label: 'Behördenkontakt', newTitle: 'Neuer Eintrag', formId: 'authorityForm',
     listView: 'proof', header: 'Nachweis',
-    find: (id) => store.authorityLog.find(x => x.id === id) || null,
+    name: (e) => `${authorityTypeLabel(e.type)} vom ${formatShortDate(e.date)} (${e.authority})`,
     title: (e) => `${formatShortDate(e.date)} · ${authorityTypeLabel(e.type, true)}`, facts: authorityFacts,
-    open: openAuthorityForm, close: closeAuthorityForm, remove: confirmRemoveAuthority, save: saveAuthorityForm
+    render: renderAuthorityList, open: openAuthorityForm, close: closeAuthorityForm, save: saveAuthorityForm
   });
   byId('btnNewAuthority').addEventListener('click', () => newRecord('authority'));
   byId('btnAuthorityFormCancel').addEventListener('click', cancelRecordEdit);

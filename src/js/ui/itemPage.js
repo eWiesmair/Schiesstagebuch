@@ -38,6 +38,9 @@ export function registerRecordKind(def) {
 
 const currentDef = () => (current ? KINDS.get(current.kind) : null);
 
+/** ID des Datensatzes auf der Detailseite – im Formular der bearbeitete (null = neuer Datensatz oder keine Seite) */
+export const currentRecordId = () => (current ? current.id : null);
+
 // Formularstand (Felder, Auswahl-Knöpfe, Kaliber-Chips) zum Erkennen ungespeicherter Änderungen
 function formState(form) {
   const parts = [];

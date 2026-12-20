@@ -3,15 +3,11 @@ import { formatPlain, sortByName } from '../../core/format.js';
 import { describeTarget, describeTargetScoring, getInnerLabel, sanitizeTarget, TARGET_TEMPLATES } from '../../core/targets.js';
 import { cloneSessionToEditor } from '../../core/model.js';
 import { store } from '../../store.js';
-import { showToast } from '../dialogs.js';
 import { byId, fillSelect, setFieldOff } from '../dom.js';
 import { markDirty } from '../draft.js';
-import { renderAllEditorUI } from '../editor.js';
 import { renderTargetPreview } from '../targetSvg.js';
-import { confirmRemoveMaster, createMasterRow, renderChoiceButtons, setError, setMasterSummary } from './common.js';
-import { renderProfileList } from './profiles.js';
-import { persist } from '../persist.js';
-import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
+import { createMasterRow, registerMasterKind, renderChoiceButtons, saveMasterRecord, setError, setMasterSummary } from './common.js';
+import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from '../itemPage.js';
 
 let formInnerScoring = 'x';
 
@@ -63,7 +59,7 @@ function renderFormState() {
     : '';
 }
 
-export function renderTargetList() {
+function renderTargetList() {
   const wrap = byId('targetList');
   wrap.innerHTML = '';
   setMasterSummary('masterTargets', String(store.targets.length));
@@ -88,7 +84,6 @@ function renderTemplateOptions() {
 
 function openTargetForm(id = null) {
   const t = id ? store.targets.find(x => x.id === id) : null;
-  store.targetEditId = t ? t.id : null;
   renderTemplateOptions();
   fillForm(t);
   setError('targetFormError', '');
@@ -98,39 +93,21 @@ function openTargetForm(id = null) {
 }
 
 function closeTargetForm() {
-  store.targetEditId = null;
   byId('targetForm').classList.add('hidden');
 }
 
 async function saveTargetForm() {
-  const existing = store.targetEditId ? store.targets.find(t => t.id === store.targetEditId) : null;
-  const rec = sanitizeTarget({ ...readForm(), id: existing ? existing.id : undefined });
+  const rec = sanitizeTarget({ ...readForm(), id: currentRecordId() || undefined });
   if (!rec) return setError('targetFormError', 'Bitte einen Namen angeben.');
-  if (store.targets.some(t => t.id !== rec.id && t.name.toLowerCase() === rec.name.toLowerCase())) {
-    return setError('targetFormError', `„${rec.name}“ ist bereits vorhanden.`);
-  }
-  store.targets = existing ? store.targets.map(t => (t.id === rec.id ? rec : t)) : [...store.targets, rec];
-  // Offener Eintrag mit dieser Scheibe übernimmt die Änderung (gespeicherte behalten ihre Kopie)
-  if (existing && store.state.target && store.state.target.id === rec.id) {
-    store.state.target = { ...rec };
-    Object.assign(store.state, cloneSessionToEditor(store.state));
-    markDirty();
-  }
-  recordSaved(rec.id);
-  renderTargetList();
-  renderProfileList();
-  renderAllEditorUI();
-  showToast(existing ? 'Scheibe aktualisiert' : `${rec.name} angelegt`);
-  await persist('targets', store.targets);
-}
-
-function confirmRemoveTarget(id) {
-  const t = store.targets.find(x => x.id === id);
-  if (!t || store.targets.length <= 1) return; // die letzte Scheibe bleibt (Knopf ausgeblendet)
-  confirmRemoveMaster({
-    kind: 'target', id, storeKey: 'targets', label: 'Scheibe', name: t.name,
-    note: 'Gespeicherte Einträge behalten ihre Scheibe und Wertung.',
-    rerender: renderTargetList
+  await saveMasterRecord({
+    storeKey: 'targets', rec, label: 'Scheibe', errorId: 'targetFormError',
+    // Offener Eintrag mit dieser Scheibe übernimmt die Änderung (gespeicherte behalten ihre Kopie)
+    beforeStore: (existing) => {
+      if (!existing || !store.state.target || store.state.target.id !== rec.id) return;
+      store.state.target = { ...rec };
+      Object.assign(store.state, cloneSessionToEditor(store.state));
+      markDirty();
+    }
   });
 }
 
@@ -159,11 +136,11 @@ function targetPreview(t) {
 }
 
 export function bindTargetEvents() {
-  registerRecordKind({
-    kind: 'target', label: 'Scheibe', section: 'masterTargets', newTitle: 'Neue Scheibe', formId: 'targetForm',
-    find: (id) => store.targets.find(t => t.id === id) || null,
-    title: (t) => t.name, facts: targetFacts, extra: targetPreview,
-    open: openTargetForm, close: closeTargetForm, remove: confirmRemoveTarget, save: saveTargetForm,
+  registerMasterKind({
+    kind: 'target', storeKey: 'targets', label: 'Scheibe', section: 'masterTargets', newTitle: 'Neue Scheibe', formId: 'targetForm',
+    name: (t) => t.name, title: (t) => t.name, facts: targetFacts, extra: targetPreview,
+    removeNote: 'Gespeicherte Einträge behalten ihre Scheibe und Wertung.',
+    render: renderTargetList, open: openTargetForm, close: closeTargetForm, save: saveTargetForm,
     canRemove: () => store.targets.length > 1 // die letzte Scheibe bleibt
   });
   byId('btnNewTarget').addEventListener('click', () => newRecord('target'));

@@ -6,21 +6,18 @@ import { comboLabel, comboRowText, describeCombo, parseVelocityText, resolveComb
 import { toNumberOrNull } from '../../core/util.js';
 import { MOA_PER_MRAD } from '../../core/shotPlot.js';
 import { store } from '../../store.js';
-import { showToast } from '../dialogs.js';
 import { addOption, byId, fillSelect } from '../dom.js';
-import { confirmRemoveMaster, createMasterRow, emptyHint, setError, setMasterSummary } from './common.js';
+import { createMasterRow, emptyHint, registerMasterKind, saveMasterRecord, setError, setMasterSummary } from './common.js';
 import { compareAlphanumeric, formatFixed, formatPlain, sortByName } from '../../core/format.js';
-import { persist } from '../persist.js';
-import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
+import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from '../itemPage.js';
 
 const refs = () => ({ weapons: store.customWeapons, optics: store.customOptics, ammo: store.customAmmo });
 // Klicks mit Richtung: "24 ↑", "3 ↓", "0"; ohne Klickwert "–"
 const clickText = (n) => (n === null ? '–' : (n === 0 ? '0' : `${Math.abs(n)} ${n > 0 ? '↑' : '↓'}`));
 
 /* --------------------------------- Liste --------------------------------- */
-export function renderComboList() {
+function renderComboList() {
   const wrap = byId('comboList');
-  if (!wrap) return;
   wrap.innerHTML = '';
   setMasterSummary('masterCombos', String(store.customCombos.length));
   if (!store.customCombos.length) {
@@ -122,7 +119,7 @@ function readComboForm(id, existing = null) {
 function renderComboCheck() {
   const body = byId('comboCheckBody');
   body.innerHTML = '';
-  const { rec } = readComboForm(store.comboEditId || 'vorschau');
+  const { rec } = readComboForm(currentRecordId() || 'vorschau');
   if (!rec) {
     body.textContent = 'Waffe, Optik und Munition wählen.';
     return;
@@ -159,7 +156,7 @@ function renderComboCheck() {
   });
   table.appendChild(tbody);
   body.appendChild(table);
-  const saved = store.comboEditId ? store.customCombos.find(c => c.id === store.comboEditId) : null;
+  const saved = store.customCombos.find(c => c.id === currentRecordId());
   const extra = saved && saved.truing ? ['Mit den Ausgangswerten gerechnet – der Abgleich aus Messpunkten gilt im Rechner.'] : [];
   [...resultNotes(result, setup), ...hints, ...extra].forEach(text => {
     const p = document.createElement('p');
@@ -171,7 +168,6 @@ function renderComboCheck() {
 
 function openComboForm(id = null) {
   const c = id ? store.customCombos.find(x => x.id === id) : null;
-  store.comboEditId = c ? c.id : null;
   writeComboForm(c);
   setError('comboFormError', '');
   byId('comboForm').classList.remove('hidden');
@@ -180,30 +176,16 @@ function openComboForm(id = null) {
 }
 
 export function closeComboForm() {
-  store.comboEditId = null;
   byId('comboForm').classList.add('hidden');
 }
 
 async function saveComboForm() {
-  const existing = store.comboEditId ? store.customCombos.find(c => c.id === store.comboEditId) : null;
+  const existing = store.customCombos.find(c => c.id === currentRecordId()) || null;
   const { rec, error } = readComboForm(existing ? existing.id : undefined, existing);
   if (error) return setError('comboFormError', error);
-  store.customCombos = sanitizeComboList(existing
-    ? store.customCombos.map(c => (c.id === rec.id ? rec : c))
-    : [...store.customCombos, rec]);
-  recordSaved(rec.id);
-  renderComboList();
-  showToast(existing ? 'Kombination aktualisiert' : 'Kombination angelegt');
-  await persist('customCombos', store.customCombos);
-}
-
-function confirmRemoveCombo(id) {
-  const c = store.customCombos.find(x => x.id === id);
-  if (!c) return;
-  confirmRemoveMaster({
-    kind: 'combo', id, storeKey: 'customCombos', label: 'Kombination', name: comboLabel(c, refs()),
-    note: 'Waffe, Optik und Munition bleiben erhalten.',
-    rerender: renderComboList
+  await saveMasterRecord({
+    storeKey: 'customCombos', rec, label: 'Kombination', errorId: 'comboFormError', sanitizeList: sanitizeComboList,
+    uniqueName: false, createdText: () => 'Kombination angelegt'
   });
 }
 
@@ -222,11 +204,11 @@ function comboFacts(c) {
 }
 
 export function bindComboEvents() {
-  registerRecordKind({
-    kind: 'combo', label: 'Kombination', section: 'masterCombos', newTitle: 'Neue Kombination', formId: 'comboForm',
-    find: (id) => store.customCombos.find(c => c.id === id) || null,
-    title: (c) => comboLabel(c, refs()), facts: comboFacts,
-    open: openComboForm, close: closeComboForm, remove: confirmRemoveCombo, save: saveComboForm
+  registerMasterKind({
+    kind: 'combo', storeKey: 'customCombos', label: 'Kombination', section: 'masterCombos', newTitle: 'Neue Kombination', formId: 'comboForm',
+    name: (c) => comboLabel(c, refs()), title: (c) => comboLabel(c, refs()), facts: comboFacts,
+    removeNote: 'Waffe, Optik und Munition bleiben erhalten.',
+    render: renderComboList, open: openComboForm, close: closeComboForm, save: saveComboForm
   });
   byId('btnNewCombo').addEventListener('click', () => newRecord('combo'));
   byId('btnComboFormCancel').addEventListener('click', cancelRecordEdit);

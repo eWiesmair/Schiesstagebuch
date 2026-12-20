@@ -6,10 +6,10 @@ import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
 import { byId, fillSelect } from '../dom.js';
 import {
-  confirmRemoveMaster, contactLinks, createMasterRow, EMAIL_ERROR, emptyHint, HOMEPAGE_ERROR, setError, setMasterSummary
+  contactLinks, createMasterRow, EMAIL_ERROR, emptyHint, HOMEPAGE_ERROR, registerMasterKind, saveMasterRecord, setError, setMasterSummary
 } from './common.js';
 import { persist } from '../persist.js';
-import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
+import { cancelRecordEdit, currentRecordId, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
 
 const SHOOTER_FIELDS = {
   name: 'shooterFormName', birthDate: 'shooterFormBirthDate', permitNo: 'shooterFormPermitNo', street: 'shooterFormStreet',
@@ -92,7 +92,7 @@ async function saveShooterForm() {
 
 /* -------------------------------- Vereine -------------------------------- */
 
-export function renderClubList() {
+function renderClubList() {
   const wrap = byId('clubList');
   wrap.innerHTML = '';
   setMasterSummary('masterClubs', String(store.clubs.length));
@@ -109,7 +109,6 @@ export function renderClubList() {
 
 function openClubForm(id = null) {
   const c = id ? store.clubs.find(x => x.id === id) : null;
-  store.clubEditId = c ? c.id : null;
   Object.entries(CLUB_FIELDS).forEach(([key, elId]) => { byId(elId).value = c ? c[key] || '' : ''; });
   if (!c) byId('clubFormCountry').value = DEFAULT_COUNTRY;
   setError('clubFormError', '');
@@ -119,34 +118,16 @@ function openClubForm(id = null) {
 }
 
 function closeClubForm() {
-  store.clubEditId = null;
   byId('clubForm').classList.add('hidden');
 }
 
 async function saveClubForm() {
-  const existing = store.clubEditId ? store.clubs.find(c => c.id === store.clubEditId) : null;
   const raw = readForm(CLUB_FIELDS);
   if (!isValidEmail(raw.email)) return setError('clubFormError', EMAIL_ERROR);
-  const rec = sanitizeClub({ ...raw, id: existing ? existing.id : undefined });
+  const rec = sanitizeClub({ ...raw, id: currentRecordId() || undefined });
   if (!rec) return setError('clubFormError', 'Bitte einen Namen angeben.');
   if (!isValidHomepage(raw.homepage)) return setError('clubFormError', HOMEPAGE_ERROR);
-  if (store.clubs.some(c => c.id !== rec.id && c.name.toLowerCase() === rec.name.toLowerCase())) {
-    return setError('clubFormError', `„${rec.name}“ ist bereits vorhanden.`);
-  }
-  store.clubs = sanitizeClubList(existing ? store.clubs.map(c => (c.id === rec.id ? rec : c)) : [...store.clubs, rec]);
-  recordSaved(rec.id);
-  renderClubList();
-  showToast(existing ? 'Verein aktualisiert' : `${rec.name} angelegt`);
-  await persist('clubs', store.clubs);
-}
-
-function confirmRemoveClub(id) {
-  const c = store.clubs.find(x => x.id === id);
-  if (!c) return;
-  confirmRemoveMaster({
-    kind: 'club', id, storeKey: 'clubs', label: 'Verein', name: c.name,
-    rerender: renderClubList
-  });
+  await saveMasterRecord({ storeKey: 'clubs', rec, label: 'Verein', errorId: 'clubFormError', sanitizeList: sanitizeClubList });
 }
 
 export function bindPeopleEvents() {
@@ -158,11 +139,10 @@ export function bindPeopleEvents() {
     title: (sh) => sh.name, facts: shooterFacts,
     open: openShooterForm, close: closeShooterForm, save: saveShooterForm // kein Löschen (nur leeren über die Felder)
   });
-  registerRecordKind({
-    kind: 'club', label: 'Verein', section: 'masterClubs', newTitle: 'Neuer Verein', formId: 'clubForm',
-    find: (id) => store.clubs.find(c => c.id === id) || null,
-    title: (c) => c.name, facts: clubFacts,
-    open: openClubForm, close: closeClubForm, remove: confirmRemoveClub, save: saveClubForm
+  registerMasterKind({
+    kind: 'club', storeKey: 'clubs', label: 'Verein', section: 'masterClubs', newTitle: 'Neuer Verein', formId: 'clubForm',
+    name: (c) => c.name, title: (c) => c.name, facts: clubFacts,
+    render: renderClubList, open: openClubForm, close: closeClubForm, save: saveClubForm
   });
   byId('btnEditShooter').addEventListener('click', () => newRecord('shooter'));
   byId('btnShooterFormCancel').addEventListener('click', cancelRecordEdit);
