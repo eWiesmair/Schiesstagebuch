@@ -4,8 +4,8 @@ import { describeSensorProblems, describeSensorRun, formatSensorScore, formatSen
 import { formatGermanDecimal, formatHitFactor, formatPercent, formatSeconds, formatShortDate } from './format.js';
 import { findProfileForState } from './profiles.js';
 import { getShotsFired, getWeaponLabel } from './model.js';
-import { describeFormatLong, describeScoring, getSessionTypeLabel, getXLabel } from './scoring.js';
-import { getSessionTypeConfig } from './sessionType.js';
+import { describeFormatLong, describeScoring, getXLabel } from './scoring.js';
+import { getSessionTypeConfig, getSessionTypeLabel } from './sessionType.js';
 import { computeStatistics } from './stats.js';
 
 // Name des Wertungsmodus, sonst technische Beschreibung ("Ringe 0–10", "IPSC Minor")

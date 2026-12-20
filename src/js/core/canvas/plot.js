@@ -1,7 +1,8 @@
 // Zusatz-Export "Trefferbild": Kopf + Kennzahlen wie die Ergebnisgrafik, darunter die Scheibe mit allen Treffern
 // (Farbe je Runde), mittlerem Treffpunkt, Streuung und Legende. 1920 × 1320 px.
 import { getRowLabel } from '../scoring.js';
-import { getTargetPlan } from '../model.js';
+import { countHits, getTargetPlan } from '../model.js';
+import { formatPlain } from '../format.js';
 import {
   computeGroupStats, describeOffset, getGroupAngles, getPlotCaliberMm, getPlotFace, getViewRadius, normalizeShotPlots, ringRadius
 } from '../shotPlot.js';
@@ -108,7 +109,7 @@ export function describeShotPlotImage(state) {
     color: ROUND_COLORS[i % ROUND_COLORS.length]
   })) : [];
   const colorOf = (r) => (multi ? ROUND_COLORS[usedRounds.indexOf(r) % ROUND_COLORS.length] : ROUND_COLORS[0]);
-  const totalHits = state.rounds.reduce((a, row) => a + row.filter(Boolean).length, 0);
+  const totalHits = countHits(state.rounds);
   const target = state.target;
   const angles = getGroupAngles(state, group);
   const corr = angles && angles.correction;
@@ -130,7 +131,7 @@ export function describeShotPlotImage(state) {
     ] : [],
     info: [
       `${plots.length} von ${totalHits} Treffern mit Lage`,
-      [target ? `Scheibe ${target.name}` : '', `Kaliber ${String(getPlotCaliberMm(state)).replace('.', ',')} mm`].filter(Boolean).join('  •  ')
+      [target ? `Scheibe ${target.name}` : '', `Kaliber ${formatPlain(getPlotCaliberMm(state))} mm`].filter(Boolean).join('  •  ')
     ]
   };
 }

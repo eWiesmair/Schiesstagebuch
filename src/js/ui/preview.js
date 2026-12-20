@@ -2,9 +2,9 @@
 import { renderCanvasTo } from '../core/canvas.js';
 import { formatAwardResult, formatPlacement } from '../core/competition.js';
 import { formatSensorScore, hasSensor, summarizeSensor } from '../core/sensor.js';
-import { isShootingSession } from '../core/sessionType.js';
+import { getSessionTypeLabel, isShootingSession } from '../core/sessionType.js';
 import { formatGermanDecimal, formatPercent } from '../core/format.js';
-import { describeScoring, getSessionTypeLabel, getXLabel } from '../core/scoring.js';
+import { describeScoring, getXLabel } from '../core/scoring.js';
 import { findProfileForState } from '../core/profiles.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';

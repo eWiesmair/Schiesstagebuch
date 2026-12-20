@@ -4,7 +4,7 @@ import { renderCanvasTo } from '../core/canvas.js';
 import { getReportTitle, hasCompetitionReport } from '../core/competition.js';
 import { describeEntryDetails } from '../core/entry.js';
 import { formatShortDate } from '../core/format.js';
-import { cloneSessionToEditor, getTargetPlan } from '../core/model.js';
+import { cloneSessionToEditor, countHits, getTargetPlan } from '../core/model.js';
 import { getRingMax, getRowLabel, getTileStyle } from '../core/scoring.js';
 import { isShootingSession } from '../core/sessionType.js';
 import {
@@ -140,7 +140,7 @@ function renderPlot(state) {
     mean: g.count >= 2 ? { x: g.meanX, y: g.meanY } : null,
     className: 'w-full h-full block'
   });
-  const missing = state.rounds.reduce((a, row) => a + row.filter(Boolean).length, 0) - plots.length;
+  const missing = countHits(state.rounds) - plots.length;
   byId('entryPlotStats').textContent = [
     `${g.count} Treffer`,
     g.count >= 2 ? `Treffpunkt ${describeOffset(g.meanX, g.meanY)}` : '',

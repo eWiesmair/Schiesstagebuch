@@ -18,7 +18,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 | # | Bereich | Umfang (ca. Zeilen) | Stand |
 |---|---|---|---|
 | 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | ✅ Analyse (2026-12-20), Entscheide E1–E4 und Umsetzung S1–S6 (#205–#209) |
-| 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | Analyse ✅ (2026-12-20) · Entscheide D1–D5 ❓ |
+| 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | Analyse ✅ (2026-12-20), Entscheide D1–D5 ✅ (alle A) · Umsetzung: T4/T5/T8 ✅ (#211), T1 → T2+T3+T9 → T6 → T7 ⏳ |
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | noch nicht analysiert |
 | 4 | Ballistik | 3.700 | noch nicht analysiert |
 | 5 | Sensor und Import (MantisX, Laser) | 2.200 | noch nicht analysiert |
@@ -256,7 +256,7 @@ Mittel.
   - `confirmHitLoss({ lost, title, message, revert, apply })`.
   - `commitEditorChange({ render, toast })`. Neu zeichnen und Hinweis sind dann an einer Stelle.
 
-### T4 Treffer zählen und leeren von Hand – ⏳
+### T4 Treffer zählen und leeren von Hand – ✅ (#211)
 
 Klein.
 - `countHits` steht in `core/model.js`, wird aber 4× von Hand nachgebaut (`rows.reduce((a, row) => a + row.filter(Boolean).length, 0)`):
@@ -264,8 +264,9 @@ Klein.
 - „Alle Treffer leeren“ (`rows.map(row => row.map(() => ''))`) steht 3× da: `discipline.js` 2×, `model.js` `stripUnusedFields`.
 - `normalizeRounds` und `normalizeRows` (`model.js`) haben dieselbe Zell-Bereinigung.
 - Empfehlung: `countHits` nutzen; `clearRows(rows)` und eine gemeinsame Zell-Funktion in `model.js` (mit Tests).
+- Umgesetzt: `countHits` an allen 4 Stellen, `clearRows` (3 Stellen, Test), `normalizeRow` gemeinsam für `normalizeRounds`/`normalizeRows`.
 
-### T5 Tastatur → Treffer im UI, ohne Test – ⏳
+### T5 Tastatur → Treffer im UI, ohne Test – ✅ (#211)
 
 Klein.
 - Welche Taste welchen Treffer gibt, steht in `editorEvents.js` im `keydown`-Handler:
@@ -274,6 +275,8 @@ Klein.
   - Ringe T/+/* = 10, E = 11, X, nur bis zum Höchstwert.
 - Die Tasten des Tastenfelds kommen dagegen aus dem Kern (`getRingTokens`, `PLATE_TOKENS`).
 - Empfehlung: `tokenForKey(key, state, rowKind)` in `core/scoring.js` mit Unit-Tests. Der Handler fragt nur noch ab.
+- Umgesetzt: `getKeypadTokens(state, rowKind)` und `tokenForKey` in `core/scoring.js` (Tests); `hits.js` nutzt beide, der `keydown`-Handler hat 3 Zeilen statt 19.
+- Verhalten gleich: `handleHitInput` nimmt ohnehin nur angebotene Tasten an; der Handler übersetzt jetzt nur noch.
 
 ### T6 Filter und Kennzahlen der Analyse im UI – ⏳
 
@@ -306,7 +309,7 @@ Mittel.
   - `pickDiscipline` als `pickTemplateFields(state, { sensor })` nach `core/model.js`, mit Test.
   - Der Router bleibt vorerst in `editor.js`; er wird mit den Import-Kreisen in Bereich 3 gelöst.
 
-### T8 Kleine Sonderlösungen – ⏳
+### T8 Kleine Sonderlösungen – ✅ (#211)
 
 Klein.
 
@@ -318,6 +321,9 @@ Klein.
 | Auswahl Wertungsmodus von Hand (`renderProfileSelect`) | `editor.js` | `fillSelect` |
 | Zahl mit Komma von Hand | `discipline.js` (`decimal`), `core/shotPlot.js` (`deFixed`), `core/canvas/plot.js`; aus Bereich 1 übrig: `core/ammo.js` (`deNumber`) | `formatPlain` bzw. `formatFixed` |
 | Strafen-Obergrenze `99` fest im Code | `hits.js` (`stepIpscPenalty`) | `MAX_IPSC_PENALTY_COUNT` |
+
+- Umgesetzt wie empfohlen. `isIsoDate` neu in `format.js` (Test). Die Weiterleitung stand in 8 Importen (auch `discipline`, `backupPlan`, `entry`, `canvas/header`, Test).
+- Kleine Änderung: Die Vorschlagsliste Bewerbsname entfernt Doppelte jetzt ohne Groß-/Kleinschreibung (`fillDatalist`).
 
 ### T9 Doppeltes Zeichnen im Editor – ⏳
 
@@ -346,7 +352,7 @@ Klein, ähnlich wie S6.
   - Ein gemeinsamer Stil (`.chip`/`.chip-on` in `styles.css`) gehört zum offenen „Stil-Standard Teil 2“. Das ist eine sichtbare Änderung und braucht deshalb eine Konzept-Karte.
 - **Router:** siehe Bereich 1 (68 Import-Kreise), wird in Bereich 3 behandelt.
 
-### Entscheidungen – ❓
+### Entscheidungen – ✅ (Nutzer 2026-12-20: alle A)
 
 | # | Frage | Optionen | Empfehlung |
 |---|---|---|---|
@@ -355,3 +361,5 @@ Klein, ähnlich wie S6.
 | D3 | Analyse-Logik in den Kern (T6) | A: Filter, Kennzahlen und Waffen-Tabelle in den Kern, mit Tests · B: nur den gemeinsamen Filter | A |
 | D4 | `core/record.js` (T10) | A: lassen · B: HTML in `core/recordHtml.js` | A |
 | D5 | Reihenfolge der PRs | A: T8 + T4 + T5 (klein) → T1 → T2 + T3 + T9 → T6 → T7, je eigener PR, ohne Konzept-Karte (nichts Sichtbares), selbst mergen bei grüner CI · B: alles in einem PR | A |
+
+Entschieden: D1–D5 jeweils **A**.

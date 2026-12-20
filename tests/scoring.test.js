@@ -2,10 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { computeGridLayout } from '../src/js/core/canvas.js';
 import { IPSC_TILE_STYLES, RING_TILE_STYLES } from '../src/js/core/constants.js';
 import { createNewEditorState } from '../src/js/core/model.js';
-import {
-  describeFormat, describeFormatLong, describeScoring, getRingTokens, getRoundLabel, getRowLabel, getScoreUnit, getSessionTypeLabel, getTileStyle, isStandardFormat, offersX
-} from '../src/js/core/scoring.js';
+import { describeFormat, describeFormatLong, describeScoring, getKeypadTokens, getRingTokens, getRoundLabel, getRowLabel, getScoreUnit, getTileStyle, isStandardFormat, offersX, tokenForKey } from '../src/js/core/scoring.js';
 import { computeStatistics, getDisplayRow, getShotValueForMode } from '../src/js/core/stats.js';
+import { getSessionTypeLabel } from '../src/js/core/sessionType.js';
 
 describe('Frei wählbarer Höchstwert', () => {
   it('wertet bis zum Höchstwert, X zählt wie der Höchstwert', () => {
@@ -132,5 +131,43 @@ describe('Grafik-Layout', () => {
       expect(L.startY + L.rows * L.rowH + (L.rows - 1) * L.rowGap).toBeLessThanOrEqual(AREA.y + AREA.h + 0.01);
       expect(L.tileH).toBeGreaterThan(20);
     }
+  });
+});
+
+describe('Tastenfeld und Tastatur', () => {
+  it('bietet je Wertungsart die passenden Tasten an', () => {
+    expect(getKeypadTokens(createNewEditorState({ ringMax: 10 }))).toEqual(getRingTokens(10, true));
+    expect(getKeypadTokens(createNewEditorState({ scoringMode: 'plates' }))).toEqual(['S', 'M']);
+    const ipsc = createNewEditorState({ scoringMode: 'ipsc' });
+    expect(getKeypadTokens(ipsc)).toEqual(['A', 'C', 'D', 'M', 'N/A']);
+    expect(getKeypadTokens(ipsc, 'steel')).toEqual(['S', 'M']);
+  });
+
+  it('übersetzt Tasten bei Ringwertung bis zum Höchstwert', () => {
+    const st = createNewEditorState({ ringMax: 10 });
+    expect(tokenForKey('7', st)).toBe('7');
+    expect(tokenForKey('x', st)).toBe('X');
+    expect(tokenForKey('t', st)).toBe('10');
+    expect(tokenForKey('+', st)).toBe('10');
+    expect(tokenForKey('*', st)).toBe('10');
+    expect(tokenForKey('n', st)).toBe('N/A');
+    expect(tokenForKey('e', st)).toBeNull(); // 11 liegt über dem Höchstwert
+    expect(tokenForKey('e', createNewEditorState({ ringMax: 11 }))).toBe('11');
+    expect(tokenForKey('a', st)).toBeNull();
+    expect(tokenForKey('9', { ...st, ringMax: 5 })).toBeNull();
+  });
+
+  it('übersetzt Tasten bei Fallscheiben und IPSC', () => {
+    const plates = createNewEditorState({ scoringMode: 'plates' });
+    expect(['s', 't', '1'].map(k => tokenForKey(k, plates))).toEqual(['S', 'S', 'S']);
+    expect(['m', 'f', '0'].map(k => tokenForKey(k, plates))).toEqual(['M', 'M', 'M']);
+    expect(tokenForKey('n', plates)).toBeNull();
+    const ipsc = createNewEditorState({ scoringMode: 'ipsc' });
+    expect(tokenForKey('c', ipsc)).toBe('C');
+    expect(tokenForKey('n', ipsc)).toBe('N/A');
+    expect(tokenForKey('s', ipsc)).toBeNull();
+    expect(tokenForKey('s', ipsc, 'steel')).toBe('S');
+    expect(tokenForKey('a', ipsc, 'steel')).toBeNull();
+    expect(tokenForKey('', ipsc)).toBeNull();
   });
 });

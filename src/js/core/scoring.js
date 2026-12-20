@@ -7,7 +7,6 @@ import { getInnerLabel } from './targets.js';
 import { clampInt } from './util.js';
 import { plural } from './format.js';
 
-export { getSessionType, getSessionTypeLabel } from './sessionType.js';
 
 // Wertungsart: 'rings' (auch Standard für Unbekanntes), 'ipsc' oder 'plates' (Fallscheiben)
 export function normalizeScoringMode(mode) {
@@ -49,6 +48,31 @@ export function getRingTokens(ringMax, withX = true) {
   for (let v = ringMax; v >= 0; v--) tokens.push(String(v));
   tokens.push(IPSC_NOT_SCORED);
   return tokens;
+}
+
+// IPSC: Papierziel A/C/D/M/N/A, Stahlziel getroffen/Fehler
+const IPSC_PAPER_TOKENS = ['A', 'C', 'D', 'M', IPSC_NOT_SCORED];
+const IPSC_STEEL_TOKENS = ['S', 'M'];
+
+/** Tasten des Tastenfelds: Ringe X/Höchstwert…0/N/A, IPSC-Papier A/C/D/M/N/A, IPSC-Stahl und Fallscheiben S/M. rowKind: Art der aktiven Zeile */
+export function getKeypadTokens(state, rowKind = 'round') {
+  if (isPlates(state)) return PLATE_TOKENS;
+  if (!state || state.scoringMode !== 'ipsc') return getRingTokens(getRingMax(state), offersX(state));
+  return rowKind === 'steel' ? IPSC_STEEL_TOKENS : IPSC_PAPER_TOKENS;
+}
+
+// Tastatur: Fallscheiben S/T/1 = getroffen, M/F/0 = Fehler; Ringe T/+/* = 10, E = 11 (Elf); N = nicht gewertet
+const PLATE_KEYS = { S: PLATE_HIT, T: PLATE_HIT, 1: PLATE_HIT, M: PLATE_MISS, F: PLATE_MISS, 0: PLATE_MISS };
+const RING_KEYS = { T: '10', '+': '10', '*': '10', E: '11' };
+
+/** Treffer zur gedrückten Taste (KeyboardEvent.key) – nur, wenn das Tastenfeld ihn gerade anbietet; sonst null. */
+export function tokenForKey(key, state, rowKind = 'round') {
+  const k = String(key || '').toUpperCase();
+  let token;
+  if (isPlates(state)) token = PLATE_KEYS[k];
+  else if (k === 'N') token = IPSC_NOT_SCORED;
+  else token = state && state.scoringMode === 'ipsc' ? k : (RING_KEYS[k] || k);
+  return token && getKeypadTokens(state, rowKind).includes(token) ? token : null;
 }
 
 // Bildet einen Ringwert auf die Farbskala ab (ausgelegt für 0–10):

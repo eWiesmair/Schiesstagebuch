@@ -1,8 +1,8 @@
 // Treffer-Raster, Tastenfeld und Treffer-Eingabe.
-import { IPSC_NOT_SCORED, IPSC_POINTS, IPSC_TILE_STYLES } from '../core/constants.js';
+import { IPSC_NOT_SCORED, IPSC_POINTS, IPSC_TILE_STYLES, MAX_IPSC_PENALTY_COUNT } from '../core/constants.js';
 import { formatHitFactor, formatSeconds } from '../core/format.js';
 import { getTargetPlan, normalizeIpscTime } from '../core/model.js';
-import { getRingMax, getRingTokens, getRowLabel, getTileStyle, isPlates, offersX, PLATE_TOKENS } from '../core/scoring.js';
+import { getKeypadTokens as keypadTokensFor, getRingMax, getRowLabel, getTileStyle, isPlates, tokenForKey } from '../core/scoring.js';
 import { computeStatistics, getCurrentRounds } from '../core/stats.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
@@ -126,18 +126,17 @@ export function setIpscTime(raw) {
 }
 
 export function stepIpscPenalty(field, delta) {
-  store.state[field] = Math.max(0, Math.min(99, (Number(store.state[field]) || 0) + delta));
+  store.state[field] = Math.max(0, Math.min(MAX_IPSC_PENALTY_COUNT, (Number(store.state[field]) || 0) + delta));
   markDirty();
   renderCanvas();
   renderIpscScoreCard();
 }
 
-// Tasten je Zeile: Ringe X/Höchstwert…0, IPSC-Papier A/C/D/M, IPSC-Stahl und Fallscheiben S/M
-export function getKeypadTokens() {
-  if (isPlates(store.state)) return PLATE_TOKENS;
-  if (store.state.scoringMode !== 'ipsc') return getRingTokens(getRingMax(store.state), offersX(store.state));
-  return activeRowKind() === 'steel' ? ['S', 'M'] : ['A', 'C', 'D', 'M', IPSC_NOT_SCORED];
-}
+// Tasten der aktiven Zeile (core/scoring.js)
+const getKeypadTokens = () => keypadTokensFor(store.state, activeRowKind());
+
+// Treffer zur gedrückten Taste in der aktiven Zeile (core/scoring.js tokenForKey), sonst null
+export const keyToken = (key) => tokenForKey(key, store.state, activeRowKind());
 
 export function renderKeypadUI() {
   const grid = byId('keypadGrid');

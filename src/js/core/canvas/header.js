@@ -4,8 +4,8 @@ import { formatSensorScore, getSensorName, hasSensor, summarizeSensor } from '..
 import { SESSION_TYPES } from '../constants.js';
 import { formatGermanDate, formatGermanDecimal, formatHitFactor, formatSeconds } from '../format.js';
 import { getWeaponLabel } from '../model.js';
-import { getScoreUnit, getSessionType, getXLabel } from '../scoring.js';
-import { getSessionTypeConfig } from '../sessionType.js';
+import { getScoreUnit, getXLabel } from '../scoring.js';
+import { getSessionType, getSessionTypeConfig } from '../sessionType.js';
 import { drawTargetIcon, drawWeaponIcon } from './icons.js';
 import { roundedRectPath } from './shapes.js';
 import { COLOR, drawPanel, drawValue, font } from './style.js';
