@@ -17,7 +17,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 
 | # | Bereich | Umfang (ca. Zeilen) | Stand |
 |---|---|---|---|
-| 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | Analyse ✅ (2026-12-20) · Umsetzung ❓ wartet auf Entscheid |
+| 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | Analyse ✅ (2026-12-20) · Entscheide E1–E4 ✅ · Umsetzung: S1 ✅ (#205), S4 → S3 → S2 + S6 → S5 ⏳ |
 | 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | noch nicht analysiert |
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | noch nicht analysiert |
 | 4 | Ballistik | 3.700 | noch nicht analysiert |
@@ -41,7 +41,7 @@ und ist gut durch Unit-Tests abgedeckt.
 Der größte Hebel: Jedes der 10 Formulare (8 Stammdaten-Listen, Schützendaten, Behördenkontakte) baut **Speichern, Löschen und Anmelden** noch einmal selbst. Dazu kommen Reste aus der
 Zeit vor der Detailseite und eine Sammeldatei `core/masterdata.js`, in der vier Themen gemischt liegen.
 
-### S1 Tote Reste seit der Detailseite (#201) – ⏳
+### S1 Tote Reste seit der Detailseite (#201) – ✅ PR #205
 
 Klein, ohne sichtbare Änderung.
 
@@ -49,10 +49,10 @@ Klein, ohne sichtbare Änderung.
 |---|---|---|
 | Formular-Titel wird noch gesetzt, ist aber per CSS ausgeblendet (die Detailseite zeigt den Titel im Kopf) | 9× `…FormTitle.textContent = …` in `ui/master/*.js` + `ui/proof.js`, 9 `<div id="…FormTitle">` in `views/master.html`/`proof.html`, 2 CSS-Regeln `#itemFormHost [id$="FormTitle"]` in `styles.css` | alles entfernen |
 | `scrollIntoView` beim Öffnen des Formulars (es steht jetzt oben auf der Detailseite) | `openAmmoForm`, `openRangeForm`, `openShooterForm`, `openClubForm`, `openAuthorityForm` | entfernen |
-| `export` ohne Nutzer außerhalb der Datei | 9× `close…Form`, `openComboForm`, `contactLink` (`common.js`), `isRecordDirty` (`itemPage.js`), `closeSuggestions` (`suggest.js`) | `export` streichen |
+| `export` ohne Nutzer außerhalb der Datei | 8× `close…Form` (`closeComboForm` braucht Optik weiter), `openComboForm`, `contactLink` (`common.js`), `isRecordDirty` (`itemPage.js`), `closeSuggestions` (`suggest.js`) | `export` streichen |
 | Verwaister Kommentar „Zusatz im Lösch-Dialog …“ ohne Code | `ui/master/combos.js:43` | entfernen |
 | Leer-Hinweis Munition von Hand gebaut statt `emptyHint()` | `ui/master/ammo.js:211` | `emptyHint()` nutzen |
-| `expandMasterSection(…)` beim Öffnen jedes Formulars. Wirkt nur noch nebenbei: Die Liste im Hintergrund ist beim Zurückkommen aufgeklappt | 9× in `open…Form` | ❓ siehe Entscheidung E1 |
+| `expandMasterSection(…)` beim Öffnen jedes Formulars. Wirkt nur noch nebenbei: Die Liste im Hintergrund ist beim Zurückkommen aufgeklappt | 9× in `open…Form` | E1 A: bleibt, aber einmal in `itemPage.js` (`section` in `registerRecordKind`) |
 
 ### S2 Gemeinsamer Ablauf für Speichern, Löschen und Anmelden – ⏳
 
@@ -148,15 +148,21 @@ Mittel, ohne sichtbare Änderung.
   - Gehört zu Bereich 3 (Navigation/Einstellungen) und wird dort bewertet.
 - Die Zahl-mit-Komma-Sonderlösungen (S3) gibt es auch außerhalb der Stammdaten (`mantisShotsView.js`, `discipline.js`, `storage.js`, `shotPlot.js`, `sensor.js` u. a.). Die werden im jeweiligen Bereich nachgezogen.
 
-### Entscheidungen (❓)
+### Entscheidungen – ✅ (Nutzer 2026-12-20, „alles A“)
 
-| # | Frage | Optionen | Empfehlung |
-|---|---|---|---|
-| E1 | Liste im Hintergrund beim Bearbeiten aufklappen (`expandMasterSection`) | A: behalten, aber einmal zentral in `itemPage.js` (Verhalten gleich) · B: weglassen (Liste bleibt, wie sie war) | A |
-| E2 | Formulare in eigene HTML-Dateien (S5) | A: ja, direkt in die Detailseite eingebunden · B: bleiben in `master.html` | A |
-| E3 | Konzept-Karte für S1–S6 (ohne sichtbare Änderung) | A: keine Karte, Fragen nur bei Unklarheit (wie Code-Analyse 1) · B: je Paket eine Karte | A |
-| E4 | Reihenfolge der PRs | A: S1 → S4 → S3 → S2 + S6 → S5 (erst Kleines und Ordnung, dann der gemeinsame Ablauf, zuletzt das HTML) · B: S2 zuerst (größter Gewinn) | A |
+| # | Frage | Entscheid |
+|---|---|---|
+| E1 | Liste im Hintergrund beim Bearbeiten aufklappen (`expandMasterSection`) | A: bleibt, einmal zentral in `itemPage.js` (B weglassen verworfen) |
+| E2 | Formulare in eigene HTML-Dateien (S5) | A: ja, direkt in die Detailseite eingebunden |
+| E3 | Konzept-Karte für S1–S6 (ohne sichtbare Änderung) | A: keine Karte, Fragen nur bei Unklarheit |
+| E4 | Reihenfolge der PRs | A: S1 → S4 → S3 → S2 + S6 → S5, je eigener PR |
 
 ### Stand der Umsetzung
 
-Noch nichts umgesetzt; wartet auf die Entscheidungen E1–E4.
+| Paket | Stand |
+|---|---|
+| S1 Reste | ✅ PR #205: Formular-Titel samt CSS, `scrollIntoView`, unnötige `export`, verwaister Kommentar entfernt; `emptyHint()` bei Munition; Aufklappen der Liste über `section` (E1). Bildvergleich der Formulare vorher/nachher: gleich |
+| S4 Kern ordnen | ⏳ als Nächstes |
+| S3 Sonderlösungen | ⏳ |
+| S2 + S6 gemeinsamer Ablauf, Neuzeichnen | ⏳ |
+| S5 Formulare in eigene HTML-Dateien | ⏳ |
