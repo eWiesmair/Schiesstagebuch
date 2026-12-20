@@ -3,7 +3,7 @@
 import { normalizeCaliber } from '../../core/ammo.js';
 import { buildSetup, checkRanges, computeShots, resultNotes } from '../../core/ballistics/shots.js';
 import { comboLabel, comboRowText, describeCombo, parseVelocityText, resolveCombo, sanitizeCombo, sanitizeComboList } from '../../core/combos.js';
-import { toNumberOrNull } from '../../core/optics.js';
+import { toNumberOrNull } from '../../core/util.js';
 import { MOA_PER_MRAD } from '../../core/shotPlot.js';
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';

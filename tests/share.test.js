@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { sanitizeRangeList } from '../src/js/core/ranges.js';
 import { sanitizeClubList } from '../src/js/core/people.js';
 import { sanitizeTargetList, TARGET_TEMPLATES } from '../src/js/core/targets.js';
-import { DEFAULT_SCORING_PROFILES, sanitizeScoringProfileList } from '../src/js/core/masterdata.js';
+import { DEFAULT_SCORING_PROFILES, sanitizeScoringProfileList } from '../src/js/core/profiles.js';
 import {
   applySharedSelection, buildShareObject, CLUB_PRIVATE_FIELDS, defaultShareSelection, describeSharedImport,
   hasSharedChanges, isShareFile, mergeSharedList, planSharedImport, shareItemKey

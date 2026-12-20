@@ -2,12 +2,9 @@
 // Fleck-Wetter und gemessener V0. Verweise über die IDs der Stammdaten; Zahlen als Zahl (null = keine Angabe).
 // Dazu (Phase 3, Schema 7) Messpunkte am Stand (`dope`) und der Abgleich der Rechnung daran (`truing`).
 import { normalizeCaliber } from './ammo.js';
-import { createId } from './model.js';
-import { toNumberOrNull } from './optics.js';
-import { cleanText, formatPlain } from './format.js';
-import { parseDecimal, sanitizeList } from './util.js';
+import { createId, MS_PER_FPS, parseDecimal, sanitizeList, toNumberOrNull } from './util.js';
+import { cleanIsoDate, cleanText, formatPlain } from './format.js';
 
-const MS_PER_FPS = 0.3048;
 
 export function sanitizeCombo(raw) {
   if (!raw || typeof raw !== 'object') return null;
@@ -35,7 +32,6 @@ export function sanitizeCombo(raw) {
 
 /* ------------------------------ Messpunkte (DOPE) ------------------------------ */
 export const MAX_DOPE_POINTS = 60;
-const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const round = (n, digits) => (n === null ? null : Number(n.toFixed(digits)));
 const intOrNull = (v, min, max) => {
   const n = toNumberOrNull(v, min, max);
@@ -51,7 +47,7 @@ export function sanitizeDopePoint(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const distanceM = intOrNull(raw.distanceM, 5, 2000);
   const upMrad = toNumberOrNull(raw.upMrad, -60, 60);
-  const date = typeof raw.date === 'string' && ISO_DAY.test(raw.date) ? raw.date : '';
+  const date = cleanIsoDate(raw.date);
   if (distanceM === null || upMrad === null || !date) return null;
   return {
     id: cleanText(raw.id, 80) || `dp_${createId()}`,
@@ -137,7 +133,7 @@ function sanitizeTruingCore(raw) {
     kind,
     v0: kind === 'v0' ? v0 : null,
     bcFactor: kind === 'bc' ? bcFactor : null,
-    at: typeof raw.at === 'string' && ISO_DAY.test(raw.at) ? raw.at : '',
+    at: cleanIsoDate(raw.at),
     points: intOrNull(raw.points, 0, MAX_DOPE_POINTS) ?? 0
   };
 }

@@ -1,10 +1,9 @@
 // Navigation, Status-Anzeigen, Tabs und das Setup eines Eintrags.
 import { formatShortDate, plural, sortByName } from '../core/format.js';
 import { isShootingSession } from '../core/sessionType.js';
-import {
-  applyProfileToState, applyWeaponToState, countHits, findProfileForState, findWeaponForState,
-  getActiveCaliber, groupWeaponsByType, ringMaxForProfile
-} from '../core/masterdata.js';
+import { applyProfileToState, findProfileForState, ringMaxForProfile } from '../core/profiles.js';
+import { applyWeaponToState, findWeaponForState, getActiveCaliber, groupWeaponsByType } from '../core/weapons.js';
+import { countHits } from '../core/model.js';
 import { findRangeForState, getRangeMeterDistances } from '../core/ranges.js';
 import { store } from '../store.js';
 import { clearMismatchedAmmo, renderAmmoPresetsUI } from './ammo.js';

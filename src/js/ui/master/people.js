@@ -1,9 +1,7 @@
 // Stammdaten: Schütze (eigene Person) und Vereine (Mitgliedschaften).
 import { formatShortDate, sortByName } from '../../core/format.js';
 import { describeFederation, describeMembership, hasShooter, sanitizeClub, sanitizeClubList, sanitizeShooter } from '../../core/people.js';
-import {
-  buildMapsRouteUrl, DEFAULT_RANGE_COUNTRY, displayHomepage, formatRangeAddress, RANGE_COUNTRIES
-} from '../../core/ranges.js';
+import { buildMapsRouteUrl, COUNTRIES, DEFAULT_COUNTRY, displayHomepage, formatAddress } from '../../core/contact.js';
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
@@ -25,7 +23,7 @@ const readForm = (fields) => Object.fromEntries(Object.entries(fields).map(([key
 
 function fillCountries(id) {
   const select = byId(id);
-  RANGE_COUNTRIES.forEach(c => {
+  COUNTRIES.forEach(c => {
     const o = document.createElement('option');
     o.value = c; o.textContent = c;
     select.appendChild(o);
@@ -39,7 +37,7 @@ const SHOOTER_ID = 'shooter'; // ein einziger Datensatz (Schützendaten)
 function shooterFacts(sh) {
   return [
     ['Geburtsdatum', sh.birthDate ? formatShortDate(sh.birthDate) : ''], ['Waffendokument-Nr.', sh.permitNo],
-    ['Adresse', hasAddress(sh) ? formatRangeAddress(sh) : ''], ['Telefon', sh.phone], ['E-Mail', sh.email],
+    ['Adresse', hasAddress(sh) ? formatAddress(sh) : ''], ['Telefon', sh.phone], ['E-Mail', sh.email],
     ['Öffnen', contactLinks({ phone: sh.phone, email: sh.email })]
   ];
 }
@@ -47,7 +45,7 @@ function shooterFacts(sh) {
 function clubFacts(c) {
   return [
     ['Mitgliedschaft', describeMembership(c)], ['Verband', describeFederation(c)],
-    ['Adresse', hasAddress(c) ? formatRangeAddress(c) : ''], ['Homepage', c.homepage ? displayHomepage(c.homepage) : ''],
+    ['Adresse', hasAddress(c) ? formatAddress(c) : ''], ['Homepage', c.homepage ? displayHomepage(c.homepage) : ''],
     ['Telefon', c.phone], ['E-Mail', c.email], ['Ansprechperson', c.contact],
     ['Öffnen', contactLinks({ route: hasAddress(c) ? buildMapsRouteUrl(c) : '', homepage: c.homepage, phone: c.phone, email: c.email, name: c.name })]
   ];
@@ -75,7 +73,7 @@ export function renderShooterView() {
 function openShooterForm() {
   const s = store.shooter || sanitizeShooter({});
   Object.entries(SHOOTER_FIELDS).forEach(([key, id]) => { byId(id).value = s[key] || ''; });
-  if (!byId('shooterFormCountry').value) byId('shooterFormCountry').value = DEFAULT_RANGE_COUNTRY;
+  if (!byId('shooterFormCountry').value) byId('shooterFormCountry').value = DEFAULT_COUNTRY;
   setError('shooterFormError', '');
   const form = byId('shooterForm');
   form.classList.remove('hidden');
@@ -110,7 +108,7 @@ export function renderClubList() {
   }
   sortByName(store.clubs).forEach(c => wrap.appendChild(createMasterRow({
     title: c.name,
-    subtitle: [describeMembership(c), hasAddress(c) ? formatRangeAddress(c) : ''].filter(Boolean).join(' · '),
+    subtitle: [describeMembership(c), hasAddress(c) ? formatAddress(c) : ''].filter(Boolean).join(' · '),
     onOpen: () => openRecord('club', c.id)
   })));
 }
@@ -119,7 +117,7 @@ function openClubForm(id = null) {
   const c = id ? store.clubs.find(x => x.id === id) : null;
   store.clubEditId = c ? c.id : null;
   Object.entries(CLUB_FIELDS).forEach(([key, elId]) => { byId(elId).value = c ? c[key] || '' : ''; });
-  if (!c) byId('clubFormCountry').value = DEFAULT_RANGE_COUNTRY;
+  if (!c) byId('clubFormCountry').value = DEFAULT_COUNTRY;
   setError('clubFormError', '');
   const form = byId('clubForm');
   form.classList.remove('hidden');

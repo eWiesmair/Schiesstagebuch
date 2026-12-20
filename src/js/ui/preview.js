@@ -5,7 +5,7 @@ import { formatSensorScore, hasSensor, summarizeSensor } from '../core/sensor.js
 import { isShootingSession } from '../core/sessionType.js';
 import { formatGermanDecimal, formatPercent } from '../core/format.js';
 import { describeScoring, getSessionTypeLabel, getXLabel } from '../core/scoring.js';
-import { findProfileForState } from '../core/masterdata.js';
+import { findProfileForState } from '../core/profiles.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
 

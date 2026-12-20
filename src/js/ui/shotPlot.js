@@ -1,6 +1,6 @@
 // Trefferbild-Dialog: Treffer auf der Scheibe setzen, verschieben und prüfen; Import per Link (#treffer?…).
 // Der Dialog arbeitet auf einer Kopie (Runden + Lagen) – erst „Übernehmen“ schreibt in den Eintrag.
-import { applyProfileToState } from '../core/masterdata.js';
+import { applyProfileToState } from '../core/profiles.js';
 import { cloneSessionToEditor, createNewEditorState, getTargetPlan, getTodayIso } from '../core/model.js';
 import { getRowLabel, getTileStyle } from '../core/scoring.js';
 import { isShootingSession } from '../core/sessionType.js';

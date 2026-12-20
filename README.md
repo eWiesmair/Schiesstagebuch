@@ -433,7 +433,8 @@ src/
       sessionType.js  Arten (Training, Bewerb, DryFire, Weiterbildung, Siegerehrung): Schussdaten, Zählung
       record.js       Trainingsnachweis (Zeitraum, Filter, Druck-HTML); sensor.js MantisX-Daten; navStack.js Zurück-Verlauf
       competition.js  Name, Platzierung, Gesamtergebnis (Siegerehrung, Bewerb ohne Ablauf), Bericht/Notiz, Textumbruch
-      masterdata.js   Stammdaten: Waffen & Wertungsmodi (bestimmen die Icons), Munition zur Waffe, Laufdaten je Kaliber
+      weapons.js      Stammdaten Waffen: Kaliber, Waffenart (Icon), Laufdaten je Kaliber, Munition zur Waffe, Übernahme in den Eintrag
+      profiles.js     Stammdaten Wertungsmodi: Wertung, Zielscheiben-Icon, Scheibe, Standard-Wertungsmodi, Übernahme in den Eintrag
       optics.js       Stammdaten Optik (Ballistik): Datensatz, Winkel lesen (mrad/MOA/cm auf 100 m), Optik-Katalog
       reticles.js     Absehen-Katalog (Ballistik): Einheit, Bildebene, Kalibrierung, Haltemarken, Maße zum Zeichnen
       combos.js       Stammdaten Kombination (Ballistik): Waffe + Kaliber + Optik + Munition, Visierhöhe, Fleck, V0,
@@ -447,7 +448,8 @@ src/
                       dopeCard (Schusstafel zum Mitnehmen: Inhalt, PNG-Zeichnung, Druckblatt),
                       truing (Abgleich an Messpunkten: ein Wert – V0 oder BC-Faktor –, Rest je Punkt),
                       entryDope (Messpunkt aus einem Tagebuch-Eintrag: Distanz, Lage der Gruppe, Kombination)
-      ranges.js       Stammdaten: Schießstände, Adresse, Google-Maps-Route
+      ranges.js       Stammdaten: Schießstände (Öffnungszeiten, Distanzen)
+      contact.js      Adresse und Kontakt für Stände, Vereine, Schütze: Land, Homepage, Telefon, Anschrift, Google-Maps-Route
       people.js       Stammdaten: Schütze und Vereine; authority.js Behördenkontakte & Kontrollen
       refs.js         Verknüpfung Eintrag ↔ Stammdaten über IDs (Zuordnung älterer Einträge, Namen nachführen)
       masterLists.js  Stammdaten-Listen an einer Stelle: Meta-Schlüssel → Prüffunktion, Lesen (Start, nach Cloud-Abgleich)
@@ -486,7 +488,7 @@ src/
       targets.js      Scheiben (Stammdaten): Maße, Wertung, Vorlagen, Zuordnung alter Daten, Kürzel für den Link
       shotLink.js     Treffer-Link (#treffer?…) lesen/bauen/aus Text holen, Auftrag für Claude-Projekt/Gemini-Skill
       format.js       Datums-/Zahlenformat, Mehrzahl (plural), Text säubern (cleanText), Escaping, Dateinamen
-      util.js         kleine Helfer: createId, Zahl mit Komma/CSV einlesen, runden, Mittelwert, clampInt, sanitizeList (Stammdaten-Listen prüfen)
+      util.js         kleine Helfer: createId, Zahl mit Komma/CSV einlesen, toNumberOrNull (Zahl im Bereich), MS_PER_FPS, runden, Mittelwert, clampInt, sanitizeList (Stammdaten-Listen prüfen)
       canvas.js       Zeichnen der 1920×1080-Grafik (Einstieg)
       canvas/         shapes (Hintergrund, Rundrechteck), icons (Waffen/Zielscheiben), header (Kopf + Kennzahlen),
                       grid (Treffer-Raster), report (Bewerbsbericht), plot (Trefferbild-PNG), activity (Arten ohne Schussdaten),

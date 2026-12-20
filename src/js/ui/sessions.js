@@ -3,8 +3,9 @@ import { dbGetAllSessions, dbGetMeta, dbPutSession, dbPutSessions, dbSetMeta } f
 import { fillImportName } from '../core/mantisImport.js';
 import { createSensorRun, isEmptySensorRun } from '../core/sensor.js';
 import { formatShortDate } from '../core/format.js';
-import { applyProfileToState } from '../core/masterdata.js';
-import { cloneSessionToEditor, createId, createNewEditorState, getTodayIso, getWeaponLabel } from '../core/model.js';
+import { applyProfileToState } from '../core/profiles.js';
+import { cloneSessionToEditor, createNewEditorState, getTodayIso, getWeaponLabel } from '../core/model.js';
+import { createId } from '../core/util.js';
 import { linkAllSessions, linkSessionRefs } from '../core/refs.js';
 import { clampFutureTimestamps, toStoredSession, upgradeSessionSummary } from '../core/session.js';
 import { TRASH_DAYS } from '../core/trash.js';

@@ -1,6 +1,6 @@
 // Munition: Auswahl im Setup des Eintrags (Liste & Formular in den Stammdaten: master/ammo.js).
-import { describeAmmoDetails, findAmmoForState, normalizeCaliber } from '../core/ammo.js';
-import { getAmmoForWeapon as selectAmmoForWeapon, sortAmmo } from '../core/masterdata.js';
+import { describeAmmoDetails, findAmmoForState, normalizeCaliber, sortAmmo } from '../core/ammo.js';
+import { getAmmoForWeapon as selectAmmoForWeapon } from '../core/weapons.js';
 import { store } from '../store.js';
 import { addCurrentOption, addOption, byId, CURRENT_OPTION, fillSelect } from './dom.js';
 import { markDirty } from './draft.js';

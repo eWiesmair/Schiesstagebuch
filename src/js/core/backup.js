@@ -1,7 +1,8 @@
 // JSON-Backup und Import-Normalisierung (reine Funktionen, ohne DOM).
 import { SESSION_SCHEMA_VERSION } from './constants.js';
 import { mergeMantisDeletedIds, sanitizeSettingValue, SYNC_SETTING_KEYS } from './journal.js';
-import { cloneSessionToEditor, createId } from './model.js';
+import { cloneSessionToEditor } from './model.js';
+import { createId } from './util.js';
 import { DEFAULT_RECORD_OPTIONS, sanitizeRecordOptions } from './record.js';
 import { clampFutureTimestamps, toStoredSession } from './session.js';
 

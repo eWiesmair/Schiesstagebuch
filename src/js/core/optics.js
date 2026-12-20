@@ -1,10 +1,9 @@
 // Stammdaten Optik (Ballistik): Zielfernrohr mit Bildebene, Einheit, Klickwert, Verstellweg und Absehen.
 // Zahlen werden als Zahl gespeichert (null = keine Angabe); Winkel in der Einheit der Optik (mrad oder MOA).
-import { createId } from './model.js';
 import { findReticle } from './reticles.js';
 import { MOA_PER_MRAD } from './shotPlot.js';
 import { cleanText, formatPlain } from './format.js';
-import { parseDecimal, sanitizeList } from './util.js';
+import { createId, parseDecimal, sanitizeList, toNumberOrNull } from './util.js';
 
 const OPTIC_UNITS = [
   { id: 'mrad', label: 'mrad (MIL)' },
@@ -17,13 +16,6 @@ const FOCAL_PLANES = [
 const UNIT_IDS = OPTIC_UNITS.map(u => u.id);
 const PLANE_IDS = FOCAL_PLANES.map(p => p.id);
 
-
-// Zahl aus Eingabe oder gespeichertem Wert: Zahl im Bereich, sonst null (leer oder ungültig)
-export function toNumberOrNull(value, min, max) {
-  if (value === null || value === undefined || value === '') return null;
-  const n = parseDecimal(value);
-  return Number.isFinite(n) && n >= min && n <= max ? Math.round(n * 10000) / 10000 : null;
-}
 
 /**
  * Winkel-Angabe lesen und in die Einheit der Optik umrechnen: "0,1", "0.1 mrad", "1/10 MIL", "0,25 MOA",

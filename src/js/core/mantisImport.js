@@ -3,13 +3,13 @@
 // einen Durchgang und plant, welche Einträge neu entstehen oder ergänzt werden. Geschrieben wird nichts.
 import { MAX_SENSOR_RUNS } from './constants.js';
 import { mergeMantisDeletedIds } from './journal.js';
-import { applyWeaponToState } from './masterdata.js';
+import { applyWeaponToState } from './weapons.js';
 import { readMantisShot } from './mantisShots.js';
-import { cloneSessionToEditor, createId } from './model.js';
+import { cloneSessionToEditor } from './model.js';
+import { createId, csvNumber, mean, roundTo } from './util.js';
 import { createSensorRun, getMantisIds, isEmptySensorRun, isLaserRun, normalizeMantisIdList } from './sensor.js';
 import { getSessionType } from './sessionType.js';
 import { toStoredSession } from './session.js';
-import { csvNumber, mean, roundTo } from './util.js';
 import { plural } from './format.js';
 
 // Meta-Schlüssel: MantisX-IDs aus gelöschten Einträgen, die nicht erneut importiert werden (Cloud-Abgleich: „mantis:deleted“)

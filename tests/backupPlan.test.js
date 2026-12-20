@@ -6,7 +6,7 @@ import {
 } from '../src/js/core/backupPlan.js';
 import { describePlanCounts } from '../src/js/core/importPlan.js';
 import { sanitizeComboList } from '../src/js/core/combos.js';
-import { sanitizeWeaponList } from '../src/js/core/masterdata.js';
+import { sanitizeWeaponList } from '../src/js/core/weapons.js';
 import { cloneSessionToEditor, createNewEditorState } from '../src/js/core/model.js';
 import { sanitizeOpticList } from '../src/js/core/optics.js';
 import { sanitizeRangeList } from '../src/js/core/ranges.js';

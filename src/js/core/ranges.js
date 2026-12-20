@@ -1,38 +1,12 @@
 // Stammdaten: Schießstände (Adresse, Kontakt, Öffnungszeiten je Wochentag, Distanzen) – reine Funktionen.
+import { normalizeHomepage, sanitizeCountry } from './contact.js';
 import { cleanText, sortByName } from './format.js';
-import { createId } from './model.js';
-import { sanitizeList } from './util.js';
-
-
-// "www.verein.at" -> "https://www.verein.at"; nur http(s) zulassen
-export function normalizeHomepage(raw) {
-  const s = cleanText(raw, 200).replace(/\s/g, '');
-  if (!s) return '';
-  if (/^https?:\/\//i.test(s)) return s;
-  if (/^[a-z][a-z0-9+.-]*:/i.test(s)) return ''; // andere Schemata (javascript:, mailto: …) verwerfen
-  return `https://${s.replace(/^\/+/, '')}`;
-}
-
-// Anzeige ohne http(s):// und abschließenden Schrägstrich
-export function displayHomepage(url) {
-  return String(url || '').replace(/^https?:\/\//i, '').replace(/\/$/, '');
-}
-
-// Telefonnummer für tel:-Links (nur Ziffern und führendes +)
-export function phoneHref(phone) {
-  const s = String(phone || '').trim();
-  const digits = s.replace(/[^\d]/g, '');
-  return digits ? `tel:${s.startsWith('+') ? '+' : ''}${digits}` : '';
-}
+import { createId, sanitizeList } from './util.js';
 
 // Feste Auswahl: Distanzen bzw. IPSC-Bereich des Stands
 const RANGE_DISTANCES = ['25m', '50m', '100m', '200m', '300m'];
 const RANGE_FEATURE_IPSC = 'IPSC';
 export const RANGE_DISTANCE_OPTIONS = [...RANGE_DISTANCES, RANGE_FEATURE_IPSC];
-
-// Länder (Österreich + Nachbarländer); Österreich ist Standard
-export const RANGE_COUNTRIES = ['Österreich', 'Deutschland', 'Schweiz', 'Liechtenstein', 'Italien', 'Slowenien', 'Ungarn', 'Slowakei', 'Tschechien'];
-export const DEFAULT_RANGE_COUNTRY = RANGE_COUNTRIES[0];
 
 // Wochentage der Öffnungszeiten
 export const WEEKDAYS = [
@@ -61,11 +35,6 @@ export function sanitizeDistances(raw) {
 // Meter-Distanzen (für die Distanz-Schnellauswahl im Setup)
 export function getRangeMeterDistances(range) {
   return range ? range.distances.filter(d => d !== RANGE_FEATURE_IPSC) : [];
-}
-
-export function sanitizeCountry(raw) {
-  const key = cleanText(raw, 60).toLowerCase();
-  return RANGE_COUNTRIES.find(c => c.toLowerCase() === key) || DEFAULT_RANGE_COUNTRY;
 }
 
 // "9:5" / "09:05" -> "09:05"; ungültig -> ''
@@ -143,19 +112,4 @@ export function findRangeByName(ranges, name) {
 export function findRangeForState(ranges, state) {
   const id = state && state.rangeId;
   return (id && (ranges || []).find(r => r.id === id)) || findRangeByName(ranges, state && state.location);
-}
-
-// "Straße 1, 1234 Ort, Land" (leere Teile entfallen)
-export function formatRangeAddress(range) {
-  if (!range) return '';
-  const cityLine = [range.zip, range.city].filter(Boolean).join(' ');
-  return [range.street, cityLine, range.country].filter(Boolean).join(', ');
-}
-
-// Google-Maps-Route zur Adresse (öffnet am Handy die Maps-App). Ohne Adresse: Suche nach dem Namen.
-export function buildMapsRouteUrl(range) {
-  if (!range) return '';
-  const address = formatRangeAddress(range);
-  const destination = address ? (range.street ? address : `${range.name}, ${address}`) : range.name;
-  return destination ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}` : '';
 }

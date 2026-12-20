@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-  describeOptic, findCatalogOptic, OPTIC_CATALOG, parseAngleText, sanitizeOptic, sanitizeOpticList, toNumberOrNull
-} from '../src/js/core/optics.js';
+import { describeOptic, findCatalogOptic, OPTIC_CATALOG, parseAngleText, sanitizeOptic, sanitizeOpticList } from '../src/js/core/optics.js';
+import { toNumberOrNull } from '../src/js/core/util.js';
 import { findReticle, RETICLES, reticleLabel } from '../src/js/core/reticles.js';
-import { describeBarrel, getBarrel, parseBarrelLength, parseTwist, sanitizeBarrels, sanitizeWeapon } from '../src/js/core/masterdata.js';
+import { describeBarrel, getBarrel, parseBarrelLength, parseTwist, sanitizeBarrels, sanitizeWeapon } from '../src/js/core/weapons.js';
 import { describeAmmoBallistics, sanitizeAmmoBallistics, sanitizeAmmoRecord } from '../src/js/core/ammo.js';
 
 // Nur erfundene Testdaten

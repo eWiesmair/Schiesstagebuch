@@ -17,7 +17,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 
 | # | Bereich | Umfang (ca. Zeilen) | Stand |
 |---|---|---|---|
-| 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | Analyse ✅ (2026-12-20) · Entscheide E1–E4 ✅ · Umsetzung: S1 ✅ (#205), S4 → S3 → S2 + S6 → S5 ⏳ |
+| 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | Analyse ✅ (2026-12-20) · Entscheide E1–E4 ✅ · Umsetzung: S1 ✅ (#205), S4 ✅ (#206), S3 → S2 + S6 → S5 ⏳ |
 | 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | noch nicht analysiert |
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | noch nicht analysiert |
 | 4 | Ballistik | 3.700 | noch nicht analysiert |
@@ -91,7 +91,7 @@ Klein, ohne sichtbare Änderung.
 | Einheit-Beschriftung doppelt: `unitLabel` (UI) = `unitShort` (Kern) | `ui/master/optics.js:20` | `unitShort` nutzen |
 | Sortieren nach Name doppelt: eigenes `byName` bzw. `localeCompare` neben `sortByName` | `combos.js:17`, `core/optics.js:82` | `sortByName` |
 
-### S4 Kern ordnen: `core/masterdata.js` aufteilen, Hilfen an ihren Platz – ⏳
+### S4 Kern ordnen: `core/masterdata.js` aufteilen, Hilfen an ihren Platz – ✅ PR #206
 
 Mittel, ohne sichtbare Änderung. Es ändern sich nur Importe und Testdateien.
 
@@ -108,7 +108,7 @@ Mittel, ohne sichtbare Änderung. Es ändern sich nur Importe und Testdateien.
 | Adresse/Kontakt in `core/ranges.js` (`normalizeHomepage`, `displayHomepage`, `phoneHref`, `formatRangeAddress`, `buildMapsRouteUrl`, `RANGE_COUNTRIES`), auch für Schütze und Vereine genutzt | neu `core/contact.js` |
 | Prüfung „ISO-Datum“ 3× (`people.js` `isoDate`, `authority.js` `isoDate`, `combos.js` `ISO_DAY`) | eine Funktion in `core/format.js` |
 
-`masterdata.js` entfällt danach oder bleibt nur als Weiterleitung. Empfehlung: entfällt, Importe direkt umstellen.
+Umgesetzt (#206): `masterdata.js` entfällt, Importe direkt umgestellt. `countHits` liegt in `core/model.js` neben `countHitsOutside`. In `core/contact.js` heißen die Namen jetzt allgemein: `COUNTRIES`, `DEFAULT_COUNTRY`, `formatAddress`. `cleanIsoDate` steht in `core/format.js`. Dazu kommt: `createId` wird direkt aus `util.js` importiert; die Weiterleitung in `model.js` ist entfernt. Noch offen für Bereich 2: Das Datum des Eintrags (`core/model.js`) hat eine eigene Prüfung.
 
 ### S5 Formulare aus der Liste lösen: eigene HTML-Dateien – ⏳
 
@@ -162,7 +162,7 @@ Mittel, ohne sichtbare Änderung.
 | Paket | Stand |
 |---|---|
 | S1 Reste | ✅ PR #205: Formular-Titel samt CSS, `scrollIntoView`, unnötige `export`, verwaister Kommentar entfernt; `emptyHint()` bei Munition; Aufklappen der Liste über `section` (E1). Bildvergleich der Formulare vorher/nachher: gleich |
-| S4 Kern ordnen | ⏳ als Nächstes |
-| S3 Sonderlösungen | ⏳ |
+| S4 Kern ordnen | ✅ PR #206: `core/weapons.js`, `core/profiles.js`, `core/contact.js`; `toNumberOrNull`/`MS_PER_FPS` in `util.js`; `cleanIsoDate`; Tests `weapons`/`profiles`. Volle E2E-Suite unverändert grün |
+| S3 Sonderlösungen | ⏳ als Nächstes |
 | S2 + S6 gemeinsamer Ablauf, Neuzeichnen | ⏳ |
 | S5 Formulare in eigene HTML-Dateien | ⏳ |

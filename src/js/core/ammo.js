@@ -1,8 +1,6 @@
 // Munitions-Datensätze und Kaliber-Erkennung (reine Funktionen).
-import { createId } from './model.js';
-import { toNumberOrNull } from './optics.js';
-import { cleanText } from './format.js';
-import { sanitizeList } from './util.js';
+import { cleanText, compareAlphanumeric } from './format.js';
+import { createId, MS_PER_FPS, sanitizeList, toNumberOrNull } from './util.js';
 
 // Vereinheitlicht Kaliber-Schreibweisen für den Vergleich:
 // "9×19" = "9x19" = "9mm Luger" = "9 mm Para", ".22lr" = ".22 LR" = ".22 l.f.B.",
@@ -45,6 +43,12 @@ export function findAmmoForState(ammo, state) {
   return (id && (ammo || []).find(a => a.id === id)) || findAmmoByName(ammo, state && state.ammo);
 }
 
+// Munition nach Kaliber (Gruppen wie bisher), innerhalb des Kalibers alphanumerisch nach Name
+export function sortAmmo(ammo) {
+  return [...(ammo || [])].sort((a, b) => normalizeCaliber(a.caliber).localeCompare(normalizeCaliber(b.caliber), 'de')
+    || compareAlphanumeric(a.name, b.name));
+}
+
 export function createAmmoId() {
   return 'ammo_' + createId();
 }
@@ -67,7 +71,6 @@ export function formatBulletWeight(weight) {
 }
 
 const GRAMS_PER_GRAIN = 0.06479891;
-const MS_PER_FPS = 0.3048;
 const deNumber = (n, digits) => n.toFixed(digits).replace('.', ',');
 
 // "2,59 g" aus grain ('' ohne Gewicht)

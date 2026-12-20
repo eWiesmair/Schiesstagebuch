@@ -163,7 +163,7 @@ als „Nur hier“ (bleiben, nicht wählbar). Übernommen werden nur angehakte D
 Knopfdruck („Vorlage laden“ unter Importieren bzw. im Startseiten-Hinweis) von der Webseite geladen (lokale Datei: von
 der GitHub-Seite), nur online, nicht im Offline-Cache; keine neue Datenstruktur, kein neuer Meta-Schlüssel.
 **Neue Datenbank:** `scoringProfiles` und `targets` werden beim ersten Start als **leere Listen** gespeichert
-(`resolveStartupMasterData` in `core/masterdata.js`) – früher 3 Wertungsmodi und 8 Scheiben, die sofort im
+(`resolveStartupMasterData` in `core/profiles.js`) – früher 3 Wertungsmodi und 8 Scheiben, die sofort im
 Änderungsprotokoll standen und nach dem Löschen der Browserdaten mit neuem Zeitstempel geänderte Cloud-Stände
 überschreiben konnten. Ältere Datenbanken mit Wertungsmodi, aber ohne `targets`, bekommen wie bisher die eingebauten Scheiben.
 

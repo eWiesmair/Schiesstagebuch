@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildBackupObject } from '../src/js/core/backup.js';
-import {
-  buildMapsRouteUrl, DEFAULT_RANGE_COUNTRY, displayHomepage, findRangeByName, getOpeningNotes, getOpeningRows, formatRangeAddress,
-  getRangeMeterDistances, normalizeHomepage, normalizeTime, phoneHref, RANGE_COUNTRIES, sanitizeCountry,
-  sanitizeDistances, sanitizeOpeningHours, sanitizeRange, sanitizeRangeList
-} from '../src/js/core/ranges.js';
+import { buildMapsRouteUrl, COUNTRIES, DEFAULT_COUNTRY, displayHomepage, formatAddress, normalizeHomepage, phoneHref, sanitizeCountry } from '../src/js/core/contact.js';
+import { findRangeByName, getOpeningNotes, getOpeningRows, getRangeMeterDistances, normalizeTime, sanitizeDistances, sanitizeOpeningHours, sanitizeRange, sanitizeRangeList } from '../src/js/core/ranges.js';
 
 describe('Schießstände', () => {
   it('bereinigt Felder, ergänzt ID und verwirft leere Namen', () => {
@@ -37,8 +34,8 @@ describe('Schießstände', () => {
   });
 
   it('wählt das Land aus der Liste, Standard Österreich', () => {
-    expect(RANGE_COUNTRIES[0]).toBe('Österreich');
-    expect(DEFAULT_RANGE_COUNTRY).toBe('Österreich');
+    expect(COUNTRIES[0]).toBe('Österreich');
+    expect(DEFAULT_COUNTRY).toBe('Österreich');
     expect(sanitizeCountry('Schweiz')).toBe('Schweiz');
     expect(sanitizeCountry('Frankreich')).toBe('Österreich');
     expect(sanitizeCountry('')).toBe('Österreich');
@@ -94,7 +91,7 @@ describe('Schießstände', () => {
 
   it('formatiert die Adresse und baut die Google-Maps-Route', () => {
     const r = sanitizeRange({ name: 'SV Nord', street: 'Schützenweg 5', zip: '4020', city: 'Linz', country: 'Österreich' });
-    expect(formatRangeAddress(r)).toBe('Schützenweg 5, 4020 Linz, Österreich');
+    expect(formatAddress(r)).toBe('Schützenweg 5, 4020 Linz, Österreich');
     expect(buildMapsRouteUrl(r)).toBe(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent('Schützenweg 5, 4020 Linz, Österreich')}`);
     // ohne Straße: Name + Ort, ganz ohne Adresse: nur der Name
     expect(decodeURIComponent(buildMapsRouteUrl(sanitizeRange({ name: 'SV Nord', city: 'Linz' })))).toContain('destination=SV Nord, Linz');

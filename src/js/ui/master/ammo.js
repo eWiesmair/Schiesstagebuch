@@ -5,7 +5,7 @@ import {
   normalizeCaliber, normalizePackSize, normalizeVelocity, normalizeVelocityUnit, sanitizeAmmoBallistics,
   sanitizeAmmoRecord
 } from '../../core/ammo.js';
-import { toNumberOrNull } from '../../core/optics.js';
+import { toNumberOrNull } from '../../core/util.js';
 import { COMMON_AMMO_MANUFACTURERS, COMMON_BULLET_TYPES, COMMON_CALIBERS } from '../../core/constants.js';
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
