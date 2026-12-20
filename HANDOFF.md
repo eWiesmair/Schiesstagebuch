@@ -1,8 +1,14 @@
 # HANDOFF
-- **Datum:** 2026-12-20 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #205 „Stammdaten S1“, Basis main nach #204) | **Status:** `stabil`
+- **Datum:** 2026-12-20 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #206 „Stammdaten S4“, Basis main nach #205) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR #205, Code-Analyse 2 Paket S1, ohne sichtbare Änderung):**
+- **Neu (dieser PR #206, Code-Analyse 2 Paket S4, ohne sichtbare Änderung):**
+  - `core/masterdata.js` entfällt → `core/weapons.js` (Waffen, Läufe, `getAmmoForWeapon`, `applyWeaponToState`) + `core/profiles.js` (Wertungsmodi, `resolveStartupMasterData`, `applyProfileToState`); `sortAmmo` → `core/ammo.js`; `countHits` → `core/model.js`. Tests: `weapons.test.js` + `profiles.test.js`.
+  - `core/util.js`: `toNumberOrNull`, `MS_PER_FPS` (vorher 4×); `createId` direkt aus `util.js` (Weiterleitung in `model.js` weg).
+  - Neu `core/contact.js`: `normalizeHomepage`, `displayHomepage`, `phoneHref`, `COUNTRIES`/`DEFAULT_COUNTRY` (vorher `RANGE_…`), `sanitizeCountry`, `formatAddress` (vorher `formatRangeAddress`), `buildMapsRouteUrl`.
+  - `cleanIsoDate` in `core/format.js` (Schütze, Behördenkontakt, Messpunkte/Abgleich; Messpunkt-Datum mit Leerzeichen wird jetzt bereinigt statt verworfen).
+  - Verifiziert: Lint, Build, 810 Unit-Tests, volle E2E 247 + 1 übersprungen; `madge` core ohne Kreise.
+- **#205 (Paket S1):**
   - Formular-Titel entfernt (9× `…FormTitle` in JS/HTML, CSS-Regel `#itemFormHost [id$="FormTitle"]`), `scrollIntoView` in 5 `open…Form`, unnötige `export`, verwaister Kommentar; Munition-Leerhinweis über `emptyHint()`.
   - E1 A: `registerRecordKind({ section })` – `itemPage.js` (`startForm`) klappt den Listen-Abschnitt auf; die 9 `expandMasterSection`-Aufrufe in den Formularen entfallen (`expandMasterSection` bleibt für `gotoMaster`).
   - Verifiziert: Lint, 810 Unit-Tests, Build, E2E master/ammo/masterRefs/record/trash/ballistics 88 grün; Bildvergleich 8 Formulare vorher/nachher gleich (Waffe 20 px = Cursor); Liste nach „+ Neu“ → Abbrechen weiter aufgeklappt.
@@ -32,7 +38,7 @@
 - `docs/Code-Analyse.md`: erste Analyse (abgeschlossen).
 - `src/js/ui/itemPage.js`: `registerRecordKind(def)` (kind, label, newTitle, formId, find, title, facts, extra?, open, close, remove?, canRemove?, section?, listView, header).
 - `src/js/ui/master/*.js`, `src/js/ui/proof.js`: Liste, Formular, `…Facts()` je Art; `ui/master/common.js` (`createMasterRow`, `contactLinks`, `confirmRemoveMaster`).
-- `src/js/core/masterdata.js`: Waffen, Läufe, Wertungsmodi, Munition sortieren, `countHits` (Aufteilung laut S4 geplant).
+- `src/js/core/weapons.js`, `profiles.js`, `contact.js` (neu, S4); `core/util.js` (`toNumberOrNull`, `MS_PER_FPS`); `core/format.js` (`cleanIsoDate`).
 - `src/views/master.html` (801 Zeilen, davon ca. 600 Formulare), `src/views/item.html`, `scripts/build.mjs` (`@include` nur in `index.html`).
 
 ## Entscheidungen & verworfene Ansätze
@@ -47,7 +53,7 @@
   - Je Thema ein PR, Merge-Commit bei grüner CI; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- Code-Analyse 2, Stammdaten: S4, S3, S2 + S6, S5 offen. Bereiche 2–6 noch nicht analysiert.
+- Code-Analyse 2, Stammdaten: S3, S2 + S6, S5 offen. Bereiche 2–6 noch nicht analysiert. Bereich 2: `core/model.js` prüft das Eintragsdatum noch eigens (→ `cleanIsoDate`).
 - ESLint erkennt fehlende Exporte nicht (nur der Build); nach Export-Änderungen immer `npm run build`.
 - Kombination: Auswahlfeld Waffe bei 360 px halb breit, lange Waffennamen werden gekürzt. Lange Platzhalter (Name/Bemerkung) können abgeschnitten werden.
 - Am echten Handy nicht geprüft: Detailseite und Zurück-Taste mit Rückfrage, Vorschlagsliste, Feld-Anordnung, Abgleich-Dialoge, PNG-Teilen, „Wetter holen“. Cloud nur gegen den Emulator getestet.
@@ -57,5 +63,5 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2, Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Stammdaten S4 (Kern ordnen) als eigener PR: `core/masterdata.js` → `core/weapons.js` + `core/profiles.js`, `sortAmmo`/`getAmmoForWeapon` → `core/ammo.js`, `toNumberOrNull`/`MS_PER_FPS` → `core/util.js`, Adresse/Kontakt → `core/contact.js`, ISO-Datum-Prüfung in `core/format.js`; Tests mitziehen; danach `docs/Code-Analyse-2.md` aktualisieren.
-- Dann S3 → S2 + S6 → S5; danach Bereich 2 Einträge analysieren.
+- Stammdaten S3 (Sonderlösungen) als eigener PR: Enter speichert einmal in `itemPage.js` (`def.save`, Kaliber-Feld der Waffe bleibt eigen), `renderChoiceButtons`, `isValidEmail` (in `core/contact.js`), `fillSelect` für Länder/Vorlagen/Geschwindigkeitsklasse, `formatPlain` statt `replace('.', ',')`, `reticlePreviewSvg`, `unitShort`, `sortByName`; danach `docs/Code-Analyse-2.md` aktualisieren.
+- Dann S2 + S6 → S5; danach Bereich 2 Einträge analysieren.
