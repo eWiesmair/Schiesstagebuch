@@ -28,7 +28,7 @@ const USAGE_KINDS = new Set(['weapon', 'ammo', 'optic', 'target', 'profile', 'ra
  *   header (Titel im App-Kopf), formId, find(id) → Datensatz | null, title(rec), facts(rec) → [[Beschriftung, Wert]]
  *   (leere Werte entfallen; Wert Text oder Element), extra?(rec) → Element | null (Vorschau, Links),
  *   open(id | null) füllt und zeigt das Formular, close() blendet es aus, remove?(id) Löschen mit Rückfrage,
- *   canRemove?(rec), section? (Abschnitt der Liste, der beim Bearbeiten im Hintergrund aufklappt – beim Zurückkommen
+ *   canRemove?(rec), save() speichert das Formular (auch per Enter), section? (Abschnitt der Liste, der beim Bearbeiten im Hintergrund aufklappt – beim Zurückkommen
  *   ist er offen; Nutzer E1 A, 2026-12-20)
  * }
  */
@@ -251,8 +251,21 @@ export function renderItemPage(page) {
   renderDetail(def, rec);
 }
 
+// Enter in einem Eingabefeld des offenen Formulars speichert – gleich für alle Formulare. Felder mit eigener Enter-Taste
+// (Kaliber der Waffe, gewählter Vorschlag der Vorschlagsliste) fangen sie vorher ab.
+const NO_ENTER_SAVE = new Set(['checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'range', 'color']);
+function onFormEnter(e) {
+  const def = currentDef();
+  const el = e.target;
+  if (e.key !== 'Enter' || !def || !def.save || !current.editing) return;
+  if (!(el instanceof HTMLInputElement) || NO_ENTER_SAVE.has(el.type)) return;
+  e.preventDefault();
+  def.save();
+}
+
 export function bindItemPageEvents() {
   bindCollapsibleSections('#viewItem');
+  byId('itemFormHost').addEventListener('keydown', onFormEnter);
   byId('btnItemBack').addEventListener('click', recordBack);
   byId('btnItemEdit').addEventListener('click', editRecord);
   byId('btnItemDelete').addEventListener('click', () => {

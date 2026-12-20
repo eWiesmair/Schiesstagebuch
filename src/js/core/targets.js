@@ -1,7 +1,7 @@
 // Stammdaten: Scheiben – Abmessungen (maßstabsgetreu, für Trefferbild und Foto-Auswertung) und Punktewertung.
 // Gleiche Kreise können verschieden gewertet werden (z. B. Präzision „1–10 + X“ oder „1–11“): je Wertung eine Scheibe.
 // Ohne Maße („Ringe 0–5“) gibt eine Scheibe nur den Höchstwert vor (kein Trefferbild).
-import { cleanText } from './format.js';
+import { cleanText, formatPlain } from './format.js';
 import { clampInt, createId, parseDecimal, roundTo, sanitizeList } from './util.js';
 
 const MAX_TARGET_RINGS = 20;
@@ -145,9 +145,8 @@ export function describeTarget(target) {
   if (!target) return '';
   const scoring = describeTargetScoring(target);
   if (!target.scaled) return `Wertung ${scoring} · ohne Maße (kein Trefferbild)`;
-  const fmt = (v) => String(v).replace('.', ',');
   const outer = target.topDiameter + 2 * (target.rings - 1) * target.ringWidth;
-  return `Wertung ${scoring} · Ø ${fmt(round1(outer))} mm, Ringbreite ${fmt(target.ringWidth)} mm`;
+  return `Wertung ${scoring} · Ø ${formatPlain(round1(outer))} mm, Ringbreite ${formatPlain(target.ringWidth)} mm`;
 }
 
 /* ------------------- Verwendung in Wertungsmodus und Eintrag ------------------- */

@@ -423,6 +423,12 @@ function drawMark(mark, view, size, o = {}) {
  * glass: Radius des Sehfelds um die Absehen-Mitte (sonst Kreis um den Ausschnitt); night: dunkles Glas;
  * labels: Zahlen im VPA-2 ({ mode, factor }); marks: Schilder/„ohne Korrektur“ für drawMark.
  */
+// Kleine Vorschau eines Katalog-Absehens (Optik-Formular, Detailseite): Ausschnitt in mrad je Absehen-Art
+const PREVIEW_HALF = { vpa2: 11, cdr: 48 };
+export function reticlePreviewSvg(drawable, id) {
+  return reticleSvg(drawable, { half: PREVIEW_HALF[drawable.kind] ?? 7, id });
+}
+
 export function reticleSvg(drawable, {
   mark = null, half = null, cx = 0, cy = 0, id = 'ret', label = '', smallMark = false, glass = null, night = false, labels = null, marks = {}
 } = {}) {

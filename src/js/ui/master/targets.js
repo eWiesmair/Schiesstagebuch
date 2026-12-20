@@ -4,11 +4,11 @@ import { describeTarget, describeTargetScoring, getInnerLabel, sanitizeTarget, T
 import { cloneSessionToEditor } from '../../core/model.js';
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
-import { byId, setFieldOff } from '../dom.js';
+import { byId, fillSelect, setFieldOff } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderAllEditorUI } from '../editor.js';
 import { renderTargetPreview } from '../targetSvg.js';
-import { CHOICE_BASE, CHOICE_OFF, CHOICE_ON, confirmRemoveMaster, createMasterRow, setError, setMasterSummary } from './common.js';
+import { confirmRemoveMaster, createMasterRow, renderChoiceButtons, setError, setMasterSummary } from './common.js';
 import { renderProfileList } from './profiles.js';
 import { persist } from '../persist.js';
 import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
@@ -54,9 +54,7 @@ function renderFormState() {
   const scaled = byId('targetFormScaled').checked;
   byId('targetFormScaledFields').classList.toggle('hidden', !scaled);
   byId('targetFormUnscaled').classList.toggle('hidden', scaled);
-  document.querySelectorAll('.target-inner-btn').forEach(btn => {
-    btn.className = `target-inner-btn ${CHOICE_BASE} ${btn.dataset.innerScoring === formInnerScoring ? CHOICE_ON : CHOICE_OFF}`;
-  });
+  renderChoiceButtons('target-inner-btn', 'innerScoring', formInnerScoring);
   const preview = sanitizeTarget({ ...readForm(), name: byId('targetFormName').value || 'Vorschau' });
   setFieldOff(byId('targetFormInnerWrap'), !preview || !preview.innerDiameter);
   byId('targetFormPreview').innerHTML = preview ? renderTargetPreview(preview) : '';
@@ -84,17 +82,7 @@ export function renderTargetList() {
 
 function renderTemplateOptions() {
   const sel = byId('targetFormTemplate');
-  sel.innerHTML = '';
-  const first = document.createElement('option');
-  first.value = '';
-  first.textContent = '– keine –';
-  sel.appendChild(first);
-  TARGET_TEMPLATES.forEach(t => {
-    const o = document.createElement('option');
-    o.value = t.id;
-    o.textContent = t.name;
-    sel.appendChild(o);
-  });
+  fillSelect(sel, TARGET_TEMPLATES.map(t => [t.id, t.name]), { first: ['', '– keine –'] });
   sel.value = '';
 }
 
@@ -148,7 +136,7 @@ function confirmRemoveTarget(id) {
 
 // Detailseite (ui/itemPage.js)
 function targetFacts(t) {
-  const mm = (v) => (v === null || v === undefined ? '' : `${String(v).replace('.', ',')} mm`);
+  const mm = (v) => (v === null || v === undefined ? '' : `${formatPlain(v)} mm`);
   const inner = getInnerLabel(t).long;
   return [
     ['Wertung', describeTargetScoring(t)],
@@ -175,7 +163,7 @@ export function bindTargetEvents() {
     kind: 'target', label: 'Scheibe', section: 'masterTargets', newTitle: 'Neue Scheibe', formId: 'targetForm',
     find: (id) => store.targets.find(t => t.id === id) || null,
     title: (t) => t.name, facts: targetFacts, extra: targetPreview,
-    open: openTargetForm, close: closeTargetForm, remove: confirmRemoveTarget,
+    open: openTargetForm, close: closeTargetForm, remove: confirmRemoveTarget, save: saveTargetForm,
     canRemove: () => store.targets.length > 1 // die letzte Scheibe bleibt
   });
   byId('btnNewTarget').addEventListener('click', () => newRecord('target'));
@@ -195,9 +183,5 @@ export function bindTargetEvents() {
   document.querySelectorAll('.target-inner-btn').forEach(btn => btn.addEventListener('click', () => {
     formInnerScoring = btn.dataset.innerScoring;
     renderFormState();
-  }));
-  // Enter in einem Eingabefeld speichert (wie in den übrigen Formularen)
-  document.querySelectorAll('#targetForm input:not([type="checkbox"])').forEach(inp => inp.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); saveTargetForm(); }
   }));
 }

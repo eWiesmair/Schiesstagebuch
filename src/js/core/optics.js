@@ -2,7 +2,7 @@
 // Zahlen werden als Zahl gespeichert (null = keine Angabe); Winkel in der Einheit der Optik (mrad oder MOA).
 import { findReticle } from './reticles.js';
 import { MOA_PER_MRAD } from './shotPlot.js';
-import { cleanText, formatPlain } from './format.js';
+import { cleanText, formatPlain, sortByName } from './format.js';
 import { createId, parseDecimal, sanitizeList, toNumberOrNull } from './util.js';
 
 const OPTIC_UNITS = [
@@ -70,8 +70,7 @@ export function sanitizeOptic(raw) {
 
 // Entfernt leere und doppelte Namen, vergibt fehlende/doppelte IDs; nach Namen sortiert
 export function sanitizeOpticList(list) {
-  return sanitizeList(list, sanitizeOptic, { newId: () => `opt_${createId()}` })
-    .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  return sortByName(sanitizeList(list, sanitizeOptic, { newId: () => `opt_${createId()}` }));
 }
 
 export const unitShort = (unit) => (unit === 'moa' ? 'MOA' : 'mrad');

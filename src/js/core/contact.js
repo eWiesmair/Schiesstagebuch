@@ -11,6 +11,15 @@ export function normalizeHomepage(raw) {
   return `https://${s.replace(/^\/+/, '')}`;
 }
 
+// Homepage-Eingabe brauchbar? Leer gilt als gültig.
+export const isValidHomepage = (raw) => !cleanText(raw, 200) || Boolean(normalizeHomepage(raw));
+
+// E-Mail-Adresse plausibel (name@domain.tld)? Leer gilt als gültig.
+export function isValidEmail(raw) {
+  const s = String(raw || '').trim();
+  return !s || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+}
+
 // Anzeige ohne http(s):// und abschließenden Schrägstrich
 export function displayHomepage(url) {
   return String(url || '').replace(/^https?:\/\//i, '').replace(/\/$/, '');

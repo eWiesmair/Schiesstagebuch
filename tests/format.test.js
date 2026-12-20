@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildExportFilename, compareAlphanumeric, escapeHtml, formatCount, formatFixed, formatGermanDate, formatGermanDecimal, formatHitFactor, formatMm1, formatPlain,
+  buildExportFilename, cleanIsoDate, compareAlphanumeric, escapeHtml, formatCount, formatFixed, formatGermanDate, formatGermanDecimal, formatHitFactor, formatMm1, formatPlain,
   formatSeconds, formatShortDate, sortByName
 } from '../src/js/core/format.js';
 
@@ -80,5 +80,16 @@ describe('Formatierung', () => {
     expect(sortByName(list).map(x => x.name)).toEqual(['Alpen', 'stand 9', 'Stand 10']);
     expect(list[0].name).toBe('Stand 10'); // Original unverändert
     expect(sortByName(null)).toEqual([]);
+  });
+});
+
+describe('cleanIsoDate', () => {
+  it('lässt nur einen ISO-Tag durch (Leerzeichen am Rand entfernt)', () => {
+    expect(cleanIsoDate('2026-12-20')).toBe('2026-12-20');
+    expect(cleanIsoDate(' 2026-12-20 ')).toBe('2026-12-20');
+    expect(cleanIsoDate('20.12.2026')).toBe('');
+    expect(cleanIsoDate('2026-12-20T10:00')).toBe('');
+    expect(cleanIsoDate(null)).toBe('');
+    expect(cleanIsoDate(20261220)).toBe('');
   });
 });
