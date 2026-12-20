@@ -9,7 +9,7 @@ import { renderLaserImport, renderMantisImport } from './mantisImport.js';
 import { setSectionSummary } from './collapsible.js';
 import { byId } from './dom.js';
 import { renderHomeView } from './home.js';
-import { renderBallisticsUI } from './master/optics.js';
+import { renderBallisticsUI } from './master.js';
 import { persist } from './persist.js';
 
 // Browser bitten, die Daten nicht von selbst zu löschen (Safari: 7-Tage-Regel, Android: Speicherknappheit).

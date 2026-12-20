@@ -1,28 +1,44 @@
 // Stammdaten-Ansicht: Waffen, Munition, Optiken und Kombinationen (Ballistik), Schießstände, Scheiben, Laser-Scheiben, Wertungsmodi, Schütze und Vereine.
-// Die einzelnen Bereiche liegen in master/ (Munition in ammo.js).
-import { bindAmmoFormEvents, renderAmmoFormDatalists, renderAmmoList } from './master/ammo.js';
+// Die einzelnen Bereiche liegen in master/ (Munition in ammo.js); jede Liste meldet sich dort an (registerMasterKind),
+// gezeichnet wird über master/common.js (rerenderMaster: Liste und alles, was ihre Daten mitbenutzt).
+import { store } from '../store.js';
+import { bindAmmoFormEvents, renderAmmoFormDatalists } from './master/ammo.js';
+import { setSectionSummary } from './collapsible.js';
 import { byId } from './dom.js';
-import { switchView } from './editor.js';
-import { bindMasterSections, expandMasterSection } from './master/common.js';
-import { bindPeopleEvents, renderClubList, renderShooterView } from './master/people.js';
+import { renderAllEditorUI, switchView } from './editor.js';
+import { bindMasterSections, expandMasterSection, registerRenderer, renderMasterLists } from './master/common.js';
+import { bindPeopleEvents, renderShooterView } from './master/people.js';
 import { renderLaserTargetList } from './master/laserTargets.js';
-import { bindProfileEvents, renderProfileList } from './master/profiles.js';
-import { bindRangeEvents, renderRangeList } from './master/ranges.js';
-import { bindTargetEvents, renderTargetList } from './master/targets.js';
-import { bindWeaponEvents, renderWeaponList } from './master/weapons.js';
-import { bindComboEvents } from './master/combos.js';
-import { bindOpticEvents, renderBallisticsUI } from './master/optics.js';
+import { bindProfileEvents } from './master/profiles.js';
+import { bindRangeEvents } from './master/ranges.js';
+import { bindTargetEvents } from './master/targets.js';
+import { bindWeaponEvents, renderWeaponBarrels } from './master/weapons.js';
+import { bindComboEvents, closeComboForm } from './master/combos.js';
+import { bindOpticEvents, closeOpticForm } from './master/optics.js';
+
+// Schalter und Bereiche der Funktion „Ballistik“ (Optiken, Kombinationen, Ballistik-Block der Munition)
+function renderBallisticsSwitch() {
+  const on = store.ballisticsEnabled;
+  setSectionSummary('featureBallistics', on ? 'Aktiviert' : 'Aus', on ? 'ok' : '');
+  byId('toggleBallistics').checked = on;
+  byId('masterOptics').classList.toggle('hidden', !on);
+  byId('masterCombos').classList.toggle('hidden', !on);
+  byId('ammoFormBallistics').classList.toggle('hidden', !on);
+  if (!on) { closeOpticForm(); closeComboForm(); }
+}
+
+/** Funktion „Ballistik“ umgeschaltet: Bereiche ein-/ausblenden, Listen mit Ballistik-Angaben neu zeichnen */
+export function renderBallisticsUI() {
+  renderBallisticsSwitch();
+  renderWeaponBarrels(); // Laufdaten im offenen Formular
+  renderMasterLists(['customOptics', 'customCombos', 'customWeapons', 'customAmmo']);
+}
 
 export function renderMasterView() {
-  renderWeaponList();
-  renderAmmoList();
-  renderBallisticsUI(); // Optiken und Ballistik-Angaben (nur mit Funktion „Ballistik“)
-  renderRangeList();
-  renderTargetList();
+  renderBallisticsSwitch();
+  renderMasterLists(); // jede Liste einmal
   renderLaserTargetList();
-  renderProfileList();
   renderShooterView();
-  renderClubList();
   renderAmmoFormDatalists();
 }
 
@@ -36,6 +52,7 @@ export function gotoMaster(section) {
 }
 
 export function bindMasterEvents() {
+  registerRenderer('editor', renderAllEditorUI); // Auswahl im Eintrag (Waffe, Munition, Stand, Wertung)
   bindMasterSections();
   bindWeaponEvents();
   bindRangeEvents();

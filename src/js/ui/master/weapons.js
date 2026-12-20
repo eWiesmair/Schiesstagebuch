@@ -2,16 +2,11 @@
 import { normalizeCaliber } from '../../core/ammo.js';
 import { applyWeaponToState, describeBarrel, getBarrel, groupWeaponsByType, parseBarrelLength, parseTwist, sanitizeCalibers, sanitizeWeapon, sanitizeWeaponList, WEAPON_TYPES } from '../../core/weapons.js';
 import { store } from '../../store.js';
-import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { markDirty } from '../draft.js';
-import { renderAllEditorUI } from '../editor.js';
-import { applyMasterDataChange } from '../sessions.js';
-import { renderComboList } from './combos.js';
-import { confirmRemoveMaster, createMasterRow, emptyHint, groupHeading, renderChoiceButtons, setError, setMasterSummary } from './common.js';
+import { createMasterRow, emptyHint, groupHeading, registerMasterKind, renderChoiceButtons, saveMasterRecord, setError, setMasterSummary } from './common.js';
 import { formatPlain } from '../../core/format.js';
-import { persist } from '../persist.js';
-import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
+import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from '../itemPage.js';
 
 const WEAPON_ICON_PATHS = {
   pistol: ['0 0 120 70', 'M10 14h84c4 0 7 2 8 5l3 3h-5v5l-4 3v5l8 27c1 3-1 5-4 5H80c-3 0-5-2-6-5l-7-22H48l-3 7c-1 2-3 3-5 3H30c-3 0-5-2-5-5v-8H14l-4-4V14zm26 19v10h11l3-10H36z'],
@@ -63,7 +58,8 @@ function renderWeaponCaliberChips() {
 }
 
 // Laufdaten-Zeilen je Kaliber (Funktion „Ballistik“); Eingaben bleiben beim Neuzeichnen erhalten
-function renderWeaponBarrels() {
+// auch beim Umschalten der Funktion „Ballistik“ (ui/master.js)
+export function renderWeaponBarrels() {
   const rows = byId('weaponFormBarrelRows');
   rows.innerHTML = '';
   byId('weaponFormBarrels').classList.toggle('hidden', !store.ballisticsEnabled || !weaponFormCalibers.length);
@@ -140,10 +136,9 @@ function addWeaponFormCaliber() {
   return added;
 }
 
-export function renderWeaponList() {
+function renderWeaponList() {
   const wrap = byId('weaponList');
   wrap.innerHTML = '';
-  renderComboList(); // Namen in den Kombinationen
   setMasterSummary('masterWeapons', String(store.customWeapons.length));
   if (!store.customWeapons.length) {
     wrap.appendChild(emptyHint('Noch keine Waffen. Über „+ Neue Waffe“ anlegen – im Eintrag wählst du sie dann nur noch aus.'));
@@ -165,7 +160,6 @@ export function renderWeaponList() {
 
 function openWeaponForm(id = null) {
   const w = id ? store.customWeapons.find(x => x.id === id) : null;
-  store.weaponEditId = w ? w.id : null;
   weaponFormType = w ? w.icon : 'pistol';
   byId('weaponFormName').value = w ? w.name : '';
   weaponFormCalibers = w ? [...w.calibers] : [];
@@ -181,56 +175,32 @@ function openWeaponForm(id = null) {
 }
 
 function closeWeaponForm() {
-  store.weaponEditId = null;
   byId('weaponForm').classList.add('hidden');
 }
 
 async function saveWeaponForm() {
-  const existing = store.weaponEditId ? store.customWeapons.find(w => w.id === store.weaponEditId) : null;
   addWeaponFormCaliber(); // noch nicht übernommenes Kaliber im Eingabefeld mitnehmen
   const { barrels, error } = readWeaponBarrels();
   if (error) return setError('weaponFormError', error);
   const rec = sanitizeWeapon({
-    id: existing ? existing.id : undefined,
+    id: currentRecordId() || undefined,
     name: byId('weaponFormName').value,
     calibers: weaponFormCalibers,
     icon: weaponFormType,
     barrels
   });
   if (!rec) return setError('weaponFormError', 'Bitte einen Namen angeben.');
-  if (store.customWeapons.some(w => w.id !== rec.id && w.name.toLowerCase() === rec.name.toLowerCase())) {
-    return setError('weaponFormError', `„${rec.name}“ ist bereits vorhanden.`);
-  }
-  if (existing) {
+  await saveMasterRecord({
+    storeKey: 'customWeapons', rec, label: 'Waffe', errorId: 'weaponFormError', sanitizeList: sanitizeWeaponList,
+    // Name und Waffenart in alle Einträge übernehmen, die diese Waffe verwenden (über die ID)
+    relink: true,
     // Kaliber des gerade bearbeiteten Eintrags anpassen, falls es die Waffe nicht mehr hat
-    if (store.state.weaponId === existing.id) {
+    beforeStore: (existing) => {
+      if (!existing || store.state.weaponId !== existing.id) return;
       const before = store.state.weaponCaliber;
       applyWeaponToState(store.state, rec);
       if (store.state.weaponCaliber !== before) markDirty();
     }
-    store.customWeapons = store.customWeapons.map(w => (w.id === rec.id ? rec : w));
-  } else {
-    store.customWeapons.push(rec);
-  }
-  store.customWeapons = sanitizeWeaponList(store.customWeapons);
-  recordSaved(rec.id);
-  renderWeaponList();
-  renderAllEditorUI();
-  showToast(existing ? 'Waffe aktualisiert' : `${rec.name} angelegt`);
-  await persist('customWeapons', store.customWeapons);
-  // Name und Waffenart in alle Einträge übernehmen, die diese Waffe verwenden (über die ID)
-  if (existing) {
-    await applyMasterDataChange();
-    renderAllEditorUI();
-  }
-}
-
-function confirmRemoveWeapon(id) {
-  const w = store.customWeapons.find(x => x.id === id);
-  if (!w) return;
-  confirmRemoveMaster({
-    kind: 'weapon', id, storeKey: 'customWeapons', label: 'Waffe', name: w.name,
-    rerender: () => { renderWeaponList(); renderAllEditorUI(); }
   });
 }
 
@@ -245,11 +215,10 @@ function weaponFacts(w) {
 }
 
 export function bindWeaponEvents() {
-  registerRecordKind({
-    kind: 'weapon', label: 'Waffe', section: 'masterWeapons', newTitle: 'Neue Waffe', formId: 'weaponForm',
-    find: (id) => store.customWeapons.find(w => w.id === id) || null,
-    title: (w) => w.name, facts: weaponFacts, extra: (w) => weaponIconSvg(w.icon),
-    open: openWeaponForm, close: closeWeaponForm, remove: confirmRemoveWeapon, save: saveWeaponForm
+  registerMasterKind({
+    kind: 'weapon', storeKey: 'customWeapons', label: 'Waffe', section: 'masterWeapons', newTitle: 'Neue Waffe', formId: 'weaponForm',
+    name: (w) => w.name, title: (w) => w.name, facts: weaponFacts, extra: (w) => weaponIconSvg(w.icon),
+    render: renderWeaponList, open: openWeaponForm, close: closeWeaponForm, save: saveWeaponForm
   });
   byId('btnNewWeapon').addEventListener('click', () => newRecord('weapon'));
   byId('btnWeaponFormCancel').addEventListener('click', cancelRecordEdit);
@@ -269,10 +238,4 @@ export function bindWeaponEvents() {
     addWeaponFormCaliber();
     byId('weaponFormCaliber').focus();
   });
-}
-
-// Funktion „Ballistik“ umgeschaltet: Laufdaten im offenen Formular und in der Liste ein-/ausblenden
-export function renderWeaponBallistics() {
-  renderWeaponBarrels();
-  renderWeaponList();
 }

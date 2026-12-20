@@ -1,5 +1,4 @@
-// Stammdaten: Optiken (Funktion „Ballistik“) – Katalog oder eigene Eingabe; außerdem das Ein-/Ausblenden aller
-// Ballistik-Angaben (Optiken, Laufdaten der Waffen, Ballistik-Block der Munition).
+// Stammdaten: Optiken (Funktion „Ballistik“) – Katalog oder eigene Eingabe.
 import {
   describeOptic, findCatalogOptic, OPTIC_CATALOG, parseAngleText, sanitizeOptic, sanitizeOpticList, unitShort
 } from '../../core/optics.js';
@@ -7,37 +6,15 @@ import { toNumberOrNull } from '../../core/util.js';
 import { drawableReticle, reticlePreviewSvg } from '../../core/ballistics/reticleDraw.js';
 import { findReticle, RETICLES } from '../../core/reticles.js';
 import { store } from '../../store.js';
-import { renderAmmoList } from './ammo.js';
-import { setSectionSummary } from '../collapsible.js';
-import { showToast } from '../dialogs.js';
 import { byId, fillSelect, setFieldOff } from '../dom.js';
-import { confirmRemoveMaster, createMasterRow, emptyHint, setError, setMasterSummary } from './common.js';
-import { closeComboForm, renderComboList } from './combos.js';
-import { renderWeaponBallistics } from './weapons.js';
+import { createMasterRow, emptyHint, registerMasterKind, saveMasterRecord, setError, setMasterSummary } from './common.js';
 import { formatPlain } from '../../core/format.js';
-import { persist } from '../persist.js';
-import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
-
-
-/* ------------------------- Funktion „Ballistik“ -------------------------- */
-export function renderBallisticsUI() {
-  const on = store.ballisticsEnabled;
-  setSectionSummary('featureBallistics', on ? 'Aktiviert' : 'Aus', on ? 'ok' : '');
-  byId('toggleBallistics').checked = on;
-  byId('masterOptics').classList.toggle('hidden', !on);
-  byId('masterCombos').classList.toggle('hidden', !on);
-  byId('ammoFormBallistics').classList.toggle('hidden', !on);
-  if (!on) { closeOpticForm(); closeComboForm(); }
-  renderOpticList();
-  renderWeaponBallistics();
-  renderAmmoList();
-}
+import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from '../itemPage.js';
 
 /* --------------------------------- Liste --------------------------------- */
 function renderOpticList() {
   const wrap = byId('opticList');
   wrap.innerHTML = '';
-  renderComboList(); // Namen in den Kombinationen
   setMasterSummary('masterOptics', String(store.customOptics.length));
   if (!store.customOptics.length) {
     wrap.appendChild(emptyHint('Noch keine Optiken. Über „+ Neue Optik“ aus dem Katalog wählen oder selbst eingeben.'));
@@ -142,7 +119,6 @@ function readOpticForm(id) {
 
 function openOpticForm(id = null) {
   const o = id ? store.customOptics.find(x => x.id === id) : null;
-  store.opticEditId = o ? o.id : null;
   fillSelect(byId('opticFormCatalog'), OPTIC_CATALOG.map(c => [c.catalogId, c.name]), { keepFirst: true });
   fillSelect(byId('opticFormReticle'), RETICLES.map(r => [r.id, `${r.name} (${r.maker})`]), { keepFirst: true });
   byId('opticFormCatalog').value = o ? o.catalogId : '';
@@ -152,8 +128,7 @@ function openOpticForm(id = null) {
   byId(o ? 'opticFormName' : 'opticFormCatalog').focus({ preventScroll: true });
 }
 
-function closeOpticForm() {
-  store.opticEditId = null;
+export function closeOpticForm() {
   byId('opticForm').classList.add('hidden');
 }
 
@@ -167,28 +142,9 @@ function applyCatalogChoice() {
 }
 
 async function saveOpticForm() {
-  const existing = store.opticEditId ? store.customOptics.find(o => o.id === store.opticEditId) : null;
-  const { rec, error } = readOpticForm(existing ? existing.id : undefined);
+  const { rec, error } = readOpticForm(currentRecordId() || undefined);
   if (error) return setError('opticFormError', error);
-  if (store.customOptics.some(o => o.id !== rec.id && o.name.toLowerCase() === rec.name.toLowerCase())) {
-    return setError('opticFormError', `„${rec.name}“ ist bereits vorhanden.`);
-  }
-  store.customOptics = sanitizeOpticList(existing
-    ? store.customOptics.map(o => (o.id === rec.id ? rec : o))
-    : [...store.customOptics, rec]);
-  recordSaved(rec.id);
-  renderOpticList();
-  showToast(existing ? 'Optik aktualisiert' : `${rec.name} angelegt`);
-  await persist('customOptics', store.customOptics);
-}
-
-function confirmRemoveOptic(id) {
-  const o = store.customOptics.find(x => x.id === id);
-  if (!o) return;
-  confirmRemoveMaster({
-    kind: 'optic', id, storeKey: 'customOptics', label: 'Optik', name: o.name,
-    rerender: renderOpticList
-  });
+  await saveMasterRecord({ storeKey: 'customOptics', rec, label: 'Optik', errorId: 'opticFormError', sanitizeList: sanitizeOpticList });
 }
 
 // Detailseite (ui/itemPage.js)
@@ -224,11 +180,10 @@ function opticPreview(o) {
 }
 
 export function bindOpticEvents() {
-  registerRecordKind({
-    kind: 'optic', label: 'Optik', section: 'masterOptics', newTitle: 'Neue Optik', formId: 'opticForm',
-    find: (id) => store.customOptics.find(o => o.id === id) || null,
-    title: (o) => o.name, facts: opticFacts, extra: opticPreview,
-    open: openOpticForm, close: closeOpticForm, remove: confirmRemoveOptic, save: saveOpticForm
+  registerMasterKind({
+    kind: 'optic', storeKey: 'customOptics', label: 'Optik', section: 'masterOptics', newTitle: 'Neue Optik', formId: 'opticForm',
+    name: (o) => o.name, title: (o) => o.name, facts: opticFacts, extra: opticPreview,
+    render: renderOpticList, open: openOpticForm, close: closeOpticForm, save: saveOpticForm
   });
   byId('btnNewOptic').addEventListener('click', () => newRecord('optic'));
   byId('btnOpticFormCancel').addEventListener('click', cancelRecordEdit);

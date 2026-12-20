@@ -8,13 +8,10 @@ import {
 import { toNumberOrNull } from '../../core/util.js';
 import { COMMON_AMMO_MANUFACTURERS, COMMON_BULLET_TYPES, COMMON_CALIBERS } from '../../core/constants.js';
 import { store } from '../../store.js';
-import { showToast } from '../dialogs.js';
 import { byId, fillDatalist, fillSelect } from '../dom.js';
-import { confirmRemoveMaster, createMasterRow, emptyHint, groupHeading, setError, setMasterSummary } from './common.js';
-import { renderComboList } from './combos.js';
-import { applyMasterDataChange } from '../sessions.js';
-import { getSortedAmmo, groupAmmoByCaliber, persistCustomAmmo, renderAmmoPresetsUI } from '../ammo.js';
-import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
+import { createMasterRow, emptyHint, groupHeading, registerMasterKind, saveMasterRecord, setError, setMasterSummary } from './common.js';
+import { getSortedAmmo, groupAmmoByCaliber, persistCustomAmmo } from '../ammo.js';
+import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from '../itemPage.js';
 import { formatPlain } from '../../core/format.js';
 
 export function renderAmmoFormDatalists() {
@@ -106,7 +103,6 @@ function updateAmmoFormPreview() {
 function openAmmoForm(editId = null) {
   const rec = editId ? store.customAmmo.find(a => a.id === editId) : null;
   if (editId && !rec) return;
-  store.ammoEditId = rec ? rec.id : null;
 
   byId('btnAmmoFormSave').textContent = rec ? 'Änderungen speichern' : 'Speichern';
   byId('btnAmmoFormSaveCopy').classList.toggle('hidden', !rec);
@@ -122,7 +118,6 @@ function openAmmoForm(editId = null) {
 }
 
 function closeAmmoForm() {
-  store.ammoEditId = null;
   setError('ammoFormError', '');
   byId('ammoForm').classList.add('hidden');
 }
@@ -141,47 +136,23 @@ async function saveAmmoForm({ asNew = false } = {}) {
   const { ballistics, error } = readAmmoBallistics();
   if (error) return setError('ammoFormError', error);
 
-  const editId = asNew ? null : store.ammoEditId;
+  const editId = asNew ? null : currentRecordId();
   const existing = editId ? store.customAmmo.find(a => a.id === editId) : null;
   if (editId && !existing) return setError('ammoFormError', 'Dieser Datensatz ist nicht mehr vorhanden.');
 
   const rec = sanitizeAmmoRecord({ ...d, id: existing ? existing.id : createAmmoId(), bulletWeight: weight, velocity, velocityUnit: normalizeVelocityUnit(d.velocityUnit, d.velocity), packSize, ballistics });
   if (!rec) return setError('ammoFormError', 'Bitte die Munition genauer beschreiben.');
-  const duplicate = store.customAmmo.some(a => a.id !== rec.id && a.name.toLowerCase() === rec.name.toLowerCase());
-  if (duplicate) return setError('ammoFormError', `„${rec.name}“ ist bereits als Datensatz vorhanden.`);
-
-  if (existing) {
-    store.customAmmo = store.customAmmo.map(a => (a.id === rec.id ? rec : a));
-    showToast('Munitions-Datensatz aktualisiert');
-  } else {
-    store.customAmmo.push(rec);
-    showToast(`${rec.name} angelegt`);
-  }
-
-  recordSaved(rec.id);
-  renderAmmoPresetsUI();
-  renderAmmoList();
-  await persistCustomAmmo();
-  // Neue Bezeichnung in alle Einträge übernehmen, die diese Munition verwenden (über die ID)
-  if (existing) {
-    await applyMasterDataChange();
-  }
-}
-
-function confirmRemoveAmmo(id) {
-  const rec = store.customAmmo.find(a => a.id === id);
-  if (!rec) return;
-  confirmRemoveMaster({
-    kind: 'ammo', id, storeKey: 'customAmmo', label: 'Munition', name: rec.name,
-    rerender: () => { renderAmmoPresetsUI(); renderAmmoList(); }
+  await saveMasterRecord({
+    storeKey: 'customAmmo', rec, label: 'Munition', errorId: 'ammoFormError', persistList: persistCustomAmmo,
+    duplicateText: (r) => `„${r.name}“ ist bereits als Datensatz vorhanden.`, updatedText: 'Munitions-Datensatz aktualisiert',
+    relink: true // Neue Bezeichnung in alle Einträge übernehmen, die diese Munition verwenden (über die ID)
   });
 }
 
 // Stammdaten: Liste aller Munitions-Datensätze, nach Kaliber gruppiert
-export function renderAmmoList() {
+function renderAmmoList() {
   const wrap = byId('ammoList');
   wrap.innerHTML = '';
-  renderComboList(); // Namen in den Kombinationen
   setMasterSummary('masterAmmo', String(store.customAmmo.length));
   const sorted = getSortedAmmo();
   if (!sorted.length) {
@@ -211,11 +182,10 @@ function ammoFacts(a) {
 }
 
 export function bindAmmoFormEvents() {
-  registerRecordKind({
-    kind: 'ammo', label: 'Munition', section: 'masterAmmo', newTitle: 'Neue Munition', formId: 'ammoForm',
-    find: (id) => store.customAmmo.find(a => a.id === id) || null,
-    title: (a) => a.name, facts: ammoFacts,
-    open: openAmmoForm, close: closeAmmoForm, remove: confirmRemoveAmmo, save: () => saveAmmoForm()
+  registerMasterKind({
+    kind: 'ammo', storeKey: 'customAmmo', label: 'Munition', section: 'masterAmmo', newTitle: 'Neue Munition', formId: 'ammoForm',
+    name: (a) => a.name, title: (a) => a.name, facts: ammoFacts,
+    render: renderAmmoList, open: openAmmoForm, close: closeAmmoForm, save: () => saveAmmoForm()
   });
   byId('btnNewAmmo').addEventListener('click', () => newRecord('ammo'));
   byId('btnAmmoFormCancel').addEventListener('click', cancelRecordEdit);

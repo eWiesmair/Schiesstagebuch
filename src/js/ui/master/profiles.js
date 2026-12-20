@@ -3,14 +3,11 @@ import { sortByName } from '../../core/format.js';
 import { applyProfileToState, describeProfile, findProfileForState, sanitizeScoringProfile, TARGET_TYPES } from '../../core/profiles.js';
 import { describeTarget, getInnerLabel } from '../../core/targets.js';
 import { store } from '../../store.js';
-import { showToast } from '../dialogs.js';
 import { byId, setFieldOff } from '../dom.js';
 import { markDirty } from '../draft.js';
-import { renderAllEditorUI } from '../editor.js';
-import { confirmRemoveMaster, createMasterRow, renderChoiceButtons, setError, setMasterSummary } from './common.js';
+import { createMasterRow, registerMasterKind, renderChoiceButtons, saveMasterRecord, setError, setMasterSummary } from './common.js';
 import { renderTargetPreview } from '../targetSvg.js';
-import { persist } from '../persist.js';
-import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
+import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from '../itemPage.js';
 
 let profileFormMode = 'rings';   // 'rings' | 'ipsc-minor' | 'ipsc-major' | 'plates'
 // Zielscheiben-Icon, das zur Wertung gehört (beim Wechsel der Wertung mitgewählt)
@@ -42,7 +39,7 @@ function renderProfileFormButtons() {
   setFieldOff(byId('profileFormShowXWrap'), !rings);
 }
 
-export function renderProfileList() {
+function renderProfileList() {
   const wrap = byId('profileList');
   wrap.innerHTML = '';
   setMasterSummary('masterProfiles', String(store.scoringProfiles.length));
@@ -57,7 +54,6 @@ export function renderProfileList() {
 
 function openProfileForm(id = null) {
   const p = id ? store.scoringProfiles.find(x => x.id === id) : null;
-  store.profileEditId = p ? p.id : null;
   profileFormMode = p ? (p.mode === 'ipsc' ? `ipsc-${p.ipscFactor}` : p.mode) : 'rings';
   profileFormTarget = p ? p.targetType : 'target';
   profileFormTargetId = (p && p.targetId) || '';
@@ -72,15 +68,13 @@ function openProfileForm(id = null) {
 }
 
 function closeProfileForm() {
-  store.profileEditId = null;
   byId('profileForm').classList.add('hidden');
 }
 
 async function saveProfileForm() {
-  const existing = store.profileEditId ? store.scoringProfiles.find(p => p.id === store.profileEditId) : null;
   const isIpsc = profileFormMode.startsWith('ipsc');
   const rec = sanitizeScoringProfile({
-    id: existing ? existing.id : undefined,
+    id: currentRecordId() || undefined,
     name: byId('profileFormName').value,
     mode: isIpsc ? 'ipsc' : profileFormMode,
     ipscFactor: profileFormMode === 'ipsc-major' ? 'major' : 'minor',
@@ -90,30 +84,14 @@ async function saveProfileForm() {
     showXCount: profileFormMode === 'rings' && byId('profileFormShowX').checked
   });
   if (!rec) return setError('profileFormError', 'Bitte einen Namen angeben.');
-  if (store.scoringProfiles.some(p => p.id !== rec.id && p.name.toLowerCase() === rec.name.toLowerCase())) {
-    return setError('profileFormError', `„${rec.name}“ ist bereits vorhanden.`);
-  }
-  const usedNow = existing && findProfileForState(store.scoringProfiles, store.state)?.id === existing.id;
-  store.scoringProfiles = existing
-    ? store.scoringProfiles.map(p => (p.id === rec.id ? rec : p))
-    : [...store.scoringProfiles, rec];
-  if (usedNow) {
-    applyProfileToState(store.state, rec, store.targets);
-    markDirty();
-  }
-  recordSaved(rec.id);
-  renderProfileList();
-  renderAllEditorUI();
-  showToast(existing ? 'Wertungsmodus aktualisiert' : `${rec.name} angelegt`);
-  await persist('scoringProfiles', store.scoringProfiles);
-}
-
-function confirmRemoveProfile(id) {
-  const p = store.scoringProfiles.find(x => x.id === id);
-  if (!p || store.scoringProfiles.length <= 1) return; // der letzte Wertungsmodus bleibt (Knopf ausgeblendet)
-  confirmRemoveMaster({
-    kind: 'profile', id, storeKey: 'scoringProfiles', label: 'Wertungsmodus', name: p.name,
-    rerender: () => { renderProfileList(); renderAllEditorUI(); }
+  await saveMasterRecord({
+    storeKey: 'scoringProfiles', rec, label: 'Wertungsmodus', errorId: 'profileFormError',
+    // Wertungsmodus des offenen Eintrags: Änderung gleich übernehmen
+    beforeStore: (existing) => {
+      if (!existing || findProfileForState(store.scoringProfiles, store.state)?.id !== existing.id) return;
+      applyProfileToState(store.state, rec, store.targets);
+      markDirty();
+    }
   });
 }
 
@@ -131,11 +109,10 @@ function profileFacts(p) {
 }
 
 export function bindProfileEvents() {
-  registerRecordKind({
-    kind: 'profile', label: 'Wertungsmodus', section: 'masterProfiles', newTitle: 'Neuer Wertungsmodus', formId: 'profileForm',
-    find: (id) => store.scoringProfiles.find(p => p.id === id) || null,
-    title: (p) => p.name, facts: profileFacts,
-    open: openProfileForm, close: closeProfileForm, remove: confirmRemoveProfile, save: saveProfileForm,
+  registerMasterKind({
+    kind: 'profile', storeKey: 'scoringProfiles', label: 'Wertungsmodus', section: 'masterProfiles', newTitle: 'Neuer Wertungsmodus', formId: 'profileForm',
+    name: (p) => p.name, title: (p) => p.name, facts: profileFacts,
+    render: renderProfileList, open: openProfileForm, close: closeProfileForm, save: saveProfileForm,
     canRemove: () => store.scoringProfiles.length > 1 // der letzte Wertungsmodus bleibt
   });
   byId('btnNewProfile').addEventListener('click', () => newRecord('profile'));

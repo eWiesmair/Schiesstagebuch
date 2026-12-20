@@ -3,15 +3,11 @@ import { buildMapsRouteUrl, COUNTRIES, DEFAULT_COUNTRY, displayHomepage, formatA
 import { getOpeningNotes, getOpeningRows, RANGE_DISTANCE_OPTIONS, sanitizeRange, sanitizeRangeList, WEEKDAYS } from '../../core/ranges.js';
 import { sortByName } from '../../core/format.js';
 import { store } from '../../store.js';
-import { showToast } from '../dialogs.js';
 import { byId, fillSelect } from '../dom.js';
-import { renderAllEditorUI } from '../editor.js';
-import { applyMasterDataChange } from '../sessions.js';
 import {
-  confirmRemoveMaster, contactLinks, createMasterRow, EMAIL_ERROR, emptyHint, HOMEPAGE_ERROR, setError, setMasterSummary
+  contactLinks, createMasterRow, EMAIL_ERROR, emptyHint, HOMEPAGE_ERROR, registerMasterKind, saveMasterRecord, setError, setMasterSummary
 } from './common.js';
-import { persist } from '../persist.js';
-import { cancelRecordEdit, newRecord, openRecord, recordSaved, registerRecordKind } from '../itemPage.js';
+import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from '../itemPage.js';
 
 // Textfelder des Formulars (Land, Distanzen und Öffnungszeiten werden eigens behandelt)
 const RANGE_FIELDS = {
@@ -116,7 +112,7 @@ function rangeFacts(r) {
   ];
 }
 
-export function renderRangeList() {
+function renderRangeList() {
   const wrap = byId('rangeList');
   wrap.innerHTML = '';
   setMasterSummary('masterRanges', String(store.customRanges.length));
@@ -133,7 +129,6 @@ export function renderRangeList() {
 
 function openRangeForm(id = null) {
   const r = id ? store.customRanges.find(x => x.id === id) : null;
-  store.rangeEditId = r ? r.id : null;
   Object.entries(RANGE_FIELDS).forEach(([key, elId]) => {
     byId(elId).value = r ? r[key] || '' : '';
   });
@@ -155,12 +150,10 @@ function openRangeForm(id = null) {
 }
 
 function closeRangeForm() {
-  store.rangeEditId = null;
   byId('rangeForm').classList.add('hidden');
 }
 
 async function saveRangeForm() {
-  const existing = store.rangeEditId ? store.customRanges.find(r => r.id === store.rangeEditId) : null;
   const raw = {
     ...Object.fromEntries(Object.entries(RANGE_FIELDS).map(([key, elId]) => [key, byId(elId).value])),
     country: byId('rangeFormCountry').value,
@@ -175,46 +168,21 @@ async function saveRangeForm() {
   });
   if (badDay) return setError('rangeFormError', `${badDay.label}: „Bis“ muss nach „Von“ liegen.`);
   if (!isValidEmail(raw.email)) return setError('rangeFormError', EMAIL_ERROR);
-  const rec = sanitizeRange({ ...raw, id: existing ? existing.id : undefined });
+  const rec = sanitizeRange({ ...raw, id: currentRecordId() || undefined });
   if (!rec) return setError('rangeFormError', 'Bitte einen Namen angeben.');
   if (!isValidHomepage(raw.homepage)) return setError('rangeFormError', HOMEPAGE_ERROR);
-  if (store.customRanges.some(r => r.id !== rec.id && r.name.toLowerCase() === rec.name.toLowerCase())) {
-    return setError('rangeFormError', `„${rec.name}“ ist bereits vorhanden.`);
-  }
-  if (existing) {
-    store.customRanges = store.customRanges.map(r => (r.id === rec.id ? rec : r));
-  } else {
-    store.customRanges.push(rec);
-  }
-  store.customRanges = sanitizeRangeList(store.customRanges);
-  recordSaved(rec.id);
-  renderRangeList();
-  renderAllEditorUI();
-  showToast(existing ? 'Schießstand aktualisiert' : `${rec.name} angelegt`);
-  await persist('customRanges', store.customRanges);
-  // Neuen Namen in alle Einträge übernehmen, die diesen Stand verwenden (über die ID)
-  if (existing) {
-    await applyMasterDataChange();
-    renderAllEditorUI();
-  }
-}
-
-function confirmRemoveRange(id) {
-  const r = store.customRanges.find(x => x.id === id);
-  if (!r) return;
-  confirmRemoveMaster({
-    kind: 'range', id, storeKey: 'customRanges', label: 'Schießstand', name: r.name,
-    rerender: () => { renderRangeList(); renderAllEditorUI(); }
+  await saveMasterRecord({
+    storeKey: 'customRanges', rec, label: 'Schießstand', errorId: 'rangeFormError', sanitizeList: sanitizeRangeList,
+    relink: true // Neuen Namen in alle Einträge übernehmen, die diesen Stand verwenden (über die ID)
   });
 }
 
 export function bindRangeEvents() {
   buildRangeFormControls();
-  registerRecordKind({
-    kind: 'range', label: 'Schießstand', section: 'masterRanges', newTitle: 'Neuer Schießstand', formId: 'rangeForm',
-    find: (id) => store.customRanges.find(r => r.id === id) || null,
-    title: (r) => r.name, facts: rangeFacts,
-    open: openRangeForm, close: closeRangeForm, remove: confirmRemoveRange, save: saveRangeForm
+  registerMasterKind({
+    kind: 'range', storeKey: 'customRanges', label: 'Schießstand', section: 'masterRanges', newTitle: 'Neuer Schießstand', formId: 'rangeForm',
+    name: (r) => r.name, title: (r) => r.name, facts: rangeFacts,
+    render: renderRangeList, open: openRangeForm, close: closeRangeForm, save: saveRangeForm
   });
   byId('btnNewRange').addEventListener('click', () => newRecord('range'));
   byId('btnRangeFormCancel').addEventListener('click', cancelRecordEdit);
