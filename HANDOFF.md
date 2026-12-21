@@ -1,10 +1,18 @@
 # HANDOFF
-- **Datum:** 2026-12-20 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #212 „Bereich 2: T1 Treffer-Raster“, Basis main nach #211) | **Status:** `stabil`
+- **Datum:** 2026-12-20 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #213 „Bereich 2: T2 + T3 + T9“, Basis main nach #212) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR #212, Bereich 2 T1, nichts Sichtbares):**
+- **Neu (dieser PR #213, Bereich 2 T2 + T3 + T9, nichts Sichtbares):**
+  - Neu `ui/editorChange.js`:
+    - `openInEditor(state, { tab, toast })` für Laden/Vorlage/Neu/Erfassen (`sessions.js`).
+    - `confirmDiscard(action, { title, message, … })` für alle 4 Rückfragen „ungespeichert“ (`sessions.js` 3×, `shotPlot.js` `importShotLink`); Texte unverändert.
+    - `confirmHitLoss({ lost, title, message, okLabel, revert }, apply)` an allen 6 Stellen (`discipline.js` 4, `editor.js` `selectScoringProfileById` 2).
+    - `commitEditorChange(toast)` statt 13× `markDirty(); renderAllEditorUI();`.
+  - T9: Tastenfeld je `renderAllEditorUI` einmal statt 2×; `renderIpscScoreCard(stats)` bekommt die Kennzahlen aus `renderRoundsUI`.
+  - Verifiziert: Lint, Build, 820 Unit-Tests, volle E2E 249 + 1 übersprungen.
+- **#212 (Bereich 2 T1):**
   - `ui/roundsGrid.js`: `buildRoundRow({ index, tokens, rowStats, target, mode, ringMax, cols, onSelect, current, selectedShot })` baut eine Zeile des Treffer-Rasters für Editor (`hits.js` `renderRoundsUI`, mit `onSelect`) und Eintrag-Ansicht (`entryView.js`, ohne). `applyTileStyle(el, style, borderWidth)` statt 5× Kachel-Farbe von Hand (`hits.js` 3×, `entryView.js`, `shotPlot.js`).
-  - `getSlotColumns(rounds)` in `core/model.js` (Test). Verifiziert: Lint, Build, 820 Unit-Tests, volle E2E 249 + 1 übersprungen, Bildvergleich Editor/Tastenfeld/Ansicht 0 Pixel.
+  - `getSlotColumns(rounds)` in `core/model.js` (Test). Bildvergleich Editor/Tastenfeld/Ansicht 0 Pixel.
 - **#211 (Bereich 2 T8 + T4 + T5):**
   - T5: `getKeypadTokens(state, rowKind)` und `tokenForKey(key, state, rowKind)` in `core/scoring.js` (Unit-Tests). `ui/hits.js` nutzt beide (`keyToken(key)`); `keydown` in `editorEvents.js` übersetzt nur noch (3 statt 19 Zeilen). Verhalten gleich: `handleHitInput` nimmt nur angebotene Tasten an.
   - T4: `countHits` statt 4× `reduce` von Hand (`discipline`, `entryView`, `canvas/plot`); `clearRows(rows)` in `core/model.js` (3 Stellen, Test); `normalizeRow` gemeinsam für `normalizeRounds`/`normalizeRows`.
@@ -21,6 +29,7 @@
 - `docs/Code-Analyse-2.md`: Analyse je Bereich, Status ✅/⏳/❓/➖, Entscheidungstabellen, Stand der Umsetzung.
 - `src/js/core/scoring.js`: Wertungsregeln, jetzt auch Tastenfeld/Tastatur (`getKeypadTokens`, `tokenForKey`).
 - `src/js/core/model.js`: Raster/Eintrag (`clearRows`, `normalizeRow`, `countHits`); `core/format.js`: `isIsoDate`, `cleanIsoDate`, `formatPlain`/`formatFixed`.
+- `src/js/ui/editorChange.js`: `openInEditor`, `confirmDiscard`, `confirmHitLoss`, `commitEditorChange`.
 - `src/js/ui/roundsGrid.js`: Zeile des Treffer-Rasters, `applyTileStyle`.
 - `src/js/ui/hits.js`, `ui/editorEvents.js`, `ui/discipline.js`, `ui/editor.js`, `ui/entryView.js`: Editor/Treffer.
 - `src/js/ui/itemPage.js`, `ui/master/common.js`, `ui/master.js`: Datensatz-Seite und Stammdaten-Infrastruktur.
@@ -33,7 +42,7 @@
 - Gelten weiter: neue Stammdaten-Liste = `MASTER_LISTS` + `SYNC_LIST_KINDS`; Escape = Zurück-Taste; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- Code-Analyse 2 Bereich 2 offen: T2+T3+T9 (`openInEditor`, `confirmDiscard`, `confirmHitLoss`, `commitEditorChange`, einmal zeichnen), T6 (`matchesEntryFilter`, `core/analysis.js`), T7 (Teilung). Bereiche 3–6 nicht analysiert; 68 Import-Kreise in `ui/` (Router `ui/editor.js`) → Bereich 3.
+- Code-Analyse 2 Bereich 2 offen: T6 (`matchesEntryFilter`, `core/analysis.js`), T7 (Teilung). Bereiche 3–6 nicht analysiert; 68 Import-Kreise in `ui/` (Router `ui/editor.js`) → Bereich 3.
 - ESLint erkennt fehlende Exporte nicht (nur der Build); nach Export-Änderungen immer `npm run build`.
 - UI-Module ohne Unit-Tests; `registerMasterKind`/`saveMasterRecord` nur über E2E abgesichert.
 - Kombination: Auswahlfeld Waffe bei 360 px halb breit, lange Namen gekürzt. Lange Platzhalter können abgeschnitten werden.
@@ -44,4 +53,4 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2 (inkl. Chip-Stile in 8 Dateien), Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Bereich 2 T2+T3+T9: `openInEditor`/`confirmDiscard` (Eintrag laden 5×, Rückfrage „ungespeichert“ 4×), `confirmHitLoss`/`commitEditorChange` (Rückfrage „Treffer gehen verloren“ 6×), Tastenfeld nur einmal zeichnen, `computeStatistics` einmal je Zeichnen; danach T6 → T7, je PR; `docs/Code-Analyse-2.md` nach jedem PR aktualisieren.
+- Bereich 2 T6: gemeinsamer Filter `matchesEntryFilter(session, filter)` in `core/entry.js` (Tagebuch + Analyse), `summarizeAnalysis`/`aggregateByWeapon` in neues `core/analysis.js` mit Tests; danach T7 (Teilung `sessions.js`/`editor.js`); `docs/Code-Analyse-2.md` nach jedem PR aktualisieren.
