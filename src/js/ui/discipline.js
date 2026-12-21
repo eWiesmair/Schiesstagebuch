@@ -7,11 +7,10 @@ import { describeFormat, describeFormatLong, getRoundsCount, getShotsPerRound, i
 import { describeTarget, getInnerLabel } from '../core/targets.js';
 import { canDefineFormat, getSessionType, getSessionTypeConfig, normalizeSessionType } from '../core/sessionType.js';
 import { store } from '../store.js';
-import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { markDirty } from './draft.js';
 import { renderSensorUI } from './sensor.js';
-import { renderAllEditorUI } from './editor.js';
+import { commitEditorChange, confirmHitLoss } from './editorChange.js';
 import { renderIpscScoreCard } from './hits.js';
 import { renderCanvas } from './preview.js';
 import { renderTargetPreview } from './targetSvg.js';
@@ -33,9 +32,7 @@ function setSessionType(type) {
       store.activeShot = 0;
     }
     if (!t.sensor) Object.assign(st, { sensor: '', sensorRuns: [] });
-    markDirty();
-    renderAllEditorUI();
-    showToast(`${t.label} gewählt`);
+    commitEditorChange(`${t.label} gewählt`);
   };
   const hits = t.shooting ? 0 : countHits(st.rounds);
   const runs = t.sensor || !st.sensor ? 0 : (st.sensorRuns || []).filter(r => !isEmptySensorRun(createSensorRun(r))).length;
@@ -43,17 +40,13 @@ function setSessionType(type) {
     hits ? `${plural(hits, 'eingetragener Treffer wird', 'eingetragene Treffer werden')} entfernt.` : '',
     runs ? `${plural(runs, 'MantisX-Durchgang wird', 'MantisX-Durchgänge werden')} entfernt.` : ''
   ].filter(Boolean);
-  if (lost.length) {
-    const why = hits && runs ? 'hat weder Treffer noch MantisX-Daten' : (hits ? 'hat keine Treffer' : 'hat keine MantisX-Daten');
-    openConfirm(
-      `${t.label} wählen?`,
-      `${t.label} ${why}. ${lost.join(' ')}`,
-      apply,
-      { okLabel: hits ? 'Treffer entfernen' : 'Durchgänge entfernen' }
-    );
-  } else {
-    apply();
-  }
+  const why = hits && runs ? 'hat weder Treffer noch MantisX-Daten' : (hits ? 'hat keine Treffer' : 'hat keine MantisX-Daten');
+  confirmHitLoss({
+    lost: hits + runs,
+    title: `${t.label} wählen?`,
+    message: `${t.label} ${why}. ${lost.join(' ')}`,
+    okLabel: hits ? 'Treffer entfernen' : 'Durchgänge entfernen'
+  }, apply);
 }
 
 // Häkchen „Ablauf festlegen“ (Training, Bewerb). Ohne Ablauf keine Treffer (Schusszahl von Hand):
@@ -75,22 +68,15 @@ export function setWithFormat(on) {
       store.activeRound = 0;
       store.activeShot = 0;
     }
-    markDirty();
-    renderAllEditorUI();
-    showToast(next ? `Ablauf: ${describeFormatLong(st)}` : 'Ohne Ablauf – keine Treffererfassung');
+    commitEditorChange(next ? `Ablauf: ${describeFormatLong(st)}` : 'Ohne Ablauf – keine Treffererfassung');
   };
-  const hits = countHits(st.rounds);
-  if (!next && hits > 0) {
-    renderDisciplineUI(); // Häkchen bis zur Bestätigung gesetzt lassen
-    openConfirm(
-      'Ohne Ablauf erfassen?',
-      `Ohne Ablauf gibt es keine Treffer. ${plural(hits, 'eingetragener Treffer wird', 'eingetragene Treffer werden')} entfernt.`,
-      apply,
-      { okLabel: 'Treffer entfernen' }
-    );
-  } else {
-    apply();
-  }
+  const hits = next ? 0 : countHits(st.rounds);
+  confirmHitLoss({
+    lost: hits,
+    title: 'Ohne Ablauf erfassen?',
+    message: `Ohne Ablauf gibt es keine Treffer. ${plural(hits, 'eingetragener Treffer wird', 'eingetragene Treffer werden')} entfernt.`,
+    revert: renderDisciplineUI // Häkchen bis zur Bestätigung gesetzt lassen
+  }, apply);
 }
 
 // Auswahlpunkte der Arten (einmalig, Reihenfolge SESSION_TYPE_PICKER_ORDER; 3 Spalten, spaltenweise)
@@ -137,23 +123,16 @@ export function applyFormat(roundsCount, shotsPerRound) {
     st.rounds = normalizeRounds(st.rounds, rounds, shots);
     store.activeRound = Math.min(store.activeRound, rounds - 1);
     store.activeShot = Math.min(store.activeShot, shots - 1);
-    markDirty();
-    renderAllEditorUI();
-    showToast(`Ablauf: ${describeFormatLong(st)}`);
+    commitEditorChange(`Ablauf: ${describeFormatLong(st)}`);
   };
 
   const lost = countHitsOutside(st.rounds, rounds, shots);
-  if (lost > 0) {
-    renderDisciplineUI(); // Eingabefelder bis zur Bestätigung auf den alten Stand
-    openConfirm(
-      'Ablauf verkleinern?',
-      `${plural(lost, 'eingetragener Treffer liegt', 'eingetragene Treffer liegen')} außerhalb von ${label} und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
-      apply,
-      { okLabel: 'Treffer entfernen' }
-    );
-  } else {
-    apply();
-  }
+  confirmHitLoss({
+    lost,
+    title: 'Ablauf verkleinern?',
+    message: `${plural(lost, 'eingetragener Treffer liegt', 'eingetragene Treffer liegen')} außerhalb von ${label} und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
+    revert: renderDisciplineUI // Eingabefelder bis zur Bestätigung auf den alten Stand
+  }, apply);
 }
 
 // IPSC: Papierziele, Treffer je Papierziel und Stahlziele ändern
@@ -176,21 +155,14 @@ export function applyIpscFormat(changes) {
     Object.assign(st, next, { rounds: rows });
     store.activeRound = Math.min(store.activeRound, rows.length - 1);
     store.activeShot = Math.min(store.activeShot, rows[store.activeRound].length - 1);
-    markDirty();
-    renderAllEditorUI();
-    showToast(`Ablauf: ${describeFormatLong(st)}`);
+    commitEditorChange(`Ablauf: ${describeFormatLong(st)}`);
   };
-  if (lost > 0) {
-    renderDisciplineUI();
-    openConfirm(
-      'Ziele verringern?',
-      `${plural(lost, 'eingetragener Treffer passt', 'eingetragene Treffer passen')} nicht mehr in den neuen Ablauf und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
-      apply,
-      { okLabel: 'Treffer entfernen' }
-    );
-  } else {
-    apply();
-  }
+  confirmHitLoss({
+    lost,
+    title: 'Ziele verringern?',
+    message: `${plural(lost, 'eingetragener Treffer passt', 'eingetragene Treffer passen')} nicht mehr in den neuen Ablauf und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
+    revert: renderDisciplineUI
+  }, apply);
 }
 
 // Eingaben zum Bewerb (Name, Platz, Teilnehmer, Bericht, IPSC: Hit Factor von Hand) bzw. zur Siegerehrung (Gesamtergebnis, Höchstwert)

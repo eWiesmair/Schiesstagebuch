@@ -3,11 +3,12 @@ import { getTargetPlan, getTodayIso, normalizeRows } from '../core/model.js';
 import { getRoundsCount, getShotsPerRound } from '../core/scoring.js';
 import { store } from '../store.js';
 import { selectAmmoById } from './ammo.js';
-import { deleteWithUndo, showToast } from './dialogs.js';
+import { deleteWithUndo } from './dialogs.js';
 import { applyFormat, applyIpscFormat, renderDisciplineUI, setWithFormat, updateCompetitionField } from './discipline.js';
 import { byId, CURRENT_OPTION } from './dom.js';
 import { bindSensorEvents } from './sensor.js';
 import { markDirty } from './draft.js';
+import { commitEditorChange } from './editorChange.js';
 import { renderAllEditorUI, renderSetupUI, renderTabsUI, selectRangeById, selectScoringProfileById, selectWeaponById, selectWeaponCaliber } from './editor.js';
 import { keyToken, handleBackspace, setIpscTime, stepIpscPenalty, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
 import { renderCanvas } from './preview.js';
@@ -51,14 +52,14 @@ export function bindEditorEvents() {
         st.rounds = normalizeRows([], getTargetPlan(st));
         if (isIpscMode) Object.assign(st, { ipscTime: '', ipscNoShoots: 0, ipscProcedurals: 0 });
         store.activeRound = 0; store.activeShot = 0;
-        markDirty(); renderAllEditorUI();
+        commitEditorChange();
       },
       // nur, solange derselbe Eintrag mit gleichem Ablauf offen ist
       undo: () => {
         if (store.state !== st || st.scoringMode !== mode) return false;
         Object.assign(st, isIpscMode ? before : { rounds: before.rounds });
         st.rounds = normalizeRows(st.rounds, getTargetPlan(st));
-        markDirty(); renderAllEditorUI();
+        commitEditorChange();
         return true;
       }
     });
@@ -119,7 +120,7 @@ export function bindEditorEvents() {
     if (!btn) return;
     store.state.distance = btn.dataset.dist;
     byId('inputDistance').value = store.state.distance;
-    markDirty(); renderAllEditorUI();
+    commitEditorChange();
   });
 
   // Schießstand (aus den Stammdaten)
@@ -129,13 +130,12 @@ export function bindEditorEvents() {
   });
 
   byId('inputDate').addEventListener('change', (e) => {
-    store.state.date = e.target.value; markDirty(); renderAllEditorUI();
+    store.state.date = e.target.value; commitEditorChange();
   });
   byId('btnDateToday').addEventListener('click', () => {
     store.state.date = getTodayIso();
     byId('inputDate').value = store.state.date;
-    markDirty(); renderAllEditorUI();
-    showToast('Heutiges Datum gesetzt');
+    commitEditorChange('Heutiges Datum gesetzt');
   });
 
   // Munition (Setup)

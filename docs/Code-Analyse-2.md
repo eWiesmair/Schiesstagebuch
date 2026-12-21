@@ -18,7 +18,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 | # | Bereich | Umfang (ca. Zeilen) | Stand |
 |---|---|---|---|
 | 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | ✅ Analyse (2026-12-20), Entscheide E1–E4 und Umsetzung S1–S6 (#205–#209) |
-| 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | Analyse ✅ (2026-12-20), Entscheide D1–D5 ✅ (alle A) · Umsetzung: T4/T5/T8 ✅ (#211), T1 ✅ (#212), T2+T3+T9 → T6 → T7 ⏳ |
+| 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | Analyse ✅ (2026-12-20), Entscheide D1–D5 ✅ (alle A) · Umsetzung: T4/T5/T8 ✅ (#211), T1 ✅ (#212), T2+T3+T9 ✅ (#213), T6 → T7 ⏳ |
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | noch nicht analysiert |
 | 4 | Ballistik | 3.700 | noch nicht analysiert |
 | 5 | Sensor und Import (MantisX, Laser) | 2.200 | noch nicht analysiert |
@@ -232,7 +232,7 @@ Mittel.
 - Umgesetzt: `ui/roundsGrid.js` mit `buildRoundRow({ index, tokens, rowStats, target, mode, ringMax, cols, onSelect, current, selectedShot })` (mit `onSelect` = Editor, ohne = Ansicht) und `applyTileStyle(el, style, borderWidth)` (alle 5 Stellen). Spalten-Formel als `getSlotColumns(rounds)` in `core/model.js` (Test).
 - Bildvergleich Editor-Raster, Tastenfeld, Eintrag-Ansicht: 0 Pixel Unterschied.
 
-### T2 Eintrag in den Editor laden – 5 Varianten – ⏳
+### T2 Eintrag in den Editor laden – 5 Varianten – ✅ (#213)
 
 Mittel.
 - Diese Stellen setzen alle denselben Ablauf von Hand:
@@ -246,8 +246,12 @@ Mittel.
   - Ein Baustein `openInEditor(state, { tab, toast, returnEntryId })` für den Ablauf.
   - Ein Baustein `confirmDiscard({ title, message, okLabel, cancelLabel, onCancel }, action)` für die Rückfrage.
   - Die Texte bleiben je Stelle, weil sie Unterschiedliches sagen (D2).
+- Umgesetzt in neuem Modul `ui/editorChange.js`:
+  - `openInEditor(state, { tab, toast })`: genutzt von `loadSessionIntoEditor`, `duplicateSessionAsTemplate`, `startNewSession`, `openCaptureFromHome`. Doppeltes `renderTabsUI()` entfällt.
+  - `confirmDiscard(action, { title, message, okLabel, cancelLabel, onCancel })`: alle 4 Rückfragen (`guardUnsavedChanges` entfällt). Texte unverändert.
+  - `importShotLink` behält seinen eigenen Ablauf: Er setzt oft den offenen Eintrag fort, statt einen neuen zu laden, und springt im Editor nicht nach oben. Er nutzt `confirmDiscard`.
 
-### T3 Rückfrage „Treffer gehen verloren“ und „Änderung übernehmen“ – ⏳
+### T3 Rückfrage „Treffer gehen verloren“ und „Änderung übernehmen“ – ✅ (#213)
 
 Mittel.
 - 6 Stellen folgen demselben Muster: Verlust berechnen; wenn etwas verloren geht, Anzeige zurücksetzen und `openConfirm(…, { okLabel: 'Treffer entfernen' })`; sonst gleich übernehmen.
@@ -257,6 +261,10 @@ Mittel.
 - Empfehlung:
   - `confirmHitLoss({ lost, title, message, revert, apply })`.
   - `commitEditorChange({ render, toast })`. Neu zeichnen und Hinweis sind dann an einer Stelle.
+- Umgesetzt (`ui/editorChange.js`):
+  - `confirmHitLoss({ lost, title, message, okLabel, revert }, apply)` an allen 6 Stellen.
+  - `commitEditorChange(toast)` ersetzt `markDirty(); renderAllEditorUI();` 13× (`discipline` 4, `editor` 4, `editorEvents` 5).
+  - Die übrigen `markDirty()` zeichnen bewusst nur Teile neu (Treffer-Eingabe, IPSC-Strafen, MantisX, Trefferbild) und bleiben so.
 
 ### T4 Treffer zählen und leeren von Hand – ✅ (#211)
 
@@ -327,13 +335,17 @@ Klein.
 - Umgesetzt wie empfohlen. `isIsoDate` neu in `format.js` (Test). Die Weiterleitung stand in 8 Importen (auch `discipline`, `backupPlan`, `entry`, `canvas/header`, Test).
 - Kleine Änderung: Die Vorschlagsliste Bewerbsname entfernt Doppelte jetzt ohne Groß-/Kleinschreibung (`fillDatalist`).
 
-### T9 Doppeltes Zeichnen im Editor – ⏳
+### T9 Doppeltes Zeichnen im Editor – ✅ (#213)
 
 Klein, ähnlich wie S6.
 - Ein `renderAllEditorUI()` zeichnet das Tastenfeld 2×, weil `renderRoundsUI` `renderKeypadUI` schon aufruft.
 - `computeStatistics` rechnet je Treffer-Eingabe 3×: Raster, IPSC-Karte, Vorschau.
 - Empfehlung: Das Tastenfeld nur einmal zeichnen. Die Kennzahlen einmal je Zeichnen berechnen und weitergeben.
 - Passt zu T3: `commitEditorChange` legt fest, was neu gezeichnet wird.
+- Umgesetzt:
+  - `renderAllEditorUI` ruft `renderKeypadUI` nicht mehr; das macht `renderRoundsUI`.
+  - `renderRoundsUI` gibt seine Kennzahlen an `renderIpscScoreCard(stats)` weiter.
+  - Die Vorschau (`core/canvas`) rechnet weiter selbst. Ein Durchreichen ginge quer durch den Kern und brächte wenig. Je Treffer-Eingabe: 2× statt 3×.
 
 ### T10 `core/record.js` mischt Daten und HTML – ➖ Empfehlung: lassen
 

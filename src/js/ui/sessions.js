@@ -11,14 +11,14 @@ import { clampFutureTimestamps, toStoredSession, upgradeSessionSummary } from '.
 import { TRASH_DAYS } from '../core/trash.js';
 import { store } from '../store.js';
 import { renderBackupView } from './backup.js';
-import { deleteWithUndo, openConfirm, showToast } from './dialogs.js';
+import { deleteWithUndo, showToast } from './dialogs.js';
 import { pickDiscipline } from './discipline.js';
+import { confirmDiscard, openInEditor } from './editorChange.js';
 import { saveDraftToLocal } from './draft.js';
 import { renderHomeView } from './home.js';
-import { isEditingFromEntry, renderAllEditorUI, renderDatalists, renderSessionStatusUI, renderTabsUI, switchView } from './editor.js';
+import { isEditingFromEntry, renderAllEditorUI, renderDatalists, renderSessionStatusUI, switchView } from './editor.js';
 import { openEntryView } from './entryView.js';
 import { renderLogbookView } from './logbook.js';
-import { openAllSetupCards } from './setupCards.js';
 import { renderStatsView } from './statsView.js';
 import { moveSessionsToTrash, restoreSessionsFromTrash } from './trash.js';
 
@@ -160,36 +160,13 @@ export async function saveCurrentSession(asCopy = false) {
   }
 }
 
-function guardUnsavedChanges(action) {
-  if (!store.isDirty) {
-    action();
-    return;
-  }
-  openConfirm(
-    'Ungespeicherte Änderungen',
-    'Das aktuelle Training enthält ungespeicherte Änderungen. Möchtest du diese verwerfen und fortfahren?',
-    () => {
-      store.isDirty = false;
-      action();
-    }
-  );
-}
-
 // fromEntry: aus der Eintrag-Ansicht geöffnet → Zurück-Button im Editor, nach dem Speichern zurück zur Ansicht
 export function loadSessionIntoEditor(id, { fromEntry = false } = {}) {
   const found = store.sessions.find(s => s.id === id);
   if (!found) return;
-  guardUnsavedChanges(() => {
-    store.state = cloneSessionToEditor(found);
+  confirmDiscard(() => {
     store.editReturnEntryId = fromEntry ? id : null;
-    openAllSetupCards(); // anderer/neuer Eintrag: alle Setup-Karten wieder offen
-    store.isDirty = false;
-    store.activeRound = 0;
-    store.activeShot = 0;
-    saveDraftToLocal();
-    switchView('editor');
-    renderAllEditorUI();
-    showToast(`Geladen: ${formatShortDate(found.date)} • ${getWeaponLabel(found)}`);
+    openInEditor(cloneSessionToEditor(found), { toast: `Geladen: ${formatShortDate(found.date)} • ${getWeaponLabel(found)}` });
   });
 }
 
@@ -198,84 +175,53 @@ export function returnFromEditorToEntry() {
   const id = store.editReturnEntryId;
   const found = store.sessions.find(s => s.id === id);
   if (!found) return;
-  const back = () => {
-    store.editReturnEntryId = null;
-    openEntryView(id);
-  };
-  if (!store.isDirty) { back(); return; }
-  openConfirm(
-    'Änderungen verwerfen?',
-    'Die Änderungen an diesem Eintrag sind noch nicht gespeichert. Verwerfen und zurück zur Ansicht?',
-    () => {
+  const changed = store.isDirty;
+  confirmDiscard(() => {
+    if (changed) { // gespeicherten Stand wiederherstellen
       store.state = cloneSessionToEditor(found);
-      store.isDirty = false;
       saveDraftToLocal();
       renderAllEditorUI();
-      back();
-    },
-    { okLabel: 'Verwerfen', cancelLabel: 'Weiter bearbeiten' }
-  );
+    }
+    store.editReturnEntryId = null;
+    openEntryView(id);
+  }, {
+    title: 'Änderungen verwerfen?',
+    message: 'Die Änderungen an diesem Eintrag sind noch nicht gespeichert. Verwerfen und zurück zur Ansicht?',
+    okLabel: 'Verwerfen',
+    cancelLabel: 'Weiter bearbeiten'
+  });
 }
 
 export function duplicateSessionAsTemplate(id) {
   const found = store.sessions.find(s => s.id === id);
   if (!found) return;
-  guardUnsavedChanges(() => {
+  confirmDiscard(() => {
     const template = cloneSessionToEditor(found);
-    store.state = createNewEditorState({ ...pickDiscipline(template), date: getTodayIso() });
-    openAllSetupCards(); // anderer/neuer Eintrag: alle Setup-Karten wieder offen
-    store.isDirty = false;
-    store.activeRound = 0;
-    store.activeShot = 0;
-    saveDraftToLocal();
-    switchView('editor');
-    store.activeTab = 'hits';
-    renderTabsUI();
-    renderAllEditorUI();
-    showToast('Vorlage übernommen – bereit für neue Treffer');
+    openInEditor(createNewEditorState({ ...pickDiscipline(template), date: getTodayIso() }), { tab: 'hits', toast: 'Vorlage übernommen – bereit für neue Treffer' });
   });
 }
 
 export function startNewSession() {
-  guardUnsavedChanges(() => {
+  confirmDiscard(() => {
     // Einstellungen (Art, Waffe, Munition, Wertung, Ablauf, Stand) behalten – Treffer leeren
-    store.state = createNewEditorState({ ...pickDiscipline(store.state), date: getTodayIso() });
-    openAllSetupCards(); // anderer/neuer Eintrag: alle Setup-Karten wieder offen
-    store.isDirty = false;
-    store.activeRound = 0;
-    store.activeShot = 0;
-    saveDraftToLocal();
-    switchView('editor');
-    store.activeTab = 'hits';
-    renderTabsUI();
-    renderAllEditorUI();
-    showToast('Neuer Eintrag gestartet');
+    openInEditor(createNewEditorState({ ...pickDiscipline(store.state), date: getTodayIso() }), { tab: 'hits', toast: 'Neuer Eintrag gestartet' });
   });
 }
 
 // Home → Erfassen: komplett leere Maske (heute, Training, erster Wertungsmodus, sonst nichts gewählt).
 // Ist noch ein ungespeicherter Eintrag offen: fortsetzen oder verwerfen & neu.
 export function openCaptureFromHome() {
-  const fresh = () => {
-    store.state = createNewEditorState({ date: getTodayIso() });
-    openAllSetupCards(); // anderer/neuer Eintrag: alle Setup-Karten wieder offen
-    if (store.scoringProfiles[0]) applyProfileToState(store.state, store.scoringProfiles[0], store.targets);
-    store.isDirty = false;
-    store.activeRound = 0;
-    store.activeShot = 0;
-    store.activeTab = 'setup'; // zuerst Waffe, Stand, Wertung wählen
-    saveDraftToLocal();
-    switchView('editor');
-    renderTabsUI();
-    renderAllEditorUI();
-  };
-  if (!store.isDirty) { fresh(); return; }
-  openConfirm(
-    'Ungespeicherter Eintrag',
-    'Es ist noch ein ungespeicherter Eintrag offen. Fortsetzen oder verwerfen und mit einem leeren Eintrag beginnen?',
-    fresh,
-    { okLabel: 'Verwerfen & neu', cancelLabel: 'Fortsetzen', onCancel: () => switchView('editor') }
-  );
+  confirmDiscard(() => {
+    const state = createNewEditorState({ date: getTodayIso() });
+    if (store.scoringProfiles[0]) applyProfileToState(state, store.scoringProfiles[0], store.targets);
+    openInEditor(state, { tab: 'setup' }); // zuerst Waffe, Stand, Wertung wählen
+  }, {
+    title: 'Ungespeicherter Eintrag',
+    message: 'Es ist noch ein ungespeicherter Eintrag offen. Fortsetzen oder verwerfen und mit einem leeren Eintrag beginnen?',
+    okLabel: 'Verwerfen & neu',
+    cancelLabel: 'Fortsetzen',
+    onCancel: () => switchView('editor')
+  });
 }
 
 // Eintrag löschen: Rückfrage, Papierkorb (30 Tage) und „Rückgängig“ im Hinweis (ui/dialogs.js deleteWithUndo)
