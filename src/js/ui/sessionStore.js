@@ -5,12 +5,9 @@ import { fillImportName } from '../core/mantisImport.js';
 import { linkAllSessions, linkSessionRefs } from '../core/refs.js';
 import { clampFutureTimestamps, upgradeSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
-import { renderBackupView } from './settingsNav.js';
 import { saveDraftToLocal } from './draft.js';
 import { renderDatalists } from './editor.js';
-import { renderHomeView } from './home.js';
-import { renderLogbookView } from './logbook.js';
-import { renderStatsView } from './statsView.js';
+import { refreshView } from './router.js';
 
 const masterData = () => ({ weapons: store.customWeapons, ammo: store.customAmmo, ranges: store.customRanges });
 
@@ -100,8 +97,5 @@ export function removeStoreSessions(ids) {
 // Ansichten, die vom Tagebuch abhängen, neu zeichnen
 export function renderSessionViews() {
   renderDatalists();
-  if (store.activeView === 'home') renderHomeView();
-  if (store.activeView === 'logbook') renderLogbookView();
-  if (store.activeView === 'stats') renderStatsView();
-  if (store.activeView === 'backup') renderBackupView();
+  refreshView('home', 'logbook', 'stats', 'backup');
 }

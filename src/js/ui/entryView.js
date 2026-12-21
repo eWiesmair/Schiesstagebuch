@@ -13,9 +13,9 @@ import {
 import { computeStatistics, getCurrentRounds } from '../core/stats.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
-import { switchView, renderTabsUI } from './editor.js';
-import { openPlotView, openPngModal } from './export.js';
-import { openZoomModal } from './dialogs.js';
+import { renderTabsUI } from './editor.js';
+import { registerView, switchView } from './router.js';
+import { openPlotView, openPngModal, openZoomModal } from './export.js';
 import { renderTargetSvg } from './targetSvg.js';
 import { renderLaserView } from './laserView.js';
 import { buildRoundRow } from './roundsGrid.js';
@@ -136,6 +136,7 @@ export function renderEntryView() {
 }
 
 export function bindEntryEvents() {
+  registerView('entry', { render: renderEntryView });
   byId('btnEntryBack').addEventListener('click', () => switchView(store.entryBackView || 'logbook'));
   bindMantisShotsEvents();
   bindEntryDopeEvents();

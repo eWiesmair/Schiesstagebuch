@@ -7,7 +7,8 @@ import { store } from './store.js';
 import { bindAboutEvents, initAppInfo } from './ui/about.js';
 import { bindBackButton } from './ui/backButton.js';
 import { loadDraftFromLocal } from './ui/draft.js';
-import { renderAllEditorUI, renderTabsUI, switchView } from './ui/editor.js';
+import { renderAllEditorUI, renderTabsUI } from './ui/editor.js';
+import { switchView } from './ui/router.js';
 import { bindEntryEvents } from './ui/entryView.js';
 import { bindNavigationEvents } from './ui/events.js';
 import { bindEditorEvents } from './ui/editorEvents.js';
@@ -16,6 +17,7 @@ import { bindExportEvents } from './ui/export.js';
 import { bindLogbookEvents } from './ui/logbook.js';
 import { bindStatsEvents } from './ui/statsView.js';
 import { bindBackupEvents } from './ui/backup.js';
+import { bindSettingsNav } from './ui/settingsNav.js';
 import { initNavHistory } from './ui/navHistory.js';
 import { bindRecordEvents } from './ui/record.js';
 import { loadBallisticsCalc } from './ui/ballistics.js';
@@ -61,7 +63,7 @@ function takeShotLinkFromAddress() {
 // Neue Bereiche hier eintragen; Unterbereiche ruft ihr Bereich auf (z. B. Stammdaten → Waffen, Eintrag → MantisX-Schüsse).
 const BIND_EVENTS = [
   bindNavigationEvents, bindDialogEvents, bindEditorEvents, bindExportEvents, bindLogbookEvents, bindStatsEvents,
-  bindBackupEvents, bindStorageEvents, bindAboutEvents, bindMasterEvents, bindEntryEvents, bindRecordEvents, bindProofEvents,
+  bindBackupEvents, bindSettingsNav, bindStorageEvents, bindAboutEvents, bindMasterEvents, bindEntryEvents, bindRecordEvents, bindProofEvents,
   bindCloudEvents, bindShotPlotEvents, bindMantisImportEvents, bindMoveRunEvents, bindSharedImportEvents, bindDeviceLinkEvents,
   bindSuggestEvents, bindItemPageEvents
 ];

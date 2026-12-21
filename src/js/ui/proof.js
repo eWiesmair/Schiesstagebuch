@@ -11,6 +11,7 @@ import { store } from '../store.js';
 import { byId, fillDatalist, fillSelect } from './dom.js';
 import { createMasterRow, emptyHint, registerMasterKind, saveMasterRecord, setError } from './master/common.js';
 import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from './itemPage.js';
+import { registerView } from './router.js';
 
 const FIELDS = {
   date: 'authorityFormDate', type: 'authorityFormType', authority: 'authorityFormAuthority', subject: 'authorityFormSubject',
@@ -133,6 +134,7 @@ async function saveAuthorityForm() {
 }
 
 export function bindProofEvents() {
+  registerView('proof', { render: renderProofView });
   fillSelect(byId('authorityFormType'), AUTHORITY_TYPES.map(t => [t.id, t.label]));
   fillSelect(byId('authorityFormResult'), AUTHORITY_RESULTS.map(r => [r.id, r.label]));
   registerMasterKind({

@@ -11,12 +11,10 @@ import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { renderAllEditorUI } from './editor.js';
 import { shareOrDownload } from './export.js';
-import { renderHomeView } from './home.js';
 import { runImportWithUndo, showImportToast } from './importUndo.js';
-import { renderBallisticsUI, renderMasterView } from './master.js';
-import { renderProofView } from './proof.js';
+import { renderBallisticsUI } from './master.js';
+import { refreshView } from './router.js';
 import { applyMasterDataChange } from './sessionStore.js';
-import { renderBackupView } from './settingsNav.js';
 import { openSharedImportModal, sharedImportHint } from './sharedImport.js';
 
 const SHARE_COUNT_IDS = { ranges: 'shareCountRanges', ammo: 'shareCountAmmo', targets: 'shareCountTargets', profiles: 'shareCountProfiles', clubs: 'shareCountClubs' };
@@ -75,7 +73,7 @@ async function applySharedImport(plan, selection, undoLabel) {
       }
       await refreshAfterMasterImport();
     });
-    if (store.activeView === 'backup') renderBackupView(); // Anzahlen
+    refreshView('backup'); // Anzahlen
     const added = changes.reduce((acc, c) => acc + c.added, 0);
     const updated = changes.reduce((acc, c) => acc + c.updated, 0);
     showImportToast(`Stammdaten: ${added} neu, ${updated} aktualisiert`, undo);
@@ -116,9 +114,7 @@ export async function loadMasterTemplate() {
 export async function refreshAfterMasterImport() {
   await applyMasterDataChange();
   renderAllEditorUI();
-  if (store.activeView === 'master') renderMasterView();
-  if (store.activeView === 'proof') renderProofView();
-  if (store.activeView === 'home') renderHomeView(); // Hinweis „Noch kein Wertungsmodus“
+  refreshView('master', 'proof', 'home'); // Startseite: Hinweis „Noch kein Wertungsmodus“
   renderAmmoPresetsUI();
   renderBallisticsUI(); // Einstellung „Ballistik“ kann mitgekommen sein
 }

@@ -2,12 +2,11 @@
 import { dbGetJournal, dbGetMeta, onJournalChange } from '../core/db.js';
 import { countChangesSince, describeStorageLocation, detectBrowser } from '../core/storage.js';
 import { store } from '../store.js';
-import { renderBackupView } from './settingsNav.js';
 import { renderDisciplineUI } from './discipline.js';
 import { renderLaserImport, renderMantisImport } from './mantisImport.js';
 import { setSectionSummary } from './collapsible.js';
 import { byId } from './dom.js';
-import { renderHomeView } from './home.js';
+import { refreshView } from './router.js';
 import { renderBallisticsUI } from './master.js';
 import { persist } from './persist.js';
 
@@ -62,16 +61,14 @@ export async function renderStorageStatus() {
 
 // Abzeichen „Backup fällig“ (Startseite) und Zusammenfassung in den Einstellungen aktualisieren
 function renderBackupReminderViews() {
-  if (store.activeView === 'home') renderHomeView();
-  if (store.activeView === 'backup') renderBackupView();
+  refreshView('home', 'backup');
 }
 
 export async function markBackupDone() {
   store.lastBackupAt = new Date().toISOString();
   await persist('lastBackupAt', store.lastBackupAt);
   store.changedSinceBackup = 0;
-  renderBackupView();
-  if (store.activeView === 'home') renderHomeView();
+  renderBackupReminderViews();
 }
 
 // Backup-Erinnerung: Schalter (je Gerät) laden und Änderungen seit dem letzten Backup laut Änderungsprotokoll mitzählen

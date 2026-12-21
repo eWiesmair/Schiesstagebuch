@@ -11,6 +11,7 @@ import { byId, fillSelect } from './dom.js';
 import { openEntryView } from './entryView.js';
 import { startNewSession } from './editorSession.js';
 import { getSessionType } from '../core/sessionType.js';
+import { registerView } from './router.js';
 
 const FILTER_IDS = ['filterYear', 'filterWeapon', 'filterDistance', 'filterMode', 'filterType'];
 const LOGBOOK_PAGE_SIZE = 50;
@@ -160,6 +161,7 @@ export function renderLogbookView() {
 
 // Tagebuch: Suche, Filter, Sortierung, „Mehr anzeigen“
 export function bindLogbookEvents() {
+  registerView('logbook', { render: renderLogbookView, open: () => { resetLogbookPaging(); renderLogbookView(); } });
   // Tagebuch-Filter
   // Neue Suche/Filter/Sortierung: wieder ab der ersten Seite anzeigen
   ['filterSearch', ...FILTER_IDS, 'filterSort'].forEach(id => {

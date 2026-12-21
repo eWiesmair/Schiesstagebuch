@@ -3,7 +3,8 @@
 import { store } from '../store.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { markDirty, saveDraftToLocal } from './draft.js';
-import { renderAllEditorUI, switchView } from './editor.js';
+import { renderAllEditorUI } from './editor.js';
+import { switchView } from './router.js';
 import { openAllSetupCards } from './setupCards.js';
 
 /**
