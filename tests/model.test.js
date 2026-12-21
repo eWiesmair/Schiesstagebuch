@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND } from '../src/js/core/constants.js';
 import {
-  clearRows, cloneSessionToEditor, countHitsOutside, createEmptyRounds, createNewEditorState, getShotsFired, getSlotColumns, getTargetPlan, normalizeRounds,
+  clearRows, cloneSessionToEditor, countHitsOutside, createEmptyRounds, createNewEditorState, getShotsFired, getSlotColumns, pickTemplateFields, getTargetPlan, normalizeRounds,
   normalizeShotCount, reshapeIpscRows, resolveFormat
 } from '../src/js/core/model.js';
 
@@ -202,5 +202,28 @@ describe('getSlotColumns', () => {
     expect(getSlotColumns([new Array(20).fill('')])).toBe(10);
     expect(getSlotColumns([])).toBe(1);
     expect(getSlotColumns(null)).toBe(1);
+  });
+});
+
+describe('pickTemplateFields', () => {
+  const src = createNewEditorState({ weaponName: 'CZ', distance: '25m', roundsCount: 3, shotsPerRound: 4, sensor: 'mantisx', competitionName: 'LM' });
+  src.rounds[0][0] = '10';
+  src.date = '2026-01-01';
+  src.competitionReport = 'Bericht';
+
+  it('übernimmt Einstellungen, aber keine Treffer, kein Datum und kein Ergebnis', () => {
+    const picked = pickTemplateFields(src);
+    expect(picked).toMatchObject({ weaponName: 'CZ', distance: '25m', roundsCount: 3, shotsPerRound: 4, sensor: 'mantisx', competitionName: 'LM' });
+    expect(picked).not.toHaveProperty('rounds');
+    expect(picked).not.toHaveProperty('date');
+    expect(picked).not.toHaveProperty('competitionReport');
+    expect(picked).not.toHaveProperty('id');
+    const next = createNewEditorState(picked);
+    expect(next.rounds.flat().every(v => v === '')).toBe(true);
+    expect(next.roundsCount).toBe(3);
+  });
+
+  it('lässt MantisX weg, wenn es in den Einstellungen aus ist', () => {
+    expect(pickTemplateFields(src, { sensor: false }).sensor).toBe('');
   });
 });

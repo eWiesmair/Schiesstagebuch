@@ -1,7 +1,7 @@
 // Trefferbild-Dialog: Treffer auf der Scheibe setzen, verschieben und prüfen; Import per Link (#treffer?…).
 // Der Dialog arbeitet auf einer Kopie (Runden + Lagen) – erst „Übernehmen“ schreibt in den Eintrag.
 import { applyProfileToState } from '../core/profiles.js';
-import { cloneSessionToEditor, createNewEditorState, getTargetPlan, getTodayIso } from '../core/model.js';
+import { cloneSessionToEditor, createNewEditorState, getTargetPlan, getTodayIso, pickTemplateFields } from '../core/model.js';
 import { getRowLabel, getTileStyle } from '../core/scoring.js';
 import { isShootingSession } from '../core/sessionType.js';
 import { getShotValueForMode } from '../core/stats.js';
@@ -14,7 +14,6 @@ import {
 import { defaultTargets, findTargetForLink } from '../core/targets.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
-import { pickDiscipline } from './discipline.js';
 import { byId } from './dom.js';
 import { hideModal, showModal } from './modal.js';
 import { markDirty, saveDraftToLocal } from './draft.js';
@@ -420,7 +419,7 @@ function prepareStateForImport(code, ringMax) {
     if (!fits(st) && !st.rounds.some(row => row.some(Boolean))) setTargetForLink(st, code, ringMax);
     return;
   }
-  const base = pickDiscipline(st);
+  const base = pickTemplateFields(st, { sensor: store.mantisEnabled });
   const next = createNewEditorState({ ...base, date: getTodayIso(), sessionType: isShootingSession(st) ? st.sessionType : 'training', withFormat: true });
   if (!fits(next)) setTargetForLink(next, code, ringMax);
   store.state = next;

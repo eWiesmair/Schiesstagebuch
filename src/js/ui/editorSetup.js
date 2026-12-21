@@ -1,0 +1,160 @@
+// Setup eines Eintrags im Editor: Waffe (mit Kaliber), Schießstand, Distanz-Chips, Wertungsmodus;
+// Art, Ablauf und Ergebnis zeichnet discipline.js (renderDisciplineUI), die Munition ammo.js.
+import { plural, sortByName } from '../core/format.js';
+import { applyProfileToState, findProfileForState, ringMaxForProfile } from '../core/profiles.js';
+import { applyWeaponToState, findWeaponForState, getActiveCaliber, groupWeaponsByType } from '../core/weapons.js';
+import { countHits } from '../core/model.js';
+import { findRangeForState, getRangeMeterDistances } from '../core/ranges.js';
+import { store } from '../store.js';
+import { clearMismatchedAmmo, renderAmmoPresetsUI } from './ammo.js';
+import { renderDisciplineUI } from './discipline.js';
+import { addCurrentOption, addOption, byId, fillSelect } from './dom.js';
+import { commitEditorChange, confirmHitLoss } from './editorChange.js';
+import { renderSetupCardSummaries } from './setupCards.js';
+
+const DEFAULT_DISTANCES = ['10m', '15m', '25m', '50m', '100m', '200m'];
+
+export function selectWeaponById(id) {
+  const weapon = store.customWeapons.find(w => w.id === id) || null;
+  if (id && !weapon) return;
+  applyWeaponToState(store.state, weapon);
+  clearMismatchedAmmo(); // Munition eines anderen Kalibers passt nicht mehr
+  commitEditorChange();
+}
+
+// Waffe mit mehreren Kalibern: Kaliber wählen
+export function selectWeaponCaliber(caliber) {
+  if (store.state.weaponCaliber === caliber) return;
+  store.state.weaponCaliber = caliber;
+  clearMismatchedAmmo();
+  commitEditorChange();
+}
+
+export function selectScoringProfileById(id) {
+  const profile = store.scoringProfiles.find(p => p.id === id);
+  if (!profile) return;
+  const apply = () => {
+    applyProfileToState(store.state, profile, store.targets);
+    store.activeRound = 0;
+    store.activeShot = 0;
+    commitEditorChange();
+  };
+  // Auswahl bis zur Bestätigung zurücksetzen
+  const revert = renderSetupUI;
+  // Wechsel zwischen Ringen, IPSC und Fallscheiben: Treffer passen nicht mehr zusammen
+  if (profile.mode !== store.state.scoringMode) {
+    const hits = countHits(store.state.rounds);
+    confirmHitLoss({
+      lost: hits,
+      title: 'Wertungsart wechseln?',
+      message: `„${profile.name}“ nutzt ${{ ipsc: 'IPSC (Ziele)', plates: 'Fallscheiben (Treffer/Fehler)' }[profile.mode] || 'Ringe/Punkte (Runden)'}. Die ${hits} eingetragenen Treffer werden dabei geleert.`,
+      revert
+    }, apply);
+    return;
+  }
+  // Andere Scheibe mit kleinerem Höchstwert (z. B. Präzision 1–11 -> 1–10 + X)
+  const { ringMax, lost } = ringMaxForProfile(store.state, profile, store.targets);
+  confirmHitLoss({
+    lost,
+    title: 'Scheibe wechseln?',
+    message: `„${profile.name}“ wertet bis ${ringMax}. ${plural(lost, 'Treffer ist', 'Treffer sind')} höher und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
+    revert
+  }, apply);
+}
+
+function renderWeaponSelect() {
+  const select = byId('selectWeapon');
+  const current = findWeaponForState(store.customWeapons, store.state);
+  const currentName = (store.state.weaponName || '').trim();
+  fillSelect(select, [], { first: ['', store.customWeapons.length ? '— Waffe wählen —' : '— Noch keine Waffen in den Stammdaten —'] });
+  groupWeaponsByType(store.customWeapons).forEach(g => {
+    const og = document.createElement('optgroup');
+    og.label = g.label;
+    g.items.forEach(w => addOption(og, w.id, w.calibers.length ? `${w.name} (${w.calibers.join(', ')})` : w.name));
+    select.appendChild(og);
+  });
+  select.value = current ? current.id : (currentName ? addCurrentOption(select, currentName) : '');
+
+  // Kaliber-Schnellauswahl nur bei mehreren Kalibern
+  const multi = Boolean(current && current.calibers.length > 1);
+  byId('weaponCaliberWrap').classList.toggle('hidden', !multi);
+  const chips = byId('weaponCaliberChips');
+  chips.innerHTML = '';
+  if (multi) {
+    const active = getActiveCaliber(store.customWeapons, store.state);
+    current.calibers.forEach(c => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.caliber = c;
+      btn.textContent = c;
+      btn.className = [
+        'weapon-caliber-chip px-3.5 py-2 rounded-xl border text-sm font-semibold transition active:scale-95 touch-manipulation',
+        c === active ? 'bg-gold-500/20 border-gold-400 text-gold-300' : 'bg-tactical-800 hover:bg-tactical-700 border-white/10 text-slate-200'
+      ].join(' ');
+      chips.appendChild(btn);
+    });
+  }
+}
+
+export function selectRangeById(id) {
+  const range = store.customRanges.find(r => r.id === id) || null;
+  if (id && !range) return;
+  store.state.rangeId = range ? range.id : '';
+  store.state.location = range ? range.name : '';
+  commitEditorChange();
+}
+
+function renderRangeSelect() {
+  const select = byId('selectRange');
+  const current = findRangeForState(store.customRanges, store.state);
+  const currentName = (store.state.location || '').trim();
+  fillSelect(select, sortByName(store.customRanges).map(r => [r.id, r.city ? `${r.name} (${r.city})` : r.name]),
+    { first: ['', store.customRanges.length ? '— Kein Schießstand —' : '— Noch keine Schießstände in den Stammdaten —'] });
+  select.value = current ? current.id : (currentName ? addCurrentOption(select, currentName) : '');
+}
+
+// Schnellauswahl Distanz: Distanzen des gewählten Stands, sonst Standardwerte
+function renderDistanceChips() {
+  const range = findRangeForState(store.customRanges, store.state);
+  const rangeDistances = getRangeMeterDistances(range);
+  const fromRange = rangeDistances.length > 0;
+  const list = fromRange ? rangeDistances : DEFAULT_DISTANCES;
+  const wrap = byId('distChips');
+  const current = (store.state.distance || '').trim();
+  wrap.innerHTML = '';
+  list.forEach(d => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.dist = d;
+    btn.textContent = d;
+    btn.className = [
+      'dist-chip py-2 px-1 rounded-xl border text-xs font-semibold transition active:scale-95 touch-manipulation truncate',
+      d === current ? 'bg-gold-500/20 border-gold-400 text-gold-300' : 'bg-tactical-800 hover:bg-tactical-700 border-white/10 text-slate-200'
+    ].join(' ');
+    wrap.appendChild(btn);
+  });
+}
+
+function renderProfileSelect() {
+  const select = byId('selectScoringProfile');
+  const current = findProfileForState(store.scoringProfiles, store.state);
+  const empty = store.scoringProfiles.length ? '— Wertungsmodus wählen —' : '— Noch keine Wertungsmodi in den Stammdaten —';
+  fillSelect(select, sortByName(store.scoringProfiles).map(p => [p.id, p.name]), { first: current ? null : ['', empty] });
+  select.value = current ? current.id : '';
+}
+
+export function renderSetupUI() {
+  const distInput = byId('inputDistance');
+  if (document.activeElement !== distInput) distInput.value = store.state.distance;
+
+  const dateInput = byId('inputDate');
+  if (document.activeElement !== dateInput) dateInput.value = store.state.date;
+
+  renderDistanceChips();
+  renderRangeSelect();
+  renderWeaponSelect();
+  renderAmmoPresetsUI();
+  renderProfileSelect();
+  renderDisciplineUI();
+  renderSetupCardSummaries();
+}

@@ -18,7 +18,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 | # | Bereich | Umfang (ca. Zeilen) | Stand |
 |---|---|---|---|
 | 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | ✅ Analyse (2026-12-20), Entscheide E1–E4 und Umsetzung S1–S6 (#205–#209) |
-| 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | Analyse ✅ (2026-12-20), Entscheide D1–D5 ✅ (alle A) · Umsetzung: T4/T5/T8 ✅ (#211), T1 ✅ (#212), T2+T3+T9 ✅ (#213), T6 ✅ (#214), T7 ⏳ |
+| 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | ✅ Analyse (2026-12-20), Entscheide D1–D5 (alle A) und Umsetzung T1–T9 (#211–#215); T10 ➖ |
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | noch nicht analysiert |
 | 4 | Ballistik | 3.700 | noch nicht analysiert |
 | 5 | Sensor und Import (MantisX, Laser) | 2.200 | noch nicht analysiert |
@@ -307,7 +307,7 @@ Mittel.
   - `summarizeAnalysis(items, { modeFiltered })`, `aggregateByWeapon(sessions)`, `scoreRatio`.
   - Bildvergleich Analyse und Tagebuch: 0 Pixel Unterschied.
 
-### T7 `sessions.js` und `editor.js` machen je zwei Dinge – ⏳
+### T7 `sessions.js` und `editor.js` machen je zwei Dinge – ✅ (#215)
 
 Mittel.
 - `sessions.js` (319) enthält:
@@ -324,6 +324,11 @@ Mittel.
   - Das Setup aus `editor.js` nach `ui/editorSetup.js`.
   - `pickDiscipline` als `pickTemplateFields(state, { sensor })` nach `core/model.js`, mit Test.
   - Der Router bleibt vorerst in `editor.js`; er wird mit den Import-Kreisen in Bereich 3 gelöst.
+- Umgesetzt:
+  - `ui/sessions.js` entfällt und ist geteilt in `ui/sessionStore.js` (107 Zeilen: laden, verknüpfen, `upsert`/`remove`, `applyMasterDataChange`, `renderSessionViews`) und `ui/editorSession.js` (167 Zeilen: speichern, laden, Vorlage, neu, zurück, löschen).
+  - Die Stammdaten, Backup, Import, Papierkorb und `main.js` importieren nur noch `sessionStore.js`.
+  - `ui/editor.js` 302 → 120 Zeilen (Router, Status, Tabs, `renderAllEditorUI`); das Setup steht in `ui/editorSetup.js` (160).
+  - `pickDiscipline` heißt jetzt `pickTemplateFields(source, { sensor })` in `core/model.js`, mit Test. Genutzt von „Neu“, „Als Vorlage“ und dem Treffer-Link.
 
 ### T8 Kleine Sonderlösungen – ✅ (#211)
 

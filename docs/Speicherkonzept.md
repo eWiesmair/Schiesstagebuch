@@ -85,7 +85,7 @@ Jede Kombination hat ihre **eigene, getrennte Datenbank**:
 - Status in „Einstellungen → Cloud & Datenbank → Datenbank → Speicher“ anzeigen: **Geschützt** (grün) / **Nicht geschützt** (gelb + Hinweis „Zum Home-Bildschirm hinzufügen“).
 - Belegten Speicher anzeigen (`navigator.storage.estimate()`).
 - Verständliche Fehlermeldung, wenn Speichern scheitert: „Speichern nicht möglich: Dieser Browser erlaubt hier keine
-  Datenbank (z. B. privater Modus).“ bzw. „Speichern fehlgeschlagen – bitte Backup sichern.“ (`ui/sessions.js`).
+  Datenbank (z. B. privater Modus).“ bzw. „Speichern fehlgeschlagen – bitte Backup sichern.“ (`ui/editorSession.js` `saveCurrentSession`).
 
 ### Ebene 2 – Interne Schnappschüsse & Papierkorb
 - **Papierkorb** ✅: Löschen und „Tagebuch leeren“ verschieben Einträge in den Papierkorb (Einstellungen → Bereinigung → Papierkorb); 30 Tage wiederherstellbar, danach endgültig entfernt. (Noch offen: „Rückgängig“ direkt im Hinweis nach dem Löschen.)

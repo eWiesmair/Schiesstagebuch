@@ -24,7 +24,7 @@ import { renderAllEditorUI } from './editor.js';
 import { renderHomeView } from './home.js';
 import { renderBallisticsUI, renderMasterView } from './master.js';
 import { renderProofView } from './proof.js';
-import { applyMasterDataChange } from './sessions.js';
+import { applyMasterDataChange } from './sessionStore.js';
 import { renderTrashSection } from './trash.js';
 import { renderCloudSection } from './cloud.js';
 import { renderDbSections } from './cloudSync.js';

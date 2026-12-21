@@ -508,7 +508,9 @@ src/
       dom.js          byId, Auswahlfelder füllen (fillSelect, „nicht in den Stammdaten“); persist.js Speichern mit Fehlerhinweis;
                       export.js u. a. shareOrDownload (Teilen-Menü, sonst Download);
                       Ereignisse: jeder Bereich verbindet seine Knöpfe selbst (bind…Events), editorEvents.js = Editor,
-                      editorChange.js = Editor-Abläufe (laden, Rückfragen, Änderung übernehmen), roundsGrid.js = Treffer-Raster,
+                      editorChange.js = Editor-Bausteine (laden, Rückfragen, Änderung übernehmen), roundsGrid.js = Treffer-Raster,
+                      editor.js = Navigation/Tabs, editorSetup.js = Setup (Waffe, Stand, Distanz, Wertungsmodus),
+                      sessionStore.js = Tagebuch im Speicher, editorSession.js = Speichern/Laden/Neu/Löschen,
                       events.js = Navigation und Escape; modal.js Fenster öffnen/schließen (✕, Zurück-Taste, Escape, Fokus)
 scripts/build.mjs     baut dist/: bündelt die App in eine Datei (esbuild + Tailwind CLI + Base64-Schriften), sw.js,
                       version.json (Version, Commit, Datum, PR – auch in <meta name="app-build"> der App), public/

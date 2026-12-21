@@ -9,10 +9,11 @@ import { byId, CURRENT_OPTION } from './dom.js';
 import { bindSensorEvents } from './sensor.js';
 import { markDirty } from './draft.js';
 import { commitEditorChange } from './editorChange.js';
-import { renderAllEditorUI, renderSetupUI, renderTabsUI, selectRangeById, selectScoringProfileById, selectWeaponById, selectWeaponCaliber } from './editor.js';
+import { renderAllEditorUI, renderTabsUI } from './editor.js';
+import { renderSetupUI, selectRangeById, selectScoringProfileById, selectWeaponById, selectWeaponCaliber } from './editorSetup.js';
 import { keyToken, handleBackspace, setIpscTime, stepIpscPenalty, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
 import { renderCanvas } from './preview.js';
-import { confirmDeleteSession, returnFromEditorToEntry, saveCurrentSession } from './sessions.js';
+import { confirmDeleteSession, returnFromEditorToEntry, saveCurrentSession } from './editorSession.js';
 import { bindSetupCards } from './setupCards.js';
 import { isShotPlotOpen } from './shotPlot.js';
 

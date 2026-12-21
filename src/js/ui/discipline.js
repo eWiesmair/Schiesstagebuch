@@ -312,15 +312,3 @@ function renderSessionTarget() {
     ? ` · ${getInnerLabel(target).short} zählt ${target.ringMax}` : '';
   byId('sessionTargetHint').textContent = `${describeTarget(target)} · Höchstwert ${target.ringMax}${inner}`;
 }
-
-// Für "Neuer Eintrag" und "Als Vorlage": Einstellungen übernehmen, Treffer leeren
-export function pickDiscipline(source) {
-  const keys = [
-    'sessionType', 'competitionName', 'weaponId', 'weaponName', 'weaponCaliber', 'weaponIcon', 'ammoId', 'ammo',
-    'scoringProfileId', 'scoringMode', 'ipscFactor', 'targetType', 'targetFace', 'target', 'sortRoundHitsDesc', 'showXCount',
-    'distance', 'withFormat', 'sensor', 'roundsCount', 'shotsPerRound', 'ringMax', 'paperTargets', 'hitsPerPaper', 'steelTargets', 'rangeId', 'location'
-  ];
-  const picked = Object.fromEntries(keys.map(k => [k, source[k]]));
-  if (!store.mantisEnabled) picked.sensor = ''; // MantisX in den Einstellungen aus: nicht in neue Einträge übernehmen
-  return picked;
-}

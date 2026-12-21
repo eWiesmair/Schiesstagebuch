@@ -1,25 +1,20 @@
-// Tagebuch-Operationen: speichern, laden, löschen, Vorlage, Migration.
-import { dbGetAllSessions, dbGetMeta, dbPutSession, dbPutSessions, dbSetMeta } from '../core/db.js';
-import { fillImportName } from '../core/mantisImport.js';
+// Abläufe des Editors mit dem Tagebuch: speichern, laden, Vorlage, neu, zurück zur Ansicht, löschen.
+// Bausteine (Laden in den Editor, Rückfragen) in editorChange.js; das Tagebuch im Speicher in sessionStore.js.
+import { dbPutSession } from '../core/db.js';
 import { createSensorRun, isEmptySensorRun } from '../core/sensor.js';
 import { formatShortDate } from '../core/format.js';
 import { applyProfileToState } from '../core/profiles.js';
-import { cloneSessionToEditor, createNewEditorState, getTodayIso, getWeaponLabel } from '../core/model.js';
+import { cloneSessionToEditor, createNewEditorState, getTodayIso, getWeaponLabel, pickTemplateFields } from '../core/model.js';
 import { createId } from '../core/util.js';
-import { linkAllSessions, linkSessionRefs } from '../core/refs.js';
-import { clampFutureTimestamps, toStoredSession, upgradeSessionSummary } from '../core/session.js';
+import { toStoredSession } from '../core/session.js';
 import { TRASH_DAYS } from '../core/trash.js';
 import { store } from '../store.js';
-import { renderBackupView } from './backup.js';
 import { deleteWithUndo, showToast } from './dialogs.js';
-import { pickDiscipline } from './discipline.js';
 import { confirmDiscard, openInEditor } from './editorChange.js';
 import { saveDraftToLocal } from './draft.js';
-import { renderHomeView } from './home.js';
-import { isEditingFromEntry, renderAllEditorUI, renderDatalists, renderSessionStatusUI, switchView } from './editor.js';
+import { isEditingFromEntry, renderAllEditorUI, renderSessionStatusUI, switchView } from './editor.js';
 import { openEntryView } from './entryView.js';
-import { renderLogbookView } from './logbook.js';
-import { renderStatsView } from './statsView.js';
+import { prepareSessionForStore, upsertStoreSessions } from './sessionStore.js';
 import { moveSessionsToTrash, restoreSessionsFromTrash } from './trash.js';
 
 function buildSessionPayload(forceNewId = false) {
@@ -36,100 +31,6 @@ function buildSessionPayload(forceNewId = false) {
     .map(r => createSensorRun({ ...r, drill: String((r && r.drill) || '').trim() }))
     .filter(r => !isEmptySensorRun(r));
   return toStoredSession(cloneSessionToEditor({ ...st, ...trimmed }), { id, createdAt, updatedAt: nowIso });
-}
-
-const masterData = () => ({ weapons: store.customWeapons, ammo: store.customAmmo, ranges: store.customRanges });
-
-// Neueste zuerst; am selben Tag zuletzt bearbeitete zuerst
-function compareNewestFirst(a, b) {
-  const d = (b.date || '').localeCompare(a.date || '');
-  if (d !== 0) return d;
-  return (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || '');
-}
-
-// Einen Eintrag vor dem Schreiben auf den Stand der Stammdaten bringen (Verknüpfung) und
-// Zeitstempel in der Zukunft kürzen – so muss danach nicht das ganze Tagebuch neu geladen werden.
-export function prepareSessionForStore(session) {
-  linkSessionRefs(session, masterData());
-  clampFutureTimestamps(session);
-  upgradeSessionSummary(session);
-  return session;
-}
-
-// Einträge mit den Stammdaten verknüpfen (IDs ergänzen, Namen nachführen), veraltete Kennzahlen neu berechnen
-// (SUMMARY_VERSION) und Änderungen zurückschreiben. Der Bearbeitungsstand (updatedAt) bleibt dabei unverändert –
-// außer er liegt in der Zukunft (z. B. aus einer älteren Importdatei): dann auf "jetzt", sonst gälte der Eintrag
-// nach jedem Backup weiter als ungesichert. Geänderte Einträge gehen über das Journal einmalig in die Cloud.
-async function normalizeStoredSessions() {
-  const nowIso = new Date().toISOString();
-  const changed = new Set(linkAllSessions(store.sessions, masterData()));
-  for (const s of store.sessions) {
-    if (clampFutureTimestamps(s, nowIso)) changed.add(s);
-    if (upgradeSessionSummary(s)) changed.add(s);
-  }
-  if (!changed.size) return;
-  try {
-    await dbPutSessions([...changed]);
-  } catch (err) {
-    console.warn('Verknüpfung/Kennzahlen der Einträge nicht gespeichert:', err);
-  }
-}
-
-// Einmal je Gerät: Import-Einträgen ohne „Übung / Programm“ die Quelle als Namen geben (siehe fillImportName).
-// Danach nie wieder – ein später von Hand gelöschter Name bleibt leer.
-export async function fillImportNamesOnce() {
-  try {
-    if (await dbGetMeta('importNamesFilled', false)) return;
-    const changed = store.sessions.filter(fillImportName);
-    if (changed.length) await dbPutSessions(changed);
-    await dbSetMeta('importNamesFilled', true);
-    if (changed.length) renderSessionViews();
-  } catch (err) {
-    console.warn('Namen der Import-Einträge nicht nachgetragen:', err);
-  }
-}
-
-// Nach einer Änderung an Waffen, Munition oder Schießständen: Einträge, Entwurf und Ansicht nachführen.
-export async function applyMasterDataChange() {
-  const master = masterData();
-  if (linkSessionRefs(store.state, master)) saveDraftToLocal();
-  if (store.viewState) linkSessionRefs(store.viewState, master);
-  await refreshSessionsFromDb();
-}
-
-// Alle Einträge aus IndexedDB laden und verknüpfen – nur beim Start, nach Stammdaten-Änderungen und nach
-// Import/Cloud-Einspielen. Einzelne Speicher-/Löschvorgänge ändern store.sessions direkt (siehe unten).
-export async function refreshSessionsFromDb() {
-  store.sessions = await dbGetAllSessions();
-  await normalizeStoredSessions();
-  store.sessions.sort(compareNewestFirst);
-  renderSessionViews();
-}
-
-// Gespeicherte Einträge (bereits in IndexedDB geschrieben) im Speicher ersetzen bzw. ergänzen
-export function upsertStoreSessions(sessions) {
-  const byId = new Map((sessions || []).filter(s => s && s.id).map(s => [s.id, s]));
-  if (!byId.size) return;
-  store.sessions = store.sessions.filter(s => !byId.has(s.id)).concat([...byId.values()]);
-  store.sessions.sort(compareNewestFirst);
-  renderSessionViews();
-}
-
-// Gelöschte Einträge (bereits aus IndexedDB entfernt) aus dem Speicher nehmen
-export function removeStoreSessions(ids) {
-  const gone = new Set(ids || []);
-  if (!gone.size) return;
-  store.sessions = store.sessions.filter(s => !gone.has(s.id));
-  renderSessionViews();
-}
-
-// Ansichten, die vom Tagebuch abhängen, neu zeichnen
-function renderSessionViews() {
-  renderDatalists();
-  if (store.activeView === 'home') renderHomeView();
-  if (store.activeView === 'logbook') renderLogbookView();
-  if (store.activeView === 'stats') renderStatsView();
-  if (store.activeView === 'backup') renderBackupView();
 }
 
 export async function saveCurrentSession(asCopy = false) {
@@ -197,14 +98,14 @@ export function duplicateSessionAsTemplate(id) {
   if (!found) return;
   confirmDiscard(() => {
     const template = cloneSessionToEditor(found);
-    openInEditor(createNewEditorState({ ...pickDiscipline(template), date: getTodayIso() }), { tab: 'hits', toast: 'Vorlage übernommen – bereit für neue Treffer' });
+    openInEditor(createNewEditorState({ ...pickTemplateFields(template, { sensor: store.mantisEnabled }), date: getTodayIso() }), { tab: 'hits', toast: 'Vorlage übernommen – bereit für neue Treffer' });
   });
 }
 
 export function startNewSession() {
   confirmDiscard(() => {
     // Einstellungen (Art, Waffe, Munition, Wertung, Ablauf, Stand) behalten – Treffer leeren
-    openInEditor(createNewEditorState({ ...pickDiscipline(store.state), date: getTodayIso() }), { tab: 'hits', toast: 'Neuer Eintrag gestartet' });
+    openInEditor(createNewEditorState({ ...pickTemplateFields(store.state, { sensor: store.mantisEnabled }), date: getTodayIso() }), { tab: 'hits', toast: 'Neuer Eintrag gestartet' });
   });
 }
 

@@ -5,7 +5,7 @@ import { bindCollapsibleSections, setSectionOpen, setSectionSummary } from '../c
 import { deleteWithUndo, showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { recordRemoved, recordSaved, registerRecordKind } from '../itemPage.js';
-import { applyMasterDataChange } from '../sessions.js';
+import { applyMasterDataChange } from '../sessionStore.js';
 import { displayHomepage, phoneHref } from '../../core/contact.js';
 import { persist } from '../persist.js';
 

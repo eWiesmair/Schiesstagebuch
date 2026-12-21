@@ -12,7 +12,7 @@ import { byId } from './dom.js';
 import { hideModal, showModal } from './modal.js';
 import { saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI } from './editor.js';
-import { prepareSessionForStore, upsertStoreSessions } from './sessions.js';
+import { prepareSessionForStore, upsertStoreSessions } from './sessionStore.js';
 
 let current = { sourceId: null, onMoved: null };
 

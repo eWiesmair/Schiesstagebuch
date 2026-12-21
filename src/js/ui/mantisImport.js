@@ -17,7 +17,7 @@ import { showToast } from './dialogs.js';
 import { runImportWithUndo, showImportToast } from './importUndo.js';
 import { setSectionSummary } from './collapsible.js';
 import { byId } from './dom.js';
-import { refreshSessionsFromDb } from './sessions.js';
+import { refreshSessionsFromDb } from './sessionStore.js';
 
 /**
  * Eine Import-Karte. ids: Präfix der Element-IDs (mantis | laser), Knöpfe btn<Name>Import(Cancel), Datei input<Name>Csv.
