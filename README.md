@@ -458,6 +458,7 @@ src/
                       (neue Liste: hier und in journal.js SYNC_LIST_KINDS eintragen)
       masterRemoval.js Stammdaten löschen: Sperre bei Abhängigkeit, Rückfrage-Text, Wiederherstellen
       entry.js        Eintrag: Kurzfassung für die Tagebuch-Liste, Eckdaten für die Ansicht
+      analysis.js     Tagebuch-Filter (Tagebuch + Analyse), Kennzahlen der Analyse, Waffen-Tabelle
       trend.js        Trendlinie & Einschätzung besser/gleich/schlechter
       storage.js      Speicherort, Browser, Backup-Erinnerung (getBackupReminder, countChangesSince)
       appinfo.js      Über die App: Version/Stand, Update-Vergleich, Umgebung, kopierbarer Info-Text
@@ -507,6 +508,7 @@ src/
       dom.js          byId, Auswahlfelder füllen (fillSelect, „nicht in den Stammdaten“); persist.js Speichern mit Fehlerhinweis;
                       export.js u. a. shareOrDownload (Teilen-Menü, sonst Download);
                       Ereignisse: jeder Bereich verbindet seine Knöpfe selbst (bind…Events), editorEvents.js = Editor,
+                      editorChange.js = Editor-Abläufe (laden, Rückfragen, Änderung übernehmen), roundsGrid.js = Treffer-Raster,
                       events.js = Navigation und Escape; modal.js Fenster öffnen/schließen (✕, Zurück-Taste, Escape, Fokus)
 scripts/build.mjs     baut dist/: bündelt die App in eine Datei (esbuild + Tailwind CLI + Base64-Schriften), sw.js,
                       version.json (Version, Commit, Datum, PR – auch in <meta name="app-build"> der App), public/

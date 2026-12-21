@@ -2,6 +2,7 @@
 import { escapeHtml, formatGermanDecimal, formatHitFactor, formatShortDate, plural } from '../core/format.js';
 import { getWeaponLabel } from '../core/model.js';
 import { getCompetitionName } from '../core/competition.js';
+import { aggregateByWeapon, matchesEntryFilter, summarizeAnalysis } from '../core/analysis.js';
 import { getSessionType, isShootingSession } from '../core/sessionType.js';
 import {
   aggregateYearly, analyzeTrend, linearRegression, TREND_CHART_YEARLY_FROM, TREND_MIN_ENTRIES, TREND_STABLE_POINTS
@@ -11,11 +12,6 @@ import { store } from '../store.js';
 import { byId } from './dom.js';
 import { populateFilterDropdowns } from './logbook.js';
 import { openEntryView } from './entryView.js';
-
-// Anteil am Maximum – macht Ergebnisse mit unterschiedlichem Ablauf vergleichbar
-function scoreRatio(stats) {
-  return stats.maxTotal > 0 ? stats.totalScore / stats.maxTotal : 0;
-}
 
 export function renderStatsView() {
   populateFilterDropdowns();
@@ -35,51 +31,24 @@ export function renderStatsView() {
 
   // Nur Training & Bewerb – DryFire, Weiterbildung und Siegerehrung haben keine Treffer
   const filtered = store.sessions
-    .filter(s => {
-      if (!isShootingSession(s)) return false;
-      if (fWeapon && getWeaponLabel(s) !== fWeapon) return false;
-      if (fDist && s.distance !== fDist) return false;
-      if (fMode && s.scoringMode !== fMode) return false;
-      if (fType && getSessionType(s) !== fType) return false;
-      return true;
-    })
+    .filter(s => isShootingSession(s) && matchesEntryFilter(s, { weapon: fWeapon, distance: fDist, mode: fMode, type: fType }))
     .map(s => ({ session: s, stats: getSessionSummary(s) }))
     .sort((a, b) => chronological(a.session, b.session));
 
-  const count = filtered.length;
-  const totalShots = filtered.reduce((acc, item) => acc + item.stats.totalShots, 0);
-  const totalScoreSum = filtered.reduce((acc, item) => acc + item.stats.totalScore, 0);
-  const totalRoundsSum = filtered.reduce((acc, item) => acc + item.stats.activeRoundsCount, 0);
-  const totalX = filtered.reduce((acc, item) => acc + item.stats.xCount, 0);
-
-  byId('kpiSessions').textContent = String(count);
-  byId('kpiShots').textContent = String(totalShots);
-
-  const sameMode = fMode !== '' || (count > 0 && new Set(filtered.map(i => i.session.scoringMode)).size === 1);
-
-  if (count > 0 && sameMode) {
-    let bestItem = filtered[0];
-    filtered.forEach(item => {
-      if (scoreRatio(item.stats) > scoreRatio(bestItem.stats)) bestItem = item;
-    });
-    byId('kpiBest').textContent = `${bestItem.stats.totalScore} / ${bestItem.stats.maxTotal}`;
-    byId('kpiBestSub').textContent = `${formatShortDate(bestItem.session.date)} • ${getWeaponLabel(bestItem.session)}`;
-
-    const avgSer = totalRoundsSum > 0 ? totalScoreSum / totalRoundsSum : 0;
-    const avgShot = totalShots > 0 ? totalScoreSum / totalShots : 0;
-    byId('kpiAvgSeries').textContent = formatGermanDecimal(avgSer);
-    byId('kpiAvgShot').textContent = formatGermanDecimal(avgShot);
-    byId('kpiXTotal').textContent = (filtered[0].session.scoringMode === 'rings' && totalX > 0) ? `${totalX}× Innenzehner (X)` : '';
-  } else {
-    byId('kpiBest').textContent = '–';
-    byId('kpiBestSub').textContent = count > 0 ? 'Modus für Vergleich wählen' : '';
-    byId('kpiAvgSeries').textContent = '–';
-    byId('kpiAvgShot').textContent = '–';
-    byId('kpiXTotal').textContent = '';
-  }
+  const kpi = summarizeAnalysis(filtered, { modeFiltered: fMode !== '' });
+  byId('kpiSessions').textContent = String(kpi.count);
+  byId('kpiShots').textContent = String(kpi.totalShots);
+  const best = kpi.best;
+  byId('kpiBest').textContent = best ? `${best.stats.totalScore} / ${best.stats.maxTotal}` : '–';
+  byId('kpiBestSub').textContent = best
+    ? `${formatShortDate(best.session.date)} • ${getWeaponLabel(best.session)}`
+    : (kpi.count > 0 ? 'Modus für Vergleich wählen' : '');
+  byId('kpiAvgSeries').textContent = best ? formatGermanDecimal(kpi.avgSeries) : '–';
+  byId('kpiAvgShot').textContent = best ? formatGermanDecimal(kpi.avgShot) : '–';
+  byId('kpiXTotal').textContent = kpi.xCount > 0 ? `${kpi.xCount}× Innenzehner (X)` : '';
 
   renderTrendVerdict(filtered);
-  renderTrendChart(filtered, sameMode);
+  renderTrendChart(filtered, kpi.sameMode);
   renderWeaponStatsTable();
 }
 
@@ -301,54 +270,20 @@ function renderWeaponStatsTable() {
   const tbody = byId('weaponStatsTableBody');
   tbody.innerHTML = '';
 
-  const sessions = store.sessions.filter(isShootingSession);
-  if (sessions.length === 0) {
+  const rows = aggregateByWeapon(store.sessions);
+  if (rows.length === 0) {
     tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Noch keine Daten vorhanden.</td></tr>';
     return;
   }
-
-  const byWeapon = new Map();
-  sessions.forEach(s => {
-    const st = getSessionSummary(s);
-    const key = getWeaponLabel(s) || 'Unbenannt'; // Waffe + Kaliber getrennt
-    if (!byWeapon.has(key)) {
-      byWeapon.set(key, {
-        weapon: key,
-        count: 0,
-        shots: 0,
-        scoreSum: 0,
-        bestScore: -1,
-        bestMax: 0,
-        lastDate: '',
-        modes: new Set()
-      });
-    }
-    const entry = byWeapon.get(key);
-    entry.count += 1;
-    entry.shots += st.totalShots;
-    entry.scoreSum += st.totalScore;
-    entry.modes.add(s.scoringMode);
-    if (entry.bestScore < 0 || scoreRatio(st) > entry.bestScore / (entry.bestMax || 1)) {
-      entry.bestScore = st.totalScore;
-      entry.bestMax = st.maxTotal;
-    }
-    if ((s.date || '') > entry.lastDate) entry.lastDate = s.date || '';
-  });
-
-  const rows = [...byWeapon.values()].sort((a, b) => b.shots - a.shots);
   rows.forEach(r => {
     const tr = document.createElement('tr');
     tr.className = 'hover:bg-white/[0.03] transition';
-    const singleMode = r.modes.size === 1;
-    const avgShot = (singleMode && r.shots > 0) ? formatGermanDecimal(r.scoreSum / r.shots) : '–';
-    const best = singleMode ? `${r.bestScore} / ${r.bestMax}` : 'Gemischt';
-
     tr.innerHTML = `
       <td class="py-2.5 pr-3 font-semibold text-white">${escapeHtml(r.weapon)}</td>
       <td class="py-2.5 px-2 text-right text-slate-300">${r.count}</td>
       <td class="py-2.5 px-2 text-right font-bold text-gold-400">${r.shots}</td>
-      <td class="py-2.5 px-2 text-right text-slate-200">${avgShot}</td>
-      <td class="py-2.5 px-2 text-right text-emerald-400 font-semibold">${best}</td>
+      <td class="py-2.5 px-2 text-right text-slate-200">${r.avgShot === null ? '–' : formatGermanDecimal(r.avgShot)}</td>
+      <td class="py-2.5 px-2 text-right text-emerald-400 font-semibold">${r.best ? `${r.best.totalScore} / ${r.best.maxTotal}` : 'Gemischt'}</td>
       <td class="py-2.5 pl-2 text-right text-slate-400">${formatShortDate(r.lastDate)}</td>
     `;
     tbody.appendChild(tr);

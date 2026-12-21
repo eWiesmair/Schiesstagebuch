@@ -18,7 +18,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 | # | Bereich | Umfang (ca. Zeilen) | Stand |
 |---|---|---|---|
 | 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | ✅ Analyse (2026-12-20), Entscheide E1–E4 und Umsetzung S1–S6 (#205–#209) |
-| 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | Analyse ✅ (2026-12-20), Entscheide D1–D5 ✅ (alle A) · Umsetzung: T4/T5/T8 ✅ (#211), T1 ✅ (#212), T2+T3+T9 ✅ (#213), T6 → T7 ⏳ |
+| 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | Analyse ✅ (2026-12-20), Entscheide D1–D5 ✅ (alle A) · Umsetzung: T4/T5/T8 ✅ (#211), T1 ✅ (#212), T2+T3+T9 ✅ (#213), T6 ✅ (#214), T7 ⏳ |
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | noch nicht analysiert |
 | 4 | Ballistik | 3.700 | noch nicht analysiert |
 | 5 | Sensor und Import (MantisX, Laser) | 2.200 | noch nicht analysiert |
@@ -289,7 +289,7 @@ Klein.
 - Umgesetzt: `getKeypadTokens(state, rowKind)` und `tokenForKey` in `core/scoring.js` (Tests); `hits.js` nutzt beide, der `keydown`-Handler hat 3 Zeilen statt 19.
 - Verhalten gleich: `handleHitInput` nimmt ohnehin nur angebotene Tasten an; der Handler übersetzt jetzt nur noch.
 
-### T6 Filter und Kennzahlen der Analyse im UI – ⏳
+### T6 Filter und Kennzahlen der Analyse im UI – ✅ (#214)
 
 Mittel.
 - Tagebuch (`logbook.js`) und Analyse (`statsView.js`) filtern mit derselben Bedingung (Waffe + Kaliber, Distanz, Wertung, Art), je von Hand.
@@ -301,6 +301,11 @@ Mittel.
   - `matchesEntryFilter(session, filter)` in `core/entry.js`.
   - `summarizeAnalysis(items)` und `aggregateByWeapon(sessions)` in den Kern (z. B. neu `core/analysis.js`), mit Tests.
   - Das UI zeigt nur noch an.
+- Umgesetzt: Alles in einem neuen Modul `core/analysis.js` statt `core/entry.js`, weil Filter und Kennzahlen ein Thema sind. Mit Tests (`tests/analysis.test.js`).
+  - `matchesEntryFilter(session, { year, weapon, distance, mode, type, query })` für Tagebuch und Analyse.
+  - `getEntryFilterOptions(sessions)`: Auswahlwerte Jahr, Waffe, Distanz.
+  - `summarizeAnalysis(items, { modeFiltered })`, `aggregateByWeapon(sessions)`, `scoreRatio`.
+  - Bildvergleich Analyse und Tagebuch: 0 Pixel Unterschied.
 
 ### T7 `sessions.js` und `editor.js` machen je zwei Dinge – ⏳
 
