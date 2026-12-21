@@ -18,7 +18,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 | # | Bereich | Umfang (ca. Zeilen) | Stand |
 |---|---|---|---|
 | 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | ✅ Analyse (2026-12-20), Entscheide E1–E4 und Umsetzung S1–S6 (#205–#209) |
-| 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | Analyse ✅ (2026-12-20), Entscheide D1–D5 ✅ (alle A) · Umsetzung: T4/T5/T8 ✅ (#211), T1 → T2+T3+T9 → T6 → T7 ⏳ |
+| 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | Analyse ✅ (2026-12-20), Entscheide D1–D5 ✅ (alle A) · Umsetzung: T4/T5/T8 ✅ (#211), T1 ✅ (#212), T2+T3+T9 → T6 → T7 ⏳ |
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | noch nicht analysiert |
 | 4 | Ballistik | 3.700 | noch nicht analysiert |
 | 5 | Sensor und Import (MantisX, Laser) | 2.200 | noch nicht analysiert |
@@ -219,7 +219,7 @@ Umfang: Editor (`ui/editor.js` 302, `editorEvents.js` 197, `discipline.js` 357, 
 
 Alle Befunde ändern nichts Sichtbares.
 
-### T1 Treffer-Raster doppelt gebaut – ⏳
+### T1 Treffer-Raster doppelt gebaut – ✅ (#212)
 
 Mittel.
 - Editor (`hits.js` `renderRoundsUI`) und Eintrag-Ansicht (`entryView.js` `renderRounds`) bauen dieselbe Zeile. Gleich sind:
@@ -229,6 +229,8 @@ Mittel.
   - Unterschied: Der Editor ist anklickbar und markiert das aktive Feld; die Ansicht ist kleiner und blendet leere Runden aus.
 - Die Kachel-Farbe (`linear-gradient(180deg, top, bottom)`, Schrift, Rand) wird 5× von Hand gesetzt: `hits.js` 3×, `entryView.js`, `ui/shotPlot.js`.
 - Empfehlung: neues Modul `ui/roundsGrid.js` mit `buildRoundRow({ label, tokens, stats, ringMax, mode, size, selected, onSlot })` und `applyTileStyle(el, style)`. Editor und Ansicht nutzen beide den Baustein.
+- Umgesetzt: `ui/roundsGrid.js` mit `buildRoundRow({ index, tokens, rowStats, target, mode, ringMax, cols, onSelect, current, selectedShot })` (mit `onSelect` = Editor, ohne = Ansicht) und `applyTileStyle(el, style, borderWidth)` (alle 5 Stellen). Spalten-Formel als `getSlotColumns(rounds)` in `core/model.js` (Test).
+- Bildvergleich Editor-Raster, Tastenfeld, Eintrag-Ansicht: 0 Pixel Unterschied.
 
 ### T2 Eintrag in den Editor laden – 5 Varianten – ⏳
 

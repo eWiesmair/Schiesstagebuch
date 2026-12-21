@@ -38,6 +38,12 @@ export function countHits(rounds) {
   return (rounds || []).reduce((acc, row) => acc + row.filter(Boolean).length, 0);
 }
 
+/** Spalten des Treffer-Rasters: bis 10 Schuss in einer Zeile, darüber auf zwei Zeilen verteilt (längste Zeile zählt) */
+export function getSlotColumns(rounds) {
+  const maxSlots = (rounds || []).reduce((m, row) => Math.max(m, row.length), 1);
+  return maxSlots <= 10 ? maxSlots : Math.ceil(maxSlots / 2);
+}
+
 // Alle Treffer leeren, Größe des Rasters bleibt
 export function clearRows(rows) {
   return (rows || []).map(row => row.map(() => ''));
