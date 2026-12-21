@@ -469,7 +469,7 @@ Mittel.
   - `SETTINGS_PAGES` (`ui/settingsNav.js`) hat je Seite `render`. `renderBackupView` zeichnet nur die offene Seite; die Übersicht zeichnet nur ihre Kurzinfos (Sicherung, Cloud, Bereinigung, Über die App).
   - Beim Öffnen einer Seite zeichnet `switchView` sie wie bisher neu.
   - Zähler: `renderDbCounts` (`ui/dbView.js`) über `MASTER_LIST_KEYS`. Jede Liste hat in `backup.html` ein Feld `data-db-count`; die IDs bleiben für die E2E-Tests. `tests/masterLists.test.js` prüft, dass zu jeder Liste genau ein Zähler existiert.
-  - E2E: Fünf Testdateien lasen die Zähler versteckt aus der Übersicht bzw. der Seite Sicherung. Sie prüfen sie jetzt dort, wo der Nutzer sie sieht: `expectDbCounts` (`e2e/helpers.js`) öffnet Cloud & Datenbank und kehrt zurück. Die erwarteten Werte sind unverändert.
+  - E2E: Fünf Testdateien lasen die Zähler versteckt aus der Übersicht bzw. der Seite Sicherung. Sie prüfen sie jetzt dort, wo der Nutzer sie sieht: `expectDbCounts` (`e2e/helpers.js`) öffnet Cloud & Datenbank und kehrt zurück. Die erwarteten Werte sind unverändert. Ebenso `e2e-firebase/cloud.spec.js` an 2 Stellen: Kurzinfo „Papierkorb“ auf der Seite Bereinigung, MantisX-Vorschau nach dem Abgleich beim Öffnen der Funktionen.
 
 ### U5 `ui/backup.js` und `ui/cloudSync.js` mischen Themen – ✅ (#218)
 
