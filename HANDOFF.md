@@ -9,7 +9,8 @@
     - `confirmHitLoss({ lost, title, message, okLabel, revert }, apply)` an allen 6 Stellen (`discipline.js` 4, `editor.js` `selectScoringProfileById` 2).
     - `commitEditorChange(toast)` statt 13× `markDirty(); renderAllEditorUI();`.
   - T9: Tastenfeld je `renderAllEditorUI` einmal statt 2×; `renderIpscScoreCard(stats)` bekommt die Kennzahlen aus `renderRoundsUI`.
-  - Verifiziert: Lint, Build, 820 Unit-Tests, volle E2E 249 + 1 übersprungen.
+  - Neuer E2E-Test `e2e/hitLoss.spec.js`: Ablauf verkleinern, Wertungsart wechseln, Ziele verringern (Abbrechen setzt zurück, OK übernimmt).
+  - Verifiziert: Lint, Build, 820 Unit-Tests, volle E2E 249 + 1 übersprungen (+ neuer Test 2/2).
 - **#212 (Bereich 2 T1):**
   - `ui/roundsGrid.js`: `buildRoundRow({ index, tokens, rowStats, target, mode, ringMax, cols, onSelect, current, selectedShot })` baut eine Zeile des Treffer-Rasters für Editor (`hits.js` `renderRoundsUI`, mit `onSelect`) und Eintrag-Ansicht (`entryView.js`, ohne). `applyTileStyle(el, style, borderWidth)` statt 5× Kachel-Farbe von Hand (`hits.js` 3×, `entryView.js`, `shotPlot.js`).
   - `getSlotColumns(rounds)` in `core/model.js` (Test). Bildvergleich Editor/Tastenfeld/Ansicht 0 Pixel.
