@@ -21,6 +21,7 @@ import { markDirty, saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI, renderTabsUI, switchView } from './editor.js';
 import { renderRoundsUI } from './hits.js';
 import { renderCanvas } from './preview.js';
+import { applyTileStyle } from './roundsGrid.js';
 import { renderTargetSvg } from './targetSvg.js';
 import { formatMm1 } from '../core/format.js';
 
@@ -199,9 +200,7 @@ function renderSlots() {
     btn.className = `relative h-8 rounded-lg font-condensed font-bold text-sm flex items-center justify-center ${s === work.selected ? 'ring-2 ring-gold-400' : ''}`;
     const style = getTileStyle(token, 'rings', work.ringMax);
     if (style) {
-      btn.style.background = `linear-gradient(180deg, ${style.top}, ${style.bottom})`;
-      btn.style.color = style.text;
-      btn.style.border = `1px solid ${style.border}`;
+      applyTileStyle(btn, style);
       btn.textContent = token;
     } else {
       btn.className += ' bg-tactical-950 border border-dashed border-white/15 text-slate-600';

@@ -4,8 +4,8 @@ import { renderCanvasTo } from '../core/canvas.js';
 import { getReportTitle, hasCompetitionReport } from '../core/competition.js';
 import { describeEntryDetails } from '../core/entry.js';
 import { formatShortDate } from '../core/format.js';
-import { cloneSessionToEditor, countHits, getTargetPlan } from '../core/model.js';
-import { getRingMax, getRowLabel, getTileStyle } from '../core/scoring.js';
+import { cloneSessionToEditor, countHits, getSlotColumns, getTargetPlan } from '../core/model.js';
+import { getRingMax } from '../core/scoring.js';
 import { isShootingSession } from '../core/sessionType.js';
 import {
   computeGroupStats, describeGroupAngles, describeOffset, getGroupAngles, getPlotCaliberMm, getPlotFace, getViewRadius, normalizeShotPlots
@@ -18,6 +18,7 @@ import { openPlotView, openPngModal } from './export.js';
 import { openZoomModal } from './dialogs.js';
 import { renderTargetSvg } from './targetSvg.js';
 import { renderLaserView } from './laserView.js';
+import { buildRoundRow } from './roundsGrid.js';
 import { bindEntryDopeEvents, renderEntryDope } from './entryDope.js';
 import { bindMantisShotsEvents, renderMantisShotsView } from './mantisShotsView.js';
 import { confirmDeleteSession, duplicateSessionAsTemplate, loadSessionIntoEditor } from './sessions.js';
@@ -67,49 +68,12 @@ function renderRounds(state) {
   const plan = getTargetPlan(state);
   const stats = computeStatistics(state);
   const ringMax = getRingMax(state);
-  const maxSlots = rounds.reduce((m, row) => Math.max(m, row.length), 1);
-  const slotCols = maxSlots <= 10 ? maxSlots : Math.ceil(maxSlots / 2);
+  const cols = getSlotColumns(rounds);
 
   // Runden/Ziele ganz ohne Eintrag ausblenden (in der Ansicht nur Ballast)
   const shown = rounds.map((row, r) => r).filter(r => rounds[r].some(Boolean));
   shown.forEach(r => {
-    const row = rounds[r];
-    const rs = stats.roundStats[r];
-    const label = getRowLabel(plan[r] || { kind: 'round', index: r + 1 });
-    const line = document.createElement('div');
-    line.className = `flex items-center gap-2 px-2.5 py-1.5 rounded-xl border ${rs.isAboveAvg ? 'bg-emerald-500/[0.08] border-emerald-500/45' : 'bg-tactical-900 border-white/10'}`;
-
-    const lbl = document.createElement('div');
-    lbl.className = 'text-xs font-bold font-condensed tracking-wide w-8 shrink-0 text-slate-400';
-    lbl.textContent = label.short;
-    lbl.title = label.long;
-    line.appendChild(lbl);
-
-    const slots = document.createElement('div');
-    slots.className = 'grid gap-1 flex-1';
-    slots.style.gridTemplateColumns = `repeat(${slotCols}, minmax(0, 1fr))`;
-    row.forEach(token => {
-      const tile = document.createElement('div');
-      tile.className = 'h-7 rounded-md font-condensed font-bold text-sm flex items-center justify-center select-none';
-      const style = getTileStyle(token, state.scoringMode, ringMax);
-      if (style) {
-        tile.style.background = `linear-gradient(180deg, ${style.top}, ${style.bottom})`;
-        tile.style.color = style.text;
-        tile.style.border = `1px solid ${style.border}`;
-        tile.textContent = token;
-      } else {
-        tile.className += ' bg-tactical-950/90 border border-dashed border-white/10 text-slate-600';
-        tile.textContent = '–';
-      }
-      slots.appendChild(tile);
-    });
-    line.appendChild(slots);
-
-    const sum = document.createElement('div');
-    sum.className = `w-10 text-right font-condensed font-bold text-base shrink-0 ${rs.isAboveAvg ? 'text-emerald-400' : 'text-slate-300'}`;
-    sum.textContent = rs.count > 0 ? `${rs.isAboveAvg ? '▲' : ''}${rs.sum}` : '–';
-    line.appendChild(sum);
-    wrap.appendChild(line);
+    wrap.appendChild(buildRoundRow({ index: r, tokens: rounds[r], rowStats: stats.roundStats[r], target: plan[r], mode: state.scoringMode, ringMax, cols }));
   });
   const unit = state.scoringMode === 'ipsc' ? 'Ziele' : 'Runden';
   const slotName = { ipsc: 'Treffer', plates: 'Scheiben' }[state.scoringMode] || 'Schuss';

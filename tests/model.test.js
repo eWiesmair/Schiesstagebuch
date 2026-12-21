@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND } from '../src/js/core/constants.js';
 import {
-  clearRows, cloneSessionToEditor, countHitsOutside, createEmptyRounds, createNewEditorState, getShotsFired, getTargetPlan, normalizeRounds,
+  clearRows, cloneSessionToEditor, countHitsOutside, createEmptyRounds, createNewEditorState, getShotsFired, getSlotColumns, getTargetPlan, normalizeRounds,
   normalizeShotCount, reshapeIpscRows, resolveFormat
 } from '../src/js/core/model.js';
 
@@ -191,5 +191,16 @@ describe('clearRows', () => {
   it('leert jede Zelle und behält die Form', () => {
     expect(clearRows([['10', 'X'], ['9', '', 'N/A']])).toEqual([['', ''], ['', '', '']]);
     expect(clearRows(null)).toEqual([]);
+  });
+});
+
+describe('getSlotColumns', () => {
+  it('zeigt bis 10 Schuss in einer Zeile, darüber auf zwei Zeilen verteilt', () => {
+    expect(getSlotColumns([['', ''], ['', '', '', '', '']])).toBe(5);
+    expect(getSlotColumns([new Array(10).fill('')])).toBe(10);
+    expect(getSlotColumns([new Array(11).fill('')])).toBe(6);
+    expect(getSlotColumns([new Array(20).fill('')])).toBe(10);
+    expect(getSlotColumns([])).toBe(1);
+    expect(getSlotColumns(null)).toBe(1);
   });
 });
