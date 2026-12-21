@@ -7,8 +7,8 @@
   - `ui/backup.js` 346 → 187 Zeilen (JSON-Backup, `renderBackupStatus`, Bereinigung); neu `ui/masterShare.js` (Stammdaten-Datei, Vorlage, `refreshAfterMasterImport`).
   - Neu `ui/dbView.js` (Gespeicherte Daten, Vergleich lokal ↔ Cloud); `cloudSync.js` 698 → 625, liefert `getCompareState`, meldet über `onCompareChange` (importiert `dbView.js` nicht).
   - Zähler über `MASTER_LIST_KEYS` + `data-db-count` in `backup.html`; `tests/masterLists.test.js` prüft je Liste einen Zähler.
-  - E2E: Zähler werden auf ihrer Seite geprüft (`expectDbCounts` in `e2e/helpers.js`, 5 Testdateien), erwartete Werte unverändert.
-  - Verifiziert: Lint, Build, 832 Unit-Tests, volle E2E 251 + 1 übersprungen. `madge` 54 → 64 Kreise (Knäuel 50 → 53 Dateien: `settingsNav`, `masterShare`, `dbView`) → R1.
+  - E2E: Zähler werden auf ihrer Seite geprüft (`expectDbCounts` in `e2e/helpers.js`, 5 Testdateien); `e2e-firebase/cloud.spec.js` prüft Papierkorb-Kurzinfo und MantisX-Vorschau auf ihrer Seite. Erwartete Werte unverändert.
+  - Verifiziert: Lint, Build, 832 Unit-Tests, volle E2E 251 + 1 übersprungen, `npm run test:firebase` lokal grün (14 + 15). `madge` 54 → 64 Kreise (Knäuel 50 → 53 Dateien: `settingsNav`, `masterShare`, `dbView`) → R1.
 - **Bereich 3 R3 + R2 (#217):** `core/settings.js` `SHARED_SETTINGS` (Sync/Backup leiten ab), `ui/storeLoad.js` `loadStoreFromDb()` (Start + nach Cloud-Abgleich), Schalter-Tabelle `FEATURE_TOGGLES` in `ui/storage.js`.
 - **Code-Analyse 2, Bereich 3:** Analyse #216; Entscheide R1–R6 alle A (Nutzer 2026-12-21). U2/U3 ✅ (#217), U4/U5 ✅ (#218); offen U1 (R1); U6 ➖.
 - **Bereich 2 Einträge erledigt (#210–#215):** `ui/sessionStore.js` + `ui/editorSession.js` + `ui/editorSetup.js` (T7); `core/analysis.js` (T6); `ui/editorChange.js` `openInEditor`/`confirmDiscard`/`confirmHitLoss`/`commitEditorChange` (T2/T3/T9); `ui/roundsGrid.js` (T1); `getKeypadTokens`/`tokenForKey` u. a. (T8/T4/T5); T10 ➖.
