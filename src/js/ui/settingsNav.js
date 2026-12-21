@@ -8,7 +8,7 @@ import { renderCloudSection } from './cloud.js';
 import { setSectionOpen, setSectionSummary } from './collapsible.js';
 import { renderDbCounts } from './dbView.js';
 import { byId } from './dom.js';
-import { switchView } from './editor.js';
+import { registerView, switchView } from './router.js';
 import { renderImportUndo } from './importUndo.js';
 import { renderLaserImport, renderMantisImport } from './mantisImport.js';
 import { renderBallisticsUI } from './master.js';
@@ -51,14 +51,6 @@ export function renderBackupView() {
 // gleiche Optik wie die Klapp-Zeilen unter „Funktionen“ (Titel + Untertitel, Pille, Pfeil rechts)
 const CARD_CLASSES = ['rounded-xl', 'bg-tactical-950', 'border', 'border-white/10'];
 
-// „backup:cloud“ → { view: 'backup', page: 'cloud' }; unbekannte Seite → Übersicht.
-// Datensatz-Seite (ui/itemPage.js): „item“ = Details, „item:edit“ = Formular.
-export function parseViewName(name) {
-  const [view, page] = String(name).split(':');
-  const valid = (view === 'backup' && SETTINGS_PAGES[page]) || (view === 'item' && page === 'edit');
-  return { view, page: valid ? page : null };
-}
-
 // Ziel des Zurück-Knopfs einer Unterseite (Name für switchView)
 export function settingsBackTarget(page = store.settingsPage) {
   const parent = SETTINGS_PAGES[page]?.parent;
@@ -93,6 +85,11 @@ export function applySettingsPage(page, { openSection = null } = {}) {
 }
 
 export function bindSettingsNav() {
+  registerView('backup', {
+    render: renderBackupView,
+    open: (page, { openSection }) => { applySettingsPage(page, { openSection }); renderBackupView(); },
+    page: (name) => (SETTINGS_PAGES[name] ? name : null)
+  });
   document.querySelectorAll('[data-settings-page]').forEach(el => el.addEventListener('click', () => switchView(`backup:${el.dataset.settingsPage}`)));
   byId('btnSettingsBack').addEventListener('click', () => switchView(settingsBackTarget()));
 }

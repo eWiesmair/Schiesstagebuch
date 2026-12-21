@@ -26,7 +26,9 @@ export { loadBallisticsCalc } from './ballistics/calcState.js';
 export { closeDopeDialog } from './ballistics/dope.js';
 export { closeReticleModal } from './ballistics/reticle.js';
 export { closeTrueDialog } from './ballistics/truing.js';
-export { renderBallisticsView } from './ballistics/view.js';
+import { renderBallisticsView } from './ballistics/view.js';
+import { registerView } from './router.js';
+export { renderBallisticsView };
 export { closeWeatherDialog } from './ballistics/weatherDialog.js';
 
 /* -------------------------------- Eingaben -------------------------------- */
@@ -70,6 +72,7 @@ function pickClock(target) {
 }
 
 export function bindBallisticsEvents(goToCombos, goToFeatures) {
+  registerView('ballistics', { render: renderBallisticsView });
   byId('btnBalEmptyGo').addEventListener('click', () => (store.ballisticsEnabled ? goToCombos(null) : goToFeatures()));
   byId('btnBalEditCombo').addEventListener('click', () => goToCombos(state.comboId));
   byId('balCombo').addEventListener('change', (e) => update(() => { state.comboId = e.target.value; }));

@@ -7,17 +7,20 @@ import { deleteWithUndo } from './dialogs.js';
 import { applyFormat, applyIpscFormat, renderDisciplineUI, setWithFormat, updateCompetitionField } from './discipline.js';
 import { byId, CURRENT_OPTION } from './dom.js';
 import { bindSensorEvents } from './sensor.js';
-import { markDirty } from './draft.js';
+import { markDirty, onDirtyChange } from './draft.js';
 import { commitEditorChange } from './editorChange.js';
-import { renderAllEditorUI, renderTabsUI } from './editor.js';
+import { renderAllEditorUI, renderSessionStatusUI, renderTabsUI } from './editor.js';
 import { renderSetupUI, selectRangeById, selectScoringProfileById, selectWeaponById, selectWeaponCaliber } from './editorSetup.js';
 import { keyToken, handleBackspace, setIpscTime, stepIpscPenalty, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
 import { renderCanvas } from './preview.js';
 import { confirmDeleteSession, returnFromEditorToEntry, saveCurrentSession } from './editorSession.js';
 import { bindSetupCards } from './setupCards.js';
 import { isShotPlotOpen } from './shotPlot.js';
+import { registerView } from './router.js';
 
 export function bindEditorEvents() {
+  registerView('editor'); // Erfassen: zeichnet sich bei jeder Änderung selbst (renderAllEditorUI)
+  onDirtyChange(renderSessionStatusUI); // Status-Pille
   byId('btnEditorBack').addEventListener('click', returnFromEditorToEntry);
   byId('btnSaveSession').addEventListener('click', () => saveCurrentSession(false));
   byId('btnSaveAsCopy').addEventListener('click', () => saveCurrentSession(true));

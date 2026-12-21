@@ -1,54 +1,12 @@
-// Navigation (switchView), Status-Anzeigen und Tabs des Editors; das Setup eines Eintrags steht in editorSetup.js.
+// Status-Anzeigen und Tabs des Editors; das Setup eines Eintrags steht in editorSetup.js, der Wechsel der Ansichten in router.js.
 import { formatShortDate } from '../core/format.js';
 import { isShootingSession } from '../core/sessionType.js';
 import { store } from '../store.js';
 import { byId, fillDatalist } from './dom.js';
 import { renderSetupUI } from './editorSetup.js';
 import { renderRoundsUI } from './hits.js';
-import { renderHomeView } from './home.js';
-import { renderLogbookView, resetLogbookPaging } from './logbook.js';
-import { renderEntryView } from './entryView.js';
-import { renderBallisticsView } from './ballistics.js';
-import { renderMasterView } from './master.js';
-import { recordView } from './navHistory.js';
 import { renderCanvas } from './preview.js';
-import { renderProofView } from './proof.js';
-import { renderItemPage } from './itemPage.js';
-import { applySettingsPage, parseViewName, renderBackupView } from './settingsNav.js';
 import { renderSensorMoveUI } from './sensor.js';
-import { renderStatsView } from './statsView.js';
-
-const VIEWS = ['home', 'editor', 'logbook', 'entry', 'master', 'stats', 'proof', 'backup', 'ballistics', 'item'];
-const VIEW_TITLES = { home: 'Schießtagebuch', editor: 'Erfassen', logbook: 'Tagebuch', entry: 'Eintrag', master: 'Stammdaten', stats: 'Analyse', proof: 'Nachweis', backup: 'Einstellungen', ballistics: 'Ballistik', item: 'Stammdaten' };
-
-// viewName: Ansicht, bei den Einstellungen auch „backup:<Seite>“ (Unterseite, eigener Verlaufseintrag)
-// fromHistory: Wechsel kam über die Zurück-/Vor-Taste → Verlauf nicht erneut ändern
-// openSection: auf einer Einstellungsseite mit mehreren Bereichen diesen Bereich aufgeklappt öffnen
-export function switchView(viewName, { fromHistory = false, openSection = null } = {}) {
-  const parsed = parseViewName(viewName);
-  store.activeView = VIEWS.includes(parsed.view) ? parsed.view : 'home';
-  const view = store.activeView;
-  if (!fromHistory) recordView(parsed.page ? `${view}:${parsed.page}` : view);
-  VIEWS.forEach(v => {
-    const cap = v.charAt(0).toUpperCase() + v.slice(1);
-    byId('view' + cap).classList.toggle('hidden', v !== view);
-  });
-  // Navigation nur über das Logo links oben (führt zur Startseite)
-  byId('headerHomeHint').classList.toggle('hidden', view === 'home');
-  byId('headerTitle').textContent = VIEW_TITLES[view];
-  byId('headerSummaryBadge').classList.toggle('hidden', view !== 'editor');
-
-  if (view === 'home') renderHomeView();
-  if (view === 'logbook') { resetLogbookPaging(); renderLogbookView(); }
-  if (view === 'entry') renderEntryView();
-  if (view === 'master') renderMasterView();
-  if (view === 'stats') renderStatsView();
-  if (view === 'proof') renderProofView();
-  if (view === 'ballistics') renderBallisticsView();
-  if (view === 'backup') { applySettingsPage(parsed.page, { openSection }); renderBackupView(); }
-  if (view === 'item') renderItemPage(parsed.page);
-  window.scrollTo({ top: 0 });
-}
 
 // Editor wurde über „Bearbeiten“ in der Eintrag-Ansicht geöffnet und zeigt noch diesen Eintrag?
 export function isEditingFromEntry() {

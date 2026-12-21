@@ -507,10 +507,12 @@ src/
       itemPage.js     Datensatz-Seite: Details, Bearbeiten, Zurück/Rückfrage, „Verwendet in“ (Arten melden sich mit registerRecordKind an)
       master/         common (Listenzeile, Löschen), weapons, optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), combos (Kombinationen + Kontrolltabelle), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, people, ranges, ammo (Munition); Auswahl der Munition im Editor: ui/ammo.js
       dom.js          byId, Auswahlfelder füllen (fillSelect, „nicht in den Stammdaten“); persist.js Speichern mit Fehlerhinweis;
-                      export.js u. a. shareOrDownload (Teilen-Menü, sonst Download);
+                      export.js u. a. shareOrDownload (Teilen-Menü, sonst Download), Vollbild-Vorschau (Zoom);
+                      router.js = Wechsel der Ansichten (switchView); jede Ansicht meldet ihr Zeichnen mit registerView an,
+                      refreshView zeichnet eine offene Ansicht neu (der Router importiert keine Ansicht);
                       Ereignisse: jeder Bereich verbindet seine Knöpfe selbst (bind…Events), editorEvents.js = Editor,
                       editorChange.js = Editor-Bausteine (laden, Rückfragen, Änderung übernehmen), roundsGrid.js = Treffer-Raster,
-                      editor.js = Navigation/Tabs, editorSetup.js = Setup (Waffe, Stand, Distanz, Wertungsmodus),
+                      editor.js = Status/Tabs, editorSetup.js = Setup (Waffe, Stand, Distanz, Wertungsmodus),
                       sessionStore.js = Tagebuch im Speicher, editorSession.js = Speichern/Laden/Neu/Löschen,
                       storeLoad.js = Stand aus der Datenbank laden (Start und nach dem Cloud-Abgleich),
                       events.js = Navigation und Escape; modal.js Fenster öffnen/schließen (✕, Zurück-Taste, Escape, Fokus)

@@ -13,7 +13,7 @@ import { store } from '../store.js';
 import { bindCollapsibleSections, setSectionOpen, setSectionSummary } from './collapsible.js';
 import { openConfirm } from './dialogs.js';
 import { byId } from './dom.js';
-import { switchView } from './editor.js';
+import { registerView, switchView } from './router.js';
 import { previousView } from './navHistory.js';
 
 const KINDS = new Map();
@@ -269,6 +269,7 @@ function onFormEnter(e) {
 }
 
 export function bindItemPageEvents() {
+  registerView('item', { open: (page) => renderItemPage(page), page: (name) => (name === 'edit' ? name : null) });
   bindCollapsibleSections('#viewItem');
   byId('itemFormHost').addEventListener('keydown', onFormEnter);
   byId('btnItemBack').addEventListener('click', recordBack);

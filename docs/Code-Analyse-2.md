@@ -19,7 +19,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 |---|---|---|---|
 | 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | ✅ Analyse (2026-12-20), Entscheide E1–E4 und Umsetzung S1–S6 (#205–#209) |
 | 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | ✅ Analyse (2026-12-20), Entscheide D1–D5 (alle A) und Umsetzung T1–T9 (#211–#215); T10 ➖ |
-| 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | Analyse ✅ (2026-12-21), Entscheide R1–R6 ✅ (alle A) · Umsetzung: R3+R2 ✅ (#217), R4 ✅ (#218), R1 ⏳ |
+| 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | Analyse ✅ (2026-12-21), Entscheide R1–R6 ✅ (alle A) · Umsetzung: R3+R2 ✅ (#217), R4 ✅ (#218), R1 ✅ (#219) |
 | 4 | Ballistik | 3.700 | noch nicht analysiert |
 | 5 | Sensor und Import (MantisX, Laser) | 2.200 | noch nicht analysiert |
 | 6 | Grafiken (Canvas) | 1.500 | noch nicht analysiert |
@@ -410,7 +410,7 @@ Umfang:
 
 Alle Befunde ändern nichts Sichtbares.
 
-### U1 Router und Import-Kreise – ⏳
+### U1 Router und Import-Kreise – ✅ (#219)
 
 Groß.
 - Woher der Knäuel kommt:
@@ -423,6 +423,17 @@ Groß.
   - Bild-Vorschau aus `dialogs.js` in ein eigenes Modul (z. B. `ui/zoom.js`). Dann sind Hinweis und Rückfrage Blätter ohne Abhängigkeiten nach oben.
   - Status-Pille über eine Anmeldung statt über einen Import (`onDirtyChange`).
   - Vorher und nachher mit `madge` messen. Ziel: kein Knäuel über die Ansichten hinweg.
+- Umgesetzt:
+  - `ui/router.js`: `switchView`, `registerView(name, { render, open, page })` und `refreshView(...names)`. Namen und Titel der Ansichten stehen fest im Router, damit eine Ansicht auch ohne Anmeldung ein- und ausgeblendet wird.
+  - Jede der 10 Ansichten meldet sich in ihrem `bind…Events` an. Startseite: `events.js`; Einstellungen: `bindSettingsNav` (jetzt in `main.js` `BIND_EVENTS`).
+  - Die 13 Stellen „wenn offen, neu zeichnen“ (`if (store.activeView === …) render…()`) in `sessionStore.js`, `storage.js`, `masterShare.js`, `cloudSync.js` und `backup.js` rufen jetzt `refreshView`. Die Einstellungen in `markBackupDone` werden jetzt nur noch gezeichnet, wenn sie offen sind; beim Öffnen werden sie ohnehin gezeichnet.
+  - Zoom: `openZoomModal`, `showZoomModal` und `closeZoomModal` stehen jetzt in `ui/export.js` (dort lag die übrige Vorschau schon) statt in einem eigenen `zoom.js`. `ui/dialogs.js` hängt nur noch an `store`, `dom` und `modal`.
+  - Status-Pille: `draft.js` `onDirtyChange`, angemeldet in `editorEvents.js`.
+  - `madge`: 64 → 13 Kreise (vor Bereich 3: 54). Der Knäuel aus 53 Dateien zerfällt in 4 kleine Gruppen innerhalb je eines Bereichs:
+    - Erfassen, 10 Dateien: `editor`, `editorSetup`, `discipline`, `editorChange`, `ammo`, `hits`, `shotPlot`, `sensor`, `moveRun`, `sessionStore`.
+    - Ballistik, 4: `ballistics/view`, `dope`, `truing`, `reticle` (→ Bereich 4).
+    - Eintrag/Export, 3: `entryView`, `export`, `editorSession`.
+    - Cloud, 3: `cloud`, `cloudSync`, `dbView`.
 
 ### U2 Laden aus der Datenbank 2× – ✅ (#217)
 

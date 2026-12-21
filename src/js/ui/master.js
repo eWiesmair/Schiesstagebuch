@@ -5,7 +5,8 @@ import { store } from '../store.js';
 import { bindAmmoFormEvents, renderAmmoFormDatalists } from './master/ammo.js';
 import { setSectionSummary } from './collapsible.js';
 import { byId } from './dom.js';
-import { renderAllEditorUI, switchView } from './editor.js';
+import { renderAllEditorUI } from './editor.js';
+import { registerView, switchView } from './router.js';
 import { bindMasterSections, expandMasterSection, registerRenderer, renderMasterLists } from './master/common.js';
 import { bindPeopleEvents, renderShooterView } from './master/people.js';
 import { renderLaserTargetList } from './master/laserTargets.js';
@@ -52,6 +53,7 @@ export function gotoMaster(section) {
 }
 
 export function bindMasterEvents() {
+  registerView('master', { render: renderMasterView });
   registerRenderer('editor', renderAllEditorUI); // Auswahl im Eintrag (Waffe, Munition, Stand, Wertung)
   bindMasterSections();
   bindWeaponEvents();

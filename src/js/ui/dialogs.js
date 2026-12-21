@@ -1,8 +1,7 @@
-// Toast-Meldungen, Bestätigungsdialog und Vollbild-Vorschau.
+// Toast-Meldungen und Bestätigungsdialog (ohne Abhängigkeiten zu Ansichten; Vollbild-Vorschau: ui/export.js).
 import { store } from '../store.js';
 import { byId } from './dom.js';
 import { hideModal, showModal } from './modal.js';
-import { getExportTarget, prepareExports, setZoomImage, showGraphicBlobInZoom } from './export.js';
 
 /**
  * Kurzer Hinweis oben. Optional eine Aktion: { label, run } – dann bleibt der Hinweis länger stehen (ms) und der
@@ -81,22 +80,6 @@ export function closeConfirm() {
   hideModal('confirmModal');
   store.confirmCallback = null;
   store.confirmCancelCallback = null;
-}
-
-export function openZoomModal() {
-  setZoomImage('graphic', getExportTarget().canvas.toDataURL('image/png'), 'Vorschau 1920 × 1080 px (16:9)');
-  prepareExports();
-  showZoomModal();
-  showGraphicBlobInZoom();
-}
-
-// Vollbild-Ansicht zeigen (Bild vorher mit setZoomImage setzen)
-export function showZoomModal() {
-  showModal('zoomModal', { dismiss: closeZoomModal });
-}
-
-export function closeZoomModal() {
-  hideModal('zoomModal');
 }
 
 // Rückfrage-Fenster: Abbrechen / OK

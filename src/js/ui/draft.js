@@ -1,7 +1,6 @@
 // Entwurf im localStorage und Kennzeichnung ungespeicherter Änderungen.
 import { DRAFT_STORAGE_KEY } from '../core/constants.js';
 import { store } from '../store.js';
-import { renderSessionStatusUI } from './editor.js';
 
 export function saveDraftToLocal() {
   try {
@@ -21,8 +20,12 @@ export function loadDraftFromLocal() {
   }
 }
 
+// Status-Pille des Editors (meldet ui/editorEvents.js an; draft.js importiert den Editor nicht)
+let dirtyChanged = () => {};
+export function onDirtyChange(render) { dirtyChanged = render; }
+
 export function markDirty() {
   store.isDirty = true;
   saveDraftToLocal();
-  renderSessionStatusUI();
+  dirtyChanged();
 }

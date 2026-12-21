@@ -1,4 +1,4 @@
-// PNG-Export, Teilen und Datei-Downloads.
+// PNG-Export, Teilen, Datei-Downloads und Vollbild-Vorschau (Zoom).
 import { PLOT_PNG, hasShotPlotImage, layoutCompetitionReport, renderCompetitionReportTo, renderShotPlotTo } from '../core/canvas.js';
 import { isCompetition } from '../core/competition.js';
 import { buildExportFilename, buildPlotFilename, buildReportFilename } from '../core/format.js';
@@ -8,7 +8,6 @@ import { byId } from './dom.js';
 import { hideModal, showModal } from './modal.js';
 import { entryCanvas, renderEntryCanvas } from './entryView.js';
 import { canvas, renderCanvas } from './preview.js';
-import { closeZoomModal, openZoomModal, showZoomModal } from './dialogs.js';
 
 // Was gerade exportiert wird: in der Ansicht der angezeigte Eintrag, sonst der Eintrag im Erfassen-Modus
 export function getExportTarget() {
@@ -220,6 +219,23 @@ function downloadZoom() {
 }
 
 const ZOOM_ALT = { report: 'Bewerbsbericht', plot: 'Trefferbild', graphic: 'Vollbild-Vorschau der Trainingsgrafik' };
+
+// Vollbild-Vorschau der Grafik (Erfassen bzw. Eintrag-Ansicht)
+export function openZoomModal() {
+  setZoomImage('graphic', getExportTarget().canvas.toDataURL('image/png'), 'Vorschau 1920 × 1080 px (16:9)');
+  prepareExports();
+  showZoomModal();
+  showGraphicBlobInZoom();
+}
+
+// Vollbild-Ansicht zeigen (Bild vorher mit setZoomImage setzen)
+export function showZoomModal() {
+  showModal('zoomModal', { dismiss: closeZoomModal });
+}
+
+export function closeZoomModal() {
+  hideModal('zoomModal');
+}
 
 let zoomUrl = null;
 export function setZoomImage(kind, src, title) {

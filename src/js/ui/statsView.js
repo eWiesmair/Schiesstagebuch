@@ -12,6 +12,7 @@ import { store } from '../store.js';
 import { byId } from './dom.js';
 import { populateFilterDropdowns } from './logbook.js';
 import { openEntryView } from './entryView.js';
+import { registerView } from './router.js';
 
 export function renderStatsView() {
   populateFilterDropdowns();
@@ -292,6 +293,7 @@ function renderWeaponStatsTable() {
 
 // Analyse: Filter und Kennzahl des Verlaufs
 export function bindStatsEvents() {
+  registerView('stats', { render: renderStatsView });
   // Statistik-Filter & Chart-Metrik
   ['statsFilterWeapon', 'statsFilterDistance', 'statsFilterMode', 'statsFilterType'].forEach(id => {
     byId(id).addEventListener('change', renderStatsView);

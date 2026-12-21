@@ -19,8 +19,8 @@ import { renderAllEditorUI } from './editor.js';
 import { shareOrDownload } from './export.js';
 import { bindImportUndoEvents, runImportWithUndo, setImportUndoRefresh, showImportToast } from './importUndo.js';
 import { bindMasterShareEvents, importSharedMasterData, refreshAfterMasterImport } from './masterShare.js';
+import { refreshView } from './router.js';
 import { openAllSetupCards } from './setupCards.js';
-import { bindSettingsNav, renderBackupView } from './settingsNav.js';
 import { openSharedImportModal } from './sharedImport.js';
 import { markBackupDone } from './storage.js';
 import { confirmEmptyTrash, moveSessionsToTrash, restoreSessionsFromTrash } from './trash.js';
@@ -141,7 +141,7 @@ async function applyImport(parsed, current, plan, selection) {
       // Einträge (auch ältere ohne IDs) mit den zusammengeführten Stammdaten verknüpfen
       await refreshAfterMasterImport();
     });
-    if (store.activeView === 'backup') renderBackupView(); // Schalter, Zeile „Rückgängig“
+    refreshView('backup'); // Schalter, Zeile „Rückgängig“
     showImportToast(`Backup: ${result.added} neu, ${result.updated} aktualisiert`, undo);
   } catch (err) {
     console.error('Import fehlgeschlagen:', err);
@@ -152,7 +152,6 @@ async function applyImport(parsed, current, plan, selection) {
 // Einstellungen: Backup, Stammdaten-Datei, Import rückgängig, Tagebuch leeren, Papierkorb (Unterseiten: ui/settingsNav.js)
 export function bindBackupEvents() {
   bindCollapsibleSections('#viewBackup');
-  bindSettingsNav();
   byId('btnExportJson').addEventListener('click', exportJsonBackup);
   byId('inputImportJson').addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];

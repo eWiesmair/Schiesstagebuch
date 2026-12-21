@@ -5,12 +5,14 @@ import { loadMasterTemplate } from './masterShare.js';
 import { bindBallisticsEvents } from './ballistics.js';
 import { dismissTopModal } from './modal.js';
 import { byId } from './dom.js';
-import { switchView } from './editor.js';
+import { registerView, switchView } from './router.js';
+import { renderHomeView } from './home.js';
 import { newRecord, openRecordEditor, recordBack } from './itemPage.js';
 import { gotoMaster } from './master.js';
 import { openCaptureFromHome, startNewSession } from './editorSession.js';
 
 export function bindNavigationEvents() {
+  registerView('home', { render: renderHomeView });
   // Navigation: Logo links oben -> Home-Screen, von dort in die Bereiche
   [
     ['btnHeaderHome', 'home'], ['homeTileLogbook', 'logbook'], ['homeRowLogbook', 'logbook'],
