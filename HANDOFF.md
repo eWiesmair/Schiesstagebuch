@@ -1,9 +1,14 @@
 # HANDOFF
-- **Datum:** 2026-12-21 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #215 „Bereich 2: T7 Teilung“, Basis main nach #214) | **Status:** `stabil`
+- **Datum:** 2026-12-21 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #216 „Code-Analyse 2: Bereich 3 analysiert“, nur Doku, Basis main nach #215) | **Status:** `stabil`
 
 ## Aktueller Stand
+- **Neu (dieser PR #216, nur Doku):** `docs/Code-Analyse-2.md` Abschnitt „3. Einstellungen, Daten und Sync“, Entscheide R1–R6 offen (❓):
+  - U1 Router/Import-Kreise: `madge` 54 Kreise (vorher 68), 50 UI-Dateien in einem Knäuel; Ursachen `switchView` in `ui/editor.js` (importiert alle Ansichten), `ui/dialogs.js` → `ui/export.js` (Zoom), `ui/draft.js` → `editor.js` (Status-Pille) → `ui/router.js` mit `registerView`, `ui/zoom.js`, `onDirtyChange`.
+  - U2 Laden aus der DB 2× (`main.js` `init`, `ui/cloudSync.js` `reloadFromDb`) → `loadStoreFromDb()`.
+  - U3 geteilte Einstellungen an 4 Stellen (`SYNC_SETTINGS`, `BACKUP_SETTING_DEFAULTS/LABELS`, `loadSettingsFromDb` + 3× `set…Enabled`, Schalter in `renderBackupView`) → Tabelle `SETTINGS` im Kern.
+  - U4 `renderBackupView` zeichnet alle Unterseiten (7 Aufrufer), Zähler von Hand neben `MASTER_LISTS` → nur offene Seite. U5 `ui/backup.js` (3 Themen), Datenbank-Seite in `ui/cloudSync.js` → `masterShare.js`, `dbView.js`. U6 `core/db.js` ➖ lassen.
 - **Code-Analyse 2, Bereich 2 Einträge abgeschlossen (#210–#215, alles ohne sichtbare Änderung):**
-  - **#215 T7 (dieser PR):** `ui/sessions.js` entfällt → `ui/sessionStore.js` (Tagebuch im Speicher: laden, verknüpfen, `upsert`/`remove`, `applyMasterDataChange`, `renderSessionViews`) + `ui/editorSession.js` (speichern, laden, Vorlage, neu, zurück, löschen). Setup aus `ui/editor.js` (302 → 120 Zeilen) → `ui/editorSetup.js`. `pickDiscipline` → `pickTemplateFields(source, { sensor })` in `core/model.js` (Test). Verifiziert: Lint, Build, 827 Unit-Tests, volle E2E 251 + 1 übersprungen.
+  - **#215 T7:** `ui/sessions.js` entfällt → `ui/sessionStore.js` (Tagebuch im Speicher: laden, verknüpfen, `upsert`/`remove`, `applyMasterDataChange`, `renderSessionViews`) + `ui/editorSession.js` (speichern, laden, Vorlage, neu, zurück, löschen). Setup aus `ui/editor.js` (302 → 120 Zeilen) → `ui/editorSetup.js`. `pickDiscipline` → `pickTemplateFields(source, { sensor })` in `core/model.js` (Test). Verifiziert: Lint, Build, 827 Unit-Tests, volle E2E 251 + 1 übersprungen.
   - **#214 T6:** `core/analysis.js` (Tests): `matchesEntryFilter` (Tagebuch + Analyse), `getEntryFilterOptions`, `summarizeAnalysis`, `aggregateByWeapon`, `scoreRatio`; `logbook.js`/`statsView.js` zeigen nur an. Bildvergleich 0 Pixel.
   - **#213 T2+T3+T9:** `ui/editorChange.js`: `openInEditor`, `confirmDiscard` (4 Rückfragen „ungespeichert“, Texte unverändert), `confirmHitLoss` (6 Rückfragen „Treffer gehen verloren“), `commitEditorChange` (statt 13× `markDirty(); renderAllEditorUI();`). Tastenfeld einmal je Zeichnen, IPSC-Karte bekommt Kennzahlen. Neuer E2E-Test `e2e/hitLoss.spec.js`.
   - **#212 T1:** `ui/roundsGrid.js` (`buildRoundRow`, `applyTileStyle`) für Editor und Eintrag-Ansicht; `getSlotColumns` (Test). Bildvergleich 0 Pixel.
@@ -29,7 +34,7 @@
 - Gelten weiter: neue Stammdaten-Liste = `MASTER_LISTS` + `SYNC_LIST_KINDS`; Escape = Zurück-Taste; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- Code-Analyse 2: Bereiche 3–6 nicht analysiert. Für Bereich 3 notiert: 68 Import-Kreise in `ui/` (Ursache `ui/editor.js` als Router, `switchView` überall importiert); Router löst sich erst dort.
+- Code-Analyse 2: Bereich 3 analysiert, wartet auf Entscheide R1–R6; Bereiche 4–6 nicht analysiert.
 - „Scheibe wechseln“ (Wertungsmodus mit kleinerem Höchstwert) ohne eigenen E2E-Test (gleicher Baustein `confirmHitLoss`).
 - ESLint erkennt fehlende Exporte nicht (nur der Build); nach Export-Änderungen immer `npm run build`.
 - UI-Module ohne Unit-Tests; nur über E2E abgesichert.
@@ -41,4 +46,5 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2 (inkl. Chip-Stile in 8 Dateien), Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Code-Analyse 2 Bereich 3 (Einstellungen, Daten und Sync: DB, Backup, Cloud, Papierkorb, Teilen, Navigation/Router) analysieren, in `docs/Code-Analyse-2.md` als „## 3.“ eintragen (Befunde, Entscheide als A/B/C mit Empfehlung) und für die Entscheide des Nutzers anhalten.
+- Nutzer entscheidet R1–R6 (Bereich 3). Empfehlung je A: R1 Router mit Anmeldung + Zoom lösen + Status per Anmeldung · R2 Tabelle `SETTINGS` · R3 `loadStoreFromDb()` · R4 nur offene Seite zeichnen + `backup.js`/`cloudSync.js` teilen · R5 `core/db.js` lassen · R6 Reihenfolge R3+R2 → R4 → R1, je PR, selbst mergen.
+- Danach Bereich 3 umsetzen; `docs/Code-Analyse-2.md` nach jedem PR aktualisieren.
