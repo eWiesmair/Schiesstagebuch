@@ -10,7 +10,7 @@ import { clearMismatchedAmmo, renderAmmoPresetsUI } from './ammo.js';
 import { renderBackupView } from './backup.js';
 import { openConfirm } from './dialogs.js';
 import { renderDisciplineUI } from './discipline.js';
-import { addCurrentOption, addOption, byId, fillSelect } from './dom.js';
+import { addCurrentOption, addOption, byId, fillDatalist, fillSelect } from './dom.js';
 import { markDirty } from './draft.js';
 import { renderKeypadUI, renderRoundsUI } from './hits.js';
 import { renderHomeView } from './home.js';
@@ -97,14 +97,7 @@ export function renderSessionStatusUI() {
 
 // Vorschläge für Freitextfelder (Bewerbsname) aus bisherigen Einträgen
 export function renderDatalists() {
-  const fill = (id, values) => {
-    const dl = byId(id);
-    dl.innerHTML = '';
-    [...new Set(values.map(v => String(v || '').trim()).filter(Boolean))].sort().forEach(v => {
-      const o = document.createElement('option'); o.value = v; dl.appendChild(o);
-    });
-  };
-  fill('competitionNameDatalist', store.sessions.map(s => s.competitionName));
+  fillDatalist('competitionNameDatalist', store.sessions.map(s => String(s.competitionName || '').trim()).sort());
 }
 
 export function renderTabsUI() {
@@ -260,19 +253,8 @@ function renderDistanceChips() {
 function renderProfileSelect() {
   const select = byId('selectScoringProfile');
   const current = findProfileForState(store.scoringProfiles, store.state);
-  select.innerHTML = '';
-  sortByName(store.scoringProfiles).forEach(p => {
-    const opt = document.createElement('option');
-    opt.value = p.id;
-    opt.textContent = p.name;
-    select.appendChild(opt);
-  });
-  if (!current) {
-    const opt = document.createElement('option');
-    opt.value = '';
-    opt.textContent = store.scoringProfiles.length ? '— Wertungsmodus wählen —' : '— Noch keine Wertungsmodi in den Stammdaten —';
-    select.insertBefore(opt, select.firstChild);
-  }
+  const empty = store.scoringProfiles.length ? '— Wertungsmodus wählen —' : '— Noch keine Wertungsmodi in den Stammdaten —';
+  fillSelect(select, sortByName(store.scoringProfiles).map(p => [p.id, p.name]), { first: current ? null : ['', empty] });
   select.value = current ? current.id : '';
 }
 

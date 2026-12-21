@@ -1,7 +1,7 @@
 // Trainingsnachweis (Druck / PDF): Zeitraum, Filter, Kennzahlen und HTML-Dokument – reine Funktionen.
 import { formatAwardResult, formatPlacement, getCompetitionName, isCompetition } from './competition.js';
 import { SESSION_TYPES, SESSION_TYPE_IDS } from './constants.js';
-import { escapeHtml, formatCount, formatHitFactor, formatShortDate, plural, toIsoDate } from './format.js';
+import { escapeHtml, formatCount, formatHitFactor, formatShortDate, isIsoDate, plural, toIsoDate } from './format.js';
 import { findProfileForState } from './profiles.js';
 import { cloneSessionToEditor, getCountedShots, getWeaponLabel } from './model.js';
 import { describeFederation, describeMembership } from './people.js';
@@ -33,7 +33,6 @@ export const DEFAULT_RECORD_OPTIONS = {
 
 const MONTHS = ['Jän', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 const WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 // Gespeicherte Optionen in gültige Form bringen (unbekannte Werte -> Standard)
 export function sanitizeRecordOptions(raw) {
@@ -41,8 +40,8 @@ export function sanitizeRecordOptions(raw) {
   const bool = (k) => (typeof src[k] === 'boolean' ? src[k] : DEFAULT_RECORD_OPTIONS[k]);
   return {
     period: RECORD_PERIODS.some(p => p.id === src.period) ? src.period : DEFAULT_RECORD_OPTIONS.period,
-    from: ISO.test(src.from || '') ? src.from : '',
-    to: ISO.test(src.to || '') ? src.to : '',
+    from: isIsoDate(src.from) ? src.from : '',
+    to: isIsoDate(src.to) ? src.to : '',
     excludedTypes: sanitizeExcludedTypes(src),
     showResults: bool('showResults'),
     showSignatureColumn: bool('showSignatureColumn'),
@@ -100,8 +99,8 @@ export function resolveRecordPeriod(period, todayIso, custom = {}) {
   const day = Math.min(today.getDate(), new Date(y - 1, today.getMonth() + 1, 0).getDate());
   const yearAgo = new Date(y - 1, today.getMonth(), day + 1, 12);
   if (period === 'custom') {
-    let from = ISO.test(custom.from || '') ? custom.from : toIsoDate(yearAgo);
-    let to = ISO.test(custom.to || '') ? custom.to : todayIso;
+    let from = isIsoDate(custom.from) ? custom.from : toIsoDate(yearAgo);
+    let to = isIsoDate(custom.to) ? custom.to : todayIso;
     if (from > to) [from, to] = [to, from];
     return { from, to };
   }
@@ -132,7 +131,7 @@ export function filterRecordSessions(sessions, { from, to, types = null, locatio
   const wanted = Array.isArray(locations) ? new Set(locations.map(l => String(l).trim().toLowerCase())) : null;
   const wantedTypes = Array.isArray(types) ? new Set(types) : null;
   return (sessions || [])
-    .filter(s => ISO.test(s.date || '') && (!from || s.date >= from) && (!to || s.date <= to))
+    .filter(s => isIsoDate(s.date) && (!from || s.date >= from) && (!to || s.date <= to))
     .filter(s => !wantedTypes || wantedTypes.has(getSessionType(s)))
     .filter(s => !wanted || wanted.has(locationKey(s).toLowerCase()))
     .sort(chronological);
@@ -164,7 +163,7 @@ export const countTermine = (sessions) => new Set(sessions.map(recordTerminKey).
 export function buildMonthStrip(from, to, allSessions) {
   const sessions = allSessions.filter(isCountedSession);
   const out = [];
-  if (!ISO.test(from || '') || !ISO.test(to || '')) return out;
+  if (!isIsoDate(from) || !isIsoDate(to)) return out;
   let [y, m] = from.split('-').map(Number);
   const [ty, tm] = to.split('-').map(Number);
   while ((y < ty || (y === ty && m <= tm)) && out.length < 120) {

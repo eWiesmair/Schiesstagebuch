@@ -1,5 +1,5 @@
 // Munitions-Datensätze und Kaliber-Erkennung (reine Funktionen).
-import { cleanText, compareAlphanumeric, formatPlain } from './format.js';
+import { cleanText, compareAlphanumeric, formatFixed, formatPlain } from './format.js';
 import { createId, MS_PER_FPS, sanitizeList, toNumberOrNull } from './util.js';
 
 // Vereinheitlicht Kaliber-Schreibweisen für den Vergleich:
@@ -71,12 +71,11 @@ export function formatBulletWeight(weight) {
 }
 
 const GRAMS_PER_GRAIN = 0.06479891;
-const deNumber = (n, digits) => n.toFixed(digits).replace('.', ',');
 
 // "2,59 g" aus grain ('' ohne Gewicht)
 export function formatBulletWeightGrams(weight) {
   const n = Number(weight);
-  return weight && Number.isFinite(n) && n > 0 ? `${deNumber(n * GRAMS_PER_GRAIN, 2)} g` : '';
+  return weight && Number.isFinite(n) && n > 0 ? `${formatFixed(n * GRAMS_PER_GRAIN, 2)} g` : '';
 }
 
 /* ------------------------- Geschwindigkeitsklasse ------------------------- */

@@ -4,12 +4,12 @@
 import { compareEntriesByDate, summarizeEntry } from '../core/entry.js';
 import { formatShortDate, plural } from '../core/format.js';
 import { cloneSessionToEditor, getWeaponLabel } from '../core/model.js';
-import { getSessionType, getSessionTypeLabel } from '../core/scoring.js';
 import { getSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
 import { byId, fillSelect } from './dom.js';
 import { openEntryView } from './entryView.js';
 import { startNewSession } from './sessions.js';
+import { getSessionType, getSessionTypeLabel } from '../core/sessionType.js';
 
 const FILTER_IDS = ['filterYear', 'filterWeapon', 'filterDistance', 'filterMode', 'filterType'];
 const LOGBOOK_PAGE_SIZE = 50;

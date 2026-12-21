@@ -2,8 +2,7 @@
 import { escapeHtml, formatGermanDecimal, formatHitFactor, formatShortDate, plural } from '../core/format.js';
 import { getWeaponLabel } from '../core/model.js';
 import { getCompetitionName } from '../core/competition.js';
-import { getSessionType } from '../core/scoring.js';
-import { isShootingSession } from '../core/sessionType.js';
+import { getSessionType, isShootingSession } from '../core/sessionType.js';
 import {
   aggregateYearly, analyzeTrend, linearRegression, TREND_CHART_YEARLY_FROM, TREND_MIN_ENTRIES, TREND_STABLE_POINTS
 } from '../core/trend.js';

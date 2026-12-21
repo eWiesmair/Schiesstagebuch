@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND } from '../src/js/core/constants.js';
 import {
-  cloneSessionToEditor, countHitsOutside, createEmptyRounds, createNewEditorState, getShotsFired, getTargetPlan, normalizeRounds,
+  clearRows, cloneSessionToEditor, countHitsOutside, createEmptyRounds, createNewEditorState, getShotsFired, getTargetPlan, normalizeRounds,
   normalizeShotCount, reshapeIpscRows, resolveFormat
 } from '../src/js/core/model.js';
 
@@ -184,5 +184,12 @@ describe('Arten ohne Schussdaten', () => {
     const shots = cloneSessionToEditor({ ...base, sessionType: 'ceremony', shotCount: '30' });
     expect(shots.shotCount).toBe(30);
     expect(getShotsFired(shots, 0)).toBe(30);
+  });
+});
+
+describe('clearRows', () => {
+  it('leert jede Zelle und behält die Form', () => {
+    expect(clearRows([['10', 'X'], ['9', '', 'N/A']])).toEqual([['', ''], ['', '', '']]);
+    expect(clearRows(null)).toEqual([]);
   });
 });

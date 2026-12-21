@@ -1,6 +1,6 @@
 // Bedienelemente des Editors: Speichern/Zurück, Tabs, Tastenfeld, Setup-Felder, Tastatur, Warnung beim Schließen.
 import { getTargetPlan, getTodayIso, normalizeRows } from '../core/model.js';
-import { getRingMax, getRoundsCount, getShotsPerRound } from '../core/scoring.js';
+import { getRoundsCount, getShotsPerRound } from '../core/scoring.js';
 import { store } from '../store.js';
 import { selectAmmoById } from './ammo.js';
 import { deleteWithUndo, showToast } from './dialogs.js';
@@ -9,7 +9,7 @@ import { byId, CURRENT_OPTION } from './dom.js';
 import { bindSensorEvents } from './sensor.js';
 import { markDirty } from './draft.js';
 import { renderAllEditorUI, renderSetupUI, renderTabsUI, selectRangeById, selectScoringProfileById, selectWeaponById, selectWeaponCaliber } from './editor.js';
-import { getKeypadTokens, handleBackspace, setIpscTime, stepIpscPenalty, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
+import { keyToken, handleBackspace, setIpscTime, stepIpscPenalty, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
 import { renderCanvas } from './preview.js';
 import { confirmDeleteSession, returnFromEditorToEntry, saveCurrentSession } from './sessions.js';
 import { bindSetupCards } from './setupCards.js';
@@ -165,25 +165,9 @@ export function bindEditorEvents() {
     if (e.key === 'ArrowDown') { e.preventDefault(); selectSlot(store.activeRound + 1, store.activeShot, true); return; }
     if (e.key === 'ArrowUp') { e.preventDefault(); selectSlot(store.activeRound - 1, store.activeShot, true); return; }
 
-    const k = e.key.toUpperCase();
-    if (store.state.scoringMode === 'plates') {
-      // Fallscheiben: S/T/1 = getroffen, M/F/0 = Fehler
-      const token = { S: 'S', T: 'S', 1: 'S', M: 'M', F: 'M', 0: 'M' }[k];
-      if (token) { e.preventDefault(); handleHitInput(token); }
-    } else if (store.state.scoringMode === 'ipsc') {
-      const token = k === 'N' ? 'N/A' : k;
-      if (getKeypadTokens().includes(token)) { e.preventDefault(); handleHitInput(token); }
-    } else {
-      // Tastatur: 0–9 direkt, T/+/* = 10, E = 11 (Elf); nur Werte bis zum Höchstwert; N = nicht gewertet
-      const ringMax = getRingMax(store.state);
-      let token = null;
-      if (k === 'N') { e.preventDefault(); handleHitInput('N/A'); return; }
-      if (k === 'X') token = 'X';
-      else if (/^[0-9]$/.test(k)) token = k;
-      else if (k === 'T' || e.key === '+' || e.key === '*') token = '10';
-      else if (k === 'E') token = '11';
-      if (token && (token === 'X' || Number(token) <= ringMax)) { e.preventDefault(); handleHitInput(token); }
-    }
+    // Tasten je Wertungsart (core/scoring.js tokenForKey): nur was das Tastenfeld gerade anbietet
+    const token = keyToken(e.key);
+    if (token) { e.preventDefault(); handleHitInput(token); }
   });
 
 

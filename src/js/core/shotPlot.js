@@ -1,5 +1,6 @@
 // Trefferbild: Lage der Treffer auf der Scheibe (mm), Ringwert aus Lage und Kaliber, Gruppen-Kennzahlen.
 // Koordinaten in mm ab Scheibenmitte: x nach rechts, y nach oben (positiv = hoch).
+import { formatFixed, formatPlain } from './format.js';
 import { isRingMode } from './scoring.js';
 import { getTargetGeometry } from './targets.js';
 import { parseDecimal, roundTo } from './util.js';
@@ -188,8 +189,6 @@ const SIGHT_CORRECTION_WEAPONS = ['ar', 'precision'];
 const MAX_DISTANCE_M = 3000;
 const METERS_PER_YARD = 0.9144;
 
-const deFixed = (n, digits) => n.toFixed(digits).replace('.', ',');
-
 /**
  * Distanz aus dem Freitextfeld lesen: „50m“, „50 m“, „50 Meter“, „25“ (Meter), „100 yd“/„100 Yards“.
  * Ergebnis { meters, label } (label z. B. „50 m“, „100 yd“) oder null (leer, unlesbar oder außerhalb 1–3000 m).
@@ -201,7 +200,7 @@ export function parseDistance(text) {
   const yards = /^y/i.test(m[2] || '');
   const meters = yards ? value * METERS_PER_YARD : value;
   if (!(meters >= 1 && meters <= MAX_DISTANCE_M)) return null;
-  return { meters, label: `${m[1].replace('.', ',')} ${yards ? 'yd' : 'm'}` };
+  return { meters, label: `${formatPlain(m[1])} ${yards ? 'yd' : 'm'}` };
 }
 
 /** Zeigt der Eintrag eine Visierkorrektur? Langwaffen (AR, Präzision) und Einträge ohne Waffe. */
@@ -214,7 +213,7 @@ export function isSightCorrectionWeapon(state) {
 function axisCorrection(mrad, pos, neg) {
   const abs = Math.abs(mrad);
   const zero = Math.round(abs * 100) === 0;
-  return { arrow: zero ? '' : (mrad > 0 ? pos : neg), mrad: deFixed(zero ? 0 : abs, 2), moa: deFixed(zero ? 0 : abs * MOA_PER_MRAD, 1) };
+  return { arrow: zero ? '' : (mrad > 0 ? pos : neg), mrad: formatFixed(zero ? 0 : abs, 2), moa: formatFixed(zero ? 0 : abs * MOA_PER_MRAD, 1) };
 }
 
 /**
@@ -231,7 +230,7 @@ export function getGroupAngles(state, group) {
   const correction = group.count >= MIN_CORRECTION_SHOTS && isSightCorrectionWeapon(state)
     ? { up: axisCorrection(toMrad(-group.meanY), '↑', '↓'), right: axisCorrection(toMrad(-group.meanX), '→', '←') }
     : null;
-  return { distance: dist.label, spread: { mrad: deFixed(spread, 2), moa: deFixed(spread * MOA_PER_MRAD, 1) }, correction };
+  return { distance: dist.label, spread: { mrad: formatFixed(spread, 2), moa: formatFixed(spread * MOA_PER_MRAD, 1) }, correction };
 }
 
 const axisText = (a) => `${a.arrow ? `${a.arrow} ` : ''}${a.mrad} mrad (${a.moa} MOA)`;

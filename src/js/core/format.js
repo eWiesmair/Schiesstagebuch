@@ -43,15 +43,20 @@ export function formatSeconds(value) {
   return value === null || value === undefined || value === '' ? '–' : Number(value).toFixed(2).replace('.', ',');
 }
 
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Text im Format „JJJJ-MM-TT“ (genau so, ohne Leerzeichen)? */
+export const isIsoDate = (value) => typeof value === 'string' && ISO_DATE.test(value);
+
 export function formatGermanDate(isoDate) {
-  if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return 'DATUM WÄHLEN';
+  if (!isIsoDate(isoDate)) return 'DATUM WÄHLEN';
   const [y, m, d] = isoDate.split('-').map(Number);
   const monthLabel = GERMAN_MONTHS[(m - 1 + 12) % 12] || 'JAN';
   return `${String(d).padStart(2, '0')}. ${monthLabel} ${y}`;
 }
 
 export function formatShortDate(isoDate) {
-  if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return '–';
+  if (!isIsoDate(isoDate)) return '–';
   const [y, m, d] = isoDate.split('-');
   return `${d}.${m}.${y}`;
 }
@@ -64,13 +69,13 @@ export function formatDayMonth(isoDate) {
 
 const pad2 = (n) => String(n).padStart(2, '0');
 
-/** Datum (lokale Zeit) als „JJJJ-MM-TT“. */
 /** Tag als ISO-Text „JJJJ-MM-TT“ (Leerzeichen am Rand entfernt), sonst '' – zum Prüfen gespeicherter Daten. */
 export function cleanIsoDate(value) {
   const s = typeof value === 'string' ? value.trim() : '';
-  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+  return isIsoDate(s) ? s : '';
 }
 
+/** Datum (lokale Zeit) als „JJJJ-MM-TT“. */
 export function toIsoDate(date) {
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 }
@@ -112,7 +117,7 @@ function sanitizeFilePart(str) {
 }
 
 export function buildExportFilename(targetState) {
-  const datePart = /^\d{4}-\d{2}-\d{2}$/.test(targetState.date) ? targetState.date : 'training';
+  const datePart = isIsoDate(targetState.date) ? targetState.date : 'training';
   // DryFire, Weiterbildung, Siegerehrung: Art und Name statt Waffe und Distanz
   const type = SESSION_TYPES[targetState.sessionType];
   if (type && !type.live) {
@@ -124,13 +129,13 @@ export function buildExportFilename(targetState) {
 }
 
 export function buildReportFilename(targetState) {
-  const datePart = /^\d{4}-\d{2}-\d{2}$/.test(targetState.date) ? targetState.date : 'bewerb';
+  const datePart = isIsoDate(targetState.date) ? targetState.date : 'bewerb';
   const name = sanitizeFilePart(targetState.competitionName) || sanitizeFilePart(targetState.weaponName) || 'Bewerb';
   return `${datePart}_Bewerbsbericht_${name}.png`;
 }
 
 export function buildPlotFilename(targetState) {
-  const datePart = /^\d{4}-\d{2}-\d{2}$/.test(targetState.date) ? targetState.date : 'training';
+  const datePart = isIsoDate(targetState.date) ? targetState.date : 'training';
   const name = sanitizeFilePart(targetState.weaponName) || sanitizeFilePart(targetState.discipline) || 'Scheibe';
   return `${datePart}_Trefferbild_${name}.png`;
 }

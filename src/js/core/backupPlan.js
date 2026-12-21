@@ -17,8 +17,8 @@ import { formatCount, formatShortDate, plural } from './format.js';
 import { mergeMantisDeletedIds, SHOOTER_META_KEY, SYNC_LIST_KINDS, SYNC_SETTING_KEYS } from './journal.js';
 import { MASTER_LISTS } from './masterLists.js';
 import { hasShooter, sanitizeShooter } from './people.js';
-import { getSessionTypeLabel } from './scoring.js';
 import { getSessionSummary } from './session.js';
+import { getSessionTypeLabel } from './sessionType.js';
 
 // Reiter des Dialogs in der Reihenfolge der Cloud-Ansicht (SYNC_KINDS)
 const LIST_LABELS = {

@@ -5,7 +5,7 @@ import {
   MAX_IPSC_PENALTY_COUNT, MAX_IPSC_TIME, MAX_SHOTS_PER_ROUND, MAX_SHOT_COUNT, MIN_ROUNDS, MIN_SHOTS_PER_ROUND
 } from './constants.js';
 import { normalizeCompetitionFields } from './competition.js';
-import { toIsoDate } from './format.js';
+import { isIsoDate, toIsoDate } from './format.js';
 import { getMantisIds, normalizeMantisIdList, normalizeSensorRuns, normalizeSensor } from './sensor.js';
 import { getRingMax, normalizeScoringMode } from './scoring.js';
 import { clampInt, parseDecimal } from './util.js';
@@ -20,22 +20,27 @@ export function createEmptyRounds(roundsCount = DEFAULT_ROUNDS_COUNT, shotsPerRo
   return Array.from({ length: roundsCount }, () => Array(shotsPerRound).fill(''));
 }
 
+// Eine Zeile des Rasters auf `length` Felder bringen: Treffer als Text, fehlende Felder leer
+function normalizeRow(row, length) {
+  const src = Array.isArray(row) ? row : [];
+  return Array.from({ length }, (_, s) => (src[s] === null || src[s] === undefined ? '' : String(src[s])));
+}
+
 // Bringt Serien auf die gewünschte Größe: vorhandene Treffer bleiben erhalten,
 // fehlende Felder werden leer ergänzt, überzählige abgeschnitten.
 export function normalizeRounds(arr, roundsCount = DEFAULT_ROUNDS_COUNT, shotsPerRound = DEFAULT_SHOTS_PER_ROUND) {
   const source = Array.isArray(arr) ? arr : [];
-  return Array.from({ length: roundsCount }, (_, r) => {
-    const row = Array.isArray(source[r]) ? source[r] : [];
-    return Array.from({ length: shotsPerRound }, (_, s) => {
-      const v = row[s];
-      return v === null || v === undefined ? '' : String(v);
-    });
-  });
+  return Array.from({ length: roundsCount }, (_, r) => normalizeRow(source[r], shotsPerRound));
 }
 
 // Anzahl eingetragener Treffer
 export function countHits(rounds) {
   return (rounds || []).reduce((acc, row) => acc + row.filter(Boolean).length, 0);
+}
+
+// Alle Treffer leeren, Größe des Rasters bleibt
+export function clearRows(rows) {
+  return (rows || []).map(row => row.map(() => ''));
 }
 
 // Anzahl Treffer, die beim Verkleinern auf rounds × shots wegfallen würden.
@@ -56,7 +61,6 @@ const TARGET_TYPES = ['target', 'wild', 'ipsc', 'plate'];
 // Zielscheiben-Icon, wenn keines gespeichert ist
 export const defaultTargetType = (mode) => ({ ipsc: 'ipsc', plates: 'plate' }[mode] || 'target');
 const text = (v, max = 200) => (v === null || v === undefined ? '' : String(v)).slice(0, max);
-const isoDate = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
 
 /**
  * Ablauf eines Eintrags je Wertung:
@@ -100,13 +104,7 @@ export function getTargetPlan(state) {
 // Treffer-Raster passend zum Plan (Treffer bleiben erhalten, soweit sie hineinpassen)
 export function normalizeRows(arr, plan) {
   const source = Array.isArray(arr) ? arr : [];
-  return plan.map((row, r) => {
-    const src = Array.isArray(source[r]) ? source[r] : [];
-    return Array.from({ length: row.slots }, (_, s) => {
-      const v = src[s];
-      return v === null || v === undefined ? '' : String(v);
-    });
-  });
+  return plan.map((row, r) => normalizeRow(source[r], row.slots));
 }
 
 /**
@@ -171,7 +169,7 @@ export function cloneSessionToEditor(src = {}) {
     createdAt: src.createdAt ? text(src.createdAt, 40) : null,
     updatedAt: src.updatedAt ? text(src.updatedAt, 40) : null,
     sessionType,
-    date: isoDate(src.date) || getTodayIso(),
+    date: isIsoDate(src.date) ? src.date : getTodayIso(),
     ...normalizeCompetitionFields(src),
     // Waffe & Munition (aus den Stammdaten). Verknüpfung über die ID; der Name ist eine Kopie,
     // die beim Laden aus den Stammdaten aktualisiert wird (bleibt erhalten, wenn der Datensatz gelöscht ist).
@@ -242,7 +240,7 @@ function stripUnusedFields(state) {
   if (!type.shooting || state.sessionType !== 'competition' || state.scoringMode !== 'ipsc') state.manualHitFactor = '';
   if (!type.shotCount) state.shotCount = '';
   if (type.shooting) return state;
-  state.rounds = state.rounds.map(row => row.map(() => ''));
+  state.rounds = clearRows(state.rounds);
   Object.assign(state, { ipscTime: '', ipscNoShoots: 0, ipscProcedurals: 0 });
   if (!type.live) Object.assign(state, { ammoId: '', ammo: '' });
   if (!type.distance) state.distance = ''; // Siegerehrung behält die Distanz

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildExportFilename, cleanIsoDate, compareAlphanumeric, escapeHtml, formatCount, formatFixed, formatGermanDate, formatGermanDecimal, formatHitFactor, formatMm1, formatPlain,
-  formatSeconds, formatShortDate, sortByName
+  formatSeconds, formatShortDate, isIsoDate, sortByName
 } from '../src/js/core/format.js';
 
 describe('Formatierung', () => {
@@ -91,5 +91,16 @@ describe('cleanIsoDate', () => {
     expect(cleanIsoDate('2026-12-20T10:00')).toBe('');
     expect(cleanIsoDate(null)).toBe('');
     expect(cleanIsoDate(20261220)).toBe('');
+  });
+});
+
+describe('isIsoDate', () => {
+  it('erkennt nur Zeichenketten der Form JJJJ-MM-TT', () => {
+    expect(isIsoDate('2026-12-20')).toBe(true);
+    expect(isIsoDate('2026-12-20T10:00')).toBe(false);
+    expect(isIsoDate('20.12.2026')).toBe(false);
+    expect(isIsoDate('')).toBe(false);
+    expect(isIsoDate(null)).toBe(false);
+    expect(isIsoDate(20261220)).toBe(false);
   });
 });

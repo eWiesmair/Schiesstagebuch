@@ -2,12 +2,10 @@
 import { SESSION_TYPE_PICKER_ORDER, SESSION_TYPES } from '../core/constants.js';
 import { awardResultUnit, COMPETITION_REPORT_MAX, normalizeAwardResult, normalizePlacementNumber } from '../core/competition.js';
 import { createSensorRun, isEmptySensorRun } from '../core/sensor.js';
-import { countHitsOutside, getTargetPlan, normalizeRounds, normalizeShotCount, reshapeIpscRows, resolveFormat } from '../core/model.js';
-import {
-  describeFormat, describeFormatLong, getRoundsCount, getSessionType, getShotsPerRound, isPlates, isRingMode
-} from '../core/scoring.js';
+import { clearRows, countHits, countHitsOutside, getTargetPlan, normalizeRounds, normalizeShotCount, reshapeIpscRows, resolveFormat } from '../core/model.js';
+import { describeFormat, describeFormatLong, getRoundsCount, getShotsPerRound, isPlates, isRingMode } from '../core/scoring.js';
 import { describeTarget, getInnerLabel } from '../core/targets.js';
-import { canDefineFormat, getSessionTypeConfig, normalizeSessionType } from '../core/sessionType.js';
+import { canDefineFormat, getSessionType, getSessionTypeConfig, normalizeSessionType } from '../core/sessionType.js';
 import { store } from '../store.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
@@ -17,7 +15,7 @@ import { renderAllEditorUI } from './editor.js';
 import { renderIpscScoreCard } from './hits.js';
 import { renderCanvas } from './preview.js';
 import { renderTargetPreview } from './targetSvg.js';
-import { plural } from '../core/format.js';
+import { formatPlain, plural } from '../core/format.js';
 
 
 // Wechsel der Art. DryFire, Weiterbildung und Siegerehrung haben keine Treffer, nur DryFire und Training
@@ -30,7 +28,7 @@ function setSessionType(type) {
   const apply = () => {
     st.sessionType = next;
     if (!t.shooting) {
-      st.rounds = st.rounds.map(row => row.map(() => ''));
+      st.rounds = clearRows(st.rounds);
       store.activeRound = 0;
       store.activeShot = 0;
     }
@@ -39,7 +37,7 @@ function setSessionType(type) {
     renderAllEditorUI();
     showToast(`${t.label} gewählt`);
   };
-  const hits = t.shooting ? 0 : st.rounds.reduce((acc, row) => acc + row.filter(Boolean).length, 0);
+  const hits = t.shooting ? 0 : countHits(st.rounds);
   const runs = t.sensor || !st.sensor ? 0 : (st.sensorRuns || []).filter(r => !isEmptySensorRun(createSensorRun(r))).length;
   const lost = [
     hits ? `${plural(hits, 'eingetragener Treffer wird', 'eingetragene Treffer werden')} entfernt.` : '',
@@ -72,7 +70,7 @@ export function setWithFormat(on) {
     if (next) {
       Object.assign(st, { shotCount: '', awardResult: '', awardMax: '' }); // Ergebnis kommt wieder aus den Treffern
     } else {
-      st.rounds = st.rounds.map(row => row.map(() => ''));
+      st.rounds = clearRows(st.rounds);
       Object.assign(st, { ipscTime: '', ipscNoShoots: 0, ipscProcedurals: 0, manualHitFactor: '' });
       store.activeRound = 0;
       store.activeShot = 0;
@@ -81,7 +79,7 @@ export function setWithFormat(on) {
     renderAllEditorUI();
     showToast(next ? `Ablauf: ${describeFormatLong(st)}` : 'Ohne Ablauf – keine Treffererfassung');
   };
-  const hits = st.rounds.reduce((acc, row) => acc + row.filter(Boolean).length, 0);
+  const hits = countHits(st.rounds);
   if (!next && hits > 0) {
     renderDisciplineUI(); // Häkchen bis zur Bestätigung gesetzt lassen
     openConfirm(
@@ -304,10 +302,9 @@ export function renderDisciplineUI() {
   setInputValue('inputCompetitionName', st.competitionName || '');
   setInputValue('inputPlacement', st.placement === '' || st.placement === undefined ? '' : st.placement);
   setInputValue('inputParticipants', st.participants === '' || st.participants === undefined ? '' : st.participants);
-  const decimal = (v) => (v === '' || v === undefined ? '' : String(v).replace('.', ','));
-  setInputValue('inputAwardResult', decimal(st.awardResult));
-  setInputValue('inputAwardMax', decimal(st.awardMax));
-  setInputValue('inputManualHitFactor', decimal(st.manualHitFactor));
+  setInputValue('inputAwardResult', formatPlain(st.awardResult));
+  setInputValue('inputAwardMax', formatPlain(st.awardMax));
+  setInputValue('inputManualHitFactor', formatPlain(st.manualHitFactor));
   setInputValue('inputCompetitionReport', st.competitionReport || '');
   updateReportCounter();
 
