@@ -265,6 +265,7 @@ Mittel.
   - `confirmHitLoss({ lost, title, message, okLabel, revert }, apply)` an allen 6 Stellen.
   - `commitEditorChange(toast)` ersetzt `markDirty(); renderAllEditorUI();` 13× (`discipline` 4, `editor` 4, `editorEvents` 5).
   - Die übrigen `markDirty()` zeichnen bewusst nur Teile neu (Treffer-Eingabe, IPSC-Strafen, MantisX, Trefferbild) und bleiben so.
+  - Neuer E2E-Test `e2e/hitLoss.spec.js` für die bisher ungetesteten Rückfragen (Ablauf verkleinern, Wertungsart wechseln, Ziele verringern).
 
 ### T4 Treffer zählen und leeren von Hand – ✅ (#211)
 
