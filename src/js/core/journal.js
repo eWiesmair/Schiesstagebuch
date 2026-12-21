@@ -13,6 +13,7 @@
 //       inzwischen anderswo geändert → bei eigener Änderung „beide geändert“). Ältere Journale ohne c:
 //       abgeglichene Einträge (y = r) nehmen u; bei ausstehenden ist die Basis unbekannt.
 import { MAX_MANTIS_DELETED } from './constants.js';
+import { SHARED_SETTINGS } from './settings.js';
 
 const JOURNAL_VERSION = 1;
 // Gespeichert (ab Datenbank-Version 2): Kopf { version, deviceId, seq } in meta, Einträge je Zeile im Store „journal“
@@ -37,14 +38,9 @@ const SHOOTER_RECORD_ID = 'me';
 // MantisX-IDs gelöschter Einträge (der CSV-Import legt sie nicht erneut an): ein Datensatz „mantis:deleted“ { ids }
 export const MANTIS_DELETED_META_KEY = 'mantisDeletedIds';
 const MANTIS_DELETED_RECORD_ID = 'deleted';
-// Geräteübergreifende Einstellungen: je Einstellung ein Datensatz „setting:<Meta-Schlüssel>“ { value }.
-// Bewusst NICHT synchronisiert (gerätebezogen): automatischer Abgleich, Cloud-Zugang/Schlüssel, letztes Backup.
-export const SYNC_SETTINGS = {
-  mantisEnabled: 'boolean',  // Einstellungen → Funktionen: MantisX
-  laserEnabled: 'boolean',   // Einstellungen → Funktionen: Laser Academy
-  ballisticsEnabled: 'boolean', // Einstellungen → Funktionen: Ballistik
-  recordOptions: 'object'    // Optionen des Trainingsnachweises
-};
+// Geräteübergreifende Einstellungen (Tabelle core/settings.js): je Einstellung ein Datensatz „setting:<Meta-Schlüssel>“ { value }.
+// Schlüssel → Typ ('boolean' | 'object')
+export const SYNC_SETTINGS = Object.fromEntries(SHARED_SETTINGS.map(s => [s.key, s.type]));
 export const SYNC_SETTING_KEYS = Object.keys(SYNC_SETTINGS);
 export const isSyncSettingKey = (key) => Object.prototype.hasOwnProperty.call(SYNC_SETTINGS, key);
 // Entfernte Einstellungen, die ältere App-Versionen noch abgleichen (afterSaveOffer: „Nach dem Speichern Backup & PNG

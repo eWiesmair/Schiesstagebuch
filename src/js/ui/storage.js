@@ -1,6 +1,5 @@
 // Speicherschutz, Speicherort, Backup-Erinnerung, Backup teilen und Funktionen (MantisX).
 import { dbGetJournal, dbGetMeta, onJournalChange } from '../core/db.js';
-import { sanitizeRecordOptions } from '../core/record.js';
 import { countChangesSince, describeStorageLocation, detectBrowser } from '../core/storage.js';
 import { store } from '../store.js';
 import { renderBackupView } from './backup.js';
@@ -93,39 +92,27 @@ async function setBackupReminderEnabled(enabled) {
   renderBackupReminderViews();
 }
 
-// Über den Cloud-Abgleich geteilte Einstellungen (journal.js: SYNC_SETTINGS) laden – beim Start und nach dem Einspielen
-export async function loadSettingsFromDb() {
-  store.mantisEnabled = (await dbGetMeta('mantisEnabled', false)) === true;
-  store.laserEnabled = (await dbGetMeta('laserEnabled', false)) === true;
-  store.ballisticsEnabled = (await dbGetMeta('ballisticsEnabled', false)) === true;
-  store.recordOptions = sanitizeRecordOptions(await dbGetMeta('recordOptions', null));
+// Einstellungen → Funktionen: Schalter der geteilten Einstellungen und was danach neu gezeichnet wird
+const FEATURE_TOGGLES = [
+  { key: 'mantisEnabled', toggleId: 'toggleMantis', after: () => { renderDisciplineUI(); renderMantisImport(); } },
+  { key: 'laserEnabled', toggleId: 'toggleLaser', after: () => renderLaserImport() },
+  { key: 'ballisticsEnabled', toggleId: 'toggleBallistics', after: () => renderBallisticsUI() }
+];
+
+/** Schalter der Funktionen auf den Stand der Einstellungen */
+export function renderFeatureToggles() {
+  FEATURE_TOGGLES.forEach(({ key, toggleId }) => { byId(toggleId).checked = store[key]; });
 }
 
-// Einstellungen → Funktionen: MantisX (wird über den Cloud-Abgleich geteilt)
-async function setMantisEnabled(enabled) {
-  store.mantisEnabled = Boolean(enabled);
-  await persist('mantisEnabled', store.mantisEnabled);
-  renderDisciplineUI();
-  renderMantisImport();
-}
-
-// Einstellungen → Funktionen: Laser Academy (wird über den Cloud-Abgleich geteilt)
-async function setLaserEnabled(enabled) {
-  store.laserEnabled = Boolean(enabled);
-  await persist('laserEnabled', store.laserEnabled);
-  renderLaserImport();
-}
-
-// Einstellungen → Funktionen: Ballistik (wird über den Cloud-Abgleich geteilt)
-async function setBallisticsEnabled(enabled) {
-  store.ballisticsEnabled = Boolean(enabled);
-  await persist('ballisticsEnabled', store.ballisticsEnabled);
-  renderBallisticsUI();
+async function setFeatureEnabled({ key, after }, enabled) {
+  store[key] = Boolean(enabled);
+  await persist(key, store[key]);
+  after();
 }
 
 export function bindStorageEvents() {
-  byId('toggleMantis').addEventListener('change', (e) => setMantisEnabled(e.target.checked));
-  byId('toggleLaser').addEventListener('change', (e) => setLaserEnabled(e.target.checked));
-  byId('toggleBallistics').addEventListener('change', (e) => setBallisticsEnabled(e.target.checked));
+  FEATURE_TOGGLES.forEach(toggle => {
+    byId(toggle.toggleId).addEventListener('change', (e) => setFeatureEnabled(toggle, e.target.checked));
+  });
   byId('toggleBackupReminder').addEventListener('change', (e) => setBackupReminderEnabled(e.target.checked));
 }

@@ -19,7 +19,7 @@ import { renderAmmoPresetsUI } from './ammo.js';
 import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { setSectionSummary } from './collapsible.js';
-import { markBackupDone, renderStorageStatus } from './storage.js';
+import { markBackupDone, renderFeatureToggles, renderStorageStatus } from './storage.js';
 import { renderAllEditorUI } from './editor.js';
 import { renderHomeView } from './home.js';
 import { renderBallisticsUI, renderMasterView } from './master.js';
@@ -64,8 +64,7 @@ export function renderBackupView() {
   byId('backupLastExport').textContent = store.lastBackupAt ? formatDateTime(store.lastBackupAt) : 'Noch keines';
 
   byId('toggleBackupReminder').checked = store.backupReminderEnabled;
-  byId('toggleMantis').checked = store.mantisEnabled;
-  byId('toggleLaser').checked = store.laserEnabled;
+  renderFeatureToggles();
   renderBallisticsUI(); // Schalter und Status „Ballistik“
   setSectionSummary('featureKi', 'Verfügbar', 'ok'); // KI-Scheibenfoto: ohne Schalter, immer nutzbar
   renderMantisImport();

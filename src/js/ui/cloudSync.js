@@ -17,12 +17,11 @@ import {
 } from '../core/cloudSync.js';
 import { CryptoError, decryptJson, encryptJson } from '../core/crypto.js';
 import {
-  dbApplyRemoteChanges, dbClearSyncedMarks, dbDeleteMeta, dbGetJournal, dbGetMeta, dbGetTrash, dbKeepLocal, dbMarkSynced,
+  dbApplyRemoteChanges, dbClearSyncedMarks, dbDeleteMeta, dbGetJournal, dbGetMeta, dbKeepLocal, dbMarkSynced,
   dbReadSyncState, dbSetMeta, onJournalChange
 } from '../core/db.js';
 import { formatDateTime, plural } from '../core/format.js';
-import { MANTIS_DELETED_META_KEY, mergeMantisDeletedIds, sanitizeJournal } from '../core/journal.js';
-import { sanitizeTrash } from '../core/trash.js';
+import { sanitizeJournal } from '../core/journal.js';
 import { deleteAllRecords, listRecords, listRecordsSince, putRecord } from '../cloud/firebase.js';
 import { store } from '../store.js';
 import { refreshAfterMasterImport, renderBackupView } from './backup.js';
@@ -34,8 +33,7 @@ import { switchView } from './editor.js';
 import { applyIncomingRecordOptions } from './record.js';
 import { openSharedImportModal } from './sharedImport.js';
 import { shareItemKey } from '../core/share.js';
-import { loadSettingsFromDb } from './storage.js';
-import { readMasterData } from '../core/masterLists.js';
+import { loadStoreFromDb } from './storeLoad.js';
 
 const UPLOAD_PARALLEL = 8;
 
@@ -388,10 +386,7 @@ async function uploadAll(items, markOnly, state, uid, key) {
 
 // Store und Ansichten nach eingespielten Cloud-Ständen neu laden
 async function reloadFromDb() {
-  Object.assign(store, (await readMasterData(dbGetMeta)).values);
-  store.trash = sanitizeTrash(await dbGetTrash());
-  store.mantisDeletedIds = mergeMantisDeletedIds(await dbGetMeta(MANTIS_DELETED_META_KEY, []));
-  await loadSettingsFromDb();
+  await loadStoreFromDb(); // Stammdaten, Einstellungen, MantisX-Löschliste, Papierkorb
   applyIncomingRecordOptions(); // offener Trainingsnachweis-Dialog
   await refreshAfterMasterImport(); // zeichnet auch das Erfassen neu (MantisX-Karte je nach Einstellung)
   if (store.activeView === 'backup') renderBackupView(); // Schalter in den Einstellungen

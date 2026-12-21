@@ -19,7 +19,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 |---|---|---|---|
 | 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | ✅ Analyse (2026-12-20), Entscheide E1–E4 und Umsetzung S1–S6 (#205–#209) |
 | 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | ✅ Analyse (2026-12-20), Entscheide D1–D5 (alle A) und Umsetzung T1–T9 (#211–#215); T10 ➖ |
-| 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | Analyse ✅ (2026-12-21) · Entscheide R1–R6 ❓ |
+| 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | Analyse ✅ (2026-12-21), Entscheide R1–R6 ✅ (alle A) · Umsetzung: R3+R2 ✅ (#217), R4 → R1 ⏳ |
 | 4 | Ballistik | 3.700 | noch nicht analysiert |
 | 5 | Sensor und Import (MantisX, Laser) | 2.200 | noch nicht analysiert |
 | 6 | Grafiken (Canvas) | 1.500 | noch nicht analysiert |
@@ -424,7 +424,7 @@ Groß.
   - Status-Pille über eine Anmeldung statt über einen Import (`onDirtyChange`).
   - Vorher und nachher mit `madge` messen. Ziel: kein Knäuel über die Ansichten hinweg.
 
-### U2 Laden aus der Datenbank 2× – ⏳
+### U2 Laden aus der Datenbank 2× – ✅ (#217)
 
 Klein.
 - `main.js` (`init`) und `ui/cloudSync.js` (`reloadFromDb` nach einem Abgleich) laden den Speicher je von Hand aus der Datenbank:
@@ -432,8 +432,11 @@ Klein.
   - Der Start liest zusätzlich `lastBackupAt`, die Ballistik-Eingaben und den Import-Schnappschuss.
 - Kommt etwas Neues dazu, muss es an beiden Stellen nachgetragen werden. Fehlt es nach dem Cloud-Abgleich, zeigt die App bis zum Neuladen einen alten Stand.
 - Empfehlung: ein Baustein `loadStoreFromDb()` für beide (z. B. in `ui/sessionStore.js` oder einem neuen `ui/storeLoad.js`). Der Start ruft danach nur noch, was nur beim Start nötig ist.
+- Umgesetzt: `ui/storeLoad.js` `loadStoreFromDb()` lädt Stammdaten, geteilte Einstellungen, MantisX-Löschliste und Papierkorb.
+  - Der Start ruft danach nur noch Gerätebezogenes (`lastBackupAt`, Ballistik-Eingaben, Import-Schnappschuss) und räumt den Papierkorb gegen das Tagebuch auf (`loadTrash`).
+  - `loadSettingsFromDb` (`ui/storage.js`) entfällt.
 
-### U3 Geteilte Einstellungen an 4 Stellen beschrieben – ⏳
+### U3 Geteilte Einstellungen an 4 Stellen beschrieben – ✅ (#217)
 
 Mittel.
 - MantisX, Laser Academy, Ballistik und die Optionen des Trainingsnachweises stehen in:
@@ -446,6 +449,11 @@ Mittel.
   - Journal, Backup und UI leiten daraus ab. Laden, Schalter und Speichern laufen als Schleife.
   - `tests/dataConsistency.test.js` prüft die Tabelle mit.
 - An den gespeicherten Daten ändert sich nichts (gleiche Schlüssel). Die Pflicht-Checkliste Datenkonsistenz wird trotzdem abgehakt.
+- Umgesetzt:
+  - `core/settings.js` `SHARED_SETTINGS` (Schlüssel, Typ, Standard, Bezeichnung, Prüfung) und `readSharedSetting`.
+  - `journal.js` `SYNC_SETTINGS` sowie `backup.js` `BACKUP_SETTING_DEFAULTS`/`BACKUP_SETTING_LABELS`/`sanitizeBackupSettings` leiten daraus ab.
+  - `ui/storage.js`: Schalter als Tabelle `FEATURE_TOGGLES` mit einem `setFeatureEnabled` und `renderFeatureToggles` statt 3× von Hand.
+  - Tests: `tests/settings.test.js`; `dataConsistency` prüft Typ, Standard, Bezeichnung und Startwert in `store.js`.
 
 ### U4 Einstellungen-Ansicht zeichnet immer alle Seiten – ⏳
 
@@ -485,7 +493,7 @@ Mittel.
 - E2E: `backup`, `backupReminder`, `trash`, `importUndo`, `share`, `navigation`, `about`, `emptyApp`, dazu `e2e-firebase/` (Abgleich gegen Emulatoren) und `e2e-perf`.
 - Lücke: Die Einstellungen-Tabelle aus U3 bekommt Unit-Tests; der Router (U1) ist nur über E2E (`navigation`) abgesichert.
 
-### Entscheidungen – ❓
+### Entscheidungen – ✅ (Nutzer 2026-12-21: „setze um lt deiner Empfehlung“, alle A)
 
 | # | Frage | Optionen | Empfehlung |
 |---|---|---|---|

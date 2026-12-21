@@ -1,7 +1,6 @@
 // Einstiegspunkt: Datenbank öffnen, Zustand wiederherstellen, UI starten.
 import { DB_OUTDATED_EVENT, dbDeleteMeta, dbGetMeta, dbSetMeta, dbUpdateJournal, openDatabase } from './core/db.js';
 import { applyProfileToState, findProfileForState } from './core/profiles.js';
-import { MANTIS_DELETED_META_KEY, mergeMantisDeletedIds } from './core/journal.js';
 import { cloneSessionToEditor, createNewEditorState } from './core/model.js';
 import { linkSessionRefs } from './core/refs.js';
 import { store } from './store.js';
@@ -23,7 +22,8 @@ import { loadBallisticsCalc } from './ui/ballistics.js';
 import { bindMasterEvents } from './ui/master.js';
 import { bindProofEvents } from './ui/proof.js';
 import { renderCanvas } from './ui/preview.js';
-import { bindStorageEvents, initBackupReminder, loadSettingsFromDb, requestPersistentStorage } from './ui/storage.js';
+import { bindStorageEvents, initBackupReminder, requestPersistentStorage } from './ui/storage.js';
+import { loadStoreFromDb } from './ui/storeLoad.js';
 import { fillImportNamesOnce, refreshSessionsFromDb } from './ui/sessionStore.js';
 import { loadTrash } from './ui/trash.js';
 import { loadImportUndo } from './ui/importUndo.js';
@@ -36,7 +36,6 @@ import { bindSuggestEvents } from './ui/suggest.js';
 import { bindItemPageEvents } from './ui/itemPage.js';
 import { bindMoveRunEvents } from './ui/moveRun.js';
 import { bindSharedImportEvents } from './ui/sharedImport.js';
-import { readMasterData } from './core/masterLists.js';
 
 // Entfernter Direkt-Sync (verknüpfte Backup-Datei) und entfernte Einstellungen: Reste älterer Versionen löschen.
 // Nur löschen, nie lesen – manche Chrome-Versionen stürzen beim Lesen gespeicherter Datei-Verknüpfungen ab.
@@ -82,16 +81,14 @@ async function init() {
     await openDatabase();
     // Stammdaten (Tabelle core/masterLists.js); Wertungsmodi und Scheiben: eine neue App startet ohne
     // (Vorlage über „Vorlage laden“ oder selbst anlegen)
-    const master = await readMasterData(dbGetMeta);
-    Object.assign(store, master.values);
-    for (const [key, list] of Object.entries(master.persist)) await dbSetMeta(key, list);
+    // dazu geteilte Einstellungen, MantisX-Löschliste und Papierkorb (ui/storeLoad.js, wie nach dem Cloud-Abgleich)
+    const created = await loadStoreFromDb();
+    for (const [key, list] of Object.entries(created)) await dbSetMeta(key, list);
     store.lastBackupAt = await dbGetMeta('lastBackupAt', null);
-    await loadSettingsFromDb();
     await loadBallisticsCalc();
-    store.mantisDeletedIds = mergeMantisDeletedIds(await dbGetMeta(MANTIS_DELETED_META_KEY, []));
     await refreshSessionsFromDb();
     await fillImportNamesOnce();
-    await loadTrash();
+    await loadTrash(); // Abgelaufenes und wieder Vorhandenes (braucht das Tagebuch) entfernen
     await loadImportUndo(); // Schnappschuss vor dem letzten Import (nach 30 Tagen verworfen)
     // Änderungsprotokoll für den Server-Sync anlegen bzw. mit dem Datenbestand abgleichen
     await dbUpdateJournal();
