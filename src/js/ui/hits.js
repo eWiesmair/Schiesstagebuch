@@ -38,12 +38,12 @@ export function renderRoundsUI() {
     `${getRowLabel(current).long} • ${slotName} ${store.activeShot + 1} / ${rowLength(store.activeRound)}`;
   byId('btnKeyNextRoundLabel').textContent = isIpscMode ? 'Nächstes Ziel' : 'Nächste Runde';
   renderKeypadUI();
-  renderIpscScoreCard();
+  renderIpscScoreCard(stats);
   renderShotPlotButton();
 }
 
-// IPSC: Zeit, No-Shoots, Verfahrensfehler und das Ergebnis nach Strafen
-export function renderIpscScoreCard() {
+// IPSC: Zeit, No-Shoots, Verfahrensfehler und das Ergebnis nach Strafen (stats: schon berechnete Kennzahlen)
+export function renderIpscScoreCard(stats = null) {
   const isIpscMode = store.state.scoringMode === 'ipsc';
   byId('ipscScoreCard').classList.toggle('hidden', !isIpscMode);
   if (!isIpscMode) return;
@@ -51,7 +51,7 @@ export function renderIpscScoreCard() {
   if (document.activeElement !== timeEl) timeEl.value = store.state.ipscTime === '' ? '' : formatSeconds(store.state.ipscTime);
   document.querySelectorAll('[data-value-for]').forEach(el => { el.textContent = String(store.state[el.dataset.valueFor] || 0); });
 
-  const st = computeStatistics(store.state);
+  const st = stats || computeStatistics(store.state);
   const parts = [`${st.misses} M`, `${st.noShoots} NS`, `${st.procedurals} VF`].join(' • ');
   const hfNote = st.hitFactorManual ? ' <span class="text-slate-500">(von Hand, im Setup)</span>'
     : (st.time ? '' : ' <span class="text-slate-500">(Zeit eintragen)</span>');

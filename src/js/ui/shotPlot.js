@@ -13,12 +13,13 @@ import {
 } from '../core/shotPlot.js';
 import { defaultTargets, findTargetForLink } from '../core/targets.js';
 import { store } from '../store.js';
-import { openConfirm, showToast } from './dialogs.js';
+import { showToast } from './dialogs.js';
 import { pickDiscipline } from './discipline.js';
 import { byId } from './dom.js';
 import { hideModal, showModal } from './modal.js';
 import { markDirty, saveDraftToLocal } from './draft.js';
-import { renderAllEditorUI, renderTabsUI, switchView } from './editor.js';
+import { renderAllEditorUI, switchView } from './editor.js';
+import { confirmDiscard } from './editorChange.js';
 import { renderRoundsUI } from './hits.js';
 import { renderCanvas } from './preview.js';
 import { applyTileStyle } from './roundsGrid.js';
@@ -444,19 +445,18 @@ export function importShotLink(hash) {
     prepareStateForImport(parsed.code, parsed.ringMax);
     saveDraftToLocal();
     store.activeTab = 'hits';
-    if (store.activeView !== 'editor') switchView('editor');
-    renderTabsUI();
+    if (store.activeView !== 'editor') switchView('editor'); // im Editor bleiben, ohne nach oben zu springen
     renderAllEditorUI();
     openShotPlot({ imported: parsed });
   };
+  // Treffer passen in den offenen Eintrag (heute, mit Scheibe): ohne Rückfrage dort weiter
   const st = store.state;
-  const continues = isShootingSession(st) && st.withFormat && getPlotFace(st) && st.date === getTodayIso();
-  if (continues || !store.isDirty) { run(); return true; }
-  openConfirm(
-    'Ungespeicherter Eintrag',
-    'Im Editor ist noch ein ungespeicherter Eintrag offen, in den die Treffer nicht passen. Verwerfen und einen neuen Eintrag für die Treffer anlegen?',
-    () => { store.isDirty = false; run(); },
-    { okLabel: 'Verwerfen & neu', cancelLabel: 'Abbrechen' }
-  );
+  if (isShootingSession(st) && st.withFormat && getPlotFace(st) && st.date === getTodayIso()) { run(); return true; }
+  confirmDiscard(run, {
+    title: 'Ungespeicherter Eintrag',
+    message: 'Im Editor ist noch ein ungespeicherter Eintrag offen, in den die Treffer nicht passen. Verwerfen und einen neuen Eintrag für die Treffer anlegen?',
+    okLabel: 'Verwerfen & neu',
+    cancelLabel: 'Abbrechen'
+  });
   return true;
 }

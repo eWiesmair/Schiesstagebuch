@@ -8,11 +8,10 @@ import { findRangeForState, getRangeMeterDistances } from '../core/ranges.js';
 import { store } from '../store.js';
 import { clearMismatchedAmmo, renderAmmoPresetsUI } from './ammo.js';
 import { renderBackupView } from './backup.js';
-import { openConfirm } from './dialogs.js';
 import { renderDisciplineUI } from './discipline.js';
 import { addCurrentOption, addOption, byId, fillDatalist, fillSelect } from './dom.js';
-import { markDirty } from './draft.js';
-import { renderKeypadUI, renderRoundsUI } from './hits.js';
+import { commitEditorChange, confirmHitLoss } from './editorChange.js';
+import { renderRoundsUI } from './hits.js';
 import { renderHomeView } from './home.js';
 import { renderLogbookView, resetLogbookPaging } from './logbook.js';
 import { renderEntryView } from './entryView.js';
@@ -127,8 +126,7 @@ export function selectWeaponById(id) {
   if (id && !weapon) return;
   applyWeaponToState(store.state, weapon);
   clearMismatchedAmmo(); // Munition eines anderen Kalibers passt nicht mehr
-  markDirty();
-  renderAllEditorUI();
+  commitEditorChange();
 }
 
 // Waffe mit mehreren Kalibern: Kaliber wählen
@@ -136,8 +134,7 @@ export function selectWeaponCaliber(caliber) {
   if (store.state.weaponCaliber === caliber) return;
   store.state.weaponCaliber = caliber;
   clearMismatchedAmmo();
-  markDirty();
-  renderAllEditorUI();
+  commitEditorChange();
 }
 
 export function selectScoringProfileById(id) {
@@ -147,33 +144,29 @@ export function selectScoringProfileById(id) {
     applyProfileToState(store.state, profile, store.targets);
     store.activeRound = 0;
     store.activeShot = 0;
-    markDirty();
-    renderAllEditorUI();
+    commitEditorChange();
   };
+  // Auswahl bis zur Bestätigung zurücksetzen
+  const revert = renderSetupUI;
   // Wechsel zwischen Ringen, IPSC und Fallscheiben: Treffer passen nicht mehr zusammen
-  const modeChanges = profile.mode !== store.state.scoringMode;
-  const hits = countHits(store.state.rounds);
+  if (profile.mode !== store.state.scoringMode) {
+    const hits = countHits(store.state.rounds);
+    confirmHitLoss({
+      lost: hits,
+      title: 'Wertungsart wechseln?',
+      message: `„${profile.name}“ nutzt ${{ ipsc: 'IPSC (Ziele)', plates: 'Fallscheiben (Treffer/Fehler)' }[profile.mode] || 'Ringe/Punkte (Runden)'}. Die ${hits} eingetragenen Treffer werden dabei geleert.`,
+      revert
+    }, apply);
+    return;
+  }
   // Andere Scheibe mit kleinerem Höchstwert (z. B. Präzision 1–11 -> 1–10 + X)
   const { ringMax, lost } = ringMaxForProfile(store.state, profile, store.targets);
-  if (modeChanges && hits > 0) {
-    renderSetupUI(); // Auswahl bis zur Bestätigung zurücksetzen
-    openConfirm(
-      'Wertungsart wechseln?',
-      `„${profile.name}“ nutzt ${{ ipsc: 'IPSC (Ziele)', plates: 'Fallscheiben (Treffer/Fehler)' }[profile.mode] || 'Ringe/Punkte (Runden)'}. Die ${hits} eingetragenen Treffer werden dabei geleert.`,
-      apply,
-      { okLabel: 'Treffer entfernen' }
-    );
-  } else if (!modeChanges && lost > 0) {
-    renderSetupUI();
-    openConfirm(
-      'Scheibe wechseln?',
-      `„${profile.name}“ wertet bis ${ringMax}. ${plural(lost, 'Treffer ist', 'Treffer sind')} höher und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
-      apply,
-      { okLabel: 'Treffer entfernen' }
-    );
-  } else {
-    apply();
-  }
+  confirmHitLoss({
+    lost,
+    title: 'Scheibe wechseln?',
+    message: `„${profile.name}“ wertet bis ${ringMax}. ${plural(lost, 'Treffer ist', 'Treffer sind')} höher und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
+    revert
+  }, apply);
 }
 
 function renderWeaponSelect() {
@@ -215,8 +208,7 @@ export function selectRangeById(id) {
   if (id && !range) return;
   store.state.rangeId = range ? range.id : '';
   store.state.location = range ? range.name : '';
-  markDirty();
-  renderAllEditorUI();
+  commitEditorChange();
 }
 
 function renderRangeSelect() {
@@ -278,7 +270,6 @@ export function renderAllEditorUI() {
   renderTabsUI();
   renderSessionStatusUI();
   renderCanvas();
-  renderRoundsUI();
-  renderKeypadUI();
+  renderRoundsUI(); // zeichnet auch Tastenfeld und IPSC-Karte
   renderSetupUI();
 }
