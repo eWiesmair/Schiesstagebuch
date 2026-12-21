@@ -67,6 +67,17 @@ export async function openSettingsPage(page, key) {
   await expect(page.locator('#settingsPageTitle')).toBeVisible();
 }
 
+// Einstellungen → Cloud & Datenbank → Gespeicherte Daten: Zähler prüfen (counts: { Sessions: '1', Weapons: '0', … } für
+// #backupCount…). Die Einstellungen zeichnen nur die offene Seite, daher wie der Nutzer dort nachsehen; danach zurück
+// zur Übersicht bzw. zur Seite back (deren Karten sind dann wieder zugeklappt).
+export async function expectDbCounts(page, counts, { back = null } = {}) {
+  await openSettingsPage(page, 'cloud');
+  for (const [name, text] of Object.entries(counts)) await expect(page.locator(`#backupCount${name}`)).toHaveText(text);
+  await page.click('#btnSettingsBack');
+  await visible(page, 'settingsHub');
+  if (back) await openSettingsPage(page, back);
+}
+
 // Einstellungen: eine Klapp-Karte aufklappen (Standard: alle zugeklappt), z. B. backupJson | backupShare | backupImport
 export async function openCard(page, id) {
   if (await page.locator(`#${id}Body`).isHidden()) await page.click(`#${id} .collapse-toggle`);

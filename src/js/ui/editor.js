@@ -2,7 +2,6 @@
 import { formatShortDate } from '../core/format.js';
 import { isShootingSession } from '../core/sessionType.js';
 import { store } from '../store.js';
-import { renderBackupView } from './backup.js';
 import { byId, fillDatalist } from './dom.js';
 import { renderSetupUI } from './editorSetup.js';
 import { renderRoundsUI } from './hits.js';
@@ -15,7 +14,7 @@ import { recordView } from './navHistory.js';
 import { renderCanvas } from './preview.js';
 import { renderProofView } from './proof.js';
 import { renderItemPage } from './itemPage.js';
-import { applySettingsPage, parseViewName } from './settingsNav.js';
+import { applySettingsPage, parseViewName, renderBackupView } from './settingsNav.js';
 import { renderSensorMoveUI } from './sensor.js';
 import { renderStatsView } from './statsView.js';
 

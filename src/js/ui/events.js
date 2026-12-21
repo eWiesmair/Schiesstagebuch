@@ -1,7 +1,7 @@
 // Navigation (Home, Kopfzeile, Ballistik-Einstieg) und Escape für die ganze App.
 // Die Bedienelemente der einzelnen Bereiche verbindet jeder Bereich selbst (bind…Events, Liste in main.js).
 import { store } from '../store.js';
-import { loadMasterTemplate } from './backup.js';
+import { loadMasterTemplate } from './masterShare.js';
 import { bindBallisticsEvents } from './ballistics.js';
 import { dismissTopModal } from './modal.js';
 import { byId } from './dom.js';

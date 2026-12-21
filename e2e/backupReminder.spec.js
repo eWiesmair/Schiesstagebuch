@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { expect, goHome, openCard, openSettingsPage, test, visible } from './helpers.js';
+import { expect, expectDbCounts, goHome, openCard, openSettingsPage, test, visible } from './helpers.js';
 
 const FUTURE = '2099-01-01T00:00:00.000Z';
 const entry = (i) => ({
@@ -34,7 +34,7 @@ test('Import mit Zeitstempeln in der Zukunft: Backup beendet die Erinnerung', as
   await page.setInputFiles('#inputImportJson', file);
   await visible(page, 'sharedImportModal');
   await page.click('#btnSharedImportOk');
-  await expect(page.locator('#backupCountSessions')).toHaveText('6');
+  await expectDbCounts(page, { Sessions: '6' });
   await backupAndExpectNoReminder(page);
 });
 
@@ -61,7 +61,7 @@ test('Backup-Erinnerung lässt sich abschalten (je Gerät, bleibt nach dem Neula
   await visible(page, 'viewBackup');
   await page.setInputFiles('#inputImportJson', file);
   await page.click('#btnSharedImportOk');
-  await expect(page.locator('#backupCountSessions')).toHaveText('6');
+  await expectDbCounts(page, { Sessions: '6' });
 
   await expect(page.locator('#settingsRow-data [data-hub-summary]')).toHaveText('Backup fällig');
   await openSettingsPage(page, 'data');

@@ -1,4 +1,4 @@
-// Cloud-Abgleich: manueller („Jetzt abgleichen“) und automatischer Abgleich sowie Datenbank-Übersicht (Lokal / Cloud).
+// Cloud-Abgleich: manueller („Jetzt abgleichen“) und automatischer Abgleich sowie „Cloud-Stand prüfen“ (Anzeige: ui/dbView.js).
 // Automatisch (abschaltbar): voller Abgleich beim Start, nach der Einrichtung, wenn das Netz zurückkommt und wenn die
 // App wieder sichtbar wird (höchstens alle 2 min); nach dem Speichern werden nur die Änderungen hochgeladen.
 // Automatisch wird nur gelesen, was seit dem letzten Abgleich in der Cloud geändert wurde (Lesezeiger, planCloudRead);
@@ -12,8 +12,7 @@ import {
 import {
   AUTO_SYNC_DEBOUNCE_MS, AUTO_SYNC_META_KEY, buildLocalRecordIndex, CLOUD_SYNC_META_KEY, compareSyncState,
   decideAutoSync, countSkipped, describeSyncBadge, describeSyncPlan, describeSyncResult, isAccountSwitch,
-  nextReadCursor, planCloudRead, planPendingUpload, summarizeLocalJournal, SYNC_KIND_LABELS, SYNC_KINDS,
-  SYNC_SCHEMA_VERSION, waitingKeys
+  nextReadCursor, planCloudRead, planPendingUpload, summarizeLocalJournal, SYNC_SCHEMA_VERSION, waitingKeys
 } from '../core/cloudSync.js';
 import { CryptoError, decryptJson, encryptJson } from '../core/crypto.js';
 import {
@@ -24,9 +23,9 @@ import { formatDateTime, plural } from '../core/format.js';
 import { sanitizeJournal } from '../core/journal.js';
 import { deleteAllRecords, listRecords, listRecordsSince, putRecord } from '../cloud/firebase.js';
 import { store } from '../store.js';
-import { refreshAfterMasterImport, renderBackupView } from './backup.js';
+import { refreshAfterMasterImport } from './masterShare.js';
+import { renderBackupView } from './settingsNav.js';
 import { getCloudContext, waitForCloud } from './cloud.js';
-import { setSectionSummary } from './collapsible.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { switchView } from './editor.js';
@@ -167,97 +166,23 @@ function setPending(pending) {
   renderSyncBadge();
 }
 
-/* ---------- Anzeige: Datenbank dieses Geräts, Cloud-Stand prüfen ---------- */
+/* ---------- Stand für die Datenbank-Seite (ui/dbView.js) ---------- */
 
-export function renderDbSections() {
-  if (!byId('backupDbLocal')) return;
-  renderDbLocal();
-  renderDbCloud();
-}
-
-// Anzahl Datensätze (inkl. Einstellungen) als Kurzinfo von „Gespeicherte Daten“; der letzte Abgleich steht nur unter „Jetzt abgleichen“
-async function renderDbLocal() {
-  const { records, pending } = summarizeLocalJournal(await dbGetJournal());
-  setPending(pending);
-  setSectionSummary('backupDbLocal', `${records} Datensätze`);
-}
-
-function cell(text, className = '') {
-  const td = document.createElement('td');
-  td.className = `px-2 py-1.5 text-right tabular-nums ${className}`;
-  td.textContent = text;
-  return td;
-}
-
-function compareRow(label, s, bold = false) {
-  const tr = document.createElement('tr');
-  if (bold) tr.className = 'bg-tactical-950 font-semibold';
-  const th = document.createElement('th');
-  th.scope = 'row';
-  th.className = 'px-2.5 py-1.5 text-left font-semibold text-slate-300';
-  th.textContent = label;
-  tr.append(
-    th,
-    cell(String(s.local)),
-    cell(String(s.cloud), s.cloud < s.local ? 'text-amber-300' : ''),
-    cell(s.upload ? String(s.upload) : '–', s.upload ? 'text-amber-300' : 'text-slate-500'),
-    cell(s.download ? String(s.download) : '–', s.download ? 'text-sky-300' : 'text-slate-500')
-  );
-  tr.lastChild.classList.add('pr-2.5');
-  return tr;
-}
-
-// Ergebnis eines Vergleichs als Satz
-function describeCompare(cmp) {
-  const up = cmp.upload.length;
-  const down = cmp.download.length;
-  const wait = waitingKeys(cmp).length;
-  if (!up && !down && !wait) {
-    return cmp.totals.local
-      ? { text: 'Alle Daten dieses Geräts liegen aktuell in der Cloud.', tone: 'ok' }
-      : { text: 'Weder hier noch in der Cloud sind Daten vorhanden.', tone: '' };
-  }
-  const parts = [];
-  if (up) parts.push(`${plural(up, 'Datensatz ist', 'Datensätze sind')} hier neuer oder fehlen in der Cloud`);
-  if (down) parts.push(`${plural(down, 'Datensatz ist', 'Datensätze sind')} in der Cloud neuer oder fehlen hier`);
-  if (wait) parts.push(`${plural(wait, 'Datensatz wartet', 'Datensätze warten')} auf deine Entscheidung (beide geändert bzw. in der Cloud gelöscht)`);
-  return { text: `${parts.join('; ')}. „Jetzt abgleichen“ (Cloud-Abgleich) bringt beide auf den gleichen Stand.`, tone: 'warn' };
-}
-
-function renderDbCloud() {
+// Vergleich lokal ↔ Cloud; compare nur bei eingerichteter Cloud
+export function getCompareState() {
   const ctx = getCloudContext();
-  const ready = isReady(ctx); // nicht eingerichtet: Menüpunkt ist ausgeblendet (renderCloudSection)
-  byId('btnCloudCompare').disabled = !ready || sync.compareBusy || sync.busy;
-  byId('btnCloudCompare').querySelector('span').textContent = sync.compareBusy ? 'Prüfe …' : 'Cloud-Stand prüfen';
-
-  const compare = ready ? sync.compare : null;
-  byId('dbCloudTableWrap').classList.toggle('hidden', !compare);
-  byId('dbCloudSummary').classList.toggle('hidden', !compare);
-  byId('dbCloudChecked').classList.toggle('hidden', !compare);
-  if (compare) {
-    const { cmp } = compare;
-    const rows = SYNC_KINDS.filter(kind => cmp.byKind[kind]).map(kind => compareRow(SYNC_KIND_LABELS[kind], cmp.byKind[kind]));
-    Object.keys(cmp.byKind).filter(kind => !SYNC_KINDS.includes(kind)).forEach(kind => rows.push(compareRow(kind, cmp.byKind[kind])));
-    rows.push(compareRow('Gesamt', cmp.totals, true));
-    byId('dbCloudRows').replaceChildren(...rows);
-    const summary = describeCompare(cmp);
-    const el = byId('dbCloudSummary');
-    el.textContent = summary.text;
-    el.className = `text-xs font-semibold ${summary.tone === 'ok' ? 'text-emerald-300' : summary.tone === 'warn' ? 'text-amber-300' : 'text-slate-300'}`;
-    byId('dbCloudChecked').textContent = `Geprüft: ${formatDateTime(compare.at)} · Projekt ${ctx.config.projectId}${cmp.newerApp ? ` · ${cmp.newerApp} Datensätze aus einer neueren App-Version` : ''}`;
-  }
-  byId('dbCloudError').textContent = sync.compareError;
-  byId('dbCloudError').classList.toggle('hidden', !sync.compareError);
-
-  let summaryText = 'Nicht geprüft';
-  let tone = '';
-  if (compare) {
-    const diff = compare.cmp.upload.length + compare.cmp.download.length + waitingKeys(compare.cmp).length;
-    summaryText = diff ? `${diff} Unterschiede` : 'Gleicher Stand';
-    tone = diff ? 'warn' : 'ok';
-  }
-  setSectionSummary('backupDbCloud', summaryText, tone);
+  const ready = Boolean(isReady(ctx));
+  return {
+    ready, busy: sync.busy, compareBusy: sync.compareBusy, compare: ready ? sync.compare : null,
+    error: sync.compareError, projectId: ctx.config ? ctx.config.projectId : ''
+  };
 }
+
+export const updatePending = (pending) => setPending(pending);
+
+// Neu zeichnen der Datenbank-Seite; meldet ui/dbView.js an (part 'cloud': nur der Vergleich)
+let renderDb = () => {};
+export function onCompareChange(render) { renderDb = render; }
 
 /* ---------- Aktionen ---------- */
 
@@ -279,7 +204,7 @@ async function checkCloudState() {
   if (!isReady(ctx) || sync.compareBusy || sync.busy) return;
   sync.compareBusy = true;
   sync.compareError = '';
-  renderDbCloud();
+  renderDb('cloud');
   try {
     const { cmp } = await loadComparison(ctx);
     sync.compare = { at: new Date().toISOString(), cmp };
@@ -288,7 +213,7 @@ async function checkCloudState() {
     sync.compareError = describeCloudError(err);
   } finally {
     sync.compareBusy = false;
-    renderDbSections();
+    renderDb();
   }
 }
 
@@ -491,7 +416,7 @@ async function runSyncTask(task, { background = false } = {}) {
   if (!background) sync.result = '';
   sync.unreachable = false;
   renderCloudSyncPanel();
-  renderDbCloud();
+  renderDb('cloud');
   try {
     await task();
   } catch (err) {
@@ -502,7 +427,7 @@ async function runSyncTask(task, { background = false } = {}) {
   } finally {
     sync.busy = false;
     renderCloudSyncPanel();
-    renderDbSections();
+    renderDb();
     runQueuedAutoSync();
   }
 }

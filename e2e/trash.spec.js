@@ -1,4 +1,4 @@
-import { backToList, captureHits, editItem, expect, goHome, openSettingsPage, saveSession, test, visible } from './helpers.js';
+import { backToList, captureHits, editItem, expect, expectDbCounts, goHome, openSettingsPage, saveSession, test, visible } from './helpers.js';
 
 // Diese Tests bauen auf den eingebauten Standard-Wertungsmodi und -Scheiben auf (neue App startet ohne)
 test.use({ masterData: 'defaults' });
@@ -62,7 +62,7 @@ test('Papierkorb: Eintrag löschen, wiederherstellen und Änderungsprotokoll', a
   await page.locator('#trashList button', { hasText: 'Wiederherstellen' }).click();
   await expect(page.locator('#trashList > *')).toHaveCount(0);
   await visible(page, 'trashEmpty');
-  await expect(page.locator('#backupCountSessions')).toHaveText('1');
+  await expectDbCounts(page, { Sessions: '1' });
   await expect.poll(async () => sessionEntry(await readJournal(page)).d).toBeUndefined();
 
   await goHome(page);
@@ -106,17 +106,17 @@ test('Papierkorb: Tagebuch leeren, endgültig löschen und Papierkorb leeren', a
   await page.click('#btnWipeDatabase');
   await expect(page.locator('#confirmMessage')).toContainText('Alle 3 Einträge');
   await page.click('#btnConfirmOk');
-  await expect(page.locator('#backupCountSessions')).toHaveText('0');
+  await expectDbCounts(page, { Sessions: '0' }, { back: 'cleanup' });
   await expect(page.locator('#trashList > *')).toHaveCount(3);
 
   // Rückgängig holt alle zurück, dann erneut leeren
   await page.click('#toastAction');
   await expect(page.locator('#toastText')).toHaveText('Einträge wiederhergestellt');
-  await expect(page.locator('#backupCountSessions')).toHaveText('3');
+  await expectDbCounts(page, { Sessions: '3' }, { back: 'cleanup' });
   await expect(page.locator('#trashList > *')).toHaveCount(0);
   await page.click('#btnWipeDatabase');
   await page.click('#btnConfirmOk');
-  await expect(page.locator('#backupCountSessions')).toHaveText('0');
+  await expectDbCounts(page, { Sessions: '0' }, { back: 'cleanup' });
 
   await expect(page.locator('#trashList > *')).toHaveCount(3);
   await expect(page.locator('#backupCleanup .collapse-summary')).toHaveText('Papierkorb: 3 Einträge');

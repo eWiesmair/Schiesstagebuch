@@ -19,7 +19,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 |---|---|---|---|
 | 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | ✅ Analyse (2026-12-20), Entscheide E1–E4 und Umsetzung S1–S6 (#205–#209) |
 | 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | ✅ Analyse (2026-12-20), Entscheide D1–D5 (alle A) und Umsetzung T1–T9 (#211–#215); T10 ➖ |
-| 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | Analyse ✅ (2026-12-21), Entscheide R1–R6 ✅ (alle A) · Umsetzung: R3+R2 ✅ (#217), R4 → R1 ⏳ |
+| 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | Analyse ✅ (2026-12-21), Entscheide R1–R6 ✅ (alle A) · Umsetzung: R3+R2 ✅ (#217), R4 ✅ (#218), R1 ⏳ |
 | 4 | Ballistik | 3.700 | noch nicht analysiert |
 | 5 | Sensor und Import (MantisX, Laser) | 2.200 | noch nicht analysiert |
 | 6 | Grafiken (Canvas) | 1.500 | noch nicht analysiert |
@@ -455,7 +455,7 @@ Mittel.
   - `ui/storage.js`: Schalter als Tabelle `FEATURE_TOGGLES` mit einem `setFeatureEnabled` und `renderFeatureToggles` statt 3× von Hand.
   - Tests: `tests/settings.test.js`; `dataConsistency` prüft Typ, Standard, Bezeichnung und Startwert in `store.js`.
 
-### U4 Einstellungen-Ansicht zeichnet immer alle Seiten – ⏳
+### U4 Einstellungen-Ansicht zeichnet immer alle Seiten – ✅ (#218)
 
 Mittel.
 - Die Einstellungen zeigen seit der Übersicht immer nur eine Unterseite (`settingsNav.js`).
@@ -465,8 +465,13 @@ Mittel.
 - Empfehlung:
   - Jede Unterseite bekommt in `SETTINGS_PAGES` ihre eigene Zeichenfunktion. Gezeichnet wird nur die offene Seite.
   - Die Zähler kommen aus `MASTER_LISTS`, mit einer Element-ID je Liste.
+- Umgesetzt:
+  - `SETTINGS_PAGES` (`ui/settingsNav.js`) hat je Seite `render`. `renderBackupView` zeichnet nur die offene Seite; die Übersicht zeichnet nur ihre Kurzinfos (Sicherung, Cloud, Bereinigung, Über die App).
+  - Beim Öffnen einer Seite zeichnet `switchView` sie wie bisher neu.
+  - Zähler: `renderDbCounts` (`ui/dbView.js`) über `MASTER_LIST_KEYS`. Jede Liste hat in `backup.html` ein Feld `data-db-count`; die IDs bleiben für die E2E-Tests. `tests/masterLists.test.js` prüft, dass zu jeder Liste genau ein Zähler existiert.
+  - E2E: Fünf Testdateien lasen die Zähler versteckt aus der Übersicht bzw. der Seite Sicherung. Sie prüfen sie jetzt dort, wo der Nutzer sie sieht: `expectDbCounts` (`e2e/helpers.js`) öffnet Cloud & Datenbank und kehrt zurück. Die erwarteten Werte sind unverändert.
 
-### U5 `ui/backup.js` und `ui/cloudSync.js` mischen Themen – ⏳
+### U5 `ui/backup.js` und `ui/cloudSync.js` mischen Themen – ✅ (#218)
 
 Mittel.
 - `ui/backup.js` (347) enthält drei Themen:
@@ -479,6 +484,13 @@ Mittel.
   - `ui/backup.js` → `ui/backup.js` (JSON-Backup) + `ui/masterShare.js` (Stammdaten-Datei, Vorlage). Die Seiten-Steuerung kommt zu `settingsNav.js` (→ U4).
   - Die Datenbank-Seite → `ui/dbView.js`.
   - Die Funktions-Schalter → Schleife über die Tabelle aus U3.
+- Umgesetzt:
+  - `ui/backup.js` (346 → 187 Zeilen): JSON-Backup, Stand des Backups (`renderBackupStatus`), Bereinigung.
+  - `ui/masterShare.js` (130): Stammdaten-Datei, Vorlage, `refreshAfterMasterImport`.
+  - Unterseiten-Knöpfe: `bindSettingsNav` in `settingsNav.js`.
+  - `ui/dbView.js` (114): Gespeicherte Daten und Vergleich lokal ↔ Cloud. `cloudSync.js` (698 → 625) behält den Stand und „Cloud-Stand prüfen“; es liefert `getCompareState` und meldet Änderungen über `onCompareChange`, ohne `dbView.js` zu importieren.
+  - Funktions-Schalter: bereits mit #217 (U3).
+  - `madge`: 54 → 64 Kreise. Der Knäuel wächst von 50 auf 53 Dateien, weil `settingsNav.js` (jetzt Zeichnen der Seiten), `masterShare.js` und `dbView.js` hinzukommen. Ursache bleibt der direkte Aufruf `renderBackupView` aus Speichern/Abgleich, der mit R1 (Anmeldung beim Router) entfällt.
 
 ### U6 `core/db.js`: Boilerplate je Zugriff – ➖ Empfehlung: lassen
 

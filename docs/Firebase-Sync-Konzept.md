@@ -64,7 +64,8 @@ Handy / PC (App im Browser)                                Eigenes Firebase-Proj
 | `src/js/core/cloudSync.js` | Vergleich (`compareSyncState`, wartende `waitingKeys`), Lesezeiger (`planCloudRead`, `nextReadCursor`), Einspielen (`planRemoteApply`), Hochlade-Plan, Entscheidung Auto-Abgleich | rein |
 | `src/js/core/db.js` | IndexedDB; Journal nach jeder Änderung (nur betroffene Datensätze); `dbReadSyncState`, `dbGetJournal`, `dbApplyRemoteChanges`, `dbMarkSynced`, `dbKeepLocal`, `onJournalChange` | IndexedDB |
 | `src/js/ui/cloud.js` | Abschnitt „Cloud-Abgleich“: Einrichtung, Sync-Passwort ändern, Abmelden, Projekt entfernen | DOM |
-| `src/js/ui/cloudSync.js` | „Jetzt abgleichen“, automatischer Abgleich, Cloud neu aufbauen, Status-Symbol, Anzeige „Cloud-Stand prüfen“ und „Gespeicherte Daten“ | DOM |
+| `src/js/ui/cloudSync.js` | „Jetzt abgleichen“, automatischer Abgleich, Cloud neu aufbauen, Status-Symbol, „Cloud-Stand prüfen“ | DOM |
+| `src/js/ui/dbView.js` | Anzeige „Gespeicherte Daten“ und Vergleich lokal ↔ Cloud (Seite Datenbank) | DOM |
 | `src/views/backup.html` | Oberfläche (Abschnitte `#backupCloud`, `#backupDb…`) | – |
 
 Reine Module (`core/`) sind per Vitest getestet; Netz/Oberfläche per Emulator (Abschnitt 14).

@@ -1,20 +1,51 @@
 // Einstellungen: Übersicht (Hub) und Unterseiten. Eine Unterseite zeigt genau einen Bereich (Abschnitt) der Ansicht.
 // Im Verlauf (Zurück-Taste) steht sie als „backup:<Seite>“, die Übersicht als „backup“.
+// Gezeichnet wird nur die offene Seite (renderBackupView); beim Öffnen einer Seite zeichnet switchView sie neu.
 import { store } from '../store.js';
-import { setSectionOpen } from './collapsible.js';
+import { renderAboutCard } from './about.js';
+import { renderBackupStatus } from './backup.js';
+import { renderCloudSection } from './cloud.js';
+import { setSectionOpen, setSectionSummary } from './collapsible.js';
+import { renderDbCounts } from './dbView.js';
 import { byId } from './dom.js';
+import { switchView } from './editor.js';
+import { renderImportUndo } from './importUndo.js';
+import { renderLaserImport, renderMantisImport } from './mantisImport.js';
+import { renderBallisticsUI } from './master.js';
+import { renderShareSelection } from './masterShare.js';
+import { renderFeatureToggles, renderStorageStatus } from './storage.js';
+import { renderTrashSection } from './trash.js';
+
+// Funktionen: Schalter, Ballistik (Schalter und Status), KI-Scheibenfoto (ohne Schalter, immer nutzbar), MantisX/Laser-Import
+function renderFeaturesPage() {
+  renderFeatureToggles();
+  renderBallisticsUI();
+  setSectionSummary('featureKi', 'Verfügbar', 'ok');
+  renderMantisImport();
+  renderLaserImport();
+}
 
 // Seite → Abschnitte der Ansicht (eine Seite kann mehrere zeigen), Titel; parent: Seite, zu der „Zurück“ führt (sonst Übersicht);
-// collapsed: Unterpunkte (verschachtelte Abschnitte) beim Öffnen der Seite zugeklappt statt offen
+// collapsed: Unterpunkte (verschachtelte Abschnitte) beim Öffnen der Seite zugeklappt statt offen;
+// render: Zeichnen der Seite (renderBackupView)
 const SETTINGS_PAGES = {
-  features: { sections: ['backupFeatures'], title: 'Funktionen', collapsed: true },
-  data: { sections: ['backupData'], title: 'Sicherung', collapsed: true },
-  cloud: { sections: ['backupCloud', 'backupDb'], title: 'Cloud & Datenbank', collapsed: true },
-  cleanup: { sections: ['backupCleanup'], title: 'Bereinigung' },
-  about: { sections: ['aboutCard'], title: 'Über die App', collapsed: true },
-  'info-mantis': { sections: ['settingsInfoMantis'], title: 'MantisX', parent: 'features', info: true },
-  'info-ki': { sections: ['settingsInfoKi'], title: 'Scheibenfoto mit KI auswerten', parent: 'features', info: true }
+  features: { sections: ['backupFeatures'], title: 'Funktionen', collapsed: true, render: [renderFeaturesPage] },
+  data: { sections: ['backupData'], title: 'Sicherung', collapsed: true, render: [renderBackupStatus, renderShareSelection, renderImportUndo] },
+  cloud: { sections: ['backupCloud', 'backupDb'], title: 'Cloud & Datenbank', collapsed: true, render: [renderCloudSection, renderDbCounts, renderStorageStatus] },
+  cleanup: { sections: ['backupCleanup'], title: 'Bereinigung', render: [renderTrashSection, renderCloudSection] }, // Cloud-Daten löschen
+  about: { sections: ['aboutCard'], title: 'Über die App', collapsed: true, render: [renderAboutCard] },
+  'info-mantis': { sections: ['settingsInfoMantis'], title: 'MantisX', parent: 'features', info: true, render: [] },
+  'info-ki': { sections: ['settingsInfoKi'], title: 'Scheibenfoto mit KI auswerten', parent: 'features', info: true, render: [] }
 };
+
+// Übersicht: Kurzinfos (Pillen) der Zeilen Sicherung, Cloud & Datenbank, Bereinigung, Über die App (setSectionSummary)
+const HUB_RENDER = [renderBackupStatus, renderCloudSection, renderTrashSection, renderAboutCard];
+
+// Offene Seite (bzw. Übersicht) neu zeichnen
+export function renderBackupView() {
+  const page = SETTINGS_PAGES[store.settingsPage];
+  (page ? page.render : HUB_RENDER).forEach(render => render());
+}
 
 // Karten-Rahmen: nur bei Seiten mit mehreren Bereichen (sonst ist die Seite selbst der Bereich);
 // gleiche Optik wie die Klapp-Zeilen unter „Funktionen“ (Titel + Untertitel, Pille, Pfeil rechts)
@@ -59,4 +90,9 @@ export function applySettingsPage(page, { openSection = null } = {}) {
     });
   }
   byId('settingsPages').classList.toggle('hidden', !current);
+}
+
+export function bindSettingsNav() {
+  document.querySelectorAll('[data-settings-page]').forEach(el => el.addEventListener('click', () => switchView(`backup:${el.dataset.settingsPage}`)));
+  byId('btnSettingsBack').addEventListener('click', () => switchView(settingsBackTarget()));
 }

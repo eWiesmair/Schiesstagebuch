@@ -2,7 +2,7 @@
 import { dbGetJournal, dbGetMeta, onJournalChange } from '../core/db.js';
 import { countChangesSince, describeStorageLocation, detectBrowser } from '../core/storage.js';
 import { store } from '../store.js';
-import { renderBackupView } from './backup.js';
+import { renderBackupView } from './settingsNav.js';
 import { renderDisciplineUI } from './discipline.js';
 import { renderLaserImport, renderMantisImport } from './mantisImport.js';
 import { setSectionSummary } from './collapsible.js';
