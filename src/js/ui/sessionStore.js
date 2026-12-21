@@ -5,7 +5,7 @@ import { fillImportName } from '../core/mantisImport.js';
 import { linkAllSessions, linkSessionRefs } from '../core/refs.js';
 import { clampFutureTimestamps, upgradeSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
-import { renderBackupView } from './backup.js';
+import { renderBackupView } from './settingsNav.js';
 import { saveDraftToLocal } from './draft.js';
 import { renderDatalists } from './editor.js';
 import { renderHomeView } from './home.js';

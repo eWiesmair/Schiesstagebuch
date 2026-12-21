@@ -1,5 +1,5 @@
 // Schnappschuss vor jedem Import mit „Rückgängig“ (E4). Alle Import-Wege laufen über runImportWithUndo:
-// JSON-Backup, Stammdaten-Datei, Vorlage (ui/backup.js), MantisX und Laser Academy (ui/mantisImport.js).
+// JSON-Backup (ui/backup.js), Stammdaten-Datei, Vorlage (ui/masterShare.js), MantisX und Laser Academy (ui/mantisImport.js).
 // Planung und Rückgängig-Regeln: core/importUndo.js.
 import { IMPORT_UNDO_META_KEY } from '../core/constants.js';
 import { dbDeleteMeta, dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
@@ -29,7 +29,7 @@ function captureState() {
 }
 
 let refreshViews = async () => {};
-// Ansichten nach einem Rückgängig neu zeichnen (ui/backup.js: refreshAfterMasterImport; vermeidet einen Import-Zyklus)
+// Ansichten nach einem Rückgängig neu zeichnen (ui/masterShare.js: refreshAfterMasterImport; vermeidet einen Import-Zyklus)
 export function setImportUndoRefresh(fn) { refreshViews = fn; }
 
 export async function loadImportUndo() {

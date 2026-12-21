@@ -14,8 +14,9 @@ import {
 } from '../cloud/firebase.js';
 import { copyText } from './about.js';
 import {
-  bindCloudSyncEvents, initCloudSync, renderCloudSyncPanel, renderDbSections, requestAutoSync, resetCloudCompare
+  bindCloudSyncEvents, initCloudSync, renderCloudSyncPanel, requestAutoSync, resetCloudCompare
 } from './cloudSync.js';
+import { bindDbViewEvents, renderDbSections } from './dbView.js';
 import { setSectionSummary } from './collapsible.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
@@ -324,4 +325,5 @@ export function bindCloudEvents() {
   byId('btnCloudSignOut').addEventListener('click', signOutCloud);
   byId('btnCloudRemove').addEventListener('click', removeProject);
   bindCloudSyncEvents();
+  bindDbViewEvents();
 }

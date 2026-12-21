@@ -1,5 +1,5 @@
 // E4: Schnappschuss vor jedem Import mit „Rückgängig“ (Hinweis + Zeile unter Daten & Sicherung → Importieren)
-import { expect, openCard, openSettingsPage, test, visible } from './helpers.js';
+import { expect, expectDbCounts, openCard, openSettingsPage, test, visible } from './helpers.js';
 
 const T = '2026-12-10T10:00:00.000Z';
 const entry = (id, date) => ({ id, date, createdAt: T, updatedAt: T, weaponName: 'Testpistole', rounds: [['9', '10']] });
@@ -32,8 +32,7 @@ async function importBackup(page) {
   await expect(page.locator('#sharedImportTitle')).toHaveText('Backup einspielen');
   await expect(page.locator('#btnSharedImportOk')).toHaveText('Übernehmen (3)'); // 2 Einträge + 1 Waffe, alle neu
   await page.click('#btnSharedImportOk');
-  await expect(page.locator('#backupCountSessions')).toHaveText('2');
-  await expect(page.locator('#backupCountWeapons')).toHaveText('1');
+  await expectDbCounts(page, { Sessions: '2', Weapons: '1' });
 }
 
 test('JSON-Backup: „Rückgängig“ im Hinweis legt neue Einträge in den Papierkorb und nimmt Stammdaten zurück', async ({ page }) => {
@@ -51,8 +50,7 @@ test('JSON-Backup: „Rückgängig“ im Hinweis legt neue Einträge in den Papi
   await expect(page.locator('#toastText')).toHaveText('Import rückgängig gemacht · 2 im Papierkorb');
   await expect(page.locator('#toastAction')).toBeHidden();
 
-  await expect(page.locator('#backupCountSessions')).toHaveText('0');
-  await expect(page.locator('#backupCountWeapons')).toHaveText('0');
+  await expectDbCounts(page, { Sessions: '0', Weapons: '0' });
   const db = await readDb(page);
   expect(db.sessions).toEqual([]);
   expect(db.trash.sort()).toEqual(['imp-1', 'imp-2']);
@@ -101,11 +99,11 @@ test('Stammdaten-Datei: Rückgängig nimmt übernommene Munition zurück', async
   await visible(page, 'sharedImportModal');
   await page.click('#btnSharedImportOk');
   await expect(page.locator('#toastText')).toHaveText('Stammdaten: 1 neu, 0 aktualisiert');
-  await expect(page.locator('#backupCountAmmo')).toHaveText('1');
+  await expectDbCounts(page, { Ammo: '1' });
   expect((await readDb(page)).undo).toMatchObject({ label: 'Stammdaten-Datei', records: 1 });
   await page.click('#toastAction');
   await page.click('#btnConfirmOk');
-  await expect(page.locator('#backupCountAmmo')).toHaveText('0');
+  await expectDbCounts(page, { Ammo: '0' });
 });
 
 // Abgleich-Dialog: anderer Abgleich einer vorhandenen Kombination im Backup – von Hand wählen
@@ -134,7 +132,7 @@ async function importBoth(page) {
   await visible(page, 'viewBackup');
   await page.setInputFiles('#inputImportJson', file(deviceState));
   await page.click('#btnSharedImportOk');
-  await expect(page.locator('#backupCountCombos')).toHaveText('1');
+  await expectDbCounts(page, { Combos: '1' });
   await page.setInputFiles('#inputImportJson', file(otherDevice()));
   await visible(page, 'sharedImportModal');
   await expect(page.locator('#sharedImportTitle')).toHaveText('Backup einspielen');

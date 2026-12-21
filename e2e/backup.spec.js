@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { captureHits, expect, goHome, saveSession, openSettingsPage, test, visible } from './helpers.js';
+import { captureHits, expect, expectDbCounts, goHome, saveSession, openSettingsPage, test, visible } from './helpers.js';
 
 const PAGE_OF = { backupFeatures: 'features', backupData: 'data', backupCloud: 'cloud', backupDb: 'cloud', backupCleanup: 'cleanup', aboutCard: 'about' };
 
@@ -21,7 +21,7 @@ test('Backup: JSON-Backup', async ({ page }) => {
   await saveSession(page);
   await goHome(page);
   await openBackup(page);
-  await expect(page.locator('#backupCountSessions')).toHaveText('1');
+  await expectDbCounts(page, { Sessions: '1' });
 
   await openSection(page, 'backupData');
   await openSection(page, 'backupJson');

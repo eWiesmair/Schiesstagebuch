@@ -345,7 +345,9 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   await page.click('#btnSharedImportOk');
   await expect(syncResult(page)).toContainText('1 in den Papierkorb');
   await expect(page.locator('#backupCountSessions')).toHaveText('0');
+  await openBackupSection(page, 'backupCleanup'); // Einstellungen zeichnen nur die offene Seite
   await expect(page.locator('#backupCleanup .collapse-summary')).toHaveText('Papierkorb: 1 Eintrag');
+  await expect(page.locator('#trashList > *')).toHaveCount(1);
 
   // Nochmals: nichts mehr zu tun
   await clickSync(page);
@@ -566,8 +568,8 @@ test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import 
   expect(ids).not.toContain('setting:afterSaveOffer');
   await context2.close();
 
-  // Gerät C: Import-Vorschau schon vor dem ersten Abgleich offen – alles neu; der Abgleich (beim Entsperren) bringt nur
-  // die Löschliste (beide Einträge sind gelöscht), die offene Vorschau zieht nach
+  // Gerät C: Import-Vorschau schon vor dem ersten Abgleich geladen – alles neu; der Abgleich (beim Entsperren) bringt nur
+  // die Löschliste (beide Einträge sind gelöscht), die Vorschau zieht nach (zu sehen beim Öffnen der Funktionen)
   const context3 = await browser.newContext({ serviceWorkers: 'block' });
   const page3 = await context3.newPage();
   await openApp(page3);
@@ -581,6 +583,7 @@ test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import 
   await page3.click('#btnCloudUnlock');
   await expect(page3.locator('#cloudStepReady')).toBeVisible();
   await expect(syncResult(page3)).toContainText('heruntergeladen');
+  await openFeatures(page3);
   await expect(page3.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
   await expect(page3.locator('#mantisImportDays li').nth(0)).toContainText('12.11.2026 · DryFire – schon importiert, gelöscht');
   await expect(page3.locator('#mantisImportDays li').nth(1)).toContainText('30.10.2026 · Training – schon importiert, gelöscht');

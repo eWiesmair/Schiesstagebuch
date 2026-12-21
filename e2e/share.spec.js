@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { expect, openCard, openSettingsPage, test, visible } from './helpers.js';
+import { expect, expectDbCounts, openCard, openSettingsPage, test, visible } from './helpers.js';
 
 // Gepflegter Stand („Vereinswart“): vollständiges Backup mit Stammdaten, Waffe, Schütze und einem Training
 const FULL_BACKUP = {
@@ -31,11 +31,11 @@ test('Nur Stammdaten speichern: Export nur der Auswahl, gemeinsamer Import ergä
   await importFile(page, '#inputImportJson', FULL_BACKUP);
   await visible(page, 'sharedImportModal');
   await page.click('#btnSharedImportOk');
-  await expect(page.locator('#backupCountSessions')).toHaveText('1');
-  // Datenbanken → Lokal zeigt alle Stammdaten (auch Vereine und Schütze)
-  for (const [id, text] of [['Weapons', '1'], ['Ammo', '1'], ['Profiles', /^\d+$/], ['Shooter', 'erfasst'], ['Clubs', '1'], ['Ranges', '1'], ['Authority', '0']]) {
-    await expect(page.locator(`#backupCount${id}`)).toHaveText(text);
-  }
+  // Datenbank → Gespeicherte Daten zeigt alle Stammdaten (auch Vereine und Schütze)
+  await expectDbCounts(page, {
+    Sessions: '1', Weapons: '1', Ammo: '1', Profiles: /^\d+$/, Shooter: 'erfasst', Clubs: '1', Ranges: '1', Authority: '0'
+  }, { back: 'data' });
+  await openCard(page, 'backupShare');
   await expect(page.locator('#shareCountRanges')).toHaveText('1');
   await expect(page.locator('#shareCountAmmo')).toHaveText('1');
   await expect(page.locator('#btnExportShared')).toContainText('Stammdaten speichern');
@@ -108,7 +108,7 @@ test('Vorlage laden: Vorschau mit Auswahl, nur angehakte Datensätze werden übe
   await importFile(page, '#inputImportJson', FULL_BACKUP);
   await visible(page, 'sharedImportModal');
   await page.click('#btnSharedImportOk');
-  await expect(page.locator('#backupCountSessions')).toHaveText('1');
+  await expectDbCounts(page, { Sessions: '1' }, { back: 'data' });
 
   await page.route(TEMPLATE_URL, route => route.fulfill({ contentType: 'application/json', body: JSON.stringify(TEMPLATE) }));
   await openCard(page, 'backupImport');
@@ -133,8 +133,8 @@ test('Vorlage laden: Vorschau mit Auswahl, nur angehakte Datensätze werden übe
   await expect(page.locator('#btnSharedImportOk')).toHaveText('Übernehmen (1)');
   await page.click('#btnSharedImportOk');
   await expect(page.locator('#toast')).toContainText('Stammdaten: 1 neu, 0 aktualisiert');
-  await expect(page.locator('#backupCountRanges')).toHaveText('2');
-  await expect(page.locator('#backupCountClubs')).toHaveText('1'); // Verein der Vorlage nicht übernommen
+  await expectDbCounts(page, { Ranges: '2', Clubs: '1' }, { back: 'data' }); // Verein der Vorlage nicht übernommen
+  await openCard(page, 'backupImport');
 
   // Ohne Internet bzw. ungültige Vorlage: Hinweis, nichts geändert
   // (Netzfehler/404 selbst nicht hier: der Browser meldet sie als Konsolenfehler)

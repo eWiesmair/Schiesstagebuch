@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SYNC_LIST_KINDS } from '../src/js/core/journal.js';
 import { MASTER_LIST_KEYS, readMasterData } from '../src/js/core/masterLists.js';
@@ -8,6 +9,12 @@ const fakeMeta = (values) => async (key, fallback) => (key in values ? values[ke
 describe('Stammdaten-Tabelle (core/masterLists.js)', () => {
   it('enthält genau die abgeglichenen Listen', () => {
     expect([...MASTER_LIST_KEYS].sort()).toEqual(Object.keys(SYNC_LIST_KINDS).sort());
+  });
+
+  it('jede Liste hat einen Zähler unter Einstellungen → Datenbank → Gespeicherte Daten (ui/dbView.js)', () => {
+    const html = readFileSync(new URL('../src/views/backup.html', import.meta.url), 'utf8');
+    const counters = [...html.matchAll(/data-db-count="([^"]+)"/g)].map(m => m[1]);
+    expect([...counters].sort()).toEqual([...MASTER_LIST_KEYS].sort());
   });
 
   it('readMasterData: neue App ohne Wertungsmodi und Scheiben, beides wird einmal gespeichert', async () => {
