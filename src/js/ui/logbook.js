@@ -1,15 +1,16 @@
 // Tagebuch-Ansicht: Suche, einklappbare Filter, Sortierung, kompakte Eintragskarten.
 // Seitenweise Anzeige: Gefiltert und sortiert wird über alle Einträge (im Speicher, schnell),
 // Karten gebaut werden nur für die ersten LOGBOOK_PAGE_SIZE (weitere über „Weitere anzeigen“).
+import { getEntryFilterOptions, matchesEntryFilter } from '../core/analysis.js';
 import { compareEntriesByDate, summarizeEntry } from '../core/entry.js';
-import { formatShortDate, plural } from '../core/format.js';
-import { cloneSessionToEditor, getWeaponLabel } from '../core/model.js';
+import { plural } from '../core/format.js';
+import { cloneSessionToEditor } from '../core/model.js';
 import { getSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
 import { byId, fillSelect } from './dom.js';
 import { openEntryView } from './entryView.js';
 import { startNewSession } from './sessions.js';
-import { getSessionType, getSessionTypeLabel } from '../core/sessionType.js';
+import { getSessionType } from '../core/sessionType.js';
 
 const FILTER_IDS = ['filterYear', 'filterWeapon', 'filterDistance', 'filterMode', 'filterType'];
 const LOGBOOK_PAGE_SIZE = 50;
@@ -23,8 +24,6 @@ function showMoreLogbookEntries() {
   store.logbookLimit += LOGBOOK_PAGE_SIZE;
   renderLogbookView();
 }
-
-const entryYear = (s) => String(s.date || '').slice(0, 4);
 
 // Filter ein-/ausklappen (Standard: eingeklappt)
 function renderFilterPanel() {
@@ -62,13 +61,7 @@ export function populateFilterDropdowns() {
   if (filterSource === store.sessions) return;
   filterSource = store.sessions;
   // Waffe + Kaliber getrennt (z. B. „CZ Shadow 2 · 9×19“ und „CZ Shadow 2 · .22lr“)
-  const weapons = [...new Set(store.sessions.map(getWeaponLabel).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de'));
-  const distances = [...new Set(store.sessions.map(s => s.distance).filter(Boolean))].sort((a, b) => {
-    const na = parseFloat(a) || 9999, nb = parseFloat(b) || 9999;
-    return na - nb;
-  });
-
-  const years = [...new Set(store.sessions.map(entryYear).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
+  const { years, weapons, distances } = getEntryFilterOptions(store.sessions);
   fillFilterSelect('filterYear', 'Alle Jahre', years);
 
   ['filterWeapon', 'statsFilterWeapon'].forEach(elId => fillFilterSelect(elId, 'Alle Waffen', weapons));
@@ -94,19 +87,7 @@ export function renderLogbookView() {
   byId('btnResetFilters').classList.toggle('hidden', !(query || activeCount));
   renderFilterPanel();
 
-  const filtered = store.sessions.filter(s => {
-    if (fYear && entryYear(s) !== fYear) return false;
-    if (fWeapon && getWeaponLabel(s) !== fWeapon) return false;
-    if (fDist && s.distance !== fDist) return false;
-    if (fMode && s.scoringMode !== fMode) return false;
-    if (fType && getSessionType(s) !== fType) return false;
-    if (query) {
-      const hay = [s.weaponName, s.weaponCaliber, s.distance, s.ammo, s.location, s.date, formatShortDate(s.date), getSessionTypeLabel(s), s.competitionName, s.competitionReport]
-        .join(' ').toLowerCase();
-      if (!hay.includes(query)) return false;
-    }
-    return true;
-  });
+  const filtered = store.sessions.filter(s => matchesEntryFilter(s, { year: fYear, weapon: fWeapon, distance: fDist, mode: fMode, type: fType, query }));
 
   // Kartendaten und Kennzahlen nur bei Bedarf und je Eintrag höchstens einmal berechnen:
   // Bei Datum-Sortierung braucht nur derselbe Tag den Titel, angezeigt wird nur die erste Seite.
