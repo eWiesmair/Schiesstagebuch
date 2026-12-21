@@ -10,7 +10,7 @@ import { store } from '../store.js';
 import { setSectionSummary } from './collapsible.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
-import { prepareSessionForStore, removeStoreSessions, upsertStoreSessions } from './sessions.js';
+import { prepareSessionForStore, removeStoreSessions, upsertStoreSessions } from './sessionStore.js';
 
 // Beim Start: Papierkorb laden, Abgelaufenes und wieder Vorhandenes entfernen
 export async function loadTrash() {

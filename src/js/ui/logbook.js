@@ -9,7 +9,7 @@ import { getSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
 import { byId, fillSelect } from './dom.js';
 import { openEntryView } from './entryView.js';
-import { startNewSession } from './sessions.js';
+import { startNewSession } from './editorSession.js';
 import { getSessionType } from '../core/sessionType.js';
 
 const FILTER_IDS = ['filterYear', 'filterWeapon', 'filterDistance', 'filterMode', 'filterType'];

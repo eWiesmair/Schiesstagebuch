@@ -8,7 +8,7 @@ import { byId } from './dom.js';
 import { switchView } from './editor.js';
 import { newRecord, openRecordEditor, recordBack } from './itemPage.js';
 import { gotoMaster } from './master.js';
-import { openCaptureFromHome, startNewSession } from './sessions.js';
+import { openCaptureFromHome, startNewSession } from './editorSession.js';
 
 export function bindNavigationEvents() {
   // Navigation: Logo links oben -> Home-Screen, von dort in die Bereiche

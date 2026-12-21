@@ -5,7 +5,7 @@ import { handleRecordHistory } from './itemPage.js';
 import { openEntryView } from './entryView.js';
 import { dismissTopModal, hasOpenModal } from './modal.js';
 import { bindNavHistory, guardModal, whenHistorySettled } from './navHistory.js';
-import { returnFromEditorToEntry } from './sessions.js';
+import { returnFromEditorToEntry } from './editorSession.js';
 
 export function bindBackButton() {
   bindNavHistory((from, to, undo) => {

@@ -262,6 +262,20 @@ export function getWeaponLabel(state) {
 }
 
 // Neuer, leerer Eintrag (optional mit Vorgaben aus "base")
+// Einstellungen eines Eintrags, die „Neuer Eintrag“, „Als Vorlage“ und der Treffer-Link übernehmen (ohne Treffer, Datum, Ergebnis)
+const TEMPLATE_FIELDS = [
+  'sessionType', 'competitionName', 'weaponId', 'weaponName', 'weaponCaliber', 'weaponIcon', 'ammoId', 'ammo',
+  'scoringProfileId', 'scoringMode', 'ipscFactor', 'targetType', 'targetFace', 'target', 'sortRoundHitsDesc', 'showXCount',
+  'distance', 'withFormat', 'sensor', 'roundsCount', 'shotsPerRound', 'ringMax', 'paperTargets', 'hitsPerPaper', 'steelTargets', 'rangeId', 'location'
+];
+
+/** Einstellungen eines Eintrags als Vorlage für einen neuen. sensor: false = MantisX ist aus → nicht übernehmen. */
+export function pickTemplateFields(source, { sensor = true } = {}) {
+  const picked = Object.fromEntries(TEMPLATE_FIELDS.map(k => [k, source[k]]));
+  if (!sensor) picked.sensor = '';
+  return picked;
+}
+
 export function createNewEditorState(base = {}) {
   return cloneSessionToEditor({ ...base, id: null, createdAt: null, updatedAt: null });
 }

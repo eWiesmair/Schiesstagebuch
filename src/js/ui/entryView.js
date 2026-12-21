@@ -21,7 +21,7 @@ import { renderLaserView } from './laserView.js';
 import { buildRoundRow } from './roundsGrid.js';
 import { bindEntryDopeEvents, renderEntryDope } from './entryDope.js';
 import { bindMantisShotsEvents, renderMantisShotsView } from './mantisShotsView.js';
-import { confirmDeleteSession, duplicateSessionAsTemplate, loadSessionIntoEditor } from './sessions.js';
+import { confirmDeleteSession, duplicateSessionAsTemplate, loadSessionIntoEditor } from './editorSession.js';
 
 export const entryCanvas = byId('entryCanvas');
 

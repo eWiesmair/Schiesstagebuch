@@ -12,7 +12,7 @@ import { store } from '../store.js';
 import { setSectionSummary } from './collapsible.js';
 import { byId } from './dom.js';
 import { openConfirm, showToast } from './dialogs.js';
-import { refreshSessionsFromDb } from './sessions.js';
+import { refreshSessionsFromDb } from './sessionStore.js';
 import { moveSessionsToTrash } from './trash.js';
 
 // Store-Schlüssel eines synchronisierten Meta-Schlüssels (nur Abweichungen)

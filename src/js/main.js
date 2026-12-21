@@ -24,7 +24,7 @@ import { bindMasterEvents } from './ui/master.js';
 import { bindProofEvents } from './ui/proof.js';
 import { renderCanvas } from './ui/preview.js';
 import { bindStorageEvents, initBackupReminder, loadSettingsFromDb, requestPersistentStorage } from './ui/storage.js';
-import { fillImportNamesOnce, refreshSessionsFromDb } from './ui/sessions.js';
+import { fillImportNamesOnce, refreshSessionsFromDb } from './ui/sessionStore.js';
 import { loadTrash } from './ui/trash.js';
 import { loadImportUndo } from './ui/importUndo.js';
 import { bindCloudEvents, initCloud } from './ui/cloud.js';
