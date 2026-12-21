@@ -461,6 +461,7 @@ src/
       analysis.js     Tagebuch-Filter (Tagebuch + Analyse), Kennzahlen der Analyse, Waffen-Tabelle
       trend.js        Trendlinie & Einschätzung besser/gleich/schlechter
       storage.js      Speicherort, Browser, Backup-Erinnerung (getBackupReminder, countChangesSince)
+      settings.js     geteilte Einstellungen (MantisX, Laser, Ballistik, Nachweis-Optionen): eine Tabelle für Sync, Backup, Laden
       appinfo.js      Über die App: Version/Stand, Update-Vergleich, Umgebung, kopierbarer Info-Text
       model.js        Datenmodell eines Trainings
       stats.js        Wertung & Statistik (Ringe, IPSC Minor/Major, Fallscheiben)
@@ -511,6 +512,7 @@ src/
                       editorChange.js = Editor-Bausteine (laden, Rückfragen, Änderung übernehmen), roundsGrid.js = Treffer-Raster,
                       editor.js = Navigation/Tabs, editorSetup.js = Setup (Waffe, Stand, Distanz, Wertungsmodus),
                       sessionStore.js = Tagebuch im Speicher, editorSession.js = Speichern/Laden/Neu/Löschen,
+                      storeLoad.js = Stand aus der Datenbank laden (Start und nach dem Cloud-Abgleich),
                       events.js = Navigation und Escape; modal.js Fenster öffnen/schließen (✕, Zurück-Taste, Escape, Fokus)
 scripts/build.mjs     baut dist/: bündelt die App in eine Datei (esbuild + Tailwind CLI + Base64-Schriften), sw.js,
                       version.json (Version, Commit, Datum, PR – auch in <meta name="app-build"> der App), public/

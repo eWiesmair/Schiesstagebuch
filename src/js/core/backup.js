@@ -3,7 +3,7 @@ import { SESSION_SCHEMA_VERSION } from './constants.js';
 import { mergeMantisDeletedIds, sanitizeSettingValue, SYNC_SETTING_KEYS } from './journal.js';
 import { cloneSessionToEditor } from './model.js';
 import { createId } from './util.js';
-import { DEFAULT_RECORD_OPTIONS, sanitizeRecordOptions } from './record.js';
+import { getSharedSetting, SHARED_SETTINGS } from './settings.js';
 import { clampFutureTimestamps, toStoredSession } from './session.js';
 
 // 2 (2026-12-19): Feld changedAt (Änderungszeiten der Stammdaten, Schützendaten, Einstellungen) für den Abgleich-Dialog
@@ -56,15 +56,10 @@ export function buildBackupObject({ customWeapons, customAmmo, customOptics = []
   };
 }
 
-// Standardwerte der Einstellungen im Backup (Schlüssel = Meta- und Store-Schlüssel)
+// Standardwerte und Bezeichnungen der Einstellungen im Backup (Tabelle core/settings.js; Schlüssel = Meta- und Store-Schlüssel)
 // (Ältere Backups enthalten ggf. noch „afterSaveOffer“ – entfernte Einstellung, wird beim Import übergangen.)
-export const BACKUP_SETTING_DEFAULTS = { mantisEnabled: false, laserEnabled: false, ballisticsEnabled: false, recordOptions: DEFAULT_RECORD_OPTIONS };
-export const BACKUP_SETTING_LABELS = {
-  mantisEnabled: 'MantisX',
-  laserEnabled: 'Laser Academy',
-  ballisticsEnabled: 'Ballistik',
-  recordOptions: 'Optionen des Trainingsnachweises'
-};
+export const BACKUP_SETTING_DEFAULTS = Object.fromEntries(SHARED_SETTINGS.map(s => [s.key, s.fallback]));
+export const BACKUP_SETTING_LABELS = Object.fromEntries(SHARED_SETTINGS.map(s => [s.key, s.label]));
 
 // Gültige Einstellungen aus einem Objekt (Store oder Backup-Feld „settings“); Ungültiges/Fehlendes fällt weg
 export function sanitizeBackupSettings(raw) {
@@ -73,7 +68,8 @@ export function sanitizeBackupSettings(raw) {
   SYNC_SETTING_KEYS.forEach(key => {
     const value = sanitizeSettingValue(key, src[key]);
     if (value === undefined) return;
-    out[key] = key === 'recordOptions' ? sanitizeRecordOptions(value) : value;
+    const sanitize = getSharedSetting(key)?.sanitize;
+    out[key] = sanitize ? sanitize(value) : value;
   });
   return out;
 }

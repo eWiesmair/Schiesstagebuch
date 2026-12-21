@@ -19,6 +19,7 @@ import { buildSummary, SUMMARY_VERSION, toStoredSession } from '../src/js/core/s
 import { computeStatistics } from '../src/js/core/stats.js';
 import { buildShareObject, SHARE_CATEGORIES } from '../src/js/core/share.js';
 import { DEFAULT_RECORD_OPTIONS, sanitizeRecordOptions } from '../src/js/core/record.js';
+import { readSharedSetting, SHARED_SETTINGS } from '../src/js/core/settings.js';
 
 const {
   collectSyncRecords, MANTIS_DELETED_META_KEY, SHOOTER_META_KEY, SYNC_LIST_KINDS, SYNC_META_KEYS, SYNC_SETTING_KEYS
@@ -120,6 +121,17 @@ describe('Datenkonsistenz: lokale DB ↔ Cloud-Abgleich ↔ JSON-Backup', () => 
       expect(SYNC_KIND_LABELS[kind], `Anzeige für ${kind} (SYNC_KIND_LABELS)`).toBeTruthy();
       expect(doc.includes(`| \`${kind}\` |`), `docs/Firebase-Sync-Konzept.md: Zeile für \`${kind}\``).toBe(true);
       if (kind !== 'session' && kind !== 'setting') expect(KIND_META_KEY[kind], `Meta-Schlüssel für ${kind}`).toBeTruthy();
+    });
+  });
+
+  it('jede geteilte Einstellung (core/settings.js) hat Typ, Standard, Bezeichnung und einen Platz im Store', () => {
+    const storeSrc = read('src/js/store.js');
+    expect(SHARED_SETTINGS.map(x => x.key).sort()).toEqual([...SYNC_SETTING_KEYS].sort());
+    SHARED_SETTINGS.forEach(({ key, type, fallback, label }) => {
+      expect(['boolean', 'object'], `Typ von ${key}`).toContain(type);
+      expect(label, `Bezeichnung von ${key}`).toBeTruthy();
+      expect(readSharedSetting(key, undefined), `Standard von ${key} beim Laden`).toEqual(fallback);
+      expect(new RegExp(`^\\s+${key}:`, 'm').test(storeSrc), `store.js: Startwert für ${key}`).toBe(true);
     });
   });
 
