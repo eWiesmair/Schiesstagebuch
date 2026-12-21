@@ -20,11 +20,11 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 | 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | ✅ Analyse (2026-12-20), Entscheide E1–E4 und Umsetzung S1–S6 (#205–#209) |
 | 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | ✅ Analyse (2026-12-20), Entscheide D1–D5 (alle A) und Umsetzung T1–T9 (#211–#215); T10 ➖ |
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | Analyse ✅ (2026-12-21), Entscheide R1–R6 ✅ (alle A) · Umsetzung: R3+R2 ✅ (#217), R4 ✅ (#218), R1 ✅ (#219) |
-| 4 | Ballistik | 3.700 | noch nicht analysiert |
+| 4 | Ballistik (Rechner, Messpunkte, Abgleich, Absehen, Schusstafel) | 3.700 | Analyse ✅ (2026-12-21) · Entscheide L1–L5 ❓ |
 | 5 | Sensor und Import (MantisX, Laser) | 2.200 | noch nicht analysiert |
 | 6 | Grafiken (Canvas) | 1.500 | noch nicht analysiert |
 
-Gesamt: 141 JS-Module, ca. 28.000 Zeilen. Größte JS-Datei `ui/cloudSync.js` (703), größte HTML-Ansicht `views/master.html` (801, nach S5: 183).
+Gesamt: 141 JS-Module, ca. 28.000 Zeilen. Größte JS-Datei `ui/cloudSync.js` (703, nach #218: 625), größte HTML-Ansicht `views/master.html` (801, nach S5: 183).
 
 ---
 
@@ -526,3 +526,109 @@ Mittel.
 | R4 | Einstellungen-Ansicht (U4 + U5) | A: nur die offene Seite zeichnen, Zähler aus `MASTER_LISTS`, `backup.js`/`cloudSync.js` teilen (`masterShare.js`, `dbView.js`) · B: nur teilen, weiter alles zeichnen · C: lassen | A |
 | R5 | `core/db.js` (U6) | A: lassen · B: Hilfsfunktion je Transaktion, gleiches Verhalten ohne offene Datenbank | A |
 | R6 | Reihenfolge der PRs | A: R3 + R2 (Daten, klein) → R4 → R1 (berührt fast alles, daher zuletzt), je eigener PR, ohne Konzept-Karte (nichts Sichtbares), selbst mergen bei grüner CI · B: R1 zuerst | A |
+
+---
+
+## 4. Ballistik
+
+Umfang:
+- Ansicht: `ui/ballistics.js` 204 (Bedienung, Startseiten-Info) und `ui/ballistics/` mit `view.js` 478 (Rechner, Ergebnis, Schusstafel), `reticle.js` 339 (Absehen, Vollbild), `truing.js` 233 (Abgleich), `dope.js` 212 (Messpunkte), `weatherDialog.js` 136, `dopeCardExport.js` 111, `calcState.js` 86 (gemerkte Eingaben).
+- Eintrag → „Für die Ballistik“: `ui/entryDope.js` 141. HTML: `views/ballistics.html` 180.
+- Kern: `core/ballistics/` mit 11 Modulen, zusammen 1.700 Zeilen (`reticleDraw.js` 465, `hold.js` 312, `dopeCard.js` 194, `shots.js` 185, `trajectory.js` 126, `truing.js` 114 …), dazu `core/combos.js`, `core/optics.js`, `core/reticles.js`.
+- Tests: 7 Unit-Testdateien `ballistics*.test.js` sowie `combosDope`, `optics`; E2E `e2e/ballistics.spec.js` (16 Tests).
+
+**Gesamturteil: gut wartbar, mit drei Schwächen in der Ansicht.**
+- Der Kern ist sauber nach Themen getrennt (Flugbahn, Atmosphäre, Halten, Absehen, Abgleich, Wetter, Tafel), hat keine Kreise und ist dicht getestet.
+- Die Ansicht ist schon nach Themen in Module geteilt. Es bleiben:
+  - ein Import-Kreis, weil die Teilmodule zurück in `view.js` greifen;
+  - viel Text-Logik (Richtung, Klicks, Haltewerte) im UI statt im Kern, dadurch ohne Unit-Tests und mehrfach vorhanden;
+  - die Schusstafel wird zweimal gebaut, einmal am Bildschirm und einmal für Bild/Druck.
+
+Alle Befunde ändern nichts Sichtbares.
+
+### B1 Import-Kreis `view.js` ↔ Teilmodule – ⏳
+
+Klein.
+- `view.js` importiert `dope.js`, `truing.js` und `reticle.js`, um sie zu zeichnen.
+- Diese greifen zurück in `view.js`:
+  - `renderBallisticsView` bzw. `update` zum Neuzeichnen, auch aus `weatherDialog.js`;
+  - `compute`, die Rechnung mit dem Wetter des Rechners;
+  - `addLine` und `holdTag`.
+- `madge` zählt dafür 4 der 13 Kreise.
+- Empfehlung:
+  - `compute` und `update` nach `calcState.js`, das Neuzeichnen über `refreshView('ballistics')` (Router, #219).
+  - `addLine` als allgemeiner Baustein nach `ui/dom.js`.
+  - `holdTag` in den Kern (→ B2).
+  - Danach importiert kein Teilmodul mehr `view.js`.
+
+### B2 Ergebnis-Texte im UI, gleiche Formatierer mehrfach – ⏳
+
+Mittel.
+- Die Texte der Ergebnis-Kästen werden im UI zusammengesetzt, ohne Unit-Test:
+  - `holdBox`, `outBox`, `holdOnlyBox` in `view.js`: „▲ 30 Kl. + Marke 2,1“, „Klicks hoch · 0,8 mrad · 8 cm“, „X 4,2 MOA tief · 3,3 L“;
+  - Zeilen der Messpunkte und der Abgleich-Vorschau.
+- Dieselben kleinen Formatierer stehen mehrfach:
+  - Richtung mit Pfeil bzw. Seite (`▲/▼`, `R/L`) an rund 15 Stellen in 5 Dateien: `view.js`, `reticle.js`, `dope.js`, `truing.js`, `dopeCard.js`;
+  - `holdText` und `clk` in `view.js` sind wortgleich mit `hold` und `clk` in `core/ballistics/dopeCard.js`;
+  - die BDC-Zeile („…, Ziel 0,3 unter den Punkt“) steht 2× in `view.js`;
+  - Vorzeichen-Text `signed` steht nur in `truing.js`.
+- Empfehlung: `core/ballistics/text.js` mit den Formatierern (`clickText`, `holdText`, `holdTag`, `signed`, `bdcText`) und den Texten der Ergebnis-Kästen als reine Funktionen, dazu Unit-Tests.
+  - Das UI baut nur noch die Elemente.
+  - `dopeCard.js` nutzt dieselben Formatierer.
+
+### B3 Schusstafel zweimal gebaut, Rechnung mit Rechner-Wetter 3× – ⏳
+
+Mittel.
+- Die Zeilen der Schusstafel entstehen zweimal mit derselben Logik:
+  - am Bildschirm: `renderTable` in `view.js`;
+  - für Bild und Druck: `buildDopeCard` in `core/ballistics/dopeCard.js`.
+  - Gleich sind Haltewerte aus `holdOutput`, Zero-Stop „+“, Klicks mit Richtung, m/s und J. Verschieden sind nur die Spalten: Reihenfolge und die Zusatzspalte „je 1 m/s“.
+  - Eine Änderung an der Tafel muss deshalb an zwei Stellen gleich gemacht werden.
+- Die Rechnung mit Wetter und Winkel des Rechners steht 3× (`view.js` `compute`, `dopeCardExport.js`, `truing.js` Vorschau-Tafel), jeweils mit eigener Umsetzung von `weatherOf` auf `{ tempC, pressureHpa, humidity }`.
+- Empfehlung:
+  - Eine Zeilenfunktion im Kern (z. B. `dopeTableRow(row, optic)`) für Bildschirm und Bild/Druck; die Spalten wählt jeder Aufrufer.
+  - Ein `computeFor(combo, ranges, { wind })` in `calcState.js` für alle drei.
+
+### B4 Bedienung zentral, tote Weiterleitungen – ⏳
+
+Klein.
+- `bindBallisticsEvents` (130 Zeilen) bindet nicht nur den Rechner, sondern auch die Dialoge Messpunkt, Abgleich, Wetter und das Absehen-Vollbild.
+  - Dafür exportieren diese Module ihre Innereien, z. B. `dp`, `switchDopeUnit`, `renderDopeDialog`, `toggleTruePoint`, `weatherDialogOk`.
+  - Sonst bindet in der App jeder Bereich seine Knöpfe selbst.
+- `ui/ballistics.js` reicht `closeDopeDialog`, `closeReticleModal`, `closeTrueDialog` und `closeWeatherDialog` weiter. Seit `ui/modal.js` (Zurück-Taste/Escape zentral) nutzt das niemand mehr; dasselbe gilt seit #219 für `renderBallisticsView`.
+- `bindBallisticsEvents(goToCombos, goToFeatures)` bekommt zwei Rückrufe, nur um den Router nicht zu importieren. Das ist seit `ui/router.js` unnötig.
+- Empfehlung:
+  - Jedes Teilmodul bindet seine Knöpfe selbst (`bindDopeEvents`, `bindTruingEvents`, `bindWeatherEvents`, `bindReticleEvents`); `ballistics.js` ruft sie auf.
+  - Die Weiterleitungen und Rückrufe entfallen.
+
+### B5 Kleinkram – ⏳
+
+Klein.
+- Einheit der Optik `optic && optic.unit === 'moa' ? 'moa' : 'mrad'` an 5 Stellen. Die Umrechnung `unitMrad` steht 2× (`dope.js`, `entryDope.js`).
+- `refs()` (Waffen, Optiken, Munition aus dem Store) steht 3×: `calcState.js`, `master/combos.js`, `entryDope.js`.
+- „Kombination im Store ersetzen und speichern“ steht 4× (`dope.js` 2×, `truing.js`, `entryDope.js`).
+- Der Alias `clickOf = usableClick` in `dope.js` wird von `truing.js` mitbenutzt.
+- Der Kommentar über `refs` in `calcState.js` gehört zu einer früheren Funktion.
+- `weatherLine(w)` liest `state.humidity` statt aus `w`.
+- Empfehlung:
+  - `opticUnit(optic)` und `unitMrad(unit)` nach `core/optics.js`.
+  - `refs` an einer Stelle.
+  - `saveCombo(next)` (ersetzen und speichern) an einer Stelle.
+  - Alias und Kommentar weg; `weatherOf` liefert, ob die Feuchte gesetzt ist.
+- Nicht hier: Die Klassen der Umschalt-Knöpfe (gold = aktiv) gehören zum offenen Punkt „Stil-Standard Teil 2“.
+
+### B6 Kern `core/ballistics/` – ➖ Empfehlung: lassen
+
+- `reticleDraw.js` (465) und `hold.js` (312) sind die größten Kern-Module.
+- Beide sind fachlich zusammenhängend: Absehen zeichnen bzw. Haltewerte. Beide sind dicht getestet (`ballisticsReticle`, `ballisticsHold`).
+- Eine Teilung brächte nur mehr Dateien.
+
+### Entscheidungen – ❓
+
+| # | Frage | Optionen | Empfehlung |
+|---|---|---|---|
+| L1 | Import-Kreis (B1) | A: `compute`/`update` nach `calcState.js`, Neuzeichnen über `refreshView`, `addLine` nach `dom.js`, `holdTag` in den Kern · B: lassen | A |
+| L2 | Texte und Schusstafel (B2 + B3) | A: `core/ballistics/text.js` (Formatierer + Texte der Ergebnis-Kästen) und eine Zeilenfunktion für die Tafel (Bildschirm + Bild/Druck), `computeFor` für die Rechnung, mit Unit-Tests · B: nur die Formatierer zusammenlegen · C: lassen | A |
+| L3 | Bedienung und Kleinkram (B4 + B5) | A: jedes Teilmodul bindet seine Knöpfe selbst, Weiterleitungen und Rückrufe weg, Kleinkram zusammenlegen · B: nur Kleinkram · C: lassen | A |
+| L4 | Kern (B6) | A: lassen · B: `hold.js` und `reticleDraw.js` teilen | A |
+| L5 | Reihenfolge der PRs | A: L1 → L3 → L2 (Texte zuletzt, sie setzen auf den bereinigten Modulen auf), je eigener PR, ohne Konzept-Karte (nichts Sichtbares), Bildvergleich der Ballistik-Ansicht, selbst mergen bei grüner CI · B: alles in einem PR | A |

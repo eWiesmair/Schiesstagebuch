@@ -1,8 +1,15 @@
 # HANDOFF
-- **Datum:** 2026-12-21 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #219 „Code-Analyse 2 Bereich 3: R1“, Basis main nach #218) | **Status:** `stabil`
+- **Datum:** 2026-12-21 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #220 „Code-Analyse 2: Bereich 4 analysiert“, nur Doku, Basis main nach #219) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR #219, ohne sichtbare Änderung, Bildvergleich von 8 Ansichten: 0 Pixel):**
+- **Neu (dieser PR #220, nur Doku):** `docs/Code-Analyse-2.md` Abschnitt „4. Ballistik“, Entscheide L1–L5 offen (❓):
+  - B1 Kreis `view.js` ↔ `dope`/`truing`/`reticle`/`weatherDialog` (4 der 13 `madge`-Kreise) → `compute`/`update` nach `calcState.js`, `refreshView`, `addLine` nach `dom.js`.
+  - B2 Ergebnis-Texte im UI ohne Tests, Richtungs-Formatierer ~15× (auch wortgleich in `core/ballistics/dopeCard.js`) → `core/ballistics/text.js`.
+  - B3 Schusstafel 2× gebaut (`view.js` `renderTable`, `dopeCard.js` `buildDopeCard`), Rechnung mit Rechner-Wetter 3× → Zeilenfunktion im Kern, `computeFor`.
+  - B4 `bindBallisticsEvents` bindet alle Dialoge, 5 tote Weiterleitungen, Rückrufe statt Router → Teilmodule binden selbst.
+  - B5 Kleinkram (Einheit 5×, `refs` 3×, Kombination ersetzen+speichern 4× …). B6 Kern ➖ lassen.
+- **Vorher (#219):** Bereich 3 R1 umgesetzt (Router), siehe unten.
+- **#219 R1 (ohne sichtbare Änderung, Bildvergleich von 8 Ansichten: 0 Pixel):**
   - `ui/router.js`: `switchView`, `registerView(name, { render, open, page })`, `refreshView(...names)`; Namen und Titel stehen fest im Router. Jede der 10 Ansichten meldet sich in ihrem `bind…Events` an (Startseite in `events.js`, Einstellungen in `bindSettingsNav`, jetzt in `main.js` `BIND_EVENTS`).
   - 13 Stellen „wenn offen, neu zeichnen“ → `refreshView` (`sessionStore`, `storage`, `masterShare`, `cloudSync`, `backup`).
   - Zoom (`openZoomModal`, `showZoomModal`, `closeZoomModal`) aus `ui/dialogs.js` nach `ui/export.js`; `dialogs.js` hängt nur an `store`/`dom`/`modal`.
@@ -33,7 +40,7 @@
 - Gelten weiter: `editorChange.js` getrennt von `editorSession.js`; Filter/Kennzahlen in `core/analysis.js`; `importShotLink` eigener Ablauf; neue Stammdaten-Liste = `MASTER_LISTS` + `SYNC_LIST_KINDS`; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- Code-Analyse 2: Bereiche 4–6 nicht analysiert. Rest-Kreise (`madge` 13) je Bereich: Erfassen (10 Dateien), Ballistik (4), Eintrag/Export (3), Cloud (3).
+- Code-Analyse 2: Bereich 4 analysiert, wartet auf Entscheide L1–L5; Bereiche 5–6 nicht analysiert. Rest-Kreise (`madge` 13) je Bereich: Erfassen (10 Dateien), Ballistik (4), Eintrag/Export (3), Cloud (3).
 - „Scheibe wechseln“ (Wertungsmodus mit kleinerem Höchstwert) ohne eigenen E2E-Test (gleicher Baustein `confirmHitLoss`).
 - ESLint erkennt fehlende Exporte nicht (nur der Build); nach Export-Änderungen immer `npm run build`.
 - UI-Module ohne Unit-Tests; nur über E2E abgesichert.
@@ -45,4 +52,5 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2 (inkl. Chip-Stile in 8 Dateien), Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Bereich 4 Ballistik analysieren (`ui/ballistics.js`, `ui/ballistics/*`, `core/ballistics*.js`, Kreis `view` ↔ `dope`/`truing`/`reticle`), Befunde mit Empfehlung in `docs/Code-Analyse-2.md`, dann anhalten für Entscheide.
+- Nutzer entscheidet L1–L5 (Bereich 4). Empfehlung je A: L1 Kreis lösen · L2 `core/ballistics/text.js` + eine Tafel-Zeilenfunktion + `computeFor` · L3 Teilmodule binden selbst + Kleinkram · L4 Kern lassen · L5 Reihenfolge L1 → L3 → L2, je PR, Bildvergleich, selbst mergen.
+- Danach Bereich 4 umsetzen; `docs/Code-Analyse-2.md` nach jedem PR aktualisieren.
