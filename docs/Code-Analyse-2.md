@@ -19,7 +19,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 |---|---|---|---|
 | 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | ✅ Analyse (2026-12-20), Entscheide E1–E4 und Umsetzung S1–S6 (#205–#209) |
 | 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | ✅ Analyse (2026-12-20), Entscheide D1–D5 (alle A) und Umsetzung T1–T9 (#211–#215); T10 ➖ |
-| 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | noch nicht analysiert |
+| 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | Analyse ✅ (2026-12-21) · Entscheide R1–R6 ❓ |
 | 4 | Ballistik | 3.700 | noch nicht analysiert |
 | 5 | Sensor und Import (MantisX, Laser) | 2.200 | noch nicht analysiert |
 | 6 | Grafiken (Canvas) | 1.500 | noch nicht analysiert |
@@ -388,3 +388,110 @@ Klein, ähnlich wie S6.
 | D5 | Reihenfolge der PRs | A: T8 + T4 + T5 (klein) → T1 → T2 + T3 + T9 → T6 → T7, je eigener PR, ohne Konzept-Karte (nichts Sichtbares), selbst mergen bei grüner CI · B: alles in einem PR | A |
 
 Entschieden: D1–D5 jeweils **A**.
+
+Bereich 2 ist damit abgeschlossen (#211–#215). Als Nächstes folgt die Analyse von Bereich 3.
+
+---
+
+## 3. Einstellungen, Daten und Sync
+
+Umfang:
+- Einstellungen: `ui/backup.js` 347, `ui/storage.js` 131, `ui/settingsNav.js` 62, `ui/about.js` 240, `ui/sharedImport.js` 183, `views/backup.html` 755.
+- Cloud: `ui/cloud.js` 327, `ui/cloudSync.js` 703, `ui/deviceLink.js` 98.
+- Papierkorb und Import rückgängig: `ui/trash.js` 164, `ui/importUndo.js` 154.
+- Navigation: `ui/editor.js` (Router `switchView`), `ui/events.js`, `ui/backButton.js`, `ui/navHistory.js` 110, `ui/modal.js`, `ui/dialogs.js` 112.
+- Start: `main.js` 166, `store.js`, `ui/draft.js`, `ui/persist.js`.
+- Kern: `db.js` 505, `journal.js` 371, `cloudSync.js` 489, `cloudPlan.js` 241, `backupPlan.js` 406, `importPlan.js` 111, `backup.js` 104, `share.js` 179, `crypto.js` 163, `importUndo.js` 161, `trash.js`, `storage.js`, `appinfo.js`, `cloudSetup.js`, `cloudRules.js`, `firebaseConfig.js`, `deviceLink.js`, `navStack.js`.
+
+**Gesamturteil:** Der Kern ist gut aufgeteilt und dicht getestet. Die Vergleichslogik für Backup, Stammdaten-Datei und Cloud ist seit #192–#197 gemeinsam (`importPlan`, `sharedImport`). Die Schwächen liegen in der Verdrahtung:
+- **Ein großer Import-Kreis:** `madge` findet 54 Kreise (vor Bereich 2: 68). 50 UI-Dateien hängen in einem einzigen Knäuel.
+- **Dieselbe Information an mehreren Stellen:** die geteilten Einstellungen 4×, das Laden aus der Datenbank 2×. Das ist ein Risiko für die Datenkonsistenz: Neues wird an einer Stelle vergessen.
+- **Die Einstellungen-Ansicht zeichnet immer alles**, und `ui/backup.js` mischt drei Themen.
+
+Alle Befunde ändern nichts Sichtbares.
+
+### U1 Router und Import-Kreise – ⏳
+
+Groß.
+- Woher der Knäuel kommt:
+  - `ui/editor.js` ist Router (`switchView`). Es importiert alle 10 Ansichten (`renderHomeView`, `renderLogbookView`, `renderMasterView` …), und 12 Dateien importieren `switchView` zurück.
+  - `ui/dialogs.js` (`showToast`, `openConfirm`; 23 bzw. 8 Importe) importiert `ui/export.js` wegen der Bild-Vorschau (Zoom). Darüber hängt jede Datei mit einem Hinweis am Export und damit am Editor.
+  - `ui/draft.js` (`markDirty`) importiert `editor.js` für die Status-Pille.
+- Das funktioniert, weil die Aufrufe erst zur Laufzeit passieren. Es ist aber anfällig: Die Reihenfolge beim Laden zählt, und ein Modul lässt sich nicht allein laden oder testen.
+- Empfehlung:
+  - Neues `ui/router.js` mit `registerView(name, { title, render })` und `switchView`. Jede Ansicht meldet sich selbst an, wie die Datensatz-Arten in `itemPage.js`. Der Router importiert keine Ansicht mehr.
+  - Bild-Vorschau aus `dialogs.js` in ein eigenes Modul (z. B. `ui/zoom.js`). Dann sind Hinweis und Rückfrage Blätter ohne Abhängigkeiten nach oben.
+  - Status-Pille über eine Anmeldung statt über einen Import (`onDirtyChange`).
+  - Vorher und nachher mit `madge` messen. Ziel: kein Knäuel über die Ansichten hinweg.
+
+### U2 Laden aus der Datenbank 2× – ⏳
+
+Klein.
+- `main.js` (`init`) und `ui/cloudSync.js` (`reloadFromDb` nach einem Abgleich) laden den Speicher je von Hand aus der Datenbank:
+  - Stammdaten, Einstellungen, MantisX-Löschliste, Papierkorb.
+  - Der Start liest zusätzlich `lastBackupAt`, die Ballistik-Eingaben und den Import-Schnappschuss.
+- Kommt etwas Neues dazu, muss es an beiden Stellen nachgetragen werden. Fehlt es nach dem Cloud-Abgleich, zeigt die App bis zum Neuladen einen alten Stand.
+- Empfehlung: ein Baustein `loadStoreFromDb()` für beide (z. B. in `ui/sessionStore.js` oder einem neuen `ui/storeLoad.js`). Der Start ruft danach nur noch, was nur beim Start nötig ist.
+
+### U3 Geteilte Einstellungen an 4 Stellen beschrieben – ⏳
+
+Mittel.
+- MantisX, Laser Academy, Ballistik und die Optionen des Trainingsnachweises stehen in:
+  - `core/journal.js` `SYNC_SETTINGS` (Typ, für den Cloud-Abgleich),
+  - `core/backup.js` `BACKUP_SETTING_DEFAULTS` + `BACKUP_SETTING_LABELS` (Backup und Abgleich-Dialog),
+  - `ui/storage.js` `loadSettingsFromDb` (4 Zeilen von Hand) und `setMantisEnabled`/`setLaserEnabled`/`setBallisticsEnabled` (3× derselbe Ablauf),
+  - `ui/backup.js` `renderBackupView` (Schalter von Hand).
+- Empfehlung:
+  - Eine Tabelle `SETTINGS` im Kern (z. B. `core/settings.js`, wie `MASTER_LISTS` für die Stammdaten) mit Schlüssel, Typ, Standardwert, Bezeichnung und Prüfung.
+  - Journal, Backup und UI leiten daraus ab. Laden, Schalter und Speichern laufen als Schleife.
+  - `tests/dataConsistency.test.js` prüft die Tabelle mit.
+- An den gespeicherten Daten ändert sich nichts (gleiche Schlüssel). Die Pflicht-Checkliste Datenkonsistenz wird trotzdem abgehakt.
+
+### U4 Einstellungen-Ansicht zeichnet immer alle Seiten – ⏳
+
+Mittel.
+- Die Einstellungen zeigen seit der Übersicht immer nur eine Unterseite (`settingsNav.js`).
+- `renderBackupView()` zeichnet trotzdem bei jedem Aufruf alle Seiten neu: Zähler, Schalter, MantisX/Laser, Speicher, Über die App, Stammdaten-Datei, Import rückgängig, Papierkorb, Cloud und Datenbank.
+  - Aufgerufen wird es an 7 Stellen, u. a. nach jedem Speichern eines Eintrags, solange die Einstellungen offen sind.
+- Die 10 Zähler der gespeicherten Daten stehen als eigene Liste von Hand neben `MASTER_LISTS`.
+- Empfehlung:
+  - Jede Unterseite bekommt in `SETTINGS_PAGES` ihre eigene Zeichenfunktion. Gezeichnet wird nur die offene Seite.
+  - Die Zähler kommen aus `MASTER_LISTS`, mit einer Element-ID je Liste.
+
+### U5 `ui/backup.js` und `ui/cloudSync.js` mischen Themen – ⏳
+
+Mittel.
+- `ui/backup.js` (347) enthält drei Themen:
+  - die Einstellungen-Ansicht als Ganzes (`renderBackupView`),
+  - JSON-Backup (Export, Import, Abgleich),
+  - Stammdaten-Datei und Vorlage (Auswahl, Export, Import, `loadMasterTemplate`).
+- `ui/cloudSync.js` (703) enthält den Abgleich selbst und dazu die Seite „Datenbank“: Zähler, Vergleich lokal ↔ Cloud, `renderDbSections`, rund 90 Zeilen.
+- `ui/storage.js` mischt Speicherschutz, Speicherort und Backup-Erinnerung mit den Funktions-Schaltern (→ U3).
+- Empfehlung:
+  - `ui/backup.js` → `ui/backup.js` (JSON-Backup) + `ui/masterShare.js` (Stammdaten-Datei, Vorlage). Die Seiten-Steuerung kommt zu `settingsNav.js` (→ U4).
+  - Die Datenbank-Seite → `ui/dbView.js`.
+  - Die Funktions-Schalter → Schleife über die Tabelle aus U3.
+
+### U6 `core/db.js`: Boilerplate je Zugriff – ➖ Empfehlung: lassen
+
+- 19× derselbe Aufbau: `new Promise` + Transaktion + `onerror`.
+- Ist die Datenbank nicht offen, verhalten sich die Zugriffe unterschiedlich: Schreiben eines Eintrags meldet einen Fehler, Schreiben einer Einstellung geht still verloren, Lesen liefert den Standardwert.
+  - Der Start meldet eine blockierte Datenbank aber ohnehin sichtbar („nur Sitzungsspeicher aktiv“).
+- Die Schicht ist stabil, klar gegliedert (Einträge, Papierkorb, Meta, Journal) und über E2E und die Firebase-Tests breit abgesichert. Ein Umbau brächte wenig und hätte ein hohes Risiko.
+
+### Tests
+
+- Der Kern ist dicht abgedeckt: `backup`, `backupPlan`, `cloudSync`, `cloudPlan`, `journal`, `share`, `trash`, `importUndo`, `storage`, `crypto`, `deviceLink`, `firebaseConfig`, `navStack`, `appinfo`, `dataConsistency`.
+- E2E: `backup`, `backupReminder`, `trash`, `importUndo`, `share`, `navigation`, `about`, `emptyApp`, dazu `e2e-firebase/` (Abgleich gegen Emulatoren) und `e2e-perf`.
+- Lücke: Die Einstellungen-Tabelle aus U3 bekommt Unit-Tests; der Router (U1) ist nur über E2E (`navigation`) abgesichert.
+
+### Entscheidungen – ❓
+
+| # | Frage | Optionen | Empfehlung |
+|---|---|---|---|
+| R1 | Router und Import-Kreise (U1) | A: `ui/router.js` mit Anmeldung der Ansichten, Bild-Vorschau aus `dialogs.js` lösen, Status-Pille per Anmeldung; vorher/nachher messen · B: nur den Router · C: lassen | A |
+| R2 | Geteilte Einstellungen (U3) | A: eine Tabelle `SETTINGS` im Kern, alles leitet ab, Datenkonsistenz-Test prüft mit · B: lassen | A |
+| R3 | Laden aus der Datenbank (U2) | A: ein Baustein `loadStoreFromDb()` für Start und Cloud-Abgleich · B: lassen | A |
+| R4 | Einstellungen-Ansicht (U4 + U5) | A: nur die offene Seite zeichnen, Zähler aus `MASTER_LISTS`, `backup.js`/`cloudSync.js` teilen (`masterShare.js`, `dbView.js`) · B: nur teilen, weiter alles zeichnen · C: lassen | A |
+| R5 | `core/db.js` (U6) | A: lassen · B: Hilfsfunktion je Transaktion, gleiches Verhalten ohne offene Datenbank | A |
+| R6 | Reihenfolge der PRs | A: R3 + R2 (Daten, klein) → R4 → R1 (berührt fast alles, daher zuletzt), je eigener PR, ohne Konzept-Karte (nichts Sichtbares), selbst mergen bei grüner CI · B: R1 zuerst | A |
