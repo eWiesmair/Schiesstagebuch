@@ -195,4 +195,14 @@ describe('Programm eines Eintrags', () => {
     expect([getSensorName(entry(mantis)), getSensorPrefix(entry(mantis))]).toEqual(['MantisX', 'MantisX']);
     expect([getSensorName(null), getSensorPrefix(null)]).toEqual(['', 'MantisX']);
   });
+
+  it('erste Kennzahl: Laser ohne Ringtreffer „– Ø Ring“, MantisX ohne Score „– Ø Score“', () => {
+    const first = (st) => getSensorKpis(summarizeSensor(st))[0];
+    const shot = (t, s) => ({ t, s, x: 0.5, y: 0.5 });
+    expect(first(entry({ ...laser, laserShots: [{ t: '', s: 0 }] }))).toEqual({ value: '–', label: 'Ø Ring' });
+    expect(first(entry(laser))).toEqual({ value: '–', label: 'Ø Ring' });
+    expect(first(entry({ ...laser, laser: { targets: ['4-7'] }, laserShots: [shot('4-7', 9)] })).label).toBe('Ø Ring');
+    expect(first(entry(mantis))).toEqual({ value: '–', label: 'Ø Score' });
+    expect(first(entry(laser, { ...mantis, score: 80, shots: 5 }))).toEqual({ value: '80,0', label: 'Ø Score' });
+  });
 });

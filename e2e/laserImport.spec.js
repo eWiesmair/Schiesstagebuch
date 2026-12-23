@@ -132,6 +132,11 @@ test('Laser Academy und MantisX bleiben beim Bearbeiten getrennt: Verschieben nu
   await expect(page.locator('#selectMoveRunTarget option')).toHaveText(['21.11.2026 · DryFire · 2 Durchgänge']);
   await expect(page.locator('#moveRunHint')).toContainText('nicht mit MantisX-Durchgängen');
   await page.click('#btnMoveRunCancel');
+  // Neuer Eintrag mit denselben Einstellungen: ohne Häkchen (Laser-Durchgänge kommen nur aus dem Import)
+  await page.click('#btnHeaderNewSession');
+  await expect(page.locator('#toast')).toContainText('Neuer Eintrag gestartet');
+  await expect(page.locator('#sensorTitle')).toHaveText('MantisX');
+  await expect(page.locator('#inputSensor')).not.toBeChecked();
 
   // MantisX-Eintrag: Karte wie bisher, kein Laser-Eintrag als Ziel
   await edit('12.11.2026');
