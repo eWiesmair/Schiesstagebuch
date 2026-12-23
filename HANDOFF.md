@@ -6,6 +6,7 @@
   - Foto mit Karte: KI gibt das Kürzel als `karte=` im Treffer-Link weiter; die App setzt die Serie in den passenden Eintrag des Tages oder legt einen neuen an. Der offene, ungespeicherte Eintrag wird vorher gespeichert.
   - QR-Code (`#start?karte=…`): bereitet den Eintrag ohne Foto vor. `datum=` im Treffer-Link für Fotos von einem früheren Tag (auch ohne Karte).
   - Stammdaten → Scheibenkarten mit Vorschau und Druckbogen (A4-PNG, 10 Karten); neue Liste `targetCards`, Art `card` in Sync, Backup, Löschsperre.
+  - Verifiziert: Lint, Build, 924 Unit-Tests, volle E2E (268, davon 2 übersprungen).
   - Behoben: Nach mehreren Links bei offener App führte „Home“ zurück in den Editor (`leaveLinkEntry` in `ui/navHistory.js`).
 - **Code-Analyse 2 abgeschlossen** (#204–#234, alle 6 Bereiche); Details in `docs/Code-Analyse-2.md`. Bereich 6 Grafiken: #230–#234 (`core/plotEdit.js`, `ui/export.js` Tabelle `IMAGES`, `ui/download.js`, `core/canvas/*`).
 - **Bereich 5 Sensor/Import (#224–#228):**
