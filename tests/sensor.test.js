@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  createSensorRun, describeImportExtras, describeSensorRun, filledRuns, formatSensorSeconds, getSensorKpis, hasSensor, isEmptySensorRun,
+  createSensorRun, getSensorName, getSensorPrefix, isLaserEntry, describeImportExtras, describeSensorRun, filledRuns, formatSensorSeconds, getSensorKpis, hasSensor, isEmptySensorRun,
   normalizeSensorRuns, normalizeSensorScore, normalizeSensorTime, summarizeSensor
 } from '../src/js/core/sensor.js';
 import { describeEntryDetails, summarizeEntry } from '../src/js/core/entry.js';
@@ -174,5 +174,25 @@ describe('Eingetragene Durchgänge und Import-Zusatzwerte', () => {
       mantisId: 'la:7', laser: { targets: ['4-7'], dist: 3 },
       laserShots: [{ t: '4-7', s: 9, x: 0.5, y: 0.5 }, { t: '', s: 1, x: 0.1, y: 0.1 }, { t: '', s: 0, x: 0.9, y: 0.9 }, { t: '', s: 0 }]
     }))).toBe('Laser-Academy-Import · 10 Punkte · 1 Ringtreffer, Ø 9,0 · 1× Formen/Zahlen · 1× daneben · 1× nicht erkannt · 3 m');
+  });
+});
+
+describe('Programm eines Eintrags', () => {
+  const entry = (...sensorRuns) => ({ sensor: 'mantisx', sensorRuns });
+  const laser = { drill: 'Bullseye', mantisId: 'la:1' };
+  const mantis = { drill: 'Open Training', mantisId: '5' };
+
+  it('Laser Academy nur, wenn alle eingetragenen Durchgänge daher stammen; vermischt, leer oder ohne Sensor nicht', () => {
+    expect(isLaserEntry(entry(laser, createSensorRun()))).toBe(true);
+    expect(isLaserEntry(entry(laser, mantis))).toBe(false);
+    expect(isLaserEntry(entry())).toBe(false);
+    expect(isLaserEntry({ sensor: '', sensorRuns: [laser] })).toBe(false);
+    expect(isLaserEntry(null)).toBe(false);
+  });
+
+  it('Name und Wortteil', () => {
+    expect([getSensorName(entry(laser)), getSensorPrefix(entry(laser))]).toEqual(['Laser Academy', 'Laser-Academy']);
+    expect([getSensorName(entry(mantis)), getSensorPrefix(entry(mantis))]).toEqual(['MantisX', 'MantisX']);
+    expect([getSensorName(null), getSensorPrefix(null)]).toEqual(['', 'MantisX']);
   });
 });

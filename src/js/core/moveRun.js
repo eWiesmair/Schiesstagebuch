@@ -2,7 +2,7 @@
 // Reine Funktionen: Ziel-Auswahl und Plan mit beiden neuen Datensätzen (werden zusammen gespeichert).
 import { MAX_SENSOR_RUNS } from './constants.js';
 import { cloneSessionToEditor } from './model.js';
-import { filledRuns, hasSensor, normalizeMantisId, normalizeSensor } from './sensor.js';
+import { filledRuns, hasSensor, isLaserRun, normalizeMantisId, normalizeSensor } from './sensor.js';
 import { getSessionType, getSessionTypeConfig } from './sessionType.js';
 import { rebuildSession } from './session.js';
 
@@ -24,6 +24,8 @@ export function canMoveRunsFrom(session) {
 function targetProblem(state, run) {
   if (!getSessionTypeConfig(state).sensor) return 'type';
   if (state.sensor && state.sensor !== normalizeSensor(run && run.sensor)) return 'sensor';
+  // MantisX und Laser Academy sind zwei Programme: nie im selben Eintrag
+  if (filledRuns(state.sensorRuns).some(r => isLaserRun(r) !== isLaserRun(run))) return 'sensor';
   if (filledRuns(state.sensorRuns).length >= MAX_SENSOR_RUNS) return 'full';
   const id = normalizeMantisId(run && run.mantisId);
   if (id && filledRuns(state.sensorRuns).some(r => r.mantisId === id)) return 'duplicate';
@@ -31,8 +33,8 @@ function targetProblem(state, run) {
 }
 
 /**
- * Mögliche Ziele für einen Durchgang: alle anderen Einträge mit Sensor-Daten-Art (Training, DryFire),
- * nach Abstand zum Datum der Quelle, bei gleichem Abstand neueste zuerst.
+ * Mögliche Ziele für einen Durchgang: alle anderen Einträge mit Sensor-Daten-Art (Training, DryFire)
+ * ohne Durchgänge des anderen Programms (MantisX bzw. Laser Academy), nach Abstand zum Datum der Quelle, bei gleichem Abstand neueste zuerst.
  * Ergebnis [{ session, runs (Anzahl), full (Höchstzahl erreicht bzw. Durchgang schon enthalten) }]
  */
 export function listMoveTargets(sessions, source, runIndex = 0) {
@@ -94,7 +96,7 @@ export const MOVE_RUN_REASONS = {
   run: 'Durchgang nicht gefunden',
   same: 'Ziel ist derselbe Eintrag',
   type: 'Ziel hat keine Sensor-Daten (nur Training und DryFire)',
-  sensor: 'Ziel nutzt einen anderen Sensor',
+  sensor: 'Ziel hat Durchgänge eines anderen Programms',
   full: `Ziel hat schon ${MAX_SENSOR_RUNS} Durchgänge`,
   duplicate: 'Ziel enthält diesen Durchgang schon'
 };

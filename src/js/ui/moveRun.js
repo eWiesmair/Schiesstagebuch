@@ -4,7 +4,7 @@ import { dbPutSessions } from '../core/db.js';
 import { formatShortDate, plural } from '../core/format.js';
 import { cloneSessionToEditor, getWeaponLabel } from '../core/model.js';
 import { canMoveRunsFrom, listMoveTargets, MOVE_RUN_REASONS, planMoveSensorRun } from '../core/moveRun.js';
-import { describeSensorRun, filledRuns } from '../core/sensor.js';
+import { describeSensorRun, filledRuns, isLaserRun } from '../core/sensor.js';
 import { getSessionTypeLabel } from '../core/sessionType.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
@@ -43,7 +43,7 @@ function renderTargets() {
     opt.disabled = t.full;
     return opt;
   }));
-  if (!targets.length) select.append(Object.assign(new Option('Kein anderer Trainings- oder DryFire-Eintrag', ''), { disabled: true }));
+  if (!targets.length) select.append(Object.assign(new Option('Kein passender Trainings- oder DryFire-Eintrag', ''), { disabled: true }));
   const firstFree = targets.find(t => !t.full);
   select.value = targets.some(t => t.session.id === previous && !t.full) ? previous : (firstFree ? firstFree.session.id : '');
   renderState();
@@ -52,9 +52,11 @@ function renderTargets() {
 function renderState() {
   const targetId = byId('selectMoveRunTarget').value;
   const blocked = Boolean(targetId) && openInEditor(currentId, targetId);
+  const source = findSession(currentId);
+  const run = source && filledRuns(source.sensorRuns)[Number(byId('selectMoveRun').value) || 0];
   byId('moveRunHint').textContent = blocked
     ? 'Einer der Einträge ist im Editor mit ungespeicherten Änderungen offen – erst speichern oder verwerfen.'
-    : 'Nur Training und DryFire. Beide Einträge werden gespeichert (auch im Cloud-Abgleich).';
+    : `Nur Training und DryFire${isLaserRun(run) ? ', nicht mit MantisX-Durchgängen' : ''}. Beide Einträge werden gespeichert (auch im Cloud-Abgleich).`;
   byId('moveRunHint').classList.toggle('text-amber-300', blocked);
   byId('btnMoveRunOk').disabled = !targetId || blocked;
 }

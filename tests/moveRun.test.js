@@ -53,6 +53,23 @@ describe('Durchgang verschieben', () => {
     expect(listMoveTargets([dup], dry, 1)[0].full).toBe(false);
   });
 
+  it('MantisX und Laser Academy werden nicht vermischt: Ziele nur mit Durchgängen desselben Programms oder leer', () => {
+    const laserRun = (drill, id) => ({ ...run(drill, 5, '', `la:${id}`), laserShots: [{ t: '4-7', s: 9, x: 0.5, y: 0.5 }] });
+    const laser = stored('laser', { sessionType: 'dryfire', date: '2026-11-11', sensor: 'mantisx', sensorRuns: [laserRun('Bullseye', 1)] });
+    const laser2 = stored('laser2', { sessionType: 'dryfire', date: '2026-11-12', sensor: 'mantisx', sensorRuns: [laserRun('Open', 2)] });
+    const mixed = stored('mixed', { sessionType: 'dryfire', date: '2026-11-13', sensor: 'mantisx', sensorRuns: [laserRun('Alt', 3), run('Speed', 5, 70)] });
+    const all = [dry, live, liveImported, laser, laser2, mixed];
+    const ids = (source, i) => listMoveTargets(all, source, i).map(t => t.session.id);
+    expect(ids(laser, 0)).toEqual(['live', 'laser2']);
+    expect(ids(dry, 0)).toEqual(['live', 'liveImp']);
+    expect(planMoveSensorRun(laser, dry, 0, NOW)).toEqual({ ok: false, reason: 'sensor' });
+    expect(planMoveSensorRun(dry, laser, 0, NOW)).toEqual({ ok: false, reason: 'sensor' });
+    // schon vermischter Eintrag: kein Ziel, lässt sich aber je Durchgang trennen
+    expect(ids(mixed, 0)).toEqual(['laser2', 'live', 'laser']);
+    expect(ids(mixed, 1)).toEqual(['liveImp', 'dry', 'live']);
+    expect(planMoveSensorRun(mixed, laser, 0, NOW)).toMatchObject({ ok: true, source: { sensorRuns: [{ drill: 'Speed' }] } });
+  });
+
   it('planMoveSensorRun: Durchgang wandert ins Training, Sensor gesetzt, Kennzahlen neu', () => {
     const plan = planMoveSensorRun(dry, live, 1, NOW);
     expect(plan.ok).toBe(true);

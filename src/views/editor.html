@@ -338,20 +338,20 @@
               </div>
             </div>
 
-            <!-- Karte 5: MantisX (Training, DryFire) – nur wenn in den Einstellungen freigeschaltet
-                 oder der Eintrag schon MantisX-Daten hat -->
+            <!-- Karte 5: MantisX bzw. Laser Academy (Training, DryFire) – nur wenn MantisX in den Einstellungen freigeschaltet
+                 ist oder der Eintrag schon Durchgänge hat; Texte und Felder je Programm: ui/sensor.js -->
             <div id="sensorBlock" class="setup-card hidden rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <button type="button" class="collapse-toggle min-w-0 flex-1 flex items-center gap-2 py-1 text-left touch-manipulation" aria-expanded="true" aria-controls="sensorBlockBody">
                   <svg class="collapse-chevron rotate-90 w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-                  <span class="shrink-0 mr-auto text-xs font-bold uppercase tracking-wider text-gold-400">MantisX</span>
+                  <span id="sensorTitle" class="shrink-0 mr-auto text-xs font-bold uppercase tracking-wider text-gold-400">MantisX</span>
                   <span class="collapse-summary hidden min-w-0 shrink truncate px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
                 </button>
               </div>
               <div id="sensorBlockBody" class="space-y-3">
               <label class="flex items-center gap-2 cursor-pointer select-none">
                 <input id="inputSensor" type="checkbox" class="w-4 h-4 accent-gold-500 shrink-0" />
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">MantisX-Daten (Score &amp; Zeit)</span>
+                <span id="sensorCheckLabel" class="text-xs font-bold uppercase tracking-wider text-slate-400">MantisX-Daten (Score &amp; Zeit)</span>
               </label>
               <div id="sensorRunsWrap" class="hidden space-y-2">
                 <span class="block text-xs font-bold uppercase tracking-wider text-slate-400">Durchgänge</span>

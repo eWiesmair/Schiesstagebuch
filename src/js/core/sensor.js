@@ -135,9 +135,17 @@ export function filledRuns(runs) {
 export function getSensorName(state) {
   const sensor = normalizeSensor(state && state.sensor);
   if (!sensor) return '';
-  const runs = filledRuns(state.sensorRuns);
-  return runs.length && runs.every(isLaserRun) ? 'Laser Academy' : SENSORS[sensor];
+  return isLaserEntry(state) ? 'Laser Academy' : SENSORS[sensor];
 }
+
+/** Eintrag nur mit Laser-Academy-Durchgängen (vermischte und leere zählen als MantisX). */
+export function isLaserEntry(state) {
+  const runs = normalizeSensor(state && state.sensor) ? filledRuns(state.sensorRuns) : [];
+  return runs.length > 0 && runs.every(isLaserRun);
+}
+
+/** Programm als erster Wortteil: „MantisX“-Daten bzw. „Laser-Academy“-Daten. */
+export const getSensorPrefix = (state) => (isLaserEntry(state) ? 'Laser-Academy' : SENSORS.mantisx);
 
 // Art mit Sensor-Daten (DryFire, Training) und Sensor gewählt
 export function hasSensor(state) {
