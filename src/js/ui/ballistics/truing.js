@@ -4,33 +4,23 @@ import { buildSetup, computeShots } from '../../core/ballistics/shots.js';
 import {
   fitTruing, predictUpMrad, sameTruing, setupWith, truingKind, truingRecord, usablePoints
 } from '../../core/ballistics/truing.js';
+import { baseValueText, clickText, pointsText, signed, truingValueText } from '../../core/ballistics/text.js';
 import { comboLabel, sanitizeDope, sanitizeTruing } from '../../core/combos.js';
-import { formatDayMonth, formatFixed, formatShortDate, plural } from '../../core/format.js';
+import { formatDayMonth, formatFixed, formatShortDate } from '../../core/format.js';
 import { opticUnit, unitMrad, unitShort } from '../../core/optics.js';
 import { comboRefs, saveCombo } from '../comboStore.js';
 import { showToast } from '../dialogs.js';
 import { addLine, byId } from '../dom.js';
 import { hideModal, showModal } from '../modal.js';
 import { refreshView } from '../router.js';
-import { currentCombo, gridOf, opticOf, state, weatherLine, weatherOf } from './calcState.js';
+import { currentCombo, gridOf, opticOf, shotConditions, state, weatherLine, weatherOf } from './calcState.js';
 import { getTodayIso } from '../../core/model.js';
 
 /* ------------------------ Abgleich (Truing) ------------------------ */
 // Genau ein Wert wird an die Messpunkte angepasst: die wirksame V0 – bei gemessener V0 ein Faktor auf den BC.
 // Vorschau (Rest je Punkt, Tafel vorher/nachher) → Übernehmen; Rückgängig stellt den vorigen Stand her.
 const isTrueDialogOpen = () => !byId('balTrueModal').classList.contains('hidden');
-const signed = (n, digits = 2) => (Math.abs(n) < 0.5 * 10 ** -digits ? formatFixed(0, digits) : `${n > 0 ? '+' : '−'}${formatFixed(Math.abs(n), digits)}`);
-export const pointsText = (n) => `${plural(n, 'Messpunkt', 'Messpunkten')}`;
 let trueFit = null;
-
-// „V0 312 m/s“ bzw. „BC 0,102 (× 0,85)“ (ohne Rechen-Grundlage nur „BC × 0,85“)
-export function truingValueText(truing, baseSetup) {
-  if (truing.kind === 'bc' && !(baseSetup && baseSetup.bc)) return `BC × ${formatFixed(truing.bcFactor, 2)}`;
-  return truing.kind === 'bc'
-    ? `BC ${formatFixed(baseSetup.bc * truing.bcFactor, 3)} (× ${formatFixed(truing.bcFactor, 2)})`
-    : `V0 ${formatFixed(truing.v0, 0)} m/s`;
-}
-const baseValueText = (kind, baseSetup) => (kind === 'bc' ? `BC ${formatFixed(baseSetup.bc, 3)}` : `V0 ${formatFixed(baseSetup.v0Ref, 0)} m/s`);
 
 function trueContext() {
   const combo = currentCombo();
@@ -135,8 +125,7 @@ function renderTrueTable(ctx, fit) {
   wrap.innerHTML = '';
   if (!fit.ok) return;
   const ranges = gridRanges(gridOf(ctx.combo));
-  const w = weatherOf(ctx.combo);
-  const cond = { ranges, weather: { tempC: w.tempC, pressureHpa: w.pressureHpa, humidity: w.humidity }, lookAngleDeg: state.lookAngleDeg };
+  const cond = shotConditions(ctx.combo, ranges); // ohne Wind: der Abgleich betrifft nur die Höhe
   const before = computeShots(ctx.setup, cond);
   const after = computeShots(setupWith(ctx.baseSetup, fit.kind, fit.value), cond);
   if (!before.ok || !after.ok) return;
@@ -150,7 +139,7 @@ function renderTrueTable(ctx, fit) {
   const fmt = (row) => {
     if (!row) return { text: '–', n: null };
     const o = holdOutput(row, ctx.optic, { mode: 'turret' }).elevation;
-    if (byClicks && o.clicks !== null) return { text: `${o.clicks > 0 ? '▲' : o.clicks < 0 ? '▼' : ''}${Math.abs(o.clicks)}`, n: o.clicks };
+    if (byClicks && o.clicks !== null) return { text: clickText(o.clicks), n: o.clicks };
     return { text: formatFixed(o.value), n: o.value };
   };
   ranges.forEach((range, i) => {
@@ -162,12 +151,12 @@ function renderTrueTable(ctx, fit) {
     cell(tr, String(range), 'text-left');
     cell(tr, a.text);
     cell(tr, b.text, 'font-semibold text-gold-300');
-    cell(tr, d === null ? '–' : byClicks ? (d === 0 ? '0' : `${d > 0 ? '+' : '−'}${Math.abs(d)}`) : signed(d, 1), d ? 'text-white' : 'text-slate-500');
+    cell(tr, d === null ? '–' : signed(d, byClicks ? 0 : 1), d ? 'text-white' : 'text-slate-500');
     body.appendChild(tr);
   });
   table.appendChild(body);
   wrap.appendChild(table);
-  addLine(wrap, `Bei ${weatherLine(w)}, ohne Wind${state.lookAngleDeg ? `, Winkel ${formatFixed(state.lookAngleDeg, 0)}°` : ''}.`, 'text-[11px] text-slate-400');
+  addLine(wrap, `Bei ${weatherLine(weatherOf(ctx.combo))}, ohne Wind${state.lookAngleDeg ? `, Winkel ${formatFixed(state.lookAngleDeg, 0)}°` : ''}.`, 'text-[11px] text-slate-400');
 }
 
 function renderTrueDialog() {

@@ -4,14 +4,14 @@ import {
 } from '../../core/ballistics/dopeCard.js';
 import { gridRanges } from '../../core/ballistics/hold.js';
 import { buildSetup, computeShots } from '../../core/ballistics/shots.js';
+import { truingValueText } from '../../core/ballistics/text.js';
 import { weatherClock } from '../../core/ballistics/weather.js';
 import { comboLabel } from '../../core/combos.js';
 import { comboRefs } from '../comboStore.js';
 import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { dataUrlToBlob, shareOrDownload } from '../export.js';
-import { currentCombo, gridOf, opticOf, state, weatherOf } from './calcState.js';
-import { truingValueText } from './truing.js';
+import { calcWind, currentCombo, gridOf, opticOf, shotConditions, state, weatherOf } from './calcState.js';
 import { formatShortDate } from '../../core/format.js';
 
 /* ------------------------ Schusstafel als Bild / Druck ------------------------ */
@@ -23,13 +23,9 @@ function currentDopeCard() {
   if (!ok) return null;
   const ranges = gridRanges(gridOf(combo));
   const w = weatherOf(combo);
-  const run = (wind) => computeShots(setup, {
-    ranges,
-    weather: { tempC: w.tempC, pressureHpa: w.pressureHpa, humidity: w.humidity },
-    wind,
-    lookAngleDeg: state.lookAngleDeg
-  });
-  const main = run({ speed: state.windSpeed, clock: state.windClock });
+  const wind = calcWind();
+  const run = (wnd) => computeShots(setup, shotConditions(combo, ranges, wnd));
+  const main = run(wind);
   if (!main.ok || !main.rows.some(Boolean)) return null;
   const calm = state.windSpeed > 0 ? run({ speed: 0, clock: 12 }) : main;
   const perMs = run({ speed: 1, clock: 3 });
@@ -46,7 +42,7 @@ function currentDopeCard() {
       source: w.fromZero ? 'zero' : state.weatherAt ? 'online' : 'own',
       at: state.weatherAt ? weatherClock(state.weatherAt) : null
     },
-    wind: { speed: state.windSpeed, clock: state.windClock },
+    wind,
     lookAngleDeg: state.lookAngleDeg,
     date,
     optic: opticOf(combo),

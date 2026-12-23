@@ -1,16 +1,30 @@
 // Schusstafel zum Mitnehmen (Phase 2, Entscheidung 5A): als Bild (PNG) zum Teilen und als Druckblatt.
 // Kopf mit Kombination, Fleck, Wetter, Wind, Winkel und Datum; Zusatzspalte „je 1 m/s“ = Seitenwinkel
 // für 1 m/s Wind voll von der Seite (3 bzw. 9 Uhr), damit man bei Windwechsel am Stand nachrechnen kann.
-import { MOA_PER_MRAD } from '../shotPlot.js';
 import { holdOutput, opticReticle, windText } from './hold.js';
 import { escapeHtml, formatFixed, formatShortDate, toIsoDate } from '../format.js';
-import { opticUnit, unitShort } from '../optics.js';
+import { mradToUnit, opticUnit, unitShort } from '../optics.js';
+import { clickText, holdText } from './text.js';
 
-const toUnit = (mrad, unit) => (unit === 'moa' ? mrad * MOA_PER_MRAD : mrad);
-
-// Haltewert mit Richtung (Absehen „nur halten“): ▲ höher / ▼ tiefer, R / L
-const hold = (v, side) => (Math.abs(v) < 0.05 ? '0' : `${side ? (v > 0 ? 'R' : 'L') : (v > 0 ? '▲' : '▼')}${formatFixed(Math.abs(v))}`);
-const clk = (c, side) => (c === null || c === undefined ? '–' : c === 0 ? '0' : `${side ? (c > 0 ? 'R' : 'L') : (c > 0 ? '▲' : '▼')}${Math.abs(c)}`);
+/**
+ * Eine Zeile der Schusstafel als Texte (Turm bzw. Werte zum Halten) – für den Bildschirm und für Bild/Druck, die Spalten
+ * wählt der Aufrufer. row: Zeile von computeShots; stopped: Zero-Stop erreicht (Klicks mit „+“, Rest höher halten).
+ */
+export function dopeTableRow(row, optic) {
+  const { elevation, windage } = holdOutput(row, optic, { mode: 'turret' });
+  return {
+    stopped: Boolean(elevation.stop),
+    range: String(row.range),
+    up: formatFixed(elevation.value),
+    upClicks: elevation.stop ? `${clickText(elevation.stop.clicks)}+` : clickText(elevation.clicks),
+    upHold: holdText(elevation.value),
+    side: formatFixed(windage.value),
+    sideClicks: clickText(windage.clicks, true),
+    sideHold: holdText(windage.value, true),
+    velocity: formatFixed(row.velocity, 0),
+    energy: row.energyJ === null || row.energyJ === undefined ? '–' : formatFixed(row.energyJ, 0)
+  };
+}
 
 /**
  * Inhalt der Tafel (ohne Darstellung).
@@ -40,23 +54,14 @@ export function buildDopeCard({ title, zeroM = null, trued = null, weather, wind
   const body = ranges.map((range, i) => {
     const r = rows && rows[i];
     if (!r) return columns.map((_, j) => (j ? '–' : String(range)));
-    const o = holdOutput(r, optic, { mode: 'turret' });
-    const up = o.elevation;
-    if (up.stop) stopped = true;
+    const t = dopeTableRow(r, optic);
+    if (t.stopped) stopped = true;
     const c = calm && calm[i];
     const p = perMs && perMs[i];
-    const one = c && p ? formatFixed(toUnit(Math.abs(p.rightMrad - c.rightMrad), unit), 2) : '–';
-    const tail = [one, formatFixed(r.velocity, 0), r.energyJ === null || r.energyJ === undefined ? '–' : formatFixed(r.energyJ, 0)];
-    if (holdOnly) return [String(range), hold(up.value, false), hold(o.windage.value, true), ...tail];
-    return [
-      String(range),
-      up.stop ? `${clk(up.stop.clicks, false)}+` : clk(up.clicks, false),
-      formatFixed(up.value),
-      clk(o.windage.clicks, true),
-      one,
-      formatFixed(r.velocity, 0),
-      r.energyJ === null || r.energyJ === undefined ? '–' : formatFixed(r.energyJ, 0)
-    ];
+    const one = c && p ? formatFixed(mradToUnit(Math.abs(p.rightMrad - c.rightMrad), unit), 2) : '–';
+    return holdOnly
+      ? [t.range, t.upHold, t.sideHold, one, t.velocity, t.energy]
+      : [t.range, t.upClicks, t.up, t.sideClicks, one, t.velocity, t.energy];
   });
 
   const click = optic && typeof optic.clickValue === 'number' && Number.isFinite(optic.clickValue)

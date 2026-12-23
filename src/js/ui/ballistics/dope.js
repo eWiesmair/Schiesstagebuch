@@ -1,6 +1,6 @@
 // Ballistik-Ansicht: Messpunkte („Treffer bestätigen“) an der Kombination.
-import { dopeSourceLabel } from '../../core/ballistics/entryDope.js';
 import { holdOutput, usableClick } from '../../core/ballistics/hold.js';
+import { dopeCalcText, dopePointText } from '../../core/ballistics/text.js';
 import { addDopePoint, dopeNeededMrad, removeDopePoint } from '../../core/combos.js';
 import { formatFixed, formatShortDate } from '../../core/format.js';
 import { restoreRemoved } from '../../core/masterRemoval.js';
@@ -35,18 +35,11 @@ export function renderDope(combo) {
     text.className = 'min-w-0 flex-1';
     const main = document.createElement('div');
     main.className = 'text-slate-200 tabular-nums';
-    main.textContent = `${p.distanceM} m · nötig ${formatFixed(p.upMrad, 2)} mrad${p.clicks !== null ? ` (${p.clicks > 0 ? '▲' : p.clicks < 0 ? '▼' : ''}${Math.abs(p.clicks)} Kl. gedreht)` : ''}`;
+    const t = dopePointText(p, id => entryIds.has(id));
+    main.textContent = t.main;
     const sub = document.createElement('div');
     sub.className = 'text-[11px] text-slate-400';
-    sub.textContent = [
-      formatShortDate(p.date),
-      p.offsetCm ? `Gruppe ${formatFixed(Math.abs(p.offsetCm), 1)} cm ${p.offsetCm > 0 ? 'hoch' : 'tief'}` : '',
-      p.tempC !== null ? `${formatFixed(p.tempC, 0)} °C` : '',
-      p.pressureHpa !== null ? `${formatFixed(p.pressureHpa, 0)} hPa` : '',
-      p.lookAngleDeg ? `Winkel ${formatFixed(p.lookAngleDeg, 0)}°` : '',
-      dopeSourceLabel(p, id => entryIds.has(id)),
-      p.use === false ? 'nicht verwendet' : ''
-    ].filter(Boolean).join(' · ');
+    sub.textContent = t.sub;
     text.append(main, sub);
     const del = document.createElement('button');
     del.type = 'button';
@@ -96,7 +89,7 @@ function renderDopeDialog() {
   const o = ctx.row ? holdOutput(ctx.row, ctx.optic, { mode: 'turret' }).elevation : null;
   byId('balDopeCalc').textContent = ctx.atZero
     ? 'Das ist die Fleck-Entfernung – dort ist die Höhe immer 0, ein Messpunkt sagt hier nichts aus.'
-    : o ? `Rechner: ${o.value >= 0 ? '▲' : '▼'} ${o.clicks !== null ? `${Math.abs(o.clicks)} Klicks (${formatFixed(Math.abs(o.value))} ${u})` : `${formatFixed(Math.abs(o.value))} ${u}`}` : 'Für diese Entfernung gibt es keine Rechnung.';
+    : o ? `Rechner: ${dopeCalcText(o)}` : 'Für diese Entfernung gibt es keine Rechnung.';
   // Ohne Klicks bleibt nur der Winkel: keine Umschaltung, Eingabe = Korrektur (gedreht + gehalten)
   byId('balDopeUnit').classList.toggle('hidden', !ctx.click);
   byId('balDopeValueName').textContent = ctx.click ? 'Gedreht' : `Korrektur in ${u} (gedreht + gehalten)`;

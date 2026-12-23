@@ -4,14 +4,13 @@
 import { findReticle } from '../reticles.js';
 import { MOA_PER_MRAD } from '../shotPlot.js';
 import { formatFixed } from '../format.js';
-import { unitShort } from '../optics.js';
+import { mradToUnit, unitShort } from '../optics.js';
 
 const OUTPUT_MODES = ['turret', 'reticle', 'combined'];
 export const OUTPUT_MODE_LABELS = { turret: 'Turm', reticle: 'Absehen', combined: 'Kombiniert' };
 // Schusstafel: höchstens so viele Zeilen
 export const MAX_TABLE_ROWS = 60;
 
-const toUnit = (mrad, unit) => (unit === 'moa' ? mrad * MOA_PER_MRAD : mrad);
 const finite = (n) => typeof n === 'number' && Number.isFinite(n);
 
 /**
@@ -88,7 +87,7 @@ export function fieldOfView(optic, mag, catalogEntry) {
   const max = finite(optic.magMax) ? optic.magMax : catalogEntry.magMax;
   if (!finite(max) || !finite(mag) || mag <= 0) return null;
   const mrad = catalogEntry.fovAtMaxMag * 10 * (max / mag); // 1 m auf 100 m = 10 mrad
-  return opticReticle(optic).unit === 'moa' ? mrad * MOA_PER_MRAD : mrad;
+  return mradToUnit(mrad, opticReticle(optic).unit);
 }
 
 // SFP-Schnellwahl (Entscheidung 4): kleinste, übliche Stufen, Kalibrier-Vergrößerung, größte
@@ -125,7 +124,7 @@ export function usableClick(optic) {
 
 function turretPart(mrad, optic, range) {
   const unit = (optic && optic.unit) || 'mrad';
-  const value = toUnit(mrad, unit);
+  const value = mradToUnit(mrad, unit);
   const click = usableClick(optic);
   return {
     kind: 'turret',
@@ -138,7 +137,7 @@ function turretPart(mrad, optic, range) {
 
 function reticlePart(mrad, optic, factor, range, withBdc) {
   const ret = opticReticle(optic);
-  const reading = toUnit(mrad, ret.unit) * factor;
+  const reading = mradToUnit(mrad, ret.unit) * factor;
   return {
     kind: 'reticle',
     unit: ret.unit,
@@ -184,7 +183,7 @@ export function holdOutput(row, optic, { mode = 'turret', mag = null, turretClic
     }
   }
   const retUnit = opticReticle(optic).unit;
-  const full = { up: toUnit(row.upMrad, retUnit) * factor, right: toUnit(row.rightMrad, retUnit) * factor };
+  const full = { up: mradToUnit(row.upMrad, retUnit) * factor, right: mradToUnit(row.rightMrad, retUnit) * factor };
   return { mode: m, elevation, windage, warnings: travelWarnings(row, optic, m, exact), factor, full };
 }
 
@@ -208,8 +207,8 @@ function travelWarnings(row, optic, mode, exact) {
   if (!optic) return out;
   const unit = optic.unit || 'mrad';
   const u = unitShort(unit);
-  const up = toUnit(row.upMrad, unit);
-  const right = toUnit(row.rightMrad, unit);
+  const up = mradToUnit(row.upMrad, unit);
+  const right = mradToUnit(row.rightMrad, unit);
   const half = finite(optic.clickValue) ? optic.clickValue / 2 : 0.05;
   if (mode !== 'reticle') {
     // über dem Zero-Stop-Weg steht der Anschlag samt Rest schon in elevation.stop (Kombiniert: Rest wird gehalten)

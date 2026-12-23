@@ -20,7 +20,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 | 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | ✅ Analyse (2026-12-20), Entscheide E1–E4 und Umsetzung S1–S6 (#205–#209) |
 | 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | ✅ Analyse (2026-12-20), Entscheide D1–D5 (alle A) und Umsetzung T1–T9 (#211–#215); T10 ➖ |
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | Analyse ✅ (2026-12-21), Entscheide R1–R6 ✅ (alle A) · Umsetzung: R3+R2 ✅ (#217), R4 ✅ (#218), R1 ✅ (#219) |
-| 4 | Ballistik (Rechner, Messpunkte, Abgleich, Absehen, Schusstafel) | 3.700 | Analyse ✅ (2026-12-21), Entscheide L1–L5 ✅ (alle A) · Umsetzung: L1 ✅ (#221), L3 ✅ (#222), L2 ⏳ |
+| 4 | Ballistik (Rechner, Messpunkte, Abgleich, Absehen, Schusstafel) | 3.700 | Analyse ✅ (2026-12-21), Entscheide L1–L5 ✅ (alle A) · Umsetzung: L1 ✅ (#221), L3 ✅ (#222), L2 ✅ (#223); B6 ➖ |
 | 5 | Sensor und Import (MantisX, Laser) | 2.200 | noch nicht analysiert |
 | 6 | Grafiken (Canvas) | 1.500 | noch nicht analysiert |
 
@@ -567,7 +567,7 @@ Klein.
   - `madge`: 13 → 9 Kreise, in der Ballistik keiner mehr.
   - Geprüft: 2.305 Zustände des Rechners und seiner Dialoge (alle Katalog-Optiken und drei eigene, Ausgaben, Wind, Winkel, Druckblatt, Abgleich) mit gleichem HTML vor und nach dem Umbau, 10 Bilder ohne Unterschied.
 
-### B2 Ergebnis-Texte im UI, gleiche Formatierer mehrfach – ⏳
+### B2 Ergebnis-Texte im UI, gleiche Formatierer mehrfach – ✅ (#223)
 
 Mittel.
 - Die Texte der Ergebnis-Kästen werden im UI zusammengesetzt, ohne Unit-Test:
@@ -581,8 +581,14 @@ Mittel.
 - Empfehlung: `core/ballistics/text.js` mit den Formatierern (`clickText`, `holdText`, `holdTag`, `signed`, `bdcText`) und den Texten der Ergebnis-Kästen als reine Funktionen, dazu Unit-Tests.
   - Das UI baut nur noch die Elemente.
   - `dopeCard.js` nutzt dieselben Formatierer.
+- Umgesetzt (#223):
+  - `core/ballistics/text.js` (175 Zeilen) enthält die Formatierer (`dirMark`, `clickText`, `holdText`, `signed`, `magText`, `turretClicksText`, `bdcText`), die Schilder am X (`holdTag`, `markTag`, `turretTag`), die Ergebnis-Kästen (`holdBoxText`, `holdOnlyText`, `turretBoxText`) sowie Messpunkt- und Abgleich-Texte.
+  - `view.js` baut alle Kästen mit einer Funktion `resultBox` (vorher drei) und hat 335 statt 478 Zeilen.
+  - 21 Unit-Tests in `tests/ballisticsText.test.js`.
+  - Die Sätze der Abgleich-Vorschau (`renderTrueResult`) bleiben im UI: Sie stehen nur dort und enthalten außer den gemeinsamen Formatierern keine Logik zur Anzeige.
+  - Die Kontrolltabelle im Kombinations-Formular schreibt Klicks weiter als „24 ↑“ (eigene Darstellung, sichtbar, deshalb nicht angeglichen).
 
-### B3 Schusstafel zweimal gebaut, Rechnung mit Rechner-Wetter 3× – ⏳
+### B3 Schusstafel zweimal gebaut, Rechnung mit Rechner-Wetter 3× – ✅ (#223)
 
 Mittel.
 - Die Zeilen der Schusstafel entstehen zweimal mit derselben Logik:
@@ -594,6 +600,10 @@ Mittel.
 - Empfehlung:
   - Eine Zeilenfunktion im Kern (z. B. `dopeTableRow(row, optic)`) für Bildschirm und Bild/Druck; die Spalten wählt jeder Aufrufer.
   - Ein `computeFor(combo, ranges, { wind })` in `calcState.js` für alle drei.
+- Umgesetzt (#223):
+  - `dopeTableRow(row, optic)` in `core/ballistics/dopeCard.js` liefert alle Texte einer Zeile; Bildschirm und Bild/Druck wählen nur noch die Spalten.
+  - Statt `computeFor`: `shotConditions(combo, ranges, wind)` in `calcState.js` für alle drei Rechnungen. Grund: Die Vorschau des Abgleichs rechnet mit zwei eigenen Grundlagen (vorher/nachher), gleich sind nur die Bedingungen.
+  - `mradToUnit` steht in `core/optics.js` (vorher je eine Kopie in `hold.js` und `dopeCard.js`).
 
 ### B4 Bedienung zentral, tote Weiterleitungen – ✅ (#222)
 

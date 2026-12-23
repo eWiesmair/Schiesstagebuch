@@ -3,13 +3,13 @@ import { fieldOfView, magRange, viewMags } from '../../core/ballistics/hold.js';
 import {
   drawableReticle, markCaption, outsideAdvice, reticleMark, reticleSvg, reticleViews, viewFrame
 } from '../../core/ballistics/reticleDraw.js';
-import { holdTag } from '../../core/ballistics/text.js';
+import { holdTag, magText, markTag, turretClicksText, turretTag } from '../../core/ballistics/text.js';
 import { formatFixed } from '../../core/format.js';
 import { findCatalogOptic, unitShort } from '../../core/optics.js';
 import { byId } from '../dom.js';
 import { hideModal, showModal } from '../modal.js';
 import { refreshView } from '../router.js';
-import { currentCombo, magOf, magText, opticOf, scaleOf, sfpOf, state, update } from './calcState.js';
+import { currentCombo, magOf, opticOf, scaleOf, sfpOf, state, update } from './calcState.js';
 
 // Absehen-Grafik: was zuletzt gezeichnet wurde (für das Vollbild) und Zoom/Ausschnitt im Vollbild
 let retView = null;
@@ -136,30 +136,24 @@ export function renderReticle(combo, optic, o) {
   const advice = outsideAdvice(drawable, o, optic);
   const u = unitShort(drawable.unit);
   const scale = scaleOf(optic, o);
-  const side = Math.abs(mark.x) >= 0.05 ? ` · ${formatFixed(Math.abs(mark.x) / scale.div)} ${mark.x < 0 ? 'L' : 'R'}` : '';
   const t = o.elevation.turret;
   let marks;
   let caption;
   if (o.mode === 'turret') {
-    const e = o.elevation;
-    const w = o.windage;
-    const kl = (p, isSide) => (p.clicks !== null
-      ? `${isSide ? (p.clicks >= 0 ? 'R' : 'L') : (p.clicks >= 0 ? '▲' : '▼')} ${Math.abs(p.clicks)}`
-      : `${formatFixed(Math.abs(p.value))} ${isSide ? (p.value >= 0 ? 'R' : 'L') : (p.value >= 0 ? '▲' : '▼')}`);
-    marks = { ghost, tag: `Turm ${kl(e.stop ? { ...e, clicks: e.stop.clicks, value: e.stop.value } : e, false)} · ${kl(w, true)}`, line: null };
+    marks = { ghost, tag: turretTag(o), line: null };
     caption = markCaption(mark, drawable.unit, { turret: true });
   } else {
-    const turretTag = t ? `Turm ${t.clicks < 0 ? '▼' : '▲'} ${Math.abs(t.clicks)} Kl.` : null;
+    const turned = t ? `Turm ${turretClicksText(t)}` : null;
     marks = {
       ghost: o.mode === 'combined' ? ghost : null,
-      tag: drawable.kind === 'cdr' ? holdTag(mark) : `Marke ${formatFixed(mark.y / scale.div)}${side}`,
-      turretTag,
+      tag: drawable.kind === 'cdr' ? holdTag(mark) : markTag(mark, scale),
+      turretTag: turned,
       // VPA-2: Zahlen stehen rechts der Achse → Schild links, damit es sie nicht verdeckt
       tagSide: drawable.kind === 'vpa2' ? -1 : null,
       outside: Boolean(advice),
       line: o.mode === 'combined' ? 'ghost' : 'center'
     };
-    caption = markCaption(mark, drawable.unit, { turret: turretTag, outside: Boolean(advice), scale });
+    caption = markCaption(mark, drawable.unit, { turret: turned, outside: Boolean(advice), scale });
   }
   const focus = o.mode === 'turret' ? ghost : mark;
   retView = {
