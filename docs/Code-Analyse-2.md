@@ -22,7 +22,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | Analyse ✅ (2026-12-21), Entscheide R1–R6 ✅ (alle A) · Umsetzung: R3+R2 ✅ (#217), R4 ✅ (#218), R1 ✅ (#219) |
 | 4 | Ballistik (Rechner, Messpunkte, Abgleich, Absehen, Schusstafel) | 3.700 | Analyse ✅ (2026-12-21), Entscheide L1–L5 ✅ (alle A) · Umsetzung: L1 ✅ (#221), L3 ✅ (#222), L2 ✅ (#223); B6 ➖ |
 | 5 | Sensor und Import (MantisX, Laser) | 2.700 | Analyse ✅ (2026-12-23), Entscheide N1–N5 ✅ (alle A) · Umsetzung: N3 ✅ (#225), N1 ✅ (#226), N2 ✅ (#227), N4 ✅ (#228) |
-| 6 | Grafiken (Canvas, PNG-Export, Trefferbild) | 2.500 | Analyse ✅ (2026-12-23), Entscheide K1–K6 ✅ (alle A) · Umsetzung: K5 ✅ (#230), K4 ✅ (#231), K1 ✅ (#232), K2 ⏳, K3 ⏳ |
+| 6 | Grafiken (Canvas, PNG-Export, Trefferbild) | 2.500 | Analyse ✅ (2026-12-23), Entscheide K1–K6 ✅ (alle A) · Umsetzung: K5 ✅ (#230), K4 ✅ (#231), K1 ✅ (#232), K2 ✅ (#233), K3 ⏳ |
 
 Gesamt: 141 JS-Module, ca. 28.000 Zeilen. Größte JS-Datei `ui/cloudSync.js` (703, nach #218: 625), größte HTML-Ansicht `views/master.html` (801, nach S5: 183).
 
@@ -831,13 +831,19 @@ Klein.
 - Die Laser-Ringscheibe (`ui/laserSheet.js`) bleibt eigen: anderes Maß (Bildpunkte), keine Ringzahlen.
 - Umgesetzt wie empfohlen (`describeTargetFace`, `TARGET_COLORS`).
 
-### G4 PNG-Wege dreifach – ⏳ (K2)
+### G4 PNG-Wege dreifach – ✅ (#233)
 
 Mittel.
 - Grafik, Bewerbsbericht und Trefferbild haben in `ui/export.js` je eigene Fassungen von Erzeugen, Vorbereiten, Speichern und Ansehen (`withGraphic`/`withReport`/`withPlot`, `buildReport`/`buildPlot`, `downloadZoom`). Das Laden der Schriften steht 2×.
 - `saveItem` erkennt die Grafik am Anzeigetext „PNG“.
 - Empfehlung: Eine Tabelle der drei Bilder (`label`, `available`, `missing`, `build`), dazu je eine Funktion zum Vorbereiten, Speichern und Ansehen.
 - Vorsicht: Das Teilen-Menü am iPhone öffnet nur direkt im Antippen. Vorbereitete Bilder müssen deshalb weiter ohne Warten verwendet werden.
+- Umgesetzt:
+  - Tabelle `IMAGES` in `ui/export.js` (301 → 213 Zeilen), dazu `withImage`, `saveImage`, `viewImage`.
+  - `ui/download.js` (neu): Teilen, Download, Zeichenfläche → PNG. Backup, Stammdaten-Datei und Schusstafel brauchen `export.js` nicht mehr.
+  - Die Knöpfe der Eintrag-Ansicht meldet `export.js` selbst an, der Import-Kreis mit `entryView.js` ist weg (`madge` 6 → 5).
+  - Ein Bild, das noch entsteht, wird beim Antippen nicht ein zweites Mal erzeugt.
+  - Geprüft: 112 Schritte (Handy und PC, auch mit Fehlern) vorher/nachher gleich, zwei neue E2E-Tests.
 
 ### G5 `ui/shotPlot.js` mischt vier Themen – ⏳ (K3)
 

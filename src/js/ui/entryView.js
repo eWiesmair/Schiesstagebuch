@@ -15,7 +15,6 @@ import { store } from '../store.js';
 import { addLine, byId } from './dom.js';
 import { renderTabsUI } from './editor.js';
 import { registerView, switchView } from './router.js';
-import { openPlotView, openPngModal, openZoomModal } from './export.js';
 import { renderTargetSvg } from './targetSvg.js';
 import { renderLaserView } from './laserView.js';
 import { buildRoundRow } from './roundsGrid.js';
@@ -142,9 +141,6 @@ export function bindEntryEvents() {
     renderTabsUI();
     loadSessionIntoEditor(store.viewEntryId, { fromEntry: true });
   });
-  byId('btnEntryPng').addEventListener('click', openPngModal);
-  byId('btnEntryPlotPng').addEventListener('click', openPlotView);
   byId('btnEntryTemplate').addEventListener('click', () => duplicateSessionAsTemplate(store.viewEntryId));
   byId('btnEntryDelete').addEventListener('click', () => confirmDeleteSession(store.viewEntryId));
-  entryCanvas.addEventListener('click', openZoomModal);
 }

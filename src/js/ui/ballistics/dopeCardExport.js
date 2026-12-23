@@ -10,7 +10,7 @@ import { comboLabel } from '../../core/combos.js';
 import { comboRefs } from '../comboStore.js';
 import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
-import { dataUrlToBlob, shareOrDownload } from '../export.js';
+import { canvasToBlobSync, shareOrDownload } from '../download.js';
 import { calcWind, currentCombo, gridOf, opticOf, shotConditions, state, weatherOf } from './calcState.js';
 import { formatShortDate } from '../../core/format.js';
 
@@ -63,12 +63,7 @@ function dopeCardBlob(card) {
   const layout = layoutDopeCard(c.getContext('2d'), card);
   c.height = layout.height; // setzt den Kontext zurück -> danach zeichnen
   renderDopeCardTo(c.getContext('2d'), card, layout);
-  try {
-    const url = c.toDataURL('image/png');
-    return url.startsWith('data:image/png') ? dataUrlToBlob(url) : null;
-  } catch {
-    return null;
-  }
+  return canvasToBlobSync(c);
 }
 
 function shareDopeCard() {

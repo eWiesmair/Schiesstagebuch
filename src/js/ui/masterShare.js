@@ -7,7 +7,7 @@ import { getMasterTemplateUrl } from '../core/appinfo.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
-import { shareOrDownload } from './export.js';
+import { shareOrDownload } from './download.js';
 import { runImportWithUndo, showImportToast } from './importUndo.js';
 import { refreshAfterMasterImport } from './masterRefresh.js';
 import { refreshView } from './router.js';
