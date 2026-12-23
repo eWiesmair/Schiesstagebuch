@@ -1,6 +1,7 @@
 // Schusstafel zum Mitnehmen (Phase 2, Entscheidung 5A): als Bild (PNG) zum Teilen und als Druckblatt.
 // Kopf mit Kombination, Fleck, Wetter, Wind, Winkel und Datum; Zusatzspalte „je 1 m/s“ = Seitenwinkel
 // für 1 m/s Wind voll von der Seite (3 bzw. 9 Uhr), damit man bei Windwechsel am Stand nachrechnen kann.
+import { measureWith, wrapText } from '../canvas/text.js';
 import { holdOutput, opticReticle, windText } from './hold.js';
 import { escapeHtml, formatFixed, formatShortDate, toIsoDate } from '../format.js';
 import { mradToUnit, opticUnit, unitShort } from '../optics.js';
@@ -90,32 +91,13 @@ const MUTED = '#4a5262';
 const LINE = '#dde1e8';
 const SHADE = '#f4f6f9';
 
-// Text in Zeilen umbrechen (an „ · “ bzw. Leerzeichen)
-function wrap(ctx, text, maxWidth) {
-  const words = text.split(' ');
-  const lines = [];
-  let line = '';
-  words.forEach(word => {
-    const next = line ? `${line} ${word}` : word;
-    if (line && ctx.measureText(next).width > maxWidth) {
-      lines.push(line);
-      line = word;
-    } else line = next;
-  });
-  if (line) lines.push(line);
-  return lines;
-}
-
 /** Maße der Tafel (Höhe hängt von Zeilen und Umbrüchen ab). */
 export function layoutDopeCard(ctx, card) {
   const { width, pad } = DOPE_PNG;
   const inner = width - 2 * pad;
-  ctx.font = `700 46px ${FONT}`;
-  const titleLines = wrap(ctx, card.title, inner);
-  ctx.font = `400 27px ${FONT}`;
-  const metaLines = wrap(ctx, card.meta.join(' · '), inner);
-  ctx.font = `400 22px ${FONT}`;
-  const footLines = card.foot.flatMap(t => wrap(ctx, t, inner));
+  const titleLines = wrapText(card.title, inner, measureWith(ctx, `700 46px ${FONT}`));
+  const metaLines = wrapText(card.meta.join(' · '), inner, measureWith(ctx, `400 27px ${FONT}`));
+  const footLines = card.foot.flatMap(t => wrapText(t, inner, measureWith(ctx, `400 22px ${FONT}`)));
   // Spaltenbreiten nach dem längsten Inhalt, Rest gleichmäßig verteilt
   ctx.font = `600 22px ${FONT}`;
   const headW = card.columns.map(c => ctx.measureText(c).width);

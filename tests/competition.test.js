@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  fitText, formatAwardResult, formatPlacement, getAwardResultParts, getCompetitionName, getManualHitFactor, getPlacementColor, getPlacementParts, getReportTitle,
-  hasCompetitionReport, normalizeAwardResult, normalizeCompetitionFields, normalizePlacementNumber, wrapText
+  formatAwardResult, formatPlacement, getAwardResultParts, getCompetitionName, getManualHitFactor, getPlacementColor, getPlacementParts, getReportTitle,
+  hasCompetitionReport, normalizeAwardResult, normalizeCompetitionFields, normalizePlacementNumber
 } from '../src/js/core/competition.js';
 import { buildReportFilename } from '../src/js/core/format.js';
 import { cloneSessionToEditor, createNewEditorState } from '../src/js/core/model.js';
-
-const measure = (t) => t.length; // 1 Zeichen = 1 Einheit
 
 describe('Bewerbsdaten', () => {
   it('normalisiert Platz und Teilnehmer', () => {
@@ -53,23 +51,6 @@ describe('Bewerbsdaten', () => {
     expect(buildReportFilename({ date: '2026-11-29', competitionName: 'Vereinsmeisterschaft KK', weaponName: 'X' }))
       .toBe('2026-11-29_Bewerbsbericht_Vereinsmeisterschaft-KK.png');
     expect(buildReportFilename({ date: '', weaponName: '' })).toBe('bewerb_Bewerbsbericht_Bewerb.png');
-  });
-});
-
-describe('Textumbruch für den Bericht', () => {
-  it('bricht nach Wörtern um und erhält Absätze', () => {
-    expect(wrapText('eins zwei drei vier', 9, measure)).toEqual(['eins zwei', 'drei vier']);
-    expect(wrapText('a b\n\nc', 10, measure)).toEqual(['a b', '', 'c']);
-    expect(wrapText('', 10, measure)).toEqual([]);
-  });
-
-  it('trennt überlange Wörter hart', () => {
-    expect(wrapText('abcdefghij', 4, measure)).toEqual(['abcd', 'efgh', 'ij']);
-  });
-
-  it('kürzt einzeilige Texte mit Auslassungszeichen', () => {
-    expect(fitText('kurz', 10, measure)).toBe('kurz');
-    expect(fitText('Vereinsmeisterschaft', 8, measure)).toBe('Vereins…');
   });
 });
 

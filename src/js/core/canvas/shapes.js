@@ -11,6 +11,23 @@ export function roundedRectPath(c, x, y, w, h, r) {
   c.closePath();
 }
 
+/** Kreis als Pfad (danach fill() bzw. stroke()). */
+export function circlePath(c, cx, cy, r) {
+  c.beginPath();
+  c.arc(cx, cy, r, 0, Math.PI * 2);
+}
+
+/** Geschlossener Umriss aus einer Punktliste: [x, y] = Linie dorthin, [kx, ky, x, y] = Bogen über den Kontrollpunkt k. */
+export function outlinePath(c, points) {
+  c.beginPath();
+  points.forEach((p, i) => {
+    if (i === 0) c.moveTo(...p);
+    else if (p.length === 4) c.quadraticCurveTo(...p);
+    else c.lineTo(...p);
+  });
+  c.closePath();
+}
+
 export function drawBackground(c, W, H) {
   const bgGrad = c.createLinearGradient(0, 0, W, H);
   bgGrad.addColorStop(0, '#12151a');
