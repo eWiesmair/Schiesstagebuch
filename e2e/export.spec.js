@@ -48,6 +48,37 @@ test('PNG speichern am Handy: Teilen-Menü wie beim Backup (Grafik, Bewerbsberic
   await expect(page.locator('#toast')).toContainText('Bewerbsbericht geteilt');
 });
 
+test('Teilen startet noch im Antippen, sobald das Bild vorbereitet ist (iPhone verlangt das)', async ({ page }) => {
+  test.skip(!(await page.evaluate(() => window.matchMedia('(pointer: coarse)').matches)), 'nur Touch-Geräte');
+  await captureHits(page, ['9', 'T', '8']);
+  await page.evaluate(() => {
+    window.__shared = 0;
+    navigator.canShare = () => true;
+    navigator.share = async () => { window.__shared += 1; };
+  });
+  await page.click('#btnCreatePng');
+  await visible(page, 'pngModal');
+  // click() löst das Ereignis sofort aus: Das Teilen-Menü muss schon offen sein, wenn es zurückkehrt
+  await expect.poll(() => page.evaluate(() => {
+    const before = window.__shared;
+    document.getElementById('btnPngDownload').click();
+    return window.__shared - before;
+  })).toBe(1);
+});
+
+test('Gerät ohne toBlob: Bild kommt über den Ausweichweg, ohne PNG gibt es einen Hinweis', async ({ page }) => {
+  await captureHits(page, ['9']);
+  await page.evaluate(() => { HTMLCanvasElement.prototype.toBlob = (done) => done(null); });
+  await page.click('#btnCreatePng');
+  await expectPngDownload(page, () => page.click('#btnPngDownload'));
+  await page.click('#btnPngClose');
+
+  await page.evaluate(() => { HTMLCanvasElement.prototype.toDataURL = () => 'data:,'; });
+  await page.click('#btnCreatePng');
+  await page.click('#btnPngDownload');
+  await expect(page.locator('#toast')).toContainText('PNG konnte nicht erstellt werden.');
+});
+
 test('Bewerb: Bewerbsbericht als eigenes PNG', async ({ page }) => {
   await captureHits(page, ['9']);
   await page.click('#tabBtnSetup');

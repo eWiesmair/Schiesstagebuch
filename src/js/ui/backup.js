@@ -16,7 +16,7 @@ import { deleteWithUndo, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI } from './editor.js';
-import { shareOrDownload } from './export.js';
+import { shareOrDownload } from './download.js';
 import { bindImportUndoEvents, runImportWithUndo, showImportToast } from './importUndo.js';
 import { refreshAfterMasterImport } from './masterRefresh.js';
 import { bindMasterShareEvents, importSharedMasterData } from './masterShare.js';
