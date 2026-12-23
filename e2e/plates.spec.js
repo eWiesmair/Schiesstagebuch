@@ -1,4 +1,4 @@
-import { expect, goHome, saveSession, test, visible } from './helpers.js';
+import { backToList, expect, goHome, openItem, removeItem, saveSession, seedDefaultMasterData, test, visible } from './helpers.js';
 
 test('Fallscheiben: Wertungsmodus anlegen, Treffer/Fehler erfassen, im Tagebuch und in der Ansicht', async ({ page }) => {
   // Stammdaten: neuer Wertungsmodus „Fallscheiben“ – Icon „Fallscheibe“ wird mitgewählt, kein X-Schalter
@@ -50,4 +50,33 @@ test('Fallscheiben: Wertungsmodus anlegen, Treffer/Fehler erfassen, im Tagebuch 
   await expect(page.locator('#entryDetails')).toContainText('2 Runden × 3 Fallscheiben');
   await expect(page.locator('#entryDetails')).toContainText('Trefferquote');
   await expect(page.locator('#entryRoundsSummary')).toContainText('4 Scheiben gewertet');
+});
+
+test('Fallscheiben: „Verwendet in“ zählt Einträge auch, wenn der Wertungsmodus neu angelegt wurde', async ({ page }) => {
+  await seedDefaultMasterData(page);
+  await page.click('#homeTileEditor');
+  await page.click('#tabBtnSetup');
+  await page.selectOption('#selectScoringProfile', 'sp_plates');
+  await page.click('#tabBtnHits');
+  await page.keyboard.press('T');
+  await saveSession(page);
+  await goHome(page);
+
+  // Modus löschen und mit gleicher Wertung neu anlegen: neue ID, der Eintrag behält die alte
+  await page.click('#homeTileMaster');
+  if (await page.locator('#masterProfilesBody').isHidden()) await page.click('#masterProfiles .collapse-toggle');
+  await removeItem(page, 'profileList', 'Fallscheiben');
+  await expect(page.locator('#confirmModal')).toContainText('In 1 Eintrag verwendet');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#profileList')).not.toContainText('Treffer/Fehler');
+  await page.click('#btnNewProfile');
+  await page.fill('#profileFormName', 'Fallscheibe neu');
+  await page.click('[data-profile-mode="plates"]');
+  await page.click('#btnProfileFormSave');
+  await backToList(page);
+
+  await openItem(page, 'profileList', 'Fallscheibe neu');
+  await expect(page.locator('#itemUsage .collapse-summary')).toHaveText('1 Eintrag');
+  await page.click('#itemUsage .collapse-toggle');
+  await expect(page.locator('#itemUsageBody')).toHaveText('In 1 Eintrag im Tagebuch');
 });

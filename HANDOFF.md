@@ -1,12 +1,12 @@
 # HANDOFF
-- **Datum:** 2026-12-23 | **Branch/Tag:** `claude/scheibenkarten` (PR #235 „Scheibenkarten“, Basis main nach #234) | **Status:** `stabil`
+- **Datum:** 2026-12-23 | **Branch/Tag:** `claude/youthful-volta-bojblu` (PR „Verwendet in“ bei Wertungsmodi, Basis main nach #235) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR #235): Scheibenkarten** – gedruckte Karte (Kürzel + QR-Code) steht für Stand + Waffe + Kaliber + Distanz + Scheibe (optional Munition).
+- **Neu (dieser PR): „Verwendet in“ bei Wertungsmodi** und die Rückfrage beim Löschen zählen Einträge wie das Tagebuch zugeordnet (`countSessionsWithProfile` in `core/profiles.js`); vorher nur bei gleicher ID, also 0 nach Löschen + Neuanlegen eines Modus. Keine Änderung an gespeicherten Daten.
+- **Scheibenkarten (#235)** – gedruckte Karte (Kürzel + QR-Code) steht für Stand + Waffe + Kaliber + Distanz + Scheibe (optional Munition).
   - Foto mit Karte: KI gibt das Kürzel als `karte=` im Treffer-Link weiter; die App setzt die Serie in den passenden Eintrag des Tages oder legt einen neuen an. Der offene, ungespeicherte Eintrag wird vorher gespeichert.
   - QR-Code (`#start?karte=…`): bereitet den Eintrag ohne Foto vor. `datum=` im Treffer-Link für Fotos von einem früheren Tag (auch ohne Karte).
   - Stammdaten → Scheibenkarten mit Vorschau und Druckbogen (A4-PNG, 10 Karten); neue Liste `targetCards`, Art `card` in Sync, Backup, Löschsperre.
-  - Verifiziert: Lint, Build, 924 Unit-Tests, volle E2E (268, davon 2 übersprungen).
   - Behoben: Nach mehreren Links bei offener App führte „Home“ zurück in den Editor (`leaveLinkEntry` in `ui/navHistory.js`).
 - **Code-Analyse 2 abgeschlossen** (#204–#234, alle 6 Bereiche); Details in `docs/Code-Analyse-2.md`. Bereich 6 Grafiken: #230–#234 (`core/plotEdit.js`, `ui/export.js` Tabelle `IMAGES`, `ui/download.js`, `core/canvas/*`).
 - **Bereich 5 Sensor/Import (#224–#228):**
@@ -28,6 +28,7 @@
 - Ballistik: `ui/ballistics.js`, `ui/ballistics/*` (`calcState.js` = Grundlage der Teilmodule), `core/ballistics/*` (`text.js`).
 
 ## Entscheidungen & verworfene Ansätze
+- Wertungsmodus-ID der Einträge wird nicht nachgeführt (anders als Waffe/Munition/Schießstand in `core/refs.js`): Zuordnung immer über `findProfileForState`; Zählen nur über `countSessionsWithProfile`. DryFire/Weiterbildung zählen nur bei gleicher ID (zeigen keine Wertung).
 - Scheibenkarten (Nutzer 2026-12-23): eine Karte = eine fertige Kombination; gleicher Eintrag = gleicher Tag, Stand, Waffe, **Kaliber**, Distanz, Scheibe. **Munition zählt nicht.** Zweites Training am selben Tag: vorhandener Eintrag, Knopf „Stattdessen neuer Eintrag“.
 - Die KI liest das gedruckte Kürzel, nicht den QR-Code (Chat-KIs lesen QR-Codes nicht verlässlich). Der KI-Auftrag nennt nur Kürzel und Scheibe, nie Waffe oder Stand.
 - Neue Runde bei vollem Eintrag und „Stattdessen neuer Eintrag“ nur mit Karte; ohne Karte bleibt der Link-Ablauf wie bisher. Karten werden nicht geteilt (Stammdaten-Datei), weil persönlich.

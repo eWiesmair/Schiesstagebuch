@@ -3,6 +3,7 @@
 import { cleanText } from './format.js';
 import { cloneSessionToEditor, defaultTargetType } from './model.js';
 import { getRingMax, normalizeScoringMode } from './scoring.js';
+import { getSessionTypeConfig } from './sessionType.js';
 import { defaultTargets, legacyProfileTargetId, resolveSessionTarget, sanitizeTargetList } from './targets.js';
 import { createId, sanitizeList } from './util.js';
 
@@ -81,6 +82,25 @@ export function findProfileForState(profiles, state) {
   const target = mode !== 'rings' ? null : (state.target || resolveSessionTarget(state, targetType));
   const key = profileKey(mode, state.ipscFactor, targetType, target ? target.id : '');
   return list.find(p => profileKey(p.mode, p.ipscFactor, p.targetType, p.targetId) === key) || null;
+}
+
+/**
+ * Anzahl der Einträge mit diesem Wertungsmodus – zugeordnet wie im Tagebuch (findProfileForState). Einträge mit fehlender
+ * oder veralteter ID (Modus gelöscht und neu angelegt) zählen über Wertung/Icon/Scheibe mit, aber nur Arten, die eine
+ * Wertung zeigen (nicht DryFire, Weiterbildung).
+ */
+export function countSessionsWithProfile(sessions, id, profiles) {
+  if (!id) return 0;
+  const known = new Set((profiles || []).map(p => p.id));
+  return (sessions || []).filter(s => {
+    if (!s) return false;
+    if (s.scoringProfileId === id) return true;
+    if (known.has(s.scoringProfileId)) return false;
+    const type = getSessionTypeConfig(s);
+    if (!type.live && !type.result) return false;
+    const profile = findProfileForState(profiles, cloneSessionToEditor(s));
+    return Boolean(profile) && profile.id === id;
+  }).length;
 }
 
 /** Scheibe eines Wertungsmodus aus den Stammdaten (nur Ringwertung) oder null. */

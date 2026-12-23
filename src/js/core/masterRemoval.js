@@ -6,16 +6,18 @@
 // - Gespeicherte Einträge sperren nicht: sie behalten ihre Angaben (ID und Name); die Rückfrage nennt die Anzahl.
 // Rückfrage und Rückgängig: ui/master/common.js (confirmRemoveMaster) über ui/dialogs.js (deleteWithUndo).
 import { comboLabel } from './combos.js';
+import { countSessionsWithProfile } from './profiles.js';
 import { countSessionsUsing } from './refs.js';
 import { plural } from './format.js';
 
-// Je Art: Feld der Einträge mit der ID (Anzahl in der Rückfrage) und abhängige Stammdaten (sperren)
+// Je Art: Feld der Einträge mit der ID (Anzahl in der Rückfrage) und abhängige Stammdaten (sperren).
+// Wertungsmodus: Die ID wird nicht nachgeführt wie bei Waffe, Munition, Schießstand (refs.js) – Zuordnung wie im Tagebuch.
 const REMOVAL_RULES = {
   weapon: { sessionKey: 'weaponId', comboKey: 'weaponId', cardKey: 'weaponId' },
   ammo: { sessionKey: 'ammoId', comboKey: 'ammoId' },
   optic: { comboKey: 'opticId' },
   range: { sessionKey: 'rangeId', cardKey: 'rangeId' },
-  profile: { sessionKey: 'scoringProfileId' },
+  profile: { sessionProfile: true },
   target: { profileTarget: true, cardKey: 'targetId' },
   card: {},
   combo: {},
@@ -48,7 +50,9 @@ export function planMasterRemoval(kind, id, data = {}) {
     const cards = (data.targetCards || []).filter(c => c && c[rule.cardKey] === id);
     if (cards.length) blockers.push({ label: cards.length === 1 ? 'Scheibenkarte' : 'Scheibenkarten', names: cards.map(c => c.name) });
   }
-  return { blockers, sessions: rule.sessionKey ? countSessionsUsing(data.sessions, rule.sessionKey, id) : 0 };
+  const sessions = rule.sessionProfile ? countSessionsWithProfile(data.sessions, id, data.scoringProfiles)
+    : rule.sessionKey ? countSessionsUsing(data.sessions, rule.sessionKey, id) : 0;
+  return { blockers, sessions };
 }
 
 // Hinweis, wenn gesperrt: „X“ wird noch verwendet: Kombination „A“ – dort zuerst ändern oder löschen.
