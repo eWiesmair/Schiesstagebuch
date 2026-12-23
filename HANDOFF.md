@@ -1,11 +1,14 @@
 # HANDOFF
-- **Datum:** 2026-12-23 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #232 „Grafiken K1: gemeinsame Bausteine“, Basis main nach #231) | **Status:** `stabil`
+- **Datum:** 2026-12-23 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #233 „Grafiken K2: PNG-Export“, Basis main nach #232) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR #232, Bereich 6 K1, ohne sichtbare Änderung):**
+- **Neu (dieser PR #233, Bereich 6 K2, ohne sichtbare Änderung):**
+  - `ui/export.js`: Tabelle `IMAGES` (Grafik, Bericht, Trefferbild) mit `withImage`/`saveImage`/`viewImage`; `ui/download.js` (neu): `shareOrDownload`, `canvasToBlob`, `canvasToBlobSync`, `enableRepeatDownloads`.
+  - Vorbereitete Bilder werden im Antippen ohne Warten verwendet (iPhone), jetzt per E2E abgesichert.
+  - Verifiziert: Lint, Build, 882 Unit-Tests, volle E2E (258), 112 Schritte der PNG-Wege vorher/nachher gleich.
+- **#232 K1 (ohne sichtbare Änderung):**
   - `core/canvas/`: `textBox.js` (Textkasten für Bericht und Eckdaten), `frame.js` (`drawFrame`), `summary.js` (Kennzahlen als Spaltenlisten), Maße `PAGE` in `style.js`; `describeTargetFace`/`TARGET_COLORS` in `core/shotPlot.js` für PNG und Bildschirm.
   - Neue Unit-Tests: `tests/canvasLayout.test.js`, Scheibe in `tests/shotPlot.test.js`.
-  - Verifiziert: Lint, Build, 882 Unit-Tests, volle E2E, 365 Grafiken pixelgleich.
 - **#231 K4 (ohne sichtbare Änderung):**
   - `core/canvas/text.js` (Umbruch, Kürzen; vorher in `core/competition.js`), auch für die Schusstafel; `icons.js` → `weaponIcon.js` + `targetIcons.js` (Tabellen, Punktlisten); `drawRoundRow` in `grid.js`.
 - **#230 K5 (sichtbar, freigegeben):**
@@ -57,7 +60,7 @@
 - Gelten weiter: `editorChange.js` getrennt von `editorSession.js`; Filter/Kennzahlen in `core/analysis.js`; `importShotLink` eigener Ablauf; neue Stammdaten-Liste = `MASTER_LISTS` + `SYNC_LIST_KINDS`; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- Code-Analyse 2: Bereich 5 abgeschlossen; Bereich 6 K2, K3 offen. Rest-Kreise (`madge` 6): Erfassen, Eintrag/Export, Cloud.
+- Code-Analyse 2: Bereich 5 abgeschlossen; Bereich 6 K3 offen. Rest-Kreise (`madge` 5): Erfassen, Eintrag, Cloud.
 - „Scheibe wechseln“ (Wertungsmodus mit kleinerem Höchstwert) ohne eigenen E2E-Test (gleicher Baustein `confirmHitLoss`).
 - ESLint erkennt fehlende Exporte nicht (nur der Build); nach Export-Änderungen immer `npm run build`.
 - UI-Module ohne Unit-Tests; nur über E2E abgesichert.
@@ -69,5 +72,4 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2 (inkl. Chip-Stile in 8 Dateien), Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- K2: `ui/export.js` – eine Tabelle für Grafik, Bericht und Trefferbild (`label`, `available`, `missing`, `build`); Teilen am iPhone nur direkt im Antippen (vorbereitete Bilder ohne Warten verwenden).
-- Danach K3 (Trefferbild-Dialog `ui/shotPlot.js`: Rechnen nach `core/plotEdit.js`, Link-Import nach `ui/shotLink.js`), eigener PR.
+- K3: `ui/shotPlot.js` teilen – Rechnen am Arbeitsstand nach `core/plotEdit.js` (Unit-Tests), Link-Import und KI-Auftrag nach `ui/shotLink.js`. Letzter Schritt der Code-Analyse 2.
