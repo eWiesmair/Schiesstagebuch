@@ -6,7 +6,9 @@ import {
 import {
   getLaserTarget, laserRingGeometryMm, laserShotToMm, normalizeLaserInfo, normalizeLaserShots, summarizeLaserShots
 } from '../src/js/core/laser.js';
-import { fillImportName, parseMantisCsv, planMantisImport, readMantisSessions } from '../src/js/core/mantisImport.js';
+import { readMantisSessions } from '../src/js/core/mantisImport.js';
+import { parseMantisCsv } from '../src/js/core/sensorCsv.js';
+import { fillImportName, planMantisImport } from '../src/js/core/sensorImportPlan.js';
 import {
   createSensorRun, describeSensorRun, getMantisIds, getSensorKpis, getSensorName, isLaserRun, normalizeMantisId, summarizeSensor
 } from '../src/js/core/sensor.js';

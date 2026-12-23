@@ -1,7 +1,7 @@
 // Papierkorb: gelöschte Einträge 30 Tage aufbewahren, wiederherstellen oder endgültig löschen.
 import { dbGetMeta, dbGetTrash, dbMoveSessionsToTrash, dbRestoreFromTrash, dbSetMeta, dbSetTrash } from '../core/db.js';
-import { mergeMantisDeletedIds } from '../core/journal.js';
-import { addDeletedMantisIds, MANTIS_DELETED_META_KEY } from '../core/mantisImport.js';
+import { MANTIS_DELETED_META_KEY, mergeMantisDeletedIds } from '../core/journal.js';
+import { addDeletedMantisIds } from '../core/sensorImportPlan.js';
 import { summarizeEntry } from '../core/entry.js';
 import { formatShortDate, plural } from '../core/format.js';
 import { cloneSessionToEditor } from '../core/model.js';

@@ -1,6 +1,6 @@
 // Mantis-Laser-Academy-CSV-Import (reine Funktionen, ohne DOM): liest den Export (…-sessions.csv: eine Zeile je
 // Session; …-shots.csv: eine Zeile je Laser-Schuss) und bildet je Session einen DryFire-Durchgang mit den
-// Laser-Schüssen. Geplant und geschrieben wird wie beim MantisX-Import (planMantisImport).
+// Laser-Schüssen. Geplant wird wie beim MantisX-Import (core/sensorImportPlan.js).
 //
 // Aufbau des Exports (geprüft an einem echten Export):
 // - Sessions: „Date“ ist der Zeitpunkt des Exports, das Training steht in „Start Time“/„End Time“ (UTC);
@@ -10,8 +10,8 @@
 //   „Score“ 2–10 = Ring der Ringscheibe, 1 = Treffer auf einer Formen-/Zahlenscheibe, 0 = daneben;
 //   „Time“ = Sekunden seit dem vorigen Schuss. „Image“ nennt immer dieselbe Scheibe (Fehler im Export) – unbenutzt.
 import { getLaserTarget, isKnownLaserTarget, normalizeLaserTargetId } from './laser.js';
-import { localIsoDate, parseMantisTime } from './mantisImport.js';
 import { createSensorRun, LASER_ID_PREFIX } from './sensor.js';
+import { parseMantisTime, readExportSessions } from './sensorCsv.js';
 import { csvNumber, roundTo } from './util.js';
 
 const YARD_M = 0.9144;
@@ -49,50 +49,35 @@ export function assignLaserTarget(targets, score, hasPosition) {
  * Ergebnis nach Startzeit; Zeilen ohne gültige ID/Startzeit entfallen.
  */
 export function readLaserSessions(sessionRows, shotRows = [], { timeZone } = {}) {
-  const shotsById = new Map();
-  (shotRows || []).forEach(row => {
-    const id = String(row['Session ID'] || '').trim();
-    if (!id) return;
-    if (!shotsById.has(id)) shotsById.set(id, []);
-    shotsById.get(id).push(row);
-  });
-  const seen = new Set();
-  const out = [];
-  (sessionRows || []).forEach(row => {
-    const id = String(row.ID || '').trim();
-    const start = parseMantisTime(row['Start Time']);
-    if (!/^\d{1,20}$/.test(id) || !Number.isFinite(start) || seen.has(id)) return;
-    seen.add(id);
-    const end = parseMantisTime(row['End Time']);
-    const targets = readLaserTargets(row.Targets);
-    const yards = csvNumber(row['Target Distance Yards']);
-    const shots = (shotsById.get(id) || [])
-      .map((s, i) => ({ s, index: Number.isFinite(csvNumber(s.Index)) ? csvNumber(s.Index) : i }))
-      .sort((a, b) => a.index - b.index)
-      .map(({ s }) => readShot(s, targets));
-    const drill = String(row['Drill Name'] || '').trim() || 'Laser Academy';
-    const duration = Number.isFinite(end) && end > start ? roundTo((end - start) / 1000, 1) : '';
-    out.push({
-      mantisId: `${LASER_ID_PREFIX}${id}`,
-      start,
-      date: localIsoDate(start, timeZone),
-      live: false,
-      firearm: String(row.Firearm || '').trim(),
+  return readExportSessions(sessionRows, shotRows, { startColumn: 'Start Time', timeZone, build: buildLaserSession });
+}
+
+function buildLaserSession({ id, row, shots: shotRows, start }) {
+  const mantisId = `${LASER_ID_PREFIX}${id}`;
+  const end = parseMantisTime(row['End Time']);
+  const targets = readLaserTargets(row.Targets);
+  const yards = csvNumber(row['Target Distance Yards']);
+  const shots = shotRows
+    .map((s, i) => ({ s, index: Number.isFinite(csvNumber(s.Index)) ? csvNumber(s.Index) : i }))
+    .sort((a, b) => a.index - b.index)
+    .map(({ s }) => readShot(s, targets));
+  const drill = String(row['Drill Name'] || '').trim() || 'Laser Academy';
+  return {
+    mantisId,
+    live: false,
+    drill,
+    tutorial: isLaserTutorial(drill),
+    targets,
+    run: createSensorRun({
       drill,
-      tutorial: isLaserTutorial(drill),
-      targets,
-      run: createSensorRun({
-        drill,
-        shots: shots.length,
-        time: duration,
-        timeKind: 'duration',
-        mantisId: `${LASER_ID_PREFIX}${id}`,
-        laser: { targets, dist: yards > 0 ? roundTo(yards * YARD_M, 2) : '' },
-        laserShots: shots
-      })
-    });
-  });
-  return out.sort((a, b) => a.start - b.start);
+      shots: shots.length,
+      time: Number.isFinite(end) && end > start ? roundTo((end - start) / 1000, 1) : '',
+      timeKind: 'duration',
+      mantisId,
+      laser: { targets, dist: yards > 0 ? roundTo(yards * YARD_M, 2) : '' },
+      laserShots: shots
+    })
+  };
 }
 
 function readShot(row, targets) {

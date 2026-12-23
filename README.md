@@ -469,7 +469,9 @@ src/
       backup.js       JSON-Backup, Import-Normalisierung, Änderungszeiten (changedAt)
       backupPlan.js   Backup einspielen: Abgleich-Plan je Bereich (neu/geändert/gleich/nur hier), Auswahl anwenden
       importPlan.js   Gemeinsame Vergleichslogik für Backup und Stammdaten-Datei: Feldnamen, Werte, Unterschiede, Sortierung, Zählzeile
-      mantisImport.js MantisX-CSV-Import: CSV lesen, Durchgänge je Session, Waffe zuordnen, Import planen
+      sensorCsv.js    CSV-Export von MantisX bzw. Laser Academy: Datei erkennen, Zeilen, Zeiten, Sessions mit ihren Schüssen
+      mantisImport.js MantisX: Session → Durchgang (laserImport.js: Laser Academy)
+      sensorImportPlan.js Import planen (beide): Waffe zuordnen, schon Importiertes/Gelöschtes, neu/ergänzt, Texte
       mantisShots.js  MantisX-Einzelschüsse: Schuss aus der CSV lesen, normalisieren, Tabellen-Spalten
       laser.js        Laser Academy: Scheibenkatalog, Schüsse normalisieren, Lage in mm, Kennzahlen
       laserImport.js  Laser-Academy-CSV: Sessions/Schüsse lesen, Scheibe je Schuss, unbekannte Scheiben

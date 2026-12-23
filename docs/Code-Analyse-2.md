@@ -21,7 +21,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 | 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | ✅ Analyse (2026-12-20), Entscheide D1–D5 (alle A) und Umsetzung T1–T9 (#211–#215); T10 ➖ |
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | Analyse ✅ (2026-12-21), Entscheide R1–R6 ✅ (alle A) · Umsetzung: R3+R2 ✅ (#217), R4 ✅ (#218), R1 ✅ (#219) |
 | 4 | Ballistik (Rechner, Messpunkte, Abgleich, Absehen, Schusstafel) | 3.700 | Analyse ✅ (2026-12-21), Entscheide L1–L5 ✅ (alle A) · Umsetzung: L1 ✅ (#221), L3 ✅ (#222), L2 ✅ (#223); B6 ➖ |
-| 5 | Sensor und Import (MantisX, Laser) | 2.700 | Analyse ✅ (2026-12-23), Entscheide N1–N5 ✅ (alle A) · Umsetzung: N3 ✅ (#225), N1 ⏳, N2 ⏳, N4 ⏳ |
+| 5 | Sensor und Import (MantisX, Laser) | 2.700 | Analyse ✅ (2026-12-23), Entscheide N1–N5 ✅ (alle A) · Umsetzung: N3 ✅ (#225), N1 ✅ (#226), N2 ⏳, N4 ⏳ |
 | 6 | Grafiken (Canvas) | 1.500 | noch nicht analysiert |
 
 Gesamt: 141 JS-Module, ca. 28.000 Zeilen. Größte JS-Datei `ui/cloudSync.js` (703, nach #218: 625), größte HTML-Ansicht `views/master.html` (801, nach S5: 183).
@@ -679,7 +679,7 @@ M1–M6 ändern nichts Sichtbares. Nur M7 ist sichtbar.
 
 Vergleichslauf für die Umbauten: 145 Zustände der Importe, der Karte im Erfassen, der Eintragsansicht, des Verschiebens und von „Rückgängig“ (HTML, Eingaben und Datenbankinhalt) sowie 15 Bilder, jeweils vor und nach dem Umbau.
 
-### M1 `core/mantisImport.js` mischt fünf Themen – ⏳ (N1)
+### M1 `core/mantisImport.js` mischt fünf Themen – ✅ (#226)
 
 Mittel.
 - In der Datei stehen:
@@ -693,14 +693,18 @@ Mittel.
   - `core/sensorCsv.js`: CSV, Export erkennen, Zeit/Datum, Zeilen je Session (→ M2).
   - `core/mantisImport.js`: nur noch MantisX-Sessions → Durchgänge, gleich aufgebaut wie `laserImport.js`.
   - `core/sensorImportPlan.js`: bekannte und gelöschte IDs, Waffe zuordnen, planen, Texte, `fillImportName`.
-- Die Funktionen bleiben unverändert, die Unit-Tests ziehen mit um.
+- Die Funktionen bleiben unverändert.
+- Umgesetzt (#226): `sensorCsv.js` 119, `mantisImport.js` 53, `sensorImportPlan.js` 258 Zeilen (vorher zusammen 410 in einer Datei).
+  - `trash.js` nimmt `MANTIS_DELETED_META_KEY` direkt aus `journal.js`, die Weiterleitung ist weg.
+  - Die Unit-Tests bleiben in `mantisImport.test.js`: Sie prüfen die Kette CSV → Durchgang → Plan mit gemeinsamen Testdaten. Geändert sind dort nur die Importe, keine Erwartung.
 
-### M2 Sessions einlesen: gleicher Ablauf 2× – ⏳ (N1)
+### M2 Sessions einlesen: gleicher Ablauf 2× – ✅ (#226)
 
 Klein.
 - `readMantisSessions` und `readLaserSessions` enthalten denselben Rahmen: Schüsse je Session-ID sammeln, ID und Startzeit prüfen, doppelte IDs überspringen, Datum bestimmen, nach Startzeit sortieren.
 - Verschieden sind nur die Spalte der Startzeit, das ID-Präfix und der Bau des Durchgangs.
 - Empfehlung: `readExportSessions(sessionRows, shotRows, { startColumn, build })` in `core/sensorCsv.js`; beide Leser liefern nur noch `build`.
+- Umgesetzt (#226) wie empfohlen; `laserImport.js` hängt nicht mehr am MantisX-Import.
 
 ### M3 Import-Karte: Abfragen auf „Laser“ und Texte im UI – ⏳ (N2)
 
