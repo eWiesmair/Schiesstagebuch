@@ -21,7 +21,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 | 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | ✅ Analyse (2026-12-20), Entscheide D1–D5 (alle A) und Umsetzung T1–T9 (#211–#215); T10 ➖ |
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | Analyse ✅ (2026-12-21), Entscheide R1–R6 ✅ (alle A) · Umsetzung: R3+R2 ✅ (#217), R4 ✅ (#218), R1 ✅ (#219) |
 | 4 | Ballistik (Rechner, Messpunkte, Abgleich, Absehen, Schusstafel) | 3.700 | Analyse ✅ (2026-12-21), Entscheide L1–L5 ✅ (alle A) · Umsetzung: L1 ✅ (#221), L3 ✅ (#222), L2 ✅ (#223); B6 ➖ |
-| 5 | Sensor und Import (MantisX, Laser) | 2.700 | Analyse ✅ (2026-12-23), Entscheide N1–N5 ✅ (alle A) · Umsetzung: N3 ✅ (#225), N1 ✅ (#226), N2 ✅ (#227), N4 ⏳ |
+| 5 | Sensor und Import (MantisX, Laser) | 2.700 | Analyse ✅ (2026-12-23), Entscheide N1–N5 ✅ (alle A) · Umsetzung: N3 ✅ (#225), N1 ✅ (#226), N2 ✅ (#227), N4 ✅ (#228) |
 | 6 | Grafiken (Canvas) | 1.500 | noch nicht analysiert |
 
 Gesamt: 141 JS-Module, ca. 28.000 Zeilen. Größte JS-Datei `ui/cloudSync.js` (703, nach #218: 625), größte HTML-Ansicht `views/master.html` (801, nach S5: 183).
@@ -761,7 +761,7 @@ Klein.
 - `ui/laserView.js` enthält den Laser-Bereich des Eintrags (Wand, Legende, Zeiten) und dazu rund 75 Zeilen reine Scheiben-Zeichnung. Die Stammdaten-Übersicht der Laser-Scheiben importiert deshalb aus der Eintragsansicht.
 - Empfehlung: Zeichnung nach `ui/laserSheet.js`, wie `ui/targetSvg.js` für die Ringscheiben.
 
-### M7 Laser Academy und MantisX beim Bearbeiten nicht getrennt – ⏳ (N4, sichtbar)
+### M7 Laser Academy und MantisX beim Bearbeiten nicht getrennt – ✅ (#228, sichtbar)
 
 Mittel.
 - Laser Academy und MantisX sind zwei verschiedene Programme mit eigenen Exporten. Beim Import trennt die App sie (eigene Funktion, eigene Karte, eigene Einträge), beim Bearbeiten nicht: Beide benutzen dieselbe Karte.
@@ -772,6 +772,15 @@ Mittel.
   - Laser-Durchgänge zeigen das Feld „Ø Score 0–100“, das es nur bei MantisX gibt.
 - Die zugeklappte Karte zählt leere Durchgänge mit: Direkt nach dem Setzen des Häkchens steht dort „1 Durchgang“.
 - Empfehlung: Laser-Einträge bekommen beim Bearbeiten eine Karte „Laser Academy“ ohne Score-Feld und ohne „+ Durchgang hinzufügen“. Verschieben nur innerhalb derselben Software. Im Kartenkopf zählen nur eingetragene Durchgänge. Vor dem Bau ein Bild (Konzept-Karte).
+- Freigabe (Nutzer 2026-12-23, Konzept-Bild): 1 A Felder Übung, Schuss, Dauer · 2 A schon vermischte Einträge stehen lassen.
+- Umgesetzt (#228):
+  - `isLaserEntry` und `getSensorPrefix` in `core/sensor.js`; Karte, Häkchen, Hinweis und Rückfragen richten sich danach.
+  - Laser-Durchgang ohne „Ø Score“ und „Zeit ist“. Ausnahme: Wurde dort früher von Hand etwas eingetragen, bleiben alle Felder sichtbar, damit der Wert änderbar ist.
+  - `core/moveRun.js` lässt als Ziel nur Einträge ohne Durchgänge des anderen Programms zu. Vermischte Einträge sind kein Ziel, lassen sich aber je Durchgang trennen.
+  - Kartenkopf zählt über `filledRuns`.
+- Dabei aufgefallen, nicht geändert (❓):
+  - „Neuer Eintrag“/„Als Vorlage“ aus einem Laser-Eintrag übernimmt das Häkchen. Der neue Eintrag hat dann leere „MantisX-Daten“ (nur bei eingeschaltetem MantisX).
+  - Laser-Einträge ohne Ringtreffer zeigen als erste Kennzahl „– Ø Score“ statt „– Ø Ring“ (Karte, Tagebuch, Ansicht, Grafik).
 
 ### M8 Bewusst so gelassen – ➖
 

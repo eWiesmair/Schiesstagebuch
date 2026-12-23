@@ -133,9 +133,12 @@ Schießstand – Anzahl der Einträge. Schützendaten lassen sich nicht löschen
     (Serien auf eine Scheibe; günstigste Folge). Geprüft gegen die Anzeige der Laser Academy. „Scheibe unklar“ nur,
     wenn eine unbekannte Scheibe in Frage kommt; unbekannte Scheiben erscheinen als Platzhalter. Nichts davon wird
     gespeichert.
-  - **Durchgang verschieben** (Bearbeiten → Karte MantisX → „Durchgang verschieben …“ unter den Durchgängen):
-    Durchgang und Ziel wählen (anderer Trainings-/DryFire-Eintrag, nach Datumsnähe; voll bei 30 Durchgängen oder
-    gleicher MantisX-ID). Beide Einträge werden zusammen gespeichert (Journal → Cloud-Abgleich); die MantisX-ID wandert
+  - **Laser-Academy-Einträge bearbeiten:** eigene Karte „Laser Academy“ statt „MantisX“, je Durchgang Übung, Schuss und
+    Dauer (kein Ø Score), kein „+ Durchgang hinzufügen“ – Durchgänge kommen nur aus dem Import. Schon vermischte Einträge
+    behalten die Karte „MantisX“; ihre Durchgänge lassen sich per Verschieben trennen
+  - **Durchgang verschieben** (Bearbeiten → Karte MantisX bzw. Laser Academy → „Durchgang verschieben …“ unter
+    den Durchgängen): Durchgang und Ziel wählen (anderer Trainings-/DryFire-Eintrag ohne Durchgänge des anderen Programms,
+    nach Datumsnähe; voll bei 30 Durchgängen oder gleicher MantisX-ID). Beide Einträge werden zusammen gespeichert (Journal → Cloud-Abgleich); die MantisX-ID wandert
     mit (der CSV-Import legt den Durchgang nicht erneut an). Training ohne Ablauf: entsprach die Schusszahl der Summe
     der Durchgänge, wird sie nachgeführt. Gesperrt (Hinweis „Erst speichern, dann verschieben“), solange der Eintrag
     neu ist oder ungespeicherte Änderungen hat; der Editor zeigt danach sofort den neuen Stand

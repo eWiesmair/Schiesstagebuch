@@ -1,4 +1,4 @@
-// Setup-Karten im Editor (Allgemein, Waffe & Munition, Wertung, Ergebnis, MantisX, Notiz/Bericht):
+// Setup-Karten im Editor (Allgemein, Waffe & Munition, Wertung, Ergebnis, MantisX/Laser Academy, Notiz/Bericht):
 // per Kopf auf- und zuklappbar. Standard: alle offen – beim Öffnen/Neuanlegen eines Eintrags wieder alle offen;
 // zugeklappte Karten bleiben zu, solange man zwischen Treffer und Setup wechselt.
 // Zugeklappt zeigt der Kopf eine Kurzinfo (Pille wie in den Einstellungen), offen die Knöpfe (z. B. „Stammdaten“).
@@ -7,6 +7,7 @@ import { findProfileForState } from '../core/profiles.js';
 import { getWeaponLabel } from '../core/model.js';
 import { findRangeForState } from '../core/ranges.js';
 import { describeFormat, describeScoring } from '../core/scoring.js';
+import { filledRuns } from '../core/sensor.js';
 import { getSessionTypeConfig, getSessionTypeLabel } from '../core/sessionType.js';
 import { store } from '../store.js';
 import { isSectionOpen, setSectionOpen, setSectionSummary } from './collapsible.js';
@@ -74,8 +75,7 @@ export function getSetupCardSummaries(st, { ranges = [], profiles = [] } = {}) {
   const manualHf = isIpsc && filled(st.manualHitFactor) ? `HF ${formatPlain(st.manualHitFactor)}` : '';
   const result = [placement, award, manualHf].filter(Boolean).join(' · ');
 
-  const runs = Array.isArray(st.sensorRuns) ? st.sensorRuns.length : 0;
-  const sensor = st.sensor ? `${plural(runs, 'Durchgang', 'Durchgänge')}` : 'Aus';
+  const sensor = st.sensor ? plural(filledRuns(st.sensorRuns).length, 'Durchgang', 'Durchgänge') : 'Aus';
 
   const len = String(st.competitionReport || '').length;
   const notes = len ? `${len} Zeichen` : 'Leer';

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createNewEditorState } from '../src/js/core/model.js';
+import { createSensorRun } from '../src/js/core/sensor.js';
 import { getSetupCardSummaries } from '../src/js/ui/setupCards.js';
 
 // Kurzinfos der zugeklappten Setup-Karten (Pille im Kartenkopf)
@@ -31,6 +32,14 @@ describe('getSetupCardSummaries', () => {
     expect(s.weaponCard).toBe('Glock 17 · 9mm · S&B 124gr');
     expect(s.notesCard).toBe('Leer');
     expect(s.sensorBlock).toBe('Aus');
+  });
+
+  it('Sensor-Karte: nur eingetragene Durchgänge zählen', () => {
+    const st = createNewEditorState({ sessionType: 'dryfire', sensor: 'mantisx' });
+    st.sensorRuns = [createSensorRun()];
+    expect(getSetupCardSummaries(st).sensorBlock).toBe('0 Durchgänge');
+    st.sensorRuns = [createSensorRun({ drill: 'Open Training' }), createSensorRun()];
+    expect(getSetupCardSummaries(st).sensorBlock).toBe('1 Durchgang');
   });
 
   it('Siegerehrung: Gesamtergebnis mit Höchstwert; Weiterbildung: nur Schusszahl', () => {

@@ -1,9 +1,11 @@
-// Sensor-Daten (MantisX) im Setup, eigene Karte „MantisX“ (Training und DryFire, nur wenn in den
-// Einstellungen freigeschaltet): Häkchen „MantisX-Daten“, Durchgänge und Summen. Beim Training
-// zusätzlich zu den Treffern, bei DryFire die einzige Wertung.
+// Sensor-Daten im Setup, eigene Karte „MantisX“ (Training und DryFire, nur wenn in den Einstellungen freigeschaltet):
+// Häkchen „MantisX-Daten“, Durchgänge und Summen. Beim Training zusätzlich zu den Treffern, bei DryFire die einzige
+// Wertung. Einträge aus dem Laser-Academy-Import zeigen stattdessen die Karte „Laser Academy“: ohne Ø Score und ohne
+// „+ Durchgang hinzufügen“ (Durchgänge nur aus dem Import).
 import { SENSOR_DRILL_SUGGESTIONS, SENSORS, SENSOR_TIME_KINDS, MAX_SENSOR_RUNS } from '../core/constants.js';
 import {
-  createSensorRun, describeImportExtras, filledRuns, getSensorKpis, isDryfire, normalizeSensor, normalizeSensorScore,
+  createSensorRun, describeImportExtras, filledRuns, getSensorKpis, getSensorName, getSensorPrefix, isDryfire,
+  isLaserEntry, isLaserRun, normalizeSensor, normalizeSensorScore,
   normalizeSensorShots, normalizeSensorTime, normalizeSensorTimeKind, rememberRemovedMantisRuns, summarizeSensor
 } from '../core/sensor.js';
 import { store } from '../store.js';
@@ -29,6 +31,7 @@ function setSensor(value) {
     renderSensorUI();
     return;
   }
+  const program = getSensorPrefix(st);
   const apply = () => {
     st.sensor = next;
     if (!next) {
@@ -41,13 +44,13 @@ function setSensor(value) {
     // MantisX in den Einstellungen aus: Karte war nur wegen der Daten sichtbar → sofort ausblenden
     if (!next && !store.mantisEnabled) byId('sensorBlock').classList.add('hidden');
     renderCanvas();
-    showToast(next ? `${SENSORS[next]}-Daten erfassen` : 'Ohne MantisX-Daten');
+    showToast(next ? `${SENSORS[next]}-Daten erfassen` : `Ohne ${program}-Daten`);
   };
   const filled = filledRuns(runs()).length;
   if (!next && filled > 0) {
     renderSensorUI(); // Häkchen bis zur Bestätigung gesetzt
     openConfirm(
-      'MantisX-Daten entfernen?',
+      `${program}-Daten entfernen?`,
       `${plural(filled, 'eingetragener Durchgang wird', 'eingetragene Durchgänge werden')} entfernt.`,
       apply,
       { okLabel: 'Durchgänge entfernen' }
@@ -160,6 +163,7 @@ function buildRunRow() {
   head.append(drill, remove);
 
   const grid = document.createElement('div');
+  grid.dataset.role = 'values';
   grid.className = 'grid grid-cols-[0.8fr_1fr_1fr_1.3fr] gap-1.5';
   const shots = textInput('shots', { placeholder: '–', inputmode: 'numeric' });
   const score = textInput('score', { placeholder: '0–100' });
@@ -180,6 +184,18 @@ function buildRunRow() {
   extra.className = 'hidden text-[10px] text-slate-500 leading-snug';
   row.append(head, grid, extra);
   return row;
+}
+
+// Laser-Durchgang: nur Schuss und Dauer. Alle Felder nur, wenn von Hand schon ein Score oder eine andere Zeit-Art
+// eingetragen wurde (sonst wäre der Wert nicht mehr änderbar).
+function renderRunFields(row, run) {
+  const short = isLaserRun(run) && run.score === '' && normalizeSensorTimeKind(run.timeKind) === 'duration';
+  const label = (name) => row.querySelector(`[data-field="${name}"]`).closest('label');
+  const grid = row.querySelector('[data-role="values"]');
+  grid.classList.toggle('grid-cols-[0.8fr_1fr_1fr_1.3fr]', !short);
+  grid.classList.toggle('grid-cols-2', short);
+  ['score', 'timeKind'].forEach(name => label(name).classList.toggle('hidden', short));
+  label('time').firstElementChild.textContent = short ? 'Dauer (s)' : 'Zeit (s)';
 }
 
 function setValue(el, value) {
@@ -218,17 +234,23 @@ function renderDrillDatalist() {
   }));
 }
 
-// Sichtbarkeit (Karte MantisX) steuert renderDisciplineUI; hier Häkchen, Durchgänge und Summen.
+// Sichtbarkeit der Karte steuert renderDisciplineUI; hier Häkchen, Durchgänge und Summen.
 const HINT_DRYFIRE = 'Werte aus der MantisX-App je Übung übernehmen. Score = Ø Score 0–100 (Ruhe beim Abziehen, keine Trefferquote); '
   + 'Summen werden berechnet. Trockenschüsse zählen nicht als abgegebene Schuss.';
 const HINT_TRAINING = 'Werte aus der MantisX-App (Modus „Scharf“) je Übung übernehmen – zusätzlich zu den Treffern. '
   + 'Score = Ø Score 0–100 (Ruhe beim Abziehen, keine Trefferquote); Summen werden berechnet.';
+const HINT_LASER = 'Werte aus dem CSV-Import der Laser Academy. Weitere Sessions kommen über Einstellungen → Funktionen dazu.';
+const HINT_LASER_DRYFIRE = `${HINT_LASER} Trockenschüsse zählen nicht als abgegebene Schuss.`;
 
 export function renderSensorUI() {
   const sensor = normalizeSensor(store.state.sensor);
   const dry = isDryfire(store.state);
   byId('inputSensor').checked = Boolean(sensor);
-  byId('sensorHint').textContent = dry ? HINT_DRYFIRE : HINT_TRAINING;
+  const laser = isLaserEntry(store.state);
+  byId('sensorTitle').textContent = getSensorName(store.state) || SENSORS.mantisx;
+  byId('sensorCheckLabel').textContent = `${getSensorPrefix(store.state)}-Daten${laser ? '' : ' (Score & Zeit)'}`;
+  if (laser) byId('sensorHint').textContent = dry ? HINT_LASER_DRYFIRE : HINT_LASER;
+  else byId('sensorHint').textContent = dry ? HINT_DRYFIRE : HINT_TRAINING;
   byId('sensorRunsWrap').classList.toggle('hidden', !sensor);
   if (!sensor) return;
 
@@ -240,11 +262,13 @@ export function renderSensorUI() {
     row.dataset.runIndex = String(i);
     ['drill', 'shots', 'score', 'time'].forEach(name => setValue(row.querySelector(`[data-field="${name}"]`), displayValue(list[i], name)));
     row.querySelector('[data-field="timeKind"]').value = normalizeSensorTimeKind(list[i].timeKind);
+    renderRunFields(row, list[i]);
     const extra = describeImportExtras(list[i]);
     const extraEl = row.querySelector('[data-role="extra"]');
     extraEl.textContent = extra;
     extraEl.classList.toggle('hidden', !extra);
   });
+  byId('btnAddSensorRun').classList.toggle('hidden', laser);
   byId('btnAddSensorRun').disabled = list.length >= MAX_SENSOR_RUNS;
   renderSensorMoveUI();
   renderDrillDatalist();

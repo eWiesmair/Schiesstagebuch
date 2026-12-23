@@ -1,7 +1,7 @@
 // Setup: Art (Training, Bewerb, DryFire, Weiterbildung, Siegerehrung) mit ihren Feldern, Runden × Schuss und Scheibe (aus dem Wertungsmodus).
 import { SESSION_TYPE_PICKER_ORDER, SESSION_TYPES } from '../core/constants.js';
 import { awardResultUnit, COMPETITION_REPORT_MAX, normalizeAwardResult, normalizePlacementNumber } from '../core/competition.js';
-import { filledRuns } from '../core/sensor.js';
+import { filledRuns, getSensorPrefix } from '../core/sensor.js';
 import { clearRows, countHits, countHitsOutside, getTargetPlan, normalizeRounds, normalizeShotCount, reshapeIpscRows, resolveFormat } from '../core/model.js';
 import { describeFormat, describeFormatLong, getRoundsCount, getShotsPerRound, isPlates, isRingMode } from '../core/scoring.js';
 import { describeTarget, getInnerLabel } from '../core/targets.js';
@@ -36,11 +36,12 @@ function setSessionType(type) {
   };
   const hits = t.shooting ? 0 : countHits(st.rounds);
   const runs = t.sensor || !st.sensor ? 0 : filledRuns(st.sensorRuns).length;
+  const program = getSensorPrefix(st);
   const lost = [
     hits ? `${plural(hits, 'eingetragener Treffer wird', 'eingetragene Treffer werden')} entfernt.` : '',
-    runs ? `${plural(runs, 'MantisX-Durchgang wird', 'MantisX-Durchgänge werden')} entfernt.` : ''
+    runs ? `${plural(runs, `${program}-Durchgang wird`, `${program}-Durchgänge werden`)} entfernt.` : ''
   ].filter(Boolean);
-  const why = hits && runs ? 'hat weder Treffer noch MantisX-Daten' : (hits ? 'hat keine Treffer' : 'hat keine MantisX-Daten');
+  const why = hits && runs ? `hat weder Treffer noch ${program}-Daten` : (hits ? 'hat keine Treffer' : `hat keine ${program}-Daten`);
   confirmHitLoss({
     lost: hits + runs,
     title: `${t.label} wählen?`,

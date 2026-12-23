@@ -1,6 +1,6 @@
 import { expect, goHome, openFeature, openSettingsPage, test, visible } from './helpers.js';
 import { laserCsv, laserFiles, LASER_SESSIONS, LASER_SHOTS } from './laserCsv.js';
-import { csv, SESSIONS } from './mantisCsv.js';
+import { csv, mantisFiles, SESSIONS } from './mantisCsv.js';
 
 async function openLaser(page) {
   await openSettingsPage(page, 'features');
@@ -89,6 +89,58 @@ test('Laser Academy: eigene Funktion, neue Scheibe gemeldet, Tutorials überspru
   await expect(page.locator('#inputCompetitionName')).toHaveValue('Laser Academy');
   await expect(page.locator('#sensorRuns [data-role="extra"]').nth(1))
     .toContainText('Laser-Academy-Import · 21 Punkte · 2 Ringtreffer, Ø 9,5 · 2× Formen/Zahlen · 1× daneben · 1× nicht erkannt · 3 m');
+
+  // Karte „Laser Academy“: ohne Ø Score, „Zeit ist“ und „+ Durchgang hinzufügen“
+  await expect(page.locator('#sensorTitle')).toHaveText('Laser Academy');
+  await expect(page.locator('#sensorCheckLabel')).toHaveText('Laser-Academy-Daten');
+  await expect(page.locator('#sensorHint')).toContainText('CSV-Import der Laser Academy');
+  const run = page.locator('#sensorRuns .sensor-run').first();
+  await expect(run.locator('[data-field="shots"]')).toHaveValue('5');
+  await expect(run.locator('[data-field="time"]')).toHaveValue('60');
+  await expect(run.locator('label:visible')).toHaveText(['Schuss', 'Dauer (s)']);
+  await expect(page.locator('#btnAddSensorRun')).toBeHidden();
+  // Häkchen weg: Rückfrage nennt Laser Academy; ohne freigeschaltetes MantisX verschwindet die Karte
+  await page.locator('#inputSensor').click();
+  await expect(page.locator('#confirmModal')).toContainText('Laser-Academy-Daten entfernen?');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#toast')).toContainText('Ohne Laser-Academy-Daten');
+  await expect(page.locator('#sensorBlock')).toBeHidden();
+});
+
+test('Laser Academy und MantisX bleiben beim Bearbeiten getrennt: Verschieben nur im selben Programm', async ({ page }) => {
+  await openLaser(page);
+  await page.locator('#toggleLaser').check({ force: true });
+  await page.setInputFiles('#inputLaserCsv', laserFiles());
+  await page.click('#btnLaserImport');
+  await expect(page.locator('#toast')).toContainText('Laser Academy importiert');
+  await openFeature(page, 'featureMantis');
+  await page.locator('#toggleMantis').check({ force: true });
+  await page.setInputFiles('#inputMantisCsv', mantisFiles());
+  await page.click('#btnMantisImport');
+  await expect(page.locator('#toast')).toContainText('MantisX importiert');
+
+  const edit = async (date) => {
+    await goHome(page);
+    await page.click('#homeTileLogbook');
+    await page.locator('#logbookList > button', { hasText: date }).click();
+    await page.click('#btnEntryEdit');
+    await visible(page, 'viewEditor');
+  };
+  // Laser-Eintrag: Ziel ist nur der andere Laser-Eintrag
+  await edit('22.11.2026');
+  await page.click('#btnSensorMoveRun');
+  await expect(page.locator('#selectMoveRunTarget option')).toHaveText(['21.11.2026 · DryFire · 2 Durchgänge']);
+  await expect(page.locator('#moveRunHint')).toContainText('nicht mit MantisX-Durchgängen');
+  await page.click('#btnMoveRunCancel');
+
+  // MantisX-Eintrag: Karte wie bisher, kein Laser-Eintrag als Ziel
+  await edit('12.11.2026');
+  await expect(page.locator('#sensorTitle')).toHaveText('MantisX');
+  await expect(page.locator('#sensorCheckLabel')).toHaveText('MantisX-Daten (Score & Zeit)');
+  await expect(page.locator('#sensorRuns .sensor-run').first().locator('label:visible')).toHaveCount(4);
+  await visible(page, 'btnAddSensorRun');
+  await page.click('#btnSensorMoveRun');
+  await expect(page.locator('#selectMoveRunTarget option')).toHaveText(['30.10.2026 · Training · 1 Durchgang']);
 });
 
 test('Laser Academy: Laser-Datei in der MantisX-Karte wird abgelehnt', async ({ page }) => {
