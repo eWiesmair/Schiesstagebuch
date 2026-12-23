@@ -1,14 +1,16 @@
 # HANDOFF
-- **Datum:** 2026-12-23 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #222 „Ballistik L3: Teilmodule binden selbst“, Basis main nach #221) | **Status:** `stabil`
+- **Datum:** 2026-12-23 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #223 „Ballistik L2: Texte und Schusstafel im Kern“, Basis main nach #222) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR #222, Bereich 4 L3, ohne sichtbare Änderung):**
-  - Teilmodule in `ui/ballistics/` binden ihre Knöpfe selbst (`bindDopeEvents`, `bindTruingEvents`, `bindWeatherEvents`, `bindReticleEvents`, `bindDopeCardEvents`); `bindBallisticsEvents()` ohne Rückrufe, in `main.js` `BIND_EVENTS`.
-  - `ui/comboStore.js` neu: `comboRefs()`, `saveCombo(next)` (Store ersetzen + speichern); genutzt von Rechner, `master/combos`, `entryDope`.
-  - `core/optics.js`: `opticUnit`, `unitMrad`; `calcState.js`: `weatherText`, `weatherOf().humiditySet`.
-  - Verifiziert: Lint, Build, 834 Unit-Tests, volle E2E, 2.305 Rechner-Zustände mit gleichem HTML, 10 Bilder gleich. `madge` 9 Kreise.
+- **Neu (dieser PR #223, Bereich 4 L2, ohne sichtbare Änderung):**
+  - `core/ballistics/text.js`: alle Formatierer und Texte des Rechners (Klicks/Haltewerte mit Richtung, Schilder am X, Ergebnis-Kästen, Messpunkt, Abgleich-Werte), 21 Unit-Tests.
+  - `core/ballistics/dopeCard.js` `dopeTableRow(row, optic)`: eine Zeile für Bildschirm und Bild/Druck. `calcState.js` `shotConditions(combo, ranges, wind)` für alle Rechnungen. `core/optics.js` `mradToUnit`.
+  - `ui/ballistics/view.js` 478 → 335 Zeilen (`resultBox` statt drei Kasten-Funktionen).
+  - Verifiziert: Lint, Build, 854 Unit-Tests, volle E2E, 2.305 Rechner-Zustände mit gleichem HTML, 10 Bilder gleich.
+- **Bereich 4 Ballistik damit abgeschlossen (#220–#223).**
+- **#222 L3:** Teilmodule in `ui/ballistics/` binden ihre Knöpfe selbst; `ui/comboStore.js` (`comboRefs`, `saveCombo`); `opticUnit`, `unitMrad` in `core/optics.js`; `weatherText`.
 - **#221 L1:** `compute`/`update` in `calcState.js`, Neuzeichnen über `refreshView('ballistics')`; `addLine` in `ui/dom.js`; `core/ballistics/text.js` (`holdTag`); `madge` 13 → 9.
-- **#220:** Analyse Bereich 4 (B1–B6); Entscheide L1–L5 am 2026-12-23 alle A.
+- **#220:** Analyse B1–B6; Entscheide L1–L5 am 2026-12-23 alle A; B6 (Kern) ➖.
 - **#219 R1 (ohne sichtbare Änderung, Bildvergleich von 8 Ansichten: 0 Pixel):**
   - `ui/router.js`: `switchView`, `registerView(name, { render, open, page })`, `refreshView(...names)`; Namen und Titel stehen fest im Router. Jede der 10 Ansichten meldet sich in ihrem `bind…Events` an (Startseite in `events.js`, Einstellungen in `bindSettingsNav`, jetzt in `main.js` `BIND_EVENTS`).
   - 13 Stellen „wenn offen, neu zeichnen“ → `refreshView` (`sessionStore`, `storage`, `masterShare`, `cloudSync`, `backup`).
@@ -33,6 +35,8 @@
 ## Entscheidungen & verworfene Ansätze
 - Code-Analyse 2 (Nutzer 2026-12-20, „alles A“): Bereiche Stammdaten → Einträge → Einstellungen/Daten/Sync → Ballistik → Sensor/Import → Grafiken; nach jeder Analyse anhalten und entscheiden lassen; `docs/Code-Analyse-2.md` nach jeder Analyse und jedem PR aktualisieren. Umsetzung je PR, ohne Konzept-Karte wenn nichts sichtbar, selbst mergen bei grüner CI.
 - Neue Ansicht = Name/Titel in `router.js` `VIEW_TITLES` + `registerView` im `bind…Events` des Moduls. „Wenn offen, neu zeichnen“ immer über `refreshView`, nie über Import der Ansicht.
+- Ballistik-Texte gehören nach `core/ballistics/text.js` (mit Unit-Test), nicht ins UI. Teilmodule importieren nie `view.js`; neu zeichnen über `refreshView('ballistics')`.
+- `shotConditions` statt geplantem `computeFor`: Abgleich-Vorschau rechnet mit zwei eigenen Grundlagen.
 - Zoom liegt in `export.js` statt eigenem `zoom.js` (Empfehlung „z. B. zoom.js“): `openZoomModal` braucht die Export-Ziele, die übrige Vorschau lag schon dort.
 - `cloudSync.js` → `dbView.js` nur über Anmeldung (`onCompareChange`), damit kein neuer Kreis entsteht.
 - Einstellungsseiten zeichnen nur offen; E2E prüft Werte dort, wo sie sichtbar sind. Neue Stammdaten-Liste braucht `data-db-count` in `backup.html` (Test).
@@ -40,7 +44,7 @@
 - Gelten weiter: `editorChange.js` getrennt von `editorSession.js`; Filter/Kennzahlen in `core/analysis.js`; `importShotLink` eigener Ablauf; neue Stammdaten-Liste = `MASTER_LISTS` + `SYNC_LIST_KINDS`; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- Code-Analyse 2: Bereich 4 L2 offen; Bereiche 5–6 nicht analysiert. Rest-Kreise (`madge` 9): Erfassen, Eintrag/Export, Cloud.
+- Code-Analyse 2: Bereiche 5–6 nicht analysiert. Rest-Kreise (`madge` 9): Erfassen, Eintrag/Export, Cloud.
 - „Scheibe wechseln“ (Wertungsmodus mit kleinerem Höchstwert) ohne eigenen E2E-Test (gleicher Baustein `confirmHitLoss`).
 - ESLint erkennt fehlende Exporte nicht (nur der Build); nach Export-Änderungen immer `npm run build`.
 - UI-Module ohne Unit-Tests; nur über E2E abgesichert.
@@ -52,5 +56,5 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2 (inkl. Chip-Stile in 8 Dateien), Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- L2 (B2 + B3): Texte nach `core/ballistics/text.js`, eine Tafel-Zeilenfunktion, `computeFor`; mit Unit-Tests.
-- Danach Bereich 5 (Sensor/Import) analysieren und für die Entscheide anhalten.
+- Bereich 5 (Sensor und Import: MantisX, Laser) analysieren, Abschnitt „5.“ in `docs/Code-Analyse-2.md`, für die Entscheide anhalten.
+- Danach Bereich 6 (Grafiken).

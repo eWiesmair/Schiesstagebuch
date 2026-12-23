@@ -19,7 +19,6 @@ import { refreshView } from '../router.js';
 export let state = sanitizeCalcState(null);
 let loaded = false;
 let saveTimer = null;
-export const magText = (m) => `${formatFixed(m, m % 1 ? 1 : 0)}×`;
 
 // Gemerkte Eingaben beim Start laden (gerätebezogen)
 export async function loadBallisticsCalc() {
@@ -90,17 +89,18 @@ export const weatherLine = (w) => `${formatFixed(w.tempC, 0)} °C · ${formatFix
 // … mit Herkunft: „(Fleck)“ bzw. „(online 14:30)“
 export const weatherText = (w) => `${weatherLine(w)}${w.fromZero ? ' (Fleck)' : state.weatherAt ? ` (online ${weatherClock(state.weatherAt)})` : ''}`;
 
+// Bedingungen des Rechners für computeShots: Wetter und Winkel, dazu der Wind (null = ohne Wind)
+export function shotConditions(combo, ranges, wind = null) {
+  const { tempC, pressureHpa, humidity } = weatherOf(combo);
+  return { ranges, weather: { tempC, pressureHpa, humidity }, wind, lookAngleDeg: state.lookAngleDeg };
+}
+export const calcWind = () => ({ speed: state.windSpeed, clock: state.windClock });
+
 // Rechnung für die Entfernungen mit Wetter, Wind und Winkel des Rechners
 export function compute(combo, ranges) {
   const { ok, missing, hints, setup, baseSetup, truing } = buildSetup(combo, comboRefs());
   if (!ok) return { ok: false, missing, hints };
-  const w = weatherOf(combo);
-  const result = computeShots(setup, {
-    ranges,
-    weather: { tempC: w.tempC, pressureHpa: w.pressureHpa, humidity: w.humidity },
-    wind: { speed: state.windSpeed, clock: state.windClock },
-    lookAngleDeg: state.lookAngleDeg
-  });
+  const result = computeShots(setup, shotConditions(combo, ranges, calcWind()));
   return { ok: result.ok, error: result.error, hints, setup, baseSetup, truing, result };
 }
 

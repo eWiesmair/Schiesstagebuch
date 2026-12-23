@@ -1,9 +1,11 @@
 // Ballistik-Ansicht: Rechner (Eingaben, Vergrößerung, Klicks, Wind-Uhr), Ergebnis-Kästen und Schusstafel.
+import { dopeTableRow } from '../../core/ballistics/dopeCard.js';
 import {
   availableModes, gridRanges, holdOutput, magRange, OUTPUT_MODE_LABELS, opticReticle, sfpMags, sfpTable, windText
 } from '../../core/ballistics/hold.js';
-import { drawableReticle, reticleExtent, reticleMark } from '../../core/ballistics/reticleDraw.js';
+import { drawableReticle, reticleExtent } from '../../core/ballistics/reticleDraw.js';
 import { resultNotes } from '../../core/ballistics/shots.js';
+import { holdBoxText, holdOnlyText, magText, pointsText, truingValueText, turretBoxText, turretClicksText } from '../../core/ballistics/text.js';
 import { weatherClock } from '../../core/ballistics/weather.js';
 import { comboLabel } from '../../core/combos.js';
 import { formatFixed, formatShortDate } from '../../core/format.js';
@@ -11,10 +13,10 @@ import { unitShort } from '../../core/optics.js';
 import { store } from '../../store.js';
 import { comboRefs } from '../comboStore.js';
 import { addLine, byId } from '../dom.js';
-import { clicksOf, combos, compute, currentCombo, distanceOf, gridOf, magOf, magText, modeOf, opticOf, scaleOf, sfpOf, state, weatherLine, weatherOf, weatherText } from './calcState.js';
+import { clicksOf, combos, compute, currentCombo, distanceOf, gridOf, magOf, modeOf, opticOf, scaleOf, sfpOf, state, weatherLine, weatherOf, weatherText } from './calcState.js';
 import { renderDope } from './dope.js';
 import { hideReticle, renderReticle } from './reticle.js';
-import { pointsText, renderTrueBox, truingValueText } from './truing.js';
+import { renderTrueBox } from './truing.js';
 
 /* ------------------------------- Darstellung ------------------------------- */
 export function renderBallisticsView() {
@@ -181,8 +183,7 @@ function renderClickBox(combo, o) {
   input.value = String(wanted ?? n);
   byId('btnBalClicksMinus').disabled = (wanted ?? n) <= 0;
   byId('btnBalClicksPlus').disabled = (wanted ?? n) >= Number(input.max);
-  const dir = t.clicks < 0 ? '▼' : '▲';
-  byId('balClicksText').textContent = `${dir} ${n} Kl. = ${formatFixed(Math.abs(t.value))} ${unitShort(t.unit)}${n < Math.abs(t.need) ? ` (alles: ${Math.abs(t.need)})` : ''}`;
+  byId('balClicksText').textContent = `${turretClicksText(t)} = ${formatFixed(Math.abs(t.value))} ${unitShort(t.unit)}${n < Math.abs(t.need) ? ` (alles: ${Math.abs(t.need)})` : ''}`;
 }
 
 const CLOCK_C = 66;
@@ -239,9 +240,9 @@ function renderResult(combo) {
     const mag = magOf(combo, optic);
     const o = holdOutput(row, optic, { mode, mag, turretClicks: clicksOf(combo) });
     // Turm: zwei Kästen; Absehen/Kombiniert: eine große Zeile über dem Absehen (Entscheidung 3A)
-    if (o.mode === 'turret') out.append(outBox('Höhe', o.elevation, false, o.mode), outBox('Seite', o.windage, true, o.mode));
-    else if (opticReticle(optic).holdOnly) out.append(holdOnlyBox(o, drawableReticle(optic)));
-    else out.append(holdBox(o, sfpOf(optic) ? mag : null, scaleOf(optic, o)));
+    if (o.mode === 'turret') out.append(resultBox(turretBoxText('Höhe', o.elevation), o), resultBox(turretBoxText('Seite', o.windage, true), o));
+    else if (opticReticle(optic).holdOnly) out.append(resultBox(holdOnlyText(o, drawableReticle(optic)), o, { wide: true }));
+    else out.append(resultBox(holdBoxText(o, sfpOf(optic) ? mag : null, scaleOf(optic, o)), o, { wide: true, small: Boolean(o.elevation.turret) }));
     renderClickBox(combo, o);
     const advice = renderReticle(combo, optic, o);
     if (advice) addLine(warn, `${advice}.`, 'text-red-300 text-sm font-semibold');
@@ -264,129 +265,21 @@ function renderResult(combo) {
   renderTable(combo, tableRows, ranges, dist, optic);
 }
 
-// Ergebnis im Absehen/Kombiniert als eine große Zeile: „Marke 5,4 · 0,9 links“ bzw. „▲ 30 Kl. + Marke 2,1“.
-// Marke = Ablesung an der Skala (SFP bei der eingestellten Vergrößerung), wahr = Winkel unabhängig von der Vergrößerung.
-// scale (markScale) folgt dem Zahlen-Schalter: „echte mrad“ → Marke in echten mrad, Strich-Ablesung in der Unterzeile.
-function holdBox(o, mag, scale = { div: 1, real: false }) {
+// Ergebnis-Kasten (Texte: core/ballistics/text.js). wide: eine Zeile über die ganze Breite (Absehen, Kombiniert),
+// dazu der Haltepunkt als data-up/data-right (Ablesung); small: kleinere große Zeile (Turm + Absehen).
+function resultBox({ title, big, sub, bdc }, o, { wide = false, small = false } = {}) {
   const box = document.createElement('div');
-  box.className = 'col-span-2 rounded-xl bg-tactical-950 border border-gold-500/30 px-3 py-2.5 min-w-0';
-  const u = unitShort(o.elevation.unit);
-  const y = o.elevation.value;
-  const x = -o.windage.value;
-  const t = o.elevation.turret;
-  const at = mag !== null ? ` bei ${magText(mag)}` : '';
-  const f = o.factor || 1;
-  const k = scale.div || 1;
-  const upTrue = o.full.up / f;
-  const rightTrue = o.full.right / f;
-  const title = t ? `Turm + Absehen${at}` : `Absehen${at}`;
-  const sideOf = (v, word) => (Math.abs(x) >= 0.05 ? ` · ${formatFixed(Math.abs(v))} ${x < 0 ? (word ? 'links' : 'L') : (word ? 'rechts' : 'R')}` : '');
-  const markText = `Marke ${formatFixed(y / k)}${scale.real ? ` ${u}` : ''}`;
-  const big = t
-    ? `${t.clicks < 0 ? '▼' : '▲'} ${Math.abs(t.clicks)} Kl. + ${markText}${sideOf(x / k, false)}`
-    : `${markText}${sideOf(x / k, true)}`;
-  const strokes = `Strich ${formatFixed(y)}${sideOf(x, false)} auf der Strichplatte`;
-  let sub;
-  if (t) {
-    sub = `Turm ${formatFixed(Math.abs(t.value))} ${unitShort(t.unit)} · ${scale.real ? strokes : `Rest ${formatFixed(y / f)} ${u} im Absehen`} · wahr ${formatFixed(Math.abs(upTrue))} ${u} ${upTrue >= 0 ? 'hoch' : 'tief'}`;
-  } else if (scale.real) {
-    sub = `${strokes} · ${formatFixed(o.elevation.cm, 0)} cm`;
-  } else {
-    sub = `wahr ${formatFixed(Math.abs(upTrue))} ${u} ${upTrue >= 0 ? 'hoch' : 'tief'}, ${formatFixed(Math.abs(rightTrue))} ${rightTrue >= 0 ? 'rechts' : 'links'} · ${formatFixed(o.elevation.cm, 0)} cm`;
-  }
+  box.className = `${wide ? 'col-span-2 ' : ''}rounded-xl bg-tactical-950 border ${wide ? 'border-gold-500/30' : 'border-white/10'} px-3 py-2.5 min-w-0`;
   box.innerHTML = '<div class="text-[11px] font-bold uppercase tracking-wider text-slate-400"></div>'
-    + `<div class="${t ? 'text-[26px]' : 'text-3xl'} font-condensed font-bold text-gold-300 leading-tight"></div>`
+    + `<div class="${small ? 'text-[26px]' : 'text-3xl'} font-condensed font-bold text-gold-300 leading-tight"></div>`
     + '<div class="text-xs text-slate-300 leading-snug"></div>';
-  const [a, b, c] = box.children;
-  a.textContent = title;
-  b.textContent = big;
-  c.textContent = sub;
-  if (o.elevation.bdc) {
-    const r = o.elevation.bdc.rest;
-    addLine(box, Math.abs(r) < 0.05
-      ? `${o.elevation.bdc.name} genau`
-      : `${o.elevation.bdc.name}, Ziel ${formatFixed(Math.abs(r))} ${r > 0 ? 'unter' : 'über'} den Punkt`, 'text-xs text-gold-200 pt-0.5');
-  }
+  [title, big, sub].forEach((text, i) => { box.children[i].textContent = text; });
+  if (bdc) addLine(box, bdc, 'text-xs text-gold-200 pt-0.5');
   box.dataset.mode = o.mode;
-  box.dataset.up = String(Math.round(y * 100) / 100);
-  box.dataset.right = String(Math.round(o.windage.value * 100) / 100);
-  return box;
-}
-
-// Haltewert mit Richtung: „▲4,2“ (höher halten) bzw. „R3,3“ (rechts halten), 0 ohne Zeichen
-function holdText(v, isSide) {
-  if (Math.abs(v) < 0.05) return '0';
-  return `${isSide ? (v > 0 ? 'R' : 'L') : (v > 0 ? '▲' : '▼')}${formatFixed(Math.abs(v))}`;
-}
-
-// Ergebnis für Absehen „nur halten“ (Prisma, Entscheidung E1): „X 4,2 MOA tief · 3,3 L“, darunter in cm halten
-function holdOnlyBox(o, drawable) {
-  const box = document.createElement('div');
-  box.className = 'col-span-2 rounded-xl bg-tactical-950 border border-gold-500/30 px-3 py-2.5 min-w-0';
-  const u = unitShort(o.elevation.unit);
-  const mark = reticleMark(o);
-  const parts = [];
-  if (Math.abs(mark.y) >= 0.05) parts.push(`${formatFixed(Math.abs(mark.y))} ${u} ${mark.y > 0 ? 'tief' : 'hoch'}`);
-  if (Math.abs(mark.x) >= 0.05) parts.push(`${formatFixed(Math.abs(mark.x))}${parts.length ? '' : ` ${u}`} ${mark.x < 0 ? 'L' : 'R'}`);
-  const big = parts.length ? `X ${parts.join(' · ')}` : 'X auf den Punkt';
-  const e = o.elevation;
-  const w = o.windage;
-  const cm = [
-    Math.abs(e.value) >= 0.05 ? `${formatFixed(e.cm, 0)} cm ${e.value > 0 ? 'höher' : 'tiefer'}` : null,
-    Math.abs(w.value) >= 0.05 ? `${formatFixed(w.cm, 0)} cm ${w.value > 0 ? 'rechts' : 'links'}` : null
-  ].filter(Boolean);
-  const dot = drawable && drawable.reticle && drawable.reticle.dot;
-  const sub = ['X aufs Ziel', cm.length ? `≈ ${cm.join(' / ')} halten` : null, dot ? `Punkt = ${formatFixed(dot, 0)} ${u}` : null].filter(Boolean).join(' · ');
-  box.innerHTML = '<div class="text-[11px] font-bold uppercase tracking-wider text-slate-400"></div>'
-    + '<div class="text-3xl font-condensed font-bold text-gold-300 leading-tight"></div>'
-    + '<div class="text-xs text-slate-300 leading-snug"></div>';
-  const [a, b, c] = box.children;
-  a.textContent = `Absehen${drawable ? ` · ${drawable.name}` : ''}`;
-  b.textContent = big;
-  c.textContent = sub;
-  box.dataset.mode = o.mode;
-  box.dataset.up = String(Math.round(e.value * 100) / 100);
-  box.dataset.right = String(Math.round(w.value * 100) / 100);
-  return box;
-}
-
-// Ausgabe-Kasten: Turm (Klicks) oder Absehen (Haltepunkt)
-function outBox(title, part, side, mode) {
-  const box = document.createElement('div');
-  box.className = 'rounded-xl bg-tactical-950 border border-white/10 px-3 py-2.5 min-w-0';
-  const where = part.kind === 'turret' ? 'Turm' : 'Absehen';
-  const zero = Math.abs(part.value) < 0.05;
-  const dir = side ? (part.value >= 0 ? 'rechts' : 'links') : (part.value >= 0 ? 'hoch' : 'tief');
-  let big;
-  let sub;
-  if (part.kind === 'turret' && part.stop) {
-    big = `▲ ${part.stop.clicks !== null ? part.stop.clicks : formatFixed(part.stop.value)}`;
-    sub = `${part.stop.clicks !== null ? 'Klicks hoch' : unitShort(part.unit)} bis zum Anschlag (Zero-Stop) · Rest ${formatFixed(part.stop.rest)} ${unitShort(part.unit)} ≈ ${formatFixed(part.stop.restCm, 0)} cm höher halten`;
-  } else if (part.kind === 'turret' && part.clicks !== null) {
-    big = zero || part.clicks === 0 ? '0' : `${side ? (part.clicks > 0 ? 'R' : 'L') : (part.clicks > 0 ? '▲' : '▼')} ${Math.abs(part.clicks)}`;
-    sub = part.clicks === 0 ? 'Klicks · bleibt auf Null' : `Klicks ${dir} · ${formatFixed(Math.abs(part.value))} ${unitShort(part.unit)} · ${formatFixed(part.cm, 0)} cm`;
-  } else if (part.kind === 'turret') {
-    big = zero ? '0' : formatFixed(Math.abs(part.value));
-    sub = zero ? `${unitShort(part.unit)} · bleibt auf Null` : `${unitShort(part.unit)} ${dir} · ${formatFixed(part.cm, 0)} cm`;
-  } else {
-    big = zero ? '0' : formatFixed(Math.abs(part.value));
-    const holdDir = side ? (part.value >= 0 ? 'rechts' : 'links') : (part.value >= 0 ? 'höher' : 'tiefer');
-    sub = zero ? 'Mitte halten' : `${unitShort(part.unit)} ${holdDir} halten · ${formatFixed(part.cm, 0)} cm`;
+  if (wide) {
+    box.dataset.up = String(Math.round(o.elevation.value * 100) / 100);
+    box.dataset.right = String(Math.round(o.windage.value * 100) / 100);
   }
-  box.innerHTML = '<div class="text-[11px] font-bold uppercase tracking-wider text-slate-400"></div>'
-    + '<div class="text-3xl font-condensed font-bold text-gold-300 leading-tight"></div>'
-    + '<div class="text-xs text-slate-300 leading-snug"></div>';
-  const [t, b, s] = box.children;
-  t.textContent = `${title} · ${where}`;
-  b.textContent = big;
-  s.textContent = sub;
-  if (part.bdc) {
-    const r = part.bdc.rest;
-    addLine(box, Math.abs(r) < 0.05
-      ? `${part.bdc.name} genau`
-      : `${part.bdc.name}, Ziel ${formatFixed(Math.abs(r))} ${r > 0 ? 'unter' : 'über'} den Punkt`, 'text-xs text-gold-200 pt-0.5');
-  }
-  box.dataset.mode = mode;
   return box;
 }
 
@@ -424,13 +317,11 @@ function renderTable(combo, rows, ranges, dist, optic = null) {
     let cells;
     if (!r) cells = cols.map((_, j) => (j ? '–' : String(range)));
     else {
-      const o = holdOutput(r, optic, { mode: 'turret' });
-      const up = o.elevation;
-      const side = o.windage;
-      const clk = (c, isSide) => (c === null ? '–' : c === 0 ? '0' : `${isSide ? (c > 0 ? 'R' : 'L') : (c > 0 ? '▲' : '▼')}${Math.abs(c)}`);
-      if (up.stop) stopped = true;
-      if (holdOnly) cells = [String(range), holdText(up.value, false), holdText(side.value, true), formatFixed(r.velocity, 0), r.energyJ === null ? '–' : formatFixed(r.energyJ, 0)];
-      else cells = [String(range), formatFixed(up.value), up.stop ? `${clk(up.stop.clicks, false)}+` : clk(up.clicks, false), formatFixed(side.value), clk(side.clicks, true), formatFixed(r.velocity, 0), r.energyJ === null ? '–' : formatFixed(r.energyJ, 0)];
+      const t = dopeTableRow(r, optic);
+      if (t.stopped) stopped = true;
+      cells = holdOnly
+        ? [t.range, t.upHold, t.sideHold, t.velocity, t.energy]
+        : [t.range, t.up, t.upClicks, t.side, t.sideClicks, t.velocity, t.energy];
     }
     cells.forEach((t, j) => {
       const td = document.createElement('td');
