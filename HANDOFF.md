@@ -1,10 +1,12 @@
 # HANDOFF
-- **Datum:** 2026-12-23 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #226 „Sensor/Import N1: Import-Kern geteilt“, Basis main nach #225) | **Status:** `stabil`
+- **Datum:** 2026-12-23 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #227 „Sensor/Import N2: Import-Karte je Programm“, Basis main nach #226) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR #226, Bereich 5 N1, ohne sichtbare Änderung):**
-  - `core/mantisImport.js` geteilt: `core/sensorCsv.js` (CSV, Zeit, `readExportSessions` für beide Programme), `core/mantisImport.js` (nur MantisX-Session → Durchgang), `core/sensorImportPlan.js` (Waffe, Planung, Texte, `fillImportName`).
-  - Verifiziert: Lint, Build, 857 Unit-Tests, volle E2E, 145 Zustände der Sensor-/Import-Bedienung samt Datenbankinhalt und 15 Bilder gleich.
+- **Neu (dieser PR #227, Bereich 5 N2, ohne sichtbare Änderung):**
+  - `ui/mantisImport.js`: `createCsvImport` mit Angaben je Programm (`read`, `needsShots`/`withoutShots`, `extras`), Laser-Eigenheiten in `createLaserExtras`.
+  - `core/sensorImportPlan.js` `describeImportDay(day)`: Vorschau-Zeile je Tag, mit Unit-Tests.
+  - Verifiziert: Lint, Build, 861 Unit-Tests, volle E2E, 145 Zustände der Sensor-/Import-Bedienung samt Datenbankinhalt und 15 Bilder gleich.
+- **#226 N1:** `core/mantisImport.js` geteilt in `sensorCsv.js` (CSV, Zeit, `readExportSessions` für beide), `mantisImport.js` (nur MantisX-Session → Durchgang), `sensorImportPlan.js` (Waffe, Planung, Texte, `fillImportName`).
 - **#225 N3:** `filledRuns`, `describeImportExtras` (`core/sensor.js`), `rebuildSession` (`core/session.js`), `formatUpTo` (`core/format.js`), `ui/masterRefresh.js`, `ui/laserSheet.js`, „Erfassen“ über `refreshView('editor')`; `madge` 9 → 6.
 - **#224:** Analyse Bereich 5 Sensor/Import, Befunde M1–M8; Entscheide N1–N5 am 2026-12-23 alle A.
 - **Bereich 4 Ballistik abgeschlossen (#220–#223):** `core/ballistics/text.js` (alle Texte, 21 Unit-Tests), `dopeTableRow`, `calcState.js` (`compute`, `update`, `shotConditions`), `ui/comboStore.js`, `opticUnit`/`unitMrad`/`mradToUnit` in `core/optics.js`, `addLine` in `ui/dom.js`; Teilmodule binden ihre Knöpfe selbst.
@@ -44,7 +46,7 @@
 - Gelten weiter: `editorChange.js` getrennt von `editorSession.js`; Filter/Kennzahlen in `core/analysis.js`; `importShotLink` eigener Ablauf; neue Stammdaten-Liste = `MASTER_LISTS` + `SYNC_LIST_KINDS`; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- Code-Analyse 2: Bereich 5 N2, N4 offen; Bereich 6 nicht analysiert. Rest-Kreise (`madge` 6): Erfassen, Eintrag/Export, Cloud.
+- Code-Analyse 2: Bereich 5 N4 offen; Bereich 6 nicht analysiert. Rest-Kreise (`madge` 6): Erfassen, Eintrag/Export, Cloud.
 - Laser Academy und MantisX beim Bearbeiten nicht getrennt: gleiche Karte „MantisX“, Verschieben und „+ Durchgang“ können beide vermischen; Kartenkopf zählt leere Durchgänge mit (Befund M7 → N4).
 - „Scheibe wechseln“ (Wertungsmodus mit kleinerem Höchstwert) ohne eigenen E2E-Test (gleicher Baustein `confirmHitLoss`).
 - ESLint erkennt fehlende Exporte nicht (nur der Build); nach Export-Änderungen immer `npm run build`.
@@ -57,5 +59,5 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2 (inkl. Chip-Stile in 8 Dateien), Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- N2: Import-Karte (`ui/mantisImport.js`) mit Angaben je Quelle statt Abfragen auf „laser“, Tages-Texte (`describeDay`) in `core/sensorImportPlan.js` mit Unit-Tests.
-- Danach N4 (Laser-Karte im Erfassen; erst Bild zur Freigabe), dann Bereich 6 (Grafiken) analysieren.
+- N4 (sichtbar): Laser Academy beim Bearbeiten von MantisX trennen. Konzept-Bild dem Nutzer zeigen, erst nach „ok“ bauen.
+- Danach Bereich 6 (Grafiken, `core/canvas.js` und `core/canvas/`) analysieren.

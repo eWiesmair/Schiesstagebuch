@@ -6,12 +6,11 @@
 // Die Vorschau rechnet bei jedem Zeichnen mit dem aktuellen Stand (Einträge, Papierkorb, gelöschte IDs) –
 // auch nach einem eingehenden Cloud-Abgleich oder Backup-Import bei offener Vorschau.
 import { dbPutSessions } from '../core/db.js';
-import { formatShortDate, plural } from '../core/format.js';
+import { plural } from '../core/format.js';
 import { findUnknownLaserTargets, readLaserSessions } from '../core/laserImport.js';
 import { readMantisSessions } from '../core/mantisImport.js';
 import { MANTIS_SOURCE_LABELS, parseMantisCsv } from '../core/sensorCsv.js';
-import { describeMantisPlan, matchMantisWeapon, planMantisImport } from '../core/sensorImportPlan.js';
-import { SESSION_TYPES } from '../core/constants.js';
+import { describeImportDay, describeMantisPlan, matchMantisWeapon, planMantisImport } from '../core/sensorImportPlan.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
 import { runImportWithUndo, showImportToast } from './importUndo.js';
@@ -20,21 +19,26 @@ import { byId } from './dom.js';
 import { refreshSessionsFromDb } from './sessionStore.js';
 
 /**
- * Eine Import-Karte. ids: Präfix der Element-IDs (mantis | laser), Knöpfe btn<Name>Import(Cancel), Datei input<Name>Csv.
- * enabled(): Funktion freigeschaltet (Store); feature: ID der Klapp-Karte unter Funktionen.
+ * Eine Import-Karte; alles, was die beiden Programme unterscheidet, kommt als Angabe herein.
+ * - source: Programm (MANTIS_SOURCE_LABELS); prefix: Präfix der Element-IDs (mantis | laser), Knöpfe
+ *   btn<Name>Import(Cancel), Datei input<Name>Csv; feature: ID der Klapp-Karte unter Funktionen; enabled(): freigeschaltet
+ * - read(sessionRows, shotRows): Sessions → Durchgänge
+ * - needsShots: Hinweis, wenn die Schuss-Datei fehlt (Pflicht), sonst withoutShots: Hinweis vor der Vorschau
+ * - extras (optional): { reset(), select(items), render(items|null), bind(render) } – eigene Auswahl und Anzeige
+ *   zwischen Waffen und Vorschau; render(null) blendet sie aus
  */
-function createCsvImport({ source, prefix, name, feature, enabled }) {
+function createCsvImport({ source, prefix, name, feature, enabled, read, needsShots = '', withoutShots = '', extras = null }) {
   const label = MANTIS_SOURCE_LABELS[source];
   const id = (part) => byId(`${prefix}${part}`);
   // Geladene Dateien ({ name, rows }) und gewählte Waffen (Name im Export → Waffen-ID, '' = ohne Waffe)
-  const pending = { sessions: null, shots: null, weaponByFirearm: new Map(), skipTutorials: true };
+  const pending = { sessions: null, shots: null, weaponByFirearm: new Map() };
   let lastPlan = null;
 
   function reset() {
     pending.sessions = null;
     pending.shots = null;
     pending.weaponByFirearm = new Map();
-    pending.skipTutorials = true;
+    if (extras) extras.reset();
     lastPlan = null;
     render();
   }
@@ -85,34 +89,6 @@ function createCsvImport({ source, prefix, name, feature, enabled }) {
     }));
   }
 
-  /**
-   * Laser Academy: unbekannte Scheiben vor dem Import melden (mit Umgang) und „Tutorials überspringen“ (nur wenn es
-   * Tutorials gibt). unknown = null → beides ausgeblendet.
-   */
-  function renderLaserExtras(unknown, tutorials) {
-    if (source !== 'laser') return;
-    const box = byId('laserNewTargets');
-    const list = unknown || [];
-    box.classList.toggle('hidden', !list.length);
-    if (list.length) {
-      const head = document.createElement('div');
-      head.className = 'font-semibold text-gold-300';
-      head.textContent = list.length === 1 ? 'Neue Scheibe im Export' : `${list.length} neue Scheiben im Export`;
-      const lines = list.map(t => Object.assign(document.createElement('div'), {
-        textContent: `Scheibe ${t.id}: aufgestellt in ${plural(t.sessions, 'Session', 'Sessions')} (${t.shots} Schüsse)`
-      }));
-      const how = document.createElement('div');
-      how.className = 'text-slate-300';
-      how.textContent = 'So wird importiert: Alle Schüsse werden mit Punkten, Zeit und Lage gespeichert. '
-        + 'Die App kennt alle Scheiben, die die Laser Academy bisher anbietet – diese ist neu. Bitte die Kennung melden: '
-        + 'Sobald sie eingebaut ist, erscheint sie samt Treffern auch für diesen Import.';
-      box.replaceChildren(head, ...lines, how);
-    }
-    byId('laserTutorialsWrap').classList.toggle('hidden', !(unknown && tutorials));
-    byId('laserTutorialsLabel').textContent = `Tutorials überspringen (${tutorials})`;
-    byId('inputLaserSkipTutorials').checked = pending.skipTutorials;
-  }
-
   function render() {
     const on = enabled();
     id('ImportCard').classList.toggle('hidden', !on);
@@ -132,32 +108,28 @@ function createCsvImport({ source, prefix, name, feature, enabled }) {
     const hint = id('ImportHint');
     const days = id('ImportDays');
     const btn = byId(`btn${name}Import`);
-    const laser = source === 'laser';
     const stop = (text) => {
       hint.textContent = text;
       id('ImportWeapons').replaceChildren();
-      renderLaserExtras(null, 0);
+      if (extras) extras.render(null);
       days.replaceChildren();
       btn.disabled = true;
       lastPlan = null;
     };
     if (!pending.sessions) return stop('Die Datei …-sessions.csv fehlt noch (Übung, Art und Waffe stehen nur dort).');
-    if (laser && !pending.shots) return stop('Die Datei …-shots.csv fehlt noch (Schüsse, Punkte und Trefferlagen stehen nur dort).');
-    const all = laser
-      ? readLaserSessions(pending.sessions.rows, pending.shots.rows)
-      : readMantisSessions(pending.sessions.rows, pending.shots ? pending.shots.rows : []);
-    const tutorials = laser ? all.filter(i => i.tutorial).length : 0;
-    const items = laser && pending.skipTutorials ? all.filter(i => !i.tutorial) : all;
+    if (needsShots && !pending.shots) return stop(needsShots);
+    const all = read(pending.sessions.rows, pending.shots ? pending.shots.rows : []);
+    const items = extras ? extras.select(all) : all;
     renderWeapons(items);
-    renderLaserExtras(laser ? findUnknownLaserTargets(items) : null, tutorials);
+    if (extras) extras.render(all);
     lastPlan = planMantisImport(items, store.sessions, {
       // IDs aus gelöschten Einträgen (auch nach dem Leeren des Papierkorbs nicht erneut importieren)
       source, weaponFor, editorId: store.state.id || '', trash: store.trash, deletedIds: store.mantisDeletedIds
     });
-    hint.textContent = (pending.shots ? '' : 'Ohne …-shots.csv: Score aus der Session-Liste, ohne Ziehzeiten, Fehlerbilder und Einzelschüsse. ')
+    hint.textContent = (pending.shots ? '' : withoutShots)
       + `Vorschau: ${describeMantisPlan(lastPlan.stats)}.`;
     days.replaceChildren(...lastPlan.days.slice().reverse().map(day => {
-      const { head, detail, muted } = describeDay(day);
+      const { head, detail, muted } = describeImportDay(day);
       const li = document.createElement('li');
       li.className = muted ? 'text-slate-500' : 'text-slate-300';
       const b = document.createElement('span');
@@ -197,12 +169,7 @@ function createCsvImport({ source, prefix, name, feature, enabled }) {
       pending.weaponByFirearm.set(firearm, e.target.value);
       render();
     });
-    if (source === 'laser') {
-      byId('inputLaserSkipTutorials').addEventListener('change', (e) => {
-        pending.skipTutorials = e.target.checked;
-        render();
-      });
-    }
+    if (extras) extras.bind(render);
     byId(`btn${name}Import`).addEventListener('click', runImport);
     byId(`btn${name}ImportCancel`).addEventListener('click', reset);
   }
@@ -210,31 +177,57 @@ function createCsvImport({ source, prefix, name, feature, enabled }) {
   return { reset, render, bind };
 }
 
-function describeDay(day) {
-  const type = SESSION_TYPES[day.sessionType].label;
-  const head = `${formatShortDate(day.date)} · ${type}${day.weaponName ? ` · ${day.weaponName}` : ''}`;
-  const runs = (n) => `${plural(n, 'Durchgang', 'Durchgänge')}`;
-  const detail = [];
-  if (day.action === 'blocked') detail.push('im Editor offen – erst speichern oder schließen');
-  else if (day.action === 'filled') detail.push('schon importiert');
-  else if (day.action === 'unchanged') {
-    if (day.deleted) detail.push('schon importiert, gelöscht');
-    else detail.push(day.removed ? `schon importiert (${day.removed} entfernt)` : 'schon importiert');
+/**
+ * Laser Academy: „Tutorials überspringen“ (nur wenn es Tutorials gibt, Standard an) und unbekannte Scheiben vor dem
+ * Import melden (mit Umgang).
+ */
+function createLaserExtras() {
+  let skipTutorials = true;
+  const select = (all) => (skipTutorials ? all.filter(i => !i.tutorial) : all);
+
+  function render(all) {
+    const unknown = all ? findUnknownLaserTargets(select(all)) : [];
+    const tutorials = all ? all.filter(i => i.tutorial).length : 0;
+    byId('laserNewTargets').classList.toggle('hidden', !unknown.length);
+    if (unknown.length) renderUnknownTargets(unknown);
+    byId('laserTutorialsWrap').classList.toggle('hidden', !tutorials);
+    byId('laserTutorialsLabel').textContent = `Tutorials überspringen (${tutorials})`;
+    byId('inputLaserSkipTutorials').checked = skipTutorials;
   }
-  else {
-    detail.push(day.action === 'new' ? `neu, ${runs(day.added)}` : `ergänzt: +${runs(day.added)}`);
-    if (day.replaced) detail.push(`${day.replaced} von Hand eingetragene ersetzt`);
-    if (day.unchanged) detail.push(`${day.unchanged} schon importiert`);
+
+  function renderUnknownTargets(list) {
+    const line = (textContent, props = {}) => Object.assign(document.createElement('div'), { textContent, ...props });
+    byId('laserNewTargets').replaceChildren(
+      line(list.length === 1 ? 'Neue Scheibe im Export' : `${list.length} neue Scheiben im Export`, { className: 'font-semibold text-gold-300' }),
+      ...list.map(t => line(`Scheibe ${t.id}: aufgestellt in ${plural(t.sessions, 'Session', 'Sessions')} (${t.shots} Schüsse)`)),
+      line('So wird importiert: Alle Schüsse werden mit Punkten, Zeit und Lage gespeichert. '
+        + 'Die App kennt alle Scheiben, die die Laser Academy bisher anbietet – diese ist neu. Bitte die Kennung melden: '
+        + 'Sobald sie eingebaut ist, erscheint sie samt Treffern auch für diesen Import.', { className: 'text-slate-300' })
+    );
   }
-  if (day.skipped) detail.push(`${day.skipped} über dem Höchstwert von 30 entfallen`);
-  const atRuns = (n) => `${plural(n, 'Durchgang', 'Durchgängen')}`;
-  if (day.filled) detail.push(`Einzelschüsse bei ${atRuns(day.filled)} nachgetragen`);
-  if (day.fillBlocked) detail.push(`Einzelschüsse bei ${atRuns(day.fillBlocked)} nicht nachgetragen (im Editor offen)`);
-  return { head, detail: detail.join(', '), muted: day.action === 'unchanged' };
+
+  return {
+    reset: () => { skipTutorials = true; },
+    select,
+    render,
+    bind: (rerender) => byId('inputLaserSkipTutorials').addEventListener('change', (e) => {
+      skipTutorials = e.target.checked;
+      rerender();
+    })
+  };
 }
 
-const mantisImport = createCsvImport({ source: 'mantisx', prefix: 'mantis', name: 'Mantis', feature: 'featureMantis', enabled: () => store.mantisEnabled });
-const laserImport = createCsvImport({ source: 'laser', prefix: 'laser', name: 'Laser', feature: 'featureLaser', enabled: () => store.laserEnabled });
+const mantisImport = createCsvImport({
+  source: 'mantisx', prefix: 'mantis', name: 'Mantis', feature: 'featureMantis', enabled: () => store.mantisEnabled,
+  read: readMantisSessions,
+  withoutShots: 'Ohne …-shots.csv: Score aus der Session-Liste, ohne Ziehzeiten, Fehlerbilder und Einzelschüsse. '
+});
+const laserImport = createCsvImport({
+  source: 'laser', prefix: 'laser', name: 'Laser', feature: 'featureLaser', enabled: () => store.laserEnabled,
+  read: readLaserSessions,
+  needsShots: 'Die Datei …-shots.csv fehlt noch (Schüsse, Punkte und Trefferlagen stehen nur dort).',
+  extras: createLaserExtras()
+});
 
 export const renderMantisImport = () => mantisImport.render();
 export const renderLaserImport = () => laserImport.render();

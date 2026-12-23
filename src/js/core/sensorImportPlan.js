@@ -1,8 +1,8 @@
 // Import von Sensor-Durchgängen planen (reine Funktionen, ohne DOM), gemeinsam für MantisX und Laser Academy:
 // Waffe zuordnen, schon importierte bzw. gelöschte Sessions erkennen, Einträge neu anlegen oder ergänzen, Texte.
 // Beide Programme bleiben getrennt (source): nie im selben Eintrag. Geschrieben wird nichts.
-import { MAX_SENSOR_RUNS } from './constants.js';
-import { plural } from './format.js';
+import { MAX_SENSOR_RUNS, SESSION_TYPES } from './constants.js';
+import { formatShortDate, plural } from './format.js';
 import { mergeMantisDeletedIds } from './journal.js';
 import { cloneSessionToEditor } from './model.js';
 import { createSensorRun, filledRuns, getMantisIds, isLaserRun, normalizeMantisIdList } from './sensor.js';
@@ -241,6 +241,36 @@ export function describeMantisPlan(stats) {
   if (stats.blocked) parts.push(`${stats.blocked} im Editor offen (übersprungen)`);
   if (stats.runsFilled) parts.push(`Einzelschüsse bei ${plural(stats.runsFilled, 'Durchgang', 'Durchgängen')} nachgetragen`);
   return parts.join(' · ') || 'keine Sessions';
+}
+
+/**
+ * Vorschau-Zeile eines Tages (days aus planMantisImport): { head, detail, muted }, z. B.
+ * „12.11.2026 · DryFire · Muster P1“ – „ergänzt: +2 Durchgänge, 1 schon importiert“; muted = nichts zu tun.
+ */
+export function describeImportDay(day) {
+  const head = [formatShortDate(day.date), SESSION_TYPES[day.sessionType].label, day.weaponName].filter(Boolean).join(' · ');
+  const atRuns = (n) => plural(n, 'Durchgang', 'Durchgängen');
+  const detail = [describeDayAction(day)];
+  if (day.action === 'new' || day.action === 'update') {
+    if (day.replaced) detail.push(`${day.replaced} von Hand eingetragene ersetzt`);
+    if (day.unchanged) detail.push(`${day.unchanged} schon importiert`);
+  }
+  if (day.skipped) detail.push(`${day.skipped} über dem Höchstwert von ${MAX_SENSOR_RUNS} entfallen`);
+  if (day.filled) detail.push(`Einzelschüsse bei ${atRuns(day.filled)} nachgetragen`);
+  if (day.fillBlocked) detail.push(`Einzelschüsse bei ${atRuns(day.fillBlocked)} nicht nachgetragen (im Editor offen)`);
+  return { head, detail: detail.join(', '), muted: day.action === 'unchanged' };
+}
+
+function describeDayAction(day) {
+  const added = plural(day.added, 'Durchgang', 'Durchgänge');
+  switch (day.action) {
+    case 'blocked': return 'im Editor offen – erst speichern oder schließen';
+    case 'new': return `neu, ${added}`;
+    case 'update': return `ergänzt: +${added}`;
+    default: // unchanged, filled
+      if (day.action === 'unchanged' && day.deleted) return 'schon importiert, gelöscht';
+      return day.action === 'unchanged' && day.removed ? `schon importiert (${day.removed} entfernt)` : 'schon importiert';
+  }
 }
 
 /**
