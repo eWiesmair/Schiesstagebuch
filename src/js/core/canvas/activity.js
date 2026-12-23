@@ -1,59 +1,21 @@
 // Grafik für Einträge ohne Schussdaten (DryFire, Weiterbildung, Siegerehrung):
 // gleicher Kopf, bei Siegerehrung und Bewerb ohne Ablauf Platzierung & Gesamtergebnis, bei DryFire mit MantisX die Kennzahlen,
 // darunter Name, Eckdaten, Durchgänge (DryFire mit MantisX) und Notiz.
-import { awardResultUnit, formatPlacement, getAwardResultParts, getCompetitionName, isCompetition, getPlacementColor, getPlacementParts } from '../competition.js';
-import { formatSensorRunTime, formatSensorScore, getSensorKpis, getSensorName, hasSensor, isDryfire, summarizeSensor } from '../sensor.js';
+import { formatPlacement, getCompetitionName } from '../competition.js';
 import { summarizeLaserShots } from '../laser.js';
 import { getShotsFired, getWeaponLabel } from '../model.js';
 import { describeScoring } from '../scoring.js';
+import { formatSensorRunTime, formatSensorScore, getSensorName, hasSensor, summarizeSensor } from '../sensor.js';
 import { getSessionTypeConfig } from '../sessionType.js';
 import { computeStatistics } from '../stats.js';
-import { drawHeader } from './header.js';
-import { drawBackground, roundedRectPath } from './shapes.js';
-import { COLOR, FONT, drawPanel, drawValue } from './style.js';
-import { drawTargetWatermark } from './targetIcons.js';
+import { drawFrame } from './frame.js';
+import { roundedRectPath } from './shapes.js';
+import { COLOR, FONT, PAGE } from './style.js';
+import { drawAwardBox, drawSensorBox } from './summary.js';
 import { fitText, measureWith, wrapText } from './text.js';
+import { BODY_LINE, TEXT, drawBodyLines, drawTextBox, joinMeta, layoutTextBox, linesThatFit } from './textBox.js';
 
-const W = 1920, H = 1080;
-const BOX_X = 50, BOX_W = 1820, PAD = 56, BOTTOM = 1030;
-const LINE = { title: 70, meta: 44, body: 52 };
-
-// Kasten mit Reiter (wie „GESAMTSTATISTIK“) über die volle Breite
-const drawBox = (c, y, h, label) => drawPanel(c, { x: BOX_X, y, w: BOX_W, h, label });
-
-// Siegerehrung, Bewerb ohne Ablauf: Platzierung und Gesamtergebnis (Punkte bzw. Hit Factor)
-function drawAwardBox(c, state, y) {
-  const h = 204;
-  drawBox(c, y, h, isCompetition(state) ? 'ERGEBNIS' : 'GESAMTWERTUNG');
-  const colW = BOX_W / 2, valY = y + 122, lblY = y + 168;
-  const placement = getPlacementParts(state);
-  drawValue(c, BOX_X + colW * 0.5, valY, lblY, placement
-    ? { value: placement.rank, suffix: placement.of, color: getPlacementColor(placement.rankNumber), label: 'PLATZIERUNG' }
-    : { value: '–', label: 'PLATZIERUNG' });
-  const result = getAwardResultParts(state);
-  const unit = awardResultUnit(state).toUpperCase();
-  drawValue(c, BOX_X + colW * 1.5, valY, lblY, {
-    value: result ? result.value : '–',
-    suffix: result && result.max ? ` / ${result.max}` : '',
-    color: result ? COLOR.highlight : COLOR.white,
-    label: state.scoringMode === 'ipsc' ? unit : `GESAMT${unit}`
-  });
-  return h;
-}
-
-// MantisX (DryFire, Training ohne Ablauf): Ø Score, Schuss, Zeit (beste Ziehzeit / Split / Dauer), Durchgänge
-function drawSensorBox(c, state, y) {
-  const h = 204;
-  drawBox(c, y, h, isDryfire(state) ? 'ERGEBNIS' : getSensorName(state).toUpperCase());
-  const kpis = getSensorKpis(summarizeSensor(state));
-  const colW = BOX_W / kpis.length;
-  kpis.forEach((k, i) => drawValue(c, BOX_X + colW * (i + 0.5), y + 122, y + 168, {
-    value: k.value,
-    color: i === 0 && k.value !== '–' ? COLOR.highlight : COLOR.white,
-    label: k.label.toUpperCase()
-  }));
-  return h;
-}
+const BOTTOM = PAGE.height - PAGE.bottom;
 
 // Spalten der Durchgänge (rechte Kanten bzw. Balken), relativ zum linken Textrand
 const RUN_COL = { nameW: 760, shotsR: 960, scoreR: 1100, barX: 1125, barW: 280 };
@@ -93,100 +55,56 @@ function drawSensorRun(c, run, x, y, right) {
 }
 
 /**
- * Aufteilung des Textkastens: Titel (Name), Eckdaten, Notiz – die Notiz wird auf den Platz gekürzt.
- * Liefert Zeilen und Positionen (für Zeichnen und Tests).
+ * Aufteilung des Textkastens: Titel (Name), Eckdaten, Durchgänge und Notiz.
+ * Zu viele Durchgänge: letzte Zeile „+ N weitere“; die Notiz wird auf den restlichen Platz gekürzt („…“).
  */
 export function layoutActivityCard(c, state) {
   const type = getSessionTypeConfig(state);
   const sensor = hasSensor(state);
-  const boxY = type.result || sensor ? 432 : 192;
-  const innerW = BOX_W - PAD * 2;
-
   const name = getCompetitionName(state);
-  const title = (name || type.label).toUpperCase();
-  const titleLines = wrapText(title, innerW, measureWith(c, FONT.title)).slice(0, 2);
+  const box = layoutTextBox(c, {
+    boxY: type.result || sensor ? PAGE.boxY : PAGE.statsY,
+    title: (name || type.label).toUpperCase(),
+    titleMax: 2,
+    // Training/Bewerb ohne Ablauf (live): zusätzlich Wertung und Munition (Platz steht beim Bewerb im Kasten „Ergebnis“)
+    meta: joinMeta([
+      type.live && !type.result ? formatPlacement(state) : '',
+      type.weapon && name ? getWeaponLabel(state) : '',
+      type.result || type.live ? describeScoring(state) : '',
+      type.live ? state.ammo : '',
+      type.shotCount && state.shotCount !== '' ? `${getShotsFired(state, 0)} Schuss` : '',
+      sensor ? getSensorName(state) : '',
+      state.location
+    ])
+  });
 
-  // Training/Bewerb ohne Ablauf (live): zusätzlich Wertung und Munition (Platz steht beim Bewerb im Kasten „Ergebnis“)
-  const meta = [
-    type.live && !type.result ? formatPlacement(state) : '',
-    type.weapon && name ? getWeaponLabel(state) : '',
-    type.result || type.live ? describeScoring(state) : '',
-    type.live ? state.ammo : '',
-    type.shotCount && state.shotCount !== '' ? `${getShotsFired(state, 0)} Schuss` : '',
-    sensor ? getSensorName(state) : '',
-    state.location
-  ].map(v => String(v || '').trim()).filter(Boolean).join('  •  ');
-  const metaLines = meta ? wrapText(meta, innerW, measureWith(c, FONT.meta)).slice(0, 2) : [];
-
-  const titleTop = boxY + 78;
-  const metaTop = titleTop + titleLines.length * LINE.title + 6;
-  const dividerY = metaTop + metaLines.length * LINE.meta + 18;
-  const bodyTop = dividerY + 56;
-  const linesFrom = (top) => Math.floor((BOTTOM - PAD + 20 - top) / LINE.body) + 1;
-
-  // DryFire mit MantisX: Durchgänge zuerst (zu viele: letzte Zeile „+ N weitere“), die Notiz darunter
   const runs = sensor ? summarizeSensor(state).runs : [];
-  const maxRuns = linesFrom(bodyTop);
+  const maxRuns = linesThatFit(box.bodyTop, BOTTOM);
   const runRows = runs.length > maxRuns ? runs.slice(0, maxRuns - 1) : runs;
   const moreRuns = runs.length - runRows.length;
   const usedLines = runRows.length + (moreRuns ? 1 : 0);
-  const notesTop = usedLines ? bodyTop + (usedLines + 0.5) * LINE.body : bodyTop;
+  const notesTop = usedLines ? box.bodyTop + (usedLines + 0.5) * BODY_LINE : box.bodyTop;
 
-  const maxBody = usedLines ? Math.max(0, linesFrom(notesTop)) : Math.max(1, linesFrom(bodyTop));
-  let bodyLines = wrapText(state.competitionReport, innerW, measureWith(c, FONT.body));
-  if (bodyLines.length > maxBody) {
-    bodyLines = bodyLines.slice(0, maxBody);
-    if (maxBody) bodyLines[maxBody - 1] = fitText(`${bodyLines[maxBody - 1]} …`, innerW, measureWith(c, FONT.body));
-  }
-  return {
-    boxY, boxH: BOTTOM - boxY, titleLines, metaLines, bodyLines, titleTop, metaTop, dividerY, bodyTop,
-    runRows, moreRuns, notesTop
-  };
+  const maxNotes = Math.max(usedLines ? 0 : 1, linesThatFit(notesTop, BOTTOM));
+  const measure = measureWith(c, FONT.body);
+  const allLines = wrapText(state.competitionReport, TEXT.width, measure);
+  const bodyLines = allLines.slice(0, maxNotes);
+  if (maxNotes && allLines.length > maxNotes) bodyLines[maxNotes - 1] = fitText(`${bodyLines[maxNotes - 1]} …`, TEXT.width, measure);
+  return { ...box, boxH: BOTTOM - box.boxY, bodyLines, runRows, moreRuns, notesTop };
 }
 
 export function renderActivityCardTo(c, state) {
-  const type = getSessionTypeConfig(state);
-  c.clearRect(0, 0, W, H);
-  drawBackground(c, W, H);
-  drawTargetWatermark(c, state);
-  drawHeader(c, state);
-  if (type.result) drawAwardBox(c, state, 192);
-  else if (hasSensor(state)) drawSensorBox(c, state, 192);
+  drawFrame(c, state);
+  if (getSessionTypeConfig(state).result) drawAwardBox(c, state);
+  else if (hasSensor(state)) drawSensorBox(c, state);
 
   const layout = layoutActivityCard(c, state);
-  drawBox(c, layout.boxY, layout.boxH, layout.runRows.length ? 'DURCHGÄNGE' : 'NOTIZ');
-  const x = BOX_X;
-  c.save();
-  c.textAlign = 'left';
-  c.textBaseline = 'alphabetic';
-  c.font = FONT.title;
-  c.fillStyle = COLOR.title;
-  layout.titleLines.forEach((line, i) => c.fillText(line, x + PAD, layout.titleTop + (i + 1) * LINE.title - 14));
-
-  c.font = FONT.meta;
-  c.fillStyle = COLOR.meta;
-  layout.metaLines.forEach((line, i) => c.fillText(line, x + PAD, layout.metaTop + (i + 1) * LINE.meta - 10));
-
-  c.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-  c.lineWidth = 2;
-  c.beginPath();
-  c.moveTo(x + PAD, layout.dividerY);
-  c.lineTo(x + BOX_W - PAD, layout.dividerY);
-  c.stroke();
-
-  layout.runRows.forEach((run, i) => drawSensorRun(c, run, x + PAD, layout.bodyTop + i * LINE.body, x + BOX_W - PAD));
-  c.font = FONT.body;
-  if (layout.moreRuns) {
-    c.fillStyle = COLOR.muted;
-    c.fillText(`+ ${layout.moreRuns} weitere ${layout.moreRuns === 1 ? 'Durchgang' : 'Durchgänge'}`, x + PAD, layout.bodyTop + layout.runRows.length * LINE.body);
-  }
-  if (layout.bodyLines.length) {
-    c.fillStyle = COLOR.text;
-    layout.bodyLines.forEach((line, i) => c.fillText(line, x + PAD, layout.notesTop + i * LINE.body));
-  } else if (!layout.runRows.length) {
-    c.fillStyle = COLOR.muted;
-    c.fillText('Keine Notiz eingetragen.', x + PAD, layout.bodyTop);
-  }
-  c.restore();
+  const { runRows, moreRuns, bodyLines, bodyTop } = layout;
+  drawTextBox(c, layout, layout.boxH, runRows.length ? 'DURCHGÄNGE' : 'NOTIZ', () => {
+    runRows.forEach((run, i) => drawSensorRun(c, run, TEXT.left, bodyTop + i * BODY_LINE, TEXT.right));
+    if (moreRuns) drawBodyLines(c, [`+ ${moreRuns} weitere ${moreRuns === 1 ? 'Durchgang' : 'Durchgänge'}`], bodyTop + runRows.length * BODY_LINE, COLOR.muted);
+    if (bodyLines.length) drawBodyLines(c, bodyLines, layout.notesTop);
+    else if (!runRows.length) drawBodyLines(c, ['Keine Notiz eingetragen.'], bodyTop, COLOR.muted);
+  });
   return computeStatistics(state);
 }

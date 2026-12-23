@@ -1,9 +1,7 @@
 // Zielscheibe als SVG (Maße in mm, Mitte = 0/0, y nach oben) mit Treffern und mittlerem Treffpunkt.
-import { getViewRadius, ringRadius } from '../core/shotPlot.js';
+import { TARGET_COLORS, describeTargetFace, getViewRadius } from '../core/shotPlot.js';
 import { getTargetGeometry } from '../core/targets.js';
 
-const PAPER = '#e9dfc7';
-const BLACK = '#15171b';
 export const SHOT_COLORS = {
   active: '#38bdf8',   // Treffer der gewählten Runde
   border: '#facc15',   // Grenzfall (nahe an einer Ringlinie)
@@ -19,25 +17,18 @@ const n1 = (v) => Math.round(v * 10) / 10;
  */
 export function renderTargetSvg(face, { R, shots = [], caliberMm = 9, mean = null, id = '', className = '' } = {}) {
   const parts = [];
-  const black = ringRadius(face, face.blackFrom);
-  parts.push(`<rect x="${n1(-R)}" y="${n1(-R)}" width="${n1(2 * R)}" height="${n1(2 * R)}" fill="${PAPER}"/>`);
-  if (face.blackFrom <= face.top) parts.push(`<circle cx="0" cy="0" r="${black}" fill="${BLACK}"/>`);
-  const lineW = Math.max(face.step * 0.024, R / 260); // Präzision mind. 0,6 mm, Luftpistole dünner
-  for (let n = 1; n <= face.top; n++) {
-    const r = ringRadius(face, n);
-    if (r > R * 1.5) continue;
-    const onBlack = n > face.blackFrom;
-    parts.push(`<circle cx="0" cy="0" r="${r}" fill="none" stroke="${onBlack ? '#f1ece0' : '#3a3a3a'}" stroke-width="${n1(lineW)}"/>`);
-  }
-  if (face.rX > 0) parts.push(`<circle cx="0" cy="0" r="${face.rX}" fill="none" stroke="${face.blackFrom <= face.top ? '#f1ece0' : '#3a3a3a'}" stroke-width="${n1(lineW * 0.8)}"/>`);
-  // Ringzahlen links und rechts in der Mitte jedes Rings (1 … vorletzter)
   const fs = n1(face.step * 0.42);
-  for (let n = 1; n < face.top; n++) {
-    const mid = (ringRadius(face, n) + ringRadius(face, n + 1)) / 2;
-    if (mid + fs > R) continue;
-    const fill = n >= face.blackFrom ? '#f1ece0' : '#3a3a3a';
-    [mid, -mid].forEach(x => parts.push(`<text x="${n1(x)}" y="${n1(fs * 0.36)}" font-size="${fs}" text-anchor="middle" fill="${fill}" font-family="Barlow Condensed, sans-serif" font-weight="600">${n}</text>`));
-  }
+  const { black, rings, numbers } = describeTargetFace(face, { R, numberSize: fs });
+  parts.push(`<rect x="${n1(-R)}" y="${n1(-R)}" width="${n1(2 * R)}" height="${n1(2 * R)}" fill="${TARGET_COLORS.paper}"/>`);
+  if (black !== null) parts.push(`<circle cx="0" cy="0" r="${black}" fill="${TARGET_COLORS.black}"/>`);
+  const lineW = Math.max(face.step * 0.024, R / 260); // Präzision mind. 0,6 mm, Luftpistole dünner
+  rings.forEach(({ r, color, inner }) => {
+    parts.push(`<circle cx="0" cy="0" r="${r}" fill="none" stroke="${color}" stroke-width="${n1(inner ? lineW * 0.8 : lineW)}"/>`);
+  });
+  // Ringzahlen links und rechts
+  numbers.forEach(({ text, r, color }) => {
+    [r, -r].forEach(x => parts.push(`<text x="${n1(x)}" y="${n1(fs * 0.36)}" font-size="${fs}" text-anchor="middle" fill="${color}" font-family="Barlow Condensed, sans-serif" font-weight="600">${text}</text>`));
+  });
   // Treffer: Kreis in Geschossgröße (mindestens gut sichtbar)
   const shotR = Math.max(caliberMm / 2, R * 0.018);
   const ordered = [...shots].sort((a, b) => (a.kind === 'other' ? 0 : 1) - (b.kind === 'other' ? 0 : 1) || (a.selected ? 1 : 0) - (b.selected ? 1 : 0));

@@ -1,9 +1,15 @@
-// Gemeinsame Gestaltung aller Grafiken: Schriften, Farben, Kasten mit Reiter, Kennzahl-Spalte.
+// Gemeinsame Gestaltung aller Grafiken: Maße, Schriften, Farben, Kasten mit Reiter, Kennzahl-Spalte.
 // Neue Grafik-Teile nehmen Schrift und Farbe von hier, damit alle PNGs gleich aussehen.
 import { roundedRectPath } from './shapes.js';
 
 const COND = '"Barlow Condensed", "Arial Narrow", sans-serif';
 export const SANS = 'Inter, "Segoe UI", sans-serif';
+
+/**
+ * Aufteilung der Grafik: Größe, linker Rand und Breite der Kästen, Oberkante der Kennzahlen (stats)
+ * und des Kastens darunter (box) sowie Abstand des letzten Kastens zum unteren Rand.
+ */
+export const PAGE = { width: 1920, height: 1080, x: 50, w: 1820, statsY: 192, statsH: 204, boxY: 432, bottom: 50 };
 
 /** Schrift-Angabe für den Canvas, z. B. font(700, 84) → '700 84px "Barlow Condensed", …' */
 export const font = (weight, size, family = COND) => `${weight} ${size}px ${family}`;

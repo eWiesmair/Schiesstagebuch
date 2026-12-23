@@ -4,15 +4,16 @@ import { getRowLabel } from '../scoring.js';
 import { countHits, getTargetPlan } from '../model.js';
 import { formatPlain } from '../format.js';
 import {
-  computeGroupStats, describeOffset, getGroupAngles, getPlotCaliberMm, getPlotFace, getViewRadius, normalizeShotPlots, ringRadius
+  TARGET_COLORS, computeGroupStats, describeOffset, describeTargetFace, getGroupAngles, getPlotCaliberMm, getPlotFace, getViewRadius, normalizeShotPlots
 } from '../shotPlot.js';
 import { computeStatistics } from '../stats.js';
-import { drawHeader, drawSummaryBox } from './header.js';
-import { drawBackground, roundedRectPath } from './shapes.js';
-import { COLOR, SANS, drawPanel, font } from './style.js';
+import { drawFrame } from './frame.js';
+import { circlePath, roundedRectPath } from './shapes.js';
+import { COLOR, PAGE, SANS, drawPanel, font } from './style.js';
+import { drawSummaryBox } from './summary.js';
 
-export const PLOT_PNG = { width: 1920, height: 1320 };
-const BOX = { x: 50, y: 432, w: 1820, h: 838 };
+export const PLOT_PNG = { width: PAGE.width, height: 1320 };
+const BOX = { x: PAGE.x, y: PAGE.boxY, w: PAGE.w, h: PLOT_PNG.height - PAGE.boxY - PAGE.bottom };
 const TARGET = { x: 100, y: 500, size: 730 };
 const ROUND_COLORS = ['#38BDF8', '#F59E0B', '#22C55E', '#EF4444', '#A78BFA', '#F472B6', '#14B8A6', '#EAB308', '#FB923C', '#60A5FA'];
 
@@ -32,44 +33,34 @@ function drawTargetFace(c, { x, y, size }, face, { R, shots, caliberMm, mean }) 
   c.save();
   roundedRectPath(c, x, y, size, size, 18);
   c.clip();
-  c.fillStyle = '#E9DFC7';
+  const fs = Math.round(face.step * 0.42 * scale);
+  const { black, rings, numbers } = describeTargetFace(face, { R, numberSize: fs / scale });
+  c.fillStyle = TARGET_COLORS.paper;
   c.fillRect(x, y, size, size);
-  if (face.blackFrom <= face.top) {
-    c.fillStyle = '#15171B';
-    c.beginPath();
-    c.arc(cx, cy, ringRadius(face, face.blackFrom) * scale, 0, Math.PI * 2);
+  if (black !== null) {
+    c.fillStyle = TARGET_COLORS.black;
+    circlePath(c, cx, cy, black * scale);
     c.fill();
   }
   c.lineWidth = Math.max(1.5, size / 420);
-  for (let n = 1; n <= face.top; n++) {
-    c.strokeStyle = n > face.blackFrom ? '#F1ECE0' : '#3A3A3A';
-    c.beginPath();
-    c.arc(cx, cy, ringRadius(face, n) * scale, 0, Math.PI * 2);
+  rings.forEach(ring => {
+    c.strokeStyle = ring.color;
+    circlePath(c, cx, cy, ring.r * scale);
     c.stroke();
-  }
-  if (face.rX > 0) {
-    c.strokeStyle = face.blackFrom <= face.top ? '#F1ECE0' : '#3A3A3A';
-    c.beginPath();
-    c.arc(cx, cy, face.rX * scale, 0, Math.PI * 2);
-    c.stroke();
-  }
+  });
   // Ringzahlen links und rechts
-  const fs = Math.round(face.step * 0.42 * scale);
   c.font = font(600, fs);
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  for (let n = 1; n < face.top; n++) {
-    const mid = (ringRadius(face, n) + ringRadius(face, n + 1)) / 2;
-    if (mid * scale + fs > size / 2) continue;
-    c.fillStyle = n >= face.blackFrom ? '#F1ECE0' : '#3A3A3A';
-    c.fillText(String(n), cx + mid * scale, cy);
-    c.fillText(String(n), cx - mid * scale, cy);
-  }
+  numbers.forEach(({ text, r, color }) => {
+    c.fillStyle = color;
+    c.fillText(text, cx + r * scale, cy);
+    c.fillText(text, cx - r * scale, cy);
+  });
   // Treffer in Geschossgröße (mindestens gut sichtbar)
   const r = Math.max((caliberMm / 2) * scale, size * 0.011);
   shots.forEach(s => {
-    c.beginPath();
-    c.arc(cx + s.x * scale, cy - s.y * scale, r, 0, Math.PI * 2);
+    circlePath(c, cx + s.x * scale, cy - s.y * scale, r);
     c.fillStyle = s.color;
     c.globalAlpha = 0.95;
     c.fill();
@@ -137,12 +128,9 @@ export function describeShotPlotImage(state) {
 }
 
 export function renderShotPlotTo(c, state) {
-  const { width: W, height: H } = PLOT_PNG;
   const face = getPlotFace(state);
   const stats = computeStatistics(state);
-  c.clearRect(0, 0, W, H);
-  drawBackground(c, W, H);
-  drawHeader(c, state);
+  drawFrame(c, state, { ...PLOT_PNG, watermark: false });
   drawSummaryBox(c, stats, state);
   drawBox(c);
   if (!face) return stats;
@@ -185,8 +173,7 @@ export function renderShotPlotTo(c, state) {
       const lx = left + (i % cols) * colW;
       const ly = top + Math.floor(i / cols) * 46;
       c.fillStyle = item.color;
-      c.beginPath();
-      c.arc(lx + 11, ly - 10, 11, 0, Math.PI * 2);
+      circlePath(c, lx + 11, ly - 10, 11);
       c.fill();
       c.fillStyle = COLOR.text;
       c.fillText(`${item.label}  ${item.sum}`, lx + 32, ly);

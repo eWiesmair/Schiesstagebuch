@@ -1,13 +1,11 @@
-// Kopfbereich (Titel, Datum, Waffe, Training/Bewerb) und Kennzahlen-Box.
-import { getCompetitionName, getPlacementColor, getPlacementParts } from '../competition.js';
-import { formatSensorScore, getSensorName, hasSensor, summarizeSensor } from '../sensor.js';
+// Kopfbereich: Titel, Datum, Waffe, Scheibe, Distanz und Art des Eintrags.
+import { getCompetitionName } from '../competition.js';
 import { SESSION_TYPES } from '../constants.js';
-import { formatGermanDate, formatGermanDecimal, formatHitFactor, formatSeconds } from '../format.js';
+import { formatGermanDate } from '../format.js';
 import { getWeaponLabel } from '../model.js';
-import { getScoreUnit, getXLabel } from '../scoring.js';
 import { getSessionType, getSessionTypeConfig } from '../sessionType.js';
 import { roundedRectPath } from './shapes.js';
-import { COLOR, drawPanel, drawValue, font } from './style.js';
+import { COLOR, font } from './style.js';
 import { drawTargetIcon } from './targetIcons.js';
 import { fitText, measureWith } from './text.js';
 import { drawWeaponIcon } from './weaponIcon.js';
@@ -116,72 +114,3 @@ function drawSessionTypeBadge(c, x, y, targetState) {
   c.restore();
   return w;
 }
-
-export function drawSummaryBox(c, stats, targetState) {
-  const x = 50, y = 192, w = 1820, h = 204;
-  drawPanel(c, { x, y, w, h, label: 'GESAMTSTATISTIK' });
-
-  const placement = getPlacementParts(targetState);
-  // Training mit MantisX-Daten: Ø Score als zusätzliche Spalte (hinter der Platzierung)
-  const sensorScore = hasSensor(targetState) ? summarizeSensor(targetState).avgScore : null;
-  const columns = 4 + (placement ? 1 : 0) + (sensorScore !== null ? 1 : 0);
-  const colW = w / columns, valY = y + 122, lblY = y + 168;
-  const isIpsc = targetState.scoringMode === 'ipsc';
-  const unit = getScoreUnit(targetState);
-
-  drawValue(c, x + colW * 0.5, valY, lblY, {
-    value: String(stats.totalScore), suffix: ` / ${stats.maxTotal}`, color: COLOR.score,
-    label: !isIpsc && targetState.showXCount && stats.xCount > 0
-      ? `${unit.canvasTotal}  •  ${stats.xCount}× ${getXLabel(targetState).short.toUpperCase()}`
-      : unit.canvasTotal
-  });
-
-  if (isIpsc) {
-    // IPSC: Strafen, Zeit und Hit Factor statt Schuss-Anzahl und Durchschnitten
-    const penaltyParts = [
-      stats.misses ? `${stats.misses} M` : '', stats.noShoots ? `${stats.noShoots} NS` : '', stats.procedurals ? `${stats.procedurals} VF` : ''
-    ].filter(Boolean).join(' • ');
-    drawColumn(c, x + colW * 1.5, valY, lblY, {
-      value: stats.penalties ? `−${stats.penalties}` : '0',
-      color: stats.penalties ? COLOR.penalty : COLOR.white,
-      label: penaltyParts ? `STRAFEN  •  ${penaltyParts}` : 'STRAFEN'
-    });
-    drawColumn(c, x + colW * 2.5, valY, lblY, {
-      value: stats.time ? formatSeconds(stats.time) : '–', suffix: stats.time ? ' s' : '', label: 'ZEIT'
-    });
-    drawValue(c, x + colW * 3.5, valY, lblY, {
-      value: formatHitFactor(stats.hitFactor), color: stats.hitFactor ? COLOR.highlight : COLOR.white, label: 'HIT FACTOR'
-    });
-  } else if (targetState.scoringMode === 'plates') {
-    // Fallscheiben: Scheiben, Fehler und Trefferquote
-    drawColumn(c, x + colW * 1.5, valY, lblY, { value: String(stats.totalShots), label: 'SCHEIBEN GESAMT' });
-    drawColumn(c, x + colW * 2.5, valY, lblY, {
-      value: String(stats.misses), color: stats.misses ? COLOR.penalty : COLOR.white, label: 'FEHLER'
-    });
-    drawValue(c, x + colW * 3.5, valY, lblY, {
-      value: stats.totalShots ? String(Math.round(stats.performancePct)) : '–', suffix: stats.totalShots ? ' %' : '',
-      color: stats.totalShots ? COLOR.highlight : COLOR.white, label: 'TREFFERQUOTE'
-    });
-  } else {
-    drawColumn(c, x + colW * 1.5, valY, lblY, { value: String(stats.totalShots), label: 'SCHÜSSE GESAMT' });
-    drawColumn(c, x + colW * 2.5, valY, lblY, { value: formatGermanDecimal(stats.avgPerSeriesExact), label: `Ø ${unit.canvasLong} / SERIE` });
-    drawColumn(c, x + colW * 3.5, valY, lblY, { value: formatGermanDecimal(stats.avgPerShotExact), label: `Ø ${unit.canvasLong} / SCHUSS` });
-  }
-
-  // 5. Spalte: Platzierung (nur Bewerb mit eingetragenem Platz)
-  if (placement) {
-    drawValue(c, x + colW * 4.5, valY, lblY, {
-      value: placement.rank, suffix: placement.of, color: getPlacementColor(placement.rankNumber), label: 'PLATZIERUNG'
-    });
-  }
-
-  if (sensorScore !== null) {
-    drawValue(c, x + colW * (columns - 0.5), valY, lblY, {
-      value: formatSensorScore(sensorScore), color: COLOR.highlight,
-      label: `${getSensorName(targetState).toUpperCase()} Ø SCORE`
-    });
-  }
-}
-
-// Spalte mit grauer Beschriftung (Zähl- und Durchschnittswerte)
-const drawColumn = (c, cx, valY, lblY, opts) => drawValue(c, cx, valY, lblY, { labelColor: COLOR.labelGrey, ...opts });

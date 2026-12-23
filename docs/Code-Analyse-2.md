@@ -22,7 +22,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | Analyse ✅ (2026-12-21), Entscheide R1–R6 ✅ (alle A) · Umsetzung: R3+R2 ✅ (#217), R4 ✅ (#218), R1 ✅ (#219) |
 | 4 | Ballistik (Rechner, Messpunkte, Abgleich, Absehen, Schusstafel) | 3.700 | Analyse ✅ (2026-12-21), Entscheide L1–L5 ✅ (alle A) · Umsetzung: L1 ✅ (#221), L3 ✅ (#222), L2 ✅ (#223); B6 ➖ |
 | 5 | Sensor und Import (MantisX, Laser) | 2.700 | Analyse ✅ (2026-12-23), Entscheide N1–N5 ✅ (alle A) · Umsetzung: N3 ✅ (#225), N1 ✅ (#226), N2 ✅ (#227), N4 ✅ (#228) |
-| 6 | Grafiken (Canvas, PNG-Export, Trefferbild) | 2.500 | Analyse ✅ (2026-12-23), Entscheide K1–K6 ✅ (alle A) · Umsetzung: K5 ✅ (#230), K4 ✅ (#231), K1 ⏳, K2 ⏳, K3 ⏳ |
+| 6 | Grafiken (Canvas, PNG-Export, Trefferbild) | 2.500 | Analyse ✅ (2026-12-23), Entscheide K1–K6 ✅ (alle A) · Umsetzung: K5 ✅ (#230), K4 ✅ (#231), K1 ✅ (#232), K2 ⏳, K3 ⏳ |
 
 Gesamt: 141 JS-Module, ca. 28.000 Zeilen. Größte JS-Datei `ui/cloudSync.js` (703, nach #218: 625), größte HTML-Ansicht `views/master.html` (801, nach S5: 183).
 
@@ -807,26 +807,29 @@ Umfang: `core/canvas.js` (28) und `core/canvas/` (`icons` 383, `grid` 220, `plot
 
 **Fazit:** Gut wartbar. Die Bausteine sind klein, Schriften, Farben und Kasten liegen seit der ersten Runde in `style.js`. Es bleiben drei Doppelungen (Textkasten, Scheibe, PNG-Wege), eine lange Fallunterscheidung (Kennzahlen) und eine Datei mit mehreren Themen (`ui/shotPlot.js`). Die Grafiken haben kaum automatische Prüfungen.
 
-### G1 Textkasten und Rahmen doppelt – ⏳ (K1)
+### G1 Textkasten und Rahmen doppelt – ✅ (#232)
 
 Mittel.
 - `activity.js` (Eckdaten) und `report.js` (Bewerbsbericht) legen denselben Kasten an: Titel, Eckdaten-Zeile, Trennlinie, Fließtext. Zeilenhöhen (70/44/52), Ränder und Farben sind gleich, stehen aber 2× (Aufteilung und Zeichnen, je rund 45 Zeilen).
 - Hintergrund, Wasserzeichen, Kopf und Kennzahlen folgen in 4 Grafiken von Hand aufeinander.
 - Die Maße des Rasters (`x 50`, Breite `1820`, Kennzahlen ab `192`, Kasten ab `432`) stehen in 4 Dateien als Zahlen.
 - Empfehlung: `canvas/textBox.js` (`layoutTextBox`, `drawTextBox`), `drawFrame(c, state, …)` und die Maße einmal in `style.js`.
+- Umgesetzt: `textBox.js` (`layoutTextBox`, `drawTextBox`, `textBoxHeight`, `linesThatFit`), `frame.js` (`drawFrame`), Maße als `PAGE` in `style.js`. `report.js` 91 → 43 Zeilen, `activity.js` 192 → 110.
 
-### G2 Kennzahlen-Zeile als lange Fallunterscheidung – ⏳ (K1)
+### G2 Kennzahlen-Zeile als lange Fallunterscheidung – ✅ (#232)
 
 Klein.
 - `drawSummaryBox` entscheidet je Wertungsart (Ringe, IPSC, Fallscheiben) und zeichnet im selben Zug, jede Spalte mit eigener Position (`colW * 1.5`, `2.5`, … `4.5`).
 - Empfehlung: `getSummaryColumns(stats, state)` liefert die Spalten als Liste, das Zeichnen ist eine Schleife. Die Liste lässt sich ohne Grafik testen, das Zeichnen in `activity.js` nutzt dieselbe Schleife.
+- Umgesetzt: `summary.js` mit `getSummaryColumns`, `getAwardColumns`, `getSensorColumns` und einer Zeichen-Schleife. `header.js` enthält nur noch den Kopf.
 
-### G3 Ringscheibe an zwei Stellen gezeichnet – ⏳ (K1)
+### G3 Ringscheibe an zwei Stellen gezeichnet – ✅ (#232)
 
 Klein.
 - `canvas/plot.js` (PNG) und `ui/targetSvg.js` (Bildschirm) enthalten dieselben Regeln: welcher Ring hell oder dunkel ist, wo Ringzahlen stehen, Papier- und Spiegelfarbe.
 - Empfehlung: `describeTargetFace(face, R)` in `core/shotPlot.js` liefert Ringe, Zahlen und Farben; PNG und SVG zeichnen sie nur noch. Strichstärken und Treffergröße bleiben je Ausgabe eigen, damit sich kein Bild ändert.
 - Die Laser-Ringscheibe (`ui/laserSheet.js`) bleibt eigen: anderes Maß (Bildpunkte), keine Ringzahlen.
+- Umgesetzt wie empfohlen (`describeTargetFace`, `TARGET_COLORS`).
 
 ### G4 PNG-Wege dreifach – ⏳ (K2)
 
@@ -856,11 +859,12 @@ Klein.
   - Weiterleitungen von `layoutActivityCard` und `computeGridLayout` sowie `truncated` entfernt.
   - Geprüft mit 365 Grafiken (alle Eintragsarten, Symbole, Scheiben, Raster, Berichte, Trefferbilder): pixelgleich.
 
-### G7 Kaum automatische Prüfungen – ⏳ (K1)
+### G7 Kaum automatische Prüfungen – ✅ (#232)
 
 Mittel.
 - Geprüft sind das Raster (`computeGridLayout`), der Zeilenumbruch, die Distanz im Kopf, die Angaben zum Trefferbild, die PNG-Dateinamen und dass die Vorschau überhaupt gezeichnet wird. Nicht geprüft sind Textkasten, Kürzen langer Notizen, „+ N weitere“ und die Kennzahlen je Wertungsart.
 - Empfehlung: Unit-Tests für Aufteilung (G1) und Spalten (G2) mit fester Textbreite. Keine Bildvergleiche in der CI: Schriftglättung unterscheidet sich je Rechner. Für die Umbauten vergleiche ich Bilder vorher/nachher lokal.
+- Umgesetzt: `tests/canvasLayout.test.js` (Textkasten, Bericht, Durchgänge und Notiz, Kennzahlen je Wertungsart) und die Scheibe in `tests/shotPlot.test.js`. K1 lokal mit 365 Grafiken verglichen: pixelgleich.
 
 ### G8 Aus Bereich 5 offen – ✅ (#230, sichtbar)
 
