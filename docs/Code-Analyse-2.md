@@ -22,7 +22,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | Analyse ✅ (2026-12-21), Entscheide R1–R6 ✅ (alle A) · Umsetzung: R3+R2 ✅ (#217), R4 ✅ (#218), R1 ✅ (#219) |
 | 4 | Ballistik (Rechner, Messpunkte, Abgleich, Absehen, Schusstafel) | 3.700 | Analyse ✅ (2026-12-21), Entscheide L1–L5 ✅ (alle A) · Umsetzung: L1 ✅ (#221), L3 ✅ (#222), L2 ✅ (#223); B6 ➖ |
 | 5 | Sensor und Import (MantisX, Laser) | 2.700 | Analyse ✅ (2026-12-23), Entscheide N1–N5 ✅ (alle A) · Umsetzung: N3 ✅ (#225), N1 ✅ (#226), N2 ✅ (#227), N4 ✅ (#228) |
-| 6 | Grafiken (Canvas) | 1.500 | noch nicht analysiert |
+| 6 | Grafiken (Canvas, PNG-Export, Trefferbild) | 2.500 | Analyse ✅ (2026-12-23) · Entscheide K1–K6 ❓ offen |
 
 Gesamt: 141 JS-Module, ca. 28.000 Zeilen. Größte JS-Datei `ui/cloudSync.js` (703, nach #218: 625), größte HTML-Ansicht `views/master.html` (801, nach S5: 183).
 
@@ -778,7 +778,7 @@ Mittel.
   - Laser-Durchgang ohne „Ø Score“ und „Zeit ist“. Ausnahme: Wurde dort früher von Hand etwas eingetragen, bleiben alle Felder sichtbar, damit der Wert änderbar ist.
   - `core/moveRun.js` lässt als Ziel nur Einträge ohne Durchgänge des anderen Programms zu. Vermischte Einträge sind kein Ziel, lassen sich aber je Durchgang trennen.
   - Kartenkopf zählt über `filledRuns`.
-- Dabei aufgefallen, nicht geändert (❓):
+- Dabei aufgefallen, nicht geändert (→ G8 in Bereich 6):
   - „Neuer Eintrag“/„Als Vorlage“ aus einem Laser-Eintrag übernimmt das Häkchen. Der neue Eintrag hat dann leere „MantisX-Daten“ (nur bei eingeschaltetem MantisX).
   - Laser-Einträge ohne Ringtreffer zeigen als erste Kennzahl „– Ø Score“ statt „– Ø Ring“ (Karte, Tagebuch, Ansicht, Grafik).
 
@@ -798,3 +798,86 @@ Mittel.
 | N3 | Kleinkram, Kreise, Laser-Zeichnung (M4 + M5 + M6) | A: alles · B: nur Kleinkram · C: lassen | A |
 | N4 | Laser Academy beim Bearbeiten (M7, sichtbar) | A: sauber trennen (eigene Karte ohne Score-Feld und ohne „+ Durchgang hinzufügen“, Verschieben nur innerhalb derselben Software), leere Durchgänge nicht zählen; vorher Bild zur Freigabe · B: nur die Bezeichnung · C: lassen | A |
 | N5 | Reihenfolge der PRs | A: N3 → N1 → N2 → N4, je eigener PR; N1–N3 ohne Konzept-Karte (nichts Sichtbares), selbst mergen bei grüner CI · B: N1–N3 in einem PR | A |
+
+---
+
+## 6. Grafiken
+
+Umfang: `core/canvas.js` (28) und `core/canvas/` (`icons` 383, `grid` 220, `plot` 200, `activity` 195, `header` 184, `style` 114, `report` 91, `shapes` 50), dazu `ui/export.js` 301, `ui/shotPlot.js` 462, `ui/targetSvg.js` 70, `ui/preview.js` 36 und die Schusstafel (`core/ballistics/dopeCard.js` 199). Zusammen rund 2.500 Zeilen.
+
+**Fazit:** Gut wartbar. Die Bausteine sind klein, Schriften, Farben und Kasten liegen seit der ersten Runde in `style.js`. Es bleiben drei Doppelungen (Textkasten, Scheibe, PNG-Wege), eine lange Fallunterscheidung (Kennzahlen) und eine Datei mit mehreren Themen (`ui/shotPlot.js`). Die Grafiken haben kaum automatische Prüfungen.
+
+### G1 Textkasten und Rahmen doppelt – ❓
+
+Mittel.
+- `activity.js` (Eckdaten) und `report.js` (Bewerbsbericht) legen denselben Kasten an: Titel, Eckdaten-Zeile, Trennlinie, Fließtext. Zeilenhöhen (70/44/52), Ränder und Farben sind gleich, stehen aber 2× (Aufteilung und Zeichnen, je rund 45 Zeilen).
+- Hintergrund, Wasserzeichen, Kopf und Kennzahlen folgen in 4 Grafiken von Hand aufeinander.
+- Die Maße des Rasters (`x 50`, Breite `1820`, Kennzahlen ab `192`, Kasten ab `432`) stehen in 4 Dateien als Zahlen.
+- Empfehlung: `canvas/textBox.js` (`layoutTextBox`, `drawTextBox`), `drawFrame(c, state, …)` und die Maße einmal in `style.js`.
+
+### G2 Kennzahlen-Zeile als lange Fallunterscheidung – ❓
+
+Klein.
+- `drawSummaryBox` entscheidet je Wertungsart (Ringe, IPSC, Fallscheiben) und zeichnet im selben Zug, jede Spalte mit eigener Position (`colW * 1.5`, `2.5`, … `4.5`).
+- Empfehlung: `getSummaryColumns(stats, state)` liefert die Spalten als Liste, das Zeichnen ist eine Schleife. Die Liste lässt sich ohne Grafik testen, das Zeichnen in `activity.js` nutzt dieselbe Schleife.
+
+### G3 Ringscheibe an zwei Stellen gezeichnet – ❓
+
+Klein.
+- `canvas/plot.js` (PNG) und `ui/targetSvg.js` (Bildschirm) enthalten dieselben Regeln: welcher Ring hell oder dunkel ist, wo Ringzahlen stehen, Papier- und Spiegelfarbe.
+- Empfehlung: `describeTargetFace(face, R)` in `core/shotPlot.js` liefert Ringe, Zahlen und Farben; PNG und SVG zeichnen sie nur noch. Strichstärken und Treffergröße bleiben je Ausgabe eigen, damit sich kein Bild ändert.
+- Die Laser-Ringscheibe (`ui/laserSheet.js`) bleibt eigen: anderes Maß (Bildpunkte), keine Ringzahlen.
+
+### G4 PNG-Wege dreifach – ❓
+
+Mittel.
+- Grafik, Bewerbsbericht und Trefferbild haben in `ui/export.js` je eigene Fassungen von Erzeugen, Vorbereiten, Speichern und Ansehen (`withGraphic`/`withReport`/`withPlot`, `buildReport`/`buildPlot`, `downloadZoom`). Das Laden der Schriften steht 2×.
+- `saveItem` erkennt die Grafik am Anzeigetext „PNG“.
+- Empfehlung: Eine Tabelle der drei Bilder (`label`, `available`, `missing`, `build`), dazu je eine Funktion zum Vorbereiten, Speichern und Ansehen.
+- Vorsicht: Das Teilen-Menü am iPhone öffnet nur direkt im Antippen. Vorbereitete Bilder müssen deshalb weiter ohne Warten verwendet werden.
+
+### G5 `ui/shotPlot.js` mischt vier Themen – ❓
+
+Mittel.
+- 462 Zeilen: Dialog mit Bedienung per Finger, Rechnen am Arbeitsstand (Treffer setzen, neu werten, aus dem Link einsetzen, übernehmen), Import per Link, Auftrag für die KI-App in den Einstellungen.
+- Das Rechnen steht im UI und ist nur über E2E geprüft, z. B. Serie aus dem Link, volle Runde, Grenzfälle von Hand.
+- Empfehlung: Arbeitsstand nach `core/plotEdit.js` mit Unit-Tests, Link-Import und KI-Auftrag nach `ui/shotLink.js`. Der Dialog bleibt in `ui/shotPlot.js`.
+
+### G6 Kleinkram – ❓
+
+Klein.
+- `wrapText` und `fitText` stehen in `core/competition.js`, gebraucht werden sie nur von den Grafiken. Die Schusstafel hat einen eigenen Umbruch (`wrap` in `dopeCard.js`). Empfehlung: `canvas/text.js`; `wrap` durch `wrapText` ersetzen, wenn der Bildvergleich gleich bleibt.
+- `layoutActivityCard` wird über `core/canvas.js` weitergereicht, aber nirgends importiert. Das Feld `truncated` liest niemand.
+- `icons.js`: Formen als lange `if`-Ketten je Waffe und Scheibe. Empfehlung: Teilen in `weaponIcon.js` und `targetIcons.js`, je Form eine Funktion in einer Tabelle, Umrisse als Punktlisten.
+- `drawRoundsGrid` zeichnet eine Zeile in einer Schleife mit rund 90 Zeilen. Empfehlung: `drawRoundRow` herausziehen.
+
+### G7 Kaum automatische Prüfungen – ❓
+
+Mittel.
+- Geprüft sind das Raster (`computeGridLayout`), der Zeilenumbruch, die Distanz im Kopf, die Angaben zum Trefferbild, die PNG-Dateinamen und dass die Vorschau überhaupt gezeichnet wird. Nicht geprüft sind Textkasten, Kürzen langer Notizen, „+ N weitere“ und die Kennzahlen je Wertungsart.
+- Empfehlung: Unit-Tests für Aufteilung (G1) und Spalten (G2) mit fester Textbreite. Keine Bildvergleiche in der CI: Schriftglättung unterscheidet sich je Rechner. Für die Umbauten vergleiche ich Bilder vorher/nachher lokal.
+
+### G8 Aus Bereich 5 offen – ❓ (sichtbar)
+
+Klein.
+- Laser-Einträge ohne Ringtreffer zeigen als erste Kennzahl „– Ø Score“. Den Score gibt es bei Laser Academy nicht. Empfehlung: „– Ø Ring“ (Karte, Tagebuch, Ansicht, Grafik).
+- „Neuer Eintrag“ und „Als Vorlage“ aus einem Laser-Eintrag übernehmen das Häkchen, der neue Eintrag hat dann leere „MantisX-Daten“. Empfehlung: Häkchen bei Laser-Einträgen nicht übernehmen.
+
+### G9 Bewusst so gelassen – ➖
+
+- Schusstafel (`dopeCard.js`): eigenes helles Druck-Design, darum eigene Farben und Schrift.
+- Schriften: Beim ersten Öffnen eines Eintrags sind alle benötigten Schriften geladen, erste und zweite Zeichnung sind gleich (nachgemessen).
+- Rechenzeit einer Grafik (Cloud-Umgebung ohne Grafikkarte): 35–50 ms, auch mit 30 Durchgängen und langer Notiz. Nur ein einziges Wort mit 3.000 Zeichen braucht 230 ms. Kein Zwischenspeicher nötig.
+
+### Entscheidungen – ❓ offen
+
+| # | Frage | Optionen | Empfehlung |
+|---|---|---|---|
+| K1 | Grafik-Bausteine (G1 + G2 + G3) mit Unit-Tests (G7) | A: Textkasten, Rahmen, Kennzahlen-Liste und Ringscheibe je einmal · B: nur Textkasten und Rahmen · C: lassen | A |
+| K2 | PNG-Wege (G4) | A: eine Tabelle für die drei Bilder · B: lassen | A |
+| K3 | Trefferbild-Dialog (G5) | A: Rechnen in den Kern mit Unit-Tests, Link-Import eigene Datei · B: nur den Link-Import trennen · C: lassen | A |
+| K4 | Kleinkram (G6) | A: alles · B: ohne `icons.js` · C: lassen | A |
+| K5 | Laser-Kennzahl und Vorlage (G8, sichtbar) | A: beides ändern · B: nur die Kennzahl · C: lassen | A |
+| K6 | Reihenfolge der PRs | A: K5 → K4 → K1 → K2 → K3, je eigener PR; K1–K4 ohne Konzept-Karte (nichts Sichtbares), Bildvergleich vorher/nachher, selbst mergen bei grüner CI · B: alles in einem PR | A |
+
+K1–K4 ändern nichts Sichtbares. Nur K5 ist sichtbar.
