@@ -3,7 +3,7 @@ import { LASER_SESSIONS, LASER_SHOTS } from '../e2e/laserCsv.js';
 import { getLaserTarget, isKnownLaserTarget, laserTargetSize, listLaserTargets, normalizeLaserTargetId } from '../src/js/core/laser.js';
 import { LASER_CATALOG } from '../src/js/core/laserCatalog.js';
 import { readLaserSessions } from '../src/js/core/laserImport.js';
-import { parseMantisCsv } from '../src/js/core/mantisImport.js';
+import { parseMantisCsv } from '../src/js/core/sensorCsv.js';
 import { buildLaserWall, classifyLaserShot, classifyLaserShots, getLaserRingFace, getLaserRuns, isOnLaserField } from '../src/js/core/laserWall.js';
 import { scoreShot } from '../src/js/core/shotPlot.js';
 import { createSensorRun } from '../src/js/core/sensor.js';

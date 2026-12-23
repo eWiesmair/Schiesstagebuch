@@ -7,10 +7,10 @@
 // auch nach einem eingehenden Cloud-Abgleich oder Backup-Import bei offener Vorschau.
 import { dbPutSessions } from '../core/db.js';
 import { formatShortDate, plural } from '../core/format.js';
-import {
-  describeMantisPlan, MANTIS_SOURCE_LABELS, matchMantisWeapon, parseMantisCsv, planMantisImport, readMantisSessions
-} from '../core/mantisImport.js';
 import { findUnknownLaserTargets, readLaserSessions } from '../core/laserImport.js';
+import { readMantisSessions } from '../core/mantisImport.js';
+import { MANTIS_SOURCE_LABELS, parseMantisCsv } from '../core/sensorCsv.js';
+import { describeMantisPlan, matchMantisWeapon, planMantisImport } from '../core/sensorImportPlan.js';
 import { SESSION_TYPES } from '../core/constants.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';

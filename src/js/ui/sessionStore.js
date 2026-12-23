@@ -1,8 +1,8 @@
 // Tagebuch im Speicher: Einträge laden, verknüpfen, Kennzahlen nachführen, ersetzen/entfernen und die Ansichten,
 // die davon abhängen, neu zeichnen. Die Abläufe des Editors (speichern, laden, neu, löschen) stehen in editorSession.js.
 import { dbGetAllSessions, dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
-import { fillImportName } from '../core/mantisImport.js';
 import { linkAllSessions, linkSessionRefs } from '../core/refs.js';
+import { fillImportName } from '../core/sensorImportPlan.js';
 import { clampFutureTimestamps, upgradeSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
 import { fillDatalist } from './dom.js';

@@ -3,7 +3,7 @@ import { canMoveRunsFrom, listMoveTargets, planMoveSensorRun } from '../src/js/c
 import { cloneSessionToEditor } from '../src/js/core/model.js';
 import { toStoredSession } from '../src/js/core/session.js';
 import { summarizeSensor } from '../src/js/core/sensor.js';
-import { collectKnownMantisIds } from '../src/js/core/mantisImport.js';
+import { collectKnownMantisIds } from '../src/js/core/sensorImportPlan.js';
 
 const T0 = '2026-12-01T10:00:00.000Z';
 const NOW = '2026-12-11T08:00:00.000Z';

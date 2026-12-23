@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { readMantisSessions } from '../src/js/core/mantisImport.js';
+import { localIsoDate, parseCsv, parseMantisCsv, parseMantisTime } from '../src/js/core/sensorCsv.js';
 import {
-  addDeletedMantisIds, describeMantisPlan, groupMantisSessions, localIsoDate, matchMantisWeapon, parseCsv, parseMantisCsv,
-  parseMantisTime, planMantisImport, readMantisSessions
-} from '../src/js/core/mantisImport.js';
+  addDeletedMantisIds, describeMantisPlan, groupMantisSessions, matchMantisWeapon, planMantisImport
+} from '../src/js/core/sensorImportPlan.js';
 import { createSensorRun, describeSensorProblems, describeSensorRun, summarizeSensor } from '../src/js/core/sensor.js';
 import { describeEntryDetails } from '../src/js/core/entry.js';
 import { cloneSessionToEditor, getShotsFired } from '../src/js/core/model.js';
