@@ -1,8 +1,9 @@
 # HANDOFF
-- **Datum:** 2026-12-23 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #223 „Ballistik L2: Texte und Schusstafel im Kern“, Basis main nach #222) | **Status:** `stabil`
+- **Datum:** 2026-12-23 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #224 „Code-Analyse 2: Bereich 5 Sensor/Import“, Basis main nach #223) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR #223, Bereich 4 L2, ohne sichtbare Änderung):**
+- **Neu (dieser PR #224, nur Doku):** Bereich 5 Sensor/Import analysiert, Befunde M1–M8, Entscheide N1–N5 offen (`docs/Code-Analyse-2.md` Abschnitt 5).
+- **#223 L2 (ohne sichtbare Änderung):**
   - `core/ballistics/text.js`: alle Formatierer und Texte des Rechners (Klicks/Haltewerte mit Richtung, Schilder am X, Ergebnis-Kästen, Messpunkt, Abgleich-Werte), 21 Unit-Tests.
   - `core/ballistics/dopeCard.js` `dopeTableRow(row, optic)`: eine Zeile für Bildschirm und Bild/Druck. `calcState.js` `shotConditions(combo, ranges, wind)` für alle Rechnungen. `core/optics.js` `mradToUnit`.
   - `ui/ballistics/view.js` 478 → 335 Zeilen (`resultBox` statt drei Kasten-Funktionen).
@@ -44,7 +45,8 @@
 - Gelten weiter: `editorChange.js` getrennt von `editorSession.js`; Filter/Kennzahlen in `core/analysis.js`; `importShotLink` eigener Ablauf; neue Stammdaten-Liste = `MASTER_LISTS` + `SYNC_LIST_KINDS`; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- Code-Analyse 2: Bereiche 5–6 nicht analysiert. Rest-Kreise (`madge` 9): Erfassen, Eintrag/Export, Cloud.
+- Code-Analyse 2: Bereich 5 wartet auf die Entscheide N1–N5; Bereich 6 nicht analysiert. Rest-Kreise (`madge` 9): Erfassen, Eintrag/Export, Cloud.
+- Laser-Academy-Einträge heißen beim Bearbeiten „MantisX“ (Titel, Häkchen, Hinweis, Rückfragen); der Kartenkopf zählt leere Durchgänge mit (Befund M7, Entscheid N4).
 - „Scheibe wechseln“ (Wertungsmodus mit kleinerem Höchstwert) ohne eigenen E2E-Test (gleicher Baustein `confirmHitLoss`).
 - ESLint erkennt fehlende Exporte nicht (nur der Build); nach Export-Änderungen immer `npm run build`.
 - UI-Module ohne Unit-Tests; nur über E2E abgesichert.
@@ -56,5 +58,5 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2 (inkl. Chip-Stile in 8 Dateien), Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Bereich 5 (Sensor und Import: MantisX, Laser) analysieren, Abschnitt „5.“ in `docs/Code-Analyse-2.md`, für die Entscheide anhalten.
-- Danach Bereich 6 (Grafiken).
+- Entscheide N1–N5 einholen (Empfehlung je A), dann umsetzen: N3 → N1 → N2 → N4, je eigener PR; N4 erst nach Freigabe eines Bilds (Konzept-Karte).
+- Danach Bereich 6 (Grafiken) analysieren.
