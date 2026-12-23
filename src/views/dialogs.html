@@ -128,6 +128,8 @@
         <button id="btnPlotClose" type="button" class="modal-close" aria-label="Schließen">✕</button>
       </div>
       <p id="plotNote" class="hidden px-3 py-2 rounded-xl bg-gold-500/10 border border-gold-500/30 text-xs text-gold-200"></p>
+      <!-- Scheibenkarte: Treffer kämen zu einem vorhandenen Eintrag -->
+      <button id="btnPlotNewEntry" type="button" class="hidden w-full py-2 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs font-semibold text-slate-200 transition">Stattdessen neuer Eintrag</button>
       <div id="plotTargetWrap" class="relative w-full aspect-square rounded-xl overflow-hidden border border-white/10 touch-none select-none"></div>
       <p class="text-[11px] text-slate-400">Antippen = Treffer setzen · Treffer ziehen = verschieben · Treffer antippen = auswählen</p>
       <div id="plotSelected" class="hidden flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl bg-tactical-950 border border-white/10">
@@ -149,6 +151,19 @@
         <button id="btnPlotCancel" type="button" class="py-2.5 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-sm font-semibold text-slate-200 transition">Abbrechen</button>
         <button id="btnPlotApply" type="button" class="py-2.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition">Übernehmen</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ================= SCHEIBENKARTE WÄHLEN (Kürzel aus dem Link unbekannt) ================= -->
+  <div id="cardPickModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-md max-h-full overflow-y-auto rounded-2xl bg-tactical-900 border border-gold-500/30 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-base font-bold text-white">Welche Karte ist es?</h2>
+        <button id="btnCardPickClose" type="button" class="modal-close" aria-label="Schließen">✕</button>
+      </div>
+      <p id="cardPickText" class="text-sm text-slate-300 leading-relaxed"></p>
+      <div id="cardPickList" class="space-y-2"></div>
+      <button id="btnCardPickNone" type="button" class="w-full py-2.5 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-sm font-semibold text-slate-200 transition">Ohne Karte weiter</button>
     </div>
   </div>
 

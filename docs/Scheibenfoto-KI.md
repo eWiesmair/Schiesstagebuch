@@ -60,6 +60,37 @@ passende Scheibe – über einen Wertungsmodus mit dieser Scheibe, sonst direkt.
 
 Fotos ohne Netz am Stand: später zu Hause an Claude bzw. Gemini schicken; die Links funktionieren jederzeit.
 
+## Scheibenkarten: der richtige Eintrag von selbst
+
+Eine **Scheibenkarte** steht für eine fertige Kombination aus Schießstand, Waffe, Kaliber, Distanz und Scheibe (optional
+Munition). Sie liegt ausgedruckt neben den Ringen im Bild; die KI liest das große **Kürzel** (z. B. „G17-25“) und gibt es
+im Link als `karte` weiter.
+
+1. **Stammdaten → Scheibenkarten → „+ Neue Karte“**: Stand, Waffe, Kaliber, Distanz und Scheibe wählen. Das Kürzel schlägt die
+   App vor; soll niemand die Waffe erkennen, z. B. „K1“ eintragen.
+2. **„Druckbogen speichern“**: A4-Bild mit bis zu 10 Karten (85 × 55 mm) und Schnittlinien. In Originalgröße drucken.
+3. **Auftrag neu kopieren** (Einstellungen → Funktionen → KI-Scheibenfoto) und im Claude-Projekt bzw. Gemini-Skill ersetzen – nach
+   jeder neuen oder geänderten Karte. Der Auftrag enthält nur Kürzel und Scheibe der Karten, nicht Waffe oder Stand.
+4. Am Stand die Karte so hinlegen, dass sie keinen Ring und keinen Treffer verdeckt, und mitfotografieren.
+
+**Welcher Eintrag bekommt die Treffer?** Der vom selben Tag mit gleichem Stand, gleicher Waffe, gleichem Kaliber, gleicher Distanz
+und Scheibe – zuerst der offene, sonst der zuletzt angelegte im Tagebuch. Andere **Munition** ergibt keinen eigenen
+Eintrag, ein anderes **Kaliber** derselben Waffe schon. Passt keiner, legt die App einen neuen Eintrag (Training) mit den
+Angaben der Karte an; Runden und Schüsse kommen vom letzten Eintrag mit derselben Karte. Ein anderer offener,
+ungespeicherter Eintrag wird vorher gespeichert.
+
+- Sind alle Runden belegt, kommt eine neue dazu (höchstens 20) – erst mit „Übernehmen“.
+- Hat der gefundene Eintrag schon Treffer, legt **„Stattdessen neuer Eintrag“** im Trefferbild einen eigenen an (zweites
+  Training am selben Tag).
+- Foto erst später geschickt: „von gestern“ oder das Datum dazuschreiben – die KI gibt es als `datum` weiter.
+- Kürzel unbekannt (falsch gelesen): Die App fragt, welche Karte es ist; „Ohne Karte weiter“ geht wie bisher. O/0 und I/1
+  sowie fehlende Bindestriche erkennt sie von selbst.
+- Es gilt immer die Scheibe der Karte; hat die KI eine andere erkannt, steht das im Hinweis. Das Kaliber der Karte gilt vor dem
+  aus dem Link.
+
+**Ohne Foto:** Den QR-Code der Karte mit der Handy-Kamera scannen – die App öffnet den passenden Eintrag von heute oder
+bereitet einen neuen vor.
+
 ## So rechnet die App
 
 - Lage je Treffer in mm ab Scheibenmitte, x nach rechts, y nach oben.
@@ -101,7 +132,11 @@ den Spiegel und alle Treffer, „Ganze Scheibe“ zeigt bis Ring 1.
 | `max` | Höchstwert der Wertung (optional), wählt unter Scheiben mit gleichem Kürzel, z. B. `11` = „Präzision 1–11“ |
 | `kal` | Geschossdurchmesser in mm (optional, 4–13) |
 | `serie` | Runde 1–20 (optional; ohne: nächste freie Runde) |
+| `karte` | Kürzel der Scheibenkarte (optional), z. B. `G17-25`; bestimmt den Eintrag |
+| `datum` | Tag des Fotos `JJJJ-MM-TT` (optional, sonst heute); ungültig oder in der Zukunft → heute, mit Hinweis |
 | `t` | Treffer `x,y` in mm, mit `;` getrennt, höchstens 20, Werte über ±400 mm werden übersprungen |
+
+Im QR-Code einer Scheibenkarte steht `…/Schiesstagebuch.html#start?karte=G17-25`.
 
 Die Daten stehen nach dem `#` und werden deshalb nicht an GitHub übertragen. Die App entfernt den Link nach dem
 Übernehmen aus der Adresse, damit er beim Neuladen nicht erneut greift. Das Einfügefeld findet `#treffer?…` bzw.

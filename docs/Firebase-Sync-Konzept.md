@@ -133,6 +133,7 @@ Gelöschte Datensätze bleiben als Grabstein (`deletedAt`, `enc: ''`) dauerhaft 
 | `range` | Meta `customRanges` | Schießstände |
 | `target` | Meta `targets` | Scheiben |
 | `profile` | Meta `scoringProfiles` | Wertungsmodi |
+| `card` | Meta `targetCards` (Scheibenkarten: Kürzel, Stand, Waffe, Kaliber, Distanz, Scheibe, optional Munition; Verweise über IDs; ältere App-Versionen melden die Art als unbekannt) | Scheibenkarten |
 | `club` | Meta `clubs` | Vereine |
 | `authority` | Meta `authorityLog` | Behördenkontakte |
 | `shooter` | Meta `shooterProfile`, feste ID `me` (nur wenn ein Feld außer Land ausgefüllt ist) | Schützendaten |

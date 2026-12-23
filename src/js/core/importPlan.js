@@ -47,6 +47,7 @@ export const FIELD_LABELS = {
   turretCaps: 'Turmkappen', reticleId: 'Absehen', reticleName: 'Absehen',
   weaponId: 'Waffe', opticId: 'Optik', ammoId: 'Munition', sightHeightMm: 'Visierhöhe (mm)', zeroDistanceM: 'Fleck (m)',
   zeroTempC: 'Temperatur Fleck (°C)', zeroPressureHpa: 'Luftdruck Fleck (hPa)', measuredV0: 'V0 gemessen (m/s)',
+  rangeId: 'Schießstand', distance: 'Distanz',
   truing: 'Abgleich', dopeUse: 'Im Abgleich verwendet',
   date: 'Datum', type: 'Art', authority: 'Behörde', person: 'Person', reference: 'Aktenzeichen', subject: 'Betreff',
   result: 'Ergebnis', followUp: 'Wiedervorlage', note: 'Notiz',
@@ -55,8 +56,8 @@ export const FIELD_LABELS = {
 };
 export const fieldLabel = (field) => FIELD_LABELS[field] || SHARE_FIELD_LABELS[field] || field;
 
-// Wert für die Anzeige; Verweise (Waffe, Optik, Munition, Scheibe) mit Namen; Objekte/Listen von Objekten nur als „vorhanden“
-// refs: { weapons, optics, ammo, targets } (Listen zum Nachschlagen der Namen)
+// Wert für die Anzeige; Verweise (Waffe, Optik, Munition, Scheibe, Schießstand) mit Namen; Objekte/Listen von Objekten nur als „vorhanden“
+// refs: { weapons, optics, ammo, targets, ranges } (Listen zum Nachschlagen der Namen)
 export function formatValue(field, value, refs = {}) {
   if (field === 'truing') {
     const t = sanitizeTruing(value);
@@ -64,7 +65,7 @@ export function formatValue(field, value, refs = {}) {
     const v = t.kind === 'v0' ? `V0 ${String(t.v0).replace('.', ',')} m/s` : `BC-Faktor ${String(t.bcFactor).replace('.', ',')}`;
     return t.at ? `${v} (${formatShortDate(t.at)})` : v;
   }
-  const refList = { weaponId: refs.weapons, opticId: refs.optics, ammoId: refs.ammo, targetId: refs.targets }[field];
+  const refList = { weaponId: refs.weapons, opticId: refs.optics, ammoId: refs.ammo, targetId: refs.targets, rangeId: refs.ranges }[field];
   if (refList) {
     const rec = refList.find(r => r.id === value);
     return rec ? rec.name : (value ? 'unbekannt' : '—');

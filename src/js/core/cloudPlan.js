@@ -50,7 +50,7 @@ function localIndex(state) {
   return index;
 }
 
-// Nachschlagen von Waffe, Optik, Munition, Scheibe (Namen in Kombinationen und Unterschieden)
+// Nachschlagen von Waffe, Optik, Munition, Scheibe, Schießstand (Namen in Kombinationen und Unterschieden)
 function buildRefs(state, records) {
   const list = (key, kind) => {
     const mine = Array.isArray(state.meta && state.meta[key]) ? state.meta[key] : [];
@@ -60,7 +60,8 @@ function buildRefs(state, records) {
   };
   return {
     weapons: list('customWeapons', 'weapon'), optics: list('customOptics', 'optic'),
-    ammo: list('customAmmo', 'ammo'), targets: list('targets', 'target')
+    ammo: list('customAmmo', 'ammo'), targets: list('targets', 'target'),
+    ranges: list('customRanges', 'range')
   };
 }
 

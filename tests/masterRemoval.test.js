@@ -14,7 +14,7 @@ const data = {
 
 describe('Stammdaten löschen', () => {
   it('kennt alle Arten', () => {
-    expect(MASTER_REMOVAL_KINDS).toEqual(['weapon', 'ammo', 'optic', 'range', 'profile', 'target', 'combo', 'club', 'authority']);
+    expect(MASTER_REMOVAL_KINDS).toEqual(['weapon', 'ammo', 'optic', 'range', 'profile', 'target', 'card', 'combo', 'club', 'authority']);
   });
 
   it('sperrt, wenn eine Kombination bzw. ein Ring-Wertungsmodus davon abhängt', () => {
@@ -26,6 +26,15 @@ describe('Stammdaten löschen', () => {
     expect(planMasterRemoval('target', 't1', data).blockers).toEqual([{ label: 'Wertungsmodus', names: ['LP'] }]);
     // IPSC verwendet keine Scheibe
     expect(planMasterRemoval('target', 't2', data).blockers).toEqual([]);
+  });
+
+  it('sperrt Stand, Waffe und Scheibe einer Scheibenkarte, nicht aber ihre Munition', () => {
+    const cards = { targetCards: [{ id: 'k1', name: 'G17-25', rangeId: 'r1', weaponId: 'w2', targetId: 't2', ammoId: 'a2' }] };
+    const blockers = [{ label: 'Scheibenkarte', names: ['G17-25'] }];
+    expect(planMasterRemoval('range', 'r1', cards).blockers).toEqual(blockers);
+    expect(planMasterRemoval('weapon', 'w2', cards).blockers).toEqual(blockers);
+    expect(planMasterRemoval('target', 't2', cards).blockers).toEqual(blockers);
+    expect(planMasterRemoval('ammo', 'a2', cards).blockers).toEqual([]);
   });
 
   it('gespeicherte Einträge sperren nicht, werden aber gezählt', () => {

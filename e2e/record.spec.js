@@ -3,9 +3,9 @@ import { backToList, captureHits, editItem, expect, goHome, removeItem, saveSess
 test('Stammdaten: Schütze und mehrere Vereine anlegen', async ({ page }) => {
   await page.click('#homeTileMaster');
   await visible(page, 'viewMaster');
-  // Reihenfolge: Munition ganz oben, dann Waffen; Schießstände ganz am Ende, direkt nach Schütze und Vereinen; Optiken und Kombinationen (nur mit Ballistik sichtbar) nach den Waffen; Laser-Scheiben (nur mit Laser Academy sichtbar) nach den Scheiben
+  // Reihenfolge: Munition ganz oben, dann Waffen; Schießstände ganz am Ende, direkt nach Schütze und Vereinen; Optiken und Kombinationen (nur mit Ballistik sichtbar) nach den Waffen; Laser-Scheiben (nur mit Laser Academy sichtbar) nach den Scheiben; Scheibenkarten nach den Wertungsmodi
   const order = await page.locator('#viewMaster section').evaluateAll(list => list.map(s => s.id));
-  expect(order).toEqual(['masterAmmo', 'masterWeapons', 'masterOptics', 'masterCombos', 'masterTargets', 'masterLaser', 'masterProfiles', 'masterShooter', 'masterClubs', 'masterRanges']);
+  expect(order).toEqual(['masterAmmo', 'masterWeapons', 'masterOptics', 'masterCombos', 'masterTargets', 'masterLaser', 'masterProfiles', 'masterCards', 'masterShooter', 'masterClubs', 'masterRanges']);
   await expect(page.locator('#btnEditShooter')).toHaveText('+ Anlegen');
   await page.click('#btnEditShooter');
   await page.click('#btnShooterFormSave');

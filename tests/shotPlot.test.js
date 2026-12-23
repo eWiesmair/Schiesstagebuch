@@ -7,7 +7,7 @@ import {
 } from '../src/js/core/shotPlot.js';
 import { getTargetGeometry, sanitizeTarget, TARGET_TEMPLATES } from '../src/js/core/targets.js';
 import {
-  acceptsLinkShots, buildPhotoInstructions, buildShotLink, extractShotLink, isShotLink, parseShotLink, prepareStateForLink
+  acceptsLinkShots, buildPhotoInstructions, buildShotLink, extractShotLink, getLinkDay, isShotLink, parseShotLink, prepareStateForLink
 } from '../src/js/core/shotLink.js';
 import { describeShotPlotImage, hasShotPlotImage } from '../src/js/core/canvas/plot.js';
 import { buildPlotFilename } from '../src/js/core/format.js';
@@ -239,6 +239,27 @@ describe('Treffer-Link', () => {
     expect(text).toContain('Pflaster');
     expect(text).toContain('y positiv = oben');
     expect(text).toContain('Codeblock');
+  });
+  it('Karte und Datum (optional); ohne beide bleibt das Ergebnis unverändert', () => {
+    const link = buildShotLink(base, { shots: [{ x: 1, y: 2 }], card: 'g17-25', date: '2026-12-22' });
+    expect(parseShotLink(link.slice(link.indexOf('#')))).toMatchObject({ ok: true, card: 'G17-25', date: '2026-12-22' });
+    expect(Object.keys(parseShotLink('#treffer?t=0,0'))).not.toContain('card');
+    const today = '2026-12-23';
+    expect(getLinkDay({}, today)).toEqual({ day: today, note: '' });
+    expect(getLinkDay({ date: today }, today).note).toBe('');
+    expect(getLinkDay({ date: '2026-12-22' }, today)).toMatchObject({ day: '2026-12-22', note: expect.stringContaining('Eintrag vom') });
+    ['2026-12-24', '2026-02-31', 'DATUM'].forEach(date => {
+      expect(getLinkDay({ date }, today)).toMatchObject({ day: today, note: expect.stringContaining('passt nicht') });
+    });
+  });
+  it('Auftrag nennt Karten mit Kürzel und Scheibe, nie Waffe oder Stand', () => {
+    expect(buildPhotoInstructions(base)).not.toContain('karte');
+    expect(buildPhotoInstructions(base)).toContain('&datum=DATUM&t=');
+    const cards = [{ name: 'K1', targetId: 'tg_duel_x', weaponId: 'w', rangeId: 'r' }];
+    const text = buildPhotoInstructions(base, undefined, cards);
+    expect(text).toContain('Meine Karten: K1 (scheibe=duell).');
+    expect(text).toContain('&serie=SERIE&karte=KARTE&datum=DATUM&t=');
+    expect(text).toContain('· karte = Kürzel der Karte');
   });
   it('Auftrag beschreibt die Scheiben aus den Stammdaten (je Kürzel mit Radien und Wertungen)', () => {
     const text = buildPhotoInstructions(base);

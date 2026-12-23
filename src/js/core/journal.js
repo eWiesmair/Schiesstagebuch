@@ -30,6 +30,7 @@ export const SYNC_LIST_KINDS = {
   customRanges: 'range',
   scoringProfiles: 'profile',
   targets: 'target',
+  targetCards: 'card',
   clubs: 'club',
   authorityLog: 'authority'
 };

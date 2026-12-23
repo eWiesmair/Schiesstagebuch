@@ -6,6 +6,7 @@ import { sanitizeAmmoList } from './ammo.js';
 import { sanitizeAuthorityLog } from './authority.js';
 import { sanitizeComboList } from './combos.js';
 import { SHOOTER_META_KEY } from './journal.js';
+import { sanitizeCardList } from './cards.js';
 import { resolveStartupMasterData, sanitizeScoringProfileList } from './profiles.js';
 import { sanitizeWeaponList } from './weapons.js';
 import { sanitizeOpticList } from './optics.js';
@@ -23,7 +24,8 @@ export const MASTER_LISTS = [
   { key: 'clubs', sanitize: sanitizeClubList },
   { key: 'authorityLog', sanitize: sanitizeAuthorityLog },
   { key: 'targets', sanitize: sanitizeTargetList },
-  { key: 'scoringProfiles', sanitize: sanitizeScoringProfileList }
+  { key: 'scoringProfiles', sanitize: sanitizeScoringProfileList },
+  { key: 'targetCards', sanitize: sanitizeCardList }
 ];
 export const MASTER_LIST_KEYS = MASTER_LISTS.map(l => l.key);
 

@@ -19,7 +19,7 @@ export const SYNC_SCHEMA_VERSION = SESSION_SCHEMA_VERSION;
 export const CLOUD_SYNC_META_KEY = 'cloudSync';
 
 // Anzeigereihenfolge und Bezeichnungen der Datensatz-Arten
-export const SYNC_KINDS = ['session', 'weapon', 'ammo', 'optic', 'combo', 'range', 'target', 'profile', 'club', 'authority', 'shooter', 'mantis', 'setting'];
+export const SYNC_KINDS = ['session', 'weapon', 'ammo', 'optic', 'combo', 'range', 'target', 'profile', 'card', 'club', 'authority', 'shooter', 'mantis', 'setting'];
 export const SYNC_KIND_LABELS = {
   session: 'Einträge',
   weapon: 'Waffen',
@@ -29,6 +29,7 @@ export const SYNC_KIND_LABELS = {
   range: 'Schießstände',
   target: 'Scheiben',
   profile: 'Wertungsmodi',
+  card: 'Scheibenkarten',
   club: 'Vereine',
   authority: 'Behördenkontakte',
   shooter: 'Schützendaten',

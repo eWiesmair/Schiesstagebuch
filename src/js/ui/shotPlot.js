@@ -19,6 +19,7 @@ import { renderTargetSvg } from './targetSvg.js';
 
 let work = null; // Arbeitsstand (createPlotEdit), null = Dialog zu
 let full = false; // ganze Scheibe statt Ausschnitt
+let newEntry = null; // „Stattdessen neuer Eintrag“ (nur mit Scheibenkarte)
 let drag = null; // { s: Schuss unter dem Finger oder null, x, y: Start, moved }
 
 export function isShotPlotOpen() {
@@ -31,13 +32,19 @@ function closeShotPlot() {
   drag = null;
 }
 
-/** Dialog öffnen. imported: Ergebnis von parseShotLink (Treffer werden in eine Runde eingesetzt). */
-export function openShotPlot(imported = null) {
+/**
+ * Dialog öffnen. imported: Ergebnis von parseShotLink (Treffer werden in eine Runde eingesetzt).
+ * Mit Scheibenkarte (ui/cardLink.js): addRound (volle Einträge um eine Runde erweitern), intro (Text vor dem Hinweis),
+ * onNewEntry (Knopf „Stattdessen neuer Eintrag“, sonst ausgeblendet).
+ */
+export function openShotPlot(imported = null, { addRound = false, intro = '', onNewEntry = null } = {}) {
   const edit = createPlotEdit(store.state, store.activeRound);
   if (!edit) return showToast('Trefferbild nur mit einer Scheibe mit Maßen (Stammdaten → Scheiben, im Wertungsmodus wählen).');
   work = edit;
   full = false;
-  if (imported) insertLinkShots(work, imported, { activeRound: store.activeRound, targetName: store.state.target.name });
+  if (imported) insertLinkShots(work, imported, { activeRound: store.activeRound, targetName: store.state.target.name, addRound, intro });
+  newEntry = onNewEntry;
+  byId('btnPlotNewEntry').classList.toggle('hidden', !newEntry);
   byId('inputPlotCaliber').value = formatMm1(work.caliber);
   showModal('shotPlotModal', { dismiss: closeShotPlot });
   renderShotPlot();
@@ -189,6 +196,11 @@ export function bindShotPlotEvents() {
   onClick('btnPlotClose', closeShotPlot);
   onClick('btnPlotCancel', closeShotPlot);
   onClick('btnPlotApply', applyShotPlot);
+  onClick('btnPlotNewEntry', () => {
+    const run = newEntry;
+    closeShotPlot();
+    if (run) run();
+  });
   onClick('btnPlotPrevRound', change(() => changeRound(work, -1)));
   onClick('btnPlotNextRound', change(() => changeRound(work, 1)));
   onClick('btnPlotFull', change(() => { full = !full; }));

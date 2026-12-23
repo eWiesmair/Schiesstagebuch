@@ -11,7 +11,7 @@ export const BACKUP_SCHEMA_VERSION = 2;
 
 // Datensatz-Arten ohne eigene Änderungszeit: im Backup steht die Zeit aus dem Änderungsprotokoll (changedAt).
 // Einträge und Behördenkontakte haben updatedAt; die MantisX-Löschliste wird immer vereinigt.
-const CHANGED_AT_KINDS = new Set(['weapon', 'ammo', 'optic', 'combo', 'range', 'target', 'profile', 'club', 'shooter', 'setting']);
+const CHANGED_AT_KINDS = new Set(['weapon', 'ammo', 'optic', 'combo', 'range', 'target', 'profile', 'card', 'club', 'shooter', 'setting']);
 
 /** Änderungszeiten fürs Backup aus dem Journal: { "kind:id": ISO } (ohne Grabsteine), sortiert. */
 export function backupChangedAt(journal) {
@@ -25,7 +25,7 @@ export function backupChangedAt(journal) {
   return out;
 }
 
-export function buildBackupObject({ customWeapons, customAmmo, customOptics = [], customCombos = [], scoringProfiles = [], targets = [], customRanges = [], shooter = null, clubs = [], authorityLog = [], mantisDeletedIds = [], sessions, buildInfo = null, changedAt = {}, ...rest }, now = new Date()) {
+export function buildBackupObject({ customWeapons, customAmmo, customOptics = [], customCombos = [], scoringProfiles = [], targets = [], targetCards = [], customRanges = [], shooter = null, clubs = [], authorityLog = [], mantisDeletedIds = [], sessions, buildInfo = null, changedAt = {}, ...rest }, now = new Date()) {
   return {
     app: 'SchiessTagebuch',
     schemaVersion: BACKUP_SCHEMA_VERSION,
@@ -42,6 +42,8 @@ export function buildBackupObject({ customWeapons, customAmmo, customOptics = []
     customCombos,
     scoringProfiles,
     targets,
+    // Scheibenkarten (Stand + Waffe + Kaliber + Distanz + Scheibe); fehlt bei älteren Backups
+    targetCards,
     customRanges,
     shooterProfile: shooter,
     clubs,

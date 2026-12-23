@@ -1,0 +1,162 @@
+import { describe, expect, it } from 'vitest';
+import {
+  buildCardLink, createStateFromCard, describeCard, findCardByCode, findSessionForCard, isCardLink, linkForCard, matchesCardOn,
+  normalizeCardCode, normalizeCardDistance, parseCardLink, resolveCard, sanitizeCard, sanitizeCardList, suggestCardCode
+} from '../src/js/core/cards.js';
+import { describeChanges } from '../src/js/core/importPlan.js';
+import { createPlotEdit, insertLinkShots, plotEditResult } from '../src/js/core/plotEdit.js';
+import { defaultTargets } from '../src/js/core/targets.js';
+
+const targets = defaultTargets();
+const day = '2026-12-23';
+const card = sanitizeCard({ id: 'k1', name: 'G17-25', rangeId: 'r1', weaponId: 'w1', caliber: '9 mm', distance: '25', targetId: 'tg_precision_x', ammoId: 'a1' });
+const refs = {
+  ranges: [{ id: 'r1', name: 'Stand Nord', distances: ['25m'] }],
+  weapons: [{ id: 'w1', name: 'Glock 17', icon: 'pistol', calibers: ['9 mm', '.22 lr'] }, { id: 'w2', name: 'Ohne Kaliber', icon: 'pistol', calibers: [] }],
+  targets, ammo: [{ id: 'a1', name: 'Test 124gr', caliber: '9 mm' }]
+};
+const create = (extra = {}) => createStateFromCard(card, refs, { day, ...extra });
+
+describe('Kürzel der Scheibenkarte', () => {
+  it('in Druckform bringen', () => {
+    expect(normalizeCardCode(' g17 – 25 ')).toBe('G17-25');
+    expect(normalizeCardCode('k_1!')).toBe('K-1');
+    expect(normalizeCardCode('--')).toBe('');
+    expect(normalizeCardCode('ABCDEFGHIJKLMNOP')).toHaveLength(12);
+  });
+  it('finden: genau gleich, sonst die einzige ähnliche (O/0, I/1, Bindestrich)', () => {
+    const cards = [{ name: 'G17-25' }, { name: 'K1' }, { name: 'KI' }, { name: 'LP10' }];
+    expect(findCardByCode(cards, 'g17 25').name).toBe('G17-25');
+    expect(findCardByCode(cards, 'LP1O').name).toBe('LP10');
+    expect(findCardByCode(cards, 'KI').name).toBe('KI');
+    expect(findCardByCode(cards, 'K-1')).toBeNull(); // passt auf K1 und KI
+    expect(findCardByCode(cards, 'X9')).toBeNull();
+    expect(findCardByCode(cards, '')).toBeNull();
+  });
+  it('vorschlagen: Waffe + Distanz, bei Belegtem mit Nummer', () => {
+    expect(suggestCardCode('Glock 17', '25m')).toBe('G17-25');
+    expect(suggestCardCode('Glock 17', '25', [{ name: 'G17-25' }])).toBe('G17-25-2');
+    expect(suggestCardCode('', '25')).toBe('');
+  });
+});
+
+describe('Scheibenkarte prüfen und auflösen', () => {
+  it('Distanz einheitlich, Pflichtangaben, gleiches Kürzel nur einmal', () => {
+    expect(['25', '25 m', '25 Meter', '12,5m', '0', 'Halle'].map(normalizeCardDistance)).toEqual(['25m', '25m', '25m', '12.5m', '', '']);
+    expect(card).toMatchObject({ name: 'G17-25', distance: '25m', ammoId: 'a1' });
+    ['name', 'rangeId', 'weaponId', 'distance', 'targetId'].forEach(field => expect(sanitizeCard({ ...card, [field]: '' })).toBeNull());
+    expect(sanitizeCard({ ...card, id: '', ammoId: undefined })).toMatchObject({ id: expect.stringMatching(/^crd_/), ammoId: '' });
+    expect(sanitizeCardList([card, { ...card, id: 'k2', name: 'g17-25' }, null])).toEqual([card]);
+  });
+  it('Unterschiede im Abgleich-Dialog mit Namen statt IDs', () => {
+    const other = { ...card, rangeId: 'r2', distance: '50m' };
+    const ranges = [...refs.ranges, { id: 'r2', name: 'Stand Süd' }];
+    const text = JSON.stringify(describeChanges(card, other, { refs: { ...refs, ranges } }));
+    ['Schießstand', 'Stand Nord', 'Stand Süd', 'Distanz', '50m'].forEach(part => expect(text).toContain(part));
+    expect(text).not.toContain('r2');
+  });
+  it('fehlende Datensätze nennen', () => {
+    expect(resolveCard(card, refs).missing).toEqual([]);
+    expect(resolveCard(card, {}).missing).toEqual(['Schießstand', 'Waffe', 'Scheibe']);
+    expect(resolveCard({ ...card, targetId: 'tg_rings_10' }, refs).missing).toEqual(['Maße der Scheibe']);
+    expect(describeCard(card, refs)).toContain('Glock 17 · 9 mm · 25m · ');
+    expect(describeCard(card, {})).toContain('Waffe fehlt');
+  });
+});
+
+describe('Passender Eintrag zur Karte', () => {
+  const matches = (extra) => matchesCardOn({ ...create(), ...extra }, card, refs.weapons, day);
+  it('gleicher Tag, Stand, Waffe, Kaliber, Distanz und Scheibe', () => {
+    expect(matches({})).toBe(true);
+    expect(matches({ distance: '25 m', weaponCaliber: '9mm' })).toBe(true); // andere Schreibweise
+    expect(matches({ sessionType: 'competition' })).toBe(true);
+    expect(matches({ date: '2026-12-22' })).toBe(false);
+    expect(matches({ rangeId: 'r2' })).toBe(false);
+    expect(matches({ weaponId: 'w2' })).toBe(false);
+    expect(matches({ distance: '50m' })).toBe(false);
+    expect(matches({ target: targets.find(t => t.id === 'tg_duel_x') })).toBe(false);
+    expect(matches({ sessionType: 'dryfire' })).toBe(false);
+    expect(matches({ withFormat: false })).toBe(false);
+  });
+  it('andere Munition zählt nicht, anderes Kaliber derselben Waffe schon', () => {
+    expect(matches({ ammoId: 'a9', ammo: 'Andere' })).toBe(true);
+    expect(matches({ weaponCaliber: '.22 lr' })).toBe(false);
+  });
+  it('im Tagebuch: bei mehreren der zuletzt angelegte', () => {
+    const at = (id, time, extra = {}) => ({ ...create(), id, createdAt: `${day}T${time}:00.000Z`, ...extra });
+    const list = [at('alt', '09:00'), at('neu', '15:00'), at('anderes', '16:00', { weaponCaliber: '.22 lr' })];
+    expect(findSessionForCard(list, card, refs.weapons, day).id).toBe('neu');
+    expect(findSessionForCard(list, card, refs.weapons, '2026-12-24')).toBeNull();
+  });
+});
+
+describe('Neuer Eintrag aus der Karte', () => {
+  it('übernimmt alle Angaben der Karte', () => {
+    expect(create()).toMatchObject({
+      id: null, date: day, sessionType: 'training', rangeId: 'r1', location: 'Stand Nord', weaponId: 'w1', weaponName: 'Glock 17',
+      weaponCaliber: '9 mm', ammoId: 'a1', ammo: 'Test 124gr', distance: '25m', target: { id: 'tg_precision_x' }
+    });
+  });
+  it('Ablauf vom letzten passenden Eintrag, sonst Schüsse aus dem Link', () => {
+    const last = { ...create(), date: '2026-12-01', roundsCount: 6, shotsPerRound: 10 };
+    expect(create({ sessions: [last], shots: 5 })).toMatchObject({ roundsCount: 6, shotsPerRound: 10 });
+    expect(create({ shots: 8 }).shotsPerRound).toBe(8);
+    expect(create({ shots: 8 }).rounds[0]).toHaveLength(8);
+  });
+  it('mit Wertungsmodus dieser Scheibe', () => {
+    const profiles = [{ id: 'p1', mode: 'rings', targetId: 'tg_precision_x', targetType: 'target', ipscFactor: 'minor', sortRoundHitsDesc: false, showXCount: true }];
+    expect(create({ profiles })).toMatchObject({ scoringProfileId: 'p1', weaponCaliber: '9 mm' });
+  });
+  it('passt danach selbst zur Karte – auch ohne Kaliber und wenn die Waffe später eines bekommt', () => {
+    const plain = sanitizeCard({ ...card, weaponId: 'w2', caliber: '', ammoId: '' });
+    [[], ['9 mm'], ['9 mm', '.22 lr']].forEach(calibers => {
+      const own = { ...refs, weapons: [{ ...refs.weapons[1], calibers }] };
+      expect(matchesCardOn(createStateFromCard(plain, own, { day }), plain, own.weapons, day)).toBe(true);
+    });
+  });
+});
+
+describe('Treffer mit Karte einsetzen', () => {
+  const link = { shots: [{ x: 0, y: 0 }], ringMax: null, caliberMm: null, series: null, dropped: 0 };
+  const full = (count = 1) => ({ ...create({ shots: 1 }), roundsCount: count, shotsPerRound: 1, rounds: Array.from({ length: count }, () => ['9']) });
+
+  it('alle Runden belegt: neue Runde erst im Ergebnis des Dialogs', () => {
+    const state = full(2);
+    const edit = createPlotEdit(state);
+    insertLinkShots(edit, link, { addRound: true, intro: 'Karte G17-25.' });
+    expect(edit.note).toMatch(/^Karte G17-25\. Treffer für Runde 03/);
+    expect(state.rounds).toHaveLength(2);
+    expect(plotEditResult(edit).fields).toMatchObject({ roundsCount: 3, rounds: [['9'], ['9'], ['X']] });
+  });
+  it('ohne Karte, bei freier Runde und bei 20 Runden bleibt der Ablauf', () => {
+    const plain = createPlotEdit(full(2));
+    insertLinkShots(plain, link);
+    expect(plotEditResult(plain).fields).not.toHaveProperty('roundsCount');
+    const max = createPlotEdit(full(20));
+    insertLinkShots(max, link, { addRound: true });
+    expect(plotEditResult(max).fields.rounds).toHaveLength(20);
+  });
+  it('Serie 3 von 2 vollen Runden wird die neue Runde, ohne Hinweis', () => {
+    const edit = createPlotEdit(full(2));
+    insertLinkShots(edit, { ...link, series: 3 }, { addRound: true });
+    expect(edit.note).not.toContain('gibt es im Ablauf nicht');
+  });
+  it('Kaliber der Karte gilt vor dem aus dem Link', () => {
+    expect(linkForCard({ caliberMm: 5.6 }, card).caliberMm).toBeNull();
+    expect(linkForCard({ caliberMm: 5.6 }, { caliber: '' }).caliberMm).toBe(5.6);
+  });
+});
+
+describe('Link im QR-Code', () => {
+  it('bauen und lesen', () => {
+    const url = buildCardLink('https://a.b/S.html', 'G17-25');
+    expect(url).toBe('https://a.b/S.html#start?karte=G17-25');
+    const hash = url.slice(url.indexOf('#'));
+    expect(isCardLink(hash)).toBe(true);
+    expect(parseCardLink(hash)).toEqual({ ok: true, code: 'G17-25' });
+    expect(isCardLink('#treffer?t=0,0')).toBe(false);
+    expect(parseCardLink('#start?karte=').ok).toBe(false);
+    expect(parseCardLink('#start?v=9&karte=K1').error).toMatch(/neueren App-Version/);
+    expect(parseCardLink('#home').ok).toBe(false);
+  });
+});

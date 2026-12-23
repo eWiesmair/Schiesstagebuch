@@ -13,7 +13,7 @@ Stand: 2026-12-19. Cloud-Abgleich: [Firebase-Einrichtung.md](Firebase-Einrichtun
 | Daten | Speicherort | Lebensdauer |
 |---|---|---|
 | Gespeicherte Einträge (alle Arten) | IndexedDB `SchiessTagebuchDB`, Store `sessions` | bis der Browser die Website-Daten löscht |
-| Stammdaten (Waffen, Munition, Scheiben, Wertungsmodi, Schütze, Vereine, Schießstände), Behördenkontakte, Einstellungen, letztes Backup | IndexedDB, Store `meta` | wie oben |
+| Stammdaten (Waffen, Munition, Scheiben, Wertungsmodi, Scheibenkarten, Schütze, Vereine, Schießstände), Behördenkontakte, Einstellungen, letztes Backup | IndexedDB, Store `meta` | wie oben |
 | Papierkorb (30 Tage), Änderungsprotokoll für den Cloud-Abgleich (je Datensatz Änderungszeit, Fingerabdruck, Abgleich-Stand und Cloud-Basis zum Erkennen von „beide geändert“) | IndexedDB, Stores `trash` und `journal` (seit Datenbank-Version 2; Kopf des Protokolls in `meta` `syncJournalHead`) | wie oben |
 | Cloud-Einrichtung (`cloudConfig`, `cloudKey`, `cloudSync`, `cloudAutoSync`) | IndexedDB, Store `meta` | wie oben |
 | Aktueller Entwurf (ungespeichert) | `localStorage` | wie oben |
@@ -125,6 +125,7 @@ z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 | `customWeapons`, `customAmmo`, `customRanges`, `targets`, `scoringProfiles`, `clubs` | Stammdaten (Meta gleichen Namens; Waffen ggf. mit `barrels`, Munition mit `ballistics`) | Abgleich-Dialog (Zeiten aus `changedAt`; ohne Zeiten „Unterschied“, nicht angehakt) |
 | `customOptics` | Optiken der Funktion „Ballistik“ (Meta gleichen Namens; fehlt bei älteren Backups) | Abgleich-Dialog |
 | `customCombos` | Kombinationen der Funktion „Ballistik“ mit Messpunkten `dope` und Abgleich `truing` (Meta gleichen Namens; fehlt bei älteren Backups) | Abgleich-Dialog für Name, Abgleich und „im Abgleich verwenden“; fehlende Messpunkte kommen immer dazu (auch ohne Häkchen) |
+| `targetCards` | Scheibenkarten (Meta gleichen Namens; fehlt bei älteren Backups) | Abgleich-Dialog |
 | `shooterProfile` | Schützendaten (Meta `shooterProfile`) | Abgleich-Dialog (Unterschied je Feld) |
 | `authorityLog` | Behördenkontakte | Abgleich-Dialog (Zeiten aus `updatedAt`) |
 | `mantisDeletedIds` | MantisX-IDs gelöschter Einträge (Laser Academy mit Präfix `la:`) | immer Vereinigung (nur Info-Zeile) |
