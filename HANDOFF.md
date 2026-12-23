@@ -1,16 +1,13 @@
 # HANDOFF
-- **Datum:** 2026-12-23 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #234 „Grafiken K3: Trefferbild-Dialog“, Basis main nach #233) | **Status:** `stabil`
+- **Datum:** 2026-12-23 | **Branch/Tag:** `claude/scheibenkarten` (PR #235 „Scheibenkarten“, Basis main nach #234) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Code-Analyse 2 abgeschlossen:** alle 6 Bereiche analysiert, entschieden und umgesetzt (#204–#234); Details in `docs/Code-Analyse-2.md`.
-- **Neu (dieser PR #234, Bereich 6 K3):**
-  - `core/plotEdit.js` (neu): Arbeitsstand des Trefferbild-Dialogs; `core/shotLink.js`: `acceptsLinkShots`, `prepareStateForLink`; `ui/shotLink.js` (neu): Treffer per Link, Auftrag für die KI-App; `ui/shotPlot.js` nur noch Dialog (462 → 210 Zeilen).
-  - Sichtbar nur ein Tippfehler: „2 Grenzfallfälle“ → „2 Grenzfälle“. `madge` 5 → 3.
-  - Verifiziert: Lint, Build, 903 Unit-Tests, volle E2E (258), 114 Schritte (Dialog, Link, gespeicherte Daten) vorher/nachher gleich.
-- **#233 K2:** `ui/export.js` mit Tabelle `IMAGES`; `ui/download.js` (`shareOrDownload`, `canvasToBlob`, `canvasToBlobSync`, `enableRepeatDownloads`). Vorbereitete Bilder werden im Antippen ohne Warten verwendet (iPhone), per E2E abgesichert.
-- **#232 K1:** `core/canvas/` `textBox.js`, `frame.js`, `summary.js`, Maße `PAGE` in `style.js`; `describeTargetFace`/`TARGET_COLORS` in `core/shotPlot.js` für PNG und Bildschirm; `tests/canvasLayout.test.js`.
-- **#231 K4:** `core/canvas/text.js` (auch Schusstafel), `weaponIcon.js` + `targetIcons.js`, `drawRoundRow`.
-- **#230 K5 (sichtbar):** Laser ohne Ringtreffer „– Ø Ring“ statt „– Ø Score“ (`getSensorKpis`); Vorlage aus Laser-Eintrag ohne Sensor-Häkchen (`pickTemplateFields`).
+- **Neu (dieser PR #235): Scheibenkarten** – gedruckte Karte (Kürzel + QR-Code) steht für Stand + Waffe + Kaliber + Distanz + Scheibe (optional Munition).
+  - Foto mit Karte: KI gibt das Kürzel als `karte=` im Treffer-Link weiter; die App setzt die Serie in den passenden Eintrag des Tages oder legt einen neuen an. Der offene, ungespeicherte Eintrag wird vorher gespeichert.
+  - QR-Code (`#start?karte=…`): bereitet den Eintrag ohne Foto vor. `datum=` im Treffer-Link für Fotos von einem früheren Tag (auch ohne Karte).
+  - Stammdaten → Scheibenkarten mit Vorschau und Druckbogen (A4-PNG, 10 Karten); neue Liste `targetCards`, Art `card` in Sync, Backup, Löschsperre.
+  - Behoben: Nach mehreren Links bei offener App führte „Home“ zurück in den Editor (`leaveLinkEntry` in `ui/navHistory.js`).
+- **Code-Analyse 2 abgeschlossen** (#204–#234, alle 6 Bereiche); Details in `docs/Code-Analyse-2.md`. Bereich 6 Grafiken: #230–#234 (`core/plotEdit.js`, `ui/export.js` Tabelle `IMAGES`, `ui/download.js`, `core/canvas/*`).
 - **Bereich 5 Sensor/Import (#224–#228):**
   - Laser Academy und MantisX beim Bearbeiten getrennt (eigene Karte, `isLaserEntry`, `getSensorPrefix`); Verschieben nur innerhalb desselben Programms (`core/moveRun.js`).
   - `createCsvImport` (`ui/mantisImport.js`) mit Angaben je Programm; `core/sensorCsv.js`, `core/sensorImportPlan.js`; `filledRuns`, `rebuildSession`, `ui/masterRefresh.js`, `ui/laserSheet.js`.
@@ -20,6 +17,7 @@
 - Früher: #201–#203 Datensatz-Seite; #181–#203 Code-Analyse 1; #192–#200 Dialoge/Abgleich; Ballistik Phase 0–3.
 
 ## Relevante Dateien
+- Scheibenkarten: `core/cards.js` (Kürzel, passender/neuer Eintrag, QR-Link), `ui/cardLink.js` (Ablauf, Karte wählen), `ui/master/cards.js`, `core/canvas/cardSheet.js`, `views/forms/card.html`, Regeln in `docs/Scheibenfoto-KI.md`.
 - `docs/Code-Analyse-2.md`: Analyse je Bereich, Status ✅/⏳/❓/➖, Entscheidungstabellen, Stand der Umsetzung.
 - Trefferbild/Grafiken: `core/plotEdit.js`, `core/shotPlot.js`, `core/shotLink.js`, `ui/shotPlot.js`, `ui/shotLink.js`, `ui/targetSvg.js`, `core/canvas.js`, `core/canvas/*`, `ui/export.js`, `ui/download.js`.
 - Navigation: `ui/router.js`, `ui/navHistory.js`, `ui/backButton.js`, `ui/events.js` (Startseite, Escape).
@@ -29,6 +27,9 @@
 - Ballistik: `ui/ballistics.js`, `ui/ballistics/*` (`calcState.js` = Grundlage der Teilmodule), `core/ballistics/*` (`text.js`).
 
 ## Entscheidungen & verworfene Ansätze
+- Scheibenkarten (Nutzer 2026-12-23): eine Karte = eine fertige Kombination; gleicher Eintrag = gleicher Tag, Stand, Waffe, **Kaliber**, Distanz, Scheibe. **Munition zählt nicht.** Zweites Training am selben Tag: vorhandener Eintrag, Knopf „Stattdessen neuer Eintrag“.
+- Die KI liest das gedruckte Kürzel, nicht den QR-Code (Chat-KIs lesen QR-Codes nicht verlässlich). Der KI-Auftrag nennt nur Kürzel und Scheibe, nie Waffe oder Stand.
+- Neue Runde bei vollem Eintrag und „Stattdessen neuer Eintrag“ nur mit Karte; ohne Karte bleibt der Link-Ablauf wie bisher. Karten werden nicht geteilt (Stammdaten-Datei), weil persönlich.
 - Code-Analyse 2 (Nutzer 2026-12-20 bis 2026-12-23): alle Entscheide nach Empfehlung A; bewusst Gelassenes (➖) steht mit Grund in `docs/Code-Analyse-2.md`.
 - Trefferbild: Rechnen und Texte in `core/plotEdit.js` (Unit-Tests), der Dialog zeichnet nur und meldet Eingaben.
 - Grafiken: Umbauten lokal per Bildvergleich vorher/nachher prüfen; keine Bildvergleiche in der CI (Schriftglättung je Rechner verschieden).
@@ -44,6 +45,7 @@
 - Gelten weiter: `editorChange.js` getrennt von `editorSession.js`; Filter/Kennzahlen in `core/analysis.js`; `importShotLink` eigener Ablauf; neue Stammdaten-Liste = `MASTER_LISTS` + `SYNC_LIST_KINDS`; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
+- Scheibenkarten: Kürzel-Erkennung durch Claude/Gemini mit echten Fotos nicht geprüft; QR-Scan und Druck am echten Handy nicht geprüft. Nach jeder neuen Karte muss der KI-Auftrag neu kopiert werden.
 - Rest-Import-Kreise (`madge` 3): Erfassen (`editor.js` … `editorChange.js`), Eintrag (`editorSession.js` ↔ `entryView.js`), Cloud (`cloud.js` ↔ `cloudSync.js`).
 - „Scheibe wechseln“ (Wertungsmodus mit kleinerem Höchstwert) ohne eigenen E2E-Test (gleicher Baustein `confirmHitLoss`).
 - ESLint erkennt fehlende Exporte nicht (nur der Build); nach Export-Änderungen immer `npm run build`.
@@ -56,4 +58,4 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2 (inkl. Chip-Stile in 8 Dateien), Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Kein Schritt aus der Code-Analyse 2 offen. Neues Thema vom Nutzer abwarten; Kandidaten stehen unter „Offene Punkte“.
+- Nutzer testet Scheibenkarten am Stand (Druck, Kürzel am Foto, QR-Scan); danach Rückmeldungen einarbeiten.
