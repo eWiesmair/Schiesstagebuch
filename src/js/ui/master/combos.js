@@ -6,7 +6,7 @@ import { comboLabel, comboRowText, describeCombo, parseVelocityText, resolveComb
 import { toNumberOrNull } from '../../core/util.js';
 import { MOA_PER_MRAD } from '../../core/shotPlot.js';
 import { store } from '../../store.js';
-import { addOption, byId, fillSelect } from '../dom.js';
+import { addLine, addOption, byId, fillSelect } from '../dom.js';
 import { createMasterRow, emptyHint, registerMasterKind, saveMasterRecord, setError, setMasterSummary } from './common.js';
 import { compareAlphanumeric, formatFixed, formatPlain, sortByName } from '../../core/format.js';
 import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from '../itemPage.js';
@@ -159,10 +159,7 @@ function renderComboCheck() {
   const saved = store.customCombos.find(c => c.id === currentRecordId());
   const extra = saved && saved.truing ? ['Mit den Ausgangswerten gerechnet – der Abgleich aus Messpunkten gilt im Rechner.'] : [];
   [...resultNotes(result, setup), ...hints, ...extra].forEach(text => {
-    const p = document.createElement('p');
-    p.className = 'text-[11px] text-slate-400';
-    p.textContent = text;
-    body.appendChild(p);
+    addLine(body, text, 'text-[11px] text-slate-400');
   });
 }
 

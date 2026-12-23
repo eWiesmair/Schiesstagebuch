@@ -1,10 +1,9 @@
 // Ballistik-Ansicht: Wetter per Knopf (Open-Meteo, Standort nur beim Tippen).
 import { compassText, fetchWeather, WEATHER_ERRORS, weatherClock } from '../../core/ballistics/weather.js';
 import { formatFixed } from '../../core/format.js';
-import { byId } from '../dom.js';
+import { addLine, byId } from '../dom.js';
 import { hideModal, showModal } from '../modal.js';
-import { saveSoon, state } from './calcState.js';
-import { update } from './view.js';
+import { saveSoon, state, update } from './calcState.js';
 
 /* ------------------------- Wetter per Knopf (Open-Meteo) ------------------------- */
 // Ablauf: Hinweis zum Standort (nur beim ersten Mal) → Standort + Abfrage → Werte zeigen → übernehmen oder verwerfen
@@ -59,7 +58,7 @@ function showWeather(next) {
   take.classList.add('hidden');
   ok.disabled = false;
   cancel.textContent = 'Abbrechen';
-  const para = (text, cls = '') => { const p = document.createElement('p'); p.textContent = text; if (cls) p.className = cls; body.appendChild(p); };
+  const para = (text, cls) => addLine(body, text, cls);
   if (wx.phase === 'consent') {
     title.textContent = 'Wetter online holen?';
     para('Dein Standort wird auf etwa 1 km gerundet an den freien Wetterdienst Open-Meteo geschickt. Gespeichert werden nur die Werte, nicht der Ort.');

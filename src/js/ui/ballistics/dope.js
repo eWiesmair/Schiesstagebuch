@@ -12,10 +12,10 @@ import { store } from '../../store.js';
 import { deleteWithUndo, showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { hideModal, showModal } from '../modal.js';
-import { currentCombo, distanceOf, opticOf, state, weatherLine, weatherOf } from './calcState.js';
-import { compute, renderBallisticsView } from './view.js';
+import { compute, currentCombo, distanceOf, opticOf, state, weatherLine, weatherOf } from './calcState.js';
 import { getTodayIso } from '../../core/model.js';
 import { persist } from '../persist.js';
+import { refreshView } from '../router.js';
 
 /* ------------------------ Messpunkte („Treffer bestätigen“) ------------------------ */
 // Ein Messpunkt hält fest, welche Höhe auf einer Entfernung wirklich nötig war (gedreht + Lage der Gruppe),
@@ -182,7 +182,7 @@ export async function saveDopeDialog() {
   if (!next) return;
   store.customCombos = store.customCombos.map(c => (c.id === next.id ? next : c));
   closeDopeDialog();
-  renderBallisticsView();
+  refreshView('ballistics');
   showToast(`Messpunkt ${ctx.dist} m gespeichert`);
   await saveCombos();
 }
@@ -198,7 +198,7 @@ export function confirmDeleteDope(pointId) {
     if (!fresh) return false;
     const changed = next(fresh);
     store.customCombos = store.customCombos.map(c => (c.id === changed.id ? changed : c));
-    renderBallisticsView();
+    refreshView('ballistics');
     return saveCombos();
   };
   deleteWithUndo({

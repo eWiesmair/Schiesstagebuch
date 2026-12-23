@@ -3,12 +3,13 @@ import { fieldOfView, magRange, viewMags } from '../../core/ballistics/hold.js';
 import {
   drawableReticle, markCaption, outsideAdvice, reticleMark, reticleSvg, reticleViews, viewFrame
 } from '../../core/ballistics/reticleDraw.js';
+import { holdTag } from '../../core/ballistics/text.js';
 import { formatFixed } from '../../core/format.js';
 import { findCatalogOptic, unitShort } from '../../core/optics.js';
 import { byId } from '../dom.js';
 import { hideModal, showModal } from '../modal.js';
+import { refreshView } from '../router.js';
 import { currentCombo, magOf, magText, opticOf, scaleOf, sfpOf, state } from './calcState.js';
-import { holdTag, renderBallisticsView } from './view.js';
 
 // Absehen-Grafik: was zuletzt gezeichnet wurde (für das Vollbild) und Zoom/Ausschnitt im Vollbild
 let retView = null;
@@ -102,7 +103,7 @@ export function setReticleView(v) {
   if (!ok) return;
   retViews[retView.comboId] = view;
   retZoom.z = 1;
-  renderBallisticsView();
+  refreshView('ballistics');
 }
 
 function svgOpts(extra) {

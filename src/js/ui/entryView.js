@@ -12,7 +12,7 @@ import {
 } from '../core/shotPlot.js';
 import { computeStatistics, getCurrentRounds } from '../core/stats.js';
 import { store } from '../store.js';
-import { byId } from './dom.js';
+import { addLine, byId } from './dom.js';
 import { renderTabsUI } from './editor.js';
 import { registerView, switchView } from './router.js';
 import { openPlotView, openPngModal, openZoomModal } from './export.js';
@@ -79,10 +79,7 @@ function renderRounds(state) {
   const slotName = { ipsc: 'Treffer', plates: 'Scheiben' }[state.scoringMode] || 'Schuss';
   const hidden = rounds.length - shown.length;
   if (!shown.length) {
-    const p = document.createElement('p');
-    p.className = 'px-1 text-xs text-slate-400';
-    p.textContent = 'Keine Treffer eingetragen.';
-    wrap.appendChild(p);
+    addLine(wrap, 'Keine Treffer eingetragen.', 'px-1 text-xs text-slate-400');
   }
   byId('entryRoundsSummary').textContent = [
     `${stats.totalShots} ${slotName} gewertet`,
