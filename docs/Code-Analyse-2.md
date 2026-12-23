@@ -21,7 +21,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 | 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | ✅ Analyse (2026-12-20), Entscheide D1–D5 (alle A) und Umsetzung T1–T9 (#211–#215); T10 ➖ |
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | Analyse ✅ (2026-12-21), Entscheide R1–R6 ✅ (alle A) · Umsetzung: R3+R2 ✅ (#217), R4 ✅ (#218), R1 ✅ (#219) |
 | 4 | Ballistik (Rechner, Messpunkte, Abgleich, Absehen, Schusstafel) | 3.700 | Analyse ✅ (2026-12-21), Entscheide L1–L5 ✅ (alle A) · Umsetzung: L1 ✅ (#221), L3 ✅ (#222), L2 ✅ (#223); B6 ➖ |
-| 5 | Sensor und Import (MantisX, Laser) | 2.700 | Analyse ✅ (2026-12-23), Entscheide N1–N5 ✅ (alle A) · Umsetzung: N3 ✅ (#225), N1 ✅ (#226), N2 ⏳, N4 ⏳ |
+| 5 | Sensor und Import (MantisX, Laser) | 2.700 | Analyse ✅ (2026-12-23), Entscheide N1–N5 ✅ (alle A) · Umsetzung: N3 ✅ (#225), N1 ✅ (#226), N2 ✅ (#227), N4 ⏳ |
 | 6 | Grafiken (Canvas) | 1.500 | noch nicht analysiert |
 
 Gesamt: 141 JS-Module, ca. 28.000 Zeilen. Größte JS-Datei `ui/cloudSync.js` (703, nach #218: 625), größte HTML-Ansicht `views/master.html` (801, nach S5: 183).
@@ -706,7 +706,7 @@ Klein.
 - Empfehlung: `readExportSessions(sessionRows, shotRows, { startColumn, build })` in `core/sensorCsv.js`; beide Leser liefern nur noch `build`.
 - Umgesetzt (#226) wie empfohlen; `laserImport.js` hängt nicht mehr am MantisX-Import.
 
-### M3 Import-Karte: Abfragen auf „Laser“ und Texte im UI – ⏳ (N2)
+### M3 Import-Karte: Abfragen auf „Laser“ und Texte im UI – ✅ (#227)
 
 Mittel.
 - `createCsvImport` in `ui/mantisImport.js` ist gemeinsam, fragt aber innen an 7 Stellen nach der Quelle: Pflichtdatei, Leser, Tutorials, unbekannte Scheiben, Bedienung.
@@ -714,6 +714,9 @@ Mittel.
 - Empfehlung:
   - Die Unterschiede als Angaben je Quelle übergeben (`read`, `needsShots`, `extras`), wie bei den Funktions-Schaltern. Der gemeinsame Teil kennt dann keine Quelle mehr.
   - `describeImportDay(day)` neben `describeMantisPlan` in den Kern, mit Unit-Tests und `MAX_SENSOR_RUNS`.
+- Umgesetzt (#227):
+  - `createCsvImport` bekommt je Programm `read`, `needsShots` bzw. `withoutShots` und `extras`; keine Abfrage auf „laser“ mehr. Tutorials und neue Scheiben stehen gesammelt in `createLaserExtras`.
+  - `describeImportDay(day)` in `core/sensorImportPlan.js`, 4 Unit-Tests, Höchstwert aus `MAX_SENSOR_RUNS`.
 
 ### M4 Kleine Doppelungen – ✅ (#225)
 

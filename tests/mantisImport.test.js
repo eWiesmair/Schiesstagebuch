@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { MAX_SENSOR_RUNS } from '../src/js/core/constants.js';
 import { readMantisSessions } from '../src/js/core/mantisImport.js';
 import { localIsoDate, parseCsv, parseMantisCsv, parseMantisTime } from '../src/js/core/sensorCsv.js';
 import {
-  addDeletedMantisIds, describeMantisPlan, groupMantisSessions, matchMantisWeapon, planMantisImport
+  addDeletedMantisIds, describeImportDay, describeMantisPlan, groupMantisSessions, matchMantisWeapon, planMantisImport
 } from '../src/js/core/sensorImportPlan.js';
 import { createSensorRun, describeSensorProblems, describeSensorRun, summarizeSensor } from '../src/js/core/sensor.js';
 import { describeEntryDetails } from '../src/js/core/entry.js';
@@ -317,6 +318,37 @@ describe('MantisX-Import planen', () => {
   it('ohne Waffe: neuer Eintrag ohne Waffe', () => {
     const { toWrite } = plan([], { weaponFor: () => null });
     expect(toWrite.every(s => s.weaponId === '' && s.weaponName === '')).toBe(true);
+  });
+});
+
+describe('Vorschau-Zeile je Tag', () => {
+  const day = (over) => describeImportDay({
+    date: '2026-11-12', sessionType: 'dryfire', weaponName: '', action: 'new', added: 0, replaced: 0, skipped: 0, unchanged: 0,
+    removed: 0, filled: 0, fillBlocked: 0, ...over
+  });
+
+  it('Kopf: Datum, Art und Waffe', () => {
+    expect(day({ added: 1 }).head).toBe('12.11.2026 · DryFire');
+    expect(day({ added: 1, sessionType: 'training', weaponName: 'Muster P1' }).head).toBe('12.11.2026 · Training · Muster P1');
+  });
+
+  it('neu und ergänzt, mit ersetzten, schon importierten und entfallenen Durchgängen', () => {
+    expect(day({ added: 1 })).toMatchObject({ detail: 'neu, 1 Durchgang', muted: false });
+    expect(day({ action: 'update', added: 2, replaced: 1, unchanged: 3, skipped: 4 }).detail)
+      .toBe(`ergänzt: +2 Durchgänge, 1 von Hand eingetragene ersetzt, 3 schon importiert, 4 über dem Höchstwert von ${MAX_SENSOR_RUNS} entfallen`);
+  });
+
+  it('nichts zu tun: schon importiert, entfernt oder gelöscht', () => {
+    expect(day({ action: 'unchanged', unchanged: 2 })).toMatchObject({ detail: 'schon importiert', muted: true });
+    expect(day({ action: 'unchanged', unchanged: 2, removed: 1 }).detail).toBe('schon importiert (1 entfernt)');
+    expect(day({ action: 'unchanged', unchanged: 2, removed: 2, deleted: true }).detail).toBe('schon importiert, gelöscht');
+  });
+
+  it('im Editor offen; Einzelschüsse nachgetragen bzw. nicht', () => {
+    expect(day({ action: 'blocked', unchanged: 1 }).detail).toBe('im Editor offen – erst speichern oder schließen');
+    expect(day({ action: 'filled', unchanged: 2, filled: 2 })).toMatchObject({ detail: 'schon importiert, Einzelschüsse bei 2 Durchgängen nachgetragen', muted: false });
+    expect(day({ action: 'unchanged', unchanged: 1, fillBlocked: 1 }).detail)
+      .toBe('schon importiert, Einzelschüsse bei 1 Durchgang nicht nachgetragen (im Editor offen)');
   });
 });
 
