@@ -225,5 +225,9 @@ describe('pickTemplateFields', () => {
 
   it('lässt MantisX weg, wenn es in den Einstellungen aus ist', () => {
     expect(pickTemplateFields(src, { sensor: false }).sensor).toBe('');
+    // Laser Academy: Häkchen nicht übernehmen, MantisX-Eintrag schon
+    const withRun = (mantisId) => ({ ...src, sensor: 'mantisx', sensorRuns: [{ drill: 'x', mantisId }] });
+    expect(pickTemplateFields(withRun('la:1')).sensor).toBe('');
+    expect(pickTemplateFields(withRun('5')).sensor).toBe('mantisx');
   });
 });

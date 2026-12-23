@@ -6,7 +6,7 @@ import {
 } from './constants.js';
 import { normalizeCompetitionFields } from './competition.js';
 import { isIsoDate, toIsoDate } from './format.js';
-import { getMantisIds, normalizeMantisIdList, normalizeSensorRuns, normalizeSensor } from './sensor.js';
+import { getMantisIds, isLaserEntry, normalizeMantisIdList, normalizeSensorRuns, normalizeSensor } from './sensor.js';
 import { getRingMax, normalizeScoringMode } from './scoring.js';
 import { clampInt, parseDecimal } from './util.js';
 import { iconFaceForTarget, resolveSessionTarget } from './targets.js';
@@ -269,10 +269,13 @@ const TEMPLATE_FIELDS = [
   'distance', 'withFormat', 'sensor', 'roundsCount', 'shotsPerRound', 'ringMax', 'paperTargets', 'hitsPerPaper', 'steelTargets', 'rangeId', 'location'
 ];
 
-/** Einstellungen eines Eintrags als Vorlage für einen neuen. sensor: false = MantisX ist aus → nicht übernehmen. */
+/**
+ * Einstellungen eines Eintrags als Vorlage für einen neuen. sensor: false = MantisX ist aus → nicht übernehmen;
+ * ebenso bei Laser-Academy-Einträgen (Durchgänge nur aus dem Import, der neue Eintrag hätte leere MantisX-Daten).
+ */
 export function pickTemplateFields(source, { sensor = true } = {}) {
   const picked = Object.fromEntries(TEMPLATE_FIELDS.map(k => [k, source[k]]));
-  if (!sensor) picked.sensor = '';
+  if (!sensor || isLaserEntry(source)) picked.sensor = '';
   return picked;
 }
 

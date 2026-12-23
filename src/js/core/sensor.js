@@ -263,10 +263,12 @@ function getSensorTimeKpi(summary) {
 
 // Große Werte (Editor: die ersten drei, Grafik: alle vier)
 export function getSensorKpis(summary) {
-  // Nur Laser-Durchgänge (ohne Score 0–100): Ø Ring der Laser-Schüsse an erster Stelle
-  const laserFirst = summary.avgScore === null && summary.laser && summary.laser.ringAvg !== null;
+  // Ohne Score 0–100: Ø Ring der Laser-Schüsse an erster Stelle; nur Laser-Durchgänge ohne Ringtreffer: „–“
+  const ringAvg = summary.laser ? summary.laser.ringAvg : null;
+  const laserFirst = summary.avgScore === null
+    && (ringAvg !== null || (summary.runs.length > 0 && summary.runs.every(isLaserRun)));
   return [
-    laserFirst ? { value: formatSensorScore(summary.laser.ringAvg), label: 'Ø Ring' } : { value: formatSensorScore(summary.avgScore), label: 'Ø Score' },
+    laserFirst ? { value: formatSensorScore(ringAvg), label: 'Ø Ring' } : { value: formatSensorScore(summary.avgScore), label: 'Ø Score' },
     { value: summary.shots ? String(summary.shots) : '–', label: 'Schuss' },
     getSensorTimeKpi(summary),
     { value: String(summary.runs.length), label: summary.runs.length === 1 ? 'Durchgang' : 'Durchgänge' }
