@@ -4,7 +4,7 @@
 import { MOA_PER_MRAD } from '../shotPlot.js';
 import { holdOutput, opticReticle, windText } from './hold.js';
 import { escapeHtml, formatFixed, formatShortDate, toIsoDate } from '../format.js';
-import { unitShort } from '../optics.js';
+import { opticUnit, unitShort } from '../optics.js';
 
 const toUnit = (mrad, unit) => (unit === 'moa' ? mrad * MOA_PER_MRAD : mrad);
 
@@ -18,7 +18,7 @@ const clk = (c, side) => (c === null || c === undefined ? '–' : c === 0 ? '0' 
  * alle drei für dieselben ranges. „je 1 m/s“ = |perMs − calm| (nur der Wind, ohne Drall-Abdrift).
  */
 export function buildDopeCard({ title, zeroM = null, trued = null, weather, wind, lookAngleDeg = 0, date, optic = null, ranges, rows, calm, perMs }) {
-  const unit = optic && optic.unit === 'moa' ? 'moa' : 'mrad';
+  const unit = opticUnit(optic);
   const u = unitShort(unit);
   const w = weather || {};
   const meta = [

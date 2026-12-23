@@ -74,6 +74,9 @@ export function sanitizeOpticList(list) {
 }
 
 export const unitShort = (unit) => (unit === 'moa' ? 'MOA' : 'mrad');
+// Einheit einer Optik (ohne Optik bzw. Angabe mrad) und 1 Einheit in mrad
+export const opticUnit = (optic) => (optic && optic.unit === 'moa' ? 'moa' : 'mrad');
+export const unitMrad = (unit) => (unit === 'moa' ? 1 / MOA_PER_MRAD : 1);
 
 // Untertitel für Listen: "SFP · 0,1 mrad/Klick · 3–15× · VPA-2 MIL · Zero-Stop"
 export function describeOptic(o) {

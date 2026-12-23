@@ -9,7 +9,7 @@ import { findCatalogOptic, unitShort } from '../../core/optics.js';
 import { byId } from '../dom.js';
 import { hideModal, showModal } from '../modal.js';
 import { refreshView } from '../router.js';
-import { currentCombo, magOf, magText, opticOf, scaleOf, sfpOf, state } from './calcState.js';
+import { currentCombo, magOf, magText, opticOf, scaleOf, sfpOf, state, update } from './calcState.js';
 
 // Absehen-Grafik: was zuletzt gezeichnet wurde (für das Vollbild) und Zoom/Ausschnitt im Vollbild
 let retView = null;
@@ -96,7 +96,7 @@ function renderReticleOpts() {
   btn('night', 'Nacht', state.retNight);
 }
 
-export function setReticleView(v) {
+function setReticleView(v) {
   if (!retView) return;
   const view = v === 'auto' || !retView.ffp ? v : Number(v);
   const ok = retView.ffp ? view === 'auto' || retView.ffp.mags.includes(view) : (reticleViews(retView.drawable) || []).some(o => o.key === view);
@@ -237,7 +237,7 @@ function zoomReticle(factor, at = null) {
 
 // Knöpfe: Ausschnitt auf die Mitte zwischen Absehen-Mitte und X (bzw. „ohne Korrektur“) legen;
 // passt beides nicht mehr hinein, auf diesen Punkt
-export function stepReticleZoom(factor) {
+function stepReticleZoom(factor) {
   if (!retView) return;
   retZoom.z = Math.min(MAX_RET_ZOOM, Math.max(1, retZoom.z * factor));
   const half = retView.frame.half / retZoom.z;
@@ -264,7 +264,7 @@ function clampPan() {
   retZoom.cy = Math.min(f.cy + lim, Math.max(f.cy - lim, retZoom.cy));
 }
 
-export function openReticleModal() {
+function openReticleModal() {
   if (!retView) return;
   retZoom.z = 1;
   showModal('balRetModal', { dismiss: closeReticleModal });
@@ -272,7 +272,7 @@ export function openReticleModal() {
   byId('btnBalRetClose').focus();
 }
 
-export function closeReticleModal() {
+function closeReticleModal() {
   hideModal('balRetModal');
   byId('balRetStage').innerHTML = '';
 }
@@ -288,7 +288,7 @@ function stagePoint(clientX, clientY) {
 }
 
 // Zwei Finger: zoomen; ein Finger/Maus: verschieben; Doppeltipp: ganz zeigen; Mausrad: zoomen
-export function bindReticleGestures() {
+function bindReticleGestures() {
   const stage = byId('balRetStage');
   const pointers = new Map();
   let pinch = null;
@@ -337,4 +337,25 @@ export function bindReticleGestures() {
     e.preventDefault();
     zoomReticle(e.deltaY < 0 ? 1.25 : 0.8, stagePoint(e.clientX, e.clientY));
   }, { passive: false });
+}
+
+export function bindReticleEvents() {
+  byId('balRetOpts').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-opt]');
+    if (!b) return;
+    update(() => {
+      if (b.dataset.opt === 'night') state.retNight = !state.retNight;
+      else state.retLabels = b.dataset.opt;
+    });
+  });
+  ['balRetView', 'balRetModalView'].forEach(id => byId(id).addEventListener('click', (e) => {
+    const b = e.target.closest('[data-view]');
+    if (b) setReticleView(b.dataset.view);
+  }));
+  byId('btnBalRetBig').addEventListener('click', openReticleModal);
+  byId('balRetMini').addEventListener('click', openReticleModal);
+  byId('btnBalRetClose').addEventListener('click', closeReticleModal);
+  byId('btnBalRetZoomIn').addEventListener('click', () => stepReticleZoom(1.5));
+  byId('btnBalRetZoomOut').addEventListener('click', () => stepReticleZoom(1 / 1.5));
+  bindReticleGestures();
 }

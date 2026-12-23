@@ -7,15 +7,14 @@ import {
 } from '../../core/ballistics/hold.js';
 import { drawableReticle, markScale } from '../../core/ballistics/reticleDraw.js';
 import { buildSetup, computeShots } from '../../core/ballistics/shots.js';
+import { weatherClock } from '../../core/ballistics/weather.js';
 import { comboLabel } from '../../core/combos.js';
 import { dbGetMeta } from '../../core/db.js';
 import { formatFixed } from '../../core/format.js';
 import { store } from '../../store.js';
+import { comboRefs } from '../comboStore.js';
 import { persist } from '../persist.js';
 import { refreshView } from '../router.js';
-
-// Zahl mit Komma; gerundete Null ohne Minus („0,0“ statt „−0,0“)
-export const refs = () => ({ weapons: store.customWeapons, optics: store.customOptics, ammo: store.customAmmo });
 
 export let state = sanitizeCalcState(null);
 let loaded = false;
@@ -35,7 +34,7 @@ export function saveSoon() {
 }
 
 export function combos() {
-  const r = refs();
+  const r = comboRefs();
   return [...store.customCombos]
     .map(c => ({ c, label: comboLabel(c, r) }))
     .sort((a, b) => a.label.localeCompare(b.label, 'de'));
@@ -82,15 +81,18 @@ export function weatherOf(combo) {
     tempC: state.tempC ?? zeroT,
     pressureHpa: state.pressureHpa ?? zeroP,
     humidity: state.humidity ?? STANDARD_WEATHER.humidity,
+    humiditySet: state.humidity !== null, // sonst Standard-Feuchte: nicht anzeigen und nicht am Messpunkt speichern
     fromZero: state.tempC === null && state.pressureHpa === null && state.humidity === null
   };
 }
 
-export const weatherLine = (w) => `${formatFixed(w.tempC, 0)} °C · ${formatFixed(w.pressureHpa, 0)} hPa${state.humidity !== null ? ` · ${formatFixed(w.humidity, 0)} %` : ''}`;
+export const weatherLine = (w) => `${formatFixed(w.tempC, 0)} °C · ${formatFixed(w.pressureHpa, 0)} hPa${w.humiditySet ? ` · ${formatFixed(w.humidity, 0)} %` : ''}`;
+// … mit Herkunft: „(Fleck)“ bzw. „(online 14:30)“
+export const weatherText = (w) => `${weatherLine(w)}${w.fromZero ? ' (Fleck)' : state.weatherAt ? ` (online ${weatherClock(state.weatherAt)})` : ''}`;
 
 // Rechnung für die Entfernungen mit Wetter, Wind und Winkel des Rechners
 export function compute(combo, ranges) {
-  const { ok, missing, hints, setup, baseSetup, truing } = buildSetup(combo, refs());
+  const { ok, missing, hints, setup, baseSetup, truing } = buildSetup(combo, comboRefs());
   if (!ok) return { ok: false, missing, hints };
   const w = weatherOf(combo);
   const result = computeShots(setup, {

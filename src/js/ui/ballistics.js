@@ -2,33 +2,22 @@
 // Eingaben (Kombination, Entfernung, Wind, Wetter, je Kombination Ausgabe/Vergrößerung/Raster) merkt sich nur
 // dieses Gerät (Meta „ballisticsCalc“, nicht abgeglichen, nicht im Backup).
 // Aufgeteilt nach Themen in ui/ballistics/ (calcState, view, reticle, dopeCardExport, dope, truing, weatherDialog);
-// hier: Bedienung binden, Info der Startseite und die Funktionen, die andere Teile der App brauchen.
+// jedes Teilmodul verbindet seine Knöpfe selbst. Hier: Bedienung des Rechners und Info der Startseite.
 import { magRange, sanitizeGrid } from '../core/ballistics/hold.js';
 import { comboLabel } from '../core/combos.js';
 import { toNumberOrNull } from '../core/util.js';
 import { store } from '../store.js';
-import { byId } from './dom.js';
-import { currentCombo, distanceOf, gridOf, opticOf, refs, state, update } from './ballistics/calcState.js';
-import {
-  closeDopeDialog, confirmDeleteDope, dp, openDopeDialog, renderDopeDialog, saveDopeDialog, switchDopeUnit,
-  updateDopeNeed
-} from './ballistics/dope.js';
-import { printDopeCard, shareDopeCard } from './ballistics/dopeCardExport.js';
-import {
-  bindReticleGestures, closeReticleModal, openReticleModal, setReticleView, stepReticleZoom
-} from './ballistics/reticle.js';
-import { applyTrue, closeTrueDialog, openTrueDialog, toggleTruePoint, undoTrue } from './ballistics/truing.js';
-import { closeWeatherDialog, openWeatherDialog, weatherDialogOk } from './ballistics/weatherDialog.js';
-
-// Von anderen Teilen der App gebraucht (Start, Ansicht wechseln, Zurück-Taste)
-export { loadBallisticsCalc } from './ballistics/calcState.js';
-export { closeDopeDialog } from './ballistics/dope.js';
-export { closeReticleModal } from './ballistics/reticle.js';
-export { closeTrueDialog } from './ballistics/truing.js';
+import { currentCombo, distanceOf, gridOf, opticOf, state, update } from './ballistics/calcState.js';
+import { bindDopeEvents } from './ballistics/dope.js';
+import { bindDopeCardEvents } from './ballistics/dopeCardExport.js';
+import { bindReticleEvents } from './ballistics/reticle.js';
+import { bindTruingEvents } from './ballistics/truing.js';
 import { renderBallisticsView } from './ballistics/view.js';
-import { registerView } from './router.js';
-export { renderBallisticsView };
-export { closeWeatherDialog } from './ballistics/weatherDialog.js';
+import { bindWeatherEvents } from './ballistics/weatherDialog.js';
+import { comboRefs } from './comboStore.js';
+import { byId } from './dom.js';
+import { newRecord, openRecordEditor } from './itemPage.js';
+import { registerView, switchView } from './router.js';
 
 /* -------------------------------- Eingaben -------------------------------- */
 
@@ -70,10 +59,24 @@ function pickClock(target) {
   });
 }
 
-export function bindBallisticsEvents(goToCombos, goToFeatures) {
+// Kombination anlegen/bearbeiten: Datensatz-Seite im Bearbeiten-Modus, Zurück führt zum Rechner
+function editCombo(id) {
+  if (id) openRecordEditor('combo', id);
+  else newRecord('combo');
+}
+
+export function bindBallisticsEvents() {
   registerView('ballistics', { render: renderBallisticsView });
-  byId('btnBalEmptyGo').addEventListener('click', () => (store.ballisticsEnabled ? goToCombos(null) : goToFeatures()));
-  byId('btnBalEditCombo').addEventListener('click', () => goToCombos(state.comboId));
+  bindDopeEvents();
+  bindDopeCardEvents();
+  bindReticleEvents();
+  bindTruingEvents();
+  bindWeatherEvents();
+  byId('btnBalEmptyGo').addEventListener('click', () => {
+    if (store.ballisticsEnabled) editCombo(null);
+    else switchView('backup:features', { openSection: 'backupFeatures' });
+  });
+  byId('btnBalEditCombo').addEventListener('click', () => editCombo(state.comboId));
   byId('balCombo').addEventListener('change', (e) => update(() => { state.comboId = e.target.value; }));
   byId('btnBalDistMinus').addEventListener('click', () => stepDistance(-1));
   byId('btnBalDistPlus').addEventListener('click', () => stepDistance(1));
@@ -93,31 +96,6 @@ export function bindBallisticsEvents(goToCombos, goToFeatures) {
     state.humidity = null;
     state.weatherAt = null;
   }));
-  byId('btnBalFetchWeather').addEventListener('click', openWeatherDialog);
-  byId('btnBalShareTable').addEventListener('click', shareDopeCard);
-  byId('btnBalDopeAdd').addEventListener('click', openDopeDialog);
-  byId('btnBalDopeCancel').addEventListener('click', closeDopeDialog);
-  byId('btnBalDopeClose').addEventListener('click', closeDopeDialog);
-  byId('btnBalDopeSave').addEventListener('click', saveDopeDialog);
-  ['balDopeValue', 'balDopeCm'].forEach(id => byId(id).addEventListener('input', () => updateDopeNeed()));
-  byId('balDopeUnit').addEventListener('click', (e) => { const b = e.target.closest('[data-unit]'); if (b) switchDopeUnit(b.dataset.unit); });
-  byId('balDopeDir').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-dir]');
-    if (!b) return;
-    dp.dir = Number(b.dataset.dir);
-    renderDopeDialog();
-  });
-  byId('balDopeList').addEventListener('click', (e) => { const b = e.target.closest('[data-delete]'); if (b) confirmDeleteDope(b.dataset.delete); });
-  byId('btnBalTrue').addEventListener('click', openTrueDialog);
-  byId('btnBalTrueClose').addEventListener('click', closeTrueDialog);
-  byId('btnBalTrueX').addEventListener('click', closeTrueDialog);
-  byId('btnBalTrueApply').addEventListener('click', applyTrue);
-  byId('btnBalTrueUndo').addEventListener('click', undoTrue);
-  byId('balTruePts').addEventListener('change', (e) => { const c = e.target.closest('[data-use]'); if (c) toggleTruePoint(c.dataset.use, c.checked); });
-  byId('btnBalPrintTable').addEventListener('click', printDopeCard);
-  byId('btnBalWxCancel').addEventListener('click', closeWeatherDialog);
-  byId('btnBalWxClose').addEventListener('click', closeWeatherDialog);
-  byId('btnBalWxOk').addEventListener('click', weatherDialogOk);
   byId('balMode').addEventListener('click', (e) => {
     const b = e.target.closest('[data-mode]');
     const combo = currentCombo();
@@ -148,24 +126,6 @@ export function bindBallisticsEvents(goToCombos, goToFeatures) {
   byId('balClicks').addEventListener('input', (e) => setClicks(Number(e.target.value)));
   byId('btnBalClicksMinus').addEventListener('click', () => setClicks(Number(byId('balClicks').value) - 1));
   byId('btnBalClicksPlus').addEventListener('click', () => setClicks(Number(byId('balClicks').value) + 1));
-  byId('balRetOpts').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-opt]');
-    if (!b) return;
-    update(() => {
-      if (b.dataset.opt === 'night') state.retNight = !state.retNight;
-      else state.retLabels = b.dataset.opt;
-    });
-  });
-  ['balRetView', 'balRetModalView'].forEach(id => byId(id).addEventListener('click', (e) => {
-    const b = e.target.closest('[data-view]');
-    if (b) setReticleView(b.dataset.view);
-  }));
-  byId('btnBalRetBig').addEventListener('click', openReticleModal);
-  byId('balRetMini').addEventListener('click', openReticleModal);
-  byId('btnBalRetClose').addEventListener('click', closeReticleModal);
-  byId('btnBalRetZoomIn').addEventListener('click', () => stepReticleZoom(1.5));
-  byId('btnBalRetZoomOut').addEventListener('click', () => stepReticleZoom(1 / 1.5));
-  bindReticleGestures();
   // Zahlenfelder: beim Verlassen bzw. Enter übernehmen; ungültige Eingaben stellt die Anzeige wieder her
   const fields = {
     balDistance: () => { const n = readNumber('balDistance', 5, 2000); if (n !== null) state.distanceM = Math.round(n); },
@@ -199,5 +159,5 @@ export function ballisticsHomeInfo() {
   const combo = currentCombo();
   if (!combo) return 'Kombination anlegen';
   const dist = state.distanceM;
-  return `${comboLabel(combo, refs())}${dist ? ` · zuletzt ${dist} m` : ''}`;
+  return `${comboLabel(combo, comboRefs())}${dist ? ` · zuletzt ${dist} m` : ''}`;
 }

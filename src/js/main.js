@@ -20,7 +20,8 @@ import { bindBackupEvents } from './ui/backup.js';
 import { bindSettingsNav } from './ui/settingsNav.js';
 import { initNavHistory } from './ui/navHistory.js';
 import { bindRecordEvents } from './ui/record.js';
-import { loadBallisticsCalc } from './ui/ballistics.js';
+import { bindBallisticsEvents } from './ui/ballistics.js';
+import { loadBallisticsCalc } from './ui/ballistics/calcState.js';
 import { bindMasterEvents } from './ui/master.js';
 import { bindProofEvents } from './ui/proof.js';
 import { renderCanvas } from './ui/preview.js';
@@ -65,7 +66,7 @@ const BIND_EVENTS = [
   bindNavigationEvents, bindDialogEvents, bindEditorEvents, bindExportEvents, bindLogbookEvents, bindStatsEvents,
   bindBackupEvents, bindSettingsNav, bindStorageEvents, bindAboutEvents, bindMasterEvents, bindEntryEvents, bindRecordEvents, bindProofEvents,
   bindCloudEvents, bindShotPlotEvents, bindMantisImportEvents, bindMoveRunEvents, bindSharedImportEvents, bindDeviceLinkEvents,
-  bindSuggestEvents, bindItemPageEvents
+  bindSuggestEvents, bindItemPageEvents, bindBallisticsEvents
 ];
 
 async function init() {

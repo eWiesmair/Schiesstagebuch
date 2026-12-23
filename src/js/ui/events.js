@@ -2,12 +2,11 @@
 // Die Bedienelemente der einzelnen Bereiche verbindet jeder Bereich selbst (bind…Events, Liste in main.js).
 import { store } from '../store.js';
 import { loadMasterTemplate } from './masterShare.js';
-import { bindBallisticsEvents } from './ballistics.js';
 import { dismissTopModal } from './modal.js';
 import { byId } from './dom.js';
 import { registerView, switchView } from './router.js';
 import { renderHomeView } from './home.js';
-import { newRecord, openRecordEditor, recordBack } from './itemPage.js';
+import { recordBack } from './itemPage.js';
 import { gotoMaster } from './master.js';
 import { openCaptureFromHome, startNewSession } from './editorSession.js';
 
@@ -25,11 +24,6 @@ export function bindNavigationEvents() {
     if (store.customCombos.length) switchView('ballistics');
     else gotoMaster('combos');
   });
-  // Kombination aus dem Rechner anlegen/bearbeiten: Datensatz-Seite im Bearbeiten-Modus, Zurück führt zum Rechner
-  bindBallisticsEvents((comboId) => {
-    if (comboId) openRecordEditor('combo', comboId);
-    else newRecord('combo');
-  }, () => switchView('backup:features', { openSection: 'backupFeatures' }));
   byId('homeAboutLink').addEventListener('click', () => {
     switchView('backup:about');
   });

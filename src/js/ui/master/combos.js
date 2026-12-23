@@ -3,15 +3,16 @@
 import { normalizeCaliber } from '../../core/ammo.js';
 import { buildSetup, checkRanges, computeShots, resultNotes } from '../../core/ballistics/shots.js';
 import { comboLabel, comboRowText, describeCombo, parseVelocityText, resolveCombo, sanitizeCombo, sanitizeComboList } from '../../core/combos.js';
+import { unitShort } from '../../core/optics.js';
 import { toNumberOrNull } from '../../core/util.js';
 import { MOA_PER_MRAD } from '../../core/shotPlot.js';
 import { store } from '../../store.js';
+import { comboRefs } from '../comboStore.js';
 import { addLine, addOption, byId, fillSelect } from '../dom.js';
 import { createMasterRow, emptyHint, registerMasterKind, saveMasterRecord, setError, setMasterSummary } from './common.js';
 import { compareAlphanumeric, formatFixed, formatPlain, sortByName } from '../../core/format.js';
 import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from '../itemPage.js';
 
-const refs = () => ({ weapons: store.customWeapons, optics: store.customOptics, ammo: store.customAmmo });
 // Klicks mit Richtung: "24 ↑", "3 ↓", "0"; ohne Klickwert "–"
 const clickText = (n) => (n === null ? '–' : (n === 0 ? '0' : `${Math.abs(n)} ${n > 0 ? '↑' : '↓'}`));
 
@@ -24,7 +25,7 @@ function renderComboList() {
     wrap.appendChild(emptyHint('Noch keine Kombinationen. Lege zuerst Waffe, Optik und Munition an, dann „+ Neue Kombination“.'));
     return;
   }
-  const r = refs();
+  const r = comboRefs();
   [...store.customCombos]
     .map(c => ({ c, label: comboLabel(c, r), text: comboRowText(c, r) }))
     .sort((a, b) => compareAlphanumeric(a.label, b.label))
@@ -124,7 +125,7 @@ function renderComboCheck() {
     body.textContent = 'Waffe, Optik und Munition wählen.';
     return;
   }
-  const { ok, missing, hints, setup } = buildSetup(rec, refs());
+  const { ok, missing, hints, setup } = buildSetup(rec, comboRefs());
   if (!ok) {
     body.textContent = `Für die Rechnung fehlt: ${missing.join(', ')}.`;
     return;
@@ -135,7 +136,7 @@ function renderComboCheck() {
     body.textContent = result.error;
     return;
   }
-  const unit = setup.optic.unit === 'moa' ? 'MOA' : 'mrad';
+  const unit = unitShort(setup.optic.unit);
   const factor = setup.optic.unit === 'moa' ? MOA_PER_MRAD : 1;
   const table = document.createElement('table');
   table.className = 'w-full tabular-nums';
@@ -188,7 +189,7 @@ async function saveComboForm() {
 
 // Detailseite (ui/itemPage.js)
 function comboFacts(c) {
-  const r = resolveCombo(c, refs());
+  const r = resolveCombo(c, comboRefs());
   const num = (v, unit) => (v === null || v === undefined ? '' : `${formatPlain(v)} ${unit}`);
   return [
     ['Waffe', r.weapon ? r.weapon.name : 'fehlt'], ['Kaliber', c.caliber], ['Optik', r.optic ? r.optic.name : 'fehlt'],
@@ -196,14 +197,14 @@ function comboFacts(c) {
     ['Visierhöhe', num(c.sightHeightMm, 'mm')], ['Fleck', num(c.zeroDistanceM, 'm')],
     ['Fleck-Temperatur', num(c.zeroTempC, '°C')], ['Fleck-Luftdruck', num(c.zeroPressureHpa, 'hPa')],
     ['V0 gemessen', num(c.measuredV0, 'm/s')], ['Bemerkung', c.remark],
-    ['Hinweis', describeCombo(c, refs()).includes('fehlt') ? describeCombo(c, refs()) : '']
+    ['Hinweis', describeCombo(c, comboRefs()).includes('fehlt') ? describeCombo(c, comboRefs()) : '']
   ];
 }
 
 export function bindComboEvents() {
   registerMasterKind({
     kind: 'combo', storeKey: 'customCombos', label: 'Kombination', section: 'masterCombos', newTitle: 'Neue Kombination', formId: 'comboForm',
-    name: (c) => comboLabel(c, refs()), title: (c) => comboLabel(c, refs()), facts: comboFacts,
+    name: (c) => comboLabel(c, comboRefs()), title: (c) => comboLabel(c, comboRefs()), facts: comboFacts,
     removeNote: 'Waffe, Optik und Munition bleiben erhalten.',
     render: renderComboList, open: openComboForm, close: closeComboForm, save: saveComboForm
   });
