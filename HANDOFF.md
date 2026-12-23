@@ -1,8 +1,9 @@
 # HANDOFF
-- **Datum:** 2026-12-23 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #228 „Sensor/Import N4: Laser Academy beim Bearbeiten getrennt“, Basis main nach #227) | **Status:** `stabil`
+- **Datum:** 2026-12-23 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #229 „Code-Analyse 2: Bereich 6 Grafiken“, Basis main nach #228) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR #228, Bereich 5 N4, sichtbar, Konzept-Bild freigegeben 1 A / 2 A):**
+- **Neu (dieser PR #229):** nur Doku. Analyse Bereich 6 Grafiken, Befunde G1–G9, Entscheide K1–K6 offen.
+- **#228 N4 (sichtbar, Konzept-Bild freigegeben 1 A / 2 A):**
   - Laser-Einträge beim Bearbeiten: Karte „Laser Academy“, je Durchgang Übung/Schuss/Dauer, kein „Ø Score“, kein „+ Durchgang hinzufügen“; Rückfragen nennen das Programm (`isLaserEntry`, `getSensorPrefix` in `core/sensor.js`).
   - Verschieben nur zu Einträgen ohne Durchgänge des anderen Programms (`core/moveRun.js`). Kartenkopf zählt leere Durchgänge nicht.
   - Verifiziert: Lint, Build, 865 Unit-Tests, volle E2E (neuer Test in `e2e/laserImport.spec.js`), Vergleichslauf: MantisX-Karte unverändert.
@@ -47,9 +48,9 @@
 - Gelten weiter: `editorChange.js` getrennt von `editorSession.js`; Filter/Kennzahlen in `core/analysis.js`; `importShotLink` eigener Ablauf; neue Stammdaten-Liste = `MASTER_LISTS` + `SYNC_LIST_KINDS`; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- Code-Analyse 2: Bereich 5 abgeschlossen; Bereich 6 nicht analysiert. Rest-Kreise (`madge` 6): Erfassen, Eintrag/Export, Cloud.
-- „Neuer Eintrag“/„Als Vorlage“ aus einem Laser-Eintrag übernimmt das Sensor-Häkchen (neuer Eintrag mit leeren „MantisX-Daten“, `pickTemplateFields`); Entscheid offen.
-- Laser-Einträge ohne Ringtreffer: erste Kennzahl „– Ø Score“ statt „– Ø Ring“ (`getSensorKpis`; Karte, Tagebuch, Ansicht, Grafik); Entscheid offen.
+- Code-Analyse 2: Bereich 5 abgeschlossen; Bereich 6 wartet auf die Entscheide K1–K6. Rest-Kreise (`madge` 6): Erfassen, Eintrag/Export, Cloud.
+- „Neuer Eintrag“/„Als Vorlage“ aus einem Laser-Eintrag übernimmt das Sensor-Häkchen (neuer Eintrag mit leeren „MantisX-Daten“, `pickTemplateFields`); Entscheid K5 offen.
+- Laser-Einträge ohne Ringtreffer: erste Kennzahl „– Ø Score“ statt „– Ø Ring“ (`getSensorKpis`; Karte, Tagebuch, Ansicht, Grafik); Entscheid K5 offen.
 - „Scheibe wechseln“ (Wertungsmodus mit kleinerem Höchstwert) ohne eigenen E2E-Test (gleicher Baustein `confirmHitLoss`).
 - ESLint erkennt fehlende Exporte nicht (nur der Build); nach Export-Änderungen immer `npm run build`.
 - UI-Module ohne Unit-Tests; nur über E2E abgesichert.
@@ -61,4 +62,5 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2 (inkl. Chip-Stile in 8 Dateien), Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Bereich 6 (Grafiken, `core/canvas.js` und `core/canvas/`) analysieren, Abschnitt 6 in `docs/Code-Analyse-2.md`, danach für Entscheide anhalten.
+- Entscheide K1–K6 des Nutzers abwarten (Tabelle in `docs/Code-Analyse-2.md` Abschnitt 6).
+- Danach umsetzen, empfohlene Reihenfolge K5 (sichtbar) → K4 → K1 → K2 → K3, je eigener PR mit Bildvergleich vorher/nachher.
