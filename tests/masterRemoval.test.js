@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { getScoringLabel } from '../src/js/core/entry.js';
 import {
   describeRemovalBlock, describeRemovalQuestion, MASTER_REMOVAL_KINDS, planMasterRemoval, restoreRemoved
 } from '../src/js/core/masterRemoval.js';
+import { cloneSessionToEditor } from '../src/js/core/model.js';
 
 const data = {
   sessions: [{ id: 's1', weaponId: 'w1', ammoId: 'a1', rangeId: 'r1', scoringProfileId: 'p1' }, { id: 's2', weaponId: 'w1' }],
@@ -44,6 +46,33 @@ describe('Stammdaten löschen', () => {
     expect(planMasterRemoval('weapon', 'w1', data).sessions).toBe(2);
     expect(planMasterRemoval('club', 'x', data)).toEqual({ blockers: [], sessions: 0 });
     expect(planMasterRemoval('unbekannt', 'x', {})).toEqual({ blockers: [], sessions: 0 });
+  });
+
+  it('Wertungsmodus: zählt Einträge mit fehlender oder veralteter ID wie das Tagebuch', () => {
+    const scoringProfiles = [
+      { id: 'neu', name: 'Fallscheibe', mode: 'plates', ipscFactor: 'minor', targetType: 'plate' },
+      { id: 'ringe', name: 'Präzision', mode: 'rings', targetType: 'target', targetId: 'tg_precision_x' }
+    ];
+    const plates = { sessionType: 'training', scoringMode: 'plates', targetType: 'plate' };
+    const sessions = [
+      { id: 's1', ...plates, scoringProfileId: 'neu' },
+      { id: 's2', ...plates, scoringProfileId: 'geloescht' },
+      { id: 's3', ...plates, scoringProfileId: '' },
+      { id: 's4', scoringMode: 'plates' }, // alte Form ohne Art, Icon und ID
+      { id: 's5', ...plates, scoringProfileId: 'ringe' }, // vorhandene ID geht vor
+      { id: 's6', sessionType: 'training', scoringMode: 'rings', targetType: 'target' },
+      { id: 's7', sessionType: 'dryfire' }, // zeigt keine Wertung
+      null
+    ];
+    const count = (id) => planMasterRemoval('profile', id, { sessions, scoringProfiles }).sessions;
+    expect(count('neu')).toBe(4);
+    expect(count('ringe')).toBe(2);
+    // Wie im Tagebuch: jeder Eintrag zählt bei dem Modus, dessen Name dort steht
+    sessions.filter(s => s && s.sessionType !== 'dryfire').forEach(s => {
+      const name = getScoringLabel(cloneSessionToEditor(s), scoringProfiles);
+      const id = scoringProfiles.find(p => p.name === name).id;
+      expect(planMasterRemoval('profile', id, { sessions: [s], scoringProfiles }).sessions).toBe(1);
+    });
   });
 
   it('Texte: Sperre und Rückfrage', () => {

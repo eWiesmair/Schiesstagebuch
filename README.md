@@ -64,7 +64,8 @@ zum Formular – und **Löschen**. „+ Neu“ öffnet direkt das Formular. Nach
 Zurück (Knopf, Zurück-Taste, Escape) geht Bearbeiten → Details → Liste; mit ungespeicherten Änderungen fragt die App
 erst „Änderungen verwerfen?“. **Verwendet in** (zugeklappt, Zählung als Pille; aus `core/masterRemoval.js`): Waffe und
 Munition – Kombinationen und Anzahl der Einträge, Optik – Kombinationen, Scheibe – Wertungsmodi, Wertungsmodus und
-Schießstand – Anzahl der Einträge; Waffe, Scheibe und Schießstand auch Scheibenkarten. Schützendaten lassen sich nicht löschen.
+Schießstand – Anzahl der Einträge; Waffe, Scheibe und Schießstand auch Scheibenkarten. Einträge zählen beim
+Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu angelegt wurde). Schützendaten lassen sich nicht löschen.
 
 - **Erfassen** – Training, Bewerb, DryFire, Weiterbildung oder Siegerehrung erfassen (Tabs *Treffer* und *Setup*). Vom Home-Screen startet immer eine
   leerer Eintrag (bei ungespeichertem Eintrag: *Fortsetzen* oder *Verwerfen & neu*). Aktionen als Icons oben in der
