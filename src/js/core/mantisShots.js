@@ -19,7 +19,6 @@ export const MAX_MANTIS_SHOTS = 1000;
 const MAX_VALUE = 99999;
 const MAX_ANGLE = 360;
 
-
 // Zahlenfelder: Schlüssel → { Spalte im Export, Nachkommastellen, kleinster Wert, 0 entfällt }
 const NUMBER_FIELDS = {
   s: { column: 'Score', digits: 1, min: 0, max: 100, dropZero: false },
@@ -38,7 +37,7 @@ function cleanNumber(value, { digits, min, max, dropZero }) {
   return roundTo(n, digits);
 }
 
-// Fehlerbild-Code wie bei den Fehlerbildern je Durchgang (normalizeSensorProblems)
+// Fehlerbild-Code, z. B. „HEELING“ (auch für die Fehlerbilder je Durchgang, normalizeSensorProblems)
 export function normalizeMantisProblemCode(value) {
   const code = String(value === undefined || value === null ? '' : value).trim().toUpperCase().replace(/\s+/g, ' ').slice(0, 40);
   return code && /^[A-Z0-9 ._-]+$/.test(code) ? code : '';

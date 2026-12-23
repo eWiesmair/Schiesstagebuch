@@ -15,10 +15,14 @@ export function formatPlain(n) {
   return n === null || n === undefined || n === '' ? '' : String(n).replace('.', ',');
 }
 
-/** Auf eine Nachkommastelle gerundet, ohne feste Stellen („12“, „12,5“) – z. B. mm im Trefferbild. */
-export function formatMm1(v) {
-  return String(Math.round(v * 10) / 10).replace('.', ',');
+/** Gerundet auf höchstens `digits` Nachkommastellen, ohne überflüssige Nullen („12“, „12,5“, „3,01“). */
+export function formatUpTo(v, digits) {
+  const f = 10 ** digits;
+  return String(Math.round(v * f) / f).replace('.', ',');
 }
+
+/** mm im Trefferbild: höchstens eine Nachkommastelle („12“, „12,5“). */
+export const formatMm1 = (v) => formatUpTo(v, 1);
 
 export function formatGermanDecimal(num) {
   return Number(num || 0).toFixed(1).replace('.', ',');

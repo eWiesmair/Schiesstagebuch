@@ -12,6 +12,7 @@ import { store } from '../store.js';
 import { setSectionSummary } from './collapsible.js';
 import { byId } from './dom.js';
 import { openConfirm, showToast } from './dialogs.js';
+import { refreshAfterMasterImport } from './masterRefresh.js';
 import { refreshSessionsFromDb } from './sessionStore.js';
 import { moveSessionsToTrash } from './trash.js';
 
@@ -27,10 +28,6 @@ function captureState() {
   });
   return { sessions: store.sessions.slice(), meta };
 }
-
-let refreshViews = async () => {};
-// Ansichten nach einem Rückgängig neu zeichnen (ui/masterShare.js: refreshAfterMasterImport; vermeidet einen Import-Zyklus)
-export function setImportUndoRefresh(fn) { refreshViews = fn; }
 
 export async function loadImportUndo() {
   const undo = sanitizeImportUndo(await dbGetMeta(IMPORT_UNDO_META_KEY, null));
@@ -59,7 +56,7 @@ async function applyUndoPlan(plan, { toTrash = true } = {}) {
     store[storeKey(key)] = value;
   }
   await refreshSessionsFromDb();
-  await refreshViews();
+  await refreshAfterMasterImport();
 }
 
 /**
@@ -102,7 +99,6 @@ async function rollback(label, before) {
 export function showImportToast(message, undo) {
   showToast(message, undo ? { action: { label: 'Rückgängig', run: confirmImportUndo } } : {});
 }
-
 
 function confirmImportUndo() {
   const undo = store.importUndo;

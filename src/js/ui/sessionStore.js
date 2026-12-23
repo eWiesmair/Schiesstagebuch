@@ -5,8 +5,8 @@ import { fillImportName } from '../core/mantisImport.js';
 import { linkAllSessions, linkSessionRefs } from '../core/refs.js';
 import { clampFutureTimestamps, upgradeSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
+import { fillDatalist } from './dom.js';
 import { saveDraftToLocal } from './draft.js';
-import { renderDatalists } from './editor.js';
 import { refreshView } from './router.js';
 
 const masterData = () => ({ weapons: store.customWeapons, ammo: store.customAmmo, ranges: store.customRanges });
@@ -96,6 +96,7 @@ export function removeStoreSessions(ids) {
 
 // Ansichten, die vom Tagebuch abhängen, neu zeichnen
 export function renderSessionViews() {
-  renderDatalists();
+  // Vorschläge für den Bewerbsnamen aus den bisherigen Einträgen
+  fillDatalist('competitionNameDatalist', store.sessions.map(s => String(s.competitionName || '').trim()).sort());
   refreshView('home', 'logbook', 'stats', 'backup');
 }

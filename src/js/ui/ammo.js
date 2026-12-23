@@ -4,7 +4,6 @@ import { getAmmoForWeapon as selectAmmoForWeapon } from '../core/weapons.js';
 import { store } from '../store.js';
 import { addCurrentOption, addOption, byId, CURRENT_OPTION, fillSelect } from './dom.js';
 import { markDirty } from './draft.js';
-import { renderDatalists } from './editor.js';
 import { persist } from './persist.js';
 
 /* ---------- Munitions-Datensätze: Auswahl und Kaliber-Filter ---------- */
@@ -33,7 +32,6 @@ export function groupAmmoByCaliber(list) {
 
 export async function persistCustomAmmo() {
   await persist('customAmmo', store.customAmmo);
-  renderDatalists();
 }
 
 // Munition des Eintrags setzen (null = keine)

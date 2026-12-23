@@ -2,7 +2,7 @@
 import { formatShortDate } from '../core/format.js';
 import { isShootingSession } from '../core/sessionType.js';
 import { store } from '../store.js';
-import { byId, fillDatalist } from './dom.js';
+import { byId } from './dom.js';
 import { renderSetupUI } from './editorSetup.js';
 import { renderRoundsUI } from './hits.js';
 import { renderCanvas } from './preview.js';
@@ -41,11 +41,6 @@ export function renderSessionStatusUI() {
   saveBtn.title = saveTitle;
   saveBtn.setAttribute('aria-label', saveTitle);
   renderSensorMoveUI(); // Verschieben nur ohne offene Änderungen
-}
-
-// Vorschläge für Freitextfelder (Bewerbsname) aus bisherigen Einträgen
-export function renderDatalists() {
-  fillDatalist('competitionNameDatalist', store.sessions.map(s => String(s.competitionName || '').trim()).sort());
 }
 
 export function renderTabsUI() {

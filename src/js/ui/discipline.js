@@ -1,7 +1,7 @@
 // Setup: Art (Training, Bewerb, DryFire, Weiterbildung, Siegerehrung) mit ihren Feldern, Runden × Schuss und Scheibe (aus dem Wertungsmodus).
 import { SESSION_TYPE_PICKER_ORDER, SESSION_TYPES } from '../core/constants.js';
 import { awardResultUnit, COMPETITION_REPORT_MAX, normalizeAwardResult, normalizePlacementNumber } from '../core/competition.js';
-import { createSensorRun, isEmptySensorRun } from '../core/sensor.js';
+import { filledRuns } from '../core/sensor.js';
 import { clearRows, countHits, countHitsOutside, getTargetPlan, normalizeRounds, normalizeShotCount, reshapeIpscRows, resolveFormat } from '../core/model.js';
 import { describeFormat, describeFormatLong, getRoundsCount, getShotsPerRound, isPlates, isRingMode } from '../core/scoring.js';
 import { describeTarget, getInnerLabel } from '../core/targets.js';
@@ -35,7 +35,7 @@ function setSessionType(type) {
     commitEditorChange(`${t.label} gewählt`);
   };
   const hits = t.shooting ? 0 : countHits(st.rounds);
-  const runs = t.sensor || !st.sensor ? 0 : (st.sensorRuns || []).filter(r => !isEmptySensorRun(createSensorRun(r))).length;
+  const runs = t.sensor || !st.sensor ? 0 : filledRuns(st.sensorRuns).length;
   const lost = [
     hits ? `${plural(hits, 'eingetragener Treffer wird', 'eingetragene Treffer werden')} entfernt.` : '',
     runs ? `${plural(runs, 'MantisX-Durchgang wird', 'MantisX-Durchgänge werden')} entfernt.` : ''

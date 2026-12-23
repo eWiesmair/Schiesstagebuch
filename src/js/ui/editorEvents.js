@@ -19,7 +19,8 @@ import { isShotPlotOpen } from './shotPlot.js';
 import { registerView } from './router.js';
 
 export function bindEditorEvents() {
-  registerView('editor'); // Erfassen: zeichnet sich bei jeder Änderung selbst (renderAllEditorUI)
+  // Erfassen zeichnet sich bei jeder Änderung selbst; über refreshView nur, wenn der Eintrag von außen ersetzt wurde
+  registerView('editor', { render: renderAllEditorUI, open: () => {} });
   onDirtyChange(renderSessionStatusUI); // Status-Pille
   byId('btnEditorBack').addEventListener('click', returnFromEditorToEntry);
   byId('btnSaveSession').addEventListener('click', () => saveCurrentSession(false));

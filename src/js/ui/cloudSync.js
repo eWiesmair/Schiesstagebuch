@@ -22,7 +22,7 @@ import {
 import { formatDateTime, plural } from '../core/format.js';
 import { sanitizeJournal } from '../core/journal.js';
 import { deleteAllRecords, listRecords, listRecordsSince, putRecord } from '../cloud/firebase.js';
-import { refreshAfterMasterImport } from './masterShare.js';
+import { refreshAfterMasterImport } from './masterRefresh.js';
 import { getCloudContext, waitForCloud } from './cloud.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';

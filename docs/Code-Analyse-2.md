@@ -21,7 +21,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 | 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | ✅ Analyse (2026-12-20), Entscheide D1–D5 (alle A) und Umsetzung T1–T9 (#211–#215); T10 ➖ |
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | Analyse ✅ (2026-12-21), Entscheide R1–R6 ✅ (alle A) · Umsetzung: R3+R2 ✅ (#217), R4 ✅ (#218), R1 ✅ (#219) |
 | 4 | Ballistik (Rechner, Messpunkte, Abgleich, Absehen, Schusstafel) | 3.700 | Analyse ✅ (2026-12-21), Entscheide L1–L5 ✅ (alle A) · Umsetzung: L1 ✅ (#221), L3 ✅ (#222), L2 ✅ (#223); B6 ➖ |
-| 5 | Sensor und Import (MantisX, Laser) | 2.700 | Analyse ✅ (2026-12-23) · Entscheide N1–N5 ❓ offen |
+| 5 | Sensor und Import (MantisX, Laser) | 2.700 | Analyse ✅ (2026-12-23), Entscheide N1–N5 ✅ (alle A) · Umsetzung: N3 ✅ (#225), N1 ⏳, N2 ⏳, N4 ⏳ |
 | 6 | Grafiken (Canvas) | 1.500 | noch nicht analysiert |
 
 Gesamt: 141 JS-Module, ca. 28.000 Zeilen. Größte JS-Datei `ui/cloudSync.js` (703, nach #218: 625), größte HTML-Ansicht `views/master.html` (801, nach S5: 183).
@@ -677,7 +677,9 @@ Umfang:
 
 M1–M6 ändern nichts Sichtbares. Nur M7 ist sichtbar.
 
-### M1 `core/mantisImport.js` mischt fünf Themen – ❓
+Vergleichslauf für die Umbauten: 145 Zustände der Importe, der Karte im Erfassen, der Eintragsansicht, des Verschiebens und von „Rückgängig“ (HTML, Eingaben und Datenbankinhalt) sowie 15 Bilder, jeweils vor und nach dem Umbau.
+
+### M1 `core/mantisImport.js` mischt fünf Themen – ⏳ (N1)
 
 Mittel.
 - In der Datei stehen:
@@ -693,14 +695,14 @@ Mittel.
   - `core/sensorImportPlan.js`: bekannte und gelöschte IDs, Waffe zuordnen, planen, Texte, `fillImportName`.
 - Die Funktionen bleiben unverändert, die Unit-Tests ziehen mit um.
 
-### M2 Sessions einlesen: gleicher Ablauf 2× – ❓
+### M2 Sessions einlesen: gleicher Ablauf 2× – ⏳ (N1)
 
 Klein.
 - `readMantisSessions` und `readLaserSessions` enthalten denselben Rahmen: Schüsse je Session-ID sammeln, ID und Startzeit prüfen, doppelte IDs überspringen, Datum bestimmen, nach Startzeit sortieren.
 - Verschieden sind nur die Spalte der Startzeit, das ID-Präfix und der Bau des Durchgangs.
 - Empfehlung: `readExportSessions(sessionRows, shotRows, { startColumn, build })` in `core/sensorCsv.js`; beide Leser liefern nur noch `build`.
 
-### M3 Import-Karte: Abfragen auf „Laser“ und Texte im UI – ❓
+### M3 Import-Karte: Abfragen auf „Laser“ und Texte im UI – ⏳ (N2)
 
 Mittel.
 - `createCsvImport` in `ui/mantisImport.js` ist gemeinsam, fragt aber innen an 7 Stellen nach der Quelle: Pflichtdatei, Leser, Tutorials, unbekannte Scheiben, Bedienung.
@@ -709,7 +711,7 @@ Mittel.
   - Die Unterschiede als Angaben je Quelle übergeben (`read`, `needsShots`, `extras`), wie bei den Funktions-Schaltern. Der gemeinsame Teil kennt dann keine Quelle mehr.
   - `describeImportDay(day)` neben `describeMantisPlan` in den Kern, mit Unit-Tests und `MAX_SENSOR_RUNS`.
 
-### M4 Kleine Doppelungen – ❓
+### M4 Kleine Doppelungen – ✅ (#225)
 
 Klein.
 
@@ -722,7 +724,14 @@ Klein.
 | Texte aus dem Import („MantisX-Import · Ø Ziehzeit …“) | `describeImportExtras`, `describeLaserExtras` in `ui/sensor.js` | neben `describeSensorRun` in den Kern, mit Unit-Test |
 | Kommentar an falscher Stelle | „Vorschläge für den Namen …“ über `SENSOR_PROBLEM_LABELS` in `constants.js` | verschieben |
 
-### M5 Import-Kreise und Rückruf – ❓
+- Umgesetzt (#225):
+  - `filledRuns(list)` in `core/sensor.js` an allen 10 Stellen; `isEmptySensorRun` prüft jetzt auch ungeprüfte Angaben, das Normalisieren davor entfällt.
+  - `rebuildSession(original, state, nowIso)` in `core/session.js` für Import und Verschieben.
+  - `formatUpTo(v, digits)` in `core/format.js`; `formatMm1` und `formatSensorSeconds` nutzen es.
+  - `describeImportExtras` steht in `core/sensor.js`, mit Unit-Test.
+  - Fehlerbild-Code nur noch in `normalizeMantisProblemCode`; Kommentar in `constants.js` verschoben.
+
+### M5 Import-Kreise und Rückruf – ✅ (#225)
 
 Klein.
 - `ui/moveRun.js` importiert `editor.js`, um nach dem Verschieben neu zu zeichnen. `sensor.js` öffnet `moveRun.js` und wird selbst von `editor.js` gezeichnet.
@@ -733,19 +742,29 @@ Klein.
   - `renderDatalists` nach `sessionStore.js`, der Aufruf in `ammo.js` entfällt.
   - `refreshAfterMasterImport` in ein eigenes kleines Modul. Backup, Cloud, Stammdaten-Datei und „Rückgängig“ rufen es direkt, der Rückruf entfällt.
 - An einer Kopie gemessen: `madge` 9 → 6 Kreise, das neue Modul erzeugt keinen neuen.
+- Umgesetzt (#225):
+  - „Erfassen“ meldet sein Zeichnen beim Router an, `moveRun.js` ruft `refreshView('editor')`. Der nie genutzte Rückruf `onMoved` ist weg.
+  - Die Vorschläge für den Bewerbsnamen füllt `renderSessionViews` in `sessionStore.js`.
+  - `refreshAfterMasterImport` steht in `ui/masterRefresh.js`; Backup, Cloud, Stammdaten-Datei und „Rückgängig“ importieren es direkt.
+  - `madge`: 9 → 6 Kreise (Erfassen 3, Eintrag/Export 2, Cloud 1).
 
-### M6 Zeichnung der Laser-Scheiben in der Eintragsansicht – ❓
+### M6 Zeichnung der Laser-Scheiben in der Eintragsansicht – ✅ (#225)
 
 Klein.
 - `ui/laserView.js` enthält den Laser-Bereich des Eintrags (Wand, Legende, Zeiten) und dazu rund 75 Zeilen reine Scheiben-Zeichnung. Die Stammdaten-Übersicht der Laser-Scheiben importiert deshalb aus der Eintragsansicht.
 - Empfehlung: Zeichnung nach `ui/laserSheet.js`, wie `ui/targetSvg.js` für die Ringscheiben.
 
-### M7 Laser-Einträge heißen im Erfassen „MantisX“ – ❓ (sichtbar)
+### M7 Laser Academy und MantisX beim Bearbeiten nicht getrennt – ⏳ (N4, sichtbar)
 
-Klein.
-- Ein importierter Laser-Academy-Eintrag heißt im Tagebuch, in der Ansicht und in der Grafik „Laser Academy“ (`getSensorName`). Beim Bearbeiten steht dagegen „MantisX“ im Kartentitel, am Häkchen, im Hinweistext und in den Rückfragen („MantisX-Durchgänge werden entfernt“).
-- Die zugeklappte Karte zählt auch leere Durchgänge: Direkt nach dem Setzen des Häkchens steht dort „1 Durchgang“, obwohl nichts eingetragen ist.
-- Empfehlung: Titel, Häkchen, Hinweis und Rückfragen bei reinen Laser-Einträgen aus `getSensorName`; im Kopf nur eingetragene Durchgänge zählen. Vor dem Bau ein Bild (Konzept-Karte).
+Mittel.
+- Laser Academy und MantisX sind zwei verschiedene Programme mit eigenen Exporten. Beim Import trennt die App sie (eigene Funktion, eigene Karte, eigene Einträge), beim Bearbeiten nicht: Beide benutzen dieselbe Karte.
+- Folgen (in der App bzw. am Kern nachgestellt):
+  - Karte, Häkchen, Hinweistext und Rückfragen sagen auch bei Laser-Einträgen „MantisX“. Tagebuch, Ansicht und Grafik sagen richtig „Laser Academy“.
+  - „Durchgang verschieben …“ bietet Einträge der jeweils anderen Software an. Ein gemischter Eintrag heißt danach „MantisX“.
+  - „+ Durchgang hinzufügen“ legt im Laser-Eintrag einen MantisX-Durchgang an.
+  - Laser-Durchgänge zeigen das Feld „Ø Score 0–100“, das es nur bei MantisX gibt.
+- Die zugeklappte Karte zählt leere Durchgänge mit: Direkt nach dem Setzen des Häkchens steht dort „1 Durchgang“.
+- Empfehlung: Laser-Einträge bekommen beim Bearbeiten eine Karte „Laser Academy“ ohne Score-Feld und ohne „+ Durchgang hinzufügen“. Verschieben nur innerhalb derselben Software. Im Kartenkopf zählen nur eingetragene Durchgänge. Vor dem Bau ein Bild (Konzept-Karte).
 
 ### M8 Bewusst so gelassen – ➖
 
@@ -754,12 +773,12 @@ Klein.
 - Die zwei Import-Karten in `backup.html` (je rund 45 Zeilen HTML) sind ähnlich, unterscheiden sich aber in Texten und Zusatzfeldern. Eine Vorlage dafür wäre mehr Aufwand als Nutzen.
 - Rechenzeit gemessen (Node, Cloud-Umgebung): Summen eines Eintrags mit 30 Durchgängen zu 60 Schuss 2 ms, Zielliste „Durchgang verschieben“ bei 300 Einträgen 80 ms. Kein Zwischenspeicher nötig.
 
-### Entscheidungen – ❓ offen
+### Entscheidungen – ✅ (Nutzer 2026-12-23: „mach alles so wie du es für korrekt und richtig empfindest“, N1–N5 je A)
 
 | # | Frage | Optionen | Empfehlung |
 |---|---|---|---|
 | N1 | Import-Kern (M1 + M2) | A: teilen in `sensorCsv.js`, `mantisImport.js`, `sensorImportPlan.js`, gemeinsamer Einlese-Rahmen · B: nur den Einlese-Rahmen zusammenlegen · C: lassen | A |
 | N2 | Import-Karte (M3) | A: Unterschiede als Angaben je Quelle, Tages-Texte in den Kern mit Unit-Tests · B: nur die Texte · C: lassen | A |
 | N3 | Kleinkram, Kreise, Laser-Zeichnung (M4 + M5 + M6) | A: alles · B: nur Kleinkram · C: lassen | A |
-| N4 | Bezeichnung bei Laser-Einträgen und Zählung im Kartenkopf (M7, sichtbar) | A: „Laser Academy“ statt „MantisX“, leere Durchgänge nicht zählen; vorher Bild zur Freigabe · B: lassen | A |
+| N4 | Laser Academy beim Bearbeiten (M7, sichtbar) | A: sauber trennen (eigene Karte ohne Score-Feld und ohne „+ Durchgang hinzufügen“, Verschieben nur innerhalb derselben Software), leere Durchgänge nicht zählen; vorher Bild zur Freigabe · B: nur die Bezeichnung · C: lassen | A |
 | N5 | Reihenfolge der PRs | A: N3 → N1 → N2 → N4, je eigener PR; N1–N3 ohne Konzept-Karte (nichts Sichtbares), selbst mergen bei grüner CI · B: N1–N3 in einem PR | A |

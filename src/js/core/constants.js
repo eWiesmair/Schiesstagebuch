@@ -108,7 +108,6 @@ export const MAX_MANTIS_SKIPPED = 300;
 export const MAX_MANTIS_DELETED = 5000;
 export const MAX_SENSOR_RUN_SHOTS = 9999;
 export const MAX_SENSOR_TIME = 99999;
-// Vorschläge für den Namen eines Durchgangs (dazu alle bisher eingetragenen)
 // Fehlerbilder der MantisX-App (Spalte „Problem“ im Schuss-Export) mit deutscher Bezeichnung;
 // unbekannte Codes erscheinen wie geliefert
 export const SENSOR_PROBLEM_LABELS = {
@@ -126,6 +125,7 @@ export const SENSOR_PROBLEM_LABELS = {
 };
 export const SENSOR_GOOD_PROBLEM = 'GREAT SHOT';
 export const MAX_SENSOR_PROBLEMS = 20;
+// Vorschläge für den Namen eines Durchgangs (dazu alle bisher eingetragenen)
 export const SENSOR_DRILL_SUGGESTIONS = [
   'Open Training', 'Holster-Ziehen-Analyse', 'Nur Schießhand', 'Nur schwache Hand', 'Magazinwechsel', 'Zielwechsel'
 ];

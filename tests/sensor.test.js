@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  createSensorRun, describeSensorRun, formatSensorSeconds, getSensorKpis, hasSensor, isEmptySensorRun,
+  createSensorRun, describeImportExtras, describeSensorRun, filledRuns, formatSensorSeconds, getSensorKpis, hasSensor, isEmptySensorRun,
   normalizeSensorRuns, normalizeSensorScore, normalizeSensorTime, summarizeSensor
 } from '../src/js/core/sensor.js';
 import { describeEntryDetails, summarizeEntry } from '../src/js/core/entry.js';
@@ -153,5 +153,26 @@ describe('Training mit MantisX (scharf)', () => {
   it('MantisX-Schüsse ändern die abgegebenen Schuss nicht', () => {
     const st = training();
     expect(getShotsFired(st, computeStatistics(st).totalShots)).toBe(5);
+  });
+});
+
+describe('Eingetragene Durchgänge und Import-Zusatzwerte', () => {
+  it('filledRuns: leere entfallen, Reihenfolge und Objekte bleiben (auch ungeprüfte Angaben)', () => {
+    const a = { drill: 'A' };
+    const b = createSensorRun({ shots: 0 });
+    expect(filledRuns([createSensorRun(), a, null, { drill: ' ', shots: 'x', score: 200, time: 0 }, b])).toEqual([a, b]);
+    expect(filledRuns([a])[0]).toBe(a);
+    expect(filledRuns(undefined)).toEqual([]);
+  });
+
+  it('describeImportExtras: ohne Import leer, MantisX mit Ziehzeit und Fehlerbildern, Laser Academy mit Punkten', () => {
+    expect(describeImportExtras(createSensorRun({ drill: 'Hand', shots: 5 }))).toBe('');
+    expect(describeImportExtras(createSensorRun({ mantisId: '5' }))).toBe('MantisX-Import');
+    expect(describeImportExtras(createSensorRun({ mantisId: '5', avgTime: 3.23, problems: { HEELING: 1, 'PUSHING FORWARD': 2 } })))
+      .toBe('MantisX-Import · Ø Ziehzeit 3,23 s · Nach vorn drücken 67 % · Handballen drückt 33 %');
+    expect(describeImportExtras(createSensorRun({
+      mantisId: 'la:7', laser: { targets: ['4-7'], dist: 3 },
+      laserShots: [{ t: '4-7', s: 9, x: 0.5, y: 0.5 }, { t: '', s: 1, x: 0.1, y: 0.1 }, { t: '', s: 0, x: 0.9, y: 0.9 }, { t: '', s: 0 }]
+    }))).toBe('Laser-Academy-Import · 10 Punkte · 1 Ringtreffer, Ø 9,0 · 1× Formen/Zahlen · 1× daneben · 1× nicht erkannt · 3 m');
   });
 });
