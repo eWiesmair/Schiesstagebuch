@@ -1,5 +1,13 @@
-// Kurzform für den Zugriff auf Elemente mit id (alle ids stehen in src/index.html und src/views/) und Helfer für Auswahlfelder.
+// Kurzform für den Zugriff auf Elemente mit id (alle ids stehen in src/index.html und src/views/) und Helfer für Absätze und Auswahlfelder.
 export const byId = (id) => document.getElementById(id);
+
+/** Absatz mit Text anhängen. */
+export function addLine(parent, text, cls = '') {
+  const p = document.createElement('p');
+  if (cls) p.className = cls;
+  p.textContent = text;
+  parent.appendChild(p);
+}
 
 /** Eintrag an eine Auswahl (oder Gruppe) anhängen. */
 export function addOption(parent, value, label) {

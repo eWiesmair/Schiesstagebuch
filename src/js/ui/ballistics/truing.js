@@ -9,11 +9,11 @@ import { formatDayMonth, formatFixed, formatShortDate, plural } from '../../core
 import { unitShort } from '../../core/optics.js';
 import { store } from '../../store.js';
 import { showToast } from '../dialogs.js';
-import { byId } from '../dom.js';
+import { addLine, byId } from '../dom.js';
 import { hideModal, showModal } from '../modal.js';
+import { refreshView } from '../router.js';
 import { currentCombo, gridOf, opticOf, refs, state, weatherLine, weatherOf } from './calcState.js';
 import { clickOf, saveCombos, unitMrad } from './dope.js';
-import { addLine, renderBallisticsView } from './view.js';
 import { getTodayIso } from '../../core/model.js';
 
 /* ------------------------ Abgleich (Truing) ------------------------ */
@@ -205,7 +205,7 @@ export async function toggleTruePoint(pointId, use) {
   const combo = currentCombo();
   if (!combo) return;
   replaceCombo({ ...combo, dope: sanitizeDope((combo.dope || []).map(p => (p.id === pointId ? { ...p, use } : p))) });
-  renderBallisticsView();
+  refreshView('ballistics');
   renderTrueDialog();
   await saveCombos();
 }
@@ -216,7 +216,7 @@ export async function applyTrue() {
   const truing = sanitizeTruing(truingRecord(trueFit, ctx.combo.truing, getTodayIso()));
   replaceCombo({ ...ctx.combo, truing });
   closeTrueDialog();
-  renderBallisticsView();
+  refreshView('ballistics');
   showToast(`Abgleich übernommen: ${truingValueText(truing, ctx.baseSetup)}`);
   await saveCombos();
 }
@@ -226,7 +226,7 @@ export async function undoTrue() {
   if (!combo || !combo.truing) return;
   const prev = combo.truing.prev ? sanitizeTruing({ ...combo.truing.prev, prev: null }) : null;
   replaceCombo({ ...combo, truing: prev });
-  renderBallisticsView();
+  refreshView('ballistics');
   if (isTrueDialogOpen()) renderTrueDialog();
   showToast(prev ? 'Vorheriger Abgleich wiederhergestellt' : 'Abgleich zurückgenommen – rechnet wieder ohne Abgleich');
   await saveCombos();

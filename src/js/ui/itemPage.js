@@ -12,7 +12,7 @@ import { plural } from '../core/format.js';
 import { store } from '../store.js';
 import { bindCollapsibleSections, setSectionOpen, setSectionSummary } from './collapsible.js';
 import { openConfirm } from './dialogs.js';
-import { byId } from './dom.js';
+import { addLine, byId } from './dom.js';
 import { registerView, switchView } from './router.js';
 import { previousView } from './navHistory.js';
 
@@ -202,17 +202,11 @@ function renderUsage(kind, id) {
     body.appendChild(block);
   });
   if (['weapon', 'ammo', 'profile', 'range'].includes(kind)) {
-    const p = document.createElement('p');
-    p.className = 'text-sm text-white';
-    p.textContent = plan.sessions ? `In ${plural(plan.sessions, 'Eintrag', 'Einträgen')} im Tagebuch` : 'In keinem Eintrag im Tagebuch';
-    body.appendChild(p);
+    addLine(body, plan.sessions ? `In ${plural(plan.sessions, 'Eintrag', 'Einträgen')} im Tagebuch` : 'In keinem Eintrag im Tagebuch', 'text-sm text-white');
     if (plan.sessions) parts.push(plural(plan.sessions, 'Eintrag', 'Einträge'));
   }
   if (!body.childElementCount) {
-    const p = document.createElement('p');
-    p.className = 'text-sm text-slate-400';
-    p.textContent = 'Noch nirgends verwendet.';
-    body.appendChild(p);
+    addLine(body, 'Noch nirgends verwendet.', 'text-sm text-slate-400');
   }
   setSectionSummary('itemUsage', parts.length ? parts.join(' · ') : 'nirgends');
   setSectionOpen('itemUsage', false);

@@ -20,7 +20,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 | 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | ✅ Analyse (2026-12-20), Entscheide E1–E4 und Umsetzung S1–S6 (#205–#209) |
 | 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | ✅ Analyse (2026-12-20), Entscheide D1–D5 (alle A) und Umsetzung T1–T9 (#211–#215); T10 ➖ |
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | Analyse ✅ (2026-12-21), Entscheide R1–R6 ✅ (alle A) · Umsetzung: R3+R2 ✅ (#217), R4 ✅ (#218), R1 ✅ (#219) |
-| 4 | Ballistik (Rechner, Messpunkte, Abgleich, Absehen, Schusstafel) | 3.700 | Analyse ✅ (2026-12-21) · Entscheide L1–L5 ❓ |
+| 4 | Ballistik (Rechner, Messpunkte, Abgleich, Absehen, Schusstafel) | 3.700 | Analyse ✅ (2026-12-21), Entscheide L1–L5 ✅ (alle A) · Umsetzung: L1 ✅ (#221), L3 ⏳, L2 ⏳ |
 | 5 | Sensor und Import (MantisX, Laser) | 2.200 | noch nicht analysiert |
 | 6 | Grafiken (Canvas) | 1.500 | noch nicht analysiert |
 
@@ -546,7 +546,7 @@ Umfang:
 
 Alle Befunde ändern nichts Sichtbares.
 
-### B1 Import-Kreis `view.js` ↔ Teilmodule – ⏳
+### B1 Import-Kreis `view.js` ↔ Teilmodule – ✅ (#221)
 
 Klein.
 - `view.js` importiert `dope.js`, `truing.js` und `reticle.js`, um sie zu zeichnen.
@@ -560,6 +560,12 @@ Klein.
   - `addLine` als allgemeiner Baustein nach `ui/dom.js`.
   - `holdTag` in den Kern (→ B2).
   - Danach importiert kein Teilmodul mehr `view.js`.
+- Umgesetzt (#221):
+  - `compute` und `update` stehen in `calcState.js`; Neuzeichnen überall über `refreshView('ballistics')`.
+  - `addLine(parent, text, cls)` steht in `ui/dom.js` und ersetzt dieselben vier Zeilen auch in `weatherDialog.js`, `master/combos.js`, `itemPage.js` (2×), `entryView.js` und `proof.js`.
+  - `holdTag` steht im neuen `core/ballistics/text.js` (mit Unit-Test); L2 baut darauf auf.
+  - `madge`: 13 → 9 Kreise, in der Ballistik keiner mehr.
+  - Geprüft: 2.305 Zustände des Rechners und seiner Dialoge (alle Katalog-Optiken und drei eigene, Ausgaben, Wind, Winkel, Druckblatt, Abgleich) mit gleichem HTML vor und nach dem Umbau, 10 Bilder ohne Unterschied.
 
 ### B2 Ergebnis-Texte im UI, gleiche Formatierer mehrfach – ⏳
 
@@ -617,13 +623,13 @@ Klein.
   - Alias und Kommentar weg; `weatherOf` liefert, ob die Feuchte gesetzt ist.
 - Nicht hier: Die Klassen der Umschalt-Knöpfe (gold = aktiv) gehören zum offenen Punkt „Stil-Standard Teil 2“.
 
-### B6 Kern `core/ballistics/` – ➖ Empfehlung: lassen
+### B6 Kern `core/ballistics/` – ➖ bleibt so (L4 A)
 
 - `reticleDraw.js` (465) und `hold.js` (312) sind die größten Kern-Module.
 - Beide sind fachlich zusammenhängend: Absehen zeichnen bzw. Haltewerte. Beide sind dicht getestet (`ballisticsReticle`, `ballisticsHold`).
 - Eine Teilung brächte nur mehr Dateien.
 
-### Entscheidungen – ❓
+### Entscheidungen – ✅ (Nutzer 2026-12-23: „mach das nach deiner Empfehlung“, L1–L5 je A)
 
 | # | Frage | Optionen | Empfehlung |
 |---|---|---|---|

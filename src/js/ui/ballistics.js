@@ -8,7 +8,7 @@ import { comboLabel } from '../core/combos.js';
 import { toNumberOrNull } from '../core/util.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
-import { currentCombo, distanceOf, gridOf, opticOf, refs, state } from './ballistics/calcState.js';
+import { currentCombo, distanceOf, gridOf, opticOf, refs, state, update } from './ballistics/calcState.js';
 import {
   closeDopeDialog, confirmDeleteDope, dp, openDopeDialog, renderDopeDialog, saveDopeDialog, switchDopeUnit,
   updateDopeNeed
@@ -18,7 +18,6 @@ import {
   bindReticleGestures, closeReticleModal, openReticleModal, setReticleView, stepReticleZoom
 } from './ballistics/reticle.js';
 import { applyTrue, closeTrueDialog, openTrueDialog, toggleTruePoint, undoTrue } from './ballistics/truing.js';
-import { update } from './ballistics/view.js';
 import { closeWeatherDialog, openWeatherDialog, weatherDialogOk } from './ballistics/weatherDialog.js';
 
 // Von anderen Teilen der App gebraucht (Start, Ansicht wechseln, Zurück-Taste)

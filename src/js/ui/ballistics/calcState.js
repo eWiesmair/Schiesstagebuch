@@ -1,15 +1,18 @@
 // Ballistik-Ansicht: gemerkte Eingaben des Rechners (Meta „ballisticsCalc“, nur dieses Gerät) und was daraus
-// für die gewählte Kombination folgt (Optik, Raster, Entfernung, Ausgabe, Vergrößerung, Wetter).
+// für die gewählte Kombination folgt (Optik, Raster, Entfernung, Ausgabe, Vergrößerung, Wetter, Rechnung).
+// Grundlage der Teilmodule: Sie importieren nie view.js; neu gezeichnet wird über den Router (refreshView).
 import { STANDARD_WEATHER } from '../../core/ballistics/atmosphere.js';
 import {
   availableModes, defaultGrid, defaultMode, magRange, opticReticle, sanitizeCalcState, sanitizeGrid
 } from '../../core/ballistics/hold.js';
 import { drawableReticle, markScale } from '../../core/ballistics/reticleDraw.js';
+import { buildSetup, computeShots } from '../../core/ballistics/shots.js';
 import { comboLabel } from '../../core/combos.js';
 import { dbGetMeta } from '../../core/db.js';
 import { formatFixed } from '../../core/format.js';
 import { store } from '../../store.js';
 import { persist } from '../persist.js';
+import { refreshView } from '../router.js';
 
 // Zahl mit Komma; gerundete Null ohne Minus („0,0“ statt „−0,0“)
 export const refs = () => ({ weapons: store.customWeapons, optics: store.customOptics, ammo: store.customAmmo });
@@ -84,3 +87,24 @@ export function weatherOf(combo) {
 }
 
 export const weatherLine = (w) => `${formatFixed(w.tempC, 0)} °C · ${formatFixed(w.pressureHpa, 0)} hPa${state.humidity !== null ? ` · ${formatFixed(w.humidity, 0)} %` : ''}`;
+
+// Rechnung für die Entfernungen mit Wetter, Wind und Winkel des Rechners
+export function compute(combo, ranges) {
+  const { ok, missing, hints, setup, baseSetup, truing } = buildSetup(combo, refs());
+  if (!ok) return { ok: false, missing, hints };
+  const w = weatherOf(combo);
+  const result = computeShots(setup, {
+    ranges,
+    weather: { tempC: w.tempC, pressureHpa: w.pressureHpa, humidity: w.humidity },
+    wind: { speed: state.windSpeed, clock: state.windClock },
+    lookAngleDeg: state.lookAngleDeg
+  });
+  return { ok: result.ok, error: result.error, hints, setup, baseSetup, truing, result };
+}
+
+// Eingabe ändern: merken und neu zeichnen
+export function update(change) {
+  change();
+  saveSoon();
+  refreshView('ballistics');
+}

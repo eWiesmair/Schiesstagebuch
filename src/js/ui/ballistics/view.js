@@ -3,14 +3,14 @@ import {
   availableModes, gridRanges, holdOutput, magRange, OUTPUT_MODE_LABELS, opticReticle, sfpMags, sfpTable, windText
 } from '../../core/ballistics/hold.js';
 import { drawableReticle, reticleExtent, reticleMark } from '../../core/ballistics/reticleDraw.js';
-import { buildSetup, computeShots, resultNotes } from '../../core/ballistics/shots.js';
+import { resultNotes } from '../../core/ballistics/shots.js';
 import { weatherClock } from '../../core/ballistics/weather.js';
 import { comboLabel } from '../../core/combos.js';
 import { formatFixed, formatShortDate } from '../../core/format.js';
 import { unitShort } from '../../core/optics.js';
 import { store } from '../../store.js';
-import { byId } from '../dom.js';
-import { clicksOf, combos, currentCombo, distanceOf, gridOf, magOf, magText, modeOf, opticOf, refs, saveSoon, scaleOf, sfpOf, state, weatherLine, weatherOf } from './calcState.js';
+import { addLine, byId } from '../dom.js';
+import { clicksOf, combos, compute, currentCombo, distanceOf, gridOf, magOf, magText, modeOf, opticOf, refs, scaleOf, sfpOf, state, weatherLine, weatherOf } from './calcState.js';
 import { renderDope } from './dope.js';
 import { hideReticle, renderReticle } from './reticle.js';
 import { pointsText, renderTrueBox, truingValueText } from './truing.js';
@@ -207,19 +207,6 @@ function renderClock() {
     + hours;
 }
 
-export function compute(combo, ranges) {
-  const { ok, missing, hints, setup, baseSetup, truing } = buildSetup(combo, refs());
-  if (!ok) return { ok: false, missing, hints };
-  const w = weatherOf(combo);
-  const result = computeShots(setup, {
-    ranges,
-    weather: { tempC: w.tempC, pressureHpa: w.pressureHpa, humidity: w.humidity },
-    wind: { speed: state.windSpeed, clock: state.windClock },
-    lookAngleDeg: state.lookAngleDeg
-  });
-  return { ok: result.ok, error: result.error, hints, setup, baseSetup, truing, result };
-}
-
 function renderResult(combo) {
   const optic = opticOf(combo);
   const dist = distanceOf(combo);
@@ -276,13 +263,6 @@ function renderResult(combo) {
   renderTable(combo, tableRows, ranges, dist, optic);
 }
 
-export function addLine(wrap, text, cls) {
-  const p = document.createElement('p');
-  p.className = cls;
-  p.textContent = text;
-  wrap.appendChild(p);
-}
-
 // Ergebnis im Absehen/Kombiniert als eine große Zeile: „Marke 5,4 · 0,9 links“ bzw. „▲ 30 Kl. + Marke 2,1“.
 // Marke = Ablesung an der Skala (SFP bei der eingestellten Vergrößerung), wahr = Winkel unabhängig von der Vergrößerung.
 // scale (markScale) folgt dem Zahlen-Schalter: „echte mrad“ → Marke in echten mrad, Strich-Ablesung in der Unterzeile.
@@ -336,14 +316,6 @@ function holdBox(o, mag, scale = { div: 1, real: false }) {
 function holdText(v, isSide) {
   if (Math.abs(v) < 0.05) return '0';
   return `${isSide ? (v > 0 ? 'R' : 'L') : (v > 0 ? '▲' : '▼')}${formatFixed(Math.abs(v))}`;
-}
-
-// Schild am X für Absehen ohne Skala (VEP-CDR): „4,2 tief · 3,3 L“
-export function holdTag(mark) {
-  const parts = [];
-  if (Math.abs(mark.y) >= 0.05) parts.push(`${formatFixed(Math.abs(mark.y))} ${mark.y > 0 ? 'tief' : 'hoch'}`);
-  if (Math.abs(mark.x) >= 0.05) parts.push(`${formatFixed(Math.abs(mark.x))} ${mark.x < 0 ? 'L' : 'R'}`);
-  return parts.length ? parts.join(' · ') : 'auf den Punkt';
 }
 
 // Ergebnis für Absehen „nur halten“ (Prisma, Entscheidung E1): „X 4,2 MOA tief · 3,3 L“, darunter in cm halten
@@ -468,11 +440,4 @@ function renderTable(combo, rows, ranges, dist, optic = null) {
     body.appendChild(row);
   });
   byId('balTableStopNote').classList.toggle('hidden', !stopped);
-}
-
-// Eingabe ändern: merken und neu zeichnen
-export function update(change) {
-  change();
-  saveSoon();
-  renderBallisticsView();
 }

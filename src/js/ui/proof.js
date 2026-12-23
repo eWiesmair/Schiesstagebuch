@@ -8,7 +8,7 @@ import { getTodayIso } from '../core/model.js';
 import { hasShooter } from '../core/people.js';
 import { summarizeRecentRecord } from '../core/record.js';
 import { store } from '../store.js';
-import { byId, fillDatalist, fillSelect } from './dom.js';
+import { addLine, byId, fillDatalist, fillSelect } from './dom.js';
 import { createMasterRow, emptyHint, registerMasterKind, saveMasterRecord, setError } from './master/common.js';
 import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from './itemPage.js';
 import { registerView } from './router.js';
@@ -48,10 +48,7 @@ function renderSummary() {
       `${due ? '⚠ Frist fällig' : 'Nächste Frist'}: ${formatShortDate(sum.nextFollowUp.followUp)} – ${sum.nextFollowUp.subject || sum.nextFollowUp.authority}${sum.dueCount > 1 ? ` (${sum.dueCount} fällig)` : ''}`]);
   }
   lines.forEach(([cls, text]) => {
-    const p = document.createElement('p');
-    p.className = cls;
-    p.textContent = text;
-    box.appendChild(p);
+    addLine(box, text, cls);
   });
   box.classList.toggle('hidden', !lines.length);
 }
