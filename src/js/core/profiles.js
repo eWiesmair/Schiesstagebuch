@@ -134,3 +134,12 @@ export function applyProfileToState(state, profile, targets = []) {
   }
   return Object.assign(state, cloneSessionToEditor(state));
 }
+
+// Scheibe setzen (Treffer-Link, Scheibenkarte): über einen Wertungsmodus mit dieser Scheibe – bevorzugt mit dem Icon
+// „Zielscheibe“ –, sonst direkt in den Eintrag
+export function applyTargetToState(state, target, profiles = [], targets = []) {
+  const fitting = profiles.filter(p => p.mode === 'rings' && p.targetId === target.id);
+  const profile = fitting.find(p => p.targetType === 'target') || fitting[0];
+  if (profile) return applyProfileToState(state, profile, targets);
+  return Object.assign(state, cloneSessionToEditor({ ...state, scoringProfileId: '', scoringMode: 'rings', targetType: 'target', target: { ...target } }));
+}

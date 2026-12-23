@@ -3,14 +3,17 @@
 // scheibe: Kürzel einer Scheibe aus den Stammdaten (praezision, duell, lp …);
 // max (optional): Höchstwert der Wertung (z. B. 11 = Innenzehner zählt 11) – wählt unter Scheiben mit gleichem Kürzel.
 // t: Treffer als „x,y“ in mm ab Scheibenmitte (x rechts, y oben), mit „;“ getrennt.
+// karte (optional): Kürzel der Scheibenkarte neben der Scheibe (core/cards.js) – bestimmt den Eintrag;
+// datum (optional): Tag des Fotos (JJJJ-MM-TT), sonst heute.
 // Die Daten stehen nach dem „#“ und werden daher nicht an den Server übertragen.
 import { MAX_RING_MAX, MAX_ROUNDS, MAX_SHOTS_PER_ROUND, MIN_RING_MAX } from './constants.js';
-import { cloneSessionToEditor, createNewEditorState, pickTemplateFields } from './model.js';
-import { applyProfileToState } from './profiles.js';
+import { normalizeCardCode } from './cards.js';
+import { createNewEditorState, pickTemplateFields } from './model.js';
+import { applyTargetToState } from './profiles.js';
 import { isShootingSession } from './sessionType.js';
 import { getPlotFace, MAX_PLOT_MM, normalizeCaliberMm, ringRadius } from './shotPlot.js';
 import { defaultTargets, describeTargetScoring, findTargetForLink, getTargetGeometry, targetCodeFromName } from './targets.js';
-import { formatMm1 } from './format.js';
+import { cleanText, formatMm1, formatShortDate, isIsoDate } from './format.js';
 import { parseDecimal } from './util.js';
 
 const SHOT_LINK_PREFIX = '#treffer';
@@ -55,7 +58,7 @@ export function extractShotLink(text) {
 /**
  * Link-Teil nach „#“ auslesen. Ergebnis:
  * { ok: true, code: Kürzel der Scheibe | '', ringMax: Zahl | null, caliberMm: Zahl | null, series: 1… | null,
- *   shots: [{ x, y }], dropped }
+ *   shots: [{ x, y }], dropped, card?: Kürzel der Scheibenkarte, date?: Tag des Fotos (ungeprüft, siehe getLinkDay) }
  * oder { ok: false, error: 'Text' }.
  */
 export function parseShotLink(hash) {
@@ -91,7 +94,9 @@ export function parseShotLink(hash) {
     shots.push({ x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 });
   });
   if (!shots.length) return { ok: false, error: 'Im Treffer-Link stehen keine gültigen Treffer.' };
-  return { ok: true, code, ringMax, caliberMm, series, shots, dropped };
+  const card = normalizeCardCode(params.get('karte'));
+  const date = cleanText(params.get('datum'), 20);
+  return { ok: true, code, ringMax, caliberMm, series, shots, dropped, ...(card ? { card } : {}), ...(date ? { date } : {}) };
 }
 
 /* ------------------------------- Eintrag für den Import ------------------------------- */
@@ -105,11 +110,7 @@ function setLinkTarget(state, { code, ringMax }, targets, profiles) {
   const preferId = current ? current.id : '';
   const find = (list, prefer = '') => findTargetForLink(list, wanted, ringMax, prefer) || findTargetForLink(list, wanted, null, prefer);
   const target = find(targets, preferId) || find(defaultTargets());
-  if (!target) return;
-  const fitting = profiles.filter(p => p.mode === 'rings' && p.targetId === target.id);
-  const profile = fitting.find(p => p.targetType === 'target') || fitting[0];
-  if (profile) applyProfileToState(state, profile, targets);
-  else Object.assign(state, cloneSessionToEditor({ ...state, scoringProfileId: '', scoringMode: 'rings', targetType: 'target', target: { ...target } }));
+  if (target) applyTargetToState(state, target, profiles, targets);
 }
 
 /** Passen Treffer aus einem Link in diesen Eintrag? Heute, mit Ablauf und Scheibe mit Maßen. */
@@ -130,14 +131,29 @@ export function prepareStateForLink(state, link, { targets = [], profiles = [], 
   return next;
 }
 
+/**
+ * Tag, zu dem die Treffer gehören: „datum“ aus dem Link, sonst heute. Kein gültiges Datum oder in der Zukunft → heute.
+ * note: was dazu im Trefferbild stehen soll ('' = Treffer von heute).
+ */
+export function getLinkDay(link, today) {
+  const raw = link.date;
+  if (!raw || raw === today) return { day: today, note: '' };
+  const time = isIsoDate(raw) ? Date.parse(`${raw}T00:00:00Z`) : NaN;
+  const valid = Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === raw && raw < today;
+  if (valid) return { day: raw, note: `Eintrag vom ${formatShortDate(raw)}.` };
+  return { day: today, note: `Datum „${raw}“ aus dem Link passt nicht – Treffer gelten für heute.` };
+}
+
 /* ------------------------------- Link und Auftrag für die KI-App ------------------------------- */
 
 /** Link bauen (Tests, Anleitung). base: Adresse der App ohne „#“. */
-export function buildShotLink(base, { code = 'praezision', ringMax = null, caliberMm = null, series = null, shots = [] } = {}) {
+export function buildShotLink(base, { code = 'praezision', ringMax = null, caliberMm = null, series = null, shots = [], card = '', date = '' } = {}) {
   const parts = [`v=${SHOT_LINK_VERSION}`, `scheibe=${normalizeLinkCode(code) || 'praezision'}`];
   if (ringMax) parts.push(`max=${ringMax}`);
   if (caliberMm) parts.push(`kal=${caliberMm}`);
   if (series) parts.push(`serie=${series}`);
+  if (card) parts.push(`karte=${normalizeCardCode(card)}`);
+  if (date) parts.push(`datum=${date}`);
   parts.push(`t=${shots.map(p => `${p.x},${p.y}`).join(';')}`);
   return `${base}${SHOT_LINK_PREFIX}?${parts.join('&')}`;
 }
@@ -164,17 +180,29 @@ function describeTargetsForPhoto(targets) {
   }).join('\n');
 }
 
+// Abschnitt über die Scheibenkarten: Kürzel mit der Scheibe der Karte (ohne Waffe und Stand – die kennt nur die App)
+function describeCardsForPhoto(cards, targets) {
+  const list = cards.map(c => {
+    const target = targets.find(t => t.id === c.targetId);
+    return `${c.name}${target && target.scaled ? ` (scheibe=${target.code})` : ''}`;
+  }).join(', ');
+  return `
+
+KARTE – auf oder neben der Scheibe kann eine weiße Karte mit QR-Code und großem Kürzel liegen. Lies das gedruckte Kürzel (nicht den QR-Code) und gib es als karte an. Meine Karten: ${list}. Steht dort ein anderes Kürzel, gib es genau so an, wie du es liest. Die Karte selbst nie als Treffer werten. Liegt keine Karte dabei oder ist sie nicht lesbar, sag das und lass karte weg – nie raten.`;
+}
+
 /**
  * Auftrag für ein Claude-Projekt (Projekt-Anweisungen), damit die Antwort einen passenden Link enthält.
  * targets: Scheiben aus den Stammdaten (nur maßstabsgetreue werden beschrieben; ohne Angabe die Vorlagen).
+ * cards: Scheibenkarten (ohne Karten entfällt der Teil dazu).
  */
-export function buildPhotoInstructions(appUrl, targets = defaultTargets()) {
+export function buildPhotoInstructions(appUrl, targets = defaultTargets(), cards = []) {
   return `Du wertest Fotos von Pistolen-Zielscheiben für mein Schießtagebuch aus.
 
 SCHEIBE – erkenne sie am Foto (oder ich nenne sie). Kürzel, Aufbau und Maße als Radius ab Mitte:
 ${describeTargetsForPhoto(targets)}
 
-WERTUNG – gleiche Kreise können verschieden gewertet werden (z. B. Innenzehner als X oder als eigene Zahl). Schreibe ich z. B. „bis 11“, „Innenzehner 11“, „Mitte 12“ oder „bis 12“, gib den Höchstwert als max an (mögliche Werte siehe „Wertungen“ oben). Sonst max weglassen – die App nimmt die Wertung des Eintrags.
+WERTUNG – gleiche Kreise können verschieden gewertet werden (z. B. Innenzehner als X oder als eigene Zahl). Schreibe ich z. B. „bis 11“, „Innenzehner 11“, „Mitte 12“ oder „bis 12“, gib den Höchstwert als max an (mögliche Werte siehe „Wertungen“ oben). Sonst max weglassen – die App nimmt die Wertung des Eintrags.${cards.length ? describeCardsForPhoto(cards, targets) : ''}
 
 SO GEHST DU VOR
 1. Mitte und Maßstab über die gedruckten Ringlinien bestimmen (nicht über die Ziffern). Bei schräger Aufnahme sind die Ringe Ellipsen – entsprechend entzerren.
@@ -184,14 +212,15 @@ SO GEHST DU VOR
 
 ANTWORT (kurz, genau in dieser Form)
 - je Treffer eine Zeile: „Nr. – x / y mm – geschätzter Ring“; liegt ein Treffer näher als der Grenzfall-Abstand der Scheibe (siehe oben) an einer Ringlinie, mit ⚠ markieren
-- erkannte Scheibe und Summe der geschätzten Ringe
+- ${cards.length ? 'erkannte Karte (Kürzel), ' : ''}erkannte Scheibe und Summe der geschätzten Ringe
 - danach ein Markdown-Link mit dem Text „Im Schießtagebuch übernehmen“ auf diese Adresse:
-  ${appUrl}${SHOT_LINK_PREFIX}?v=${SHOT_LINK_VERSION}&scheibe=SCHEIBE&max=HOECHSTWERT&kal=KALIBER&serie=SERIE&t=X1,Y1;X2,Y2;X3,Y3
+  ${appUrl}${SHOT_LINK_PREFIX}?v=${SHOT_LINK_VERSION}&scheibe=SCHEIBE&max=HOECHSTWERT&kal=KALIBER&serie=SERIE${cards.length ? '&karte=KARTE' : ''}&datum=DATUM&t=X1,Y1;X2,Y2;X3,Y3
   · Zahlen mit Punkt als Dezimaltrennzeichen, Treffer mit „;“ getrennt, keine Leerzeichen
   · scheibe = Kürzel der erkannten Scheibe (siehe oben)
   · max = Höchstwert, nur wenn ich eine Wertung nenne, sonst „&max=…“ weglassen
   · kal = Geschossdurchmesser in mm (Luftpistole → 4.5, 9 mm → 9, .22 → 5.6, .38/.357 → 9.1, .45 → 11.5); nenne ich keines, „&kal=…“ weglassen
   · serie = Seriennummer, nur wenn ich eine nenne, sonst „&serie=…“ weglassen
+${cards.length ? '  · karte = Kürzel der Karte, sonst „&karte=…“ weglassen\n' : ''}  · datum = Tag des Fotos als JJJJ-MM-TT, nur wenn ich einen anderen Tag als heute nenne (z. B. „von gestern“), sonst „&datum=…“ weglassen
 - zum Schluss dieselbe Adresse noch einmal als reinen Text in einem Codeblock (zum Kopieren, falls der Link nicht antippbar ist) – Adresse nie kürzen, umschreiben oder über eine Suche/Weiterleitung führen
 Die App rechnet die Ringwerte aus der Lage und dem Kaliber selbst nach (Linienberührung zählt).`;
 }

@@ -18,7 +18,7 @@ import { bindLogbookEvents } from './ui/logbook.js';
 import { bindStatsEvents } from './ui/statsView.js';
 import { bindBackupEvents } from './ui/backup.js';
 import { bindSettingsNav } from './ui/settingsNav.js';
-import { initNavHistory } from './ui/navHistory.js';
+import { initNavHistory, leaveLinkEntry } from './ui/navHistory.js';
 import { bindRecordEvents } from './ui/record.js';
 import { bindBallisticsEvents } from './ui/ballistics.js';
 import { loadBallisticsCalc } from './ui/ballistics/calcState.js';
@@ -31,6 +31,7 @@ import { fillImportNamesOnce, refreshSessionsFromDb } from './ui/sessionStore.js
 import { loadTrash } from './ui/trash.js';
 import { loadImportUndo } from './ui/importUndo.js';
 import { bindCloudEvents, initCloud } from './ui/cloud.js';
+import { bindCardLinkEvents } from './ui/cardLink.js';
 import { bindShotLinkEvents, importShotLink, takeShotLinkFromAddress } from './ui/shotLink.js';
 import { bindShotPlotEvents } from './ui/shotPlot.js';
 import { bindMantisImportEvents } from './ui/mantisImport.js';
@@ -56,7 +57,7 @@ async function removeLegacyData() {
 const BIND_EVENTS = [
   bindNavigationEvents, bindDialogEvents, bindEditorEvents, bindExportEvents, bindLogbookEvents, bindStatsEvents,
   bindBackupEvents, bindSettingsNav, bindStorageEvents, bindAboutEvents, bindMasterEvents, bindEntryEvents, bindRecordEvents, bindProofEvents,
-  bindCloudEvents, bindShotPlotEvents, bindShotLinkEvents, bindMantisImportEvents, bindMoveRunEvents, bindSharedImportEvents, bindDeviceLinkEvents,
+  bindCloudEvents, bindShotPlotEvents, bindShotLinkEvents, bindCardLinkEvents, bindMantisImportEvents, bindMoveRunEvents, bindSharedImportEvents, bindDeviceLinkEvents,
   bindSuggestEvents, bindItemPageEvents, bindBallisticsEvents
 ];
 
@@ -125,12 +126,12 @@ async function init() {
   renderTabsUI();
   renderAllEditorUI();
 
-  // Treffer-Link beim Start bzw. bei bereits offener App (nur der Teil nach „#“ ändert sich)
+  // Treffer- oder Karten-Link beim Start bzw. bei bereits offener App (nur der Teil nach „#“ ändert sich)
   if (pendingShotLink) importShotLink(pendingShotLink);
   if (pendingDeviceLink) acceptDeviceLink(pendingDeviceLink);
   window.addEventListener('hashchange', () => {
     const hash = takeShotLinkFromAddress();
-    if (hash) importShotLink(hash);
+    if (hash) leaveLinkEntry(() => importShotLink(hash));
     const deviceLink = takeDeviceLinkFromAddress();
     if (deviceLink) acceptDeviceLink(deviceLink);
   });

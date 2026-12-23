@@ -64,7 +64,7 @@ zum Formular – und **Löschen**. „+ Neu“ öffnet direkt das Formular. Nach
 Zurück (Knopf, Zurück-Taste, Escape) geht Bearbeiten → Details → Liste; mit ungespeicherten Änderungen fragt die App
 erst „Änderungen verwerfen?“. **Verwendet in** (zugeklappt, Zählung als Pille; aus `core/masterRemoval.js`): Waffe und
 Munition – Kombinationen und Anzahl der Einträge, Optik – Kombinationen, Scheibe – Wertungsmodi, Wertungsmodus und
-Schießstand – Anzahl der Einträge. Schützendaten lassen sich nicht löschen.
+Schießstand – Anzahl der Einträge; Waffe, Scheibe und Schießstand auch Scheibenkarten. Schützendaten lassen sich nicht löschen.
 
 - **Erfassen** – Training, Bewerb, DryFire, Weiterbildung oder Siegerehrung erfassen (Tabs *Treffer* und *Setup*). Vom Home-Screen startet immer eine
   leerer Eintrag (bei ungespeichertem Eintrag: *Fortsetzen* oder *Verwerfen & neu*). Aktionen als Icons oben in der
@@ -182,6 +182,9 @@ Schießstand – Anzahl der Einträge. Schützendaten lassen sich nicht löschen
     schicken, die Antwort enthält einen Link „Im Schießtagebuch übernehmen“ (`…/Schiesstagebuch.html#treffer?…`) – er
     öffnet das Trefferbild mit den Treffern zum Prüfen; Rückfallweg: Antwort/Link unter **Einstellungen → Funktionen →
     KI-Scheibenfoto** einfügen ([Anleitung](docs/Scheibenfoto-KI.md); Auftrag ebenda)
+  - **Scheibenkarten** (Stammdaten → Scheibenkarten): gedruckte Karte mit Kürzel und QR-Code für Stand, Waffe, Kaliber, Distanz und
+    Scheibe. Liegt sie im Foto, kommen die Treffer in den passenden Eintrag des Tages, sonst entsteht ein neuer; der
+    QR-Code bereitet den Eintrag auch ohne Foto vor ([Regeln](docs/Scheibenfoto-KI.md))
   - **PNG erstellen**: Ergebnis-Grafik, Bewerbsbericht bzw. **Trefferbild** (Scheibe mit Treffern je Runde, Treffpunkt,
     Streuung) – **Speichern** wie beim Backup: am Handy Teilen-Menü (z. B. „Bild sichern“, Fotos, Drive, Messenger),
     am PC Download-Ordner; **Ansehen** zeigt das Bild groß (lange drücken → „Bild herunterladen“, kopieren oder teilen)
@@ -231,7 +234,7 @@ Schießstand – Anzahl der Einträge. Schützendaten lassen sich nicht löschen
   30 Tage; seitdem bearbeitete Datensätze bleiben, neue Einträge gehen in den Papierkorb – bei MantisX/Laser werden sie
   entfernt, damit die CSV erneut importierbar bleibt). Meta `importUndo`, gerätebezogen (nicht abgeglichen, nicht im Backup).
   **Backup einspielen – Abgleich-Dialog** (`core/backupPlan.js`): vor dem Übernehmen je Bereich (Einträge, Waffen, Munition,
-  Optiken, Kombinationen, Schießstände, Scheiben, Wertungsmodi, Vereine, Behördenkontakte, Schütze, Einstellungen) alle
+  Optiken, Kombinationen, Schießstände, Scheiben, Wertungsmodi, Scheibenkarten, Vereine, Behördenkontakte, Schütze, Einstellungen) alle
   Datensätze mit Status und kurzem Unterschied (Einträge: Datum, Disziplin); Häkchen je Datensatz und „Alle/Keine“.
   Keine automatische Entscheidung: neu angehakt, geändert mit „Backup neuer“ (angehakt) / „Gerät neuer“ / „Unterschied“
   (ältere Backups ohne Zeiten; nicht angehakt), „Nur hier“ bleibt, gelöscht wird nichts. Immer ergänzt (nur Info):
@@ -495,6 +498,7 @@ src/
       shotPlot.js     Trefferbild: Ring aus Lage + Kaliber (Maße aus der Scheibe), Grenzfälle, Treffpunkt/Streuung,
                       Distanz lesen, Visierkorrektur und Streuung als Winkel (mrad/MOA)
       targets.js      Scheiben (Stammdaten): Maße, Wertung, Vorlagen, Zuordnung alter Daten, Kürzel für den Link
+      cards.js        Scheibenkarten: Kürzel, passender Eintrag, neuer Eintrag aus der Karte, Link im QR-Code (#start?…)
       plotEdit.js     Trefferbild-Dialog: Arbeitsstand (setzen, verschieben, werten, aus dem Link einsetzen, Ergebnis)
       shotLink.js     Treffer-Link (#treffer?…) lesen/bauen/aus Text holen, Eintrag dafür vorbereiten, Auftrag für Claude-Projekt/Gemini-Skill
       format.js       Datums-/Zahlenformat, Mehrzahl (plural), Text säubern (cleanText), Escaping, Dateinamen
@@ -502,7 +506,7 @@ src/
       canvas.js       Zeichnen der 1920×1080-Grafik (Einstieg)
       canvas/         shapes (Hintergrund, Formen), weaponIcon/targetIcons (Symbole), frame (Rahmen), header (Kopf), summary (Kennzahlen),
                       text (Umbruch, Kürzen), textBox (Bericht, Eckdaten),
-                      grid (Treffer-Raster), report (Bewerbsbericht), plot (Trefferbild-PNG), activity (Arten ohne Schussdaten),
+                      grid (Treffer-Raster), report (Bewerbsbericht), plot (Trefferbild-PNG), cardSheet (Scheibenkarten, Druckbogen), activity (Arten ohne Schussdaten),
                       style (Schriften FONT, Farben COLOR, Kasten mit Reiter drawPanel, Kennzahl drawValue – für alle Grafiken)
       db.js           IndexedDB
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Nachweis (proof), Ballistik (Rechner + Schusstafel),
@@ -513,10 +517,11 @@ src/
                       dopeCardExport (Tafel als Bild/Druck), dope (Messpunkte), truing (Abgleich), weatherDialog (Wetter per Knopf)
       master.js       Stammdaten-Ansicht (Einstieg)
       itemPage.js     Datensatz-Seite: Details, Bearbeiten, Zurück/Rückfrage, „Verwendet in“ (Arten melden sich mit registerRecordKind an)
-      master/         common (Listenzeile, Löschen), weapons, optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), combos (Kombinationen + Kontrolltabelle), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, people, ranges, ammo (Munition); Auswahl der Munition im Editor: ui/ammo.js
+      master/         common (Listenzeile, Löschen), weapons, optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), combos (Kombinationen + Kontrolltabelle), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, cards (Scheibenkarten + Druckbogen), people, ranges, ammo (Munition); Auswahl der Munition im Editor: ui/ammo.js
       dom.js          byId, Auswahlfelder füllen (fillSelect, „nicht in den Stammdaten“); persist.js Speichern mit Fehlerhinweis;
                       export.js = PNG-Export der drei Bilder, Vollbild-Vorschau (Zoom); download.js = Teilen-Menü bzw. Download;
                       shotPlot.js = Trefferbild-Dialog, shotLink.js = Treffer per Link und Auftrag für die KI-App;
+                      cardLink.js = Scheibenkarte → passender oder neuer Eintrag, Karte wählen;
                       router.js = Wechsel der Ansichten (switchView); jede Ansicht meldet ihr Zeichnen mit registerView an,
                       refreshView zeichnet eine offene Ansicht neu (der Router importiert keine Ansicht);
                       Ereignisse: jeder Bereich verbindet seine Knöpfe selbst (bind…Events), editorEvents.js = Editor,

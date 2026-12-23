@@ -29,10 +29,11 @@ const LIST_LABELS = {
   customRanges: 'Schießstände',
   targets: 'Scheiben',
   scoringProfiles: 'Wertungsmodi',
+  targetCards: 'Scheibenkarten',
   clubs: 'Vereine',
   authorityLog: 'Behördenkontakte'
 };
-const LIST_ORDER = ['customWeapons', 'customAmmo', 'customOptics', 'customCombos', 'customRanges', 'targets', 'scoringProfiles', 'clubs', 'authorityLog'];
+const LIST_ORDER = ['customWeapons', 'customAmmo', 'customOptics', 'customCombos', 'customRanges', 'targets', 'scoringProfiles', 'targetCards', 'clubs', 'authorityLog'];
 
 // Einträge: Felder mit eigener Beschriftung in der Kurzfassung (5A); alle übrigen zählen als „Weitere Angaben“
 const SESSION_FIELDS = [
@@ -315,7 +316,7 @@ export function backupTimes(parsed) {
 export function planBackupRestore(current, parsed, { localTimes = {}, nowIso = new Date().toISOString() } = {}) {
   const fileTimes = backupTimes(parsed);
   const merged = (key) => [...(Array.isArray(current[key]) ? current[key] : []), ...(Array.isArray(parsed[key]) ? parsed[key] : [])];
-  const refs = { weapons: merged('customWeapons'), optics: merged('customOptics'), ammo: merged('customAmmo') };
+  const refs = { weapons: merged('customWeapons'), optics: merged('customOptics'), ammo: merged('customAmmo'), targets: merged('targets'), ranges: merged('customRanges') };
   const ctx = { fileTimes, localTimes, refs };
   const plan = [];
   const push = (id, key, label, items) => { if (items.length) plan.push({ id, key, label, items: items.map((it, index) => ({ ...it, index })) }); };

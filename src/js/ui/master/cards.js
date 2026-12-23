@@ -1,0 +1,169 @@
+// Stammdaten: Scheibenkarten (Stand + Waffe + Kaliber + Distanz + Scheibe je Kürzel) mit Vorschau und Druckbogen.
+import { normalizeCaliber } from '../../core/ammo.js';
+import { CARDS_PER_SHEET, drawCardImage, drawCardSheet } from '../../core/canvas/cardSheet.js';
+import {
+  buildCardLink, describeCard, findCardByCode, normalizeCardCode, normalizeCardDistance, resolveCard, sanitizeCard,
+  sanitizeCardList, suggestCardCode
+} from '../../core/cards.js';
+import { compareAlphanumeric, sortByName } from '../../core/format.js';
+import { getTodayIso } from '../../core/model.js';
+import { getRangeMeterDistances } from '../../core/ranges.js';
+import { store } from '../../store.js';
+import { cardRefs } from '../cardLink.js';
+import { showToast } from '../dialogs.js';
+import { addOption, byId, fillSelect } from '../dom.js';
+import { canvasToBlob, shareOrDownload } from '../download.js';
+import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from '../itemPage.js';
+import { getAppUrl } from '../shotLink.js';
+import { createMasterRow, emptyHint, registerMasterKind, saveMasterRecord, setError, setMasterSummary } from './common.js';
+
+const printCard = (card) => ({ code: card.name, link: buildCardLink(getAppUrl(), card.name) });
+
+/* --------------------------------- Liste --------------------------------- */
+function renderCardList() {
+  const wrap = byId('cardList');
+  const cards = store.targetCards;
+  setMasterSummary('masterCards', String(cards.length));
+  byId('btnCardSheet').classList.toggle('hidden', !cards.length);
+  wrap.replaceChildren(...(cards.length
+    ? cards.map(card => createMasterRow({
+      title: card.name, subtitle: describeCard(card, cardRefs()), label: `Karte ${card.name}`, onOpen: () => openRecord('card', card.id)
+    }))
+    : [emptyHint('Noch keine Karten. Lege zuerst Schießstand, Waffe und eine Scheibe mit Maßen an, dann „+ Neue Karte“.')]));
+}
+
+// Druckbogen(e): je Tippen eine Datei – der nächste Bogen über den Knopf im Hinweis
+async function saveCardSheet(index = 0) {
+  const total = Math.ceil(store.targetCards.length / CARDS_PER_SHEET);
+  const cards = store.targetCards.slice(index * CARDS_PER_SHEET, (index + 1) * CARDS_PER_SHEET);
+  if (!cards.length) return;
+  const blob = await canvasToBlob(drawCardSheet(document.createElement('canvas'), cards.map(printCard)));
+  if (!blob) return showToast('Druckbogen konnte nicht erstellt werden.');
+  const suffix = total > 1 ? `_${index + 1}` : '';
+  const result = await shareOrDownload(blob, `Scheibenkarten_${getTodayIso()}${suffix}.png`, 'Scheibenkarten');
+  if (result === 'aborted') return;
+  const next = index + 1 < total ? { action: { label: `Bogen ${index + 2}`, run: () => saveCardSheet(index + 1) } } : {};
+  showToast(total > 1 ? `Druckbogen ${index + 1} von ${total} gespeichert` : 'Druckbogen gespeichert – in A4 drucken', next);
+}
+
+/* -------------------------------- Formular -------------------------------- */
+let codeEdited = false; // Kürzel von Hand geändert → kein Vorschlag mehr
+
+// Auswahl füllen; gespeicherter Wert, der fehlt, bleibt als „(nicht mehr vorhanden)“ wählbar
+function fillCardSelect(id, options, value, first = null) {
+  const sel = byId(id);
+  fillSelect(sel, options, { first: first !== null && (!options.length || first.always) ? ['', first.text] : null });
+  if (value && !options.some(([v]) => v === value)) addOption(sel, value, '(nicht mehr vorhanden)');
+  sel.value = value || (first && first.always ? '' : (options[0] ? options[0][0] : ''));
+}
+
+const selectedWeapon = () => store.customWeapons.find(w => w.id === byId('cardFormWeapon').value) || null;
+
+function fillCaliberAndAmmo(caliber, ammoId) {
+  const calibers = (selectedWeapon() || { calibers: [] }).calibers;
+  const options = calibers.map(c => [c, c]);
+  if (caliber && !calibers.includes(caliber)) options.push([caliber, caliber]);
+  fillCardSelect('cardFormCaliber', options, caliber, { text: '– ohne Kaliber –' });
+  const key = normalizeCaliber(byId('cardFormCaliber').value);
+  const ammo = store.customAmmo.filter(a => !key || normalizeCaliber(a.caliber) === key)
+    .map(a => [a.id, a.name]).sort((a, b) => compareAlphanumeric(a[1], b[1]));
+  fillCardSelect('cardFormAmmo', ammo, ammo.some(([id]) => id === ammoId) ? ammoId : '', { text: '– im Eintrag wählen –', always: true });
+}
+
+// Einzige Distanz des Stands vorschlagen, solange keine eingetragen ist
+function suggestDistance() {
+  const input = byId('cardFormDistance');
+  const list = getRangeMeterDistances(store.customRanges.find(r => r.id === byId('cardFormRange').value));
+  if (!input.value.trim() && list.length === 1) input.value = list[0].replace('m', '');
+}
+
+function suggestCode() {
+  if (codeEdited) return;
+  const others = store.targetCards.filter(c => c.id !== currentRecordId());
+  const weapon = selectedWeapon();
+  byId('cardFormName').value = weapon ? suggestCardCode(weapon.name, byId('cardFormDistance').value, others) : '';
+}
+
+function openCardForm(id = null) {
+  const c = store.targetCards.find(x => x.id === id) || {};
+  const named = (list) => sortByName(list).map(x => [x.id, x.name]);
+  fillCardSelect('cardFormRange', named(store.customRanges), c.rangeId, { text: '– kein Schießstand angelegt –' });
+  fillCardSelect('cardFormWeapon', named(store.customWeapons), c.weaponId, { text: '– keine Waffe angelegt –' });
+  fillCardSelect('cardFormTarget', named(store.targets.filter(t => t.scaled)), c.targetId, { text: '– keine Scheibe mit Maßen –' });
+  fillCaliberAndAmmo(c.caliber || '', c.ammoId || '');
+  byId('cardFormDistance').value = (c.distance || '').replace('m', '');
+  byId('cardFormName').value = c.name || '';
+  codeEdited = Boolean(c.name);
+  suggestDistance();
+  suggestCode();
+  setError('cardFormError', '');
+  byId('cardForm').classList.remove('hidden');
+  byId('cardFormRange').focus({ preventScroll: true });
+}
+
+const closeCardForm = () => byId('cardForm').classList.add('hidden');
+
+function readCardForm() {
+  const value = (id) => byId(id).value;
+  const raw = {
+    id: currentRecordId() || undefined, name: value('cardFormName'), rangeId: value('cardFormRange'), weaponId: value('cardFormWeapon'),
+    caliber: value('cardFormCaliber'), distance: value('cardFormDistance'), targetId: value('cardFormTarget'), ammoId: value('cardFormAmmo')
+  };
+  if (!raw.rangeId) return { error: 'Bitte einen Schießstand wählen (zuerst unter „Schießstände“ anlegen).' };
+  if (!raw.weaponId) return { error: 'Bitte eine Waffe wählen (zuerst unter „Waffen“ anlegen).' };
+  if (!normalizeCardDistance(raw.distance)) return { error: 'Distanz bitte in Metern angeben (z. B. 25).' };
+  if (!raw.targetId) return { error: 'Bitte eine Scheibe mit Maßen wählen (zuerst unter „Scheiben“ anlegen).' };
+  if (!normalizeCardCode(raw.name)) return { error: 'Bitte ein Kürzel angeben (z. B. G17-25).' };
+  const similar = findCardByCode(store.targetCards.filter(c => c.id !== raw.id), raw.name);
+  if (similar) return { error: `Das Kürzel ist zu ähnlich zu „${similar.name}“ – bitte ein anderes wählen.` };
+  return { rec: sanitizeCard(raw) };
+}
+
+async function saveCardForm() {
+  const { rec, error } = readCardForm();
+  if (error) return setError('cardFormError', error);
+  await saveMasterRecord({
+    storeKey: 'targetCards', rec, label: 'Karte', errorId: 'cardFormError', sanitizeList: sanitizeCardList,
+    createdText: (r) => `Karte ${r.name} angelegt – KI-Auftrag neu kopieren`, updatedText: 'Karte aktualisiert – KI-Auftrag neu kopieren'
+  });
+}
+
+/* ------------------------------- Detailseite ------------------------------- */
+function cardFacts(card) {
+  const r = resolveCard(card, cardRefs());
+  return [
+    ['Schießstand', r.range ? r.range.name : 'fehlt'], ['Waffe', r.weapon ? r.weapon.name : 'fehlt'], ['Kaliber', card.caliber],
+    ['Distanz', card.distance], ['Scheibe', r.target ? r.target.name : 'fehlt'], ['Munition', r.ammo ? r.ammo.name : '']
+  ];
+}
+
+function cardPreview(card) {
+  const canvas = drawCardImage(document.createElement('canvas'), printCard(card));
+  canvas.className = 'block w-full max-w-xs mx-auto rounded-lg';
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', `Karte ${card.name} mit QR-Code`);
+  return canvas;
+}
+
+export function bindCardEvents() {
+  registerMasterKind({
+    kind: 'card', storeKey: 'targetCards', label: 'Scheibenkarte', section: 'masterCards', newTitle: 'Neue Scheibenkarte', formId: 'cardForm',
+    name: (c) => c.name, title: (c) => c.name, facts: cardFacts, extra: cardPreview,
+    removeNote: 'Einträge bleiben erhalten; die gedruckte Karte wird danach nicht mehr erkannt.',
+    render: renderCardList, open: openCardForm, close: closeCardForm, save: saveCardForm
+  });
+  byId('btnNewCard').addEventListener('click', () => newRecord('card'));
+  byId('btnCardSheet').addEventListener('click', () => saveCardSheet());
+  byId('btnCardFormCancel').addEventListener('click', cancelRecordEdit);
+  byId('btnCardFormSave').addEventListener('click', saveCardForm);
+  byId('cardFormWeapon').addEventListener('change', () => fillCaliberAndAmmo('', byId('cardFormAmmo').value));
+  byId('cardFormCaliber').addEventListener('change', () => fillCaliberAndAmmo(byId('cardFormCaliber').value, byId('cardFormAmmo').value));
+  byId('cardFormRange').addEventListener('change', suggestDistance);
+  byId('cardFormName').addEventListener('input', () => { codeEdited = Boolean(byId('cardFormName').value.trim()); });
+  document.querySelectorAll('.card-form-input').forEach(el => {
+    el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
+      setError('cardFormError', '');
+      if (el.id !== 'cardFormName') suggestCode();
+    });
+  });
+}

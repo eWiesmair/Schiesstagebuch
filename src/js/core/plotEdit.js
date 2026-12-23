@@ -1,5 +1,6 @@
 // Arbeitsstand des Trefferbild-Dialogs: Kopie der Runden und Lagen eines Eintrags. Treffer setzen, verschieben,
 // werten und aus einem Treffer-Link einsetzen; erst plotEditResult liefert die Werte für den Eintrag.
+import { MAX_ROUNDS } from './constants.js';
 import { getTargetPlan } from './model.js';
 import { formatMm1 } from './format.js';
 import { getRowLabel } from './scoring.js';
@@ -16,6 +17,7 @@ import { getShotValueForMode } from './stats.js';
  *   shots,               Map 'r:s' → { r, s, x, y, manual } – manual: Wert von Hand gewählt, wird nicht neu gewertet
  *   round, selected,     gewählte Runde, gewählter Schuss (oder null)
  *   caliber, note        Kaliber (mm), Hinweis nach dem Import
+ *   added                Runde angehängt (Scheibenkarte, alle Runden voll) – der Eintrag bekommt sie erst mit „Übernehmen“
  * }
  */
 const key = (r, s) => `${r}:${s}`;
@@ -108,9 +110,11 @@ export function findShotAt(edit, p, R) {
 /**
  * Treffer aus einem Link (parseShotLink) einsetzen: Serie aus dem Link, sonst die erste leere Runde, sonst activeRound.
  * Vorhandene Treffer der Runde werden ersetzt; edit.note nennt, was zu prüfen ist.
+ * addRound: sind alle Runden belegt, eine neue anhängen (bis MAX_ROUNDS); intro: Text vor dem Hinweis.
  */
-export function insertLinkShots(edit, { shots, ringMax, caliberMm, series, dropped }, { activeRound = 0, targetName = '' } = {}) {
+export function insertLinkShots(edit, { shots, ringMax, caliberMm, series, dropped }, { activeRound = 0, targetName = '', addRound = false, intro = '' } = {}) {
   const { rounds } = edit;
+  const planned = rounds.length;
   const notes = [];
   if (caliberMm) edit.caliber = caliberMm;
   if (ringMax && ringMax !== edit.ringMax) {
@@ -121,8 +125,14 @@ export function insertLinkShots(edit, { shots, ringMax, caliberMm, series, dropp
     r = series - 1;
   } else {
     r = rounds.findIndex(row => row.every(v => !v));
+    if (r < 0 && addRound && rounds.length < MAX_ROUNDS) {
+      r = rounds.length;
+      rounds.push(rounds[0].map(() => ''));
+      edit.labels.push(getRowLabel({ kind: 'round', index: r + 1 }).long);
+      edit.added = true;
+    }
     if (r < 0) r = clampIndex(activeRound, rounds);
-    if (series) notes.push(`Serie ${series} gibt es im Ablauf nicht (${rounds.length} Runden).`);
+    if (series && series !== r + 1) notes.push(`Serie ${series} gibt es im Ablauf nicht (${planned} Runden).`);
   }
   const row = rounds[r];
   const label = edit.labels[r];
@@ -135,7 +145,7 @@ export function insertLinkShots(edit, { shots, ringMax, caliberMm, series, dropp
   edit.round = r;
   shots.slice(0, row.length).forEach((p, s) => placeShot(edit, s, p));
   edit.selected = null;
-  edit.note = [`Treffer für ${label} aus dem Link – bitte prüfen, dann „Übernehmen“.`, ...notes].join(' ');
+  edit.note = [intro, `Treffer für ${label} aus dem Link – bitte prüfen, dann „Übernehmen“.`, ...notes].filter(Boolean).join(' ');
 }
 
 /**
@@ -183,7 +193,7 @@ export function plotEditResult(edit) {
   const freeIn = (r) => rounds[r].findIndex(v => !v);
   const open = freeIn(edit.round) >= 0 ? edit.round : rounds.findIndex(row => row.some(v => !v));
   return {
-    fields: { rounds, shotPlots, plotCaliberMm: shotPlots.length ? edit.caliber : '' },
+    fields: { rounds, ...(edit.added ? { roundsCount: rounds.length } : {}), shotPlots, plotCaliberMm: shotPlots.length ? edit.caliber : '' },
     next: open >= 0 ? { round: open, shot: freeIn(open) } : { round: edit.round, shot: 0 }
   };
 }

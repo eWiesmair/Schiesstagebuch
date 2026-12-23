@@ -4,6 +4,7 @@
 // schließt erst das Fenster (Nutzer C1 A / C2 A, 2026-12-19).
 import { planNavigation } from '../core/navStack.js';
 import { isDeviceLink } from '../core/deviceLink.js';
+import { isCardLink } from '../core/cards.js';
 import { isShotLink } from '../core/shotLink.js';
 
 const LOAD_ID = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -57,6 +58,18 @@ export function whenHistorySettled(fn) {
 }
 
 /**
+ * Link bei offener App angetippt (nur der Teil nach „#“ neu): Der Browser hat dafür einen eigenen Verlaufseintrag ohne
+ * Ansicht angelegt. Zurück auf den Eintrag der offenen Ansicht, danach fn() – sonst stimmen Verlauf und Stapel nicht
+ * mehr überein und „Home“ landet nach mehreren Links wieder im Editor.
+ */
+export function leaveLinkEntry(fn) {
+  if (!stack.length || (history.state && history.state.stbLoad === LOAD_ID)) { fn(); return; }
+  ignorePops++;
+  try { history.back(); } catch { ignorePops--; }
+  whenHistorySettled(fn);
+}
+
+/**
  * Fenster auf der Startseite geöffnet: vorübergehenden Eintrag anlegen, damit die Zurück-Taste nicht die App verlässt,
  * sondern das Fenster schließt (onGuardBack in bindNavHistory). In anderen Ansichten liegt schon ein Eintrag dahinter.
  */
@@ -83,7 +96,7 @@ export function bindNavHistory(handler, { guardBack } = {}) {
   if (guardBack) onGuardBack = guardBack;
   window.addEventListener('popstate', (e) => {
     // Treffer-Link bei offener App (nur „#treffer?…“ neu): übernimmt main.js über „hashchange“
-    if (isShotLink(location.hash) || isDeviceLink(location.hash)) return;
+    if (isShotLink(location.hash) || isDeviceLink(location.hash) || isCardLink(location.hash)) return;
     const state = e.state;
     if (!state || state.stbLoad !== LOAD_ID || !Array.isArray(state.stbNav) || !state.stbNav.length) {
       // Eintrag aus einer früheren Sitzung (vor dem Neuladen): überspringen

@@ -1,7 +1,8 @@
 // Stammdaten löschen: eine Regel für alle Arten (Waffe, Munition, Optik, Kombination, Schießstand, Scheibe,
-// Wertungsmodus, Verein, Behördenkontakt).
+// Wertungsmodus, Scheibenkarte, Verein, Behördenkontakt).
 // - Gesperrt, solange ein anderer Stammdatensatz davon abhängt und sonst unbrauchbar würde
-//   (Waffe/Optik/Munition in einer Kombination, Scheibe in einem Wertungsmodus mit Ringwertung).
+//   (Waffe/Optik/Munition in einer Kombination, Scheibe in einem Wertungsmodus mit Ringwertung,
+//   Waffe/Schießstand/Scheibe in einer Scheibenkarte).
 // - Gespeicherte Einträge sperren nicht: sie behalten ihre Angaben (ID und Name); die Rückfrage nennt die Anzahl.
 // Rückfrage und Rückgängig: ui/master/common.js (confirmRemoveMaster) über ui/dialogs.js (deleteWithUndo).
 import { comboLabel } from './combos.js';
@@ -10,12 +11,13 @@ import { plural } from './format.js';
 
 // Je Art: Feld der Einträge mit der ID (Anzahl in der Rückfrage) und abhängige Stammdaten (sperren)
 const REMOVAL_RULES = {
-  weapon: { sessionKey: 'weaponId', comboKey: 'weaponId' },
+  weapon: { sessionKey: 'weaponId', comboKey: 'weaponId', cardKey: 'weaponId' },
   ammo: { sessionKey: 'ammoId', comboKey: 'ammoId' },
   optic: { comboKey: 'opticId' },
-  range: { sessionKey: 'rangeId' },
+  range: { sessionKey: 'rangeId', cardKey: 'rangeId' },
   profile: { sessionKey: 'scoringProfileId' },
-  target: { profileTarget: true },
+  target: { profileTarget: true, cardKey: 'targetId' },
+  card: {},
   combo: {},
   club: {},
   authority: {}
@@ -27,7 +29,7 @@ const quoted = (names) => names.map(n => `„${n}“`).join(', ');
 
 /**
  * Was beim Löschen betroffen ist. data: { sessions, customCombos, customWeapons, customOptics, customAmmo,
- * scoringProfiles } (Form des UI-Stores).
+ * scoringProfiles, targetCards } (Form des UI-Stores).
  * Liefert { blockers: [{ label, names }], sessions } – blockers leer = Löschen erlaubt.
  */
 export function planMasterRemoval(kind, id, data = {}) {
@@ -41,6 +43,10 @@ export function planMasterRemoval(kind, id, data = {}) {
   if (rule.profileTarget) {
     const profiles = (data.scoringProfiles || []).filter(p => p && p.mode === 'rings' && p.targetId === id);
     if (profiles.length) blockers.push({ label: profiles.length === 1 ? 'Wertungsmodus' : 'Wertungsmodi', names: profiles.map(p => p.name) });
+  }
+  if (rule.cardKey) {
+    const cards = (data.targetCards || []).filter(c => c && c[rule.cardKey] === id);
+    if (cards.length) blockers.push({ label: cards.length === 1 ? 'Scheibenkarte' : 'Scheibenkarten', names: cards.map(c => c.name) });
   }
   return { blockers, sessions: rule.sessionKey ? countSessionsUsing(data.sessions, rule.sessionKey, id) : 0 };
 }

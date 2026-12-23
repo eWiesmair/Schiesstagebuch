@@ -11,6 +11,7 @@ export const store = {
   customAmmo: [],           // Munitions-Datensätze, in IndexedDB Meta gespeichert
   scoringProfiles: [],      // Wertungsmodi (Stammdaten)
   targets: [],              // Scheiben: Maße und Punktewertung (Stammdaten)
+  targetCards: [],          // Scheibenkarten: Stand + Waffe + Kaliber + Distanz + Scheibe je Kürzel (Stammdaten)
   customRanges: [],         // Schießstände (Stammdaten)
   shooter: null,            // Schütze (Stammdaten, für den Trainingsnachweis)
   clubs: [],                // Vereine (Stammdaten)

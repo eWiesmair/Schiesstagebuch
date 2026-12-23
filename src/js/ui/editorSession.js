@@ -32,20 +32,45 @@ function buildSessionPayload(forceNewId = false) {
   return toStoredSession(cloneSessionToEditor({ ...st, ...trimmed }), { id, createdAt, updatedAt: nowIso });
 }
 
+// Eintrag des Editors ins Tagebuch schreiben (ohne Hinweis und Wechsel der Ansicht); wirft bei einem Fehler
+async function storeCurrentSession(asCopy = false) {
+  const payload = prepareSessionForStore(buildSessionPayload(asCopy));
+  await dbPutSession(payload);
+  store.state.id = payload.id;
+  store.state.createdAt = payload.createdAt;
+  store.state.updatedAt = payload.updatedAt;
+  store.isDirty = false;
+  saveDraftToLocal();
+
+  upsertStoreSessions([payload]);
+  renderSessionStatusUI();
+  return payload;
+}
+
+function showSaveError(err) {
+  console.error('Fehler beim Speichern:', err);
+  showToast(/nicht offen/i.test(String(err && err.message))
+    ? 'Speichern nicht möglich: Dieser Browser erlaubt hier keine Datenbank (z. B. privater Modus).'
+    : 'Speichern fehlgeschlagen – bitte Backup sichern.');
+}
+
+/** Offenen Eintrag vor dem Wechsel zu einem anderen sichern (Scheibenkarte). false = nicht gespeichert, dann nicht wechseln. */
+export async function saveBeforeSwitch() {
+  if (!store.isDirty) return true;
+  try {
+    await storeCurrentSession();
+    return true;
+  } catch (err) {
+    showSaveError(err);
+    return false;
+  }
+}
+
 export async function saveCurrentSession(asCopy = false) {
   try {
     // Aus der Eintrag-Ansicht bearbeitet → nach dem Speichern wieder dorthin (schreibgeschützt)
     const returnToEntry = store.activeView === 'editor' && isEditingFromEntry();
-    const payload = prepareSessionForStore(buildSessionPayload(asCopy));
-    await dbPutSession(payload);
-    store.state.id = payload.id;
-    store.state.createdAt = payload.createdAt;
-    store.state.updatedAt = payload.updatedAt;
-    store.isDirty = false;
-    saveDraftToLocal();
-
-    upsertStoreSessions([payload]);
-    renderSessionStatusUI();
+    const payload = await storeCurrentSession(asCopy);
     if (returnToEntry) {
       store.editReturnEntryId = null;
       openEntryView(payload.id);
@@ -53,10 +78,7 @@ export async function saveCurrentSession(asCopy = false) {
 
     showToast(asCopy ? 'Als neuer Eintrag gespeichert' : 'Im Tagebuch gespeichert');
   } catch (err) {
-    console.error('Fehler beim Speichern:', err);
-    showToast(/nicht offen/i.test(String(err && err.message))
-      ? 'Speichern nicht möglich: Dieser Browser erlaubt hier keine Datenbank (z. B. privater Modus).'
-      : 'Speichern fehlgeschlagen – bitte Backup sichern.');
+    showSaveError(err);
   }
 }
 

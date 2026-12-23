@@ -1,9 +1,11 @@
 // Treffer per Link („#treffer?…“, z. B. aus einer Fotoauswertung in der Claude- oder Gemini-App): Link übernehmen,
 // eingefügten Text öffnen und der Auftrag für die KI-App (Einstellungen → Funktionen).
 import { PAGES_URL } from '../core/appinfo.js';
+import { isCardLink } from '../core/cards.js';
 import { getTodayIso } from '../core/model.js';
-import { acceptsLinkShots, buildPhotoInstructions, extractShotLink, isShotLink, parseShotLink, prepareStateForLink } from '../core/shotLink.js';
+import { acceptsLinkShots, buildPhotoInstructions, extractShotLink, getLinkDay, isShotLink, parseShotLink, prepareStateForLink } from '../core/shotLink.js';
 import { store } from '../store.js';
+import { openCardLink, openCardShots } from './cardLink.js';
 import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { saveDraftToLocal } from './draft.js';
@@ -13,28 +15,36 @@ import { switchView } from './router.js';
 import { openShotPlot } from './shotPlot.js';
 
 // Eintrag vorbereiten (offenen fortsetzen oder neuen anlegen), Editor öffnen und Trefferbild mit den Treffern zeigen
-function openLinkShots(link) {
+// on: { day, note } aus getLinkDay
+function openLinkShots(link, on) {
   const next = prepareStateForLink(store.state, link, {
-    targets: store.targets, profiles: store.scoringProfiles, sensor: store.mantisEnabled, today: getTodayIso()
+    targets: store.targets, profiles: store.scoringProfiles, sensor: store.mantisEnabled, today: on.day
   });
   if (next !== store.state) Object.assign(store, { state: next, isDirty: false, activeRound: 0, activeShot: 0 });
   saveDraftToLocal();
   store.activeTab = 'hits';
   if (store.activeView !== 'editor') switchView('editor'); // im Editor bleiben, ohne nach oben zu springen
   renderAllEditorUI();
-  openShotPlot(link);
+  openShotPlot(link, { intro: on.note });
 }
 
-/** Treffer-Link übernehmen; bei ungespeichertem Eintrag, in den die Treffer nicht passen, erst nachfragen. */
+/** Treffer-Link oder Karten-Link (QR-Code) übernehmen; bei ungespeichertem Eintrag, in den die Treffer nicht passen, erst nachfragen. */
 export function importShotLink(hash) {
+  if (isCardLink(hash)) return openCardLink(hash);
   const link = parseShotLink(hash);
   if (!link.ok) return showToast(link.error);
+  const on = getLinkDay(link, getTodayIso());
+  if (link.card) return openCardShots(link, on, () => importWithoutCard(link, on));
+  importWithoutCard(link, on);
+}
+
+function importWithoutCard(link, on) {
   if (link.code && !store.targets.some(t => t.scaled && t.code === link.code)) {
     showToast(`Scheibe „${link.code}“ fehlt unter Stammdaten → Scheiben – Treffer kommen auf die Scheibe des Eintrags.`);
     link.code = '';
   }
-  if (acceptsLinkShots(store.state, getTodayIso())) return openLinkShots(link);
-  confirmDiscard(() => openLinkShots(link), {
+  if (acceptsLinkShots(store.state, on.day)) return openLinkShots(link, on);
+  confirmDiscard(() => openLinkShots(link, on), {
     title: 'Ungespeicherter Eintrag',
     message: 'Im Editor ist noch ein ungespeicherter Eintrag offen, in den die Treffer nicht passen. Verwerfen und einen neuen Eintrag für die Treffer anlegen?',
     okLabel: 'Verwerfen & neu',
@@ -42,16 +52,16 @@ export function importShotLink(hash) {
   });
 }
 
-/** Treffer-Link aus der Adresse nehmen (danach entfernt, damit er beim Neuladen nicht erneut übernommen wird) oder null. */
+/** Treffer- oder Karten-Link aus der Adresse nehmen (danach entfernt, damit er beim Neuladen nicht erneut übernommen wird) oder null. */
 export function takeShotLinkFromAddress() {
-  if (!isShotLink(location.hash)) return null;
+  if (!isShotLink(location.hash) && !isCardLink(location.hash)) return null;
   const hash = location.hash;
   try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* Verlauf nicht verfügbar */ }
   return hash;
 }
 
-// Adresse dieser App für Treffer-Links (als lokale Datei: die veröffentlichte Seite)
-function getAppUrl() {
+// Adresse dieser App für Treffer- und Karten-Links (als lokale Datei: die veröffentlichte Seite)
+export function getAppUrl() {
   if (/^https?:$/.test(location.protocol)) return `${location.origin}${location.pathname}`;
   return `${PAGES_URL}Schiesstagebuch.html`;
 }
@@ -59,7 +69,7 @@ function getAppUrl() {
 // Einstellungen → Funktionen: Auftrag für das Claude-Projekt bzw. den Gemini-Skill, Link einfügen
 export function bindShotLinkEvents() {
   const textEl = byId('photoInstructionsText');
-  const fillText = () => { textEl.value = buildPhotoInstructions(getAppUrl(), store.targets); };
+  const fillText = () => { textEl.value = buildPhotoInstructions(getAppUrl(), store.targets, store.targetCards); };
   byId('btnShowPhotoInstructions').addEventListener('click', () => {
     fillText();
     textEl.classList.toggle('hidden');

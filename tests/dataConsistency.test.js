@@ -186,6 +186,7 @@ describe('Datenkonsistenz: lokale DB ↔ Cloud-Abgleich ↔ JSON-Backup', () => 
       clubs: { id: 'cl-1', name: 'Testverein' },
       authorityLog: { id: 'au-1', authority: 'Testbehörde', date: '2026-12-01', type: 'check', updatedAt: '2026-12-01T10:00:00.000Z' },
       targets: { id: 't-1', name: 'Testscheibe' },
+      targetCards: { id: 'crd-1', name: 'K1', rangeId: 'r-1', weaponId: 'w-1', caliber: '9 mm', distance: '25m', targetId: 't-1', ammoId: 'a-1' },
       scoringProfiles: { id: 'p-1', name: 'Testwertung', mode: 'rings' }
     };
     expect(Object.keys(valid).sort(), 'Testdaten je Stammdaten-Liste ergänzen').toEqual([...MASTER_LIST_KEYS].sort());
@@ -236,6 +237,7 @@ const NOT_SHARED_META_KEYS = {
   customWeapons: 'persönlich (Waffenbestand)',
   customOptics: 'persönlich (Ausrüstung der eigenen Waffen, Ballistik)',
   customCombos: 'persönlich (eigene Waffe + Optik + Munition, Ballistik)',
+  targetCards: 'persönlich (eigene Waffe und eigener Stand)',
   shooterProfile: 'persönliche Schützendaten',
   authorityLog: 'persönliche Behördenkontakte',
   [MANTIS_DELETED_META_KEY]: 'gerätebezogene Import-Hilfe',
