@@ -1,12 +1,13 @@
 // Zusatz-Export "Bewerbsbericht".
-import { formatPlacement, getCompetitionName, wrapText } from '../competition.js';
+import { formatPlacement, getCompetitionName } from '../competition.js';
 import { formatHitFactor } from '../format.js';
 import { describeFormatLong, describeScoring } from '../scoring.js';
 import { computeStatistics } from '../stats.js';
 import { drawHeader, drawSummaryBox } from './header.js';
-import { drawTargetWatermark } from './icons.js';
 import { drawBackground } from './shapes.js';
 import { COLOR, FONT, drawPanel } from './style.js';
+import { drawTargetWatermark } from './targetIcons.js';
+import { measureWith, wrapText } from './text.js';
 
 /* ---------------------------------------------------------------------------
  * Zusatz-Export "Bewerbsbericht": gleiche Optik, Kopf + Kennzahlen + Berichtstext.
@@ -22,10 +23,9 @@ const REPORT = {
 
 export function layoutCompetitionReport(c, targetState) {
   const innerW = REPORT.boxW - REPORT.pad * 2;
-  const measureWith = (font) => (t) => { c.font = font; return c.measureText(t).width; };
 
   const title = (getCompetitionName(targetState) || 'BEWERB').toUpperCase();
-  const titleLines = wrapText(title, innerW, measureWith(REPORT.titleFont)).slice(0, 3);
+  const titleLines = wrapText(title, innerW, measureWith(c, REPORT.titleFont)).slice(0, 3);
 
   const reportStats = computeStatistics(targetState);
   const meta = [
@@ -35,9 +35,9 @@ export function layoutCompetitionReport(c, targetState) {
     describeScoring(targetState),
     targetState.ammo, targetState.location
   ].map(v => String(v || '').trim()).filter(Boolean).join('  •  ');
-  const metaLines = wrapText(meta, innerW, measureWith(REPORT.metaFont)).slice(0, 2);
+  const metaLines = wrapText(meta, innerW, measureWith(c, REPORT.metaFont)).slice(0, 2);
 
-  const bodyLines = wrapText(targetState.competitionReport, innerW, measureWith(REPORT.bodyFont));
+  const bodyLines = wrapText(targetState.competitionReport, innerW, measureWith(c, REPORT.bodyFont));
 
   const titleTop = REPORT.boxY + 78;
   const metaTop = titleTop + titleLines.length * REPORT.titleLine + 6;

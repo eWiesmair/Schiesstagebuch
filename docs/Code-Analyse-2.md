@@ -22,7 +22,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | Analyse ✅ (2026-12-21), Entscheide R1–R6 ✅ (alle A) · Umsetzung: R3+R2 ✅ (#217), R4 ✅ (#218), R1 ✅ (#219) |
 | 4 | Ballistik (Rechner, Messpunkte, Abgleich, Absehen, Schusstafel) | 3.700 | Analyse ✅ (2026-12-21), Entscheide L1–L5 ✅ (alle A) · Umsetzung: L1 ✅ (#221), L3 ✅ (#222), L2 ✅ (#223); B6 ➖ |
 | 5 | Sensor und Import (MantisX, Laser) | 2.700 | Analyse ✅ (2026-12-23), Entscheide N1–N5 ✅ (alle A) · Umsetzung: N3 ✅ (#225), N1 ✅ (#226), N2 ✅ (#227), N4 ✅ (#228) |
-| 6 | Grafiken (Canvas, PNG-Export, Trefferbild) | 2.500 | Analyse ✅ (2026-12-23), Entscheide K1–K6 ✅ (alle A) · Umsetzung: K5 ✅ (#230), K4 ⏳, K1 ⏳, K2 ⏳, K3 ⏳ |
+| 6 | Grafiken (Canvas, PNG-Export, Trefferbild) | 2.500 | Analyse ✅ (2026-12-23), Entscheide K1–K6 ✅ (alle A) · Umsetzung: K5 ✅ (#230), K4 ✅ (#231), K1 ⏳, K2 ⏳, K3 ⏳ |
 
 Gesamt: 141 JS-Module, ca. 28.000 Zeilen. Größte JS-Datei `ui/cloudSync.js` (703, nach #218: 625), größte HTML-Ansicht `views/master.html` (801, nach S5: 183).
 
@@ -843,13 +843,18 @@ Mittel.
 - Das Rechnen steht im UI und ist nur über E2E geprüft, z. B. Serie aus dem Link, volle Runde, Grenzfälle von Hand.
 - Empfehlung: Arbeitsstand nach `core/plotEdit.js` mit Unit-Tests, Link-Import und KI-Auftrag nach `ui/shotLink.js`. Der Dialog bleibt in `ui/shotPlot.js`.
 
-### G6 Kleinkram – ⏳ (K4)
+### G6 Kleinkram – ✅ (#231)
 
 Klein.
 - `wrapText` und `fitText` stehen in `core/competition.js`, gebraucht werden sie nur von den Grafiken. Die Schusstafel hat einen eigenen Umbruch (`wrap` in `dopeCard.js`). Empfehlung: `canvas/text.js`; `wrap` durch `wrapText` ersetzen, wenn der Bildvergleich gleich bleibt.
 - `layoutActivityCard` wird über `core/canvas.js` weitergereicht, aber nirgends importiert. Das Feld `truncated` liest niemand.
 - `icons.js`: Formen als lange `if`-Ketten je Waffe und Scheibe. Empfehlung: Teilen in `weaponIcon.js` und `targetIcons.js`, je Form eine Funktion in einer Tabelle, Umrisse als Punktlisten.
 - `drawRoundsGrid` zeichnet eine Zeile in einer Schleife mit rund 90 Zeilen. Empfehlung: `drawRoundRow` herausziehen.
+- Umgesetzt wie empfohlen:
+  - `core/canvas/text.js` (`measureWith`, `wrapText`, `fitText`) mit eigenem Test. Die Schusstafel nutzt denselben Umbruch: gleiches Bild, nur ein überlanges einzelnes Wort läuft nicht mehr über den Rand.
+  - `icons.js` (383) → `weaponIcon.js` (86) und `targetIcons.js` (231), je Form eine Zeile in einer Tabelle. Die Präzisionsscheibe ist keine Sonderlösung mehr. `outlinePath` und `circlePath` in `shapes.js`.
+  - Weiterleitungen von `layoutActivityCard` und `computeGridLayout` sowie `truncated` entfernt.
+  - Geprüft mit 365 Grafiken (alle Eintragsarten, Symbole, Scheiben, Raster, Berichte, Trefferbilder): pixelgleich.
 
 ### G7 Kaum automatische Prüfungen – ⏳ (K1)
 

@@ -1,14 +1,16 @@
 // Kopfbereich (Titel, Datum, Waffe, Training/Bewerb) und Kennzahlen-Box.
-import { fitText, getCompetitionName, getPlacementColor, getPlacementParts } from '../competition.js';
+import { getCompetitionName, getPlacementColor, getPlacementParts } from '../competition.js';
 import { formatSensorScore, getSensorName, hasSensor, summarizeSensor } from '../sensor.js';
 import { SESSION_TYPES } from '../constants.js';
 import { formatGermanDate, formatGermanDecimal, formatHitFactor, formatSeconds } from '../format.js';
 import { getWeaponLabel } from '../model.js';
 import { getScoreUnit, getXLabel } from '../scoring.js';
 import { getSessionType, getSessionTypeConfig } from '../sessionType.js';
-import { drawTargetIcon, drawWeaponIcon } from './icons.js';
 import { roundedRectPath } from './shapes.js';
 import { COLOR, drawPanel, drawValue, font } from './style.js';
+import { drawTargetIcon } from './targetIcons.js';
+import { fitText, measureWith } from './text.js';
+import { drawWeaponIcon } from './weaponIcon.js';
 
 export function drawHeader(c, targetState) {
   const leftX = 60;
@@ -69,12 +71,13 @@ export function drawHeader(c, targetState) {
   // Name des Bewerbs (Cups, der Übung) neben dem Badge (bis vor das Datum, notfalls gekürzt)
   if (competitionName && !nameAsTitle) {
     c.save();
-    c.font = font(600, 40);
+    const nameFont = font(600, 40);
+    c.font = nameFont;
     c.fillStyle = COLOR.title;
     c.textAlign = 'left';
     c.textBaseline = 'alphabetic';
     const nameX = badgeX + badgeW + 20;
-    const text = fitText(competitionName.toUpperCase(), 1580 - nameX, t => c.measureText(t).width);
+    const text = fitText(competitionName.toUpperCase(), 1580 - nameX, measureWith(c, nameFont));
     c.fillText(text, nameX, 161);
     c.restore();
   }

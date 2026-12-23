@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeGridLayout } from '../src/js/core/canvas.js';
+import { computeGridLayout } from '../src/js/core/canvas/grid.js';
 import { IPSC_TILE_STYLES, RING_TILE_STYLES } from '../src/js/core/constants.js';
 import { createNewEditorState } from '../src/js/core/model.js';
 import { describeFormat, describeFormatLong, describeScoring, getKeypadTokens, getRingTokens, getRoundLabel, getRowLabel, getScoreUnit, getTileStyle, isStandardFormat, offersX, tokenForKey } from '../src/js/core/scoring.js';

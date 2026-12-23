@@ -1,7 +1,7 @@
 // Grafik für Einträge ohne Schussdaten (DryFire, Weiterbildung, Siegerehrung):
 // gleicher Kopf, bei Siegerehrung und Bewerb ohne Ablauf Platzierung & Gesamtergebnis, bei DryFire mit MantisX die Kennzahlen,
 // darunter Name, Eckdaten, Durchgänge (DryFire mit MantisX) und Notiz.
-import { awardResultUnit, formatPlacement, getAwardResultParts, getCompetitionName, isCompetition, getPlacementColor, getPlacementParts, wrapText, fitText } from '../competition.js';
+import { awardResultUnit, formatPlacement, getAwardResultParts, getCompetitionName, isCompetition, getPlacementColor, getPlacementParts } from '../competition.js';
 import { formatSensorRunTime, formatSensorScore, getSensorKpis, getSensorName, hasSensor, isDryfire, summarizeSensor } from '../sensor.js';
 import { summarizeLaserShots } from '../laser.js';
 import { getShotsFired, getWeaponLabel } from '../model.js';
@@ -9,9 +9,10 @@ import { describeScoring } from '../scoring.js';
 import { getSessionTypeConfig } from '../sessionType.js';
 import { computeStatistics } from '../stats.js';
 import { drawHeader } from './header.js';
-import { drawTargetWatermark } from './icons.js';
 import { drawBackground, roundedRectPath } from './shapes.js';
 import { COLOR, FONT, drawPanel, drawValue } from './style.js';
+import { drawTargetWatermark } from './targetIcons.js';
+import { fitText, measureWith, wrapText } from './text.js';
 
 const W = 1920, H = 1080;
 const BOX_X = 50, BOX_W = 1820, PAD = 56, BOTTOM = 1030;
@@ -63,8 +64,7 @@ function drawSensorRun(c, run, x, y, right) {
   c.font = FONT.body;
   c.textAlign = 'left';
   c.fillStyle = COLOR.text;
-  const measure = (t) => c.measureText(t).width;
-  c.fillText(fitText(String(run.drill || '').trim() || 'Durchgang', RUN_COL.nameW, measure), x, y);
+  c.fillText(fitText(String(run.drill || '').trim() || 'Durchgang', RUN_COL.nameW, measureWith(c, FONT.body)), x, y);
   c.textAlign = 'right';
   const dash = (text, xr) => {
     c.fillStyle = text ? COLOR.text : '#6B7280';
@@ -101,11 +101,10 @@ export function layoutActivityCard(c, state) {
   const sensor = hasSensor(state);
   const boxY = type.result || sensor ? 432 : 192;
   const innerW = BOX_W - PAD * 2;
-  const measureWith = (font) => (t) => { c.font = font; return c.measureText(t).width; };
 
   const name = getCompetitionName(state);
   const title = (name || type.label).toUpperCase();
-  const titleLines = wrapText(title, innerW, measureWith(FONT.title)).slice(0, 2);
+  const titleLines = wrapText(title, innerW, measureWith(c, FONT.title)).slice(0, 2);
 
   // Training/Bewerb ohne Ablauf (live): zusätzlich Wertung und Munition (Platz steht beim Bewerb im Kasten „Ergebnis“)
   const meta = [
@@ -117,7 +116,7 @@ export function layoutActivityCard(c, state) {
     sensor ? getSensorName(state) : '',
     state.location
   ].map(v => String(v || '').trim()).filter(Boolean).join('  •  ');
-  const metaLines = meta ? wrapText(meta, innerW, measureWith(FONT.meta)).slice(0, 2) : [];
+  const metaLines = meta ? wrapText(meta, innerW, measureWith(c, FONT.meta)).slice(0, 2) : [];
 
   const titleTop = boxY + 78;
   const metaTop = titleTop + titleLines.length * LINE.title + 6;
@@ -134,15 +133,13 @@ export function layoutActivityCard(c, state) {
   const notesTop = usedLines ? bodyTop + (usedLines + 0.5) * LINE.body : bodyTop;
 
   const maxBody = usedLines ? Math.max(0, linesFrom(notesTop)) : Math.max(1, linesFrom(bodyTop));
-  let bodyLines = wrapText(state.competitionReport, innerW, measureWith(FONT.body));
-  const fullBody = bodyLines.length;
+  let bodyLines = wrapText(state.competitionReport, innerW, measureWith(c, FONT.body));
   if (bodyLines.length > maxBody) {
     bodyLines = bodyLines.slice(0, maxBody);
-    if (maxBody) bodyLines[maxBody - 1] = fitText(`${bodyLines[maxBody - 1]} …`, innerW, measureWith(FONT.body));
+    if (maxBody) bodyLines[maxBody - 1] = fitText(`${bodyLines[maxBody - 1]} …`, innerW, measureWith(c, FONT.body));
   }
   return {
     boxY, boxH: BOTTOM - boxY, titleLines, metaLines, bodyLines, titleTop, metaTop, dividerY, bodyTop,
-    truncated: maxBody ? bodyLines.length === maxBody : fullBody > 0,
     runRows, moreRuns, notesTop
   };
 }
