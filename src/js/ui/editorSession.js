@@ -1,7 +1,7 @@
 // Abläufe des Editors mit dem Tagebuch: speichern, laden, Vorlage, neu, zurück zur Ansicht, löschen.
 // Bausteine (Laden in den Editor, Rückfragen) in editorChange.js; das Tagebuch im Speicher in sessionStore.js.
 import { dbPutSession } from '../core/db.js';
-import { createSensorRun, isEmptySensorRun } from '../core/sensor.js';
+import { createSensorRun, filledRuns } from '../core/sensor.js';
 import { formatShortDate } from '../core/format.js';
 import { applyProfileToState } from '../core/profiles.js';
 import { cloneSessionToEditor, createNewEditorState, getTodayIso, getWeaponLabel, pickTemplateFields } from '../core/model.js';
@@ -28,9 +28,7 @@ function buildSessionPayload(forceNewId = false) {
       .map(k => [k, String(st[k] || '').trim()])
   );
   // DryFire: leere Durchgänge nicht speichern, Übungsnamen ohne Leerzeichen am Rand
-  trimmed.sensorRuns = (Array.isArray(st.sensorRuns) ? st.sensorRuns : [])
-    .map(r => createSensorRun({ ...r, drill: String((r && r.drill) || '').trim() }))
-    .filter(r => !isEmptySensorRun(r));
+  trimmed.sensorRuns = filledRuns(st.sensorRuns).map(r => createSensorRun({ ...r, drill: String(r.drill || '').trim() }));
   return toStoredSession(cloneSessionToEditor({ ...st, ...trimmed }), { id, createdAt, updatedAt: nowIso });
 }
 

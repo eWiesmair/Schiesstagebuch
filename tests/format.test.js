@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildExportFilename, cleanIsoDate, compareAlphanumeric, escapeHtml, formatCount, formatFixed, formatGermanDate, formatGermanDecimal, formatHitFactor, formatMm1, formatPlain,
+  buildExportFilename, cleanIsoDate, compareAlphanumeric, escapeHtml, formatCount, formatFixed, formatGermanDate, formatGermanDecimal, formatHitFactor, formatMm1, formatUpTo, formatPlain,
   formatSeconds, formatShortDate, isIsoDate, sortByName
 } from '../src/js/core/format.js';
 
@@ -21,6 +21,12 @@ describe('Formatierung', () => {
     expect(formatPlain(null)).toBe('');
     expect(formatPlain(undefined)).toBe('');
     expect(formatPlain('')).toBe('');
+  });
+
+  it('formatUpTo: höchstens n Nachkommastellen, ohne überflüssige Nullen', () => {
+    expect(formatUpTo(420, 2)).toBe('420');
+    expect(formatUpTo(56.3, 2)).toBe('56,3');
+    expect(formatUpTo(3.014, 2)).toBe('3,01');
   });
 
   it('formatMm1: auf eine Nachkommastelle gerundet, ohne feste Stellen', () => {

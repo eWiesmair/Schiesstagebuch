@@ -75,6 +75,15 @@ export function toStoredSession(editorState, meta) {
 }
 
 /**
+ * Geänderten Eintrag speicherfertig machen (Import, Durchgang verschieben): state mit den Kopfdaten von original,
+ * updatedAt = nowIso; ohne createdAt (neuer Eintrag) gilt ebenfalls nowIso.
+ */
+export function rebuildSession(original, state, nowIso = new Date().toISOString()) {
+  const meta = { id: original.id, createdAt: original.createdAt || nowIso, updatedAt: nowIso };
+  return toStoredSession(cloneSessionToEditor({ ...state, ...meta }), meta);
+}
+
+/**
  * Zeitstempel (createdAt/updatedAt) in der Zukunft auf "jetzt" kürzen (verändert das Objekt). true = geändert.
  * Solche Stände (z. B. aus einer von Hand erzeugten Importdatei) gälten sonst nach jedem Backup weiter
  * als "seit dem letzten Backup geändert" und würden beim Import jeden späteren Stand verdrängen.

@@ -4,17 +4,17 @@ import { dbPutSessions } from '../core/db.js';
 import { formatShortDate, plural } from '../core/format.js';
 import { cloneSessionToEditor, getWeaponLabel } from '../core/model.js';
 import { canMoveRunsFrom, listMoveTargets, MOVE_RUN_REASONS, planMoveSensorRun } from '../core/moveRun.js';
-import { describeSensorRun, isEmptySensorRun } from '../core/sensor.js';
+import { describeSensorRun, filledRuns } from '../core/sensor.js';
 import { getSessionTypeLabel } from '../core/sessionType.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { hideModal, showModal } from './modal.js';
 import { saveDraftToLocal } from './draft.js';
-import { renderAllEditorUI } from './editor.js';
+import { refreshView } from './router.js';
 import { prepareSessionForStore, upsertStoreSessions } from './sessionStore.js';
 
-let current = { sourceId: null, onMoved: null };
+let currentId = null; // Eintrag, aus dem verschoben wird
 
 const findSession = (id) => store.sessions.find(s => s.id === id) || null;
 const runsText = (n) => `${plural(n, 'Durchgang', 'Durchgänge')}`;
@@ -33,7 +33,7 @@ export function canMoveRunsFromEntry(id) {
 const openInEditor = (...ids) => store.isDirty && ids.includes(store.state && store.state.id);
 
 function renderTargets() {
-  const source = findSession(current.sourceId);
+  const source = findSession(currentId);
   const select = byId('selectMoveRunTarget');
   const runIndex = Number(byId('selectMoveRun').value) || 0;
   const previous = select.value;
@@ -51,7 +51,7 @@ function renderTargets() {
 
 function renderState() {
   const targetId = byId('selectMoveRunTarget').value;
-  const blocked = Boolean(targetId) && openInEditor(current.sourceId, targetId);
+  const blocked = Boolean(targetId) && openInEditor(currentId, targetId);
   byId('moveRunHint').textContent = blocked
     ? 'Einer der Einträge ist im Editor mit ungespeicherten Änderungen offen – erst speichern oder verwerfen.'
     : 'Nur Training und DryFire. Beide Einträge werden gespeichert (auch im Cloud-Abgleich).';
@@ -59,24 +59,24 @@ function renderState() {
   byId('btnMoveRunOk').disabled = !targetId || blocked;
 }
 
-export function openMoveRunModal(sourceId, onMoved) {
+export function openMoveRunModal(sourceId) {
   const source = findSession(sourceId);
   if (!canMoveRunsFrom(source)) return;
-  current = { sourceId, onMoved };
-  const runs = cloneSessionToEditor(source).sensorRuns.filter(r => !isEmptySensorRun(r));
+  currentId = sourceId;
+  const runs = filledRuns(cloneSessionToEditor(source).sensorRuns);
   byId('selectMoveRun').replaceChildren(...runs.map((r, i) => new Option(`${i + 1}. ${describeSensorRun(r)}`, String(i))));
   byId('selectMoveRun').value = '0';
   renderTargets();
   showModal('moveRunModal', { dismiss: closeMoveRunModal });
 }
 
-export function closeMoveRunModal() {
+function closeMoveRunModal() {
   hideModal('moveRunModal');
-  current = { sourceId: null, onMoved: null };
+  currentId = null;
 }
 
 async function runMove() {
-  const source = findSession(current.sourceId);
+  const source = findSession(currentId);
   const target = findSession(byId('selectMoveRunTarget').value);
   if (!source || !target || openInEditor(source.id, target.id)) return;
   const plan = planMoveSensorRun(source, target, Number(byId('selectMoveRun').value) || 0);
@@ -95,13 +95,11 @@ async function runMove() {
   if (inEditor) {
     store.state = cloneSessionToEditor(inEditor);
     saveDraftToLocal();
-    renderAllEditorUI();
+    refreshView('editor');
   }
-  const onMoved = current.onMoved;
   closeMoveRunModal();
   const left = plan.source.sensorRuns.length;
   showToast(`Verschoben nach ${formatShortDate(target.date)} · ${getSessionTypeLabel(target)}${left ? '' : ' – hier keine Durchgänge mehr'}`);
-  if (onMoved) onMoved(plan.source.id);
 }
 
 export function bindMoveRunEvents() {

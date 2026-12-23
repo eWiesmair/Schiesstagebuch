@@ -1,15 +1,12 @@
 // Eintragsansicht: MantisX-Einzelschüsse – je importiertem Durchgang eine aufklappbare Tabelle
 // (Nr., Score, Fehlerbild, Split, Ziehzeit, Winkel, Rückstoß-Werte; nur Spalten mit Werten). Nur lesen.
 import { SENSOR_GOOD_PROBLEM } from '../core/constants.js';
-import { escapeHtml, plural } from '../core/format.js';
+import { escapeHtml, formatUpTo, plural } from '../core/format.js';
 import { mantisShotColumns } from '../core/mantisShots.js';
 import { formatSensorScore, hasSensor, isLaserRun, normalizeSensorRuns, sensorProblemLabel } from '../core/sensor.js';
 import { byId } from './dom.js';
 
 const CHEVRON = '<svg class="w-4 h-4 shrink-0 text-gold-400 transition-transform" data-mantis-chevron viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-
-// Zahl mit Komma, höchstens 2 Nachkommastellen ohne überflüssige Nullen
-const plain = (v) => String(Math.round(v * 100) / 100).replace('.', ',');
 
 function cell(shot, col) {
   const v = shot[col.key];
@@ -18,7 +15,7 @@ function cell(shot, col) {
     const tone = v === SENSOR_GOOD_PROBLEM ? 'text-emerald-400' : 'text-gold-300';
     return `<td class="py-1 px-1.5 ${tone} whitespace-nowrap">${escapeHtml(sensorProblemLabel(v))}</td>`;
   }
-  const text = col.key === 's' ? formatSensorScore(v) : `${plain(v)}${col.unit === 's' ? ' s' : col.unit}`;
+  const text = col.key === 's' ? formatSensorScore(v) : `${formatUpTo(v, 2)}${col.unit === 's' ? ' s' : col.unit}`;
   return `<td class="py-1 px-1.5 tabular-nums whitespace-nowrap">${text}</td>`;
 }
 

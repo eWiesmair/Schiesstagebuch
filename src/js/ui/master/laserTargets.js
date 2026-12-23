@@ -4,7 +4,7 @@ import { escapeHtml } from '../../core/format.js';
 import { laserTargetSize, listLaserTargets } from '../../core/laser.js';
 import { store } from '../../store.js';
 import { byId } from '../dom.js';
-import { renderLaserSheet } from '../laserView.js';
+import { renderLaserSheet } from '../laserSheet.js';
 import { setMasterSummary } from './common.js';
 
 export function renderLaserTargetList() {

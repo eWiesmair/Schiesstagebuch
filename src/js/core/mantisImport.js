@@ -7,9 +7,9 @@ import { applyWeaponToState } from './weapons.js';
 import { readMantisShot } from './mantisShots.js';
 import { cloneSessionToEditor } from './model.js';
 import { createId, csvNumber, mean, roundTo } from './util.js';
-import { createSensorRun, getMantisIds, isEmptySensorRun, isLaserRun, normalizeMantisIdList } from './sensor.js';
+import { createSensorRun, filledRuns, getMantisIds, isLaserRun, normalizeMantisIdList } from './sensor.js';
 import { getSessionType } from './sessionType.js';
-import { toStoredSession } from './session.js';
+import { rebuildSession } from './session.js';
 import { plural } from './format.js';
 
 // Meta-Schlüssel: MantisX-IDs aus gelöschten Einträgen, die nicht erneut importiert werden (Cloud-Abgleich: „mantis:deleted“)
@@ -230,7 +230,7 @@ export function collectKnownMantisIds(sessions, { trash = [], deletedIds = [] } 
 
 // Laser-Academy- und MantisX-Daten stehen in getrennten Einträgen: ein Eintrag „gehört“ der Laser Academy, sobald er
 // einen Laser-Durchgang enthält
-const hasLaserRuns = (s) => (s.sensorRuns || []).some(r => r && !isEmptySensorRun(createSensorRun(r)) && isLaserRun(r));
+const hasLaserRuns = (s) => filledRuns(s.sensorRuns).some(isLaserRun);
 const fitsSource = (s, source) => (source === 'laser' ? hasLaserRuns(s) : !hasLaserRuns(s));
 
 // Vorhandener Eintrag für eine Gruppe: zuerst einer mit schon importierten Sessions der Gruppe, sonst gleicher
@@ -271,10 +271,7 @@ export function planMantisImport(items, existingSessions, {
   const days = [];
   const stats = { created: 0, updated: 0, unchanged: 0, blocked: 0, runsAdded: 0, runsReplaced: 0, runsSkipped: 0, runsFilled: 0 };
   const save = (state, existing) => {
-    const meta = existing
-      ? { id: existing.id, createdAt: existing.createdAt || nowIso, updatedAt: nowIso }
-      : { id: createId(), createdAt: nowIso, updatedAt: nowIso };
-    const stored = toStoredSession(cloneSessionToEditor({ ...state, ...meta }), meta);
+    const stored = rebuildSession(existing || { id: createId() }, state, nowIso);
     working.set(stored.id, stored);
     touched.set(stored.id, stored);
     return stored;
@@ -405,9 +402,7 @@ export function describeMantisPlan(stats) {
  */
 export function fillImportName(session) {
   if (!session || getSessionType(session) !== 'dryfire' || String(session.competitionName || '').trim()) return false;
-  const imported = (Array.isArray(session.sensorRuns) ? session.sensorRuns : [])
-    .map(r => createSensorRun(r))
-    .filter(r => r.mantisId && !isEmptySensorRun(r));
+  const imported = filledRuns(session.sensorRuns).map(createSensorRun).filter(r => r.mantisId);
   if (!imported.length) return false;
   session.competitionName = MANTIS_SOURCE_LABELS[imported.every(isLaserRun) ? 'laser' : 'mantisx'];
   return true;

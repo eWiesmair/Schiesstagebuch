@@ -3,10 +3,9 @@
 // zusätzlich zu den Treffern, bei DryFire die einzige Wertung.
 import { SENSOR_DRILL_SUGGESTIONS, SENSORS, SENSOR_TIME_KINDS, MAX_SENSOR_RUNS } from '../core/constants.js';
 import {
-  createSensorRun, describeSensorProblems, rememberRemovedMantisRuns, formatSensorScore, formatSensorSeconds, getSensorKpis, isDryfire, isEmptySensorRun,
-  isLaserRun, normalizeSensorScore, normalizeSensor, normalizeSensorShots, normalizeSensorTime, normalizeSensorTimeKind, summarizeSensor
+  createSensorRun, describeImportExtras, filledRuns, getSensorKpis, isDryfire, normalizeSensor, normalizeSensorScore,
+  normalizeSensorShots, normalizeSensorTime, normalizeSensorTimeKind, rememberRemovedMantisRuns, summarizeSensor
 } from '../core/sensor.js';
-import { summarizeLaserShots } from '../core/laser.js';
 import { store } from '../store.js';
 import { deleteWithUndo, openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
@@ -44,7 +43,7 @@ function setSensor(value) {
     renderCanvas();
     showToast(next ? `${SENSORS[next]}-Daten erfassen` : 'Ohne MantisX-Daten');
   };
-  const filled = runs().filter(r => !isEmptySensorRun(createSensorRun(r))).length;
+  const filled = filledRuns(runs()).length;
   if (!next && filled > 0) {
     renderSensorUI(); // Häkchen bis zur Bestätigung gesetzt
     openConfirm(
@@ -114,7 +113,6 @@ function updateSensorRun(index, field, value) {
   renderCanvas();
 }
 
-
 // Anzeige eines Felds im Eingabefeld (deutsche Dezimalzahl, leer wenn nicht eingetragen)
 function displayValue(run, name) {
   if (name === 'drill') return run.drill || '';
@@ -182,32 +180,6 @@ function buildRunRow() {
   extra.className = 'hidden text-[10px] text-slate-500 leading-snug';
   row.append(head, grid, extra);
   return row;
-}
-
-// "MantisX-Import · Ø Ziehzeit 3,23 s · Nach vorn drücken 67 % · Handballen drückt 33 %"; ohne Import ''
-// Laser Academy: "Laser-Academy-Import · 189 Punkte · 19 Ringtreffer, Ø 9,6 · 7× Formen/Zahlen · 3,0 m"
-function describeImportExtras(run) {
-  if (!run || !run.mantisId) return '';
-  if (isLaserRun(run)) return describeLaserExtras(run);
-  return [
-    'MantisX-Import',
-    run.avgTime !== undefined && run.avgTime !== '' ? `Ø Ziehzeit ${formatSensorSeconds(run.avgTime)}` : '',
-    describeSensorProblems(run.problems, 3)
-  ].filter(Boolean).join(' · ');
-}
-
-function describeLaserExtras(run) {
-  const d = summarizeLaserShots(run.laserShots);
-  const dist = run.laser && run.laser.dist ? `${formatPlain(run.laser.dist)} m` : '';
-  return [
-    'Laser-Academy-Import',
-    `${d.points} Punkte`,
-    d.ringHits ? `${d.ringHits} Ringtreffer, Ø ${formatSensorScore(d.ringAvg)}` : '',
-    d.hits1 ? `${d.hits1}× Formen/Zahlen` : '',
-    d.misses ? `${d.misses}× daneben` : '',
-    d.unseen ? `${d.unseen}× nicht erkannt` : '',
-    dist
-  ].filter(Boolean).join(' · ');
 }
 
 function setValue(el, value) {
@@ -279,12 +251,11 @@ export function renderSensorUI() {
   renderSensorSummary();
 }
 
-// „Durchgang verschieben …“ unter den Durchgängen: sichtbar bei eingetragenen Durchgängen, nur frei, wenn die
+// „Durchgang verschieben …“ unter den Durchgängen: sichtbar bei eingetragenen Durchgängen, nur frei, wenn der
 // Eintrag gespeichert ist und keine offenen Änderungen hat (das Verschieben speichert beide Einträge sofort).
 export function renderSensorMoveUI() {
   const st = store.state;
-  const filled = st && normalizeSensor(st.sensor) && Array.isArray(st.sensorRuns)
-    ? st.sensorRuns.filter(r => !isEmptySensorRun(createSensorRun(r))).length : 0;
+  const filled = st && normalizeSensor(st.sensor) ? filledRuns(st.sensorRuns).length : 0;
   byId('sensorMoveWrap').classList.toggle('hidden', !filled);
   if (!filled) return;
   const saved = Boolean(st.id) && store.sessions.some(s => s.id === st.id);

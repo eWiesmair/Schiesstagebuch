@@ -1,20 +1,16 @@
-// Einstellungen → Sicherung: Stammdaten-Datei (nur Stammdaten speichern und weitergeben) und Vorlage der App laden;
-// danach Ansichten nachführen (refreshAfterMasterImport, auch nach Backup-Import, Cloud-Abgleich und Rückgängig).
+// Einstellungen → Sicherung: Stammdaten-Datei (nur Stammdaten speichern und weitergeben) und Vorlage der App laden.
 import { dbSetMeta } from '../core/db.js';
 import { formatDateTime } from '../core/format.js';
 import { getTodayIso } from '../core/model.js';
 import { applySharedSelection, buildShareObject, describeSharedImport, hasSharedChanges, isShareFile, planSharedImport } from '../core/share.js';
 import { getMasterTemplateUrl } from '../core/appinfo.js';
 import { store } from '../store.js';
-import { renderAmmoPresetsUI } from './ammo.js';
 import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
-import { renderAllEditorUI } from './editor.js';
 import { shareOrDownload } from './export.js';
 import { runImportWithUndo, showImportToast } from './importUndo.js';
-import { renderBallisticsUI } from './master.js';
+import { refreshAfterMasterImport } from './masterRefresh.js';
 import { refreshView } from './router.js';
-import { applyMasterDataChange } from './sessionStore.js';
 import { openSharedImportModal, sharedImportHint } from './sharedImport.js';
 
 const SHARE_COUNT_IDS = { ranges: 'shareCountRanges', ammo: 'shareCountAmmo', targets: 'shareCountTargets', profiles: 'shareCountProfiles', clubs: 'shareCountClubs' };
@@ -108,15 +104,6 @@ export async function loadMasterTemplate() {
   }
   if (!isShareFile(parsed)) return showToast('Vorlage ist ungültig.');
   importSharedMasterData(parsed, 'Vorlage');
-}
-
-// Nach einem Import von Stammdaten bzw. einem Cloud-Abgleich: Einträge verknüpfen (Umbenennungen nachführen) und Ansichten neu zeichnen
-export async function refreshAfterMasterImport() {
-  await applyMasterDataChange();
-  renderAllEditorUI();
-  refreshView('master', 'proof', 'home'); // Startseite: Hinweis „Noch kein Wertungsmodus“
-  renderAmmoPresetsUI();
-  renderBallisticsUI(); // Einstellung „Ballistik“ kann mitgekommen sein
 }
 
 export function bindMasterShareEvents() {

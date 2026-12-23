@@ -6,9 +6,9 @@ import {
 } from './constants.js';
 import { getSessionType, getSessionTypeConfig } from './sessionType.js';
 import { collectLaserShots, normalizeLaserInfo, normalizeLaserShots, summarizeLaserShots } from './laser.js';
-import { normalizeMantisShots } from './mantisShots.js';
+import { normalizeMantisProblemCode, normalizeMantisShots } from './mantisShots.js';
 import { parseDecimal } from './util.js';
-import { formatFixed } from './format.js';
+import { formatFixed, formatPlain, formatUpTo } from './format.js';
 
 const DEFAULT_TIME_KIND = 'duration';
 
@@ -75,9 +75,9 @@ export function normalizeSensorProblems(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const out = {};
   Object.entries(raw).forEach(([key, count]) => {
-    const code = String(key).trim().toUpperCase().replace(/\s+/g, ' ').slice(0, 40);
+    const code = normalizeMantisProblemCode(key);
     const n = Number(count);
-    if (!code || !/^[A-Z0-9 ._-]+$/.test(code) || !Number.isInteger(n) || n <= 0 || n > MAX_SENSOR_RUN_SHOTS) return;
+    if (!code || !Number.isInteger(n) || n <= 0 || n > MAX_SENSOR_RUN_SHOTS) return;
     if (Object.keys(out).length < MAX_SENSOR_PROBLEMS || out[code]) out[code] = (out[code] || 0) + n;
   });
   return Object.keys(out).length ? out : null;
@@ -121,7 +121,13 @@ export function normalizeSensorRuns(arr) {
 
 // Durchgang ohne jede Angabe (neu angelegt, nichts eingetragen)
 export function isEmptySensorRun(run) {
-  return !String(run.drill || '').trim() && run.shots === '' && run.score === '' && run.time === '';
+  return !String(run.drill || '').trim() && normalizeSensorShots(run.shots) === ''
+    && normalizeSensorScore(run.score) === '' && normalizeSensorTime(run.time) === '';
+}
+
+/** Eingetragene Durchgänge: alle mit mindestens einer Angabe (Reihenfolge und Objekte unverändert). */
+export function filledRuns(runs) {
+  return (Array.isArray(runs) ? runs : []).filter(r => r && typeof r === 'object' && !isEmptySensorRun(r));
 }
 
 // Anzeigename der Wertung: „Laser Academy“, wenn alle eingetragenen Durchgänge aus dem Laser-Academy-Import stammen,
@@ -129,7 +135,7 @@ export function isEmptySensorRun(run) {
 export function getSensorName(state) {
   const sensor = normalizeSensor(state && state.sensor);
   if (!sensor) return '';
-  const runs = normalizeSensorRuns(state.sensorRuns).filter(r => !isEmptySensorRun(r));
+  const runs = filledRuns(state.sensorRuns);
   return runs.length && runs.every(isLaserRun) ? 'Laser Academy' : SENSORS[sensor];
 }
 
@@ -151,7 +157,7 @@ export function isDryfire(state) {
  * - bestDraw / bestSplit: kleinste Ziehzeit bzw. Split-Zeit; duration: Summe der Dauer
  */
 export function summarizeSensor(state) {
-  const runs = hasSensor(state) ? normalizeSensorRuns(state.sensorRuns).filter(r => !isEmptySensorRun(r)) : [];
+  const runs = hasSensor(state) ? filledRuns(normalizeSensorRuns(state.sensorRuns)) : [];
   const shots = runs.reduce((acc, r) => acc + (r.shots === '' ? 0 : r.shots), 0);
   const scored = runs.filter(r => r.score !== '');
   let avgScore = null;
@@ -231,7 +237,7 @@ export function formatSensorScore(value) {
 // Sekunden: bis 2 Nachkommastellen ohne überflüssige Nullen ("3,01 s", "56,3 s", "420 s")
 export function formatSensorSeconds(value) {
   if (value === null || value === undefined || value === '') return '–';
-  return `${String(Math.round(Number(value) * 100) / 100).replace('.', ',')} s`;
+  return `${formatUpTo(Number(value), 2)} s`;
 }
 
 // Zeit eines Durchgangs mit Art: "3,01 s Ziehzeit"
@@ -275,4 +281,31 @@ export function describeSensorRun(run) {
   ].filter(Boolean).join(' · ');
   const drill = String(run.drill || '').trim() || 'Durchgang';
   return parts ? `${drill}: ${parts}` : drill;
+}
+
+// Zusatzwerte eines importierten Durchgangs (Karte im Erfassen):
+// "MantisX-Import · Ø Ziehzeit 3,23 s · Nach vorn drücken 67 % · Handballen drückt 33 %"; ohne Import ''
+// Laser Academy: "Laser-Academy-Import · 189 Punkte · 19 Ringtreffer, Ø 9,6 · 7× Formen/Zahlen · 3 m"
+export function describeImportExtras(run) {
+  if (!run || !run.mantisId) return '';
+  if (isLaserRun(run)) return describeLaserExtras(run);
+  return [
+    'MantisX-Import',
+    run.avgTime !== undefined && run.avgTime !== '' ? `Ø Ziehzeit ${formatSensorSeconds(run.avgTime)}` : '',
+    describeSensorProblems(run.problems, 3)
+  ].filter(Boolean).join(' · ');
+}
+
+function describeLaserExtras(run) {
+  const d = summarizeLaserShots(run.laserShots);
+  const dist = run.laser && run.laser.dist ? `${formatPlain(run.laser.dist)} m` : '';
+  return [
+    'Laser-Academy-Import',
+    `${d.points} Punkte`,
+    d.ringHits ? `${d.ringHits} Ringtreffer, Ø ${formatSensorScore(d.ringAvg)}` : '',
+    d.hits1 ? `${d.hits1}× Formen/Zahlen` : '',
+    d.misses ? `${d.misses}× daneben` : '',
+    d.unseen ? `${d.unseen}× nicht erkannt` : '',
+    dist
+  ].filter(Boolean).join(' · ');
 }

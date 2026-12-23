@@ -17,8 +17,9 @@ import { byId } from './dom.js';
 import { saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI } from './editor.js';
 import { shareOrDownload } from './export.js';
-import { bindImportUndoEvents, runImportWithUndo, setImportUndoRefresh, showImportToast } from './importUndo.js';
-import { bindMasterShareEvents, importSharedMasterData, refreshAfterMasterImport } from './masterShare.js';
+import { bindImportUndoEvents, runImportWithUndo, showImportToast } from './importUndo.js';
+import { refreshAfterMasterImport } from './masterRefresh.js';
+import { bindMasterShareEvents, importSharedMasterData } from './masterShare.js';
 import { refreshView } from './router.js';
 import { openAllSetupCards } from './setupCards.js';
 import { openSharedImportModal } from './sharedImport.js';
@@ -159,9 +160,7 @@ export function bindBackupEvents() {
     e.target.value = '';
   });
   bindMasterShareEvents();
-  // Import rückgängig (E4): Zeile unter Importieren; danach Ansichten wie nach einem Stammdaten-Import nachführen
-  bindImportUndoEvents();
-  setImportUndoRefresh(refreshAfterMasterImport);
+  bindImportUndoEvents(); // Import rückgängig (E4): Zeile unter Importieren
   byId('btnWipeDatabase').addEventListener('click', () => {
     let ids = [];
     deleteWithUndo({
