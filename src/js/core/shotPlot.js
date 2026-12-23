@@ -179,6 +179,28 @@ export function getViewRadius(face, points = [], { full = false } = {}) {
   return Math.min(outer, face.rTop + ringsOut * face.step) + face.step * 0.4;
 }
 
+/** Farben der Scheibe: Papier, Spiegel, Linien und Zahlen auf dem Papier (dark) bzw. im Spiegel (light). */
+export const TARGET_COLORS = { paper: '#e9dfc7', black: '#15171b', light: '#f1ece0', dark: '#3a3a3a' };
+
+/**
+ * Was von der Scheibe zu zeichnen ist (für PNG und Bildschirm), Radien in mm im Ausschnitt R:
+ * black = Radius des Spiegels oder null; rings = Ringe außen → innen (inner: Innenzehner bzw. Mitte);
+ * numbers = Ringzahlen (1 … vorletzter Ring) in der Ringmitte, soweit sie mit der Schriftgröße numberSize (mm) hineinpassen.
+ */
+export function describeTargetFace(face, { R, numberSize }) {
+  const { light, dark } = TARGET_COLORS;
+  const hasBlack = face.blackFrom <= face.top;
+  const rings = [];
+  const numbers = [];
+  for (let n = 1; n <= face.top; n++) rings.push({ r: ringRadius(face, n), color: n > face.blackFrom ? light : dark });
+  if (face.rX > 0) rings.push({ r: face.rX, color: hasBlack ? light : dark, inner: true });
+  for (let n = 1; n < face.top; n++) {
+    const r = (ringRadius(face, n) + ringRadius(face, n + 1)) / 2;
+    if (r + numberSize <= R) numbers.push({ text: String(n), r, color: n >= face.blackFrom ? light : dark });
+  }
+  return { black: hasBlack ? ringRadius(face, face.blackFrom) : null, rings: rings.filter(ring => ring.r <= R * 1.5), numbers };
+}
+
 /* ----------------------------- Winkel (Visier) ----------------------------- */
 // Treffpunkt und Streuung als Winkel: mrad = mm ÷ m (Strich-Regel), 1 MOA = 1/60° (2,91 cm auf 100 m)
 export const MOA_PER_MRAD = 10.8 / Math.PI; // 3,4377…

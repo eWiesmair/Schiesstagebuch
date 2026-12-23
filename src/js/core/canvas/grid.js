@@ -3,7 +3,7 @@ import { getTargetPlan } from '../model.js';
 import { getRingMax, getRowLabel, getScoreUnit, getTileStyle } from '../scoring.js';
 import { getCurrentRounds, getDisplayRow } from '../stats.js';
 import { roundedRectPath } from './shapes.js';
-import { font } from './style.js';
+import { PAGE, font } from './style.js';
 
 function drawHitTile(c, x, y, w, h, token, mode, ringMax) {
   const k = Math.min(w / 70, h / 68); // Skalierung gegenüber der Standardgröße 70 × 68
@@ -73,7 +73,7 @@ function drawHitTile(c, x, y, w, h, token, mode, ringMax) {
 
 // Raster-Layout für beliebig viele Runden × Schuss. Bei 10 × 5 ergibt sich exakt das
 // ursprüngliche Layout (2 Spalten à 5 Runden, Zeilenhöhe 98 px, Kacheln 70 × 68 px).
-const GRID_AREA = { x: 50, y: 478, w: 1820, h: 554 };
+const GRID_AREA = { x: PAGE.x, y: 478, w: PAGE.w, h: 554 };
 // Bei wenigen Runden dürfen Zeilen und Kacheln bis zu 30 % größer werden
 const GRID_MAX_SCALE = 1.3;
 const GRID_BASE = { rowH: 98, rowGap: 16, colGap: 36, labelW: 230, rightW: 264, tileW: 70, tileH: 68, tileGap: 12 };

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { cloneSessionToEditor, createNewEditorState } from '../src/js/core/model.js';
 import {
-  computeGroupStats, DEFAULT_CALIBER_MM, describeGroupAngles, describeOffset, getGroupAngles, getPlotCaliberMm, getPlotFace,
+  computeGroupStats, DEFAULT_CALIBER_MM, describeGroupAngles, describeOffset, describeTargetFace, getGroupAngles, getPlotCaliberMm, getPlotFace,
   getViewRadius, isSamePlotValue, isSightCorrectionWeapon, MOA_PER_MRAD, normalizeCaliberMm,
-  normalizeShotPlots, parseCaliberMm, parseDistance, ringRadius, scoreShot
+  normalizeShotPlots, parseCaliberMm, parseDistance, ringRadius, scoreShot, TARGET_COLORS
 } from '../src/js/core/shotPlot.js';
 import { getTargetGeometry, sanitizeTarget, TARGET_TEMPLATES } from '../src/js/core/targets.js';
 import { buildPhotoInstructions, buildShotLink, extractShotLink, isShotLink, parseShotLink } from '../src/js/core/shotLink.js';
@@ -378,5 +378,36 @@ describe('Trefferbild als PNG', () => {
   });
   it('Dateiname', () => {
     expect(buildPlotFilename(withPlots())).toBe('2026-12-10_Trefferbild_CZ-Shadow-2.png');
+  });
+});
+
+describe('Scheibe zum Zeichnen (PNG und Bildschirm)', () => {
+  const face = { top: 10, rTop: 25, step: 25, rX: 12.5, blackFrom: 7 };
+  const draw = (over = {}, R = 260) => describeTargetFace({ ...face, ...over }, { R, numberSize: 10 });
+
+  it('Spiegel, Ringe außen nach innen und Innenzehner', () => {
+    const d = draw();
+    expect(d.black).toBe(100); // 7er
+    expect(d.rings).toHaveLength(11);
+    expect(d.rings[0]).toEqual({ r: 250, color: TARGET_COLORS.dark });
+    // Linie des 7ers trennt Papier und Spiegel: noch dunkel, ab dem 8er hell
+    expect(d.rings[6]).toEqual({ r: 100, color: TARGET_COLORS.dark });
+    expect(d.rings[7]).toEqual({ r: 75, color: TARGET_COLORS.light });
+    expect(d.rings[10]).toEqual({ r: 12.5, color: TARGET_COLORS.light, inner: true });
+  });
+
+  it('Ringzahlen 1 bis 9, im Spiegel hell, außerhalb des Ausschnitts keine', () => {
+    expect(draw().numbers.map(n => n.text)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9']);
+    expect(draw().numbers.find(n => n.text === '6').color).toBe(TARGET_COLORS.dark);
+    expect(draw().numbers.find(n => n.text === '7')).toEqual({ text: '7', r: 87.5, color: TARGET_COLORS.light });
+    expect(draw({}, 110).numbers.map(n => n.text)).toEqual(['7', '8', '9']);
+    expect(draw({}, 110).rings[0].r).toBe(150);
+  });
+
+  it('Scheibe ohne Spiegel bzw. ohne Innenzehner', () => {
+    const plain = draw({ blackFrom: 11, rX: 0 });
+    expect(plain.black).toBe(null);
+    expect(plain.rings).toHaveLength(10);
+    expect(plain.rings.every(r => r.color === TARGET_COLORS.dark)).toBe(true);
   });
 });
