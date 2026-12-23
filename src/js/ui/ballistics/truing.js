@@ -1,19 +1,18 @@
 // Ballistik-Ansicht: Abgleich (Truing) aus den Messpunkten – Vorschau, Übernehmen, Rückgängig.
-import { gridRanges, holdOutput } from '../../core/ballistics/hold.js';
+import { gridRanges, holdOutput, usableClick } from '../../core/ballistics/hold.js';
 import { buildSetup, computeShots } from '../../core/ballistics/shots.js';
 import {
   fitTruing, predictUpMrad, sameTruing, setupWith, truingKind, truingRecord, usablePoints
 } from '../../core/ballistics/truing.js';
 import { comboLabel, sanitizeDope, sanitizeTruing } from '../../core/combos.js';
 import { formatDayMonth, formatFixed, formatShortDate, plural } from '../../core/format.js';
-import { unitShort } from '../../core/optics.js';
-import { store } from '../../store.js';
+import { opticUnit, unitMrad, unitShort } from '../../core/optics.js';
+import { comboRefs, saveCombo } from '../comboStore.js';
 import { showToast } from '../dialogs.js';
 import { addLine, byId } from '../dom.js';
 import { hideModal, showModal } from '../modal.js';
 import { refreshView } from '../router.js';
-import { currentCombo, gridOf, opticOf, refs, state, weatherLine, weatherOf } from './calcState.js';
-import { clickOf, saveCombos, unitMrad } from './dope.js';
+import { currentCombo, gridOf, opticOf, state, weatherLine, weatherOf } from './calcState.js';
 import { getTodayIso } from '../../core/model.js';
 
 /* ------------------------ Abgleich (Truing) ------------------------ */
@@ -36,13 +35,13 @@ const baseValueText = (kind, baseSetup) => (kind === 'bc' ? `BC ${formatFixed(ba
 function trueContext() {
   const combo = currentCombo();
   if (!combo) return null;
-  const s = buildSetup(combo, refs());
+  const s = buildSetup(combo, comboRefs());
   return s.ok ? { combo, ...s, kind: truingKind(combo), optic: opticOf(combo) } : null;
 }
 
 export function renderTrueBox(combo) {
   const info = byId('balTrueInfo');
-  const s = buildSetup(combo, refs());
+  const s = buildSetup(combo, comboRefs());
   const usable = s.ok ? usablePoints(combo.dope, combo.zeroDistanceM).length : 0;
   byId('btnBalTrue').disabled = !s.ok || (!usable && !combo.truing);
   byId('btnBalTrue').textContent = combo.truing ? 'Abgleich ansehen' : 'Abgleichen';
@@ -117,7 +116,7 @@ function renderTrueResult(ctx, fit) {
     line(`V0 ${formatFixed(fit.baseValue, 0)} → ${formatFixed(fit.value, 0)} m/s (${signed(fit.deviation * 100, 1)} %)`, 'text-gold-300 font-semibold');
     line(`BC ${formatFixed(ctx.baseSetup.bc, 3)} (Packung, bleibt)`);
   }
-  const click = clickOf(ctx.optic);
+  const click = usableClick(ctx.optic);
   const clickMrad = click ? click * unitMrad(ctx.optic.unit) : null;
   line(`Rest: max. ${formatFixed(fit.maxRest, 2)} mrad${clickMrad ? (fit.maxRest < clickMrad / 2 ? ' (unter ½ Klick)' : ` (${formatFixed(fit.maxRest / clickMrad, 1)} Klicks)`) : ''}`);
   line(fit.kind === 'bc'
@@ -141,8 +140,8 @@ function renderTrueTable(ctx, fit) {
   const before = computeShots(ctx.setup, cond);
   const after = computeShots(setupWith(ctx.baseSetup, fit.kind, fit.value), cond);
   if (!before.ok || !after.ok) return;
-  const u = unitShort(ctx.optic && ctx.optic.unit === 'moa' ? 'moa' : 'mrad');
-  const byClicks = !!clickOf(ctx.optic);
+  const u = unitShort(opticUnit(ctx.optic));
+  const byClicks = !!usableClick(ctx.optic);
   addLine(wrap, 'Schusstafel vorher / nachher (Höhe)', 'text-sm font-semibold text-white');
   const table = document.createElement('table');
   table.className = 'w-full text-sm tabular-nums';
@@ -174,7 +173,7 @@ function renderTrueTable(ctx, fit) {
 function renderTrueDialog() {
   const ctx = trueContext();
   if (!ctx) { closeTrueDialog(); return; }
-  byId('balTrueCombo').textContent = comboLabel(ctx.combo, refs());
+  byId('balTrueCombo').textContent = comboLabel(ctx.combo, comboRefs());
   const fit = fitTruing(ctx.baseSetup, ctx.combo.dope, ctx.kind, ctx.setup);
   trueFit = fit.ok ? fit : null;
   renderTruePoints(ctx, fit);
@@ -185,49 +184,54 @@ function renderTrueDialog() {
   byId('btnBalTrueUndo').disabled = !ctx.combo.truing;
 }
 
-export function openTrueDialog() {
+function openTrueDialog() {
   if (!trueContext()) return;
   showModal('balTrueModal', { dismiss: closeTrueDialog });
   renderTrueDialog();
   byId('btnBalTrueClose').focus({ preventScroll: true });
 }
 
-export function closeTrueDialog() {
+function closeTrueDialog() {
   hideModal('balTrueModal');
   trueFit = null;
 }
 
-function replaceCombo(next) {
-  store.customCombos = store.customCombos.map(c => (c.id === next.id ? next : c));
-}
-
-export async function toggleTruePoint(pointId, use) {
+async function toggleTruePoint(pointId, use) {
   const combo = currentCombo();
   if (!combo) return;
-  replaceCombo({ ...combo, dope: sanitizeDope((combo.dope || []).map(p => (p.id === pointId ? { ...p, use } : p))) });
+  const saved = saveCombo({ ...combo, dope: sanitizeDope((combo.dope || []).map(p => (p.id === pointId ? { ...p, use } : p))) });
   refreshView('ballistics');
   renderTrueDialog();
-  await saveCombos();
+  await saved;
 }
 
-export async function applyTrue() {
+async function applyTrue() {
   const ctx = trueContext();
   if (!ctx || !trueFit) return;
   const truing = sanitizeTruing(truingRecord(trueFit, ctx.combo.truing, getTodayIso()));
-  replaceCombo({ ...ctx.combo, truing });
+  const saved = saveCombo({ ...ctx.combo, truing });
   closeTrueDialog();
   refreshView('ballistics');
   showToast(`Abgleich übernommen: ${truingValueText(truing, ctx.baseSetup)}`);
-  await saveCombos();
+  await saved;
 }
 
-export async function undoTrue() {
+async function undoTrue() {
   const combo = currentCombo();
   if (!combo || !combo.truing) return;
   const prev = combo.truing.prev ? sanitizeTruing({ ...combo.truing.prev, prev: null }) : null;
-  replaceCombo({ ...combo, truing: prev });
+  const saved = saveCombo({ ...combo, truing: prev });
   refreshView('ballistics');
   if (isTrueDialogOpen()) renderTrueDialog();
   showToast(prev ? 'Vorheriger Abgleich wiederhergestellt' : 'Abgleich zurückgenommen – rechnet wieder ohne Abgleich');
-  await saveCombos();
+  await saved;
+}
+
+export function bindTruingEvents() {
+  byId('btnBalTrue').addEventListener('click', openTrueDialog);
+  byId('btnBalTrueClose').addEventListener('click', closeTrueDialog);
+  byId('btnBalTrueX').addEventListener('click', closeTrueDialog);
+  byId('btnBalTrueApply').addEventListener('click', applyTrue);
+  byId('btnBalTrueUndo').addEventListener('click', undoTrue);
+  byId('balTruePts').addEventListener('change', (e) => { const c = e.target.closest('[data-use]'); if (c) toggleTruePoint(c.dataset.use, c.checked); });
 }

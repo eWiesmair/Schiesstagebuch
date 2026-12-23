@@ -5,15 +5,15 @@ import { entryDopePoint, entryGroup, entryPointOf, putEntryPoint, rankCombosForE
 import { holdOutput, usableClick } from '../core/ballistics/hold.js';
 import { buildSetup, computeShots } from '../core/ballistics/shots.js';
 import { comboLabel } from '../core/combos.js';
+import { opticUnit, unitMrad, unitShort } from '../core/optics.js';
 import { toNumberOrNull } from '../core/util.js';
 import { isSightCorrectionWeapon, MOA_PER_MRAD } from '../core/shotPlot.js';
 import { store } from '../store.js';
+import { comboRefs, saveCombo } from './comboStore.js';
 import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { formatFixed } from '../core/format.js';
-import { persist } from './persist.js';
 
-const refs = () => ({ weapons: store.customWeapons, optics: store.customOptics, ammo: store.customAmmo });
 const ed = { sessionId: null, comboId: null };
 
 function context() {
@@ -22,14 +22,13 @@ function context() {
   const combo = store.customCombos.find(c => c.id === ed.comboId) || null;
   if (!state || !combo) return null;
   const optic = store.customOptics.find(o => o.id === combo.opticId) || null;
-  const unit = optic && optic.unit === 'moa' ? 'moa' : 'mrad';
-  const unitMrad = unit === 'moa' ? 1 / MOA_PER_MRAD : 1;
+  const unit = opticUnit(optic);
   const click = usableClick(optic);
   return {
     state, sessionId, combo, optic, unit,
     isClicks: !!click,
     // 1 eingegebene Einheit in mrad
-    stepMrad: click ? click * unitMrad : unitMrad,
+    stepMrad: (click || 1) * unitMrad(unit),
     group: entryGroup(state),
     existing: entryPointOf(combo, sessionId)
   };
@@ -37,7 +36,7 @@ function context() {
 
 // Rechnerwert (Turm) für die Distanz mit dem Fleck-Wetter – Vorbelegung
 function calcValue(ctx) {
-  const s = buildSetup(ctx.combo, refs());
+  const s = buildSetup(ctx.combo, comboRefs());
   if (!s.ok) return null;
   const r = computeShots(s.setup, { ranges: [ctx.group.distanceM], weather: s.setup.zeroWeather });
   const row = r.ok ? r.rows[0] : null;
@@ -63,7 +62,7 @@ function updateNeed(ctx) {
 
 // Eingaben (Kombination, Vorbelegung) neu setzen
 function fillForm(ctx) {
-  const u = ctx.unit === 'moa' ? 'MOA' : 'mrad';
+  const u = unitShort(ctx.unit);
   byId('entryDopeValueLabel').textContent = ctx.isClicks ? `Gedreht bei diesem Training (Klicks, + = hoch)` : `Korrektur bei diesem Training (${u}, gedreht + gehalten, + = hoch)`;
   const v = ctx.existing
     ? (ctx.isClicks && ctx.existing.clicks !== null ? ctx.existing.clicks : (ctx.existing.upMrad + (ctx.existing.offsetCm * 10) / ctx.existing.distanceM) / ctx.stepMrad)
@@ -101,7 +100,7 @@ export function renderEntryDope() {
   rankCombosForEntry(store.customCombos, state).forEach(c => {
     const o = document.createElement('option');
     o.value = c.id;
-    o.textContent = comboLabel(c, refs());
+    o.textContent = comboLabel(c, comboRefs());
     select.appendChild(o);
   });
   select.value = ed.comboId;
@@ -125,10 +124,10 @@ async function saveEntryDope() {
   const p = ctx ? readPoint(ctx) : null;
   if (!p || ctx.group.distanceM === ctx.combo.zeroDistanceM) return;
   const next = putEntryPoint(ctx.combo, p);
-  store.customCombos = store.customCombos.map(c => (c.id === next.id ? next : c));
+  const saved = saveCombo(next);
   renderEntryDope();
   showToast(`Messpunkt ${p.distanceM} m ${ctx.existing ? 'ersetzt' : 'gespeichert'}`);
-  await persist('customCombos', store.customCombos);
+  await saved;
 }
 
 export function bindEntryDopeEvents() {

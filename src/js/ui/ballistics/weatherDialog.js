@@ -9,14 +9,13 @@ import { saveSoon, state, update } from './calcState.js';
 // Ablauf: Hinweis zum Standort (nur beim ersten Mal) → Standort + Abfrage → Werte zeigen → übernehmen oder verwerfen
 let wx = { phase: 'closed', result: null, error: null, run: 0 };
 
-
-export function openWeatherDialog() {
+function openWeatherDialog() {
   showModal('balWxModal', { dismiss: closeWeatherDialog });
   if (state.weatherConsent) startWeatherFetch();
   else showWeather({ phase: 'consent' });
 }
 
-export function closeWeatherDialog() {
+function closeWeatherDialog() {
   wx = { phase: 'closed', result: null, error: null, run: wx.run + 1 };
   hideModal('balWxModal');
 }
@@ -113,7 +112,7 @@ function localMinute() {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-export function weatherDialogOk() {
+function weatherDialogOk() {
   if (wx.phase === 'consent') {
     state.weatherConsent = true;
     saveSoon();
@@ -132,4 +131,11 @@ export function weatherDialogOk() {
     });
     closeWeatherDialog();
   }
+}
+
+export function bindWeatherEvents() {
+  byId('btnBalFetchWeather').addEventListener('click', openWeatherDialog);
+  byId('btnBalWxCancel').addEventListener('click', closeWeatherDialog);
+  byId('btnBalWxClose').addEventListener('click', closeWeatherDialog);
+  byId('btnBalWxOk').addEventListener('click', weatherDialogOk);
 }

@@ -1,33 +1,25 @@
 // Ballistik-Ansicht: Messpunkte („Treffer bestätigen“) an der Kombination.
 import { dopeSourceLabel } from '../../core/ballistics/entryDope.js';
 import { holdOutput, usableClick } from '../../core/ballistics/hold.js';
-import { weatherClock } from '../../core/ballistics/weather.js';
 import { addDopePoint, dopeNeededMrad, removeDopePoint } from '../../core/combos.js';
 import { formatFixed, formatShortDate } from '../../core/format.js';
 import { restoreRemoved } from '../../core/masterRemoval.js';
-import { unitShort } from '../../core/optics.js';
+import { opticUnit, unitMrad, unitShort } from '../../core/optics.js';
 import { toNumberOrNull } from '../../core/util.js';
 import { MOA_PER_MRAD } from '../../core/shotPlot.js';
 import { store } from '../../store.js';
+import { saveCombo } from '../comboStore.js';
 import { deleteWithUndo, showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { hideModal, showModal } from '../modal.js';
-import { compute, currentCombo, distanceOf, opticOf, state, weatherLine, weatherOf } from './calcState.js';
+import { compute, currentCombo, distanceOf, opticOf, state, weatherOf, weatherText } from './calcState.js';
 import { getTodayIso } from '../../core/model.js';
-import { persist } from '../persist.js';
 import { refreshView } from '../router.js';
 
 /* ------------------------ Messpunkte („Treffer bestätigen“) ------------------------ */
 // Ein Messpunkt hält fest, welche Höhe auf einer Entfernung wirklich nötig war (gedreht + Lage der Gruppe),
 // mit Wetter und Winkel des Rechners. Gespeichert an der Kombination (abgeglichen, im Backup).
-export const dp = { unit: 'clicks', dir: -1 };
-// 1 Einheit der Optik in mrad
-export const unitMrad = (unit) => (unit === 'moa' ? 1 / MOA_PER_MRAD : 1);
-// Prisma (Absehen „nur halten“) und Optiken ohne Klickwert: Eingabe nur als Winkel
-export const clickOf = usableClick;
-
-// Kombinationen speichern (mit Fehlerhinweis); false = nicht gespeichert
-export const saveCombos = () => persist('customCombos', store.customCombos);
+const dp = { unit: 'clicks', dir: -1 };
 
 export function renderDope(combo) {
   const list = byId('balDopeList');
@@ -72,10 +64,10 @@ function dopeContext() {
   if (!combo) return null;
   const optic = opticOf(combo);
   const dist = distanceOf(combo);
-  const unit = optic && optic.unit === 'moa' ? 'moa' : 'mrad';
+  const unit = opticUnit(optic);
   const calc = compute(combo, [dist]);
   const row = calc.ok ? calc.result.rows[0] : null;
-  return { combo, optic, dist, unit, click: clickOf(optic), row, atZero: combo.zeroDistanceM !== null && dist === combo.zeroDistanceM };
+  return { combo, optic, dist, unit, click: usableClick(optic), row, atZero: combo.zeroDistanceM !== null && dist === combo.zeroDistanceM };
 }
 
 // Eingabe → nötige Höhe in mrad (null = ungültig)
@@ -95,7 +87,7 @@ function readDope(ctx) {
   return upMrad === null ? null : { upMrad, clicks, offsetCm };
 }
 
-export function renderDopeDialog() {
+function renderDopeDialog() {
   const ctx = dopeContext();
   if (!ctx) return;
   const u = unitShort(ctx.unit);
@@ -121,12 +113,12 @@ export function renderDopeDialog() {
     b.className = `min-h-[44px] rounded-xl border text-sm font-semibold ${on ? 'bg-gold-500/15 border-gold-400 text-gold-300' : 'bg-tactical-950 border-white/15 text-slate-300'}`;
   });
   const w = weatherOf(ctx.combo);
-  byId('balDopeWx').textContent = `Gespeichert mit Wetter und Winkel aus dem Rechner: ${weatherLine(w)}${w.fromZero ? ' (Fleck)' : state.weatherAt ? ` (online ${weatherClock(state.weatherAt)})` : ''}`
+  byId('balDopeWx').textContent = `Gespeichert mit Wetter und Winkel aus dem Rechner: ${weatherText(w)}`
     + ` · Winkel ${formatFixed(state.lookAngleDeg, 0)}° · ${formatShortDate(getTodayIso())}`;
   updateDopeNeed(ctx);
 }
 
-export function updateDopeNeed(ctx = dopeContext()) {
+function updateDopeNeed(ctx = dopeContext()) {
   const r = ctx ? readDope(ctx) : null;
   const u = unitShort(ctx ? ctx.unit : 'mrad');
   byId('balDopeNeed').textContent = r
@@ -136,7 +128,7 @@ export function updateDopeNeed(ctx = dopeContext()) {
 }
 
 // Vorbelegt mit der Rechnung (Turm), damit am Stand nur die Abweichung zu ändern ist
-export function openDopeDialog() {
+function openDopeDialog() {
   const ctx = dopeContext();
   if (!ctx) return;
   dp.unit = ctx.click ? 'clicks' : 'angle';
@@ -149,12 +141,12 @@ export function openDopeDialog() {
   byId('balDopeValue').focus({ preventScroll: true });
 }
 
-export function closeDopeDialog() {
+function closeDopeDialog() {
   hideModal('balDopeModal');
 }
 
 // Klicks ↔ Winkel umrechnen, damit der eingegebene Wert erhalten bleibt
-export function switchDopeUnit(unit) {
+function switchDopeUnit(unit) {
   const ctx = dopeContext();
   if (!ctx || unit === dp.unit || (unit === 'clicks' && !ctx.click)) return;
   const v = toNumberOrNull(byId('balDopeValue').value, -3000, 3000);
@@ -163,7 +155,7 @@ export function switchDopeUnit(unit) {
   renderDopeDialog();
 }
 
-export async function saveDopeDialog() {
+async function saveDopeDialog() {
   const ctx = dopeContext();
   const r = ctx ? readDope(ctx) : null;
   if (!r || ctx.atZero) return;
@@ -176,18 +168,18 @@ export async function saveDopeDialog() {
     offsetCm: r.offsetCm,
     tempC: w.tempC,
     pressureHpa: w.pressureHpa,
-    humidity: state.humidity !== null ? w.humidity : null,
+    humidity: w.humiditySet ? w.humidity : null,
     lookAngleDeg: state.lookAngleDeg
   });
   if (!next) return;
-  store.customCombos = store.customCombos.map(c => (c.id === next.id ? next : c));
+  const saved = saveCombo(next);
   closeDopeDialog();
   refreshView('ballistics');
   showToast(`Messpunkt ${ctx.dist} m gespeichert`);
-  await saveCombos();
+  await saved;
 }
 
-export function confirmDeleteDope(pointId) {
+function confirmDeleteDope(pointId) {
   const combo = currentCombo();
   const p = combo && (combo.dope || []).find(x => x.id === pointId);
   if (!p) return;
@@ -196,10 +188,9 @@ export function confirmDeleteDope(pointId) {
   const update = (next) => {
     const fresh = store.customCombos.find(c => c.id === combo.id);
     if (!fresh) return false;
-    const changed = next(fresh);
-    store.customCombos = store.customCombos.map(c => (c.id === changed.id ? changed : c));
+    const saved = saveCombo(next(fresh));
     refreshView('ballistics');
-    return saveCombos();
+    return saved;
   };
   deleteWithUndo({
     title: 'Messpunkt löschen?',
@@ -209,4 +200,20 @@ export function confirmDeleteDope(pointId) {
     remove: () => update(c => removeDopePoint(c, pointId)),
     undo: () => update(c => ({ ...c, dope: restoreRemoved(c.dope, p, index) }))
   });
+}
+
+export function bindDopeEvents() {
+  byId('btnBalDopeAdd').addEventListener('click', openDopeDialog);
+  byId('btnBalDopeCancel').addEventListener('click', closeDopeDialog);
+  byId('btnBalDopeClose').addEventListener('click', closeDopeDialog);
+  byId('btnBalDopeSave').addEventListener('click', saveDopeDialog);
+  ['balDopeValue', 'balDopeCm'].forEach(id => byId(id).addEventListener('input', () => updateDopeNeed()));
+  byId('balDopeUnit').addEventListener('click', (e) => { const b = e.target.closest('[data-unit]'); if (b) switchDopeUnit(b.dataset.unit); });
+  byId('balDopeDir').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-dir]');
+    if (!b) return;
+    dp.dir = Number(b.dataset.dir);
+    renderDopeDialog();
+  });
+  byId('balDopeList').addEventListener('click', (e) => { const b = e.target.closest('[data-delete]'); if (b) confirmDeleteDope(b.dataset.delete); });
 }

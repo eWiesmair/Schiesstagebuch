@@ -9,8 +9,9 @@ import { comboLabel } from '../../core/combos.js';
 import { formatFixed, formatShortDate } from '../../core/format.js';
 import { unitShort } from '../../core/optics.js';
 import { store } from '../../store.js';
+import { comboRefs } from '../comboStore.js';
 import { addLine, byId } from '../dom.js';
-import { clicksOf, combos, compute, currentCombo, distanceOf, gridOf, magOf, magText, modeOf, opticOf, refs, scaleOf, sfpOf, state, weatherLine, weatherOf } from './calcState.js';
+import { clicksOf, combos, compute, currentCombo, distanceOf, gridOf, magOf, magText, modeOf, opticOf, scaleOf, sfpOf, state, weatherLine, weatherOf, weatherText } from './calcState.js';
 import { renderDope } from './dope.js';
 import { hideReticle, renderReticle } from './reticle.js';
 import { pointsText, renderTrueBox, truingValueText } from './truing.js';
@@ -70,7 +71,7 @@ function renderInputs(combo) {
   byId('balPressure').value = formatFixed(w.pressureHpa, 0);
   byId('balHumidity').value = formatFixed(w.humidity, 0);
   byId('balAngle').value = formatFixed(state.lookAngleDeg, 0);
-  byId('balWeatherSummary').textContent = `Wetter ${weatherLine(w)}${w.fromZero ? ' (Fleck)' : state.weatherAt ? ` (online ${weatherClock(state.weatherAt)})` : ''}`
+  byId('balWeatherSummary').textContent = `Wetter ${weatherText(w)}`
     + (state.lookAngleDeg ? ` · Winkel ${formatFixed(state.lookAngleDeg, 0)}°` : '');
   byId('balWeatherSource').textContent = state.weatherAt
     ? `Wetter von ${weatherClock(state.weatherAt)} Uhr (Open-Meteo, ~1 km) – änderbar.`
@@ -398,7 +399,7 @@ function renderTable(combo, rows, ranges, dist, optic = null) {
   head.innerHTML = '';
   body.innerHTML = '';
   const w = weatherOf(combo);
-  byId('balTableHead').textContent = `${comboLabel(combo, refs())} · ${windText(state.windSpeed, state.windClock)} · ${weatherLine(w)}`
+  byId('balTableHead').textContent = `${comboLabel(combo, comboRefs())} · ${windText(state.windSpeed, state.windClock)} · ${weatherLine(w)}`
     + (state.lookAngleDeg ? ` · Winkel ${formatFixed(state.lookAngleDeg, 0)}°` : '');
   const tr = document.createElement('tr');
   tr.className = 'text-slate-400';

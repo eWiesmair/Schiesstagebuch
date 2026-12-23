@@ -20,7 +20,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 | 1 | Stammdaten (Listen, Formulare, Detailseite, Behördenkontakte) | 5.100 | ✅ Analyse (2026-12-20), Entscheide E1–E4 und Umsetzung S1–S6 (#205–#209) |
 | 2 | Einträge (Editor, Tagebuch, Treffer, Statistik, Nachweis) | 5.800 | ✅ Analyse (2026-12-20), Entscheide D1–D5 (alle A) und Umsetzung T1–T9 (#211–#215); T10 ➖ |
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | Analyse ✅ (2026-12-21), Entscheide R1–R6 ✅ (alle A) · Umsetzung: R3+R2 ✅ (#217), R4 ✅ (#218), R1 ✅ (#219) |
-| 4 | Ballistik (Rechner, Messpunkte, Abgleich, Absehen, Schusstafel) | 3.700 | Analyse ✅ (2026-12-21), Entscheide L1–L5 ✅ (alle A) · Umsetzung: L1 ✅ (#221), L3 ⏳, L2 ⏳ |
+| 4 | Ballistik (Rechner, Messpunkte, Abgleich, Absehen, Schusstafel) | 3.700 | Analyse ✅ (2026-12-21), Entscheide L1–L5 ✅ (alle A) · Umsetzung: L1 ✅ (#221), L3 ✅ (#222), L2 ⏳ |
 | 5 | Sensor und Import (MantisX, Laser) | 2.200 | noch nicht analysiert |
 | 6 | Grafiken (Canvas) | 1.500 | noch nicht analysiert |
 
@@ -595,7 +595,7 @@ Mittel.
   - Eine Zeilenfunktion im Kern (z. B. `dopeTableRow(row, optic)`) für Bildschirm und Bild/Druck; die Spalten wählt jeder Aufrufer.
   - Ein `computeFor(combo, ranges, { wind })` in `calcState.js` für alle drei.
 
-### B4 Bedienung zentral, tote Weiterleitungen – ⏳
+### B4 Bedienung zentral, tote Weiterleitungen – ✅ (#222)
 
 Klein.
 - `bindBallisticsEvents` (130 Zeilen) bindet nicht nur den Rechner, sondern auch die Dialoge Messpunkt, Abgleich, Wetter und das Absehen-Vollbild.
@@ -606,8 +606,12 @@ Klein.
 - Empfehlung:
   - Jedes Teilmodul bindet seine Knöpfe selbst (`bindDopeEvents`, `bindTruingEvents`, `bindWeatherEvents`, `bindReticleEvents`); `ballistics.js` ruft sie auf.
   - Die Weiterleitungen und Rückrufe entfallen.
+- Umgesetzt (#222):
+  - `bindDopeEvents`, `bindTruingEvents`, `bindWeatherEvents`, `bindReticleEvents` und `bindDopeCardEvents` stehen in ihren Teilmodulen; deren übrige Bedien-Funktionen sind nicht mehr exportiert.
+  - `bindBallisticsEvents()` ohne Rückrufe steht in der Liste in `main.js`. Der Rechner öffnet Kombination und Funktions-Seite selbst über `itemPage.js` und den Router.
+  - Die 5 Weiterleitungen in `ui/ballistics.js` sind weg.
 
-### B5 Kleinkram – ⏳
+### B5 Kleinkram – ✅ (#222)
 
 Klein.
 - Einheit der Optik `optic && optic.unit === 'moa' ? 'moa' : 'mrad'` an 5 Stellen. Die Umrechnung `unitMrad` steht 2× (`dope.js`, `entryDope.js`).
@@ -621,6 +625,11 @@ Klein.
   - `refs` an einer Stelle.
   - `saveCombo(next)` (ersetzen und speichern) an einer Stelle.
   - Alias und Kommentar weg; `weatherOf` liefert, ob die Feuchte gesetzt ist.
+- Umgesetzt (#222):
+  - `opticUnit` und `unitMrad` in `core/optics.js` (mit Unit-Test).
+  - Neues Modul `ui/comboStore.js`: `comboRefs()` und `saveCombo(next)` für Stammdaten, Rechner und Eintrag.
+  - `weatherOf` liefert `humiditySet`; `weatherText(w)` ersetzt die doppelte Angabe „(Fleck)“/„(online 14:30)“.
+  - Alias `clickOf` und der falsche Kommentar sind weg.
 - Nicht hier: Die Klassen der Umschalt-Knöpfe (gold = aktiv) gehören zum offenen Punkt „Stil-Standard Teil 2“.
 
 ### B6 Kern `core/ballistics/` – ➖ bleibt so (L4 A)

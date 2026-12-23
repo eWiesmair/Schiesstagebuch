@@ -1,12 +1,13 @@
 # HANDOFF
-- **Datum:** 2026-12-23 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #221 „Ballistik L1: Import-Kreis gelöst“, Basis main nach #220) | **Status:** `stabil`
+- **Datum:** 2026-12-23 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #222 „Ballistik L3: Teilmodule binden selbst“, Basis main nach #221) | **Status:** `stabil`
 
 ## Aktueller Stand
-- **Neu (dieser PR #221, Bereich 4 L1, ohne sichtbare Änderung):**
-  - `compute`/`update` aus `ui/ballistics/view.js` nach `calcState.js`; Neuzeichnen über `refreshView('ballistics')`. Kein Teilmodul importiert mehr `view.js`.
-  - `addLine(parent, text, cls)` in `ui/dom.js` (auch in `weatherDialog`, `master/combos`, `itemPage`, `entryView`, `proof` genutzt).
-  - `core/ballistics/text.js` neu (`holdTag`), Unit-Test `tests/ballisticsText.test.js`.
-  - `madge` 13 → 9 Kreise. Verifiziert: Lint, Build, 833 Unit-Tests, volle E2E, 2.305 Rechner-Zustände mit gleichem HTML, 10 Bilder gleich.
+- **Neu (dieser PR #222, Bereich 4 L3, ohne sichtbare Änderung):**
+  - Teilmodule in `ui/ballistics/` binden ihre Knöpfe selbst (`bindDopeEvents`, `bindTruingEvents`, `bindWeatherEvents`, `bindReticleEvents`, `bindDopeCardEvents`); `bindBallisticsEvents()` ohne Rückrufe, in `main.js` `BIND_EVENTS`.
+  - `ui/comboStore.js` neu: `comboRefs()`, `saveCombo(next)` (Store ersetzen + speichern); genutzt von Rechner, `master/combos`, `entryDope`.
+  - `core/optics.js`: `opticUnit`, `unitMrad`; `calcState.js`: `weatherText`, `weatherOf().humiditySet`.
+  - Verifiziert: Lint, Build, 834 Unit-Tests, volle E2E, 2.305 Rechner-Zustände mit gleichem HTML, 10 Bilder gleich. `madge` 9 Kreise.
+- **#221 L1:** `compute`/`update` in `calcState.js`, Neuzeichnen über `refreshView('ballistics')`; `addLine` in `ui/dom.js`; `core/ballistics/text.js` (`holdTag`); `madge` 13 → 9.
 - **#220:** Analyse Bereich 4 (B1–B6); Entscheide L1–L5 am 2026-12-23 alle A.
 - **#219 R1 (ohne sichtbare Änderung, Bildvergleich von 8 Ansichten: 0 Pixel):**
   - `ui/router.js`: `switchView`, `registerView(name, { render, open, page })`, `refreshView(...names)`; Namen und Titel stehen fest im Router. Jede der 10 Ansichten meldet sich in ihrem `bind…Events` an (Startseite in `events.js`, Einstellungen in `bindSettingsNav`, jetzt in `main.js` `BIND_EVENTS`).
@@ -39,7 +40,7 @@
 - Gelten weiter: `editorChange.js` getrennt von `editorSession.js`; Filter/Kennzahlen in `core/analysis.js`; `importShotLink` eigener Ablauf; neue Stammdaten-Liste = `MASTER_LISTS` + `SYNC_LIST_KINDS`; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit; `dist/` nicht committen.
 
 ## Offene Punkte & bekannte Bugs
-- Code-Analyse 2: Bereich 4 L3 und L2 offen; Bereiche 5–6 nicht analysiert. Rest-Kreise (`madge` 9): Erfassen, Eintrag/Export, Cloud.
+- Code-Analyse 2: Bereich 4 L2 offen; Bereiche 5–6 nicht analysiert. Rest-Kreise (`madge` 9): Erfassen, Eintrag/Export, Cloud.
 - „Scheibe wechseln“ (Wertungsmodus mit kleinerem Höchstwert) ohne eigenen E2E-Test (gleicher Baustein `confirmHitLoss`).
 - ESLint erkennt fehlende Exporte nicht (nur der Build); nach Export-Änderungen immer `npm run build`.
 - UI-Module ohne Unit-Tests; nur über E2E abgesichert.
@@ -51,6 +52,5 @@
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2 (inkl. Chip-Stile in 8 Dateien), Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- L3 (B4 + B5): Teilmodule in `ui/ballistics/` binden ihre Knöpfe selbst, tote Weiterleitungen und Rückrufe weg, `opticUnit`/`unitMrad` nach `core/optics.js`, `refs` und `saveCombo` an einer Stelle.
-- Danach L2 (B2 + B3): Texte nach `core/ballistics/text.js`, eine Tafel-Zeilenfunktion, `computeFor`; mit Unit-Tests.
+- L2 (B2 + B3): Texte nach `core/ballistics/text.js`, eine Tafel-Zeilenfunktion, `computeFor`; mit Unit-Tests.
 - Danach Bereich 5 (Sensor/Import) analysieren und für die Entscheide anhalten.

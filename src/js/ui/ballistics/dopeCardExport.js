@@ -6,10 +6,11 @@ import { gridRanges } from '../../core/ballistics/hold.js';
 import { buildSetup, computeShots } from '../../core/ballistics/shots.js';
 import { weatherClock } from '../../core/ballistics/weather.js';
 import { comboLabel } from '../../core/combos.js';
+import { comboRefs } from '../comboStore.js';
 import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { dataUrlToBlob, shareOrDownload } from '../export.js';
-import { currentCombo, gridOf, opticOf, refs, state, weatherOf } from './calcState.js';
+import { currentCombo, gridOf, opticOf, state, weatherOf } from './calcState.js';
 import { truingValueText } from './truing.js';
 import { formatShortDate } from '../../core/format.js';
 
@@ -18,7 +19,7 @@ import { formatShortDate } from '../../core/format.js';
 function currentDopeCard() {
   const combo = currentCombo();
   if (!combo) return null;
-  const { ok, setup, baseSetup, truing } = buildSetup(combo, refs());
+  const { ok, setup, baseSetup, truing } = buildSetup(combo, comboRefs());
   if (!ok) return null;
   const ranges = gridRanges(gridOf(combo));
   const w = weatherOf(combo);
@@ -33,7 +34,7 @@ function currentDopeCard() {
   const calm = state.windSpeed > 0 ? run({ speed: 0, clock: 12 }) : main;
   const perMs = run({ speed: 1, clock: 3 });
   const date = new Date();
-  const title = comboLabel(combo, refs());
+  const title = comboLabel(combo, comboRefs());
   const card = buildDopeCard({
     title,
     zeroM: combo.zeroDistanceM,
@@ -41,7 +42,7 @@ function currentDopeCard() {
     weather: {
       tempC: w.tempC,
       pressureHpa: w.pressureHpa,
-      humidity: state.humidity !== null ? w.humidity : null,
+      humidity: w.humiditySet ? w.humidity : null,
       source: w.fromZero ? 'zero' : state.weatherAt ? 'online' : 'own',
       at: state.weatherAt ? weatherClock(state.weatherAt) : null
     },
@@ -74,7 +75,7 @@ function dopeCardBlob(card) {
   }
 }
 
-export function shareDopeCard() {
+function shareDopeCard() {
   const made = currentDopeCard();
   if (!made) return showToast(NO_CARD);
   const blob = dopeCardBlob(made.card);
@@ -85,7 +86,7 @@ export function shareDopeCard() {
 }
 
 // Druckdialog: nur die Tafel (Kartengröße oben auf der Seite); der Titel wird zum Vorschlag für den PDF-Namen
-export function printDopeCard() {
+function printDopeCard() {
   const made = currentDopeCard();
   if (!made) return showToast(NO_CARD);
   const sheet = byId('balPrintSheet');
@@ -108,4 +109,9 @@ export function printDopeCard() {
     showToast('Drucken wird hier nicht unterstützt.');
   }
   return undefined;
+}
+
+export function bindDopeCardEvents() {
+  byId('btnBalShareTable').addEventListener('click', shareDopeCard);
+  byId('btnBalPrintTable').addEventListener('click', printDopeCard);
 }

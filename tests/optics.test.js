@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeOptic, findCatalogOptic, OPTIC_CATALOG, parseAngleText, sanitizeOptic, sanitizeOpticList } from '../src/js/core/optics.js';
+import { describeOptic, findCatalogOptic, OPTIC_CATALOG, opticUnit, parseAngleText, sanitizeOptic, sanitizeOpticList, unitMrad } from '../src/js/core/optics.js';
 import { toNumberOrNull } from '../src/js/core/util.js';
 import { findReticle, RETICLES, reticleLabel } from '../src/js/core/reticles.js';
 import { describeBarrel, getBarrel, parseBarrelLength, parseTwist, sanitizeBarrels, sanitizeWeapon } from '../src/js/core/weapons.js';
@@ -170,6 +170,14 @@ describe('Waffe: Laufdaten je Kaliber', () => {
   it('Kaliber entfernt → seine Laufdaten fallen weg', () => {
     const w = sanitizeWeapon({ name: 'Testwaffe', calibers: ['9x19'], barrels: [{ caliber: '.22 lr', lengthMm: 500 }] });
     expect(w).not.toHaveProperty('barrels');
+  });
+});
+
+describe('Einheit der Optik', () => {
+  it('ohne Optik oder Angabe mrad; 1 Einheit in mrad', () => {
+    expect([null, {}, { unit: 'mrad' }, { unit: 'moa' }].map(opticUnit)).toEqual(['mrad', 'mrad', 'mrad', 'moa']);
+    expect(unitMrad('mrad')).toBe(1);
+    expect(unitMrad('moa')).toBeCloseTo(0.2909, 4);
   });
 });
 
