@@ -5,8 +5,11 @@
 // t: Treffer als „x,y“ in mm ab Scheibenmitte (x rechts, y oben), mit „;“ getrennt.
 // Die Daten stehen nach dem „#“ und werden daher nicht an den Server übertragen.
 import { MAX_RING_MAX, MAX_ROUNDS, MAX_SHOTS_PER_ROUND, MIN_RING_MAX } from './constants.js';
-import { MAX_PLOT_MM, normalizeCaliberMm, ringRadius } from './shotPlot.js';
-import { defaultTargets, describeTargetScoring, getTargetGeometry, targetCodeFromName } from './targets.js';
+import { cloneSessionToEditor, createNewEditorState, pickTemplateFields } from './model.js';
+import { applyProfileToState } from './profiles.js';
+import { isShootingSession } from './sessionType.js';
+import { getPlotFace, MAX_PLOT_MM, normalizeCaliberMm, ringRadius } from './shotPlot.js';
+import { defaultTargets, describeTargetScoring, findTargetForLink, getTargetGeometry, targetCodeFromName } from './targets.js';
 import { formatMm1 } from './format.js';
 import { parseDecimal } from './util.js';
 
@@ -91,6 +94,44 @@ export function parseShotLink(hash) {
   return { ok: true, code, ringMax, caliberMm, series, shots, dropped };
 }
 
+/* ------------------------------- Eintrag für den Import ------------------------------- */
+
+// Scheibe aus den Stammdaten passend zum Link (Kürzel, Höchstwert) setzen – über einen Wertungsmodus mit
+// dieser Scheibe, sonst direkt. Ohne eigene Scheibe dieser Art (z. B. neue App ohne Scheiben) gilt die eingebaute
+// Vorlage – sie steckt dann nur im Eintrag, Stammdaten werden nicht angelegt. Sonst bleibt der Eintrag unverändert.
+function setLinkTarget(state, { code, ringMax }, targets, profiles) {
+  const current = state.scoringMode === 'rings' && state.target && state.target.scaled ? state.target : null;
+  const wanted = code || (current && current.code) || 'praezision';
+  const preferId = current ? current.id : '';
+  const find = (list, prefer = '') => findTargetForLink(list, wanted, ringMax, prefer) || findTargetForLink(list, wanted, null, prefer);
+  const target = find(targets, preferId) || find(defaultTargets());
+  if (!target) return;
+  const fitting = profiles.filter(p => p.mode === 'rings' && p.targetId === target.id);
+  const profile = fitting.find(p => p.targetType === 'target') || fitting[0];
+  if (profile) applyProfileToState(state, profile, targets);
+  else Object.assign(state, cloneSessionToEditor({ ...state, scoringProfileId: '', scoringMode: 'rings', targetType: 'target', target: { ...target } }));
+}
+
+/** Passen Treffer aus einem Link in diesen Eintrag? Heute, mit Ablauf und Scheibe mit Maßen. */
+export function acceptsLinkShots(state, today) {
+  return isShootingSession(state) && state.withFormat && Boolean(getPlotFace(state)) && state.date === today;
+}
+
+/**
+ * Eintrag für den Import: den offenen fortsetzen (derselbe state, siehe acceptsLinkShots), sonst ein neuer mit denselben
+ * Einstellungen. Scheibe/Wertung aus dem Link nur, solange der Eintrag noch keine Treffer hat.
+ */
+export function prepareStateForLink(state, link, { targets = [], profiles = [], sensor = false, today }) {
+  const fits = (s) => getPlotFace(s) && (!link.code || s.target.code === link.code) && (!link.ringMax || s.target.ringMax === link.ringMax);
+  const next = acceptsLinkShots(state, today) ? state : createNewEditorState({
+    ...pickTemplateFields(state, { sensor }), date: today, sessionType: isShootingSession(state) ? state.sessionType : 'training', withFormat: true
+  });
+  if (!fits(next) && !next.rounds.some(row => row.some(Boolean))) setLinkTarget(next, link, targets, profiles);
+  return next;
+}
+
+/* ------------------------------- Link und Auftrag für die KI-App ------------------------------- */
+
 /** Link bauen (Tests, Anleitung). base: Adresse der App ohne „#“. */
 export function buildShotLink(base, { code = 'praezision', ringMax = null, caliberMm = null, series = null, shots = [] } = {}) {
   const parts = [`v=${SHOT_LINK_VERSION}`, `scheibe=${normalizeLinkCode(code) || 'praezision'}`];
@@ -100,7 +141,6 @@ export function buildShotLink(base, { code = 'praezision', ringMax = null, calib
   parts.push(`t=${shots.map(p => `${p.x},${p.y}`).join(';')}`);
   return `${base}${SHOT_LINK_PREFIX}?${parts.join('&')}`;
 }
-
 
 /** Eine Zeile je Kürzel: Aufbau, Radien und Wertungen (max) der Scheiben mit diesem Kürzel. */
 function describeTargetsForPhoto(targets) {

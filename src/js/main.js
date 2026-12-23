@@ -31,8 +31,8 @@ import { fillImportNamesOnce, refreshSessionsFromDb } from './ui/sessionStore.js
 import { loadTrash } from './ui/trash.js';
 import { loadImportUndo } from './ui/importUndo.js';
 import { bindCloudEvents, initCloud } from './ui/cloud.js';
-import { isShotLink } from './core/shotLink.js';
-import { bindShotPlotEvents, importShotLink } from './ui/shotPlot.js';
+import { bindShotLinkEvents, importShotLink, takeShotLinkFromAddress } from './ui/shotLink.js';
+import { bindShotPlotEvents } from './ui/shotPlot.js';
 import { bindMantisImportEvents } from './ui/mantisImport.js';
 import { bindDeviceLinkEvents, takeDeviceLinkFromAddress, acceptDeviceLink } from './ui/deviceLink.js';
 import { bindSuggestEvents } from './ui/suggest.js';
@@ -51,21 +51,12 @@ async function removeLegacyData() {
   } catch { /* unkritisch */ }
 }
 
-// Treffer-Link (#treffer?…, z. B. aus der Fotoauswertung in der Claude-App) aus der Adresse nehmen,
-// damit er beim Neuladen nicht erneut übernommen wird.
-function takeShotLinkFromAddress() {
-  if (!isShotLink(location.hash)) return null;
-  const hash = location.hash;
-  try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* Verlauf nicht verfügbar */ }
-  return hash;
-}
-
 // Jeder Bereich verbindet seine Bedienelemente selbst (bind…Events im Modul des Bereichs); hier nur die Liste.
 // Neue Bereiche hier eintragen; Unterbereiche ruft ihr Bereich auf (z. B. Stammdaten → Waffen, Eintrag → MantisX-Schüsse).
 const BIND_EVENTS = [
   bindNavigationEvents, bindDialogEvents, bindEditorEvents, bindExportEvents, bindLogbookEvents, bindStatsEvents,
   bindBackupEvents, bindSettingsNav, bindStorageEvents, bindAboutEvents, bindMasterEvents, bindEntryEvents, bindRecordEvents, bindProofEvents,
-  bindCloudEvents, bindShotPlotEvents, bindMantisImportEvents, bindMoveRunEvents, bindSharedImportEvents, bindDeviceLinkEvents,
+  bindCloudEvents, bindShotPlotEvents, bindShotLinkEvents, bindMantisImportEvents, bindMoveRunEvents, bindSharedImportEvents, bindDeviceLinkEvents,
   bindSuggestEvents, bindItemPageEvents, bindBallisticsEvents
 ];
 

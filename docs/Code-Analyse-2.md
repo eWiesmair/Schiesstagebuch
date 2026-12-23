@@ -22,7 +22,7 @@ Zeilenangaben beziehen sich auf den Stand der Analyse und können sich verschobe
 | 3 | Einstellungen, Daten und Sync (DB, Backup, Cloud, Papierkorb, Teilen, Navigation) | 5.700 | Analyse ✅ (2026-12-21), Entscheide R1–R6 ✅ (alle A) · Umsetzung: R3+R2 ✅ (#217), R4 ✅ (#218), R1 ✅ (#219) |
 | 4 | Ballistik (Rechner, Messpunkte, Abgleich, Absehen, Schusstafel) | 3.700 | Analyse ✅ (2026-12-21), Entscheide L1–L5 ✅ (alle A) · Umsetzung: L1 ✅ (#221), L3 ✅ (#222), L2 ✅ (#223); B6 ➖ |
 | 5 | Sensor und Import (MantisX, Laser) | 2.700 | Analyse ✅ (2026-12-23), Entscheide N1–N5 ✅ (alle A) · Umsetzung: N3 ✅ (#225), N1 ✅ (#226), N2 ✅ (#227), N4 ✅ (#228) |
-| 6 | Grafiken (Canvas, PNG-Export, Trefferbild) | 2.500 | Analyse ✅ (2026-12-23), Entscheide K1–K6 ✅ (alle A) · Umsetzung: K5 ✅ (#230), K4 ✅ (#231), K1 ✅ (#232), K2 ✅ (#233), K3 ⏳ |
+| 6 | Grafiken (Canvas, PNG-Export, Trefferbild) | 2.500 | Analyse ✅ (2026-12-23), Entscheide K1–K6 ✅ (alle A) · Umsetzung: K5 ✅ (#230), K4 ✅ (#231), K1 ✅ (#232), K2 ✅ (#233), K3 ✅ (#234) |
 
 Gesamt: 141 JS-Module, ca. 28.000 Zeilen. Größte JS-Datei `ui/cloudSync.js` (703, nach #218: 625), größte HTML-Ansicht `views/master.html` (801, nach S5: 183).
 
@@ -845,12 +845,19 @@ Mittel.
   - Ein Bild, das noch entsteht, wird beim Antippen nicht ein zweites Mal erzeugt.
   - Geprüft: 112 Schritte (Handy und PC, auch mit Fehlern) vorher/nachher gleich, zwei neue E2E-Tests.
 
-### G5 `ui/shotPlot.js` mischt vier Themen – ⏳ (K3)
+### G5 `ui/shotPlot.js` mischt vier Themen – ✅ (#234)
 
 Mittel.
 - 462 Zeilen: Dialog mit Bedienung per Finger, Rechnen am Arbeitsstand (Treffer setzen, neu werten, aus dem Link einsetzen, übernehmen), Import per Link, Auftrag für die KI-App in den Einstellungen.
 - Das Rechnen steht im UI und ist nur über E2E geprüft, z. B. Serie aus dem Link, volle Runde, Grenzfälle von Hand.
 - Empfehlung: Arbeitsstand nach `core/plotEdit.js` mit Unit-Tests, Link-Import und KI-Auftrag nach `ui/shotLink.js`. Der Dialog bleibt in `ui/shotPlot.js`.
+- Umgesetzt:
+  - `core/plotEdit.js` (neu): Arbeitsstand mit Setzen, Verschieben, Werten, Einsetzen aus dem Link, Anzeige-Texten und Ergebnis für den Eintrag. Jeder Treffer trägt Runde, Schuss, Lage und „von Hand“ selbst, das Zerlegen der Schlüssel `r:s` entfällt.
+  - `core/shotLink.js`: `prepareStateForLink` (offener Eintrag oder neuer, passende Scheibe) und `acceptsLinkShots` statt zweimal derselben Prüfung.
+  - `ui/shotLink.js` (neu): Link übernehmen (auch aus der Adresse, vorher in `main.js`), Text einfügen, Auftrag für die KI-App. `ui/shotPlot.js` 462 → 210 Zeilen.
+  - Tippfehler behoben: „2 Grenzfallfälle“ → „2 Grenzfälle“.
+  - 21 neue Unit-Tests. Geprüft: 114 Schritte im Dialog und beim Link vorher/nachher gleich (bis auf den Tippfehler), auch die gespeicherten Daten.
+  - `madge`: 5 → 3 Kreise (Erfassen, Eintrag, Cloud je einer).
 
 ### G6 Kleinkram – ✅ (#231)
 
