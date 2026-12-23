@@ -437,7 +437,7 @@ src/
       scoring.js      Höchstwert (aus der Scheibe), Farben, Einheiten
       sessionType.js  Arten (Training, Bewerb, DryFire, Weiterbildung, Siegerehrung): Schussdaten, Zählung
       record.js       Trainingsnachweis (Zeitraum, Filter, Druck-HTML); sensor.js MantisX-Daten; navStack.js Zurück-Verlauf
-      competition.js  Name, Platzierung, Gesamtergebnis (Siegerehrung, Bewerb ohne Ablauf), Bericht/Notiz, Textumbruch
+      competition.js  Name, Platzierung, Gesamtergebnis (Siegerehrung, Bewerb ohne Ablauf), Bericht/Notiz
       weapons.js      Stammdaten Waffen: Kaliber, Waffenart (Icon), Laufdaten je Kaliber, Munition zur Waffe, Übernahme in den Eintrag
       profiles.js     Stammdaten Wertungsmodi: Wertung, Zielscheiben-Icon, Scheibe, Standard-Wertungsmodi, Übernahme in den Eintrag
       optics.js       Stammdaten Optik (Ballistik): Datensatz, Winkel lesen (mrad/MOA/cm auf 100 m), Optik-Katalog
@@ -495,11 +495,13 @@ src/
       shotPlot.js     Trefferbild: Ring aus Lage + Kaliber (Maße aus der Scheibe), Grenzfälle, Treffpunkt/Streuung,
                       Distanz lesen, Visierkorrektur und Streuung als Winkel (mrad/MOA)
       targets.js      Scheiben (Stammdaten): Maße, Wertung, Vorlagen, Zuordnung alter Daten, Kürzel für den Link
-      shotLink.js     Treffer-Link (#treffer?…) lesen/bauen/aus Text holen, Auftrag für Claude-Projekt/Gemini-Skill
+      plotEdit.js     Trefferbild-Dialog: Arbeitsstand (setzen, verschieben, werten, aus dem Link einsetzen, Ergebnis)
+      shotLink.js     Treffer-Link (#treffer?…) lesen/bauen/aus Text holen, Eintrag dafür vorbereiten, Auftrag für Claude-Projekt/Gemini-Skill
       format.js       Datums-/Zahlenformat, Mehrzahl (plural), Text säubern (cleanText), Escaping, Dateinamen
       util.js         kleine Helfer: createId, Zahl mit Komma/CSV einlesen, toNumberOrNull (Zahl im Bereich), MS_PER_FPS, runden, Mittelwert, clampInt, sanitizeList (Stammdaten-Listen prüfen)
       canvas.js       Zeichnen der 1920×1080-Grafik (Einstieg)
-      canvas/         shapes (Hintergrund, Rundrechteck), icons (Waffen/Zielscheiben), header (Kopf + Kennzahlen),
+      canvas/         shapes (Hintergrund, Formen), weaponIcon/targetIcons (Symbole), frame (Rahmen), header (Kopf), summary (Kennzahlen),
+                      text (Umbruch, Kürzen), textBox (Bericht, Eckdaten),
                       grid (Treffer-Raster), report (Bewerbsbericht), plot (Trefferbild-PNG), activity (Arten ohne Schussdaten),
                       style (Schriften FONT, Farben COLOR, Kasten mit Reiter drawPanel, Kennzahl drawValue – für alle Grafiken)
       db.js           IndexedDB
@@ -513,7 +515,8 @@ src/
       itemPage.js     Datensatz-Seite: Details, Bearbeiten, Zurück/Rückfrage, „Verwendet in“ (Arten melden sich mit registerRecordKind an)
       master/         common (Listenzeile, Löschen), weapons, optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), combos (Kombinationen + Kontrolltabelle), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, people, ranges, ammo (Munition); Auswahl der Munition im Editor: ui/ammo.js
       dom.js          byId, Auswahlfelder füllen (fillSelect, „nicht in den Stammdaten“); persist.js Speichern mit Fehlerhinweis;
-                      export.js u. a. shareOrDownload (Teilen-Menü, sonst Download), Vollbild-Vorschau (Zoom);
+                      export.js = PNG-Export der drei Bilder, Vollbild-Vorschau (Zoom); download.js = Teilen-Menü bzw. Download;
+                      shotPlot.js = Trefferbild-Dialog, shotLink.js = Treffer per Link und Auftrag für die KI-App;
                       router.js = Wechsel der Ansichten (switchView); jede Ansicht meldet ihr Zeichnen mit registerView an,
                       refreshView zeichnet eine offene Ansicht neu (der Router importiert keine Ansicht);
                       Ereignisse: jeder Bereich verbindet seine Knöpfe selbst (bind…Events), editorEvents.js = Editor,

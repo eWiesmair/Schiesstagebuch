@@ -1,0 +1,185 @@
+import { describe, expect, it } from 'vitest';
+import { createNewEditorState } from '../src/js/core/model.js';
+import {
+  addShot, changeRound, chooseToken, createPlotEdit, describePlotEdit, describeSelected, findShotAt, getEditShot, insertLinkShots,
+  placeShot, plotEditResult, removeSelected, setCaliber, toggleSelected
+} from '../src/js/core/plotEdit.js';
+import { MAX_PLOT_MM } from '../src/js/core/shotPlot.js';
+import { sanitizeTarget, TARGET_TEMPLATES } from '../src/js/core/targets.js';
+
+const tpl = (id) => sanitizeTarget(TARGET_TEMPLATES.find(t => t.id === id));
+const entry = (extra = {}) => createNewEditorState({
+  scoringMode: 'rings', targetType: 'target', target: tpl('tg_precision_x'), withFormat: true, roundsCount: 3, shotsPerRound: 3, plotCaliberMm: 9, ...extra
+});
+// Präzision, 9 mm: 0 = X, 40 mm = 9, 60 mm = 8, 55 mm = Grenzfall 8/9
+const edit = (extra, round) => createPlotEdit(entry(extra), round);
+const at = (x, y = 0) => ({ x, y });
+
+describe('Arbeitsstand anlegen', () => {
+  it('Kopie des Eintrags, Runde in den Grenzen, ohne Scheibe mit Maßen null', () => {
+    const state = entry();
+    const work = createPlotEdit(state, 99);
+    expect(work).toMatchObject({ round: 2, selected: null, caliber: 9, ringMax: 10, note: '' });
+    expect(work.labels).toEqual(['Runde 01', 'Runde 02', 'Runde 03']);
+    addShot(work, at(0));
+    expect(state.rounds[2]).toEqual(['', '', '']); // Eintrag bleibt bis „Übernehmen“ unverändert
+    expect(createPlotEdit(createNewEditorState({ scoringMode: 'ipsc' }))).toBeNull();
+  });
+  it('Wert, der nicht zur Lage passt, gilt als von Hand gewählt', () => {
+    const work = edit({ rounds: [['X', '7', ''], ['', '', ''], ['', '', '']], shotPlots: [{ r: 0, s: 0, x: 0, y: 0 }, { r: 0, s: 1, x: 60, y: 0 }] });
+    expect(getEditShot(work, 0).manual).toBe(false);
+    expect(getEditShot(work, 1).manual).toBe(true);
+    setCaliber(work, 5.6);
+    expect(work.rounds[0]).toEqual(['X', '7', '']);
+  });
+});
+
+describe('Treffer setzen', () => {
+  it('auf das erste freie Feld, gewertet und ausgewählt; volle Runde und zu weit daneben', () => {
+    const work = edit();
+    expect(addShot(work, at(0))).toBe('added');
+    expect(addShot(work, at(MAX_PLOT_MM + 1))).toBe('outside');
+    addShot(work, at(40));
+    expect(addShot(work, at(60))).toBe('added');
+    expect(work.rounds[0]).toEqual(['X', '9', '8']);
+    expect(work.selected).toBe(2);
+    expect(addShot(work, at(0))).toBe('full');
+  });
+  it('verschieben wertet neu, auch nach einem Wert von Hand', () => {
+    const work = edit();
+    addShot(work, at(55));
+    chooseToken(work, '8');
+    placeShot(work, 0, at(0));
+    expect(work.rounds[0][0]).toBe('X');
+    expect(getEditShot(work, 0).manual).toBe(false);
+  });
+  it('löschen leert Wert und Lage; ohne Auswahl passiert nichts', () => {
+    const work = edit();
+    addShot(work, at(0));
+    removeSelected(work);
+    expect(work.rounds[0]).toEqual(['', '', '']);
+    expect(work.shots.size).toBe(0);
+    expect(() => removeSelected(work)).not.toThrow();
+  });
+  it('auswählen und abwählen, nur Treffer mit Lage; Rundenwechsel hebt die Auswahl auf', () => {
+    const work = edit();
+    addShot(work, at(0));
+    toggleSelected(work, 0);
+    expect(work.selected).toBeNull();
+    toggleSelected(work, 1);
+    expect(work.selected).toBeNull();
+    toggleSelected(work, 0);
+    changeRound(work, -1); // schon die erste Runde
+    expect(work).toMatchObject({ round: 0, selected: 0 });
+    changeRound(work, 1);
+    expect(work).toMatchObject({ round: 1, selected: null });
+  });
+  it('findShotAt: nächster Treffer der gewählten Runde in Reichweite', () => {
+    const work = edit();
+    addShot(work, at(0));
+    addShot(work, at(10));
+    expect(findShotAt(work, at(6), 100)).toBe(1);
+    expect(findShotAt(work, at(30), 100)).toBeNull();
+    changeRound(work, 1);
+    expect(findShotAt(work, at(0), 100)).toBeNull();
+  });
+});
+
+describe('Kaliber und Grenzfälle', () => {
+  it('anderes Kaliber wertet neu, Werte von Hand bleiben', () => {
+    const work = edit();
+    addShot(work, at(53));
+    addShot(work, at(53, 1));
+    expect(work.rounds[0].slice(0, 2)).toEqual(['9', '9']);
+    chooseToken(work, '9');
+    setCaliber(work, 4.5);
+    expect(work.rounds[0].slice(0, 2)).toEqual(['8', '9']);
+  });
+  it('Angaben zum gewählten Treffer mit Auswahl beim Grenzfall', () => {
+    const work = edit();
+    expect(describeSelected(work)).toBeNull();
+    addShot(work, at(55));
+    const sel = describeSelected(work);
+    expect([...sel.options].sort()).toEqual(['8', '9']);
+    expect(sel.text).toContain('Schuss 1: ');
+    expect(sel.text).toContain('55 mm von der Mitte · 0,5 mm an der Linie');
+    chooseToken(work, '9');
+    expect(describeSelected(work)).toMatchObject({ token: '9' });
+    expect(describeSelected(work).text).toMatch(/von Hand gewählt$/);
+  });
+});
+
+describe('Anzeige', () => {
+  it('Ringe, Treffpunkt und Streuung ab zwei Treffern, andere Runden blass', () => {
+    const work = edit();
+    addShot(work, at(0));
+    expect(describePlotEdit(work)).toMatchObject({ title: 'Runde 01 (1/3)', stats: 'Runde 01: 10 Ringe', mean: null });
+    addShot(work, at(40));
+    const view = describePlotEdit(work);
+    expect(view.stats).toBe('Runde 01: 19 Ringe · Treffpunkt 20 mm rechts · Streuung 40 mm');
+    expect(view.mean).toEqual({ x: 20, y: 0 });
+    expect(view.shots[1]).toMatchObject({ kind: 'active', selected: true, label: '2', slot: 1 });
+    changeRound(work, 1);
+    expect(describePlotEdit(work).shots.map(s => s.kind)).toEqual(['other', 'other']);
+    expect(describePlotEdit(work)).toMatchObject({ stats: 'Runde 02: 0 Ringe', group: null });
+  });
+  it('Grenzfälle in Ein- und Mehrzahl, von Hand entschiedene zählen nicht', () => {
+    const work = edit();
+    addShot(work, at(55));
+    expect(describePlotEdit(work).stats).toContain('⚠ 1 Grenzfall (gelb)');
+    addShot(work, at(-55));
+    expect(describePlotEdit(work).stats).toContain('⚠ 2 Grenzfälle (gelb)');
+    chooseToken(work, '9');
+    expect(describePlotEdit(work).stats).toContain('⚠ 1 Grenzfall (gelb)');
+  });
+});
+
+describe('Treffer aus dem Link', () => {
+  const link = (extra = {}) => ({ shots: [at(0), at(40), at(60)], ringMax: null, caliberMm: null, series: null, dropped: 0, ...extra });
+  const full = [['9', '9', '9'], ['', '', ''], ['', '', '']];
+
+  it('ohne Serie in die erste leere Runde, mit Kaliber aus dem Link', () => {
+    const work = edit({ rounds: full });
+    insertLinkShots(work, link({ caliberMm: 5.6 }));
+    expect(work).toMatchObject({ round: 1, selected: null, caliber: 5.6 });
+    expect(work.rounds).toEqual([['9', '9', '9'], ['X', '9', '8'], ['', '', '']]);
+    expect(work.note).toBe('Treffer für Runde 02 aus dem Link – bitte prüfen, dann „Übernehmen“.');
+  });
+  it('Serie aus dem Link ersetzt vorhandene Treffer samt Lage', () => {
+    const work = edit({ rounds: full, shotPlots: [{ r: 0, s: 2, x: 40, y: 0 }] });
+    insertLinkShots(work, link({ series: 1, shots: [at(0)], dropped: 1 }));
+    expect(work.rounds[0]).toEqual(['X', '', '']);
+    expect(work.shots.size).toBe(1);
+    expect(work.note).toContain('Runde 01 hatte schon Treffer – sie werden ersetzt. 1 von 3 Schuss erkannt. 1 ungültige Angabe(n)');
+  });
+  it('unbekannte Serie, zu viele Treffer, andere Wertung: Hinweise', () => {
+    const work = edit();
+    insertLinkShots(work, link({ series: 9, ringMax: 11, shots: [at(0), at(0), at(0), at(0)] }), { targetName: 'Präzision' });
+    expect(work.round).toBe(0);
+    expect(work.note).toContain('Wertung bis 11 aus dem Link nicht übernommen – es gilt „Präzision“ (bis 10).');
+    expect(work.note).toContain('Serie 9 gibt es im Ablauf nicht (3 Runden).');
+    expect(work.note).toContain('4 Treffer erkannt, die Runde hat 3 Schuss – 1 nicht übernommen.');
+  });
+  it('keine leere Runde: die aktive Runde', () => {
+    const work = edit({ rounds: [['9', '', ''], ['9', '', ''], ['9', '', '']] });
+    insertLinkShots(work, link(), { activeRound: 1 });
+    expect(work.round).toBe(1);
+  });
+});
+
+describe('Übernehmen', () => {
+  it('Werte, Lagen und Kaliber; weiter beim nächsten freien Feld', () => {
+    const work = edit();
+    addShot(work, at(0));
+    expect(plotEditResult(work)).toEqual({
+      fields: { rounds: [['X', '', ''], ['', '', ''], ['', '', '']], shotPlots: [{ r: 0, s: 0, x: 0, y: 0 }], plotCaliberMm: 9 },
+      next: { round: 0, shot: 1 }
+    });
+  });
+  it('Runde voll: erste Runde mit Platz, sonst Anfang der Runde; ohne Lagen kein Kaliber', () => {
+    const a = edit({ rounds: [['9', '9', '9'], ['9', '9', ''], ['9', '9', '9']] }, 2);
+    expect(plotEditResult(a)).toMatchObject({ next: { round: 1, shot: 2 }, fields: { plotCaliberMm: '', shotPlots: [] } });
+    const b = edit({ rounds: [['9', '9', '9'], ['9', '9', '9'], ['9', '9', '9']] }, 2);
+    expect(plotEditResult(b).next).toEqual({ round: 2, shot: 0 });
+  });
+});

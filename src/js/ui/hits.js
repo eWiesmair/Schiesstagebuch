@@ -3,13 +3,14 @@ import { IPSC_NOT_SCORED, IPSC_POINTS, IPSC_TILE_STYLES, MAX_IPSC_PENALTY_COUNT 
 import { formatHitFactor, formatSeconds } from '../core/format.js';
 import { getSlotColumns, getTargetPlan, normalizeIpscTime } from '../core/model.js';
 import { getKeypadTokens as keypadTokensFor, getRingMax, getRowLabel, getTileStyle, isPlates, tokenForKey } from '../core/scoring.js';
+import { isShootingSession } from '../core/sessionType.js';
+import { getPlotFace } from '../core/shotPlot.js';
 import { computeStatistics, getCurrentRounds } from '../core/stats.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
 import { markDirty } from './draft.js';
 import { renderCanvas } from './preview.js';
 import { applyTileStyle, buildRoundRow } from './roundsGrid.js';
-import { renderShotPlotButton } from './shotPlot.js';
 
 const rowLength = (r) => (getCurrentRounds(store.state)[r] || []).length;
 const activeRowKind = () => (getTargetPlan(store.state)[store.activeRound] || { kind: 'round' }).kind;
@@ -157,6 +158,11 @@ export function handleHitInput(token) {
   renderRoundsUI();
   const rowEl = byId(`uiRoundRow_${store.activeRound}`);
   if (rowEl) rowEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// Knopf „Trefferbild“ in der Wertungs-Zeile des Treffer-Tabs: nur bei passender Scheibe
+function renderShotPlotButton() {
+  byId('btnOpenShotPlot').classList.toggle('hidden', !getPlotFace(store.state) || !isShootingSession(store.state) || !store.state.withFormat);
 }
 
 // Geleertes Feld: Lage auf der Scheibe (Trefferbild) entfernen. Ein von Hand geänderter Wert behält seine Lage.

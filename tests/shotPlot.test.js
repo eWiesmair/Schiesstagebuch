@@ -6,7 +6,9 @@ import {
   normalizeShotPlots, parseCaliberMm, parseDistance, ringRadius, scoreShot, TARGET_COLORS
 } from '../src/js/core/shotPlot.js';
 import { getTargetGeometry, sanitizeTarget, TARGET_TEMPLATES } from '../src/js/core/targets.js';
-import { buildPhotoInstructions, buildShotLink, extractShotLink, isShotLink, parseShotLink } from '../src/js/core/shotLink.js';
+import {
+  acceptsLinkShots, buildPhotoInstructions, buildShotLink, extractShotLink, isShotLink, parseShotLink, prepareStateForLink
+} from '../src/js/core/shotLink.js';
 import { describeShotPlotImage, hasShotPlotImage } from '../src/js/core/canvas/plot.js';
 import { buildPlotFilename } from '../src/js/core/format.js';
 
@@ -269,6 +271,43 @@ describe('Treffer-Link aus eingefügtem Text', () => {
   it('ohne Treffer-Link leer', () => {
     expect(extractShotLink('Hallo')).toBe('');
     expect(extractShotLink('')).toBe('');
+  });
+});
+
+describe('Eintrag für den Treffer-Link', () => {
+  const today = '2026-12-23';
+  const targets = ['tg_precision_x', 'tg_precision_11', 'tg_duel_x'].map(tpl);
+  const open = (extra = {}) => ringState({ withFormat: true, date: today, ...extra });
+  const link = (extra = {}) => ({ code: '', ringMax: null, ...extra });
+  const prepare = (state, l, extra = {}) => prepareStateForLink(state, l, { targets, today, ...extra });
+
+  it('offener Eintrag passt nur von heute, mit Ablauf und Scheibe mit Maßen', () => {
+    expect(acceptsLinkShots(open(), today)).toBe(true);
+    expect(acceptsLinkShots(open({ date: '2026-12-01' }), today)).toBe(false);
+    expect(acceptsLinkShots(open({ withFormat: false }), today)).toBe(false);
+    expect(acceptsLinkShots(open({ target: tpl('tg_rings_10') }), today)).toBe(false);
+    expect(acceptsLinkShots(open({ sessionType: 'dryfire' }), today)).toBe(false);
+  });
+  it('offener Eintrag geht weiter; andere Scheibe nur, solange er leer ist', () => {
+    const empty = open();
+    expect(prepare(empty, link({ code: 'praezision', ringMax: 11 }))).toBe(empty);
+    expect(empty.target.id).toBe('tg_precision_11');
+    const started = open({ rounds: [['9', '', '', '', '']] });
+    expect(prepare(started, link({ code: 'duell' }))).toBe(started);
+    expect(started.target.id).toBe('tg_precision_x');
+  });
+  it('sonst neuer Eintrag von heute mit denselben Einstellungen und der Scheibe aus dem Link', () => {
+    const old = open({ date: '2026-12-01', sessionType: 'competition', rounds: [['9', '', '', '', '']] });
+    const next = prepare(old, link({ code: 'duell' }));
+    expect(next).not.toBe(old);
+    expect(next).toMatchObject({ date: today, sessionType: 'competition', withFormat: true, target: { id: 'tg_duel_x' } });
+    expect(next.rounds.flat().every(v => !v)).toBe(true);
+    expect(old.rounds[0][0]).toBe('9');
+  });
+  it('Wertungsmodus mit dieser Scheibe geht vor; ohne eigene Scheibe gilt die eingebaute Vorlage', () => {
+    const profiles = [{ id: 'sp_duell', mode: 'rings', targetId: 'tg_duel_x', targetType: 'target', ipscFactor: 'minor', sortRoundHitsDesc: false, showXCount: true }];
+    expect(prepare(open(), link({ code: 'duell' }), { profiles })).toMatchObject({ scoringProfileId: 'sp_duell', target: { id: 'tg_duel_x' } });
+    expect(prepare(open(), link({ code: 'lp' }), { targets: [] }).target.code).toBe('lp');
   });
 });
 
