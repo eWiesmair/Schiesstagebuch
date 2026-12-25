@@ -1,7 +1,8 @@
 # HANDOFF
-- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/admiring-newton-u6jm14` (Basis main nach #247) | **Status:** `stabil`, Stand inkl. #248
+- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/admiring-newton-u6jm14` (Basis main nach #248) | **Status:** `stabil`, Stand inkl. #249
 
 ## Aktueller Stand
+- **App-Kopf (#249, Nutzer 2026-12-25, E1 B, E2 A, E3 A):** Wolke statt der Zeichen, Zustand nur über die Farbe (grün/gelb/rot, offline grau durchgestrichen). Hinweis-Symbole nur solange etwas ansteht: Reinigung, Backup, Behörden-Frist. Alle Symbole gleich groß und ohne Zahlen; Einzelheiten stehen im Titel.
 - **Waffen-Wartung (#248, Nutzer 2026-12-25):** Karte „Wartung“ auf der Detailseite der Waffe: Schüsse seit der letzten Reinigung je Kaliber, Gesamt, Verlauf; Fenster „Wartung eintragen“ (Reinigung, Teil getauscht, Service, Sonstiges).
   - Waffen-Formular: „Reinigung fällig nach“ Schuss und/oder Monaten (leer = kein Hinweis), „Schuss vor der App“ je Kaliber. Felder an der Waffe: `maintenance`, `shotsBefore`, `cleanAfterShots`, `cleanAfterMonths` (Schema 8).
   - Fällig: Symbol im App-Kopf (`ui/headerHints.js`, nur solange etwas ansteht), „⚠ Reinigung“ auf der Startseite, Zeile in der Waffenliste. Ohne eingetragene Reinigung kein Hinweis.
@@ -23,6 +24,7 @@
 - **Code-Analyse 2 abgeschlossen** (#204–#234, alle 6 Bereiche); Details in `docs/Code-Analyse-2.md`.
 
 ## Relevante Dateien
+- App-Kopf: `ui/headerHints.js`, `describeSyncBadge` (`core/cloudSync.js`), `renderSyncBadge` (`ui/cloudSync.js`); Hinweise angemeldet in `ui/master/maintenance.js`, `ui/backup.js`, `ui/proof.js`; Test `e2e/headerHints.spec.js`.
 - Wartung: `core/maintenance.js`, `ui/master/maintenance.js`, `ui/headerHints.js`, `ui/itemPage.js` (`card`, `confirmLeaveRecord`), `views/forms/weapon.html`, `views/dialogs.html`; Tests `tests/maintenance.test.js`, `e2e/maintenance.spec.js`.
 - Demo-Daten: `scripts/demo.mjs` (`npm run demo`) → `public/vorlagen/demo.json`, `core/demo.js`, `ui/demo.js`; Tests `tests/demo.test.js`, `e2e/demo.spec.js`, `e2e-firebase/cloud.spec.js`.
 - Startseite: `views/home.html`, `ui/home.js` (`renderBlock`, `addRow`), `ui/events.js`, `core/homeOptions.js`, `ui/homeOptions.js`; Tests `e2e/session.spec.js`, `e2e/stats.spec.js`, `e2e/ballistics.spec.js`.
@@ -36,6 +38,7 @@
 - Ballistik: `ui/ballistics.js`, `ui/ballistics/*` (`calcState.js` = Grundlage der Teilmodule), `core/ballistics/*` (`text.js`).
 
 ## Entscheidungen & verworfene Ansätze
+- App-Kopf (Nutzer 2026-12-25): keine Zahlen und keine Zeichen in den Symbolen („klein und kompakt“); Stil `.header-icon` in `styles.css`. Hinweise erscheinen erst nach dem Start (`startHeaderHints`), sonst schaltet der Start nach dem Antippen auf die Startseite zurück.
 - Wartung (Nutzer 2026-12-25, E1–E3 je A): je Kaliber getrennt; nur „Reinigung“ setzt den Zähler zurück; Schüsse vom Tag der Wartung zählen als davor; immer „ca.“. Waffe mit einem Kaliber: alle Einträge zählen; Wechselsystem: Einträge ohne passendes Kaliber werden genannt, nicht mitgezählt.
 - Vorschläge abgelehnt (Nutzer 2026-12-25), nicht erneut anbieten: Munitionsbestand; Bestleistung/Ziel je Disziplin (eher uninteressant).
 - Neuer Hinweis im App-Kopf = `registerHeaderHint` im `bind…Events` des Bereichs; `headerHints.js` importiert keinen Bereich.
@@ -73,7 +76,6 @@
 - Claude-Cloud-Umgebung: volle E2E mit `npx playwright test --workers=4 --trace off` rund 3 Minuten; `dist/` währenddessen nicht neu bauen. Firebase-Emulatoren laufen dort (einzelne Tests mit `-g`), voller Lauf in der CI. `ewiesmair.github.io` ist gesperrt: Veröffentlichung über den CI-Lauf auf `main` prüfen. `e2e-perf` lief dort am 2026-12-25 durch.
 
 ## Nächster Schritt
-- App-Kopf (Nutzerwunsch 2026-12-25): Cloud-Symbol mit Farbe (grün/gelb/rot) statt der Zeichen, `describeSyncBadge` (`core/cloudSync.js`) + `renderSyncBadge` (`ui/cloudSync.js`), Tests in `e2e-firebase/cloud.spec.js` prüfen `#syncBadgeSymbol`. Konzept-Karte zeigen, „ok“ abwarten; dabei weitere Hinweise wählen lassen (Backup, Behörden-Frist).
 - Geplante Bewerbe mit Outlook-Kalender: Fragen in `docs/Offene-Themen.md`, dann Konzept-Karte.
 - Nutzer trägt fehlende Treffer nach; die Einschätzung erscheint ab 6 gleichen Einträgen von selbst. Rückmeldung zu Startseite und Analyse abwarten.
 - Vorschlag an den Nutzer, offen: „Auswerten“ kürzen, weil Tagebuch, Analyse und Nachweis jetzt auch über „Alle ›“ erreichbar sind (Frist-Abzeichen und ausgeblendete Blöcke beachten).
