@@ -1,5 +1,5 @@
 # HANDOFF
-- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/scheibenkarten` (nur HANDOFF, Basis main nach #236) | **Status:** `stabil`, #235 und #236 gemergt und veröffentlicht
+- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #238, nur Doku, Basis main nach #237) | **Status:** `stabil`, alles bis #237 gemergt
 
 ## Aktueller Stand
 - **„Verwendet in“ bei Wertungsmodi (#236)** und die Rückfrage beim Löschen zählen Einträge wie das Tagebuch zugeordnet (`countSessionsWithProfile` in `core/profiles.js`); vorher nur bei gleicher ID, also 0 nach Löschen + Neuanlegen eines Modus. Keine Änderung an gespeicherten Daten.
@@ -19,6 +19,7 @@
 - Früher: #201–#203 Datensatz-Seite; #181–#203 Code-Analyse 1; #192–#200 Dialoge/Abgleich; Ballistik Phase 0–3.
 
 ## Relevante Dateien
+- `docs/Offene-Themen.md` (neu, #238): offene Themen mit Einzelheiten (am Gerät prüfen, mögliche nächste Themen, Kleinigkeiten, Umbauten prüfen).
 - Scheibenkarten: `core/cards.js` (Kürzel, passender/neuer Eintrag, QR-Link), `ui/cardLink.js` (Ablauf, Karte wählen), `ui/master/cards.js`, `core/canvas/cardSheet.js`, `views/forms/card.html`, Regeln in `docs/Scheibenfoto-KI.md`.
 - `docs/Code-Analyse-2.md`: Analyse je Bereich, Status ✅/⏳/❓/➖, Entscheidungstabellen, Stand der Umsetzung.
 - Trefferbild/Grafiken: `core/plotEdit.js`, `core/shotPlot.js`, `core/shotLink.js`, `ui/shotPlot.js`, `ui/shotLink.js`, `ui/targetSvg.js`, `core/canvas.js`, `core/canvas/*`, `ui/export.js`, `ui/download.js`.
@@ -62,9 +63,10 @@
 - Ballistik: Abgleich nur Höhe; Seite/Wind, Turm-Faktor, Chrono fehlen (Phase 4). Maße VPA-2, VEP-CDR, Constantine genähert.
 - Claude-Cloud-Umgebung: volle E2E mit `npx playwright test --workers=4 --trace off` rund 3 Minuten; `dist/` währenddessen nicht neu bauen. `test:firebase` dort zuletzt nicht ausgeführt (läuft in der CI). `ewiesmair.github.io` ist gesperrt: Veröffentlichung über den CI-Lauf auf `main` prüfen. `e2e-perf` scheitert dort (CI grün).
 - MantisX `rw`/`mr`/„Angle“ ungeprüft.
-- Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2 (inkl. Chip-Stile in 8 Dateien), Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
+- Unverändert offen: Stil-Standard Teil 2 (Chip-Stile), Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
 - Nutzer (Android) testet Scheibenkarten am Stand: Druck, Kürzel am Foto mit Claude/Gemini, QR-Scan. Rückmeldung abwarten.
 - Kürzel falsch gelesen: Auftragstext `describeCardsForPhoto` (`core/shotLink.js`), Schrift und Größe auf der Karte (`core/canvas/cardSheet.js`), Toleranz beim Zuordnen `codeKey` (`core/cards.js`: O/0, I/1, Bindestrich).
 - Falscher Eintrag gewählt: Regel `matchesCard`/`findSessionForCard` (`core/cards.js`), Ablauf `openEntryForCard` (`ui/cardLink.js`).
+- Danach (Auswahl dem Nutzer am 2026-12-23 vorgelegt, Antwort offen): A einheitlicher Stil (Empfehlung) · B Wiederherstellungs-Link · C Ballistik Phase 4 · D Pause bis zum Handy-Test. Einzelheiten in `docs/Offene-Themen.md`; vor dem Bau Konzept-Bild.
