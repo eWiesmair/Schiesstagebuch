@@ -1,8 +1,8 @@
 # HANDOFF
-- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/admiring-newton-u6jm14` (Basis main nach #248) | **Status:** `stabil`, Stand inkl. #249
+- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/admiring-newton-u6jm14` (Basis main nach #248) | **Status:** `stabil`, Stand inkl. #250
 
 ## Aktueller Stand
-- **App-Kopf (#249, Nutzer 2026-12-25, E1 B, E2 A, E3 A):** Wolke statt der Zeichen, Zustand nur über die Farbe (grün/gelb/rot, offline grau durchgestrichen). Hinweis-Symbole nur solange etwas ansteht: Reinigung, Backup, Behörden-Frist. Alle Symbole gleich groß und ohne Zahlen; Einzelheiten stehen im Titel.
+- **App-Kopf (#250, Nutzer 2026-12-25, E1 B, E2 A, E3 A):** Wolke statt der Zeichen, Zustand nur über die Farbe (grün/gelb/rot, offline grau durchgestrichen). Hinweis-Symbole nur solange etwas ansteht: Reinigung, Backup, Behörden-Frist. Alle Symbole gleich groß und ohne Zahlen; Einzelheiten stehen im Titel.
 - **Waffen-Wartung (#248, Nutzer 2026-12-25):** Karte „Wartung“ auf der Detailseite der Waffe: Schüsse seit der letzten Reinigung je Kaliber, Gesamt, Verlauf; Fenster „Wartung eintragen“ (Reinigung, Teil getauscht, Service, Sonstiges).
   - Waffen-Formular: „Reinigung fällig nach“ Schuss und/oder Monaten (leer = kein Hinweis), „Schuss vor der App“ je Kaliber. Felder an der Waffe: `maintenance`, `shotsBefore`, `cleanAfterShots`, `cleanAfterMonths` (Schema 8).
   - Fällig: Symbol im App-Kopf (`ui/headerHints.js`, nur solange etwas ansteht), „⚠ Reinigung“ auf der Startseite, Zeile in der Waffenliste. Ohne eingetragene Reinigung kein Hinweis.
