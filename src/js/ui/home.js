@@ -1,13 +1,11 @@
 // Home-Screen: Erfassen (mit Ballistik: Erfassen/Ballistik), drei Blöcke mit gleich aufgebauten Zeilen (Tagebuch: neueste
-// Einträge, Analyse: Entwicklung je Disziplin, Nachweis: Kennzahlen der letzten 12 Monate) und gruppierte Einstiege (Auswerten: Tagebuch, Analyse, Nachweis · Verwalten: Stammdaten, Einstellungen).
-// Warnungen (Backup, Fristen, Reinigung) stehen als Abzeichen direkt am Ziel.
-import { summarizeAuthorityLog } from '../core/authority.js';
+// Einträge, Analyse: Entwicklung je Disziplin, Nachweis: Kennzahlen der letzten 12 Monate; „Alle ›“ führt in den Bereich) und Verwalten (Stammdaten, Einstellungen).
+// Warnungen (Backup, Reinigung) stehen als Abzeichen am Ziel; alle, auch Fristen, als Symbol im App-Kopf (ui/headerHints.js).
 import { GERMAN_MONTHS } from '../core/constants.js';
 import { summarizeEntry } from '../core/entry.js';
-import { formatCount, formatDateTime, formatShortDate, formatUpTo, plural } from '../core/format.js';
+import { formatCount, formatDateTime, formatUpTo, plural } from '../core/format.js';
 import { cloneSessionToEditor, getTodayIso, getWeaponLabel } from '../core/model.js';
 import { summarizeActivity } from '../core/record.js';
-import { isShootingSession } from '../core/sessionType.js';
 import { appointmentsEmptyText, createAppointmentRow, homeAppointmentRows } from './appointments.js';
 import { ballisticsHomeInfo } from './ballistics.js';
 import { currentBackupReminder } from './backupReminder.js';
@@ -35,9 +33,6 @@ export function renderHomeView() {
   byId('homeEditorInfo').textContent = store.isDirty
     ? `⚠ Ungespeicherter Eintrag offen${weapon ? ` (${weapon})` : ''}`
     : 'Neuer Eintrag';
-  byId('homeLogbookInfo').textContent = sessions.length
-    ? plural(sessions.length, 'Eintrag', 'Einträge')
-    : 'Noch keine Einträge';
   renderAppointments();
   renderRecent(sessions);
   renderTrends(sessions);
@@ -48,12 +43,6 @@ export function renderHomeView() {
   byId('homeTileBallistics').classList.toggle('hidden', !ballistics);
   byId('homeTileEditor').toggleAttribute('data-wide', !ballistics);
   if (ballistics) byId('homeBallisticsInfo').textContent = ballisticsHomeInfo();
-
-  const authority = summarizeAuthorityLog(store.authorityLog, today);
-  byId('homeProofInfo').textContent = `${plural(activity.termine.recent, 'Termin', 'Termine')} in 12 Mon.`
-    + (authority.lastCheck ? ` • Kontrolle ${formatShortDate(authority.lastCheck.date)}` : '');
-  setBadge('homeProofBadge', authority.dueCount
-    ? `⚠ ${authority.dueCount === 1 ? 'Frist fällig' : `${authority.dueCount} Fristen fällig`}` : '');
 
   byId('homeMasterInfo').textContent = [
     plural(store.customWeapons.length, 'Waffe', 'Waffen'),
@@ -78,12 +67,12 @@ function setBadge(id, text) {
 
 // Zeile eines Blocks, überall gleich: links Datum, Kurve oder Balken (left: Element), Mitte Kopfzeile/Titel/Details, rechts Ergebnis.
 // valueId: feste ID der Zahl (Tests); wrap: Details umbrechen statt kürzen
-function addRow(list, { left, wrap = false, label = '', labelCls = 'text-slate-500', title, subtitle = '', value = '', note = '', valueId = '', ariaLabel = '', onClick }) {
+function addRow(list, { left = null, wrap = false, label = '', labelCls = 'text-slate-500', title, subtitle = '', value = '', note = '', valueId = '', ariaLabel = '', onClick }) {
   const row = document.createElement('button');
   row.type = 'button';
   row.className = 'w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-tactical-850 transition touch-manipulation';
   if (ariaLabel) row.setAttribute('aria-label', ariaLabel);
-  row.appendChild(left);
+  if (left) row.appendChild(left);
   const mid = addSpan(row, 'flex-1 min-w-0');
   if (label) addSpan(mid, `block text-[10px] font-bold tracking-wider uppercase ${labelCls}`, label);
   addSpan(mid, 'block text-sm font-bold text-white truncate', title);
@@ -116,10 +105,10 @@ const GRAPH_W = 40;
 const GRAPH_H = 28;
 const graph = (content) => leftCell(`<svg class="block w-10 h-7" viewBox="0 0 ${GRAPH_W} ${GRAPH_H}" aria-hidden="true">${content}</svg>`);
 
-// Block neu zeichnen; ohne Zeilen ausgeblendet
+// Zeilen eines Blocks neu zeichnen; ohne Zeilen (Einstellung „Aus“) bleibt nur die Überschrift mit „Alle ›“
 function renderBlock(id, rows) {
-  byId(id).classList.toggle('hidden', !rows.length);
   const list = byId(`${id}List`);
+  list.classList.toggle('hidden', !rows.length);
   list.innerHTML = '';
   rows.forEach(row => addRow(list, row));
 }
@@ -135,7 +124,12 @@ function renderAppointments() {
 
 // Tagebuch: die neuesten Einträge
 function renderRecent(sessions) {
-  renderBlock('homeRecent', sessions.slice(0, store.homeOptions.entries).map(s => {
+  const max = store.homeOptions.entries;
+  if (max && !sessions.length) {
+    renderBlock('homeRecent', [{ title: 'Noch keine Einträge', subtitle: 'Erscheinen hier nach dem Speichern', onClick: () => switchView('logbook') }]);
+    return;
+  }
+  renderBlock('homeRecent', sessions.slice(0, max).map(s => {
     const e = summarizeEntry(cloneSessionToEditor(s), store.scoringProfiles);
     const [, m, d] = (s.date || '').split('-');
     const date = leftCell();
@@ -153,7 +147,7 @@ function renderTrends(sessions) {
   const max = store.homeOptions.trends;
   const trends = recentTrends(sessions, store.customWeapons, max);
   if (!trends.length) {
-    renderBlock('homeTrends', max > 0 && sessions.some(isShootingSession) ? [trendsPendingRow()] : []);
+    renderBlock('homeTrends', max > 0 ? [trendsPendingRow()] : []);
     return;
   }
   renderBlock('homeTrends', trends.map(({ discipline, trend }) => {

@@ -32,9 +32,6 @@ Angaben, die fehlen:
   veröffentlichte Outlook-Kalender abholt (Adresse fest in der App). Vorher die Kontingente von Google prüfen.
 - Alternative: GitHub Actions nach Zeitplan, verschlüsselt neben der App abgelegt. Nachteile: verzögert, Kalender anderer müssten von Hand eingetragen werden.
 
-### Startseite: „Auswerten“ kürzen (Vorschlag an den Nutzer, offen)
-- Tagebuch, Analyse und Nachweis sind auch über „Alle ›“ erreichbar. Zu beachten: Frist-Abzeichen und ausgeblendete Blöcke.
-
 ### Ballistik Phase 4
 - Offen aus Phase 2 und 3: Abgleich auch für Seite/Wind (heute nur Höhe), Turm-Faktor, V0-Messreihen (Chrono), Coriolis, aerodynamischer Sprung, Handy-Sensoren.
 - Erst sinnvoll, wenn der Höhen-Abgleich mit echten Treffern erprobt ist.

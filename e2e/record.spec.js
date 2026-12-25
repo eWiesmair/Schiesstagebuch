@@ -80,7 +80,7 @@ test('Trainingsnachweis: Filter, Vorschau und Drucken', async ({ page }) => {
     await saveSession(page);
     await goHome(page);
   }
-  await page.click('#homeTileProof');
+  await page.click('#homeActivityAll');
   await visible(page, 'viewProof');
   await page.click('#btnOpenRecord');
   await visible(page, 'recordModal');
@@ -133,14 +133,14 @@ test('Trainingsnachweis: Filter, Vorschau und Drucken', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.locator('#recordModal')).toBeHidden();
   await page.reload();
-  await page.click('#homeTileProof');
+  await page.click('#homeActivityAll');
   await visible(page, 'viewProof');
   await page.click('#btnOpenRecord');
   await expect(page.locator('#recordShowSignatureColumn')).not.toBeChecked();
 });
 
 test('Nachweis: Behördenkontakte & Kontrollen erfassen, bearbeiten, löschen', async ({ page }) => {
-  await page.click('#homeTileProof');
+  await page.click('#homeActivityAll');
   await visible(page, 'viewProof');
   await expect(page.locator('#headerTitle')).toHaveText('Nachweis');
   await expect(page.locator('#proofRecordCount')).toHaveText('0 Termine');
@@ -194,11 +194,10 @@ test('Nachweis: Behördenkontakte & Kontrollen erfassen, bearbeiten, löschen', 
   await expect(page.locator('#authorityForm')).toBeHidden();
   await visible(page, 'viewProof');
 
-  // Nach Neuladen vorhanden; Startseite zeigt die fällige Frist
+  // Nach Neuladen vorhanden; das Symbol im App-Kopf zeigt die fällige Frist
   await page.reload();
-  await expect(page.locator('#homeProofBadge')).toHaveText('⚠ Frist fällig');
-  await expect(page.locator('#homeProofInfo')).toContainText('Kontrolle 10.02.2026');
-  await page.click('#homeTileProof');
+  await expect(page.locator('#headerHints button:not(.hidden)')).toHaveAttribute('aria-label', /Frist/);
+  await page.click('#homeActivityAll');
   await expect(rows).toHaveCount(2);
 
   // Bearbeiten: Frist erledigt -> keine Warnung mehr

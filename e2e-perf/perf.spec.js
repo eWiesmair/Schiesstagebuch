@@ -99,12 +99,12 @@ test('Laufzeit mit 5000 Einträgen (CPU 4× gedrosselt)', async ({ page }) => {
   }));
   check('start', startMs);
 
-  check('logbook', await timeInPage(page, { click: '#homeTileLogbook' }, { selector: '#logbookList', minChildren: 50 }));
+  check('logbook', await timeInPage(page, { click: '#homeRecentAll' }, { selector: '#logbookList', minChildren: 50 }));
   check('search', await timeInPage(page, { input: ['#filterSearch', 'Revolver'] },
     { selector: '#logbookFilterSummary', text: '1250 von 5000 Einträgen · 50 angezeigt' }));
 
   await goHome(page);
-  check('stats', await timeInPage(page, { click: '#homeTileStats' }, { selector: '#kpiSessions', text: '5.000' }));
+  check('stats', await timeInPage(page, { click: '#homeTrendsAll' }, { selector: '#kpiSessions', text: '5.000' }));
 
   await goHome(page);
   await captureHits(page, ['9', 'T']);

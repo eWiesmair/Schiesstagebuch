@@ -88,11 +88,11 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await goHome(page);
 
   // Startseite: Siegerehrung zählt nicht als Termin
-  await expect(page.locator('#homeProofInfo')).toHaveText('2 Termine in 12 Mon.');
+  await expect(page.locator('#homeKpiTermine')).toHaveText('2');
   await expect(page.locator('#homeKpiTermine')).toHaveText('2');
 
   // Tagebuch & Eintrag-Ansicht
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await visible(page, 'viewLogbook');
   await expect(page.locator('#logbookList > button')).toHaveCount(3);
   const ceremony = page.locator('#logbookList > button', { hasText: 'Landescup KK' });
@@ -114,7 +114,7 @@ test('Arten ohne Schussdaten: DryFire, Weiterbildung, Siegerehrung', async ({ pa
   await goHome(page);
 
   // Nachweis: Arten wählbar, Siegerehrung als Zeile ohne Zählung (ihre Schüsse zählen mit)
-  await page.click('#homeTileProof');
+  await page.click('#homeActivityAll');
   await expect(page.locator('#proofRecordCount')).toHaveText('2 Termine');
   await page.click('#btnOpenRecord');
   await visible(page, 'recordModal');
@@ -190,7 +190,7 @@ test('DryFire mit MantisX: Durchgänge, Summen, Tagebuch', async ({ page }) => {
   await expect(page.locator('#inputSensor')).toBeChecked();
   await goHome(page);
 
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   const card = page.locator('#logbookList > button', { hasText: 'DryFire' });
   await expect(card).toContainText('Ø 84,4');
   await expect(card).toContainText('26 Schuss');
@@ -231,7 +231,7 @@ test('Training mit MantisX (scharf): Häkchen, Durchgänge zusätzlich zu den Tr
 
   await saveSession(page);
   await goHome(page);
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   const card = page.locator('#logbookList > button').first();
   await expect(card).toContainText('MantisX Ø 89,9');
   await card.click();
@@ -260,7 +260,7 @@ test('IPSC-Bewerb: Hit Factor von Hand; Siegerehrung IPSC ohne Höchstwert', asy
   await expect(page.locator('#distanceWrap')).toBeHidden(); // IPSC: keine Distanz
   await goHome(page);
 
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   const entry = page.locator('#logbookList > button', { hasText: 'Landesmeisterschaft IPSC' });
   await expect(entry).toContainText('HF 5,1234');
   await entry.click();
@@ -294,7 +294,7 @@ test('Training ohne Ablauf: keine Treffer, Distanz bleibt, Schusszahl von Hand, 
   await saveSession(page);
   await goHome(page);
 
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await visible(page, 'viewLogbook');
   const card = page.locator('#logbookList > button').first();
   await expect(card).toContainText('50 Schuss');
@@ -306,7 +306,7 @@ test('Training ohne Ablauf: keine Treffer, Distanz bleibt, Schusszahl von Hand, 
   await expect(page.locator('#entryDetails')).not.toContainText('Ablauf');
   await goHome(page);
 
-  await page.click('#homeTileProof');
+  await page.click('#homeActivityAll');
   await page.click('#btnOpenRecord');
   await visible(page, 'recordModal');
   await page.click('#btnRecordPreview');
@@ -333,7 +333,7 @@ test('Bewerb ohne Ablauf: Gesamtergebnis und Höchstwert von Hand wie bei der Si
   await saveSession(page);
   await goHome(page);
 
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   const card = page.locator('#logbookList > button', { hasText: 'Pokal ohne Ablauf' });
   await expect(card).toContainText('548 / 600 Ringe');
   await expect(card).toContainText('60 Schuss');
@@ -360,7 +360,7 @@ test('Tagebuch: am selben Tag nach Titel sortiert (Runde 4 über Runde 3), Siege
     await saveSession(page);
     await goHome(page);
   }
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await visible(page, 'viewLogbook');
   const cards = page.locator('#logbookList > button');
   await expect(cards.nth(0)).toContainText('Siegerehrung');

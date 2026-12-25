@@ -329,17 +329,17 @@ async function outNumber(page, i) {
 
 test('Ballistik-Rechner: Kachel, Turm/Absehen mit SFP, Wind als Uhrzeit, Schusstafel – Eingaben bleiben auf dem Gerät', async ({ page }) => {
   await expect(page.locator('#homeTileBallistics')).toBeHidden();
-  await expect(page.locator('#homeTileLogbook')).toBeVisible();
-  // ohne Ballistik: Erfassen über die ganze Breite (so breit wie die Gruppen darunter)
+  await expect(page.locator('#homeRecentAll')).toBeVisible();
+  // ohne Ballistik: Erfassen über die ganze Breite (so breit wie die Blöcke darunter)
   const width = async id => (await page.locator(id).boundingBox()).width;
-  expect(Math.abs(await width('#homeTileEditor') - await width('#homeTileLogbook'))).toBeLessThan(4);
+  expect(Math.abs(await width('#homeTileEditor') - await width('#homeRecentList'))).toBeLessThan(4);
   await enableBallistics(page);
-  // Ballistik-Kachel steht neben Erfassen, Tagebuch bleibt unter „Auswerten“
-  await expect(page.locator('#homeTileLogbook')).toBeVisible();
-  await expect(page.locator('#homeLogbookInfo')).toHaveText('Noch keine Einträge');
+  // Ballistik-Kachel steht neben Erfassen, Tagebuch bleibt darunter
+  await expect(page.locator('#homeRecentAll')).toBeVisible();
+  await expect(page.locator('#homeRecentList')).toContainText('Noch keine Einträge');
   const [editorBox, ballisticsBox] = [await page.locator('#homeTileEditor').boundingBox(), await page.locator('#homeTileBallistics').boundingBox()];
   expect(Math.abs(editorBox.y - ballisticsBox.y)).toBeLessThan(2);
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await visible(page, 'viewLogbook');
   await goHome(page);
   // ohne Kombination führt die Kachel zu den Kombinationen
@@ -406,7 +406,7 @@ test('Ballistik-Rechner: Kachel, Turm/Absehen mit SFP, Wind als Uhrzeit, Schusst
   await visible(page, 'viewHome');
   await enableBallistics(page, false);
   await expect(page.locator('#homeTileBallistics')).toBeHidden();
-  await expect(page.locator('#homeTileLogbook')).toBeVisible();
+  await expect(page.locator('#homeRecentAll')).toBeVisible();
   await expect(page.locator('#homeTileEditor')).toHaveAttribute('data-wide', '');
 });
 

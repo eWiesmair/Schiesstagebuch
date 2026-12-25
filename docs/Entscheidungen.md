@@ -30,9 +30,10 @@ welche Datei was macht in der [README](../README.md#struktur).
 
 ## Startseite
 
-- Reihenfolge: Erfassen (+ Ballistik) · Tagebuch · Analyse · Nachweis · Auswerten · Verwalten. Erfassen zuerst, Kennzahlen als Zeilen statt
+- Reihenfolge: Erfassen (+ Ballistik) · Termine · Tagebuch · Analyse · Nachweis · Verwalten. Erfassen zuerst, Kennzahlen als Zeilen statt
   Spalten und unter der Analyse (Nutzer 2026-12-25).
-- Einstieg Tagebuch unter „Auswerten“, nie als Kachel oben. Titel der Einträge einzeilig (zweizeilig abgelehnt).
+- Gruppe „Auswerten“ entfernt (Nutzer 2026-12-25): Tagebuch, Analyse und Nachweis öffnet „Alle ›“, nie eine Kachel oben. Deshalb bleiben die Überschriften
+  immer stehen, auch in der leeren App und bei „Aus“. Fällige Fristen zeigt nur das Symbol im App-Kopf. Titel der Einträge einzeilig (zweizeilig abgelehnt).
 - Analyse-Block: zuletzt geschossene Disziplinen mit genug Daten statt „meiste Daten“; Kurve statt kleiner Scheibe; Disziplinen nicht selbst wählbar
   (bei Bedarf in `core/homeOptions.js` ergänzen).
 - Noch keine Einschätzung: nur der Hinweis. Verworfen: einzelne Waffe mit „noch x Einträge“ (verwirrte), „Am weitesten: … 2 von 6“,

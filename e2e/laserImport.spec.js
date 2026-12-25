@@ -58,7 +58,7 @@ test('Laser Academy: eigene Funktion, neue Scheibe gemeldet, Tutorials überspru
   await goHome(page);
 
   // Tagebuch: DryFire mit Ø Ring aus den Laser-Schüssen
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   const card = page.locator('#logbookList > button', { hasText: '21.11.2026' });
   await expect(card).toContainText('Ø Ring 9,3');
   await expect(card).toContainText('11 Schuss');
@@ -121,7 +121,7 @@ test('Laser Academy und MantisX bleiben beim Bearbeiten getrennt: Verschieben nu
 
   const edit = async (date) => {
     await goHome(page);
-    await page.click('#homeTileLogbook');
+    await page.click('#homeRecentAll');
     await page.locator('#logbookList > button', { hasText: date }).click();
     await page.click('#btnEntryEdit');
     await visible(page, 'viewEditor');
@@ -183,7 +183,7 @@ test('Laser Academy: Import-Name wird für ältere Einträge einmal nachgetragen
   await expect(page.locator('#toast')).toContainText('Laser Academy importiert');
   const nameOf = async (date) => {
     await goHome(page);
-    await page.click('#homeTileLogbook');
+    await page.click('#homeRecentAll');
     await page.locator('#logbookList > button', { hasText: date }).click();
     await page.click('#btnEntryEdit');
     await visible(page, 'viewEditor');
@@ -197,7 +197,7 @@ test('Laser Academy: Import-Name wird für ältere Einträge einmal nachgetragen
   await expect(await nameOf('21.11.2026')).toHaveValue('Laser Academy');
   // Suche findet die Einträge über den Namen
   await goHome(page);
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await page.fill('#filterSearch', 'laser academy');
   await expect(page.locator('#logbookList > button')).toHaveCount(2);
 

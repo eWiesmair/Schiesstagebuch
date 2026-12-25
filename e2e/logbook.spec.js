@@ -24,7 +24,7 @@ async function seed(page, list) {
 
 test('Tagebuch: seitenweise Anzeige (50 je Seite) und Jahresfilter', async ({ page }) => {
   await seed(page, entries);
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await visible(page, 'viewLogbook');
 
   const cards = page.locator('#logbookList > button');
@@ -67,7 +67,7 @@ test('Tagebuch: seitenweise Anzeige (50 je Seite) und Jahresfilter', async ({ pa
   await more.click();
   await expect(cards).toHaveCount(100);
   await goHome(page);
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await expect(cards).toHaveCount(50);
 });
 
@@ -96,7 +96,7 @@ test('Filter-Auswahl (Waffe, Distanz) folgt Datenänderungen, Auswahl bleibt bei
     { ...entries[0], distance: '25m' },
     { ...entries[70], distance: '10m' } // Revolver
   ]);
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await visible(page, 'viewLogbook');
   await page.click('#btnToggleFilters');
   await expect(page.locator('#filterWeapon option')).toHaveText(['Alle Waffen', 'Pistole', 'Revolver']);
@@ -122,7 +122,7 @@ test('Filter-Auswahl (Waffe, Distanz) folgt Datenänderungen, Auswahl bleibt bei
 test('Analyse: ab 60 Einträgen über mehrere Jahre zeigt der Verlauf Jahresmittel statt einzelner Einträge', async ({ page }) => {
   const mixed = entries.map((s, i) => (i < 100 ? { ...s, weaponName: 'Pistole' } : s)); // Pistole: 70 aus 2026, 30 aus 2025
   await seed(page, mixed);
-  await page.click('#homeTileStats');
+  await page.click('#homeTrendsAll');
   await visible(page, 'viewStats');
   const rows = page.locator('#disciplineList button');
   await expect(rows).toHaveCount(2);

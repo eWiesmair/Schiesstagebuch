@@ -41,7 +41,7 @@ test('Laden füllt Tagebuch, Analyse und Nachweis; Entfernen löscht alles, auch
   await expect(page.locator('#homeTrendsList')).toContainText('▲ besser');
   await expect(page.locator('#homeBackupBadge')).toBeHidden(); // keine Backup-Erinnerung für Demo-Daten
 
-  await page.click('#homeTileStats');
+  await page.click('#homeTrendsAll');
   await page.locator('#disciplineList button', { hasText: '100 m' }).click();
   await expect(page.locator('#statsVerdictText')).toContainText('gewandert');
   await goHome(page);

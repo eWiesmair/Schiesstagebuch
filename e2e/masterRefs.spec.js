@@ -53,7 +53,7 @@ async function renameAll(page) {
 }
 
 async function expectRenamedEntry(page) {
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await visible(page, 'viewLogbook');
   const list = page.locator('#logbookList');
   await expect(list).toContainText('Pistole Neu');
@@ -96,7 +96,7 @@ test('Umbenennen von Waffe, Munition und Stand wirkt auf gespeicherte Einträge'
   await expect(page.locator('#confirmModal')).toContainText('In 1 Eintrag verwendet');
   await page.click('#btnConfirmOk');
   await page.reload();
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await expect(page.locator('#logbookList')).toContainText('Pistole Neu');
 });
 

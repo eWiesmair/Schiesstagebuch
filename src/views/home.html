@@ -1,7 +1,6 @@
     <!-- =================================================================== -->
     <!-- HOME-SCREEN                                                         -->
     <!-- Reihenfolge: Erfassen (+ Ballistik) · Termine · Tagebuch · Analyse · Nachweis · -->
-    <!-- Auswerten (Tagebuch, Analyse, Nachweis) ·                           -->
     <!-- Verwalten (Stammdaten, Einstellungen)                               -->
     <!-- =================================================================== -->
     <main id="viewHome" class="hidden space-y-4">
@@ -53,8 +52,9 @@
       </section>
 
       <!-- Drei Blöcke mit gleich aufgebauten Zeilen (ui/home.js): links Datum/Kurve/Balken, Mitte Text, rechts Zahl.
+           „Alle ›“ ist der einzige Weg in den Bereich, darum bleiben die Überschriften auch ohne Zeilen stehen.
            Tagebuch: die neuesten Einträge (Anzahl: Einstellungen → Startseite) -->
-      <section id="homeRecent" class="hidden" aria-labelledby="homeRecentTitle">
+      <section id="homeRecent" aria-labelledby="homeRecentTitle">
         <div class="flex items-baseline justify-between mx-0.5 mb-1.5">
           <h2 id="homeRecentTitle" class="text-[11px] font-bold tracking-widest uppercase text-slate-500">Tagebuch</h2>
           <button id="homeRecentAll" type="button" aria-label="Alle Einträge im Tagebuch" class="text-xs sm:text-sm font-semibold text-gold-400 hover:text-gold-300">Alle ›</button>
@@ -63,7 +63,7 @@
       </section>
 
       <!-- Analyse: zuletzt geschossene Disziplinen mit Einschätzung (Anzahl: Einstellungen → Startseite) -->
-      <section id="homeTrends" class="hidden" aria-labelledby="homeTrendsTitle">
+      <section id="homeTrends" aria-labelledby="homeTrendsTitle">
         <div class="flex items-baseline justify-between mx-0.5 mb-1.5">
           <h2 id="homeTrendsTitle" class="text-[11px] font-bold tracking-widest uppercase text-slate-500">Analyse</h2>
           <button id="homeTrendsAll" type="button" aria-label="Alle Analysen" class="text-xs sm:text-sm font-semibold text-gold-400 hover:text-gold-300">Alle ›</button>
@@ -78,29 +78,6 @@
           <button id="homeActivityAll" type="button" aria-label="Alle Angaben im Nachweis" class="text-xs sm:text-sm font-semibold text-gold-400 hover:text-gold-300">Alle ›</button>
         </div>
         <div id="homeActivityList" class="rounded-2xl bg-tactical-900 border border-white/10 divide-y divide-white/[0.06] overflow-hidden"></div>
-      </section>
-
-      <!-- Auswerten -->
-      <section aria-labelledby="homeGroupEval">
-        <h2 id="homeGroupEval" class="mx-0.5 mb-1.5 text-[11px] font-bold tracking-widest uppercase text-slate-500">Auswerten</h2>
-        <div class="rounded-2xl bg-tactical-900 border border-white/10 divide-y divide-white/[0.06] overflow-hidden">
-          <button id="homeTileLogbook" type="button" class="home-row w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-tactical-850 transition touch-manipulation">
-            <span class="w-9 h-9 shrink-0 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 7h8M8 11h6" stroke-linecap="round"/></svg></span>
-            <span class="flex-1 min-w-0"><span class="block text-sm sm:text-base font-bold text-white">Tagebuch</span><span id="homeLogbookInfo" class="block text-xs text-slate-400 truncate"></span></span>
-            <span class="text-slate-500 text-xl">›</span>
-          </button>
-          <button id="homeTileStats" type="button" class="home-row w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-tactical-850 transition touch-manipulation">
-            <span class="w-9 h-9 shrink-0 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 16l4-5 4 3 5-7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            <span class="flex-1 min-w-0"><span class="block text-sm sm:text-base font-bold text-white">Analyse</span><span class="block text-xs text-slate-400 truncate">Statistik, Trend, Vergleiche</span></span>
-            <span class="text-slate-500 text-xl">›</span>
-          </button>
-          <button id="homeTileProof" type="button" class="home-row w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-tactical-850 transition touch-manipulation">
-            <span class="w-9 h-9 shrink-0 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg></span>
-            <span class="flex-1 min-w-0"><span class="block text-sm sm:text-base font-bold text-white">Nachweis</span><span id="homeProofInfo" class="block text-xs text-slate-400 leading-snug"></span></span>
-            <span id="homeProofBadge" class="hidden shrink-0 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/35"></span>
-            <span class="text-slate-500 text-xl">›</span>
-          </button>
-        </div>
       </section>
 
       <!-- Verwalten -->

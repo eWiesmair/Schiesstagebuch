@@ -324,10 +324,10 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   await page2.click('#btnCloudCompare');
   await expect(page2.locator('#backupDbCloud .collapse-summary')).toHaveText('Gleicher Stand');
   await page2.click('#btnHeaderHome');
-  await expect(page2.locator('#homeLogbookInfo')).toContainText('1 Eintrag');
+  await expect(page2.locator('#homeKpiEntries')).toHaveText('1');
 
   // Gerät B löscht den Eintrag → Löschung wird automatisch hochgeladen
-  await page2.click('#homeTileLogbook');
+  await page2.click('#homeRecentAll');
   await page2.locator('#logbookList > *').first().click();
   await page2.click('#btnEntryDelete');
   await page2.click('#btnConfirmOk');
@@ -402,7 +402,7 @@ test('Automatischer Abgleich liest nur Änderungen seit dem letzten Abgleich, �
   // Gerät A: neuer Eintrag, alter Eintrag gelöscht (automatisch hochgeladen)
   await captureAndSave(page, ['8']);
   await page.click('#btnHeaderHome');
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await page.locator('#logbookList > *').last().click();
   await page.click('#btnEntryDelete');
   await page.click('#btnConfirmOk');
@@ -515,7 +515,7 @@ async function openFeatures(page) {
 
 async function deleteEntry(page, date) {
   await page.click('#btnHeaderHome');
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await page.locator('#logbookList > button', { hasText: date }).click();
   await page.click('#btnEntryDelete');
   await page.click('#btnConfirmOk');
@@ -630,12 +630,12 @@ test('Trainingsnachweis: offener Dialog übernimmt Optionen aus dem Abgleich, ei
   await gotoSettingsPage(page2, 'home');
   await expect(page2.locator('[data-home-option="trends"] button', { hasText: 'Aus' })).toHaveAttribute('aria-pressed', 'true');
   await page2.click('#btnHeaderHome');
-  await expect(page2.locator('#homeRecent')).toBeVisible();
-  await expect(page2.locator('#homeTrends')).toBeHidden();
+  await expect(page2.locator('#homeRecentList')).toBeVisible();
+  await expect(page2.locator('#homeTrendsList')).toBeHidden();
 
   // Gerät A: Dialog offen, eigene Änderung (Spalte Standaufsicht aus) – noch nicht gespeichert
   await page.click('#btnHeaderHome');
-  await page.click('#homeTileProof');
+  await page.click('#homeActivityAll');
   await page.click('#btnOpenRecord');
   await expect(page.locator('#recordModal')).toBeVisible();
   await expect(page.locator('#recordShowResults')).toBeChecked();
@@ -643,7 +643,7 @@ test('Trainingsnachweis: offener Dialog übernimmt Optionen aus dem Abgleich, ei
 
   // Gerät B: „Ergebnisse anzeigen“ aus und Vorschau öffnen (speichert die Optionen → Cloud)
   await page2.click('#btnHeaderHome');
-  await page2.click('#homeTileProof');
+  await page2.click('#homeActivityAll');
   await page2.click('#btnOpenRecord');
   await page2.locator('#recordShowResults').uncheck();
   await page2.click('#btnRecordPreview');
@@ -841,7 +841,7 @@ test('Beide geändert / in der Cloud gelöscht: nichts wird automatisch entschie
 
   // A löscht den Eintrag; B (Neustart) wartet; ohne Häkchen bleibt er auf B und kommt in der Cloud wieder
   await page.click('#btnHeaderHome');
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await page.locator('#logbookList > *').first().click();
   await page.click('#btnEntryDelete');
   await page.click('#btnConfirmOk');

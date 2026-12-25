@@ -7,7 +7,7 @@ test('Zurück-Taste: vorherige Ansicht, Logo kürzt den Verlauf', async ({ page 
   await page.goBack();
   await visible(page, 'viewHome');
 
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await visible(page, 'viewLogbook');
   await page.locator('#logbookList > button').first().click();
   await visible(page, 'viewEntry');

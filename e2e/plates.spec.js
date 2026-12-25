@@ -41,7 +41,7 @@ test('Fallscheiben: Wertungsmodus anlegen, Treffer/Fehler erfassen, im Tagebuch 
   await saveSession(page);
 
   await goHome(page);
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   const card = page.locator('#logbookList > *').first();
   await expect(card).toContainText('2 / 6');
   await expect(card).toContainText('50 %');
