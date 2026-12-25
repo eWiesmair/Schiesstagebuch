@@ -530,42 +530,42 @@ describe('Status-Symbol im App-Kopf (describeSyncBadge)', () => {
     expect(describeSyncBadge({ configured: true, step: 'unavailable' })).toBeNull();
   });
 
-  it('Einrichtung nicht abgeschlossen (anmelden, Regeln, Passwort) → ⚠', () => {
+  it('Einrichtung nicht abgeschlossen (anmelden, Regeln, Passwort) → rot', () => {
     for (const step of ['login', 'rules', 'create', 'unlock', 'config']) {
-      expect(describeSyncBadge({ configured: true, step })).toMatchObject({ state: 'attention', symbol: '⚠' });
+      expect(describeSyncBadge({ configured: true, step })).toMatchObject({ state: 'attention' });
     }
   });
 
-  it('synchron → ✓; nie abgeglichen → ↻', () => {
-    expect(describeSyncBadge(ready)).toMatchObject({ state: 'ok', symbol: '✓' });
-    expect(describeSyncBadge({ ...ready, lastSynced: false })).toMatchObject({ state: 'pending', symbol: '↻' });
+  it('synchron → grün; nie abgeglichen → gelb', () => {
+    expect(describeSyncBadge(ready)).toMatchObject({ state: 'ok' });
+    expect(describeSyncBadge({ ...ready, lastSynced: false })).toMatchObject({ state: 'pending' });
   });
 
-  it('ausstehende Änderungen → ↑N mit Einzahl/Mehrzahl', () => {
-    expect(describeSyncBadge({ ...ready, pending: 3 })).toEqual({ state: 'pending', symbol: '↑3', label: '3 Änderungen ausstehend' });
+  it('ausstehende Änderungen → gelb, Titel mit Einzahl/Mehrzahl', () => {
+    expect(describeSyncBadge({ ...ready, pending: 3 })).toEqual({ state: 'pending', label: '3 Änderungen ausstehend' });
     expect(describeSyncBadge({ ...ready, pending: 1 }).label).toBe('1 Änderung ausstehend');
   });
 
-  it('läuft gerade → ⟳ (vor allem anderen im eingerichteten Zustand)', () => {
-    expect(describeSyncBadge({ ...ready, busy: true, pending: 2, online: false })).toMatchObject({ state: 'busy', symbol: '⟳' });
+  it('läuft gerade → gelb, pulsiert (vor allem anderen im eingerichteten Zustand)', () => {
+    expect(describeSyncBadge({ ...ready, busy: true, pending: 2, online: false })).toMatchObject({ state: 'busy' });
   });
 
-  it('Datensätze warten auf eine Entscheidung → ⚠N (vor ausstehenden Änderungen und Hinweisen, nach offline)', () => {
+  it('Datensätze warten auf eine Entscheidung → rot (vor ausstehenden Änderungen und Hinweisen, nach offline)', () => {
     expect(describeSyncBadge({ ...ready, waiting: 2, pending: 1, resultTone: 'warn' }))
-      .toEqual({ state: 'attention', symbol: '⚠2', label: '2 Datensätze warten auf deine Entscheidung – antippen' });
+      .toEqual({ state: 'attention', label: '2 Datensätze warten auf deine Entscheidung – antippen' });
     expect(describeSyncBadge({ ...ready, waiting: 1 }).label).toBe('1 Datensatz wartet auf deine Entscheidung – antippen');
     expect(describeSyncBadge({ ...ready, waiting: 1, online: false })).toMatchObject({ state: 'offline' });
   });
 
-  it('offline → ⏸ (kein Fehler), mit Zahl der ausstehenden Änderungen', () => {
-    expect(describeSyncBadge({ ...ready, online: false })).toMatchObject({ state: 'offline', symbol: '⏸' });
+  it('offline → grau (kein Fehler), mit Zahl der ausstehenden Änderungen', () => {
+    expect(describeSyncBadge({ ...ready, online: false })).toMatchObject({ state: 'offline' });
     expect(describeSyncBadge({ ...ready, online: false, pending: 2 }).label).toContain('2 Änderungen ausstehend');
   });
 
-  it('Fehler: nicht erreichbar → ⏸, sonst ⚠; Hinweis (z. B. zu groß, App veraltet) → ⚠', () => {
-    expect(describeSyncBadge({ ...ready, resultTone: 'error', unreachable: true })).toMatchObject({ state: 'offline', symbol: '⏸' });
-    expect(describeSyncBadge({ ...ready, resultTone: 'error' })).toMatchObject({ state: 'attention', symbol: '⚠' });
-    expect(describeSyncBadge({ ...ready, resultTone: 'warn', pending: 1 })).toMatchObject({ state: 'attention', symbol: '⚠' });
+  it('Fehler: nicht erreichbar → grau, sonst rot; Hinweis (z. B. zu groß, App veraltet) → rot', () => {
+    expect(describeSyncBadge({ ...ready, resultTone: 'error', unreachable: true })).toMatchObject({ state: 'offline' });
+    expect(describeSyncBadge({ ...ready, resultTone: 'error' })).toMatchObject({ state: 'attention' });
+    expect(describeSyncBadge({ ...ready, resultTone: 'warn', pending: 1 })).toMatchObject({ state: 'attention' });
     expect(describeSyncBadge({ ...ready, resultTone: 'ok' })).toMatchObject({ state: 'ok' });
   });
 });

@@ -11,7 +11,8 @@ import { store } from '../store.js';
 import { addLine, byId, fillDatalist, fillSelect } from './dom.js';
 import { createMasterRow, emptyHint, registerMasterKind, saveMasterRecord, setError } from './master/common.js';
 import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from './itemPage.js';
-import { registerView } from './router.js';
+import { registerHeaderHint, renderHeaderHints } from './headerHints.js';
+import { registerView, switchView } from './router.js';
 
 const FIELDS = {
   date: 'authorityFormDate', type: 'authorityFormType', authority: 'authorityFormAuthority', subject: 'authorityFormSubject',
@@ -85,6 +86,7 @@ function authoritySubtitle(e, today) {
 
 function renderAuthorityList() {
   renderSummary();
+  renderHeaderHints();
   const wrap = byId('authorityList');
   wrap.innerHTML = '';
   if (!store.authorityLog.length) {
@@ -130,8 +132,25 @@ async function saveAuthorityForm() {
   });
 }
 
+const dueFollowUps = () => store.authorityLog.filter(e => isFollowUpDue(e, getTodayIso()));
+
+// Symbol im App-Kopf: eine Frist → gleich der Eintrag, mehrere → Nachweis
+function openDueFollowUps() {
+  const due = dueFollowUps();
+  if (due.length !== 1 || store.activeView === 'item') switchView('proof'); // Zurück führt zur Liste, nicht in ein verlassenes Formular
+  if (due.length === 1) openRecord('authority', due[0].id);
+  else setTimeout(() => byId('authoritySummary').scrollIntoView({ block: 'center' }), 50);
+}
+
 export function bindProofEvents() {
   registerView('proof', { render: renderProofView });
+  registerHeaderHint({
+    id: 'authority', icon: '<path d="M4 6h16v15H4zM4 10h16M8 3v4M16 3v4M12 13v3M12 18.5v.01"/>', open: openDueFollowUps,
+    check: () => {
+      const due = dueFollowUps();
+      return due.length ? `Behörden-Frist fällig: ${due.map(e => `${formatShortDate(e.followUp)} ${e.subject || e.authority}`).join(', ')}` : '';
+    }
+  });
   fillSelect(byId('authorityFormType'), AUTHORITY_TYPES.map(t => [t.id, t.label]));
   fillSelect(byId('authorityFormResult'), AUTHORITY_RESULTS.map(r => [r.id, r.label]));
   registerMasterKind({

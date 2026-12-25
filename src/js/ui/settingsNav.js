@@ -60,7 +60,7 @@ export function settingsBackTarget(page = store.settingsPage) {
   return parent ? `backup:${parent}` : 'backup';
 }
 
-// openSection: Bereich, der auf einer Seite mit mehreren Bereichen beim Öffnen aufgeklappt wird (sonst alle zugeklappt)
+// openSection: Bereich, der auf einer Seite mit mehreren Bereichen beim Öffnen aufgeklappt wird (sonst alle zugeklappt); auch ein Unterpunkt
 export function applySettingsPage(page, { openSection = null } = {}) {
   // Zurück von einer Info-Unterseite (ⓘ) zur Elternseite: Klapp-Zustand der Unterpunkte beibehalten
   const fromChildInfo = Boolean(page) && SETTINGS_PAGES[store.settingsPage]?.parent === page;
@@ -81,7 +81,7 @@ export function applySettingsPage(page, { openSection = null } = {}) {
       section.querySelector(':scope > h2').classList.toggle('hidden', !multi);
       if (fromChildInfo) return;
       setSectionOpen(id, !multi || id === openSection);
-      section.querySelectorAll('section[id]').forEach(sub => setSectionOpen(sub.id, !current.collapsed));
+      section.querySelectorAll('section[id]').forEach(sub => setSectionOpen(sub.id, !current.collapsed || sub.id === openSection));
     });
   }
   byId('settingsPages').classList.toggle('hidden', !current);

@@ -26,6 +26,9 @@
   /* Auf-/zuklappbare Bereiche (Haken für ui/collapsible.js: .collapse-toggle): Kopf eines Abschnitts bzw. einer Zeile */
   .collapse-head { @apply w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white transition; }
   /* ✕ oben rechts in jedem Fenster (ui/modal.js: Hintergrund schließt nicht, nur ✕/Abbrechen/Zurück/Escape) */
+  /* Symbole rechts oben im App-Kopf (Wolke, Hinweise): gleich groß, nur Symbol und Farbe, keine Zahlen (Nutzer 2026-12-25) */
+  .header-icon { @apply shrink-0 w-8 h-8 grid place-items-center rounded-lg border transition active:scale-95; }
+  .header-icon svg { @apply w-[18px] h-[18px]; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .modal-close { @apply shrink-0 min-w-[36px] min-h-[36px] px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 text-base font-semibold leading-none transition; }
   .collapse-row { @apply w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl hover:bg-white/5 transition; }
 }

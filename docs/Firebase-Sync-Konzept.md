@@ -349,7 +349,7 @@ Voraussetzungen: Häkchen „Automatisch abgleichen“ an (Meta `cloudAutoSync`)
 - Nur Hochladen (kein Reiter außer „Hochladen“) → kein Dialog (E3 A). „Abbrechen“ ändert nichts; Wartendes bleibt.
 - Umsetzung (`resolveCloudSelection`): angehakte bzw. nicht wählbare Posten → `planRemoteApply` mit `expectRev`
   (nur wenn seit dem Dialog unverändert); ohne Häkchen → `dbKeepLocal` (`keepLocalEntries`), danach Hochladen mit Basis.
-- **Warten** (D2 A): Status-Symbol ⚠N, Zeile in der Cloud-Karte („⚠ N Datensätze warten auf deine Entscheidung –
+- **Warten** (D2 A): rote Wolke im App-Kopf, Zeile in der Cloud-Karte („⚠ N Datensätze warten auf deine Entscheidung –
   „Jetzt abgleichen““), einmal je Sitzung ein Hinweis mit „Ansehen“; kein Fenster öffnet sich von selbst. Gemerkt
   in `sync.last.waiting` (nur Sitzung; der nächste Abgleich erkennt es aus Journal + Cloud neu).
 
@@ -410,9 +410,10 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
   „Jetzt abgleichen“.
 - **Status-Symbol im App-Kopf** (`#syncBadge`, `describeSyncBadge` in `core/cloudSync.js`, `renderSyncBadge` in `ui/cloudSync.js`; nur mit
   gespeicherter Konfiguration und nicht über `file://`; Tippen → Einstellungen mit geöffnetem Cloud-Abgleich):
-  ✓ synchron · ↻ noch nicht abgeglichen · ↑N ausstehend · ⟳ gleicht ab · ⏸ offline bzw. Cloud nicht erreichbar
-  (normal, kein Fehler; Abgleich folgt automatisch) · ⚠N N Datensätze warten auf eine Entscheidung (8.8) · ⚠ Handlung nötig (Einrichtung nicht abgeschlossen, Abgleich
-  mit Hinweis wie „zu groß“/„App aktualisieren“, anderer Fehler). Zustand: `sync.pending` (Journal), `isOnline()`,
+  Wolke, Zustand nur über die Farbe, keine Zahlen (Nutzer 2026-12-25; Anzahl und nächster Schritt im Titel):
+  grün synchron · gelb ausstehend oder noch nicht abgeglichen, pulsiert beim Abgleichen · grau durchgestrichen offline bzw. Cloud nicht
+  erreichbar (normal, kein Fehler; Abgleich folgt automatisch) · rot Handlung nötig (Datensätze warten auf eine Entscheidung (8.8),
+  Einrichtung nicht abgeschlossen, Abgleich mit Hinweis wie „zu groß“/„App aktualisieren“, anderer Fehler). Zustand: `sync.pending` (Journal), `isOnline()`,
   `sync.busy`, `sync.resultTone`/`sync.unreachable` des letzten Abgleichs (nur in dieser Sitzung).
 - Link „Anleitung“ im Abschnitt zeigt auf `docs/Firebase-Einrichtung.md` auf GitHub (Dateiname nicht ändern).
 
@@ -481,7 +482,7 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
 | A | Firebase eingebettet, Anmeldung, Schlüsselbund, Regeln + Emulator-Tests in der CI, Einrichtung Schritte 1–4, Abmelden, Projekt entfernen, zweites Gerät per Sync-Passwort | ✅ |
 | B | „Jetzt abgleichen“, Erstabgleich mit Rückfrage, Löschung → Papierkorb, „Datenbanken“ Lokal/Cloud, automatischer Abgleich, ausstehende Änderungen; Lesezeiger über `serverTime` (PR #102) | ✅ |
 | B | Status-Symbol im App-Kopf (`#syncBadge`, Abschnitt 11) | ✅ |
-| B | Abgleich-Dialog: keine automatische Entscheidung bei Strittigem, Basis `c`, Prüfung vor dem Hochladen, ⚠N (Abschnitt 8.8) | ✅ |
+| B | Abgleich-Dialog: keine automatische Entscheidung bei Strittigem, Basis `c`, Prüfung vor dem Hochladen, rote Wolke (Abschnitt 8.8) | ✅ |
 | B-Rest | gleichnamige Stammdaten zusammenführen statt überspringen; Timer „alle 5 min“; Wiederholen mit wachsendem Abstand | offen |
 | B | Backup-Erinnerung getrennt vom Cloud-Abgleich: Cloud zählt **nicht** als Backup; mit Cloud höchstens monatlich, ohne Cloud 14 Tage/5 Änderungen, Zählung über alle Daten (Journal), Schalter je Gerät (`core/storage.js`, `ui/backupReminder.js`) | ✅ |
 | C | „Sync-Passwort ändern“, „Cloud-Daten löschen und neu hochladen“ (Abschnitt 8.6) | ✅ |
@@ -509,6 +510,6 @@ Datensatz (kein feldweises Zusammenführen; auch Messpunkte einer Kombination we
   den Dateizugriff). JSON-Backup/Import bleibt als Notfallweg ohne Cloud.
 - **„Neuester Stand gewinnt“ automatisch** (bis 2026-12-19): überschrieb still Änderungen eines anderen Geräts und
   löschte Cloud-Löschungen ohne Nachfrage → ersetzt durch Abgleich-Dialog (8.8).
-- **Fenster öffnet sich von selbst, wenn etwas wartet:** verworfen (D2 A) – stört beim Erfassen; ⚠N + Hinweis genügt.
+- **Fenster öffnet sich von selbst, wenn etwas wartet:** verworfen (D2 A) – stört beim Erfassen; rote Wolke + Hinweis genügt.
 - **Kontowechsel ohne Rückfrage:** früher verworfen (galt für Einzelnutzer als unbedeutend); seit 2026-12-18 fragt die
   App doch (Abschnitt 8.1), weil sonst ein neues, leeres Konto still die Daten des Geräts bekam.

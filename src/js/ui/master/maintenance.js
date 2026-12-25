@@ -13,7 +13,7 @@ import { store } from '../../store.js';
 import { deleteWithUndo, showToast } from '../dialogs.js';
 import { addLine, byId, setChipOn } from '../dom.js';
 import { registerHeaderHint, renderHeaderHints } from '../headerHints.js';
-import { confirmLeaveRecord, currentRecordId, openRecord } from '../itemPage.js';
+import { currentRecordId, openRecord } from '../itemPage.js';
 import { hideModal, showModal } from '../modal.js';
 import { persist } from '../persist.js';
 import { switchView } from '../router.js';
@@ -274,16 +274,14 @@ export function readMaintenanceForm() {
 function openDueWeapons() {
   const due = weaponsDue();
   if (!due.length) return renderHeaderHints();
-  confirmLeaveRecord(() => {
-    if (due.length === 1) {
-      if (store.activeView === 'item') switchView('master'); // Zurück führt zur Liste, nicht in das verlassene Formular
-      openRecord('weapon', due[0].id);
-      return;
-    }
-    switchView('master');
-    expandMasterSection('masterWeapons');
-    setTimeout(() => byId('masterWeapons').scrollIntoView({ block: 'start' }), 50);
-  });
+  if (due.length === 1) {
+    if (store.activeView === 'item') switchView('master'); // Zurück führt zur Liste, nicht in das verlassene Formular
+    openRecord('weapon', due[0].id);
+    return;
+  }
+  switchView('master');
+  expandMasterSection('masterWeapons');
+  setTimeout(() => byId('masterWeapons').scrollIntoView({ block: 'start' }), 50);
 }
 
 export function bindMaintenanceEvents() {
@@ -291,7 +289,7 @@ export function bindMaintenanceEvents() {
     id: 'cleaning', icon: BROOM_ICON, open: openDueWeapons,
     check: () => {
       const due = weaponsDue();
-      return due.length ? { count: due.length, label: `Reinigung fällig: ${due.map(w => w.name).join(', ')}` } : null;
+      return due.length ? `Reinigung fällig: ${due.map(w => w.name).join(', ')}` : '';
     }
   });
   byId('btnMaintenanceClose').addEventListener('click', closeMaintenanceDialog);

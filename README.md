@@ -199,6 +199,9 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   die nächsten 50 (Suche/Filter wirken immer auf alle Einträge); mehrere Einträge eines Tages nach Titel (natürlich, „Runde 4“ über
   „Runde 3“ bei neu → alt), die Siegerehrung nach den Bewerben des Tages. Antippen öffnet die **Ansicht** des Eintrags – schreibgeschützt
   mit Grafik, Eckdaten, Bewerbsbericht und Treffern; dort Bearbeiten, PNG, Als Vorlage und Löschen
+- **Hinweise rechts oben im App-Kopf** – kleine Symbole ohne Zahlen, nur solange etwas ansteht: Reinigung fällig (Waffe),
+  Backup fällig (Einstellungen → Sicherung), Behörden-Frist fällig (Eintrag bzw. Nachweis). Tippen führt gleich dorthin; daneben die
+  Wolke für den Cloud-Abgleich
 - **Stammdaten** – Waffen (Name, ein oder mehrere Kaliber – z. B. Wechselsystem 9×19 + .22lr, im Setup per
   Schnellauswahl; Waffenart → Waffen-Icon; nach Waffenart gruppiert; **Wartung** auf der Detailseite, siehe unten), Munition
   (Hersteller, Produktlinie, Kaliber, Geschosstyp, Gewicht in gr mit Umrechnung in g, **Geschwindigkeitsklasse**
@@ -372,7 +375,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   verbinden, anmelden, Sicherheitsregeln prüfen, Sync-Passwort festlegen (Ende-zu-Ende-verschlüsselt; nur
   Webseite/installierte App). **„Jetzt abgleichen“** lädt Änderungen hoch und zeigt im **Abgleich-Dialog**, was aus der
   Cloud kommt (je Datenart; Häkchen = Cloud-Stand, ohne Häkchen gilt der Stand dieses Geräts überall). **Keine
-  automatische Entscheidung bei Strittigem:** auf zwei Geräten geändert oder anderswo gelöscht → wartet (⚠N im
+  automatische Entscheidung bei Strittigem:** auf zwei Geräten geändert oder anderswo gelöscht → wartet (rote Wolke im
   App-Kopf, Hinweis einmal je Sitzung); Löschungen nie vorausgewählt (angehakt → Papierkorb). Vor dem Hochladen prüft
   die App, ob die Cloud inzwischen anders ist. Auch Einstellungen werden abgeglichen (MantisX- und Laser-Academy-Freigabe,
   Nachweis-Optionen, Startseite); gerätebezogen bleiben automatischer Abgleich, Cloud-Zugang, letztes Backup und Backup-Erinnerung.
@@ -382,8 +385,9 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   und spätestens alle 7 Tage: alle). Offline wird nur lokal gespeichert und später abgeglichen; noch nicht hochgeladene
   Änderungen stehen unter „Jetzt abgleichen“. Im eingerichteten Zustand: **Sync-Passwort ändern**; **Cloud-Daten
   löschen und neu hochladen** (für einen fehlerhaften Cloud-Stand) steht unter Einstellungen → Bereinigung. **Weiteres Gerät verbinden:** Link/QR-Code (nur Projekt-Konfiguration,
-  kein Passwort) am eingerichteten Gerät erzeugen, am anderen öffnen und bestätigen. **Status-Symbol im App-Kopf** (nur mit eingerichteter Cloud; ✓ synchron · ↻ noch nicht abgeglichen · ↑N
-  ausstehend · ⟳ gleicht ab · ⏸ offline/nicht erreichbar · ⚠N wartet auf Entscheidung · ⚠ Handlung nötig; Tippen öffnet die Cloud-Einstellungen) ([Anleitung](docs/Firebase-Einrichtung.md),
+  kein Passwort) am eingerichteten Gerät erzeugen, am anderen öffnen und bestätigen. **Wolke rechts oben im App-Kopf** (nur mit eingerichteter Cloud;
+  grün = abgeglichen · gelb = Änderungen ausstehend oder noch nicht abgeglichen, pulsiert beim Abgleichen · rot = du bist gefragt:
+  Entscheidung, Fehler, Hinweis oder Einrichtung offen · grau durchgestrichen = offline/nicht erreichbar, holt es nach; Tippen öffnet die Cloud-Einstellungen) ([Anleitung](docs/Firebase-Einrichtung.md),
   [Technik](docs/Firebase-Sync-Konzept.md))
 - **Cloud & Datenbank** (Einstellungen): zwei Bereiche, beim Öffnen zugeklappt (Kopf wie unter Funktionen: Titel,
   Untertitel, Kurzinfo, Pfeil rechts; über das Status-Symbol bzw. einen Geräte-Link öffnet sich „Cloud-Abgleich“ gleich mit).
