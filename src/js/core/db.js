@@ -115,6 +115,38 @@ export function dbPutSessions(sessions) {
   });
 }
 
+/**
+ * Einträge und Meta-Werte in EINER Transaktion schreiben (alles oder nichts; Demo-Daten). Ohne Journal: Der Aufrufer
+ * lädt die App danach neu, der Start gleicht das Änderungsprotokoll ab.
+ */
+export function dbPutSessionsAndMeta(sessions, meta) {
+  return new Promise((resolve, reject) => {
+    if (!db) return reject(new Error('Datenbank nicht offen'));
+    const tx = db.transaction([STORE_SESSIONS, STORE_META], 'readwrite');
+    sessions.forEach(s => tx.objectStore(STORE_SESSIONS).put(s));
+    Object.entries(meta).forEach(([key, value]) => tx.objectStore(STORE_META).put({ key, value }));
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('Speichern abgebrochen'));
+  });
+}
+
+/**
+ * Datenbank vollständig leeren (Einträge, Stammdaten, Einstellungen, Papierkorb, Änderungsprotokoll) und die Verbindung
+ * schließen, damit nichts nachgeschrieben wird. Der Aufrufer lädt die App danach neu. Nur für „Demo-Daten entfernen“.
+ */
+export function dbClearAll() {
+  return new Promise((resolve, reject) => {
+    if (!db) return reject(new Error('Datenbank nicht offen'));
+    const stores = [STORE_SESSIONS, STORE_META, STORE_JOURNAL, STORE_TRASH];
+    const tx = db.transaction(stores, 'readwrite');
+    stores.forEach(name => tx.objectStore(name).clear());
+    tx.oncomplete = () => { db.close(); db = null; resolve(); };
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('Löschen abgebrochen'));
+  });
+}
+
 /* ------------------------------ Papierkorb ------------------------------ */
 
 // Papierkorb-Store innerhalb einer Transaktion auf die Liste bringen (nur geänderte Zeilen schreiben/löschen)

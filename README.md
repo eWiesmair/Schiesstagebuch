@@ -344,10 +344,17 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Personennamen oder Mitgliedsdaten, da öffentlich abrufbar) liegt neben
   der App auf GitHub Pages und wird nur auf Knopfdruck geladen (nicht im App-HTML, nicht im Offline-Cache; nur mit
   Internet). Aktualisieren: Datei im Git ersetzen und mergen – kein App-Update nötig.
+- **Demo-Daten** – Einstellungen → Sicherung → Importieren → „Demo-Daten laden“: 50 erfundene Einträge samt Stammdaten
+  (Training, Bewerb, DryFire mit MantisX/Laser Academy, Fallscheiben, IPSC, Weiterbildung, Siegerehrung, Ballistik) mit
+  gezielten Fällen für die Analyse, Datum immer ab dem Tag des Ladens zurück. Nur in einer leeren App ohne Cloud-Verbindung
+  (eine geladene Vorlage stört nicht), z. B. im Inkognito-Fenster; nur mit Internet. Solange sie geladen sind: Hinweis auf der
+  Startseite, Cloud-Abgleich gesperrt, keine Backup-Erinnerung; Importieren bleibt möglich. **„Entfernen“ löscht alles auf
+  diesem Gerät**, auch selbst Angelegtes und Importiertes, ohne Rückgängig. Datei `public/vorlagen/demo.json`, erzeugt mit
+  `npm run demo` (`scripts/demo.mjs`); `tests/demo.test.js` meldet, wenn sie nicht mehr zum Speicherformat passt.
 - **Löschen – überall gleich** (`deleteWithUndo` in `ui/dialogs.js`): Rückfrage (Knopf nennt die Aktion, z. B.
   „Löschen“, „Treffer leeren“), danach „Rückgängig“ im Hinweis (10 s) – für Einträge, „Tagebuch leeren“, Stammdaten,
   Messpunkte, „Alle Treffer leeren“; ein MantisX-Durchgang (✕) wird ohne Rückfrage entfernt, nur mit „Rückgängig“.
-  Ausnahmen mit eigener deutlicher Rückfrage und ohne Rückgängig: endgültig aus dem Papierkorb löschen und Cloud-Daten löschen.
+  Ausnahmen mit eigener deutlicher Rückfrage und ohne Rückgängig: endgültig aus dem Papierkorb löschen, Cloud-Daten löschen und Demo-Daten entfernen.
 - **Bereinigung** (Einstellungen → „Bereinigung“): Papierkorb (gelöschte Einträge und „Tagebuch leeren“ – 30 Tage
   wiederherstellbar, einzeln endgültig löschen oder Papierkorb leeren) und „Cloud-Daten löschen und neu hochladen“.
 - **Einstellungen – Aufbau:** **Übersicht** mit einer Zeile je Bereich (Funktionen, Sicherung, Cloud & Datenbank,
@@ -414,6 +421,7 @@ npm run lint       # ESLint
 npm run test:e2e   # baut dist/ und startet die Oberflächentests (Playwright)
 npm run test:perf  # baut dist/ und misst Start, Tagebuch, Suche, Analyse, Speichern mit 5000 Einträgen (CPU 4× gedrosselt)
 npm run test:firebase  # baut dist/, startet Firebase-Emulatoren (Auth, Firestore) und testet Regeln + Oberfläche des Cloud-Abgleichs
+npm run demo       # nach Änderung an scripts/demo.mjs oder am Format der Einträge: erzeugt public/vorlagen/demo.json neu (committen)
 npm run icons      # nur nach Änderung an public/icons/icon.svg: erzeugt die PNG-App-Icons neu (committen)
 ```
 
@@ -504,6 +512,7 @@ src/
       share.js        Stammdaten speichern/weitergeben: Export der Auswahl, Import mit Aktualisierung (ID/Name),
                       Plan mit „Nur hier“-Zeilen und Übernahme nur der Auswahl
       trash.js        Papierkorb (30 Tage)
+      demo.js         Demo-Daten: Datei prüfen, Datumswerte einsetzen, nur in leerer App (Oberfläche: ui/demo.js)
       importUndo.js   Schnappschuss vor einem Import: geänderte Datensätze merken, Rückgängig planen (nur Unverändertes)
       journal.js      Änderungsprotokoll je Datensatz (Fingerabdruck, Grabsteine, Abgleich-Status)
       cloudSync.js    Cloud-Abgleich: Vergleich lokal ↔ Cloud (hier/Cloud geändert, Wartendes), Einspielen, Hochlade-Plan, Auto-Abgleich-Entscheidung
@@ -550,6 +559,7 @@ src/
                       events.js = Navigation und Escape; modal.js Fenster öffnen/schließen (✕, Zurück-Taste, Escape, Fokus)
 scripts/build.mjs     baut dist/: bündelt die App in eine Datei (esbuild + Tailwind CLI + Base64-Schriften), sw.js,
                       version.json (Version, Commit, Datum, PR – auch in <meta name="app-build"> der App), public/
+scripts/demo.mjs      erzeugt die Demo-Daten public/vorlagen/demo.json (erfunden, fester Startwert)
 scripts/icons.mjs     erzeugt die PNG-App-Icons (192, 512, maskable, Apple 180) aus public/icons/icon.svg
 scripts/serve.mjs     kleiner Webserver für dist/ (Tests mit Firebase; als Datei ist Firebase abgeschaltet)
 src/sw.template.js    Offline-Cache für die GitHub-Seite (Version = Prüfsumme der App)

@@ -1,6 +1,7 @@
 // Cloud-Abgleich einrichten – gegen die Firebase-Emulatoren (Auth 9099, Firestore 8080).
 // Ablauf wie in docs/Firebase-Einrichtung.md: Konfiguration → Anmelden → Regeln → Sync-Passwort.
 import { expect, test as base } from '@playwright/test';
+import { buildDeviceLink } from '../src/js/core/deviceLink.js';
 import { seedDefaultMasterData } from '../e2e/seed.js';
 import { mantisFiles } from '../e2e/mantisCsv.js';
 
@@ -1055,4 +1056,29 @@ test('Ballistik: Kombination mit Messpunkten und Abgleich kommt vollständig auf
   expect(combos[0].dope).toEqual(combo.dope);
   expect(combos[0].truing).toEqual(combo.truing);
   await context2.close();
+});
+
+test('Demo-Daten geladen: Verbinden ist gesperrt (Einstellungen, Geräte-Link), nach dem Entfernen wieder möglich', async ({ page }) => {
+  await openApp(page, { empty: true });
+  await gotoSettingsPage(page, 'data');
+  await page.click('#backupImport .collapse-toggle');
+  await page.click('#btnLoadDemo'); // Datei liegt neben der Webseite
+  await expect(page.locator('#homeDemoHint')).toBeVisible();
+
+  await gotoSettingsPage(page, 'cloud');
+  await expect(page.locator('#backupCloud .collapse-summary').first()).toHaveText('Gesperrt (Demo-Daten)');
+  await expect(page.locator('#cloudDemoLocked')).toBeVisible();
+  await expect(page.locator('#cloudStepConfig')).toBeHidden();
+  // Geräte-Link bei offener App: keine Rückfrage, nur der Hinweis
+  const link = buildDeviceLink('http://127.0.0.1', { apiKey: 'demo-api-key-schiesstagebuch-0000', authDomain: 'demo-anderes-projekt.firebaseapp.com', projectId: 'demo-anderes-projekt', appId: '1:123456789:web:abcdef0123' });
+  await page.evaluate(hash => { location.hash = hash; }, new URL(link).hash);
+  await expect(page.locator('#toast')).toContainText('gesperrt, solange Demo-Daten geladen sind');
+  await expect(page.locator('#confirmModal')).toBeHidden();
+
+  await page.click('#btnHeaderHome');
+  await page.click('#btnHomeRemoveDemo');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#homeSetupHint')).toBeVisible();
+  await gotoSettingsPage(page, 'cloud');
+  await expect(page.locator('#cloudStepConfig')).toBeVisible();
 });

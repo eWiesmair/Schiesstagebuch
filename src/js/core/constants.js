@@ -9,6 +9,8 @@ export const STORE_TRASH = 'trash';     // { id, deletedAt, session }
 
 // Schnappschuss vor dem letzten Import (core/importUndo.js): gerätebezogen, nicht abgeglichen, nicht im Backup
 export const IMPORT_UNDO_META_KEY = 'importUndo';
+// Demo-Daten geladen (core/demo.js): { loadedAt } – gerätebezogen, sperrt den Cloud-Abgleich
+export const DEMO_META_KEY = 'demoData';
 export const DRAFT_STORAGE_KEY = 'schiesstagebuch_draft_v3';
 
 // Version des Datensatz-Formats eines Trainings (für spätere Migrationen)

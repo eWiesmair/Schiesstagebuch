@@ -4,11 +4,12 @@
 import { buildDeviceLink, isDeviceLink, parseDeviceLink } from '../core/deviceLink.js';
 import { qrSvg } from '../core/qrCode.js';
 import { copyText } from './about.js';
-import { adoptCloudConfigFromLink, getCloudContext } from './cloud.js';
+import { adoptCloudConfigFromLink, CLOUD_DEMO_LOCKED, getCloudContext } from './cloud.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { hideModal, showModal } from './modal.js';
 import { switchView } from './router.js';
+import { store } from '../store.js';
 
 
 export function closeDeviceLinkModal() {
@@ -57,6 +58,10 @@ export function acceptDeviceLink(hash) {
   }
   if (location.protocol === 'file:') {
     showToast('Der Cloud-Abgleich braucht die Webseite (nicht die lokale Datei). Bitte den Link dort öffnen.');
+    return;
+  }
+  if (store.demoActive) {
+    showToast(CLOUD_DEMO_LOCKED);
     return;
   }
   const current = getCloudContext().config;

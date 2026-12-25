@@ -10,6 +10,10 @@ export function saveDraftToLocal() {
   }
 }
 
+export function clearDraft() {
+  try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch { /* gesperrt */ }
+}
+
 export function loadDraftFromLocal() {
   try {
     const raw = localStorage.getItem(DRAFT_STORAGE_KEY);

@@ -55,12 +55,17 @@ export function getUpdateUrl(loc) {
 // Stammdaten-Vorlage (public/vorlagen/stammdaten.json): neben der Webseite, sonst (lokale Datei) von der GitHub-Seite.
 // Wird nur auf Knopfdruck geladen (Einstellungen → Sicherung → Importieren → „Vorlage laden“), braucht Internet.
 const MASTER_TEMPLATE_PATH = 'vorlagen/stammdaten.json';
+// Demo-Daten (public/vorlagen/demo.json, erzeugt mit scripts/demo.mjs): gleicher Weg, Knopf „Demo-Daten laden“
+const DEMO_PATH = 'vorlagen/demo.json';
 
-export function getMasterTemplateUrl(loc) {
+function publishedFileUrl(loc, path) {
   const protocol = String(loc && loc.protocol || '');
-  if (/^https?:$/.test(protocol) && loc.href) return new URL(MASTER_TEMPLATE_PATH, loc.href).href;
-  return `${PAGES_URL}${MASTER_TEMPLATE_PATH}`;
+  if (/^https?:$/.test(protocol) && loc.href) return new URL(path, loc.href).href;
+  return `${PAGES_URL}${path}`;
 }
+
+export const getMasterTemplateUrl = (loc) => publishedFileUrl(loc, MASTER_TEMPLATE_PATH);
+export const getDemoUrl = (loc) => publishedFileUrl(loc, DEMO_PATH);
 
 /**
  * Vergleicht diese App mit der veröffentlichten:

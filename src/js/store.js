@@ -22,6 +22,7 @@ export const store = {
   trash: [],                // Papierkorb: gelöschte Einträge [{ id, deletedAt, session }] (30 Tage)
   lastBackupAt: null,
   importUndo: null,         // Schnappschuss vor dem letzten Import (core/importUndo.js), gerätebezogen
+  demoActive: false,        // Demo-Daten geladen (Meta demoData, gerätebezogen): Hinweis, Cloud-Abgleich gesperrt
   backupReminderEnabled: true, // Einstellungen: Backup-Erinnerung anzeigen (je Gerät, Meta backupReminderEnabled)
   changedSinceBackup: null, // Datensätze seit dem letzten Backup laut Änderungsprotokoll (null = noch nicht gezählt)
   cloudActive: false,       // Cloud-Abgleich auf diesem Gerät eingerichtet (Konfiguration + Schlüssel)? Bestimmt die Backup-Erinnerung

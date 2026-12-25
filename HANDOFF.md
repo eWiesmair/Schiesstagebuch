@@ -1,7 +1,10 @@
 # HANDOFF
-- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/elegant-clarke-hnj5bi` (Basis main nach #244) | **Status:** `stabil`, Stand inkl. #245
+- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/nice-tesla-rtmqvx` (Basis main nach #245) | **Status:** `stabil`, Stand inkl. #246
 
 ## Aktueller Stand
+- **Demo-Daten (#246, Nutzer 2026-12-25):** Einstellungen → Sicherung → Importieren → „Demo-Daten laden“; 50 erfundene Einträge samt Stammdaten, Datum ab heute zurück, Zusatzfunktionen werden eingeschaltet.
+  - Nur in leerer App ohne Cloud (`demoBlockedReason`; Vorlage stört nicht), sonst Knopf grau mit Grund. Hinweis auf der Startseite und unter Importieren. Meta `demoData` (gerätebezogen) sperrt das Verbinden mit der Cloud (`adoptConfig`, Geräte-Link).
+  - „Entfernen“ = `dbClearAll` + Neustart: alles weg, auch Eigenes, ohne Rückgängig.
 - **Startseite (#245, Nutzer 2026-12-25):** Reihenfolge Erfassen (+ Ballistik) · Tagebuch · Analyse · Nachweis · Auswerten · Verwalten. Drei Blöcke mit gleich aufgebauten Zeilen (links Datum/Kurve/Balken, Mitte Text, rechts Zahl) und „Alle ›“.
   - Tagebuch: neueste Einträge (früher „Zuletzt“). Analyse: zuletzt geschossene Disziplinen ab 6 Einträgen (`recentTrends`), sonst eine Zeile „noch x Einträge“; Tippen öffnet die Disziplin.
   - Nachweis · 12 Monate: Einträge, Schuss, Termine mit Balken je Kalendermonat, Ø im Monat, gesamt (`summarizeActivity`); Tippen öffnet den Nachweis.
@@ -25,9 +28,9 @@
   - `createCsvImport` (`ui/mantisImport.js`) mit Angaben je Programm; `core/sensorCsv.js`, `core/sensorImportPlan.js`; `filledRuns`, `rebuildSession`, `ui/masterRefresh.js`, `ui/laserSheet.js`.
 - **Bereich 4 Ballistik (#220–#223):** `core/ballistics/text.js` (alle Texte), `calcState.js` (`compute`, `update`, `shotConditions`), `ui/comboStore.js`; Teilmodule binden ihre Knöpfe selbst.
 - **Bereich 3 Einstellungen/Daten/Sync (#216–#219):** `ui/router.js` (`switchView`, `registerView`, `refreshView`), `core/settings.js` `SHARED_SETTINGS`, `ui/storeLoad.js`, `ui/masterShare.js`, `ui/dbView.js`; nur die offene Einstellungsseite wird gezeichnet.
-- Früher: #201–#203 Datensatz-Seite; #181–#203 Code-Analyse 1; #192–#200 Dialoge/Abgleich; Ballistik Phase 0–3.
 
 ## Relevante Dateien
+- Demo-Daten: `scripts/demo.mjs` (`npm run demo`) → `public/vorlagen/demo.json`, `core/demo.js`, `ui/demo.js`; Tests `tests/demo.test.js`, `e2e/demo.spec.js`, `e2e-firebase/cloud.spec.js`.
 - Startseite: `views/home.html`, `ui/home.js` (`renderBlock`, `addRow`), `ui/events.js`, `core/homeOptions.js`, `ui/homeOptions.js`; Tests `e2e/session.spec.js`, `e2e/stats.spec.js`, `e2e/ballistics.spec.js`.
 - Analyse: `core/disciplines.js` (Gruppieren, Trend, Trefferlage, Serien, Munition, Texte), `core/trend.js`, `core/analysis.js` (Tagebuch-Filter, Waffen-Tabelle), `ui/statsView.js`, `ui/lineChart.js`, `views/stats.html`; Tests `tests/disciplines.test.js`, `e2e/stats.spec.js`.
 - `docs/Offene-Themen.md` (#238): offene Themen mit Einzelheiten (am Gerät prüfen, mögliche nächste Themen, Kleinigkeiten, Umbauten prüfen).
@@ -41,6 +44,7 @@
 - Ballistik: `ui/ballistics.js`, `ui/ballistics/*` (`calcState.js` = Grundlage der Teilmodule), `core/ballistics/*` (`text.js`).
 
 ## Entscheidungen & verworfene Ansätze
+- Demo-Daten (Nutzer 2026-12-25): Knopf nur unter Importieren, nicht auf der Startseite; Importieren bleibt während der Demo erlaubt; Entfernen löscht alles („nur Demo-Daten löschen“ und Nachfrage verworfen). Ändert sich das Format der Einträge: `npm run demo` und Datei committen.
 - Startseite (Nutzer 2026-12-25): Erfassen zuerst, Kennzahlen als Zeilen statt Spalten und unter der Analyse. Einstieg Tagebuch unter „Auswerten“, nie als Kachel oben. Titel der Einträge einzeilig (zweizeilig abgelehnt).
 - Startseite, Analyse: neueste mit genug Daten statt „meiste Daten“; Kurve statt kleiner Scheibe; Analysen nicht selbst wählbar (bei Bedarf später in `homeOptions` ergänzen).
 - Analyse (Nutzer 2026-12-25): kein Gesamt-% über Waffen oder Disziplinen; Munition sowie Training und Bewerb zählen zur selben Disziplin (Vergleichstabelle bzw. Umschalter); Vergleich letzte 5 gegen 5 davor (6–9 Einträge: je die Hälfte).
@@ -82,6 +86,7 @@
 - Unverändert offen: Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
+- Nutzer probiert die Demo-Daten im Inkognito-Fenster aus; Rückmeldung abwarten.
 - Nutzer sieht sich die neue Startseite (#245) und die Analyse mit eigenen Einträgen an; Rückmeldung abwarten.
 - Vorschlag an den Nutzer, offen: „Auswerten“ kürzen, weil Tagebuch, Analyse und Nachweis jetzt auch über „Alle ›“ erreichbar sind (Frist-Abzeichen und ausgeblendete Blöcke beachten).
 - Nur Idee, nicht beauftragt: Ballistik-Angaben bei Long Range in der Analyse (`docs/Offene-Themen.md`).

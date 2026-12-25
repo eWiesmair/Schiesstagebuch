@@ -6,6 +6,7 @@ import {
   CLOUD_CONFIG_META_KEY, CLOUD_KEY_META_KEY, classifyProbeError, describeCloudError, describeCloudStep,
   describeRulesStatus, getCloudStep, isKnownCloudError
 } from '../core/cloudSetup.js';
+import { DEMO_META_KEY } from '../core/constants.js';
 import { CryptoError, changePassphrase, createKeyring, unlockKeyring, validatePassphrase } from '../core/crypto.js';
 import { dbDeleteMeta, dbGetMeta, dbSetMeta } from '../core/db.js';
 import { parseFirebaseConfig, sanitizeFirebaseConfig } from '../core/firebaseConfig.js';
@@ -112,6 +113,7 @@ async function run(action) {
   }
 }
 
+export const CLOUD_DEMO_LOCKED = 'Der Cloud-Abgleich ist gesperrt, solange Demo-Daten geladen sind.';
 const userError = (message) => Object.assign(new Error(message), { userMessage: message });
 
 export function renderCloudSection() {
@@ -119,15 +121,17 @@ export function renderCloudSection() {
   if (!byId(SECTION)) return;
   const step = currentCloudStep();
   const summary = describeCloudStep(step);
-  setSectionSummary(SECTION, summary.text, summary.tone);
+  const demo = store.demoActive && step === 'config'; // Demo-Daten: verbinden gesperrt (adoptConfig)
+  setSectionSummary(SECTION, demo ? 'Gesperrt (Demo-Daten)' : summary.text, demo ? '' : summary.tone);
 
   byId('cloudUnavailable').classList.toggle('hidden', step !== 'unavailable');
-  for (const [name, id] of Object.entries(STEP_PANELS)) byId(id).classList.toggle('hidden', step !== name);
+  for (const [name, id] of Object.entries(STEP_PANELS)) byId(id).classList.toggle('hidden', step !== name || demo);
+  byId('cloudDemoLocked').classList.toggle('hidden', !demo);
 
   // Einführung nur bis zur Einrichtung; Menüpunkte (Gerät verbinden, Konto & Projekt) sobald ein Projekt hinterlegt ist,
   // Cloud-Stand prüfen und Sync-Passwort ändern erst im eingerichteten Zustand
   const showStatus = step !== 'unavailable' && Boolean(cloud.config);
-  byId('cloudIntro').classList.toggle('hidden', step === 'ready');
+  byId('cloudIntro').classList.toggle('hidden', step === 'ready' || demo);
   byId('cloudMenu').classList.toggle('hidden', !showStatus);
   byId('cloudStatus').classList.toggle('hidden', !showStatus);
   byId('backupDbCloud').classList.toggle('hidden', step !== 'ready');
@@ -164,6 +168,7 @@ export function renderCloudSection() {
 
 // Konfiguration speichern und mit dem Projekt verbinden (Eingabe, Geräte-Link)
 async function adoptConfig(config) {
+  if (await dbGetMeta(DEMO_META_KEY, null)) throw userError(CLOUD_DEMO_LOCKED); // aus der Datenbank: gilt auch für andere Tabs
   await dbSetMeta(CLOUD_CONFIG_META_KEY, config);
   cloud.config = config;
   cloud.user = null;

@@ -1,0 +1,200 @@
+// Erzeugt die Demo-Daten der App (public/vorlagen/demo.json): node scripts/demo.mjs
+// Alles erfunden, mit festem Startwert (gleiche Datei bei jedem Lauf). Gezielte Fälle statt reinem Zufall:
+// besser / gewandert / gleich / zu wenige Einträge, zwei Munitionen, Training und Bewerb, Fallscheiben, IPSC,
+// DryFire (MantisX, Laser Academy), Ballistik mit Messpunkten. Datumswerte als „@-<Tage>“ (Tage vor dem Laden,
+// core/demo.js). Nach Änderungen an Einträgen/Stammdaten hier nachziehen; tests/demo.test.js prüft die Datei.
+import fs from 'node:fs';
+import { buildSetup, computeShots } from '../src/js/core/ballistics/shots.js';
+import { sanitizeCombo } from '../src/js/core/combos.js';
+import { sanitizeAmmoRecord } from '../src/js/core/ammo.js';
+import { getLaserTarget, laserTargetSize } from '../src/js/core/laser.js';
+import { createNewEditorState } from '../src/js/core/model.js';
+import { findCatalogOptic, sanitizeOptic } from '../src/js/core/optics.js';
+import { DEFAULT_SCORING_PROFILES } from '../src/js/core/profiles.js';
+import { scoreShot } from '../src/js/core/shotPlot.js';
+import { defaultTargets, getTargetGeometry } from '../src/js/core/targets.js';
+import { sanitizeWeapon } from '../src/js/core/weapons.js';
+
+const OUT = new URL('../public/vorlagen/demo.json', import.meta.url);
+
+/* ---------- Zufall mit festem Startwert ---------- */
+let seed = 20261225;
+const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
+const round = (n, digits = 0) => Number(n.toFixed(digits));
+const around = (mid, spread, digits = 0) => round(mid + gauss() * spread, digits);
+const list = (n, make) => Array.from({ length: n }, (_, i) => make(i));
+const between = (from, to, i, n) => from + ((to - from) * i) / (n - 1);
+
+/* ---------- Stammdaten ---------- */
+const weapons = [
+  { id: 'demo_w_9mm', name: 'Demo-Pistole', icon: 'pistol', calibers: ['9 mm'] },
+  { id: 'demo_w_kk', name: 'Demo-KK-Pistole', icon: 'pistol', calibers: ['.22 lr'] },
+  { id: 'demo_w_308', name: 'Demo-Büchse', icon: 'precision', calibers: ['.308 Win'], barrels: [{ caliber: '.308 Win', lengthMm: 610, twistIn: 11, twistDir: 'right' }] }
+].map(sanitizeWeapon);
+const ammo = [
+  { id: 'demo_a_124', manufacturer: 'Demo', product: 'Range', caliber: '9 mm', bulletType: 'FMJ', bulletWeight: 124, packSize: 50 },
+  { id: 'demo_a_147', manufacturer: 'Demo', product: 'Match', caliber: '9 mm', bulletType: 'FMJ', bulletWeight: 147, packSize: 50 },
+  { id: 'demo_a_kk', manufacturer: 'Demo', product: 'Standard', caliber: '.22 lr', bulletType: 'LRN', bulletWeight: 40, packSize: 50 },
+  {
+    id: 'demo_a_168', manufacturer: 'Demo', product: 'Match', caliber: '.308 Win', bulletType: 'HPBT', bulletWeight: 168, packSize: 20, velocity: 790, velocityUnit: 'ms',
+    ballistics: { dragModel: 'g7', bc: 0.22, bulletLengthMm: 31, bulletDiameterMm: 7.82, testBarrelMm: 610, tempCoef: 0.6 }
+  }
+].map(sanitizeAmmoRecord);
+const optics = [sanitizeOptic({ ...findCatalogOptic('vo-paragon-3-15x50'), id: 'demo_o_1', name: 'Demo-Zielfernrohr 3-15x50' })];
+const ranges = [
+  {
+    id: 'demo_r_1', name: 'Demo-Schießstand', city: 'Musterdorf', country: 'Österreich', distances: ['10m', '25m', '50m', '100m', 'IPSC'],
+    openingHours: { mi: { from: '17:00', to: '21:00' }, sa: { from: '09:00', to: '13:00' } }
+  }
+];
+const [P9, KK, B308] = weapons;
+const [A124, A147, AKK, A168] = ammo;
+const targets = defaultTargets();
+const T = Object.fromEntries(targets.map(t => [t.id, t]));
+
+// Kombination: Messpunkte passend zur Rechnung der App (kleine Abweichung wie auf dem Stand)
+const comboBase = {
+  id: 'demo_k_1', weaponId: B308.id, caliber: '.308 Win', opticId: optics[0].id, ammoId: A168.id, sightHeightMm: 50, zeroDistanceM: 100,
+  zeroTempC: 15, zeroPressureHpa: 980
+};
+function buildCombo() {
+  const { ok, missing, setup } = buildSetup(sanitizeCombo(comboBase), { weapons, optics, ammo });
+  if (!ok) throw new Error(`Demo-Kombination unvollständig: ${JSON.stringify(missing)}`);
+  const weather = { tempC: 12, pressureHpa: 985, humidity: 60 };
+  const { rows } = computeShots(setup, { ranges: [200, 300], weather, wind: null, lookAngleDeg: 0 });
+  const dope = rows.map((row, i) => {
+    const clicks = Math.round((row.upMrad + 0.05) / 0.1);
+    return { id: `demo_dp_${i + 1}`, date: '@-21', distanceM: [200, 300][i], upMrad: round(clicks * 0.1, 3), clicks, offsetCm: 0, ...weather, use: true };
+  });
+  return { ...comboBase, dope };
+}
+
+/* ---------- Einträge ---------- */
+const profile = (id) => {
+  const p = DEFAULT_SCORING_PROFILES.find(x => x.id === id);
+  return { scoringProfileId: p.id, scoringMode: p.mode, targetType: p.targetType, ipscFactor: p.ipscFactor, sortRoundHitsDesc: p.sortRoundHitsDesc, showXCount: p.showXCount };
+};
+const gun = (w) => ({ weaponId: w.id, weaponName: w.name, weaponCaliber: w.calibers[0], weaponIcon: w.icon });
+const shells = (a) => ({ ammoId: a.id, ammo: a.name });
+const AT_RANGE = { rangeId: ranges[0].id, location: ranges[0].name };
+const cup = (name, placement, participants, competitionReport = '') => ({ sessionType: 'competition', competitionName: name, placement, participants, competitionReport });
+
+const entries = [];
+function add(daysAgo, state) {
+  const at = `@-${daysAgo}T17:30:00.000Z`;
+  entries.push({ ...state, id: `demo_s_${entries.length + 1}`, date: `@-${daysAgo}`, createdAt: at, updatedAt: at });
+}
+
+// Ringwertung mit Lage der Treffer: Treffpunkt x/y und Streuung sd in mm (oder radii: feste Abstände zur Mitte, nur die
+// Richtung ist zufällig), Ringwerte aus der Lage
+function rings(daysAgo, { x = 0, y = 0, sd, radii = null, target, series = 4, bullet, ...base }) {
+  const state = createNewEditorState({ ...profile('sp_rings'), ...AT_RANGE, roundsCount: series, shotsPerRound: 5, target: T[target], ...base });
+  const face = getTargetGeometry(state.target);
+  const place = (i) => {
+    if (!radii) return { x: around(x, sd, 1), y: around(y, sd, 1) };
+    const angle = 2 * Math.PI * rnd();
+    return { x: round(radii[i] * Math.cos(angle), 1), y: round(radii[i] * Math.sin(angle), 1) };
+  };
+  const shotPlots = list(series * 5, i => ({ r: Math.floor(i / 5), s: i % 5, ...place(i) }));
+  const rounds = list(series, r => shotPlots.filter(p => p.r === r).map(p => scoreShot(face, p.x, p.y, bullet).token));
+  add(daysAgo, { ...state, rounds, shotPlots });
+}
+
+// Pistole 25 m Präzision: wird besser; zwei Munitionen; Training und Bewerb
+list(12, i => rings(3 + i * 15, {
+  ...gun(P9), ...shells(i % 3 === 2 ? A147 : A124), distance: '25m', target: 'tg_precision_x', bullet: 9, x: -6, y: 5, sd: between(30, 66, i, 12),
+  ...(i === 1 ? cup('Demo-Vereinsmeisterschaft', 4, 23, 'Ruhiger Beginn, in der letzten Serie zu hastig abgezogen.') : {}),
+  ...(i === 6 ? cup('Demo-Herbstpokal', 11, 31) : {})
+}));
+// Pistole 25 m Schnellfeuer: gleichbleibend mit kleinen Schwankungen
+const WOBBLE = [1, 0.88, 1.1, 0.94, 1.08, 0.9, 1.04];
+const STEADY = list(20, () => Math.hypot(gauss(), gauss()) * 46);
+list(7, i => rings(8 + i * 21, { ...gun(P9), ...shells(A124), distance: '25m', target: 'tg_duel_x', bullet: 9, radii: STEADY.map(r => r * WOBBLE[i]) }));
+// Büchse 100 m: Streuung gleich, Treffpunkt nach rechts oben gewandert (Visierkorrektur)
+list(10, i => rings(5 + i * 17, {
+  ...gun(B308), ...shells(A168), distance: '100m', target: 'tg_precision_x', bullet: 7.8, series: 3, sd: 15, x: i < 5 ? 38 : 3, y: i < 5 ? 33 : 2,
+  ...(i === 7 ? cup('Demo-Cup Langwaffe', 3, 18) : {})
+}));
+// KK-Pistole: zu wenige Einträge für eine Einschätzung
+list(2, i => rings(30 + i * 12, { ...gun(KK), ...shells(AKK), distance: '25m', target: 'tg_precision_x', bullet: 5.6, sd: 38 }));
+
+// Fallscheiben: Trefferquote steigt
+list(6, i => add(12 + i * 24, {
+  ...createNewEditorState({ ...profile('sp_plates'), ...AT_RANGE, ...gun(P9), ...shells(A124), distance: '10m', roundsCount: 5, shotsPerRound: 5 }),
+  rounds: list(5, () => list(5, () => (rnd() < between(0.92, 0.62, i, 6) ? 'S' : 'M')))
+}));
+
+// IPSC: Hit Factor steigt (Zeit sinkt); 8 Papierziele à 2 Treffer, 4 Stahlziele
+const paperHit = () => { const n = rnd(); return n < 0.66 ? 'A' : n < 0.94 ? 'C' : n < 0.99 ? 'D' : 'M'; };
+list(6, i => add(10 + i * 27, {
+  ...createNewEditorState({
+    ...profile('sp_ipsc'), ...AT_RANGE, ...gun(P9), ...shells(A124), paperTargets: 8, hitsPerPaper: 2, steelTargets: 4,
+    ...(i === 2 ? cup('Demo-IPSC-Match', 9, 42, 'Stage 3, zwei Nachladevorgänge.') : {})
+  }),
+  rounds: [...list(8, () => [paperHit(), paperHit()]), ...list(4, () => ['S'])], ipscTime: around(between(17.5, 24, i, 6), 0.6, 2)
+}));
+
+// DryFire mit MantisX
+const PROBLEMS = ['GREAT SHOT', 'GREAT SHOT', 'GREAT SHOT', 'PUSHING', 'HEELING', 'TIGHTENING GRIP'];
+const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+function mantisRun(drill, count, score, draw) {
+  const mantisShots = list(count, i => ({
+    s: clamp(around(score, 5, 1), 40, 99), p: PROBLEMS[Math.floor(rnd() * PROBLEMS.length)], a: round(rnd() * 360, 1),
+    ...(draw ? { dr: Math.max(1, around(draw, 0.15, 2)) } : i ? { sp: Math.max(1, around(6, 1.5, 2)) } : {})
+  }));
+  const problems = {};
+  mantisShots.forEach(s => { problems[s.p] = (problems[s.p] || 0) + 1; });
+  const draws = mantisShots.map(s => s.dr).filter(Boolean);
+  const mean = (nums) => nums.reduce((a, b) => a + b, 0) / nums.length;
+  return {
+    drill, shots: count, score: round(mean(mantisShots.map(s => s.s)), 1), problems, mantisShots,
+    ...(draw ? { time: Math.min(...draws), timeKind: 'draw', avgTime: round(mean(draws), 2) } : { time: count * 6, timeKind: 'duration' })
+  };
+}
+list(3, i => add(4 + i * 13, createNewEditorState({
+  sessionType: 'dryfire', competitionName: 'Ziehen und erster Schuss', ...gun(P9), sensor: 'mantisx',
+  sensorRuns: [mantisRun('Open Training', 10, 88 - i * 3), mantisRun('Holster-Ziehen-Analyse', 8, 82 - i * 3, 1.7 + i * 0.15)]
+})));
+
+// DryFire mit der Laser Academy (Ringscheibe „4-7“): Lage als Anteil des Scheibenbilds, Punkte aus dem Abstand
+const RING_FACE = getLaserTarget('4-7');
+const FACE_SIZE = laserTargetSize(RING_FACE);
+const laserShot = () => {
+  const [dx, dy] = [gauss() * 16, gauss() * 16]; // px
+  return {
+    t: RING_FACE.id, s: Math.max(1, 10 - Math.floor(Math.hypot(dx, dy) / RING_FACE.ringPx)),
+    x: round((RING_FACE.cx + dx) / FACE_SIZE.w, 3), y: round((RING_FACE.cy + dy) / FACE_SIZE.h, 3), d: Math.max(1, around(4, 1, 1))
+  };
+};
+list(2, i => add(6 + i * 20, createNewEditorState({
+  sessionType: 'dryfire', competitionName: 'Laser Academy', ...gun(P9), sensor: 'mantisx',
+  sensorRuns: [{ drill: 'Bullseye 5-Shot', shots: 10, time: 45, timeKind: 'duration', mantisId: `la:${i + 1}`, laser: { targets: ['4-7'], dist: 3 }, laserShots: list(10, laserShot) }]
+})));
+
+// Weiterbildung und Siegerehrung
+add(60, createNewEditorState({ sessionType: 'course', competitionName: 'Demo-Kurs Erste Hilfe am Schießstand', ...AT_RANGE, competitionReport: 'Vier Stunden mit praktischen Übungen.' }));
+add(40, createNewEditorState({
+  ...profile('sp_rings'), target: T.tg_precision_x, sessionType: 'ceremony', competitionName: 'Demo-Landescup Gesamtwertung', ...AT_RANGE, ...gun(P9), distance: '25m',
+  placement: 5, participants: 38, awardResult: 1068, awardMax: 1200, shotCount: 120
+}));
+
+/* ---------- Datei ---------- */
+const demo = {
+  app: 'SchiessTagebuch', kind: 'demo', schemaVersion: 1,
+  settings: { mantisEnabled: true, laserEnabled: true, ballisticsEnabled: true },
+  shooterProfile: { name: 'Demo-Schütze', city: 'Musterdorf', country: 'Österreich' },
+  customWeapons: weapons, customAmmo: ammo, customOptics: optics, customCombos: [buildCombo()], customRanges: ranges,
+  clubs: [{ id: 'demo_c_1', name: 'Demo-Schützenverein', memberNo: '0815', city: 'Musterdorf', country: 'Österreich' }],
+  authorityLog: [{
+    id: 'demo_b_1', date: '@-120', type: 'check', authority: 'Demo-Behörde', subject: 'Überprüfung der Verwahrung', result: 'ok', updatedAt: '@-120T12:00:00.000Z'
+  }],
+  targetCards: [{ id: 'demo_t_1', name: 'DP-25', rangeId: ranges[0].id, weaponId: P9.id, caliber: '9 mm', distance: '25m', targetId: 'tg_precision_x' }],
+  scoringProfiles: DEFAULT_SCORING_PROFILES, targets,
+  entries
+};
+// Ein Datensatz je Zeile: Änderungen bleiben im Git lesbar
+const lines = Object.entries(demo).map(([key, value]) => `${JSON.stringify(key)}: ${Array.isArray(value)
+  ? `[\n${value.map(v => JSON.stringify(v)).join(',\n')}\n]` : JSON.stringify(value)}`);
+fs.writeFileSync(OUT, `{\n${lines.join(',\n')}\n}\n`);
+console.log(`public/vorlagen/demo.json: ${entries.length} Einträge, ${Math.round(fs.statSync(OUT).size / 1024)} KB`);

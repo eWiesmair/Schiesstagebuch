@@ -35,6 +35,7 @@ import { bindCardLinkEvents } from './ui/cardLink.js';
 import { bindShotLinkEvents, importShotLink, takeShotLinkFromAddress } from './ui/shotLink.js';
 import { bindShotPlotEvents } from './ui/shotPlot.js';
 import { bindMantisImportEvents } from './ui/mantisImport.js';
+import { bindDemoEvents, loadDemoState } from './ui/demo.js';
 import { bindDeviceLinkEvents, takeDeviceLinkFromAddress, acceptDeviceLink } from './ui/deviceLink.js';
 import { bindSuggestEvents } from './ui/suggest.js';
 import { bindItemPageEvents } from './ui/itemPage.js';
@@ -58,7 +59,7 @@ const BIND_EVENTS = [
   bindNavigationEvents, bindDialogEvents, bindEditorEvents, bindExportEvents, bindLogbookEvents, bindStatsEvents,
   bindBackupEvents, bindSettingsNav, bindStorageEvents, bindAboutEvents, bindMasterEvents, bindEntryEvents, bindRecordEvents, bindProofEvents,
   bindCloudEvents, bindShotPlotEvents, bindShotLinkEvents, bindCardLinkEvents, bindMantisImportEvents, bindMoveRunEvents, bindSharedImportEvents, bindDeviceLinkEvents,
-  bindSuggestEvents, bindItemPageEvents, bindBallisticsEvents
+  bindSuggestEvents, bindItemPageEvents, bindBallisticsEvents, bindDemoEvents
 ];
 
 async function init() {
@@ -90,6 +91,7 @@ async function init() {
     await initBackupReminder();
     await requestPersistentStorage();
     await removeLegacyData();
+    await loadDemoState(); // vor der Cloud: gesperrt, solange Demo-Daten geladen sind
     await initCloud();
   } catch (err) {
     console.error('Datenbank-Initialisierung fehlgeschlagen:', err);
