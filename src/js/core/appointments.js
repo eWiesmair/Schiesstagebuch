@@ -1,6 +1,7 @@
 // Termine aus dem Outlook-Kalender (Nutzer 2026-12-25): Die App liest nur, gepflegt wird in Outlook.
 // Titel: „Typ - Schießstand - Name“ – nur die ersten beiden „ - “ trennen. Statt des Stands geht der ganze Schlüssel
 // (core/shortCodes.js): „Training - CS2-K-FSV-25-P10“ füllt auch Waffe, Kaliber, Distanz und Scheibe aus.
+// „Veranstaltung“ (Weihnachtsfeier, Reinigungstag …) steht nur im Kalender: kein Eintrag, der Ort darf frei sein (Nutzer 2026-12-25).
 // Unbekannter Typ oder Stand: Der Termin bleibt und nennt, was nicht passt. Reine Funktionen.
 import { applyProfileToState } from './profiles.js';
 import { createStateFromCard } from './cards.js';
@@ -13,8 +14,13 @@ const MS_DAY = 86400000;
 /** So weit voraus werden Termine übernommen (Tage) */
 export const APPOINTMENT_DAYS = 400;
 
+/** Allgemeiner Termin: keine Art eines Eintrags (SESSION_TYPES), steht nur da */
+export const EVENT_TYPE = 'event';
+const EVENT_LABEL = 'Veranstaltung';
+const MAX_NOTE = 2000;
+
 const letters = (raw) => cleanText(raw, 60).toLowerCase().replace(/[^a-zäöüß]/g, '');
-const findType = (raw) => Object.keys(SESSION_TYPES).find(id => letters(SESSION_TYPES[id].label) === letters(raw)) || '';
+const findType = (raw) => (letters(raw) === letters(EVENT_LABEL) ? EVENT_TYPE : Object.keys(SESSION_TYPES).find(id => letters(SESSION_TYPES[id].label) === letters(raw)) || '');
 
 // Schießstand aus Kürzel oder vollem Namen
 function findRange(raw, codes, refs) {
@@ -24,23 +30,28 @@ function findRange(raw, codes, refs) {
 }
 
 /**
- * Termin (core/ics.js) verstehen: { ...Termin, type (Art des Eintrags | ''), typeLabel, name, range | null, card | null, problem }.
+ * Termin (core/ics.js) verstehen: { ...Termin, type (Art des Eintrags | EVENT_TYPE | ''), typeLabel, name, place, range | null, card | null, problem }.
+ * place: Ort zum Anzeigen (Name des Stands, bei einer Veranstaltung auch freier Text);
  * name: Name des Bewerbs, der Weiterbildung …; card: Kombination aus dem Schlüssel; problem: was nicht passt ('' = alles gut).
  */
 export function describeAppointment(raw, codes, refs) {
   const [first, second = '', ...rest] = raw.title.split(/\s+[-–]\s+/);
   const type = findType(first);
   if (!type) {
-    return { ...raw, type: '', typeLabel: 'Termin', name: raw.title || 'Ohne Titel', range: null, card: null, problem: `Typ „${cleanText(first, 30)}“ unbekannt` };
+    return { ...raw, type: '', typeLabel: 'Termin', name: raw.title || 'Ohne Titel', place: '', range: null, card: null, problem: `Typ „${cleanText(first, 30)}“ unbekannt` };
   }
   const place = second.trim();
+  if (type === EVENT_TYPE) {
+    const range = findRange(place, codes, refs);
+    return { ...raw, type, typeLabel: EVENT_LABEL, name: rest.join(' - ').trim(), place: range ? range.name : place, range, card: null, problem: place ? '' : 'Ort fehlt' };
+  }
   const card = cardFromKey(place, codes, refs);
   const parts = place.split('-');
   // Schlüssel mit einem unbekannten Teil: Der Stand (dritter Teil) gilt trotzdem
   const range = findRange(place, codes, refs) || (parts.length === 5 ? findRange(parts[2], codes, refs) : null);
   const problem = !place ? 'Schießstand fehlt' : !range && !card ? `Schießstand „${cleanText(place, 40)}“ unbekannt`
     : parts.length === 5 && !card ? `Schlüssel „${cleanText(place, 40)}“ nicht ganz bekannt` : '';
-  return { ...raw, type, typeLabel: SESSION_TYPES[type].label, name: rest.join(' - ').trim(), range, card, problem };
+  return { ...raw, type, typeLabel: SESSION_TYPES[type].label, name: rest.join(' - ').trim(), place: range ? range.name : '', range, card, problem };
 }
 
 /** Termine ab heute (day: JJJJ-MM-TT), auch schon begonnene von heute */
@@ -63,7 +74,8 @@ export function describeDaysUntil(date, day) {
 export function sanitizeAppointments(list) {
   return (Array.isArray(list) ? list : []).filter(e => e && typeof e === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(e.date)).map(e => ({
     id: cleanText(e.id, 300), date: e.date, time: /^\d{2}:\d{2}$/.test(e.time) ? e.time : '',
-    title: cleanText(e.title, 300), location: cleanText(e.location, 300)
+    title: cleanText(e.title, 300), location: cleanText(e.location, 300),
+    note: String(e.note || '').replace(/[ \t\u00a0]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim().slice(0, MAX_NOTE) // Zeilen bleiben
   })).filter(e => e.id);
 }
 
@@ -109,19 +121,22 @@ export const sanitizeCalendarSource = (raw) => ({ url: normalizeCalendarUrl(raw 
 /** Auftrag für die KI, die Termine in Outlook einträgt: Schreibweise des Titels, Typen und Kürzel der Stände (Nutzer 2026-12-25). */
 export function buildCalendarInstructions(codes, ranges = []) {
   const known = sortByName(ranges).filter(r => codes.range[r.id]).map(r => `- ${codes.range[r.id]} = ${r.name}`);
+  const example = known.length ? codes.range[sortByName(ranges).find(r => codes.range[r.id]).id] : 'FSV';
   return `Trage Schießtermine in meinen Outlook-Kalender „Schießen“ ein.
 
 TITEL – genau in dieser Form, getrennt mit Leerzeichen, Bindestrich, Leerzeichen:
 Typ - Schießstand - Name
 
-TYP – einer von: ${SESSION_TYPE_PICKER_ORDER.map(id => SESSION_TYPES[id].label).join(', ')}
+TYP – einer von: ${SESSION_TYPE_PICKER_ORDER.map(id => SESSION_TYPES[id].label).join(', ')}, ${EVENT_LABEL}
+${EVENT_LABEL} ist alles ohne Schießen, z. B. Weihnachtsfeier oder Reinigungstag; statt des Schießstands geht dort auch ein anderer Ort.
 SCHIESSSTAND – als Kürzel${known.length ? `:\n${known.join('\n')}\nSteht der Ort nicht in der Liste, frag mich nach dem Kürzel.` : ' (ich nenne es dir).'}
 NAME – Name des Bewerbs, Kurses usw.; bei Training weglassen
 
 BEISPIELE
-Bewerb - ${known.length ? codes.range[sortByName(ranges).find(r => codes.range[r.id]).id] : 'FSV'} - Wintercup
-Training - ${known.length ? codes.range[sortByName(ranges).find(r => codes.range[r.id]).id] : 'FSV'}
+Bewerb - ${example} - Wintercup
+Training - ${example}
+${EVENT_LABEL} - ${example} - Weihnachtsfeier
 
 Nenne ich bei einem Training einen Schlüssel aus fünf Teilen (z. B. CS2-K-FSV-25-P10), schreib ihn unverändert anstelle des Schießstands.
-Datum, Beginn und Ende gehören in die Felder des Termins, nicht in den Titel. Ändert sich ein Termin, ändere den vorhandenen, statt einen neuen anzulegen.`;
+Datum, Beginn und Ende gehören in die Felder des Termins, nicht in den Titel, alles Weitere (z. B. Nennschluss) in die Beschreibung. Ändert sich ein Termin, ändere den vorhandenen, statt einen neuen anzulegen.`;
 }

@@ -46,7 +46,7 @@ function readEvents(text) {
       else if (name === 'DTSTART') current.start = parseDate(value);
       else if (name === 'RECURRENCE-ID') current.recurrenceId = parseDate(value);
       else if (name === 'RRULE') current.rule = Object.fromEntries(value.toUpperCase().split(';').map(p => p.split('=')).filter(p => p.length === 2));
-      else if (['UID', 'SUMMARY', 'LOCATION', 'STATUS'].includes(name)) current[name.toLowerCase()] = unescapeText(value);
+      else if (['UID', 'SUMMARY', 'LOCATION', 'STATUS', 'DESCRIPTION'].includes(name)) current[name.toLowerCase()] = unescapeText(value);
     }
   });
   return events.filter(e => e.start);
@@ -112,7 +112,7 @@ export const isIcs = (text) => /^\uFEFF?\s*BEGIN:VCALENDAR/i.test(String(text ||
 
 /**
  * Termine von from bis to (JJJJ-MM-TT, einschließlich), nach Zeit sortiert:
- * [{ id, date: 'JJJJ-MM-TT', time: 'HH:MM' | '' (ganztägig), title, location }]
+ * [{ id, date: 'JJJJ-MM-TT', time: 'HH:MM' | '' (ganztägig), title, location, note }]
  * id: UID, bei Serien mit dem Tag – bleibt beim Verschieben eines Einzeltermins gleich.
  */
 export function parseIcs(text, { from, to }) {
@@ -126,7 +126,7 @@ export function parseIcs(text, { from, to }) {
   const add = (e, at, id) => {
     const date = isoDay(at);
     if (date < from || date > to) return;
-    out.push({ id, date, time: e.start.allDay ? '' : clock(at), title: e.summary || '', location: e.location || '' });
+    out.push({ id, date, time: e.start.allDay ? '' : clock(at), title: e.summary || '', location: e.location || '', note: e.description || '' });
   };
   events.filter(e => (e.status || '').toUpperCase() !== 'CANCELLED').forEach((e, i) => {
     const uid = e.uid || `ohne-uid-${i}`;

@@ -88,6 +88,22 @@ test('Am Tag selbst startet die Zeile den Eintrag, danach öffnet sie ihn', asyn
   await visible(page, 'viewEntry');
 });
 
+test('Veranstaltung: steht nur da, mit Ort und Notiz aus Outlook; auch am Tag selbst kein Eintrag', async ({ page }) => {
+  await serve(page, ics(['v', 0, 'Veranstaltung - FSV - Weihnachtsfeier\r\nDESCRIPTION:Beginn 18:00\\nBuffet'], ['r', 9, 'Veranstaltung - Gasthaus Huber - Reinigungstag']));
+  await setup(page);
+  await page.click('#btnFetchAppointments');
+  await expect(page.locator('#toast')).toContainText('2 Termine geholt');
+  await goHome(page);
+  await expect(home(page)).toContainText(['Heute · VeranstaltungWeihnachtsfeier']);
+  await expect(home(page)).toContainText('FSV Musterstadt');
+  await home(page).click();
+  await visible(page, 'viewAppointments');
+  await expect(page.locator('#appointmentDetail')).toContainText('Beginn 18:00\nBuffet');
+  await expect(page.locator('#btnAppointmentStart')).toBeHidden();
+  await page.click('#btnAppointmentBack');
+  await expect(page.locator('#appointmentsList button').nth(1)).toContainText('Gasthaus Huber');
+});
+
 test('Link nicht direkt ladbar: Kalenderdatei wählen; falscher Link und falsche Datei; Auftrag für Gemini', async ({ page }) => {
   // Abruf vom Kalender-Server abgelehnt (CORS): fetch schlägt fehl, ohne echten Netzfehler in der Konsole
   await page.evaluate(() => { window.fetch = (url, { mode }) => (mode === 'no-cors' ? Promise.resolve() : Promise.reject(new TypeError('Failed to fetch'))); });

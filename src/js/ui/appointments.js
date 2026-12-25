@@ -3,7 +3,7 @@
 // Die App schreibt nichts in den Kalender. Der Link ist eine geteilte Einstellung (calendarSource); die geholten Termine sind
 // nur ein Zwischenspeicher dieses Geräts (Meta appointmentsCache), jedes Gerät holt sie selbst.
 import {
-  APPOINTMENT_DAYS, buildCalendarInstructions, createStateFromAppointment, describeAppointment, describeDaysUntil, findSessionForAppointment,
+  APPOINTMENT_DAYS, buildCalendarInstructions, createStateFromAppointment, describeAppointment, describeDaysUntil, EVENT_TYPE, findSessionForAppointment,
   homeAppointments, normalizeCalendarUrl, sanitizeAppointments, upcomingAppointments
 } from '../core/appointments.js';
 import { dbGetMeta } from '../core/db.js';
@@ -109,7 +109,7 @@ const timeText = (a) => a.time || 'ganztägig';
 function titleOf(a) {
   if (a.name) return a.name;
   if (a.card) return describeCard(a.card, cardRefs()).split(' · ').slice(0, 3).join(' · ');
-  return a.range ? a.range.name : a.typeLabel;
+  return a.place || a.typeLabel;
 }
 
 function openAppointment(id) {
@@ -121,17 +121,18 @@ function openAppointment(id) {
 function appointmentRow(a) {
   const today = getTodayIso();
   const isToday = a.date === today;
+  const starts = isToday && a.type !== EVENT_TYPE; // Veranstaltung: nur ansehen
   const done = isToday ? findSessionForAppointment(store.sessions, a) : null;
   const title = titleOf(a);
   const place = a.problem.replace(/^\S+ (?=„)/, '') || // kurz: „XYZ“ unbekannt
-    (a.range && a.range.name !== title ? a.range.name : '');
+    (a.place !== title ? a.place : '');
   return {
     day: a.date.slice(8), month: formatDay(a.date, { month: 'short' }).replace('.', '').slice(0, 3), isToday, problem: Boolean(a.problem),
     label: isToday ? `Heute · ${a.typeLabel}` : a.typeLabel, title,
     subtitle: [formatDay(a.date, { weekday: 'short' }).replace('.', ''), timeText(a), place].filter(Boolean).join(' · '),
-    action: done ? 'Erfasst ›' : isToday ? 'Starten ›' : describeDaysUntil(a.date, today),
+    action: done ? 'Erfasst ›' : starts ? 'Starten ›' : isToday ? 'Ansehen ›' : describeDaysUntil(a.date, today),
     // Am Tag selbst gleich den Eintrag starten (Nutzer 2026-12-25), schon erfasst: den Eintrag zeigen
-    onClick: () => (done ? openEntryView(done.id, store.activeView) : isToday ? startEntry(a) : openAppointment(a.id))
+    onClick: () => (done ? openEntryView(done.id, store.activeView) : starts ? startEntry(a) : openAppointment(a.id))
   };
 }
 
@@ -196,10 +197,12 @@ function renderDetail(a) {
   addLine(box, titleOf(a), 'text-lg font-bold text-white break-words');
   addLine(box, `${formatDay(a.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · ${a.time ? `${a.time} Uhr` : 'ganztägig'}`, 'text-sm text-slate-300');
   if (a.card) addLine(box, describeCard(a.card, cardRefs()), 'text-sm text-slate-300 break-words');
-  else if (a.range) addLine(box, a.range.name, 'text-sm text-slate-300 break-words');
-  if (a.problem) addLine(box, `${a.problem}. In Outlook ausbessern oder das Kürzel unter Stammdaten → Kürzel anlegen.`, 'text-sm text-amber-300 leading-snug');
+  else if (a.place && a.place !== titleOf(a)) addLine(box, a.place, 'text-sm text-slate-300 break-words');
+  if (a.problem) addLine(box, `${a.problem}. In Outlook ausbessern${a.type && a.type !== EVENT_TYPE ? ' oder das Kürzel unter Stammdaten → Kürzel anlegen.' : ' (Typ - Schießstand - Name).'}`, 'text-sm text-amber-300 leading-snug');
+  if (a.note) addLine(box, a.note, 'pt-1.5 text-sm text-slate-200 whitespace-pre-line break-words');
   if (a.location) addLine(box, `Ort in Outlook: ${a.location}`, 'text-xs text-slate-400 break-words');
   addLine(box, `Titel in Outlook: ${a.title || '–'}`, 'text-xs text-slate-400 break-words');
+  byId('btnAppointmentStart').classList.toggle('hidden', a.type === EVENT_TYPE);
   byId('btnAppointmentStart').textContent = findSessionForAppointment(store.sessions, a) ? 'Eintrag öffnen' : 'Eintrag starten';
 }
 
