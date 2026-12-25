@@ -9,6 +9,8 @@
     Entscheidungen als Optionen mit Empfehlung · Aufwand/Risiko.
   - Bei Abläufen über mehrere Schritte/Bildschirme: klickbarer HTML-Entwurf (privater Link).
 - Nach UI-Änderungen: Screenshot vorher/nachher aus der echten App.
+- Nach Fertigstellung eines Themas (PR gemergt bzw. Aufgabe erledigt, nichts mehr offen):
+  nachfragen, ob die Sitzung archiviert werden soll. Archiviert wird erst nach „ja“.
 
 ## Handoff-Protokoll (HANDOFF.md)
 
