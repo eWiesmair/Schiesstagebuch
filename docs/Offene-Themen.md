@@ -15,12 +15,12 @@ Stand: 2026-12-25. Es ist kein konkreter Fehler bekannt.
 
 | Was | Worauf achten |
 |---|---|
-| PNG teilen (Grafik, Bericht, Trefferbild) | Teilen-Menü muss direkt beim Antippen aufgehen. Umgebaut in #233 (`ui/export.js`, `ui/download.js`); in den Tests nur nachgestellt |
-| Zurück-Taste, Datensatz-Seite, Vorschlagslisten, Feld-Anordnung, Abgleich-Dialoge | Bedienung auf dem kleinen Bildschirm |
-| „Wetter holen“ (Ballistik) | Standort-Freigabe, Antwort von Open-Meteo |
-| Cloud-Abgleich mit dem echten Firebase-Projekt | automatische Tests laufen nur gegen den Emulator |
+| Cloud-Abgleich mit dem echten Firebase-Projekt | automatische Tests laufen nur gegen den Emulator; wichtigster Fall: derselbe Datensatz auf zwei Geräten geändert → Fenster „Cloud abgleichen“ |
 | Ballistik-Abgleich an Messpunkten | noch nie mit echten Treffern geprüft |
 | Scheibenkarten | siehe `HANDOFF.md` |
+
+Am Handy (Android) geprüft und in Ordnung (Nutzer 2026-12-25): „Wetter holen“, PNG teilen, Zurück-Taste, Datensatz-Seite,
+Vorschlagsliste, Feld-Anordnung, Abgleich-Dialog beim Backup.
 
 Angaben, die fehlen:
 - **Constantine 1-8x24:** echtes Sehfeld in m/100 m bei 8×. Eintragen in `core/optics.js` (`fovAtMaxMag`, jetzt 4,7 geschätzt; wirkt nur auf die Ansicht).
