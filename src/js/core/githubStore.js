@@ -2,15 +2,18 @@
 // veröffentlichten Outlook-Kalender ab, die App liest ihn dort (direkt sperrt Microsoft das Laden im Browser).
 // Hier: Einstellungen prüfen, Zugriff über die REST-API (docs.github.com/rest/repos/contents), Zeitplan-Datei, Texte.
 import { bytesToBase64, sanitizeKeyring } from './crypto.js';
+import { sanitizeFirebaseConfig } from './firebaseConfig.js';
 import { cleanText } from './format.js';
 
 // { repo, token, calendar, sentUrl, scheduled, problem,
-//   backup (Schalter), backupKey ({ key, keyring }, nur ohne Cloud-Abgleich), backupAt, backupEntries, backupFailedAt (erster Fehlschlag seither) }
+//   backup (Schalter), backupKey ({ key, keyring }, nur ohne Cloud-Abgleich), backupAt, backupEntries, backupFailedAt (erster Fehlschlag seither),
+//   sentCloud (Firebase-Projekt, dessen Konfiguration dieses Gerät abgelegt hat) }
 // – nur auf diesem Gerät, nie in Backup oder Cloud
 export const GITHUB_STORE_META_KEY = 'githubStore';
 export const CALENDAR_LINK_FILE = 'kalender.json'; // schreibt die App: { url }
 export const CALENDAR_FILE = 'termine.ics';        // schreibt der Zeitplan
 export const SCHEDULE_FILE = '.github/workflows/termine.yml';
+export const CLOUD_FILE = 'cloud.json';            // schreibt die App: { config } für weitere Geräte
 const INFO_FILE = 'LIESMICH.md';
 const API = 'https://api.github.com';
 
@@ -22,6 +25,7 @@ Dieses private Repo gehört zur App „Schießtagebuch“ (Einstellungen → Git
 - \`${CALENDAR_FILE}\`: Kopie des Kalenders, schreibt der Zeitplan
 - \`${SCHEDULE_FILE}\`: Zeitplan, holt den Kalender einmal am Tag
 - \`backup.json\`: verschlüsseltes Backup, schreibt die App
+- \`${CLOUD_FILE}\`: Firebase-Projekt des Cloud-Abgleichs für weitere Geräte (keine Passwörter), schreibt die App
 `;
 
 /** Zeitplan (GitHub Actions). Der Link wird nur als Wert übergeben, nie als Befehl; DTSTAMP ist die Abrufzeit und zählt nicht als Änderung. */
@@ -75,7 +79,7 @@ const parseToken = (raw) => {
 };
 export const isGithubToken = (raw) => Boolean(parseToken(raw));
 
-export const EMPTY_GITHUB_STORE = { repo: '', token: '', calendar: false, sentUrl: '', scheduled: false, problem: '', backup: false, backupKey: null, backupAt: '', backupEntries: 0, backupFailedAt: '' };
+export const EMPTY_GITHUB_STORE = { repo: '', token: '', calendar: false, sentUrl: '', scheduled: false, problem: '', backup: false, backupKey: null, backupAt: '', backupEntries: 0, backupFailedAt: '', sentCloud: '' };
 
 const isoOr = (raw) => (Number.isFinite(Date.parse(raw)) ? String(raw) : '');
 function parseBackupKey(raw) {
@@ -93,7 +97,8 @@ export function sanitizeGithubStore(raw) {
     scheduled: src.scheduled === true, problem: isLastingProblem(src.problem) ? src.problem : '',
     backup: src.backup !== false, // verbunden heißt: sichert von selbst, bis es jemand ausschaltet
     backupKey: parseBackupKey(src.backupKey), backupAt: isoOr(src.backupAt),
-    backupEntries: Number.isInteger(src.backupEntries) ? src.backupEntries : 0, backupFailedAt: isoOr(src.backupFailedAt)
+    backupEntries: Number.isInteger(src.backupEntries) ? src.backupEntries : 0, backupFailedAt: isoOr(src.backupFailedAt),
+    sentCloud: typeof src.sentCloud === 'string' ? src.sentCloud : ''
   };
 }
 
@@ -216,11 +221,29 @@ const readUrl = (text) => {
   try { return String(JSON.parse(text).url || ''); } catch { return ''; }
 };
 
-/** Kalender-Link ablegen. Bei neuem Link verschwindet die alte Kopie, sonst zeigte die App bis zum nächsten Lauf den alten Kalender. */
+/**
+ * Kalender-Link ablegen. Bei neuem Link verschwindet die alte Kopie, sonst zeigte die App bis zum nächsten Lauf den alten Kalender.
+ * Ohne Link holt der Zeitplan nichts mehr; termine.ics bleibt, sie kann von Hand abgelegt sein.
+ */
 export async function sendCalendarUrl(client, url) {
-  if (readUrl(await client.readFile(CALENDAR_LINK_FILE)) === url) return;
+  if (!url) return client.removeFile(CALENDAR_LINK_FILE, 'Kalender-Link entfernt');
+  if (readUrl(await client.readFile(CALENDAR_LINK_FILE)) === url) return undefined;
   await client.removeFile(CALENDAR_FILE, 'Kalender-Link geändert');
-  await client.writeFile(CALENDAR_LINK_FILE, `${JSON.stringify({ url }, null, 2)}\n`, 'Kalender-Link geändert');
+  return client.writeFile(CALENDAR_LINK_FILE, `${JSON.stringify({ url }, null, 2)}\n`, 'Kalender-Link geändert');
+}
+
+/** Firebase-Konfiguration für weitere Geräte: kein Geheimnis (docs/Firebase-Einrichtung.md), geschützt wird über Anmeldung und Regeln */
+export async function readCloudConfig(client) {
+  try {
+    return sanitizeFirebaseConfig(JSON.parse(await client.readFile(CLOUD_FILE))?.config).config;
+  } catch (err) {
+    if (err instanceof SyntaxError) return null;
+    throw err;
+  }
+}
+export async function sendCloudConfig(client, config) {
+  const text = `${JSON.stringify({ config }, null, 2)}\n`;
+  if (await client.readFile(CLOUD_FILE) !== text) await client.writeFile(CLOUD_FILE, text, 'Cloud-Projekt für weitere Geräte');
 }
 
 export const hasSchedule = async (client) => Boolean(await client.readFile(SCHEDULE_FILE));

@@ -1143,6 +1143,7 @@ test('GitHub-Ablage: Backup mit dem Sync-Schlüssel; auf einem Gerät ohne Cloud
   await useGithubFake(page2, fake);
   await gotoSettingsPage(page2, 'github');
   await connectGithub(page2, fake);
+  await page2.click('#btnGithubCloudSkip'); // das Backup öffnet auch ohne Firebase
   await page2.fill('#inputGithubBackupPass', SYNC_PASSWORD);
   await page2.click('#btnGithubBackupPassword');
   await expect(page2.locator('#githubBackupMessage')).toHaveText('Das Passwort ist falsch.');
@@ -1153,5 +1154,55 @@ test('GitHub-Ablage: Backup mit dem Sync-Schlüssel; auf einem Gerät ohne Cloud
   await expect(page2.locator('#sharedImportModal')).toBeVisible();
   await page2.click('#btnSharedImportOk');
   await expect(page2.locator('#toast')).toContainText('Backup: ');
+  await context2.close();
+});
+
+test('Neues Gerät über die GitHub-Ablage: Projekt aus dem Repo, Zugangsdaten eintippen, alles da', async ({ page, browser }) => {
+  const email = `neu-${Date.now()}@example.com`;
+  await createUser(email);
+  const fake = createGithubFake();
+  await openApp(page);
+  await useGithubFake(page, fake);
+  await captureAndSave(page, ['9', 'T']);
+  await setUpDevice(page, email, { first: true });
+  await expect(syncResult(page)).toContainText('hochgeladen');
+  await gotoSettingsPage(page, 'github');
+  await connectGithub(page, fake);
+  await expect(page.locator('#githubStatus')).toHaveText('Verbunden · privat');
+  await expect(page.locator('#githubCloud')).toBeHidden();
+  expect(JSON.parse(fake.files['cloud.json']).config.projectId).toBe(PROJECT);
+  const stored = Object.values(fake.files).join();
+  for (const secret of [email, LOGIN_PASSWORD, SYNC_PASSWORD]) expect(stored).not.toContain(secret);
+
+  const context2 = await browser.newContext({ serviceWorkers: 'block' });
+  const page2 = await context2.newPage();
+  await openApp(page2, { empty: true });
+  await useGithubFake(page2, fake);
+  await gotoSettingsPage(page2, 'github');
+  await connectGithub(page2, fake);
+  await expect(page2.locator('#githubCloud')).toBeVisible();
+  await expect(page2.locator('#githubBackup')).toBeHidden();
+  const fillIn = async (login, pass) => {
+    await page2.fill('#inputGithubCloudEmail', email);
+    await page2.fill('#inputGithubCloudLogin', login);
+    await page2.fill('#inputGithubCloudPass', pass);
+    await page2.click('#btnGithubCloud');
+  };
+  await page2.click('#btnGithubCloud');
+  await expect(page2.locator('#githubCloudMessage')).toContainText('beide Passwörter');
+  await fillIn('falsch-falsch', SYNC_PASSWORD);
+  await expect(page2.locator('#githubCloudMessage')).toHaveText('E-Mail oder Anmelde-Passwort ist falsch.');
+  await fillIn(LOGIN_PASSWORD, 'falsches Sync-Passwort');
+  await expect(page2.locator('#githubCloudMessage')).toHaveText('Das Sync-Passwort ist falsch.');
+  await fillIn(LOGIN_PASSWORD, SYNC_PASSWORD);
+  await expect(page2.locator('#githubCloudDone')).toBeVisible();
+  await expect(page2.locator('#githubCloudDoneData')).toHaveText('1 Eintrag');
+  await expect(page2.locator('#githubCloudDoneBackup')).toContainText('sichert von selbst');
+  await expect(page2.locator('#githubCloudDoneCalendar')).toBeHidden(); // Termine nicht eingeschaltet
+  await expect(page2.locator('#githubCloud')).toBeHidden();
+  await expect(page2.locator('#githubBackupReady')).toBeVisible(); // Schlüssel kommt aus der Cloud, kein weiteres Passwort
+  await expect(page2.locator('#inputGithubCloudPass')).toHaveValue('');
+  await page2.click('#btnGithubCloudHome');
+  await expect(page2.locator('#viewHome')).toBeVisible();
   await context2.close();
 });

@@ -11,6 +11,7 @@ import { GithubError } from '../core/githubStore.js';
 import { store } from '../store.js';
 import { buildBackupJsonString, restoreBackup } from './backup.js';
 import { getCloudContext, waitForCloud } from './cloud.js';
+import { shareCloudConfig } from './githubCloud.js';
 import { isGithubConnected, runGithub, saveGithubStore } from './githubStore.js';
 import { markBackupDone } from './storage.js';
 
@@ -48,6 +49,7 @@ export function saveGithubBackup() {
 async function save() {
   const { repo } = store.githubStore;
   const { key, keyring } = await currentKey();
+  await shareCloudConfig(); // für weitere Geräte
   const savedAt = new Date().toISOString(); // vor dem Lesen: Was danach geändert wird, zählt für das nächste Backup
   const entries = store.sessions.length;
   const text = await packBackup({ text: await buildBackupJsonString(), entries, savedAt, key, keyring });
@@ -65,9 +67,17 @@ let onSaved = () => {};
 
 async function autoBackup() {
   timer = 0;
+  if (!isGithubConnected() || navigator.onLine === false || Date.now() - lastFailure < RETRY_MS) return;
+  try {
+    await shareCloudConfig();
+  } catch (err) {
+    lastFailure = Date.now();
+    if (!(err instanceof GithubError)) console.error('GitHub-Ablage:', err);
+    return;
+  }
   const { backup, backupAt } = store.githubStore;
-  if (!isGithubConnected() || !backup || store.demoActive || !hasBackupKey() || navigator.onLine === false) return;
-  if (Date.now() - lastFailure < RETRY_MS || !isBackupDue({ backupAt, journal: await dbGetJournal(), sessions: store.sessions })) return;
+  if (!backup || store.demoActive || !hasBackupKey()) return;
+  if (!isBackupDue({ backupAt, journal: await dbGetJournal(), sessions: store.sessions })) return;
   try {
     await saveGithubBackup();
   } catch (err) {

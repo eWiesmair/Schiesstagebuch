@@ -219,7 +219,9 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   ist. Repo und Schlüssel bleiben auf dem Gerät (`githubStore`), öffentliche Repos werden abgelehnt.
   **Backup dorthin** von selbst nach Änderungen, höchstens einmal am Tag, dazu „Jetzt sichern“ und „Ältere Stände“ (öffnen den Abgleich-Dialog).
   Verschlüsselt mit dem Sync-Schlüssel der Cloud, ohne Cloud mit eigenem Passwort; das Passwort allein öffnet die Datei. Zählt als Backup,
-  „Backup fällig“ erscheint dann nur, wenn es seit 3 Tagen nicht klappt
+  „Backup fällig“ erscheint dann nur, wenn es seit 3 Tagen nicht klappt.
+  **Neues Gerät:** Nach dem Verbinden kommt das Firebase-Projekt aus dem Repo, mit E-Mail, Anmelde- und Sync-Passwort ist alles eingerichtet.
+  Ohne Kalender-Link zeigt die App eine selbst abgelegte `termine.ics`
 - **Stammdaten** – Waffen (Name, ein oder mehrere Kaliber – z. B. Wechselsystem 9×19 + .22lr, im Setup per
   Schnellauswahl; Waffenart → Waffen-Icon; nach Waffenart gruppiert; **Wartung** auf der Detailseite, siehe unten), Munition
   (Hersteller, Produktlinie, Kaliber, Geschosstyp, Gewicht in gr mit Umrechnung in g, **Geschwindigkeitsklasse**
@@ -579,7 +581,8 @@ src/
                       dopeCardExport (Tafel als Bild/Druck), dope (Messpunkte), truing (Abgleich), weatherDialog (Wetter per Knopf)
       appointments.js Termine: holen (Link, Datei), Startseite, Liste, einzelner Termin, Eintrag starten, Einstellungen
       githubStore.js  GitHub-Ablage: Verbindung des Geräts, Kalender lesen, Hinweis-Symbol; githubPage.js Seite in den Einstellungen;
-                      githubBackup.js sichern und Stände öffnen, githubBackupCard.js Karte dazu
+                      githubBackup.js sichern und Stände öffnen, githubBackupCard.js Karte dazu;
+                      githubCloud.js neues Gerät einrichten (Firebase-Projekt aus dem Repo)
       master.js       Stammdaten-Ansicht (Einstieg)
       itemPage.js     Datensatz-Seite: Details, Bearbeiten, Zurück/Rückfrage, „Verwendet in“ (Arten melden sich mit registerRecordKind an)
       master/         common (Listenzeile, Löschen), weapons, maintenance (Wartung der Waffe: Karte, Fenster, Formular-Felder), optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), combos (Kombinationen + Kontrolltabelle), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, cards (Scheibenkarten + Druckbogen), codes (Kürzel), people, ranges, ammo (Munition); Auswahl der Munition im Editor: ui/ammo.js

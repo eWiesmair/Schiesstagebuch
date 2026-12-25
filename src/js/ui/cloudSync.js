@@ -436,7 +436,7 @@ async function runSyncTask(task, { background = false } = {}) {
 
 /**
  * Automatischen Abgleich anstoßen (reason siehe decideAutoSync). Ohne Verbindung passiert nichts –
- * das Ereignis „online“ holt es nach.
+ * das Ereignis „online“ holt es nach. Voller Abgleich: liefert das Promise bis zum Ende.
  */
 export function requestAutoSync(reason) {
   const ctx = getCloudContext();
@@ -448,21 +448,22 @@ export function requestAutoSync(reason) {
     clearTimeout(auto.timer);
     auto.timer = setTimeout(() => { auto.timer = null; runAutoSync('push'); }, AUTO_SYNC_DEBOUNCE_MS);
   } else if (mode === 'full') {
-    runAutoSync('full');
+    return runAutoSync('full');
   }
+  return undefined;
 }
 
 function runAutoSync(mode) {
-  if (!auto.enabled) return;
+  if (!auto.enabled) return undefined;
   // Läuft ein Abgleich oder ist der Abgleich-Dialog offen: vormerken (die Auswahl soll zum gezeigten Stand passen)
   if (sync.busy || sync.dialogOpen) {
     auto.queued = auto.queued === 'full' || mode === 'full' ? 'full' : 'push';
-    return;
+    return undefined;
   }
   const ctx = getCloudContext();
-  if (!isReady(ctx) || !isOnline()) return;
+  if (!isReady(ctx) || !isOnline()) return undefined;
   if (mode === 'full') auto.lastAttemptAt = Date.now();
-  runSyncTask(() => (mode === 'full' ? autoFullSync(ctx) : pushPending(ctx)), { background: true });
+  return runSyncTask(() => (mode === 'full' ? autoFullSync(ctx) : pushPending(ctx)), { background: true });
 }
 
 function runQueuedAutoSync() {

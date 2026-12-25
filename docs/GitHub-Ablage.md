@@ -26,7 +26,21 @@ Nach ein paar Minuten liegt der Kalender in der Ablage. Danach holt die App ihn 
 Der Zeitplan läuft täglich am frühen Morgen, bei GitHub manchmal verspätet, dazu gleich nach einem neuen Kalender-Link. Soll eine Änderung sofort
 da sein: im Repo unter *Actions* → „Termine holen“ → „Run workflow“, danach in der App „Termine holen“.
 
-**Weiteres Gerät:** dort dasselbe Repo und einen Schlüssel eintragen (am besten einen eigenen), die Schritte 1 und 5 entfallen.
+## Weiteres oder neues Gerät
+
+1. Dort unter **Einstellungen → GitHub-Ablage** dasselbe Repo und einen Schlüssel eintragen (am besten einen eigenen für jedes Gerät).
+2. **Mit Cloud-Abgleich:** Die App findet dein Firebase-Projekt im Repo. E-Mail, Anmelde-Passwort und Sync-Passwort eingeben, „Alles einrichten“.
+   Danach sind Daten, Termine und Backup da. Das geht nur auf der Webseite oder in der installierten App, nicht in der lokalen HTML-Datei.
+3. **Ohne Cloud-Abgleich** (oder „Ohne Cloud weiter“): das Passwort des Backups eingeben und den neuesten Stand öffnen.
+
+Das bisherige Gerät legt das Firebase-Projekt beim Verbinden oder beim nächsten Backup von selbst ab.
+
+## Andere Kalender
+
+- **Mit ICS-Link** (z. B. Google, Apple, Vereinskalender): den Link in der App eintragen, der Zeitplan holt ihn genauso.
+- **Ohne Link:** Leg die Kalenderdatei selbst als `termine.ics` ins Repo (von Hand, mit einem Skript oder einem anderen Gerät) und lass den
+  Kalender-Link in der App leer. Die App zeigt, was dort liegt. Trägst du später einen Link ein, ersetzt der Zeitplan diese Datei.
+- Der Titel heißt immer `Typ - Schießstand - Name`.
 
 ## Backup
 
@@ -35,7 +49,6 @@ da sein: im Repo unter *Actions* → „Termine holen“ → „Run workflow“,
 - **Passwort:** mit Cloud-Abgleich dein Sync-Passwort, du musst nichts eingeben. Ohne Cloud legst du auf der Seite eines fest (mindestens 10 Zeichen).
   Ohne das Passwort ist das Backup nicht lesbar, und es lässt sich nicht zurücksetzen.
 - **Ältere Stände:** zeigt die letzten 30 Backups. „Öffnen“ zeigt wie beim Import zuerst, was sich ändert.
-- **Neues Gerät ohne Cloud:** Repo und Schlüssel eintragen, Passwort eingeben, neuesten Stand öffnen.
 - **Mehrere Geräte ohne Cloud:** Jedes sichert seinen eigenen Stand in dieselbe Datei. Alle Stände bleiben in der Liste.
 - **Passwort geändert:** Ältere Stände öffnet weiterhin das alte Passwort. Geräte, die schon entsperrt sind, brauchen keines.
 - **Passwort vergessen (ohne Cloud):** `backup.json` im Repo löschen, in der App „Trennen“ und neu verbinden, dann ein neues festlegen.
@@ -46,7 +59,8 @@ da sein: im Repo unter *Actions* → „Termine holen“ → „Run workflow“,
 |---|---|---|
 | `kalender.json` | dein ICS-Link | App |
 | `backup.json` | Backup, verschlüsselt; lesbar sind nur Zeitpunkt und Zahl der Einträge | App |
-| `termine.ics` | Kopie des Kalenders, unverschlüsselt | Zeitplan, nur bei Änderungen |
+| `cloud.json` | dein Firebase-Projekt (nicht geheim), keine E-Mail und keine Passwörter | App |
+| `termine.ics` | Kopie des Kalenders, unverschlüsselt | Zeitplan, nur bei Änderungen, oder du selbst |
 | `.github/workflows/termine.yml` | Zeitplan | du (Schritt 5) |
 | `LIESMICH.md` | kurze Beschreibung | App |
 

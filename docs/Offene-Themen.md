@@ -27,9 +27,8 @@ Angaben, die fehlen:
 ## 2. Mögliche nächste Themen
 
 ### GitHub-Ablage
-- Verbinden mit echtem Schlüssel und Abholen des Kalenders klappen (2026-12-25). Am echten Repo noch zu prüfen: täglicher Lauf, Backup und Öffnen eines älteren Stands, vorausgefüllte GitHub-Seiten.
-- Neues Gerät (Entwurf, Nutzer 2026-12-25): Nach dem Verbinden kommt die Firebase-Konfiguration aus dem Repo. E-Mail, Anmelde-Passwort und Sync-Passwort
-  gibt man selbst ein, ebenso Repo und Schlüssel. Zugangsdaten kommen nicht ins Repo.
+- Verbinden mit echtem Schlüssel und Abholen des Kalenders klappen (2026-12-25). Am echten Repo noch zu prüfen: täglicher Lauf, Backup und Öffnen eines älteren Stands, Einrichten eines zweiten Geräts,
+  vorausgefüllte GitHub-Seiten.
 
 ### Ballistik Phase 4
 - Offen aus Phase 2 und 3: Abgleich auch für Seite/Wind (heute nur Höhe), Turm-Faktor, V0-Messreihen (Chrono), Coriolis, aerodynamischer Sprung, Handy-Sensoren.

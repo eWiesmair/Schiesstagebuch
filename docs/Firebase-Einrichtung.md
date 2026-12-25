@@ -72,6 +72,9 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
    installierten App aufgeht, genügt: Die Verbindung gilt für die App, in der du ihn bestätigst – sonst die
    Konfiguration (Schritt 2 unten) dort einfügen; der Code `stb1.…` aus dem Link geht auch im Eingabefeld.
 
+**Oder über die GitHub-Ablage** (falls eingerichtet): Repo und Schlüssel am neuen Gerät eintragen, dann E-Mail, Anmelde- und Sync-Passwort. Siehe
+[GitHub-Ablage.md](GitHub-Ablage.md).
+
 **Oder von Hand:**
 1. Am zweiten Gerät die App über die GitHub-Seite öffnen (am Handy am besten installieren, siehe README).
 2. **Einstellungen → Cloud & Datenbank → Cloud-Abgleich** → dieselbe Konfiguration einfügen (aus der Firebase-Konsole, Schritt 4) →

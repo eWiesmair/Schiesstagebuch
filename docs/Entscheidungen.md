@@ -80,6 +80,9 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Repo und Schlüssel sind gerätebezogen (`githubStore`), nie in Backup oder Cloud. Der Kalender-Link bleibt die geteilte Einstellung, die App legt ihn im Repo ab.
 - Backup (Nutzer 2026-12-25): verschlüsselt mit dem Sync-Schlüssel, der aktuelle Schlüsselbund der Cloud liegt in der Datei bei, ohne Cloud eigenes Passwort;
   von selbst nach Änderungen, höchstens einmal am Tag; zählt für „Backup fällig“ als Backup; ältere Stände (Verlauf bei GitHub) über den Import-Dialog.
+- Neues Gerät (Nutzer 2026-12-25): Im Repo liegt nur die Firebase-Konfiguration. E-Mail, Anmelde-Passwort, Sync-Passwort, Repo und Schlüssel gibt man selbst ein.
+  Verworfen: Zugangsdaten verschlüsselt im Repo, Schlüssel im QR-Code.
+- Die App liest nur `termine.ics`, egal wer sie ablegt; ohne Kalender-Link löscht oder überschreibt sie die Datei nie.
 - Eine Datei, die jedes Mal überschrieben wird: Der Verlauf hebt alle Stände auf. Vor dem Verschlüsseln wird gepackt, damit das Repo klein bleibt.
 - Ohne Cloud gibt es keinen Knopf zum Ändern des Backup-Passworts; der Weg steht in `docs/GitHub-Ablage.md`.
 

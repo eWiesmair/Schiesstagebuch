@@ -245,15 +245,35 @@ function createSyncKey() {
   }).then(() => requestAutoSync('setup'));
 }
 
+async function unlockWith(passphrase) {
+  const keyring = await readKeyring(cloud.user.uid);
+  if (!keyring) {
+    cloud.keyring = false;
+    throw userError('In der Cloud ist kein Sync-Passwort mehr hinterlegt. Bitte neu festlegen.');
+  }
+  await storeLocalKey(await unlockKeyring(keyring, passphrase));
+}
+
+/** Weiteres Gerät in einem Schritt einrichten (GitHub-Ablage): Projekt, Anmeldung, Sync-Passwort, erster Abgleich. Liefert '' oder den Hinweis. */
+export async function setUpCloudDevice({ config, email, password, passphrase }) {
+  if (cloud.busy) return 'Der Cloud-Abgleich ist gerade beschäftigt. Bitte gleich noch einmal.';
+  await run(async () => {
+    if (!cloud.config || cloud.config.projectId !== config.projectId) await adoptConfig(config);
+    if (cloud.connecting) await cloud.connecting;
+    await connectCloud(cloud.config);
+    cloud.user = await cloudSignIn(email, password);
+    cloud.rules = 'unknown';
+    await refreshRemoteState();
+    if (cloud.rules !== 'ok') throw userError(describeRulesStatus(cloud.rules));
+    await unlockWith(passphrase);
+  });
+  if (!cloud.error) await requestAutoSync('setup');
+  return cloud.error;
+}
+
 function unlockSyncKey() {
   return run(async () => {
-    const keyring = await readKeyring(cloud.user.uid);
-    if (!keyring) {
-      cloud.keyring = false;
-      throw userError('In der Cloud ist kein Sync-Passwort mehr hinterlegt. Bitte neu festlegen.');
-    }
-    const key = await unlockKeyring(keyring, byId('inputCloudPassUnlock').value);
-    await storeLocalKey(key);
+    await unlockWith(byId('inputCloudPassUnlock').value);
     byId('inputCloudPassUnlock').value = '';
     showToast('Cloud-Abgleich entsperrt');
   }).then(() => requestAutoSync('setup'));
