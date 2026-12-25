@@ -5,6 +5,7 @@ test('Start zeigt den Home-Screen', async ({ page }) => {
   for (const id of ['homeTileEditor', 'homeTileLogbook', 'homeTileMaster', 'homeTileStats', 'homeTileProof', 'homeTileBackup']) {
     await visible(page, id);
   }
+  await expect(page.locator('section[aria-labelledby="homeGroupEval"] .home-row')).toContainText(['Tagebuch', 'Analyse', 'Nachweis']);
   await expect(page.locator('#homeRecent')).toBeHidden(); // ohne Einträge kein „Zuletzt“
   await expect(page.locator('#homeKpiEntries')).toHaveText('0');
   await expect(page.locator('#homeBackupBadge')).toBeHidden();

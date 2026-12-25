@@ -37,8 +37,8 @@ Details: [docs/Speicherkonzept.md](docs/Speicherkonzept.md); Performance bei vie
 ## Funktionen
 
 Beim Start erscheint ein **Home-Screen**: oben Kennzahlen (Einträge, Schuss und Termine der letzten 12 Monate) mit
-Trend und kleiner Kurve der zuletzt geschossenen Disziplin (antippen → Analyse), darunter groß **Erfassen** und **Tagebuch** (mit der Funktion „Ballistik“ steht dort **Ballistik**, Tagebuch als Zeile darunter), dann **Zuletzt** (die drei
-neuesten Einträge, antippen öffnet den Eintrag, „Zurück“ führt zur Startseite) und gruppiert **Auswerten** (Analyse,
+Trend und kleiner Kurve der zuletzt geschossenen Disziplin (antippen → Analyse), darunter groß **Erfassen** (mit der Funktion „Ballistik“ daneben **Ballistik**), dann **Zuletzt** (die drei
+neuesten Einträge, antippen öffnet den Eintrag, „Zurück“ führt zur Startseite) und gruppiert **Auswerten** (Tagebuch, Analyse,
 Nachweis) sowie **Verwalten** (Stammdaten, Einstellungen). Warnungen stehen als Abzeichen am Ziel („⚠ Backup“ bei
 Einstellungen, „⚠ Frist fällig“ beim Nachweis). Eine Navigationsleiste gibt es nicht – das Logo links oben
 führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte). Die Zurück-Taste des Handys bzw.

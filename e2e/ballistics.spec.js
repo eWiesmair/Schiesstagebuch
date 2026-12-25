@@ -330,15 +330,16 @@ async function outNumber(page, i) {
 test('Ballistik-Rechner: Kachel, Turm/Absehen mit SFP, Wind als Uhrzeit, Schusstafel – Eingaben bleiben auf dem Gerät', async ({ page }) => {
   await expect(page.locator('#homeTileBallistics')).toBeHidden();
   await expect(page.locator('#homeTileLogbook')).toBeVisible();
-  await expect(page.locator('#homeRowLogbook')).toBeHidden();
+  // ohne Ballistik: Erfassen über die ganze Breite (so breit wie die Gruppen darunter)
+  const width = async id => (await page.locator(id).boundingBox()).width;
+  expect(Math.abs(await width('#homeTileEditor') - await width('#homeTileLogbook'))).toBeLessThan(4);
   await enableBallistics(page);
-  // Ballistik-Kachel steht neben Erfassen, Tagebuch rückt in die Zeile darunter
-  await expect(page.locator('#homeTileLogbook')).toBeHidden();
-  await expect(page.locator('#homeRowLogbook')).toBeVisible();
-  await expect(page.locator('#homeLogbookRowInfo')).toHaveText('Noch keine Einträge');
+  // Ballistik-Kachel steht neben Erfassen, Tagebuch bleibt unter „Auswerten“
+  await expect(page.locator('#homeTileLogbook')).toBeVisible();
+  await expect(page.locator('#homeLogbookInfo')).toHaveText('Noch keine Einträge');
   const [editorBox, ballisticsBox] = [await page.locator('#homeTileEditor').boundingBox(), await page.locator('#homeTileBallistics').boundingBox()];
   expect(Math.abs(editorBox.y - ballisticsBox.y)).toBeLessThan(2);
-  await page.click('#homeRowLogbook');
+  await page.click('#homeTileLogbook');
   await visible(page, 'viewLogbook');
   await goHome(page);
   // ohne Kombination führt die Kachel zu den Kombinationen
@@ -400,13 +401,13 @@ test('Ballistik-Rechner: Kachel, Turm/Absehen mit SFP, Wind als Uhrzeit, Schusst
   await expect(page.locator('#balTableBody tr')).toHaveCount(4);
   await expect(page.locator('#balWindText')).toHaveText('3,0 m/s voll von links (9 Uhr)');
 
-  // Zurück-Taste → Startseite; Funktion aus → Kachel weg, Tagebuch wieder als Kachel neben Erfassen
+  // Zurück-Taste → Startseite; Funktion aus → Kachel weg, Erfassen wieder über die ganze Breite
   await page.goBack();
   await visible(page, 'viewHome');
   await enableBallistics(page, false);
   await expect(page.locator('#homeTileBallistics')).toBeHidden();
   await expect(page.locator('#homeTileLogbook')).toBeVisible();
-  await expect(page.locator('#homeRowLogbook')).toBeHidden();
+  await expect(page.locator('#homeTileEditor')).toHaveAttribute('data-wide', '');
 });
 
 test('Absehen-Grafik: X an der richtigen Stelle, Vollbild mit Zoom, Zurück schließt nur das Vollbild', async ({ page }) => {

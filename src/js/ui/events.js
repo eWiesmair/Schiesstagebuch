@@ -14,7 +14,7 @@ export function bindNavigationEvents() {
   registerView('home', { render: renderHomeView });
   // Navigation: Logo links oben -> Home-Screen, von dort in die Bereiche
   [
-    ['btnHeaderHome', 'home'], ['homeTileLogbook', 'logbook'], ['homeRowLogbook', 'logbook'],
+    ['btnHeaderHome', 'home'], ['homeTileLogbook', 'logbook'],
     ['homeTileMaster', 'master'], ['homeTileStats', 'stats'], ['homeTileProof', 'proof'],
     ['homeTileBackup', 'backup'], ['homeTrendLink', 'stats'], ['homeRecentAll', 'logbook']
   ].forEach(([id, view]) => byId(id).addEventListener('click', () => switchView(view)));
