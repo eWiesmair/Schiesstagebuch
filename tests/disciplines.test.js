@@ -84,12 +84,10 @@ describe('Analysen der Startseite (recentTrends)', () => {
     expect(recentTrends(list, [], 1)[0].trend.verdict).toBe('stable');
   });
 
-  it('noch keine mit genug Einträgen: nur die zuletzt geschossene mit Ergebnis', () => {
+  it('noch keine mit genug Einträgen: leer (Startseite zeigt den Hinweis); Einträge ohne Treffer zählen nicht', () => {
     expect(recentTrends([])).toEqual([]);
-    const res = recentTrends([session(), session({ distance: '50m' }), session({ distance: '100m', rounds: [['', '']] })]);
-    expect(res).toHaveLength(1);
-    expect(res[0].discipline.title).toBe('50 m');
-    expect(res[0].trend.verdict).toBe('insufficient');
+    expect(recentTrends([...many(5), ...many(5, { distance: '50m' }), ...many(9, { distance: '100m', rounds: [['', '']] })])).toEqual([]);
+    expect(recentTrends([...many(5), session({ rounds: [['', '']] }), session()])).toHaveLength(1);
   });
 });
 

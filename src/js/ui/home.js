@@ -7,10 +7,11 @@ import { summarizeEntry } from '../core/entry.js';
 import { formatCount, formatDateTime, formatShortDate, formatUpTo, plural } from '../core/format.js';
 import { cloneSessionToEditor, getTodayIso, getWeaponLabel } from '../core/model.js';
 import { summarizeActivity } from '../core/record.js';
+import { isShootingSession } from '../core/sessionType.js';
 import { ballisticsHomeInfo } from './ballistics.js';
 import { currentBackupReminder } from './backupReminder.js';
 import { averageValue, getMetric, measuredItems, recentTrends, shortVerdict } from '../core/disciplines.js';
-import { sparklinePoints } from '../core/trend.js';
+import { sparklinePoints, TREND_MIN_ENTRIES } from '../core/trend.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
 import { openEntryView } from './entryView.js';
@@ -69,8 +70,8 @@ function setBadge(id, text) {
 }
 
 // Zeile eines Blocks, überall gleich: links Datum, Kurve oder Balken (left: Element), Mitte Kopfzeile/Titel/Details, rechts Ergebnis.
-// valueId: feste ID der Zahl (Tests)
-function addRow(list, { left, label = '', labelCls = 'text-slate-500', title, subtitle = '', value = '', note = '', valueId = '', ariaLabel = '', onClick }) {
+// valueId: feste ID der Zahl (Tests); wrap: Details umbrechen statt kürzen
+function addRow(list, { left, wrap = false, label = '', labelCls = 'text-slate-500', title, subtitle = '', value = '', note = '', valueId = '', ariaLabel = '', onClick }) {
   const row = document.createElement('button');
   row.type = 'button';
   row.className = 'w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-tactical-850 transition touch-manipulation';
@@ -79,7 +80,7 @@ function addRow(list, { left, label = '', labelCls = 'text-slate-500', title, su
   const mid = addSpan(row, 'flex-1 min-w-0');
   if (label) addSpan(mid, `block text-[10px] font-bold tracking-wider uppercase ${labelCls}`, label);
   addSpan(mid, 'block text-sm font-bold text-white truncate', title);
-  if (subtitle) addSpan(mid, 'block text-xs text-slate-400 truncate', subtitle);
+  if (subtitle) addSpan(mid, `block text-xs text-slate-400${wrap ? '' : ' truncate'}`, subtitle);
   if (value || note) {
     const res = addSpan(row, 'shrink-0 text-right');
     if (value) addSpan(res, 'block font-condensed text-lg font-bold leading-tight text-gold-300', value).id = valueId;
@@ -133,18 +134,30 @@ function renderRecent(sessions) {
 
 // Analyse: Entwicklung der zuletzt geschossenen Disziplinen (nie über Waffen oder Distanzen gemischt)
 function renderTrends(sessions) {
-  renderBlock('homeTrends', recentTrends(sessions, store.customWeapons, store.homeOptions.trends).map(({ discipline, trend }) => {
+  const max = store.homeOptions.trends;
+  const trends = recentTrends(sessions, store.customWeapons, max);
+  if (!trends.length) {
+    renderBlock('homeTrends', max > 0 && sessions.some(isShootingSession) ? [trendsPendingRow()] : []);
+    return;
+  }
+  renderBlock('homeTrends', trends.map(({ discipline, trend }) => {
     const { short } = getMetric(discipline);
     const values = measuredItems(discipline).slice(-SPARK_POINTS).map(i => i.value);
-    const compared = trend.verdict !== 'insufficient';
     return {
-      left: graph(values.length < 2 ? '' : `<polyline fill="none" stroke="#E2B862" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${sparklinePoints(values, GRAPH_W, GRAPH_H)}"/>`),
+      left: graph(`<polyline fill="none" stroke="#E2B862" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${sparklinePoints(values, GRAPH_W, GRAPH_H)}"/>`),
       label: shortVerdict(trend), labelCls: VERDICT_CLS[trend.verdict], title: discipline.weapon, subtitle: `${discipline.title} · ${discipline.subtitle}`,
-      value: short(averageValue(trend.recent)), note: compared ? `davor ${short(trend.previousAvg).replace('Ø ', '')}` : 'bisher',
+      value: short(averageValue(trend.recent)), note: `davor ${short(trend.previousAvg).replace('Ø ', '')}`,
       onClick: () => openDiscipline(discipline.key)
     };
   }));
 }
+
+// Noch keine Disziplin mit genug Einträgen: Hinweis, was für die erste Einschätzung fehlt (Nutzer 2026-12-25)
+const trendsPendingRow = () => ({
+  left: graph('<polyline fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round" stroke-linejoin="round" points="2,23 10,19 18,21 28,10 38,5"/>'),
+  title: `Einschätzung ab ${TREND_MIN_ENTRIES} gleichen Einträgen`, subtitle: 'Gleiche Waffe, Distanz und Scheibe, mit erfassten Treffern', wrap: true,
+  onClick: () => switchView('stats')
+});
 
 // Ein Balken je Monat; Monate ohne Wert als grauer Strich
 function monthBars(months) {

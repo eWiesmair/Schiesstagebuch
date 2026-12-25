@@ -24,10 +24,12 @@ test('Startseite: Tagebuch, Analyse und Nachweis – Zeilen öffnen das Ziel, �
   await expect(page.locator('#homeActivityList > button').first()).toContainText('gesamt 2');
   await expect(page.locator('#homeActivityList rect')).toHaveCount(36); // je Kennzahl ein Balken je Monat
   const trends = page.locator('#homeTrendsList > button');
-  await expect(trends).toHaveCount(1); // noch keine Einschätzung: nur die zuletzt geschossene Disziplin
-  await expect(trends).toContainText('noch 4 Einträge');
-  await expect(trends).toContainText('ohne Distanz');
+  await expect(trends).toHaveCount(1); // noch keine Einschätzung: Hinweis statt einzelner Disziplin
+  await expect(trends).toHaveText('Einschätzung ab 6 gleichen EinträgenGleiche Waffe, Distanz und Scheibe, mit erfassten Treffern');
   await expect(trends.locator('polyline')).toBeVisible();
+  await trends.click();
+  await visible(page, 'statsOverview');
+  await goHome(page);
 
   const rows = page.locator('#homeRecentList > button');
   await expect(rows).toHaveCount(2);
