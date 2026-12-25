@@ -1045,6 +1045,9 @@ test('Kombination mit Messpunkten und Abgleich, Kürzel und Scheibenkarte kommen
   await openApp(page);
   await writeMeta(page, 'customCombos', [combo]);
   await writeMeta(page, 'shortCodes', shortCodes);
+  const calendarSource = { url: 'https://kalender.invalid/calendar.ics' };
+  await writeMeta(page, 'appointmentsEnabled', true);
+  await writeMeta(page, 'calendarSource', calendarSource);
   await writeMeta(page, 'targetCards', [card]);
   await page.reload();
   await expect(page.locator('#viewHome')).toBeVisible();
@@ -1061,6 +1064,8 @@ test('Kombination mit Messpunkten und Abgleich, Kürzel und Scheibenkarte kommen
   expect(combos[0].dope).toEqual(combo.dope);
   expect(combos[0].truing).toEqual(combo.truing);
   expect(await readMeta(page2, 'shortCodes')).toEqual(shortCodes);
+  expect(await readMeta(page2, 'appointmentsEnabled')).toBe(true);
+  expect(await readMeta(page2, 'calendarSource')).toEqual(calendarSource);
   expect(await readMeta(page2, 'targetCards')).toEqual([card]);
   await context2.close();
 });

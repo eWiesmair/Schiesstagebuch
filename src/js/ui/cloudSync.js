@@ -23,6 +23,7 @@ import { formatDateTime, plural } from '../core/format.js';
 import { sanitizeJournal } from '../core/journal.js';
 import { deleteAllRecords, listRecords, listRecordsSince, putRecord } from '../cloud/firebase.js';
 import { refreshAfterMasterImport } from './masterRefresh.js';
+import { refreshAppointmentsIfStale } from './appointments.js';
 import { getCloudContext, waitForCloud } from './cloud.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
@@ -313,6 +314,7 @@ async function reloadFromDb() {
   applyIncomingRecordOptions(); // offener Trainingsnachweis-Dialog
   await refreshAfterMasterImport(); // zeichnet auch das Erfassen neu (MantisX-Karte je nach Einstellung)
   refreshView('backup'); // Schalter in den Einstellungen
+  refreshAppointmentsIfStale(); // Kalender-Link von einem anderen Gerät
 }
 
 // Wartende Datensätze nach einem Abgleich: vollständig gelesen → genau die neu erkannten; nur Änderungen gelesen →

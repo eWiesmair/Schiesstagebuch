@@ -254,7 +254,7 @@ const RECORD_OPTION_LABELS = {
   showClubConfirmation: 'Bestätigung des Vereins', excludedClubIds: 'Abgewählte Vereine'
 };
 // Einstellungen aus mehreren Feldern: Bezeichnung je Feld
-const OPTION_LABELS = { recordOptions: RECORD_OPTION_LABELS, homeOptions: HOME_OPTION_LABELS, shortCodes: SHORT_CODE_LABELS };
+const OPTION_LABELS = { recordOptions: RECORD_OPTION_LABELS, homeOptions: HOME_OPTION_LABELS, shortCodes: SHORT_CODE_LABELS, calendarSource: { url: 'Link' } };
 
 export function settingChanges(key, from, to) {
   const show = (v) => (typeof v === 'boolean' ? (v ? 'ein' : 'aus') : v === null || v === undefined ? 'nicht gesetzt' : v === 0 ? 'aus'

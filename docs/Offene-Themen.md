@@ -15,6 +15,7 @@ Stand: 2026-12-25. Es ist kein konkreter Fehler bekannt.
 |---|---|
 | Cloud-Abgleich mit dem echten Firebase-Projekt | automatische Tests laufen nur gegen den Emulator; wichtigster Fall: derselbe Datensatz auf zwei Geräten geändert → Fenster „Cloud abgleichen“. Verschoben, bis der Nutzer ein zweites Gerät einsetzt (2026-12-25) |
 | Ballistik-Abgleich an Messpunkten | noch nie mit echten Treffern geprüft (Treffer bestätigen → Abgleichen) |
+| Termine aus Outlook | noch mit keinem echten Link geprüft: Erlaubt Microsoft das Laden im Browser (CORS)? Sonst „Datei herunterladen“ und „Kalenderdatei wählen“. Der Nutzer schickt den Link noch (2026-12-25) |
 | Scheibenkarten, Druckgröße | Karte muss ausgedruckt 85 × 55 mm groß sein; fünfteiliges Kürzel ist kleiner gedruckt: Liest die KI es am Foto sicher? |
 
 Am Handy (Android) geprüft und in Ordnung (Nutzer 2026-12-25): „Wetter holen“, PNG teilen, Zurück-Taste, Datensatz-Seite,
@@ -25,15 +26,6 @@ Angaben, die fehlen:
 - **MantisX:** Einheiten von `rw` (Rückstoß-Breite), `mr` (Mündungshub) und „Angle“ an einem echten Export prüfen.
 
 ## 2. Mögliche nächste Themen
-
-### Termine aus Outlook (Nutzer 2026-12-25: Entwurf freigegeben, als eigener PR in Arbeit)
-- Eigener Kalender in outlook.com, als ICS-Link veröffentlicht. Die App liest nur; angelegt und geändert wird in Outlook, auch die Erinnerungen.
-- Titel `Typ - Stand - Name`, nur die ersten beiden „ - “ trennen. Typen: Training, Bewerb, Weiterbildung, Siegerehrung, DryFire. Statt des Stands geht der
-  ganze Schlüssel (`Training - CS2-K-FSV-25-P10`). Unbekannter Typ oder Stand: mit Hinweis zeigen, nicht weglassen.
-- Funktion „Termine“ in den Einstellungen, anfangs aus: Kalender-Link, „Termine holen“, „Auftrag für Gemini“ (Text zum Kopieren).
-- Startseite unter Erfassen: nächster Termin, dazu der nächste Bewerb, falls ein anderer; „Alle ›“ öffnet die Liste nach Monaten; Zeile öffnet den Termin, am Tag selbst gleich den Eintrag.
-- Verschobene Termine aktualisieren (UID), nicht doppelt anlegen. Offen: Erlaubt Microsoft das Laden im Browser (CORS)? Sonst Datei laden und wählen.
-- Verworfen: Microsoft-Anmeldung (braucht ein Entra-Verzeichnis, Zugang im Browser hält rund 24 Stunden).
 
 ### Startseite: „Auswerten“ kürzen (Vorschlag an den Nutzer, offen)
 - Tagebuch, Analyse und Nachweis sind auch über „Alle ›“ erreichbar. Zu beachten: Frist-Abzeichen und ausgeblendete Blöcke.

@@ -7,8 +7,8 @@ import { getSharedSetting, readSharedSetting, SHARED_SETTING_KEYS } from '../src
 describe('Geteilte Einstellungen (eine Tabelle)', () => {
   it('Journal und Backup leiten Typ, Standard und Bezeichnung aus der Tabelle ab', () => {
     expect(Object.keys(SYNC_SETTINGS)).toEqual(SHARED_SETTING_KEYS);
-    expect(SYNC_SETTINGS).toEqual({ mantisEnabled: 'boolean', laserEnabled: 'boolean', ballisticsEnabled: 'boolean', recordOptions: 'object', homeOptions: 'object', shortCodes: 'object' });
-    expect(BACKUP_SETTING_DEFAULTS).toEqual({ mantisEnabled: false, laserEnabled: false, ballisticsEnabled: false, recordOptions: DEFAULT_RECORD_OPTIONS, homeOptions: { entries: 3, trends: 3 },
+    expect(SYNC_SETTINGS).toEqual({ mantisEnabled: 'boolean', laserEnabled: 'boolean', ballisticsEnabled: 'boolean', appointmentsEnabled: 'boolean', calendarSource: 'object', recordOptions: 'object', homeOptions: 'object', shortCodes: 'object' });
+    expect(BACKUP_SETTING_DEFAULTS).toEqual({ mantisEnabled: false, laserEnabled: false, ballisticsEnabled: false, appointmentsEnabled: false, calendarSource: { url: '' }, recordOptions: DEFAULT_RECORD_OPTIONS, homeOptions: { entries: 3, trends: 3 },
       shortCodes: { weapon: {}, caliber: {}, range: {}, target: {}, ammo: {} } });
     expect(BACKUP_SETTING_LABELS.recordOptions).toBe('Optionen des Trainingsnachweises');
     expect(getSharedSetting('autoSync')).toBeNull(); // gerätebezogen, nicht geteilt

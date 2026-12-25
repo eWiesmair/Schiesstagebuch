@@ -4,6 +4,7 @@ import { countChangesSince, describeStorageLocation, detectBrowser } from '../co
 import { store } from '../store.js';
 import { renderDisciplineUI } from './discipline.js';
 import { renderLaserImport, renderMantisImport } from './mantisImport.js';
+import { refreshAppointmentsIfStale, renderAppointmentSettings } from './appointments.js';
 import { setSectionSummary } from './collapsible.js';
 import { byId } from './dom.js';
 import { renderHeaderHints } from './headerHints.js';
@@ -95,7 +96,8 @@ async function setBackupReminderEnabled(enabled) {
 const FEATURE_TOGGLES = [
   { key: 'mantisEnabled', toggleId: 'toggleMantis', after: () => { renderDisciplineUI(); renderMantisImport(); } },
   { key: 'laserEnabled', toggleId: 'toggleLaser', after: () => renderLaserImport() },
-  { key: 'ballisticsEnabled', toggleId: 'toggleBallistics', after: () => renderBallisticsUI() }
+  { key: 'ballisticsEnabled', toggleId: 'toggleBallistics', after: () => renderBallisticsUI() },
+  { key: 'appointmentsEnabled', toggleId: 'toggleAppointments', after: () => { renderAppointmentSettings(); refreshAppointmentsIfStale(); } }
 ];
 
 /** Schalter der Funktionen auf den Stand der Einstellungen */

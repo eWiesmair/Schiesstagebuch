@@ -4,6 +4,7 @@
 import { store } from '../store.js';
 import { renderAboutCard } from './about.js';
 import { renderBackupStatus } from './backup.js';
+import { renderAppointmentSettings } from './appointments.js';
 import { renderCloudSection } from './cloud.js';
 import { setSectionOpen, setSectionSummary } from './collapsible.js';
 import { renderDbCounts } from './dbView.js';
@@ -22,6 +23,7 @@ import { renderTrashSection } from './trash.js';
 function renderFeaturesPage() {
   renderFeatureToggles();
   renderBallisticsUI();
+  renderAppointmentSettings();
   setSectionSummary('featureKi', 'Verfügbar', 'ok');
   renderMantisImport();
   renderLaserImport();

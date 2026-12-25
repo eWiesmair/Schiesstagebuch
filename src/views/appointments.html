@@ -1,0 +1,26 @@
+    <!-- ================= TERMINE (Funktion „Termine“, aus dem Outlook-Kalender) ================= -->
+    <!-- Liste nach Monaten und einzelner Termin („appointments:detail“); Steuerung: ui/appointments.js -->
+    <main id="viewAppointments" class="hidden">
+      <div id="appointmentsListPage" class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-bold text-white">Termine</h2>
+            <p id="appointmentsStatus" class="text-[11px] text-slate-400"></p>
+          </div>
+          <button id="btnAppointmentsRefresh" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-xs font-bold text-gold-300 transition active:scale-95 touch-manipulation">Aktualisieren</button>
+        </div>
+        <div id="appointmentsList" class="space-y-4"></div>
+      </div>
+      <div id="appointmentsDetailPage" class="hidden space-y-4">
+        <div class="flex items-center gap-3">
+          <button id="btnAppointmentBack" type="button" aria-label="Zurück zu den Terminen" class="shrink-0 w-10 h-10 rounded-xl bg-tactical-900 hover:bg-tactical-800 border border-white/10 flex items-center justify-center transition active:scale-95">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <h2 class="text-lg font-bold text-white">Termin</h2>
+        </div>
+        <section class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-4">
+          <div id="appointmentDetail" class="space-y-1.5"></div>
+          <button id="btnAppointmentStart" type="button" class="w-full py-2.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition active:scale-95"></button>
+        </section>
+      </div>
+    </main>

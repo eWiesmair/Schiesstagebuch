@@ -129,10 +129,10 @@ z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 | `shooterProfile` | Schützendaten (Meta `shooterProfile`) | Abgleich-Dialog (Unterschied je Feld) |
 | `authorityLog` | Behördenkontakte | Abgleich-Dialog (Zeiten aus `updatedAt`) |
 | `mantisDeletedIds` | MantisX-IDs gelöschter Einträge (Laser Academy mit Präfix `la:`) | immer Vereinigung (nur Info-Zeile) |
-| `settings` | `mantisEnabled`, `laserEnabled`, `ballisticsEnabled`, `recordOptions`, `homeOptions`, `shortCodes` = Kürzel der Stammdaten (wie Cloud-Abgleich); ältere Backups ggf. mit `afterSaveOffer` (entfernt, wird übergangen) | Abgleich-Dialog: hier nicht gesetzte, vom Standard abweichende angehakt; abweichende nach `changedAt` |
+| `settings` | `mantisEnabled`, `laserEnabled`, `ballisticsEnabled`, `recordOptions`, `homeOptions`, `shortCodes` = Kürzel der Stammdaten, `appointmentsEnabled`, `calendarSource` = Kalender-Link `{ url }` (steht im Klartext in der Datei: Wer ihn kennt, sieht den veröffentlichten Kalender) (wie Cloud-Abgleich); ältere Backups ggf. mit `afterSaveOffer` (entfernt, wird übergangen) | Abgleich-Dialog: hier nicht gesetzte, vom Standard abweichende angehakt; abweichende nach `changedAt` |
 | `changedAt` | Änderungszeiten „Art:ID“ → ISO-Zeit aus dem Änderungsprotokoll (Stammdaten außer Behördenkontakte, Schützendaten, Einstellungen; ab Backup-Format 2, fehlt bei älteren Backups) | nur Vergleich („Backup neuer“ / „Gerät neuer“) |
 
-Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `importNamesFilled`, `importUndo` (Schnappschuss vor dem letzten Import), `demoData` (Merker „Demo-Daten geladen“), `ballisticsCalc` (Eingaben des Ballistik-Rechners inkl. Wetter/Luftfeuchte, Turm-Klicks „Kombiniert“, Absehen-Darstellung; kein Standort), Cloud-Konfiguration/-Schlüssel/-Lesezeiger, automatischer Abgleich,
+Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `importNamesFilled`, `importUndo` (Schnappschuss vor dem letzten Import), `demoData` (Merker „Demo-Daten geladen“), `ballisticsCalc` (Eingaben des Ballistik-Rechners inkl. Wetter/Luftfeuchte, Turm-Klicks „Kombiniert“, Absehen-Darstellung; kein Standort), `appointmentsCache` (geholte Termine, Kopie des Outlook-Kalenders), Cloud-Konfiguration/-Schlüssel/-Lesezeiger, automatischer Abgleich,
 Änderungsprotokoll, Papierkorb, Entwurf.
 
 ### Ebene 4 – Abgleich zwischen Geräten/Adressen

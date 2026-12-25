@@ -1,5 +1,6 @@
 import { DEFAULT_HOME_OPTIONS } from './core/homeOptions.js';
 import { DEFAULT_SHORT_CODES } from './core/shortCodes.js';
+import { DEFAULT_CALENDAR_SOURCE } from './core/appointments.js';
 import { createNewEditorState } from './core/model.js';
 
 // Gemeinsamer, veränderlicher Anwendungszustand aller UI-Module.
@@ -20,6 +21,9 @@ export const store = {
   recordOptions: null,      // Trainingsnachweis: zuletzt gewählte Optionen
   homeOptions: DEFAULT_HOME_OPTIONS, // Einstellungen → Startseite: Zeilen je Block (nie verändern, immer ersetzen)
   shortCodes: DEFAULT_SHORT_CODES, // Stammdaten → Kürzel (core/shortCodes.js; nie verändern, immer ersetzen)
+  appointmentsEnabled: false, // Einstellungen → Funktionen → Termine
+  calendarSource: DEFAULT_CALENDAR_SOURCE, // Kalender-Link { url } (core/appointments.js)
+  appointments: { url: '', events: [], fetchedAt: '', blocked: false }, // geholte Termine, Zwischenspeicher dieses Geräts (Meta appointmentsCache)
   authorityLog: [],         // Nachweis: Behördenkontakte & Kontrollen (neueste zuerst)
   trash: [],                // Papierkorb: gelöschte Einträge [{ id, deletedAt, session }] (30 Tage)
   lastBackupAt: null,

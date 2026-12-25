@@ -4,6 +4,7 @@ import { applyProfileToState, findProfileForState } from './core/profiles.js';
 import { cloneSessionToEditor, createNewEditorState } from './core/model.js';
 import { linkSessionRefs } from './core/refs.js';
 import { store } from './store.js';
+import { bindAppointmentEvents, loadAppointmentsCache, refreshAppointmentsIfStale } from './ui/appointments.js';
 import { bindAboutEvents, initAppInfo } from './ui/about.js';
 import { bindBackButton } from './ui/backButton.js';
 import { loadDraftFromLocal } from './ui/draft.js';
@@ -60,7 +61,7 @@ const BIND_EVENTS = [
   bindNavigationEvents, bindDialogEvents, bindEditorEvents, bindExportEvents, bindLogbookEvents, bindStatsEvents,
   bindBackupEvents, bindSettingsNav, bindStorageEvents, bindAboutEvents, bindMasterEvents, bindEntryEvents, bindRecordEvents, bindProofEvents,
   bindCloudEvents, bindShotPlotEvents, bindShotLinkEvents, bindCardLinkEvents, bindMantisImportEvents, bindMoveRunEvents, bindSharedImportEvents, bindDeviceLinkEvents,
-  bindSuggestEvents, bindItemPageEvents, bindBallisticsEvents, bindDemoEvents
+  bindSuggestEvents, bindItemPageEvents, bindBallisticsEvents, bindDemoEvents, bindAppointmentEvents
 ];
 
 async function init() {
@@ -83,6 +84,7 @@ async function init() {
     for (const [key, list] of Object.entries(created)) await dbSetMeta(key, list);
     store.lastBackupAt = await dbGetMeta('lastBackupAt', null);
     await loadBallisticsCalc();
+    await loadAppointmentsCache();
     await refreshSessionsFromDb();
     await fillImportNamesOnce();
     await loadTrash(); // Abgelaufenes und wieder Vorhandenes (braucht das Tagebuch) entfernen
@@ -129,6 +131,7 @@ async function init() {
   bindBackButton();
   renderTabsUI();
   renderAllEditorUI();
+  refreshAppointmentsIfStale();
 
   // Treffer- oder Karten-Link beim Start bzw. bei bereits offener App (nur der Teil nach „#“ ändert sich)
   if (pendingShotLink) importShotLink(pendingShotLink);

@@ -41,6 +41,7 @@ const LOCAL_ONLY_META_KEYS = {
   backupFileHandle: 'entfernte Datei-Verknüpfung (wird beim Start gelöscht)',
   backupFileSync: 'entfernte Datei-Verknüpfung (wird beim Start gelöscht)',
   importNamesFilled: 'Merker „Import-Namen einmal nachgetragen“ je Gerät (Einträge selbst reisen per Sync)',
+  appointmentsCache: 'geholte Termine, Kopie des Outlook-Kalenders: jedes Gerät holt sie selbst über den geteilten Link (nicht abgeglichen, nicht im Backup)',
   ballisticsCalc: 'letzte Eingaben des Ballistik-Rechners je Gerät (Entscheidung 4A: nicht abgeglichen, nicht im Backup)',
   [constants.IMPORT_UNDO_META_KEY]: 'Schnappschuss vor dem letzten Import (Rückgängig je Gerät; 30 Tage, nicht abgeglichen, nicht im Backup)',
   [constants.DEMO_META_KEY]: 'Merker „Demo-Daten geladen“ je Gerät (sperrt den Cloud-Abgleich; Demo-Daten gelangen nie in die Cloud)',
@@ -94,6 +95,8 @@ function fullSample() {
   meta.mantisEnabled = true;
   meta.laserEnabled = true;
   meta.ballisticsEnabled = true;
+  meta.appointmentsEnabled = true;
+  meta.calendarSource = { url: 'https://example.com/calendar.ics' };
   meta.recordOptions = sanitizeRecordOptions({ ...DEFAULT_RECORD_OPTIONS, showResults: false });
   meta.homeOptions = { entries: 5, trends: 0 };
   meta.shortCodes = { weapon: { 'weapon-1': 'CS2' }, caliber: { '9mm': 'K' }, range: { 'range-1': 'FSV' }, target: { 'target-1': 'P10' }, ammo: {} };
