@@ -261,17 +261,22 @@ async function openBackupSection(page, id) {
   await expandCloudItem(page, id);
 }
 
+async function publishRulesAndCreateKey(page) {
+  await expect(page.locator('#cloudStepRules')).toBeVisible();
+  await publishRules(await page.inputValue('#cloudRulesText'));
+  await page.click('#btnCloudCheckRules');
+  await page.fill('#inputCloudPass1', SYNC_PASSWORD);
+  await page.fill('#inputCloudPass2', SYNC_PASSWORD);
+  await page.click('#btnCloudCreateKey');
+  await expect(page.locator('#cloudStepReady')).toBeVisible();
+}
+
 // Gerät komplett einrichten (erstes Gerät: Regeln veröffentlichen und Sync-Passwort festlegen)
 async function setUpDevice(page, email, { first, empty = false }) {
   await openCloud(page, { empty });
   await enterConfigAndSignIn(page, email);
   if (first) {
-    await expect(page.locator('#cloudStepRules')).toBeVisible();
-    await publishRules(await page.inputValue('#cloudRulesText'));
-    await page.click('#btnCloudCheckRules');
-    await page.fill('#inputCloudPass1', SYNC_PASSWORD);
-    await page.fill('#inputCloudPass2', SYNC_PASSWORD);
-    await page.click('#btnCloudCreateKey');
+    await publishRulesAndCreateKey(page);
   } else {
     await page.fill('#inputCloudPassUnlock', SYNC_PASSWORD);
     await page.click('#btnCloudUnlock');
@@ -1113,7 +1118,8 @@ test('GitHub-Ablage: Backup mit dem Sync-Schlüssel; auf einem Gerät ohne Cloud
   await connectGithub(page, fake);
   await expect(page.locator('#githubBackupCloudLocked')).toBeVisible();
   await expect(page.locator('#githubBackupPassword')).toBeHidden();
-  await setUpDevice(page, email, { first: true });
+  await page.click('#btnGithubToCloud');
+  await publishRulesAndCreateKey(page);
   await expect(syncResult(page)).toContainText('hochgeladen');
 
   const saveBackup = async () => {
