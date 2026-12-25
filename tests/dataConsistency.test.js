@@ -12,6 +12,7 @@ import { isSelectableShareItem, shareItemKey } from '../src/js/core/share.js';
 import * as cloudSetup from '../src/js/core/cloudSetup.js';
 import * as cloudSync from '../src/js/core/cloudSync.js';
 import * as constants from '../src/js/core/constants.js';
+import * as githubStore from '../src/js/core/githubStore.js';
 import * as journal from '../src/js/core/journal.js';
 import * as trash from '../src/js/core/trash.js';
 import { cloneSessionToEditor, createNewEditorState } from '../src/js/core/model.js';
@@ -42,6 +43,7 @@ const LOCAL_ONLY_META_KEYS = {
   backupFileSync: 'entfernte Datei-Verknüpfung (wird beim Start gelöscht)',
   importNamesFilled: 'Merker „Import-Namen einmal nachgetragen“ je Gerät (Einträge selbst reisen per Sync)',
   appointmentsCache: 'geholte Termine, Kopie des Outlook-Kalenders: jedes Gerät holt sie selbst über den geteilten Link (nicht abgeglichen, nicht im Backup)',
+  [githubStore.GITHUB_STORE_META_KEY]: 'GitHub-Ablage: Repo und Schlüssel dieses Geräts (Zugangsdaten gehören weder ins Backup noch in die Cloud)',
   ballisticsCalc: 'letzte Eingaben des Ballistik-Rechners je Gerät (Entscheidung 4A: nicht abgeglichen, nicht im Backup)',
   [constants.IMPORT_UNDO_META_KEY]: 'Schnappschuss vor dem letzten Import (Rückgängig je Gerät; 30 Tage, nicht abgeglichen, nicht im Backup)',
   [constants.DEMO_META_KEY]: 'Merker „Demo-Daten geladen“ je Gerät (sperrt den Cloud-Abgleich; Demo-Daten gelangen nie in die Cloud)',
@@ -71,7 +73,7 @@ function jsFiles(dir) {
 
 // Alle Meta-Schlüssel, die die App liest oder schreibt (dbGetMeta/dbSetMeta/dbDeleteMeta/persist mit festem Schlüssel)
 function usedMetaKeys() {
-  const consts = { ...constants, ...journal, ...cloudSync, ...cloudSetup, ...trash };
+  const consts = { ...constants, ...journal, ...cloudSync, ...cloudSetup, ...githubStore, ...trash };
   const keys = new Map();
   const re = /\b(?:dbGetMeta|dbSetMeta|dbDeleteMeta|persist)\(\s*(?:'([^']+)'|"([^"]+)"|([A-Z][A-Z0-9_]+)\b)/g;
   jsFiles(join(ROOT, 'src/js')).forEach(file => {

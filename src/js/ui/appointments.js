@@ -1,5 +1,6 @@
 // Funktion „Termine“ (Nutzer 2026-12-25): Termine aus dem Outlook-Kalender – holen (Link oder Datei), Zeilen auf der
 // Startseite, Liste nach Monaten, einzelner Termin, Eintrag starten. Regeln: core/appointments.js, Kalenderdatei: core/ics.js.
+// Geholt wird direkt über den Link oder aus der GitHub-Ablage (ui/githubStore.js), sonst per Kalenderdatei.
 // Die App schreibt nichts in den Kalender. Der Link ist eine geteilte Einstellung (calendarSource); die geholten Termine sind
 // nur ein Zwischenspeicher dieses Geräts (Meta appointmentsCache), jedes Gerät holt sie selbst.
 import {
@@ -9,6 +10,7 @@ import {
 import { dbGetMeta } from '../core/db.js';
 import { describeCard } from '../core/cards.js';
 import { formatDateTime, plural } from '../core/format.js';
+import { GithubError } from '../core/githubStore.js';
 import { isIcs, parseIcs } from '../core/ics.js';
 import { getTodayIso } from '../core/model.js';
 import { store } from '../store.js';
@@ -18,6 +20,7 @@ import { showToast } from './dialogs.js';
 import { addLine, byId } from './dom.js';
 import { confirmDiscard, openInEditor } from './editorChange.js';
 import { openEntryView } from './entryView.js';
+import { isGithubCalendarOn, readGithubCalendar } from './githubStore.js';
 import { emptyHint, groupHeading } from './master/common.js';
 import { persist } from './persist.js';
 import { refreshView, registerView, switchView } from './router.js';
@@ -63,10 +66,11 @@ const isReachable = (url) => fetch(url, { ...REQUEST, mode: 'no-cors' }).then(()
  * Termine über den Link holen. quiet: von selbst (Start, Rückkehr zur App), ohne Hinweise. Lässt der Kalender-Server den Browser
  * die Antwort nicht lesen (CORS), bleibt der Weg über die heruntergeladene Datei; von selbst wird dann nicht weiter probiert.
  */
-async function fetchAppointments({ quiet = false } = {}) {
+export async function fetchAppointments({ quiet = false } = {}) {
   const say = (text) => { if (!quiet) showToast(text, { ms: 6000 }); };
   const { url } = store.calendarSource;
   if (navigator.onLine === false) return say('Termine nur mit Internet abrufbar.');
+  if (isGithubCalendarOn()) return say(await fetchFromGithub(url));
   let text;
   try {
     const res = await fetch(url, REQUEST);
@@ -82,10 +86,27 @@ async function fetchAppointments({ quiet = false } = {}) {
   return say(count === null ? 'Der Link führt zu keiner Kalenderdatei (.ics).' : countText(count));
 }
 
-/** Von selbst holen: eingeschaltet, Link vorhanden, Stand zu alt und das direkte Laden klappt auf diesem Gerät */
+// Aus der GitHub-Ablage holen; liefert den Hinweistext
+async function fetchFromGithub(url) {
+  try {
+    const text = await readGithubCalendar(url);
+    if (url !== store.calendarSource.url) return '';
+    if (text === null) {
+      return store.githubStore.scheduled ? 'GitHub holt den Kalender gerade. Bitte in ein paar Minuten noch einmal.'
+        : 'Es fehlt noch der Zeitplan: Einstellungen → GitHub-Ablage.';
+    }
+    const count = await applyIcs(text);
+    return count === null ? 'In der GitHub-Ablage liegt keine Kalenderdatei.' : countText(count);
+  } catch (err) {
+    if (err instanceof GithubError) return err.message;
+    throw err;
+  }
+}
+
+/** Von selbst holen: eingeschaltet, Link vorhanden, Stand zu alt und das Laden klappt auf diesem Gerät (direkt oder über GitHub) */
 export function refreshAppointmentsIfStale() {
   const { fetchedAt, blocked } = cache();
-  if (!store.appointmentsEnabled || !store.calendarSource.url || blocked || navigator.onLine === false) return;
+  if (!store.appointmentsEnabled || !store.calendarSource.url || (blocked && !isGithubCalendarOn()) || navigator.onLine === false) return;
   if (fetchedAt && Date.now() - Date.parse(fetchedAt) < REFRESH_MS) return;
   fetchAppointments({ quiet: true });
 }
@@ -231,11 +252,18 @@ function startEntry(a) {
 
 /* ------------------------------- Einstellungen ------------------------------- */
 
+/** Stand der geholten Termine (auch für Einstellungen → GitHub-Ablage) */
+export function calendarStatusText() {
+  const { fetchedAt, events } = cache();
+  return fetchedAt
+    ? `Stand ${formatDateTime(fetchedAt)} · ${plural(upcomingAppointments(events, getTodayIso()).length, 'kommender Termin', 'kommende Termine')}` : 'Noch keine Termine geholt.';
+}
+
 /** Einstellungen → Funktionen → Termine */
 export function renderAppointmentSettings() {
   const on = store.appointmentsEnabled;
   const { url } = store.calendarSource;
-  const { fetchedAt, blocked, events } = cache();
+  const { blocked } = cache();
   setSectionSummary('featureAppointments', on ? 'Aktiviert' : 'Aus', on ? 'ok' : '');
   byId('toggleAppointments').checked = on;
   byId('appointmentsSetup').classList.toggle('hidden', !on);
@@ -243,11 +271,10 @@ export function renderAppointmentSettings() {
   byId('btnFetchAppointments').disabled = !url;
   byId('calendarDownload').classList.toggle('hidden', !url);
   if (url) byId('calendarDownload').href = url;
-  byId('calendarFileHint').textContent = blocked
-    ? 'Direkt laden geht auf diesem Gerät nicht: Datei herunterladen, dann hier wählen.'
+  byId('calendarFileHint').textContent = isGithubCalendarOn() ? 'Kommt aus deiner GitHub-Ablage. Falls das einmal nicht geht: Datei herunterladen, dann hier wählen.' : blocked
+    ? 'Direkt laden geht auf diesem Gerät nicht: Datei herunterladen, dann hier wählen. Von selbst geht es über Einstellungen → GitHub-Ablage.'
     : 'Falls „Termine holen“ nicht geht: Datei herunterladen, dann hier wählen.';
-  byId('calendarStatus').textContent = fetchedAt
-    ? `Stand ${formatDateTime(fetchedAt)} · ${plural(upcomingAppointments(events, getTodayIso()).length, 'kommender Termin', 'kommende Termine')}` : 'Noch keine Termine geholt.';
+  byId('calendarStatus').textContent = calendarStatusText();
 }
 
 async function onUrlChange(input) {
@@ -260,6 +287,7 @@ async function onUrlChange(input) {
   store.calendarSource = { url };
   await persist('calendarSource', store.calendarSource);
   renderAppointmentSettings();
+  if (url && isGithubCalendarOn()) fetchAppointments({ quiet: true }); // neuen Link gleich in der Ablage hinterlegen
 }
 
 export function bindAppointmentEvents() {
@@ -269,7 +297,7 @@ export function bindAppointmentEvents() {
     render: () => showPage(byId('appointmentsDetailPage').classList.contains('hidden') ? null : 'detail')
   });
   byId('homeAppointmentsAll').addEventListener('click', () => switchView('appointments'));
-  byId('btnAppointmentsRefresh').addEventListener('click', () => (cache().blocked || !store.calendarSource.url
+  byId('btnAppointmentsRefresh').addEventListener('click', () => ((cache().blocked && !isGithubCalendarOn()) || !store.calendarSource.url
     ? switchView('backup:features', { openSection: 'featureAppointments' }) : fetchAppointments()));
   byId('btnAppointmentBack').addEventListener('click', () => switchView('appointments'));
   byId('btnAppointmentStart').addEventListener('click', () => {

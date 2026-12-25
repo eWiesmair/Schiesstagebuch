@@ -10,6 +10,7 @@ import { setSectionOpen, setSectionSummary } from './collapsible.js';
 import { renderDbCounts } from './dbView.js';
 import { renderDemoImport } from './demo.js';
 import { byId } from './dom.js';
+import { renderGithubPage } from './githubPage.js';
 import { bindHomeOptions, renderHomeOptions } from './homeOptions.js';
 import { registerView, switchView } from './router.js';
 import { renderImportUndo } from './importUndo.js';
@@ -37,14 +38,15 @@ const SETTINGS_PAGES = {
   home: { sections: ['settingsHome'], title: 'Startseite', render: [renderHomeOptions] },
   data: { sections: ['backupData'], title: 'Sicherung', collapsed: true, render: [renderBackupStatus, renderShareSelection, renderImportUndo, renderDemoImport] },
   cloud: { sections: ['backupCloud', 'backupDb'], title: 'Cloud & Datenbank', collapsed: true, render: [renderCloudSection, renderDbCounts, renderStorageStatus] },
+  github: { sections: ['settingsGithub'], title: 'GitHub-Ablage', render: [renderGithubPage] },
   cleanup: { sections: ['backupCleanup'], title: 'Bereinigung', render: [renderTrashSection, renderCloudSection] }, // Cloud-Daten löschen
   about: { sections: ['aboutCard'], title: 'Über die App', collapsed: true, render: [renderAboutCard] },
   'info-mantis': { sections: ['settingsInfoMantis'], title: 'MantisX', parent: 'features', info: true, render: [] },
   'info-ki': { sections: ['settingsInfoKi'], title: 'Scheibenfoto mit KI auswerten', parent: 'features', info: true, render: [] }
 };
 
-// Übersicht: Kurzinfos (Pillen) der Zeilen Sicherung, Cloud & Datenbank, Bereinigung, Über die App (setSectionSummary)
-const HUB_RENDER = [renderBackupStatus, renderCloudSection, renderTrashSection, renderAboutCard];
+// Übersicht: Kurzinfos (Pillen) der Zeilen Sicherung, Cloud & Datenbank, GitHub-Ablage, Bereinigung, Über die App (setSectionSummary)
+const HUB_RENDER = [renderBackupStatus, renderCloudSection, renderGithubPage, renderTrashSection, renderAboutCard];
 
 // Offene Seite (bzw. Übersicht) neu zeichnen
 export function renderBackupView() {

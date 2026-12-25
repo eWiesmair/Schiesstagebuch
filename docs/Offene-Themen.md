@@ -26,11 +26,9 @@ Angaben, die fehlen:
 
 ## 2. Mögliche nächste Themen
 
-### Termine von selbst holen (Nutzer überlegt noch, 2026-12-25)
-- Outlook lässt das Laden im Browser nicht zu, bis zur Entscheidung wird die Kalenderdatei von Hand gewählt.
-- Empfohlen: Google Apps Script als Vermittler. Zuerst mit eigenem Skript prüfen, ob die App dessen Antwort lesen darf; danach ein Skript für alle, das nur
-  veröffentlichte Outlook-Kalender abholt (Adresse fest in der App). Vorher die Kontingente von Google prüfen.
-- Alternative: GitHub Actions nach Zeitplan, verschlüsselt neben der App abgelegt. Nachteile: verzögert, Kalender anderer müssten von Hand eingetragen werden.
+### GitHub-Ablage Teil 2: Backup (freigegeben, Nutzer 2026-12-25)
+- Umfang und Entscheidungen: `docs/Entscheidungen.md`, Abschnitt GitHub-Ablage. Mit Demo-Daten nicht sichern.
+- Am echten Repo zu prüfen: Verbinden mit eigenem Schlüssel, vorausgefüllte GitHub-Seiten, täglicher Lauf.
 
 ### Ballistik Phase 4
 - Offen aus Phase 2 und 3: Abgleich auch für Seite/Wind (heute nur Höhe), Turm-Faktor, V0-Messreihen (Chrono), Coriolis, aerodynamischer Sprung, Handy-Sensoren.

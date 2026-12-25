@@ -1,6 +1,7 @@
 import { DEFAULT_HOME_OPTIONS } from './core/homeOptions.js';
 import { DEFAULT_SHORT_CODES } from './core/shortCodes.js';
 import { DEFAULT_CALENDAR_SOURCE } from './core/appointments.js';
+import { EMPTY_GITHUB_STORE } from './core/githubStore.js';
 import { createNewEditorState } from './core/model.js';
 
 // Gemeinsamer, veränderlicher Anwendungszustand aller UI-Module.
@@ -31,6 +32,7 @@ export const store = {
   demoActive: false,        // Demo-Daten geladen (Meta demoData, gerätebezogen): Hinweis, Cloud-Abgleich gesperrt
   backupReminderEnabled: true, // Einstellungen: Backup-Erinnerung anzeigen (je Gerät, Meta backupReminderEnabled)
   changedSinceBackup: null, // Datensätze seit dem letzten Backup laut Änderungsprotokoll (null = noch nicht gezählt)
+  githubStore: EMPTY_GITHUB_STORE, // GitHub-Ablage dieses Geräts (Meta githubStore, core/githubStore.js)
   cloudActive: false,       // Cloud-Abgleich auf diesem Gerät eingerichtet (Konfiguration + Schlüssel)? Bestimmt die Backup-Erinnerung
   isDirty: false,           // Ungespeicherte Änderungen im Editor?
   storagePersisted: null,   // true = Browser löscht die Daten nicht von selbst
