@@ -56,6 +56,9 @@ antippen bzw. Pfeiltasten + Enter übernimmt, Escape schließt zuerst nur die Li
 einzeilig, Einheit im Feld (z. B. „mm“, „×“, bei Optiken mrad/MOA je nach Einheit), Erklärung darunter; Felder, die gerade
 nicht gelten, bleiben stehen und werden ausgegraut statt ausgeblendet (`setFieldOff` in `ui/dom.js`, z. B. „Kalibriert bei“
 nur bei SFP, „Verstellweg über Null“ nur mit Zero-Stop, Scheibe nur bei Ringwertung) – so springt das Formular nicht.
+**Auswahl – überall gleich** (`styles.css`: `.chip`/`.chip-on`, `.check-tile`; `setChipOn` in `ui/dom.js`): gewählt = goldener Rand,
+goldene Schrift, leicht goldene Fläche; nicht gewählt = graue Fläche; mindestens 40 px hoch. Gilt für Auswahl-Knöpfe und Kacheln mit
+Häkchen; volles Gold bleibt den Aktionen (Speichern, Übernehmen) vorbehalten.
 **Datensätze – eigene Seite** (`ui/itemPage.js`, `views/item.html`; alle Stammdaten-Listen, Schützendaten und
 Behördenkontakte): Die Liste zeigt je Datensatz eine Zeile mit „›“; Antippen öffnet die **Details** (nur lesen: alle
 Angaben, bei Scheiben/Optiken die Grafik, Links wie Navigation/Homepage/Telefon). Dort **Bearbeiten** – dieselbe Seite wird

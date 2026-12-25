@@ -6,7 +6,7 @@ import {
 import { holdTag, magText, markTag, turretClicksText, turretTag } from '../../core/ballistics/text.js';
 import { formatFixed } from '../../core/format.js';
 import { findCatalogOptic, unitShort } from '../../core/optics.js';
-import { byId } from '../dom.js';
+import { byId, setChipOn } from '../dom.js';
 import { hideModal, showModal } from '../modal.js';
 import { refreshView } from '../router.js';
 import { currentCombo, magOf, opticOf, scaleOf, sfpOf, state, update } from './calcState.js';
@@ -55,12 +55,10 @@ function renderViewChips(wrapId) {
   row.setAttribute('aria-label', retView.ffp ? 'Ansicht nach Vergrößerung' : 'Ansicht');
   options.forEach(({ key, label }) => {
     const b = document.createElement('button');
-    const on = key === retView.view;
     b.type = 'button';
     b.dataset.view = String(key);
-    b.setAttribute('aria-pressed', String(on));
-    b.className = `min-h-[36px] min-w-[44px] px-2.5 rounded-lg border text-xs font-semibold transition active:scale-95 ${on
-      ? 'bg-gold-500/15 border-gold-400 text-gold-300' : 'bg-tactical-950 border-white/15 text-white hover:border-gold-400'}`;
+    b.className = 'chip min-w-[44px] px-2.5 text-xs';
+    setChipOn(b, key === retView.view);
     b.textContent = label;
     row.appendChild(b);
   });
@@ -83,9 +81,8 @@ function renderReticleOpts() {
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.opt = key;
-    b.setAttribute('aria-pressed', String(on));
-    b.className = `min-h-[36px] px-2.5 rounded-lg border text-xs font-semibold transition active:scale-95 ${on
-      ? 'bg-sky-400/15 border-sky-300 text-sky-200' : 'bg-tactical-950 border-white/15 text-slate-300 hover:border-sky-300'}`;
+    b.className = 'chip px-2.5 text-xs';
+    setChipOn(b, on);
     b.textContent = label;
     wrap.appendChild(b);
   };

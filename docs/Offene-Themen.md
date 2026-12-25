@@ -8,39 +8,24 @@ Stand: 2026-12-25. Es ist kein konkreter Fehler bekannt.
 ## Vorgehen
 
 - Themen aus Abschnitt 2 sind sichtbar: zuerst Konzept-Bild mit Auswahl A/B/C, gebaut wird erst nach „ok“ (`CLAUDE.md`).
-- Dem Nutzer am 2026-12-23 zur Auswahl gestellt, Antwort offen: A einheitlicher Stil (Empfehlung) · B Wiederherstellungs-Link ·
-  C Ballistik Phase 4 · D Pause bis zum Test am Handy.
+- Nutzer 2026-12-25: einheitlicher Stil gebaut. Wiederherstellungs-Link gestrichen, nicht erneut anbieten: Der Link aus „Weiteres Gerät
+  verbinden“ erfüllt den Zweck (`Firebase-Einrichtung.md`, Abschnitt 8 und „Browserdaten gelöscht“).
 
 ## 1. Nur am echten Gerät prüfbar
 
 | Was | Worauf achten |
 |---|---|
-| Cloud-Abgleich mit dem echten Firebase-Projekt | automatische Tests laufen nur gegen den Emulator; wichtigster Fall: derselbe Datensatz auf zwei Geräten geändert → Fenster „Cloud abgleichen“ |
+| Cloud-Abgleich mit dem echten Firebase-Projekt | automatische Tests laufen nur gegen den Emulator; wichtigster Fall: derselbe Datensatz auf zwei Geräten geändert → Fenster „Cloud abgleichen“. Verschoben, bis der Nutzer ein zweites Gerät einsetzt (2026-12-25) |
 | Ballistik-Abgleich an Messpunkten | noch nie mit echten Treffern geprüft |
-| Scheibenkarten | siehe `HANDOFF.md` |
 
 Am Handy (Android) geprüft und in Ordnung (Nutzer 2026-12-25): „Wetter holen“, PNG teilen, Zurück-Taste, Datensatz-Seite,
-Vorschlagsliste, Feld-Anordnung, Abgleich-Dialog beim Backup.
+Vorschlagsliste, Feld-Anordnung, Abgleich-Dialog beim Backup, Scheibenkarten (Kürzel am Foto, Lage der Treffer, richtiger Eintrag, QR-Code).
 
 Angaben, die fehlen:
 - **Constantine 1-8x24:** echtes Sehfeld in m/100 m bei 8×. Eintragen in `core/optics.js` (`fovAtMaxMag`, jetzt 4,7 geschätzt; wirkt nur auf die Ansicht).
 - **MantisX:** Einheiten von `rw` (Rückstoß-Breite), `mr` (Mündungshub) und „Angle“ an einem echten Export prüfen.
 
 ## 2. Mögliche nächste Themen
-
-### Einheitlicher Stil, Teil 2 (Empfehlung)
-- Ziel: Knöpfe und Chips für „gewählt/nicht gewählt“ überall gleich, als `.chip`/`.chip-on` in `src/styles.css` (`@layer components`).
-- Heute stehen die Klassen je Datei von Hand, mit `bg-gold-500/15` oder `/20` und Hintergrund `tactical-800/900/950`: `ui/editorSetup.js`,
-  `ui/record.js`, `ui/master/common.js`, `ui/ballistics/dope.js`, `reticle.js`, `view.js`; Einzelfälle in weiteren Dateien.
-  Finden: `grep -rnE "bg-gold-500/(15|20)" src/js src/views`. Befund: `Code-Analyse-2.md`, „Bereichsübergreifend“.
-- Bleibt getrennt: Status-Farben (Editor-Pille, Cloud) sind keine Auswahl.
-- In älteren Übergaben stand dazu eine Nummernliste (3, 4, 5, 6, 9, 10, 12, 13). Ihre Bedeutung ist nicht mehr dokumentiert; Umfang neu festlegen.
-- Prüfen: Screenshots vorher/nachher aller betroffenen Ansichten (Handy und PC).
-
-### Wiederherstellungs-Link
-- Ziel: Cloud auf einem neuen oder geleerten Gerät schnell wieder einrichten.
-- Idee: Geräte-Link (`#stb1.…`, `core/deviceLink.js`) als Lesezeichen aufheben, oder die Cloud-Konfiguration ins JSON-Backup aufnehmen.
-- Zu klären: Was darf im Link bzw. Backup stehen? Sync-Passwort und Schlüssel gehören nicht hinein. Beim Backup gilt die Checkliste „Datenkonsistenz“ in `CLAUDE.md`.
 
 ### Ballistik Phase 4
 - Offen aus Phase 2 und 3: Abgleich auch für Seite/Wind (heute nur Höhe), Turm-Faktor, V0-Messreihen (Chrono), Coriolis, aerodynamischer Sprung, Handy-Sensoren.
@@ -52,8 +37,32 @@ Angaben, die fehlen:
 - Kombinationen werden im Cloud-Dialog ganz ersetzt, Messpunkte nicht vereinigt.
 - Weitere kleine Punkte: `Firebase-Sync-Konzept.md`, Abschnitt 15.
 
-### Auswertung
-- Idee: Verlauf für Ø Ring/Score, Treffpunkt und Tempo. Noch nicht ausgearbeitet.
+### Analyse: Verlauf der Treffpunktlage (Vorschlag für die nächste Sitzung)
+Stand 2026-12-25: nur vorgeschlagen, vom Nutzer noch nicht freigegeben. Erster Schritt ist die Konzept-Karte (Bild), kein Code.
+
+**Ziel:** zeigen, ob die Gruppe über die Einträge wandert (Visier oder Technik) und ob sie enger wird. Heute zeigt die Analyse nur
+Leistung %, Gesamt, Ø/Schuss und Hit Factor; die Lage der Treffer nutzt sie nicht.
+
+**Vorhanden, wiederverwenden:**
+- Ansicht `ui/statsView.js` (`renderStatsView`, `metricValue`, `formatMetric`, `renderTrendChart`: SVG, ein Wert je Eintrag, ab 60 Einträgen Jahresmittel), Markup `views/stats.html` (`#chartMetricSwitch`, Knöpfe `.chart-metric-btn chip`). Filter Waffe, Distanz, Wertungsmodus, Art: `core/analysis.js` `matchesEntryFilter`.
+- Lage der Treffer je Eintrag: `shotPlots` `[{ r, s, x, y }]` in mm ab Mitte, x rechts +, y hoch +; nur Scheiben mit Trefferbild (`getPlotFace`). Einlesen mit `normalizeShotPlots(state.shotPlots, state.rounds)`.
+- Kennzahlen der Gruppe: `computeGroupStats` → `count`, `meanX`, `meanY`, `spread` (größter Abstand Mitte zu Mitte), `meanRadius`. Text: `describeOffset`. Winkel: `parseDistance`, `getGroupAngles` (mrad/MOA, Korrektur ab 3 Treffern, nur Langwaffen). Alles in `core/shotPlot.js`; Muster für den Aufruf: `ui/entryView.js`.
+- Trend: `core/trend.js` (`analyzeTrend`, `linearRegression`, `aggregateYearly`). `analyzeTrend` ist auf „Leistung %“ ausgelegt (mehr = besser, Schwelle 1,5 %-Punkte), bei Streuung gilt weniger = besser.
+- Tempo: MantisX-Durchgänge `sensorRuns` (`time`, `avgTime`, `timeKind`; `core/sensor.js`), IPSC nur als Hit Factor.
+
+**Zu beachten:**
+- mm verschiedener Distanzen sind nicht vergleichbar: Distanz-Filter verlangen oder in mrad umrechnen (Distanz ist Freitext, `parseDistance` kann null liefern).
+- `spread` wächst mit der Schusszahl; `meanRadius` ist bei ungleicher Schusszahl fairer.
+- Einträge ohne Trefferbild auslassen und die Anzahl nennen. Zu wenige Treffer je Eintrag nicht werten.
+- Mehrere Serien mit verstelltem Visier in einem Eintrag verfälschen den Mittelwert.
+- Werte beim Anzeigen berechnen, dann bleiben Datenstruktur, Backup und Abgleich unverändert. Felder in `summary` nur, wenn die Messung (`npm run test:perf`) es verlangt; dann `SUMMARY_VERSION` erhöhen und Checkliste „Datenkonsistenz“ (`CLAUDE.md`).
+
+**Im Konzept zu entscheiden:**
+1. Darstellung: A eigene Karte „Trefferlage“ mit Scheibe (ein Punkt je Eintrag, neuere kräftiger) und Streuung als Linie · B nur weitere Kennzahlen im vorhandenen Diagramm. Empfehlung A: Der Treffpunkt hat zwei Richtungen, das Diagramm nur eine.
+2. Einheit: A mm bei gewählter Distanz · B mrad/MOA über alle Distanzen. Empfehlung A.
+3. Umfang: A Treffpunkt und Streuung · B dazu Tempo. Empfehlung A.
+
+**Tests:** `tests/analysis.test.js`, `tests/shotPlot.test.js`, `tests/trend.test.js`; die Analyse im Browser prüfen `e2e/logbook.spec.js` und `e2e/session.spec.js`.
 
 ## 3. Kleinigkeiten, können so bleiben
 

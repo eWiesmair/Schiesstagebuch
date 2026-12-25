@@ -9,15 +9,11 @@ import {
 import { getSessionType } from '../core/sessionType.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
-import { byId } from './dom.js';
+import { byId, setChipOn } from './dom.js';
 import { hideModal, showModal } from './modal.js';
 import { gotoMaster } from './master.js';
 import { persist } from './persist.js';
 
-const CHIP = 'px-2.5 py-2 rounded-xl border text-xs font-semibold transition active:scale-95';
-const CHIP_ON = 'bg-gold-500/15 border-gold-400 text-gold-300';
-const CHIP_OFF = 'bg-tactical-950 border-white/10 text-slate-300 hover:bg-tactical-800';
-const CHECK = 'flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-950 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none min-w-0';
 const TOGGLES = {
   showResults: 'recordShowResults',
   showSignatureColumn: 'recordShowSignatureColumn',
@@ -43,17 +39,17 @@ function currentFilter() {
 function chip(label, active, onClick, data) {
   const b = document.createElement('button');
   b.type = 'button';
-  b.className = `${CHIP} ${active ? CHIP_ON : CHIP_OFF}`;
+  b.className = 'chip px-2.5 py-2 text-xs';
   b.textContent = label;
   Object.assign(b.dataset, data);
-  b.setAttribute('aria-pressed', String(active));
+  setChipOn(b, active);
   b.addEventListener('click', onClick);
   return b;
 }
 
 function checkTile(label, checked, onChange, data = {}) {
   const l = document.createElement('label');
-  l.className = CHECK;
+  l.className = 'check-tile min-w-0 text-sm';
   const cb = document.createElement('input');
   cb.type = 'checkbox';
   cb.className = 'w-4 h-4 accent-gold-500 shrink-0';

@@ -10,7 +10,7 @@ import { MOA_PER_MRAD } from '../../core/shotPlot.js';
 import { store } from '../../store.js';
 import { saveCombo } from '../comboStore.js';
 import { deleteWithUndo, showToast } from '../dialogs.js';
-import { byId } from '../dom.js';
+import { byId, setChipOn } from '../dom.js';
 import { hideModal, showModal } from '../modal.js';
 import { compute, currentCombo, distanceOf, opticOf, state, weatherOf, weatherText } from './calcState.js';
 import { getTodayIso } from '../../core/model.js';
@@ -94,16 +94,12 @@ function renderDopeDialog() {
   byId('balDopeUnit').classList.toggle('hidden', !ctx.click);
   byId('balDopeValueName').textContent = ctx.click ? 'Gedreht' : `Korrektur in ${u} (gedreht + gehalten)`;
   byId('balDopeUnit').querySelectorAll('button').forEach(b => {
-    const on = b.dataset.unit === dp.unit;
     if (b.dataset.unit === 'angle') b.textContent = u;
     b.disabled = b.dataset.unit === 'clicks' && !ctx.click;
-    b.setAttribute('aria-pressed', String(on));
-    b.className = `min-h-[32px] px-2.5 rounded-lg border text-xs font-semibold disabled:opacity-40 ${on ? 'bg-gold-500/15 border-gold-400 text-gold-300' : 'bg-tactical-950 border-white/15 text-slate-300'}`;
+    setChipOn(b, b.dataset.unit === dp.unit);
   });
   byId('balDopeDir').querySelectorAll('button').forEach(b => {
-    const on = Number(b.dataset.dir) === dp.dir;
-    b.setAttribute('aria-pressed', String(on));
-    b.className = `min-h-[44px] rounded-xl border text-sm font-semibold ${on ? 'bg-gold-500/15 border-gold-400 text-gold-300' : 'bg-tactical-950 border-white/15 text-slate-300'}`;
+    setChipOn(b, Number(b.dataset.dir) === dp.dir);
   });
   const w = weatherOf(ctx.combo);
   byId('balDopeWx').textContent = `Gespeichert mit Wetter und Winkel aus dem Rechner: ${weatherText(w)}`

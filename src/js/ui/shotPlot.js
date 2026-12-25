@@ -9,7 +9,7 @@ import { getTileStyle } from '../core/scoring.js';
 import { describeGroupAngles, getGroupAngles, getViewRadius } from '../core/shotPlot.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
-import { byId } from './dom.js';
+import { byId, setChipOn } from './dom.js';
 import { markDirty } from './draft.js';
 import { renderRoundsUI } from './hits.js';
 import { hideModal, showModal } from './modal.js';
@@ -87,7 +87,8 @@ function renderSelected() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.plotOption = t;
-    btn.className = `min-w-[2.5rem] px-2.5 py-1.5 rounded-lg text-sm font-bold font-condensed border ${t === sel.token ? 'bg-gold-500 text-slate-950 border-gold-400' : 'bg-tactical-800 text-slate-100 border-white/15'}`;
+    btn.className = 'chip min-w-[2.5rem] px-2.5 py-1.5 text-sm font-bold font-condensed';
+    setChipOn(btn, t === sel.token);
     btn.textContent = t;
     btn.addEventListener('click', change(() => chooseToken(work, t)));
     return btn;

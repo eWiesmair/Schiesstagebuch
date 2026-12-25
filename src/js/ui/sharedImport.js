@@ -5,7 +5,7 @@
 // „nur auf diesem Gerät“ und immer Ergänztes („Ergänzt“) werden nur angezeigt.
 import { describePlanCounts } from '../core/importPlan.js';
 import { defaultShareSelection, isSelectableShareItem, shareItemKey } from '../core/share.js';
-import { byId } from './dom.js';
+import { byId, setChipOn } from './dom.js';
 import { hideModal, showModal } from './modal.js';
 
 // Hinweis unter dem Titel; source: „Datei“ bzw. „Vorlage“
@@ -57,14 +57,12 @@ const currentCategory = () => current.plan.find(p => p.id === current.categoryId
 function renderCategories() {
   const box = byId('sharedImportCats');
   box.replaceChildren(...current.plan.map(p => {
-    const on = p.id === currentCategory().id;
-    const btn = el('button', `shrink-0 px-3 py-2 rounded-full border text-xs font-semibold transition ${on
-      ? 'border-gold-400 text-gold-300 bg-gold-500/10' : 'border-white/10 text-slate-400 bg-tactical-850 hover:text-slate-200'}`,
-    selectableIn(p) ? `${p.label} ${selectedIn(p)}/${selectableIn(p)}` : p.label);
+    const btn = el('button', 'chip shrink-0 px-3 py-2 text-xs',
+      selectableIn(p) ? `${p.label} ${selectedIn(p)}/${selectableIn(p)}` : p.label);
     btn.type = 'button';
     btn.dataset.category = p.id;
     btn.setAttribute('role', 'tab');
-    btn.setAttribute('aria-selected', String(on));
+    setChipOn(btn, p.id === currentCategory().id, 'aria-selected');
     return btn;
   }));
 }

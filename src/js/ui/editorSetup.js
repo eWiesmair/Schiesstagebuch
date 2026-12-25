@@ -8,7 +8,7 @@ import { findRangeForState, getRangeMeterDistances } from '../core/ranges.js';
 import { store } from '../store.js';
 import { clearMismatchedAmmo, renderAmmoPresetsUI } from './ammo.js';
 import { renderDisciplineUI } from './discipline.js';
-import { addCurrentOption, addOption, byId, fillSelect } from './dom.js';
+import { addCurrentOption, addOption, byId, fillSelect, setChipOn } from './dom.js';
 import { commitEditorChange, confirmHitLoss } from './editorChange.js';
 import { renderSetupCardSummaries } from './setupCards.js';
 
@@ -87,10 +87,8 @@ function renderWeaponSelect() {
       btn.type = 'button';
       btn.dataset.caliber = c;
       btn.textContent = c;
-      btn.className = [
-        'weapon-caliber-chip px-3.5 py-2 rounded-xl border text-sm font-semibold transition active:scale-95 touch-manipulation',
-        c === active ? 'bg-gold-500/20 border-gold-400 text-gold-300' : 'bg-tactical-800 hover:bg-tactical-700 border-white/10 text-slate-200'
-      ].join(' ');
+      btn.className = 'weapon-caliber-chip chip px-3.5 py-2 text-sm';
+      setChipOn(btn, c === active);
       chips.appendChild(btn);
     });
   }
@@ -127,10 +125,8 @@ function renderDistanceChips() {
     btn.type = 'button';
     btn.dataset.dist = d;
     btn.textContent = d;
-    btn.className = [
-      'dist-chip py-2 px-1 rounded-xl border text-xs font-semibold transition active:scale-95 touch-manipulation truncate',
-      d === current ? 'bg-gold-500/20 border-gold-400 text-gold-300' : 'bg-tactical-800 hover:bg-tactical-700 border-white/10 text-slate-200'
-    ].join(' ');
+    btn.className = 'dist-chip chip py-2 px-1 text-xs truncate';
+    setChipOn(btn, d === current);
     wrap.appendChild(btn);
   });
 }

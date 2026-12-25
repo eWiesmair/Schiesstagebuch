@@ -1,9 +1,10 @@
 # HANDOFF
-- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/ecstatic-goldberg-rmucli` (Basis main nach #240) | **Status:** `stabil`, alles bis #240 gemergt
+- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/ecstatic-goldberg-rmucli` (Basis main nach #241) | **Status:** `stabil`, alles bis #241 gemergt
 
 ## Aktueller Stand
-- **Wetter-Fenster (Ballistik):** Böen in eigener Zeile mit Einheit („Böen 10,1 m/s“), vorher am Ende der Wind-Zeile ohne Einheit (`ui/ballistics/weatherDialog.js`).
-- **Am Handy geprüft (Nutzer 2026-12-25, Android), in Ordnung:** „Wetter holen“, PNG teilen, Zurück-Taste, Datensatz-Seite, Vorschlagsliste, Feld-Anordnung, Abgleich-Dialog beim Backup.
+- **Einheitlicher Stil „gewählt / nicht gewählt“ (Nutzer 2026-12-25, E1–E3 je A):** `.chip`/`.chip-on` und `.check-tile` in `styles.css`, gesetzt mit `setChipOn` (`ui/dom.js`, setzt auch `aria-pressed` bzw. `aria-selected`). Gilt für Distanz, Kaliber, Nachweis, Stammdaten-Auswahl, Ballistik, Absehen-Ansicht (vorher blau), Import-Bereiche, Trefferwert, Kennzahl der Analyse, Häkchen-Kacheln.
+- **Wetter-Fenster (Ballistik, #241):** Böen in eigener Zeile mit Einheit („Böen 10,1 m/s“), vorher am Ende der Wind-Zeile ohne Einheit (`ui/ballistics/weatherDialog.js`).
+- **Am Handy geprüft (Nutzer 2026-12-25, Android), in Ordnung:** „Wetter holen“, PNG teilen, Zurück-Taste, Datensatz-Seite, Vorschlagsliste, Feld-Anordnung, Abgleich-Dialog beim Backup, Scheibenkarten (Kürzel am Foto, Lage der Treffer, richtiger Eintrag, QR-Code).
 - **Doku aufgeräumt (Nutzer 2026-12-25):** `SQL-Sync-Konzept.md` (verworfen) und `Code-Analyse.md` (erste Runde, erledigt) entfernt, in der Git-Historie abrufbar. Bewusst Gelassenes der ersten Runde steht am Ende von `docs/Code-Analyse-2.md`.
 - **„Verwendet in“ bei Wertungsmodi (#236)** und die Rückfrage beim Löschen zählen Einträge wie das Tagebuch zugeordnet (`countSessionsWithProfile` in `core/profiles.js`); vorher nur bei gleicher ID, also 0 nach Löschen + Neuanlegen eines Modus. Keine Änderung an gespeicherten Daten.
 - **Scheibenkarten (#235)** – gedruckte Karte (Kürzel + QR-Code) steht für Stand + Waffe + Kaliber + Distanz + Scheibe (optional Munition).
@@ -49,28 +50,29 @@
 - `cloudSync.js` → `dbView.js` nur über Anmeldung (`onCompareChange`), damit kein neuer Kreis entsteht.
 - Einstellungsseiten zeichnen nur offen; E2E prüft Werte dort, wo sie sichtbar sind. Neue Stammdaten-Liste braucht `data-db-count` in `backup.html` (Test).
 - Neue geteilte Einstellung = Zeile in `SHARED_SETTINGS` + Startwert in `store.js` (Test).
+- Neuer Auswahl-Knopf = Klasse `chip` + `setChipOn`, Kachel mit Häkchen = `check-tile`; keine eigenen Farben. Volles Gold nur für Aktionen. Ausgenommen: Status-Farben, Reiter „Treffer/Setup“, Eintragsart, Wind-Uhr, Tabellenzeilen.
+- Wiederherstellungs-Link gestrichen (Nutzer 2026-12-25): Der Link aus „Weiteres Gerät verbinden“ reicht dafür.
 - Gelten weiter: `editorChange.js` getrennt von `editorSession.js`; Filter/Kennzahlen in `core/analysis.js`; `importShotLink` eigener Ablauf; neue Stammdaten-Liste = `MASTER_LISTS` + `SYNC_LIST_KINDS`; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit; `dist/` nicht committen.
 
 - Neue Stammdaten-Liste, alle Stellen (Vorlage: `targetCards`, #235): `store.js`, `journal.js`, `masterLists.js`, `cloudSync.js` (Art + Beschriftung), `backup.js`, `backupPlan.js`, `importPlan.js` (Feldnamen), `cloudPlan.js` (`buildRefs`), `masterRemoval.js`, `ui/master.js`, `ui/master/common.js` (`DEPENDENTS`), `views/master.html`, `item.html`, `backup.html`; Doku laut `CLAUDE.md`; Tests `journal`, `masterRemoval`, `dataConsistency`, `e2e/record.spec.js` (Reihenfolge der Abschnitte).
 
 ## Offene Punkte & bekannte Bugs
-- Scheibenkarten: Kürzel-Erkennung durch Claude/Gemini mit echten Fotos nicht geprüft; QR-Scan und Druck am echten Handy nicht geprüft. Nach jeder neuen oder geänderten Karte muss der KI-Auftrag neu kopiert werden.
+- Scheibenkarten: Druckgröße (85 × 55 mm) nicht bestätigt. Nach jeder neuen oder geänderten Karte muss der KI-Auftrag neu kopiert werden.
 - Scheibenkarten, bekanntes Verhalten: Vor dem Wechsel wird auch ein geänderter Eintrag ohne Treffer gespeichert. `datum=` ohne Karte sucht nicht im Tagebuch, sondern legt einen neuen Eintrag an, wenn der offene nicht von diesem Tag ist. Ältere App-Versionen kennen die Karten nicht (alle Geräte aktualisieren).
 - Rest-Import-Kreise (`madge` 3): Erfassen (`editor.js` … `editorChange.js`), Eintrag (`editorSession.js` ↔ `entryView.js`), Cloud (`cloud.js` ↔ `cloudSync.js`).
 - „Scheibe wechseln“ (Wertungsmodus mit kleinerem Höchstwert) ohne eigenen E2E-Test (gleicher Baustein `confirmHitLoss`).
 - ESLint erkennt fehlende Exporte nicht (nur der Build); nach Export-Änderungen immer `npm run build`.
 - UI-Module ohne Unit-Tests; nur über E2E abgesichert.
 - Kombination: Auswahlfeld Waffe bei 360 px halb breit, lange Namen gekürzt. Lange Platzhalter können abgeschnitten werden.
-- Noch nicht am echten Gerät geprüft: Cloud-Abgleich (nur gegen Emulator getestet), Ballistik-Abgleich mit echten Treffern, Scheibenkarten (siehe oben).
+- Noch nicht am echten Gerät geprüft: Cloud-Abgleich (nur gegen Emulator getestet; verschoben, bis der Nutzer ein zweites Gerät einsetzt), Ballistik-Abgleich mit echten Treffern.
 - Cloud: ältere App-Versionen „neuester gewinnt“; kein Rückgängig für übernommene Cloud-Stände; Kombinationen im Cloud-Dialog ganz ersetzt.
 - Ballistik: Abgleich nur Höhe; Seite/Wind, Turm-Faktor, Chrono fehlen (Phase 4). Maße VPA-2, VEP-CDR, Constantine genähert.
 - Claude-Cloud-Umgebung: volle E2E mit `npx playwright test --workers=4 --trace off` rund 3 Minuten; `dist/` währenddessen nicht neu bauen. `test:firebase` dort zuletzt nicht ausgeführt (läuft in der CI). `ewiesmair.github.io` ist gesperrt: Veröffentlichung über den CI-Lauf auf `main` prüfen. `e2e-perf` scheitert dort (CI grün).
 - MantisX `rw`/`mr`/„Angle“ ungeprüft.
-- Unverändert offen: Stil-Standard Teil 2 (Chip-Stile), Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
+- Unverändert offen: Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Nutzer prüft den Cloud-Abgleich mit Handy und PC (Schritte am 2026-12-25 genannt): Verbindung, Änderung Handy → PC, derselbe Datensatz auf beiden Geräten geändert. Rückmeldung abwarten.
-- Nutzer (Android) testet Scheibenkarten am Stand: Druck, Kürzel am Foto mit Claude/Gemini, QR-Scan. Rückmeldung abwarten.
-- Kürzel falsch gelesen: Auftragstext `describeCardsForPhoto` (`core/shotLink.js`), Schrift und Größe auf der Karte (`core/canvas/cardSheet.js`), Toleranz beim Zuordnen `codeKey` (`core/cards.js`: O/0, I/1, Bindestrich).
-- Falscher Eintrag gewählt: Regel `matchesCard`/`findSessionForCard` (`core/cards.js`), Ablauf `openEntryForCard` (`ui/cardLink.js`).
-- Danach (Auswahl dem Nutzer am 2026-12-23 vorgelegt, Antwort offen): A einheitlicher Stil (Empfehlung) · B Wiederherstellungs-Link · C Ballistik Phase 4 · D Pause bis zum Handy-Test. Einzelheiten in `docs/Offene-Themen.md`; vor dem Bau Konzept-Bild.
+- Vorschlag ohne Freigabe: Analyse um den Verlauf der Treffpunktlage erweitern. Einstiegspunkte im Code, Stolperstellen und Entscheidungen: `docs/Offene-Themen.md`, Abschnitt „Analyse“. Zuerst Konzept-Bild, Bau erst nach „ok“.
+- Nutzer prüft am Stand den Ballistik-Abgleich mit echten Treffern (Treffer bestätigen → Abgleichen). Rückmeldung abwarten; danach Ballistik Phase 4 möglich (`docs/Offene-Themen.md`, vorher Konzept-Karte).
+- Cloud-Abgleich mit zwei Geräten, sobald ein zweites Gerät im Einsatz ist: Verbindung, Änderung Handy → PC, derselbe Datensatz auf beiden Geräten geändert.
+- Scheibenkarten, falls doch Fehler auftauchen: Kürzel falsch gelesen → `describeCardsForPhoto` (`core/shotLink.js`), `core/canvas/cardSheet.js`, `codeKey` (`core/cards.js`); falscher Eintrag → `matchesCard`/`findSessionForCard` (`core/cards.js`), `openEntryForCard` (`ui/cardLink.js`).

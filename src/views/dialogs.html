@@ -90,8 +90,8 @@
         <div class="flex items-center justify-between gap-2">
           <label for="balDopeValue" class="text-[11px] font-bold uppercase tracking-wider text-slate-400"><span id="balDopeValueName">Gedreht</span> <span class="normal-case font-normal text-slate-500">(+ = hoch)</span></label>
           <div id="balDopeUnit" class="flex gap-1" role="group" aria-label="Einheit">
-            <button type="button" data-unit="clicks" class="min-h-[32px] px-2.5 rounded-lg border text-xs font-semibold">Klicks</button>
-            <button type="button" data-unit="angle" class="min-h-[32px] px-2.5 rounded-lg border text-xs font-semibold"></button>
+            <button type="button" data-unit="clicks" class="chip px-2.5 text-xs">Klicks</button>
+            <button type="button" data-unit="angle" class="chip px-2.5 text-xs"></button>
           </div>
         </div>
         <input id="balDopeValue" type="text" inputmode="decimal" autocomplete="off" maxlength="7" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-base font-medium text-white" />
@@ -101,8 +101,8 @@
         <div class="grid grid-cols-2 gap-2">
           <input id="balDopeCm" type="text" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="0" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-base font-medium text-white" />
           <div id="balDopeDir" class="grid grid-cols-2 gap-1" role="group" aria-label="Richtung">
-            <button type="button" data-dir="-1" class="min-h-[44px] rounded-xl border text-sm font-semibold">tief</button>
-            <button type="button" data-dir="1" class="min-h-[44px] rounded-xl border text-sm font-semibold">hoch</button>
+            <button type="button" data-dir="-1" class="chip min-h-[44px] text-sm">tief</button>
+            <button type="button" data-dir="1" class="chip min-h-[44px] text-sm">hoch</button>
           </div>
         </div>
       </div>
@@ -333,10 +333,10 @@
       <div class="space-y-2">
         <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Inhalt</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-          <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-950 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none"><input id="recordShowResults" type="checkbox" class="w-4 h-4 accent-gold-500 shrink-0" />Ergebnisse anzeigen</label>
-          <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-950 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none"><input id="recordShowSignatureColumn" type="checkbox" class="w-4 h-4 accent-gold-500 shrink-0" />Spalte „Bestätigung Standaufsicht“</label>
-          <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-950 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none"><input id="recordShowShooterDeclaration" type="checkbox" class="w-4 h-4 accent-gold-500 shrink-0" />Erklärung des Schützen</label>
-          <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-950 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none"><input id="recordShowClubConfirmation" type="checkbox" class="w-4 h-4 accent-gold-500 shrink-0" />Bestätigung Verein</label>
+          <label class="check-tile text-sm"><input id="recordShowResults" type="checkbox" class="w-4 h-4 accent-gold-500 shrink-0" />Ergebnisse anzeigen</label>
+          <label class="check-tile text-sm"><input id="recordShowSignatureColumn" type="checkbox" class="w-4 h-4 accent-gold-500 shrink-0" />Spalte „Bestätigung Standaufsicht“</label>
+          <label class="check-tile text-sm"><input id="recordShowShooterDeclaration" type="checkbox" class="w-4 h-4 accent-gold-500 shrink-0" />Erklärung des Schützen</label>
+          <label class="check-tile text-sm"><input id="recordShowClubConfirmation" type="checkbox" class="w-4 h-4 accent-gold-500 shrink-0" />Bestätigung Verein</label>
         </div>
       </div>
 

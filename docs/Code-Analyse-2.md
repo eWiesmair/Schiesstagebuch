@@ -374,7 +374,7 @@ Klein, ähnlich wie S6.
 - **Chip an/aus:** Die Klassen für gewählt/nicht gewählt stehen in 8 Dateien von Hand, mit leicht unterschiedlichen Farben:
   - `bg-gold-500/15` bzw. `/20`, Hintergrund `tactical-800/900/950`.
   - Dateien: Editor, Trainingsnachweis, Stammdaten 2 (`common`, `ranges`), Ballistik 3 (`dope`, `reticle`, `view`), Import.
-  - Ein gemeinsamer Stil (`.chip`/`.chip-on` in `styles.css`) gehört zum offenen „Stil-Standard Teil 2“. Das ist eine sichtbare Änderung und braucht deshalb eine Konzept-Karte.
+  - Ein gemeinsamer Stil (`.chip`/`.chip-on` in `styles.css`) ist seit 2026-12-25 umgesetzt (dazu `.check-tile` für Kacheln mit Häkchen und `setChipOn` in `ui/dom.js`).
 - **Router:** siehe Bereich 1 (68 Import-Kreise), wird in Bereich 3 behandelt.
 
 ### Entscheidungen – ✅ (Nutzer 2026-12-20: alle A)
@@ -640,7 +640,7 @@ Klein.
   - Neues Modul `ui/comboStore.js`: `comboRefs()` und `saveCombo(next)` für Stammdaten, Rechner und Eintrag.
   - `weatherOf` liefert `humiditySet`; `weatherText(w)` ersetzt die doppelte Angabe „(Fleck)“/„(online 14:30)“.
   - Alias `clickOf` und der falsche Kommentar sind weg.
-- Nicht hier: Die Klassen der Umschalt-Knöpfe (gold = aktiv) gehören zum offenen Punkt „Stil-Standard Teil 2“.
+- Nicht hier: Die Klassen der Umschalt-Knöpfe (gold = aktiv) sind seit 2026-12-25 vereinheitlicht (`.chip`/`.chip-on`).
 
 ### B6 Kern `core/ballistics/` – ➖ bleibt so (L4 A)
 
