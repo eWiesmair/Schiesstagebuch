@@ -132,7 +132,7 @@ z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 | `settings` | `mantisEnabled`, `laserEnabled`, `ballisticsEnabled`, `recordOptions`, `homeOptions` (wie Cloud-Abgleich); ältere Backups ggf. mit `afterSaveOffer` (entfernt, wird übergangen) | Abgleich-Dialog: hier nicht gesetzte, vom Standard abweichende angehakt; abweichende nach `changedAt` |
 | `changedAt` | Änderungszeiten „Art:ID“ → ISO-Zeit aus dem Änderungsprotokoll (Stammdaten außer Behördenkontakte, Schützendaten, Einstellungen; ab Backup-Format 2, fehlt bei älteren Backups) | nur Vergleich („Backup neuer“ / „Gerät neuer“) |
 
-Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `importNamesFilled`, `importUndo` (Schnappschuss vor dem letzten Import), `ballisticsCalc` (Eingaben des Ballistik-Rechners inkl. Wetter/Luftfeuchte, Turm-Klicks „Kombiniert“, Absehen-Darstellung; kein Standort), Cloud-Konfiguration/-Schlüssel/-Lesezeiger, automatischer Abgleich,
+Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `importNamesFilled`, `importUndo` (Schnappschuss vor dem letzten Import), `demoData` (Merker „Demo-Daten geladen“), `ballisticsCalc` (Eingaben des Ballistik-Rechners inkl. Wetter/Luftfeuchte, Turm-Klicks „Kombiniert“, Absehen-Darstellung; kein Standort), Cloud-Konfiguration/-Schlüssel/-Lesezeiger, automatischer Abgleich,
 Änderungsprotokoll, Papierkorb, Entwurf.
 
 ### Ebene 4 – Abgleich zwischen Geräten/Adressen
@@ -163,6 +163,10 @@ als „Nur hier“ (bleiben, nicht wählbar). Übernommen werden nur angehakte D
 **Stammdaten-Vorlage:** dieselbe Dateiart unter `public/vorlagen/stammdaten.json` (Scheiben und Wertungsmodi), auf
 Knopfdruck („Vorlage laden“ unter Importieren bzw. im Startseiten-Hinweis) von der Webseite geladen (lokale Datei: von
 der GitHub-Seite), nur online, nicht im Offline-Cache; keine neue Datenstruktur, kein neuer Meta-Schlüssel.
+**Demo-Daten:** `public/vorlagen/demo.json` (`kind: "demo"`, Einträge unter `entries`, Datumswerte als `@-<Tage>`), auf Knopfdruck
+geladen (`core/demo.js`, `ui/demo.js`), nur in einer leeren App ohne Cloud-Verbindung. Geschrieben wird in einer Transaktion
+(alles oder nichts), dazu der Merker `demoData`; solange er steht, lässt sich keine Cloud verbinden. „Entfernen“ leert alle
+Stores (`dbClearAll`) samt Papierkorb, Änderungsprotokoll und Entwurf, damit nichts davon später in die Cloud gelangt.
 **Neue Datenbank:** `scoringProfiles` und `targets` werden beim ersten Start als **leere Listen** gespeichert
 (`resolveStartupMasterData` in `core/profiles.js`) – früher 3 Wertungsmodi und 8 Scheiben, die sofort im
 Änderungsprotokoll standen und nach dem Löschen der Browserdaten mit neuem Zeitstempel geänderte Cloud-Stände

@@ -4,7 +4,7 @@ import { store } from '../store.js';
 
 export function currentBackupReminder() {
   return getBackupReminder(store.lastBackupAt, store.sessions, new Date(), {
-    enabled: store.backupReminderEnabled,
+    enabled: store.backupReminderEnabled && !store.demoActive, // Demo-Daten braucht niemand zu sichern
     cloud: store.cloudActive,
     changes: store.changedSinceBackup
   });

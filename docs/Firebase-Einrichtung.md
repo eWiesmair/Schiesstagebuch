@@ -136,6 +136,8 @@ anmelden/entsperren, oder der letzte Abgleich meldete einen Hinweis/Fehler – T
 - Mit einem **anderen** Benutzer/Projekt anmelden: Der gespeicherte Schlüssel wird verworfen, die lokalen Daten
   bleiben – und werden beim nächsten Abgleich **in das neue Projekt hochgeladen**. Wer zwei Tagebücher getrennt
   halten will, nutzt dafür getrennte Browser bzw. Geräte.
+- **„Gesperrt (Demo-Daten)“** beim Cloud-Abgleich: Auf diesem Gerät sind Demo-Daten geladen. Erst entfernen (Startseite oder
+  Einstellungen → Sicherung → Importieren; löscht alles auf diesem Gerät), dann verbinden.
 - **Browserdaten gelöscht** (oder App neu installiert): Die Cloud-Daten sind nicht weg. Den Geräte-Link (Abschnitt 8)
   öffnen bzw. die Konfiguration eintragen, anmelden, Sync-Passwort eingeben – die App holt alles ohne Rückfrage. Eine
   neue App startet ohne Wertungsmodi und Scheiben, es wird also nichts darüber hochgeladen. Tipp: den Geräte-Link

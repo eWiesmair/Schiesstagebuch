@@ -1,0 +1,104 @@
+import fs from 'node:fs';
+import { expect, goHome, openCard, openSettingsPage, saveSession, test, visible } from './helpers.js';
+
+// Demo-Daten: kommen in der Testumgebung (lokale Datei) von der GitHub-Seite → abgefangen
+const DEMO_URL = /\/vorlagen\/demo\.json$/;
+const DEMO = fs.readFileSync(new URL('../public/vorlagen/demo.json', import.meta.url), 'utf8');
+const COUNT = JSON.parse(DEMO).entries.length;
+
+const openImport = async (page) => {
+  await openSettingsPage(page, 'data');
+  await openCard(page, 'backupImport');
+};
+
+// Inhalt der ganzen Datenbank: { Store: Anzahl } und die Meta-Schlüssel
+const dbContent = (page) => page.evaluate(() => new Promise((resolve, reject) => {
+  const req = indexedDB.open('SchiessTagebuchDB');
+  req.onerror = () => reject(req.error);
+  req.onsuccess = () => {
+    const names = ['sessions', 'journal', 'trash'];
+    const tx = req.result.transaction([...names, 'meta']);
+    const out = {};
+    names.forEach(n => { tx.objectStore(n).count().onsuccess = (e) => { out[n] = e.target.result; }; });
+    tx.objectStore('meta').getAll().onsuccess = (e) => { out.meta = Object.fromEntries(e.target.result.map(r => [r.key, r.value])); };
+    tx.oncomplete = () => { req.result.close(); resolve(out); };
+  };
+}));
+
+async function loadDemo(page) {
+  await page.route(DEMO_URL, route => route.fulfill({ contentType: 'application/json', body: DEMO }));
+  await openImport(page);
+  await page.click('#btnLoadDemo');
+  await visible(page, 'homeDemoHint'); // App startet neu
+}
+
+test('Laden füllt Tagebuch, Analyse und Nachweis; Entfernen löscht alles, auch selbst Angelegtes', async ({ page }) => {
+  await expect(page.locator('#homeDemoHint')).toBeHidden();
+  await loadDemo(page);
+  await visible(page, 'homeTileBallistics'); // Zusatzfunktionen eingeschaltet
+  await expect(page.locator('#homeSetupHint')).toBeHidden();
+  await expect(page.locator('#homeKpiEntries')).toHaveText(String(COUNT));
+  await expect(page.locator('#homeTrendsList')).toContainText('▲ besser');
+  await expect(page.locator('#homeBackupBadge')).toBeHidden(); // keine Backup-Erinnerung für Demo-Daten
+
+  await page.click('#homeTileStats');
+  await page.locator('#disciplineList button', { hasText: '100 m' }).click();
+  await expect(page.locator('#statsVerdictText')).toContainText('gewandert');
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await expect(page.locator('#balDopeList li')).toHaveCount(2);
+  await goHome(page);
+
+  // selbst angelegter Eintrag, dann Hinweis unter Importieren
+  await page.click('#homeTileEditor');
+  await page.click('#tabBtnHits');
+  for (const key of ['9', '8', '7']) await page.keyboard.press(key);
+  await saveSession(page);
+  expect((await dbContent(page)).sessions).toBe(COUNT + 1);
+  await goHome(page);
+  await openImport(page);
+  await expect(page.locator('#btnLoadDemo')).toBeHidden();
+  await expect(page.locator('#inputImportJson')).toBeEnabled(); // Importieren bleibt möglich
+  await page.click('#btnRemoveDemo');
+  await expect(page.locator('#confirmMessage')).toContainText('auch selbst angelegte und importierte Einträge');
+  await page.click('#btnConfirmCancel');
+  expect((await dbContent(page)).sessions).toBe(COUNT + 1);
+
+  await goHome(page);
+  await page.click('#btnHomeRemoveDemo');
+  await page.click('#btnConfirmOk');
+  await visible(page, 'homeSetupHint');
+  await expect(page.locator('#homeDemoHint')).toBeHidden();
+  await expect(page.locator('#homeTileBallistics')).toBeHidden();
+  await expect.poll(async () => { const { sessions, journal, trash } = await dbContent(page); return { sessions, journal, trash }; })
+    .toEqual({ sessions: 0, journal: 0, trash: 0 });
+  const { meta } = await dbContent(page);
+  expect(meta.demoData).toBeUndefined();
+  expect(meta.customWeapons || []).toEqual([]);
+  await openImport(page);
+  await expect(page.locator('#btnLoadDemo')).toBeEnabled(); // wieder wie am Anfang
+});
+
+test('Nur in einer leeren App: mit eigenem Eintrag gesperrt mit Begründung', async ({ page }) => {
+  await page.click('#homeTileEditor');
+  await page.click('#tabBtnHits');
+  await page.keyboard.press('9');
+  await saveSession(page);
+  await goHome(page);
+  await openImport(page);
+  await expect(page.locator('#btnLoadDemo')).toBeDisabled();
+  await expect(page.locator('#demoBlockedHint')).toContainText('solange das Tagebuch leer ist');
+});
+
+test('Ohne Internet bzw. ungültige Datei: Hinweis, nichts geändert', async ({ page }) => {
+  await openImport(page);
+  await page.context().setOffline(true);
+  await page.click('#btnLoadDemo');
+  await expect(page.locator('#toast')).toContainText('nur mit Internet');
+  await page.context().setOffline(false);
+  await page.route(DEMO_URL, route => route.fulfill({ contentType: 'application/json', body: '{"entries":[]}' }));
+  await expect(page.locator('#btnLoadDemo')).toBeEnabled();
+  await page.click('#btnLoadDemo');
+  await expect(page.locator('#toast')).toContainText('Demo-Daten sind ungültig.');
+  expect((await dbContent(page)).sessions).toBe(0);
+});

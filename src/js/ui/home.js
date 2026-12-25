@@ -24,6 +24,7 @@ export function renderHomeView() {
   const today = getTodayIso();
   const activity = summarizeActivity(sessions, today);
 
+  byId('homeDemoHint').classList.toggle('hidden', !store.demoActive);
   byId('homeSetupHint').classList.toggle('hidden', store.scoringProfiles.length > 0);
 
   const weapon = getWeaponLabel(store.state);

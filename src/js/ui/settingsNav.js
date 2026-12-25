@@ -7,6 +7,7 @@ import { renderBackupStatus } from './backup.js';
 import { renderCloudSection } from './cloud.js';
 import { setSectionOpen, setSectionSummary } from './collapsible.js';
 import { renderDbCounts } from './dbView.js';
+import { renderDemoImport } from './demo.js';
 import { byId } from './dom.js';
 import { bindHomeOptions, renderHomeOptions } from './homeOptions.js';
 import { registerView, switchView } from './router.js';
@@ -32,7 +33,7 @@ function renderFeaturesPage() {
 const SETTINGS_PAGES = {
   features: { sections: ['backupFeatures'], title: 'Funktionen', collapsed: true, render: [renderFeaturesPage] },
   home: { sections: ['settingsHome'], title: 'Startseite', render: [renderHomeOptions] },
-  data: { sections: ['backupData'], title: 'Sicherung', collapsed: true, render: [renderBackupStatus, renderShareSelection, renderImportUndo] },
+  data: { sections: ['backupData'], title: 'Sicherung', collapsed: true, render: [renderBackupStatus, renderShareSelection, renderImportUndo, renderDemoImport] },
   cloud: { sections: ['backupCloud', 'backupDb'], title: 'Cloud & Datenbank', collapsed: true, render: [renderCloudSection, renderDbCounts, renderStorageStatus] },
   cleanup: { sections: ['backupCleanup'], title: 'Bereinigung', render: [renderTrashSection, renderCloudSection] }, // Cloud-Daten löschen
   about: { sections: ['aboutCard'], title: 'Über die App', collapsed: true, render: [renderAboutCard] },

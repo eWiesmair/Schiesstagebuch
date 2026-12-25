@@ -1,0 +1,113 @@
+import fs from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { extractBackupSessions } from '../src/js/core/backup.js';
+import { buildSetup } from '../src/js/core/ballistics/shots.js';
+import { SESSION_TYPE_IDS } from '../src/js/core/constants.js';
+import { buildDemoData, demoBlockedReason, isDemoFile, resolveDemoDates } from '../src/js/core/demo.js';
+import { disciplineTrend, groupByDiscipline } from '../src/js/core/disciplines.js';
+import { MASTER_LISTS } from '../src/js/core/masterLists.js';
+import { DEFAULT_SCORING_PROFILES } from '../src/js/core/profiles.js';
+import { resolveSessionRefs } from '../src/js/core/refs.js';
+import { isLaserEntry } from '../src/js/core/sensor.js';
+import { isShareFile } from '../src/js/core/share.js';
+import { scoreShot } from '../src/js/core/shotPlot.js';
+import { defaultTargets, getTargetGeometry } from '../src/js/core/targets.js';
+
+const FILE = JSON.parse(fs.readFileSync(new URL('../public/vorlagen/demo.json', import.meta.url), 'utf8'));
+const TODAY = '2026-12-25';
+const { sessions, meta } = buildDemoData(FILE, TODAY);
+
+describe('Demo-Datei (public/vorlagen/demo.json, node scripts/demo.mjs)', () => {
+  it('wird erkannt und nicht mit Backup oder Stammdaten-Datei verwechselt', () => {
+    expect(isDemoFile(FILE)).toBe(true);
+    expect(isDemoFile({ kind: 'demo', entries: [] })).toBe(false);
+    expect(isDemoFile(null)).toBe(false);
+    expect(extractBackupSessions(FILE)).toBeNull();
+    expect(isShareFile(FILE)).toBe(false);
+  });
+
+  it('enthält alle Einträge unverändert im aktuellen Speicherformat, mit Kennzeichen „demo_“', () => {
+    const resolved = resolveDemoDates(FILE, TODAY);
+    expect(sessions).toHaveLength(FILE.entries.length);
+    expect(new Set(sessions.map(s => s.id)).size).toBe(sessions.length);
+    sessions.forEach((s, i) => {
+      expect(s.id).toMatch(/^demo_/);
+      // fällt ein Feld weg oder ändert sich das Format, ist die Datei veraltet: node scripts/demo.mjs
+      expect(s).toMatchObject(resolved.entries[i]);
+    });
+  });
+
+  it('enthält jede Stammdaten-Art vollständig und schaltet die Zusatzfunktionen ein', () => {
+    MASTER_LISTS.forEach(({ key }) => {
+      expect(FILE[key].length, key).toBeGreaterThan(0);
+      expect(meta[key], key).toHaveLength(FILE[key].length);
+    });
+    expect(meta.shooterProfile.name).toBe('Demo-Schütze');
+    expect(meta).toMatchObject({ mantisEnabled: true, laserEnabled: true, ballisticsEnabled: true });
+  });
+
+  it('zeigt von allem etwas: alle Arten, Wertungen, MantisX und Laser Academy', () => {
+    expect(new Set(sessions.map(s => s.sessionType))).toEqual(new Set(SESSION_TYPE_IDS));
+    expect(new Set(sessions.map(s => s.scoringMode))).toEqual(new Set(['rings', 'ipsc', 'plates']));
+    expect(sessions.some(isLaserEntry)).toBe(true);
+    expect(sessions.some(s => s.sensorRuns.some(r => r.mantisShots))).toBe(true);
+  });
+
+  it('Verweise passen: Einträge zu den Stammdaten, Ringwerte zur Lage, Kombination vollständig', () => {
+    const master = { weapons: meta.customWeapons, ammo: meta.customAmmo, ranges: meta.customRanges };
+    sessions.forEach(s => expect(resolveSessionRefs(s, master), s.id).toEqual({}));
+    const plotted = sessions.filter(s => s.shotPlots.length);
+    expect(plotted.length).toBeGreaterThan(20);
+    plotted.forEach(s => {
+      const caliber = { '9 mm': 9, '.308 Win': 7.8, '.22 lr': 5.6 }[s.weaponCaliber];
+      s.shotPlots.forEach(p => expect(s.rounds[p.r][p.s]).toBe(scoreShot(getTargetGeometry(s.target), p.x, p.y, caliber).token));
+    });
+    const [combo] = meta.customCombos;
+    expect(buildSetup(combo, { weapons: meta.customWeapons, optics: meta.customOptics, ammo: meta.customAmmo }).ok).toBe(true);
+    expect(combo.dope).toHaveLength(2);
+  });
+
+  it('die Analyse zeigt die gezielten Fälle: besser, gewandert, gleich, zu wenige Einträge', () => {
+    const verdicts = Object.fromEntries(groupByDiscipline(sessions, meta.customWeapons)
+      .map(d => [[d.weaponName, d.title, d.subtitle].join(' · '), disciplineTrend(d).verdict]));
+    expect(verdicts).toEqual({
+      'Demo-Pistole · 25 m · Präzision 1–10 + X': 'better',
+      'Demo-Pistole · 25 m · Schnellfeuer 1–10 + X': 'stable',
+      'Demo-Büchse · 100 m · Präzision 1–10 + X': 'worse',
+      'Demo-KK-Pistole · 25 m · Präzision 1–10 + X': 'insufficient',
+      'Demo-Pistole · 10 m · Fallscheiben': 'better',
+      'Demo-Pistole · IPSC · Minor': 'better'
+    });
+  });
+});
+
+describe('Datumswerte der Demo-Daten', () => {
+  it('zählt vom Tag des Ladens zurück, auch über Monats- und Jahresgrenzen', () => {
+    expect(resolveDemoDates({ a: '@-0', b: ['@-25T17:30:00.000Z'], c: '@-12 Tage', n: 3, z: null }, '2027-01-10'))
+      .toEqual({ a: '2027-01-10', b: ['2026-12-16T17:30:00.000Z'], c: '@-12 Tage', n: 3, z: null });
+    expect(resolveDemoDates('@-1', '2028-03-01')).toBe('2028-02-29');
+  });
+
+  it('kein Platzhalter bleibt übrig, nichts liegt in der Zukunft, der neueste Eintrag ist wenige Tage alt', () => {
+    expect(JSON.stringify({ sessions, meta })).not.toContain('@-');
+    const dates = sessions.map(s => s.date).sort();
+    expect(dates.at(-1) < TODAY).toBe(true);
+    expect(dates.at(-1) > '2026-12-18').toBe(true);
+    expect(dates[0] > '2025-12-25').toBe(true); // alles in den 12 Monaten des Nachweises
+  });
+});
+
+describe('demoBlockedReason: nur in einer leeren App', () => {
+  it('leer bzw. nur mit der Vorlage: möglich', () => {
+    expect(demoBlockedReason({})).toBe('');
+    expect(demoBlockedReason({ sessions: [], trash: [], shooter: { name: '' }, scoringProfiles: DEFAULT_SCORING_PROFILES, targets: defaultTargets() })).toBe('');
+  });
+
+  it('jede Art eigener Daten sperrt', () => {
+    const blocked = [
+      { cloud: { projectId: 'x' } }, { sessions: [{ id: '1' }] }, { trash: [{ id: '1' }] }, { isDirty: true }, { shooter: { name: 'Ich' } },
+      ...MASTER_LISTS.map(({ key }) => ({ [key]: [{ id: 'eigen' }] }))
+    ];
+    blocked.forEach(data => expect(demoBlockedReason(data), JSON.stringify(data)).not.toBe(''));
+  });
+});
