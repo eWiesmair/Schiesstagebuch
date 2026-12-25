@@ -34,6 +34,12 @@
           <span data-hub-summary="backupCloud" class="hidden shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-semibold bg-white/5 border-white/10 text-slate-400"></span>
           <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </button>
+<button type="button" id="settingsRow-github" data-settings-page="github" class="w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] text-left hover:bg-white/5 transition border-b border-white/10 last:border-b-0">
+          <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-850 flex items-center justify-center"><svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4-8-4zM4 7v10l8 4 8-4V7M12 11v10"/></svg></span>
+          <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">GitHub-Ablage</span><span class="block text-[11px] text-slate-400 leading-snug">Termine von selbst holen</span></span>
+          <span data-hub-summary="settingsGithub" class="hidden shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-semibold bg-white/5 border-white/10 text-slate-400"></span>
+          <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
 <button type="button" id="settingsRow-cleanup" data-settings-page="cleanup" class="w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] text-left hover:bg-white/5 transition border-b border-white/10 last:border-b-0">
           <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-850 flex items-center justify-center"><svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span>
           <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Bereinigung</span><span class="block text-[11px] text-slate-400 leading-snug">Papierkorb, Tagebuch leeren, Cloud-Daten löschen</span></span>
@@ -89,6 +95,82 @@
               <h3 id="homeOption-trends" class="text-sm font-semibold text-slate-100">Analyse</h3>
               <p class="text-[11px] text-slate-400 leading-snug">Zuletzt geschossene Disziplinen mit mindestens 6 Einträgen</p>
               <div data-home-option="trends" role="group" aria-labelledby="homeOption-trends" class="mt-2.5 grid grid-cols-4 gap-2"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- GitHub-Ablage: eigenes privates Repo; GitHub holt dort den Outlook-Kalender nach Zeitplan (core/githubStore.js, docs/GitHub-Ablage.md) -->
+        <section id="settingsGithub">
+          <h2>
+            <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="settingsGithubBody">
+              <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <span class="min-w-0 flex-1 truncate">GitHub-Ablage</span>
+              <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+            </button>
+          </h2>
+          <div id="settingsGithubBody" class="space-y-2.5">
+            <!-- Einrichten: nur solange nicht verbunden -->
+            <div id="githubSteps" class="p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
+              <p class="text-[11px] text-slate-400 leading-snug">Ein eigenes, privates Repo bei GitHub holt deinen Outlook-Kalender jede Stunde ab, die App liest ihn dort. Du brauchst ein kostenloses GitHub-Konto. <a href="https://github.com/eWiesmair/Schiesstagebuch/blob/main/docs/GitHub-Ablage.md" target="_blank" rel="noopener noreferrer" class="text-gold-300 underline">Anleitung</a></p>
+              <div class="space-y-2">
+                <p class="text-xs font-semibold text-slate-200">1. Privates Repo anlegen</p>
+                <p class="text-[11px] text-slate-400 leading-snug">Name und „Private“ sind ausgefüllt, unten auf „Create repository“ tippen.</p>
+                <div class="flex"><a id="githubNewRepo" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Repo anlegen</a></div>
+              </div>
+              <div class="space-y-2">
+                <p class="text-xs font-semibold text-slate-200">2. Schlüssel erstellen</p>
+                <p class="text-[11px] text-slate-400 leading-snug">Bei „Repository access“ auf <b class="text-slate-200">Only select repositories</b> stellen und nur das neue Repo wählen. Danach „Generate token“ und den Schlüssel kopieren.</p>
+                <div class="flex"><a id="githubNewToken" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Schlüssel erstellen</a></div>
+              </div>
+              <p class="text-xs font-semibold text-slate-200">3. Beides hier eintragen</p>
+            </div>
+
+            <form id="githubForm" class="p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3" novalidate>
+              <div class="space-y-1">
+                <label for="inputGithubRepo" class="field-label">Privates Repo</label>
+                <input id="inputGithubRepo" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="name/schiesstagebuch-ablage" class="field-input bg-tactical-900" />
+              </div>
+              <div class="space-y-1">
+                <label for="inputGithubToken" class="field-label">GitHub-Schlüssel</label>
+                <input id="inputGithubToken" type="password" autocomplete="off" spellcheck="false" aria-describedby="githubTokenHint" class="field-input bg-tactical-900" />
+                <span id="githubTokenHint" class="field-hint">Bleibt auf diesem Gerät, kommt weder ins Backup noch in die Cloud.</span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btnGithubConnect" type="submit" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span id="btnGithubConnectText">Verbinden</span></button>
+                <button id="btnGithubDisconnect" type="button" class="hidden px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Trennen</button>
+              </div>
+              <p id="githubStatus" role="status"></p>
+            </form>
+
+            <div id="githubCalendar" class="hidden p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
+              <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
+                <span class="min-w-0">
+                  <span class="block text-sm font-semibold text-slate-100">Termine von dort holen</span>
+                  <span class="block text-[11px] text-slate-400 leading-snug">GitHub fragt deinen Outlook-Kalender jede Stunde ab</span>
+                </span>
+                <span class="relative shrink-0">
+                  <input id="toggleGithubCalendar" type="checkbox" class="sr-only peer" />
+                  <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></span>
+                  <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
+                </span>
+              </label>
+              <div id="githubCalendarNeedsLink" class="hidden space-y-2">
+                <p class="text-[11px] text-amber-300 leading-snug">Dafür „Termine“ einschalten und dort den Outlook-Link eintragen.</p>
+                <button id="btnGithubToFeatures" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Zu den Terminen</button>
+              </div>
+              <div id="githubSchedule" class="hidden space-y-2">
+                <p class="text-xs font-semibold text-slate-200">Letzter Schritt: Zeitplan anlegen</p>
+                <p class="text-[11px] text-slate-400 leading-snug">GitHub öffnet sich mit der fertigen Datei: „Commit changes“ tippen, dann hier auf „Erledigt“. Ist das Textfeld dort leer: „Text kopieren“ und einfügen.</p>
+                <div class="flex flex-wrap gap-2">
+                  <a id="githubScheduleLink" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Zeitplan anlegen</span></a>
+                  <button id="btnGithubCopySchedule" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Text kopieren</button>
+                  <button id="btnGithubScheduleDone" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Erledigt</button>
+                </div>
+              </div>
+              <div id="githubCalendarReady" class="hidden space-y-2">
+                <p id="githubCalendarStatus" class="text-[11px] text-slate-400"></p>
+                <button id="btnGithubFetch" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95">Termine holen</button>
+              </div>
             </div>
           </div>
         </section>

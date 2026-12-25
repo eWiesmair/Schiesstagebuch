@@ -34,6 +34,8 @@ import { loadTrash } from './ui/trash.js';
 import { loadImportUndo } from './ui/importUndo.js';
 import { bindCloudEvents, initCloud } from './ui/cloud.js';
 import { bindCardLinkEvents } from './ui/cardLink.js';
+import { bindGithubEvents } from './ui/githubPage.js';
+import { loadGithubStore } from './ui/githubStore.js';
 import { bindShotLinkEvents, importShotLink, takeShotLinkFromAddress } from './ui/shotLink.js';
 import { bindShotPlotEvents } from './ui/shotPlot.js';
 import { bindMantisImportEvents } from './ui/mantisImport.js';
@@ -61,7 +63,7 @@ const BIND_EVENTS = [
   bindNavigationEvents, bindDialogEvents, bindEditorEvents, bindExportEvents, bindLogbookEvents, bindStatsEvents,
   bindBackupEvents, bindSettingsNav, bindStorageEvents, bindAboutEvents, bindMasterEvents, bindEntryEvents, bindRecordEvents, bindProofEvents,
   bindCloudEvents, bindShotPlotEvents, bindShotLinkEvents, bindCardLinkEvents, bindMantisImportEvents, bindMoveRunEvents, bindSharedImportEvents, bindDeviceLinkEvents,
-  bindSuggestEvents, bindItemPageEvents, bindBallisticsEvents, bindDemoEvents, bindAppointmentEvents
+  bindSuggestEvents, bindItemPageEvents, bindBallisticsEvents, bindDemoEvents, bindAppointmentEvents, bindGithubEvents
 ];
 
 async function init() {
@@ -85,6 +87,7 @@ async function init() {
     store.lastBackupAt = await dbGetMeta('lastBackupAt', null);
     await loadBallisticsCalc();
     await loadAppointmentsCache();
+    await loadGithubStore();
     await refreshSessionsFromDb();
     await fillImportNamesOnce();
     await loadTrash(); // Abgelaufenes und wieder Vorhandenes (braucht das Tagebuch) entfernen

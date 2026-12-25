@@ -62,13 +62,23 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Alles läuft über Outlook, die App liest nur (Nutzer 2026-12-25: nichts doppelt pflegen). Kein Anlegen, Ändern oder Erinnern in der App.
 - Zugang über den veröffentlichten ICS-Link eines eigenen Kalenders. Verworfen: Microsoft-Anmeldung (braucht ein Entra-Verzeichnis, Zugang im
   Browser hält rund 24 Stunden). Kein fremder Zwischenserver (Proxy) für den Abruf: Er würde den ganzen Kalender sehen. Microsoft sperrt das Laden im Browser
-  (kein CORS, am echten Link geprüft 2026-12-25), also wird die Datei heruntergeladen und gewählt. Auch Firebase holt nichts ab (Cloud Functions nur im Blaze-Tarif).
+  (kein CORS, am echten Link geprüft 2026-12-25), also kommt der Kalender über die GitHub-Ablage oder als gewählte Datei. Auch Firebase holt nichts ab (Cloud Functions nur im Blaze-Tarif).
 - Titel `Typ - Schießstand - Name`, nur die ersten beiden „ - “ trennen; statt des Stands geht der ganze Schlüssel. Unbekanntes mit Hinweis zeigen, nie weglassen.
 - Allgemeines (Weihnachtsfeier, Reinigungstag) heißt `Veranstaltung - Ort - Name`: steht nur da, startet keinen Eintrag, der Ort darf frei sein. Keine
   Sonderlösung für Titel ohne diese Schreibweise (Nutzer 2026-12-25). Die Notiz aus Outlook steht beim Termin, Datei wählen bleibt in den Einstellungen.
 - Startseite: nächster Termin und nächster Bewerb, falls ein anderer. Zeile öffnet den Termin, am Tag selbst startet sie den Eintrag.
 - Link und Schalter sind geteilte Einstellungen, die geholten Termine nicht: Sie sind eine Kopie, und jeder Abruf würde sonst alle Geräte abgleichen.
 - Termine werden bei jedem Abruf ganz ersetzt. Verschobenes und Gelöschtes stimmt damit ohne eigenen Abgleich.
+
+## GitHub-Ablage
+
+- Eigenes privates Repo je Nutzer (Nutzer 2026-12-25): So laufen keine Termine anderer über das Konto des Nutzers (Datenschutz). Öffentliche Repos lehnt die App ab.
+- Verworfen: gemeinsames Google-Skript (Daten anderer im eigenen Konto), geheimer Gist (jeder mit dem Link liest mit), Automagic (nicht mehr gepflegt,
+  Link öffnet die App sichtbar, Webserver öffnet einen Port), Raspberry Pi (Gerät muss laufen, GitHub holt selbst).
+- Der Schlüssel darf nur *Contents* schreiben, keine Zeitpläne: Den Zeitplan legt der Nutzer über eine vorausgefüllte GitHub-Seite an. Ein Vorlage-Repo entfällt damit.
+- Repo und Schlüssel sind gerätebezogen (`githubStore`), nie in Backup oder Cloud. Der Kalender-Link bleibt die geteilte Einstellung, die App legt ihn im Repo ab.
+- Freigegeben für Teil 2 (Backup, Nutzer 2026-12-25): verschlüsselt mit dem Sync-Schlüssel, der Schlüsselbund liegt in der Datei bei, ohne Cloud eigenes Passwort;
+  von selbst nach Änderungen, höchstens einmal am Tag; zählt für „Backup fällig“ als Backup; ältere Stände über den Import-Dialog.
 
 ## Scheibenkarten und Scheibenfoto
 
