@@ -8,39 +8,24 @@ Stand: 2026-12-25. Es ist kein konkreter Fehler bekannt.
 ## Vorgehen
 
 - Themen aus Abschnitt 2 sind sichtbar: zuerst Konzept-Bild mit Auswahl A/B/C, gebaut wird erst nach „ok“ (`CLAUDE.md`).
-- Dem Nutzer am 2026-12-23 zur Auswahl gestellt, Antwort offen: A einheitlicher Stil (Empfehlung) · B Wiederherstellungs-Link ·
-  C Ballistik Phase 4 · D Pause bis zum Test am Handy.
+- Nutzer 2026-12-25: einheitlicher Stil gebaut. Wiederherstellungs-Link gestrichen, nicht erneut anbieten: Der Link aus „Weiteres Gerät
+  verbinden“ erfüllt den Zweck (`Firebase-Einrichtung.md`, Abschnitt 8 und „Browserdaten gelöscht“).
 
 ## 1. Nur am echten Gerät prüfbar
 
 | Was | Worauf achten |
 |---|---|
-| Cloud-Abgleich mit dem echten Firebase-Projekt | automatische Tests laufen nur gegen den Emulator; wichtigster Fall: derselbe Datensatz auf zwei Geräten geändert → Fenster „Cloud abgleichen“ |
+| Cloud-Abgleich mit dem echten Firebase-Projekt | automatische Tests laufen nur gegen den Emulator; wichtigster Fall: derselbe Datensatz auf zwei Geräten geändert → Fenster „Cloud abgleichen“. Verschoben, bis der Nutzer ein zweites Gerät einsetzt (2026-12-25) |
 | Ballistik-Abgleich an Messpunkten | noch nie mit echten Treffern geprüft |
-| Scheibenkarten | siehe `HANDOFF.md` |
 
 Am Handy (Android) geprüft und in Ordnung (Nutzer 2026-12-25): „Wetter holen“, PNG teilen, Zurück-Taste, Datensatz-Seite,
-Vorschlagsliste, Feld-Anordnung, Abgleich-Dialog beim Backup.
+Vorschlagsliste, Feld-Anordnung, Abgleich-Dialog beim Backup, Scheibenkarten (Kürzel am Foto, Lage der Treffer, richtiger Eintrag, QR-Code).
 
 Angaben, die fehlen:
 - **Constantine 1-8x24:** echtes Sehfeld in m/100 m bei 8×. Eintragen in `core/optics.js` (`fovAtMaxMag`, jetzt 4,7 geschätzt; wirkt nur auf die Ansicht).
 - **MantisX:** Einheiten von `rw` (Rückstoß-Breite), `mr` (Mündungshub) und „Angle“ an einem echten Export prüfen.
 
 ## 2. Mögliche nächste Themen
-
-### Einheitlicher Stil, Teil 2 (Empfehlung)
-- Ziel: Knöpfe und Chips für „gewählt/nicht gewählt“ überall gleich, als `.chip`/`.chip-on` in `src/styles.css` (`@layer components`).
-- Heute stehen die Klassen je Datei von Hand, mit `bg-gold-500/15` oder `/20` und Hintergrund `tactical-800/900/950`: `ui/editorSetup.js`,
-  `ui/record.js`, `ui/master/common.js`, `ui/ballistics/dope.js`, `reticle.js`, `view.js`; Einzelfälle in weiteren Dateien.
-  Finden: `grep -rnE "bg-gold-500/(15|20)" src/js src/views`. Befund: `Code-Analyse-2.md`, „Bereichsübergreifend“.
-- Bleibt getrennt: Status-Farben (Editor-Pille, Cloud) sind keine Auswahl.
-- In älteren Übergaben stand dazu eine Nummernliste (3, 4, 5, 6, 9, 10, 12, 13). Ihre Bedeutung ist nicht mehr dokumentiert; Umfang neu festlegen.
-- Prüfen: Screenshots vorher/nachher aller betroffenen Ansichten (Handy und PC).
-
-### Wiederherstellungs-Link
-- Ziel: Cloud auf einem neuen oder geleerten Gerät schnell wieder einrichten.
-- Idee: Geräte-Link (`#stb1.…`, `core/deviceLink.js`) als Lesezeichen aufheben, oder die Cloud-Konfiguration ins JSON-Backup aufnehmen.
-- Zu klären: Was darf im Link bzw. Backup stehen? Sync-Passwort und Schlüssel gehören nicht hinein. Beim Backup gilt die Checkliste „Datenkonsistenz“ in `CLAUDE.md`.
 
 ### Ballistik Phase 4
 - Offen aus Phase 2 und 3: Abgleich auch für Seite/Wind (heute nur Höhe), Turm-Faktor, V0-Messreihen (Chrono), Coriolis, aerodynamischer Sprung, Handy-Sensoren.
