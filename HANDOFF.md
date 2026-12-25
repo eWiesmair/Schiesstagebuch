@@ -1,7 +1,9 @@
 # HANDOFF
-- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/dazzling-dijkstra-73lazn` (nur Doku, Basis main nach #239) | **Status:** `stabil`, alles bis #239 gemergt
+- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/ecstatic-goldberg-rmucli` (Basis main nach #240) | **Status:** `stabil`, alles bis #240 gemergt
 
 ## Aktueller Stand
+- **Wetter-Fenster (Ballistik):** Böen in eigener Zeile mit Einheit („Böen 10,1 m/s“), vorher am Ende der Wind-Zeile ohne Einheit (`ui/ballistics/weatherDialog.js`).
+- **Am Handy geprüft (Nutzer 2026-12-25, Android), in Ordnung:** „Wetter holen“, PNG teilen, Zurück-Taste, Datensatz-Seite, Vorschlagsliste, Feld-Anordnung, Abgleich-Dialog beim Backup.
 - **Doku aufgeräumt (Nutzer 2026-12-25):** `SQL-Sync-Konzept.md` (verworfen) und `Code-Analyse.md` (erste Runde, erledigt) entfernt, in der Git-Historie abrufbar. Bewusst Gelassenes der ersten Runde steht am Ende von `docs/Code-Analyse-2.md`.
 - **„Verwendet in“ bei Wertungsmodi (#236)** und die Rückfrage beim Löschen zählen Einträge wie das Tagebuch zugeordnet (`countSessionsWithProfile` in `core/profiles.js`); vorher nur bei gleicher ID, also 0 nach Löschen + Neuanlegen eines Modus. Keine Änderung an gespeicherten Daten.
 - **Scheibenkarten (#235)** – gedruckte Karte (Kürzel + QR-Code) steht für Stand + Waffe + Kaliber + Distanz + Scheibe (optional Munition).
@@ -59,7 +61,7 @@
 - ESLint erkennt fehlende Exporte nicht (nur der Build); nach Export-Änderungen immer `npm run build`.
 - UI-Module ohne Unit-Tests; nur über E2E abgesichert.
 - Kombination: Auswahlfeld Waffe bei 360 px halb breit, lange Namen gekürzt. Lange Platzhalter können abgeschnitten werden.
-- Am echten Handy nicht geprüft: Detailseite/Zurück-Taste, Vorschlagsliste, Feld-Anordnung, Abgleich-Dialoge, PNG-Teilen, „Wetter holen“. Cloud nur gegen Emulator getestet.
+- Noch nicht am echten Gerät geprüft: Cloud-Abgleich (nur gegen Emulator getestet), Ballistik-Abgleich mit echten Treffern, Scheibenkarten (siehe oben).
 - Cloud: ältere App-Versionen „neuester gewinnt“; kein Rückgängig für übernommene Cloud-Stände; Kombinationen im Cloud-Dialog ganz ersetzt.
 - Ballistik: Abgleich nur Höhe; Seite/Wind, Turm-Faktor, Chrono fehlen (Phase 4). Maße VPA-2, VEP-CDR, Constantine genähert.
 - Claude-Cloud-Umgebung: volle E2E mit `npx playwright test --workers=4 --trace off` rund 3 Minuten; `dist/` währenddessen nicht neu bauen. `test:firebase` dort zuletzt nicht ausgeführt (läuft in der CI). `ewiesmair.github.io` ist gesperrt: Veröffentlichung über den CI-Lauf auf `main` prüfen. `e2e-perf` scheitert dort (CI grün).
@@ -67,6 +69,7 @@
 - Unverändert offen: Stil-Standard Teil 2 (Chip-Stile), Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
+- Nutzer prüft den Cloud-Abgleich mit Handy und PC (Schritte am 2026-12-25 genannt): Verbindung, Änderung Handy → PC, derselbe Datensatz auf beiden Geräten geändert. Rückmeldung abwarten.
 - Nutzer (Android) testet Scheibenkarten am Stand: Druck, Kürzel am Foto mit Claude/Gemini, QR-Scan. Rückmeldung abwarten.
 - Kürzel falsch gelesen: Auftragstext `describeCardsForPhoto` (`core/shotLink.js`), Schrift und Größe auf der Karte (`core/canvas/cardSheet.js`), Toleranz beim Zuordnen `codeKey` (`core/cards.js`: O/0, I/1, Bindestrich).
 - Falscher Eintrag gewählt: Regel `matchesCard`/`findSessionForCard` (`core/cards.js`), Ablauf `openEntryForCard` (`ui/cardLink.js`).
