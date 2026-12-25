@@ -88,7 +88,7 @@ Jede Kombination hat ihre **eigene, getrennte Datenbank**:
   Datenbank (z. B. privater Modus).“ bzw. „Speichern fehlgeschlagen – bitte Backup sichern.“ (`ui/editorSession.js` `saveCurrentSession`).
 
 ### Ebene 2 – Interne Schnappschüsse & Papierkorb
-- **Papierkorb** ✅: Löschen und „Tagebuch leeren“ verschieben Einträge in den Papierkorb (Einstellungen → Bereinigung → Papierkorb); 30 Tage wiederherstellbar, danach endgültig entfernt. (Noch offen: „Rückgängig“ direkt im Hinweis nach dem Löschen.)
+- **Papierkorb** ✅: Löschen und „Tagebuch leeren“ verschieben Einträge in den Papierkorb (Einstellungen → Bereinigung → Papierkorb); 30 Tage wiederherstellbar, danach endgültig entfernt. „Rückgängig“ steht auch direkt im Hinweis nach dem Löschen.
 - **Schnappschuss vor jedem Import** ✅ (`core/importUndo.js`, `ui/importUndo.js`): JSON-Backup, Stammdaten-Datei, Vorlage, MantisX und Laser Academy merken sich vorher nur die Datensätze, die sie ändern (Stand davor + Fingerabdruck danach; Meta `importUndo`, gerätebezogen, nur der letzte Import, höchstens 30 Tage). „Rückgängig“ im Hinweis nach dem Import und unter Daten & Sicherung → Importieren; zurückgesetzt werden nur seitdem unveränderte Datensätze, bearbeitete bleiben. Neue Einträge gehen in den Papierkorb (MantisX/Laser: entfernt, damit dieselbe CSV wieder importierbar bleibt). Bricht ein Import mittendrin ab, wird der Stand automatisch zurückgesetzt. (Offen: Schnappschuss vor „Tagebuch leeren“ – dort schützt der Papierkorb.)
 - Schützt vor **Fehlbedienung**, nicht vor dem Löschen durch den Browser → dafür Ebene 3.
 
@@ -181,7 +181,7 @@ Hauptspeicher; JSON-Backup und Import bleiben als Notfallweg.
 | 1 | `persist()` + Statusanzeige + Speicherort („GitHub-Seite“ / „lokale Datei“ + Browser) + Backup-Erinnerung | ✅ umgesetzt |
 | 2 | Nach dem Speichern: **Backup sichern** **und Grafik teilen** anbieten | ❌ entfernt (2026-12); Backup-Knopf öffnet am Handy das Teilen-Menü |
 | 3 | Import mit Zusammenführen, Vorschau, einer Transaktion und Validierung | ✅ umgesetzt |
-| 4 | Papierkorb ✅ (auch für „Tagebuch leeren“); Schnappschuss vor Import offen | teilweise |
+| 4 | Papierkorb ✅ (auch für „Tagebuch leeren“); Schnappschuss vor jedem Import | ✅ umgesetzt |
 | 5 | Verknüpfte Datei dauerhaft merken (Desktop) | ❌ verworfen – Direkt-Sync entfernt |
 | 6 | Installierbare App (Manifest + Offline-Cache) für die GitHub-Seite | ✅ umgesetzt |
 | 7 | Geräte-Abgleich über das **eigene** Firebase-Projekt jedes Nutzers, Ende-zu-Ende-verschlüsselt – siehe [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md) und [Firebase-Einrichtung.md](Firebase-Einrichtung.md): Einrichtung, „Jetzt abgleichen“, automatischer Abgleich ✅; Sync-Passwort ändern, Cloud-Daten löschen und neu hochladen ✅; Gerät per Link/QR verbinden ✅; Status-Symbol im App-Kopf ✅ | weitgehend umgesetzt |
