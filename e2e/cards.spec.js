@@ -156,7 +156,7 @@ test('Treffer-Link mit Karte: neuer Eintrag, fortsetzen, anderes Kaliber eigener
   expect(await filled(page)).toBe(15);
   await saveSession(page);
   await goHome(page);
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await expect(page.locator('#logbookList > *')).toHaveCount(2);
 });
 

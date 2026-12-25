@@ -42,7 +42,7 @@ test('Papierkorb: Eintrag löschen, wiederherstellen und Änderungsprotokoll', a
 
   // Löschen aus der Ansicht → Papierkorb
   await goHome(page);
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await page.locator('#logbookList > *').first().click();
   await visible(page, 'viewEntry');
   await page.click('#btnEntryDelete');
@@ -66,10 +66,10 @@ test('Papierkorb: Eintrag löschen, wiederherstellen und Änderungsprotokoll', a
   await expect.poll(async () => sessionEntry(await readJournal(page)).d).toBeUndefined();
 
   await goHome(page);
-  await expect(page.locator('#homeLogbookInfo')).toContainText('1 Eintrag');
+  await expect(page.locator('#homeKpiEntries')).toHaveText('1');
 
   // Löschen mit „Rückgängig“ im Hinweis: Eintrag sofort zurück, Papierkorb wieder leer
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await page.locator('#logbookList > *').first().click();
   await page.click('#btnEntryDelete');
   await expect(page.locator('#confirmMessage')).toContainText('Danach kurz rückgängig machbar.');

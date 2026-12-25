@@ -42,10 +42,9 @@ darunter der nächste **Termin** und der nächste Bewerb, dann drei
 Blöcke mit gleich aufgebauten Zeilen: **Tagebuch** (die neuesten Einträge, antippen öffnet den Eintrag, „Zurück“ führt zur
 Startseite), **Analyse** (zuletzt geschossene Disziplinen ab 6 Einträgen mit Kurve, Ø der letzten Einträge und Ø davor, antippen
 öffnet die Disziplin; hat noch keine so viele Einträge mit Treffern, steht dort ein Hinweis, was dafür fehlt) und **Nachweis · 12 Monate** (Einträge, Schuss und Termine mit Balken je Monat, Ø im Monat und Summe über
-alle Jahre). „Alle ›“ öffnet den jeweiligen Bereich. Wie viele Zeilen Tagebuch und Analyse zeigen (Aus, 1, 3, 5), steht unter
-**Einstellungen → Startseite** (`homeOptions`, mit Cloud-Abgleich und Backup). Darunter gruppiert **Auswerten** (Tagebuch, Analyse,
-Nachweis) sowie **Verwalten** (Stammdaten, Einstellungen). Warnungen stehen als Abzeichen am Ziel („⚠ Backup“ bei
-Einstellungen, „⚠ Frist fällig“ beim Nachweis). Eine Navigationsleiste gibt es nicht – das Logo links oben
+alle Jahre). „Alle ›“ öffnet den jeweiligen Bereich; die Überschriften stehen deshalb immer da, auch ohne Einträge. Wie viele Zeilen Tagebuch und Analyse
+zeigen (Aus, 1, 3, 5), steht unter **Einstellungen → Startseite** (`homeOptions`, mit Cloud-Abgleich und Backup; „Aus“: nur die Überschrift). Darunter
+**Verwalten** (Stammdaten, Einstellungen) mit Abzeichen „⚠ Reinigung“ und „⚠ Backup“; eine fällige Behörden-Frist zeigt das Symbol im App-Kopf. Eine Navigationsleiste gibt es nicht – das Logo links oben
 führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte). Die Zurück-Taste des Handys bzw.
 Browsers schließt zuerst einen offenen Dialog und führt dann zur vorherigen Ansicht; erst auf dem Home-Screen
 ohne offenes Fenster verlässt sie die App (ist dort ein Fenster offen, liegt solange ein vorübergehender Verlaufseintrag

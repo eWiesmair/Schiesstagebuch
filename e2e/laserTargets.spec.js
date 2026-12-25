@@ -18,7 +18,7 @@ test('Laser Academy: weitere Scheiben werden erkannt, gezeichnet und in den Stam
   await expect(page.locator('#toast')).toContainText('Laser Academy importiert: 1 neu');
   await goHome(page);
 
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await page.locator('#logbookList > button', { hasText: '24.11.2026' }).click();
   await visible(page, 'entryLaserSection');
   const sheets = page.locator('#entryLaserWallTargets svg');

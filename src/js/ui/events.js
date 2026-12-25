@@ -14,10 +14,8 @@ export function bindNavigationEvents() {
   registerView('home', { render: renderHomeView });
   // Navigation: Logo links oben -> Home-Screen, von dort in die Bereiche
   [
-    ['btnHeaderHome', 'home'], ['homeTileLogbook', 'logbook'],
-    ['homeTileMaster', 'master'], ['homeTileStats', 'stats'], ['homeTileProof', 'proof'],
-    ['homeTileBackup', 'backup'], ['homeRecentAll', 'logbook'],
-    ['homeTrendsAll', 'stats'], ['homeActivityAll', 'proof']
+    ['btnHeaderHome', 'home'], ['homeRecentAll', 'logbook'], ['homeTrendsAll', 'stats'], ['homeActivityAll', 'proof'],
+    ['homeTileMaster', 'master'], ['homeTileBackup', 'backup']
   ].forEach(([id, view]) => byId(id).addEventListener('click', () => switchView(view)));
   byId('homeTileEditor').addEventListener('click', openCaptureFromHome);
   // Ballistik: ohne Kombination direkt zu Stammdaten → Kombinationen

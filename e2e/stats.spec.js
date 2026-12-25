@@ -67,7 +67,7 @@ test('Übersicht trennt Waffe, Kaliber, Distanz und Scheibe; Startseite zeigt di
 });
 
 test('Detailseite: Einschätzung, Trefferlage, Auswahl, Art, Munition; Zurück führt schrittweise heraus', async ({ page }) => {
-  await page.click('#homeTileStats');
+  await page.click('#homeTrendsAll');
   await row(page, '25 m').filter({ hasText: 'Präzision' }).click();
   await visible(page, 'statsDetail');
   await expect(page.locator('#statsDetailTitle')).toHaveText('25 m · Präzision 1–10 + X');
@@ -106,7 +106,7 @@ test('Detailseite: Einschätzung, Trefferlage, Auswahl, Art, Munition; Zurück f
 });
 
 test('Ohne Trefferbild: Ergebnis und Hinweis statt Trefferlage', async ({ page }) => {
-  await page.click('#homeTileStats');
+  await page.click('#homeTrendsAll');
   await row(page, '100 m').click();
   await expect(page.locator('#statsPlot')).toBeHidden();
   await expect(page.locator('#statsPlotMissing')).toContainText('kein Trefferbild');

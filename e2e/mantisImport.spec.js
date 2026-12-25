@@ -51,7 +51,7 @@ test('MantisX-CSV-Import: Vorschau mit Waffe, Import, erneuter Import ohne Ände
   await goHome(page);
 
   // Tagebuch: DryFire mit Ø aus den Einzelschüssen (Session-Score 0,0), Ziehzeit und Fehlerbildern
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   const card = page.locator('#logbookList > button', { hasText: 'DryFire' });
   await expect(card).toContainText('Ø 82,4');
   await expect(card).toContainText('4 Schuss');
@@ -97,7 +97,7 @@ test('MantisX-CSV-Import: nach dem Import geändert, entfernt oder gelöscht →
   await goHome(page);
 
   // MantisX-Fehler ausbessern: „live fire“ war Trockentraining → Training auf DryFire umstellen
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await page.locator('#logbookList > button', { hasText: '30.10.2026' }).click();
   await visible(page, 'viewEntry');
   await page.click('#btnEntryEdit');
@@ -107,7 +107,7 @@ test('MantisX-CSV-Import: nach dem Import geändert, entfernt oder gelöscht →
   await goHome(page);
 
   // 12.11.: einen Durchgang entfernen
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await page.locator('#logbookList > button', { hasText: '12.11.2026' }).click();
   await page.click('#btnEntryEdit');
   await visible(page, 'viewEditor');
@@ -133,7 +133,7 @@ test('MantisX-CSV-Import: nach dem Import geändert, entfernt oder gelöscht →
   await goHome(page);
 
   // Eintrag löschen und Papierkorb leeren: wird trotzdem nicht erneut angelegt
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await page.locator('#logbookList > button', { hasText: '30.10.2026' }).click();
   await page.click('#btnEntryDelete');
   await page.click('#btnConfirmOk');
@@ -158,7 +158,7 @@ test('MantisX: gelöschte Sessions und Einstellungen stehen im JSON-Backup – n
   await page.click('#btnMantisImport');
   await expect(page.locator('#toast')).toContainText('MantisX importiert: 2 neu');
   await goHome(page);
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await page.locator('#logbookList > button', { hasText: '30.10.2026' }).click();
   await page.click('#btnEntryDelete');
   await page.click('#btnConfirmOk');
@@ -212,7 +212,7 @@ async function importAndEditDryfire(page) {
   await page.click('#btnMantisImport');
   await expect(page.locator('#toast')).toContainText('MantisX importiert: 2 neu');
   await goHome(page);
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await page.locator('#logbookList > button', { hasText: 'DryFire' }).click();
   await visible(page, 'viewEntry');
   await expect(page.locator('#btnEntryMoveRun')).toHaveCount(0); // nicht mehr in der Ansicht
@@ -281,7 +281,7 @@ test('Durchgang verschieben: im Editor gesperrt bei ungespeicherten Änderungen 
 
   // Neuer Eintrag aus der Vorlage (noch nicht gespeichert) mit eingetragenem Durchgang: gesperrt, „Erst speichern“
   await goHome(page);
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await page.locator('#logbookList > button', { hasText: 'DryFire' }).click();
   await page.click('#btnEntryTemplate');
   await visible(page, 'viewEditor');
@@ -317,7 +317,7 @@ test('MantisX-CSV-Import: Einzelschüsse bei schon importierten Durchgängen nac
   await goHome(page);
 
   // Training (ein Durchgang): Tabelle gleich offen
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await page.locator('#logbookList > button', { hasText: 'Training' }).click();
   await visible(page, 'viewEntry');
   await expect(page.locator('#entryMantisSummary')).toHaveText('2 Schuss · 1 Durchgang');

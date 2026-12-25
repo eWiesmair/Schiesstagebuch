@@ -85,7 +85,7 @@ test('Nur Stammdaten speichern: Export nur der Auswahl, gemeinsamer Import ergä
   }));
   expect(meta[0]).toMatchObject({ memberNo: '0815', licenseNo: 'L-1' });
   await page.click('#btnHeaderHome');
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await expect(page.locator('#logbookList')).toContainText('Schießstand Nord');
 
   // Erneuter Import derselben Datei: nichts zu tun

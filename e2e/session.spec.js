@@ -2,12 +2,12 @@ import { captureHits, expect, goHome, openSettingsPage, saveSession, test, visib
 
 test('Start zeigt den Home-Screen', async ({ page }) => {
   await expect(page.locator('#homeEditorInfo')).toHaveText('Neuer Eintrag');
-  for (const id of ['homeTileEditor', 'homeTileLogbook', 'homeTileMaster', 'homeTileStats', 'homeTileProof', 'homeTileBackup']) {
+  for (const id of ['homeTileEditor', 'homeRecentAll', 'homeTileMaster', 'homeTrendsAll', 'homeActivityAll', 'homeTileBackup']) {
     await visible(page, id);
   }
-  await expect(page.locator('section[aria-labelledby="homeGroupEval"] .home-row')).toContainText(['Tagebuch', 'Analyse', 'Nachweis']);
-  await expect(page.locator('#homeRecent')).toBeHidden(); // ohne Einträge weder Tagebuch noch Analyse
-  await expect(page.locator('#homeTrends')).toBeHidden();
+  await expect(page.locator('#viewHome')).not.toContainText('Auswerten');
+  await expect(page.locator('#homeRecentList')).toContainText('Noch keine Einträge'); // Blöcke stehen auch in der leeren App
+  await expect(page.locator('#homeTrendsList')).toContainText('Einschätzung ab 6 gleichen Einträgen');
   await expect(page.locator('#homeKpiEntries')).toHaveText('0');
   await expect(page.locator('#homeBackupBadge')).toBeHidden();
 });
@@ -72,14 +72,15 @@ test('Einstellungen → Startseite: Zeilen für Tagebuch und Analyse, bleibt nac
   await expect(option('trends', 'Aus')).toHaveAttribute('aria-pressed', 'true');
   await goHome(page);
   await expect(page.locator('#homeRecentList > button')).toHaveCount(1);
-  await expect(page.locator('#homeTrends')).toBeHidden();
+  await expect(page.locator('#homeTrendsList')).toBeHidden();
 
   await page.reload();
   await visible(page, 'viewHome');
   await expect(page.locator('#homeRecentList > button')).toHaveCount(1);
-  await expect(page.locator('#homeTrends')).toBeHidden();
+  await expect(page.locator('#homeTrendsList')).toBeHidden();
   await visible(page, 'homeActivity');
-  await visible(page, 'homeTileStats'); // Einstieg unter „Auswerten“ bleibt
+  await page.click('#homeTrendsAll'); // „Aus“: nur die Zeilen fehlen, der Weg in die Analyse bleibt
+  await visible(page, 'statsOverview');
 });
 
 test('Training erfassen, speichern und nach Neuladen im Tagebuch öffnen', async ({ page }) => {
@@ -90,9 +91,9 @@ test('Training erfassen, speichern und nach Neuladen im Tagebuch öffnen', async
 
   await page.reload();
   await visible(page, 'viewHome');
-  await expect(page.locator('#homeLogbookInfo')).toContainText('1 Eintrag');
+  await expect(page.locator('#homeKpiEntries')).toHaveText('1');
 
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await visible(page, 'viewLogbook');
   await expect(page.locator('#logbookList')).toContainText('44');
   await page.locator('#logbookList > *').first().click();
@@ -125,7 +126,7 @@ test('Tagebuch-Suche filtert die Einträge', async ({ page }) => {
   await captureHits(page, ['9']);
   await saveSession(page);
   await goHome(page);
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await expect(page.locator('#logbookList > *')).toHaveCount(1);
   await page.fill('#filterSearch', 'gibt es nicht');
   await expect(page.locator('#logbookList > *')).toHaveCount(0);
@@ -138,7 +139,7 @@ test('Analyse zeigt Kennzahlen, Disziplin und Verlauf', async ({ page }) => {
     await saveSession(page);
     await goHome(page);
   }
-  await page.click('#homeTileStats');
+  await page.click('#homeTrendsAll');
   await visible(page, 'viewStats');
   await expect(page.locator('#kpiSessions')).toHaveText('2');
   await expect(page.locator('#disciplineList button')).toHaveCount(1); // gleiche Waffe, Distanz, Scheibe
@@ -153,7 +154,7 @@ test('Bearbeiten aus der Ansicht: Zurück-Button und nach dem Speichern zurück 
   // Neu erfasster Eintrag: kein Zurück-Button
   await expect(page.locator('#btnEditorBack')).toBeHidden();
   await goHome(page);
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await page.locator('#logbookList > *').first().click();
   await visible(page, 'viewEntry');
 
@@ -191,7 +192,7 @@ test('Zielscheibe: N/A = Schuss nicht gewertet (Taste und Tastatur N)', async ({
   await expect(page.locator('#uiRoundRow_0')).toContainText('17');
   await saveSession(page);
   await goHome(page);
-  await page.click('#homeTileLogbook');
+  await page.click('#homeRecentAll');
   await page.locator('#logbookList > *').first().click();
   await visible(page, 'viewEntry');
   await expect(page.locator('#entryRounds')).toContainText('N/A');
