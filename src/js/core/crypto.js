@@ -138,25 +138,35 @@ export async function changePassphrase(keyring, oldPassphrase, newPassphrase) {
  * Ergebnis: Base64 aus IV (12 Byte) + Chiffrat.
  */
 export async function encryptJson(key, value, aad = '') {
+  return bytesToBase64(await encryptBytes(key, textEncoder.encode(JSON.stringify(value)), aad));
+}
+
+/** Bytes verschlüsseln → IV (12 Byte) + Chiffrat */
+export async function encryptBytes(key, data, aad = '') {
   const iv = randomBytes(12);
-  const data = textEncoder.encode(JSON.stringify(value));
   const cipher = new Uint8Array(await subtle().encrypt({ name: 'AES-GCM', iv, additionalData: textEncoder.encode(aad) }, key, data));
   const out = new Uint8Array(iv.length + cipher.length);
   out.set(iv, 0);
   out.set(cipher, iv.length);
-  return bytesToBase64(out);
+  return out;
+}
+
+export async function decryptBytes(key, bytes, aad = '') {
+  try {
+    if (bytes.length < 12 + 16) throw new Error('zu kurz');
+    return new Uint8Array(await subtle().decrypt(
+      { name: 'AES-GCM', iv: bytes.subarray(0, 12), additionalData: textEncoder.encode(aad) },
+      key,
+      bytes.subarray(12)
+    ));
+  } catch {
+    throw new CryptoError('decrypt-failed', 'Daten konnten nicht entschlüsselt werden.');
+  }
 }
 
 export async function decryptJson(key, b64, aad = '') {
   try {
-    const bytes = base64ToBytes(b64);
-    if (bytes.length < 12 + 16) throw new Error('zu kurz');
-    const plain = await subtle().decrypt(
-      { name: 'AES-GCM', iv: bytes.subarray(0, 12), additionalData: textEncoder.encode(aad) },
-      key,
-      bytes.subarray(12)
-    );
-    return JSON.parse(textDecoder.decode(plain));
+    return JSON.parse(textDecoder.decode(await decryptBytes(key, base64ToBytes(b64), aad)));
   } catch {
     throw new CryptoError('decrypt-failed', 'Datensatz konnte nicht entschlüsselt werden.');
   }

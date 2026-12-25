@@ -39,7 +39,7 @@ export function renderBackupStatus() {
 }
 
 // Backup mit Änderungszeiten aus dem Änderungsprotokoll (für „Backup neuer / Gerät neuer“ beim Einspielen)
-async function buildBackupJsonString() {
+export async function buildBackupJsonString() {
   const changedAt = backupChangedAt(await dbGetJournal());
   return JSON.stringify(buildBackupObject({ ...store, changedAt }), null, 2);
 }
@@ -63,6 +63,11 @@ async function importJsonBackup(file) {
     return showToast('Datei ist kein gültiges JSON-Backup.');
   }
   if (isShareFile(parsed)) return importSharedMasterData(parsed);
+  return restoreBackup(parsed);
+}
+
+/** Backup (Datei oder GitHub-Ablage) mit dem Abgleich-Dialog einspielen */
+export async function restoreBackup(parsed) {
   if (!extractBackupSessions(parsed)) return showToast('Ungültiges Backup-Format.');
 
   // Abgleich-Dialog (Nutzer, 2026-12-19): je Datensatz zeigen, was das Backup mitbringt; übernommen wird nur,
@@ -159,7 +164,7 @@ export function bindBackupEvents() {
       const reminder = currentBackupReminder();
       return reminder.due ? `Backup fällig: ${reminder.reason}` : '';
     },
-    open: () => switchView('backup:data', { openSection: 'backupJson' })
+    open: () => (currentBackupReminder().github ? switchView('backup:github') : switchView('backup:data', { openSection: 'backupJson' }))
   });
   bindCollapsibleSections('#viewBackup');
   byId('btnExportJson').addEventListener('click', exportJsonBackup);

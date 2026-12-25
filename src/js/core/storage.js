@@ -3,6 +3,7 @@ import { plural } from './format.js';
 
 const BACKUP_REMINDER_DAYS = 14;        // ohne Cloud-Abgleich
 const BACKUP_REMINDER_DAYS_CLOUD = 30;  // mit Cloud-Abgleich (Cloud ist eine Kopie, aber kein unabhängiges Backup)
+const BACKUP_FAILED_DAYS = 3;             // GitHub-Ablage: so lange klappt das Backup von selbst schon nicht
 const BACKUP_REMINDER_ENTRIES = 5;       // ohne Cloud-Abgleich: so viele Änderungen lösen die Erinnerung sofort aus
 
 // Wo liegt die aktuelle Datenbank? Jede Adresse (und jeder Browser) hat eine eigene.
@@ -64,10 +65,11 @@ export function countChangesSince(journal, lastBackupAt) {
  * Soll an ein Backup erinnert werden?
  * Optionen: enabled (Schalter in den Einstellungen; aus = nie), cloud (Cloud-Abgleich eingerichtet: nur selten erinnern,
  * die Cloud ist eine Kopie, aber kein unabhängiges Backup), changes (countChangesSince; ohne Angabe zählen nur Einträge).
+ * github: sichert von selbst in die GitHub-Ablage – dann nur fällig, wenn das seit Tagen nicht klappt (failedAt: erster Fehlschlag).
  * Fällig, wenn es Daten gibt (ohne Backup: Einträge) und (noch nie gesichert) oder (Änderungen seit dem letzten Backup und
  *   ohne Cloud: ≥ 14 Tage her oder ≥ 5 Änderungen · mit Cloud: ≥ 30 Tage her).
  */
-export function getBackupReminder(lastBackupAt, sessions, now = new Date(), { enabled = true, cloud = false, changes = null } = {}) {
+export function getBackupReminder(lastBackupAt, sessions, now = new Date(), { enabled = true, cloud = false, changes = null, github = false, failedAt = '' } = {}) {
   const list = Array.isArray(sessions) ? sessions : [];
   const last = lastBackupAt ? Date.parse(lastBackupAt) : NaN;
   const hasBackup = Number.isFinite(last);
@@ -82,7 +84,11 @@ export function getBackupReminder(lastBackupAt, sessions, now = new Date(), { en
 
   let due = false;
   let reason = '';
-  if (enabled && hasData) {
+  if (github) {
+    const failedDays = failedAt ? Math.floor((now.getTime() - Date.parse(failedAt)) / 86400000) : 0;
+    due = enabled && hasData && failedDays >= BACKUP_FAILED_DAYS;
+    if (due) reason = `Das Backup in die GitHub-Ablage klappt seit ${failedDays} Tagen nicht.`;
+  } else if (enabled && hasData) {
     if (!hasBackup) {
       due = true;
       reason = `Noch kein Backup – ${plural(list.length, 'Eintrag ist', 'Einträge sind')} nur in diesem Browser gespeichert.`;
@@ -99,5 +105,5 @@ export function getBackupReminder(lastBackupAt, sessions, now = new Date(), { en
       reason = `${unsaved} Änderungen seit dem letzten Backup nicht gesichert.`;
     }
   }
-  return { due, reason, unsaved, daysSince };
+  return { due, reason, unsaved, daysSince, github };
 }

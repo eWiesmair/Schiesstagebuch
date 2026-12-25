@@ -78,8 +78,10 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Der Zeitplan läuft einmal am Tag, öfter ist nicht nötig (Nutzer 2026-12-25: der Kalender ändert sich selten).
 - Der Schlüssel darf nur *Contents* schreiben, keine Zeitpläne: Den Zeitplan legt der Nutzer über eine vorausgefüllte GitHub-Seite an. Ein Vorlage-Repo entfällt damit.
 - Repo und Schlüssel sind gerätebezogen (`githubStore`), nie in Backup oder Cloud. Der Kalender-Link bleibt die geteilte Einstellung, die App legt ihn im Repo ab.
-- Freigegeben für Teil 2 (Backup, Nutzer 2026-12-25): verschlüsselt mit dem Sync-Schlüssel, der Schlüsselbund liegt in der Datei bei, ohne Cloud eigenes Passwort;
-  von selbst nach Änderungen, höchstens einmal am Tag; zählt für „Backup fällig“ als Backup; ältere Stände über den Import-Dialog.
+- Backup (Nutzer 2026-12-25): verschlüsselt mit dem Sync-Schlüssel, der aktuelle Schlüsselbund der Cloud liegt in der Datei bei, ohne Cloud eigenes Passwort;
+  von selbst nach Änderungen, höchstens einmal am Tag; zählt für „Backup fällig“ als Backup; ältere Stände (Verlauf bei GitHub) über den Import-Dialog.
+- Eine Datei, die jedes Mal überschrieben wird: Der Verlauf hebt alle Stände auf. Vor dem Verschlüsseln wird gepackt, damit das Repo klein bleibt.
+- Ohne Cloud gibt es keinen Knopf zum Ändern des Backup-Passworts; der Weg steht in `docs/GitHub-Ablage.md`.
 
 ## Scheibenkarten und Scheibenfoto
 

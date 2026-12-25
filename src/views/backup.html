@@ -36,7 +36,7 @@
         </button>
 <button type="button" id="settingsRow-github" data-settings-page="github" class="w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] text-left hover:bg-white/5 transition border-b border-white/10 last:border-b-0">
           <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-850 flex items-center justify-center"><svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4-8-4zM4 7v10l8 4 8-4V7M12 11v10"/></svg></span>
-          <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">GitHub-Ablage</span><span class="block text-[11px] text-slate-400 leading-snug">Termine von selbst holen</span></span>
+          <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">GitHub-Ablage</span><span class="block text-[11px] text-slate-400 leading-snug">Termine holen, Backup sichern</span></span>
           <span data-hub-summary="settingsGithub" class="hidden shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-semibold bg-white/5 border-white/10 text-slate-400"></span>
           <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </button>
@@ -111,7 +111,7 @@
           <div id="settingsGithubBody" class="space-y-2.5">
             <!-- Einrichten: nur solange nicht verbunden -->
             <div id="githubSteps" class="p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
-              <p class="text-[11px] text-slate-400 leading-snug">Ein eigenes, privates Repo bei GitHub holt deinen Outlook-Kalender einmal am Tag ab, die App liest ihn dort. Du brauchst ein kostenloses GitHub-Konto. <a href="https://github.com/eWiesmair/Schiesstagebuch/blob/main/docs/GitHub-Ablage.md" target="_blank" rel="noopener noreferrer" class="text-gold-300 underline">Anleitung</a></p>
+              <p class="text-[11px] text-slate-400 leading-snug">Ein eigenes, privates Repo bei GitHub nimmt dein verschlüsseltes Backup auf und holt deinen Outlook-Kalender einmal am Tag ab. Du brauchst ein kostenloses GitHub-Konto. <a href="https://github.com/eWiesmair/Schiesstagebuch/blob/main/docs/GitHub-Ablage.md" target="_blank" rel="noopener noreferrer" class="text-gold-300 underline">Anleitung</a></p>
               <div class="space-y-2">
                 <p class="text-xs font-semibold text-slate-200">1. Privates Repo anlegen</p>
                 <p class="text-[11px] text-slate-400 leading-snug">Name und „Private“ sind ausgefüllt, unten auf „Create repository“ tippen.</p>
@@ -171,6 +171,47 @@
                 <p id="githubCalendarStatus" class="text-[11px] text-slate-400"></p>
                 <button id="btnGithubFetch" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95">Termine holen</button>
               </div>
+            </div>
+
+            <div id="githubBackup" class="hidden p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
+              <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
+                <span class="min-w-0">
+                  <span class="block text-sm font-semibold text-slate-100">Backup automatisch sichern</span>
+                  <span class="block text-[11px] text-slate-400 leading-snug">Verschlüsselt, nach Änderungen, höchstens einmal am Tag</span>
+                </span>
+                <span class="relative shrink-0">
+                  <input id="toggleGithubBackup" type="checkbox" class="sr-only peer" />
+                  <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></span>
+                  <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
+                </span>
+              </label>
+              <p id="githubBackupDemo" class="hidden text-[11px] text-amber-300 leading-snug">Gesperrt, solange Demo-Daten geladen sind.</p>
+              <div id="githubBackupCloudLocked" class="hidden space-y-2">
+                <p class="text-[11px] text-amber-300 leading-snug">Das Backup verwendet dein Sync-Passwort. Bitte zuerst den Cloud-Abgleich fertig einrichten.</p>
+                <button id="btnGithubToCloud" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Zum Cloud-Abgleich</button>
+              </div>
+              <div id="githubBackupReady" class="hidden space-y-2">
+                <p id="githubBackupStatus" class="text-[11px] text-slate-400"></p>
+                <div class="flex flex-wrap gap-2">
+                  <button id="btnGithubBackup" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95">Jetzt sichern</button>
+                  <button id="btnGithubVersions" type="button" aria-expanded="false" aria-controls="githubVersions" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Ältere Stände</button>
+                </div>
+                <div id="githubVersions" class="hidden rounded-xl bg-tactical-900 border border-white/10 overflow-hidden text-xs text-slate-400"></div>
+              </div>
+              <form id="githubBackupPassword" class="hidden space-y-2.5" novalidate>
+                <p id="githubBackupPasswordTitle" class="text-xs font-semibold text-slate-200"></p>
+                <p id="githubBackupPasswordHint" class="text-[11px] text-slate-400 leading-snug"></p>
+                <div class="space-y-1">
+                  <label for="inputGithubBackupPass" class="field-label">Passwort</label>
+                  <input id="inputGithubBackupPass" type="password" autocomplete="off" class="field-input bg-tactical-900" />
+                </div>
+                <div id="githubBackupPass2Row" class="space-y-1">
+                  <label for="inputGithubBackupPass2" class="field-label">Passwort wiederholen</label>
+                  <input id="inputGithubBackupPass2" type="password" autocomplete="off" class="field-input bg-tactical-900" />
+                </div>
+                <div class="flex"><button id="btnGithubBackupPassword" type="submit" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95">Festlegen</button></div>
+              </form>
+              <p id="githubBackupMessage" role="status" class="hidden"></p>
             </div>
           </div>
         </section>

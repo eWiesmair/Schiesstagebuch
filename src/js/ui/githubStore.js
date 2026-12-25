@@ -24,7 +24,7 @@ export const isGithubConnected = () => Boolean(store.githubStore.token);
 export const isGithubCalendarOn = () => isGithubConnected() && store.githubStore.calendar;
 
 // Zugriff ausführen und merken, ob der Nutzer etwas beheben muss (vorübergehende Fehler ändern den Merker nicht)
-async function run(action) {
+export async function runGithub(action) {
   const { repo, token } = store.githubStore;
   const current = () => store.githubStore.repo === repo && store.githubStore.token === token; // inzwischen getrennt oder neuer Schlüssel?
   try {
@@ -42,21 +42,21 @@ async function run(action) {
 export async function connectGithub({ repo, token }) {
   await connectRepo(createGithubClient({ repo, token }));
   const same = store.githubStore.repo === repo;
-  await saveGithubStore({ ...(same ? {} : { ...EMPTY_GITHUB_STORE, calendar: true }), repo, token, problem: '' });
+  await saveGithubStore({ ...(same ? {} : { ...EMPTY_GITHUB_STORE, calendar: true, backup: true }), repo, token, problem: '' });
 }
-export const checkGithub = () => run(connectRepo);
+export const checkGithub = () => runGithub(connectRepo);
 export const disconnectGithub = () => saveGithubStore({ ...EMPTY_GITHUB_STORE });
 
 /** Liegt der Zeitplan im Repo? */
 export async function checkSchedule() {
-  const scheduled = await run(hasSchedule);
+  const scheduled = await runGithub(hasSchedule);
   if (scheduled !== store.githubStore.scheduled) await saveGithubStore({ scheduled });
   return scheduled;
 }
 
 /** Kalender aus der Ablage; null = noch nicht abgeholt. Ein geänderter Link wird vorher dort abgelegt. */
 export async function readGithubCalendar(url) {
-  return run(async (client) => {
+  return runGithub(async (client) => {
     if (store.githubStore.sentUrl !== url) {
       await sendCalendarUrl(client, url);
       await saveGithubStore({ sentUrl: url });

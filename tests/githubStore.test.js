@@ -26,8 +26,9 @@ describe('Einstellungen', () => {
     expect(isGithubToken(`${fake.token} zwei Wörter`)).toBe(false);
   });
   it('unvollständige Verbindung gilt als keine', () => {
-    const full = { repo: 'max/ablage', token: fake.token, calendar: true, sentUrl: URL_A, scheduled: true, problem: 'key' };
+    const full = { repo: 'max/ablage', token: fake.token, calendar: true, sentUrl: URL_A, scheduled: true, problem: 'key', backup: false, backupKey: null, backupAt: '2026-12-25T08:00:00.000Z', backupEntries: 3, backupFailedAt: '' };
     expect(sanitizeGithubStore(full)).toEqual(full);
+    expect(sanitizeGithubStore({ ...full, backup: undefined, backupKey: { key: {} }, backupAt: 'x' })).toMatchObject({ backup: true, backupKey: null, backupAt: '' });
     expect(sanitizeGithubStore({ ...full, problem: 'toString', calendar: 'ja' })).toMatchObject({ problem: '', calendar: false });
     expect(sanitizeGithubStore({ ...full, token: '' })).toEqual(EMPTY_GITHUB_STORE);
     expect(sanitizeGithubStore(null)).toEqual(EMPTY_GITHUB_STORE);
@@ -62,6 +63,17 @@ describe('Zugriff', () => {
     await expect(client.writeFile('a', '1', 'x')).rejects.toMatchObject(code('denied'));
     expect(describeGithubProblem('denied')).toContain('Read and write');
     expect(describeGithubProblem('offline')).toBe('');
+  });
+});
+
+describe('Verlauf', () => {
+  it('Stände einer Datei, neuester zuerst, und Lesen eines älteren', async () => {
+    await client.writeFile('a', 'eins', 'Backup: 1 Eintrag');
+    await client.writeFile('b', 'anderes', 'x');
+    await client.writeFile('a', 'zwei', 'Backup: 2 Einträge');
+    const commits = await client.history('a');
+    expect(commits.map(c => c.commit.message)).toEqual(['Backup: 2 Einträge', 'Backup: 1 Eintrag']);
+    expect(await client.readFile('a', commits[1].sha)).toBe('eins');
   });
 });
 

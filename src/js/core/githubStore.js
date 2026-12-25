@@ -1,10 +1,12 @@
 // GitHub-Ablage (ohne DOM): eigenes, privates Repo des Nutzers als Ablage (Nutzer 2026-12-25). GitHub holt darin nach Zeitplan den
 // veröffentlichten Outlook-Kalender ab, die App liest ihn dort (direkt sperrt Microsoft das Laden im Browser).
 // Hier: Einstellungen prüfen, Zugriff über die REST-API (docs.github.com/rest/repos/contents), Zeitplan-Datei, Texte.
-import { bytesToBase64 } from './crypto.js';
+import { bytesToBase64, sanitizeKeyring } from './crypto.js';
 import { cleanText } from './format.js';
 
-// { repo, token, calendar, sentUrl, scheduled, problem } – nur auf diesem Gerät, nie in Backup oder Cloud
+// { repo, token, calendar, sentUrl, scheduled, problem,
+//   backup (Schalter), backupKey ({ key, keyring }, nur ohne Cloud-Abgleich), backupAt, backupEntries, backupFailedAt (erster Fehlschlag seither) }
+// – nur auf diesem Gerät, nie in Backup oder Cloud
 export const GITHUB_STORE_META_KEY = 'githubStore';
 export const CALENDAR_LINK_FILE = 'kalender.json'; // schreibt die App: { url }
 export const CALENDAR_FILE = 'termine.ics';        // schreibt der Zeitplan
@@ -19,6 +21,7 @@ Dieses private Repo gehört zur App „Schießtagebuch“ (Einstellungen → Git
 - \`${CALENDAR_LINK_FILE}\`: Link des veröffentlichten Kalenders, schreibt die App
 - \`${CALENDAR_FILE}\`: Kopie des Kalenders, schreibt der Zeitplan
 - \`${SCHEDULE_FILE}\`: Zeitplan, holt den Kalender einmal am Tag
+- \`backup.json\`: verschlüsseltes Backup, schreibt die App
 `;
 
 /** Zeitplan (GitHub Actions). Der Link wird nur als Wert übergeben, nie als Befehl; DTSTAMP ist die Abrufzeit und zählt nicht als Änderung. */
@@ -72,7 +75,13 @@ const parseToken = (raw) => {
 };
 export const isGithubToken = (raw) => Boolean(parseToken(raw));
 
-export const EMPTY_GITHUB_STORE = { repo: '', token: '', calendar: false, sentUrl: '', scheduled: false, problem: '' };
+export const EMPTY_GITHUB_STORE = { repo: '', token: '', calendar: false, sentUrl: '', scheduled: false, problem: '', backup: false, backupKey: null, backupAt: '', backupEntries: 0, backupFailedAt: '' };
+
+const isoOr = (raw) => (Number.isFinite(Date.parse(raw)) ? String(raw) : '');
+function parseBackupKey(raw) {
+  const keyring = sanitizeKeyring(raw && raw.keyring);
+  return keyring && raw.key && typeof raw.key === 'object' ? { key: raw.key, keyring } : null;
+}
 
 export function sanitizeGithubStore(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
@@ -81,7 +90,10 @@ export function sanitizeGithubStore(raw) {
   if (!repo || !token) return { ...EMPTY_GITHUB_STORE };
   return {
     repo, token, calendar: src.calendar === true, sentUrl: typeof src.sentUrl === 'string' ? src.sentUrl : '',
-    scheduled: src.scheduled === true, problem: isLastingProblem(src.problem) ? src.problem : ''
+    scheduled: src.scheduled === true, problem: isLastingProblem(src.problem) ? src.problem : '',
+    backup: src.backup !== false, // verbunden heißt: sichert von selbst, bis es jemand ausschaltet
+    backupKey: parseBackupKey(src.backupKey), backupAt: isoOr(src.backupAt),
+    backupEntries: Number.isInteger(src.backupEntries) ? src.backupEntries : 0, backupFailedAt: isoOr(src.backupFailedAt)
   };
 }
 
@@ -97,7 +109,9 @@ const PROBLEM_TEXT = {
 const PASSING_TEXT = {
   offline: 'GitHub nicht erreichbar – Internet prüfen.',
   limit: 'GitHub nimmt gerade keine weiteren Anfragen an. Bitte später noch einmal.',
-  busy: 'GitHub antwortet gerade nicht richtig. Bitte später noch einmal.'
+  busy: 'GitHub antwortet gerade nicht richtig. Bitte später noch einmal.',
+  cloud: 'Der Cloud-Abgleich ist gerade nicht erreichbar. Er liefert den Schlüssel für das Backup.',
+  unreadable: 'Dieses Backup ist beschädigt oder stammt von einer neueren App-Version.'
 };
 
 export class GithubError extends Error {
@@ -158,17 +172,20 @@ export function createGithubClient({ repo, token }, fetchFn = (...args) => globa
   }
 
   // Datei oder null (gibt es nicht). 404 heißt auch „kein Zugriff“: dann meldet check() den Grund
-  async function read(path, accept) {
-    const res = await request(contents(path), { accept, allow: [404] });
+  async function read(path, accept, ref = '') {
+    const res = await request(`${contents(path)}${ref ? `?ref=${ref}` : ''}`, { accept, allow: [404] });
     if (res.status !== 404) return res;
     await check();
     return null;
   }
 
-  async function readFile(path) {
-    const res = await read(path, 'application/vnd.github.raw+json');
+  /** Inhalt oder null; ref: älterer Stand (Commit) */
+  async function readFile(path, ref) {
+    const res = await read(path, 'application/vnd.github.raw+json', ref);
     return res ? res.text() : null;
   }
+  /** Letzte Commits einer Datei, neuester zuerst */
+  const history = async (path) => (await request(`/commits?path=${encodeURIComponent(path)}&per_page=30`)).json();
   const readSha = async (path) => {
     const res = await read(path);
     return res ? (await res.json()).sha : null;
@@ -186,7 +203,7 @@ export function createGithubClient({ repo, token }, fetchFn = (...args) => globa
   const writeFile = (path, text, message) => change(path, 'PUT', { message, content: encodeText(text) });
   const removeFile = (path, message) => change(path, 'DELETE', { message });
 
-  return { check, readFile, writeFile, removeFile };
+  return { check, readFile, history, writeFile, removeFile };
 }
 
 /** Repo prüfen und die Beschreibung ablegen (zeigt zugleich, dass der Schlüssel schreiben darf) */

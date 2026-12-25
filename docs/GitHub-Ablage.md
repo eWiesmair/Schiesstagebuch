@@ -1,6 +1,6 @@
 # GitHub-Ablage einrichten
 
-Die Ablage ist ein eigenes, **privates** Repo in deinem GitHub-Konto. GitHub holt darin einmal am Tag deinen veröffentlichten
+Die Ablage ist ein eigenes, **privates** Repo in deinem GitHub-Konto. Die App sichert dorthin von selbst ein verschlüsseltes Backup. Außerdem holt GitHub holt darin einmal am Tag deinen veröffentlichten
 Outlook-Kalender ab, die App liest ihn dort und zeigt die Termine von selbst. Direkt bei Outlook kann die App nicht laden, das
 sperrt Microsoft im Browser.
 
@@ -28,11 +28,24 @@ da sein: im Repo unter *Actions* → „Termine holen“ → „Run workflow“,
 
 **Weiteres Gerät:** dort dasselbe Repo und einen Schlüssel eintragen (am besten einen eigenen), die Schritte 1 und 5 entfallen.
 
+## Backup
+
+- **Von selbst:** nach Änderungen, höchstens einmal am Tag, solange die App offen ist. „Jetzt sichern“ geht jederzeit. Aus einer leeren App sichert
+  sie nicht von selbst, damit ein neues Gerät nichts überdeckt.
+- **Passwort:** mit Cloud-Abgleich dein Sync-Passwort, du musst nichts eingeben. Ohne Cloud legst du auf der Seite eines fest (mindestens 10 Zeichen).
+  Ohne das Passwort ist das Backup nicht lesbar, und es lässt sich nicht zurücksetzen.
+- **Ältere Stände:** zeigt die letzten 30 Backups. „Öffnen“ zeigt wie beim Import zuerst, was sich ändert.
+- **Neues Gerät ohne Cloud:** Repo und Schlüssel eintragen, Passwort eingeben, neuesten Stand öffnen.
+- **Mehrere Geräte ohne Cloud:** Jedes sichert seinen eigenen Stand in dieselbe Datei. Alle Stände bleiben in der Liste.
+- **Passwort geändert:** Ältere Stände öffnet weiterhin das alte Passwort. Geräte, die schon entsperrt sind, brauchen keines.
+- **Passwort vergessen (ohne Cloud):** `backup.json` im Repo löschen, in der App „Trennen“ und neu verbinden, dann ein neues festlegen.
+
 ## Was im Repo liegt
 
 | Datei | Inhalt | schreibt |
 |---|---|---|
 | `kalender.json` | dein ICS-Link | App |
+| `backup.json` | Backup, verschlüsselt; lesbar sind nur Zeitpunkt und Zahl der Einträge | App |
 | `termine.ics` | Kopie des Kalenders, unverschlüsselt | Zeitplan, nur bei Änderungen |
 | `.github/workflows/termine.yml` | Zeitplan | du (Schritt 5) |
 | `LIESMICH.md` | kurze Beschreibung | App |
@@ -54,6 +67,7 @@ GitHub behält ältere Stände dieser Dateien im Verlauf. Ganz weg sind sie erst
 | „darf hier nicht schreiben“ | dem Schlüssel *Contents: Read and write* geben |
 | „Repo nicht gefunden“ | Name prüfen; der Schlüssel muss für dieses Repo gelten |
 | „GitHub holt den Kalender gerade“ über längere Zeit | im Repo unter *Actions* nachsehen, ob „Termine holen“ rot ist; meist stimmt der ICS-Link nicht mehr |
+| „Backup fällig“ trotz Ablage | Das Backup klappt seit mindestens 3 Tagen nicht; „Jetzt sichern“ nennt den Grund |
 | Termine veraltet | wie oben; GitHub schickt bei einem fehlgeschlagenen Lauf in der Regel eine E-Mail |
 
 Kostenlos sind bei privaten Repos 2.000 Minuten im Monat, der Zeitplan braucht rund 30.

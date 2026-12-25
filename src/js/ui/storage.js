@@ -67,10 +67,10 @@ function renderBackupReminderViews() {
   renderHeaderHints();
 }
 
-export async function markBackupDone() {
-  store.lastBackupAt = new Date().toISOString();
+export async function markBackupDone(savedAt = new Date().toISOString()) {
+  store.lastBackupAt = savedAt;
   await persist('lastBackupAt', store.lastBackupAt);
-  store.changedSinceBackup = 0;
+  store.changedSinceBackup = countChangesSince(await dbGetJournal(), savedAt);
   renderBackupReminderViews();
 }
 
