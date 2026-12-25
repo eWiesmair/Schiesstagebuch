@@ -29,7 +29,7 @@ export function openEntryView(id, from) {
   const found = store.sessions.find(s => s.id === id);
   if (!found) return;
   if (from) store.entryBackView = from;
-  const backLabel = { home: 'Zurück zur Startseite', 'stats:detail': 'Zurück zur Analyse' }[store.entryBackView] || 'Zurück zum Tagebuch';
+  const backLabel = { home: 'Zurück zur Startseite', 'stats:detail': 'Zurück zur Analyse', appointments: 'Zurück zu den Terminen' }[store.entryBackView] || 'Zurück zum Tagebuch';
   byId('btnEntryBack').title = backLabel;
   byId('btnEntryBack').setAttribute('aria-label', backLabel);
   store.viewEntryId = id;

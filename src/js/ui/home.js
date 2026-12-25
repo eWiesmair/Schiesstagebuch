@@ -8,6 +8,7 @@ import { formatCount, formatDateTime, formatShortDate, formatUpTo, plural } from
 import { cloneSessionToEditor, getTodayIso, getWeaponLabel } from '../core/model.js';
 import { summarizeActivity } from '../core/record.js';
 import { isShootingSession } from '../core/sessionType.js';
+import { appointmentsEmptyText, createAppointmentRow, homeAppointmentRows } from './appointments.js';
 import { ballisticsHomeInfo } from './ballistics.js';
 import { currentBackupReminder } from './backupReminder.js';
 import { renderHeaderHints } from './headerHints.js';
@@ -37,6 +38,7 @@ export function renderHomeView() {
   byId('homeLogbookInfo').textContent = sessions.length
     ? plural(sessions.length, 'Eintrag', 'Einträge')
     : 'Noch keine Einträge';
+  renderAppointments();
   renderRecent(sessions);
   renderTrends(sessions);
   renderActivity(activity);
@@ -120,6 +122,15 @@ function renderBlock(id, rows) {
   const list = byId(`${id}List`);
   list.innerHTML = '';
   rows.forEach(row => addRow(list, row));
+}
+
+// Termine aus dem Kalender (Funktion „Termine“): nächster Termin und nächster Bewerb
+function renderAppointments() {
+  const rows = homeAppointmentRows();
+  byId('homeAppointments').classList.toggle('hidden', !rows);
+  const list = byId('homeAppointmentsList');
+  list.replaceChildren(...(rows || []).map(createAppointmentRow));
+  if (rows && !rows.length) addRow(list, { left: leftCell(), title: 'Keine kommenden Termine', subtitle: appointmentsEmptyText(), wrap: true, onClick: () => switchView('backup:features', { openSection: 'featureAppointments' }) });
 }
 
 // Tagebuch: die neuesten Einträge

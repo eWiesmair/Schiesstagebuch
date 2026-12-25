@@ -1,6 +1,6 @@
     <!-- =================================================================== -->
     <!-- HOME-SCREEN                                                         -->
-    <!-- Reihenfolge: Erfassen (+ Ballistik) · Tagebuch · Analyse · Nachweis · -->
+    <!-- Reihenfolge: Erfassen (+ Ballistik) · Termine · Tagebuch · Analyse · Nachweis · -->
     <!-- Auswerten (Tagebuch, Analyse, Nachweis) ·                           -->
     <!-- Verwalten (Stammdaten, Einstellungen)                               -->
     <!-- =================================================================== -->
@@ -42,6 +42,15 @@
           <div id="homeBallisticsInfo" class="mt-auto text-[11px] sm:text-xs font-semibold text-gold-300 leading-snug line-clamp-2 break-words"></div>
         </button>
       </div>
+
+      <!-- Termine aus dem Kalender (nur mit Funktion „Termine“): nächster Termin und nächster Bewerb (ui/appointments.js) -->
+      <section id="homeAppointments" class="hidden" aria-labelledby="homeAppointmentsTitle">
+        <div class="flex items-baseline justify-between mx-0.5 mb-1.5">
+          <h2 id="homeAppointmentsTitle" class="text-[11px] font-bold tracking-widest uppercase text-slate-500">Termine</h2>
+          <button id="homeAppointmentsAll" type="button" aria-label="Alle Termine" class="text-xs sm:text-sm font-semibold text-gold-400 hover:text-gold-300">Alle ›</button>
+        </div>
+        <div id="homeAppointmentsList" class="rounded-2xl bg-tactical-900 border border-white/10 divide-y divide-white/[0.06] overflow-hidden"></div>
+      </section>
 
       <!-- Drei Blöcke mit gleich aufgebauten Zeilen (ui/home.js): links Datum/Kurve/Balken, Mitte Text, rechts Zahl.
            Tagebuch: die neuesten Einträge (Anzahl: Einstellungen → Startseite) -->

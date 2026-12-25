@@ -37,7 +37,8 @@ Details: [docs/Speicherkonzept.md](docs/Speicherkonzept.md); Performance bei vie
 
 ## Funktionen
 
-Beim Start erscheint ein **Home-Screen**: oben groß **Erfassen** (mit der Funktion „Ballistik“ daneben **Ballistik**), dann drei
+Beim Start erscheint ein **Home-Screen**: oben groß **Erfassen** (mit der Funktion „Ballistik“ daneben **Ballistik**), mit der Funktion „Termine“
+darunter der nächste **Termin** und der nächste Bewerb, dann drei
 Blöcke mit gleich aufgebauten Zeilen: **Tagebuch** (die neuesten Einträge, antippen öffnet den Eintrag, „Zurück“ führt zur
 Startseite), **Analyse** (zuletzt geschossene Disziplinen ab 6 Einträgen mit Kurve, Ø der letzten Einträge und Ø davor, antippen
 öffnet die Disziplin; hat noch keine so viele Einträge mit Treffern, steht dort ein Hinweis, was dafür fehlt) und **Nachweis · 12 Monate** (Einträge, Schuss und Termine mit Balken je Monat, Ø im Monat und Summe über
@@ -203,6 +204,16 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
 - **Hinweise rechts oben im App-Kopf** – kleine Symbole ohne Zahlen, nur solange etwas ansteht: Reinigung fällig (Waffe),
   Backup fällig (Einstellungen → Sicherung), Behörden-Frist fällig (Eintrag bzw. Nachweis). Tippen führt gleich dorthin; daneben die
   Wolke für den Cloud-Abgleich
+- **Termine** (Funktion unter Einstellungen → Funktionen, Standard: aus; `appointmentsEnabled` und Kalender-Link `calendarSource` mit
+  Cloud-Abgleich und Backup) – aus einem in Outlook veröffentlichten Kalender (ICS-Link); die App liest nur, angelegt, verschoben und
+  erinnert wird in Outlook. Titel `Typ - Schießstand - Name` (nur die ersten beiden „ - “ trennen), Typ = Training, Bewerb,
+  Weiterbildung, Siegerehrung oder DryFire, Schießstand als Kürzel oder Name, statt des Stands auch der ganze Schlüssel
+  (`Training - CS2-K-FSV-25-P10`). Unbekanntes wird mit Hinweis gezeigt. Startseite: nächster Termin und nächster Bewerb, „Alle ›“ öffnet
+  die Liste nach Monaten (400 Tage voraus). Ein Termin startet den Eintrag mit Tag, Art, Stand und Name, mit Schlüssel auch Waffe, Kaliber,
+  Distanz und Scheibe; am Tag selbst gleich aus der Zeile, danach öffnet sie den Eintrag. Geholt wird mit „Termine holen“ und von selbst
+  beim Öffnen der App, wenn der Stand älter als 6 Stunden ist. Lässt der Kalender-Server das Laden im Browser nicht zu: Datei
+  herunterladen und wählen. „Auftrag für Gemini“ erklärt der KI die Schreibweise und die Kürzel der Stände. Die geholten Termine bleiben auf
+  dem Gerät (`appointmentsCache`)
 - **Stammdaten** – Waffen (Name, ein oder mehrere Kaliber – z. B. Wechselsystem 9×19 + .22lr, im Setup per
   Schnellauswahl; Waffenart → Waffen-Icon; nach Waffenart gruppiert; **Wartung** auf der Detailseite, siehe unten), Munition
   (Hersteller, Produktlinie, Kaliber, Geschosstyp, Gewicht in gr mit Umrechnung in g, **Geschwindigkeitsklasse**
@@ -539,6 +550,8 @@ src/
       targets.js      Scheiben (Stammdaten): Maße, Wertung, Vorlagen, Zuordnung alter Daten, Kennung für den Link
       cards.js        Scheibenkarten: Kürzel, passender Eintrag, neuer Eintrag aus der Karte, Link im QR-Code (#start?…)
       shortCodes.js   Kürzel der Stammdaten: Vorschläge, Schlüssel der Karten bauen/lesen, Karten umbenennen
+      ics.js          Kalenderdatei (.ics) lesen: Termine, Serien, Ausnahmen; appointments.js Titel der Termine verstehen, Auswahl, Eintrag dazu,
+                      Kalender-Link, Auftrag für Gemini
       plotEdit.js     Trefferbild-Dialog: Arbeitsstand (setzen, verschieben, werten, aus dem Link einsetzen, Ergebnis)
       shotLink.js     Treffer-Link (#treffer?…) lesen/bauen/aus Text holen, Eintrag dafür vorbereiten, Auftrag für Claude-Projekt/Gemini-Skill
       format.js       Datums-/Zahlenformat, Mehrzahl (plural), Text säubern (cleanText), Escaping, Dateinamen
@@ -556,6 +569,7 @@ src/
       ballistics.js   Ballistik-Ansicht (Einstieg: Bedienung binden, Startseiten-Info)
       ballistics/     calcState (gemerkte Eingaben), view (Rechner, Ergebnis, Schusstafel), reticle (Absehen-Grafik, Vollbild),
                       dopeCardExport (Tafel als Bild/Druck), dope (Messpunkte), truing (Abgleich), weatherDialog (Wetter per Knopf)
+      appointments.js Termine: holen (Link, Datei), Startseite, Liste, einzelner Termin, Eintrag starten, Einstellungen
       master.js       Stammdaten-Ansicht (Einstieg)
       itemPage.js     Datensatz-Seite: Details, Bearbeiten, Zurück/Rückfrage, „Verwendet in“ (Arten melden sich mit registerRecordKind an)
       master/         common (Listenzeile, Löschen), weapons, maintenance (Wartung der Waffe: Karte, Fenster, Formular-Felder), optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), combos (Kombinationen + Kontrolltabelle), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, cards (Scheibenkarten + Druckbogen), codes (Kürzel), people, ranges, ammo (Munition); Auswahl der Munition im Editor: ui/ammo.js

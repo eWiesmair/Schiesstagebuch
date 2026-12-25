@@ -1,0 +1,114 @@
+import { backToList, expect, goHome, openFeature, openSettingsPage, saveSession, test, visible } from './helpers.js';
+
+// Funktion „Termine“: Kalender-Link (ICS), Startseite, Liste, Termin, Eintrag starten; Datei als Ersatz für den Link.
+test.use({ masterData: 'defaults' });
+
+const URL = 'https://outlook.live.com/owa/calendar/test/cid/calendar.ics';
+const day = (offset) => {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+};
+const ics = (...events) => ['BEGIN:VCALENDAR', 'VERSION:2.0', ...events.flatMap(([uid, offset, title]) => [
+  'BEGIN:VEVENT', `UID:${uid}`, `SUMMARY:${title}`, `DTSTART;TZID=W. Europe Standard Time:${day(offset)}T090000`, 'END:VEVENT'
+]), 'END:VCALENDAR'].join('\r\n');
+const serve = (page, body) => page.route(URL, route => route.fulfill({ body, contentType: 'text/calendar', headers: { 'Access-Control-Allow-Origin': '*' } }));
+const home = (page) => page.locator('#homeAppointmentsList > button');
+
+// Stand „FSV Musterstadt“ mit Kürzel FSV, Funktion eingeschaltet, Link eingetragen
+async function setup(page, { url = URL } = {}) {
+  await page.click('#homeTileMaster');
+  await page.click('#btnNewRange');
+  await page.fill('#rangeFormName', 'FSV Musterstadt');
+  await page.click('#btnRangeFormSave');
+  await backToList(page);
+  await page.click('#masterCodes .collapse-toggle');
+  await page.click('#btnAdoptCodes');
+  await goHome(page);
+  await expect(page.locator('#homeAppointments')).toBeHidden(); // anfangs aus
+  await openSettingsPage(page, 'features');
+  await openFeature(page, 'featureAppointments');
+  await page.locator('label:has(#toggleAppointments)').click();
+  await page.fill('#inputCalendarUrl', url);
+  await page.press('#inputCalendarUrl', 'Tab');
+}
+
+test('Termine über den Link: Startseite, Liste, Termin mit Hinweis, Eintrag starten; Verschobenes wird nicht doppelt', async ({ page }) => {
+  await serve(page, ics(['t', 4, 'Training - FSV'], ['b', 20, 'Bewerb - FSV - IPSC Wintercup'], ['x', 40, 'Bewerb - XYZ - Landescup'], ['alt', -3, 'Training - FSV']));
+  await setup(page, { url: URL.replace('.ics', '.html') });
+  await expect(page.locator('#inputCalendarUrl')).toHaveValue(URL); // Outlooks Ansicht → Kalenderdatei
+  await page.click('#btnFetchAppointments');
+  await expect(page.locator('#toast')).toContainText('3 Termine geholt');
+  await expect(page.locator('#calendarStatus')).toContainText('3 kommende Termine');
+
+  await goHome(page);
+  await expect(home(page)).toHaveCount(2);
+  await expect(home(page).nth(0)).toContainText('in 4 Tagen');
+  await expect(home(page).nth(1)).toContainText('IPSC Wintercup');
+  await page.click('#homeAppointmentsAll');
+  await visible(page, 'viewAppointments');
+  const rows = page.locator('#appointmentsList button');
+  await expect(rows).toHaveCount(3);
+  await rows.nth(2).click();
+  await expect(page.locator('#appointmentDetail')).toContainText('Schießstand „XYZ“ unbekannt');
+  await page.goBack();
+  await rows.nth(1).click();
+  await expect(page.locator('#appointmentDetail')).toContainText('Titel in Outlook: Bewerb - FSV - IPSC Wintercup');
+  await page.click('#btnAppointmentStart');
+  await visible(page, 'viewEditor');
+  await expect(page.locator('#inputCompetitionName')).toHaveValue('IPSC Wintercup');
+  await expect(page.locator('#selectRange option:checked')).toHaveText(/FSV Musterstadt/);
+
+  // Verschoben: gleiche Kennung, neuer Tag – nach dem Neuladen noch da
+  await page.unroute(URL);
+  await serve(page, ics(['b', 25, 'Bewerb - FSV - IPSC Wintercup']));
+  await goHome(page);
+  await page.click('#homeAppointmentsAll');
+  await page.click('#btnAppointmentsRefresh');
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText('in 25 Tagen');
+  await page.reload();
+  await expect(home(page)).toHaveCount(1);
+});
+
+test('Am Tag selbst startet die Zeile den Eintrag, danach öffnet sie ihn', async ({ page }) => {
+  await serve(page, ics(['h', 0, 'Bewerb - FSV - Heutecup']));
+  await setup(page);
+  await page.click('#btnFetchAppointments');
+  await expect(page.locator('#toast')).toContainText('1 Termin geholt');
+  await goHome(page);
+  await expect(home(page)).toContainText('Starten');
+  await home(page).click();
+  await visible(page, 'viewEditor');
+  await expect(page.locator('#inputCompetitionName')).toHaveValue('Heutecup');
+  await saveSession(page);
+  await goHome(page);
+  await expect(home(page)).toContainText('Erfasst');
+  await home(page).click();
+  await visible(page, 'viewEntry');
+});
+
+test('Link nicht direkt ladbar: Kalenderdatei wählen; falscher Link und falsche Datei; Auftrag für Gemini', async ({ page }) => {
+  // Abruf vom Kalender-Server abgelehnt (CORS): fetch schlägt fehl, ohne echten Netzfehler in der Konsole
+  await page.evaluate(() => { window.fetch = (url, { mode }) => (mode === 'no-cors' ? Promise.resolve() : Promise.reject(new TypeError('Failed to fetch'))); });
+  await setup(page, { url: 'http://unsicher.example/calendar.ics' });
+  await expect(page.locator('#calendarUrlError')).toBeVisible();
+  await expect(page.locator('#btnFetchAppointments')).toBeDisabled();
+  await page.fill('#inputCalendarUrl', URL);
+  await page.press('#inputCalendarUrl', 'Tab');
+  await expect(page.locator('#calendarUrlError')).toBeHidden();
+  await page.click('#btnFetchAppointments');
+  await expect(page.locator('#toast')).toContainText('Direkt laden ging nicht');
+  await expect(page.locator('#calendarFileHint')).toContainText('geht auf diesem Gerät nicht');
+  await expect(page.locator('#calendarDownload')).toHaveAttribute('href', URL);
+
+  const choose = (body) => page.setInputFiles('#inputCalendarFile', { name: 'calendar.ics', mimeType: 'text/calendar', buffer: Buffer.from(body) });
+  await choose('<html>');
+  await expect(page.locator('#toast')).toContainText('keine Kalenderdatei');
+  await choose(ics(['w', 2, 'Weiterbildung - FSV - Kurs']));
+  await expect(page.locator('#toast')).toContainText('1 Termin geholt');
+  await page.click('#btnShowCalendarInstructions');
+  await expect(page.locator('#calendarInstructionsText')).toHaveValue(/- FSV = FSV Musterstadt/);
+  await goHome(page);
+  await expect(home(page)).toContainText('Weiterbildung');
+});

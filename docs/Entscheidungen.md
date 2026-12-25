@@ -56,6 +56,17 @@ welche Datei was macht in der [README](../README.md#struktur).
   dem Zufallsbereich (2,5 Standardfehler inkl. Schwankung zwischen Einträgen). Keine Ursachen nennen (z. B. „verrissen“). Einträge mit
   anderen Scheibenmaßen bleiben außen vor.
 
+## Termine (Outlook-Kalender)
+
+- Alles läuft über Outlook, die App liest nur (Nutzer 2026-12-25: nichts doppelt pflegen). Kein Anlegen, Ändern oder Erinnern in der App.
+- Zugang über den veröffentlichten ICS-Link eines eigenen Kalenders. Verworfen: Microsoft-Anmeldung (braucht ein Entra-Verzeichnis, Zugang im
+  Browser hält rund 24 Stunden). Kein fremder Zwischenserver (Proxy) für den Abruf: Er würde den ganzen Kalender sehen. Lässt Microsoft das Laden im Browser
+  nicht zu, wird die Datei heruntergeladen und gewählt.
+- Titel `Typ - Schießstand - Name`, nur die ersten beiden „ - “ trennen; statt des Stands geht der ganze Schlüssel. Unbekanntes mit Hinweis zeigen, nie weglassen.
+- Startseite: nächster Termin und nächster Bewerb, falls ein anderer. Zeile öffnet den Termin, am Tag selbst startet sie den Eintrag.
+- Link und Schalter sind geteilte Einstellungen, die geholten Termine nicht: Sie sind eine Kopie, und jeder Abruf würde sonst alle Geräte abgleichen.
+- Termine werden bei jedem Abruf ganz ersetzt. Verschobenes und Gelöschtes stimmt damit ohne eigenen Abgleich.
+
 ## Scheibenkarten und Scheibenfoto
 
 - Eine Karte = eine fertige Kombination. Gleicher Eintrag = gleicher Tag, Stand, Waffe, **Kaliber**, Distanz, Scheibe; **Munition zählt nicht**

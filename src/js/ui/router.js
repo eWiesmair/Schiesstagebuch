@@ -7,7 +7,8 @@ import { recordView } from './navHistory.js';
 // Ansicht → Titel in der Kopfzeile (feste Liste: auch eine nicht angemeldete Ansicht wird aus- und eingeblendet)
 const VIEW_TITLES = {
   home: 'Schießtagebuch', editor: 'Erfassen', logbook: 'Tagebuch', entry: 'Eintrag', master: 'Stammdaten', stats: 'Analyse',
-  proof: 'Nachweis', backup: 'Einstellungen', ballistics: 'Ballistik', item: 'Stammdaten'
+  proof: 'Nachweis', backup: 'Einstellungen', ballistics: 'Ballistik', item: 'Stammdaten',
+  appointments: 'Termine'
 };
 const VIEWS = Object.keys(VIEW_TITLES);
 const elementId = (view) => `view${view.charAt(0).toUpperCase()}${view.slice(1)}`;
