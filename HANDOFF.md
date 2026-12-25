@@ -1,12 +1,16 @@
 # HANDOFF
-- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/keen-franklin-ko04zx` (Basis main nach #243) | **Status:** `stabil`, Stand inkl. #244
+- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/elegant-clarke-hnj5bi` (Basis main nach #244) | **Status:** `stabil`, Stand inkl. #245
 
 ## Aktueller Stand
-- **Startseite (#244, Nutzer 2026-12-25):** Reihenfolge Kennzahlen + Trend · Erfassen (+ Ballistik) · Zuletzt · Auswerten (Tagebuch, Analyse, Nachweis) · Verwalten. Ballistik aus: Erfassen über die ganze Breite (`data-wide`, `ui/home.js`).
+- **Startseite (#245, Nutzer 2026-12-25):** Reihenfolge Erfassen (+ Ballistik) · Tagebuch · Analyse · Nachweis · Auswerten · Verwalten. Drei Blöcke mit gleich aufgebauten Zeilen (links Datum/Kurve/Balken, Mitte Text, rechts Zahl) und „Alle ›“.
+  - Tagebuch: neueste Einträge (früher „Zuletzt“). Analyse: zuletzt geschossene Disziplinen ab 6 Einträgen (`recentTrends`), sonst eine Zeile „noch x Einträge“; Tippen öffnet die Disziplin.
+  - Nachweis · 12 Monate: Einträge, Schuss, Termine mit Balken je Kalendermonat, Ø im Monat, gesamt (`summarizeActivity`); Tippen öffnet den Nachweis.
+  - Einstellungen → Startseite: Zeilen für Tagebuch und Analyse je Aus/1/3/5, Standard 3 (geteilte Einstellung `homeOptions`, in Sync und Backup).
+  - Ballistik aus: Erfassen über die ganze Breite (`data-wide`).
 - **Analyse je Disziplin (#243, Nutzer 2026-12-25, 1–5 je A):** Disziplin = Waffe + Kaliber + Distanz + Scheibe, beim Anzeigen aus dem Eintrag gebildet; keine neuen Datenfelder.
   - Übersicht: Einträge, Schüsse, Disziplinen (zuletzt geschossene zuerst) mit Treffpunkt, Ø, besser/gleich/schwächer; Schüsse je Waffe.
   - Detailseite (`stats:detail`): Einschätzung in Worten, Trefferlage (letzte/davor/alle, Training/Bewerb), Verlauf, Ø je Serie, Munition im Vergleich, Visierkorrektur bei Langwaffen.
-  - Fallscheiben: Trefferquote; IPSC: Hit Factor je Waffe + Kaliber + Faktor ohne Distanz. Startseite: Trend der zuletzt geschossenen Disziplin.
+  - Fallscheiben: Trefferquote; IPSC: Hit Factor je Waffe + Kaliber + Faktor ohne Distanz.
 - **Einheitlicher Stil „gewählt / nicht gewählt“ (Nutzer 2026-12-25, E1–E3 je A):** `.chip`/`.chip-on` und `.check-tile` in `styles.css`, gesetzt mit `setChipOn` (`ui/dom.js`, setzt auch `aria-pressed` bzw. `aria-selected`). Gilt für Distanz, Kaliber, Nachweis, Stammdaten-Auswahl, Ballistik, Absehen-Ansicht (vorher blau), Import-Bereiche, Trefferwert, Auswahl der Analyse, Häkchen-Kacheln.
 - **Am Handy geprüft (Nutzer 2026-12-25, Android), in Ordnung:** „Wetter holen“, PNG teilen, Zurück-Taste, Datensatz-Seite, Vorschlagsliste, Feld-Anordnung, Abgleich-Dialog beim Backup, Scheibenkarten (Kürzel am Foto, Lage der Treffer, richtiger Eintrag, QR-Code).
 - **„Verwendet in“ bei Wertungsmodi (#236)** und die Rückfrage beim Löschen zählen Einträge wie das Tagebuch zugeordnet (`countSessionsWithProfile` in `core/profiles.js`); vorher nur bei gleicher ID, also 0 nach Löschen + Neuanlegen eines Modus. Keine Änderung an gespeicherten Daten.
@@ -24,7 +28,7 @@
 - Früher: #201–#203 Datensatz-Seite; #181–#203 Code-Analyse 1; #192–#200 Dialoge/Abgleich; Ballistik Phase 0–3.
 
 ## Relevante Dateien
-- Startseite: `views/home.html`, `ui/home.js`, `ui/events.js`; Tests `e2e/session.spec.js`, `e2e/ballistics.spec.js`.
+- Startseite: `views/home.html`, `ui/home.js` (`renderBlock`, `addRow`), `ui/events.js`, `core/homeOptions.js`, `ui/homeOptions.js`; Tests `e2e/session.spec.js`, `e2e/stats.spec.js`, `e2e/ballistics.spec.js`.
 - Analyse: `core/disciplines.js` (Gruppieren, Trend, Trefferlage, Serien, Munition, Texte), `core/trend.js`, `core/analysis.js` (Tagebuch-Filter, Waffen-Tabelle), `ui/statsView.js`, `ui/lineChart.js`, `views/stats.html`; Tests `tests/disciplines.test.js`, `e2e/stats.spec.js`.
 - `docs/Offene-Themen.md` (#238): offene Themen mit Einzelheiten (am Gerät prüfen, mögliche nächste Themen, Kleinigkeiten, Umbauten prüfen).
 - Scheibenkarten: `core/cards.js` (Kürzel, passender/neuer Eintrag, QR-Link), `ui/cardLink.js` (Ablauf, Karte wählen), `ui/master/cards.js`, `core/canvas/cardSheet.js`, `views/forms/card.html`, Regeln in `docs/Scheibenfoto-KI.md`.
@@ -37,7 +41,8 @@
 - Ballistik: `ui/ballistics.js`, `ui/ballistics/*` (`calcState.js` = Grundlage der Teilmodule), `core/ballistics/*` (`text.js`).
 
 ## Entscheidungen & verworfene Ansätze
-- Startseite (Nutzer 2026-12-25): Tagebuch immer unter „Auswerten“, nie oben. Zweizeilige Titel unter „Zuletzt“ abgelehnt, bleibt einzeilig.
+- Startseite (Nutzer 2026-12-25): Erfassen zuerst, Kennzahlen als Zeilen statt Spalten und unter der Analyse. Einstieg Tagebuch unter „Auswerten“, nie als Kachel oben. Titel der Einträge einzeilig (zweizeilig abgelehnt).
+- Startseite, Analyse: neueste mit genug Daten statt „meiste Daten“; Kurve statt kleiner Scheibe; Analysen nicht selbst wählbar (bei Bedarf später in `homeOptions` ergänzen).
 - Analyse (Nutzer 2026-12-25): kein Gesamt-% über Waffen oder Disziplinen; Munition sowie Training und Bewerb zählen zur selben Disziplin (Vergleichstabelle bzw. Umschalter); Vergleich letzte 5 gegen 5 davor (6–9 Einträge: je die Hälfte).
 - Analyse, Trefferlage: mittlerer Abstand statt Streukreis (wächst mit der Schusszahl). „Gewandert“ und „mittig gesetzt“ erst ab 15 Treffern und über dem Zufallsbereich (2,5 Standardfehler inkl. Schwankung zwischen Einträgen). Keine Ursachen nennen (z. B. „verrissen“). Einträge mit anderen Scheibenmaßen bleiben in der Trefferlage außen vor.
 - Wertungsmodus-ID der Einträge wird nicht nachgeführt (anders als Waffe/Munition/Schießstand in `core/refs.js`): Zuordnung immer über `findProfileForState`; Zählen nur über `countSessionsWithProfile`. DryFire/Weiterbildung zählen nur bei gleicher ID (zeigen keine Wertung).
@@ -72,12 +77,13 @@
 - Noch nicht am echten Gerät geprüft: Cloud-Abgleich (nur gegen Emulator getestet; verschoben, bis der Nutzer ein zweites Gerät einsetzt), Ballistik-Abgleich mit echten Treffern.
 - Cloud: ältere App-Versionen „neuester gewinnt“; kein Rückgängig für übernommene Cloud-Stände; Kombinationen im Cloud-Dialog ganz ersetzt.
 - Ballistik: Abgleich nur Höhe; Seite/Wind, Turm-Faktor, Chrono fehlen (Phase 4). Maße VPA-2, VEP-CDR, Constantine genähert.
-- Claude-Cloud-Umgebung: volle E2E mit `npx playwright test --workers=4 --trace off` rund 3 Minuten; `dist/` währenddessen nicht neu bauen. `test:firebase` dort zuletzt nicht ausgeführt (läuft in der CI). `ewiesmair.github.io` ist gesperrt: Veröffentlichung über den CI-Lauf auf `main` prüfen. `e2e-perf` lief dort am 2026-12-25 durch.
+- Claude-Cloud-Umgebung: volle E2E mit `npx playwright test --workers=4 --trace off` rund 3 Minuten; `dist/` währenddessen nicht neu bauen. Firebase-Emulatoren laufen dort (einzelne Tests mit `-g`), voller Lauf in der CI. `ewiesmair.github.io` ist gesperrt: Veröffentlichung über den CI-Lauf auf `main` prüfen. `e2e-perf` lief dort am 2026-12-25 durch.
 - MantisX `rw`/`mr`/„Angle“ ungeprüft.
 - Unverändert offen: Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Nutzer sieht sich die neue Analyse mit eigenen Einträgen an; Rückmeldung abwarten.
+- Nutzer sieht sich die neue Startseite (#245) und die Analyse mit eigenen Einträgen an; Rückmeldung abwarten.
+- Vorschlag an den Nutzer, offen: „Auswerten“ kürzen, weil Tagebuch, Analyse und Nachweis jetzt auch über „Alle ›“ erreichbar sind (Frist-Abzeichen und ausgeblendete Blöcke beachten).
 - Nur Idee, nicht beauftragt: Ballistik-Angaben bei Long Range in der Analyse (`docs/Offene-Themen.md`).
 - Nutzer prüft am Stand den Ballistik-Abgleich mit echten Treffern (Treffer bestätigen → Abgleichen). Rückmeldung abwarten; danach Ballistik Phase 4 möglich (`docs/Offene-Themen.md`, vorher Konzept-Karte).
 - Cloud-Abgleich mit zwei Geräten, sobald ein zweites Gerät im Einsatz ist: Verbindung, Änderung Handy → PC, derselbe Datensatz auf beiden Geräten geändert.
