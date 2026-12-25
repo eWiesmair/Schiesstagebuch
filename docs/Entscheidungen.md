@@ -1,0 +1,128 @@
+# Entscheidungen
+
+Was dauerhaft gilt: Entscheidungen, Verworfenes und Bauregeln, nach Bereich sortiert. **Vor Arbeiten an einem Bereich dessen
+Abschnitt lesen.** Der aktuelle Arbeitsstand steht in [HANDOFF.md](../HANDOFF.md), Offenes in [Offene-Themen.md](Offene-Themen.md),
+welche Datei was macht in der [README](../README.md#struktur).
+
+- Neues in den passenden Abschnitt, mit Grund und Datum. Gilt etwas nicht mehr: ändern oder löschen, nicht beides stehen lassen.
+- „Verworfen“ und „abgelehnt“ heißt: dem Nutzer nicht erneut anbieten, außer es gibt einen neuen Grund.
+- Steht es schon in einem anderen Dokument unter `docs/`, genügt ein Verweis.
+
+## Allgemein und Bedienung
+
+- Verworfen: Tailwind 3 → 4 (kein Nutzen, große Umstellung); JS/CSS in Einzeldateien ausliefern; Auto-Merge.
+- Konzepte grafisch, keine ASCII-Skizzen.
+- Vorschläge abgelehnt (Nutzer 2026-12-25): Munitionsbestand (Pflege zu aufwendig, bei IPSC keine genauen Schusszahlen); Bestleistung/Ziel je
+  Disziplin (eher uninteressant).
+- Neuer Auswahl-Knopf = Klasse `chip` + `setChipOn` (`ui/dom.js`), Kachel mit Häkchen = `check-tile`; keine eigenen Farben. Volles Gold nur für
+  Aktionen. Ausgenommen: Status-Farben, Reiter „Treffer/Setup“, Eintragsart, Wind-Uhr, Tabellenzeilen (Nutzer 2026-12-25).
+- Fenster immer über `showModal(id, { dismiss })`/`hideModal(id)`, ✕ mit `class="modal-close"`. Tippen auf den Hintergrund schließt nicht
+  (Fehltipps verwerfen Eingaben); eine Rückmeldung beim Tippen daneben ist verworfen.
+- Escape = Zurück-Taste. Verworfen: feste Navigationsleiste unten; ein einzelner „Wächter“-Eintrag im Verlauf (Chrome überspringt ihn).
+- Neue Ansicht = Titel in `VIEW_TITLES` (`ui/router.js`) + `registerView` im `bind…Events` des Moduls. „Wenn offen, neu zeichnen“ immer über
+  `refreshView`, nie über Import der Ansicht.
+- App-Kopf (Nutzer 2026-12-25): Cloud-Status als Wolke, Zustand nur über die Farbe (grün/gelb/rot, offline grau durchgestrichen, weil das am Stand
+  ohne Netz normal ist). Keine Zahlen und keine Zeichen in den Symbolen, „klein und kompakt“; Einzelheiten stehen im Titel. Stil
+  `.header-icon` (`styles.css`). Verworfen: Zeichen in der Wolke.
+- Neuer Hinweis im App-Kopf = `registerHeaderHint` im `bind…Events` des Bereichs, nur solange etwas ansteht; `ui/headerHints.js` importiert keinen
+  Bereich. Hinweise erscheinen erst nach dem Start (`startHeaderHints`), sonst schaltet der Start nach dem Antippen auf die Startseite zurück.
+- Bewusst nicht umgebaute Stellen im Code: [Code-Analyse-2.md](Code-Analyse-2.md), Einträge mit ➖.
+
+## Startseite
+
+- Reihenfolge: Erfassen (+ Ballistik) · Tagebuch · Analyse · Nachweis · Auswerten · Verwalten. Erfassen zuerst, Kennzahlen als Zeilen statt
+  Spalten und unter der Analyse (Nutzer 2026-12-25).
+- Einstieg Tagebuch unter „Auswerten“, nie als Kachel oben. Titel der Einträge einzeilig (zweizeilig abgelehnt).
+- Analyse-Block: zuletzt geschossene Disziplinen mit genug Daten statt „meiste Daten“; Kurve statt kleiner Scheibe; Disziplinen nicht selbst wählbar
+  (bei Bedarf in `core/homeOptions.js` ergänzen).
+- Noch keine Einschätzung: nur der Hinweis. Verworfen: einzelne Waffe mit „noch x Einträge“ (verwirrte), „Am weitesten: … 2 von 6“,
+  Block ausblenden.
+
+## Einträge und Treffer
+
+- `importShotLink` behält seinen eigenen Ablauf: Er setzt den offenen Eintrag oft fort und springt im Editor nicht nach oben.
+- `ui/editorChange.js` bleibt getrennt von `ui/editorSession.js`: Setup und Ablauf brauchen nur die Bausteine, nicht das Speichern.
+- Trefferbild: Rechnen und Texte in `core/plotEdit.js` (Unit-Tests), der Dialog zeichnet nur und meldet Eingaben. Tastenfeld und
+  Tastatur-Zuordnung liegen beide im Kern, damit sie nicht auseinanderlaufen.
+- Die ID des Wertungsmodus wird in Einträgen nicht nachgeführt (anders als Waffe/Munition/Schießstand in `core/refs.js`): Zuordnung immer über
+  `findProfileForState`, Zählen nur über `countSessionsWithProfile`. DryFire/Weiterbildung zählen nur bei gleicher ID (zeigen keine Wertung).
+
+## Analyse
+
+- Disziplin = Waffe + Kaliber + Distanz + Scheibe, beim Anzeigen aus dem Eintrag gebildet, keine eigenen Datenfelder (Nutzer 2026-12-25).
+- Kein Gesamt-% über Waffen oder Disziplinen. Munition sowie Training und Bewerb zählen zur selben Disziplin (Vergleichstabelle bzw. Umschalter).
+- Vergleich letzte 5 gegen 5 davor (6–9 Einträge: je die Hälfte).
+- Trefferlage: mittlerer Abstand statt Streukreis (der wächst mit der Schusszahl). „Gewandert“ und „mittig gesetzt“ erst ab 15 Treffern und über
+  dem Zufallsbereich (2,5 Standardfehler inkl. Schwankung zwischen Einträgen). Keine Ursachen nennen (z. B. „verrissen“). Einträge mit
+  anderen Scheibenmaßen bleiben außen vor.
+
+## Scheibenkarten und Scheibenfoto
+
+- Eine Karte = eine fertige Kombination. Gleicher Eintrag = gleicher Tag, Stand, Waffe, **Kaliber**, Distanz, Scheibe; **Munition zählt nicht**
+  (Nutzer 2026-12-23). Zweites Training am selben Tag: vorhandener Eintrag, Knopf „Stattdessen neuer Eintrag“.
+- Neue Runde bei vollem Eintrag und „Stattdessen neuer Eintrag“ nur mit Karte; ohne Karte bleibt der Ablauf des Treffer-Links.
+- Vor dem Wechsel zum Eintrag der Karte wird der offene Eintrag gespeichert, auch wenn er geändert, aber ohne Treffer ist. `datum=` ohne Karte sucht
+  nicht im Tagebuch, sondern legt einen neuen Eintrag an, wenn der offene nicht von diesem Tag ist.
+- Die KI liest das gedruckte Kürzel, nicht den QR-Code (Chat-KIs lesen QR-Codes nicht verlässlich). Der KI-Auftrag nennt nur Kürzel und Scheibe,
+  nie Waffe oder Stand. Nach jeder neuen oder geänderten Karte muss er neu kopiert werden.
+- Karten werden nicht geteilt (Stammdaten-Datei), weil persönlich.
+- Foto über die Claude-/Gemini-App und einen Link. Verworfen: Aufruf der KI-Schnittstelle (Kosten, Schlüssel), eigener Server als Posteingang
+  (bricht die Verschlüsselung), eigene Bilderkennung (fragil bei Pflastern).
+
+## Stammdaten und Wartung
+
+- Wartung (Nutzer 2026-12-25): je Kaliber getrennt; nur „Reinigung“ setzt den Zähler zurück; Schüsse vom Tag der Wartung zählen als davor; immer
+  „ca.“. Waffe mit einem Kaliber: alle Einträge zählen; Wechselsystem: Einträge ohne passendes Kaliber werden genannt, nicht mitgezählt.
+- „Schüsse je Waffe“ in der Analyse und die Wartung zählen gleich, beide über `getWearShots` (`core/maintenance.js`): Training, Bewerb (auch ohne
+  Ablauf) und Weiterbildung.
+- Detailseite (Nutzer 2026-12-19): Bearbeiten auf derselben Seite, nach dem Speichern zurück zu den Details, Rückfrage bei ungespeicherten
+  Änderungen, „Verwendet in“ zugeklappt, in der Liste nur „›“.
+- IDs der Detailseite heißen `item*`, nicht `record*` (kollidiert mit dem Trainingsnachweis). Gemeinsam ist nur der Ablauf (`ui/itemPage.js`); Lesen,
+  Füllen und Prüfen der Felder bleibt je Formular.
+- Ein-/Ausblenden nur für ganze Abschnitte, einzelne abhängige Felder ausgrauen. Einheit im Feld statt in der Beschriftung (brach zweizeilig um).
+- Neue Stammdaten-Liste, alle Stellen (Vorlage: `targetCards`, #235):
+  - Kern: `store.js`, `journal.js` (`SYNC_LIST_KINDS`), `masterLists.js` (`MASTER_LISTS`), `cloudSync.js` (Art + Beschriftung), `backup.js`,
+    `backupPlan.js`, `importPlan.js` (Feldnamen), `cloudPlan.js` (`buildRefs`), `masterRemoval.js`.
+  - Oberfläche: `ui/master.js`, `ui/master/common.js` (`DEPENDENTS`), `views/master.html`, `item.html`, `backup.html` (`data-db-count`, Test).
+  - Tests: `journal`, `masterRemoval`, `dataConsistency`, `e2e/record.spec.js` (Reihenfolge der Abschnitte). Doku laut `CLAUDE.md`.
+
+## Einstellungen, Sicherung und Cloud
+
+- Verworfene Cloud- und Speicherwege: [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md), Abschnitt 16.
+- Abgleich bei Backup, Datei, Vorlage und Cloud: keine automatische Entscheidung, Löschungen nie vorausgewählt (Nutzer 2026-12-19).
+- Neue geteilte Einstellung = Zeile in `SHARED_SETTINGS` + Startwert in `store.js` (Test).
+- Einstellungsseiten zeichnen nur, wenn sie offen sind; E2E prüft Werte dort, wo sie sichtbar sind.
+- `ui/cloudSync.js` erreicht `ui/dbView.js` nur über Anmeldung (`onCompareChange`), damit kein neuer Import-Kreis entsteht.
+- Wiederherstellungs-Link gestrichen (Nutzer 2026-12-25): Der Link aus „Weiteres Gerät verbinden“ reicht dafür.
+- Die Cloud zählt nicht als Backup; die Erinnerung ans Backup bleibt auch mit Cloud.
+- Demo-Daten (Nutzer 2026-12-25): Knopf nur unter Importieren, nicht auf der Startseite; nur in leerer App ohne Cloud; Importieren bleibt während der
+  Demo erlaubt; Entfernen löscht alles („nur Demo-Daten löschen“ und Nachfrage verworfen). Ändert sich das Format der Einträge: `npm run demo` und
+  die Datei committen.
+
+## Ballistik
+
+- Texte gehören nach `core/ballistics/text.js` (mit Unit-Test), nicht in die Oberfläche. Teilmodule importieren nie `view.js`; neu zeichnen über
+  `refreshView('ballistics')`.
+- `shotConditions` (`ui/ballistics/calcState.js`) liefert die Grundlage; die Abgleich-Vorschau rechnet mit zwei eigenen Grundlagen.
+- Abgleich mit einem Wert (V0 **oder** BC). Verworfen: beide gemeinsam, auf den geschossenen Distanzen nicht trennbar.
+- Abgelehnt (Nutzer 2026-12-18): Warnhinweis bei unplausibel niedrigem G1-BC, Fallpunkt-Beschriftung am X.
+
+## Sensor und Import
+
+- Laser Academy und MantisX sind zwei verschiedene Programme (Nutzer 2026-12-23): Importe und Einträge getrennt halten, eigene Karten. Schon
+  vermischte Einträge bleiben stehen, nicht automatisch trennen.
+- Eingetragene Durchgänge immer über `filledRuns`; Datensätze nach einer Änderung im Kern über `rebuildSession`.
+- Durchgang verschieben nur im Editor, bei offenen Änderungen gesperrt. Verworfen: vorher automatisch speichern.
+- CSV direkt in der App. Verworfen: Umweg über ein KI-Projekt (Rechenfehler, Daten verlassen das Gerät).
+
+## Grafiken
+
+- Umbauten lokal per Bildvergleich vorher/nachher prüfen, nicht in der CI (Schriftglättung je Rechner verschieden); Vorgehen in
+  [Offene-Themen.md](Offene-Themen.md), Abschnitt 4.
+- Der Zoom liegt in `ui/export.js`, nicht in einem eigenen `zoom.js`: `openZoomModal` braucht die Export-Ziele.
+
+## Prüfen in der Claude-Cloud-Umgebung
+
+- Volle E2E: `npx playwright test --workers=4 --trace off`, rund 3 Minuten; `dist/` währenddessen nicht neu bauen. `e2e-perf` läuft dort auch.
+- Firebase-Emulatoren laufen dort (einzelne Tests mit `-g`), der volle Lauf in der CI.
+- `ewiesmair.github.io` ist gesperrt: Veröffentlichung über den CI-Lauf auf `main` prüfen.
