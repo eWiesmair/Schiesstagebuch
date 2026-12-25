@@ -42,10 +42,20 @@ test.beforeEach(async ({ page }) => {
 
 const row = (page, text) => page.locator('#disciplineList button', { hasText: text });
 
-test('Übersicht trennt Waffe, Kaliber, Distanz und Scheibe; Startseite zeigt die zuletzt geschossene Disziplin', async ({ page }) => {
-  await expect(page.locator('#homeStatsTitle')).toHaveText('Büchse · 100 m · Präzision 1–10 + X');
-  await expect(page.locator('#homeStatsInfo')).toHaveText('Trend: noch 5 Einträge');
-  await page.click('#homeTrendLink');
+test('Übersicht trennt Waffe, Kaliber, Distanz und Scheibe; Startseite zeigt die zuletzt geschossenen mit genug Einträgen', async ({ page }) => {
+  // Büchse (ein Eintrag) fehlt, zuletzt geschossene zuerst
+  const trends = page.locator('#homeTrendsList > button');
+  await expect(trends).toHaveCount(2);
+  await expect(trends.nth(0)).toContainText('● gleich');
+  await expect(trends.nth(0)).toContainText('25 m · Schnellfeuer 1–10 + X');
+  await expect(trends.nth(1)).toContainText('▼ schwächer');
+  await expect(trends.nth(1)).toContainText('davor');
+  await trends.nth(1).click();
+  await visible(page, 'statsDetail');
+  await expect(page.locator('#statsDetailTitle')).toHaveText('25 m · Präzision 1–10 + X');
+  await page.goBack();
+  await visible(page, 'viewHome');
+  await page.click('#homeTrendsAll');
   await visible(page, 'statsOverview');
   await expect(page.locator('#kpiSessions')).toHaveText('13');
   await expect(page.locator('#kpiShots')).toHaveText('130');

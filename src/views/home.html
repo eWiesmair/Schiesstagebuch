@@ -1,6 +1,6 @@
     <!-- =================================================================== -->
     <!-- HOME-SCREEN                                                         -->
-    <!-- Reihenfolge: Kennzahlen + Trend · Erfassen (+ Ballistik) · Zuletzt ·  -->
+    <!-- Reihenfolge: Erfassen (+ Ballistik) · Tagebuch · Analyse · Nachweis · -->
     <!-- Auswerten (Tagebuch, Analyse, Nachweis) ·                           -->
     <!-- Verwalten (Stammdaten, Einstellungen)                               -->
     <!-- =================================================================== -->
@@ -13,33 +13,6 @@
           <button id="btnHomeLoadTemplate" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 transition active:scale-95">Vorlage laden</button>
           <button id="btnHomeCreateProfile" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs font-semibold text-slate-200 transition active:scale-95">Selbst anlegen</button>
         </div>
-      </section>
-
-      <!-- Kennzahlen + Trend -->
-      <section class="rounded-2xl bg-tactical-900 border border-white/10" aria-label="Kennzahlen">
-        <div class="grid grid-cols-3 py-3 sm:py-4">
-          <div class="text-center px-1">
-            <div id="homeKpiEntries" class="font-condensed text-2xl sm:text-3xl font-bold text-white leading-tight">0</div>
-            <div class="text-[10.5px] sm:text-xs text-slate-400">Einträge</div>
-          </div>
-          <div class="text-center px-1 border-l border-white/[0.07]">
-            <div id="homeKpiShots" class="font-condensed text-2xl sm:text-3xl font-bold text-white leading-tight">0</div>
-            <div class="text-[10.5px] sm:text-xs text-slate-400">Schuss / 12 Mon.</div>
-          </div>
-          <div class="text-center px-1 border-l border-white/[0.07]">
-            <div id="homeKpiTermine" class="font-condensed text-2xl sm:text-3xl font-bold text-white leading-tight">0</div>
-            <div class="text-[10.5px] sm:text-xs text-slate-400">Termine / 12 Mon.</div>
-          </div>
-        </div>
-        <button id="homeTrendLink" type="button" class="w-full flex items-center gap-3 border-t border-white/[0.07] px-3.5 py-2.5 text-left rounded-b-2xl hover:bg-tactical-850 transition touch-manipulation">
-          <span class="flex-1 min-w-0">
-            <span id="homeStatsTitle" class="block truncate text-[11px] sm:text-xs text-slate-400"></span>
-            <span id="homeStatsInfo" class="block text-xs sm:text-sm font-semibold text-slate-400 leading-snug"></span>
-          </span>
-          <svg id="homeTrendSpark" class="hidden w-28 h-7 shrink-0" viewBox="0 0 112 28" preserveAspectRatio="none" aria-hidden="true">
-            <polyline fill="none" stroke="#E2B862" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" points=""/>
-          </svg>
-        </button>
       </section>
 
       <!-- Hauptaktionen: Erfassen + Ballistik; Ballistik aus: Erfassen über die ganze Breite (data-wide, ui/home.js) -->
@@ -59,13 +32,32 @@
         </button>
       </div>
 
-      <!-- Zuletzt: die neuesten Einträge (nur mit Einträgen sichtbar) -->
+      <!-- Drei Blöcke mit gleich aufgebauten Zeilen (ui/home.js): links Datum/Kurve/Balken, Mitte Text, rechts Zahl.
+           Tagebuch: die neuesten Einträge (Anzahl: Einstellungen → Startseite) -->
       <section id="homeRecent" class="hidden" aria-labelledby="homeRecentTitle">
         <div class="flex items-baseline justify-between mx-0.5 mb-1.5">
-          <h2 id="homeRecentTitle" class="text-[11px] font-bold tracking-widest uppercase text-slate-500">Zuletzt</h2>
-          <button id="homeRecentAll" type="button" class="text-xs sm:text-sm font-semibold text-gold-400 hover:text-gold-300">Alle ›</button>
+          <h2 id="homeRecentTitle" class="text-[11px] font-bold tracking-widest uppercase text-slate-500">Tagebuch</h2>
+          <button id="homeRecentAll" type="button" aria-label="Alle Einträge im Tagebuch" class="text-xs sm:text-sm font-semibold text-gold-400 hover:text-gold-300">Alle ›</button>
         </div>
         <div id="homeRecentList" class="rounded-2xl bg-tactical-900 border border-white/10 divide-y divide-white/[0.06] overflow-hidden"></div>
+      </section>
+
+      <!-- Analyse: zuletzt geschossene Disziplinen mit Einschätzung (Anzahl: Einstellungen → Startseite) -->
+      <section id="homeTrends" class="hidden" aria-labelledby="homeTrendsTitle">
+        <div class="flex items-baseline justify-between mx-0.5 mb-1.5">
+          <h2 id="homeTrendsTitle" class="text-[11px] font-bold tracking-widest uppercase text-slate-500">Analyse</h2>
+          <button id="homeTrendsAll" type="button" aria-label="Alle Analysen" class="text-xs sm:text-sm font-semibold text-gold-400 hover:text-gold-300">Alle ›</button>
+        </div>
+        <div id="homeTrendsList" class="rounded-2xl bg-tactical-900 border border-white/10 divide-y divide-white/[0.06] overflow-hidden"></div>
+      </section>
+
+      <!-- Nachweis: Einträge, Schuss, Termine der letzten 12 Monate -->
+      <section id="homeActivity" aria-labelledby="homeActivityTitle">
+        <div class="flex items-baseline justify-between mx-0.5 mb-1.5">
+          <h2 id="homeActivityTitle" class="text-[11px] font-bold tracking-widest uppercase text-slate-500">Nachweis · 12 Monate</h2>
+          <button id="homeActivityAll" type="button" aria-label="Alle Angaben im Nachweis" class="text-xs sm:text-sm font-semibold text-gold-400 hover:text-gold-300">Alle ›</button>
+        </div>
+        <div id="homeActivityList" class="rounded-2xl bg-tactical-900 border border-white/10 divide-y divide-white/[0.06] overflow-hidden"></div>
       </section>
 
       <!-- Auswerten -->

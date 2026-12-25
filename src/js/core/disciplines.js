@@ -88,11 +88,6 @@ export function groupByDiscipline(sessions, weapons = []) {
   return [...map.values()].sort((a, b) => chronological(last(b), last(a)));
 }
 
-/** Disziplin des zuletzt geschossenen Eintrags mit Ergebnis (für die Startseite) oder null. */
-export function latestDiscipline(sessions, weapons = []) {
-  return groupByDiscipline(sessions, weapons).find(d => d.items.some(i => i.value !== null)) || null;
-}
-
 /** Nur Einträge dieser Art ('training' | 'competition'; leer = alle) */
 export const filterDiscipline = (discipline, type) => (type
   ? { ...discipline, items: discipline.items.filter(i => getSessionType(i.session) === type) }
@@ -107,6 +102,24 @@ export function disciplineTrend(discipline) {
   const trend = analyzeTrend(items, (previous) => METRICS[discipline.mode].stable(discipline, previous));
   const n = trend.blockSize;
   return { ...trend, recent: n ? items.slice(-n) : items, previous: n ? items.slice(-2 * n, -n) : [] };
+}
+
+/**
+ * Für die Startseite: zuletzt geschossene Disziplinen mit Einschätzung, höchstens max: [{ discipline, trend }].
+ * Hat noch keine genug Einträge: nur die zuletzt geschossene mit Ergebnis (Einschätzung „insufficient“).
+ */
+export function recentTrends(sessions, weapons = [], max = 3) {
+  const out = [];
+  if (max < 1) return out;
+  const disciplines = groupByDiscipline(sessions, weapons);
+  for (const discipline of disciplines) {
+    const trend = disciplineTrend(discipline);
+    if (trend.verdict !== 'insufficient') out.push({ discipline, trend });
+    if (out.length === max) return out;
+  }
+  if (out.length) return out;
+  const latest = disciplines.find(d => measuredItems(d).length);
+  return latest ? [{ discipline: latest, trend: disciplineTrend(latest) }] : [];
 }
 
 /** Größter möglicher Wert der Kennzahl */

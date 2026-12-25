@@ -82,7 +82,7 @@ test('Laufzeit mit 5000 Einträgen (CPU 4× gedrosselt)', async ({ page }) => {
   await seed(page, COUNT);
   // Erster Start: Kennzahlen ergänzen, Änderungsprotokoll anlegen (einmalig, nicht gemessen)
   await page.reload();
-  await expect(page.locator('#homeKpiEntries')).toHaveText('5.000', { timeout: 60_000 });
+  await expect(page.locator('#homeActivityList > button').first()).toContainText('gesamt 5.000', { timeout: 60_000 });
 
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU_SLOWDOWN });
@@ -91,8 +91,8 @@ test('Laufzeit mit 5000 Einträgen (CPU 4× gedrosselt)', async ({ page }) => {
   await page.reload();
   const startMs = await page.evaluate(() => new Promise((resolve) => {
     const poll = () => {
-      const el = document.querySelector('#homeKpiEntries');
-      if (el && el.textContent.trim() === '5.000') resolve(Math.round(performance.now()));
+      const el = document.querySelector('#homeActivityList > button');
+      if (el && el.textContent.includes('gesamt 5.000')) resolve(Math.round(performance.now()));
       else requestAnimationFrame(poll);
     };
     poll();
@@ -111,5 +111,5 @@ test('Laufzeit mit 5000 Einträgen (CPU 4× gedrosselt)', async ({ page }) => {
   // Gespeichert = Hinweis „Im Tagebuch gespeichert“ (kein Dialog mehr nach dem Speichern)
   check('save', await timeInPage(page, { click: '#btnSaveSession' }, { selector: '#toastInner', text: 'Im Tagebuch gespeichert' }));
   await goHome(page);
-  await expect(page.locator('#homeKpiEntries')).toHaveText('5.001');
+  await expect(page.locator('#homeActivityList > button').first()).toContainText('gesamt 5.001');
 });

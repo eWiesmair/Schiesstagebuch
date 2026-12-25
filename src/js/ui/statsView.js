@@ -17,7 +17,7 @@ import { renderLineChart } from './lineChart.js';
 import { registerView, switchView } from './router.js';
 import { renderTargetPreview, renderTargetSvg } from './targetSvg.js';
 
-const VERDICT_CLS = { better: 'text-emerald-300', stable: 'text-sky-300', worse: 'text-red-300', insufficient: 'text-slate-400' };
+export const VERDICT_CLS = { better: 'text-emerald-300', stable: 'text-sky-300', worse: 'text-red-300', insufficient: 'text-slate-400' };
 const CELL = 'py-2.5 px-2 text-right';
 
 const getDisciplines = () => groupByDiscipline(store.sessions, store.customWeapons);
@@ -252,7 +252,7 @@ export function renderStatsView() {
 
 let lastKey = null; // zuletzt geöffnete Disziplin: „Vor“ und „Zurück“ aus dem Eintrag führen wieder dorthin
 
-function openDiscipline(key) {
+export function openDiscipline(key) {
   lastKey = key;
   Object.assign(store.statsDetail, { span: 'recent', type: '' });
   switchView('stats:detail');

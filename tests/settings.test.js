@@ -7,8 +7,8 @@ import { getSharedSetting, readSharedSetting, SHARED_SETTING_KEYS } from '../src
 describe('Geteilte Einstellungen (eine Tabelle)', () => {
   it('Journal und Backup leiten Typ, Standard und Bezeichnung aus der Tabelle ab', () => {
     expect(Object.keys(SYNC_SETTINGS)).toEqual(SHARED_SETTING_KEYS);
-    expect(SYNC_SETTINGS).toEqual({ mantisEnabled: 'boolean', laserEnabled: 'boolean', ballisticsEnabled: 'boolean', recordOptions: 'object' });
-    expect(BACKUP_SETTING_DEFAULTS).toEqual({ mantisEnabled: false, laserEnabled: false, ballisticsEnabled: false, recordOptions: DEFAULT_RECORD_OPTIONS });
+    expect(SYNC_SETTINGS).toEqual({ mantisEnabled: 'boolean', laserEnabled: 'boolean', ballisticsEnabled: 'boolean', recordOptions: 'object', homeOptions: 'object' });
+    expect(BACKUP_SETTING_DEFAULTS).toEqual({ mantisEnabled: false, laserEnabled: false, ballisticsEnabled: false, recordOptions: DEFAULT_RECORD_OPTIONS, homeOptions: { entries: 3, trends: 3 } });
     expect(BACKUP_SETTING_LABELS.recordOptions).toBe('Optionen des Trainingsnachweises');
     expect(getSharedSetting('autoSync')).toBeNull(); // gerätebezogen, nicht geteilt
   });
@@ -19,6 +19,8 @@ describe('Geteilte Einstellungen (eine Tabelle)', () => {
     expect(readSharedSetting('laserEnabled', null)).toBe(false);
     expect(readSharedSetting('recordOptions', null)).toEqual(DEFAULT_RECORD_OPTIONS);
     expect(readSharedSetting('recordOptions', { showResults: false }).showResults).toBe(false);
+    expect(readSharedSetting('homeOptions', null)).toEqual({ entries: 3, trends: 3 });
+    expect(readSharedSetting('homeOptions', { entries: 0, trends: 4, extra: 1 })).toEqual({ entries: 0, trends: 3 });
     expect(readSharedSetting('unbekannt', true)).toBeUndefined();
   });
 

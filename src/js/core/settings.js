@@ -3,6 +3,7 @@
 // (backup.js), Laden beim Start und nach dem Abgleich sowie die Schalter (ui/storage.js).
 // Neue Einstellung: hier eintragen (Schlüssel = Meta- und Store-Schlüssel), dann sind Sync, Backup und Laden dabei.
 // Bewusst NICHT geteilt (gerätebezogen): automatischer Abgleich, Cloud-Zugang/Schlüssel, letztes Backup, Backup-Erinnerung.
+import { DEFAULT_HOME_OPTIONS, sanitizeHomeOptions } from './homeOptions.js';
 import { DEFAULT_RECORD_OPTIONS, sanitizeRecordOptions } from './record.js';
 
 /**
@@ -13,7 +14,8 @@ export const SHARED_SETTINGS = [
   { key: 'mantisEnabled', type: 'boolean', fallback: false, label: 'MantisX' }, // Einstellungen → Funktionen
   { key: 'laserEnabled', type: 'boolean', fallback: false, label: 'Laser Academy' },
   { key: 'ballisticsEnabled', type: 'boolean', fallback: false, label: 'Ballistik' },
-  { key: 'recordOptions', type: 'object', fallback: DEFAULT_RECORD_OPTIONS, label: 'Optionen des Trainingsnachweises', sanitize: sanitizeRecordOptions }
+  { key: 'recordOptions', type: 'object', fallback: DEFAULT_RECORD_OPTIONS, label: 'Optionen des Trainingsnachweises', sanitize: sanitizeRecordOptions },
+  { key: 'homeOptions', type: 'object', fallback: DEFAULT_HOME_OPTIONS, label: 'Startseite', sanitize: sanitizeHomeOptions } // Einstellungen → Startseite
 ];
 
 export const SHARED_SETTING_KEYS = SHARED_SETTINGS.map(s => s.key);

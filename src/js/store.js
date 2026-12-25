@@ -1,3 +1,4 @@
+import { DEFAULT_HOME_OPTIONS } from './core/homeOptions.js';
 import { createNewEditorState } from './core/model.js';
 
 // Gemeinsamer, veränderlicher Anwendungszustand aller UI-Module.
@@ -16,6 +17,7 @@ export const store = {
   shooter: null,            // Schütze (Stammdaten, für den Trainingsnachweis)
   clubs: [],                // Vereine (Stammdaten)
   recordOptions: null,      // Trainingsnachweis: zuletzt gewählte Optionen
+  homeOptions: DEFAULT_HOME_OPTIONS, // Einstellungen → Startseite: Zeilen je Block (nie verändern, immer ersetzen)
   authorityLog: [],         // Nachweis: Behördenkontakte & Kontrollen (neueste zuerst)
   trash: [],                // Papierkorb: gelöschte Einträge [{ id, deletedAt, session }] (30 Tage)
   lastBackupAt: null,

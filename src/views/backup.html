@@ -12,6 +12,11 @@
           <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Funktionen</span><span class="block text-[11px] text-slate-400 leading-snug">Zusatzfunktionen ein- und ausschalten</span></span>
           <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </button>
+<button type="button" id="settingsRow-home" data-settings-page="home" class="w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] text-left hover:bg-white/5 transition border-b border-white/10 last:border-b-0">
+          <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-850 flex items-center justify-center"><svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></span>
+          <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Startseite</span><span class="block text-[11px] text-slate-400 leading-snug">Zeilen für Tagebuch und Analyse</span></span>
+          <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
         </div>
       </div>
       <div>
@@ -64,6 +69,29 @@
            - je Karte genau ein Hauptknopf: gold, klein, Symbol + Text (wie „Jetzt abgleichen“)
            - Zweitknöpfe: grau mit hellem Rand, gleiche Höhe, ohne Symbol -->
       <div id="settingsPages" class="max-w-3xl space-y-2.5">
+
+        <!-- Startseite: Zahl der Zeilen je Block (Knöpfe: ui/homeOptions.js; mit Cloud-Abgleich auf allen Geräten) -->
+        <section id="settingsHome">
+          <h2>
+            <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="settingsHomeBody">
+              <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              <span class="min-w-0 flex-1 truncate">Startseite</span>
+              <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+            </button>
+          </h2>
+          <div id="settingsHomeBody" class="rounded-xl bg-tactical-950 border border-white/10 divide-y divide-white/10">
+            <div class="p-3.5">
+              <h3 id="homeOption-entries" class="text-sm font-semibold text-slate-100">Tagebuch</h3>
+              <p class="text-[11px] text-slate-400 leading-snug">Neueste Einträge</p>
+              <div data-home-option="entries" role="group" aria-labelledby="homeOption-entries" class="mt-2.5 grid grid-cols-4 gap-2"></div>
+            </div>
+            <div class="p-3.5">
+              <h3 id="homeOption-trends" class="text-sm font-semibold text-slate-100">Analyse</h3>
+              <p class="text-[11px] text-slate-400 leading-snug">Zuletzt geschossene Disziplinen mit mindestens 6 Einträgen</p>
+              <div data-home-option="trends" role="group" aria-labelledby="homeOption-trends" class="mt-2.5 grid grid-cols-4 gap-2"></div>
+            </div>
+          </div>
+        </section>
 
         <!-- Funktionen: optionale Bereiche der App freischalten (mit Cloud-Abgleich auf allen Geräten) -->
         <section id="backupFeatures" class="space-y-3.5">

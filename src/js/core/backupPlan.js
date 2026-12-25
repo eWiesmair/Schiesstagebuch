@@ -13,6 +13,7 @@
 import { BACKUP_SETTING_DEFAULTS, BACKUP_SETTING_LABELS, normalizeImportedSession, sanitizeBackupSettings } from './backup.js';
 import { comboLabel, mergeComboDope } from './combos.js';
 import { byStatus, describeChanges, FIELD_LABELS, formatShareValue, onlyLocalItem, same } from './importPlan.js';
+import { HOME_OPTION_LABELS } from './homeOptions.js';
 import { formatCount, formatShortDate, plural } from './format.js';
 import { mergeMantisDeletedIds, SHOOTER_META_KEY, SYNC_LIST_KINDS, SYNC_SETTING_KEYS } from './journal.js';
 import { MASTER_LISTS } from './masterLists.js';
@@ -251,13 +252,16 @@ const RECORD_OPTION_LABELS = {
   showSignatureColumn: 'Spalte Unterschrift', showShooterDeclaration: 'Erklärung des Schützen',
   showClubConfirmation: 'Bestätigung des Vereins', excludedClubIds: 'Abgewählte Vereine'
 };
+// Einstellungen aus mehreren Feldern: Bezeichnung je Feld
+const OPTION_LABELS = { recordOptions: RECORD_OPTION_LABELS, homeOptions: HOME_OPTION_LABELS };
 
 export function settingChanges(key, from, to) {
-  const show = (v) => (typeof v === 'boolean' ? (v ? 'ein' : 'aus') : v === null || v === undefined ? 'nicht gesetzt' : formatShareValue('', v));
-  if (key !== 'recordOptions' || !isObject(from) || !isObject(to)) return [{ field: key, label: 'Wert', from: show(from), to: show(to) }];
-  return Object.keys(RECORD_OPTION_LABELS)
-    .filter(k => !same(from[k], to[k]))
-    .map(k => ({ field: k, label: RECORD_OPTION_LABELS[k], from: show(from[k]), to: show(to[k]) }));
+  const show = (v) => (typeof v === 'boolean' ? (v ? 'ein' : 'aus') : v === null || v === undefined ? 'nicht gesetzt' : v === 0 ? 'aus' : formatShareValue('', v));
+  const labels = OPTION_LABELS[key];
+  if (!labels || !isObject(to)) return [{ field: key, label: 'Wert', from: show(from), to: show(to) }];
+  return Object.keys(labels)
+    .filter(k => !same(from?.[k], to[k]))
+    .map(k => ({ field: k, label: labels[k], from: show(from?.[k]), to: show(to[k]) }));
 }
 
 function planSettings(stored, incomingRaw, { fileTimes, localTimes }) {

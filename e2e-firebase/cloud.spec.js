@@ -69,8 +69,8 @@ async function openCloud(page, options) {
   await gotoSettingsPage(page, 'cloud');
 }
 
-// Einstellungen: Unterseite öffnen (features | data | cloud | db | cleanup), von der Startseite, der Übersicht oder einer anderen Unterseite aus
-const SETTINGS_SECTION = { features: 'backupFeatures', data: 'backupData', cloud: 'backupCloud', cleanup: 'backupCleanup' };
+// Einstellungen: Unterseite öffnen (features | data | cloud | db | cleanup | home), von der Startseite, der Übersicht oder einer anderen Unterseite aus
+const SETTINGS_SECTION = { features: 'backupFeatures', data: 'backupData', cloud: 'backupCloud', cleanup: 'backupCleanup', home: 'settingsHome' };
 async function gotoSettingsPage(page, key) {
   if (await page.locator('#viewBackup').isHidden()) await page.click('#homeTileBackup');
   await expect(page.locator('#viewBackup')).toBeVisible();
@@ -614,6 +614,11 @@ test('Trainingsnachweis: offener Dialog übernimmt Optionen aus dem Abgleich, ei
   const uid = await createUser(email);
   await openApp(page);
   await captureAndSave(page, ['9', 'T']);
+  // Zeilen der Startseite (homeOptions) kommen mit auf Gerät B
+  await page.click('#btnHeaderHome');
+  await gotoSettingsPage(page, 'home');
+  await page.locator('[data-home-option="trends"] button', { hasText: 'Aus' }).click();
+  await expect(page.locator('[data-home-option="trends"] button', { hasText: 'Aus' })).toHaveAttribute('aria-pressed', 'true'); // gespeichert
   await setUpDevice(page, email, { first: true });
   await expect(syncResult(page)).toContainText('hochgeladen');
 
@@ -621,6 +626,11 @@ test('Trainingsnachweis: offener Dialog übernimmt Optionen aus dem Abgleich, ei
   const page2 = await context2.newPage();
   await setUpDevice(page2, email, { first: false });
   await expect(syncResult(page2)).toContainText('heruntergeladen');
+  await gotoSettingsPage(page2, 'home');
+  await expect(page2.locator('[data-home-option="trends"] button', { hasText: 'Aus' })).toHaveAttribute('aria-pressed', 'true');
+  await page2.click('#btnHeaderHome');
+  await expect(page2.locator('#homeRecent')).toBeVisible();
+  await expect(page2.locator('#homeTrends')).toBeHidden();
 
   // Gerät A: Dialog offen, eigene Änderung (Spalte Standaufsicht aus) – noch nicht gespeichert
   await page.click('#btnHeaderHome');

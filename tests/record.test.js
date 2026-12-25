@@ -3,7 +3,7 @@ import { sanitizeClubList, sanitizeShooter } from '../src/js/core/people.js';
 import {
   buildMonthStrip, buildRecordData, buildRecordHtml, buildRecordTitle, describeRecordFilter, filterRecordSessions,
   listRecordLocations, resolveRecordPeriod, sanitizeRecordOptions, selectedRecordTypes,
-  countTermine, mergeRecordOptions, recordTerminKey, summarizeRecentRecord, weaponCategory
+  countTermine, mergeRecordOptions, recordTerminKey, summarizeActivity, summarizeRecentRecord, weaponCategory
 } from '../src/js/core/record.js';
 
 const ses = (date, extra = {}) => ({
@@ -33,8 +33,8 @@ describe('Zeitraum', () => {
 describe('Kurzüberblick letzte 12 Monate', () => {
   it('zählt Termine und aktive Monate', () => {
     const sessions = [ses('2025-12-08'), ses('2025-12-09'), ses('2026-03-01'), ses('2026-03-20'), ses('2026-12-08'), ses('2026-12-09')];
-    expect(summarizeRecentRecord(sessions, '2026-12-08')).toEqual({ from: '2025-12-09', to: '2026-12-08', count: 4, shots: 28, activeMonths: 3, months: 13 });
-    expect(summarizeRecentRecord([], '2026-12-08')).toMatchObject({ count: 0, shots: 0, activeMonths: 0 });
+    expect(summarizeRecentRecord(sessions, '2026-12-08')).toEqual({ from: '2025-12-09', to: '2026-12-08', count: 4, activeMonths: 3, months: 13 });
+    expect(summarizeRecentRecord([], '2026-12-08')).toMatchObject({ count: 0, activeMonths: 0 });
   });
 
   it('Siegerehrungen zählen nicht als Termin, DryFire und Weiterbildung schon', () => {
@@ -44,13 +44,26 @@ describe('Kurzüberblick letzte 12 Monate', () => {
     ];
     expect(summarizeRecentRecord(sessions, '2026-12-08')).toMatchObject({ count: 3, activeMonths: 2 });
   });
+});
 
-  it('Schuss: alle Einträge im Zeitraum, ohne Siegerehrung (Cup-Runden sind als Bewerbe erfasst)', () => {
-    const sessions = [
-      ses('2025-12-08'), ses('2026-03-01'), ses('2026-03-02', { sessionType: 'ceremony', shotCount: 30 }),
-      ses('2026-04-01', { sessionType: 'course', shotCount: 120 })
-    ];
-    expect(summarizeRecentRecord(sessions, '2026-12-08').shots).toBe(7 + 120);
+describe('Kennzahlen der Startseite (summarizeActivity)', () => {
+  const sessions = [
+    ses('2024-05-01'), ses('2025-12-08'), ses('2025-12-20'), ses('2026-03-01'), ses('2026-03-01', { distance: '50m' }),
+    ses('2026-03-02', { sessionType: 'ceremony', shotCount: 30 }), ses('2026-12-01', { sessionType: 'course', shotCount: 120 })
+  ];
+  const activity = summarizeActivity(sessions, '2026-12-08');
+
+  it('letzte 12 Monate und gesamt; Siegerehrung zählt weder als Termin noch bei den Schüssen', () => {
+    expect(activity.entries).toMatchObject({ recent: 5, total: 7 });
+    expect(activity.shots).toMatchObject({ recent: 3 * 7 + 120, total: 5 * 7 + 120 });
+    expect(activity.termine).toMatchObject({ recent: 3, total: 5 }); // gleicher Tag, gleiche Waffe = ein Termin
+  });
+
+  it('zwölf Kalendermonate, ältester zuerst; der angebrochene Monat vor einem Jahr hat keinen Balken', () => {
+    expect(activity.entries.months).toEqual([0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
+    expect(activity.termine.months).toEqual([0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
+    expect(activity.shots.months[11]).toBe(120);
+    expect(summarizeActivity([], '2026-12-31').shots).toEqual({ recent: 0, total: 0, months: Array(12).fill(0) });
   });
 });
 

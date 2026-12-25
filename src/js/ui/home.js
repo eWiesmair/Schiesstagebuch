@@ -1,33 +1,30 @@
-// Home-Screen: Kennzahlen + Trend, Erfassen (mit Ballistik: Erfassen/Ballistik), die neuesten Einträge („Zuletzt“) und
-// gruppierte Einstiege (Auswerten: Tagebuch, Analyse, Nachweis · Verwalten: Stammdaten, Einstellungen).
+// Home-Screen: Erfassen (mit Ballistik: Erfassen/Ballistik), drei Blöcke mit gleich aufgebauten Zeilen (Tagebuch: neueste
+// Einträge, Analyse: Entwicklung je Disziplin, Nachweis: Kennzahlen der letzten 12 Monate) und gruppierte Einstiege (Auswerten: Tagebuch, Analyse, Nachweis · Verwalten: Stammdaten, Einstellungen).
 // Warnungen (Backup, Fristen) stehen als Abzeichen direkt am Ziel.
 import { summarizeAuthorityLog } from '../core/authority.js';
 import { GERMAN_MONTHS } from '../core/constants.js';
 import { summarizeEntry } from '../core/entry.js';
-import { formatCount, formatDateTime, formatShortDate, plural } from '../core/format.js';
+import { formatCount, formatDateTime, formatShortDate, formatUpTo, plural } from '../core/format.js';
 import { cloneSessionToEditor, getTodayIso, getWeaponLabel } from '../core/model.js';
-import { summarizeRecentRecord } from '../core/record.js';
+import { summarizeActivity } from '../core/record.js';
 import { ballisticsHomeInfo } from './ballistics.js';
 import { currentBackupReminder } from './backupReminder.js';
-import { disciplineTrend, getMetric, latestDiscipline, measuredItems, shortVerdict } from '../core/disciplines.js';
+import { averageValue, getMetric, measuredItems, recentTrends, shortVerdict } from '../core/disciplines.js';
 import { sparklinePoints } from '../core/trend.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
 import { openEntryView } from './entryView.js';
+import { switchView } from './router.js';
+import { openDiscipline, VERDICT_CLS } from './statsView.js';
 
-const HOME_RECENT_COUNT = 3;   // Einträge unter „Zuletzt“
-const SPARK_POINTS = 12;              // Werte in der Trend-Kurve
+const SPARK_POINTS = 12; // Werte in der Trend-Kurve
 
 export function renderHomeView() {
   const sessions = store.sessions; // sortiert: neueste zuerst
   const today = getTodayIso();
-  const recent = summarizeRecentRecord(sessions, today);
+  const activity = summarizeActivity(sessions, today);
 
   byId('homeSetupHint').classList.toggle('hidden', store.scoringProfiles.length > 0);
-  byId('homeKpiEntries').textContent = formatCount(sessions.length);
-  byId('homeKpiShots').textContent = formatCount(recent.shots);
-  byId('homeKpiTermine').textContent = formatCount(recent.count);
-  renderTrend(sessions);
 
   const weapon = getWeaponLabel(store.state);
   byId('homeEditorInfo').textContent = store.isDirty
@@ -37,6 +34,8 @@ export function renderHomeView() {
     ? plural(sessions.length, 'Eintrag', 'Einträge')
     : 'Noch keine Einträge';
   renderRecent(sessions);
+  renderTrends(sessions);
+  renderActivity(activity);
 
   // Mit Funktion „Ballistik“: Ballistik-Kachel neben Erfassen; sonst Erfassen über die ganze Breite
   const ballistics = store.ballisticsEnabled;
@@ -45,7 +44,7 @@ export function renderHomeView() {
   if (ballistics) byId('homeBallisticsInfo').textContent = ballisticsHomeInfo();
 
   const authority = summarizeAuthorityLog(store.authorityLog, today);
-  byId('homeProofInfo').textContent = `${plural(recent.count, 'Termin', 'Termine')} in 12 Mon.`
+  byId('homeProofInfo').textContent = `${plural(activity.termine.recent, 'Termin', 'Termine')} in 12 Mon.`
     + (authority.lastCheck ? ` • Kontrolle ${formatShortDate(authority.lastCheck.date)}` : '');
   setBadge('homeProofBadge', authority.dueCount
     ? `⚠ ${authority.dueCount === 1 ? 'Frist fällig' : `${authority.dueCount} Fristen fällig`}` : '');
@@ -68,60 +67,103 @@ function setBadge(id, text) {
   el.classList.toggle('hidden', !text);
 }
 
-// Trend-Zeile: Entwicklung der zuletzt geschossenen Disziplin (nie über Waffen oder Distanzen gemischt) mit kleiner Kurve
-function renderTrend(sessions) {
-  const discipline = latestDiscipline(sessions, store.customWeapons);
-  const trend = discipline && disciplineTrend(discipline);
-  byId('homeStatsTitle').textContent = discipline ? `${discipline.weaponName} · ${discipline.title} · ${discipline.subtitle}` : 'Analyse';
-  const info = byId('homeStatsInfo');
-  const verdictCls = { better: 'text-emerald-400', stable: 'text-gold-300', worse: 'text-amber-300' }[trend?.verdict];
-  info.textContent = !trend ? 'Trend ab 6 Einträgen'
-    : verdictCls ? `${shortVerdict(trend)} · ${getMetric(discipline).short(trend.recentAvg)}`
-    : `Trend: ${shortVerdict(trend)}`;
-  info.className = `block text-xs sm:text-sm font-semibold leading-snug ${verdictCls || 'text-slate-400'}`;
-
-  const spark = byId('homeTrendSpark');
-  const values = discipline ? measuredItems(discipline).slice(-SPARK_POINTS).map(i => i.value) : [];
-  spark.classList.toggle('hidden', values.length < 2);
-  if (values.length >= 2) spark.querySelector('polyline').setAttribute('points', sparklinePoints(values, 112, 28));
+// Zeile eines Blocks, überall gleich: links Datum, Kurve oder Balken (left: Element), Mitte Kopfzeile/Titel/Details, rechts Ergebnis.
+// valueId: feste ID der Zahl (Tests)
+function addRow(list, { left, label = '', labelCls = 'text-slate-500', title, subtitle = '', value = '', note = '', valueId = '', ariaLabel = '', onClick }) {
+  const row = document.createElement('button');
+  row.type = 'button';
+  row.className = 'w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-tactical-850 transition touch-manipulation';
+  if (ariaLabel) row.setAttribute('aria-label', ariaLabel);
+  row.appendChild(left);
+  const mid = addSpan(row, 'flex-1 min-w-0');
+  if (label) addSpan(mid, `block text-[10px] font-bold tracking-wider uppercase ${labelCls}`, label);
+  addSpan(mid, 'block text-sm font-bold text-white truncate', title);
+  if (subtitle) addSpan(mid, 'block text-xs text-slate-400 truncate', subtitle);
+  if (value || note) {
+    const res = addSpan(row, 'shrink-0 text-right');
+    if (value) addSpan(res, 'block font-condensed text-lg font-bold leading-tight text-gold-300', value).id = valueId;
+    if (note) addSpan(res, 'block text-[11px] text-slate-400', note);
+  }
+  row.addEventListener('click', onClick);
+  list.appendChild(row);
 }
 
-// „Zuletzt“: die neuesten Einträge (Datum links, Art/Titel/Details, Ergebnis rechts)
-function renderRecent(sessions) {
-  byId('homeRecent').classList.toggle('hidden', !sessions.length);
-  const list = byId('homeRecentList');
+function addSpan(parent, cls, text) {
+  const n = document.createElement('span');
+  n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  parent.appendChild(n);
+  return n;
+}
+
+function leftCell(html = '') {
+  const cell = document.createElement('span');
+  cell.className = 'w-10 shrink-0 text-center';
+  cell.innerHTML = html;
+  return cell;
+}
+
+const GRAPH_W = 40;
+const GRAPH_H = 28;
+const graph = (content) => leftCell(`<svg class="block w-10 h-7" viewBox="0 0 ${GRAPH_W} ${GRAPH_H}" aria-hidden="true">${content}</svg>`);
+
+// Block neu zeichnen; ohne Zeilen ausgeblendet
+function renderBlock(id, rows) {
+  byId(id).classList.toggle('hidden', !rows.length);
+  const list = byId(`${id}List`);
   list.innerHTML = '';
-  sessions.slice(0, HOME_RECENT_COUNT).forEach(s => {
+  rows.forEach(row => addRow(list, row));
+}
+
+// Tagebuch: die neuesten Einträge
+function renderRecent(sessions) {
+  renderBlock('homeRecent', sessions.slice(0, store.homeOptions.entries).map(s => {
     const e = summarizeEntry(cloneSessionToEditor(s), store.scoringProfiles);
     const [, m, d] = (s.date || '').split('-');
-    const row = document.createElement('button');
-    row.type = 'button';
-    row.className = 'w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-tactical-850 transition touch-manipulation';
-    row.setAttribute('aria-label', `${e.date} ${e.title} ansehen`);
-    const el = (parent, tag, cls, text) => {
-      const n = document.createElement(tag);
-      n.className = cls;
-      if (text !== undefined) n.textContent = text;
-      parent.appendChild(n);
-      return n;
+    const date = leftCell();
+    addSpan(date, 'block text-lg font-bold text-white leading-none', d || '–');
+    addSpan(date, 'block text-[10px] text-slate-400 uppercase mt-0.5', m ? GERMAN_MONTHS[Number(m) - 1] || '' : '');
+    return {
+      left: date, label: e.type, labelCls: e.highlight ? 'text-gold-400' : undefined, title: e.title, subtitle: e.subtitle,
+      value: e.primary, note: e.secondary, ariaLabel: `${e.date} ${e.title} ansehen`, onClick: () => openEntryView(s.id, 'home')
     };
+  }));
+}
 
-    const date = el(row, 'span', 'w-10 shrink-0 text-center');
-    el(date, 'span', 'block text-lg font-bold text-white leading-none', d || '–');
-    el(date, 'span', 'block text-[10px] text-slate-400 uppercase mt-0.5', m ? GERMAN_MONTHS[Number(m) - 1] || '' : '');
+// Analyse: Entwicklung der zuletzt geschossenen Disziplinen (nie über Waffen oder Distanzen gemischt)
+function renderTrends(sessions) {
+  renderBlock('homeTrends', recentTrends(sessions, store.customWeapons, store.homeOptions.trends).map(({ discipline, trend }) => {
+    const { short } = getMetric(discipline);
+    const values = measuredItems(discipline).slice(-SPARK_POINTS).map(i => i.value);
+    const compared = trend.verdict !== 'insufficient';
+    return {
+      left: graph(values.length < 2 ? '' : `<polyline fill="none" stroke="#E2B862" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${sparklinePoints(values, GRAPH_W, GRAPH_H)}"/>`),
+      label: shortVerdict(trend), labelCls: VERDICT_CLS[trend.verdict], title: discipline.weapon, subtitle: `${discipline.title} · ${discipline.subtitle}`,
+      value: short(averageValue(trend.recent)), note: compared ? `davor ${short(trend.previousAvg).replace('Ø ', '')}` : 'bisher',
+      onClick: () => openDiscipline(discipline.key)
+    };
+  }));
+}
 
-    const mid = el(row, 'span', 'flex-1 min-w-0');
-    el(mid, 'span', `block text-[10px] font-bold tracking-wider uppercase ${e.highlight ? 'text-gold-400' : 'text-slate-500'}`, e.type);
-    el(mid, 'span', 'block text-sm font-bold text-white truncate', e.title);
-    if (e.subtitle) el(mid, 'span', 'block text-xs text-slate-400 truncate', e.subtitle);
+// Ein Balken je Monat; Monate ohne Wert als grauer Strich
+function monthBars(months) {
+  const max = Math.max(...months, 1);
+  const step = GRAPH_W / months.length;
+  return months.map((v, i) => {
+    const h = v ? Math.max(3, (v / max) * GRAPH_H) : 1.5;
+    return `<rect x="${(i * step).toFixed(1)}" y="${(GRAPH_H - h).toFixed(1)}" width="${(step - 1).toFixed(1)}" height="${h.toFixed(1)}" rx="0.8" fill="${v ? '#E2B862' : '#475569'}"/>`;
+  }).join('');
+}
 
-    if (e.primary || e.secondary) {
-      const res = el(row, 'span', 'shrink-0 text-right');
-      if (e.primary) el(res, 'span', 'block font-condensed text-lg font-bold leading-tight text-gold-300', e.primary);
-      if (e.secondary) el(res, 'span', 'block text-[11px] text-slate-400', e.secondary);
-    }
+const perMonth = (v) => (v >= 20 ? formatCount(Math.round(v)) : formatUpTo(v, 1));
 
-    row.addEventListener('click', () => openEntryView(s.id, 'home'));
-    list.appendChild(row);
-  });
+// Nachweis: Einträge, Schuss und Termine der letzten 12 Monate
+function renderActivity(activity) {
+  renderBlock('homeActivity', [['Einträge', 'entries', 'homeKpiEntries'], ['Schuss', 'shots', 'homeKpiShots'], ['Termine', 'termine', 'homeKpiTermine']].map(([title, key, valueId]) => {
+    const { recent, total, months } = activity[key];
+    return {
+      left: graph(monthBars(months)), title, subtitle: `Ø ${perMonth(recent / 12)} im Monat`,
+      value: formatCount(recent), valueId, note: `gesamt ${formatCount(total)}`, onClick: () => switchView('proof')
+    };
+  }));
 }

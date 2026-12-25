@@ -175,16 +175,35 @@ export function buildMonthStrip(from, to, allSessions) {
   return out;
 }
 
-// Kurzüberblick der letzten 12 Monate (Nachweis-Seite, Startseite): { from, to, count, activeMonths, months }
+// Kurzüberblick der letzten 12 Monate (Nachweis-Seite): { from, to, count, activeMonths, months }
 // count = Termine ohne Siegerehrungen
 export function summarizeRecentRecord(sessions, todayIso) {
   const { from, to } = resolveRecordPeriod('12m', todayIso);
-  const all = filterRecordSessions(sessions, { from, to });
-  const list = all.filter(isCountedSession);
+  const list = filterRecordSessions(sessions, { from, to }).filter(isCountedSession);
   const months = buildMonthStrip(from, to, list);
-  // Schuss: alle Einträge im Zeitraum (wie die Summe der Startseite) ohne Siegerehrung (Cup-Runden sind Bewerbe)
-  const shots = all.reduce((sum, s) => sum + getCountedShots(s, getSessionSummary(s).totalShots), 0);
-  return { from, to, count: countTermine(list), shots, activeMonths: months.filter(m => m.count > 0).length, months: months.length };
+  return { from, to, count: countTermine(list), activeMonths: months.filter(m => m.count > 0).length, months: months.length };
+}
+
+// Kennzahlen der Startseite. Schuss: ohne Siegerehrung (Cup-Runden sind Bewerbe) · Termine: ohne Siegerehrung
+const ACTIVITY = {
+  entries: (list) => list.length,
+  shots: (list) => list.reduce((sum, s) => sum + getCountedShots(s, getSessionSummary(s).totalShots), 0),
+  termine: countTermine
+};
+
+/**
+ * Einträge, Schuss und Termine für die Startseite: { entries, shots, termine }, je
+ * { recent (letzte 12 Monate), total (alle), months (die letzten 12 Kalendermonate, ältester zuerst) }
+ */
+export function summarizeActivity(sessions, todayIso) {
+  const all = sessions || [];
+  const { from, to } = resolveRecordPeriod('12m', todayIso);
+  const recent = filterRecordSessions(all, { from, to });
+  const months = new Map(buildMonthStrip(from, to, []).slice(-12).map(m => [m.key, []]));
+  recent.forEach(s => months.get(s.date.slice(0, 7))?.push(s));
+  return Object.fromEntries(Object.entries(ACTIVITY).map(([key, count]) => [key, {
+    recent: count(recent), total: count(all), months: [...months.values()].map(count)
+  }]));
 }
 
 // Kurz- oder Langwaffe aus der Waffenart des Eintrags

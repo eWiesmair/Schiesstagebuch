@@ -1,4 +1,4 @@
-import { captureHits, expect, goHome, saveSession, test, visible } from './helpers.js';
+import { captureHits, expect, goHome, openSettingsPage, saveSession, test, visible } from './helpers.js';
 
 test('Start zeigt den Home-Screen', async ({ page }) => {
   await expect(page.locator('#homeEditorInfo')).toHaveText('Neuer Eintrag');
@@ -6,12 +6,13 @@ test('Start zeigt den Home-Screen', async ({ page }) => {
     await visible(page, id);
   }
   await expect(page.locator('section[aria-labelledby="homeGroupEval"] .home-row')).toContainText(['Tagebuch', 'Analyse', 'Nachweis']);
-  await expect(page.locator('#homeRecent')).toBeHidden(); // ohne Einträge kein „Zuletzt“
+  await expect(page.locator('#homeRecent')).toBeHidden(); // ohne Einträge weder Tagebuch noch Analyse
+  await expect(page.locator('#homeTrends')).toBeHidden();
   await expect(page.locator('#homeKpiEntries')).toHaveText('0');
   await expect(page.locator('#homeBackupBadge')).toBeHidden();
 });
 
-test('Startseite: Kennzahlen und „Zuletzt“ öffnen den Eintrag, „Zurück“ führt zur Startseite', async ({ page }) => {
+test('Startseite: Tagebuch, Analyse und Nachweis – Zeilen öffnen das Ziel, „Zurück“ führt zur Startseite, „Alle“ zur Übersicht', async ({ page }) => {
   for (const keys of [['9', 'T', '8'], ['7', '7']]) {
     await captureHits(page, keys);
     await saveSession(page);
@@ -20,9 +21,13 @@ test('Startseite: Kennzahlen und „Zuletzt“ öffnen den Eintrag, „Zurück�
   await expect(page.locator('#homeKpiEntries')).toHaveText('2');
   await expect(page.locator('#homeKpiShots')).toHaveText('5');
   await expect(page.locator('#homeKpiTermine')).toHaveText('1'); // gleicher Tag, gleicher Stand = ein Termin
-  await expect(page.locator('#homeStatsInfo')).toHaveText('Trend: noch 4 Einträge');
-  await expect(page.locator('#homeStatsTitle')).toContainText('ohne Distanz');
-  await visible(page, 'homeTrendSpark');
+  await expect(page.locator('#homeActivityList > button').first()).toContainText('gesamt 2');
+  await expect(page.locator('#homeActivityList rect')).toHaveCount(36); // je Kennzahl ein Balken je Monat
+  const trends = page.locator('#homeTrendsList > button');
+  await expect(trends).toHaveCount(1); // noch keine Einschätzung: nur die zuletzt geschossene Disziplin
+  await expect(trends).toContainText('noch 4 Einträge');
+  await expect(trends).toContainText('ohne Distanz');
+  await expect(trends.locator('polyline')).toBeVisible();
 
   const rows = page.locator('#homeRecentList > button');
   await expect(rows).toHaveCount(2);
@@ -40,8 +45,39 @@ test('Startseite: Kennzahlen und „Zuletzt“ öffnen den Eintrag, „Zurück�
   await visible(page, 'viewLogbook'); // aus dem Tagebuch geöffnet: zurück ins Tagebuch
 
   await goHome(page);
-  await page.click('#homeTrendLink');
-  await visible(page, 'viewStats');
+  await page.click('#homeTrendsAll');
+  await visible(page, 'statsOverview');
+  for (const target of ['#homeActivityAll', '#homeActivityList > button >> nth=0']) {
+    await goHome(page);
+    await page.click(target);
+    await visible(page, 'viewProof');
+  }
+});
+
+test('Einstellungen → Startseite: Zeilen für Tagebuch und Analyse, bleibt nach Neuladen', async ({ page }) => {
+  for (const key of ['9', '8']) {
+    await captureHits(page, [key]);
+    await saveSession(page);
+    await goHome(page);
+  }
+  const option = (key, text) => page.locator(`[data-home-option="${key}"] button`, { hasText: text });
+  await openSettingsPage(page, 'home');
+  await expect(option('entries', '3')).toHaveAttribute('aria-pressed', 'true');
+  await option('entries', '1').click();
+  await option('trends', 'Aus').click();
+  await expect(option('entries', '1')).toHaveAttribute('aria-pressed', 'true');
+  await expect(option('entries', '3')).toHaveAttribute('aria-pressed', 'false');
+  await expect(option('trends', 'Aus')).toHaveAttribute('aria-pressed', 'true');
+  await goHome(page);
+  await expect(page.locator('#homeRecentList > button')).toHaveCount(1);
+  await expect(page.locator('#homeTrends')).toBeHidden();
+
+  await page.reload();
+  await visible(page, 'viewHome');
+  await expect(page.locator('#homeRecentList > button')).toHaveCount(1);
+  await expect(page.locator('#homeTrends')).toBeHidden();
+  await visible(page, 'homeActivity');
+  await visible(page, 'homeTileStats'); // Einstieg unter „Auswerten“ bleibt
 });
 
 test('Training erfassen, speichern und nach Neuladen im Tagebuch öffnen', async ({ page }) => {

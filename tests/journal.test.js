@@ -54,9 +54,9 @@ describe('collectSyncRecords', () => {
 
   it('kennt die Meta-Schlüssel der synchronisierten Daten', () => {
     expect(SYNC_META_KEYS).toEqual(['customWeapons', 'customAmmo', 'customOptics', 'customCombos', 'customRanges', 'scoringProfiles', 'targets', 'targetCards', 'clubs', 'authorityLog', 'shooterProfile',
-      'mantisDeletedIds', 'mantisEnabled', 'laserEnabled', 'ballisticsEnabled', 'recordOptions']);
+      'mantisDeletedIds', 'mantisEnabled', 'laserEnabled', 'ballisticsEnabled', 'recordOptions', 'homeOptions']);
     expect(SYNC_META_KEYS.map(metaKeyKind)).toEqual(['weapon', 'ammo', 'optic', 'combo', 'range', 'profile', 'target', 'card', 'club', 'authority', 'shooter', 'mantis',
-      'setting', 'setting', 'setting', 'setting']);
+      'setting', 'setting', 'setting', 'setting', 'setting']);
     // Gerätebezogenes bleibt lokal
     ['autoSync', 'cloudSync', 'cloudConfig', 'lastBackupAt'].forEach(key => expect(SYNC_META_KEYS).not.toContain(key));
   });
@@ -73,6 +73,9 @@ describe('collectSyncRecords', () => {
     expect(records).toEqual([
       { kind: 'setting', id: 'mantisEnabled', updatedAt: '', record: { value: true } },
       { kind: 'setting', id: 'recordOptions', updatedAt: '', record: { value: { period: 'year' } } }
+    ]);
+    expect(collectSyncRecords({ meta: { homeOptions: { entries: 5, trends: 0 } } })).toEqual([
+      { kind: 'setting', id: 'homeOptions', updatedAt: '', record: { value: { entries: 5, trends: 0 } } }
     ]);
     expect(collectSyncRecords({ meta: { mantisEnabled: 'ja', afterSaveOffer: null, recordOptions: [] } })).toEqual([]);
     expect(sanitizeSettingValue('mantisEnabled', false)).toBe(false);

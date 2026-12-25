@@ -258,6 +258,19 @@ describe('Backup einspielen: Schützendaten, Einstellungen, MantisX', () => {
     expect(cat(planBackupRestore(empty(), { sessions: [] }, { nowIso: NOW }), 'settings')).toBeUndefined();
   });
 
+  it('Startseite (homeOptions): Änderungen je Block, Übernahme; fehlt in älteren Backups', () => {
+    const file = backup({ homeOptions: { entries: 5, trends: 0 } });
+    const fresh = planBackupRestore(empty({ settings: { homeOptions: null } }), file, { nowIso: NOW });
+    expect(cat(fresh, 'settings').items[0]).toMatchObject({ name: 'Startseite', status: 'new', changes: [
+      { field: 'entries', label: 'Tagebuch', from: 'nicht gesetzt', to: '5' }, { field: 'trends', label: 'Analyse', from: 'nicht gesetzt', to: 'aus' }
+    ] });
+    expect(apply(empty(), file, fresh, defaultShareSelection(fresh.plan)).settings).toEqual({ homeOptions: { entries: 5, trends: 0 } });
+    const res = planBackupRestore(empty({ settings: { homeOptions: { entries: 5, trends: 3 } } }), file, { nowIso: NOW });
+    expect(cat(res, 'settings').items[0].changes).toEqual([{ field: 'trends', label: 'Analyse', from: '3', to: 'aus' }]);
+    // Standardwerte: nichts zu übernehmen
+    expect(cat(planBackupRestore(empty({ settings: { homeOptions: null } }), backup({ homeOptions: { entries: 3, trends: 3 } }), { nowIso: NOW }), 'settings')).toBeUndefined();
+  });
+
   it('MantisX-Löschliste: Info-Zeile, wird immer vereinigt (nichts geht verloren)', () => {
     const file = backup({ mantisDeletedIds: ['200', '300', 'x'] });
     const current = empty({ mantisDeletedIds: ['100', '300'] });
