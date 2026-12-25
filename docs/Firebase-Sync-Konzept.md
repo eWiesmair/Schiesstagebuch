@@ -6,7 +6,6 @@ abgedeckt. Offene Punkte: Abschnitt 15.
 
 - **Anleitung für Nutzer** (Einrichtung, Bedienung, Fehlermeldungen): [Firebase-Einrichtung.md](Firebase-Einrichtung.md)
 - Dieses Dokument: Entscheidungen, Architektur, Datenmodell, Ablauf des Abgleichs, Regeln, Tests – für die Entwicklung.
-- Ersetzt [SQL-Sync-Konzept.md](SQL-Sync-Konzept.md) als Hauptweg (dort nur noch Stufe 1 „Journal, Papierkorb“ gültig).
 
 ## 1. Entscheidungen (Nutzer, 2026-12-09)
 
@@ -496,7 +495,9 @@ Datensatz (kein feldweises Zusammenführen; auch Messpunkte einer Kombination we
 
 ## 16. Verworfene Ansätze
 
-- **Eigener SQL-Server je Nutzer:** Server, Webserver, Zertifikat – zu viel Aufwand (siehe SQL-Sync-Konzept.md).
+- **Eigener SQL-Server je Nutzer:** Server, Webserver, Zertifikat – zu viel Aufwand. Ein Browser kann
+  nicht direkt mit SQL sprechen, es bräuchte immer eine eigene Schnittstelle (API) mit HTTPS davor. Aus diesem Weg stammen
+  Änderungsprotokoll und Papierkorb (Stufe 1); das Konzept dazu steht nur noch in der Git-Historie.
 - **Gemeinsames Firebase-Projekt des Herausgebers:** Betreiberrolle, Verantwortung für fremde Daten, geteilte Kontingente.
 - **Google-Anmeldung (OAuth) im eigenen Projekt:** Zustimmungsbildschirm/Prüfung je Nutzer, Popups in installierten
   Apps unzuverlässig → E-Mail + Passwort.
