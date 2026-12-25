@@ -16,6 +16,13 @@
   .field-off .field-hint { @apply text-slate-400; }
   /* Eingabefeld; Hintergrund passend zur Fläche dazu: bg-tactical-900 (Formular) bzw. bg-tactical-950 (Karte) */
   .field-input { @apply w-full px-3 py-2 rounded-xl border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500; }
+  /* Auswahl „gewählt / nicht gewählt“, überall gleich (Nutzer 2026-12-25): Knopf .chip, gewählt zusätzlich .chip-on
+     (setzen mit setChipOn in ui/dom.js). Größe, Abstand und Schriftgröße stehen an der jeweiligen Stelle.
+     .check-tile: dieselben Farben für Kacheln mit Häkchen (gewählt = angehakt) */
+  .chip, .check-tile { @apply min-h-[40px] rounded-xl border border-white/10 bg-tactical-800 hover:bg-tactical-700 font-semibold text-slate-200 transition; }
+  .chip { @apply active:scale-95 touch-manipulation disabled:opacity-35 disabled:cursor-not-allowed; }
+  .check-tile { @apply flex items-center gap-2 px-2.5 py-2 cursor-pointer select-none; }
+  .chip-on, .check-tile:has(:checked) { @apply border-gold-400 bg-gold-500/15 hover:bg-gold-500/25 text-gold-300; }
   /* Auf-/zuklappbare Bereiche (Haken für ui/collapsible.js: .collapse-toggle): Kopf eines Abschnitts bzw. einer Zeile */
   .collapse-head { @apply w-full flex items-center gap-2 py-1 text-left text-base font-bold text-white transition; }
   /* ✕ oben rechts in jedem Fenster (ui/modal.js: Hintergrund schließt nicht, nur ✕/Abbrechen/Zurück/Escape) */

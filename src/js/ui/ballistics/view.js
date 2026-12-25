@@ -12,7 +12,7 @@ import { formatFixed, formatShortDate } from '../../core/format.js';
 import { unitShort } from '../../core/optics.js';
 import { store } from '../../store.js';
 import { comboRefs } from '../comboStore.js';
-import { addLine, byId } from '../dom.js';
+import { addLine, byId, setChipOn } from '../dom.js';
 import { clicksOf, combos, compute, currentCombo, distanceOf, gridOf, magOf, modeOf, opticOf, scaleOf, sfpOf, state, weatherLine, weatherOf, weatherText } from './calcState.js';
 import { renderDope } from './dope.js';
 import { hideReticle, renderReticle } from './reticle.js';
@@ -57,10 +57,9 @@ function renderInputs(combo) {
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.range = String(r);
-    b.className = `shrink-0 min-h-[36px] px-3 rounded-full border text-xs font-semibold transition active:scale-95 ${r === dist
-      ? 'bg-gold-500/15 border-gold-400 text-gold-300' : 'bg-tactical-950 border-white/15 text-slate-300 hover:border-gold-400'}`;
+    b.className = 'chip shrink-0 px-3 text-xs';
     b.textContent = String(r);
-    b.setAttribute('aria-pressed', String(r === dist));
+    setChipOn(b, r === dist);
     chips.appendChild(b);
   });
 
@@ -92,9 +91,8 @@ function renderInputs(combo) {
     b.type = 'button';
     b.dataset.mode = key;
     b.disabled = !modes.includes(key);
-    b.setAttribute('aria-pressed', String(key === mode));
-    b.className = `min-h-[44px] rounded-xl border text-sm font-semibold transition active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed ${key === mode
-      ? 'bg-gold-500/15 border-gold-400 text-gold-300' : 'bg-tactical-950 border-white/15 text-white hover:border-gold-400'}`;
+    b.className = 'chip min-h-[44px] text-sm';
+    setChipOn(b, key === mode);
     b.textContent = label;
     if (b.disabled) b.title = 'Absehen ohne Haltemarken';
     modeWrap.appendChild(b);
@@ -127,12 +125,10 @@ function renderMagBox(combo, optic) {
   chips.innerHTML = '';
   mags.forEach(m => {
     const b = document.createElement('button');
-    const on = m === mag;
     b.type = 'button';
     b.dataset.mag = String(m);
-    b.setAttribute('aria-pressed', String(on));
-    b.className = `shrink-0 min-h-[38px] min-w-[44px] px-2.5 rounded-full border text-xs font-semibold leading-none transition active:scale-95 ${on
-      ? 'bg-gold-500/15 border-gold-400 text-gold-300' : 'bg-tactical-900 border-white/15 text-slate-200 hover:border-gold-400'}`;
+    b.className = 'chip shrink-0 min-w-[44px] px-2.5 text-xs leading-none';
+    setChipOn(b, m === mag);
     b.innerHTML = `<span></span>${m === ret.calibrationMag ? '<small class="block text-[9px] font-bold text-emerald-300">Kal.</small>' : ''}`;
     b.firstChild.textContent = magText(m);
     chips.appendChild(b);

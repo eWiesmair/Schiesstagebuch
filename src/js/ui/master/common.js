@@ -3,24 +3,18 @@ import { describeRemovalBlock, describeRemovalQuestion, planMasterRemoval, resto
 import { store } from '../../store.js';
 import { bindCollapsibleSections, setSectionOpen, setSectionSummary } from '../collapsible.js';
 import { deleteWithUndo, showToast } from '../dialogs.js';
-import { byId } from '../dom.js';
+import { byId, setChipOn } from '../dom.js';
 import { recordRemoved, recordSaved, registerRecordKind } from '../itemPage.js';
 import { applyMasterDataChange } from '../sessionStore.js';
 import { displayHomepage, phoneHref } from '../../core/contact.js';
 import { persist } from '../persist.js';
 
-const CHOICE_BASE = 'p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95';
-const CHOICE_ON = 'bg-gold-500/15 border-gold-400 text-gold-300';
-const CHOICE_OFF = 'bg-tactical-900 border-white/10 text-slate-300 hover:bg-tactical-800';
-
 /**
  * Auswahl-Knöpfe (Waffenart, Wertung, Zielscheiben-Icon, Innenzone): der Knopf mit data-<key> = value ist gewählt.
- * cls: gemeinsame Klasse der Knöpfe (bleibt erhalten), key: Name in dataset (z. B. 'weaponType').
+ * cls: gemeinsame Klasse der Knöpfe, key: Name in dataset (z. B. 'weaponType').
  */
 export function renderChoiceButtons(cls, key, value) {
-  document.querySelectorAll(`.${cls}`).forEach(btn => {
-    btn.className = `${cls} ${CHOICE_BASE} ${btn.dataset[key] === value ? CHOICE_ON : CHOICE_OFF}`;
-  });
+  document.querySelectorAll(`.${cls}`).forEach(btn => setChipOn(btn, btn.dataset[key] === value));
 }
 
 // Fehlertexte der Kontaktfelder (Schießstand, Verein, Schütze)

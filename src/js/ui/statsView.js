@@ -9,7 +9,7 @@ import {
 } from '../core/trend.js';
 import { chronological, getSessionSummary, summaryAvgPerShot } from '../core/session.js';
 import { store } from '../store.js';
-import { byId } from './dom.js';
+import { byId, setChipOn } from './dom.js';
 import { populateFilterDropdowns } from './logbook.js';
 import { openEntryView } from './entryView.js';
 import { registerView } from './router.js';
@@ -22,13 +22,7 @@ export function renderStatsView() {
   const fMode = byId('statsFilterMode').value;
   const fType = byId('statsFilterType').value;
 
-  document.querySelectorAll('.chart-metric-btn').forEach(btn => {
-    const active = btn.dataset.metric === store.chartMetric;
-    btn.className = [
-      'chart-metric-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition',
-      active ? 'bg-gold-500 text-slate-950' : 'text-slate-400 hover:text-slate-200'
-    ].join(' ');
-  });
+  document.querySelectorAll('.chart-metric-btn').forEach(btn => setChipOn(btn, btn.dataset.metric === store.chartMetric));
 
   // Nur Training & Bewerb – DryFire, Weiterbildung und Siegerehrung haben keine Treffer
   const filtered = store.sessions

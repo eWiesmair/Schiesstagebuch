@@ -15,7 +15,7 @@ const RANGE_FIELDS = {
   homepage: 'rangeFormHomepage', phone: 'rangeFormPhone', email: 'rangeFormEmail', openingNote: 'rangeFormOpeningNote'
 };
 const TIME_INPUT = 'min-w-0 flex-1 px-2 py-1.5 rounded-lg bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white [color-scheme:dark] disabled:opacity-35';
-const CHECK_TILE = 'flex items-center gap-2 px-2.5 py-2 rounded-xl border border-white/10 bg-tactical-900 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/15 text-sm font-semibold text-slate-200 cursor-pointer select-none';
+const CHECK_TILE = 'check-tile text-sm';
 
 // Länderliste, Distanz-Checkboxen und Wochentag-Zeilen einmalig aufbauen
 function buildRangeFormControls() {

@@ -9,6 +9,12 @@ export function addLine(parent, text, cls = '') {
   parent.appendChild(p);
 }
 
+/** Auswahl-Knopf (.chip) als gewählt bzw. nicht gewählt zeigen; attr: 'aria-selected' bei Reitern (role="tab"). */
+export function setChipOn(btn, on, attr = 'aria-pressed') {
+  btn.classList.toggle('chip-on', on);
+  btn.setAttribute(attr, String(on));
+}
+
 /** Eintrag an eine Auswahl (oder Gruppe) anhängen. */
 export function addOption(parent, value, label) {
   const opt = new Option(label, value);
