@@ -1,5 +1,6 @@
 import { SCHEDULE_FILE, SCHEDULE_TEXT } from '../src/js/core/githubStore.js';
 import { createGithubFake } from '../tests/githubFake.js';
+import { connectGithub, useGithubFake } from './githubHelpers.js';
 import { expect, goHome, openFeature, openSettingsPage, test, visible } from './helpers.js';
 
 // Einstellungen → GitHub-Ablage: verbinden, Zeitplan, Termine von selbst holen, ungültiger Schlüssel. GitHub ist nachgebaut (tests/githubFake.js).
@@ -12,22 +13,6 @@ const ics = (...titles) => ['BEGIN:VCALENDAR', ...titles.flatMap((title, i) => [
 const status = (page) => page.locator('#githubStatus');
 const hint = (page) => page.locator('#headerHint-github');
 
-// fetch statt page.route: abgelehnte Antworten (404 „Datei fehlt“) schrieben sonst Fehler in die Konsole
-async function useFake(page, fake) {
-  await page.exposeFunction('githubFake', fake.handle);
-  const install = () => {
-    const original = window.fetch;
-    window.fetch = async (url, options = {}) => {
-      if (String(url).startsWith('https://outlook.live.com/')) throw new TypeError('Failed to fetch'); // direkt laden: gesperrt wie in echt (nach dem Trennen)
-      if (!String(url).startsWith('https://api.github.com/')) return original(url, options);
-      const res = await window.githubFake({ url, method: options.method, headers: options.headers, body: options.body });
-      return new Response(res.body, { status: res.status });
-    };
-  };
-  await page.addInitScript(install);
-  await page.evaluate(install);
-}
-
 async function enableAppointments(page) {
   await openSettingsPage(page, 'features');
   await openFeature(page, 'featureAppointments');
@@ -36,20 +21,14 @@ async function enableAppointments(page) {
   await page.press('#inputCalendarUrl', 'Tab');
 }
 
-async function connect(page, { repo, token }) {
-  await page.fill('#inputGithubRepo', repo);
-  await page.fill('#inputGithubToken', token);
-  await page.click('#btnGithubConnect');
-}
-
 test('Verbinden, Zeitplan anlegen, Termine kommen danach beim Öffnen von selbst; neuer Link; trennen', async ({ page }) => {
   const fake = createGithubFake();
-  await useFake(page, fake);
+  await useGithubFake(page, fake);
   await openSettingsPage(page, 'github');
   await visible(page, 'githubSteps');
   await expect(page.locator('#githubNewToken')).toHaveAttribute('href', /contents=write/);
   await expect(page.locator('#githubCalendar')).toBeHidden();
-  await connect(page, { repo: `https://github.com/${fake.repo}`, token: fake.token });
+  await connectGithub(page, { repo: `https://github.com/${fake.repo}`, token: fake.token });
   await expect(status(page)).toHaveText('Verbunden · privat');
   await expect(page.locator('#inputGithubRepo')).toHaveValue(fake.repo);
   await expect(page.locator('#inputGithubToken')).toHaveValue(''); // Schlüssel steht nicht mehr im Feld
@@ -109,16 +88,16 @@ test('Verbinden, Zeitplan anlegen, Termine kommen danach beim Öffnen von selbst
 
 test('Falsche Angaben und öffentliches Repo werden abgelehnt; abgelaufener Schlüssel meldet sich im App-Kopf', async ({ page }) => {
   const fake = createGithubFake({ isPrivate: false });
-  await useFake(page, fake);
+  await useGithubFake(page, fake);
   await enableAppointments(page);
   await openSettingsPage(page, 'github');
-  await connect(page, { repo: 'ablage', token: fake.token });
+  await connectGithub(page, { repo: 'ablage', token: fake.token });
   await expect(status(page)).toContainText('name/repo');
-  await connect(page, { repo: fake.repo, token: 'geheim' });
+  await connectGithub(page, { repo: fake.repo, token: 'geheim' });
   await expect(status(page)).toContainText('github_pat_');
-  await connect(page, { repo: fake.repo, token: `${fake.token}X` });
+  await connectGithub(page, { repo: fake.repo, token: `${fake.token}X` });
   await expect(status(page)).toContainText('ungültig oder abgelaufen');
-  await connect(page, { repo: fake.repo, token: fake.token });
+  await connectGithub(page, { repo: fake.repo, token: fake.token });
   await expect(status(page)).toContainText('öffentlich');
   await visible(page, 'githubSteps'); // nichts gespeichert
   await expect(hint(page)).toBeHidden();

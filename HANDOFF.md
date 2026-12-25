@@ -1,15 +1,15 @@
 # HANDOFF
-- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/admiring-newton-u6jm14` (Basis main nach #254) | **Status:** `stabil`, Stand inkl. #255
+- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/admiring-newton-u6jm14` (Basis main nach #255) | **Status:** `stabil`, Stand inkl. #256
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
-- **GitHub-Ablage Teil 1 (#255, Nutzer 2026-12-25):** eigenes privates Repo verbinden; ein Zeitplan holt dort täglich den Outlook-Kalender, die App liest ihn beim Öffnen von selbst. Noch nicht mit echtem Schlüssel erprobt.
+- **GitHub-Ablage Teil 2 (#256, Nutzer 2026-12-25):** verschlüsseltes Backup von selbst (höchstens einmal am Tag), „Jetzt sichern“, „Ältere Stände“ über den Abgleich-Dialog; zählt als Backup.
+- **GitHub-Ablage Teil 1 (#255, Nutzer 2026-12-25):** eigenes privates Repo verbinden; ein Zeitplan holt dort täglich den Outlook-Kalender, die App liest ihn beim Öffnen. Mit echtem Schlüssel verbunden, Kalender geholt.
 - **Startseite ohne „Auswerten“ (#254, Nutzer 2026-12-25):** Tagebuch, Analyse und Nachweis nur noch über „Alle ›“; die Überschriften bleiben immer stehen, Fristen zeigt nur das Symbol im App-Kopf.
-- **Veranstaltungen und Notiz (#253, Nutzer 2026-12-25):** Typ „Veranstaltung“ steht nur im Kalender (kein Eintrag, Ort frei); die Notiz aus Outlook steht beim Termin.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
-- GitHub-Ablage: `core/githubStore.js`, `ui/githubStore.js`, `ui/githubPage.js`, `docs/GitHub-Ablage.md`; Tests `tests/githubStore.test.js`, `tests/githubFake.js`, `e2e/githubStore.spec.js`.
+- GitHub-Ablage: `core/githubStore.js`, `core/githubBackup.js`, `ui/githubStore.js`, `ui/githubPage.js`, `ui/githubBackup.js`, `ui/githubBackupCard.js`, `docs/GitHub-Ablage.md`; Tests `tests/github*.test.js`, `e2e/github*.spec.js`.
 - Startseite: `ui/home.js`, `src/views/home.html`, `core/homeOptions.js`; Test `e2e/session.spec.js`.
 - Termine: `core/ics.js`, `core/appointments.js`, `ui/appointments.js`, `src/views/appointments.html`; Tests `tests/ics.test.js`, `tests/appointments.test.js`, `e2e/appointments.spec.js`.
 
@@ -21,5 +21,6 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - Am echten Gerät zu prüfen, Ideen, bekannte Einschränkungen: `docs/Offene-Themen.md`.
 
 ## Nächster Schritt
-- GitHub-Ablage Teil 2 (Backup) bauen, Konzept ist freigegeben (`docs/Entscheidungen.md`, Abschnitt GitHub-Ablage); davor die Rückmeldung zur Verbindung mit echtem Schlüssel abwarten.
+- Neues Gerät über die GitHub-Ablage einrichten: Entwurf in `docs/Offene-Themen.md`, Freigabe des Nutzers abwarten.
+- Rückmeldung zum Backup im echten Repo.
 - Rückmeldungen des Nutzers abwarten: Startseite und Analyse (trägt fehlende Treffer nach), Ballistik-Abgleich mit echten Treffern am Stand (danach Ballistik Phase 4 möglich), Cloud-Abgleich mit zwei Geräten, sobald ein zweites im Einsatz ist.

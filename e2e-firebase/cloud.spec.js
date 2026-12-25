@@ -2,8 +2,10 @@
 // Ablauf wie in docs/Firebase-Einrichtung.md: Konfiguration → Anmelden → Regeln → Sync-Passwort.
 import { expect, test as base } from '@playwright/test';
 import { buildDeviceLink } from '../src/js/core/deviceLink.js';
+import { connectGithub, useGithubFake } from '../e2e/githubHelpers.js';
 import { seedDefaultMasterData } from '../e2e/seed.js';
 import { mantisFiles } from '../e2e/mantisCsv.js';
+import { createGithubFake } from '../tests/githubFake.js';
 
 const PROJECT = 'demo-schiesstagebuch';
 const AUTH = 'http://127.0.0.1:9099';
@@ -71,7 +73,7 @@ async function openCloud(page, options) {
 }
 
 // Einstellungen: Unterseite öffnen (features | data | cloud | db | cleanup | home), von der Startseite, der Übersicht oder einer anderen Unterseite aus
-const SETTINGS_SECTION = { features: 'backupFeatures', data: 'backupData', cloud: 'backupCloud', cleanup: 'backupCleanup', home: 'settingsHome' };
+const SETTINGS_SECTION = { features: 'backupFeatures', data: 'backupData', cloud: 'backupCloud', cleanup: 'backupCleanup', home: 'settingsHome', github: 'settingsGithub' };
 async function gotoSettingsPage(page, key) {
   if (await page.locator('#viewBackup').isHidden()) await page.click('#homeTileBackup');
   await expect(page.locator('#viewBackup')).toBeVisible();
@@ -259,17 +261,22 @@ async function openBackupSection(page, id) {
   await expandCloudItem(page, id);
 }
 
+async function publishRulesAndCreateKey(page) {
+  await expect(page.locator('#cloudStepRules')).toBeVisible();
+  await publishRules(await page.inputValue('#cloudRulesText'));
+  await page.click('#btnCloudCheckRules');
+  await page.fill('#inputCloudPass1', SYNC_PASSWORD);
+  await page.fill('#inputCloudPass2', SYNC_PASSWORD);
+  await page.click('#btnCloudCreateKey');
+  await expect(page.locator('#cloudStepReady')).toBeVisible();
+}
+
 // Gerät komplett einrichten (erstes Gerät: Regeln veröffentlichen und Sync-Passwort festlegen)
 async function setUpDevice(page, email, { first, empty = false }) {
   await openCloud(page, { empty });
   await enterConfigAndSignIn(page, email);
   if (first) {
-    await expect(page.locator('#cloudStepRules')).toBeVisible();
-    await publishRules(await page.inputValue('#cloudRulesText'));
-    await page.click('#btnCloudCheckRules');
-    await page.fill('#inputCloudPass1', SYNC_PASSWORD);
-    await page.fill('#inputCloudPass2', SYNC_PASSWORD);
-    await page.click('#btnCloudCreateKey');
+    await publishRulesAndCreateKey(page);
   } else {
     await page.fill('#inputCloudPassUnlock', SYNC_PASSWORD);
     await page.click('#btnCloudUnlock');
@@ -1093,4 +1100,58 @@ test('Demo-Daten geladen: Verbinden ist gesperrt (Einstellungen, Geräte-Link), 
   await expect(page.locator('#homeSetupHint')).toBeVisible();
   await gotoSettingsPage(page, 'cloud');
   await expect(page.locator('#cloudStepConfig')).toBeVisible();
+});
+
+test('GitHub-Ablage: Backup mit dem Sync-Schlüssel; auf einem Gerät ohne Cloud öffnet es das aktuelle Sync-Passwort', async ({ page, browser }) => {
+  const email = `ablage-${Date.now()}@example.com`;
+  await createUser(email);
+  const fake = createGithubFake();
+  await openApp(page);
+  await useGithubFake(page, fake);
+  await captureAndSave(page, ['9', 'T']);
+  await openCloud(page);
+  await enterConfigAndSignIn(page, email);
+  await expect(page.locator('#cloudStepRules')).toBeVisible();
+
+  // Cloud begonnen, aber noch kein Sync-Passwort: kein zweites Passwort anbieten
+  await gotoSettingsPage(page, 'github');
+  await connectGithub(page, fake);
+  await expect(page.locator('#githubBackupCloudLocked')).toBeVisible();
+  await expect(page.locator('#githubBackupPassword')).toBeHidden();
+  await page.click('#btnGithubToCloud');
+  await publishRulesAndCreateKey(page);
+  await expect(syncResult(page)).toContainText('hochgeladen');
+
+  const saveBackup = async () => {
+    await gotoSettingsPage(page, 'github');
+    await page.click('#btnGithubBackup');
+    await expect(page.locator('#toast')).toContainText('Backup liegt in der GitHub-Ablage');
+  };
+  await saveBackup();
+  await gotoSettingsPage(page, 'cloud');
+  await expandCloudItem(page, 'cloudPassword');
+  await page.fill('#inputCloudPassOld', SYNC_PASSWORD);
+  await page.fill('#inputCloudPassNew1', NEW_SYNC_PASSWORD);
+  await page.fill('#inputCloudPassNew2', NEW_SYNC_PASSWORD);
+  await page.click('#btnCloudChangePass');
+  await expect(page.locator('#toast')).toContainText('Sync-Passwort geändert');
+  await saveBackup();
+
+  const context2 = await browser.newContext({ serviceWorkers: 'block' });
+  const page2 = await context2.newPage();
+  await openApp(page2, { empty: true });
+  await useGithubFake(page2, fake);
+  await gotoSettingsPage(page2, 'github');
+  await connectGithub(page2, fake);
+  await page2.fill('#inputGithubBackupPass', SYNC_PASSWORD);
+  await page2.click('#btnGithubBackupPassword');
+  await expect(page2.locator('#githubBackupMessage')).toHaveText('Das Passwort ist falsch.');
+  await page2.fill('#inputGithubBackupPass', NEW_SYNC_PASSWORD);
+  await page2.click('#btnGithubBackupPassword');
+  await expect(page2.locator('#githubVersions button')).toHaveCount(2);
+  await page2.locator('#githubVersions button').last().click(); // gleicher Datenschlüssel: das alte Passwort ist nicht nötig
+  await expect(page2.locator('#sharedImportModal')).toBeVisible();
+  await page2.click('#btnSharedImportOk');
+  await expect(page2.locator('#toast')).toContainText('Backup: ');
+  await context2.close();
 });

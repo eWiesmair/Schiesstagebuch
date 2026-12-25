@@ -34,6 +34,7 @@ import { loadTrash } from './ui/trash.js';
 import { loadImportUndo } from './ui/importUndo.js';
 import { bindCloudEvents, initCloud } from './ui/cloud.js';
 import { bindCardLinkEvents } from './ui/cardLink.js';
+import { requestGithubBackup } from './ui/githubBackup.js';
 import { bindGithubEvents } from './ui/githubPage.js';
 import { loadGithubStore } from './ui/githubStore.js';
 import { bindShotLinkEvents, importShotLink, takeShotLinkFromAddress } from './ui/shotLink.js';
@@ -135,6 +136,7 @@ async function init() {
   renderTabsUI();
   renderAllEditorUI();
   refreshAppointmentsIfStale();
+  requestGithubBackup();
 
   // Treffer- oder Karten-Link beim Start bzw. bei bereits offener App (nur der Teil nach „#“ ändert sich)
   if (pendingShotLink) importShotLink(pendingShotLink);

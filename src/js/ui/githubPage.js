@@ -8,6 +8,7 @@ import { calendarStatusText, fetchAppointments } from './appointments.js';
 import { setSectionSummary } from './collapsible.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
+import { bindGithubBackupEvents, refreshGithubBackup, renderGithubBackup, resetGithubBackup } from './githubBackupCard.js';
 import {
   bindGithubHint, checkGithub, checkSchedule, connectGithub, disconnectGithub, isGithubCalendarOn, isGithubConnected, saveGithubStore
 } from './githubStore.js';
@@ -41,6 +42,7 @@ export function renderGithubPage() {
   if (connected) byId('githubScheduleLink').href = newScheduleUrl(repo);
   show('githubCalendarReady', calendar && ready && scheduled);
   byId('githubCalendarStatus').textContent = calendarStatusText();
+  renderGithubBackup();
 }
 
 // Eine Anfrage nach der anderen; liefert true, wenn sie geklappt hat
@@ -83,6 +85,7 @@ async function onConnect(e) {
   field.value = '';
   byId('inputGithubRepo').value = store.githubStore.repo;
   showToast('Mit GitHub verbunden');
+  await refreshGithubBackup();
   await refreshCalendar({ quiet: true });
 }
 
@@ -103,6 +106,7 @@ async function onScheduleDone() {
 
 export function bindGithubEvents() {
   bindGithubHint();
+  bindGithubBackupEvents();
   byId('githubNewRepo').href = NEW_REPO_URL;
   byId('githubNewToken').href = NEW_TOKEN_URL;
   byId('githubForm').addEventListener('submit', onConnect);
@@ -111,6 +115,7 @@ export function bindGithubEvents() {
     async () => {
       message = { text: '', bad: false };
       await disconnectGithub();
+      resetGithubBackup();
       byId('inputGithubRepo').value = '';
       byId('inputGithubToken').value = '';
       renderGithubPage();

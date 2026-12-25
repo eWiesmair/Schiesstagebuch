@@ -1,0 +1,114 @@
+import { createGithubFake } from '../tests/githubFake.js';
+import { connectGithub, useGithubFake } from './githubHelpers.js';
+import { APP_URL, captureHits, expect, goHome, openSettingsPage, saveSession, test, visible } from './helpers.js';
+
+// Einstellungen → GitHub-Ablage → Backup, ohne Cloud-Abgleich (mit Cloud: e2e-firebase/cloud.spec.js). GitHub ist nachgebaut.
+test.use({ masterData: 'defaults' });
+
+const PASS = 'mein Backup-Passwort';
+const DAY = 86400000;
+const message = (page) => page.locator('#githubBackupMessage');
+const status = (page) => page.locator('#githubBackupStatus');
+const backups = (fake) => fake.commits.filter(c => c.path === 'backup.json');
+
+async function unlock(page, pass) {
+  await page.fill('#inputGithubBackupPass', pass);
+  await page.click('#btnGithubBackupPassword');
+}
+
+test('Passwort festlegen, sichern, am nächsten Tag von selbst; neues Gerät öffnet einen älteren Stand', async ({ page, browser }) => {
+  const fake = createGithubFake();
+  await useGithubFake(page, fake);
+  await captureHits(page, ['0', '9']);
+  await saveSession(page);
+  await goHome(page);
+  await openSettingsPage(page, 'github');
+  await expect(page.locator('#githubBackup')).toBeHidden();
+  await connectGithub(page, fake);
+  await expect(page.locator('#githubBackupPasswordTitle')).toHaveText('Passwort für das Backup festlegen');
+  await unlock(page, 'kurz');
+  await expect(message(page)).toContainText('mindestens 10 Zeichen');
+  await page.fill('#inputGithubBackupPass2', 'etwas ganz anderes');
+  await unlock(page, PASS);
+  await expect(message(page)).toContainText('stimmen nicht überein');
+  expect(backups(fake)).toHaveLength(0);
+  await page.fill('#inputGithubBackupPass2', PASS);
+  await unlock(page, PASS);
+  await expect(status(page)).toHaveText(/^Zuletzt .* · 1 Eintrag$/);
+  await expect(page.locator('#inputGithubBackupPass')).toHaveValue('');
+  expect(backups(fake)).toHaveLength(1);
+  expect(fake.files['backup.json']).not.toMatch(/sessions|scoringProfiles/);
+  await openSettingsPage(page, 'data');
+  await expect(page.locator('#backupLastExport')).not.toHaveText('Noch keines'); // zählt als Backup
+  await goHome(page);
+
+  // Zweiter Eintrag am selben Tag: kein weiteres Backup und kein „Backup fällig“; am nächsten Tag von selbst
+  await page.clock.install({ time: Date.now() });
+  await page.reload();
+  await captureHits(page, ['8']);
+  await saveSession(page);
+  await page.clock.runFor(30000);
+  expect(backups(fake)).toHaveLength(1);
+  await page.clock.setSystemTime(Date.now() + DAY);
+  await page.reload();
+  await expect.poll(async () => {
+    await page.clock.runFor(10000);
+    return backups(fake).length;
+  }).toBe(2);
+  await page.clock.runFor(60000);
+  expect(backups(fake)).toHaveLength(2);
+  await expect(page.locator('#headerHint-backup')).toBeHidden();
+  await openSettingsPage(page, 'github');
+  await expect(status(page)).toContainText('2 Einträge');
+  await page.click('#btnGithubBackup');
+  await expect(page.locator('#toast')).toContainText('Backup liegt in der GitHub-Ablage');
+  expect(backups(fake)).toHaveLength(3);
+
+  // Neues, leeres Gerät: Passwort des vorhandenen Backups, dann der älteste Stand über den Abgleich-Dialog
+  const page2 = await (await browser.newContext()).newPage();
+  await page2.goto(APP_URL);
+  await useGithubFake(page2, fake);
+  await openSettingsPage(page2, 'github');
+  await connectGithub(page2, fake);
+  await expect(page2.locator('#githubBackupPasswordTitle')).toHaveText('Hier liegt schon ein Backup');
+  await expect(page2.locator('#githubBackupPass2Row')).toBeHidden();
+  await unlock(page2, 'falsches Passwort');
+  await expect(message(page2)).toHaveText('Das Passwort ist falsch.');
+  await unlock(page2, PASS);
+  await expect(page2.locator('#githubVersions button')).toHaveCount(3);
+  await expect(page2.locator('#githubVersions button').last()).toContainText('1 Eintrag');
+  await page2.locator('#githubVersions button').last().click();
+  await visible(page2, 'sharedImportModal');
+  await page2.click('#btnSharedImportOk');
+  await expect(page2.locator('#toast')).toContainText('Backup: ');
+  await openSettingsPage(page2, 'github');
+  await page2.click('#btnGithubBackup');
+  await expect(status(page2)).toContainText('· 1 Eintrag');
+  await page2.context().close();
+});
+
+test('Leere App sichert nicht von selbst; Schalter aus; Fehler erscheinen auf der Karte', async ({ page }) => {
+  const fake = createGithubFake();
+  await useGithubFake(page, fake);
+  await page.clock.install({ time: Date.now() });
+  await openSettingsPage(page, 'github');
+  await connectGithub(page, fake);
+  await page.fill('#inputGithubBackupPass2', PASS);
+  await unlock(page, PASS);
+  await expect(status(page)).toHaveText('Noch nicht gesichert');
+  await page.clock.runFor(30000);
+  expect(backups(fake)).toHaveLength(0);
+  fake.readOnly = true;
+  await page.click('#btnGithubBackup');
+  await expect(message(page)).toContainText('Read and write');
+  await expect(page.locator('#headerHint-github')).toBeVisible();
+  fake.readOnly = false;
+  await page.click('#btnGithubBackup');
+  await expect(status(page)).toContainText('Zuletzt');
+  await expect(page.locator('#headerHint-github')).toBeHidden();
+  await page.locator('label:has(#toggleGithubBackup)').click();
+  await expect(page.locator('#githubBackupReady')).toBeHidden();
+  await page.reload();
+  await openSettingsPage(page, 'github');
+  await expect(page.locator('#toggleGithubBackup')).not.toBeChecked();
+});
