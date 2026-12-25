@@ -1,7 +1,7 @@
 # Code-Analyse 2: Wartbarkeit je Bereich
 
-Zweite Runde nach [Code-Analyse.md](Code-Analyse.md). Die erste Runde ist vollständig erledigt und hat Doppelungen quer über den ganzen Code
-zusammengelegt. Diese Runde prüft je Bereich, ob Dateien zu viel auf einmal machen, wie eng die Teile zusammenhängen, wo ein
+Zweite Runde. Die erste Runde (#181–#202) ist vollständig erledigt und hat Doppelungen quer über den ganzen Code
+zusammengelegt; was dort bewusst so gelassen wurde, steht [am Ende](#aus-der-ersten-runde-bewusst-so-gelassen--). Diese Runde prüft je Bereich, ob Dateien zu viel auf einmal machen, wie eng die Teile zusammenhängen, wo ein
 gemeinsamer Baustein fehlt und wo Sonderlösungen für Kleinigkeiten stehen.
 
 Vorgehen (Nutzer, 2026-12-20, „alles A“):
@@ -904,3 +904,18 @@ Klein.
 | K6 | Reihenfolge der PRs | A: K5 → K4 → K1 → K2 → K3, je eigener PR; K1–K4 ohne Konzept-Karte (nichts Sichtbares), Bildvergleich vorher/nachher, selbst mergen bei grüner CI · B: alles in einem PR | A |
 
 K1–K4 ändern nichts Sichtbares. Nur K5 ist sichtbar.
+
+---
+
+## Aus der ersten Runde: bewusst so gelassen – ➖
+
+Übernommen aus der ersten Code-Analyse (2026-12-18/19, Datei entfernt, in der Git-Historie abrufbar).
+
+- **Zahlen einlesen:** Parser mit eigener Vorverarbeitung bleiben neben `parseDecimal` (Gewicht „gr“, Geschwindigkeit mit Tausendertrennung, Bewerbsergebnis mit Tausenderpunkt, Kaliber-Text).
+- **Runden:** `toFixed` in `combos.js`/`truing.js` statt `roundTo`, weil es bei ,5 anders rundet.
+- **Mehrzahl-Texte:** Fälle wie „bleibt/bleiben“ laufen nicht über `plural()`.
+- **Stammdaten-Tabelle `MASTER_LISTS`:** ohne Schützendaten (ein Datensatz, eigener Meta-Schlüssel) und ohne Teilen-Kategorien (`share.js`, eigene Auswahl und private Felder).
+- **Stammdaten-Formulare:** Lesen, Füllen und Prüfen der Felder bleibt je Formular (Kaliber-Chips/Läufe der Waffen und Winkel der Optiken passen nicht in eine einfache Feldtabelle), ebenso die Bearbeitungs-ID je Art im `store`.
+- **Eingabefelder:** seltene Varianten (andere Schrift oder Platzhalterfarbe) behalten eigene Klassen.
+- **Grafik-Farben:** Canvas-Werte in `COLOR`, nicht die Tailwind-Palette (Canvas kann Tailwind-Klassen nicht lesen, die Werte stimmen nicht 1:1 überein). Einmalige Farben bleiben bei ihrem Bild. Schusstafel: siehe G9.
+- **Löschen ohne „Rückgängig“:** endgültig löschen, Papierkorb leeren, Cloud-Daten löschen, Abmelden, Projekt entfernen.

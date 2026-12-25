@@ -1,7 +1,8 @@
 # HANDOFF
-- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/inspiring-davinci-yb3n9n` (PR #238, nur Doku, Basis main nach #237) | **Status:** `stabil`, alles bis #237 gemergt
+- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/dazzling-dijkstra-73lazn` (nur Doku, Basis main nach #239) | **Status:** `stabil`, alles bis #239 gemergt
 
 ## Aktueller Stand
+- **Doku aufgeräumt (Nutzer 2026-12-25):** `SQL-Sync-Konzept.md` (verworfen) und `Code-Analyse.md` (erste Runde, erledigt) entfernt, in der Git-Historie abrufbar. Bewusst Gelassenes der ersten Runde steht am Ende von `docs/Code-Analyse-2.md`.
 - **„Verwendet in“ bei Wertungsmodi (#236)** und die Rückfrage beim Löschen zählen Einträge wie das Tagebuch zugeordnet (`countSessionsWithProfile` in `core/profiles.js`); vorher nur bei gleicher ID, also 0 nach Löschen + Neuanlegen eines Modus. Keine Änderung an gespeicherten Daten.
 - **Scheibenkarten (#235)** – gedruckte Karte (Kürzel + QR-Code) steht für Stand + Waffe + Kaliber + Distanz + Scheibe (optional Munition).
   - Foto mit Karte: KI gibt das Kürzel als `karte=` im Treffer-Link weiter; die App setzt die Serie in den passenden Eintrag des Tages oder legt einen neuen an. Der offene, ungespeicherte Eintrag wird vorher gespeichert.
@@ -19,7 +20,7 @@
 - Früher: #201–#203 Datensatz-Seite; #181–#203 Code-Analyse 1; #192–#200 Dialoge/Abgleich; Ballistik Phase 0–3.
 
 ## Relevante Dateien
-- `docs/Offene-Themen.md` (neu, #238): offene Themen mit Einzelheiten (am Gerät prüfen, mögliche nächste Themen, Kleinigkeiten, Umbauten prüfen).
+- `docs/Offene-Themen.md` (#238): offene Themen mit Einzelheiten (am Gerät prüfen, mögliche nächste Themen, Kleinigkeiten, Umbauten prüfen).
 - Scheibenkarten: `core/cards.js` (Kürzel, passender/neuer Eintrag, QR-Link), `ui/cardLink.js` (Ablauf, Karte wählen), `ui/master/cards.js`, `core/canvas/cardSheet.js`, `views/forms/card.html`, Regeln in `docs/Scheibenfoto-KI.md`.
 - `docs/Code-Analyse-2.md`: Analyse je Bereich, Status ✅/⏳/❓/➖, Entscheidungstabellen, Stand der Umsetzung.
 - Trefferbild/Grafiken: `core/plotEdit.js`, `core/shotPlot.js`, `core/shotLink.js`, `ui/shotPlot.js`, `ui/shotLink.js`, `ui/targetSvg.js`, `core/canvas.js`, `core/canvas/*`, `ui/export.js`, `ui/download.js`.

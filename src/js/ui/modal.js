@@ -1,5 +1,5 @@
 // Fenster (Dialoge) an einer Stelle: öffnen, schließen, Zurück-Taste/Escape, Fokus zurück.
-// Regeln (Nutzer, 2026-12-19, Code-Analyse 3.4):
+// Regeln (Nutzer, 2026-12-19):
 // - Tippen auf den Hintergrund schließt kein Fenster (Eingaben und Häkchen gehen nie durch einen Fehltipp verloren).
 //   Geschlossen wird nur über ✕ (oben rechts, Klasse „modal-close“), Abbrechen, Zurück-Taste oder Escape.
 // - Zurück-Taste/Escape schließen das oberste Fenster und tun dasselbe wie dessen ✕/Abbrechen (`dismiss`).
