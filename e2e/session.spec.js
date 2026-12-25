@@ -19,7 +19,8 @@ test('Startseite: Kennzahlen und „Zuletzt“ öffnen den Eintrag, „Zurück�
   await expect(page.locator('#homeKpiEntries')).toHaveText('2');
   await expect(page.locator('#homeKpiShots')).toHaveText('5');
   await expect(page.locator('#homeKpiTermine')).toHaveText('1'); // gleicher Tag, gleicher Stand = ein Termin
-  await expect(page.locator('#homeStatsInfo')).toContainText('Trend ab 6 Einträgen (2/6)');
+  await expect(page.locator('#homeStatsInfo')).toHaveText('Trend: noch 4 Einträge');
+  await expect(page.locator('#homeStatsTitle')).toContainText('ohne Distanz');
   await visible(page, 'homeTrendSpark');
 
   const rows = page.locator('#homeRecentList > button');
@@ -92,7 +93,7 @@ test('Tagebuch-Suche filtert die Einträge', async ({ page }) => {
   await visible(page, 'logbookEmptyState');
 });
 
-test('Analyse zeigt Kennzahlen und Verlauf', async ({ page }) => {
+test('Analyse zeigt Kennzahlen, Disziplin und Verlauf', async ({ page }) => {
   for (const keys of [['9', '9'], ['T', 'T']]) {
     await captureHits(page, keys);
     await saveSession(page);
@@ -101,7 +102,10 @@ test('Analyse zeigt Kennzahlen und Verlauf', async ({ page }) => {
   await page.click('#homeTileStats');
   await visible(page, 'viewStats');
   await expect(page.locator('#kpiSessions')).toHaveText('2');
-  await expect(page.locator('#trendChartContainer svg')).toBeVisible();
+  await expect(page.locator('#disciplineList button')).toHaveCount(1); // gleiche Waffe, Distanz, Scheibe
+  await page.click('#disciplineList button');
+  await visible(page, 'statsDetail');
+  await expect(page.locator('#trendChartContainer .chart-point')).toHaveCount(2);
 });
 
 test('Bearbeiten aus der Ansicht: Zurück-Button und nach dem Speichern zurück zur Ansicht', async ({ page }) => {

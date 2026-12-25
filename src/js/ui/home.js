@@ -4,13 +4,13 @@
 import { summarizeAuthorityLog } from '../core/authority.js';
 import { GERMAN_MONTHS } from '../core/constants.js';
 import { summarizeEntry } from '../core/entry.js';
-import { formatCount, formatDateTime, formatGermanDecimal, formatShortDate, plural } from '../core/format.js';
+import { formatCount, formatDateTime, formatShortDate, plural } from '../core/format.js';
 import { cloneSessionToEditor, getTodayIso, getWeaponLabel } from '../core/model.js';
 import { summarizeRecentRecord } from '../core/record.js';
 import { ballisticsHomeInfo } from './ballistics.js';
 import { currentBackupReminder } from './backupReminder.js';
-import { analyzeTrend, sparklinePoints, TREND_MIN_ENTRIES } from '../core/trend.js';
-import { chronological, getSessionSummary } from '../core/session.js';
+import { disciplineTrend, getMetric, latestDiscipline, measuredItems, shortVerdict } from '../core/disciplines.js';
+import { sparklinePoints } from '../core/trend.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
 import { openEntryView } from './entryView.js';
@@ -71,27 +71,20 @@ function setBadge(id, text) {
   el.classList.toggle('hidden', !text);
 }
 
-// Trend-Zeile: Einschätzung mit Ø und kleiner Kurve der letzten Leistungswerte
+// Trend-Zeile: Entwicklung der zuletzt geschossenen Disziplin (nie über Waffen oder Distanzen gemischt) mit kleiner Kurve
 function renderTrend(sessions) {
-  const points = [...sessions]
-    .sort(chronological)
-    .map(s => ({ date: s.date, stats: getSessionSummary(s) }))
-    .filter(p => p.stats.totalShots > 0)
-    .map(p => ({ date: p.date, value: p.stats.performancePct }));
-  const trend = analyzeTrend(points);
-  const verdict = {
-    better: ['▲ Du wirst besser', 'text-emerald-400'],
-    stable: ['● Leistung stabil', 'text-gold-300'],
-    worse: ['▼ Zuletzt schwächer', 'text-amber-300']
-  }[trend.verdict];
+  const discipline = latestDiscipline(sessions, store.customWeapons);
+  const trend = discipline && disciplineTrend(discipline);
+  byId('homeStatsTitle').textContent = discipline ? `${discipline.weaponName} · ${discipline.title} · ${discipline.subtitle}` : 'Analyse';
   const info = byId('homeStatsInfo');
-  info.textContent = verdict
-    ? `${verdict[0]} · Ø ${formatGermanDecimal(trend.recentAvg)} %`
-    : `Trend ab ${TREND_MIN_ENTRIES} Einträgen (${trend.count}/${TREND_MIN_ENTRIES})`;
-  info.className = `flex-1 min-w-0 text-xs sm:text-sm font-semibold leading-snug ${verdict ? verdict[1] : 'text-slate-400'}`;
+  const verdictCls = { better: 'text-emerald-400', stable: 'text-gold-300', worse: 'text-amber-300' }[trend?.verdict];
+  info.textContent = !trend ? 'Trend ab 6 Einträgen'
+    : verdictCls ? `${shortVerdict(trend)} · ${getMetric(discipline).short(trend.recentAvg)}`
+    : `Trend: ${shortVerdict(trend)}`;
+  info.className = `block text-xs sm:text-sm font-semibold leading-snug ${verdictCls || 'text-slate-400'}`;
 
   const spark = byId('homeTrendSpark');
-  const values = points.slice(-SPARK_POINTS).map(p => p.value);
+  const values = discipline ? measuredItems(discipline).slice(-SPARK_POINTS).map(i => i.value) : [];
   spark.classList.toggle('hidden', values.length < 2);
   if (values.length >= 2) spark.querySelector('polyline').setAttribute('points', sparklinePoints(values, 112, 28));
 }

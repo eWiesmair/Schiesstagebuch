@@ -56,17 +56,17 @@ function fillFilterSelect(elId, allLabel, values) {
 // (Laden, Speichern, Löschen, Import, Cloud) als neue Liste gesetzt – gleiche Liste = gleiche Auswahlwerte.
 let filterSource = null;
 
-// Auswahllisten (Jahr, Waffe, Distanz) für Tagebuch und Analyse – nur nach einer Datenänderung neu berechnen,
+// Auswahllisten (Jahr, Waffe, Distanz) – nur nach einer Datenänderung neu berechnen,
 // nicht bei jedem Tastendruck in der Suche oder jeder Filteränderung (docs/Performance-Konzept.md, Schritt D).
-export function populateFilterDropdowns() {
+function populateFilterDropdowns() {
   if (filterSource === store.sessions) return;
   filterSource = store.sessions;
   // Waffe + Kaliber getrennt (z. B. „CZ Shadow 2 · 9×19“ und „CZ Shadow 2 · .22lr“)
   const { years, weapons, distances } = getEntryFilterOptions(store.sessions);
   fillFilterSelect('filterYear', 'Alle Jahre', years);
 
-  ['filterWeapon', 'statsFilterWeapon'].forEach(elId => fillFilterSelect(elId, 'Alle Waffen', weapons));
-  ['filterDistance', 'statsFilterDistance'].forEach(elId => fillFilterSelect(elId, 'Alle Distanzen', distances));
+  fillFilterSelect('filterWeapon', 'Alle Waffen', weapons);
+  fillFilterSelect('filterDistance', 'Alle Distanzen', distances);
 }
 
 export function renderLogbookView() {

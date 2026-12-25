@@ -35,7 +35,7 @@ export const store = {
 
   settingsPage: null,       // Einstellungen: geöffnete Unterseite (Schlüssel aus ui/settingsNav.js) oder null = Übersicht
   activeView: 'home',       // 'home' | 'editor' | 'logbook' | 'entry' | 'master' | 'stats' | 'proof' | 'backup' | 'ballistics'
-  entryBackView: 'logbook', // Ansicht: Ziel von „Zurück“ (Tagebuch bzw. Startseite)
+  entryBackView: 'logbook', // Ansicht: Ziel von „Zurück“ (Tagebuch, Startseite bzw. Analyse)
   viewEntryId: null,        // Ansicht: angezeigter Eintrag (schreibgeschützt)
   viewState: null,          // Ansicht: Eintrag im Editor-Format (unabhängig vom Entwurf)
   editReturnEntryId: null,  // Editor: aus der Ansicht dieses Eintrags geöffnet → Zurück & Speichern führen dorthin
@@ -44,7 +44,7 @@ export const store = {
   activeTab: 'hits',        // 'hits' | 'setup'
   activeRound: 0,
   activeShot: 0,
-  chartMetric: 'percent',   // 'percent' | 'total' | 'avgShot'
+  statsDetail: { key: null, span: 'recent', type: '' }, // Analyse: geöffnete Disziplin, Auswahl 'recent' | 'previous' | 'all', Art
 
   confirmCallback: null,
   confirmCancelCallback: null,

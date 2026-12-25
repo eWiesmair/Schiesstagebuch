@@ -1,71 +1,40 @@
-// Entwicklung über die Zeit: Trendlinie und Einschätzung "besser / gleich / schlechter".
+// Entwicklung über die Zeit: Einschätzung "besser / gleich / schlechter", kleine Kurve, Jahresmittel.
 
 export const TREND_MIN_ENTRIES = 6;     // ab so vielen Einträgen gibt es eine Einschätzung (3 gegen 3)
 const TREND_BLOCK_SIZE = 5;      // Vergleich: letzte 5 gegen die 5 davor
-export const TREND_STABLE_POINTS = 1.5; // Unterschied (in %-Punkten), der noch als "gleich" gilt
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-function toDayNumber(isoDate) {
-  const t = Date.parse(`${isoDate}T00:00:00Z`);
-  return Number.isFinite(t) ? t / DAY_MS : null;
+// Mittelwert, gewichtet (weight fehlt = 1)
+function average(points) {
+  let sum = 0;
+  let total = 0;
+  points.forEach(({ value, weight = 1 }) => { sum += value * weight; total += weight; });
+  return total > 0 ? sum / total : 0;
 }
-
-// Lineare Regression y = a + b·x
-export function linearRegression(xs, ys) {
-  const n = xs.length;
-  if (n < 2) return null;
-  const mx = xs.reduce((a, b) => a + b, 0) / n;
-  const my = ys.reduce((a, b) => a + b, 0) / n;
-  let sxx = 0, sxy = 0;
-  for (let i = 0; i < n; i++) {
-    sxx += (xs[i] - mx) ** 2;
-    sxy += (xs[i] - mx) * (ys[i] - my);
-  }
-  if (sxx === 0) return null;
-  const slope = sxy / sxx;
-  return { slope, intercept: my - slope * mx };
-}
-
-const average = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0);
 
 /**
- * points: [{ date: 'YYYY-MM-DD', value: Zahl }] in zeitlicher Reihenfolge (value z. B. Leistung in %).
- * Liefert Vergleich der letzten Einträge mit den vorherigen sowie die Steigung pro 30 Tage.
+ * points: [{ value, weight? }] in zeitlicher Reihenfolge (weight z. B. Schusszahl; fehlt = alle gleich).
+ * stableDelta(previousAvg): Unterschied, der noch als „gleich“ gilt.
+ * Vergleicht die letzten Einträge (höchstens 5) mit gleich vielen davor.
  */
-export function analyzeTrend(points) {
-  const values = points.map(p => p.value);
-  const count = values.length;
+export function analyzeTrend(points, stableDelta) {
+  const count = points.length;
   const result = {
     count,
     verdict: 'insufficient', // 'better' | 'stable' | 'worse' | 'insufficient'
     blockSize: 0,
     recentAvg: null,
     previousAvg: null,
-    delta: null,
-    slopePerMonth: null,
-    regression: null // Regression über den Index (für die Linie im Diagramm)
+    delta: null
   };
-  if (count >= 2) result.regression = linearRegression(values.map((_, i) => i), values);
-
-  // Betrachtet werden die letzten 2·n Einträge (bei wenigen Einträgen alle)
-  const n = Math.min(TREND_BLOCK_SIZE, Math.floor(count / 2));
-  const windowPoints = count >= TREND_MIN_ENTRIES ? points.slice(-2 * n) : points;
-  const days = windowPoints.map(p => toDayNumber(p.date));
-  if (windowPoints.length >= 2 && days.every(d => d !== null)) {
-    const reg = linearRegression(days, windowPoints.map(p => p.value));
-    if (reg) result.slopePerMonth = reg.slope * 30;
-  }
-
   if (count < TREND_MIN_ENTRIES) return result;
-  const recent = values.slice(-n);
-  const previous = values.slice(-2 * n, -n);
+  const n = Math.min(TREND_BLOCK_SIZE, Math.floor(count / 2));
   result.blockSize = n;
-  result.recentAvg = average(recent);
-  result.previousAvg = average(previous);
+  result.recentAvg = average(points.slice(-n));
+  result.previousAvg = average(points.slice(-2 * n, -n));
   result.delta = result.recentAvg - result.previousAvg;
-  if (result.delta >= TREND_STABLE_POINTS) result.verdict = 'better';
-  else if (result.delta <= -TREND_STABLE_POINTS) result.verdict = 'worse';
+  const limit = stableDelta(result.previousAvg);
+  if (result.delta >= limit) result.verdict = 'better';
+  else if (result.delta <= -limit) result.verdict = 'worse';
   else result.verdict = 'stable';
   return result;
 }
@@ -84,20 +53,18 @@ export function sparklinePoints(values, w, h) {
 export const TREND_CHART_YEARLY_FROM = 60;
 
 /**
- * Werte je Kalenderjahr mitteln. points = [{ date: 'YYYY-MM-DD', value }] (Reihenfolge egal).
+ * Werte je Kalenderjahr mitteln. points = [{ date: 'YYYY-MM-DD', value, weight? }] (Reihenfolge egal).
  * Liefert [{ year: 'YYYY', value (Mittel), count }] chronologisch; Einträge ohne gültiges Datum fallen weg.
  */
 export function aggregateYearly(points) {
   const years = new Map();
-  (points || []).forEach(({ date, value }) => {
-    const year = String(date || '').slice(0, 4);
-    if (!/^\d{4}$/.test(year) || !Number.isFinite(value)) return;
-    const y = years.get(year) || { year, sum: 0, count: 0 };
-    y.sum += value;
-    y.count += 1;
-    years.set(year, y);
+  (points || []).forEach((p) => {
+    const year = String(p.date || '').slice(0, 4);
+    if (!/^\d{4}$/.test(year) || !Number.isFinite(p.value)) return;
+    if (!years.has(year)) years.set(year, []);
+    years.get(year).push(p);
   });
-  return [...years.values()]
-    .sort((a, b) => a.year.localeCompare(b.year))
-    .map(({ year, sum, count }) => ({ year, value: sum / count, count }));
+  return [...years]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([year, list]) => ({ year, value: average(list), count: list.length }));
 }

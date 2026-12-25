@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { createNewEditorState } from '../src/js/core/model.js';
 import { computeStatistics } from '../src/js/core/stats.js';
-import { aggregateYearly, analyzeTrend, linearRegression, sparklinePoints } from '../src/js/core/trend.js';
+import { aggregateYearly, analyzeTrend, sparklinePoints } from '../src/js/core/trend.js';
 
-const series = (values, start = '2026-01-01', stepDays = 7) => values.map((value, i) => {
-  const d = new Date(Date.parse(`${start}T00:00:00Z`) + i * stepDays * 86400000);
-  return { date: d.toISOString().slice(0, 10), value };
-});
+const series = (values) => values.map(value => ({ value }));
+const LIMIT = () => 1.5;
 
 describe('Leistung %', () => {
   it('bezieht sich auf abgegebene Schüsse und den Höchstwert', () => {
@@ -21,37 +19,27 @@ describe('Leistung %', () => {
 });
 
 describe('Trend-Analyse', () => {
-  it('berechnet eine lineare Regression', () => {
-    expect(linearRegression([0, 1, 2], [1, 3, 5])).toEqual({ slope: 2, intercept: 1 });
-    expect(linearRegression([1], [1])).toBeNull();
-    expect(linearRegression([2, 2], [1, 3])).toBeNull();
-  });
-
   it('braucht mindestens 6 Einträge (3 gegen 3) für eine Einschätzung', () => {
-    const t = analyzeTrend(series([80, 82, 84, 86, 88]));
-    expect(t.verdict).toBe('insufficient');
-    expect(t.slopePerMonth).toBeGreaterThan(0);
+    expect(analyzeTrend(series([80, 82, 84, 86, 88]), LIMIT)).toMatchObject({ count: 5, verdict: 'insufficient', blockSize: 0, recentAvg: null });
   });
 
   it('erkennt Verbesserung, Verschlechterung und Stabilität', () => {
-    expect(analyzeTrend(series([80, 81, 80, 86, 87, 88])).verdict).toBe('better');
-    expect(analyzeTrend(series([90, 91, 90, 85, 84, 86])).verdict).toBe('worse');
-    expect(analyzeTrend(series([85, 86, 85, 86, 85, 86])).verdict).toBe('stable');
+    expect(analyzeTrend(series([80, 81, 80, 86, 87, 88]), LIMIT).verdict).toBe('better');
+    expect(analyzeTrend(series([90, 91, 90, 85, 84, 86]), LIMIT).verdict).toBe('worse');
+    expect(analyzeTrend(series([85, 86, 85, 86, 85, 86]), LIMIT).verdict).toBe('stable');
   });
 
   it('vergleicht höchstens die letzten 5 mit den 5 davor', () => {
-    const t = analyzeTrend(series([50, 50, 80, 80, 80, 80, 80, 90, 90, 90, 90, 90]));
-    expect(t.blockSize).toBe(5);
-    expect(t.slopePerMonth).toBeGreaterThan(0); // nur die letzten 10 Einträge
-    expect(t.recentAvg).toBe(90);
-    expect(t.previousAvg).toBe(80);
-    expect(t.delta).toBe(10);
+    const t = analyzeTrend(series([50, 50, 80, 80, 80, 80, 80, 90, 90, 90, 90, 90]), LIMIT);
+    expect(t).toMatchObject({ blockSize: 5, recentAvg: 90, previousAvg: 80, delta: 10 });
   });
 
-  it('rechnet die Steigung pro 30 Tage', () => {
-    // +1 %-Punkt pro Woche = +30/7 pro Monat
-    const t = analyzeTrend(series([80, 81, 82, 83, 84, 85]));
-    expect(t.slopePerMonth).toBeCloseTo(30 / 7);
+  it('gewichtet nach Schusszahl; die Schwelle kann vom früheren Mittel abhängen', () => {
+    const points = [...series([8, 8, 8]), { value: 10, weight: 1 }, { value: 8, weight: 30 }, { value: 8, weight: 29 }];
+    expect(analyzeTrend(points, () => 0.15).recentAvg).toBeCloseTo(482 / 60);
+    expect(analyzeTrend(points, () => 0.15).verdict).toBe('stable');
+    expect(analyzeTrend(series([4, 4, 4, 4.3, 4.3, 4.3]), previous => previous * 0.05).verdict).toBe('better');
+    expect(analyzeTrend(series([8, 8, 8, 8.3, 8.3, 8.3]), previous => previous * 0.05).verdict).toBe('stable');
   });
 });
 
