@@ -1,7 +1,6 @@
 // Navigation (Home, Kopfzeile, Ballistik-Einstieg) und Escape für die ganze App.
 // Die Bedienelemente der einzelnen Bereiche verbindet jeder Bereich selbst (bind…Events, Liste in main.js).
 import { store } from '../store.js';
-import { loadMasterTemplate } from './masterShare.js';
 import { dismissTopModal } from './modal.js';
 import { byId } from './dom.js';
 import { registerView, switchView } from './router.js';
@@ -28,10 +27,6 @@ export function bindNavigationEvents() {
   });
   byId('btnHeaderNewSession').addEventListener('click', startNewSession);
   byId('btnLogbookNewSession').addEventListener('click', startNewSession);
-
-  // Startseite, neue App ohne Wertungsmodi: Vorlage laden oder zu den Wertungsmodi
-  byId('btnHomeLoadTemplate').addEventListener('click', loadMasterTemplate);
-  byId('btnHomeCreateProfile').addEventListener('click', () => gotoMaster('profiles'));
 
   // Escape: oberstes offenes Fenster schließen (gleiche Reihenfolge wie die Zurück-Taste, ui/backButton.js);
   // ist keines offen, auf der Datensatz-Seite wie deren Zurück-Knopf (Formular → Details → Liste)

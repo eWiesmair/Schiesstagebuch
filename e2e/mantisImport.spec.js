@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { APP_URL, expect, goHome, openFeature, saveSession, openSettingsPage, test, visible, openCard } from './helpers.js';
+import { APP_URL, expect, goHome, openFeature, saveSession, openSettingsPage, test, visible, openCard, startEmpty } from './helpers.js';
 import { csv, mantisFiles, SESSIONS, SHOTS } from './mantisCsv.js';
 
 async function openFeatures(page) {
@@ -179,6 +179,7 @@ test('MantisX: gelöschte Sessions und Einstellungen stehen im JSON-Backup – n
   const context2 = await browser.newContext();
   const page2 = await context2.newPage();
   await page2.goto(APP_URL);
+  await startEmpty(page2);
   await page2.click('#homeTileBackup');
   await page2.setInputFiles('#inputImportJson', file);
   await page2.locator('#sharedImportModal').waitFor();

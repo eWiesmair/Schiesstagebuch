@@ -2,13 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test as base } from '@playwright/test';
-import { seedDefaultMasterData } from './seed.js';
+import { seedDefaultMasterData, startEmpty } from './seed.js';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'Schiesstagebuch.html');
 export const APP_URL = `file://${APP}`;
 
 // Jede Seite sammelt Konsolenfehler; am Testende darf keiner aufgetreten sein.
-// Option masterData: 'empty' (Standard: neue App ohne Wertungsmodi/Scheiben) oder 'defaults' (die eingebauten
+// Option masterData: 'empty' (Standard: „Leer starten“ gewählt, ohne Wertungsmodi/Scheiben), 'new' (Auswahl beim ersten Start offen) oder 'defaults' (die eingebauten
 // Standard-Wertungsmodi und -Scheiben wie früher automatisch angelegt; per test.use({ masterData: 'defaults' })).
 export const test = base.extend({
   masterData: ['empty', { option: true }],
@@ -19,11 +19,12 @@ export const test = base.extend({
     await page.goto(APP_URL);
     await expect(page.locator('#viewHome')).toBeVisible();
     if (masterData === 'defaults') await seedDefaultMasterData(page);
+    if (masterData === 'empty') await startEmpty(page);
     await use(page);
     expect(errors, 'Konsolenfehler').toEqual([]);
   },
 });
-export { expect, seedDefaultMasterData };
+export { expect, seedDefaultMasterData, startEmpty };
 
 
 export const visible = (page, id) => expect(page.locator(`#${id}`)).toBeVisible();

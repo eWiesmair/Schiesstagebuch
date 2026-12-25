@@ -1,6 +1,6 @@
 import { createGithubFake } from '../tests/githubFake.js';
 import { connectGithub, useGithubFake } from './githubHelpers.js';
-import { APP_URL, captureHits, expect, goHome, openSettingsPage, saveSession, test, visible } from './helpers.js';
+import { APP_URL, captureHits, expect, goHome, openSettingsPage, saveSession, test, visible, startEmpty } from './helpers.js';
 
 // Einstellungen → GitHub-Ablage → Backup, ohne Cloud-Abgleich (mit Cloud: e2e-firebase/cloud.spec.js). GitHub ist nachgebaut.
 test.use({ masterData: 'defaults' });
@@ -67,6 +67,7 @@ test('Passwort festlegen, sichern, am nächsten Tag von selbst; neues Gerät öf
   // Neues, leeres Gerät: Passwort des vorhandenen Backups, dann der älteste Stand über den Abgleich-Dialog
   const page2 = await (await browser.newContext()).newPage();
   await page2.goto(APP_URL);
+  await startEmpty(page2);
   await useGithubFake(page2, fake);
   await openSettingsPage(page2, 'github');
   await connectGithub(page2, fake);

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test, visible, openCard } from './helpers.js';
+import { expect, test, visible, openCard, startEmpty } from './helpers.js';
 
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const built = () => JSON.parse(fs.readFileSync(path.join(DIST, 'version.json'), 'utf8'));
@@ -116,6 +116,7 @@ test.describe('als Webseite', () => {
 
   test('meldet sich automatisch als aktuell', async ({ page }) => {
     await page.goto(`${base}Schiesstagebuch.html`);
+    await startEmpty(page);
     await openAbout(page);
     await expect(page.locator('#aboutUpdateBadge')).toHaveText('Aktuell');
     await openCard(page, 'aboutEnvCard');

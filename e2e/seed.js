@@ -24,5 +24,11 @@ export async function seedDefaultMasterData(page) {
   }, { dbName: DB_NAME, store: STORE_META, meta });
   await page.reload();
   await expect(page.locator('#viewHome')).toBeVisible();
-  await expect(page.locator('#homeSetupHint')).toBeHidden();
+  await expect(page.locator('#homeContent')).toBeVisible();
+}
+
+// Leere App ohne Daten: Auswahl „Willkommen“ mit „Leer starten“ schließen (bleibt für dieses Gerät so)
+export async function startEmpty(page) {
+  await page.click('#btnWelcomeEmpty');
+  await expect(page.locator('#homeContent')).toBeVisible();
 }

@@ -15,16 +15,57 @@
         </div>
       </section>
 
-      <!-- Neue App ohne Wertungsmodi: Vorlage laden oder selbst anlegen (nur solange keiner existiert) -->
-      <section id="homeSetupHint" class="hidden rounded-2xl border border-gold-500/45 bg-gold-500/[0.08] p-3.5 sm:p-4" aria-labelledby="homeSetupHintTitle">
-        <h2 id="homeSetupHintTitle" class="text-sm sm:text-base font-bold text-gold-300">Noch kein Wertungsmodus</h2>
-        <p class="mt-1 text-xs sm:text-sm text-slate-300 leading-snug">Lade die Vorlage mit Wertungsmodi und Scheiben (Internet nötig) oder lege selbst einen an. Übernommen wird nur, was du in der Vorschau anhakst.</p>
-        <div class="mt-3 flex flex-wrap gap-2">
-          <button id="btnHomeLoadTemplate" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 transition active:scale-95">Vorlage laden</button>
-          <button id="btnHomeCreateProfile" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs font-semibold text-slate-200 transition active:scale-95">Selbst anlegen</button>
+      <!-- Leere App: Auswahl statt der Startseite (ui/welcome.js) -->
+      <section id="homeWelcome" class="hidden space-y-4" aria-labelledby="homeWelcomeTitle">
+        <div>
+          <h2 id="homeWelcomeTitle" class="text-xl font-bold text-white">Willkommen</h2>
+          <p class="text-sm text-slate-300">Wie möchtest du beginnen?</p>
         </div>
+        <section aria-labelledby="homeWelcomeData">
+          <h3 id="homeWelcomeData" class="mx-0.5 mb-1.5 text-[11px] font-bold tracking-widest uppercase text-slate-500">Ich habe schon Daten</h3>
+          <div class="rounded-2xl bg-tactical-900 border border-white/10 divide-y divide-white/[0.06] overflow-hidden">
+            <button id="btnWelcomeGithub" type="button" class="w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-tactical-850 disabled:opacity-40 disabled:pointer-events-none transition touch-manipulation">
+              <span class="w-9 h-9 shrink-0 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v13H4zM8 7V4h8v3M12 11v5M9.5 13.5 12 11l2.5 2.5"/></svg></span>
+              <span class="flex-1 min-w-0"><span class="block text-sm sm:text-base font-bold text-white">Mit GitHub verbinden</span><span class="block text-xs text-slate-400 leading-snug">Backup, Termine und Cloud-Abgleich aus deinem Repo</span></span>
+              <span class="text-slate-500 text-xl" aria-hidden="true">›</span>
+            </button>
+            <button id="btnWelcomeCloud" type="button" class="w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-tactical-850 disabled:opacity-40 disabled:pointer-events-none transition touch-manipulation">
+              <span class="w-9 h-9 shrink-0 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.6 4.2 4.2 0 0 0 7 18z"/></svg></span>
+              <span class="flex-1 min-w-0"><span class="block text-sm sm:text-base font-bold text-white">Mit Firebase verbinden</span><span class="block text-xs text-slate-400 leading-snug">Daten von deinen anderen Geräten laden</span></span>
+              <span class="text-slate-500 text-xl" aria-hidden="true">›</span>
+            </button>
+            <button id="btnWelcomeFile" type="button" class="w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-tactical-850 disabled:opacity-40 disabled:pointer-events-none transition touch-manipulation">
+              <span class="w-9 h-9 shrink-0 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg></span>
+              <span class="flex-1 min-w-0"><span class="block text-sm sm:text-base font-bold text-white">Backup-Datei öffnen</span><span class="block text-xs text-slate-400 leading-snug">JSON-Datei aus dieser App</span></span>
+              <span class="text-slate-500 text-xl" aria-hidden="true">›</span>
+            </button>
+          </div>
+        </section>
+        <section aria-labelledby="homeWelcomeNew">
+          <h3 id="homeWelcomeNew" class="mx-0.5 mb-1.5 text-[11px] font-bold tracking-widest uppercase text-slate-500">Ich fange neu an</h3>
+          <div class="rounded-2xl bg-tactical-900 border border-white/10 divide-y divide-white/[0.06] overflow-hidden">
+            <button id="btnWelcomeTemplate" type="button" class="w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-tactical-850 disabled:opacity-40 disabled:pointer-events-none transition touch-manipulation">
+              <span class="w-9 h-9 shrink-0 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg></span>
+              <span class="flex-1 min-w-0"><span class="block text-sm sm:text-base font-bold text-white">Mit Vorlage starten</span><span class="block text-xs text-slate-400 leading-snug">Fertige Wertungsmodi und Scheiben</span></span>
+              <span class="text-slate-500 text-xl" aria-hidden="true">›</span>
+            </button>
+            <button id="btnWelcomeDemo" type="button" class="w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-tactical-850 disabled:opacity-40 disabled:pointer-events-none transition touch-manipulation">
+              <span class="w-9 h-9 shrink-0 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l5-6 4 3 7-9"/></svg></span>
+              <span class="flex-1 min-w-0"><span class="block text-sm sm:text-base font-bold text-white">Demo-Daten ansehen</span><span class="block text-xs text-slate-400 leading-snug">Zum Ausprobieren, später mit einem Tipp entfernt</span></span>
+              <span class="text-slate-500 text-xl" aria-hidden="true">›</span>
+            </button>
+            <button id="btnWelcomeEmpty" type="button" class="w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-tactical-850 disabled:opacity-40 disabled:pointer-events-none transition touch-manipulation">
+              <span class="w-9 h-9 shrink-0 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+              <span class="flex-1 min-w-0"><span class="block text-sm sm:text-base font-bold text-white">Leer starten</span><span class="block text-xs text-slate-400 leading-snug">Alles selbst anlegen</span></span>
+              <span class="text-slate-500 text-xl" aria-hidden="true">›</span>
+            </button>
+          </div>
+        </section>
+        <p class="text-xs text-slate-400 text-center">Alles auch später unter Einstellungen</p>
       </section>
 
+      <!-- Startseite; ausgeblendet, solange die Auswahl oben steht -->
+      <div id="homeContent" class="space-y-4">
       <!-- Hauptaktionen: Erfassen + Ballistik; Ballistik aus: Erfassen über die ganze Breite (data-wide, ui/home.js) -->
       <div class="grid grid-cols-2 gap-3">
         <button id="homeTileEditor" type="button" data-wide class="home-tile group text-left rounded-2xl bg-gradient-to-br from-gold-500/20 to-tactical-900 to-70% hover:bg-tactical-850 border border-gold-500/45 hover:border-gold-500/70 p-3.5 sm:p-5 transition active:scale-[0.99] touch-manipulation flex flex-col gap-2 min-h-[118px] sm:min-h-[140px] data-[wide]:col-span-2 data-[wide]:flex-row data-[wide]:items-center data-[wide]:gap-3 data-[wide]:min-h-0 sm:data-[wide]:min-h-0">
@@ -98,6 +139,7 @@
           </button>
         </div>
       </section>
+      </div>
 
       <div class="flex justify-center">
         <button id="homeAboutLink" type="button" class="px-3 py-1.5 rounded-lg text-[11px] text-slate-500 hover:text-gold-300 transition flex items-center gap-1.5">

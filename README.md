@@ -246,9 +246,9 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   des Innenzehners, z. B. „Mitte“, und Maße für das Trefferbild vor –, IPSC Minor/Major oder Fallscheiben, Zielscheiben-Icon
   inkl. „Fallscheibe“, Darstellung). Im Eintrag wird nur noch ausgewählt; er speichert eine Kopie der Scheibe.
   **Neue App startet leer:** Es werden keine Wertungsmodi oder Scheiben mehr automatisch angelegt (nichts zum Abgleichen,
-  nach dem Löschen der Browserdaten überschreibt nichts den Cloud-Stand). Solange es keinen Wertungsmodus gibt, zeigt die
-  Startseite „Noch kein Wertungsmodus“ mit **Vorlage laden** (Stammdaten-Vorlage, s. u.) und **Selbst anlegen**
-  (Stammdaten → Wertungsmodi). Erfassen geht auch ohne (Ringe 0–10). Treffer-Links nutzen ohne eigene Scheibe der Art
+  nach dem Löschen der Browserdaten überschreibt nichts den Cloud-Stand). Solange nichts angelegt ist, steht statt der
+  Startseite die Auswahl **„Willkommen“**: mit GitHub oder Firebase verbinden, Backup-Datei öffnen, mit Vorlage starten (s. u.), Demo-Daten
+  ansehen oder „Leer starten“ (gilt für dieses Gerät, danach kommt sie nicht wieder). Erfassen geht auch ohne (Ringe 0–10). Treffer-Links nutzen ohne eigene Scheibe der Art
   die eingebaute Vorlage (nur im Eintrag). Bestehende Wertungsmodi und Scheiben bleiben unverändert.
   Ältere Wertungsmodi und Einträge (Art der Zielscheibe + Höchstwert) werden der passenden Vorlage zugeordnet;
   Sonderwerte ohne Vorlage fallen auf die Standardwertung der Art zurück (höhere Treffer entfallen).
@@ -544,6 +544,7 @@ src/
       share.js        Stammdaten speichern/weitergeben: Export der Auswahl, Import mit Aktualisierung (ID/Name),
                       Plan mit „Nur hier“-Zeilen und Übernahme nur der Auswahl
       trash.js        Papierkorb (30 Tage)
+      welcome.js      leere App erkennen: Auswahl „Willkommen“ statt der Startseite (Oberfläche: ui/welcome.js)
       demo.js         Demo-Daten: Datei prüfen, Datumswerte einsetzen, nur in leerer App (Oberfläche: ui/demo.js)
       importUndo.js   Schnappschuss vor einem Import: geänderte Datensätze merken, Rückgängig planen (nur Unverändertes)
       journal.js      Änderungsprotokoll je Datensatz (Fingerabdruck, Grabsteine, Abgleich-Status)
