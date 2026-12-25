@@ -37,7 +37,7 @@ Details: [docs/Speicherkonzept.md](docs/Speicherkonzept.md); Performance bei vie
 ## Funktionen
 
 Beim Start erscheint ein **Home-Screen**: oben Kennzahlen (Einträge, Schuss und Termine der letzten 12 Monate) mit
-Trend und kleiner Kurve (antippen → Analyse), darunter groß **Erfassen** und **Tagebuch** (mit der Funktion „Ballistik“ steht dort **Ballistik**, Tagebuch als Zeile darunter), dann **Zuletzt** (die drei
+Trend und kleiner Kurve der zuletzt geschossenen Disziplin (antippen → Analyse), darunter groß **Erfassen** und **Tagebuch** (mit der Funktion „Ballistik“ steht dort **Ballistik**, Tagebuch als Zeile darunter), dann **Zuletzt** (die drei
 neuesten Einträge, antippen öffnet den Eintrag, „Zurück“ führt zur Startseite) und gruppiert **Auswerten** (Analyse,
 Nachweis) sowie **Verwalten** (Stammdaten, Einstellungen). Warnungen stehen als Abzeichen am Ziel („⚠ Backup“ bei
 Einstellungen, „⚠ Frist fällig“ beim Nachweis). Eine Navigationsleiste gibt es nicht – das Logo links oben
@@ -302,9 +302,18 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   = Punkt verwenden) und Schusstafel vorher/nachher, Warnung bei mehr als 10 % (V0) bzw. 20 % (BC) Abweichung,
   **Übernehmen** / **Rückgängig** (eine Stufe zurück). Rechner, Tafel, Bild und Druck rechnen dann damit („abgeglichen
   am … aus n Messpunkten“); die Kontrolltabelle der Kombination zeigt weiter die Ausgangswerte. Die Eingaben merkt sich nur dieses Gerät (Meta `ballisticsCalc`, nicht abgeglichen, nicht im Backup)
-- **Analyse** – Kennzahlen, Leistungsverlauf (Leistung %, Gesamt, Ø/Schuss, Hit Factor) mit Trendlinie
-  (ab 60 Einträgen als Jahresmittel mit Anzahl je Jahr),
-  Einschätzung „besser / gleichbleibend / schlechter“ und Schussbelastung je Waffe
+- **Analyse** – immer je **Disziplin**: Waffe + Kaliber + Distanz + Scheibe (Fallscheiben ohne Scheibe, IPSC je Waffe,
+  Kaliber und Faktor). Die Disziplin ergibt sich aus dem Eintrag, es ist nichts anzulegen; Werte verschiedener
+  Disziplinen werden nie gemischt.
+  - **Übersicht:** Einträge, Schüsse, Disziplinen (zuletzt geschossene zuerst) mit Treffpunkt auf kleiner Scheibe, Ø und
+    „besser / gleich / schwächer“; darunter die Schüsse je Waffe für Wartung und Laufbelastung.
+  - **Disziplin öffnen:** Einschätzung in Worten (letzte 5 Einträge gegen die 5 davor, ab 6 Einträgen): Ø, Streuung,
+    ob der Treffpunkt gewandert ist, wie viele Ringe ein mittiger Treffpunkt brächte, bei Langwaffen die Visierkorrektur.
+    Dazu alle Treffer auf einer Scheibe (letzte / davor / alle, Training / Bewerb), Verlauf je Eintrag (Punkt antippen
+    öffnet ihn; ab 60 Einträgen Jahresmittel), Ø je Serie innerhalb des Trainings und Munition im Vergleich.
+  - Aussagen zur Trefferlage brauchen Einträge mit Trefferbild (ab 15 Treffern). „Gewandert“ steht nur dort, wo der
+    Unterschied größer ist als der Zufall. Streuung = mittlerer Abstand vom Treffpunkt, weil der Streukreis mit der
+    Schusszahl wächst.
 - **Nachweis** – eigene Kachel auf der Startseite. **Trainingsnachweis** zum Drucken oder als PDF (z. B. für Behörde/Verband): Zeitraum (letzte 12 Monate,
   dieses Jahr, Vorjahr, frei), Arten frei kombinierbar (Checkboxen) und Schießstände, Auswahl der Vereine; Ergebnisse,
   Spalte „Bestätigung Standaufsicht“, Erklärung des Schützen und Vereinsbestätigung je einzeln ein-/ausblendbar.
@@ -467,8 +476,9 @@ src/
                       (neue Liste: hier und in journal.js SYNC_LIST_KINDS eintragen)
       masterRemoval.js Stammdaten löschen: Sperre bei Abhängigkeit, Rückfrage-Text, Wiederherstellen
       entry.js        Eintrag: Kurzfassung für die Tagebuch-Liste, Eckdaten für die Ansicht
-      analysis.js     Tagebuch-Filter (Tagebuch + Analyse), Kennzahlen der Analyse, Waffen-Tabelle
-      trend.js        Trendlinie & Einschätzung besser/gleich/schlechter
+      analysis.js     Tagebuch-Filter, Waffen-Tabelle der Analyse
+      disciplines.js  Analyse je Disziplin: Einträge gruppieren, Entwicklung, Trefferlage über mehrere Einträge, Serien, Munition, Texte
+      trend.js        Einschätzung besser/gleich/schlechter, kleine Kurve, Jahresmittel
       storage.js      Speicherort, Browser, Backup-Erinnerung (getBackupReminder, countChangesSince)
       settings.js     geteilte Einstellungen (MantisX, Laser, Ballistik, Nachweis-Optionen): eine Tabelle für Sync, Backup, Laden
       appinfo.js      Über die App: Version/Stand, Update-Vergleich, Umgebung, kopierbarer Info-Text
@@ -515,6 +525,7 @@ src/
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Nachweis (proof), Ballistik (Rechner + Schusstafel),
                       Einstellungen (Übersicht/Unterseiten und Zeichnen der offenen Seite in settingsNav; JSON-Backup in backup, Stammdaten-Datei/Vorlage in masterShare, Neuzeichnen nach Import/Abgleich in masterRefresh, Datenbank-Seite in dbView), Papierkorb (trash), Import rückgängig (importUndo), Cloud-Einrichtung (cloud), -Abgleich (cloudSync) und Geräte-Link (deviceLink)
       laserSheet.js   Laser-Academy-Scheiben als SVG (Eintrag, Stammdaten); targetSvg.js Ringscheiben und Treffer
+      statsView.js    Analyse (Übersicht und Detailseite einer Disziplin); lineChart.js Liniendiagramm
       ballistics.js   Ballistik-Ansicht (Einstieg: Bedienung binden, Startseiten-Info)
       ballistics/     calcState (gemerkte Eingaben), view (Rechner, Ergebnis, Schusstafel), reticle (Absehen-Grafik, Vollbild),
                       dopeCardExport (Tafel als Bild/Druck), dope (Messpunkte), truing (Abgleich), weatherDialog (Wetter per Knopf)
