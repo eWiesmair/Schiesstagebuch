@@ -719,7 +719,8 @@ test('Wetter per Knopf: Hinweis beim ersten Mal, Standort gerundet, Werte übern
   expect(asked).toHaveLength(1);
   expect(asked[0]).toContain('latitude=47.51&longitude=13.25');
   await expect(page.locator('#balWxBody')).toContainText('968 hPa');
-  await expect(page.locator('#balWxBody')).toContainText('4,2 m/s aus WSW (250°), Böen 7,8');
+  await expect(page.locator('#balWxBody')).toContainText('4,2 m/s aus WSW (250°)');
+  await expect(page.locator('#balWxBody dt', { hasText: 'Böen' }).locator('xpath=following-sibling::dd[1]')).toHaveText('7,8 m/s');
   await page.check('#balWxTakeWind');
   await page.click('#btnBalWxOk');
   await expect(page.locator('#balWxModal')).toBeHidden();

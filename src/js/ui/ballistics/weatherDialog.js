@@ -92,7 +92,8 @@ function showWeather(next) {
     row('Luftdruck am Ort', `${formatFixed(r.pressureHpa, 0)} hPa`);
     row('Luftfeuchte', r.humidity === null ? null : `${formatFixed(r.humidity, 0)} %`);
     row('Wind (10 m Höhe)', r.windSpeed === null ? null
-      : `${formatFixed(r.windSpeed)} m/s${r.windFromDeg !== null && r.windSpeed > 0 ? ` aus ${compassText(r.windFromDeg)} (${formatFixed(r.windFromDeg, 0)}°)` : ''}${r.windGust !== null ? `, Böen ${formatFixed(r.windGust)}` : ''}`);
+      : `${formatFixed(r.windSpeed)} m/s${r.windFromDeg !== null && r.windSpeed > 0 ? ` aus ${compassText(r.windFromDeg)} (${formatFixed(r.windFromDeg, 0)}°)` : ''}`);
+    row('Böen', r.windSpeed === null || r.windGust === null ? null : `${formatFixed(r.windGust)} m/s`);
     body.appendChild(dl);
     if (r.windSpeed !== null) {
       para('Wind in 10 m Höhe – am Stand meist schwächer. Die Richtung stellst du an der Uhr, weil die App deine Schussrichtung nicht kennt.', 'text-xs text-slate-400');
