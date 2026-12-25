@@ -1,7 +1,8 @@
 # HANDOFF
-- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/peaceful-shannon-3z0y27` (Basis main nach #242) | **Status:** `stabil`, Stand inkl. #243
+- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/keen-franklin-ko04zx` (Basis main nach #243) | **Status:** `stabil`, Stand inkl. #244
 
 ## Aktueller Stand
+- **Startseite (#244, Nutzer 2026-12-25):** Reihenfolge Kennzahlen + Trend · Erfassen (+ Ballistik) · Zuletzt · Auswerten (Tagebuch, Analyse, Nachweis) · Verwalten. Ballistik aus: Erfassen über die ganze Breite (`data-wide`, `ui/home.js`).
 - **Analyse je Disziplin (#243, Nutzer 2026-12-25, 1–5 je A):** Disziplin = Waffe + Kaliber + Distanz + Scheibe, beim Anzeigen aus dem Eintrag gebildet; keine neuen Datenfelder.
   - Übersicht: Einträge, Schüsse, Disziplinen (zuletzt geschossene zuerst) mit Treffpunkt, Ø, besser/gleich/schwächer; Schüsse je Waffe.
   - Detailseite (`stats:detail`): Einschätzung in Worten, Trefferlage (letzte/davor/alle, Training/Bewerb), Verlauf, Ø je Serie, Munition im Vergleich, Visierkorrektur bei Langwaffen.
@@ -23,6 +24,7 @@
 - Früher: #201–#203 Datensatz-Seite; #181–#203 Code-Analyse 1; #192–#200 Dialoge/Abgleich; Ballistik Phase 0–3.
 
 ## Relevante Dateien
+- Startseite: `views/home.html`, `ui/home.js`, `ui/events.js`; Tests `e2e/session.spec.js`, `e2e/ballistics.spec.js`.
 - Analyse: `core/disciplines.js` (Gruppieren, Trend, Trefferlage, Serien, Munition, Texte), `core/trend.js`, `core/analysis.js` (Tagebuch-Filter, Waffen-Tabelle), `ui/statsView.js`, `ui/lineChart.js`, `views/stats.html`; Tests `tests/disciplines.test.js`, `e2e/stats.spec.js`.
 - `docs/Offene-Themen.md` (#238): offene Themen mit Einzelheiten (am Gerät prüfen, mögliche nächste Themen, Kleinigkeiten, Umbauten prüfen).
 - Scheibenkarten: `core/cards.js` (Kürzel, passender/neuer Eintrag, QR-Link), `ui/cardLink.js` (Ablauf, Karte wählen), `ui/master/cards.js`, `core/canvas/cardSheet.js`, `views/forms/card.html`, Regeln in `docs/Scheibenfoto-KI.md`.
@@ -35,6 +37,7 @@
 - Ballistik: `ui/ballistics.js`, `ui/ballistics/*` (`calcState.js` = Grundlage der Teilmodule), `core/ballistics/*` (`text.js`).
 
 ## Entscheidungen & verworfene Ansätze
+- Startseite (Nutzer 2026-12-25): Tagebuch immer unter „Auswerten“, nie oben. Zweizeilige Titel unter „Zuletzt“ abgelehnt, bleibt einzeilig.
 - Analyse (Nutzer 2026-12-25): kein Gesamt-% über Waffen oder Disziplinen; Munition sowie Training und Bewerb zählen zur selben Disziplin (Vergleichstabelle bzw. Umschalter); Vergleich letzte 5 gegen 5 davor (6–9 Einträge: je die Hälfte).
 - Analyse, Trefferlage: mittlerer Abstand statt Streukreis (wächst mit der Schusszahl). „Gewandert“ und „mittig gesetzt“ erst ab 15 Treffern und über dem Zufallsbereich (2,5 Standardfehler inkl. Schwankung zwischen Einträgen). Keine Ursachen nennen (z. B. „verrissen“). Einträge mit anderen Scheibenmaßen bleiben in der Trefferlage außen vor.
 - Wertungsmodus-ID der Einträge wird nicht nachgeführt (anders als Waffe/Munition/Schießstand in `core/refs.js`): Zuordnung immer über `findProfileForState`; Zählen nur über `countSessionsWithProfile`. DryFire/Weiterbildung zählen nur bei gleicher ID (zeigen keine Wertung).
