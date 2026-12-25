@@ -3,7 +3,7 @@
 import { expect, test as base } from '@playwright/test';
 import { buildDeviceLink } from '../src/js/core/deviceLink.js';
 import { connectGithub, useGithubFake } from '../e2e/githubHelpers.js';
-import { seedDefaultMasterData } from '../e2e/seed.js';
+import { seedDefaultMasterData, startEmpty } from '../e2e/seed.js';
 import { mantisFiles } from '../e2e/mantisCsv.js';
 import { createGithubFake } from '../tests/githubFake.js';
 
@@ -62,8 +62,9 @@ const seededContexts = new WeakSet();
 async function openApp(page, { empty = false } = {}) {
   await page.goto(APP);
   await expect(page.locator('#viewHome')).toBeVisible();
-  if (empty || seededContexts.has(page.context())) return;
+  if (seededContexts.has(page.context())) return;
   seededContexts.add(page.context());
+  if (empty) { await startEmpty(page); return; }
   await seedDefaultMasterData(page);
 }
 
@@ -771,7 +772,7 @@ test('Neues, leeres Gerät (z. B. nach Löschen der Browserdaten): holt alles oh
   await expect(syncResult(page2)).not.toContainText('hochgeladen');
   await expect(page2.locator('#backupCountSessions')).toHaveText('1');
   await page2.click('#btnHeaderHome');
-  await expect(page2.locator('#homeSetupHint')).toBeHidden();
+  await expect(page2.locator('#homeContent')).toBeVisible();
   await openProfiles(page2);
   await expect(page2.locator('#profileList')).toContainText('Ringwertung Verein');
 
@@ -943,8 +944,7 @@ test('Weiteres Gerät verbinden: Link/QR vom eingerichteten Gerät, zweites Ger�
   await expect(page2.locator('#confirmMessage')).toContainText(`Projekt „${PROJECT}“`);
   await page2.click('#btnConfirmCancel');
   await expect(page2.locator('#confirmModal')).toBeHidden();
-  await gotoSettingsPage(page2, 'cloud');
-  await openBackupSection(page2, 'backupCloud');
+  await page2.click('#btnWelcomeCloud'); // von der Auswahl der leeren App direkt zum Verbinden
   await expect(page2.locator('#cloudStepConfig')).toBeVisible(); // Abbrechen: nichts übernommen
 
   await page2.goto(link);
@@ -1097,7 +1097,8 @@ test('Demo-Daten geladen: Verbinden ist gesperrt (Einstellungen, Geräte-Link), 
   await page.click('#btnHeaderHome');
   await page.click('#btnHomeRemoveDemo');
   await page.click('#btnConfirmOk');
-  await expect(page.locator('#homeSetupHint')).toBeVisible();
+  await expect(page.locator('#homeWelcome')).toBeVisible();
+  await startEmpty(page);
   await gotoSettingsPage(page, 'cloud');
   await expect(page.locator('#cloudStepConfig')).toBeVisible();
 });

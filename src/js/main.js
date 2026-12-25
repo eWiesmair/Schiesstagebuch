@@ -41,6 +41,7 @@ import { bindShotLinkEvents, importShotLink, takeShotLinkFromAddress } from './u
 import { bindShotPlotEvents } from './ui/shotPlot.js';
 import { bindMantisImportEvents } from './ui/mantisImport.js';
 import { bindDemoEvents, loadDemoState } from './ui/demo.js';
+import { bindWelcomeEvents, loadWelcomeState } from './ui/welcome.js';
 import { bindDeviceLinkEvents, takeDeviceLinkFromAddress, acceptDeviceLink } from './ui/deviceLink.js';
 import { bindSuggestEvents } from './ui/suggest.js';
 import { bindItemPageEvents } from './ui/itemPage.js';
@@ -64,7 +65,7 @@ const BIND_EVENTS = [
   bindNavigationEvents, bindDialogEvents, bindEditorEvents, bindExportEvents, bindLogbookEvents, bindStatsEvents,
   bindBackupEvents, bindSettingsNav, bindStorageEvents, bindAboutEvents, bindMasterEvents, bindEntryEvents, bindRecordEvents, bindProofEvents,
   bindCloudEvents, bindShotPlotEvents, bindShotLinkEvents, bindCardLinkEvents, bindMantisImportEvents, bindMoveRunEvents, bindSharedImportEvents, bindDeviceLinkEvents,
-  bindSuggestEvents, bindItemPageEvents, bindBallisticsEvents, bindDemoEvents, bindAppointmentEvents, bindGithubEvents
+  bindSuggestEvents, bindItemPageEvents, bindBallisticsEvents, bindDemoEvents, bindWelcomeEvents, bindAppointmentEvents, bindGithubEvents
 ];
 
 async function init() {
@@ -81,7 +82,7 @@ async function init() {
   try {
     await openDatabase();
     // Stammdaten (Tabelle core/masterLists.js); Wertungsmodi und Scheiben: eine neue App startet ohne
-    // (Vorlage über „Vorlage laden“ oder selbst anlegen)
+    // (Auswahl der leeren App: ui/welcome.js)
     // dazu geteilte Einstellungen, MantisX-Löschliste und Papierkorb (ui/storeLoad.js, wie nach dem Cloud-Abgleich)
     const created = await loadStoreFromDb();
     for (const [key, list] of Object.entries(created)) await dbSetMeta(key, list);
@@ -98,6 +99,7 @@ async function init() {
     await initBackupReminder();
     await requestPersistentStorage();
     await removeLegacyData();
+    await loadWelcomeState();
     await loadDemoState(); // vor der Cloud: gesperrt, solange Demo-Daten geladen sind
     await initCloud();
   } catch (err) {

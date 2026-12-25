@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { expect, goHome, openCard, openSettingsPage, saveSession, test, visible } from './helpers.js';
+import { APP_URL, expect, goHome, openCard, openSettingsPage, saveSession, startEmpty, test, visible } from './helpers.js';
 
 // Demo-Daten: kommen in der Testumgebung (lokale Datei) von der GitHub-Seite → abgefangen
 const DEMO_URL = /\/vorlagen\/demo\.json$/;
@@ -36,7 +36,7 @@ test('Laden füllt Tagebuch, Analyse und Nachweis; Entfernen löscht alles, auch
   await expect(page.locator('#homeDemoHint')).toBeHidden();
   await loadDemo(page);
   await visible(page, 'homeTileBallistics'); // Zusatzfunktionen eingeschaltet
-  await expect(page.locator('#homeSetupHint')).toBeHidden();
+  await visible(page, 'homeContent');
   await expect(page.locator('#homeKpiEntries')).toHaveText(String(COUNT));
   await expect(page.locator('#homeTrendsList')).toContainText('▲ besser');
   await expect(page.locator('#homeBackupBadge')).toBeHidden(); // keine Backup-Erinnerung für Demo-Daten
@@ -67,7 +67,7 @@ test('Laden füllt Tagebuch, Analyse und Nachweis; Entfernen löscht alles, auch
   await goHome(page);
   await page.click('#btnHomeRemoveDemo');
   await page.click('#btnConfirmOk');
-  await visible(page, 'homeSetupHint');
+  await visible(page, 'homeWelcome'); // wieder ganz am Anfang
   await expect(page.locator('#homeDemoHint')).toBeHidden();
   await expect(page.locator('#homeTileBallistics')).toBeHidden();
   await expect.poll(async () => { const { sessions, journal, trash } = await dbContent(page); return { sessions, journal, trash }; })
@@ -75,8 +75,22 @@ test('Laden füllt Tagebuch, Analyse und Nachweis; Entfernen löscht alles, auch
   const { meta } = await dbContent(page);
   expect(meta.demoData).toBeUndefined();
   expect(meta.customWeapons || []).toEqual([]);
+  await startEmpty(page);
   await openImport(page);
   await expect(page.locator('#btnLoadDemo')).toBeEnabled(); // wieder wie am Anfang
+});
+
+test('Auch aus der Auswahl der leeren App; nach dem Entfernen steht sie wieder da', async ({ browser }) => {
+  const page = await (await browser.newContext()).newPage();
+  await page.route(DEMO_URL, route => route.fulfill({ contentType: 'application/json', body: DEMO }));
+  await page.goto(APP_URL);
+  await page.click('#btnWelcomeDemo');
+  await visible(page, 'homeDemoHint');
+  await expect(page.locator('#homeKpiEntries')).toHaveText(String(COUNT));
+  await page.click('#btnHomeRemoveDemo');
+  await page.click('#btnConfirmOk');
+  await visible(page, 'homeWelcome');
+  await page.context().close();
 });
 
 test('Nur in einer leeren App: mit eigenem Eintrag gesperrt mit Begründung', async ({ page }) => {

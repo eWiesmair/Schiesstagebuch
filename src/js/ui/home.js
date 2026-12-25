@@ -18,6 +18,7 @@ import { byId } from './dom.js';
 import { openEntryView } from './entryView.js';
 import { switchView } from './router.js';
 import { openDiscipline, VERDICT_CLS } from './statsView.js';
+import { renderWelcome } from './welcome.js';
 
 const SPARK_POINTS = 12; // Werte in der Trend-Kurve
 
@@ -27,7 +28,7 @@ export function renderHomeView() {
   const activity = summarizeActivity(sessions, today);
 
   byId('homeDemoHint').classList.toggle('hidden', !store.demoActive);
-  byId('homeSetupHint').classList.toggle('hidden', store.scoringProfiles.length > 0);
+  renderWelcome();
 
   const weapon = getWeaponLabel(store.state);
   byId('homeEditorInfo').textContent = store.isDirty

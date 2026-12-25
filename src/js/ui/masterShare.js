@@ -80,8 +80,8 @@ async function applySharedImport(plan, selection, undoLabel) {
 }
 
 // Vorlage der App (public/vorlagen/stammdaten.json) laden – nur mit Internet, nicht im Offline-Cache
-// (Knöpfe: Einstellungen → Importieren und Hinweis auf der Startseite)
-const TEMPLATE_BUTTONS = ['btnLoadMasterTemplate', 'btnHomeLoadTemplate'];
+// (Knöpfe: Einstellungen → Importieren und Startseite der leeren App)
+const TEMPLATE_BUTTONS = ['btnLoadMasterTemplate', 'btnWelcomeTemplate'];
 const setTemplateButtonsDisabled = (disabled) => TEMPLATE_BUTTONS.forEach(id => { byId(id).disabled = disabled; });
 
 export async function loadMasterTemplate() {

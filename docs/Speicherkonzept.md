@@ -132,7 +132,7 @@ z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 | `settings` | `mantisEnabled`, `laserEnabled`, `ballisticsEnabled`, `recordOptions`, `homeOptions`, `shortCodes` = Kürzel der Stammdaten, `appointmentsEnabled`, `calendarSource` = Kalender-Link `{ url }` (steht im Klartext in der Datei: Wer ihn kennt, sieht den veröffentlichten Kalender) (wie Cloud-Abgleich); ältere Backups ggf. mit `afterSaveOffer` (entfernt, wird übergangen) | Abgleich-Dialog: hier nicht gesetzte, vom Standard abweichende angehakt; abweichende nach `changedAt` |
 | `changedAt` | Änderungszeiten „Art:ID“ → ISO-Zeit aus dem Änderungsprotokoll (Stammdaten außer Behördenkontakte, Schützendaten, Einstellungen; ab Backup-Format 2, fehlt bei älteren Backups) | nur Vergleich („Backup neuer“ / „Gerät neuer“) |
 
-Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `importNamesFilled`, `importUndo` (Schnappschuss vor dem letzten Import), `demoData` (Merker „Demo-Daten geladen“), `ballisticsCalc` (Eingaben des Ballistik-Rechners inkl. Wetter/Luftfeuchte, Turm-Klicks „Kombiniert“, Absehen-Darstellung; kein Standort), `appointmentsCache` (geholte Termine, Kopie des Outlook-Kalenders), `githubStore` (GitHub-Ablage: Repo, Schlüssel, Schalter, Backup-Schlüssel), Cloud-Konfiguration/-Schlüssel/-Lesezeiger, automatischer Abgleich,
+Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `importNamesFilled`, `importUndo` (Schnappschuss vor dem letzten Import), `welcomeDone` (Merker „Leer starten“ gewählt), `demoData` (Merker „Demo-Daten geladen“), `ballisticsCalc` (Eingaben des Ballistik-Rechners inkl. Wetter/Luftfeuchte, Turm-Klicks „Kombiniert“, Absehen-Darstellung; kein Standort), `appointmentsCache` (geholte Termine, Kopie des Outlook-Kalenders), `githubStore` (GitHub-Ablage: Repo, Schlüssel, Schalter, Backup-Schlüssel), Cloud-Konfiguration/-Schlüssel/-Lesezeiger, automatischer Abgleich,
 Änderungsprotokoll, Papierkorb, Entwurf.
 
 ### Ebene 4 – Abgleich zwischen Geräten/Adressen
@@ -161,7 +161,7 @@ Vor dem Übernehmen zeigt die Vorschau „Stammdaten übernehmen“ (`ui/sharedI
 Name vergeben und die geänderten Felder; eigene Datensätze, die in der Datei fehlen (weder gleiche ID noch gleicher Name),
 als „Nur hier“ (bleiben, nicht wählbar). Übernommen werden nur angehakte Datensätze (`applySharedSelection`).
 **Stammdaten-Vorlage:** dieselbe Dateiart unter `public/vorlagen/stammdaten.json` (Scheiben und Wertungsmodi), auf
-Knopfdruck („Vorlage laden“ unter Importieren bzw. im Startseiten-Hinweis) von der Webseite geladen (lokale Datei: von
+Knopfdruck („Vorlage laden“ unter Importieren bzw. „Mit Vorlage starten“ in der leeren App) von der Webseite geladen (lokale Datei: von
 der GitHub-Seite), nur online, nicht im Offline-Cache; keine neue Datenstruktur, kein neuer Meta-Schlüssel.
 **Demo-Daten:** `public/vorlagen/demo.json` (`kind: "demo"`, Einträge unter `entries`, Datumswerte als `@-<Tage>`), auf Knopfdruck
 geladen (`core/demo.js`, `ui/demo.js`), nur in einer leeren App ohne Cloud-Verbindung. Geschrieben wird in einer Transaktion

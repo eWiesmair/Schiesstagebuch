@@ -1,4 +1,4 @@
-// Demo-Daten: laden (Einstellungen → Sicherung → Importieren), Hinweis (dort und auf der Startseite), Entfernen.
+// Demo-Daten: laden (Einstellungen → Sicherung → Importieren und Startseite der leeren App), Hinweis (dort und auf der Startseite), Entfernen.
 // Nur in einer leeren App ohne Cloud; solange sie geladen sind, ist der Cloud-Abgleich gesperrt (ui/cloud.js).
 // Entfernen löscht alles auf diesem Gerät, auch selbst Angelegtes und Importiertes (Nutzer, 2026-12-25).
 // Danach startet die App jeweils neu: Laden und Neuzeichnen laufen wie beim normalen Start.
@@ -12,6 +12,8 @@ import { store } from '../store.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { clearDraft } from './draft.js';
+
+const LOAD_BUTTONS = ['btnLoadDemo', 'btnWelcomeDemo'];
 
 export async function loadDemoState() {
   store.demoActive = Boolean(await dbGetMeta(DEMO_META_KEY, null));
@@ -51,13 +53,13 @@ async function fetchDemo() {
   }
 }
 
-async function loadDemo() {
-  const btn = byId('btnLoadDemo');
-  btn.disabled = true;
+export async function loadDemo() {
+  LOAD_BUTTONS.forEach(id => { byId(id).disabled = true; });
   try {
     const parsed = await fetchDemo();
     if (!parsed) return;
-    if (await blockedReason()) return; // inzwischen etwas angelegt: renderDemoImport nennt den Grund
+    const reason = await blockedReason(); // inzwischen etwas angelegt oder die Cloud verbunden
+    if (reason) return showToast(`Demo-Daten: ${reason}`);
     const { sessions, meta } = buildDemoData(parsed, getTodayIso());
     await dbPutSessionsAndMeta(sessions, { ...meta, [DEMO_META_KEY]: { loadedAt: new Date().toISOString() } });
     await dbDeleteMeta(IMPORT_UNDO_META_KEY); // „Rückgängig“ einer vorher geladenen Vorlage passt nicht mehr
@@ -66,6 +68,7 @@ async function loadDemo() {
     console.error('Demo-Daten nicht gespeichert:', err);
     showToast('Demo-Daten konnten nicht gespeichert werden.');
   } finally {
+    byId('btnWelcomeDemo').disabled = false;
     await renderDemoImport();
   }
 }

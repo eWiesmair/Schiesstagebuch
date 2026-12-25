@@ -131,7 +131,9 @@ welche Datei was macht in der [README](../README.md#struktur).
 - `ui/cloudSync.js` erreicht `ui/dbView.js` nur über Anmeldung (`onCompareChange`), damit kein neuer Import-Kreis entsteht.
 - Wiederherstellungs-Link gestrichen (Nutzer 2026-12-25): Der Link aus „Weiteres Gerät verbinden“ reicht dafür.
 - Die Cloud zählt nicht als Backup; die Erinnerung ans Backup bleibt auch mit Cloud.
-- Demo-Daten (Nutzer 2026-12-25): Knopf nur unter Importieren, nicht auf der Startseite; nur in leerer App ohne Cloud; Importieren bleibt während der
+- Start der leeren App (Nutzer 2026-12-25): Auswahl „Willkommen“ ersetzt die Startseite, bis Daten da sind oder „Leer starten“ gewählt ist. Kein Hinweis
+  mehr auf einen fehlenden Wertungsmodus. Verworfen: Auswahl über der leeren Startseite.
+- Demo-Daten (Nutzer 2026-12-25): Knopf unter Importieren und in der Auswahl „Willkommen“; nur in leerer App ohne Cloud; Importieren bleibt während der
   Demo erlaubt; Entfernen löscht alles („nur Demo-Daten löschen“ und Nachfrage verworfen). Ändert sich das Format der Einträge: `npm run demo` und
   die Datei committen.
 
