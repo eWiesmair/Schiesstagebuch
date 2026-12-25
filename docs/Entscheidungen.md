@@ -60,6 +60,12 @@ welche Datei was macht in der [README](../README.md#struktur).
 
 - Eine Karte = eine fertige Kombination. Gleicher Eintrag = gleicher Tag, Stand, Waffe, **Kaliber**, Distanz, Scheibe; **Munition zählt nicht**
   (Nutzer 2026-12-23). Zweites Training am selben Tag: vorhandener Eintrag, Knopf „Stattdessen neuer Eintrag“.
+- **Ein Schlüssel für alles** (Nutzer 2026-12-25): Waffe-Kaliber-Stand-Distanz-Scheibe, immer fünf Teile (z. B. CS2-K-FSV-25-P10), aus Stammdaten →
+  Kürzel zusammengesetzt, nicht von Hand änderbar. Ein Kürzel je Kaliber für alle Waffen; Scheiben P10, P11, S10, S11, LP10, LP11, LP12. Munition hat ein Kürzel,
+  gehört aber nicht zum Schlüssel. Keine QR-Etiketten für Waffe oder Munition.
+- Kürzel liegen in einer geteilten Einstellung (`shortCodes`), nicht als Feld an den Datensätzen: Sonst würden Vorlage, Stammdaten-Datei und
+  die Formulare sie überschreiben. Die „Kennung“ der Scheibe (`code`, für `scheibe=` im Link) ist etwas anderes und nicht eindeutig.
+- Kürzel, die sich nur durch O/0 oder I/1 unterscheiden, sind je Art gesperrt. Importierte doppelte bleiben, werden aber nicht geraten.
 - Neue Runde bei vollem Eintrag und „Stattdessen neuer Eintrag“ nur mit Karte; ohne Karte bleibt der Ablauf des Treffer-Links.
 - Vor dem Wechsel zum Eintrag der Karte wird der offene Eintrag gespeichert, auch wenn er geändert, aber ohne Treffer ist. `datum=` ohne Karte sucht
   nicht im Tagebuch, sondern legt einen neuen Eintrag an, wenn der offene nicht von diesem Tag ist.

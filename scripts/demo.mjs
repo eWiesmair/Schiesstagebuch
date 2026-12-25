@@ -13,6 +13,7 @@ import { findCatalogOptic, sanitizeOptic } from '../src/js/core/optics.js';
 import { DEFAULT_SCORING_PROFILES } from '../src/js/core/profiles.js';
 import { scoreShot } from '../src/js/core/shotPlot.js';
 import { defaultTargets, getTargetGeometry } from '../src/js/core/targets.js';
+import { adoptSuggestions, buildCardKey, resolveShortCodes } from '../src/js/core/shortCodes.js';
 import { sanitizeWeapon } from '../src/js/core/weapons.js';
 
 const OUT = new URL('../public/vorlagen/demo.json', import.meta.url);
@@ -189,17 +190,22 @@ add(40, createNewEditorState({
   placement: 5, participants: 38, awardResult: 1068, awardMax: 1200, shotCount: 120
 }));
 
+/* ---------- Kürzel und Scheibenkarte ---------- */
+const refs = { weapons, ranges, targets, ammo };
+const shortCodes = adoptSuggestions({}, resolveShortCodes({}, refs));
+const card = { id: 'demo_t_1', rangeId: ranges[0].id, weaponId: P9.id, caliber: '9 mm', distance: '25m', targetId: 'tg_precision_x' };
+
 /* ---------- Datei ---------- */
 const demo = {
   app: 'SchiessTagebuch', kind: 'demo', schemaVersion: 1,
-  settings: { mantisEnabled: true, laserEnabled: true, ballisticsEnabled: true },
+  settings: { mantisEnabled: true, laserEnabled: true, ballisticsEnabled: true, shortCodes },
   shooterProfile: { name: 'Demo-Schütze', city: 'Musterdorf', country: 'Österreich' },
   customWeapons: weapons.map(w => ({ ...w, ...WEAR[w.id] })), customAmmo: ammo, customOptics: optics, customCombos: [buildCombo()], customRanges: ranges,
   clubs: [{ id: 'demo_c_1', name: 'Demo-Schützenverein', memberNo: '0815', city: 'Musterdorf', country: 'Österreich' }],
   authorityLog: [{
     id: 'demo_b_1', date: '@-120', type: 'check', authority: 'Demo-Behörde', subject: 'Überprüfung der Verwahrung', result: 'ok', updatedAt: '@-120T12:00:00.000Z'
   }],
-  targetCards: [{ id: 'demo_t_1', name: 'DP-25', rangeId: ranges[0].id, weaponId: P9.id, caliber: '9 mm', distance: '25m', targetId: 'tg_precision_x' }],
+  targetCards: [{ ...card, name: buildCardKey(card, resolveShortCodes(shortCodes, refs)).key }],
   scoringProfiles: DEFAULT_SCORING_PROFILES, targets,
   entries
 };

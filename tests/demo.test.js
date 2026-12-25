@@ -11,6 +11,7 @@ import { DEFAULT_SCORING_PROFILES } from '../src/js/core/profiles.js';
 import { resolveSessionRefs } from '../src/js/core/refs.js';
 import { isLaserEntry } from '../src/js/core/sensor.js';
 import { isShareFile } from '../src/js/core/share.js';
+import { buildCardKey, resolveShortCodes } from '../src/js/core/shortCodes.js';
 import { scoreShot } from '../src/js/core/shotPlot.js';
 import { defaultTargets, getTargetGeometry } from '../src/js/core/targets.js';
 
@@ -45,6 +46,13 @@ describe('Demo-Datei (public/vorlagen/demo.json, node scripts/demo.mjs)', () => 
     });
     expect(meta.shooterProfile.name).toBe('Demo-Schütze');
     expect(meta).toMatchObject({ mantisEnabled: true, laserEnabled: true, ballisticsEnabled: true });
+  });
+
+  it('Kürzel sind vergeben und die Scheibenkarte heißt danach', () => {
+    const refs = { weapons: meta.customWeapons, ranges: meta.customRanges, targets: meta.targets, ammo: meta.customAmmo };
+    const resolved = resolveShortCodes(meta.shortCodes, refs);
+    expect(Object.values(resolved).flatMap(Object.values).every(c => c.stored)).toBe(true);
+    meta.targetCards.forEach(card => expect(buildCardKey(card, resolved)).toEqual({ key: card.name, added: [] }));
   });
 
   it('zeigt von allem etwas: alle Arten, Wertungen, MantisX und Laser Academy', () => {

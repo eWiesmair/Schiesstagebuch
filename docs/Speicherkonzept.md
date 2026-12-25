@@ -13,7 +13,7 @@ Stand: 2026-12-19. Cloud-Abgleich: [Firebase-Einrichtung.md](Firebase-Einrichtun
 | Daten | Speicherort | Lebensdauer |
 |---|---|---|
 | Gespeicherte Einträge (alle Arten) | IndexedDB `SchiessTagebuchDB`, Store `sessions` | bis der Browser die Website-Daten löscht |
-| Stammdaten (Waffen, Munition, Scheiben, Wertungsmodi, Scheibenkarten, Schütze, Vereine, Schießstände), Behördenkontakte, Einstellungen, letztes Backup | IndexedDB, Store `meta` | wie oben |
+| Stammdaten (Waffen, Munition, Scheiben, Wertungsmodi, Scheibenkarten, Kürzel, Schütze, Vereine, Schießstände), Behördenkontakte, Einstellungen, letztes Backup | IndexedDB, Store `meta` | wie oben |
 | Papierkorb (30 Tage), Änderungsprotokoll für den Cloud-Abgleich (je Datensatz Änderungszeit, Fingerabdruck, Abgleich-Stand und Cloud-Basis zum Erkennen von „beide geändert“) | IndexedDB, Stores `trash` und `journal` (seit Datenbank-Version 2; Kopf des Protokolls in `meta` `syncJournalHead`) | wie oben |
 | Cloud-Einrichtung (`cloudConfig`, `cloudKey`, `cloudSync`, `cloudAutoSync`) | IndexedDB, Store `meta` | wie oben |
 | Aktueller Entwurf (ungespeichert) | `localStorage` | wie oben |
@@ -129,7 +129,7 @@ z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 | `shooterProfile` | Schützendaten (Meta `shooterProfile`) | Abgleich-Dialog (Unterschied je Feld) |
 | `authorityLog` | Behördenkontakte | Abgleich-Dialog (Zeiten aus `updatedAt`) |
 | `mantisDeletedIds` | MantisX-IDs gelöschter Einträge (Laser Academy mit Präfix `la:`) | immer Vereinigung (nur Info-Zeile) |
-| `settings` | `mantisEnabled`, `laserEnabled`, `ballisticsEnabled`, `recordOptions`, `homeOptions` (wie Cloud-Abgleich); ältere Backups ggf. mit `afterSaveOffer` (entfernt, wird übergangen) | Abgleich-Dialog: hier nicht gesetzte, vom Standard abweichende angehakt; abweichende nach `changedAt` |
+| `settings` | `mantisEnabled`, `laserEnabled`, `ballisticsEnabled`, `recordOptions`, `homeOptions`, `shortCodes` = Kürzel der Stammdaten (wie Cloud-Abgleich); ältere Backups ggf. mit `afterSaveOffer` (entfernt, wird übergangen) | Abgleich-Dialog: hier nicht gesetzte, vom Standard abweichende angehakt; abweichende nach `changedAt` |
 | `changedAt` | Änderungszeiten „Art:ID“ → ISO-Zeit aus dem Änderungsprotokoll (Stammdaten außer Behördenkontakte, Schützendaten, Einstellungen; ab Backup-Format 2, fehlt bei älteren Backups) | nur Vergleich („Backup neuer“ / „Gerät neuer“) |
 
 Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `importNamesFilled`, `importUndo` (Schnappschuss vor dem letzten Import), `demoData` (Merker „Demo-Daten geladen“), `ballisticsCalc` (Eingaben des Ballistik-Rechners inkl. Wetter/Luftfeuchte, Turm-Klicks „Kombiniert“, Absehen-Darstellung; kein Standort), Cloud-Konfiguration/-Schlüssel/-Lesezeiger, automatischer Abgleich,
@@ -153,7 +153,7 @@ Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `impo
 
 **Stammdaten speichern** (Einstellungen → „Sicherung“ → „Stammdaten“): eigene Datei (`kind: "stammdaten"`,
 `SchiessTagebuch_Stammdaten_<Datum>.json`) nur mit den gewählten Listen (Schießstände, Munition, Scheiben, Wertungsmodi,
-Vereine ohne Mitglieds-Nr., „Mitglied seit“ und Lizenz-Nr.) – keine Trainings, Waffen, Schützendaten oder Behördenkontakte. Hier gilt
+Vereine ohne Mitglieds-Nr., „Mitglied seit“ und Lizenz-Nr.) – keine Trainings, Waffen, Scheibenkarten, Kürzel, Schützendaten oder Behördenkontakte. Hier gilt
 die Datei als maßgeblich: gleiche ID, sonst gleicher Name → Felder aus der Datei, eigene ID und eigene
 Mitgliedsdaten bleiben; neue Datensätze werden ergänzt, nichts wird gelöscht. Der gemeinsame Knopf „JSON importieren“
 erkennt die Datei (`core/share.js`: `isShareFile`) und führt sie wie oben zusammen; ein eigener Stammdaten-Import-Knopf entfällt.

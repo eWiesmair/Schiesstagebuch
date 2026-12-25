@@ -2,7 +2,7 @@
 "app": "SchiessTagebuch",
 "kind": "demo",
 "schemaVersion": 1,
-"settings": {"mantisEnabled":true,"laserEnabled":true,"ballisticsEnabled":true},
+"settings": {"mantisEnabled":true,"laserEnabled":true,"ballisticsEnabled":true,"shortCodes":{"weapon":{"demo_w_308":"DB","demo_w_kk":"DKP","demo_w_9mm":"DP"},"caliber":{"308":"308","22lr":"22","9x19":"9"},"range":{"demo_r_1":"DS"},"target":{"tg_lp_mitte":"LP11","tg_lp_12":"LP12","tg_lp10_x":"LP10","tg_precision_x":"P10","tg_precision_11":"P11","tg_duel_x":"S10","tg_duel_11":"S11"},"ammo":{"demo_a_168":"DM168","demo_a_147":"DM147","demo_a_124":"DR124","demo_a_kk":"DS40"}}},
 "shooterProfile": {"name":"Demo-Schütze","city":"Musterdorf","country":"Österreich"},
 "customWeapons": [
 {"id":"demo_w_9mm","name":"Demo-Pistole","icon":"pistol","calibers":["9 mm"],"cleanAfterShots":200,"cleanAfterMonths":6,"shotsBefore":[{"caliber":"9 mm","shots":1200}],"maintenance":[{"id":"demo_m_1","date":"@-50","type":"cleaning","caliber":"","note":""},{"id":"demo_m_2","date":"@-140","type":"part","caliber":"","note":"Schlagfeder"}]},
@@ -31,7 +31,7 @@
 {"id":"demo_b_1","date":"@-120","type":"check","authority":"Demo-Behörde","subject":"Überprüfung der Verwahrung","result":"ok","updatedAt":"@-120T12:00:00.000Z"}
 ],
 "targetCards": [
-{"id":"demo_t_1","name":"DP-25","rangeId":"demo_r_1","weaponId":"demo_w_9mm","caliber":"9 mm","distance":"25m","targetId":"tg_precision_x"}
+{"id":"demo_t_1","rangeId":"demo_r_1","weaponId":"demo_w_9mm","caliber":"9 mm","distance":"25m","targetId":"tg_precision_x","name":"DP-9-DS-25-P10"}
 ],
 "scoringProfiles": [
 {"id":"sp_rings","name":"Ringwertung","mode":"rings","ipscFactor":"minor","targetType":"target","targetId":"tg_precision_x","sortRoundHitsDesc":true,"showXCount":true},

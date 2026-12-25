@@ -5,6 +5,7 @@ import { store } from '../../store.js';
 import { byId } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { createMasterRow, emptyHint, groupHeading, registerMasterKind, renderChoiceButtons, saveMasterRecord, setError, setMasterSummary } from './common.js';
+import { shortCodeFact } from './codes.js';
 import { formatPlain } from '../../core/format.js';
 import { bindMaintenanceEvents, fillMaintenanceForm, readMaintenanceForm, renderMaintenanceCard, renderShotsBeforeFields, weaponsDue } from './maintenance.js';
 import { renderHeaderHints } from '../headerHints.js';
@@ -219,7 +220,7 @@ async function saveWeaponForm() {
 function weaponFacts(w) {
   const type = WEAPON_TYPES.find(t => t.id === w.icon);
   return [
-    ['Waffenart', type ? type.label : ''],
+    ['Waffenart', type ? type.label : ''], shortCodeFact('weapon', w.id),
     [w.calibers.length === 1 ? 'Kaliber' : 'Kaliber (Wechselsystem)', w.calibers.join(' · ')],
     ...(store.ballisticsEnabled ? w.calibers.map(c => [`Lauf ${c}`, describeBarrel(getBarrel(w, c))]) : [])
   ];

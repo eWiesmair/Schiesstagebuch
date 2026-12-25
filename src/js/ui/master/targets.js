@@ -7,6 +7,7 @@ import { byId, fillSelect, setFieldOff } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderTargetPreview } from '../targetSvg.js';
 import { createMasterRow, registerMasterKind, renderChoiceButtons, saveMasterRecord, setError, setMasterSummary } from './common.js';
+import { shortCodeFact } from './codes.js';
 import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from '../itemPage.js';
 
 let formInnerScoring = 'x';
@@ -124,7 +125,7 @@ function targetFacts(t) {
       ['Wertung Innenzone', t.innerDiameter ? (t.innerScoring === 'plus' ? `${inner} als eigene Zahl (${t.ringMax})` : `${inner} als X`) : ''],
       ['Spiegel ab Ring', t.blackFrom ? t.blackFrom : 'keiner'], ['Übliches Kaliber', mm(t.caliber)]
     ] : []),
-    ['Kürzel', t.code]
+    shortCodeFact('target', t.id), ['Kennung im Foto-Link', t.code]
   ];
 }
 

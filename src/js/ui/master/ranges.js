@@ -7,6 +7,7 @@ import { byId, fillSelect } from '../dom.js';
 import {
   contactLinks, createMasterRow, EMAIL_ERROR, emptyHint, HOMEPAGE_ERROR, registerMasterKind, saveMasterRecord, setError, setMasterSummary
 } from './common.js';
+import { shortCodeFact } from './codes.js';
 import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from '../itemPage.js';
 
 // Textfelder des Formulars (Land, Distanzen und Öffnungszeiten werden eigens behandelt)
@@ -106,7 +107,7 @@ function openingHoursNode(r) {
 // Detailseite (ui/itemPage.js)
 function rangeFacts(r) {
   return [
-    ['Adresse', formatAddress(r)], ['Distanzen', r.distances.join(', ')], ['Öffnungszeiten', openingHoursNode(r)],
+    ['Adresse', formatAddress(r)], shortCodeFact('range', r.id), ['Distanzen', r.distances.join(', ')], ['Öffnungszeiten', openingHoursNode(r)],
     ['Homepage', r.homepage ? displayHomepage(r.homepage) : ''], ['Telefon', r.phone], ['E-Mail', r.email],
     ['Öffnen', contactLinks({ route: buildMapsRouteUrl(r), homepage: r.homepage, phone: r.phone, email: r.email, name: r.name })]
   ];

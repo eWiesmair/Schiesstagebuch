@@ -5,6 +5,7 @@
 // Bewusst NICHT geteilt (gerätebezogen): automatischer Abgleich, Cloud-Zugang/Schlüssel, letztes Backup, Backup-Erinnerung.
 import { DEFAULT_HOME_OPTIONS, sanitizeHomeOptions } from './homeOptions.js';
 import { DEFAULT_RECORD_OPTIONS, sanitizeRecordOptions } from './record.js';
+import { DEFAULT_SHORT_CODES, sanitizeShortCodes } from './shortCodes.js';
 
 /**
  * key: Meta-/Store-Schlüssel · type: 'boolean' | 'object' (Prüfung im Abgleich) · fallback: Standardwert ·
@@ -15,7 +16,8 @@ export const SHARED_SETTINGS = [
   { key: 'laserEnabled', type: 'boolean', fallback: false, label: 'Laser Academy' },
   { key: 'ballisticsEnabled', type: 'boolean', fallback: false, label: 'Ballistik' },
   { key: 'recordOptions', type: 'object', fallback: DEFAULT_RECORD_OPTIONS, label: 'Optionen des Trainingsnachweises', sanitize: sanitizeRecordOptions },
-  { key: 'homeOptions', type: 'object', fallback: DEFAULT_HOME_OPTIONS, label: 'Startseite', sanitize: sanitizeHomeOptions } // Einstellungen → Startseite
+  { key: 'homeOptions', type: 'object', fallback: DEFAULT_HOME_OPTIONS, label: 'Startseite', sanitize: sanitizeHomeOptions }, // Einstellungen → Startseite
+  { key: 'shortCodes', type: 'object', fallback: DEFAULT_SHORT_CODES, label: 'Kürzel', sanitize: sanitizeShortCodes } // Stammdaten → Kürzel
 ];
 
 export const SHARED_SETTING_KEYS = SHARED_SETTINGS.map(s => s.key);

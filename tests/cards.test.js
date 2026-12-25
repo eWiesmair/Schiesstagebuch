@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildCardLink, createStateFromCard, describeCard, findCardByCode, findSessionForCard, isCardLink, linkForCard, matchesCardOn,
-  normalizeCardCode, normalizeCardDistance, parseCardLink, resolveCard, sanitizeCard, sanitizeCardList, suggestCardCode
+  normalizeCardCode, normalizeCardDistance, parseCardLink, resolveCard, sanitizeCard, sanitizeCardList
 } from '../src/js/core/cards.js';
 import { describeChanges } from '../src/js/core/importPlan.js';
 import { createPlotEdit, insertLinkShots, plotEditResult } from '../src/js/core/plotEdit.js';
@@ -22,7 +22,7 @@ describe('Kürzel der Scheibenkarte', () => {
     expect(normalizeCardCode(' g17 – 25 ')).toBe('G17-25');
     expect(normalizeCardCode('k_1!')).toBe('K-1');
     expect(normalizeCardCode('--')).toBe('');
-    expect(normalizeCardCode('ABCDEFGHIJKLMNOP')).toHaveLength(12);
+    expect(normalizeCardCode('cs2-k-fsv-1000-lp10')).toBe('CS2-K-FSV-1000-LP10'); // früher auf 12 Zeichen gekürzt
   });
   it('finden: genau gleich, sonst die einzige ähnliche (O/0, I/1, Bindestrich)', () => {
     const cards = [{ name: 'G17-25' }, { name: 'K1' }, { name: 'KI' }, { name: 'LP10' }];
@@ -32,11 +32,6 @@ describe('Kürzel der Scheibenkarte', () => {
     expect(findCardByCode(cards, 'K-1')).toBeNull(); // passt auf K1 und KI
     expect(findCardByCode(cards, 'X9')).toBeNull();
     expect(findCardByCode(cards, '')).toBeNull();
-  });
-  it('vorschlagen: Waffe + Distanz, bei Belegtem mit Nummer', () => {
-    expect(suggestCardCode('Glock 17', '25m')).toBe('G17-25');
-    expect(suggestCardCode('Glock 17', '25', [{ name: 'G17-25' }])).toBe('G17-25-2');
-    expect(suggestCardCode('', '25')).toBe('');
   });
 });
 

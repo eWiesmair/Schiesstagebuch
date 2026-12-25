@@ -14,6 +14,7 @@ import { BACKUP_SETTING_DEFAULTS, BACKUP_SETTING_LABELS, normalizeImportedSessio
 import { comboLabel, mergeComboDope } from './combos.js';
 import { byStatus, describeChanges, FIELD_LABELS, formatShareValue, onlyLocalItem, same } from './importPlan.js';
 import { HOME_OPTION_LABELS } from './homeOptions.js';
+import { SHORT_CODE_LABELS } from './shortCodes.js';
 import { formatCount, formatShortDate, plural } from './format.js';
 import { mergeMantisDeletedIds, SHOOTER_META_KEY, SYNC_LIST_KINDS, SYNC_SETTING_KEYS } from './journal.js';
 import { MASTER_LISTS } from './masterLists.js';
@@ -253,10 +254,11 @@ const RECORD_OPTION_LABELS = {
   showClubConfirmation: 'Bestätigung des Vereins', excludedClubIds: 'Abgewählte Vereine'
 };
 // Einstellungen aus mehreren Feldern: Bezeichnung je Feld
-const OPTION_LABELS = { recordOptions: RECORD_OPTION_LABELS, homeOptions: HOME_OPTION_LABELS };
+const OPTION_LABELS = { recordOptions: RECORD_OPTION_LABELS, homeOptions: HOME_OPTION_LABELS, shortCodes: SHORT_CODE_LABELS };
 
 export function settingChanges(key, from, to) {
-  const show = (v) => (typeof v === 'boolean' ? (v ? 'ein' : 'aus') : v === null || v === undefined ? 'nicht gesetzt' : v === 0 ? 'aus' : formatShareValue('', v));
+  const show = (v) => (typeof v === 'boolean' ? (v ? 'ein' : 'aus') : v === null || v === undefined ? 'nicht gesetzt' : v === 0 ? 'aus'
+    : key === 'shortCodes' ? Object.values(v).join(', ') || '—' : formatShareValue('', v));
   const labels = OPTION_LABELS[key];
   if (!labels || !isObject(to)) return [{ field: key, label: 'Wert', from: show(from), to: show(to) }];
   return Object.keys(labels)

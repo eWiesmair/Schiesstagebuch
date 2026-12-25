@@ -11,6 +11,7 @@ import { store } from '../../store.js';
 import { byId, fillDatalist, fillSelect } from '../dom.js';
 import { createMasterRow, emptyHint, groupHeading, registerMasterKind, saveMasterRecord, setError, setMasterSummary } from './common.js';
 import { getSortedAmmo, groupAmmoByCaliber, persistCustomAmmo } from '../ammo.js';
+import { shortCodeFact } from './codes.js';
 import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from '../itemPage.js';
 import { formatPlain } from '../../core/format.js';
 
@@ -176,7 +177,7 @@ function ammoFacts(a) {
     ['Hersteller', a.manufacturer], ['Produktlinie', a.product], ['Kaliber', a.caliber], ['Geschosstyp', a.bulletType],
     ['Gewicht', a.bulletWeight ? `${formatBulletWeight(a.bulletWeight)} / ${formatBulletWeightGrams(a.bulletWeight)}` : ''],
     ['Geschwindigkeit', velocityClassLabel(a.velocityClass)], ['V0', formatVelocity(a.velocity, a.velocityUnit)],
-    ['Stück / Packung', a.packSize], ['Artikel-Nr.', a.articleNo], ['Los-Nr.', a.lotNo], ['Bemerkung', a.remark],
+    shortCodeFact('ammo', a.id), ['Stück / Packung', a.packSize], ['Artikel-Nr.', a.articleNo], ['Los-Nr.', a.lotNo], ['Bemerkung', a.remark],
     ['Ballistik', store.ballisticsEnabled && b ? describeAmmoBallistics(b) : '']
   ];
 }
