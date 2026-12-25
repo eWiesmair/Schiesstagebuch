@@ -20,7 +20,15 @@
 Ohne Schreibzugriff: kompletten Inhalt als kopierbaren Markdown-Codeblock ausgeben.
 Reine Fragen/Analysen ohne Code-Änderung lösen kein Update aus.
 
-**Stil:** Rein faktisch, Stichpunkte, maximale Informationsdichte, kein Fülltext, max. ~80 Zeilen.
+**Stil:** Rein faktisch, Stichpunkte, maximale Informationsdichte, kein Fülltext.
+
+**Umfang** (geprüft durch `tests/handoff.test.js`; Grenze nicht anheben, um den Test grün zu bekommen):
+- Höchstens **80 Zeilen und 8 KB**.
+- Nur Laufendes und die **letzten 3 Themen**, je höchstens 2 Zeilen mit PR-Nummer.
+- Kommt ein Thema dazu, fällt das älteste heraus. Vorher Dauerhaftes (Entscheidungen, Verworfenes, Bauregeln) nach
+  `docs/Entscheidungen.md` und Offenes nach `docs/Offene-Themen.md` übertragen.
+- Nichts doppelt: Steht es in `docs/` oder README, genügt ein Verweis.
+- Vor Arbeiten an einem Bereich dessen Abschnitt in `docs/Entscheidungen.md` lesen.
 
 **Pflichtstruktur:**
 ```markdown
@@ -28,17 +36,16 @@ Reine Fragen/Analysen ohne Code-Änderung lösen kein Update aus.
 - **Datum:** YYYY-MM-DD | **Branch/Tag:** `<name>` | **Status:** `<stabil | in Arbeit | defekt>`
 
 ## Aktueller Stand
-- Lauffähige und verifizierte Funktionen.
+- Letzte 3 Themen, lauffähig und verifiziert.
 
 ## Relevante Dateien
 - `pfad/datei`: Rolle / letzte Änderung.
 
 ## Entscheidungen & verworfene Ansätze
-- Feste Architektur-/Logikentscheidungen (inkl. Grund).
-- Verworfene Ansätze (zur Vermeidung von Wiederholungen).
+- Nur zu laufenden Themen (inkl. Grund); alles Dauerhafte steht in `docs/Entscheidungen.md`.
 
 ## Offene Punkte & bekannte Bugs
-- Konkrete Fehler, Einschränkungen, fehlende Tests.
+- Konkrete Fehler; Übriges steht in `docs/Offene-Themen.md`.
 
 ## Nächster Schritt
 - Exakter Einstiegspunkt für die nächste Sitzung.
