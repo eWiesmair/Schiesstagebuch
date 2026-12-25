@@ -27,6 +27,7 @@ const USAGE_KINDS = new Set(['weapon', 'ammo', 'optic', 'target', 'profile', 'ra
  *   kind (wie core/masterRemoval.js), label („Waffe“), newTitle („Neue Waffe“), listView ('master' | 'proof'),
  *   header (Titel im App-Kopf), formId, find(id) → Datensatz | null, title(rec), facts(rec) → [[Beschriftung, Wert]]
  *   (leere Werte entfallen; Wert Text oder Element), extra?(rec) → Element | null (Vorschau, Links),
+ *   card?(rec, host) zeichnet eine eigene Karte unter den Angaben (Wartung der Waffe),
  *   open(id | null) füllt und zeigt das Formular, close() blendet es aus, remove?(id) Löschen mit Rückfrage,
  *   canRemove?(rec), save() speichert das Formular (auch per Enter), section? (Abschnitt der Liste, der beim Bearbeiten im Hintergrund aufklappt – beim Zurückkommen
  *   ist er offen; Nutzer E1 A, 2026-12-20)
@@ -108,12 +109,20 @@ function leaveEdit() {
   goBack(def);
 }
 
+const DISCARD_QUESTION = ['Änderungen verwerfen?', 'Die Änderungen sind noch nicht gespeichert und gehen verloren.'];
+const DISCARD_LABELS = { okLabel: 'Verwerfen', cancelLabel: 'Weiter bearbeiten' };
+
+/** Sprung aus dem App-Kopf zu einem anderen Datensatz: offenes Formular mit Änderungen erst nach Rückfrage verlassen */
+export function confirmLeaveRecord(next) {
+  if (store.activeView === 'item' && isRecordDirty()) openConfirm(...DISCARD_QUESTION, next, DISCARD_LABELS);
+  else next();
+}
+
 /** Abbrechen, Zurück, Escape im Formular: bei ungespeicherten Änderungen erst nachfragen */
 export function cancelRecordEdit() {
   if (!current || !current.editing) return;
   if (!isRecordDirty()) { leaveEdit(); return; }
-  openConfirm('Änderungen verwerfen?', 'Die Änderungen sind noch nicht gespeichert und gehen verloren.', leaveEdit,
-    { okLabel: 'Verwerfen', cancelLabel: 'Weiter bearbeiten' });
+  openConfirm(...DISCARD_QUESTION, leaveEdit, DISCARD_LABELS);
 }
 
 /** Zurück-Knopf und Escape der Seite */
@@ -221,6 +230,10 @@ function renderDetail(def, rec) {
   if (node) extra.appendChild(node);
   extra.classList.toggle('hidden', !node);
   renderFacts(def.facts(rec));
+  const card = byId('itemCard');
+  card.innerHTML = '';
+  if (def.card) def.card(rec, card);
+  card.classList.toggle('hidden', !card.childElementCount);
   renderUsage(def.kind, current.id);
   byId('btnItemDelete').classList.toggle('hidden', !def.remove || !def.canRemove(rec));
   byId('btnItemEdit').classList.toggle('col-span-2', !def.remove || !def.canRemove(rec));

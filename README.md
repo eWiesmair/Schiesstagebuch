@@ -200,7 +200,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   „Runde 3“ bei neu → alt), die Siegerehrung nach den Bewerben des Tages. Antippen öffnet die **Ansicht** des Eintrags – schreibgeschützt
   mit Grafik, Eckdaten, Bewerbsbericht und Treffern; dort Bearbeiten, PNG, Als Vorlage und Löschen
 - **Stammdaten** – Waffen (Name, ein oder mehrere Kaliber – z. B. Wechselsystem 9×19 + .22lr, im Setup per
-  Schnellauswahl; Waffenart → Waffen-Icon; nach Waffenart gruppiert), Munition
+  Schnellauswahl; Waffenart → Waffen-Icon; nach Waffenart gruppiert; **Wartung** auf der Detailseite, siehe unten), Munition
   (Hersteller, Produktlinie, Kaliber, Geschosstyp, Gewicht in gr mit Umrechnung in g, **Geschwindigkeitsklasse**
   Subsonic/SV/HV/Hyper, V0 in fps oder m/s mit Umrechnung, Stück je Packung, Artikel-Nr., **Los-Nr.** – das Los
   gehört zur Bezeichnung, „Als neue Munition speichern“ legt ein neues Los an; nach Kaliber gruppiert),
@@ -229,6 +229,13 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   die eingebaute Vorlage (nur im Eintrag). Bestehende Wertungsmodi und Scheiben bleiben unverändert.
   Ältere Wertungsmodi und Einträge (Art der Zielscheibe + Höchstwert) werden der passenden Vorlage zugeordnet;
   Sonderwerte ohne Vorlage fallen auf die Standardwertung der Art zurück (höhere Treffer entfallen).
+  **Wartung einer Waffe** (Karte auf der Detailseite): „+ Wartung eintragen“ mit Art (Reinigung, Teil getauscht, Service,
+  Sonstiges), Kaliber bei Wechselsystemen, Datum und Notiz. Die App zählt aus dem Tagebuch die Schüsse seit der letzten Reinigung
+  je Kaliber (Training, Bewerb und Weiterbildung; DryFire nicht; Einträge ohne Schusszahl werden genannt, darum „ca.“) und seit
+  jeder Wartung. Schüsse vom Tag der Wartung zählen als davor. Nur „Reinigung“ setzt den Zähler zurück. Im Waffen-Formular
+  (freiwillig): **Reinigung fällig nach** Schuss und/oder Monaten – was zuerst eintritt – und **Schuss vor der App** je Kaliber.
+  Ist eine Reinigung fällig, erscheinen ein **Symbol rechts oben im App-Kopf** (Tippen öffnet die Waffe, bei mehreren die Liste)
+  und „⚠ Reinigung“ auf der Startseite bei den Stammdaten; ohne eingetragene Reinigung gibt es keinen Hinweis.
   Einträge sind über **eindeutige IDs** mit Waffe, Munition, Schießstand und Wertungsmodus verknüpft: Wird ein Datensatz
   umbenannt (oder die Waffenart geändert), übernehmen alle Einträge die Änderung automatisch. Ältere Einträge ohne ID
   werden beim Start einmalig über den Namen zugeordnet. **Stammdaten löschen** (alle Arten gleich, `core/masterRemoval.js`):
@@ -309,7 +316,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Kaliber und Faktor). Die Disziplin ergibt sich aus dem Eintrag, es ist nichts anzulegen; Werte verschiedener
   Disziplinen werden nie gemischt.
   - **Übersicht:** Einträge, Schüsse, Disziplinen (zuletzt geschossene zuerst) mit Treffpunkt auf kleiner Scheibe, Ø und
-    „besser / gleich / schwächer“; darunter die Schüsse je Waffe für Wartung und Laufbelastung.
+    „besser / gleich / schwächer“; darunter die Schüsse je Waffe (Training, Bewerb – auch ohne Ablauf – und Weiterbildung) für Wartung und Laufbelastung.
   - **Disziplin öffnen:** Einschätzung in Worten (letzte 5 Einträge gegen die 5 davor, ab 6 Einträgen): Ø, Streuung,
     ob der Treffpunkt gewandert ist, wie viele Ringe ein mittiger Treffpunkt brächte, bei Langwaffen die Visierkorrektur.
     Dazu alle Treffer auf einer Scheibe (letzte / davor / alle, Training / Bewerb), Verlauf je Eintrag (Punkt antippen
@@ -465,6 +472,7 @@ src/
       record.js       Trainingsnachweis (Zeitraum, Filter, Druck-HTML); sensor.js MantisX-Daten; navStack.js Zurück-Verlauf
       competition.js  Name, Platzierung, Gesamtergebnis (Siegerehrung, Bewerb ohne Ablauf), Bericht/Notiz
       weapons.js      Stammdaten Waffen: Kaliber, Waffenart (Icon), Laufdaten je Kaliber, Munition zur Waffe, Übernahme in den Eintrag
+      maintenance.js  Waffen-Wartung: Datensatz prüfen, Schüsse seit der letzten Reinigung je Kaliber, Fälligkeit, Texte
       profiles.js     Stammdaten Wertungsmodi: Wertung, Zielscheiben-Icon, Scheibe, Standard-Wertungsmodi, Übernahme in den Eintrag
       optics.js       Stammdaten Optik (Ballistik): Datensatz, Winkel lesen (mrad/MOA/cm auf 100 m), Optik-Katalog
       reticles.js     Absehen-Katalog (Ballistik): Einheit, Bildebene, Kalibrierung, Haltemarken, Maße zum Zeichnen
@@ -544,13 +552,14 @@ src/
                       dopeCardExport (Tafel als Bild/Druck), dope (Messpunkte), truing (Abgleich), weatherDialog (Wetter per Knopf)
       master.js       Stammdaten-Ansicht (Einstieg)
       itemPage.js     Datensatz-Seite: Details, Bearbeiten, Zurück/Rückfrage, „Verwendet in“ (Arten melden sich mit registerRecordKind an)
-      master/         common (Listenzeile, Löschen), weapons, optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), combos (Kombinationen + Kontrolltabelle), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, cards (Scheibenkarten + Druckbogen), people, ranges, ammo (Munition); Auswahl der Munition im Editor: ui/ammo.js
+      master/         common (Listenzeile, Löschen), weapons, maintenance (Wartung der Waffe: Karte, Fenster, Formular-Felder), optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), combos (Kombinationen + Kontrolltabelle), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, cards (Scheibenkarten + Druckbogen), people, ranges, ammo (Munition); Auswahl der Munition im Editor: ui/ammo.js
       dom.js          byId, Auswahlfelder füllen (fillSelect, „nicht in den Stammdaten“); persist.js Speichern mit Fehlerhinweis;
                       export.js = PNG-Export der drei Bilder, Vollbild-Vorschau (Zoom); download.js = Teilen-Menü bzw. Download;
                       shotPlot.js = Trefferbild-Dialog, shotLink.js = Treffer per Link und Auftrag für die KI-App;
                       cardLink.js = Scheibenkarte → passender oder neuer Eintrag, Karte wählen;
                       router.js = Wechsel der Ansichten (switchView); jede Ansicht meldet ihr Zeichnen mit registerView an,
                       refreshView zeichnet eine offene Ansicht neu (der Router importiert keine Ansicht);
+                      headerHints.js = Hinweis-Symbole im App-Kopf, nur solange etwas ansteht (Anmeldung mit registerHeaderHint);
                       Ereignisse: jeder Bereich verbindet seine Knöpfe selbst (bind…Events), editorEvents.js = Editor,
                       editorChange.js = Editor-Bausteine (laden, Rückfragen, Änderung übernehmen), roundsGrid.js = Treffer-Raster,
                       editor.js = Status/Tabs, editorSetup.js = Setup (Waffe, Stand, Distanz, Wertungsmodus),

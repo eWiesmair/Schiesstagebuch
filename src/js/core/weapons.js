@@ -1,7 +1,8 @@
-// Stammdaten Waffen: Name, Kaliber (Wechselsystem), Waffenart (Icon) und Laufdaten je Kaliber (Ballistik); dazu die
+// Stammdaten Waffen: Name, Kaliber (Wechselsystem), Waffenart (Icon), Laufdaten je Kaliber (Ballistik) und Wartung (maintenance.js); dazu die
 // Übernahme in einen Eintrag und die passende Munition zur gewählten Waffe.
 import { extractCaliberFromWeaponName, normalizeCaliber, sortAmmo } from './ammo.js';
 import { cleanText, formatPlain, sortByName } from './format.js';
+import { sanitizeWeaponMaintenance } from './maintenance.js';
 import { createId, parseDecimal, sanitizeList, toNumberOrNull } from './util.js';
 
 export const WEAPON_TYPES = [
@@ -101,7 +102,7 @@ export function sanitizeWeapon(raw) {
   };
   const barrels = sanitizeBarrels(raw.barrels, calibers);
   if (barrels.length) weapon.barrels = barrels;
-  return weapon;
+  return Object.assign(weapon, sanitizeWeaponMaintenance(raw, calibers));
 }
 
 // Entfernt leere und doppelte Namen, vergibt fehlende/doppelte IDs.

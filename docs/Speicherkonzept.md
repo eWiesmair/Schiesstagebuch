@@ -122,7 +122,7 @@ z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 | `appVersion`, `appBuildDate` | erstellende App-Version (fehlt bei älteren Backups) | nur Info |
 | `exportedAt` | Zeitpunkt des Exports | nur Info |
 | `sessions` | Einträge (Store `sessions`, inkl. Einzelschüsse `laserShots`/`mantisShots` der Durchgänge) | Abgleich-Dialog: neue angehakt; geänderte nach `updatedAt` („Backup neuer“ angehakt, „Gerät neuer“ nicht) |
-| `customWeapons`, `customAmmo`, `customRanges`, `targets`, `scoringProfiles`, `clubs` | Stammdaten (Meta gleichen Namens; Waffen ggf. mit `barrels`, Munition mit `ballistics`) | Abgleich-Dialog (Zeiten aus `changedAt`; ohne Zeiten „Unterschied“, nicht angehakt) |
+| `customWeapons`, `customAmmo`, `customRanges`, `targets`, `scoringProfiles`, `clubs` | Stammdaten (Meta gleichen Namens; Waffen ggf. mit `barrels` und Wartung (`maintenance`, `shotsBefore`, `cleanAfterShots`, `cleanAfterMonths`), Munition mit `ballistics`) | Abgleich-Dialog (Zeiten aus `changedAt`; ohne Zeiten „Unterschied“, nicht angehakt) |
 | `customOptics` | Optiken der Funktion „Ballistik“ (Meta gleichen Namens; fehlt bei älteren Backups) | Abgleich-Dialog |
 | `customCombos` | Kombinationen der Funktion „Ballistik“ mit Messpunkten `dope` und Abgleich `truing` (Meta gleichen Namens; fehlt bei älteren Backups) | Abgleich-Dialog für Name, Abgleich und „im Abgleich verwenden“; fehlende Messpunkte kommen immer dazu (auch ohne Häkchen) |
 | `targetCards` | Scheibenkarten (Meta gleichen Namens; fehlt bei älteren Backups) | Abgleich-Dialog |

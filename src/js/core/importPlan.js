@@ -4,6 +4,7 @@
 import { formatCount, formatShortDate } from './format.js';
 import { stableStringify } from './journal.js';
 import { getOpeningRows } from './ranges.js';
+import { formatMaintenanceValue } from './maintenance.js';
 import { sanitizeTruing } from './combos.js';
 
 export const same = (a, b) => stableStringify(a) === stableStringify(b);
@@ -48,6 +49,7 @@ export const FIELD_LABELS = {
   weaponId: 'Waffe', opticId: 'Optik', ammoId: 'Munition', sightHeightMm: 'Visierhöhe (mm)', zeroDistanceM: 'Fleck (m)',
   zeroTempC: 'Temperatur Fleck (°C)', zeroPressureHpa: 'Luftdruck Fleck (hPa)', measuredV0: 'V0 gemessen (m/s)',
   rangeId: 'Schießstand', distance: 'Distanz',
+  maintenance: 'Wartung', shotsBefore: 'Schuss vor der App', cleanAfterShots: 'Reinigung nach (Schuss)', cleanAfterMonths: 'Reinigung nach (Monaten)',
   truing: 'Abgleich', dopeUse: 'Im Abgleich verwendet',
   date: 'Datum', type: 'Art', authority: 'Behörde', person: 'Person', reference: 'Aktenzeichen', subject: 'Betreff',
   result: 'Ergebnis', followUp: 'Wiedervorlage', note: 'Notiz',
@@ -65,6 +67,7 @@ export function formatValue(field, value, refs = {}) {
     const v = t.kind === 'v0' ? `V0 ${String(t.v0).replace('.', ',')} m/s` : `BC-Faktor ${String(t.bcFactor).replace('.', ',')}`;
     return t.at ? `${v} (${formatShortDate(t.at)})` : v;
   }
+  if (field === 'maintenance' || field === 'shotsBefore') return formatMaintenanceValue(field, value);
   const refList = { weaponId: refs.weapons, opticId: refs.optics, ammoId: refs.ammo, targetId: refs.targets, rangeId: refs.ranges }[field];
   if (refList) {
     const rec = refList.find(r => r.id === value);

@@ -5,6 +5,7 @@ import { buildSetup } from '../src/js/core/ballistics/shots.js';
 import { SESSION_TYPE_IDS } from '../src/js/core/constants.js';
 import { buildDemoData, demoBlockedReason, isDemoFile, resolveDemoDates } from '../src/js/core/demo.js';
 import { disciplineTrend, groupByDiscipline } from '../src/js/core/disciplines.js';
+import { getWeaponsDueForCleaning } from '../src/js/core/maintenance.js';
 import { MASTER_LISTS } from '../src/js/core/masterLists.js';
 import { DEFAULT_SCORING_PROFILES } from '../src/js/core/profiles.js';
 import { resolveSessionRefs } from '../src/js/core/refs.js';
@@ -51,6 +52,11 @@ describe('Demo-Datei (public/vorlagen/demo.json, node scripts/demo.mjs)', () => 
     expect(new Set(sessions.map(s => s.scoringMode))).toEqual(new Set(['rings', 'ipsc', 'plates']));
     expect(sessions.some(isLaserEntry)).toBe(true);
     expect(sessions.some(s => s.sensorRuns.some(r => r.mantisShots))).toBe(true);
+  });
+
+  it('Wartung: die Pistole ist zur Reinigung fällig, die Büchse nicht', () => {
+    expect(meta.customWeapons.filter(w => w.maintenance).map(w => w.name)).toEqual(['Demo-Büchse', 'Demo-Pistole']);
+    expect(getWeaponsDueForCleaning(meta.customWeapons, sessions, TODAY).map(w => w.name)).toEqual(['Demo-Pistole']);
   });
 
   it('Verweise passen: Einträge zu den Stammdaten, Ringwerte zur Lage, Kombination vollständig', () => {

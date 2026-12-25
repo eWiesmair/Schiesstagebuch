@@ -7,6 +7,7 @@ import { clampFutureTimestamps, upgradeSessionSummary } from '../core/session.js
 import { store } from '../store.js';
 import { fillDatalist } from './dom.js';
 import { saveDraftToLocal } from './draft.js';
+import { renderHeaderHints } from './headerHints.js';
 import { refreshView } from './router.js';
 
 const masterData = () => ({ weapons: store.customWeapons, ammo: store.customAmmo, ranges: store.customRanges });
@@ -99,4 +100,5 @@ export function renderSessionViews() {
   // Vorschläge für den Bewerbsnamen aus den bisherigen Einträgen
   fillDatalist('competitionNameDatalist', store.sessions.map(s => String(s.competitionName || '').trim()).sort());
   refreshView('home', 'logbook', 'stats', 'backup');
+  renderHeaderHints(); // z. B. Reinigung fällig
 }

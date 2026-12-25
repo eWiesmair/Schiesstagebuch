@@ -157,6 +157,26 @@ describe('Backup einspielen: Stammdaten', () => {
     expect(restore(empty({ customOptics }), old).meta.customOptics).toBeUndefined();
   });
 
+  it('Wartung der Waffe übersteht Export und Einspielen; der Abgleich-Dialog nennt den Unterschied', () => {
+    const mine = {
+      id: 'w1', name: 'Testpistole', icon: 'pistol', calibers: ['9×19', '.22 lr'],
+      maintenance: [{ id: 'm1', date: '2026-11-05', type: 'cleaning', caliber: '9×19', note: '' }, { id: 'm2', date: '2026-09-02', type: 'part', caliber: '', note: 'Schlagfeder' }],
+      shotsBefore: [{ caliber: '9×19', shots: 1200 }], cleanAfterShots: 500, cleanAfterMonths: 6
+    };
+    const file = backup({ customWeapons: [mine] });
+    expect(restore(empty(), file).meta.customWeapons).toEqual([mine]);
+    const local = { id: 'w1', name: 'Testpistole', icon: 'pistol', calibers: ['9×19', '.22 lr'] };
+    const res = planBackupRestore(empty({ customWeapons: [local] }), file, { nowIso: NOW });
+    expect(cat(res, 'customWeapons').items[0].changes.map(c => [c.label, c.from, c.to])).toEqual([
+      ['Wartung', '—', '2 Wartungen, zuletzt 05.11.2026'], ['Schuss vor der App', '—', '9×19: 1.200'],
+      ['Reinigung nach (Schuss)', '—', '500'], ['Reinigung nach (Monaten)', '—', '6']
+    ]);
+    // Backup einer älteren App-Version ohne Wartung, nicht angehakt: die Wartung auf dem Gerät bleibt
+    const old = planBackupRestore(empty({ customWeapons: [mine] }), backup({ customWeapons: [local] }), { nowIso: NOW });
+    expect(cat(old, 'customWeapons').items[0].preselect).toBe(false);
+    expect(apply(empty({ customWeapons: [mine] }), backup({ customWeapons: [local] }), old, defaultShareSelection(old.plan)).meta).toEqual({});
+  });
+
   it('Behördenkontakte: neuer/älter nach eigenem updatedAt', () => {
     const entry = (o) => ({ authority: 'BH Linz', date: '2026-05-01', type: 'check', ...o });
     const local = [entry({ id: 'a', subject: 'alt', updatedAt: '2026-01-01T00:00:00Z' }), entry({ id: 'b', subject: 'lokal', updatedAt: '2026-05-01T00:00:00Z' })];
