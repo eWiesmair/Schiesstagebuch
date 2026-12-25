@@ -120,7 +120,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
   Stammdaten werden entfernt. Ohne Häkchen bleibt er und kommt auch in der Cloud wieder.
 - **Was wird abgeglichen?** Einträge, Waffen, Munition, Optiken, Kombinationen, Schießstände, Wertungsmodi, Scheibenkarten, Vereine, Behördenkontakte,
   Schützendaten, MantisX-IDs gelöschter Einträge (damit der CSV-Import sie auf keinem Gerät erneut anlegt),
-  Einstellungen (MantisX-, Laser-Academy- und Ballistik-Freigabe, Optionen des Trainingsnachweises, Startseite;
+  Einstellungen (MantisX-, Laser-Academy- und Ballistik-Freigabe, Optionen des Trainingsnachweises, Startseite, Kürzel;
   wie alles andere: eindeutig automatisch, sonst im Dialog). **Nicht:** gerätebezogene Einstellungen (automatischer Abgleich, Cloud-Zugang,
   letztes Backup, Backup-Erinnerung), ungespeicherter Entwurf, Papierkorb.
 - **Kontrolle:** Einstellungen → **Cloud & Datenbank → „Cloud-Stand prüfen“** zeigt je Datenart, wie viele

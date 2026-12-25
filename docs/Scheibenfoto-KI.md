@@ -62,12 +62,17 @@ Fotos ohne Netz am Stand: später zu Hause an Claude bzw. Gemini schicken; die L
 
 ## Scheibenkarten: der richtige Eintrag von selbst
 
-Eine **Scheibenkarte** steht für eine fertige Kombination aus Schießstand, Waffe, Kaliber, Distanz und Scheibe (optional
-Munition). Sie liegt ausgedruckt neben den Ringen im Bild; die KI liest das große **Kürzel** (z. B. „G17-25“) und gibt es
-im Link als `karte` weiter.
+Eine **Scheibenkarte** steht für eine fertige Kombination aus Waffe, Kaliber, Schießstand, Distanz und Scheibe (optional
+Munition). Sie liegt ausgedruckt neben den Ringen im Bild; die KI liest das große **Kürzel** (z. B. „CS2-K-FSV-25-P10“) und
+gibt es im Link als `karte` weiter.
 
-1. **Stammdaten → Scheibenkarten → „+ Neue Karte“**: Stand, Waffe, Kaliber, Distanz und Scheibe wählen. Das Kürzel schlägt die
-   App vor; soll niemand die Waffe erkennen, z. B. „K1“ eintragen.
+Das Kürzel setzt die App zusammen: **Waffe-Kaliber-Stand-Distanz-Scheibe**, immer fünf Teile, Distanz bis 9999 m. Die Teile stehen
+unter **Stammdaten → Kürzel** (je bis zu 6 Buchstaben und Ziffern; graue sind Vorschläge). Ändert sich eines, heißen die
+Karten damit sofort um und die App sagt, wie viele neu zu drucken sind. Soll niemand die Waffe erkennen, dort ein neutrales
+Kürzel vergeben. Der Schlüssel gilt auch ohne angelegte Karte (Link, QR-Code), sofern alle Teile vergeben sind.
+
+1. **Stammdaten → Scheibenkarten → „+ Neue Karte“**: Stand, Waffe, Kaliber, Distanz und Scheibe wählen. Das Kürzel
+   steht darunter; noch nicht vergebene Teile legt die App beim Speichern an.
 2. **„Druckbogen speichern“**: A4-Bild mit bis zu 10 Karten (85 × 55 mm) und Schnittlinien. In Originalgröße drucken.
 3. **Auftrag neu kopieren** (Einstellungen → Funktionen → KI-Scheibenfoto) und im Claude-Projekt bzw. Gemini-Skill ersetzen – nach
    jeder neuen oder geänderten Karte. Der Auftrag enthält nur Kürzel und Scheibe der Karten, nicht Waffe oder Stand.
@@ -128,15 +133,15 @@ den Spiegel und alle Treffer, „Ganze Scheibe“ zeigt bis Ring 1.
 | Teil | Bedeutung |
 |---|---|
 | `v` | Format-Version (1). Höhere Versionen weist die App mit dem Hinweis „App aktualisieren“ ab |
-| `scheibe` | Kürzel der Scheibe aus den Stammdaten, z. B. `praezision`, `duell`, `lp` (optional; auch `luftpistole`, `precision`) |
+| `scheibe` | „Kennung im Foto-Link“ der Scheibe aus den Stammdaten (nicht das Karten-Kürzel), z. B. `praezision`, `duell`, `lp` (optional; auch `luftpistole`, `precision`) |
 | `max` | Höchstwert der Wertung (optional), wählt unter Scheiben mit gleichem Kürzel, z. B. `11` = „Präzision 1–11“ |
 | `kal` | Geschossdurchmesser in mm (optional, 4–13) |
 | `serie` | Runde 1–20 (optional; ohne: nächste freie Runde) |
-| `karte` | Kürzel der Scheibenkarte (optional), z. B. `G17-25`; bestimmt den Eintrag |
+| `karte` | Kürzel der Scheibenkarte (optional), z. B. `CS2-K-FSV-25-P10`; bestimmt den Eintrag |
 | `datum` | Tag des Fotos `JJJJ-MM-TT` (optional, sonst heute); ungültig oder in der Zukunft → heute, mit Hinweis |
 | `t` | Treffer `x,y` in mm, mit `;` getrennt, höchstens 20, Werte über ±400 mm werden übersprungen |
 
-Im QR-Code einer Scheibenkarte steht `…/Schiesstagebuch.html#start?karte=G17-25`.
+Im QR-Code einer Scheibenkarte steht `…/Schiesstagebuch.html#start?karte=CS2-K-FSV-25-P10`.
 
 Die Daten stehen nach dem `#` und werden deshalb nicht an GitHub übertragen. Die App entfernt den Link nach dem
 Übernehmen aus der Adresse, damit er beim Neuladen nicht erneut greift. Das Einfügefeld findet `#treffer?…` bzw.

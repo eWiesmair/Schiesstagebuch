@@ -291,6 +291,16 @@ describe('Backup einspielen: Schützendaten, Einstellungen, MantisX', () => {
     expect(cat(planBackupRestore(empty({ settings: { homeOptions: null } }), backup({ homeOptions: { entries: 3, trends: 3 } }), { nowIso: NOW }), 'settings')).toBeUndefined();
   });
 
+  it('Kürzel (shortCodes): Änderungen je Art, Übernahme als Ganzes', () => {
+    const codes = (weapon, range = {}) => ({ weapon, caliber: {}, range, target: {}, ammo: {} });
+    const file = backup({ shortCodes: codes({ w1: 'CS2', w2: 'G17' }, { r1: 'FSV' }) });
+    const current = empty({ settings: { shortCodes: codes({ w1: 'CS2' }, { r1: 'FSV' }) } });
+    const res = planBackupRestore(current, file, { nowIso: NOW });
+    expect(cat(res, 'settings').items[0]).toMatchObject({ name: 'Kürzel', changes: [{ field: 'weapon', label: 'Kürzel Waffen', from: 'CS2', to: 'CS2, G17' }] });
+    const fresh = planBackupRestore(empty({ settings: { shortCodes: null } }), file, { nowIso: NOW });
+    expect(apply(empty(), file, fresh, defaultShareSelection(fresh.plan)).settings.shortCodes.weapon).toEqual({ w1: 'CS2', w2: 'G17' });
+  });
+
   it('MantisX-Löschliste: Info-Zeile, wird immer vereinigt (nichts geht verloren)', () => {
     const file = backup({ mantisDeletedIds: ['200', '300', 'x'] });
     const current = empty({ mantisDeletedIds: ['100', '300'] });

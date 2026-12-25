@@ -111,12 +111,13 @@ export function bindMasterSections() {
 // Jede Liste meldet ihr Zeichnen über registerMasterKind an, der Editor über registerRenderer('editor', …).
 const RENDERERS = new Map();
 const DEPENDENTS = {
-  customWeapons: ['customCombos', 'targetCards', 'editor'],
-  customAmmo: ['customCombos', 'editor'],
+  customWeapons: ['customCombos', 'targetCards', 'shortCodes', 'editor'],
+  customAmmo: ['customCombos', 'shortCodes', 'editor'],
   customOptics: ['customCombos'],
-  targets: ['scoringProfiles', 'targetCards', 'editor'],
+  targets: ['scoringProfiles', 'targetCards', 'shortCodes', 'editor'],
   scoringProfiles: ['editor'],
-  customRanges: ['targetCards', 'editor']
+  customRanges: ['targetCards', 'shortCodes', 'editor'],
+  targetCards: ['shortCodes'] // Vorschläge aus den Karten
 };
 
 /** Zeichnen anmelden; view: Ansicht, in der die Liste steht ('master' = Stammdaten, sonst z. B. 'proof', 'editor') */

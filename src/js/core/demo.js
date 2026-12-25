@@ -28,13 +28,14 @@ export function resolveDemoDates(value, todayIso) {
   return value;
 }
 
-/** Datei → { sessions, meta } im aktuellen Speicherformat (Meta: Stammdaten, Schütze, eingeschaltete Funktionen). */
+/** Datei → { sessions, meta } im aktuellen Speicherformat (Meta: Stammdaten, Schütze, eingeschaltete Funktionen, Kürzel). */
 export function buildDemoData(parsed, todayIso) {
   const demo = resolveDemoDates(parsed, todayIso);
   const meta = Object.fromEntries(MASTER_LISTS.map(({ key, sanitize }) => [key, sanitize(demo[key])]));
   meta[SHOOTER_META_KEY] = sanitizeShooter(demo[SHOOTER_META_KEY]);
-  SHARED_SETTINGS.filter(s => s.type === 'boolean').forEach(({ key }) => {
-    if (demo.settings && demo.settings[key] === true) meta[key] = true;
+  SHARED_SETTINGS.forEach(({ key, type, sanitize }) => {
+    const value = demo.settings && demo.settings[key];
+    if (type === 'boolean' ? value === true : value) meta[key] = type === 'boolean' ? true : sanitize(value);
   });
   return { sessions: demo.entries.map(raw => normalizeImportedSession(raw)).filter(Boolean), meta };
 }

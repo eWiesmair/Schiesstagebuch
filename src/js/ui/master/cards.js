@@ -1,10 +1,8 @@
-// Stammdaten: Scheibenkarten (Stand + Waffe + Kaliber + Distanz + Scheibe je Kürzel) mit Vorschau und Druckbogen.
+// Stammdaten: Scheibenkarten (Waffe + Kaliber + Stand + Distanz + Scheibe; das Kürzel setzt die App zusammen) mit Vorschau und Druckbogen.
 import { normalizeCaliber } from '../../core/ammo.js';
 import { CARDS_PER_SHEET, drawCardImage, drawCardSheet } from '../../core/canvas/cardSheet.js';
-import {
-  buildCardLink, describeCard, findCardByCode, normalizeCardCode, normalizeCardDistance, resolveCard, sanitizeCard,
-  sanitizeCardList, suggestCardCode
-} from '../../core/cards.js';
+import { buildCardLink, describeCard, findCardByCode, normalizeCardDistance, resolveCard, sanitizeCard, sanitizeCardList } from '../../core/cards.js';
+import { adoptSuggestions, buildCardKey, cardCodeIds, findSameCard, SHORT_CODE_KINDS } from '../../core/shortCodes.js';
 import { compareAlphanumeric, sortByName } from '../../core/format.js';
 import { getTodayIso } from '../../core/model.js';
 import { getRangeMeterDistances } from '../../core/ranges.js';
@@ -15,6 +13,7 @@ import { addOption, byId, fillSelect } from '../dom.js';
 import { canvasToBlob, shareOrDownload } from '../download.js';
 import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from '../itemPage.js';
 import { getAppUrl } from '../shotLink.js';
+import { currentShortCodes, saveShortCodes } from './codes.js';
 import { createMasterRow, emptyHint, registerMasterKind, saveMasterRecord, setError, setMasterSummary } from './common.js';
 
 const printCard = (card) => ({ code: card.name, link: buildCardLink(getAppUrl(), card.name) });
@@ -47,8 +46,6 @@ async function saveCardSheet(index = 0) {
 }
 
 /* -------------------------------- Formular -------------------------------- */
-let codeEdited = false; // Kürzel von Hand geändert → kein Vorschlag mehr
-
 // Auswahl füllen; gespeicherter Wert, der fehlt, bleibt als „(nicht mehr vorhanden)“ wählbar
 function fillCardSelect(id, options, value, first = null) {
   const sel = byId(id);
@@ -63,7 +60,7 @@ function fillCaliberAndAmmo(caliber, ammoId) {
   const calibers = (selectedWeapon() || { calibers: [] }).calibers;
   const options = calibers.map(c => [c, c]);
   if (caliber && !calibers.includes(caliber)) options.push([caliber, caliber]);
-  fillCardSelect('cardFormCaliber', options, caliber, { text: '– ohne Kaliber –' });
+  fillCardSelect('cardFormCaliber', options, caliber, { text: '– kein Kaliber angelegt –' });
   const key = normalizeCaliber(byId('cardFormCaliber').value);
   const ammo = store.customAmmo.filter(a => !key || normalizeCaliber(a.caliber) === key)
     .map(a => [a.id, a.name]).sort((a, b) => compareAlphanumeric(a[1], b[1]));
@@ -77,11 +74,14 @@ function suggestDistance() {
   if (!input.value.trim() && list.length === 1) input.value = list[0].replace('m', '');
 }
 
-function suggestCode() {
-  if (codeEdited) return;
-  const others = store.targetCards.filter(c => c.id !== currentRecordId());
-  const weapon = selectedWeapon();
-  byId('cardFormName').value = weapon ? suggestCardCode(weapon.name, byId('cardFormDistance').value, others) : '';
+// Kürzel der Karte und welche Teile dabei erst vergeben werden
+function renderCardKey() {
+  const { key, added } = buildCardKey(readCard(), currentShortCodes());
+  byId('cardFormKey').textContent = key || '–';
+  const one = (kind) => SHORT_CODE_KINDS.find(k => k.kind === kind).one;
+  byId('cardFormKeyHint').textContent = added.length
+    ? `Neu vergeben: ${added.map(p => `${p.code} (${one(p.kind)})`).join(', ')}. Ändern unter Stammdaten → Kürzel.`
+    : 'Waffe-Kaliber-Stand-Distanz-Scheibe, aus Stammdaten → Kürzel.';
 }
 
 function openCardForm(id = null) {
@@ -92,10 +92,8 @@ function openCardForm(id = null) {
   fillCardSelect('cardFormTarget', named(store.targets.filter(t => t.scaled)), c.targetId, { text: '– keine Scheibe mit Maßen –' });
   fillCaliberAndAmmo(c.caliber || '', c.ammoId || '');
   byId('cardFormDistance').value = (c.distance || '').replace('m', '');
-  byId('cardFormName').value = c.name || '';
-  codeEdited = Boolean(c.name);
   suggestDistance();
-  suggestCode();
+  renderCardKey();
   setError('cardFormError', '');
   byId('cardForm').classList.remove('hidden');
   byId('cardFormRange').focus({ preventScroll: true });
@@ -103,25 +101,38 @@ function openCardForm(id = null) {
 
 const closeCardForm = () => byId('cardForm').classList.add('hidden');
 
-function readCardForm() {
+// Angaben des Formulars (ohne Kürzel)
+function readCard() {
   const value = (id) => byId(id).value;
-  const raw = {
-    id: currentRecordId() || undefined, name: value('cardFormName'), rangeId: value('cardFormRange'), weaponId: value('cardFormWeapon'),
-    caliber: value('cardFormCaliber'), distance: value('cardFormDistance'), targetId: value('cardFormTarget'), ammoId: value('cardFormAmmo')
+  return {
+    id: currentRecordId() || undefined, rangeId: value('cardFormRange'), weaponId: value('cardFormWeapon'),
+    caliber: value('cardFormCaliber'), distance: normalizeCardDistance(value('cardFormDistance')), targetId: value('cardFormTarget'),
+    ammoId: value('cardFormAmmo')
   };
+}
+
+// { rec, codes } (codes: Kürzel samt den dabei neu vergebenen, null = keine neuen) oder { error }
+function readCardForm() {
+  const raw = readCard();
   if (!raw.rangeId) return { error: 'Bitte einen Schießstand wählen (zuerst unter „Schießstände“ anlegen).' };
   if (!raw.weaponId) return { error: 'Bitte eine Waffe wählen (zuerst unter „Waffen“ anlegen).' };
-  if (!normalizeCardDistance(raw.distance)) return { error: 'Distanz bitte in Metern angeben (z. B. 25).' };
+  if (!raw.caliber) return { error: 'Bitte ein Kaliber wählen (zuerst bei der Waffe eintragen).' };
+  if (!raw.distance) return { error: 'Distanz bitte in Metern angeben (z. B. 25).' };
   if (!raw.targetId) return { error: 'Bitte eine Scheibe mit Maßen wählen (zuerst unter „Scheiben“ anlegen).' };
-  if (!normalizeCardCode(raw.name)) return { error: 'Bitte ein Kürzel angeben (z. B. G17-25).' };
-  const similar = findCardByCode(store.targetCards.filter(c => c.id !== raw.id), raw.name);
-  if (similar) return { error: `Das Kürzel ist zu ähnlich zu „${similar.name}“ – bitte ein anderes wählen.` };
-  return { rec: sanitizeCard(raw) };
+  const same = findSameCard(store.targetCards, raw);
+  if (same) return { error: `Diese Karte gibt es schon: „${same.name}“.` };
+  const resolved = currentShortCodes();
+  const { key, added } = buildCardKey(raw, resolved);
+  if (!key) return { error: 'Waffe, Kaliber, Stand oder Scheibe gibt es nicht mehr – bitte neu wählen.' };
+  const similar = findCardByCode(store.targetCards.filter(c => c.id !== raw.id), key);
+  if (similar) return { error: `Das Kürzel ${key} ist zu ähnlich zu „${similar.name}“ – bitte unter Stammdaten → Kürzel ändern.` };
+  return { rec: sanitizeCard({ ...raw, name: key }), codes: added.length ? adoptSuggestions(store.shortCodes, resolved, cardCodeIds(raw)) : null };
 }
 
 async function saveCardForm() {
-  const { rec, error } = readCardForm();
+  const { rec, codes, error } = readCardForm();
   if (error) return setError('cardFormError', error);
+  if (codes) await saveShortCodes(codes);
   await saveMasterRecord({
     storeKey: 'targetCards', rec, label: 'Karte', errorId: 'cardFormError', sanitizeList: sanitizeCardList,
     createdText: (r) => `Karte ${r.name} angelegt – KI-Auftrag neu kopieren`, updatedText: 'Karte aktualisiert – KI-Auftrag neu kopieren'
@@ -159,11 +170,10 @@ export function bindCardEvents() {
   byId('cardFormWeapon').addEventListener('change', () => fillCaliberAndAmmo('', byId('cardFormAmmo').value));
   byId('cardFormCaliber').addEventListener('change', () => fillCaliberAndAmmo(byId('cardFormCaliber').value, byId('cardFormAmmo').value));
   byId('cardFormRange').addEventListener('change', suggestDistance);
-  byId('cardFormName').addEventListener('input', () => { codeEdited = Boolean(byId('cardFormName').value.trim()); });
   document.querySelectorAll('.card-form-input').forEach(el => {
     el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
       setError('cardFormError', '');
-      if (el.id !== 'cardFormName') suggestCode();
+      renderCardKey();
     });
   });
 }

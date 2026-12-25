@@ -1,4 +1,4 @@
-// Stammdaten-Ansicht: Waffen, Munition, Optiken und Kombinationen (Ballistik), Schießstände, Scheiben, Laser-Scheiben, Wertungsmodi, Scheibenkarten, Schütze und Vereine.
+// Stammdaten-Ansicht: Waffen, Munition, Optiken und Kombinationen (Ballistik), Schießstände, Scheiben, Laser-Scheiben, Wertungsmodi, Scheibenkarten, Kürzel, Schütze und Vereine.
 // Die einzelnen Bereiche liegen in master/ (Munition in ammo.js); jede Liste meldet sich dort an (registerMasterKind),
 // gezeichnet wird über master/common.js (rerenderMaster: Liste und alles, was ihre Daten mitbenutzt).
 import { store } from '../store.js';
@@ -15,6 +15,7 @@ import { bindRangeEvents } from './master/ranges.js';
 import { bindTargetEvents } from './master/targets.js';
 import { bindWeaponEvents, renderWeaponBarrels } from './master/weapons.js';
 import { bindCardEvents } from './master/cards.js';
+import { bindCodeEvents } from './master/codes.js';
 import { bindComboEvents, closeComboForm } from './master/combos.js';
 import { bindOpticEvents, closeOpticForm } from './master/optics.js';
 
@@ -47,7 +48,7 @@ export function renderMasterView() {
 // Aus dem Eintrag direkt zum passenden Stammdaten-Bereich springen
 export function gotoMaster(section) {
   switchView('master');
-  const id = { weapons: 'masterWeapons', ammo: 'masterAmmo', ranges: 'masterRanges', targets: 'masterTargets', profiles: 'masterProfiles', shooter: 'masterShooter', clubs: 'masterClubs', optics: 'masterOptics', combos: 'masterCombos', cards: 'masterCards' }[section];
+  const id = { weapons: 'masterWeapons', ammo: 'masterAmmo', ranges: 'masterRanges', targets: 'masterTargets', profiles: 'masterProfiles', shooter: 'masterShooter', clubs: 'masterClubs', optics: 'masterOptics', combos: 'masterCombos', cards: 'masterCards', codes: 'masterCodes' }[section];
   const el = id && byId(id);
   if (el) expandMasterSection(id);
   if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
@@ -66,5 +67,6 @@ export function bindMasterEvents() {
   bindOpticEvents();
   bindComboEvents();
   bindCardEvents();
+  bindCodeEvents();
   document.querySelectorAll('.goto-master-btn').forEach(btn => btn.addEventListener('click', () => gotoMaster(btn.dataset.gotoMaster)));
 }

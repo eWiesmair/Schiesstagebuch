@@ -1,5 +1,5 @@
-// Stammdaten Scheibenkarten: fertige Kombination aus Schießstand, Waffe, Kaliber, Distanz und Scheibe unter einem kurzen
-// Kürzel (= Name). Gedruckt liegt die Karte neben der Scheibe: Die KI liest das Kürzel am Foto (Treffer-Link „karte=“),
+// Stammdaten Scheibenkarten: fertige Kombination aus Waffe, Kaliber, Schießstand, Distanz und Scheibe unter einem
+// Kürzel (= Name), das die App aus den Kürzeln der Stammdaten zusammensetzt (core/shortCodes.js). Gedruckt liegt die Karte neben der Scheibe: Die KI liest das Kürzel am Foto (Treffer-Link „karte=“),
 // der QR-Code öffnet die App mit dem passenden Eintrag (Link „#start?karte=…“). Dazu die Regel, welcher Eintrag zur Karte
 // passt, und der neue Eintrag aus einer Karte (reine Funktionen).
 import { normalizeCaliber } from './ammo.js';
@@ -12,13 +12,13 @@ import { getPlotFace, parseCaliberMm } from './shotPlot.js';
 import { createId, parseDecimal, sanitizeList } from './util.js';
 import { applyWeaponToState, findWeaponForState, getActiveCaliber } from './weapons.js';
 
-export const MAX_CARD_CODE = 12;
+const MAX_CARD_CODE = 40; // fünf Teile, z. B. CS2-K-FSV-1000-P10
 const CARD_LINK_PREFIX = '#start';
 const CARD_LINK_VERSION = 1;
 
-/** Kürzel in Druckform: Großbuchstaben, Ziffern und Bindestriche („g17 – 25“ → „G17-25“). */
+/** Kürzel in Druckform: Großbuchstaben, Ziffern und Bindestriche („cs2 – k – fsv – 25 – p10“ → „CS2-K-FSV-25-P10“). */
 export function normalizeCardCode(raw) {
-  return cleanText(raw, 40).toUpperCase().replace(/\s*[–—_]\s*/g, '-').replace(/[^A-Z0-9-]/g, '')
+  return cleanText(raw, 80).toUpperCase().replace(/\s*[–—_]\s*/g, '-').replace(/[^A-Z0-9-]/g, '')
     .replace(/-{2,}/g, '-').slice(0, MAX_CARD_CODE).replace(/^-|-$/g, '');
 }
 
@@ -61,19 +61,6 @@ export function sanitizeCard(raw) {
 
 export function sanitizeCardList(list) {
   return sortByName(sanitizeList(list, sanitizeCard, { newId: () => `crd_${createId()}` }));
-}
-
-/** Vorschlag fürs Kürzel: Anfangsbuchstaben und Ziffern der Waffe + Distanz („Glock 17“, „25m“ → „G17-25“), noch frei. */
-export function suggestCardCode(weaponName, distance, cards = []) {
-  const words = cleanText(weaponName, 120).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[A-Z]+|\d+/g) || [];
-  const weapon = words.map(w => (/\d/.test(w) ? w : w[0])).join('').slice(0, 6);
-  if (!weapon) return '';
-  const base = normalizeCardCode([weapon, normalizeCardDistance(distance).replace(/\D.*$/, '')].filter(Boolean).join('-'));
-  for (let i = 1; i < 100; i++) {
-    const code = i === 1 ? base : normalizeCardCode(`${base.slice(0, MAX_CARD_CODE - 3)}-${i}`);
-    if (!findCardByCode(cards, code)) return code;
-  }
-  return '';
 }
 
 /* ------------------------------ Verweise auflösen ------------------------------ */

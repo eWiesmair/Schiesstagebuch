@@ -2,6 +2,7 @@
 // („#start?karte=…“). Regeln (Nutzer 2026-12-23), core/cards.js: gleicher Tag, Stand, Waffe, Kaliber, Distanz und Scheibe
 // → dort weiter (erst der offene Eintrag, dann das Tagebuch); sonst neuer Eintrag, der offene wird vorher gespeichert.
 import { createStateFromCard, describeCard, findCardByCode, findSessionForCard, linkForCard, matchesCardOn, parseCardLink, resolveCard } from '../core/cards.js';
+import { cardFromKey } from '../core/shortCodes.js';
 import { cloneSessionToEditor, countHits, getTodayIso } from '../core/model.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
@@ -16,6 +17,9 @@ import { openShotPlot } from './shotPlot.js';
 
 /** Stammdaten, auf die Karten verweisen */
 export const cardRefs = () => ({ ranges: store.customRanges, weapons: store.customWeapons, targets: store.targets, ammo: store.customAmmo });
+
+// Angelegte Karte zum Kürzel; ohne Karte ergibt sich die Kombination aus den fünf Teilen des Schlüssels
+const cardForCode = (code) => findCardByCode(store.targetCards, code) || cardFromKey(code, store.shortCodes, cardRefs());
 
 /**
  * Eintrag zur Karte in den Editor bringen. forceNew: nicht fortsetzen, immer neu.
@@ -62,7 +66,7 @@ async function openShotsForCard(card, link, on, { forceNew = false } = {}) {
 
 /** Treffer-Link mit Kürzel; withoutCard(): Ablauf ohne Karte (Kürzel unbekannt und keine Karte gewählt). */
 export function openCardShots(link, on, withoutCard) {
-  const card = findCardByCode(store.targetCards, link.card);
+  const card = cardForCode(link.card);
   if (card) return openShotsForCard(card, link, on);
   pickCard(link.card, (picked) => openShotsForCard(picked, link, on), withoutCard);
 }
@@ -77,7 +81,7 @@ export function openCardLink(hash) {
     const text = `Karte ${card.name}: ${result.isNew ? 'neuer Eintrag vorbereitet' : 'passender Eintrag von heute geöffnet'}`;
     showToast(result.saved ? `${text}. ${SAVED_NOTE}` : text);
   };
-  const card = findCardByCode(store.targetCards, link.code);
+  const card = cardForCode(link.code);
   if (card) return open(card);
   pickCard(link.code, open, null);
 }
