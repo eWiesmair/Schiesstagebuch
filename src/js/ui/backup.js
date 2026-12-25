@@ -11,6 +11,7 @@ import { isShareFile, shareItemKey } from '../core/share.js';
 import { MASTER_LIST_KEYS } from '../core/masterLists.js';
 import { store } from '../store.js';
 import { currentBackupReminder } from './backupReminder.js';
+import { registerHeaderHint } from './headerHints.js';
 import { bindCollapsibleSections, setSectionSummary } from './collapsible.js';
 import { deleteWithUndo, showToast } from './dialogs.js';
 import { byId } from './dom.js';
@@ -20,7 +21,7 @@ import { shareOrDownload } from './download.js';
 import { bindImportUndoEvents, runImportWithUndo, showImportToast } from './importUndo.js';
 import { refreshAfterMasterImport } from './masterRefresh.js';
 import { bindMasterShareEvents, importSharedMasterData } from './masterShare.js';
-import { refreshView } from './router.js';
+import { refreshView, switchView } from './router.js';
 import { openAllSetupCards } from './setupCards.js';
 import { openSharedImportModal } from './sharedImport.js';
 import { markBackupDone } from './storage.js';
@@ -152,6 +153,14 @@ async function applyImport(parsed, current, plan, selection) {
 
 // Einstellungen: Backup, Stammdaten-Datei, Import rückgängig, Tagebuch leeren, Papierkorb (Unterseiten: ui/settingsNav.js)
 export function bindBackupEvents() {
+  registerHeaderHint({
+    id: 'backup', icon: '<path d="M12 3v11M8 10l4 4 4-4M4 15v5h16v-5"/>',
+    check: () => {
+      const reminder = currentBackupReminder();
+      return reminder.due ? `Backup fällig: ${reminder.reason}` : '';
+    },
+    open: () => switchView('backup:data', { openSection: 'backupJson' })
+  });
   bindCollapsibleSections('#viewBackup');
   byId('btnExportJson').addEventListener('click', exportJsonBackup);
   byId('inputImportJson').addEventListener('change', (e) => {

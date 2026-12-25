@@ -11,6 +11,7 @@ import { renderAllEditorUI, renderTabsUI } from './ui/editor.js';
 import { switchView } from './ui/router.js';
 import { bindEntryEvents } from './ui/entryView.js';
 import { bindNavigationEvents } from './ui/events.js';
+import { startHeaderHints } from './ui/headerHints.js';
 import { bindEditorEvents } from './ui/editorEvents.js';
 import { bindDialogEvents, showToast } from './ui/dialogs.js';
 import { bindExportEvents } from './ui/export.js';
@@ -124,6 +125,7 @@ async function init() {
 
   switchView('home');
   initNavHistory('home');
+  startHeaderHints();
   bindBackButton();
   renderTabsUI();
   renderAllEditorUI();

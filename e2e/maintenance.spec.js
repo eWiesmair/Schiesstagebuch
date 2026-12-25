@@ -136,7 +136,8 @@ test('Symbol im App-Kopf: mehrere Waffen führen zur Liste; ungespeichertes Form
   const due = { cleanAfterMonths: 1, maintenance: [{ id: 'm1', date: dayAgo(70), type: 'cleaning', caliber: '', note: '' }] };
   await seed(page, WEAPONS.map(w => ({ ...w, ...due })));
   await expect(page.locator('#homeMasterBadge')).toHaveText('⚠ 2 Reinigungen');
-  await expect(hint(page)).toHaveText('2');
+  await expect(hint(page)).toHaveText(''); // nur das Symbol, keine Zahl (Nutzer 2026-12-25)
+  await expect(hint(page)).toHaveAttribute('title', 'Reinigung fällig: Testpistole, Zweitwaffe');
   await hint(page).click();
   await visible(page, 'weaponList');
   await editItem(page, 'weaponList', 'Zweitwaffe');

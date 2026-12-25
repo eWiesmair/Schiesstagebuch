@@ -374,32 +374,32 @@ export function countSkipped(skipped) {
 }
 
 /**
- * Status-Symbol im App-Kopf. Liefert null (nichts anzeigen: nicht eingerichtet bzw. nur als lokale Datei) oder
- * { state, symbol, label }:
- *   ok ✓ synchron · pending ↑N ausstehend (bzw. ↻ noch nicht abgeglichen) · busy ⟳ gleicht ab ·
- *   offline ⏸ keine Verbindung (normal, kein Fehler) · attention ⚠ Handlung nötig (Einrichtung offen, Hinweis, Fehler)
- *   bzw. ⚠N Datensätze warten auf eine Entscheidung (waiting)
+ * Status-Symbol im App-Kopf (Wolke, nur Farbe, keine Zahlen – Nutzer 2026-12-25). Liefert null (nichts anzeigen: nicht
+ * eingerichtet bzw. nur als lokale Datei) oder { state, label }; label = Titel des Symbols, nennt Zahlen und nächsten Schritt:
+ *   ok (grün) synchron · pending (gelb) Änderungen ausstehend oder noch nicht abgeglichen · busy (gelb, pulsiert) gleicht ab ·
+ *   offline (grau, durchgestrichen) keine Verbindung, normal, kein Fehler · attention (rot) Handlung nötig: Einrichtung
+ *   offen, Hinweis, Fehler oder Datensätze, die auf eine Entscheidung warten (waiting)
  */
 export function describeSyncBadge({
   configured = false, step = '', online = true, busy = false, pending = 0, lastSynced = false, resultTone = '', unreachable = false,
   waiting = 0
 } = {}) {
   if (!configured || step === 'unavailable') return null;
-  if (step !== 'ready') return { state: 'attention', symbol: '⚠', label: 'Cloud-Abgleich: Einrichtung nicht abgeschlossen – antippen' };
-  if (busy) return { state: 'busy', symbol: '⟳', label: 'Gleiche mit der Cloud ab …' };
+  if (step !== 'ready') return { state: 'attention', label: 'Cloud-Abgleich: Einrichtung nicht abgeschlossen – antippen' };
+  if (busy) return { state: 'busy', label: 'Gleiche mit der Cloud ab …' };
   const changes = `${plural(pending, 'Änderung', 'Änderungen')} ausstehend`;
   if (resultTone === 'error') {
     return unreachable
-      ? { state: 'offline', symbol: '⏸', label: `Cloud nicht erreichbar – Abgleich folgt automatisch${pending ? ` (${changes})` : ''}` }
-      : { state: 'attention', symbol: '⚠', label: 'Letzter Abgleich fehlgeschlagen – antippen' };
+      ? { state: 'offline', label: `Cloud nicht erreichbar – Abgleich folgt automatisch${pending ? ` (${changes})` : ''}` }
+      : { state: 'attention', label: 'Letzter Abgleich fehlgeschlagen – antippen' };
   }
-  if (!online) return { state: 'offline', symbol: '⏸', label: `Offline – Abgleich folgt bei Verbindung${pending ? ` (${changes})` : ''}` };
+  if (!online) return { state: 'offline', label: `Offline – Abgleich folgt bei Verbindung${pending ? ` (${changes})` : ''}` };
   // Strittiges wartet auf den Abgleich-Dialog (Nutzer D2 A)
-  if (waiting > 0) return { state: 'attention', symbol: `⚠${waiting}`, label: `${plural(waiting, 'Datensatz wartet', 'Datensätze warten')} auf deine Entscheidung – antippen` };
-  if (resultTone === 'warn') return { state: 'attention', symbol: '⚠', label: 'Abgleich mit Hinweis – antippen' };
-  if (pending > 0) return { state: 'pending', symbol: `↑${pending}`, label: changes };
-  if (!lastSynced) return { state: 'pending', symbol: '↻', label: 'Noch nicht abgeglichen' };
-  return { state: 'ok', symbol: '✓', label: 'Mit der Cloud abgeglichen' };
+  if (waiting > 0) return { state: 'attention', label: `${plural(waiting, 'Datensatz wartet', 'Datensätze warten')} auf deine Entscheidung – antippen` };
+  if (resultTone === 'warn') return { state: 'attention', label: 'Abgleich mit Hinweis – antippen' };
+  if (pending > 0) return { state: 'pending', label: changes };
+  if (!lastSynced) return { state: 'pending', label: 'Noch nicht abgeglichen' };
+  return { state: 'ok', label: 'Mit der Cloud abgeglichen' };
 }
 
 // Ergebnis eines Abgleichs als kurzer Text

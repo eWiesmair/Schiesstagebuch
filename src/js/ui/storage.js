@@ -6,6 +6,7 @@ import { renderDisciplineUI } from './discipline.js';
 import { renderLaserImport, renderMantisImport } from './mantisImport.js';
 import { setSectionSummary } from './collapsible.js';
 import { byId } from './dom.js';
+import { renderHeaderHints } from './headerHints.js';
 import { refreshView } from './router.js';
 import { renderBallisticsUI } from './master.js';
 import { persist } from './persist.js';
@@ -59,9 +60,10 @@ export async function renderStorageStatus() {
   } catch {}
 }
 
-// Abzeichen „Backup fällig“ (Startseite) und Zusammenfassung in den Einstellungen aktualisieren
+// Abzeichen „Backup fällig“ (Startseite), Symbol im App-Kopf und Zusammenfassung in den Einstellungen aktualisieren
 function renderBackupReminderViews() {
   refreshView('home', 'backup');
+  renderHeaderHints();
 }
 
 export async function markBackupDone() {

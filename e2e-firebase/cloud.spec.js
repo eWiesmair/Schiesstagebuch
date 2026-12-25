@@ -412,11 +412,11 @@ test('Automatischer Abgleich liest nur Änderungen seit dem letzten Abgleich, �
   await expect(page.locator('#cloudSyncInfo')).not.toContainText('ausstehend', { timeout: 15000 });
 
   // Gerät B: Neustart → automatischer Abgleich fragt nur Dokumente mit neuerer serverTime ab;
-  // neuer Eintrag kommt, die Cloud-Löschung wartet auf die Entscheidung (⚠ im App-Kopf, Hinweis einmal je Sitzung)
+  // neuer Eintrag kommt, die Cloud-Löschung wartet auf die Entscheidung (rote Wolke im App-Kopf, Hinweis einmal je Sitzung)
   queries.length = 0;
   await page2.reload();
   await expect(page2.locator('#toast')).toContainText('wartet auf deine Entscheidung', { timeout: 15000 });
-  await expect(page2.locator('#syncBadgeSymbol')).toHaveText('⚠1');
+  await expect(page2.locator('#syncBadge')).toHaveAttribute('data-state', 'attention');
   await gotoSettingsPage(page2, 'cloud');
   await expect(syncResult(page2)).toContainText('1 heruntergeladen');
   await expect(syncResult(page2)).toContainText('1 Datensatz wartet auf deine Entscheidung');
@@ -430,7 +430,7 @@ test('Automatischer Abgleich liest nur Änderungen seit dem letzten Abgleich, �
   await syncWithDialog(page2, { check: ['In der Cloud gelöscht'] });
   await expect(syncResult(page2)).toContainText('1 in den Papierkorb');
   await expect(page2.locator('#backupCountSessions')).toHaveText('1');
-  await expect(page2.locator('#syncBadgeSymbol')).not.toContainText('⚠');
+  await expect(page2.locator('#syncBadge')).not.toHaveAttribute('data-state', 'attention');
   expect(queries.length).toBeGreaterThan(0);
   expect(filtered()).toEqual([]);
   await clickSync(page2);
@@ -810,7 +810,7 @@ test('Beide geändert / in der Cloud gelöscht: nichts wird automatisch entschie
   await waitUploaded(page2);
   await renameProfile(page, 'Ringwertung A');
   await page.click('#btnHeaderHome');
-  await expect(page.locator('#syncBadgeSymbol')).toHaveText('⚠1', { timeout: 15000 });
+  await expect(page.locator('#syncBadge')).toHaveAttribute('data-state', 'attention', { timeout: 15000 });
   await expect(page.locator('#toast')).toContainText('1 Datensatz wartet auf deine Entscheidung');
   await gotoSettingsPage(page, 'cloud');
   await expect(page.locator('#cloudSyncInfo')).toContainText('1 Datensatz wartet auf deine Entscheidung');
@@ -830,7 +830,7 @@ test('Beide geändert / in der Cloud gelöscht: nichts wird automatisch entschie
   await expect(row.locator('input')).not.toBeChecked();
   await page.click('#btnSharedImportOk');
   await expect(syncResult(page)).toContainText('1 hochgeladen');
-  await expect(page.locator('#syncBadgeSymbol')).toHaveText('✓');
+  await expect(page.locator('#syncBadge')).toHaveAttribute('data-state', 'ok');
   await page2.click('#btnHeaderHome');
   await clickSync(page2);
   await expect(dialogRow(page2, 'Cloud neuer').locator('input')).toBeChecked();
@@ -847,7 +847,7 @@ test('Beide geändert / in der Cloud gelöscht: nichts wird automatisch entschie
   await page.click('#btnConfirmOk');
   await waitUploaded(page);
   await page2.reload();
-  await expect(page2.locator('#syncBadgeSymbol')).toHaveText('⚠1', { timeout: 15000 });
+  await expect(page2.locator('#syncBadge')).toHaveAttribute('data-state', 'attention', { timeout: 15000 });
   await clickSync(page2);
   await expect(page2.locator('#sharedImportModal')).toBeVisible();
   await expect(dialogRow(page2, 'In der Cloud gelöscht').locator('input')).not.toBeChecked();
@@ -961,7 +961,7 @@ test('Weiteres Gerät verbinden: Link/QR vom eingerichteten Gerät, zweites Ger�
   await context2.close();
 });
 
-test('Status-Symbol im App-Kopf: ✓ synchron, ⏸ offline mit ausstehender Änderung, danach wieder ✓; Tippen öffnet die Cloud-Einstellungen', async ({ page, context }) => {
+test('Wolke im App-Kopf: grün synchron, grau offline mit ausstehender Änderung, danach wieder grün; Tippen öffnet die Cloud-Einstellungen', async ({ page, context }) => {
   const email = `symbol-${Date.now()}@example.com`;
   await createUser(email);
   await openApp(page);
@@ -973,18 +973,19 @@ test('Status-Symbol im App-Kopf: ✓ synchron, ⏸ offline mit ausstehender Änd
   await expect(syncResult(page)).toContainText('hochgeladen');
   await expect(badge).toBeVisible();
   await expect(badge).toHaveAttribute('data-state', 'ok');
-  await expect(page.locator('#syncBadgeSymbol')).toHaveText('✓');
+  await expect(page.locator('#syncBadgeOff')).toHaveClass(/hidden/);
 
-  // Offline: ⏸; Eintrag speichern → Änderung bleibt ausstehend (⏸ nennt sie)
+  // Offline: grau und durchgestrichen; Eintrag speichern → Änderung bleibt ausstehend (Titel nennt sie, das Symbol zeigt keine Zahl)
   await context.setOffline(true);
   await expect(badge).toHaveAttribute('data-state', 'offline');
   await captureAndSave(page, ['8', '7']);
   await expect(badge).toHaveAttribute('title', /ausstehend/);
+  await expect(page.locator('#syncBadgeOff')).not.toHaveClass(/hidden/);
+  await expect(badge).toHaveText('');
 
-  // Wieder online: automatischer Abgleich → ✓
+  // Wieder online: automatischer Abgleich → grün
   await context.setOffline(false);
   await expect(badge).toHaveAttribute('data-state', 'ok', { timeout: 20000 });
-  await expect(page.locator('#syncBadgeSymbol')).toHaveText('✓');
 
   // Tippen: Einstellungen mit geöffnetem Cloud-Abgleich
   await page.click('#btnHeaderHome');
@@ -992,12 +993,11 @@ test('Status-Symbol im App-Kopf: ✓ synchron, ⏸ offline mit ausstehender Änd
   await expect(page.locator('#viewBackup')).toBeVisible();
   await expect(page.locator('#cloudStepReady')).toBeVisible();
 
-  // Abmelden: Einrichtung nicht mehr abgeschlossen → ⚠
+  // Abmelden: Einrichtung nicht mehr abgeschlossen → rot
   await expandCloudItem(page, 'cloudStatus');
   await page.click('#btnCloudSignOut');
   await page.click('#btnConfirmOk');
   await expect(badge).toHaveAttribute('data-state', 'attention');
-  await expect(page.locator('#syncBadgeSymbol')).toHaveText('⚠');
 });
 
 // Meta-Wert direkt in die Datenbank schreiben bzw. lesen (Testdaten ohne Bedienung; beim Neustart trägt die App das Änderungsprotokoll nach)

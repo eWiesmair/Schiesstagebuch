@@ -21,7 +21,11 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Escape = Zurück-Taste. Verworfen: feste Navigationsleiste unten; ein einzelner „Wächter“-Eintrag im Verlauf (Chrome überspringt ihn).
 - Neue Ansicht = Titel in `VIEW_TITLES` (`ui/router.js`) + `registerView` im `bind…Events` des Moduls. „Wenn offen, neu zeichnen“ immer über
   `refreshView`, nie über Import der Ansicht.
-- Neuer Hinweis im App-Kopf = `registerHeaderHint` im `bind…Events` des Bereichs; `ui/headerHints.js` importiert keinen Bereich.
+- App-Kopf (Nutzer 2026-12-25): Cloud-Status als Wolke, Zustand nur über die Farbe (grün/gelb/rot, offline grau durchgestrichen, weil das am Stand
+  ohne Netz normal ist). Keine Zahlen und keine Zeichen in den Symbolen, „klein und kompakt“; Einzelheiten stehen im Titel. Stil
+  `.header-icon` (`styles.css`). Verworfen: Zeichen in der Wolke.
+- Neuer Hinweis im App-Kopf = `registerHeaderHint` im `bind…Events` des Bereichs, nur solange etwas ansteht; `ui/headerHints.js` importiert keinen
+  Bereich. Hinweise erscheinen erst nach dem Start (`startHeaderHints`), sonst schaltet der Start nach dem Antippen auf die Startseite zurück.
 - Bewusst nicht umgebaute Stellen im Code: [Code-Analyse-2.md](Code-Analyse-2.md), Einträge mit ➖.
 
 ## Startseite

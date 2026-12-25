@@ -81,9 +81,9 @@
           </div>
         </button>
         <!-- Hinweise, nur solange etwas ansteht (ui/headerHints.js); daneben der Cloud-Status -->
-        <div class="flex items-center gap-2 shrink-0">
-        <div id="headerHints" class="hidden flex items-center gap-2"></div>
-        <button id="syncBadge" type="button" class="hidden shrink-0 min-w-[2.25rem] h-9 px-2.5 rounded-xl border text-xs font-bold tabular-nums transition active:scale-95" aria-live="polite"><span id="syncBadgeSymbol" aria-hidden="true"></span></button>
+        <div class="flex items-center gap-1.5 shrink-0">
+        <div id="headerHints" class="hidden flex items-center gap-1.5"></div>
+        <button id="syncBadge" type="button" class="hidden header-icon" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path id="syncBadgeOff" class="hidden" d="m3 3 18 18"/></svg></button>
         <div id="headerSummaryBadge" class="hidden px-3 py-2 rounded-xl bg-tactical-850 border border-white/10 text-xs font-bold text-gold-400 shrink-0">0 / 500</div>
         </div>
       </div>

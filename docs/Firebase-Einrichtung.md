@@ -83,11 +83,14 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 
 ## Im Alltag
 
-**Status-Symbol oben rechts** (erscheint, sobald die Cloud verbunden ist; Tippen öffnet Einstellungen → Cloud-Abgleich):
-✓ alles abgeglichen · ↻ noch nicht abgeglichen (z. B. direkt nach der Einrichtung) · ↑3 drei Änderungen warten auf den Abgleich · ⟳ gleicht gerade ab · ⏸ offline bzw. Cloud nicht
-erreichbar (normal – der Abgleich folgt automatisch) · ⚠ Handlung nötig (Einrichtung nicht abgeschlossen, z. B. neu
-anmelden/entsperren, oder der letzte Abgleich meldete einen Hinweis/Fehler – Text im Abschnitt „Cloud-Abgleich“) ·
-⚠2 zwei Datensätze warten auf deine Entscheidung („Jetzt abgleichen“).
+**Wolke oben rechts** (erscheint, sobald die Cloud verbunden ist; Tippen öffnet Einstellungen → Cloud-Abgleich):
+
+| Farbe | Bedeutung |
+|---|---|
+| Grün | alles abgeglichen |
+| Gelb | Änderungen warten auf den Abgleich oder noch nicht abgeglichen (z. B. direkt nach der Einrichtung); pulsiert, während abgeglichen wird |
+| Rot | du bist gefragt: Datensätze warten auf deine Entscheidung („Jetzt abgleichen“), Einrichtung nicht abgeschlossen (z. B. neu anmelden/entsperren) oder der letzte Abgleich meldete einen Hinweis/Fehler – Text im Abschnitt „Cloud-Abgleich“ |
+| Grau, durchgestrichen | offline bzw. Cloud nicht erreichbar (normal – der Abgleich folgt automatisch) |
 
 **Automatisch abgleichen** (Häkchen im Abschnitt, Standard: an, gilt je Gerät):
 

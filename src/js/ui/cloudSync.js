@@ -45,7 +45,7 @@ const sync = {
   compareBusy: false,
   compareError: '',
   pending: 0,       // noch nicht hochgeladene Änderungen laut Journal (Anzeige im Cloud-Abgleich)
-  unreachable: false // letzter Abgleich scheiterte an der Verbindung (Status-Symbol ⏸ statt ⚠)
+  unreachable: false // letzter Abgleich scheiterte an der Verbindung (Status-Symbol grau statt rot)
 };
 
 const auto = {
@@ -101,13 +101,13 @@ const switchedAccount = (ctx) => !lastSyncForContext(ctx)
 
 const BADGE_TONES = {
   ok: 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300',
-  pending: 'bg-gold-500/15 border-gold-500/35 text-gold-300',
-  busy: 'bg-sky-500/15 border-sky-500/35 text-sky-300',
+  pending: 'bg-amber-500/15 border-amber-500/45 text-amber-300',
+  busy: 'bg-amber-500/15 border-amber-500/45 text-amber-300 animate-pulse',
   offline: 'bg-white/5 border-white/15 text-slate-300',
-  attention: 'bg-amber-500/15 border-amber-500/45 text-amber-300'
+  attention: 'bg-red-500/15 border-red-500/45 text-red-300'
 };
 
-// Status-Symbol im App-Kopf (nur mit eingerichteter Cloud); Tippen öffnet Einstellungen → Cloud-Abgleich
+// Wolke im App-Kopf, Zustand über die Farbe (nur mit eingerichteter Cloud); Tippen öffnet Einstellungen → Cloud-Abgleich
 function renderSyncBadge() {
   const el = byId('syncBadge');
   if (!el) return;
@@ -119,9 +119,9 @@ function renderSyncBadge() {
   });
   el.classList.toggle('hidden', !badge);
   if (!badge) return;
-  el.className = `shrink-0 min-w-[2.25rem] h-9 px-2.5 rounded-xl border text-xs font-bold tabular-nums transition active:scale-95 ${BADGE_TONES[badge.state]}`;
+  el.className = `header-icon ${BADGE_TONES[badge.state]}`;
   el.dataset.state = badge.state;
-  byId('syncBadgeSymbol').textContent = badge.symbol;
+  byId('syncBadgeOff').classList.toggle('hidden', badge.state !== 'offline');
   el.title = badge.label;
   el.setAttribute('aria-label', `Cloud-Abgleich: ${badge.label}`);
 }

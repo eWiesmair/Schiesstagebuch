@@ -21,6 +21,7 @@ import { bindDbViewEvents, renderDbSections } from './dbView.js';
 import { setSectionSummary } from './collapsible.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
+import { renderHeaderHints } from './headerHints.js';
 import { store } from '../store.js';
 
 const SECTION = 'backupCloud';
@@ -118,6 +119,7 @@ const userError = (message) => Object.assign(new Error(message), { userMessage: 
 
 export function renderCloudSection() {
   store.cloudActive = Boolean(cloud.config && cloud.localKey); // Backup-Erinnerung: mit Cloud seltener
+  renderHeaderHints();
   if (!byId(SECTION)) return;
   const step = currentCloudStep();
   const summary = describeCloudStep(step);

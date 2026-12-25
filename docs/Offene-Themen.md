@@ -30,11 +30,6 @@ Angaben, die fehlen:
 - Termine stehen im Outlook-Kalender des Nutzers, dort nur die seines Vereins; doppelt pflegen will er nicht. Denkbar: Kalenderdatei (.ics) aus Outlook einlesen bzw. für Outlook ausgeben.
 - Vor dem Konzept klären: Outlook am PC oder Handy, privates oder Firmenkonto, wie die Vereinstermine hineinkommen.
 
-### App-Kopf (Nutzer 2026-12-25)
-- Wunsch: Cloud-Symbol statt der Zeichen im Status-Symbol, Zustand über Farbe (grün/gelb/rot). Konzept-Karte zuerst.
-- Stellen: `describeSyncBadge` (`core/cloudSync.js`), `renderSyncBadge` (`ui/cloudSync.js`); Tests in `e2e-firebase/cloud.spec.js` prüfen `#syncBadgeSymbol`.
-- Weitere Hinweise neben „Reinigung fällig“ möglich (`registerHeaderHint` in `ui/headerHints.js`), z. B. Backup fällig, Behörden-Frist fällig. Auswahl durch den Nutzer offen.
-
 ### Startseite: „Auswerten“ kürzen (Vorschlag an den Nutzer, offen)
 - Tagebuch, Analyse und Nachweis sind auch über „Alle ›“ erreichbar. Zu beachten: Frist-Abzeichen und ausgeblendete Blöcke.
 
