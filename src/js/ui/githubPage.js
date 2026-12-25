@@ -9,6 +9,7 @@ import { setSectionSummary } from './collapsible.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { bindGithubBackupEvents, refreshGithubBackup, renderGithubBackup, resetGithubBackup } from './githubBackupCard.js';
+import { bindGithubCloud, isCloudSetupPending, renderGithubCloud, resetGithubCloud, shareCloudConfig } from './githubCloud.js';
 import {
   bindGithubHint, checkGithub, checkSchedule, connectGithub, disconnectGithub, isGithubCalendarOn, isGithubConnected, saveGithubStore
 } from './githubStore.js';
@@ -34,13 +35,16 @@ export function renderGithubPage() {
   byId('githubStatus').textContent = busy ? 'Bitte warten …' : text;
   byId('githubStatus').className = `text-xs font-semibold leading-snug ${busy ? 'text-slate-400' : bad ? 'text-amber-300' : 'text-emerald-300'}`;
 
-  show('githubCalendar', connected);
+  renderGithubCloud();
+  show('githubCalendar', connected && !isCloudSetupPending());
   byId('toggleGithubCalendar').checked = calendar;
-  const ready = store.appointmentsEnabled && Boolean(store.calendarSource.url);
-  show('githubCalendarNeedsLink', calendar && !ready);
-  show('githubSchedule', calendar && ready && !scheduled);
+  const on = calendar && store.appointmentsEnabled;
+  const { url } = store.calendarSource; // ohne Link zeigt die App, was als termine.ics im Repo liegt
+  show('githubCalendarOff', calendar && !store.appointmentsEnabled);
+  show('githubSchedule', on && Boolean(url) && !scheduled);
   if (connected) byId('githubScheduleLink').href = newScheduleUrl(repo);
-  show('githubCalendarReady', calendar && ready && scheduled);
+  show('githubCalendarReady', on && (scheduled || !url));
+  show('githubCalendarNoLink', on && !url);
   byId('githubCalendarStatus').textContent = calendarStatusText();
   renderGithubBackup();
 }
@@ -80,6 +84,8 @@ async function onConnect(e) {
   const ok = await request(async () => {
     if (typed) await connectGithub({ repo, token: typed }); else await checkGithub();
     await checkSchedule();
+    await shareCloudConfig();
+    resetGithubCloud();
   });
   if (!ok) return;
   field.value = '';
@@ -91,7 +97,7 @@ async function onConnect(e) {
 
 // Termine gleich holen (legt dabei auch den Kalender-Link ab)
 async function refreshCalendar(options) {
-  if (isGithubCalendarOn() && store.appointmentsEnabled && store.calendarSource.url) await fetchAppointments(options);
+  if (isGithubCalendarOn() && store.appointmentsEnabled) await fetchAppointments(options);
   renderGithubPage();
 }
 
@@ -107,6 +113,7 @@ async function onScheduleDone() {
 export function bindGithubEvents() {
   bindGithubHint();
   bindGithubBackupEvents();
+  bindGithubCloud(renderGithubPage);
   byId('githubNewRepo').href = NEW_REPO_URL;
   byId('githubNewToken').href = NEW_TOKEN_URL;
   byId('githubForm').addEventListener('submit', onConnect);
@@ -116,6 +123,7 @@ export function bindGithubEvents() {
       message = { text: '', bad: false };
       await disconnectGithub();
       resetGithubBackup();
+      resetGithubCloud();
       byId('inputGithubRepo').value = '';
       byId('inputGithubToken').value = '';
       renderGithubPage();

@@ -142,11 +142,44 @@
               <p id="githubStatus" role="status"></p>
             </form>
 
+            <!-- Neues Gerät: Firebase-Projekt aus dem Repo, Zugangsdaten von Hand (ui/githubCloud.js) -->
+            <form id="githubCloud" class="hidden p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3" novalidate>
+              <div class="space-y-1">
+                <p class="text-sm font-semibold text-slate-100">Cloud-Abgleich gleich mit einrichten</p>
+                <p class="text-[11px] text-slate-400 leading-snug">Dein Firebase-Projekt liegt schon in der Ablage. Melde dich an, dann lädt die App deine Daten.</p>
+              </div>
+              <div class="space-y-1">
+                <label for="inputGithubCloudEmail" class="field-label">E-Mail</label>
+                <input id="inputGithubCloudEmail" type="email" autocomplete="username" class="field-input bg-tactical-900" />
+              </div>
+              <div class="space-y-1">
+                <label for="inputGithubCloudLogin" class="field-label">Anmelde-Passwort</label>
+                <input id="inputGithubCloudLogin" type="password" autocomplete="current-password" class="field-input bg-tactical-900" />
+              </div>
+              <div class="space-y-1">
+                <label for="inputGithubCloudPass" class="field-label">Sync-Passwort</label>
+                <input id="inputGithubCloudPass" type="password" autocomplete="off" class="field-input bg-tactical-900" />
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btnGithubCloud" type="submit" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95">Alles einrichten</button>
+                <button id="btnGithubCloudSkip" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Ohne Cloud weiter</button>
+              </div>
+              <p id="githubCloudMessage" role="status" class="hidden"></p>
+            </form>
+            <div id="githubCloudDone" class="hidden p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
+              <p class="text-sm font-semibold text-slate-100">Fertig eingerichtet</p>
+              <p class="flex items-start gap-2.5"><span class="text-sm font-bold text-emerald-300" aria-hidden="true">✓</span><span><span class="block text-sm font-semibold text-slate-100">Cloud-Abgleich</span><span class="block text-[11px] text-slate-400">angemeldet und entsperrt</span></span></p>
+              <p class="flex items-start gap-2.5"><span class="text-sm font-bold text-emerald-300" aria-hidden="true">✓</span><span><span class="block text-sm font-semibold text-slate-100">Daten geladen</span><span id="githubCloudDoneData" class="block text-[11px] text-slate-400"></span></span></p>
+              <p id="githubCloudDoneCalendar" class="hidden flex items-start gap-2.5"><span class="text-sm font-bold text-emerald-300" aria-hidden="true">✓</span><span><span class="block text-sm font-semibold text-slate-100">Termine</span><span class="block text-[11px] text-slate-400">kommen von selbst</span></span></p>
+              <p id="githubCloudDoneBackup" class="hidden flex items-start gap-2.5"><span class="text-sm font-bold text-emerald-300" aria-hidden="true">✓</span><span><span class="block text-sm font-semibold text-slate-100">Backup</span><span class="block text-[11px] text-slate-400">sichert von selbst</span></span></p>
+              <div class="flex"><button id="btnGithubCloudHome" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95">Zur Startseite</button></div>
+            </div>
+
             <div id="githubCalendar" class="hidden p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
               <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
                 <span class="min-w-0">
                   <span class="block text-sm font-semibold text-slate-100">Termine von dort holen</span>
-                  <span class="block text-[11px] text-slate-400 leading-snug">GitHub fragt deinen Outlook-Kalender einmal am Tag ab</span>
+                  <span class="block text-[11px] text-slate-400 leading-snug">GitHub fragt deinen Kalender einmal am Tag ab</span>
                 </span>
                 <span class="relative shrink-0">
                   <input id="toggleGithubCalendar" type="checkbox" class="sr-only peer" />
@@ -154,8 +187,8 @@
                   <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
                 </span>
               </label>
-              <div id="githubCalendarNeedsLink" class="hidden space-y-2">
-                <p class="text-[11px] text-amber-300 leading-snug">Dafür „Termine“ einschalten und dort den Outlook-Link eintragen.</p>
+              <div id="githubCalendarOff" class="hidden space-y-2">
+                <p class="text-[11px] text-amber-300 leading-snug">Dafür „Termine“ einschalten und dort deinen Kalender-Link eintragen.</p>
                 <button id="btnGithubToFeatures" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Zu den Terminen</button>
               </div>
               <div id="githubSchedule" class="hidden space-y-2">
@@ -168,6 +201,7 @@
                 </div>
               </div>
               <div id="githubCalendarReady" class="hidden space-y-2">
+                <p id="githubCalendarNoLink" class="hidden text-[11px] text-slate-400 leading-snug">Ohne Kalender-Link zeigt die App die Datei <b class="text-slate-200">termine.ics</b> aus deinem Repo. Mit Link (Einstellungen → Funktionen → Termine) holt GitHub sie von selbst.</p>
                 <p id="githubCalendarStatus" class="text-[11px] text-slate-400"></p>
                 <button id="btnGithubFetch" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95">Termine holen</button>
               </div>

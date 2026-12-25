@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  CALENDAR_FILE, CALENDAR_LINK_FILE, connectRepo, createGithubClient, describeGithubProblem, EMPTY_GITHUB_STORE, hasSchedule, isGithubToken,
-  NEW_REPO_URL, NEW_TOKEN_URL, newScheduleUrl, parseRepo, sanitizeGithubStore, SCHEDULE_FILE, SCHEDULE_TEXT, sendCalendarUrl
+  CALENDAR_FILE, CALENDAR_LINK_FILE, CLOUD_FILE, connectRepo, createGithubClient, describeGithubProblem, EMPTY_GITHUB_STORE, hasSchedule, isGithubToken,
+  NEW_REPO_URL, NEW_TOKEN_URL, newScheduleUrl, parseRepo, readCloudConfig, sanitizeGithubStore, SCHEDULE_FILE, SCHEDULE_TEXT, sendCalendarUrl,
+  sendCloudConfig
 } from '../src/js/core/githubStore.js';
 import { createGithubFake } from './githubFake.js';
 
@@ -26,7 +27,7 @@ describe('Einstellungen', () => {
     expect(isGithubToken(`${fake.token} zwei Wörter`)).toBe(false);
   });
   it('unvollständige Verbindung gilt als keine', () => {
-    const full = { repo: 'max/ablage', token: fake.token, calendar: true, sentUrl: URL_A, scheduled: true, problem: 'key', backup: false, backupKey: null, backupAt: '2026-12-25T08:00:00.000Z', backupEntries: 3, backupFailedAt: '' };
+    const full = { repo: 'max/ablage', token: fake.token, calendar: true, sentUrl: URL_A, scheduled: true, problem: 'key', backup: false, backupKey: null, backupAt: '2026-12-25T08:00:00.000Z', backupEntries: 3, backupFailedAt: '', sentCloud: 'demo-projekt' };
     expect(sanitizeGithubStore(full)).toEqual(full);
     expect(sanitizeGithubStore({ ...full, backup: undefined, backupKey: { key: {} }, backupAt: 'x' })).toMatchObject({ backup: true, backupKey: null, backupAt: '' });
     expect(sanitizeGithubStore({ ...full, problem: 'toString', calendar: 'ja' })).toMatchObject({ problem: '', calendar: false });
@@ -96,6 +97,27 @@ describe('Verbinden und Kalender', () => {
     fake.put(CALENDAR_FILE, 'neu');
     await sendCalendarUrl(client, URL_A);
     expect(fake.files[CALENDAR_FILE]).toBe('neu');
+  });
+  it('Link entfernt: GitHub holt nichts mehr, eine von Hand abgelegte termine.ics bleibt', async () => {
+    await sendCalendarUrl(client, URL_A);
+    fake.put(CALENDAR_FILE, 'von Hand');
+    await sendCalendarUrl(client, '');
+    expect(fake.files[CALENDAR_LINK_FILE]).toBeUndefined();
+    expect(fake.files[CALENDAR_FILE]).toBe('von Hand');
+  });
+  it('Firebase-Konfiguration: nur bekannte Felder, einmal geschrieben; Fehlendes und Kaputtes: null', async () => {
+    const config = { apiKey: 'demo-api-key-schiesstagebuch-0000', authDomain: 'demo-projekt.firebaseapp.com', projectId: 'demo-projekt', appId: '1:123456789:web:abcdef0123' };
+    expect(await readCloudConfig(client)).toBe(null);
+    await sendCloudConfig(client, config);
+    await sendCloudConfig(client, config);
+    expect(fake.log.filter(l => l.startsWith('PUT'))).toHaveLength(1);
+    expect(await readCloudConfig(client)).toEqual(config);
+    fake.put(CLOUD_FILE, JSON.stringify({ config: { ...config, password: 'x' } }));
+    expect(await readCloudConfig(client)).toEqual(config);
+    for (const bad of ['kaputt', 'null', '{"config":{"projectId":"demo-projekt"}}']) {
+      fake.put(CLOUD_FILE, bad);
+      expect(await readCloudConfig(client)).toBe(null);
+    }
   });
   it('Zeitplan erkennen', async () => {
     expect(await hasSchedule(client)).toBe(false);

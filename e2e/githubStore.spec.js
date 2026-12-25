@@ -33,7 +33,7 @@ test('Verbinden, Zeitplan anlegen, Termine kommen danach beim Öffnen von selbst
   await expect(page.locator('#inputGithubRepo')).toHaveValue(fake.repo);
   await expect(page.locator('#inputGithubToken')).toHaveValue(''); // Schlüssel steht nicht mehr im Feld
   await expect(page.locator('#githubSteps')).toBeHidden();
-  await expect(page.locator('#githubCalendarNeedsLink')).toBeVisible(); // „Termine“ noch aus
+  await expect(page.locator('#githubCalendarOff')).toBeVisible(); // „Termine“ noch aus
   expect(fake.files['kalender.json']).toBeUndefined();
 
   await page.click('#btnSettingsBack');
@@ -84,6 +84,41 @@ test('Verbinden, Zeitplan anlegen, Termine kommen danach beim Öffnen von selbst
   await openSettingsPage(page, 'github');
   await expect(page.locator('#inputGithubRepo')).toHaveValue('');
   expect(Object.keys(fake.files)).toContain('LIESMICH.md'); // bei GitHub bleibt alles
+});
+
+test('Termine ohne Kalender-Link: die App zeigt, was als termine.ics im Repo liegt; Link entfernt lässt die Datei liegen', async ({ page }) => {
+  const fake = createGithubFake();
+  await useGithubFake(page, fake);
+  await openSettingsPage(page, 'github');
+  await connectGithub(page, fake);
+  await page.click('#btnGithubToFeatures');
+  if (await page.locator('#toggleAppointments').isHidden()) await openFeature(page, 'featureAppointments');
+  await page.locator('label:has(#toggleAppointments)').click();
+  await page.click('#btnFetchAppointments');
+  await expect(page.locator('#toast')).toContainText('noch keine termine.ics');
+  fake.put('termine.ics', ics('Veranstaltung - Vereinsheim - Reinigungstag'));
+  await page.click('#btnSettingsBack');
+  await openSettingsPage(page, 'github');
+  await visible(page, 'githubCalendarNoLink');
+  await expect(page.locator('#githubSchedule')).toBeHidden(); // ohne Link kein Zeitplan nötig
+  await page.click('#btnGithubFetch');
+  await expect(page.locator('#githubCalendarStatus')).toContainText('1 kommender Termin');
+  await page.reload();
+  await expect(page.locator('#homeAppointmentsList > button')).toHaveCount(1);
+  expect(fake.files['kalender.json']).toBeUndefined();
+
+  // Mit Link holt GitHub selbst; danach wieder ohne
+  await openSettingsPage(page, 'features');
+  await openFeature(page, 'featureAppointments');
+  await page.fill('#inputCalendarUrl', LINK);
+  await page.press('#inputCalendarUrl', 'Tab');
+  await expect.poll(() => fake.files['kalender.json']).toContain(LINK);
+  fake.put('termine.ics', ics('Veranstaltung - Vereinsheim - Weihnachtsfeier'));
+  await page.fill('#inputCalendarUrl', '');
+  await page.press('#inputCalendarUrl', 'Tab');
+  await expect.poll(() => fake.files['kalender.json']).toBeUndefined();
+  await goHome(page);
+  await expect(page.locator('#homeAppointmentsList')).toContainText('Weihnachtsfeier');
 });
 
 test('Falsche Angaben und öffentliches Repo werden abgelehnt; abgelaufener Schlüssel meldet sich im App-Kopf', async ({ page }) => {

@@ -9,6 +9,7 @@ import {
   adoptBackupKey, backupKeyState, bindGithubBackup, createBackupKey, openBackupFile, openBackupVersion, readBackupVersions, readLatestBackup,
   requestGithubBackup, saveGithubBackup
 } from './githubBackup.js';
+import { isCloudSetupPending } from './githubCloud.js';
 import { isGithubConnected, saveGithubStore } from './githubStore.js';
 import { switchView } from './router.js';
 
@@ -33,10 +34,10 @@ const PASSWORD_TEXT = {
 
 export function renderGithubBackup() {
   const { backup, backupAt, backupEntries } = store.githubStore;
-  const connected = isGithubConnected();
   const { demoActive } = store;
-  show('githubBackup', connected);
-  if (!connected) return;
+  const visible = isGithubConnected() && !isCloudSetupPending();
+  show('githubBackup', visible);
+  if (!visible) return;
   byId('toggleGithubBackup').checked = backup;
   const keyState = backupKeyState();
   const mode = backup && !demoActive ? passwordMode(keyState) : '';
