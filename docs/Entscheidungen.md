@@ -60,9 +60,11 @@ welche Datei was macht in der [README](../README.md#struktur).
 
 - Alles läuft über Outlook, die App liest nur (Nutzer 2026-12-25: nichts doppelt pflegen). Kein Anlegen, Ändern oder Erinnern in der App.
 - Zugang über den veröffentlichten ICS-Link eines eigenen Kalenders. Verworfen: Microsoft-Anmeldung (braucht ein Entra-Verzeichnis, Zugang im
-  Browser hält rund 24 Stunden). Kein fremder Zwischenserver (Proxy) für den Abruf: Er würde den ganzen Kalender sehen. Lässt Microsoft das Laden im Browser
-  nicht zu, wird die Datei heruntergeladen und gewählt.
+  Browser hält rund 24 Stunden). Kein fremder Zwischenserver (Proxy) für den Abruf: Er würde den ganzen Kalender sehen. Microsoft sperrt das Laden im Browser
+  (kein CORS, am echten Link geprüft 2026-12-25), also wird die Datei heruntergeladen und gewählt. Auch Firebase holt nichts ab (Cloud Functions nur im Blaze-Tarif).
 - Titel `Typ - Schießstand - Name`, nur die ersten beiden „ - “ trennen; statt des Stands geht der ganze Schlüssel. Unbekanntes mit Hinweis zeigen, nie weglassen.
+- Allgemeines (Weihnachtsfeier, Reinigungstag) heißt `Veranstaltung - Ort - Name`: steht nur da, startet keinen Eintrag, der Ort darf frei sein. Keine
+  Sonderlösung für Titel ohne diese Schreibweise (Nutzer 2026-12-25). Die Notiz aus Outlook steht beim Termin, Datei wählen bleibt in den Einstellungen.
 - Startseite: nächster Termin und nächster Bewerb, falls ein anderer. Zeile öffnet den Termin, am Tag selbst startet sie den Eintrag.
 - Link und Schalter sind geteilte Einstellungen, die geholten Termine nicht: Sie sind eine Kopie, und jeder Abruf würde sonst alle Geräte abgleichen.
 - Termine werden bei jedem Abruf ganz ersetzt. Verschobenes und Gelöschtes stimmt damit ohne eigenen Abgleich.

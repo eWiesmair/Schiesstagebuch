@@ -15,7 +15,6 @@ Stand: 2026-12-25. Es ist kein konkreter Fehler bekannt.
 |---|---|
 | Cloud-Abgleich mit dem echten Firebase-Projekt | automatische Tests laufen nur gegen den Emulator; wichtigster Fall: derselbe Datensatz auf zwei Geräten geändert → Fenster „Cloud abgleichen“. Verschoben, bis der Nutzer ein zweites Gerät einsetzt (2026-12-25) |
 | Ballistik-Abgleich an Messpunkten | noch nie mit echten Treffern geprüft (Treffer bestätigen → Abgleichen) |
-| Termine aus Outlook | noch mit keinem echten Link geprüft: Erlaubt Microsoft das Laden im Browser (CORS)? Sonst „Datei herunterladen“ und „Kalenderdatei wählen“. Der Nutzer schickt den Link noch (2026-12-25) |
 | Scheibenkarten, Druckgröße | Karte muss ausgedruckt 85 × 55 mm groß sein; fünfteiliges Kürzel ist kleiner gedruckt: Liest die KI es am Foto sicher? |
 
 Am Handy (Android) geprüft und in Ordnung (Nutzer 2026-12-25): „Wetter holen“, PNG teilen, Zurück-Taste, Datensatz-Seite,
@@ -26,6 +25,12 @@ Angaben, die fehlen:
 - **MantisX:** Einheiten von `rw` (Rückstoß-Breite), `mr` (Mündungshub) und „Angle“ an einem echten Export prüfen.
 
 ## 2. Mögliche nächste Themen
+
+### Termine von selbst holen (Nutzer überlegt noch, 2026-12-25)
+- Outlook lässt das Laden im Browser nicht zu, bis zur Entscheidung wird die Kalenderdatei von Hand gewählt.
+- Empfohlen: Google Apps Script als Vermittler. Zuerst mit eigenem Skript prüfen, ob die App dessen Antwort lesen darf; danach ein Skript für alle, das nur
+  veröffentlichte Outlook-Kalender abholt (Adresse fest in der App). Vorher die Kontingente von Google prüfen.
+- Alternative: GitHub Actions nach Zeitplan, verschlüsselt neben der App abgelegt. Nachteile: verzögert, Kalender anderer müssten von Hand eingetragen werden.
 
 ### Startseite: „Auswerten“ kürzen (Vorschlag an den Nutzer, offen)
 - Tagebuch, Analyse und Nachweis sind auch über „Alle ›“ erreichbar. Zu beachten: Frist-Abzeichen und ausgeblendete Blöcke.

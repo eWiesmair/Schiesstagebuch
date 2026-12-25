@@ -207,10 +207,11 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
 - **Termine** (Funktion unter Einstellungen → Funktionen, Standard: aus; `appointmentsEnabled` und Kalender-Link `calendarSource` mit
   Cloud-Abgleich und Backup) – aus einem in Outlook veröffentlichten Kalender (ICS-Link); die App liest nur, angelegt, verschoben und
   erinnert wird in Outlook. Titel `Typ - Schießstand - Name` (nur die ersten beiden „ - “ trennen), Typ = Training, Bewerb,
-  Weiterbildung, Siegerehrung oder DryFire, Schießstand als Kürzel oder Name, statt des Stands auch der ganze Schlüssel
+  Weiterbildung, Siegerehrung, DryFire oder **Veranstaltung** (Weihnachtsfeier, Reinigungstag …: steht nur da, startet keinen Eintrag,
+  der Ort darf frei sein), Schießstand als Kürzel oder Name, statt des Stands auch der ganze Schlüssel
   (`Training - CS2-K-FSV-25-P10`). Unbekanntes wird mit Hinweis gezeigt. Startseite: nächster Termin und nächster Bewerb, „Alle ›“ öffnet
   die Liste nach Monaten (400 Tage voraus). Ein Termin startet den Eintrag mit Tag, Art, Stand und Name, mit Schlüssel auch Waffe, Kaliber,
-  Distanz und Scheibe; am Tag selbst gleich aus der Zeile, danach öffnet sie den Eintrag. Geholt wird mit „Termine holen“ und von selbst
+  Distanz und Scheibe; am Tag selbst gleich aus der Zeile, danach öffnet sie den Eintrag. Die Notiz aus Outlook steht beim Termin. Geholt wird mit „Termine holen“ und von selbst
   beim Öffnen der App, wenn der Stand älter als 6 Stunden ist. Lässt der Kalender-Server das Laden im Browser nicht zu: Datei
   herunterladen und wählen. „Auftrag für Gemini“ erklärt der KI die Schreibweise und die Kürzel der Stände. Die geholten Termine bleiben auf
   dem Gerät (`appointmentsCache`)

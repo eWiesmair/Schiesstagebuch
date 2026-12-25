@@ -29,6 +29,12 @@ describe('Titel des Termins', () => {
     expect(half).toMatchObject({ range: { id: 'r1' }, card: null });
     expect(half.problem).toContain('nicht ganz bekannt');
   });
+  it('Veranstaltung: nur ansehen, Ort als Kürzel oder frei; gleiche Schreibweise, keine Sonderlösung', () => {
+    expect(read('Veranstaltung - FSV - Weihnachtsfeier')).toMatchObject({ type: 'event', typeLabel: 'Veranstaltung', name: 'Weihnachtsfeier', place: 'FSV Musterstadt', range: { id: 'r1' }, problem: '' });
+    expect(read('veranstaltung - Gasthaus Huber - Reinigungstag')).toMatchObject({ type: 'event', name: 'Reinigungstag', place: 'Gasthaus Huber', range: null, problem: '' });
+    expect(read('Veranstaltung').problem).toBe('Ort fehlt');
+    expect(read('Reinigungstag')).toMatchObject({ type: '', problem: 'Typ „Reinigungstag“ unbekannt' });
+  });
   it('Unbekanntes bleibt sichtbar und wird benannt', () => {
     expect(read('Bewerb - XYZ - Landescup')).toMatchObject({ type: 'competition', name: 'Landescup', range: null, problem: 'Schießstand „XYZ“ unbekannt' });
     expect(read('Vereinssitzung')).toMatchObject({ type: '', typeLabel: 'Termin', name: 'Vereinssitzung', problem: 'Typ „Vereinssitzung“ unbekannt' });
@@ -51,6 +57,7 @@ describe('Auswahl und Anzeige', () => {
   it('Zwischenspeicher wird geprüft', () => {
     expect(sanitizeAppointments([event('X'), { id: 'y', date: 'morgen' }, null, { ...event('Z'), time: '9' }]).map(e => e.time)).toEqual(['09:00', '']);
     expect(sanitizeAppointments('x')).toEqual([]);
+    expect(sanitizeAppointments([event('X', { note: ' Beginn 13:00  / NS\u00a015:00 \n\n Buffet ' }), event('Y')]).map(e => e.note)).toEqual(['Beginn 13:00 / NS 15:00\nBuffet', '']);
   });
 });
 
@@ -88,7 +95,7 @@ describe('Kalender-Link und Auftrag', () => {
   });
   it('Auftrag nennt Schreibweise, alle Typen und nur Stände mit Kürzel', () => {
     const text = buildCalendarInstructions(codes, refs.ranges);
-    ['Typ - Schießstand - Name', 'Training, DryFire, Bewerb, Siegerehrung, Weiterbildung', '- FSV = FSV Musterstadt', 'Bewerb - FSV - Wintercup'].forEach(t => expect(text).toContain(t));
+    ['Typ - Schießstand - Name', 'Training, DryFire, Bewerb, Siegerehrung, Weiterbildung, Veranstaltung', '- FSV = FSV Musterstadt', 'Bewerb - FSV - Wintercup'].forEach(t => expect(text).toContain(t));
     expect(text).not.toContain('Schießkeller');
     expect(text).not.toContain('Shadow'); // Waffen stehen nicht im Auftrag
     expect(buildCalendarInstructions(sanitizeShortCodes({}), refs.ranges)).toContain('ich nenne es dir');

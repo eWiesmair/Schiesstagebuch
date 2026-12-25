@@ -18,7 +18,7 @@ describe('Kalenderdatei lesen', () => {
   it('einzelner Termin wie aus Outlook: Zeitzone, Umbruch, Sonderzeichen, Erinnerung', () => {
     expect(read(['DESCRIPTION:Notiz\\n', 'UID:abc', 'SUMMARY:Bewerb - FSV - IPSC Winter', ' cup\\, Finale', 'DTSTART;TZID="W. Europe: Time":20270116T090000',
       'LOCATION:Halle 1', 'BEGIN:VALARM', 'SUMMARY:Erinnerung', 'END:VALARM', 'STATUS:CONFIRMED'])).toEqual([
-      { id: 'abc', date: '2027-01-16', time: '09:00', title: 'Bewerb - FSV - IPSC Wintercup, Finale', location: 'Halle 1' }
+      { id: 'abc', date: '2027-01-16', time: '09:00', title: 'Bewerb - FSV - IPSC Wintercup, Finale', location: 'Halle 1', note: 'Notiz' }
     ]);
   });
 
