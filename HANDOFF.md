@@ -1,12 +1,13 @@
 # HANDOFF
-- **Datum:** 2026-12-23 | **Branch/Tag:** `claude/youthful-volta-bojblu` (PR „Verwendet in“ bei Wertungsmodi, Basis main nach #235) | **Status:** `stabil`
+- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/scheibenkarten` (nur HANDOFF, Basis main nach #236) | **Status:** `stabil`, #235 und #236 gemergt und veröffentlicht
 
 ## Aktueller Stand
-- **Neu (dieser PR): „Verwendet in“ bei Wertungsmodi** und die Rückfrage beim Löschen zählen Einträge wie das Tagebuch zugeordnet (`countSessionsWithProfile` in `core/profiles.js`); vorher nur bei gleicher ID, also 0 nach Löschen + Neuanlegen eines Modus. Keine Änderung an gespeicherten Daten.
+- **„Verwendet in“ bei Wertungsmodi (#236)** und die Rückfrage beim Löschen zählen Einträge wie das Tagebuch zugeordnet (`countSessionsWithProfile` in `core/profiles.js`); vorher nur bei gleicher ID, also 0 nach Löschen + Neuanlegen eines Modus. Keine Änderung an gespeicherten Daten.
 - **Scheibenkarten (#235)** – gedruckte Karte (Kürzel + QR-Code) steht für Stand + Waffe + Kaliber + Distanz + Scheibe (optional Munition).
   - Foto mit Karte: KI gibt das Kürzel als `karte=` im Treffer-Link weiter; die App setzt die Serie in den passenden Eintrag des Tages oder legt einen neuen an. Der offene, ungespeicherte Eintrag wird vorher gespeichert.
   - QR-Code (`#start?karte=…`): bereitet den Eintrag ohne Foto vor. `datum=` im Treffer-Link für Fotos von einem früheren Tag (auch ohne Karte).
   - Stammdaten → Scheibenkarten mit Vorschau und Druckbogen (A4-PNG, 10 Karten); neue Liste `targetCards`, Art `card` in Sync, Backup, Löschsperre.
+  - Bedienung: Stammdaten → Scheibenkarten → „+ Neue Karte“ → „Druckbogen speichern (A4, PNG)“ → KI-Auftrag neu kopieren (Einstellungen → Funktionen → KI-Scheibenfoto).
   - Behoben: Nach mehreren Links bei offener App führte „Home“ zurück in den Editor (`leaveLinkEntry` in `ui/navHistory.js`).
 - **Code-Analyse 2 abgeschlossen** (#204–#234, alle 6 Bereiche); Details in `docs/Code-Analyse-2.md`. Bereich 6 Grafiken: #230–#234 (`core/plotEdit.js`, `ui/export.js` Tabelle `IMAGES`, `ui/download.js`, `core/canvas/*`).
 - **Bereich 5 Sensor/Import (#224–#228):**
@@ -46,8 +47,11 @@
 - Neue geteilte Einstellung = Zeile in `SHARED_SETTINGS` + Startwert in `store.js` (Test).
 - Gelten weiter: `editorChange.js` getrennt von `editorSession.js`; Filter/Kennzahlen in `core/analysis.js`; `importShotLink` eigener Ablauf; neue Stammdaten-Liste = `MASTER_LISTS` + `SYNC_LIST_KINDS`; Datenkonsistenz-Test nie abschwächen; je Thema ein PR, Merge-Commit; `dist/` nicht committen.
 
+- Neue Stammdaten-Liste, alle Stellen (Vorlage: `targetCards`, #235): `store.js`, `journal.js`, `masterLists.js`, `cloudSync.js` (Art + Beschriftung), `backup.js`, `backupPlan.js`, `importPlan.js` (Feldnamen), `cloudPlan.js` (`buildRefs`), `masterRemoval.js`, `ui/master.js`, `ui/master/common.js` (`DEPENDENTS`), `views/master.html`, `item.html`, `backup.html`; Doku laut `CLAUDE.md`; Tests `journal`, `masterRemoval`, `dataConsistency`, `e2e/record.spec.js` (Reihenfolge der Abschnitte).
+
 ## Offene Punkte & bekannte Bugs
-- Scheibenkarten: Kürzel-Erkennung durch Claude/Gemini mit echten Fotos nicht geprüft; QR-Scan und Druck am echten Handy nicht geprüft. Nach jeder neuen Karte muss der KI-Auftrag neu kopiert werden.
+- Scheibenkarten: Kürzel-Erkennung durch Claude/Gemini mit echten Fotos nicht geprüft; QR-Scan und Druck am echten Handy nicht geprüft. Nach jeder neuen oder geänderten Karte muss der KI-Auftrag neu kopiert werden.
+- Scheibenkarten, bekanntes Verhalten: Vor dem Wechsel wird auch ein geänderter Eintrag ohne Treffer gespeichert. `datum=` ohne Karte sucht nicht im Tagebuch, sondern legt einen neuen Eintrag an, wenn der offene nicht von diesem Tag ist. Ältere App-Versionen kennen die Karten nicht (alle Geräte aktualisieren).
 - Rest-Import-Kreise (`madge` 3): Erfassen (`editor.js` … `editorChange.js`), Eintrag (`editorSession.js` ↔ `entryView.js`), Cloud (`cloud.js` ↔ `cloudSync.js`).
 - „Scheibe wechseln“ (Wertungsmodus mit kleinerem Höchstwert) ohne eigenen E2E-Test (gleicher Baustein `confirmHitLoss`).
 - ESLint erkennt fehlende Exporte nicht (nur der Build); nach Export-Änderungen immer `npm run build`.
@@ -56,8 +60,11 @@
 - Am echten Handy nicht geprüft: Detailseite/Zurück-Taste, Vorschlagsliste, Feld-Anordnung, Abgleich-Dialoge, PNG-Teilen, „Wetter holen“. Cloud nur gegen Emulator getestet.
 - Cloud: ältere App-Versionen „neuester gewinnt“; kein Rückgängig für übernommene Cloud-Stände; Kombinationen im Cloud-Dialog ganz ersetzt.
 - Ballistik: Abgleich nur Höhe; Seite/Wind, Turm-Faktor, Chrono fehlen (Phase 4). Maße VPA-2, VEP-CDR, Constantine genähert.
-- `e2e-perf` scheitert in der Claude-Cloud-Umgebung (CI grün). MantisX `rw`/`mr`/„Angle“ ungeprüft.
+- Claude-Cloud-Umgebung: volle E2E mit `npx playwright test --workers=4 --trace off` rund 3 Minuten; `dist/` währenddessen nicht neu bauen. `test:firebase` dort zuletzt nicht ausgeführt (läuft in der CI). `ewiesmair.github.io` ist gesperrt: Veröffentlichung über den CI-Lauf auf `main` prüfen. `e2e-perf` scheitert dort (CI grün).
+- MantisX `rw`/`mr`/„Angle“ ungeprüft.
 - Unverändert offen: Treffer-Tab-Wertungs-Chip, Stil-Standard Teil 2 (inkl. Chip-Stile in 8 Dateien), Wiederherstellungs-Link, Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
-- Nutzer testet Scheibenkarten am Stand (Druck, Kürzel am Foto, QR-Scan); danach Rückmeldungen einarbeiten.
+- Nutzer (Android) testet Scheibenkarten am Stand: Druck, Kürzel am Foto mit Claude/Gemini, QR-Scan. Rückmeldung abwarten.
+- Kürzel falsch gelesen: Auftragstext `describeCardsForPhoto` (`core/shotLink.js`), Schrift und Größe auf der Karte (`core/canvas/cardSheet.js`), Toleranz beim Zuordnen `codeKey` (`core/cards.js`: O/0, I/1, Bindestrich).
+- Falscher Eintrag gewählt: Regel `matchesCard`/`findSessionForCard` (`core/cards.js`), Ablauf `openEntryForCard` (`ui/cardLink.js`).
