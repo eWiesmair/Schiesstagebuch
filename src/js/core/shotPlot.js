@@ -139,21 +139,31 @@ export function normalizeShotPlots(raw, rounds) {
   return out.sort((a, b) => a.r - b.r || a.s - b.s);
 }
 
+const finitePoints = (points) => (points || []).filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
+
+/** Mittlerer Treffpunkt (mm) und mittlerer Abstand davon, ungerundet: { count, meanX, meanY, meanRadius }. Ohne Treffer null. */
+export function computeGroupCenter(points) {
+  const pts = finitePoints(points);
+  if (!pts.length) return null;
+  const meanX = pts.reduce((a, p) => a + p.x, 0) / pts.length;
+  const meanY = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+  const meanRadius = pts.reduce((a, p) => a + Math.hypot(p.x - meanX, p.y - meanY), 0) / pts.length;
+  return { count: pts.length, meanX, meanY, meanRadius };
+}
+
 /**
  * Kennzahlen einer Trefferlage: Anzahl, mittlerer Treffpunkt (mm), größter Abstand zweier Treffer
  * (Streukreis „von Mitte zu Mitte“) und mittlerer Abstand vom Treffpunkt. Ohne Treffer null.
  */
 export function computeGroupStats(points) {
-  const pts = (points || []).filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
-  if (!pts.length) return null;
-  const meanX = pts.reduce((a, p) => a + p.x, 0) / pts.length;
-  const meanY = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+  const center = computeGroupCenter(points);
+  if (!center) return null;
+  const pts = finitePoints(points);
   let spread = 0;
   for (let i = 0; i < pts.length; i++) {
     for (let j = i + 1; j < pts.length; j++) spread = Math.max(spread, Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y));
   }
-  const meanRadius = pts.reduce((a, p) => a + Math.hypot(p.x - meanX, p.y - meanY), 0) / pts.length;
-  return { count: pts.length, meanX: round1(meanX), meanY: round1(meanY), spread: round1(spread), meanRadius: round1(meanRadius) };
+  return { count: center.count, meanX: round1(center.meanX), meanY: round1(center.meanY), spread: round1(spread), meanRadius: round1(center.meanRadius) };
 }
 
 const fmtMm = (v) => `${Math.round(Math.abs(v))} mm`;
@@ -239,29 +249,42 @@ function axisCorrection(mrad, pos, neg) {
 }
 
 /**
+ * Visierkorrektur (wohin der Treffpunkt verlegt wird: ↑/↓, →/←) aus { count, meanX, meanY } bei der Distanz des Eintrags:
+ * { distance: „50 m“, up, right } – nur mit lesbarer Distanz, ab MIN_CORRECTION_SHOTS Treffern und für Waffen laut
+ * isSightCorrectionWeapon, sonst null.
+ */
+export function getSightCorrection(state, group) {
+  const dist = parseDistance(state && state.distance);
+  if (!dist || !group || group.count < MIN_CORRECTION_SHOTS || !isSightCorrectionWeapon(state)) return null;
+  return { distance: dist.label, up: axisCorrection(-group.meanY / dist.meters, '↑', '↓'), right: axisCorrection(-group.meanX / dist.meters, '→', '←') };
+}
+
+/**
  * Winkel einer Trefferlage bei der Distanz des Eintrags (Gruppe aus computeGroupStats).
  * null ohne lesbare Distanz oder mit weniger als 2 Treffern. Sonst:
- * { distance: „50 m“, spread: { mrad, moa }, correction: null | { up, right } } – correction (wohin der Treffpunkt
- * verlegt wird: ↑/↓, →/←) nur ab MIN_CORRECTION_SHOTS Treffern und für Waffen laut isSightCorrectionWeapon.
+ * { distance: „50 m“, spread: { mrad, moa }, correction: null | { up, right } } (correction: getSightCorrection).
  */
 export function getGroupAngles(state, group) {
   const dist = parseDistance(state && state.distance);
   if (!dist || !group || group.count < 2) return null;
-  const toMrad = (mm) => mm / dist.meters;
-  const spread = toMrad(group.spread);
-  const correction = group.count >= MIN_CORRECTION_SHOTS && isSightCorrectionWeapon(state)
-    ? { up: axisCorrection(toMrad(-group.meanY), '↑', '↓'), right: axisCorrection(toMrad(-group.meanX), '→', '←') }
-    : null;
-  return { distance: dist.label, spread: { mrad: formatFixed(spread, 2), moa: formatFixed(spread * MOA_PER_MRAD, 1) }, correction };
+  const spread = group.spread / dist.meters;
+  const c = getSightCorrection(state, group);
+  return {
+    distance: dist.label, spread: { mrad: formatFixed(spread, 2), moa: formatFixed(spread * MOA_PER_MRAD, 1) },
+    correction: c && { up: c.up, right: c.right }
+  };
 }
 
 const axisText = (a) => `${a.arrow ? `${a.arrow} ` : ''}${a.mrad} mrad (${a.moa} MOA)`;
+
+/** „Visier (50 m): ↑ 0,50 mrad (1,7 MOA) · → 0,36 mrad (1,2 MOA)“ */
+export const describeSightCorrection = ({ distance, up, right }) => `Visier (${distance}): ${axisText(up)} · ${axisText(right)}`;
 
 /** Textzeilen für Editor und Eintrag: [„Visier (50 m): ↑ 0,50 mrad (1,7 MOA) · → 0,36 mrad (1,2 MOA)“, „Streuung 0,52 mrad = 1,8 MOA“]. */
 export function describeGroupAngles(angles) {
   if (!angles) return [];
   const lines = [];
-  if (angles.correction) lines.push(`Visier (${angles.distance}): ${axisText(angles.correction.up)} · ${axisText(angles.correction.right)}`);
+  if (angles.correction) lines.push(describeSightCorrection({ distance: angles.distance, ...angles.correction }));
   lines.push(`Streuung ${angles.spread.mrad} mrad = ${angles.spread.moa} MOA`);
   return lines;
 }

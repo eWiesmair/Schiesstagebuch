@@ -24,12 +24,12 @@ import { confirmDeleteSession, duplicateSessionAsTemplate, loadSessionIntoEditor
 
 export const entryCanvas = byId('entryCanvas');
 
-// from: Ansicht, zu der „Zurück“ führt ('logbook', 'home'); ohne Angabe bleibt das bisherige Ziel
+// from: Ansicht, zu der „Zurück“ führt ('logbook', 'home', 'stats:detail'); ohne Angabe bleibt das bisherige Ziel
 export function openEntryView(id, from) {
   const found = store.sessions.find(s => s.id === id);
   if (!found) return;
   if (from) store.entryBackView = from;
-  const backLabel = store.entryBackView === 'home' ? 'Zurück zur Startseite' : 'Zurück zum Tagebuch';
+  const backLabel = { home: 'Zurück zur Startseite', 'stats:detail': 'Zurück zur Analyse' }[store.entryBackView] || 'Zurück zum Tagebuch';
   byId('btnEntryBack').title = backLabel;
   byId('btnEntryBack').setAttribute('aria-label', backLabel);
   store.viewEntryId = id;

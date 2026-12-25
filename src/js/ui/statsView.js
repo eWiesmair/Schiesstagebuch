@@ -1,301 +1,285 @@
-// Statistik-Ansicht: Kennzahlen, Leistungsverlauf, Waffen-Tabelle.
-import { escapeHtml, formatGermanDecimal, formatHitFactor, formatShortDate, plural } from '../core/format.js';
-import { getWeaponLabel } from '../core/model.js';
+// Analyse: Übersicht der Disziplinen (Waffe + Kaliber + Distanz + Scheibe, nie gemischt) und Detailseite einer Disziplin
+// mit Einschätzung, Trefferlage, Verlauf, Serien und Munition. Rechnen und Texte: core/disciplines.js.
+import { formatCount, formatShortDate, escapeHtml, plural } from '../core/format.js';
 import { getCompetitionName } from '../core/competition.js';
-import { aggregateByWeapon, matchesEntryFilter, summarizeAnalysis } from '../core/analysis.js';
-import { getSessionType, isShootingSession } from '../core/sessionType.js';
+import { aggregateByWeapon } from '../core/analysis.js';
 import {
-  aggregateYearly, analyzeTrend, linearRegression, TREND_CHART_YEARLY_FROM, TREND_MIN_ENTRIES, TREND_STABLE_POINTS
-} from '../core/trend.js';
-import { chronological, getSessionSummary, summaryAvgPerShot } from '../core/session.js';
+  averageValue, collectPlot, compareAmmo, describeDiscipline, disciplineTrend, filterDiscipline, getMetric, groupByDiscipline, maxValue,
+  measuredItems, seriesAverages, shortVerdict
+} from '../core/disciplines.js';
+import { getSessionType } from '../core/sessionType.js';
+import { getViewRadius, ringRadius } from '../core/shotPlot.js';
+import { aggregateYearly, TREND_CHART_YEARLY_FROM } from '../core/trend.js';
 import { store } from '../store.js';
-import { byId, setChipOn } from './dom.js';
-import { populateFilterDropdowns } from './logbook.js';
+import { addLine, byId, setChipOn } from './dom.js';
 import { openEntryView } from './entryView.js';
-import { registerView } from './router.js';
+import { renderLineChart } from './lineChart.js';
+import { registerView, switchView } from './router.js';
+import { renderTargetPreview, renderTargetSvg } from './targetSvg.js';
 
-export function renderStatsView() {
-  populateFilterDropdowns();
+const VERDICT_CLS = { better: 'text-emerald-300', stable: 'text-sky-300', worse: 'text-red-300', insufficient: 'text-slate-400' };
+const CELL = 'py-2.5 px-2 text-right';
 
-  const fWeapon = byId('statsFilterWeapon').value;
-  const fDist = byId('statsFilterDistance').value;
-  const fMode = byId('statsFilterMode').value;
-  const fType = byId('statsFilterType').value;
+const getDisciplines = () => groupByDiscipline(store.sessions, store.customWeapons);
+const centerPoint = (plot) => (plot && plot.center ? { x: plot.center.meanX, y: plot.center.meanY } : null);
 
-  document.querySelectorAll('.chart-metric-btn').forEach(btn => setChipOn(btn, btn.dataset.metric === store.chartMetric));
+/* ------------------------------ Übersicht ------------------------------ */
 
-  // Nur Training & Bewerb – DryFire, Weiterbildung und Siegerehrung haben keine Treffer
-  const filtered = store.sessions
-    .filter(s => isShootingSession(s) && matchesEntryFilter(s, { weapon: fWeapon, distance: fDist, mode: fMode, type: fType }))
-    .map(s => ({ session: s, stats: getSessionSummary(s) }))
-    .sort((a, b) => chronological(a.session, b.session));
+// Kleine Scheibe mit dem Treffpunkt der letzten Einträge; ohne Trefferlage nur die Scheibe, ohne Scheibe die Wertungsart
+function thumbnail(discipline, trend) {
+  const cls = 'block w-full h-full';
+  const plot = collectPlot(discipline, trend.recent);
+  if (plot && plot.center) {
+    const { face } = plot;
+    const far = Math.hypot(plot.center.meanX, plot.center.meanY) * 1.25;
+    return renderTargetSvg(face, { R: Math.max(ringRadius(face, Math.max(1, face.top - 3)), far), mean: centerPoint(plot), meanScale: 3, thumbnail: true, className: cls });
+  }
+  if (discipline.target) return renderTargetPreview(discipline.target, cls);
+  return `<span class="flex h-full items-center justify-center bg-tactical-950 px-1 text-center text-xs font-bold text-gold-400">${discipline.mode === 'ipsc' ? 'IPSC' : 'Platten'}</span>`;
+}
 
-  const kpi = summarizeAnalysis(filtered, { modeFiltered: fMode !== '' });
-  byId('kpiSessions').textContent = String(kpi.count);
-  byId('kpiShots').textContent = String(kpi.totalShots);
-  const best = kpi.best;
-  byId('kpiBest').textContent = best ? `${best.stats.totalScore} / ${best.stats.maxTotal}` : '–';
-  byId('kpiBestSub').textContent = best
-    ? `${formatShortDate(best.session.date)} • ${getWeaponLabel(best.session)}`
-    : (kpi.count > 0 ? 'Modus für Vergleich wählen' : '');
-  byId('kpiAvgSeries').textContent = best ? formatGermanDecimal(kpi.avgSeries) : '–';
-  byId('kpiAvgShot').textContent = best ? formatGermanDecimal(kpi.avgShot) : '–';
-  byId('kpiXTotal').textContent = kpi.xCount > 0 ? `${kpi.xCount}× Innenzehner (X)` : '';
+function disciplineRow(discipline) {
+  const trend = disciplineTrend(discipline);
+  const value = averageValue(trend.recent);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.dataset.discipline = discipline.key;
+  btn.className = 'w-full flex items-center gap-3 rounded-2xl bg-tactical-900 hover:bg-tactical-850 border border-white/10 hover:border-gold-500/40 p-2.5 text-left transition touch-manipulation';
+  btn.innerHTML = `
+    <span class="block w-16 h-16 shrink-0 overflow-hidden rounded-xl" aria-hidden="true">${thumbnail(discipline, trend)}</span>
+    <span class="min-w-0 flex-1">
+      <span class="block text-base font-bold text-white">${escapeHtml(discipline.title)}</span>
+      <span class="block truncate text-xs text-slate-300">${escapeHtml(discipline.subtitle)}</span>
+      <span class="block text-xs text-slate-400">${plural(discipline.items.length, 'Eintrag', 'Einträge')}</span>
+    </span>
+    <span class="shrink-0 text-right">
+      <span class="block font-condensed text-2xl font-bold leading-tight text-white">${value === null ? '–' : getMetric(discipline).short(value)}</span>
+      <span class="block text-xs font-semibold ${VERDICT_CLS[trend.verdict]}">${shortVerdict(trend)}</span>
+    </span>`;
+  return btn;
+}
 
-  renderTrendVerdict(filtered);
-  renderTrendChart(filtered, kpi.sameMode);
+function renderOverview() {
+  const disciplines = getDisciplines();
+  const items = disciplines.flatMap(d => d.items);
+  byId('kpiSessions').textContent = formatCount(items.length);
+  byId('kpiShots').textContent = formatCount(items.reduce((a, i) => a + i.shots, 0));
+  byId('disciplineHint').classList.toggle('hidden', !disciplines.length);
+
+  const list = byId('disciplineList');
+  list.innerHTML = '';
+  if (!disciplines.length) addLine(list, 'Noch keine Trainings oder Bewerbe mit Treffern.', 'rounded-2xl bg-tactical-900 border border-white/10 py-6 text-center text-xs text-slate-400');
+  const byWeapon = new Map();
+  disciplines.forEach(d => {
+    if (!byWeapon.has(d.weaponKey)) byWeapon.set(d.weaponKey, []);
+    byWeapon.get(d.weaponKey).push(d);
+  });
+  byWeapon.forEach(group => {
+    const section = document.createElement('section');
+    section.className = 'space-y-2';
+    const h = document.createElement('h2');
+    h.className = 'px-1 text-sm font-bold text-slate-300';
+    h.textContent = group[0].weapon;
+    section.append(h, ...group.map(disciplineRow));
+    list.appendChild(section);
+  });
   renderWeaponStatsTable();
 }
 
-// Wert eines Eintrags für die gewählte Kennzahl
-function metricValue(item) {
-  if (store.chartMetric === 'avgShot') return summaryAvgPerShot(item.stats);
-  if (store.chartMetric === 'percent') return item.stats.performancePct;
-  if (store.chartMetric === 'hitFactor') return item.stats.hitFactor;
-  return item.stats.totalScore;
-}
-
-function formatMetric(v) {
-  if (store.chartMetric === 'avgShot') return formatGermanDecimal(v);
-  if (store.chartMetric === 'percent') return `${formatGermanDecimal(v)} %`;
-  if (store.chartMetric === 'hitFactor') return formatHitFactor(v);
-  return String(Math.round(v));
-}
-
-const formatSigned = (v) => `${v >= 0 ? '+' : '−'}${formatGermanDecimal(Math.abs(v))}`;
-
-// Einschätzung "besser / gleich / schlechter" auf Basis von "Leistung %"
-function renderTrendVerdict(items) {
-  const withShots = items.filter(it => it.stats.totalShots > 0);
-  const trend = analyzeTrend(withShots.map(it => ({ date: it.session.date, value: it.stats.performancePct })));
-  const badge = byId('trendVerdictBadge');
-  const text = byId('trendVerdictText');
-  const V = {
-    better: ['▲ Besser', 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'],
-    stable: ['● Gleichbleibend', 'bg-sky-500/10 border-sky-500/35 text-sky-300'],
-    worse: ['▼ Schlechter', 'bg-red-500/15 border-red-500/40 text-red-300'],
-    insufficient: ['Zu wenig Daten', 'bg-tactical-950 border-white/10 text-slate-400']
-  }[trend.verdict];
-  badge.textContent = V[0];
-  badge.className = `shrink-0 self-start px-3.5 py-2 rounded-xl border text-sm font-bold ${V[1]}`;
-
-  const n = trend.blockSize;
-  byId('trendRecent').textContent = trend.recentAvg !== null ? `${formatGermanDecimal(trend.recentAvg)} %` : '–';
-  byId('trendPrevious').textContent = trend.previousAvg !== null ? `${formatGermanDecimal(trend.previousAvg)} %` : '–';
-  byId('trendRecentLabel').textContent = n ? `Letzte ${n}` : 'Zuletzt';
-  byId('trendPreviousLabel').textContent = n ? `${n} davor` : 'Davor';
-  const slopeEl = byId('trendSlope');
-  slopeEl.textContent = trend.slopePerMonth !== null ? `${formatSigned(trend.slopePerMonth)}` : '–';
-  slopeEl.className = 'font-condensed text-2xl font-bold ' + (trend.slopePerMonth === null ? 'text-slate-300'
-    : trend.slopePerMonth >= 0.5 ? 'text-emerald-400' : trend.slopePerMonth <= -0.5 ? 'text-red-400' : 'text-slate-300');
-
-  if (trend.verdict === 'insufficient') {
-    text.textContent = `Ab ${TREND_MIN_ENTRIES} Einträgen (aktuell ${trend.count}) gibt es eine Einschätzung. ` +
-      'Grundlage ist „Leistung %“: Ø Wert je Schuss im Verhältnis zum Höchstwert – vergleichbar über alle Abläufe.';
-    return trend;
-  }
-  const diff = `${formatSigned(trend.delta)} %-Punkte`;
-  const base = `Die letzten ${n} Einträge liegen bei Ø ${formatGermanDecimal(trend.recentAvg)} %, die ${n} davor bei ${formatGermanDecimal(trend.previousAvg)} % (${diff}).`;
-  const msg = {
-    better: 'Du wirst besser – weiter so!',
-    stable: `Deine Leistung ist stabil (Unterschied unter ${formatGermanDecimal(TREND_STABLE_POINTS)} %-Punkten).`,
-    worse: 'Zuletzt etwas schwächer – ein Blick auf Waffe, Munition und Stand der letzten Einträge kann helfen.'
-  }[trend.verdict];
-  text.textContent = `${msg} ${base} Berücksichtigt die Filter oben.`;
-  return trend;
-}
-
-function renderTrendChart(allItems, sameMode) {
-  // Hit Factor gibt es nur bei IPSC-Einträgen mit Zeit
-  const items = store.chartMetric === 'hitFactor' ? allItems.filter(it => it.stats.hitFactor !== null) : allItems;
-  const container = byId('trendChartContainer');
-  const comparableAcrossModes = store.chartMetric === 'percent' || store.chartMetric === 'hitFactor';
-  const mixedFormats = new Set(items.map(it => it.stats.maxTotal)).size > 1;
-  byId('chartMixedHint').classList.toggle('hidden', !(store.chartMetric === 'total' && mixedFormats));
-  // Viele Einträge: Jahresmittel statt einzelner Punkte (schnell und lesbar; Klick öffnet dann keinen Eintrag)
-  const yearly = items.length >= TREND_CHART_YEARLY_FROM;
-  byId('chartMetricHint').textContent = yearly
-    ? `Jahresmittel (ab ${TREND_CHART_YEARLY_FROM} Einträgen) – ${{
-      percent: 'Leistung % = Ø Wert je Schuss im Verhältnis zum Höchstwert',
-      total: 'Ø Gesamtergebnis je Jahr',
-      avgShot: 'Ø Wert je Schuss je Jahr',
-      hitFactor: 'Ø IPSC Hit Factor je Jahr (nur Einträge mit Zeit)'
-    }[store.chartMetric] || ''} – in Klammern: Anzahl Einträge`
-    : {
-      percent: 'Leistung % = Ø Wert je Schuss im Verhältnis zum Höchstwert – Punkt anklicken zum Öffnen',
-      total: 'Gesamtergebnis je Eintrag (chronologisch) – Punkt anklicken zum Öffnen',
-      avgShot: 'Ø Wert je Schuss (chronologisch) – Punkt anklicken zum Öffnen',
-      hitFactor: 'IPSC Hit Factor = Punkte nach Strafen ÷ Zeit – nur Einträge mit Zeit'
-    }[store.chartMetric] || '';
-
-  if (items.length === 0) {
-    container.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">${store.chartMetric === 'hitFactor'
-      ? 'Keine IPSC-Einträge mit Zeit für die aktuelle Filterauswahl.'
-      : 'Keine Daten für die aktuelle Filterauswahl vorhanden.'}</div>`;
-    return;
-  }
-  if (!sameMode && !comparableAcrossModes) {
-    container.innerHTML = '<div class="py-10 text-center text-xs text-slate-400">Bitte wähle oben einen Wertungsmodus (Ringe, IPSC oder Fallscheiben) oder die Kennzahl „Leistung %“.</div>';
-    return;
-  }
-
-  // Punkte des Diagramms: je Eintrag ({ value, item }) bzw. je Jahr ({ value, year, count })
-  const series = yearly
-    ? aggregateYearly(items.map(it => ({ date: it.session.date, value: metricValue(it) })))
-    : items.map(it => ({ value: metricValue(it), item: it }));
-
-  const W = Math.max(640, series.length * 76 + 90);
-  const H = 260;
-  const padL = 58, padR = 28, padT = 26, padB = 46;
-  const plotW = W - padL - padR;
-  const plotH = H - padT - padB;
-
-  const values = series.map(p => p.value);
-  const isPct = store.chartMetric === 'percent';
-  const pad1 = store.chartMetric === 'avgShot' || store.chartMetric === 'hitFactor' ? 1 : (isPct ? 5 : 20);
-
-  let minV = Math.min(...values);
-  let maxV = Math.max(...values);
-  if (minV === maxV) {
-    minV = Math.max(0, minV - pad1);
-    maxV = maxV + pad1;
-  } else {
-    const margin = (maxV - minV) * 0.18;
-    minV = Math.max(0, minV - margin);
-    maxV = maxV + margin;
-  }
-  if (isPct) maxV = Math.min(100, maxV);
-
-  const xAt = (idx) => series.length === 1
-    ? padL + plotW / 2
-    : padL + (idx / (series.length - 1)) * plotW;
-  const yAt = (v) => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
-
-  const pts = series.map((p, idx) => ({ ...p, x: xAt(idx), y: yAt(values[idx]), val: values[idx] }));
-
-  const gridLines = 4;
-  let gridSvg = '';
-  for (let g = 0; g <= gridLines; g++) {
-    const frac = g / gridLines;
-    const gv = minV + (maxV - minV) * (1 - frac);
-    const gy = padT + plotH * frac;
-    const label = store.chartMetric === 'total' ? Math.round(gv) : formatMetric(gv);
-    gridSvg += `
-      <line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4"/>
-      <text x="${padL - 10}" y="${gy + 4}" text-anchor="end" fill="#94A3B8" font-size="11" font-family="Inter, sans-serif">${label}</text>
-    `;
-  }
-
-  const polyPoints = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-  const areaPoints = pts.length > 1
-    ? `${pts[0].x.toFixed(1)},${padT + plotH} ${polyPoints} ${pts[pts.length - 1].x.toFixed(1)},${padT + plotH}`
-    : '';
-
-  // Trendlinie (lineare Regression über die angezeigten Werte)
-  let trendSvg = '';
-  const reg = pts.length >= 2 ? linearRegression(values.map((_, i) => i), values) : null;
-  if (reg) {
-    const clampY = (v) => Math.min(padT + plotH, Math.max(padT, yAt(v)));
-    const y1 = clampY(reg.intercept);
-    const y2 = clampY(reg.intercept + reg.slope * (values.length - 1));
-    trendSvg = `<line x1="${xAt(0).toFixed(1)}" y1="${y1.toFixed(1)}" x2="${xAt(values.length - 1).toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#38BDF8" stroke-width="2" stroke-dasharray="7 6" opacity="0.85"/>`;
-  }
-
-  const yearNode = (p) => {
-    const title = `${p.year}: Ø ${formatMetric(p.val)} aus ${plural(p.count, 'Eintrag', 'Einträgen')}`;
-    const x = p.x.toFixed(1), y = p.y.toFixed(1);
-    return `
-      <g class="chart-year">
-        <title>${escapeHtml(title)}</title>
-        <circle cx="${x}" cy="${y}" r="5" fill="#D8B46E" stroke="#0D0F13" stroke-width="2"/>
-        <text x="${x}" y="${(p.y - 11).toFixed(1)}" text-anchor="middle" fill="#F0CA7A" font-size="11" font-weight="700" font-family="Inter, sans-serif">${escapeHtml(formatMetric(p.val))}</text>
-        <text x="${x}" y="${H - 14}" text-anchor="middle" fill="#94A3B8" font-size="11" font-family="Inter, sans-serif">${p.year} (${p.count})</text>
-      </g>
-    `;
-  };
-
-  const nodesSvg = pts.map((p) => {
-    if (!p.item) return yearNode(p);
-    const s = p.item.session;
-    const valLabel = formatMetric(p.val);
-    const dateLabel = formatShortDate(s.date).slice(0, 6);
-    const isComp = getSessionType(s) === 'competition';
-    const compName = getCompetitionName(s);
-    const title = `${formatShortDate(s.date)}${isComp ? ` • Bewerb${compName ? ': ' + compName : ''}` : ''} • ${getWeaponLabel(s)} (${s.distance}): ` +
-      `${p.item.stats.totalScore}/${p.item.stats.maxTotal} • Ø ${formatGermanDecimal(summaryAvgPerShot(p.item.stats))} • ${formatGermanDecimal(p.item.stats.performancePct)} %`;
-    const x = p.x.toFixed(1), y = p.y.toFixed(1);
-    const marker = isComp
-      ? `<rect x="${(p.x - 5.5).toFixed(1)}" y="${(p.y - 5.5).toFixed(1)}" width="11" height="11" fill="#F0CA7A" stroke="#FFFFFF" stroke-width="1.5" transform="rotate(45 ${x} ${y})"/>`
-      : `<circle cx="${x}" cy="${y}" r="5" fill="#D8B46E" stroke="#0D0F13" stroke-width="2"/>`;
-    return `
-      <g class="chart-node cursor-pointer" data-session-id="${escapeHtml(String(s.id))}">
-        <title>${escapeHtml(title)}</title>
-        <circle cx="${x}" cy="${y}" r="12" fill="transparent"/>
-        ${marker}
-        <text x="${x}" y="${(p.y - 11).toFixed(1)}" text-anchor="middle" fill="#F0CA7A" font-size="11" font-weight="700" font-family="Inter, sans-serif">${escapeHtml(valLabel)}</text>
-        <text x="${x}" y="${H - 14}" text-anchor="middle" fill="#94A3B8" font-size="11" font-family="Inter, sans-serif">${dateLabel}</text>
-      </g>
-    `;
-  }).join('');
-
-  container.innerHTML = `
-    <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[540px] h-auto block select-none">
-      <defs>
-        <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#D8B46E" stop-opacity="0.28"/>
-          <stop offset="100%" stop-color="#D8B46E" stop-opacity="0.0"/>
-        </linearGradient>
-      </defs>
-      ${gridSvg}
-      ${areaPoints ? `<polygon points="${areaPoints}" fill="url(#trendFill)"/>` : ''}
-      ${pts.length > 1 ? `<polyline points="${polyPoints}" fill="none" stroke="#D8B46E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
-      ${trendSvg}
-      ${nodesSvg}
-    </svg>
-  `;
-
-  // Ein Listener für alle Punkte (statt je Punkt einer)
-  container.onclick = (event) => {
-    const node = event.target.closest('.chart-node');
-    if (node) openEntryView(node.dataset.sessionId, 'logbook');
-  };
-}
-
 function renderWeaponStatsTable() {
-  const tbody = byId('weaponStatsTableBody');
-  tbody.innerHTML = '';
-
   const rows = aggregateByWeapon(store.sessions);
-  if (rows.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Noch keine Daten vorhanden.</td></tr>';
-    return;
-  }
-  rows.forEach(r => {
-    const tr = document.createElement('tr');
-    tr.className = 'hover:bg-white/[0.03] transition';
-    tr.innerHTML = `
+  byId('weaponStatsTableBody').innerHTML = rows.map(r => `
+    <tr>
       <td class="py-2.5 pr-3 font-semibold text-white">${escapeHtml(r.weapon)}</td>
-      <td class="py-2.5 px-2 text-right text-slate-300">${r.count}</td>
-      <td class="py-2.5 px-2 text-right font-bold text-gold-400">${r.shots}</td>
-      <td class="py-2.5 px-2 text-right text-slate-200">${r.avgShot === null ? '–' : formatGermanDecimal(r.avgShot)}</td>
-      <td class="py-2.5 px-2 text-right text-emerald-400 font-semibold">${r.best ? `${r.best.totalScore} / ${r.best.maxTotal}` : 'Gemischt'}</td>
-      <td class="py-2.5 pl-2 text-right text-slate-400">${formatShortDate(r.lastDate)}</td>
-    `;
-    tbody.appendChild(tr);
+      <td class="${CELL} text-slate-300">${r.count}</td>
+      <td class="${CELL} font-bold text-gold-400">${formatCount(r.shots)}</td>
+      <td class="${CELL} pr-0 text-slate-400">${formatShortDate(r.lastDate)}</td>
+    </tr>`).join('') || '<tr><td colspan="4" class="py-6 text-center text-slate-400">Noch keine Daten vorhanden.</td></tr>';
+}
+
+/* ------------------------------ Detailseite ------------------------------ */
+
+// Gewählte Einträge (letzte, davor, alle); ohne Vergleich immer alle
+function selectItems(discipline, trend) {
+  const { span } = store.statsDetail;
+  if (!trend.blockSize || span === 'all') return measuredItems(discipline);
+  return trend[span];
+}
+
+function renderSwitches(whole, trend) {
+  const { span, type } = store.statsDetail;
+  const types = new Set(whole.items.map(i => getSessionType(i.session)));
+  byId('statsTypeSwitch').classList.toggle('hidden', types.size < 2);
+  byId('statsTypeSwitch').querySelectorAll('button').forEach(b => setChipOn(b, b.dataset.type === type));
+  byId('statsSpanSwitch').classList.toggle('hidden', !trend.blockSize);
+  byId('statsSpanSwitch').querySelectorAll('button').forEach(b => {
+    setChipOn(b, b.dataset.span === span);
+    if (b.dataset.span === 'recent') b.textContent = `Letzte ${trend.blockSize}`;
+    if (b.dataset.span === 'previous') b.textContent = `${trend.blockSize} davor`;
   });
 }
 
-// Analyse: Filter und Kennzahl des Verlaufs
+function renderVerdict(discipline, trend) {
+  const { title, lines } = describeDiscipline(discipline, trend);
+  const keepUnits = (text) => text.replace(/(\d) (mm|m|%|mrad|MOA)(?![a-zäöü])/gi, '$1\u00a0$2'); // Zahl und Einheit nicht umbrechen
+  byId('statsVerdict').textContent = keepUnits(title);
+  byId('statsVerdict').className = `text-base font-bold ${VERDICT_CLS[trend.verdict]}`;
+  byId('statsVerdictText').innerHTML = '';
+  lines.forEach(line => addLine(byId('statsVerdictText'), keepUnits(line)));
+}
+
+// Trefferlage der Auswahl mit Treffpunkt; bei den letzten Einträgen auch der Treffpunkt davor
+function renderPlot(discipline, trend, items) {
+  const plot = collectPlot(discipline, items);
+  const has = Boolean(plot && plot.center);
+  byId('statsPlot').classList.toggle('hidden', !has);
+  const before = has && trend.blockSize && store.statsDetail.span === 'recent' ? centerPoint(collectPlot(discipline, trend.previous)) : null;
+  if (has) {
+    byId('statsPlotSvg').innerHTML = renderTargetSvg(plot.face, {
+      R: getViewRadius(plot.face, plot.points), shots: plot.points.map(({ x, y }) => ({ x, y, kind: 'active' })),
+      caliberMm: plot.points[plot.points.length - 1].caliberMm, mean: centerPoint(plot), meanScale: 2, before, className: 'block w-full h-auto'
+    });
+    byId('statsPlotCount').textContent = `${formatCount(plot.center.count)} Treffer aus ${plural(plot.entries, 'Eintrag', 'Einträgen')}`;
+  }
+  byId('statsPlotBefore').classList.toggle('hidden', !before);
+  const missing = plot ? plot.shots - (has ? plot.center.count : 0) : 0;
+  byId('statsPlotMissing').classList.toggle('hidden', !missing);
+  byId('statsPlotMissing').textContent = has
+    ? `${formatCount(missing)} von ${formatCount(plot.shots)} Treffern haben keine Lage und fehlen hier.`
+    : 'Keine Trefferlage: Diese Einträge haben kein Trefferbild.';
+
+  const metric = getMetric(discipline);
+  const value = averageValue(items);
+  const numbers = [[value === null ? '–' : metric.format(value), metric.label]];
+  if (has) {
+    numbers.push([`${Math.round(plot.center.meanRadius)} mm`, 'Streuung (mittlerer Abstand)']);
+    numbers.push([`${Math.round(Math.hypot(plot.center.meanX, plot.center.meanY))} mm`, 'Treffpunkt neben der Mitte']);
+  } else {
+    numbers.push([formatCount(items.length), 'Einträge'], [formatCount(items.reduce((a, i) => a + i.shots, 0)), 'Schüsse']);
+  }
+  byId('statsNumbers').innerHTML = numbers.map(([v, label]) => `
+    <div class="border-t border-white/10 pt-2"><div class="font-condensed text-2xl font-bold text-white">${escapeHtml(v)}</div><div class="text-xs leading-snug text-slate-400">${escapeHtml(label)}</div></div>`).join('');
+}
+
+function drawChart(container, discipline, points, label) {
+  const metric = getMetric(discipline);
+  container.innerHTML = renderLineChart(points, { width: container.clientWidth, format: metric.axis, minSpan: metric.minSpan, max: maxValue(discipline), label });
+  container.scrollLeft = container.scrollWidth; // neueste Einträge zuerst sichtbar
+}
+
+function entryPoint(metric, { session: s, value }) {
+  const diamond = getSessionType(s) === 'competition';
+  const name = diamond ? getCompetitionName(s) : '';
+  const date = formatShortDate(s.date);
+  return { value, label: date, id: s.id, diamond, title: [date, diamond ? `Bewerb${name ? `: ${name}` : ''}` : '', `${metric.label} ${metric.format(value)}`].filter(Boolean).join(' · ') };
+}
+
+function renderTrendChart(discipline) {
+  const metric = getMetric(discipline);
+  const items = measuredItems(discipline);
+  const container = byId('trendChartContainer');
+  byId('statsChartTitle').textContent = `Verlauf: ${metric.label} je Eintrag`;
+  if (!items.length) {
+    container.innerHTML = '';
+    byId('chartHint').textContent = discipline.mode === 'ipsc' ? 'Den Hit Factor gibt es nur bei Einträgen mit Zeit.' : 'Keine Treffer eingetragen.';
+    return;
+  }
+  // Viele Einträge über mehrere Jahre: Jahresmittel statt einzelner Punkte
+  const years = items.length >= TREND_CHART_YEARLY_FROM
+    ? aggregateYearly(items.map(i => ({ date: i.session.date, value: i.value, weight: i.weight }))) : [];
+  if (years.length > 1) {
+    byId('statsChartTitle').textContent = `Verlauf: ${metric.label} je Jahr`;
+    byId('chartHint').textContent = `Jahresmittel (ab ${TREND_CHART_YEARLY_FROM} Einträgen), in Klammern die Anzahl der Einträge`;
+    drawChart(container, discipline, years.map(y => ({
+      value: y.value, label: `${y.year} (${y.count})`, title: `${y.year}: ${metric.label} ${metric.format(y.value)} aus ${plural(y.count, 'Eintrag', 'Einträgen')}`
+    })), `Verlauf ${metric.label} je Jahr`);
+    return;
+  }
+  const points = items.map(i => entryPoint(metric, i));
+  byId('chartHint').textContent = `Punkt antippen öffnet den Eintrag.${points.some(p => p.diamond) ? ' Raute = Bewerb.' : ''}`;
+  drawChart(container, discipline, points, `Verlauf ${metric.label} je Eintrag`);
+}
+
+function renderSeries(discipline, items) {
+  const metric = getMetric(discipline);
+  const series = seriesAverages(discipline, items);
+  byId('statsSeries').classList.toggle('hidden', series.length < 2);
+  if (series.length < 2) return;
+  byId('statsSeriesTitle').textContent = `Innerhalb des Trainings: ${metric.label} je Serie`;
+  drawChart(byId('statsSeriesChart'), discipline, series.map(s => ({
+    value: s.value, label: `Serie ${s.index}`, title: `Serie ${s.index}: ${metric.format(s.value)}`
+  })), `${metric.label} je Serie`);
+}
+
+function renderAmmo(discipline) {
+  const metric = getMetric(discipline);
+  const rows = compareAmmo(discipline);
+  byId('statsAmmo').classList.toggle('hidden', rows.length < 2);
+  byId('statsAmmoMetric').textContent = metric.label;
+  byId('statsAmmoBody').innerHTML = rows.map(r => `
+    <tr>
+      <td class="py-2.5 pr-2 font-semibold text-white break-words">${escapeHtml(r.name)}</td>
+      <td class="${CELL} text-slate-300">${formatCount(r.shots)}</td>
+      <td class="${CELL} font-bold text-gold-400">${metric.format(r.value)}</td>
+      <td class="${CELL} pr-0 text-slate-300">${r.meanRadius === null ? '–' : `${Math.round(r.meanRadius)} mm`}</td>
+    </tr>`).join('');
+}
+
+function renderDetail(whole) {
+  const discipline = filterDiscipline(whole, store.statsDetail.type);
+  const trend = disciplineTrend(discipline);
+  const items = selectItems(discipline, trend);
+  byId('statsDetailWeapon').textContent = whole.weapon;
+  byId('statsDetailTitle').textContent = `${whole.title} · ${whole.subtitle}`;
+  renderSwitches(whole, trend);
+  renderVerdict(discipline, trend);
+  renderPlot(discipline, trend, items);
+  renderTrendChart(discipline);
+  renderSeries(discipline, items);
+  renderAmmo(discipline);
+}
+
+/* ------------------------------ Ansicht ------------------------------ */
+
+export function renderStatsView() {
+  const { key } = store.statsDetail;
+  // Disziplin inzwischen weg (z. B. Eintrag gelöscht): Übersicht zeigen
+  const current = key === null ? null : getDisciplines().find(d => d.key === key) || null;
+  byId('statsOverview').classList.toggle('hidden', Boolean(current));
+  byId('statsDetail').classList.toggle('hidden', !current);
+  if (current) renderDetail(current); else renderOverview();
+}
+
+let lastKey = null; // zuletzt geöffnete Disziplin: „Vor“ und „Zurück“ aus dem Eintrag führen wieder dorthin
+
+function openDiscipline(key) {
+  lastKey = key;
+  Object.assign(store.statsDetail, { span: 'recent', type: '' });
+  switchView('stats:detail');
+}
+
 export function bindStatsEvents() {
-  registerView('stats', { render: renderStatsView });
-  // Statistik-Filter & Chart-Metrik
-  ['statsFilterWeapon', 'statsFilterDistance', 'statsFilterMode', 'statsFilterType'].forEach(id => {
-    byId(id).addEventListener('change', renderStatsView);
+  registerView('stats', {
+    render: renderStatsView,
+    page: name => (name === 'detail' ? name : null),
+    open: page => { store.statsDetail.key = page === 'detail' ? lastKey : null; renderStatsView(); }
   });
-  document.querySelectorAll('.chart-metric-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      store.chartMetric = btn.dataset.metric;
+  byId('disciplineList').addEventListener('click', (e) => {
+    const row = e.target.closest('[data-discipline]');
+    if (row) openDiscipline(row.dataset.discipline);
+  });
+  byId('btnStatsBack').addEventListener('click', () => switchView('stats'));
+  // Art bzw. Auswahl der Einträge wechseln
+  [['statsTypeSwitch', 'type'], ['statsSpanSwitch', 'span']].forEach(([id, field]) => {
+    byId(id).addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      store.statsDetail[field] = btn.dataset[field];
       renderStatsView();
     });
+  });
+  byId('trendChartContainer').addEventListener('click', (e) => {
+    const node = e.target.closest('[data-session-id]');
+    if (node) openEntryView(node.dataset.sessionId, 'stats:detail');
   });
 }

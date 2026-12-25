@@ -6,6 +6,7 @@ export const SHOT_COLORS = {
   active: '#38bdf8',   // Treffer der gewählten Runde
   border: '#facc15',   // Grenzfall (nahe an einer Ringlinie)
   other: '#94a3b8',    // Treffer anderer Runden
+  before: '#f0ca7a',   // Treffpunkt davor (Analyse)
   mean: '#ef4444'      // mittlerer Treffpunkt
 };
 
@@ -14,8 +15,9 @@ const n1 = (v) => Math.round(v * 10) / 10;
 /**
  * face: Scheibenmaße (getTargetGeometry), R: sichtbarer Radius (mm),
  * shots: [{ x, y, kind: 'active' | 'border' | 'other', selected, label }], caliberMm, mean: { x, y } | null
+ * meanScale: Kreuz größer und mit hellem Rand (viele Treffer); thumbnail: sehr kleines Bild (kräftiges Kreuz, ohne Ringzahlen); before: früherer Treffpunkt { x, y } als Ring
  */
-export function renderTargetSvg(face, { R, shots = [], caliberMm = 9, mean = null, id = '', className = '' } = {}) {
+export function renderTargetSvg(face, { R, shots = [], caliberMm = 9, mean = null, meanScale = 1, thumbnail = false, before = null, id = '', className = '' } = {}) {
   const parts = [];
   const fs = n1(face.step * 0.42);
   const { black, rings, numbers } = describeTargetFace(face, { R, numberSize: fs });
@@ -26,7 +28,7 @@ export function renderTargetSvg(face, { R, shots = [], caliberMm = 9, mean = nul
     parts.push(`<circle cx="0" cy="0" r="${r}" fill="none" stroke="${color}" stroke-width="${n1(inner ? lineW * 0.8 : lineW)}"/>`);
   });
   // Ringzahlen links und rechts
-  numbers.forEach(({ text, r, color }) => {
+  if (!thumbnail) numbers.forEach(({ text, r, color }) => {
     [r, -r].forEach(x => parts.push(`<text x="${n1(x)}" y="${n1(fs * 0.36)}" font-size="${fs}" text-anchor="middle" fill="${color}" font-family="Barlow Condensed, sans-serif" font-weight="600">${text}</text>`));
   });
   // Treffer: Kreis in Geschossgröße (mindestens gut sichtbar)
@@ -42,10 +44,16 @@ export function renderTargetSvg(face, { R, shots = [], caliberMm = 9, mean = nul
       parts.push(`<text x="${n1(s.x)}" y="${n1(-s.y + shotR * 0.42)}" font-size="${n1(shotR * 1.15)}" text-anchor="middle" fill="#0b0d10" font-family="Barlow Condensed, sans-serif" font-weight="700" pointer-events="none">${s.label}</text>`);
     }
   });
+  if (before) {
+    const ring = (width, color) => `<circle cx="${n1(before.x)}" cy="${n1(-before.y)}" r="${n1(R * 0.042)}" fill="none" stroke="${color}" stroke-width="${n1(R * width)}"/>`;
+    parts.push(ring(0.036, '#0b0d10'), ring(0.018, SHOT_COLORS.before));
+  }
   if (mean) {
-    const c = n1(Math.max(R * 0.035, face.step * 0.16));
-    const w = n1(Math.max(R * 0.008, 0.8));
-    parts.push(`<g stroke="${SHOT_COLORS.mean}" stroke-width="${w}" stroke-linecap="round" pointer-events="none"><line x1="${n1(mean.x - c)}" y1="${n1(-mean.y)}" x2="${n1(mean.x + c)}" y2="${n1(-mean.y)}"/><line x1="${n1(mean.x)}" y1="${n1(-mean.y - c)}" x2="${n1(mean.x)}" y2="${n1(-mean.y + c)}"/></g>`);
+    const c = n1(Math.max(R * 0.035, face.step * 0.16) * meanScale);
+    const w = n1(Math.max(R * 0.008, 0.8) * meanScale * (thumbnail ? 2 : 1));
+    const cross = (width, color) => `<g stroke="${color}" stroke-width="${width}" stroke-linecap="round" pointer-events="none"><line x1="${n1(mean.x - c)}" y1="${n1(-mean.y)}" x2="${n1(mean.x + c)}" y2="${n1(-mean.y)}"/><line x1="${n1(mean.x)}" y1="${n1(-mean.y - c)}" x2="${n1(mean.x)}" y2="${n1(-mean.y + c)}"/></g>`;
+    if (meanScale > 1) parts.push(cross(n1(w * 1.7), '#ffffff'));
+    parts.push(cross(w, SHOT_COLORS.mean));
   }
   const attrs = [id ? `id="${id}"` : '', className ? `class="${className}"` : ''].filter(Boolean).join(' ');
   return `<svg ${attrs} viewBox="${n1(-R)} ${n1(-R)} ${n1(2 * R)} ${n1(2 * R)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trefferbild">${parts.join('')}</svg>`;

@@ -104,7 +104,7 @@ test('Laufzeit mit 5000 Einträgen (CPU 4× gedrosselt)', async ({ page }) => {
     { selector: '#logbookFilterSummary', text: '1250 von 5000 Einträgen · 50 angezeigt' }));
 
   await goHome(page);
-  check('stats', await timeInPage(page, { click: '#homeTileStats' }, { selector: '#kpiSessions', text: String(COUNT) }));
+  check('stats', await timeInPage(page, { click: '#homeTileStats' }, { selector: '#kpiSessions', text: '5.000' }));
 
   await goHome(page);
   await captureHits(page, ['9', 'T']);

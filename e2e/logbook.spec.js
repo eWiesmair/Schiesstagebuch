@@ -109,7 +109,7 @@ test('Filter-Auswahl (Waffe, Distanz) folgt Datenänderungen, Auswahl bleibt bei
   await expect(page.locator('#logbookList > button')).toHaveCount(1);
   await page.click('#btnResetFilters');
 
-  // Revolver-Eintrag löschen → verschwindet aus den Auswahllisten (Tagebuch und Analyse)
+  // Revolver-Eintrag löschen → verschwindet aus den Auswahllisten
   await page.locator('#logbookList > button', { hasText: 'Revolver' }).click();
   await visible(page, 'viewEntry');
   await page.click('#btnEntryDelete');
@@ -117,22 +117,26 @@ test('Filter-Auswahl (Waffe, Distanz) folgt Datenänderungen, Auswahl bleibt bei
   await visible(page, 'viewLogbook');
   await expect(page.locator('#filterWeapon option')).toHaveText(['Alle Waffen', 'Pistole']);
   await expect(page.locator('#filterDistance option')).toHaveText(['Alle Distanzen', '25m']);
-  await expect(page.locator('#statsFilterWeapon option')).toHaveText(['Alle Waffen', 'Pistole']);
 });
 
-test('Analyse: ab 60 Einträgen zeigt der Verlauf Jahresmittel statt einzelner Einträge', async ({ page }) => {
-  await seed(page, entries); // 120 Einträge: 70 aus 2026 (19 Ringe), 50 aus 2025 (15 Ringe)
+test('Analyse: ab 60 Einträgen über mehrere Jahre zeigt der Verlauf Jahresmittel statt einzelner Einträge', async ({ page }) => {
+  const mixed = entries.map((s, i) => (i < 100 ? { ...s, weaponName: 'Pistole' } : s)); // Pistole: 70 aus 2026, 30 aus 2025
+  await seed(page, mixed);
   await page.click('#homeTileStats');
   await visible(page, 'viewStats');
-  await expect(page.locator('#chartMetricHint')).toContainText('Jahresmittel (ab 60 Einträgen)');
-  await expect(page.locator('#trendChartContainer .chart-node')).toHaveCount(0);
-  await expect(page.locator('#trendChartContainer .chart-year')).toHaveCount(2);
-  await expect(page.locator('#trendChartContainer .chart-year').first()).toContainText('2025 (50)');
-  await expect(page.locator('#trendChartContainer .chart-year').last()).toContainText('2026 (70)');
+  const rows = page.locator('#disciplineList button');
+  await expect(rows).toHaveCount(2);
+  await rows.first().click(); // zuletzt geschossen: Pistole
+  await expect(page.locator('#statsDetailWeapon')).toHaveText('Pistole');
+  await expect(page.locator('#chartHint')).toContainText('Jahresmittel (ab 60 Einträgen)');
+  await expect(page.locator('#trendChartContainer text', { hasText: '20' }).filter({ hasText: '(' })).toHaveText(['2025 (30)', '2026 (70)']);
+  await expect(page.locator('#trendChartContainer .chart-point')).toHaveCount(2);
 
-  // Filter auf ein Jahr mit weniger als 60 Einträgen → wieder einzelne Punkte (anklickbar)
-  await page.selectOption('#statsFilterWeapon', 'Revolver');
-  await expect(page.locator('#trendChartContainer .chart-node')).toHaveCount(50);
-  await page.locator('#trendChartContainer .chart-node circle[r="5"]').first().click(); // sichtbarer Punkt
+  // Revolver mit 20 Einträgen: einzelne Punkte, anklickbar
+  await page.click('#btnStatsBack');
+  await rows.last().click();
+  await expect(page.locator('#statsDetailWeapon')).toHaveText('Revolver');
+  await expect(page.locator('#trendChartContainer .chart-point')).toHaveCount(20);
+  await page.locator('#trendChartContainer .chart-point circle[r="5"]').last().click();
   await visible(page, 'viewEntry');
 });

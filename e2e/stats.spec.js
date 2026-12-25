@@ -1,0 +1,107 @@
+import { createNewEditorState } from '../src/js/core/model.js';
+import { scoreShot } from '../src/js/core/shotPlot.js';
+import { defaultTargets, getTargetGeometry } from '../src/js/core/targets.js';
+import { expect, goHome, test, visible } from './helpers.js';
+
+const TARGETS = Object.fromEntries(defaultTargets().map(t => [t.id, t]));
+const PATTERN = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.5, 0], [-0.5, 0]];
+
+// Eintrag mit 10 Treffern im Abstand r um den Treffpunkt x/y (mm), Ringwerte aus der Lage
+function entry(id, date, { x = 0, y = 0, r = 20, target = 'tg_precision_x', plot = true, ...rest } = {}) {
+  const st = createNewEditorState({
+    roundsCount: 2, shotsPerRound: 5, target: TARGETS[target], distance: '25m', weaponId: 'w1', weaponName: 'Glock 17', weaponCaliber: '9 mm', ammo: 'S&B', ...rest
+  });
+  const face = getTargetGeometry(st.target);
+  const pts = PATTERN.map(([a, b], i) => ({ r: Math.floor(i / 5), s: i % 5, x: x + a * r, y: y + b * r }));
+  const rounds = [0, 1].map(n => pts.filter(p => p.r === n).map(p => scoreShot(face, p.x, p.y, 9).token));
+  return { ...st, id, date, rounds, shotPlots: plot ? pts : [], createdAt: `${date}T10:00:00.000Z`, updatedAt: `${date}T10:00:00.000Z` };
+}
+
+// Glock 25 m: Treffpunkt wandert nach links unten · Glock 25 m Schnellfeuer und Büchse 100 m: gut und stabil
+const SESSIONS = [
+  ...[1, 2, 3].map(d => entry(`g${d}`, `2026-01-0${d}`)),
+  ...[4, 5, 6].map(d => entry(`g${d}`, `2026-01-0${d}`, { x: -60, y: -60, distance: '25 m', ...(d === 5 ? { sessionType: 'competition', ammo: 'Geco' } : {}) })),
+  ...[1, 2, 3, 4, 5, 6].map(d => entry(`d${d}`, `2026-02-0${d}`, { target: 'tg_duel_x' })),
+  entry('b1', '2026-03-01', { weaponId: 'w2', weaponName: 'Büchse', weaponCaliber: '.308', weaponIcon: 'precision', distance: '100m', plot: false })
+];
+
+test.beforeEach(async ({ page }) => {
+  await page.evaluate((items) => new Promise((resolve, reject) => {
+    const req = indexedDB.open('SchiessTagebuchDB');
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const tx = req.result.transaction('sessions', 'readwrite');
+      items.forEach(s => tx.objectStore('sessions').put(s));
+      tx.oncomplete = () => { req.result.close(); resolve(); };
+      tx.onerror = () => reject(tx.error);
+    };
+  }), SESSIONS);
+  await page.reload();
+  await visible(page, 'viewHome');
+});
+
+const row = (page, text) => page.locator('#disciplineList button', { hasText: text });
+
+test('Übersicht trennt Waffe, Kaliber, Distanz und Scheibe; Startseite zeigt die zuletzt geschossene Disziplin', async ({ page }) => {
+  await expect(page.locator('#homeStatsTitle')).toHaveText('Büchse · 100 m · Präzision 1–10 + X');
+  await expect(page.locator('#homeStatsInfo')).toHaveText('Trend: noch 5 Einträge');
+  await page.click('#homeTrendLink');
+  await visible(page, 'statsOverview');
+  await expect(page.locator('#kpiSessions')).toHaveText('13');
+  await expect(page.locator('#kpiShots')).toHaveText('130');
+  await expect(page.locator('#disciplineList h2')).toHaveText(['Büchse · .308', 'Glock 17 · 9 mm']);
+  await expect(page.locator('#disciplineList button')).toHaveCount(3);
+  await expect(row(page, 'Schnellfeuer')).toContainText('● gleich');
+  await expect(row(page, '25 m').filter({ hasText: 'Präzision' })).toContainText('▼ schwächer');
+  await expect(page.locator('#viewStats')).not.toContainText('%'); // kein Gesamtwert über alle Disziplinen
+});
+
+test('Detailseite: Einschätzung, Trefferlage, Auswahl, Art, Munition; Zurück führt schrittweise heraus', async ({ page }) => {
+  await page.click('#homeTileStats');
+  await row(page, '25 m').filter({ hasText: 'Präzision' }).click();
+  await visible(page, 'statsDetail');
+  await expect(page.locator('#statsDetailTitle')).toHaveText('25 m · Präzision 1–10 + X');
+  await expect(page.locator('#statsVerdict')).toContainText('▼ Zuletzt schwächer');
+  await expect(page.locator('#statsVerdictText')).toContainText('85 mm gewandert und liegt jetzt 60 mm links, 60 mm tief');
+  await expect(page.locator('#statsVerdictText')).toContainText('Mittig gesetzt wären es');
+  await expect(page.locator('#statsPlotCount')).toHaveText('30 Treffer aus 3 Einträgen');
+  await visible(page, 'statsPlotBefore');
+  await expect(page.locator('#statsNumbers')).toContainText('85 mm');
+  await expect(page.locator('#statsAmmoBody tr')).toHaveCount(2);
+  await visible(page, 'statsSeries');
+
+  // Auswahl „3 davor“: mittig, ohne Vergleichsring
+  await page.click('#statsSpanSwitch [data-span="previous"]');
+  await expect(page.locator('#statsNumbers')).toContainText('0 mm');
+  await expect(page.locator('#statsPlotBefore')).toBeHidden();
+  await page.click('#statsSpanSwitch [data-span="all"]');
+  await expect(page.locator('#statsPlotCount')).toHaveText('60 Treffer aus 6 Einträgen');
+
+  // Nur Bewerb: ein Eintrag, noch keine Einschätzung
+  await page.click('#statsTypeSwitch [data-type="competition"]');
+  await expect(page.locator('#statsVerdict')).toHaveText('Einschätzung ab 6 Einträgen (aktuell 1)');
+  await expect(page.locator('#statsSpanSwitch')).toBeHidden();
+  await expect(page.locator('#trendChartContainer .chart-point')).toHaveCount(1);
+
+  // Eintrag öffnen, zurück zur Disziplin (Auswahl bleibt), dann Zurück-Taste zur Übersicht und Startseite
+  await page.locator('#trendChartContainer .chart-point rect').click(); // Raute = Bewerb
+  await visible(page, 'viewEntry');
+  await page.click('#btnEntryBack');
+  await visible(page, 'statsDetail');
+  await expect(page.locator('#trendChartContainer .chart-point')).toHaveCount(1);
+  await page.goBack();
+  await visible(page, 'statsOverview');
+  await page.goBack();
+  await visible(page, 'viewHome');
+});
+
+test('Ohne Trefferbild: Ergebnis und Hinweis statt Trefferlage', async ({ page }) => {
+  await page.click('#homeTileStats');
+  await row(page, '100 m').click();
+  await expect(page.locator('#statsPlot')).toBeHidden();
+  await expect(page.locator('#statsPlotMissing')).toContainText('kein Trefferbild');
+  await expect(page.locator('#statsNumbers')).toContainText('Ø Ringe');
+  await page.click('#btnStatsBack');
+  await visible(page, 'statsOverview');
+  await goHome(page);
+});
