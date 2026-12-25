@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   averageValue, centeringGain, collectPlot, compareAmmo, compareCenters, compareSpread, describeDiscipline, disciplineTrend, filterDiscipline,
-  groupByDiscipline, latestDiscipline, measuredItems, seriesAverages, shortVerdict
+  groupByDiscipline, measuredItems, recentTrends, seriesAverages, shortVerdict
 } from '../src/js/core/disciplines.js';
 import { createNewEditorState } from '../src/js/core/model.js';
 import { scoreShot } from '../src/js/core/shotPlot.js';
@@ -70,11 +70,26 @@ describe('Disziplinen bilden', () => {
     const weapons = [{ id: 'w1', name: 'Glock 17', calibers: ['9 mm'] }];
     expect(groupByDiscipline([session({ weaponCaliber: '' }), session()], weapons)).toHaveLength(1);
   });
+});
 
-  it('zuletzt geschossene Disziplin mit Ergebnis', () => {
-    expect(latestDiscipline([])).toBeNull();
-    const d = latestDiscipline([session(), session({ distance: '50m' }), session({ distance: '100m', rounds: [['', '']] })]);
-    expect(d.title).toBe('50 m');
+describe('Analysen der Startseite (recentTrends)', () => {
+  const many = (n, extra) => Array.from({ length: n }, () => session(extra));
+
+  it('zuletzt geschossene mit genug Einträgen, höchstens max; einmalige Kombinationen verdrängen nichts', () => {
+    const list = [...many(6, { distance: '10m' }), ...many(9, { distance: '25m' }), ...many(6, { distance: '50m' }), session({ distance: '100m' })];
+    const titles = (max) => recentTrends(list, [], max).map(r => r.discipline.title);
+    expect(titles(3)).toEqual(['50 m', '25 m', '10 m']);
+    expect(titles(1)).toEqual(['50 m']);
+    expect(titles(0)).toEqual([]);
+    expect(recentTrends(list, [], 1)[0].trend.verdict).toBe('stable');
+  });
+
+  it('noch keine mit genug Einträgen: nur die zuletzt geschossene mit Ergebnis', () => {
+    expect(recentTrends([])).toEqual([]);
+    const res = recentTrends([session(), session({ distance: '50m' }), session({ distance: '100m', rounds: [['', '']] })]);
+    expect(res).toHaveLength(1);
+    expect(res[0].discipline.title).toBe('50 m');
+    expect(res[0].trend.verdict).toBe('insufficient');
   });
 });
 

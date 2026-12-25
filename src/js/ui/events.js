@@ -16,7 +16,8 @@ export function bindNavigationEvents() {
   [
     ['btnHeaderHome', 'home'], ['homeTileLogbook', 'logbook'],
     ['homeTileMaster', 'master'], ['homeTileStats', 'stats'], ['homeTileProof', 'proof'],
-    ['homeTileBackup', 'backup'], ['homeTrendLink', 'stats'], ['homeRecentAll', 'logbook']
+    ['homeTileBackup', 'backup'], ['homeRecentAll', 'logbook'],
+    ['homeTrendsAll', 'stats'], ['homeActivityAll', 'proof']
   ].forEach(([id, view]) => byId(id).addEventListener('click', () => switchView(view)));
   byId('homeTileEditor').addEventListener('click', openCaptureFromHome);
   // Ballistik: ohne Kombination direkt zu Stammdaten → Kombinationen

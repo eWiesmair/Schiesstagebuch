@@ -8,6 +8,7 @@ import { renderCloudSection } from './cloud.js';
 import { setSectionOpen, setSectionSummary } from './collapsible.js';
 import { renderDbCounts } from './dbView.js';
 import { byId } from './dom.js';
+import { bindHomeOptions, renderHomeOptions } from './homeOptions.js';
 import { registerView, switchView } from './router.js';
 import { renderImportUndo } from './importUndo.js';
 import { renderLaserImport, renderMantisImport } from './mantisImport.js';
@@ -30,6 +31,7 @@ function renderFeaturesPage() {
 // render: Zeichnen der Seite (renderBackupView)
 const SETTINGS_PAGES = {
   features: { sections: ['backupFeatures'], title: 'Funktionen', collapsed: true, render: [renderFeaturesPage] },
+  home: { sections: ['settingsHome'], title: 'Startseite', render: [renderHomeOptions] },
   data: { sections: ['backupData'], title: 'Sicherung', collapsed: true, render: [renderBackupStatus, renderShareSelection, renderImportUndo] },
   cloud: { sections: ['backupCloud', 'backupDb'], title: 'Cloud & Datenbank', collapsed: true, render: [renderCloudSection, renderDbCounts, renderStorageStatus] },
   cleanup: { sections: ['backupCleanup'], title: 'Bereinigung', render: [renderTrashSection, renderCloudSection] }, // Cloud-Daten löschen
@@ -85,6 +87,7 @@ export function applySettingsPage(page, { openSection = null } = {}) {
 }
 
 export function bindSettingsNav() {
+  bindHomeOptions();
   registerView('backup', {
     render: renderBackupView,
     open: (page, { openSection }) => { applySettingsPage(page, { openSection }); renderBackupView(); },

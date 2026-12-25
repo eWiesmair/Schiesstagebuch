@@ -36,9 +36,12 @@ Details: [docs/Speicherkonzept.md](docs/Speicherkonzept.md); Performance bei vie
 
 ## Funktionen
 
-Beim Start erscheint ein **Home-Screen**: oben Kennzahlen (Einträge, Schuss und Termine der letzten 12 Monate) mit
-Trend und kleiner Kurve der zuletzt geschossenen Disziplin (antippen → Analyse), darunter groß **Erfassen** (mit der Funktion „Ballistik“ daneben **Ballistik**), dann **Zuletzt** (die drei
-neuesten Einträge, antippen öffnet den Eintrag, „Zurück“ führt zur Startseite) und gruppiert **Auswerten** (Tagebuch, Analyse,
+Beim Start erscheint ein **Home-Screen**: oben groß **Erfassen** (mit der Funktion „Ballistik“ daneben **Ballistik**), dann drei
+Blöcke mit gleich aufgebauten Zeilen: **Tagebuch** (die neuesten Einträge, antippen öffnet den Eintrag, „Zurück“ führt zur
+Startseite), **Analyse** (zuletzt geschossene Disziplinen ab 6 Einträgen mit Kurve, Ø der letzten Einträge und Ø davor, antippen
+öffnet die Disziplin) und **Nachweis · 12 Monate** (Einträge, Schuss und Termine mit Balken je Monat, Ø im Monat und Summe über
+alle Jahre). „Alle ›“ öffnet den jeweiligen Bereich. Wie viele Zeilen Tagebuch und Analyse zeigen (Aus, 1, 3, 5), steht unter
+**Einstellungen → Startseite** (`homeOptions`, mit Cloud-Abgleich und Backup). Darunter gruppiert **Auswerten** (Tagebuch, Analyse,
 Nachweis) sowie **Verwalten** (Stammdaten, Einstellungen). Warnungen stehen als Abzeichen am Ziel („⚠ Backup“ bei
 Einstellungen, „⚠ Frist fällig“ beim Nachweis). Eine Navigationsleiste gibt es nicht – das Logo links oben
 führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte). Die Zurück-Taste des Handys bzw.
@@ -358,7 +361,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   automatische Entscheidung bei Strittigem:** auf zwei Geräten geändert oder anderswo gelöscht → wartet (⚠N im
   App-Kopf, Hinweis einmal je Sitzung); Löschungen nie vorausgewählt (angehakt → Papierkorb). Vor dem Hochladen prüft
   die App, ob die Cloud inzwischen anders ist. Auch Einstellungen werden abgeglichen (MantisX- und Laser-Academy-Freigabe,
-  Nachweis-Optionen); gerätebezogen bleiben automatischer Abgleich, Cloud-Zugang, letztes Backup und Backup-Erinnerung.
+  Nachweis-Optionen, Startseite); gerätebezogen bleiben automatischer Abgleich, Cloud-Zugang, letztes Backup und Backup-Erinnerung.
   **Automatisch** (abschaltbar): beim Öffnen der App, wenn wieder eine Verbindung
   besteht und beim Zurückkehren in die App (höchstens alle 2 min); nach dem Speichern werden die Änderungen nach ~2 s
   hochgeladen; automatisch gelesen werden nur die seit dem letzten Abgleich geänderten Datensätze („Jetzt abgleichen“
@@ -394,7 +397,7 @@ vergleicht mit der veröffentlichten `version.json`; auf der GitHub-Seite geschi
 (höchstens alle 30 Minuten) und ein Hinweis bietet „Neu laden“ an. Die lokale Datei prüft nur auf Knopfdruck
 und verweist bei einer neueren Version auf die Webseite. „Infos kopieren“ liefert alle Angaben als Text für
 Fehlermeldungen. JSON-Backups enthalten die App-Version (`appVersion`, `appBuildDate`), die MantisX-IDs gelöschter Einträge (`mantisDeletedIds`)
-und die Einstellungen (`settings`: MantisX- und Laser-Academy-Freigabe, Nachweis-Optionen; beim Import nur
+und die Einstellungen (`settings`: MantisX- und Laser-Academy-Freigabe, Nachweis-Optionen, Startseite; beim Import nur
 übernommen, wo auf dem Gerät noch nichts eingestellt ist).
 
 ## Entwicklung
@@ -480,7 +483,8 @@ src/
       disciplines.js  Analyse je Disziplin: Einträge gruppieren, Entwicklung, Trefferlage über mehrere Einträge, Serien, Munition, Texte
       trend.js        Einschätzung besser/gleich/schlechter, kleine Kurve, Jahresmittel
       storage.js      Speicherort, Browser, Backup-Erinnerung (getBackupReminder, countChangesSince)
-      settings.js     geteilte Einstellungen (MantisX, Laser, Ballistik, Nachweis-Optionen): eine Tabelle für Sync, Backup, Laden
+      settings.js     geteilte Einstellungen (MantisX, Laser, Ballistik, Nachweis-Optionen, Startseite): eine Tabelle für Sync, Backup, Laden
+      homeOptions.js  Startseite: Zeilen je Block (Aus, 1, 3, 5)
       appinfo.js      Über die App: Version/Stand, Update-Vergleich, Umgebung, kopierbarer Info-Text
       model.js        Datenmodell eines Trainings
       stats.js        Wertung & Statistik (Ringe, IPSC Minor/Major, Fallscheiben)
