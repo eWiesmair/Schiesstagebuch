@@ -39,7 +39,7 @@ Details: [docs/Speicherkonzept.md](docs/Speicherkonzept.md); Performance bei vie
 Beim Start erscheint ein **Home-Screen**: oben groß **Erfassen** (mit der Funktion „Ballistik“ daneben **Ballistik**), dann drei
 Blöcke mit gleich aufgebauten Zeilen: **Tagebuch** (die neuesten Einträge, antippen öffnet den Eintrag, „Zurück“ führt zur
 Startseite), **Analyse** (zuletzt geschossene Disziplinen ab 6 Einträgen mit Kurve, Ø der letzten Einträge und Ø davor, antippen
-öffnet die Disziplin) und **Nachweis · 12 Monate** (Einträge, Schuss und Termine mit Balken je Monat, Ø im Monat und Summe über
+öffnet die Disziplin; hat noch keine so viele Einträge mit Treffern, steht dort ein Hinweis, was dafür fehlt) und **Nachweis · 12 Monate** (Einträge, Schuss und Termine mit Balken je Monat, Ø im Monat und Summe über
 alle Jahre). „Alle ›“ öffnet den jeweiligen Bereich. Wie viele Zeilen Tagebuch und Analyse zeigen (Aus, 1, 3, 5), steht unter
 **Einstellungen → Startseite** (`homeOptions`, mit Cloud-Abgleich und Backup). Darunter gruppiert **Auswerten** (Tagebuch, Analyse,
 Nachweis) sowie **Verwalten** (Stammdaten, Einstellungen). Warnungen stehen als Abzeichen am Ziel („⚠ Backup“ bei

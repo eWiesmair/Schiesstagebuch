@@ -1,12 +1,12 @@
 # HANDOFF
-- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/nice-tesla-rtmqvx` (Basis main nach #245) | **Status:** `stabil`, Stand inkl. #246
+- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/nice-tesla-rtmqvx` (Basis main nach #246) | **Status:** `stabil`, Stand inkl. #247
 
 ## Aktueller Stand
 - **Demo-Daten (#246, Nutzer 2026-12-25):** Einstellungen → Sicherung → Importieren → „Demo-Daten laden“; 50 erfundene Einträge samt Stammdaten, Datum ab heute zurück, Zusatzfunktionen werden eingeschaltet.
   - Nur in leerer App ohne Cloud (`demoBlockedReason`; Vorlage stört nicht), sonst Knopf grau mit Grund. Hinweis auf der Startseite und unter Importieren. Meta `demoData` (gerätebezogen) sperrt das Verbinden mit der Cloud (`adoptConfig`, Geräte-Link).
   - „Entfernen“ = `dbClearAll` + Neustart: alles weg, auch Eigenes, ohne Rückgängig.
 - **Startseite (#245, Nutzer 2026-12-25):** Reihenfolge Erfassen (+ Ballistik) · Tagebuch · Analyse · Nachweis · Auswerten · Verwalten. Drei Blöcke mit gleich aufgebauten Zeilen (links Datum/Kurve/Balken, Mitte Text, rechts Zahl) und „Alle ›“.
-  - Tagebuch: neueste Einträge (früher „Zuletzt“). Analyse: zuletzt geschossene Disziplinen ab 6 Einträgen (`recentTrends`), sonst eine Zeile „noch x Einträge“; Tippen öffnet die Disziplin.
+  - Tagebuch: neueste Einträge (früher „Zuletzt“). Analyse: zuletzt geschossene Disziplinen ab 6 Einträgen (`recentTrends`), Tippen öffnet die Disziplin. Hat noch keine 6 Einträge mit Treffern: Hinweis „Einschätzung ab 6 gleichen Einträgen“ (#247), Tippen öffnet die Übersicht; ohne Training/Bewerb kein Block.
   - Nachweis · 12 Monate: Einträge, Schuss, Termine mit Balken je Kalendermonat, Ø im Monat, gesamt (`summarizeActivity`); Tippen öffnet den Nachweis.
   - Einstellungen → Startseite: Zeilen für Tagebuch und Analyse je Aus/1/3/5, Standard 3 (geteilte Einstellung `homeOptions`, in Sync und Backup).
   - Ballistik aus: Erfassen über die ganze Breite (`data-wide`).
@@ -44,6 +44,7 @@
 - Ballistik: `ui/ballistics.js`, `ui/ballistics/*` (`calcState.js` = Grundlage der Teilmodule), `core/ballistics/*` (`text.js`).
 
 ## Entscheidungen & verworfene Ansätze
+- Startseite ohne Einschätzung (Nutzer 2026-12-25): nur der Hinweis; einzelne Waffe mit „noch x Einträge“ (verwirrte), „Am weitesten: … 2 von 6“ und Ausblenden verworfen.
 - Demo-Daten (Nutzer 2026-12-25): Knopf nur unter Importieren, nicht auf der Startseite; Importieren bleibt während der Demo erlaubt; Entfernen löscht alles („nur Demo-Daten löschen“ und Nachfrage verworfen). Ändert sich das Format der Einträge: `npm run demo` und Datei committen.
 - Startseite (Nutzer 2026-12-25): Erfassen zuerst, Kennzahlen als Zeilen statt Spalten und unter der Analyse. Einstieg Tagebuch unter „Auswerten“, nie als Kachel oben. Titel der Einträge einzeilig (zweizeilig abgelehnt).
 - Startseite, Analyse: neueste mit genug Daten statt „meiste Daten“; Kurve statt kleiner Scheibe; Analysen nicht selbst wählbar (bei Bedarf später in `homeOptions` ergänzen).
@@ -87,7 +88,7 @@
 
 ## Nächster Schritt
 - Nutzer probiert die Demo-Daten im Inkognito-Fenster aus; Rückmeldung abwarten.
-- Nutzer sieht sich die neue Startseite (#245) und die Analyse mit eigenen Einträgen an; Rückmeldung abwarten.
+- Nutzer trägt fehlende Treffer nach; die Einschätzung erscheint ab 6 gleichen Einträgen von selbst. Rückmeldung zu Startseite und Analyse abwarten.
 - Vorschlag an den Nutzer, offen: „Auswerten“ kürzen, weil Tagebuch, Analyse und Nachweis jetzt auch über „Alle ›“ erreichbar sind (Frist-Abzeichen und ausgeblendete Blöcke beachten).
 - Nur Idee, nicht beauftragt: Ballistik-Angaben bei Long Range in der Analyse (`docs/Offene-Themen.md`).
 - Nutzer prüft am Stand den Ballistik-Abgleich mit echten Treffern (Treffer bestätigen → Abgleichen). Rückmeldung abwarten; danach Ballistik Phase 4 möglich (`docs/Offene-Themen.md`, vorher Konzept-Karte).

@@ -104,22 +104,16 @@ export function disciplineTrend(discipline) {
   return { ...trend, recent: n ? items.slice(-n) : items, previous: n ? items.slice(-2 * n, -n) : [] };
 }
 
-/**
- * Für die Startseite: zuletzt geschossene Disziplinen mit Einschätzung, höchstens max: [{ discipline, trend }].
- * Hat noch keine genug Einträge: nur die zuletzt geschossene mit Ergebnis (Einschätzung „insufficient“).
- */
+/** Für die Startseite: zuletzt geschossene Disziplinen mit Einschätzung (genug Einträge), höchstens max: [{ discipline, trend }] */
 export function recentTrends(sessions, weapons = [], max = 3) {
   const out = [];
   if (max < 1) return out;
-  const disciplines = groupByDiscipline(sessions, weapons);
-  for (const discipline of disciplines) {
+  for (const discipline of groupByDiscipline(sessions, weapons)) {
     const trend = disciplineTrend(discipline);
     if (trend.verdict !== 'insufficient') out.push({ discipline, trend });
-    if (out.length === max) return out;
+    if (out.length === max) break;
   }
-  if (out.length) return out;
-  const latest = disciplines.find(d => measuredItems(d).length);
-  return latest ? [{ discipline: latest, trend: disciplineTrend(latest) }] : [];
+  return out;
 }
 
 /** Größter möglicher Wert der Kennzahl */
