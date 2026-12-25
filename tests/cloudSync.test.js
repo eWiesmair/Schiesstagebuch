@@ -180,6 +180,17 @@ describe('planRemoteApply', () => {
     expect(plan.journal.entries['optic:opt_1'].h).toBe(hashRecord(optic));
   });
 
+  it('Wartung der Waffe kommt vollständig an (Art weapon)', () => {
+    const w1 = {
+      id: 'w1', name: 'Testpistole', icon: 'pistol', calibers: ['9×19', '.22 lr'],
+      maintenance: [{ id: 'm1', date: '2026-11-05', type: 'cleaning', caliber: '9×19', note: '' }, { id: 'm2', date: '2026-09-02', type: 'part', caliber: '', note: 'Schlagfeder' }],
+      shotsBefore: [{ caliber: '9×19', shots: 1200 }], cleanAfterShots: 500, cleanAfterMonths: 6
+    };
+    const plan = planRemoteApply(baseState(), [{ kind: 'weapon', id: 'w1', updatedAt: T1, deletedAt: null, record: w1 }], NOW);
+    expect(plan.meta.customWeapons).toEqual([w1]);
+    expect(plan.journal.entries['weapon:w1'].h).toBe(hashRecord(w1));
+  });
+
   it('Ballistik: Kombination kommt vollständig an (Art combo, Meta customCombos)', () => {
     const combo = {
       id: 'cmb_1', name: '', weaponId: 'w1', caliber: '.22 lr', opticId: 'opt_1', ammoId: 'ammo_1', sightHeightMm: 55,

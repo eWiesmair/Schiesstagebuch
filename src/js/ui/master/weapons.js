@@ -1,4 +1,4 @@
-// Stammdaten: Waffen (Name, Kaliber, Waffenart; mit Funktion „Ballistik“ Laufdaten je Kaliber).
+// Stammdaten: Waffen (Name, Kaliber, Waffenart; mit Funktion „Ballistik“ Laufdaten je Kaliber; Wartung: maintenance.js).
 import { normalizeCaliber } from '../../core/ammo.js';
 import { applyWeaponToState, describeBarrel, getBarrel, groupWeaponsByType, parseBarrelLength, parseTwist, sanitizeCalibers, sanitizeWeapon, sanitizeWeaponList, WEAPON_TYPES } from '../../core/weapons.js';
 import { store } from '../../store.js';
@@ -6,6 +6,8 @@ import { byId } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { createMasterRow, emptyHint, groupHeading, registerMasterKind, renderChoiceButtons, saveMasterRecord, setError, setMasterSummary } from './common.js';
 import { formatPlain } from '../../core/format.js';
+import { bindMaintenanceEvents, fillMaintenanceForm, readMaintenanceForm, renderMaintenanceCard, renderShotsBeforeFields, weaponsDue } from './maintenance.js';
+import { renderHeaderHints } from '../headerHints.js';
 import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from '../itemPage.js';
 
 const WEAPON_ICON_PATHS = {
@@ -55,6 +57,7 @@ function renderWeaponCaliberChips() {
   });
   wrap.classList.toggle('hidden', !weaponFormCalibers.length);
   renderWeaponBarrels();
+  renderShotsBeforeFields(weaponFormCalibers);
 }
 
 // Laufdaten-Zeilen je Kaliber (Funktion „Ballistik“); Eingaben bleiben beim Neuzeichnen erhalten
@@ -140,19 +143,21 @@ function renderWeaponList() {
   const wrap = byId('weaponList');
   wrap.innerHTML = '';
   setMasterSummary('masterWeapons', String(store.customWeapons.length));
+  renderHeaderHints();
   if (!store.customWeapons.length) {
     wrap.appendChild(emptyHint('Noch keine Waffen. Über „+ Neue Waffe“ anlegen – im Eintrag wählst du sie dann nur noch aus.'));
     return;
   }
+  const due = new Set(weaponsDue().map(w => w.id));
   groupWeaponsByType(store.customWeapons).forEach(g => {
     wrap.appendChild(groupHeading(g.label));
     g.items.forEach(w => wrap.appendChild(createMasterRow({
       icon: weaponIconSvg(w.icon),
       title: w.name,
-      subtitle: w.calibers.map(c => {
+      subtitle: [due.has(w.id) ? '⚠ Reinigung fällig' : '', ...w.calibers.map(c => {
         const barrel = store.ballisticsEnabled ? describeBarrel(getBarrel(w, c)) : '';
         return barrel ? `${c} (${barrel})` : c;
-      }).join(' · '),
+      })].filter(Boolean).join(' · '),
       onOpen: () => openRecord('weapon', w.id)
     })));
   });
@@ -166,6 +171,7 @@ function openWeaponForm(id = null) {
   weaponFormBarrels = new Map((w && w.barrels ? w.barrels : []).map(b => [normalizeCaliber(b.caliber), {
     length: formatPlain(b.lengthMm), twist: b.twistIn === null ? '' : `1:${formatPlain(b.twistIn)}`, dir: b.twistDir
   }]));
+  fillMaintenanceForm(w);
   byId('weaponFormCaliber').value = '';
   renderWeaponCaliberChips();
   setError('weaponFormError', '');
@@ -182,12 +188,17 @@ async function saveWeaponForm() {
   addWeaponFormCaliber(); // noch nicht übernommenes Kaliber im Eingabefeld mitnehmen
   const { barrels, error } = readWeaponBarrels();
   if (error) return setError('weaponFormError', error);
+  const wear = readMaintenanceForm();
+  if (wear.error) return setError('weaponFormError', wear.error);
+  const existing = store.customWeapons.find(x => x.id === currentRecordId());
   const rec = sanitizeWeapon({
     id: currentRecordId() || undefined,
     name: byId('weaponFormName').value,
     calibers: weaponFormCalibers,
     icon: weaponFormType,
-    barrels
+    barrels,
+    maintenance: existing && existing.maintenance, // Wartungen stehen nicht im Formular
+    ...wear.values
   });
   if (!rec) return setError('weaponFormError', 'Bitte einen Namen angeben.');
   await saveMasterRecord({
@@ -195,8 +206,8 @@ async function saveWeaponForm() {
     // Name und Waffenart in alle Einträge übernehmen, die diese Waffe verwenden (über die ID)
     relink: true,
     // Kaliber des gerade bearbeiteten Eintrags anpassen, falls es die Waffe nicht mehr hat
-    beforeStore: (existing) => {
-      if (!existing || store.state.weaponId !== existing.id) return;
+    beforeStore: (old) => {
+      if (!old || store.state.weaponId !== old.id) return;
       const before = store.state.weaponCaliber;
       applyWeaponToState(store.state, rec);
       if (store.state.weaponCaliber !== before) markDirty();
@@ -217,9 +228,10 @@ function weaponFacts(w) {
 export function bindWeaponEvents() {
   registerMasterKind({
     kind: 'weapon', storeKey: 'customWeapons', label: 'Waffe', section: 'masterWeapons', newTitle: 'Neue Waffe', formId: 'weaponForm',
-    name: (w) => w.name, title: (w) => w.name, facts: weaponFacts, extra: (w) => weaponIconSvg(w.icon),
+    name: (w) => w.name, title: (w) => w.name, facts: weaponFacts, extra: (w) => weaponIconSvg(w.icon), card: renderMaintenanceCard,
     render: renderWeaponList, open: openWeaponForm, close: closeWeaponForm, save: saveWeaponForm
   });
+  bindMaintenanceEvents();
   byId('btnNewWeapon').addEventListener('click', () => newRecord('weapon'));
   byId('btnWeaponFormCancel').addEventListener('click', cancelRecordEdit);
   byId('btnWeaponFormSave').addEventListener('click', saveWeaponForm);

@@ -27,6 +27,15 @@ Angaben, die fehlen:
 
 ## 2. Mögliche nächste Themen
 
+### Geplante Bewerbe (Nutzer 2026-12-25: „sehr interessant“, Umsetzung offen)
+- Termine stehen im Outlook-Kalender des Nutzers, dort nur die seines Vereins; doppelt pflegen will er nicht. Denkbar: Kalenderdatei (.ics) aus Outlook einlesen bzw. für Outlook ausgeben.
+- Vor dem Konzept klären: Outlook am PC oder Handy, privates oder Firmenkonto, wie die Vereinstermine hineinkommen.
+- Aus derselben Auswahl abgelehnt, nicht erneut anbieten: Munitionsbestand (Pflege zu aufwendig, bei IPSC keine genauen Schusszahlen), Bestleistung/Ziel je Disziplin (eher uninteressant).
+
+### App-Kopf (Nutzer 2026-12-25)
+- Wunsch: Cloud-Symbol statt der Zeichen im Status-Symbol, Zustand über Farbe (grün/gelb/rot). Konzept-Karte zuerst.
+- Weitere Hinweise neben „Reinigung fällig“ möglich (`registerHeaderHint` in `ui/headerHints.js`), z. B. Backup fällig, Behörden-Frist fällig. Auswahl durch den Nutzer offen.
+
 ### Ballistik Phase 4
 - Offen aus Phase 2 und 3: Abgleich auch für Seite/Wind (heute nur Höhe), Turm-Faktor, V0-Messreihen (Chrono), Coriolis, aerodynamischer Sprung, Handy-Sensoren.
 - Erst sinnvoll, wenn der Höhen-Abgleich mit echten Treffern erprobt ist.

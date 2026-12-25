@@ -1,6 +1,6 @@
 // Home-Screen: Erfassen (mit Ballistik: Erfassen/Ballistik), drei Blöcke mit gleich aufgebauten Zeilen (Tagebuch: neueste
 // Einträge, Analyse: Entwicklung je Disziplin, Nachweis: Kennzahlen der letzten 12 Monate) und gruppierte Einstiege (Auswerten: Tagebuch, Analyse, Nachweis · Verwalten: Stammdaten, Einstellungen).
-// Warnungen (Backup, Fristen) stehen als Abzeichen direkt am Ziel.
+// Warnungen (Backup, Fristen, Reinigung) stehen als Abzeichen direkt am Ziel.
 import { summarizeAuthorityLog } from '../core/authority.js';
 import { GERMAN_MONTHS } from '../core/constants.js';
 import { summarizeEntry } from '../core/entry.js';
@@ -10,6 +10,8 @@ import { summarizeActivity } from '../core/record.js';
 import { isShootingSession } from '../core/sessionType.js';
 import { ballisticsHomeInfo } from './ballistics.js';
 import { currentBackupReminder } from './backupReminder.js';
+import { renderHeaderHints } from './headerHints.js';
+import { getWeaponsDueForCleaning } from '../core/maintenance.js';
 import { averageValue, getMetric, measuredItems, recentTrends, shortVerdict } from '../core/disciplines.js';
 import { sparklinePoints, TREND_MIN_ENTRIES } from '../core/trend.js';
 import { store } from '../store.js';
@@ -55,6 +57,9 @@ export function renderHomeView() {
     plural(store.customWeapons.length, 'Waffe', 'Waffen'),
     plural(store.customRanges.length, 'Stand', 'Stände')
   ].join(' • ');
+  const due = getWeaponsDueForCleaning(store.customWeapons, sessions, today).length;
+  setBadge('homeMasterBadge', due ? `⚠ ${due === 1 ? 'Reinigung' : `${due} Reinigungen`}` : '');
+  renderHeaderHints(); // neuer Tag: Fälligkeit nach Monaten
 
   const reminder = currentBackupReminder();
   byId('homeBackupInfo').textContent = reminder.due

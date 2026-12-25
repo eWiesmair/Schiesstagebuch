@@ -38,14 +38,18 @@ describe('Tagebuch-Filter', () => {
 });
 
 describe('Waffen-Tabelle der Analyse', () => {
-  it('fasst je Waffe zusammen (nur Training und Bewerb, meiste Schuss zuerst)', () => {
+  it('fasst je Waffe zusammen (Training, Bewerb – auch ohne Ablauf – und Weiterbildung, meiste Schuss zuerst)', () => {
     const rows = aggregateByWeapon([
       session('a', { date: '2026-01-01', rounds: [['10', '9'], ['', '']] }),
       session('b', { date: '2026-03-01', rounds: [['8', ''], ['', '']] }),
       session('c', { weaponName: 'Glock', rounds: [['10', '10'], ['10', '10']] }),
-      session('d', { weaponName: 'Glock', sessionType: 'dryfire' })
+      session('d', { weaponName: 'Glock', sessionType: 'dryfire' }),
+      session('e', { weaponName: 'STI', date: '2026-04-01', withFormat: false, shotCount: 150 }),
+      session('f', { weaponName: 'STI', date: '2026-04-02', sessionType: 'course', shotCount: 40 }),
+      session('g', { weaponName: 'STI', date: '2026-04-03', sessionType: 'ceremony', shotCount: 300 })
     ]);
     expect(rows).toEqual([
+      { weapon: 'STI · 9×19', count: 2, shots: 190, lastDate: '2026-04-02' },
       { weapon: 'Glock · 9×19', count: 1, shots: 4, lastDate: '2026-05-01' },
       { weapon: 'CZ · 9×19', count: 2, shots: 3, lastDate: '2026-03-01' }
     ]);

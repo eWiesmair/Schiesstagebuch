@@ -32,6 +32,16 @@ const weapons = [
   { id: 'demo_w_kk', name: 'Demo-KK-Pistole', icon: 'pistol', calibers: ['.22 lr'] },
   { id: 'demo_w_308', name: 'Demo-Büchse', icon: 'precision', calibers: ['.308 Win'], barrels: [{ caliber: '.308 Win', lengthMm: 610, twistIn: 11, twistDir: 'right' }] }
 ].map(sanitizeWeapon);
+// Wartung: Pistole fällig (Schuss), Büchse nicht (Datumswerte erst in der App, darum nach dem Prüfen)
+const WEAR = {
+  demo_w_9mm: {
+    cleanAfterShots: 200, cleanAfterMonths: 6, shotsBefore: [{ caliber: '9 mm', shots: 1200 }],
+    maintenance: [
+      { id: 'demo_m_1', date: '@-50', type: 'cleaning', caliber: '', note: '' }, { id: 'demo_m_2', date: '@-140', type: 'part', caliber: '', note: 'Schlagfeder' }
+    ]
+  },
+  demo_w_308: { cleanAfterMonths: 6, maintenance: [{ id: 'demo_m_3', date: '@-20', type: 'cleaning', caliber: '', note: 'Lauf chemisch gereinigt' }] }
+};
 const ammo = [
   { id: 'demo_a_124', manufacturer: 'Demo', product: 'Range', caliber: '9 mm', bulletType: 'FMJ', bulletWeight: 124, packSize: 50 },
   { id: 'demo_a_147', manufacturer: 'Demo', product: 'Match', caliber: '9 mm', bulletType: 'FMJ', bulletWeight: 147, packSize: 50 },
@@ -184,7 +194,7 @@ const demo = {
   app: 'SchiessTagebuch', kind: 'demo', schemaVersion: 1,
   settings: { mantisEnabled: true, laserEnabled: true, ballisticsEnabled: true },
   shooterProfile: { name: 'Demo-Schütze', city: 'Musterdorf', country: 'Österreich' },
-  customWeapons: weapons, customAmmo: ammo, customOptics: optics, customCombos: [buildCombo()], customRanges: ranges,
+  customWeapons: weapons.map(w => ({ ...w, ...WEAR[w.id] })), customAmmo: ammo, customOptics: optics, customCombos: [buildCombo()], customRanges: ranges,
   clubs: [{ id: 'demo_c_1', name: 'Demo-Schützenverein', memberNo: '0815', city: 'Musterdorf', country: 'Österreich' }],
   authorityLog: [{
     id: 'demo_b_1', date: '@-120', type: 'check', authority: 'Demo-Behörde', subject: 'Überprüfung der Verwahrung', result: 'ok', updatedAt: '@-120T12:00:00.000Z'

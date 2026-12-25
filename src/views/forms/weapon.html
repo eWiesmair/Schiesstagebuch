@@ -18,6 +18,23 @@
             <div id="weaponFormBarrelRows" class="space-y-2.5"></div>
             <p class="text-[11px] text-slate-500">Lauflänge in mm oder Zoll (z. B. 18″), Drall als 1:16 (Zoll je Umdrehung). Leer lassen geht.</p>
           </fieldset>
+          <!-- Wartung (ui/master/maintenance.js): Hinweis und Schuss vor der App; die Wartungen selbst stehen auf der Detailseite -->
+          <fieldset id="weaponFormMaintenance" class="rounded-xl border border-gold-500/25 p-3 space-y-3">
+            <legend class="px-1 text-[11px] font-bold uppercase tracking-wider text-gold-400">Wartung</legend>
+            <div class="space-y-1">
+              <span class="field-label">Reinigung fällig nach</span>
+              <div class="grid grid-cols-2 gap-2">
+                <div class="field-affix"><input id="weaponFormCleanShots" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="z. B. 500" aria-label="Reinigung fällig nach Schuss" aria-describedby="weaponFormCleanHint" class="field-input bg-tactical-900 pr-16" /><span class="field-suffix">Schuss</span></div>
+                <div class="field-affix"><input id="weaponFormCleanMonths" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="z. B. 6" aria-label="Reinigung fällig nach Monaten" aria-describedby="weaponFormCleanHint" class="field-input bg-tactical-900 pr-16" /><span class="field-suffix">Monate</span></div>
+              </div>
+              <span id="weaponFormCleanHint" class="field-hint">Was zuerst eintritt, je Kaliber. Leer = kein Hinweis.</span>
+            </div>
+            <div class="space-y-1">
+              <span class="field-label">Schuss vor der App</span>
+              <div id="weaponFormShotsBefore" class="grid gap-2"></div>
+              <span class="field-hint">Für gebraucht gekaufte Waffen, geschätzt reicht.</span>
+            </div>
+          </fieldset>
           <div class="space-y-1">
             <span class="field-label">Waffenart (Icon)</span>
             <div class="grid grid-cols-3 gap-2">

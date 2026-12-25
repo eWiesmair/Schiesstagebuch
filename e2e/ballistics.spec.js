@@ -887,7 +887,7 @@ test('Messpunkte: Treffer bestätigen speichert die nötige Höhe an der Kombina
 
   // nach Neuladen noch da; Löschen mit Rückfrage
   await page.reload();
-  await goHome(page);
+  await visible(page, 'viewHome'); // Start fertig (goHome würde schon während des Starts klicken)
   await page.click('#homeTileBallistics');
   await expect(page.locator('#balDopeList li')).toHaveCount(1);
   await page.click('#balDopeList button[aria-label^="Messpunkt 150 m"]');
@@ -964,7 +964,7 @@ test('Abgleich: aus Messpunkten die wirksame V0 – Vorschau, Haken, Übernehmen
 
   // Neu laden: bleibt; derselbe Abgleich ist schon übernommen; Zurück-Taste schließt
   await page.reload();
-  await goHome(page);
+  await visible(page, 'viewHome'); // Start fertig (goHome würde schon während des Starts klicken)
   await page.click('#homeTileBallistics');
   await page.click('#btnBalTrue');
   await expect(page.locator('#balTrueRes')).toContainText('bereits übernommen');

@@ -5,9 +5,9 @@
 "settings": {"mantisEnabled":true,"laserEnabled":true,"ballisticsEnabled":true},
 "shooterProfile": {"name":"Demo-Schütze","city":"Musterdorf","country":"Österreich"},
 "customWeapons": [
-{"id":"demo_w_9mm","name":"Demo-Pistole","icon":"pistol","calibers":["9 mm"]},
+{"id":"demo_w_9mm","name":"Demo-Pistole","icon":"pistol","calibers":["9 mm"],"cleanAfterShots":200,"cleanAfterMonths":6,"shotsBefore":[{"caliber":"9 mm","shots":1200}],"maintenance":[{"id":"demo_m_1","date":"@-50","type":"cleaning","caliber":"","note":""},{"id":"demo_m_2","date":"@-140","type":"part","caliber":"","note":"Schlagfeder"}]},
 {"id":"demo_w_kk","name":"Demo-KK-Pistole","icon":"pistol","calibers":[".22 lr"]},
-{"id":"demo_w_308","name":"Demo-Büchse","icon":"precision","calibers":[".308 Win"],"barrels":[{"caliber":".308 Win","lengthMm":610,"twistIn":11,"twistDir":"right"}]}
+{"id":"demo_w_308","name":"Demo-Büchse","icon":"precision","calibers":[".308 Win"],"barrels":[{"caliber":".308 Win","lengthMm":610,"twistIn":11,"twistDir":"right"}],"cleanAfterMonths":6,"maintenance":[{"id":"demo_m_3","date":"@-20","type":"cleaning","caliber":"","note":"Lauf chemisch gereinigt"}]}
 ],
 "customAmmo": [
 {"id":"demo_a_124","manufacturer":"Demo","product":"Range","caliber":"9 mm","bulletType":"FMJ","bulletWeight":"124","velocityClass":"","velocity":"","velocityUnit":"fps","articleNo":"","lotNo":"","packSize":"50","remark":"","name":"Demo Range 9 mm 124gr FMJ"},
