@@ -72,6 +72,7 @@
 - Unverändert offen: Datensätze ≥ 700.000 Zeichen nur lokal, CI-Pin `ubuntu-24.04`.
 
 ## Nächster Schritt
+- Vorschlag ohne Freigabe: Analyse um den Verlauf der Treffpunktlage erweitern. Einstiegspunkte im Code, Stolperstellen und Entscheidungen: `docs/Offene-Themen.md`, Abschnitt „Analyse“. Zuerst Konzept-Bild, Bau erst nach „ok“.
 - Nutzer prüft am Stand den Ballistik-Abgleich mit echten Treffern (Treffer bestätigen → Abgleichen). Rückmeldung abwarten; danach Ballistik Phase 4 möglich (`docs/Offene-Themen.md`, vorher Konzept-Karte).
 - Cloud-Abgleich mit zwei Geräten, sobald ein zweites Gerät im Einsatz ist: Verbindung, Änderung Handy → PC, derselbe Datensatz auf beiden Geräten geändert.
 - Scheibenkarten, falls doch Fehler auftauchen: Kürzel falsch gelesen → `describeCardsForPhoto` (`core/shotLink.js`), `core/canvas/cardSheet.js`, `codeKey` (`core/cards.js`); falscher Eintrag → `matchesCard`/`findSessionForCard` (`core/cards.js`), `openEntryForCard` (`ui/cardLink.js`).
