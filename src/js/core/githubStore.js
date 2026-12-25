@@ -18,7 +18,7 @@ Dieses private Repo gehört zur App „Schießtagebuch“ (Einstellungen → Git
 
 - \`${CALENDAR_LINK_FILE}\`: Link des veröffentlichten Kalenders, schreibt die App
 - \`${CALENDAR_FILE}\`: Kopie des Kalenders, schreibt der Zeitplan
-- \`${SCHEDULE_FILE}\`: Zeitplan, holt den Kalender jede Stunde
+- \`${SCHEDULE_FILE}\`: Zeitplan, holt den Kalender einmal am Tag
 `;
 
 /** Zeitplan (GitHub Actions). Der Link wird nur als Wert übergeben, nie als Befehl; DTSTAMP ist die Abrufzeit und zählt nicht als Änderung. */
@@ -26,7 +26,7 @@ export const SCHEDULE_TEXT = `# Schießtagebuch: holt den Kalender (Link in ${CA
 name: Termine holen
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '17 3 * * *'
   push:
     paths: ['${CALENDAR_LINK_FILE}', '${SCHEDULE_FILE}']
   workflow_dispatch:

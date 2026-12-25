@@ -102,8 +102,8 @@ describe('Vorausgefüllte Seiten und Zeitplan', () => {
     expect(schedule.searchParams.get('value')).toBe(SCHEDULE_TEXT);
     expect(schedule.href.length).toBeLessThan(7000); // GitHub nimmt nur Adressen bis rund 8 KB an
   });
-  it('Zeitplan: stündlich und bei neuem Link; der Link landet nur als Wert in der Befehlszeile', () => {
-    expect(SCHEDULE_TEXT).toContain("- cron: '17 * * * *'");
+  it('Zeitplan: täglich und bei neuem Link; der Link landet nur als Wert in der Befehlszeile', () => {
+    expect(SCHEDULE_TEXT).toContain("- cron: '17 3 * * *'");
     expect(SCHEDULE_TEXT).toContain(`paths: ['${CALENDAR_LINK_FILE}'`);
     expect(SCHEDULE_TEXT).toContain('-- "$url"');
     expect(SCHEDULE_TEXT).toContain("--proto '=https'");

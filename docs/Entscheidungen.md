@@ -75,6 +75,7 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Eigenes privates Repo je Nutzer (Nutzer 2026-12-25): So laufen keine Termine anderer über das Konto des Nutzers (Datenschutz). Öffentliche Repos lehnt die App ab.
 - Verworfen: gemeinsames Google-Skript (Daten anderer im eigenen Konto), geheimer Gist (jeder mit dem Link liest mit), Automagic (nicht mehr gepflegt,
   Link öffnet die App sichtbar, Webserver öffnet einen Port), Raspberry Pi (Gerät muss laufen, GitHub holt selbst).
+- Der Zeitplan läuft einmal am Tag, öfter ist nicht nötig (Nutzer 2026-12-25: der Kalender ändert sich selten).
 - Der Schlüssel darf nur *Contents* schreiben, keine Zeitpläne: Den Zeitplan legt der Nutzer über eine vorausgefüllte GitHub-Seite an. Ein Vorlage-Repo entfällt damit.
 - Repo und Schlüssel sind gerätebezogen (`githubStore`), nie in Backup oder Cloud. Der Kalender-Link bleibt die geteilte Einstellung, die App legt ihn im Repo ab.
 - Freigegeben für Teil 2 (Backup, Nutzer 2026-12-25): verschlüsselt mit dem Sync-Schlüssel, der Schlüsselbund liegt in der Datei bei, ohne Cloud eigenes Passwort;

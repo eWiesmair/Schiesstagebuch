@@ -26,7 +26,6 @@ import { persist } from './persist.js';
 import { refreshView, registerView, switchView } from './router.js';
 
 const REFRESH_MS = 6 * 3600 * 1000; // von selbst neu holen, wenn der Stand älter ist
-const REFRESH_GITHUB_MS = 3600 * 1000; // aus der GitHub-Ablage: dort läuft der Zeitplan jede Stunde
 let openId = ''; // Termin auf der Detailseite
 
 /* ---------------------------------- Holen ---------------------------------- */
@@ -107,9 +106,8 @@ async function fetchFromGithub(url) {
 /** Von selbst holen: eingeschaltet, Link vorhanden, Stand zu alt und das Laden klappt auf diesem Gerät (direkt oder über GitHub) */
 export function refreshAppointmentsIfStale() {
   const { fetchedAt, blocked } = cache();
-  const viaGithub = isGithubCalendarOn();
-  if (!store.appointmentsEnabled || !store.calendarSource.url || (blocked && !viaGithub) || navigator.onLine === false) return;
-  if (fetchedAt && Date.now() - Date.parse(fetchedAt) < (viaGithub ? REFRESH_GITHUB_MS : REFRESH_MS)) return;
+  if (!store.appointmentsEnabled || !store.calendarSource.url || (blocked && !isGithubCalendarOn()) || navigator.onLine === false) return;
+  if (fetchedAt && Date.now() - Date.parse(fetchedAt) < REFRESH_MS) return;
   fetchAppointments({ quiet: true });
 }
 

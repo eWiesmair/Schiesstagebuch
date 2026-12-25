@@ -3,7 +3,7 @@
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
-- **GitHub-Ablage Teil 1 (#255, Nutzer 2026-12-25):** eigenes privates Repo verbinden; ein Zeitplan holt dort stündlich den Outlook-Kalender, die App liest ihn beim Öffnen von selbst. Noch nicht mit echtem Schlüssel erprobt.
+- **GitHub-Ablage Teil 1 (#255, Nutzer 2026-12-25):** eigenes privates Repo verbinden; ein Zeitplan holt dort täglich den Outlook-Kalender, die App liest ihn beim Öffnen von selbst. Noch nicht mit echtem Schlüssel erprobt.
 - **Startseite ohne „Auswerten“ (#254, Nutzer 2026-12-25):** Tagebuch, Analyse und Nachweis nur noch über „Alle ›“; die Überschriften bleiben immer stehen, Fristen zeigt nur das Symbol im App-Kopf.
 - **Veranstaltungen und Notiz (#253, Nutzer 2026-12-25):** Typ „Veranstaltung“ steht nur im Kalender (kein Eintrag, Ort frei); die Notiz aus Outlook steht beim Termin.
 

@@ -1,6 +1,6 @@
 # GitHub-Ablage einrichten
 
-Die Ablage ist ein eigenes, **privates** Repo in deinem GitHub-Konto. GitHub holt darin jede Stunde deinen veröffentlichten
+Die Ablage ist ein eigenes, **privates** Repo in deinem GitHub-Konto. GitHub holt darin einmal am Tag deinen veröffentlichten
 Outlook-Kalender ab, die App liest ihn dort und zeigt die Termine von selbst. Direkt bei Outlook kann die App nicht laden, das
 sperrt Microsoft im Browser.
 
@@ -22,8 +22,9 @@ In der App: **Einstellungen → GitHub-Ablage**. Die Knöpfe dort öffnen GitHub
 5. **Zeitplan anlegen:** Auf der Seite GitHub-Ablage „Zeitplan anlegen“ tippen, bei GitHub „Commit changes“, zurück in der App
    „Erledigt“. Ist das Textfeld bei GitHub leer: „Text kopieren“ und dort einfügen, Dateiname `.github/workflows/termine.yml`.
 
-Nach ein paar Minuten liegt der Kalender in der Ablage. Danach holt die App ihn beim Öffnen, wenn ihr Stand älter als eine Stunde ist.
-Zeitpläne laufen bei GitHub manchmal verspätet.
+Nach ein paar Minuten liegt der Kalender in der Ablage. Danach holt die App ihn beim Öffnen, wenn ihr Stand älter als 6 Stunden ist.
+Der Zeitplan läuft täglich am frühen Morgen, bei GitHub manchmal verspätet, dazu gleich nach einem neuen Kalender-Link. Soll eine Änderung sofort
+da sein: im Repo unter *Actions* → „Termine holen“ → „Run workflow“, danach in der App „Termine holen“.
 
 **Weiteres Gerät:** dort dasselbe Repo und einen Schlüssel eintragen (am besten einen eigenen), die Schritte 1 und 5 entfallen.
 
@@ -55,5 +56,5 @@ GitHub behält ältere Stände dieser Dateien im Verlauf. Ganz weg sind sie erst
 | „GitHub holt den Kalender gerade“ über längere Zeit | im Repo unter *Actions* nachsehen, ob „Termine holen“ rot ist; meist stimmt der ICS-Link nicht mehr |
 | Termine veraltet | wie oben; GitHub schickt bei einem fehlgeschlagenen Lauf in der Regel eine E-Mail |
 
-Kostenlos sind bei privaten Repos 2.000 Minuten im Monat, der Zeitplan braucht rund 720.
+Kostenlos sind bei privaten Repos 2.000 Minuten im Monat, der Zeitplan braucht rund 30.
 Kalenderdatei von Hand wählen geht weiterhin (Einstellungen → Funktionen → Termine).

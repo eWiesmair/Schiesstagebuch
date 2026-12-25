@@ -77,11 +77,11 @@ test('Verbinden, Zeitplan anlegen, Termine kommen danach beim Öffnen von selbst
   await expect(page.locator('#toast')).toContainText('1 Termin geholt');
   await expect(page.locator('#githubCalendarStatus')).toContainText('1 kommender Termin');
 
-  // Eine Stunde später: beim Öffnen von selbst, ohne Hinweis
+  // Stand älter als 6 Stunden: beim Öffnen von selbst, ohne Hinweis
   fake.put('termine.ics', ics('Veranstaltung - Vereinsheim - Reinigungstag', 'Veranstaltung - Vereinsheim - Weihnachtsfeier'));
   await page.reload();
   await expect(page.locator('#homeAppointmentsList > button')).toHaveCount(1); // Stand frisch: nicht noch einmal
-  await page.clock.install({ time: Date.now() + 2 * 3600 * 1000 });
+  await page.clock.install({ time: Date.now() + 7 * 3600 * 1000 });
   await page.reload();
   await page.click('#homeAppointmentsAll');
   await expect(page.locator('#appointmentsList button')).toHaveCount(2);

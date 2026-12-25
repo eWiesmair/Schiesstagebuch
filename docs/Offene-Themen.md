@@ -28,7 +28,7 @@ Angaben, die fehlen:
 
 ### GitHub-Ablage Teil 2: Backup (freigegeben, Nutzer 2026-12-25)
 - Umfang und Entscheidungen: `docs/Entscheidungen.md`, Abschnitt GitHub-Ablage. Mit Demo-Daten nicht sichern.
-- Am echten Repo zu prüfen: Verbinden mit eigenem Schlüssel, vorausgefüllte GitHub-Seiten, stündlicher Lauf.
+- Am echten Repo zu prüfen: Verbinden mit eigenem Schlüssel, vorausgefüllte GitHub-Seiten, täglicher Lauf.
 
 ### Ballistik Phase 4
 - Offen aus Phase 2 und 3: Abgleich auch für Seite/Wind (heute nur Höhe), Turm-Faktor, V0-Messreihen (Chrono), Coriolis, aerodynamischer Sprung, Handy-Sensoren.
