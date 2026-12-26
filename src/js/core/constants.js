@@ -11,8 +11,6 @@ export const STORE_TRASH = 'trash';     // { id, deletedAt, session }
 export const IMPORT_UNDO_META_KEY = 'importUndo';
 // Demo-Daten geladen (core/demo.js): { loadedAt } – gerätebezogen, sperrt den Cloud-Abgleich
 export const DEMO_META_KEY = 'demoData';
-// Leere App: „Leer starten“ gewählt, die Auswahl „Willkommen“ kommt nicht wieder (ui/welcome.js) – gerätebezogen
-export const WELCOME_DONE_META_KEY = 'welcomeDone';
 export const DRAFT_STORAGE_KEY = 'schiesstagebuch_draft_v3';
 
 // Version des Datensatz-Formats eines Trainings (für spätere Migrationen)

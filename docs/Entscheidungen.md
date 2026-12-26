@@ -139,6 +139,8 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Die Cloud zählt nicht als Backup; die Erinnerung ans Backup bleibt auch mit Cloud.
 - Start der leeren App (Nutzer 2026-12-25): Auswahl „Willkommen“ ersetzt die Startseite, bis Daten da sind oder „Leer starten“ gewählt ist. Kein Hinweis
   mehr auf einen fehlenden Wertungsmodus. Verworfen: Auswahl über der leeren Startseite.
+  „Leer starten“ gilt nur bis zum nächsten Öffnen (Nutzer 2026-12-26): Wer nur reinschaut, bekommt die Auswahl wieder, solange die App leer ist.
+  Verworfen: dauerhaft merken (`welcomeDone`, wird beim Start gelöscht).
 - Demo-Daten (Nutzer 2026-12-25): Knopf unter Importieren und in der Auswahl „Willkommen“; nur in leerer App ohne Cloud; Importieren bleibt während der
   Demo erlaubt; Entfernen löscht alles („nur Demo-Daten löschen“ und Nachfrage verworfen). Ändert sich das Format der Einträge: `npm run demo` und
   die Datei committen. Termine (Nutzer 2026-12-26): verschiedene Arten, einer am Tag des Ladens zum Starten, keiner mit Schreibfehler. Sie liegen ohne

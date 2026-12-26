@@ -251,7 +251,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   **Neue App startet leer:** Es werden keine Wertungsmodi oder Scheiben mehr automatisch angelegt (nichts zum Abgleichen,
   nach dem Löschen der Browserdaten überschreibt nichts den Cloud-Stand). Solange nichts angelegt ist, steht statt der
   Startseite die Auswahl **„Willkommen“**: mit GitHub oder Firebase verbinden, Backup-Datei öffnen, mit Vorlage starten (s. u.), Demo-Daten
-  ansehen oder „Leer starten“ (gilt für dieses Gerät, danach kommt sie nicht wieder). Erfassen geht auch ohne (Ringe 0–10). Treffer-Links nutzen ohne eigene Scheibe der Art
+  ansehen oder „Leer starten“ (gilt bis zum nächsten Öffnen; sie kommt wieder, solange nichts angelegt ist). Erfassen geht auch ohne (Ringe 0–10). Treffer-Links nutzen ohne eigene Scheibe der Art
   die eingebaute Vorlage (nur im Eintrag). Bestehende Wertungsmodi und Scheiben bleiben unverändert.
   Ältere Wertungsmodi und Einträge (Art der Zielscheibe + Höchstwert) werden der passenden Vorlage zugeordnet;
   Sonderwerte ohne Vorlage fallen auf die Standardwertung der Art zurück (höhere Treffer entfallen).

@@ -57,11 +57,12 @@ test('Neue App: keine Datensätze, Auswahl statt der Startseite, Vorlage laden �
   await expect(page.locator('#selectScoringProfile option:checked')).toHaveText('Ringwertung');
 });
 
-test('Neue App: „Leer starten“ zeigt die Startseite, auch beim nächsten Start; Erfassen und Speichern gehen auch ohne Wertungsmodus', async ({ page }) => {
+test('Neue App: „Leer starten“ gilt bis zum nächsten Öffnen; Erfassen und Speichern gehen auch ohne Wertungsmodus, danach kommt die Auswahl nicht wieder', async ({ page }) => {
   await startEmpty(page);
-  await page.reload();
-  await visible(page, 'homeContent');
   await expect(page.locator('#homeWelcome')).toBeHidden();
+  await page.reload();
+  await visible(page, 'homeWelcome'); // immer noch leer
+  await startEmpty(page);
 
   await page.click('#homeTileEditor');
   await visible(page, 'viewEditor');
@@ -71,6 +72,9 @@ test('Neue App: „Leer starten“ zeigt die Startseite, auch beim nächsten Sta
   await saveSession(page);
   await page.click('#btnHeaderHome');
   await expect(page.locator('#homeKpiEntries')).toHaveText('1');
+  await page.reload();
+  await visible(page, 'homeContent');
+  await expect(page.locator('#homeWelcome')).toBeHidden();
 });
 
 test('Neue App: Treffer-Link mit max=11 nutzt die eingebaute Scheibe „Präzision 1–11“ (ohne Stammdaten anzulegen)', async ({ page }) => {

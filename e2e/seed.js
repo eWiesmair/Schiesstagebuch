@@ -27,7 +27,7 @@ export async function seedDefaultMasterData(page) {
   await expect(page.locator('#homeContent')).toBeVisible();
 }
 
-// Leere App ohne Daten: Auswahl „Willkommen“ mit „Leer starten“ schließen (bleibt für dieses Gerät so)
+// Leere App ohne Daten: Auswahl „Willkommen“ mit „Leer starten“ schließen (gilt bis zum nächsten Laden der Seite)
 export async function startEmpty(page) {
   await page.click('#btnWelcomeEmpty');
   await expect(page.locator('#homeContent')).toBeVisible();
