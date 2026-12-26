@@ -103,6 +103,22 @@
           <p class="text-xs text-slate-400">Mittel der gewählten Einträge: fällt die Linie, lässt es gegen Ende nach.</p>
         </div>
 
+        <!-- Gefühl im Vergleich (ab zwei verschiedenen Angaben) -->
+        <div id="statsFeeling" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-2">
+          <h3 class="text-sm font-bold text-white">Gefühl im Vergleich</h3>
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-white/10 text-xs text-slate-400">
+                <th class="py-2 pr-2 font-semibold">Gefühl</th>
+                <th class="py-2 px-2 text-right font-semibold">Einträge</th>
+                <th id="statsFeelingMetric" class="py-2 pl-2 text-right font-semibold"></th>
+              </tr>
+            </thead>
+            <tbody id="statsFeelingBody" class="divide-y divide-white/5"></tbody>
+          </table>
+          <p id="statsFeelingText" class="text-sm text-slate-300"></p>
+        </div>
+
         <!-- Munition im Vergleich -->
         <div id="statsAmmo" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-2">
           <h3 class="text-sm font-bold text-white">Munition im Vergleich</h3>

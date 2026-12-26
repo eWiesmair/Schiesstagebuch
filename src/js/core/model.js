@@ -5,6 +5,7 @@ import {
   MAX_IPSC_PENALTY_COUNT, MAX_IPSC_TIME, MAX_SHOTS_PER_ROUND, MAX_SHOT_COUNT, MIN_ROUNDS, MIN_SHOTS_PER_ROUND
 } from './constants.js';
 import { normalizeCompetitionFields } from './competition.js';
+import { getFeeling } from './feeling.js';
 import { isIsoDate, toIsoDate } from './format.js';
 import { getMantisIds, isLaserEntry, normalizeMantisIdList, normalizeSensorRuns, normalizeSensor } from './sensor.js';
 import { getRingMax, normalizeScoringMode } from './scoring.js';
@@ -222,6 +223,9 @@ export function cloneSessionToEditor(src = {}) {
   const skipped = normalizeMantisIdList([...(Array.isArray(src.mantisSkipped) ? src.mantisSkipped : []), ...mantisIds])
     .filter(id => !kept.has(id));
   if (skipped.length) out.mantisSkipped = skipped;
+  // Gefühl (1–5): nur mit Angabe und nur bei Arten mit Gefühl
+  const feeling = getFeeling({ ...src, sessionType });
+  if (feeling) out.feeling = feeling;
   // Trefferbild: Lage je Treffer in mm [{ r, s, x, y }] (nur Ringwertung mit Scheibe)
   // und das Kaliber für die Linienberührung (mm, '' = aus Waffe/Munition)
   out.shotPlots = getPlotFace(out) ? normalizeShotPlots(src.shotPlots, out.rounds) : [];

@@ -16,7 +16,7 @@ export const DEMO_META_KEY = 'demoData';
 export const DRAFT_STORAGE_KEY = 'schiesstagebuch_draft_v3';
 
 // Version des Datensatz-Formats eines Trainings (für spätere Migrationen)
-export const SESSION_SCHEMA_VERSION = 11; // 5: Trefferbild (shotPlots, plotCaliberMm) · 6: Ballistik-Stammdaten (Optiken, Laufdaten, Munition-Ballistik) · 7: Messpunkte und Abgleich an der Kombination · 8: Wartung an der Waffe · 9: Kürzel, fünfteilige Scheibenkarten (ältere Versionen kürzen sie auf 12 Zeichen) · 10: Scheibe nur Maße, Punkte im Wertungsmodus (core/scoringSplit.js) · 11: Scheibenkarten für IPSC ohne Distanz (ältere Versionen verwerfen sie)
+export const SESSION_SCHEMA_VERSION = 12; // 5: Trefferbild (shotPlots, plotCaliberMm) · 6: Ballistik-Stammdaten (Optiken, Laufdaten, Munition-Ballistik) · 7: Messpunkte und Abgleich an der Kombination · 8: Wartung an der Waffe · 9: Kürzel, fünfteilige Scheibenkarten (ältere Versionen kürzen sie auf 12 Zeichen) · 10: Scheibe nur Maße, Punkte im Wertungsmodus (core/scoringSplit.js) · 11: Scheibenkarten für IPSC ohne Distanz (ältere Versionen verwerfen sie) · 12: Gefühl (feeling, core/feeling.js)
 
 // Ablauf eines Trainings: Anzahl Runden (Serien) × Schuss je Runde, frei wählbar.
 export const DEFAULT_ROUNDS_COUNT = 10;
@@ -60,22 +60,23 @@ export const MAX_RING_MAX = 20;
  * - sensor: Sensor-Daten eines Trainingsgeräts (MantisX: Durchgänge von Hand) – bei DryFire die Wertung,
  *   beim Training (scharf) zusätzlich zu den Treffern; im Setup nur, wenn MantisX in den Einstellungen
  *   freigeschaltet ist (oder der Eintrag schon Daten hat)
+ * - feeling: Gefühl beim Schießen (1–5, core/feeling.js)
  */
 // distance: Feld „Distanz“ (Training, Bewerb, Siegerehrung; nicht bei IPSC)
 export const SESSION_TYPES = {
   training: {
     label: 'Training', canvasLabel: 'TRAINING',
-    shooting: true, live: true, distance: true, counted: true, weapon: true, named: false, placement: false, result: false, sensor: true
+    shooting: true, live: true, distance: true, counted: true, weapon: true, named: false, placement: false, result: false, sensor: true, feeling: true
   },
   competition: {
     label: 'Bewerb', canvasLabel: 'BEWERB',
-    shooting: true, live: true, distance: true, counted: true, weapon: true, named: true, placement: true, result: false,
+    shooting: true, live: true, distance: true, counted: true, weapon: true, named: true, placement: true, result: false, feeling: true,
     nameLabel: 'Name des Bewerbs', namePlaceholder: 'z. B. Vereinsmeisterschaft KK liegend',
     notesTitle: 'Bewerbsbericht', notesPlaceholder: 'Ablauf, Wetter, Nervosität, Probleme, Erkenntnisse …'
   },
   dryfire: {
     label: 'DryFire', canvasLabel: 'DRYFIRE',
-    shooting: false, live: false, counted: true, weapon: true, named: true, placement: false, result: false, sensor: true,
+    shooting: false, live: false, counted: true, weapon: true, named: true, placement: false, result: false, sensor: true, feeling: true,
     nameLabel: 'Übung / Programm', namePlaceholder: 'z. B. Ziehen & erster Schuss, Magazinwechsel',
     notesTitle: 'Notiz', notesPlaceholder: 'Was wurde geübt, wie lange, was ist aufgefallen …'
   },

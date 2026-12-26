@@ -2,6 +2,7 @@
 // werden nie mit anderen gemischt (Nutzer 2026-12-25). Die Disziplin ergibt sich aus dem Eintrag, nichts wird gespeichert.
 // Fallscheiben: Waffe + Kaliber + Distanz · IPSC: Waffe + Kaliber + Faktor (keine Distanz).
 import { normalizeCaliber } from './ammo.js';
+import { feelingLabel, getFeeling } from './feeling.js';
 import { formatFixed, formatHitFactor, formatPercent, formatUpTo, plural } from './format.js';
 import { normalizeScoringMode } from './scoring.js';
 import { chronological, getSessionSummary, summaryAvgPerShot } from './session.js';
@@ -18,20 +19,23 @@ import { getActiveCaliber } from './weapons.js';
 /*
  * Kennzahl je Wertungsart: value = Wert eines Eintrags (null = keiner), weight = Gewicht im Mittel (Schusszahl),
  * stable = Unterschied zum früheren Mittel, der noch als „gleich“ gilt (Ringe: 1,5 % vom Höchstwert, Trefferquote: 1,5 %-Punkte,
- * Hit Factor: 5 %, weil jede Übung anders ist).
+ * Hit Factor: 5 %, weil jede Übung anders ist), onStrongDays = Satz zum Unterschied zwischen starken und schwachen Tagen.
  */
 const METRICS = {
   rings: {
     label: 'Ø Ringe', minSpan: 0.4, axis: (v) => formatUpTo(v, 2), format: (v) => formatFixed(v, 2), short: (v) => `Ø ${formatFixed(v, 1)}`,
-    value: (st) => (st.totalShots > 0 ? summaryAvgPerShot(st) : null), weight: (st) => st.totalShots, stable: (d) => d.ringMax * 0.015
+    value: (st) => (st.totalShots > 0 ? summaryAvgPerShot(st) : null), weight: (st) => st.totalShots, stable: (d) => d.ringMax * 0.015,
+    onStrongDays: (diff, more) => `An starken Tagen schießt du ${formatFixed(diff, 1)} Ringe je Schuss ${more ? 'mehr' : 'weniger'} als an schwachen.`
   },
   plates: {
     label: 'Trefferquote', minSpan: 5, axis: (v) => `${formatUpTo(v, 1)} %`, format: (v) => `${formatFixed(v, 1)} %`, short: formatPercent,
-    value: (st) => (st.totalShots > 0 ? st.performancePct : null), weight: (st) => st.totalShots, stable: () => 1.5
+    value: (st) => (st.totalShots > 0 ? st.performancePct : null), weight: (st) => st.totalShots, stable: () => 1.5,
+    onStrongDays: (diff, more) => `An starken Tagen ist deine Trefferquote ${formatFixed(diff, 1)} Prozentpunkte ${more ? 'höher' : 'niedriger'} als an schwachen.`
   },
   ipsc: {
     label: 'Hit Factor', minSpan: 1, axis: (v) => formatUpTo(v, 2), format: formatHitFactor, short: (v) => formatFixed(v, 2),
-    value: (st) => st.hitFactor, weight: () => 1, stable: (d, previous) => previous * 0.05
+    value: (st) => st.hitFactor, weight: () => 1, stable: (d, previous) => previous * 0.05,
+    onStrongDays: (diff, more) => `An starken Tagen ist dein Hit Factor um ${formatFixed(diff, 2)} ${more ? 'höher' : 'niedriger'} als an schwachen.`
   }
 };
 
@@ -246,6 +250,45 @@ export function compareAmmo(discipline) {
   }).sort((a, b) => b.shots - a.shots);
 }
 
+/* ------------------------------ Gefühl ------------------------------ */
+
+const MIN_FEELING_ENTRIES = 3; // so viele Einträge mit Gefühl braucht jede Seite eines Vergleichs in Worten
+const withFeeling = (items) => items.filter(i => getFeeling(i.session));
+
+/**
+ * Kennzahl je Gefühl: { rows: [{ feeling, label, count, value }] (stark zuerst, nur vorkommende), text } –
+ * text vergleicht starke (4, 5) mit schwachen (1, 2) Einträgen, bei zu wenigen sagt er, was fehlt. Zusammenhang, keine Ursache.
+ */
+export function compareFeelings(discipline) {
+  const metric = METRICS[discipline.mode];
+  const items = withFeeling(measuredItems(discipline));
+  const rows = [5, 4, 3, 2, 1].map(feeling => {
+    const own = items.filter(i => getFeeling(i.session) === feeling);
+    return { feeling, label: feelingLabel(feeling), count: own.length, value: averageValue(own) };
+  }).filter(r => r.count);
+  const strong = items.filter(i => getFeeling(i.session) >= 4);
+  const weak = items.filter(i => getFeeling(i.session) <= 2);
+  if (Math.min(strong.length, weak.length) < MIN_FEELING_ENTRIES) {
+    return { rows, text: `Vergleich in Worten ab ${MIN_FEELING_ENTRIES} starken und ${MIN_FEELING_ENTRIES} schwachen Einträgen.` };
+  }
+  const diff = averageValue(strong) - averageValue(weak);
+  return {
+    rows,
+    text: Math.abs(diff) <= metric.stable(discipline, averageValue(weak))
+      ? 'An starken und schwachen Tagen schießt du etwa gleich gut.' : metric.onStrongDays(Math.abs(diff), diff > 0)
+  };
+}
+
+// „Du hast dich zuletzt besser gefühlt als davor.“ – '' ohne Vergleich oder mit zu wenigen Angaben; „gleich“: unter einer halben Stufe
+function describeFeelingTrend(trend) {
+  const [before, now] = [trend.previous, trend.recent].map(items => withFeeling(items).map(i => getFeeling(i.session)));
+  if (Math.min(before.length, now.length) < MIN_FEELING_ENTRIES) return '';
+  const mean = (list) => list.reduce((a, v) => a + v, 0) / list.length;
+  const change = mean(now) - mean(before);
+  if (Math.abs(change) < 0.5) return 'Du hast dich zuletzt etwa gleich gefühlt wie davor.';
+  return `Du hast dich zuletzt ${change > 0 ? 'besser' : 'schlechter'} gefühlt als davor.`;
+}
+
 /* ------------------------------ Texte ------------------------------ */
 
 export const VERDICTS = {
@@ -263,15 +306,20 @@ export function shortVerdict(trend) {
 const mm = (v) => `${Math.round(v)} mm`;
 
 /**
- * Auswertung in Worten: { title, lines } – Ergebnis, Streuung, Treffpunkt, was mittig gesetzt möglich wäre, Visier (Langwaffen).
+ * Auswertung in Worten: { title, lines } – Ergebnis, Streuung, Treffpunkt, was mittig gesetzt möglich wäre, Visier (Langwaffen), Gefühl.
  * trend: disciplineTrend(discipline).
  */
 export function describeDiscipline(discipline, trend) {
   const metric = METRICS[discipline.mode];
-  const lines = [];
   const title = trend.verdict === 'insufficient'
     ? `Einschätzung ab ${TREND_MIN_ENTRIES} Einträgen (aktuell ${trend.count})`
     : `${VERDICTS[trend.verdict].title}: ${metric.label} ${metric.format(trend.previousAvg)} → ${metric.format(trend.recentAvg)}`;
+  return { title, lines: [...describePlot(discipline, trend), describeFeelingTrend(trend)].filter(Boolean) };
+}
+
+// Sätze zur Trefferlage (oder was dafür fehlt)
+function describePlot(discipline, trend) {
+  const lines = [];
   const now = collectPlot(discipline, trend.recent);
   if (!enough(now)) {
     if (now && trend.count) {
@@ -279,7 +327,7 @@ export function describeDiscipline(discipline, trend) {
         ? `Für eine Aussage zur Trefferlage braucht es ${MIN_PLOT_SHOTS} Treffer mit Lage (aktuell ${now.center.count}).`
         : 'Ohne Trefferbild in den Einträgen gibt es keine Aussage zur Trefferlage.');
     }
-    return { title, lines };
+    return lines;
   }
   const before = collectPlot(discipline, trend.previous);
   const spread = compareSpread(before, now);
@@ -297,5 +345,5 @@ export function describeDiscipline(discipline, trend) {
   const latest = trend.recent[trend.recent.length - 1].session;
   const correction = isOffCenter(now) ? getSightCorrection(latest, now.center) : null;
   if (correction) lines.push(describeSightCorrection(correction));
-  return { title, lines };
+  return lines;
 }
