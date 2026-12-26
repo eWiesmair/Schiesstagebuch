@@ -1,7 +1,7 @@
 # GitHub-Ablage einrichten
 
 Die Ablage ist ein eigenes, **privates** Repo in deinem GitHub-Konto. Die App sichert dorthin von selbst ein verschlüsseltes
-Backup. Außerdem holt GitHub dort einmal am Tag deinen veröffentlichten Outlook-Kalender ab, und die App zeigt die Termine von
+Backup. Außerdem holt GitHub dort einmal am Tag deinen veröffentlichten Kalender ab, und die App zeigt die Termine von
 selbst. Direkt bei Outlook kann die App nicht laden, das sperrt Microsoft im Browser.
 
 Alles läuft über dein eigenes Konto, niemand sonst sieht deine Daten. Du brauchst ein kostenloses GitHub-Konto und den

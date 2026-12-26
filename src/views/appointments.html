@@ -1,4 +1,4 @@
-    <!-- ================= TERMINE (Funktion „Termine“, aus dem Outlook-Kalender) ================= -->
+    <!-- ================= TERMINE (Funktion „Termine“, aus dem Kalender) ================= -->
     <!-- Liste nach Monaten und einzelner Termin („appointments:detail“); Steuerung: ui/appointments.js -->
     <main id="viewAppointments" class="hidden">
       <div id="appointmentsListPage" class="space-y-4">
@@ -18,9 +18,15 @@
           </button>
           <h2 class="text-lg font-bold text-white">Termin</h2>
         </div>
-        <section class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-4">
-          <div id="appointmentDetail" class="space-y-1.5"></div>
-          <button id="btnAppointmentStart" type="button" class="w-full py-2.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition active:scale-95"></button>
+        <div id="appointmentDetail" class="rounded-2xl bg-tactical-900 border border-white/10 divide-y divide-white/[0.06] overflow-hidden"></div>
+        <!-- Was im Titel oder in der Notiz nicht passt -->
+        <div id="appointmentProblems" class="hidden space-y-1.5 px-0.5 text-sm text-amber-300 leading-snug"></div>
+        <!-- Angaben für den Eintrag bzw. mehrere Einträge aus den Kürzeln (core/appointmentNote.js) -->
+        <section id="appointmentEntriesSection" class="hidden" aria-labelledby="appointmentEntriesTitle">
+          <h3 id="appointmentEntriesTitle" class="mx-0.5 mb-1.5 text-[11px] font-bold tracking-widest uppercase text-slate-400"></h3>
+          <div id="appointmentEntries" class="rounded-2xl bg-tactical-900 border border-white/10 divide-y divide-white/[0.06] overflow-hidden"></div>
         </section>
+        <button id="btnAppointmentStart" type="button" class="w-full py-2.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition active:scale-95"></button>
+        <p id="appointmentSource" class="text-center text-[11px] text-slate-400"></p>
       </div>
     </main>

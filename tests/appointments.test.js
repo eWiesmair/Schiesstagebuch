@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildCalendarInstructions, createStateFromAppointment, describeAppointment, describeDaysUntil, findSessionForAppointment, homeAppointments,
+  buildCalendarInstructions, createStateFromAppointment, describeAppointment, describeDaysUntil, describePlannedEntry, entryName, findSessionForAppointment, homeAppointments,
   normalizeCalendarUrl, sanitizeAppointments, sanitizeCalendarSource, upcomingAppointments
 } from '../src/js/core/appointments.js';
 import { sanitizeShortCodes } from '../src/js/core/shortCodes.js';
@@ -85,6 +85,82 @@ describe('Eintrag aus dem Termin', () => {
   });
 });
 
+// Notiz mit Kürzeln (core/appointmentNote.js)
+describe('Angaben aus der Notiz', () => {
+  const noteRefs = {
+    ...refs,
+    weapons: [...refs.weapons, { id: 'w2', name: 'Ruger Precision', icon: 'precision', calibers: ['.22 lr'] }, { id: 'w3', name: 'Wechsler', icon: 'pistol', calibers: ['9 mm', '.22 lr'] }],
+    ammo: [{ id: 'a1', name: 'Geco 124', caliber: '9 mm' }, { id: 'a2', name: 'CCI', caliber: '.22 lr' }]
+  };
+  const noteCodes = sanitizeShortCodes({ ...codes, weapon: { w1: 'CS2', w2: 'RPR', w3: 'WS' }, caliber: { '9x19': 'K', '22lr': '22' }, ammo: { a1: 'G124' } });
+  const profiles = DEFAULT_SCORING_PROFILES;
+  const readNote = (note, title = 'Bewerb - FSV - Cup') => describeAppointment(event(title, { note }), noteCodes, noteRefs, profiles);
+  const make = (a, entry) => createStateFromAppointment(a, noteRefs, { profiles, entry });
+  const facts = (a, i = 0) => describePlannedEntry(a, a.entries[i]).map(f => `${f.label}: ${f.value}`);
+
+  it('ohne Angaben: ein Eintrag, die Notiz bleibt', () => {
+    const a = readNote('Nennschluss: 01.12.\nTel. 0664-12-34-56-78');
+    expect(a).toMatchObject({ noteText: 'Nennschluss: 01.12.\nTel. 0664-12-34-56-78', noteProblems: [], entries: [{ card: null, weapon: null }] });
+    expect(facts(a)).toEqual([]);
+  });
+  it('mehrere Schlüssel: je einer ein Eintrag mit eigenem Namen, übriger Text bleibt Notiz', () => {
+    const a = readNote('Bewerb 2: CS2-K-FSV-12M5-P10\n- Bewerb 5, 10:30: rpr – 22 – fsv – 25 – p10\nNennschluss 1. Dezember\nMunition: G124\nAblauf: 3 x 10');
+    expect(a.noteText).toBe('Nennschluss 1. Dezember');
+    expect(a.noteProblems).toEqual([]);
+    expect(a.entries.map(e => entryName(a, e))).toEqual(['Cup - Bewerb 2', 'Cup - Bewerb 5, 10:30']);
+    expect(make(a, a.entries[0])).toMatchObject({
+      sessionType: 'competition', competitionName: 'Cup - Bewerb 2', rangeId: 'r1', weaponId: 'w1', weaponCaliber: '9 mm', distance: '12.5m',
+      target: { id: 'tg_precision_x' }, ammoId: 'a1', roundsCount: 3, shotsPerRound: 10
+    });
+    expect(make(a, a.entries[1])).toMatchObject({ weaponId: 'w2', weaponCaliber: '.22 lr', distance: '25m', ammoId: '', roundsCount: 3 }); // Munition nur zum passenden Kaliber
+  });
+  it('Schlüssel im Titel zählt mit; doppelte Zeilen nicht', () => {
+    const a = readNote('CS2-K-FSV-25-P10\nBewerb 2: RPR-22-FSV-25-P10', 'Bewerb - CS2-K-FSV-25-P10 - Cup');
+    expect(a.entries.map(e => [e.label, e.weapon.id])).toEqual([['', 'w1'], ['Bewerb 2', 'w2']]);
+  });
+  it('einzelne Angaben (IPSC): Kürzel oder Name', () => {
+    const a = readNote('Waffe: CS2\nKaliber: K\nMunition: Geco 124\nWertung: ipsc minor\nAblauf: 8+4\nTreffpunkt: 13:30');
+    expect(a).toMatchObject({ noteText: 'Treffpunkt: 13:30', noteProblems: [] });
+    expect(facts(a)).toEqual(['Waffe: CZ Shadow 2 · 9 mm', 'Munition: Geco 124', 'Wertung: IPSC Minor', 'Ablauf: 8 Papierziele à 2 Treffer + 4 Stahlziele']);
+    expect(make(a)).toMatchObject({ weaponId: 'w1', weaponCaliber: '9 mm', ammoId: 'a1', scoringMode: 'ipsc', paperTargets: 8, steelTargets: 4 });
+  });
+  it('Kaliber wählt bei einer Waffe mit mehreren; Distanz und Scheibe ohne Schlüssel', () => {
+    const a = readNote('Waffe: Wechsler\nKaliber: 22\nDistanz: 25 m\nScheibe: P10', 'Training - FSV');
+    expect(make(a)).toMatchObject({ sessionType: 'training', weaponId: 'w3', weaponCaliber: '.22 lr', distance: '25m', target: { id: 'tg_precision_x' }, competitionName: '' });
+  });
+  it('Unbekanntes und Unpassendes wird genannt und bleibt in der Notiz', () => {
+    const problems = (note, title) => readNote(note, title).noteProblems;
+    const a = readNote('Waffe: XX\nCS2-K-FSV-25-ZZ');
+    expect(a.noteProblems).toEqual(['Waffe „XX“ unbekannt', 'Schlüssel „CS2-K-FSV-25-ZZ“ nicht ganz bekannt']);
+    expect(a.noteText).toBe('Waffe: XX\nCS2-K-FSV-25-ZZ');
+    expect(a.entries).toHaveLength(1);
+    expect(problems('Kaliber: K')).toEqual(['Kaliber ohne Waffe']);
+    expect(problems('Waffe: CS2\nKaliber: 22')).toEqual(['Kaliber „22“ passt nicht zur Waffe']);
+    expect(problems('Waffe: RPR\nMunition: G124')).toEqual(['Munition „Geco 124“ passt nicht zum Kaliber']);
+    expect(problems('CS2-K-FSV-25-P10\nWertung: IPSC Minor')).toEqual(['Wertung „IPSC Minor“ passt nicht zur Scheibe']);
+    expect(problems('Ablauf: 3x99')).toEqual(['Ablauf „3x99“ nicht lesbar']);
+    expect(problems('Wertung: IPSC Minor\nAblauf: 3x10')[0]).toContain('Papier + Stahl');
+    expect(problems('Ablauf: 8+4')[0]).toContain('nur bei IPSC');
+    expect(problems('CS2-K-FSV-25-P10', 'Bewerb - Schießkeller - Cup')[0]).toContain('anders als im Titel');
+  });
+  it('Veranstaltung: Notiz bleibt, wie sie ist', () => {
+    expect(readNote('Waffe: XX', 'Veranstaltung - FSV - Fest')).toMatchObject({ noteText: 'Waffe: XX', noteProblems: [], entries: [] });
+  });
+  it('schon erfasst: je Schlüssel über den Namen oder die Kombination', () => {
+    const a = readNote('Bewerb 2: CS2-K-FSV-25-P10\nBewerb 4: CS2-K-FSV-25-P10');
+    const s = { ...make(a, a.entries[0]), id: 's' };
+    const find = (session, i) => findSessionForAppointment([session], a, a.entries[i], noteRefs.weapons);
+    expect([find(s, 0), find(s, 1)]).toEqual([s, null]); // gleiche Kombination, der Name entscheidet
+    expect(find({ ...s, competitionName: 'umbenannt' }, 0)).toBeTruthy();
+    expect(find({ ...s, weaponId: 'w2', competitionName: 'umbenannt' }, 0)).toBeNull();
+  });
+  it('Farbe der Art und abweichender Ort', () => {
+    expect(['Bewerb', 'Siegerehrung', 'Training', 'Veranstaltung'].map(t => read(`${t} - FSV - X`).highlight)).toEqual([true, true, false, false]);
+    const place = (location) => describeAppointment(event('Bewerb - FSV - X', { location }), codes, refs).otherLocation;
+    expect(['', 'FSV-Musterstadt ', 'fsv', 'Teststraße 1'].map(place)).toEqual(['', '', '', 'Teststraße 1']);
+  });
+});
+
 describe('Kalender-Link und Auftrag', () => {
   it('nur https; webcal und die HTML-Ansicht werden zur Kalenderdatei', () => {
     const ics = 'https://outlook.live.com/owa/calendar/a/b/cid-1/calendar.ics';
@@ -96,6 +172,7 @@ describe('Kalender-Link und Auftrag', () => {
   it('Auftrag nennt Schreibweise, alle Typen und nur Stände mit Kürzel', () => {
     const text = buildCalendarInstructions(codes, refs.ranges);
     ['Typ - Schießstand - Name', 'Training, DryFire, Bewerb, Siegerehrung, Weiterbildung, Veranstaltung', '- FSV = FSV Musterstadt', 'Bewerb - FSV - Wintercup'].forEach(t => expect(text).toContain(t));
+    ['Bewerb 2: CS2-K-FSV-25-P10', 'Ablauf: 3x10', 'Ablauf: 8+4'].forEach(t => expect(text).toContain(t));
     expect(text).not.toContain('Schießkeller');
     expect(text).not.toContain('Shadow'); // Waffen stehen nicht im Auftrag
     expect(buildCalendarInstructions(sanitizeShortCodes({}), refs.ranges)).toContain('ich nenne es dir');

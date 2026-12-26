@@ -1,0 +1,118 @@
+// Notiz eines Termins lesen (Nutzer 2026-12-26): Kürzel darin füllen den Eintrag vor, der übrige Text bleibt Notiz.
+//   „CS2-K-FSV-25-P10“            ganzer Schlüssel (core/shortCodes.js); mehrere Zeilen = mehrere Einträge
+//   „Bewerb 2: CS2-K-FSV-25-P10“  dazu eine Bezeichnung für den Namen des Eintrags
+//   „Waffe: CS2“                  einzelne Angabe als Kürzel oder Name (NOTE_FIELDS); gilt für alle Schlüssel der Notiz,
+//                                 was schon im Schlüssel steht, geht vor
+// Nicht Verstandenes wird genannt (problems) und bleibt in der Notiz stehen. Reine Funktionen.
+import { normalizeCaliber } from './ammo.js';
+import { normalizeCardDistance, resolveCard } from './cards.js';
+import {
+  MAX_IPSC_PAPER_TARGETS, MAX_IPSC_STEEL_TARGETS, MAX_ROUNDS, MAX_SHOTS_PER_ROUND, MIN_ROUNDS, MIN_SHOTS_PER_ROUND
+} from './constants.js';
+import { cleanText } from './format.js';
+import { cardFromKey, findByShortCode, findSameCard } from './shortCodes.js';
+
+const KEY_PATTERN = /^[A-Z0-9]{1,6}-[A-Z0-9]{1,6}-[A-Z0-9]{1,6}-\d{1,4}(?:M\d)?-[A-Z0-9]{1,6}$/i;
+const FIELD_PATTERN = /^(Waffe|Kaliber|Distanz|Scheibe|Munition|Wertung|Ablauf)\s*:\s*(.+)$/i;
+// Bezeichnungen vor dem Schlüssel, die nicht zum Namen gehören
+const KEY_LABELS = /^(schlüssel|key|kürzel|karte|scheibenkarte|waffe|scheibe)$/i;
+
+const findRecord = (list, kind, raw, codes, refs) => {
+  const id = findByShortCode(codes, kind, raw, refs);
+  const name = cleanText(raw, 200).toLowerCase();
+  return (list || []).find(r => r.name.toLowerCase() === name) || (id && list.find(r => r.id === id)) || null;
+};
+
+// „3x10“ → Runden × Schuss; „8+4“ → IPSC: Papier- + Stahlziele; sonst null
+function parseFormat(raw) {
+  const between = (n, min, max) => n >= min && n <= max;
+  const rounds = raw.match(/^(\d{1,2})\s*(?:Runden?|Serien?)?\s*[x×*]\s*(\d{1,2})(?:\s*Schuss)?$/i);
+  if (rounds) {
+    const [r, s] = [Number(rounds[1]), Number(rounds[2])];
+    return between(r, MIN_ROUNDS, MAX_ROUNDS) && between(s, MIN_SHOTS_PER_ROUND, MAX_SHOTS_PER_ROUND) ? { ipsc: false, roundsCount: r, shotsPerRound: s } : null;
+  }
+  const targets = raw.match(/^(\d{1,2})\s*(?:Papier)?\s*\+\s*(\d{1,2})(?:\s*Stahl)?$/i);
+  if (!targets) return null;
+  const [p, s] = [Number(targets[1]), Number(targets[2])];
+  return p <= MAX_IPSC_PAPER_TARGETS && s <= MAX_IPSC_STEEL_TARGETS && p + s > 0 ? { ipsc: true, paperTargets: p, steelTargets: s } : null;
+}
+
+// Kaliber einer Waffe zu Kürzel oder Name, sonst ''
+function findCaliber(weapon, raw, codes, refs) {
+  const wanted = [findByShortCode(codes, 'caliber', raw, refs), normalizeCaliber(raw)].filter(Boolean);
+  return weapon.calibers.find(c => wanted.includes(normalizeCaliber(c))) || '';
+}
+
+const READ_FIELD = {
+  waffe: ['weapon', (raw, codes, refs) => findRecord(refs.weapons, 'weapon', raw, codes, refs)],
+  kaliber: ['caliber', (raw) => raw], // erst mit der Waffe zu prüfen
+  distanz: ['distance', (raw) => normalizeCardDistance(raw.replace(/^(\d{1,4})M(\d)$/i, '$1.$2'))],
+  scheibe: ['target', (raw, codes, refs) => findRecord(refs.targets, 'target', raw, codes, refs)],
+  munition: ['ammo', (raw, codes, refs) => findRecord(refs.ammo, 'ammo', raw, codes, refs)],
+  wertung: ['profile', (raw, codes, refs, profiles) => profiles.find(p => p.name.toLowerCase() === raw.toLowerCase()) || null],
+  ablauf: ['format', parseFormat]
+};
+
+/** Notiz zerlegen: { text (übrige Notiz), keys: [{ label, card }], fields: { weapon, caliber, distance, target, ammo, profile, format }, problems } */
+export function readAppointmentNote(note, codes, refs, profiles = []) {
+  const out = { keys: [], fields: {}, problems: [] };
+  const rest = [];
+  String(note || '').split('\n').forEach(rawLine => {
+    const line = rawLine.replace(/^\s*[-•*]\s+/, '').trim();
+    const [, label = '', tail] = line.match(/^(?:(.{1,60}):\s*)?(.*)$/);
+    const key = tail.replace(/\s*[-–—]\s*/g, '-');
+    if (KEY_PATTERN.test(key) && /[A-Z]/i.test(key.replace(/M/gi, ''))) {
+      const card = cardFromKey(key, codes, refs);
+      if (card) { out.keys.push({ label: KEY_LABELS.test(label.trim()) ? '' : cleanText(label, 60), card }); return; }
+      out.problems.push(`Schlüssel „${key}“ nicht ganz bekannt`);
+    }
+    const field = line.match(FIELD_PATTERN);
+    if (field && !KEY_PATTERN.test(key)) {
+      const [name, read] = READ_FIELD[field[1].toLowerCase()];
+      const value = read(field[2].trim(), codes, refs, profiles);
+      if (value) { out.fields[name] = value; return; }
+      const title = field[1][0].toUpperCase() + field[1].slice(1).toLowerCase();
+      out.problems.push(`${title} „${cleanText(field[2], 40)}“ ${name === 'distance' || name === 'format' ? 'nicht lesbar' : 'unbekannt'}`);
+    }
+    rest.push(rawLine);
+  });
+  return { ...out, text: rest.join('\n').trim() };
+}
+
+/**
+ * Einträge zu einem Termin: je Schlüssel einer (titleCard: Schlüssel aus dem Titel), ohne Schlüssel genau einer.
+ * Liefert { entries: [{ label, card, weapon, caliber, distance, target, ammo, profile, mode, format }], problems }.
+ * Angaben, die nicht zusammenpassen (z. B. Kaliber und Waffe), entfallen und werden genannt.
+ */
+export function planEntries({ keys, fields }, { titleCard = null, range = null, codes, refs, profiles = [] }) {
+  const problems = [];
+  const all = [...(titleCard ? [{ label: '', card: titleCard }] : []), ...keys]
+    .filter((k, i, list) => !list.slice(0, i).some(o => o.label === k.label && findSameCard([{ ...o.card, id: 'other' }], k.card)));
+  const other = all.find(k => range && k.card.rangeId !== range.id);
+  if (other) problems.push(`Schießstand im Schlüssel „${other.card.name}“ anders als im Titel`);
+
+  let own = { weapon: fields.weapon || null, caliber: '', distance: fields.distance || '', target: fields.target || null };
+  if (!all.length && fields.caliber) {
+    own = { ...own, caliber: own.weapon ? findCaliber(own.weapon, fields.caliber, codes, refs) : '' };
+    if (!own.caliber) problems.push(own.weapon ? `Kaliber „${cleanText(fields.caliber, 40)}“ passt nicht zur Waffe` : 'Kaliber ohne Waffe');
+  } else if (own.weapon && own.weapon.calibers.length === 1) own.caliber = own.weapon.calibers[0];
+
+  const bases = all.length ? all.map(({ label, card }) => {
+    const { weapon, target } = resolveCard(card, refs);
+    return { label, card, weapon, caliber: card.caliber, distance: card.distance, target };
+  }) : [{ label: '', card: null, ...own }];
+
+  const { ammo, profile, format } = fields;
+  const fitsAmmo = (e) => ammo && (!e.caliber || !ammo.caliber || normalizeCaliber(ammo.caliber) === normalizeCaliber(e.caliber));
+  const fitsProfile = (e) => profile && (!e.target || (profile.mode === 'rings' && profile.targetId === e.target.id));
+  // Wertungsart, die der Eintrag bekommt: ohne Angabe die des ersten Wertungsmodus
+  const modeOf = (e) => (e.profile ? e.profile.mode : e.target ? 'rings' : (profiles[0] || {}).mode || 'rings');
+  const entries = bases
+    .map(e => ({ ...e, ammo: fitsAmmo(e) ? ammo : null, profile: fitsProfile(e) ? profile : null }))
+    .map(e => ({ ...e, mode: modeOf(e) }))
+    .map(e => ({ ...e, format: format && format.ipsc === (e.mode === 'ipsc') ? format : null }));
+  if (ammo && !entries.some(e => e.ammo)) problems.push(`Munition „${ammo.name}“ passt nicht zum Kaliber`);
+  if (profile && !entries.some(e => e.profile)) problems.push(`Wertung „${profile.name}“ passt nicht zur Scheibe`);
+  if (format && !entries.some(e => e.format)) problems.push(format.ipsc ? 'Ablauf mit „+“ (Papier + Stahl) gilt nur bei IPSC' : 'Ablauf bei IPSC als Papier + Stahl schreiben, z. B. „8+4“');
+  return { entries, problems };
+}

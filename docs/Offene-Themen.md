@@ -3,7 +3,7 @@
 Sammelstelle für alles, was nach den beiden Code-Analysen offen ist, mit genug Einzelheiten zum Weiterarbeiten. Der aktuelle
 Arbeitsstand steht in [HANDOFF.md](../HANDOFF.md), was entschieden oder verworfen ist, in [Entscheidungen.md](Entscheidungen.md). Erledigtes hier entfernen.
 
-Stand: 2026-12-25. Es ist kein konkreter Fehler bekannt.
+Stand: 2026-12-26. Es ist kein konkreter Fehler bekannt.
 
 ## Vorgehen
 
@@ -25,6 +25,10 @@ Angaben, die fehlen:
 - **MantisX:** Einheiten von `rw` (Rückstoß-Breite), `mr` (Mündungshub) und „Angle“ an einem echten Export prüfen.
 
 ## 2. Mögliche nächste Themen
+
+### Kürzel: Übersicht
+- Nutzer 2026-12-26: Stammdaten → Kürzel ist unübersichtlich, eigener PR. Zuerst klären, was stört, dann Konzept-Bild (`ui/master/codes.js`, `core/shortCodes.js`).
+- Wertungsmodi haben kein Kürzel; in der Notiz eines Termins steht ihr Name.
 
 ### GitHub-Ablage
 - Verbinden mit echtem Schlüssel und Abholen des Kalenders klappen (2026-12-25). Am echten Repo noch zu prüfen: täglicher Lauf, Backup und Öffnen eines älteren Stands, Einrichten eines zweiten Geräts,
@@ -53,6 +57,7 @@ Stand 2026-12-25: vom Nutzer nur gefragt, nicht beauftragt. Die Analyse je Diszi
 - „Scheibe wechseln“ (Wertungsmodus mit kleinerem Höchstwert) hat keinen eigenen E2E-Test; der Baustein `confirmHitLoss` ist geprüft.
 - Drei Import-Kreise (`npx madge --circular src/js/main.js`): Erfassen (`editor.js` … `editorChange.js`), Eintrag (`editorSession.js` ↔ `entryView.js`),
   Cloud (`cloud.js` ↔ `cloudSync.js`).
+- `e2e/emptyApp.spec.js` („Leer starten“) schlägt selten fehl: Der Test lädt neu, bevor `welcomeDone` gespeichert ist (`ui/welcome.js`).
 - UI-Module haben keine Unit-Tests, sie sind nur über E2E abgesichert.
 - Das Diagramm der Analyse behält beim Drehen des Geräts seine Breite bis zum nächsten Zeichnen.
 - Absehen VPA-2 und VEP-CDR: Maße genähert.
