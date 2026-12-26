@@ -114,6 +114,31 @@ describe('Angaben aus der Notiz', () => {
     });
     expect(make(a, a.entries[1])).toMatchObject({ weaponId: 'w2', weaponCaliber: '.22 lr', distance: '25m', ammoId: '', roundsCount: 3 }); // Munition nur zum passenden Kaliber
   });
+  it('eigener Ablauf hinter dem Schlüssel, sonst gilt die Zeile „Ablauf:“ (Nutzer 2026-12-26)', () => {
+    const rounds = (a) => a.entries.map(e => e.format && [e.format.roundsCount, e.format.shotsPerRound]);
+    const a = readNote('Bewerb 2: CS2-K-FSV-25-P10 3x10\nBewerb 4: CS2 – K – FSV – 50 – P10, 6 x 5\n10:30: CS2-K-FSV-25-P11 (2x10)\nBewerb 5: RPR-22-FSV-25-P10 Ablauf: 1×20\nBewerb 6: RPR-22-FSV-50-P10\nAblauf: 4x5\nNennschluss 1.12.');
+    expect(a).toMatchObject({ noteText: 'Nennschluss 1.12.', noteProblems: [] });
+    expect(a.entries.map(e => e.label)).toEqual(['Bewerb 2', 'Bewerb 4', '10:30', 'Bewerb 5', 'Bewerb 6']);
+    expect(rounds(a)).toEqual([[3, 10], [6, 5], [2, 10], [1, 20], [4, 5]]);
+    expect(make(a, a.entries[1])).toMatchObject({ distance: '50m', roundsCount: 6, shotsPerRound: 5 });
+    expect(facts(a, 1)).toContain('Ablauf: 6 Runden × 5 Schuss');
+    expect(rounds(readNote('CS2-K-FSV-25-P10 3x10'))).toEqual([[3, 10]]);
+    expect(rounds(readNote('CS2-K-FSV-25-P10 3x10', 'Bewerb - CS2-K-FSV-25-P10 - Cup'))).toEqual([[3, 10]]); // im Titel und in der Notiz: ein Eintrag
+  });
+  it('Ablauf hinter dem Schlüssel unlesbar oder unpassend: Eintrag bleibt, Hinweis; anderer Text dahinter bleibt Notiz', () => {
+    const a = readNote('Bewerb 2: CS2-K-FSV-25-P10 3x100');
+    expect(a.entries.map(e => [e.label, e.format])).toEqual([['Bewerb 2', null]]);
+    expect(a.noteProblems).toEqual(['Ablauf „3x100“ nicht lesbar']);
+    expect(readNote('CS2-K-FSV-25-P10 8+4').noteProblems).toEqual(['Ablauf mit „+“ (Papier + Stahl) gilt nur bei IPSC']);
+    expect(readNote('Neuer Ablauf: 3 Runden').noteText).toBe('Neuer Ablauf: 3 Runden');
+    expect(readNote('CS2-K-FSV-25-P10 ohne Nennung')).toMatchObject({ noteText: 'CS2-K-FSV-25-P10 ohne Nennung', noteProblems: [], entries: [{ card: null }] });
+  });
+  it('gleiche Kombination mit verschiedenem Ablauf: zwei Einträge, erfasst wird nur der passende erkannt', () => {
+    const a = readNote('CS2-K-FSV-25-P10 3x10\nCS2-K-FSV-25-P10 6x5');
+    expect(a.entries).toHaveLength(2);
+    const done = { ...make(a, a.entries[1]), id: 's1' };
+    expect(a.entries.map(e => findSessionForAppointment([done], a, e, noteRefs))).toEqual([null, done]);
+  });
   it('Schlüssel im Titel zählt mit; doppelte Zeilen nicht', () => {
     const a = readNote('CS2-K-FSV-25-P10\nBewerb 2: RPR-22-FSV-25-P10', 'Bewerb - CS2-K-FSV-25-P10 - Cup');
     expect(a.entries.map(e => [e.label, e.weapon.id])).toEqual([['', 'w1'], ['Bewerb 2', 'w2']]);

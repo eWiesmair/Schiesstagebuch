@@ -11,7 +11,7 @@ import { SESSION_TYPE_PICKER_ORDER, SESSION_TYPES } from './constants.js';
 import { cleanText, sortByName } from './format.js';
 import { createNewEditorState, resolveFormat } from './model.js';
 import { describeFormatLong } from './scoring.js';
-import { cardFromKey, findByShortCode } from './shortCodes.js';
+import { cardFromKey, findByShortCode, findSameCard } from './shortCodes.js';
 import { applyWeaponToState } from './weapons.js';
 
 const MS_DAY = 86400000;
@@ -109,7 +109,8 @@ export const entryName = (a, entry) => [a.name, entry.label].filter(Boolean).joi
 
 /**
  * Schon erfasst? Eintrag vom selben Tag mit gleicher Art, sonst null. Ein Eintrag je Termin: gleicher Stand oder Name genügt.
- * Mehrere: gleicher Name (mit Bezeichnung) oder gleiche Kombination, solange der Name zu keinem anderen Eintrag des Termins gehört.
+ * Mehrere: gleicher Name (mit Bezeichnung) oder gleiche Kombination, solange der Name zu keinem anderen Eintrag des Termins gehört;
+ * gibt es dieselbe Kombination am Termin mit anderem Ablauf, muss auch der passen.
  */
 export function findSessionForAppointment(sessions, a, entry = a.entries[0], refs = {}) {
   const lower = (text) => String(text || '').toLowerCase();
@@ -118,7 +119,9 @@ export function findSessionForAppointment(sessions, a, entry = a.entries[0], ref
   const byName = (n) => (n && sameDay.find(s => lower(s.competitionName) === n)) || null;
   if (a.entries.length < 2) return byName(name) || byName(lower(a.name)) || (a.range && sameDay.find(s => s.rangeId === a.range.id)) || null;
   const others = a.entries.filter(e => e !== entry && e.label).map(e => lower(entryName(a, e)));
-  return (entry.label && byName(name)) || sameDay.find(s => matchesCardOn(s, entry.card, refs, a.date) && !others.includes(lower(s.competitionName))) || null;
+  const twin = a.entries.some(e => e !== entry && !e.label && !entry.label && findSameCard([{ ...e.card, id: 'other' }], entry.card));
+  const sameFormat = (s) => !twin || !entry.format || (s.roundsCount === entry.format.roundsCount && s.shotsPerRound === entry.format.shotsPerRound);
+  return (entry.label && byName(name)) || sameDay.find(s => matchesCardOn(s, entry.card, refs, a.date) && sameFormat(s) && !others.includes(lower(s.competitionName))) || null;
 }
 
 /** Vorbereitete Angaben zum Anzeigen: [{ label, value }]; nur, was die Art des Eintrags kennt */
@@ -198,7 +201,7 @@ ${EVENT_LABEL} - ${example} - Weihnachtsfeier
 BESCHREIBUNG – nenne ich Angaben zum Eintrag, kommt jede in eine eigene Zeile, genau so geschrieben, wie ich sie nenne:
 - Schlüssel aus fünf Teilen, z. B. CS2-K-FSV-25-P10; bei mehreren Bewerben am selben Termin je Bewerb eine Zeile mit Bezeichnung, z. B. Bewerb 2: CS2-K-FSV-25-P10
 - einzelne Angaben: Waffe: …, Kaliber: …, Distanz: …, Wertung: …, Munition: …
-- Ablauf: 3x10 (Runden x Schuss je Runde), bei IPSC Ablauf: 8+4 (Papierziele + Stahlziele)
+- Runden x Schuss je Runde: bei mehreren Bewerben hinter dem jeweiligen Schlüssel, z. B. Bewerb 2: CS2-K-FSV-25-P10 3x10; gilt es für alle, eine Zeile Ablauf: 3x10, bei IPSC Ablauf: 8+4 (Papierziele + Stahlziele)
 Erfinde keine Kürzel und lass weg, was ich nicht nenne.
 
 Datum, Beginn und Ende gehören in die Felder des Termins, nicht in den Titel, alles Weitere (z. B. Nennschluss) in die Beschreibung. Ändert sich ein Termin, ändere den vorhandenen, statt einen neuen anzulegen.`;
