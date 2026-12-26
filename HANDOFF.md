@@ -1,14 +1,15 @@
 # HANDOFF
-- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/friendly-archimedes-kgdjrv` (Basis main nach #273) | **Status:** `stabil`, Stand inkl. #274
+- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/relaxed-lovelace-lk0g1u` (Basis main nach #274) | **Status:** `stabil`, Stand inkl. #275
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Gefühl zum Eintrag (#275, Nutzer 2026-12-26, alles A):** fünf Gesichter bei Training, Bewerb, DryFire (Feld `feeling` 1–5, fehlt ohne Angabe); im Eintrag und in der Analyse (Verlauf, Tabelle, Sätze), nicht auf Bildern und im Nachweis. Datenformat 12 (ältere App-Versionen übernehmen neue Datensätze nicht aus der Cloud).
 - **Scheibenkarten drucken (#274, Nutzer 2026-12-26):** Auswahl mit vorgewählten neuen Karten (`printedAs`), Vorschau, alle Bögen in einem Druck, PNG je Bogen bleibt. Karte 85 × 55 mm, im PDF nachgemessen; Probedruck passt in die Laminierfolie.
 - **Scheibenkarten für IPSC und Fallscheiben (#273, Nutzer 2026-12-26):** Fallscheiben `CS2-K-FSV-10-FS`, IPSC ohne Distanz `CS2-K-FSV-IPMI`; QR-Code und Termin-Notiz gehen, Treffer aus dem Foto weiter nur mit Ringscheibe. Datenformat 11 (ältere App-Versionen verwerfen Karten ohne Distanz).
-- **Constantine 1-8x24, Sehfeld (#272, Nutzer 2026-12-26):** 4,5 m/100 m bei 8× laut Hersteller statt geschätzt 4,7 (`core/optics.js`); nur die Ansicht 1×–8×, Haltewerte unverändert. Maßzeichnung VCO-1 nachgemessen, stimmt mit der App überein.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
+- Gefühl: `core/feeling.js`, `core/disciplines.js` (`compareFeelings`), `ui/feeling.js`, `ui/feelingFace.js`; Tests `tests/feeling.test.js`, `e2e/feeling.spec.js`, `e2e/stats.spec.js`.
 - Daten & Sicherung: `ui/settingsNav.js` (Seiten), `ui/dataPage.js`, `ui/restorePage.js`, `core/dataStatus.js`, `core/backupPlan.js` (`restoreModes`), `src/views/backup.html`; Tests `tests/dataStatus.test.js`, `e2e/backup.spec.js`, `e2e/githubBackup.spec.js`.
 - Scheibe/Wertung: `core/targets.js` (Regeln), `core/scoringSplit.js` (Umstellung), `ui/storeLoad.js`, `ui/scoringReport.js`; Tests `tests/scoringSplit.test.js`, `e2e/scoringSplit.spec.js`.
 - Cloud-Abgleich: `core/cloudSync.js` (`planCloudRead`, `nextReadCursor`), `ui/cloudSync.js`, `cloud/firebase.js`; Tests `tests/cloudSync.test.js`, `e2e-firebase/cloud.spec.js`.
