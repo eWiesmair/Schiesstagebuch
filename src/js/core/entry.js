@@ -1,6 +1,7 @@
 // Gespeicherter Eintrag: Kurzfassung für die Tagebuch-Liste und Eckdaten für die Ansicht (reine Funktionen).
 import { formatAwardResult, formatPlacement, getCompetitionName, getPlacementParts, isCompetition } from './competition.js';
 import { describeSensorProblems, describeSensorRun, formatSensorScore, formatSensorSeconds, getSensorName, hasSensor, isDryfire, summarizeSensor } from './sensor.js';
+import { feelingLabel, getFeeling } from './feeling.js';
 import { formatGermanDecimal, formatHitFactor, formatPercent, formatSeconds, formatShortDate } from './format.js';
 import { findProfileForState } from './profiles.js';
 import { getShotsFired, getWeaponLabel } from './model.js';
@@ -105,9 +106,9 @@ function sensorLabel(entry) {
 const shotCountText = (entry, type) => (type.shotCount && entry.shotCount !== '' && entry.shotCount !== undefined
   ? `${getShotsFired(entry, 0)} Schuss` : '');
 
-// Eckdaten für die schreibgeschützte Ansicht: [{ label, value }] (leere Werte entfallen).
+// Eckdaten für die schreibgeschützte Ansicht: [{ label, value }] (leere Werte entfallen); beim Gefühl zusätzlich feeling (1–5) für das Gesicht.
 // Für alle Arten dieselbe Reihenfolge wie auf der Karte: Datum, Art, Platzierung, Waffe, Munition, Distanz,
-// Wertung, Ablauf, Schießstand – danach das Ergebnis.
+// Wertung, Ablauf, Schießstand, Gefühl – danach das Ergebnis.
 export function describeEntryDetails(entry, profiles = []) {
   const type = getSessionTypeConfig(entry);
   const ipsc = entry.scoringMode === 'ipsc';
@@ -121,6 +122,7 @@ export function describeEntryDetails(entry, profiles = []) {
     ['Wertung', type.live || type.result ? getScoringLabel(entry, profiles) : sensorLabel(entry)],
     ['Ablauf', type.shooting ? describeFormatLong(entry) : ''],
     ['Schießstand', entry.location],
+    ['Gefühl', feelingLabel(getFeeling(entry)), { feeling: getFeeling(entry) }],
     ...describeResultRows(entry, type, ipsc)
   ];
   return toDetailRows(rows);
@@ -181,5 +183,5 @@ function describeHitRows(entry, type, ipsc) {
 }
 
 const toDetailRows = (rows) => rows
-  .map(([label, value]) => ({ label, value: String(value === null || value === undefined ? '' : value).trim() }))
+  .map(([label, value, extra]) => ({ label, value: String(value === null || value === undefined ? '' : value).trim(), ...extra }))
   .filter(r => r.value);

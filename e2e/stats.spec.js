@@ -105,6 +105,34 @@ test('Detailseite: Einschätzung, Trefferlage, Auswahl, Art, Munition; Zurück f
   await visible(page, 'viewHome');
 });
 
+test('Gefühl: Gesichter im Verlauf, Tabelle je Gefühl, Satz in der Einschätzung; ohne Angaben nichts davon', async ({ page }) => {
+  await page.click('#homeTrendsAll');
+  await row(page, 'Schnellfeuer').click();
+  await visible(page, 'statsDetail');
+  await expect(page.locator('#statsFeeling')).toBeHidden();
+  await expect(page.locator('#trendChartContainer .chart-point svg')).toHaveCount(0);
+  await page.click('#btnStatsBack');
+  await page.evaluate(() => new Promise((resolve) => {
+    const req = indexedDB.open('SchiessTagebuchDB');
+    req.onsuccess = () => {
+      const tx = req.result.transaction('sessions', 'readwrite');
+      const store = tx.objectStore('sessions');
+      [5, 4, 4, 2, 1, 2].forEach((feeling, i) => { store.get(`g${i + 1}`).onsuccess = (e) => store.put({ ...e.target.result, feeling }); });
+      tx.oncomplete = () => { req.result.close(); resolve(); };
+    };
+  }));
+  await page.reload();
+  await visible(page, 'viewHome');
+  await page.click('#homeTrendsAll');
+  await row(page, '25 m').filter({ hasText: 'Präzision' }).click();
+  await expect(page.locator('#statsVerdictText')).toContainText('Du hast dich zuletzt schlechter gefühlt als davor.');
+  await expect(page.locator('#trendChartContainer .chart-point svg')).toHaveCount(6);
+  await expect(page.locator('#chartHint')).toContainText('Gesicht = Gefühl.');
+  await expect(page.locator('#statsFeelingBody tr')).toHaveCount(4);
+  await expect(page.locator('#statsFeelingBody tr').first()).toContainText('Sehr stark');
+  await expect(page.locator('#statsFeelingText')).toContainText('mehr als an schwachen');
+});
+
 test('Ohne Trefferbild: Ergebnis und Hinweis statt Trefferlage', async ({ page }) => {
   await page.click('#homeTrendsAll');
   await row(page, '100 m').click();

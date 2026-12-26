@@ -119,9 +119,11 @@ function rings(daysAgo, { x = 0, y = 0, sd, radii = null, mode = 'sp_rings', ser
   add(daysAgo, { ...state, rounds, shotPlots });
 }
 
+// Gefühl (1–5) passend zum Verlauf: an starken Tagen besser; Büchse durchgehend normal bis stark, dort ist nur der Treffpunkt gewandert
+const FEELING_P9 = [4, 5, 4, 3, 3, 4, 2, 3, 1, 4, 2, 2];
 // Pistole 25 m Präzision: wird besser; zwei Munitionen; Training und Bewerb
 list(12, i => rings(3 + i * 15, {
-  ...gun(P9), ...shells(i % 3 === 2 ? A147 : A124), distance: '25m', bullet: 9, x: -6, y: 5, sd: between(30, 66, i, 12),
+  ...gun(P9), ...shells(i % 3 === 2 ? A147 : A124), distance: '25m', bullet: 9, x: -6, y: 5, sd: between(30, 66, i, 12), feeling: FEELING_P9[i],
   ...(i === 1 ? cup('Demo-Vereinsmeisterschaft', 4, 23, 'Ruhiger Beginn, in der letzten Serie zu hastig abgezogen.') : {}),
   ...(i === 6 ? cup('Demo-Herbstpokal', 11, 31) : {})
 }));
@@ -131,7 +133,7 @@ const STEADY = list(20, () => Math.hypot(gauss(), gauss()) * 46);
 list(7, i => rings(8 + i * 21, { ...gun(P9), ...shells(A124), distance: '25m', mode: 'demo_sp_duel', bullet: 9, radii: STEADY.map(r => r * WOBBLE[i]) }));
 // Büchse 100 m: Streuung gleich, Treffpunkt nach rechts oben gewandert (Visierkorrektur)
 list(10, i => rings(5 + i * 17, {
-  ...gun(B308), ...shells(A168), distance: '100m', bullet: 7.8, series: 3, sd: 15, x: i < 5 ? 38 : 3, y: i < 5 ? 33 : 2,
+  ...gun(B308), ...shells(A168), distance: '100m', bullet: 7.8, series: 3, sd: 15, x: i < 5 ? 38 : 3, y: i < 5 ? 33 : 2, feeling: 3 + (i % 2),
   ...(i === 7 ? cup('Demo-Cup Langwaffe', 3, 18) : {})
 }));
 // KK-Pistole: zu wenige Einträge für eine Einschätzung
@@ -171,7 +173,7 @@ function mantisRun(drill, count, score, draw) {
   };
 }
 list(3, i => add(4 + i * 13, createNewEditorState({
-  sessionType: 'dryfire', competitionName: 'Ziehen und erster Schuss', ...gun(P9), sensor: 'mantisx',
+  sessionType: 'dryfire', feeling: 4 - (i % 2), competitionName: 'Ziehen und erster Schuss', ...gun(P9), sensor: 'mantisx',
   sensorRuns: [mantisRun('Open Training', 10, 88 - i * 3), mantisRun('Holster-Ziehen-Analyse', 8, 82 - i * 3, 1.7 + i * 0.15)]
 })));
 

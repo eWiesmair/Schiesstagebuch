@@ -13,6 +13,7 @@ import {
 import { computeStatistics, getCurrentRounds } from '../core/stats.js';
 import { store } from '../store.js';
 import { addLine, byId } from './dom.js';
+import { feelingFace } from './feelingFace.js';
 import { renderTabsUI } from './editor.js';
 import { registerView, switchView } from './router.js';
 import { renderTargetSvg } from './targetSvg.js';
@@ -44,13 +45,17 @@ export function renderEntryCanvas() {
 function renderDetails(state) {
   const dl = byId('entryDetails');
   dl.innerHTML = '';
-  describeEntryDetails(state, store.scoringProfiles).forEach(({ label, value }) => {
+  describeEntryDetails(state, store.scoringProfiles).forEach(({ label, value, feeling }) => {
     const dt = document.createElement('dt');
     dt.className = 'text-slate-400';
     dt.textContent = label;
     const dd = document.createElement('dd');
     dd.className = 'font-semibold text-white break-words min-w-0';
     dd.textContent = value;
+    if (feeling) {
+      dd.className = 'flex items-center gap-1.5 font-semibold text-gold-300';
+      dd.insertAdjacentHTML('afterbegin', feelingFace(feeling, 20));
+    }
     dl.append(dt, dd);
   });
   const hasReport = hasCompetitionReport(state);

@@ -169,6 +169,9 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     DryFire und Weiterbildung zählen als Termin, die **Siegerehrung nicht** (die Cup-Runden sind schon als Bewerbe
     erfasst); ihre Schusszahl (Gesamtzahl des Cups) ist nur Info in Eintrag und Grafik und zählt **nicht** zu den
     Schüssen (Nachweis, Startseite) – sonst doppelt mit den Runden. Schuss je Cup-Runde im Bewerb pflegen. Die Analyse wertet nur Training und Bewerb aus.
+  - **Gefühl** (Training, Bewerb, DryFire; freiwillig): „Wie hast du dich gefühlt?“ mit fünf Gesichtern von „Sehr schwach“ bis
+    „Sehr stark“, unter dem Tastenfeld bzw. ohne Treffer am Ende des Setups; nochmal tippen löscht die Angabe. Steht im Eintrag und in der
+    Analyse, nicht auf Bildern und nicht im Nachweis; „Als Vorlage“ übernimmt es nicht
   - Treffer per Touch-Tastenfeld oder Tastatur (0–9, T = 10, E = 11, X; IPSC: A/C/D/M bzw. S/M;
     Fallscheiben: S/T/1 = Treffer, M/F/0 = Fehler)
   - **Trefferbild** (Training und Bewerb mit Ablauf; Ringwertung mit einer Scheibe aus den Stammdaten, z. B.
@@ -349,6 +352,8 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     ob der Treffpunkt gewandert ist, wie viele Ringe ein mittiger Treffpunkt brächte, bei Langwaffen die Visierkorrektur.
     Dazu alle Treffer auf einer Scheibe (letzte / davor / alle, Training / Bewerb), Verlauf je Eintrag (Punkt antippen
     öffnet ihn; ab 60 Einträgen Jahresmittel), Ø je Serie innerhalb des Trainings und Munition im Vergleich.
+  - **Gefühl** (wenn angegeben): Gesicht unter jedem Punkt im Verlauf, Ø je Gefühl als Tabelle (ab zwei verschiedenen Angaben), Vergleich
+    starker mit schwachen Tagen in Worten ab je 3 Einträgen und in der Einschätzung, ob du dich zuletzt besser gefühlt hast als davor.
   - Aussagen zur Trefferlage brauchen Einträge mit Trefferbild (ab 15 Treffern). „Gewandert“ steht nur dort, wo der
     Unterschied größer ist als der Zufall. Streuung = mittlerer Abstand vom Treffpunkt, weil der Streukreis mit der
     Schusszahl wächst.
@@ -526,7 +531,8 @@ src/
       masterRemoval.js Stammdaten löschen: Sperre bei Abhängigkeit, Rückfrage-Text, Wiederherstellen
       entry.js        Eintrag: Kurzfassung für die Tagebuch-Liste, Eckdaten für die Ansicht
       analysis.js     Tagebuch-Filter, Waffen-Tabelle der Analyse
-      disciplines.js  Analyse je Disziplin: Einträge gruppieren, Entwicklung, Trefferlage über mehrere Einträge, Serien, Munition, Texte
+      disciplines.js  Analyse je Disziplin: Einträge gruppieren, Entwicklung, Trefferlage über mehrere Einträge, Serien, Munition, Gefühl, Texte
+      feeling.js      Gefühl eines Eintrags (1–5): Prüfung, Bezeichnungen
       trend.js        Einschätzung besser/gleich/schlechter, kleine Kurve, Jahresmittel
       storage.js      Speicherort, Browser, Backup-Erinnerung (getBackupReminder, countChangesSince)
       settings.js     geteilte Einstellungen (MantisX, Laser, Ballistik, Nachweis-Optionen, Startseite, Kürzel): eine Tabelle für Sync, Backup, Laden
@@ -585,6 +591,7 @@ src/
                       Einstellungen (Übersicht/Unterseiten und Zeichnen der offenen Seite in settingsNav; Daten & Sicherung in dataPage, Wiederherstellen in restorePage, Backup-Datei in backup, Stammdaten-Datei/Vorlage in masterShare, Neuzeichnen nach Import/Abgleich in masterRefresh, Dieses Gerät und Cloud-Stand in dbView), Papierkorb (trash), Import rückgängig (importUndo), Cloud-Einrichtung (cloud), -Abgleich (cloudSync) und Geräte-Link (deviceLink)
       laserSheet.js   Laser-Academy-Scheiben als SVG (Eintrag, Stammdaten); targetSvg.js Ringscheiben und Treffer
       statsView.js    Analyse (Übersicht und Detailseite einer Disziplin); lineChart.js Liniendiagramm
+      feeling.js      Karte „Wie hast du dich gefühlt?“ im Editor; feelingFace.js Gesichter als SVG
       ballistics.js   Ballistik-Ansicht (Einstieg: Bedienung binden, Startseiten-Info)
       ballistics/     calcState (gemerkte Eingaben), view (Rechner, Ergebnis, Schusstafel), reticle (Absehen-Grafik, Vollbild),
                       dopeCardExport (Tafel als Bild/Druck), dope (Messpunkte), truing (Abgleich), weatherDialog (Wetter per Knopf)
