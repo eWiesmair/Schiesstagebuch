@@ -1,16 +1,17 @@
 # HANDOFF
-- **Datum:** 2026-12-25 | **Branch/Tag:** `claude/admiring-newton-u6jm14` (Basis main nach #257) | **Status:** `stabil`, Stand inkl. #258
+- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/quirky-curie-euc167` (Basis main nach #258) | **Status:** `stabil`, Stand inkl. #259
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Termine in den Demo-Daten (#259, Nutzer 2026-12-26):** 8 erfundene Termine verschiedener Art ab dem Tag des Ladens; „Termine“ wird mit der Demo eingeschaltet.
 - **Start der leeren App (#258, Nutzer 2026-12-25):** Auswahl „Willkommen“ (GitHub, Firebase, Backup-Datei, Vorlage, Demo-Daten, „Leer starten“) statt leerer Startseite und Wertungsmodus-Hinweis.
 - **Neues Gerät über die GitHub-Ablage, Termine ohne Link (#257, Nutzer 2026-12-25):** Firebase-Projekt kommt aus dem Repo (`cloud.json`), Zugangsdaten tippt man ein; eine selbst abgelegte `termine.ics` genügt.
-- **GitHub-Ablage Teil 2 (#256, Nutzer 2026-12-25):** verschlüsseltes Backup von selbst (höchstens einmal am Tag), „Jetzt sichern“, „Ältere Stände“ über den Abgleich-Dialog; zählt als Backup.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
 - GitHub-Ablage: `core/githubStore.js`, `core/githubBackup.js`, `ui/githubStore.js`, `ui/githubPage.js`, `ui/githubBackup.js`, `ui/githubBackupCard.js`, `ui/githubCloud.js`, `docs/GitHub-Ablage.md`; Tests `tests/github*.test.js`, `e2e/github*.spec.js`.
 - Startseite: `ui/home.js`, `ui/welcome.js`, `src/views/home.html`, `core/homeOptions.js`; Tests `e2e/session.spec.js`, `e2e/emptyApp.spec.js`.
+- Demo-Daten: `scripts/demo.mjs` (erzeugt `public/vorlagen/demo.json`), `core/demo.js`, `ui/demo.js`; Tests `tests/demo.test.js`, `e2e/demo.spec.js`.
 - Termine: `core/ics.js`, `core/appointments.js`, `ui/appointments.js`, `src/views/appointments.html`; Tests `tests/ics.test.js`, `tests/appointments.test.js`, `e2e/appointments.spec.js`.
 
 ## Entscheidungen & verworfene Ansätze
