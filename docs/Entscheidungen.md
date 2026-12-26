@@ -89,6 +89,8 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Oberfläche sagt „Kalender“, nicht „Outlook“ (die App kennt nur die .ics); Ausnahmen: Weg zum Link und Auftrag für Gemini. Titel und Ort des Kalenders nur zeigen,
   wenn etwas nicht passt bzw. der Ort abweicht. Farbe der Art wie im Tagebuch: Bewerb und Siegerehrung gold, übrige `slate-400` (Nutzer 2026-12-26).
 - Der Auftrag für Gemini nennt nur Schießstände, keine Waffen oder Munition.
+- Die Schreibweise erklärt eine eigene Seite hinter ⓘ (Nutzer 2026-12-26: als Kleintext in der Einstellung nicht lesbar). Feste Beispiele mit den Kürzeln der Demo-Daten;
+  `tests/demo.test.js` prüft, dass die App jedes davon versteht. Verworfen: Beispiele aus den eigenen Kürzeln (mehr Aufwand, ohne Kürzel leer).
 - Startseite: nächster Termin und nächster Bewerb, falls ein anderer. Zeile öffnet den Termin, am Tag selbst startet sie den Eintrag.
 - Link und Schalter sind geteilte Einstellungen, die geholten Termine nicht: Sie sind eine Kopie, und jeder Abruf würde sonst alle Geräte abgleichen.
 - Termine werden bei jedem Abruf ganz ersetzt. Verschobenes und Gelöschtes stimmt damit ohne eigenen Abgleich.

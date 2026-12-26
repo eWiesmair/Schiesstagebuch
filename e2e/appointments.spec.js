@@ -203,6 +203,19 @@ test('Link nicht direkt ladbar: Kalenderdatei wählen; falscher Link und falsche
   await expect(home(page)).toContainText('Weiterbildung');
 });
 
+test('Hilfe hinter ⓘ: eigene Seite, der Schalter bleibt dabei wie er ist, Zurück führt zur offenen Funktion', async ({ page }) => {
+  await openSettingsPage(page, 'features');
+  await openFeature(page, 'featureAppointments');
+  await page.click('#featureAppointments [data-settings-page="info-appointments"]');
+  await expect(page.locator('#settingsPageTitle')).toHaveText('Termine');
+  await visible(page, 'settingsInfoAppointments');
+  await expect(page.locator('#settingsInfoAppointments')).toContainText('DP-9-DS-25-P10-3x10');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.click('#btnSettingsBack');
+  await visible(page, 'featureAppointmentsBody');
+  await expect(page.locator('#toggleAppointments')).not.toBeChecked();
+});
+
 test('Weiterbildung ohne Schießstand: kein Hinweis, der Eintrag bekommt den Namen', async ({ page }) => {
   await serve(page, ics(['w', 5, 'Weiterbildung - Jagdkurs']));
   await setup(page);

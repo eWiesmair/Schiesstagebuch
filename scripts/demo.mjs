@@ -211,10 +211,10 @@ const keyOf = (weapon, caliber, distance) => buildCardKey({ rangeId: ranges[0].i
 const appointments = [
   [0, '18:00', `Training - ${keyOf(P9, '9 mm', '25m')}`],
   [5, '17:30', `Training - ${keyOf(B308, '.308 Win', '100m')}`],
-  [12, '09:00', `Bewerb - ${STAND} - Demo-Vereinscup`, 'Nennschluss eine Woche vorher.\nStartgeld 15 €, Gehörschutz mitbringen.', 'Musterdorf'],
+  [12, '09:00', `Bewerb - ${STAND} - Demo-Vereinscup`, '/* Nennschluss eine Woche vorher.\nStartgeld 15 €, Gehörschutz mitbringen. */', 'Musterdorf'],
   [19, '19:00', 'Veranstaltung - Vereinsheim - Demo-Vereinsabend'],
   [33, '09:00', `Weiterbildung - ${STAND} - Demo-Kurs Standaufsicht`],
-  [47, '08:30', `Bewerb - ${STAND} - Demo-IPSC-Match`, 'Sechs Stages, mindestens 120 Schuss.'],
+  [47, '08:30', `Bewerb - ${STAND} - Demo-IPSC-Match`, '/* Sechs Stages, mindestens 120 Schuss. */'],
   [75, '', `Bewerb - ${STAND} - Demo-Cup Langwaffe`],
   [82, '18:00', `Siegerehrung - ${STAND} - Demo-Cup Langwaffe`]
 ].map(([days, time, title, note = '', location = ''], i) => ({ id: `demo_e_${i + 1}`, date: `@+${days}`, time, title, note, location }));

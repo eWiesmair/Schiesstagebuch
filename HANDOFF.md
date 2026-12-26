@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/intelligent-cerf-b3c1z4` (Basis main nach #276) | **Status:** `stabil`, Stand inkl. #277
+- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/determined-dirac-2qe7gb` (Basis main nach #277) | **Status:** `stabil`, Stand inkl. #278
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Hilfe zu den Terminen hinter ⓘ (#278, Nutzer 2026-12-26, Option A):** eigene Seite statt Kleintext in der Einstellung: Titel, Schlüssel Teil für Teil, Beispiele, Weg zum Kalender-Link. Beispiele mit den Kürzeln der Demo-Daten (`tests/demo.test.js` prüft sie); Notizen der Demo-Termine stehen jetzt in `/* … */`.
 - **Notiz der Termine (#277, Nutzer 2026-12-26):** je Eintrag ein durchgängiger Schlüssel mit Ablauf (`CS2-K-FSV-25-P10-3x10`, auch im Titel); Zeilenumbrüche egal, sie kommen aus dem Kalender nicht an. Zwei gleiche = zwei Einträge. Text in `/* … */`, ohne Zeichen Hinweis beim Termin. Bisherige Schreibweise gilt weiter.
 - **Termine ohne Schießstand (#276, Nutzer 2026-12-26):** Bei Weiterbildung, DryFire und Siegerehrung darf der Stand im Titel fehlen (`Weiterbildung - Jagdkurs`); ein unbekannter Ort vor dem Namen wird weiter gelb genannt. Auftrag für Gemini nennt die kurze Form.
-- **Gefühl zum Eintrag (#275, Nutzer 2026-12-26, alles A):** fünf Gesichter bei Training, Bewerb, DryFire (Feld `feeling` 1–5, fehlt ohne Angabe); im Eintrag und in der Analyse (Verlauf, Tabelle, Sätze), nicht auf Bildern und im Nachweis. Datenformat 12 (ältere App-Versionen übernehmen neue Datensätze nicht aus der Cloud).
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
@@ -18,7 +18,7 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - Rechtliches: `src/views/backup.html` (Karten), `scripts/licenses.mjs` (Bestandteile, Texte), `LICENSE`; Tests `tests/licenses.test.js`, `e2e/about.spec.js`.
 - Startseite: `ui/home.js`, `ui/welcome.js`, `src/views/home.html`, `core/homeOptions.js`; Tests `e2e/session.spec.js`, `e2e/emptyApp.spec.js`.
 - Demo-Daten: `scripts/demo.mjs` (erzeugt `public/vorlagen/demo.json`), `core/demo.js`, `ui/demo.js`; Tests `tests/demo.test.js`, `e2e/demo.spec.js`.
-- Termine: `core/ics.js`, `core/appointments.js`, `core/appointmentNote.js` (Notiz lesen), `core/shortCodes.js` (`splitKeyFormat`), `ui/appointments.js`, `src/views/appointments.html`; Tests `tests/ics.test.js`, `tests/appointments.test.js`, `e2e/appointments.spec.js`.
+- Termine: `core/ics.js`, `core/appointments.js`, `core/appointmentNote.js` (Notiz lesen), `core/shortCodes.js` (`splitKeyFormat`), `ui/appointments.js`, `src/views/appointments.html`, Hilfe `src/views/backup.html` (`settingsInfoAppointments`); Tests `tests/ics.test.js`, `tests/appointments.test.js`, `e2e/appointments.spec.js`.
 
 ## Entscheidungen & verworfene Ansätze
 - Dauerhaftes je Bereich in `docs/Entscheidungen.md`; vor Arbeiten an einem Bereich dessen Abschnitt lesen.
