@@ -3,7 +3,7 @@
 // Warnungen (Backup, Reinigung) stehen als Abzeichen am Ziel; alle, auch Fristen, als Symbol im App-Kopf (ui/headerHints.js).
 import { GERMAN_MONTHS } from '../core/constants.js';
 import { summarizeEntry } from '../core/entry.js';
-import { formatCount, formatDateTime, formatUpTo, plural } from '../core/format.js';
+import { formatCount, formatDateTime, formatUpTo } from '../core/format.js';
 import { cloneSessionToEditor, getTodayIso, getWeaponLabel } from '../core/model.js';
 import { summarizeActivity } from '../core/record.js';
 import { appointmentsEmptyText, createAppointmentRow, homeAppointmentRows } from './appointments.js';
@@ -45,10 +45,6 @@ export function renderHomeView() {
   byId('homeTileEditor').toggleAttribute('data-wide', !ballistics);
   if (ballistics) byId('homeBallisticsInfo').textContent = ballisticsHomeInfo();
 
-  byId('homeMasterInfo').textContent = [
-    plural(store.customWeapons.length, 'Waffe', 'Waffen'),
-    plural(store.customRanges.length, 'Stand', 'Stände')
-  ].join(' • ');
   const due = getWeaponsDueForCleaning(store.customWeapons, sessions, today).length;
   setBadge('homeMasterBadge', due ? `⚠ ${due === 1 ? 'Reinigung' : `${due} Reinigungen`}` : '');
   renderHeaderHints(); // neuer Tag: Fälligkeit nach Monaten

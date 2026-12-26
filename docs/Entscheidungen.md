@@ -38,6 +38,8 @@ welche Datei was macht in der [README](../README.md#struktur).
   (bei Bedarf in `core/homeOptions.js` ergänzen).
 - Noch keine Einschätzung: nur der Hinweis. Verworfen: einzelne Waffe mit „noch x Einträge“ (verwirrte), „Am weitesten: … 2 von 6“,
   Block ausblenden.
+- Zeile „Stammdaten“: fester Text, was drin ist (Nutzer 2026-12-26). Verworfen: Anzahl Waffen und Stände (braucht keiner), Text nur bei fälliger Reinigung,
+  gar kein Text.
 
 ## Einträge und Treffer
 

@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/practical-volta-nez0pu` (Basis main nach #267) | **Status:** `stabil`, Stand inkl. #269
+- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/practical-volta-nez0pu` (Basis main nach #268) | **Status:** `stabil`, Stand inkl. #269
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - **Cloud-Abgleich liest weniger (#269, Nutzer 2026-12-26):** Gelesenes nur noch einmal zur Kontrolle nach 10 min, nicht Übernommenes einzeln, „wieder online“ höchstens alle 2 min, „Jetzt abgleichen“ liest nur einmal. Meta `cloudSync` + `checkFrom`/`checkDue`/`open` (gerätebezogen).
+- **Startseite, Zeile „Stammdaten“ (#268, Nutzer 2026-12-26):** fester Text „Waffen, Munition, Scheiben, Kürzel“ statt Anzahl Waffen und Stände; Abzeichen „⚠ Reinigung“ unverändert.
 - **„Aktualisieren“ holt den Kalender sofort (#267, Nutzer 2026-12-26):** Zeitstempel in `kalender.json` startet den Zeitplan im Ablage-Repo, die App sieht 2 Minuten lang alle 5 s nach; alle drei Knöpfe zum Holen, kein neues Schlüssel-Recht.
-- **Schlüssel der Scheibenkarte kopieren (#266, Nutzer 2026-12-26):** Knopf neben jeder Karte und auf ihrer Seite, zum Einfügen in die Notiz eines Termins; kopiert nur den Schlüssel, ohne Bezeichnung und Ablauf.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
