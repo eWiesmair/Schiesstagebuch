@@ -60,7 +60,6 @@ Stand 2026-12-25: vom Nutzer nur gefragt, nicht beauftragt. Die Analyse je Diszi
 - „Wertungsmodus wechseln“ (mit kleinerem Höchstwert) hat keinen eigenen E2E-Test; der Baustein `confirmHitLoss` ist geprüft.
 - Drei Import-Kreise (`npx madge --circular src/js/main.js`): Erfassen (`editor.js` … `editorChange.js`), Eintrag (`editorSession.js` ↔ `entryView.js`),
   Cloud (`cloud.js` ↔ `cloudSync.js`).
-- `e2e/emptyApp.spec.js` („Leer starten“) schlägt selten fehl: Der Test lädt neu, bevor `welcomeDone` gespeichert ist (`ui/welcome.js`).
 - UI-Module haben keine Unit-Tests, sie sind nur über E2E abgesichert.
 - Das Diagramm der Analyse behält beim Drehen des Geräts seine Breite bis zum nächsten Zeichnen.
 - Absehen VPA-2 und VEP-CDR: Maße genähert.

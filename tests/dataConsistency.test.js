@@ -48,7 +48,7 @@ const LOCAL_ONLY_META_KEYS = {
   [constants.IMPORT_UNDO_META_KEY]: 'Schnappschuss vor dem letzten Import (Rückgängig je Gerät; 30 Tage, nicht abgeglichen, nicht im Backup)',
   [constants.SCORING_REPORT_META_KEY]: 'Übersicht der Umstellung „Scheibe und Wertung trennen“, bis sie auf diesem Gerät bestätigt ist (nicht abgeglichen, nicht im Backup)',
   [constants.DEMO_META_KEY]: 'Merker „Demo-Daten geladen“ je Gerät (sperrt den Cloud-Abgleich; Demo-Daten gelangen nie in die Cloud)',
-  [constants.WELCOME_DONE_META_KEY]: '„Leer starten“ auf diesem Gerät gewählt (Auswahl beim Start einer leeren App; nicht abgeglichen, nicht im Backup)',
+  welcomeDone: 'entfernter Merker „Leer starten“ (wird beim Start gelöscht)',
   afterSaveOffer: 'entfernte Einstellung „Nach dem Speichern Backup & PNG anbieten“ (wird beim Start gelöscht)'
 };
 
