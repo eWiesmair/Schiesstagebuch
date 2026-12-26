@@ -13,6 +13,7 @@ import { byId, setChipOn } from './dom.js';
 import { hideModal, showModal } from './modal.js';
 import { gotoMaster } from './master.js';
 import { persist } from './persist.js';
+import { fitSheetToWidth, printPage } from './print.js';
 
 const TOGGLES = {
   showResults: 'recordShowResults',
@@ -152,18 +153,7 @@ function saveOptions() {
   persist('recordOptions', store.recordOptions);
 }
 
-// Blatt an die Bildschirmbreite anpassen (beim Drucken immer 100 %)
-function fitSheet() {
-  const sheet = byId('recordSheet');
-  const doc = sheet.querySelector('.tn-doc');
-  if (!doc) return;
-  sheet.style.zoom = '1';
-  const scroll = byId('recordScroll');
-  const style = getComputedStyle(scroll);
-  const avail = scroll.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-  const zoom = Math.min(1, avail / doc.offsetWidth);
-  sheet.style.zoom = String(Math.max(0.3, zoom));
-}
+const fitSheet = () => fitSheetToWidth(byId('recordScroll'), byId('recordSheet'), byId('recordSheet').querySelector('.tn-doc'));
 
 let documentTitle = '';
 
@@ -190,25 +180,7 @@ export function closeRecordPreview() {
   byId('recordSheet').innerHTML = '';
 }
 
-// Druckdialog des Browsers: nur das Blatt wird gedruckt; der Titel wird zum Vorschlag für den PDF-Dateinamen.
-function printRecord() {
-  const oldTitle = document.title;
-  const restore = () => {
-    document.body.classList.remove('print-record');
-    document.title = oldTitle;
-    window.removeEventListener('afterprint', restore);
-  };
-  document.body.classList.add('print-record');
-  document.title = documentTitle || oldTitle;
-  window.addEventListener('afterprint', restore);
-  try {
-    window.print();
-  } catch (err) {
-    console.warn('Drucken nicht möglich:', err);
-    restore();
-    showToast('Drucken wird hier nicht unterstützt.');
-  }
-}
+const printRecord = () => printPage({ bodyClass: 'print-record', title: documentTitle });
 
 export function bindRecordEvents() {
   byId('btnOpenRecord').addEventListener('click', openRecordModal);

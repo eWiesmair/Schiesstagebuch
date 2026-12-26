@@ -15,7 +15,7 @@ Stand: 2026-12-26. Es ist kein konkreter Fehler bekannt.
 |---|---|
 | Cloud-Abgleich mit dem echten Firebase-Projekt | automatische Tests laufen nur gegen den Emulator; wichtigster Fall: derselbe Datensatz auf zwei Geräten geändert → Fenster „Cloud abgleichen“. Verschoben, bis der Nutzer ein zweites Gerät einsetzt (2026-12-25) |
 | Ballistik-Abgleich an Messpunkten | noch nie mit echten Treffern geprüft (Treffer bestätigen → Abgleichen) |
-| Scheibenkarten, Druckgröße | Karte muss ausgedruckt 85 × 55 mm groß sein; fünfteiliges Kürzel ist kleiner gedruckt: Liest die KI es am Foto sicher? |
+| Scheibenkarten, Kürzel am Foto | Größe passt (Probedruck des Nutzers 2026-12-26); fünfteiliges Kürzel ist kleiner gedruckt: Liest die KI es am Foto sicher? |
 
 Am Handy (Android) geprüft und in Ordnung (Nutzer 2026-12-25): „Wetter holen“, PNG teilen, Zurück-Taste, Datensatz-Seite,
 Vorschlagsliste, Feld-Anordnung, Abgleich-Dialog beim Backup, Scheibenkarten (Kürzel am Foto, Lage der Treffer, richtiger Eintrag, QR-Code).
@@ -28,6 +28,12 @@ Angaben, die fehlen:
 ### GitHub-Ablage
 - Verbinden mit echtem Schlüssel und Abholen des Kalenders klappen (2026-12-25). Am echten Repo noch zu prüfen: täglicher Lauf, Backup und Öffnen eines älteren Stands, Einrichten eines zweiten Geräts,
   vorausgefüllte GitHub-Seiten, „Aktualisieren“ (Dauer bis zum Ergebnis; ob Outlook Änderungen sofort in den ICS-Link stellt).
+
+### Scheibenkarten: freier Platz neben dem QR-Code (nur Idee)
+- Stand 2026-12-26: Nutzer sucht noch einen guten Zweck, nichts beauftragt. Bisher gezeigt, ohne Entscheid: Klartext (Waffe, Kaliber, Distanz, Wertungsmodus,
+  Schießstand), Klartext mit Feldern „Datum“/„Serie“ für Folienstift, Klartext ohne Waffe und Schießstand.
+- Zu bedenken: Die Karte liegt im Foto für die KI, Waffe und Schießstand wären dort lesbar. Munition und Visiereinstellung veralten auf einer laminierten Karte.
+  Kartengröße, Kürzel und QR-Code bleiben.
 
 ### Ballistik Phase 4
 - Offen aus Phase 2 und 3: Abgleich auch für Seite/Wind (heute nur Höhe), Turm-Faktor, V0-Messreihen (Chrono), Coriolis, aerodynamischer Sprung, Handy-Sensoren.

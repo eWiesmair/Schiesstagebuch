@@ -11,6 +11,7 @@ import { comboRefs } from '../comboStore.js';
 import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { canvasToBlobSync, shareOrDownload } from '../download.js';
+import { printPage } from '../print.js';
 import { calcWind, currentCombo, gridOf, opticOf, shotConditions, state, weatherOf } from './calcState.js';
 import { formatShortDate } from '../../core/format.js';
 
@@ -82,23 +83,7 @@ function printDopeCard() {
   if (!made) return showToast(NO_CARD);
   const sheet = byId('balPrintSheet');
   sheet.innerHTML = dopeCardHtml(made.card);
-  const oldTitle = document.title;
-  const restore = () => {
-    document.body.classList.remove('print-dope');
-    document.title = oldTitle;
-    sheet.innerHTML = '';
-    window.removeEventListener('afterprint', restore);
-  };
-  document.body.classList.add('print-dope');
-  document.title = made.filename.replace(/\.png$/, '');
-  window.addEventListener('afterprint', restore);
-  try {
-    window.print();
-  } catch (err) {
-    console.warn('Drucken nicht möglich:', err);
-    restore();
-    showToast('Drucken wird hier nicht unterstützt.');
-  }
+  printPage({ bodyClass: 'print-dope', title: made.filename.replace(/\.png$/, ''), done: () => { sheet.innerHTML = ''; } });
   return undefined;
 }
 

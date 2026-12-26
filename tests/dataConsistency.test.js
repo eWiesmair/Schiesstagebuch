@@ -196,13 +196,14 @@ describe('Datenkonsistenz: lokale DB ↔ Cloud-Abgleich ↔ JSON-Backup', () => 
       clubs: { id: 'cl-1', name: 'Testverein' },
       authorityLog: { id: 'au-1', authority: 'Testbehörde', date: '2026-12-01', type: 'check', updatedAt: '2026-12-01T10:00:00.000Z' },
       targets: { id: 't-1', name: 'Testscheibe' },
-      targetCards: { id: 'crd-1', name: 'K1', rangeId: 'r-1', weaponId: 'w-1', caliber: '9 mm', distance: '25m', profileId: 'p-1', ammoId: 'a-1' },
+      targetCards: { id: 'crd-1', name: 'K1', rangeId: 'r-1', weaponId: 'w-1', caliber: '9 mm', distance: '25m', profileId: 'p-1', ammoId: 'a-1', printedAs: 'K1' },
       scoringProfiles: { id: 'p-1', name: 'Testwertung', mode: 'rings' }
     };
     expect(Object.keys(valid).sort(), 'Testdaten je Stammdaten-Liste ergänzen').toEqual([...MASTER_LIST_KEYS].sort());
     MASTER_LIST_KEYS.forEach(key => {
       const file = JSON.parse(JSON.stringify(buildBackupObject({ sessions: [], [key]: [valid[key]] })));
       const other = { ...valid[key], id: `${valid[key].id}-alt`, name: `${valid[key].name || ''} B`.trim(), product: 'Test B' };
+      if (key === 'targetCards') expect(restoreAll(emptyDevice, file).meta[key], 'gedruckt-Vermerk im Backup').toEqual([valid[key]]);
       const ids = (list) => (list || []).map(r => r.id).sort();
       expect(ids(restoreAll(emptyDevice, file).meta[key]), `Backup-Import ${key} (leer)`).toEqual([valid[key].id]);
       expect(ids(restoreAll({ ...emptyDevice, [key]: [other] }, file).meta[key]), `Backup-Import ${key} (ergänzt)`).toEqual([other.id, valid[key].id].sort());

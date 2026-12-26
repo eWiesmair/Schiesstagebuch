@@ -108,6 +108,23 @@
   body.print-record * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
+/* Scheibenkarten: Bogen A4 mit 2 × 5 Karten zu 85 × 55 mm. Alle Maße in mm; gedruckt wird nur der Kartenblock (170 mm breit),
+   damit kein Browser die Seite verkleinert. Seitenrand beim Drucken: ui/master/cardPrint.js */
+.card-sheet { box-sizing: border-box; width: 210mm; height: 297mm; padding: 11mm 20mm; background: #fff; box-shadow: 0 10px 40px rgba(0, 0, 0, .5); }
+.card-sheet-row { display: flex; width: 170mm; height: 55mm; margin: 0 auto; break-inside: avoid; }
+.card-sheet-row img { display: block; flex: none; width: 85mm; height: 55mm; max-width: none; outline: .2mm dashed #999; outline-offset: -.1mm; }
+@media print {
+  body.print-cards { background: #fff !important; }
+  body.print-cards > :not(#cardPrintPreview) { display: none !important; }
+  body.print-cards #cardPrintPreview { position: static !important; display: block !important; background: #fff !important; }
+  body.print-cards #cardPrintPreview .record-toolbar, body.print-cards .card-sheet-png { display: none !important; }
+  body.print-cards #cardPrintScroll { overflow: visible !important; padding: 0 !important; }
+  body.print-cards #cardPrintSheets { zoom: 1 !important; width: auto !important; }
+  body.print-cards .card-sheet { width: auto; height: auto; padding: 0; box-shadow: none; }
+  body.print-cards .card-sheet-page + .card-sheet-page { break-before: page; }
+  body.print-cards * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
 /* Ballistik: Schusstafel zum Drucken – Kartengröße oben auf der Seite, gestrichelte Schnittkante */
 .dope-card { width: 128mm; box-sizing: border-box; border: 1px dashed #888; padding: 5mm 6mm; background: #fff; color: #151820; font-family: Inter, Arial, sans-serif; font-size: 9pt; line-height: 1.3; }
 .dope-card h1 { margin: 0; font-size: 12pt; font-weight: 700; }
