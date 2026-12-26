@@ -45,7 +45,8 @@ export function sanitizeShortCodes(raw) {
 
 /**
  * Was ein Kürzel haben kann: { weapon: [{ id, name, rec }], … }. refs: { weapons, ranges, profiles, targets, ammo }.
- * Kaliber = alle der Waffen, je Kaliber einmal (Nutzer 2026-12-25: bei allen Waffen gleich); Wertungsmodi nur mit Scheibe (Karten); target: deren Scheibe.
+ * Kaliber = alle der Waffen, je Kaliber einmal (Nutzer 2026-12-25: bei allen Waffen gleich); Wertungsmodi mit target: deren Scheibe,
+ * null = ohne (IPSC, Fallscheiben, nur Höchstwert) – deren Kürzel gilt nur in der Notiz eines Termins, nicht für Karten (Nutzer 2026-12-26).
  */
 export function listCodeItems({ weapons = [], ranges = [], profiles = [], targets = [], ammo = [] } = {}) {
   const items = (list) => sortByName(list).map(rec => ({ id: rec.id, name: rec.name, rec }));
@@ -56,7 +57,7 @@ export function listCodeItems({ weapons = [], ranges = [], profiles = [], target
   }));
   return {
     weapon: items(weapons), caliber: sortByName([...calibers.values()]), range: items(ranges),
-    profile: items(profiles).map(it => ({ ...it, target: getProfileTarget(it.rec, targets) })).filter(it => it.target), ammo: items(ammo)
+    profile: items(profiles).map(it => ({ ...it, target: getProfileTarget(it.rec, targets) })), ammo: items(ammo)
   };
 }
 
@@ -77,8 +78,13 @@ const SUGGEST = {
     const all = initials(name);
     return all.length > 1 ? all : plainText(name).replace(/[^A-Z0-9]/g, '').slice(0, 3);
   },
-  // Buchstabe und Höchstwert (Nutzer 2026-12-25): P10, P11, S10, S11, LP10, LP11, LP12
-  profile: ({ rec, target }) => `${TARGET_LETTERS[target.code] || initials(target.name).replace(/\d/g, '').slice(0, 3)}${resolveScoring(target, rec).ringMax}`,
+  // Buchstabe und Höchstwert (Nutzer 2026-12-25): P10, P11, S10, S11, LP10, LP11, LP12; ohne Scheibe R10, IPMI/IPMA (IPSC), FS
+  profile: ({ rec, target }) => {
+    if (rec.mode === 'ipsc') return rec.ipscFactor === 'major' ? 'IPMA' : 'IPMI';
+    if (rec.mode === 'plates') return 'FS';
+    const letters = target ? TARGET_LETTERS[target.code] || initials(target.name).replace(/\d/g, '').slice(0, 3) : 'R';
+    return `${letters}${resolveScoring(target, rec).ringMax}`;
+  },
   ammo: ({ name, rec }) => initials([rec.manufacturer, rec.product, rec.bulletWeight].filter(Boolean).join(' ')) || initials(name)
 };
 
@@ -158,6 +164,9 @@ export function adoptSuggestions(codes, resolved, onlyFor = null) {
 
 /* ---------------------------------- Schlüssel ---------------------------------- */
 
+// Karten brauchen einen Wertungsmodus mit Scheibe
+const hasSheet = (profileId, { profiles = [], targets = [] }) => Boolean(getProfileTarget(profiles.find(p => p.id === profileId), targets));
+
 // „25m“ → „25“, „1000m“ → „1000“, „12.5m“ → „12M5“ (Punkt geht im Schlüssel nicht)
 function distanceCode(distance) {
   return normalizeCardDistance(distance).replace(/m$/, '').replace('.', 'M');
@@ -193,7 +202,7 @@ export function renameCards(cards, codes, refs) {
   const resolved = resolveShortCodes(codes, refs);
   const wanted = (cards || []).map(card => {
     const { key, added } = buildCardKey(card, resolved);
-    return key && !added.length ? key : card.name;
+    return key && !added.length && hasSheet(card.profileId, refs) ? key : card.name;
   });
   const renamed = [];
   const used = new Set((cards || []).filter((c, i) => wanted[i] === c.name).map(c => c.name));
@@ -224,6 +233,7 @@ export function cardFromKey(text, codes, refs) {
   const [weaponId, caliberId, rangeId, profileId] = [['weapon', 0], ['caliber', 1], ['range', 2], ['profile', 4]]
     .map(([kind, i]) => findByShortCode(codes, kind, parts[i], refs));
   const weapon = (refs.weapons || []).find(w => w.id === weaponId);
+  if (!hasSheet(profileId, refs)) return null;
   const caliber = weapon && caliberId ? weapon.calibers.find(c => normalizeCaliber(c) === caliberId) : '';
   return caliber ? sanitizeCard({ id: 'key', name, weaponId, caliber, rangeId, distance: parseDistanceCode(parts[3]), profileId }) : null;
 }
