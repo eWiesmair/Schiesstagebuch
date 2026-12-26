@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AUTO_SYNC_RESUME_MS, buildLocalRecordIndex, CLOUD_FULL_READ_MS, CLOUD_READ_OVERLAP_MS, compareSyncState, decideAutoSync,
+  AUTO_SYNC_RESUME_MS, buildLocalRecordIndex, CLOUD_FULL_READ_MS, CLOUD_OPEN_MAX, CLOUD_READ_OVERLAP_MS, compareSyncState,
+  decideAutoSync,
   countSkipped, describeSyncBadge, describeSyncPlan, describeSyncResult, isAccountSwitch, nextReadCursor, planCloudRead,
-  planPendingUpload, planRemoteApply, sanitizeRemoteRecord, summarizeLocalJournal, SYNC_SCHEMA_VERSION, waitingKeys
+  planPendingUpload, planRemoteApply, sanitizeRemoteRecord, summarizeLocalJournal, SYNC_SCHEMA_VERSION, waitingKeys, withUploaded
 } from '../src/js/core/cloudSync.js';
 import { collectSyncRecords, createJournal, hashRecord, listPendingChanges, markSynced, reconcileJournal } from '../src/js/core/journal.js';
 
@@ -484,30 +485,126 @@ describe('automatischer Abgleich', () => {
     expect(decideAutoSync({ ...base, lastAttemptAt: base.now - 60_000 })).toBeNull();
     expect(decideAutoSync({ ...base, lastAttemptAt: base.now - AUTO_SYNC_RESUME_MS })).toBe('full');
   });
+
+  it('decideAutoSync: wieder online kurz nach dem letzten Abgleich → später nachholen', () => {
+    const base = { reason: 'online', enabled: true, ready: true, online: true, synced: true, now: 1_000_000_000 };
+    expect(decideAutoSync({ ...base, lastAttemptAt: base.now - 60_000 })).toBe('later');
+    expect(decideAutoSync({ ...base, lastAttemptAt: base.now - AUTO_SYNC_RESUME_MS })).toBe('full');
+    expect(decideAutoSync({ ...base, lastAttemptAt: 0 })).toBe('full');
+  });
 });
 
 describe('Lesezeiger (nur Änderungen lesen)', () => {
   const DAY = 24 * 60 * 60 * 1000;
   const now = Date.parse(NOW);
 
+  const MIN = 60 * 1000;
+  const iso = (ms) => new Date(ms).toISOString();
+  const doc = (id, serverTime) => ({ kind: 'session', id, serverTime });
+  const settled = { cursor: T2, fullAt: iso(now - DAY), checkFrom: '', checkDue: '', open: [] };
+  const many = Array.from({ length: CLOUD_OPEN_MAX + 1 }, (_, i) => `session:${i}`);
+
   it('planCloudRead: alles lesen bei manuell, erstem Abgleich, fehlendem Zeiger oder altem Komplett-Abgleich', () => {
-    const last = { cursor: T2, fullAt: new Date(now - DAY).toISOString() };
-    expect(planCloudRead(last, { now })).toBe(new Date(Date.parse(T2) - CLOUD_READ_OVERLAP_MS).toISOString());
-    expect(planCloudRead(last, { now, full: true })).toBe('');
-    expect(planCloudRead(null, { now })).toBe('');
-    expect(planCloudRead({ fullAt: last.fullAt }, { now })).toBe('');
-    expect(planCloudRead({ cursor: T2 }, { now })).toBe('');
-    expect(planCloudRead({ cursor: T2, fullAt: new Date(now - CLOUD_FULL_READ_MS).toISOString() }, { now })).toBe('');
+    expect(planCloudRead(settled, { now })).toEqual({ since: T2, keys: [], check: false });
+    expect(planCloudRead(settled, { now, full: true }).since).toBe('');
+    expect(planCloudRead(null, { now })).toEqual({ since: '', keys: [], check: false });
+    expect(planCloudRead({ ...settled, cursor: '' }, { now }).since).toBe('');
+    expect(planCloudRead({ ...settled, fullAt: '' }, { now }).since).toBe('');
+    expect(planCloudRead({ ...settled, fullAt: iso(now - CLOUD_FULL_READ_MS) }, { now }).since).toBe('');
   });
 
-  it('nextReadCursor: späteste serverTime; Teil-Lesen behält Zeiger und Komplett-Zeit; Probleme verwerfen den Zeiger', () => {
-    const list = [{ serverTime: T1 }, { serverTime: T2 }, { serverTime: '' }];
-    expect(nextReadCursor(null, { remoteList: list, since: '', at: NOW })).toEqual({ cursor: T2, fullAt: NOW });
-    const previous = { cursor: T2, fullAt: T0 };
-    expect(nextReadCursor(previous, { remoteList: [], since: T1, at: NOW })).toEqual({ cursor: T2, fullAt: T0 });
-    expect(nextReadCursor({ cursor: T1, fullAt: T0 }, { remoteList: list, since: T0, at: NOW })).toEqual({ cursor: T2, fullAt: T0 });
-    expect(nextReadCursor(previous, { remoteList: list, since: T1, clean: false, at: NOW })).toEqual({ cursor: '', fullAt: '' });
-    expect(nextReadCursor(null, { remoteList: [], since: '', at: NOW })).toEqual({ cursor: '', fullAt: NOW });
+  it('planCloudRead: Kontrolle erst, wenn sie fällig ist; Lesezeiger älterer App-Versionen und verstellte Uhr sofort', () => {
+    const from = iso(Date.parse(T2) - CLOUD_READ_OVERLAP_MS);
+    const pending = { ...settled, checkFrom: from };
+    expect(planCloudRead({ ...pending, checkDue: iso(now + MIN) }, { now })).toEqual({ since: T2, keys: [], check: false });
+    expect(planCloudRead({ ...pending, checkDue: iso(now) }, { now })).toEqual({ since: from, keys: [], check: true });
+    expect(planCloudRead({ ...pending, checkDue: iso(now + DAY) }, { now })).toMatchObject({ since: from, check: true });
+    expect(planCloudRead({ cursor: T2, fullAt: settled.fullAt }, { now })).toEqual({ since: from, keys: [], check: true });
+  });
+
+  it('planCloudRead: nicht Übernommenes einzeln lesen; zu viele → alles, höchstens 1× am Tag', () => {
+    expect(planCloudRead({ ...settled, open: ['session:a'] }, { now, keys: ['session:b', 'session:a'] }))
+      .toEqual({ since: T2, keys: ['session:b', 'session:a'], check: false });
+    expect(planCloudRead({ ...settled, open: many }, { now }).since).toBe('');
+    expect(planCloudRead({ ...settled, open: many, fullAt: iso(now - MIN) }, { now })).toEqual({ since: T2, keys: [], check: false });
+    expect(planCloudRead(settled, { now, keys: many }).since).toBe('');
+  });
+
+  it('nextReadCursor: späteste serverTime; Neues löst eine Kontrolle aus, sie endet erst nach dem Kontroll-Lesen', () => {
+    const list = [doc('a', T1), doc('b', T2), doc('c', '')];
+    const from = iso(Date.parse(T2) - CLOUD_READ_OVERLAP_MS);
+    const first = nextReadCursor(null, { remoteList: list, at: NOW });
+    expect(first).toEqual({ cursor: T2, fullAt: NOW, checkFrom: from, checkDue: iso(now + CLOUD_READ_OVERLAP_MS), open: [] });
+    const changes = { since: T2, keys: [], check: false };
+    expect(nextReadCursor(first, { remoteList: [], read: changes, at: iso(now + MIN) })).toEqual(first);
+    const check = { since: from, keys: [], check: true };
+    expect(nextReadCursor(first, { remoteList: list, read: check, at: iso(now + DAY) })).toEqual({ ...first, checkFrom: '', checkDue: '' });
+    // Neues vor der Kontrolle: Sie beginnt weiter an der früheren Stelle, wird aber später fällig
+    const later = iso(Date.parse(T2) + 60 * MIN);
+    expect(nextReadCursor(first, { remoteList: [doc('d', later)], read: changes, at: iso(now + MIN) }))
+      .toMatchObject({ cursor: later, checkFrom: from, checkDue: iso(now + MIN + CLOUD_READ_OVERLAP_MS) });
+    expect(nextReadCursor(null, { remoteList: [], at: NOW })).toEqual({ cursor: '', fullAt: NOW, checkFrom: '', checkDue: '', open: [] });
+  });
+
+  it('nextReadCursor: nicht Übernommenes bleibt vorgemerkt, der Lesezeiger bleibt gültig', () => {
+    const read = { since: T2, keys: ['session:a', 'session:weg'], check: false };
+    const previous = { ...settled, open: ['session:a', 'session:weg'] };
+    expect(nextReadCursor(previous, { remoteList: [doc('a', T1)], read, unresolved: ['session:a'], at: NOW }))
+      .toMatchObject({ cursor: T2, open: ['session:a'] });
+    expect(nextReadCursor(previous, { remoteList: [doc('a', T1)], read, at: NOW }).open).toEqual([]);
+    // zu viele, um sie einzeln zu lesen: bleiben vorgemerkt, bis wieder alles gelesen wird
+    const lots = { ...settled, open: many };
+    expect(nextReadCursor(lots, { remoteList: [], read: { ...read, keys: [] }, at: NOW }).open).toEqual(many);
+    expect(nextReadCursor(lots, { remoteList: [], at: NOW }).open).toEqual([]);
+  });
+
+  // Zählt die gelesenen Dokumente vieler automatischer Abgleiche (auch Neuladen der App) nach einem großen Hochladen
+  function simulate({ docs, syncs, gap, visibleAt = () => 0 }) {
+    let last = { ...settled, cursor: iso(now - DAY) };
+    let reads = 0;
+    const seen = new Set();
+    for (let k = 1; k <= syncs; k++) {
+      const at = now + k * gap;
+      const read = planCloudRead(last, { now: at });
+      const list = docs.filter(d => visibleAt(d) <= at && d.serverTime > read.since);
+      reads += list.length || 1;
+      list.forEach(d => seen.add(d.id));
+      last = nextReadCursor(last, { remoteList: list, read, at: iso(at) });
+    }
+    return { reads, seen };
+  }
+
+  it('500 Datensätze auf einmal: höchstens zweimal gelesen statt bei jedem Abgleich', () => {
+    const docs = Array.from({ length: 500 }, (_, i) => doc(String(i), iso(now + i * 100)));
+    [MIN, 3 * MIN, 30 * MIN].forEach(gap => {
+      const { reads, seen } = simulate({ docs, syncs: 40, gap });
+      expect(seen.size).toBe(500);
+      expect(reads).toBeLessThanOrEqual(1000 + 40);
+    });
+  });
+
+  it('verspätet sichtbarer Schreibvorgang: die Kontrolle holt ihn', () => {
+    const docs = [doc('spaet', iso(now + 1000)), doc('b', iso(now + 2000)), doc('c', iso(now + 5 * MIN))];
+    const { seen } = simulate({ docs, syncs: 10, gap: 3 * MIN, visibleAt: d => (d.id === 'spaet' ? now + 8 * MIN : Date.parse(d.serverTime)) });
+    expect([...seen].sort()).toEqual(['b', 'c', 'spaet']);
+  });
+
+  it('describeSyncResult: noch offene Datensätze sind nicht „Alles aktuell“', () => {
+    expect(describeSyncResult({ open: 25 })).toBe('25 Datensätze noch nicht übernommen – „Jetzt abgleichen“ versucht es erneut');
+  });
+
+  it('withUploaded: Vergleich nach dem Hochladen ohne erneutes Lesen', () => {
+    const j = journal({
+      'session:a': { u: T1, h: 'h', r: 2, y: 2, c: T1 },
+      'session:b': { u: T1, h: 'h', r: 3, y: 3, c: T1 },
+      'session:c': { u: T1, h: '', d: T1, r: 4, y: 4, c: T1 }
+    });
+    const read = [remote('session', 'a', T0), remote('session', 'c', T0)];
+    const after = withUploaded(read, [{ kind: 'session', id: 'a', updatedAt: T1 }, { kind: 'session', id: 'b', updatedAt: T1 },
+      { kind: 'session', id: 'c', updatedAt: T1, deletedAt: T1 }]);
+    const cmp = compareSyncState(j, after);
+    expect(after).toHaveLength(3);
+    expect(cmp.totals).toMatchObject({ local: 2, cloud: 2, same: 3, upload: 0, download: 0, wait: 0 });
   });
 
   it('compareSyncState partial: nur Geänderte und Ausstehende; fehlend heißt nicht „nicht in der Cloud“', () => {

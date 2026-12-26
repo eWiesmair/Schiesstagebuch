@@ -1,15 +1,16 @@
 # HANDOFF
-- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/pensive-noether-kh6uzw` (Basis main nach #267) | **Status:** `stabil`, Stand inkl. #268
+- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/practical-volta-nez0pu` (Basis main nach #268) | **Status:** `stabil`, Stand inkl. #269
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Cloud-Abgleich liest weniger (#269, Nutzer 2026-12-26):** Gelesenes nur noch einmal zur Kontrolle nach 10 min, nicht Übernommenes einzeln, „wieder online“ höchstens alle 2 min, „Jetzt abgleichen“ liest nur einmal. Meta `cloudSync` + `checkFrom`/`checkDue`/`open` (gerätebezogen).
 - **Startseite, Zeile „Stammdaten“ (#268, Nutzer 2026-12-26):** fester Text „Waffen, Munition, Scheiben, Kürzel“ statt Anzahl Waffen und Stände; Abzeichen „⚠ Reinigung“ unverändert.
 - **„Aktualisieren“ holt den Kalender sofort (#267, Nutzer 2026-12-26):** Zeitstempel in `kalender.json` startet den Zeitplan im Ablage-Repo, die App sieht 2 Minuten lang alle 5 s nach; alle drei Knöpfe zum Holen, kein neues Schlüssel-Recht.
-- **Schlüssel der Scheibenkarte kopieren (#266, Nutzer 2026-12-26):** Knopf neben jeder Karte und auf ihrer Seite, zum Einfügen in die Notiz eines Termins; kopiert nur den Schlüssel, ohne Bezeichnung und Ablauf.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
 - Scheibe/Wertung: `core/targets.js` (Regeln), `core/scoringSplit.js` (Umstellung), `ui/storeLoad.js`, `ui/scoringReport.js`; Tests `tests/scoringSplit.test.js`, `e2e/scoringSplit.spec.js`.
+- Cloud-Abgleich: `core/cloudSync.js` (`planCloudRead`, `nextReadCursor`), `ui/cloudSync.js`, `cloud/firebase.js`; Tests `tests/cloudSync.test.js`, `e2e-firebase/cloud.spec.js`.
 - Kürzel und Karten: `core/shortCodes.js`, `ui/master/codes.js`, `ui/master/cards.js`; Tests `tests/shortCodes.test.js`, `e2e/cards.spec.js`.
 - GitHub-Ablage: `core/githubStore.js`, `core/githubBackup.js`, `ui/githubStore.js`, `ui/githubPage.js`, `ui/githubBackup.js`, `ui/githubBackupCard.js`, `ui/githubCloud.js`, `docs/GitHub-Ablage.md`; Tests `tests/github*.test.js`, `e2e/github*.spec.js`.
 - Startseite: `ui/home.js`, `ui/welcome.js`, `src/views/home.html`, `core/homeOptions.js`; Tests `e2e/session.spec.js`, `e2e/emptyApp.spec.js`.
