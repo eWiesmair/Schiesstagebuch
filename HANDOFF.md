@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/upbeat-goldberg-r2h03k` (Basis main nach #265) | **Status:** `stabil`, Stand inkl. #266
+- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/pensive-noether-kh6uzw` (Basis main nach #266) | **Status:** `stabil`, Stand inkl. #268
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Startseite, Zeile „Stammdaten“ (#268, Nutzer 2026-12-26):** fester Text „Waffen, Munition, Scheiben, Kürzel“ statt Anzahl Waffen und Stände; Abzeichen „⚠ Reinigung“ unverändert.
 - **Schlüssel der Scheibenkarte kopieren (#266, Nutzer 2026-12-26):** Knopf neben jeder Karte und auf ihrer Seite, zum Einfügen in die Notiz eines Termins; kopiert nur den Schlüssel, ohne Bezeichnung und Ablauf.
 - **Ablauf je Bewerb (#265, Nutzer 2026-12-26):** In der Termin-Notiz steht der Ablauf hinter dem Schlüssel (`Bewerb 2: CS2-K-FSV-25-P10 3x10`); die Zeile `Ablauf:` gilt für alle ohne eigenen. Keine Änderung am Datenformat.
-- **Kürzel übersichtlicher (#264, Nutzer 2026-12-26):** Stammdaten → Kürzel zeigt fehlende oben (Vorschlag mit ✓), vergebene je Art in zugeklappten Gruppen; auch IPSC, Fallscheiben und Wertungsmodi ohne Scheibe haben ein Kürzel (nur für Termin-Notizen).
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
