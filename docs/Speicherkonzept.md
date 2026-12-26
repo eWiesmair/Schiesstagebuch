@@ -163,7 +163,7 @@ als „Nur hier“ (bleiben, nicht wählbar). Übernommen werden nur angehakte D
 **Stammdaten-Vorlage:** dieselbe Dateiart unter `public/vorlagen/stammdaten.json` (Scheiben und Wertungsmodi), auf
 Knopfdruck („Vorlage laden“ unter Importieren bzw. „Mit Vorlage starten“ in der leeren App) von der Webseite geladen (lokale Datei: von
 der GitHub-Seite), nur online, nicht im Offline-Cache; keine neue Datenstruktur, kein neuer Meta-Schlüssel.
-**Demo-Daten:** `public/vorlagen/demo.json` (`kind: "demo"`, Einträge unter `entries`, Datumswerte als `@-<Tage>`), auf Knopfdruck
+**Demo-Daten:** `public/vorlagen/demo.json` (`kind: "demo"`, Einträge unter `entries`, Termine unter `appointments`, Datumswerte als `@-<Tage>` bzw. `@+<Tage>`), auf Knopfdruck
 geladen (`core/demo.js`, `ui/demo.js`), nur in einer leeren App ohne Cloud-Verbindung. Geschrieben wird in einer Transaktion
 (alles oder nichts), dazu der Merker `demoData`; solange er steht, lässt sich keine Cloud verbinden. „Entfernen“ leert alle
 Stores (`dbClearAll`) samt Papierkorb, Änderungsprotokoll und Entwurf, damit nichts davon später in die Cloud gelangt.

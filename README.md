@@ -376,7 +376,8 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Internet). Aktualisieren: Datei im Git ersetzen und mergen – kein App-Update nötig.
 - **Demo-Daten** – Einstellungen → Sicherung → Importieren → „Demo-Daten laden“: 50 erfundene Einträge samt Stammdaten
   (Training, Bewerb, DryFire mit MantisX/Laser Academy, Fallscheiben, IPSC, Weiterbildung, Siegerehrung, Ballistik) mit
-  gezielten Fällen für die Analyse, Datum immer ab dem Tag des Ladens zurück. Nur in einer leeren App ohne Cloud-Verbindung
+  gezielten Fällen für die Analyse, Datum immer ab dem Tag des Ladens zurück, dazu 8 Termine ab diesem Tag (ein eigener
+  Kalender-Link ersetzt sie). Nur in einer leeren App ohne Cloud-Verbindung
   (eine geladene Vorlage stört nicht), z. B. im Inkognito-Fenster; nur mit Internet. Solange sie geladen sind: Hinweis auf der
   Startseite, Cloud-Abgleich gesperrt, keine Backup-Erinnerung; Importieren bleibt möglich. **„Entfernen“ löscht alles auf
   diesem Gerät**, auch selbst Angelegtes und Importiertes, ohne Rückgängig. Datei `public/vorlagen/demo.json`, erzeugt mit

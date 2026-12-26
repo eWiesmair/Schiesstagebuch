@@ -5,6 +5,7 @@ import { APP_URL, expect, goHome, openCard, openSettingsPage, saveSession, start
 const DEMO_URL = /\/vorlagen\/demo\.json$/;
 const DEMO = fs.readFileSync(new URL('../public/vorlagen/demo.json', import.meta.url), 'utf8');
 const COUNT = JSON.parse(DEMO).entries.length;
+const APPOINTMENTS = JSON.parse(DEMO).appointments.length;
 
 const openImport = async (page) => {
   await openSettingsPage(page, 'data');
@@ -39,6 +40,13 @@ test('Laden füllt Tagebuch, Analyse und Nachweis; Entfernen löscht alles, auch
   await visible(page, 'homeContent');
   await expect(page.locator('#homeKpiEntries')).toHaveText(String(COUNT));
   await expect(page.locator('#homeTrendsList')).toContainText('▲ besser');
+  const rows = page.locator('#homeAppointmentsList button'); // Termine: heute und nächster Bewerb
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText('Starten ›');
+  await expect(rows.last()).toContainText('Demo-Vereinscup');
+  await page.click('#homeAppointmentsAll');
+  await expect(page.locator('#appointmentsList button')).toHaveCount(APPOINTMENTS);
+  await goHome(page);
   await expect(page.locator('#homeBackupBadge')).toBeHidden(); // keine Backup-Erinnerung für Demo-Daten
 
   await page.click('#homeTrendsAll');
@@ -70,10 +78,12 @@ test('Laden füllt Tagebuch, Analyse und Nachweis; Entfernen löscht alles, auch
   await visible(page, 'homeWelcome'); // wieder ganz am Anfang
   await expect(page.locator('#homeDemoHint')).toBeHidden();
   await expect(page.locator('#homeTileBallistics')).toBeHidden();
+  await expect(page.locator('#homeAppointments')).toBeHidden();
   await expect.poll(async () => { const { sessions, journal, trash } = await dbContent(page); return { sessions, journal, trash }; })
     .toEqual({ sessions: 0, journal: 0, trash: 0 });
   const { meta } = await dbContent(page);
   expect(meta.demoData).toBeUndefined();
+  expect(meta.appointmentsCache).toBeUndefined();
   expect(meta.customWeapons || []).toEqual([]);
   await startEmpty(page);
   await openImport(page);

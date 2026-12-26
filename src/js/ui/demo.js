@@ -60,8 +60,9 @@ export async function loadDemo() {
     if (!parsed) return;
     const reason = await blockedReason(); // inzwischen etwas angelegt oder die Cloud verbunden
     if (reason) return showToast(`Demo-Daten: ${reason}`);
-    const { sessions, meta } = buildDemoData(parsed, getTodayIso());
-    await dbPutSessionsAndMeta(sessions, { ...meta, [DEMO_META_KEY]: { loadedAt: new Date().toISOString() } });
+    const loadedAt = new Date().toISOString();
+    const { sessions, meta } = buildDemoData(parsed, getTodayIso(), loadedAt);
+    await dbPutSessionsAndMeta(sessions, { ...meta, [DEMO_META_KEY]: { loadedAt } });
     await dbDeleteMeta(IMPORT_UNDO_META_KEY); // „Rückgängig“ einer vorher geladenen Vorlage passt nicht mehr
     restart();
   } catch (err) {

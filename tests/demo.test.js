@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { describeAppointment, EVENT_TYPE, homeAppointments, upcomingAppointments } from '../src/js/core/appointments.js';
 import { extractBackupSessions } from '../src/js/core/backup.js';
 import { buildSetup } from '../src/js/core/ballistics/shots.js';
 import { SESSION_TYPE_IDS } from '../src/js/core/constants.js';
@@ -45,7 +46,7 @@ describe('Demo-Datei (public/vorlagen/demo.json, node scripts/demo.mjs)', () => 
       expect(meta[key], key).toHaveLength(FILE[key].length);
     });
     expect(meta.shooterProfile.name).toBe('Demo-Schütze');
-    expect(meta).toMatchObject({ mantisEnabled: true, laserEnabled: true, ballisticsEnabled: true });
+    expect(meta).toMatchObject({ mantisEnabled: true, laserEnabled: true, ballisticsEnabled: true, appointmentsEnabled: true });
   });
 
   it('Kürzel sind vergeben und die Scheibenkarte heißt danach', () => {
@@ -60,6 +61,21 @@ describe('Demo-Datei (public/vorlagen/demo.json, node scripts/demo.mjs)', () => 
     expect(new Set(sessions.map(s => s.scoringMode))).toEqual(new Set(['rings', 'ipsc', 'plates']));
     expect(sessions.some(isLaserEntry)).toBe(true);
     expect(sessions.some(s => s.sensorRuns.some(r => r.mantisShots))).toBe(true);
+  });
+
+  it('Termine: verschiedene Arten ab dem Tag des Ladens, alle Titel verständlich, ohne Kalender-Link', () => {
+    const refs = { weapons: meta.customWeapons, ranges: meta.customRanges, targets: meta.targets, ammo: meta.customAmmo };
+    const { events, ...cache } = buildDemoData(FILE, TODAY, '2026-12-25T10:00:00.000Z').meta.appointmentsCache;
+    expect(cache).toEqual({ url: '', fetchedAt: '2026-12-25T10:00:00.000Z', blocked: false });
+    expect(meta.calendarSource).toBeUndefined();
+    expect(events).toEqual(resolveDemoDates(FILE.appointments, TODAY));
+    expect(upcomingAppointments(events, TODAY)).toHaveLength(FILE.appointments.length);
+    expect(events.map(e => e.date)).toEqual(events.map(e => e.date).sort()); // sortiert wie aus core/ics.js
+    const list = events.map(e => describeAppointment(e, meta.shortCodes, refs));
+    expect(list.map(a => a.problem).filter(Boolean)).toEqual([]);
+    expect(new Set(list.map(a => a.type))).toEqual(new Set(['training', 'competition', 'course', 'ceremony', EVENT_TYPE]));
+    expect(list.filter(a => a.type === 'training').every(a => a.card)).toBe(true);
+    expect(homeAppointments(list).map(a => [a.date, a.type])).toEqual([[TODAY, 'training'], ['2027-01-06', 'competition']]);
   });
 
   it('Wartung: die Pistole ist zur Reinigung fällig, die Büchse nicht', () => {
@@ -96,14 +112,15 @@ describe('Demo-Datei (public/vorlagen/demo.json, node scripts/demo.mjs)', () => 
 });
 
 describe('Datumswerte der Demo-Daten', () => {
-  it('zählt vom Tag des Ladens zurück, auch über Monats- und Jahresgrenzen', () => {
+  it('zählt vom Tag des Ladens zurück oder voraus, auch über Monats- und Jahresgrenzen', () => {
     expect(resolveDemoDates({ a: '@-0', b: ['@-25T17:30:00.000Z'], c: '@-12 Tage', n: 3, z: null }, '2027-01-10'))
       .toEqual({ a: '2027-01-10', b: ['2026-12-16T17:30:00.000Z'], c: '@-12 Tage', n: 3, z: null });
     expect(resolveDemoDates('@-1', '2028-03-01')).toBe('2028-02-29');
+    expect(resolveDemoDates('@+12', '2026-12-25')).toBe('2027-01-06');
   });
 
-  it('kein Platzhalter bleibt übrig, nichts liegt in der Zukunft, der neueste Eintrag ist wenige Tage alt', () => {
-    expect(JSON.stringify({ sessions, meta })).not.toContain('@-');
+  it('kein Platzhalter bleibt übrig, kein Eintrag liegt in der Zukunft, der neueste Eintrag ist wenige Tage alt', () => {
+    expect(JSON.stringify({ sessions, meta })).not.toMatch(/@[+-]/);
     const dates = sessions.map(s => s.date).sort();
     expect(dates.at(-1) < TODAY).toBe(true);
     expect(dates.at(-1) > '2026-12-18').toBe(true);
