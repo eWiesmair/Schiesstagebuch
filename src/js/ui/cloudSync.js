@@ -1,6 +1,6 @@
 // Cloud-Abgleich: manueller („Jetzt abgleichen“) und automatischer Abgleich sowie „Cloud-Stand prüfen“ (Anzeige: ui/dbView.js).
 // Automatisch (abschaltbar): voller Abgleich beim Start, nach der Einrichtung, wenn das Netz zurückkommt und wenn die
-// App wieder sichtbar wird (höchstens alle 2 min); nach dem Speichern werden nur die Änderungen hochgeladen.
+// App wieder sichtbar wird (beides höchstens alle 2 min); nach dem Speichern werden nur die Änderungen hochgeladen.
 // Automatisch wird nur gelesen, was seit dem letzten Abgleich in der Cloud geändert wurde (Lesezeiger, planCloudRead);
 // „Jetzt abgleichen“, „Cloud-Stand prüfen“ und der erste Abgleich eines Geräts lesen alles.
 // Logik: core/cloudSync.js; Firebase: cloud/firebase.js. Siehe docs/Firebase-Sync-Konzept.md, Abschnitt 7.
@@ -10,9 +10,9 @@ import {
   CLOUD_HINT, describeCloudCounts, planCloudDialog, resolveCloudSelection, settleEqualConflicts
 } from '../core/cloudPlan.js';
 import {
-  AUTO_SYNC_DEBOUNCE_MS, AUTO_SYNC_META_KEY, buildLocalRecordIndex, CLOUD_SYNC_META_KEY, compareSyncState,
+  AUTO_SYNC_DEBOUNCE_MS, AUTO_SYNC_META_KEY, AUTO_SYNC_RESUME_MS, buildLocalRecordIndex, CLOUD_SYNC_META_KEY, compareSyncState,
   decideAutoSync, countSkipped, describeSyncBadge, describeSyncPlan, describeSyncResult, isAccountSwitch,
-  nextReadCursor, planCloudRead, planPendingUpload, summarizeLocalJournal, SYNC_SCHEMA_VERSION, waitingKeys
+  nextReadCursor, planCloudRead, planPendingUpload, summarizeLocalJournal, SYNC_SCHEMA_VERSION, waitingKeys, withUploaded
 } from '../core/cloudSync.js';
 import { CryptoError, decryptJson, encryptJson } from '../core/crypto.js';
 import {
@@ -21,7 +21,7 @@ import {
 } from '../core/db.js';
 import { formatDateTime, plural } from '../core/format.js';
 import { sanitizeJournal } from '../core/journal.js';
-import { deleteAllRecords, listRecords, listRecordsSince, putRecord } from '../cloud/firebase.js';
+import { deleteAllRecords, listRecords, listRecordsSince, putRecord, readRecords } from '../cloud/firebase.js';
 import { refreshAfterMasterImport } from './masterRefresh.js';
 import { refreshAppointmentsIfStale } from './appointments.js';
 import { getCloudContext, waitForCloud } from './cloud.js';
@@ -38,7 +38,8 @@ const UPLOAD_PARALLEL = 8;
 
 const sync = {
   busy: false,
-  last: null,       // { projectId, uid, at, uploaded, downloaded, waiting, cursor, fullAt } letzter Abgleich (Meta cloudSync);
+  last: null,       // { projectId, uid, at, uploaded, downloaded, waiting, cursor, fullAt, checkFrom, checkDue, open }
+                    // letzter Abgleich (Meta cloudSync; Lesestand: core/cloudSync.js nextReadCursor);
                     // waiting: „kind:id“ der Datensätze, die auf eine Entscheidung warten (beide geändert, in der Cloud gelöscht)
   dialogOpen: false, // Abgleich-Dialog offen: automatischer Abgleich wartet
   result: '',       // Ergebnis des letzten Abgleichs in dieser Sitzung
@@ -53,6 +54,8 @@ const sync = {
 const auto = {
   enabled: true,      // Meta cloudAutoSync (Standard: an)
   timer: null,        // wartendes Hochladen nach dem Speichern
+  resumeTimer: null,  // nach „wieder online“ nachzuholender Abgleich (2-min-Sperre)
+  readAll: false,     // nach dem Einrichten/Entsperren: nächster Abgleich liest alles (vorher evtl. nicht Lesbares)
   queued: null,       // 'full' | 'push': während eines laufenden Abgleichs angefordert
   lastAttemptAt: 0    // letzter automatischer voller Abgleich (ms)
 };
@@ -190,13 +193,24 @@ function logUnexpected(err) {
   if (!(err && err.userMessage) && !isKnownCloudError(err)) console.error('Cloud-Abgleich:', err);
 }
 
+// Aus der Cloud lesen, was planCloudRead vorsieht; einzelne Datensätze nur, wenn sie nicht schon dabei sind
+async function readRemote(uid, { since, keys }) {
+  if (!since) return listRecords(uid);
+  const changed = await listRecordsSince(uid, since);
+  const seen = new Set(changed.map(r => `${r.kind}:${r.id}`));
+  const missing = keys.filter(k => !seen.has(k));
+  return missing.length ? [...changed, ...await readRecords(uid, missing)] : changed;
+}
+
 // Lokalen Stand und Cloud lesen und vergleichen; full = false: nur Änderungen seit dem Lesezeiger (sofern vorhanden)
-async function loadComparison(ctx, { full = true } = {}) {
+// und die Datensätze keys („kind:id“)
+async function loadComparison(ctx, { full = true, keys = [] } = {}) {
   await waitForCloud();
   const state = await dbReadSyncState();
-  const since = planCloudRead(lastSyncForContext(ctx), { full });
-  const remote = since ? await listRecordsSince(ctx.user.uid, since) : await listRecords(ctx.user.uid);
-  return { state, remote, since, cmp: compareSyncState(state.journal, remote, { partial: Boolean(since), waiting: waitingNow(ctx) }) };
+  const read = planCloudRead(lastSyncForContext(ctx), { full, keys });
+  const { since } = read;
+  const remote = await readRemote(ctx.user.uid, read);
+  return { state, remote, read, since, cmp: compareSyncState(state.journal, remote, { partial: Boolean(since), waiting: waitingNow(ctx) }) };
 }
 
 async function checkCloudState() {
@@ -219,31 +233,48 @@ async function checkCloudState() {
 
 const isFatalUploadError = (err) => /^(?:firestore\/)?(unavailable|deadline-exceeded|resource-exhausted|unauthenticated|not-connected)$/.test(String((err && err.code) || ''));
 
-// Cloud-Stände entschlüsseln: Map „kind:id“ → Datensatz (Löschungen brauchen nichts); failed = nicht lesbar
+// Cloud-Stände entschlüsseln: Map „kind:id“ → Datensatz (Löschungen brauchen nichts); failed = „kind:id“ der nicht lesbaren
 async function decryptRecords(list, key) {
   const records = new Map();
-  let failed = 0;
+  const failed = [];
   for (const r of list) {
     if (r.deletedAt) continue;
     try {
       records.set(`${r.kind}:${r.id}`, await decryptJson(key, r.enc, `${r.kind}:${r.id}`));
     } catch {
-      failed += 1;
+      failed.push(`${r.kind}:${r.id}`);
     }
   }
   // Nichts lesbar → falscher Schlüssel (z. B. Sync-Passwort auf einem anderen Gerät neu festgelegt)
-  if (failed && !records.size) throw new CryptoError('decrypt-failed', 'Cloud-Daten nicht entschlüsselbar');
+  if (failed.length && !records.size) throw new CryptoError('decrypt-failed', 'Cloud-Daten nicht entschlüsselbar');
   return { records, failed };
 }
 
+// Nichts entschlüsselbar: Lesestand trotzdem merken (nichts übernommen → alles offen), sonst läse jeder weitere Abgleich
+// dasselbe noch einmal. Vor dem ersten gelungenen Abgleich wird nichts gemerkt.
+async function rememberUnread(ctx, { remote, read, cmp }) {
+  const previous = lastSyncForContext(ctx);
+  if (!previous) return;
+  const unresolved = [...[...cmp.download, ...cmp.conflicts, ...cmp.cloudDeleted].map(r => `${r.kind}:${r.id}`), ...cmp.newerKeys];
+  sync.last = { ...previous, ...nextReadCursor(previous, { remoteList: remote, read, unresolved, at: new Date().toISOString() }) };
+  await dbSetMeta(CLOUD_SYNC_META_KEY, sync.last);
+}
+
 /**
- * Lesen, vergleichen, entschlüsseln: { state, remote, since, cmp, records, decryptFailed }. Beide geändert mit gleichem
+ * Lesen, vergleichen, entschlüsseln: { state, remote, read, since, cmp, records, decryptFailed („kind:id“) }. Beide geändert mit gleichem
  * Inhalt wird dabei nur als abgeglichen gemerkt (kein Nachfragen).
  */
-async function prepareSync(ctx, { full = true } = {}) {
-  const loaded = await loadComparison(ctx, { full });
+async function prepareSync(ctx, { full = true, keys = [] } = {}) {
+  const loaded = await loadComparison(ctx, { full, keys });
   const { cmp } = loaded;
-  const { records, failed } = await decryptRecords([...cmp.download, ...cmp.conflicts], ctx.localKey.key);
+  let decrypted;
+  try {
+    decrypted = await decryptRecords([...cmp.download, ...cmp.conflicts], ctx.localKey.key);
+  } catch (err) {
+    await rememberUnread(ctx, loaded);
+    throw err;
+  }
+  const { records, failed } = decrypted;
   const settled = settleEqualConflicts(cmp.conflicts, records);
   return {
     ...loaded,
@@ -263,21 +294,22 @@ async function applyRemote(items) {
   const usable = items.filter(i => i.deletedAt || i.record);
   const plan = usable.length ? await dbApplyRemoteChanges(usable) : { applied: 0, trashed: 0, skipped: [] };
   const skipped = countSkipped(plan.skipped);
-  return { applied: plan.applied, trashed: plan.trashed, skipped: plan.skipped.length, skippedName: skipped.name, skippedKind: skipped.kind };
+  return { applied: plan.applied, trashed: plan.trashed, skipped: plan.skipped.map(s => `${s.kind}:${s.id}`), skippedName: skipped.name, skippedKind: skipped.kind };
 }
 
 /**
  * Lokale Änderungen verschlüsseln und abgesichert hochladen (Basis base, Nutzer D4 A); erfolgreiche und markOnly im
- * Journal als abgeglichen markieren. conflicted: in der Cloud inzwischen anders → nächster Abgleich klärt es.
+ * Journal als abgeglichen markieren. sent: hochgeladene Stände; conflicted („kind:id“): in der Cloud inzwischen anders
+ * → nächster Abgleich klärt es; rejected („kind:id“): aus anderem Grund abgelehnt.
  */
 async function uploadAll(items, markOnly, state, uid, key) {
   const index = buildLocalRecordIndex(state);
   const deviceId = sanitizeJournal(state.journal).deviceId;
   const done = [...markOnly];
-  let uploaded = 0;
-  let failed = 0;
+  const sent = [];
+  const rejected = [];
+  const conflicted = [];
   let tooLarge = 0;
-  let conflicted = 0;
   const uploadOne = async (item) => {
     const aad = `${item.kind}:${item.id}`;
     const record = item.deletedAt ? null : index.get(aad);
@@ -290,13 +322,13 @@ async function uploadAll(items, markOnly, state, uid, key) {
         schemaVersion: SYNC_SCHEMA_VERSION, deviceId, enc, base: item.base
       });
       done.push({ kind: item.kind, id: item.id, rev: item.rev, cloudAt: item.updatedAt });
-      uploaded += 1;
+      sent.push({ kind: item.kind, id: item.id, updatedAt: item.updatedAt, deletedAt: item.deletedAt });
     } catch (err) {
       if (isFatalUploadError(err)) throw err;
-      if (err && err.code === 'sync-conflict') { conflicted += 1; return; }
+      if (err && err.code === 'sync-conflict') { conflicted.push(aad); return; }
       // z. B. permission-denied: inzwischen neuerer Stand in der Cloud (nächster Abgleich holt ihn)
       console.warn(`Hochladen von ${aad} fehlgeschlagen:`, err);
-      failed += 1;
+      rejected.push(aad);
     }
   };
   try {
@@ -306,7 +338,7 @@ async function uploadAll(items, markOnly, state, uid, key) {
   } finally {
     await dbMarkSynced(done); // auch bei Abbruch: Erfolgreiches nicht erneut hochzuladen
   }
-  return { uploaded, failed, tooLarge, conflicted };
+  return { uploaded: sent.length, sent, failed: rejected.length, rejected, tooLarge, conflicted };
 }
 
 // Store und Ansichten nach eingespielten Cloud-Ständen neu laden
@@ -339,14 +371,14 @@ const waitingNow = (ctx) => {
  * Strittiges (beide geändert, in der Cloud gelöscht) wartet (Nutzer 1A). choices (Abgleich-Dialog):
  * { apply, keep } aus resolveCloudSelection – danach wartet nichts mehr.
  * quiet (automatisch): Hinweis nur, wenn Cloud-Stände übernommen wurden oder erstmals etwas wartet; nur Änderungen
- * lesen und danach die Cloud nicht erneut lesen (Lesekontingent).
+ * lesen (Lesekontingent), dazu die Datensätze keys („kind:id“).
  */
-async function executeSync(ctx, prepared = null, { quiet = false, full = !quiet, choices = null, retried = false } = {}) {
+async function executeSync(ctx, prepared = null, { quiet = false, full = !quiet, keys = [], choices = null, retried = false } = {}) {
   const uid = ctx.user.uid;
   const key = ctx.localKey.key;
   const previous = lastSyncForContext(ctx);
-  const p = prepared || await prepareSync(ctx, { full });
-  const { state, remote, since, cmp, records } = p;
+  const p = prepared || await prepareSync(ctx, { full, keys });
+  const { state, remote, read, cmp, records } = p;
 
   const down = await applyRemote(choices ? choices.apply : cmp.download.map(r => toApplyItem(r, records)));
   if (choices && choices.keep.length) await dbKeepLocal(choices.keep);
@@ -365,40 +397,36 @@ async function executeSync(ctx, prepared = null, { quiet = false, full = !quiet,
 
   const at = new Date().toISOString();
   const waiting = choices ? [] : nextWaiting(previous, p);
-  const clean = !p.decryptFailed && !down.skipped && !cmp.newerApp && !up.conflicted;
+  const unresolved = [...p.decryptFailed, ...down.skipped, ...cmp.newerKeys, ...up.conflicted];
   sync.last = {
     projectId: ctx.config.projectId, uid, at, uploaded: up.uploaded, downloaded: down.applied, waiting,
-    ...nextReadCursor(previous, { remoteList: remote, since, clean, at })
+    ...nextReadCursor(previous, { remoteList: remote, read, unresolved, at })
   };
   await dbSetMeta(CLOUD_SYNC_META_KEY, sync.last);
 
-  // Automatisch: in der Cloud inzwischen geändert → gleich noch einmal mit vollständigem Lesen (erkennt „beide geändert“)
-  if (quiet && up.conflicted && !retried) {
-    await executeSync(ctx, null, { quiet, full: true, retried: true });
+  // Automatisch: in der Cloud inzwischen geändert → diese Datensätze gleich noch einmal lesen (erkennt „beide geändert“)
+  if (quiet && up.conflicted.length && !retried) {
+    await executeSync(ctx, null, { quiet, keys: up.conflicted, retried: true });
     return;
   }
 
-  const failed = p.decryptFailed + up.failed;
+  const failed = p.decryptFailed.length + up.failed;
+  const open = sync.last.open.filter(k => !unresolved.includes(k)).length; // früher nicht übernommen, diesmal nicht gelesen
   sync.result = describeSyncResult({
     uploaded: up.uploaded, downloaded: down.applied, trashed: down.trashed, waiting: waiting.length,
     skippedName: down.skippedName, skippedKind: down.skippedKind, failed, newerApp: cmp.newerApp, tooLarge: up.tooLarge,
-    conflicted: up.conflicted
+    conflicted: up.conflicted.length, open
   });
-  sync.resultTone = failed || up.tooLarge || down.skipped || cmp.newerApp || waiting.length || up.conflicted ? 'warn' : 'ok';
+  sync.resultTone = failed || up.tooLarge || down.skipped.length || cmp.newerApp || waiting.length || up.conflicted.length || open ? 'warn' : 'ok';
   if (!quiet || down.applied) showToast(`Abgleich: ${sync.result}`);
   if (quiet && waiting.length) hintWaitingOnce(waiting.length);
 
-  // Vergleich nach dem Abgleich auffrischen (automatisch: verwerfen, „Cloud-Stand prüfen“ liest bei Bedarf neu)
-  if (quiet) {
-    sync.compare = null;
-    return;
-  }
-  try {
-    const after = await loadComparison(ctx);
-    sync.compare = { at: new Date().toISOString(), cmp: after.cmp };
-  } catch {
-    sync.compare = null;
-  }
+  // Vergleich nach dem Abgleich: aus dem Gelesenen und dem Hochgeladenen berechnet, ohne die Cloud erneut zu lesen
+  // (automatisch bzw. nur Änderungen gelesen: verwerfen, „Cloud-Stand prüfen“ liest bei Bedarf alles)
+  sync.compare = null;
+  if (quiet || read.since) return;
+  const { journal } = await dbReadSyncState();
+  sync.compare = { at, cmp: compareSyncState(journal, withUploaded(remote, up.sent)) };
 }
 
 // Einmal je Sitzung: Hinweis, dass Datensätze auf eine Entscheidung warten (Nutzer D2 A: kein Fenster von selbst)
@@ -438,7 +466,9 @@ async function runSyncTask(task, { background = false } = {}) {
 
 /**
  * Automatischen Abgleich anstoßen (reason siehe decideAutoSync). Ohne Verbindung passiert nichts –
- * das Ereignis „online“ holt es nach. Voller Abgleich: liefert das Promise bis zum Ende.
+ * das Ereignis „online“ holt es nach. Kurz nach dem letzten Abgleich wieder online ('later'): Ausstehendes gleich
+ * hochladen, gelesen wird erst nach Ablauf der Sperre (ist die App dann verdeckt, übernimmt es „wieder sichtbar“).
+ * Voller Abgleich: liefert das Promise bis zum Ende.
  */
 export function requestAutoSync(reason) {
   const ctx = getCloudContext();
@@ -449,7 +479,15 @@ export function requestAutoSync(reason) {
   if (mode === 'push') {
     clearTimeout(auto.timer);
     auto.timer = setTimeout(() => { auto.timer = null; runAutoSync('push'); }, AUTO_SYNC_DEBOUNCE_MS);
+  } else if (mode === 'later') {
+    clearTimeout(auto.resumeTimer);
+    auto.resumeTimer = setTimeout(() => {
+      auto.resumeTimer = null;
+      if (document.visibilityState === 'visible') requestAutoSync('online');
+    }, Math.max(0, auto.lastAttemptAt + AUTO_SYNC_RESUME_MS - Date.now()));
+    if (sync.pending) requestAutoSync('change');
   } else if (mode === 'full') {
+    if (reason === 'setup') auto.readAll = true;
     return runAutoSync('full');
   }
   return undefined;
@@ -464,8 +502,13 @@ function runAutoSync(mode) {
   }
   const ctx = getCloudContext();
   if (!isReady(ctx) || !isOnline()) return undefined;
-  if (mode === 'full') auto.lastAttemptAt = Date.now();
-  return runSyncTask(() => (mode === 'full' ? autoFullSync(ctx) : pushPending(ctx)), { background: true });
+  if (mode !== 'full') return runSyncTask(() => pushPending(ctx), { background: true });
+  auto.lastAttemptAt = Date.now();
+  clearTimeout(auto.resumeTimer);
+  auto.resumeTimer = null;
+  return runSyncTask(() => autoFullSync(ctx), { background: true }).then(() => {
+    if (sync.unreachable) auto.lastAttemptAt = 0; // an der Verbindung gescheitert: sperrt den nächsten Versuch nicht
+  });
 }
 
 function runQueuedAutoSync() {
@@ -500,7 +543,8 @@ async function autoFullSync(ctx) {
     confirmAccountSwitch(ctx, (await loadComparison(ctx)).cmp);
     return;
   }
-  const prepared = await prepareSync(ctx, { full: false });
+  const prepared = await prepareSync(ctx, { full: auto.readAll });
+  auto.readAll = false;
   const { cmp } = prepared;
   if (!lastSyncForContext(ctx) && cmp.upload.length && (cmp.download.length || waitingKeys(cmp).length)) {
     sync.result = `Erster Abgleich dieses Geräts (${describeSyncPlan(cmp)}): bitte „Jetzt abgleichen“ antippen.`;
@@ -521,8 +565,8 @@ async function pushPending(ctx) {
   }
   const up = await uploadAll(plan.upload, plan.markOnly, state, ctx.user.uid, ctx.localKey.key);
   // Abgelehnt (in der Cloud inzwischen anders bzw. neuer): Abgleich klärt es („beide geändert“ → wartet)
-  if (up.failed || up.conflicted) {
-    await executeSync(ctx, null, { quiet: true, full: up.conflicted > 0 });
+  if (up.failed || up.conflicted.length) {
+    await executeSync(ctx, null, { quiet: true, keys: [...up.conflicted, ...up.rejected] });
     return;
   }
   sync.result = describeSyncResult({ uploaded: up.uploaded, tooLarge: up.tooLarge, waiting: waitingNow(ctx).length });
@@ -534,7 +578,9 @@ async function setAutoSync(enabled) {
   auto.enabled = enabled;
   if (!enabled) {
     clearTimeout(auto.timer);
+    clearTimeout(auto.resumeTimer);
     auto.timer = null;
+    auto.resumeTimer = null;
     auto.queued = null;
   }
   await dbSetMeta(AUTO_SYNC_META_KEY, enabled);

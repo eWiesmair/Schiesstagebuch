@@ -148,6 +148,8 @@ welche Datei was macht in der [README](../README.md#struktur).
 
 - Verworfene Cloud- und Speicherwege: [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md), Abschnitt 16.
 - Abgleich bei Backup, Datei, Vorlage und Cloud: keine automatische Entscheidung, Löschungen nie vorausgewählt (Nutzer 2026-12-19).
+- Cloud lesen (Nutzer 2026-12-26): so wenig wie nötig, Kontingent 50.000 je Tag. „Jetzt abgleichen“ liest alles, aber nur einmal (verworfen: nur Änderungen).
+  Keine Anzeige der Lesevorgänge in der App (steht in der Firebase-Konsole). Regeln: [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md), 8.2.
 - Neue geteilte Einstellung = Zeile in `SHARED_SETTINGS` + Startwert in `store.js` (Test).
 - Einstellungsseiten zeichnen nur, wenn sie offen sind; E2E prüft Werte dort, wo sie sichtbar sind.
 - `ui/cloudSync.js` erreicht `ui/dbView.js` nur über Anmeldung (`onCompareChange`), damit kein neuer Import-Kreis entsteht.

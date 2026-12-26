@@ -439,11 +439,118 @@ test('Automatischer Abgleich liest nur Änderungen seit dem letzten Abgleich, �
   await expect(syncResult(page2)).toContainText('1 in den Papierkorb');
   await expect(page2.locator('#backupCountSessions')).toHaveText('1');
   await expect(page2.locator('#syncBadge')).not.toHaveAttribute('data-state', 'attention');
-  expect(queries.length).toBeGreaterThan(0);
+  expect(queries.length).toBe(1); // der Stand danach wird berechnet, nicht noch einmal gelesen
   expect(filtered()).toEqual([]);
   await clickSync(page2);
   await expect(syncResult(page2)).toHaveText('Alles aktuell');
+  await expandCloudItem(page2, 'backupDbCloud');
+  await expect(page2.locator('#dbCloudSummary')).toHaveText('Alle Daten dieses Geräts liegen aktuell in der Cloud.');
   await context2.close();
+});
+
+test('App neu laden: schon Gelesenes wird nicht erneut gelesen, nicht Übernommenes nur einzeln', async ({ page }) => {
+  const email = `neuladen-${Date.now()}@example.com`;
+  const uid = await createUser(email);
+  await openApp(page);
+  await captureAndSave(page, ['9', 'T']);
+  await setUpDevice(page, email, { first: true });
+  await expect(syncResult(page)).toContainText('hochgeladen');
+  await clickSync(page);
+  await expect(syncResult(page)).toHaveText('Alles aktuell');
+
+  // Zahl der gelesenen Dokumente je Neuladen (Abfrage und einzeln gelesene)
+  const docsUrl = `${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/users/${uid}/records`;
+  let read = 0;
+  let single = 0;
+  page.on('response', async (res) => {
+    if (res.request().method() !== 'POST') return;
+    if (res.url().includes(':runQuery')) read += (await res.text().catch(() => '')).split('"document"').length - 1;
+    if (res.url().includes(':batchGet')) single += (await res.text().catch(() => '')).split('/records/').length - 1;
+  });
+  const reload = async () => {
+    read = 0;
+    single = 0;
+    const done = page.waitForResponse(res => res.url().includes(':runQuery'));
+    await page.reload();
+    await done;
+    await gotoSettingsPage(page, 'cloud');
+    await expect(syncResult(page)).not.toHaveText('', { timeout: 15000 });
+  };
+  await reload();
+  expect(read).toBeLessThanOrEqual(1);
+  expect(single).toBe(0);
+
+  // Datensatz einer neueren App-Version: wird nicht übernommen, danach nur er erneut gelesen
+  const at = new Date().toISOString();
+  await api(`${docsUrl}?documentId=session:neuer`, {
+    method: 'POST',
+    body: { fields: {
+      kind: { stringValue: 'session' }, id: { stringValue: 'neuer' }, updatedAt: { timestampValue: at }, deletedAt: { nullValue: null },
+      serverTime: { timestampValue: at }, schemaVersion: { integerValue: '999' }, deviceId: { stringValue: 'x' }, enc: { stringValue: 'x' }
+    } }
+  });
+  await reload();
+  await expect(syncResult(page)).toContainText('1 aus neuerer App-Version');
+  await reload();
+  await expect(syncResult(page)).toContainText('1 aus neuerer App-Version');
+  expect(read + single).toBeLessThanOrEqual(2);
+
+  // Nicht lesbarer Datensatz, wöchentliches Lesen fällig: einmal alles, danach wieder nur die offenen
+  await api(`${docsUrl}/session:neuer`, { method: 'DELETE' });
+  const later = new Date().toISOString();
+  await api(`${docsUrl}?documentId=session:kaputt`, {
+    method: 'POST',
+    body: { fields: {
+      kind: { stringValue: 'session' }, id: { stringValue: 'kaputt' }, updatedAt: { timestampValue: later }, deletedAt: { nullValue: null },
+      serverTime: { timestampValue: later }, schemaVersion: { integerValue: '1' }, deviceId: { stringValue: 'x' }, enc: { stringValue: 'kaputt' }
+    } }
+  });
+  await page.evaluate(() => new Promise((resolve, reject) => {
+    const open = indexedDB.open('SchiessTagebuchDB');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const tx = open.result.transaction('meta', 'readwrite');
+      const store = tx.objectStore('meta');
+      const get = store.get('cloudSync');
+      get.onsuccess = () => {
+        const row = get.result;
+        row.value.fullAt = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString();
+        store.put(row);
+      };
+      tx.oncomplete = () => { open.result.close(); resolve(); };
+      tx.onerror = () => reject(tx.error);
+    };
+  }));
+  await reload();
+  expect(read).toBeGreaterThan(5);
+  await reload();
+  expect(read + single).toBeLessThanOrEqual(3);
+});
+
+test('Wackeliges Netz: wieder online kurz nach dem Abgleich lädt nur hoch und liest erst später', async ({ page, context }) => {
+  const email = `wackelig-${Date.now()}@example.com`;
+  const uid = await createUser(email);
+  await openApp(page);
+  await setUpDevice(page, email, { first: true });
+  await expect(syncResult(page)).toContainText('hochgeladen');
+  await page.clock.install();
+  const queries = [];
+  page.on('request', req => { if (req.url().includes(':runQuery')) queries.push(req.url()); });
+
+  await context.setOffline(true);
+  await captureAndSave(page, ['9']);
+  await context.setOffline(false);
+  await page.clock.runFor(3000);
+  await expect.poll(async () => (await sessionDocs(uid)).length, { timeout: 15000 }).toBe(1);
+  for (let i = 0; i < 3; i++) {
+    await context.setOffline(true);
+    await context.setOffline(false);
+  }
+  await page.clock.runFor(3000);
+  expect(queries).toEqual([]);
+
+  await page.clock.runFor(2 * 60 * 1000);
+  await expect.poll(() => queries.length, { timeout: 15000 }).toBe(1);
 });
 
 test('Kontowechsel: anderes Konto angemeldet → erst Rückfrage, „Nicht abgleichen“ lädt nichts hoch, „Ja, abgleichen“ schon', async ({ page }) => {
@@ -661,9 +768,11 @@ test('Trainingsnachweis: offener Dialog übernimmt Optionen aus dem Abgleich, ei
   await expect.poll(recordIds, { timeout: 15000 }).toContain('setting:recordOptions');
   await context2.close();
 
-  // Gerät A: automatischer Abgleich (wieder online) – Dialog zieht nach, eigene Änderung bleibt
+  // Gerät A: automatischer Abgleich (wieder online, spätestens nach 2 min) – Dialog zieht nach, eigene Änderung bleibt
+  await page.clock.install();
   await context.setOffline(true);
   await context.setOffline(false);
+  await page.clock.fastForward(2 * 60 * 1000);
   await expect(page.locator('#recordShowResults')).not.toBeChecked({ timeout: 15000 });
   await expect(page.locator('#recordShowSignatureColumn')).not.toBeChecked();
   await expect(page.locator('#recordModal')).toBeVisible();

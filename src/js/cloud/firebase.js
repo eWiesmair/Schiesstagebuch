@@ -140,6 +140,13 @@ export async function listRecordsSince(uid, sinceIso) {
   return snap.docs.map(toRecord);
 }
 
+// Einzelne Datensätze lesen (keys: „kind:id“ = Dokument-ID); nicht mehr vorhandene fehlen in der Liste
+export async function readRecords(uid, keys) {
+  const { db } = need();
+  const snaps = await Promise.all(keys.map(key => getDoc(doc(recordsRef(db, uid), key))));
+  return snaps.filter(snap => snap.exists()).map(toRecord);
+}
+
 const DELETE_BATCH = 400; // Firestore: höchstens 500 Schreibvorgänge je Stapel
 
 // Alle Datensatz-Dokumente löschen (der Schlüsselbund bleibt). Liefert die Anzahl gelöschter Dokumente.
