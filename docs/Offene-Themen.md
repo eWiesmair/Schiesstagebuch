@@ -29,6 +29,12 @@ Angaben, die fehlen:
 - Verbinden mit echtem Schlüssel und Abholen des Kalenders klappen (2026-12-25). Am echten Repo noch zu prüfen: täglicher Lauf, Backup und Öffnen eines älteren Stands, Einrichten eines zweiten Geräts,
   vorausgefüllte GitHub-Seiten, „Aktualisieren“ (Dauer bis zum Ergebnis; ob Outlook Änderungen sofort in den ICS-Link stellt).
 
+### Scheibenkarten: freier Platz neben dem QR-Code (nur Idee)
+- Stand 2026-12-26: Nutzer sucht noch einen guten Zweck, nichts beauftragt. Bisher gezeigt, ohne Entscheid: Klartext (Waffe, Kaliber, Distanz, Wertungsmodus,
+  Schießstand), Klartext mit Feldern „Datum“/„Serie“ für Folienstift, Klartext ohne Waffe und Schießstand.
+- Zu bedenken: Die Karte liegt im Foto für die KI, Waffe und Schießstand wären dort lesbar. Munition und Visiereinstellung veralten auf einer laminierten Karte.
+  Kartengröße, Kürzel und QR-Code bleiben.
+
 ### Ballistik Phase 4
 - Offen aus Phase 2 und 3: Abgleich auch für Seite/Wind (heute nur Höhe), Turm-Faktor, V0-Messreihen (Chrono), Coriolis, aerodynamischer Sprung, Handy-Sensoren.
 - Erst sinnvoll, wenn der Höhen-Abgleich mit echten Treffern erprobt ist.
