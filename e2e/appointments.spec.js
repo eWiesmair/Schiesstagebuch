@@ -165,3 +165,18 @@ test('Link nicht direkt ladbar: Kalenderdatei wählen; falscher Link und falsche
   await goHome(page);
   await expect(home(page)).toContainText('Weiterbildung');
 });
+
+test('Weiterbildung ohne Schießstand: kein Hinweis, der Eintrag bekommt den Namen', async ({ page }) => {
+  await serve(page, ics(['w', 5, 'Weiterbildung - Jagdkurs']));
+  await setup(page);
+  await page.click('#btnFetchAppointments');
+  await expect(page.locator('#toast')).toContainText('1 Termin geholt');
+  await goHome(page);
+  await expect(home(page)).toContainText('Jagdkurs');
+  await expect(home(page)).not.toContainText('unbekannt');
+  await home(page).click();
+  await expect(page.locator('#appointmentProblems')).toBeHidden();
+  await page.click('#btnAppointmentStart');
+  await visible(page, 'viewEditor');
+  await expect(page.locator('#inputCompetitionName')).toHaveValue('Jagdkurs');
+});

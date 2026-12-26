@@ -71,6 +71,8 @@ welche Datei was macht in der [README](../README.md#struktur).
   Browser hält rund 24 Stunden). Kein fremder Zwischenserver (Proxy) für den Abruf: Er würde den ganzen Kalender sehen. Microsoft sperrt das Laden im Browser
   (kein CORS, am echten Link geprüft 2026-12-25), also kommt der Kalender über die GitHub-Ablage oder als gewählte Datei. Auch Firebase holt nichts ab (Cloud Functions nur im Blaze-Tarif).
 - Titel `Typ - Schießstand - Name`, nur die ersten beiden „ - “ trennen; statt des Stands geht der ganze Schlüssel. Unbekanntes mit Hinweis zeigen, nie weglassen.
+- Ohne scharfen Schuss (Weiterbildung, DryFire, Siegerehrung) darf der Stand fehlen: `Weiterbildung - Jagdkurs` (Nutzer 2026-12-26). Steht vor dem Namen ein unbekannter Ort,
+  bleibt der Hinweis. Verworfen: ihn wie bei der Veranstaltung frei zu zeigen, dann fiele ein vertipptes Kürzel nicht mehr auf.
 - Allgemeines (Weihnachtsfeier, Reinigungstag) heißt `Veranstaltung - Ort - Name`: steht nur da, startet keinen Eintrag, der Ort darf frei sein. Keine
   Sonderlösung für Titel ohne diese Schreibweise (Nutzer 2026-12-25). Datei wählen bleibt in den Einstellungen.
 - Notiz (Nutzer 2026-12-26): je Zeile ein ganzer Schlüssel oder `Feld: Wert`; mehrere Schlüssel = je einer ein Eintrag, die Startseite öffnet dann am Tag selbst den

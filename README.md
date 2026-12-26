@@ -209,7 +209,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   erinnert wird im Kalender. Titel `Typ - Schießstand - Name` (nur die ersten beiden „ - “ trennen), Typ = Training, Bewerb,
   Weiterbildung, Siegerehrung, DryFire oder **Veranstaltung** (Weihnachtsfeier, Reinigungstag …: steht nur da, startet keinen Eintrag,
   der Ort darf frei sein), Schießstand als Kürzel oder Name, statt des Stands auch der ganze Schlüssel
-  (`Training - CS2-K-FSV-25-P10`). Unbekanntes wird mit Hinweis gezeigt. Startseite: nächster Termin und nächster Bewerb, „Alle ›“ öffnet
+  (`Training - CS2-K-FSV-25-P10`). Bei Weiterbildung, DryFire und Siegerehrung darf der Stand fehlen (`Weiterbildung - Jagdkurs`). Unbekanntes wird mit Hinweis gezeigt. Startseite: nächster Termin und nächster Bewerb, „Alle ›“ öffnet
   die Liste nach Monaten (400 Tage voraus). Ein Termin startet den Eintrag mit Tag, Art, Stand und Name, mit Schlüssel auch Waffe, Kaliber,
   Distanz und Wertungsmodus; am Tag selbst gleich aus der Zeile, danach öffnet sie den Eintrag. **Notiz des Termins:** Je Zeile
   füllt eine Angabe den Eintrag vor – ganzer Schlüssel (`CS2-K-FSV-25-P10`; mehrere Zeilen, auch `Bewerb 2: <Schlüssel>`, = mehrere Einträge zum

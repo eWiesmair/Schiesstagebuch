@@ -35,6 +35,17 @@ describe('Titel des Termins', () => {
     expect(read('Veranstaltung').problem).toBe('Ort fehlt');
     expect(read('Reinigungstag')).toMatchObject({ type: '', problem: 'Typ „Reinigungstag“ unbekannt' });
   });
+  it('ohne scharfen Schuss darf der Stand fehlen; ein unbekannter Ort vor dem Namen wird weiter genannt', () => {
+    expect(read('Weiterbildung - Jagdkurs')).toMatchObject({ type: 'course', name: 'Jagdkurs', place: '', range: null, card: null, problem: '' });
+    expect(read('DryFire - Ziehen')).toMatchObject({ type: 'dryfire', name: 'Ziehen', problem: '' });
+    expect(read('Siegerehrung - Landescup')).toMatchObject({ type: 'ceremony', name: 'Landescup', problem: '' });
+    expect(read('Weiterbildung')).toMatchObject({ type: 'course', name: '', problem: '' });
+    expect(read('Weiterbildung - FSV')).toMatchObject({ name: '', range: { id: 'r1' }, problem: '' });
+    expect(read('Weiterbildung - Gasthaus Huber - Jagdkurs')).toMatchObject({ name: 'Jagdkurs', range: null, problem: 'Schießstand „Gasthaus Huber“ unbekannt' });
+    expect(read('Training - Jagdkurs').problem).toBe('Schießstand „Jagdkurs“ unbekannt');
+    expect(read('Bewerb - Landescup').problem).toBe('Schießstand „Landescup“ unbekannt');
+    expect(createStateFromAppointment(read('Weiterbildung - Jagdkurs'), refs)).toMatchObject({ sessionType: 'course', competitionName: 'Jagdkurs', rangeId: '' });
+  });
   it('Unbekanntes bleibt sichtbar und wird benannt', () => {
     expect(read('Bewerb - XYZ - Landescup')).toMatchObject({ type: 'competition', name: 'Landescup', range: null, problem: 'Schießstand „XYZ“ unbekannt' });
     expect(read('Vereinssitzung')).toMatchObject({ type: '', typeLabel: 'Termin', name: 'Vereinssitzung', problem: 'Typ „Vereinssitzung“ unbekannt' });
@@ -226,7 +237,7 @@ describe('Kalender-Link und Auftrag', () => {
   });
   it('Auftrag nennt Schreibweise, alle Typen und nur Stände mit Kürzel', () => {
     const text = buildCalendarInstructions(codes, refs.ranges);
-    ['Typ - Schießstand - Name', 'Training, DryFire, Bewerb, Siegerehrung, Weiterbildung, Veranstaltung', '- FSV = FSV Musterstadt', 'Bewerb - FSV - Wintercup'].forEach(t => expect(text).toContain(t));
+    ['Typ - Schießstand - Name', 'Training, DryFire, Bewerb, Siegerehrung, Weiterbildung, Veranstaltung', '- FSV = FSV Musterstadt', 'Bewerb - FSV - Wintercup', 'nur bei DryFire, Siegerehrung, Weiterbildung', 'Weiterbildung - Jagdkurs'].forEach(t => expect(text).toContain(t));
     ['Bewerb 2: CS2-K-FSV-25-P10', 'Ablauf: 3x10', 'Ablauf: 8+4'].forEach(t => expect(text).toContain(t));
     expect(text).not.toContain('Schießkeller');
     expect(text).not.toContain('Shadow'); // Waffen stehen nicht im Auftrag

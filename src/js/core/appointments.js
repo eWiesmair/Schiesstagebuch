@@ -1,6 +1,7 @@
 // Termine aus dem Kalender (.ics; Nutzer 2026-12-25): Die App liest nur, gepflegt wird im Kalender.
 // Titel: „Typ - Schießstand - Name“ – nur die ersten beiden „ - “ trennen. Statt des Stands geht der ganze Schlüssel
 // (core/shortCodes.js): „Training - CS2-K-FSV-25-P10“ füllt auch Waffe, Kaliber, Distanz und Scheibe aus.
+// Ohne scharfen Schuss (Weiterbildung, DryFire, Siegerehrung) darf der Stand fehlen: „Weiterbildung - Jagdkurs“ (Nutzer 2026-12-26).
 // Weitere Angaben und mehrere Schlüssel stehen in der Notiz (core/appointmentNote.js).
 // „Veranstaltung“ (Weihnachtsfeier, Reinigungstag …) steht nur im Kalender: kein Eintrag, der Ort darf frei sein (Nutzer 2026-12-25).
 // Unbekannter Typ oder Stand: Der Termin bleibt und nennt, was nicht passt. Reine Funktionen.
@@ -49,6 +50,9 @@ function readTitle(title, codes, refs) {
   // Schlüssel (IPSC: vier Teile) mit einem unbekannten Teil: Der Stand (dritter Teil) gilt trotzdem
   const named = findRange(place, codes, refs);
   const range = named || (parts.length === 4 || parts.length === 5 ? findRange(parts[2], codes, refs) : null);
+  if (!range && !card && !name && !SESSION_TYPES[type].live) {
+    return { type, typeLabel: SESSION_TYPES[type].label, name: place, place: '', range, card, problem: '' };
+  }
   const problem = !place ? 'Schießstand fehlt' : !range && !card ? `Schießstand „${cleanText(place, 40)}“ unbekannt`
     : !named && !card ? `Schlüssel „${cleanText(place, 40)}“ nicht ganz bekannt` : '';
   return { type, typeLabel: SESSION_TYPES[type].label, name, place: range ? range.name : '', range, card, problem };
@@ -184,6 +188,7 @@ export const sanitizeCalendarSource = (raw) => ({ url: normalizeCalendarUrl(raw 
 export function buildCalendarInstructions(codes, ranges = []) {
   const known = sortByName(ranges).filter(r => codes.range[r.id]).map(r => `- ${codes.range[r.id]} = ${r.name}`);
   const example = known.length ? codes.range[sortByName(ranges).find(r => codes.range[r.id]).id] : 'FSV';
+  const withoutRange = SESSION_TYPE_PICKER_ORDER.filter(id => !SESSION_TYPES[id].live).map(id => SESSION_TYPES[id].label).join(', ');
   return `Trage Schießtermine in meinen Outlook-Kalender „Schießen“ ein.
 
 TITEL – genau in dieser Form, getrennt mit Leerzeichen, Bindestrich, Leerzeichen:
@@ -193,10 +198,12 @@ TYP – einer von: ${SESSION_TYPE_PICKER_ORDER.map(id => SESSION_TYPES[id].label
 ${EVENT_LABEL} ist alles ohne Schießen, z. B. Weihnachtsfeier oder Reinigungstag; statt des Schießstands geht dort auch ein anderer Ort.
 SCHIESSSTAND – als Kürzel${known.length ? `:\n${known.join('\n')}\nSteht der Ort nicht in der Liste, frag mich nach dem Kürzel.` : ' (ich nenne es dir).'}
 NAME – Name des Bewerbs, Kurses usw.; bei Training weglassen
+OHNE SCHIESSSTAND – nur bei ${withoutRange}, z. B. reine Theorie: Schießstand weglassen, also Typ - Name
 
 BEISPIELE
 Bewerb - ${example} - Wintercup
 Training - ${example}
+Weiterbildung - Jagdkurs
 ${EVENT_LABEL} - ${example} - Weihnachtsfeier
 
 BESCHREIBUNG – nenne ich Angaben zum Eintrag, kommt jede in eine eigene Zeile, genau so geschrieben, wie ich sie nenne:
