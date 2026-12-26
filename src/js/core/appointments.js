@@ -5,7 +5,7 @@
 // Weitere Angaben und mehrere Schlüssel stehen in der Notiz (core/appointmentNote.js).
 // „Veranstaltung“ (Weihnachtsfeier, Reinigungstag …) steht nur im Kalender: kein Eintrag, der Ort darf frei sein (Nutzer 2026-12-25).
 // Unbekannter Typ oder Stand: Der Termin bleibt und nennt, was nicht passt. Reine Funktionen.
-import { parseFormat, planEntries, readAppointmentNote } from './appointmentNote.js';
+import { describeFormatProblem, parseFormat, planEntries, readAppointmentNote } from './appointmentNote.js';
 import { applyProfileToState, applyTargetToState } from './profiles.js';
 import { createStateFromCard, matchesCardOn } from './cards.js';
 import { SESSION_TYPE_PICKER_ORDER, SESSION_TYPES } from './constants.js';
@@ -57,7 +57,7 @@ function readTitle(title, codes, refs) {
   }
   const problem = !place ? 'Schießstand fehlt' : !range && !card ? `Schießstand „${cleanText(place, 40)}“ unbekannt`
     : !named && !card ? `Schlüssel „${cleanText(place, 40)}“ nicht ganz bekannt`
-      : rawFormat && !format ? `Ablauf „${cleanText(rawFormat, 40)}“ nicht lesbar` : '';
+      : rawFormat && !format ? describeFormatProblem(rawFormat) : '';
   return { type, typeLabel: SESSION_TYPES[type].label, name, place: range ? range.name : '', range, card, format, problem };
 }
 

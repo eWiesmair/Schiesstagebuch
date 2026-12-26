@@ -109,9 +109,9 @@ describe('Grafik-Layout', () => {
     expect(L.startY).toBe(478);
   });
 
-  it('passt jede Kombination 1–20 × 1–20 in den Grafikbereich', () => {
+  it('passt jede Kombination 1–20 × 1–30 in den Grafikbereich', () => {
     for (let r = 1; r <= 20; r++) {
-      for (let s = 1; s <= 20; s++) {
+      for (let s = 1; s <= 30; s++) {
         const L = computeGridLayout(r, s);
         const gridW = L.cols * L.colW + (L.cols - 1) * L.colGap;
         const gridH = L.rows * L.rowH + (L.rows - 1) * L.rowGap;
@@ -120,6 +120,9 @@ describe('Grafik-Layout', () => {
         expect(L.startX + gridW).toBeLessThanOrEqual(AREA.x + AREA.w + 0.01);
         expect(L.startY + gridH).toBeLessThanOrEqual(AREA.y + AREA.h + 0.01);
         expect(L.tileW).toBeGreaterThan(14);
+        expect(L.perLine).toBeLessThanOrEqual(10);
+        expect(L.lines * L.perLine).toBeGreaterThanOrEqual(s);
+        expect(L.lines * L.tileH + (L.lines - 1) * L.tileGap).toBeLessThan(L.rowH);
       }
     }
   });

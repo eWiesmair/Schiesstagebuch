@@ -1,4 +1,4 @@
-import { captureHits, expect, test, visible } from './helpers.js';
+import { captureHits, expect, saveSession, test, visible } from './helpers.js';
 
 // Rückfrage „Treffer gehen verloren“ (ui/editorChange.js confirmHitLoss): Abbrechen lässt alles, wie es war, OK übernimmt
 test.use({ masterData: 'defaults' });
@@ -47,4 +47,24 @@ test('Ablauf verkleinern, Wertungsart wechseln und Ziele verringern fragen vor d
   await expect(page.locator('#confirmTitle')).toHaveText('Ziele verringern?');
   await page.click('#btnConfirmOk');
   await expect(page.locator('#inputPaperTargets')).toHaveValue('1');
+});
+
+test('30 Schuss je Runde: drei Zeilen zu 10, alle Treffer bleiben nach dem Speichern (Nutzer 2026-12-26)', async ({ page }) => {
+  await page.click('#homeTileEditor');
+  await visible(page, 'viewEditor');
+  await setNumber(page, 'inputRoundsCount', 2);
+  await setNumber(page, 'inputShotsPerRound', 40); // über der Grenze: 30
+  await expect(page.locator('#formatSummary')).toContainText('2 × 30 = 60 Schuss');
+  await page.click('#tabBtnHits');
+  for (let i = 0; i < 60; i++) await page.keyboard.press('9');
+  await expect(page.locator('#activeSlotLabel')).toHaveText(/Schuss 30 \/ 30/);
+  const lines = await page.locator('#uiRoundRow_1 button').evaluateAll(els => {
+    const tops = els.filter(el => el.textContent.trim() === '9').map(el => el.offsetTop);
+    return [...new Set(tops)].map(top => tops.filter(t => t === top).length);
+  });
+  expect(lines).toEqual([10, 10, 10]);
+  await saveSession(page);
+  await page.reload(); // aus der Datenbank gelesen
+  await page.click('#homeRecentAll');
+  await expect(page.locator('#logbookList > button').first()).toContainText('540');
 });

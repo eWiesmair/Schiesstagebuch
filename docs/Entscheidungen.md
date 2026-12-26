@@ -54,6 +54,8 @@ welche Datei was macht in der [README](../README.md#struktur).
   Tastatur-Zuordnung liegen beide im Kern, damit sie nicht auseinanderlaufen.
 - Die ID des Wertungsmodus wird in Einträgen nicht nachgeführt (anders als Waffe/Munition/Schießstand in `core/refs.js`): Zuordnung immer über
   `findProfileForState`, Zählen nur über `countSessionsWithProfile`. DryFire/Weiterbildung zählen nur bei gleicher ID (zeigen keine Wertung).
+- Ablauf bis 20 Runden × 30 Schuss (Nutzer 2026-12-26, vorher 20). Höchstens 10 Schuss je Zeile, in der Eingabe und im Ergebnisbild. Verworfen: im Ergebnisbild
+  bei vielen Runden eine Zeile zu lassen, obwohl die Kacheln dort größer wären (z. B. 6 × 20). Datenformat 13, weil ältere App-Versionen ab dem 21. Schuss abschneiden.
 
 ## Analyse
 

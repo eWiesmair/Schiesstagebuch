@@ -144,7 +144,7 @@ den Spiegel und alle Treffer, „Ganze Scheibe“ zeigt bis Ring 1.
 | `serie` | Runde 1–20 (optional; ohne: nächste freie Runde) |
 | `karte` | Kürzel der Scheibenkarte (optional), z. B. `CS2-K-FSV-25-P10`; bestimmt den Eintrag |
 | `datum` | Tag des Fotos `JJJJ-MM-TT` (optional, sonst heute); ungültig oder in der Zukunft → heute, mit Hinweis |
-| `t` | Treffer `x,y` in mm, mit `;` getrennt, höchstens 20, Werte über ±400 mm werden übersprungen |
+| `t` | Treffer `x,y` in mm, mit `;` getrennt, höchstens 30, Werte über ±400 mm werden übersprungen |
 
 Im QR-Code einer Scheibenkarte steht `…/Schiesstagebuch.html#start?karte=CS2-K-FSV-25-P10`.
 
