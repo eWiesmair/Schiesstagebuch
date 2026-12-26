@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/quirky-curie-euc167` (Basis main nach #258) | **Status:** `stabil`, Stand inkl. #259
+- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/upbeat-goldberg-r2h03k` (Basis main nach #259) | **Status:** `stabil`, Stand inkl. #260
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Termine: klarere Ansicht, Angaben aus der Notiz (#260, Nutzer 2026-12-26):** Schlüssel und Zeilen wie `Waffe: CS2`, `Ablauf: 3x10` füllen den Eintrag vor, mehrere Schlüssel = mehrere Einträge; Art farbig wie im Tagebuch; „Kalender“ statt „Outlook“.
 - **Termine in den Demo-Daten (#259, Nutzer 2026-12-26):** 8 erfundene Termine verschiedener Art ab dem Tag des Ladens; „Termine“ wird mit der Demo eingeschaltet.
 - **Start der leeren App (#258, Nutzer 2026-12-25):** Auswahl „Willkommen“ (GitHub, Firebase, Backup-Datei, Vorlage, Demo-Daten, „Leer starten“) statt leerer Startseite und Wertungsmodus-Hinweis.
-- **Neues Gerät über die GitHub-Ablage, Termine ohne Link (#257, Nutzer 2026-12-25):** Firebase-Projekt kommt aus dem Repo (`cloud.json`), Zugangsdaten tippt man ein; eine selbst abgelegte `termine.ics` genügt.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
@@ -22,5 +22,6 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - Am echten Gerät zu prüfen, Ideen, bekannte Einschränkungen: `docs/Offene-Themen.md`.
 
 ## Nächster Schritt
+- Kürzel-Übersicht (Stammdaten → Kürzel) als eigenes Thema: `docs/Offene-Themen.md`, zuerst klären, was stört.
 - Rückmeldung zum Backup und zum Einrichten eines zweiten Geräts im echten Repo.
 - Rückmeldungen des Nutzers abwarten: Startseite und Analyse (trägt fehlende Treffer nach), Ballistik-Abgleich mit echten Treffern am Stand (danach Ballistik Phase 4 möglich), Cloud-Abgleich mit zwei Geräten, sobald ein zweites im Einsatz ist.
