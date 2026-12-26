@@ -43,7 +43,7 @@ Das bisherige Gerät legt das Firebase-Projekt beim Verbinden oder beim nächste
 - **Mit ICS-Link** (z. B. Google, Apple, Vereinskalender): den Link in der App eintragen, der Zeitplan holt ihn genauso.
 - **Ohne Link:** Leg die Kalenderdatei selbst als `termine.ics` ins Repo (von Hand, mit einem Skript oder einem anderen Gerät) und lass den
   Kalender-Link in der App leer. Die App zeigt, was dort liegt. Trägst du später einen Link ein, ersetzt der Zeitplan diese Datei.
-- Der Titel heißt immer `Typ - Schießstand - Name`.
+- Der Titel heißt immer `Typ - Schießstand - Name`; bei Weiterbildung, DryFire und Siegerehrung darf der Schießstand fehlen.
 
 ## Backup
 
