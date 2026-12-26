@@ -191,7 +191,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     KI-Scheibenfoto** einfügen ([Anleitung](docs/Scheibenfoto-KI.md); Auftrag ebenda)
   - **Scheibenkarten** (Stammdaten → Scheibenkarten): gedruckte Karte mit Kürzel und QR-Code für Waffe, Kaliber, Stand, Distanz und
     Wertungsmodus (z. B. CS2-K-FSV-25-P10, zusammengesetzt aus **Stammdaten → Kürzel**: fehlende oben mit Vorschlag, vergebene je Art in einer zugeklappten Gruppe; `shortCodes`, mit Cloud-Abgleich und Backup). Liegt sie im Foto, kommen die Treffer in den passenden Eintrag des Tages, sonst entsteht ein neuer; der
-    QR-Code bereitet den Eintrag auch ohne Foto vor ([Regeln](docs/Scheibenfoto-KI.md))
+    QR-Code bereitet den Eintrag auch ohne Foto vor ([Regeln](docs/Scheibenfoto-KI.md)). Der Kopieren-Knopf (Liste und Seite der Karte) legt den Schlüssel in die Zwischenablage, zum Einfügen in die Notiz eines Termins
   - **PNG erstellen**: Ergebnis-Grafik, Bewerbsbericht bzw. **Trefferbild** (Scheibe mit Treffern je Runde, Treffpunkt,
     Streuung) – **Speichern** wie beim Backup: am Handy Teilen-Menü (z. B. „Bild sichern“, Fotos, Drive, Messenger),
     am PC Download-Ordner; **Ansehen** zeigt das Bild groß (lange drücken → „Bild herunterladen“, kopieren oder teilen)

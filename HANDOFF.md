@@ -1,16 +1,16 @@
 # HANDOFF
-- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/upbeat-goldberg-r2h03k` (Basis main nach #264) | **Status:** `stabil`, Stand inkl. #265
+- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/upbeat-goldberg-r2h03k` (Basis main nach #265) | **Status:** `stabil`, Stand inkl. #266
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Schlüssel der Scheibenkarte kopieren (#266, Nutzer 2026-12-26):** Knopf neben jeder Karte und auf ihrer Seite, zum Einfügen in die Notiz eines Termins; kopiert nur den Schlüssel, ohne Bezeichnung und Ablauf.
 - **Ablauf je Bewerb (#265, Nutzer 2026-12-26):** In der Termin-Notiz steht der Ablauf hinter dem Schlüssel (`Bewerb 2: CS2-K-FSV-25-P10 3x10`); die Zeile `Ablauf:` gilt für alle ohne eigenen. Keine Änderung am Datenformat.
 - **Kürzel übersichtlicher (#264, Nutzer 2026-12-26):** Stammdaten → Kürzel zeigt fehlende oben (Vorschlag mit ✓), vergebene je Art in zugeklappten Gruppen; auch IPSC, Fallscheiben und Wertungsmodi ohne Scheibe haben ein Kürzel (nur für Termin-Notizen).
-- **Scheibe und Wertung getrennt (#263, Nutzer 2026-12-26):** Scheibe nur Maße, Punkte im Wertungsmodus; Kürzel und Karten hängen am Wertungsmodus; alte Daten wandelt die App um und zeigt einmal eine Übersicht. Datenformat 10, Backup-Format 3.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
 - Scheibe/Wertung: `core/targets.js` (Regeln), `core/scoringSplit.js` (Umstellung), `ui/storeLoad.js`, `ui/scoringReport.js`; Tests `tests/scoringSplit.test.js`, `e2e/scoringSplit.spec.js`.
-- Kürzel: `core/shortCodes.js`, `ui/master/codes.js`; Tests `tests/shortCodes.test.js`, `e2e/cards.spec.js`.
+- Kürzel und Karten: `core/shortCodes.js`, `ui/master/codes.js`, `ui/master/cards.js`; Tests `tests/shortCodes.test.js`, `e2e/cards.spec.js`.
 - GitHub-Ablage: `core/githubStore.js`, `core/githubBackup.js`, `ui/githubStore.js`, `ui/githubPage.js`, `ui/githubBackup.js`, `ui/githubBackupCard.js`, `ui/githubCloud.js`, `docs/GitHub-Ablage.md`; Tests `tests/github*.test.js`, `e2e/github*.spec.js`.
 - Startseite: `ui/home.js`, `ui/welcome.js`, `src/views/home.html`, `core/homeOptions.js`; Tests `e2e/session.spec.js`, `e2e/emptyApp.spec.js`.
 - Demo-Daten: `scripts/demo.mjs` (erzeugt `public/vorlagen/demo.json`), `core/demo.js`, `ui/demo.js`; Tests `tests/demo.test.js`, `e2e/demo.spec.js`.
