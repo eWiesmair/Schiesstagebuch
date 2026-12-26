@@ -1,10 +1,11 @@
 // Kürzel der Stammdaten (Nutzer 2026-12-25: „ein Key für alles“): je Waffe, Kaliber, Schießstand, Wertungsmodus und Munition ein kurzes
-// Kürzel. Daraus setzt sich der Schlüssel der Scheibenkarten zusammen – immer fünf Teile:
-// Waffe-Kaliber-Stand-Distanz-Wertungsmodus, z. B. „CS2-K-FSV-25-P10“ (Munition gehört nicht dazu, siehe core/cards.js).
+// Kürzel. Daraus setzt sich der Schlüssel der Scheibenkarten zusammen – fünf Teile:
+// Waffe-Kaliber-Stand-Distanz-Wertungsmodus, z. B. „CS2-K-FSV-25-P10“; bei IPSC vier, ohne Distanz: „CS2-K-FSV-IPMI“
+// (Munition gehört nicht dazu, siehe core/cards.js).
 // Gespeichert in einer geteilten Einstellung (shortCodes, core/settings.js) statt an den Datensätzen: So überschreiben weder
 // Vorlage noch Stammdaten-Datei oder ältere App-Versionen die eigenen Kürzel. Reine Funktionen.
 import { normalizeCaliber } from './ammo.js';
-import { normalizeCardCode, normalizeCardDistance, sanitizeCard } from './cards.js';
+import { normalizeCardCode, normalizeCardDistance, profileFitsCard, profileHasDistance, sanitizeCard } from './cards.js';
 import { cleanText, sortByName } from './format.js';
 import { getProfileTarget } from './profiles.js';
 import { resolveScoring } from './targets.js';
@@ -46,7 +47,7 @@ export function sanitizeShortCodes(raw) {
 /**
  * Was ein Kürzel haben kann: { weapon: [{ id, name, rec }], … }. refs: { weapons, ranges, profiles, targets, ammo }.
  * Kaliber = alle der Waffen, je Kaliber einmal (Nutzer 2026-12-25: bei allen Waffen gleich); Wertungsmodi mit target: deren Scheibe,
- * null = ohne (IPSC, Fallscheiben, nur Höchstwert) – deren Kürzel gilt nur in der Notiz eines Termins, nicht für Karten (Nutzer 2026-12-26).
+ * null = ohne (IPSC, Fallscheiben, nur Höchstwert – das Kürzel des letzten gilt nur in der Notiz eines Termins, nicht für Karten).
  */
 export function listCodeItems({ weapons = [], ranges = [], profiles = [], targets = [], ammo = [] } = {}) {
   const items = (list) => sortByName(list).map(rec => ({ id: rec.id, name: rec.name, rec }));
@@ -88,12 +89,13 @@ const SUGGEST = {
   ammo: ({ name, rec }) => initials([rec.manufacturer, rec.product, rec.bulletWeight].filter(Boolean).join(' ')) || initials(name)
 };
 
-// Bisher von Hand vergebene Karten-Kürzel in der Form Waffe-Kaliber-Stand-Distanz(-Scheibe) geben die Vorschläge vor
+// Bisher von Hand vergebene Karten-Kürzel in der Form Waffe-Kaliber-Stand-Distanz(-Scheibe) bzw. IPSC ohne Distanz geben die Vorschläge vor
 function codesFromCards(cards) {
   const out = { weapon: {}, caliber: {}, range: {} };
   (cards || []).forEach(c => {
     const parts = String(c.name).split('-');
-    if ((parts.length !== 4 && parts.length !== 5) || parts[3] !== distanceCode(c.distance)) return;
+    if (parts.length !== 4 && (parts.length !== 5 || !c.distance)) return;
+    if (c.distance && parts[3] !== distanceCode(c.distance)) return;
     const put = (kind, id, code) => { if (id && !(id in out[kind])) out[kind][id] = code; };
     put('weapon', c.weaponId, parts[0]);
     put('caliber', normalizeCaliber(c.caliber), parts[1]);
@@ -164,8 +166,7 @@ export function adoptSuggestions(codes, resolved, onlyFor = null) {
 
 /* ---------------------------------- Schlüssel ---------------------------------- */
 
-// Karten brauchen einen Wertungsmodus mit Scheibe
-const hasSheet = (profileId, { profiles = [], targets = [] }) => Boolean(getProfileTarget(profiles.find(p => p.id === profileId), targets));
+const findById = (list, id) => (list || []).find(x => x.id === id) || null;
 
 // „25m“ → „25“, „1000m“ → „1000“, „12.5m“ → „12M5“ (Punkt geht im Schlüssel nicht)
 function distanceCode(distance) {
@@ -180,16 +181,17 @@ export const cardCodeIds = (card) => ({
 
 /**
  * Schlüssel einer Karte aus resolveShortCodes: { key, added } – added: Teile, deren Kürzel erst vorgeschlagen ist
- * ([{ kind, code }]). Fehlt eine Angabe (z. B. Waffe ohne Kaliber) → key ''.
+ * ([{ kind, code }]). profiles: Wertungsmodi (IPSC ohne Distanz). Fehlt eine Angabe (z. B. Waffe ohne Kaliber) → key ''.
  */
-export function buildCardKey(card, resolved) {
+export function buildCardKey(card, resolved, profiles) {
   const ids = cardCodeIds(card);
   const part = (kind) => (resolved[kind] && resolved[kind][ids[kind]]) || null;
   const [weapon, caliber, range, profile] = ['weapon', 'caliber', 'range', 'profile'].map(part);
   const distance = distanceCode(card.distance);
-  if (!weapon || !caliber || !range || !profile || !distance) return { key: '', added: [] };
+  const withDistance = profileHasDistance(findById(profiles, card.profileId));
+  if (!weapon || !caliber || !range || !profile || (withDistance && !distance)) return { key: '', added: [] };
   return {
-    key: [weapon.code, caliber.code, range.code, distance, profile.code].join('-'),
+    key: [weapon.code, caliber.code, range.code, ...(withDistance ? [distance] : []), profile.code].join('-'),
     added: Object.entries({ weapon, caliber, range, profile }).filter(([, p]) => !p.stored).map(([kind, p]) => ({ kind, code: p.code }))
   };
 }
@@ -201,8 +203,8 @@ export function buildCardKey(card, resolved) {
 export function renameCards(cards, codes, refs) {
   const resolved = resolveShortCodes(codes, refs);
   const wanted = (cards || []).map(card => {
-    const { key, added } = buildCardKey(card, resolved);
-    return key && !added.length && hasSheet(card.profileId, refs) ? key : card.name;
+    const { key, added } = buildCardKey(card, resolved, refs.profiles);
+    return key && !added.length && profileFitsCard(findById(refs.profiles, card.profileId), refs.targets) ? key : card.name;
   });
   const renamed = [];
   const used = new Set((cards || []).filter((c, i) => wanted[i] === c.name).map(c => c.name));
@@ -225,17 +227,34 @@ export function findByShortCode(codes, kind, code, refs) {
   return hit ? hit.id : '';
 }
 
-/** Schlüssel ohne angelegte Karte verstehen: Karte (nicht gespeichert) aus den fünf Teilen oder null. */
+/**
+ * Schlüssel ohne angelegte Karte verstehen: Karte (nicht gespeichert) aus den fünf Teilen (IPSC: vier) oder null.
+ * Eine Distanz im Schlüssel eines IPSC-Modus zählt nicht.
+ */
 export function cardFromKey(text, codes, refs) {
-  const name = normalizeCardCode(text);
-  const parts = name.split('-');
-  if (parts.length !== 5) return null;
-  const [weaponId, caliberId, rangeId, profileId] = [['weapon', 0], ['caliber', 1], ['range', 2], ['profile', 4]]
+  const parts = normalizeCardCode(text).split('-');
+  if (parts.length !== 4 && parts.length !== 5) return null;
+  const [weaponId, caliberId, rangeId, profileId] = [['weapon', 0], ['caliber', 1], ['range', 2], ['profile', parts.length - 1]]
     .map(([kind, i]) => findByShortCode(codes, kind, parts[i], refs));
-  const weapon = (refs.weapons || []).find(w => w.id === weaponId);
-  if (!hasSheet(profileId, refs)) return null;
+  const weapon = findById(refs.weapons, weaponId);
+  const profile = findById(refs.profiles, profileId);
+  if (!profileFitsCard(profile, refs.targets)) return null;
+  const withDistance = profileHasDistance(profile);
+  const distance = withDistance && parts.length === 5 ? parseDistanceCode(parts[3]) : '';
+  if (withDistance && !distance) return null;
+  const name = [...parts.slice(0, 3), ...(withDistance ? [parts[3]] : []), parts[parts.length - 1]].join('-');
   const caliber = weapon && caliberId ? weapon.calibers.find(c => normalizeCaliber(c) === caliberId) : '';
-  return caliber ? sanitizeCard({ id: 'key', name, weaponId, caliber, rangeId, distance: parseDistanceCode(parts[3]), profileId }) : null;
+  return caliber ? sanitizeCard({ id: 'key', name, weaponId, caliber, rangeId, distance, profileId }) : null;
+}
+
+// Fünf Teile mit Distanz bzw. vier ohne; ein Buchstabe außer dem M der Distanz muss vorkommen (keine Telefonnummern)
+const KEY_PATTERN = /^(?:[A-Z0-9]{1,6}-){3}(?:\d{1,4}(?:M\d)?-)?[A-Z0-9]{1,6}$/i;
+
+/** Soll der Text ein Schlüssel sein, auch mit unbekanntem Teil? Vier Teile nur, wenn Waffe oder Wertungsmodus bekannt sind. */
+export function looksLikeCardKey(text, codes, refs) {
+  if (!KEY_PATTERN.test(text) || !/[A-Z]/i.test(text.replace(/M/gi, ''))) return false;
+  const parts = text.split('-');
+  return parts.length === 5 || Boolean(findByShortCode(codes, 'weapon', parts[0], refs) || findByShortCode(codes, 'profile', parts[3], refs));
 }
 
 /** Andere Karte mit derselben Kombination (Munition zählt nicht), sonst null. */

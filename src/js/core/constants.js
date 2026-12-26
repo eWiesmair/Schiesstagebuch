@@ -16,7 +16,7 @@ export const DEMO_META_KEY = 'demoData';
 export const DRAFT_STORAGE_KEY = 'schiesstagebuch_draft_v3';
 
 // Version des Datensatz-Formats eines Trainings (für spätere Migrationen)
-export const SESSION_SCHEMA_VERSION = 10; // 5: Trefferbild (shotPlots, plotCaliberMm) · 6: Ballistik-Stammdaten (Optiken, Laufdaten, Munition-Ballistik) · 7: Messpunkte und Abgleich an der Kombination · 8: Wartung an der Waffe · 9: Kürzel, fünfteilige Scheibenkarten (ältere Versionen kürzen sie auf 12 Zeichen) · 10: Scheibe nur Maße, Punkte im Wertungsmodus (core/scoringSplit.js)
+export const SESSION_SCHEMA_VERSION = 11; // 5: Trefferbild (shotPlots, plotCaliberMm) · 6: Ballistik-Stammdaten (Optiken, Laufdaten, Munition-Ballistik) · 7: Messpunkte und Abgleich an der Kombination · 8: Wartung an der Waffe · 9: Kürzel, fünfteilige Scheibenkarten (ältere Versionen kürzen sie auf 12 Zeichen) · 10: Scheibe nur Maße, Punkte im Wertungsmodus (core/scoringSplit.js) · 11: Scheibenkarten für IPSC ohne Distanz (ältere Versionen verwerfen sie)
 
 // Ablauf eines Trainings: Anzahl Runden (Serien) × Schuss je Runde, frei wählbar.
 export const DEFAULT_ROUNDS_COUNT = 10;

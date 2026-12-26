@@ -185,6 +185,9 @@ function describeTargetsForPhoto(targets) {
   }).join('\n');
 }
 
+// Karten von IPSC und Fallscheiben haben keine Ringe zum Auswerten
+const isPhotoCard = (card, profiles) => ((profiles.find(p => p.id === card.profileId) || {}).mode || 'rings') === 'rings';
+
 // Abschnitt über die Scheibenkarten: Kürzel mit der Scheibe der Karte (ohne Waffe und Stand – die kennt nur die App)
 function describeCardsForPhoto(cards, profiles, targets) {
   const list = cards.map(c => {
@@ -199,9 +202,10 @@ KARTE – auf oder neben der Scheibe kann eine weiße Karte mit QR-Code und gro�
 /**
  * Auftrag für ein Claude-Projekt (Projekt-Anweisungen), damit die Antwort einen passenden Link enthält.
  * targets: Scheiben aus den Stammdaten (ohne Angabe die Vorlagen).
- * cards: Scheibenkarten (ohne Karten entfällt der Teil dazu); profiles: Wertungsmodi der Karten.
+ * cards: Scheibenkarten, genannt werden die mit Ringscheibe (ohne solche entfällt der Teil dazu); profiles: Wertungsmodi der Karten.
  */
-export function buildPhotoInstructions(appUrl, targets = defaultTargets(), cards = [], profiles = []) {
+export function buildPhotoInstructions(appUrl, targets = defaultTargets(), allCards = [], profiles = []) {
+  const cards = allCards.filter(c => isPhotoCard(c, profiles));
   return `Du wertest Fotos von Pistolen-Zielscheiben für mein Schießtagebuch aus.
 
 SCHEIBE – erkenne sie am Foto (oder ich nenne sie). Kürzel, Aufbau und Maße als Radius ab Mitte:

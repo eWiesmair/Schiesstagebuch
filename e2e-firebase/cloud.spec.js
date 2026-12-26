@@ -1161,6 +1161,7 @@ test('Kombination mit Messpunkten und Abgleich, Kürzel und Scheibenkarte kommen
 
   const shortCodes = { weapon: { w1: 'CS2' }, caliber: { '9x19': 'K' }, range: { r1: 'FSV' }, profile: { sp_rings: 'P10' }, ammo: { a1: 'SB124' } };
   const card = { id: 'crd_1', name: 'CS2-K-FSV-1000-P10', rangeId: 'r1', weaponId: 'w1', caliber: '9 mm', distance: '1000m', profileId: 'sp_rings', ammoId: '' };
+  const ipscCard = { ...card, id: 'crd_2', name: 'CS2-K-FSV-IPMI', distance: '', profileId: 'sp_ipsc' };
 
   // Gerät A: Datensätze anlegen (direkt in der Datenbank), Cloud einrichten → hochladen
   await openApp(page);
@@ -1169,7 +1170,7 @@ test('Kombination mit Messpunkten und Abgleich, Kürzel und Scheibenkarte kommen
   const calendarSource = { url: 'https://kalender.invalid/calendar.ics' };
   await writeMeta(page, 'appointmentsEnabled', true);
   await writeMeta(page, 'calendarSource', calendarSource);
-  await writeMeta(page, 'targetCards', [card]);
+  await writeMeta(page, 'targetCards', [card, ipscCard]);
   await page.reload();
   await expect(page.locator('#viewHome')).toBeVisible();
   await setUpDevice(page, email, { first: true });
@@ -1187,7 +1188,7 @@ test('Kombination mit Messpunkten und Abgleich, Kürzel und Scheibenkarte kommen
   expect(await readMeta(page2, 'shortCodes')).toEqual(shortCodes);
   expect(await readMeta(page2, 'appointmentsEnabled')).toBe(true);
   expect(await readMeta(page2, 'calendarSource')).toEqual(calendarSource);
-  expect(await readMeta(page2, 'targetCards')).toEqual([card]);
+  expect(await readMeta(page2, 'targetCards')).toEqual([card, ipscCard]);
   await context2.close();
 });
 

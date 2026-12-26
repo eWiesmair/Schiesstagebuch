@@ -1,6 +1,6 @@
 // Scheibenkarte: vom Kürzel zum richtigen Eintrag – aus dem Treffer-Link der KI („karte=“) oder dem QR-Code der Karte
 // („#start?karte=…“). Regeln (Nutzer 2026-12-23), core/cards.js: gleicher Tag, Stand, Waffe, Kaliber, Distanz, Scheibe und Punkte
-// → dort weiter (erst der offene Eintrag, dann das Tagebuch); sonst neuer Eintrag, der offene wird vorher gespeichert.
+// (IPSC und Fallscheiben: gleiche Wertung) → dort weiter (erst der offene Eintrag, dann das Tagebuch); sonst neuer Eintrag, der offene wird vorher gespeichert.
 import { createStateFromCard, describeCard, findCardByCode, findSessionForCard, linkForCard, matchesCardOn, parseCardLink, resolveCard } from '../core/cards.js';
 import { cardFromKey } from '../core/shortCodes.js';
 import { cloneSessionToEditor, countHits, getTodayIso } from '../core/model.js';
@@ -18,7 +18,7 @@ import { openShotPlot } from './shotPlot.js';
 /** Stammdaten, auf die Karten verweisen */
 export const cardRefs = () => ({ ranges: store.customRanges, weapons: store.customWeapons, profiles: store.scoringProfiles, targets: store.targets, ammo: store.customAmmo });
 
-// Angelegte Karte zum Kürzel; ohne Karte ergibt sich die Kombination aus den fünf Teilen des Schlüssels
+// Angelegte Karte zum Kürzel; ohne Karte ergibt sich die Kombination aus den Teilen des Schlüssels
 const cardForCode = (code) => findCardByCode(store.targetCards, code) || cardFromKey(code, store.shortCodes, cardRefs());
 
 /**
@@ -54,6 +54,9 @@ async function openShotsForCard(card, link, on, { forceNew = false } = {}) {
   const result = await openEntryForCard(card, on.day, { forceNew, shots: link.shots.length });
   if (!result) return;
   const { target } = store.state;
+  if (!target) { // IPSC, Fallscheiben: kein Trefferbild, der Eintrag ist trotzdem der richtige
+    return showToast(`Karte ${card.name}: Treffer aus dem Foto gibt es nur mit Ringscheibe – bitte von Hand eintragen.${result.saved ? ` ${SAVED_NOTE}` : ''}`, { ms: 6000 });
+  }
   const intro = [`Karte ${card.name}: ${result.isNew ? 'neuer Eintrag angelegt' : 'passender Eintrag gefunden'}.`, on.note];
   if (result.saved) intro.push(SAVED_NOTE);
   if (link.code && link.code !== target.code) intro.push(`Die KI hat die Scheibe „${link.code}“ erkannt, gewertet wird mit „${target.name}“ der Karte.`);

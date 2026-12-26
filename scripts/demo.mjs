@@ -205,7 +205,7 @@ const card = { id: 'demo_t_1', rangeId: ranges[0].id, weaponId: P9.id, caliber: 
 /* ---------- Termine ---------- */
 // Titel wie in Outlook (core/appointments.js), Kürzel von oben; der erste ist am Tag des Ladens und lässt sich gleich starten
 const STAND = shortCodes.range[ranges[0].id];
-const keyOf = (weapon, caliber, distance) => buildCardKey({ rangeId: ranges[0].id, weaponId: weapon.id, caliber, distance, profileId: 'sp_rings' }, resolveShortCodes(shortCodes, refs)).key;
+const keyOf = (weapon, caliber, distance) => buildCardKey({ rangeId: ranges[0].id, weaponId: weapon.id, caliber, distance, profileId: 'sp_rings' }, resolveShortCodes(shortCodes, refs), profiles).key;
 const appointments = [
   [0, '18:00', `Training - ${keyOf(P9, '9 mm', '25m')}`],
   [5, '17:30', `Training - ${keyOf(B308, '.308 Win', '100m')}`],
@@ -227,7 +227,7 @@ const demo = {
   authorityLog: [{
     id: 'demo_b_1', date: '@-120', type: 'check', authority: 'Demo-Behörde', subject: 'Überprüfung der Verwahrung', result: 'ok', updatedAt: '@-120T12:00:00.000Z'
   }],
-  targetCards: [{ ...card, name: buildCardKey(card, resolveShortCodes(shortCodes, refs)).key }],
+  targetCards: [{ ...card, name: buildCardKey(card, resolveShortCodes(shortCodes, refs), profiles).key }],
   scoringProfiles: profiles, targets, appointments,
   entries
 };

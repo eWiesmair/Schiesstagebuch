@@ -46,10 +46,11 @@ function readTitle(title, codes, refs) {
   }
   const card = cardFromKey(place, codes, refs);
   const parts = place.split('-');
-  // Schlüssel mit einem unbekannten Teil: Der Stand (dritter Teil) gilt trotzdem
-  const range = findRange(place, codes, refs) || (parts.length === 5 ? findRange(parts[2], codes, refs) : null);
+  // Schlüssel (IPSC: vier Teile) mit einem unbekannten Teil: Der Stand (dritter Teil) gilt trotzdem
+  const named = findRange(place, codes, refs);
+  const range = named || (parts.length === 4 || parts.length === 5 ? findRange(parts[2], codes, refs) : null);
   const problem = !place ? 'Schießstand fehlt' : !range && !card ? `Schießstand „${cleanText(place, 40)}“ unbekannt`
-    : parts.length === 5 && !card ? `Schlüssel „${cleanText(place, 40)}“ nicht ganz bekannt` : '';
+    : !named && !card ? `Schlüssel „${cleanText(place, 40)}“ nicht ganz bekannt` : '';
   return { type, typeLabel: SESSION_TYPES[type].label, name, place: range ? range.name : '', range, card, problem };
 }
 
@@ -120,7 +121,7 @@ export function findSessionForAppointment(sessions, a, entry = a.entries[0], ref
   if (a.entries.length < 2) return byName(name) || byName(lower(a.name)) || (a.range && sameDay.find(s => s.rangeId === a.range.id)) || null;
   const others = a.entries.filter(e => e !== entry && e.label).map(e => lower(entryName(a, e)));
   const twin = a.entries.some(e => e !== entry && !e.label && !entry.label && findSameCard([{ ...e.card, id: 'other' }], entry.card));
-  const sameFormat = (s) => !twin || !entry.format || (s.roundsCount === entry.format.roundsCount && s.shotsPerRound === entry.format.shotsPerRound);
+  const sameFormat = (s) => !twin || !entry.format || Object.entries(entry.format).every(([key, value]) => key === 'ipsc' || s[key] === value);
   return (entry.label && byName(name)) || sameDay.find(s => matchesCardOn(s, entry.card, refs, a.date) && sameFormat(s) && !others.includes(lower(s.competitionName))) || null;
 }
 
@@ -199,7 +200,7 @@ Training - ${example}
 ${EVENT_LABEL} - ${example} - Weihnachtsfeier
 
 BESCHREIBUNG – nenne ich Angaben zum Eintrag, kommt jede in eine eigene Zeile, genau so geschrieben, wie ich sie nenne:
-- Schlüssel aus fünf Teilen, z. B. CS2-K-FSV-25-P10; bei mehreren Bewerben am selben Termin je Bewerb eine Zeile mit Bezeichnung, z. B. Bewerb 2: CS2-K-FSV-25-P10
+- Schlüssel aus fünf Teilen, z. B. CS2-K-FSV-25-P10, bei IPSC aus vier ohne Distanz, z. B. CS2-K-FSV-IPMI; bei mehreren Bewerben am selben Termin je Bewerb eine Zeile mit Bezeichnung, z. B. Bewerb 2: CS2-K-FSV-25-P10
 - einzelne Angaben: Waffe: …, Kaliber: …, Distanz: …, Wertung: …, Munition: …
 - Runden x Schuss je Runde: bei mehreren Bewerben hinter dem jeweiligen Schlüssel, z. B. Bewerb 2: CS2-K-FSV-25-P10 3x10; gilt es für alle, eine Zeile Ablauf: 3x10, bei IPSC Ablauf: 8+4 (Papierziele + Stahlziele)
 Erfinde keine Kürzel und lass weg, was ich nicht nenne.

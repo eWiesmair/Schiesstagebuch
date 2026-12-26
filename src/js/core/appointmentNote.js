@@ -1,5 +1,6 @@
 // Notiz eines Termins lesen (Nutzer 2026-12-26): Kürzel darin füllen den Eintrag vor, der übrige Text bleibt Notiz.
 //   „CS2-K-FSV-25-P10“            ganzer Schlüssel (core/shortCodes.js); mehrere Zeilen = mehrere Einträge
+//   „CS2-K-FSV-IPMI 8+4“          IPSC: Schlüssel ohne Distanz
 //   „Bewerb 2: CS2-K-FSV-25-P10“  dazu eine Bezeichnung für den Namen des Eintrags
 //   „CS2-K-FSV-25-P10 3x10“       eigener Ablauf dieses Eintrags (Nutzer 2026-12-26); ohne gilt „Ablauf:“
 //   „Waffe: CS2“                  einzelne Angabe als Kürzel oder Name (NOTE_FIELDS); gilt für alle Schlüssel der Notiz,
@@ -12,10 +13,9 @@ import {
 } from './constants.js';
 import { cleanText } from './format.js';
 import { getProfileTarget } from './profiles.js';
-import { cardFromKey, findByShortCode, findSameCard } from './shortCodes.js';
+import { cardFromKey, findByShortCode, findSameCard, looksLikeCardKey } from './shortCodes.js';
 import { describeScoredTarget, scoringOptions } from './targets.js';
 
-const KEY_PATTERN = /^[A-Z0-9]{1,6}-[A-Z0-9]{1,6}-[A-Z0-9]{1,6}-\d{1,4}(?:M\d)?-[A-Z0-9]{1,6}$/i;
 // Schlüssel und Ablauf dahinter: „… 3x10“, „…, 3 x 10“, „… (3x10)“, „… Ablauf: 3x10“
 const KEY_FORMAT = /^(\S+?)[\s,;(]+(\d[^)]*)\)?$/;
 const FORMAT_LABEL = /(\S)[\s,;(]+Ablauf\s*:?\s*(?=\d)/i;
@@ -87,8 +87,9 @@ export function readAppointmentNote(note, codes, refs) {
     const [, label = '', tail] = line.replace(FORMAT_LABEL, '$1 ').match(/^(?:(.{1,60}):\s*)?(.*)$/);
     const joined = tail.replace(/\s*[-–—]\s*/g, '-');
     const [, front = '', rawFormat = ''] = joined.match(KEY_FORMAT) || [];
-    const key = KEY_PATTERN.test(front) ? front : joined;
-    if (KEY_PATTERN.test(key) && /[A-Z]/i.test(key.replace(/M/gi, ''))) {
+    const key = looksLikeCardKey(front, codes, refs) ? front : joined;
+    const isKey = looksLikeCardKey(key, codes, refs);
+    if (isKey) {
       const card = cardFromKey(key, codes, refs);
       const format = key === front ? parseFormat(rawFormat.trim()) : null;
       if (card) out.keys.push({ label: KEY_LABELS.test(label.trim()) ? '' : cleanText(label, 60), card, format });
@@ -97,7 +98,7 @@ export function readAppointmentNote(note, codes, refs) {
       else out.problems.push(`Schlüssel „${key}“ nicht ganz bekannt`);
     }
     const field = line.match(FIELD_PATTERN);
-    if (field && !KEY_PATTERN.test(key)) {
+    if (field && !isKey) {
       const [name, read] = READ_FIELD[field[1].toLowerCase()];
       const value = read(field[2].trim(), codes, refs);
       if (value) { out.fields[name] = value; return; }
@@ -134,14 +135,15 @@ export function planEntries({ keys, fields }, { titleCard = null, range = null, 
   } else if (own.weapon && own.weapon.calibers.length === 1) own.caliber = own.weapon.calibers[0];
 
   const bases = all.length ? all.map(({ label, card, format }) => {
-    const { weapon, target, profile } = resolveCard(card, refs);
-    return { label, card, weapon, caliber: card.caliber, distance: card.distance, target, innerScoring: profile.innerScoring, profile, format };
+    const { weapon, target, profile, distance } = resolveCard(card, refs);
+    return { label, card, weapon, caliber: card.caliber, distance, target, innerScoring: profile.innerScoring, profile, format };
   }) : [{ label: '', card: null, ...own }];
 
   const { ammo, profile, format } = fields;
   const fitsAmmo = (e) => ammo && (!e.caliber || !ammo.caliber || normalizeCaliber(ammo.caliber) === normalizeCaliber(e.caliber));
-  const fitsProfile = (e) => profile && (!e.target
-    || (profile.mode === 'rings' && profile.targetId === e.target.id && (!e.innerScoring || profile.innerScoring === e.innerScoring)));
+  // Zum Schlüssel ohne Scheibe (IPSC, Fallscheiben) passt nur derselbe Wertungsmodus
+  const fitsProfile = (e) => profile && ((!e.target && (!e.card || e.profile.id === profile.id))
+    || (e.target && profile.mode === 'rings' && profile.targetId === e.target.id && (!e.innerScoring || profile.innerScoring === e.innerScoring)));
   // Wertungsart, die der Eintrag bekommt: ohne Angabe die des ersten Wertungsmodus
   const modeOf = (e) => (e.profile ? e.profile.mode : e.target ? 'rings' : ((refs.profiles || [])[0] || {}).mode || 'rings');
   const entries = bases
@@ -150,7 +152,7 @@ export function planEntries({ keys, fields }, { titleCard = null, range = null, 
     .map(e => ({ ...e, ownFormat: e.format, wanted: e.format || format }))
     .map(e => ({ ...e, format: e.wanted && e.wanted.ipsc === (e.mode === 'ipsc') ? e.wanted : null }));
   if (ammo && !entries.some(e => e.ammo)) problems.push(`Munition „${ammo.name}“ passt nicht zum Kaliber`);
-  if (profile && !entries.some(e => e.ownProfile)) problems.push(`Wertung „${profile.name}“ passt nicht zur Scheibe`);
+  if (profile && !entries.some(e => e.ownProfile)) problems.push(`Wertung „${profile.name}“ passt nicht ${all.length ? 'zum Schlüssel' : 'zur Scheibe'}`);
   // Eigener Ablauf muss passen, „Ablauf:“ wenigstens bei einem Eintrag ohne eigenen
   const shared = entries.filter(e => !e.ownFormat && e.wanted);
   const unfit = entries.find(e => e.ownFormat && !e.format) || (shared.some(e => e.format) ? null : shared[0]);

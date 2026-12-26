@@ -339,11 +339,12 @@ describe('planRemoteApply', () => {
     it('Kürzel (shortCodes) kommen vollständig an, fünfteilige Karte ungekürzt', () => {
       const codes = { weapon: { w1: 'CS2' }, caliber: { '9x19': 'K' }, range: { r1: 'FSV' }, profile: { sp_rings: 'P10' }, ammo: {} };
       const card = { id: 'k1', name: 'CS2-K-FSV-1000-P10', rangeId: 'r1', weaponId: 'w1', caliber: '9 mm', distance: '1000m', profileId: 'sp_rings', ammoId: '' };
+      const ipsc = { ...card, id: 'k2', name: 'CS2-K-FSV-IPMI', distance: '', profileId: 'sp_ipsc' }; // IPSC ohne Distanz
       const plan = planRemoteApply(withSettings({}), [
-        item('shortCodes', codes), { kind: 'card', id: 'k1', updatedAt: T1, deletedAt: null, record: card }
+        item('shortCodes', codes), { kind: 'card', id: 'k1', updatedAt: T1, deletedAt: null, record: card }, { kind: 'card', id: 'k2', updatedAt: T1, deletedAt: null, record: ipsc }
       ], NOW);
       expect(plan.skipped).toEqual([]);
-      expect(plan.meta).toEqual({ shortCodes: codes, targetCards: [card] });
+      expect(plan.meta).toEqual({ shortCodes: codes, targetCards: [card, ipsc] });
     });
 
     it('ältere Cloud-Stände ändern die Einstellung nicht', () => {
