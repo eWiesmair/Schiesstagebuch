@@ -51,7 +51,7 @@ Handy / PC (App im Browser)                                Eigenes Firebase-Proj
 
 | Datei | Rolle | DOM/Netz |
 |---|---|---|
-| `src/js/cloud/firebase.js` | **einziges** Modul mit Firebase-SDK: verbinden, anmelden, Schlüsselbund, `listRecords` (alle), `listRecordsSince` (nur Änderungen), `putRecord` (mit Basis: Prüfung per Transaktion, `sync-conflict`), `probeRules`; `demo-…`-Projekte → Emulatoren | Netz |
+| `src/js/cloud/firebase.js` | **einziges** Modul mit Firebase-SDK: verbinden, anmelden, Schlüsselbund, `listRecords` (alle), `listRecordsSince` (nur Änderungen), `readRecords` (einzelne), `putRecord` (mit Basis: Prüfung per Transaktion, `sync-conflict`), `probeRules`; `demo-…`-Projekte → Emulatoren | Netz |
 | `src/js/core/firebaseConfig.js` | Schnipsel lesen (JSON oder JS), Felder prüfen, Geräte-Code `stb1.…` kodieren/lesen | rein |
 | `src/js/core/deviceLink.js`, `core/qrCode.js` | Geräte-Link `<App-Adresse>#stb1.…` (nur Pflichtfelder, ≈ 300 Zeichen) bauen/lesen; QR-Code als SVG (`qrcode-generator`, beim Bauen eingebettet) | rein |
 | `src/js/ui/deviceLink.js` | „Weiteres Gerät verbinden“: Dialog mit QR/Link/Teilen; Link beim Öffnen (`#stb1.…`) aus der Adresse nehmen, Rückfrage, Projekt übernehmen | DOM |
@@ -151,7 +151,7 @@ Schlüssel, Lesezeiger).
 | Store `trash` | Papierkorb: `{ id, deletedAt, session }` (30 Tage) |
 | Meta `cloudConfig` | geprüfte Konfiguration `{ apiKey, authDomain, projectId, appId, storageBucket?, messagingSenderId? }` |
 | Meta `cloudKey` | `{ projectId, uid, email, key (CryptoKey, nicht exportierbar), rulesOkAt }` |
-| Meta `cloudSync` | letzter Abgleich `{ projectId, uid, at, uploaded, downloaded, cursor, fullAt }`; `cursor` = späteste gelesene `serverTime`, `fullAt` = letzter Abgleich mit vollständigem Lesen |
+| Meta `cloudSync` | letzter Abgleich `{ projectId, uid, at, uploaded, downloaded, waiting, cursor, fullAt, checkFrom, checkDue, open }`; `cursor` = späteste gelesene `serverTime`, `fullAt` = letzter Abgleich mit vollständigem Lesen, `checkFrom`/`checkDue` = ausstehende Kontrolle (ab wann lesen, wann fällig), `open` = nicht übernommene Datensätze (`kind:id`) |
 | Meta `cloudAutoSync` | `false` = automatischer Abgleich auf diesem Gerät aus (Standard: an) |
 
 Bis Datenbank-Version 1 lagen Journal und Papierkorb als je ein Meta-Wert (`syncJournal`, `trash`); das Upgrade auf
@@ -220,8 +220,12 @@ neue Konto als zuletzt abgeglichen; was aus der Cloud kommt, zeigt danach der Ab
    aktuell –, dann Einträge, Stammdaten, Journal, Papierkorb in einem Lesevorgang). Aus der Cloud – Entscheidung `planCloudRead(last, { full })`:
    - **alles** (`listRecords`): bei „Jetzt abgleichen“ und „Cloud-Stand prüfen“ (`full`), beim ersten Abgleich mit
      diesem Projekt/Benutzer, ohne Lesezeiger und wenn das letzte vollständige Lesen (`fullAt`) ≥ 7 Tage her ist;
-   - sonst **nur Änderungen** (`listRecordsSince`): Dokumente mit `serverTime >` `cursor` − 10 min (Überlappung für
-     verspätet sichtbare Schreibvorgänge; Doppelte sind harmlos). Firestore legt den Einzelfeld-Index selbst an.
+     außerdem nach dem Einrichten/Entsperren und bei mehr als 20 offenen Datensätzen (`open`) höchstens 1× am Tag;
+   - sonst **nur Änderungen** (`listRecordsSince`): Dokumente mit `serverTime >` `cursor`. Firestore legt den
+     Einzelfeld-Index selbst an. **Kontrolle:** einmal, frühestens 10 min nach der letzten neu gelesenen Änderung
+     (`checkDue`), wird ab `checkFrom` (10 min vor dieser Änderung) noch einmal gelesen, für verspätet sichtbare
+     Schreibvorgänge; Doppelte sind harmlos. Auch ein großes Hochladen wird so höchstens zweimal gelesen;
+   - dazu **einzeln** (`readRecords`) bis zu 20 offene und beim Hochladen abgelehnte Datensätze.
 2. **Vergleichen:** `compareSyncState(journal, remote, { partial, waiting })` – je `kind:id`: **hier geändert**
    (`y ≠ r`) und **Cloud geändert** (`updatedAt ≠ c`; ohne `c`: nie abgeglichen → ja, sonst Cloud neuer als `u`).
    Mit `partial` (nur Änderungen gelesen) werden nur die gelesenen Dokumente und die **ausstehenden** lokalen
@@ -258,17 +262,18 @@ neue Konto als zuletzt abgeglichen; was aus der Cloud kommt, zeigt danach der Ab
    `resource-exhausted`, `unauthenticated` brechen die Runde ab; andere (z. B. `permission-denied`, weil die Cloud
    inzwischen neuer ist) zählen als fehlgeschlagen. Erfolgreiche + „nur markieren“ → `dbMarkSynced` (auch bei Abbruch).
 6. **Abschluss:** Meta `cloudSync` schreiben, inkl. neuem Lesezeiger (`nextReadCursor`: späteste gelesene
-   `serverTime`; `fullAt` nur nach vollständigem Lesen neu). Gab es nicht entschlüsselbare, nicht übernommene
-   (Namensgleichheit) oder Stände einer neueren App-Version, wird der Lesezeiger **verworfen** → nächstes Mal wird
-   wieder alles gelesen (sonst würden diese Stände nie wieder gelesen). Ergebnistext (`describeSyncResult`, z. B. „3 hochgeladen ·
-   1 heruntergeladen · 1 in den Papierkorb“), Hinweis. Manuell: danach erneuter Vergleich für „Cloud-Stand prüfen“.
+   `serverTime`; `fullAt` nur nach vollständigem Lesen neu). Nicht entschlüsselbare, nicht übernommene
+   (Namensgleichheit), beim Hochladen abgelehnte Stände und solche einer neueren App-Version kommen nach `open` →
+   der nächste Abgleich liest nur sie erneut; sind es mehr als 20, weist der Ergebnistext auf „Jetzt abgleichen“ hin.
+   Ist gar nichts entschlüsselbar, wird der Lesestand trotzdem gemerkt (`rememberUnread`). Ergebnistext (`describeSyncResult`, z. B. „3 hochgeladen ·
+   1 heruntergeladen · 1 in den Papierkorb“), Hinweis. Manuell: Der Vergleich für „Cloud-Stand prüfen“ wird aus dem Gelesenen und dem Hochgeladenen berechnet (`withUploaded`), nicht noch einmal gelesen.
 
 ### 8.3 Nur hochladen nach dem Speichern (`pushPending`)
 
 `planPendingUpload(journal, waiting)`: alle Einträge mit `y ≠ r`, älteste zuerst, ohne wartende; nie abgeglichene
 Löschungen nur markieren. Liest keine Liste aus der Cloud (nur die Prüfung je Datensatz, 8.2 Schritt 5). Lehnen
-die Regeln einen Datensatz ab → sofort ein Abgleich (automatisch, mit Lesezeiger); bei `sync-conflict` liest dieser
-Abgleich alles (`full`) → „beide geändert“ wartet auf die Entscheidung.
+die Regeln einen Datensatz ab → sofort ein Abgleich (automatisch, mit Lesezeiger); dieser
+Abgleich liest die abgelehnten Datensätze einzeln mit → „beide geändert“ wartet auf die Entscheidung.
 
 ### 8.4 Automatischer Abgleich (`requestAutoSync` → `decideAutoSync`)
 
@@ -279,7 +284,7 @@ Voraussetzungen: Häkchen „Automatisch abgleichen“ an (Meta `cloudAutoSync`)
 | `start` | App-Start, nachdem die Verbindung steht | Abgleich (hoch + herunter) |
 | `setup` | nach „Festlegen“/„Entsperren“ des Sync-Passworts | Abgleich |
 | `enable` | Häkchen wieder eingeschaltet | Abgleich |
-| `online` | Browser-Ereignis `online` | Abgleich |
+| `online` | Browser-Ereignis `online`, höchstens alle 2 min: sonst Ausstehendes gleich hochladen, Abgleich nach Ablauf nachholen (`later`) | Abgleich |
 | `visible` | App wieder sichtbar (`visibilitychange`), höchstens alle 2 min | Abgleich |
 | `change` | Journal geändert, Änderungen ausstehend | nur hochladen, 2 s gebündelt; erst nach dem ersten Abgleich mit diesem Projekt/Benutzer |
 
@@ -287,7 +292,9 @@ Voraussetzungen: Häkchen „Automatisch abgleichen“ an (Meta `cloudAutoSync`)
 - Läuft gerade ein Abgleich, wird der neue vorgemerkt (Abgleich schlägt „nur hochladen“) und danach ausgeführt.
 - Automatisch läuft „leise“: Hinweis nur, wenn Cloud-Stände übernommen wurden; kein zweites Lesen der Cloud.
   Übernommen wird nur Eindeutiges (Nutzer 1A); „beide geändert“ und Cloud-Löschungen **warten** (8.8). Wurde beim
-  Hochladen ein `sync-conflict` gemeldet, folgt einmal ein vollständiges Lesen.
+  Hochladen ein `sync-conflict` gemeldet, werden einmal genau diese Datensätze gelesen.
+- Scheitert ein Abgleich an der Verbindung, gilt die Sperre von 2 min nicht für den nächsten Versuch.
+- Neu laden (am Handy: nach unten ziehen) ist ein App-Start und gleicht ab; ohne Neues kostet das 1 Lesevorgang.
 - Während der Abgleich-Dialog offen ist, wird kein automatischer Abgleich ausgeführt (vorgemerkt, danach).
 - Kein Timer, kein Hintergrund-Sync des Browsers: Abgleich nur, solange die App offen ist.
 
@@ -434,10 +441,10 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
   Lesevorgänge pro Tag) gelten **je Projekt = je Nutzer**. Bei Erreichen pausiert der Abgleich bis zum nächsten Tag
   (Meldung `resource-exhausted`).
 - **Lesevorgänge** (1 je gelesenem Dokument, inkl. Grabsteinen): Der automatische Abgleich liest nur Dokumente,
-  die seit dem letzten Abgleich geschrieben wurden (plus 10 min Überlappung; eine leere Antwort zählt als
-  1 Lesevorgang). Alles gelesen wird beim ersten Abgleich, spätestens alle 7 Tage, nach nicht übernommenen
-  Ständen, bei „Cloud-Stand prüfen“ und bei „Jetzt abgleichen“ – dort zweimal (Abgleich + Vergleich danach).
-  „Nur hochladen“ liest nichts.
+  die seit dem letzten Abgleich geschrieben wurden (eine leere Antwort zählt als 1 Lesevorgang), Neues nach 10 min
+  einmal zur Kontrolle, nicht Übernommenes einzeln (8.2). Alles gelesen wird beim ersten Abgleich, spätestens alle
+  7 Tage, bei „Cloud-Stand prüfen“ und bei „Jetzt abgleichen“ (je einmal). „Nur hochladen“ liest nur zur Prüfung
+  1 je Datensatz.
 - **Schreibvorgänge:** 1 je geändertem Datensatz; Erst-Upload ≈ 1 je Datensatz.
 - **Datenschutz:** Daten liegen verschlüsselt im eigenen Google-Konto des Nutzers. Der App-Herausgeber betreibt
   nichts und hat keinen Zugriff.
@@ -465,7 +472,7 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
   werden über die Emulator-REST-Schnittstellen angelegt/veröffentlicht, die Datenbank vor jedem Test geleert.
 - Abgedeckt: Einrichtung inkl. zweitem Gerät, gleichzeitiges Festlegen des Sync-Passworts auf zwei Geräten,
   automatisches Hochladen, Herunterladen auf zweitem Gerät, Löschung → Papierkorb, Datenbank-Vergleich,
-  automatischer Abgleich liest nur Änderungen / „Jetzt abgleichen“ alles, offline → Abgleich erst bei Verbindung.
+  automatischer Abgleich liest nur Änderungen / „Jetzt abgleichen“ alles (einmal), Neuladen liest nichts erneut, wackeliges Netz, offline → Abgleich erst bei Verbindung.
 - CI (`.github/workflows/ci.yml`): Lint, Unit, E2E, Laufzeit-Test, dann Java 21 + Emulator-Cache +
   `npm run test:firebase` bei jedem PR.
 - Manuell mit Emulatoren ausprobieren: `npm run build`, `npx firebase emulators:start --only auth,firestore

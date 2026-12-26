@@ -404,7 +404,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   die App, ob die Cloud inzwischen anders ist. Auch Einstellungen werden abgeglichen (MantisX- und Laser-Academy-Freigabe,
   Nachweis-Optionen, Startseite); gerätebezogen bleiben automatischer Abgleich, Cloud-Zugang, letztes Backup und Backup-Erinnerung.
   **Automatisch** (abschaltbar): beim Öffnen der App, wenn wieder eine Verbindung
-  besteht und beim Zurückkehren in die App (höchstens alle 2 min); nach dem Speichern werden die Änderungen nach ~2 s
+  besteht und beim Zurückkehren in die App (beides höchstens alle 2 min); nach dem Speichern werden die Änderungen nach ~2 s
   hochgeladen; automatisch gelesen werden nur die seit dem letzten Abgleich geänderten Datensätze („Jetzt abgleichen“
   und spätestens alle 7 Tage: alle). Offline wird nur lokal gespeichert und später abgeglichen; noch nicht hochgeladene
   Änderungen stehen unter „Jetzt abgleichen“. Im eingerichteten Zustand: **Sync-Passwort ändern**; **Cloud-Daten

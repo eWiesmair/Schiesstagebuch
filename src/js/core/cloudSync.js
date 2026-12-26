@@ -68,35 +68,82 @@ export function sanitizeRemoteRecord(raw) {
 
 /* ---------- Lesezeiger: nur Änderungen seit dem letzten Abgleich lesen ---------- */
 
-export const CLOUD_READ_OVERLAP_MS = 10 * 60 * 1000;          // Überlappung (verspätet sichtbare Schreibvorgänge)
+export const CLOUD_READ_OVERLAP_MS = 10 * 60 * 1000;          // Kontrolle: Überlappung und Wartezeit (verspätet sichtbare Schreibvorgänge)
 export const CLOUD_FULL_READ_MS = 7 * 24 * 60 * 60 * 1000;    // spätestens nach 7 Tagen wieder alles lesen
+export const CLOUD_OPEN_FULL_READ_MS = 24 * 60 * 60 * 1000;   // zu viele offene Datensätze: höchstens 1× am Tag alles lesen
+export const CLOUD_OPEN_MAX = 20;                             // bis so viele Datensätze werden einzeln gelesen
+
+const stringKeys = (list) => [...new Set((Array.isArray(list) ? list : []).filter(k => typeof k === 'string' && k))];
 
 /**
- * Ab wann die Cloud gelesen wird: ISO-Zeit (nur Dokumente mit neuerer serverTime) oder '' (alle Dokumente).
- * last: letzter Abgleich dieses Geräts mit diesem Projekt/Benutzer (CLOUD_SYNC_META_KEY) oder null.
- * Alles lesen: full (manuell „Jetzt abgleichen“), erster Abgleich, kein Lesezeiger, letzter Komplett-Abgleich zu alt.
+ * Was aus der Cloud gelesen wird: { since, keys, check }.
+ * since: ISO-Zeit (nur Dokumente mit neuerer serverTime) oder '' (alle Dokumente); keys: zusätzlich einzeln zu lesende
+ * Datensätze („kind:id“); check: Die Kontrolle ist fällig – einmal, 10 min nach der letzten neu gelesenen Änderung, wird
+ * ab checkFrom noch einmal gelesen (verspätet sichtbare Schreibvorgänge). Sonst wird Gelesenes nicht erneut gelesen.
+ * last: letzter Abgleich dieses Geräts mit diesem Projekt/Benutzer (CLOUD_SYNC_META_KEY) oder null; last.open: nicht
+ * übernommene Datensätze. keys (Option): weitere Datensätze, z. B. beim Hochladen als „inzwischen geändert“ abgelehnt.
+ * Alles lesen: full (manuell „Jetzt abgleichen“), erster Abgleich, kein Lesezeiger, letzter Komplett-Abgleich zu alt,
+ * zu viele keys; bei zu vielen offenen Datensätzen höchstens 1× am Tag.
  */
-export function planCloudRead(last, { full = false, now = Date.now() } = {}) {
-  if (full || !last) return '';
-  const cursor = time(last.cursor);
-  const fullAt = time(last.fullAt);
-  if (!cursor || !fullAt || now - fullAt >= CLOUD_FULL_READ_MS) return '';
-  return new Date(cursor - CLOUD_READ_OVERLAP_MS).toISOString();
+export function planCloudRead(last, { full = false, keys = [], now = Date.now() } = {}) {
+  const cursor = time(last && last.cursor);
+  const fullAt = time(last && last.fullAt);
+  // Ohne Angabe (Lesezeiger einer älteren App-Version) oder bei verstellter Uhr: gleich kontrollieren
+  const due = time(last && last.checkDue);
+  const check = Boolean(cursor) && (last.checkFrom === undefined
+    || (Boolean(last.checkFrom) && (now >= due || due > now + CLOUD_READ_OVERLAP_MS)));
+  const all = { since: '', keys: [], check };
+  if (full || !cursor || !fullAt || now - fullAt >= CLOUD_FULL_READ_MS) return all;
+  const open = stringKeys(last.open);
+  const tooManyOpen = open.length > CLOUD_OPEN_MAX;
+  if (tooManyOpen && now - fullAt >= CLOUD_OPEN_FULL_READ_MS) return all;
+  const single = stringKeys([...keys, ...(tooManyOpen ? [] : open)]);
+  if (stringKeys(keys).length > CLOUD_OPEN_MAX) return all;
+  const from = check ? (time(last.checkFrom) || cursor - CLOUD_READ_OVERLAP_MS) : cursor;
+  return { since: new Date(from).toISOString(), keys: single, check };
 }
 
 /**
- * Lesezeiger nach einem Abgleich: { cursor: späteste gelesene serverTime, fullAt: letzter Komplett-Abgleich }.
- * since: '' = alles gelesen. clean = false (nicht entschlüsselbar, nicht übernommen, neuere App-Version):
- * Lesezeiger verwerfen – sonst würden diese Cloud-Stände beim nächsten Abgleich nicht mehr gelesen.
+ * Lesestand nach einem Abgleich: { cursor: späteste gelesene serverTime, fullAt: letzter Komplett-Abgleich,
+ * checkFrom/checkDue: ausstehende Kontrolle (ab wann lesen, wann fällig; '' = keine), open: „kind:id“ der nicht
+ * übernommenen Datensätze }. read: Plan aus planCloudRead. unresolved: diesmal nicht übernommen (nicht entschlüsselbar,
+ * gleicher Name, neuere App-Version, beim Hochladen abgelehnt) – nur sie werden beim nächsten Abgleich erneut gelesen.
  */
-export function nextReadCursor(previous, { remoteList = [], since = '', clean = true, at }) {
-  if (!clean) return { cursor: '', fullAt: '' };
-  let max = since ? time(previous && previous.cursor) : 0;
+export function nextReadCursor(previous, { remoteList = [], read = { since: '', keys: [], check: false }, unresolved = [], at }) {
+  const before = time(previous && previous.cursor);
+  let max = read.since ? before : 0;
   remoteList.forEach(r => { max = Math.max(max, time(r && r.serverTime)); });
+
+  let checkFrom = read.check ? '' : validIso(previous && previous.checkFrom);
+  let checkDue = checkFrom ? validIso(previous.checkDue) : '';
+  if (max > before) {
+    // Neues gelesen: Kontrolle (wieder) in 10 min; eine noch ausstehende beginnt weiter an ihrer früheren Stelle
+    const from = max - CLOUD_READ_OVERLAP_MS;
+    checkFrom = new Date(checkFrom ? Math.min(time(checkFrom), from) : from).toISOString();
+    checkDue = new Date(time(at) + CLOUD_READ_OVERLAP_MS).toISOString();
+  }
+
+  const seen = new Set([...read.keys, ...remoteList.map(r => `${r.kind}:${r.id}`)]);
+  const kept = read.since ? stringKeys(previous && previous.open).filter(k => !seen.has(k)) : [];
   return {
     cursor: max ? new Date(max).toISOString() : '',
-    fullAt: since ? validIso(previous && previous.fullAt) : validIso(at)
+    fullAt: read.since ? validIso(previous && previous.fullAt) : validIso(at),
+    checkFrom,
+    checkDue,
+    open: stringKeys([...kept, ...unresolved])
   };
+}
+
+/**
+ * Cloud-Stand nach dem Hochladen: gelesene Dokumente, ergänzt um die hochgeladenen ([{ kind, id, updatedAt, deletedAt }]).
+ * Damit lässt sich nach „Jetzt abgleichen“ vergleichen, ohne die Cloud ein zweites Mal zu lesen.
+ */
+export function withUploaded(remoteList, uploaded) {
+  const byKey = new Map((remoteList || []).map(r => [`${r.kind}:${r.id}`, r]));
+  (uploaded || []).forEach(({ kind, id, updatedAt, deletedAt }) => {
+    byKey.set(`${kind}:${id}`, { kind, id, updatedAt, deletedAt: deletedAt || null, schemaVersion: SYNC_SCHEMA_VERSION, enc: '' });
+  });
+  return [...byKey.values()];
 }
 
 const emptyKindStats = () => ({ local: 0, cloud: 0, same: 0, upload: 0, download: 0, wait: 0 });
@@ -124,7 +171,7 @@ const uploadItem = (kind, id, e) => ({ kind, id, updatedAt: e.u, deletedAt: e.d 
  *   download: [remote + { expectRev }]     – expectRev: Änderungsnummer hier (0 = fehlt), Schutz beim Einspielen
  *   conflicts, cloudDeleted: [remote + { local: { rev, u, d, h } }]
  *   markOnly: [{ kind, id, rev, cloudAt }]
- *   newerApp: Anzahl Cloud-Stände aus einer neueren App-Version (nicht übernommen)
+ *   newerApp: Anzahl Cloud-Stände aus einer neueren App-Version (nicht übernommen); newerKeys: deren „kind:id“
  *   byKind:   { kind: { local, cloud, same, upload, download, wait } } – local/cloud zählen vorhandene Datensätze
  *   totals:   Summen wie byKind
  * }
@@ -137,7 +184,7 @@ export function compareSyncState(journal, remoteList, { partial = false, waiting
     if (r) remote.set(`${r.kind}:${r.id}`, r);
   });
 
-  const result = { upload: [], download: [], conflicts: [], cloudDeleted: [], markOnly: [], newerApp: 0, byKind: {}, totals: emptyKindStats(), partial };
+  const result = { upload: [], download: [], conflicts: [], cloudDeleted: [], markOnly: [], newerApp: 0, newerKeys: [], byKind: {}, totals: emptyKindStats(), partial };
   const stats = (kind) => {
     if (!result.byKind[kind]) result.byKind[kind] = emptyKindStats();
     return result.byKind[kind];
@@ -146,6 +193,7 @@ export function compareSyncState(journal, remoteList, { partial = false, waiting
   const localKeys = Object.keys(j.entries)
     .filter(key => !partial || (j.entries[key].y !== j.entries[key].r && !parked.has(key)));
   const keys = new Set([...localKeys, ...remote.keys()]);
+  const newer = (key) => { result.newerApp += 1; result.newerKeys.push(key); };
 
   [...keys].sort().forEach(key => {
     const { kind, id } = splitKey(key);
@@ -168,7 +216,7 @@ export function compareSyncState(journal, remoteList, { partial = false, waiting
       return;
     }
     if (!local) {
-      if (cloud.schemaVersion > SYNC_SCHEMA_VERSION) { result.newerApp += 1; return; }
+      if (cloud.schemaVersion > SYNC_SCHEMA_VERSION) { newer(key); return; }
       result.download.push({ ...cloud, expectRev: 0 });
       if (!cloud.deletedAt) s.download += 1;
       return;
@@ -181,7 +229,7 @@ export function compareSyncState(journal, remoteList, { partial = false, waiting
       if (pending) result.markOnly.push({ kind, id, rev: local.r, cloudAt: cloud.updatedAt });
       return;
     }
-    if (cloud.schemaVersion > SYNC_SCHEMA_VERSION) { result.newerApp += 1; return; }
+    if (cloud.schemaVersion > SYNC_SCHEMA_VERSION) { newer(key); return; }
     let cloudChanged;
     if (local.c) cloudChanged = time(local.c) !== tCloud;
     else if (local.y) cloudChanged = tCloud > tLocal; // älteres Journal: Basis unbekannt → wie bisher nach Zeit
@@ -405,7 +453,7 @@ export function describeSyncBadge({
 // Ergebnis eines Abgleichs als kurzer Text
 export function describeSyncResult({
   uploaded = 0, downloaded = 0, trashed = 0, skippedName = 0, skippedKind = 0, failed = 0, newerApp = 0, tooLarge = 0,
-  waiting = 0, conflicted = 0
+  waiting = 0, conflicted = 0, open = 0
 } = {}) {
   const parts = [];
   if (uploaded) parts.push(`${uploaded} hochgeladen`);
@@ -416,6 +464,8 @@ export function describeSyncResult({
   if (skippedName) parts.push(`${skippedName} nicht übernommen (gleicher Name, andere ID – bitte einen umbenennen)`);
   if (skippedKind) parts.push(`${skippedKind} nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)`);
   if (newerApp) parts.push(`${newerApp} aus neuerer App-Version – bitte App aktualisieren`);
+  // Früher nicht übernommen und zu viele, um sie bei jedem Abgleich einzeln zu lesen (planCloudRead)
+  if (open) parts.push(`${plural(open, 'Datensatz', 'Datensätze')} noch nicht übernommen – „Jetzt abgleichen“ versucht es erneut`);
   // Zu groß (verschlüsselt ≥ MAX_ENC_LENGTH): ein erneuter Abgleich hilft nicht – der Eintrag bleibt nur lokal
   if (tooLarge) parts.push(`${plural(tooLarge, 'Datensatz ist', 'Datensätze sind')} zu groß für die Cloud – nur lokal, bitte per JSON-Backup sichern (Einträge mit weniger Durchgängen/Daten aufteilen)`);
   if (failed) parts.push(`${failed} fehlgeschlagen – bitte erneut abgleichen`);
@@ -441,7 +491,7 @@ export function summarizeLocalJournal(journal) {
 
 export const AUTO_SYNC_META_KEY = 'cloudAutoSync';     // false = automatischer Abgleich auf diesem Gerät aus
 export const AUTO_SYNC_DEBOUNCE_MS = 2000;              // nach dem Speichern: kurz warten (mehrere Änderungen bündeln)
-export const AUTO_SYNC_RESUME_MS = 2 * 60 * 1000;       // App wieder sichtbar: höchstens alle 2 min ein voller Abgleich
+export const AUTO_SYNC_RESUME_MS = 2 * 60 * 1000;       // App wieder sichtbar bzw. wieder online: höchstens alle 2 min ein voller Abgleich
 
 /**
  * Noch nicht abgeglichene Änderungen laut Journal – zum schnellen Hochladen ohne Lesen der Cloud.
@@ -477,7 +527,8 @@ export function isAccountSwitch(last, { projectId, uid } = {}) {
 
 /**
  * Soll jetzt automatisch abgeglichen werden? Liefert 'full' (Cloud lesen + abgleichen; gelesen werden nur die Änderungen
- * seit dem Lesezeiger, siehe planCloudRead), 'push' (nur hochladen) oder null.
+ * seit dem Lesezeiger, siehe planCloudRead), 'push' (nur hochladen), 'later' (wieder online kurz nach dem letzten Abgleich:
+ * nach Ablauf der 2 min nachholen, Ausstehendes gleich hochladen) oder null.
  * reason: 'start' | 'setup' | 'enable' | 'online' | 'visible' | 'change'
  * synced: auf diesem Gerät schon einmal mit diesem Projekt voll abgeglichen
  */
@@ -485,6 +536,8 @@ export function decideAutoSync({ reason, enabled, ready, online, synced, lastAtt
   if (!enabled || !ready || !online) return null;
   // Nach dem Speichern nur hochladen – und erst, wenn der erste (ggf. bestätigte) Abgleich gelaufen ist
   if (reason === 'change') return synced ? 'push' : null;
-  if (reason === 'visible' && now - lastAttemptAt < AUTO_SYNC_RESUME_MS) return null;
+  const recent = now - lastAttemptAt < AUTO_SYNC_RESUME_MS;
+  if (reason === 'visible' && recent) return null;
+  if (reason === 'online' && recent) return 'later'; // wackeliges Netz: nicht bei jedem „wieder online“ lesen
   return 'full';
 }
