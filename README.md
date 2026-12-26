@@ -432,9 +432,10 @@ Ballistik-Rechner – Anfrage an `api.open-meteo.com` mit dem auf ~1 km gerundet
 Auf der GitHub-Seite hält ein Service Worker die App offline bereit. Die App-Seite selbst wird bei
 Internetverbindung immer frisch geladen, Updates sind also nach einmal Neuladen sichtbar.
 
-**Über die App** (Startseite unten bzw. Einstellungen → „Über die App“) zeigt in drei Klapp-Karten
+**Über die App** (Startseite unten bzw. Einstellungen → „Über die App“) zeigt in Klapp-Karten
 Version & Update (Prüfsumme der App, Stand = Datum des Commits, Änderung = Commit/PR mit Link),
-Datenformat (Einträge, Backup, Datenbank) und Umgebung & Hilfe (Browser, Läuft als, Offline, Quellcode), je Angabe eine Zeile. „Nach Update suchen“
+Datenformat (Einträge, Backup, Datenbank) und Umgebung & Hilfe (Browser, Läuft als, Offline, Quellcode), je Angabe eine Zeile; dazu Urheberrecht & Nutzung,
+Datenschutz und Fremde Bestandteile (mit allen Lizenztexten, auch offline). „Nach Update suchen“
 vergleicht mit der veröffentlichten `version.json`; auf der GitHub-Seite geschieht das automatisch beim Start
 (höchstens alle 30 Minuten) und ein Hinweis bietet „Neu laden“ an. Die lokale Datei prüft nur auf Knopfdruck
 und verweist bei einer neueren Version auf die Webseite. „Infos kopieren“ liefert alle Angaben als Text für
@@ -607,6 +608,8 @@ src/
                       events.js = Navigation und Escape; modal.js Fenster öffnen/schließen (✕, Zurück-Taste, Escape, Fokus)
 scripts/build.mjs     baut dist/: bündelt die App in eine Datei (esbuild + Tailwind CLI + Base64-Schriften), sw.js,
                       version.json (Version, Commit, Datum, PR – auch in <meta name="app-build"> der App), public/
+scripts/licenses.mjs  Lizenzen der eingebetteten Schriften und Bibliotheken (THIRD_PARTY), Texte für „Über die App“; scripts/licenses/ =
+                      Texte, die ein Paket nicht mitliefert. Der Build bricht ab, wenn ein eingebettetes Paket keinen Eintrag hat
 scripts/demo.mjs      erzeugt die Demo-Daten public/vorlagen/demo.json (erfunden, fester Startwert)
 scripts/icons.mjs     erzeugt die PNG-App-Icons (192, 512, maskable, Apple 180) aus public/icons/icon.svg
 scripts/serve.mjs     kleiner Webserver für dist/ (Tests mit Firebase; als Datei ist Firebase abgeschaltet)
@@ -621,3 +624,12 @@ e2e-perf/             Laufzeit-Test mit 5000 Einträgen (npm run test:perf, Gren
 firebase.json, firebase/  Emulator-Einstellungen und Startregeln (alles gesperrt, wie ein neues Projekt)
 docs/                 Anleitungen und Konzepte (siehe „Dokumentation“)
 ```
+
+## Urheberrecht & Nutzung
+
+© 2026 eWiesmair. Alle Rechte vorbehalten. Die App darf privat kostenlos genutzt werden. Code und Gestaltung kopieren,
+ändern oder weiterverbreiten nur mit schriftlicher Zustimmung, Einzelheiten in [LICENSE](LICENSE). Kontakt über
+[GitHub Issues](https://github.com/eWiesmair/Schiesstagebuch/issues).
+
+Fremde Bestandteile unter eigenen Lizenzen: Inter und Barlow Condensed (OFL 1.1), Firebase (Apache 2.0), idb (ISC),
+tslib (0BSD), qrcode-generator und Tailwind CSS (MIT), Wetterdaten von [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).

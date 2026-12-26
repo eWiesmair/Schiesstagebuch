@@ -46,7 +46,8 @@
           <details id="balWeather" class="rounded-xl bg-tactical-950 border border-white/10 px-3 py-2">
             <summary class="cursor-pointer min-h-[36px] flex items-center text-sm font-semibold text-white"><span id="balWeatherSummary"></span></summary>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-              <p id="balWeatherSource" class="text-[11px] text-slate-400 min-w-0 flex-1"></p>
+              <p class="text-[11px] text-slate-400 min-w-0 flex-1"><span id="balWeatherSource"></span>
+                <span id="balWeatherCredit" class="hidden">Wetterdaten: <a class="font-semibold text-gold-300 hover:text-white hover:underline" href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), gerundet.</span></p>
               <button id="btnBalFetchWeather" type="button" class="min-h-[40px] inline-flex items-center gap-1.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-sm font-bold transition active:scale-95">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v3M4.9 4.9l2.1 2.1M2 12h3M19.1 4.9 17 7"/><path d="M7 17a5 5 0 1 1 9.6-2H18a3 3 0 0 1 0 6H8a3 3 0 0 1-1-5.8"/></svg>Wetter holen</button>
             </div>

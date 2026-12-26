@@ -33,7 +33,7 @@ describe('Schusstafel zum Mitnehmen: Inhalt', () => {
   it('Kopf: Kombination, Fleck, Wetter mit Quelle, Wind, Datum', () => {
     const card = base();
     expect(card.title).toBe('Testbüchse · Testoptik · Testmunition');
-    expect(card.meta).toEqual(['Fleck 100 m', '6 °C · 968 hPa · 82 % (online 14:30)', 'Wind 4,0 m/s voll von rechts (3 Uhr)', '18.12.2026']);
+    expect(card.meta).toEqual(['Fleck 100 m', '6 °C · 968 hPa · 82 % (Open-Meteo.com 14:30)', 'Wind 4,0 m/s voll von rechts (3 Uhr)', '18.12.2026']);
     expect(base({ weather: { ...WEATHER, humidity: null, source: 'zero' }, wind: { speed: 0, clock: 3 }, lookAngleDeg: -8 }).meta)
       .toEqual(['Fleck 100 m', '6 °C · 968 hPa (Fleck-Wetter)', 'kein Wind', 'Winkel −8°', '18.12.2026']);
     expect(base({ weather: { ...WEATHER, source: 'own' }, zeroM: null }).meta[0]).toBe('6 °C · 968 hPa · 82 %');

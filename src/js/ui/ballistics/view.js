@@ -75,8 +75,9 @@ function renderInputs(combo) {
   byId('balWeatherSummary').textContent = `Wetter ${weatherText(w)}`
     + (state.lookAngleDeg ? ` · Winkel ${formatFixed(state.lookAngleDeg, 0)}°` : '');
   byId('balWeatherSource').textContent = state.weatherAt
-    ? `Wetter von ${weatherClock(state.weatherAt)} Uhr (Open-Meteo, ~1 km) – änderbar.`
+    ? `Wetter von ${weatherClock(state.weatherAt)} Uhr (~1 km) – änderbar.`
     : w.fromZero ? 'Fleck-Wetter der Kombination. „Wetter holen“ fragt den Wetterdienst für deinen Standort.' : 'Eigene Eingabe.';
+  byId('balWeatherCredit').classList.toggle('hidden', !state.weatherAt);
   byId('btnBalZeroWeather').classList.toggle('hidden', w.fromZero);
 
   const optic = opticOf(combo);

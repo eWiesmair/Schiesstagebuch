@@ -37,6 +37,23 @@ test('Über die App: Version, Stand und Datenformat sichtbar', async ({ page }) 
   await expect(page.locator('#pngAppVersion')).toHaveText(`App-Version ${info.version}`);
 });
 
+test('Urheberrecht, Datenschutz und fremde Bestandteile', async ({ page }) => {
+  await openAbout(page);
+  await openCard(page, 'aboutLegalCard');
+  await expect(page.locator('#aboutLegalCardBody')).toContainText('© 2026 eWiesmair. Alle Rechte vorbehalten.');
+  await expect(page.locator('#aboutContactLink')).toHaveAttribute('href', 'https://github.com/eWiesmair/Schiesstagebuch/issues');
+  await openCard(page, 'aboutPrivacyCard');
+  await expect(page.locator('#aboutPrivacyCardBody')).toContainText('kein Besucherzähler');
+  await openCard(page, 'aboutThirdPartyCard');
+  await expect(page.locator('#aboutThirdPartyCardBody a', { hasText: 'Open-Meteo.com' })).toHaveAttribute('href', 'https://open-meteo.com/');
+  await expect(page.locator('#aboutLicenseTexts')).toBeHidden();
+  await page.click('#aboutLicenses summary');
+  await expect(page.locator('#aboutLicenseTexts')).toBeVisible();
+  await expect(page.locator('#aboutLicenseTexts')).toContainText('SIL OPEN FONT LICENSE');
+  // Lange Zeilen (Adressen) dürfen die Seite nicht verbreitern
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
 test('Nach Update suchen: gleiche Version ist aktuell', async ({ page }) => {
   await page.route(PUBLISHED, route => route.fulfill({ json: built() }));
   await openAbout(page);

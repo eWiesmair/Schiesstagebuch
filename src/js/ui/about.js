@@ -82,6 +82,7 @@ export function renderAboutCard() {
   byId('aboutOffline').textContent = env.offline || '';
   byId('aboutOfflineRow').classList.toggle('hidden', !env.offline);
   byId('aboutRepoLink').href = REPO_URL;
+  byId('aboutContactLink').href = `${REPO_URL}/issues`;
 
   const [badgeText, badgeTone] = BADGES[store.update.status] || BADGES.idle;
   setSectionSummary('aboutCard', badgeText, badgeTone);
