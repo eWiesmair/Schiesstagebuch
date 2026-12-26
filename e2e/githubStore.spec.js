@@ -49,11 +49,12 @@ test('Verbinden, Zeitplan anlegen, Termine kommen danach beim Öffnen von selbst
   // Datei angelegt, GitHub hat noch nicht geholt
   fake.put(SCHEDULE_FILE, SCHEDULE_TEXT);
   await page.click('#btnGithubScheduleDone');
-  await expect(page.locator('#toast')).toContainText('GitHub holt den Kalender gerade');
+  await expect(page.locator('#githubCalendarStatus')).toHaveText('GitHub holt den Kalender …');
+  await expect(page.locator('#btnGithubFetch')).toBeDisabled();
   await expect(page.locator('#githubSchedule')).toBeHidden();
   fake.put('termine.ics', ics('Veranstaltung - Vereinsheim - Reinigungstag'));
-  await page.click('#btnGithubFetch');
-  await expect(page.locator('#toast')).toContainText('1 Termin geholt');
+  await expect(page.locator('#toast')).toContainText('1 Termin geholt', { timeout: 10_000 }); // kommt von selbst
+  await expect(page.locator('#btnGithubFetch')).toBeEnabled();
   await expect(page.locator('#githubCalendarStatus')).toContainText('1 kommender Termin');
 
   // Stand älter als 6 Stunden: beim Öffnen von selbst, ohne Hinweis
@@ -165,4 +166,70 @@ test('Falsche Angaben und öffentliches Repo werden abgelehnt; abgelaufener Schl
   const text = (await import('node:fs')).readFileSync(await download.path(), 'utf8');
   expect(text).toContain('appointmentsEnabled');
   expect(text).not.toContain('github_pat_');
+});
+
+test('„Aktualisieren“ lässt GitHub sofort holen: Neues kommt von selbst, auch nach einem Neustart; ohne Änderung ein Hinweis', async ({ page }) => {
+  const fake = createGithubFake();
+  await page.clock.install();
+  await useGithubFake(page, fake);
+  await enableAppointments(page);
+  await page.click('#btnSettingsBack');
+  await openSettingsPage(page, 'github');
+  fake.put(SCHEDULE_FILE, SCHEDULE_TEXT);
+  fake.put('kalender.json', JSON.stringify({ url: LINK }));
+  fake.put('termine.ics', ics('Veranstaltung - Vereinsheim - Reinigungstag'));
+  await connectGithub(page, fake);
+  await expect(page.locator('#githubCalendarStatus')).toContainText('1 kommender Termin');
+  expect(fake.files['kalender.json']).not.toContain('requestedAt'); // von selbst wird nur gelesen
+  await goHome(page);
+  await page.click('#homeAppointmentsAll');
+  const button = page.locator('#btnAppointmentsRefresh');
+  const state = page.locator('#appointmentsStatus');
+  const rows = page.locator('#appointmentsList button');
+  const requests = () => fake.commits.filter(c => c.path === 'kalender.json' && c.text.includes('requestedAt')).length;
+  const savedRun = () => page.evaluate(() => new Promise(resolve => {
+    const req = indexedDB.open('SchiessTagebuchDB');
+    req.onsuccess = () => {
+      const get = req.result.transaction('meta').objectStore('meta').get('appointmentsCache');
+      get.onsuccess = () => { req.result.close(); resolve(Boolean(get.result.value.run)); };
+    };
+  }));
+
+  // Neues gefunden
+  await button.click();
+  await expect(button).toHaveText('Wird geholt …');
+  await expect(button).toBeDisabled();
+  await expect(state).toContainText('GitHub holt den Kalender … Bisher: Stand');
+  await expect.poll(savedRun).toBe(true);
+  expect(requests()).toBe(1);
+  await page.clock.runFor(6000);
+  await expect(button).toBeDisabled();
+  await expect(rows).toHaveCount(1); // Liste bleibt
+  fake.put('termine.ics', ics('Veranstaltung - Vereinsheim - Reinigungstag', 'Veranstaltung - Vereinsheim - Weihnachtsfeier'));
+  await expect(async () => { await page.clock.runFor(5000); await expect(rows).toHaveCount(2, { timeout: 200 }); }).toPass({ timeout: 10_000 });
+  await expect(page.locator('#toast')).toContainText('Kalender aktualisiert – 2 Termine geholt');
+  await expect(button).toHaveText('Aktualisieren');
+  await expect(state).toHaveText(/^Stand /);
+
+  // App beim Warten geschlossen: nach dem Öffnen gleich nachsehen, obwohl der Stand frisch ist
+  await button.click();
+  await expect.poll(savedRun).toBe(true);
+  expect(requests()).toBe(2);
+  fake.put('termine.ics', ics('Veranstaltung - Vereinsheim - Sommerfest'));
+  await page.reload();
+  await expect(page.locator('#homeAppointmentsList')).toContainText('Sommerfest');
+
+  // Nichts Neues: nach 2 Minuten Hinweis, danach geht es wieder
+  await page.click('#homeAppointmentsAll');
+  await button.click();
+  await expect.poll(savedRun).toBe(true);
+  await expect(async () => { await page.clock.runFor(30_000); await expect(state).toContainText('Keine Änderung gefunden', { timeout: 200 }); }).toPass({ timeout: 10_000 });
+  await expect(button).toBeEnabled();
+  await expect(rows).toHaveCount(1);
+
+  // Schlüssel abgelaufen: Hinweis, nichts bleibt gesperrt
+  fake.token = 'github_pat_22BBBBBBBBBBBBBBBBBBBB';
+  await button.click();
+  await expect(page.locator('#toast')).toContainText('ungültig oder abgelaufen');
+  await expect(button).toBeEnabled();
 });

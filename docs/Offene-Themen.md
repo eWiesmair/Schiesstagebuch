@@ -28,7 +28,7 @@ Angaben, die fehlen:
 
 ### GitHub-Ablage
 - Verbinden mit echtem Schlüssel und Abholen des Kalenders klappen (2026-12-25). Am echten Repo noch zu prüfen: täglicher Lauf, Backup und Öffnen eines älteren Stands, Einrichten eines zweiten Geräts,
-  vorausgefüllte GitHub-Seiten.
+  vorausgefüllte GitHub-Seiten, „Aktualisieren“ (Dauer bis zum Ergebnis; ob Outlook Änderungen sofort in den ICS-Link stellt).
 
 ### Ballistik Phase 4
 - Offen aus Phase 2 und 3: Abgleich auch für Seite/Wind (heute nur Höhe), Turm-Faktor, V0-Messreihen (Chrono), Coriolis, aerodynamischer Sprung, Handy-Sensoren.

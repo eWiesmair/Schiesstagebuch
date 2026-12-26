@@ -4,7 +4,7 @@ import {
 } from '../core/githubStore.js';
 import { store } from '../store.js';
 import { copyText } from './about.js';
-import { calendarStatusText, fetchAppointments } from './appointments.js';
+import { calendarStatusText, fetchAppointments, renderFetchButton } from './appointments.js';
 import { setSectionSummary } from './collapsible.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
@@ -46,6 +46,7 @@ export function renderGithubPage() {
   show('githubCalendarReady', on && (scheduled || !url));
   show('githubCalendarNoLink', on && !url);
   byId('githubCalendarStatus').textContent = calendarStatusText();
+  renderFetchButton(byId('btnGithubFetch'), 'Termine holen');
   renderGithubBackup();
 }
 

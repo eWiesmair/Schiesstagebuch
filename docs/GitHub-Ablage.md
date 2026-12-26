@@ -23,8 +23,11 @@ In der App: **Einstellungen → GitHub-Ablage**. Die Knöpfe dort öffnen GitHub
    „Erledigt“. Ist das Textfeld bei GitHub leer: „Text kopieren“ und dort einfügen, Dateiname `.github/workflows/termine.yml`.
 
 Nach ein paar Minuten liegt der Kalender in der Ablage. Danach holt die App ihn beim Öffnen, wenn ihr Stand älter als 6 Stunden ist.
-Der Zeitplan läuft täglich am frühen Morgen, bei GitHub manchmal verspätet, dazu gleich nach einem neuen Kalender-Link. Soll eine Änderung sofort
-da sein: im Repo unter *Actions* → „Termine holen“ → „Run workflow“, danach in der App „Termine holen“.
+Der Zeitplan läuft täglich am frühen Morgen, bei GitHub manchmal verspätet, dazu gleich nach einem neuen Kalender-Link.
+
+**Änderung sofort holen:** In der App bei den Terminen „Aktualisieren“ tippen (oder „Termine holen“ in den Einstellungen). Die App stößt den Zeitplan an, indem sie
+einen Zeitstempel in `kalender.json` schreibt, und zeigt Neues von selbst. Schlüssel und Zeitplan musst du dafür nicht ändern. Kommt 2 Minuten lang nichts Neues,
+steht dort „Keine Änderung gefunden“: Dann hat sich im Kalender nichts geändert, oder der Lauf ist fehlgeschlagen (im Repo unter *Actions* zu sehen).
 
 ## Weiteres oder neues Gerät
 
@@ -57,7 +60,7 @@ Das bisherige Gerät legt das Firebase-Projekt beim Verbinden oder beim nächste
 
 | Datei | Inhalt | schreibt |
 |---|---|---|
-| `kalender.json` | dein ICS-Link | App |
+| `kalender.json` | dein ICS-Link, nach „Aktualisieren“ auch der Zeitpunkt | App |
 | `backup.json` | Backup, verschlüsselt; lesbar sind nur Zeitpunkt und Zahl der Einträge | App |
 | `cloud.json` | dein Firebase-Projekt (nicht geheim), keine E-Mail und keine Passwörter | App |
 | `termine.ics` | Kopie des Kalenders, unverschlüsselt | Zeitplan, nur bei Änderungen, oder du selbst |
@@ -80,9 +83,9 @@ GitHub behält ältere Stände dieser Dateien im Verlauf. Ganz weg sind sie erst
 | Schlüssel-Symbol oben rechts, „ungültig oder abgelaufen“ | neuen Schlüssel erstellen und auf der Seite GitHub-Ablage einfügen |
 | „darf hier nicht schreiben“ | dem Schlüssel *Contents: Read and write* geben |
 | „Repo nicht gefunden“ | Name prüfen; der Schlüssel muss für dieses Repo gelten |
-| „GitHub holt den Kalender gerade“ über längere Zeit | im Repo unter *Actions* nachsehen, ob „Termine holen“ rot ist; meist stimmt der ICS-Link nicht mehr |
+| „Keine Änderung gefunden“ oder „Noch kein Kalender angekommen“, obwohl etwas da sein müsste | im Repo unter *Actions* nachsehen, ob „Termine holen“ rot ist; meist stimmt der ICS-Link nicht mehr |
 | „Backup fällig“ trotz Ablage | Das Backup klappt seit mindestens 3 Tagen nicht; „Jetzt sichern“ nennt den Grund |
 | Termine veraltet | wie oben; GitHub schickt bei einem fehlgeschlagenen Lauf in der Regel eine E-Mail |
 
-Kostenlos sind bei privaten Repos 2.000 Minuten im Monat, der Zeitplan braucht rund 30.
+Kostenlos sind bei privaten Repos 2.000 Minuten im Monat, der Zeitplan braucht rund 30, jedes „Aktualisieren“ etwa eine.
 Kalenderdatei von Hand wählen geht weiterhin (Einstellungen → Funktionen → Termine).
