@@ -111,7 +111,7 @@ users/{uid}/records/{kind:id}     {
   updatedAt,                       // Timestamp: Änderungszeit aus dem Journal – entscheidet Konflikte
   deletedAt,                       // Timestamp oder null (Grabstein)
   serverTime,                      // serverTimestamp(): Lesezeiger „was ist seit dem letzten Abgleich neu?“ (8.2)
-  schemaVersion,                   // Datenformat der schreibenden App (SESSION_SCHEMA_VERSION, derzeit 11)
+  schemaVersion,                   // Datenformat der schreibenden App (SESSION_SCHEMA_VERSION, derzeit 12)
   deviceId,                        // Geräte-ID aus dem Journal
   enc                              // Base64: IV + Chiffrat ('' bei Grabstein)
 }
@@ -124,7 +124,7 @@ Gelöschte Datensätze bleiben als Grabstein (`deletedAt`, `enc: ''`) dauerhaft 
 
 | `kind` | lokale Quelle (IndexedDB) | Anzeige |
 |---|---|---|
-| `session` | Store `sessions` (ab Schema 10 Scheibe nur mit Maßen, Punkte in `innerScoring`/`ringMax`; Laser-Academy-Durchgänge mit `laser`/`laserShots`, MantisX-Durchgänge mit `mantisShots`; ältere App-Versionen verwerfen diese Felder, wenn sie den Eintrag neu speichern) | Einträge |
+| `session` | Store `sessions` (ab Schema 10 Scheibe nur mit Maßen, Punkte in `innerScoring`/`ringMax`; Laser-Academy-Durchgänge mit `laser`/`laserShots`, MantisX-Durchgänge mit `mantisShots`; ab Schema 12 `feeling` (Gefühl 1–5, fehlt ohne Angabe); ältere App-Versionen verwerfen diese Felder, wenn sie den Eintrag neu speichern) | Einträge |
 | `weapon` | Meta `customWeapons` (mit Funktion „Ballistik“ zusätzlich `barrels`: Laufdaten je Kaliber; mit Wartung `maintenance`, `shotsBefore`, `cleanAfterShots`, `cleanAfterMonths`, ab Schema 8) | Waffen |
 | `ammo` | Meta `customAmmo` (mit Funktion „Ballistik“ zusätzlich `ballistics`: BC, Modell, Geschoss, Testlauf, Temperatur-Einfluss) | Munition |
 | `optic` | Meta `customOptics` (Optiken der Funktion „Ballistik“; ältere App-Versionen melden die Art als unbekannt) | Optiken |

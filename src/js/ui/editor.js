@@ -4,6 +4,7 @@ import { isShootingSession } from '../core/sessionType.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
 import { renderSetupUI } from './editorSetup.js';
+import { renderFeelingCard } from './feeling.js';
 import { renderRoundsUI } from './hits.js';
 import { renderCanvas } from './preview.js';
 import { renderSensorMoveUI } from './sensor.js';
@@ -61,6 +62,7 @@ export function renderTabsUI() {
       active ? 'bg-tactical-800 text-gold-400 shadow-sm border border-white/10' : 'text-slate-400 hover:text-slate-200'
     ].join(' ');
   });
+  renderFeelingCard(); // Lage je Reiter
 }
 
 export function renderAllEditorUI() {

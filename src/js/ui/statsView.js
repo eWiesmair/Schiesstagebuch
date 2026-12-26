@@ -1,18 +1,20 @@
 // Analyse: Übersicht der Disziplinen (Waffe + Kaliber + Distanz + Scheibe, nie gemischt) und Detailseite einer Disziplin
-// mit Einschätzung, Trefferlage, Verlauf, Serien und Munition. Rechnen und Texte: core/disciplines.js.
+// mit Einschätzung, Trefferlage, Verlauf, Serien, Munition und Gefühl. Rechnen und Texte: core/disciplines.js.
 import { formatCount, formatShortDate, escapeHtml, plural } from '../core/format.js';
 import { getCompetitionName } from '../core/competition.js';
 import { aggregateByWeapon } from '../core/analysis.js';
 import {
-  averageValue, collectPlot, compareAmmo, describeDiscipline, disciplineTrend, filterDiscipline, getMetric, groupByDiscipline, maxValue,
+  averageValue, collectPlot, compareAmmo, compareFeelings, describeDiscipline, disciplineTrend, filterDiscipline, getMetric, groupByDiscipline, maxValue,
   measuredItems, seriesAverages, shortVerdict
 } from '../core/disciplines.js';
+import { feelingLabel, getFeeling } from '../core/feeling.js';
 import { getSessionType } from '../core/sessionType.js';
 import { getViewRadius, ringRadius } from '../core/shotPlot.js';
 import { aggregateYearly, TREND_CHART_YEARLY_FROM } from '../core/trend.js';
 import { store } from '../store.js';
 import { addLine, byId, setChipOn } from './dom.js';
 import { openEntryView } from './entryView.js';
+import { feelingFace } from './feelingFace.js';
 import { renderLineChart } from './lineChart.js';
 import { registerView, switchView } from './router.js';
 import { renderTargetPreview, renderTargetSvg } from './targetSvg.js';
@@ -171,7 +173,8 @@ function entryPoint(metric, { session: s, value }) {
   const diamond = getSessionType(s) === 'competition';
   const name = diamond ? getCompetitionName(s) : '';
   const date = formatShortDate(s.date);
-  return { value, label: date, id: s.id, diamond, title: [date, diamond ? `Bewerb${name ? `: ${name}` : ''}` : '', `${metric.label} ${metric.format(value)}`].filter(Boolean).join(' · ') };
+  const feeling = getFeeling(s);
+  return { value, label: date, id: s.id, diamond, icon: feeling ? feelingFace(feeling, 18) : '', title: [date, diamond ? `Bewerb${name ? `: ${name}` : ''}` : '', `${metric.label} ${metric.format(value)}`, feeling ? `Gefühl: ${feelingLabel(feeling)}` : ''].filter(Boolean).join(' · ') };
 }
 
 function renderTrendChart(discipline) {
@@ -196,7 +199,7 @@ function renderTrendChart(discipline) {
     return;
   }
   const points = items.map(i => entryPoint(metric, i));
-  byId('chartHint').textContent = `Punkt antippen öffnet den Eintrag.${points.some(p => p.diamond) ? ' Raute = Bewerb.' : ''}`;
+  byId('chartHint').textContent = `Punkt antippen öffnet den Eintrag.${points.some(p => p.diamond) ? ' Raute = Bewerb.' : ''}${points.some(p => p.icon) ? ' Gesicht = Gefühl.' : ''}`;
   drawChart(container, discipline, points, `Verlauf ${metric.label} je Eintrag`);
 }
 
@@ -225,6 +228,20 @@ function renderAmmo(discipline) {
     </tr>`).join('');
 }
 
+function renderFeelings(discipline) {
+  const metric = getMetric(discipline);
+  const { rows, text } = compareFeelings(discipline);
+  byId('statsFeeling').classList.toggle('hidden', rows.length < 2);
+  byId('statsFeelingMetric').textContent = metric.label;
+  byId('statsFeelingText').textContent = text;
+  byId('statsFeelingBody').innerHTML = rows.map(r => `
+    <tr>
+      <td class="py-2.5 pr-2 font-semibold text-white"><span class="flex items-center gap-2">${feelingFace(r.feeling, 22)}${r.label}</span></td>
+      <td class="${CELL} text-slate-300">${r.count}</td>
+      <td class="${CELL} pr-0 font-bold text-gold-400">${metric.format(r.value)}</td>
+    </tr>`).join('');
+}
+
 function renderDetail(whole) {
   const discipline = filterDiscipline(whole, store.statsDetail.type);
   const trend = disciplineTrend(discipline);
@@ -236,6 +253,7 @@ function renderDetail(whole) {
   renderPlot(discipline, trend, items);
   renderTrendChart(discipline);
   renderSeries(discipline, items);
+  renderFeelings(discipline);
   renderAmmo(discipline);
 }
 

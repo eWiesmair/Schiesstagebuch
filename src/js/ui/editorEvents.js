@@ -2,6 +2,7 @@
 import { getTargetPlan, getTodayIso, normalizeRows } from '../core/model.js';
 import { getRoundsCount, getShotsPerRound } from '../core/scoring.js';
 import { store } from '../store.js';
+import { bindFeelingEvents } from './feeling.js';
 import { selectAmmoById } from './ammo.js';
 import { deleteWithUndo } from './dialogs.js';
 import { applyFormat, applyIpscFormat, renderDisciplineUI, setWithFormat, updateCompetitionField } from './discipline.js';
@@ -86,6 +87,7 @@ export function bindEditorEvents() {
   });
   byId('inputWithFormat').addEventListener('change', (e) => setWithFormat(e.target.checked));
   bindSensorEvents();
+  bindFeelingEvents();
   [['inputPaperTargets', 'paperTargets'], ['inputHitsPerPaper', 'hitsPerPaper'], ['inputSteelTargets', 'steelTargets']].forEach(([id, key]) => {
     byId(id).addEventListener('change', (e) => applyIpscFormat({ [key]: e.target.value }));
   });

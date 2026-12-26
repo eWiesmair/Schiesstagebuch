@@ -63,6 +63,10 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Trefferlage: mittlerer Abstand statt Streukreis (der wächst mit der Schusszahl). „Gewandert“ und „mittig gesetzt“ erst ab 15 Treffern und über
   dem Zufallsbereich (2,5 Standardfehler inkl. Schwankung zwischen Einträgen). Keine Ursachen nennen (z. B. „verrissen“). Einträge mit
   anderen Scheibenmaßen bleiben außen vor.
+- Gefühl (Nutzer 2026-12-26, alles nach Empfehlung): Karte unter den Treffern, nur die fünf Gesichter, Anzeige in Eintrag und Analyse. Nicht gewählt:
+  Frage beim Speichern, Karte im Setup, Stichworte (müde, nervös …), Anstrengung 1–10, Gesicht in der Tagebuch-Liste. Nicht auf Bildern und im
+  Nachweis. Das Urteil „besser/schwächer“ bleibt davon unberührt; Texte nennen einen Zusammenhang, keine Ursache.
+- Feld `feeling` fehlt ohne Angabe ganz: Ein leerer Wert würde die Prüfsumme aller älteren Einträge ändern (Abgleich hielte sie für geändert).
 
 ## Termine (Outlook-Kalender)
 
@@ -193,6 +197,7 @@ welche Datei was macht in der [README](../README.md#struktur).
 - `shotConditions` (`ui/ballistics/calcState.js`) liefert die Grundlage; die Abgleich-Vorschau rechnet mit zwei eigenen Grundlagen.
 - Abgleich mit einem Wert (V0 **oder** BC). Verworfen: beide gemeinsam, auf den geschossenen Distanzen nicht trennbar.
 - Abgelehnt (Nutzer 2026-12-18): Warnhinweis bei unplausibel niedrigem G1-BC, Fallpunkt-Beschriftung am X.
+- Constantine 1-8x24 (`core/optics.js`, #272): Sehfeld 4,5 m/100 m bei 8× laut Hersteller; Absehen VCO-1 anhand der Maßzeichnung nachgemessen.
 
 ## Sensor und Import
 

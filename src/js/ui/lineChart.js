@@ -4,6 +4,7 @@ import { escapeHtml } from '../core/format.js';
 const H = 160, L = 46, R = 16, T = 16, B = 26;
 const MIN_WIDTH = 280;
 const MIN_STEP = 24; // Abstand der Punkte, ab dem das Diagramm breiter wird (seitlich scrollen)
+const ICON = 18, ICON_ROW = 26; // Zeile für Symbole unter der Achse (nur, wenn ein Punkt eines hat)
 const GOLD = '#D8B46E';
 
 // Runde Achse um die Werte (höchstens bis max): { lo, hi, ticks } mit Schritten 1/2/5 × 10^n
@@ -22,11 +23,12 @@ function axis(values, minSpan, max) {
 }
 
 /**
- * points: [{ value, label (Achse), title (Hinweis), id (Eintrag, anklickbar), diamond (Bewerb) }], mindestens 1.
+ * points: [{ value, label (Achse), title (Hinweis), id (Eintrag, anklickbar), diamond (Bewerb), icon (SVG 18 × 18 unter der Achse) }], mindestens 1.
  * width: Breite in px, bleibt fest, damit die Schrift beim Drehen nicht mitwächst (viele Punkte: breiter, der Rahmen scrollt); format: Achsenwert → Text; minSpan: kleinste Spanne der Achse; max: größter möglicher Wert; label: Beschreibung für Vorleseprogramme
  */
 export function renderLineChart(points, { width, format, minSpan, max = Infinity, label }) {
   const W = Math.max(MIN_WIDTH, width, L + R + 20 + (points.length - 1) * MIN_STEP);
+  const height = H + (points.some(p => p.icon) ? ICON_ROW : 0);
   const { lo, hi, ticks } = axis(points.map(p => p.value), minSpan, max);
   const x = (i) => (points.length === 1 ? (L + W - R) / 2 : L + 10 + (i * (W - L - R - 20)) / (points.length - 1));
   const y = (v) => T + ((hi - v) / (hi - lo)) * (H - T - B);
@@ -48,7 +50,8 @@ export function renderLineChart(points, { width, format, minSpan, max = Infinity
     const anchor = points.length === 1 || !end ? 'middle' : i === 0 ? 'start' : 'end';
     return `<g class="chart-point${p.id ? ' cursor-pointer' : ''}"${p.id ? ` data-session-id="${escapeHtml(String(p.id))}"` : ''}>
       <title>${escapeHtml(p.title)}</title><circle cx="${cx}" cy="${cy}" r="12" fill="transparent"/>${mark}
-      ${end || allLabels ? `<text x="${cx}" y="${H - 6}" text-anchor="${anchor}" fill="#94A3B8" font-size="11">${escapeHtml(p.label)}</text>` : ''}</g>`;
+      ${end || allLabels ? `<text x="${cx}" y="${height - 6}" text-anchor="${anchor}" fill="#94A3B8" font-size="11">${escapeHtml(p.label)}</text>` : ''}
+      ${p.icon ? `<g transform="translate(${(cx - ICON / 2).toFixed(1)},${H - B + 7})" color="#CBD5E1">${p.icon}</g>` : ''}</g>`;
   }).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" style="width:${W}px" class="max-w-none h-auto block select-none" font-family="Inter, sans-serif" role="img" aria-label="${escapeHtml(label)}">${grid}${line}${nodes}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${height}" style="width:${W}px" class="max-w-none h-auto block select-none" font-family="Inter, sans-serif" role="img" aria-label="${escapeHtml(label)}">${grid}${line}${nodes}</svg>`;
 }

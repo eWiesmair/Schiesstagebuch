@@ -13,6 +13,7 @@
 import { BACKUP_SETTING_DEFAULTS, BACKUP_SETTING_LABELS, normalizeImportedSession, sanitizeBackupSettings } from './backup.js';
 import { comboLabel, mergeComboDope } from './combos.js';
 import { byStatus, describeChanges, FIELD_LABELS, formatShareValue, onlyLocalItem, same } from './importPlan.js';
+import { feelingLabel } from './feeling.js';
 import { HOME_OPTION_LABELS } from './homeOptions.js';
 import { SHORT_CODE_LABELS } from './shortCodes.js';
 import { formatCount, formatShortDate, plural } from './format.js';
@@ -50,6 +51,7 @@ const SESSION_FIELDS = [
   ['rounds', 'Treffer', null],
   ['shotPlots', 'Trefferbild', null],
   ['sensorRuns', 'Durchgänge', (s) => String((s.sensorRuns || []).length)],
+  ['feeling', 'Gefühl', (s) => feelingLabel(s.feeling) || '—'],
   ['competitionName', 'Bewerb', (s) => s.competitionName || '—'],
   ['competitionReport', 'Bericht', null]
 ];
