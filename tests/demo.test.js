@@ -72,10 +72,30 @@ describe('Demo-Datei (public/vorlagen/demo.json, node scripts/demo.mjs)', () => 
     expect(upcomingAppointments(events, TODAY)).toHaveLength(FILE.appointments.length);
     expect(events.map(e => e.date)).toEqual(events.map(e => e.date).sort()); // sortiert wie aus core/ics.js
     const list = events.map(e => describeAppointment(e, meta.shortCodes, refs));
-    expect(list.map(a => a.problem).filter(Boolean)).toEqual([]);
+    expect(list.flatMap(a => [a.problem, a.noteHint, ...(a.noteProblems || [])]).filter(Boolean)).toEqual([]);
     expect(new Set(list.map(a => a.type))).toEqual(new Set(['training', 'competition', 'course', 'ceremony', EVENT_TYPE]));
     expect(list.filter(a => a.type === 'training').every(a => a.card)).toBe(true);
     expect(homeAppointments(list).map(a => [a.date, a.type])).toEqual([[TODAY, 'training'], ['2027-01-06', 'competition']]);
+  });
+
+  it('Hilfe zu den Terminen (ⓘ): jedes Beispiel passt zu den Demo-Daten und wird ohne Hinweis verstanden', () => {
+    const refs = { weapons: meta.customWeapons, ranges: meta.customRanges, profiles: meta.scoringProfiles, targets: meta.targets, ammo: meta.customAmmo };
+    const html = fs.readFileSync(new URL('../src/views/backup.html', import.meta.url), 'utf8');
+    const examples = (kind) => [...html.matchAll(new RegExp(`data-example="${kind}"[^>]*>(.*?)</div>`, 'g'))].map(m => m[1].split('<br>'));
+    const read = (title, note = '') => describeAppointment({ id: 'x', date: TODAY, time: '', title, note, location: '' }, meta.shortCodes, refs);
+    const titles = examples('title').flat().map(title => read(title));
+    expect(titles.map(a => [a.type, a.problem])).toEqual([['competition', ''], ['training', ''], ['course', ''], ['training', '']]);
+    const notes = examples('note').map(lines => read('Bewerb - DS - Demo-Vereinscup', lines.join('\n')));
+    expect(notes.map(a => [a.noteProblems, a.noteHint])).toEqual(notes.map(() => [[], '']));
+    expect(notes.map(a => a.entries.map(e => [e.label, e.weapon?.name, e.distance, e.profile?.name,
+      Object.values(e.format || {}).slice(1).join('/')]))).toEqual([
+      [['', 'Demo-Pistole', '25m', 'Ringwertung', '3/10']],
+      [['', 'Demo-Pistole', '', 'IPSC Minor', '8/4']],
+      [['Bewerb 1', 'Demo-Pistole', '25m', 'Ringwertung', ''], ['Bewerb 2', 'Demo-Pistole', '25m', 'Schnellfeuer', '']],
+      [['', undefined, '', undefined, '']],
+      [['', 'Demo-Pistole', '25m', undefined, '3/10']]
+    ]);
+    expect(notes[3].noteText).toBe('Nennschluss 1.12.');
   });
 
   it('Wartung: die Pistole ist zur Reinigung fällig, die Büchse nicht', () => {

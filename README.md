@@ -407,7 +407,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Ausnahmen mit eigener deutlicher Rückfrage und ohne Rückgängig: endgültig aus dem Papierkorb löschen, Cloud-Daten löschen und Demo-Daten entfernen.
 - **Einstellungen – Aufbau:** **Übersicht** mit einer Zeile je Bereich (Funktionen, Startseite, Daten & Sicherung, Über die App; Kurzinfo als
   Pille, z. B. „Gesichert“, „Backup fällig“) und je Bereich eine **Unterseite** mit Zurück-Knopf (auch Android-Zurück); lange Erklärungen
-  (MantisX, KI-Auswertung) stehen hinter einem ⓘ auf einer eigenen Info-Seite.
+  (MantisX, Termine, KI-Auswertung) stehen hinter einem ⓘ auf einer eigenen Info-Seite.
 - **Cloud-Abgleich** – Einstellungen → Daten & Sicherung → Cloud-Abgleich: **eigenes, kostenloses Firebase-Projekt**
   verbinden, anmelden, Sicherheitsregeln prüfen, Sync-Passwort festlegen (Ende-zu-Ende-verschlüsselt; nur
   Webseite/installierte App). **„Jetzt abgleichen“** lädt Änderungen hoch und zeigt im **Abgleich-Dialog**, was aus der

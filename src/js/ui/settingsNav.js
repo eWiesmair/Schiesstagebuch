@@ -48,6 +48,7 @@ const SETTINGS_PAGES = {
   share: { section: 'settingsShare', title: 'Weitergeben und laden', parent: 'data', render: [renderShareSelection, renderDemoImport] },
   about: { section: 'aboutCard', title: 'Über die App', render: [renderAboutCard] },
   'info-mantis': { section: 'settingsInfoMantis', title: 'MantisX', parent: 'features', info: true, render: [] },
+  'info-appointments': { section: 'settingsInfoAppointments', title: 'Termine', parent: 'features', info: true, render: [] },
   'info-ki': { section: 'settingsInfoKi', title: 'Scheibenfoto mit KI auswerten', parent: 'features', info: true, render: [] }
 };
 
