@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/affectionate-bohr-ore7ia` (Basis main nach #260) | **Status:** `stabil`, Stand inkl. #261
+- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/affectionate-bohr-ore7ia` (Basis main nach #262) | **Status:** `stabil`, Stand inkl. #262
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - **Arbeitsweise: Empfehlung ist immer Option A (#261, Nutzer 2026-12-26):** Regel in `CLAUDE.md`, Abschnitt „Arbeitsweise“; kein App-Code geändert.
+- **„Leer starten“ nur bis zum nächsten Öffnen (#262, Nutzer 2026-12-26):** Auswahl „Willkommen“ kommt wieder, solange nichts angelegt ist; Merker `welcomeDone` entfällt.
 - **Termine: klarere Ansicht, Angaben aus der Notiz (#260, Nutzer 2026-12-26):** Schlüssel und Zeilen wie `Waffe: CS2`, `Ablauf: 3x10` füllen den Eintrag vor, mehrere Schlüssel = mehrere Einträge; Art farbig wie im Tagebuch; „Kalender“ statt „Outlook“.
-- **Termine in den Demo-Daten (#259, Nutzer 2026-12-26):** 8 erfundene Termine verschiedener Art ab dem Tag des Ladens; „Termine“ wird mit der Demo eingeschaltet.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
