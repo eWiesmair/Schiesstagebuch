@@ -1,8 +1,8 @@
 // Erzeugt die Demo-Daten der App (public/vorlagen/demo.json): node scripts/demo.mjs
 // Alles erfunden, mit festem Startwert (gleiche Datei bei jedem Lauf). Gezielte Fälle statt reinem Zufall:
 // besser / gewandert / gleich / zu wenige Einträge, zwei Munitionen, Training und Bewerb, Fallscheiben, IPSC,
-// DryFire (MantisX, Laser Academy), Ballistik mit Messpunkten. Datumswerte als „@-<Tage>“ (Tage vor dem Laden,
-// core/demo.js). Nach Änderungen an Einträgen/Stammdaten hier nachziehen; tests/demo.test.js prüft die Datei.
+// DryFire (MantisX, Laser Academy), Ballistik mit Messpunkten, Termine. Datumswerte als „@-<Tage>“ (Tage vor dem Laden)
+// bzw. „@+<Tage>“ (danach), siehe core/demo.js. Nach Änderungen an Einträgen/Stammdaten hier nachziehen; tests/demo.test.js prüft die Datei.
 import fs from 'node:fs';
 import { buildSetup, computeShots } from '../src/js/core/ballistics/shots.js';
 import { sanitizeCombo } from '../src/js/core/combos.js';
@@ -195,10 +195,25 @@ const refs = { weapons, ranges, targets, ammo };
 const shortCodes = adoptSuggestions({}, resolveShortCodes({}, refs));
 const card = { id: 'demo_t_1', rangeId: ranges[0].id, weaponId: P9.id, caliber: '9 mm', distance: '25m', targetId: 'tg_precision_x' };
 
+/* ---------- Termine ---------- */
+// Titel wie in Outlook (core/appointments.js), Kürzel von oben; der erste ist am Tag des Ladens und lässt sich gleich starten
+const STAND = shortCodes.range[ranges[0].id];
+const keyOf = (weapon, caliber, distance) => buildCardKey({ rangeId: ranges[0].id, weaponId: weapon.id, caliber, distance, targetId: 'tg_precision_x' }, resolveShortCodes(shortCodes, refs)).key;
+const appointments = [
+  [0, '18:00', `Training - ${keyOf(P9, '9 mm', '25m')}`],
+  [5, '17:30', `Training - ${keyOf(B308, '.308 Win', '100m')}`],
+  [12, '09:00', `Bewerb - ${STAND} - Demo-Vereinscup`, 'Nennschluss eine Woche vorher.\nStartgeld 15 €, Gehörschutz mitbringen.', 'Musterdorf'],
+  [19, '19:00', 'Veranstaltung - Vereinsheim - Demo-Vereinsabend'],
+  [33, '09:00', `Weiterbildung - ${STAND} - Demo-Kurs Standaufsicht`],
+  [47, '08:30', `Bewerb - ${STAND} - Demo-IPSC-Match`, 'Sechs Stages, mindestens 120 Schuss.'],
+  [75, '', `Bewerb - ${STAND} - Demo-Cup Langwaffe`],
+  [82, '18:00', `Siegerehrung - ${STAND} - Demo-Cup Langwaffe`]
+].map(([days, time, title, note = '', location = ''], i) => ({ id: `demo_e_${i + 1}`, date: `@+${days}`, time, title, note, location }));
+
 /* ---------- Datei ---------- */
 const demo = {
   app: 'SchiessTagebuch', kind: 'demo', schemaVersion: 1,
-  settings: { mantisEnabled: true, laserEnabled: true, ballisticsEnabled: true, shortCodes },
+  settings: { mantisEnabled: true, laserEnabled: true, ballisticsEnabled: true, appointmentsEnabled: true, shortCodes },
   shooterProfile: { name: 'Demo-Schütze', city: 'Musterdorf', country: 'Österreich' },
   customWeapons: weapons.map(w => ({ ...w, ...WEAR[w.id] })), customAmmo: ammo, customOptics: optics, customCombos: [buildCombo()], customRanges: ranges,
   clubs: [{ id: 'demo_c_1', name: 'Demo-Schützenverein', memberNo: '0815', city: 'Musterdorf', country: 'Österreich' }],
@@ -206,7 +221,7 @@ const demo = {
     id: 'demo_b_1', date: '@-120', type: 'check', authority: 'Demo-Behörde', subject: 'Überprüfung der Verwahrung', result: 'ok', updatedAt: '@-120T12:00:00.000Z'
   }],
   targetCards: [{ ...card, name: buildCardKey(card, resolveShortCodes(shortCodes, refs)).key }],
-  scoringProfiles: DEFAULT_SCORING_PROFILES, targets,
+  scoringProfiles: DEFAULT_SCORING_PROFILES, targets, appointments,
   entries
 };
 // Ein Datensatz je Zeile: Änderungen bleiben im Git lesbar

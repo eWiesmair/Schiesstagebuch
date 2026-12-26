@@ -135,7 +135,8 @@ welche Datei was macht in der [README](../README.md#struktur).
   mehr auf einen fehlenden Wertungsmodus. Verworfen: Auswahl über der leeren Startseite.
 - Demo-Daten (Nutzer 2026-12-25): Knopf unter Importieren und in der Auswahl „Willkommen“; nur in leerer App ohne Cloud; Importieren bleibt während der
   Demo erlaubt; Entfernen löscht alles („nur Demo-Daten löschen“ und Nachfrage verworfen). Ändert sich das Format der Einträge: `npm run demo` und
-  die Datei committen.
+  die Datei committen. Termine (Nutzer 2026-12-26): verschiedene Arten, einer am Tag des Ladens zum Starten, keiner mit Schreibfehler. Sie liegen ohne
+  Kalender-Link im Zwischenspeicher (`appointmentsCache`).
 
 ## Ballistik
 

@@ -2,7 +2,7 @@
 "app": "SchiessTagebuch",
 "kind": "demo",
 "schemaVersion": 1,
-"settings": {"mantisEnabled":true,"laserEnabled":true,"ballisticsEnabled":true,"shortCodes":{"weapon":{"demo_w_308":"DB","demo_w_kk":"DKP","demo_w_9mm":"DP"},"caliber":{"308":"308","22lr":"22","9x19":"9"},"range":{"demo_r_1":"DS"},"target":{"tg_lp_mitte":"LP11","tg_lp_12":"LP12","tg_lp10_x":"LP10","tg_precision_x":"P10","tg_precision_11":"P11","tg_duel_x":"S10","tg_duel_11":"S11"},"ammo":{"demo_a_168":"DM168","demo_a_147":"DM147","demo_a_124":"DR124","demo_a_kk":"DS40"}}},
+"settings": {"mantisEnabled":true,"laserEnabled":true,"ballisticsEnabled":true,"appointmentsEnabled":true,"shortCodes":{"weapon":{"demo_w_308":"DB","demo_w_kk":"DKP","demo_w_9mm":"DP"},"caliber":{"308":"308","22lr":"22","9x19":"9"},"range":{"demo_r_1":"DS"},"target":{"tg_lp_mitte":"LP11","tg_lp_12":"LP12","tg_lp10_x":"LP10","tg_precision_x":"P10","tg_precision_11":"P11","tg_duel_x":"S10","tg_duel_11":"S11"},"ammo":{"demo_a_168":"DM168","demo_a_147":"DM147","demo_a_124":"DR124","demo_a_kk":"DS40"}}},
 "shooterProfile": {"name":"Demo-Schütze","city":"Musterdorf","country":"Österreich"},
 "customWeapons": [
 {"id":"demo_w_9mm","name":"Demo-Pistole","icon":"pistol","calibers":["9 mm"],"cleanAfterShots":200,"cleanAfterMonths":6,"shotsBefore":[{"caliber":"9 mm","shots":1200}],"maintenance":[{"id":"demo_m_1","date":"@-50","type":"cleaning","caliber":"","note":""},{"id":"demo_m_2","date":"@-140","type":"part","caliber":"","note":"Schlagfeder"}]},
@@ -47,6 +47,16 @@
 {"id":"tg_lp_12","name":"Luftpistole 1–12","code":"lp","scaled":true,"innerLabel":"Mitte","ringMax":12,"innerScoring":"plus","rings":11,"topDiameter":20,"ringWidth":5,"innerDiameter":10,"blackFrom":10,"caliber":4.5},
 {"id":"tg_lp10_x","name":"Luftpistole 10 m (ISSF) 1–10 + X","code":"lp10","scaled":true,"innerLabel":"Innenzehner","ringMax":10,"innerScoring":"x","rings":10,"topDiameter":11.5,"ringWidth":8,"innerDiameter":5,"blackFrom":7,"caliber":4.5},
 {"id":"tg_rings_10","name":"Ringe 0–10 (ohne Maße)","code":"ringe","scaled":false,"innerLabel":"Innenzehner","ringMax":10,"innerScoring":"x","rings":null,"topDiameter":null,"ringWidth":null,"innerDiameter":null,"blackFrom":null,"caliber":null}
+],
+"appointments": [
+{"id":"demo_e_1","date":"@+0","time":"18:00","title":"Training - DP-9-DS-25-P10","note":"","location":""},
+{"id":"demo_e_2","date":"@+5","time":"17:30","title":"Training - DB-308-DS-100-P10","note":"","location":""},
+{"id":"demo_e_3","date":"@+12","time":"09:00","title":"Bewerb - DS - Demo-Vereinscup","note":"Nennschluss eine Woche vorher.\nStartgeld 15 €, Gehörschutz mitbringen.","location":"Musterdorf"},
+{"id":"demo_e_4","date":"@+19","time":"19:00","title":"Veranstaltung - Vereinsheim - Demo-Vereinsabend","note":"","location":""},
+{"id":"demo_e_5","date":"@+33","time":"09:00","title":"Weiterbildung - DS - Demo-Kurs Standaufsicht","note":"","location":""},
+{"id":"demo_e_6","date":"@+47","time":"08:30","title":"Bewerb - DS - Demo-IPSC-Match","note":"Sechs Stages, mindestens 120 Schuss.","location":""},
+{"id":"demo_e_7","date":"@+75","time":"","title":"Bewerb - DS - Demo-Cup Langwaffe","note":"","location":""},
+{"id":"demo_e_8","date":"@+82","time":"18:00","title":"Siegerehrung - DS - Demo-Cup Langwaffe","note":"","location":""}
 ],
 "entries": [
 {"id":"demo_s_1","createdAt":"@-3T17:30:00.000Z","updatedAt":"@-3T17:30:00.000Z","sessionType":"training","date":"@-3","competitionName":"","placement":"","participants":"","competitionReport":"","awardResult":"","awardMax":"","manualHitFactor":"","weaponId":"demo_w_9mm","weaponName":"Demo-Pistole","weaponCaliber":"9 mm","weaponIcon":"pistol","ammoId":"demo_a_124","ammo":"Demo Range 9 mm 124gr FMJ","scoringProfileId":"sp_rings","scoringMode":"rings","ipscFactor":"minor","targetType":"target","target":{"id":"tg_precision_x","name":"Präzision 1–10 + X","code":"praezision","scaled":true,"innerLabel":"Innenzehner","ringMax":10,"innerScoring":"x","rings":10,"topDiameter":50,"ringWidth":25,"innerDiameter":25,"blackFrom":7,"caliber":9},"targetFace":"precision","sortRoundHitsDesc":true,"showXCount":true,"distance":"25m","withFormat":true,"roundsCount":4,"shotsPerRound":5,"paperTargets":0,"hitsPerPaper":0,"steelTargets":0,"ringMax":10,"ipscTime":"","ipscNoShoots":0,"ipscProcedurals":0,"rounds":[["10","9","9","9","10"],["9","10","7","X","9"],["8","X","8","9","8"],["9","9","X","9","9"]],"rangeId":"demo_r_1","location":"Demo-Schießstand","shotCount":"","sensor":"","sensorRuns":[],"shotPlots":[{"r":0,"s":0,"x":-23,"y":-11.4},{"r":0,"s":1,"x":-7.8,"y":44.1},{"r":0,"s":2,"x":-28.7,"y":13.1},{"r":0,"s":3,"x":51.7,"y":1.6},{"r":0,"s":4,"x":-4.4,"y":-20.4},{"r":1,"s":0,"x":-5.7,"y":42.9},{"r":1,"s":1,"x":28.9,"y":-4.1},{"r":1,"s":2,"x":-77.3,"y":34.5},{"r":1,"s":3,"x":-9.4,"y":-13.4},{"r":1,"s":4,"x":-26.1,"y":25.2},{"r":2,"s":0,"x":-55.1,"y":-7},{"r":2,"s":1,"x":2.9,"y":16.5},{"r":2,"s":2,"x":-37.4,"y":-44.3},{"r":2,"s":3,"x":-3,"y":33.2},{"r":2,"s":4,"x":-75,"y":20.8},{"r":3,"s":0,"x":30.4,"y":-15.3},{"r":3,"s":1,"x":40.8,"y":-29.7},{"r":3,"s":2,"x":8.2,"y":0.1},{"r":3,"s":3,"x":-42.6,"y":-27.7},{"r":3,"s":4,"x":1.8,"y":32.3}],"plotCaliberMm":""},

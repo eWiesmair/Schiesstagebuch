@@ -1,5 +1,6 @@
 // Demo-Daten (public/vorlagen/demo.json, erzeugt mit scripts/demo.mjs): prüfen, Datumswerte einsetzen, speicherfertig
 // machen. Reine Funktionen; Laden und Entfernen: ui/demo.js.
+import { sanitizeAppointments } from './appointments.js';
 import { normalizeImportedSession } from './backup.js';
 import { SHOOTER_META_KEY } from './journal.js';
 import { MASTER_LISTS } from './masterLists.js';
@@ -12,15 +13,16 @@ export function isDemoFile(parsed) {
   return Boolean(parsed && typeof parsed === 'object' && parsed.kind === 'demo' && Array.isArray(parsed.entries) && parsed.entries.length);
 }
 
-// „@-12“ → Tag vor 12 Tagen (JJJJ-MM-TT), „@-12T17:30:00.000Z“ → Zeitpunkt an diesem Tag; so wirken die Daten immer aktuell
-const RELATIVE_DATE = /^@-(\d{1,4})(T[\d:.]+Z)?$/;
+// „@-12“ → Tag vor 12 Tagen (JJJJ-MM-TT), „@+12“ → in 12 Tagen (Termine), „@-12T17:30:00.000Z“ → Zeitpunkt an diesem Tag;
+// so wirken die Daten immer aktuell
+const RELATIVE_DATE = /^@([+-]\d{1,4})(T[\d:.]+Z)?$/;
 
 export function resolveDemoDates(value, todayIso) {
   if (typeof value === 'string') {
     const m = RELATIVE_DATE.exec(value);
     if (!m) return value;
     const day = new Date(`${todayIso}T00:00:00.000Z`);
-    day.setUTCDate(day.getUTCDate() - Number(m[1]));
+    day.setUTCDate(day.getUTCDate() + Number(m[1]));
     return `${day.toISOString().slice(0, 10)}${m[2] || ''}`;
   }
   if (Array.isArray(value)) return value.map(v => resolveDemoDates(v, todayIso));
@@ -28,8 +30,11 @@ export function resolveDemoDates(value, todayIso) {
   return value;
 }
 
-/** Datei → { sessions, meta } im aktuellen Speicherformat (Meta: Stammdaten, Schütze, eingeschaltete Funktionen, Kürzel). */
-export function buildDemoData(parsed, todayIso) {
+/**
+ * Datei → { sessions, meta } im aktuellen Speicherformat (Meta: Stammdaten, Schütze, eingeschaltete Funktionen, Kürzel, Termine).
+ * Die Termine liegen wie geholte im Zwischenspeicher, ohne Kalender-Link: Ein eigener Link ersetzt sie (ui/appointments.js).
+ */
+export function buildDemoData(parsed, todayIso, loadedAt = new Date().toISOString()) {
   const demo = resolveDemoDates(parsed, todayIso);
   const meta = Object.fromEntries(MASTER_LISTS.map(({ key, sanitize }) => [key, sanitize(demo[key])]));
   meta[SHOOTER_META_KEY] = sanitizeShooter(demo[SHOOTER_META_KEY]);
@@ -37,6 +42,7 @@ export function buildDemoData(parsed, todayIso) {
     const value = demo.settings && demo.settings[key];
     if (type === 'boolean' ? value === true : value) meta[key] = type === 'boolean' ? true : sanitize(value);
   });
+  meta.appointmentsCache = { url: '', events: sanitizeAppointments(demo.appointments), fetchedAt: loadedAt, blocked: false };
   return { sessions: demo.entries.map(raw => normalizeImportedSession(raw)).filter(Boolean), meta };
 }
 
