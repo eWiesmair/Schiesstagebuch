@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/funny-brahmagupta-s099sj` (Basis main nach #270) | **Status:** `stabil`, Stand inkl. #271
+- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/fervent-galileo-rm3qfx` (Basis main nach #271) | **Status:** `stabil`, Stand inkl. #272
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Constantine 1-8x24, Sehfeld (#272, Nutzer 2026-12-26):** 4,5 m/100 m bei 8× laut Hersteller statt geschätzt 4,7 (`core/optics.js`); nur die Ansicht 1×–8×, Haltewerte unverändert. Maßzeichnung VCO-1 nachgemessen, stimmt mit der App überein.
 - **Daten & Sicherung (#271, Nutzer 2026-12-26, alles A):** eine Seite statt vier Bereichen; Zustand, „Jetzt sichern“ (GitHub + Cloud, sonst Datei), „Wiederherstellen“ (frühere Stände, Datei, Papierkorb, Import rückgängig). Beim Zurückholen „Fehlendes ergänzen“ oder „Alles wie damals“. Speicher-, Backup- und Sync-Format unverändert.
 - **Urheberrecht, Datenschutz, Lizenzen (#270, Nutzer 2026-12-26):** drei Karten in „Über die App“, `LICENSE`, README; alle Rechte vorbehalten, im Vermerk nur „eWiesmair“. Lizenztexte eingebettet, Link zu Open-Meteo bei den Wetterwerten.
-- **Cloud-Abgleich liest weniger (#269, Nutzer 2026-12-26):** Gelesenes nur noch einmal zur Kontrolle nach 10 min, nicht Übernommenes einzeln, „wieder online“ höchstens alle 2 min, „Jetzt abgleichen“ liest nur einmal. Meta `cloudSync` + `checkFrom`/`checkDue`/`open` (gerätebezogen).
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.

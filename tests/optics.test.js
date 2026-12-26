@@ -111,7 +111,7 @@ describe('Optik- und Absehen-Katalog', () => {
     expect(vco.bdc.map(p => p.label)).toEqual(['', '4', '5', '6', '7', '8']);
     expect(vco.bdc[0].name).toBe('Querstrich');
     expect(vco.ranging.map(r => r.label)).toEqual(['3', '4', '5', '6']);
-    expect(findCatalogOptic('vo-constantine-1-8x24').fovAtMaxMag).toBe(4.7);
+    expect(findCatalogOptic('vo-constantine-1-8x24').fovAtMaxMag).toBe(4.5);
     expect(reticleLabel('vpa2')).toBe('VPA-2 MIL (Vector Optics)');
     // VPA-2: Wind-Punktreihen bei 1, 3, 5, 7, 9 mrad, je Reihe ein Punkt mehr; Skala unten bis 10
     const vpa = findReticle('vpa2');

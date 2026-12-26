@@ -68,7 +68,7 @@ function renderViewChips(wrapId) {
   note.className = 'text-[11px] text-slate-400 text-center leading-snug pt-1';
   note.textContent = retView.view === 'auto'
     ? 'FFP: Haltewerte gelten bei jeder Vergrößerung. Die Ansicht zeigt nur einen anderen Ausschnitt.'
-    : `FFP: Haltewerte gelten bei jeder Vergrößerung. Sehfeld bei ${magText(retView.view)} ≈ ${formatFixed(retView.ffp.fov(retView.view), 0)} ${unitShort(retView.drawable.unit)} (geschätzt).`;
+    : `FFP: Haltewerte gelten bei jeder Vergrößerung. Sehfeld bei ${magText(retView.view)} ≈ ${formatFixed(retView.ffp.fov(retView.view), 0)} ${unitShort(retView.drawable.unit)}.`;
   wrap.appendChild(note);
 }
 

@@ -315,7 +315,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   **Nacht** zeigt dunkles Glas mit hellen Strichen (beides gemerkt auf dem Gerät). Ansicht VPA-2: **Haltebereich**
   (ganzer Vorhalte-Baum), **Strichplatte**, **Gesamt**, **Mitte**. Liegt der Haltepunkt außerhalb der Teilung: X rot am
   Rand mit Pfeil und Hinweis „passt bis 11,5×“ bzw. „ab 20 Klicks am Turm“ („Kombiniert“). Bei FFP-Optiken mit Sehfeld
-  im Katalog (Constantine, ≈ 4,7 m/100 m bei 8×, geschätzt) wählt
+  im Katalog (Constantine, 4,5 m/100 m bei 8× laut Hersteller) wählt
   **Ansicht „Auto · 1× · 2× · 4× · 6× · 8×“** den Ausschnitt wie im Glas (Auto = um das X); die Haltewerte bleiben gleich,
   die Ansicht gilt nur für die laufende Sitzung. Antippen bzw. „Groß“ öffnet das Vollbild (zwei Finger zoomen, ziehen verschiebt, Doppeltipp zeigt
   alles, + / −, Vergrößerung; Zurück-Taste und Escape schließen). Die Optik-Stammdaten zeigen das gewählte Absehen als Vorschau.
