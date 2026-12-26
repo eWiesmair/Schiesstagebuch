@@ -156,6 +156,8 @@ welche Datei was macht in der [README](../README.md#struktur).
   Bereinigung blieben verstreut).
 - „Jetzt sichern“ macht alles Eingerichtete auf einmal. Ohne GitHub-Backup speichert es immer eine Datei, auch mit Cloud: Die Cloud zählt nicht als Backup,
   sonst bliebe „Backup fällig“ stehen. Die Datei kommt zuerst, das Teilen-Menü öffnet sich nur direkt nach dem Tippen.
+- Früheren Stand zurückholen (Nutzer 2026-12-26): „Fehlendes ergänzen“ (Vorgabe) oder „Alles wie damals“ (auch Geändertes angehakt). Später Angelegtes bleibt
+  immer, gelöscht wird nichts; mit Cloud gilt der Stand danach auf allen Geräten (Hinweis im Dialog).
 - „Bereinigung“ aufgelöst (Nutzer 2026-12-26): Papierkorb unter Wiederherstellen, Tagebuch leeren bei „Dieses Gerät“, Cloud-Daten löschen beim Cloud-Abgleich.
 - Wörter: sichern = Backup, abgleichen = Cloud, weitergeben = für andere. „GitHub-Ablage“ heißt es nur noch in Doku und Code, in der App „GitHub“.
 - Jede Einstellungsseite ist genau ein Bereich (`<section>`); der Titel steht im Seitenkopf, zuklappbar sind nur Unterpunkte (`SETTINGS_PAGES`).

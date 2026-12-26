@@ -276,7 +276,8 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Optiken, Kombinationen, Schießstände, Scheiben, Wertungsmodi, Scheibenkarten, Vereine, Behördenkontakte, Schütze, Einstellungen) alle
   Datensätze mit Status und kurzem Unterschied (Einträge: Datum, Disziplin); Häkchen je Datensatz und „Alle/Keine“.
   Keine automatische Entscheidung: neu angehakt, geändert mit „Backup neuer“ (angehakt) / „Gerät neuer“ / „Unterschied“
-  (ältere Backups ohne Zeiten; nicht angehakt), „Nur hier“ bleibt, gelöscht wird nichts. Immer ergänzt (nur Info):
+  (ältere Backups ohne Zeiten; nicht angehakt), „Nur hier“ bleibt, gelöscht wird nichts. Ist hier etwas neuer, stehen oben
+  zwei Vorauswahlen: **„Fehlendes ergänzen“** (Vorgabe) und **„Alles wie damals“** (hakt auch Geändertes an). Immer ergänzt (nur Info):
   neue Messpunkte der Kombinationen und MantisX-IDs gelöschter Einträge. Ab Backup-Format 2 mit Änderungszeiten (`changedAt`).
   Außerdem **Schütze** (Name, Geburtsdatum, Waffendokument-Nr., Adresse & Kontakt) und **Vereine** (mehrere möglich;
   wie bei den Schießständen Adresse, Homepage, Telefon, E-Mail, Ansprechperson mit Navigation, dazu Mitglieds-Nr.,

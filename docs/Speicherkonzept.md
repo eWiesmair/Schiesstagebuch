@@ -141,6 +141,9 @@ Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `impo
   Entscheidung: **neu** angehakt; **geändert** mit Kennzeichnung „Backup neuer“ (angehakt), „Gerät neuer“ oder
   „Unterschied“ (ohne Zeiten, nicht angehakt); **gleich** und **„Nur hier“** (nur auf diesem Gerät) nur zur Info – es wird
   nichts gelöscht. Name schon vergeben → nicht wählbar.
+- **Vorauswahl umschalten** (`restoreModes`, nur wenn sie sich unterscheidet): „Fehlendes ergänzen“ (Vorgabe, wie oben) oder
+  „Alles wie damals“ (hakt auch „Gerät neuer“ und „Unterschied“ an). Setzt nur die Häkchen; Übernommenes gilt als Änderung
+  von jetzt und geht mit dem Cloud-Abgleich auf die anderen Geräte.
 - **Immer zusammengeführt** (ohne Häkchen, nur Info): fehlende Messpunkte der Kombinationen, MantisX-IDs gelöschter Einträge.
 - **Zählung:** „12 neu · 3 geändert · 5 gleich · 2 nur auf diesem Gerät“ (`describePlanCounts`, `core/importPlan.js`, gleich für Stammdaten-Datei und Vorlage); nichts Neues → nur Hinweis, kein Dialog.
 - **Gemeinsame Vergleichslogik** (`core/importPlan.js`): Feldnamen, Wertanzeige (auch Namen statt IDs für Waffe, Optik,

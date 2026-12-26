@@ -1,6 +1,6 @@
 import { createGithubFake } from '../tests/githubFake.js';
 import { connectGithub, useGithubFake } from './githubHelpers.js';
-import { APP_URL, captureHits, expect, goHome, openSettingsPage, saveSession, test, visible, startEmpty } from './helpers.js';
+import { APP_URL, captureHits, expect, expectDbCounts, goHome, openSettingsPage, saveSession, test, visible, startEmpty } from './helpers.js';
 
 // Einstellungen → Daten & Sicherung mit Backup zu GitHub, ohne Cloud-Abgleich (mit Cloud: e2e-firebase/cloud.spec.js). GitHub ist nachgebaut.
 test.use({ masterData: 'defaults' });
@@ -179,4 +179,63 @@ test('Wiederherstellen: drei Stände, weitere auf Tippen; ein Stand mit anderem 
   await page2.click('#btnSharedImportOk');
   await expect(page2.locator('#toast')).toContainText('Backup: ');
   await page2.context().close();
+});
+
+test('Früheren Stand öffnen: „Fehlendes ergänzen“ lässt Geändertes, „Alles wie damals“ holt es zurück, Rückgängig nimmt es wieder weg', async ({ page }) => {
+  const fake = createGithubFake();
+  await useGithubFake(page, fake);
+  await captureHits(page, ['9']);
+  await saveSession(page);
+  await goHome(page);
+  await openSettingsPage(page, 'github');
+  await connectGithub(page, fake);
+  await page.fill('#inputGithubBackupPass2', PASS);
+  await unlock(page, PASS);
+  await expect(status(page)).toContainText('Zuletzt');
+
+  // Seither: Treffer geändert (9 → 8) und ein zweiter angelegt
+  const openFirst = async () => {
+    await goHome(page);
+    await page.click('#homeRecentAll');
+    await page.locator('#logbookList > *').last().click();
+    await visible(page, 'viewEntry');
+  };
+  await openFirst();
+  await page.click('#btnEntryEdit');
+  await page.keyboard.press('8');
+  await saveSession(page);
+  await expect(page.locator('#entryRounds')).toContainText('R018');
+  await goHome(page);
+  await captureHits(page, ['7']);
+  await saveSession(page);
+
+  await goHome(page);
+  await openSettingsPage(page, 'restore');
+  await page.locator('#githubVersions button').click();
+  await visible(page, 'sharedImportModal');
+  const mode = (name) => page.getByRole('radio', { name });
+  const row = page.locator('#sharedImportList li[data-status="changed"]');
+  await expect(mode('Fehlendes ergänzen')).toHaveAttribute('aria-checked', 'true');
+  await expect(row).toContainText('Gerät neuer');
+  await expect(row.locator('input')).not.toBeChecked();
+  await expect(page.locator('#btnSharedImportOk')).toBeDisabled(); // hier fehlt nichts
+  await mode('Alles wie damals').click();
+  await expect(page.locator('#sharedImportModeText')).toContainText('Seither neu Angelegtes bleibt.');
+  await expect(row.locator('input')).toBeChecked();
+  await mode('Fehlendes ergänzen').click();
+  await expect(row.locator('input')).not.toBeChecked();
+  await mode('Alles wie damals').click();
+  await page.click('#btnSharedImportOk');
+  await expect(page.locator('#toast')).toContainText('Backup: 0 neu');
+  await expectDbCounts(page, { Sessions: '2' }); // der zweite Eintrag bleibt
+  await openFirst();
+  await expect(page.locator('#entryRounds')).toContainText('R019');
+
+  await goHome(page);
+  await openSettingsPage(page, 'restore');
+  await page.click('#btnImportUndo');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#toast')).toContainText('Import rückgängig gemacht');
+  await openFirst();
+  await expect(page.locator('#entryRounds')).toContainText('R018');
 });

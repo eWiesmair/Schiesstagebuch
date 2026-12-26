@@ -52,7 +52,7 @@ Das bisherige Gerät legt das Firebase-Projekt beim Verbinden oder beim nächste
 - **Passwort:** mit Cloud-Abgleich dein Sync-Passwort, du musst nichts eingeben. Ohne Cloud legst du auf der Seite eines fest (mindestens 10 Zeichen).
   Ohne das Passwort ist das Backup nicht lesbar, und es lässt sich nicht zurücksetzen.
 - **Früheren Stand zurückholen:** Daten & Sicherung → „Wiederherstellen“ zeigt die letzten 30 Backups. „Öffnen“ zeigt zuerst, was sich ändert;
-  nichts muss heruntergeladen werden.
+  nichts muss heruntergeladen werden. „Fehlendes ergänzen“ lässt, was du seither geändert hast; „Alles wie damals“ holt auch das zurück.
 - **Mehrere Geräte ohne Cloud:** Jedes sichert seinen eigenen Stand in dieselbe Datei. Alle Stände bleiben in der Liste.
 - **Passwort geändert:** Frühere Stände öffnet weiterhin das alte Passwort. Geräte, die schon entsperrt sind, brauchen keines.
 - **Passwort vergessen (ohne Cloud):** `backup.json` im Repo löschen, in der App „Trennen“ und neu verbinden, dann ein neues festlegen.

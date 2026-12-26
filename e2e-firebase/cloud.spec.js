@@ -1273,6 +1273,68 @@ test('GitHub-Ablage: Backup mit dem Sync-Schlüssel; auf einem Gerät ohne Cloud
   await context2.close();
 });
 
+test('Früherer Stand „Alles wie damals“: gilt nach dem Abgleich auch auf dem zweiten Gerät', async ({ page, browser }) => {
+  const email = `damals-${Date.now()}@example.com`;
+  await createUser(email);
+  const fake = createGithubFake();
+  await openApp(page);
+  await useGithubFake(page, fake);
+  await captureAndSave(page, ['9', 'T']);
+  await setUpDevice(page, email, { first: true });
+  await expect(syncResult(page)).toContainText('hochgeladen');
+  await gotoSettingsPage(page, 'github');
+  await connectGithub(page, fake);
+  await expect(page.locator('#githubStatus')).toHaveText('Verbunden · privat');
+  await gotoSettingsPage(page, 'data');
+  await page.click('#btnSaveAll');
+  await expect(page.locator('#toast')).toContainText('Backup liegt bei GitHub');
+
+  // Danach geändert (Stammdaten und Eintrag), zweites Gerät hat den neuen Stand
+  const openEntry = async (p) => {
+    await p.click('#btnHeaderHome');
+    await p.click('#homeRecentAll');
+    await p.locator('#logbookList > *').first().click();
+  };
+  const rounds = (p) => p.locator('#entryRounds');
+  await openEntry(page);
+  const before = await rounds(page).textContent();
+  await page.click('#btnEntryEdit');
+  await page.keyboard.press('5');
+  await page.click('#btnSaveSession');
+  await expect(rounds(page)).not.toHaveText(before);
+  const today = await rounds(page).textContent();
+  await renameProfile(page, 'Ringwertung heute');
+  await waitUploaded(page);
+  const context2 = await browser.newContext({ serviceWorkers: 'block' });
+  const page2 = await context2.newPage();
+  await setUpDevice(page2, email, { first: false, empty: true });
+  await expect(syncResult(page2)).toContainText('heruntergeladen');
+  await openProfiles(page2);
+  await expect(page2.locator('#profileList')).toContainText('Ringwertung heute');
+  await openEntry(page2);
+  await expect(rounds(page2)).toHaveText(today);
+
+  await page.click('#btnHeaderHome');
+  await gotoSettingsPage(page, 'restore');
+  await page.locator('#githubVersions button').first().click();
+  await expect(page.locator('#sharedImportModal')).toBeVisible();
+  await page.getByRole('radio', { name: 'Alles wie damals' }).click();
+  await expect(page.locator('#sharedImportModeText')).toContainText('auf allen Geräten');
+  await page.click('#btnSharedImportOk');
+  await expect(page.locator('#toast')).toContainText('2 aktualisiert');
+  await waitUploaded(page);
+  await openProfiles(page);
+  await expect(page.locator('#profileList')).not.toContainText('Ringwertung heute');
+
+  await page2.reload(); // Abgleich beim Öffnen, ohne Rückfrage
+  await expect(page2.locator('#syncBadge')).toHaveAttribute('data-state', 'ok', { timeout: 15000 });
+  await openProfiles(page2);
+  await expect(page2.locator('#profileList')).not.toContainText('Ringwertung heute');
+  await openEntry(page2);
+  await expect(rounds(page2)).toHaveText(before);
+  await context2.close();
+});
+
 test('Neues Gerät über die GitHub-Ablage: Projekt aus dem Repo, Zugangsdaten eintippen, alles da', async ({ page, browser }) => {
   const email = `neu-${Date.now()}@example.com`;
   await createUser(email);

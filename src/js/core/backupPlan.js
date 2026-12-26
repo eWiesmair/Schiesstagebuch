@@ -410,4 +410,20 @@ export function applyRestoreSelection(current, parsed, plan, selection, keyOf) {
   return out;
 }
 
+/**
+ * Zwei Vorauswahlen für den Abgleich-Dialog (Nutzer 2026-12-26, 3A): „Fehlendes ergänzen“ (Vorgabe) wie im Grundsatz oben,
+ * „Alles wie damals“ hakt auch an, was auf diesem Gerät neuer ist. Danach entscheiden weiter die Häkchen je Datensatz.
+ * Liefert [], wenn beide dasselbe anhaken würden. cloud: Cloud-Abgleich eingerichtet.
+ */
+export function restoreModes(plan, { cloud = false } = {}) {
+  if (!plan.some(p => p.items.some(it => it.status === 'changed' && it.preselect === false))) return [];
+  return [
+    { id: 'add', label: 'Fehlendes ergänzen', text: 'Bringt zurück, was hier fehlt oder im Backup neuer ist. Was du seither geändert hast, bleibt.' },
+    {
+      id: 'all', label: 'Alles wie damals', all: true,
+      text: `Bringt auch Geändertes auf den Stand von damals. Seither neu Angelegtes bleibt.${cloud ? ' Mit dem Cloud-Abgleich gilt das danach auf allen Geräten.' : ''}`
+    }
+  ];
+}
+
 export const RESTORE_HINT = 'Häkchen = Stand aus dem Backup übernehmen. Ohne Häkchen bleibt der Stand dieses Geräts. Es wird nichts gelöscht; Messpunkte und gelöschte MantisX-Sessions werden immer ergänzt.';

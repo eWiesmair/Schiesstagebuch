@@ -253,7 +253,12 @@
         </div>
         <p id="sharedImportSource" class="text-[11px] text-slate-400"></p>
       </div>
-      <div id="sharedImportCats" class="px-5 flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Bereiche"></div>
+      <!-- Vorauswahl beim Einspielen eines Backups: „Fehlendes ergänzen“ | „Alles wie damals“ -->
+      <div id="sharedImportModes" class="hidden px-5 pb-3 space-y-1.5">
+        <div id="sharedImportModeButtons" class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Was soll zurückkommen?"></div>
+        <p id="sharedImportModeText" class="text-[11px] text-slate-300 leading-snug" aria-live="polite"></p>
+      </div>
+      <div id="sharedImportCats" class="shrink-0 px-5 flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Bereiche"></div>
       <div class="px-5 flex items-center justify-between gap-2 text-[11px] text-slate-400">
         <span id="sharedImportCounts"></span>
         <span class="flex shrink-0">

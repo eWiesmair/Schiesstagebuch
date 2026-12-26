@@ -2,7 +2,7 @@
 // leeren (Dieses Gerät), Papierkorb leeren. Stammdaten-Datei und Vorlage: ui/masterShare.js; „Jetzt sichern“: ui/dataPage.js.
 import { dbGetJournal, dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
 import { backupChangedAt, buildBackupObject, extractBackupSessions } from '../core/backup.js';
-import { applyRestoreSelection, journalTimes, planBackupRestore, RESTORE_HINT } from '../core/backupPlan.js';
+import { applyRestoreSelection, journalTimes, planBackupRestore, RESTORE_HINT, restoreModes } from '../core/backupPlan.js';
 import { describePlanCounts } from '../core/importPlan.js';
 import { MANTIS_DELETED_META_KEY, SYNC_SETTING_KEYS } from '../core/journal.js';
 import { formatDateTime, plural } from '../core/format.js';
@@ -81,6 +81,7 @@ export async function restoreBackup(file) {
   openSharedImportModal(plan, describeBackupSource(parsed, invalid), (p, selection) => applyImport(parsed, current, p, selection), {
     title: 'Backup einspielen',
     hint: RESTORE_HINT,
+    modes: restoreModes(plan, { cloud: store.cloudActive }),
     okLabel: (n) => (n ? `Übernehmen (${n})` : 'Nur Ergänzungen übernehmen'),
     allowEmpty: merges > 0
   });
