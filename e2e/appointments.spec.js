@@ -92,7 +92,7 @@ test('Am Tag selbst startet die Zeile den Eintrag, danach öffnet sie ihn', asyn
 });
 
 test('Kürzel in der Notiz: mehrere Einträge zum Starten, erfasste werden erkannt', async ({ page }) => {
-  await serve(page, ics(['k', 0, 'Bewerb - FSV - Krampus\r\nDESCRIPTION:Bewerb 2: CS2-9-FSV-25-P10\\nBewerb 4: CS2-9-FSV-50-P10\\nAblauf: 3x10\\nNennschluss 1.12.\\nMunition: XX']));
+  await serve(page, ics(['k', 0, 'Bewerb - FSV - Krampus\r\nDESCRIPTION:Bewerb 2: CS2-9-FSV-25-P10\\nBewerb 4: CS2-9-FSV-50-P10 6x5\\nAblauf: 3x10\\nNennschluss 1.12.\\nMunition: XX']));
   await page.click('#homeTileMaster');
   await page.click('#btnNewWeapon');
   await page.fill('#weaponFormName', 'CZ Shadow 2');
@@ -108,6 +108,7 @@ test('Kürzel in der Notiz: mehrere Einträge zum Starten, erfasste werden erkan
   await home(page).click();
   const entries = page.locator('#appointmentEntries button');
   await expect(entries).toHaveCount(2);
+  await expect(entries).toContainText(['3 Runden × 10 Schuss', '6 Runden × 5 Schuss']);
   await expect(page.locator('#btnAppointmentStart')).toBeHidden();
   await expect(page.locator('#appointmentProblems')).toContainText('Munition „XX“ unbekannt');
   await expect(page.locator('#appointmentDetail')).toContainText('Nennschluss 1.12.');
@@ -120,7 +121,7 @@ test('Kürzel in der Notiz: mehrere Einträge zum Starten, erfasste werden erkan
   await expect(entries).toContainText(['Starten', 'Erfasst']);
   await entries.nth(1).click();
   await visible(page, 'viewEntry');
-  await expect(page.locator('#entryDetails')).toContainText('3 Runden × 10 Schuss');
+  await expect(page.locator('#entryDetails')).toContainText('6 Runden × 5 Schuss');
   await expect(page.locator('#entryDetails')).toContainText('50m');
 });
 

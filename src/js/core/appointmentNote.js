@@ -1,6 +1,7 @@
 // Notiz eines Termins lesen (Nutzer 2026-12-26): Kürzel darin füllen den Eintrag vor, der übrige Text bleibt Notiz.
 //   „CS2-K-FSV-25-P10“            ganzer Schlüssel (core/shortCodes.js); mehrere Zeilen = mehrere Einträge
 //   „Bewerb 2: CS2-K-FSV-25-P10“  dazu eine Bezeichnung für den Namen des Eintrags
+//   „CS2-K-FSV-25-P10 3x10“       eigener Ablauf dieses Eintrags (Nutzer 2026-12-26); ohne gilt „Ablauf:“
 //   „Waffe: CS2“                  einzelne Angabe als Kürzel oder Name (NOTE_FIELDS); gilt für alle Schlüssel der Notiz,
 //                                 was schon im Schlüssel steht, geht vor
 // Nicht Verstandenes wird genannt (problems) und bleibt in der Notiz stehen. Reine Funktionen.
@@ -15,6 +16,9 @@ import { cardFromKey, findByShortCode, findSameCard } from './shortCodes.js';
 import { describeScoredTarget, scoringOptions } from './targets.js';
 
 const KEY_PATTERN = /^[A-Z0-9]{1,6}-[A-Z0-9]{1,6}-[A-Z0-9]{1,6}-\d{1,4}(?:M\d)?-[A-Z0-9]{1,6}$/i;
+// Schlüssel und Ablauf dahinter: „… 3x10“, „…, 3 x 10“, „… (3x10)“, „… Ablauf: 3x10“
+const KEY_FORMAT = /^(\S+?)[\s,;(]+(\d[^)]*)\)?$/;
+const FORMAT_LABEL = /(\S)[\s,;(]+Ablauf\s*:?\s*(?=\d)/i;
 const FIELD_PATTERN = /^(Waffe|Kaliber|Distanz|Scheibe|Munition|Wertung|Ablauf)\s*:\s*(.+)$/i;
 // Bezeichnungen vor dem Schlüssel, die nicht zum Namen gehören
 const KEY_LABELS = /^(schlüssel|key|kürzel|karte|scheibenkarte|waffe|scheibe)$/i;
@@ -73,19 +77,24 @@ const READ_FIELD = {
   ablauf: ['format', parseFormat]
 };
 
-/** Notiz zerlegen: { text (übrige Notiz), keys: [{ label, card }], fields: { weapon, caliber, distance, sheet, ammo, profile, format }, problems }.
+/** Notiz zerlegen: { text (übrige Notiz), keys: [{ label, card, format }], fields: { weapon, caliber, distance, sheet, ammo, profile, format }, problems }.
  * refs: Stammdaten der Karten (core/cards.js resolveCard). */
 export function readAppointmentNote(note, codes, refs) {
   const out = { keys: [], fields: {}, problems: [] };
   const rest = [];
   String(note || '').split('\n').forEach(rawLine => {
     const line = rawLine.replace(/^\s*[-•*]\s+/, '').trim();
-    const [, label = '', tail] = line.match(/^(?:(.{1,60}):\s*)?(.*)$/);
-    const key = tail.replace(/\s*[-–—]\s*/g, '-');
+    const [, label = '', tail] = line.replace(FORMAT_LABEL, '$1 ').match(/^(?:(.{1,60}):\s*)?(.*)$/);
+    const joined = tail.replace(/\s*[-–—]\s*/g, '-');
+    const [, front = '', rawFormat = ''] = joined.match(KEY_FORMAT) || [];
+    const key = KEY_PATTERN.test(front) ? front : joined;
     if (KEY_PATTERN.test(key) && /[A-Z]/i.test(key.replace(/M/gi, ''))) {
       const card = cardFromKey(key, codes, refs);
-      if (card) { out.keys.push({ label: KEY_LABELS.test(label.trim()) ? '' : cleanText(label, 60), card }); return; }
-      out.problems.push(`Schlüssel „${key}“ nicht ganz bekannt`);
+      const format = key === front ? parseFormat(rawFormat.trim()) : null;
+      if (card) out.keys.push({ label: KEY_LABELS.test(label.trim()) ? '' : cleanText(label, 60), card, format });
+      if (card && key === front && !format) out.problems.push(`Ablauf „${cleanText(rawFormat, 40)}“ nicht lesbar`);
+      else if (card) return;
+      else out.problems.push(`Schlüssel „${key}“ nicht ganz bekannt`);
     }
     const field = line.match(FIELD_PATTERN);
     if (field && !KEY_PATTERN.test(key)) {
@@ -107,8 +116,14 @@ export function readAppointmentNote(note, codes, refs) {
  */
 export function planEntries({ keys, fields }, { titleCard = null, range = null, codes, refs }) {
   const problems = [];
-  const all = [...(titleCard ? [{ label: '', card: titleCard }] : []), ...keys]
-    .filter((k, i, list) => !list.slice(0, i).some(o => o.label === k.label && findSameCard([{ ...o.card, id: 'other' }], k.card)));
+  // Doppelte Schlüssel (Titel und Notiz) zählen einmal, außer mit verschiedenem Ablauf
+  const all = [];
+  [...(titleCard ? [{ label: '', card: titleCard, format: null }] : []), ...keys].forEach(k => {
+    const same = all.find(o => o.label === k.label && findSameCard([{ ...o.card, id: 'other' }], k.card)
+      && (!o.format || !k.format || JSON.stringify(o.format) === JSON.stringify(k.format)));
+    if (same) same.format = same.format || k.format;
+    else all.push({ ...k });
+  });
   const other = all.find(k => range && k.card.rangeId !== range.id);
   if (other) problems.push(`Schießstand im Schlüssel „${other.card.name}“ anders als im Titel`);
 
@@ -118,9 +133,9 @@ export function planEntries({ keys, fields }, { titleCard = null, range = null, 
     if (!own.caliber) problems.push(own.weapon ? `Kaliber „${cleanText(fields.caliber, 40)}“ passt nicht zur Waffe` : 'Kaliber ohne Waffe');
   } else if (own.weapon && own.weapon.calibers.length === 1) own.caliber = own.weapon.calibers[0];
 
-  const bases = all.length ? all.map(({ label, card }) => {
+  const bases = all.length ? all.map(({ label, card, format }) => {
     const { weapon, target, profile } = resolveCard(card, refs);
-    return { label, card, weapon, caliber: card.caliber, distance: card.distance, target, innerScoring: profile.innerScoring, profile };
+    return { label, card, weapon, caliber: card.caliber, distance: card.distance, target, innerScoring: profile.innerScoring, profile, format };
   }) : [{ label: '', card: null, ...own }];
 
   const { ammo, profile, format } = fields;
@@ -132,9 +147,13 @@ export function planEntries({ keys, fields }, { titleCard = null, range = null, 
   const entries = bases
     .map(e => ({ ...e, ammo: fitsAmmo(e) ? ammo : null, profile: fitsProfile(e) ? profile : e.profile, ownProfile: fitsProfile(e) }))
     .map(e => ({ ...e, mode: modeOf(e) }))
-    .map(e => ({ ...e, format: format && format.ipsc === (e.mode === 'ipsc') ? format : null }));
+    .map(e => ({ ...e, ownFormat: e.format, wanted: e.format || format }))
+    .map(e => ({ ...e, format: e.wanted && e.wanted.ipsc === (e.mode === 'ipsc') ? e.wanted : null }));
   if (ammo && !entries.some(e => e.ammo)) problems.push(`Munition „${ammo.name}“ passt nicht zum Kaliber`);
   if (profile && !entries.some(e => e.ownProfile)) problems.push(`Wertung „${profile.name}“ passt nicht zur Scheibe`);
-  if (format && !entries.some(e => e.format)) problems.push(format.ipsc ? 'Ablauf mit „+“ (Papier + Stahl) gilt nur bei IPSC' : 'Ablauf bei IPSC als Papier + Stahl schreiben, z. B. „8+4“');
-  return { entries: entries.map(({ ownProfile, ...e }) => e), problems };
+  // Eigener Ablauf muss passen, „Ablauf:“ wenigstens bei einem Eintrag ohne eigenen
+  const shared = entries.filter(e => !e.ownFormat && e.wanted);
+  const unfit = entries.find(e => e.ownFormat && !e.format) || (shared.some(e => e.format) ? null : shared[0]);
+  if (unfit) problems.push(unfit.wanted.ipsc ? 'Ablauf mit „+“ (Papier + Stahl) gilt nur bei IPSC' : 'Ablauf bei IPSC als Papier + Stahl schreiben, z. B. „8+4“');
+  return { entries: entries.map(({ ownProfile, ownFormat, wanted, ...e }) => e), problems };
 }

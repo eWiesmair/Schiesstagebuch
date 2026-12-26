@@ -69,6 +69,7 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Notiz (Nutzer 2026-12-26): je Zeile ein ganzer Schlüssel oder `Feld: Wert`; mehrere Schlüssel = je einer ein Eintrag, die Startseite öffnet dann am Tag selbst den
   Termin. Felder gelten für alle Schlüssel der Notiz, was im Schlüssel steht, geht vor. Gelesen wird beim Anzeigen, keine eigenen Datenfelder. Verstandene Zeilen
   verschwinden aus der Notiz, alles andere bleibt stehen und wird genannt. Einzelne Felder braucht es für IPSC: Der Schlüssel verlangt Distanz und einen Wertungsmodus mit Scheibe.
+  Ablauf je Eintrag hinter dem Schlüssel (`… 3x10`), `Ablauf:` gilt für alle ohne eigenen. Verworfen: eigene Zeile unter dem Bewerb, dann gälte ein `Ablauf:` am Ende nur noch für den letzten.
   `Wertung:` nimmt Kürzel oder Namen des Wertungsmodus; `Scheibe:` bleibt gleichbedeutend, weil es schon in Terminen steht.
 - Oberfläche sagt „Kalender“, nicht „Outlook“ (die App kennt nur die .ics); Ausnahmen: Weg zum Link und Auftrag für Gemini. Titel und Ort des Kalenders nur zeigen,
   wenn etwas nicht passt bzw. der Ort abweicht. Farbe der Art wie im Tagebuch: Bewerb und Siegerehrung gold, übrige `slate-400` (Nutzer 2026-12-26).

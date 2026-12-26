@@ -213,7 +213,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Distanz und Wertungsmodus; am Tag selbst gleich aus der Zeile, danach öffnet sie den Eintrag. **Notiz des Termins:** Je Zeile
   füllt eine Angabe den Eintrag vor – ganzer Schlüssel (`CS2-K-FSV-25-P10`; mehrere Zeilen, auch `Bewerb 2: <Schlüssel>`, = mehrere Einträge zum
   Starten), `Waffe:`, `Kaliber:`, `Distanz:`, `Munition:`, `Wertung:` (Kürzel oder Name, auch IPSC und Fallscheiben, z. B. `IPMI`; `Scheibe:` versteht dasselbe und den Namen der Scheibe) und `Ablauf: 3x10`
-  (Runden x Schuss, bei IPSC `8+4` = Papier + Stahl). Der übrige Text steht als Notiz beim Termin. Geholt wird mit „Termine holen“ und von selbst
+  (Runden x Schuss, bei IPSC `8+4` = Papier + Stahl). Eigener Ablauf je Eintrag: hinter dem Schlüssel (`Bewerb 2: CS2-K-FSV-25-P10 3x10`), `Ablauf:` gilt dann für die übrigen. Der übrige Text steht als Notiz beim Termin. Geholt wird mit „Termine holen“ und von selbst
   beim Öffnen der App, wenn der Stand älter als 6 Stunden ist. Lässt der Kalender-Server das Laden im Browser nicht zu: Datei
   herunterladen und wählen, oder über die **GitHub-Ablage** von selbst holen. „Auftrag für Gemini“ erklärt der KI die Schreibweise und die Kürzel der Stände. Die geholten Termine bleiben auf
   dem Gerät (`appointmentsCache`)
