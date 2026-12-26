@@ -172,11 +172,11 @@ describe('Fallpunkte (VCO-1)', () => {
 
 describe('FFP-Ansicht (Sehfeld)', () => {
   const cat = (id) => OPTIC_CATALOG.find(c => c.catalogId === id);
-  it('Constantine: Sehfeld ~ 1 / Vergrößerung, ≈ 47 mrad bei 8×', () => {
+  it('Constantine: Sehfeld ~ 1 / Vergrößerung, 45 mrad bei 8×', () => {
     const c = cat('vo-constantine-1-8x24');
-    expect(fieldOfView(CONSTANTINE, 8, c)).toBeCloseTo(47, 6);
-    expect(fieldOfView(CONSTANTINE, 1, c)).toBeCloseTo(376, 6);
-    expect(fieldOfView(CONSTANTINE, 4, c)).toBeCloseTo(94, 6);
+    expect(fieldOfView(CONSTANTINE, 8, c)).toBeCloseTo(45, 6);
+    expect(fieldOfView(CONSTANTINE, 1, c)).toBeCloseTo(360, 6);
+    expect(fieldOfView(CONSTANTINE, 4, c)).toBeCloseTo(90, 6);
     expect(viewMags(CONSTANTINE)).toEqual([1, 2, 4, 6, 8]);
   });
   it('ohne Sehfeld-Angabe oder SFP: keine Ansicht', () => {

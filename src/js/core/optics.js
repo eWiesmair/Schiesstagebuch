@@ -110,8 +110,8 @@ export const OPTIC_CATALOG = [
     focalPlane: 'ffp', calibrationMag: null, magMin: 1, magMax: 8,
     unit: 'mrad', clickValue: 0.1, travelElevation: 35, travelWindage: 35,
     zeroStop: false, travelAboveZero: null, turretCaps: true, reticleId: 'vco1-mil',
-    // Sehfeld bei 8× in m/100 m – aus dem maßstäblichen Herstellerbild geschätzt (≈ 47 mil); nur für die Ansicht
-    fovAtMaxMag: 4.7
+    // Sehfeld bei 8× in m/100 m laut Hersteller (35,2–4,5 m bei 1–8×); nur für die Ansicht
+    fovAtMaxMag: 4.5
   },
   {
     catalogId: 'steiner-ranger6-3-18x56',

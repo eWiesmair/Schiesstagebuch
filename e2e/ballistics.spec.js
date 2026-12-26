@@ -657,12 +657,12 @@ test('VCO-1 (FFP): Fallpunkte nach Herstellerzeichnung, komplettes Absehen, Ansi
   const mini = page.locator('#balRetMini svg');
   const auto = Number(await mini.getAttribute('data-half'));
 
-  // Ansicht 8×: Sehfeld ≈ 47 mil, Werte und X bleiben gleich
+  // Ansicht 8×: Sehfeld ≈ 45 mil, Werte und X bleiben gleich
   const markY = await page.locator('#balRetMini [data-mark="x"]').getAttribute('data-y');
   await page.click('#balRetView [data-view="8"]');
   await expect(page.locator('#balRetName')).toHaveText('Absehen VCO-1 MIL · Ansicht 8×');
-  await expect(mini).toHaveAttribute('data-half', '23.5');
-  await expect(page.locator('#balRetView')).toContainText('Sehfeld bei 8× ≈ 47 mrad');
+  await expect(mini).toHaveAttribute('data-half', '22.5');
+  await expect(page.locator('#balRetView')).toContainText('Sehfeld bei 8× ≈ 45 mrad');
   await expect(page.locator('#balRetMini [data-mark="x"]')).toHaveAttribute('data-y', markY);
   expect(await outNumber(page, 0)).toBe(hold);
 
@@ -671,9 +671,9 @@ test('VCO-1 (FFP): Fallpunkte nach Herstellerzeichnung, komplettes Absehen, Ansi
   await expect(page.locator('#balRetModalTitle')).toHaveText('Absehen VCO-1 MIL · Ansicht 8×');
   await expect(page.locator('#balRetModalView [data-view="8"]')).toHaveAttribute('aria-pressed', 'true');
   await page.click('#balRetModalView [data-view="1"]');
-  await expect(page.locator('#balRetStage svg')).toHaveAttribute('data-half', '188');
+  await expect(page.locator('#balRetStage svg')).toHaveAttribute('data-half', '180');
   await page.click('#btnBalRetZoomIn');
-  await expect.poll(async () => Number(await page.locator('#balRetStage svg').getAttribute('data-half'))).toBeLessThan(188);
+  await expect.poll(async () => Number(await page.locator('#balRetStage svg').getAttribute('data-half'))).toBeLessThan(180);
   await page.click('#balRetModalView [data-view="auto"]');
   await expect(page.locator('#balRetStage svg')).toHaveAttribute('data-half', String(auto));
   await expect(page.locator('#balRetModalTitle')).toHaveText('Absehen VCO-1 MIL');
