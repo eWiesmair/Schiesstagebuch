@@ -2,6 +2,8 @@
 
 - Bei Unklarheiten nachfragen, bis Ziel, Umfang und Verhalten eindeutig sind. Nicht raten.
   Fragen gebündelt stellen, möglichst als Auswahl (A/B/C) mit Empfehlung.
+- Empfehlung ist immer Option A (erste Option), als „(Empfehlung)“ gekennzeichnet; gilt überall, wo Optionen
+  zur Wahl stehen: Fragen im Chat, Auswahldialoge, Konzept-Karten, HTML-Entwürfe.
 - Vor jeder Umsetzung außer Tippfehlern und eindeutigen Bugfixes: Konzept-Karte zeigen.
   Gebaut wird erst nach Freigabe („ok“).
 - Konzept-Karte immer grafisch, kein ASCII:
