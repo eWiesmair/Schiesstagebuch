@@ -5,14 +5,14 @@
 // Weitere Angaben und mehrere Schlüssel stehen in der Notiz (core/appointmentNote.js).
 // „Veranstaltung“ (Weihnachtsfeier, Reinigungstag …) steht nur im Kalender: kein Eintrag, der Ort darf frei sein (Nutzer 2026-12-25).
 // Unbekannter Typ oder Stand: Der Termin bleibt und nennt, was nicht passt. Reine Funktionen.
-import { planEntries, readAppointmentNote } from './appointmentNote.js';
+import { parseFormat, planEntries, readAppointmentNote } from './appointmentNote.js';
 import { applyProfileToState, applyTargetToState } from './profiles.js';
 import { createStateFromCard, matchesCardOn } from './cards.js';
 import { SESSION_TYPE_PICKER_ORDER, SESSION_TYPES } from './constants.js';
 import { cleanText, sortByName } from './format.js';
 import { createNewEditorState, resolveFormat } from './model.js';
 import { describeFormatLong } from './scoring.js';
-import { cardFromKey, findByShortCode, findSameCard } from './shortCodes.js';
+import { cardFromKey, findByShortCode, findSameCard, splitKeyFormat } from './shortCodes.js';
 import { applyWeaponToState } from './weapons.js';
 
 const MS_DAY = 86400000;
@@ -45,8 +45,10 @@ function readTitle(title, codes, refs) {
     const range = findRange(place, codes, refs);
     return { type, typeLabel: EVENT_LABEL, name, place: range ? range.name : place, range, card: null, problem: place ? '' : 'Ort fehlt' };
   }
-  const card = cardFromKey(place, codes, refs);
-  const parts = place.split('-');
+  const { key, format: rawFormat } = splitKeyFormat(place, codes, refs); // auch mit Ablauf wie in der Notiz
+  const card = cardFromKey(key, codes, refs);
+  const format = card && rawFormat ? parseFormat(rawFormat) : null;
+  const parts = key.split('-');
   // Schlüssel (IPSC: vier Teile) mit einem unbekannten Teil: Der Stand (dritter Teil) gilt trotzdem
   const named = findRange(place, codes, refs);
   const range = named || (parts.length === 4 || parts.length === 5 ? findRange(parts[2], codes, refs) : null);
@@ -54,32 +56,33 @@ function readTitle(title, codes, refs) {
     return { type, typeLabel: SESSION_TYPES[type].label, name: place, place: '', range, card, problem: '' };
   }
   const problem = !place ? 'Schießstand fehlt' : !range && !card ? `Schießstand „${cleanText(place, 40)}“ unbekannt`
-    : !named && !card ? `Schlüssel „${cleanText(place, 40)}“ nicht ganz bekannt` : '';
-  return { type, typeLabel: SESSION_TYPES[type].label, name, place: range ? range.name : '', range, card, problem };
+    : !named && !card ? `Schlüssel „${cleanText(place, 40)}“ nicht ganz bekannt`
+      : rawFormat && !format ? `Ablauf „${cleanText(rawFormat, 40)}“ nicht lesbar` : '';
+  return { type, typeLabel: SESSION_TYPES[type].label, name, place: range ? range.name : '', range, card, format, problem };
 }
 
 const compact = (text) => cleanText(text, 300).toLowerCase().replace(/[^\p{L}\d]/gu, '');
 
 /**
  * Termin (core/ics.js) verstehen: { ...Termin, type (Art des Eintrags | EVENT_TYPE | ''), typeLabel, name, place, range | null, card | null, problem,
- * highlight, otherLocation, noteText, noteProblems, entries }.
+ * highlight, otherLocation, noteText, noteProblems, noteHint, entries }.
  * place: Ort zum Anzeigen (Name des Stands, bei einer Veranstaltung auch freier Text);
  * name: Name des Bewerbs, der Weiterbildung …; card: Kombination aus dem Schlüssel; problem: was im Titel nicht passt ('' = alles gut);
  * highlight: Art hervorgehoben wie im Tagebuch (Bewerb, Siegerehrung); otherLocation: Ort des Kalenders, wenn er vom Titel abweicht;
- * noteText: Notiz ohne die verstandenen Zeilen; entries: vorbereitete Einträge (core/appointmentNote.js), bei einer Veranstaltung keine.
+ * noteText: Notiz ohne die verstandenen Angaben; noteHint: Text ohne Kommentarzeichen (nur ein Hinweis); entries: vorbereitete Einträge (core/appointmentNote.js), bei einer Veranstaltung keine.
  */
 export function describeAppointment(raw, codes, refs) {
   const read = readTitle(raw.title, codes, refs);
-  const { type, card, range } = read;
+  const { type, card, format, range } = read;
   const known = [read.place, raw.title.split(/\s+[-–]\s+/)[1] || ''].map(compact);
   const base = {
     ...raw, ...read, highlight: Boolean(SESSION_TYPES[type] && SESSION_TYPES[type].placement),
     otherLocation: raw.location && !known.includes(compact(raw.location)) ? raw.location : ''
   };
-  if (type === EVENT_TYPE) return { ...base, noteText: raw.note || '', noteProblems: [], entries: [] };
+  if (type === EVENT_TYPE) return { ...base, noteText: raw.note || '', noteProblems: [], noteHint: '', entries: [] };
   const note = readAppointmentNote(raw.note, codes, refs);
-  const plan = planEntries(note, { titleCard: card, range, codes, refs });
-  return { ...base, noteText: note.text, noteProblems: [...note.problems, ...plan.problems], entries: plan.entries };
+  const plan = planEntries(note, { titleCard: card, titleFormat: format, range, codes, refs });
+  return { ...base, noteText: note.text, noteProblems: [...note.problems, ...plan.problems], noteHint: note.hint, entries: plan.entries };
 }
 
 /** Termine ab heute (day: JJJJ-MM-TT), auch schon begonnene von heute */
@@ -114,19 +117,30 @@ export const entryName = (a, entry) => [a.name, entry.label].filter(Boolean).joi
 
 /**
  * Schon erfasst? Eintrag vom selben Tag mit gleicher Art, sonst null. Ein Eintrag je Termin: gleicher Stand oder Name genügt.
- * Mehrere: gleicher Name (mit Bezeichnung) oder gleiche Kombination, solange der Name zu keinem anderen Eintrag des Termins gehört;
- * gibt es dieselbe Kombination am Termin mit anderem Ablauf, muss auch der passen.
+ * Mehrere: gleicher Name (mit Bezeichnung) oder gleiche Kombination; jeder erfasste Eintrag zählt nur einmal, zwei gleiche Schlüssel
+ * brauchen also zwei. Gibt es dieselbe Kombination am Termin mit anderem Ablauf, muss auch der passen.
  */
 export function findSessionForAppointment(sessions, a, entry = a.entries[0], refs = {}) {
   const lower = (text) => String(text || '').toLowerCase();
   const sameDay = (sessions || []).filter(s => s.date === a.date && s.sessionType === a.type);
-  const name = entry ? lower(entryName(a, entry)) : '';
   const byName = (n) => (n && sameDay.find(s => lower(s.competitionName) === n)) || null;
-  if (a.entries.length < 2) return byName(name) || byName(lower(a.name)) || (a.range && sameDay.find(s => s.rangeId === a.range.id)) || null;
-  const others = a.entries.filter(e => e !== entry && e.label).map(e => lower(entryName(a, e)));
-  const twin = a.entries.some(e => e !== entry && !e.label && !entry.label && findSameCard([{ ...e.card, id: 'other' }], entry.card));
-  const sameFormat = (s) => !twin || !entry.format || Object.entries(entry.format).every(([key, value]) => key === 'ipsc' || s[key] === value);
-  return (entry.label && byName(name)) || sameDay.find(s => matchesCardOn(s, entry.card, refs, a.date) && sameFormat(s) && !others.includes(lower(s.competitionName))) || null;
+  if (a.entries.length < 2) return byName(entry ? lower(entryName(a, entry)) : '') || byName(lower(a.name)) || (a.range && sameDay.find(s => s.rangeId === a.range.id)) || null;
+
+  const claimed = new Map(); // Eintrag des Termins → erfasster Eintrag
+  const claim = (e, s) => { if (s) claimed.set(e, s); };
+  a.entries.filter(e => e.label).forEach(e => claim(e, byName(lower(entryName(a, e)))));
+  const taken = new Set(claimed.values());
+  // Der zuerst angelegte gehört zum ersten Schlüssel; Schlüssel mit Ablauf wählen vor denen ohne
+  const free = sameDay.filter(s => !taken.has(s)).sort((x, y) => String(x.createdAt || '').localeCompare(String(y.createdAt || '')));
+  const formatOf = (e) => JSON.stringify(e.format);
+  const hasTwin = (e) => a.entries.some(o => o !== e && !o.label && !e.label && formatOf(o) !== formatOf(e) && findSameCard([{ ...o.card, id: 'other' }], e.card));
+  const sameFormat = (s, e) => !e.format || !hasTwin(e) || Object.entries(e.format).every(([key, value]) => key === 'ipsc' || s[key] === value);
+  const open = a.entries.filter(e => !claimed.has(e));
+  [...open.filter(e => e.format), ...open.filter(e => !e.format)].forEach(e => {
+    const i = free.findIndex(s => matchesCardOn(s, e.card, refs, a.date) && sameFormat(s, e));
+    if (i >= 0) claim(e, free.splice(i, 1)[0]);
+  });
+  return claimed.get(entry) || null;
 }
 
 /** Vorbereitete Angaben zum Anzeigen: [{ label, value }]; nur, was die Art des Eintrags kennt */
@@ -206,11 +220,13 @@ Training - ${example}
 Weiterbildung - Jagdkurs
 ${EVENT_LABEL} - ${example} - Weihnachtsfeier
 
-BESCHREIBUNG – nenne ich Angaben zum Eintrag, kommt jede in eine eigene Zeile, genau so geschrieben, wie ich sie nenne:
-- Schlüssel aus fünf Teilen, z. B. CS2-K-FSV-25-P10, bei IPSC aus vier ohne Distanz, z. B. CS2-K-FSV-IPMI; bei mehreren Bewerben am selben Termin je Bewerb eine Zeile mit Bezeichnung, z. B. Bewerb 2: CS2-K-FSV-25-P10
-- einzelne Angaben: Waffe: …, Kaliber: …, Distanz: …, Wertung: …, Munition: …
-- Runden x Schuss je Runde: bei mehreren Bewerben hinter dem jeweiligen Schlüssel, z. B. Bewerb 2: CS2-K-FSV-25-P10 3x10; gilt es für alle, eine Zeile Ablauf: 3x10, bei IPSC Ablauf: 8+4 (Papierziele + Stahlziele)
+BESCHREIBUNG – nenne ich Angaben zum Eintrag, kommen sie so hinein, wie ich sie nenne:
+- je Eintrag ein durchgängiger Schlüssel ohne Leerzeichen: Waffe-Kaliber-Schießstand-Distanz-Wertung, z. B. CS2-K-FSV-25-P10, bei IPSC ohne Distanz, z. B. CS2-K-FSV-IPMI
+- Runden x Schuss je Runde mit Bindestrich dahinter: CS2-K-FSV-25-P10-3x10, bei IPSC Papierziele + Stahlziele: CS2-K-FSV-IPMI-8+4
+- mehrere Einträge: je Schlüssel eine Zeile, auch zweimal derselbe; eine Bezeichnung kommt davor, z. B. Bewerb 2: CS2-K-FSV-25-P10-3x10
+- einzelne Angaben ohne Schlüssel: Waffe: …, Kaliber: …, Distanz: …, Wertung: …, Munition: …, Ablauf: …
+- jeder andere Text (z. B. Nennschluss) steht zwischen /* und */, auch über mehrere Zeilen: /* Nennschluss 1.12. */; bei ${EVENT_LABEL} ohne diese Zeichen
 Erfinde keine Kürzel und lass weg, was ich nicht nenne.
 
-Datum, Beginn und Ende gehören in die Felder des Termins, nicht in den Titel, alles Weitere (z. B. Nennschluss) in die Beschreibung. Ändert sich ein Termin, ändere den vorhandenen, statt einen neuen anzulegen.`;
+Datum, Beginn und Ende gehören in die Felder des Termins, nicht in den Titel. Ändert sich ein Termin, ändere den vorhandenen, statt einen neuen anzulegen.`;
 }

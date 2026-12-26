@@ -214,10 +214,12 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   der Ort darf frei sein), Schießstand als Kürzel oder Name, statt des Stands auch der ganze Schlüssel
   (`Training - CS2-K-FSV-25-P10`). Bei Weiterbildung, DryFire und Siegerehrung darf der Stand fehlen (`Weiterbildung - Jagdkurs`). Unbekanntes wird mit Hinweis gezeigt. Startseite: nächster Termin und nächster Bewerb, „Alle ›“ öffnet
   die Liste nach Monaten (400 Tage voraus). Ein Termin startet den Eintrag mit Tag, Art, Stand und Name, mit Schlüssel auch Waffe, Kaliber,
-  Distanz und Wertungsmodus; am Tag selbst gleich aus der Zeile, danach öffnet sie den Eintrag. **Notiz des Termins:** Je Zeile
-  füllt eine Angabe den Eintrag vor – ganzer Schlüssel (`CS2-K-FSV-25-P10`; mehrere Zeilen, auch `Bewerb 2: <Schlüssel>`, = mehrere Einträge zum
-  Starten), `Waffe:`, `Kaliber:`, `Distanz:`, `Munition:`, `Wertung:` (Kürzel oder Name, auch IPSC und Fallscheiben, z. B. `IPMI`; `Scheibe:` versteht dasselbe und den Namen der Scheibe) und `Ablauf: 3x10`
-  (Runden x Schuss, bei IPSC `8+4` = Papier + Stahl). Eigener Ablauf je Eintrag: hinter dem Schlüssel (`Bewerb 2: CS2-K-FSV-25-P10 3x10`), `Ablauf:` gilt dann für die übrigen. Der übrige Text steht als Notiz beim Termin. Geholt wird mit „Termine holen“ und von selbst
+  Distanz und Wertungsmodus; am Tag selbst gleich aus der Zeile, danach öffnet sie den Eintrag. **Notiz des Termins:** Jeder Eintrag ist ein
+  durchgängiger Schlüssel mit Ablauf (`CS2-K-FSV-25-P10-3x10` = Runden x Schuss, IPSC `CS2-K-FSV-IPMI-8+4` = Papier + Stahl; der Ablauf darf
+  fehlen). Leerzeichen und Zeilenumbrüche dazwischen sind egal, manche Kalender liefern die Umbrüche nicht mit. Jeder Schlüssel wird ein Eintrag zum
+  Starten, auch zwei gleiche; `Bewerb 2: <Schlüssel>` gibt ihm eine Bezeichnung. Anderer Text steht in `/* … */` und bleibt als Notiz beim Termin; ohne die Zeichen
+  bleibt er auch, mit Hinweis. Weiter verstanden: Ablauf mit Leerzeichen (`… 3x10`) und einzelne Angaben `Waffe:`, `Kaliber:`, `Distanz:`, `Munition:`,
+  `Wertung:` (Kürzel oder Name, auch IPSC und Fallscheiben, z. B. `IPMI`; `Scheibe:` versteht dasselbe und den Namen der Scheibe) und `Ablauf: 3x10` für alle Schlüssel ohne eigenen. Geholt wird mit „Termine holen“ und von selbst
   beim Öffnen der App, wenn der Stand älter als 6 Stunden ist. Lässt der Kalender-Server das Laden im Browser nicht zu: Datei
   herunterladen und wählen, oder über das eigene Repo bei **GitHub** von selbst holen. „Auftrag für Gemini“ erklärt der KI die Schreibweise und die Kürzel der Stände. Die geholten Termine bleiben auf
   dem Gerät (`appointmentsCache`)

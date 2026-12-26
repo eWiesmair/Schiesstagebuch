@@ -79,10 +79,12 @@ welche Datei was macht in der [README](../README.md#struktur).
   bleibt der Hinweis. Verworfen: ihn wie bei der Veranstaltung frei zu zeigen, dann fiele ein vertipptes Kürzel nicht mehr auf.
 - Allgemeines (Weihnachtsfeier, Reinigungstag) heißt `Veranstaltung - Ort - Name`: steht nur da, startet keinen Eintrag, der Ort darf frei sein. Keine
   Sonderlösung für Titel ohne diese Schreibweise (Nutzer 2026-12-25). Datei wählen bleibt in den Einstellungen.
-- Notiz (Nutzer 2026-12-26): je Zeile ein ganzer Schlüssel oder `Feld: Wert`; mehrere Schlüssel = je einer ein Eintrag, die Startseite öffnet dann am Tag selbst den
-  Termin. Felder gelten für alle Schlüssel der Notiz, was im Schlüssel steht, geht vor. Gelesen wird beim Anzeigen, keine eigenen Datenfelder. Verstandene Zeilen
-  verschwinden aus der Notiz, alles andere bleibt stehen und wird genannt. Einzelne Felder braucht es für IPSC: Der Schlüssel verlangt Distanz und einen Wertungsmodus mit Scheibe.
-  Ablauf je Eintrag hinter dem Schlüssel (`… 3x10`), `Ablauf:` gilt für alle ohne eigenen. Verworfen: eigene Zeile unter dem Bewerb, dann gälte ein `Ablauf:` am Ende nur noch für den letzten.
+- Notiz (Nutzer 2026-12-26): je Eintrag ein durchgängiger Schlüssel mit Ablauf (`CS2-K-FSV-25-P10-3x10`); was dazwischen steht, ist egal. Grund: Die Zeilenumbrüche der
+  Notiz kommen aus dem Kalender nicht an. Jeder Schlüssel zählt, auch zwei gleiche; jeder erfasste Eintrag deckt nur einen davon ab. Steht der Schlüssel aus dem Titel auch in der Notiz, ist es einer.
+  Anderer Text in `/* … */`, Kürzel darin zählen nicht. Verworfen: `//` (ohne Zeilenumbruch bliebe offen, wo der Kommentar endet). Text ohne Zeichen bleibt stehen, mit
+  Hinweis nur beim Termin, nicht in der Liste. Bisherige Schreibweise (`… 3x10`, `Bewerb 2:`, `Feld: Wert`) gilt weiter.
+- Felder der Notiz gelten für alle Schlüssel, was im Schlüssel steht, geht vor. Gelesen wird beim Anzeigen, keine eigenen Datenfelder. Verstandenes verschwindet aus der Notiz,
+  alles andere bleibt stehen und wird genannt. `Ablauf:` gilt für alle ohne eigenen. Verworfen: eigene Zeile unter dem Bewerb, dann gälte ein `Ablauf:` am Ende nur noch für den letzten.
   `Wertung:` nimmt Kürzel oder Namen des Wertungsmodus; `Scheibe:` bleibt gleichbedeutend, weil es schon in Terminen steht.
 - Oberfläche sagt „Kalender“, nicht „Outlook“ (die App kennt nur die .ics); Ausnahmen: Weg zum Link und Auftrag für Gemini. Titel und Ort des Kalenders nur zeigen,
   wenn etwas nicht passt bzw. der Ort abweicht. Farbe der Art wie im Tagebuch: Bewerb und Siegerehrung gold, übrige `slate-400` (Nutzer 2026-12-26).

@@ -125,6 +125,43 @@ test('Kürzel in der Notiz: mehrere Einträge zum Starten, erfasste werden erkan
   await expect(page.locator('#entryDetails')).toContainText('50m');
 });
 
+test('Notiz ohne Zeilenumbrüche: durchgängige Schlüssel, zwei gleiche werden einzeln erfasst, Kommentar bleibt Notiz', async ({ page }) => {
+  await serve(page, ics(['n', 0, 'Bewerb - FSV - Neujahr\r\nDESCRIPTION:CS2-9-FSV-25-P10-2x5 CS2-9-FSV-25-P10-2x5 /* Nennschluss 29.12. */'], ['o', 3, 'Bewerb - FSV - Cup\r\nDESCRIPTION:CS2-9-FSV-25-P10 Gehörschutz']));
+  await page.click('#homeTileMaster');
+  await page.click('#btnNewWeapon');
+  await page.fill('#weaponFormName', 'CZ Shadow 2');
+  await page.fill('#weaponFormCaliber', '9 mm');
+  await page.click('#btnWeaponFormSave');
+  await backToList(page);
+  await goHome(page);
+  await setup(page);
+  await page.click('#btnFetchAppointments');
+  await expect(page.locator('#toast')).toContainText('2 Termine geholt');
+  await goHome(page);
+  await home(page).first().click();
+  const entries = page.locator('#appointmentEntries button');
+  await expect(entries).toContainText(['2 Runden × 5 Schuss', '2 Runden × 5 Schuss']);
+  await expect(page.locator('#appointmentProblems')).toBeHidden();
+  await expect(page.locator('#appointmentDetail')).toContainText('Nennschluss 29.12.');
+  await expect(page.locator('#appointmentDetail')).not.toContainText('/*');
+  for (const state of [['Erfasst', 'Starten'], ['Erfasst', 'Erfasst']]) {
+    await entries.filter({ hasText: 'Starten' }).first().click();
+    await visible(page, 'viewEditor');
+    await saveSession(page);
+    await goHome(page);
+    await page.click('#homeAppointmentsAll');
+    await page.locator('#appointmentsList button').first().click();
+    await expect(entries).toContainText(state);
+  }
+  // Text ohne Kommentarzeichen: Hinweis nur beim Termin, die Liste zeigt weiter den Stand
+  await page.click('#btnAppointmentBack');
+  const other = page.locator('#appointmentsList button').nth(1);
+  await expect(other).toContainText('FSV Musterstadt');
+  await other.click();
+  await expect(page.locator('#appointmentProblems')).toContainText('/* Gehörschutz */');
+  await expect(page.locator('#btnAppointmentStart')).toBeVisible();
+});
+
 test('Veranstaltung: steht nur da, mit Ort und Notiz aus dem Kalender; auch am Tag selbst kein Eintrag', async ({ page }) => {
   await serve(page, ics(['v', 0, 'Veranstaltung - FSV - Weihnachtsfeier\r\nDESCRIPTION:Beginn 18:00\\nBuffet'], ['r', 9, 'Veranstaltung - Gasthaus Huber - Reinigungstag']));
   await setup(page);

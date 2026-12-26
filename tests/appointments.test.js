@@ -142,7 +142,7 @@ describe('Angaben aus der Notiz', () => {
     expect(a.noteProblems).toEqual(['Ablauf „3x100“ nicht lesbar']);
     expect(readNote('CS2-K-FSV-25-P10 8+4').noteProblems).toEqual(['Ablauf mit „+“ (Papier + Stahl) gilt nur bei IPSC']);
     expect(readNote('Neuer Ablauf: 3 Runden').noteText).toBe('Neuer Ablauf: 3 Runden');
-    expect(readNote('CS2-K-FSV-25-P10 ohne Nennung')).toMatchObject({ noteText: 'CS2-K-FSV-25-P10 ohne Nennung', noteProblems: [], entries: [{ card: null }] });
+    expect(readNote('CS2-K-FSV-25-P10 ohne Nennung')).toMatchObject({ noteText: 'ohne Nennung', noteProblems: [], entries: [{ card: { profileId: 'sp_rings' } }] });
   });
   it('gleiche Kombination mit verschiedenem Ablauf: zwei Einträge, erfasst wird nur der passende erkannt', () => {
     const a = readNote('CS2-K-FSV-25-P10 3x10\nCS2-K-FSV-25-P10 6x5');
@@ -150,9 +150,59 @@ describe('Angaben aus der Notiz', () => {
     const done = { ...make(a, a.entries[1]), id: 's1' };
     expect(a.entries.map(e => findSessionForAppointment([done], a, e, noteRefs))).toEqual([null, done]);
   });
-  it('Schlüssel im Titel zählt mit; doppelte Zeilen nicht', () => {
+  it('Schlüssel im Titel zählt mit; steht er auch in der Notiz, ist es ein Eintrag', () => {
     const a = readNote('CS2-K-FSV-25-P10\nBewerb 2: RPR-22-FSV-25-P10', 'Bewerb - CS2-K-FSV-25-P10 - Cup');
     expect(a.entries.map(e => [e.label, e.weapon.id])).toEqual([['', 'w1'], ['Bewerb 2', 'w2']]);
+  });
+  // Durchgängiger Schlüssel je Eintrag, Text als Kommentar (Nutzer 2026-12-26: Zeilenumbrüche kommen aus dem Kalender nicht an)
+  const K = 'CS2-K-FSV-25-P10';
+  const plan = (note, title) => readNote(note, title).entries.map(e => [e.label, e.card && e.card.name, e.format && (e.format.ipsc ? `${e.format.paperTargets}+${e.format.steelTargets}` : `${e.format.roundsCount}x${e.format.shotsPerRound}`)]);
+  it('durchgängiger Schlüssel mit Ablauf: was dazwischen steht, ist egal; zwei gleiche sind zwei Einträge', () => {
+    [' ', '\n', '  \n ', ' - ', '\n- ', '; ', ', ', '\u000b', '\u2028', '\u0085'].forEach(gap => {
+      const a = readNote(`${K}-2x5${gap}${K}-2x5${gap}RPR-22-FSV-50-P10`);
+      expect(a, JSON.stringify(gap)).toMatchObject({ noteText: '', noteProblems: [], noteHint: '' });
+      expect(a.entries.map(e => [e.weapon.id, e.distance, e.format && e.format.shotsPerRound]), JSON.stringify(gap)).toEqual([['w1', '25m', 5], ['w1', '25m', 5], ['w2', '50m', null]]);
+    });
+    expect(plan('cs2-k-fsv-ipmi-8+4 CS2–K–FSV–10–FS–2×6')).toEqual([['', 'CS2-K-FSV-IPMI', '8+4'], ['', 'CS2-K-FSV-10-FS', '2x6']]);
+    expect(plan(`${K} ${K}`)).toHaveLength(2);
+  });
+  it('durchgängiger Schlüssel im Titel, auch mit Ablauf', () => {
+    expect(readNote('', `Training - ${K}-3x10`)).toMatchObject({ problem: '', range: { id: 'r1' }, entries: [{ format: { roundsCount: 3, shotsPerRound: 10 } }] });
+    expect(readNote('', `Training - ${K}-3x100`).problem).toBe('Ablauf „3x100“ nicht lesbar');
+    expect(plan(`${K}-3x10`, `Bewerb - ${K} - Cup`)).toEqual([['', K, '3x10']]);
+    expect(plan(`${K} ${K}`, `Bewerb - ${K}-3x10 - Cup`)).toEqual([['', K, '3x10'], ['', K, null]]);
+  });
+  it('unlesbarer Ablauf und unbekannter Schlüssel werden genannt, die übrigen zählen', () => {
+    const a = readNote(`${K}-3x100 ${K}-abc XX-K-FSV-25-P10-2x5 ${K}-2x5`);
+    expect(a.noteProblems).toEqual(['Ablauf „3x100“ nicht lesbar', 'Ablauf „abc“ nicht lesbar', 'Schlüssel „XX-K-FSV-25-P10“ nicht ganz bekannt']);
+    expect(a.entries.map(e => e.format && e.format.roundsCount)).toEqual([null, null, 2]);
+  });
+  it('bisherige Schreibweise ohne Zeilenumbruch: Bezeichnung, Ablauf und Angaben gehören zum richtigen Schlüssel', () => {
+    expect(plan(`Bewerb 2: ${K} 2x5 Bewerb 4: ${K} 6 x 5`)).toEqual([['Bewerb 2', K, '2x5'], ['Bewerb 4', K, '6x5']]);
+    expect(plan(`${K} ${K}-6x5 Ablauf: 3x10`)).toEqual([['', K, '3x10'], ['', K, '6x5']]);
+    const a = readNote(`Munition: G124 Bewerb 2: ${K} Ablauf: 3x10`);
+    expect(a).toMatchObject({ noteText: '', noteProblems: [], entries: [{ label: 'Bewerb 2', ammo: { id: 'a1' }, format: { roundsCount: 3 } }] });
+    expect(facts(readNote('Waffe: CS2 Kaliber: K Munition: Geco 124 Wertung: IPSC Minor Ablauf: 8+4'))).toHaveLength(4);
+  });
+  it('Kommentar /* */: bleibt als Notiz, Kürzel darin zählen nicht; Text ohne Zeichen bleibt mit Hinweis', () => {
+    const a = readNote(`${K}-2x5 /* Nennschluss 1.12.\nWaffe: XX, ${K} */ ${K}-2x5/* Buffet */`);
+    expect(a).toMatchObject({ noteText: `Nennschluss 1.12.\nWaffe: XX, ${K}\nBuffet`, noteProblems: [], noteHint: '' });
+    expect(a.entries).toHaveLength(2);
+    expect(readNote(`${K} Nennschluss 1.12.`)).toMatchObject({ noteText: 'Nennschluss 1.12.', noteProblems: [], entries: [{ card: { name: K } }] });
+    expect(readNote(`${K} Nennschluss 1.12.`).noteHint).toBe('Text ohne Kommentarzeichen. In der Notiz so schreiben: /* Nennschluss 1.12. */');
+    expect(readNote('// Text').noteText).toBe('// Text'); // kein Kommentarzeichen: Ohne Zeilenumbruch wäre das Ende unklar
+    expect(readNote(`${K} /* offen ${K}`)).toMatchObject({ noteText: `offen ${K}`, noteProblems: ['Kommentar „/*“ endet nicht mit „*/“'], entries: [{ card: { name: K } }] });
+    expect(readNote('Beginn 18:00', 'Veranstaltung - FSV - Fest').noteHint).toBe('');
+    expect(readNote('/**/ /* */')).toMatchObject({ noteText: '', noteHint: '' });
+  });
+  it('zwei gleiche Schlüssel: jeder erfasste Eintrag zählt einmal, der ältere zum ersten', () => {
+    const a = readNote(`${K}-2x5 ${K}-2x5`);
+    const s = (id, createdAt, over = {}) => ({ ...make(a, a.entries[0]), id, createdAt, ...over });
+    const [first, second] = [s('s1', '2027-01-16T09:00'), s('s2', '2027-01-16T10:00', { roundsCount: 3 })];
+    const found = (sessions) => a.entries.map(e => findSessionForAppointment(sessions, a, e, noteRefs)?.id || null);
+    expect(found([])).toEqual([null, null]);
+    expect(found([first])).toEqual(['s1', null]);
+    expect(found([second, first])).toEqual(['s1', 's2']); // Tagebuch: neueste zuerst; anderer Ablauf geschossen als geplant
   });
   it('einzelne Angaben (IPSC): Kürzel oder Name', () => {
     const a = readNote('Waffe: CS2\nKaliber: K\nMunition: Geco 124\nWertung: ipsc minor\nAblauf: 8+4\nTreffpunkt: 13:30');
@@ -238,7 +288,7 @@ describe('Kalender-Link und Auftrag', () => {
   it('Auftrag nennt Schreibweise, alle Typen und nur Stände mit Kürzel', () => {
     const text = buildCalendarInstructions(codes, refs.ranges);
     ['Typ - Schießstand - Name', 'Training, DryFire, Bewerb, Siegerehrung, Weiterbildung, Veranstaltung', '- FSV = FSV Musterstadt', 'Bewerb - FSV - Wintercup', 'nur bei DryFire, Siegerehrung, Weiterbildung', 'Weiterbildung - Jagdkurs'].forEach(t => expect(text).toContain(t));
-    ['Bewerb 2: CS2-K-FSV-25-P10', 'Ablauf: 3x10', 'Ablauf: 8+4'].forEach(t => expect(text).toContain(t));
+    ['CS2-K-FSV-25-P10-3x10', 'CS2-K-FSV-IPMI-8+4', 'Bewerb 2: CS2-K-FSV-25-P10-3x10', '/* Nennschluss 1.12. */'].forEach(t => expect(text).toContain(t));
     expect(text).not.toContain('Schießkeller');
     expect(text).not.toContain('Shadow'); // Waffen stehen nicht im Auftrag
     expect(buildCalendarInstructions(sanitizeShortCodes({}), refs.ranges)).toContain('ich nenne es dir');
