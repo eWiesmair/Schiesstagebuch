@@ -50,7 +50,7 @@ welche Datei was macht in der [README](../README.md#struktur).
 
 ## Analyse
 
-- Disziplin = Waffe + Kaliber + Distanz + Scheibe, beim Anzeigen aus dem Eintrag gebildet, keine eigenen Datenfelder (Nutzer 2026-12-25).
+- Disziplin = Waffe + Kaliber + Distanz + Scheibe + Punkte (1–10 + X und 1–11 getrennt), beim Anzeigen aus dem Eintrag gebildet, keine eigenen Datenfelder (Nutzer 2026-12-25).
 - Kein Gesamt-% über Waffen oder Disziplinen. Munition sowie Training und Bewerb zählen zur selben Disziplin (Vergleichstabelle bzw. Umschalter).
 - Vergleich letzte 5 gegen 5 davor (6–9 Einträge: je die Hälfte).
 - Trefferlage: mittlerer Abstand statt Streukreis (der wächst mit der Schusszahl). „Gewandert“ und „mittig gesetzt“ erst ab 15 Treffern und über
@@ -68,7 +68,8 @@ welche Datei was macht in der [README](../README.md#struktur).
   Sonderlösung für Titel ohne diese Schreibweise (Nutzer 2026-12-25). Datei wählen bleibt in den Einstellungen.
 - Notiz (Nutzer 2026-12-26): je Zeile ein ganzer Schlüssel oder `Feld: Wert`; mehrere Schlüssel = je einer ein Eintrag, die Startseite öffnet dann am Tag selbst den
   Termin. Felder gelten für alle Schlüssel der Notiz, was im Schlüssel steht, geht vor. Gelesen wird beim Anzeigen, keine eigenen Datenfelder. Verstandene Zeilen
-  verschwinden aus der Notiz, alles andere bleibt stehen und wird genannt. Einzelne Felder braucht es für IPSC: Der Schlüssel verlangt Distanz und Scheibe mit Maßen.
+  verschwinden aus der Notiz, alles andere bleibt stehen und wird genannt. Einzelne Felder braucht es für IPSC: Der Schlüssel verlangt Distanz und einen Wertungsmodus mit Scheibe.
+  `Wertung:` nimmt Kürzel oder Namen des Wertungsmodus; `Scheibe:` bleibt gleichbedeutend, weil es schon in Terminen steht.
 - Oberfläche sagt „Kalender“, nicht „Outlook“ (die App kennt nur die .ics); Ausnahmen: Weg zum Link und Auftrag für Gemini. Titel und Ort des Kalenders nur zeigen,
   wenn etwas nicht passt bzw. der Ort abweicht. Farbe der Art wie im Tagebuch: Bewerb und Siegerehrung gold, übrige `slate-400` (Nutzer 2026-12-26).
 - Der Auftrag für Gemini nennt nur Schießstände, keine Waffen oder Munition.
@@ -94,10 +95,10 @@ welche Datei was macht in der [README](../README.md#struktur).
 
 ## Scheibenkarten und Scheibenfoto
 
-- Eine Karte = eine fertige Kombination. Gleicher Eintrag = gleicher Tag, Stand, Waffe, **Kaliber**, Distanz, Scheibe; **Munition zählt nicht**
+- Eine Karte = eine fertige Kombination. Gleicher Eintrag = gleicher Tag, Stand, Waffe, **Kaliber**, Distanz, Scheibe, Punkte; **Munition zählt nicht**
   (Nutzer 2026-12-23). Zweites Training am selben Tag: vorhandener Eintrag, Knopf „Stattdessen neuer Eintrag“.
-- **Ein Schlüssel für alles** (Nutzer 2026-12-25): Waffe-Kaliber-Stand-Distanz-Scheibe, immer fünf Teile (z. B. CS2-K-FSV-25-P10), aus Stammdaten →
-  Kürzel zusammengesetzt, nicht von Hand änderbar. Ein Kürzel je Kaliber für alle Waffen; Scheiben P10, P11, S10, S11, LP10, LP11, LP12. Munition hat ein Kürzel,
+- **Ein Schlüssel für alles** (Nutzer 2026-12-25): Waffe-Kaliber-Stand-Distanz-Wertungsmodus, immer fünf Teile (z. B. CS2-K-FSV-25-P10), aus Stammdaten →
+  Kürzel zusammengesetzt, nicht von Hand änderbar. Ein Kürzel je Kaliber für alle Waffen; Wertungsmodi mit Scheibe P10, P11, S10, S11, LP10, LP11, LP12 (ein zweiter mit gleicher Wertung P10B). Munition hat ein Kürzel,
   gehört aber nicht zum Schlüssel. Keine QR-Etiketten für Waffe oder Munition.
 - Kürzel liegen in einer geteilten Einstellung (`shortCodes`), nicht als Feld an den Datensätzen: Sonst würden Vorlage, Stammdaten-Datei und
   die Formulare sie überschreiben. Die „Kennung“ der Scheibe (`code`, für `scheibe=` im Link) ist etwas anderes und nicht eindeutig.
@@ -113,6 +114,12 @@ welche Datei was macht in der [README](../README.md#struktur).
 
 ## Stammdaten und Wartung
 
+- **Scheibe und Wertung getrennt** (Nutzer 2026-12-26): Eine Scheibe beschreibt nur die Maße, die Punkte legt der Wertungsmodus fest: Innenzone als X oder als eigene
+  Zahl, keine freien Punkte je Ring. Ohne Scheibe nur ein Höchstwert. Vorher gab es dieselbe Scheibe je Wertung einmal.
+- Umstellung alter Daten (`core/scoringSplit.js`), an jedem Eingang: Start und nach dem Cloud-Abgleich (`ui/storeLoad.js`, vor dem Prüfen der Listen), Backup, Stammdaten-Datei,
+  Papierkorb, Entwurf. Das Ergebnis hängt nur an Maßen und alten IDs, nicht an Reihenfolge oder Uhrzeit: Zwei Geräte kommen zum selben Stand, der Abgleich fragt nicht
+  nach. `updatedAt` der Einträge bleibt. Der Schnappschuss „Import rückgängig“ wird dabei verworfen (alte Form). Der Code bleibt, solange es alte Backups gibt.
+- Fehlte einer Karte der Wertungsmodus, wurde er angelegt; Kürzel ohne Wertungsmodus entfielen (stehen in der Übersicht).
 - Wartung (Nutzer 2026-12-25): je Kaliber getrennt; nur „Reinigung“ setzt den Zähler zurück; Schüsse vom Tag der Wartung zählen als davor; immer
   „ca.“. Waffe mit einem Kaliber: alle Einträge zählen; Wechselsystem: Einträge ohne passendes Kaliber werden genannt, nicht mitgezählt.
 - „Schüsse je Waffe“ in der Analyse und die Wartung zählen gleich, beide über `getWearShots` (`core/maintenance.js`): Training, Bewerb (auch ohne

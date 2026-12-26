@@ -5,13 +5,13 @@ import {
 } from '../src/js/core/appointments.js';
 import { sanitizeShortCodes } from '../src/js/core/shortCodes.js';
 import { defaultTargets } from '../src/js/core/targets.js';
-import { DEFAULT_SCORING_PROFILES } from '../src/js/core/profiles.js';
+import { DEFAULT_SCORING_PROFILES, sanitizeScoringProfileList } from '../src/js/core/profiles.js';
 
 const refs = {
-  weapons: [{ id: 'w1', name: 'CZ Shadow 2', icon: 'pistol', calibers: ['9 mm'] }], ammo: [], targets: defaultTargets(),
+  weapons: [{ id: 'w1', name: 'CZ Shadow 2', icon: 'pistol', calibers: ['9 mm'] }], ammo: [], profiles: DEFAULT_SCORING_PROFILES, targets: defaultTargets(),
   ranges: [{ id: 'r1', name: 'FSV Musterstadt', distances: ['25m'] }, { id: 'r2', name: 'Schießkeller', distances: [] }]
 };
-const codes = sanitizeShortCodes({ weapon: { w1: 'CS2' }, caliber: { '9x19': 'K' }, range: { r1: 'FSV' }, target: { tg_precision_x: 'P10' } });
+const codes = sanitizeShortCodes({ weapon: { w1: 'CS2' }, caliber: { '9x19': 'K' }, range: { r1: 'FSV' }, profile: { sp_rings: 'P10' } });
 const event = (title, over = {}) => ({ id: 'e1', date: '2027-01-16', time: '09:00', title, location: '', ...over });
 const read = (title) => describeAppointment(event(title), codes, refs);
 
@@ -24,7 +24,7 @@ describe('Titel des Termins', () => {
     expect(read('Training - FSV')).toMatchObject({ type: 'training', name: '', problem: '' });
   });
   it('Schlüssel statt Stand füllt alles; mit unbekanntem Teil gilt der Stand trotzdem', () => {
-    expect(read('Training - CS2-K-FSV-25-P10')).toMatchObject({ type: 'training', range: { id: 'r1' }, card: { weaponId: 'w1', distance: '25m', targetId: 'tg_precision_x' }, problem: '' });
+    expect(read('Training - CS2-K-FSV-25-P10')).toMatchObject({ type: 'training', range: { id: 'r1' }, card: { weaponId: 'w1', distance: '25m', profileId: 'sp_rings' }, problem: '' });
     const half = read('Training - XX-K-FSV-25-P10');
     expect(half).toMatchObject({ range: { id: 'r1' }, card: null });
     expect(half.problem).toContain('nicht ganz bekannt');
@@ -63,13 +63,13 @@ describe('Auswahl und Anzeige', () => {
 
 describe('Eintrag aus dem Termin', () => {
   it('Bewerb: Tag, Art, Stand und Name; erster Wertungsmodus', () => {
-    expect(createStateFromAppointment(read('Bewerb - FSV - Wintercup'), refs, { profiles: DEFAULT_SCORING_PROFILES })).toMatchObject({
+    expect(createStateFromAppointment(read('Bewerb - FSV - Wintercup'), refs)).toMatchObject({
       id: null, date: '2027-01-16', sessionType: 'competition', competitionName: 'Wintercup', rangeId: 'r1', location: 'FSV Musterstadt', weaponId: '',
       scoringProfileId: DEFAULT_SCORING_PROFILES[0].id
     });
   });
-  it('mit Schlüssel auch Waffe, Kaliber, Distanz und Scheibe – beim Bewerb bleibt die Art', () => {
-    const full = { rangeId: 'r1', weaponId: 'w1', weaponCaliber: '9 mm', distance: '25m', target: { id: 'tg_precision_x' } };
+  it('mit Schlüssel auch Waffe, Kaliber, Distanz und Wertung – beim Bewerb bleibt die Art', () => {
+    const full = { scoringProfileId: 'sp_rings', rangeId: 'r1', weaponId: 'w1', weaponCaliber: '9 mm', distance: '25m', target: { id: 'tg_precision' } };
     expect(createStateFromAppointment(read('Training - CS2-K-FSV-25-P10'), refs)).toMatchObject({ ...full, sessionType: 'training', competitionName: '' });
     expect(createStateFromAppointment(read('Bewerb - CS2-K-FSV-25-P10 - Cup'), refs)).toMatchObject({ ...full, sessionType: 'competition', competitionName: 'Cup' });
   });
@@ -89,13 +89,13 @@ describe('Eintrag aus dem Termin', () => {
 describe('Angaben aus der Notiz', () => {
   const noteRefs = {
     ...refs,
+    profiles: sanitizeScoringProfileList([...DEFAULT_SCORING_PROFILES, { id: 'sp_11', name: 'Vereinsmeisterschaft', targetId: 'tg_precision', innerScoring: 'plus' }]),
     weapons: [...refs.weapons, { id: 'w2', name: 'Ruger Precision', icon: 'precision', calibers: ['.22 lr'] }, { id: 'w3', name: 'Wechsler', icon: 'pistol', calibers: ['9 mm', '.22 lr'] }],
     ammo: [{ id: 'a1', name: 'Geco 124', caliber: '9 mm' }, { id: 'a2', name: 'CCI', caliber: '.22 lr' }]
   };
-  const noteCodes = sanitizeShortCodes({ ...codes, weapon: { w1: 'CS2', w2: 'RPR', w3: 'WS' }, caliber: { '9x19': 'K', '22lr': '22' }, ammo: { a1: 'G124' } });
-  const profiles = DEFAULT_SCORING_PROFILES;
-  const readNote = (note, title = 'Bewerb - FSV - Cup') => describeAppointment(event(title, { note }), noteCodes, noteRefs, profiles);
-  const make = (a, entry) => createStateFromAppointment(a, noteRefs, { profiles, entry });
+  const noteCodes = sanitizeShortCodes({ ...codes, weapon: { w1: 'CS2', w2: 'RPR', w3: 'WS' }, caliber: { '9x19': 'K', '22lr': '22' }, profile: { sp_rings: 'P10', sp_11: 'P11' }, ammo: { a1: 'G124' } });
+  const readNote = (note, title = 'Bewerb - FSV - Cup') => describeAppointment(event(title, { note }), noteCodes, noteRefs);
+  const make = (a, entry) => createStateFromAppointment(a, noteRefs, { entry });
   const facts = (a, i = 0) => describePlannedEntry(a, a.entries[i]).map(f => `${f.label}: ${f.value}`);
 
   it('ohne Angaben: ein Eintrag, die Notiz bleibt', () => {
@@ -110,7 +110,7 @@ describe('Angaben aus der Notiz', () => {
     expect(a.entries.map(e => entryName(a, e))).toEqual(['Cup - Bewerb 2', 'Cup - Bewerb 5, 10:30']);
     expect(make(a, a.entries[0])).toMatchObject({
       sessionType: 'competition', competitionName: 'Cup - Bewerb 2', rangeId: 'r1', weaponId: 'w1', weaponCaliber: '9 mm', distance: '12.5m',
-      target: { id: 'tg_precision_x' }, ammoId: 'a1', roundsCount: 3, shotsPerRound: 10
+      target: { id: 'tg_precision' }, ammoId: 'a1', roundsCount: 3, shotsPerRound: 10
     });
     expect(make(a, a.entries[1])).toMatchObject({ weaponId: 'w2', weaponCaliber: '.22 lr', distance: '25m', ammoId: '', roundsCount: 3 }); // Munition nur zum passenden Kaliber
   });
@@ -126,7 +126,17 @@ describe('Angaben aus der Notiz', () => {
   });
   it('Kaliber wählt bei einer Waffe mit mehreren; Distanz und Scheibe ohne Schlüssel', () => {
     const a = readNote('Waffe: Wechsler\nKaliber: 22\nDistanz: 25 m\nScheibe: P10', 'Training - FSV');
-    expect(make(a)).toMatchObject({ sessionType: 'training', weaponId: 'w3', weaponCaliber: '.22 lr', distance: '25m', target: { id: 'tg_precision_x' }, competitionName: '' });
+    expect(make(a)).toMatchObject({ sessionType: 'training', weaponId: 'w3', weaponCaliber: '.22 lr', distance: '25m', target: { id: 'tg_precision' }, competitionName: '' });
+  });
+  it('Wertung mit Scheibe: Kürzel oder Name; „Scheibe:“ versteht dasselbe und den Namen der Scheibe', () => {
+    const scored = (line) => make(readNote(`Waffe: CS2\n${line}`));
+    ['Wertung: P11', 'Scheibe: p11', 'Wertung: Vereinsmeisterschaft', 'Scheibe: Präzision 1-11'].forEach(line => {
+      expect(readNote(line).noteProblems, line).toEqual([]);
+      expect(scored(line), line).toMatchObject({ scoringProfileId: 'sp_11', target: { id: 'tg_precision' }, innerScoring: 'plus', ringMax: 11 });
+    });
+    expect(scored('Scheibe: Präzision')).toMatchObject({ scoringProfileId: 'sp_rings', ringMax: 10 });
+    expect(scored('Scheibe: Schnellfeuer')).toMatchObject({ scoringProfileId: '', target: { id: 'tg_duel' }, ringMax: 10 }); // ohne eigenen Modus
+    expect(readNote('Wertung: XY').noteProblems).toEqual(['Wertung „XY“ unbekannt']);
   });
   it('Unbekanntes und Unpassendes wird genannt und bleibt in der Notiz', () => {
     const problems = (note, title) => readNote(note, title).noteProblems;
@@ -149,7 +159,7 @@ describe('Angaben aus der Notiz', () => {
   it('schon erfasst: je Schlüssel über den Namen oder die Kombination', () => {
     const a = readNote('Bewerb 2: CS2-K-FSV-25-P10\nBewerb 4: CS2-K-FSV-25-P10');
     const s = { ...make(a, a.entries[0]), id: 's' };
-    const find = (session, i) => findSessionForAppointment([session], a, a.entries[i], noteRefs.weapons);
+    const find = (session, i) => findSessionForAppointment([session], a, a.entries[i], noteRefs);
     expect([find(s, 0), find(s, 1)]).toEqual([s, null]); // gleiche Kombination, der Name entscheidet
     expect(find({ ...s, competitionName: 'umbenannt' }, 0)).toBeTruthy();
     expect(find({ ...s, weaponId: 'w2', competitionName: 'umbenannt' }, 0)).toBeNull();

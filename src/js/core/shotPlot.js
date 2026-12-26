@@ -24,10 +24,10 @@ export function isSamePlotValue(face, a, b) {
   return inner.includes(a) && inner.includes(b);
 }
 
-/** Scheibenmaße des Eintrags oder null (nur Ringwertung mit maßstabsgetreuer Scheibe). */
+/** Scheibenmaße des Eintrags oder null (nur Ringwertung mit Scheibe). */
 export function getPlotFace(state) {
   if (!state || !isRingMode(state)) return null;
-  return getTargetGeometry(state.target);
+  return getTargetGeometry(state.target, state.innerScoring);
 }
 
 /** Radius des Rings n (1 … face.top) in mm. */

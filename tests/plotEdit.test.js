@@ -9,7 +9,7 @@ import { sanitizeTarget, TARGET_TEMPLATES } from '../src/js/core/targets.js';
 
 const tpl = (id) => sanitizeTarget(TARGET_TEMPLATES.find(t => t.id === id));
 const entry = (extra = {}) => createNewEditorState({
-  scoringMode: 'rings', targetType: 'target', target: tpl('tg_precision_x'), withFormat: true, roundsCount: 3, shotsPerRound: 3, plotCaliberMm: 9, ...extra
+  scoringMode: 'rings', targetType: 'target', target: tpl('tg_precision'), withFormat: true, roundsCount: 3, shotsPerRound: 3, plotCaliberMm: 9, ...extra
 });
 // Präzision, 9 mm: 0 = X, 40 mm = 9, 60 mm = 8, 55 mm = Grenzfall 8/9
 const edit = (extra, round) => createPlotEdit(entry(extra), round);

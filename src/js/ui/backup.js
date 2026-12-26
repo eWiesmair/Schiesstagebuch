@@ -7,6 +7,7 @@ import { describePlanCounts } from '../core/importPlan.js';
 import { MANTIS_DELETED_META_KEY, SYNC_SETTING_KEYS } from '../core/journal.js';
 import { formatDateTime, plural } from '../core/format.js';
 import { createNewEditorState, getTodayIso } from '../core/model.js';
+import { upgradeScoringFile } from '../core/scoringSplit.js';
 import { isShareFile, shareItemKey } from '../core/share.js';
 import { MASTER_LIST_KEYS } from '../core/masterLists.js';
 import { store } from '../store.js';
@@ -67,8 +68,9 @@ async function importJsonBackup(file) {
 }
 
 /** Backup (Datei oder GitHub-Ablage) mit dem Abgleich-Dialog einspielen */
-export async function restoreBackup(parsed) {
-  if (!extractBackupSessions(parsed)) return showToast('Ungültiges Backup-Format.');
+export async function restoreBackup(file) {
+  if (!extractBackupSessions(file)) return showToast('Ungültiges Backup-Format.');
+  const parsed = upgradeScoringFile(file, store.targets); // Backups bis Format 2: Scheiben mit Wertung
 
   // Abgleich-Dialog (Nutzer, 2026-12-19): je Datensatz zeigen, was das Backup mitbringt; übernommen wird nur,
   // was angehakt ist (core/backupPlan.js)

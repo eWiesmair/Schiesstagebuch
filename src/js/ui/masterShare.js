@@ -3,6 +3,7 @@ import { dbSetMeta } from '../core/db.js';
 import { formatDateTime } from '../core/format.js';
 import { getTodayIso } from '../core/model.js';
 import { applySharedSelection, buildShareObject, describeSharedImport, hasSharedChanges, isShareFile, planSharedImport } from '../core/share.js';
+import { upgradeScoringFile } from '../core/scoringSplit.js';
 import { getMasterTemplateUrl } from '../core/appinfo.js';
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
@@ -50,7 +51,8 @@ function describeShareSource(parsed, prefix) {
 }
 
 // Stammdaten-Datei bzw. Vorlage: Vorschau mit Unterschieden, übernommen werden nur die angehakten Datensätze
-export function importSharedMasterData(parsed, sourceLabel = 'Datei') {
+export function importSharedMasterData(file, sourceLabel = 'Datei') {
+  const parsed = upgradeScoringFile(file, store.targets); // ältere Dateien: Scheiben mit Wertung
   const plan = planSharedImport(store, parsed, sourceLabel === 'Vorlage' ? 'in der Vorlage' : 'in der Datei');
   if (!plan.some(p => p.incoming.length)) return showToast('Die Datei enthält keine Stammdaten.');
   if (!hasSharedChanges(plan)) return showToast(`Stammdaten sind bereits aktuell (${describeSharedImport(plan)}).`);

@@ -3,6 +3,7 @@ import { DB_OUTDATED_EVENT, dbDeleteMeta, dbGetMeta, dbSetMeta, dbUpdateJournal,
 import { applyProfileToState, findProfileForState } from './core/profiles.js';
 import { cloneSessionToEditor, createNewEditorState } from './core/model.js';
 import { linkSessionRefs } from './core/refs.js';
+import { linkSessionTarget } from './core/scoringSplit.js';
 import { store } from './store.js';
 import { bindAppointmentEvents, loadAppointmentsCache, refreshAppointmentsIfStale } from './ui/appointments.js';
 import { bindAboutEvents, initAppInfo } from './ui/about.js';
@@ -46,6 +47,7 @@ import { bindDeviceLinkEvents, takeDeviceLinkFromAddress, acceptDeviceLink } fro
 import { bindSuggestEvents } from './ui/suggest.js';
 import { bindItemPageEvents } from './ui/itemPage.js';
 import { bindMoveRunEvents } from './ui/moveRun.js';
+import { showScoringReport } from './ui/scoringReport.js';
 import { bindSharedImportEvents } from './ui/sharedImport.js';
 
 // Entfernter Direkt-Sync (verknüpfte Backup-Datei) und entfernte Einstellungen: Reste älterer Versionen löschen.
@@ -118,6 +120,7 @@ async function init() {
     store.isDirty = Boolean(draft.isDirty);
     // Entwurf mit den Stammdaten verknüpfen (ältere Entwürfe ohne IDs, inzwischen umbenannte Datensätze)
     linkSessionRefs(store.state, { weapons: store.customWeapons, ammo: store.customAmmo, ranges: store.customRanges });
+    linkSessionTarget(store.state, store.targets);
   } else if (store.sessions.length > 0) {
     store.state = cloneSessionToEditor(store.sessions[0]);
     store.isDirty = false;
@@ -143,6 +146,7 @@ async function init() {
   // Treffer- oder Karten-Link beim Start bzw. bei bereits offener App (nur der Teil nach „#“ ändert sich)
   if (pendingShotLink) importShotLink(pendingShotLink);
   if (pendingDeviceLink) acceptDeviceLink(pendingDeviceLink);
+  await showScoringReport();
   window.addEventListener('hashchange', () => {
     const hash = takeShotLinkFromAddress();
     if (hash) leaveLinkEntry(() => importShotLink(hash));

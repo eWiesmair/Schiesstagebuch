@@ -59,11 +59,11 @@ export function renderTargetSvg(face, { R, shots = [], caliberMm = 9, mean = nul
   return `<svg ${attrs} viewBox="${n1(-R)} ${n1(-R)} ${n1(2 * R)} ${n1(2 * R)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trefferbild">${parts.join('')}</svg>`;
 }
 
-/** Scheibe aus den Stammdaten als Bild: ganze Scheibe (maßstabsgetreu) bzw. Symbol „0–N“ ohne Maße. */
-export function renderTargetPreview(target, className = 'w-full h-full block') {
+/** Scheibe aus den Stammdaten als Bild: ganze Scheibe (maßstabsgetreu); ohne Scheibe (null) ein Symbol „0–N“ mit dem Höchstwert. */
+export function renderTargetPreview(target, { ringMax = 10, className = 'w-full h-full block' } = {}) {
   const geo = getTargetGeometry(target);
   if (!geo) {
-    return `<svg class="${className}" viewBox="0 0 64 64" role="img" aria-label="Scheibe ohne Maße"><rect width="64" height="64" fill="#1b1e24"/><circle cx="32" cy="32" r="24" fill="none" stroke="#C2A478" stroke-width="2" stroke-dasharray="4 3"/><text x="32" y="37" font-size="13" text-anchor="middle" fill="#C2A478" font-family="Barlow Condensed, sans-serif" font-weight="700">0–${target.ringMax}</text></svg>`;
+    return `<svg class="${className}" viewBox="0 0 64 64" role="img" aria-label="Ohne Scheibe"><rect width="64" height="64" fill="#1b1e24"/><circle cx="32" cy="32" r="24" fill="none" stroke="#C2A478" stroke-width="2" stroke-dasharray="4 3"/><text x="32" y="37" font-size="13" text-anchor="middle" fill="#C2A478" font-family="Barlow Condensed, sans-serif" font-weight="700">0–${ringMax}</text></svg>`;
   }
   return renderTargetSvg(geo, { R: getViewRadius(geo, [], { full: true }), className });
 }

@@ -1,4 +1,4 @@
-// Stammdaten: Kürzel für Waffen, Kaliber, Schießstände, Scheiben und Munition auf einer Seite (Regeln: core/shortCodes.js).
+// Stammdaten: Kürzel für Waffen, Kaliber, Schießstände, Wertungsmodi und Munition auf einer Seite (Regeln: core/shortCodes.js).
 // Aus ihnen setzt sich der Schlüssel der Scheibenkarten zusammen; ändert sich ein Kürzel, heißen die Karten entsprechend um.
 import { sanitizeCardList } from '../../core/cards.js';
 import {
@@ -74,7 +74,7 @@ function renderCodes() {
     drawn = signature;
     const groups = SHORT_CODE_KINDS.filter(({ kind }) => items[kind].length)
       .flatMap(({ kind, label }) => [groupHeading(label), ...items[kind].map(it => createCodeRow(kind, it))]);
-    wrap.replaceChildren(...(groups.length ? groups : [emptyHint('Noch keine Stammdaten. Lege zuerst Waffen, Schießstände und Scheiben an.')]));
+    wrap.replaceChildren(...(groups.length ? groups : [emptyHint('Noch keine Stammdaten. Lege zuerst Waffen, Schießstände und Wertungsmodi an.')]));
   }
   const resolved = currentShortCodes();
   const all = Object.values(resolved).flatMap(map => Object.values(map));

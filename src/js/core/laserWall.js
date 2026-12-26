@@ -233,7 +233,7 @@ export function getLaserRingFace(targetId = '4-7') {
   const t = getLaserTarget(targetId);
   const geo = laserRingGeometryMm(t);
   if (!geo) return null;
-  return getTargetGeometry({ id: `laser_${targetId}`, scaled: true, ...geo, caliber: 4, ringMax: geo.rings, innerScoring: 'x' });
+  return getTargetGeometry({ id: `laser_${targetId}`, ...geo, caliber: 4 });
 }
 
 /** Durchgänge eines Eintrags mit Laser-Schüssen: [{ index, run, label }] (index = Stelle in state.sensorRuns). */

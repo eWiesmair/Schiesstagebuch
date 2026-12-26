@@ -322,7 +322,7 @@ export function backupTimes(parsed) {
 export function planBackupRestore(current, parsed, { localTimes = {}, nowIso = new Date().toISOString() } = {}) {
   const fileTimes = backupTimes(parsed);
   const merged = (key) => [...(Array.isArray(current[key]) ? current[key] : []), ...(Array.isArray(parsed[key]) ? parsed[key] : [])];
-  const refs = { weapons: merged('customWeapons'), optics: merged('customOptics'), ammo: merged('customAmmo'), targets: merged('targets'), ranges: merged('customRanges') };
+  const refs = { weapons: merged('customWeapons'), optics: merged('customOptics'), ammo: merged('customAmmo'), targets: merged('targets'), profiles: merged('scoringProfiles'), ranges: merged('customRanges') };
   const ctx = { fileTimes, localTimes, refs };
   const plan = [];
   const push = (id, key, label, items) => { if (items.length) plan.push({ id, key, label, items: items.map((it, index) => ({ ...it, index })) }); };

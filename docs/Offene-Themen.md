@@ -15,6 +15,7 @@ Stand: 2026-12-26. Es ist kein konkreter Fehler bekannt.
 |---|---|
 | Cloud-Abgleich mit dem echten Firebase-Projekt | automatische Tests laufen nur gegen den Emulator; wichtigster Fall: derselbe Datensatz auf zwei Geräten geändert → Fenster „Cloud abgleichen“. Verschoben, bis der Nutzer ein zweites Gerät einsetzt (2026-12-25) |
 | Ballistik-Abgleich an Messpunkten | noch nie mit echten Treffern geprüft (Treffer bestätigen → Abgleichen) |
+| Umstellung „Scheibe und Wertung trennen“ | nach dem Update: Übersicht lesen, Scheiben, Wertungsmodi, Karten und Kürzel durchsehen; alte Einträge zeigen dasselbe Ergebnis |
 | Scheibenkarten, Druckgröße | Karte muss ausgedruckt 85 × 55 mm groß sein; fünfteiliges Kürzel ist kleiner gedruckt: Liest die KI es am Foto sicher? |
 
 Am Handy (Android) geprüft und in Ordnung (Nutzer 2026-12-25): „Wetter holen“, PNG teilen, Zurück-Taste, Datensatz-Seite,
@@ -28,7 +29,7 @@ Angaben, die fehlen:
 
 ### Kürzel: Übersicht
 - Nutzer 2026-12-26: Stammdaten → Kürzel ist unübersichtlich, eigener PR. Zuerst klären, was stört, dann Konzept-Bild (`ui/master/codes.js`, `core/shortCodes.js`).
-- Wertungsmodi haben kein Kürzel; in der Notiz eines Termins steht ihr Name.
+- Wertungsmodi mit Scheibe haben seit 2026-12-26 ein Kürzel, IPSC und Fallscheiben noch nicht; in der Notiz eines Termins steht ihr Name.
 
 ### GitHub-Ablage
 - Verbinden mit echtem Schlüssel und Abholen des Kalenders klappen (2026-12-25). Am echten Repo noch zu prüfen: täglicher Lauf, Backup und Öffnen eines älteren Stands, Einrichten eines zweiten Geräts,
@@ -42,6 +43,8 @@ Angaben, die fehlen:
 - Kein Rückgängig für übernommene Cloud-Stände (Papierkorb für Einträge bleibt). Vorbild wäre `core/importUndo.js`.
 - Kombinationen werden im Cloud-Dialog ganz ersetzt, Messpunkte nicht vereinigt.
 - Ältere App-Versionen gleichen nach „neuester gewinnt“ ab und kennen die Scheibenkarten nicht: alle Geräte aktualisieren.
+- Vor Schema 10 (Scheibe und Wertung getrennt) übernehmen ältere App-Versionen neuere Datensätze nicht; eine dort danach geladene Vorlage oder Stammdaten-Datei
+  zeigt Scheiben ohne Maße. Ein dort noch bearbeiteter Eintrag kann nach dem Update einmal als „beide geändert“ im Dialog stehen.
 - Weitere kleine Punkte: `Firebase-Sync-Konzept.md`, Abschnitt 15.
 
 ### Analyse: Ballistik-Angaben bei Long Range (nur Idee)
@@ -54,7 +57,7 @@ Stand 2026-12-25: vom Nutzer nur gefragt, nicht beauftragt. Die Analyse je Diszi
 
 - Lange Waffennamen werden bei 360 px Breite im Auswahlfeld der Kombination gekürzt.
 - Datensätze ab 700.000 Zeichen (verschlüsselt, `MAX_ENC_LENGTH` in `core/cloudRules.js`) bleiben nur auf dem Gerät.
-- „Scheibe wechseln“ (Wertungsmodus mit kleinerem Höchstwert) hat keinen eigenen E2E-Test; der Baustein `confirmHitLoss` ist geprüft.
+- „Wertungsmodus wechseln“ (mit kleinerem Höchstwert) hat keinen eigenen E2E-Test; der Baustein `confirmHitLoss` ist geprüft.
 - Drei Import-Kreise (`npx madge --circular src/js/main.js`): Erfassen (`editor.js` … `editorChange.js`), Eintrag (`editorSession.js` ↔ `entryView.js`),
   Cloud (`cloud.js` ↔ `cloudSync.js`).
 - `e2e/emptyApp.spec.js` („Leer starten“) schlägt selten fehl: Der Test lädt neu, bevor `welcomeDone` gespeichert ist (`ui/welcome.js`).

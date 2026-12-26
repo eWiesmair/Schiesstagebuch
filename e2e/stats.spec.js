@@ -7,7 +7,7 @@ const TARGETS = Object.fromEntries(defaultTargets().map(t => [t.id, t]));
 const PATTERN = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.5, 0], [-0.5, 0]];
 
 // Eintrag mit 10 Treffern im Abstand r um den Treffpunkt x/y (mm), Ringwerte aus der Lage
-function entry(id, date, { x = 0, y = 0, r = 20, target = 'tg_precision_x', plot = true, ...rest } = {}) {
+function entry(id, date, { x = 0, y = 0, r = 20, target = 'tg_precision', plot = true, ...rest } = {}) {
   const st = createNewEditorState({
     roundsCount: 2, shotsPerRound: 5, target: TARGETS[target], distance: '25m', weaponId: 'w1', weaponName: 'Glock 17', weaponCaliber: '9 mm', ammo: 'S&B', ...rest
   });
@@ -21,7 +21,7 @@ function entry(id, date, { x = 0, y = 0, r = 20, target = 'tg_precision_x', plot
 const SESSIONS = [
   ...[1, 2, 3].map(d => entry(`g${d}`, `2026-01-0${d}`)),
   ...[4, 5, 6].map(d => entry(`g${d}`, `2026-01-0${d}`, { x: -60, y: -60, distance: '25 m', ...(d === 5 ? { sessionType: 'competition', ammo: 'Geco' } : {}) })),
-  ...[1, 2, 3, 4, 5, 6].map(d => entry(`d${d}`, `2026-02-0${d}`, { target: 'tg_duel_x' })),
+  ...[1, 2, 3, 4, 5, 6].map(d => entry(`d${d}`, `2026-02-0${d}`, { target: 'tg_duel' })),
   entry('b1', '2026-03-01', { weaponId: 'w2', weaponName: 'Büchse', weaponCaliber: '.308', weaponIcon: 'precision', distance: '100m', plot: false })
 ];
 

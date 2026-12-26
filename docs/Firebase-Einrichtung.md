@@ -121,7 +121,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 - **Auf einem Gerät gelöscht:** am anderen wartet die Löschung auf deine Entscheidung – sie ist im Dialog **nie**
   vorausgewählt. Angehakt: der Eintrag kommt in den **Papierkorb** (Einstellungen → Bereinigung, 30 Tage), gelöschte
   Stammdaten werden entfernt. Ohne Häkchen bleibt er und kommt auch in der Cloud wieder.
-- **Was wird abgeglichen?** Einträge, Waffen, Munition, Optiken, Kombinationen, Schießstände, Wertungsmodi, Scheibenkarten, Vereine, Behördenkontakte,
+- **Was wird abgeglichen?** Einträge, Waffen, Munition, Optiken, Kombinationen, Schießstände, Scheiben, Wertungsmodi, Scheibenkarten, Vereine, Behördenkontakte,
   Schützendaten, MantisX-IDs gelöschter Einträge (damit der CSV-Import sie auf keinem Gerät erneut anlegt),
   Einstellungen (MantisX-, Laser-Academy- und Ballistik-Freigabe, Optionen des Trainingsnachweises, Startseite, Kürzel, Termine mit Kalender-Link;
   wie alles andere: eindeutig automatisch, sonst im Dialog). **Nicht:** gerätebezogene Einstellungen (automatischer Abgleich, Cloud-Zugang,

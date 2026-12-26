@@ -29,6 +29,7 @@ import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { refreshView, switchView } from './router.js';
 import { applyIncomingRecordOptions } from './record.js';
+import { showScoringReport } from './scoringReport.js';
 import { openSharedImportModal } from './sharedImport.js';
 import { shareItemKey } from '../core/share.js';
 import { loadStoreFromDb } from './storeLoad.js';
@@ -315,6 +316,7 @@ async function reloadFromDb() {
   await refreshAfterMasterImport(); // zeichnet auch das Erfassen neu (MantisX-Karte je nach Einstellung)
   refreshView('backup'); // Schalter in den Einstellungen
   refreshAppointmentsIfStale(); // Kalender-Link von einem anderen Gerät
+  await showScoringReport(); // Datensätze alter Form aus der Cloud
 }
 
 // Wartende Datensätze nach einem Abgleich: vollständig gelesen → genau die neu erkannten; nur Änderungen gelesen →

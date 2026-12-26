@@ -21,8 +21,8 @@ describe('Frei wählbarer Höchstwert', () => {
 
   it('bietet kein X an, wenn die Innenzone als eigene Zahl zählt (höchster Ring + 1)', () => {
     expect(getRingTokens(11, false)).toEqual(['11', '10', '9', '8', '7', '6', '5', '4', '3', '2', '1', '0', 'N/A']);
-    expect(offersX({ target: { innerScoring: 'plus' } })).toBe(false);
-    expect(offersX({ target: { innerScoring: 'x' } })).toBe(true);
+    expect(offersX({ innerScoring: 'plus' })).toBe(false);
+    expect(offersX({ innerScoring: 'x' })).toBe(true);
     expect(offersX({ target: null })).toBe(true);
   });
 

@@ -43,13 +43,13 @@ test('Neue App: keine Datensätze, Auswahl statt der Startseite, Vorlage laden �
   expect(await journalCount(page)).toBe(0);
   await page.click('#btnWelcomeTemplate');
   await visible(page, 'sharedImportModal');
-  await expect(page.locator('#sharedImportCats [data-category="targets"]')).toHaveText('Scheiben 8/8');
+  await expect(page.locator('#sharedImportCats [data-category="targets"]')).toHaveText('Scheiben 4/4');
   await expect(page.locator('#sharedImportCats [data-category="profiles"]')).toHaveText('Wertungsmodi 3/3');
   await page.click('#btnSharedImportOk');
-  await expect(page.locator('#toast')).toContainText('Stammdaten: 11 neu, 0 aktualisiert');
+  await expect(page.locator('#toast')).toContainText('Stammdaten: 7 neu, 0 aktualisiert');
   await visible(page, 'homeContent');
   await expect(page.locator('#homeWelcome')).toBeHidden();
-  expect(await journalCount(page)).toBe(11);
+  expect(await journalCount(page)).toBe(7);
 
   // Erfassen: erster Wertungsmodus der Vorlage ist gewählt
   await page.click('#homeTileEditor');
@@ -73,14 +73,14 @@ test('Neue App: „Leer starten“ zeigt die Startseite, auch beim nächsten Sta
   await expect(page.locator('#homeKpiEntries')).toHaveText('1');
 });
 
-test('Neue App: Treffer-Link mit max=11 nutzt die eingebaute Scheibe „Präzision 1–11“ (ohne Stammdaten anzulegen)', async ({ page }) => {
+test('Neue App: Treffer-Link mit max=11 nutzt die eingebaute Scheibe „Präzision“ mit Wertung 1–11 (ohne Stammdaten anzulegen)', async ({ page }) => {
   await startEmpty(page);
   await page.evaluate((h) => { location.hash = h; }, '#treffer?v=1&scheibe=praezision&max=11&kal=9&t=0,0;0,-40;60,0');
   await visible(page, 'shotPlotModal');
   expect((await slotTexts(page)).map(t => t.trim())).toEqual(['11', '9', '8', '–', '–']);
   await page.click('#btnPlotApply');
   await page.click('#tabBtnSetup');
-  await expect(page.locator('#sessionTargetName')).toHaveText('Scheibe: Präzision 1–11');
+  await expect(page.locator('#sessionTargetName')).toHaveText('Präzision · Wertung 1–11');
   await page.click('#btnHeaderHome');
   await expect(page.locator('#homeMasterInfo')).toHaveText('0 Waffen • 0 Stände');
 });

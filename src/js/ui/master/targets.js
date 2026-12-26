@@ -1,32 +1,26 @@
-// Stammdaten: Scheiben – Maße (maßstabsgetreu) und Punktewertung, Vorlagen, gezeichnete Vorschau.
+// Stammdaten: Scheiben – nur Maße (die Punkte legt der Wertungsmodus fest), Vorlagen, gezeichnete Vorschau.
 import { formatPlain, sortByName } from '../../core/format.js';
-import { describeTarget, describeTargetScoring, getInnerLabel, sanitizeTarget, TARGET_TEMPLATES } from '../../core/targets.js';
+import { describeTarget, sanitizeTarget, TARGET_TEMPLATES } from '../../core/targets.js';
 import { cloneSessionToEditor } from '../../core/model.js';
 import { store } from '../../store.js';
-import { byId, fillSelect, setFieldOff } from '../dom.js';
+import { byId, fillSelect } from '../dom.js';
 import { markDirty } from '../draft.js';
 import { renderTargetPreview } from '../targetSvg.js';
-import { createMasterRow, registerMasterKind, renderChoiceButtons, saveMasterRecord, setError, setMasterSummary } from './common.js';
-import { shortCodeFact } from './codes.js';
+import { createMasterRow, registerMasterKind, saveMasterRecord, setError, setMasterSummary } from './common.js';
 import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from '../itemPage.js';
-
-let formInnerScoring = 'x';
 
 function readForm() {
   const v = (id) => byId(id).value;
   return {
     name: v('targetFormName'),
     code: v('targetFormCode'),
-    scaled: byId('targetFormScaled').checked,
-    ringMax: v('targetFormRingMax'),
     rings: v('targetFormRings'),
     topDiameter: v('targetFormTopDiameter'),
     ringWidth: v('targetFormRingWidth'),
     innerDiameter: v('targetFormInnerDiameter'),
     blackFrom: v('targetFormBlackFrom'),
     caliber: v('targetFormCaliber'),
-    innerLabel: v('targetFormInnerLabel'),
-    innerScoring: formInnerScoring
+    innerLabel: v('targetFormInnerLabel')
   };
 }
 
@@ -34,30 +28,20 @@ function fillForm(t) {
   const set = (id, val) => { byId(id).value = formatPlain(val); };
   set('targetFormName', t ? t.name : '');
   set('targetFormCode', t ? t.code : '');
-  byId('targetFormScaled').checked = t ? t.scaled : true;
-  set('targetFormRingMax', t && !t.scaled ? t.ringMax : 10);
-  set('targetFormRings', t && t.scaled ? t.rings : 10);
-  set('targetFormTopDiameter', t && t.scaled ? t.topDiameter : 50);
-  set('targetFormRingWidth', t && t.scaled ? t.ringWidth : 25);
-  set('targetFormInnerDiameter', t && t.scaled ? t.innerDiameter : 25);
-  set('targetFormBlackFrom', t && t.scaled ? t.blackFrom : 7);
-  set('targetFormCaliber', t && t.scaled ? t.caliber : 9);
+  set('targetFormRings', t ? t.rings : 10);
+  set('targetFormTopDiameter', t ? t.topDiameter : 50);
+  set('targetFormRingWidth', t ? t.ringWidth : 25);
+  set('targetFormInnerDiameter', t ? t.innerDiameter : 25);
+  set('targetFormBlackFrom', t ? t.blackFrom : 7);
+  set('targetFormCaliber', t ? t.caliber : 9);
   set('targetFormInnerLabel', t ? t.innerLabel : 'Innenzehner');
-  formInnerScoring = t && t.innerScoring === 'plus' ? 'plus' : 'x';
 }
 
-// Formular: Felder je nach „Maßstabsgetreu“, Wertung der Innenzone, Vorschau
+// Vorschau zu den Eingaben
 function renderFormState() {
-  const scaled = byId('targetFormScaled').checked;
-  byId('targetFormScaledFields').classList.toggle('hidden', !scaled);
-  byId('targetFormUnscaled').classList.toggle('hidden', scaled);
-  renderChoiceButtons('target-inner-btn', 'innerScoring', formInnerScoring);
   const preview = sanitizeTarget({ ...readForm(), name: byId('targetFormName').value || 'Vorschau' });
-  setFieldOff(byId('targetFormInnerWrap'), !preview || !preview.innerDiameter);
   byId('targetFormPreview').innerHTML = preview ? renderTargetPreview(preview) : '';
-  byId('targetFormSummary').textContent = preview
-    ? `${describeTarget(preview)}${preview.scaled ? ` · Höchstwert ${preview.ringMax}` : ''}`
-    : '';
+  byId('targetFormSummary').textContent = describeTarget(preview);
 }
 
 function renderTargetList() {
@@ -114,18 +98,11 @@ async function saveTargetForm() {
 
 // Detailseite (ui/itemPage.js)
 function targetFacts(t) {
-  const mm = (v) => (v === null || v === undefined ? '' : `${formatPlain(v)} mm`);
-  const inner = getInnerLabel(t).long;
+  const mm = (v) => `${formatPlain(v)} mm`;
   return [
-    ['Wertung', describeTargetScoring(t)],
-    ['Maßstabsgetreu', t.scaled ? 'ja (Trefferbild, Foto-Auswertung)' : 'nein (ohne Maße)'],
-    ...(t.scaled ? [
-      ['Höchster Ring', t.rings], ['Ø höchster Ring', mm(t.topDiameter)], ['Ringbreite', mm(t.ringWidth)],
-      ['Ø Innenzone', t.innerDiameter ? mm(t.innerDiameter) : 'keine'],
-      ['Wertung Innenzone', t.innerDiameter ? (t.innerScoring === 'plus' ? `${inner} als eigene Zahl (${t.ringMax})` : `${inner} als X`) : ''],
-      ['Spiegel ab Ring', t.blackFrom ? t.blackFrom : 'keiner'], ['Übliches Kaliber', mm(t.caliber)]
-    ] : []),
-    shortCodeFact('target', t.id), ['Kennung im Foto-Link', t.code]
+    ['Höchster Ring', t.rings], ['Ø höchster Ring', mm(t.topDiameter)], ['Ringbreite', mm(t.ringWidth)],
+    ['Ø Innenzone', t.innerDiameter ? mm(t.innerDiameter) : 'keine'], ['Name Innenzone', t.innerDiameter ? t.innerLabel : ''],
+    ['Spiegel ab Ring', t.blackFrom ? t.blackFrom : 'keiner'], ['Übliches Kaliber', mm(t.caliber)], ['Kennung im Foto-Link', t.code]
   ];
 }
 
@@ -155,11 +132,6 @@ export function bindTargetEvents() {
     if (name.trim()) byId('targetFormName').value = name; // eigenen Namen behalten
     renderFormState();
   });
-  byId('targetFormScaled').addEventListener('change', renderFormState);
-  ['targetFormName', 'targetFormRingMax', 'targetFormRings', 'targetFormTopDiameter', 'targetFormRingWidth',
+  ['targetFormName', 'targetFormRings', 'targetFormTopDiameter', 'targetFormRingWidth',
     'targetFormInnerDiameter', 'targetFormBlackFrom', 'targetFormInnerLabel'].forEach(id => byId(id).addEventListener('input', renderFormState));
-  document.querySelectorAll('.target-inner-btn').forEach(btn => btn.addEventListener('click', () => {
-    formInnerScoring = btn.dataset.innerScoring;
-    renderFormState();
-  }));
 }

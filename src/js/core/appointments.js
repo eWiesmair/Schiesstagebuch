@@ -63,7 +63,7 @@ const compact = (text) => cleanText(text, 300).toLowerCase().replace(/[^\p{L}\d]
  * highlight: Art hervorgehoben wie im Tagebuch (Bewerb, Siegerehrung); otherLocation: Ort des Kalenders, wenn er vom Titel abweicht;
  * noteText: Notiz ohne die verstandenen Zeilen; entries: vorbereitete Einträge (core/appointmentNote.js), bei einer Veranstaltung keine.
  */
-export function describeAppointment(raw, codes, refs, profiles = []) {
+export function describeAppointment(raw, codes, refs) {
   const read = readTitle(raw.title, codes, refs);
   const { type, card, range } = read;
   const known = [read.place, raw.title.split(/\s+[-–]\s+/)[1] || ''].map(compact);
@@ -72,8 +72,8 @@ export function describeAppointment(raw, codes, refs, profiles = []) {
     otherLocation: raw.location && !known.includes(compact(raw.location)) ? raw.location : ''
   };
   if (type === EVENT_TYPE) return { ...base, noteText: raw.note || '', noteProblems: [], entries: [] };
-  const note = readAppointmentNote(raw.note, codes, refs, profiles);
-  const plan = planEntries(note, { titleCard: card, range, codes, refs, profiles });
+  const note = readAppointmentNote(raw.note, codes, refs);
+  const plan = planEntries(note, { titleCard: card, range, codes, refs });
   return { ...base, noteText: note.text, noteProblems: [...note.problems, ...plan.problems], entries: plan.entries };
 }
 
@@ -111,14 +111,14 @@ export const entryName = (a, entry) => [a.name, entry.label].filter(Boolean).joi
  * Schon erfasst? Eintrag vom selben Tag mit gleicher Art, sonst null. Ein Eintrag je Termin: gleicher Stand oder Name genügt.
  * Mehrere: gleicher Name (mit Bezeichnung) oder gleiche Kombination, solange der Name zu keinem anderen Eintrag des Termins gehört.
  */
-export function findSessionForAppointment(sessions, a, entry = a.entries[0], weapons = []) {
+export function findSessionForAppointment(sessions, a, entry = a.entries[0], refs = {}) {
   const lower = (text) => String(text || '').toLowerCase();
   const sameDay = (sessions || []).filter(s => s.date === a.date && s.sessionType === a.type);
   const name = entry ? lower(entryName(a, entry)) : '';
   const byName = (n) => (n && sameDay.find(s => lower(s.competitionName) === n)) || null;
   if (a.entries.length < 2) return byName(name) || byName(lower(a.name)) || (a.range && sameDay.find(s => s.rangeId === a.range.id)) || null;
   const others = a.entries.filter(e => e !== entry && e.label).map(e => lower(entryName(a, e)));
-  return (entry.label && byName(name)) || sameDay.find(s => matchesCardOn(s, entry.card, weapons, a.date) && !others.includes(lower(s.competitionName))) || null;
+  return (entry.label && byName(name)) || sameDay.find(s => matchesCardOn(s, entry.card, refs, a.date) && !others.includes(lower(s.competitionName))) || null;
 }
 
 /** Vorbereitete Angaben zum Anzeigen: [{ label, value }]; nur, was die Art des Eintrags kennt */
@@ -137,23 +137,24 @@ export function describePlannedEntry(a, entry) {
 }
 
 /** Neuer Eintrag aus dem Termin: Tag, Art, Stand und Name; aus Schlüssel und Notiz auch Waffe, Kaliber, Munition, Distanz, Scheibe, Wertung und Ablauf. */
-export function createStateFromAppointment(a, refs, { profiles = [], sessions = [], entry = a.entries[0] } = {}) {
+export function createStateFromAppointment(a, refs, { sessions = [], entry = a.entries[0] } = {}) {
   const type = a.type || 'training';
-  const { card, weapon, caliber, distance, target, ammo, profile, format } = entry;
+  const { profiles = [], targets = [] } = refs;
+  const { card, weapon, caliber, distance, target, innerScoring, ammo, profile, format } = entry;
   const fields = {
     date: a.date, sessionType: type, competitionName: SESSION_TYPES[type].named ? entryName(a, entry) : '',
     ...(a.range ? { rangeId: a.range.id, location: a.range.name } : {})
   };
   let state;
   if (card && SESSION_TYPES[type].shooting) {
-    state = createNewEditorState({ ...createStateFromCard(card, refs, { profiles, sessions, day: a.date }), ...fields });
+    state = createNewEditorState({ ...createStateFromCard(card, refs, { sessions, day: a.date }), ...fields });
   } else {
     state = createNewEditorState({ ...fields, distance });
     if (weapon) Object.assign(applyWeaponToState(state, weapon), caliber ? { weaponCaliber: caliber } : {});
-    if (target) applyTargetToState(state, target, profiles, refs.targets);
-    else if (!profile && profiles[0]) applyProfileToState(state, profiles[0], refs.targets);
+    if (target && !profile) applyTargetToState(state, target, { innerScoring, profiles, targets });
+    else if (!profile && profiles[0]) applyProfileToState(state, profiles[0], targets);
   }
-  if (profile) applyProfileToState(state, profile, refs.targets);
+  if (profile) applyProfileToState(state, profile, targets);
   if (ammo) Object.assign(state, { ammoId: ammo.id, ammo: ammo.name });
   return createNewEditorState({ ...state, ...(format || {}) });
 }
@@ -196,7 +197,7 @@ ${EVENT_LABEL} - ${example} - Weihnachtsfeier
 
 BESCHREIBUNG – nenne ich Angaben zum Eintrag, kommt jede in eine eigene Zeile, genau so geschrieben, wie ich sie nenne:
 - Schlüssel aus fünf Teilen, z. B. CS2-K-FSV-25-P10; bei mehreren Bewerben am selben Termin je Bewerb eine Zeile mit Bezeichnung, z. B. Bewerb 2: CS2-K-FSV-25-P10
-- einzelne Angaben: Waffe: …, Kaliber: …, Distanz: …, Scheibe: …, Munition: …, Wertung: …
+- einzelne Angaben: Waffe: …, Kaliber: …, Distanz: …, Wertung: …, Munition: …
 - Ablauf: 3x10 (Runden x Schuss je Runde), bei IPSC Ablauf: 8+4 (Papierziele + Stahlziele)
 Erfinde keine Kürzel und lass weg, was ich nicht nenne.
 

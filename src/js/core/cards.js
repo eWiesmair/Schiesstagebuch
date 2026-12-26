@@ -1,12 +1,12 @@
-// Stammdaten Scheibenkarten: fertige Kombination aus Waffe, Kaliber, Schießstand, Distanz und Scheibe unter einem
-// Kürzel (= Name), das die App aus den Kürzeln der Stammdaten zusammensetzt (core/shortCodes.js). Gedruckt liegt die Karte neben der Scheibe: Die KI liest das Kürzel am Foto (Treffer-Link „karte=“),
+// Stammdaten Scheibenkarten: fertige Kombination aus Waffe, Kaliber, Schießstand, Distanz und Wertungsmodus (mit
+// Scheibe) unter einem Kürzel (= Name), das die App aus den Kürzeln der Stammdaten zusammensetzt (core/shortCodes.js). Gedruckt liegt die Karte neben der Scheibe: Die KI liest das Kürzel am Foto (Treffer-Link „karte=“),
 // der QR-Code öffnet die App mit dem passenden Eintrag (Link „#start?karte=…“). Dazu die Regel, welcher Eintrag zur Karte
 // passt, und der neue Eintrag aus einer Karte (reine Funktionen).
 import { normalizeCaliber } from './ammo.js';
 import { MAX_SHOTS_PER_ROUND } from './constants.js';
 import { cleanText, sortByName } from './format.js';
 import { createNewEditorState } from './model.js';
-import { applyTargetToState } from './profiles.js';
+import { applyProfileToState, getProfileTarget } from './profiles.js';
 import { isShootingSession } from './sessionType.js';
 import { getPlotFace, parseCaliberMm } from './shotPlot.js';
 import { createId, parseDecimal, sanitizeList } from './util.js';
@@ -44,9 +44,9 @@ export function sanitizeCard(raw) {
   const name = normalizeCardCode(raw.name);
   const rangeId = cleanText(raw.rangeId, 80);
   const weaponId = cleanText(raw.weaponId, 80);
-  const targetId = cleanText(raw.targetId, 80);
+  const profileId = cleanText(raw.profileId, 80);
   const distance = normalizeCardDistance(raw.distance);
-  if (!name || !rangeId || !weaponId || !targetId || !distance) return null;
+  if (!name || !rangeId || !weaponId || !profileId || !distance) return null;
   return {
     id: cleanText(raw.id, 80) || `crd_${createId()}`,
     name, // Kürzel auf der Karte
@@ -54,7 +54,7 @@ export function sanitizeCard(raw) {
     weaponId,
     caliber: cleanText(raw.caliber, 40),
     distance,
-    targetId,
+    profileId, // Wertungsmodus mit Scheibe
     ammoId: cleanText(raw.ammoId, 80) // optional: nur für neue Einträge, zählt beim Vergleich nicht
   };
 }
@@ -66,27 +66,29 @@ export function sanitizeCardList(list) {
 /* ------------------------------ Verweise auflösen ------------------------------ */
 
 /**
- * Datensätze zu einer Karte. refs: { ranges, weapons, targets, ammo } (Listen der Stammdaten).
+ * Datensätze zu einer Karte. refs: { ranges, weapons, profiles, targets, ammo } (Listen der Stammdaten).
+ * target: Scheibe des Wertungsmodus.
  * missing: Pflichtangaben, die es nicht (mehr) gibt – mit ihnen lässt sich kein Eintrag anlegen.
  */
-export function resolveCard(card, { ranges = [], weapons = [], targets = [], ammo = [] } = {}) {
+export function resolveCard(card, { ranges = [], weapons = [], profiles = [], targets = [], ammo = [] } = {}) {
   const pick = (list, id) => (id && list.find(x => x.id === id)) || null;
+  const profile = pick(profiles, card.profileId);
   const out = {
-    range: pick(ranges, card.rangeId), weapon: pick(weapons, card.weaponId), target: pick(targets, card.targetId), ammo: pick(ammo, card.ammoId)
+    range: pick(ranges, card.rangeId), weapon: pick(weapons, card.weaponId), profile, target: getProfileTarget(profile, targets), ammo: pick(ammo, card.ammoId)
   };
   const missing = [];
   if (!out.range) missing.push('Schießstand');
   if (!out.weapon) missing.push('Waffe');
-  if (!out.target) missing.push('Scheibe');
-  else if (!out.target.scaled) missing.push('Maße der Scheibe');
+  if (!profile) missing.push('Wertungsmodus');
+  else if (!out.target) missing.push('Scheibe im Wertungsmodus');
   return { ...out, missing };
 }
 
-/** „Glock 17 · 9 mm · 25m · Präzision · Stand Nord“ für Listen und Auswahl */
+/** „Glock 17 · 9 mm · 25m · Ringwertung · Stand Nord“ für Listen und Auswahl */
 export function describeCard(card, refs) {
   const r = resolveCard(card, refs);
   return [
-    r.weapon ? r.weapon.name : 'Waffe fehlt', card.caliber, card.distance, r.target ? r.target.name : 'Scheibe fehlt',
+    r.weapon ? r.weapon.name : 'Waffe fehlt', card.caliber, card.distance, r.profile ? r.profile.name : 'Wertungsmodus fehlt',
     r.range ? r.range.name : 'Schießstand fehlt'
   ].filter(Boolean).join(' · ');
 }
@@ -97,25 +99,27 @@ const cardCaliber = (card, weapon) => card.caliber || weapon.calibers[0] || '';
 /* --------------------------- Passender Eintrag zur Karte --------------------------- */
 
 /**
- * Passt der Eintrag zur Karte? Gleicher Stand, Waffe, Kaliber, Distanz und Scheibe (Nutzer 2026-12-23: andere Munition
- * zählt nicht, anderes Kaliber schon). Nur Training/Bewerb mit Ablauf und Scheibe mit Maßen.
+ * Passt der Eintrag zur Karte? Gleicher Stand, Waffe, Kaliber, Distanz, Scheibe und Punkte (Nutzer 2026-12-23: andere Munition
+ * zählt nicht, anderes Kaliber schon). Nur Training/Bewerb mit Ablauf und Scheibe.
  */
-function matchesCard(entry, card, weapons) {
+function matchesCard(entry, card, refs) {
   if (!entry || !isShootingSession(entry) || entry.withFormat === false || !getPlotFace(entry)) return false;
+  const { weapons = [] } = refs;
   const weapon = findWeaponForState(weapons, entry);
+  const { profile } = resolveCard(card, refs);
   return entry.rangeId === card.rangeId
     && Boolean(weapon) && weapon.id === card.weaponId
     && normalizeCaliber(getActiveCaliber(weapons, entry)) === normalizeCaliber(cardCaliber(card, weapon))
     && normalizeCardDistance(entry.distance) === card.distance
-    && entry.target.id === card.targetId;
+    && Boolean(profile) && entry.target.id === profile.targetId && entry.innerScoring === profile.innerScoring;
 }
 
 /** Passt der Eintrag zur Karte und ist er vom Tag day (JJJJ-MM-TT)? */
-export const matchesCardOn = (entry, card, weapons, day) => Boolean(entry) && entry.date === day && matchesCard(entry, card, weapons);
+export const matchesCardOn = (entry, card, refs, day) => Boolean(entry) && entry.date === day && matchesCard(entry, card, refs);
 
 /** Gespeicherter Eintrag vom Tag day, der zur Karte passt – bei mehreren der zuletzt angelegte –, sonst null. */
-export function findSessionForCard(sessions, card, weapons, day) {
-  const fitting = (sessions || []).filter(s => matchesCardOn(s, card, weapons, day));
+export function findSessionForCard(sessions, card, refs, day) {
+  const fitting = (sessions || []).filter(s => matchesCardOn(s, card, refs, day));
   return fitting.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))[0] || null;
 }
 
@@ -123,9 +127,9 @@ export function findSessionForCard(sessions, card, weapons, day) {
  * Neuer Eintrag (Training) aus einer Karte. Der Ablauf kommt vom letzten Eintrag, der zur Karte passt; sonst gelten
  * die Schüsse aus dem Link je Runde. shots: Anzahl Treffer im Link (0 = ohne Link).
  */
-export function createStateFromCard(card, refs, { profiles = [], sessions = [], day, shots = 0 }) {
-  const { range, weapon, target, ammo } = resolveCard(card, refs);
-  const last = sessions.find(s => matchesCard(s, card, refs.weapons));
+export function createStateFromCard(card, refs, { sessions = [], day, shots = 0 }) {
+  const { range, weapon, profile, target, ammo } = resolveCard(card, refs);
+  const last = sessions.find(s => matchesCard(s, card, refs));
   const perRound = Math.min(MAX_SHOTS_PER_ROUND, Math.max(last ? last.shotsPerRound : 0, shots));
   const state = createNewEditorState({
     date: day, sessionType: 'training', withFormat: true, scoringMode: 'rings', targetType: 'target', target,
@@ -135,8 +139,7 @@ export function createStateFromCard(card, refs, { profiles = [], sessions = [], 
   });
   applyWeaponToState(state, weapon);
   state.weaponCaliber = cardCaliber(card, weapon);
-  applyTargetToState(state, target, profiles, refs.targets);
-  return state;
+  return applyProfileToState(state, profile, refs.targets);
 }
 
 /** Treffer-Link für einen Eintrag der Karte: Das Kaliber der Karte gilt vor dem der KI (falls als Maß bekannt). */

@@ -60,7 +60,7 @@ function buildRefs(state, records) {
   };
   return {
     weapons: list('customWeapons', 'weapon'), optics: list('customOptics', 'optic'),
-    ammo: list('customAmmo', 'ammo'), targets: list('targets', 'target'),
+    ammo: list('customAmmo', 'ammo'), targets: list('targets', 'target'), profiles: list('scoringProfiles', 'profile'),
     ranges: list('customRanges', 'range')
   };
 }

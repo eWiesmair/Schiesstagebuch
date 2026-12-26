@@ -1,11 +1,13 @@
-// Stammdaten: Scheibenkarten (Waffe + Kaliber + Stand + Distanz + Scheibe; das Kürzel setzt die App zusammen) mit Vorschau und Druckbogen.
+// Stammdaten: Scheibenkarten (Waffe + Kaliber + Stand + Distanz + Wertungsmodus; das Kürzel setzt die App zusammen) mit Vorschau und Druckbogen.
 import { normalizeCaliber } from '../../core/ammo.js';
 import { CARDS_PER_SHEET, drawCardImage, drawCardSheet } from '../../core/canvas/cardSheet.js';
 import { buildCardLink, describeCard, findCardByCode, normalizeCardDistance, resolveCard, sanitizeCard, sanitizeCardList } from '../../core/cards.js';
 import { adoptSuggestions, buildCardKey, cardCodeIds, findSameCard, SHORT_CODE_KINDS } from '../../core/shortCodes.js';
 import { compareAlphanumeric, sortByName } from '../../core/format.js';
 import { getTodayIso } from '../../core/model.js';
+import { getProfileTarget } from '../../core/profiles.js';
 import { getRangeMeterDistances } from '../../core/ranges.js';
+import { describeScoredTarget } from '../../core/targets.js';
 import { store } from '../../store.js';
 import { cardRefs } from '../cardLink.js';
 import { showToast } from '../dialogs.js';
@@ -28,7 +30,7 @@ function renderCardList() {
     ? cards.map(card => createMasterRow({
       title: card.name, subtitle: describeCard(card, cardRefs()), label: `Karte ${card.name}`, onOpen: () => openRecord('card', card.id)
     }))
-    : [emptyHint('Noch keine Karten. Lege zuerst Schießstand, Waffe und eine Scheibe mit Maßen an, dann „+ Neue Karte“.')]));
+    : [emptyHint('Noch keine Karten. Lege zuerst Schießstand, Waffe und einen Wertungsmodus mit Scheibe an, dann „+ Neue Karte“.')]));
 }
 
 // Druckbogen(e): je Tippen eine Datei – der nächste Bogen über den Knopf im Hinweis
@@ -81,7 +83,7 @@ function renderCardKey() {
   const one = (kind) => SHORT_CODE_KINDS.find(k => k.kind === kind).one;
   byId('cardFormKeyHint').textContent = added.length
     ? `Neu vergeben: ${added.map(p => `${p.code} (${one(p.kind)})`).join(', ')}. Ändern unter Stammdaten → Kürzel.`
-    : 'Waffe-Kaliber-Stand-Distanz-Scheibe, aus Stammdaten → Kürzel.';
+    : 'Waffe-Kaliber-Stand-Distanz-Wertungsmodus, aus Stammdaten → Kürzel.';
 }
 
 function openCardForm(id = null) {
@@ -89,7 +91,7 @@ function openCardForm(id = null) {
   const named = (list) => sortByName(list).map(x => [x.id, x.name]);
   fillCardSelect('cardFormRange', named(store.customRanges), c.rangeId, { text: '– kein Schießstand angelegt –' });
   fillCardSelect('cardFormWeapon', named(store.customWeapons), c.weaponId, { text: '– keine Waffe angelegt –' });
-  fillCardSelect('cardFormTarget', named(store.targets.filter(t => t.scaled)), c.targetId, { text: '– keine Scheibe mit Maßen –' });
+  fillCardSelect('cardFormProfile', named(store.scoringProfiles.filter(p => getProfileTarget(p, store.targets))), c.profileId, { text: '– kein Wertungsmodus mit Scheibe –' });
   fillCaliberAndAmmo(c.caliber || '', c.ammoId || '');
   byId('cardFormDistance').value = (c.distance || '').replace('m', '');
   suggestDistance();
@@ -106,7 +108,7 @@ function readCard() {
   const value = (id) => byId(id).value;
   return {
     id: currentRecordId() || undefined, rangeId: value('cardFormRange'), weaponId: value('cardFormWeapon'),
-    caliber: value('cardFormCaliber'), distance: normalizeCardDistance(value('cardFormDistance')), targetId: value('cardFormTarget'),
+    caliber: value('cardFormCaliber'), distance: normalizeCardDistance(value('cardFormDistance')), profileId: value('cardFormProfile'),
     ammoId: value('cardFormAmmo')
   };
 }
@@ -118,12 +120,12 @@ function readCardForm() {
   if (!raw.weaponId) return { error: 'Bitte eine Waffe wählen (zuerst unter „Waffen“ anlegen).' };
   if (!raw.caliber) return { error: 'Bitte ein Kaliber wählen (zuerst bei der Waffe eintragen).' };
   if (!raw.distance) return { error: 'Distanz bitte in Metern angeben (z. B. 25).' };
-  if (!raw.targetId) return { error: 'Bitte eine Scheibe mit Maßen wählen (zuerst unter „Scheiben“ anlegen).' };
+  if (!raw.profileId) return { error: 'Bitte einen Wertungsmodus mit Scheibe wählen (zuerst unter „Wertungsmodi“ anlegen).' };
   const same = findSameCard(store.targetCards, raw);
   if (same) return { error: `Diese Karte gibt es schon: „${same.name}“.` };
   const resolved = currentShortCodes();
   const { key, added } = buildCardKey(raw, resolved);
-  if (!key) return { error: 'Waffe, Kaliber, Stand oder Scheibe gibt es nicht mehr – bitte neu wählen.' };
+  if (!key) return { error: 'Waffe, Kaliber, Stand oder Wertungsmodus gibt es nicht mehr – bitte neu wählen.' };
   const similar = findCardByCode(store.targetCards.filter(c => c.id !== raw.id), key);
   if (similar) return { error: `Das Kürzel ${key} ist zu ähnlich zu „${similar.name}“ – bitte unter Stammdaten → Kürzel ändern.` };
   return { rec: sanitizeCard({ ...raw, name: key }), codes: added.length ? adoptSuggestions(store.shortCodes, resolved, cardCodeIds(raw)) : null };
@@ -144,7 +146,8 @@ function cardFacts(card) {
   const r = resolveCard(card, cardRefs());
   return [
     ['Schießstand', r.range ? r.range.name : 'fehlt'], ['Waffe', r.weapon ? r.weapon.name : 'fehlt'], ['Kaliber', card.caliber],
-    ['Distanz', card.distance], ['Scheibe', r.target ? r.target.name : 'fehlt'], ['Munition', r.ammo ? r.ammo.name : '']
+    ['Distanz', card.distance], ['Wertungsmodus', r.profile ? r.profile.name : 'fehlt'],
+    ['Scheibe', r.target ? describeScoredTarget(r.target, r.profile) : 'fehlt'], ['Munition', r.ammo ? r.ammo.name : '']
   ];
 }
 

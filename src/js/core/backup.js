@@ -7,7 +7,8 @@ import { getSharedSetting, SHARED_SETTINGS } from './settings.js';
 import { clampFutureTimestamps, toStoredSession } from './session.js';
 
 // 2 (2026-12-19): Feld changedAt (Änderungszeiten der Stammdaten, Schützendaten, Einstellungen) für den Abgleich-Dialog
-export const BACKUP_SCHEMA_VERSION = 2;
+// 3 (2026-12-26): Scheiben nur mit Maßen, Punkte im Wertungsmodus, Karten und Kürzel am Wertungsmodus (core/scoringSplit.js wandelt ältere um)
+export const BACKUP_SCHEMA_VERSION = 3;
 
 // Datensatz-Arten ohne eigene Änderungszeit: im Backup steht die Zeit aus dem Änderungsprotokoll (changedAt).
 // Einträge und Behördenkontakte haben updatedAt; die MantisX-Löschliste wird immer vereinigt.
@@ -42,7 +43,7 @@ export function buildBackupObject({ customWeapons, customAmmo, customOptics = []
     customCombos,
     scoringProfiles,
     targets,
-    // Scheibenkarten (Stand + Waffe + Kaliber + Distanz + Scheibe); fehlt bei älteren Backups
+    // Scheibenkarten (Stand + Waffe + Kaliber + Distanz + Wertungsmodus); fehlt bei älteren Backups
     targetCards,
     customRanges,
     shooterProfile: shooter,

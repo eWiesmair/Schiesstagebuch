@@ -118,21 +118,21 @@ z. B. `SchiessTagebuch_Backup_2026-12-07.json`.
 
 | Feld | Inhalt | Import |
 |---|---|---|
-| `app`, `schemaVersion`, `sessionSchemaVersion` | Kennung `SchiessTagebuch`, Format-Versionen | Prüfung/Normalisierung |
+| `app`, `schemaVersion`, `sessionSchemaVersion` | Kennung `SchiessTagebuch`, Format-Versionen (Backup-Format 3 seit 2026-12-26: Scheiben nur mit Maßen, Punkte im Wertungsmodus) | Prüfung/Normalisierung; ältere Formate wandelt `core/scoringSplit.js` vor dem Dialog um |
 | `appVersion`, `appBuildDate` | erstellende App-Version (fehlt bei älteren Backups) | nur Info |
 | `exportedAt` | Zeitpunkt des Exports | nur Info |
 | `sessions` | Einträge (Store `sessions`, inkl. Einzelschüsse `laserShots`/`mantisShots` der Durchgänge) | Abgleich-Dialog: neue angehakt; geänderte nach `updatedAt` („Backup neuer“ angehakt, „Gerät neuer“ nicht) |
 | `customWeapons`, `customAmmo`, `customRanges`, `targets`, `scoringProfiles`, `clubs` | Stammdaten (Meta gleichen Namens; Waffen ggf. mit `barrels` und Wartung (`maintenance`, `shotsBefore`, `cleanAfterShots`, `cleanAfterMonths`), Munition mit `ballistics`) | Abgleich-Dialog (Zeiten aus `changedAt`; ohne Zeiten „Unterschied“, nicht angehakt) |
 | `customOptics` | Optiken der Funktion „Ballistik“ (Meta gleichen Namens; fehlt bei älteren Backups) | Abgleich-Dialog |
 | `customCombos` | Kombinationen der Funktion „Ballistik“ mit Messpunkten `dope` und Abgleich `truing` (Meta gleichen Namens; fehlt bei älteren Backups) | Abgleich-Dialog für Name, Abgleich und „im Abgleich verwenden“; fehlende Messpunkte kommen immer dazu (auch ohne Häkchen) |
-| `targetCards` | Scheibenkarten (Meta gleichen Namens; fehlt bei älteren Backups) | Abgleich-Dialog |
+| `targetCards` | Scheibenkarten mit `profileId` (bis Format 2 `targetId`; Meta gleichen Namens; fehlt bei älteren Backups) | Abgleich-Dialog |
 | `shooterProfile` | Schützendaten (Meta `shooterProfile`) | Abgleich-Dialog (Unterschied je Feld) |
 | `authorityLog` | Behördenkontakte | Abgleich-Dialog (Zeiten aus `updatedAt`) |
 | `mantisDeletedIds` | MantisX-IDs gelöschter Einträge (Laser Academy mit Präfix `la:`) | immer Vereinigung (nur Info-Zeile) |
 | `settings` | `mantisEnabled`, `laserEnabled`, `ballisticsEnabled`, `recordOptions`, `homeOptions`, `shortCodes` = Kürzel der Stammdaten, `appointmentsEnabled`, `calendarSource` = Kalender-Link `{ url }` (steht im Klartext in der Datei: Wer ihn kennt, sieht den veröffentlichten Kalender) (wie Cloud-Abgleich); ältere Backups ggf. mit `afterSaveOffer` (entfernt, wird übergangen) | Abgleich-Dialog: hier nicht gesetzte, vom Standard abweichende angehakt; abweichende nach `changedAt` |
 | `changedAt` | Änderungszeiten „Art:ID“ → ISO-Zeit aus dem Änderungsprotokoll (Stammdaten außer Behördenkontakte, Schützendaten, Einstellungen; ab Backup-Format 2, fehlt bei älteren Backups) | nur Vergleich („Backup neuer“ / „Gerät neuer“) |
 
-Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `importNamesFilled`, `importUndo` (Schnappschuss vor dem letzten Import), `welcomeDone` (Merker „Leer starten“ gewählt), `demoData` (Merker „Demo-Daten geladen“), `ballisticsCalc` (Eingaben des Ballistik-Rechners inkl. Wetter/Luftfeuchte, Turm-Klicks „Kombiniert“, Absehen-Darstellung; kein Standort), `appointmentsCache` (geholte Termine, Kopie des Outlook-Kalenders), `githubStore` (GitHub-Ablage: Repo, Schlüssel, Schalter, Backup-Schlüssel), Cloud-Konfiguration/-Schlüssel/-Lesezeiger, automatischer Abgleich,
+Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `importNamesFilled`, `importUndo` (Schnappschuss vor dem letzten Import), `welcomeDone` (Merker „Leer starten“ gewählt), `scoringReport` (Übersicht der Umstellung „Scheibe und Wertung trennen“, bis sie bestätigt ist), `demoData` (Merker „Demo-Daten geladen“), `ballisticsCalc` (Eingaben des Ballistik-Rechners inkl. Wetter/Luftfeuchte, Turm-Klicks „Kombiniert“, Absehen-Darstellung; kein Standort), `appointmentsCache` (geholte Termine, Kopie des Outlook-Kalenders), `githubStore` (GitHub-Ablage: Repo, Schlüssel, Schalter, Backup-Schlüssel), Cloud-Konfiguration/-Schlüssel/-Lesezeiger, automatischer Abgleich,
 Änderungsprotokoll, Papierkorb, Entwurf.
 
 ### Ebene 4 – Abgleich zwischen Geräten/Adressen

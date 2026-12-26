@@ -9,7 +9,7 @@ import { sanitizeRangeList } from './ranges.js';
 import { sanitizeTargetList } from './targets.js';
 
 const SHARE_KIND = 'stammdaten';
-const SHARE_SCHEMA_VERSION = 1;
+const SHARE_SCHEMA_VERSION = 2; // 2: Scheiben nur mit Maßen, Punkte im Wertungsmodus (core/scoringSplit.js wandelt ältere um)
 
 // Persönliche Felder eines Vereins (Mitgliedschaft) – werden nicht geteilt und beim Import behalten
 export const CLUB_PRIVATE_FIELDS = ['memberNo', 'memberSince', 'licenseNo'];

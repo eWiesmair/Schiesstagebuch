@@ -46,6 +46,7 @@ const LOCAL_ONLY_META_KEYS = {
   [githubStore.GITHUB_STORE_META_KEY]: 'GitHub-Ablage: Repo und Schlüssel dieses Geräts (Zugangsdaten gehören weder ins Backup noch in die Cloud)',
   ballisticsCalc: 'letzte Eingaben des Ballistik-Rechners je Gerät (Entscheidung 4A: nicht abgeglichen, nicht im Backup)',
   [constants.IMPORT_UNDO_META_KEY]: 'Schnappschuss vor dem letzten Import (Rückgängig je Gerät; 30 Tage, nicht abgeglichen, nicht im Backup)',
+  [constants.SCORING_REPORT_META_KEY]: 'Übersicht der Umstellung „Scheibe und Wertung trennen“, bis sie auf diesem Gerät bestätigt ist (nicht abgeglichen, nicht im Backup)',
   [constants.DEMO_META_KEY]: 'Merker „Demo-Daten geladen“ je Gerät (sperrt den Cloud-Abgleich; Demo-Daten gelangen nie in die Cloud)',
   [constants.WELCOME_DONE_META_KEY]: '„Leer starten“ auf diesem Gerät gewählt (Auswahl beim Start einer leeren App; nicht abgeglichen, nicht im Backup)',
   afterSaveOffer: 'entfernte Einstellung „Nach dem Speichern Backup & PNG anbieten“ (wird beim Start gelöscht)'
@@ -102,7 +103,7 @@ function fullSample() {
   meta.calendarSource = { url: 'https://example.com/calendar.ics' };
   meta.recordOptions = sanitizeRecordOptions({ ...DEFAULT_RECORD_OPTIONS, showResults: false });
   meta.homeOptions = { entries: 5, trends: 0 };
-  meta.shortCodes = { weapon: { 'weapon-1': 'CS2' }, caliber: { '9mm': 'K' }, range: { 'range-1': 'FSV' }, target: { 'target-1': 'P10' }, ammo: {} };
+  meta.shortCodes = { weapon: { 'weapon-1': 'CS2' }, caliber: { '9mm': 'K' }, range: { 'range-1': 'FSV' }, profile: { 'profile-1': 'P10' }, ammo: {} };
   const sessions = [{ id: 's-1', createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z', date: '2026-12-01' }];
   return { meta, sessions };
 }
@@ -195,7 +196,7 @@ describe('Datenkonsistenz: lokale DB ↔ Cloud-Abgleich ↔ JSON-Backup', () => 
       clubs: { id: 'cl-1', name: 'Testverein' },
       authorityLog: { id: 'au-1', authority: 'Testbehörde', date: '2026-12-01', type: 'check', updatedAt: '2026-12-01T10:00:00.000Z' },
       targets: { id: 't-1', name: 'Testscheibe' },
-      targetCards: { id: 'crd-1', name: 'K1', rangeId: 'r-1', weaponId: 'w-1', caliber: '9 mm', distance: '25m', targetId: 't-1', ammoId: 'a-1' },
+      targetCards: { id: 'crd-1', name: 'K1', rangeId: 'r-1', weaponId: 'w-1', caliber: '9 mm', distance: '25m', profileId: 'p-1', ammoId: 'a-1' },
       scoringProfiles: { id: 'p-1', name: 'Testwertung', mode: 'rings' }
     };
     expect(Object.keys(valid).sort(), 'Testdaten je Stammdaten-Liste ergänzen').toEqual([...MASTER_LIST_KEYS].sort());

@@ -45,58 +45,58 @@ describe('Wertungsmodi', () => {
     const targets = defaultTargets();
     expect(describeProfile(DEFAULT_SCORING_PROFILES[0], targets)).toBe('Ringe/Punkte • Zielscheibe • Präzision 1–10 + X');
     expect(describeProfile(DEFAULT_SCORING_PROFILES[0], [])).toBe('Ringe/Punkte • Zielscheibe • Scheibe fehlt');
-    expect(describeProfile(sanitizeScoringProfile({ name: 'LP', targetId: 'tg_lp_12' }), targets)).toBe('Ringe/Punkte • Zielscheibe • Luftpistole 1–12');
+    expect(describeProfile(sanitizeScoringProfile({ name: 'LP', targetId: 'tg_lp', innerScoring: 'plus' }), targets)).toBe('Ringe/Punkte • Zielscheibe • Luftpistole 1–12');
+    expect(describeProfile(sanitizeScoringProfile({ name: 'Wild', targetType: 'wild', ringMax: 5 }), targets)).toBe('Ringe/Punkte • Wildscheibe • Ringe 0–5');
     expect(describeProfile(DEFAULT_SCORING_PROFILES[1], targets)).toBe('IPSC Minor • IPSC-Ziel');
   });
 
-  it('wählt eine Scheibe (alte Modi: Art der Zielscheibe → Vorlage, Wild → Ringe 0–10, IPSC ohne)', () => {
-    expect(sanitizeScoringProfile({ name: 'A' }).targetId).toBe('tg_precision_x');
-    expect(sanitizeScoringProfile({ name: 'A', targetFace: 'lp' }).targetId).toBe('tg_lp_mitte');
-    expect(sanitizeScoringProfile({ name: 'A', targetFace: 'duel' }).targetId).toBe('tg_duel_x');
-    expect(sanitizeScoringProfile({ name: 'A', targetFace: 'xyz' }).targetId).toBe('tg_rings_10');
-    expect(sanitizeScoringProfile({ name: 'A', targetType: 'wild', targetFace: 'lp' }).targetId).toBe('tg_rings_10');
-    expect(sanitizeScoringProfile({ name: 'A', targetId: 'tg_eigene' }).targetId).toBe('tg_eigene');
-    expect(sanitizeScoringProfile({ name: 'A', mode: 'ipsc', targetId: 'tg_lp_12' }).targetId).toBe('');
-    expect(sanitizeScoringProfile({ name: 'A' })).not.toHaveProperty('targetFace');
+  it('Scheibe und Punkte: mit Scheibe folgt der Höchstwert aus den Ringen, ohne steht er am Modus, IPSC hat beides nicht', () => {
+    expect(sanitizeScoringProfile({ name: 'A' })).toMatchObject({ targetId: '', innerScoring: 'x', ringMax: 10 });
+    expect(sanitizeScoringProfile({ name: 'A', ringMax: '5', innerScoring: 'plus' })).toMatchObject({ targetId: '', innerScoring: 'x', ringMax: 5 });
+    expect(sanitizeScoringProfile({ name: 'A', targetId: 'tg_eigene', innerScoring: 'plus', ringMax: 7 })).toMatchObject({ targetId: 'tg_eigene', innerScoring: 'plus', ringMax: null });
+    expect(sanitizeScoringProfile({ name: 'A', mode: 'ipsc', targetId: 'tg_lp', innerScoring: 'plus' })).toMatchObject({ targetId: '', innerScoring: '', ringMax: null });
   });
 
-  it('unterscheidet Modi nach der Scheibe', () => {
+  it('unterscheidet Modi nach Scheibe und Punkten', () => {
     const list = sanitizeScoringProfileList([
-      { id: 'a', name: 'Präzision', targetId: 'tg_precision_x' },
-      { id: 'b', name: 'LP', targetId: 'tg_lp_mitte' }
+      { id: 'a', name: 'Präzision', targetId: 'tg_precision' },
+      { id: 'b', name: 'LP', targetId: 'tg_lp' }, { id: 'c', name: 'LP 12', targetId: 'tg_lp', innerScoring: 'plus' }, { id: 'd', name: 'Ohne', ringMax: 5 }
     ]);
-    const lp = sanitizeTarget(TARGET_TEMPLATES.find(t => t.id === 'tg_lp_mitte'));
-    expect(findProfileForState(list, { scoringMode: 'rings', targetType: 'target', target: lp }).id).toBe('b');
+    const lp = sanitizeTarget(TARGET_TEMPLATES.find(t => t.id === 'tg_lp'));
+    expect(findProfileForState(list, { scoringMode: 'rings', targetType: 'target', target: lp, innerScoring: 'x' }).id).toBe('b');
+    expect(findProfileForState(list, { scoringMode: 'rings', targetType: 'target', target: lp, innerScoring: 'plus' }).id).toBe('c');
+    expect(findProfileForState(list, { scoringMode: 'rings', targetType: 'target', target: null, innerScoring: 'x', ringMax: 5 }).id).toBe('d');
+    expect(findProfileForState(list, { scoringMode: 'rings', targetType: 'target', target: null, innerScoring: 'x', ringMax: 6 })).toBeNull();
     expect(findProfileForState(list, cloneSessionToEditor({})).id).toBe('a');
   });
 
   it('übernimmt Scheibe und Höchstwert aus dem Wertungsmodus; höhere Treffer entfallen', () => {
     const targets = defaultTargets();
-    const lp12 = sanitizeScoringProfile({ name: 'LP 12', targetId: 'tg_lp_12' });
-    const precision = sanitizeScoringProfile({ name: 'Präzision', targetId: 'tg_precision_x' });
+    const lp12 = sanitizeScoringProfile({ name: 'LP 12', targetId: 'tg_lp', innerScoring: 'plus' });
+    const precision = sanitizeScoringProfile({ name: 'Präzision', targetId: 'tg_precision' });
     const st = applyProfileToState(createNewEditorState(), lp12, targets);
-    expect(st).toMatchObject({ targetFace: 'lp', ringMax: 12 });
-    expect(st.target).toMatchObject({ id: 'tg_lp_12', ringMax: 12, innerLabel: 'Mitte' });
+    expect(st).toMatchObject({ targetFace: 'lp', ringMax: 12, innerScoring: 'plus' });
+    expect(st.target).toMatchObject({ id: 'tg_lp', innerLabel: 'Mitte' });
     st.rounds[0] = ['X', '11', '12', '10', '9'];
     expect(ringMaxForProfile(st, precision, targets)).toEqual({ ringMax: 10, lost: 2 });
     applyProfileToState(st, precision, targets);
-    expect(st).toMatchObject({ targetFace: 'precision', ringMax: 10 });
-    expect(st.target.id).toBe('tg_precision_x');
+    expect(st).toMatchObject({ targetFace: 'precision', ringMax: 10, innerScoring: 'x' });
+    expect(st.target.id).toBe('tg_precision');
     expect(st.rounds[0]).toEqual(['X', '', '', '10', '9']);
     // Scheibe fehlt in den Stammdaten: bisherige bleibt
     applyProfileToState(st, sanitizeScoringProfile({ name: 'X', targetId: 'tg_weg' }), targets);
-    expect(st.target.id).toBe('tg_precision_x');
+    expect(st.target.id).toBe('tg_precision');
     expect(ringMaxForProfile(st, sanitizeScoringProfile({ name: 'Wild', targetType: 'wild' }), targets)).toEqual({ ringMax: 10, lost: 0 });
   });
 
   it('leitet die Scheibe alter Einträge aus Art und Höchstwert ab (Sonderwerte entfallen)', () => {
-    expect(cloneSessionToEditor({}).target.id).toBe('tg_precision_x');
+    expect(cloneSessionToEditor({}).target.id).toBe('tg_precision');
     expect(cloneSessionToEditor({ targetFace: 'lp' })).toMatchObject({ targetFace: 'lp', ringMax: 11 });
-    expect(cloneSessionToEditor({ targetFace: 'lp', ringMax: 12 }).target.id).toBe('tg_lp_12');
-    expect(cloneSessionToEditor({ targetFace: 'duel', ringMax: 11 }).target.id).toBe('tg_duel_11');
+    expect(cloneSessionToEditor({ targetFace: 'lp', ringMax: 12 }).innerScoring).toBe('plus');
+    expect(cloneSessionToEditor({ targetFace: 'duel', ringMax: 11 })).toMatchObject({ target: { id: 'tg_duel' }, innerScoring: 'plus', ringMax: 11 });
     const odd = cloneSessionToEditor({ targetFace: 'precision', ringMax: 15, roundsCount: 1, shotsPerRound: 3, rounds: [['15', '10', 'X']] });
     expect(odd).toMatchObject({ ringMax: 10, rounds: [['', '10', 'X']] });
-    expect(cloneSessionToEditor({ targetType: 'wild', ringMax: 5 }).target).toMatchObject({ scaled: false, ringMax: 5, name: 'Ringe 0–5' });
+    expect(cloneSessionToEditor({ targetType: 'wild', ringMax: 5 })).toMatchObject({ target: null, innerScoring: 'x', ringMax: 5 });
     expect(cloneSessionToEditor({ scoringMode: 'ipsc', targetFace: 'lp' })).toMatchObject({ targetFace: '', target: null });
   });
 

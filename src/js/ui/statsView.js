@@ -34,7 +34,7 @@ function thumbnail(discipline, trend) {
     const far = Math.hypot(plot.center.meanX, plot.center.meanY) * 1.25;
     return renderTargetSvg(face, { R: Math.max(ringRadius(face, Math.max(1, face.top - 3)), far), mean: centerPoint(plot), meanScale: 3, thumbnail: true, className: cls });
   }
-  if (discipline.target) return renderTargetPreview(discipline.target, cls);
+  if (discipline.target) return renderTargetPreview(discipline.target, { className: cls });
   return `<span class="flex h-full items-center justify-center bg-tactical-950 px-1 text-center text-xs font-bold text-gold-400">${discipline.mode === 'ipsc' ? 'IPSC' : 'Platten'}</span>`;
 }
 

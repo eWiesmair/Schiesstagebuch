@@ -41,6 +41,19 @@
             </div>
             <div id="profileFormTargetHint" class="field-hint"></div>
           </div>
+          <div id="profileFormPointsWrap" class="space-y-1">
+            <span class="field-label">Punkte</span>
+            <div class="field-dim grid grid-cols-2 gap-2">
+              <button type="button" data-inner-scoring="x" class="profile-points-btn chip p-2.5 flex flex-col items-center justify-center gap-1 text-xs"><span id="profileFormPoints_x" class="text-sm"></span><span id="profileFormPointsHint_x" class="text-[10px] font-normal text-slate-400"></span></button>
+              <button type="button" data-inner-scoring="plus" class="profile-points-btn chip p-2.5 flex flex-col items-center justify-center gap-1 text-xs"><span id="profileFormPoints_plus" class="text-sm"></span><span id="profileFormPointsHint_plus" class="text-[10px] font-normal text-slate-400"></span></button>
+            </div>
+            <div id="profileFormPointsHint" class="field-hint"></div>
+          </div>
+          <div id="profileFormRingMaxWrap" class="space-y-1">
+            <label for="profileFormRingMax" class="field-label">Höchstwert</label>
+            <input id="profileFormRingMax" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-describedby="profileFormRingMaxHint" class="field-dim field-input bg-tactical-950" />
+            <div id="profileFormRingMaxHint" class="field-hint"></div>
+          </div>
           <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
             <div>
               <div class="text-sm font-semibold text-slate-100">Treffer je Runde absteigend sortieren</div>
