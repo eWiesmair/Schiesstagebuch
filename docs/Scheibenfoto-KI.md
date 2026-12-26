@@ -66,7 +66,7 @@ Eine **Scheibenkarte** steht für eine fertige Kombination aus Waffe, Kaliber, S
 Munition). Sie liegt ausgedruckt neben den Ringen im Bild; die KI liest das große **Kürzel** (z. B. „CS2-K-FSV-25-P10“) und
 gibt es im Link als `karte` weiter.
 
-Das Kürzel setzt die App zusammen: **Waffe-Kaliber-Stand-Distanz-Wertungsmodus**, immer fünf Teile, Distanz bis 9999 m. Die Teile stehen
+Das Kürzel setzt die App zusammen: **Waffe-Kaliber-Stand-Distanz-Wertungsmodus**, fünf Teile, Distanz bis 9999 m; bei IPSC vier, ohne Distanz. Die Teile stehen
 unter **Stammdaten → Kürzel** (je bis zu 6 Buchstaben und Ziffern; graue sind Vorschläge). Ändert sich eines, heißen die
 Karten damit sofort um und die App sagt, wie viele neu zu drucken sind. Soll niemand die Waffe erkennen, dort ein neutrales
 Kürzel vergeben. Der Schlüssel gilt auch ohne angelegte Karte (Link, QR-Code), sofern alle Teile vergeben sind.
@@ -95,6 +95,11 @@ ungespeicherter Eintrag wird vorher gespeichert.
 
 **Ohne Foto:** Den QR-Code der Karte mit der Handy-Kamera scannen – die App öffnet den passenden Eintrag von heute oder
 bereitet einen neuen vor.
+
+**IPSC und Fallscheiben:** Karten gibt es auch dafür (z. B. „CS2-K-FSV-IPMI“, „CS2-K-FSV-10-FS“). QR-Code und Termin-Notiz gehen wie bei
+Ringscheiben, der passende Eintrag hat die gleiche Wertung (Minor/Major bzw. Fallscheiben). Treffer aus dem Foto gibt es dort nicht: Der
+KI-Auftrag nennt diese Karten nicht, und ein Treffer-Link mit so einer Karte öffnet nur den Eintrag. Wertungsmodi mit Ringen, aber ohne
+Scheibe gehen nicht auf eine Karte.
 
 ## So rechnet die App
 

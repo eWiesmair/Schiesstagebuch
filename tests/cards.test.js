@@ -9,7 +9,8 @@ import { sanitizeScoringProfileList } from '../src/js/core/profiles.js';
 import { defaultTargets } from '../src/js/core/targets.js';
 
 const targets = defaultTargets();
-const profiles = sanitizeScoringProfileList([{ id: 'p1', name: 'Präzision', targetId: 'tg_precision', sortRoundHitsDesc: false }, { id: 'p11', name: 'Bis 11', targetId: 'tg_precision', innerScoring: 'plus' }, { id: 'p0', name: 'Ohne Scheibe' }]);
+const profiles = sanitizeScoringProfileList([{ id: 'p1', name: 'Präzision', targetId: 'tg_precision', sortRoundHitsDesc: false }, { id: 'p11', name: 'Bis 11', targetId: 'tg_precision', innerScoring: 'plus' }, { id: 'p0', name: 'Ohne Scheibe' },
+  { id: 'mi', name: 'IPSC Minor', mode: 'ipsc' }, { id: 'ma', name: 'IPSC Major', mode: 'ipsc', ipscFactor: 'major' }, { id: 'fs', name: 'Fallscheiben', mode: 'plates' }]);
 const day = '2026-12-23';
 const card = sanitizeCard({ id: 'k1', name: 'G17-25', rangeId: 'r1', weaponId: 'w1', caliber: '9 mm', distance: '25', profileId: 'p1', ammoId: 'a1' });
 const refs = {
@@ -41,7 +42,9 @@ describe('Scheibenkarte prüfen und auflösen', () => {
   it('Distanz einheitlich, Pflichtangaben, gleiches Kürzel nur einmal', () => {
     expect(['25', '25 m', '25 Meter', '12,5m', '0', 'Halle'].map(normalizeCardDistance)).toEqual(['25m', '25m', '25m', '12.5m', '', '']);
     expect(card).toMatchObject({ name: 'G17-25', distance: '25m', ammoId: 'a1' });
-    ['name', 'rangeId', 'weaponId', 'distance', 'profileId'].forEach(field => expect(sanitizeCard({ ...card, [field]: '' })).toBeNull());
+    ['name', 'rangeId', 'weaponId', 'profileId'].forEach(field => expect(sanitizeCard({ ...card, [field]: '' })).toBeNull());
+    expect(sanitizeCard({ ...card, distance: 'Halle' })).toBeNull();
+    expect(sanitizeCard({ ...card, distance: '' }).distance).toBe(''); // IPSC; bei anderen Wertungen meldet resolveCard sie als fehlend
     expect(sanitizeCard({ ...card, id: '', ammoId: undefined })).toMatchObject({ id: expect.stringMatching(/^crd_/), ammoId: '' });
     expect(sanitizeCardList([card, { ...card, id: 'k2', name: 'g17-25' }, null])).toEqual([card]);
   });
@@ -58,6 +61,7 @@ describe('Scheibenkarte prüfen und auflösen', () => {
     expect(resolveCard({ ...card, profileId: 'p0' }, refs).missing).toEqual(['Scheibe im Wertungsmodus']);
     expect(describeCard(card, refs)).toBe('Glock 17 · 9 mm · 25m · Präzision · Stand Nord');
     expect(describeCard(card, {})).toContain('Waffe fehlt');
+    expect(resolveCard({ ...card, distance: '' }, refs).missing).toEqual(['Distanz']);
   });
 });
 
@@ -112,6 +116,37 @@ describe('Neuer Eintrag aus der Karte', () => {
       const own = { ...refs, weapons: [{ ...refs.weapons[1], calibers }] };
       expect(matchesCardOn(createStateFromCard(plain, own, { day }), plain, own, day)).toBe(true);
     });
+  });
+});
+
+describe('Karten für IPSC und Fallscheiben (Nutzer 2026-12-26)', () => {
+  const ipsc = sanitizeCard({ ...card, id: 'k3', name: 'G17-9-SN-IPMI', distance: '', profileId: 'mi' });
+  const plates = sanitizeCard({ ...card, id: 'k4', name: 'G17-9-SN-10-FS', distance: '10', profileId: 'fs' });
+  const entry = (c, extra) => createStateFromCard(c, refs, { day, ...extra });
+  it('vollständig ohne Scheibe, IPSC ohne Distanz – auch wenn der Modus erst später auf IPSC gestellt wurde', () => {
+    [ipsc, plates].forEach(c => expect(resolveCard(c, refs)).toMatchObject({ missing: [], target: null }));
+    expect(describeCard(ipsc, refs)).toBe('Glock 17 · 9 mm · IPSC Minor · Stand Nord');
+    const switched = { ...ipsc, distance: '25m' };
+    expect(describeCard(switched, refs)).not.toContain('25m');
+    expect(matchesCardOn(entry(switched), switched, refs, day)).toBe(true);
+  });
+  it('neuer Eintrag mit Wertung, Icon und bei Fallscheiben Distanz; Ablauf vom letzten passenden Eintrag', () => {
+    expect(entry(ipsc)).toMatchObject({ scoringMode: 'ipsc', ipscFactor: 'minor', targetType: 'ipsc', scoringProfileId: 'mi', target: null, distance: '', weaponId: 'w1', rangeId: 'r1', ammoId: 'a1' });
+    expect(entry(sanitizeCard({ ...ipsc, profileId: 'ma' })).ipscFactor).toBe('major');
+    expect(entry(plates)).toMatchObject({ scoringMode: 'plates', targetType: 'plate', scoringProfileId: 'fs', distance: '10m' });
+    const lastIpsc = { ...entry(ipsc), paperTargets: 8, hitsPerPaper: 1, steelTargets: 4 };
+    expect(entry(ipsc, { sessions: [lastIpsc] })).toMatchObject({ paperTargets: 8, hitsPerPaper: 1, steelTargets: 4, roundsCount: 12 });
+    expect(entry(plates, { sessions: [{ ...entry(plates), roundsCount: 4, shotsPerRound: 6 }] })).toMatchObject({ roundsCount: 4, shotsPerRound: 6 });
+  });
+  it('passender Eintrag: gleiche Wertung, Faktor und bei Fallscheiben Distanz', () => {
+    const matches = (c, state) => matchesCardOn(state, c, refs, day);
+    expect(matches(ipsc, entry(ipsc))).toBe(true);
+    expect(matches(ipsc, { ...entry(ipsc), ipscFactor: 'major' })).toBe(false);
+    expect(matches(ipsc, entry(plates))).toBe(false);
+    expect(matches(card, entry(ipsc))).toBe(false);
+    expect(matches(plates, entry(plates))).toBe(true);
+    expect(matches(plates, { ...entry(plates), distance: '15m' })).toBe(false);
+    expect(matches(plates, create({}))).toBe(false);
   });
 });
 

@@ -1,11 +1,10 @@
 // Stammdaten: Scheibenkarten (Waffe + Kaliber + Stand + Distanz + Wertungsmodus; das Kürzel setzt die App zusammen) mit Vorschau und Druckbogen.
 import { normalizeCaliber } from '../../core/ammo.js';
 import { CARDS_PER_SHEET, drawCardImage, drawCardSheet } from '../../core/canvas/cardSheet.js';
-import { buildCardLink, describeCard, findCardByCode, normalizeCardDistance, resolveCard, sanitizeCard, sanitizeCardList } from '../../core/cards.js';
+import { buildCardLink, describeCard, findCardByCode, normalizeCardDistance, profileFitsCard, profileHasDistance, resolveCard, sanitizeCard, sanitizeCardList } from '../../core/cards.js';
 import { adoptSuggestions, buildCardKey, cardCodeIds, findSameCard, SHORT_CODE_KINDS } from '../../core/shortCodes.js';
 import { compareAlphanumeric, sortByName } from '../../core/format.js';
 import { getTodayIso } from '../../core/model.js';
-import { getProfileTarget } from '../../core/profiles.js';
 import { getRangeMeterDistances } from '../../core/ranges.js';
 import { describeScoredTarget } from '../../core/targets.js';
 import { store } from '../../store.js';
@@ -19,7 +18,9 @@ import { getAppUrl } from '../shotLink.js';
 import { currentShortCodes, saveShortCodes } from './codes.js';
 import { createMasterRow, emptyHint, registerMasterKind, saveMasterRecord, setError, setMasterSummary } from './common.js';
 
-const printCard = (card) => ({ code: card.name, link: buildCardLink(getAppUrl(), card.name) });
+// Treffer aus dem Foto gibt es nur mit Ringscheibe
+const isPhotoProfile = (profileId) => (store.scoringProfiles.find(p => p.id === profileId) || { mode: 'rings' }).mode === 'rings';
+const printCard = (card) => ({ code: card.name, link: buildCardLink(getAppUrl(), card.name), photo: isPhotoProfile(card.profileId) });
 
 /* ---------------------------- Schlüssel kopieren ---------------------------- */
 const COPY_ICON = '<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
@@ -55,7 +56,7 @@ function renderCardList() {
   byId('btnCardSheet').classList.toggle('hidden', !cards.length);
   wrap.replaceChildren(...(cards.length
     ? cards.map(cardRow)
-    : [emptyHint('Noch keine Karten. Lege zuerst Schießstand, Waffe und einen Wertungsmodus mit Scheibe an, dann „+ Neue Karte“.')]));
+    : [emptyHint('Noch keine Karten. Lege zuerst Schießstand, Waffe und einen Wertungsmodus an, dann „+ Neue Karte“.')]));
 }
 
 // Druckbogen(e): je Tippen eine Datei – der nächste Bogen über den Knopf im Hinweis
@@ -101,14 +102,19 @@ function suggestDistance() {
   if (!input.value.trim() && list.length === 1) input.value = list[0].replace('m', '');
 }
 
+const selectedProfile = () => store.scoringProfiles.find(p => p.id === byId('cardFormProfile').value) || null;
+
 // Kürzel der Karte und welche Teile dabei erst vergeben werden
 function renderCardKey() {
-  const { key, added } = buildCardKey(readCard(), currentShortCodes());
+  const withDistance = profileHasDistance(selectedProfile());
+  byId('cardFormDistanceField').classList.toggle('hidden', !withDistance);
+  byId('cardFormProfileField').classList.toggle('col-span-2', !withDistance);
+  const { key, added } = buildCardKey(readCard(), currentShortCodes(), store.scoringProfiles);
   byId('cardFormKey').textContent = key || '–';
   const one = (kind) => SHORT_CODE_KINDS.find(k => k.kind === kind).one;
   byId('cardFormKeyHint').textContent = added.length
     ? `Neu vergeben: ${added.map(p => `${p.code} (${one(p.kind)})`).join(', ')}. Ändern unter Stammdaten → Kürzel.`
-    : 'Waffe-Kaliber-Stand-Distanz-Wertungsmodus, aus Stammdaten → Kürzel.';
+    : `Waffe-Kaliber-Stand-${withDistance ? 'Distanz-' : ''}Wertungsmodus, aus Stammdaten → Kürzel.`;
 }
 
 function openCardForm(id = null) {
@@ -116,7 +122,10 @@ function openCardForm(id = null) {
   const named = (list) => sortByName(list).map(x => [x.id, x.name]);
   fillCardSelect('cardFormRange', named(store.customRanges), c.rangeId, { text: '– kein Schießstand angelegt –' });
   fillCardSelect('cardFormWeapon', named(store.customWeapons), c.weaponId, { text: '– keine Waffe angelegt –' });
-  fillCardSelect('cardFormProfile', named(store.scoringProfiles.filter(p => getProfileTarget(p, store.targets))), c.profileId, { text: '– kein Wertungsmodus mit Scheibe –' });
+  // Ringscheiben zuerst: Die erste Zeile ist vorgewählt
+  const fitting = store.scoringProfiles.filter(p => profileFitsCard(p, store.targets));
+  const [rings, others] = [true, false].map(want => named(fitting.filter(p => (p.mode === 'rings') === want)));
+  fillCardSelect('cardFormProfile', [...rings, ...others], c.profileId, { text: '– kein passender Wertungsmodus –' });
   fillCaliberAndAmmo(c.caliber || '', c.ammoId || '');
   byId('cardFormDistance').value = (c.distance || '').replace('m', '');
   suggestDistance();
@@ -133,7 +142,7 @@ function readCard() {
   const value = (id) => byId(id).value;
   return {
     id: currentRecordId() || undefined, rangeId: value('cardFormRange'), weaponId: value('cardFormWeapon'),
-    caliber: value('cardFormCaliber'), distance: normalizeCardDistance(value('cardFormDistance')), profileId: value('cardFormProfile'),
+    caliber: value('cardFormCaliber'), distance: profileHasDistance(selectedProfile()) ? normalizeCardDistance(value('cardFormDistance')) : '', profileId: value('cardFormProfile'),
     ammoId: value('cardFormAmmo')
   };
 }
@@ -144,12 +153,12 @@ function readCardForm() {
   if (!raw.rangeId) return { error: 'Bitte einen Schießstand wählen (zuerst unter „Schießstände“ anlegen).' };
   if (!raw.weaponId) return { error: 'Bitte eine Waffe wählen (zuerst unter „Waffen“ anlegen).' };
   if (!raw.caliber) return { error: 'Bitte ein Kaliber wählen (zuerst bei der Waffe eintragen).' };
-  if (!raw.distance) return { error: 'Distanz bitte in Metern angeben (z. B. 25).' };
-  if (!raw.profileId) return { error: 'Bitte einen Wertungsmodus mit Scheibe wählen (zuerst unter „Wertungsmodi“ anlegen).' };
+  if (!raw.profileId) return { error: 'Bitte einen Wertungsmodus wählen (zuerst unter „Wertungsmodi“ anlegen).' };
+  if (!raw.distance && profileHasDistance(selectedProfile())) return { error: 'Distanz bitte in Metern angeben (z. B. 25).' };
   const same = findSameCard(store.targetCards, raw);
   if (same) return { error: `Diese Karte gibt es schon: „${same.name}“.` };
   const resolved = currentShortCodes();
-  const { key, added } = buildCardKey(raw, resolved);
+  const { key, added } = buildCardKey(raw, resolved, store.scoringProfiles);
   if (!key) return { error: 'Waffe, Kaliber, Stand oder Wertungsmodus gibt es nicht mehr – bitte neu wählen.' };
   const similar = findCardByCode(store.targetCards.filter(c => c.id !== raw.id), key);
   if (similar) return { error: `Das Kürzel ${key} ist zu ähnlich zu „${similar.name}“ – bitte unter Stammdaten → Kürzel ändern.` };
@@ -160,9 +169,10 @@ async function saveCardForm() {
   const { rec, codes, error } = readCardForm();
   if (error) return setError('cardFormError', error);
   if (codes) await saveShortCodes(codes);
+  const photo = isPhotoProfile(rec.profileId) ? ' – KI-Auftrag neu kopieren' : ''; // der Auftrag nennt nur Karten mit Ringscheibe
   await saveMasterRecord({
     storeKey: 'targetCards', rec, label: 'Karte', errorId: 'cardFormError', sanitizeList: sanitizeCardList,
-    createdText: (r) => `Karte ${r.name} angelegt – KI-Auftrag neu kopieren`, updatedText: 'Karte aktualisiert – KI-Auftrag neu kopieren'
+    createdText: (r) => `Karte ${r.name} angelegt${photo}`, updatedText: `Karte aktualisiert${photo}`
   });
 }
 
@@ -171,8 +181,8 @@ function cardFacts(card) {
   const r = resolveCard(card, cardRefs());
   return [
     ['Schießstand', r.range ? r.range.name : 'fehlt'], ['Waffe', r.weapon ? r.weapon.name : 'fehlt'], ['Kaliber', card.caliber],
-    ['Distanz', card.distance], ['Wertungsmodus', r.profile ? r.profile.name : 'fehlt'],
-    ['Scheibe', r.target ? describeScoredTarget(r.target, r.profile) : 'fehlt'], ['Munition', r.ammo ? r.ammo.name : '']
+    ['Distanz', r.distance], ['Wertungsmodus', r.profile ? r.profile.name : 'fehlt'],
+    ['Scheibe', r.target ? describeScoredTarget(r.target, r.profile) : profileFitsCard(r.profile, store.targets) ? '' : 'fehlt'], ['Munition', r.ammo ? r.ammo.name : '']
   ];
 }
 

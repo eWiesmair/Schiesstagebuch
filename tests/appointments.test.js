@@ -164,8 +164,24 @@ describe('Angaben aus der Notiz', () => {
     expect(scored('Wertung: IPMI')).toMatchObject({ scoringProfileId: 'sp_ipsc', scoringMode: 'ipsc' }); // ohne Scheibe: nur „Wertung:“
     expect(scored('Wertung: fs')).toMatchObject({ scoringProfileId: 'sp_plates', scoringMode: 'plates' });
     expect(readNote('Scheibe: IPMI').noteProblems).toEqual(['Scheibe „IPMI“ unbekannt']);
-    expect(readNote('CS2-K-FSV-25-IPMI').noteProblems).toEqual(['Schlüssel „CS2-K-FSV-25-IPMI“ nicht ganz bekannt']);
     expect(readNote('Wertung: XY').noteProblems).toEqual(['Wertung „XY“ unbekannt']);
+  });
+  it('Schlüssel für IPSC (ohne Distanz) und Fallscheiben, auch im Titel und mit Ablauf (Nutzer 2026-12-26)', () => {
+    const a = readNote('Bewerb 1: CS2-K-FSV-IPMI 8+4\nBewerb 2: CS2 – K – FSV – 10 – FS 2x6\nBewerb 3: CS2-K-FSV-25-IPMI');
+    expect(a).toMatchObject({ noteText: '', noteProblems: [] });
+    expect(make(a, a.entries[0])).toMatchObject({ scoringMode: 'ipsc', scoringProfileId: 'sp_ipsc', weaponId: 'w1', weaponCaliber: '9 mm', rangeId: 'r1', distance: '', paperTargets: 8, steelTargets: 4 });
+    expect(make(a, a.entries[1])).toMatchObject({ scoringMode: 'plates', scoringProfileId: 'sp_plates', distance: '10m', roundsCount: 2, shotsPerRound: 6 });
+    expect(a.entries[2].card.name).toBe('CS2-K-FSV-IPMI'); // Distanz zählt bei IPSC nicht
+    expect(readNote('', 'Bewerb - CS2-K-FSV-IPMI - Cup')).toMatchObject({ problem: '', name: 'Cup', range: { id: 'r1' }, entries: [{ card: { profileId: 'sp_ipsc' } }] });
+    expect(readNote('', 'Bewerb - CS2-K-FSV-ZZ - Cup')).toMatchObject({ problem: 'Schlüssel „CS2-K-FSV-ZZ“ nicht ganz bekannt', range: { id: 'r1' } });
+    expect(readNote('CS2-K-FSV-ZZ').noteProblems).toEqual(['Schlüssel „CS2-K-FSV-ZZ“ nicht ganz bekannt']);
+    expect(readNote('Tee-und-Brot-dabei\n0664-12-34-56')).toMatchObject({ noteText: 'Tee-und-Brot-dabei\n0664-12-34-56', noteProblems: [] }); // kein Schlüssel
+    expect(readNote('CS2-K-FSV-IPMI\nWertung: P10').noteProblems).toEqual(['Wertung „Ringwertung“ passt nicht zum Schlüssel']);
+  });
+  it('IPSC zweimal mit verschiedenem Ablauf: erfasst wird nur der passende erkannt', () => {
+    const a = readNote('CS2-K-FSV-IPMI 8+4\nCS2-K-FSV-IPMI 6+2');
+    const done = { ...make(a, a.entries[1]), id: 's1' };
+    expect(a.entries.map(e => findSessionForAppointment([done], a, e, noteRefs))).toEqual([null, done]);
   });
   it('Unbekanntes und Unpassendes wird genannt und bleibt in der Notiz', () => {
     const problems = (note, title) => readNote(note, title).noteProblems;
@@ -176,7 +192,7 @@ describe('Angaben aus der Notiz', () => {
     expect(problems('Kaliber: K')).toEqual(['Kaliber ohne Waffe']);
     expect(problems('Waffe: CS2\nKaliber: 22')).toEqual(['Kaliber „22“ passt nicht zur Waffe']);
     expect(problems('Waffe: RPR\nMunition: G124')).toEqual(['Munition „Geco 124“ passt nicht zum Kaliber']);
-    expect(problems('CS2-K-FSV-25-P10\nWertung: IPSC Minor')).toEqual(['Wertung „IPSC Minor“ passt nicht zur Scheibe']);
+    expect(problems('CS2-K-FSV-25-P10\nWertung: IPSC Minor')).toEqual(['Wertung „IPSC Minor“ passt nicht zum Schlüssel']);
     expect(problems('Ablauf: 3x99')).toEqual(['Ablauf „3x99“ nicht lesbar']);
     expect(problems('Wertung: IPSC Minor\nAblauf: 3x10')[0]).toContain('Papier + Stahl');
     expect(problems('Ablauf: 8+4')[0]).toContain('nur bei IPSC');

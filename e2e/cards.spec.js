@@ -270,3 +270,45 @@ test('QR-Code der Karte: neuer Eintrag vorbereitet, beim zweiten Mal der passend
   await visible(page, 'viewEditor');
   await expect(page.locator('#toast')).toContainText(`Karte ${K22}`);
 });
+
+test('Karten für IPSC (ohne Distanz) und Fallscheiben: anlegen, QR-Code, Treffer-Link nur mit Hinweis', async ({ page }) => {
+  await setup(page);
+  await page.click('#btnNewCard');
+  await page.selectOption('#cardFormCaliber', '9 mm');
+  await page.selectOption('#cardFormProfile', { label: 'IPSC Minor' });
+  await expect(page.locator('#cardFormDistance')).toBeHidden();
+  await expect(page.locator('#cardFormKey')).toHaveText('G17-9-TN-IPMI');
+  await page.selectOption('#cardFormProfile', { label: 'Fallscheiben' });
+  await expect(page.locator('#cardFormDistance')).toBeVisible();
+  await page.fill('#cardFormDistance', '');
+  await page.click('#btnCardFormSave');
+  await expect(page.locator('#cardFormError')).toContainText('Distanz');
+  await page.fill('#cardFormDistance', '10');
+  await expect(page.locator('#cardFormKey')).toHaveText('G17-9-TN-10-FS');
+  await page.click('#btnCardFormSave');
+  await expect(page.locator('#itemExtra canvas')).toBeVisible();
+  await expect(page.locator('#itemFacts')).not.toContainText('fehlt');
+  await backToList(page);
+  await page.click('#btnNewCard');
+  await page.selectOption('#cardFormCaliber', '9 mm');
+  await page.selectOption('#cardFormProfile', { label: 'IPSC Minor' });
+  await page.click('#btnCardFormSave');
+  await expect(page.locator('#itemExtra canvas')).toBeVisible();
+  await expect(page.locator('#itemFacts')).not.toContainText('Distanz');
+  await backToList(page);
+  await expect(page.locator('#cardList')).toContainText('Glock 17 · 9 mm · IPSC Minor');
+
+  await go(page, '#start?karte=G17-9-TN-IPMI');
+  await visible(page, 'viewEditor');
+  await expect(page.locator('#toast')).toContainText('Karte G17-9-TN-IPMI: neuer Eintrag vorbereitet');
+  await expect(page.locator('#ipscScoreCard')).toBeVisible();
+  await go(page, shots('G17-9-TN-IPMI'));
+  await expect(page.locator('#toast')).toContainText('nur mit Ringscheibe');
+  await expect(page.locator('#shotPlotModal')).toBeHidden();
+  await go(page, '#start?karte=G17-9-TN-10-FS');
+  await expect(page.locator('#toast')).toContainText('Karte G17-9-TN-10-FS: neuer Eintrag vorbereitet');
+  await page.click('#tabBtnSetup');
+  await expect(page.locator('#inputDistance')).toHaveValue('10m');
+  await go(page, '#start?karte=G17-9-TN-10-FS');
+  await expect(page.locator('#toast')).toContainText('passender Eintrag von heute geöffnet');
+});

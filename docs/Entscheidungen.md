@@ -108,12 +108,15 @@ welche Datei was macht in der [README](../README.md#struktur).
 
 - Eine Karte = eine fertige Kombination. Gleicher Eintrag = gleicher Tag, Stand, Waffe, **Kaliber**, Distanz, Scheibe, Punkte; **Munition zählt nicht**
   (Nutzer 2026-12-23). Zweites Training am selben Tag: vorhandener Eintrag, Knopf „Stattdessen neuer Eintrag“.
-- **Ein Schlüssel für alles** (Nutzer 2026-12-25): Waffe-Kaliber-Stand-Distanz-Wertungsmodus, immer fünf Teile (z. B. CS2-K-FSV-25-P10), aus Stammdaten →
+- **Ein Schlüssel für alles** (Nutzer 2026-12-25): Waffe-Kaliber-Stand-Distanz-Wertungsmodus, fünf Teile (z. B. CS2-K-FSV-25-P10), aus Stammdaten →
   Kürzel zusammengesetzt, nicht von Hand änderbar. Ein Kürzel je Kaliber für alle Waffen; Wertungsmodi mit Scheibe P10, P11, S10, S11, LP10, LP11, LP12 (ein zweiter mit gleicher Wertung P10B). Munition hat ein Kürzel,
   gehört aber nicht zum Schlüssel. Keine QR-Etiketten für Waffe oder Munition.
 - Stammdaten → Kürzel (Nutzer 2026-12-26): fehlende aller Arten oben und immer offen, vergebene je Art in einer Gruppe; Gruppen beim Öffnen der App zugeklappt,
-  der Zustand wird nicht gespeichert. Jeder Wertungsmodus hat ein Kürzel (Vorschläge `IPMI`, `IPMA`, `FS`, `R10`); ohne Scheibe gilt es nur in der Notiz eines
-  Termins. Verworfen: Scheibenkarten für IPSC und Fallscheiben (bräuchten einen Schlüssel ohne Distanz).
+  der Zustand wird nicht gespeichert. Jeder Wertungsmodus hat ein Kürzel (Vorschläge `IPMI`, `IPMA`, `FS`, `R10`); Ringe ohne Scheibe (`R10`) gelten nur in der
+  Notiz eines Termins.
+- **Karten auch für IPSC und Fallscheiben** (Nutzer 2026-12-26; vorher verworfen): Fallscheiben fünfteilig (CS2-K-FSV-10-FS), IPSC ohne Distanz (CS2-K-FSV-IPMI),
+  weil die App dort keine speichert; eine trotzdem geschriebene Distanz zählt nicht. Kein Trefferbild: Der KI-Auftrag nennt diese Karten nicht, ein Treffer-Link
+  öffnet nur den Eintrag. Datenformat 11, weil ältere App-Versionen Karten ohne Distanz verwerfen.
 - Kürzel liegen in einer geteilten Einstellung (`shortCodes`), nicht als Feld an den Datensätzen: Sonst würden Vorlage, Stammdaten-Datei und
   die Formulare sie überschreiben. Die „Kennung“ der Scheibe (`code`, für `scheibe=` im Link) ist etwas anderes und nicht eindeutig.
 - Kürzel, die sich nur durch O/0 oder I/1 unterscheiden, sind je Art gesperrt. Importierte doppelte bleiben, werden aber nicht geraten.

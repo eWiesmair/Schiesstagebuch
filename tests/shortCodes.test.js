@@ -47,18 +47,35 @@ describe('Kürzel der Stammdaten', () => {
     expect(Object.values(s.profile).sort()).toEqual(['LP10', 'LP11', 'LP12', 'P10', 'P10B', 'P11', 'R10', 'S10', 'S11']); // Nutzer 2026-12-25
     expect(s.ammo.a1).toBe('TF124');
   });
-  it('IPSC, Fallscheiben und „ohne Scheibe“: eigenes Kürzel, aber keine Scheibenkarte (Nutzer 2026-12-26)', () => {
+  it('IPSC (ohne Distanz) und Fallscheiben gehen auf eine Karte, Ringe ohne Scheibe nicht (Nutzer 2026-12-26)', () => {
     const other = { ...refs, profiles: [...refs.profiles, ...sanitizeScoringProfileList([
       { id: 'mi', name: 'IPSC Minor', mode: 'ipsc' }, { id: 'ma', name: 'IPSC Major', mode: 'ipsc', ipscFactor: 'major' }, { id: 'fs', name: 'Fallscheiben', mode: 'plates' }
     ])] };
     const next = adoptSuggestions(codes, resolveShortCodes(codes, other));
     expect(next.profile).toMatchObject({ mi: 'IPMI', ma: 'IPMA', fs: 'FS', ohne: 'R10' });
     expect(findByShortCode(next, 'profile', 'ipmi', other)).toBe('mi');
-    ['IPMI', 'FS', 'R10'].forEach(code => expect(cardFromKey(`CS2-K-FSV-25-${code}`, next, other)).toBeNull());
+    expect(cardFromKey('CS2-K-FSV-25-R10', next, other)).toBeNull();
     expect(renameCards([makeCard({ profileId: 'ohne' })], next, other).renamed).toEqual([]); // Scheibe nachträglich entfernt: Karte behält ihren Namen
+
+    const key = (over) => buildCardKey(makeCard(over), resolveShortCodes(next, other), other.profiles).key;
+    expect(key({ distance: '', profileId: 'mi' })).toBe('CS2-K-FSV-IPMI');
+    expect(key({ distance: '25', profileId: 'mi' })).toBe('CS2-K-FSV-IPMI'); // Modus nachträglich auf IPSC gestellt
+    expect(key({ distance: '10', profileId: 'fs' })).toBe('CS2-K-FSV-10-FS');
+    expect([key({ distance: '', profileId: 'fs' }), key({ distance: '' })]).toEqual(['', '']);
+    expect(cardFromKey('cs2-k-fsv-ipmi', next, other)).toMatchObject({ name: 'CS2-K-FSV-IPMI', profileId: 'mi', distance: '' });
+    expect(cardFromKey('CS2-K-FSV-25-IPMI', next, other)).toMatchObject({ name: 'CS2-K-FSV-IPMI', distance: '' }); // Distanz zählt nicht
+    expect(cardFromKey('CS2-K-FSV-10-FS', next, other)).toMatchObject({ profileId: 'fs', distance: '10m' });
+    ['CS2-K-FSV-FS', 'CS2-K-FSV-P10', 'CS2-K-IPMI'].forEach(text => expect(cardFromKey(text, next, other)).toBeNull());
+    expect(renameCards([makeCard({ distance: '', profileId: 'mi' })], next, other).cards[0].name).toBe('CS2-K-FSV-IPMI');
+
+    const cards = [makeCard({ name: 'CS2-K-FSV-25-P10' }), makeCard({ id: 'k2', name: 'CS2-K-FSV-IPMI', distance: '', profileId: 'mi' }), makeCard({ id: 'k3', name: 'CS2-K-FSV-10-FS', distance: '10', profileId: 'fs' })];
+    const text = (list) => buildPhotoInstructions('https://a.b/S.html', other.targets, list, other.profiles);
+    expect(text(cards)).toContain('Meine Karten: CS2-K-FSV-25-P10 (scheibe=praezision).');
+    expect(text(cards.slice(1))).toBe(text([])); // nur Ringscheiben lassen sich am Foto auswerten
   });
   it('Vorschläge aus bisherigen Karten-Kürzeln (Waffe-Kaliber-Stand-Distanz)', () => {
     const s = suggested({}, [makeCard({ name: 'CS2-K-VER-25' }), makeCard({ id: 'k2', name: 'X-Y-Z-99' })]);
+    expect(suggested({}, [makeCard({ name: 'CS2-K-VER-IPMI', distance: '' })]).range.r1).toBe('VER');
     expect([s.weapon.w1, s.caliber['9x19'], s.range.r1]).toEqual(['CS2', 'K', 'VER']);
   });
   it('gleich oder verwechselbar (O/0, I/1) ist gesperrt, je Art getrennt', () => {
@@ -139,4 +156,10 @@ it('Backup mit Kürzeln und langer Karte: Karte bleibt vollständig', () => {
   const card = makeCard({ name: 'CS2-K-FSV-1000-P10', distance: '1000' });
   const res = planBackupRestore({ sessions: [], settings: {} }, { sessions: [], targetCards: [card], settings: { shortCodes: codes } }, { nowIso: '2026-12-25T10:00:00.000Z' });
   expect(JSON.stringify(res)).toContain('CS2-K-FSV-1000-P10');
+});
+
+it('Backup mit IPSC-Karte: ohne Distanz bleibt sie erhalten', () => {
+  const card = makeCard({ name: 'CS2-K-FSV-IPMI', distance: '', profileId: 'sp_ipsc' });
+  const res = planBackupRestore({ sessions: [], settings: {} }, { sessions: [], targetCards: [card] }, { nowIso: '2026-12-26T10:00:00.000Z' });
+  expect(JSON.stringify(res)).toContain('CS2-K-FSV-IPMI');
 });

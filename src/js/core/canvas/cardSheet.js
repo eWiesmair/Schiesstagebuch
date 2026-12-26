@@ -16,7 +16,8 @@ function fitCode(ctx, code, maxWidth, maxSize) {
   ctx.font = `700 ${size}px "Barlow Condensed", "Arial Narrow", sans-serif`;
 }
 
-function drawCard(ctx, { code, link }, x, y) {
+// photo false (IPSC, Fallscheiben): Treffer kommen nicht aus dem Foto, nur der QR-Code zählt
+function drawCard(ctx, { code, link, photo = true }, x, y) {
   const pad = mm(3);
   ctx.fillStyle = '#fff';
   ctx.fillRect(x, y, CARD.w, CARD.h);
@@ -30,12 +31,12 @@ function drawCard(ctx, { code, link }, x, y) {
   ctx.fillStyle = '#333';
   ctx.textAlign = 'left';
   ctx.font = `500 ${mm(4.6)}px "Barlow Condensed", "Arial Narrow", sans-serif`;
-  ['Schießtagebuch', 'Neben die Ringe legen,', 'Kürzel lesbar im Foto'].forEach((line, i) => {
+  ['Schießtagebuch', ...(photo ? ['Neben die Ringe legen,', 'Kürzel lesbar im Foto'] : ['QR-Code scannen', 'öffnet den Eintrag'])].forEach((line, i) => {
     ctx.fillText(line, x + pad + qr + mm(3), y + mm(33 + i * 6));
   });
 }
 
-/** Eine Karte als Zeichenfläche (Vorschau). card: { code, link } */
+/** Eine Karte als Zeichenfläche (Vorschau). card: { code, link, photo } */
 export function drawCardImage(canvas, card) {
   canvas.width = CARD.w;
   canvas.height = CARD.h;

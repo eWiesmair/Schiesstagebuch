@@ -111,7 +111,7 @@ users/{uid}/records/{kind:id}     {
   updatedAt,                       // Timestamp: Änderungszeit aus dem Journal – entscheidet Konflikte
   deletedAt,                       // Timestamp oder null (Grabstein)
   serverTime,                      // serverTimestamp(): Lesezeiger „was ist seit dem letzten Abgleich neu?“ (8.2)
-  schemaVersion,                   // Datenformat der schreibenden App (SESSION_SCHEMA_VERSION, derzeit 10)
+  schemaVersion,                   // Datenformat der schreibenden App (SESSION_SCHEMA_VERSION, derzeit 11)
   deviceId,                        // Geräte-ID aus dem Journal
   enc                              // Base64: IV + Chiffrat ('' bei Grabstein)
 }
@@ -132,7 +132,7 @@ Gelöschte Datensätze bleiben als Grabstein (`deletedAt`, `enc: ''`) dauerhaft 
 | `range` | Meta `customRanges` | Schießstände |
 | `target` | Meta `targets` (ab Schema 10 nur Maße; ältere Datensätze werden nach dem Einspielen umgewandelt, `core/scoringSplit.js`) | Scheiben |
 | `profile` | Meta `scoringProfiles` (ab Schema 10 mit `innerScoring`, ohne Scheibe `ringMax`) | Wertungsmodi |
-| `card` | Meta `targetCards` (Scheibenkarten: Kürzel, seit Schema 9 fünfteilig, Stand, Waffe, Kaliber, Distanz, Wertungsmodus (`profileId`; bis Schema 9 Scheibe), optional Munition; Verweise über IDs; ältere App-Versionen melden die Art als unbekannt) | Scheibenkarten |
+| `card` | Meta `targetCards` (Scheibenkarten: Kürzel, seit Schema 9 fünfteilig, Stand, Waffe, Kaliber, Distanz (ab Schema 11 bei IPSC leer, Kürzel dann vierteilig), Wertungsmodus (`profileId`; bis Schema 9 Scheibe), optional Munition; Verweise über IDs; ältere App-Versionen melden die Art als unbekannt) | Scheibenkarten |
 | `club` | Meta `clubs` | Vereine |
 | `authority` | Meta `authorityLog` | Behördenkontakte |
 | `shooter` | Meta `shooterProfile`, feste ID `me` (nur wenn ein Feld außer Land ausgefüllt ist) | Schützendaten |
