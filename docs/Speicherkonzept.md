@@ -52,7 +52,7 @@ Jede Kombination hat ihre **eigene, getrennte Datenbank**:
 **Empfehlung:** Eine **Hauptadresse** festlegen – die GitHub-Seite – und auf dem Handy über
 „Zum Home-Bildschirm“ als App installieren. Die lokale Datei nur als Notfall-/Offline-Kopie verwenden.
 
-> In der App: **Einstellungen → Cloud & Datenbank → Datenbank → Speicher** zeigt, **wo** die aktuelle Datenbank liegt
+> In der App: **Einstellungen → Daten & Sicherung → Dieses Gerät → Speicher** zeigt, **wo** die aktuelle Datenbank liegt
 > („GitHub-Seite“ / „lokale Datei“ + Browser) und ob sie geschützt ist. Der Cloud-Abgleich hebt die Trennung
 > zwischen Geräten/Browsern auf – aber nur für GitHub-Seite und installierte App, nicht für die lokale Datei.
 
@@ -82,14 +82,14 @@ Jede Kombination hat ihre **eigene, getrennte Datenbank**:
 
 ### Ebene 1 – Primärspeicher absichern ✅
 - Beim Start `navigator.storage.persist()` anfordern → Browser löscht nicht mehr von selbst.
-- Status in „Einstellungen → Cloud & Datenbank → Datenbank → Speicher“ anzeigen: **Geschützt** (grün) / **Nicht geschützt** (gelb + Hinweis „Zum Home-Bildschirm hinzufügen“).
+- Status in „Einstellungen → Daten & Sicherung → Dieses Gerät → Speicher“ anzeigen: **Geschützt** (grün) / **Nicht geschützt** (gelb + Hinweis „Zum Home-Bildschirm hinzufügen“).
 - Belegten Speicher anzeigen (`navigator.storage.estimate()`).
 - Verständliche Fehlermeldung, wenn Speichern scheitert: „Speichern nicht möglich: Dieser Browser erlaubt hier keine
   Datenbank (z. B. privater Modus).“ bzw. „Speichern fehlgeschlagen – bitte Backup sichern.“ (`ui/editorSession.js` `saveCurrentSession`).
 
 ### Ebene 2 – Interne Schnappschüsse & Papierkorb
-- **Papierkorb** ✅: Löschen und „Tagebuch leeren“ verschieben Einträge in den Papierkorb (Einstellungen → Bereinigung → Papierkorb); 30 Tage wiederherstellbar, danach endgültig entfernt. „Rückgängig“ steht auch direkt im Hinweis nach dem Löschen.
-- **Schnappschuss vor jedem Import** ✅ (`core/importUndo.js`, `ui/importUndo.js`): JSON-Backup, Stammdaten-Datei, Vorlage, MantisX und Laser Academy merken sich vorher nur die Datensätze, die sie ändern (Stand davor + Fingerabdruck danach; Meta `importUndo`, gerätebezogen, nur der letzte Import, höchstens 30 Tage). „Rückgängig“ im Hinweis nach dem Import und unter Daten & Sicherung → Importieren; zurückgesetzt werden nur seitdem unveränderte Datensätze, bearbeitete bleiben. Neue Einträge gehen in den Papierkorb (MantisX/Laser: entfernt, damit dieselbe CSV wieder importierbar bleibt). Bricht ein Import mittendrin ab, wird der Stand automatisch zurückgesetzt. (Offen: Schnappschuss vor „Tagebuch leeren“ – dort schützt der Papierkorb.)
+- **Papierkorb** ✅: Löschen und „Tagebuch leeren“ verschieben Einträge in den Papierkorb (Einstellungen → Daten & Sicherung → Wiederherstellen → Papierkorb); 30 Tage wiederherstellbar, danach endgültig entfernt. „Rückgängig“ steht auch direkt im Hinweis nach dem Löschen.
+- **Schnappschuss vor jedem Import** ✅ (`core/importUndo.js`, `ui/importUndo.js`): JSON-Backup, Stammdaten-Datei, Vorlage, MantisX und Laser Academy merken sich vorher nur die Datensätze, die sie ändern (Stand davor + Fingerabdruck danach; Meta `importUndo`, gerätebezogen, nur der letzte Import, höchstens 30 Tage). „Rückgängig“ im Hinweis nach dem Import und unter Daten & Sicherung → Wiederherstellen; zurückgesetzt werden nur seitdem unveränderte Datensätze, bearbeitete bleiben. Neue Einträge gehen in den Papierkorb (MantisX/Laser: entfernt, damit dieselbe CSV wieder importierbar bleibt). Bricht ein Import mittendrin ab, wird der Stand automatisch zurückgesetzt. (Offen: Schnappschuss vor „Tagebuch leeren“ – dort schützt der Papierkorb.)
 - Schützt vor **Fehlbedienung**, nicht vor dem Löschen durch den Browser → dafür Ebene 3.
 
 ### Ebene 3 – Externe Sicherung (auch „Export beim Speichern“)
@@ -101,11 +101,11 @@ Die Idee, beim Speichern automatisch zu exportieren, ist richtig – die beste U
 | **A) Verknüpfte Datei automatisch überschreiben** | Desktop Chrome/Edge | ❌ entfernt (2026-12): funktionierte nur am PC (Android-Chrome verweigert den Dateizugriff); Ersatz: Cloud-Abgleich (Firebase). |
 | **B) Nach dem Speichern „Sichern & Teilen“ anbieten** | Handy (iOS/Android) | ❌ entfernt (2026-12, Nutzerwunsch): Dialog nach „Aktivität speichern“ samt Schalter `afterSaveOffer`. Ersatz: „JSON-Backup speichern“ öffnet am Handy selbst das Teilen-Menü (iCloud Drive, Google Drive, Mail …); PNG über die Eintrag-Ansicht. |
 | **C) Bei jedem Speichern JSON herunterladen** | alle | ⚠️ nur als bewusst gewählte Option: füllt den Download-Ordner, auf iOS erscheint jedes Mal ein Dialog. |
-| **D) Erinnerung** | alle | ✅ zusätzlich: Hinweis „Backup fällig“. Gezählt werden **alle Daten** (Einträge und Stammdaten) seit dem letzten Backup laut Änderungsprotokoll (`countChangesSince`; Einstellungen zählen nicht). **Ohne Cloud-Abgleich:** letztes Backup > 14 Tage alt oder ≥ 5 Änderungen. **Mit Cloud-Abgleich:** höchstens einmal im Monat (> 30 Tage, mindestens eine Änderung) – die Cloud ersetzt kein unabhängiges Backup. Noch nie gesichert: einmal (nur mit Einträgen; Standard-Vorlagen allein nicht). **Abschaltbar** (Einstellungen → Sicherung → Backup), je Gerät. |
+| **D) Erinnerung** | alle | ✅ zusätzlich: Hinweis „Backup fällig“. Gezählt werden **alle Daten** (Einträge und Stammdaten) seit dem letzten Backup laut Änderungsprotokoll (`countChangesSince`; Einstellungen zählen nicht). **Ohne Cloud-Abgleich:** letztes Backup > 14 Tage alt oder ≥ 5 Änderungen. **Mit Cloud-Abgleich:** höchstens einmal im Monat (> 30 Tage, mindestens eine Änderung) – die Cloud ersetzt kein unabhängiges Backup. Noch nie gesichert: einmal (nur mit Einträgen; Standard-Vorlagen allein nicht). **Abschaltbar** (Einstellungen → Daten & Sicherung → Datei), je Gerät. |
 
-**Umgesetzt:** Einstellungen → „Sicherung“ mit drei Klapp-Karten (beim Öffnen zugeklappt): **Backup** („Backup
-speichern“ – Handy: Teilen-Menü, PC: Download – und Schalter Backup-Erinnerung), **Stammdaten** (Auswahl, „Stammdaten speichern“) und
-**Importieren** (ein Knopf „JSON importieren“ für beide Dateiarten). Der frühere Schalter
+**Umgesetzt:** Einstellungen → „Daten & Sicherung“: Zustand der Sicherung, **„Jetzt sichern“** (GitHub-Backup und Cloud-Abgleich in einem, ohne GitHub
+eine Backup-Datei; Handy: Teilen-Menü, PC: Download) und **„Wiederherstellen“** (frühere Stände, Backup-Datei, Papierkorb, letzter Import); darunter
+die Orte der Daten: Dieses Gerät, Cloud-Abgleich, GitHub, Datei (mit Schalter „Ans Backup erinnern“). Der frühere Schalter
 „Nach dem Speichern Backup & PNG anbieten“ (Meta `afterSaveOffer`) ist entfernt; der Meta-Wert wird beim Start gelöscht
 (`main.js`: `removeLegacyData`). Variante C (automatischer Download) wurde nicht umgesetzt.
 
@@ -151,17 +151,17 @@ Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `impo
 - **Prüfung der Daten:** Datum, Zahlen, Texte und Symbole werden validiert (schützt auch vor manipulierten Dateien).
 - Damit funktioniert der Weg *Handy → Backup teilen → PC → Import* ohne Datenverlust in beide Richtungen.
 
-**Stammdaten speichern** (Einstellungen → „Sicherung“ → „Stammdaten“): eigene Datei (`kind: "stammdaten"`,
+**Stammdaten speichern** (Einstellungen → Daten & Sicherung → „Weitergeben und laden“): eigene Datei (`kind: "stammdaten"`,
 `SchiessTagebuch_Stammdaten_<Datum>.json`) nur mit den gewählten Listen (Schießstände, Munition, Scheiben, Wertungsmodi,
 Vereine ohne Mitglieds-Nr., „Mitglied seit“ und Lizenz-Nr.) – keine Trainings, Waffen, Scheibenkarten, Kürzel, Schützendaten oder Behördenkontakte. Hier gilt
 die Datei als maßgeblich: gleiche ID, sonst gleicher Name → Felder aus der Datei, eigene ID und eigene
-Mitgliedsdaten bleiben; neue Datensätze werden ergänzt, nichts wird gelöscht. Der gemeinsame Knopf „JSON importieren“
+Mitgliedsdaten bleiben; neue Datensätze werden ergänzt, nichts wird gelöscht. Der gemeinsame Import (jeder Knopf „Datei wählen“)
 erkennt die Datei (`core/share.js`: `isShareFile`) und führt sie wie oben zusammen; ein eigener Stammdaten-Import-Knopf entfällt.
 Vor dem Übernehmen zeigt die Vorschau „Stammdaten übernehmen“ (`ui/sharedImport.js`) je Datensatz Neu/Geändert/Gleich/
 Name vergeben und die geänderten Felder; eigene Datensätze, die in der Datei fehlen (weder gleiche ID noch gleicher Name),
 als „Nur hier“ (bleiben, nicht wählbar). Übernommen werden nur angehakte Datensätze (`applySharedSelection`).
 **Stammdaten-Vorlage:** dieselbe Dateiart unter `public/vorlagen/stammdaten.json` (Scheiben und Wertungsmodi), auf
-Knopfdruck („Vorlage laden“ unter Importieren bzw. „Mit Vorlage starten“ in der leeren App) von der Webseite geladen (lokale Datei: von
+Knopfdruck („Vorlage laden“ unter „Weitergeben und laden“ bzw. „Mit Vorlage starten“ in der leeren App) von der Webseite geladen (lokale Datei: von
 der GitHub-Seite), nur online, nicht im Offline-Cache; keine neue Datenstruktur, kein neuer Meta-Schlüssel.
 **Demo-Daten:** `public/vorlagen/demo.json` (`kind: "demo"`, Einträge unter `entries`, Termine unter `appointments`, Datumswerte als `@-<Tage>` bzw. `@+<Tage>`), auf Knopfdruck
 geladen (`core/demo.js`, `ui/demo.js`), nur in einer leeren App ohne Cloud-Verbindung. Geschrieben wird in einer Transaktion
@@ -217,5 +217,5 @@ erscheint jedes Mal ein leeres Tagebuch). Test: Eintrag speichern, Browser kompl
 **Abgleich zwischen den Geräten:**
 - Automatisch: **Cloud-Abgleich** mit eigenem Firebase-Projekt (nur GitHub-Seite/installierte App) –
   [Anleitung](Firebase-Einrichtung.md).
-- Ohne Cloud: Einstellungen → Sicherung → „Backup speichern“ → z. B. in Google Drive/iCloud Drive ablegen → am anderen Gerät
-  „JSON importieren“. Der Import führt zusammen, nichts geht verloren.
+- Ohne Cloud: Einstellungen → Daten & Sicherung → „Jetzt sichern“ → z. B. in Google Drive/iCloud Drive ablegen → am anderen Gerät
+  „Wiederherstellen → Backup-Datei wählen“. Der Import führt zusammen, nichts geht verloren.

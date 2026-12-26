@@ -1,8 +1,9 @@
-// Einstellungen → GitHub-Ablage: privates Repo verbinden, Termine von dort holen, Zeitplan anlegen (core/githubStore.js).
+// Einstellungen → Daten & Sicherung → GitHub: privates Repo verbinden, Termine von dort holen, Zeitplan anlegen (core/githubStore.js).
 import {
   describeGithubProblem, GithubError, isGithubToken, NEW_REPO_URL, NEW_TOKEN_URL, newScheduleUrl, parseRepo, SCHEDULE_TEXT
 } from '../core/githubStore.js';
 import { store } from '../store.js';
+import { formatWhen } from '../core/format.js';
 import { copyText } from './about.js';
 import { calendarStatusText, fetchAppointments, renderFetchButton } from './appointments.js';
 import { setSectionSummary } from './collapsible.js';
@@ -20,10 +21,20 @@ let message = { text: '', bad: false }; // Ergebnis der letzten Prüfung
 
 const show = (id, visible) => byId(id).classList.toggle('hidden', !visible);
 
+/** Pille der Zeile „GitHub“ unter „Daten & Sicherung“: letztes Backup, sonst Zustand der Verbindung */
+export function renderGithubSummary() {
+  const { problem, backup, backupAt } = store.githubStore;
+  if (!isGithubConnected()) setSectionSummary('settingsGithub', 'Aus');
+  else if (problem) setSectionSummary('settingsGithub', 'Bitte prüfen', 'warn');
+  else setSectionSummary('settingsGithub', backup && backupAt ? formatWhen(backupAt) : 'Verbunden', 'ok');
+}
+
 export function renderGithubPage() {
   const { repo, calendar, scheduled, problem } = store.githubStore;
   const connected = isGithubConnected();
-  setSectionSummary('settingsGithub', !connected ? 'Aus' : problem ? 'Bitte prüfen' : 'Verbunden', !connected ? '' : problem ? 'warn' : 'ok');
+  renderGithubSummary();
+  // Läuft alles, steht die Verbindung unten; oben nur beim Einrichten und wenn sie Hilfe braucht
+  byId('githubForm').classList.toggle('order-last', connected && !problem && !isCloudSetupPending());
   show('githubSteps', !connected);
   if (byId('inputGithubRepo') !== document.activeElement && (connected || !byId('inputGithubRepo').value)) byId('inputGithubRepo').value = repo;
   byId('inputGithubToken').placeholder = connected ? 'Gespeichert – zum Ändern neuen einfügen' : 'github_pat_…';
@@ -119,7 +130,7 @@ export function bindGithubEvents() {
   byId('githubNewToken').href = NEW_TOKEN_URL;
   byId('githubForm').addEventListener('submit', onConnect);
   byId('btnGithubDisconnect').addEventListener('click', () => openConfirm(
-    'GitHub-Ablage trennen?', 'Die App vergisst Repo und Schlüssel auf diesem Gerät. Bei GitHub bleibt beides bestehen, dort kannst du es selbst löschen.',
+    'GitHub trennen?', 'Die App vergisst Repo und Schlüssel auf diesem Gerät. Bei GitHub bleibt beides bestehen, dort kannst du es selbst löschen.',
     async () => {
       message = { text: '', bad: false };
       await disconnectGithub();

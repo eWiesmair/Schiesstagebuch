@@ -71,7 +71,7 @@ test('Verbinden, Zeitplan anlegen, Termine kommen danach beim Öffnen von selbst
   await goHome(page);
   await openSettingsPage(page, 'features');
   await openFeature(page, 'featureAppointments');
-  await expect(page.locator('#calendarFileHint')).toContainText('GitHub-Ablage');
+  await expect(page.locator('#calendarFileHint')).toContainText('Repo bei GitHub');
   await page.fill('#inputCalendarUrl', LINK_2);
   await page.press('#inputCalendarUrl', 'Tab');
   await expect.poll(() => fake.files['kalender.json']).toContain(LINK_2);
@@ -160,8 +160,7 @@ test('Falsche Angaben und öffentliches Repo werden abgelehnt; abgelaufener Schl
 
   // Schlüssel steht nicht im Backup
   await page.click('#btnSettingsBack');
-  await openSettingsPage(page, 'data');
-  await page.click('#backupJson .collapse-toggle');
+  await openSettingsPage(page, 'file');
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#btnExportJson')]);
   const text = (await import('node:fs')).readFileSync(await download.path(), 'utf8');
   expect(text).toContain('appointmentsEnabled');

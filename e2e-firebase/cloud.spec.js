@@ -3,6 +3,7 @@
 import { expect, test as base } from '@playwright/test';
 import { buildDeviceLink } from '../src/js/core/deviceLink.js';
 import { connectGithub, useGithubFake } from '../e2e/githubHelpers.js';
+import { openSettingsPage } from '../e2e/helpers.js';
 import { seedDefaultMasterData, startEmpty } from '../e2e/seed.js';
 import { mantisFiles } from '../e2e/mantisCsv.js';
 import { createGithubFake } from '../tests/githubFake.js';
@@ -73,20 +74,19 @@ async function openCloud(page, options) {
   await gotoSettingsPage(page, 'cloud');
 }
 
-// Einstellungen: Unterseite öffnen (features | data | cloud | db | cleanup | home), von der Startseite, der Übersicht oder einer anderen Unterseite aus
-const SETTINGS_SECTION = { features: 'backupFeatures', data: 'backupData', cloud: 'backupCloud', cleanup: 'backupCleanup', home: 'settingsHome', github: 'settingsGithub' };
+// Einstellungen: Unterseite öffnen (Bezeichnungen wie openSettingsPage), von der Startseite, der Übersicht oder einer anderen Unterseite aus;
+// ist sie schon offen, bleibt sie, wie sie ist (Zustand der Unterpunkte)
+const SETTINGS_SECTION = {
+  features: 'backupFeatures', home: 'settingsHome', data: 'settingsData', cloud: 'backupCloud', github: 'settingsGithub',
+  device: 'backupDevice', restore: 'settingsRestore', trash: 'backupTrash', share: 'settingsShare'
+};
 async function gotoSettingsPage(page, key) {
-  if (await page.locator('#viewBackup').isHidden()) await page.click('#homeTileBackup');
-  await expect(page.locator('#viewBackup')).toBeVisible();
-  if (await page.locator(`#${SETTINGS_SECTION[key]}`).isHidden()) {
-    if (await page.locator('#settingsHub').isHidden()) await page.click('#btnSettingsBack');
-    await page.click(`#settingsRow-${key}`);
-    await expect(page.locator(`#${SETTINGS_SECTION[key]}`)).toBeVisible();
-  }
-  if (key === 'cloud') await expandCloudItem(page, 'backupCloud'); // Bereiche der Cloud-Seite starten zugeklappt
+  if (await page.locator(`#${SETTINGS_SECTION[key]}`).isHidden()) await openSettingsPage(page, key);
+  await expect(page.locator(`#${SETTINGS_SECTION[key]}`)).toBeVisible();
 }
 
-const summary = (page) => page.locator('#backupCloud > h2 .collapse-summary');
+// Kurzinfo der Zeile „Cloud-Abgleich“ unter Daten & Sicherung (auf der Cloud-Seite selbst verdeckt)
+const summary = (page) => page.locator('#settingsRow-cloud [data-hub-summary]');
 
 // Menüpunkt der Cloud-Seite aufklappen (Cloud-Stand prüfen, Sync-Passwort ändern, Konto & Projekt starten zugeklappt)
 async function expandCloudItem(page, id) {
@@ -159,7 +159,7 @@ test('Einrichtung: Konfiguration, Anmeldung, Regeln, Sync-Passwort; zweites Ger�
   await page.fill('#inputCloudPass2', SYNC_PASSWORD);
   await page.click('#btnCloudCreateKey');
   await expect(page.locator('#cloudStepReady')).toBeVisible();
-  await expect(summary(page)).toHaveText('Eingerichtet');
+  await expect(summary(page)).toHaveText(/^heute |^Eingerichtet$/);
 
   // In der Cloud liegt nur der verschlüsselte Schlüsselbund
   const keyring = await api(`${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/users/${uid}/meta/keyring`);
@@ -168,7 +168,7 @@ test('Einrichtung: Konfiguration, Anmeldung, Regeln, Sync-Passwort; zweites Ger�
 
   // Nach dem Neuladen weiterhin eingerichtet (Anmeldung und Schlüssel bleiben auf dem Gerät)
   await openCloud(page);
-  await expect(summary(page)).toHaveText('Eingerichtet');
+  await expect(summary(page)).toHaveText(/^heute |^Eingerichtet$/);
   await expect(page.locator('#cloudStepReady')).toBeVisible();
 
   // Zweites Gerät: gleiches Projekt und Benutzer → Sync-Passwort eingeben
@@ -255,11 +255,18 @@ async function syncWithDialog(page, { check = [], uncheck = [] } = {}) {
 }
 const dialogRow = (page, text) => page.locator('#sharedImportList li', { hasText: text });
 
-// Hauptbereiche sind Unterseiten; Unterbereiche der Cloud-Seite (Cloud-Stand prüfen, Gespeicherte Daten …) dort aufklappen
+// Unterpunkt einer Seite aufklappen
 async function openBackupSection(page, id) {
-  const pageKey = { backupFeatures: 'features', featureMantis: 'features', backupData: 'data', backupCloud: 'cloud', backupDb: 'cloud', backupDbLocal: 'cloud', backupDbCloud: 'cloud', backupCleanup: 'cleanup' }[id];
+  const pageKey = { featureMantis: 'features', backupDbLocal: 'device', backupDbCloud: 'cloud' }[id];
   await gotoSettingsPage(page, pageKey);
   await expandCloudItem(page, id);
+}
+
+// Einträge auf diesem Gerät: steht unter „Dieses Gerät“, danach zurück zur Cloud-Seite
+async function expectSessions(page, count) {
+  await openBackupSection(page, 'backupDbLocal');
+  await expect(page.locator('#backupCountSessions')).toHaveText(count);
+  await gotoSettingsPage(page, 'cloud');
 }
 
 async function publishRulesAndCreateKey(page) {
@@ -312,7 +319,6 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   expect(JSON.stringify(list)).not.toContain('Ringwertung');
 
   // Cloud-Abgleich → Cloud-Stand prüfen: gleicher Stand
-  await openBackupSection(page, 'backupDb');
   await openBackupSection(page, 'backupDbCloud');
   await page.click('#btnCloudCompare');
   await expect(page.locator('#dbCloudSummary')).toHaveText('Alle Daten dieses Geräts liegen aktuell in der Cloud.');
@@ -320,6 +326,7 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   await expect(page.locator('#dbCloudRows tr', { hasText: 'Einträge' })).toContainText('11');
   await openBackupSection(page, 'backupDbLocal');
   await expect(page.locator('#backupDbLocal .collapse-summary')).toHaveText(/^\d+ Datensätze$/);
+  await gotoSettingsPage(page, 'cloud');
   await expect(page.locator('#cloudSyncInfo')).not.toContainText('ausstehend');
 
   // Gerät B: entsperren → hat nichts Eigenes (nur dieselben Standard-Stammdaten) → holt alles ohne Rückfrage
@@ -327,7 +334,6 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   const page2 = await context2.newPage();
   await setUpDevice(page2, email, { first: false });
   await expect(syncResult(page2)).toContainText('heruntergeladen');
-  await openBackupSection(page2, 'backupDb');
   await openBackupSection(page2, 'backupDbCloud');
   await page2.click('#btnCloudCompare');
   await expect(page2.locator('#backupDbCloud .collapse-summary')).toHaveText('Gleicher Stand');
@@ -353,9 +359,8 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   await dialogRow(page, 'In der Cloud gelöscht').locator('input').check();
   await page.click('#btnSharedImportOk');
   await expect(syncResult(page)).toContainText('1 in den Papierkorb');
-  await expect(page.locator('#backupCountSessions')).toHaveText('0');
-  await openBackupSection(page, 'backupCleanup'); // Einstellungen zeichnen nur die offene Seite
-  await expect(page.locator('#backupCleanup .collapse-summary')).toHaveText('Papierkorb: 1 Eintrag');
+  await expectSessions(page, '0');
+  await gotoSettingsPage(page, 'trash');
   await expect(page.locator('#trashList > *')).toHaveCount(1);
 
   // Nochmals: nichts mehr zu tun
@@ -431,13 +436,13 @@ test('Automatischer Abgleich liest nur Änderungen seit dem letzten Abgleich, �
   await expect(page2.locator('#cloudSyncInfo')).toContainText('1 Datensatz wartet auf deine Entscheidung');
   expect(filtered().length).toBeGreaterThan(0);
   expect(queries.length).toBe(filtered().length);
-  await expect(page2.locator('#backupCountSessions')).toHaveText('2');
+  await expectSessions(page2, '2');
 
   // „Jetzt abgleichen“ liest wieder alles und zeigt die Löschung zur Entscheidung
   queries.length = 0;
   await syncWithDialog(page2, { check: ['In der Cloud gelöscht'] });
   await expect(syncResult(page2)).toContainText('1 in den Papierkorb');
-  await expect(page2.locator('#backupCountSessions')).toHaveText('1');
+  await expectSessions(page2, '1');
   await expect(page2.locator('#syncBadge')).not.toHaveAttribute('data-state', 'attention');
   expect(queries.length).toBe(1); // der Stand danach wird berechnet, nicht noch einmal gelesen
   expect(filtered()).toEqual([]);
@@ -711,7 +716,7 @@ test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import 
   await gotoSettingsPage(page, 'cloud');
   await syncWithDialog(page, { check: ['In der Cloud gelöscht'] });
   await expect(syncResult(page)).toContainText('1 in den Papierkorb');
-  await openBackupSection(page, 'backupCleanup');
+  await gotoSettingsPage(page, 'trash');
   await page.click('#btnEmptyTrash');
   await page.click('#btnConfirmOk');
   await expect(page.locator('#btnEmptyTrash')).toBeDisabled();
@@ -879,7 +884,7 @@ test('Neues, leeres Gerät (z. B. nach Löschen der Browserdaten): holt alles oh
   await setUpDevice(page2, email, { first: false, empty: true });
   await expect(syncResult(page2)).toContainText('heruntergeladen', { timeout: 15000 });
   await expect(syncResult(page2)).not.toContainText('hochgeladen');
-  await expect(page2.locator('#backupCountSessions')).toHaveText('1');
+  await expectSessions(page2, '1');
   await page2.click('#btnHeaderHome');
   await expect(page2.locator('#homeContent')).toBeVisible();
   await openProfiles(page2);
@@ -970,7 +975,7 @@ test('Beide geändert / in der Cloud gelöscht: nichts wird automatisch entschie
   await expect(dialogRow(page2, 'In der Cloud gelöscht').locator('input')).not.toBeChecked();
   await page2.click('#btnSharedImportOk');
   await expect(syncResult(page2)).toContainText('1 hochgeladen');
-  await expect(page2.locator('#backupCountSessions')).toHaveText('1');
+  await expectSessions(page2, '1');
 
   // A: der Eintrag ist in der Cloud wieder da → Dialog schlägt die Übernahme vor (Cloud neuer) → aus dem Papierkorb zurück
   await clickSync(page);
@@ -978,7 +983,7 @@ test('Beide geändert / in der Cloud gelöscht: nichts wird automatisch entschie
   await expect(dialogRow(page, 'Cloud neuer').locator('input')).toBeChecked();
   await page.click('#btnSharedImportOk');
   await expect(syncResult(page)).toContainText('1 heruntergeladen');
-  await expect(page.locator('#backupCountSessions')).toHaveText('1');
+  await expectSessions(page, '1');
   await clickSync(page);
   await expect(syncResult(page)).toHaveText('Alles aktuell');
   await context2.close();
@@ -1004,8 +1009,8 @@ test('Cloud-Daten löschen und neu hochladen: Altlasten verschwinden, der Stand 
   });
   expect(await recordIds()).toContain('session:altlast');
 
-  // Cloud-Daten löschen steht unter Einstellungen → Bereinigung (nur bei eingerichteter Cloud)
-  await gotoSettingsPage(page, 'cleanup');
+  // Cloud-Daten löschen steht unten auf der Cloud-Seite (nur bei eingerichteter Cloud)
+  await gotoSettingsPage(page, 'cloud');
   await expect(page.locator('#cleanupCloud')).toContainText('Cloud-Daten löschen und neu hochladen');
   await page.click('#btnCloudReupload');
   await expect(page.locator('#confirmMessage')).toContainText('Alle Datensätze in der Cloud werden gelöscht');
@@ -1188,13 +1193,12 @@ test('Kombination mit Messpunkten und Abgleich, Kürzel und Scheibenkarte kommen
 
 test('Demo-Daten geladen: Verbinden ist gesperrt (Einstellungen, Geräte-Link), nach dem Entfernen wieder möglich', async ({ page }) => {
   await openApp(page, { empty: true });
-  await gotoSettingsPage(page, 'data');
-  await page.click('#backupImport .collapse-toggle');
+  await gotoSettingsPage(page, 'share');
   await page.click('#btnLoadDemo'); // Datei liegt neben der Webseite
   await expect(page.locator('#homeDemoHint')).toBeVisible();
 
   await gotoSettingsPage(page, 'cloud');
-  await expect(page.locator('#backupCloud .collapse-summary').first()).toHaveText('Gesperrt (Demo-Daten)');
+  await expect(summary(page)).toHaveText('Gesperrt (Demo-Daten)');
   await expect(page.locator('#cloudDemoLocked')).toBeVisible();
   await expect(page.locator('#cloudStepConfig')).toBeHidden();
   // Geräte-Link bei offener App: keine Rückfrage, nur der Hinweis
@@ -1233,9 +1237,11 @@ test('GitHub-Ablage: Backup mit dem Sync-Schlüssel; auf einem Gerät ohne Cloud
   await expect(syncResult(page)).toContainText('hochgeladen');
 
   const saveBackup = async () => {
-    await gotoSettingsPage(page, 'github');
-    await page.click('#btnGithubBackup');
-    await expect(page.locator('#toast')).toContainText('Backup liegt in der GitHub-Ablage');
+    // „Jetzt sichern“: Cloud-Abgleich und Backup in einem
+    await gotoSettingsPage(page, 'data');
+    await page.click('#btnSaveAll');
+    await expect(page.locator('#toast')).toContainText('Backup liegt bei GitHub · Cloud abgeglichen');
+    await expect(page.locator('#dataStatusTitle')).toHaveText('Alles gesichert');
   };
   await saveBackup();
   await gotoSettingsPage(page, 'cloud');

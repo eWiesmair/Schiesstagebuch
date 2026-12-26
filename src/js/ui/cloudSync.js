@@ -96,6 +96,9 @@ function lastSyncForContext(ctx) {
   return last && ctx.config && ctx.user && last.projectId === ctx.config.projectId && last.uid === ctx.user.uid ? last : null;
 }
 
+/** Zeitpunkt des letzten Abgleichs dieses Geräts oder '' (Zeile „Cloud-Abgleich“ unter Daten & Sicherung) */
+export const lastSyncedAt = () => lastSyncForContext(getCloudContext())?.at || '';
+
 const isReady = (ctx) => ctx.step === 'ready' && ctx.user && ctx.localKey && ctx.localKey.key;
 
 // Dieses Gerät lief zuletzt mit einem anderen Konto/Projekt → erst fragen
@@ -435,7 +438,7 @@ function hintWaitingOnce(count) {
   if (waitHint.shown) return;
   waitHint.shown = true;
   showToast(`Cloud-Abgleich: ${plural(count, 'Datensatz wartet', 'Datensätze warten')} auf deine Entscheidung`, {
-    action: { label: 'Ansehen', run: () => switchView('backup:cloud', { openSection: 'backupCloud' }) }
+    action: { label: 'Ansehen', run: () => switchView('backup:cloud') }
   });
 }
 
@@ -458,6 +461,7 @@ async function runSyncTask(task, { background = false } = {}) {
     sync.busy = false;
     renderCloudSyncPanel();
     renderDb();
+    refreshView('backup'); // Zeitpunkt in der Zeile „Cloud-Abgleich“
     runQueuedAutoSync();
   }
 }
@@ -634,6 +638,18 @@ function startCloudSync({ accountConfirmed = false } = {}) {
 }
 
 /**
+ * „Jetzt sichern“ (ui/dataPage.js): derselbe Abgleich wie „Jetzt abgleichen“. Liefert 'off' (nicht eingerichtet), 'busy'
+ * (läuft gerade), 'dialog' (etwas wartet auf eine Entscheidung), 'ok', 'warn' oder 'error'.
+ */
+export async function syncNow() {
+  if (!isReady(getCloudContext())) return 'off';
+  if (sync.busy || sync.dialogOpen) return 'busy';
+  await startCloudSync();
+  if (!sync.result) return 'dialog'; // Abgleich-Dialog oder Rückfrage zum Kontowechsel
+  return sync.resultTone || 'ok';
+}
+
+/**
  * „Cloud-Daten löschen und neu hochladen“: alle Datensätze in der Cloud löschen (Schlüsselbund/Sync-Passwort bleiben),
  * die Abgleich-Markierungen und den Lesezeiger dieses Geräts zurücksetzen und danach alles von diesem Gerät hochladen.
  * Andere Geräte laden beim nächsten Abgleich nichts Neues: gleiche Stände gelten als gleich, nur dort noch vorhandene
@@ -663,7 +679,7 @@ function startCloudReupload() {
 
 export function bindCloudSyncEvents() {
   byId('syncBadge').addEventListener('click', () => {
-    switchView('backup:cloud', { openSection: 'backupCloud' });
+    switchView('backup:cloud');
   });
   byId('btnCloudReupload').addEventListener('click', startCloudReupload);
   byId('btnCloudSync').addEventListener('click', startCloudSync);

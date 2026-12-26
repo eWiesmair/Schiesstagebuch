@@ -69,7 +69,7 @@ async function applyIcs(text, patch = {}) {
 }
 
 const countText = (n) => (n ? `${plural(n, 'Termin', 'Termine')} geholt` : 'Kalender gelesen – keine kommenden Termine');
-const NO_ICS_TEXT = 'In der GitHub-Ablage liegt keine Kalenderdatei.';
+const NO_ICS_TEXT = 'Bei GitHub liegt keine Kalenderdatei.';
 
 const REQUEST = { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' };
 // Antwortet der Server, auch wenn die App die Antwort nicht lesen darf?
@@ -105,9 +105,9 @@ async function fetchFromGithub(url) {
     const text = await readGithubCalendar(url);
     if (url !== store.calendarSource.url) return '';
     if (text === null) {
-      if (!url) return 'In der GitHub-Ablage liegt noch keine termine.ics.';
+      if (!url) return 'Bei GitHub liegt noch keine termine.ics.';
       return store.githubStore.scheduled ? 'GitHub holt den Kalender gerade. Bitte in ein paar Minuten noch einmal.'
-        : 'Es fehlt noch der Zeitplan: Einstellungen → GitHub-Ablage.';
+        : 'Es fehlt noch der Zeitplan: Einstellungen → Daten & Sicherung → GitHub.';
     }
     const count = await applyIcs(text);
     return count === null ? NO_ICS_TEXT : countText(count);
@@ -432,7 +432,7 @@ export function renderFetchButton(button, label, disabled = false) {
   button.textContent = pending ? 'Wird geholt …' : label;
 }
 
-/** Stand der geholten Termine (auch für Einstellungen → GitHub-Ablage) */
+/** Stand der geholten Termine (auch für Einstellungen → Daten & Sicherung → GitHub) */
 export function calendarStatusText() {
   const { fetchedAt, events } = cache();
   return runStatusText() || (fetchedAt
@@ -451,8 +451,8 @@ export function renderAppointmentSettings() {
   renderFetchButton(byId('btnFetchAppointments'), 'Termine holen', !url && !isGithubCalendarOn());
   byId('calendarDownload').classList.toggle('hidden', !url);
   if (url) byId('calendarDownload').href = url;
-  byId('calendarFileHint').textContent = isGithubCalendarOn() ? 'Kommt aus deiner GitHub-Ablage. Falls das einmal nicht geht: Datei herunterladen, dann hier wählen.' : blocked
-    ? 'Direkt laden geht auf diesem Gerät nicht: Datei herunterladen, dann hier wählen. Von selbst geht es über Einstellungen → GitHub-Ablage.'
+  byId('calendarFileHint').textContent = isGithubCalendarOn() ? 'Kommt aus deinem Repo bei GitHub. Falls das einmal nicht geht: Datei herunterladen, dann hier wählen.' : blocked
+    ? 'Direkt laden geht auf diesem Gerät nicht: Datei herunterladen, dann hier wählen. Von selbst geht es über Einstellungen → Daten & Sicherung → GitHub.'
     : 'Falls „Termine holen“ nicht geht: Datei herunterladen, dann hier wählen.';
   byId('calendarStatus').textContent = calendarStatusText();
 }

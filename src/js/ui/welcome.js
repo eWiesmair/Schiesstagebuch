@@ -25,7 +25,7 @@ function startEmpty() {
 
 export function bindWelcomeEvents() {
   byId('btnWelcomeGithub').addEventListener('click', () => switchView('backup:github'));
-  byId('btnWelcomeCloud').addEventListener('click', () => switchView('backup:cloud', { openSection: 'backupCloud' }));
+  byId('btnWelcomeCloud').addEventListener('click', () => switchView('backup:cloud'));
   byId('btnWelcomeFile').addEventListener('click', () => byId('inputImportJson').click());
   byId('btnWelcomeTemplate').addEventListener('click', loadMasterTemplate);
   byId('btnWelcomeDemo').addEventListener('click', loadDemo);

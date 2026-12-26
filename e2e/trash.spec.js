@@ -3,10 +3,7 @@ import { backToList, captureHits, editItem, expect, expectDbCounts, goHome, open
 // Diese Tests bauen auf den eingebauten Standard-Wertungsmodi und -Scheiben auf (neue App startet ohne)
 test.use({ masterData: 'defaults' });
 
-async function openBackupSection(page, id) {
-  await openSettingsPage(page, 'cleanup');
-  await visible(page, `${id}Body`);
-}
+const openTrash = (page) => openSettingsPage(page, 'trash');
 
 // Änderungsprotokoll (Journal) aus IndexedDB lesen: Kopf (meta) + eine Zeile je Datensatz (Store „journal“)
 const readJournal = (page) => page.evaluate(() => new Promise((resolve, reject) => {
@@ -55,8 +52,9 @@ test('Papierkorb: Eintrag löschen, wiederherstellen und Änderungsprotokoll', a
   // Papierkorb zeigt den Eintrag – auch nach dem Neuladen
   await page.reload();
   await visible(page, 'viewHome');
-  await openBackupSection(page, 'backupCleanup');
-  await expect(page.locator('#backupCleanup .collapse-summary')).toHaveText('Papierkorb: 1 Eintrag');
+  await openSettingsPage(page, 'restore');
+  await expect(page.locator('#settingsRow-trash [data-hub-summary]')).toHaveText('1 Eintrag');
+  await openTrash(page);
   await expect(page.locator('#trashList > *')).toHaveCount(1);
   await expect(page.locator('#trashList')).toContainText('noch 30 Tage');
   await page.locator('#trashList button', { hasText: 'Wiederherstellen' }).click();
@@ -80,7 +78,7 @@ test('Papierkorb: Eintrag löschen, wiederherstellen und Änderungsprotokoll', a
   await expect(page.locator('#logbookList > *')).toHaveCount(1);
   await expect.poll(async () => sessionEntry(await readJournal(page)).d).toBeUndefined();
   await goHome(page);
-  await openBackupSection(page, 'backupCleanup');
+  await openTrash(page);
   await visible(page, 'trashEmpty');
 });
 
@@ -102,24 +100,24 @@ test('Papierkorb: Tagebuch leeren, endgültig löschen und Papierkorb leeren', a
     await saveSession(page);
     await goHome(page);
   }
-  await openBackupSection(page, 'backupCleanup');
+  await openSettingsPage(page, 'device');
   await page.click('#btnWipeDatabase');
   await expect(page.locator('#confirmMessage')).toContainText('Alle 3 Einträge');
   await page.click('#btnConfirmOk');
-  await expectDbCounts(page, { Sessions: '0' }, { back: 'cleanup' });
+  await expectDbCounts(page, { Sessions: '0' }, { back: 'trash' });
   await expect(page.locator('#trashList > *')).toHaveCount(3);
 
   // Rückgängig holt alle zurück, dann erneut leeren
   await page.click('#toastAction');
   await expect(page.locator('#toastText')).toHaveText('Einträge wiederhergestellt');
-  await expectDbCounts(page, { Sessions: '3' }, { back: 'cleanup' });
+  await expectDbCounts(page, { Sessions: '3' }, { back: 'trash' });
   await expect(page.locator('#trashList > *')).toHaveCount(0);
+  await openSettingsPage(page, 'device');
   await page.click('#btnWipeDatabase');
   await page.click('#btnConfirmOk');
-  await expectDbCounts(page, { Sessions: '0' }, { back: 'cleanup' });
+  await expectDbCounts(page, { Sessions: '0' }, { back: 'trash' });
 
   await expect(page.locator('#trashList > *')).toHaveCount(3);
-  await expect(page.locator('#backupCleanup .collapse-summary')).toHaveText('Papierkorb: 3 Einträge');
 
   // Einen Eintrag endgültig löschen
   await page.locator('#trashList button[aria-label$="endgültig löschen"]').first().click();
@@ -135,7 +133,7 @@ test('Papierkorb: Tagebuch leeren, endgültig löschen und Papierkorb leeren', a
 
   await page.reload();
   await visible(page, 'viewHome');
-  await openBackupSection(page, 'backupCleanup');
+  await openTrash(page);
   await visible(page, 'trashEmpty');
 });
 
@@ -217,6 +215,6 @@ test('Datenbank-Version 1 → 2: Journal und Papierkorb werden in eigene Stores 
     };
   }));
   expect(legacy).toEqual({ journal: undefined, trash: undefined, rows: ['t1'] });
-  await openBackupSection(page, 'backupCleanup');
+  await openTrash(page);
   await expect(page.locator('#trashList')).toContainText('02.12.2026 · Training');
 });

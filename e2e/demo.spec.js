@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { APP_URL, expect, goHome, openCard, openSettingsPage, saveSession, startEmpty, test, visible } from './helpers.js';
+import { APP_URL, expect, goHome, openSettingsPage, saveSession, startEmpty, test, visible } from './helpers.js';
 
 // Demo-Daten: kommen in der Testumgebung (lokale Datei) von der GitHub-Seite → abgefangen
 const DEMO_URL = /\/vorlagen\/demo\.json$/;
@@ -7,10 +7,7 @@ const DEMO = fs.readFileSync(new URL('../public/vorlagen/demo.json', import.meta
 const COUNT = JSON.parse(DEMO).entries.length;
 const APPOINTMENTS = JSON.parse(DEMO).appointments.length;
 
-const openImport = async (page) => {
-  await openSettingsPage(page, 'data');
-  await openCard(page, 'backupImport');
-};
+const openImport = (page) => openSettingsPage(page, 'share');
 
 // Inhalt der ganzen Datenbank: { Store: Anzahl } und die Meta-Schlüssel
 const dbContent = (page) => page.evaluate(() => new Promise((resolve, reject) => {

@@ -1,5 +1,5 @@
-// Einstellungen → Sicherung: JSON-Backup (Export, Einspielen mit Abgleich-Dialog), Stand des Backups, Importieren,
-// Import rückgängig; Bereinigung: Tagebuch leeren, Papierkorb leeren. Stammdaten-Datei und Vorlage: ui/masterShare.js.
+// Backup-Datei (Export, Einspielen mit Abgleich-Dialog; Einstellungen → Daten & Sicherung → Datei bzw. Wiederherstellen), Tagebuch
+// leeren (Dieses Gerät), Papierkorb leeren. Stammdaten-Datei und Vorlage: ui/masterShare.js; „Jetzt sichern“: ui/dataPage.js.
 import { dbGetJournal, dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
 import { backupChangedAt, buildBackupObject, extractBackupSessions } from '../core/backup.js';
 import { applyRestoreSelection, journalTimes, planBackupRestore, RESTORE_HINT } from '../core/backupPlan.js';
@@ -13,7 +13,7 @@ import { MASTER_LIST_KEYS } from '../core/masterLists.js';
 import { store } from '../store.js';
 import { currentBackupReminder } from './backupReminder.js';
 import { registerHeaderHint } from './headerHints.js';
-import { bindCollapsibleSections, setSectionSummary } from './collapsible.js';
+import { bindCollapsibleSections } from './collapsible.js';
 import { deleteWithUndo, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { saveDraftToLocal } from './draft.js';
@@ -28,15 +28,10 @@ import { openSharedImportModal } from './sharedImport.js';
 import { markBackupDone } from './storage.js';
 import { confirmEmptyTrash, moveSessionsToTrash, restoreSessionsFromTrash } from './trash.js';
 
-// Stand des Backups: letzter Export, Erinnerung, Kurzinfo an der Karte „Backup“ und in der Übersicht (Seite „Sicherung“),
-// damit „Backup fällig“ auch zugeklappt auffällt
+// Seite „Datei“: letztes Backup und Schalter der Backup-Erinnerung
 export function renderBackupStatus() {
   byId('backupLastExport').textContent = store.lastBackupAt ? formatDateTime(store.lastBackupAt) : 'Noch keines';
   byId('toggleBackupReminder').checked = store.backupReminderEnabled;
-  const reminder = currentBackupReminder();
-  const backupSummary = reminder.due ? 'Backup fällig' : (store.lastBackupAt ? `Zuletzt ${formatDateTime(store.lastBackupAt).slice(0, 10)}` : '');
-  setSectionSummary('backupData', backupSummary, reminder.due ? 'warn' : '');
-  setSectionSummary('backupJson', backupSummary, reminder.due ? 'warn' : '');
 }
 
 // Backup mit Änderungszeiten aus dem Änderungsprotokoll (für „Backup neuer / Gerät neuer“ beim Einspielen)
@@ -45,13 +40,16 @@ export async function buildBackupJsonString() {
   return JSON.stringify(buildBackupObject({ ...store, changedAt }), null, 2);
 }
 
-// Vollständiges Backup: am Handy über das Teilen-Menü (iCloud Drive, Google Drive, Mail …), sonst als Download
-async function exportJsonBackup() {
+// Vollständiges Backup: am Handy über das Teilen-Menü (iCloud Drive, Google Drive, Mail …), sonst als Download.
+// Liefert den Hinweistext ('' = abgebrochen); quiet: nicht selbst anzeigen
+export async function exportJsonBackup({ quiet = false } = {}) {
   const filename = `SchiessTagebuch_Backup_${getTodayIso()}.json`;
   const result = await shareOrDownload(new Blob([await buildBackupJsonString()], { type: 'application/json' }), filename, 'Schießtagebuch-Backup');
-  if (result === 'aborted') return;
+  if (result === 'aborted') return '';
   await markBackupDone();
-  showToast(result === 'shared' ? 'Backup geteilt' : `Backup gespeichert: ${filename}`);
+  const text = result === 'shared' ? 'Backup geteilt' : `Backup gespeichert: ${filename}`;
+  if (!quiet) showToast(text);
+  return text;
 }
 
 async function importJsonBackup(file) {
@@ -158,7 +156,7 @@ async function applyImport(parsed, current, plan, selection) {
   }
 }
 
-// Einstellungen: Backup, Stammdaten-Datei, Import rückgängig, Tagebuch leeren, Papierkorb (Unterseiten: ui/settingsNav.js)
+// Einstellungen: Backup-Datei, Stammdaten-Datei, Import rückgängig, Tagebuch leeren, Papierkorb (Unterseiten: ui/settingsNav.js)
 export function bindBackupEvents() {
   registerHeaderHint({
     id: 'backup', icon: '<path d="M12 3v11M8 10l4 4 4-4M4 15v5h16v-5"/>',
@@ -166,17 +164,19 @@ export function bindBackupEvents() {
       const reminder = currentBackupReminder();
       return reminder.due ? `Backup fällig: ${reminder.reason}` : '';
     },
-    open: () => (currentBackupReminder().github ? switchView('backup:github') : switchView('backup:data', { openSection: 'backupJson' }))
+    open: () => switchView('backup:data')
   });
   bindCollapsibleSections('#viewBackup');
-  byId('btnExportJson').addEventListener('click', exportJsonBackup);
+  byId('btnExportJson').addEventListener('click', () => exportJsonBackup());
   byId('inputImportJson').addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
     if (file) importJsonBackup(file); // erkennt Backup- bzw. Stammdaten-Dateien selbst
     e.target.value = '';
   });
+  // Weitere Knöpfe zum Wählen einer Datei (Datei, Weitergeben und laden)
+  document.querySelectorAll('[data-choose-file]').forEach(btn => btn.addEventListener('click', () => byId('inputImportJson').click()));
   bindMasterShareEvents();
-  bindImportUndoEvents(); // Import rückgängig (E4): Zeile unter Importieren
+  bindImportUndoEvents(); // Import rückgängig (E4)
   byId('btnWipeDatabase').addEventListener('click', () => {
     let ids = [];
     deleteWithUndo({

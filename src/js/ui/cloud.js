@@ -10,12 +10,13 @@ import { DEMO_META_KEY } from '../core/constants.js';
 import { CryptoError, changePassphrase, createKeyring, unlockKeyring, validatePassphrase } from '../core/crypto.js';
 import { dbDeleteMeta, dbGetMeta, dbSetMeta } from '../core/db.js';
 import { parseFirebaseConfig, sanitizeFirebaseConfig } from '../core/firebaseConfig.js';
+import { formatWhen } from '../core/format.js';
 import {
   cloudSignIn, cloudSignOut, connectCloud, createKeyringIfMissing, disconnectCloud, getCloudUser, probeRules, readKeyring, replaceKeyring
 } from '../cloud/firebase.js';
 import { copyText } from './about.js';
 import {
-  bindCloudSyncEvents, initCloudSync, renderCloudSyncPanel, requestAutoSync, resetCloudCompare
+  bindCloudSyncEvents, initCloudSync, lastSyncedAt, renderCloudSyncPanel, requestAutoSync, resetCloudCompare
 } from './cloudSync.js';
 import { bindDbViewEvents, renderDbSections } from './dbView.js';
 import { setSectionSummary } from './collapsible.js';
@@ -24,7 +25,7 @@ import { byId } from './dom.js';
 import { renderHeaderHints } from './headerHints.js';
 import { store } from '../store.js';
 
-const SECTION = 'backupCloud';
+const SECTION = 'backupCloud'; // Seite „Cloud-Abgleich“ und ihre Zeile unter „Daten & Sicherung“
 const STEP_PANELS = { config: 'cloudStepConfig', login: 'cloudStepLogin', rules: 'cloudStepRules', create: 'cloudStepCreate', unlock: 'cloudStepUnlock', ready: 'cloudStepReady' };
 
 const cloud = {
@@ -124,7 +125,8 @@ export function renderCloudSection() {
   const step = currentCloudStep();
   const summary = describeCloudStep(step);
   const demo = store.demoActive && step === 'config'; // Demo-Daten: verbinden gesperrt (adoptConfig)
-  setSectionSummary(SECTION, demo ? 'Gesperrt (Demo-Daten)' : summary.text, demo ? '' : summary.tone);
+  const syncedAt = step === 'ready' ? lastSyncedAt() : '';
+  setSectionSummary(SECTION, demo ? 'Gesperrt (Demo-Daten)' : syncedAt ? formatWhen(syncedAt) : summary.text, demo ? '' : summary.tone);
 
   byId('cloudUnavailable').classList.toggle('hidden', step !== 'unavailable');
   for (const [name, id] of Object.entries(STEP_PANELS)) byId(id).classList.toggle('hidden', step !== name || demo);
@@ -153,7 +155,7 @@ export function renderCloudSection() {
 
   const waiting = cloud.busy || Boolean(cloud.connecting);
   byId('cloudBusy').classList.toggle('hidden', !waiting || step === 'unavailable');
-  byId('cleanupCloud').classList.toggle('hidden', step !== 'ready'); // Cloud-Daten löschen: Einstellungen → Bereinigung
+  byId('cleanupCloud').classList.toggle('hidden', step !== 'ready');
   byId('cleanupCloudBusy').classList.toggle('hidden', !waiting || step !== 'ready');
   for (const id of ['btnCloudConfigSave', 'btnCloudSignIn', 'btnCloudCheckRules', 'btnCloudCreateKey', 'btnCloudUnlock', 'btnCloudSignOut', 'btnCloudRemove', 'btnCloudChangePass']) {
     byId(id).disabled = cloud.busy;

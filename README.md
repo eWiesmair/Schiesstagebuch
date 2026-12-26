@@ -13,7 +13,7 @@ Android: *Chrome-Menü → App installieren*. Danach startet sie vom Home-Bildsc
 Oder als einzelne Datei: <https://ewiesmair.github.io/Schiesstagebuch/Schiesstagebuch.html> öffnen und im Browser
 speichern (*Seite speichern unter*). Die gespeicherte Datei läuft ohne Installation, Server und **Internetverbindung**,
 z. B. direkt vom Handy-Speicher. Für die installierte App ist sie **nicht** nötig.
-Alle Daten bleiben lokal im Browser (IndexedDB). Über **Einstellungen → Sicherung → Backup** lassen sie sich
+Alle Daten bleiben lokal im Browser (IndexedDB). Über **Einstellungen → Daten & Sicherung** lassen sie sich
 sichern und auf ein anderes Gerät übertragen.
 
 **Achtung:** GitHub-Seite und lokale Datei haben **getrennte** Datenbanken (ebenso jeder Browser).
@@ -201,7 +201,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   „Runde 3“ bei neu → alt), die Siegerehrung nach den Bewerben des Tages. Antippen öffnet die **Ansicht** des Eintrags – schreibgeschützt
   mit Grafik, Eckdaten, Bewerbsbericht und Treffern; dort Bearbeiten, PNG, Als Vorlage und Löschen
 - **Hinweise rechts oben im App-Kopf** – kleine Symbole ohne Zahlen, nur solange etwas ansteht: Reinigung fällig (Waffe),
-  Backup fällig (Einstellungen → Sicherung), Behörden-Frist fällig (Eintrag bzw. Nachweis), GitHub-Schlüssel abgelaufen. Tippen führt gleich dorthin; daneben die
+  Backup fällig (Daten & Sicherung), Behörden-Frist fällig (Eintrag bzw. Nachweis), GitHub-Schlüssel abgelaufen. Tippen führt gleich dorthin; daneben die
   Wolke für den Cloud-Abgleich
 - **Termine** (Funktion unter Einstellungen → Funktionen, Standard: aus; `appointmentsEnabled` und Kalender-Link `calendarSource` mit
   Cloud-Abgleich und Backup) – aus einem veröffentlichten Kalender (ICS-Link, z. B. Outlook); die App liest nur, angelegt, verschoben und
@@ -215,12 +215,12 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Starten), `Waffe:`, `Kaliber:`, `Distanz:`, `Munition:`, `Wertung:` (Kürzel oder Name, auch IPSC und Fallscheiben, z. B. `IPMI`; `Scheibe:` versteht dasselbe und den Namen der Scheibe) und `Ablauf: 3x10`
   (Runden x Schuss, bei IPSC `8+4` = Papier + Stahl). Eigener Ablauf je Eintrag: hinter dem Schlüssel (`Bewerb 2: CS2-K-FSV-25-P10 3x10`), `Ablauf:` gilt dann für die übrigen. Der übrige Text steht als Notiz beim Termin. Geholt wird mit „Termine holen“ und von selbst
   beim Öffnen der App, wenn der Stand älter als 6 Stunden ist. Lässt der Kalender-Server das Laden im Browser nicht zu: Datei
-  herunterladen und wählen, oder über die **GitHub-Ablage** von selbst holen. „Auftrag für Gemini“ erklärt der KI die Schreibweise und die Kürzel der Stände. Die geholten Termine bleiben auf
+  herunterladen und wählen, oder über das eigene Repo bei **GitHub** von selbst holen. „Auftrag für Gemini“ erklärt der KI die Schreibweise und die Kürzel der Stände. Die geholten Termine bleiben auf
   dem Gerät (`appointmentsCache`)
-- **GitHub-Ablage** (Einstellungen → GitHub-Ablage, anfangs aus, Einrichtung: [docs/GitHub-Ablage.md](docs/GitHub-Ablage.md)) – eigenes privates
+- **GitHub-Ablage** (Einstellungen → Daten & Sicherung → GitHub, anfangs aus, Einrichtung: [docs/GitHub-Ablage.md](docs/GitHub-Ablage.md)) – eigenes privates
   Repo des Nutzers: Ein Zeitplan holt dort einmal am Tag den Kalender, die App liest ihn beim Öffnen, wenn ihr Stand älter als 6 Stunden
   ist. „Aktualisieren“ bei den Terminen lässt GitHub sofort holen, Neues erscheint von selbst. Repo und Schlüssel bleiben auf dem Gerät (`githubStore`), öffentliche Repos werden abgelehnt.
-  **Backup dorthin** von selbst nach Änderungen, höchstens einmal am Tag, dazu „Jetzt sichern“ und „Ältere Stände“ (öffnen den Abgleich-Dialog).
+  **Backup dorthin** von selbst nach Änderungen, höchstens einmal am Tag, dazu „Jetzt sichern“; frühere Stände stehen unter „Wiederherstellen“ (öffnen den Abgleich-Dialog).
   Verschlüsselt mit dem Sync-Schlüssel der Cloud, ohne Cloud mit eigenem Passwort; das Passwort allein öffnet die Datei. Zählt als Backup,
   „Backup fällig“ erscheint dann nur, wenn es seit 3 Tagen nicht klappt.
   **Neues Gerät:** Nach dem Verbinden kommt das Firebase-Projekt aus dem Repo, mit E-Mail, Anmelde- und Sync-Passwort ist alles eingerichtet.
@@ -269,7 +269,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Wertungsmodus, Waffe/Schießstand/Wertungsmodus in einer Scheibenkarte – der Hinweis nennt ihn); sonst Rückfrage (nennt die Anzahl betroffener Einträge, die ihre Angaben
   behalten) und danach „Rückgängig“ im Hinweis (10 s). Beim Backup-Import gilt gleiche ID = gleicher Datensatz.
   **Import rückgängig:** Vor jedem Import (JSON-Backup, Stammdaten-Datei, Vorlage, MantisX, Laser Academy) merkt sich die
-  App die betroffenen Datensätze; „Rückgängig“ im Hinweis danach oder unter Daten & Sicherung → Importieren (letzter Import,
+  App die betroffenen Datensätze; „Rückgängig“ im Hinweis danach oder unter Daten & Sicherung → Wiederherstellen (letzter Import,
   30 Tage; seitdem bearbeitete Datensätze bleiben, neue Einträge gehen in den Papierkorb – bei MantisX/Laser werden sie
   entfernt, damit die CSV erneut importierbar bleibt). Meta `importUndo`, gerätebezogen (nicht abgeglichen, nicht im Backup).
   **Backup einspielen – Abgleich-Dialog** (`core/backupPlan.js`): vor dem Übernehmen je Bereich (Einträge, Waffen, Munition,
@@ -359,25 +359,32 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Antrag/Meldung, Sonstiges), Behörde/Stelle (mit Vorschlägen), Anlass, Sachbearbeiter/Kontrollorgan, Geschäftszahl,
   Ergebnis (ohne/mit Beanstandung, offen), Frist/Wiedervorlage und Notiz; fällige Fristen werden hervorgehoben
   (auch auf der Startseite). Im JSON-Backup enthalten; beim Einspielen Auswahl im Abgleich-Dialog.
-- **Backup** – Einstellungen → „Sicherung“ mit drei Klapp-Karten wie bei „Funktionen“ (beim Öffnen zugeklappt, Status als Pille):
-  **Backup** (Knopf „Backup speichern“: vollständiges Tagebuch als JSON, am Handy über das Teilen-Menü; Pille „Zuletzt …“/„Backup fällig“; darin der
-  Schalter Backup-Erinnerung), **Stammdaten** (ohne Pille; Knopf „Stammdaten speichern“, gleich breit wie „Backup speichern“) mit Auswahl (nur Schießstände, Munition, Scheiben, Wertungsmodi, Vereine –
-  ohne Trainings, Waffen und persönliche Daten; einer pflegt, die anderen importieren: neue Datensätze kommen dazu, gleichnamige
-  werden aktualisiert) und **Importieren** mit **einem** Knopf „JSON importieren“ für beide Dateiarten (erkennt Backup bzw.
-  Stammdaten am Inhalt; Abgleich-Dialog mit Häkchen) sowie „Vorlage laden“ (Stammdaten-Vorlage der App, s. u.).
-  Stammdaten-Dateien und Vorlage öffnen die Vorschau **„Stammdaten übernehmen“**: je Art (Schießstände, Munition …) alle
-  Datensätze mit Neu/Geändert/Gleich/Name vergeben, bei Geändert die Felder alt → neu; Häkchen je Datensatz (Neu und
-  Geändert vorausgewählt), übernommen werden nur die angehakten. Eigene Datensätze, die in der Datei bzw. Vorlage fehlen,
-  stehen als „Nur hier“ dabei (bleiben, nicht wählbar); Zählzeile und Begriffe wie beim Backup einspielen.
-  **Backup-Erinnerung:** Abzeichen auf der Startseite; zählt alle Daten – Einträge und Stammdaten – seit dem letzten
-  Backup: ohne Cloud-Abgleich nach 14 Tagen oder 5 Änderungen, mit Cloud-Abgleich höchstens einmal im Monat; je Gerät
-  abschaltbar. Nach dem Speichern eines Eintrags erscheint nur ein Hinweis (kein Backup-/PNG-Angebot mehr).
+- **Daten & Sicherung** (Einstellungen) – eine Seite für alles, was mit den Daten zu tun hat:
+  - **Oben der Zustand** („Alles gesichert“, „Backup fällig“, „Nur auf diesem Gerät“ …) mit **„Jetzt sichern“** (alles Eingerichtete auf einmal: Backup zu
+    GitHub und Cloud-Abgleich; ohne GitHub eine Backup-Datei) und **„Wiederherstellen“**.
+  - **Wiederherstellen:** frühere Stände von GitHub (drei, „Weitere Stände zeigen“ bis 30), Backup-Datei wählen (**ein** Import für alle
+    Dateiarten, erkennt Backup bzw. Stammdaten am Inhalt), Papierkorb (gelöschte Einträge und „Tagebuch leeren“ – 30 Tage wiederherstellbar,
+    einzeln endgültig löschen oder leeren), letzten Import rückgängig machen.
+  - **Wo deine Daten liegen:** **Dieses Gerät** (das Original: Gespeicherte Daten – Tagebuch und Stammdaten je Art –, Speicher mit Ort, Schutz vor
+    Löschen und Belegung, Tagebuch leeren), **Cloud-Abgleich**, **GitHub** (Pille: letztes Backup), **Datei** („Backup speichern“: vollständiges
+    Tagebuch als JSON, am Handy über das Teilen-Menü; Schalter Backup-Erinnerung).
+  - **Weitergeben und laden:** „Stammdaten speichern“ mit Auswahl (nur Schießstände, Munition, Scheiben, Wertungsmodi, Vereine – ohne Trainings,
+    Waffen und persönliche Daten; einer pflegt, die anderen laden: neue Datensätze kommen dazu, gleichnamige werden aktualisiert), „Datei wählen“,
+    „Vorlage laden“ (Stammdaten-Vorlage der App, s. u.) und Demo-Daten.
+  - Wörter überall gleich: **sichern** = Backup, **abgleichen** = Cloud, **weitergeben** = für andere.
+  - **Vorschau „Stammdaten übernehmen“** bei Stammdaten-Dateien und Vorlage: je Art (Schießstände, Munition …) alle
+    Datensätze mit Neu/Geändert/Gleich/Name vergeben, bei Geändert die Felder alt → neu; Häkchen je Datensatz (Neu und
+    Geändert vorausgewählt), übernommen werden nur die angehakten. Eigene Datensätze, die in der Datei bzw. Vorlage fehlen,
+    stehen als „Nur hier“ dabei (bleiben, nicht wählbar); Zählzeile und Begriffe wie beim Backup einspielen.
+  - **Backup-Erinnerung:** Abzeichen auf der Startseite; zählt alle Daten – Einträge und Stammdaten – seit dem letzten
+    Backup: ohne Cloud-Abgleich nach 14 Tagen oder 5 Änderungen, mit Cloud-Abgleich höchstens einmal im Monat; je Gerät
+    abschaltbar. Nach dem Speichern eines Eintrags erscheint nur ein Hinweis (kein Backup-/PNG-Angebot mehr).
 - **Stammdaten-Vorlage** – `public/vorlagen/stammdaten.json` (eine mit „Stammdaten speichern“ erzeugte Datei; nur
   Scheiben – alle eingebauten – und die Wertungsmodi Ringwertung, IPSC Minor, Fallscheiben; keine
   Personennamen oder Mitgliedsdaten, da öffentlich abrufbar) liegt neben
   der App auf GitHub Pages und wird nur auf Knopfdruck geladen (nicht im App-HTML, nicht im Offline-Cache; nur mit
   Internet). Aktualisieren: Datei im Git ersetzen und mergen – kein App-Update nötig.
-- **Demo-Daten** – Einstellungen → Sicherung → Importieren → „Demo-Daten laden“: 50 erfundene Einträge samt Stammdaten
+- **Demo-Daten** – Einstellungen → Daten & Sicherung → Weitergeben und laden → „Demo-Daten laden“: 50 erfundene Einträge samt Stammdaten
   (Training, Bewerb, DryFire mit MantisX/Laser Academy, Fallscheiben, IPSC, Weiterbildung, Siegerehrung, Ballistik) mit
   gezielten Fällen für die Analyse, Datum immer ab dem Tag des Ladens zurück, dazu 8 Termine ab diesem Tag (ein eigener
   Kalender-Link ersetzt sie). Nur in einer leeren App ohne Cloud-Verbindung
@@ -389,13 +396,10 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   „Löschen“, „Treffer leeren“), danach „Rückgängig“ im Hinweis (10 s) – für Einträge, „Tagebuch leeren“, Stammdaten,
   Messpunkte, „Alle Treffer leeren“; ein MantisX-Durchgang (✕) wird ohne Rückfrage entfernt, nur mit „Rückgängig“.
   Ausnahmen mit eigener deutlicher Rückfrage und ohne Rückgängig: endgültig aus dem Papierkorb löschen, Cloud-Daten löschen und Demo-Daten entfernen.
-- **Bereinigung** (Einstellungen → „Bereinigung“): Papierkorb (gelöschte Einträge und „Tagebuch leeren“ – 30 Tage
-  wiederherstellbar, einzeln endgültig löschen oder Papierkorb leeren) und „Cloud-Daten löschen und neu hochladen“.
-- **Einstellungen – Aufbau:** **Übersicht** mit einer Zeile je Bereich (Funktionen, Sicherung, Cloud & Datenbank,
-  Bereinigung, Über die App; Kurzinfo als Pille, z. B. „Backup fällig“, „Verbunden“) und je Bereich eine **Unterseite**
-  mit Zurück-Knopf (auch Android-Zurück); lange Erklärungen (MantisX, KI-Auswertung) stehen hinter einem ⓘ auf einer
-  eigenen Info-Seite. Speicherort und Schutz vor Löschen: Cloud & Datenbank → Datenbank → Speicher.
-- **Cloud-Abgleich** – Einstellungen → „Cloud & Datenbank“ (Bereich „Cloud-Abgleich“): **eigenes, kostenloses Firebase-Projekt**
+- **Einstellungen – Aufbau:** **Übersicht** mit einer Zeile je Bereich (Funktionen, Startseite, Daten & Sicherung, Über die App; Kurzinfo als
+  Pille, z. B. „Gesichert“, „Backup fällig“) und je Bereich eine **Unterseite** mit Zurück-Knopf (auch Android-Zurück); lange Erklärungen
+  (MantisX, KI-Auswertung) stehen hinter einem ⓘ auf einer eigenen Info-Seite.
+- **Cloud-Abgleich** – Einstellungen → Daten & Sicherung → Cloud-Abgleich: **eigenes, kostenloses Firebase-Projekt**
   verbinden, anmelden, Sicherheitsregeln prüfen, Sync-Passwort festlegen (Ende-zu-Ende-verschlüsselt; nur
   Webseite/installierte App). **„Jetzt abgleichen“** lädt Änderungen hoch und zeigt im **Abgleich-Dialog**, was aus der
   Cloud kommt (je Datenart; Häkchen = Cloud-Stand, ohne Häkchen gilt der Stand dieses Geräts überall). **Keine
@@ -408,19 +412,14 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   hochgeladen; automatisch gelesen werden nur die seit dem letzten Abgleich geänderten Datensätze („Jetzt abgleichen“
   und spätestens alle 7 Tage: alle). Offline wird nur lokal gespeichert und später abgeglichen; noch nicht hochgeladene
   Änderungen stehen unter „Jetzt abgleichen“. Im eingerichteten Zustand: **Sync-Passwort ändern**; **Cloud-Daten
-  löschen und neu hochladen** (für einen fehlerhaften Cloud-Stand) steht unter Einstellungen → Bereinigung. **Weiteres Gerät verbinden:** Link/QR-Code (nur Projekt-Konfiguration,
+  löschen und neu hochladen** (für einen fehlerhaften Cloud-Stand) ganz unten. **Weiteres Gerät verbinden:** Link/QR-Code (nur Projekt-Konfiguration,
   kein Passwort) am eingerichteten Gerät erzeugen, am anderen öffnen und bestätigen. **Wolke rechts oben im App-Kopf** (nur mit eingerichteter Cloud;
   grün = abgeglichen · gelb = Änderungen ausstehend oder noch nicht abgeglichen, pulsiert beim Abgleichen · rot = du bist gefragt:
   Entscheidung, Fehler, Hinweis oder Einrichtung offen · grau durchgestrichen = offline/nicht erreichbar, holt es nach; Tippen öffnet die Cloud-Einstellungen) ([Anleitung](docs/Firebase-Einrichtung.md),
   [Technik](docs/Firebase-Sync-Konzept.md))
-- **Cloud & Datenbank** (Einstellungen): zwei Bereiche, beim Öffnen zugeklappt (Kopf wie unter Funktionen: Titel,
-  Untertitel, Kurzinfo, Pfeil rechts; über das Status-Symbol bzw. einen Geräte-Link öffnet sich „Cloud-Abgleich“ gleich mit).
-  Oben **Cloud-Abgleich** mit „Jetzt abgleichen“ und „Automatisch abgleichen“,
-  darunter die Menüpunkte untereinander (zugeklappt): **Cloud-Stand prüfen** (je Datenart Anzahl lokal/Cloud und was
-  hoch- bzw. heruntergeladen würde), **Weiteres Gerät verbinden** (QR/Link), **Sync-Passwort ändern**, **Konto & Projekt**
-  (Abmelden, Projekt entfernen). Darunter **Datenbank** (dieses Gerät): **Gespeicherte Daten** (Tagebuch – Einträge,
-  Schüsse, Behördenkontakte – und alle Stammdaten in der Reihenfolge der Stammdaten-Ansicht) und **Speicher** (Ort,
-  Schutz vor Löschen, Belegung). Das letzte JSON-Backup steht unter Einstellungen → Sicherung.
+  Aufbau der Seite: „Jetzt abgleichen“ und „Automatisch abgleichen“, darunter die Menüpunkte (zugeklappt): **Cloud-Stand prüfen** (je Datenart Anzahl
+  lokal/Cloud und was hoch- bzw. heruntergeladen würde), **Weiteres Gerät verbinden** (QR/Link), **Sync-Passwort ändern**, **Konto & Projekt**
+  (Abmelden, Projekt entfernen).
 
 ## Offline & Abhängigkeiten
 
@@ -567,6 +566,7 @@ src/
       shortCodes.js   Kürzel der Stammdaten: Vorschläge, Schlüssel der Karten bauen/lesen, Karten umbenennen
       ics.js          Kalenderdatei (.ics) lesen: Termine, Serien, Ausnahmen; appointments.js Titel der Termine verstehen, Auswahl, Eintrag dazu,
                       Kalender-Link, Auftrag für Gemini; appointmentNote.js Angaben und Schlüssel aus der Notiz
+      dataStatus.js   Zustand der Sicherung in Worten (Karte und Pille „Daten & Sicherung“)
       githubBackup.js GitHub-Ablage: Backup-Datei packen, verschlüsseln und lesen, Fälligkeit
       githubStore.js  GitHub-Ablage: Zugriff auf das private Repo (REST-API), Zeitplan-Datei, Fehlertexte
       plotEdit.js     Trefferbild-Dialog: Arbeitsstand (setzen, verschieben, werten, aus dem Link einsetzen, Ergebnis)
@@ -580,7 +580,7 @@ src/
                       style (Schriften FONT, Farben COLOR, Kasten mit Reiter drawPanel, Kennzahl drawValue – für alle Grafiken)
       db.js           IndexedDB
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Nachweis (proof), Ballistik (Rechner + Schusstafel),
-                      Einstellungen (Übersicht/Unterseiten und Zeichnen der offenen Seite in settingsNav; JSON-Backup in backup, Stammdaten-Datei/Vorlage in masterShare, Neuzeichnen nach Import/Abgleich in masterRefresh, Datenbank-Seite in dbView), Papierkorb (trash), Import rückgängig (importUndo), Cloud-Einrichtung (cloud), -Abgleich (cloudSync) und Geräte-Link (deviceLink)
+                      Einstellungen (Übersicht/Unterseiten und Zeichnen der offenen Seite in settingsNav; Daten & Sicherung in dataPage, Wiederherstellen in restorePage, Backup-Datei in backup, Stammdaten-Datei/Vorlage in masterShare, Neuzeichnen nach Import/Abgleich in masterRefresh, Dieses Gerät und Cloud-Stand in dbView), Papierkorb (trash), Import rückgängig (importUndo), Cloud-Einrichtung (cloud), -Abgleich (cloudSync) und Geräte-Link (deviceLink)
       laserSheet.js   Laser-Academy-Scheiben als SVG (Eintrag, Stammdaten); targetSvg.js Ringscheiben und Treffer
       statsView.js    Analyse (Übersicht und Detailseite einer Disziplin); lineChart.js Liniendiagramm
       ballistics.js   Ballistik-Ansicht (Einstieg: Bedienung binden, Startseiten-Info)
@@ -588,7 +588,7 @@ src/
                       dopeCardExport (Tafel als Bild/Druck), dope (Messpunkte), truing (Abgleich), weatherDialog (Wetter per Knopf)
       appointments.js Termine: holen (Link, Datei), Startseite, Liste, einzelner Termin, Eintrag starten, Einstellungen
       githubStore.js  GitHub-Ablage: Verbindung des Geräts, Kalender lesen, Hinweis-Symbol; githubPage.js Seite in den Einstellungen;
-                      githubBackup.js sichern und Stände öffnen, githubBackupCard.js Karte dazu;
+                      githubBackup.js sichern und Stände öffnen, githubBackupCard.js Karte „Backup“;
                       githubCloud.js neues Gerät einrichten (Firebase-Projekt aus dem Repo)
       master.js       Stammdaten-Ansicht (Einstieg)
       itemPage.js     Datensatz-Seite: Details, Bearbeiten, Zurück/Rückfrage, „Verwendet in“ (Arten melden sich mit registerRecordKind an)

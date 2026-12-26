@@ -97,7 +97,7 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Der Schlüssel darf nur *Contents* schreiben, keine Zeitpläne: Den Zeitplan legt der Nutzer über eine vorausgefüllte GitHub-Seite an. Ein Vorlage-Repo entfällt damit.
 - Repo und Schlüssel sind gerätebezogen (`githubStore`), nie in Backup oder Cloud. Der Kalender-Link bleibt die geteilte Einstellung, die App legt ihn im Repo ab.
 - Backup (Nutzer 2026-12-25): verschlüsselt mit dem Sync-Schlüssel, der aktuelle Schlüsselbund der Cloud liegt in der Datei bei, ohne Cloud eigenes Passwort;
-  von selbst nach Änderungen, höchstens einmal am Tag; zählt für „Backup fällig“ als Backup; ältere Stände (Verlauf bei GitHub) über den Import-Dialog.
+  von selbst nach Änderungen, höchstens einmal am Tag; zählt für „Backup fällig“ als Backup; frühere Stände (Verlauf bei GitHub) über den Abgleich-Dialog.
 - Neues Gerät (Nutzer 2026-12-25): Im Repo liegt nur die Firebase-Konfiguration. E-Mail, Anmelde-Passwort, Sync-Passwort, Repo und Schlüssel gibt man selbst ein.
   Verworfen: Zugangsdaten verschlüsselt im Repo, Schlüssel im QR-Code.
 - Die App liest nur `termine.ics`, egal wer sie ablegt; ohne Kalender-Link löscht oder überschreibt sie die Datei nie.
@@ -151,6 +151,14 @@ welche Datei was macht in der [README](../README.md#struktur).
 
 ## Einstellungen, Sicherung und Cloud
 
+- Eine Seite „Daten & Sicherung“ (Nutzer 2026-12-26) statt Sicherung, Cloud & Datenbank, GitHub-Ablage und Bereinigung: oben Zustand, „Jetzt sichern“ und
+  „Wiederherstellen“, darunter, wo die Daten liegen. Verworfen: drei Zeilen nach Zweck in der Übersicht (kein Gesamtbild), nur das Backup zusammenlegen (Cloud und
+  Bereinigung blieben verstreut).
+- „Jetzt sichern“ macht alles Eingerichtete auf einmal. Ohne GitHub-Backup speichert es immer eine Datei, auch mit Cloud: Die Cloud zählt nicht als Backup,
+  sonst bliebe „Backup fällig“ stehen. Die Datei kommt zuerst, das Teilen-Menü öffnet sich nur direkt nach dem Tippen.
+- „Bereinigung“ aufgelöst (Nutzer 2026-12-26): Papierkorb unter Wiederherstellen, Tagebuch leeren bei „Dieses Gerät“, Cloud-Daten löschen beim Cloud-Abgleich.
+- Wörter: sichern = Backup, abgleichen = Cloud, weitergeben = für andere. „GitHub-Ablage“ heißt es nur noch in Doku und Code, in der App „GitHub“.
+- Jede Einstellungsseite ist genau ein Bereich (`<section>`); der Titel steht im Seitenkopf, zuklappbar sind nur Unterpunkte (`SETTINGS_PAGES`).
 - Verworfene Cloud- und Speicherwege: [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md), Abschnitt 16.
 - Abgleich bei Backup, Datei, Vorlage und Cloud: keine automatische Entscheidung, Löschungen nie vorausgewählt (Nutzer 2026-12-19).
 - Cloud lesen (Nutzer 2026-12-26): so wenig wie nötig, Kontingent 50.000 je Tag. „Jetzt abgleichen“ liest alles, aber nur einmal (verworfen: nur Änderungen).
@@ -164,7 +172,7 @@ welche Datei was macht in der [README](../README.md#struktur).
   mehr auf einen fehlenden Wertungsmodus. Verworfen: Auswahl über der leeren Startseite.
   „Leer starten“ gilt nur bis zum nächsten Öffnen (Nutzer 2026-12-26): Wer nur reinschaut, bekommt die Auswahl wieder, solange die App leer ist.
   Verworfen: dauerhaft merken (`welcomeDone`, wird beim Start gelöscht).
-- Demo-Daten (Nutzer 2026-12-25): Knopf unter Importieren und in der Auswahl „Willkommen“; nur in leerer App ohne Cloud; Importieren bleibt während der
+- Demo-Daten (Nutzer 2026-12-25): Knopf unter „Weitergeben und laden“ und in der Auswahl „Willkommen“; nur in leerer App ohne Cloud; Importieren bleibt während der
   Demo erlaubt; Entfernen löscht alles („nur Demo-Daten löschen“ und Nachfrage verworfen). Ändert sich das Format der Einträge: `npm run demo` und
   die Datei committen. Termine (Nutzer 2026-12-26): verschiedene Arten, einer am Tag des Ladens zum Starten, keiner mit Schreibfehler. Sie liegen ohne
   Kalender-Link im Zwischenspeicher (`appointmentsCache`).

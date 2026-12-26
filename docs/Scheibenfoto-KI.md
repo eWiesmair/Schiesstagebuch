@@ -16,7 +16,7 @@ Wertung einen eigenen Wertungsmodus, die Scheibe bleibt dieselbe. Vorlagen:
 | Luftpistole 12-kreisig (`lp`) | 1–11 + X (11) oder 1–12 (12) | alle Ringe 5 mm breit, Mitte Ø 10 mm, 1er Ø 120 mm (Scheibendruck Schmid 1020 SN) |
 | Luftpistole 10 m ISSF (`lp10`) | 1–10 + X (10) oder 1–11 (11) | 10er Ø 11,5 mm, Ringabstand 8 mm |
 
-Eigene Scheiben (Maße, Kennung) lassen sich unter Stammdaten → Scheiben anlegen; gepflegte Scheiben bringt **Einstellungen → Sicherung → Importieren → „Vorlage laden“** mit (nur online); ein Wertungsmodus ohne Scheibe
+Eigene Scheiben (Maße, Kennung) lassen sich unter Stammdaten → Scheiben anlegen; gepflegte Scheiben bringt **Einstellungen → Daten & Sicherung → Weitergeben und laden → „Vorlage laden“** mit (nur online); ein Wertungsmodus ohne Scheibe
 (z. B. 0–5) hat nur einen Höchstwert und kein Trefferbild. Bei „+ X“ trägt die App den
 Innenzehner bzw. die Mitte als „X“ ein (zählt wie der höchste Ring), bei „1–11“ bzw. „1–12“ als Zahl 11 bzw. 12. Die KI
 erkennt die Scheibe am Foto (`scheibe=` = Kennung); die Wertung kommt aus dem Eintrag oder aus der Nachricht („bis 11“,

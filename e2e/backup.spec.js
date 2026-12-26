@@ -1,19 +1,21 @@
 import fs from 'node:fs';
-import { captureHits, expect, expectDbCounts, goHome, saveSession, openSettingsPage, test, visible } from './helpers.js';
+import { captureHits, expect, expectDbCounts, goHome, saveSession, openCard, openSettingsPage, test, visible } from './helpers.js';
 
-const PAGE_OF = { backupFeatures: 'features', backupData: 'data', backupCloud: 'cloud', backupDb: 'cloud', backupCleanup: 'cleanup', aboutCard: 'about' };
+// Bereich → Seite der Einstellungen
+const PAGE_OF = {
+  backupFeatures: 'features', settingsData: 'data', settingsRestore: 'restore', backupTrash: 'trash', backupDevice: 'device',
+  backupCloud: 'cloud', settingsGithub: 'github', backupJson: 'file', settingsShare: 'share', aboutCard: 'about'
+};
 
 async function openBackup(page) {
   await page.click('#homeTileBackup');
   await visible(page, 'viewBackup');
 }
 
-// Hauptbereiche sind Unterseiten der Einstellungen (Zeile in der Übersicht); Unterbereiche klappen auf der Seite auf.
-// Auf Seiten mit mehreren Bereichen (Cloud & Datenbank) starten auch die Hauptbereiche zugeklappt.
+// Bereiche sind Unterseiten der Einstellungen; Unterpunkte klappen auf der Seite auf
 async function openSection(page, id) {
-  if (PAGE_OF[id]) await openSettingsPage(page, PAGE_OF[id]);
-  if (await page.locator(`#${id}Body`).isHidden()) await page.click(`[aria-controls="${id}Body"]`);
-  await visible(page, `${id}Body`);
+  if (PAGE_OF[id]) { await openSettingsPage(page, PAGE_OF[id]); await visible(page, id); return; }
+  await openCard(page, id);
 }
 
 test('Backup: JSON-Backup', async ({ page }) => {
@@ -23,8 +25,8 @@ test('Backup: JSON-Backup', async ({ page }) => {
   await openBackup(page);
   await expectDbCounts(page, { Sessions: '1' });
 
-  await openSection(page, 'backupData');
   await openSection(page, 'backupJson');
+  await expect(page.locator('#backupLastExport')).toHaveText('Noch keines');
   const [json] = await Promise.all([page.waitForEvent('download'), page.click('#btnExportJson')]);
   const backup = JSON.parse(fs.readFileSync(await json.path(), 'utf8'));
   expect(backup.sessions).toHaveLength(1);
@@ -39,77 +41,63 @@ test('Einstellungen: Übersicht mit Kurzinfo, Unterseiten mit Zurück', async ({
   await visible(page, 'settingsHub');
   await expect(page.locator('#settingsPageHeader')).toBeHidden();
   for (const id of Object.keys(PAGE_OF)) await expect(page.locator(`#${id}`)).toBeHidden();
-  await expect(page.locator('#settingsRow-cloud [data-hub-summary]')).toHaveText('Nur über die Webseite');
-  await expect(page.locator('#settingsRow-db')).toHaveCount(0); // Datenbanken und Cloud sind eine Seite
+  await expect(page.locator('#settingsHub [data-settings-page]')).toHaveCount(4); // Funktionen, Startseite, Daten & Sicherung, Über die App
   await expect(page.locator('#settingsRow-about [data-hub-summary]')).toHaveText('Nicht geprüft');
 
-  // Sicherung: Klapp-Karten wie bei „Funktionen“ – Backup (mit Erinnerung), Stammdaten, Importieren; alle zugeklappt
-  await openSection(page, 'backupData');
-  await expect(page.locator('#settingsPageTitle')).toHaveText('Sicherung');
+  // Daten & Sicherung: Zustand, zwei Knöpfe, darunter die Orte der Daten
+  await openSection(page, 'settingsData');
+  await expect(page.locator('#settingsPageTitle')).toHaveText('Daten & Sicherung');
   await expect(page.locator('#settingsHub')).toBeHidden();
-  const cards = ['backupJson', 'backupShare', 'backupImport'];
-  for (const id of cards) {
-    await expect(page.locator(`#${id} .collapse-toggle`)).toBeVisible();
-    await expect(page.locator(`#${id}Body`)).toBeHidden();
+  await expect(page.locator('#dataStatusTitle')).toHaveText('Noch nichts zu sichern');
+  await visible(page, 'btnSaveAll');
+  await visible(page, 'btnToRestore');
+  await expect(page.locator('#settingsRow-device [data-hub-summary]')).toHaveText(/^(Geschützt|Nicht geschützt|Unbekannt)$/);
+  await expect(page.locator('#settingsRow-cloud [data-hub-summary]')).toHaveText('Nur über die Webseite');
+  await expect(page.locator('#settingsRow-github [data-hub-summary]')).toHaveText('Aus');
+  await visible(page, 'settingsRow-file');
+  await visible(page, 'settingsRow-share');
+
+  // Jede Seite zeigt genau einen Bereich
+  for (const [id, key] of Object.entries(PAGE_OF)) {
+    await openSettingsPage(page, key);
+    for (const other of Object.keys(PAGE_OF)) await expect(page.locator(`#${other}`)).toBeVisible({ visible: other === id });
   }
-  await expect(page.locator('#backupJson .collapse-toggle')).toContainText('Backup');
-  await expect(page.locator('#backupShare .collapse-toggle')).toContainText('Stammdaten');
-  await expect(page.locator('#backupShare .collapse-summary')).toHaveCount(0); // keine Anzahl-Pille an der Stammdaten-Karte
-  await openSection(page, 'backupJson');
-  await expect(page.locator('#backupLastExport')).toHaveText('Noch keines'); // letztes Backup direkt beim Backup
-  await expect(page.locator('#backupJsonBody #toggleBackupReminder')).toHaveCount(1); // Erinnerung gehört zum Backup
-  await openSection(page, 'backupImport');
-  await expect(page.locator('#backupJsonBody')).toBeVisible(); // unabhängig auf- und zuklappbar
-  await page.click('#backupJson .collapse-toggle');
-  await expect(page.locator('#backupJsonBody')).toBeHidden();
-  await expect(page.locator('#backupData input[type="file"]')).toHaveCount(1); // ein gemeinsamer Import
-  await expect(page.locator('#toggleAfterSaveOffer, #afterSaveModal')).toHaveCount(0); // „Nach dem Speichern anbieten“ entfernt
-  // Erneut öffnen: wieder alles zugeklappt
+
+  // Dieses Gerät: Gespeicherte Daten und Speicher zugeklappt, Tagebuch leeren darunter
+  await openSection(page, 'backupDevice');
+  await expect(page.locator('#backupDbLocal .collapse-summary')).toHaveText(/^\d+ Datensätze$/);
+  await openSection(page, 'backupDbLocal');
+  await visible(page, 'backupCountSessions');
+  await expect(page.locator('#backupDbStorageBody')).toBeHidden(); // unabhängig aufklappbar
+  await openSection(page, 'backupDbStorage');
+  await visible(page, 'storageLocation');
+  await visible(page, 'btnWipeDatabase');
+  await openSection(page, 'backupDevice'); // erneut geöffnet: wieder alles zugeklappt
+  await expect(page.locator('#backupDbLocalBody')).toBeHidden();
+
+  // Papierkorb liegt unter „Wiederherstellen“, Zurück führt Schritt für Schritt hinaus
+  await openSection(page, 'backupTrash');
+  await visible(page, 'trashEmpty');
   await page.click('#btnSettingsBack');
-  await openSection(page, 'backupData');
-  for (const id of cards) await expect(page.locator(`#${id}Body`)).toBeHidden();
+  await visible(page, 'settingsRestore');
+  await expect(page.locator('#viewBackup input[type="file"][accept*="json"]')).toHaveCount(1); // ein gemeinsamer Import
+  await page.click('#btnSettingsBack');
+  await visible(page, 'settingsData');
   await page.click('#btnSettingsBack');
   await visible(page, 'settingsHub');
-  await expect(page.locator('#backupData')).toBeHidden();
+});
 
-  // Cloud & Datenbank: Cloud-Abgleich oben, Datenbank dieses Geräts darunter; beide Bereiche und ihre Unterpunkte
-  // starten zugeklappt (Kopf wie unter Funktionen: Titel, Untertitel, Kurzinfo, Pfeil rechts)
-  await openSettingsPage(page, 'cloud');
-  await expect(page.locator('#settingsPageTitle')).toHaveText('Cloud & Datenbank');
-  await visible(page, 'backupCloud');
-  await visible(page, 'backupDb');
-  await expect(page.locator('#backupCloudBody')).toBeHidden();
-  await expect(page.locator('#backupDbBody')).toBeHidden();
-  await expect(page.locator('#backupCloud > h2 .collapse-toggle')).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('#backupCloud > h2 .collapse-summary')).toHaveText('Nur über die Webseite');
-  await page.click('[aria-controls="backupDbBody"]');
-  await visible(page, 'backupDbBody');
-  await expect(page.locator('#backupCloudBody')).toBeHidden(); // unabhängig aufklappbar
-  await page.click('[aria-controls="backupCloudBody"]');
-  await visible(page, 'backupCloudBody');
-  await expect(page.locator('#backupDb > h2 .collapse-summary')).toBeHidden(); // keine doppelte Anzahl im Kopf
-  await expect(page.locator('#cloudMenu')).toBeHidden(); // ohne Projekt: kein Cloud-Stand prüfen, Gerät verbinden …
-  await expect(page.locator('#backupDbLocalBody')).toBeHidden();
-  await expect(page.locator('#backupDbStorageBody')).toBeHidden();
-  await expect(page.locator('#backupDbLocal .collapse-summary')).toHaveText(/^\d+ Datensätze$/);
-  await expect(page.locator('#backupDbStorage .collapse-summary')).toHaveText(/^(Geschützt|Nicht geschützt|Unbekannt)$/);
-  await page.click('#backupDbLocal .collapse-toggle');
-  await visible(page, 'backupCountSessions');
-  await page.click('#backupDbStorage .collapse-toggle');
-  await visible(page, 'storageLocation');
-  await expect(page.locator('#backupLastExport')).toBeHidden(); // letztes Backup steht unter Sicherung
-  await page.click('#btnSettingsBack');
-  await openSettingsPage(page, 'cloud'); // erneut geöffnet: wieder alles zugeklappt
-  await expect(page.locator('#backupDbBody')).toBeHidden();
-  await page.click('[aria-controls="backupDbBody"]');
-  await expect(page.locator('#backupDbLocalBody')).toBeHidden();
-  await page.click('#btnSettingsBack');
-
-  // Bereinigung: Papierkorb und Tagebuch leeren in einem Bereich
-  await openSection(page, 'backupCleanup');
-  await visible(page, 'trashEmpty');
-  await visible(page, 'btnWipeDatabase');
-  await expect(page.locator('#cleanupCloud')).toBeHidden(); // Cloud-Daten löschen nur bei eingerichteter Cloud
+test('Datei wählen: jeder Knopf öffnet denselben Import', async ({ page }) => {
+  const file = { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ sessions: [{ id: 'x1', date: '2026-05-01', rounds: [['9']] }] })) };
+  await openBackup(page);
+  for (const [key, button] of [['restore', 'label:has(#inputImportJson)'], ['file', '#backupJson [data-choose-file]'], ['share', '#backupImport [data-choose-file]']]) {
+    await openSettingsPage(page, key);
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click(button)]);
+    await chooser.setFiles(file);
+    await visible(page, 'sharedImportModal');
+    await page.click('#btnSharedImportCancel');
+    await expect(page.locator('#sharedImportModal')).toBeHidden();
+  }
 });
 
 test('Einstellungen: ⓘ öffnet Info-Unterseite, Zurück führt zu Funktionen; Zurück-Taste des Browsers', async ({ page }) => {
@@ -122,7 +110,7 @@ test('Einstellungen: ⓘ öffnet Info-Unterseite, Zurück führt zu Funktionen; 
   await visible(page, 'settingsInfoKi');
   await expect(page.locator('#backupFeatures')).toBeHidden();
   await page.click('#btnSettingsBack');
-  await visible(page, 'backupFeaturesBody');
+  await visible(page, 'backupFeatures');
   await expect(page.locator('#settingsPageTitle')).toHaveText('Funktionen');
   // Zurück vom ⓘ: die zuvor aufgeklappte Funktion bleibt offen
   await visible(page, 'featureKiBody');
@@ -194,9 +182,9 @@ test('Start: entfernt Reste des früheren Direkt-Sync und von „Nach dem Speich
 
 test('Cloud-Abgleich: als lokale Datei nur Hinweis (Einrichtung über die Webseite)', async ({ page }) => {
   await openBackup(page);
-  await expect(page.locator('#backupCloud > h2 .collapse-summary')).toHaveText('Nur über die Webseite');
   await openSection(page, 'backupCloud');
   await visible(page, 'cloudUnavailable');
+  await expect(page.locator('#cleanupCloud')).toBeHidden(); // Cloud-Daten löschen nur bei eingerichteter Cloud
   for (const id of ['cloudMenu', 'cloudStatus', 'cloudStepConfig', 'cloudStepLogin', 'cloudStepRules', 'cloudStepCreate', 'cloudStepUnlock', 'cloudStepReady']) {
     await expect(page.locator(`#${id}`)).toBeHidden();
   }
