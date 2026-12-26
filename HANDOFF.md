@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/upbeat-goldberg-r2h03k` (Basis main nach #263) | **Status:** `stabil`, Stand inkl. #264
+- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/upbeat-goldberg-r2h03k` (Basis main nach #264) | **Status:** `stabil`, Stand inkl. #265
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Ablauf je Bewerb (#265, Nutzer 2026-12-26):** In der Termin-Notiz steht der Ablauf hinter dem Schlüssel (`Bewerb 2: CS2-K-FSV-25-P10 3x10`); die Zeile `Ablauf:` gilt für alle ohne eigenen. Keine Änderung am Datenformat.
 - **Kürzel übersichtlicher (#264, Nutzer 2026-12-26):** Stammdaten → Kürzel zeigt fehlende oben (Vorschlag mit ✓), vergebene je Art in zugeklappten Gruppen; auch IPSC, Fallscheiben und Wertungsmodi ohne Scheibe haben ein Kürzel (nur für Termin-Notizen).
 - **Scheibe und Wertung getrennt (#263, Nutzer 2026-12-26):** Scheibe nur Maße, Punkte im Wertungsmodus; Kürzel und Karten hängen am Wertungsmodus; alte Daten wandelt die App um und zeigt einmal eine Übersicht. Datenformat 10, Backup-Format 3.
-- **Arbeitsweise: Empfehlung ist immer Option A (#261, Nutzer 2026-12-26):** Regel in `CLAUDE.md`, Abschnitt „Arbeitsweise“; kein App-Code geändert.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
@@ -14,7 +14,7 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - GitHub-Ablage: `core/githubStore.js`, `core/githubBackup.js`, `ui/githubStore.js`, `ui/githubPage.js`, `ui/githubBackup.js`, `ui/githubBackupCard.js`, `ui/githubCloud.js`, `docs/GitHub-Ablage.md`; Tests `tests/github*.test.js`, `e2e/github*.spec.js`.
 - Startseite: `ui/home.js`, `ui/welcome.js`, `src/views/home.html`, `core/homeOptions.js`; Tests `e2e/session.spec.js`, `e2e/emptyApp.spec.js`.
 - Demo-Daten: `scripts/demo.mjs` (erzeugt `public/vorlagen/demo.json`), `core/demo.js`, `ui/demo.js`; Tests `tests/demo.test.js`, `e2e/demo.spec.js`.
-- Termine: `core/ics.js`, `core/appointments.js`, `ui/appointments.js`, `src/views/appointments.html`; Tests `tests/ics.test.js`, `tests/appointments.test.js`, `e2e/appointments.spec.js`.
+- Termine: `core/ics.js`, `core/appointments.js`, `core/appointmentNote.js` (Notiz lesen), `ui/appointments.js`, `src/views/appointments.html`; Tests `tests/ics.test.js`, `tests/appointments.test.js`, `e2e/appointments.spec.js`.
 
 ## Entscheidungen & verworfene Ansätze
 - Dauerhaftes je Bereich in `docs/Entscheidungen.md`; vor Arbeiten an einem Bereich dessen Abschnitt lesen.
