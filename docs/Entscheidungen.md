@@ -32,7 +32,6 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Neue Bibliothek oder Schrift = Eintrag in `scripts/licenses.mjs` + Zeile in „Fremde Bestandteile“, sonst bricht der Build ab. Neuer Dienst, der Daten bekommt =
   Zeile in „Datenschutz“. Bei Wetterwerten steht der Link zu Open-Meteo (CC BY 4.0); auf Bildern der Name.
 - Bewusst nicht umgebaute Stellen im Code: [Code-Analyse-2.md](Code-Analyse-2.md), Einträge mit ➖.
-- Urheberrecht (Nutzer 2026-12-26, #270): alle Rechte vorbehalten, im Vermerk nur „eWiesmair“ (kein Klarname). Lizenztexte fremder Bestandteile sind eingebettet, weil die App offline läuft.
 
 ## Startseite
 
