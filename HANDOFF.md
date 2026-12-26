@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/blissful-fermi-t2kafa` (Basis main nach #266) | **Status:** `stabil`, Stand inkl. #267
+- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/pensive-noether-kh6uzw` (Basis main nach #267) | **Status:** `stabil`, Stand inkl. #268
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Startseite, Zeile „Stammdaten“ (#268, Nutzer 2026-12-26):** fester Text „Waffen, Munition, Scheiben, Kürzel“ statt Anzahl Waffen und Stände; Abzeichen „⚠ Reinigung“ unverändert.
 - **„Aktualisieren“ holt den Kalender sofort (#267, Nutzer 2026-12-26):** Zeitstempel in `kalender.json` startet den Zeitplan im Ablage-Repo, die App sieht 2 Minuten lang alle 5 s nach; alle drei Knöpfe zum Holen, kein neues Schlüssel-Recht.
 - **Schlüssel der Scheibenkarte kopieren (#266, Nutzer 2026-12-26):** Knopf neben jeder Karte und auf ihrer Seite, zum Einfügen in die Notiz eines Termins; kopiert nur den Schlüssel, ohne Bezeichnung und Ablauf.
-- **Ablauf je Bewerb (#265, Nutzer 2026-12-26):** In der Termin-Notiz steht der Ablauf hinter dem Schlüssel (`Bewerb 2: CS2-K-FSV-25-P10 3x10`); die Zeile `Ablauf:` gilt für alle ohne eigenen. Keine Änderung am Datenformat.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
