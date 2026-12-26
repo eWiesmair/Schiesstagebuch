@@ -36,6 +36,15 @@ describe('Gespeichertes Format', () => {
     expect(s.summary.xCount).toBe(1);
   });
 
+  it('30 Schuss je Runde bleiben über Speichern und Backup ganz erhalten', () => {
+    const row = Array.from({ length: 30 }, (_, i) => String(10 - (i % 3)));
+    const st = createNewEditorState({ date: '2027-02-27', roundsCount: 2, shotsPerRound: 30 });
+    st.rounds = [row, row];
+    const s = toStoredSession(st, { id: 'id-30', createdAt: '2027-02-27T14:00:00.000Z', updatedAt: '2027-02-27T14:00:00.000Z' });
+    const back = normalizeImportedSession(JSON.parse(JSON.stringify(s)));
+    expect(back).toMatchObject({ roundsCount: 2, shotsPerRound: 30, rounds: [row, row], summary: { totalShots: 60 } });
+  });
+
   it('berechnet fehlende Kennzahlen bei alten Einträgen nach', () => {
     const { summary, ...old } = sampleSession();
     expect(getSessionSummary(old)).toEqual(summary);

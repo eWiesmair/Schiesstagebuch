@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/determined-dirac-2qe7gb` (Basis main nach #277) | **Status:** `stabil`, Stand inkl. #278
+- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/happy-turing-afh9uw` (Basis main nach #278) | **Status:** `stabil`, Stand inkl. #279
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **30 Schuss je Runde (#279, Nutzer 2026-12-26):** Grenze 20 → 30 (Eintrag, Fallscheiben, Termine, Treffer-Link). Höchstens 10 Schuss je Zeile in Eingabe und Ergebnisbild, immer (E1 B). Zu großer Ablauf nennt die Grenze (`describeFormatProblem`). Datenformat 13 (ältere App-Versionen übernehmen neue Datensätze nicht aus der Cloud).
 - **Hilfe zu den Terminen hinter ⓘ (#278, Nutzer 2026-12-26, Option A):** eigene Seite statt Kleintext in der Einstellung: Titel, Schlüssel Teil für Teil, Beispiele, Weg zum Kalender-Link. Beispiele mit den Kürzeln der Demo-Daten (`tests/demo.test.js` prüft sie); Notizen der Demo-Termine stehen jetzt in `/* … */`.
 - **Notiz der Termine (#277, Nutzer 2026-12-26):** je Eintrag ein durchgängiger Schlüssel mit Ablauf (`CS2-K-FSV-25-P10-3x10`, auch im Titel); Zeilenumbrüche egal, sie kommen aus dem Kalender nicht an. Zwei gleiche = zwei Einträge. Text in `/* … */`, ohne Zeichen Hinweis beim Termin. Bisherige Schreibweise gilt weiter.
-- **Termine ohne Schießstand (#276, Nutzer 2026-12-26):** Bei Weiterbildung, DryFire und Siegerehrung darf der Stand im Titel fehlen (`Weiterbildung - Jagdkurs`); ein unbekannter Ort vor dem Namen wird weiter gelb genannt. Auftrag für Gemini nennt die kurze Form.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
@@ -29,6 +29,7 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 
 ## Nächster Schritt
 - Kein Thema beauftragt; Ideen in `docs/Offene-Themen.md`, Abschnitt 2.
+- Am echten Gerät: alle Geräte aktualisieren, dann „GroßkaliberCup - Runde 1“ (`2x30`) ohne Hinweis (#279).
 - Notiz am echten Kalender prüfen (#277): Neujahrsschießen zeigt zwei Einträge, Training „Statisch“ drei; „Auftrag für Gemini“ neu kopieren.
 - „Aktualisieren“ am echten Kalender prüfen: Dauer, und ob Outlook Änderungen sofort in den ICS-Link stellt.
 - Rückmeldung zum Backup und zum Einrichten eines zweiten Geräts im echten Repo.

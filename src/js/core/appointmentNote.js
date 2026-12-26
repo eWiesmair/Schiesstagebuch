@@ -49,6 +49,15 @@ export function parseFormat(raw) {
   return p <= MAX_IPSC_PAPER_TARGETS && s <= MAX_IPSC_STEEL_TARGETS && p + s > 0 ? { ipsc: true, paperTargets: p, steelTargets: s } : null;
 }
 
+/** Was an einem Ablauf nicht passt: über der Grenze oder nicht lesbar */
+export function describeFormatProblem(raw) {
+  const [, a, sign, b] = raw.match(/^(\d+)\D*?([x×*+])\s*(\d+)/i) || [];
+  const over = sign === '+'
+    ? (a > MAX_IPSC_PAPER_TARGETS ? `${MAX_IPSC_PAPER_TARGETS} Papierziele` : b > MAX_IPSC_STEEL_TARGETS ? `${MAX_IPSC_STEEL_TARGETS} Stahlziele` : '')
+    : (a > MAX_ROUNDS ? `${MAX_ROUNDS} Runden` : b > MAX_SHOTS_PER_ROUND ? `${MAX_SHOTS_PER_ROUND} Schuss je Runde` : '');
+  return `Ablauf „${cleanText(raw, 40)}“${over ? `: max. ${over}` : ' nicht lesbar'}`;
+}
+
 // Kaliber einer Waffe zu Kürzel oder Name, sonst ''
 function findCaliber(weapon, raw, codes, refs) {
   const wanted = [findByShortCode(codes, 'caliber', raw, refs), normalizeCaliber(raw)].filter(Boolean);
@@ -106,7 +115,8 @@ export function readAppointmentNote(note, codes, refs) {
     const [name, read] = READ_FIELD[title.toLowerCase()];
     const value = read(raw.trim(), codes, refs);
     if (value) { out.fields[name] = value; return; }
-    out.problems.push(`${title[0].toUpperCase()}${title.slice(1).toLowerCase()} „${cleanText(raw, 40)}“ ${name === 'distance' || name === 'format' ? 'nicht lesbar' : 'unbekannt'}`);
+    out.problems.push(name === 'format' ? describeFormatProblem(raw)
+      : `${title[0].toUpperCase()}${title.slice(1).toLowerCase()} „${cleanText(raw, 40)}“ ${name === 'distance' ? 'nicht lesbar' : 'unbekannt'}`);
     rest.push(part);
   };
   // Teil ohne Schlüssel: Angaben („Waffe: CS2 Munition: G124“) oder freier Text
@@ -151,7 +161,7 @@ export function readAppointmentNote(note, codes, refs) {
       const format = written ? parseFormat(written) : null;
       out.keys.push({ label, card, format });
       if (written && !format) {
-        out.problems.push(`Ablauf „${cleanText(written, 40)}“ nicht lesbar`);
+        out.problems.push(describeFormatProblem(written));
         rest.push(`${label ? `${label}: ` : ''}${line.slice(start, at)}`);
       }
     });

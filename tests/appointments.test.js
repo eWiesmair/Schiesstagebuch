@@ -139,10 +139,20 @@ describe('Angaben aus der Notiz', () => {
   it('Ablauf hinter dem Schlüssel unlesbar oder unpassend: Eintrag bleibt, Hinweis; anderer Text dahinter bleibt Notiz', () => {
     const a = readNote('Bewerb 2: CS2-K-FSV-25-P10 3x100');
     expect(a.entries.map(e => [e.label, e.format])).toEqual([['Bewerb 2', null]]);
-    expect(a.noteProblems).toEqual(['Ablauf „3x100“ nicht lesbar']);
+    expect(a.noteProblems).toEqual(['Ablauf „3x100“: max. 30 Schuss je Runde']);
     expect(readNote('CS2-K-FSV-25-P10 8+4').noteProblems).toEqual(['Ablauf mit „+“ (Papier + Stahl) gilt nur bei IPSC']);
     expect(readNote('Neuer Ablauf: 3 Runden').noteText).toBe('Neuer Ablauf: 3 Runden');
     expect(readNote('CS2-K-FSV-25-P10 ohne Nennung')).toMatchObject({ noteText: 'ohne Nennung', noteProblems: [], entries: [{ card: { profileId: 'sp_rings' } }] });
+  });
+  it('Ablauf über der Grenze nennt sie, sonst „nicht lesbar“; 30 Schuss je Runde gehen (Nutzer 2026-12-26)', () => {
+    const problems = (format, key = 'CS2-K-FSV-25-P10') => readNote(`${key}-${format}`).noteProblems;
+    expect(make(readNote('CS2-K-FSV-25-P10-2x30'))).toMatchObject({ roundsCount: 2, shotsPerRound: 30 });
+    expect(problems('2x31')).toEqual(['Ablauf „2x31“: max. 30 Schuss je Runde']);
+    expect(problems('21x5')).toEqual(['Ablauf „21x5“: max. 20 Runden']);
+    expect(problems('31+4', 'CS2-K-FSV-IPMI')).toEqual(['Ablauf „31+4“: max. 30 Papierziele']);
+    expect(problems('8+21', 'CS2-K-FSV-IPMI')).toEqual(['Ablauf „8+21“: max. 20 Stahlziele']);
+    expect(['0x5', '3xabc'].flatMap(f => problems(f))).toEqual(['Ablauf „0x5“ nicht lesbar', 'Ablauf „3xabc“ nicht lesbar']);
+    expect(readNote('Ablauf: 3 Runden x 40 Schuss').noteProblems).toEqual(['Ablauf „3 Runden x 40 Schuss“: max. 30 Schuss je Runde']);
   });
   it('gleiche Kombination mit verschiedenem Ablauf: zwei Einträge, erfasst wird nur der passende erkannt', () => {
     const a = readNote('CS2-K-FSV-25-P10 3x10\nCS2-K-FSV-25-P10 6x5');
@@ -168,13 +178,13 @@ describe('Angaben aus der Notiz', () => {
   });
   it('durchgängiger Schlüssel im Titel, auch mit Ablauf', () => {
     expect(readNote('', `Training - ${K}-3x10`)).toMatchObject({ problem: '', range: { id: 'r1' }, entries: [{ format: { roundsCount: 3, shotsPerRound: 10 } }] });
-    expect(readNote('', `Training - ${K}-3x100`).problem).toBe('Ablauf „3x100“ nicht lesbar');
+    expect(readNote('', `Training - ${K}-3x100`).problem).toBe('Ablauf „3x100“: max. 30 Schuss je Runde');
     expect(plan(`${K}-3x10`, `Bewerb - ${K} - Cup`)).toEqual([['', K, '3x10']]);
     expect(plan(`${K} ${K}`, `Bewerb - ${K}-3x10 - Cup`)).toEqual([['', K, '3x10'], ['', K, null]]);
   });
   it('unlesbarer Ablauf und unbekannter Schlüssel werden genannt, die übrigen zählen', () => {
     const a = readNote(`${K}-3x100 ${K}-abc XX-K-FSV-25-P10-2x5 ${K}-2x5`);
-    expect(a.noteProblems).toEqual(['Ablauf „3x100“ nicht lesbar', 'Ablauf „abc“ nicht lesbar', 'Schlüssel „XX-K-FSV-25-P10“ nicht ganz bekannt']);
+    expect(a.noteProblems).toEqual(['Ablauf „3x100“: max. 30 Schuss je Runde', 'Ablauf „abc“ nicht lesbar', 'Schlüssel „XX-K-FSV-25-P10“ nicht ganz bekannt']);
     expect(a.entries.map(e => e.format && e.format.roundsCount)).toEqual([null, null, 2]);
   });
   it('bisherige Schreibweise ohne Zeilenumbruch: Bezeichnung, Ablauf und Angaben gehören zum richtigen Schlüssel', () => {
@@ -254,7 +264,7 @@ describe('Angaben aus der Notiz', () => {
     expect(problems('Waffe: CS2\nKaliber: 22')).toEqual(['Kaliber „22“ passt nicht zur Waffe']);
     expect(problems('Waffe: RPR\nMunition: G124')).toEqual(['Munition „Geco 124“ passt nicht zum Kaliber']);
     expect(problems('CS2-K-FSV-25-P10\nWertung: IPSC Minor')).toEqual(['Wertung „IPSC Minor“ passt nicht zum Schlüssel']);
-    expect(problems('Ablauf: 3x99')).toEqual(['Ablauf „3x99“ nicht lesbar']);
+    expect(problems('Ablauf: 3x99')).toEqual(['Ablauf „3x99“: max. 30 Schuss je Runde']);
     expect(problems('Wertung: IPSC Minor\nAblauf: 3x10')[0]).toContain('Papier + Stahl');
     expect(problems('Ablauf: 8+4')[0]).toContain('nur bei IPSC');
     expect(problems('CS2-K-FSV-25-P10', 'Bewerb - Schießkeller - Cup')[0]).toContain('anders als im Titel');

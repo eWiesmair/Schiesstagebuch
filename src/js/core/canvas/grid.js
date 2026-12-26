@@ -1,4 +1,5 @@
 // Treffer-Kacheln und Raster aller Runden.
+import { MAX_SHOTS_PER_LINE } from '../constants.js';
 import { getTargetPlan } from '../model.js';
 import { getRingMax, getRowLabel, getScoreUnit, getTileStyle } from '../scoring.js';
 import { getCurrentRounds, getDisplayRow } from '../stats.js';
@@ -79,7 +80,10 @@ const GRID_MAX_SCALE = 1.3;
 const GRID_BASE = { rowH: 98, rowGap: 16, colGap: 36, labelW: 230, rightW: 264, tileW: 70, tileH: 68, tileGap: 12 };
 
 export function computeGridLayout(roundsCount, shotsPerRound) {
-  const B = GRID_BASE;
+  // Mehrere Zeilen je Runde: Aufteilung wie in der Eingabe (getSlotColumns)
+  const lines = Math.ceil(shotsPerRound / MAX_SHOTS_PER_LINE);
+  const perLine = Math.ceil(shotsPerRound / lines);
+  const B = { ...GRID_BASE, rowH: GRID_BASE.rowH + (lines - 1) * (GRID_BASE.tileH + GRID_BASE.tileGap) };
   let best = null;
   for (let cols = 1; cols <= Math.min(4, roundsCount); cols++) {
     const rows = Math.ceil(roundsCount / cols);
@@ -88,7 +92,7 @@ export function computeGridLayout(roundsCount, shotsPerRound) {
     const maxColW = (GRID_AREA.w - (cols - 1) * B.colGap) / cols;
     const tileGap = B.tileGap * scale;
     const tileArea = maxColW - (B.labelW + B.rightW) * scale;
-    const fitW = (tileArea - (shotsPerRound - 1) * tileGap) / shotsPerRound;
+    const fitW = (tileArea - (perLine - 1) * tileGap) / perLine;
     const tileW = Math.min(B.tileW * scale, fitW);
     const tileH = Math.min(B.tileH * scale, tileW);
     if (tileW <= 0) continue;
@@ -100,13 +104,13 @@ export function computeGridLayout(roundsCount, shotsPerRound) {
   }
 
   const { cols, rows, scale, rowH, tileGap, tileW, tileH } = best;
-  const tilesW = shotsPerRound * tileW + (shotsPerRound - 1) * tileGap;
+  const tilesW = perLine * tileW + (perLine - 1) * tileGap;
   const colW = Math.min(best.maxColW, (B.labelW + B.rightW) * scale + tilesW);
   const rowGap = B.rowGap * scale;
   const gridW = cols * colW + (cols - 1) * B.colGap;
   const gridH = rows * rowH + (rows - 1) * rowGap;
   return {
-    cols, rows, scale, rowH, rowGap, colW, colGap: B.colGap, tileW, tileH, tileGap, tilesW,
+    cols, rows, lines, perLine, scale, rowH, rowGap, colW, colGap: B.colGap, tileW, tileH, tileGap, tilesW,
     startX: GRID_AREA.x + (GRID_AREA.w - gridW) / 2,
     startY: GRID_AREA.y + (GRID_AREA.h - gridH) / 2
   };
@@ -157,11 +161,12 @@ function drawRoundRow(c, L, { x: rx, y: ry, label, tokens, stats: rs, unit, mode
   // Kacheln im Bereich zwischen Beschriftung und Summe (kürzere Zeilen, z. B. Stahl, linksbündig)
   const tileAreaW = rowW - (GRID_BASE.labelW + GRID_BASE.rightW) * k;
   const tileStartX = rx + GRID_BASE.labelW * k + (tileAreaW - L.tilesW) / 2;
-  const tileY = ry + (rowH - L.tileH) / 2;
+  const tileY = ry + (rowH - L.lines * L.tileH - (L.lines - 1) * L.tileGap) / 2;
 
   for (let s = 0; s < tokens.length; s++) {
-    const tx = tileStartX + s * (L.tileW + L.tileGap);
-    drawHitTile(c, tx, tileY, L.tileW, L.tileH, tokens[s], mode, ringMax);
+    const tx = tileStartX + (s % L.perLine) * (L.tileW + L.tileGap);
+    const ty = tileY + Math.floor(s / L.perLine) * (L.tileH + L.tileGap);
+    drawHitTile(c, tx, ty, L.tileW, L.tileH, tokens[s], mode, ringMax);
   }
 
   const rightX = rx + rowW;

@@ -2,7 +2,7 @@
 import {
   DEFAULT_IPSC_HITS_PER_PAPER, DEFAULT_IPSC_PAPER_TARGETS, DEFAULT_IPSC_STEEL_TARGETS, DEFAULT_ROUNDS_COUNT,
   DEFAULT_SHOTS_PER_ROUND, MAX_IPSC_HITS_PER_PAPER, MAX_IPSC_PAPER_TARGETS, MAX_IPSC_STEEL_TARGETS, MAX_ROUNDS,
-  MAX_IPSC_PENALTY_COUNT, MAX_IPSC_TIME, MAX_SHOTS_PER_ROUND, MAX_SHOT_COUNT, MIN_ROUNDS, MIN_SHOTS_PER_ROUND
+  MAX_IPSC_PENALTY_COUNT, MAX_IPSC_TIME, MAX_SHOTS_PER_LINE, MAX_SHOTS_PER_ROUND, MAX_SHOT_COUNT, MIN_ROUNDS, MIN_SHOTS_PER_ROUND
 } from './constants.js';
 import { normalizeCompetitionFields } from './competition.js';
 import { getFeeling } from './feeling.js';
@@ -40,10 +40,10 @@ export function countHits(rounds) {
   return (rounds || []).reduce((acc, row) => acc + row.filter(Boolean).length, 0);
 }
 
-/** Spalten des Treffer-Rasters: bis 10 Schuss in einer Zeile, darüber auf zwei Zeilen verteilt (längste Zeile zählt) */
+/** Spalten des Treffer-Rasters: höchstens 10 Schuss je Zeile, darüber gleichmäßig auf zwei oder drei Zeilen verteilt (längste Runde zählt) */
 export function getSlotColumns(rounds) {
   const maxSlots = (rounds || []).reduce((m, row) => Math.max(m, row.length), 1);
-  return maxSlots <= 10 ? maxSlots : Math.ceil(maxSlots / 2);
+  return Math.ceil(maxSlots / Math.ceil(maxSlots / MAX_SHOTS_PER_LINE));
 }
 
 // Alle Treffer leeren, Größe des Rasters bleibt
@@ -72,9 +72,9 @@ const text = (v, max = 200) => (v === null || v === undefined ? '' : String(v)).
 
 /**
  * Ablauf eines Eintrags je Wertung:
- * - Ringe/Punkte: Runden (1–20) × Schuss je Runde (1–20)
+ * - Ringe/Punkte: Runden (1–20) × Schuss je Runde (1–30)
  * - IPSC: Papierziele (0–30, je 1–3 Treffer) + Stahlziele (0–20, je 1 Treffer), mindestens 1 Ziel
- * - Fallscheiben: Runden (1–20) × Fallscheiben je Runde (1–20), je Scheibe Treffer oder Fehler
+ * - Fallscheiben: Runden (1–20) × Fallscheiben je Runde (1–30), je Scheibe Treffer oder Fehler
  * roundsCount/shotsPerRound beschreiben bei IPSC die Gesamtzahl Ziele bzw. die Treffer je Papierziel.
  */
 export function resolveFormat(src) {

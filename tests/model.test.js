@@ -37,10 +37,12 @@ describe('Treffer-Raster', () => {
 });
 
 describe('Ablauf je Wertung', () => {
-  it('Ringe: Runden × Schuss (1–20), Standard 10 × 5', () => {
+  it('Ringe: Runden (1–20) × Schuss (1–30), Standard 10 × 5', () => {
     expect(resolveFormat({ scoringMode: 'rings' })).toMatchObject({ roundsCount: 10, shotsPerRound: 5, steelTargets: 0 });
     expect(resolveFormat({ scoringMode: 'rings', roundsCount: 4, shotsPerRound: 3 })).toMatchObject({ roundsCount: 4, shotsPerRound: 3 });
     expect(resolveFormat({ scoringMode: 'rings', roundsCount: 99, shotsPerRound: 0 })).toMatchObject({ roundsCount: 20, shotsPerRound: 1 });
+    expect(resolveFormat({ scoringMode: 'rings', roundsCount: 2, shotsPerRound: 30 })).toMatchObject({ roundsCount: 2, shotsPerRound: 30 });
+    expect(resolveFormat({ scoringMode: 'rings', roundsCount: 2, shotsPerRound: 31 })).toMatchObject({ shotsPerRound: 30 });
   });
 
   it('IPSC: Papierziele (Standard 10 à 2 Treffer) und Stahlziele (Standard 0)', () => {
@@ -195,11 +197,13 @@ describe('clearRows', () => {
 });
 
 describe('getSlotColumns', () => {
-  it('zeigt bis 10 Schuss in einer Zeile, darüber auf zwei Zeilen verteilt', () => {
+  it('zeigt höchstens 10 Schuss je Zeile, darüber auf zwei oder drei Zeilen verteilt', () => {
     expect(getSlotColumns([['', ''], ['', '', '', '', '']])).toBe(5);
     expect(getSlotColumns([new Array(10).fill('')])).toBe(10);
     expect(getSlotColumns([new Array(11).fill('')])).toBe(6);
     expect(getSlotColumns([new Array(20).fill('')])).toBe(10);
+    expect(getSlotColumns([new Array(21).fill('')])).toBe(7);
+    expect(getSlotColumns([new Array(30).fill('')])).toBe(10);
     expect(getSlotColumns([])).toBe(1);
     expect(getSlotColumns(null)).toBe(1);
   });

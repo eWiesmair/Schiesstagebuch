@@ -149,7 +149,8 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     mit (der CSV-Import legt den Durchgang nicht erneut an). Training ohne Ablauf: entsprach die Schusszahl der Summe
     der Durchgänge, wird sie nachgeführt. Gesperrt (Hinweis „Erst speichern, dann verschieben“), solange der Eintrag
     neu ist oder ungespeicherte Änderungen hat; der Editor zeigt danach sofort den neuen Stand
-  - Ablauf Ringe/Punkte: Runden × Schuss (Standard 10 × 5); Scheibe und Punkte (Höchstwert, Innenzehner) kommen aus dem
+  - Ablauf Ringe/Punkte: Runden × Schuss (Standard 10 × 5, höchstens 20 × 30; ab 11 Schuss je Runde mehrere Zeilen zu höchstens 10,
+    in der Eingabe und im Ergebnisbild); Scheibe und Punkte (Höchstwert, Innenzehner) kommen aus dem
     **Wertungsmodus** (Anzeige im Setup mit Bild, z. B. „Präzision · Wertung 1–10 + X“);
     IPSC: **Papierziele** (Standard 10, je 1–3 Treffer A/C/D/M) und **Stahlziele** (je 1 Treffer:
     S = fällt, M = Fehler) – ohne Distanz; **Fallscheiben**: Runden × Fallscheiben je Runde, je Scheibe
@@ -218,7 +219,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   durchgängiger Schlüssel mit Ablauf (`CS2-K-FSV-25-P10-3x10` = Runden x Schuss, IPSC `CS2-K-FSV-IPMI-8+4` = Papier + Stahl; der Ablauf darf
   fehlen). Leerzeichen und Zeilenumbrüche dazwischen sind egal, manche Kalender liefern die Umbrüche nicht mit. Jeder Schlüssel wird ein Eintrag zum
   Starten, auch zwei gleiche; `Bewerb 2: <Schlüssel>` gibt ihm eine Bezeichnung. Anderer Text steht in `/* … */` und bleibt als Notiz beim Termin; ohne die Zeichen
-  bleibt er auch, mit Hinweis. Weiter verstanden: Ablauf mit Leerzeichen (`… 3x10`) und einzelne Angaben `Waffe:`, `Kaliber:`, `Distanz:`, `Munition:`,
+  bleibt er auch, mit Hinweis. Ein zu großer Ablauf nennt die Grenze (`2x40`: „max. 30 Schuss je Runde“). Weiter verstanden: Ablauf mit Leerzeichen (`… 3x10`) und einzelne Angaben `Waffe:`, `Kaliber:`, `Distanz:`, `Munition:`,
   `Wertung:` (Kürzel oder Name, auch IPSC und Fallscheiben, z. B. `IPMI`; `Scheibe:` versteht dasselbe und den Namen der Scheibe) und `Ablauf: 3x10` für alle Schlüssel ohne eigenen. Geholt wird mit „Termine holen“ und von selbst
   beim Öffnen der App, wenn der Stand älter als 6 Stunden ist. Lässt der Kalender-Server das Laden im Browser nicht zu: Datei
   herunterladen und wählen, oder über das eigene Repo bei **GitHub** von selbst holen. „Auftrag für Gemini“ erklärt der KI die Schreibweise und die Kürzel der Stände. Die geholten Termine bleiben auf

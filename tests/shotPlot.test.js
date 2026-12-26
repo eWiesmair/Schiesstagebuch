@@ -226,10 +226,10 @@ describe('Treffer-Link', () => {
     expect(isShotLink('#home')).toBe(false);
     expect(parseShotLink('#home').ok).toBe(false);
   });
-  it('höchstens 20 Treffer', () => {
-    const t = Array.from({ length: 25 }, (_, i) => `${i},0`).join(';');
+  it('höchstens 30 Treffer', () => {
+    const t = Array.from({ length: 35 }, (_, i) => `${i},0`).join(';');
     const r = parseShotLink(`#treffer?t=${t}`);
-    expect(r.shots).toHaveLength(20);
+    expect(r.shots).toHaveLength(30);
     expect(r.dropped).toBe(5);
   });
   it('Auftrag (Claude-Projekt / Gemini-Skill) enthält App-Adresse, Link-Format und Codeblock-Rückfall', () => {
