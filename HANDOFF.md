@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/happy-mayer-7kl8b4` (Basis main nach #275) | **Status:** `stabil`, Stand inkl. #276
+- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/intelligent-cerf-b3c1z4` (Basis main nach #276) | **Status:** `stabil`, Stand inkl. #277
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Notiz der Termine (#277, Nutzer 2026-12-26):** je Eintrag ein durchgängiger Schlüssel mit Ablauf (`CS2-K-FSV-25-P10-3x10`, auch im Titel); Zeilenumbrüche egal, sie kommen aus dem Kalender nicht an. Zwei gleiche = zwei Einträge. Text in `/* … */`, ohne Zeichen Hinweis beim Termin. Bisherige Schreibweise gilt weiter.
 - **Termine ohne Schießstand (#276, Nutzer 2026-12-26):** Bei Weiterbildung, DryFire und Siegerehrung darf der Stand im Titel fehlen (`Weiterbildung - Jagdkurs`); ein unbekannter Ort vor dem Namen wird weiter gelb genannt. Auftrag für Gemini nennt die kurze Form.
 - **Gefühl zum Eintrag (#275, Nutzer 2026-12-26, alles A):** fünf Gesichter bei Training, Bewerb, DryFire (Feld `feeling` 1–5, fehlt ohne Angabe); im Eintrag und in der Analyse (Verlauf, Tabelle, Sätze), nicht auf Bildern und im Nachweis. Datenformat 12 (ältere App-Versionen übernehmen neue Datensätze nicht aus der Cloud).
-- **Scheibenkarten drucken (#274, Nutzer 2026-12-26):** Auswahl mit vorgewählten neuen Karten (`printedAs`), Vorschau, alle Bögen in einem Druck, PNG je Bogen bleibt. Karte 85 × 55 mm, im PDF nachgemessen; Probedruck passt in die Laminierfolie.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
@@ -18,7 +18,7 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - Rechtliches: `src/views/backup.html` (Karten), `scripts/licenses.mjs` (Bestandteile, Texte), `LICENSE`; Tests `tests/licenses.test.js`, `e2e/about.spec.js`.
 - Startseite: `ui/home.js`, `ui/welcome.js`, `src/views/home.html`, `core/homeOptions.js`; Tests `e2e/session.spec.js`, `e2e/emptyApp.spec.js`.
 - Demo-Daten: `scripts/demo.mjs` (erzeugt `public/vorlagen/demo.json`), `core/demo.js`, `ui/demo.js`; Tests `tests/demo.test.js`, `e2e/demo.spec.js`.
-- Termine: `core/ics.js`, `core/appointments.js`, `core/appointmentNote.js` (Notiz lesen), `ui/appointments.js`, `src/views/appointments.html`; Tests `tests/ics.test.js`, `tests/appointments.test.js`, `e2e/appointments.spec.js`.
+- Termine: `core/ics.js`, `core/appointments.js`, `core/appointmentNote.js` (Notiz lesen), `core/shortCodes.js` (`splitKeyFormat`), `ui/appointments.js`, `src/views/appointments.html`; Tests `tests/ics.test.js`, `tests/appointments.test.js`, `e2e/appointments.spec.js`.
 
 ## Entscheidungen & verworfene Ansätze
 - Dauerhaftes je Bereich in `docs/Entscheidungen.md`; vor Arbeiten an einem Bereich dessen Abschnitt lesen.
@@ -29,6 +29,7 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 
 ## Nächster Schritt
 - Kein Thema beauftragt; Ideen in `docs/Offene-Themen.md`, Abschnitt 2.
+- Notiz am echten Kalender prüfen (#277): Neujahrsschießen zeigt zwei Einträge, Training „Statisch“ drei; „Auftrag für Gemini“ neu kopieren.
 - „Aktualisieren“ am echten Kalender prüfen: Dauer, und ob Outlook Änderungen sofort in den ICS-Link stellt.
 - Rückmeldung zum Backup und zum Einrichten eines zweiten Geräts im echten Repo.
 - Rückmeldungen des Nutzers abwarten: Startseite und Analyse (trägt fehlende Treffer nach), Ballistik-Abgleich mit echten Treffern am Stand (danach Ballistik Phase 4 möglich), Cloud-Abgleich mit zwei Geräten, sobald ein zweites im Einsatz ist.
