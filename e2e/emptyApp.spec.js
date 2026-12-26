@@ -86,7 +86,8 @@ test('Neue App: Treffer-Link mit max=11 nutzt die eingebaute Scheibe „Präzisi
   await page.click('#tabBtnSetup');
   await expect(page.locator('#sessionTargetName')).toHaveText('Präzision · Wertung 1–11');
   await page.click('#btnHeaderHome');
-  await expect(page.locator('#homeMasterInfo')).toHaveText('0 Waffen • 0 Stände');
+  await expect(page.locator('#homeMasterInfo')).toHaveText('Waffen, Munition, Scheiben, Kürzel');
+  expect(await journalCount(page)).toBe(0); // keine Stammdaten angelegt
 });
 
 test('Neue App: GitHub, Backup-Datei und Demo-Daten starten direkt aus der Auswahl', async ({ page }) => {
