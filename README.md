@@ -219,7 +219,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   dem Gerät (`appointmentsCache`)
 - **GitHub-Ablage** (Einstellungen → GitHub-Ablage, anfangs aus, Einrichtung: [docs/GitHub-Ablage.md](docs/GitHub-Ablage.md)) – eigenes privates
   Repo des Nutzers: Ein Zeitplan holt dort einmal am Tag den Kalender, die App liest ihn beim Öffnen, wenn ihr Stand älter als 6 Stunden
-  ist. Repo und Schlüssel bleiben auf dem Gerät (`githubStore`), öffentliche Repos werden abgelehnt.
+  ist. „Aktualisieren“ bei den Terminen lässt GitHub sofort holen, Neues erscheint von selbst. Repo und Schlüssel bleiben auf dem Gerät (`githubStore`), öffentliche Repos werden abgelehnt.
   **Backup dorthin** von selbst nach Änderungen, höchstens einmal am Tag, dazu „Jetzt sichern“ und „Ältere Stände“ (öffnen den Abgleich-Dialog).
   Verschlüsselt mit dem Sync-Schlüssel der Cloud, ohne Cloud mit eigenem Passwort; das Passwort allein öffnet die Datei. Zählt als Backup,
   „Backup fällig“ erscheint dann nur, wenn es seit 3 Tagen nicht klappt.

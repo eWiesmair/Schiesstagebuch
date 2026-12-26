@@ -3,7 +3,7 @@
 import { dbGetMeta } from '../core/db.js';
 import {
   CALENDAR_FILE, connectRepo, createGithubClient, describeGithubProblem, EMPTY_GITHUB_STORE, GITHUB_STORE_META_KEY, GithubError, hasSchedule,
-  isLastingProblem, sanitizeGithubStore, sendCalendarUrl
+  isLastingProblem, requestCalendarRun, sanitizeGithubStore, sendCalendarUrl
 } from '../core/githubStore.js';
 import { store } from '../store.js';
 import { registerHeaderHint, renderHeaderHints } from './headerHints.js';
@@ -64,6 +64,22 @@ export async function readGithubCalendar(url) {
     return client.readFile(CALENDAR_FILE);
   });
 }
+
+/** GitHub den Kalender jetzt holen lassen; liefert { sha, text } der bisherigen Kopie oder null (kein Zeitplan im Repo) */
+export async function startGithubCalendarRun(url) {
+  if (!store.githubStore.scheduled && !(await checkSchedule())) return null;
+  return runGithub(async (client) => {
+    const before = await requestCalendarRun(client, url);
+    if (store.githubStore.sentUrl !== url) await saveGithubStore({ sentUrl: url });
+    return before;
+  });
+}
+
+/** Kopie des Kalenders, wenn sie eine andere Kennung als sha hat; sonst null */
+export const readNewGithubCalendar = (sha) => runGithub(async (client) => {
+  const current = await client.readSha(CALENDAR_FILE);
+  return current && current !== sha ? client.readFile(CALENDAR_FILE) : null;
+});
 
 export function bindGithubHint() {
   registerHeaderHint({
