@@ -55,6 +55,7 @@ function showWeather(next) {
   const take = byId('balWxTakeWindWrap');
   body.innerHTML = '';
   take.classList.add('hidden');
+  byId('balWxCredit').classList.toggle('hidden', wx.phase !== 'result');
   ok.disabled = false;
   cancel.textContent = 'Abbrechen';
   const para = (text, cls) => addLine(body, text, cls);

@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
+import { licenseTexts, packagesOf, unlistedPackages } from './licenses.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const r = (...p) => path.join(root, ...p);
@@ -42,7 +43,7 @@ function buildTailwindCss() {
 
 // Das Firebase-Modul (inkl. SDK) wird vorab minifiziert eingebunden; der eigene App-Code bleibt lesbar.
 const MINIFIED_MODULES = [r('src', 'js', 'cloud', 'firebase.js')];
-const minifyVendorPlugin = {
+const minifyVendorPlugin = (inputs) => ({
   name: 'minify-vendor',
   setup(build) {
     build.onLoad({ filter: /\.js$/ }, async (args) => {
@@ -56,13 +57,16 @@ const minifyVendorPlugin = {
         charset: 'utf8',
         legalComments: 'none',
         write: false,
+        metafile: true,
       });
+      Object.assign(inputs, result.metafile.inputs);
       return { contents: result.outputFiles[0].text, loader: 'js', resolveDir: path.dirname(args.path) };
     });
   },
-};
+});
 
 async function buildJs() {
+  const inputs = {}; // alle eingebundenen Dateien, auch die vorab minifizierten
   const result = await esbuild.build({
     entryPoints: [r('src', 'js', 'main.js')],
     bundle: true,
@@ -71,8 +75,12 @@ async function buildJs() {
     charset: 'utf8',
     legalComments: 'none',
     write: false,
-    plugins: [minifyVendorPlugin],
+    metafile: true,
+    plugins: [minifyVendorPlugin(inputs)],
   });
+  Object.assign(inputs, result.metafile.inputs);
+  const unlisted = unlistedPackages(packagesOf(inputs));
+  if (unlisted.length) throw new Error(`Ohne Lizenzeintrag in scripts/licenses.mjs: ${unlisted.join(', ')}`);
   return result.outputFiles[0].text.trim();
 }
 
@@ -90,6 +98,10 @@ export function loadTemplate() {
   return resolveIncludes(fs.readFileSync(r('src', 'index.html'), 'utf8'));
 }
 
+// Platzhalter in src/views/backup.html („Über die App“ → „Fremde Bestandteile“)
+const LICENSES_MARKER = '<!-- @licenses -->';
+const escapeText = (v) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 export async function buildHtml() {
   const template = loadTemplate();
   if (template.includes('@include')) throw new Error('Nicht aufgelöstes @include in src/index.html.');
@@ -99,13 +111,15 @@ export async function buildHtml() {
   if (/<\/script/i.test(js) || /<\/style/i.test(css)) {
     throw new Error('Eingebetteter Code enthält ein schließendes </script>/</style>-Tag.');
   }
-  for (const marker of ['/* @inline-css */', '/* @inline-js */', ...Object.values(BUILD_MARKERS)]) {
+  for (const marker of ['/* @inline-css */', '/* @inline-js */', LICENSES_MARKER, ...Object.values(BUILD_MARKERS)]) {
     if (template.split(marker).length !== 2) throw new Error(`Platzhalter ${marker} fehlt oder ist doppelt.`);
   }
 
-  const banner = '<!-- Automatisch erzeugt mit "npm run build" aus src/ – bitte nicht direkt bearbeiten. -->\n';
+  const banner = '<!-- © 2026 eWiesmair. Alle Rechte vorbehalten; Nutzung, Lizenzen und Quellen: „Über die App“ bzw. LICENSE im Repository. -->\n'
+    + '<!-- Automatisch erzeugt mit "npm run build" aus src/ – bitte nicht direkt bearbeiten. -->\n';
   return template
     .replace('<!DOCTYPE html>\n', () => `<!DOCTYPE html>\n${banner}`)
+    .replace(LICENSES_MARKER, () => escapeText(licenseTexts()))
     .replace('/* @inline-css */', () => `\n${css}\n`)
     .replace('/* @inline-js */', () => `\n${js}\n`);
 }

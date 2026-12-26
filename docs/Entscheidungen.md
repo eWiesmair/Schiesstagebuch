@@ -26,6 +26,11 @@ welche Datei was macht in der [README](../README.md#struktur).
   `.header-icon` (`styles.css`). Verworfen: Zeichen in der Wolke.
 - Neuer Hinweis im App-Kopf = `registerHeaderHint` im `bind…Events` des Bereichs, nur solange etwas ansteht; `ui/headerHints.js` importiert keinen
   Bereich. Hinweise erscheinen erst nach dem Start (`startHeaderHints`), sonst schaltet der Start nach dem Antippen auf die Startseite zurück.
+- Rechtliches (Nutzer 2026-12-26): Alle Rechte vorbehalten, private Nutzung kostenlos. Im Vermerk steht nur „eWiesmair“, Kontakt über GitHub, kein Name oder
+  Wohnort. Wortlaut in App (`views/backup.html`), `LICENSE` und README gleich halten. Verworfen: Open Source (MIT); privates Repo (GitHub Free schaltet die
+  Seite ab, Tests kosten Kontingent, der App-Code bleibt im Browser lesbar).
+- Neue Bibliothek oder Schrift = Eintrag in `scripts/licenses.mjs` + Zeile in „Fremde Bestandteile“, sonst bricht der Build ab. Neuer Dienst, der Daten bekommt =
+  Zeile in „Datenschutz“. Bei Wetterwerten steht der Link zu Open-Meteo (CC BY 4.0); auf Bildern der Name.
 - Bewusst nicht umgebaute Stellen im Code: [Code-Analyse-2.md](Code-Analyse-2.md), Einträge mit ➖.
 
 ## Startseite

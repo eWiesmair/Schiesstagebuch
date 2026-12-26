@@ -40,7 +40,7 @@ export function buildDopeCard({ title, zeroM = null, trued = null, weather, wind
     zeroM ? `Fleck ${formatFixed(zeroM, 0)} m` : null,
     trued || null, // z. B. „abgeglichen 08.11.2026 (V0 312 m/s)“
     `${formatFixed(w.tempC, 0)} °C · ${formatFixed(w.pressureHpa, 0)} hPa${w.humidity !== null && w.humidity !== undefined ? ` · ${formatFixed(w.humidity, 0)} %` : ''}`
-      + (w.source === 'zero' ? ' (Fleck-Wetter)' : w.source === 'online' && w.at ? ` (online ${w.at})` : ''),
+      + (w.source === 'zero' ? ' (Fleck-Wetter)' : w.source === 'online' && w.at ? ` (Open-Meteo.com ${w.at})` : ''),
     wind.speed > 0 ? `Wind ${windText(wind.speed, wind.clock)}` : 'kein Wind',
     lookAngleDeg ? `Winkel ${formatFixed(lookAngleDeg, 0)}°` : null,
     formatShortDate(toIsoDate(date))

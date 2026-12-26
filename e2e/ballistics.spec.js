@@ -730,7 +730,9 @@ test('Wetter per Knopf: Hinweis beim ersten Mal, Standort gerundet, Werte übern
   await expect(page.locator('#balHumidity')).toHaveValue('82');
   await expect(page.locator('#balWindSpeed')).toHaveValue('4,0');
   await expect(page.locator('#balWeatherSummary')).toHaveText('Wetter 6 °C · 968 hPa · 82 % (online 14:30)');
-  await expect(page.locator('#balWeatherSource')).toContainText('Wetter von 14:30 Uhr (Open-Meteo');
+  await expect(page.locator('#balWeatherSource')).toContainText('Wetter von 14:30 Uhr (~1 km)');
+  await expect(page.locator('#balWeatherCredit a')).toHaveAttribute('href', 'https://open-meteo.com/');
+  await expect(page.locator('#balWeatherCredit')).toBeVisible();
   // kälter, dünnere Luft, mehr Wind → andere Schusstafel
   await expect.poll(() => page.locator('#balTableBody').innerText()).not.toBe(before);
 
@@ -752,6 +754,7 @@ test('Wetter per Knopf: Hinweis beim ersten Mal, Standort gerundet, Werte übern
   await page.fill('#balHumidity', '40');
   await page.press('#balHumidity', 'Enter');
   await expect(page.locator('#balWeatherSource')).toHaveText('Eigene Eingabe.');
+  await expect(page.locator('#balWeatherCredit')).toBeHidden();
   await page.click('#btnBalZeroWeather');
   await expect(page.locator('#balWeatherSummary')).toHaveText('Wetter 15 °C · 1013 hPa (Fleck)');
   await expect(page.locator('#balHumidity')).toHaveValue('0');
