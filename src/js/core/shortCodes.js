@@ -257,6 +257,18 @@ export function looksLikeCardKey(text, codes, refs) {
   return parts.length === 5 || Boolean(findByShortCode(codes, 'weapon', parts[0], refs) || findByShortCode(codes, 'profile', parts[3], refs));
 }
 
+/**
+ * Ablauf am Ende des Schlüssels abtrennen: „CS2-K-FSV-25-P10-3x10“ → { key: 'CS2-K-FSV-25-P10', format: '3x10' }, ohne Ablauf format ''.
+ * Auch ein unlesbarer („…-P10-abc“) wird abgetrennt, wenn der Rest ein bekannter Schlüssel ist.
+ */
+export function splitKeyFormat(text, codes, refs) {
+  const at = text.lastIndexOf('-');
+  const [key, format] = [text.slice(0, at), text.slice(at + 1)];
+  const cut = at > 0 && format && !cardFromKey(text, codes, refs)
+    && (cardFromKey(key, codes, refs) || (/^\d+[x×*+]\d+$/i.test(format) && looksLikeCardKey(key, codes, refs)));
+  return cut ? { key, format } : { key: text, format: '' };
+}
+
 /** Andere Karte mit derselben Kombination (Munition zählt nicht), sonst null. */
 export function findSameCard(cards, card) {
   const combo = (c) => JSON.stringify([cardCodeIds(c), c.distance]);

@@ -387,14 +387,15 @@
                   <!-- Schreibweise: core/appointmentNote.js -->
                   <div class="pt-3 border-t border-white/10 space-y-1.5 text-[11px] text-slate-400 leading-snug">
                     <span class="block text-xs font-semibold text-slate-300">Eintrag über die Notiz vorbereiten</span>
-                    <p>In der Notiz des Termins, je Zeile eine Angabe. Kürzel unter Stammdaten → Kürzel, sonst der Name.</p>
+                    <p>In der Notiz des Termins: je Eintrag ein durchgängiger Schlüssel. Leerzeichen und Zeilenumbrüche dazwischen sind egal. Kürzel unter Stammdaten → Kürzel, sonst der Name.</p>
                     <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
-                      <dt class="font-mono text-slate-200">CS2-K-FSV-25-P10</dt><dd>ganzer Schlüssel</dd>
-                      <dt class="font-mono text-slate-200">Bewerb 2: CS2-K-…</dt><dd>mehrere Einträge, je Schlüssel eine Zeile</dd>
-                      <dt class="font-mono text-slate-200">CS2-K-… 3x10</dt><dd>Runden x Schuss nur für diesen Eintrag</dd>
+                      <dt class="font-mono text-slate-200">CS2-K-FSV-25-P10-3x10</dt><dd>Schlüssel und Runden x Schuss; der Ablauf darf fehlen</dd>
+                      <dt class="font-mono text-slate-200">CS2-K-FSV-IPMI-8+4</dt><dd>IPSC: ohne Distanz, Papier + Stahl</dd>
+                      <dt class="font-mono text-slate-200">Bewerb 2: CS2-K-…</dt><dd>Bezeichnung für den Namen des Eintrags; mehrere Schlüssel = mehrere Einträge</dd>
+                      <dt class="font-mono text-slate-200">/* Nennschluss 1.12. */</dt><dd>anderer Text, auch über mehrere Zeilen</dd>
                       <dt class="font-mono text-slate-200">Waffe: CS2</dt><dd>ebenso Kaliber, Distanz, Munition</dd>
                       <dt class="font-mono text-slate-200">Wertung: P11</dt><dd>Wertungsmodus als Kürzel oder Name, z. B. IPMI für IPSC Minor; auch „Scheibe: Präzision“ geht</dd>
-                      <dt class="font-mono text-slate-200">Ablauf: 3x10</dt><dd>Runden x Schuss für alle übrigen; bei IPSC 8+4 (Papier + Stahl)</dd>
+                      <dt class="font-mono text-slate-200">Ablauf: 3x10</dt><dd>für alle Schlüssel ohne eigenen Ablauf</dd>
                     </dl>
                   </div>
                   <div class="pt-3 border-t border-white/10 space-y-2">
