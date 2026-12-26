@@ -100,6 +100,9 @@ welche Datei was macht in der [README](../README.md#struktur).
 - **Ein Schlüssel für alles** (Nutzer 2026-12-25): Waffe-Kaliber-Stand-Distanz-Wertungsmodus, immer fünf Teile (z. B. CS2-K-FSV-25-P10), aus Stammdaten →
   Kürzel zusammengesetzt, nicht von Hand änderbar. Ein Kürzel je Kaliber für alle Waffen; Wertungsmodi mit Scheibe P10, P11, S10, S11, LP10, LP11, LP12 (ein zweiter mit gleicher Wertung P10B). Munition hat ein Kürzel,
   gehört aber nicht zum Schlüssel. Keine QR-Etiketten für Waffe oder Munition.
+- Stammdaten → Kürzel (Nutzer 2026-12-26): fehlende aller Arten oben und immer offen, vergebene je Art in einer Gruppe; Gruppen beim Öffnen der App zugeklappt,
+  der Zustand wird nicht gespeichert. Jeder Wertungsmodus hat ein Kürzel (Vorschläge `IPMI`, `IPMA`, `FS`, `R10`); ohne Scheibe gilt es nur in der Notiz eines
+  Termins. Verworfen: Scheibenkarten für IPSC und Fallscheiben (bräuchten einen Schlüssel ohne Distanz).
 - Kürzel liegen in einer geteilten Einstellung (`shortCodes`), nicht als Feld an den Datensätzen: Sonst würden Vorlage, Stammdaten-Datei und
   die Formulare sie überschreiben. Die „Kennung“ der Scheibe (`code`, für `scheibe=` im Link) ist etwas anderes und nicht eindeutig.
 - Kürzel, die sich nur durch O/0 oder I/1 unterscheiden, sind je Art gesperrt. Importierte doppelte bleiben, werden aber nicht geraten.

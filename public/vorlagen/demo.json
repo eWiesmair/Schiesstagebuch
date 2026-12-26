@@ -2,7 +2,7 @@
 "app": "SchiessTagebuch",
 "kind": "demo",
 "schemaVersion": 2,
-"settings": {"mantisEnabled":true,"laserEnabled":true,"ballisticsEnabled":true,"appointmentsEnabled":true,"shortCodes":{"weapon":{"demo_w_308":"DB","demo_w_kk":"DKP","demo_w_9mm":"DP"},"caliber":{"308":"308","22lr":"22","9x19":"9"},"range":{"demo_r_1":"DS"},"profile":{"sp_rings":"P10","demo_sp_duel":"S10"},"ammo":{"demo_a_168":"DM168","demo_a_147":"DM147","demo_a_124":"DR124","demo_a_kk":"DS40"}}},
+"settings": {"mantisEnabled":true,"laserEnabled":true,"ballisticsEnabled":true,"appointmentsEnabled":true,"shortCodes":{"weapon":{"demo_w_308":"DB","demo_w_kk":"DKP","demo_w_9mm":"DP"},"caliber":{"308":"308","22lr":"22","9x19":"9"},"range":{"demo_r_1":"DS"},"profile":{"sp_plates":"FS","sp_ipsc":"IPMI","sp_rings":"P10","demo_sp_duel":"S10"},"ammo":{"demo_a_168":"DM168","demo_a_147":"DM147","demo_a_124":"DR124","demo_a_kk":"DS40"}}},
 "shooterProfile": {"name":"Demo-Schütze","city":"Musterdorf","country":"Österreich"},
 "customWeapons": [
 {"id":"demo_w_9mm","name":"Demo-Pistole","icon":"pistol","calibers":["9 mm"],"cleanAfterShots":200,"cleanAfterMonths":6,"shotsBefore":[{"caliber":"9 mm","shots":1200}],"maintenance":[{"id":"demo_m_1","date":"@-50","type":"cleaning","caliber":"","note":""},{"id":"demo_m_2","date":"@-140","type":"part","caliber":"","note":"Schlagfeder"}]},

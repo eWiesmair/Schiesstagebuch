@@ -252,7 +252,7 @@ function renderDetail(a) {
   hints.replaceChildren();
   const codeHint = 'oder das Kürzel unter Stammdaten → Kürzel anlegen.';
   if (a.problem) addLine(hints, `${a.problem}. Im Kalender ausbessern ${a.type && a.type !== EVENT_TYPE ? codeHint : '(Typ - Schießstand - Name).'}`);
-  a.noteProblems.forEach(p => addLine(hints, `${p}. In der Notiz ausbessern${/unbekannt|bekannt/.test(p) && !p.startsWith('Wertung') ? ` ${codeHint}` : '.'}`));
+  a.noteProblems.forEach(p => addLine(hints, `${p}. In der Notiz ausbessern${/unbekannt|bekannt/.test(p) ? ` ${codeHint}` : '.'}`));
   hints.classList.toggle('hidden', !hints.childElementCount);
 
   renderPlannedEntries(a);

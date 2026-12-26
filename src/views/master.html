@@ -155,10 +155,15 @@
             </button>
           </h2>
           <div id="masterCodesBody" class="master-body hidden space-y-3.5">
-            <p class="text-[11px] text-slate-400">Bis zu 6 Buchstaben und Ziffern. Eine Scheibenkarte heißt dann Waffe-Kaliber-Stand-Distanz-Wertungsmodus, z. B. CS2-K-FSV-25-P10. Graue Kürzel sind Vorschläge.</p>
+            <p class="text-[11px] text-slate-400">Bis zu 6 Buchstaben und Ziffern. Eine Scheibenkarte heißt dann Waffe-Kaliber-Stand-Distanz-Wertungsmodus, z. B. CS2-K-FSV-25-P10.</p>
             <div id="codeError" class="hidden text-xs font-semibold text-red-300" role="alert"></div>
+            <!-- Fehlende Kürzel aller Arten, immer offen; darunter je Art eine zugeklappte Gruppe (Nutzer 2026-12-26) -->
+            <div id="codeMissing" class="hidden rounded-xl border border-gold-500/40 bg-gold-500/5 p-3 space-y-2">
+              <div class="flex items-baseline justify-between gap-2"><h3 class="text-sm font-bold text-gold-300">Fehlt noch</h3><span class="text-[11px] text-slate-400">grau = Vorschlag</span></div>
+              <div id="codeMissingList" class="space-y-2"></div>
+              <button id="btnAdoptCodes" type="button" class="w-full py-2.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition active:scale-95"></button>
+            </div>
             <div id="codeList" class="space-y-2"></div>
-            <button id="btnAdoptCodes" type="button" class="hidden w-full py-2.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition active:scale-95">Vorschläge übernehmen</button>
           </div>
         </section>
 

@@ -131,7 +131,7 @@ function profileFacts(p) {
     ['Wertung', mode], ['Zielscheiben-Icon', target ? target.label : ''],
     ['Scheibe', rings ? (sheet ? `${sheet.name} (${describeTarget(sheet)})` : p.targetId ? 'fehlt' : 'ohne') : ''],
     ['Punkte', rings && (sheet || !p.targetId) ? `${describeScoring(sheet, p)} (Höchstwert ${resolveScoring(sheet, p).ringMax})` : ''],
-    ...(sheet ? [shortCodeFact('profile', p.id)] : []),
+    shortCodeFact('profile', p.id),
     ['Treffer je Runde', p.sortRoundHitsDesc ? 'absteigend sortiert' : 'in Schussfolge'],
     ['X-Anzahl in der Grafik', rings ? (p.showXCount ? 'anzeigen' : 'nicht anzeigen') : '']
   ];

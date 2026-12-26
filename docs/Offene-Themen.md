@@ -15,7 +15,6 @@ Stand: 2026-12-26. Es ist kein konkreter Fehler bekannt.
 |---|---|
 | Cloud-Abgleich mit dem echten Firebase-Projekt | automatische Tests laufen nur gegen den Emulator; wichtigster Fall: derselbe Datensatz auf zwei Geräten geändert → Fenster „Cloud abgleichen“. Verschoben, bis der Nutzer ein zweites Gerät einsetzt (2026-12-25) |
 | Ballistik-Abgleich an Messpunkten | noch nie mit echten Treffern geprüft (Treffer bestätigen → Abgleichen) |
-| Umstellung „Scheibe und Wertung trennen“ | nach dem Update: Übersicht lesen, Scheiben, Wertungsmodi, Karten und Kürzel durchsehen; alte Einträge zeigen dasselbe Ergebnis |
 | Scheibenkarten, Druckgröße | Karte muss ausgedruckt 85 × 55 mm groß sein; fünfteiliges Kürzel ist kleiner gedruckt: Liest die KI es am Foto sicher? |
 
 Am Handy (Android) geprüft und in Ordnung (Nutzer 2026-12-25): „Wetter holen“, PNG teilen, Zurück-Taste, Datensatz-Seite,
@@ -26,10 +25,6 @@ Angaben, die fehlen:
 - **MantisX:** Einheiten von `rw` (Rückstoß-Breite), `mr` (Mündungshub) und „Angle“ an einem echten Export prüfen.
 
 ## 2. Mögliche nächste Themen
-
-### Kürzel: Übersicht
-- Nutzer 2026-12-26: Stammdaten → Kürzel ist unübersichtlich, eigener PR. Zuerst klären, was stört, dann Konzept-Bild (`ui/master/codes.js`, `core/shortCodes.js`).
-- Wertungsmodi mit Scheibe haben seit 2026-12-26 ein Kürzel, IPSC und Fallscheiben noch nicht; in der Notiz eines Termins steht ihr Name.
 
 ### GitHub-Ablage
 - Verbinden mit echtem Schlüssel und Abholen des Kalenders klappen (2026-12-25). Am echten Repo noch zu prüfen: täglicher Lauf, Backup und Öffnen eines älteren Stands, Einrichten eines zweiten Geräts,

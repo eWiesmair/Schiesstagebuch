@@ -93,7 +93,7 @@ describe('Angaben aus der Notiz', () => {
     weapons: [...refs.weapons, { id: 'w2', name: 'Ruger Precision', icon: 'precision', calibers: ['.22 lr'] }, { id: 'w3', name: 'Wechsler', icon: 'pistol', calibers: ['9 mm', '.22 lr'] }],
     ammo: [{ id: 'a1', name: 'Geco 124', caliber: '9 mm' }, { id: 'a2', name: 'CCI', caliber: '.22 lr' }]
   };
-  const noteCodes = sanitizeShortCodes({ ...codes, weapon: { w1: 'CS2', w2: 'RPR', w3: 'WS' }, caliber: { '9x19': 'K', '22lr': '22' }, profile: { sp_rings: 'P10', sp_11: 'P11' }, ammo: { a1: 'G124' } });
+  const noteCodes = sanitizeShortCodes({ ...codes, weapon: { w1: 'CS2', w2: 'RPR', w3: 'WS' }, caliber: { '9x19': 'K', '22lr': '22' }, profile: { sp_rings: 'P10', sp_11: 'P11', sp_ipsc: 'IPMI', sp_plates: 'FS' }, ammo: { a1: 'G124' } });
   const readNote = (note, title = 'Bewerb - FSV - Cup') => describeAppointment(event(title, { note }), noteCodes, noteRefs);
   const make = (a, entry) => createStateFromAppointment(a, noteRefs, { entry });
   const facts = (a, i = 0) => describePlannedEntry(a, a.entries[i]).map(f => `${f.label}: ${f.value}`);
@@ -136,6 +136,10 @@ describe('Angaben aus der Notiz', () => {
     });
     expect(scored('Scheibe: Präzision')).toMatchObject({ scoringProfileId: 'sp_rings', ringMax: 10 });
     expect(scored('Scheibe: Schnellfeuer')).toMatchObject({ scoringProfileId: '', target: { id: 'tg_duel' }, ringMax: 10 }); // ohne eigenen Modus
+    expect(scored('Wertung: IPMI')).toMatchObject({ scoringProfileId: 'sp_ipsc', scoringMode: 'ipsc' }); // ohne Scheibe: nur „Wertung:“
+    expect(scored('Wertung: fs')).toMatchObject({ scoringProfileId: 'sp_plates', scoringMode: 'plates' });
+    expect(readNote('Scheibe: IPMI').noteProblems).toEqual(['Scheibe „IPMI“ unbekannt']);
+    expect(readNote('CS2-K-FSV-25-IPMI').noteProblems).toEqual(['Schlüssel „CS2-K-FSV-25-IPMI“ nicht ganz bekannt']);
     expect(readNote('Wertung: XY').noteProblems).toEqual(['Wertung „XY“ unbekannt']);
   });
   it('Unbekanntes und Unpassendes wird genannt und bleibt in der Notiz', () => {

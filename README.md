@@ -190,7 +190,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     öffnet das Trefferbild mit den Treffern zum Prüfen; Rückfallweg: Antwort/Link unter **Einstellungen → Funktionen →
     KI-Scheibenfoto** einfügen ([Anleitung](docs/Scheibenfoto-KI.md); Auftrag ebenda)
   - **Scheibenkarten** (Stammdaten → Scheibenkarten): gedruckte Karte mit Kürzel und QR-Code für Waffe, Kaliber, Stand, Distanz und
-    Wertungsmodus (z. B. CS2-K-FSV-25-P10, zusammengesetzt aus **Stammdaten → Kürzel**; `shortCodes`, mit Cloud-Abgleich und Backup). Liegt sie im Foto, kommen die Treffer in den passenden Eintrag des Tages, sonst entsteht ein neuer; der
+    Wertungsmodus (z. B. CS2-K-FSV-25-P10, zusammengesetzt aus **Stammdaten → Kürzel**: fehlende oben mit Vorschlag, vergebene je Art in einer zugeklappten Gruppe; `shortCodes`, mit Cloud-Abgleich und Backup). Liegt sie im Foto, kommen die Treffer in den passenden Eintrag des Tages, sonst entsteht ein neuer; der
     QR-Code bereitet den Eintrag auch ohne Foto vor ([Regeln](docs/Scheibenfoto-KI.md))
   - **PNG erstellen**: Ergebnis-Grafik, Bewerbsbericht bzw. **Trefferbild** (Scheibe mit Treffern je Runde, Treffpunkt,
     Streuung) – **Speichern** wie beim Backup: am Handy Teilen-Menü (z. B. „Bild sichern“, Fotos, Drive, Messenger),
@@ -212,7 +212,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   die Liste nach Monaten (400 Tage voraus). Ein Termin startet den Eintrag mit Tag, Art, Stand und Name, mit Schlüssel auch Waffe, Kaliber,
   Distanz und Wertungsmodus; am Tag selbst gleich aus der Zeile, danach öffnet sie den Eintrag. **Notiz des Termins:** Je Zeile
   füllt eine Angabe den Eintrag vor – ganzer Schlüssel (`CS2-K-FSV-25-P10`; mehrere Zeilen, auch `Bewerb 2: <Schlüssel>`, = mehrere Einträge zum
-  Starten), `Waffe:`, `Kaliber:`, `Distanz:`, `Munition:`, `Wertung:` (Kürzel oder Name; `Scheibe:` versteht dasselbe und den Namen der Scheibe) und `Ablauf: 3x10`
+  Starten), `Waffe:`, `Kaliber:`, `Distanz:`, `Munition:`, `Wertung:` (Kürzel oder Name, auch IPSC und Fallscheiben, z. B. `IPMI`; `Scheibe:` versteht dasselbe und den Namen der Scheibe) und `Ablauf: 3x10`
   (Runden x Schuss, bei IPSC `8+4` = Papier + Stahl). Der übrige Text steht als Notiz beim Termin. Geholt wird mit „Termine holen“ und von selbst
   beim Öffnen der App, wenn der Stand älter als 6 Stunden ist. Lässt der Kalender-Server das Laden im Browser nicht zu: Datei
   herunterladen und wählen, oder über die **GitHub-Ablage** von selbst holen. „Auftrag für Gemini“ erklärt der KI die Schreibweise und die Kürzel der Stände. Die geholten Termine bleiben auf

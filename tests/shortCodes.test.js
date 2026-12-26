@@ -33,19 +33,29 @@ describe('Kürzel der Stammdaten', () => {
     [null, 'x', [], { weapon: ['A'] }, { weapon: { w1: 5, w2: '-' }, extra: { a: 'B' } }].forEach(raw => expect(sanitizeShortCodes(raw)).toEqual(empty));
     expect(sanitizeShortCodes({ range: { r1: 'fsv' } }).range).toEqual({ r1: 'FSV' });
   });
-  it('Liste: Kaliber je einmal über alle Waffen, Wertungsmodi nur mit Scheibe', () => {
+  it('Liste: Kaliber je einmal über alle Waffen, Wertungsmodi mit ihrer Scheibe (null = ohne)', () => {
     const items = listCodeItems(refs);
     expect(items.caliber.map(c => c.id).sort()).toEqual(['22lr', '9x19']);
-    expect(items.profile.map(p => p.id)).not.toContain('ohne');
     expect(items.profile[0].target.id).toBe('tg_precision');
+    expect(items.profile.find(p => p.id === 'ohne').target).toBeNull();
   });
   it('Vorschläge aus Namen und Maßen, Belegtes mit Nummer', () => {
     const s = suggested();
     expect(s.weapon).toEqual({ w1: 'CS2', w2: 'G17', w3: 'G172' });
     expect(s.caliber).toEqual({ '9x19': '9', '22lr': '22' });
     expect(s.range).toEqual({ r1: 'FSV', r2: 'SS', r3: 'HAL' });
-    expect(Object.values(s.profile).sort()).toEqual(['LP10', 'LP11', 'LP12', 'P10', 'P10B', 'P11', 'S10', 'S11']); // Nutzer 2026-12-25
+    expect(Object.values(s.profile).sort()).toEqual(['LP10', 'LP11', 'LP12', 'P10', 'P10B', 'P11', 'R10', 'S10', 'S11']); // Nutzer 2026-12-25
     expect(s.ammo.a1).toBe('TF124');
+  });
+  it('IPSC, Fallscheiben und „ohne Scheibe“: eigenes Kürzel, aber keine Scheibenkarte (Nutzer 2026-12-26)', () => {
+    const other = { ...refs, profiles: [...refs.profiles, ...sanitizeScoringProfileList([
+      { id: 'mi', name: 'IPSC Minor', mode: 'ipsc' }, { id: 'ma', name: 'IPSC Major', mode: 'ipsc', ipscFactor: 'major' }, { id: 'fs', name: 'Fallscheiben', mode: 'plates' }
+    ])] };
+    const next = adoptSuggestions(codes, resolveShortCodes(codes, other));
+    expect(next.profile).toMatchObject({ mi: 'IPMI', ma: 'IPMA', fs: 'FS', ohne: 'R10' });
+    expect(findByShortCode(next, 'profile', 'ipmi', other)).toBe('mi');
+    ['IPMI', 'FS', 'R10'].forEach(code => expect(cardFromKey(`CS2-K-FSV-25-${code}`, next, other)).toBeNull());
+    expect(renameCards([makeCard({ profileId: 'ohne' })], next, other).renamed).toEqual([]); // Scheibe nachträglich entfernt: Karte behält ihren Namen
   });
   it('Vorschläge aus bisherigen Karten-Kürzeln (Waffe-Kaliber-Stand-Distanz)', () => {
     const s = suggested({}, [makeCard({ name: 'CS2-K-VER-25' }), makeCard({ id: 'k2', name: 'X-Y-Z-99' })]);

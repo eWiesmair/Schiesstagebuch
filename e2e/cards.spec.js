@@ -96,20 +96,43 @@ test('Kürzel: Vorschläge, Ändern benennt Karten um, Verwechselbares gesperrt,
   await backToList(page);
   await page.click('#masterCodes .collapse-toggle');
   const code = (name) => page.getByRole('textbox', { name: `Kürzel ${name}`, exact: true });
+  const group = (kind) => page.locator(`#codeGroup_${kind}`);
+  const missing = page.locator('#codeMissingList');
+  // Fehlende oben, offen; vergebene je Art in einer zugeklappten Gruppe
+  await expect(missing).toContainText('Vereinshaus OstSchießstand');
+  await expect(missing).toContainText('IPSC MinorWertungsmodus');
+  await expect(code('Teststand Nord')).toBeHidden();
+  await group('range').locator('summary').click();
   await expect(code('Teststand Nord')).toHaveValue('TN'); // mit der Karte vergeben
   await expect(code('Vereinshaus Ost')).toHaveValue('');
   await expect(code('Vereinshaus Ost')).toHaveAttribute('placeholder', 'VO');
-  await expect(page.locator('#masterCodes .collapse-summary')).toContainText('offen');
+  await expect(page.locator('#masterCodes .collapse-summary')).toContainText('fehlen');
 
   await code('Vereinshaus Ost').fill('tn');
   await code('Vereinshaus Ost').press('Tab');
   await expect(page.locator('#codeError')).toContainText('Teststand Nord');
   await expect(code('Vereinshaus Ost')).toHaveValue('');
-  await page.click('#btnAdoptCodes');
+  // ✓ übernimmt einen Vorschlag, eigenes Kürzel mit Tab weiter in die nächste Zeile, der Knopf alle übrigen
+  await page.getByRole('button', { name: 'Vorschlag VO für Vereinshaus Ost übernehmen' }).click();
+  await expect(group('range')).toContainText('Vereinshaus Ost');
+  await expect(missing).not.toContainText('Vereinshaus Ost');
   await expect(code('Vereinshaus Ost')).toHaveValue('VO');
-  await expect(page.locator('#btnAdoptCodes')).toBeHidden();
+  await code('Fallscheiben').fill('fall');
+  await code('Fallscheiben').press('Tab');
+  await expect(missing).not.toContainText('Fallscheiben');
+  await expect(page.getByRole('button', { name: 'Vorschlag IPMI für IPSC Minor übernehmen' })).toBeFocused();
+  await page.click('#btnAdoptCodes');
+  await expect(page.locator('#codeMissing')).toBeHidden();
+  await group('profile').locator('summary').click();
+  await expect(code('IPSC Minor')).toHaveValue('IPMI');
+  await expect(code('Fallscheiben')).toHaveValue('FALL');
+  // Kürzel entfernt: wieder oben
+  await code('Fallscheiben').fill('');
+  await code('Fallscheiben').press('Tab');
+  await expect(missing).toContainText('Fallscheiben');
 
   // Kaliber gilt für alle Karten damit
+  await group('caliber').locator('summary').click();
   await code('9 mm').fill('k');
   await code('9 mm').press('Tab');
   await expect(page.locator('#toast')).toContainText('1 Karte mit neuem Kürzel');
@@ -119,6 +142,8 @@ test('Kürzel: Vorschläge, Ändern benennt Karten um, Verwechselbares gesperrt,
   await page.click('#homeTileMaster');
   await expect(page.locator('#cardList')).toContainText('G17-K-TN-25-P10');
   await page.click('#masterCodes .collapse-toggle');
+  await expect(code('9 mm')).toBeHidden(); // nach dem Öffnen der App wieder zugeklappt
+  await group('caliber').locator('summary').click();
   await expect(code('9 mm')).toHaveValue('K');
 
   // Schlüssel ohne angelegte Karte: Eintrag aus den fünf Teilen
