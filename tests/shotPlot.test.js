@@ -13,12 +13,11 @@ import { describeShotPlotImage, hasShotPlotImage } from '../src/js/core/canvas/p
 import { buildPlotFilename } from '../src/js/core/format.js';
 
 const tpl = (id) => sanitizeTarget(TARGET_TEMPLATES.find(t => t.id === id));
-const geo = (id) => getTargetGeometry(tpl(id));
-const P = geo('tg_precision_x');
-const P11 = geo('tg_precision_11');
-const D = geo('tg_duel_x');
-const L = geo('tg_lp_mitte');
-const ringState = (extra = {}) => createNewEditorState({ scoringMode: 'rings', targetType: 'target', target: tpl('tg_precision_x'), ...extra });
+const P = getTargetGeometry(tpl('tg_precision'));
+const P11 = getTargetGeometry(tpl('tg_precision'), 'plus');
+const D = getTargetGeometry(tpl('tg_duel'));
+const L = getTargetGeometry(tpl('tg_lp'));
+const ringState = (extra = {}) => createNewEditorState({ scoringMode: 'rings', targetType: 'target', target: tpl('tg_precision'), ...extra });
 
 describe('Scheibenmaße', () => {
   it('Präzision: Zehn r 25 mm, Ringabstand 25 mm, Ring 1 = 250 mm', () => {
@@ -31,16 +30,16 @@ describe('Scheibenmaße', () => {
     expect(ringRadius(D, 10)).toBe(50);
     expect(ringRadius(D, 5)).toBe(250);
   });
-  it('Trefferbild mit jeder Scheibe mit Maßen (Ringwertung), nicht ohne Maße', () => {
-    expect(getPlotFace(ringState()).id).toBe('tg_precision_x');
-    expect(getPlotFace(ringState({ target: tpl('tg_duel_11') }))).toMatchObject({ id: 'tg_duel_11', ringMax: 11, innerToken: '11' });
-    expect(getPlotFace(ringState({ target: tpl('tg_lp_12') }))).toMatchObject({ top: 11, ringMax: 12, innerToken: '12' });
-    expect(getPlotFace(ringState({ target: tpl('tg_lp_mitte') }))).toMatchObject({ top: 11, ringMax: 11, innerToken: 'X' });
-    expect(getPlotFace(ringState({ target: tpl('tg_rings_10') }))).toBeNull();
-    expect(getPlotFace(ringState({ targetType: 'wild', target: null }))).toBeNull(); // alte Wildscheibe: Ringe 0–10 ohne Maße
+  it('Trefferbild mit jeder Scheibe (Ringwertung), nicht ohne Scheibe', () => {
+    expect(getPlotFace(ringState()).id).toBe('tg_precision');
+    expect(getPlotFace(ringState({ target: tpl('tg_duel'), innerScoring: 'plus' }))).toMatchObject({ id: 'tg_duel', ringMax: 11, innerToken: '11' });
+    expect(getPlotFace(ringState({ target: tpl('tg_lp'), innerScoring: 'plus' }))).toMatchObject({ top: 11, ringMax: 12, innerToken: '12' });
+    expect(getPlotFace(ringState({ target: tpl('tg_lp') }))).toMatchObject({ top: 11, ringMax: 11, innerToken: 'X' });
+    expect(getPlotFace(ringState({ target: null, innerScoring: 'x' }))).toBeNull();
+    expect(getPlotFace(ringState({ targetType: 'wild', target: null, innerScoring: undefined }))).toBeNull(); // alte Wildscheibe: Ringe 0–10 ohne Maße
     expect(getPlotFace(createNewEditorState({ scoringMode: 'ipsc' }))).toBeNull();
     // alte Einträge: Art + Höchstwert → Vorlage
-    expect(getPlotFace(cloneSessionToEditor({ targetFace: 'lp', ringMax: 12 })).id).toBe('tg_lp_12');
+    expect(getPlotFace(cloneSessionToEditor({ targetFace: 'lp', ringMax: 12 }))).toMatchObject({ id: 'tg_lp', ringMax: 12 });
   });
 });
 
@@ -77,13 +76,13 @@ describe('Ringwert aus Lage und Kaliber', () => {
     expect(scoreShot(P11, 0, 0, 9).token).toBe('11');
     expect(scoreShot(P11, 0, -18, 9).token).toBe('10');
     expect(scoreShot(P11, 0, 16, 9).borderline.options).toEqual(['11', '10']);
-    expect(scoreShot(geo('tg_lp_12'), 0, 0, 4.5).token).toBe('12');
+    expect(scoreShot(getTargetGeometry(tpl('tg_lp'), 'plus'), 0, 0, 4.5).token).toBe('12');
     expect(scoreShot(L, 0, 0, 4.5).token).toBe('X');
     expect(isSamePlotValue(P, 'X', '11')).toBe(true);
     expect(isSamePlotValue(P, '10', '11')).toBe(false);
   });
   it('eigene Scheibe ohne Innenzehner: Mitte zählt den höchsten Ring', () => {
-    const own = getTargetGeometry(sanitizeTarget({ name: 'Eigene', scaled: true, rings: 5, topDiameter: 20, ringWidth: 10, innerDiameter: 0 }));
+    const own = getTargetGeometry(sanitizeTarget({ name: 'Eigene', rings: 5, topDiameter: 20, ringWidth: 10, innerDiameter: 0 }));
     expect(scoreShot(own, 0, 0, 4.5).token).toBe('5');
     expect(scoreShot(own, 0, 15, 4.5).token).toBe('4');
   });
@@ -102,7 +101,7 @@ describe('Ringwert aus Lage und Kaliber', () => {
     expect(scoreShot(L, 0, -17.5, 4.5).borderline).toEqual({ options: ['10', '9'], gap: 0.3 });
     expect(scoreShot(L, 0, -18.5, 4.5).borderline).toBeNull();
     // ohne Kaliber-Angabe: 4,5 mm
-    expect(getPlotCaliberMm(ringState({ target: tpl('tg_lp_mitte') }))).toBe(4.5);
+    expect(getPlotCaliberMm(ringState({ target: tpl('tg_lp') }))).toBe(4.5);
     expect(getPlotCaliberMm(ringState())).toBe(DEFAULT_CALIBER_MM);
     expect(getPlotCaliberMm({ scoringMode: 'ipsc' })).toBe(DEFAULT_CALIBER_MM);
   });
@@ -161,8 +160,8 @@ describe('Lagen im Datenmodell', () => {
     const st = cloneSessionToEditor(src);
     expect(st.shotPlots).toEqual([{ r: 0, s: 0, x: 40, y: 10 }]);
     expect(st.plotCaliberMm).toBe(5.6);
-    expect(cloneSessionToEditor({ ...src, target: tpl('tg_lp_12') }).shotPlots).toEqual([{ r: 0, s: 0, x: 40, y: 10 }]);
-    expect(cloneSessionToEditor({ ...src, target: tpl('tg_rings_10') }).shotPlots).toEqual([]);
+    expect(cloneSessionToEditor({ ...src, target: tpl('tg_lp'), innerScoring: 'plus' }).shotPlots).toEqual([{ r: 0, s: 0, x: 40, y: 10 }]);
+    expect(cloneSessionToEditor({ ...src, target: null }).shotPlots).toEqual([]);
     expect(cloneSessionToEditor({ ...src, sessionType: 'dryfire' }).shotPlots).toEqual([]);
     const noPlots = cloneSessionToEditor({ ...src, shotPlots: [] });
     expect(noPlots.plotCaliberMm).toBe('');
@@ -255,19 +254,18 @@ describe('Treffer-Link', () => {
   it('Auftrag nennt Karten mit Kürzel und Scheibe, nie Waffe oder Stand', () => {
     expect(buildPhotoInstructions(base)).not.toContain('karte');
     expect(buildPhotoInstructions(base)).toContain('&datum=DATUM&t=');
-    const cards = [{ name: 'K1', targetId: 'tg_duel_x', weaponId: 'w', rangeId: 'r' }];
-    const text = buildPhotoInstructions(base, undefined, cards);
+    const cards = [{ name: 'K1', profileId: 'p', weaponId: 'w', rangeId: 'r' }];
+    const text = buildPhotoInstructions(base, undefined, cards, [{ id: 'p', mode: 'rings', targetId: 'tg_duel', innerScoring: 'x' }]);
     expect(text).toContain('Meine Karten: K1 (scheibe=duell).');
     expect(text).toContain('&serie=SERIE&karte=KARTE&datum=DATUM&t=');
     expect(text).toContain('· karte = Kürzel der Karte');
   });
   it('Auftrag beschreibt die Scheiben aus den Stammdaten (je Kürzel mit Radien und Wertungen)', () => {
     const text = buildPhotoInstructions(base);
-    expect(text).toContain('- praezision („Präzision 1–10 + X“, „Präzision 1–11“): Ringe 1–10');
+    expect(text).toContain('- praezision („Präzision“): Ringe 1–10');
     expect(text).toContain('Innenzehner 12,5 mm · 10 = 25 mm · 7 = 100 mm (Rand des Spiegels)');
     expect(text).toContain('Wertungen: 1–11 + X (max=11), 1–12 (max=12)');
-    expect(text).not.toContain('ringe'); // Scheiben ohne Maße fehlen
-    const own = buildPhotoInstructions(base, [sanitizeTarget({ name: 'Meine 25', code: 'meine', scaled: true, rings: 10, topDiameter: 40, ringWidth: 20, innerDiameter: 0, blackFrom: 0 })]);
+    const own = buildPhotoInstructions(base, [sanitizeTarget({ name: 'Meine 25', code: 'meine', rings: 10, topDiameter: 40, ringWidth: 20, innerDiameter: 0, blackFrom: 0 })]);
     expect(own).toContain('- meine („Meine 25“): Ringe 1–10, ohne schwarzen Spiegel. Radius ab Mitte: 10 = 20 mm · jeder weitere Ring +20 mm · 1 = 200 mm');
     expect(own).not.toContain('praezision');
   });
@@ -297,38 +295,42 @@ describe('Treffer-Link aus eingefügtem Text', () => {
 
 describe('Eintrag für den Treffer-Link', () => {
   const today = '2026-12-23';
-  const targets = ['tg_precision_x', 'tg_precision_11', 'tg_duel_x'].map(tpl);
+  const targets = ['tg_precision', 'tg_duel'].map(tpl);
   const open = (extra = {}) => ringState({ withFormat: true, date: today, ...extra });
   const link = (extra = {}) => ({ code: '', ringMax: null, ...extra });
   const prepare = (state, l, extra = {}) => prepareStateForLink(state, l, { targets, today, ...extra });
 
-  it('offener Eintrag passt nur von heute, mit Ablauf und Scheibe mit Maßen', () => {
+  it('offener Eintrag passt nur von heute, mit Ablauf und Scheibe', () => {
     expect(acceptsLinkShots(open(), today)).toBe(true);
     expect(acceptsLinkShots(open({ date: '2026-12-01' }), today)).toBe(false);
     expect(acceptsLinkShots(open({ withFormat: false }), today)).toBe(false);
-    expect(acceptsLinkShots(open({ target: tpl('tg_rings_10') }), today)).toBe(false);
+    expect(acceptsLinkShots(open({ target: null, innerScoring: 'x' }), today)).toBe(false);
     expect(acceptsLinkShots(open({ sessionType: 'dryfire' }), today)).toBe(false);
   });
   it('offener Eintrag geht weiter; andere Scheibe nur, solange er leer ist', () => {
     const empty = open();
     expect(prepare(empty, link({ code: 'praezision', ringMax: 11 }))).toBe(empty);
-    expect(empty.target.id).toBe('tg_precision_11');
+    expect(empty).toMatchObject({ target: { id: 'tg_precision' }, innerScoring: 'plus', ringMax: 11 });
     const started = open({ rounds: [['9', '', '', '', '']] });
     expect(prepare(started, link({ code: 'duell' }))).toBe(started);
-    expect(started.target.id).toBe('tg_precision_x');
+    expect(started.target.id).toBe('tg_precision');
   });
   it('sonst neuer Eintrag von heute mit denselben Einstellungen und der Scheibe aus dem Link', () => {
     const old = open({ date: '2026-12-01', sessionType: 'competition', rounds: [['9', '', '', '', '']] });
     const next = prepare(old, link({ code: 'duell' }));
     expect(next).not.toBe(old);
-    expect(next).toMatchObject({ date: today, sessionType: 'competition', withFormat: true, target: { id: 'tg_duel_x' } });
+    expect(next).toMatchObject({ date: today, sessionType: 'competition', withFormat: true, target: { id: 'tg_duel' } });
     expect(next.rounds.flat().every(v => !v)).toBe(true);
     expect(old.rounds[0][0]).toBe('9');
   });
   it('Wertungsmodus mit dieser Scheibe geht vor; ohne eigene Scheibe gilt die eingebaute Vorlage', () => {
-    const profiles = [{ id: 'sp_duell', mode: 'rings', targetId: 'tg_duel_x', targetType: 'target', ipscFactor: 'minor', sortRoundHitsDesc: false, showXCount: true }];
-    expect(prepare(open(), link({ code: 'duell' }), { profiles })).toMatchObject({ scoringProfileId: 'sp_duell', target: { id: 'tg_duel_x' } });
+    const profiles = [{ id: 'sp_duell', mode: 'rings', targetId: 'tg_duel', innerScoring: 'x', targetType: 'target', ipscFactor: 'minor', sortRoundHitsDesc: false, showXCount: true }];
+    expect(prepare(open(), link({ code: 'duell' }), { profiles })).toMatchObject({ scoringProfileId: 'sp_duell', target: { id: 'tg_duel' } });
     expect(prepare(open(), link({ code: 'lp' }), { targets: [] }).target.code).toBe('lp');
+    // Höchstwert im Link wählt den Modus mit diesen Punkten; fehlt einer, gelten sie nur im Eintrag
+    const two = [...profiles, { ...profiles[0], id: 'sp_duell11', innerScoring: 'plus' }];
+    expect(prepare(open(), link({ code: 'duell', ringMax: 11 }), { profiles: two })).toMatchObject({ scoringProfileId: 'sp_duell11', ringMax: 11 });
+    expect(prepare(open(), link({ code: 'duell', ringMax: 11 }), { profiles })).toMatchObject({ scoringProfileId: '', ringMax: 11 });
   });
 });
 

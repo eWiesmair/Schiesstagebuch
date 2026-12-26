@@ -1,16 +1,18 @@
-// Stammdaten: Scheiben – Abmessungen (maßstabsgetreu, für Trefferbild und Foto-Auswertung) und Punktewertung.
-// Gleiche Kreise können verschieden gewertet werden (z. B. Präzision „1–10 + X“ oder „1–11“): je Wertung eine Scheibe.
-// Ohne Maße („Ringe 0–5“) gibt eine Scheibe nur den Höchstwert vor (kein Trefferbild).
+// Stammdaten: Scheiben – nur Abmessungen (maßstabsgetreu, für Trefferbild und Foto-Auswertung).
+// Wie viele Punkte es gibt, legt der Wertungsmodus fest (core/profiles.js; Nutzer 2026-12-26): „Punkte“ einer Ringwertung sind
+// { innerScoring, ringMax } – hier stehen auch die Regeln dazu, weil sie von der Innenzone der Scheibe abhängen.
+// Ältere Daten, in denen die Scheibe noch wertete, wandelt core/scoringSplit.js um.
 import { cleanText, formatPlain } from './format.js';
 import { clampInt, createId, parseDecimal, roundTo, sanitizeList } from './util.js';
 
 const MAX_TARGET_RINGS = 20;
-const MIN_TARGET_RING_MAX = 1;
-const MAX_TARGET_RING_MAX = 20;
+const MIN_RING_MAX = 1;
+const MAX_RING_MAX = 20;
+const DEFAULT_RING_MAX = 10;
 const MAX_TARGET_MM = 1000;
 
-/** Wertung der inneren Zone (Innenzehner/Mitte): „x“ = X, zählt wie der höchste Ring · „plus“ = eigene Zahl (höchster Ring + 1). */
-const INNER_SCORING = ['x', 'plus'];
+/** Punkte der inneren Zone (Innenzehner/Mitte): „x“ = X, zählt wie der höchste Ring · „plus“ = eigene Zahl (höchster Ring + 1). */
+export const INNER_SCORING = ['x', 'plus'];
 
 const round1 = (v) => roundTo(v, 1);
 
@@ -39,67 +41,42 @@ export function targetCodeFromName(name) {
 /**
  * Vorlagen mit üblichen Scheiben (Maße als Durchmesser bzw. Ringbreite in mm):
  * - Präzision: ISSF 25-m-Präzision / 50-m-Pistole – 10er Ø 50, Ringbreite 25, Innenzehner Ø 25, Spiegel 7–10
- * - Duell: ISSF 25-m-Duell/Schnellfeuer – 10er Ø 100, Ringbreite 40, Innenzehner Ø 50, Spiegel 5–10
+ * - Schnellfeuer: ISSF 25-m-Duell/Schnellfeuer – 10er Ø 100, Ringbreite 40, Innenzehner Ø 50, Spiegel 5–10
  * - Luftpistole 12-kreisig (z. B. Scheibendruck Schmid 1020 SN): Ringe 1–11 + Mitte, alle 5 mm breit,
  *   11er Ø 20, Mitte Ø 10, Spiegel 10–11 (Maße aus einem Foto abgeleitet)
  * - Luftpistole 10 m (ISSF): 10er Ø 11,5, Ringbreite 8, Innenzehner Ø 5, Spiegel 7–10
  */
-const PRECISION = { scaled: true, rings: 10, topDiameter: 50, ringWidth: 25, innerDiameter: 25, blackFrom: 7, caliber: 9, innerLabel: 'Innenzehner', code: 'praezision' };
-const DUEL = { scaled: true, rings: 10, topDiameter: 100, ringWidth: 40, innerDiameter: 50, blackFrom: 5, caliber: 9, innerLabel: 'Innenzehner', code: 'duell' };
-const LP12 = { scaled: true, rings: 11, topDiameter: 20, ringWidth: 5, innerDiameter: 10, blackFrom: 10, caliber: 4.5, innerLabel: 'Mitte', code: 'lp' };
-const LP10 = { scaled: true, rings: 10, topDiameter: 11.5, ringWidth: 8, innerDiameter: 5, blackFrom: 7, caliber: 4.5, innerLabel: 'Innenzehner', code: 'lp10' };
-
 export const TARGET_TEMPLATES = [
-  { id: 'tg_precision_x', name: 'Präzision 1–10 + X', ...PRECISION, innerScoring: 'x' },
-  { id: 'tg_precision_11', name: 'Präzision 1–11', ...PRECISION, innerScoring: 'plus' },
-  { id: 'tg_duel_x', name: 'Schnellfeuer 1–10 + X', ...DUEL, innerScoring: 'x' },
-  { id: 'tg_duel_11', name: 'Schnellfeuer 1–11', ...DUEL, innerScoring: 'plus' },
-  { id: 'tg_lp_mitte', name: 'Luftpistole 1–11 + X', ...LP12, innerScoring: 'x' },
-  { id: 'tg_lp_12', name: 'Luftpistole 1–12', ...LP12, innerScoring: 'plus' },
-  { id: 'tg_lp10_x', name: 'Luftpistole 10 m (ISSF) 1–10 + X', ...LP10, innerScoring: 'x' },
-  { id: 'tg_rings_10', name: 'Ringe 0–10 (ohne Maße)', scaled: false, ringMax: 10, innerLabel: 'Innenzehner', code: 'ringe' }
+  { id: 'tg_precision', name: 'Präzision', code: 'praezision', innerLabel: 'Innenzehner', rings: 10, topDiameter: 50, ringWidth: 25, innerDiameter: 25, blackFrom: 7, caliber: 9 },
+  { id: 'tg_duel', name: 'Schnellfeuer', code: 'duell', innerLabel: 'Innenzehner', rings: 10, topDiameter: 100, ringWidth: 40, innerDiameter: 50, blackFrom: 5, caliber: 9 },
+  { id: 'tg_lp', name: 'Luftpistole', code: 'lp', innerLabel: 'Mitte', rings: 11, topDiameter: 20, ringWidth: 5, innerDiameter: 10, blackFrom: 10, caliber: 4.5 },
+  { id: 'tg_lp10', name: 'Luftpistole 10 m (ISSF)', code: 'lp10', innerLabel: 'Innenzehner', rings: 10, topDiameter: 11.5, ringWidth: 8, innerDiameter: 5, blackFrom: 7, caliber: 4.5 }
 ];
 
-/** Scheiben beim ersten Start (Kopie der Vorlagen). */
+/** Eingebaute Scheiben (Kopie der Vorlagen). */
 export function defaultTargets() {
   return sanitizeTargetList(TARGET_TEMPLATES);
 }
 
 /**
- * Scheibe prüfen und vervollständigen. Ergebnis:
- * { id, name, code, scaled, ringMax, innerLabel, innerScoring,
- *   rings, topDiameter, ringWidth, innerDiameter, blackFrom, caliber }  (Maße nur bei scaled, sonst null)
- * ringMax ist bei maßstabsgetreuen Scheiben abgeleitet: Ringe (innen „X“) bzw. Ringe + 1 (innen eigene Zahl).
+ * Scheibe prüfen und vervollständigen: { id, name, code, innerLabel, rings, topDiameter, ringWidth, innerDiameter, blackFrom, caliber }.
+ * Scheiben alter Form ohne Maße (scaled: false) sind keine mehr → null.
  */
 export function sanitizeTarget(raw) {
-  if (!raw || typeof raw !== 'object') return null;
+  if (!raw || typeof raw !== 'object' || raw.scaled === false) return null;
   const name = cleanText(raw.name, 60);
   if (!name) return null;
-  const scaled = Boolean(raw.scaled);
-  const innerLabel = cleanText(raw.innerLabel, 20) || 'Innenzehner';
-  const code = targetCodeFromName(raw.code) || targetCodeFromName(name) || 'scheibe';
-  const base = { id: cleanText(raw.id, 80) || newTargetId(), name, code, scaled, innerLabel };
-  if (!scaled) {
-    return {
-      ...base,
-      ringMax: clampInt(raw.ringMax, MIN_TARGET_RING_MAX, MAX_TARGET_RING_MAX, 10),
-      innerScoring: 'x',
-      rings: null, topDiameter: null, ringWidth: null, innerDiameter: null, blackFrom: null, caliber: null
-    };
-  }
   const rings = clampInt(raw.rings, 1, MAX_TARGET_RINGS, 10);
-  const innerScoring = INNER_SCORING.includes(raw.innerScoring) ? raw.innerScoring : 'x';
   const topDiameter = num(raw.topDiameter, 0.5, MAX_TARGET_MM, 50);
-  const ringWidth = num(raw.ringWidth, 0.5, MAX_TARGET_MM, 25);
-  const innerDiameter = num(raw.innerDiameter, 0, topDiameter, 0);
   return {
-    ...base,
-    ringMax: Math.min(MAX_TARGET_RING_MAX, innerScoring === 'plus' && innerDiameter > 0 ? rings + 1 : rings),
-    innerScoring: innerDiameter > 0 ? innerScoring : 'x',
+    id: cleanText(raw.id, 80) || newTargetId(),
+    name,
+    code: targetCodeFromName(raw.code) || targetCodeFromName(name) || 'scheibe',
+    innerLabel: cleanText(raw.innerLabel, 20) || 'Innenzehner',
     rings,
     topDiameter,
-    ringWidth,
-    innerDiameter,
+    ringWidth: num(raw.ringWidth, 0.5, MAX_TARGET_MM, 25),
+    innerDiameter: num(raw.innerDiameter, 0, topDiameter, 0),
     blackFrom: clampInt(raw.blackFrom, 0, rings, 0), // 0 = ohne schwarzen Spiegel
     // fehlendes Kaliber = übliches 9 mm (nicht die Untergrenze 4 mm wie bei den übrigen leeren Maßen)
     caliber: isBlank(raw.caliber) ? DEFAULT_TARGET_CALIBER : num(raw.caliber, 4, 13, DEFAULT_TARGET_CALIBER)
@@ -110,14 +87,46 @@ export function sanitizeTargetList(list) {
   return sanitizeList(list, sanitizeTarget, { newId: newTargetId });
 }
 
+/* ------------------------------ Punkte einer Ringwertung ------------------------------ */
+
 /**
- * Maße für Zeichnung und Ringberechnung (Radien in mm) oder null (ohne Maße):
+ * Gültige Punkte { innerScoring, ringMax } zu einer Scheibe: Der Höchstwert ergibt sich aus den Ringen (Innenzone „X“) bzw. ist
+ * eins höher (Innenzone eigene Zahl, nur mit Innenzone). Ohne Scheibe (target null) gilt der angegebene Höchstwert, X zählt wie er.
+ */
+export function resolveScoring(target, { innerScoring = 'x', ringMax = DEFAULT_RING_MAX } = {}) {
+  if (!target) return { innerScoring: 'x', ringMax: clampInt(ringMax || DEFAULT_RING_MAX, MIN_RING_MAX, MAX_RING_MAX, DEFAULT_RING_MAX) };
+  const plus = innerScoring === 'plus' && target.innerDiameter > 0;
+  return { innerScoring: plus ? 'plus' : 'x', ringMax: Math.min(MAX_RING_MAX, plus ? target.rings + 1 : target.rings) };
+}
+
+/** Kurzbeschreibung der Punkte: „1–10 + X“, „1–11“, ohne Innenzone „1–10“, ohne Scheibe „0–5“. */
+export function describeScoring(target, scoring) {
+  const { innerScoring, ringMax } = resolveScoring(target, scoring);
+  if (!target) return `0–${ringMax}`;
+  return innerScoring === 'plus' || !target.innerDiameter ? `1–${ringMax}` : `1–${ringMax} + X`;
+}
+
+/** Scheibe mit Punkten in einem Namen: „Präzision 1–11“, ohne Scheibe „Ringe 0–10“ (steht die Wertung schon im Namen, nur dieser). */
+export function describeScoredTarget(target, scoring) {
+  const points = describeScoring(target, scoring);
+  if (!target) return `Ringe ${points}`;
+  return target.name.endsWith(points) ? target.name : `${target.name} ${points}`;
+}
+
+/** Mögliche Punkte einer Scheibe: mit Innenzone als X oder als eigene Zahl, sonst nur eine. */
+export function scoringOptions(target) {
+  return (target && target.innerDiameter > 0 ? INNER_SCORING : ['x']).map(innerScoring => resolveScoring(target, { innerScoring }));
+}
+
+/**
+ * Maße für Zeichnung und Ringberechnung (Radien in mm) oder null (ohne Scheibe):
  * { id, top, rTop, step, rX, blackFrom, border, caliber, ringMax, innerToken }. blackFrom > top = ohne Spiegel.
  * border = Abstand zur Ringlinie, ab dem ein Treffer als Grenzfall gilt (ein Zehntel der Ringbreite, höchstens 2 mm).
  * innerToken = Eintrag für Innenzehner/Mitte: „X“ (zählt wie der höchste Ring) bzw. die Zahl (höchster Ring + 1).
  */
-export function getTargetGeometry(target) {
-  if (!target || !target.scaled) return null;
+export function getTargetGeometry(target, innerScoring = 'x') {
+  if (!target || !target.rings) return null;
+  const scoring = resolveScoring(target, { innerScoring });
   return {
     id: target.id,
     top: target.rings,
@@ -127,72 +136,23 @@ export function getTargetGeometry(target) {
     blackFrom: target.blackFrom || target.rings + 1,
     border: Math.min(2, round1(target.ringWidth / 10)),
     caliber: target.caliber,
-    ringMax: target.ringMax,
-    innerToken: target.innerScoring === 'plus' && target.innerDiameter > 0 ? String(target.rings + 1) : 'X'
+    ringMax: scoring.ringMax,
+    innerToken: scoring.innerScoring === 'plus' ? String(target.rings + 1) : 'X'
   };
 }
 
-/** Kurzbeschreibung der Wertung: „1–10 + X“, „1–11“, „1–11 + X“ (Mitte als X gezählt), „0–5“. */
-export function describeTargetScoring(target) {
-  if (!target) return '';
-  if (!target.scaled) return `0–${target.ringMax}`;
-  if (!target.innerDiameter) return `1–${target.rings}`;
-  return target.innerScoring === 'plus' ? `1–${target.ringMax}` : `1–${target.rings} + X`;
-}
-
-/** Eine Zeile für Listen: Wertung und Maße. */
+/** Eine Zeile für Listen: Maße und Ringe. */
 export function describeTarget(target) {
   if (!target) return '';
-  const scoring = describeTargetScoring(target);
-  if (!target.scaled) return `Wertung ${scoring} · ohne Maße (kein Trefferbild)`;
   const outer = target.topDiameter + 2 * (target.rings - 1) * target.ringWidth;
-  return `Wertung ${scoring} · Ø ${formatPlain(round1(outer))} mm, Ringbreite ${formatPlain(target.ringWidth)} mm`;
+  return `Ø ${formatPlain(round1(outer))} mm, Ringbreite ${formatPlain(target.ringWidth)} mm · ${target.rings} Ringe`;
 }
 
-/* ------------------- Verwendung in Wertungsmodus und Eintrag ------------------- */
-
-// Bisherige feste Scheiben (bis zum Umbau auf Stammdaten): Art → Vorlage je Höchstwert
-const LEGACY_FACE_TEMPLATES = {
-  precision: { 10: 'tg_precision_x', 11: 'tg_precision_11' },
-  duel: { 10: 'tg_duel_x', 11: 'tg_duel_11' },
-  lp: { 11: 'tg_lp_mitte', 12: 'tg_lp_12' }
-};
-const LEGACY_DEFAULT = { precision: 'tg_precision_x', duel: 'tg_duel_x', lp: 'tg_lp_mitte' };
-const templateById = (id) => TARGET_TEMPLATES.find(t => t.id === id);
-
-/** Vorlage für einen Wertungsmodus alter Form (Zielscheiben-Icon und Art), Wild u. a. → „Ringe 0–10“. */
-export function legacyProfileTargetId(targetType, face) {
-  return targetType === 'target' && LEGACY_DEFAULT[face] ? LEGACY_DEFAULT[face] : 'tg_rings_10';
-}
-
-/**
- * Scheibe eines Eintrags alter Form (ohne gespeicherte Scheibe): Art + Höchstwert → passende Vorlage;
- * Höchstwerte ohne Vorlage (Sonderwerte) → Standard-Vorlage der Art; Wild/ohne Art → Scheibe ohne Maße 0–Höchstwert.
- */
-export function legacySessionTarget(targetType, face, ringMax) {
-  if (targetType === 'target' && LEGACY_FACE_TEMPLATES[face]) {
-    return sanitizeTarget(templateById(LEGACY_FACE_TEMPLATES[face][ringMax] || LEGACY_DEFAULT[face]));
-  }
-  if (ringMax === 10) return sanitizeTarget(templateById('tg_rings_10'));
-  return sanitizeTarget({ id: `tg_rings_${ringMax}`, name: `Ringe 0–${ringMax}`, scaled: false, ringMax, code: 'ringe' });
-}
-
-/**
- * Scheibe eines Eintrags mit Ringwertung: gespeicherte Kopie, sonst aus alter Form abgeleitet
- * (Zielscheibe + Art + Höchstwert). Zielscheibe ohne Art = Präzision.
- */
-export function resolveSessionTarget(src, targetType) {
-  const own = src && sanitizeTarget(src.target);
-  if (own) return own;
-  const face = targetType === 'target' ? ((src && src.targetFace) || 'precision') : '';
-  return legacySessionTarget(targetType, face, clampInt(src && src.ringMax, MIN_TARGET_RING_MAX, MAX_TARGET_RING_MAX, 10));
-}
-
-/** Symbol in Grafik/Wasserzeichen: 'duel' | 'lp' | 'precision' (nach Kürzel bzw. Maßen). */
+/** Symbol in Grafik/Wasserzeichen: 'duel' | 'lp' | 'precision' (nach Kürzel bzw. Maßen; ohne Scheibe Präzision). */
 export function iconFaceForTarget(target) {
   if (!target) return 'precision';
   if (target.code === 'duell' || target.code === 'duel') return 'duel';
-  if (target.code.startsWith('lp') || (target.scaled && target.rings > 10)) return 'lp';
+  if (target.code.startsWith('lp') || target.rings > 10) return 'lp';
   return 'precision';
 }
 
@@ -202,12 +162,8 @@ export function getInnerLabel(target) {
   return { long, short: long === 'Innenzehner' ? 'X' : long };
 }
 
-/**
- * Scheibe zu einem Foto-Link: gleiches Kürzel, bei Angabe des Höchstwerts dieser, sonst bevorzugt „als X“.
- * preferId: diese Scheibe nehmen, wenn sie passt (z. B. die des offenen Eintrags).
- */
-export function findTargetForLink(targets, code, ringMax = null, preferId = '') {
-  const list = (targets || []).filter(t => t.scaled && (!code || t.code === code));
-  const fit = list.filter(t => !ringMax || t.ringMax === ringMax);
-  return fit.find(t => t.id === preferId) || fit.find(t => t.innerScoring === 'x') || fit[0] || null;
-}
+/** Schlüssel der Maße: gleich = dieselbe Scheibe (Name, Kennung und Bezeichnung der Innenzone zählen nicht). */
+export const geometryKey = (t) => [t.rings, t.topDiameter, t.ringWidth, t.innerDiameter, t.blackFrom, t.caliber].join('|');
+
+/** Vorlage mit genau diesen Maßen oder null */
+export const templateForGeometry = (target) => TARGET_TEMPLATES.find(t => geometryKey(t) === geometryKey(target)) || null;

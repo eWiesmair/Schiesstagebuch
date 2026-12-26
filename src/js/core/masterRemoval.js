@@ -2,7 +2,7 @@
 // Wertungsmodus, Scheibenkarte, Verein, Behördenkontakt).
 // - Gesperrt, solange ein anderer Stammdatensatz davon abhängt und sonst unbrauchbar würde
 //   (Waffe/Optik/Munition in einer Kombination, Scheibe in einem Wertungsmodus mit Ringwertung,
-//   Waffe/Schießstand/Scheibe in einer Scheibenkarte).
+//   Waffe/Schießstand/Wertungsmodus in einer Scheibenkarte).
 // - Gespeicherte Einträge sperren nicht: sie behalten ihre Angaben (ID und Name); die Rückfrage nennt die Anzahl.
 // Rückfrage und Rückgängig: ui/master/common.js (confirmRemoveMaster) über ui/dialogs.js (deleteWithUndo).
 import { comboLabel } from './combos.js';
@@ -17,8 +17,8 @@ const REMOVAL_RULES = {
   ammo: { sessionKey: 'ammoId', comboKey: 'ammoId' },
   optic: { comboKey: 'opticId' },
   range: { sessionKey: 'rangeId', cardKey: 'rangeId' },
-  profile: { sessionProfile: true },
-  target: { profileTarget: true, cardKey: 'targetId' },
+  profile: { sessionProfile: true, cardKey: 'profileId' },
+  target: { profileTarget: true },
   card: {},
   combo: {},
   club: {},

@@ -103,11 +103,11 @@ test('Treffer-Link beim Start der App', async ({ page }) => {
   expect((await rowTiles(page, 0)).every(t => t.trim() === '–')).toBe(true); // Abbrechen übernimmt nichts
 });
 
-test('Bewerb per Link mit max=11: Scheibe „Präzision 1–11“, Innenzehner wird als 11 eingetragen, Art bleibt Bewerb', async ({ page }) => {
+test('Bewerb per Link mit max=11: Wertung 1–11, Innenzehner wird als 11 eingetragen, Art bleibt Bewerb', async ({ page }) => {
   await page.click('#homeTileEditor');
   await visible(page, 'viewEditor');
   await page.click('#sessionTypeButtons [data-session-type="competition"]');
-  await expect(page.locator('#sessionTargetName')).toHaveText('Scheibe: Präzision 1–10 + X');
+  await expect(page.locator('#sessionTargetName')).toHaveText('Präzision · Wertung 1–10 + X');
   await page.click('#tabBtnHits');
   await visible(page, 'btnOpenShotPlot');
   await page.evaluate((h) => { location.hash = h; }, LINK_SERIES_1.replace('kal=9', 'max=11&kal=9'));
@@ -117,8 +117,7 @@ test('Bewerb per Link mit max=11: Scheibe „Präzision 1–11“, Innenzehner w
   await page.click('#btnPlotApply');
   await page.click('#tabBtnSetup');
   await expect(page.locator('#sessionTypeButtons [data-session-type="competition"]')).toHaveAttribute('aria-checked', 'true');
-  await expect(page.locator('#sessionTargetName')).toHaveText('Scheibe: Präzision 1–11');
-  await expect(page.locator('#sessionTargetHint')).toContainText('Höchstwert 11');
+  await expect(page.locator('#sessionTargetName')).toHaveText('Präzision · Wertung 1–11');
   // Weiterer Link mit anderer Wertung: Eintrag hat schon Treffer → Scheibe bleibt, Hinweis
   await page.evaluate((h) => { location.hash = h; }, '#treffer?v=1&scheibe=praezision&max=10&kal=9&t=0,0');
   await visible(page, 'shotPlotModal');
@@ -137,7 +136,7 @@ test('Luftpistole per Link: neuer Eintrag mit LP-Scheibe, Mitte als X (1–11 + 
   await expect(page.locator('#plotStats')).toContainText('1 Grenzfall');
   await page.click('#btnPlotApply');
   await page.click('#tabBtnSetup');
-  await expect(page.locator('#sessionTargetName')).toHaveText('Scheibe: Luftpistole 1–11 + X');
+  await expect(page.locator('#sessionTargetName')).toHaveText('Luftpistole · Wertung 1–11 + X');
 });
 
 test('Luftpistole per Link mit Wertung max=12: Mitte wird als 12 eingetragen', async ({ page }) => {
@@ -147,7 +146,7 @@ test('Luftpistole per Link mit Wertung max=12: Mitte wird als 12 eingetragen', a
   await expect(page.locator('#plotStats')).toContainText('Runde 01: 23 Ringe');
   await page.click('#btnPlotApply');
   await page.click('#tabBtnSetup');
-  await expect(page.locator('#sessionTargetName')).toHaveText('Scheibe: Luftpistole 1–12');
+  await expect(page.locator('#sessionTargetName')).toHaveText('Luftpistole · Wertung 1–12');
 });
 
 test('Trefferbild von Hand: antippen, auswählen, löschen; Tastenfeld leert die Lage', async ({ page }) => {

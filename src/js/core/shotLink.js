@@ -1,18 +1,18 @@
 // Treffer per Link übernehmen (z. B. aus einer Fotoauswertung in der Claude- oder Gemini-App):
 //   …/Schiesstagebuch.html#treffer?v=1&scheibe=praezision&max=11&kal=9&serie=2&t=-12.5,30;40,-5;3,-8
 // scheibe: Kürzel einer Scheibe aus den Stammdaten (praezision, duell, lp …);
-// max (optional): Höchstwert der Wertung (z. B. 11 = Innenzehner zählt 11) – wählt unter Scheiben mit gleichem Kürzel.
+// max (optional): Höchstwert der Wertung (z. B. 11 = Innenzehner zählt 11) – wählt den Wertungsmodus zur Scheibe.
 // t: Treffer als „x,y“ in mm ab Scheibenmitte (x rechts, y oben), mit „;“ getrennt.
 // karte (optional): Kürzel der Scheibenkarte neben der Scheibe (core/cards.js) – bestimmt den Eintrag;
 // datum (optional): Tag des Fotos (JJJJ-MM-TT), sonst heute.
 // Die Daten stehen nach dem „#“ und werden daher nicht an den Server übertragen.
 import { MAX_RING_MAX, MAX_ROUNDS, MAX_SHOTS_PER_ROUND, MIN_RING_MAX } from './constants.js';
-import { normalizeCardCode } from './cards.js';
+import { normalizeCardCode, resolveCard } from './cards.js';
 import { createNewEditorState, pickTemplateFields } from './model.js';
 import { applyTargetToState } from './profiles.js';
 import { isShootingSession } from './sessionType.js';
 import { getPlotFace, MAX_PLOT_MM, normalizeCaliberMm, ringRadius } from './shotPlot.js';
-import { defaultTargets, describeTargetScoring, findTargetForLink, getTargetGeometry, targetCodeFromName } from './targets.js';
+import { defaultTargets, describeScoring, getTargetGeometry, scoringOptions, targetCodeFromName } from './targets.js';
 import { cleanText, formatMm1, formatShortDate, isIsoDate } from './format.js';
 import { parseDecimal } from './util.js';
 
@@ -101,19 +101,24 @@ export function parseShotLink(hash) {
 
 /* ------------------------------- Eintrag für den Import ------------------------------- */
 
-// Scheibe aus den Stammdaten passend zum Link (Kürzel, Höchstwert) setzen – über einen Wertungsmodus mit
-// dieser Scheibe, sonst direkt. Ohne eigene Scheibe dieser Art (z. B. neue App ohne Scheiben) gilt die eingebaute
+// Scheibe und Punkte passend zum Link (Kürzel, Höchstwert) setzen – über einen Wertungsmodus mit
+// dieser Scheibe, sonst direkt. Ohne passenden Höchstwert gelten die Punkte des Eintrags. Ohne eigene Scheibe dieser Art (z. B. neue App ohne Scheiben) gilt die eingebaute
 // Vorlage – sie steckt dann nur im Eintrag, Stammdaten werden nicht angelegt. Sonst bleibt der Eintrag unverändert.
 function setLinkTarget(state, { code, ringMax }, targets, profiles) {
-  const current = state.scoringMode === 'rings' && state.target && state.target.scaled ? state.target : null;
+  const current = state.scoringMode === 'rings' ? state.target : null;
   const wanted = code || (current && current.code) || 'praezision';
-  const preferId = current ? current.id : '';
-  const find = (list, prefer = '') => findTargetForLink(list, wanted, ringMax, prefer) || findTargetForLink(list, wanted, null, prefer);
-  const target = find(targets, preferId) || find(defaultTargets());
-  if (target) applyTargetToState(state, target, profiles, targets);
+  const optionFor = (t) => (ringMax ? scoringOptions(t).find(o => o.ringMax === ringMax) : null);
+  const find = (list) => {
+    const fit = list.filter(t => t.code === wanted).sort((a, b) => (current ? (b.id === current.id) - (a.id === current.id) : 0));
+    return fit.find(optionFor) || fit[0] || null;
+  };
+  const target = find(targets) || find(defaultTargets());
+  if (!target) return;
+  const { innerScoring } = optionFor(target) || (current && current.id === target.id ? state : { innerScoring: '' });
+  applyTargetToState(state, target, { innerScoring, profiles, targets });
 }
 
-/** Passen Treffer aus einem Link in diesen Eintrag? Heute, mit Ablauf und Scheibe mit Maßen. */
+/** Passen Treffer aus einem Link in diesen Eintrag? Heute, mit Ablauf und Scheibe. */
 export function acceptsLinkShots(state, today) {
   return isShootingSession(state) && state.withFormat && Boolean(getPlotFace(state)) && state.date === today;
 }
@@ -123,7 +128,7 @@ export function acceptsLinkShots(state, today) {
  * Einstellungen. Scheibe/Wertung aus dem Link nur, solange der Eintrag noch keine Treffer hat.
  */
 export function prepareStateForLink(state, link, { targets = [], profiles = [], sensor = false, today }) {
-  const fits = (s) => getPlotFace(s) && (!link.code || s.target.code === link.code) && (!link.ringMax || s.target.ringMax === link.ringMax);
+  const fits = (s) => getPlotFace(s) && (!link.code || s.target.code === link.code) && (!link.ringMax || s.ringMax === link.ringMax);
   const next = acceptsLinkShots(state, today) ? state : createNewEditorState({
     ...pickTemplateFields(state, { sensor }), date: today, sessionType: isShootingSession(state) ? state.sessionType : 'training', withFormat: true
   });
@@ -158,10 +163,10 @@ export function buildShotLink(base, { code = 'praezision', ringMax = null, calib
   return `${base}${SHOT_LINK_PREFIX}?${parts.join('&')}`;
 }
 
-/** Eine Zeile je Kürzel: Aufbau, Radien und Wertungen (max) der Scheiben mit diesem Kürzel. */
+/** Eine Zeile je Kürzel: Aufbau, Radien und mögliche Wertungen (max) der Scheibe mit diesem Kürzel. */
 function describeTargetsForPhoto(targets) {
   const groups = new Map();
-  targets.filter(t => t.scaled).forEach(t => {
+  targets.forEach(t => {
     if (!groups.has(t.code)) groups.set(t.code, []);
     groups.get(t.code).push(t);
   });
@@ -175,16 +180,16 @@ function describeTargetsForPhoto(targets) {
     radii.push(`${t.rings} = ${formatMm1(geo.rTop)} mm`);
     if (t.blackFrom && t.blackFrom < t.rings) radii.push(`${t.blackFrom} = ${formatMm1(ringRadius(geo, t.blackFrom))} mm (Rand des Spiegels)`);
     if (t.rings > 1) radii.push(`jeder weitere Ring +${formatMm1(geo.step)} mm`, `1 = ${formatMm1(ringRadius(geo, 1))} mm`);
-    const scorings = list.map(x => `${describeTargetScoring(x)} (max=${x.ringMax})`).join(', ');
+    const scorings = scoringOptions(t).map(o => `${describeScoring(t, o)} (max=${o.ringMax})`).join(', ');
     return `- ${code} („${list.map(x => x.name).join('“, „')}“): Ringe 1–${t.rings}${inner}, ${black}. Radius ab Mitte: ${radii.join(' · ')}. Grenzfall ⚠ unter ${formatMm1(geo.border)} mm. Wertungen: ${scorings}.`;
   }).join('\n');
 }
 
 // Abschnitt über die Scheibenkarten: Kürzel mit der Scheibe der Karte (ohne Waffe und Stand – die kennt nur die App)
-function describeCardsForPhoto(cards, targets) {
+function describeCardsForPhoto(cards, profiles, targets) {
   const list = cards.map(c => {
-    const target = targets.find(t => t.id === c.targetId);
-    return `${c.name}${target && target.scaled ? ` (scheibe=${target.code})` : ''}`;
+    const { target } = resolveCard(c, { profiles, targets });
+    return `${c.name}${target ? ` (scheibe=${target.code})` : ''}`;
   }).join(', ');
   return `
 
@@ -193,16 +198,16 @@ KARTE – auf oder neben der Scheibe kann eine weiße Karte mit QR-Code und gro�
 
 /**
  * Auftrag für ein Claude-Projekt (Projekt-Anweisungen), damit die Antwort einen passenden Link enthält.
- * targets: Scheiben aus den Stammdaten (nur maßstabsgetreue werden beschrieben; ohne Angabe die Vorlagen).
- * cards: Scheibenkarten (ohne Karten entfällt der Teil dazu).
+ * targets: Scheiben aus den Stammdaten (ohne Angabe die Vorlagen).
+ * cards: Scheibenkarten (ohne Karten entfällt der Teil dazu); profiles: Wertungsmodi der Karten.
  */
-export function buildPhotoInstructions(appUrl, targets = defaultTargets(), cards = []) {
+export function buildPhotoInstructions(appUrl, targets = defaultTargets(), cards = [], profiles = []) {
   return `Du wertest Fotos von Pistolen-Zielscheiben für mein Schießtagebuch aus.
 
 SCHEIBE – erkenne sie am Foto (oder ich nenne sie). Kürzel, Aufbau und Maße als Radius ab Mitte:
 ${describeTargetsForPhoto(targets)}
 
-WERTUNG – gleiche Kreise können verschieden gewertet werden (z. B. Innenzehner als X oder als eigene Zahl). Schreibe ich z. B. „bis 11“, „Innenzehner 11“, „Mitte 12“ oder „bis 12“, gib den Höchstwert als max an (mögliche Werte siehe „Wertungen“ oben). Sonst max weglassen – die App nimmt die Wertung des Eintrags.${cards.length ? describeCardsForPhoto(cards, targets) : ''}
+WERTUNG – gleiche Kreise können verschieden gewertet werden (z. B. Innenzehner als X oder als eigene Zahl). Schreibe ich z. B. „bis 11“, „Innenzehner 11“, „Mitte 12“ oder „bis 12“, gib den Höchstwert als max an (mögliche Werte siehe „Wertungen“ oben). Sonst max weglassen – die App nimmt die Wertung des Eintrags.${cards.length ? describeCardsForPhoto(cards, profiles, targets) : ''}
 
 SO GEHST DU VOR
 1. Mitte und Maßstab über die gedruckten Ringlinien bestimmen (nicht über die Ziffern). Bei schräger Aufnahme sind die Ringe Ellipsen – entsprechend entzerren.

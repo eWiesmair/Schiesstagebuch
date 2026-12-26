@@ -3,8 +3,8 @@ import { SESSION_TYPE_PICKER_ORDER, SESSION_TYPES } from '../core/constants.js';
 import { awardResultUnit, COMPETITION_REPORT_MAX, normalizeAwardResult, normalizePlacementNumber } from '../core/competition.js';
 import { filledRuns, getSensorPrefix } from '../core/sensor.js';
 import { clearRows, countHits, countHitsOutside, getTargetPlan, normalizeRounds, normalizeShotCount, reshapeIpscRows, resolveFormat } from '../core/model.js';
-import { describeFormat, describeFormatLong, getRoundsCount, getShotsPerRound, isPlates, isRingMode } from '../core/scoring.js';
-import { describeTarget, getInnerLabel } from '../core/targets.js';
+import { describeFormat, describeFormatLong, getRoundsCount, getShotsPerRound, isPlates, isRingMode, offersX } from '../core/scoring.js';
+import { describeScoring, describeTarget, getInnerLabel } from '../core/targets.js';
 import { canDefineFormat, getSessionType, getSessionTypeConfig, normalizeSessionType } from '../core/sessionType.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
@@ -301,15 +301,14 @@ export function renderDisciplineUI() {
   byId('distanceWrap').classList.toggle('hidden', isIpsc || !cfg.distance);
 }
 
-// Scheibe des Eintrags (aus dem Wertungsmodus): Bild, Wertung, Höchstwert – nur Anzeige, geändert wird über
-// Stammdaten → Wertungsmodi bzw. Scheiben
+// Scheibe und Punkte des Eintrags (aus dem Wertungsmodus) – nur Anzeige, geändert wird über Stammdaten → Wertungsmodi bzw. Scheiben
 function renderSessionTarget() {
-  const target = isRingMode(store.state) ? store.state.target : null;
-  byId('sessionTargetInfo').classList.toggle('hidden', !target);
-  if (!target) return;
-  byId('sessionTargetPreview').innerHTML = renderTargetPreview(target);
-  byId('sessionTargetName').textContent = `Scheibe: ${target.name}`;
-  const inner = target.innerScoring === 'x' && target.scaled && target.innerDiameter > 0
-    ? ` · ${getInnerLabel(target).short} zählt ${target.ringMax}` : '';
-  byId('sessionTargetHint').textContent = `${describeTarget(target)} · Höchstwert ${target.ringMax}${inner}`;
+  const st = store.state;
+  const { target, ringMax } = st;
+  byId('sessionTargetInfo').classList.toggle('hidden', !isRingMode(st));
+  if (!isRingMode(st)) return;
+  byId('sessionTargetPreview').innerHTML = renderTargetPreview(target, { ringMax });
+  byId('sessionTargetName').textContent = `${target ? target.name : 'Ohne Scheibe'} · Wertung ${describeScoring(target, st)}`;
+  const inner = target && offersX(st) && target.innerDiameter > 0 ? ` · ${getInnerLabel(target).short} zählt ${ringMax}` : '';
+  byId('sessionTargetHint').textContent = `${target ? describeTarget(target) : 'Nur Punkte, kein Trefferbild'}${inner}`;
 }

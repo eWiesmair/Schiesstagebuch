@@ -107,7 +107,7 @@ export function bindMasterSections() {
 }
 
 /* --------------------------- Neu zeichnen ---------------------------- */
-// Was eine Liste außer sich selbst noch zeigt (Namen in Kombinationen, Auswahl im Editor, Scheibe im Wertungsmodus).
+// Was eine Liste außer sich selbst noch zeigt (Namen in Kombinationen, Auswahl im Editor, Scheibe im Wertungsmodus, Wertungsmodus der Karte).
 // Jede Liste meldet ihr Zeichnen über registerMasterKind an, der Editor über registerRenderer('editor', …).
 const RENDERERS = new Map();
 const DEPENDENTS = {
@@ -115,7 +115,7 @@ const DEPENDENTS = {
   customAmmo: ['customCombos', 'shortCodes', 'editor'],
   customOptics: ['customCombos'],
   targets: ['scoringProfiles', 'targetCards', 'shortCodes', 'editor'],
-  scoringProfiles: ['editor'],
+  scoringProfiles: ['targetCards', 'shortCodes', 'editor'],
   customRanges: ['targetCards', 'shortCodes', 'editor'],
   targetCards: ['shortCodes'] // Vorschläge aus den Karten
 };

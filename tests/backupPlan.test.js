@@ -292,7 +292,7 @@ describe('Backup einspielen: Schützendaten, Einstellungen, MantisX', () => {
   });
 
   it('Kürzel (shortCodes): Änderungen je Art, Übernahme als Ganzes', () => {
-    const codes = (weapon, range = {}) => ({ weapon, caliber: {}, range, target: {}, ammo: {} });
+    const codes = (weapon, range = {}) => ({ weapon, caliber: {}, range, profile: {}, ammo: {} });
     const file = backup({ shortCodes: codes({ w1: 'CS2', w2: 'G17' }, { r1: 'FSV' }) });
     const current = empty({ settings: { shortCodes: codes({ w1: 'CS2' }, { r1: 'FSV' }) } });
     const res = planBackupRestore(current, file, { nowIso: NOW });

@@ -61,6 +61,10 @@ const ranges = [
 ];
 const [P9, KK, B308] = weapons;
 const [A124, A147, AKK, A168] = ammo;
+const profiles = [
+  ...DEFAULT_SCORING_PROFILES,
+  { ...DEFAULT_SCORING_PROFILES[0], id: 'demo_sp_duel', name: 'Schnellfeuer', targetId: 'tg_duel' }
+];
 const targets = defaultTargets();
 const T = Object.fromEntries(targets.map(t => [t.id, t]));
 
@@ -83,8 +87,11 @@ function buildCombo() {
 
 /* ---------- Einträge ---------- */
 const profile = (id) => {
-  const p = DEFAULT_SCORING_PROFILES.find(x => x.id === id);
-  return { scoringProfileId: p.id, scoringMode: p.mode, targetType: p.targetType, ipscFactor: p.ipscFactor, sortRoundHitsDesc: p.sortRoundHitsDesc, showXCount: p.showXCount };
+  const p = profiles.find(x => x.id === id);
+  return {
+    ...(p.targetId ? { target: T[p.targetId], innerScoring: p.innerScoring } : {}), scoringProfileId: p.id, scoringMode: p.mode,
+    targetType: p.targetType, ipscFactor: p.ipscFactor, sortRoundHitsDesc: p.sortRoundHitsDesc, showXCount: p.showXCount
+  };
 };
 const gun = (w) => ({ weaponId: w.id, weaponName: w.name, weaponCaliber: w.calibers[0], weaponIcon: w.icon });
 const shells = (a) => ({ ammoId: a.id, ammo: a.name });
@@ -99,9 +106,9 @@ function add(daysAgo, state) {
 
 // Ringwertung mit Lage der Treffer: Treffpunkt x/y und Streuung sd in mm (oder radii: feste Abstände zur Mitte, nur die
 // Richtung ist zufällig), Ringwerte aus der Lage
-function rings(daysAgo, { x = 0, y = 0, sd, radii = null, target, series = 4, bullet, ...base }) {
-  const state = createNewEditorState({ ...profile('sp_rings'), ...AT_RANGE, roundsCount: series, shotsPerRound: 5, target: T[target], ...base });
-  const face = getTargetGeometry(state.target);
+function rings(daysAgo, { x = 0, y = 0, sd, radii = null, mode = 'sp_rings', series = 4, bullet, ...base }) {
+  const state = createNewEditorState({ ...profile(mode), ...AT_RANGE, roundsCount: series, shotsPerRound: 5, ...base });
+  const face = getTargetGeometry(state.target, state.innerScoring);
   const place = (i) => {
     if (!radii) return { x: around(x, sd, 1), y: around(y, sd, 1) };
     const angle = 2 * Math.PI * rnd();
@@ -114,21 +121,21 @@ function rings(daysAgo, { x = 0, y = 0, sd, radii = null, target, series = 4, bu
 
 // Pistole 25 m Präzision: wird besser; zwei Munitionen; Training und Bewerb
 list(12, i => rings(3 + i * 15, {
-  ...gun(P9), ...shells(i % 3 === 2 ? A147 : A124), distance: '25m', target: 'tg_precision_x', bullet: 9, x: -6, y: 5, sd: between(30, 66, i, 12),
+  ...gun(P9), ...shells(i % 3 === 2 ? A147 : A124), distance: '25m', bullet: 9, x: -6, y: 5, sd: between(30, 66, i, 12),
   ...(i === 1 ? cup('Demo-Vereinsmeisterschaft', 4, 23, 'Ruhiger Beginn, in der letzten Serie zu hastig abgezogen.') : {}),
   ...(i === 6 ? cup('Demo-Herbstpokal', 11, 31) : {})
 }));
 // Pistole 25 m Schnellfeuer: gleichbleibend mit kleinen Schwankungen
 const WOBBLE = [1, 0.88, 1.1, 0.94, 1.08, 0.9, 1.04];
 const STEADY = list(20, () => Math.hypot(gauss(), gauss()) * 46);
-list(7, i => rings(8 + i * 21, { ...gun(P9), ...shells(A124), distance: '25m', target: 'tg_duel_x', bullet: 9, radii: STEADY.map(r => r * WOBBLE[i]) }));
+list(7, i => rings(8 + i * 21, { ...gun(P9), ...shells(A124), distance: '25m', mode: 'demo_sp_duel', bullet: 9, radii: STEADY.map(r => r * WOBBLE[i]) }));
 // Büchse 100 m: Streuung gleich, Treffpunkt nach rechts oben gewandert (Visierkorrektur)
 list(10, i => rings(5 + i * 17, {
-  ...gun(B308), ...shells(A168), distance: '100m', target: 'tg_precision_x', bullet: 7.8, series: 3, sd: 15, x: i < 5 ? 38 : 3, y: i < 5 ? 33 : 2,
+  ...gun(B308), ...shells(A168), distance: '100m', bullet: 7.8, series: 3, sd: 15, x: i < 5 ? 38 : 3, y: i < 5 ? 33 : 2,
   ...(i === 7 ? cup('Demo-Cup Langwaffe', 3, 18) : {})
 }));
 // KK-Pistole: zu wenige Einträge für eine Einschätzung
-list(2, i => rings(30 + i * 12, { ...gun(KK), ...shells(AKK), distance: '25m', target: 'tg_precision_x', bullet: 5.6, sd: 38 }));
+list(2, i => rings(30 + i * 12, { ...gun(KK), ...shells(AKK), distance: '25m', bullet: 5.6, sd: 38 }));
 
 // Fallscheiben: Trefferquote steigt
 list(6, i => add(12 + i * 24, {
@@ -186,19 +193,19 @@ list(2, i => add(6 + i * 20, createNewEditorState({
 // Weiterbildung und Siegerehrung
 add(60, createNewEditorState({ sessionType: 'course', competitionName: 'Demo-Kurs Erste Hilfe am Schießstand', ...AT_RANGE, competitionReport: 'Vier Stunden mit praktischen Übungen.' }));
 add(40, createNewEditorState({
-  ...profile('sp_rings'), target: T.tg_precision_x, sessionType: 'ceremony', competitionName: 'Demo-Landescup Gesamtwertung', ...AT_RANGE, ...gun(P9), distance: '25m',
+  ...profile('sp_rings'), sessionType: 'ceremony', competitionName: 'Demo-Landescup Gesamtwertung', ...AT_RANGE, ...gun(P9), distance: '25m',
   placement: 5, participants: 38, awardResult: 1068, awardMax: 1200, shotCount: 120
 }));
 
 /* ---------- Kürzel und Scheibenkarte ---------- */
-const refs = { weapons, ranges, targets, ammo };
+const refs = { weapons, ranges, profiles, targets, ammo };
 const shortCodes = adoptSuggestions({}, resolveShortCodes({}, refs));
-const card = { id: 'demo_t_1', rangeId: ranges[0].id, weaponId: P9.id, caliber: '9 mm', distance: '25m', targetId: 'tg_precision_x' };
+const card = { id: 'demo_t_1', rangeId: ranges[0].id, weaponId: P9.id, caliber: '9 mm', distance: '25m', profileId: 'sp_rings' };
 
 /* ---------- Termine ---------- */
 // Titel wie in Outlook (core/appointments.js), Kürzel von oben; der erste ist am Tag des Ladens und lässt sich gleich starten
 const STAND = shortCodes.range[ranges[0].id];
-const keyOf = (weapon, caliber, distance) => buildCardKey({ rangeId: ranges[0].id, weaponId: weapon.id, caliber, distance, targetId: 'tg_precision_x' }, resolveShortCodes(shortCodes, refs)).key;
+const keyOf = (weapon, caliber, distance) => buildCardKey({ rangeId: ranges[0].id, weaponId: weapon.id, caliber, distance, profileId: 'sp_rings' }, resolveShortCodes(shortCodes, refs)).key;
 const appointments = [
   [0, '18:00', `Training - ${keyOf(P9, '9 mm', '25m')}`],
   [5, '17:30', `Training - ${keyOf(B308, '.308 Win', '100m')}`],
@@ -212,7 +219,7 @@ const appointments = [
 
 /* ---------- Datei ---------- */
 const demo = {
-  app: 'SchiessTagebuch', kind: 'demo', schemaVersion: 1,
+  app: 'SchiessTagebuch', kind: 'demo', schemaVersion: 2,
   settings: { mantisEnabled: true, laserEnabled: true, ballisticsEnabled: true, appointmentsEnabled: true, shortCodes },
   shooterProfile: { name: 'Demo-Schütze', city: 'Musterdorf', country: 'Österreich' },
   customWeapons: weapons.map(w => ({ ...w, ...WEAR[w.id] })), customAmmo: ammo, customOptics: optics, customCombos: [buildCombo()], customRanges: ranges,
@@ -221,7 +228,7 @@ const demo = {
     id: 'demo_b_1', date: '@-120', type: 'check', authority: 'Demo-Behörde', subject: 'Überprüfung der Verwahrung', result: 'ok', updatedAt: '@-120T12:00:00.000Z'
   }],
   targetCards: [{ ...card, name: buildCardKey(card, resolveShortCodes(shortCodes, refs)).key }],
-  scoringProfiles: DEFAULT_SCORING_PROFILES, targets, appointments,
+  scoringProfiles: profiles, targets, appointments,
   entries
 };
 // Ein Datensatz je Zeile: Änderungen bleiben im Git lesbar

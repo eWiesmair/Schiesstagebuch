@@ -19,10 +19,10 @@ export const SHARE_FIELD_LABELS = {
   manufacturer: 'Hersteller', product: 'Produkt', caliber: 'Kaliber', bulletType: 'Geschossart', bulletWeight: 'Geschossgewicht',
   velocityClass: 'Geschwindigkeitsklasse', velocity: 'Geschwindigkeit', velocityUnit: 'Einheit Geschwindigkeit',
   articleNo: 'Artikelnummer', lotNo: 'Losnummer', packSize: 'Packungsgröße', remark: 'Bemerkung',
-  code: 'Kennung', scaled: 'Maßstabsgetreu', ringMax: 'Höchstwert', innerLabel: 'Bezeichnung Mitte', innerScoring: 'Wertung Mitte',
+  code: 'Kennung', ringMax: 'Höchstwert', innerLabel: 'Bezeichnung Mitte', innerScoring: 'Punkte',
   rings: 'Ringe', topDiameter: 'Durchmesser (mm)', ringWidth: 'Ringbreite (mm)', innerDiameter: 'Innenzehner (mm)',
   blackFrom: 'Spiegel ab Ring',
-  mode: 'Wertung', ipscFactor: 'IPSC-Faktor', targetType: 'Zielscheiben-Art', targetId: 'Scheibe',
+  mode: 'Wertung', ipscFactor: 'IPSC-Faktor', targetType: 'Zielscheiben-Art', targetId: 'Scheibe', profileId: 'Wertungsmodus',
   sortRoundHitsDesc: 'Treffer absteigend sortieren', showXCount: 'Innenzehner zählen'
 };
 
@@ -58,8 +58,8 @@ export const FIELD_LABELS = {
 };
 export const fieldLabel = (field) => FIELD_LABELS[field] || SHARE_FIELD_LABELS[field] || field;
 
-// Wert für die Anzeige; Verweise (Waffe, Optik, Munition, Scheibe, Schießstand) mit Namen; Objekte/Listen von Objekten nur als „vorhanden“
-// refs: { weapons, optics, ammo, targets, ranges } (Listen zum Nachschlagen der Namen)
+// Wert für die Anzeige; Verweise (Waffe, Optik, Munition, Scheibe, Wertungsmodus, Schießstand) mit Namen; Objekte/Listen von Objekten nur als „vorhanden“
+// refs: { weapons, optics, ammo, targets, profiles, ranges } (Listen zum Nachschlagen der Namen)
 export function formatValue(field, value, refs = {}) {
   if (field === 'truing') {
     const t = sanitizeTruing(value);
@@ -68,7 +68,9 @@ export function formatValue(field, value, refs = {}) {
     return t.at ? `${v} (${formatShortDate(t.at)})` : v;
   }
   if (field === 'maintenance' || field === 'shotsBefore') return formatMaintenanceValue(field, value);
-  const refList = { weaponId: refs.weapons, opticId: refs.optics, ammoId: refs.ammo, targetId: refs.targets, rangeId: refs.ranges }[field];
+  const refList = { weaponId: refs.weapons, opticId: refs.optics, ammoId: refs.ammo, targetId: refs.targets, profileId: refs.profiles, rangeId: refs.ranges }[field];
+  if (field === 'targetId' && !value) return 'ohne Scheibe';
+  if (field === 'innerScoring') return { x: 'Innenzone als X', plus: 'Innenzone als eigene Zahl' }[value] || '—';
   if (refList) {
     const rec = refList.find(r => r.id === value);
     return rec ? rec.name : (value ? 'unbekannt' : '—');

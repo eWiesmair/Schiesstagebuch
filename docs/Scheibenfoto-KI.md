@@ -5,22 +5,22 @@ Die KI wertet das Foto einer Serie aus und antwortet mit einem Link. Ein Tipp da
 **Gemini-App** (Skill) mit dem vorhandenen Abo. Es gibt keinen API-Schlüssel, keinen Server und keine Zusatzkosten. In die
 App kommen nur die Trefferlagen, das Foto bleibt bei Claude bzw. Gemini.
 
-Voraussetzung: Training oder Bewerb mit Ablauf und ein Wertungsmodus mit Ringwertung, dessen **Scheibe Maße hat**
+Voraussetzung: Training oder Bewerb mit Ablauf und ein Wertungsmodus mit Ringwertung und **Scheibe**
 (Stammdaten → Scheiben, im Wertungsmodus gewählt). Gleiche Kreise können verschieden gewertet werden – dafür gibt es je
-Wertung eine eigene Scheibe. Vorlagen:
+Wertung einen eigenen Wertungsmodus, die Scheibe bleibt dieselbe. Vorlagen:
 
-| Scheibe (Kürzel) | Wertungen (Scheiben) | Maße |
+| Scheibe (Kennung) | Punkte im Wertungsmodus (Höchstwert) | Maße |
 |---|---|---|
-| Präzision (`praezision`) | „Präzision 1–10 + X“ (Höchstwert 10), „Präzision 1–11“ (11) | ISSF 25-m-Präzision, Ringabstand 25 mm |
-| Schnellfeuer/Duell (`duell`) | „Schnellfeuer 1–10 + X“ (10), „Schnellfeuer 1–11“ (11) | ISSF Duell, Ringabstand 40 mm |
-| Luftpistole 12-kreisig (`lp`) | „Luftpistole 1–11 + X“ (11), „Luftpistole 1–12“ (12) | alle Ringe 5 mm breit, Mitte Ø 10 mm, 1er Ø 120 mm (Scheibendruck Schmid 1020 SN) |
-| Luftpistole 10 m ISSF (`lp10`) | „Luftpistole 10 m (ISSF) 1–10 + X“ (10) | 10er Ø 11,5 mm, Ringabstand 8 mm |
+| Präzision (`praezision`) | 1–10 + X (10) oder 1–11 (11) | ISSF 25-m-Präzision, Ringabstand 25 mm |
+| Schnellfeuer/Duell (`duell`) | 1–10 + X (10) oder 1–11 (11) | ISSF Duell, Ringabstand 40 mm |
+| Luftpistole 12-kreisig (`lp`) | 1–11 + X (11) oder 1–12 (12) | alle Ringe 5 mm breit, Mitte Ø 10 mm, 1er Ø 120 mm (Scheibendruck Schmid 1020 SN) |
+| Luftpistole 10 m ISSF (`lp10`) | 1–10 + X (10) oder 1–11 (11) | 10er Ø 11,5 mm, Ringabstand 8 mm |
 
-Eigene Scheiben (Maße, Kürzel, Wertung) lassen sich unter Stammdaten → Scheiben anlegen; gepflegte Scheiben bringt **Einstellungen → Sicherung → Importieren → „Vorlage laden“** mit (nur online); Scheiben ohne Maße (z. B.
-Wildscheibe 0–5) geben nur den Höchstwert vor und haben kein Trefferbild. Bei „+ X“ trägt die App den
+Eigene Scheiben (Maße, Kennung) lassen sich unter Stammdaten → Scheiben anlegen; gepflegte Scheiben bringt **Einstellungen → Sicherung → Importieren → „Vorlage laden“** mit (nur online); ein Wertungsmodus ohne Scheibe
+(z. B. 0–5) hat nur einen Höchstwert und kein Trefferbild. Bei „+ X“ trägt die App den
 Innenzehner bzw. die Mitte als „X“ ein (zählt wie der höchste Ring), bei „1–11“ bzw. „1–12“ als Zahl 11 bzw. 12. Die KI
-erkennt die Scheibe am Foto (`scheibe=` = Kürzel); die Wertung kommt aus dem Eintrag oder aus der Nachricht („bis 11“,
-„Mitte 12“ → Link mit `max=`, wählt die Scheibe mit diesem Höchstwert). Die Luftpistolen-Maße sind aus einem Foto
+erkennt die Scheibe am Foto (`scheibe=` = Kennung); die Wertung kommt aus dem Eintrag oder aus der Nachricht („bis 11“,
+„Mitte 12“ → Link mit `max=`, wählt die Punkte mit diesem Höchstwert). Die Luftpistolen-Maße sind aus einem Foto
 abgeleitet (5-mm-Raster) – mit Lineal prüfen. Am Android-Handy öffnet der Link die installierte App direkt.
 
 ## Einmalig einrichten
@@ -52,34 +52,34 @@ Text in einem Codeblock. „Anzeigen“ zeigt den Text zum Nachlesen.
    - Falsch erkannte Treffer verschieben (ziehen), löschen oder fehlende antippen.
 6. **Übernehmen**, und bei der nächsten Serie weiter ab Schritt 1. Am Ende wie gewohnt **Speichern**.
 
-Welcher Eintrag bekommt die Treffer? Ein Eintrag von **heute** im Editor (Ringwertung mit Scheibe mit Maßen) wird
+Welcher Eintrag bekommt die Treffer? Ein Eintrag von **heute** im Editor (Ringwertung mit Scheibe) wird
 fortgesetzt, auch ein schon gespeicherter. Sonst legt die App einen neuen Eintrag mit den bisherigen Einstellungen an
 (Waffe, Munition, Stand, Ablauf). Ist noch ein unpassender, ungespeicherter Eintrag offen, fragt die App vorher nach.
-Passt die Scheibe aus dem Link (Kürzel, `max`) nicht und hat der Eintrag noch keine Treffer, wechselt die App auf die
+Passt die Scheibe aus dem Link (Kennung, `max`) nicht und hat der Eintrag noch keine Treffer, wechselt die App auf die
 passende Scheibe – über einen Wertungsmodus mit dieser Scheibe, sonst direkt. Mit Treffern bleibt die Scheibe (Hinweis).
 
 Fotos ohne Netz am Stand: später zu Hause an Claude bzw. Gemini schicken; die Links funktionieren jederzeit.
 
 ## Scheibenkarten: der richtige Eintrag von selbst
 
-Eine **Scheibenkarte** steht für eine fertige Kombination aus Waffe, Kaliber, Schießstand, Distanz und Scheibe (optional
+Eine **Scheibenkarte** steht für eine fertige Kombination aus Waffe, Kaliber, Schießstand, Distanz und Wertungsmodus (optional
 Munition). Sie liegt ausgedruckt neben den Ringen im Bild; die KI liest das große **Kürzel** (z. B. „CS2-K-FSV-25-P10“) und
 gibt es im Link als `karte` weiter.
 
-Das Kürzel setzt die App zusammen: **Waffe-Kaliber-Stand-Distanz-Scheibe**, immer fünf Teile, Distanz bis 9999 m. Die Teile stehen
+Das Kürzel setzt die App zusammen: **Waffe-Kaliber-Stand-Distanz-Wertungsmodus**, immer fünf Teile, Distanz bis 9999 m. Die Teile stehen
 unter **Stammdaten → Kürzel** (je bis zu 6 Buchstaben und Ziffern; graue sind Vorschläge). Ändert sich eines, heißen die
 Karten damit sofort um und die App sagt, wie viele neu zu drucken sind. Soll niemand die Waffe erkennen, dort ein neutrales
 Kürzel vergeben. Der Schlüssel gilt auch ohne angelegte Karte (Link, QR-Code), sofern alle Teile vergeben sind.
 
-1. **Stammdaten → Scheibenkarten → „+ Neue Karte“**: Stand, Waffe, Kaliber, Distanz und Scheibe wählen. Das Kürzel
+1. **Stammdaten → Scheibenkarten → „+ Neue Karte“**: Stand, Waffe, Kaliber, Distanz und Wertungsmodus wählen. Das Kürzel
    steht darunter; noch nicht vergebene Teile legt die App beim Speichern an.
 2. **„Druckbogen speichern“**: A4-Bild mit bis zu 10 Karten (85 × 55 mm) und Schnittlinien. In Originalgröße drucken.
 3. **Auftrag neu kopieren** (Einstellungen → Funktionen → KI-Scheibenfoto) und im Claude-Projekt bzw. Gemini-Skill ersetzen – nach
    jeder neuen oder geänderten Karte. Der Auftrag enthält nur Kürzel und Scheibe der Karten, nicht Waffe oder Stand.
 4. Am Stand die Karte so hinlegen, dass sie keinen Ring und keinen Treffer verdeckt, und mitfotografieren.
 
-**Welcher Eintrag bekommt die Treffer?** Der vom selben Tag mit gleichem Stand, gleicher Waffe, gleichem Kaliber, gleicher Distanz
-und Scheibe – zuerst der offene, sonst der zuletzt angelegte im Tagebuch. Andere **Munition** ergibt keinen eigenen
+**Welcher Eintrag bekommt die Treffer?** Der vom selben Tag mit gleichem Stand, gleicher Waffe, gleichem Kaliber, gleicher Distanz,
+Scheibe und Wertung – zuerst der offene, sonst der zuletzt angelegte im Tagebuch. Andere **Munition** ergibt keinen eigenen
 Eintrag, ein anderes **Kaliber** derselben Waffe schon. Passt keiner, legt die App einen neuen Eintrag (Training) mit den
 Angaben der Karte an; Runden und Schüsse kommen vom letzten Eintrag mit derselben Karte. Ein anderer offener,
 ungespeicherter Eintrag wird vorher gespeichert.
@@ -103,7 +103,7 @@ bereitet einen neuen vor.
   Innenzone. Beispiel Präzision: Innenzehn 12,5 mm, 10 = 25 mm, jeder weitere Ring +25 mm, Spiegel bis Ring 7 (100 mm);
   Duell: Innenzehn 25 mm, 10 = 50 mm, +40 mm, Spiegel bis Ring 5 (250 mm). Die 26×26-Scheiben sind der Mittelteil
   dieser Scheiben in Originalgröße.
-- Der Eintrag speichert eine Kopie seiner Scheibe: spätere Änderungen in den Stammdaten ändern gespeicherte Einträge nicht.
+- Der Eintrag speichert eine Kopie seiner Scheibe und seine Punkte: spätere Änderungen in den Stammdaten ändern gespeicherte Einträge nicht.
 - **Linienberührung zählt:** wirksamer Abstand = Abstand der Lochmitte − halber Geschossdurchmesser. Der Ring ist
   der kleinste, dessen Radius ≥ wirksamer Abstand ist.
 - Das Kaliber kommt aus dem Link (`kal`), sonst aus Waffe bzw. Munition (z. B. „9 mm Luger“ → 9, „.22 lr“ → 5,6,
@@ -134,7 +134,7 @@ den Spiegel und alle Treffer, „Ganze Scheibe“ zeigt bis Ring 1.
 |---|---|
 | `v` | Format-Version (1). Höhere Versionen weist die App mit dem Hinweis „App aktualisieren“ ab |
 | `scheibe` | „Kennung im Foto-Link“ der Scheibe aus den Stammdaten (nicht das Karten-Kürzel), z. B. `praezision`, `duell`, `lp` (optional; auch `luftpistole`, `precision`) |
-| `max` | Höchstwert der Wertung (optional), wählt unter Scheiben mit gleichem Kürzel, z. B. `11` = „Präzision 1–11“ |
+| `max` | Höchstwert der Wertung (optional), wählt die Punkte zur Scheibe, z. B. `11` = Präzision 1–11 |
 | `kal` | Geschossdurchmesser in mm (optional, 4–13) |
 | `serie` | Runde 1–20 (optional; ohne: nächste freie Runde) |
 | `karte` | Kürzel der Scheibenkarte (optional), z. B. `CS2-K-FSV-25-P10`; bestimmt den Eintrag |

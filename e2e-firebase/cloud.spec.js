@@ -1045,8 +1045,8 @@ test('Kombination mit Messpunkten und Abgleich, Kürzel und Scheibenkarte kommen
     truing: { kind: 'v0', v0: 318.5, bcFactor: null, at: '2026-11-03', points: 1, prev: null }
   };
 
-  const shortCodes = { weapon: { w1: 'CS2' }, caliber: { '9x19': 'K' }, range: { r1: 'FSV' }, target: { tg_precision_x: 'P10' }, ammo: { a1: 'SB124' } };
-  const card = { id: 'crd_1', name: 'CS2-K-FSV-1000-P10', rangeId: 'r1', weaponId: 'w1', caliber: '9 mm', distance: '1000m', targetId: 'tg_precision_x', ammoId: '' };
+  const shortCodes = { weapon: { w1: 'CS2' }, caliber: { '9x19': 'K' }, range: { r1: 'FSV' }, profile: { sp_rings: 'P10' }, ammo: { a1: 'SB124' } };
+  const card = { id: 'crd_1', name: 'CS2-K-FSV-1000-P10', rangeId: 'r1', weaponId: 'w1', caliber: '9 mm', distance: '1000m', profileId: 'sp_rings', ammoId: '' };
 
   // Gerät A: Datensätze anlegen (direkt in der Datenbank), Cloud einrichten → hochladen
   await openApp(page);

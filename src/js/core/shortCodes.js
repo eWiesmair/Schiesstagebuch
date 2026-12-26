@@ -1,11 +1,13 @@
-// Kürzel der Stammdaten (Nutzer 2026-12-25: „ein Key für alles“): je Waffe, Kaliber, Schießstand, Scheibe und Munition ein kurzes
+// Kürzel der Stammdaten (Nutzer 2026-12-25: „ein Key für alles“): je Waffe, Kaliber, Schießstand, Wertungsmodus und Munition ein kurzes
 // Kürzel. Daraus setzt sich der Schlüssel der Scheibenkarten zusammen – immer fünf Teile:
-// Waffe-Kaliber-Stand-Distanz-Scheibe, z. B. „CS2-K-FSV-25-P10“ (Munition gehört nicht dazu, siehe core/cards.js).
+// Waffe-Kaliber-Stand-Distanz-Wertungsmodus, z. B. „CS2-K-FSV-25-P10“ (Munition gehört nicht dazu, siehe core/cards.js).
 // Gespeichert in einer geteilten Einstellung (shortCodes, core/settings.js) statt an den Datensätzen: So überschreiben weder
 // Vorlage noch Stammdaten-Datei oder ältere App-Versionen die eigenen Kürzel. Reine Funktionen.
 import { normalizeCaliber } from './ammo.js';
 import { normalizeCardCode, normalizeCardDistance, sanitizeCard } from './cards.js';
 import { cleanText, sortByName } from './format.js';
+import { getProfileTarget } from './profiles.js';
+import { resolveScoring } from './targets.js';
 
 export const MAX_SHORT_CODE = 6;
 
@@ -14,7 +16,7 @@ export const SHORT_CODE_KINDS = [
   { kind: 'weapon', label: 'Waffen', one: 'Waffe' },
   { kind: 'caliber', label: 'Kaliber', one: 'Kaliber' },
   { kind: 'range', label: 'Schießstände', one: 'Schießstand' },
-  { kind: 'target', label: 'Scheiben', one: 'Scheibe' },
+  { kind: 'profile', label: 'Wertungsmodi', one: 'Wertungsmodus' },
   { kind: 'ammo', label: 'Munition', one: 'Munition' }
 ];
 export const SHORT_CODE_LABELS = Object.fromEntries(SHORT_CODE_KINDS.map(k => [k.kind, `Kürzel ${k.label}`]));
@@ -28,22 +30,24 @@ export const normalizeShortCode = (raw) => plainText(raw, 40).replace(/[^A-Z0-9]
 // Vergleichsform: O/0 und I/1 gleich (am Foto leicht zu verwechseln)
 const codeKey = (raw) => normalizeShortCode(raw).replace(/O/g, '0').replace(/I/g, '1');
 
-/** { weapon: { <ID>: Kürzel }, caliber: { <normalisiertes Kaliber>: Kürzel }, range, target, ammo }; Ungültiges entfällt. */
+/**
+ * { weapon: { <ID>: Kürzel }, caliber: { <normalisiertes Kaliber>: Kürzel }, range, profile, ammo }; Ungültiges entfällt.
+ * target: Kürzel der Scheiben alter Form (z. B. aus der Cloud) – bleibt nur, bis core/scoringSplit.js sie den Wertungsmodi zuordnet.
+ */
 export function sanitizeShortCodes(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
-  return Object.fromEntries(SHORT_CODE_KINDS.map(({ kind }) => {
-    const map = src[kind] && typeof src[kind] === 'object' && !Array.isArray(src[kind]) ? src[kind] : {};
-    return [kind, Object.fromEntries(Object.entries(map)
-      .map(([id, code]) => [cleanText(id, 80), normalizeShortCode(typeof code === 'string' ? code : '')])
-      .filter(([id, code]) => id && id !== '__proto__' && code))];
-  }));
+  const clean = (map) => Object.fromEntries(Object.entries(map && typeof map === 'object' && !Array.isArray(map) ? map : {})
+    .map(([id, code]) => [cleanText(id, 80), normalizeShortCode(typeof code === 'string' ? code : '')])
+    .filter(([id, code]) => id && id !== '__proto__' && code));
+  const target = clean(src.target);
+  return { ...Object.fromEntries(SHORT_CODE_KINDS.map(({ kind }) => [kind, clean(src[kind])])), ...(Object.keys(target).length ? { target } : {}) };
 }
 
 /**
- * Was ein Kürzel haben kann: { weapon: [{ id, name, rec }], … }. refs: { weapons, ranges, targets, ammo }.
- * Kaliber = alle der Waffen, je Kaliber einmal (Nutzer 2026-12-25: bei allen Waffen gleich); Scheiben nur mit Maßen (Karten).
+ * Was ein Kürzel haben kann: { weapon: [{ id, name, rec }], … }. refs: { weapons, ranges, profiles, targets, ammo }.
+ * Kaliber = alle der Waffen, je Kaliber einmal (Nutzer 2026-12-25: bei allen Waffen gleich); Wertungsmodi nur mit Scheibe (Karten); target: deren Scheibe.
  */
-export function listCodeItems({ weapons = [], ranges = [], targets = [], ammo = [] } = {}) {
+export function listCodeItems({ weapons = [], ranges = [], profiles = [], targets = [], ammo = [] } = {}) {
   const items = (list) => sortByName(list).map(rec => ({ id: rec.id, name: rec.name, rec }));
   const calibers = new Map();
   weapons.forEach(w => (w.calibers || []).forEach(c => {
@@ -52,7 +56,7 @@ export function listCodeItems({ weapons = [], ranges = [], targets = [], ammo = 
   }));
   return {
     weapon: items(weapons), caliber: sortByName([...calibers.values()]), range: items(ranges),
-    target: items(targets.filter(t => t.scaled)), ammo: items(ammo)
+    profile: items(profiles).map(it => ({ ...it, target: getProfileTarget(it.rec, targets) })).filter(it => it.target), ammo: items(ammo)
   };
 }
 
@@ -74,7 +78,7 @@ const SUGGEST = {
     return all.length > 1 ? all : plainText(name).replace(/[^A-Z0-9]/g, '').slice(0, 3);
   },
   // Buchstabe und Höchstwert (Nutzer 2026-12-25): P10, P11, S10, S11, LP10, LP11, LP12
-  target: ({ name, rec }) => `${TARGET_LETTERS[rec.code] || initials(name).replace(/\d/g, '').slice(0, 3)}${rec.ringMax}`,
+  profile: ({ rec, target }) => `${TARGET_LETTERS[target.code] || initials(target.name).replace(/\d/g, '').slice(0, 3)}${resolveScoring(target, rec).ringMax}`,
   ammo: ({ name, rec }) => initials([rec.manufacturer, rec.product, rec.bulletWeight].filter(Boolean).join(' ')) || initials(name)
 };
 
@@ -104,8 +108,10 @@ export function resolveShortCodes(codes, refs, cards = []) {
     const taken = new Set(items[kind].filter(it => own[it.id]).map(it => codeKey(own[it.id])));
     const free = (raw) => {
       const base = normalizeShortCode(raw) || 'X';
-      for (let i = 1; i < 100; i++) {
-        const code = i === 1 ? base : `${base.slice(0, MAX_SHORT_CODE - String(i).length)}${i}`;
+      // Wertungsmodi enden auf den Höchstwert: Buchstabe statt Zahl dahinter (P10, P10B)
+      const suffixes = kind === 'profile' ? [...'BCDEFGHJKLMNPQRSTUVWXYZ'] : Array.from({ length: 98 }, (_, i) => String(i + 2));
+      for (const suffix of ['', ...suffixes]) {
+        const code = `${base.slice(0, MAX_SHORT_CODE - suffix.length)}${suffix}`;
         if (!taken.has(codeKey(code))) return code;
       }
       return '';
@@ -158,9 +164,9 @@ function distanceCode(distance) {
 }
 const parseDistanceCode = (part) => (/^\d{1,4}(?:M\d)?$/.test(part) ? normalizeCardDistance(part.replace('M', '.')) : '');
 
-/** Datensätze einer Karte je Art: { weapon, caliber, range, target } (IDs) */
+/** Datensätze einer Karte je Art: { weapon, caliber, range, profile } (IDs) */
 export const cardCodeIds = (card) => ({
-  weapon: card.weaponId, caliber: normalizeCaliber(card.caliber), range: card.rangeId, target: card.targetId
+  weapon: card.weaponId, caliber: normalizeCaliber(card.caliber), range: card.rangeId, profile: card.profileId
 });
 
 /**
@@ -170,12 +176,12 @@ export const cardCodeIds = (card) => ({
 export function buildCardKey(card, resolved) {
   const ids = cardCodeIds(card);
   const part = (kind) => (resolved[kind] && resolved[kind][ids[kind]]) || null;
-  const [weapon, caliber, range, target] = ['weapon', 'caliber', 'range', 'target'].map(part);
+  const [weapon, caliber, range, profile] = ['weapon', 'caliber', 'range', 'profile'].map(part);
   const distance = distanceCode(card.distance);
-  if (!weapon || !caliber || !range || !target || !distance) return { key: '', added: [] };
+  if (!weapon || !caliber || !range || !profile || !distance) return { key: '', added: [] };
   return {
-    key: [weapon.code, caliber.code, range.code, distance, target.code].join('-'),
-    added: Object.entries({ weapon, caliber, range, target }).filter(([, p]) => !p.stored).map(([kind, p]) => ({ kind, code: p.code }))
+    key: [weapon.code, caliber.code, range.code, distance, profile.code].join('-'),
+    added: Object.entries({ weapon, caliber, range, profile }).filter(([, p]) => !p.stored).map(([kind, p]) => ({ kind, code: p.code }))
   };
 }
 
@@ -215,11 +221,11 @@ export function cardFromKey(text, codes, refs) {
   const name = normalizeCardCode(text);
   const parts = name.split('-');
   if (parts.length !== 5) return null;
-  const [weaponId, caliberId, rangeId, targetId] = [['weapon', 0], ['caliber', 1], ['range', 2], ['target', 4]]
+  const [weaponId, caliberId, rangeId, profileId] = [['weapon', 0], ['caliber', 1], ['range', 2], ['profile', 4]]
     .map(([kind, i]) => findByShortCode(codes, kind, parts[i], refs));
   const weapon = (refs.weapons || []).find(w => w.id === weaponId);
   const caliber = weapon && caliberId ? weapon.calibers.find(c => normalizeCaliber(c) === caliberId) : '';
-  return caliber ? sanitizeCard({ id: 'key', name, weaponId, caliber, rangeId, distance: parseDistanceCode(parts[3]), targetId }) : null;
+  return caliber ? sanitizeCard({ id: 'key', name, weaponId, caliber, rangeId, distance: parseDistanceCode(parts[3]), profileId }) : null;
 }
 
 /** Andere Karte mit derselben Kombination (Munition zählt nicht), sonst null. */

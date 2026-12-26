@@ -39,7 +39,7 @@ export function importShotLink(hash) {
 }
 
 function importWithoutCard(link, on) {
-  if (link.code && !store.targets.some(t => t.scaled && t.code === link.code)) {
+  if (link.code && !store.targets.some(t => t.code === link.code)) {
     showToast(`Scheibe „${link.code}“ fehlt unter Stammdaten → Scheiben – Treffer kommen auf die Scheibe des Eintrags.`);
     link.code = '';
   }
@@ -69,7 +69,7 @@ export function getAppUrl() {
 // Einstellungen → Funktionen: Auftrag für das Claude-Projekt bzw. den Gemini-Skill, Link einfügen
 export function bindShotLinkEvents() {
   const textEl = byId('photoInstructionsText');
-  const fillText = () => { textEl.value = buildPhotoInstructions(getAppUrl(), store.targets, store.targetCards); };
+  const fillText = () => { textEl.value = buildPhotoInstructions(getAppUrl(), store.targets, store.targetCards, store.scoringProfiles); };
   byId('btnShowPhotoInstructions').addEventListener('click', () => {
     fillText();
     textEl.classList.toggle('hidden');

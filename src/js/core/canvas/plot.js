@@ -3,6 +3,7 @@
 import { getRowLabel } from '../scoring.js';
 import { countHits, getTargetPlan } from '../model.js';
 import { formatPlain } from '../format.js';
+import { describeScoredTarget } from '../targets.js';
 import {
   TARGET_COLORS, computeGroupStats, describeOffset, describeTargetFace, getGroupAngles, getPlotCaliberMm, getPlotFace, getViewRadius, normalizeShotPlots
 } from '../shotPlot.js';
@@ -122,7 +123,7 @@ export function describeShotPlotImage(state) {
     ] : [],
     info: [
       `${plots.length} von ${totalHits} Treffern mit Lage`,
-      [target ? `Scheibe ${target.name}` : '', `Kaliber ${formatPlain(getPlotCaliberMm(state))} mm`].filter(Boolean).join('  •  ')
+      [target ? `Scheibe ${describeScoredTarget(target, state)}` : '', `Kaliber ${formatPlain(getPlotCaliberMm(state))} mm`].filter(Boolean).join('  •  ')
     ]
   };
 }

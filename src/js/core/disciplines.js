@@ -10,7 +10,8 @@ import {
   computeGroupCenter, describeOffset, describeSightCorrection, getPlotCaliberMm, getSightCorrection, normalizeShotPlots, parseDistance, scoreShot
 } from './shotPlot.js';
 import { getShotValueForMode } from './stats.js';
-import { getTargetGeometry, resolveSessionTarget } from './targets.js';
+import { resolveSessionScoring } from './scoringSplit.js';
+import { describeScoredTarget, getTargetGeometry } from './targets.js';
 import { analyzeTrend, TREND_MIN_ENTRIES } from './trend.js';
 import { getActiveCaliber } from './weapons.js';
 
@@ -50,18 +51,20 @@ function identify(session, weapons) {
   const name = String(session.weaponName || '').trim();
   const caliber = getActiveCaliber(weapons, session);
   const weaponKey = `${session.weaponId || name.toLowerCase()}|${normalizeCaliber(caliber)}`;
-  const base = { mode, weaponKey, weapon: [name || 'Ohne Waffe', caliber].filter(Boolean).join(' · '), weaponName: name || 'Ohne Waffe', target: null, ringMax: 0 };
+  const base = { mode, weaponKey, weapon: [name || 'Ohne Waffe', caliber].filter(Boolean).join(' · '), weaponName: name || 'Ohne Waffe', target: null, innerScoring: '', ringMax: 0 };
   if (mode === 'ipsc') {
     const factor = session.ipscFactor === 'major' ? 'Major' : 'Minor';
     return { ...base, key: `${weaponKey}|ipsc|${factor}`, title: 'IPSC', subtitle: factor };
   }
   const dist = distanceOf(session);
   if (mode === 'plates') return { ...base, key: `${weaponKey}|plates|${dist.key}`, title: dist.label, subtitle: 'Fallscheiben' };
-  const target = resolveSessionTarget(session, session.targetType);
+  const scoring = resolveSessionScoring(session);
+  const { target, innerScoring, ringMax } = scoring;
   const wild = session.targetType === 'wild';
+  const sheet = describeScoredTarget(target, scoring);
   return {
-    ...base, target, ringMax: target.ringMax, key: `${weaponKey}|rings|${dist.key}|${target.id}|${target.ringMax}${wild ? '|wild' : ''}`,
-    title: dist.label, subtitle: wild ? `${target.name} (Wild)` : target.name
+    ...base, target, innerScoring, ringMax, key: `${weaponKey}|rings|${dist.key}|${target ? target.id : ''}|${ringMax}${wild ? '|wild' : ''}`,
+    title: dist.label, subtitle: wild ? `${sheet} (Wild)` : sheet
   };
 }
 
@@ -73,7 +76,7 @@ function toItem(discipline, session) {
 
 /**
  * Einträge (Training und Bewerb mit Ablauf) nach Disziplin, zuletzt geschossene zuerst. weapons: Stammdaten (für Kaliber).
- * [{ key, mode, weaponKey, weapon („Glock 17 · 9 mm“), weaponName, title („25 m“ bzw. „IPSC“), subtitle (Scheibe), target, ringMax,
+ * [{ key, mode, weaponKey, weapon („Glock 17 · 9 mm“), weaponName, title („25 m“ bzw. „IPSC“), subtitle (Scheibe mit Punkten), target (null = ohne Scheibe), innerScoring, ringMax,
  *    items: [{ session, shots, value, weight }] (älteste zuerst) }] – Beschriftung und Maße vom neuesten Eintrag.
  */
 export function groupByDiscipline(sessions, weapons = []) {
@@ -127,19 +130,19 @@ export function averageValue(items) {
 
 /* ------------------------------ Trefferlage ------------------------------ */
 
-const sameFace = (a, b) => ['rings', 'topDiameter', 'ringWidth', 'innerDiameter'].every(k => a[k] === b[k]);
+const sameFace = (a, b) => Boolean(a) && ['rings', 'topDiameter', 'ringWidth', 'innerDiameter'].every(k => a[k] === b[k]);
 
 /**
  * Treffer mit Lage aus mehreren Einträgen (mm ab Mitte): { face, points: [{ x, y, caliberMm }], groups (je Eintrag ein Treffpunkt),
  * entries (Einträge mit Lage), shots (alle Treffer) } – null ohne Scheibenmaße. Einträge mit anderen Maßen bleiben außen vor.
  */
 export function collectPlot(discipline, items) {
-  const face = discipline.mode === 'rings' ? getTargetGeometry(discipline.target) : null;
+  const face = discipline.mode === 'rings' ? getTargetGeometry(discipline.target, discipline.innerScoring) : null;
   if (!face) return null;
   const groups = [];
   const points = [];
   items.forEach(({ session }) => {
-    if (!session.shotPlots || !session.shotPlots.length || !sameFace(resolveSessionTarget(session, session.targetType), discipline.target)) return;
+    if (!session.shotPlots || !session.shotPlots.length || !sameFace(resolveSessionScoring(session).target, discipline.target)) return;
     const caliberMm = getPlotCaliberMm(session);
     const own = normalizeShotPlots(session.shotPlots, session.rounds).map(({ x, y }) => ({ x, y, caliberMm }));
     if (!own.length) return;

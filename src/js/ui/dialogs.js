@@ -29,11 +29,14 @@ function hideToast() {
   byId('toastAction').onclick = null;
 }
 
-// Optionen: okLabel, cancelLabel, onCancel (bei „Abbrechen“, ✕, Zurück-Taste und Escape – Nutzer, 2026-12-19)
-export function openConfirm(title, message, onConfirm, { okLabel = 'Bestätigen', cancelLabel = 'Abbrechen', onCancel = null } = {}) {
+// Optionen: okLabel, cancelLabel, danger (false = goldener statt roter Knopf, nichts geht verloren), onCancel (bei „Abbrechen“, ✕, Zurück-Taste und Escape – Nutzer, 2026-12-19)
+export function openConfirm(title, message, onConfirm, { okLabel = 'Bestätigen', cancelLabel = 'Abbrechen', danger = true, onCancel = null } = {}) {
   byId('confirmTitle').textContent = title;
   byId('confirmMessage').textContent = message;
-  byId('btnConfirmOk').textContent = okLabel;
+  const ok = byId('btnConfirmOk');
+  ok.textContent = okLabel;
+  for (const c of ['bg-red-500', 'hover:bg-red-400', 'text-white']) ok.classList.toggle(c, danger);
+  for (const c of ['bg-gold-500', 'hover:bg-gold-400', 'text-black']) ok.classList.toggle(c, !danger);
   byId('btnConfirmCancel').textContent = cancelLabel;
   store.confirmCallback = onConfirm;
   store.confirmCancelCallback = onCancel;

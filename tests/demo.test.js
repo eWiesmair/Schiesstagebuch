@@ -50,7 +50,7 @@ describe('Demo-Datei (public/vorlagen/demo.json, node scripts/demo.mjs)', () => 
   });
 
   it('Kürzel sind vergeben und die Scheibenkarte heißt danach', () => {
-    const refs = { weapons: meta.customWeapons, ranges: meta.customRanges, targets: meta.targets, ammo: meta.customAmmo };
+    const refs = { weapons: meta.customWeapons, ranges: meta.customRanges, profiles: meta.scoringProfiles, targets: meta.targets, ammo: meta.customAmmo };
     const resolved = resolveShortCodes(meta.shortCodes, refs);
     expect(Object.values(resolved).flatMap(Object.values).every(c => c.stored)).toBe(true);
     meta.targetCards.forEach(card => expect(buildCardKey(card, resolved)).toEqual({ key: card.name, added: [] }));
@@ -64,7 +64,7 @@ describe('Demo-Datei (public/vorlagen/demo.json, node scripts/demo.mjs)', () => 
   });
 
   it('Termine: verschiedene Arten ab dem Tag des Ladens, alle Titel verständlich, ohne Kalender-Link', () => {
-    const refs = { weapons: meta.customWeapons, ranges: meta.customRanges, targets: meta.targets, ammo: meta.customAmmo };
+    const refs = { weapons: meta.customWeapons, ranges: meta.customRanges, profiles: meta.scoringProfiles, targets: meta.targets, ammo: meta.customAmmo };
     const { events, ...cache } = buildDemoData(FILE, TODAY, '2026-12-25T10:00:00.000Z').meta.appointmentsCache;
     expect(cache).toEqual({ url: '', fetchedAt: '2026-12-25T10:00:00.000Z', blocked: false });
     expect(meta.calendarSource).toBeUndefined();
@@ -90,7 +90,7 @@ describe('Demo-Datei (public/vorlagen/demo.json, node scripts/demo.mjs)', () => 
     expect(plotted.length).toBeGreaterThan(20);
     plotted.forEach(s => {
       const caliber = { '9 mm': 9, '.308 Win': 7.8, '.22 lr': 5.6 }[s.weaponCaliber];
-      s.shotPlots.forEach(p => expect(s.rounds[p.r][p.s]).toBe(scoreShot(getTargetGeometry(s.target), p.x, p.y, caliber).token));
+      s.shotPlots.forEach(p => expect(s.rounds[p.r][p.s]).toBe(scoreShot(getTargetGeometry(s.target, s.innerScoring), p.x, p.y, caliber).token));
     });
     const [combo] = meta.customCombos;
     expect(buildSetup(combo, { weapons: meta.customWeapons, optics: meta.customOptics, ammo: meta.customAmmo }).ok).toBe(true);

@@ -1,5 +1,5 @@
 // Scheibenkarte: vom Kürzel zum richtigen Eintrag – aus dem Treffer-Link der KI („karte=“) oder dem QR-Code der Karte
-// („#start?karte=…“). Regeln (Nutzer 2026-12-23), core/cards.js: gleicher Tag, Stand, Waffe, Kaliber, Distanz und Scheibe
+// („#start?karte=…“). Regeln (Nutzer 2026-12-23), core/cards.js: gleicher Tag, Stand, Waffe, Kaliber, Distanz, Scheibe und Punkte
 // → dort weiter (erst der offene Eintrag, dann das Tagebuch); sonst neuer Eintrag, der offene wird vorher gespeichert.
 import { createStateFromCard, describeCard, findCardByCode, findSessionForCard, linkForCard, matchesCardOn, parseCardLink, resolveCard } from '../core/cards.js';
 import { cardFromKey } from '../core/shortCodes.js';
@@ -16,7 +16,7 @@ import { switchView } from './router.js';
 import { openShotPlot } from './shotPlot.js';
 
 /** Stammdaten, auf die Karten verweisen */
-export const cardRefs = () => ({ ranges: store.customRanges, weapons: store.customWeapons, targets: store.targets, ammo: store.customAmmo });
+export const cardRefs = () => ({ ranges: store.customRanges, weapons: store.customWeapons, profiles: store.scoringProfiles, targets: store.targets, ammo: store.customAmmo });
 
 // Angelegte Karte zum Kürzel; ohne Karte ergibt sich die Kombination aus den fünf Teilen des Schlüssels
 const cardForCode = (code) => findCardByCode(store.targetCards, code) || cardFromKey(code, store.shortCodes, cardRefs());
@@ -32,7 +32,7 @@ async function openEntryForCard(card, day, { forceNew = false, shots = 0 } = {})
     showToast(`Karte ${card.name}: ${missing.join(', ')} fehlt – unter Stammdaten → Scheibenkarten ergänzen.`, { ms: 6000 });
     return null;
   }
-  if (!forceNew && matchesCardOn(store.state, card, refs.weapons, day)) {
+  if (!forceNew && matchesCardOn(store.state, card, refs, day)) {
     store.activeTab = 'hits';
     if (store.activeView !== 'editor') switchView('editor');
     renderAllEditorUI();
@@ -40,10 +40,10 @@ async function openEntryForCard(card, day, { forceNew = false, shots = 0 } = {})
   }
   const saved = store.isDirty;
   if (!(await saveBeforeSwitch())) return null;
-  const found = forceNew ? null : findSessionForCard(store.sessions, card, refs.weapons, day);
+  const found = forceNew ? null : findSessionForCard(store.sessions, card, refs, day);
   store.editReturnEntryId = null;
   openInEditor(found ? cloneSessionToEditor(found)
-    : createStateFromCard(card, refs, { profiles: store.scoringProfiles, sessions: store.sessions, day, shots }), { tab: 'hits' });
+    : createStateFromCard(card, refs, { sessions: store.sessions, day, shots }), { tab: 'hits' });
   return { isNew: !found, saved };
 }
 

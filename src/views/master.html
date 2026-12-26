@@ -75,7 +75,7 @@
           </div>
         </section>
 
-        <!-- Scheiben: Maße (maßstabsgetreu) und Punktewertung -->
+        <!-- Scheiben: nur Maße (maßstabsgetreu) -->
         <section id="masterTargets" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <h2 class="min-w-0 flex-1">
@@ -88,7 +88,7 @@
             <button id="btnNewTarget" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">+ Neue Scheibe</button>
           </div>
           <div id="masterTargetsBody" class="master-body hidden space-y-3.5">
-            <p class="text-[11px] text-slate-400">Maße und Punktewertung je Scheibe. Gleiche Kreise mit anderer Wertung (z. B. „1–10 + X“ und „1–11“) als eigene Scheibe. Mit Maßen gibt es Trefferbild und Foto-Auswertung.</p>
+            <p class="text-[11px] text-slate-400">Nur die Maße, für Trefferbild und Foto-Auswertung. Wie viele Punkte es gibt (z. B. „1–10 + X“ oder „1–11“), legt der Wertungsmodus fest.</p>
             <div id="targetList" class="space-y-2"></div>
           </div>
         </section>
@@ -121,12 +121,12 @@
             <button id="btnNewProfile" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">+ Neuer Modus</button>
           </div>
           <div id="masterProfilesBody" class="master-body hidden space-y-3.5">
-            <p class="text-[11px] text-slate-400">Wertung mit Scheibe, Zielscheiben-Icon und Darstellung – im Eintrag nur noch auswählen.</p>
+            <p class="text-[11px] text-slate-400">Scheibe, Punkte, Zielscheiben-Icon und Darstellung – im Eintrag nur noch auswählen.</p>
             <div id="profileList" class="space-y-2"></div>
           </div>
         </section>
 
-        <!-- Scheibenkarten: Waffe + Kaliber + Stand + Distanz + Scheibe, zum Ausdrucken -->
+        <!-- Scheibenkarten: Waffe + Kaliber + Stand + Distanz + Wertungsmodus, zum Ausdrucken -->
         <section id="masterCards" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <h2 class="min-w-0 flex-1">
@@ -139,13 +139,13 @@
             <button id="btnNewCard" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">+ Neue Karte</button>
           </div>
           <div id="masterCardsBody" class="master-body hidden space-y-3.5">
-            <p class="text-[11px] text-slate-400">Waffe, Kaliber, Stand, Distanz und Scheibe unter einem Kürzel. Ausgedruckt neben die Scheibe legen: Das Foto landet im passenden Eintrag, sonst entsteht ein neuer. Der QR-Code öffnet den Eintrag auch ohne Foto.</p>
+            <p class="text-[11px] text-slate-400">Waffe, Kaliber, Stand, Distanz und Wertungsmodus unter einem Kürzel. Ausgedruckt neben die Scheibe legen: Das Foto landet im passenden Eintrag, sonst entsteht ein neuer. Der QR-Code öffnet den Eintrag auch ohne Foto.</p>
             <div id="cardList" class="space-y-2"></div>
             <button id="btnCardSheet" type="button" class="hidden w-full py-2.5 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-sm font-semibold text-slate-200 transition active:scale-95">Druckbogen speichern (A4, PNG)</button>
           </div>
         </section>
 
-        <!-- Kürzel: Waffen, Kaliber, Schießstände, Scheiben, Munition – Bausteine der Scheibenkarten (ui/master/codes.js) -->
+        <!-- Kürzel: Waffen, Kaliber, Schießstände, Wertungsmodi, Munition – Bausteine der Scheibenkarten (ui/master/codes.js) -->
         <section id="masterCodes" class="rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5">
           <h2>
             <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="masterCodesBody">
@@ -155,7 +155,7 @@
             </button>
           </h2>
           <div id="masterCodesBody" class="master-body hidden space-y-3.5">
-            <p class="text-[11px] text-slate-400">Bis zu 6 Buchstaben und Ziffern. Eine Scheibenkarte heißt dann Waffe-Kaliber-Stand-Distanz-Scheibe, z. B. CS2-K-FSV-25-P10. Graue Kürzel sind Vorschläge.</p>
+            <p class="text-[11px] text-slate-400">Bis zu 6 Buchstaben und Ziffern. Eine Scheibenkarte heißt dann Waffe-Kaliber-Stand-Distanz-Wertungsmodus, z. B. CS2-K-FSV-25-P10. Graue Kürzel sind Vorschläge.</p>
             <div id="codeError" class="hidden text-xs font-semibold text-red-300" role="alert"></div>
             <div id="codeList" class="space-y-2"></div>
             <button id="btnAdoptCodes" type="button" class="hidden w-full py-2.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition active:scale-95">Vorschläge übernehmen</button>

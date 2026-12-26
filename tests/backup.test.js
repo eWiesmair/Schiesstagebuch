@@ -96,7 +96,7 @@ describe('JSON-Backup', () => {
   it('übersteht einen Export-Import-Durchlauf unverändert', () => {
     const s = sampleSession();
     const backup = JSON.parse(JSON.stringify(buildBackupObject({ customWeapons: [], customAmmo: [], sessions: [s] })));
-    expect(backup).toMatchObject({ app: 'SchiessTagebuch', schemaVersion: 2, changedAt: {} });
+    expect(backup).toMatchObject({ app: 'SchiessTagebuch', schemaVersion: 3, changedAt: {} });
     expect(normalizeImportedSession(backup.sessions[0])).toEqual(s);
   });
   it('enthält die MantisX-IDs gelöschter Einträge (bereinigt, sortiert)', () => {

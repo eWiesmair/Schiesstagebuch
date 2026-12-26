@@ -8,8 +8,8 @@ import { scoreShot } from '../src/js/core/shotPlot.js';
 import { defaultTargets, getTargetGeometry } from '../src/js/core/targets.js';
 
 const targets = defaultTargets();
-const PRECISION = targets.find(t => t.id === 'tg_precision_x');
-const DUEL = targets.find(t => t.id === 'tg_duel_x');
+const PRECISION = targets.find(t => t.id === 'tg_precision');
+const DUEL = targets.find(t => t.id === 'tg_duel');
 let nr = 0;
 
 // Eintrag (Ringe, 2 Runden × 5 Schuss) – Datum läuft weiter
@@ -32,7 +32,7 @@ function plotted(x, y, r = 20, rest = {}) {
 const only = (list) => { const g = groupByDiscipline(list); expect(g).toHaveLength(1); return g[0]; };
 
 describe('Disziplinen bilden', () => {
-  it('trennt Waffe, Kaliber, Distanz und Scheibe – Schreibweisen und Munition nicht', () => {
+  it('trennt Waffe, Kaliber, Distanz, Scheibe und Punkte – Schreibweisen und Munition nicht', () => {
     const base = session();
     const list = [
       base,
@@ -40,10 +40,11 @@ describe('Disziplinen bilden', () => {
       session({ distance: '50m' }),
       session({ weaponCaliber: '.22 lr' }),
       session({ weaponId: 'w2', weaponName: 'CZ' }),
+      session({ innerScoring: 'plus' }),
       session({ target: DUEL })
     ];
     const groups = groupByDiscipline(list);
-    expect(groups.map(g => g.items.length).sort()).toEqual([1, 1, 1, 1, 2]);
+    expect(groups.map(g => g.items.length).sort()).toEqual([1, 1, 1, 1, 1, 2]);
     expect(groups[0]).toMatchObject({ weapon: 'Glock 17 · 9 mm', title: '25 m', subtitle: 'Schnellfeuer 1–10 + X' }); // zuletzt geschossen
   });
 

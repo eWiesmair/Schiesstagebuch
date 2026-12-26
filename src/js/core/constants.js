@@ -1,7 +1,7 @@
 // Konstanten, Waffen-Presets, Farbskalen und Wertungstabellen.
 export const DB_NAME = 'SchiessTagebuchDB';
 // Version 2: Änderungsprotokoll und Papierkorb in eigenen Stores (eine Zeile je Datensatz), vorher je ein Meta-Wert
-export const DB_VERSION = 2;
+export const DB_VERSION = 3; // 2: Änderungsprotokoll und Papierkorb als eigene Speicher · 3: Scheibe nur Maße (core/scoringSplit.js) – ältere App-Versionen läsen sie falsch und dürfen nicht mehr schreiben
 export const STORE_SESSIONS = 'sessions';
 export const STORE_META = 'meta';
 export const STORE_JOURNAL = 'journal'; // { k: "kind:id", u, h, r, d?, y? } – Kopf (version, deviceId, seq) in meta
@@ -9,12 +9,14 @@ export const STORE_TRASH = 'trash';     // { id, deletedAt, session }
 
 // Schnappschuss vor dem letzten Import (core/importUndo.js): gerätebezogen, nicht abgeglichen, nicht im Backup
 export const IMPORT_UNDO_META_KEY = 'importUndo';
+// Was die Umstellung „Scheibe und Wertung trennen“ geändert hat (core/scoringSplit.js), bis die Übersicht bestätigt ist – gerätebezogen
+export const SCORING_REPORT_META_KEY = 'scoringReport';
 // Demo-Daten geladen (core/demo.js): { loadedAt } – gerätebezogen, sperrt den Cloud-Abgleich
 export const DEMO_META_KEY = 'demoData';
 export const DRAFT_STORAGE_KEY = 'schiesstagebuch_draft_v3';
 
 // Version des Datensatz-Formats eines Trainings (für spätere Migrationen)
-export const SESSION_SCHEMA_VERSION = 9; // 5: Trefferbild (shotPlots, plotCaliberMm) · 6: Ballistik-Stammdaten (Optiken, Laufdaten, Munition-Ballistik) · 7: Messpunkte und Abgleich an der Kombination · 8: Wartung an der Waffe · 9: Kürzel, fünfteilige Scheibenkarten (ältere Versionen kürzen sie auf 12 Zeichen)
+export const SESSION_SCHEMA_VERSION = 10; // 5: Trefferbild (shotPlots, plotCaliberMm) · 6: Ballistik-Stammdaten (Optiken, Laufdaten, Munition-Ballistik) · 7: Messpunkte und Abgleich an der Kombination · 8: Wartung an der Waffe · 9: Kürzel, fünfteilige Scheibenkarten (ältere Versionen kürzen sie auf 12 Zeichen) · 10: Scheibe nur Maße, Punkte im Wertungsmodus (core/scoringSplit.js)
 
 // Ablauf eines Trainings: Anzahl Runden (Serien) × Schuss je Runde, frei wählbar.
 export const DEFAULT_ROUNDS_COUNT = 10;

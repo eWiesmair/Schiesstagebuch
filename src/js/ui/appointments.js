@@ -123,7 +123,7 @@ async function readCalendarFile(input) {
 /* --------------------------------- Anzeige --------------------------------- */
 
 const listAppointments = () => upcomingAppointments(cache().events, getTodayIso())
-  .map(e => describeAppointment(e, store.shortCodes, cardRefs(), store.scoringProfiles));
+  .map(e => describeAppointment(e, store.shortCodes, cardRefs()));
 
 const formatDay = (date, options) => new Date(`${date}T12:00:00`).toLocaleDateString('de-AT', options);
 const timeText = (a) => a.time || 'ganztägig';
@@ -141,7 +141,7 @@ function openAppointment(id) {
   switchView('appointments:detail');
 }
 
-const findDone = (a, entry) => findSessionForAppointment(store.sessions, a, entry, store.customWeapons);
+const findDone = (a, entry) => findSessionForAppointment(store.sessions, a, entry, cardRefs());
 
 /** Zeile eines Termins (Startseite und Liste): Angaben für createAppointmentRow */
 function appointmentRow(a) {
@@ -305,7 +305,7 @@ function openOrStart(a, entry, from) {
 function startEntry(a, entry) {
   confirmDiscard(() => {
     store.editReturnEntryId = null;
-    const state = createStateFromAppointment(a, cardRefs(), { profiles: store.scoringProfiles, sessions: store.sessions, entry });
+    const state = createStateFromAppointment(a, cardRefs(), { sessions: store.sessions, entry });
     openInEditor(state, { tab: 'setup', toast: `${a.typeLabel} aus dem Kalender vorbereitet` });
   }, {
     title: 'Ungespeicherter Eintrag',

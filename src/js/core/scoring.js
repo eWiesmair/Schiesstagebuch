@@ -33,9 +33,9 @@ export function getRingMax(state) {
   return clampInt(state && state.ringMax, MIN_RING_MAX, MAX_RING_MAX, DEFAULT_RING_MAX);
 }
 
-// Scheibe des Eintrags wertet die Innenzone als eigene Zahl (z. B. 1–11) → kein X anbieten
+// Eintrag wertet die Innenzone als eigene Zahl (z. B. 1–11) → kein X anbieten
 export function offersX(state) {
-  return !(state && state.target && state.target.innerScoring === 'plus');
+  return !(state && state.innerScoring === 'plus');
 }
 
 // Tasten der Fallscheiben: S = getroffen (fällt), M = Fehler

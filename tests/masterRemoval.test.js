@@ -30,12 +30,12 @@ describe('Stammdaten löschen', () => {
     expect(planMasterRemoval('target', 't2', data).blockers).toEqual([]);
   });
 
-  it('sperrt Stand, Waffe und Scheibe einer Scheibenkarte, nicht aber ihre Munition', () => {
-    const cards = { targetCards: [{ id: 'k1', name: 'G17-25', rangeId: 'r1', weaponId: 'w2', targetId: 't2', ammoId: 'a2' }] };
+  it('sperrt Stand, Waffe und Wertungsmodus einer Scheibenkarte, nicht aber ihre Munition', () => {
+    const cards = { targetCards: [{ id: 'k1', name: 'G17-25', rangeId: 'r1', weaponId: 'w2', profileId: 'p2', ammoId: 'a2' }] };
     const blockers = [{ label: 'Scheibenkarte', names: ['G17-25'] }];
     expect(planMasterRemoval('range', 'r1', cards).blockers).toEqual(blockers);
     expect(planMasterRemoval('weapon', 'w2', cards).blockers).toEqual(blockers);
-    expect(planMasterRemoval('target', 't2', cards).blockers).toEqual(blockers);
+    expect(planMasterRemoval('profile', 'p2', cards).blockers).toEqual(blockers);
     expect(planMasterRemoval('ammo', 'a2', cards).blockers).toEqual([]);
   });
 
@@ -51,7 +51,7 @@ describe('Stammdaten löschen', () => {
   it('Wertungsmodus: zählt Einträge mit fehlender oder veralteter ID wie das Tagebuch', () => {
     const scoringProfiles = [
       { id: 'neu', name: 'Fallscheibe', mode: 'plates', ipscFactor: 'minor', targetType: 'plate' },
-      { id: 'ringe', name: 'Präzision', mode: 'rings', targetType: 'target', targetId: 'tg_precision_x' }
+      { id: 'ringe', name: 'Präzision', mode: 'rings', targetType: 'target', targetId: 'tg_precision', innerScoring: 'x' }
     ];
     const plates = { sessionType: 'training', scoringMode: 'plates', targetType: 'plate' };
     const sessions = [

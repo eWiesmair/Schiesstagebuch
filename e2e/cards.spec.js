@@ -20,14 +20,14 @@ async function addWeapon(page, name, calibers) {
 async function addCard(page, { caliber }) {
   await page.click('#btnNewCard');
   await page.selectOption('#cardFormCaliber', caliber);
-  await page.selectOption('#cardFormTarget', { label: 'Präzision 1–10 + X' });
+  await page.selectOption('#cardFormProfile', { label: 'Ringwertung' });
   if (!(await page.inputValue('#cardFormDistance'))) await page.fill('#cardFormDistance', '25');
   await page.click('#btnCardFormSave');
   await expect(page.locator('#itemExtra canvas')).toBeVisible();
   await backToList(page);
 }
 
-// Schlüssel der Karten: Waffe-Kaliber-Stand-Distanz-Scheibe
+// Schlüssel der Karten: Waffe-Kaliber-Stand-Distanz-Wertungsmodus
 const K9 = 'G17-9-TN-25-P10';
 const K22 = 'G17-22-TN-25-P10';
 
@@ -52,21 +52,26 @@ const filled = async (page) => (await page.locator('[id^="uiRoundRow_"] .grid > 
 
 test('Karte anlegen: Kürzel setzt sich zusammen, gleiche Karte gesperrt, Druckbogen, Auftrag nennt die Karten', async ({ page }) => {
   await setup(page);
+  await page.click('#btnNewProfile');
+  await page.fill('#profileFormName', 'Duell');
+  await page.selectOption('#profileFormTarget', { label: 'Schnellfeuer' });
+  await page.click('#btnProfileFormSave');
+  await backToList(page);
   await expect(page.locator('#cardList')).toContainText(K9);
   await expect(page.locator('#cardList')).toContainText('Glock 17 · .22 lr · 25m');
   await expectPngDownload(page, () => page.click('#btnCardSheet'), /^Scheibenkarten_.*\.png$/);
 
   await page.click('#btnNewCard');
   await page.selectOption('#cardFormCaliber', '9 mm');
-  await page.selectOption('#cardFormTarget', { label: 'Präzision 1–10 + X' });
+  await page.selectOption('#cardFormProfile', { label: 'Ringwertung' });
   await page.fill('#cardFormDistance', '25');
   await expect(page.locator('#cardFormKey')).toHaveText(K9);
   await page.click('#btnCardFormSave');
   await expect(page.locator('#cardFormError')).toContainText('gibt es schon');
   await page.fill('#cardFormDistance', '1000');
-  await page.selectOption('#cardFormTarget', { label: 'Schnellfeuer 1–10 + X' });
+  await page.selectOption('#cardFormProfile', { label: 'Duell' });
   await expect(page.locator('#cardFormKey')).toHaveText('G17-9-TN-1000-S10');
-  await expect(page.locator('#cardFormKeyHint')).toContainText('Neu vergeben: S10 (Scheibe)');
+  await expect(page.locator('#cardFormKeyHint')).toContainText('Neu vergeben: S10 (Wertungsmodus)');
 
   // Waffe wird von den Karten gebraucht: Löschen gesperrt
   await page.click('#btnCardFormCancel');

@@ -5,17 +5,22 @@ import {
   adoptSuggestions, buildCardKey, cardCodeIds, cardFromKey, findByShortCode, findCodeConflict, findSameCard, listCodeItems,
   normalizeShortCode, renameCards, resolveShortCodes, sanitizeShortCodes, withShortCode
 } from '../src/js/core/shortCodes.js';
+import { sanitizeScoringProfileList } from '../src/js/core/profiles.js';
 import { buildPhotoInstructions } from '../src/js/core/shotLink.js';
 import { defaultTargets } from '../src/js/core/targets.js';
 
 const refs = {
   weapons: [{ id: 'w1', name: 'CZ Shadow 2', calibers: ['9 mm'] }, { id: 'w2', name: 'Glock 17', calibers: ['9mm', '.22 lr'] }, { id: 'w3', name: 'Glock 17', calibers: [] }],
   ranges: [{ id: 'r1', name: 'FSV Musterstadt' }, { id: 'r2', name: 'Stand Süd' }, { id: 'r3', name: 'Halle' }],
-  targets: [...defaultTargets(), { id: 'tx', name: 'Ohne Maße', scaled: false, code: '', ringMax: 10 }],
+  targets: defaultTargets(),
+  profiles: sanitizeScoringProfileList([
+    ['p10', 'A Präzision', 'tg_precision', 'x'], ['p11', 'B Präzision', 'tg_precision', 'plus'], ['s10', 'C Schnell', 'tg_duel', 'x'], ['s11', 'D Schnell', 'tg_duel', 'plus'],
+    ['lp10', 'E LP', 'tg_lp10', 'x'], ['lp11', 'F LP', 'tg_lp', 'x'], ['lp12', 'G LP', 'tg_lp', 'plus'], ['zp', 'Z Präzision mit anderem Icon', 'tg_precision', 'x'], ['ohne', 'Ohne Scheibe', '', 'x']
+  ].map(([id, name, targetId, innerScoring]) => ({ id, name, targetId, innerScoring }))),
   ammo: [{ id: 'a1', name: 'Test 124gr', manufacturer: 'Test', product: 'FMJ', bulletWeight: '124' }]
 };
-const codes = sanitizeShortCodes({ weapon: { w1: 'CS2' }, caliber: { '9x19': 'K' }, range: { r1: 'FSV' }, target: { tg_precision_x: 'P10' } });
-const makeCard = (over = {}) => sanitizeCard({ id: 'k1', name: 'ALT', weaponId: 'w1', caliber: '9 mm', rangeId: 'r1', distance: '25', targetId: 'tg_precision_x', ammoId: '', ...over });
+const codes = sanitizeShortCodes({ weapon: { w1: 'CS2' }, caliber: { '9x19': 'K' }, range: { r1: 'FSV' }, profile: { p10: 'P10' } });
+const makeCard = (over = {}) => sanitizeCard({ id: 'k1', name: 'ALT', weaponId: 'w1', caliber: '9 mm', rangeId: 'r1', distance: '25', profileId: 'p10', ammoId: '', ...over });
 const suggested = (own = {}, cards = []) => Object.fromEntries(Object.entries(resolveShortCodes(own, refs, cards))
   .map(([kind, map]) => [kind, Object.fromEntries(Object.entries(map).map(([id, c]) => [id, c.code]))]));
 
@@ -24,21 +29,22 @@ describe('Kürzel der Stammdaten', () => {
     expect(['cs-2', ' Fürst ', 'Groß', 'ABCDEFGH', '–', null].map(normalizeShortCode)).toEqual(['CS2', 'FURST', 'GROSS', 'ABCDEF', '', '']);
   });
   it('prüfen: unbekannte Arten und leere Kürzel entfallen', () => {
-    const empty = { weapon: {}, caliber: {}, range: {}, target: {}, ammo: {} };
+    const empty = { weapon: {}, caliber: {}, range: {}, profile: {}, ammo: {} };
     [null, 'x', [], { weapon: ['A'] }, { weapon: { w1: 5, w2: '-' }, extra: { a: 'B' } }].forEach(raw => expect(sanitizeShortCodes(raw)).toEqual(empty));
     expect(sanitizeShortCodes({ range: { r1: 'fsv' } }).range).toEqual({ r1: 'FSV' });
   });
-  it('Liste: Kaliber je einmal über alle Waffen, Scheiben nur mit Maßen', () => {
+  it('Liste: Kaliber je einmal über alle Waffen, Wertungsmodi nur mit Scheibe', () => {
     const items = listCodeItems(refs);
     expect(items.caliber.map(c => c.id).sort()).toEqual(['22lr', '9x19']);
-    expect(items.target.map(t => t.id)).not.toContain('tx');
+    expect(items.profile.map(p => p.id)).not.toContain('ohne');
+    expect(items.profile[0].target.id).toBe('tg_precision');
   });
   it('Vorschläge aus Namen und Maßen, Belegtes mit Nummer', () => {
     const s = suggested();
     expect(s.weapon).toEqual({ w1: 'CS2', w2: 'G17', w3: 'G172' });
     expect(s.caliber).toEqual({ '9x19': '9', '22lr': '22' });
     expect(s.range).toEqual({ r1: 'FSV', r2: 'SS', r3: 'HAL' });
-    expect(Object.values(s.target).sort()).toEqual(['LP10', 'LP11', 'LP12', 'P10', 'P11', 'S10', 'S11']); // Nutzer 2026-12-25
+    expect(Object.values(s.profile).sort()).toEqual(['LP10', 'LP11', 'LP12', 'P10', 'P10B', 'P11', 'S10', 'S11']); // Nutzer 2026-12-25
     expect(s.ammo.a1).toBe('TF124');
   });
   it('Vorschläge aus bisherigen Karten-Kürzeln (Waffe-Kaliber-Stand-Distanz)', () => {
@@ -70,7 +76,7 @@ describe('Schlüssel der Scheibenkarte', () => {
     expect(card.name).toBe(long);
     const link = buildCardLink('https://a.b/S.html', long);
     expect(parseCardLink(link.slice(link.indexOf('#')))).toEqual({ ok: true, code: long });
-    expect(buildPhotoInstructions('https://a.b/S.html', refs.targets, [card])).toContain(long);
+    expect(buildPhotoInstructions('https://a.b/S.html', refs.targets, [card], refs.profiles)).toContain(long);
     const cards = sanitizeCardList(['100', '1000', '10'].map((d, i) => makeCard({ id: `k${i}`, distance: d, name: key({ distance: d }) })));
     expect(cards).toHaveLength(3);
     expect(findCardByCode(cards, 'cs2 k fsv 1000 p10').distance).toBe('1000m');
@@ -105,7 +111,7 @@ describe('Schlüssel der Scheibenkarte', () => {
 
 describe('Schlüssel ohne angelegte Karte', () => {
   it('aus den fünf Teilen, auch mit O/0 und I/1 verwechselt', () => {
-    expect(cardFromKey('cs2-k-fsv-1000-p1o', codes, refs)).toMatchObject({ weaponId: 'w1', caliber: '9 mm', rangeId: 'r1', distance: '1000m', targetId: 'tg_precision_x' });
+    expect(cardFromKey('cs2-k-fsv-1000-p1o', codes, refs)).toMatchObject({ weaponId: 'w1', caliber: '9 mm', rangeId: 'r1', distance: '1000m', profileId: 'p10' });
     expect(cardFromKey('CS2-K-FSV-12M5-P10', codes, refs).distance).toBe('12.5m');
   });
   it('unbekannter Teil, falsche Anzahl oder Kaliber, das die Waffe nicht hat: keine Karte', () => {

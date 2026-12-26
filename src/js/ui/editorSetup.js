@@ -52,11 +52,11 @@ export function selectScoringProfileById(id) {
     }, apply);
     return;
   }
-  // Andere Scheibe mit kleinerem Höchstwert (z. B. Präzision 1–11 -> 1–10 + X)
+  // Wertungsmodus mit kleinerem Höchstwert (z. B. Präzision 1–11 -> 1–10 + X)
   const { ringMax, lost } = ringMaxForProfile(store.state, profile, store.targets);
   confirmHitLoss({
     lost,
-    title: 'Scheibe wechseln?',
+    title: 'Wertungsmodus wechseln?',
     message: `„${profile.name}“ wertet bis ${ringMax}. ${plural(lost, 'Treffer ist', 'Treffer sind')} höher und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
     revert
   }, apply);

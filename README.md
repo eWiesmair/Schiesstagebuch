@@ -70,7 +70,7 @@ zum Formular – und **Löschen**. „+ Neu“ öffnet direkt das Formular. Nach
 Zurück (Knopf, Zurück-Taste, Escape) geht Bearbeiten → Details → Liste; mit ungespeicherten Änderungen fragt die App
 erst „Änderungen verwerfen?“. **Verwendet in** (zugeklappt, Zählung als Pille; aus `core/masterRemoval.js`): Waffe und
 Munition – Kombinationen und Anzahl der Einträge, Optik – Kombinationen, Scheibe – Wertungsmodi, Wertungsmodus und
-Schießstand – Anzahl der Einträge; Waffe, Scheibe und Schießstand auch Scheibenkarten. Einträge zählen beim
+Schießstand – Anzahl der Einträge; Waffe, Wertungsmodus und Schießstand auch Scheibenkarten. Einträge zählen beim
 Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu angelegt wurde). Schützendaten lassen sich nicht löschen.
 
 - **Erfassen** – Training, Bewerb, DryFire, Weiterbildung oder Siegerehrung erfassen (Tabs *Treffer* und *Setup*). Vom Home-Screen startet immer eine
@@ -149,8 +149,8 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     mit (der CSV-Import legt den Durchgang nicht erneut an). Training ohne Ablauf: entsprach die Schusszahl der Summe
     der Durchgänge, wird sie nachgeführt. Gesperrt (Hinweis „Erst speichern, dann verschieben“), solange der Eintrag
     neu ist oder ungespeicherte Änderungen hat; der Editor zeigt danach sofort den neuen Stand
-  - Ablauf Ringe/Punkte: Runden × Schuss (Standard 10 × 5); Höchstwert und Wertung des Innenzehners kommen aus der
-    **Scheibe** des Wertungsmodus (Anzeige im Setup mit Bild, z. B. „Präzision 1–10 + X · Höchstwert 10“);
+  - Ablauf Ringe/Punkte: Runden × Schuss (Standard 10 × 5); Scheibe und Punkte (Höchstwert, Innenzehner) kommen aus dem
+    **Wertungsmodus** (Anzeige im Setup mit Bild, z. B. „Präzision · Wertung 1–10 + X“);
     IPSC: **Papierziele** (Standard 10, je 1–3 Treffer A/C/D/M) und **Stahlziele** (je 1 Treffer:
     S = fällt, M = Fehler) – ohne Distanz; **Fallscheiben**: Runden × Fallscheiben je Runde, je Scheibe
     S = getroffen (1 Treffer) oder M = Fehler (0, ohne Abzug) – Ergebnis in Treffern, Fehler und Trefferquote
@@ -171,7 +171,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     Schüssen (Nachweis, Startseite) – sonst doppelt mit den Runden. Schuss je Cup-Runde im Bewerb pflegen. Die Analyse wertet nur Training und Bewerb aus.
   - Treffer per Touch-Tastenfeld oder Tastatur (0–9, T = 10, E = 11, X; IPSC: A/C/D/M bzw. S/M;
     Fallscheiben: S/T/1 = Treffer, M/F/0 = Fehler)
-  - **Trefferbild** (Training und Bewerb mit Ablauf; Ringwertung mit einer Scheibe mit Maßen aus den Stammdaten, z. B.
+  - **Trefferbild** (Training und Bewerb mit Ablauf; Ringwertung mit einer Scheibe aus den Stammdaten, z. B.
     Präzision/Schnellfeuer „1–10 + X“ oder „1–11“, Luftpistole „1–11 + X“ oder „1–12“): Treffer auf einer maßstabsgetreuen Scheibe
     antippen bzw. verschieben – die App rechnet den Ring aus Lage und **Kaliber** (Linienberührung zählt); Grenzfälle
     (< 1/10 Ringbreite, höchstens 2 mm an der Linie) gelb, Wert per Antippen wählen. Zeigt mittleren Treffpunkt und Streuung, auch in der Ansicht des Eintrags.
@@ -190,7 +190,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     öffnet das Trefferbild mit den Treffern zum Prüfen; Rückfallweg: Antwort/Link unter **Einstellungen → Funktionen →
     KI-Scheibenfoto** einfügen ([Anleitung](docs/Scheibenfoto-KI.md); Auftrag ebenda)
   - **Scheibenkarten** (Stammdaten → Scheibenkarten): gedruckte Karte mit Kürzel und QR-Code für Waffe, Kaliber, Stand, Distanz und
-    Scheibe (z. B. CS2-K-FSV-25-P10, zusammengesetzt aus **Stammdaten → Kürzel**; `shortCodes`, mit Cloud-Abgleich und Backup). Liegt sie im Foto, kommen die Treffer in den passenden Eintrag des Tages, sonst entsteht ein neuer; der
+    Wertungsmodus (z. B. CS2-K-FSV-25-P10, zusammengesetzt aus **Stammdaten → Kürzel**; `shortCodes`, mit Cloud-Abgleich und Backup). Liegt sie im Foto, kommen die Treffer in den passenden Eintrag des Tages, sonst entsteht ein neuer; der
     QR-Code bereitet den Eintrag auch ohne Foto vor ([Regeln](docs/Scheibenfoto-KI.md))
   - **PNG erstellen**: Ergebnis-Grafik, Bewerbsbericht bzw. **Trefferbild** (Scheibe mit Treffern je Runde, Treffpunkt,
     Streuung) – **Speichern** wie beim Backup: am Handy Teilen-Menü (z. B. „Bild sichern“, Fotos, Drive, Messenger),
@@ -210,9 +210,9 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   der Ort darf frei sein), Schießstand als Kürzel oder Name, statt des Stands auch der ganze Schlüssel
   (`Training - CS2-K-FSV-25-P10`). Unbekanntes wird mit Hinweis gezeigt. Startseite: nächster Termin und nächster Bewerb, „Alle ›“ öffnet
   die Liste nach Monaten (400 Tage voraus). Ein Termin startet den Eintrag mit Tag, Art, Stand und Name, mit Schlüssel auch Waffe, Kaliber,
-  Distanz und Scheibe; am Tag selbst gleich aus der Zeile, danach öffnet sie den Eintrag. **Notiz des Termins:** Je Zeile
+  Distanz und Wertungsmodus; am Tag selbst gleich aus der Zeile, danach öffnet sie den Eintrag. **Notiz des Termins:** Je Zeile
   füllt eine Angabe den Eintrag vor – ganzer Schlüssel (`CS2-K-FSV-25-P10`; mehrere Zeilen, auch `Bewerb 2: <Schlüssel>`, = mehrere Einträge zum
-  Starten), `Waffe:`, `Kaliber:`, `Distanz:`, `Scheibe:`, `Munition:` (Kürzel oder Name), `Wertung:` (Name des Wertungsmodus) und `Ablauf: 3x10`
+  Starten), `Waffe:`, `Kaliber:`, `Distanz:`, `Munition:`, `Wertung:` (Kürzel oder Name; `Scheibe:` versteht dasselbe und den Namen der Scheibe) und `Ablauf: 3x10`
   (Runden x Schuss, bei IPSC `8+4` = Papier + Stahl). Der übrige Text steht als Notiz beim Termin. Geholt wird mit „Termine holen“ und von selbst
   beim Öffnen der App, wenn der Stand älter als 6 Stunden ist. Lässt der Kalender-Server das Laden im Browser nicht zu: Datei
   herunterladen und wählen, oder über die **GitHub-Ablage** von selbst holen. „Auftrag für Gemini“ erklärt der KI die Schreibweise und die Kürzel der Stände. Die geholten Termine bleiben auf
@@ -242,12 +242,12 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Kontrolltabelle aus dem Rechenkern: Höhe in mrad/MOA, Klicks, Geschwindigkeit; Hinweise zu Drallstabilität,
   Schallgrenze und kurzem Lauf), **Schießstände** (Adresse mit Länderauswahl – Standard Österreich –, Homepage,
   Telefon, E-Mail, Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC, Öffnungszeiten je Wochentag mit
-  Von/Bis – in den Details jeder Tag eine Zeile –, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps), **Scheiben** (Maße – höchster Ring, Ø, Ringbreite, Ø Innenzone, Spiegel, übliches Kaliber 4–13 mm, leer = 9 mm – und
-  Punktewertung: Innenzone „als X“ oder „eigene Zahl“, z. B. „Präzision 1–10 + X“ / „Präzision 1–11“; ohne Maße nur Höchstwert; gezeichnetes Bild;
-  Vorlagen Präzision, Schnellfeuer (Duell-Maße), Luftpistole 1–11 + X bzw. 1–12, Luftpistole 10 m ISSF, Ringe 0–10; eine von einem Wertungsmodus
-  verwendete Scheibe lässt sich nicht löschen) und Wertungsmodi (Ringe/Punkte mit **Scheibe** – sie gibt Höchstwert, Bezeichnung
-  des Innenzehners, z. B. „Mitte“, und Maße für das Trefferbild vor –, IPSC Minor/Major oder Fallscheiben, Zielscheiben-Icon
-  inkl. „Fallscheibe“, Darstellung). Im Eintrag wird nur noch ausgewählt; er speichert eine Kopie der Scheibe.
+  Von/Bis – in den Details jeder Tag eine Zeile –, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps), **Scheiben** (Maße – höchster Ring, Ø, Ringbreite, Ø Innenzone, Spiegel, übliches Kaliber 4–13 mm, leer = 9 mm; gezeichnetes Bild;
+  Vorlagen Präzision, Schnellfeuer (Duell-Maße), Luftpistole, Luftpistole 10 m ISSF; eine von einem Wertungsmodus
+  verwendete Scheibe lässt sich nicht löschen) und Wertungsmodi (Ringe/Punkte mit **Scheibe** und **Punkten** – Innenzone als X, z. B. „1–10 + X“, oder
+  als eigene Zahl, z. B. „1–11“; ohne Scheibe nur ein Höchstwert, kein Trefferbild –, IPSC Minor/Major oder Fallscheiben, Zielscheiben-Icon
+  inkl. „Fallscheibe“, Darstellung). Im Eintrag wird nur noch ausgewählt; er speichert eine Kopie der Scheibe und die Punkte. **Umstellung (2026-12-26):** Bis dahin wertete die Scheibe selbst. Ältere Daten – lokal, aus der
+  Cloud, Backup, Stammdaten-Datei – wandelt die App von selbst um (gleiche Scheiben zusammengelegt, `core/scoringSplit.js`) und zeigt einmal eine Übersicht.
   **Neue App startet leer:** Es werden keine Wertungsmodi oder Scheiben mehr automatisch angelegt (nichts zum Abgleichen,
   nach dem Löschen der Browserdaten überschreibt nichts den Cloud-Stand). Solange nichts angelegt ist, steht statt der
   Startseite die Auswahl **„Willkommen“**: mit GitHub oder Firebase verbinden, Backup-Datei öffnen, mit Vorlage starten (s. u.), Demo-Daten
@@ -266,7 +266,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   umbenannt (oder die Waffenart geändert), übernehmen alle Einträge die Änderung automatisch. Ältere Einträge ohne ID
   werden beim Start einmalig über den Namen zugeordnet. **Stammdaten löschen** (alle Arten gleich, `core/masterRemoval.js`):
   gesperrt, solange ein anderer Datensatz davon abhängt (Waffe/Optik/Munition in einer Kombination, Scheibe in einem
-  Wertungsmodus – der Hinweis nennt ihn); sonst Rückfrage (nennt die Anzahl betroffener Einträge, die ihre Angaben
+  Wertungsmodus, Waffe/Schießstand/Wertungsmodus in einer Scheibenkarte – der Hinweis nennt ihn); sonst Rückfrage (nennt die Anzahl betroffener Einträge, die ihre Angaben
   behalten) und danach „Rückgängig“ im Hinweis (10 s). Beim Backup-Import gilt gleiche ID = gleicher Datensatz.
   **Import rückgängig:** Vor jedem Import (JSON-Backup, Stammdaten-Datei, Vorlage, MantisX, Laser Academy) merkt sich die
   App die betroffenen Datensätze; „Rückgängig“ im Hinweis danach oder unter Daten & Sicherung → Importieren (letzter Import,
@@ -495,13 +495,13 @@ src/
     cloud/firebase.js einziges Modul mit Firebase-SDK (Anmeldung, Schlüsselbund, Datensätze, Regelprüfung)
     core/             reine Logik ohne DOM – per Unit-Tests abgedeckt
       constants.js    Presets, Farben, Wertungstabellen, Grenzen für Runden/Schuss
-      scoring.js      Höchstwert (aus der Scheibe), Farben, Einheiten
+      scoring.js      Höchstwert des Eintrags, Farben, Einheiten
       sessionType.js  Arten (Training, Bewerb, DryFire, Weiterbildung, Siegerehrung): Schussdaten, Zählung
       record.js       Trainingsnachweis (Zeitraum, Filter, Druck-HTML); sensor.js MantisX-Daten; navStack.js Zurück-Verlauf
       competition.js  Name, Platzierung, Gesamtergebnis (Siegerehrung, Bewerb ohne Ablauf), Bericht/Notiz
       weapons.js      Stammdaten Waffen: Kaliber, Waffenart (Icon), Laufdaten je Kaliber, Munition zur Waffe, Übernahme in den Eintrag
       maintenance.js  Waffen-Wartung: Datensatz prüfen, Schüsse seit der letzten Reinigung je Kaliber, Fälligkeit, Texte
-      profiles.js     Stammdaten Wertungsmodi: Wertung, Zielscheiben-Icon, Scheibe, Standard-Wertungsmodi, Übernahme in den Eintrag
+      profiles.js     Stammdaten Wertungsmodi: Wertung, Zielscheiben-Icon, Scheibe und Punkte, Standard-Wertungsmodi, Übernahme in den Eintrag
       optics.js       Stammdaten Optik (Ballistik): Datensatz, Winkel lesen (mrad/MOA/cm auf 100 m), Optik-Katalog
       reticles.js     Absehen-Katalog (Ballistik): Einheit, Bildebene, Kalibrierung, Haltemarken, Maße zum Zeichnen
       combos.js       Stammdaten Kombination (Ballistik): Waffe + Kaliber + Optik + Munition, Visierhöhe, Fleck, V0,
@@ -560,7 +560,8 @@ src/
       ammo.js         Munition (Bezeichnung, HV/SV, V0, Los) & Kaliber-Erkennung
       shotPlot.js     Trefferbild: Ring aus Lage + Kaliber (Maße aus der Scheibe), Grenzfälle, Treffpunkt/Streuung,
                       Distanz lesen, Visierkorrektur und Streuung als Winkel (mrad/MOA)
-      targets.js      Scheiben (Stammdaten): Maße, Wertung, Vorlagen, Zuordnung alter Daten, Kennung für den Link
+      targets.js      Scheiben (Stammdaten): Maße, Vorlagen, Kennung für den Link; Regeln der Punkte (Innenzone, Höchstwert)
+      scoringSplit.js Umstellung „Scheibe und Wertung trennen“: Stammdaten, Karten, Kürzel, Einträge und Dateien alter Form umwandeln
       cards.js        Scheibenkarten: Kürzel, passender Eintrag, neuer Eintrag aus der Karte, Link im QR-Code (#start?…)
       shortCodes.js   Kürzel der Stammdaten: Vorschläge, Schlüssel der Karten bauen/lesen, Karten umbenennen
       ics.js          Kalenderdatei (.ics) lesen: Termine, Serien, Ausnahmen; appointments.js Titel der Termine verstehen, Auswahl, Eintrag dazu,

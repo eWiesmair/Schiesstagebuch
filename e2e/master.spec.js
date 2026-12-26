@@ -341,46 +341,52 @@ test('Stammdaten: Bereiche sind zugeklappt und lassen sich auf- und zuklappen', 
   await visible(page, 'masterRangesBody');
 });
 
-test('Stammdaten: Wertungsmodus wählt eine Scheibe, Setup zeigt sie (ohne Höchstwert-Eingabe)', async ({ page }) => {
+test('Stammdaten: Wertungsmodus wählt Scheibe und Punkte, Setup zeigt beides', async ({ page }) => {
   await openMaster(page);
   await page.click('#btnNewProfile');
   await page.fill('#profileFormName', 'LP 1–12');
   await expect(page.locator('#profileFormTarget')).toBeEnabled();
-  await expect(page.locator('#profileFormTarget option')).toHaveCount(8); // alle Scheiben aus den Stammdaten
-  await page.selectOption('#profileFormTarget', 'tg_lp_12');
-  await expect(page.locator('#profileFormTargetHint')).toContainText('Höchstwert 12');
+  await expect(page.locator('#profileFormTarget option')).toHaveCount(5); // „ohne Scheibe“ und alle aus den Stammdaten
+  await page.selectOption('#profileFormTarget', 'tg_lp');
+  await expect(page.locator('#profileFormTargetHint')).toContainText('Ø 120 mm, Ringbreite 5 mm · 11 Ringe');
+  await expect(page.locator('[data-inner-scoring="x"]')).toHaveText('1–11 + XMitte zählt 11');
+  await expect(page.locator('#profileFormPointsHint')).toHaveText('Höchstwert 11');
+  await page.click('[data-inner-scoring="plus"]');
+  await expect(page.locator('[data-inner-scoring="plus"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#profileFormPointsHint')).toHaveText('Höchstwert 12');
   await expect(page.locator('#profileFormTargetPreview svg')).toHaveCount(1);
   await page.click('[data-profile-mode="ipsc-minor"]');
   await expect(page.locator('#profileFormTargetWrap')).toBeVisible(); // ausgegraut statt ausgeblendet
   await expect(page.locator('#profileFormTarget')).toBeDisabled();
   await expect(page.locator('#profileFormTargetHint')).toHaveText('nur bei Ringwertung');
+  await expect(page.locator('[data-inner-scoring="plus"]')).toBeDisabled();
   await page.click('[data-profile-mode="rings"]');
   await page.click('#btnProfileFormSave');
-  await expect(page.locator('#itemFacts')).toContainText('Luftpistole 1–12');
+  await expect(page.locator('#itemFacts')).toContainText('Luftpistole (Ø 120 mm');
+  await expect(page.locator('#itemFacts')).toContainText('1–12 (Höchstwert 12)');
   await backToList(page);
   await expect(page.locator('#profileList')).toContainText('Ringe/Punkte • Zielscheibe • Luftpistole 1–12');
 
   // Verwendete Scheibe lässt sich nicht löschen; „Verwendet in“ nennt den Wertungsmodus (zugeklappt)
   await page.click('#masterTargets .collapse-toggle');
-  await openItem(page, 'targetList', 'Luftpistole 1–12');
+  await openItem(page, 'targetList', 'Luftpistole');
   await expect(page.locator('#itemUsage .collapse-summary')).toHaveText('1 Wertungsmodus');
   await expect(page.locator('#itemUsageBody')).toBeHidden();
   await page.click('#itemUsage .collapse-toggle');
   await expect(page.locator('#itemUsageBody')).toContainText('LP 1–12');
   await page.click('#btnItemDelete');
-  await expect(page.locator('#toastInner')).toContainText('„Luftpistole 1–12“ wird noch verwendet: Wertungsmodus „LP 1–12“');
+  await expect(page.locator('#toastInner')).toContainText('„Luftpistole“ wird noch verwendet: Wertungsmodus „LP 1–12“');
   await expect(page.locator('#confirmModal')).toBeHidden();
   await visible(page, 'viewItem');
 
   await page.click('#btnHeaderHome');
   await page.click('#homeTileEditor');
   await page.click('#tabBtnSetup');
-  await expect(page.locator('#inputRingMax')).toHaveCount(0);
-  await expect(page.locator('#sessionTargetName')).toHaveText('Scheibe: Präzision 1–10 + X');
+  await expect(page.locator('#sessionTargetName')).toHaveText('Präzision · Wertung 1–10 + X');
   const option = page.locator('#selectScoringProfile option', { hasText: 'LP 1–12' });
   await page.selectOption('#selectScoringProfile', await option.getAttribute('value'));
-  await expect(page.locator('#sessionTargetName')).toHaveText('Scheibe: Luftpistole 1–12');
-  await expect(page.locator('#sessionTargetHint')).toContainText('Höchstwert 12');
+  await expect(page.locator('#sessionTargetName')).toHaveText('Luftpistole · Wertung 1–12');
+  await expect(page.locator('#sessionTargetHint')).toHaveText('Ø 120 mm, Ringbreite 5 mm · 11 Ringe');
   await page.click('#tabBtnHits');
   await expect(page.locator('#uiRoundRow_0')).toBeVisible();
   await expect(page.locator('#keypadGrid')).toContainText('12');
@@ -392,51 +398,62 @@ test('Stammdaten: Wertungsmodus wählt eine Scheibe, Setup zeigt sie (ohne Höch
   await expect(page.locator('#uiRoundRow_0 button').nth(1)).toHaveText('–');
 });
 
-test('Stammdaten: Scheiben – Vorlagen mit Bild, neue Scheibe aus Vorlage, ohne Maße', async ({ page }) => {
+test('Stammdaten: Scheiben – nur Maße, Vorlagen mit Bild, neue Scheibe aus Vorlage', async ({ page }) => {
   await openMaster(page);
-  await expect(page.locator('#masterTargets .collapse-summary')).toHaveText('8');
+  await expect(page.locator('#masterTargets .collapse-summary')).toHaveText('4');
   await page.click('#masterTargets .collapse-toggle');
   await visible(page, 'targetList');
-  await expect(page.locator('#targetList')).toContainText('Präzision 1–10 + X');
-  await expect(page.locator('#targetList')).toContainText('Wertung 1–11 + X · Ø 120 mm, Ringbreite 5 mm');
-  await expect(page.locator('#targetList svg')).toHaveCount(8); // Bild je Scheibe
+  await expect(page.locator('#targetList')).toContainText('Präzision');
+  await expect(page.locator('#targetList')).toContainText('Ø 120 mm, Ringbreite 5 mm · 11 Ringe');
+  await expect(page.locator('#targetList')).not.toContainText('Wertung');
+  await expect(page.locator('#targetList svg')).toHaveCount(4); // Bild je Scheibe
 
-  // Neue Scheibe aus Vorlage „Schnellfeuer 1–11“, eigener Name
+  // Neue Scheibe aus Vorlage „Schnellfeuer“, eigener Name
   await page.click('#btnNewTarget');
   await visible(page, 'targetForm');
   await page.fill('#targetFormName', 'Duell Verein');
-  await page.selectOption('#targetFormTemplate', 'tg_duel_11');
+  await page.selectOption('#targetFormTemplate', 'tg_duel');
   await expect(page.locator('#targetFormName')).toHaveValue('Duell Verein');
   await expect(page.locator('#targetFormTopDiameter')).toHaveValue('100');
-  await expect(page.locator('#targetFormSummary')).toContainText('Wertung 1–11');
+  await expect(page.locator('#targetFormSummary')).toHaveText('Ø 820 mm, Ringbreite 40 mm · 10 Ringe');
   await expect(page.locator('#targetFormPreview svg')).toHaveCount(1);
-  // Wertung der Innenzone umstellen → Höchstwert 10
-  await page.click('[data-inner-scoring="x"]');
-  await expect(page.locator('#targetFormSummary')).toContainText('Wertung 1–10 + X');
-  await expect(page.locator('#targetFormSummary')).toContainText('Höchstwert 10');
-  await page.click('#btnTargetFormSave');
+  await page.fill('#targetFormRingWidth', '30');
+  await expect(page.locator('#targetFormSummary')).toHaveText('Ø 640 mm, Ringbreite 30 mm · 10 Ringe');
+  await page.press('#targetFormRingWidth', 'Enter'); // Enter speichert
   await expect(page.locator('#targetForm')).toBeHidden();
   await expect(page.locator('#itemExtra svg')).toHaveCount(1); // Bild auf der Detailseite
   await backToList(page);
-  await expect(page.locator('#masterTargets .collapse-summary')).toHaveText('9');
+  await expect(page.locator('#masterTargets .collapse-summary')).toHaveText('5');
   await expect(page.locator('#targetList')).toContainText('Duell Verein');
-
-  // Ohne Maße: nur Höchstwert
-  await page.click('#btnNewTarget');
-  await page.fill('#targetFormName', 'Wildscheibe 0–5');
-  await page.uncheck('#targetFormScaled', { force: true });
-  await visible(page, 'targetFormRingMax');
-  await page.fill('#targetFormRingMax', '5');
-  await expect(page.locator('#targetFormSummary')).toContainText('Wertung 0–5 · ohne Maße');
-  await page.press('#targetFormRingMax', 'Enter'); // Enter speichert
-  await expect(page.locator('#targetForm')).toBeHidden();
-  await expect(page.locator('#itemTitle')).toHaveText('Wildscheibe 0–5');
-  await expect(page.locator('#targetList')).toContainText('Wildscheibe 0–5');
 
   // Bleibt nach Neuladen erhalten
   await page.reload();
   await openMaster(page);
-  await expect(page.locator('#masterTargets .collapse-summary')).toHaveText('10');
+  await expect(page.locator('#masterTargets .collapse-summary')).toHaveText('5');
+});
+
+test('Stammdaten: Wertungsmodus ohne Scheibe hat einen Höchstwert und kein Trefferbild', async ({ page }) => {
+  await openMaster(page);
+  await page.click('#btnNewProfile');
+  await page.fill('#profileFormName', 'Wild bis 5');
+  await expect(page.locator('#profileFormRingMax')).toBeHidden();
+  await page.selectOption('#profileFormTarget', { label: 'ohne Scheibe' });
+  await expect(page.locator('#profileFormTargetHint')).toHaveText('Nur Punkte, kein Trefferbild.');
+  await expect(page.locator('[data-inner-scoring="x"]')).toBeHidden();
+  await page.fill('#profileFormRingMax', '5');
+  await expect(page.locator('#profileFormRingMaxHint')).toHaveText('0–5 + X');
+  await page.press('#profileFormRingMax', 'Enter'); // Enter speichert
+  await expect(page.locator('#itemTitle')).toHaveText('Wild bis 5');
+  await expect(page.locator('#itemFacts')).toContainText('0–5 (Höchstwert 5)');
+
+  await page.click('#btnHeaderHome');
+  await page.click('#homeTileEditor');
+  await page.click('#tabBtnSetup');
+  await page.selectOption('#selectScoringProfile', { label: 'Wild bis 5' });
+  await expect(page.locator('#sessionTargetName')).toHaveText('Ohne Scheibe · Wertung 0–5');
+  await page.click('#tabBtnHits');
+  await expect(page.locator('#keypadGrid button')).toHaveCount(8); // X, 5 … 0, N/A
+  await expect(page.locator('#btnOpenShotPlot')).toBeHidden();
 });
 
 test('Stammdaten: Einträge alphanumerisch sortiert (Vereine, Stände, Wertungen, Scheiben, Waffen je Art)', async ({ page }) => {
@@ -469,8 +486,7 @@ test('Stammdaten: Einträge alphanumerisch sortiert (Vereine, Stände, Wertungen
 
   // Vorlagen und Standard-Wertungsmodi stehen ebenfalls sortiert
   await expect(titles('targetList')).toHaveText([
-    'Luftpistole 1–11 + X', 'Luftpistole 1–12', 'Luftpistole 10 m (ISSF) 1–10 + X',
-    'Präzision 1–10 + X', 'Präzision 1–11', 'Ringe 0–10 (ohne Maße)', 'Schnellfeuer 1–10 + X', 'Schnellfeuer 1–11'
+    'Luftpistole', 'Luftpistole 10 m (ISSF)', 'Präzision', 'Schnellfeuer'
   ]);
   await expect(titles('profileList')).toHaveText([/^Fallscheiben/, /^IPSC Minor/, /^Ringwertung/]);
   await expect(page.locator('#selectScoringProfile option')).toHaveText(['Fallscheiben', 'IPSC Minor', 'Ringwertung']);

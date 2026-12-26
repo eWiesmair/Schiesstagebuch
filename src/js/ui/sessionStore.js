@@ -3,6 +3,7 @@
 import { dbGetAllSessions, dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
 import { linkAllSessions, linkSessionRefs } from '../core/refs.js';
 import { fillImportName } from '../core/sensorImportPlan.js';
+import { linkSessionTarget } from '../core/scoringSplit.js';
 import { clampFutureTimestamps, upgradeSessionSummary } from '../core/session.js';
 import { store } from '../store.js';
 import { fillDatalist } from './dom.js';
@@ -23,6 +24,7 @@ function compareNewestFirst(a, b) {
 // Zeitstempel in der Zukunft kürzen – so muss danach nicht das ganze Tagebuch neu geladen werden.
 export function prepareSessionForStore(session) {
   linkSessionRefs(session, masterData());
+  linkSessionTarget(session, store.targets);
   clampFutureTimestamps(session);
   upgradeSessionSummary(session);
   return session;
@@ -36,6 +38,7 @@ async function normalizeStoredSessions() {
   const nowIso = new Date().toISOString();
   const changed = new Set(linkAllSessions(store.sessions, masterData()));
   for (const s of store.sessions) {
+    if (linkSessionTarget(s, store.targets)) changed.add(s);
     if (clampFutureTimestamps(s, nowIso)) changed.add(s);
     if (upgradeSessionSummary(s)) changed.add(s);
   }
@@ -61,11 +64,12 @@ export async function fillImportNamesOnce() {
   }
 }
 
-// Nach einer Änderung an Waffen, Munition oder Schießständen: Einträge, Entwurf und Ansicht nachführen.
+// Nach einer Änderung an Waffen, Munition, Schießständen oder Scheiben: Einträge, Entwurf und Ansicht nachführen.
 export async function applyMasterDataChange() {
   const master = masterData();
-  if (linkSessionRefs(store.state, master)) saveDraftToLocal();
-  if (store.viewState) linkSessionRefs(store.viewState, master);
+  const link = (s) => [linkSessionRefs(s, master), linkSessionTarget(s, store.targets)].some(Boolean);
+  if (link(store.state)) saveDraftToLocal();
+  if (store.viewState) link(store.viewState);
   await refreshSessionsFromDb();
 }
 

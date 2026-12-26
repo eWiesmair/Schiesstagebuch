@@ -9,7 +9,7 @@ describe('Geteilte Einstellungen (eine Tabelle)', () => {
     expect(Object.keys(SYNC_SETTINGS)).toEqual(SHARED_SETTING_KEYS);
     expect(SYNC_SETTINGS).toEqual({ mantisEnabled: 'boolean', laserEnabled: 'boolean', ballisticsEnabled: 'boolean', appointmentsEnabled: 'boolean', calendarSource: 'object', recordOptions: 'object', homeOptions: 'object', shortCodes: 'object' });
     expect(BACKUP_SETTING_DEFAULTS).toEqual({ mantisEnabled: false, laserEnabled: false, ballisticsEnabled: false, appointmentsEnabled: false, calendarSource: { url: '' }, recordOptions: DEFAULT_RECORD_OPTIONS, homeOptions: { entries: 3, trends: 3 },
-      shortCodes: { weapon: {}, caliber: {}, range: {}, target: {}, ammo: {} } });
+      shortCodes: { weapon: {}, caliber: {}, range: {}, profile: {}, ammo: {} } });
     expect(BACKUP_SETTING_LABELS.recordOptions).toBe('Optionen des Trainingsnachweises');
     expect(getSharedSetting('autoSync')).toBeNull(); // gerätebezogen, nicht geteilt
   });
@@ -22,7 +22,7 @@ describe('Geteilte Einstellungen (eine Tabelle)', () => {
     expect(readSharedSetting('recordOptions', { showResults: false }).showResults).toBe(false);
     expect(readSharedSetting('homeOptions', null)).toEqual({ entries: 3, trends: 3 });
     expect(readSharedSetting('homeOptions', { entries: 0, trends: 4, extra: 1 })).toEqual({ entries: 0, trends: 3 });
-    expect(readSharedSetting('shortCodes', { weapon: { w1: 'cs-2' }, quatsch: { a: 'B' } })).toEqual({ weapon: { w1: 'CS2' }, caliber: {}, range: {}, target: {}, ammo: {} });
+    expect(readSharedSetting('shortCodes', { weapon: { w1: 'cs-2' }, quatsch: { a: 'B' } })).toEqual({ weapon: { w1: 'CS2' }, caliber: {}, range: {}, profile: {}, ammo: {} });
     expect(readSharedSetting('unbekannt', true)).toBeUndefined();
   });
 
