@@ -3,7 +3,7 @@
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
-- **Scheibenkarten drucken (#274, Nutzer 2026-12-26):** Auswahl mit vorgewählten neuen Karten (`printedAs`), Vorschau, alle Bögen in einem Druck, PNG je Bogen bleibt. Karte 85 × 55 mm, im PDF nachgemessen; Probedruck des Nutzers in die Laminierfolie steht aus.
+- **Scheibenkarten drucken (#274, Nutzer 2026-12-26):** Auswahl mit vorgewählten neuen Karten (`printedAs`), Vorschau, alle Bögen in einem Druck, PNG je Bogen bleibt. Karte 85 × 55 mm, im PDF nachgemessen; Probedruck passt in die Laminierfolie.
 - **Scheibenkarten für IPSC und Fallscheiben (#273, Nutzer 2026-12-26):** Fallscheiben `CS2-K-FSV-10-FS`, IPSC ohne Distanz `CS2-K-FSV-IPMI`; QR-Code und Termin-Notiz gehen, Treffer aus dem Foto weiter nur mit Ringscheibe. Datenformat 11 (ältere App-Versionen verwerfen Karten ohne Distanz).
 - **Constantine 1-8x24, Sehfeld (#272, Nutzer 2026-12-26):** 4,5 m/100 m bei 8× laut Hersteller statt geschätzt 4,7 (`core/optics.js`); nur die Ansicht 1×–8×, Haltewerte unverändert. Maßzeichnung VCO-1 nachgemessen, stimmt mit der App überein.
 
