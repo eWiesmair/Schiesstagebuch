@@ -9,7 +9,6 @@ import {
 } from '../core/importUndo.js';
 import { SHOOTER_META_KEY, SYNC_META_KEYS } from '../core/journal.js';
 import { store } from '../store.js';
-import { setSectionSummary } from './collapsible.js';
 import { byId } from './dom.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { refreshAfterMasterImport } from './masterRefresh.js';
@@ -137,12 +136,11 @@ async function runUndo(plan, toTrash) {
   }
 }
 
-// Zeile „Letzten Import rückgängig machen“ unter Daten & Sicherung → Importieren
+// „Letzten Import rückgängig machen“ unter Daten & Sicherung → Wiederherstellen
 export function renderImportUndo() {
   const undo = store.importUndo && !isImportUndoExpired(store.importUndo) ? store.importUndo : null;
   byId('importUndoBox').classList.toggle('hidden', !undo);
   byId('importUndoInfo').textContent = undo ? `${describeImportUndo(undo)} · ${formatDateTime(undo.at)}` : '';
-  setSectionSummary('backupImport', undo ? 'Rückgängig möglich' : '', '');
 }
 
 export function bindImportUndoEvents() {

@@ -74,7 +74,7 @@ export function bindBallisticsEvents() {
   bindWeatherEvents();
   byId('btnBalEmptyGo').addEventListener('click', () => {
     if (store.ballisticsEnabled) editCombo(null);
-    else switchView('backup:features', { openSection: 'backupFeatures' });
+    else switchView('backup:features');
   });
   byId('btnBalEditCombo').addEventListener('click', () => editCombo(state.comboId));
   byId('balCombo').addEventListener('change', (e) => update(() => { state.comboId = e.target.value; }));

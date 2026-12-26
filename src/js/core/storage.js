@@ -87,7 +87,7 @@ export function getBackupReminder(lastBackupAt, sessions, now = new Date(), { en
   if (github) {
     const failedDays = failedAt ? Math.floor((now.getTime() - Date.parse(failedAt)) / 86400000) : 0;
     due = enabled && hasData && failedDays >= BACKUP_FAILED_DAYS;
-    if (due) reason = `Das Backup in die GitHub-Ablage klappt seit ${failedDays} Tagen nicht.`;
+    if (due) reason = `Das Backup zu GitHub klappt seit ${failedDays} Tagen nicht.`;
   } else if (enabled && hasData) {
     if (!hasBackup) {
       due = true;

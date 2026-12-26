@@ -17,10 +17,11 @@ const DEFAULTS = {
   hint: sharedImportHint(),
   okLabel: (n) => `Übernehmen (${n})`,
   allowEmpty: false,
+  modes: [], // Vorauswahlen zum Umschalten: [{ id, label, text, all }] (core/backupPlan.js restoreModes)
   // Zählzeile des gewählten Bereichs – gleiche Begriffe für Datei, Vorlage und Backup (core/importPlan.js)
   counts: (p) => describePlanCounts([p]) || 'keine Einträge'
 };
-let current = { plan: [], selection: new Set(), categoryId: '', onApply: null, opts: DEFAULTS };
+let current = { plan: [], selection: new Set(), categoryId: '', modeId: '', onApply: null, opts: DEFAULTS };
 
 const STATUS = {
   new: { label: 'Neu', cls: 'bg-emerald-500/15 text-emerald-300' },
@@ -123,7 +124,7 @@ function render() {
 /**
  * Vorschau öffnen. plan: planSharedImport(); source: Zeile unter dem Titel (z. B. „Vorlage · Stand 11.12.2026“);
  * onApply(plan, selection): übernimmt die ausgewählten Datensätze (Set von shareItemKey).
- * opts: { title, hint, okLabel(n), allowEmpty, counts(Bereich), onClose } – Standard: Stammdaten übernehmen.
+ * opts: { title, hint, okLabel(n), allowEmpty, modes, counts(Bereich), onClose } – Standard: Stammdaten übernehmen.
  * onClose: läuft bei jedem Schließen (Übernehmen, Abbrechen, ✕, Escape, Zurück-Taste) vor onApply.
  */
 export function openSharedImportModal(plan, source, onApply, opts = {}) {
@@ -132,15 +133,34 @@ export function openSharedImportModal(plan, source, onApply, opts = {}) {
   byId('sharedImportTitle').textContent = current.opts.title;
   byId('sharedImportHint').textContent = current.opts.hint;
   byId('sharedImportSource').textContent = source || '';
-  render();
+  setMode(current.opts.modes[0]?.id || '');
   showModal('sharedImportModal', { dismiss: closeSharedImportModal });
 }
 
 export function closeSharedImportModal() {
   const { onClose } = current.opts;
   hideModal('sharedImportModal');
-  current = { plan: [], selection: new Set(), categoryId: '', onApply: null, opts: DEFAULTS };
+  current = { plan: [], selection: new Set(), categoryId: '', modeId: '', onApply: null, opts: DEFAULTS };
   if (typeof onClose === 'function') onClose();
+}
+
+// Vorauswahl umschalten: setzt die Häkchen in allen Bereichen neu
+function setMode(id) {
+  const { modes } = current.opts;
+  const mode = modes.find(m => m.id === id);
+  current.modeId = mode ? mode.id : '';
+  if (mode) current.selection = defaultShareSelection(current.plan, { all: Boolean(mode.all) });
+  byId('sharedImportModes').classList.toggle('hidden', !mode);
+  byId('sharedImportModeButtons').replaceChildren(...modes.map(m => {
+    const btn = el('button', 'chip px-2 py-2.5 min-h-[44px] text-xs', m.label);
+    btn.type = 'button';
+    btn.dataset.mode = m.id;
+    btn.setAttribute('role', 'radio');
+    setChipOn(btn, m === mode, 'aria-checked');
+    return btn;
+  }));
+  byId('sharedImportModeText').textContent = mode ? mode.text : '';
+  render();
 }
 
 function setAllInCategory(on) {
@@ -161,6 +181,12 @@ function confirmImport() {
 }
 
 export function bindSharedImportEvents() {
+  byId('sharedImportModeButtons').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-mode]');
+    if (!btn || btn.dataset.mode === current.modeId) return;
+    setMode(btn.dataset.mode);
+    byId('sharedImportModeButtons').querySelector('[aria-checked="true"]').focus();
+  });
   byId('sharedImportCats').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-category]');
     if (!btn) return;

@@ -97,6 +97,14 @@ export function formatDateTime(isoTs) {
   }
 }
 
+// Zeitpunkt kurz: „heute 08:12“, sonst nur das Datum „24.12.2026“ (time: mit Uhrzeit)
+export function formatWhen(isoTs, now = new Date(), { time = false } = {}) {
+  const text = formatDateTime(isoTs);
+  const dt = new Date(isoTs || NaN);
+  if (Number.isNaN(dt.getTime())) return text;
+  return dt.toDateString() === now.toDateString() ? `heute ${text.slice(-5)}` : time ? text : text.slice(0, 10);
+}
+
 /** Text säubern: Leerraum zu einem Leerzeichen, außen gekürzt, höchstens `max` Zeichen; null/undefined → ''. */
 export function cleanText(value, max) {
   return String(value === null || value === undefined ? '' : value).replace(/\s+/g, ' ').trim().slice(0, max);

@@ -1,4 +1,4 @@
-// Einstellungen → Cloud & Datenbank → Datenbank: gespeicherte Daten dieses Geräts (Anzahl je Liste, Datensätze im
+// Einstellungen → Daten & Sicherung → Dieses Gerät: gespeicherte Daten dieses Geräts (Anzahl je Liste, Datensätze im
 // Änderungsprotokoll) und Vergleich lokal ↔ Cloud („Cloud-Stand prüfen“). Stand und Prüfen: ui/cloudSync.js.
 import { SYNC_KIND_LABELS, SYNC_KINDS, summarizeLocalJournal, waitingKeys } from '../core/cloudSync.js';
 import { dbGetJournal } from '../core/db.js';

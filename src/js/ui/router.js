@@ -35,7 +35,7 @@ function parseViewName(name) {
 
 // viewName: Ansicht, bei den Einstellungen auch „backup:<Seite>“ (Unterseite, eigener Verlaufseintrag)
 // fromHistory: Wechsel kam über die Zurück-/Vor-Taste → Verlauf nicht erneut ändern
-// openSection: auf einer Einstellungsseite mit mehreren Bereichen diesen Bereich aufgeklappt öffnen
+// openSection: auf einer Einstellungsseite diesen Unterpunkt aufgeklappt öffnen
 export function switchView(viewName, { fromHistory = false, openSection = null } = {}) {
   const parsed = parseViewName(viewName);
   store.activeView = VIEWS.includes(parsed.view) ? parsed.view : 'home';

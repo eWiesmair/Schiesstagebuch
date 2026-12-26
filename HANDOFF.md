@@ -1,14 +1,15 @@
 # HANDOFF
-- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/optimistic-cannon-1jy483` (Basis main nach #269) | **Status:** `stabil`, Stand inkl. #270
+- **Datum:** 2026-12-26 | **Branch/Tag:** `claude/funny-brahmagupta-s099sj` (Basis main nach #270) | **Status:** `stabil`, Stand inkl. #271
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Daten & Sicherung (#271, Nutzer 2026-12-26, alles A):** eine Seite statt vier Bereichen; Zustand, „Jetzt sichern“ (GitHub + Cloud, sonst Datei), „Wiederherstellen“ (frühere Stände, Datei, Papierkorb, Import rückgängig). Beim Zurückholen „Fehlendes ergänzen“ oder „Alles wie damals“. Speicher-, Backup- und Sync-Format unverändert.
 - **Urheberrecht, Datenschutz, Lizenzen (#270, Nutzer 2026-12-26):** drei Karten in „Über die App“, `LICENSE`, README; alle Rechte vorbehalten, im Vermerk nur „eWiesmair“. Lizenztexte eingebettet, Link zu Open-Meteo bei den Wetterwerten.
 - **Cloud-Abgleich liest weniger (#269, Nutzer 2026-12-26):** Gelesenes nur noch einmal zur Kontrolle nach 10 min, nicht Übernommenes einzeln, „wieder online“ höchstens alle 2 min, „Jetzt abgleichen“ liest nur einmal. Meta `cloudSync` + `checkFrom`/`checkDue`/`open` (gerätebezogen).
-- **Startseite, Zeile „Stammdaten“ (#268, Nutzer 2026-12-26):** fester Text „Waffen, Munition, Scheiben, Kürzel“ statt Anzahl Waffen und Stände; Abzeichen „⚠ Reinigung“ unverändert.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
+- Daten & Sicherung: `ui/settingsNav.js` (Seiten), `ui/dataPage.js`, `ui/restorePage.js`, `core/dataStatus.js`, `core/backupPlan.js` (`restoreModes`), `src/views/backup.html`; Tests `tests/dataStatus.test.js`, `e2e/backup.spec.js`, `e2e/githubBackup.spec.js`.
 - Scheibe/Wertung: `core/targets.js` (Regeln), `core/scoringSplit.js` (Umstellung), `ui/storeLoad.js`, `ui/scoringReport.js`; Tests `tests/scoringSplit.test.js`, `e2e/scoringSplit.spec.js`.
 - Cloud-Abgleich: `core/cloudSync.js` (`planCloudRead`, `nextReadCursor`), `ui/cloudSync.js`, `cloud/firebase.js`; Tests `tests/cloudSync.test.js`, `e2e-firebase/cloud.spec.js`.
 - Kürzel und Karten: `core/shortCodes.js`, `ui/master/codes.js`, `ui/master/cards.js`; Tests `tests/shortCodes.test.js`, `e2e/cards.spec.js`.

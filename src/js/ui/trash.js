@@ -160,5 +160,5 @@ export function renderTrashSection() {
   count.textContent = String(items.length);
   count.setAttribute('aria-label', `${plural(items.length, 'Eintrag', 'Einträge')} im Papierkorb`);
   count.classList.toggle('hidden', items.length === 0);
-  setSectionSummary('backupCleanup', items.length ? `Papierkorb: ${plural(items.length, 'Eintrag', 'Einträge')}` : '');
+  setSectionSummary('backupTrash', items.length ? plural(items.length, 'Eintrag', 'Einträge') : ''); // Zeile unter „Wiederherstellen“
 }

@@ -145,7 +145,7 @@ function createCsvImport({ source, prefix, name, feature, enabled, read, needsSh
     if (!lastPlan || !lastPlan.toWrite.length) return;
     const { stats, toWrite } = lastPlan;
     try {
-      // Schnappschuss davor (E4): „Rückgängig“ im Hinweis und unter Daten & Sicherung → Importieren
+      // Schnappschuss davor (E4): „Rückgängig“ im Hinweis und unter Daten & Sicherung → Wiederherstellen
       const undo = await runImportWithUndo(label, async () => {
         await dbPutSessions(toWrite); // alles oder nichts
         await refreshSessionsFromDb();

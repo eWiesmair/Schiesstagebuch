@@ -53,7 +53,7 @@ export function getUpdateUrl(loc) {
 }
 
 // Stammdaten-Vorlage (public/vorlagen/stammdaten.json): neben der Webseite, sonst (lokale Datei) von der GitHub-Seite.
-// Wird nur auf Knopfdruck geladen (Einstellungen → Sicherung → Importieren → „Vorlage laden“), braucht Internet.
+// Wird nur auf Knopfdruck geladen (Einstellungen → Daten & Sicherung → Weitergeben und laden → „Vorlage laden“), braucht Internet.
 const MASTER_TEMPLATE_PATH = 'vorlagen/stammdaten.json';
 // Demo-Daten (public/vorlagen/demo.json, erzeugt mit scripts/demo.mjs): gleicher Weg, Knopf „Demo-Daten laden“
 const DEMO_PATH = 'vorlagen/demo.json';

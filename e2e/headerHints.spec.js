@@ -1,5 +1,5 @@
 import { createNewEditorState } from '../src/js/core/model.js';
-import { expect, goHome, test, visible } from './helpers.js';
+import { expect, goHome, openSettingsPage, test, visible } from './helpers.js';
 
 // Hinweis-Symbole rechts oben im App-Kopf: Backup und Behörden-Frist (Reinigung: maintenance.spec.js)
 const iso = (days) => {
@@ -36,15 +36,18 @@ test('Backup fällig: Symbol führt zum Backup und verschwindet nach dem Sichern
   await expect(backup(page)).toHaveText('');
   await expect(backup(page)).toHaveAttribute('aria-label', /^Backup fällig: Noch kein Backup/);
   await backup(page).click();
-  await expect(page.locator('#btnExportJson')).toBeVisible();
+  await expect(page.locator('#dataStatusTitle')).toHaveText('Nur auf diesem Gerät');
+  await expect(page.locator('#btnSaveAll')).toBeVisible();
 
+  await openSettingsPage(page, 'file');
   await page.locator('#toggleBackupReminder').uncheck({ force: true });
   await expect(backup(page)).toBeHidden();
   await page.locator('#toggleBackupReminder').check({ force: true });
   await expect(backup(page)).toBeVisible();
 
   const download = page.waitForEvent('download');
-  await page.click('#btnExportJson');
+  await openSettingsPage(page, 'data');
+  await page.click('#btnSaveAll');
   await download;
   await expect(backup(page)).toBeHidden();
 });

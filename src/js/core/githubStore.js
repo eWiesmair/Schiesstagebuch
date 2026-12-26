@@ -19,7 +19,7 @@ const API = 'https://api.github.com';
 
 const INFO_TEXT = `# Ablage des Schießtagebuchs
 
-Dieses private Repo gehört zur App „Schießtagebuch“ (Einstellungen → GitHub-Ablage). Bitte privat lassen.
+Dieses private Repo gehört zur App „Schießtagebuch“ (Einstellungen → Daten & Sicherung → GitHub). Bitte privat lassen.
 
 - \`${CALENDAR_LINK_FILE}\`: Link des veröffentlichten Kalenders, schreibt die App
 - \`${CALENDAR_FILE}\`: Kopie des Kalenders, schreibt der Zeitplan

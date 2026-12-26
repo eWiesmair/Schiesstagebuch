@@ -41,7 +41,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
    (Später wieder zu finden unter Projekteinstellungen → Allgemein → Meine Apps – dort holst du ihn auch für weitere Geräte.)
 
 ## 5. In der App verbinden
-1. Schießtagebuch → **Einstellungen → Cloud & Datenbank** öffnen → Bereich **Cloud-Abgleich** aufklappen →
+1. Schießtagebuch → **Einstellungen → Daten & Sicherung → Cloud-Abgleich** öffnen →
    Konfiguration einfügen → **Übernehmen**.
    Die App prüft den Block sofort (Pflicht: `apiKey`, `authDomain`, `projectId`, `appId`; JSON oder JavaScript).
 2. Mit E-Mail und **Anmelde-Passwort** aus Schritt 2 anmelden.
@@ -63,7 +63,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 ## 8. Weiteres Gerät verbinden
 
 **Am einfachsten per Link/QR-Code:**
-1. Am eingerichteten Gerät: **Einstellungen → Cloud & Datenbank → Cloud-Abgleich → Weiteres Gerät verbinden** (QR-Code,
+1. Am eingerichteten Gerät: **Einstellungen → Daten & Sicherung → Cloud-Abgleich → Weiteres Gerät verbinden** (QR-Code,
    Link kopieren oder teilen). Der Link enthält nur die Projekt-Konfiguration – **kein** Anmelde- oder Sync-Passwort und keine Daten.
 2. Am zweiten Gerät den QR-Code mit der Kamera scannen bzw. den Link öffnen und **Verbinden** bestätigen (die App
    fragt immer nach und nennt das Projekt – nur bestätigen, wenn du den Link selbst erzeugt hast). Ist das Gerät schon
@@ -72,12 +72,12 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
    installierten App aufgeht, genügt: Die Verbindung gilt für die App, in der du ihn bestätigst – sonst die
    Konfiguration (Schritt 2 unten) dort einfügen; der Code `stb1.…` aus dem Link geht auch im Eingabefeld.
 
-**Oder über die GitHub-Ablage** (falls eingerichtet): Repo und Schlüssel am neuen Gerät eintragen, dann E-Mail, Anmelde- und Sync-Passwort. Siehe
+**Oder über GitHub** (falls eingerichtet): Repo und Schlüssel am neuen Gerät eintragen, dann E-Mail, Anmelde- und Sync-Passwort. Siehe
 [GitHub-Ablage.md](GitHub-Ablage.md).
 
 **Oder von Hand:**
 1. Am zweiten Gerät die App über die GitHub-Seite öffnen (am Handy am besten installieren, siehe README).
-2. **Einstellungen → Cloud & Datenbank → Cloud-Abgleich** → dieselbe Konfiguration einfügen (aus der Firebase-Konsole, Schritt 4) →
+2. **Einstellungen → Daten & Sicherung → Cloud-Abgleich** → dieselbe Konfiguration einfügen (aus der Firebase-Konsole, Schritt 4) →
    mit **demselben** Benutzer anmelden. Die Regeln sind schon gesetzt, die App prüft sie selbst.
 3. Die App fragt nach dem **Sync-Passwort** → **Entsperren**.
 4. Liegen auf diesem Gerät **und** in der Cloud verschiedene Daten, wartet der Abgleich: **„Jetzt abgleichen“** zeigt
@@ -119,20 +119,20 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
   Entschieden wird je ganzem Datensatz (keine Mischung). Auch beim Hochladen nach dem Speichern prüft die App
   vorher, ob ein anderes Gerät denselben Datensatz inzwischen geändert hat.
 - **Auf einem Gerät gelöscht:** am anderen wartet die Löschung auf deine Entscheidung – sie ist im Dialog **nie**
-  vorausgewählt. Angehakt: der Eintrag kommt in den **Papierkorb** (Einstellungen → Bereinigung, 30 Tage), gelöschte
+  vorausgewählt. Angehakt: der Eintrag kommt in den **Papierkorb** (Daten & Sicherung → Wiederherstellen, 30 Tage), gelöschte
   Stammdaten werden entfernt. Ohne Häkchen bleibt er und kommt auch in der Cloud wieder.
 - **Was wird abgeglichen?** Einträge, Waffen, Munition, Optiken, Kombinationen, Schießstände, Scheiben, Wertungsmodi, Scheibenkarten, Vereine, Behördenkontakte,
   Schützendaten, MantisX-IDs gelöschter Einträge (damit der CSV-Import sie auf keinem Gerät erneut anlegt),
   Einstellungen (MantisX-, Laser-Academy- und Ballistik-Freigabe, Optionen des Trainingsnachweises, Startseite, Kürzel, Termine mit Kalender-Link;
   wie alles andere: eindeutig automatisch, sonst im Dialog). **Nicht:** gerätebezogene Einstellungen (automatischer Abgleich, Cloud-Zugang,
   letztes Backup, Backup-Erinnerung), ungespeicherter Entwurf, Papierkorb.
-- **Kontrolle:** Einstellungen → **Cloud & Datenbank → „Cloud-Stand prüfen“** zeigt je Datenart, wie viele
+- **Kontrolle:** Einstellungen → Daten & Sicherung → **Cloud-Abgleich → „Cloud-Stand prüfen“** zeigt je Datenart, wie viele
   Datensätze hier und in der Cloud liegen und was hoch- bzw. heruntergeladen würde.
 - Der Cloud-Abgleich **ersetzt das JSON-Backup nicht**: Die Cloud ist eine Kopie desselben Bestands (ein versehentlich
   gelöschter oder überschriebener Eintrag wird mit abgeglichen). Deshalb erinnert die App auch mit Cloud-Abgleich
   **höchstens einmal im Monat** an ein JSON-Backup – und nur, wenn sich Einträge oder Stammdaten seit dem letzten Backup
-  geändert haben (ohne Cloud: nach 14 Tagen oder 5 Änderungen). Abschaltbar unter Einstellungen → Sicherung →
-  Backup → „Backup-Erinnerung anzeigen“ (gilt je Gerät).
+  geändert haben (ohne Cloud: nach 14 Tagen oder 5 Änderungen). Abschaltbar unter Einstellungen → Daten & Sicherung →
+  Datei → „Ans Backup erinnern“ (gilt je Gerät).
 
 ## Abmelden, Projekt entfernen, Gerät wechseln
 
@@ -143,7 +143,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
   bleiben – und werden beim nächsten Abgleich **in das neue Projekt hochgeladen**. Wer zwei Tagebücher getrennt
   halten will, nutzt dafür getrennte Browser bzw. Geräte.
 - **„Gesperrt (Demo-Daten)“** beim Cloud-Abgleich: Auf diesem Gerät sind Demo-Daten geladen. Erst entfernen (Startseite oder
-  Einstellungen → Sicherung → Importieren; löscht alles auf diesem Gerät), dann verbinden.
+  Daten & Sicherung → Weitergeben und laden; löscht alles auf diesem Gerät), dann verbinden.
 - **Browserdaten gelöscht** (oder App neu installiert): Die Cloud-Daten sind nicht weg. Den Geräte-Link (Abschnitt 8)
   öffnen bzw. die Konfiguration eintragen, anmelden, Sync-Passwort eingeben – die App holt alles ohne Rückfrage. Eine
   neue App startet ohne Wertungsmodi und Scheiben, es wird also nichts darüber hochgeladen. Tipp: den Geräte-Link
@@ -187,8 +187,8 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 
 ## Pflege (im eingerichteten Zustand)
 
-„Sync-Passwort ändern“: Einstellungen → Cloud & Datenbank → Cloud-Abgleich (Menüpunkt unter „Jetzt abgleichen“).
-„Cloud-Daten löschen und neu hochladen“: Einstellungen → Bereinigung.
+Beides unter Einstellungen → Daten & Sicherung → Cloud-Abgleich: „Sync-Passwort ändern“ als Menüpunkt unter „Jetzt abgleichen“,
+„Cloud-Daten löschen und neu hochladen“ ganz unten.
 
 - **Sync-Passwort ändern:** bisheriges Passwort, neues Passwort (mind. 10 Zeichen) und Wiederholung eingeben. Die
   Datensätze bleiben unverändert – nur der Datenschlüssel wird mit dem neuen Passwort neu verpackt. Andere Geräte
@@ -225,5 +225,5 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
   „Jetzt abgleichen“, „Cloud-Stand prüfen“ und spätestens alle 7 Tage. Wird ein Kontingent doch erreicht, pausiert
   der Abgleich bis zum nächsten Tag.
 - **Können zwei Personen ein Projekt teilen?** Nein. Die Regeln lassen genau einen Benutzer zu; jede Person richtet
-  ihr eigenes Projekt ein. Schießstände, Munition usw. lassen sich über Einstellungen → Sicherung → „Stammdaten“ weitergeben.
+  ihr eigenes Projekt ein. Schießstände, Munition usw. lassen sich über Einstellungen → Daten & Sicherung → „Weitergeben und laden“ weitergeben.
 - **Geht es auch ohne?** Ja. Ohne Cloud-Abgleich funktioniert die App wie bisher; Sicherung per JSON-Backup.

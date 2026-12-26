@@ -1,4 +1,4 @@
-// Demo-Daten: laden (Einstellungen → Sicherung → Importieren und Startseite der leeren App), Hinweis (dort und auf der Startseite), Entfernen.
+// Demo-Daten: laden (Einstellungen → Daten & Sicherung → Weitergeben und laden und Startseite der leeren App), Hinweis (dort und auf der Startseite), Entfernen.
 // Nur in einer leeren App ohne Cloud; solange sie geladen sind, ist der Cloud-Abgleich gesperrt (ui/cloud.js).
 // Entfernen löscht alles auf diesem Gerät, auch selbst Angelegtes und Importiertes (Nutzer, 2026-12-25).
 // Danach startet die App jeweils neu: Laden und Neuzeichnen laufen wie beim normalen Start.
@@ -30,7 +30,7 @@ function restart() {
   location.reload();
 }
 
-/** Einstellungen → Importieren: Knopf mit Begründung, falls gesperrt; solange geladen: Hinweis mit „Entfernen“. */
+/** Einstellungen → Weitergeben und laden: Knopf mit Begründung, falls gesperrt; solange geladen: Hinweis mit „Entfernen“. */
 export async function renderDemoImport() {
   byId('demoImportBox').classList.toggle('hidden', !store.demoActive);
   byId('btnLoadDemo').classList.toggle('hidden', store.demoActive);

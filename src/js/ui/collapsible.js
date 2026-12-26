@@ -26,7 +26,7 @@ const SUMMARY_TONES = {
 };
 
 // Kurzinfo im Kopf; tone '' (neutral) | 'ok' (grün) | 'warn' (gelb, z. B. „Backup fällig“) | 'info' (blau)
-// Die Pille wird zusätzlich in der Einstellungen-Übersicht gespiegelt ([data-hub-summary="<Abschnitt>"]).
+// Steht für den Bereich eine Zeile in den Einstellungen, füllt sie auch deren Pille ([data-hub-summary="<Abschnitt>"]).
 export function setSectionSummary(sectionId, text, tone = '') {
   const active = SUMMARY_TONES[tone] || SUMMARY_TONES[''];
   const fill = (el) => {
@@ -35,7 +35,7 @@ export function setSectionSummary(sectionId, text, tone = '') {
     el.classList.toggle('hidden', !text);
     Object.values(SUMMARY_TONES).flat().forEach(cls => el.classList.toggle(cls, active.includes(cls)));
   };
-  fill(byId(sectionId)?.querySelector('.collapse-summary'));
+  fill(document.querySelector(`[aria-controls="${sectionId}Body"] .collapse-summary`)); // nur der eigene Kopf, nicht der eines Unterpunkts
   fill(document.querySelector(`[data-hub-summary="${sectionId}"]`));
 }
 

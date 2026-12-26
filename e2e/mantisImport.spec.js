@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { APP_URL, expect, goHome, openFeature, saveSession, openSettingsPage, test, visible, openCard, startEmpty } from './helpers.js';
+import { APP_URL, expect, goHome, openFeature, saveSession, openSettingsPage, test, visible, startEmpty } from './helpers.js';
 import { csv, mantisFiles, SESSIONS, SHOTS } from './mantisCsv.js';
 
 async function openFeatures(page) {
@@ -139,7 +139,7 @@ test('MantisX-CSV-Import: nach dem Import geändert, entfernt oder gelöscht →
   await page.click('#btnConfirmOk');
   await visible(page, 'viewLogbook');
   await goHome(page);
-  await openSettingsPage(page, 'cleanup');
+  await openSettingsPage(page, 'trash');
   await page.click('#btnEmptyTrash');
   await page.click('#btnConfirmOk');
   await expect(page.locator('#btnEmptyTrash')).toBeDisabled();
@@ -165,8 +165,7 @@ test('MantisX: gelöschte Sessions und Einstellungen stehen im JSON-Backup – n
   await visible(page, 'viewLogbook');
   await goHome(page);
 
-  await openSettingsPage(page, 'data');
-  await openCard(page, 'backupJson');
+  await openSettingsPage(page, 'file');
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#btnExportJson')]);
   const file = await download.path();
   const backup = JSON.parse(fs.readFileSync(file, 'utf8'));

@@ -398,9 +398,8 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
 
 ## 11. Oberfläche (Einstellungen)
 
-- Seite „Cloud & Datenbank“ mit zwei Bereichen (`#backupCloud`, `#backupDb`), beim Öffnen beide zugeklappt; Kopf wie
-  unter „Funktionen“ (Titel, Untertitel, Kurzinfo, Pfeil rechts). Status-Symbol und Geräte-Link öffnen die Seite mit
-  aufgeklapptem Cloud-Abgleich (`switchView('backup:cloud', { openSection: 'backupCloud' })`).
+- Seite „Cloud-Abgleich“ (`#backupCloud`) unter „Daten & Sicherung“; die Zeile dort zeigt den letzten Abgleich bzw. den offenen Schritt.
+  Status-Symbol und Geräte-Link öffnen die Seite (`switchView('backup:cloud')`). „Jetzt sichern“ (`ui/dataPage.js`) stößt denselben Abgleich an (`syncNow`).
 - **„Cloud-Abgleich“** (`#backupCloud`): je Schritt ein Formular (`#cloudStepConfig`, `…Login`, `…Rules`, `…Create`, `…Unlock`, `…Ready`).
   In `ready`: **„Jetzt abgleichen“** (`#btnCloudSync`), Stand (`#cloudSyncInfo`: „Zuletzt abgeglichen …“,
   „N Änderungen ausstehend“, „offline – Abgleich folgt bei Verbindung“), Ergebnis (`#cloudSyncResult`), Häkchen
@@ -410,11 +409,10 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
   ↓ Herunter; liest nur die unverschlüsselten Zeitstempel, entschlüsselt nichts), „Weiteres Gerät verbinden“
   (`#btnCloudDeviceLink`, Dialog), „Sync-Passwort ändern“ (`#cloudPassword`, nur `ready`), „Konto & Projekt“
   (`#cloudStatus`: Projekt, Benutzer, Abmelden, Projekt entfernen).
-- **„Cloud-Daten löschen und neu hochladen“** (`#btnCloudReupload`) steht nicht hier, sondern unter Einstellungen →
-  Bereinigung (nur im Schritt `ready`, Rückfrage per Dialog; Abschnitt 8.6).
-- **„Datenbank“** (dieses Gerät, `#backupDb`): „Gespeicherte Daten“ (`#backupDbLocal`, Kurzinfo: Anzahl Datensätze)
-  und „Speicher“ (`#backupDbStorage`, Kurzinfo: geschützt/nicht geschützt). Der letzte Abgleich steht nur unter
-  „Jetzt abgleichen“.
+- **„Cloud-Daten löschen und neu hochladen“** (`#btnCloudReupload`) steht ganz unten in einer eigenen Karte (nur im Schritt `ready`, Rückfrage per
+  Dialog; Abschnitt 8.6).
+- **Daten dieses Geräts** stehen auf der Seite „Dieses Gerät“ (`#backupDevice`): „Gespeicherte Daten“ (`#backupDbLocal`, Kurzinfo: Anzahl Datensätze)
+  und „Speicher“ (`#backupDbStorage`, Kurzinfo: geschützt/nicht geschützt).
 - **Status-Symbol im App-Kopf** (`#syncBadge`, `describeSyncBadge` in `core/cloudSync.js`, `renderSyncBadge` in `ui/cloudSync.js`; nur mit
   gespeicherter Konfiguration und nicht über `file://`; Tippen → Einstellungen mit geöffnetem Cloud-Abgleich):
   Wolke, Zustand nur über die Farbe, keine Zahlen (Nutzer 2026-12-25; Anzahl und nächster Schritt im Titel):

@@ -58,28 +58,40 @@ export async function expectPngDownload(page, trigger, namePattern = /\.png$/) {
   return download;
 }
 
-// Einstellungen: Unterseite öffnen (key: features | data | cloud | db | cleanup | about), auch von der Startseite aus.
-// Nur aus der Übersicht oder von der Startseite; die Unterbereiche der Seite sind sofort aufgeklappt.
+// Unterseiten von „Daten & Sicherung“: über welche Seite sie erreichbar sind
+const PARENT_PAGE = { device: 'data', cloud: 'data', github: 'data', file: 'data', share: 'data', restore: 'data', trash: 'restore' };
+
+// Von einer Unterseite Schritt für Schritt zurück zur Einstellungen-Übersicht
+export async function backToHub(page) {
+  const place = () => page.evaluate(() => (document.getElementById('settingsHub').classList.contains('hidden') ? document.getElementById('settingsPageTitle').textContent : ''));
+  for (let at = await place(); at; at = await place()) {
+    await page.click('#btnSettingsBack');
+    await expect.poll(place).not.toBe(at);
+  }
+}
+
+// Unterseite der Einstellungen öffnen wie der Nutzer: features | home | data | restore | trash | device | cloud | github | file | share | about
 export async function openSettingsPage(page, key) {
   if (await page.locator('#viewBackup').isHidden()) await page.click('#homeTileBackup');
   await visible(page, 'viewBackup');
-  if (await page.locator('#settingsHub').isHidden()) await page.click('#btnSettingsBack');
-  await page.click(`#settingsRow-${key}`);
+  await backToHub(page);
+  const path = [key];
+  while (PARENT_PAGE[path[0]]) path.unshift(PARENT_PAGE[path[0]]);
+  for (const step of path) await page.click(step === 'restore' ? '#btnToRestore' : `#settingsRow-${step}`);
   await expect(page.locator('#settingsPageTitle')).toBeVisible();
 }
 
-// Einstellungen → Cloud & Datenbank → Gespeicherte Daten: Zähler prüfen (counts: { Sessions: '1', Weapons: '0', … } für
+// Einstellungen → Daten & Sicherung → Dieses Gerät → Gespeicherte Daten: Zähler prüfen (counts: { Sessions: '1', Weapons: '0', … } für
 // #backupCount…). Die Einstellungen zeichnen nur die offene Seite, daher wie der Nutzer dort nachsehen; danach zurück
-// zur Übersicht bzw. zur Seite back (deren Karten sind dann wieder zugeklappt).
+// zur Übersicht bzw. zur Seite back.
 export async function expectDbCounts(page, counts, { back = null } = {}) {
-  await openSettingsPage(page, 'cloud');
+  await openSettingsPage(page, 'device');
   for (const [name, text] of Object.entries(counts)) await expect(page.locator(`#backupCount${name}`)).toHaveText(text);
-  await page.click('#btnSettingsBack');
-  await visible(page, 'settingsHub');
+  await backToHub(page);
   if (back) await openSettingsPage(page, back);
 }
 
-// Einstellungen: eine Klapp-Karte aufklappen (Standard: alle zugeklappt), z. B. backupJson | backupShare | backupImport
+// Einstellungen: eine Klapp-Karte aufklappen (Standard: alle zugeklappt), z. B. backupDbLocal | aboutVersionCard
 export async function openCard(page, id) {
   if (await page.locator(`#${id}Body`).isHidden()) await page.click(`#${id} .collapse-toggle`);
   await visible(page, `${id}Body`);

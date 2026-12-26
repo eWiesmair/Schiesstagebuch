@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { sanitizeAmmoList } from '../src/js/core/ammo.js';
 import { backupChangedAt, buildBackupObject } from '../src/js/core/backup.js';
 import {
-  applyRestoreSelection, backupTimes, journalTimes, planBackupRestore
+  applyRestoreSelection, backupTimes, journalTimes, planBackupRestore, restoreModes
 } from '../src/js/core/backupPlan.js';
 import { describePlanCounts } from '../src/js/core/importPlan.js';
 import { sanitizeComboList } from '../src/js/core/combos.js';
@@ -95,6 +95,39 @@ describe('Backup einspielen: Einträge', () => {
 
   it('reines Array (sehr alte Backups) wird gelesen', () => {
     expect(restore(empty(), [stored('z', '2026-11-01T00:00:00.000Z')]).sessions.map(s => s.id)).toEqual(['z']);
+  });
+});
+
+describe('Backup einspielen: „Fehlendes ergänzen“ oder „Alles wie damals“', () => {
+  const older = '2026-11-01T00:00:00.000Z';
+  const later = '2026-11-05T00:00:00.000Z';
+  const current = empty({
+    sessions: [stored('a', later, { location: 'heute' }), stored('später', later)],
+    customWeapons: sanitizeWeaponList([{ id: 'w1', name: 'Heute', caliber: '.22 lr' }])
+  });
+  const file = backup({
+    sessions: [stored('a', older, { location: 'damals' }), stored('fehlt', older)],
+    customWeapons: sanitizeWeaponList([{ id: 'w1', name: 'Damals', caliber: '.22 lr' }])
+  });
+  const res = planBackupRestore(current, file, { nowIso: NOW });
+  const run = (mode) => apply(current, file, res, defaultShareSelection(res.plan, { all: Boolean(mode.all) }));
+
+  it('ergänzen lässt Geändertes, „wie damals“ holt es zurück; später Angelegtes bleibt, nichts wird gelöscht', () => {
+    const [add, all] = restoreModes(res.plan);
+    expect([add.label, all.label]).toEqual(['Fehlendes ergänzen', 'Alles wie damals']);
+    const added = run(add);
+    expect(added.sessions.map(s => s.id)).toEqual(['fehlt']);
+    expect(added.meta).toEqual({});
+    const restored = run(all);
+    expect(restored.sessions.map(s => [s.id, s.location]).sort()).toEqual([['a', 'damals'], ['fehlt', '']]);
+    expect(restored.meta.customWeapons.map(w => w.name)).toEqual(['Damals']);
+    expect(cat(res, 'sessions').items.find(it => it.status === 'onlyLocal')).toBeTruthy(); // „später“: nur angezeigt
+  });
+
+  it('Hinweis auf alle Geräte nur mit Cloud; ohne Unterschied zwischen beiden keine Auswahl', () => {
+    expect(restoreModes(res.plan)[1].text).not.toContain('allen Geräten');
+    expect(restoreModes(res.plan, { cloud: true })[1].text).toContain('auf allen Geräten');
+    expect(restoreModes(planBackupRestore(empty(), file, { nowIso: NOW }).plan)).toEqual([]);
   });
 });
 

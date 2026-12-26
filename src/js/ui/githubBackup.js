@@ -1,5 +1,5 @@
 // Backup in der GitHub-Ablage: Schlüssel wählen, sichern (auch von selbst), Stände auflisten und öffnen.
-// Datei und Regeln: core/githubBackup.js; Bedienung: ui/githubBackupCard.js.
+// Datei und Regeln: core/githubBackup.js; Bedienung: ui/githubBackupCard.js (Passwort), ui/dataPage.js (Jetzt sichern), ui/restorePage.js (Stände).
 // Schlüssel: mit Cloud-Abgleich der Datenschlüssel der Cloud samt aktuellem Schlüsselbund, sonst ein eigener auf diesem Gerät (backupKey).
 import { readKeyring } from '../cloud/firebase.js';
 import { createKeyring } from '../core/crypto.js';
@@ -25,6 +25,12 @@ export function backupKeyState() {
   return store.githubStore.backupKey ? 'own' : 'none';
 }
 const hasBackupKey = () => ['cloud', 'own'].includes(backupKeyState());
+
+/** Sichert dieses Gerät zu GitHub? 'ready' (von selbst) | 'locked' (eingeschaltet, Passwort bzw. Cloud fehlt noch) | 'off' */
+export function githubBackupState() {
+  if (!isGithubConnected() || !store.githubStore.backup) return 'off';
+  return hasBackupKey() ? 'ready' : 'locked';
+}
 
 async function currentKey() {
   if (backupKeyState() !== 'cloud') return store.githubStore.backupKey;
@@ -118,7 +124,7 @@ export async function adoptBackupKey(file, passphrase) {
   await saveGithubStore({ backupKey: { key: await unlockBackup(file, passphrase), keyring: file.keyring } });
 }
 
-/* ---------- Ältere Stände ---------- */
+/* ---------- Frühere Stände (ui/restorePage.js) ---------- */
 
 export const readBackupVersions = async () => listVersions(await runGithub((client) => client.history(BACKUP_FILE)));
 

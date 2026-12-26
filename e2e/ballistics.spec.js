@@ -1058,7 +1058,7 @@ test('Messpunkt aus dem Trefferbild: Eintrag › „Für die Ballistik“ übern
   await expect(page.locator('#balDopeList li')).toContainText('aus gelöschtem Eintrag');
   expect((await readMeta(page, 'customCombos'))[0].dope).toHaveLength(1);
   await goHome(page);
-  await openSettingsPage(page, 'cleanup');
+  await openSettingsPage(page, 'trash');
   await page.locator('#trashList button', { hasText: 'Wiederherstellen' }).click();
   await expect(page.locator('#trashList > *')).toHaveCount(0);
   await goHome(page);

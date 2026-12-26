@@ -1,5 +1,5 @@
 // E4: Schnappschuss vor jedem Import mit „Rückgängig“ (Hinweis + Zeile unter Daten & Sicherung → Importieren)
-import { expect, expectDbCounts, openCard, openSettingsPage, test, visible } from './helpers.js';
+import { expect, expectDbCounts, openSettingsPage, test, visible } from './helpers.js';
 
 const T = '2026-12-10T10:00:00.000Z';
 const entry = (id, date) => ({ id, date, createdAt: T, updatedAt: T, weaponName: 'Testpistole', rounds: [['9', '10']] });
@@ -72,9 +72,7 @@ test('Rückgängig später unter Importieren: bearbeitete Einträge bleiben, Zei
     };
   }));
   await page.reload();
-  await openSettingsPage(page, 'data');
-  await expect(page.locator('#backupImport .collapse-summary')).toHaveText('Rückgängig möglich');
-  await openCard(page, 'backupImport');
+  await openSettingsPage(page, 'restore');
   await visible(page, 'importUndoBox');
   await expect(page.locator('#importUndoInfo')).toContainText('JSON-Backup · 2 neu, 1 Stammdaten-Änderung');
 
@@ -84,7 +82,6 @@ test('Rückgängig später unter Importieren: bearbeitete Einträge bleiben, Zei
   await page.click('#btnConfirmOk');
   await expect(page.locator('#toastText')).toHaveText('Import rückgängig gemacht · 1 im Papierkorb · 1 bearbeitete blieben');
   await expect(page.locator('#importUndoBox')).toBeHidden();
-  await expect(page.locator('#backupImport .collapse-summary')).toBeHidden();
   expect((await readDb(page)).sessions).toEqual(['imp-2']);
 });
 

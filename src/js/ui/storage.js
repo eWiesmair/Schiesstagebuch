@@ -39,7 +39,9 @@ export async function renderStorageStatus() {
   const hint = byId('storagePersistHint');
   const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
   const persisted = store.storagePersisted;
-  setSectionSummary('backupDbStorage', persisted === true ? 'Geschützt' : persisted === false ? 'Nicht geschützt' : 'Unbekannt', persisted === true ? 'ok' : 'warn');
+  for (const section of ['backupDbStorage', 'backupDevice']) { // Karte „Speicher“ und Zeile „Dieses Gerät“
+    setSectionSummary(section, persisted === true ? 'Geschützt' : persisted === false ? 'Nicht geschützt' : 'Unbekannt', persisted === true ? 'ok' : 'warn');
+  }
   if (persisted === true) {
     el.textContent = 'Ja';
     el.className = 'font-semibold text-emerald-400';

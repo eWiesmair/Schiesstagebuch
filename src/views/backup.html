@@ -1,5 +1,5 @@
     <!-- =================================================================== -->
-    <!-- ANSICHT: EINSTELLUNGEN (intern „backup“: Funktionen, Sicherung (JSON-Backup, Stammdaten, Import), Cloud & Datenbank, Bereinigung) -->
+    <!-- ANSICHT: EINSTELLUNGEN (intern „backup“: Funktionen, Startseite, Daten & Sicherung mit ihren Orten, Über die App) -->
     <!-- =================================================================== -->
     <main id="viewBackup" class="hidden space-y-4">
       <!-- Übersicht (Hub): je Zeile eine Unterseite; die Pille spiegelt die Kurzinfo des Bereichs (setSectionSummary) -->
@@ -20,32 +20,14 @@
         </div>
       </div>
       <div>
-        <h2 class="px-1 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Daten &amp; Sicherung</h2>
+        <h2 class="px-1 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Daten</h2>
         <div class="rounded-2xl bg-tactical-900 border border-white/10 overflow-hidden">
 <button type="button" id="settingsRow-data" data-settings-page="data" class="w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] text-left hover:bg-white/5 transition border-b border-white/10 last:border-b-0">
-          <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-850 flex items-center justify-center"><svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 19h14"/></svg></span>
-          <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Sicherung</span><span class="block text-[11px] text-slate-400 leading-snug">Backup, Stammdaten, Importieren</span></span>
-          <span data-hub-summary="backupData" class="hidden shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-semibold bg-white/5 border-white/10 text-slate-400"></span>
-          <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-        </button>
-<button type="button" id="settingsRow-cloud" data-settings-page="cloud" class="w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] text-left hover:bg-white/5 transition border-b border-white/10 last:border-b-0">
-          <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-850 flex items-center justify-center"><svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 010-8 5 5 0 019.6-1A4.5 4.5 0 0117 18z"/></svg></span>
-          <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Cloud &amp; Datenbank</span><span class="block text-[11px] text-slate-400 leading-snug">Abgleich, lokaler und Cloud-Stand, Einrichtung</span></span>
-          <span data-hub-summary="backupCloud" class="hidden shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-semibold bg-white/5 border-white/10 text-slate-400"></span>
-          <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-        </button>
-<button type="button" id="settingsRow-github" data-settings-page="github" class="w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] text-left hover:bg-white/5 transition border-b border-white/10 last:border-b-0">
-          <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-850 flex items-center justify-center"><svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4-8-4zM4 7v10l8 4 8-4V7M12 11v10"/></svg></span>
-          <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">GitHub-Ablage</span><span class="block text-[11px] text-slate-400 leading-snug">Termine holen, Backup sichern</span></span>
-          <span data-hub-summary="settingsGithub" class="hidden shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-semibold bg-white/5 border-white/10 text-slate-400"></span>
-          <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-        </button>
-<button type="button" id="settingsRow-cleanup" data-settings-page="cleanup" class="w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] text-left hover:bg-white/5 transition border-b border-white/10 last:border-b-0">
-          <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-850 flex items-center justify-center"><svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span>
-          <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Bereinigung</span><span class="block text-[11px] text-slate-400 leading-snug">Papierkorb, Tagebuch leeren, Cloud-Daten löschen</span></span>
-          <span data-hub-summary="backupCleanup" class="hidden shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-semibold bg-white/5 border-white/10 text-slate-400"></span>
-          <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-        </button>
+  <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-850 flex items-center justify-center"><svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+  <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Daten &amp; Sicherung</span><span class="block text-[11px] text-slate-400 leading-snug">Sichern, wiederherstellen, abgleichen</span></span>
+  <span data-hub-summary="settingsData" class="hidden shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-semibold bg-white/5 border-white/10 text-slate-400"></span>
+  <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+</button>
         </div>
       </div>
       <div>
@@ -69,7 +51,8 @@
         <h2 id="settingsPageTitle" class="min-w-0 truncate text-lg font-bold text-white"></h2>
       </div>
 
-      <!-- Stil-Standard der Unterseiten (Funktionen, Sicherung, Cloud & Datenbank, Über die App; Bereinigung mit Sonderstellung):
+      <!-- Stil-Standard der Unterseiten :
+           - jede Seite ist genau ein Bereich (ui/settingsNav.js SETTINGS_PAGES), der Titel steht im Seitenkopf
            - kein Einleitungstext oben auf der Seite, Abstand zwischen Karten 10 px (space-y-2.5)
            - in einer Karte erst Erklärtext, darunter die Knöpfe (links, nebeneinander: flex flex-wrap gap-2)
            - je Karte genau ein Hauptknopf: gold, klein, Symbol + Text (wie „Jetzt abgleichen“)
@@ -78,13 +61,6 @@
 
         <!-- Startseite: Zahl der Zeilen je Block (Knöpfe: ui/homeOptions.js; mit Cloud-Abgleich auf allen Geräten) -->
         <section id="settingsHome">
-          <h2>
-            <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="settingsHomeBody">
-              <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-              <span class="min-w-0 flex-1 truncate">Startseite</span>
-              <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-            </button>
-          </h2>
           <div id="settingsHomeBody" class="rounded-xl bg-tactical-950 border border-white/10 divide-y divide-white/10">
             <div class="p-3.5">
               <h3 id="homeOption-entries" class="text-sm font-semibold text-slate-100">Tagebuch</h3>
@@ -101,14 +77,7 @@
 
         <!-- GitHub-Ablage: eigenes privates Repo; GitHub holt dort den Outlook-Kalender nach Zeitplan (core/githubStore.js, docs/GitHub-Ablage.md) -->
         <section id="settingsGithub">
-          <h2>
-            <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="settingsGithubBody">
-              <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-              <span class="min-w-0 flex-1 truncate">GitHub-Ablage</span>
-              <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-            </button>
-          </h2>
-          <div id="settingsGithubBody" class="space-y-2.5">
+          <div id="settingsGithubBody" class="flex flex-col gap-2.5">
             <!-- Einrichten: nur solange nicht verbunden -->
             <div id="githubSteps" class="p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
               <p class="text-[11px] text-slate-400 leading-snug">Ein eigenes, privates Repo bei GitHub nimmt dein verschlüsseltes Backup auf und holt deinen Kalender einmal am Tag ab. Du brauchst ein kostenloses GitHub-Konto. <a href="https://github.com/eWiesmair/Schiesstagebuch/blob/main/docs/GitHub-Ablage.md" target="_blank" rel="noopener noreferrer" class="text-gold-300 underline">Anleitung</a></p>
@@ -175,6 +144,44 @@
               <div class="flex"><button id="btnGithubCloudHome" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95">Zur Startseite</button></div>
             </div>
 
+            <div id="githubBackup" class="hidden p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
+              <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
+                <span class="min-w-0">
+                  <span class="block text-sm font-semibold text-slate-100">Backup</span>
+                  <span class="block text-[11px] text-slate-400 leading-snug">Von selbst nach Änderungen, höchstens einmal am Tag, verschlüsselt</span>
+                </span>
+                <span class="relative shrink-0">
+                  <input id="toggleGithubBackup" type="checkbox" class="sr-only peer" />
+                  <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></span>
+                  <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
+                </span>
+              </label>
+              <p id="githubBackupDemo" class="hidden text-[11px] text-amber-300 leading-snug">Gesperrt, solange Demo-Daten geladen sind.</p>
+              <div id="githubBackupCloudLocked" class="hidden space-y-2">
+                <p class="text-[11px] text-amber-300 leading-snug">Das Backup verwendet dein Sync-Passwort. Bitte zuerst den Cloud-Abgleich fertig einrichten.</p>
+                <button id="btnGithubToCloud" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Zum Cloud-Abgleich</button>
+              </div>
+              <div id="githubBackupReady" class="hidden space-y-2">
+                <p id="githubBackupStatus" class="text-[11px] text-slate-400"></p>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" data-settings-page="restore" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Frühere Stände</button>
+                </div>
+              </div>
+              <form id="githubBackupPassword" class="hidden space-y-2.5" novalidate>
+                <p id="githubBackupPasswordTitle" class="text-xs font-semibold text-slate-200"></p>
+                <p id="githubBackupPasswordHint" class="text-[11px] text-slate-400 leading-snug"></p>
+                <div class="space-y-1">
+                  <label for="inputGithubBackupPass" class="field-label">Passwort</label>
+                  <input id="inputGithubBackupPass" type="password" autocomplete="off" class="field-input bg-tactical-900" />
+                </div>
+                <div id="githubBackupPass2Row" class="space-y-1">
+                  <label for="inputGithubBackupPass2" class="field-label">Passwort wiederholen</label>
+                  <input id="inputGithubBackupPass2" type="password" autocomplete="off" class="field-input bg-tactical-900" />
+                </div>
+                <div class="flex"><button id="btnGithubBackupPassword" type="submit" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95">Festlegen</button></div>
+              </form>
+              <p id="githubBackupMessage" role="status" class="hidden"></p>
+            </div>
             <div id="githubCalendar" class="hidden p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
               <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
                 <span class="min-w-0">
@@ -207,60 +214,13 @@
               </div>
             </div>
 
-            <div id="githubBackup" class="hidden p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
-              <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
-                <span class="min-w-0">
-                  <span class="block text-sm font-semibold text-slate-100">Backup automatisch sichern</span>
-                  <span class="block text-[11px] text-slate-400 leading-snug">Verschlüsselt, nach Änderungen, höchstens einmal am Tag</span>
-                </span>
-                <span class="relative shrink-0">
-                  <input id="toggleGithubBackup" type="checkbox" class="sr-only peer" />
-                  <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></span>
-                  <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
-                </span>
-              </label>
-              <p id="githubBackupDemo" class="hidden text-[11px] text-amber-300 leading-snug">Gesperrt, solange Demo-Daten geladen sind.</p>
-              <div id="githubBackupCloudLocked" class="hidden space-y-2">
-                <p class="text-[11px] text-amber-300 leading-snug">Das Backup verwendet dein Sync-Passwort. Bitte zuerst den Cloud-Abgleich fertig einrichten.</p>
-                <button id="btnGithubToCloud" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Zum Cloud-Abgleich</button>
-              </div>
-              <div id="githubBackupReady" class="hidden space-y-2">
-                <p id="githubBackupStatus" class="text-[11px] text-slate-400"></p>
-                <div class="flex flex-wrap gap-2">
-                  <button id="btnGithubBackup" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95">Jetzt sichern</button>
-                  <button id="btnGithubVersions" type="button" aria-expanded="false" aria-controls="githubVersions" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Ältere Stände</button>
-                </div>
-                <div id="githubVersions" class="hidden rounded-xl bg-tactical-900 border border-white/10 overflow-hidden text-xs text-slate-400"></div>
-              </div>
-              <form id="githubBackupPassword" class="hidden space-y-2.5" novalidate>
-                <p id="githubBackupPasswordTitle" class="text-xs font-semibold text-slate-200"></p>
-                <p id="githubBackupPasswordHint" class="text-[11px] text-slate-400 leading-snug"></p>
-                <div class="space-y-1">
-                  <label for="inputGithubBackupPass" class="field-label">Passwort</label>
-                  <input id="inputGithubBackupPass" type="password" autocomplete="off" class="field-input bg-tactical-900" />
-                </div>
-                <div id="githubBackupPass2Row" class="space-y-1">
-                  <label for="inputGithubBackupPass2" class="field-label">Passwort wiederholen</label>
-                  <input id="inputGithubBackupPass2" type="password" autocomplete="off" class="field-input bg-tactical-900" />
-                </div>
-                <div class="flex"><button id="btnGithubBackupPassword" type="submit" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95">Festlegen</button></div>
-              </form>
-              <p id="githubBackupMessage" role="status" class="hidden"></p>
-            </div>
           </div>
         </section>
 
         <!-- Funktionen: optionale Bereiche der App freischalten (mit Cloud-Abgleich auf allen Geräten) -->
         <section id="backupFeatures" class="space-y-3.5">
-          <h2>
-            <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="backupFeaturesBody">
-              <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-              <span class="min-w-0 flex-1 truncate">Funktionen</span>
-              <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-            </button>
-          </h2>
           <!-- Jede Funktion als eigener Klapp-Unterpunkt (Standard: zugeklappt, Status als Pille im Kopf); je Funktion genau ein ⓘ -->
-          <div id="backupFeaturesBody" class="master-body hidden space-y-2.5">
+          <div id="backupFeaturesBody" class="space-y-2.5">
             <!-- MantisX: Schalter + CSV-Import (Import nur bei freigeschaltetem MantisX) -->
             <section id="featureMantis" class="rounded-xl bg-tactical-950 border border-white/10">
               <h3>
@@ -482,129 +442,277 @@
           </div>
         </section>
 
-        <!-- Sicherung: Klapp-Karten Backup (mit Backup-Erinnerung), Stammdaten, Importieren -->
-        <section id="backupData" class="space-y-3.5">
-          <h2>
-            <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="backupDataBody">
-              <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-              <span class="min-w-0 flex-1 truncate">Sicherung</span>
-              <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-            </button>
-          </h2>
-          <!-- Klapp-Karten im Stil von „Funktionen“ (Standard: zugeklappt, Status als Pille im Kopf) -->
-          <div id="backupDataBody" class="master-body hidden">
-            <div class="space-y-2.5">
-              <!-- Backup: vollständiges Tagebuch; Backup-Erinnerung (je Gerät) gehört dazu -->
-              <section id="backupJson" class="rounded-xl bg-tactical-950 border border-white/10">
-                <h3>
-                  <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="backupJsonBody">
-                    <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Backup</span><span class="block text-[11px] text-slate-400 leading-snug">Vollständiges Tagebuch sichern</span></span>
-                    <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                    <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-                  </button>
-                </h3>
-                <div id="backupJsonBody" class="master-body hidden px-3 pb-3 space-y-3">
-                  <div class="text-[11px] text-slate-400">Letztes Backup: <span id="backupLastExport" class="font-semibold text-slate-200">Noch keines</span></div>
-                  <p class="text-[11px] text-slate-400">Alle Einträge, Stammdaten und Einstellungen. Am Handy öffnet sich das Teilen-Menü (iCloud Drive, Google Drive, Mail …).</p>
-                  <div class="flex flex-wrap gap-2">
-                    <button id="btnExportJson" type="button" class="min-w-[12rem] justify-center px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Backup speichern</span></button>
-                  </div>
-                  <label class="flex items-center justify-between gap-3 cursor-pointer select-none p-3 rounded-xl bg-tactical-900 border border-white/10">
-                    <div>
-                      <div class="text-sm font-semibold text-slate-100">Backup-Erinnerung anzeigen</div>
-                      <div class="text-[11px] text-slate-400">Hinweis „Backup fällig“, wenn Einträge oder Stammdaten seit dem letzten Backup geändert wurden: ohne Cloud-Abgleich nach 14 Tagen oder 5 Änderungen, mit Cloud-Abgleich höchstens einmal im Monat. Gilt nur für dieses Gerät.</div>
-                    </div>
-                    <div class="relative shrink-0">
-                      <input id="toggleBackupReminder" type="checkbox" class="sr-only peer" />
-                      <div class="w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></div>
-                      <div class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></div>
-                    </div>
-                  </label>
+        <!-- Daten & Sicherung (Nutzer 2026-12-26): Zustand, Jetzt sichern, Wiederherstellen; darunter, wo die Daten liegen (ui/dataPage.js) -->
+        <section id="settingsData" class="space-y-4">
+          <div class="p-3.5 rounded-2xl bg-tactical-900 border border-white/10 space-y-3">
+            <div class="flex items-center gap-3">
+              <span id="dataStatusIcon" class="shrink-0 w-11 h-11 rounded-full flex items-center justify-center" aria-hidden="true"></span>
+              <span class="min-w-0 flex-1"><span id="dataStatusTitle" class="block text-base font-bold text-white"></span><span id="dataStatusText" class="block text-xs text-slate-400 leading-snug"></span></span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnDataFix" type="button" class="hidden px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 inline-flex items-center gap-2 transition active:scale-95 flex-1 justify-center min-h-[44px]"></button>
+              <button id="btnSaveAll" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95 flex-1 justify-center min-h-[44px]">Jetzt sichern</button>
+              <button id="btnToRestore" type="button" data-settings-page="restore" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95 flex-1 justify-center min-h-[44px]">Wiederherstellen</button>
+            </div>
+            <p id="dataMessage" role="status" class="hidden"></p>
+          </div>
+          <div>
+            <h3 class="px-1 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Wo deine Daten liegen</h3>
+            <div class="rounded-2xl bg-tactical-900 border border-white/10 overflow-hidden">
+              <button type="button" id="settingsRow-device" data-settings-page="device" class="w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] text-left hover:bg-white/5 transition border-b border-white/10 last:border-b-0">
+                <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-850 flex items-center justify-center"><svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M11 17.500h2"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Dieses Gerät</span><span id="dataDeviceInfo" class="block text-[11px] text-slate-400 leading-snug">Das Original</span></span>
+                <span data-hub-summary="backupDevice" class="hidden shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-semibold bg-white/5 border-white/10 text-slate-400"></span>
+                <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button type="button" id="settingsRow-cloud" data-settings-page="cloud" class="w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] text-left hover:bg-white/5 transition border-b border-white/10 last:border-b-0">
+                <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-850 flex items-center justify-center"><svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 010-8 5 5 0 019.6-1A4.5 4.5 0 0117 18z"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Cloud-Abgleich</span><span class="block text-[11px] text-slate-400 leading-snug">Gleicher Stand auf Handy und PC</span></span>
+                <span data-hub-summary="backupCloud" class="hidden shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-semibold bg-white/5 border-white/10 text-slate-400"></span>
+                <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button type="button" id="settingsRow-github" data-settings-page="github" class="w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] text-left hover:bg-white/5 transition border-b border-white/10 last:border-b-0">
+                <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-850 flex items-center justify-center"><svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4-8-4zM4 7v10l8 4 8-4V7M12 11v10"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">GitHub</span><span class="block text-[11px] text-slate-400 leading-snug">Backup, einmal am Tag von selbst</span></span>
+                <span data-hub-summary="settingsGithub" class="hidden shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-semibold bg-white/5 border-white/10 text-slate-400"></span>
+                <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button type="button" id="settingsRow-file" data-settings-page="file" class="w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] text-left hover:bg-white/5 transition border-b border-white/10 last:border-b-0">
+                <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-850 flex items-center justify-center"><svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Datei</span><span class="block text-[11px] text-slate-400 leading-snug">Backup von Hand, selbst ablegen</span></span>
+                <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+          <div>
+            <h3 class="px-1 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Für andere</h3>
+            <div class="rounded-2xl bg-tactical-900 border border-white/10 overflow-hidden">
+              <button type="button" id="settingsRow-share" data-settings-page="share" class="w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] text-left hover:bg-white/5 transition border-b border-white/10 last:border-b-0">
+                <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-850 flex items-center justify-center"><svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Weitergeben und laden</span><span class="block text-[11px] text-slate-400 leading-snug">Stammdaten teilen, Vorlage laden</span></span>
+                <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Wiederherstellen: frühere Stände (GitHub), Backup-Datei, Papierkorb, letzter Import (ui/restorePage.js) -->
+        <section id="settingsRestore" class="space-y-4">
+          <div>
+            <h3 class="px-1 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Früherer Stand</h3>
+            <div class="rounded-2xl bg-tactical-900 border border-white/10 overflow-hidden">
+              <button id="restoreNoGithub" type="button" data-settings-page="github" class="hidden w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] text-left hover:bg-white/5 transition border-b border-white/10 last:border-b-0">
+                <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-850 flex items-center justify-center"><svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4-8-4zM4 7v10l8 4 8-4V7M12 11v10"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Noch keine Stände</span><span class="block text-[11px] text-slate-400 leading-snug">Mit GitHub hebt die App deine Backups auf.</span></span>
+                <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <p id="restoreMessage" role="status" class="hidden"></p>
+              <div id="githubVersions" class="hidden"></div>
+              <button id="btnMoreVersions" type="button" class="hidden w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] text-left hover:bg-white/5 transition border-b border-white/10 last:border-b-0 text-xs font-semibold text-gold-300">Weitere Stände zeigen</button>
+              <form id="restorePassword" class="hidden p-3.5 space-y-2.5 border-b border-white/10" novalidate>
+                <p class="text-xs font-semibold text-slate-200">Dieser Stand braucht ein Passwort</p>
+                <p class="text-[11px] text-slate-400 leading-snug">Gib das Passwort ein, das damals gegolten hat. Mit Cloud-Abgleich ist es dein Sync-Passwort.</p>
+                <div class="space-y-1">
+                  <label for="inputRestorePass" class="field-label">Passwort</label>
+                  <input id="inputRestorePass" type="password" autocomplete="off" class="field-input bg-tactical-950" />
                 </div>
-              </section>
-              <!-- Nur Stammdaten: eigene Datei zum Weitergeben (core/share.js) -->
-              <section id="backupShare" class="rounded-xl bg-tactical-950 border border-white/10">
-                <h3>
-                  <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="backupShareBody">
-                    <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Stammdaten</span><span class="block text-[11px] text-slate-400 leading-snug">Auswahl zum Weitergeben, ohne persönliche Daten</span></span>
-                    <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-                  </button>
-                </h3>
-                <div id="backupShareBody" class="master-body hidden px-3 pb-3 space-y-3">
-                  <p class="text-[11px] text-slate-400">Allgemeine Stammdaten zum Weitergeben – ohne Trainings, Waffen, Schützendaten und Behördenkontakte. So pflegt einer die Daten (z. B. für den Verein) und alle anderen importieren die Datei.</p>
-                  <fieldset class="grid grid-cols-2 gap-2">
-                    <legend class="sr-only">Welche Stammdaten sichern?</legend>
-                    <label class="check-tile text-sm"><input type="checkbox" name="shareCategory" value="ranges" checked class="w-4 h-4 accent-gold-500 shrink-0" /><span class="flex-1">Schießstände</span><span id="shareCountRanges" class="text-xs text-slate-400">0</span></label>
-                    <label class="check-tile text-sm"><input type="checkbox" name="shareCategory" value="ammo" checked class="w-4 h-4 accent-gold-500 shrink-0" /><span class="flex-1">Munition</span><span id="shareCountAmmo" class="text-xs text-slate-400">0</span></label>
-                    <label class="check-tile text-sm"><input type="checkbox" name="shareCategory" value="targets" class="w-4 h-4 accent-gold-500 shrink-0" /><span class="flex-1">Scheiben</span><span id="shareCountTargets" class="text-xs text-slate-400">0</span></label>
-                    <label class="check-tile text-sm"><input type="checkbox" name="shareCategory" value="profiles" class="w-4 h-4 accent-gold-500 shrink-0" /><span class="flex-1">Wertungsmodi</span><span id="shareCountProfiles" class="text-xs text-slate-400">0</span></label>
-                    <label class="check-tile text-sm"><input type="checkbox" name="shareCategory" value="clubs" class="w-4 h-4 accent-gold-500 shrink-0" /><span class="flex-1">Vereine</span><span id="shareCountClubs" class="text-xs text-slate-400">0</span></label>
-                  </fieldset>
-                  <p class="text-[11px] text-slate-500 -mt-1">Vereine ohne Mitglieds- und Lizenznummer.</p>
-                  <div class="flex flex-wrap gap-2">
-                    <button id="btnExportShared" type="button" class="min-w-[12rem] justify-center px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Stammdaten speichern</span></button>
-                  </div>
+                <div class="flex gap-2">
+                  <button id="btnRestorePassword" type="submit" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95">Öffnen</button>
+                  <button id="btnRestorePasswordCancel" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Abbrechen</button>
                 </div>
-              </section>
-              <!-- Importieren: ein Knopf für beide Dateiarten (erkennt Backup bzw. Stammdaten am Inhalt) -->
-              <section id="backupImport" class="rounded-xl bg-tactical-950 border border-white/10">
-                <h3>
-                  <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="backupImportBody">
-                    <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Importieren</span><span class="block text-[11px] text-slate-400 leading-snug">Backup oder Stammdaten (JSON)</span></span>
-                    <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                    <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-                  </button>
-                </h3>
-                <div id="backupImportBody" class="master-body hidden px-3 pb-3 space-y-3">
-                  <p class="text-[11px] text-slate-400">Erkennt selbst, ob die Datei ein vollständiges Backup oder nur Stammdaten enthält, und zeigt vorher eine Vorschau.</p>
-                  <ul class="text-[11px] text-slate-400 list-disc pl-4 space-y-1">
-                    <li><span class="font-semibold text-slate-300">Backup:</span> neue Einträge werden ergänzt, vorhandene nur durch neuere Stände ersetzt – nichts wird gelöscht.</li>
-                    <li><span class="font-semibold text-slate-300">Stammdaten:</span> Vorschau mit allen Unterschieden – nur angehakte Datensätze werden ergänzt bzw. auf den Stand der Datei gebracht, Trainings bleiben verknüpft.</li>
-                    <li><span class="font-semibold text-slate-300">Vorlage:</span> von der App gepflegte Stammdaten (Scheiben und Wertungsmodi), gleiche Vorschau (nur mit Internet).</li>
-                    <li><span class="font-semibold text-slate-300">Demo-Daten:</span> erfundene Einträge mit Treffern zum Ausprobieren – nur solange die App leer ist (nur mit Internet).</li>
-                  </ul>
-                  <div class="flex flex-wrap gap-2">
-                    <label class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95 cursor-pointer">
-                      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-                      <span>JSON importieren</span>
-                      <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
-                    </label>
-                    <button id="btnLoadMasterTemplate" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-slate-200 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Vorlage laden</span></button>
-                    <button id="btnLoadDemo" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-slate-200 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Demo-Daten laden</span></button>
-                  </div>
-                  <p id="demoBlockedHint" class="hidden text-[11px] text-slate-500"></p>
-                  <!-- Demo-Daten geladen (ui/demo.js) -->
-                  <div id="demoImportBox" class="hidden rounded-xl border border-gold-500/45 bg-gold-500/[0.08] p-3 space-y-2">
-                    <p class="text-sm font-semibold text-gold-300">Demo-Daten sind geladen</p>
-                    <p class="text-[11px] text-slate-300">Importieren ist möglich, „Entfernen“ löscht danach aber <strong class="text-slate-100">alles</strong>, auch selbst Angelegtes und Importiertes. Der Cloud-Abgleich ist bis dahin gesperrt.</p>
-                    <button id="btnRemoveDemo" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-xs font-semibold text-white transition active:scale-95">Demo-Daten entfernen</button>
-                  </div>
-                  <!-- Schnappschuss vor dem letzten Import (ui/importUndo.js): nur sichtbar, solange „Rückgängig“ möglich ist -->
-                  <div id="importUndoBox" class="hidden rounded-xl border border-gold-500/30 bg-gold-500/5 p-3 space-y-2">
-                    <p class="text-sm font-semibold text-slate-100">Letzten Import rückgängig machen</p>
-                    <p id="importUndoInfo" class="text-[11px] text-slate-300"></p>
-                    <button id="btnImportUndo" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Rückgängig …</span></button>
-                    <p class="text-[11px] text-slate-400">Gilt für JSON-Backup, Stammdaten-Datei, Vorlage, MantisX und Laser Academy. Möglich bis zum nächsten Import, höchstens 30 Tage; seitdem bearbeitete Datensätze bleiben.</p>
-                  </div>
-                </div>
-              </section>
+              </form>
+              <label class="w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] text-left hover:bg-white/5 transition border-b border-white/10 last:border-b-0 cursor-pointer">
+                <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-850 flex items-center justify-center"><svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Backup-Datei wählen</span><span class="block text-[11px] text-slate-400 leading-snug">Zeigt vorher, was sich ändert</span></span>
+                <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <div>
+            <h3 class="px-1 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Gelöschte Einträge</h3>
+            <div class="rounded-2xl bg-tactical-900 border border-white/10 overflow-hidden">
+              <button type="button" id="settingsRow-trash" data-settings-page="trash" class="w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] text-left hover:bg-white/5 transition border-b border-white/10 last:border-b-0">
+                <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-850 flex items-center justify-center"><svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Papierkorb</span><span class="block text-[11px] text-slate-400 leading-snug">30 Tage wiederherstellbar</span></span>
+                <span data-hub-summary="backupTrash" class="hidden shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-semibold bg-white/5 border-white/10 text-slate-400"></span>
+                <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+          <!-- Schnappschuss vor dem letzten Import (ui/importUndo.js): nur sichtbar, solange „Rückgängig“ möglich ist -->
+          <div id="importUndoBox" class="hidden rounded-xl border border-gold-500/30 bg-gold-500/5 p-3.5 space-y-2">
+            <p class="text-sm font-semibold text-slate-100">Letzten Import rückgängig machen</p>
+            <p id="importUndoInfo" class="text-[11px] text-slate-300"></p>
+            <button id="btnImportUndo" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Rückgängig …</span></button>
+            <p class="text-[11px] text-slate-400">Gilt für JSON-Backup, Stammdaten-Datei, Vorlage, MantisX und Laser Academy. Möglich bis zum nächsten Import, höchstens 30 Tage; seitdem bearbeitete Datensätze bleiben.</p>
+          </div>
+        </section>
+
+        <!-- Papierkorb: gelöschte Einträge 30 Tage wiederherstellbar -->
+        <section id="backupTrash" class="p-3 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[11px] text-slate-400">Gelöschte Einträge bleiben <span id="trashDays">30</span> Tage wiederherstellbar; danach werden sie endgültig entfernt.</div>
+            </div>
+            <span id="trashCount" class="hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-300"></span>
+          </div>
+          <div id="trashList" class="space-y-2"></div>
+          <p id="trashEmpty" class="flex items-center justify-center gap-2 px-3 py-4 rounded-xl border border-dashed border-white/10 text-xs text-slate-400"><svg class="w-4 h-4 shrink-0 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Der Papierkorb ist leer.</p>
+          <button id="btnEmptyTrash" type="button" class="w-full sm:w-auto py-2.5 px-3.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/35 text-red-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg><span>Papierkorb leeren</span></button>
+        </section>
+
+        <!-- Dieses Gerät: Datenbank (IndexedDB), Inhalt und Speicher je zugeklappt; Tagebuch leeren -->
+        <section id="backupDevice" class="space-y-2.5">
+          <div class="p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-1">
+            <p class="text-sm font-semibold text-slate-100">Das Original</p>
+            <p class="text-[11px] text-slate-400 leading-snug">Die App arbeitet immer mit den Daten in diesem Browser, auch ohne Internet. Cloud, GitHub und Datei sind Kopien davon.</p>
+          </div>
+          <!-- Gespeicherte Daten: Tagebuch, dann Stammdaten in der Reihenfolge der Stammdaten-Ansicht -->
+          <section id="backupDbLocal" class="rounded-xl bg-tactical-950 border border-white/10">
+            <h3>
+              <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="backupDbLocalBody">
+                <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-800 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Gespeicherte Daten</span><span class="block text-[11px] text-slate-400 leading-snug">Tagebuch und Stammdaten</span></span>
+                <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </h3>
+            <div id="backupDbLocalBody" class="master-body hidden px-3 pb-3 space-y-2 text-xs">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Tagebuch</div>
+              <div class="grid grid-cols-2 gap-x-4 gap-y-1">
+                <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Einträge</span><span id="backupCountSessions" class="shrink-0 font-semibold tabular-nums text-white">0</span></div>
+                <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Schüsse</span><span id="backupCountShots" class="shrink-0 font-semibold tabular-nums text-gold-400">0</span></div>
+                <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Behördenkontakte</span><span id="backupCountAuthority" data-db-count="authorityLog" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
+              </div>
+              <div class="pt-2 border-t border-white/10 text-[10px] font-bold uppercase tracking-wider text-slate-500">Stammdaten</div>
+              <div class="grid grid-cols-2 gap-x-4 gap-y-1">
+                <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Munition</span><span id="backupCountAmmo" data-db-count="customAmmo" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
+                <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Waffen</span><span id="backupCountWeapons" data-db-count="customWeapons" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
+                <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Optiken</span><span id="backupCountOptics" data-db-count="customOptics" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
+                <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Kombinationen</span><span id="backupCountCombos" data-db-count="customCombos" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
+                <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Scheiben</span><span id="backupCountTargets" data-db-count="targets" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
+                <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Wertungsmodi</span><span id="backupCountProfiles" data-db-count="scoringProfiles" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
+                <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Scheibenkarten</span><span id="backupCountCards" data-db-count="targetCards" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
+                <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Schütze</span><span id="backupCountShooter" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
+                <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Vereine</span><span id="backupCountClubs" data-db-count="clubs" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
+                <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Schießstände</span><span id="backupCountRanges" data-db-count="customRanges" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Speicher: wo die Datenbank liegt, ob der Browser sie automatisch löschen darf, Belegung -->
+          <section id="backupDbStorage" class="rounded-xl bg-tactical-950 border border-white/10">
+            <h3>
+              <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="backupDbStorageBody">
+                <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-800 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.6-3.4 7.9-8 9-4.6-1.1-8-4.4-8-9V6z"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Speicher</span><span class="block text-[11px] text-slate-400 leading-snug">Ort, Schutz vor Löschen, Belegung</span></span>
+                <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </h3>
+            <div id="backupDbStorageBody" class="master-body hidden px-3 pb-3 space-y-1.5 text-xs">
+              <div class="flex items-start justify-between gap-3">
+                <span class="text-slate-400">Speicherort</span>
+                <span id="storageLocation" class="font-semibold text-slate-100 text-right">–</span>
+              </div>
+              <p id="storageLocationDetail" class="text-[11px] text-slate-500"></p>
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-slate-400">Vor automatischem Löschen geschützt</span>
+                <span id="storagePersisted" class="font-semibold text-slate-300">–</span>
+              </div>
+              <p id="storagePersistHint" class="hidden text-[11px] text-amber-300"></p>
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-slate-400">Belegter Speicher</span>
+                <span id="storageUsage" class="font-semibold text-slate-300">–</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tagebuch leeren -->
+          <div id="backupReset" class="p-3 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
+            <div>
+              <div class="text-sm font-semibold text-slate-100">Tagebuch leeren</div>
+              <div class="text-[11px] text-slate-400">Verschiebt alle Einträge in den Papierkorb (30 Tage wiederherstellbar). Stammdaten bleiben erhalten.</div>
+            </div>
+            <button id="btnWipeDatabase" type="button" class="w-full sm:w-auto py-2.5 px-3.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/35 text-red-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11M10 8l4 3M14 8l-4 3"/></svg><span>Gesamtes Tagebuch leeren</span></button>
+          </div>
+        </section>
+
+        <!-- Datei: Backup von Hand und Backup-Erinnerung (je Gerät) -->
+        <section id="backupJson" class="space-y-2.5">
+          <div class="p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
+            <div>
+              <p class="text-sm font-semibold text-slate-100">Backup als Datei</p>
+              <p class="text-[11px] text-slate-400 leading-snug">Alle Einträge, Stammdaten und Einstellungen, nicht verschlüsselt. Am Handy öffnet sich das Teilen-Menü (iCloud Drive, Google Drive, Mail …).</p>
+            </div>
+            <div class="text-[11px] text-slate-400">Letztes Backup (Datei oder GitHub): <span id="backupLastExport" class="font-semibold text-slate-200">Noch keines</span></div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnExportJson" type="button" class="min-w-[12rem] justify-center px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Backup speichern</span></button>
+              <button type="button" data-choose-file class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Datei einspielen</button>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-tactical-950 border border-white/10">
+            <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
+              <div>
+                <div class="text-sm font-semibold text-slate-100">Ans Backup erinnern</div>
+                <div class="text-[11px] text-slate-400">Hinweis „Backup fällig“, wenn Einträge oder Stammdaten seit dem letzten Backup geändert wurden: ohne Cloud-Abgleich nach 14 Tagen oder 5 Änderungen, mit Cloud-Abgleich höchstens einmal im Monat. Sichert GitHub von selbst, meldet sich die App nur, wenn das nicht klappt. Gilt nur für dieses Gerät.</div>
+              </div>
+              <div class="relative shrink-0">
+                <input id="toggleBackupReminder" type="checkbox" class="sr-only peer" />
+                <div class="w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></div>
+                <div class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></div>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <!-- Weitergeben und laden: Stammdaten-Datei (core/share.js), Vorlage, Demo-Daten -->
+        <section id="settingsShare" class="space-y-2.5">
+          <div id="backupShare" class="p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
+            <p class="text-sm font-semibold text-slate-100">Stammdaten weitergeben</p>
+            <p class="text-[11px] text-slate-400">Allgemeine Stammdaten zum Weitergeben – ohne Trainings, Waffen, Schützendaten und Behördenkontakte. So pflegt einer die Daten (z. B. für den Verein) und alle anderen importieren die Datei.</p>
+            <fieldset class="grid grid-cols-2 gap-2">
+              <legend class="sr-only">Welche Stammdaten sichern?</legend>
+              <label class="check-tile text-sm"><input type="checkbox" name="shareCategory" value="ranges" checked class="w-4 h-4 accent-gold-500 shrink-0" /><span class="flex-1">Schießstände</span><span id="shareCountRanges" class="text-xs text-slate-400">0</span></label>
+              <label class="check-tile text-sm"><input type="checkbox" name="shareCategory" value="ammo" checked class="w-4 h-4 accent-gold-500 shrink-0" /><span class="flex-1">Munition</span><span id="shareCountAmmo" class="text-xs text-slate-400">0</span></label>
+              <label class="check-tile text-sm"><input type="checkbox" name="shareCategory" value="targets" class="w-4 h-4 accent-gold-500 shrink-0" /><span class="flex-1">Scheiben</span><span id="shareCountTargets" class="text-xs text-slate-400">0</span></label>
+              <label class="check-tile text-sm"><input type="checkbox" name="shareCategory" value="profiles" class="w-4 h-4 accent-gold-500 shrink-0" /><span class="flex-1">Wertungsmodi</span><span id="shareCountProfiles" class="text-xs text-slate-400">0</span></label>
+              <label class="check-tile text-sm"><input type="checkbox" name="shareCategory" value="clubs" class="w-4 h-4 accent-gold-500 shrink-0" /><span class="flex-1">Vereine</span><span id="shareCountClubs" class="text-xs text-slate-400">0</span></label>
+            </fieldset>
+            <p class="text-[11px] text-slate-500 -mt-1">Vereine ohne Mitglieds- und Lizenznummer.</p>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnExportShared" type="button" class="min-w-[12rem] justify-center px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Stammdaten speichern</span></button>
+            </div>
+          </div>
+          <div id="backupImport" class="p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
+            <p class="text-sm font-semibold text-slate-100">Laden</p>
+            <ul class="text-[11px] text-slate-400 list-disc pl-4 space-y-1">
+              <li><span class="font-semibold text-slate-300">Datei:</span> Stammdaten von jemand anderem. Du siehst vorher alle Unterschiede, übernommen wird nur Angehaktes, Trainings bleiben verknüpft.</li>
+              <li><span class="font-semibold text-slate-300">Vorlage:</span> von der App gepflegte Scheiben und Wertungsmodi, gleiche Vorschau (nur mit Internet).</li>
+              <li><span class="font-semibold text-slate-300">Demo-Daten:</span> erfundene Einträge zum Ausprobieren, nur solange die App leer ist (nur mit Internet).</li>
+            </ul>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-choose-file class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg><span>Datei wählen</span></button>
+              <button id="btnLoadMasterTemplate" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-slate-200 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Vorlage laden</span></button>
+              <button id="btnLoadDemo" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-slate-200 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Demo-Daten laden</span></button>
+            </div>
+            <p id="demoBlockedHint" class="hidden text-[11px] text-slate-500"></p>
+            <!-- Demo-Daten geladen (ui/demo.js) -->
+            <div id="demoImportBox" class="hidden rounded-xl border border-gold-500/45 bg-gold-500/[0.08] p-3 space-y-2">
+              <p class="text-sm font-semibold text-gold-300">Demo-Daten sind geladen</p>
+              <p class="text-[11px] text-slate-300">Importieren ist möglich, „Entfernen“ löscht danach aber <strong class="text-slate-100">alles</strong>, auch selbst Angelegtes und Importiertes. Der Cloud-Abgleich ist bis dahin gesperrt.</p>
+              <button id="btnRemoveDemo" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-xs font-semibold text-white transition active:scale-95">Demo-Daten entfernen</button>
             </div>
           </div>
         </section>
 
         <!-- Cloud-Abgleich: eigenes Firebase-Projekt, Ende-zu-Ende verschlüsselt (docs/Firebase-Einrichtung.md).
              Oben Status/Einrichtung und „Jetzt abgleichen“, darunter die Menüpunkte untereinander (zugeklappt). -->
-        <section id="backupCloud">
-          <h2>
-            <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="backupCloudBody">
-              <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Cloud-Abgleich</span><span class="block text-[11px] text-slate-400 leading-snug">Verschlüsselt über Firebase</span></span>
-              <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-              <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-            </button>
-          </h2>
-          <div id="backupCloudBody" class="master-body hidden px-3 pb-3 space-y-3">
+        <section id="backupCloud" class="space-y-2.5">
+          <div id="backupCloudBody" class="p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
             <p id="cloudIntro" class="text-[11px] text-slate-400">Gleicht das Tagebuch über ein <strong class="text-slate-200">eigenes</strong> Firebase-Projekt zwischen Handy und PC ab. Die Daten werden vor dem Hochladen auf diesem Gerät verschlüsselt – in der Cloud liegt nur Unlesbares. Einrichtung: <a class="text-gold-300 hover:text-white hover:underline" href="https://github.com/eWiesmair/Schiesstagebuch/blob/main/docs/Firebase-Einrichtung.md" target="_blank" rel="noopener">Anleitung</a>.</p>
-            <p id="cloudDemoLocked" class="hidden text-xs text-amber-300">Gesperrt, solange Demo-Daten geladen sind. Zum Entfernen: Einstellungen → Sicherung → Importieren oder Hinweis auf der Startseite.</p>
+            <p id="cloudDemoLocked" class="hidden text-xs text-amber-300">Gesperrt, solange Demo-Daten geladen sind. Zum Entfernen: Einstellungen → Daten &amp; Sicherung → Weitergeben und laden oder Hinweis auf der Startseite.</p>
             <p id="cloudUnavailable" class="hidden text-xs text-amber-300">Als lokal geöffnete HTML-Datei nicht verfügbar. Bitte die Webseite bzw. die installierte App verwenden.</p>
 
             <!-- Schritt 1: Konfiguration -->
@@ -763,141 +871,24 @@
             <p id="cloudBusy" class="hidden text-[11px] text-slate-400">Bitte warten …</p>
             <p id="cloudError" class="hidden text-[11px] text-red-300 break-words" role="alert"></p>
           </div>
-        </section>
-
-        <!-- Datenbank dieses Geräts (IndexedDB): Inhalt und Speicher, je zugeklappt -->
-        <section id="backupDb">
-          <h2>
-            <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="backupDbBody">
-              <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Datenbank</span><span class="block text-[11px] text-slate-400 leading-snug">Dieses Gerät · Tagebuch &amp; Stammdaten</span></span>
-              <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-              <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-            </button>
-          </h2>
-          <div id="backupDbBody" class="master-body hidden px-3 pb-3 space-y-2">
-            <p class="pb-1 text-[11px] text-slate-400">Der Hauptspeicher der App – dauerhaft in diesem Browser (IndexedDB). Die Cloud ist nur eine verschlüsselte Kopie zum Abgleich.</p>
-
-            <!-- Gespeicherte Daten: Tagebuch, dann Stammdaten in der Reihenfolge der Stammdaten-Ansicht -->
-            <section id="backupDbLocal" class="rounded-xl bg-tactical-900 border border-white/10">
-              <h3>
-                <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="backupDbLocalBody">
-                  <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-800 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg></span>
-                  <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Gespeicherte Daten</span><span class="block text-[11px] text-slate-400 leading-snug">Tagebuch und Stammdaten</span></span>
-                  <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                  <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-                </button>
-              </h3>
-              <div id="backupDbLocalBody" class="master-body hidden px-3 pb-3 space-y-2 text-xs">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Tagebuch</div>
-                <div class="grid grid-cols-2 gap-x-4 gap-y-1">
-                  <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Einträge</span><span id="backupCountSessions" class="shrink-0 font-semibold tabular-nums text-white">0</span></div>
-                  <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Schüsse</span><span id="backupCountShots" class="shrink-0 font-semibold tabular-nums text-gold-400">0</span></div>
-                  <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Behördenkontakte</span><span id="backupCountAuthority" data-db-count="authorityLog" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
-                </div>
-                <div class="pt-2 border-t border-white/10 text-[10px] font-bold uppercase tracking-wider text-slate-500">Stammdaten</div>
-                <div class="grid grid-cols-2 gap-x-4 gap-y-1">
-                  <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Munition</span><span id="backupCountAmmo" data-db-count="customAmmo" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
-                  <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Waffen</span><span id="backupCountWeapons" data-db-count="customWeapons" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
-                  <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Optiken</span><span id="backupCountOptics" data-db-count="customOptics" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
-                  <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Kombinationen</span><span id="backupCountCombos" data-db-count="customCombos" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
-                  <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Scheiben</span><span id="backupCountTargets" data-db-count="targets" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
-                  <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Wertungsmodi</span><span id="backupCountProfiles" data-db-count="scoringProfiles" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
-                  <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Scheibenkarten</span><span id="backupCountCards" data-db-count="targetCards" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
-                  <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Schütze</span><span id="backupCountShooter" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
-                  <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Vereine</span><span id="backupCountClubs" data-db-count="clubs" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
-                  <div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate text-slate-400">Schießstände</span><span id="backupCountRanges" data-db-count="customRanges" class="shrink-0 font-semibold tabular-nums text-slate-100">0</span></div>
-                </div>
-              </div>
-            </section>
-
-            <!-- Speicher: wo die Datenbank liegt, ob der Browser sie automatisch löschen darf, Belegung -->
-            <section id="backupDbStorage" class="rounded-xl bg-tactical-900 border border-white/10">
-              <h3>
-                <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="backupDbStorageBody">
-                  <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-800 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.6-3.4 7.9-8 9-4.6-1.1-8-4.4-8-9V6z"/></svg></span>
-                  <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Speicher</span><span class="block text-[11px] text-slate-400 leading-snug">Ort, Schutz vor Löschen, Belegung</span></span>
-                  <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                  <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-                </button>
-              </h3>
-              <div id="backupDbStorageBody" class="master-body hidden px-3 pb-3 space-y-1.5 text-xs">
-                <div class="flex items-start justify-between gap-3">
-                  <span class="text-slate-400">Speicherort</span>
-                  <span id="storageLocation" class="font-semibold text-slate-100 text-right">–</span>
-                </div>
-                <p id="storageLocationDetail" class="text-[11px] text-slate-500"></p>
-                <div class="flex items-center justify-between gap-3">
-                  <span class="text-slate-400">Vor automatischem Löschen geschützt</span>
-                  <span id="storagePersisted" class="font-semibold text-slate-300">–</span>
-                </div>
-                <p id="storagePersistHint" class="hidden text-[11px] text-amber-300"></p>
-                <div class="flex items-center justify-between gap-3">
-                  <span class="text-slate-400">Belegter Speicher</span>
-                  <span id="storageUsage" class="font-semibold text-slate-300">–</span>
-                </div>
-              </div>
-            </section>
+          <!-- Cloud-Daten löschen und neu hochladen: nur bei eingerichteter, entsperrter Cloud (cloud.js: renderCloudSection); Rückfrage per Dialog -->
+          <div id="cleanupCloud" class="hidden p-3 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
+            <div>
+              <div class="text-sm font-semibold text-slate-100">Cloud-Daten löschen und neu hochladen</div>
+              <div class="text-[11px] text-slate-400">Für einen fehlerhaften Cloud-Stand: löscht alle Datensätze in der Cloud und lädt den Stand dieses Geräts vollständig neu hoch. Sync-Passwort und Anmeldung bleiben.</div>
+            </div>
+            <button id="btnCloudReupload" type="button" class="w-full sm:w-auto py-2.5 px-3.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/35 text-red-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 010-8 5 5 0 019.6-1A4.5 4.5 0 0117 18z"/><path d="M12 16v-5m0 0l-2 2m2-2l2 2"/></svg><span>Löschen &amp; neu hochladen</span></button>
+            <p id="cleanupCloudBusy" class="hidden text-[11px] text-slate-400">Bitte warten …</p>
+            <p id="cleanupCloudError" class="hidden text-[11px] text-red-300 break-words" role="alert"></p>
           </div>
         </section>
 
-        <!-- Bereinigung: Papierkorb und Tagebuch leeren -->
-        <section id="backupCleanup" class="space-y-3.5">
-          <h2>
-            <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="backupCleanupBody">
-              <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-              <span class="min-w-0 flex-1 truncate">Bereinigung</span>
-              <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-            </button>
-          </h2>
-          <div id="backupCleanupBody" class="master-body hidden space-y-3.5">
-            <!-- Papierkorb: gelöschte Einträge 30 Tage wiederherstellbar -->
-            <div id="backupTrash" class="p-3 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="text-sm font-semibold text-slate-100">Papierkorb</div>
-                  <div class="text-[11px] text-slate-400">Gelöschte Einträge bleiben <span id="trashDays">30</span> Tage wiederherstellbar; danach werden sie endgültig entfernt.</div>
-                </div>
-                <span id="trashCount" class="hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-300"></span>
-              </div>
-              <div id="trashList" class="space-y-2"></div>
-              <p id="trashEmpty" class="flex items-center justify-center gap-2 px-3 py-4 rounded-xl border border-dashed border-white/10 text-xs text-slate-400"><svg class="w-4 h-4 shrink-0 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Der Papierkorb ist leer.</p>
-              <button id="btnEmptyTrash" type="button" class="w-full sm:w-auto py-2.5 px-3.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/35 text-red-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg><span>Papierkorb leeren</span></button>
-            </div>
-
-            <!-- Tagebuch leeren -->
-            <div id="backupReset" class="p-3 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
-              <div>
-                <div class="text-sm font-semibold text-slate-100">Tagebuch leeren</div>
-                <div class="text-[11px] text-slate-400">Verschiebt alle Einträge in den Papierkorb (30 Tage wiederherstellbar). Stammdaten bleiben erhalten.</div>
-              </div>
-              <button id="btnWipeDatabase" type="button" class="w-full sm:w-auto py-2.5 px-3.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/35 text-red-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11M10 8l4 3M14 8l-4 3"/></svg><span>Gesamtes Tagebuch leeren</span></button>
-            </div>
-
-            <!-- Cloud-Daten löschen und neu hochladen: nur bei eingerichteter, entsperrter Cloud (cloud.js: renderCloudSection); Rückfrage per Dialog -->
-            <div id="cleanupCloud" class="hidden p-3 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
-              <div>
-                <div class="text-sm font-semibold text-slate-100">Cloud-Daten löschen und neu hochladen</div>
-                <div class="text-[11px] text-slate-400">Für einen fehlerhaften Cloud-Stand: löscht alle Datensätze in der Cloud und lädt den Stand dieses Geräts vollständig neu hoch. Sync-Passwort und Anmeldung bleiben.</div>
-              </div>
-              <button id="btnCloudReupload" type="button" class="w-full sm:w-auto py-2.5 px-3.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/35 text-red-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 010-8 5 5 0 019.6-1A4.5 4.5 0 0117 18z"/><path d="M12 16v-5m0 0l-2 2m2-2l2 2"/></svg><span>Löschen &amp; neu hochladen</span></button>
-              <p id="cleanupCloudBusy" class="hidden text-[11px] text-slate-400">Bitte warten …</p>
-              <p id="cleanupCloudError" class="hidden text-[11px] text-red-300 break-words" role="alert"></p>
-            </div>
-          </div>
-        </section>
       </div>
 
       <!-- Über die App: Version, Stand, Update-Prüfung -->
       <section id="aboutCard" class="space-y-3.5">
-        <h2>
-          <button type="button" class="collapse-toggle collapse-head" aria-expanded="false" aria-controls="aboutCardBody">
-            <svg class="collapse-chevron w-4 h-4 shrink-0 text-gold-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-            <span class="min-w-0 flex-1 truncate">Über die App</span>
-            <span class="collapse-summary shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400">Nicht geprüft</span>
-          </button>
-        </h2>
         <!-- Klapp-Karten im Stil von „Sicherung“ (Standard: zugeklappt); je Angabe eine Zeile -->
-        <div id="aboutCardBody" class="master-body hidden">
+        <div id="aboutCardBody" class="">
           <div class="space-y-2.5">
             <section id="aboutVersionCard" class="rounded-xl bg-tactical-950 border border-white/10">
               <h3>
@@ -1037,7 +1028,7 @@
                     <span class="font-semibold text-slate-100 text-right">dein Firebase-Projekt, verschlüsselt</span>
                   </div>
                   <div class="flex items-start justify-between gap-3 py-1.5 border-b border-white/5 last:border-b-0">
-                    <span class="text-slate-400">GitHub-Ablage</span>
+                    <span class="text-slate-400">GitHub</span>
                     <span class="font-semibold text-slate-100 text-right">dein privates Repo, Backup verschlüsselt</span>
                   </div>
                   <div class="flex items-start justify-between gap-3 py-1.5 border-b border-white/5 last:border-b-0">
@@ -1045,7 +1036,7 @@
                     <span class="font-semibold text-slate-100 text-right">dein Kalender-Link</span>
                   </div>
                 </div>
-                <p class="text-[11px] text-slate-400">Cloud-Abgleich, GitHub-Ablage und Termine nur, wenn du sie einrichtest. Der Herausgeber der App erhält keine deiner Daten.</p>
+                <p class="text-[11px] text-slate-400">Cloud-Abgleich, GitHub und Termine nur, wenn du sie einrichtest. Der Herausgeber der App erhält keine deiner Daten.</p>
               </div>
             </section>
             <section id="aboutThirdPartyCard" class="rounded-xl bg-tactical-950 border border-white/10">

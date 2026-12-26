@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { expect, expectDbCounts, openCard, openSettingsPage, test, visible } from './helpers.js';
+import { expect, expectDbCounts, openSettingsPage, test, visible } from './helpers.js';
 
 // Gepflegter Stand („Vereinswart“): vollständiges Backup mit Stammdaten, Waffe, Schütze und einem Training
 const FULL_BACKUP = {
@@ -14,10 +14,7 @@ const FULL_BACKUP = {
   }]
 };
 
-async function openShare(page) {
-  await openSettingsPage(page, 'data');
-  await openCard(page, 'backupShare');
-}
+const openShare = (page) => openSettingsPage(page, 'share');
 
 // Datei als Puffer übergeben (Pfade mit Umlauten aus dem Testtitel kommen bei setInputFiles leer an)
 async function importFile(page, input, data) {
@@ -34,17 +31,10 @@ test('Nur Stammdaten speichern: Export nur der Auswahl, gemeinsamer Import ergä
   // Datenbank → Gespeicherte Daten zeigt alle Stammdaten (auch Vereine und Schütze)
   await expectDbCounts(page, {
     Sessions: '1', Weapons: '1', Ammo: '1', Profiles: /^\d+$/, Shooter: 'erfasst', Clubs: '1', Ranges: '1', Authority: '0'
-  }, { back: 'data' });
-  await openCard(page, 'backupShare');
+  }, { back: 'share' });
   await expect(page.locator('#shareCountRanges')).toHaveText('1');
   await expect(page.locator('#shareCountAmmo')).toHaveText('1');
   await expect(page.locator('#btnExportShared')).toContainText('Stammdaten speichern');
-  await expect(page.locator('#btnExportJson')).toContainText('Backup speichern');
-  // beide Speichern-Knöpfe gleich breit
-  const shareBox = await page.locator('#btnExportShared').boundingBox();
-  await openCard(page, 'backupJson');
-  const jsonBox = await page.locator('#btnExportJson').boundingBox();
-  expect(Math.round(jsonBox.width)).toBe(Math.round(shareBox.width));
   await expect(page.locator('#inputImportShared')).toHaveCount(0); // ein Import-Knopf für Backup und Stammdaten
 
   // Export: Schießstände, Munition und Vereine – keine Trainings, Waffen, Schützendaten, Mitgliedsnummern
@@ -104,14 +94,13 @@ const TEMPLATE = {
 };
 
 test('Vorlage laden: Vorschau mit Auswahl, nur angehakte Datensätze werden übernommen', async ({ page }) => {
-  await openSettingsPage(page, 'data');
+  await openSettingsPage(page, 'share');
   await importFile(page, '#inputImportJson', FULL_BACKUP);
   await visible(page, 'sharedImportModal');
   await page.click('#btnSharedImportOk');
-  await expectDbCounts(page, { Sessions: '1' }, { back: 'data' });
+  await expectDbCounts(page, { Sessions: '1' }, { back: 'share' });
 
   await page.route(TEMPLATE_URL, route => route.fulfill({ contentType: 'application/json', body: JSON.stringify(TEMPLATE) }));
-  await openCard(page, 'backupImport');
   await page.click('#btnLoadMasterTemplate');
   await visible(page, 'sharedImportModal');
   await expect(page.locator('#sharedImportSource')).toHaveText('Vorlage · Stand 11.12.2026');
@@ -133,8 +122,7 @@ test('Vorlage laden: Vorschau mit Auswahl, nur angehakte Datensätze werden übe
   await expect(page.locator('#btnSharedImportOk')).toHaveText('Übernehmen (1)');
   await page.click('#btnSharedImportOk');
   await expect(page.locator('#toast')).toContainText('Stammdaten: 1 neu, 0 aktualisiert');
-  await expectDbCounts(page, { Ranges: '2', Clubs: '1' }, { back: 'data' }); // Verein der Vorlage nicht übernommen
-  await openCard(page, 'backupImport');
+  await expectDbCounts(page, { Ranges: '2', Clubs: '1' }, { back: 'share' }); // Verein der Vorlage nicht übernommen
 
   // Ohne Internet bzw. ungültige Vorlage: Hinweis, nichts geändert
   // (Netzfehler/404 selbst nicht hier: der Browser meldet sie als Konsolenfehler)
