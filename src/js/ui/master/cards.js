@@ -9,6 +9,7 @@ import { getProfileTarget } from '../../core/profiles.js';
 import { getRangeMeterDistances } from '../../core/ranges.js';
 import { describeScoredTarget } from '../../core/targets.js';
 import { store } from '../../store.js';
+import { copyText } from '../about.js';
 import { cardRefs } from '../cardLink.js';
 import { showToast } from '../dialogs.js';
 import { addOption, byId, fillSelect } from '../dom.js';
@@ -20,16 +21,40 @@ import { createMasterRow, emptyHint, registerMasterKind, saveMasterRecord, setEr
 
 const printCard = (card) => ({ code: card.name, link: buildCardLink(getAppUrl(), card.name) });
 
+/* ---------------------------- Schlüssel kopieren ---------------------------- */
+const COPY_ICON = '<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
+
+// Zum Einfügen in die Notiz eines Termins (core/appointmentNote.js); text: Beschriftung, ohne nur das Zeichen
+function copyButton(card, cls, text = '') {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = `${cls} flex items-center justify-center gap-2 transition active:scale-95`;
+  btn.innerHTML = COPY_ICON;
+  if (text) btn.append(text);
+  else btn.setAttribute('aria-label', `Schlüssel ${card.name} kopieren`);
+  btn.addEventListener('click', async () => {
+    showToast(await copyText(card.name) ? `${card.name} kopiert` : 'Kopieren nicht möglich – Schlüssel bitte abtippen');
+  });
+  return btn;
+}
+
 /* --------------------------------- Liste --------------------------------- */
+function cardRow(card) {
+  const row = document.createElement('div');
+  row.className = 'flex gap-2';
+  const open = createMasterRow({ title: card.name, subtitle: describeCard(card, cardRefs()), label: `Karte ${card.name}`, onOpen: () => openRecord('card', card.id) });
+  open.classList.add('min-w-0');
+  row.append(open, copyButton(card, 'shrink-0 w-12 rounded-xl bg-gold-500/10 hover:bg-gold-500/20 border border-gold-500/25 text-gold-300'));
+  return row;
+}
+
 function renderCardList() {
   const wrap = byId('cardList');
   const cards = store.targetCards;
   setMasterSummary('masterCards', String(cards.length));
   byId('btnCardSheet').classList.toggle('hidden', !cards.length);
   wrap.replaceChildren(...(cards.length
-    ? cards.map(card => createMasterRow({
-      title: card.name, subtitle: describeCard(card, cardRefs()), label: `Karte ${card.name}`, onOpen: () => openRecord('card', card.id)
-    }))
+    ? cards.map(cardRow)
     : [emptyHint('Noch keine Karten. Lege zuerst Schießstand, Waffe und einen Wertungsmodus mit Scheibe an, dann „+ Neue Karte“.')]));
 }
 
@@ -156,7 +181,10 @@ function cardPreview(card) {
   canvas.className = 'block w-full max-w-xs mx-auto rounded-lg';
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', `Karte ${card.name} mit QR-Code`);
-  return canvas;
+  const box = document.createElement('div');
+  box.className = 'space-y-3';
+  box.append(copyButton(card, 'w-full py-2.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950', 'Schlüssel kopieren'), canvas);
+  return box;
 }
 
 export function bindCardEvents() {

@@ -50,6 +50,20 @@ const apply = async (page) => {
 const rows = (page) => page.locator('[id^="uiRoundRow_"]');
 const filled = async (page) => (await page.locator('[id^="uiRoundRow_"] .grid > button').allInnerTexts()).filter(t => t.trim() !== '–').length;
 
+test('Schlüssel kopieren: neben der Karte in der Liste und auf ihrer Seite', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+  await setup(page);
+  await page.click(`#cardList button[aria-label="Schlüssel ${K22} kopieren"]`);
+  await expect(page.locator('#toast')).toContainText(`${K22} kopiert`);
+  expect(await clipboard()).toBe(K22);
+  await expect(page.locator('#viewItem')).toBeHidden(); // Kopieren öffnet die Karte nicht
+  await page.click(`#cardList button[aria-label="Karte ${K9} öffnen"]`);
+  await page.click('#itemExtra button');
+  await expect(page.locator('#toast')).toContainText(`${K9} kopiert`);
+  expect(await clipboard()).toBe(K9);
+});
+
 test('Karte anlegen: Kürzel setzt sich zusammen, gleiche Karte gesperrt, Druckbogen, Auftrag nennt die Karten', async ({ page }) => {
   await setup(page);
   await page.click('#btnNewProfile');
