@@ -41,7 +41,7 @@ import { bindShotLinkEvents, importShotLink, takeShotLinkFromAddress } from './u
 import { bindShotPlotEvents } from './ui/shotPlot.js';
 import { bindMantisImportEvents } from './ui/mantisImport.js';
 import { bindDemoEvents, loadDemoState } from './ui/demo.js';
-import { bindWelcomeEvents, loadWelcomeState } from './ui/welcome.js';
+import { bindWelcomeEvents } from './ui/welcome.js';
 import { bindDeviceLinkEvents, takeDeviceLinkFromAddress, acceptDeviceLink } from './ui/deviceLink.js';
 import { bindSuggestEvents } from './ui/suggest.js';
 import { bindItemPageEvents } from './ui/itemPage.js';
@@ -55,6 +55,7 @@ async function removeLegacyData() {
     await dbDeleteMeta('backupFileHandle');
     await dbDeleteMeta('backupFileSync');
     await dbDeleteMeta('afterSaveOffer'); // entfernte Einstellung „Nach dem Speichern Backup & PNG anbieten“
+    await dbDeleteMeta('welcomeDone'); // früher dauerhaft gemerktes „Leer starten“
     localStorage.removeItem('schiesstagebuch_fsHandleRestorePending');
   } catch { /* unkritisch */ }
 }
@@ -99,7 +100,6 @@ async function init() {
     await initBackupReminder();
     await requestPersistentStorage();
     await removeLegacyData();
-    await loadWelcomeState();
     await loadDemoState(); // vor der Cloud: gesperrt, solange Demo-Daten geladen sind
     await initCloud();
   } catch (err) {

@@ -1,7 +1,5 @@
 // Startseite einer leeren App: Auswahl, wie man beginnt (Daten holen oder neu anfangen). Die Startseite selbst erscheint, sobald
-// etwas angelegt ist oder nach „Leer starten“. Die Punkte führen zu den bestehenden Wegen in den Einstellungen.
-import { WELCOME_DONE_META_KEY } from '../core/constants.js';
-import { dbGetMeta, dbSetMeta } from '../core/db.js';
+// etwas angelegt ist oder nach „Leer starten“ (gilt bis zum nächsten Öffnen, Nutzer 2026-12-26). Die Punkte führen zu den bestehenden Wegen in den Einstellungen.
 import { isAppEmpty } from '../core/welcome.js';
 import { store } from '../store.js';
 import { getCloudContext } from './cloud.js';
@@ -10,11 +8,7 @@ import { byId } from './dom.js';
 import { loadMasterTemplate } from './masterShare.js';
 import { refreshView, switchView } from './router.js';
 
-let done = false; // „Leer starten“ gewählt (je Gerät)
-
-export async function loadWelcomeState() {
-  done = Boolean(await dbGetMeta(WELCOME_DONE_META_KEY, false));
-}
+let done = false; // „Leer starten“ gewählt; nicht gespeichert: solange die App leer ist, kommt die Auswahl beim nächsten Öffnen wieder
 
 export function renderWelcome() {
   const visible = !done && !store.demoActive && isAppEmpty(store);
@@ -23,11 +17,10 @@ export function renderWelcome() {
   byId('btnWelcomeCloud').classList.toggle('hidden', getCloudContext().step === 'unavailable'); // lokale HTML-Datei
 }
 
-async function startEmpty() {
+function startEmpty() {
   done = true;
   refreshView('home');
   window.scrollTo(0, 0);
-  await dbSetMeta(WELCOME_DONE_META_KEY, true);
 }
 
 export function bindWelcomeEvents() {
