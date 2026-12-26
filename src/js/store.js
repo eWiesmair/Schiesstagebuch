@@ -24,7 +24,7 @@ export const store = {
   shortCodes: DEFAULT_SHORT_CODES, // Stammdaten → Kürzel (core/shortCodes.js; nie verändern, immer ersetzen)
   appointmentsEnabled: false, // Einstellungen → Funktionen → Termine
   calendarSource: DEFAULT_CALENDAR_SOURCE, // Kalender-Link { url } (core/appointments.js)
-  appointments: { url: '', events: [], fetchedAt: '', blocked: false }, // geholte Termine, Zwischenspeicher dieses Geräts (Meta appointmentsCache)
+  appointments: { url: '', events: [], fetchedAt: '', blocked: false, run: null, note: '' }, // geholte Termine, Zwischenspeicher dieses Geräts (Meta appointmentsCache)
   authorityLog: [],         // Nachweis: Behördenkontakte & Kontrollen (neueste zuerst)
   trash: [],                // Papierkorb: gelöschte Einträge [{ id, deletedAt, session }] (30 Tage)
   lastBackupAt: null,

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   CALENDAR_FILE, CALENDAR_LINK_FILE, CLOUD_FILE, connectRepo, createGithubClient, describeGithubProblem, EMPTY_GITHUB_STORE, hasSchedule, isGithubToken,
-  NEW_REPO_URL, NEW_TOKEN_URL, newScheduleUrl, parseRepo, readCloudConfig, sanitizeGithubStore, SCHEDULE_FILE, SCHEDULE_TEXT, sendCalendarUrl,
+  NEW_REPO_URL, NEW_TOKEN_URL, newScheduleUrl, parseRepo, readCloudConfig, requestCalendarRun, sanitizeGithubStore, SCHEDULE_FILE, SCHEDULE_TEXT, sendCalendarUrl,
   sendCloudConfig
 } from '../src/js/core/githubStore.js';
 import { createGithubFake } from './githubFake.js';
@@ -97,6 +97,26 @@ describe('Verbinden und Kalender', () => {
     fake.put(CALENDAR_FILE, 'neu');
     await sendCalendarUrl(client, URL_A);
     expect(fake.files[CALENDAR_FILE]).toBe('neu');
+  });
+  it('jetzt holen: Zeitstempel startet den Zeitplan, die bisherige Kopie bleibt und kommt mit Kennung zurück', async () => {
+    await sendCalendarUrl(client, URL_A);
+    expect(await requestCalendarRun(client, URL_A, new Date('2026-12-26T10:00:00Z'))).toEqual({ sha: null, text: null }); // noch nie geholt
+    fake.put(CALENDAR_FILE, 'alt');
+    const before = await requestCalendarRun(client, URL_A, new Date('2026-12-26T11:00:00Z'));
+    expect(JSON.parse(fake.files[CALENDAR_LINK_FILE])).toEqual({ url: URL_A, requestedAt: '2026-12-26T11:00:00.000Z' });
+    expect(before).toEqual({ sha: await client.readSha(CALENDAR_FILE), text: 'alt' });
+    fake.put(CALENDAR_FILE, 'neu');
+    expect(await client.readSha(CALENDAR_FILE)).not.toBe(before.sha);
+    await sendCalendarUrl(client, URL_A); // Zeitstempel zählt nicht als neuer Link
+    expect(fake.files[CALENDAR_FILE]).toBe('neu');
+  });
+  it('jetzt holen mit anderem Link: legt ihn ab, die alte Kopie verschwindet', async () => {
+    await sendCalendarUrl(client, URL_A);
+    fake.put(CALENDAR_FILE, 'alt');
+    const urlB = URL_A.replace('/a/', '/b/');
+    expect(await requestCalendarRun(client, urlB)).toEqual({ sha: null, text: null });
+    expect(JSON.parse(fake.files[CALENDAR_LINK_FILE])).toEqual({ url: urlB });
+    expect(fake.files[CALENDAR_FILE]).toBeUndefined();
   });
   it('Link entfernt: GitHub holt nichts mehr, eine von Hand abgelegte termine.ics bleibt', async () => {
     await sendCalendarUrl(client, URL_A);

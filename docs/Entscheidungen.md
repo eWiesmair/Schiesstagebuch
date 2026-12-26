@@ -84,6 +84,9 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Verworfen: gemeinsames Google-Skript (Daten anderer im eigenen Konto), geheimer Gist (jeder mit dem Link liest mit), Automagic (nicht mehr gepflegt,
   Link öffnet die App sichtbar, Webserver öffnet einen Port), Raspberry Pi (Gerät muss laufen, GitHub holt selbst).
 - Der Zeitplan läuft einmal am Tag, öfter ist nicht nötig (Nutzer 2026-12-25: der Kalender ändert sich selten).
+- Auf Knopfdruck sofort (Nutzer 2026-12-26): Alle Knöpfe zum Holen schreiben einen Zeitstempel in `kalender.json`, das startet den Zeitplan. Gesperrt, solange der Lauf
+  aussteht, keine weitere Pause. Von selbst (Öffnen der App) wird nur gelesen. Verworfen: Start über die Actions-Schnittstelle (`workflow_dispatch`), der Schlüssel bräuchte
+  „Actions: write“ und müsste auf jedem Gerät neu gemacht werden. Der Zeitplan legt nur Geändertes ab; ob ein Lauf nichts fand oder fehlschlug, sieht die App daher nicht.
 - Der Schlüssel darf nur *Contents* schreiben, keine Zeitpläne: Den Zeitplan legt der Nutzer über eine vorausgefüllte GitHub-Seite an. Ein Vorlage-Repo entfällt damit.
 - Repo und Schlüssel sind gerätebezogen (`githubStore`), nie in Backup oder Cloud. Der Kalender-Link bleibt die geteilte Einstellung, die App legt ihn im Repo ab.
 - Backup (Nutzer 2026-12-25): verschlüsselt mit dem Sync-Schlüssel, der aktuelle Schlüsselbund der Cloud liegt in der Datei bei, ohne Cloud eigenes Passwort;

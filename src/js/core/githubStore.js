@@ -10,7 +10,7 @@ import { cleanText } from './format.js';
 //   sentCloud (Firebase-Projekt, dessen Konfiguration dieses Gerät abgelegt hat) }
 // – nur auf diesem Gerät, nie in Backup oder Cloud
 export const GITHUB_STORE_META_KEY = 'githubStore';
-export const CALENDAR_LINK_FILE = 'kalender.json'; // schreibt die App: { url }
+export const CALENDAR_LINK_FILE = 'kalender.json'; // schreibt die App: { url, requestedAt (nur nach „Aktualisieren“) }
 export const CALENDAR_FILE = 'termine.ics';        // schreibt der Zeitplan
 export const SCHEDULE_FILE = '.github/workflows/termine.yml';
 export const CLOUD_FILE = 'cloud.json';            // schreibt die App: { config } für weitere Geräte
@@ -191,6 +191,7 @@ export function createGithubClient({ repo, token }, fetchFn = (...args) => globa
   }
   /** Letzte Commits einer Datei, neuester zuerst */
   const history = async (path) => (await request(`/commits?path=${encodeURIComponent(path)}&per_page=30`)).json();
+  /** Kennung des Inhalts oder null (gibt es nicht) */
   const readSha = async (path) => {
     const res = await read(path);
     return res ? (await res.json()).sha : null;
@@ -208,7 +209,7 @@ export function createGithubClient({ repo, token }, fetchFn = (...args) => globa
   const writeFile = (path, text, message) => change(path, 'PUT', { message, content: encodeText(text) });
   const removeFile = (path, message) => change(path, 'DELETE', { message });
 
-  return { check, readFile, history, writeFile, removeFile };
+  return { check, readFile, readSha, history, writeFile, removeFile };
 }
 
 /** Repo prüfen und die Beschreibung ablegen (zeigt zugleich, dass der Schlüssel schreiben darf) */
@@ -230,6 +231,22 @@ export async function sendCalendarUrl(client, url) {
   if (readUrl(await client.readFile(CALENDAR_LINK_FILE)) === url) return undefined;
   await client.removeFile(CALENDAR_FILE, 'Kalender-Link geändert');
   return client.writeFile(CALENDAR_LINK_FILE, `${JSON.stringify({ url }, null, 2)}\n`, 'Kalender-Link geändert');
+}
+
+/**
+ * GitHub den Kalender jetzt holen lassen (Nutzer 2026-12-26): Jede Änderung an kalender.json startet den Zeitplan, daher genügt ein Zeitstempel darin.
+ * So braucht der Schlüssel kein weiteres Recht („Actions: write“) und der Zeitplan im Repo keine Änderung.
+ * Liefert Kennung und Inhalt der bisherigen Kopie; hat termine.ics später eine andere Kennung, ist etwas Neues da.
+ */
+export async function requestCalendarRun(client, url, now = new Date()) {
+  if (readUrl(await client.readFile(CALENDAR_LINK_FILE)) !== url) {
+    await sendCalendarUrl(client, url); // neuer Link: startet den Zeitplan ebenso
+    return { sha: null, text: null };
+  }
+  const sha = await client.readSha(CALENDAR_FILE);
+  const text = sha ? await client.readFile(CALENDAR_FILE) : null;
+  await client.writeFile(CALENDAR_LINK_FILE, `${JSON.stringify({ url, requestedAt: now.toISOString() }, null, 2)}\n`, 'Kalender jetzt holen');
+  return { sha, text };
 }
 
 /** Firebase-Konfiguration für weitere Geräte: kein Geheimnis (docs/Firebase-Einrichtung.md), geschützt wird über Anmeldung und Regeln */
