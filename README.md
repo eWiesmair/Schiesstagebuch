@@ -204,18 +204,21 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Backup fällig (Einstellungen → Sicherung), Behörden-Frist fällig (Eintrag bzw. Nachweis), GitHub-Schlüssel abgelaufen. Tippen führt gleich dorthin; daneben die
   Wolke für den Cloud-Abgleich
 - **Termine** (Funktion unter Einstellungen → Funktionen, Standard: aus; `appointmentsEnabled` und Kalender-Link `calendarSource` mit
-  Cloud-Abgleich und Backup) – aus einem in Outlook veröffentlichten Kalender (ICS-Link); die App liest nur, angelegt, verschoben und
-  erinnert wird in Outlook. Titel `Typ - Schießstand - Name` (nur die ersten beiden „ - “ trennen), Typ = Training, Bewerb,
+  Cloud-Abgleich und Backup) – aus einem veröffentlichten Kalender (ICS-Link, z. B. Outlook); die App liest nur, angelegt, verschoben und
+  erinnert wird im Kalender. Titel `Typ - Schießstand - Name` (nur die ersten beiden „ - “ trennen), Typ = Training, Bewerb,
   Weiterbildung, Siegerehrung, DryFire oder **Veranstaltung** (Weihnachtsfeier, Reinigungstag …: steht nur da, startet keinen Eintrag,
   der Ort darf frei sein), Schießstand als Kürzel oder Name, statt des Stands auch der ganze Schlüssel
   (`Training - CS2-K-FSV-25-P10`). Unbekanntes wird mit Hinweis gezeigt. Startseite: nächster Termin und nächster Bewerb, „Alle ›“ öffnet
   die Liste nach Monaten (400 Tage voraus). Ein Termin startet den Eintrag mit Tag, Art, Stand und Name, mit Schlüssel auch Waffe, Kaliber,
-  Distanz und Scheibe; am Tag selbst gleich aus der Zeile, danach öffnet sie den Eintrag. Die Notiz aus Outlook steht beim Termin. Geholt wird mit „Termine holen“ und von selbst
+  Distanz und Scheibe; am Tag selbst gleich aus der Zeile, danach öffnet sie den Eintrag. **Notiz des Termins:** Je Zeile
+  füllt eine Angabe den Eintrag vor – ganzer Schlüssel (`CS2-K-FSV-25-P10`; mehrere Zeilen, auch `Bewerb 2: <Schlüssel>`, = mehrere Einträge zum
+  Starten), `Waffe:`, `Kaliber:`, `Distanz:`, `Scheibe:`, `Munition:` (Kürzel oder Name), `Wertung:` (Name des Wertungsmodus) und `Ablauf: 3x10`
+  (Runden x Schuss, bei IPSC `8+4` = Papier + Stahl). Der übrige Text steht als Notiz beim Termin. Geholt wird mit „Termine holen“ und von selbst
   beim Öffnen der App, wenn der Stand älter als 6 Stunden ist. Lässt der Kalender-Server das Laden im Browser nicht zu: Datei
   herunterladen und wählen, oder über die **GitHub-Ablage** von selbst holen. „Auftrag für Gemini“ erklärt der KI die Schreibweise und die Kürzel der Stände. Die geholten Termine bleiben auf
   dem Gerät (`appointmentsCache`)
 - **GitHub-Ablage** (Einstellungen → GitHub-Ablage, anfangs aus, Einrichtung: [docs/GitHub-Ablage.md](docs/GitHub-Ablage.md)) – eigenes privates
-  Repo des Nutzers: Ein Zeitplan holt dort einmal am Tag den Outlook-Kalender, die App liest ihn beim Öffnen, wenn ihr Stand älter als 6 Stunden
+  Repo des Nutzers: Ein Zeitplan holt dort einmal am Tag den Kalender, die App liest ihn beim Öffnen, wenn ihr Stand älter als 6 Stunden
   ist. Repo und Schlüssel bleiben auf dem Gerät (`githubStore`), öffentliche Repos werden abgelehnt.
   **Backup dorthin** von selbst nach Änderungen, höchstens einmal am Tag, dazu „Jetzt sichern“ und „Ältere Stände“ (öffnen den Abgleich-Dialog).
   Verschlüsselt mit dem Sync-Schlüssel der Cloud, ohne Cloud mit eigenem Passwort; das Passwort allein öffnet die Datei. Zählt als Backup,
@@ -561,7 +564,7 @@ src/
       cards.js        Scheibenkarten: Kürzel, passender Eintrag, neuer Eintrag aus der Karte, Link im QR-Code (#start?…)
       shortCodes.js   Kürzel der Stammdaten: Vorschläge, Schlüssel der Karten bauen/lesen, Karten umbenennen
       ics.js          Kalenderdatei (.ics) lesen: Termine, Serien, Ausnahmen; appointments.js Titel der Termine verstehen, Auswahl, Eintrag dazu,
-                      Kalender-Link, Auftrag für Gemini
+                      Kalender-Link, Auftrag für Gemini; appointmentNote.js Angaben und Schlüssel aus der Notiz
       githubBackup.js GitHub-Ablage: Backup-Datei packen, verschlüsseln und lesen, Fälligkeit
       githubStore.js  GitHub-Ablage: Zugriff auf das private Repo (REST-API), Zeitplan-Datei, Fehlertexte
       plotEdit.js     Trefferbild-Dialog: Arbeitsstand (setzen, verschieben, werten, aus dem Link einsetzen, Ergebnis)

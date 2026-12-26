@@ -65,7 +65,13 @@ welche Datei was macht in der [README](../README.md#struktur).
   (kein CORS, am echten Link geprüft 2026-12-25), also kommt der Kalender über die GitHub-Ablage oder als gewählte Datei. Auch Firebase holt nichts ab (Cloud Functions nur im Blaze-Tarif).
 - Titel `Typ - Schießstand - Name`, nur die ersten beiden „ - “ trennen; statt des Stands geht der ganze Schlüssel. Unbekanntes mit Hinweis zeigen, nie weglassen.
 - Allgemeines (Weihnachtsfeier, Reinigungstag) heißt `Veranstaltung - Ort - Name`: steht nur da, startet keinen Eintrag, der Ort darf frei sein. Keine
-  Sonderlösung für Titel ohne diese Schreibweise (Nutzer 2026-12-25). Die Notiz aus Outlook steht beim Termin, Datei wählen bleibt in den Einstellungen.
+  Sonderlösung für Titel ohne diese Schreibweise (Nutzer 2026-12-25). Datei wählen bleibt in den Einstellungen.
+- Notiz (Nutzer 2026-12-26): je Zeile ein ganzer Schlüssel oder `Feld: Wert`; mehrere Schlüssel = je einer ein Eintrag, die Startseite öffnet dann am Tag selbst den
+  Termin. Felder gelten für alle Schlüssel der Notiz, was im Schlüssel steht, geht vor. Gelesen wird beim Anzeigen, keine eigenen Datenfelder. Verstandene Zeilen
+  verschwinden aus der Notiz, alles andere bleibt stehen und wird genannt. Einzelne Felder braucht es für IPSC: Der Schlüssel verlangt Distanz und Scheibe mit Maßen.
+- Oberfläche sagt „Kalender“, nicht „Outlook“ (die App kennt nur die .ics); Ausnahmen: Weg zum Link und Auftrag für Gemini. Titel und Ort des Kalenders nur zeigen,
+  wenn etwas nicht passt bzw. der Ort abweicht. Farbe der Art wie im Tagebuch: Bewerb und Siegerehrung gold, übrige `slate-400` (Nutzer 2026-12-26).
+- Der Auftrag für Gemini nennt nur Schießstände, keine Waffen oder Munition.
 - Startseite: nächster Termin und nächster Bewerb, falls ein anderer. Zeile öffnet den Termin, am Tag selbst startet sie den Eintrag.
 - Link und Schalter sind geteilte Einstellungen, die geholten Termine nicht: Sie sind eine Kopie, und jeder Abruf würde sonst alle Geräte abgleichen.
 - Termine werden bei jedem Abruf ganz ersetzt. Verschobenes und Gelöschtes stimmt damit ohne eigenen Abgleich.

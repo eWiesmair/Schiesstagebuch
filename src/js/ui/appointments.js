@@ -1,10 +1,10 @@
-// Funktion „Termine“ (Nutzer 2026-12-25): Termine aus dem Outlook-Kalender – holen (Link oder Datei), Zeilen auf der
+// Funktion „Termine“ (Nutzer 2026-12-25): Termine aus dem Kalender – holen (Link oder Datei), Zeilen auf der
 // Startseite, Liste nach Monaten, einzelner Termin, Eintrag starten. Regeln: core/appointments.js, Kalenderdatei: core/ics.js.
 // Geholt wird direkt über den Link oder aus der GitHub-Ablage (ui/githubStore.js), sonst per Kalenderdatei.
 // Die App schreibt nichts in den Kalender. Der Link ist eine geteilte Einstellung (calendarSource); die geholten Termine sind
 // nur ein Zwischenspeicher dieses Geräts (Meta appointmentsCache), jedes Gerät holt sie selbst.
 import {
-  APPOINTMENT_DAYS, buildCalendarInstructions, createStateFromAppointment, describeAppointment, describeDaysUntil, EVENT_TYPE, findSessionForAppointment,
+  APPOINTMENT_DAYS, buildCalendarInstructions, createStateFromAppointment, describeAppointment, describeDaysUntil, describePlannedEntry, EVENT_TYPE, findSessionForAppointment,
   homeAppointments, normalizeCalendarUrl, sanitizeAppointments, upcomingAppointments
 } from '../core/appointments.js';
 import { dbGetMeta } from '../core/db.js';
@@ -74,7 +74,7 @@ export async function fetchAppointments({ quiet = false } = {}) {
   let text;
   try {
     const res = await fetch(url, REQUEST);
-    if (!res.ok) return say(`Kalender nicht erreichbar (Fehler ${res.status}) – Link in Outlook prüfen.`);
+    if (!res.ok) return say(`Kalender nicht erreichbar (Fehler ${res.status}) – Kalender-Link prüfen.`);
     text = await res.text();
   } catch {
     if (!(await isReachable(url))) return say('Kalender nicht erreichbar – Internet und Link prüfen.');
@@ -123,14 +123,16 @@ async function readCalendarFile(input) {
 /* --------------------------------- Anzeige --------------------------------- */
 
 const listAppointments = () => upcomingAppointments(cache().events, getTodayIso())
-  .map(e => describeAppointment(e, store.shortCodes, cardRefs()));
+  .map(e => describeAppointment(e, store.shortCodes, cardRefs(), store.scoringProfiles));
 
 const formatDay = (date, options) => new Date(`${date}T12:00:00`).toLocaleDateString('de-AT', options);
 const timeText = (a) => a.time || 'ganztägig';
+const dateParts = (a) => ({ day: a.date.slice(8), month: formatDay(a.date, { month: 'short' }).replace('.', '').slice(0, 3) });
 // Überschrift: Name, sonst Kombination aus dem Schlüssel, sonst Stand
 function titleOf(a) {
   if (a.name) return a.name;
-  if (a.card) return describeCard(a.card, cardRefs()).split(' · ').slice(0, 3).join(' · ');
+  const card = a.entries.length === 1 && a.entries[0].card;
+  if (card) return describeCard(card, cardRefs()).split(' · ').slice(0, 3).join(' · ');
   return a.place || a.typeLabel;
 }
 
@@ -139,22 +141,25 @@ function openAppointment(id) {
   switchView('appointments:detail');
 }
 
-/** Zeile eines Termins (Startseite und Liste): Angaben für addRow in ui/home.js */
+const findDone = (a, entry) => findSessionForAppointment(store.sessions, a, entry, store.customWeapons);
+
+/** Zeile eines Termins (Startseite und Liste): Angaben für createAppointmentRow */
 function appointmentRow(a) {
   const today = getTodayIso();
   const isToday = a.date === today;
-  const starts = isToday && a.type !== EVENT_TYPE; // Veranstaltung: nur ansehen
-  const done = isToday ? findSessionForAppointment(store.sessions, a) : null;
+  const single = a.entries.length === 1; // sonst wählt man den Eintrag beim Termin
+  const done = isToday && a.entries.length > 0 && a.entries.every(e => findDone(a, e));
   const title = titleOf(a);
-  const place = a.problem.replace(/^\S+ (?=„)/, '') || // kurz: „XYZ“ unbekannt
+  const problem = a.problem || a.noteProblems[0] || '';
+  const place = problem.replace(/^\S+ (?=„)/, '') || // kurz: „XYZ“ unbekannt
     (a.place !== title ? a.place : '');
   return {
-    day: a.date.slice(8), month: formatDay(a.date, { month: 'short' }).replace('.', '').slice(0, 3), isToday, problem: Boolean(a.problem),
+    ...dateParts(a), isToday, problem: Boolean(problem), highlight: a.highlight,
     label: isToday ? `Heute · ${a.typeLabel}` : a.typeLabel, title,
     subtitle: [formatDay(a.date, { weekday: 'short' }).replace('.', ''), timeText(a), place].filter(Boolean).join(' · '),
-    action: done ? 'Erfasst ›' : starts ? 'Starten ›' : isToday ? 'Ansehen ›' : describeDaysUntil(a.date, today),
+    action: done ? 'Erfasst ›' : isToday && single ? 'Starten ›' : isToday ? 'Ansehen ›' : describeDaysUntil(a.date, today),
     // Am Tag selbst gleich den Eintrag starten (Nutzer 2026-12-25), schon erfasst: den Eintrag zeigen
-    onClick: () => (done ? openEntryView(done.id, store.activeView) : starts ? startEntry(a) : openAppointment(a.id))
+    onClick: () => (isToday && single ? openOrStart(a, a.entries[0], store.activeView) : openAppointment(a.id))
   };
 }
 
@@ -168,25 +173,33 @@ export function homeAppointmentRows() {
 export const appointmentsEmptyText = () => (cache().fetchedAt
   ? `Stand ${formatDateTime(cache().fetchedAt)}` : 'Kalender-Link unter Einstellungen → Funktionen einfügen');
 
+function addSpan(parent, cls, text = '') {
+  const n = document.createElement('span');
+  n.className = cls;
+  n.textContent = text;
+  parent.appendChild(n);
+  return n;
+}
+
+// Inhalt einer Terminzeile: Tag, Art/Titel/Angaben, rechts der Stand; wrap: Titel und Angaben umbrechen statt kürzen
+function fillAppointmentRow(row, r, { wrap = false } = {}) {
+  const cut = wrap ? 'break-words' : 'truncate';
+  const date = addSpan(row, 'w-10 shrink-0 text-center');
+  addSpan(date, 'block text-lg font-bold text-white leading-none', r.day);
+  addSpan(date, 'block text-[10px] text-slate-400 uppercase mt-0.5', r.month);
+  const mid = addSpan(row, 'flex-1 min-w-0');
+  // Farbe der Art wie im Tagebuch: Bewerb und Siegerehrung gold (Nutzer 2026-12-26)
+  addSpan(mid, `block text-[10px] font-bold tracking-wider uppercase ${r.isToday ? 'text-gold-300' : r.highlight ? 'text-gold-400' : 'text-slate-400'}`, r.label);
+  addSpan(mid, `block text-sm font-bold text-white ${cut}`, r.title);
+  if (r.subtitle) addSpan(mid, `block text-xs ${cut} ${r.problem ? 'text-amber-300' : 'text-slate-400'}`, r.subtitle);
+  addSpan(row, 'shrink-0 text-xs font-semibold text-gold-300', r.action);
+}
+
 export function createAppointmentRow(r) {
   const row = document.createElement('button');
   row.type = 'button';
   row.className = `w-full flex items-center gap-3 px-3 py-2.5 text-left transition touch-manipulation ${r.isToday ? 'bg-gold-500/10 hover:bg-gold-500/15' : 'hover:bg-tactical-850'}`;
-  const add = (parent, cls, text = '') => {
-    const n = document.createElement('span');
-    n.className = cls;
-    n.textContent = text;
-    parent.appendChild(n);
-    return n;
-  };
-  const date = add(row, 'w-10 shrink-0 text-center');
-  add(date, 'block text-lg font-bold text-white leading-none', r.day);
-  add(date, 'block text-[10px] text-slate-400 uppercase mt-0.5', r.month);
-  const mid = add(row, 'flex-1 min-w-0');
-  add(mid, `block text-[10px] font-bold tracking-wider uppercase ${r.isToday ? 'text-gold-300' : 'text-slate-500'}`, r.label);
-  add(mid, 'block text-sm font-bold text-white truncate', r.title);
-  add(mid, `block text-xs truncate ${r.problem ? 'text-amber-300' : 'text-slate-400'}`, r.subtitle);
-  add(row, 'shrink-0 text-xs font-semibold text-gold-300', r.action);
+  fillAppointmentRow(row, r);
   row.addEventListener('click', r.onClick);
   return row;
 }
@@ -212,20 +225,64 @@ function renderList() {
   }) : [emptyHint(fetchedAt ? 'Keine kommenden Termine im Kalender.' : 'Noch keine Termine geholt. Den Kalender-Link fügst du unter Einstellungen → Funktionen → Termine ein.')]));
 }
 
+// Zeile „Bezeichnung  Wert“ in einem Kasten
+function addFact(box, label, value) {
+  const row = document.createElement('div');
+  row.className = 'flex gap-3 px-3.5 py-2';
+  addSpan(row, 'w-20 shrink-0 pt-px text-xs text-slate-400', label);
+  addSpan(row, 'flex-1 min-w-0 text-sm text-slate-100 whitespace-pre-line break-words', value);
+  box.appendChild(row);
+}
+
 function renderDetail(a) {
   const box = byId('appointmentDetail');
   box.replaceChildren();
-  addLine(box, a.typeLabel, 'text-[11px] font-bold tracking-widest uppercase text-slate-500');
-  addLine(box, titleOf(a), 'text-lg font-bold text-white break-words');
-  addLine(box, `${formatDay(a.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · ${a.time ? `${a.time} Uhr` : 'ganztägig'}`, 'text-sm text-slate-300');
-  if (a.card) addLine(box, describeCard(a.card, cardRefs()), 'text-sm text-slate-300 break-words');
-  else if (a.place && a.place !== titleOf(a)) addLine(box, a.place, 'text-sm text-slate-300 break-words');
-  if (a.problem) addLine(box, `${a.problem}. In Outlook ausbessern${a.type && a.type !== EVENT_TYPE ? ' oder das Kürzel unter Stammdaten → Kürzel anlegen.' : ' (Typ - Schießstand - Name).'}`, 'text-sm text-amber-300 leading-snug');
-  if (a.note) addLine(box, a.note, 'pt-1.5 text-sm text-slate-200 whitespace-pre-line break-words');
-  if (a.location) addLine(box, `Ort in Outlook: ${a.location}`, 'text-xs text-slate-400 break-words');
-  addLine(box, `Titel in Outlook: ${a.title || '–'}`, 'text-xs text-slate-400 break-words');
-  byId('btnAppointmentStart').classList.toggle('hidden', a.type === EVENT_TYPE);
-  byId('btnAppointmentStart').textContent = findSessionForAppointment(store.sessions, a) ? 'Eintrag öffnen' : 'Eintrag starten';
+  const today = getTodayIso();
+  const title = titleOf(a);
+  const head = document.createElement('div');
+  head.className = 'flex items-center gap-3 px-3 py-2.5';
+  fillAppointmentRow(head, { ...dateParts(a), highlight: a.highlight, label: a.typeLabel, title, subtitle: a.place !== title ? a.place : '', action: describeDaysUntil(a.date, today) }, { wrap: true });
+  box.appendChild(head);
+  addFact(box, 'Wann', `${formatDay(a.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, ${timeText(a)}`);
+  if (a.otherLocation) addFact(box, 'Ort laut Kalender', a.otherLocation);
+  if (a.problem) addFact(box, 'Titel im Kalender', a.title || '–');
+  if (a.noteText) addFact(box, 'Notiz', a.noteText);
+
+  const hints = byId('appointmentProblems');
+  hints.replaceChildren();
+  const codeHint = 'oder das Kürzel unter Stammdaten → Kürzel anlegen.';
+  if (a.problem) addLine(hints, `${a.problem}. Im Kalender ausbessern ${a.type && a.type !== EVENT_TYPE ? codeHint : '(Typ - Schießstand - Name).'}`);
+  a.noteProblems.forEach(p => addLine(hints, `${p}. In der Notiz ausbessern${/unbekannt|bekannt/.test(p) && !p.startsWith('Wertung') ? ` ${codeHint}` : '.'}`));
+  hints.classList.toggle('hidden', !hints.childElementCount);
+
+  renderPlannedEntries(a);
+  const { fetchedAt } = cache();
+  byId('appointmentSource').textContent = fetchedAt ? `Aus dem Kalender · Stand ${formatDateTime(fetchedAt)}` : 'Aus dem Kalender';
+}
+
+// Ein Eintrag: seine Angaben und der Knopf darunter; mehrere (Schlüssel in der Notiz): je eine Zeile zum Starten
+function renderPlannedEntries(a) {
+  const single = a.entries.length === 1;
+  const box = byId('appointmentEntries');
+  box.replaceChildren();
+  if (single) describePlannedEntry(a, a.entries[0]).forEach(({ label, value }) => addFact(box, label, value));
+  else a.entries.forEach((entry, i) => box.appendChild(createEntryRow(a, entry, i)));
+  byId('appointmentEntriesTitle').textContent = single ? 'Vorbereitet für den Eintrag' : 'Einträge';
+  byId('appointmentEntriesSection').classList.toggle('hidden', !box.childElementCount);
+  byId('btnAppointmentStart').classList.toggle('hidden', !single);
+  if (single) byId('btnAppointmentStart').textContent = findDone(a, a.entries[0]) ? 'Eintrag öffnen' : 'Eintrag starten';
+}
+
+function createEntryRow(a, entry, index) {
+  const row = document.createElement('button');
+  row.type = 'button';
+  row.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 text-left hover:bg-tactical-850 transition touch-manipulation';
+  const mid = addSpan(row, 'flex-1 min-w-0');
+  addSpan(mid, 'block text-sm font-bold text-white break-words', entry.label || `Eintrag ${index + 1}`);
+  addSpan(mid, 'block text-xs text-slate-400 break-words', describePlannedEntry(a, entry).map(f => f.value).join(' · '));
+  addSpan(row, 'shrink-0 text-xs font-semibold text-gold-300', findDone(a, entry) ? 'Erfasst ›' : 'Starten ›');
+  row.addEventListener('click', () => openOrStart(a, entry, 'appointments'));
+  return row;
 }
 
 const openAppointmentRecord = () => listAppointments().find(a => a.id === openId) || null;
@@ -239,10 +296,16 @@ function showPage(page) {
 
 /* ------------------------------ Eintrag starten ------------------------------ */
 
-function startEntry(a) {
+// Schon erfasst: Eintrag zeigen (from: Ansicht für „Zurück“), sonst starten
+function openOrStart(a, entry, from) {
+  const done = findDone(a, entry);
+  if (done) openEntryView(done.id, from); else startEntry(a, entry);
+}
+
+function startEntry(a, entry) {
   confirmDiscard(() => {
     store.editReturnEntryId = null;
-    const state = createStateFromAppointment(a, cardRefs(), { profiles: store.scoringProfiles, sessions: store.sessions });
+    const state = createStateFromAppointment(a, cardRefs(), { profiles: store.scoringProfiles, sessions: store.sessions, entry });
     openInEditor(state, { tab: 'setup', toast: `${a.typeLabel} aus dem Kalender vorbereitet` });
   }, {
     title: 'Ungespeicherter Eintrag',
@@ -303,9 +366,7 @@ export function bindAppointmentEvents() {
   byId('btnAppointmentBack').addEventListener('click', () => switchView('appointments'));
   byId('btnAppointmentStart').addEventListener('click', () => {
     const a = openAppointmentRecord();
-    if (!a) return;
-    const done = findSessionForAppointment(store.sessions, a);
-    if (done) openEntryView(done.id, 'appointments'); else startEntry(a);
+    if (a) openOrStart(a, a.entries[0], 'appointments');
   });
   byId('inputCalendarUrl').addEventListener('change', (e) => onUrlChange(e.target));
   byId('btnFetchAppointments').addEventListener('click', () => fetchAppointments());

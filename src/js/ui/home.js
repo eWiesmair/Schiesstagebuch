@@ -68,7 +68,7 @@ function setBadge(id, text) {
 
 // Zeile eines Blocks, überall gleich: links Datum, Kurve oder Balken (left: Element), Mitte Kopfzeile/Titel/Details, rechts Ergebnis.
 // valueId: feste ID der Zahl (Tests); wrap: Details umbrechen statt kürzen
-function addRow(list, { left = null, wrap = false, label = '', labelCls = 'text-slate-500', title, subtitle = '', value = '', note = '', valueId = '', ariaLabel = '', onClick }) {
+function addRow(list, { left = null, wrap = false, label = '', labelCls = 'text-slate-400', title, subtitle = '', value = '', note = '', valueId = '', ariaLabel = '', onClick }) {
   const row = document.createElement('button');
   row.type = 'button';
   row.className = 'w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-tactical-850 transition touch-manipulation';

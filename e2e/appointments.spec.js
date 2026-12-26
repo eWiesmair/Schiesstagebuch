@@ -50,10 +50,13 @@ test('Termine über den Link: Startseite, Liste, Termin mit Hinweis, Eintrag sta
   const rows = page.locator('#appointmentsList button');
   await expect(rows).toHaveCount(3);
   await rows.nth(2).click();
-  await expect(page.locator('#appointmentDetail')).toContainText('Schießstand „XYZ“ unbekannt');
+  await expect(page.locator('#appointmentProblems')).toContainText('Schießstand „XYZ“ unbekannt');
+  await expect(page.locator('#appointmentDetail')).toContainText('Bewerb - XYZ - Landescup'); // Titel im Kalender nur, wenn etwas nicht passt
   await page.goBack();
   await rows.nth(1).click();
-  await expect(page.locator('#appointmentDetail')).toContainText('Titel in Outlook: Bewerb - FSV - IPSC Wintercup');
+  await expect(page.locator('#appointmentDetail')).toContainText('IPSC Wintercup');
+  await expect(page.locator('#appointmentDetail')).not.toContainText('Titel im Kalender');
+  await expect(page.locator('#appointmentProblems')).toBeHidden();
   await page.click('#btnAppointmentStart');
   await visible(page, 'viewEditor');
   await expect(page.locator('#inputCompetitionName')).toHaveValue('IPSC Wintercup');
@@ -88,7 +91,40 @@ test('Am Tag selbst startet die Zeile den Eintrag, danach öffnet sie ihn', asyn
   await visible(page, 'viewEntry');
 });
 
-test('Veranstaltung: steht nur da, mit Ort und Notiz aus Outlook; auch am Tag selbst kein Eintrag', async ({ page }) => {
+test('Kürzel in der Notiz: mehrere Einträge zum Starten, erfasste werden erkannt', async ({ page }) => {
+  await serve(page, ics(['k', 0, 'Bewerb - FSV - Krampus\r\nDESCRIPTION:Bewerb 2: CS2-9-FSV-25-P10\\nBewerb 4: CS2-9-FSV-50-P10\\nAblauf: 3x10\\nNennschluss 1.12.\\nMunition: XX']));
+  await page.click('#homeTileMaster');
+  await page.click('#btnNewWeapon');
+  await page.fill('#weaponFormName', 'CZ Shadow 2');
+  await page.fill('#weaponFormCaliber', '9 mm');
+  await page.click('#btnWeaponFormSave');
+  await backToList(page);
+  await goHome(page);
+  await setup(page);
+  await page.click('#btnFetchAppointments');
+  await expect(page.locator('#toast')).toContainText('1 Termin geholt');
+  await goHome(page);
+  await expect(home(page)).toContainText('Ansehen');
+  await home(page).click();
+  const entries = page.locator('#appointmentEntries button');
+  await expect(entries).toHaveCount(2);
+  await expect(page.locator('#btnAppointmentStart')).toBeHidden();
+  await expect(page.locator('#appointmentProblems')).toContainText('Munition „XX“ unbekannt');
+  await expect(page.locator('#appointmentDetail')).toContainText('Nennschluss 1.12.');
+  await entries.nth(1).click();
+  await visible(page, 'viewEditor');
+  await expect(page.locator('#inputCompetitionName')).toHaveValue('Krampus - Bewerb 4');
+  await saveSession(page);
+  await goHome(page);
+  await home(page).click();
+  await expect(entries).toContainText(['Starten', 'Erfasst']);
+  await entries.nth(1).click();
+  await visible(page, 'viewEntry');
+  await expect(page.locator('#entryDetails')).toContainText('3 Runden × 10 Schuss');
+  await expect(page.locator('#entryDetails')).toContainText('50m');
+});
+
+test('Veranstaltung: steht nur da, mit Ort und Notiz aus dem Kalender; auch am Tag selbst kein Eintrag', async ({ page }) => {
   await serve(page, ics(['v', 0, 'Veranstaltung - FSV - Weihnachtsfeier\r\nDESCRIPTION:Beginn 18:00\\nBuffet'], ['r', 9, 'Veranstaltung - Gasthaus Huber - Reinigungstag']));
   await setup(page);
   await page.click('#btnFetchAppointments');
