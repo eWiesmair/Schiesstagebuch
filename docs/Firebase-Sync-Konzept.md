@@ -132,7 +132,7 @@ Gelöschte Datensätze bleiben als Grabstein (`deletedAt`, `enc: ''`) dauerhaft 
 | `range` | Meta `customRanges` | Schießstände |
 | `target` | Meta `targets` (ab Schema 10 nur Maße; ältere Datensätze werden nach dem Einspielen umgewandelt, `core/scoringSplit.js`) | Scheiben |
 | `profile` | Meta `scoringProfiles` (ab Schema 10 mit `innerScoring`, ohne Scheibe `ringMax`) | Wertungsmodi |
-| `card` | Meta `targetCards` (Scheibenkarten: Kürzel, seit Schema 9 fünfteilig, Stand, Waffe, Kaliber, Distanz (ab Schema 11 bei IPSC leer, Kürzel dann vierteilig), Wertungsmodus (`profileId`; bis Schema 9 Scheibe), optional Munition; Verweise über IDs; ältere App-Versionen melden die Art als unbekannt) | Scheibenkarten |
+| `card` | Meta `targetCards` (Scheibenkarten: Kürzel, seit Schema 9 fünfteilig, Stand, Waffe, Kaliber, Distanz (ab Schema 11 bei IPSC leer, Kürzel dann vierteilig), Wertungsmodus (`profileId`; bis Schema 9 Scheibe), optional Munition, optional `printedAs` = zuletzt gedrucktes Kürzel, ältere App-Versionen lassen es weg: die Karte gilt dann wieder als neu; Verweise über IDs; ältere App-Versionen melden die Art als unbekannt) | Scheibenkarten |
 | `club` | Meta `clubs` | Vereine |
 | `authority` | Meta `authorityLog` | Behördenkontakte |
 | `shooter` | Meta `shooterProfile`, feste ID `me` (nur wenn ein Feld außer Land ausgefüllt ist) | Schützendaten |

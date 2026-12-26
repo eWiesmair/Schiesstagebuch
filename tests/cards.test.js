@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildCardLink, createStateFromCard, describeCard, findCardByCode, findSessionForCard, isCardLink, linkForCard, matchesCardOn,
+  buildCardLink, createStateFromCard, describeCard, findCardByCode, findSessionForCard, isCardLink, isCardUnprinted, linkForCard, markCardsPrinted, matchesCardOn,
   normalizeCardCode, normalizeCardDistance, parseCardLink, resolveCard, sanitizeCard, sanitizeCardList
 } from '../src/js/core/cards.js';
 import { describeChanges } from '../src/js/core/importPlan.js';
@@ -47,6 +47,15 @@ describe('Scheibenkarte prüfen und auflösen', () => {
     expect(sanitizeCard({ ...card, distance: '' }).distance).toBe(''); // IPSC; bei anderen Wertungen meldet resolveCard sie als fehlend
     expect(sanitizeCard({ ...card, id: '', ammoId: undefined })).toMatchObject({ id: expect.stringMatching(/^crd_/), ammoId: '' });
     expect(sanitizeCardList([card, { ...card, id: 'k2', name: 'g17-25' }, null])).toEqual([card]);
+  });
+  it('gedruckte Karten merken: neu, bis sie mit dem heutigen Kürzel gedruckt sind; alte Datensätze bleiben unverändert', () => {
+    expect(card).not.toHaveProperty('printedAs');
+    expect(isCardUnprinted(card)).toBe(true);
+    const list = [card, { ...card, id: 'k2', name: 'G17-50' }];
+    const [first, second] = sanitizeCardList(markCardsPrinted(list, [{ id: 'k1', code: 'G17-25' }]));
+    expect(first).toEqual({ ...card, printedAs: 'G17-25' });
+    expect([first, second].map(isCardUnprinted)).toEqual([false, true]);
+    expect(isCardUnprinted({ ...first, name: 'G17-K-25' })).toBe(true); // Kürzel geändert: neu drucken
   });
   it('Unterschiede im Abgleich-Dialog mit Namen statt IDs', () => {
     const other = { ...card, rangeId: 'r2', distance: '50m' };

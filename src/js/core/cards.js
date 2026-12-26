@@ -52,6 +52,7 @@ export function sanitizeCard(raw) {
   const weaponId = cleanText(raw.weaponId, 80);
   const profileId = cleanText(raw.profileId, 80);
   const distance = normalizeCardDistance(raw.distance);
+  const printedAs = normalizeCardCode(raw.printedAs);
   if (!name || !rangeId || !weaponId || !profileId || (!distance && cleanText(raw.distance, 20))) return null;
   return {
     id: cleanText(raw.id, 80) || `crd_${createId()}`,
@@ -61,12 +62,23 @@ export function sanitizeCard(raw) {
     caliber: cleanText(raw.caliber, 40),
     distance, // '' nur bei IPSC (sonst meldet resolveCard sie als fehlend)
     profileId,
-    ammoId: cleanText(raw.ammoId, 80) // optional: nur für neue Einträge, zählt beim Vergleich nicht
+    ammoId: cleanText(raw.ammoId, 80), // optional: nur für neue Einträge, zählt beim Vergleich nicht
+    // Kürzel, mit dem die Karte zuletzt gedruckt wurde; fehlt bei nie gedruckten (so bleiben alte Datensätze unverändert)
+    ...(printedAs ? { printedAs } : {})
   };
 }
 
 export function sanitizeCardList(list) {
   return sortByName(sanitizeList(list, sanitizeCard, { newId: () => `crd_${createId()}` }));
+}
+
+/** Noch nie oder mit einem anderen Kürzel gedruckt: ist im Druck-Fenster vorgewählt (Nutzer 2026-12-26). */
+export const isCardUnprinted = (card) => card.printedAs !== card.name;
+
+/** Gedruckte Karten merken. printed: [{ id, code }] mit dem Kürzel, das am Papier steht. */
+export function markCardsPrinted(cards, printed) {
+  const codes = new Map(printed.map(p => [p.id, p.code]));
+  return cards.map(c => (codes.has(c.id) ? { ...c, printedAs: codes.get(c.id) } : c));
 }
 
 /* ------------------------------ Verweise auflösen ------------------------------ */

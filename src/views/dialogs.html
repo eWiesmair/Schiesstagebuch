@@ -192,6 +192,44 @@
     </div>
   </div>
 
+  <!-- ================= SCHEIBENKARTEN DRUCKEN: AUSWAHL (ui/master/cardPrint.js) ================= -->
+  <div id="cardPrintModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-lg max-h-[92vh] flex flex-col rounded-2xl bg-tactical-900 border border-gold-500/30 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Scheibenkarten drucken</h2>
+          <p class="text-[11px] text-slate-400">Neue Karten sind vorgewählt. 10 Karten je A4-Bogen.</p>
+        </div>
+        <button id="btnCardPrintClose" type="button" class="modal-close" aria-label="Schließen">✕</button>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Karten</span>
+        <span class="flex gap-1">
+          <button id="btnCardPrintNew" type="button" class="px-2 py-0.5 rounded-lg text-[11px] font-semibold text-gold-400 hover:bg-white/5">Neue</button>
+          <button id="btnCardPrintAll" type="button" class="px-2 py-0.5 rounded-lg text-[11px] font-semibold text-gold-400 hover:bg-white/5">Alle</button>
+          <button id="btnCardPrintNone" type="button" class="px-2 py-0.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:bg-white/5">Keine</button>
+        </span>
+      </div>
+      <div id="cardPrintList" class="min-h-0 flex-1 overflow-y-auto space-y-1.5"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/10">
+        <span id="cardPrintCount" class="text-sm font-semibold text-slate-200" aria-live="polite">–</span>
+        <button id="btnCardPrintPreview" type="button" class="py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-sm transition active:scale-[0.98] disabled:opacity-35 disabled:cursor-not-allowed">Vorschau &amp; Drucken</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SCHEIBENKARTEN DRUCKEN: VORSCHAU (wird gedruckt) ================= -->
+  <div id="cardPrintPreview" class="hidden fixed inset-0 z-50 bg-tactical-950 flex flex-col">
+    <div class="record-toolbar flex flex-wrap items-center gap-2 px-3 py-2.5 border-b border-white/10 bg-tactical-900">
+      <button id="btnCardPrintBack" type="button" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-sm font-semibold text-white transition">‹ Auswahl</button>
+      <button id="btnCardPrintStart" type="button" class="ml-auto px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition">Drucken / PDF</button>
+      <p class="w-full text-[11px] text-slate-400">Karte 85 × 55 mm: im Druckdialog Skalierung „100 %“ bzw. „Tatsächliche Größe“ wählen, nicht „An Seite anpassen“.</p>
+    </div>
+    <div id="cardPrintScroll" class="flex-1 overflow-auto p-3 sm:p-6">
+      <div id="cardPrintSheets" class="mx-auto w-max"></div>
+    </div>
+  </div>
+
   <!-- ================= SCHEIBENKARTE WÄHLEN (Kürzel aus dem Link unbekannt) ================= -->
   <div id="cardPickModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-md max-h-full overflow-y-auto rounded-2xl bg-tactical-900 border border-gold-500/30 p-5 shadow-2xl space-y-4">

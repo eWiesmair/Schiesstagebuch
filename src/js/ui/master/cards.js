@@ -1,10 +1,9 @@
-// Stammdaten: Scheibenkarten (Waffe + Kaliber + Stand + Distanz + Wertungsmodus; das Kürzel setzt die App zusammen) mit Vorschau und Druckbogen.
+// Stammdaten: Scheibenkarten (Waffe + Kaliber + Stand + Distanz + Wertungsmodus; das Kürzel setzt die App zusammen) mit Vorschau; Drucken: cardPrint.js.
 import { normalizeCaliber } from '../../core/ammo.js';
-import { CARDS_PER_SHEET, drawCardImage, drawCardSheet } from '../../core/canvas/cardSheet.js';
-import { buildCardLink, describeCard, findCardByCode, normalizeCardDistance, profileFitsCard, profileHasDistance, resolveCard, sanitizeCard, sanitizeCardList } from '../../core/cards.js';
+import { drawCardImage } from '../../core/canvas/cardSheet.js';
+import { describeCard, findCardByCode, normalizeCardDistance, profileFitsCard, profileHasDistance, resolveCard, sanitizeCard, sanitizeCardList } from '../../core/cards.js';
 import { adoptSuggestions, buildCardKey, cardCodeIds, findSameCard, SHORT_CODE_KINDS } from '../../core/shortCodes.js';
 import { compareAlphanumeric, sortByName } from '../../core/format.js';
-import { getTodayIso } from '../../core/model.js';
 import { getRangeMeterDistances } from '../../core/ranges.js';
 import { describeScoredTarget } from '../../core/targets.js';
 import { store } from '../../store.js';
@@ -12,15 +11,10 @@ import { copyText } from '../about.js';
 import { cardRefs } from '../cardLink.js';
 import { showToast } from '../dialogs.js';
 import { addOption, byId, fillSelect } from '../dom.js';
-import { canvasToBlob, shareOrDownload } from '../download.js';
 import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from '../itemPage.js';
-import { getAppUrl } from '../shotLink.js';
+import { bindCardPrintEvents, isPhotoProfile, printCard } from './cardPrint.js';
 import { currentShortCodes, saveShortCodes } from './codes.js';
 import { createMasterRow, emptyHint, registerMasterKind, saveMasterRecord, setError, setMasterSummary } from './common.js';
-
-// Treffer aus dem Foto gibt es nur mit Ringscheibe
-const isPhotoProfile = (profileId) => (store.scoringProfiles.find(p => p.id === profileId) || { mode: 'rings' }).mode === 'rings';
-const printCard = (card) => ({ code: card.name, link: buildCardLink(getAppUrl(), card.name), photo: isPhotoProfile(card.profileId) });
 
 /* ---------------------------- Schlüssel kopieren ---------------------------- */
 const COPY_ICON = '<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
@@ -53,24 +47,10 @@ function renderCardList() {
   const wrap = byId('cardList');
   const cards = store.targetCards;
   setMasterSummary('masterCards', String(cards.length));
-  byId('btnCardSheet').classList.toggle('hidden', !cards.length);
+  byId('btnPrintCards').classList.toggle('hidden', !cards.length);
   wrap.replaceChildren(...(cards.length
     ? cards.map(cardRow)
     : [emptyHint('Noch keine Karten. Lege zuerst Schießstand, Waffe und einen Wertungsmodus an, dann „+ Neue Karte“.')]));
-}
-
-// Druckbogen(e): je Tippen eine Datei – der nächste Bogen über den Knopf im Hinweis
-async function saveCardSheet(index = 0) {
-  const total = Math.ceil(store.targetCards.length / CARDS_PER_SHEET);
-  const cards = store.targetCards.slice(index * CARDS_PER_SHEET, (index + 1) * CARDS_PER_SHEET);
-  if (!cards.length) return;
-  const blob = await canvasToBlob(drawCardSheet(document.createElement('canvas'), cards.map(printCard)));
-  if (!blob) return showToast('Druckbogen konnte nicht erstellt werden.');
-  const suffix = total > 1 ? `_${index + 1}` : '';
-  const result = await shareOrDownload(blob, `Scheibenkarten_${getTodayIso()}${suffix}.png`, 'Scheibenkarten');
-  if (result === 'aborted') return;
-  const next = index + 1 < total ? { action: { label: `Bogen ${index + 2}`, run: () => saveCardSheet(index + 1) } } : {};
-  showToast(total > 1 ? `Druckbogen ${index + 1} von ${total} gespeichert` : 'Druckbogen gespeichert – in A4 drucken', next);
 }
 
 /* -------------------------------- Formular -------------------------------- */
@@ -162,7 +142,8 @@ function readCardForm() {
   if (!key) return { error: 'Waffe, Kaliber, Stand oder Wertungsmodus gibt es nicht mehr – bitte neu wählen.' };
   const similar = findCardByCode(store.targetCards.filter(c => c.id !== raw.id), key);
   if (similar) return { error: `Das Kürzel ${key} ist zu ähnlich zu „${similar.name}“ – bitte unter Stammdaten → Kürzel ändern.` };
-  return { rec: sanitizeCard({ ...raw, name: key }), codes: added.length ? adoptSuggestions(store.shortCodes, resolved, cardCodeIds(raw)) : null };
+  const { printedAs } = store.targetCards.find(c => c.id === raw.id) || {};
+  return { rec: sanitizeCard({ ...raw, name: key, printedAs }), codes: added.length ? adoptSuggestions(store.shortCodes, resolved, cardCodeIds(raw)) : null };
 }
 
 async function saveCardForm() {
@@ -205,7 +186,7 @@ export function bindCardEvents() {
     render: renderCardList, open: openCardForm, close: closeCardForm, save: saveCardForm
   });
   byId('btnNewCard').addEventListener('click', () => newRecord('card'));
-  byId('btnCardSheet').addEventListener('click', () => saveCardSheet());
+  bindCardPrintEvents();
   byId('btnCardFormCancel').addEventListener('click', cancelRecordEdit);
   byId('btnCardFormSave').addEventListener('click', saveCardForm);
   byId('cardFormWeapon').addEventListener('change', () => fillCaliberAndAmmo('', byId('cardFormAmmo').value));

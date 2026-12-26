@@ -48,7 +48,7 @@ export const FIELD_LABELS = {
   turretCaps: 'Turmkappen', reticleId: 'Absehen', reticleName: 'Absehen',
   weaponId: 'Waffe', opticId: 'Optik', ammoId: 'Munition', sightHeightMm: 'Visierhöhe (mm)', zeroDistanceM: 'Fleck (m)',
   zeroTempC: 'Temperatur Fleck (°C)', zeroPressureHpa: 'Luftdruck Fleck (hPa)', measuredV0: 'V0 gemessen (m/s)',
-  rangeId: 'Schießstand', distance: 'Distanz',
+  rangeId: 'Schießstand', distance: 'Distanz', printedAs: 'Gedruckt als',
   maintenance: 'Wartung', shotsBefore: 'Schuss vor der App', cleanAfterShots: 'Reinigung nach (Schuss)', cleanAfterMonths: 'Reinigung nach (Monaten)',
   truing: 'Abgleich', dopeUse: 'Im Abgleich verwendet',
   date: 'Datum', type: 'Art', authority: 'Behörde', person: 'Person', reference: 'Aktenzeichen', subject: 'Betreff',

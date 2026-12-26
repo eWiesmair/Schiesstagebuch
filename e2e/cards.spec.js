@@ -1,3 +1,4 @@
+import { DB_NAME, STORE_META } from '../src/js/core/constants.js';
 import { backToList, expect, expectPngDownload, goHome, openFeature, openSettingsPage, saveSession, test, visible } from './helpers.js';
 
 // Scheibenkarten: anlegen, Treffer-Link mit Karte, QR-Code. Baut auf den eingebauten Scheiben auf.
@@ -64,7 +65,7 @@ test('Schlüssel kopieren: neben der Karte in der Liste und auf ihrer Seite', as
   expect(await clipboard()).toBe(K9);
 });
 
-test('Karte anlegen: Kürzel setzt sich zusammen, gleiche Karte gesperrt, Druckbogen, Auftrag nennt die Karten', async ({ page }) => {
+test('Karte anlegen: Kürzel setzt sich zusammen, gleiche Karte gesperrt, Auftrag nennt die Karten', async ({ page }) => {
   await setup(page);
   await page.click('#btnNewProfile');
   await page.fill('#profileFormName', 'Duell');
@@ -73,7 +74,6 @@ test('Karte anlegen: Kürzel setzt sich zusammen, gleiche Karte gesperrt, Druckb
   await backToList(page);
   await expect(page.locator('#cardList')).toContainText(K9);
   await expect(page.locator('#cardList')).toContainText('Glock 17 · .22 lr · 25m');
-  await expectPngDownload(page, () => page.click('#btnCardSheet'), /^Scheibenkarten_.*\.png$/);
 
   await page.click('#btnNewCard');
   await page.selectOption('#cardFormCaliber', '9 mm');
@@ -311,4 +311,116 @@ test('Karten für IPSC (ohne Distanz) und Fallscheiben: anlegen, QR-Code, Treffe
   await expect(page.locator('#inputDistance')).toHaveValue('10m');
   await go(page, '#start?karte=G17-9-TN-10-FS');
   await expect(page.locator('#toast')).toContainText('passender Eintrag von heute geöffnet');
+});
+
+/* ------------------------------ Karten drucken ------------------------------ */
+
+// Neu laden und Stammdaten → Scheibenkarten aufklappen
+async function openCards(page) {
+  await page.reload();
+  await page.click('#homeTileMaster');
+  await page.click('#masterCards .collapse-toggle');
+}
+
+// Karten K9 und K22 auf zusammen `total` Karten ergänzen (andere Distanzen), direkt in der Datenbank
+async function seedCards(page, total) {
+  await page.evaluate(async ({ dbName, store, total }) => {
+    const db = await new Promise((resolve, reject) => {
+      const req = indexedDB.open(dbName);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(store, 'readwrite');
+      const meta = tx.objectStore(store);
+      const get = meta.get('targetCards');
+      get.onsuccess = () => {
+        const cards = get.result.value;
+        for (let d = 100; cards.length < total; d++) cards.push({ ...cards[0], id: `x${d}`, name: `G17-9-TN-${d}-P10`, distance: `${d}m` });
+        meta.put({ key: 'targetCards', value: cards });
+      };
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  }, { dbName: DB_NAME, store: STORE_META, total });
+  await openCards(page);
+}
+
+const checkedCards = (page) => page.locator('#cardPrintList input:checked');
+const MM = 96 / 25.4;
+
+test('Karten drucken: alle Bögen in einem Druck, Karte genau 85 × 55 mm, danach nur neue vorgewählt', async ({ page }) => {
+  await setup(page);
+  await seedCards(page, 12);
+  await page.evaluate(() => { window.__prints = []; window.print = () => window.__prints.push([document.title, document.body.className]); });
+  await page.click('#btnPrintCards');
+  await expect(checkedCards(page)).toHaveCount(12);
+  await expect(page.locator('#cardPrintCount')).toHaveText('12 Karten · 2 Bögen');
+  await page.click('#btnCardPrintPreview');
+  await expect(page.locator('.card-sheet')).toHaveCount(2);
+  await page.click('#btnCardPrintStart');
+  const [[title, bodyClass]] = await page.evaluate(() => window.__prints);
+  expect(title).toMatch(/^Scheibenkarten_\d{4}-\d\d-\d\d$/);
+  expect(bodyClass).toContain('print-cards');
+
+  // So kommt es am Papier an: zwei A4-Seiten, jede Karte 85 × 55 mm, nichts breiter als die Seite
+  await page.emulateMedia({ media: 'print' });
+  const print = await page.evaluate(() => ({
+    sizes: [...document.querySelectorAll('.card-sheet-row img')].map(i => { const r = i.getBoundingClientRect(); return [r.width, r.height]; }),
+    toolbar: getComputedStyle(document.querySelector('#cardPrintPreview .record-toolbar')).display
+  }));
+  expect(print.sizes).toHaveLength(12);
+  print.sizes.forEach(([w, h]) => {
+    expect(w / MM).toBeCloseTo(85, 1);
+    expect(h / MM).toBeCloseTo(55, 1);
+  });
+  expect(print.toolbar).toBe('none');
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
+  expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
+  const box = pdf.match(/\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/).slice(1).map(v => (Number(v) / 72) * 25.4);
+  expect(Math.abs(box[0] - 210)).toBeLessThan(0.5);
+  expect(Math.abs(box[1] - 297)).toBeLessThan(0.5);
+  await page.emulateMedia({ media: null });
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect(page.locator('body')).not.toHaveClass(/print-cards/);
+
+  // Gemerkt, auch nach dem Neuladen: nichts vorgewählt; eine neue Karte schon
+  await openCards(page);
+  await page.click('#btnPrintCards');
+  await expect(checkedCards(page)).toHaveCount(0);
+  await expect(page.locator('#cardPrintCount')).toHaveText('Alle schon gedruckt');
+  await expect(page.locator('#btnCardPrintPreview')).toBeDisabled();
+  await page.click('#btnCardPrintClose');
+  await page.click('#btnNewCard');
+  await page.selectOption('#cardFormCaliber', '9 mm');
+  await page.selectOption('#cardFormProfile', { label: 'Ringwertung' });
+  await page.fill('#cardFormDistance', '50');
+  await page.click('#btnCardFormSave');
+  await backToList(page);
+  await page.click('#btnPrintCards');
+  await expect(checkedCards(page)).toHaveCount(1);
+  await expect(page.locator('#cardPrintList label:has(:checked)')).toContainText('G17-9-TN-50-P10');
+  await expect(page.locator('#cardPrintList label:has(:checked)')).toContainText('neu');
+});
+
+test('Karten drucken: Auswahl bleibt bei „‹ Auswahl“, PNG je Bogen, Zurück ohne Druck merkt nichts', async ({ page }) => {
+  await setup(page);
+  await seedCards(page, 12);
+  await page.click('#btnPrintCards');
+  await page.click('#btnCardPrintNone');
+  await expect(page.locator('#cardPrintCount')).toHaveText('Keine Karte gewählt');
+  await page.locator('#cardPrintList label').filter({ hasText: K22 }).click();
+  await page.click('#btnCardPrintPreview');
+  await expect(page.locator('.card-sheet img')).toHaveCount(1);
+  await expect(page.locator('.card-sheet img')).toHaveAttribute('alt', `Karte ${K22}`);
+  await page.click('#btnCardPrintBack');
+  await expect(checkedCards(page)).toHaveCount(1);
+  await page.click('#btnCardPrintAll');
+  await page.click('#btnCardPrintPreview');
+  await expectPngDownload(page, () => page.getByRole('button', { name: 'Bogen 2 als PNG' }).click(), /^Scheibenkarten_.*_2\.png$/);
+  await expect(page.locator('#toast')).toContainText('Bogen 2 von 2 gespeichert');
+  await page.click('#btnCardPrintBack');
+  await page.click('#btnCardPrintNew'); // Bogen 1 ist noch offen
+  await expect(checkedCards(page)).toHaveCount(10);
 });

@@ -125,6 +125,10 @@ welche Datei was macht in der [README](../README.md#struktur).
   nicht im Tagebuch, sondern legt einen neuen Eintrag an, wenn der offene nicht von diesem Tag ist.
 - Die KI liest das gedruckte Kürzel, nicht den QR-Code (Chat-KIs lesen QR-Codes nicht verlässlich). Der KI-Auftrag nennt nur Kürzel und Scheibe,
   nie Waffe oder Stand. Nach jeder neuen oder geänderten Karte muss er neu kopiert werden.
+- **Karten drucken** (Nutzer 2026-12-26): Auswahl wie beim Trainingsnachweis, nur neue vorgewählt. „Neu“ = nie oder mit einem anderen Kürzel gedruckt (`printedAs`);
+  gemerkt ab „Drucken / PDF“ bzw. PNG, weil der Browser einen Abbruch nicht meldet. Vorher kam Bogen 2 nur über den Knopf im Hinweis (10 Sekunden).
+- **Kartengröße 85 × 55 mm nicht ändern** (Nutzer 2026-12-26: passt genau in seine Laminierfolie für Visitenkarten). Gedruckt wird nur der 170 mm breite Kartenblock,
+  damit kein Browser die Seite verkleinert. Die Skalierung im Druckdialog kann die App nicht erzwingen, deshalb bleibt die PNG-Datei als zweiter Weg.
 - Karten werden nicht geteilt (Stammdaten-Datei), weil persönlich.
 - Foto über die Claude-/Gemini-App und einen Link. Verworfen: Aufruf der KI-Schnittstelle (Kosten, Schlüssel), eigener Server als Posteingang
   (bricht die Verschlüsselung), eigene Bilderkennung (fragil bei Pflastern).
