@@ -203,6 +203,9 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Texte gehören nach `core/ballistics/text.js` (mit Unit-Test), nicht in die Oberfläche. Teilmodule importieren nie `view.js`; neu zeichnen über
   `refreshView('ballistics')`.
 - `shotConditions` (`ui/ballistics/calcState.js`) liefert die Grundlage; die Abgleich-Vorschau rechnet mit zwei eigenen Grundlagen.
+- Texte zur Seite nennen beim Absehen die Lage des **Treffers**, nicht die Korrektur der Waffe (Nutzer 2026-12-27): Marke, „Ohne Korrektur …“ und
+  „Grund seitlich …“ zeigen in dieselbe Richtung. Verworfen: „wahr … hoch, … links“ neben „Marke … rechts“ (verwirrte), Drall-Abdrift abschaltbar.
+- Kombinations-Auswahl bleibt, wie sie ist (Nutzer 2026-12-27): Gegen lange Namen hilft „Name (optional)“ an der Kombination.
 - Abgleich mit einem Wert (V0 **oder** BC). Verworfen: beide gemeinsam, auf den geschossenen Distanzen nicht trennbar.
 - Abgelehnt (Nutzer 2026-12-18): Warnhinweis bei unplausibel niedrigem G1-BC, Fallpunkt-Beschriftung am X.
 - Constantine 1-8x24 (`core/optics.js`, #272): Sehfeld 4,5 m/100 m bei 8× laut Hersteller; Absehen VCO-1 anhand der Maßzeichnung nachgemessen.

@@ -62,12 +62,28 @@ export function turretTag({ elevation: e, windage }) {
 }
 
 /* ---------------------------- Ergebnis-Kästen ---------------------------- */
+/** Strecke auf der Scheibe ohne Vorzeichen: „22 cm“, unter 1 cm mit einer Nachkommastelle „0,3 cm“. */
+const cmText = (cm) => `${abs(cm, Math.abs(cm) < 0.95 ? 1 : 0)} cm`;
+
+/**
+ * Warum der Treffer seitlich wandert: „Grund seitlich: Wind 22 cm links, Drall 2 cm rechts“ (Lage des Treffers, nicht
+ * die Korrektur). row: Zeile von computeShots, o: holdOutput. null, wenn seitlich nichts zu korrigieren ist (unter 0,05);
+ * heben sich Wind und Drall auf, bleibt die Zeile stehen. Ohne Angaben zum Drall nur der Wind.
+ */
+export function sideCauseText(row, o) {
+  const causes = [['Wind', row.windM], ['Drall', row.spinM]].filter(([, m]) => Number.isFinite(m));
+  if (!causes.length || (isZero(o.windage.value) && causes.every(([, m]) => isZero((m / row.range) * 1000)))) return null;
+  const part = ([name, m]) => (isZero(m * 100) ? `${name} 0` : `${name} ${cmText(m * 100)} ${m > 0 ? 'rechts' : 'links'}`);
+  return `Grund seitlich: ${causes.map(part).join(', ')}`;
+}
+
 // Jeder Kasten: { title, big, sub, bdc } – bdc = Zeile zur Haltemarke oder null
 
 /**
  * Absehen bzw. Kombiniert als eine Zeile: „Marke 5,4 · 0,9 links“ bzw. „▲ 30 Kl. + Marke 2,1“.
- * Marke = Ablesung an der Skala (SFP bei der eingestellten Vergrößerung mag, sonst null), wahr = Winkel unabhängig
- * von der Vergrößerung. scale (markScale) folgt dem Zahlen-Schalter: „echte mrad“ → Marke in echten mrad,
+ * Marke = Ablesung an der Skala (SFP bei der eingestellten Vergrößerung mag, sonst null). Unterzeile = wo der Treffer
+ * ohne Korrektur läge, also in dieselbe Richtung wie die Marke; „wahr“ (Winkel unabhängig von der Vergrößerung) nur,
+ * wenn er von der Marke abweicht. scale (markScale) folgt dem Zahlen-Schalter: „echte mrad“ → Marke in echten mrad,
  * Strich-Ablesung in der Unterzeile.
  */
 export function holdBoxText(o, mag = null, scale = { div: 1, real: false }) {
@@ -84,11 +100,17 @@ export function holdBoxText(o, mag = null, scale = { div: 1, real: false }) {
   const markText = `Marke ${formatFixed(y / k)}${scale.real ? ` ${u}` : ''}${t ? sideOf(right / k, 'L', 'R') : sideOf(right / k, 'links', 'rechts')}`;
   const strokes = `Strich ${formatFixed(y)}${sideOf(right, 'L', 'R')} auf der Strichplatte`;
   const trueUp = `wahr ${abs(upTrue)} ${u} ${upTrue >= 0 ? 'hoch' : 'tief'}`;
-  const cm = `${formatFixed(o.elevation.cm, 0)} cm`;
   let sub;
   if (t) sub = `Turm ${abs(t.value)} ${unitShort(t.unit)} · ${scale.real ? strokes : `Rest ${formatFixed(y / f)} ${u} im Absehen`} · ${trueUp}`;
-  else if (scale.real) sub = `${strokes} · ${cm}`;
-  else sub = `${trueUp}, ${abs(rightTrue)} ${rightTrue >= 0 ? 'rechts' : 'links'} · ${cm}`;
+  else if (scale.real) sub = `${strokes} · ${cmText(o.elevation.cm)}`;
+  else {
+    const miss = [
+      isZero(y) ? null : `${cmText(o.elevation.cm)} zu ${y > 0 ? 'tief' : 'hoch'}`,
+      isZero(right) ? null : `${cmText(o.windage.cm)} zu weit ${right > 0 ? 'links' : 'rechts'}`
+    ].filter(Boolean);
+    const angle = f === 1 ? '' : ` · wahr ${abs(upTrue)} ${u} ${upTrue >= 0 ? 'tief' : 'hoch'}${isZero(rightTrue) ? '' : `, ${abs(rightTrue)} ${rightTrue > 0 ? 'links' : 'rechts'}`}`;
+    sub = `Ohne Korrektur: ${miss.length ? miss.join(', ') : 'Treffer passt'}${angle}`;
+  }
   return {
     title: `${t ? 'Turm + Absehen' : 'Absehen'}${mag !== null ? ` bei ${magText(mag)}` : ''}`,
     big: t ? `${turretClicksText(t)} + ${markText}` : markText,

@@ -305,7 +305,8 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   mit Zero-Stop höchstens bis zum Anschlag); voreingestellt nach der Optik:
   Türme mit Kappe und Absehen mit Haltemarken → Absehen, sonst Turm, Absehen ohne Haltemarken (4A-I) nur Turm.
   Bei Turm zwei Kästen (Höhe/Seite), bei Absehen und Kombiniert eine große Zeile („Marke 3,1 · 0,6 links“ bzw.
-  „▲ 30 Kl. + Marke 1,3 · 0,6 L“, darunter der wahre Winkel). SFP: **Vergrößerung** per Schnellwahl aus dem Bereich der
+  „▲ 30 Kl. + Marke 1,3 · 0,6 L“), beim Absehen darunter der Treffer ohne Korrektur („112 cm zu tief, 2 cm zu weit rechts“).
+  Bei seitlichem Versatz in allen drei Modi die Ursache: „Grund seitlich: Wind 0, Drall 2 cm rechts“. SFP: **Vergrößerung** per Schnellwahl aus dem Bereich der
   Optik (Kalibrierung markiert), ±0,5 und Regler, dazu „1 Strich = … mrad“, „auf 100 m“ und „Skala unten bis …“ sowie
   eine einklappbare **SFP-Tabelle** (echter Wert der Striche 1–10 je Vergrößerung, Spaltenkopf setzt die Vergrößerung).
   In allen drei Modi zeigt eine **Absehen-Grafik** (groß; am PC links fest neben den Eingaben) das echte Absehen
