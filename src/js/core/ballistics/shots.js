@@ -109,7 +109,8 @@ export function muzzleVelocity(setup, tempC) {
 /**
  * Korrekturen für eine Rechen-Grundlage. conditions: { ranges, weather, wind: { speed, clock }, lookAngleDeg }
  * Je Entfernung: { range, upMrad (+ = höher), rightMrad (+ = nach rechts), upClicks, rightClicks, velocity, mach,
- * energyJ, time, dropM, driftM } bzw. null, wenn das Geschoss die Entfernung nicht erreicht.
+ * energyJ, time, dropM, driftM, windM, spinM } bzw. null, wenn das Geschoss die Entfernung nicht erreicht.
+ * driftM = windM + spinM (Lage des Treffers, + = rechts); spinM = null ohne Angaben zu Drall bzw. Geschoss.
  */
 export function computeShots(setup, conditions = {}) {
   const ranges = conditions.ranges || [];
@@ -154,7 +155,9 @@ export function computeShots(setup, conditions = {}) {
       energyJ: massKg ? 0.5 * massKg * p.velocity * p.velocity : null,
       time: p.time,
       dropM: p.up,
-      driftM: right
+      driftM: right,
+      windM: p.right,
+      spinM: sg === null ? null : drift
     };
   });
   return {

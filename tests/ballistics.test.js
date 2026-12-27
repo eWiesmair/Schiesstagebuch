@@ -271,6 +271,20 @@ describe('Kombination: Rechnung', () => {
     expect(windy.rightClicks).toBeGreaterThan(0);
   });
 
+  it('Seite getrennt nach Wind und Drall: Summe = Lage des Treffers, Wind von hinten schiebt nicht, am Fleck kein Drall', () => {
+    const { setup } = buildSetup(combo(), refs);
+    const at = (wind, s = setup) => computeShots(s, { ranges: [50, 200], wind }).rows;
+    const [zero, far] = at({ speed: 2, clock: 6 });
+    expect(Math.abs(zero.spinM)).toBeLessThan(0.0005);
+    expect(Math.abs(far.windM)).toBeLessThan(1e-9);
+    expect(far.spinM).toBeGreaterThan(0.01); // Rechtsdrall → Treffer rechts
+    expect(far.rightMrad).toBeLessThan(0); // → Korrektur nach links
+    const side = at({ speed: 2, clock: 3 })[1];
+    expect(side.windM).toBeLessThan(-0.1); // Wind von rechts → Treffer links
+    expect(side.windM + side.spinM).toBeCloseTo(side.driftM, 12);
+    expect(at({ speed: 2, clock: 3 }, { ...setup, spin: null })[1].spinM).toBeNull();
+  });
+
   it('Fleck nicht erreichbar → Fehlermeldung; Kontroll-Entfernungen nach Fleck', () => {
     const { setup } = buildSetup(combo({ zeroDistanceM: 2000 }), { ...refs, ammo: [{ ...ammo[0], velocity: '60' }] });
     expect(computeShots(setup, { ranges: [100] })).toMatchObject({ ok: false });

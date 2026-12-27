@@ -4,7 +4,7 @@ import { holdOutput } from '../src/js/core/ballistics/hold.js';
 import { drawableReticle, markScale } from '../src/js/core/ballistics/reticleDraw.js';
 import {
   baseValueText, bdcText, clickText, dirMark, dopeCalcText, dopePointText, holdBoxText, holdOnlyText, holdTag, holdText,
-  magText, markTag, pointsText, signed, truingValueText, turretBoxText, turretClicksText, turretTag
+  magText, markTag, pointsText, sideCauseText, signed, truingValueText, turretBoxText, turretClicksText, turretTag
 } from '../src/js/core/ballistics/text.js';
 import { OPTIC_CATALOG, sanitizeOptic } from '../src/js/core/optics.js';
 
@@ -85,16 +85,37 @@ describe('Ergebnis-Kästen', () => {
       .toMatchObject({ big: '▲ 74', sub: 'Klicks hoch bis zum Anschlag (Zero-Stop) · Rest 1,6 mrad ≈ 16 cm höher halten' });
   });
 
-  it('Absehen: Marke mit Seite, wahrer Winkel; nach rechts halten = Marke links', () => {
+  it('Absehen: Marke und Treffer ohne Korrektur liegen auf derselben Seite', () => {
     const o = holdOutput(row(3, 0.9), PARAGON, { mode: 'reticle', mag: 10 });
-    expect(holdBoxText(o, 10)).toEqual({ title: 'Absehen bei 10×', big: 'Marke 3,0 · 0,9 links', sub: 'wahr 3,0 mrad hoch, 0,9 rechts · 30 cm', bdc: null });
+    expect(holdBoxText(o, 10)).toEqual({ title: 'Absehen bei 10×', big: 'Marke 3,0 · 0,9 links', sub: 'Ohne Korrektur: 30 cm zu tief, 9 cm zu weit links', bdc: null });
+    const text = (up, right) => holdBoxText(holdOutput(row(up, right), PARAGON, { mode: 'reticle', mag: 10 }), 10);
+    expect(text(5.6, -0.1)).toMatchObject({ big: 'Marke 5,6 · 0,1 rechts', sub: 'Ohne Korrektur: 56 cm zu tief, 1 cm zu weit rechts' });
+    expect(text(-0.06, -0.06)).toMatchObject({ sub: 'Ohne Korrektur: 0,6 cm zu hoch, 0,6 cm zu weit rechts' });
+    expect(text(3, 0)).toMatchObject({ big: 'Marke 3,0', sub: 'Ohne Korrektur: 30 cm zu tief' });
+    expect(text(0, 0)).toMatchObject({ big: 'Marke 0,0', sub: 'Ohne Korrektur: Treffer passt' });
   });
 
   it('Absehen SFP mit echten mrad: Marke in mrad, Strich-Ablesung darunter', () => {
     const o = holdOutput(row(2, -1), PARAGON, { mode: 'reticle', mag: 15 });
     const scale = markScale({ sfp: true, labels: 'real', factor: o.factor, unit: 'mrad' });
     expect(holdBoxText(o, 15, scale)).toMatchObject({ big: 'Marke 2,0 mrad · 1,0 rechts', sub: 'Strich 3,0 · 1,5 R auf der Strichplatte · 20 cm' });
-    expect(holdBoxText(o, 15)).toMatchObject({ big: 'Marke 3,0 · 1,5 rechts', sub: 'wahr 2,0 mrad hoch, 1,0 links · 20 cm' });
+    expect(holdBoxText(o, 15)).toMatchObject({ big: 'Marke 3,0 · 1,5 rechts', sub: 'Ohne Korrektur: 20 cm zu tief, 10 cm zu weit rechts · wahr 2,0 mrad tief, 1,0 rechts' });
+  });
+
+  it('Grund seitlich: Wind und Drall als Lage des Treffers, ohne Versatz keine Zeile', () => {
+    // Korrektur wie im Rechenkern: Gegenrichtung zum Treffer
+    const cause = (windM, spinM, range = 200, mode = 'reticle') => {
+      const r = { ...row(5.6, -((windM + (spinM || 0)) / range) * 1000, range), windM, spinM };
+      return sideCauseText(r, holdOutput(r, PARAGON, { mode, mag: 10 }));
+    };
+    expect(cause(0, 0.022)).toBe('Grund seitlich: Wind 0, Drall 2 cm rechts');
+    expect(cause(-0.2215, 0.0223)).toBe('Grund seitlich: Wind 22 cm links, Drall 2 cm rechts');
+    expect(cause(0, -0.022, 200, 'turret')).toBe('Grund seitlich: Wind 0, Drall 2 cm links');
+    expect(cause(0.0042, -0.0019, 25)).toBe('Grund seitlich: Wind 0,4 cm rechts, Drall 0,2 cm links');
+    expect(cause(0.1, null)).toBe('Grund seitlich: Wind 10 cm rechts');
+    expect(cause(0.02, -0.02)).toBe('Grund seitlich: Wind 2 cm rechts, Drall 2 cm links');
+    expect(cause(0, 0.005)).toBeNull();
+    expect(cause(0, null)).toBeNull();
   });
 
   it('Kombiniert: Klicks am Turm, Rest im Absehen', () => {

@@ -5,7 +5,7 @@ import {
 } from '../../core/ballistics/hold.js';
 import { drawableReticle, reticleExtent } from '../../core/ballistics/reticleDraw.js';
 import { resultNotes } from '../../core/ballistics/shots.js';
-import { holdBoxText, holdOnlyText, magText, pointsText, truingValueText, turretBoxText, turretClicksText } from '../../core/ballistics/text.js';
+import { holdBoxText, holdOnlyText, magText, pointsText, sideCauseText, truingValueText, turretBoxText, turretClicksText } from '../../core/ballistics/text.js';
 import { weatherClock } from '../../core/ballistics/weather.js';
 import { comboLabel } from '../../core/combos.js';
 import { formatFixed, formatShortDate } from '../../core/format.js';
@@ -240,6 +240,10 @@ function renderResult(combo) {
     if (o.mode === 'turret') out.append(resultBox(turretBoxText('Höhe', o.elevation), o), resultBox(turretBoxText('Seite', o.windage, true), o));
     else if (opticReticle(optic).holdOnly) out.append(resultBox(holdOnlyText(o, drawableReticle(optic)), o, { wide: true }));
     else out.append(resultBox(holdBoxText(o, sfpOf(optic) ? mag : null, scaleOf(optic, o)), o, { wide: true, small: Boolean(o.elevation.turret) }));
+    // Grund für die Seite: im breiten Kasten, im Modus „Turm“ unter beiden Kästen
+    const cause = sideCauseText(row, o);
+    if (cause && o.mode === 'turret') addLine(out, cause, 'col-span-2 px-1 text-xs text-slate-300 leading-snug');
+    else if (cause) addLine(out.lastElementChild, cause, 'text-xs text-slate-300 leading-snug pt-0.5');
     renderClickBox(combo, o);
     const advice = renderReticle(combo, optic, o);
     if (advice) addLine(warn, `${advice}.`, 'text-red-300 text-sm font-semibold');
