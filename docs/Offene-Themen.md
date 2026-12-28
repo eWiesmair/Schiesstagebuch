@@ -39,6 +39,10 @@ Angaben, die fehlen:
 - Konzept vom 2026-12-28: [Garmin-Konzept.md](Garmin-Konzept.md). Bild hochladen und Puls/Dauer holen sind kostenlos möglich, Schreiben nur inoffiziell.
 - Einstieg: Fragen in Abschnitt 7 klären, dann Machbarkeit testen (Bild über GitHub Actions an eine Test-Aktivität).
 
+### Ballistik-Rechner auf der Garmin-Uhr
+- Erkenntnisse vom 2026-12-28: [Garmin-Ballistik-Konzept.md](Garmin-Ballistik-Konzept.md). Kommt vor dem Schusszähler (Nutzer 2026-12-28), nichts gebaut.
+- Einstieg: Zusammenspiel von Uhr und Handy klären (Abschnitt 2), dann Entwurf der Uhr-Bildschirme.
+
 ### Ballistik Phase 4
 - Offen aus Phase 2 und 3: Abgleich auch für Seite/Wind (heute nur Höhe), Turm-Faktor, V0-Messreihen (Chrono), Coriolis, aerodynamischer Sprung, Handy-Sensoren.
 - Erst sinnvoll, wenn der Höhen-Abgleich mit echten Treffern erprobt ist.
