@@ -3,7 +3,7 @@
 Sammelstelle für alles, was nach den beiden Code-Analysen offen ist, mit genug Einzelheiten zum Weiterarbeiten. Der aktuelle
 Arbeitsstand steht in [HANDOFF.md](../HANDOFF.md), was entschieden oder verworfen ist, in [Entscheidungen.md](Entscheidungen.md). Erledigtes hier entfernen.
 
-Stand: 2026-12-26. Es ist kein konkreter Fehler bekannt.
+Stand: 2026-12-28. Es ist kein konkreter Fehler bekannt.
 
 ## Vorgehen
 
@@ -34,6 +34,14 @@ Angaben, die fehlen:
   Schießstand), Klartext mit Feldern „Datum“/„Serie“ für Folienstift, Klartext ohne Waffe und Schießstand.
 - Zu bedenken: Die Karte liegt im Foto für die KI, Waffe und Schießstand wären dort lesbar. Munition und Visiereinstellung veralten auf einer laminierten Karte.
   Kartengröße, Kürzel und QR-Code bleiben.
+
+### Garmin Connect (zurückgestellt)
+- Konzept vom 2026-12-28: [Garmin-Konzept.md](Garmin-Konzept.md). Bild hochladen und Puls/Dauer holen sind kostenlos möglich, Schreiben nur inoffiziell.
+- Einstieg: Fragen in Abschnitt 7 klären, dann Machbarkeit testen (Bild über GitHub Actions an eine Test-Aktivität).
+
+### Ballistik-Rechner auf der Garmin-Uhr
+- Erkenntnisse vom 2026-12-28: [Garmin-Ballistik-Konzept.md](Garmin-Ballistik-Konzept.md). Kommt vor dem Schusszähler (Nutzer 2026-12-28), nichts gebaut.
+- Einstieg: Zusammenspiel von Uhr und Handy klären (Abschnitt 2), dann Entwurf der Uhr-Bildschirme.
 
 ### Ballistik Phase 4
 - Offen aus Phase 2 und 3: Abgleich auch für Seite/Wind (heute nur Höhe), Turm-Faktor, V0-Messreihen (Chrono), Coriolis, aerodynamischer Sprung, Handy-Sensoren.

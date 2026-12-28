@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-27 | **Branch/Tag:** `claude/beautiful-goodall-fewx4a` (Basis main nach #279) | **Status:** `stabil`, Stand inkl. #280
+- **Datum:** 2026-12-28 | **Branch/Tag:** `claude/lucid-knuth-4y9ukf` (Basis main nach #281) | **Status:** `stabil`, Stand inkl. #282
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Konzept Ballistik auf der Garmin-Uhr (#282, Nutzer 2026-12-28):** `docs/Garmin-Ballistik-Konzept.md`, nur Doku. Ballistik kommt vor dem Schusszähler; offen ist das Zusammenspiel von Uhr und Handy. Auf der Uhr nichts ausprobiert.
+- **Konzept Garmin Connect (#281, Nutzer 2026-12-28):** `docs/Garmin-Konzept.md`, nur Doku, zurückgestellt. Bild hochladen und Puls/Dauer holen kostenlos möglich, Schreiben nur inoffiziell und mit echtem Konto nicht ausprobiert.
 - **Grund für den seitlichen Versatz (#280, Nutzer 2026-12-27, 1A 2A):** Ballistik-Rechner: beim Absehen „Ohne Korrektur: 112 cm zu tief, 2 cm zu weit rechts“ statt „wahr … links“, in allen Modi „Grund seitlich: Wind 0, Drall 2 cm rechts“ (`sideCauseText`; `computeShots` mit `windM`/`spinM`). Rechnung und gespeicherte Daten unverändert.
-- **30 Schuss je Runde (#279, Nutzer 2026-12-26):** Grenze 20 → 30 (Eintrag, Fallscheiben, Termine, Treffer-Link). Höchstens 10 Schuss je Zeile in Eingabe und Ergebnisbild, immer (E1 B). Zu großer Ablauf nennt die Grenze (`describeFormatProblem`). Datenformat 13 (ältere App-Versionen übernehmen neue Datensätze nicht aus der Cloud).
-- **Hilfe zu den Terminen hinter ⓘ (#278, Nutzer 2026-12-26, Option A):** eigene Seite statt Kleintext in der Einstellung: Titel, Schlüssel Teil für Teil, Beispiele, Weg zum Kalender-Link. Beispiele mit den Kürzeln der Demo-Daten (`tests/demo.test.js` prüft sie); Notizen der Demo-Termine stehen jetzt in `/* … */`.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
@@ -29,7 +29,9 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - Am echten Gerät zu prüfen, Ideen, bekannte Einschränkungen: `docs/Offene-Themen.md`.
 
 ## Nächster Schritt
-- Kein Thema beauftragt; Ideen in `docs/Offene-Themen.md`, Abschnitt 2.
+- Ballistik auf der Garmin-Uhr: `docs/Garmin-Ballistik-Konzept.md`, Abschnitt 2, Frage 1 klären, dann Entwurf der Uhr-Bildschirme; Bau erst nach Freigabe.
+- IPSC wird in einer eigenen Sitzung behandelt (Nutzer 2026-12-28).
+- Garmin Connect nur auf Wunsch wieder aufnehmen: Einstieg `docs/Garmin-Konzept.md`, Abschnitte 6 und 7.
 - Rückmeldung des Nutzers zu den neuen Texten im Ballistik-Rechner (#280) angekündigt.
 - Am echten Gerät: alle Geräte aktualisieren, dann „GroßkaliberCup - Runde 1“ (`2x30`) ohne Hinweis (#279).
 - Notiz am echten Kalender prüfen (#277): Neujahrsschießen zeigt zwei Einträge, Training „Statisch“ drei; „Auftrag für Gemini“ neu kopieren.
