@@ -52,6 +52,8 @@ Treffer, Ringe und Schusszahlen liefert Garmin nicht.
 **Nur aus Berichten Dritter** (Garmins Seiten waren gesperrt), vor dem Bauen an der Quelle nachlesen:
 - Personal API: kostenlos, nur für die eigenen Daten, nur lesend. Schlüssel in den Einstellungen von Garmin Connect im Browser, daraus
   ein Token für 24 Stunden. Grenzwerte sind nicht veröffentlicht.
+- **Der Schlüssel der Personal API läuft ab:** beim Erstellen wählbar 30, 90 oder 180 Tage oder ein Jahr. Garmin zeigt ihn nur einmal an
+  und erinnert etwa eine Woche vorher per E-Mail. Ohne neuen Schlüssel endet das Lesen.
 - Garmin blockierte 2026 zeitweise Anmeldungen inoffizieller Programme (Fehler 429), besonders aus Rechenzentren.
 - Der inoffizielle Zugang erneuert sein Token selbst, bei jeder Erneuerung wird das alte ungültig.
 
@@ -71,6 +73,8 @@ flowchart LR
   vom eigenen Anschluss an und wird eher nicht blockiert, muss aber laufen und eigens eingerichtet werden.
 - **Lesen und Schreiben getrennt halten:** Fällt der inoffizielle Teil aus, läuft das Lesen weiter.
 - **Zuordnung:** Tag und Art der Aktivität; bei mehreren möglichen wählt der Nutzer. Eigene Änderungen werden nie still überschrieben.
+- **Abgelehnte Vorschläge merken:** Verworfene oder gelöschte Garmin-Aktivitäten erscheinen beim nächsten Abholen nicht wieder
+  (Liste der Garmin-Kennungen wie die MantisX-Löschliste).
 - **Garmin-Zugang** liegt nur als Geheimnis (Secret) bei GitHub, nie in der App, im Backup oder in der Cloud. Der Schlüssel der App darf
   Secrets und Zeitpläne nicht ändern (nur *Contents*); das Skript gehört deshalb ganz in die Zeitplan-Datei.
 - **Kosten:** ein kurzer Lauf je Hochladen, sollte im Gratis-Kontingent von GitHub Actions bleiben.
@@ -85,6 +89,8 @@ flowchart LR
 ## 5. Was sich in der App ändern würde
 
 - Neue Felder im Eintrag: Garmin-Kennung, Beginn, Dauer, Puls (Schnitt, höchster), hochgeladen am.
+- Neue Liste abgelehnter Garmin-Kennungen, auf allen Geräten gleich.
+- Hinweis in der App, wenn der Garmin-Schlüssel abgelaufen ist; die Anleitung erklärt das Erneuern.
 - Das ist eine Änderung der Datenstruktur: Checkliste „Datenkonsistenz“ in `CLAUDE.md` (DB, Backup, Abgleich, Ausgaben, Tests, Doku).
 - GitHub-Seite in den Einstellungen: zweite Zeitplan-Datei und Anleitung für die Secrets.
 - Knopf „Zu Garmin“ im Eintrag mit Zustand (wartet, hochgeladen, fehlgeschlagen).
@@ -112,7 +118,8 @@ Dazu noch offen:
 
 ## 8. Quellen
 
-- Garmin: [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api), [Python-Client](https://github.com/garmin/connect-personal-api-python)
+- Garmin: [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api),
+  [FAQ mit Laufzeit des Schlüssels](https://developer.garmin.com/gc-developer-program/personal/personal-faq/), [Python-Client](https://github.com/garmin/connect-personal-api-python)
 - Berichte: [DC Rainmaker](https://www.dcrainmaker.com/2026/10/garmin-connect-api-revamps-connect-developer.html),
   [Personal API nur lesend](https://www.badgehero.io/post/2026-10-21-garmin-personal-api-badges/), [Kosten](https://aifitnessapi.com/pricing/garmin-api-pricing)
 - Inoffiziell: [garminconnect](https://pypi.org/project/garminconnect/), [Anmeldeprobleme](https://github.com/cyberjunky/python-garminconnect/issues/337),
