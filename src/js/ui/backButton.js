@@ -1,4 +1,4 @@
-// Zurück-Taste (Android-Navigationsleiste, Browser): erst offene Dialoge schließen, dann zur vorherigen Ansicht.
+// Zurück-Taste (Android-Navigationsleiste, Browser): erst offene Dialoge schließen, dann aus einer IPSC-Stage zur Liste, dann zur vorherigen Ansicht.
 import { store } from '../store.js';
 import { isEditingFromEntry } from './editor.js';
 import { switchView } from './router.js';
@@ -7,6 +7,7 @@ import { openEntryView } from './entryView.js';
 import { dismissTopModal, hasOpenModal } from './modal.js';
 import { bindNavHistory, guardModal, whenHistorySettled } from './navHistory.js';
 import { returnFromEditorToEntry } from './editorSession.js';
+import { closeStage } from './stageEdit.js';
 
 export function bindBackButton() {
   bindNavHistory((from, to, undo) => {
@@ -15,6 +16,8 @@ export function bindBackButton() {
     if (hasOpenModal()) { undo(); whenHistorySettled(dismissTopModal); return; }
     // Eintrag inzwischen gelöscht: diesen Schritt überspringen
     if (to === 'entry' && !store.sessions.some(s => s.id === store.viewEntryId)) { history.back(); return; }
+    // IPSC: geöffnete Stage → zurück zur Liste der Stages
+    if (from === 'editor' && to !== 'editor' && closeStage()) { undo(); return; }
     // Bearbeiten aus der Eintrag-Ansicht: wie der Zurück-Knopf im Editor (ungespeicherte Änderungen → Rückfrage)
     if (from === 'editor' && to !== 'editor' && isEditingFromEntry()) {
       if (store.isDirty) { undo(); returnFromEditorToEntry(); return; }

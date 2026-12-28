@@ -125,8 +125,8 @@ export function duplicateSessionAsTemplate(id) {
 
 export function startNewSession() {
   confirmDiscard(() => {
-    // Einstellungen (Art, Waffe, Munition, Wertung, Ablauf, Stand) behalten – Treffer leeren
-    openInEditor(createNewEditorState({ ...pickTemplateFields(store.state, { sensor: store.mantisEnabled }), date: getTodayIso() }), { tab: 'hits', toast: 'Neuer Eintrag gestartet' });
+    // Einstellungen (Art, Waffe, Munition, Wertung, Ablauf, Stand) behalten – Treffer leeren; IPSC: nach mehreren Stages mit einer leeren beginnen
+    openInEditor(createNewEditorState({ ...pickTemplateFields(store.state, { sensor: store.mantisEnabled, allStages: false }), date: getTodayIso() }), { tab: 'hits', toast: 'Neuer Eintrag gestartet' });
   });
 }
 

@@ -82,7 +82,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     (Auswahl aus den Stammdaten; es wird **nur Munition im Kaliber der Waffe** angeboten, beim Waffenwechsel wird
     unpassende Munition entfernt) → **Wertung** (Wertungsmodus, Distanz – Schnellauswahl aus den Distanzen des
     Schießstands –, Ablauf; am Ende „Abgegebene Schuss“, wo von Hand; Weiterbildung: Karte „Schuss“) →
-    **Ergebnis** (Platz/Teilnehmer, Gesamtergebnis, IPSC Hit Factor von Hand) → **MantisX** → **Notiz** bzw. Bewerbsbericht
+    **Ergebnis** (Platz/Teilnehmer, Gesamtergebnis, IPSC Match-Prozent und Hit Factor von Hand) → **MantisX** → **Notiz** bzw. Bewerbsbericht
   - Jede Setup-Karte ist per Kopf **auf- und zuklappbar** (Pfeil); zugeklappt zeigt der Kopf eine Kurzinfo
     (z. B. „Bewerb · 01.06. · SV Musterstadt“, „Ringwertung · 25m · 4 × 5“, „Platz 3 / 20“), offen den
     „Stammdaten“-Knopf. Beim Öffnen oder Neuanlegen eines Eintrags sind alle Karten offen; beim Wechsel Treffer ↔ Setup
@@ -152,15 +152,21 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   - Ablauf Ringe/Punkte: Runden × Schuss (Standard 10 × 5, höchstens 20 × 30; ab 11 Schuss je Runde mehrere Zeilen zu höchstens 10,
     in der Eingabe und im Ergebnisbild); Scheibe und Punkte (Höchstwert, Innenzehner) kommen aus dem
     **Wertungsmodus** (Anzeige im Setup mit Bild, z. B. „Präzision · Wertung 1–10 + X“);
-    IPSC: **Papierziele** (Standard 10, je 1–3 Treffer A/C/D/M) und **Stahlziele** (je 1 Treffer:
-    S = fällt, M = Fehler) – ohne Distanz; **Fallscheiben**: Runden × Fallscheiben je Runde, je Scheibe
+    IPSC: Ziele je Stage, siehe unten – ohne Distanz und ohne „Ablauf festlegen“; **Fallscheiben**: Runden × Fallscheiben je Runde, je Scheibe
     S = getroffen (1 Treffer) oder M = Fehler (0, ohne Abzug) – Ergebnis in Treffern, Fehler und Trefferquote
-  - IPSC-Wertung: Zeit, No-Shoots und Verfahrensfehler; je Fehler (M), No-Shoot und Verfahrensfehler
-    10 Punkte Abzug (nie unter 0), **Hit Factor** = Punkte ÷ Zeit – in Grafik, Tagebuch und Analyse
+  - **IPSC-Stages**: Ein Eintrag enthält das ganze Match bzw. Training. Der Reiter „Treffer“ heißt dann **„Stages“** (Bewerb) oder
+    **„Durchgänge“** (Training) und zeigt je Zeile Schuss, Zeit und Hit Factor, darüber die Summen; bis zu 30 je Eintrag. „+ Stage“ legt eine
+    leere an, „Letzte wiederholen“ dieselbe Übung mit denselben Zielen. Antippen öffnet eine Stage (↑ ↓ blättert, Zurück führt zur Liste):
+    Name, **Schuss und Zeit genügen**; Hit Factor von Hand (z. B. aus der Ergebnisliste) geht dem berechneten vor
+  - Je Stage aufklappbar und freiwillig: **Papierziele** (je 1–3 Treffer A/C/D/M), **Stahlziele** (je 1 Treffer: S = fällt, M = Fehler),
+    No-Shoots, Verfahrensfehler und Treffer. Aus den Zielen schlägt die App die Schusszahl vor; eine eingetragene Zahl gilt überall
+    (Startseite, Analyse, Nachweis). Je Fehler (M), No-Shoot und Verfahrensfehler 10 Punkte Abzug (je Stage nie unter 0),
+    **Hit Factor** = Punkte ÷ Zeit. Für den Eintrag: alle Punkte ÷ alle Zeiten der Stages mit Hit Factor und Zeit. Beim Bewerb dazu
+    **Match-Prozent** von Hand. Ergebnisbild: eine Zeile je Stage, mit nur einer Stage deren Treffer
   - Bewerb: Name und Platzierung erscheinen in der Grafik; der Bewerbsbericht ist ein eigenes PNG
-  - **Ohne Ablauf** (Häkchen „Ablauf festlegen“ aus, Training/Bewerb): keine Treffer, Schusszahl von Hand; beim
-    **Bewerb** zusätzlich Gesamtergebnis von Hand wie bei der Siegerehrung (Ringe/Punkte optional „von max.“, IPSC
-    Hit Factor) – in Grafik (Kasten „Ergebnis“ mit Platzierung), Tagebuch, Ansicht und Nachweis
+  - **Ohne Ablauf** (Häkchen „Ablauf festlegen“ aus, Training/Bewerb, nicht bei IPSC): keine Treffer, Schusszahl von Hand; beim
+    **Bewerb** zusätzlich Gesamtergebnis von Hand wie bei der Siegerehrung (optional „von max.“) –
+    in Grafik (Kasten „Ergebnis“ mit Platzierung), Tagebuch, Ansicht und Nachweis
   - **DryFire** (Übung, Waffe, Notiz), **Weiterbildung** (Titel, Waffe, Schusszahl von Hand, Notiz) und **Siegerehrung**
     (Cup/Gesamtwertung: Platz/Teilnehmer, Gesamtpunkte (optional „von max.“) bzw. bei IPSC Hit Factor,
     Schusszahl von Hand, Wertungsmodus, Distanz wie beim Bewerb (nicht bei IPSC), Waffe, Notiz) haben
@@ -171,7 +177,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     erfasst); ihre Schusszahl (Gesamtzahl des Cups) ist nur Info in Eintrag und Grafik und zählt **nicht** zu den
     Schüssen (Nachweis, Startseite) – sonst doppelt mit den Runden. Schuss je Cup-Runde im Bewerb pflegen. Die Analyse wertet nur Training und Bewerb aus.
   - **Gefühl** (Training, Bewerb, DryFire; freiwillig): „Wie hast du dich gefühlt?“ mit fünf Gesichtern von „Sehr schwach“ bis
-    „Sehr stark“, unter dem Tastenfeld bzw. ohne Treffer am Ende des Setups; nochmal tippen löscht die Angabe. Steht im Eintrag und in der
+    „Sehr stark“, unter dem Tastenfeld (IPSC: unter der Liste der Stages) bzw. ohne Treffer am Ende des Setups; nochmal tippen löscht die Angabe. Steht im Eintrag und in der
     Analyse, nicht auf Bildern und nicht im Nachweis; „Als Vorlage“ übernimmt es nicht
   - Treffer per Touch-Tastenfeld oder Tastatur (0–9, T = 10, E = 11, X; IPSC: A/C/D/M bzw. S/M;
     Fallscheiben: S/T/1 = Treffer, M/F/0 = Fehler)
@@ -542,7 +548,9 @@ src/
       settings.js     geteilte Einstellungen (MantisX, Laser, Ballistik, Nachweis-Optionen, Startseite, Kürzel): eine Tabelle für Sync, Backup, Laden
       homeOptions.js  Startseite: Zeilen je Block (Aus, 1, 3, 5)
       appinfo.js      Über die App: Version/Stand, Update-Vergleich, Umgebung, kopierbarer Info-Text
-      model.js        Datenmodell eines Trainings
+      model.js        Datenmodell eines Eintrags
+      rounds.js       Treffer-Raster und Ablauf (Runden, Ziele), Zeit, Schusszahl prüfen
+      stages.js       IPSC-Stages/Durchgänge: Format, Schüsse laut Zielen, Umwandlung älterer Einträge, Vorlage
       stats.js        Wertung & Statistik (Ringe, IPSC Minor/Major, Fallscheiben)
       session.js      gespeichertes Format, Kennzahlen, Schema-Version
       backup.js       JSON-Backup, Import-Normalisierung, Änderungszeiten (changedAt)
@@ -595,6 +603,7 @@ src/
                       Einstellungen (Übersicht/Unterseiten und Zeichnen der offenen Seite in settingsNav; Daten & Sicherung in dataPage, Wiederherstellen in restorePage, Backup-Datei in backup, Stammdaten-Datei/Vorlage in masterShare, Neuzeichnen nach Import/Abgleich in masterRefresh, Dieses Gerät und Cloud-Stand in dbView), Papierkorb (trash), Import rückgängig (importUndo), Cloud-Einrichtung (cloud), -Abgleich (cloudSync) und Geräte-Link (deviceLink)
       laserSheet.js   Laser-Academy-Scheiben als SVG (Eintrag, Stammdaten); targetSvg.js Ringscheiben und Treffer
       statsView.js    Analyse (Übersicht und Detailseite einer Disziplin); lineChart.js Liniendiagramm
+      stages.js       Reiter „Stages“/„Durchgänge“ (IPSC): Liste und geöffnete Stage zeichnen; stageEdit.js Bedienung, activeStage.js welche offen ist, stageRows.js Zeilen (auch Ansicht)
       feeling.js      Karte „Wie hast du dich gefühlt?“ im Editor; feelingFace.js Gesichter als SVG
       ballistics.js   Ballistik-Ansicht (Einstieg: Bedienung binden, Startseiten-Info)
       ballistics/     calcState (gemerkte Eingaben), view (Rechner, Ergebnis, Schusstafel), reticle (Absehen-Grafik, Vollbild),

@@ -45,8 +45,7 @@ describe('Tagebuch-Karte', () => {
   });
 
   it('zeigt bei IPSC Hit Factor und Punkte, ohne Distanz', () => {
-    const st = cloneSessionToEditor({ scoringMode: 'ipsc', weaponName: 'CZ', ipscTime: 10, paperTargets: 1, hitsPerPaper: 2, steelTargets: 0 });
-    st.rounds[0] = ['A', 'A'];
+    const st = cloneSessionToEditor({ scoringMode: 'ipsc', weaponName: 'CZ', stages: [{ time: 10, paperTargets: 1, rounds: [['A', 'A']] }] });
     const s = summarizeEntry(st, profiles);
     expect(s).toMatchObject({ primary: 'HF 1,0000', secondary: '10 Pkt.', title: 'IPSC Minor', subtitle: 'CZ' });
   });
@@ -156,8 +155,7 @@ describe('Ansicht eines Eintrags', () => {
   });
 
   it('zeigt bei IPSC Punkte, Strafen, Zeit und Hit Factor', () => {
-    const st = cloneSessionToEditor({ scoringMode: 'ipsc', ipscTime: 12.5, ipscNoShoots: 1, paperTargets: 2, hitsPerPaper: 2, steelTargets: 0 });
-    st.rounds = [['A', 'A'], ['C', 'M']];
+    const st = cloneSessionToEditor({ scoringMode: 'ipsc', stages: [{ time: 12.5, noShoots: 1, paperTargets: 2, rounds: [['A', 'A'], ['C', 'M']] }] });
     const map = Object.fromEntries(describeEntryDetails(st, profiles).map(r => [r.label, r.value]));
     expect(map).toMatchObject({
       Punkte: '0 (Treffer 13 − Strafen 20)', Strafen: '1 M • 1 NS • 0 VF', Zeit: '12,50 s', 'Hit Factor': '0,0000'

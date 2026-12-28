@@ -1,147 +1,30 @@
 // Datenmodell eines Trainings: IDs, leere Serien, Editor-Zustand, Normalisierung.
-import {
-  DEFAULT_IPSC_HITS_PER_PAPER, DEFAULT_IPSC_PAPER_TARGETS, DEFAULT_IPSC_STEEL_TARGETS, DEFAULT_ROUNDS_COUNT,
-  DEFAULT_SHOTS_PER_ROUND, MAX_IPSC_HITS_PER_PAPER, MAX_IPSC_PAPER_TARGETS, MAX_IPSC_STEEL_TARGETS, MAX_ROUNDS,
-  MAX_IPSC_PENALTY_COUNT, MAX_IPSC_TIME, MAX_SHOTS_PER_LINE, MAX_SHOTS_PER_ROUND, MAX_SHOT_COUNT, MIN_ROUNDS, MIN_SHOTS_PER_ROUND
-} from './constants.js';
+import { DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND } from './constants.js';
 import { normalizeCompetitionFields } from './competition.js';
 import { getFeeling } from './feeling.js';
 import { isIsoDate, toIsoDate } from './format.js';
+import { clearRows, getTargetPlan, normalizeRows, normalizeShotCount, resolveFormat } from './rounds.js';
 import { getMantisIds, isLaserEntry, normalizeMantisIdList, normalizeSensorRuns, normalizeSensor } from './sensor.js';
 import { getRingMax, normalizeScoringMode } from './scoring.js';
-import { clampInt, parseDecimal } from './util.js';
 import { iconFaceForTarget } from './targets.js';
 import { resolveSessionScoring } from './scoringSplit.js';
 import { getPlotFace, normalizeCaliberMm, normalizeShotPlots } from './shotPlot.js';
 import { canDefineFormat, getSessionTypeConfig, normalizeSessionType } from './sessionType.js';
+import { copyStages, normalizeStages, usesStages } from './stages.js';
+
+export {
+  clearRows, countHits, countHitsOutside, createEmptyRounds, getSlotColumns, getTargetPlan, normalizeIpscTime, normalizeRounds, normalizeRows,
+  normalizeShotCount, reshapeIpscRows, resolveFormat
+} from './rounds.js';
 
 /** Heutiges Datum (lokal) als „JJJJ-MM-TT“. */
 export const getTodayIso = () => toIsoDate(new Date());
-
-export function createEmptyRounds(roundsCount = DEFAULT_ROUNDS_COUNT, shotsPerRound = DEFAULT_SHOTS_PER_ROUND) {
-  return Array.from({ length: roundsCount }, () => Array(shotsPerRound).fill(''));
-}
-
-// Eine Zeile des Rasters auf `length` Felder bringen: Treffer als Text, fehlende Felder leer
-function normalizeRow(row, length) {
-  const src = Array.isArray(row) ? row : [];
-  return Array.from({ length }, (_, s) => (src[s] === null || src[s] === undefined ? '' : String(src[s])));
-}
-
-// Bringt Serien auf die gewünschte Größe: vorhandene Treffer bleiben erhalten,
-// fehlende Felder werden leer ergänzt, überzählige abgeschnitten.
-export function normalizeRounds(arr, roundsCount = DEFAULT_ROUNDS_COUNT, shotsPerRound = DEFAULT_SHOTS_PER_ROUND) {
-  const source = Array.isArray(arr) ? arr : [];
-  return Array.from({ length: roundsCount }, (_, r) => normalizeRow(source[r], shotsPerRound));
-}
-
-// Anzahl eingetragener Treffer
-export function countHits(rounds) {
-  return (rounds || []).reduce((acc, row) => acc + row.filter(Boolean).length, 0);
-}
-
-/** Spalten des Treffer-Rasters: höchstens 10 Schuss je Zeile, darüber gleichmäßig auf zwei oder drei Zeilen verteilt (längste Runde zählt) */
-export function getSlotColumns(rounds) {
-  const maxSlots = (rounds || []).reduce((m, row) => Math.max(m, row.length), 1);
-  return Math.ceil(maxSlots / Math.ceil(maxSlots / MAX_SHOTS_PER_LINE));
-}
-
-// Alle Treffer leeren, Größe des Rasters bleibt
-export function clearRows(rows) {
-  return (rows || []).map(row => row.map(() => ''));
-}
-
-// Anzahl Treffer, die beim Verkleinern auf rounds × shots wegfallen würden.
-export function countHitsOutside(arr, roundsCount, shotsPerRound) {
-  if (!Array.isArray(arr)) return 0;
-  let lost = 0;
-  arr.forEach((row, r) => {
-    if (!Array.isArray(row)) return;
-    row.forEach((v, s) => {
-      if (v && (r >= roundsCount || s >= shotsPerRound)) lost += 1;
-    });
-  });
-  return lost;
-}
 
 const WEAPON_ICONS = ['pistol', 'ar', 'precision'];
 const TARGET_TYPES = ['target', 'wild', 'ipsc', 'plate'];
 // Zielscheiben-Icon, wenn keines gespeichert ist
 export const defaultTargetType = (mode) => ({ ipsc: 'ipsc', plates: 'plate' }[mode] || 'target');
 const text = (v, max = 200) => (v === null || v === undefined ? '' : String(v)).slice(0, max);
-
-/**
- * Ablauf eines Eintrags je Wertung:
- * - Ringe/Punkte: Runden (1–20) × Schuss je Runde (1–30)
- * - IPSC: Papierziele (0–30, je 1–3 Treffer) + Stahlziele (0–20, je 1 Treffer), mindestens 1 Ziel
- * - Fallscheiben: Runden (1–20) × Fallscheiben je Runde (1–30), je Scheibe Treffer oder Fehler
- * roundsCount/shotsPerRound beschreiben bei IPSC die Gesamtzahl Ziele bzw. die Treffer je Papierziel.
- */
-export function resolveFormat(src) {
-  if (src.scoringMode === 'ipsc') {
-    const hitsPerPaper = clampInt(src.hitsPerPaper, 1, MAX_IPSC_HITS_PER_PAPER, DEFAULT_IPSC_HITS_PER_PAPER);
-    let paperTargets = clampInt(src.paperTargets, 0, MAX_IPSC_PAPER_TARGETS, DEFAULT_IPSC_PAPER_TARGETS);
-    const steelTargets = clampInt(src.steelTargets, 0, MAX_IPSC_STEEL_TARGETS, DEFAULT_IPSC_STEEL_TARGETS);
-    if (paperTargets + steelTargets === 0) paperTargets = 1;
-    return { roundsCount: paperTargets + steelTargets, shotsPerRound: hitsPerPaper, paperTargets, hitsPerPaper, steelTargets };
-  }
-  return {
-    roundsCount: clampInt(src.roundsCount, MIN_ROUNDS, MAX_ROUNDS, DEFAULT_ROUNDS_COUNT),
-    shotsPerRound: clampInt(src.shotsPerRound, MIN_SHOTS_PER_ROUND, MAX_SHOTS_PER_ROUND, DEFAULT_SHOTS_PER_ROUND),
-    paperTargets: 0,
-    hitsPerPaper: 0,
-    steelTargets: 0
-  };
-}
-
-/**
- * Zeilen des Treffer-Rasters: [{ kind: 'round' | 'paper' | 'steel', slots, index }]
- * index zählt je Art ab 1 (Runde 1…, Ziel 1…, Stahl 1…).
- */
-export function getTargetPlan(state) {
-  const f = resolveFormat(state);
-  if (state.scoringMode !== 'ipsc') {
-    return Array.from({ length: f.roundsCount }, (_, i) => ({ kind: 'round', slots: f.shotsPerRound, index: i + 1 }));
-  }
-  return [
-    ...Array.from({ length: f.paperTargets }, (_, i) => ({ kind: 'paper', slots: f.hitsPerPaper, index: i + 1 })),
-    ...Array.from({ length: f.steelTargets }, (_, i) => ({ kind: 'steel', slots: 1, index: i + 1 }))
-  ];
-}
-
-// Treffer-Raster passend zum Plan (Treffer bleiben erhalten, soweit sie hineinpassen)
-export function normalizeRows(arr, plan) {
-  const source = Array.isArray(arr) ? arr : [];
-  return plan.map((row, r) => normalizeRow(source[r], row.slots));
-}
-
-/**
- * IPSC: Papier- und Stahlziele getrennt anpassen, damit Stahl-Treffer beim Ändern
- * der Papierziel-Anzahl nicht verrutschen. Liefert neue Zeilen und Anzahl verlorener Treffer.
- */
-export function reshapeIpscRows(rows, oldFormat, newFormat) {
-  const src = Array.isArray(rows) ? rows : [];
-  const paper = src.slice(0, oldFormat.paperTargets);
-  const steel = src.slice(oldFormat.paperTargets, oldFormat.paperTargets + oldFormat.steelTargets);
-  const newPaper = normalizeRounds(paper, newFormat.paperTargets, newFormat.hitsPerPaper);
-  const newSteel = normalizeRounds(steel, newFormat.steelTargets, 1);
-  const lost = countHitsOutside(paper, newFormat.paperTargets, newFormat.hitsPerPaper) + countHitsOutside(steel, newFormat.steelTargets, 1);
-  return { rows: [...newPaper, ...newSteel], lost };
-}
-
-// Zeit in Sekunden ("18,53" oder 18.53) -> Zahl mit 2 Nachkommastellen, sonst ''
-export function normalizeIpscTime(value) {
-  const n = parseDecimal(value);
-  if (!Number.isFinite(n) || n <= 0 || n > MAX_IPSC_TIME) return '';
-  return Math.round(n * 100) / 100;
-}
-
-// Schusszahl von Hand: '' oder ganze Zahl 0 … 99999
-export function normalizeShotCount(value) {
-  if (value === null || value === undefined || String(value).trim() === '') return '';
-  const n = Number(String(value).trim());
-  return Number.isInteger(n) && n >= 0 && n <= MAX_SHOT_COUNT ? n : '';
-}
 
 // Abgegebene Schüsse: erfasste Treffer bzw. von Hand eingetragene Schusszahl (Weiterbildung, Siegerehrung, ohne Ablauf)
 export function getShotsFired(state, totalShots) {
@@ -156,13 +39,22 @@ export function getCountedShots(state, totalShots) {
   return getSessionTypeConfig(state).counted ? getShotsFired(state, totalShots) : 0;
 }
 
+/**
+ * IPSC: Ziele, Zeit, Strafen und Treffer stehen je Stage in `stages` (core/stages.js); die Felder für einen einzelnen
+ * Ablauf bleiben auf festen Werten, damit es nur eine Quelle gibt. Zeit und Strafen gab es bis Datenformat 13 in jedem
+ * Eintrag; sie bleiben leer stehen, damit sich andere Einträge durch die Umstellung nicht ändern.
+ */
+const UNUSED_IPSC_FIELDS = { ipscTime: '', ipscNoShoots: 0, ipscProcedurals: 0 };
+const IPSC_FLAT_FIELDS = { roundsCount: DEFAULT_ROUNDS_COUNT, shotsPerRound: DEFAULT_SHOTS_PER_ROUND, paperTargets: 0, hitsPerPaper: 0, steelTargets: 0 };
+
 // Ringwerte über dem Höchstwert entfallen (z. B. nach Wechsel auf einen Wertungsmodus mit kleinerem Höchstwert)
 const dropAboveRingMax = (rows, ringMax) => rows.map(row => row.map(t => (/^\d+$/.test(t) && Number(t) > ringMax ? '' : t)));
 
 // Bringt einen Eintrag (Entwurf, gespeicherter Eintrag oder Import) in das gültige Format.
 export function cloneSessionToEditor(src = {}) {
   const scoringMode = normalizeScoringMode(src.scoringMode);
-  const format = resolveFormat({ ...src, scoringMode });
+  const ipsc = scoringMode === 'ipsc';
+  const format = ipsc ? { ...IPSC_FLAT_FIELDS } : resolveFormat({ ...src, scoringMode });
   const sessionType = normalizeSessionType(src.sessionType);
   const targetType = TARGET_TYPES.includes(src.targetType) ? src.targetType : defaultTargetType(scoringMode);
   // Ringwertung: Scheibe (Kopie der Maße aus den Stammdaten, null = ohne Scheibe) und Punkte (Innenzone, Höchstwert) –
@@ -194,16 +86,15 @@ export function cloneSessionToEditor(src = {}) {
     targetFace: rings && targetType === 'target' ? iconFaceForTarget(target) : '', // Symbol der Zielscheibe ('' bei Wild/IPSC)
     sortRoundHitsDesc: src.sortRoundHitsDesc !== undefined ? Boolean(src.sortRoundHitsDesc) : true,
     showXCount: src.showXCount !== undefined ? Boolean(src.showXCount) : scoringMode === 'rings',
-    distance: scoringMode === 'ipsc' ? '' : text(src.distance, 40), // bei IPSC ohne Bedeutung
-    // Ablauf festgelegt (Häkchen bei Training/Bewerb); ohne: keine Treffer, Schusszahl von Hand
-    withFormat: !(src.withFormat === false && canDefineFormat({ sessionType })),
+    distance: ipsc ? '' : text(src.distance, 40), // bei IPSC ohne Bedeutung
+    // Ablauf festgelegt (Häkchen bei Training/Bewerb, nicht bei IPSC); ohne: keine Treffer, Schusszahl von Hand
+    withFormat: !(src.withFormat === false && !ipsc && canDefineFormat({ sessionType })),
     ...format,
     ringMax,
-    // IPSC: Zeit, No-Shoot-Treffer, Verfahrensfehler (für Strafen & Hit Factor)
-    ipscTime: scoringMode === 'ipsc' ? normalizeIpscTime(src.ipscTime) : '',
-    ipscNoShoots: scoringMode === 'ipsc' ? clampInt(src.ipscNoShoots, 0, MAX_IPSC_PENALTY_COUNT, 0) : 0,
-    ipscProcedurals: scoringMode === 'ipsc' ? clampInt(src.ipscProcedurals, 0, MAX_IPSC_PENALTY_COUNT, 0) : 0,
-    rounds: rings ? dropAboveRingMax(normalizeRows(src.rounds, getTargetPlan({ ...format, scoringMode })), ringMax)
+    ...UNUSED_IPSC_FIELDS,
+    // Stages bzw. Durchgänge (IPSC bei Training und Bewerb) – das Feld fehlt bei allen anderen Einträgen
+    ...(usesStages({ sessionType, scoringMode }) ? { stages: normalizeStages({ ...src, scoringMode, sessionType }) } : {}),
+    rounds: ipsc ? [] : rings ? dropAboveRingMax(normalizeRows(src.rounds, getTargetPlan({ ...format, scoringMode })), ringMax)
       : normalizeRows(src.rounds, getTargetPlan({ ...format, scoringMode })),
     // Schießstand (aus den Stammdaten, Verknüpfung über die ID)
     rangeId: text(src.rangeId, 80),
@@ -233,11 +124,18 @@ export function cloneSessionToEditor(src = {}) {
   return out;
 }
 
+/** Eintrag nach einer Änderung neu prüfen (verändert state): Felder, die es dann nicht mehr gibt (z. B. Stages nach dem Wechsel der Wertung), fallen weg. */
+export function renormalizeState(state, changes = {}) {
+  const next = cloneSessionToEditor({ ...state, ...changes });
+  Object.keys(state).filter(k => !(k in next)).forEach(k => { delete state[k]; });
+  return Object.assign(state, next);
+}
+
 /**
- * DryFire, Weiterbildung, Siegerehrung: ohne Schussdaten (Treffer, Munition, Distanz, IPSC-Zeit/Strafen);
- * Training/Bewerb ohne Ablauf: ohne Treffer und IPSC-Zeit/Strafen, Munition und Distanz bleiben.
+ * DryFire, Weiterbildung, Siegerehrung: ohne Schussdaten (Treffer, Munition, Distanz);
+ * Training/Bewerb ohne Ablauf: ohne Treffer, Munition und Distanz bleiben.
  * Schusszahl von Hand nur bei Weiterbildung, Siegerehrung und ohne Ablauf; Gesamtergebnis nur bei der Siegerehrung und beim Bewerb ohne Ablauf (Höchstwert nur ohne IPSC);
- * Hit Factor von Hand nur beim IPSC-Bewerb mit Ablauf. Wertungsmodus und Ablauf bleiben
+ * Hit Factor von Hand und Match-Prozent nur beim IPSC-Bewerb. Wertungsmodus und Ablauf bleiben
  * als Einstellung erhalten (Siegerehrung: Punkte oder Hit Factor; Wechsel zurück zu Training).
  * Sensor-Daten nur bei DryFire und Training (Durchgänge nur mit gewähltem Sensor).
  */
@@ -251,7 +149,6 @@ function stripUnusedFields(state) {
   if (!type.shotCount) state.shotCount = '';
   if (type.shooting) return state;
   state.rounds = clearRows(state.rounds);
-  Object.assign(state, { ipscTime: '', ipscNoShoots: 0, ipscProcedurals: 0 });
   if (!type.live) Object.assign(state, { ammoId: '', ammo: '' });
   if (!type.distance) state.distance = ''; // Siegerehrung behält die Distanz
   if (!type.weapon) Object.assign(state, { weaponId: '', weaponName: '', weaponCaliber: '' });
@@ -265,24 +162,26 @@ export function getWeaponLabel(state) {
   return name && caliber ? `${name} · ${caliber}` : name;
 }
 
-// Neuer, leerer Eintrag (optional mit Vorgaben aus "base")
 // Einstellungen eines Eintrags, die „Neuer Eintrag“, „Als Vorlage“ und der Treffer-Link übernehmen (ohne Treffer, Datum, Ergebnis)
 const TEMPLATE_FIELDS = [
   'sessionType', 'competitionName', 'weaponId', 'weaponName', 'weaponCaliber', 'weaponIcon', 'ammoId', 'ammo',
   'scoringProfileId', 'scoringMode', 'ipscFactor', 'targetType', 'targetFace', 'target', 'innerScoring', 'sortRoundHitsDesc', 'showXCount',
-  'distance', 'withFormat', 'sensor', 'roundsCount', 'shotsPerRound', 'ringMax', 'paperTargets', 'hitsPerPaper', 'steelTargets', 'rangeId', 'location'
+  'distance', 'withFormat', 'sensor', 'roundsCount', 'shotsPerRound', 'ringMax', 'rangeId', 'location'
 ];
 
 /**
  * Einstellungen eines Eintrags als Vorlage für einen neuen. sensor: false = MantisX ist aus → nicht übernehmen;
  * ebenso bei Laser-Academy-Einträgen (Durchgänge nur aus dem Import, der neue Eintrag hätte leere MantisX-Daten).
+ * IPSC: Stages mit Namen und Zielen; allStages: false („Neuer Eintrag“) = Ziele nur, wenn es genau eine gibt, sonst eine leere Stage.
  */
-export function pickTemplateFields(source, { sensor = true } = {}) {
+export function pickTemplateFields(source, { sensor = true, allStages = true } = {}) {
   const picked = Object.fromEntries(TEMPLATE_FIELDS.map(k => [k, source[k]]));
+  if (usesStages(source)) picked.stages = copyStages(source, { all: allStages });
   if (!sensor || isLaserEntry(source)) picked.sensor = '';
   return picked;
 }
 
+// Neuer, leerer Eintrag (optional mit Vorgaben aus "base")
 export function createNewEditorState(base = {}) {
   return cloneSessionToEditor({ ...base, id: null, createdAt: null, updatedAt: null });
 }

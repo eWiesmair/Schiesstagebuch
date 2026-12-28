@@ -1,5 +1,5 @@
 // Gespeicherter Eintrag: Kurzfassung für die Tagebuch-Liste und Eckdaten für die Ansicht (reine Funktionen).
-import { formatAwardResult, formatPlacement, getCompetitionName, getPlacementParts, isCompetition } from './competition.js';
+import { formatAwardResult, formatMatchPercent, formatPlacement, getCompetitionName, getPlacementParts, isCompetition } from './competition.js';
 import { describeSensorProblems, describeSensorRun, formatSensorScore, formatSensorSeconds, getSensorName, hasSensor, isDryfire, summarizeSensor } from './sensor.js';
 import { feelingLabel, getFeeling } from './feeling.js';
 import { formatGermanDecimal, formatHitFactor, formatPercent, formatSeconds, formatShortDate } from './format.js';
@@ -86,12 +86,14 @@ function summarizeResult(entry, type, ipsc) {
   // Fallscheiben: Trefferquote statt Ø je Schuss
   if (entry.scoringMode === 'plates') return { result: `${st.totalScore} / ${st.maxTotal}`, extra: st.totalShots ? formatPercent(st.performancePct) : '' };
   if (!ipsc) return { result: `${st.totalScore} / ${st.maxTotal}`, extra: `Ø ${formatGermanDecimal(st.avgPerShotExact)}` };
-  // IPSC-Bewerb nur mit Hit Factor von Hand (ohne Treffer): keine Punkte
-  return { result: `HF ${formatHitFactor(st.hitFactor)}`, extra: onlyManualHf(st) ? '' : `${st.totalScore} Pkt.` };
+  // IPSC: Hit Factor und Punkte; ohne Treffer (nur Schuss und Zeit erfasst) die Schusszahl statt der Punkte
+  const shots = st.totalShots ? `${st.totalShots} Schuss` : '';
+  if (hasIpscPoints(st)) return { result: `HF ${formatHitFactor(st.hitFactor)}`, extra: `${st.totalScore} Pkt.` };
+  return st.hitFactor === null ? { result: shots, extra: st.time ? `${formatSeconds(st.time)} s` : '' } : { result: `HF ${formatHitFactor(st.hitFactor)}`, extra: shots };
 }
 
-// IPSC-Bewerb: Hit Factor von Hand, aber weder Treffer noch Strafen erfasst
-const onlyManualHf = (st) => st.hitFactorManual && st.totalShots === 0 && st.penalties === 0;
+// IPSC: Treffer oder Strafen erfasst (sonst gibt es keine Punkte)
+const hasIpscPoints = (st) => st.stages.some(stage => stage.scored);
 
 // Weiterbildung, ohne Ablauf: "120 Schuss" (nur wenn eingetragen)
 // Sensor-Daten: DryFire "MantisX", Training "MantisX Ø 85,3" (mit Score); ohne Sensor ''
@@ -116,6 +118,7 @@ export function describeEntryDetails(entry, profiles = []) {
     ['Datum', formatShortDate(entry.date)],
     ['Art', [getSessionTypeLabel(entry), getCompetitionName(entry)].filter(Boolean).join(' – ')],
     ['Platzierung', formatPlacement(entry)],
+    ['Match-Prozent', formatMatchPercent(entry)],
     ['Waffe', type.weapon ? getWeaponLabel(entry) : ''],
     ['Munition', type.live ? entry.ammo : ''],
     ['Distanz', type.distance && !ipsc ? entry.distance : ''],
@@ -155,12 +158,17 @@ function sensorRows(entry) {
   ];
 }
 
+// Rechnung hinter den Punkten; bei mehreren Stages nur, wenn sie aufgeht (jede Stage endet bei mindestens 0)
+const pointsNote = (st) => (st.stages.length === 1 || st.hitPoints - st.penalties === st.totalScore
+  ? ` (Treffer ${st.hitPoints} − Strafen ${st.penalties})` : '');
+
 function describeHitRows(entry, type, ipsc) {
   if (!type.shooting) return [['Ergebnis', formatAwardResult(entry)], ['Schuss', shotCountText(entry, type)]];
   const st = computeStatistics(entry);
   if (ipsc) {
     return [
-      ['Punkte', onlyManualHf(st) ? '' : `${st.totalScore} (Treffer ${st.hitPoints} − Strafen ${st.penalties})`],
+      ['Schuss', st.totalShots || ''],
+      ['Punkte', hasIpscPoints(st) ? `${st.totalScore}${pointsNote(st)}` : ''],
       ['Strafen', st.penalties ? `${st.misses} M • ${st.noShoots} NS • ${st.procedurals} VF` : ''],
       ['Zeit', st.time ? `${formatSeconds(st.time)} s` : ''],
       ['Hit Factor', st.hitFactorManual ? `${formatHitFactor(st.hitFactor)} (von Hand)` : formatHitFactor(st.hitFactor)]

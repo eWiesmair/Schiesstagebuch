@@ -12,6 +12,7 @@ import { SESSION_TYPE_PICKER_ORDER, SESSION_TYPES } from './constants.js';
 import { cleanText, sortByName } from './format.js';
 import { createNewEditorState, resolveFormat } from './model.js';
 import { describeFormatLong } from './scoring.js';
+import { getStages } from './stages.js';
 import { cardFromKey, findByShortCode, findSameCard, splitKeyFormat } from './shortCodes.js';
 import { applyWeaponToState } from './weapons.js';
 
@@ -115,6 +116,15 @@ export function sanitizeAppointments(list) {
 /** Name des Eintrags: Name des Termins und Bezeichnung des Schlüssels, „Krampusschießen - Bewerb 2“ */
 export const entryName = (a, entry) => [a.name, entry.label].filter(Boolean).join(' - ');
 
+// „8+4“ in der Notiz: eine Stage mit diesen Zielen
+const stageFromFormat = ({ paperTargets, steelTargets }) => ({ paperTargets, steelTargets });
+
+// Ablauf des Termins im Eintrag? IPSC: die erste Stage hat diese Ziele
+function formatFits(session, format) {
+  const source = format.ipsc ? getStages(session)[0] : session;
+  return Object.entries(format).every(([key, value]) => key === 'ipsc' || source[key] === value);
+}
+
 /**
  * Schon erfasst? Eintrag vom selben Tag mit gleicher Art, sonst null. Ein Eintrag je Termin: gleicher Stand oder Name genügt.
  * Mehrere: gleicher Name (mit Bezeichnung) oder gleiche Kombination; jeder erfasste Eintrag zählt nur einmal, zwei gleiche Schlüssel
@@ -134,7 +144,7 @@ export function findSessionForAppointment(sessions, a, entry = a.entries[0], ref
   const free = sameDay.filter(s => !taken.has(s)).sort((x, y) => String(x.createdAt || '').localeCompare(String(y.createdAt || '')));
   const formatOf = (e) => JSON.stringify(e.format);
   const hasTwin = (e) => a.entries.some(o => o !== e && !o.label && !e.label && formatOf(o) !== formatOf(e) && findSameCard([{ ...o.card, id: 'other' }], e.card));
-  const sameFormat = (s, e) => !e.format || !hasTwin(e) || Object.entries(e.format).every(([key, value]) => key === 'ipsc' || s[key] === value);
+  const sameFormat = (s, e) => !e.format || !hasTwin(e) || formatFits(s, e.format);
   const open = a.entries.filter(e => !claimed.has(e));
   [...open.filter(e => e.format), ...open.filter(e => !e.format)].forEach(e => {
     const i = free.findIndex(s => matchesCardOn(s, e.card, refs, a.date) && sameFormat(s, e));
@@ -178,6 +188,7 @@ export function createStateFromAppointment(a, refs, { sessions = [], entry = a.e
   }
   if (profile) applyProfileToState(state, profile, targets);
   if (ammo) Object.assign(state, { ammoId: ammo.id, ammo: ammo.name });
+  if (format && format.ipsc) return createNewEditorState({ ...state, stages: [stageFromFormat(format)] });
   return createNewEditorState({ ...state, ...(format || {}) });
 }
 

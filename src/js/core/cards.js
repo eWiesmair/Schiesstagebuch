@@ -9,6 +9,7 @@ import { createNewEditorState } from './model.js';
 import { applyProfileToState, getProfileTarget } from './profiles.js';
 import { isShootingSession } from './sessionType.js';
 import { getPlotFace, parseCaliberMm } from './shotPlot.js';
+import { copyStages, usesStages } from './stages.js';
 import { createId, parseDecimal, sanitizeList } from './util.js';
 import { applyWeaponToState, findWeaponForState, getActiveCaliber } from './weapons.js';
 
@@ -131,7 +132,7 @@ function sameScoring(entry, profile) {
  * Munition zählt nicht, anderes Kaliber schon). Nur Training/Bewerb mit Ablauf.
  */
 function matchesCard(entry, card, refs) {
-  if (!entry || !isShootingSession(entry) || entry.withFormat === false) return false;
+  if (!entry || !isShootingSession(entry)) return false;
   const { weapons = [] } = refs;
   const weapon = findWeaponForState(weapons, entry);
   const { profile, distance } = resolveCard(card, refs);
@@ -150,8 +151,6 @@ export function findSessionForCard(sessions, card, refs, day) {
   return fitting.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))[0] || null;
 }
 
-const FORMAT_KEYS = ['roundsCount', 'paperTargets', 'hitsPerPaper', 'steelTargets'];
-
 /**
  * Neuer Eintrag (Training) aus einer Karte. Der Ablauf kommt vom letzten Eintrag, der zur Karte passt; sonst gelten
  * die Schüsse aus dem Link je Runde. shots: Anzahl Treffer im Link (0 = ohne Link).
@@ -164,7 +163,7 @@ export function createStateFromCard(card, refs, { sessions = [], day, shots = 0 
     date: day, sessionType: 'training', withFormat: true, scoringMode: profile.mode, ipscFactor: profile.ipscFactor, targetType: profile.targetType, target,
     distance, rangeId: range.id, location: range.name,
     ammoId: ammo ? ammo.id : '', ammo: ammo ? ammo.name : '',
-    ...(last ? Object.fromEntries(FORMAT_KEYS.map(k => [k, last[k]])) : {}), ...(perRound ? { shotsPerRound: perRound } : {})
+    ...(last ? (usesStages(last) ? { stages: copyStages(last) } : { roundsCount: last.roundsCount }) : {}), ...(perRound ? { shotsPerRound: perRound } : {})
   });
   applyWeaponToState(state, weapon);
   state.weaponCaliber = cardCaliber(card, weapon);

@@ -1,22 +1,25 @@
 // Bedienelemente des Editors: Speichern/Zurück, Tabs, Tastenfeld, Setup-Felder, Tastatur, Warnung beim Schließen.
-import { getTargetPlan, getTodayIso, normalizeRows } from '../core/model.js';
+import { clearRows, getTargetPlan, getTodayIso, normalizeRows } from '../core/model.js';
 import { getRoundsCount, getShotsPerRound } from '../core/scoring.js';
+import { usesStages } from '../core/stages.js';
 import { store } from '../store.js';
 import { bindFeelingEvents } from './feeling.js';
 import { selectAmmoById } from './ammo.js';
 import { deleteWithUndo } from './dialogs.js';
-import { applyFormat, applyIpscFormat, renderDisciplineUI, setWithFormat, updateCompetitionField } from './discipline.js';
+import { applyFormat, renderDisciplineUI, setWithFormat, updateCompetitionField } from './discipline.js';
 import { byId, CURRENT_OPTION } from './dom.js';
 import { bindSensorEvents } from './sensor.js';
 import { markDirty, onDirtyChange } from './draft.js';
 import { commitEditorChange } from './editorChange.js';
 import { renderAllEditorUI, renderSessionStatusUI, renderTabsUI } from './editor.js';
 import { renderSetupUI, selectRangeById, selectScoringProfileById, selectWeaponById, selectWeaponCaliber } from './editorSetup.js';
-import { keyToken, handleBackspace, setIpscTime, stepIpscPenalty, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
+import { keyToken, handleBackspace, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
 import { renderCanvas } from './preview.js';
 import { confirmDeleteSession, returnFromEditorToEntry, saveCurrentSession } from './editorSession.js';
 import { bindSetupCards } from './setupCards.js';
 import { isShotPlotOpen } from './shotPlot.js';
+import { bindStageEvents, clearStage } from './stageEdit.js';
+import { showsHitGrid } from './stages.js';
 import { registerView } from './router.js';
 
 export function bindEditorEvents() {
@@ -44,39 +47,30 @@ export function bindEditorEvents() {
   byId('btnClearAll').addEventListener('click', () => {
     const st = store.state;
     const mode = st.scoringMode;
-    const isIpscMode = mode === 'ipsc';
-    const before = JSON.parse(JSON.stringify({ rounds: st.rounds, ipscTime: st.ipscTime, ipscNoShoots: st.ipscNoShoots, ipscProcedurals: st.ipscProcedurals }));
+    if (usesStages(st)) { clearStage(); return; }
+    const before = st.rounds;
     deleteWithUndo({
       title: 'Alle Treffer leeren?',
-      message: isIpscMode
-        ? 'Alle Treffer sowie Zeit, No-Shoots und Verfahrensfehler dieses Eintrags zurücksetzen?'
-        : 'Alle eingetragenen Treffer dieses Eintrags leeren?',
+      message: 'Alle eingetragenen Treffer dieses Eintrags leeren?',
       okLabel: 'Treffer leeren',
       done: 'Treffer geleert',
       undone: 'Treffer wiederhergestellt',
       remove: () => {
-        st.rounds = normalizeRows([], getTargetPlan(st));
-        if (isIpscMode) Object.assign(st, { ipscTime: '', ipscNoShoots: 0, ipscProcedurals: 0 });
+        st.rounds = clearRows(before);
         store.activeRound = 0; store.activeShot = 0;
         commitEditorChange();
       },
       // nur, solange derselbe Eintrag mit gleichem Ablauf offen ist
       undo: () => {
         if (store.state !== st || st.scoringMode !== mode) return false;
-        Object.assign(st, isIpscMode ? before : { rounds: before.rounds });
-        st.rounds = normalizeRows(st.rounds, getTargetPlan(st));
+        st.rounds = normalizeRows(before, getTargetPlan(st));
         commitEditorChange();
         return true;
       }
     });
   });
 
-  // IPSC: Zeit & Strafen
-  byId('inputIpscTime').addEventListener('input', (e) => setIpscTime(e.target.value));
-  byId('inputIpscTime').addEventListener('change', () => renderAllEditorUI());
-  document.querySelectorAll('.ipsc-step-btn').forEach(btn => {
-    btn.addEventListener('click', () => stepIpscPenalty(btn.dataset.field, Number(btn.dataset.delta)));
-  });
+  bindStageEvents();
 
   // Setup: Ablauf (die Buttons der Art legt discipline.js samt Klick-Handler an)
   byId('inputRoundsCount').addEventListener('change', (e) => {
@@ -88,9 +82,6 @@ export function bindEditorEvents() {
   byId('inputWithFormat').addEventListener('change', (e) => setWithFormat(e.target.checked));
   bindSensorEvents();
   bindFeelingEvents();
-  [['inputPaperTargets', 'paperTargets'], ['inputHitsPerPaper', 'hitsPerPaper'], ['inputSteelTargets', 'steelTargets']].forEach(([id, key]) => {
-    byId(id).addEventListener('change', (e) => applyIpscFormat({ [key]: e.target.value }));
-  });
   [
     ['inputCompetitionName', 'competitionName'],
     ['inputPlacement', 'placement'],
@@ -98,13 +89,18 @@ export function bindEditorEvents() {
     ['inputAwardResult', 'awardResult'],
     ['inputAwardMax', 'awardMax'],
     ['inputManualHitFactor', 'manualHitFactor'],
+    ['inputMatchPercent', 'matchPercent'],
+    ['inputStagePlacement', 'placement'],
+    ['inputStageParticipants', 'participants'],
+    ['inputStageMatchPercent', 'matchPercent'],
     ['inputShotCount', 'shotCount'],
     ['inputCompetitionReport', 'competitionReport']
   ].forEach(([id, field]) => {
     byId(id).addEventListener('input', (e) => updateCompetitionField(field, e.target.value));
   });
   // bereinigten Wert anzeigen
-  ['inputAwardResult', 'inputAwardMax', 'inputManualHitFactor'].forEach(id => byId(id).addEventListener('change', () => renderDisciplineUI()));
+  ['inputAwardResult', 'inputAwardMax', 'inputManualHitFactor', 'inputMatchPercent', 'inputStagePlacement', 'inputStageParticipants', 'inputStageMatchPercent',
+    'inputPlacement', 'inputParticipants'].forEach(id => byId(id).addEventListener('change', () => renderDisciplineUI()));
 
   // Setup: Waffe & Wertungsmodus (aus den Stammdaten)
   byId('selectWeapon').addEventListener('change', (e) => {
@@ -164,6 +160,7 @@ export function bindEditorEvents() {
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
     if (store.activeView !== 'editor' || store.activeTab !== 'hits') return;
+    if (!showsHitGrid()) return; // IPSC: Liste der Stages oder Stage ohne Ziele
     if (isShotPlotOpen()) return; // Trefferbild offen: Tasten nicht ins Raster tippen
 
     if (e.key === 'Backspace') { e.preventDefault(); handleBackspace(); return; }

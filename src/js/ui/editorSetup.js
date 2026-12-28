@@ -5,6 +5,7 @@ import { applyProfileToState, findProfileForState, ringMaxForProfile } from '../
 import { applyWeaponToState, findWeaponForState, getActiveCaliber, groupWeaponsByType } from '../core/weapons.js';
 import { countHits } from '../core/model.js';
 import { findRangeForState, getRangeMeterDistances } from '../core/ranges.js';
+import { countFilledStages, stageWords } from '../core/stages.js';
 import { store } from '../store.js';
 import { clearMismatchedAmmo, renderAmmoPresetsUI } from './ammo.js';
 import { renderDisciplineUI } from './discipline.js';
@@ -35,6 +36,7 @@ export function selectScoringProfileById(id) {
   if (!profile) return;
   const apply = () => {
     applyProfileToState(store.state, profile, store.targets);
+    store.activeStage = null;
     store.activeRound = 0;
     store.activeShot = 0;
     commitEditorChange();
@@ -44,10 +46,14 @@ export function selectScoringProfileById(id) {
   // Wechsel zwischen Ringen, IPSC und Fallscheiben: Treffer passen nicht mehr zusammen
   if (profile.mode !== store.state.scoringMode) {
     const hits = countHits(store.state.rounds);
+    const stages = countFilledStages(store.state);
+    const lost = stages ? `${plural(stages, `${stageWords(store.state).one} mit Ergebnis wird`, `${stageWords(store.state).many} mit Ergebnis werden`)} dabei entfernt.`
+      : `Die ${hits} eingetragenen Treffer werden dabei geleert.`;
     confirmHitLoss({
-      lost: hits,
+      lost: hits + stages,
       title: 'Wertungsart wechseln?',
-      message: `„${profile.name}“ nutzt ${{ ipsc: 'IPSC (Ziele)', plates: 'Fallscheiben (Treffer/Fehler)' }[profile.mode] || 'Ringe/Punkte (Runden)'}. Die ${hits} eingetragenen Treffer werden dabei geleert.`,
+      message: `„${profile.name}“ nutzt ${{ ipsc: 'IPSC (Stages)', plates: 'Fallscheiben (Treffer/Fehler)' }[profile.mode] || 'Ringe/Punkte (Runden)'}. ${lost}`,
+      okLabel: stages ? 'Entfernen' : 'Treffer entfernen',
       revert
     }, apply);
     return;

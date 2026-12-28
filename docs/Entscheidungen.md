@@ -56,9 +56,22 @@ welche Datei was macht in der [README](../README.md#struktur).
   `findProfileForState`, Zählen nur über `countSessionsWithProfile`. DryFire/Weiterbildung zählen nur bei gleicher ID (zeigen keine Wertung).
 - Ablauf bis 20 Runden × 30 Schuss (Nutzer 2026-12-26, vorher 20). Höchstens 10 Schuss je Zeile, in der Eingabe und im Ergebnisbild. Verworfen: im Ergebnisbild
   bei vielen Runden eine Zeile zu lassen, obwohl die Kacheln dort größer wären (z. B. 6 × 20). Datenformat 13, weil ältere App-Versionen ab dem 21. Schuss abschneiden.
+- **IPSC-Stages** (Nutzer 2026-12-28): ein Eintrag je Match oder Training, darin `stages` (`core/stages.js`; Bewerb „Stage“, Training „Durchgang“). Schuss und
+  Zeit genügen, Ziele, Treffer und Strafen sind freiwillig. Schüsse laut Zielen sind ein Vorschlag; eine eingetragene Zahl (von Hand, später Uhr) gilt überall.
+  - E1 A: Hit Factor je Stage auch von Hand, geht vor. E3 A: Ergebnisbild eine Zeile je Stage, bei einer Stage mit Treffern das Raster (verworfen: zusätzlich
+    ein Bild je Stage). E4 A: getrennt erfasste Einträge bleiben, kein Zusammenlegen.
+  - Kein „Ablauf festlegen“ bei IPSC: Eine Stage ohne Ziele ersetzt es. Alte Einträge: eine Stage mit ihren Werten, ohne Ablauf die Zeile „Gesamt“ mit der
+    Schusszahl. Umgewandelt wird beim Lesen (`getStages`), gespeichert erst beim nächsten Speichern des Eintrags: keine Änderung aller Einträge auf einmal.
+    Unvollständig eingetragene alte Treffer behalten ihre alte Schusszahl (Feld `shots`), damit sich Summen und Nachweis nicht ändern.
+  - `ipscTime`, `ipscNoShoots`, `ipscProcedurals` bleiben leer in jedem Eintrag stehen, sonst änderten sich alle anderen Einträge für den Abgleich.
+  - „Neuer Eintrag“ und Karten übernehmen Ziele nur, wenn es genau eine Stage gibt: Die Ziele eines Matches zählten sonst gleich als Schüsse.
+    „Als Vorlage“ übernimmt alle Stages.
+  - Datenformat 14, weil ältere App-Versionen die Stages verwerfen.
 
 ## Analyse
 
+- IPSC mit mehreren Stages: ein Wert je Eintrag, alle Punkte ÷ alle Zeiten der Stages mit Hit Factor und Zeit (Nutzer 2026-12-28, E2 A). Verworfen: ein Wert je Stage,
+  weil Stages zu verschieden sind.
 - Disziplin = Waffe + Kaliber + Distanz + Scheibe + Punkte (1–10 + X und 1–11 getrennt), beim Anzeigen aus dem Eintrag gebildet, keine eigenen Datenfelder (Nutzer 2026-12-25).
 - Kein Gesamt-% über Waffen oder Disziplinen. Munition sowie Training und Bewerb zählen zur selben Disziplin (Vergleichstabelle bzw. Umschalter).
 - Vergleich letzte 5 gegen 5 davor (6–9 Einträge: je die Hälfte).

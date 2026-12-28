@@ -218,7 +218,7 @@ describe('Angaben aus der Notiz', () => {
     const a = readNote('Waffe: CS2\nKaliber: K\nMunition: Geco 124\nWertung: ipsc minor\nAblauf: 8+4\nTreffpunkt: 13:30');
     expect(a).toMatchObject({ noteText: 'Treffpunkt: 13:30', noteProblems: [] });
     expect(facts(a)).toEqual(['Waffe: CZ Shadow 2 · 9 mm', 'Munition: Geco 124', 'Wertung: IPSC Minor', 'Ablauf: 8 Papierziele à 2 Treffer + 4 Stahlziele']);
-    expect(make(a)).toMatchObject({ weaponId: 'w1', weaponCaliber: '9 mm', ammoId: 'a1', scoringMode: 'ipsc', paperTargets: 8, steelTargets: 4 });
+    expect(make(a)).toMatchObject({ weaponId: 'w1', weaponCaliber: '9 mm', ammoId: 'a1', scoringMode: 'ipsc', stages: [{ paperTargets: 8, hitsPerPaper: 2, steelTargets: 4 }] });
   });
   it('Kaliber wählt bei einer Waffe mit mehreren; Distanz und Scheibe ohne Schlüssel', () => {
     const a = readNote('Waffe: Wechsler\nKaliber: 22\nDistanz: 25 m\nScheibe: P10', 'Training - FSV');
@@ -240,7 +240,7 @@ describe('Angaben aus der Notiz', () => {
   it('Schlüssel für IPSC (ohne Distanz) und Fallscheiben, auch im Titel und mit Ablauf (Nutzer 2026-12-26)', () => {
     const a = readNote('Bewerb 1: CS2-K-FSV-IPMI 8+4\nBewerb 2: CS2 – K – FSV – 10 – FS 2x6\nBewerb 3: CS2-K-FSV-25-IPMI');
     expect(a).toMatchObject({ noteText: '', noteProblems: [] });
-    expect(make(a, a.entries[0])).toMatchObject({ scoringMode: 'ipsc', scoringProfileId: 'sp_ipsc', weaponId: 'w1', weaponCaliber: '9 mm', rangeId: 'r1', distance: '', paperTargets: 8, steelTargets: 4 });
+    expect(make(a, a.entries[0])).toMatchObject({ scoringMode: 'ipsc', scoringProfileId: 'sp_ipsc', weaponId: 'w1', weaponCaliber: '9 mm', rangeId: 'r1', distance: '', stages: [{ paperTargets: 8, steelTargets: 4 }] });
     expect(make(a, a.entries[1])).toMatchObject({ scoringMode: 'plates', scoringProfileId: 'sp_plates', distance: '10m', roundsCount: 2, shotsPerRound: 6 });
     expect(a.entries[2].card.name).toBe('CS2-K-FSV-IPMI'); // Distanz zählt bei IPSC nicht
     expect(readNote('', 'Bewerb - CS2-K-FSV-IPMI - Cup')).toMatchObject({ problem: '', name: 'Cup', range: { id: 'r1' }, entries: [{ card: { profileId: 'sp_ipsc' } }] });

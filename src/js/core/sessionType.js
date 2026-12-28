@@ -20,16 +20,16 @@ const WITHOUT_FORMAT = Object.fromEntries(SESSION_TYPE_IDS.map(id => [
     : SESSION_TYPES[id]
 ]));
 
-// Art kann einen Ablauf haben (Häkchen „Ablauf festlegen“): Training, Bewerb
+// Art kann einen Ablauf haben (Häkchen „Ablauf festlegen“, bei IPSC Stages): Training, Bewerb
 export function canDefineFormat(state) {
   return SESSION_TYPES[getSessionType(state)].shooting;
 }
 
 // Wirksame Einstellungen der Art (Training/Bewerb ohne Ablauf: shooting = false, shotCount = true;
-// Bewerb ohne Ablauf: result = true)
+// Bewerb ohne Ablauf: result = true). IPSC hat immer Stages (core/stages.js) – das Häkchen gilt dort nicht.
 export function getSessionTypeConfig(state) {
   const type = getSessionType(state);
-  return state && state.withFormat === false ? WITHOUT_FORMAT[type] : SESSION_TYPES[type];
+  return state && state.withFormat === false && state.scoringMode !== 'ipsc' ? WITHOUT_FORMAT[type] : SESSION_TYPES[type];
 }
 
 export function getSessionTypeLabel(state) {

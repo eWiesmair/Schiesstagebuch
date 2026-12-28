@@ -145,15 +145,24 @@ list(6, i => add(12 + i * 24, {
   rounds: list(5, () => list(5, () => (rnd() < between(0.92, 0.62, i, 6) ? 'S' : 'M')))
 }));
 
-// IPSC: Hit Factor steigt (Zeit sinkt); 8 Papierziele à 2 Treffer, 4 Stahlziele
+// IPSC: Hit Factor steigt (Zeit sinkt); 8 Papierziele à 2 Treffer, 4 Stahlziele – im Match dazu drei weitere Stages
 const paperHit = () => { const n = rnd(); return n < 0.66 ? 'A' : n < 0.94 ? 'C' : n < 0.99 ? 'D' : 'M'; };
-list(6, i => add(10 + i * 27, {
-  ...createNewEditorState({
-    ...profile('sp_ipsc'), ...AT_RANGE, ...gun(P9), ...shells(A124), paperTargets: 8, hitsPerPaper: 2, steelTargets: 4,
-    ...(i === 2 ? cup('Demo-IPSC-Match', 9, 42, 'Stage 3, zwei Nachladevorgänge.') : {})
-  }),
-  rounds: [...list(8, () => [paperHit(), paperHit()]), ...list(4, () => ['S'])], ipscTime: around(between(17.5, 24, i, 6), 0.6, 2)
-}));
+const hitRows = (text) => text.split(' ').map(row => [...row]);
+const MATCH_STAGES = [
+  { name: 'Nur Stahl', steelTargets: 8, rounds: hitRows('S S S S S S S S'), shots: 9, time: 7.94 },
+  { name: 'Lange Bahn', paperTargets: 14, steelTargets: 2, rounds: hitRows('AA AA AC AA CC AA AA CA AA AC AA AC AA AA S S'), time: 26.1 },
+  { name: 'Tisch', shots: 12, time: 9.87 } // nur Schuss und Zeit
+];
+list(6, i => {
+  const stage = {
+    name: i === 2 ? 'Türrahmen' : '', paperTargets: 8, hitsPerPaper: 2, steelTargets: 4,
+    rounds: [...list(8, () => [paperHit(), paperHit()]), ...list(4, () => ['S'])], time: around(between(17.5, 24, i, 6), 0.6, 2)
+  };
+  add(10 + i * 27, createNewEditorState({
+    ...profile('sp_ipsc'), ...AT_RANGE, ...gun(P9), ...shells(A124), stages: i === 2 ? [stage, ...MATCH_STAGES] : [stage],
+    ...(i === 2 ? { ...cup('Demo-IPSC-Match', 9, 42, 'Lange Bahn: zwei Nachladevorgänge.'), matchPercent: 71.4 } : {})
+  }));
+});
 
 // DryFire mit MantisX
 const PROBLEMS = ['GREAT SHOT', 'GREAT SHOT', 'GREAT SHOT', 'PUSHING', 'HEELING', 'TIGHTENING GRIP'];

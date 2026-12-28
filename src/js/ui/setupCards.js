@@ -2,7 +2,7 @@
 // per Kopf auf- und zuklappbar. Standard: alle offen – beim Öffnen/Neuanlegen eines Eintrags wieder alle offen;
 // zugeklappte Karten bleiben zu, solange man zwischen Treffer und Setup wechselt.
 // Zugeklappt zeigt der Kopf eine Kurzinfo (Pille wie in den Einstellungen), offen die Knöpfe (z. B. „Stammdaten“).
-import { awardResultUnit } from '../core/competition.js';
+import { awardResultUnit, formatMatchPercent } from '../core/competition.js';
 import { findProfileForState } from '../core/profiles.js';
 import { getWeaponLabel } from '../core/model.js';
 import { findRangeForState } from '../core/ranges.js';
@@ -73,7 +73,7 @@ export function getSetupCardSummaries(st, { ranges = [], profiles = [] } = {}) {
       : `${formatPlain(st.awardResult)}${filled(st.awardMax) ? ` / ${formatPlain(st.awardMax)}` : ''} ${awardResultUnit(st)}`;
   }
   const manualHf = isIpsc && filled(st.manualHitFactor) ? `HF ${formatPlain(st.manualHitFactor)}` : '';
-  const result = [placement, award, manualHf].filter(Boolean).join(' · ');
+  const result = [placement, formatMatchPercent(st), award, manualHf].filter(Boolean).join(' · ');
 
   const sensor = st.sensor ? plural(filledRuns(st.sensorRuns).length, 'Durchgang', 'Durchgänge') : 'Aus';
 

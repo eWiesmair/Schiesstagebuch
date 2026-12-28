@@ -4,6 +4,7 @@ import {
   clearRows, cloneSessionToEditor, countHitsOutside, createEmptyRounds, createNewEditorState, getShotsFired, getSlotColumns, pickTemplateFields, getTargetPlan, normalizeRounds,
   normalizeShotCount, reshapeIpscRows, resolveFormat
 } from '../src/js/core/model.js';
+import { computeStatistics } from '../src/js/core/stats.js';
 
 describe('Treffer-Raster', () => {
   it('legt standardmäßig 10 × 5 leere Schüsse an', () => {
@@ -45,11 +46,10 @@ describe('Ablauf je Wertung', () => {
     expect(resolveFormat({ scoringMode: 'rings', roundsCount: 2, shotsPerRound: 31 })).toMatchObject({ shotsPerRound: 30 });
   });
 
-  it('IPSC: Papierziele (Standard 10 à 2 Treffer) und Stahlziele (Standard 0)', () => {
-    expect(resolveFormat({ scoringMode: 'ipsc' })).toMatchObject({ paperTargets: 10, hitsPerPaper: 2, steelTargets: 0, roundsCount: 10, shotsPerRound: 2 });
+  it('IPSC: Papierziele à 2 Treffer und Stahlziele, ohne Angabe keine (Ziele sind freiwillig)', () => {
+    expect(resolveFormat({ scoringMode: 'ipsc' })).toMatchObject({ paperTargets: 0, hitsPerPaper: 2, steelTargets: 0, roundsCount: 0 });
     expect(resolveFormat({ scoringMode: 'ipsc', paperTargets: 99, hitsPerPaper: 9, steelTargets: 99 }))
       .toMatchObject({ paperTargets: 30, hitsPerPaper: 3, steelTargets: 20, roundsCount: 50 });
-    expect(resolveFormat({ scoringMode: 'ipsc', paperTargets: 0, steelTargets: 0 })).toMatchObject({ paperTargets: 1, roundsCount: 1 });
   });
 
   it('plant Papier- vor Stahlzielen mit eigener Trefferzahl', () => {
@@ -105,9 +105,10 @@ describe('Eintrag', () => {
 
   it('normalisiert IPSC-Zeit und Strafen (nur bei IPSC)', () => {
     const s = cloneSessionToEditor({ scoringMode: 'ipsc', ipscTime: '18,537', ipscNoShoots: '2', ipscProcedurals: 300 });
-    expect(s).toMatchObject({ ipscTime: 18.54, ipscNoShoots: 2, ipscProcedurals: 99 });
-    expect(cloneSessionToEditor({ scoringMode: 'ipsc', ipscTime: 'abc' }).ipscTime).toBe('');
-    expect(cloneSessionToEditor({ scoringMode: 'ipsc', ipscTime: '0' }).ipscTime).toBe('');
+    expect(s.stages).toMatchObject([{ time: 18.54, noShoots: 2, procedurals: 99 }]); // Format bis 13: eine Stage
+    expect(s).toMatchObject({ ipscTime: '', ipscNoShoots: 0, ipscProcedurals: 0, rounds: [] });
+    const time = (value) => cloneSessionToEditor({ scoringMode: 'ipsc', stages: [{ time: value }] }).stages[0].time;
+    expect(['18,537', 'abc', '0'].map(time)).toEqual([18.54, '', '']);
     expect(cloneSessionToEditor({ ipscTime: '12', ipscNoShoots: 3 })).toMatchObject({ ipscTime: '', ipscNoShoots: 0 });
   });
 
@@ -163,11 +164,12 @@ describe('Arten ohne Schussdaten', () => {
     expect(st).toMatchObject({ withFormat: false, shotCount: 50, ammo: 'S&B', distance: '25m', weaponName: 'Glock 17' });
     expect(st.rounds.flat().every(t => t === '')).toBe(true);
     expect(getShotsFired(st, 0)).toBe(50);
-    // IPSC-Bewerb ohne Ablauf: weder Zeit/Strafen noch Hit Factor von Hand
+    // IPSC: kein Häkchen mehr – ohne Ablauf wird zur Zeile „Gesamt“ mit der Schusszahl
     const ipsc = cloneSessionToEditor({
-      sessionType: 'competition', scoringMode: 'ipsc', withFormat: false, ipscTime: '12', ipscNoShoots: 2, manualHitFactor: '5,1', placement: 3
+      sessionType: 'competition', scoringMode: 'ipsc', withFormat: false, ipscTime: '12', ipscNoShoots: 2, shotCount: 60, placement: 3
     });
-    expect(ipsc).toMatchObject({ withFormat: false, ipscTime: '', ipscNoShoots: 0, manualHitFactor: '', placement: 3 });
+    expect(ipsc).toMatchObject({ withFormat: true, shotCount: '', placement: 3, stages: [{ name: 'Gesamt', shots: 60, time: '', noShoots: 0, paperTargets: 0 }] });
+    expect(getShotsFired(ipsc, computeStatistics(ipsc).totalShots)).toBe(60);
     // fehlende Angabe (ältere Einträge) = mit Ablauf; Arten ohne Schussdaten haben kein Häkchen
     expect(cloneSessionToEditor({ ...base }).withFormat).toBe(true);
     expect(cloneSessionToEditor({ ...base, withFormat: true, shotCount: 50 }).shotCount).toBe('');

@@ -301,7 +301,7 @@ test('Karten für IPSC (ohne Distanz) und Fallscheiben: anlegen, QR-Code, Treffe
   await go(page, '#start?karte=G17-9-TN-IPMI');
   await visible(page, 'viewEditor');
   await expect(page.locator('#toast')).toContainText('Karte G17-9-TN-IPMI: neuer Eintrag vorbereitet');
-  await expect(page.locator('#ipscScoreCard')).toBeVisible();
+  await expect(page.locator('#stageListPanel')).toBeVisible();
   await go(page, shots('G17-9-TN-IPMI'));
   await expect(page.locator('#toast')).toContainText('nur mit Ringscheibe');
   await expect(page.locator('#shotPlotModal')).toBeHidden();

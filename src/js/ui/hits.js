@@ -1,25 +1,31 @@
-// Treffer-Raster, Tastenfeld und Treffer-Eingabe.
-import { IPSC_NOT_SCORED, IPSC_POINTS, IPSC_TILE_STYLES, MAX_IPSC_PENALTY_COUNT } from '../core/constants.js';
-import { formatHitFactor, formatSeconds } from '../core/format.js';
-import { getSlotColumns, getTargetPlan, normalizeIpscTime } from '../core/model.js';
+// Treffer-Raster, Tastenfeld und Treffer-Eingabe – für den Eintrag bzw. bei IPSC für die geöffnete Stage (ui/activeStage.js).
+import { IPSC_NOT_SCORED, IPSC_POINTS, IPSC_TILE_STYLES } from '../core/constants.js';
+import { getSlotColumns, getTargetPlan } from '../core/model.js';
 import { getKeypadTokens as keypadTokensFor, getRingMax, getRowLabel, getTileStyle, isPlates, tokenForKey } from '../core/scoring.js';
 import { isShootingSession } from '../core/sessionType.js';
 import { getPlotFace } from '../core/shotPlot.js';
-import { computeStatistics, getCurrentRounds } from '../core/stats.js';
+import { computeStatistics } from '../core/stats.js';
 import { store } from '../store.js';
+import { getHitsState } from './activeStage.js';
 import { byId } from './dom.js';
 import { markDirty } from './draft.js';
 import { renderCanvas } from './preview.js';
 import { applyTileStyle, buildRoundRow } from './roundsGrid.js';
+import { renderStagesUI, showsHitGrid } from './stages.js';
 
-const rowLength = (r) => (getCurrentRounds(store.state)[r] || []).length;
-const activeRowKind = () => (getTargetPlan(store.state)[store.activeRound] || { kind: 'round' }).kind;
+const rowLength = (r) => (getHitsState().rounds[r] || []).length;
+const activeRowKind = () => (getTargetPlan(getHitsState())[store.activeRound] || { kind: 'round' }).kind;
 
+/** Reiter „Treffer“ bzw. „Stages“ zeichnen: Stages (IPSC), Raster und Tastenfeld */
 export function renderRoundsUI() {
+  renderStagesUI();
+  renderShotPlotButton();
   const container = byId('roundsList');
-  const rounds = getCurrentRounds(store.state);
-  const plan = getTargetPlan(store.state);
-  const stats = computeStatistics(store.state);
+  if (!showsHitGrid()) { container.innerHTML = ''; return; }
+  const view = getHitsState();
+  const { rounds } = view;
+  const plan = getTargetPlan(view);
+  const stats = computeStatistics(view);
   const ringMax = getRingMax(store.state);
   const cols = getSlotColumns(rounds);
   container.innerHTML = '';
@@ -39,40 +45,6 @@ export function renderRoundsUI() {
     `${getRowLabel(current).long} • ${slotName} ${store.activeShot + 1} / ${rowLength(store.activeRound)}`;
   byId('btnKeyNextRoundLabel').textContent = isIpscMode ? 'Nächstes Ziel' : 'Nächste Runde';
   renderKeypadUI();
-  renderIpscScoreCard(stats);
-  renderShotPlotButton();
-}
-
-// IPSC: Zeit, No-Shoots, Verfahrensfehler und das Ergebnis nach Strafen (stats: schon berechnete Kennzahlen)
-export function renderIpscScoreCard(stats = null) {
-  const isIpscMode = store.state.scoringMode === 'ipsc';
-  byId('ipscScoreCard').classList.toggle('hidden', !isIpscMode);
-  if (!isIpscMode) return;
-  const timeEl = byId('inputIpscTime');
-  if (document.activeElement !== timeEl) timeEl.value = store.state.ipscTime === '' ? '' : formatSeconds(store.state.ipscTime);
-  document.querySelectorAll('[data-value-for]').forEach(el => { el.textContent = String(store.state[el.dataset.valueFor] || 0); });
-
-  const st = stats || computeStatistics(store.state);
-  const parts = [`${st.misses} M`, `${st.noShoots} NS`, `${st.procedurals} VF`].join(' • ');
-  const hfNote = st.hitFactorManual ? ' <span class="text-slate-500">(von Hand, im Setup)</span>'
-    : (st.time ? '' : ' <span class="text-slate-500">(Zeit eintragen)</span>');
-  byId('ipscScoreSummary').innerHTML =
-    `Treffer ${st.hitPoints} − Strafen ${st.penalties} <span class="text-slate-500">(${parts})</span> = <strong class="text-gold-300">${st.totalScore} Pkt.</strong>` +
-    ` • Hit Factor <strong class="text-gold-300">${formatHitFactor(st.hitFactor)}</strong>${hfNote}`;
-}
-
-export function setIpscTime(raw) {
-  store.state.ipscTime = normalizeIpscTime(raw);
-  markDirty();
-  renderCanvas();
-  renderIpscScoreCard();
-}
-
-export function stepIpscPenalty(field, delta) {
-  store.state[field] = Math.max(0, Math.min(MAX_IPSC_PENALTY_COUNT, (Number(store.state[field]) || 0) + delta));
-  markDirty();
-  renderCanvas();
-  renderIpscScoreCard();
 }
 
 // Tasten der aktiven Zeile (core/scoring.js)
@@ -127,7 +99,7 @@ export function renderKeypadUI() {
 }
 
 export function selectSlot(r, s, scrollIntoView = false) {
-  const rows = getCurrentRounds(store.state).length;
+  const rows = getHitsState().rounds.length;
   store.activeRound = Math.max(0, Math.min(rows - 1, r));
   store.activeShot = Math.max(0, Math.min(rowLength(store.activeRound) - 1, s));
   renderRoundsUI();
@@ -140,7 +112,7 @@ export function selectSlot(r, s, scrollIntoView = false) {
 // Nächstes Feld (am Zeilenende in die nächste Zeile)
 export function stepForward() {
   if (store.activeShot < rowLength(store.activeRound) - 1) store.activeShot += 1;
-  else if (store.activeRound < getCurrentRounds(store.state).length - 1) { store.activeRound += 1; store.activeShot = 0; }
+  else if (store.activeRound < getHitsState().rounds.length - 1) { store.activeRound += 1; store.activeShot = 0; }
 }
 
 export function stepBack() {
@@ -150,7 +122,7 @@ export function stepBack() {
 
 export function handleHitInput(token) {
   if (!getKeypadTokens().includes(token)) return; // z. B. "A" auf einem Stahlziel
-  const rounds = getCurrentRounds(store.state);
+  const rounds = getHitsState().rounds;
   rounds[store.activeRound][store.activeShot] = token;
   stepForward();
   markDirty();
@@ -174,7 +146,7 @@ function dropShotPlot(r, s) {
 }
 
 export function handleBackspace() {
-  const rounds = getCurrentRounds(store.state);
+  const rounds = getHitsState().rounds;
   if (rounds[store.activeRound][store.activeShot] === '') stepBack();
   rounds[store.activeRound][store.activeShot] = '';
   dropShotPlot(store.activeRound, store.activeShot);
@@ -184,7 +156,7 @@ export function handleBackspace() {
 }
 
 export function handleClearSlot() {
-  getCurrentRounds(store.state)[store.activeRound][store.activeShot] = '';
+  getHitsState().rounds[store.activeRound][store.activeShot] = '';
   dropShotPlot(store.activeRound, store.activeShot);
   markDirty();
   renderCanvas();
@@ -192,6 +164,6 @@ export function handleClearSlot() {
 }
 
 export function handleNextRound() {
-  const rows = getCurrentRounds(store.state).length;
+  const rows = getHitsState().rounds.length;
   selectSlot(store.activeRound < rows - 1 ? store.activeRound + 1 : 0, 0, true);
 }

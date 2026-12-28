@@ -1,10 +1,11 @@
 // Stammdaten Wertungsmodi: Wertung (Ringe/Punkte, IPSC, Fallscheiben), Zielscheiben-Icon, bei Ringwertung Scheibe und Punkte
 // (Regeln: core/targets.js resolveScoring), Darstellung; dazu die Übernahme in einen Eintrag und die Standard-Wertungsmodi der Vorlage.
 import { cleanText } from './format.js';
-import { cloneSessionToEditor, defaultTargetType } from './model.js';
+import { cloneSessionToEditor, defaultTargetType, renormalizeState } from './model.js';
 import { getRingMax, normalizeScoringMode } from './scoring.js';
 import { resolveSessionScoring } from './scoringSplit.js';
 import { getSessionTypeConfig } from './sessionType.js';
+import { usesStages } from './stages.js';
 import { defaultTargets, describeScoredTarget, resolveScoring, sanitizeTargetList } from './targets.js';
 import { createId, sanitizeList } from './util.js';
 
@@ -145,6 +146,7 @@ export function ringMaxForProfile(state, profile, targets = []) {
 // (Ringe, IPSC, Fallscheiben), passen die Treffer nicht mehr: Ablauf und Treffer starten neu.
 export function applyProfileToState(state, profile, targets = []) {
   if (!profile) return state;
+  const hadStages = usesStages(state);
   const modeChanged = normalizeScoringMode(state.scoringMode) !== profile.mode;
   const sheet = getProfileTarget(profile, targets);
   state.scoringProfileId = profile.id;
@@ -160,8 +162,11 @@ export function applyProfileToState(state, profile, targets = []) {
   if (modeChanged) {
     state.rounds = [];
     ['roundsCount', 'shotsPerRound', 'paperTargets', 'hitsPerPaper', 'steelTargets'].forEach(k => { state[k] = undefined; });
+    ['stages', 'matchPercent'].forEach(k => { delete state[k]; });
+    // Training/Bewerb von oder zu IPSC: Gesamtringe und Hit Factor sind nicht umrechenbar
+    if (hadStages || usesStages(state)) Object.assign(state, { awardResult: '', awardMax: '', manualHitFactor: '' });
   }
-  return Object.assign(state, cloneSessionToEditor(state));
+  return renormalizeState(state);
 }
 
 /**
@@ -173,7 +178,7 @@ export function applyTargetToState(state, target, { innerScoring = '', profiles 
     .filter(p => p.mode === 'rings' && p.targetId === target.id && (!innerScoring || p.innerScoring === innerScoring))
     .sort((a, b) => (b.innerScoring === 'x') - (a.innerScoring === 'x') || (b.targetType === 'target') - (a.targetType === 'target'));
   if (profile) return applyProfileToState(state, profile, targets);
-  return Object.assign(state, cloneSessionToEditor({
-    ...state, scoringProfileId: '', scoringMode: 'rings', targetType: 'target', target: { ...target }, innerScoring: innerScoring || 'x'
-  }));
+  return renormalizeState(state, {
+    scoringProfileId: '', scoringMode: 'rings', targetType: 'target', target: { ...target }, innerScoring: innerScoring || 'x'
+  });
 }

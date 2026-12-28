@@ -29,7 +29,10 @@ describe('Wertungsmodi', () => {
     const st = createNewEditorState({ distance: '25m', roundsCount: 4, shotsPerRound: 3 });
     st.rounds[0] = ['10', '9', '8'];
     applyProfileToState(st, sanitizeScoringProfile({ name: 'IPSC', mode: 'ipsc' }));
-    expect(st).toMatchObject({ scoringMode: 'ipsc', distance: '', roundsCount: 10, shotsPerRound: 2 });
+    expect(st).toMatchObject({ scoringMode: 'ipsc', distance: '', rounds: [], stages: [{ paperTargets: 0, steelTargets: 0, shots: '' }] });
+    applyProfileToState(st, sanitizeScoringProfile({ name: 'Ringe', mode: 'rings' })); // und zurück: keine Stages mehr
+    expect(st).toMatchObject({ scoringMode: 'rings', roundsCount: 10, shotsPerRound: 5 });
+    expect(st).not.toHaveProperty('stages');
     expect(countHits(st.rounds)).toBe(0);
   });
 

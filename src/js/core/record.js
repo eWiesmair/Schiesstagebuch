@@ -7,6 +7,7 @@ import { cloneSessionToEditor, getCountedShots, getWeaponLabel } from './model.j
 import { describeFederation, describeMembership } from './people.js';
 import { findRangeForState } from './ranges.js';
 import { describeFormat, describeScoring } from './scoring.js';
+import { getStages, isShotCountKnown, usesStages } from './stages.js';
 import { chronological, getSessionSummary } from './session.js';
 import { getSessionType, getSessionTypeConfig, isCountedSession } from './sessionType.js';
 
@@ -209,10 +210,10 @@ export function summarizeActivity(sessions, todayIso) {
 // Kurz- oder Langwaffe aus der Waffenart des Eintrags
 export const weaponCategory = (icon) => (icon === 'ar' || icon === 'precision' ? 'Langwaffe' : 'Kurzwaffe');
 
-// Ohne erfasste Treffer kein Ergebnis (statt „0 / 500“); IPSC-Bewerb mit Hit Factor von Hand zeigt diesen
+// Ohne erfasste Treffer kein Ergebnis (statt „0 / 500“); IPSC zeigt den Hit Factor (berechnet oder von Hand)
 const resultText = (ed, st) => {
-  if (!st.totalShots && !st.hitFactorManual) return '';
-  return ed.scoringMode === 'ipsc' ? `HF ${formatHitFactor(st.hitFactor)}` : `${st.totalScore} / ${st.maxTotal}`;
+  if (ed.scoringMode === 'ipsc') return st.hitFactor === null ? '' : `HF ${formatHitFactor(st.hitFactor)}`;
+  return st.totalShots ? `${st.totalScore} / ${st.maxTotal}` : '';
 };
 
 /**
@@ -258,7 +259,7 @@ export function buildRecordData(sessions, { from, to }, { profiles = [], ranges 
       distance: cfg.distance && ed.scoringMode !== 'ipsc' ? ed.distance.trim() : '',
       // Weiterbildung, ohne Ablauf: Schusszahl von Hand; Siegerehrung ohne Schuss (Cup-Runden sind als Bewerbe erfasst)
       shots: getCountedShots(ed, st.totalShots),
-      shotsKnown: Boolean(cfg.counted && (cfg.shooting || (cfg.shotCount && ed.shotCount !== ''))),
+      shotsKnown: Boolean(cfg.counted && (usesStages(ed) ? getStages(ed).some(isShotCountKnown) : cfg.shooting || (cfg.shotCount && ed.shotCount !== ''))),
       // Siegerehrung wie Training ohne Einheit ("1124 / 1200"), IPSC mit "HF"
       result: cfg.shooting ? resultText(ed, st) : formatAwardResult(ed, { withUnit: ed.scoringMode === 'ipsc' }),
       placement: formatPlacement(ed)
