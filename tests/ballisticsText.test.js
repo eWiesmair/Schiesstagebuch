@@ -4,7 +4,7 @@ import { holdOutput } from '../src/js/core/ballistics/hold.js';
 import { drawableReticle, markScale } from '../src/js/core/ballistics/reticleDraw.js';
 import {
   baseValueText, bdcText, clickText, dirMark, dopeCalcText, dopePointText, heightCauseText, holdBoxText, holdOnlyText, holdTag,
-  holdText, magText, markTag, pointsText, sideCauseText, signed, truingValueText, turretBoxText, turretClicksText, turretTag, windShortText
+  holdText, magText, markTag, pointsText, sideCauseText, signed, truingValueText, turretBoxText, turretClicksText, turretTag, windShortText, huntMagText
 } from '../src/js/core/ballistics/text.js';
 import { OPTIC_CATALOG, sanitizeOptic } from '../src/js/core/optics.js';
 
@@ -69,20 +69,26 @@ describe('Schilder am X', () => {
 describe('Ergebnis-Kästen', () => {
   it('Turm: Klicks mit Winkel und cm, bleibt auf Null', () => {
     const o = turret(row(3, -0.2));
-    expect(turretBoxText('Höhe', o.elevation)).toEqual({ title: 'Höhe · Turm', big: '▲ 30', sub: 'Klicks hoch · 3,0 mrad · 30 cm', bdc: null });
-    expect(turretBoxText('Seite', o.windage, true)).toMatchObject({ title: 'Seite · Turm', big: 'L 2', sub: 'Klicks links · 0,2 mrad · 2 cm' });
-    expect(turretBoxText('Höhe', turret(row(0)).elevation)).toMatchObject({ big: '0', sub: 'Klicks · bleibt auf Null' });
+    // „Klicks“ in der großen Zeile, weil die Details zugeklappt sein können (Nutzer 2026-12-29, E1 A)
+    expect(turretBoxText('Höhe', o.elevation)).toEqual({ title: 'Höhe · Turm', big: '▲ 30 Klicks', sub: 'hoch · 3,0 mrad · 30 cm', bdc: null, keep: false });
+    expect(turretBoxText('Seite', o.windage, true)).toMatchObject({ title: 'Seite · Turm', big: 'L 2 Klicks', sub: 'links · 0,2 mrad · 2 cm' });
+    expect(turretBoxText('Höhe', turret(row(0)).elevation)).toMatchObject({ big: '0 Klicks', sub: 'bleibt auf Null' });
   });
 
   it('Turm ohne Klickwert: nur Winkel', () => {
     const o = turret(row(-1.2, 0), NO_CLICK);
-    expect(turretBoxText('Höhe', o.elevation)).toMatchObject({ big: '1,2', sub: 'mrad tief · 12 cm' });
-    expect(turretBoxText('Seite', o.windage, true)).toMatchObject({ big: '0', sub: 'mrad · bleibt auf Null' });
+    expect(turretBoxText('Höhe', o.elevation)).toMatchObject({ big: '1,2 mrad', sub: 'tief · 12 cm' });
+    expect(turretBoxText('Seite', o.windage, true)).toMatchObject({ big: '0 mrad', sub: 'bleibt auf Null' });
   });
 
   it('Turm am Zero-Stop: Anschlag und Rest', () => {
     expect(turretBoxText('Höhe', turret(row(9), RANGER).elevation))
-      .toMatchObject({ big: '▲ 74', sub: 'Klicks hoch bis zum Anschlag (Zero-Stop) · Rest 1,6 mrad ≈ 16 cm höher halten' });
+      .toMatchObject({ big: '▲ 74 Klicks', sub: 'bis zum Anschlag (Zero-Stop) · Rest 1,6 mrad ≈ 16 cm höher halten', keep: true });
+  });
+
+  it('Jagdabsehen: Vergrößerung zeigt, wo die Balkenspitzen liegen', () => {
+    expect(huntMagText({ line: 0.042, post: 0.2, gap: 8, dot: 0.037 }))
+      .toBe('Balkenspitzen bei 4,0 mrad (40 cm/100 m) · Haltewerte gelten bei jeder Vergrößerung');
   });
 
   it('Absehen: Marke und Treffer ohne Korrektur liegen auf derselben Seite', () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { holdOutput } from '../src/js/core/ballistics/hold.js';
 import {
-  autoHalf, drawableReticle, markCaption, markOutside, markScale, outsideAdvice, reticleExtent, reticleMark, reticleSvg, reticleViews, viewFrame
+  autoHalf, drawableReticle, huntSubtensions, markCaption, markOutside, markScale, outsideAdvice, reticleExtent, reticleMark, reticleSvg, reticleViews, viewFrame
 } from '../src/js/core/ballistics/reticleDraw.js';
 import { OPTIC_CATALOG, sanitizeOptic } from '../src/js/core/optics.js';
 import { MOA_PER_MRAD } from '../src/js/core/shotPlot.js';
@@ -19,10 +19,14 @@ const CUSTOM_MOA = sanitizeOptic({ id: 'opt_moa', name: 'Testoptik MOA', focalPl
 const ROW = { range: 200, upMrad: 1.5, rightMrad: 0.6 };
 
 describe('Was gezeichnet wird', () => {
-  it('Katalog-Absehen mit Haltemarken, eigenes als Hilfsraster, 4A-I gar nicht', () => {
+  it('Katalog-Absehen mit Haltemarken, 4A-I nach Abdeckmaßen, eigenes als Hilfsraster', () => {
     expect(drawableReticle(PARAGON)).toMatchObject({ kind: 'vpa2', unit: 'mrad', name: 'VPA-2 MIL' });
     expect(drawableReticle(CONSTANTINE)).toMatchObject({ kind: 'vco1', unit: 'mrad' });
-    expect(drawableReticle(RANGER)).toBeNull();
+    // 4A-I (SFP): Abdeckmaße ~ 1 / Vergrößerung, ohne Angabe bei der größten (18×)
+    expect(drawableReticle(RANGER)).toMatchObject({ kind: 'hunt', unit: 'mrad', name: '4A-I', mag: 18 });
+    expect(drawableReticle(RANGER).sub).toEqual({ line: 0.042, post: 0.2, gap: 8, dot: 0.037 });
+    expect(drawableReticle(RANGER, 3).sub).toEqual({ line: 0.25, post: 1.2, gap: 48, dot: 0.22 });
+    expect(huntSubtensions(drawableReticle(RANGER).reticle, 6).gap).toBe(24);
     expect(drawableReticle(CUSTOM_MIL)).toMatchObject({ kind: 'grid', unit: 'mrad' });
     expect(drawableReticle(CUSTOM_MOA)).toMatchObject({ kind: 'grid', unit: 'moa' });
     expect(drawableReticle(null)).toBeNull();
@@ -149,6 +153,12 @@ describe('Ansichten', () => {
     // andere Absehen: Ausschnitt um das X
     expect(viewFrame(drawableReticle(CONSTANTINE), 'auto', { x: 0, y: 6 })).toEqual({ cx: 0, cy: 0, half: autoHalf({ x: 0, y: 6 }), glass: null });
   });
+
+  it('4A-I: Balkenspitzen und X im Bild – bei 18× eng, bei 3× weit (höchstens 40 mrad)', () => {
+    expect(viewFrame(drawableReticle(RANGER, 18), 'auto', { x: 0, y: 1.6 })).toEqual({ cx: 0, cy: 0, half: 5.2, glass: null });
+    expect(viewFrame(drawableReticle(RANGER, 3), 'auto', { x: 0, y: 1.6 }).half).toBe(30);
+    expect(viewFrame(drawableReticle(RANGER, 18), 'auto', { x: 0, y: 9 }).half).toBeCloseTo(autoHalf({ x: 0, y: 9 }), 6);
+  });
 });
 
 describe('SVG', () => {
@@ -166,6 +176,17 @@ describe('SVG', () => {
     expect(svg).toContain('data-mark="x" data-x="-0.6" data-y="1.5"');
     expect(svg).toContain('aria-label="Absehen VPA-2 MIL mit Haltepunkt"');
     expect(svg).toContain('clipPath id="t1-clip"');
+  });
+
+  it('4A-I: Kreuz, drei Balken ab den Balkenspitzen, Leuchtpunkt, X „frei halten“', () => {
+    const o = holdOutput({ range: 300, upMrad: 1.6, rightMrad: 0 }, RANGER, { mode: 'reticle' });
+    const svg = reticleSvg(drawableReticle(RANGER, 18), { mark: reticleMark(o), half: 6, id: 't4' });
+    expect(svg).toContain('data-kind="hunt"');
+    expect(svg).toContain('aria-label="Absehen 4A-I mit Haltepunkt"');
+    expect(svg).toContain('data-mark="x" data-x="0" data-y="1.6"');
+    // rechter und unterer Balken beginnen an der Spitze (4 mrad bei 18×)
+    expect(svg).toContain('<rect x="4" y="-0.1"');
+    expect(svg).toContain('<rect x="-0.1" y="4"');
   });
 
   it('Verschobener Ausschnitt (Zoom im Vollbild)', () => {

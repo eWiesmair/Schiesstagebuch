@@ -1,5 +1,5 @@
-// Absehen als Grafik (Phase 2): Katalog-Absehen mit Haltemarken (VPA-2, VCO-1) bzw. ein Hilfsraster für eigene
-// Absehen, dazu das X = die Stelle des Absehens, die aufs Ziel gelegt wird.
+// Absehen als Grafik (Phase 2): Katalog-Absehen mit Haltemarken (VPA-2, VCO-1, VEP-CDR), Jagdabsehen nach Abdeckmaßen
+// (4A-I) bzw. ein Hilfsraster für eigene Absehen, dazu das X = die Stelle des Absehens, die aufs Ziel gelegt wird.
 //
 // Koordinaten in Absehen-Einheiten (mrad bzw. MOA, wie im Glas abgelesen), x nach rechts, y nach unten.
 // Vorzeichen aus holdOutput: Höhe + = höher halten → X unter der Mitte (y > 0);
@@ -20,13 +20,15 @@ const NIGHT = { ink: '#dfe6ee', muted: '#8b97a8', illum: '#ff4d4d', mark: '#f5b5
 let pal = DAY;
 
 /**
- * Was sich zeichnen lässt: { kind: 'vpa2' | 'vco1' | 'grid', unit, name, reticle } oder null
- * (Absehen ohne Haltemarken wie 4A-I → nur Turm, keine Grafik). Eigene Absehen → Hilfsraster in der Optik-Einheit.
+ * Was sich zeichnen lässt: { kind: 'vpa2' | 'vco1' | 'cdr' | 'hunt' | 'grid', unit, name, reticle } oder null
+ * (Katalog-Absehen ohne Haltemarken und ohne Abdeckmaße → keine Grafik). Eigene Absehen → Hilfsraster in der Optik-Einheit.
+ * hunt (Jagdabsehen wie 4A-I, SFP ohne Marken): Abdeckmaße bei der Vergrößerung mag (fehlt = größte), dazu sub in mrad.
  */
-export function drawableReticle(optic) {
+export function drawableReticle(optic, mag = null) {
   if (!optic) return null;
   const r = findReticle(optic.reticleId);
   if (r) {
+    if (r.subtensions) return huntDrawable(r, optic, mag);
     if (r.holdMarks !== true) return null;
     if (r.id === 'vpa2') return { kind: 'vpa2', unit: r.unit, name: r.name, reticle: r };
     if (r.id === 'vco1-mil') return { kind: 'vco1', unit: r.unit, name: r.name, reticle: r };
@@ -35,6 +37,23 @@ export function drawableReticle(optic) {
   }
   const unit = opticReticle(optic).unit === 'moa' ? 'moa' : 'mrad';
   return { kind: 'grid', unit, name: optic.reticleName || 'Hilfsraster', reticle: null };
+}
+
+/**
+ * Abdeckmaße eines SFP-Jagdabsehens bei Vergrößerung mag in mrad (Strich, Balken, Abstand der Balkenspitzen, Punkt):
+ * Herstellerangabe in cm/100 m bei der kleinsten Vergrößerung, umgerechnet ~ 1 / Vergrößerung (1 cm/100 m = 0,1 mrad).
+ */
+export function huntSubtensions(reticle, mag) {
+  const { mags, cm100 } = reticle.subtensions;
+  const m = finite(mag) && mag > 0 ? mag : mags[mags.length - 1];
+  const at = (key) => r3((cm100[key][0] / 10) * (mags[0] / m));
+  return { line: at('A'), post: at('B'), gap: at('W'), dot: at('D') };
+}
+
+function huntDrawable(r, optic, mag) {
+  const max = finite(optic.magMax) ? optic.magMax : r.subtensions.mags[r.subtensions.mags.length - 1];
+  const m = finite(mag) && mag > 0 ? mag : max;
+  return { kind: 'hunt', unit: r.unit, name: r.name, reticle: r, mag: m, sub: huntSubtensions(r, m) };
 }
 
 // X aus der Ausgabe von holdOutput: nur Teile, die im Absehen gehalten werden (Turm-Teile sind gedreht → 0)
@@ -120,6 +139,11 @@ export function viewFrame(drawable, view = 'auto', focus = null) {
   if (drawable && drawable.kind === 'cdr') {
     const f = focus && finite(focus.x) && finite(focus.y) ? focus : { x: 0, y: 0 };
     return { cx: 0, cy: 0, half: r3(Math.max(drawable.reticle.tipOuter + 4, Math.abs(f.x) + 8, Math.abs(f.y) + 8)), glass: null };
+  }
+  // Jagdabsehen: X bzw. „ohne Korrektur“ und die Balkenspitzen im Bild (bei kleiner Vergrößerung weit draußen)
+  if (drawable && drawable.kind === 'hunt') {
+    const tips = drawable.sub.gap / 2;
+    return { cx: 0, cy: 0, half: r3(Math.max(autoHalf(focus, unit), Math.min(tips + Math.max(1.2, tips * 0.25), 40))), glass: null };
   }
   if (!drawable || drawable.kind !== 'vpa2') return { cx: 0, cy: 0, half: autoHalf(focus, unit), glass: null };
   const glass = 12.4;
@@ -326,6 +350,24 @@ function drawCdr(r, half) {
   return out;
 }
 
+// Jagdabsehen (4A-I): feines Kreuz, dicke Balken links/rechts/unten ab den Balkenspitzen, Leuchtpunkt in der Mitte
+function drawHunt(d, half) {
+  const { line: thin, post, gap, dot: dotD } = d.sub;
+  const tip = gap / 2;
+  const far = Math.max(half * 3, tip + 60);
+  const minW = half / 160; // im Bild nie dünner als ein Haarstrich
+  const t = Math.max(thin, minW);
+  const p = Math.max(post, minW * 2.5);
+  return [
+    rect(-far, -t / 2, 2 * far, t),
+    rect(-t / 2, -far, t, 2 * far),
+    rect(-far, -p / 2, far - tip, p),
+    rect(tip, -p / 2, far - tip, p),
+    rect(-p / 2, tip, p, far - tip),
+    dot(0, 0, Math.max(dotD / 2, half / 110), pal.illum)
+  ];
+}
+
 function drawGrid(unit, view) {
   const out = [];
   const k = unitScale(unit);
@@ -431,7 +473,7 @@ function drawMark(mark, view, size, o = {}) {
  * labels: Zahlen im VPA-2 ({ mode, factor }); marks: Schilder/„ohne Korrektur“ für drawMark.
  */
 // Kleine Vorschau eines Katalog-Absehens (Optik-Formular, Detailseite): Ausschnitt in mrad je Absehen-Art
-const PREVIEW_HALF = { vpa2: 11, cdr: 48 };
+const PREVIEW_HALF = { vpa2: 11, cdr: 48, hunt: 7 };
 export function reticlePreviewSvg(drawable, id) {
   return reticleSvg(drawable, { half: PREVIEW_HALF[drawable.kind] ?? 7, id });
 }
@@ -448,6 +490,7 @@ export function reticleSvg(drawable, {
   if (drawable.kind === 'vpa2') ({ body, top } = drawVpa2(drawable.reticle, h, labels));
   else if (drawable.kind === 'vco1') body = drawVco1(drawable.reticle, h);
   else if (drawable.kind === 'cdr') body = drawCdr(drawable.reticle, h);
+  else if (drawable.kind === 'hunt') body = drawHunt(drawable, h);
   else body = drawGrid(drawable.unit, view);
   const clip = `${id}-clip`;
   const aria = drawable.kind === 'grid' ? 'Hilfsraster' : `Absehen ${drawable.name}`;
