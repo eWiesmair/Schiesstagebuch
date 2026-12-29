@@ -12,6 +12,7 @@ import { cardFromKey, splitKeyFormat } from '../src/js/core/shortCodes.js';
 import { parseShotLink } from '../src/js/core/shotLink.js';
 import { MAX_PLOT_MM, normalizeCaliberMm } from '../src/js/core/shotPlot.js';
 import { sanitizeScoringProfileList } from '../src/js/core/profiles.js';
+import { SHARE_CATEGORIES, isShareFile, planSharedImport } from '../src/js/core/share.js';
 import { defaultTargets } from '../src/js/core/targets.js';
 import { parseWatchLink } from '../src/js/core/watchLink.js';
 
@@ -31,6 +32,7 @@ const wholeSection = (id) => {
 };
 const example = (id) => section(id).match(/data-app-link="([^"]+)"/)[1].replace(/&amp;/g, '&');
 const terms = (html) => [...html.matchAll(/<dt>([^<]+)<\/dt>/g)].map(m => m[1]);
+const unescape = (s) => s.replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 const codes = (html) => [...html.matchAll(/<code>([^<]+)<\/code>/g)].map(m => m[1]);
 
 describe('Schnittstellen', () => {
@@ -72,6 +74,22 @@ describe('Schnittstellen', () => {
     expect(section('apiStb1')).toContain(`${values.length} Werte je Kombination`);
   });
 
+  it('Stammdaten-Datei: Beispiel einlesbar, alle Listen und Felder genannt, private Felder nicht', () => {
+    const file = JSON.parse(unescape(section('apiShare').match(/<code[^>]*>([^<]+)/)[1]));
+    expect(isShareFile(file)).toBe(true);
+    const plan = planSharedImport({}, file);
+    expect(plan).toMatchObject([{ id: 'ranges', added: 1 }]);
+    expect(plan[0].incoming[0]).toMatchObject(file.customRanges[0]);
+    const cards = Object.fromEntries([...section('apiShare').matchAll(/<h3>([^<]+)<\/h3>\s*<dl>([\s\S]*?)<\/dl>/g)].map(m => [m[1], terms(m[2])]));
+    expect(cards.Aufbau).toEqual(['kind', 'schemaVersion', 'exportedAt', ...SHARE_CATEGORIES.map(c => c.key)]);
+    const sample = { name: 'Test', mode: 'rings', manufacturer: 'Test', ballistics: { bc: 0.1 } };
+    const names = { ranges: 'Schießstand', ammo: 'Munition', targets: 'Scheibe', profiles: 'Wertungsmodus', clubs: 'Verein' };
+    SHARE_CATEGORIES.forEach(c => {
+      const fields = Object.keys(c.sanitize([sample])[0]).filter(f => !c.privateFields.includes(f) && !(c.id === 'ammo' && f === 'name')); // Name der Munition ergibt sich
+      expect(cards[names[c.id]].slice().sort(), c.label).toEqual(fields.sort());
+    });
+  });
+
   it('CSV: Mit genau diesen Spalten erkennt der Import die Dateien', () => {
     const heads = codes(section('apiCsv')).map(t => t.replace(/, /g, ','));
     expect(heads.map(h => { const { kind, source } = parseMantisCsv(h); return `${source} ${kind}`; }))
@@ -87,11 +105,20 @@ describe('Hilfe an jeder Funktion', () => {
     const nav = fs.readFileSync(path.join(root, 'src/js/ui/settingsNav.js'), 'utf8');
     const pages = Object.fromEntries([...nav.matchAll(/^ {2}'?([\w-]+)'?: \{ section: '(\w+)'/gm)].map(m => [m[1], m[2]]));
     ['featureBallistics', 'featureAppointments', 'featureKi', 'featureMantis', 'featureLaser', 'garminIpsc', 'garminBallistics', 'masterCards',
-      'settingsConnections', 'connGithub', 'connCloud', 'settingsGithub', 'backupCloud'].forEach(id => {
+      'settingsConnections', 'connGithub', 'connCloud', 'settingsGithub', 'backupCloud', 'settingsData', 'settingsRestore', 'backupDevice', 'backupJson', 'settingsShare'].forEach(id => {
       const html = wholeSection(id);
       expect(html, id).toMatch(/data-settings-page="info-/);
     });
     [...template.matchAll(/data-settings-page="([^"]+)"/g)].forEach(([, page]) => expect(template, page).toContain(`<section id="${pages[page]}"`));
+  });
+
+  it('Anleitung zum Sichern nennt die Fristen des Codes', () => {
+    const read = (file, name) => Number(fs.readFileSync(path.join(root, 'src/js/core', file), 'utf8').match(new RegExp(`${name} = (\\d+)`))[1]);
+    const html = section('settingsInfoBackup');
+    expect(html).toContain(`nach ${read('storage.js', 'BACKUP_REMINDER_DAYS')} Tagen oder ${read('storage.js', 'BACKUP_REMINDER_ENTRIES')} Änderungen`);
+    expect(html).toContain(`seit ${read('storage.js', 'BACKUP_FAILED_DAYS')} Tagen nicht`);
+    expect(html).toContain(`Sie bleiben ${read('trash.js', 'TRASH_DAYS')} Tage`);
+    expect(html).toContain(`höchstens ${read('importUndo.js', 'IMPORT_UNDO_DAYS')} Tage`);
   });
 
   it('nennt nirgends einen KI-Anbieter', () => {

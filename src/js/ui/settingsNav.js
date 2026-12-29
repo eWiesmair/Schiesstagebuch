@@ -46,13 +46,14 @@ const SETTINGS_PAGES = {
   'garmin-ballistics': { section: 'garminBallistics', title: 'Garmin: Ballistik', parent: 'features', render: [renderWatchCopy] },
   home: { section: 'settingsHome', title: 'Startseite', render: [renderHomeOptions] },
   data: { section: 'settingsData', title: 'Daten & Sicherung', render: [renderDataPage] },
-  restore: { section: 'settingsRestore', title: 'Wiederherstellen', parent: 'data', render: [renderRestorePage, renderTrashSection, renderImportUndo], opened: openRestorePage },
+  restore: { section: 'settingsRestore', title: 'Wiederherstellen', parent: 'data', anywhere: true, render: [renderRestorePage, renderTrashSection, renderImportUndo], opened: openRestorePage },
   trash: { section: 'backupTrash', title: 'Papierkorb', parent: 'restore', render: [renderTrashSection] },
   device: { section: 'backupDevice', title: 'Dieses Gerät', parent: 'data', render: [renderDbCounts, renderDbSections, renderStorageStatus] },
   cloud: { section: 'backupCloud', title: 'Cloud-Abgleich', parent: 'data', render: [renderCloudSection] },
   github: { section: 'settingsGithub', title: 'GitHub-Backup', parent: 'data', render: [renderGithubPage] },
-  file: { section: 'backupJson', title: 'Datei', parent: 'data', render: [renderBackupStatus] },
-  share: { section: 'settingsShare', title: 'Weitergeben und laden', parent: 'data', render: [renderShareSelection, renderDemoImport] },
+  file: { section: 'backupJson', title: 'Backup-Datei', parent: 'data', render: [renderBackupStatus] },
+  share: { section: 'settingsShare', title: 'Teilen', parent: 'data', render: [renderShareSelection] },
+  template: { section: 'settingsTemplate', title: 'Vorlage und Demo-Daten', parent: 'data', render: [renderDemoImport] },
   // Verbindungen (Nutzer 2026-12-29): Dienste einmal einrichten; verwendet werden sie unter github, cloud und feature-appointments
   connections: { section: 'settingsConnections', title: 'Verbindungen', render: [renderCloudSection, renderConnectionSummaries] },
   'conn-github': { section: 'connGithub', title: 'GitHub', parent: 'connections', anywhere: true, render: [renderGithubPage, renderGithubCalendar], opened: openGithubConnection },
@@ -67,6 +68,8 @@ const SETTINGS_PAGES = {
   'info-cards': { section: 'settingsInfoCards', title: 'Anleitung: Scheibenkarten', anywhere: true, render: [] },
   'info-appointments': { section: 'settingsInfoAppointments', title: 'Anleitung: Termine', parent: 'feature-appointments', render: [] },
   'info-ki': { section: 'settingsInfoKi', title: 'Anleitung: KI-Trefferauswertung', parent: 'feature-ki', render: [] },
+  'info-backup': { section: 'settingsInfoBackup', title: 'Anleitung: Sichern', parent: 'data', anywhere: true, render: [] },
+  'info-share': { section: 'settingsInfoShare', title: 'Anleitung: Teilen', parent: 'share', render: [] },
   'info-connections': { section: 'settingsInfoConnections', title: 'Anleitung: Verbindungen', parent: 'connections', render: [] },
   'info-github': { section: 'settingsInfoGithub', title: 'Anleitung: GitHub', parent: 'conn-github', anywhere: true, render: [] },
   'info-cloud': { section: 'settingsInfoCloud', title: 'Anleitung: Cloud', parent: 'conn-cloud', anywhere: true, render: [] },
@@ -76,6 +79,7 @@ const SETTINGS_PAGES = {
   'api-card': { section: 'apiCard', title: 'Karten-Link', parent: 'api', anywhere: true, render: [] },
   'api-stb1': { section: 'apiStb1', title: 'Ballistik-Text STB1', parent: 'api', anywhere: true, render: [] },
   'api-key': { section: 'apiKey', title: 'Termin-Schlüssel', parent: 'api', anywhere: true, render: [] },
+  'api-share': { section: 'apiShare', title: 'Stammdaten-Datei', parent: 'api', anywhere: true, render: [] },
   'api-csv': { section: 'apiCsv', title: 'CSV-Dateien', parent: 'api', anywhere: true, render: [] }
 };
 

@@ -1,4 +1,4 @@
-// Backup-Datei (Export, Einspielen mit Abgleich-Dialog; Einstellungen → Daten & Sicherung → Datei bzw. Wiederherstellen), Tagebuch
+// Backup-Datei (Export, Einspielen mit Abgleich-Dialog; Einstellungen → Daten & Sicherung → Backup-Datei bzw. Wiederherstellen), Tagebuch
 // leeren (Dieses Gerät), Papierkorb leeren. Stammdaten-Datei und Vorlage: ui/masterShare.js; „Jetzt sichern“: ui/dataPage.js.
 import { dbGetJournal, dbGetMeta, dbPutSessions, dbSetMeta } from '../core/db.js';
 import { backupChangedAt, buildBackupObject, extractBackupSessions } from '../core/backup.js';
@@ -28,10 +28,9 @@ import { openSharedImportModal } from './sharedImport.js';
 import { markBackupDone } from './storage.js';
 import { confirmEmptyTrash, moveSessionsToTrash, restoreSessionsFromTrash } from './trash.js';
 
-// Seite „Datei“: letztes Backup und Schalter der Backup-Erinnerung
+// Seite „Backup-Datei“: letztes Backup
 export function renderBackupStatus() {
   byId('backupLastExport').textContent = store.lastBackupAt ? formatDateTime(store.lastBackupAt) : 'Noch keines';
-  byId('toggleBackupReminder').checked = store.backupReminderEnabled;
 }
 
 // Backup mit Änderungszeiten aus dem Änderungsprotokoll (für „Backup neuer / Gerät neuer“ beim Einspielen)
@@ -59,7 +58,7 @@ async function importJsonBackup(file) {
     parsed = JSON.parse(await file.text());
   } catch (err) {
     console.error('Import fehlgeschlagen:', err);
-    return showToast('Datei ist kein gültiges JSON-Backup.');
+    return showToast('Die Datei lässt sich nicht lesen. Sie ist kein gültiges JSON.');
   }
   if (isShareFile(parsed)) return importSharedMasterData(parsed);
   return restoreBackup(parsed);
@@ -174,14 +173,14 @@ export function bindBackupEvents() {
     if (file) importJsonBackup(file); // erkennt Backup- bzw. Stammdaten-Dateien selbst
     e.target.value = '';
   });
-  // Weitere Knöpfe zum Wählen einer Datei (Datei, Weitergeben und laden)
+  // Weitere Knöpfe zum Wählen einer Datei (Teilen)
   document.querySelectorAll('[data-choose-file]').forEach(btn => btn.addEventListener('click', () => byId('inputImportJson').click()));
   bindMasterShareEvents();
   bindImportUndoEvents(); // Import rückgängig (E4)
   byId('btnWipeDatabase').addEventListener('click', () => {
     let ids = [];
     deleteWithUndo({
-      title: 'Gesamtes Tagebuch leeren?',
+      title: 'Tagebuch leeren?',
       message: `Alle ${store.sessions.length} Einträge kommen in den Papierkorb und können dort 30 Tage lang wiederhergestellt werden. Stammdaten bleiben erhalten.`,
       okLabel: 'Leeren',
       done: 'Tagebuch geleert – Einträge im Papierkorb',

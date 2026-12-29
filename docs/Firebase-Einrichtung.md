@@ -132,7 +132,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
   gelöschter oder überschriebener Eintrag wird mit abgeglichen). Deshalb erinnert die App auch mit Cloud-Abgleich
   **höchstens einmal im Monat** an ein JSON-Backup – und nur, wenn sich Einträge oder Stammdaten seit dem letzten Backup
   geändert haben (ohne Cloud: nach 14 Tagen oder 5 Änderungen). Abschaltbar unter Einstellungen → Daten & Sicherung →
-  Datei → „Ans Backup erinnern“ (gilt je Gerät).
+  „Ans Backup erinnern“ (gilt je Gerät).
 
 ## Abmelden, Projekt entfernen, Gerät wechseln
 
@@ -143,7 +143,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
   bleiben – und werden beim nächsten Abgleich **in das neue Projekt hochgeladen**. Wer zwei Tagebücher getrennt
   halten will, nutzt dafür getrennte Browser bzw. Geräte.
 - **„Gesperrt (Demo-Daten)“** beim Cloud-Abgleich: Auf diesem Gerät sind Demo-Daten geladen. Erst entfernen (Startseite oder
-  Daten & Sicherung → Weitergeben und laden; löscht alles auf diesem Gerät), dann verbinden.
+  Daten & Sicherung → Vorlage und Demo-Daten; löscht alles auf diesem Gerät), dann verbinden.
 - **Browserdaten gelöscht** (oder App neu installiert): Die Cloud-Daten sind nicht weg. Den Geräte-Link (Abschnitt 8)
   öffnen bzw. die Konfiguration eintragen, anmelden, Sync-Passwort eingeben – die App holt alles ohne Rückfrage. Eine
   neue App startet ohne Wertungsmodi und Scheiben, es wird also nichts darüber hochgeladen. Tipp: den Geräte-Link
@@ -225,5 +225,5 @@ Daten & Sicherung → Cloud-Abgleich ganz unten.
   „Jetzt abgleichen“, „Cloud-Stand prüfen“ und spätestens alle 7 Tage. Wird ein Kontingent doch erreicht, pausiert
   der Abgleich bis zum nächsten Tag.
 - **Können zwei Personen ein Projekt teilen?** Nein. Die Regeln lassen genau einen Benutzer zu; jede Person richtet
-  ihr eigenes Projekt ein. Schießstände, Munition usw. lassen sich über Einstellungen → Daten & Sicherung → „Weitergeben und laden“ weitergeben.
+  ihr eigenes Projekt ein. Schießstände, Munition usw. lassen sich über Einstellungen → Daten & Sicherung → „Teilen“ weitergeben.
 - **Geht es auch ohne?** Ja. Ohne Cloud-Abgleich funktioniert die App wie bisher; Sicherung per JSON-Backup.

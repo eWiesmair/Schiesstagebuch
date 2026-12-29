@@ -21,7 +21,7 @@ async function importFile(page, input, data) {
   await page.setInputFiles(input, { name: 'import.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
 }
 
-test('Nur Stammdaten speichern: Export nur der Auswahl, gemeinsamer Import ergänzt und aktualisiert', async ({ page }) => {
+test('Stammdaten teilen: Export nur der Auswahl, gemeinsamer Import ergänzt und aktualisiert', async ({ page }) => {
   await openShare(page);
   await expect(page.locator('#btnExportShared')).toBeDisabled(); // noch keine Stammdaten
 
@@ -34,7 +34,7 @@ test('Nur Stammdaten speichern: Export nur der Auswahl, gemeinsamer Import ergä
   }, { back: 'share' });
   await expect(page.locator('#shareCountRanges')).toHaveText('1');
   await expect(page.locator('#shareCountAmmo')).toHaveText('1');
-  await expect(page.locator('#btnExportShared')).toContainText('Stammdaten speichern');
+  await expect(page.locator('#btnExportShared')).toHaveText('Stammdaten teilen');
   await expect(page.locator('#inputImportShared')).toHaveCount(0); // ein Import-Knopf für Backup und Stammdaten
 
   // Export: Schießstände, Munition und Vereine – keine Trainings, Waffen, Schützendaten, Mitgliedsnummern
@@ -101,6 +101,7 @@ test('Vorlage laden: Vorschau mit Auswahl, nur angehakte Datensätze werden übe
   await expectDbCounts(page, { Sessions: '1' }, { back: 'share' });
 
   await page.route(TEMPLATE_URL, route => route.fulfill({ contentType: 'application/json', body: JSON.stringify(TEMPLATE) }));
+  await openSettingsPage(page, 'template');
   await page.click('#btnLoadMasterTemplate');
   await visible(page, 'sharedImportModal');
   await expect(page.locator('#sharedImportSource')).toHaveText('Vorlage · Stand 11.12.2026');
@@ -122,7 +123,7 @@ test('Vorlage laden: Vorschau mit Auswahl, nur angehakte Datensätze werden übe
   await expect(page.locator('#btnSharedImportOk')).toHaveText('Übernehmen (1)');
   await page.click('#btnSharedImportOk');
   await expect(page.locator('#toast')).toContainText('Stammdaten: 1 neu, 0 aktualisiert');
-  await expectDbCounts(page, { Ranges: '2', Clubs: '1' }, { back: 'share' }); // Verein der Vorlage nicht übernommen
+  await expectDbCounts(page, { Ranges: '2', Clubs: '1' }, { back: 'template' }); // Verein der Vorlage nicht übernommen
 
   // Ohne Internet bzw. ungültige Vorlage: Hinweis, nichts geändert
   // (Netzfehler/404 selbst nicht hier: der Browser meldet sie als Konsolenfehler)

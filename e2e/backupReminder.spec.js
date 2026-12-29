@@ -65,7 +65,7 @@ test('Backup-Erinnerung lässt sich abschalten (je Gerät, bleibt nach dem Neula
   await expectDbCounts(page, { Sessions: '6' });
 
   await expect(page.locator('#settingsRow-data [data-hub-summary]')).toHaveClass(/amber/);
-  await openSettingsPage(page, 'file');
+  await openSettingsPage(page, 'data');
   await expect(page.locator('#toggleBackupReminder')).toBeChecked();
   await page.locator('#toggleBackupReminder').uncheck({ force: true });
   await backToHub(page);
@@ -78,7 +78,7 @@ test('Backup-Erinnerung lässt sich abschalten (je Gerät, bleibt nach dem Neula
   await visible(page, 'viewHome');
   await expect(page.locator('#homeBackupBadge')).toBeHidden(); // Schalter gespeichert
 
-  await openSettingsPage(page, 'file');
+  await openSettingsPage(page, 'data');
   await expect(page.locator('#toggleBackupReminder')).not.toBeChecked();
   await page.locator('#toggleBackupReminder').check({ force: true });
   await goHome(page);

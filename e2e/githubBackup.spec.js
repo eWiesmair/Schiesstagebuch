@@ -169,7 +169,7 @@ test('Wiederherstellen: drei Stände, weitere auf Tippen; ein Stand mit anderem 
     await expect.poll(() => backups(fake).length).toBe(2 + i);
     await expect(page2.locator('#btnSaveAll')).toBeEnabled();
   }
-  await page2.click('#btnToRestore');
+  await page2.click('#settingsRow-restore');
   await expect(page2.locator('#githubVersions button')).toHaveCount(3);
   await page2.click('#btnMoreVersions');
   await expect(page2.locator('#githubVersions button')).toHaveCount(4);

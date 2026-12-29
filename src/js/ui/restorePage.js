@@ -42,15 +42,15 @@ export function renderRestorePage() {
 function versionRow({ sha, savedAt, entries }) {
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.className = 'w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] text-left hover:bg-white/5 disabled:opacity-40 transition border-b border-white/10';
+  btn.className = 'set-row !border-b disabled:opacity-40'; // Trennlinie auch unter der letzten Zeile, darunter kann „Weitere Stände“ stehen
   btn.disabled = state.busy;
   const text = document.createElement('span');
   text.className = 'min-w-0 flex-1';
   const when = document.createElement('span');
-  when.className = 'block text-sm font-semibold text-slate-100';
+  when.className = 'set-title';
   when.textContent = formatWhen(savedAt, new Date(), { time: true });
   const sub = document.createElement('span');
-  sub.className = 'block text-[11px] text-slate-400 leading-snug';
+  sub.className = 'set-sub';
   sub.textContent = [entries === null ? '' : plural(entries, 'Eintrag', 'Einträge'), 'GitHub'].filter(Boolean).join(' · ');
   text.append(when, sub);
   const open = document.createElement('span');

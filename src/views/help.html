@@ -34,6 +34,69 @@
         </div>
       </section>
 
+      <!-- Anleitung: Sichern und wiederherstellen -->
+      <section id="settingsInfoBackup" class="help-page hidden">
+        <div class="set-card">
+          <h3>Wofür ist das?</h3>
+          <p>Deine Daten liegen auf diesem Gerät. Ein Backup schützt sie, wenn das Gerät verloren geht oder der Browser den Speicher leert.</p>
+        </div>
+        <div class="set-card">
+          <h3>Sichern</h3>
+          <ol><li>Tippe auf „Jetzt sichern“.</li><li>Ohne GitHub-Backup speichert die App eine Datei. Lege sie dort ab, wo du sie wiederfindest, nicht nur auf diesem Gerät.</li><li>Mit GitHub-Backup sichert die App von selbst, höchstens einmal am Tag.</li></ol>
+        </div>
+        <div class="set-card">
+          <h3>Wiederherstellen</h3>
+          <ol><li>Öffne „Wiederherstellen“ und wähle einen früheren Stand oder deine Backup-Datei.</li><li>Prüfe, was sich ändert, und hake an, was du übernehmen willst.</li><li>„Fehlendes ergänzen“ holt nur Verlorenes zurück. „Alles wie damals“ setzt auch Geändertes zurück.</li></ol>
+          <p>Beim Wiederherstellen wird nichts gelöscht. Was du später angelegt hast, bleibt.</p>
+        </div>
+        <div class="set-card">
+          <h3>Gelöschte Einträge</h3>
+          <p>Sie bleiben 30 Tage im Papierkorb und lassen sich dort wiederherstellen.</p>
+        </div>
+        <div class="set-card">
+          <h3>Import rückgängig machen</h3>
+          <p>Vor jedem Import merkt sich die App den bisherigen Stand. Das gilt für Backup, Stammdaten-Datei, Vorlage, MantisX und Laser Academy. Zurücknehmen kannst du den letzten Import höchstens 30 Tage lang. Was du seitdem bearbeitet hast, bleibt.</p>
+        </div>
+        <div class="set-card">
+          <h3>Erinnerung</h3>
+          <p>Die App erinnert, wenn sich seit dem letzten Backup etwas geändert hat:</p>
+          <ul><li><b>Ohne Cloud:</b> nach 14 Tagen oder 5 Änderungen.</li><li><b>Mit Cloud:</b> höchstens einmal im Monat.</li><li><b>Mit GitHub-Backup:</b> nur, wenn es seit 3 Tagen nicht klappt.</li></ul>
+          <p>Gibt es noch gar kein Backup, erinnert sie ab dem ersten Eintrag.</p>
+        </div>
+        <div class="set-card">
+          <h3>Gut zu wissen</h3>
+          <ul><li>Die Cloud ersetzt kein Backup. Sie hält nur den letzten Stand.</li><li>Die Backup-Datei ist nicht verschlüsselt. Bewahre sie sicher auf.</li><li>Nicht im Backup sind der Papierkorb, die Zugangsdaten zu GitHub und Cloud und Einstellungen, die nur für dieses Gerät gelten.</li></ul>
+        </div>
+      </section>
+
+      <!-- Anleitung: Stammdaten teilen -->
+      <section id="settingsInfoShare" class="help-page hidden">
+        <div class="set-card">
+          <h3>Wofür ist das?</h3>
+          <p>Einer pflegt die Stammdaten, zum Beispiel für den Verein. Alle anderen übernehmen sie.</p>
+        </div>
+        <div class="set-card">
+          <h3>Weitergeben</h3>
+          <ol><li>Hake an, was du teilen willst.</li><li>Tippe auf „Stammdaten teilen“. Am Handy öffnet sich das Teilen-Menü, am PC wird die Datei gespeichert.</li><li>Verschicke die Datei.</li></ol>
+        </div>
+        <div class="set-card">
+          <h3>Übernehmen</h3>
+          <ol><li>Speichere die erhaltene Datei auf deinem Gerät.</li><li>Tippe unter „Übernehmen“ auf „Datei wählen“.</li><li>Prüfe die Unterschiede und hake an, was du haben willst.</li></ol>
+        </div>
+        <div class="set-card">
+          <h3>Neuer Stand</h3>
+          <p>Schickt dir jemand später eine neue Datei, erkennt die App bereits übernommene Datensätze und bringt sie auf den neuen Stand. Gelöscht wird nichts.</p>
+        </div>
+        <div class="set-card">
+          <h3>Was nie geteilt wird</h3>
+          <p>Einträge, Waffen, Optiken, Kombinationen, Schützendaten, Behördenkontakte sowie Mitglieds- und Lizenznummern.</p>
+        </div>
+        <div class="set-card">
+          <h3>Wenn etwas nicht klappt</h3>
+          <ul><li><b>Knopf gesperrt:</b> In der Auswahl gibt es noch keine Stammdaten.</li><li><b>„Stammdaten sind bereits aktuell“:</b> Die Datei enthält nichts Neues.</li><li><b>Falsch übernommen:</b> Unter Daten &amp; Sicherung → Wiederherstellen kannst du den letzten Import zurücknehmen.</li></ul>
+        </div>
+      </section>
+
       <!-- Anleitung: Verbindungen -->
       <section id="settingsInfoConnections" class="help-page hidden">
         <div class="set-card">
@@ -281,6 +344,11 @@
               <span class="min-w-0 flex-1"><span class="set-title">Termin-Schlüssel</span><span class="set-sub">Angaben in Kalendereinträgen</span></span>
               <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
             </button>
+            <button type="button" data-settings-page="api-share" class="set-row">
+              <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
+              <span class="min-w-0 flex-1"><span class="set-title">Stammdaten-Datei</span><span class="set-sub">Schießstände, Munition, Scheiben, Wertungsmodi, Vereine</span></span>
+              <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
             <button type="button" data-settings-page="api-csv" class="set-row">
               <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
               <span class="min-w-0 flex-1"><span class="set-title">CSV-Dateien</span><span class="set-sub">MantisX und Laser Academy</span></span>
@@ -290,7 +358,7 @@
         </div>
         <div class="set-card">
           <h3>Nicht für andere Programme</h3>
-          <p>Der QR-Code unter Cloud-Abgleich → „Weiteres Gerät verbinden“ enthält einen Link mit den Angaben zu deinem eigenen Cloud-Projekt. Er ist nur für deine Geräte gedacht.</p>
+          <p>Der QR-Code unter Verbindungen → Cloud → „Weiteres Gerät verbinden“ enthält einen Link mit den Angaben zu deinem eigenen Cloud-Projekt. Er ist nur für deine Geräte gedacht.</p>
         </div>
       </section>
 
@@ -391,6 +459,131 @@
           <dl><dt>DP</dt><dd>Waffe</dd><dt>9</dt><dd>Kaliber</dd><dt>DS</dt><dd>Schießstand</dd><dt>25</dt><dd>Distanz in m. Entfällt bei IPSC</dd><dt>P10</dt><dd>Wertungsmodus</dd><dt>3x10</dt><dd>Runden und Schüsse je Runde. Darf fehlen</dd></dl>
           <p>Das Beispiel nutzt die Kürzel der Demo-Daten. Deine eigenen stehen unter Stammdaten → Kürzel.</p>
           <p>Weitere Schreibweisen stehen in der Anleitung zu den Terminen.</p>
+        </div>
+      </section>
+
+      <!-- Schnittstelle: Stammdaten-Datei (core/share.js) -->
+      <section id="apiShare" class="help-page hidden">
+        <div class="set-card">
+          <h3>Zweck</h3>
+          <p>Eine JSON-Datei mit Stammdaten. Andere Programme können sie erzeugen, zum Beispiel aus einer Liste von Schießständen. Eingelesen wird sie unter Daten &amp; Sicherung → Teilen.</p>
+        </div>
+        <div class="set-card">
+          <h3>Beispiel</h3>
+          <code class="whitespace-pre-wrap">{
+  &quot;kind&quot;: &quot;stammdaten&quot;,
+  &quot;schemaVersion&quot;: 2,
+  &quot;exportedAt&quot;: &quot;2026-12-29T12:00:00.000Z&quot;,
+  &quot;customRanges&quot;: [
+    { &quot;id&quot;: &quot;verein-stand-1&quot;, &quot;name&quot;: &quot;Schießstand Musterdorf&quot;,
+      &quot;city&quot;: &quot;Musterdorf&quot;, &quot;distances&quot;: [&quot;25m&quot;, &quot;50m&quot;] }
+  ]
+}</code>
+          <button type="button" data-copy-example class="btn-grey">Beispiel kopieren</button>
+        </div>
+        <div class="set-card">
+          <h3>Aufbau</h3>
+          <dl>
+            <dt>kind</dt><dd>Pflicht, immer stammdaten</dd>
+            <dt>schemaVersion</dt><dd>Format, derzeit 2</dd>
+            <dt>exportedAt</dt><dd>Stand der Datei, steht in der Vorschau</dd>
+            <dt>customRanges</dt><dd>Liste der Schießstände</dd>
+            <dt>customAmmo</dt><dd>Liste der Munition</dd>
+            <dt>targets</dt><dd>Liste der Scheiben</dd>
+            <dt>scoringProfiles</dt><dd>Liste der Wertungsmodi</dd>
+            <dt>clubs</dt><dd>Liste der Vereine</dd>
+          </dl>
+          <p>Nötig ist nur mindestens eine der Listen. Jeder Datensatz braucht einen Namen, bei Munition ergibt er sich aus den Angaben.</p>
+          <p><b>id</b> ist eine eigene, gleichbleibende Kennung mit höchstens 80 Zeichen. Damit erkennt die App den Datensatz beim nächsten Mal wieder, auch wenn er umbenannt wurde. Ohne id gilt der Name.</p>
+        </div>
+        <div class="set-card">
+          <h3>Schießstand</h3>
+          <dl>
+            <dt>id</dt><dd>Kennung</dd>
+            <dt>name</dt><dd>Name, Pflicht</dd>
+            <dt>street</dt><dd>Straße und Hausnummer</dd>
+            <dt>zip</dt><dd>Postleitzahl</dd>
+            <dt>city</dt><dd>Ort</dd>
+            <dt>country</dt><dd>Land, zum Beispiel Österreich</dd>
+            <dt>homepage</dt><dd>Webadresse</dd>
+            <dt>phone</dt><dd>Telefon</dd>
+            <dt>email</dt><dd>E-Mail</dd>
+            <dt>openingHours</dt><dd>Je Tag mo bis so: { &quot;mi&quot;: { &quot;from&quot;: &quot;17:00&quot;, &quot;to&quot;: &quot;21:00&quot; } }</dd>
+            <dt>closedOnHolidays</dt><dd>true: an Feiertagen geschlossen</dd>
+            <dt>appointmentOnly</dt><dd>true: nur nach Voranmeldung</dd>
+            <dt>openingNote</dt><dd>Hinweis zu den Öffnungszeiten</dd>
+            <dt>distances</dt><dd>25m, 50m, 100m, 200m, 300m, IPSC</dd>
+          </dl>
+        </div>
+        <div class="set-card">
+          <h3>Munition</h3>
+          <dl>
+            <dt>id</dt><dd>Kennung</dd>
+            <dt>manufacturer</dt><dd>Hersteller</dd>
+            <dt>product</dt><dd>Produktlinie</dd>
+            <dt>caliber</dt><dd>Kaliber, zum Beispiel 9×19</dd>
+            <dt>bulletType</dt><dd>Geschosstyp, zum Beispiel FMJ</dd>
+            <dt>bulletWeight</dt><dd>Gewicht in Grain</dd>
+            <dt>velocityClass</dt><dd>subsonic, standard, high oder hyper</dd>
+            <dt>velocity</dt><dd>Geschwindigkeit V0</dd>
+            <dt>velocityUnit</dt><dd>m/s oder fps</dd>
+            <dt>articleNo</dt><dd>Artikelnummer</dd>
+            <dt>lotNo</dt><dd>Los</dd>
+            <dt>packSize</dt><dd>Stück je Packung</dd>
+            <dt>remark</dt><dd>Bemerkung</dd>
+            <dt>ballistics</dt><dd>Für den Ballistik-Rechner: dragModel (g1, g7, kk), bc, bulletLengthMm, bulletDiameterMm, testBarrelMm, tempCoef</dd>
+          </dl>
+        </div>
+        <div class="set-card">
+          <h3>Scheibe</h3>
+          <dl>
+            <dt>id</dt><dd>Kennung</dd>
+            <dt>name</dt><dd>Name, Pflicht</dd>
+            <dt>code</dt><dd>Kurzname ohne Leerzeichen, zum Beispiel praezision</dd>
+            <dt>innerLabel</dt><dd>Bezeichnung der Innenzone</dd>
+            <dt>rings</dt><dd>Anzahl der Ringe</dd>
+            <dt>topDiameter</dt><dd>Durchmesser des höchsten Rings in mm</dd>
+            <dt>ringWidth</dt><dd>Ringbreite in mm</dd>
+            <dt>innerDiameter</dt><dd>Durchmesser der Innenzone in mm, 0 = keine</dd>
+            <dt>blackFrom</dt><dd>Ring, ab dem der Spiegel schwarz ist, 0 = keiner</dd>
+            <dt>caliber</dt><dd>Übliches Kaliber in mm</dd>
+          </dl>
+        </div>
+        <div class="set-card">
+          <h3>Wertungsmodus</h3>
+          <dl>
+            <dt>id</dt><dd>Kennung</dd>
+            <dt>name</dt><dd>Name, Pflicht</dd>
+            <dt>mode</dt><dd>rings, ipsc oder plates</dd>
+            <dt>ipscFactor</dt><dd>minor oder major</dd>
+            <dt>targetType</dt><dd>Zielart: target, wild, ipsc, plate</dd>
+            <dt>targetId</dt><dd>id der Scheibe, nur bei rings</dd>
+            <dt>innerScoring</dt><dd>x oder plus (Innenzone zählt einen Punkt mehr)</dd>
+            <dt>ringMax</dt><dd>Höchstwert, nur ohne Scheibe</dd>
+            <dt>sortRoundHitsDesc</dt><dd>true: Treffer absteigend sortieren</dd>
+            <dt>showXCount</dt><dd>true: Anzahl der X zeigen</dd>
+          </dl>
+        </div>
+        <div class="set-card">
+          <h3>Verein</h3>
+          <dl>
+            <dt>id</dt><dd>Kennung</dd>
+            <dt>name</dt><dd>Name, Pflicht</dd>
+            <dt>federation</dt><dd>Verband</dd>
+            <dt>street</dt><dd>Straße und Hausnummer</dd>
+            <dt>zip</dt><dd>Postleitzahl</dd>
+            <dt>city</dt><dd>Ort</dd>
+            <dt>country</dt><dd>Land, zum Beispiel Österreich</dd>
+            <dt>homepage</dt><dd>Webadresse</dd>
+            <dt>contact</dt><dd>Ansprechperson</dd>
+            <dt>phone</dt><dd>Telefon</dd>
+            <dt>email</dt><dd>E-Mail</dd>
+          </dl>
+        </div>
+        <div class="set-card">
+          <h3>Bei Fehlern</h3>
+          <p>Datensätze ohne Namen und unbekannte Angaben übergeht die App. Kommt ein Name in einer Liste doppelt vor, zählt der erste. Ist die Datei kein gültiges JSON, meldet es die App und ändert nichts.</p>
+          <p>Vor dem Übernehmen zeigt die App immer alle Unterschiede.</p>
         </div>
       </section>
 

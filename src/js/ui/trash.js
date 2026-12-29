@@ -117,7 +117,7 @@ function trashRow(item) {
   const days = daysUntilPurge(item);
 
   const row = document.createElement('div');
-  row.className = 'flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 rounded-xl bg-tactical-900 border border-white/10';
+  row.className = 'flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/10';
   const text = document.createElement('div');
   text.className = 'min-w-[14rem] flex-1';
   const title = document.createElement('div');

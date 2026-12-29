@@ -7,7 +7,7 @@ const DEMO = fs.readFileSync(new URL('../public/vorlagen/demo.json', import.meta
 const COUNT = JSON.parse(DEMO).entries.length;
 const APPOINTMENTS = JSON.parse(DEMO).appointments.length;
 
-const openImport = (page) => openSettingsPage(page, 'share');
+const openImport = (page) => openSettingsPage(page, 'template');
 
 // Inhalt der ganzen Datenbank: { Store: Anzahl } und die Meta-Schlüssel
 const dbContent = (page) => page.evaluate(() => new Promise((resolve, reject) => {
