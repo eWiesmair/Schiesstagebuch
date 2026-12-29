@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/determined-franklin-hfhk7j` (Basis main nach #294) | **Status:** `stabil`, Stand inkl. #295
+- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/affectionate-bell-d9o4e0` (Basis main nach #295) | **Status:** `stabil`, Stand inkl. #297
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Termine auf der Startseite: Anzahl einstellbar (#297, Nutzer 2026-12-29, E1/E2 A):** die nächsten Termine der Reihe nach statt nächster Termin und nächster Bewerb; Einstellungen → Startseite: Aus, 1, 3, 5, Standard 3 (`homeOptions.appointments`).
 - **„Startseite“, „Über die App“ und „Termine“ neu aufgebaut (#295, Nutzer 2026-12-29, alles A; Schritt 2, letzter Teil):** neue Seiten „App installieren“, „Problem melden“, „Technische Angaben“ u. a.; Anleitungen „Startseite“, „Kalender verbinden“ (Outlook, Google), „Termine eintragen“; Übersicht nutzt dieselben Bausteine.
 - **Einstellungstexte sachlich, „Daten & Sicherung“ neu gereiht (#294, Nutzer 2026-12-29, E1–E3 A; Schritt 2, Teil 3):** Zustand · Speicherorte · Datenverwaltung · Erinnerung · Hilfe; alle Einstellungsseiten, Anleitungen und Meldungen neu formuliert (Wortwahl: `docs/Entscheidungen.md`).
-- **„Daten & Sicherung“ neu geordnet (#293, Nutzer 2026-12-29, E1–E4 A; Schritt 2, Teil 2):** „Wiederherstellen“ und „Teilen“ getrennt, neue Seite „Vorlage und Demo-Daten“, Erinnerung direkt auf der Seite, Anleitungen „Sichern“ und „Teilen“, Schnittstelle „Stammdaten-Datei“.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
