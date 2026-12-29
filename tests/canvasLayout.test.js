@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { layoutActivityCard } from '../src/js/core/canvas/activity.js';
+import { GRID_AREA } from '../src/js/core/canvas/grid.js';
 import { layoutCompetitionReport } from '../src/js/core/canvas/report.js';
 import { FONT, PAGE } from '../src/js/core/canvas/style.js';
 import { getAwardColumns, getSensorColumns, getSummaryColumns } from '../src/js/core/canvas/summary.js';
 import { measureWith } from '../src/js/core/canvas/text.js';
+import { computeStageLayout, getStageRows } from '../src/js/core/canvas/stageTable.js';
 import { BODY_LINE, TEXT, joinMeta, layoutTextBox, linesThatFit, textBoxHeight } from '../src/js/core/canvas/textBox.js';
+import { MAX_STAGES } from '../src/js/core/constants.js';
 import { createNewEditorState } from '../src/js/core/model.js';
 import { computeStatistics } from '../src/js/core/stats.js';
 
@@ -109,14 +112,27 @@ describe('Kennzahlen je Wertungsart', () => {
   });
 
   it('IPSC: Strafen, Zeit und Hit Factor', () => {
-    const ipsc = { scoringMode: 'ipsc', paperTargets: 2, steelTargets: 0, hitsPerPaper: 2, ipscTime: '10' };
-    const clean = columns(filled(ipsc, () => 'A'));
+    const stage = { paperTargets: 2, steelTargets: 0, hitsPerPaper: 2, time: '10', rounds: [['A', 'A'], ['A', 'A']] };
+    const ipsc = (...stages) => entry({ scoringMode: 'ipsc', stages });
+    const clean = columns(ipsc(stage));
     expect(clean.map(c => c.value)).toEqual(['20', '0', '10,00', '2,0000']);
     expect(clean[1].label).toBe('STRAFEN');
-    const withMiss = columns(filled({ ...ipsc, ipscNoShoots: 1 }, (r, s) => (r || s ? 'A' : 'M')));
+    const withMiss = columns(ipsc({ ...stage, noShoots: 1, rounds: [['M', 'A'], ['A', 'A']] }));
     expect(withMiss[1].label).toBe('STRAFEN  •  1 M • 1 NS');
     expect(withMiss[1].value).toMatch(/^−\d+$/);
-    expect(columns(entry({ ...ipsc, ipscTime: '' }))[2]).toMatchObject({ value: '–', suffix: '' });
+    expect(columns(ipsc({ ...stage, time: '', rounds: [] }))[2]).toMatchObject({ value: '–', suffix: '' });
+  });
+
+  it('IPSC mit mehreren Stages: Schüsse dazu; Match-Prozent beim Platz oder als eigene Spalte', () => {
+    const match = (over) => entry({
+      scoringMode: 'ipsc', sessionType: 'competition', competitionName: 'Match', matchPercent: '71,4',
+      stages: [{ paperTargets: 1, time: 5, rounds: [['A', 'A']] }, { shots: 12, time: 9.5 }], ...over
+    });
+    expect(columns(match({ placement: 9, participants: 42 })).map(c => [c.label, c.value + (c.suffix || '')])).toEqual([
+      ['GESAMTPUNKTE', '10 / 10'], ['SCHÜSSE', '14'], ['STRAFEN', '0'], ['ZEIT', '14,50 s'], ['HIT FACTOR', '2,0000'], ['PLATZ  •  71,40 %', '9 / 42']
+    ]);
+    expect(labels(match())).toContain('MATCH-PROZENT');
+    expect(labels(match({ matchPercent: '' }))).not.toContain('MATCH-PROZENT');
   });
 
   it('Fallscheiben: Trefferquote, ohne Treffer „–“', () => {
@@ -138,5 +154,29 @@ describe('Kennzahlen je Wertungsart', () => {
     expect(award[1]).toMatchObject({ value: '345', suffix: ' / 400' });
     const dry = entry({ sessionType: 'dryfire', sensor: 'mantisx', sensorRuns: [{ drill: 'x', shots: 5, score: 80 }] });
     expect(getSensorColumns(dry).map(c => c.label)).toEqual(['Ø SCORE', 'SCHUSS', 'ZEIT', 'DURCHGANG']);
+  });
+});
+
+describe('Tabelle der Stages', () => {
+  it('passt für 1 bis 30 Zeilen in die Fläche des Treffer-Rasters', () => {
+    for (let n = 1; n <= MAX_STAGES; n++) {
+      const L = computeStageLayout(n);
+      expect(L.cols * L.rows, `${n} Stages`).toBeGreaterThanOrEqual(n);
+      expect(L.startY, `${n} Stages`).toBeGreaterThanOrEqual(GRID_AREA.y - 0.01);
+      expect(L.startY + 38 + L.rows * L.rowH + (L.rows - 1) * L.rowGap, `${n} Stages`).toBeLessThanOrEqual(GRID_AREA.y + GRID_AREA.h + 0.01);
+      expect(L.rowH, `${n} Stages`).toBeGreaterThan(35);
+    }
+  });
+
+  it('nennt Nummer und Name, „–“ ohne Angabe', () => {
+    const state = entry({
+      scoringMode: 'ipsc', sessionType: 'competition',
+      stages: [{ name: 'Bahn', paperTargets: 1, time: 5, rounds: [['A', 'C']] }, { shots: 12 }, { time: 4, hitFactor: '5,5' }]
+    });
+    expect(getStageRows(computeStatistics(state), state)).toEqual([
+      { label: '1 · Bahn', values: ['2', '5,00', '8', '1,6000'] },
+      { label: 'Stage 2', values: ['12', '–', '–', '–'] },
+      { label: 'Stage 3', values: ['–', '4,00', '–', '5,5000'] }
+    ]);
   });
 });

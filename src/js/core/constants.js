@@ -16,7 +16,7 @@ export const DEMO_META_KEY = 'demoData';
 export const DRAFT_STORAGE_KEY = 'schiesstagebuch_draft_v3';
 
 // Version des Datensatz-Formats eines Trainings (für spätere Migrationen)
-export const SESSION_SCHEMA_VERSION = 13; // 5: Trefferbild (shotPlots, plotCaliberMm) · 6: Ballistik-Stammdaten (Optiken, Laufdaten, Munition-Ballistik) · 7: Messpunkte und Abgleich an der Kombination · 8: Wartung an der Waffe · 9: Kürzel, fünfteilige Scheibenkarten (ältere Versionen kürzen sie auf 12 Zeichen) · 10: Scheibe nur Maße, Punkte im Wertungsmodus (core/scoringSplit.js) · 11: Scheibenkarten für IPSC ohne Distanz (ältere Versionen verwerfen sie) · 12: Gefühl (feeling, core/feeling.js) · 13: bis 30 Schuss je Runde (ältere Versionen schneiden ab dem 21. ab)
+export const SESSION_SCHEMA_VERSION = 14; // 5: Trefferbild (shotPlots, plotCaliberMm) · 6: Ballistik-Stammdaten (Optiken, Laufdaten, Munition-Ballistik) · 7: Messpunkte und Abgleich an der Kombination · 8: Wartung an der Waffe · 9: Kürzel, fünfteilige Scheibenkarten (ältere Versionen kürzen sie auf 12 Zeichen) · 10: Scheibe nur Maße, Punkte im Wertungsmodus (core/scoringSplit.js) · 11: Scheibenkarten für IPSC ohne Distanz (ältere Versionen verwerfen sie) · 12: Gefühl (feeling, core/feeling.js) · 13: bis 30 Schuss je Runde (ältere Versionen schneiden ab dem 21. ab) · 14: IPSC mit Stages (stages, core/stages.js) und Match-Prozent (ältere Versionen zeigten nur einen leeren Ablauf)
 
 // Ablauf eines Trainings: Anzahl Runden (Serien) × Schuss je Runde, frei wählbar.
 export const DEFAULT_ROUNDS_COUNT = 10;
@@ -29,9 +29,8 @@ export const MAX_SHOTS_PER_ROUND = 30;
 export const MAX_SHOTS_PER_LINE = 10;
 
 // IPSC: Papierziele (je 1–3 Treffer, A/C/D/M) und Stahlziele (je 1 Treffer: S = fällt, M = Fehler).
-export const DEFAULT_IPSC_PAPER_TARGETS = 10;
+export const DEFAULT_IPSC_PAPER_TARGETS = 10; // nur sehr alte Einträge ohne Angabe; neue Stages starten ohne Ziele
 export const DEFAULT_IPSC_HITS_PER_PAPER = 2;
-export const DEFAULT_IPSC_STEEL_TARGETS = 0;
 export const MAX_IPSC_PAPER_TARGETS = 30;
 export const MAX_IPSC_STEEL_TARGETS = 20;
 export const MAX_IPSC_HITS_PER_PAPER = 3;
@@ -41,6 +40,9 @@ export const IPSC_PENALTY_POINTS = 10;
 export const IPSC_NOT_SCORED = 'N/A';
 export const MAX_IPSC_TIME = 999.99;
 export const MAX_IPSC_PENALTY_COUNT = 99;
+// IPSC: Stages (Bewerb) bzw. Durchgänge (Training) je Eintrag
+export const MAX_STAGES = 30;
+export const STAGE_NAME_MAX = 40;
 
 // Wertungsarten: Ringe/Punkte, IPSC (Papier + Stahl), Fallscheiben (Treffer / Fehler)
 export const SCORING_MODES = ['rings', 'ipsc', 'plates'];

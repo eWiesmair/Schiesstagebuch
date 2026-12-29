@@ -300,8 +300,17 @@ describe('Datenkonsistenz: Stores, localStorage, Teilen, Papierkorb', () => {
     expect(JSON.stringify(file)).not.toContain('Max Muster');
   });
 
-  it('jedes Feld eines Eintrags übersteht Backup-Import, Cloud-Abgleich und Papierkorb', () => {
-    const editor = createNewEditorState({ weaponName: 'Testwaffe', note: 'Notiz' });
+  it.each([
+    ['Ringe', { note: 'Notiz' }],
+    ['IPSC-Bewerb mit Stages', {
+      scoringMode: 'ipsc', sessionType: 'competition', competitionName: 'Match', matchPercent: 71.4,
+      stages: [
+        { name: 'Bahn', shots: 14, time: 20.5, paperTargets: 5, hitsPerPaper: 2, steelTargets: 2, rounds: [['A', 'C']], noShoots: 1, procedurals: 2 },
+        { shots: 12, time: 9.87, hitFactor: 5.1 }
+      ]
+    }]
+  ])('jedes Feld eines Eintrags (%s) übersteht Backup-Import, Cloud-Abgleich und Papierkorb', (_, over) => {
+    const editor = createNewEditorState({ weaponName: 'Testwaffe', ...over });
     const meta = { id: 's-1', createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z' };
     const source = toStoredSession(editor, meta);
     const fields = Object.keys(editor);
@@ -325,7 +334,7 @@ describe('Datenkonsistenz: Stores, localStorage, Teilen, Papierkorb', () => {
   it('Kennzahlen: Felder geändert → SUMMARY_VERSION erhöhen (Snapshot hier anpassen)', () => {
     const summary = buildSummary(computeStatistics(createNewEditorState({ weaponName: 'W' })));
     expect({ version: SUMMARY_VERSION, fields: Object.keys(summary).sort() }).toEqual({
-      version: 2,
+      version: 3,
       fields: ['activeRoundsCount', 'avgSeries', 'avgShot', 'hitFactor', 'hitFactorManual', 'hitPoints', 'maxTotal', 'penalties',
         'performancePct', 'totalScore', 'totalShots', 'v', 'xCount']
     });

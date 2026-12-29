@@ -48,6 +48,7 @@ const SESSION_FIELDS = [
   ['distance', 'Distanz', (s) => s.distance || '—'],
   ['shots', 'Schuss', (s) => formatCount(getSessionSummary(s).totalShots)],
   ['score', 'Ergebnis', (s) => sessionResult(s)],
+  ['stages', 'Stages', null],
   ['rounds', 'Treffer', null],
   ['shotPlots', 'Trefferbild', null],
   ['sensorRuns', 'Durchgänge', (s) => String((s.sensorRuns || []).length)],

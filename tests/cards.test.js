@@ -143,8 +143,10 @@ describe('Karten für IPSC und Fallscheiben (Nutzer 2026-12-26)', () => {
     expect(entry(ipsc)).toMatchObject({ scoringMode: 'ipsc', ipscFactor: 'minor', targetType: 'ipsc', scoringProfileId: 'mi', target: null, distance: '', weaponId: 'w1', rangeId: 'r1', ammoId: 'a1' });
     expect(entry(sanitizeCard({ ...ipsc, profileId: 'ma' })).ipscFactor).toBe('major');
     expect(entry(plates)).toMatchObject({ scoringMode: 'plates', targetType: 'plate', scoringProfileId: 'fs', distance: '10m' });
-    const lastIpsc = { ...entry(ipsc), paperTargets: 8, hitsPerPaper: 1, steelTargets: 4 };
-    expect(entry(ipsc, { sessions: [lastIpsc] })).toMatchObject({ paperTargets: 8, hitsPerPaper: 1, steelTargets: 4, roundsCount: 12 });
+    const stage = { name: 'Bahn', paperTargets: 8, hitsPerPaper: 1, steelTargets: 4, shots: 14, time: 20 };
+    const after = (...stages) => entry(ipsc, { sessions: [{ ...entry(ipsc), stages }] }).stages;
+    expect(after(stage)).toMatchObject([{ name: '', paperTargets: 8, hitsPerPaper: 1, steelTargets: 4, shots: '', time: '' }]);
+    expect(after(stage, stage)).toMatchObject([{ paperTargets: 0, steelTargets: 0 }]); // nach einem Match mit mehreren Stages: leer
     expect(entry(plates, { sessions: [{ ...entry(plates), roundsCount: 4, shotsPerRound: 6 }] })).toMatchObject({ roundsCount: 4, shotsPerRound: 6 });
   });
   it('passender Eintrag: gleiche Wertung, Faktor und bei Fallscheiben Distanz', () => {

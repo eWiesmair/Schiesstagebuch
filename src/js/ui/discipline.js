@@ -1,17 +1,18 @@
 // Setup: Art (Training, Bewerb, DryFire, Weiterbildung, Siegerehrung) mit ihren Feldern, Runden × Schuss und Scheibe (aus dem Wertungsmodus).
 import { SESSION_TYPE_PICKER_ORDER, SESSION_TYPES } from '../core/constants.js';
-import { awardResultUnit, COMPETITION_REPORT_MAX, normalizeAwardResult, normalizePlacementNumber } from '../core/competition.js';
+import { awardResultUnit, COMPETITION_REPORT_MAX, getMatchPercent, normalizeAwardResult, normalizePlacementNumber } from '../core/competition.js';
 import { filledRuns, getSensorPrefix } from '../core/sensor.js';
-import { clearRows, countHits, countHitsOutside, getTargetPlan, normalizeRounds, normalizeShotCount, reshapeIpscRows, resolveFormat } from '../core/model.js';
+import { clearRows, countHits, countHitsOutside, normalizeRounds, normalizeShotCount, renormalizeState, resolveFormat } from '../core/model.js';
 import { describeFormat, describeFormatLong, getRoundsCount, getShotsPerRound, isPlates, isRingMode, offersX } from '../core/scoring.js';
 import { describeScoring, describeTarget, getInnerLabel } from '../core/targets.js';
 import { canDefineFormat, getSessionType, getSessionTypeConfig, normalizeSessionType } from '../core/sessionType.js';
+import { countFilledStages, stageWords } from '../core/stages.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
 import { markDirty } from './draft.js';
 import { renderSensorUI } from './sensor.js';
 import { commitEditorChange, confirmHitLoss } from './editorChange.js';
-import { renderIpscScoreCard } from './hits.js';
+import { renderStagesUI } from './stages.js';
 import { renderCanvas } from './preview.js';
 import { renderTargetPreview } from './targetSvg.js';
 import { formatPlain, plural } from '../core/format.js';
@@ -32,21 +33,27 @@ function setSessionType(type) {
       store.activeShot = 0;
     }
     if (!t.sensor) Object.assign(st, { sensor: '', sensorRuns: [] });
+    if (st.scoringMode === 'ipsc') { // Stages gibt es nur bei Training und Bewerb
+      store.activeStage = null;
+      renormalizeState(st);
+    }
     commitEditorChange(`${t.label} gewählt`);
   };
   const hits = t.shooting ? 0 : countHits(st.rounds);
+  const stages = t.shooting ? 0 : countFilledStages(st);
   const runs = t.sensor || !st.sensor ? 0 : filledRuns(st.sensorRuns).length;
   const program = getSensorPrefix(st);
   const lost = [
+    stages ? `${plural(stages, `${stageWords(st).one} mit Ergebnis wird`, `${stageWords(st).many} mit Ergebnis werden`)} entfernt.` : '',
     hits ? `${plural(hits, 'eingetragener Treffer wird', 'eingetragene Treffer werden')} entfernt.` : '',
     runs ? `${plural(runs, `${program}-Durchgang wird`, `${program}-Durchgänge werden`)} entfernt.` : ''
   ].filter(Boolean);
-  const why = hits && runs ? `hat weder Treffer noch ${program}-Daten` : (hits ? 'hat keine Treffer' : `hat keine ${program}-Daten`);
+  const why = stages ? `hat keine ${stageWords(st).many}` : hits && runs ? `hat weder Treffer noch ${program}-Daten` : (hits ? 'hat keine Treffer' : `hat keine ${program}-Daten`);
   confirmHitLoss({
-    lost: hits + runs,
+    lost: hits + stages + runs,
     title: `${t.label} wählen?`,
     message: `${t.label} ${why}. ${lost.join(' ')}`,
-    okLabel: hits ? 'Treffer entfernen' : 'Durchgänge entfernen'
+    okLabel: stages ? `${stageWords(st).many} entfernen` : hits ? 'Treffer entfernen' : 'Durchgänge entfernen'
   }, apply);
 }
 
@@ -65,7 +72,6 @@ export function setWithFormat(on) {
       Object.assign(st, { shotCount: '', awardResult: '', awardMax: '' }); // Ergebnis kommt wieder aus den Treffern
     } else {
       st.rounds = clearRows(st.rounds);
-      Object.assign(st, { ipscTime: '', ipscNoShoots: 0, ipscProcedurals: 0, manualHitFactor: '' });
       store.activeRound = 0;
       store.activeShot = 0;
     }
@@ -136,36 +142,6 @@ export function applyFormat(roundsCount, shotsPerRound) {
   }, apply);
 }
 
-// IPSC: Papierziele, Treffer je Papierziel und Stahlziele ändern
-export function applyIpscFormat(changes) {
-  const st = store.state;
-  const old = resolveFormat(st);
-  const num = (v, fallback) => (String(v ?? '').trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : fallback);
-  const next = resolveFormat({
-    scoringMode: 'ipsc',
-    paperTargets: num(changes.paperTargets, old.paperTargets),
-    hitsPerPaper: num(changes.hitsPerPaper, old.hitsPerPaper),
-    steelTargets: num(changes.steelTargets, old.steelTargets)
-  });
-  if (next.paperTargets === old.paperTargets && next.hitsPerPaper === old.hitsPerPaper && next.steelTargets === old.steelTargets) {
-    renderDisciplineUI();
-    return;
-  }
-  const { rows, lost } = reshapeIpscRows(st.rounds, old, next);
-  const apply = () => {
-    Object.assign(st, next, { rounds: rows });
-    store.activeRound = Math.min(store.activeRound, rows.length - 1);
-    store.activeShot = Math.min(store.activeShot, rows[store.activeRound].length - 1);
-    commitEditorChange(`Ablauf: ${describeFormatLong(st)}`);
-  };
-  confirmHitLoss({
-    lost,
-    title: 'Ziele verringern?',
-    message: `${plural(lost, 'eingetragener Treffer passt', 'eingetragene Treffer passen')} nicht mehr in den neuen Ablauf und ${lost === 1 ? 'wird' : 'werden'} entfernt.`,
-    revert: renderDisciplineUI
-  }, apply);
-}
-
 // Eingaben zum Bewerb (Name, Platz, Teilnehmer, Bericht, IPSC: Hit Factor von Hand) bzw. zur Siegerehrung (Gesamtergebnis, Höchstwert)
 export function updateCompetitionField(field, value) {
   const st = store.state;
@@ -174,13 +150,21 @@ export function updateCompetitionField(field, value) {
     const hitFactor = field === 'manualHitFactor' || (field === 'awardResult' && st.scoringMode === 'ipsc');
     st[field] = normalizeAwardResult(value, { hitFactor });
   }
+  else if (field === 'matchPercent') setMatchPercent(value);
   else if (field === 'shotCount') st[field] = normalizeShotCount(value);
   else st[field] = String(value || '');
   markDirty();
   // Bewerbsbericht ist nicht Teil der Standard-Grafik – die Notiz ohne Schussdaten schon
   if (field !== 'competitionReport' || !getSessionTypeConfig(st).shooting) renderCanvas();
   if (field === 'competitionReport') updateReportCounter();
-  if (field === 'manualHitFactor') renderIpscScoreCard();
+  if (field === 'manualHitFactor') renderStagesUI();
+}
+
+// Match-Prozent: ohne gültige Angabe fehlt das Feld
+function setMatchPercent(value) {
+  const n = getMatchPercent({ ...store.state, matchPercent: value });
+  if (n === null) delete store.state.matchPercent;
+  else store.state.matchPercent = n;
 }
 
 function updateReportCounter() {
@@ -240,7 +224,7 @@ export function renderDisciplineUI() {
   byId('scoringCardTitle').textContent = withProfile ? 'Wertung' : 'Schuss';
   byId('scoringProfileWrap').classList.toggle('hidden', !withProfile);
   byId('scoringMasterBtn').classList.toggle('hidden', !withProfile);
-  byId('formatBlock').classList.toggle('hidden', !cfg.live);
+  byId('formatBlock').classList.toggle('hidden', !cfg.live || isIpsc);
   byId('inputWithFormat').checked = !cfg.noFormat;
   byId('formatDetails').classList.toggle('hidden', Boolean(cfg.noFormat));
   byId('formatSummary').classList.toggle('hidden', Boolean(cfg.noFormat));
@@ -254,8 +238,8 @@ export function renderDisciplineUI() {
   setInputValue('inputShotCount', st.shotCount === '' || st.shotCount === undefined ? '' : st.shotCount);
 
   // Ergebnis: Platz (Bewerb, Siegerehrung), Gesamtergebnis (Siegerehrung, Bewerb ohne Ablauf),
-  // Hit Factor von Hand (IPSC-Bewerb mit Ablauf)
-  const manualHitFactor = type === 'competition' && isIpsc && cfg.shooting;
+  // Match-Prozent und Hit Factor von Hand (IPSC-Bewerb)
+  const manualHitFactor = type === 'competition' && isIpsc;
   byId('resultCard').classList.toggle('hidden', !cfg.placement && !cfg.result && !manualHitFactor);
   byId('placementFields').classList.toggle('hidden', !cfg.placement);
   byId('awardResultWrap').classList.toggle('hidden', !cfg.result);
@@ -266,6 +250,7 @@ export function renderDisciplineUI() {
   byId('awardResultField').classList.toggle('col-span-2', isIpsc);
   byId('awardMaxLabel').textContent = `von max. ${awardResultUnit(st)} (optional)`;
   byId('manualHitFactorWrap').classList.toggle('hidden', !manualHitFactor);
+  byId('matchPercentWrap').classList.toggle('hidden', !manualHitFactor);
 
   // MantisX (Training, DryFire): nur wenn in den Einstellungen freigeschaltet oder schon Daten erfasst
   const withSensor = cfg.sensor && (store.mantisEnabled || Boolean(st.sensor));
@@ -273,28 +258,23 @@ export function renderDisciplineUI() {
   if (withSensor) renderSensorUI();
 
   setInputValue('inputCompetitionName', st.competitionName || '');
-  setInputValue('inputPlacement', st.placement === '' || st.placement === undefined ? '' : st.placement);
-  setInputValue('inputParticipants', st.participants === '' || st.participants === undefined ? '' : st.participants);
+  // Platz und Match-Prozent stehen beim IPSC-Bewerb auch unter der Liste der Stages
+  [['inputPlacement', 'placement'], ['inputStagePlacement', 'placement'], ['inputParticipants', 'participants'], ['inputStageParticipants', 'participants']]
+    .forEach(([id, key]) => setInputValue(id, st[key] === '' || st[key] === undefined ? '' : st[key]));
+  ['inputMatchPercent', 'inputStageMatchPercent'].forEach(id => setInputValue(id, formatPlain(st.matchPercent)));
   setInputValue('inputAwardResult', formatPlain(st.awardResult));
   setInputValue('inputAwardMax', formatPlain(st.awardMax));
   setInputValue('inputManualHitFactor', formatPlain(st.manualHitFactor));
   setInputValue('inputCompetitionReport', st.competitionReport || '');
   updateReportCounter();
 
-  const slots = getTargetPlan(st).reduce((acc, row) => acc + row.slots, 0);
-  // Kurz: "4 × 5 = 20 Schuss" bzw. "8 Papier + 4 Stahl = 20 Treffer"
-  byId('formatSummary').textContent = `${describeFormat(st)} = ${slots} ${isIpsc ? 'Treffer' : (plates ? 'Scheiben' : 'Schuss')}`;
+  // Kurz: "4 × 5 = 20 Schuss"
+  byId('formatSummary').textContent = `${describeFormat(st)} = ${rounds * shots} ${plates ? 'Scheiben' : 'Schuss'}`;
 
-  // Ringe/Punkte: Runden | Schuss/Runde (Höchstwert aus der Scheibe) – IPSC: Papierziele | Treffer/Papier | Stahlziele
-  // Fallscheiben: Runden | Scheiben/Runde
-  byId('formatGrid').classList.toggle('hidden', isIpsc);
+  // Ringe/Punkte: Runden | Schuss/Runde (Höchstwert aus der Scheibe) – Fallscheiben: Runden | Scheiben/Runde
   byId('shotsPerRoundLabel').textContent = plates ? 'Scheiben / Runde' : 'Schuss / Runde';
-  byId('ipscFormatGrid').classList.toggle('hidden', !isIpsc);
   setInputValue('inputRoundsCount', rounds);
   setInputValue('inputShotsPerRound', shots);
-  setInputValue('inputPaperTargets', st.paperTargets);
-  setInputValue('inputHitsPerPaper', st.hitsPerPaper);
-  setInputValue('inputSteelTargets', st.steelTargets);
   renderSessionTarget();
 
   // Distanz bei Ringen/Punkten und Fallscheiben – auch ohne Ablauf und bei der Siegerehrung (nicht bei IPSC)

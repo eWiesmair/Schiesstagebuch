@@ -1,20 +1,35 @@
 // Kennzahlen-Zeile unter dem Kopf: Spalten je Wertungsart als Liste ({ value, suffix, color, label, labelColor }),
 // gezeichnet nebeneinander in einem Kasten mit Reiter.
-import { awardResultUnit, getAwardResultParts, getPlacementColor, getPlacementParts, isCompetition } from '../competition.js';
+import { awardResultUnit, formatMatchPercent, getAwardResultParts, getPlacementColor, getPlacementParts, isCompetition } from '../competition.js';
 import { formatGermanDecimal, formatHitFactor, formatSeconds } from '../format.js';
 import { getScoreUnit, getXLabel } from '../scoring.js';
 import { formatSensorScore, getSensorKpis, getSensorName, hasSensor, isDryfire, summarizeSensor } from '../sensor.js';
+import { getStages, hasTargets } from '../stages.js';
 import { COLOR, PAGE, drawPanel, drawValue } from './style.js';
 
 // Zähl- und Durchschnittswerte: graue Beschriftung
 const grey = (column) => ({ ...column, labelColor: COLOR.labelGrey });
 
-const placementColumn = (placement) => ({
-  value: placement.rank, suffix: placement.of, color: getPlacementColor(placement.rankNumber), label: 'PLATZIERUNG'
-});
+const placementColumn = (placement, state) => {
+  const percent = formatMatchPercent(state); // IPSC-Bewerb
+  return {
+    value: placement.rank, suffix: placement.of, color: getPlacementColor(placement.rankNumber), label: percent ? `PLATZ  •  ${percent}` : 'PLATZIERUNG'
+  };
+};
 
-// IPSC: Strafen, Zeit und Hit Factor
-function ipscColumns(stats) {
+// IPSC: Schusszahl, wenn sie nicht aus dem Bild darunter hervorgeht (mehrere Stages, ohne Ziele, Nachschüsse), Strafen, Zeit und Hit Factor.
+// Ohne Treffer und Strafen entfallen Punkte und Strafen (nur Schuss und Zeit erfasst).
+function ipscColumns(stats, state, points) {
+  const stages = getStages(state);
+  const grid = stages.length === 1 && hasTargets(stages[0]);
+  const extraShots = stages[0].shots > 0 && stages[0].shots !== stats.scoredShots;
+  const shots = !grid || extraShots ? [grey({ value: String(stats.totalShots), label: 'SCHÜSSE' })] : [];
+  const scored = grid || stats.stages.some(st => st.scored);
+  const [penalties, ...rest] = penaltyColumns(stats);
+  return scored ? [points, ...shots, penalties, ...rest] : [...shots, ...rest];
+}
+
+function penaltyColumns(stats) {
   const penalties = [
     stats.misses ? `${stats.misses} M` : '', stats.noShoots ? `${stats.noShoots} NS` : '', stats.procedurals ? `${stats.procedurals} VF` : ''
   ].filter(Boolean).join(' • ');
@@ -58,12 +73,13 @@ export function getSummaryColumns(stats, state) {
     value: String(stats.totalScore), suffix: ` / ${stats.maxTotal}`, color: COLOR.score,
     label: withX ? `${unit.canvasTotal}  •  ${stats.xCount}× ${getXLabel(state).short.toUpperCase()}` : unit.canvasTotal
   }];
-  if (mode === 'ipsc') columns.push(...ipscColumns(stats));
+  if (mode === 'ipsc') columns.push(...ipscColumns(stats, state, columns.pop()));
   else if (mode === 'plates') columns.push(...platesColumns(stats));
   else columns.push(...ringColumns(stats, unit));
 
   const placement = getPlacementParts(state);
-  if (placement) columns.push(placementColumn(placement));
+  if (placement) columns.push(placementColumn(placement, state));
+  else if (formatMatchPercent(state)) columns.push({ value: formatMatchPercent(state).replace(' %', ''), suffix: ' %', label: 'MATCH-PROZENT' });
   const score = hasSensor(state) ? summarizeSensor(state).avgScore : null;
   if (score !== null) {
     columns.push({ value: formatSensorScore(score), color: COLOR.highlight, label: `${getSensorName(state).toUpperCase()} Ø SCORE` });

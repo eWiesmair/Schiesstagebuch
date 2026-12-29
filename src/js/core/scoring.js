@@ -1,8 +1,9 @@
 // Wertungsregeln: Höchstwert, gültige Eingaben, Farben, Einheiten und Beschriftungen.
 import {
-  DEFAULT_IPSC_HITS_PER_PAPER, DEFAULT_IPSC_PAPER_TARGETS, DEFAULT_RING_MAX, DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND, IPSC_NOT_SCORED, IPSC_TILE_STYLES,
+  DEFAULT_RING_MAX, DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND, IPSC_NOT_SCORED, IPSC_TILE_STYLES,
   MAX_RING_MAX, MIN_RING_MAX, PLATE_HIT, PLATE_MISS, RING_TILE_STYLES, SCORING_MODES
 } from './constants.js';
+import { countStages, getStages, hasTargets } from './stages.js';
 import { getInnerLabel } from './targets.js';
 import { clampInt } from './util.js';
 import { plural } from './format.js';
@@ -137,29 +138,34 @@ export function getRowLabel(row) {
   return { long: `Runde ${nn}`, short: `R${nn}` };
 }
 
-
-function ipscParts(state) {
-  const parts = [];
-  if (state.paperTargets) parts.push(plural(state.paperTargets, 'Papierziel', 'Papierziele'));
-  if (state.steelTargets) parts.push(plural(state.steelTargets, 'Stahlziel', 'Stahlziele'));
-  return parts;
+/** Ziele einer Stage, kurz: „8 Papier + 4 Stahl“; ohne Ziele '' */
+export function describeTargets(stage) {
+  return [stage.paperTargets ? `${stage.paperTargets} Papier` : '', stage.steelTargets ? `${stage.steelTargets} Stahl` : ''].filter(Boolean).join(' + ');
 }
 
-// Kurz: "10 × 5" bzw. "8 Papier + 4 Stahl"
+/** Ziele einer Stage, lang: „8 Papierziele à 2 Treffer + 4 Stahlziele“; ohne Ziele '' */
+export function describeTargetsLong(stage) {
+  return [
+    stage.paperTargets ? `${plural(stage.paperTargets, 'Papierziel', 'Papierziele')} à ${stage.hitsPerPaper} Treffer` : '',
+    stage.steelTargets ? plural(stage.steelTargets, 'Stahlziel', 'Stahlziele') : ''
+  ].filter(Boolean).join(' + ');
+}
+
+// IPSC: eine Stage mit Zielen über die Ziele, sonst die Anzahl („4 Stages“, „1 Durchgang“)
+function describeIpscFormat(state, describe) {
+  const stages = getStages(state);
+  return stages.length === 1 && hasTargets(stages[0]) ? describe(stages[0]) : countStages(state, stages.length);
+}
+
+// Kurz: "10 × 5" bzw. "8 Papier + 4 Stahl", "4 Stages"
 export function describeFormat(state) {
-  if (isIpsc(state)) {
-    return [state.paperTargets ? `${state.paperTargets} Papier` : '', state.steelTargets ? `${state.steelTargets} Stahl` : '']
-      .filter(Boolean).join(' + ') || '–';
-  }
+  if (isIpsc(state)) return describeIpscFormat(state, describeTargets);
   return `${getRoundsCount(state)} × ${getShotsPerRound(state)}`;
 }
 
-// Lang: "10 Runden × 5 Schuss" bzw. "8 Papierziele à 2 Treffer + 4 Stahlziele"
+// Lang: "10 Runden × 5 Schuss" bzw. "8 Papierziele à 2 Treffer + 4 Stahlziele", "4 Stages"
 export function describeFormatLong(state) {
-  if (isIpsc(state)) {
-    const [paper, steel] = [state.paperTargets ? `${ipscParts(state)[0]} à ${state.hitsPerPaper} Treffer` : '', state.steelTargets ? plural(state.steelTargets, 'Stahlziel', 'Stahlziele') : ''];
-    return [paper, steel].filter(Boolean).join(' + ');
-  }
+  if (isIpsc(state)) return describeIpscFormat(state, describeTargetsLong);
   const n = getRoundsCount(state);
   if (isPlates(state)) return `${plural(n, 'Runde', 'Runden')} × ${plural(getShotsPerRound(state), 'Fallscheibe', 'Fallscheiben')}`;
   return `${plural(n, 'Runde', 'Runden')} × ${getShotsPerRound(state)} Schuss`;
@@ -173,9 +179,6 @@ export function describeScoring(state) {
 }
 
 export function isStandardFormat(state) {
-  if (isIpsc(state)) {
-    return state.paperTargets === DEFAULT_IPSC_PAPER_TARGETS && state.hitsPerPaper === DEFAULT_IPSC_HITS_PER_PAPER && !state.steelTargets;
-  }
   return getRoundsCount(state) === DEFAULT_ROUNDS_COUNT &&
     getShotsPerRound(state) === DEFAULT_SHOTS_PER_ROUND &&
     getRingMax(state) === DEFAULT_RING_MAX;

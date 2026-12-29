@@ -1,9 +1,12 @@
 // Bewerbsdaten: Name, Platzierung, Teilnehmer und Bericht – sinngemäß auch für DryFire (Übung, Notiz),
 // Weiterbildung (Titel, Notiz) und Siegerehrung (Cup, Platz, Gesamtergebnis, Notiz).
-import { MAX_AWARD_RESULT } from './constants.js';
+import { normalizeAwardResult } from './rounds.js';
 import { getScoreUnit } from './scoring.js';
 import { getSessionType, getSessionTypeConfig } from './sessionType.js';
-import { formatHitFactor, formatPlain } from './format.js';
+import { formatFixed, formatHitFactor, formatPlain } from './format.js';
+import { roundTo, toNumberOrNull } from './util.js';
+
+export { normalizeAwardResult };
 
 const COMPETITION_NAME_MAX = 80;
 export const COMPETITION_REPORT_MAX = 3000;
@@ -24,24 +27,11 @@ export function normalizeCompetitionFields(src = {}) {
     participants: normalizePlacementNumber(src.participants),
     competitionReport: String(src.competitionReport || '').slice(0, COMPETITION_REPORT_MAX),
     awardResult: normalizeAwardResult(src.awardResult, { hitFactor: src.scoringMode === 'ipsc' }),
+    // Match-Prozent aus der Ergebnisliste: nur IPSC-Bewerb, nur mit Angabe (sonst fehlt das Feld)
+    ...(getMatchPercent(src) !== null ? { matchPercent: getMatchPercent(src) } : {}),
     awardMax: normalizeAwardResult(src.awardMax), // Siegerehrung (Ringe/Punkte): Höchstwert der Gesamtwertung
-    manualHitFactor: normalizeAwardResult(src.manualHitFactor, { hitFactor: true }) // IPSC-Bewerb: Hit Factor von Hand
+    manualHitFactor: manualHitFactorOf(src) // IPSC-Bewerb: Hit Factor von Hand
   };
-}
-
-// Gesamtergebnis (Siegerehrung, Bewerb ohne Ablauf): '' oder Zahl 0 … 99999 (max. 4 Nachkommastellen, "512,5" erlaubt).
-// Tausenderpunkt im Text: "1.024,5" immer; "1.200" (Punkt + genau 3 Ziffern) nur bei Ringen/Punkten – ein Hit Factor
-// (hitFactor: true) wie "5.123" bleibt eine Dezimalzahl.
-export function normalizeAwardResult(value, { hitFactor = false } = {}) {
-  if (value === null || value === undefined) return '';
-  let str = String(value).trim().replace(/\s/g, '');
-  if (!str) return '';
-  // gespeicherte Zahlen nicht neu deuten, nur eingegebener Text kann Tausenderpunkte enthalten
-  if (typeof value === 'string' && (str.includes(',') || (!hitFactor && /^\d{1,3}(\.\d{3})+$/.test(str)))) str = str.replace(/\./g, '');
-  str = str.replace(',', '.');
-  const n = Number(str);
-  if (!Number.isFinite(n) || n < 0 || n > MAX_AWARD_RESULT) return '';
-  return Math.round(n * 10000) / 10000;
 }
 
 // Gesamtergebnis in Teilen: { value: '1124', max: '1200' } (max '' ohne Höchstwert bzw. bei IPSC:
@@ -65,11 +55,29 @@ export function formatAwardResult(state, { withUnit = true } = {}) {
   return withUnit ? `${num} ${awardResultUnit(state)}` : num;
 }
 
+const isIpscCompetition = (state) => Boolean(state) && state.scoringMode === 'ipsc' && getSessionType(state) === 'competition';
+
+// Bis Datenformat 13 stand der Hit Factor bei IPSC-Bewerben ohne Ablauf im Gesamtergebnis (awardResult)
+const manualHitFactorOf = (state) => normalizeAwardResult(
+  isIpscCompetition(state) && state.withFormat === false && !state.stages ? state.awardResult : state.manualHitFactor, { hitFactor: true });
+
 // IPSC-Bewerb: von Hand eingetragener Hit Factor (z. B. laut Auswertung) – null, wenn keiner eingetragen ist
 export function getManualHitFactor(state) {
-  if (!state || state.scoringMode !== 'ipsc' || getSessionType(state) !== 'competition') return null;
-  const n = normalizeAwardResult(state.manualHitFactor);
+  if (!isIpscCompetition(state)) return null;
+  const n = manualHitFactorOf(state);
   return n === '' ? null : n;
+}
+
+/** Match-Prozent (0–100, zwei Nachkommastellen) aus der Ergebnisliste; nur IPSC-Bewerb, sonst null */
+export function getMatchPercent(state) {
+  const n = isIpscCompetition(state) ? toNumberOrNull(state.matchPercent, 0, 100) : null;
+  return n === null ? null : roundTo(n, 2);
+}
+
+/** „87,32 %“ bzw. '' */
+export function formatMatchPercent(state) {
+  const n = getMatchPercent(state);
+  return n === null ? '' : `${formatFixed(n, 2)} %`;
 }
 
 // "Ringe" (klassische 10er-Wertung), sonst "Punkte"; bei IPSC "Hit Factor"

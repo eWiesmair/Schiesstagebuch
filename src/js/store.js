@@ -53,6 +53,7 @@ export const store = {
   logbookFiltersOpen: false, // Tagebuch: Filter ausgeklappt?
   logbookLimit: 50,         // Tagebuch: Anzahl angezeigter Karten (seitenweise, siehe ui/logbook.js)
   activeTab: 'hits',        // 'hits' | 'setup'
+  activeStage: null,        // IPSC: geöffnete Stage (Index) oder null = Liste
   activeRound: 0,
   activeShot: 0,
   statsDetail: { key: null, span: 'recent', type: '' }, // Analyse: geöffnete Disziplin, Auswahl 'recent' | 'previous' | 'all', Art

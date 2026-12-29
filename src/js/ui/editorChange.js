@@ -15,6 +15,7 @@ export function openInEditor(state, { tab = null, toast = '' } = {}) {
   store.state = state;
   openAllSetupCards();
   store.isDirty = false;
+  store.activeStage = null;
   store.activeRound = 0;
   store.activeShot = 0;
   if (tab) store.activeTab = tab;

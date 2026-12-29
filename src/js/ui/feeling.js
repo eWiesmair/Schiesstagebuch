@@ -1,14 +1,15 @@
-// Karte „Wie hast du dich gefühlt?“ im Editor: bei Einträgen mit Treffern unter dem Tastenfeld (Reiter „Treffer“), sonst am Ende des Setups.
+// Karte „Wie hast du dich gefühlt?“ im Editor: bei Einträgen mit Treffern unter dem Tastenfeld (Reiter „Treffer“; IPSC: unter der Liste der Stages), sonst am Ende des Setups.
 import { FEELINGS, getFeeling } from '../core/feeling.js';
 import { getSessionTypeConfig } from '../core/sessionType.js';
 import { store } from '../store.js';
+import { getActiveStage } from './activeStage.js';
 import { byId, setChipOn } from './dom.js';
 import { markDirty } from './draft.js';
 import { feelingFace } from './feelingFace.js';
 
 export function renderFeelingCard() {
   const cfg = getSessionTypeConfig(store.state);
-  byId('feelingCard').classList.toggle('hidden', !cfg.feeling || (cfg.shooting && store.activeTab !== 'hits'));
+  byId('feelingCard').classList.toggle('hidden', !cfg.feeling || (cfg.shooting && (store.activeTab !== 'hits' || getActiveStage() !== null)));
   const current = getFeeling(store.state);
   byId('feelingButtons').querySelectorAll('button').forEach(b => setChipOn(b, Number(b.dataset.feeling) === current));
 }

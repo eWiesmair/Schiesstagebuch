@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createNewEditorState } from '../src/js/core/model.js';
 import { computeStatistics, getDisplayRow, getShotValueForMode } from '../src/js/core/stats.js';
 
+const ROWS = [['A', 'A'], ['A', 'C'], ['A', 'A']];
 const rings = (...rows) => {
   const r = createNewEditorState().rounds;
   rows.forEach((row, i) => { r[i] = row; });
@@ -50,12 +51,13 @@ describe('computeStatistics', () => {
     expect(st.roundStats[2]).toEqual({ sum: 0, count: 0, isAboveAvg: false });
   });
 
-  it('wertet IPSC über Ziele mit je 2 Treffern (Standard 10 Ziele = max. 100)', () => {
-    const state = createNewEditorState({ scoringMode: 'ipsc', ipscFactor: 'major' });
-    expect(state.rounds).toHaveLength(10);
-    state.rounds[0] = ['A', 'C'];
-    state.rounds[1] = ['D', 'M'];
-    state.rounds[2] = ['10', 'A']; // Ringwert zählt bei IPSC nicht
+  it('wertet IPSC über Ziele mit je 2 Treffern (10 Ziele = max. 100)', () => {
+    const state = createNewEditorState({ scoringMode: 'ipsc', ipscFactor: 'major', stages: [{ paperTargets: 10 }] });
+    const { rounds } = state.stages[0];
+    expect(rounds).toHaveLength(10);
+    rounds[0] = ['A', 'C'];
+    rounds[1] = ['D', 'M'];
+    rounds[2] = ['10', 'A']; // Ringwert zählt bei IPSC nicht
     const st = computeStatistics(state);
     expect(st.maxTotal).toBe(100);
     expect(st.hitPoints).toBe(5 + 4 + 2 + 0 + 5);
@@ -64,16 +66,14 @@ describe('computeStatistics', () => {
   });
 
   it('zieht IPSC-Strafen ab und berechnet den Hit Factor', () => {
-    const state = createNewEditorState({ scoringMode: 'ipsc', paperTargets: 3, ipscTime: '12,50', ipscNoShoots: 1, ipscProcedurals: 1 });
-    state.rounds = [['A', 'A'], ['A', 'C'], ['A', 'A']]; // 28 Punkte (Minor)
+    const state = createNewEditorState({ scoringMode: 'ipsc', stages: [{ paperTargets: 3, time: '12,50', noShoots: 1, procedurals: 1, rounds: ROWS }] }); // 28 Punkte (Minor)
     const st = computeStatistics(state);
     expect(st).toMatchObject({ hitPoints: 28, misses: 0, noShoots: 1, procedurals: 1, penalties: 20, totalScore: 8, time: 12.5 });
     expect(st.hitFactor).toBeCloseTo(0.64);
   });
 
   it('wertet N/A bei Papierzielen weder als Schuss noch als Fehler und senkt das Maximum', () => {
-    const state = createNewEditorState({ scoringMode: 'ipsc', paperTargets: 3 });
-    state.rounds = [['A', 'A'], ['A', 'N/A'], ['C', 'M']];
+    const state = createNewEditorState({ scoringMode: 'ipsc', stages: [{ paperTargets: 3, rounds: [['A', 'A'], ['A', 'N/A'], ['C', 'M']] }] });
     const st = computeStatistics(state);
     expect(st).toMatchObject({ maxTotal: 25, hitPoints: 18, totalShots: 5, misses: 1, penalties: 10, totalScore: 8 });
     expect(st.roundStats[1]).toMatchObject({ sum: 5, count: 1 });
@@ -98,8 +98,7 @@ describe('computeStatistics', () => {
   });
 
   it('IPSC-Bewerb: Hit Factor von Hand geht der Berechnung vor (auch ohne Treffer und Zeit)', () => {
-    const state = createNewEditorState({ sessionType: 'competition', scoringMode: 'ipsc', paperTargets: 3, ipscTime: '12,50', manualHitFactor: '6,25' });
-    state.rounds = [['A', 'A'], ['A', 'C'], ['A', 'A']];
+    const state = createNewEditorState({ sessionType: 'competition', scoringMode: 'ipsc', manualHitFactor: '6,25', stages: [{ paperTargets: 3, time: '12,50', rounds: ROWS }] });
     expect(computeStatistics(state)).toMatchObject({ totalScore: 28, hitFactor: 6.25, hitFactorManual: true });
     const empty = createNewEditorState({ sessionType: 'competition', scoringMode: 'ipsc', manualHitFactor: 3.5 });
     expect(computeStatistics(empty)).toMatchObject({ totalShots: 0, hitFactor: 3.5, hitFactorManual: true });
@@ -110,8 +109,7 @@ describe('computeStatistics', () => {
   });
 
   it('hat ohne Zeit keinen Hit Factor; Ringwertung hat keine Strafen', () => {
-    const ipsc = createNewEditorState({ scoringMode: 'ipsc' });
-    ipsc.rounds[0] = ['A', 'A'];
+    const ipsc = createNewEditorState({ scoringMode: 'ipsc', stages: [{ paperTargets: 1, rounds: [['A', 'A']] }] });
     expect(computeStatistics(ipsc).hitFactor).toBeNull();
     const rings = createNewEditorState({ ipscNoShoots: 5 });
     rings.rounds[0] = ['10', 'M', '', '', ''];

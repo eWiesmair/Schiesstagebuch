@@ -78,8 +78,8 @@ describe('Gefühl in der Analyse', () => {
     expect(text('7', '9')).toBe('An starken Tagen schießt du 2,0 Ringe je Schuss weniger als an schwachen.');
     expect(text('9', '9')).toBe('An starken und schwachen Tagen schießt du etwa gleich gut.');
     expect(text('S', 'M', { scoringMode: 'plates' })).toBe('An starken Tagen ist deine Trefferquote 100,0 Prozentpunkte höher als an schwachen.');
-    const ipsc = { scoringMode: 'ipsc', paperTargets: 1, hitsPerPaper: 2, steelTargets: 0, ipscTime: 10 };
-    expect(text('A', 'C', ipsc)).toBe('An starken Tagen ist dein Hit Factor um 0,40 höher als an schwachen.');
+    const ipsc = (value) => (f) => entry('', f, { scoringMode: 'ipsc', stages: [{ paperTargets: 1, time: 10, rounds: [[value, value]] }] });
+    expect(compareFeelings(discipline([...[4, 5, 4].map(ipsc('A')), ...[2, 1, 2].map(ipsc('C'))])).text).toBe('An starken Tagen ist dein Hit Factor um 0,40 höher als an schwachen.');
   });
 
   it('sagt, ob du dich zuletzt besser oder schlechter gefühlt hast als davor – nur mit genug Angaben', () => {

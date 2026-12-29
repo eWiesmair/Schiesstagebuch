@@ -3,9 +3,10 @@ import { renderCanvasTo } from '../core/canvas.js';
 import { formatAwardResult, formatPlacement } from '../core/competition.js';
 import { formatSensorScore, hasSensor, summarizeSensor } from '../core/sensor.js';
 import { getSessionTypeLabel, isShootingSession } from '../core/sessionType.js';
-import { formatGermanDecimal, formatPercent } from '../core/format.js';
+import { formatGermanDecimal, formatHitFactor, formatPercent } from '../core/format.js';
 import { describeScoring, getXLabel } from '../core/scoring.js';
 import { findProfileForState } from '../core/profiles.js';
+import { usesStages } from '../core/stages.js';
 import { store } from '../store.js';
 import { byId } from './dom.js';
 
@@ -19,7 +20,7 @@ export function renderCanvas() {
   // DryFire mit MantisX: Ø Score
   const dryfire = hasSensor(store.state) ? summarizeSensor(store.state) : null;
   byId('headerSummaryBadge').textContent = isShootingSession(store.state)
-    ? `${stats.totalScore} / ${stats.maxTotal}`
+    ? (usesStages(store.state) && !stats.stages.some(s => s.scored) ? `${stats.totalShots} Schuss` : `${stats.totalScore} / ${stats.maxTotal}`)
     : (dryfire && dryfire.avgScore !== null ? `Ø Score ${formatSensorScore(dryfire.avgScore)}`
       : (formatPlacement(store.state) || formatAwardResult(store.state) || getSessionTypeLabel(store.state)));
 
@@ -27,6 +28,7 @@ export function renderCanvas() {
   const xText = store.state.scoringMode === 'rings' && stats.xCount > 0 ? ` • ${stats.xCount}× ${getXLabel(store.state).short}` : '';
   desktopHint.textContent = store.state.scoringMode === 'plates'
     ? `${stats.totalShots ? formatPercent(stats.performancePct) : '–'} Trefferquote`
+    : usesStages(store.state) ? `Hit Factor ${formatHitFactor(stats.hitFactor)}`
     : `Ø ${formatGermanDecimal(stats.avgPerSeriesExact)} / Serie${xText}`;
 
   const profile = findProfileForState(store.scoringProfiles, store.state);

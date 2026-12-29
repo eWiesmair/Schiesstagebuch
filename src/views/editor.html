@@ -70,7 +70,7 @@
                 <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
                 <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
               </svg>
-              <span>Treffer</span>
+              <span id="tabHitsLabel">Treffer</span>
             </button>
             <button id="tabBtnSetup" type="button" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 touch-manipulation">
               <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -98,33 +98,105 @@
               </div>
             </div>
 
-            <!-- IPSC: Zeit & Strafen (für Punkte nach Strafen und Hit Factor) -->
-            <div id="ipscScoreCard" class="hidden rounded-2xl bg-tactical-900 border border-white/10 p-3 space-y-2.5">
-              <div class="grid gap-1.5 sm:gap-2" style="grid-template-columns: 1fr 1fr 1.4fr">
-                <label class="block space-y-1">
-                  <span class="block text-[11px] text-slate-400 truncate">Zeit (Sek.)</span>
-                  <input id="inputIpscTime" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 18,53" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-bold text-white placeholder-slate-600" />
-                </label>
-                <div class="space-y-1">
-                  <span class="block text-[11px] text-slate-400 truncate">No-Shoots</span>
-                  <div class="flex items-center rounded-xl bg-tactical-950 border border-white/15 overflow-hidden">
-                    <button type="button" data-field="ipscNoShoots" data-delta="-1" class="ipsc-step-btn px-3 py-2.5 text-slate-300 hover:bg-white/5 text-base font-bold" aria-label="No-Shoots verringern">−</button>
-                    <span data-value-for="ipscNoShoots" class="flex-1 text-center text-sm font-bold text-white">0</span>
-                    <button type="button" data-field="ipscNoShoots" data-delta="1" class="ipsc-step-btn px-3 py-2.5 text-slate-300 hover:bg-white/5 text-base font-bold" aria-label="No-Shoots erhöhen">+</button>
-                  </div>
-                </div>
-                <div class="space-y-1">
-                  <span class="block text-[11px] text-slate-400 truncate">Verfahrensfehler</span>
-                  <div class="flex items-center rounded-xl bg-tactical-950 border border-white/15 overflow-hidden">
-                    <button type="button" data-field="ipscProcedurals" data-delta="-1" class="ipsc-step-btn px-3 py-2.5 text-slate-300 hover:bg-white/5 text-base font-bold" aria-label="Verfahrensfehler verringern">−</button>
-                    <span data-value-for="ipscProcedurals" class="flex-1 text-center text-sm font-bold text-white">0</span>
-                    <button type="button" data-field="ipscProcedurals" data-delta="1" class="ipsc-step-btn px-3 py-2.5 text-slate-300 hover:bg-white/5 text-base font-bold" aria-label="Verfahrensfehler erhöhen">+</button>
-                  </div>
-                </div>
+            <!-- IPSC: Liste der Stages (Bewerb) bzw. Durchgänge (Training), ui/stages.js -->
+            <div id="stageListPanel" class="hidden space-y-2.5">
+              <div id="stageTotals" class="grid grid-cols-4 gap-1 rounded-2xl bg-tactical-900 border border-white/10 p-3 text-center"></div>
+              <div id="stageRows" class="space-y-1.5"></div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btnStageAdd" type="button" class="py-2.5 px-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition active:scale-95 disabled:opacity-35 touch-manipulation">+ Stage</button>
+                <button id="btnStageRepeat" type="button" class="py-2.5 px-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-sm font-semibold text-slate-200 transition active:scale-95 disabled:opacity-35 touch-manipulation">Letzte wiederholen</button>
               </div>
-              <p id="ipscScoreSummary" class="text-xs text-slate-300"></p>
+              <!-- Bewerb: Ergebnis aus der Ergebnisliste (dieselben Werte wie unter Setup → Ergebnis) -->
+              <div id="stageResult" class="hidden grid grid-cols-3 gap-2 rounded-2xl bg-tactical-900 border border-white/10 p-3">
+                <label class="block min-w-0 space-y-1">
+                  <span class="block text-[11px] text-slate-400 truncate">Platz</span>
+                  <input id="inputStagePlacement" type="number" inputmode="numeric" step="1" min="1" max="9999" placeholder="z. B. 9" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-600" />
+                </label>
+                <label class="block min-w-0 space-y-1">
+                  <span class="block text-[11px] text-slate-400 truncate">von</span>
+                  <input id="inputStageParticipants" type="number" inputmode="numeric" step="1" min="1" max="9999" placeholder="z. B. 42" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-600" />
+                </label>
+                <label class="block min-w-0 space-y-1">
+                  <span class="block text-[11px] text-slate-400 truncate">Match-Prozent</span>
+                  <input id="inputStageMatchPercent" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 71,4" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-600" />
+                </label>
+              </div>
             </div>
 
+            <!-- IPSC: eine Stage -->
+            <div id="stageDetailPanel" class="hidden space-y-3">
+              <div class="flex items-center gap-2">
+                <button id="btnStageBack" type="button" aria-label="Zurück zur Liste" title="Zurück zur Liste" class="shrink-0 w-10 h-10 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-lg font-bold text-slate-200 transition active:scale-95 disabled:opacity-35 touch-manipulation">‹</button>
+                <span id="stageTitle" class="min-w-0 flex-1 truncate text-sm font-bold text-white"></span>
+                <button id="btnStagePrev" type="button" aria-label="Vorherige" title="Vorherige" class="shrink-0 w-10 h-10 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-lg font-bold text-slate-200 transition active:scale-95 disabled:opacity-35 touch-manipulation">↑</button>
+                <button id="btnStageNext" type="button" aria-label="Nächste" title="Nächste" class="shrink-0 w-10 h-10 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-lg font-bold text-slate-200 transition active:scale-95 disabled:opacity-35 touch-manipulation">↓</button>
+              </div>
+              <div class="rounded-2xl bg-tactical-900 border border-white/10 p-3 space-y-2.5">
+                <label class="block min-w-0 space-y-1">
+                  <span class="block text-[11px] text-slate-400 truncate">Name (optional)</span>
+                  <input id="inputStageName" type="text" maxlength="40" autocomplete="off" placeholder="z. B. Lange Bahn" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-600" />
+                </label>
+                <div class="grid grid-cols-2 gap-2">
+                <label class="block min-w-0 space-y-1">
+                  <span class="block text-[11px] text-slate-400 truncate">Schuss</span>
+                  <input id="inputStageShots" type="number" inputmode="numeric" step="1" min="0" max="99999" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-600" />
+                </label>
+                <label class="block min-w-0 space-y-1">
+                  <span class="block text-[11px] text-slate-400 truncate">Zeit (Sek.)</span>
+                  <input id="inputStageTime" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 18,53" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-600" />
+                </label>
+                </div>
+                <p id="stageInfo" class="text-xs text-slate-300" role="status"></p>
+                <label class="block min-w-0 space-y-1">
+                  <span class="block text-[11px] text-slate-400 truncate">Hit Factor von Hand (optional)</span>
+                  <input id="inputStageHitFactor" type="text" inputmode="decimal" autocomplete="off" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-600" />
+                </label>
+              </div>
+              <section id="stageTargets" class="rounded-2xl bg-tactical-900 border border-white/10 p-3">
+                <button type="button" class="collapse-toggle w-full flex items-center gap-2 py-1 text-left touch-manipulation" aria-expanded="false" aria-controls="stageTargetsBody">
+                  <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  <span class="mr-auto text-sm font-semibold text-slate-200">Ziele und Treffer (freiwillig)</span>
+                  <span class="collapse-summary hidden min-w-0 shrink truncate px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                </button>
+                <div id="stageTargetsBody" class="hidden pt-2.5 space-y-2.5">
+                  <div class="grid grid-cols-3 gap-2">
+                <label class="block min-w-0 space-y-1">
+                  <span class="block text-[11px] text-slate-400 truncate">Papierziele</span>
+                  <input id="inputPaperTargets" type="number" inputmode="numeric" step="1" min="0" max="30" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-600" />
+                </label>
+                <label class="block min-w-0 space-y-1">
+                  <span class="block text-[11px] text-slate-400 truncate">Treffer / Papier</span>
+                  <input id="inputHitsPerPaper" type="number" inputmode="numeric" step="1" min="1" max="3" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-600" />
+                </label>
+                <label class="block min-w-0 space-y-1">
+                  <span class="block text-[11px] text-slate-400 truncate">Stahlziele</span>
+                  <input id="inputSteelTargets" type="number" inputmode="numeric" step="1" min="0" max="20" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-600" />
+                </label>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                <div class="min-w-0 space-y-1">
+                  <span class="block text-[11px] text-slate-400 truncate">No-Shoots</span>
+                  <div class="flex items-center rounded-xl bg-tactical-950 border border-white/15 overflow-hidden">
+                    <button type="button" data-field="noShoots" data-delta="-1" class="stage-step-btn px-3 py-2.5 text-slate-300 hover:bg-white/5 text-base font-bold" aria-label="No-Shoots verringern">−</button>
+                    <span data-value-for="noShoots" class="flex-1 text-center text-sm font-bold text-white">0</span>
+                    <button type="button" data-field="noShoots" data-delta="1" class="stage-step-btn px-3 py-2.5 text-slate-300 hover:bg-white/5 text-base font-bold" aria-label="No-Shoots erhöhen">+</button>
+                  </div>
+                </div>
+                <div class="min-w-0 space-y-1">
+                  <span class="block text-[11px] text-slate-400 truncate">Verfahrensfehler</span>
+                  <div class="flex items-center rounded-xl bg-tactical-950 border border-white/15 overflow-hidden">
+                    <button type="button" data-field="procedurals" data-delta="-1" class="stage-step-btn px-3 py-2.5 text-slate-300 hover:bg-white/5 text-base font-bold" aria-label="Verfahrensfehler verringern">−</button>
+                    <span data-value-for="procedurals" class="flex-1 text-center text-sm font-bold text-white">0</span>
+                    <button type="button" data-field="procedurals" data-delta="1" class="stage-step-btn px-3 py-2.5 text-slate-300 hover:bg-white/5 text-base font-bold" aria-label="Verfahrensfehler erhöhen">+</button>
+                  </div>
+                </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <!-- Runden bzw. Ziele der geöffneten Stage mit Tastenfeld -->
+            <div id="hitsBlock" class="space-y-3">
             <!-- Runden-Liste -->
             <div id="roundsList" class="space-y-2 pb-1"></div>
 
@@ -143,6 +215,9 @@
                 <button id="btnKeyNextRound" type="button" class="py-1.5 px-1.5 rounded-lg whitespace-nowrap bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/35 text-xs sm:text-sm font-semibold text-gold-400 flex items-center justify-center gap-1 transition active:scale-95 touch-manipulation"><span id="btnKeyNextRoundLabel">Nächste Runde</span> ↴</button>
               </div>
             </div>
+            </div>
+
+            <button id="btnStageRemove" type="button" class="hidden w-full py-2.5 px-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-sm font-medium text-red-300 transition active:scale-95 touch-manipulation"></button>
           </div>
 
           <!-- ================= TAB 2: SETUP ================= -->
@@ -247,6 +322,7 @@
                 <div id="distChips" class="grid grid-cols-6 gap-1.5"></div>
               </div>
 
+              <!-- nicht bei IPSC: Ziele stehen je Stage im Reiter „Stages“ -->
               <div id="formatBlock" class="space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <!-- Training/Bewerb: ohne Ablauf keine Treffer, Schusszahl von Hand (Distanz bleibt) -->
@@ -266,25 +342,6 @@
                       <span id="shotsPerRoundLabel" class="block text-[11px] text-slate-400 truncate">Schuss / Runde</span>
                       <input id="inputShotsPerRound" type="number" inputmode="numeric" min="1" max="30" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
                     </label>
-                  </div>
-                  <div id="ipscFormatGrid" class="hidden space-y-2">
-                    <div class="grid grid-cols-2 gap-2">
-                      <label class="block space-y-1">
-                        <span class="block text-[11px] text-slate-400 truncate">Papierziele</span>
-                        <input id="inputPaperTargets" type="number" inputmode="numeric" min="0" max="30" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
-                      </label>
-                      <label class="block space-y-1">
-                        <span class="block text-[11px] text-slate-400 truncate">Treffer je Papierziel</span>
-                        <input id="inputHitsPerPaper" type="number" inputmode="numeric" min="1" max="3" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
-                      </label>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                      <label class="block space-y-1">
-                        <span class="block text-[11px] text-slate-400 truncate">Stahlziele</span>
-                        <input id="inputSteelTargets" type="number" inputmode="numeric" min="0" max="20" step="1" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white" />
-                      </label>
-                      <div class="self-end pb-2.5 text-[11px] text-slate-500">je 1 Treffer (S / M)</div>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -329,11 +386,15 @@
                   <input id="inputAwardMax" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 1200" class="field-input bg-tactical-950 font-semibold" />
                 </label>
               </div>
-              <!-- IPSC-Bewerb: Hit Factor von Hand (geht dem aus Treffern und Zeit berechneten vor) -->
+              <label id="matchPercentWrap" class="hidden block space-y-1">
+                <span class="text-[11px] text-slate-400">Match-Prozent (optional)</span>
+                <input id="inputMatchPercent" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 71,4" class="field-input bg-tactical-950 font-semibold" />
+              </label>
+              <!-- IPSC-Bewerb: Hit Factor des ganzen Bewerbs von Hand (geht dem aus den Stages berechneten vor) -->
               <label id="manualHitFactorWrap" class="hidden block space-y-1">
-                <span class="text-[11px] text-slate-400">Hit Factor von Hand (optional)</span>
+                <span class="text-[11px] text-slate-400">Hit Factor gesamt von Hand (optional)</span>
                 <input id="inputManualHitFactor" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 5,1234" class="field-input bg-tactical-950 font-semibold" />
-                <span class="block text-[11px] text-slate-500">Z. B. laut Auswertung – ersetzt den aus Treffern und Zeit berechneten Hit Factor. Leer = berechnen.</span>
+                <span class="block text-[11px] text-slate-500">Z. B. laut Auswertung – ersetzt den aus den Stages berechneten Hit Factor. Leer = berechnen.</span>
               </label>
               </div>
             </div>

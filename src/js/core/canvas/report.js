@@ -1,6 +1,6 @@
 // Zusatz-Export "Bewerbsbericht": gleiche Optik, Kopf + Kennzahlen + Berichtstext.
 // Breite 1920 px, Höhe mindestens 1080 px – wächst mit der Länge des Berichts.
-import { formatPlacement, getCompetitionName } from '../competition.js';
+import { formatMatchPercent, formatPlacement, getCompetitionName } from '../competition.js';
 import { formatHitFactor } from '../format.js';
 import { describeFormatLong, describeScoring } from '../scoring.js';
 import { computeStatistics } from '../stats.js';
@@ -18,6 +18,7 @@ export function layoutCompetitionReport(c, state) {
     titleMax: 3,
     meta: joinMeta([
       formatPlacement(state),
+      formatMatchPercent(state),
       hitFactor !== null ? `Hit Factor ${formatHitFactor(hitFactor)}` : '',
       describeFormatLong(state),
       describeScoring(state),

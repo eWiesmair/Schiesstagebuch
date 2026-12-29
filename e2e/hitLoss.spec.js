@@ -38,15 +38,30 @@ test('Ablauf verkleinern, Wertungsart wechseln und Ziele verringern fragen vor d
   await page.selectOption('#selectScoringProfile', 'sp_ipsc');
   await page.click('#btnConfirmOk');
   await page.click('#tabBtnHits');
+  await page.click('#uiStageRow_0');
+  await page.click('#stageTargets .collapse-toggle');
+  await expect(page.locator('#hitsBlock')).toBeHidden(); // ohne Ziele kein Tastenfeld
+  await setNumber(page, 'inputPaperTargets', 3);
   await expect(page.locator('#keypadGrid button', { hasText: /^A/ })).toHaveCount(1);
 
   // IPSC: Treffer auf mehreren Papierzielen, dann auf ein Papierziel verringern
+  await page.locator('#inputPaperTargets').blur(); // im Feld gelten die Treffer-Tasten nicht
   for (let i = 0; i < 6; i++) await page.keyboard.press('a');
-  await page.click('#tabBtnSetup');
   await setNumber(page, 'inputPaperTargets', 1);
   await expect(page.locator('#confirmTitle')).toHaveText('Ziele verringern?');
+  await page.click('#btnConfirmCancel');
+  await expect(page.locator('#inputPaperTargets')).toHaveValue('3');
+  await setNumber(page, 'inputPaperTargets', 1);
   await page.click('#btnConfirmOk');
   await expect(page.locator('#inputPaperTargets')).toHaveValue('1');
+  await expect(page.locator('#uiRoundRow_1')).toHaveCount(0);
+
+  // Zurück zu Ringen: Rückfrage nennt den Durchgang
+  await page.click('#tabBtnSetup');
+  await page.selectOption('#selectScoringProfile', 'sp_rings');
+  await expect(page.locator('#confirmMessage')).toContainText('1 Durchgang mit Ergebnis wird dabei entfernt');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#tabHitsLabel')).toHaveText('Treffer');
 });
 
 test('30 Schuss je Runde: drei Zeilen zu 10, alle Treffer bleiben nach dem Speichern (Nutzer 2026-12-26)', async ({ page }) => {

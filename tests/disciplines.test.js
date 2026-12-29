@@ -50,8 +50,8 @@ describe('Disziplinen bilden', () => {
 
   it('IPSC nach Faktor ohne Distanz, Fallscheiben nach Distanz; ohne Ablauf und DryFire bleiben außen vor', () => {
     const groups = groupByDiscipline([
-      session({ scoringMode: 'ipsc', ipscFactor: 'minor', rounds: [['A', 'A']], ipscTime: 10 }),
-      session({ scoringMode: 'ipsc', ipscFactor: 'major', rounds: [['A', 'A']] }),
+      session({ scoringMode: 'ipsc', ipscFactor: 'minor', stages: [{ paperTargets: 1, rounds: [['A', 'A']], time: 10 }] }),
+      session({ scoringMode: 'ipsc', ipscFactor: 'major', stages: [{ paperTargets: 1, rounds: [['A', 'A']] }] }),
       session({ scoringMode: 'plates', rounds: [['S', 'M']] }),
       session({ sessionType: 'dryfire' }),
       session({ withFormat: false })

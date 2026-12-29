@@ -10,7 +10,8 @@ import { isShootingSession } from '../core/sessionType.js';
 import {
   computeGroupStats, describeGroupAngles, describeOffset, getGroupAngles, getPlotCaliberMm, getPlotFace, getViewRadius, normalizeShotPlots
 } from '../core/shotPlot.js';
-import { computeStatistics, getCurrentRounds } from '../core/stats.js';
+import { getStages, stageView, stageWords, usesStages } from '../core/stages.js';
+import { computeStatistics } from '../core/stats.js';
 import { store } from '../store.js';
 import { addLine, byId } from './dom.js';
 import { feelingFace } from './feelingFace.js';
@@ -19,6 +20,7 @@ import { registerView, switchView } from './router.js';
 import { renderTargetSvg } from './targetSvg.js';
 import { renderLaserView } from './laserView.js';
 import { buildRoundRow } from './roundsGrid.js';
+import { buildStageHead, buildStageRow } from './stageRows.js';
 import { bindEntryDopeEvents, renderEntryDope } from './entryDope.js';
 import { bindMantisShotsEvents, renderMantisShotsView } from './mantisShotsView.js';
 import { confirmDeleteSession, duplicateSessionAsTemplate, loadSessionIntoEditor } from './editorSession.js';
@@ -64,31 +66,60 @@ function renderDetails(state) {
   byId('entryReportText').textContent = hasReport ? state.competitionReport.trim() : '';
 }
 
-// Treffer je Runde/Ziel – nur lesen
+// Treffer je Runde/Ziel – nur lesen; Runden/Ziele ganz ohne Eintrag bleiben weg (in der Ansicht nur Ballast).
+// view: Eintrag bzw. eine Stage (stageView). Liefert { shown, hidden } (Anzahl Zeilen).
+function appendRounds(wrap, view) {
+  const { rounds } = view;
+  const plan = getTargetPlan(view);
+  const { roundStats } = computeStatistics(view);
+  const ringMax = getRingMax(view);
+  const cols = getSlotColumns(rounds);
+  const shown = rounds.map((row, r) => r).filter(r => rounds[r].some(Boolean));
+  shown.forEach(r => {
+    wrap.appendChild(buildRoundRow({ index: r, tokens: rounds[r], rowStats: roundStats[r], target: plan[r], mode: view.scoringMode, ringMax, cols }));
+  });
+  return { shown: shown.length, hidden: rounds.length - shown.length };
+}
+
 function renderRounds(state) {
   const wrap = byId('entryRounds');
   wrap.innerHTML = '';
-  const rounds = getCurrentRounds(state);
-  const plan = getTargetPlan(state);
-  const stats = computeStatistics(state);
-  const ringMax = getRingMax(state);
-  const cols = getSlotColumns(rounds);
-
-  // Runden/Ziele ganz ohne Eintrag ausblenden (in der Ansicht nur Ballast)
-  const shown = rounds.map((row, r) => r).filter(r => rounds[r].some(Boolean));
-  shown.forEach(r => {
-    wrap.appendChild(buildRoundRow({ index: r, tokens: rounds[r], rowStats: stats.roundStats[r], target: plan[r], mode: state.scoringMode, ringMax, cols }));
-  });
-  const unit = state.scoringMode === 'ipsc' ? 'Ziele' : 'Runden';
-  const slotName = { ipsc: 'Treffer', plates: 'Scheiben' }[state.scoringMode] || 'Schuss';
-  const hidden = rounds.length - shown.length;
-  if (!shown.length) {
-    addLine(wrap, 'Keine Treffer eingetragen.', 'px-1 text-xs text-slate-400');
-  }
+  byId('entryRoundsTitle').textContent = usesStages(state) ? stageWords(state).many : 'Treffer';
+  if (usesStages(state)) { renderStages(wrap, state); return; }
+  const { shown, hidden } = appendRounds(wrap, state);
+  if (!shown) addLine(wrap, 'Keine Treffer eingetragen.', 'px-1 text-xs text-slate-400');
   byId('entryRoundsSummary').textContent = [
-    `${stats.totalShots} ${slotName} gewertet`,
-    hidden && shown.length ? `${hidden} leere ${unit} ausgeblendet` : ''
+    `${computeStatistics(state).totalShots} ${state.scoringMode === 'plates' ? 'Scheiben' : 'Schuss'} gewertet`,
+    hidden && shown ? `${hidden} leere Runden ausgeblendet` : ''
   ].filter(Boolean).join(' • ');
+}
+
+// IPSC: eine Zeile je Stage; mit Treffern oder Strafen aufklappbar (eine einzelne ist gleich offen)
+function renderStages(wrap, state) {
+  const stages = getStages(state);
+  const { stages: stats, totalShots } = computeStatistics(state);
+  wrap.appendChild(buildStageHead(state));
+  stages.forEach((stage, i) => {
+    const box = document.createElement('div');
+    box.className = 'rounded-xl border border-white/10 bg-tactical-900';
+    if (!stats[i].scored) {
+      box.appendChild(buildStageRow(state, i, stats[i], 'div'));
+      wrap.appendChild(box);
+      return;
+    }
+    const row = buildStageRow(state, i, stats[i]);
+    const body = document.createElement('div');
+    body.className = 'space-y-1.5 px-2 pb-2';
+    const s = stats[i];
+    addLine(body, `Treffer ${s.hitPoints} − Strafen ${s.penalties} (${s.misses} M • ${s.noShoots} NS • ${s.procedurals} VF) = ${s.totalScore} Punkte`, 'px-1 text-[11px] text-slate-400');
+    appendRounds(body, stageView(state, stage));
+    const setOpen = (open) => { row.setAttribute('aria-expanded', String(open)); body.classList.toggle('hidden', !open); };
+    setOpen(stages.length === 1);
+    row.addEventListener('click', () => setOpen(row.getAttribute('aria-expanded') !== 'true'));
+    box.append(row, body);
+    wrap.appendChild(box);
+  });
+  byId('entryRoundsSummary').textContent = [`${totalShots} Schuss`, stages.length > 1 && stats.some(s => s.scored) ? 'antippen für Treffer' : ''].filter(Boolean).join(' • ');
 }
 
 // Trefferbild: alle Treffer mit Lage, mittlerer Treffpunkt und Streuung
