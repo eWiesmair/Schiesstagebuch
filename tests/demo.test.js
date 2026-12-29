@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { describeAppointment, EVENT_TYPE, homeAppointments, upcomingAppointments } from '../src/js/core/appointments.js';
+import { describeAppointment, EVENT_TYPE, upcomingAppointments } from '../src/js/core/appointments.js';
 import { extractBackupSessions } from '../src/js/core/backup.js';
 import { buildSetup } from '../src/js/core/ballistics/shots.js';
 import { SESSION_TYPE_IDS } from '../src/js/core/constants.js';
@@ -75,7 +75,7 @@ describe('Demo-Datei (public/vorlagen/demo.json, node scripts/demo.mjs)', () => 
     expect(list.flatMap(a => [a.problem, a.noteHint, ...(a.noteProblems || [])]).filter(Boolean)).toEqual([]);
     expect(new Set(list.map(a => a.type))).toEqual(new Set(['training', 'competition', 'course', 'ceremony', EVENT_TYPE]));
     expect(list.filter(a => a.type === 'training').every(a => a.card)).toBe(true);
-    expect(homeAppointments(list).map(a => [a.date, a.type])).toEqual([[TODAY, 'training'], ['2027-01-06', 'competition']]);
+    expect(list.slice(0, 3).map(a => [a.date, a.type])).toEqual([[TODAY, 'training'], ['2026-12-30', 'training'], ['2027-01-06', 'competition']]);
   });
 
   it('Anleitung „Termine eintragen“: jedes Beispiel passt zu den Demo-Daten und wird ohne Hinweis verstanden', () => {

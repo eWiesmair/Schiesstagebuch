@@ -72,6 +72,10 @@
             <h3 class="set-group">Anzahl der Zeilen</h3>
             <div id="settingsHomeBody" class="set-list">
               <div class="p-3.5 border-b border-white/10">
+                <span id="homeOption-appointments" class="set-title">Termine</span><span class="set-text">Die nächsten Termine aus deinem Kalender</span>
+                <div data-home-option="appointments" role="group" aria-labelledby="homeOption-appointments" class="mt-2.5 grid grid-cols-4 gap-2"></div>
+              </div>
+              <div class="p-3.5 border-b border-white/10">
                 <span id="homeOption-entries" class="set-title">Tagebuch</span><span class="set-text">Die neuesten Einträge</span>
                 <div data-home-option="entries" role="group" aria-labelledby="homeOption-entries" class="mt-2.5 grid grid-cols-4 gap-2"></div>
               </div>
@@ -558,7 +562,7 @@
         <!-- Termine aus dem Kalender: Link, Aktualisieren, manueller Import, KI-Auftrag (ui/appointments.js) -->
         <section id="featureAppointments" class="space-y-4">
           <label class="set-list set-switch">
-            <span class="min-w-0 flex-1"><span class="set-title">Termine anzeigen</span><span class="set-text">Zeigt den nächsten Termin und den nächsten Bewerb auf der Startseite.</span></span>
+            <span class="min-w-0 flex-1"><span class="set-title">Termine anzeigen</span><span class="set-text">Zeigt die nächsten Termine auf der Startseite.</span></span>
             <span class="relative shrink-0">
               <input id="toggleAppointments" type="checkbox" class="sr-only peer" />
               <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 peer-focus-visible:ring-2 peer-focus-visible:ring-gold-300 transition-colors"></span>

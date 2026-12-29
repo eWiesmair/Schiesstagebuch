@@ -272,7 +272,7 @@ export function settingChanges(key, from, to) {
 }
 
 function planSettings(stored, incomingRaw, { fileTimes, localTimes }) {
-  const current = isObject(stored) ? stored : {};
+  const current = sanitizeBackupSettings(stored); // geprüft wie die Datei: ein neues Feld (Standard) ist kein Unterschied
   const incoming = sanitizeBackupSettings(incomingRaw);
   const items = [];
   SYNC_SETTING_KEYS.forEach(key => {

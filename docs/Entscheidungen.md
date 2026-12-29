@@ -46,7 +46,7 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Zeile „Stammdaten“: fester Text, was drin ist (Nutzer 2026-12-26). Verworfen: Anzahl Waffen und Stände (braucht keiner), Text nur bei fälliger Reinigung,
   gar kein Text.
 
-- Einstellungen → Startseite (Nutzer 2026-12-29): Nur Tagebuch und Analyse sind einstellbar; Nachweis ausblendbar verworfen. Die Anleitung erklärt alle Blöcke und die
+- Einstellungen → Startseite (Nutzer 2026-12-29): Termine, Tagebuch und Analyse sind einstellbar; Nachweis ausblendbar verworfen. Die Anleitung erklärt alle Blöcke und die
   Symbole im App-Kopf: Kommt ein Block oder Symbol dazu, dort (`settingsInfoHome`) ergänzen.
 
 ## Einträge und Treffer
@@ -117,7 +117,8 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Der Auftrag für die KI nennt nur Schießstände, keine Waffen oder Munition.
 - Die Schreibweise erklärt eine eigene Seite hinter ⓘ (Nutzer 2026-12-26: als Kleintext in der Einstellung nicht lesbar). Feste Beispiele mit den Kürzeln der Demo-Daten;
   `tests/demo.test.js` prüft, dass die App jedes davon versteht. Verworfen: Beispiele aus den eigenen Kürzeln (mehr Aufwand, ohne Kürzel leer).
-- Startseite: nächster Termin und nächster Bewerb, falls ein anderer. Zeile öffnet den Termin, am Tag selbst startet sie den Eintrag.
+- Startseite: die nächsten Termine der Reihe nach, Anzahl einstellbar, Standard 3 (Nutzer 2026-12-29, E1/E2 je A). Verworfen: nächster Termin und nächster Bewerb
+  (ein Training am selben Tag fehlte), letzte Zeile für den nächsten Bewerb freihalten. Zeile öffnet den Termin, am Tag selbst startet sie den Eintrag.
 - Link und Schalter sind geteilte Einstellungen, die geholten Termine nicht: Sie sind eine Kopie, und jeder Abruf würde sonst alle Geräte abgleichen.
 - Termine werden bei jedem Abruf ganz ersetzt. Verschobenes und Gelöschtes stimmt damit ohne eigenen Abgleich.
 - Zwei Anleitungen (Nutzer 2026-12-29): „Kalender verbinden“ (Outlook und Google Kalender) und „Termine eintragen“ (Schreibweise). Die Beispiele prüft `tests/demo.test.js`

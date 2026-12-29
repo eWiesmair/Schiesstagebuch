@@ -74,8 +74,8 @@ describe('collectSyncRecords', () => {
       { kind: 'setting', id: 'mantisEnabled', updatedAt: '', record: { value: true } },
       { kind: 'setting', id: 'recordOptions', updatedAt: '', record: { value: { period: 'year' } } }
     ]);
-    expect(collectSyncRecords({ meta: { homeOptions: { entries: 5, trends: 0 } } })).toEqual([
-      { kind: 'setting', id: 'homeOptions', updatedAt: '', record: { value: { entries: 5, trends: 0 } } }
+    expect(collectSyncRecords({ meta: { homeOptions: { appointments: 1, entries: 5, trends: 0 } } })).toEqual([
+      { kind: 'setting', id: 'homeOptions', updatedAt: '', record: { value: { appointments: 1, entries: 5, trends: 0 } } }
     ]);
     expect(collectSyncRecords({ meta: { mantisEnabled: 'ja', afterSaveOffer: null, recordOptions: [] } })).toEqual([]);
     expect(sanitizeSettingValue('mantisEnabled', false)).toBe(false);

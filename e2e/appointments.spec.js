@@ -33,6 +33,35 @@ async function setup(page, { url = URL } = {}) {
   await page.press('#inputCalendarUrl', 'Tab');
 }
 
+test('Startseite zeigt so viele Termine wie eingestellt, auch Bewerb und Training am selben Tag', async ({ page }) => {
+  await serve(page, ics(['b', 1, 'Bewerb - FSV - Vereinscup'], ['t', 1, 'Training - FSV'], ['c', 5, 'Training - FSV'], ['d', 9, 'Bewerb - FSV - Wintercup']));
+  await setup(page);
+  await page.click('#btnFetchAppointments');
+  await expect(page.locator('#toast')).toContainText('4 Termine geladen');
+  await goHome(page);
+  await expect(home(page)).toHaveCount(3); // Standard
+  await expect(home(page).nth(0)).toContainText('Vereinscup');
+  await expect(home(page).nth(1)).toContainText('Training');
+  await expect(home(page).nth(1)).toContainText('Morgen');
+
+  const choose = async (text) => {
+    await openSettingsPage(page, 'home');
+    const btn = page.locator('[data-home-option="appointments"] button', { hasText: text });
+    await btn.click();
+    await expect(btn).toHaveAttribute('aria-pressed', 'true');
+    await goHome(page);
+  };
+  await choose('1');
+  await expect(home(page)).toHaveCount(1);
+  await choose('5');
+  await expect(home(page)).toHaveCount(4); // mehr gibt es nicht
+  await choose('Aus');
+  await page.reload();
+  await visible(page, 'homeAppointmentsAll'); // Überschrift mit „Alle ›“ bleibt
+  await expect(page.locator('#homeAppointmentsList')).toBeHidden();
+  await expect(home(page)).toHaveCount(0);
+});
+
 test('Termine über den Link: Startseite, Liste, Termin mit Hinweis, Eintrag starten; Verschobenes wird nicht doppelt', async ({ page }) => {
   await serve(page, ics(['t', 4, 'Training - FSV'], ['b', 20, 'Bewerb - FSV - IPSC Wintercup'], ['x', 40, 'Bewerb - XYZ - Landescup'], ['alt', -3, 'Training - FSV']));
   await setup(page, { url: URL.replace('.ics', '.html') });
@@ -42,7 +71,7 @@ test('Termine über den Link: Startseite, Liste, Termin mit Hinweis, Eintrag sta
   await expect(page.locator('#calendarStatus')).toContainText('3 kommende Termine');
 
   await goHome(page);
-  await expect(home(page)).toHaveCount(2);
+  await expect(home(page)).toHaveCount(3);
   await expect(home(page).nth(0)).toContainText('in 4 Tagen');
   await expect(home(page).nth(1)).toContainText('IPSC Wintercup');
   await page.click('#homeAppointmentsAll');
@@ -168,9 +197,9 @@ test('Veranstaltung: steht nur da, mit Ort und Notiz aus dem Kalender; auch am T
   await page.click('#btnFetchAppointments');
   await expect(page.locator('#toast')).toContainText('2 Termine geladen');
   await goHome(page);
-  await expect(home(page)).toContainText(['Heute · VeranstaltungWeihnachtsfeier']);
-  await expect(home(page)).toContainText('FSV Musterstadt');
-  await home(page).click();
+  await expect(home(page)).toContainText(['Heute · VeranstaltungWeihnachtsfeier', 'Reinigungstag']);
+  await expect(home(page).first()).toContainText('FSV Musterstadt');
+  await home(page).first().click();
   await visible(page, 'viewAppointments');
   await expect(page.locator('#appointmentDetail')).toContainText('Beginn 18:00\nBuffet');
   await expect(page.locator('#btnAppointmentStart')).toBeHidden();

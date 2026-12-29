@@ -37,8 +37,8 @@ test('Laden füllt Tagebuch, Analyse und Nachweis; Entfernen löscht alles, auch
   await visible(page, 'homeContent');
   await expect(page.locator('#homeKpiEntries')).toHaveText(String(COUNT));
   await expect(page.locator('#homeTrendsList')).toContainText('▲ besser');
-  const rows = page.locator('#homeAppointmentsList button'); // Termine: heute und nächster Bewerb
-  await expect(rows).toHaveCount(2);
+  const rows = page.locator('#homeAppointmentsList button'); // Termine: die nächsten drei
+  await expect(rows).toHaveCount(3);
   await expect(rows.first()).toContainText('Starten ›');
   await expect(rows.last()).toContainText('Demo-Vereinscup');
   await page.click('#homeAppointmentsAll');
