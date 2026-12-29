@@ -7,7 +7,8 @@ import {
 } from '../src/js/core/shotPlot.js';
 import { getTargetGeometry, sanitizeTarget, TARGET_TEMPLATES } from '../src/js/core/targets.js';
 import {
-  acceptsLinkShots, buildPhotoInstructions, buildShotLink, extractShotLink, getLinkDay, isShotLink, parseShotLink, prepareStateForLink
+  acceptsLinkShots, buildPhotoInstructions, buildShotLink, describeLinkFormat, extractShotLink, getLinkDay, isShotLink, parseShotLink, planLinkFormat,
+  prepareStateForLink
 } from '../src/js/core/shotLink.js';
 import { describeShotPlotImage, hasShotPlotImage } from '../src/js/core/canvas/plot.js';
 import { buildPlotFilename } from '../src/js/core/format.js';
@@ -226,11 +227,13 @@ describe('Treffer-Link', () => {
     expect(isShotLink('#home')).toBe(false);
     expect(parseShotLink('#home').ok).toBe(false);
   });
-  it('höchstens 30 Treffer', () => {
-    const t = Array.from({ length: 35 }, (_, i) => `${i},0`).join(';');
-    const r = parseShotLink(`#treffer?t=${t}`);
-    expect(r.shots).toHaveLength(30);
-    expect(r.dropped).toBe(5);
+  it('höchstens 600 Treffer (20 Runden × 30 Schuss); mehr sind „extra“, nicht ungültig', () => {
+    const link = (n) => `#treffer?t=${Array.from({ length: n }, (_, i) => `${i % 300},0`).join(';')}`;
+    expect(parseShotLink(link(61))).toMatchObject({ shots: { length: 61 }, dropped: 0 });
+    expect(parseShotLink(link(61))).not.toHaveProperty('extra');
+    const r = parseShotLink(`${link(605)};x,1`);
+    expect(r.shots).toHaveLength(600);
+    expect([r.extra, r.dropped]).toEqual([5, 1]);
   });
   it('KI-Auftrag enthält App-Adresse, Link-Format, Codeblock-Rückfall und die Regeln gegen erfundene Treffer', () => {
     const text = buildPhotoInstructions(base);
@@ -333,6 +336,41 @@ describe('Eintrag für den Treffer-Link', () => {
     const two = [...profiles, { ...profiles[0], id: 'sp_duell11', innerScoring: 'plus' }];
     expect(prepare(open(), link({ code: 'duell', ringMax: 11 }), { profiles: two })).toMatchObject({ scoringProfileId: 'sp_duell11', ringMax: 11 });
     expect(prepare(open(), link({ code: 'duell', ringMax: 11 }), { profiles })).toMatchObject({ scoringProfileId: '', ringMax: 11 });
+  });
+});
+
+describe('Ablauf für viele Treffer (Sammelscheibe)', () => {
+  const shots = (n) => Array.from({ length: n }, () => ({ x: 0, y: 0 }));
+  const state = (extra = {}) => ringState({ withFormat: true, roundsCount: 10, shotsPerRound: 5, ...extra });
+
+  it('61 Treffer, 5 Schuss je Runde: erhöhen auf 30 (3 Runden) oder bei 5 bleiben (13 Runden)', () => {
+    const plan = planLinkFormat(state(), { shots: shots(61) });
+    expect(plan).toEqual({
+      count: 61, perRound: 5,
+      options: [{ roundsCount: 3, shotsPerRound: 30, lost: 0 }, { roundsCount: 13, shotsPerRound: 5, lost: 0 }]
+    });
+    const text = describeLinkFormat(plan);
+    expect(text.choices.map(c => c.label)).toEqual(['Auf 30 Schuss erhöhen (3 Runden)', 'Bei 5 Schuss bleiben (13 Runden)']);
+    expect(text.choices[0].format).toEqual({ roundsCount: 3, shotsPerRound: 30 });
+    expect(text.message).toContain('Der Link enthält 61 Treffer, eine Runde hat 5 Schuss.');
+  });
+  it('weniger als 30: so viele Schuss wie Treffer; ab der Serie; höchstens 20 Runden', () => {
+    expect(planLinkFormat(state(), { shots: shots(12) }).options[0]).toEqual({ roundsCount: 1, shotsPerRound: 12, lost: 0 });
+    expect(planLinkFormat(state(), { shots: shots(12), series: 2 }).options[1]).toEqual({ roundsCount: 4, shotsPerRound: 5, lost: 0 });
+    const many = planLinkFormat(state(), { shots: shots(150) });
+    expect(many.options[1]).toEqual({ roundsCount: 20, shotsPerRound: 5, lost: 50 });
+    expect(describeLinkFormat(many).choices[1].label).toBe('Bei 5 Schuss bleiben (20 Runden, 50 Treffer fehlen)');
+    expect(planLinkFormat(state(), { shots: shots(600), extra: 3 }).options[0]).toMatchObject({ roundsCount: 20, lost: 3 });
+  });
+  it('keine Frage: Treffer passen, Eintrag hat schon Treffer, ohne Trefferbild', () => {
+    expect(planLinkFormat(state(), { shots: shots(5) })).toBeNull();
+    expect(planLinkFormat(state({ rounds: [['9', '', '', '', '']] }), { shots: shots(61) })).toBeNull();
+    expect(planLinkFormat(state({ target: null, innerScoring: 'x' }), { shots: shots(61) })).toBeNull();
+  });
+  it('schon 30 Schuss je Runde: nur „bleiben“, und nur wenn sich die Rundenzahl ändert', () => {
+    expect(planLinkFormat(state({ shotsPerRound: 30, roundsCount: 2 }), { shots: shots(61) }).options)
+      .toEqual([{ roundsCount: 3, shotsPerRound: 30, lost: 0 }]);
+    expect(planLinkFormat(state({ shotsPerRound: 30, roundsCount: 3 }), { shots: shots(61) })).toBeNull();
   });
 });
 
