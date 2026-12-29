@@ -19,13 +19,13 @@ In der App: **Einstellungen → Verbindungen → GitHub**. Die Knöpfe dort öff
    - „Generate token“, den Schlüssel (`github_pat_…`) kopieren. GitHub zeigt ihn nur einmal.
 3. **Verbinden:** Repository und Schlüssel in der App eintragen, „Verbinden“ tippen.
 4. **Termine:** Einstellungen → Funktionen → Termine einschalten und den ICS-Link eintragen.
-5. **Zeitplan anlegen:** Auf der Seite Termine unter „Von selbst“ den Knopf „Zeitplan anlegen“ tippen, bei GitHub „Commit changes“, zurück in der App
+5. **Zeitplan anlegen:** Auf der Seite Termine unter „Automatische Aktualisierung“ den Knopf „Zeitplan anlegen“ tippen, bei GitHub „Commit changes“, zurück in der App
    „Erledigt“. Ist das Textfeld bei GitHub leer: „Text kopieren“ und dort einfügen, Dateiname `.github/workflows/termine.yml`.
 
 Nach ein paar Minuten liegt der Kalender in der Ablage. Danach holt die App ihn beim Öffnen, wenn ihr Stand älter als 6 Stunden ist.
 Der Zeitplan läuft täglich am frühen Morgen, bei GitHub manchmal verspätet, dazu gleich nach einem neuen Kalender-Link.
 
-**Änderung sofort holen:** In der App bei den Terminen „Aktualisieren“ tippen (oder „Termine holen“ in den Einstellungen). Die App stößt den Zeitplan an, indem sie
+**Änderung sofort holen:** In der App bei den Terminen „Aktualisieren“ tippen (oder „Termine aktualisieren“ in den Einstellungen). Die App stößt den Zeitplan an, indem sie
 einen Zeitstempel in `kalender.json` schreibt, und zeigt Neues von selbst. Schlüssel und Zeitplan musst du dafür nicht ändern. Kommt 2 Minuten lang nichts Neues,
 steht dort „Keine Änderung gefunden“: Dann hat sich im Kalender nichts geändert, oder der Lauf ist fehlgeschlagen (im Repo unter *Actions* zu sehen).
 
@@ -84,7 +84,7 @@ GitHub behält ältere Stände dieser Dateien im Verlauf. Ganz weg sind sie erst
 | Schlüssel-Symbol oben rechts, „ungültig oder abgelaufen“ | neuen Schlüssel erstellen und unter Verbindungen → GitHub einfügen |
 | „darf hier nicht schreiben“ | dem Schlüssel *Contents: Read and write* geben |
 | „Repo nicht gefunden“ | Name prüfen; der Schlüssel muss für dieses Repo gelten |
-| „Keine Änderung gefunden“ oder „Noch kein Kalender angekommen“, obwohl etwas da sein müsste | im Repo unter *Actions* nachsehen, ob „Termine holen“ rot ist; meist stimmt der ICS-Link nicht mehr |
+| „Keine Änderung gefunden“ oder „Noch kein Kalender vorhanden“, obwohl etwas da sein müsste | im Repo unter *Actions* nachsehen, ob „Termine holen“ rot ist; meist stimmt der ICS-Link nicht mehr |
 | „Backup fällig“ trotz Ablage | Das Backup schlägt seit mindestens 3 Tagen fehl; „Jetzt sichern“ nennt den Grund |
 | Termine veraltet | wie oben; GitHub schickt bei einem fehlgeschlagenen Lauf in der Regel eine E-Mail |
 

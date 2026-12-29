@@ -1,4 +1,4 @@
-// Einstellungen → Funktionen → Termine, Bereich „Von selbst“: Kalender über GitHub holen, Zeitplan anlegen (ui/githubStore.js).
+// Einstellungen → Funktionen → Termine, Bereich „Automatische Aktualisierung“: Kalender über GitHub abrufen, Zeitplan anlegen (ui/githubStore.js).
 import { GithubError, newScheduleUrl, SCHEDULE_TEXT } from '../core/githubStore.js';
 import { store } from '../store.js';
 import { copyText } from './about.js';
@@ -19,7 +19,7 @@ export function renderGithubCalendar() {
   const needsSchedule = on && Boolean(url) && !scheduled;
   show('githubCalendarSwitch', connected);
   byId('toggleGithubCalendar').checked = calendar;
-  byId('githubCalendarConnection').textContent = connected ? 'Verbindung ansehen' : 'Verbinden, dann kommen die Termine einmal am Tag von selbst';
+  byId('githubCalendarConnection').textContent = connected ? 'Verbindung anzeigen' : 'Verbinden, um Termine einmal täglich zu aktualisieren';
   show('githubSchedule', needsSchedule);
   // Höchstens ein goldener Knopf je Seite: fehlt der Zeitplan, ist er der nächste Schritt
   byId('btnFetchAppointments').classList.toggle('btn-gold', !needsSchedule);
@@ -45,10 +45,10 @@ async function onScheduleDone() {
   checking = true;
   try {
     if (await checkSchedule()) await refreshGithubCalendar();
-    else showToast('Der Zeitplan ist noch nicht im Repo.');
+    else showToast('Der Zeitplan ist noch nicht im Repository vorhanden.');
   } catch (err) {
     if (!(err instanceof GithubError)) console.error('Zeitplan prüfen:', err);
-    showToast(err instanceof GithubError ? err.message : 'Das hat nicht geklappt. Bitte noch einmal versuchen.', { ms: 6000 });
+    showToast(err instanceof GithubError ? err.message : 'Vorgang fehlgeschlagen. Bitte versuche es erneut.', { ms: 6000 });
   } finally {
     checking = false;
     renderGithubCalendar();

@@ -78,10 +78,10 @@ describe('Demo-Datei (public/vorlagen/demo.json, node scripts/demo.mjs)', () => 
     expect(homeAppointments(list).map(a => [a.date, a.type])).toEqual([[TODAY, 'training'], ['2027-01-06', 'competition']]);
   });
 
-  it('Hilfe zu den Terminen (ⓘ): jedes Beispiel passt zu den Demo-Daten und wird ohne Hinweis verstanden', () => {
+  it('Anleitung „Termine eintragen“: jedes Beispiel passt zu den Demo-Daten und wird ohne Hinweis verstanden', () => {
     const refs = { weapons: meta.customWeapons, ranges: meta.customRanges, profiles: meta.scoringProfiles, targets: meta.targets, ammo: meta.customAmmo };
-    const html = fs.readFileSync(new URL('../src/views/backup.html', import.meta.url), 'utf8');
-    const examples = (kind) => [...html.matchAll(new RegExp(`data-example="${kind}"[^>]*>(.*?)</div>`, 'g'))].map(m => m[1].split('<br>'));
+    const html = fs.readFileSync(new URL('../src/views/help.html', import.meta.url), 'utf8');
+    const examples = (kind) => [...html.matchAll(new RegExp(`data-example="${kind}"[^>]*>(.*?)</code>`, 'g'))].map(m => m[1].split('<br>'));
     const read = (title, note = '') => describeAppointment({ id: 'x', date: TODAY, time: '', title, note, location: '' }, meta.shortCodes, refs);
     const titles = examples('title').flat().map(title => read(title));
     expect(titles.map(a => [a.type, a.problem])).toEqual([['competition', ''], ['training', ''], ['course', ''], ['training', '']]);
@@ -92,10 +92,10 @@ describe('Demo-Datei (public/vorlagen/demo.json, node scripts/demo.mjs)', () => 
       [['', 'Demo-Pistole', '25m', 'Ringwertung', '3/10']],
       [['', 'Demo-Pistole', '', 'IPSC Minor', '8/4']],
       [['Bewerb 1', 'Demo-Pistole', '25m', 'Ringwertung', ''], ['Bewerb 2', 'Demo-Pistole', '25m', 'Schnellfeuer', '']],
-      [['', undefined, '', undefined, '']],
-      [['', 'Demo-Pistole', '25m', undefined, '3/10']]
+      [['', 'Demo-Pistole', '25m', undefined, '3/10']],
+      [['', undefined, '', undefined, '']]
     ]);
-    expect(notes[3].noteText).toBe('Nennschluss 1.12.');
+    expect(notes[4].noteText).toBe('Nennschluss 1.12.');
   });
 
   it('Wartung: die Pistole ist zur Reinigung fällig, die Büchse nicht', () => {

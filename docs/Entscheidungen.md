@@ -29,7 +29,7 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Rechtliches (Nutzer 2026-12-26): Alle Rechte vorbehalten, private Nutzung kostenlos. Im Vermerk steht nur „eWiesmair“, Kontakt über GitHub, kein Name oder
   Wohnort. Wortlaut in App (`views/backup.html`), `LICENSE` und README gleich halten. Verworfen: Open Source (MIT); privates Repo (GitHub Free schaltet die
   Seite ab, Tests kosten Kontingent, der App-Code bleibt im Browser lesbar).
-- Neue Bibliothek oder Schrift = Eintrag in `scripts/licenses.mjs` + Zeile in „Fremde Bestandteile“, sonst bricht der Build ab. Neuer Dienst, der Daten bekommt =
+- Neue Bibliothek oder Schrift = Eintrag in `scripts/licenses.mjs` + Zeile in „Verwendete Software“, sonst bricht der Build ab. Neuer Dienst, der Daten bekommt =
   Zeile in „Datenschutz“. Bei Wetterwerten steht der Link zu Open-Meteo (CC BY 4.0); auf Bildern der Name.
 - Bewusst nicht umgebaute Stellen im Code: [Code-Analyse-2.md](Code-Analyse-2.md), Einträge mit ➖.
 
@@ -45,6 +45,9 @@ welche Datei was macht in der [README](../README.md#struktur).
   Block ausblenden.
 - Zeile „Stammdaten“: fester Text, was drin ist (Nutzer 2026-12-26). Verworfen: Anzahl Waffen und Stände (braucht keiner), Text nur bei fälliger Reinigung,
   gar kein Text.
+
+- Einstellungen → Startseite (Nutzer 2026-12-29): Nur Tagebuch und Analyse sind einstellbar; Nachweis ausblendbar verworfen. Die Anleitung erklärt alle Blöcke und die
+  Symbole im App-Kopf: Kommt ein Block oder Symbol dazu, dort (`settingsInfoHome`) ergänzen.
 
 ## Einträge und Treffer
 
@@ -117,6 +120,8 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Startseite: nächster Termin und nächster Bewerb, falls ein anderer. Zeile öffnet den Termin, am Tag selbst startet sie den Eintrag.
 - Link und Schalter sind geteilte Einstellungen, die geholten Termine nicht: Sie sind eine Kopie, und jeder Abruf würde sonst alle Geräte abgleichen.
 - Termine werden bei jedem Abruf ganz ersetzt. Verschobenes und Gelöschtes stimmt damit ohne eigenen Abgleich.
+- Zwei Anleitungen (Nutzer 2026-12-29): „Kalender verbinden“ (Outlook und Google Kalender) und „Termine eintragen“ (Schreibweise). Die Beispiele prüft `tests/demo.test.js`
+  mit den Demo-Daten. Verworfen: eine lange Seite für beides.
 
 ## GitHub-Ablage
 
@@ -245,6 +250,8 @@ welche Datei was macht in der [README](../README.md#struktur).
   Demo erlaubt; Entfernen löscht alles („nur Demo-Daten löschen“ und Nachfrage verworfen). Ändert sich das Format der Einträge: `npm run demo` und
   die Datei committen. Termine (Nutzer 2026-12-26): verschiedene Arten, einer am Tag des Ladens zum Starten, keiner mit Schreibfehler. Sie liegen ohne
   Kalender-Link im Zwischenspeicher (`appointmentsCache`).
+- „Über die App“ (Nutzer 2026-12-29, E1–E4 je A): oben Stand und Update mit genau einem goldenen Knopf, darunter Hilfe, Rechtliches und Technik, je Zeile eine eigene Seite statt
+  Klapp-Karten. Technische Angaben stehen ganz unten. „Problem melden“ führt zu GitHub Issues und weist darauf hin, dass Meldungen öffentlich sind.
 
 ## Ballistik
 

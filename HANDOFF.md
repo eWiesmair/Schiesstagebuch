@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/determined-franklin-hfhk7j` (Basis main nach #293) | **Status:** `stabil`, Stand inkl. #294
+- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/determined-franklin-hfhk7j` (Basis main nach #294) | **Status:** `stabil`, Stand inkl. #295
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **„Startseite“, „Über die App“ und „Termine“ neu aufgebaut (#295, Nutzer 2026-12-29, alles A; Schritt 2, letzter Teil):** neue Seiten „App installieren“, „Problem melden“, „Technische Angaben“ u. a.; Anleitungen „Startseite“, „Kalender verbinden“ (Outlook, Google), „Termine eintragen“; Übersicht nutzt dieselben Bausteine.
 - **Einstellungstexte sachlich, „Daten & Sicherung“ neu gereiht (#294, Nutzer 2026-12-29, E1–E3 A; Schritt 2, Teil 3):** Zustand · Speicherorte · Datenverwaltung · Erinnerung · Hilfe; alle Einstellungsseiten, Anleitungen und Meldungen neu formuliert (Wortwahl: `docs/Entscheidungen.md`).
 - **„Daten & Sicherung“ neu geordnet (#293, Nutzer 2026-12-29, E1–E4 A; Schritt 2, Teil 2):** „Wiederherstellen“ und „Teilen“ getrennt, neue Seite „Vorlage und Demo-Daten“, Erinnerung direkt auf der Seite, Anleitungen „Sichern“ und „Teilen“, Schnittstelle „Stammdaten-Datei“.
-- **Bereich „Verbindungen“ (#292, Nutzer 2026-12-29, E5/E6 A; Schritt 2, Teil 1):** GitHub und Cloud einmal einrichten; „GitHub-Backup“ und „Cloud-Abgleich“ unter Daten & Sicherung, Zeitplan für Termine auf der Seite „Termine“, je Verbindung eine Anleitung.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
@@ -21,10 +21,10 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - Cloud-Abgleich: `core/cloudSync.js` (`planCloudRead`, `nextReadCursor`), `ui/cloudSync.js`, `cloud/firebase.js`; Tests `tests/cloudSync.test.js`, `e2e-firebase/cloud.spec.js`.
 - Kürzel und Karten: `core/shortCodes.js`, `core/cards.js`, `core/canvas/cardSheet.js`, `ui/master/codes.js`, `ui/master/cards.js`, `ui/master/cardPrint.js`, `ui/print.js`, `ui/cardLink.js`; Tests `tests/shortCodes.test.js`, `tests/cards.test.js`, `e2e/cards.spec.js`.
 - GitHub-Ablage: `core/githubStore.js`, `core/githubBackup.js`, `ui/githubStore.js`, `ui/githubPage.js`, `ui/githubBackup.js`, `ui/githubBackupCard.js`, `ui/githubCloud.js`, `docs/GitHub-Ablage.md`; Tests `tests/github*.test.js`, `e2e/github*.spec.js`.
-- Rechtliches: `src/views/backup.html` (Karten), `scripts/licenses.mjs` (Bestandteile, Texte), `LICENSE`; Tests `tests/licenses.test.js`, `e2e/about.spec.js`.
+- Über die App: `ui/about.js`, `src/views/backup.html` (`about…`), `scripts/licenses.mjs` (Bestandteile, Texte), `LICENSE`; Tests `tests/licenses.test.js`, `e2e/about.spec.js`.
 - Startseite: `ui/home.js`, `ui/welcome.js`, `src/views/home.html`, `core/homeOptions.js`; Tests `e2e/session.spec.js`, `e2e/emptyApp.spec.js`.
 - Demo-Daten: `scripts/demo.mjs` (erzeugt `public/vorlagen/demo.json`), `core/demo.js`, `ui/demo.js`; Tests `tests/demo.test.js`, `e2e/demo.spec.js`.
-- Termine: `core/ics.js`, `core/appointments.js`, `core/appointmentNote.js` (Notiz lesen), `core/shortCodes.js` (`splitKeyFormat`), `ui/appointments.js`, `src/views/appointments.html`, Hilfe `src/views/backup.html` (`settingsInfoAppointments`); Tests `tests/ics.test.js`, `tests/appointments.test.js`, `e2e/appointments.spec.js`.
+- Termine: `core/ics.js`, `core/appointments.js`, `core/appointmentNote.js` (Notiz lesen), `core/shortCodes.js` (`splitKeyFormat`), `ui/appointments.js`, `src/views/appointments.html`, Hilfe `src/views/help.html` (`settingsInfoCalendar`, `settingsInfoAppointments`); Tests `tests/ics.test.js`, `tests/appointments.test.js`, `e2e/appointments.spec.js`.
 
 ## Entscheidungen & verworfene Ansätze
 - Dauerhaftes je Bereich in `docs/Entscheidungen.md`; vor Arbeiten an einem Bereich dessen Abschnitt lesen.
@@ -34,7 +34,8 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - Am echten Gerät zu prüfen, Ideen, bekannte Einschränkungen: `docs/Offene-Themen.md`.
 
 ## Nächster Schritt
-- Rest von **Schritt 2** in einem PR, Konzept freigegeben (alles A): **Startseite** (Zeilen Tagebuch/Analyse, eigene Anleitung), **Über die App** (Gruppen Hilfe, Rechtliches, Technik mit Unterseiten), **Termine** (zwei Anleitungen „Kalender verbinden“ mit Outlook und Google, „Termine eintragen“). Danach **Schritt 3** (Texte im Rest der App; Konzept vor dem Bau), dann Verteilen; je PR Vorher/Nachher-Textliste. Regeln: `docs/Entscheidungen.md`, „Einstellungen, Sicherung und Cloud“.
+- **Schritt 3:** Texte im Rest der App (außerhalb der Einstellungen) sachlich formulieren; zuerst Konzept mit Vorher/Nachher-Textliste zeigen, Bau erst nach Freigabe. Danach verteilt der Nutzer die App. Regeln: `docs/Entscheidungen.md`, „Einstellungen, Sicherung und Cloud“.
+- Google-Kalender-Schritte in „Kalender verbinden“ am echten Konto ansehen (nicht geprüft).
 - Nutzer vergleicht den neuen KI-Auftrag mit 2–3 echten Fotos; Bilder vom CSV-Export in MantisX/Laser Academy erbeten.
 - Rückmeldung zu den IPSC-Stages (#283) am Stand (Eingabe am Handy, Bild mit vielen Stages).
 - Schusszähler auf der Garmin-Uhr: `docs/Garmin-Schusszaehler-Konzept.md`, Fragen in Abschnitt 6 klären; der Nutzer richtet am PC den SDK-Manager ein (Abschnitt 7). Danach Entwurf der Uhr-Bildschirme, Bau erst nach Freigabe. Das Link-Format steht in Abschnitt 1.

@@ -6,7 +6,7 @@ import { licenseTexts, packagesOf, THIRD_PARTY, unlistedPackages } from '../scri
 const template = loadTemplate();
 const rootFile = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
-describe('Fremde Bestandteile', () => {
+describe('Verwendete Software', () => {
   it('Paketnamen aus Dateipfaden, auch mit @scope und verschachtelt', () => {
     expect(packagesOf({
       'src/js/main.js': {},

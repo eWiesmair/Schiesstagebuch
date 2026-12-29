@@ -107,7 +107,7 @@ export const DATA_FORMAT_PARTS = [
 
 export const DATA_FORMAT_LABEL = DATA_FORMAT_PARTS.map(([name, v]) => `${name} ${v}`).join(' · ');
 
-// Text für „Infos kopieren“ (z. B. für eine Fehlermeldung)
+// Text für „Angaben kopieren“ (z. B. für eine Fehlermeldung)
 export function buildAppInfoText({ build, environment, entries, updateLabel, userAgent, location }) {
   const d = describeBuild(build);
   return [

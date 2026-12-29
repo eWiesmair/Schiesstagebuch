@@ -34,6 +34,107 @@
         </div>
       </section>
 
+      <!-- Anleitung: Startseite -->
+      <section id="settingsInfoHome" class="help-page hidden">
+        <div class="set-card">
+          <h3>Erfassen und Ballistik</h3>
+          <p>„Erfassen“ startet einen neuen Eintrag. „Ballistik“ erscheint, wenn die Funktion eingeschaltet ist.</p>
+        </div>
+        <div class="set-card">
+          <h3>Termine</h3>
+          <p>Der nächste Termin und der nächste Bewerb aus deinem Kalender. Am Tag des Termins startest du von hier den Eintrag.</p>
+        </div>
+        <div class="set-card">
+          <h3>Tagebuch</h3>
+          <p>Deine neuesten Einträge. Tippe auf eine Zeile, um den Eintrag zu öffnen.</p>
+        </div>
+        <div class="set-card">
+          <h3>Analyse</h3>
+          <p>Vergleicht deine letzten Einträge einer Disziplin mit den vorherigen. Eine Disziplin umfasst Einträge mit gleicher Waffe, Distanz und Scheibe.</p>
+        </div>
+        <div class="set-card">
+          <h3>Nachweis</h3>
+          <p>Einträge, Schüsse und Termine der letzten 12 Monate.</p>
+        </div>
+        <div class="set-card">
+          <h3>Symbole oben rechts</h3>
+          <ul><li>Backup fällig</li><li>Reinigung einer Waffe fällig</li><li>Frist bei einer Behörde fällig</li><li>GitHub-Verbindung prüfen</li><li>Zustand des Cloud-Abgleichs</li></ul>
+          <p>Ein Symbol erscheint nur bei Bedarf, die Wolke bei eingerichteter Cloud. Tippe darauf, um die zugehörige Seite zu öffnen.</p>
+        </div>
+      </section>
+      <!-- Anleitung: Kalender verbinden -->
+      <section id="settingsInfoCalendar" class="help-page hidden">
+        <div class="set-card">
+          <h3>Zweck</h3>
+          <p>Die App zeigt Termine aus deinem Kalender und bereitet die Einträge dazu vor. Sie liest den Kalender nur. Termine legst du im Kalender an und änderst sie dort.</p>
+        </div>
+        <div class="set-card">
+          <h3>Outlook</h3>
+          <ol><li>Öffne Outlook im Browser und dort „Einstellungen“ → „Kalender“.</li><li>Wähle „Freigegebene Kalender“ und dann „Kalender veröffentlichen“.</li><li>Kopiere den ICS-Link.</li></ol>
+        </div>
+        <div class="set-card">
+          <h3>Google Kalender</h3>
+          <ol><li>Öffne Google Kalender im Browser und dort „Einstellungen“.</li><li>Wähle links deinen Kalender.</li><li>Kopiere unter „Kalender integrieren“ die „Privatadresse im iCal-Format“.</li></ol>
+        </div>
+        <div class="set-card">
+          <h3>In der App</h3>
+          <ol><li>Füge den Link unter Funktionen → Termine ein.</li><li>Tippe auf „Termine aktualisieren“.</li></ol>
+          <p>Verwende möglichst einen eigenen Kalender für das Schießen. Wer den Link kennt, kann den ganzen Kalender lesen. Der Link ist auch im Backup enthalten.</p>
+        </div>
+        <div class="set-card">
+          <h3>Automatisch aktualisieren</h3>
+          <p>Viele Anbieter, auch Outlook, lassen den direkten Abruf im Browser nicht zu. Mit einer GitHub-Verbindung ruft GitHub den Kalender einmal täglich für dich ab.</p>
+        </div>
+        <div class="set-card">
+          <h3>Fehlerbehebung</h3>
+          <ul><li><b>Direkter Abruf nicht möglich:</b> Verwende GitHub oder den manuellen Import.</li><li><b>Kalender nicht erreichbar:</b> Prüfe die Internetverbindung und den Link.</li><li><b>Keine Kalenderdatei:</b> Prüfe, ob du den ICS-Link kopiert hast.</li></ul>
+        </div>
+      </section>
+      <!-- Anleitung: Termine eintragen (core/appointments.js, core/appointmentNote.js); Beispiele (data-example) prüft tests/demo.test.js mit den Demo-Daten -->
+      <section id="settingsInfoAppointments" class="help-page hidden">
+        <div class="set-card">
+          <h3>Titel</h3>
+          <p>Der Titel besteht aus Typ, Schießstand und Name:</p>
+          <code data-example="title">Bewerb - DS - Demo-Vereinscup<br>Training - DS<br>Weiterbildung - Demo-Kurs</code>
+          <ul><li><b>Typ:</b> Training, Bewerb, DryFire, Weiterbildung, Siegerehrung oder Veranstaltung (ohne Schießen).</li><li><b>Schießstand:</b> Kürzel oder Name aus den Stammdaten. Bei Weiterbildung, DryFire und Siegerehrung optional.</li></ul>
+        </div>
+        <div class="set-card">
+          <h3>Eintrag vorbereiten</h3>
+          <p>Mit diesem Schlüssel in der Notiz ist der Eintrag beim Start bereits ausgefüllt:</p>
+          <code data-example="note">DP-9-DS-25-P10-3x10</code>
+          <dl><dt>DP</dt><dd>Waffe</dd><dt>9</dt><dd>Kaliber</dd><dt>DS</dt><dd>Schießstand</dd><dt>25</dt><dd>Distanz in m</dd><dt>P10</dt><dd>Wertungsmodus</dd><dt>3x10</dt><dd>3 Runden mit je 10 Schuss, optional</dd></dl>
+          <p>Der Schlüssel kann auch im Titel anstelle des Schießstands stehen:</p>
+          <code data-example="title">Training - DP-9-DS-25-P10</code>
+        </div>
+        <div class="set-card">
+          <h3>Eigene Kürzel</h3>
+          <p>Die Beispiele verwenden die Kürzel der Demo-Daten. Deine Kürzel findest du unter Stammdaten → Kürzel.</p>
+        </div>
+        <div class="set-card">
+          <h3>IPSC</h3>
+          <code data-example="note">DP-9-DS-IPMI-8+4</code>
+          <p>Ohne Distanz. 8+4 steht für 8 Papierziele und 4 Stahlziele.</p>
+        </div>
+        <div class="set-card">
+          <h3>Mehrere Einträge</h3>
+          <code data-example="note">Bewerb 1: DP-9-DS-25-P10<br>Bewerb 2: DP-9-DS-25-S10</code>
+          <p>Jeder Schlüssel ergibt einen Eintrag. Die Bezeichnung davor wird Teil des Namens.</p>
+        </div>
+        <div class="set-card">
+          <h3>Einzelne Angaben</h3>
+          <code data-example="note">Waffe: DP<br>Distanz: 25<br>Ablauf: 3x10</code>
+          <p>Ebenso möglich: Kaliber, Wertung und Munition.</p>
+        </div>
+        <div class="set-card">
+          <h3>Eigene Notizen</h3>
+          <code data-example="note">/* Nennschluss 1.12. */</code>
+          <p>Text zwischen /* und */ bleibt als Notiz beim Termin erhalten.</p>
+        </div>
+        <div class="set-card">
+          <h3>Fehlerbehebung</h3>
+          <ul><li><b>Typ unbekannt:</b> Prüfe die Schreibweise am Anfang des Titels.</li><li><b>Schießstand unbekannt:</b> Lege ihn in den Stammdaten an oder verwende sein Kürzel.</li></ul>
+        </div>
+      </section>
       <!-- Anleitung: Datensicherung und wiederherstellen -->
       <section id="settingsInfoBackup" class="help-page hidden">
         <div class="set-card">
@@ -137,7 +238,7 @@
         </div>
         <div class="set-card">
           <h3>Termine</h3>
-          <p>Schalte unter Funktionen → Termine „Über GitHub holen“ ein und lege einmal den Zeitplan an. Die App öffnet ihn fertig ausgefüllt.</p>
+          <p>Schalte unter Funktionen → Termine „Über GitHub aktualisieren“ ein und lege einmal den Zeitplan an. Die App öffnet ihn fertig ausgefüllt.</p>
         </div>
         <div class="set-card">
           <h3>Weiteres Gerät</h3>
@@ -448,7 +549,7 @@
       <section id="apiKey" class="help-page hidden">
         <div class="set-card">
           <h3>Zweck</h3>
-          <p>Steht der Schlüssel im Titel oder in der Notiz eines Kalendertermins, ist der Eintrag beim Starten schon ausgefüllt.</p>
+          <p>Steht der Schlüssel im Titel oder in der Notiz eines Kalendertermins, ist der Eintrag beim Start bereits ausgefüllt.</p>
         </div>
         <div class="set-card">
           <h3>Beispiel</h3>
@@ -459,7 +560,7 @@
           <h3>Bedeutung</h3>
           <dl><dt>DP</dt><dd>Waffe</dd><dt>9</dt><dd>Kaliber</dd><dt>DS</dt><dd>Schießstand</dd><dt>25</dt><dd>Distanz in m. Entfällt bei IPSC</dd><dt>P10</dt><dd>Wertungsmodus</dd><dt>3x10</dt><dd>Runden und Schüsse je Runde. Darf fehlen</dd></dl>
           <p>Das Beispiel nutzt die Kürzel der Demo-Daten. Deine eigenen stehen unter Stammdaten → Kürzel.</p>
-          <p>Weitere Schreibweisen stehen in der Anleitung zu den Terminen.</p>
+          <p>Weitere Schreibweisen stehen in der Anleitung „Termine eintragen“.</p>
         </div>
       </section>
 

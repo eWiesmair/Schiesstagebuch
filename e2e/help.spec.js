@@ -6,7 +6,7 @@ const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth 
 
 const FEATURES = [
   ['featureBallistics', 'Ballistik', ['Anleitung: Ballistik']],
-  ['featureAppointments', 'Termine', ['Anleitung: Termine', 'Termin-Schlüssel']],
+  ['featureAppointments', 'Termine', ['Anleitung: Kalender verbinden', 'Anleitung: Termine eintragen', 'Termin-Schlüssel']],
   ['featureKi', 'KI-Trefferauswertung', ['Anleitung: KI-Trefferauswertung', 'Treffer-Link']],
   ['featureMantis', 'MantisX', ['Anleitung: MantisX', 'CSV-Dateien']],
   ['featureLaser', 'Laser Academy', ['Anleitung: Laser Academy', 'CSV-Dateien']],
@@ -114,6 +114,15 @@ test('Schnittstellen unter „Über die App“: Übersicht, Beispiel kopieren, Z
   }
   await page.click('#btnSettingsBack');
   await expect(title(page)).toHaveText('Über die App');
+});
+
+test('Startseite: Anleitung und zurück', async ({ page }) => {
+  await openSettingsPage(page, 'home');
+  await page.click('#settingsHome [data-settings-page="info-home"]');
+  await expect(title(page)).toHaveText('Anleitung: Startseite');
+  expect(await fits(page)).toBe(true);
+  await page.click('#btnSettingsBack');
+  await expect(title(page)).toHaveText('Startseite');
 });
 
 test('Scheibenkarten in den Stammdaten: Anleitung und Karten-Link, Zurück zu den Stammdaten', async ({ page }) => {
