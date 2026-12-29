@@ -342,6 +342,19 @@
                     </span>
                   </label>
                 </div>
+                <!-- Für Uhr kopieren: Kombinationen als Text für die Uhr-App (ui/ballistics/watchCopy.js) -->
+                <div id="balWatch" class="hidden p-3 rounded-xl bg-tactical-900 border border-white/10 space-y-2.5">
+                  <span class="block">
+                    <span class="block text-sm font-semibold text-slate-100">Garmin-Uhr</span>
+                    <span class="block text-[11px] text-slate-400">Alle Kombinationen für die Uhr-App „Ballistik“ kopieren und in Garmin Connect bei den Einstellungen der App ins Feld „Daten“ einfügen. Nur nötig, wenn sich etwas ändert.</span>
+                  </span>
+                  <button id="btnBalWatchCopy" type="button" class="w-full min-h-[44px] rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-sm font-bold transition active:scale-95 disabled:opacity-40">Für Uhr kopieren</button>
+                  <div id="balWatchResult" class="hidden p-2.5 rounded-xl bg-tactical-950 border border-white/10 text-xs text-slate-300 space-y-0.5" role="status">
+                    <span id="balWatchTitle" class="block font-semibold text-slate-100"></span>
+                    <span id="balWatchNames" class="block"></span>
+                    <span id="balWatchSkipped" class="block text-amber-300"></span>
+                  </div>
+                </div>
                 <p class="text-[11px] text-slate-500">Ausschalten blendet die Angaben nur aus – gespeicherte Optiken und Ballistik-Daten bleiben erhalten. Rechner und Schusstafel folgen.</p>
               </div>
             </section>
