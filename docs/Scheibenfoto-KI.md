@@ -1,9 +1,9 @@
-# Scheibenfoto mit KI auswerten (Claude oder Gemini)
+# Scheibenfoto mit KI auswerten
 
 Die KI wertet das Foto einer Serie aus und antwortet mit einem Link. Ein Tipp darauf öffnet im Schießtagebuch das
-**Trefferbild** mit den erkannten Treffern zum Prüfen. Die Auswertung läuft in der **Claude-App** (Projekt) oder der
-**Gemini-App** (Skill) mit dem vorhandenen Abo. Es gibt keinen API-Schlüssel, keinen Server und keine Zusatzkosten. In die
-App kommen nur die Trefferlagen, das Foto bleibt bei Claude bzw. Gemini.
+**Trefferbild** mit den erkannten Treffern zum Prüfen. Die Auswertung läuft in einer **KI-App** deiner
+Wahl, die Fotos auswerten kann. Das Schießtagebuch braucht dafür keinen API-Schlüssel und keinen Server. In die App kommen nur
+die Trefferlagen; das Foto schickst du selbst an deinen KI-Anbieter, dafür gelten dessen Bedingungen.
 
 Voraussetzung: Training oder Bewerb mit Ablauf und ein Wertungsmodus mit Ringwertung und **Scheibe**
 (Stammdaten → Scheiben, im Wertungsmodus gewählt). Gleiche Kreise können verschieden gewertet werden – dafür gibt es je
@@ -25,27 +25,24 @@ abgeleitet (5-mm-Raster) – mit Lineal prüfen. Am Android-Handy öffnet der Li
 
 ## Einmalig einrichten
 
-1. Schießtagebuch → **Einstellungen → Funktionen → „KI-Scheibenfoto“ → „Auftrag kopieren“**.
-2. Den Text als feste Anweisung hinterlegen – derselbe Auftrag für beide:
-   - **Claude:** in der Claude-App ein **Projekt** anlegen (z. B. „Scheibenauswertung“), Text als **Projekt-Anweisung**.
-   - **Gemini:** einen **Skill** anlegen (z. B. „Scheibenauswertung“; am einfachsten im Browser unter gemini.google.com),
-     Text als **Anweisungen** des Skills hinterlegen, speichern. Die genaue Menüführung ändert sich bei Gemini gelegentlich; der Skill steht danach auch in der Gemini-App bereit.
+1. Schießtagebuch → **Einstellungen → Funktionen → „KI-Trefferauswertung“ → „Auftrag kopieren“**.
+2. Den Text als feste Anweisung in der KI-App hinterlegen, je nach App als Projekt, Assistent oder Skill (z. B. „Scheibenauswertung“). Der Auftrag ist für alle
+   KI-Apps derselbe.
 
 Der Auftrag enthält Kürzel, Maße und Wertungen aller Scheiben mit Maßen aus den Stammdaten und die Adresse der App –
-nach dem Anlegen oder Ändern einer Scheibe neu kopieren. Er sagt der KI, nur offene Löcher zu werten und
-abgeklebte Treffer zu ignorieren, und legt die Form der Antwort fest: Treffer-Liste, Link und die Adresse zusätzlich als
+nach dem Anlegen oder Ändern einer Scheibe neu kopieren. Er sagt der KI, zuerst das Foto zu prüfen, nur offene Löcher
+zu werten, abgeklebte Treffer zu ignorieren und nichts zu erfinden (Unsicheres steht getrennt), und legt die Form der Antwort fest: Treffer-Liste, Link und die Adresse zusätzlich als
 Text in einem Codeblock. „Anzeigen“ zeigt den Text zum Nachlesen.
 
 ## Ablauf am Stand
 
 1. Serie schießen.
 2. **Vor dem Abkleben** fotografieren: möglichst gerade, der ganze schwarze Spiegel im Bild.
-3. Foto in das Claude-Projekt bzw. den Gemini-Skill schicken, z. B. mit „Serie 2, 9 mm“. Schusszahl und Kaliber helfen
+3. Foto an die KI schicken, z. B. mit „Serie 2, 9 mm“. Schusszahl und Kaliber helfen
    bei der Prüfung.
 4. Die Antwort enthält eine Zeile je Treffer (Grenzfälle mit ⚠) und den Link **„Im Schießtagebuch übernehmen“**.
 5. Link antippen. Lässt er sich nicht antippen oder öffnet er nicht die App (Weiterleitung, Browser), die Adresse aus dem
-   Codeblock – oder die ganze Antwort – kopieren und unter **Einstellungen → Funktionen → „KI-Scheibenfoto“ → „Antwort oder Link hier
-   einfügen“** einfügen, dann **Übernehmen**. Der Editor öffnet sich mit dem Trefferbild:
+   Codeblock – oder die ganze Antwort – kopieren und unter **Einstellungen → Funktionen → „KI-Trefferauswertung“ → „Antwort einfügen“** einfügen, dann **Übernehmen**. Der Editor öffnet sich mit dem Trefferbild:
    - Die Treffer stehen in der angegebenen Serie bzw. in der nächsten freien Runde.
    - **Gelbe** Treffer sind Grenzfälle (näher als ein Zehntel der Ringbreite, höchstens 2 mm, an einer Ringlinie):
      antippen und den Wert wählen.
@@ -58,7 +55,7 @@ fortgesetzt, auch ein schon gespeicherter. Sonst legt die App einen neuen Eintra
 Passt die Scheibe aus dem Link (Kennung, `max`) nicht und hat der Eintrag noch keine Treffer, wechselt die App auf die
 passende Scheibe – über einen Wertungsmodus mit dieser Scheibe, sonst direkt. Mit Treffern bleibt die Scheibe (Hinweis).
 
-Fotos ohne Netz am Stand: später zu Hause an Claude bzw. Gemini schicken; die Links funktionieren jederzeit.
+Fotos ohne Netz am Stand: später zu Hause an die KI schicken; die Links funktionieren jederzeit.
 
 ## Scheibenkarten: der richtige Eintrag von selbst
 
@@ -74,7 +71,7 @@ Kürzel vergeben. Der Schlüssel gilt auch ohne angelegte Karte (Link, QR-Code),
 1. **Stammdaten → Scheibenkarten → „+ Neue Karte“**: Stand, Waffe, Kaliber, Distanz und Wertungsmodus wählen. Das Kürzel
    steht darunter; noch nicht vergebene Teile legt die App beim Speichern an.
 2. **„Druckbogen speichern“**: A4-Bild mit bis zu 10 Karten (85 × 55 mm) und Schnittlinien. In Originalgröße drucken.
-3. **Auftrag neu kopieren** (Einstellungen → Funktionen → KI-Scheibenfoto) und im Claude-Projekt bzw. Gemini-Skill ersetzen – nach
+3. **Auftrag neu kopieren** (Einstellungen → Funktionen → KI-Trefferauswertung) und in der KI-App ersetzen – nach
    jeder neuen oder geänderten Karte. Der Auftrag enthält nur Kürzel und Scheibe der Karten, nicht Waffe oder Stand.
 4. Am Stand die Karte so hinlegen, dass sie keinen Ring und keinen Treffer verdeckt, und mitfotografieren.
 
@@ -156,8 +153,8 @@ Die Daten stehen nach dem `#` und werden deshalb nicht an GitHub übertragen. Di
 
 - Die Genauigkeit hängt vom Foto ab: Schräge, Licht und überlappende Pflaster. Linienentscheidungen brauchen ~1 mm,
   deshalb immer im Trefferbild prüfen.
-- Ein neues Loch in einem alten Pflaster erkennt die KI nicht immer. Claude und Gemini können unterschiedlich genau
-  sein – bei Abweichungen beide mit demselben Foto vergleichen.
-- Am iPhone öffnet ein Link Safari statt der App vom Home-Bildschirm (eigene Datenbank). Dort ist der Weg derzeit
-  nicht sinnvoll.
+- Ein neues Loch in einem alten Pflaster erkennt die KI nicht immer. KI-Apps können unterschiedlich genau
+  sein – im Zweifel zwei mit demselben Foto vergleichen.
+- Am iPhone öffnet ein Link Safari statt der App vom Home-Bildschirm (eigene Datenbank). Dort die Antwort
+  kopieren und in der App unter „Antwort einfügen“ einsetzen.
 - Scheiben ohne Maße, IPSC und Fallscheiben haben kein Trefferbild.

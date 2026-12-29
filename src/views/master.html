@@ -139,9 +139,21 @@
             <button id="btnNewCard" type="button" class="shrink-0 text-xs font-semibold text-gold-400 hover:text-gold-300 transition px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">+ Neue Karte</button>
           </div>
           <div id="masterCardsBody" class="master-body hidden space-y-3.5">
-            <p class="text-[11px] text-slate-400">Waffe, Kaliber, Stand, Distanz und Wertungsmodus unter einem Kürzel. Ausgedruckt neben die Scheibe legen: Das Foto landet im passenden Eintrag, sonst entsteht ein neuer. Der QR-Code öffnet den Eintrag auch ohne Foto, auch bei IPSC und Fallscheiben (dort gibt es keine Treffer aus dem Foto). Kopiert passt der Schlüssel in die Notiz eines Termins.</p>
+            <p class="text-[11px] text-slate-400">Eine Karte neben der Scheibe sorgt dafür, dass das Foto im richtigen Eintrag landet. Ihr QR-Code öffnet den Eintrag auch ohne Foto.</p>
             <div id="cardList" class="space-y-2"></div>
             <button id="btnPrintCards" type="button" class="hidden w-full py-2.5 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-sm font-semibold text-slate-200 transition active:scale-95">Karten drucken</button>
+            <div class="set-list">
+              <button type="button" data-settings-page="info-cards" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Anlegen, drucken und verwenden</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button type="button" data-settings-page="api-card" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Schnittstelle</span><span class="set-sub">Aufbau des Karten-Links</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
           </div>
         </section>
 
@@ -155,7 +167,7 @@
             </button>
           </h2>
           <div id="masterCodesBody" class="master-body hidden space-y-3.5">
-            <p class="text-[11px] text-slate-400">Bis zu 6 Buchstaben und Ziffern. Eine Scheibenkarte heißt dann Waffe-Kaliber-Stand-Distanz-Wertungsmodus, z. B. CS2-K-FSV-25-P10, bei IPSC ohne Distanz (CS2-K-FSV-IPMI).</p>
+            <p class="text-[11px] text-slate-400">Bis zu 6 Buchstaben und Ziffern. Eine Scheibenkarte heißt dann Waffe-Kaliber-Stand-Distanz-Wertungsmodus, zum Beispiel DP-9-DS-25-P10, bei IPSC ohne Distanz: DP-9-DS-IPMI.</p>
             <div id="codeError" class="hidden text-xs font-semibold text-red-300" role="alert"></div>
             <!-- Fehlende Kürzel aller Arten, immer offen; darunter je Art eine zugeklappte Gruppe (Nutzer 2026-12-26) -->
             <div id="codeMissing" class="hidden rounded-xl border border-gold-500/40 bg-gold-500/5 p-3 space-y-2">

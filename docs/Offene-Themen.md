@@ -17,6 +17,7 @@ Stand: 2026-12-29. Es ist kein konkreter Fehler bekannt.
 | Ballistik-Abgleich an Messpunkten | noch nie mit echten Treffern geprüft (Treffer bestätigen → Abgleichen) |
 | IPSC-Stages | Eingabe je Stage am Stand (Größe der Felder, Zurück-Taste führt zur Liste), Ergebnisbild eines ganzen Matches |
 | Link von der Uhr | Auf dem iPhone öffnet ein Link immer Safari; eine App auf dem Startbildschirm hat dort ein eigenes Tagebuch. Android: Öffnet er die installierte App? Aus der Uhr heraus erst mit der Uhr-App prüfbar |
+| KI-Auftrag (#291) | neuer Text, nur am Aufbau geprüft: mit 2–3 echten Fotos gegen den alten vergleichen, auch ein unbrauchbares Foto (soll ohne Link zurückkommen). Vor dem Verteilen der App |
 | Scheibenkarten, Kürzel am Foto | Größe passt (Probedruck des Nutzers 2026-12-26); fünfteiliges Kürzel ist kleiner gedruckt: Liest die KI es am Foto sicher? |
 
 Am Handy (Android) geprüft und in Ordnung (Nutzer 2026-12-25): „Wetter holen“, PNG teilen, Zurück-Taste, Datensatz-Seite,
@@ -24,6 +25,7 @@ Vorschlagsliste, Feld-Anordnung, Abgleich-Dialog beim Backup, Scheibenkarten (K�
 
 Angaben, die fehlen:
 - **MantisX:** Einheiten von `rw` (Rückstoß-Breite), `mr` (Mündungshub) und „Angle“ an einem echten Export prüfen.
+- **MantisX und Laser Academy:** Menüweg zum CSV-Export (Bilder vom Nutzer erbeten); die Anleitungen sagen bis dahin nur „Erstelle den CSV-Export“.
 
 ## 2. Mögliche nächste Themen
 

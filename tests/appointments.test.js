@@ -298,7 +298,7 @@ describe('Kalender-Link und Auftrag', () => {
   it('Auftrag nennt Schreibweise, alle Typen und nur Stände mit Kürzel', () => {
     const text = buildCalendarInstructions(codes, refs.ranges);
     ['Typ - Schießstand - Name', 'Training, DryFire, Bewerb, Siegerehrung, Weiterbildung, Veranstaltung', '- FSV = FSV Musterstadt', 'Bewerb - FSV - Wintercup', 'nur bei DryFire, Siegerehrung, Weiterbildung', 'Weiterbildung - Jagdkurs'].forEach(t => expect(text).toContain(t));
-    ['CS2-K-FSV-25-P10-3x10', 'CS2-K-FSV-IPMI-8+4', 'Bewerb 2: CS2-K-FSV-25-P10-3x10', '/* Nennschluss 1.12. */'].forEach(t => expect(text).toContain(t));
+    ['DP-9-DS-25-P10-3x10', 'DP-9-DS-IPMI-8+4', 'Bewerb 2: DP-9-DS-25-P10-3x10', '/* Nennschluss 1.12. */', 'in meinen Kalender ein'].forEach(t => expect(text).toContain(t));
     expect(text).not.toContain('Schießkeller');
     expect(text).not.toContain('Shadow'); // Waffen stehen nicht im Auftrag
     expect(buildCalendarInstructions(sanitizeShortCodes({}), refs.ranges)).toContain('ich nenne es dir');

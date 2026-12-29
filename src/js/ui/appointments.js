@@ -493,7 +493,7 @@ export function bindAppointmentEvents() {
     text.value = buildCalendarInstructions(store.shortCodes, store.customRanges);
     try {
       await navigator.clipboard.writeText(text.value);
-      showToast('Auftrag kopiert – in Gemini einfügen');
+      showToast('Auftrag kopiert. Füge ihn jetzt in deiner KI-App ein.');
     } catch {
       text.classList.remove('hidden');
       text.select();

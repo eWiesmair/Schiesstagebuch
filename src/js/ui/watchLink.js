@@ -142,7 +142,7 @@ export function bindWatchLinkEvents() {
   const input = byId('inputWatchLink');
   const openPasted = () => {
     const hash = extractWatchLink(input.value);
-    if (!hash) return showToast('Kein Link von der Uhr gefunden – er enthält „#uhr?…“.');
+    if (!hash) return showToast('Kein Link von der Uhr gefunden. Kopiere ihn vollständig und füge ihn noch einmal ein.');
     input.value = '';
     openWatchLink(hash);
   };

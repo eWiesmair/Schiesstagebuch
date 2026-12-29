@@ -209,12 +209,12 @@ export function normalizeCalendarUrl(raw) {
 export const DEFAULT_CALENDAR_SOURCE = { url: '' };
 export const sanitizeCalendarSource = (raw) => ({ url: normalizeCalendarUrl(raw && typeof raw === 'object' && typeof raw.url === 'string' ? raw.url : '') });
 
-/** Auftrag für die KI, die Termine in Outlook einträgt: Schreibweise des Titels, Typen und Kürzel der Stände (Nutzer 2026-12-25). */
+/** Auftrag für die KI, die Termine in den Kalender einträgt: Schreibweise des Titels, Typen und Kürzel der Stände (Nutzer 2026-12-25). */
 export function buildCalendarInstructions(codes, ranges = []) {
   const known = sortByName(ranges).filter(r => codes.range[r.id]).map(r => `- ${codes.range[r.id]} = ${r.name}`);
-  const example = known.length ? codes.range[sortByName(ranges).find(r => codes.range[r.id]).id] : 'FSV';
+  const example = known.length ? codes.range[sortByName(ranges).find(r => codes.range[r.id]).id] : 'DS';
   const withoutRange = SESSION_TYPE_PICKER_ORDER.filter(id => !SESSION_TYPES[id].live).map(id => SESSION_TYPES[id].label).join(', ');
-  return `Trage Schießtermine in meinen Outlook-Kalender „Schießen“ ein.
+  return `Trage Schießtermine in meinen Kalender ein. Nenne ich keinen, frag nach, welcher es sein soll.
 
 TITEL – genau in dieser Form, getrennt mit Leerzeichen, Bindestrich, Leerzeichen:
 Typ - Schießstand - Name
@@ -232,12 +232,12 @@ Weiterbildung - Jagdkurs
 ${EVENT_LABEL} - ${example} - Weihnachtsfeier
 
 BESCHREIBUNG – nenne ich Angaben zum Eintrag, kommen sie so hinein, wie ich sie nenne:
-- je Eintrag ein durchgängiger Schlüssel ohne Leerzeichen: Waffe-Kaliber-Schießstand-Distanz-Wertung, z. B. CS2-K-FSV-25-P10, bei IPSC ohne Distanz, z. B. CS2-K-FSV-IPMI
-- Runden x Schuss je Runde mit Bindestrich dahinter: CS2-K-FSV-25-P10-3x10, bei IPSC Papierziele + Stahlziele: CS2-K-FSV-IPMI-8+4
-- mehrere Einträge: je Schlüssel eine Zeile, auch zweimal derselbe; eine Bezeichnung kommt davor, z. B. Bewerb 2: CS2-K-FSV-25-P10-3x10
+- je Eintrag ein durchgängiger Schlüssel ohne Leerzeichen: Waffe-Kaliber-Schießstand-Distanz-Wertung, z. B. DP-9-DS-25-P10, bei IPSC ohne Distanz, z. B. DP-9-DS-IPMI
+- Runden x Schuss je Runde mit Bindestrich dahinter: DP-9-DS-25-P10-3x10, bei IPSC Papierziele + Stahlziele: DP-9-DS-IPMI-8+4
+- mehrere Einträge: je Schlüssel eine Zeile, auch zweimal derselbe; eine Bezeichnung kommt davor, z. B. Bewerb 2: DP-9-DS-25-P10-3x10
 - einzelne Angaben ohne Schlüssel: Waffe: …, Kaliber: …, Distanz: …, Wertung: …, Munition: …, Ablauf: …
 - jeder andere Text (z. B. Nennschluss) steht zwischen /* und */, auch über mehrere Zeilen: /* Nennschluss 1.12. */; bei ${EVENT_LABEL} ohne diese Zeichen
-Erfinde keine Kürzel und lass weg, was ich nicht nenne.
+DP, 9 und DS sind nur Beispiele. Erfinde keine Kürzel und lass weg, was ich nicht nenne.
 
 Datum, Beginn und Ende gehören in die Felder des Termins, nicht in den Titel. Ändert sich ein Termin, ändere den vorhandenen, statt einen neuen anzulegen.`;
 }
