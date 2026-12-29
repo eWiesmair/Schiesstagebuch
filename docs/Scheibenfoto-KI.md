@@ -43,7 +43,8 @@ Text in einem Codeblock. „Anzeigen“ zeigt den Text zum Nachlesen.
 4. Die Antwort enthält eine Zeile je Treffer (Grenzfälle mit ⚠) und den Link **„Im Schießtagebuch übernehmen“**.
 5. Link antippen. Lässt er sich nicht antippen oder öffnet er nicht die App (Weiterleitung, Browser), die Adresse aus dem
    Codeblock – oder die ganze Antwort – kopieren und unter **Einstellungen → Funktionen → „KI-Trefferauswertung“ → „Antwort einfügen“** einfügen, dann **Übernehmen**. Der Editor öffnet sich mit dem Trefferbild:
-   - Die Treffer stehen in der angegebenen Serie bzw. in der nächsten freien Runde.
+   - Die Treffer stehen in der angegebenen Serie bzw. in der nächsten freien Runde. Sind es mehr, als eine Runde Schuss hat,
+     kommen die übrigen in die folgenden leeren Runden (siehe „Mehrere Serien auf einer Scheibe“).
    - **Gelbe** Treffer sind Grenzfälle (näher als ein Zehntel der Ringbreite, höchstens 2 mm, an einer Ringlinie):
      antippen und den Wert wählen.
    - Falsch erkannte Treffer verschieben (ziehen), löschen oder fehlende antippen.
@@ -56,6 +57,22 @@ Passt die Scheibe aus dem Link (Kennung, `max`) nicht und hat der Eintrag noch k
 passende Scheibe – über einen Wertungsmodus mit dieser Scheibe, sonst direkt. Mit Treffern bleibt die Scheibe (Hinweis).
 
 Fotos ohne Netz am Stand: später zu Hause an die KI schicken; die Links funktionieren jederzeit.
+
+### Mehrere Serien auf einer Scheibe
+
+Ein Foto einer Scheibe ohne Abkleben enthält die Treffer mehrerer Serien. Hat der Eintrag noch keine Treffer und enthält der
+Link mehr Treffer als eine Runde Schuss, fragt die App zuerst, wie viele Schuss eine Runde haben soll, z. B. bei 61 Treffern
+und 5 Schuss je Runde:
+
+- **Auf 30 Schuss erhöhen (3 Runden)** (Empfehlung): so viele Schuss je Runde wie Treffer, höchstens 30.
+- **Bei 5 Schuss bleiben (13 Runden)**.
+
+Die Rundenzahl wird dabei genau so groß wie nötig (höchstens 20), auch kleiner als vorher. Die Treffer werden der Reihe nach
+verteilt, die letzte Runde kann unvollständig sein. Die KI kennt die Reihenfolge der Schüsse nicht: Die Aufteilung auf die Runden
+ist willkürlich, Summe, Trefferbild und Streuung stimmen. Den neuen Ablauf bekommt der Eintrag erst mit „Übernehmen“.
+
+Hat der Eintrag schon Treffer, fragt die App nicht: Die übrigen Treffer kommen in die folgenden leeren Runden, vorhandene bleiben.
+Was nicht hineinpasst, nennt der Hinweis im Trefferbild.
 
 ## Scheibenkarten: der richtige Eintrag von selbst
 
@@ -141,7 +158,7 @@ den Spiegel und alle Treffer, „Ganze Scheibe“ zeigt bis Ring 1.
 | `serie` | Runde 1–20 (optional; ohne: nächste freie Runde) |
 | `karte` | Kürzel der Scheibenkarte (optional), z. B. `CS2-K-FSV-25-P10`; bestimmt den Eintrag |
 | `datum` | Tag des Fotos `JJJJ-MM-TT` (optional, sonst heute); ungültig oder in der Zukunft → heute, mit Hinweis |
-| `t` | Treffer `x,y` in mm, mit `;` getrennt, höchstens 30, Werte über ±400 mm werden übersprungen |
+| `t` | Treffer `x,y` in mm, mit `;` getrennt, höchstens 600 (20 Runden × 30 Schuss), Werte über ±400 mm werden übersprungen |
 
 Im QR-Code einer Scheibenkarte steht `…/Schiesstagebuch.html#start?karte=CS2-K-FSV-25-P10`.
 

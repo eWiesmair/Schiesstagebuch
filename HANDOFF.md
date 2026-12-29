@@ -1,16 +1,17 @@
 # HANDOFF
-- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/magical-hypatia-8zwg7h` (Basis main nach #299) | **Status:** `stabil`, Stand inkl. #300
+- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/upbeat-darwin-cae597` (Basis main nach #301) | **Status:** `stabil`, Stand inkl. #302
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Treffer-Link: mehr Treffer als eine Runde (#302, Nutzer 2026-12-29, 1–4 je A):** Sammelscheibe (61 Treffer, vorher nur 5 übernommen): Eintrag ohne Treffer fragt „Auf N Schuss erhöhen“ / „Bei 5 Schuss bleiben“, sonst folgende leere Runden; Link bis 600 Treffer. Regeln: `docs/Entscheidungen.md`, Scheibenkarten und Scheibenfoto.
+- **Sprache Deutsch (#301, Nutzer 2026-12-29):** `CLAUDE.md` legt Deutsch als Kommunikationssprache fest (Chat, Commits, PRs, Doku).
 - **Ballistik: Rechner kompakt (#300, Nutzer 2026-12-29, E1–E5 A):** ohne Überschrift und Entfernungs-Schnellwahl; Wind/Wetter/Winkel/Erddrehung als zugeklappte Zeile (gold bei Wind/Winkel ≠ 0), Wind und Winkel bei jedem App-Start 0; Vergrößerung unter dem Absehen; VPA-2-Zahlen einheitlich, X hinter den Strichen.
-- **Ballistik Phase 4: Coriolis und aerodynamischer Sprung (#299, Nutzer 2026-12-29: E1, E3–E7 A, E2 = A + B):** Erddrehung in der Flugbahn (geprüft gegen py-ballisticcalc), Schussrichtung von Hand oder per Handy-Kompass, Breitengrad auf ganze Grad (gerätebezogen); Sprung nach Litz bei Seitenwind; Zeile „Grund Höhe“.
-- **KI-Auftrag einheitlich (#298, Nutzer 2026-12-29, A):** „Termine“ und „KI-Trefferauswertung“ zeigen dieselbe Überschrift „KI-Auftrag“ (vorher „KI“ bzw. „Einrichten“), gleich aufgebauten Text und gleichen Knopf.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
 - Hilfeseiten: `src/views/help.html`, `ui/help.js`, `ui/settingsNav.js` (`anywhere`); Tests `tests/help.test.js`, `e2e/help.spec.js`.
 - KI-Auftrag: `core/shotLink.js` (`buildPhotoInstructions`), `core/appointments.js` (`buildCalendarInstructions`).
+- Treffer-Link: `core/shotLink.js` (`parseShotLink`, `planLinkFormat`, `describeLinkFormat`), `core/plotEdit.js` (`insertLinkShots`, Verteilung), `ui/shotLink.js` (Frage), `ui/dialogs.js` (`openConfirm` mit `alt`); Tests `tests/plotEdit.test.js`, `tests/shotPlot.test.js`, `e2e/shotPlot.spec.js`.
 - Schüsse von der Uhr: `core/watchLink.js`, `ui/watchLink.js`, Einstellungen → Funktionen → Garmin → IPSC; Tests `tests/watchLink.test.js`, `e2e/watchLink.spec.js`.
 - IPSC-Stages: `core/stages.js` (Format, Umwandlung), `core/rounds.js` (Raster), `core/stats.js`, `core/canvas/stageTable.js`, `ui/stages.js` (Anzeige), `ui/stageEdit.js` (Bedienung); Tests `tests/stages.test.js`, `e2e/stages.spec.js`.
 - Ballistik: `core/ballistics/shots.js` (Rechnung), `trajectory.js` (Flugbahn, Coriolis), `stability.js` (Drall, Sprung), `direction.js` + `ui/ballistics/direction.js` (Schussrichtung, Kompass, Breitengrad), `core/ballistics/text.js` (Texte), `hold.js` (`sessionStartState`), `reticleDraw.js` (Absehen), `ui/ballistics/view.js` + `src/views/ballistics.html` (Anordnung); Uhr: `core/ballistics/watchExport.js` (Format STB1), `ui/ballistics/watchCopy.js`; Tests `tests/ballistics*.test.js`, `e2e/ballistics.spec.js`.
@@ -34,8 +35,9 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - Am echten Gerät zu prüfen, Ideen, bekannte Einschränkungen: `docs/Offene-Themen.md`.
 
 ## Nächster Schritt
+- Sammelscheiben-Link (#302) am Handy mit einem echten KI-Link prüfen: Frage, drei Runden, Ablauf nach „Übernehmen“.
 - Kompakten Rechner (#300) am Handy prüfen: Ergebnis und Absehen ohne Scrollen, Zeile „Ändern“, Vergrößerung unter dem Absehen.
-- Kompass „Mit Kompass messen“ und „Wetter abrufen“ mit Windrichtung am echten Handy prüfen (Android Chrome, iPhone Safari) (#299).
+- Kompass „Mit Kompass messen“ und „Wetter abrufen“ mit Windrichtung am echten Handy prüfen (Android Chrome, iPhone Safari), siehe `docs/Offene-Themen.md`.
 - Der Nutzer verteilt die App an andere; Rückmeldungen abwarten. Textüberarbeitung (Schritte 1–3) ist abgeschlossen.
 - Google-Kalender-Schritte in „Kalender verbinden“ am echten Konto ansehen (nicht geprüft).
 - Nutzer vergleicht den neuen KI-Auftrag mit 2–3 echten Fotos; Bilder vom CSV-Export in MantisX/Laser Academy erbeten.

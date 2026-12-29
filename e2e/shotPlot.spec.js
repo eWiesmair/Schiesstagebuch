@@ -103,6 +103,53 @@ test('Treffer-Link beim Start der App', async ({ page }) => {
   expect((await rowTiles(page, 0)).every(t => t.trim() === '–')).toBe(true); // Abbrechen übernimmt nichts
 });
 
+// Sammelscheibe: 12 Treffer auf einen neuen Eintrag (Ablauf 10 × 5)
+const LINK_MANY = `#treffer?v=1&scheibe=praezision&kal=9&t=${Array.from({ length: 12 }, (_, i) => `${i * 3},0`).join(';')}`;
+
+test('Mehr Treffer als Schuss je Runde: bei 5 bleiben verteilt auf 3 Runden, Ablauf erst mit „Übernehmen“', async ({ page }) => {
+  await page.evaluate((h) => { location.hash = h; }, LINK_MANY);
+  await visible(page, 'confirmModal');
+  await expect(page.locator('#confirmTitle')).toHaveText('Mehr Treffer als Schuss je Runde');
+  await expect(page.locator('#confirmMessage')).toContainText('Der Link enthält 12 Treffer, eine Runde hat 5 Schuss.');
+  await expect(page.locator('#btnConfirmOk')).toHaveText('Auf 12 Schuss erhöhen (1 Runde)');
+  await expect(page.locator('#btnConfirmAlt')).toHaveText('Bei 5 Schuss bleiben (3 Runden)');
+  await page.click('#btnConfirmAlt');
+  await visible(page, 'shotPlotModal');
+  await expect(page.locator('#plotRoundLabel')).toContainText('Runde 01 (5/5)');
+  await expect(page.locator('#plotNote')).toContainText('Treffer für Runde 01 bis Runde 03 (3 Runden)');
+  await expect(page.locator('#plotNote')).toContainText('willkürlich');
+  await page.click('#btnPlotNextRound');
+  await page.click('#btnPlotNextRound');
+  await expect(page.locator('#plotRoundLabel')).toContainText('Runde 03 (2/5)');
+  await page.click('#btnPlotApply');
+  await expect(page.locator('#shotPlotModal')).toBeHidden();
+  await expect(page.locator('[id^="uiRoundRow_"]')).toHaveCount(3);
+  const filled = async (r) => (await rowTiles(page, r)).filter(t => t.trim() !== '–').length;
+  expect([await filled(0), await filled(1), await filled(2)]).toEqual([5, 5, 2]);
+});
+
+test('Mehr Treffer als Schuss je Runde: erhöhen gibt eine Runde mit allen Treffern; Abbrechen ändert nichts', async ({ page }) => {
+  await page.evaluate((h) => { location.hash = h; }, LINK_MANY);
+  await visible(page, 'confirmModal');
+  await page.click('#btnConfirmCancel');
+  await expect(page.locator('#confirmModal')).toBeHidden();
+  await expect(page.locator('#shotPlotModal')).toBeHidden();
+  await expect(page.locator('[id^="uiRoundRow_"]')).toHaveCount(10);
+
+  await page.evaluate((h) => { location.hash = h; }, LINK_MANY);
+  await visible(page, 'confirmModal');
+  await page.click('#btnConfirmOk');
+  await visible(page, 'shotPlotModal');
+  await expect(page.locator('#plotRoundLabel')).toContainText('Runde 01 (12/12)');
+  await page.click('#btnPlotCancel');
+  await expect(page.locator('[id^="uiRoundRow_"]')).toHaveCount(10); // Abbrechen im Trefferbild: Ablauf bleibt
+  await page.evaluate((h) => { location.hash = h; }, LINK_MANY);
+  await page.click('#btnConfirmOk');
+  await page.click('#btnPlotApply');
+  await expect(page.locator('[id^="uiRoundRow_"]')).toHaveCount(1);
+  expect((await rowTiles(page, 0)).filter(t => t.trim() !== '–')).toHaveLength(12);
+});
+
 test('Bewerb per Link mit max=11: Wertung 1–11, Innenzehner wird als 11 eingetragen, Art bleibt Bewerb', async ({ page }) => {
   await page.click('#homeTileEditor');
   await visible(page, 'viewEditor');

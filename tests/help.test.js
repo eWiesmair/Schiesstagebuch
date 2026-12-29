@@ -55,7 +55,7 @@ describe('Schnittstellen', () => {
   });
 
   it('nennt die Grenzwerte des Codes', () => {
-    [`Höchstens ${MAX_SHOTS_PER_ROUND} Treffer`, `bis ±${MAX_PLOT_MM}`, `Runde 1 bis ${MAX_ROUNDS}`, `${normalizeCaliberMm(1)} bis ${normalizeCaliberMm(99)}`]
+    [`Höchstens ${MAX_ROUNDS * MAX_SHOTS_PER_ROUND} Treffer (${MAX_ROUNDS} Runden × ${MAX_SHOTS_PER_ROUND} Schuss)`, `bis ±${MAX_PLOT_MM}`, `Runde 1 bis ${MAX_ROUNDS}`, `${normalizeCaliberMm(1)} bis ${normalizeCaliberMm(99)}`]
       .forEach(t => expect(section('apiShot')).toContain(t));
     expect(section('apiWatch')).toContain(`höchstens ${MAX_STAGES} Stages`);
   });
