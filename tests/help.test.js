@@ -101,10 +101,10 @@ describe('Schnittstellen', () => {
 });
 
 describe('Hilfe an jeder Funktion', () => {
-  it('jede Funktion und jede Verbindung hat eine Anleitung, jede Zeile führt zu einer vorhandenen Seite', () => {
+  it('jeder Bereich, jede Funktion und jede Verbindung hat eine Anleitung, jede Zeile führt zu einer vorhandenen Seite', () => {
     const nav = fs.readFileSync(path.join(root, 'src/js/ui/settingsNav.js'), 'utf8');
     const pages = Object.fromEntries([...nav.matchAll(/^ {2}'?([\w-]+)'?: \{ section: '(\w+)'/gm)].map(m => [m[1], m[2]]));
-    ['featureBallistics', 'featureAppointments', 'featureKi', 'featureMantis', 'featureLaser', 'garminIpsc', 'garminBallistics', 'masterCards',
+    ['settingsHome', 'featureBallistics', 'featureAppointments', 'featureKi', 'featureMantis', 'featureLaser', 'garminIpsc', 'garminBallistics', 'masterCards',
       'settingsConnections', 'connGithub', 'connCloud', 'settingsGithub', 'backupCloud', 'settingsData', 'settingsRestore', 'backupDevice', 'backupJson', 'settingsShare'].forEach(id => {
       const html = wholeSection(id);
       expect(html, id).toMatch(/data-settings-page="info-/);

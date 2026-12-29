@@ -40,6 +40,9 @@
   .set-title { @apply block text-sm font-semibold text-slate-100; }
   .set-sub { @apply block text-[11px] text-slate-400 leading-snug; }
   .set-text { @apply block text-xs text-slate-400 leading-snug; }
+  /* Angabe – Wert (Über die App) */
+  .set-kv { @apply flex items-start justify-between gap-3 px-3.5 py-2.5 text-xs border-b border-white/10 last:border-b-0; }
+  .set-value { @apply font-semibold text-slate-100 text-right; }
   .set-pill { @apply shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-semibold; }
   .set-chevron { @apply w-4 h-4 shrink-0 text-slate-400; }
   /* Knöpfe: Hauptknopf gold mit Symbol, alle anderen grau ohne Symbol, rot für Trennen und Löschen; gleiche Höhe */

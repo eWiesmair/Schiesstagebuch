@@ -98,7 +98,7 @@ export function loadTemplate() {
   return resolveIncludes(fs.readFileSync(r('src', 'index.html'), 'utf8'));
 }
 
-// Platzhalter in src/views/backup.html („Über die App“ → „Fremde Bestandteile“)
+// Platzhalter in src/views/backup.html („Über die App“ → „Verwendete Software“)
 const LICENSES_MARKER = '<!-- @licenses -->';
 const escapeText = (v) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 

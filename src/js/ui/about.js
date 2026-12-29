@@ -1,4 +1,4 @@
-// Über die App: Version und Stand anzeigen, nach Updates suchen, Infos kopieren.
+// Über die App: Version und Stand anzeigen, nach Updates suchen, Angaben für Fehlermeldungen kopieren.
 import {
   buildAppInfoText, compareBuilds, DATA_FORMAT_PARTS, describeBuild, describeEnvironment, environmentParts,
   formatBuildDate, getUpdateUrl, normalizeBuildInfo, PAGES_URL, REPO_URL, UPDATE_CHECK_INTERVAL_MS
@@ -32,13 +32,10 @@ function environmentInput() {
 
 const currentEnvironment = () => describeEnvironment(environmentInput());
 
-// Knopf-Stil wie auf den anderen Einstellungs-Unterseiten: gold = Hauptaktion (mit Symbol), grau mit Rand = Nebenaktion
-const BTN_PRIMARY = ['bg-gold-500', 'hover:bg-gold-400', 'font-bold', 'text-slate-950'];
-const BTN_SECONDARY = ['bg-tactical-800', 'hover:bg-tactical-700', 'border', 'border-white/15', 'font-semibold', 'text-white'];
-
+// Höchstens ein goldener Knopf: gold = Hauptaktion (mit Symbol), grau = Nebenaktion
 function setButtonRole(btn, primary) {
-  BTN_PRIMARY.forEach(cls => btn.classList.toggle(cls, primary));
-  BTN_SECONDARY.forEach(cls => btn.classList.toggle(cls, !primary));
+  btn.classList.toggle('btn-gold', primary);
+  btn.classList.toggle('btn-grey', !primary);
   btn.querySelector('svg')?.classList.toggle('hidden', !primary);
 }
 
@@ -50,7 +47,7 @@ function updateLabel() {
     case 'current': return 'Aktuell';
     case 'update': return `Neue Version verfügbar${date ? ` (Stand ${date})` : ''}`;
     case 'ahead': return `Neuer als die Webseite${date ? ` (dort Stand ${date})` : ''}`;
-    case 'error': return 'Prüfung nicht möglich (offline?)';
+    case 'error': return 'Prüfung nicht möglich. Bitte prüfe die Internetverbindung.';
     default: return 'Nicht geprüft';
   }
 }
@@ -58,7 +55,7 @@ function updateLabel() {
 // Update-Status als Kurzinfo im Kopf der Karte: [Text, Farbe wie setSectionSummary]
 const BADGES = {
   idle: ['Nicht geprüft', ''],
-  checking: ['Prüfe …', ''],
+  checking: ['Wird geprüft …', ''],
   current: ['Aktuell', 'ok'],
   update: ['Update verfügbar', 'info'],
   ahead: ['Neuer als Webseite', ''],
@@ -75,6 +72,7 @@ export function renderAboutCard() {
   if (d.changeUrl) change.href = d.changeUrl;
   else change.removeAttribute('href');
   byId('aboutUpdate').textContent = updateLabel();
+  byId('aboutUpdate').classList.toggle('hidden', !['update', 'ahead', 'error'].includes(store.update.status)); // sonst sagt die Pille alles
   ['aboutFormatEntries', 'aboutFormatBackup', 'aboutFormatDb'].forEach((id, i) => { byId(id).textContent = DATA_FORMAT_PARTS[i][1]; });
   const env = environmentParts(environmentInput());
   byId('aboutBrowser').textContent = env.browser;
@@ -86,9 +84,8 @@ export function renderAboutCard() {
 
   const [badgeText, badgeTone] = BADGES[store.update.status] || BADGES.idle;
   setSectionSummary('aboutCard', badgeText, badgeTone);
-  setSectionSummary('aboutVersionCard', badgeText, badgeTone);
 
-  // Je Karte genau ein goldener Hauptknopf: bei verfügbarem Update „Neu laden“, sonst „Nach Update suchen“
+  // Genau ein goldener Hauptknopf: bei verfügbarem Update „Neu laden“, sonst „Nach Update suchen“
   const hasUpdate = store.update.status === 'update';
   byId('btnCheckUpdate').disabled = store.update.status === 'checking';
   setButtonRole(byId('btnCheckUpdate'), !hasUpdate);
@@ -96,7 +93,7 @@ export function renderAboutCard() {
   byId('btnApplyUpdateText').textContent = isWebPage() ? 'Neu laden' : 'Webseite öffnen';
   const hint = byId('aboutUpdateHint');
   hint.textContent = hasUpdate && !isWebPage()
-    ? 'Diese lokale Datei aktualisiert sich nicht selbst: auf der Webseite die neue Schiesstagebuch.html speichern und die alte ersetzen. Deine Daten gehören zur Datei-Adresse – vorher ein JSON-Backup sichern.'
+    ? 'Diese lokale Datei wird nicht automatisch aktualisiert. Erstelle zuerst ein Backup, speichere dann auf der Webseite die neue Schiesstagebuch.html und ersetze damit die alte. Deine Daten gehören zur Adresse der Datei.'
     : '';
   hint.classList.toggle('hidden', !hint.textContent);
 }
@@ -108,7 +105,7 @@ function renderUpdateBanner() {
   if (!show) return;
   const date = formatBuildDate(remote.date);
   byId('updateBannerText').textContent = isWebPage()
-    ? `Neue App-Version verfügbar${date ? ` (Stand ${date})` : ''}. Neu laden, um sie zu verwenden.`
+    ? `Neue App-Version verfügbar${date ? ` (Stand ${date})` : ''}. Lade die App neu, um sie zu verwenden.`
     : `Auf der Webseite gibt es eine neuere Version${date ? ` (Stand ${date})` : ''}.`;
   byId('btnUpdateBannerApply').textContent = isWebPage() ? 'Neu laden' : 'Webseite öffnen';
 }
@@ -154,7 +151,7 @@ async function checkForUpdate({ silent = false } = {}) {
   } catch (err) {
     // Automatisch und offline: letztes Ergebnis behalten statt Fehler anzuzeigen
     store.update = silent ? { ...previous, checkedAt: Date.now() } : { ...previous, status: 'error', checkedAt: Date.now() };
-    if (!silent) showToast('Update-Prüfung nicht möglich – keine Verbindung?');
+    if (!silent) showToast('Update-Prüfung nicht möglich. Bitte prüfe die Internetverbindung.');
     else console.warn('Update-Prüfung fehlgeschlagen:', err);
   }
   renderAppInfo();
@@ -207,7 +204,7 @@ function getAppInfoText() {
 
 async function copyAppInfo() {
   const ok = await copyText(getAppInfoText());
-  showToast(ok ? 'App-Infos kopiert' : 'Kopieren nicht möglich');
+  showToast(ok ? 'Angaben kopiert' : 'Kopieren nicht möglich');
 }
 
 function maybeAutoCheck() {
@@ -218,6 +215,8 @@ function maybeAutoCheck() {
 }
 
 export function bindAboutEvents() {
+  byId('aboutLogo').append(document.querySelector('#btnHeaderHome svg').cloneNode(true));
+  byId('btnReportIssue').addEventListener('click', () => window.open(`${REPO_URL}/issues`, '_blank', 'noopener'));
   byId('btnCheckUpdate').addEventListener('click', () => checkForUpdate());
   byId('btnApplyUpdate').addEventListener('click', applyUpdate);
   byId('btnCopyAppInfo').addEventListener('click', copyAppInfo);

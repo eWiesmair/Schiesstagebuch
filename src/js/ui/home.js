@@ -52,7 +52,7 @@ export function renderHomeView() {
   const reminder = currentBackupReminder();
   byId('homeBackupInfo').textContent = reminder.due
     ? reminder.reason
-    : (store.lastBackupAt ? `Backup: ${formatDateTime(store.lastBackupAt)}` : 'Backup, Cloud, Datenbanken');
+    : (store.lastBackupAt ? `Backup: ${formatDateTime(store.lastBackupAt)}` : 'Funktionen, Verbindungen, Sicherung');
   byId('homeBackupBadge').classList.toggle('hidden', !reminder.due);
 }
 

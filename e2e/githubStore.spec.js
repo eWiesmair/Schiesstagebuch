@@ -50,16 +50,16 @@ test('Verbinden, Zeitplan anlegen, Termine kommen danach beim Öffnen von selbst
   await expect(page.locator('#featureAppointments .btn-gold:visible')).toHaveCount(1); // nur der nächste Schritt ist golden
   await expect(page.locator('#githubScheduleLink')).toHaveAttribute('href', new RegExp(`^https://github.com/${fake.repo}/new/HEAD\\?filename=`));
   await page.click('#btnGithubScheduleDone');
-  await expect(page.locator('#toast')).toContainText('noch nicht im Repo');
+  await expect(page.locator('#toast')).toContainText('noch nicht im Repository');
 
   // Datei angelegt, GitHub hat noch nicht geholt
   fake.put(SCHEDULE_FILE, SCHEDULE_TEXT);
   await page.click('#btnGithubScheduleDone');
-  await expect(page.locator('#calendarStatus')).toHaveText('GitHub holt den Kalender …');
+  await expect(page.locator('#calendarStatus')).toHaveText('GitHub ruft den Kalender ab …');
   await expect(page.locator('#btnFetchAppointments')).toBeDisabled();
   await expect(page.locator('#githubSchedule')).toBeHidden();
   fake.put('termine.ics', ics('Veranstaltung - Vereinsheim - Reinigungstag'));
-  await expect(page.locator('#toast')).toContainText('1 Termin geholt', { timeout: 10_000 }); // kommt von selbst
+  await expect(page.locator('#toast')).toContainText('1 Termin geladen', { timeout: 10_000 }); // kommt von selbst
   await expect(page.locator('#btnFetchAppointments')).toBeEnabled();
   await expect(page.locator('#calendarStatus')).toContainText('1 kommender Termin');
   await page.click('#githubCalendar [data-settings-page="conn-github"]');
@@ -75,13 +75,13 @@ test('Verbinden, Zeitplan anlegen, Termine kommen danach beim Öffnen von selbst
   await page.reload();
   await page.click('#homeAppointmentsAll');
   await expect(page.locator('#appointmentsList button')).toHaveCount(2);
-  await expect(page.locator('#toast')).not.toContainText('geholt');
+  await expect(page.locator('#toast')).not.toContainText('geladen');
 
   // Neuer Kalender-Link: alte Kopie verschwindet aus der Ablage
   await goHome(page);
   await openSettingsPage(page, 'features');
   await openFeature(page, 'featureAppointments');
-  await expect(page.locator('#calendarFileHint')).toContainText('Repo bei GitHub');
+  await expect(page.locator('#calendarFileHint')).toContainText('über GitHub geladen');
   await page.fill('#inputCalendarUrl', LINK_2);
   await page.press('#inputCalendarUrl', 'Tab');
   await expect.poll(() => fake.files['kalender.json']).toContain(LINK_2);
@@ -214,9 +214,9 @@ test('„Aktualisieren“ lässt GitHub sofort holen: Neues kommt von selbst, au
 
   // Neues gefunden
   await button.click();
-  await expect(button).toHaveText('Wird geholt …');
+  await expect(button).toHaveText('Wird abgerufen …');
   await expect(button).toBeDisabled();
-  await expect(state).toContainText('GitHub holt den Kalender … Bisher: Stand');
+  await expect(state).toContainText('GitHub ruft den Kalender ab … Bisher: Stand');
   await expect.poll(savedRun).toBe(true);
   expect(requests()).toBe(1);
   await page.clock.runFor(6000);
@@ -224,7 +224,7 @@ test('„Aktualisieren“ lässt GitHub sofort holen: Neues kommt von selbst, au
   await expect(rows).toHaveCount(1); // Liste bleibt
   fake.put('termine.ics', ics('Veranstaltung - Vereinsheim - Reinigungstag', 'Veranstaltung - Vereinsheim - Weihnachtsfeier'));
   await expect(async () => { await page.clock.runFor(5000); await expect(rows).toHaveCount(2, { timeout: 200 }); }).toPass({ timeout: 10_000 });
-  await expect(page.locator('#toast')).toContainText('Kalender aktualisiert – 2 Termine geholt');
+  await expect(page.locator('#toast')).toContainText('Kalender aktualisiert: 2 Termine geladen');
   await expect(button).toHaveText('Aktualisieren');
   await expect(state).toHaveText(/^Stand /);
 

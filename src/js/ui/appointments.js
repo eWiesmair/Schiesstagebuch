@@ -68,8 +68,8 @@ async function applyIcs(text, patch = {}) {
   return events.length;
 }
 
-const countText = (n) => (n ? `${plural(n, 'Termin', 'Termine')} geholt` : 'Kalender gelesen – keine kommenden Termine');
-const NO_ICS_TEXT = 'Bei GitHub liegt keine Kalenderdatei.';
+const countText = (n) => (n ? `${plural(n, 'Termin', 'Termine')} geladen` : 'Kalender gelesen, keine kommenden Termine');
+const NO_ICS_TEXT = 'Bei GitHub ist keine Kalenderdatei vorhanden.';
 
 const REQUEST = { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' };
 // Antwortet der Server, auch wenn die App die Antwort nicht lesen darf?
@@ -82,17 +82,17 @@ const isReachable = (url) => fetch(url, { ...REQUEST, mode: 'no-cors' }).then(()
 export async function fetchAppointments({ quiet = false } = {}) {
   const say = (text) => { if (!quiet && text) showToast(text, { ms: 6000 }); };
   const { url } = store.calendarSource;
-  if (navigator.onLine === false) return say('Termine nur mit Internet abrufbar.');
+  if (navigator.onLine === false) return say('Zum Abrufen der Termine ist eine Internetverbindung erforderlich.');
   if (isGithubCalendarOn()) return say(await (quiet || !url ? fetchFromGithub(url) : fetchFreshFromGithub(url)));
   let text;
   try {
     const res = await fetch(url, REQUEST);
-    if (!res.ok) return say(`Kalender nicht erreichbar (Fehler ${res.status}) – Kalender-Link prüfen.`);
+    if (!res.ok) return say(`Kalender nicht erreichbar (Fehler ${res.status}). Bitte prüfe den Kalender-Link.`);
     text = await res.text();
   } catch {
-    if (!(await isReachable(url))) return say('Kalender nicht erreichbar – Internet und Link prüfen.');
+    if (!(await isReachable(url))) return say('Kalender nicht erreichbar. Bitte prüfe Internetverbindung und Link.');
     if (url === store.calendarSource.url) await saveCache({ blocked: true });
-    return say('Direkt laden ging nicht. Bitte die Kalenderdatei herunterladen und hier wählen.');
+    return say('Direkter Abruf nicht möglich. Bitte lade die Kalenderdatei herunter und wähle sie hier aus.');
   }
   if (url !== store.calendarSource.url) return undefined; // Link inzwischen geändert
   const count = await applyIcs(text, { blocked: false });
@@ -105,9 +105,9 @@ async function fetchFromGithub(url) {
     const text = await readGithubCalendar(url);
     if (url !== store.calendarSource.url) return '';
     if (text === null) {
-      if (!url) return 'Bei GitHub liegt noch keine termine.ics.';
-      return store.githubStore.scheduled ? 'GitHub holt den Kalender gerade. Bitte in ein paar Minuten noch einmal.'
-        : 'Es fehlt noch der Zeitplan: Einstellungen → Funktionen → Termine.';
+      if (!url) return 'Bei GitHub ist noch keine termine.ics vorhanden.';
+      return store.githubStore.scheduled ? 'GitHub ruft den Kalender derzeit ab. Bitte versuche es in einigen Minuten erneut.'
+        : 'Der Zeitplan fehlt noch: Einstellungen → Funktionen → Termine.';
     }
     const count = await applyIcs(text);
     return count === null ? NO_ICS_TEXT : countText(count);
@@ -186,12 +186,12 @@ async function checkCalendarRun(run) {
   if (text !== null) {
     const count = await applyIcs(text, { run: null });
     if (count === null) await endRun(NO_ICS_TEXT);
-    else showToast(count ? `Kalender aktualisiert – ${countText(count)}` : 'Kalender aktualisiert – keine kommenden Termine', { ms: 6000 });
+    else showToast(count ? `Kalender aktualisiert: ${countText(count)}` : 'Kalender aktualisiert, keine kommenden Termine', { ms: 6000 });
   } else if (problem && isLastingProblem(problem.code)) await endRun(problem.message);
   else if (Date.now() - run.at >= RUN_WAIT_MS) {
     if (problem) await endRun(problem.message);
-    else if (!run.sha) await endRun('Noch kein Kalender angekommen. Im Repo unter „Actions“ nachsehen.');
-    else await endRun('Keine Änderung gefunden. Fehlt etwas? Im Repo unter „Actions“ nachsehen.', { fetchedAt: new Date().toISOString() });
+    else if (!run.sha) await endRun('Noch kein Kalender vorhanden. Bitte prüfe im Repository den Bereich „Actions“.');
+    else await endRun('Keine Änderung gefunden. Falls Termine fehlen, prüfe im Repository den Bereich „Actions“.', { fetchedAt: new Date().toISOString() });
   }
 }
 
@@ -324,7 +324,7 @@ function renderList() {
     box.append(...items.map(a => createAppointmentRow(appointmentRow(a))));
     section.append(groupHeading(formatDay(items[0].date, { month: 'long', year: 'numeric' })), box);
     return section;
-  }) : [emptyHint(fetchedAt ? 'Keine kommenden Termine im Kalender.' : 'Noch keine Termine geholt. Den Kalender-Link fügst du unter Einstellungen → Funktionen → Termine ein.')]));
+  }) : [emptyHint(fetchedAt ? 'Keine kommenden Termine im Kalender.' : 'Noch keine Termine geladen. Füge den Kalender-Link unter Einstellungen → Funktionen → Termine ein.')]));
 }
 
 // Zeile „Bezeichnung  Wert“ in einem Kasten
@@ -422,7 +422,7 @@ function startEntry(a, entry) {
 // Lauf bei GitHub: läuft gerade bzw. Ergebnis ohne neue Termine; '' = nichts zu sagen
 function runStatusText() {
   const { fetchedAt, note } = cache();
-  if (isCalendarRunPending()) return `GitHub holt den Kalender …${fetchedAt ? ` Bisher: Stand ${formatDateTime(fetchedAt)}` : ''}`;
+  if (isCalendarRunPending()) return `GitHub ruft den Kalender ab …${fetchedAt ? ` Bisher: Stand ${formatDateTime(fetchedAt)}` : ''}`;
   return note;
 }
 
@@ -430,14 +430,14 @@ function runStatusText() {
 export function renderFetchButton(button, label, disabled = false) {
   const pending = isCalendarRunPending();
   button.disabled = pending || disabled;
-  (button.querySelector('span') || button).textContent = pending ? 'Wird geholt …' : label;
+  (button.querySelector('span') || button).textContent = pending ? 'Wird abgerufen …' : label;
 }
 
 /** Stand der geholten Termine */
 function calendarStatusText() {
   const { fetchedAt, events } = cache();
   return runStatusText() || (fetchedAt
-    ? `Stand ${formatDateTime(fetchedAt)} · ${plural(upcomingAppointments(events, getTodayIso()).length, 'kommender Termin', 'kommende Termine')}` : 'Noch keine Termine geholt.');
+    ? `Stand ${formatDateTime(fetchedAt)} · ${plural(upcomingAppointments(events, getTodayIso()).length, 'kommender Termin', 'kommende Termine')}` : 'Noch keine Termine geladen.');
 }
 
 /** Einstellungen → Funktionen → Termine */
@@ -449,12 +449,12 @@ export function renderAppointmentSettings() {
   byId('toggleAppointments').checked = on;
   byId('appointmentsSetup').classList.toggle('hidden', !on);
   if (byId('inputCalendarUrl') !== document.activeElement) byId('inputCalendarUrl').value = url;
-  renderFetchButton(byId('btnFetchAppointments'), 'Termine holen', !url && !isGithubCalendarOn());
+  renderFetchButton(byId('btnFetchAppointments'), 'Termine aktualisieren', !url && !isGithubCalendarOn());
   byId('calendarDownload').classList.toggle('hidden', !url);
   if (url) byId('calendarDownload').href = url;
-  byId('calendarFileHint').textContent = isGithubCalendarOn() ? 'Kommt aus deinem Repo bei GitHub. Falls das einmal nicht geht: Datei herunterladen, dann hier wählen.' : blocked
-    ? 'Direkt laden geht auf diesem Gerät nicht: Datei herunterladen, dann hier wählen. Von selbst geht es über GitHub.'
-    : 'Falls „Termine holen“ nicht geht: Datei herunterladen, dann hier wählen.';
+  byId('calendarFileHint').textContent = isGithubCalendarOn() ? 'Der Kalender wird über GitHub geladen. Falls dies nicht möglich ist, lade die Datei herunter und wähle sie hier aus.' : blocked
+    ? 'Der direkte Abruf ist auf diesem Gerät nicht möglich. Lade die Datei herunter und wähle sie hier aus oder verwende GitHub.'
+    : 'Falls die Aktualisierung nicht möglich ist, lade die Datei herunter und wähle sie hier aus.';
   byId('calendarStatus').textContent = calendarStatusText();
 }
 
@@ -467,7 +467,7 @@ async function onUrlChange(input) {
   if (url === store.calendarSource.url) return;
   store.calendarSource = { url };
   await persist('calendarSource', store.calendarSource);
-  refreshCalendarViews(); // auch „Von selbst“ (ui/githubCalendar.js): Zeitplan nötig?
+  refreshCalendarViews(); // auch „Automatische Aktualisierung“ (ui/githubCalendar.js): Zeitplan nötig?
   if (isGithubCalendarOn()) fetchAppointments({ quiet: true }); // Link gleich in der Ablage hinterlegen bzw. entfernen
 }
 
@@ -493,11 +493,11 @@ export function bindAppointmentEvents() {
     text.value = buildCalendarInstructions(store.shortCodes, store.customRanges);
     try {
       await navigator.clipboard.writeText(text.value);
-      showToast('Auftrag kopiert. Füge ihn jetzt in deiner KI-App ein.');
+      showToast('Auftrag kopiert. Füge ihn in deiner KI-App ein.');
     } catch {
       text.classList.remove('hidden');
       text.select();
-      showToast('Kopieren nicht erlaubt – Text markieren und kopieren');
+      showToast('Kopieren nicht möglich. Bitte markiere und kopiere den Text.');
     }
   });
   byId('btnShowCalendarInstructions').addEventListener('click', () => {

@@ -1,4 +1,4 @@
-// Lizenztexte der eingebetteten fremden Bestandteile (App: „Über die App“ → „Fremde Bestandteile“).
+// Lizenztexte der eingebetteten fremden Bestandteile (App: „Über die App“ → „Verwendete Software“).
 // Der Build entfernt die Lizenz-Kommentare aus dem Code (legalComments: 'none'), deshalb stehen die Texte gesammelt in der Seite.
 // Neue Bibliothek oder Schrift: hier eintragen und eine Zeile in src/views/backup.html ergänzen – sonst bricht der Build bzw. tests/licenses.test.js ab.
 import fs from 'node:fs';

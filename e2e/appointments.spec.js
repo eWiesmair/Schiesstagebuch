@@ -38,7 +38,7 @@ test('Termine über den Link: Startseite, Liste, Termin mit Hinweis, Eintrag sta
   await setup(page, { url: URL.replace('.ics', '.html') });
   await expect(page.locator('#inputCalendarUrl')).toHaveValue(URL); // Outlooks Ansicht → Kalenderdatei
   await page.click('#btnFetchAppointments');
-  await expect(page.locator('#toast')).toContainText('3 Termine geholt');
+  await expect(page.locator('#toast')).toContainText('3 Termine geladen');
   await expect(page.locator('#calendarStatus')).toContainText('3 kommende Termine');
 
   await goHome(page);
@@ -78,7 +78,7 @@ test('Am Tag selbst startet die Zeile den Eintrag, danach öffnet sie ihn', asyn
   await serve(page, ics(['h', 0, 'Bewerb - FSV - Heutecup']));
   await setup(page);
   await page.click('#btnFetchAppointments');
-  await expect(page.locator('#toast')).toContainText('1 Termin geholt');
+  await expect(page.locator('#toast')).toContainText('1 Termin geladen');
   await goHome(page);
   await expect(home(page)).toContainText('Starten');
   await home(page).click();
@@ -102,7 +102,7 @@ test('Kürzel in der Notiz: mehrere Einträge zum Starten, erfasste werden erkan
   await goHome(page);
   await setup(page);
   await page.click('#btnFetchAppointments');
-  await expect(page.locator('#toast')).toContainText('1 Termin geholt');
+  await expect(page.locator('#toast')).toContainText('1 Termin geladen');
   await goHome(page);
   await expect(home(page)).toContainText('Ansehen');
   await home(page).click();
@@ -136,7 +136,7 @@ test('Notiz ohne Zeilenumbrüche: durchgängige Schlüssel, zwei gleiche werden 
   await goHome(page);
   await setup(page);
   await page.click('#btnFetchAppointments');
-  await expect(page.locator('#toast')).toContainText('2 Termine geholt');
+  await expect(page.locator('#toast')).toContainText('2 Termine geladen');
   await goHome(page);
   await home(page).first().click();
   const entries = page.locator('#appointmentEntries button');
@@ -166,7 +166,7 @@ test('Veranstaltung: steht nur da, mit Ort und Notiz aus dem Kalender; auch am T
   await serve(page, ics(['v', 0, 'Veranstaltung - FSV - Weihnachtsfeier\r\nDESCRIPTION:Beginn 18:00\\nBuffet'], ['r', 9, 'Veranstaltung - Gasthaus Huber - Reinigungstag']));
   await setup(page);
   await page.click('#btnFetchAppointments');
-  await expect(page.locator('#toast')).toContainText('2 Termine geholt');
+  await expect(page.locator('#toast')).toContainText('2 Termine geladen');
   await goHome(page);
   await expect(home(page)).toContainText(['Heute · VeranstaltungWeihnachtsfeier']);
   await expect(home(page)).toContainText('FSV Musterstadt');
@@ -188,15 +188,15 @@ test('Link nicht direkt ladbar: Kalenderdatei wählen; falscher Link und falsche
   await page.press('#inputCalendarUrl', 'Tab');
   await expect(page.locator('#calendarUrlError')).toBeHidden();
   await page.click('#btnFetchAppointments');
-  await expect(page.locator('#toast')).toContainText('Direkt laden ging nicht');
-  await expect(page.locator('#calendarFileHint')).toContainText('geht auf diesem Gerät nicht');
+  await expect(page.locator('#toast')).toContainText('Direkter Abruf nicht möglich');
+  await expect(page.locator('#calendarFileHint')).toContainText('auf diesem Gerät nicht möglich');
   await expect(page.locator('#calendarDownload')).toHaveAttribute('href', URL);
 
   const choose = (body) => page.setInputFiles('#inputCalendarFile', { name: 'calendar.ics', mimeType: 'text/calendar', buffer: Buffer.from(body) });
   await choose('<html>');
   await expect(page.locator('#toast')).toContainText('keine Kalenderdatei');
   await choose(ics(['w', 2, 'Weiterbildung - FSV - Kurs']));
-  await expect(page.locator('#toast')).toContainText('1 Termin geholt');
+  await expect(page.locator('#toast')).toContainText('1 Termin geladen');
   await page.click('#btnShowCalendarInstructions');
   await expect(page.locator('#calendarInstructionsText')).toHaveValue(/- FSV = FSV Musterstadt/);
   await goHome(page);
@@ -206,8 +206,12 @@ test('Link nicht direkt ladbar: Kalenderdatei wählen; falscher Link und falsche
 test('Anleitung: eigene Seite, der Schalter bleibt dabei wie er ist, Zurück führt zur Funktion', async ({ page }) => {
   await openSettingsPage(page, 'features');
   await openFeature(page, 'featureAppointments');
+  await page.click('#featureAppointments [data-settings-page="info-calendar"]');
+  await expect(page.locator('#settingsPageTitle')).toHaveText('Anleitung: Kalender verbinden');
+  await visible(page, 'settingsInfoCalendar');
+  await page.click('#btnSettingsBack');
   await page.click('#featureAppointments [data-settings-page="info-appointments"]');
-  await expect(page.locator('#settingsPageTitle')).toHaveText('Anleitung: Termine');
+  await expect(page.locator('#settingsPageTitle')).toHaveText('Anleitung: Termine eintragen');
   await visible(page, 'settingsInfoAppointments');
   await expect(page.locator('#settingsInfoAppointments')).toContainText('DP-9-DS-25-P10-3x10');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -220,7 +224,7 @@ test('Weiterbildung ohne Schießstand: kein Hinweis, der Eintrag bekommt den Nam
   await serve(page, ics(['w', 5, 'Weiterbildung - Jagdkurs']));
   await setup(page);
   await page.click('#btnFetchAppointments');
-  await expect(page.locator('#toast')).toContainText('1 Termin geholt');
+  await expect(page.locator('#toast')).toContainText('1 Termin geladen');
   await goHome(page);
   await expect(home(page)).toContainText('Jagdkurs');
   await expect(home(page)).not.toContainText('unbekannt');

@@ -239,9 +239,9 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   fehlen). Leerzeichen und Zeilenumbrüche dazwischen sind egal, manche Kalender liefern die Umbrüche nicht mit. Jeder Schlüssel wird ein Eintrag zum
   Starten, auch zwei gleiche; `Bewerb 2: <Schlüssel>` gibt ihm eine Bezeichnung. Anderer Text steht in `/* … */` und bleibt als Notiz beim Termin; ohne die Zeichen
   bleibt er auch, mit Hinweis. Ein zu großer Ablauf nennt die Grenze (`2x40`: „max. 30 Schuss je Runde“). Weiter verstanden: Ablauf mit Leerzeichen (`… 3x10`) und einzelne Angaben `Waffe:`, `Kaliber:`, `Distanz:`, `Munition:`,
-  `Wertung:` (Kürzel oder Name, auch IPSC und Fallscheiben, z. B. `IPMI`; `Scheibe:` versteht dasselbe und den Namen der Scheibe) und `Ablauf: 3x10` für alle Schlüssel ohne eigenen. Geholt wird mit „Termine holen“ und von selbst
+  `Wertung:` (Kürzel oder Name, auch IPSC und Fallscheiben, z. B. `IPMI`; `Scheibe:` versteht dasselbe und den Namen der Scheibe) und `Ablauf: 3x10` für alle Schlüssel ohne eigenen. Geladen wird mit „Termine aktualisieren“ und automatisch
   beim Öffnen der App, wenn der Stand älter als 6 Stunden ist. Lässt der Kalender-Server das Laden im Browser nicht zu: Datei
-  herunterladen und wählen, oder über das eigene Repo bei **GitHub** von selbst holen. „KI-Auftrag“ erklärt ihr die Schreibweise und die Kürzel der Stände. Die geholten Termine bleiben auf
+  herunterladen und wählen, oder über das eigene Repo bei **GitHub** automatisch aktualisieren. „KI-Auftrag“ erklärt ihr die Schreibweise und die Kürzel der Stände. Die geholten Termine bleiben auf
   dem Gerät (`appointmentsCache`)
 - **Verbindungen** – Einstellungen → Verbindungen: GitHub und Cloud einmal einrichten, prüfen und trennen, dazu je eine Anleitung.
   Verwendet werden sie dort, wo sie wirken: Daten & Sicherung → GitHub-Backup und Cloud-Abgleich, Funktionen → Termine
@@ -432,9 +432,9 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   „Löschen“, „Treffer leeren“), danach „Rückgängig“ im Hinweis (10 s) – für Einträge, „Tagebuch leeren“, Stammdaten,
   Messpunkte, „Alle Treffer leeren“; ein MantisX-Durchgang (✕) wird ohne Rückfrage entfernt, nur mit „Rückgängig“.
   Ausnahmen mit eigener deutlicher Rückfrage und ohne Rückgängig: endgültig aus dem Papierkorb löschen, Cloud-Daten löschen und Demo-Daten entfernen.
-- **Einstellungen – Aufbau:** **Übersicht** mit einer Zeile je Bereich (Funktionen, Startseite, Daten & Sicherung, Über die App; Kurzinfo als
-  Pille, z. B. „Gesichert“, „Backup fällig“) und je Bereich eine **Unterseite** mit Zurück-Knopf (auch Android-Zurück); lange Erklärungen
-  (MantisX, Termine, KI-Auswertung) stehen hinter einem ⓘ auf einer eigenen Info-Seite.
+- **Einstellungen – Aufbau:** **Übersicht** mit einer Zeile je Bereich (Funktionen, Startseite, Daten & Sicherung, Verbindungen, Über die App; Kurzinfo als
+  Pille, z. B. „Gesichert“, „Backup fällig“) und je Bereich eine **Unterseite** mit Zurück-Knopf (auch Android-Zurück); jede Seite hat unten
+  eine Gruppe „Hilfe“ mit ihren Anleitungen (`src/views/help.html`).
 - **Cloud-Abgleich** – Einstellungen → Verbindungen → Cloud: **eigenes, kostenloses Firebase-Projekt**
   verbinden, anmelden, Sicherheitsregeln prüfen, Sync-Passwort festlegen (Ende-zu-Ende-verschlüsselt; nur
   Webseite/installierte App). Unter Daten & Sicherung → Cloud-Abgleich: **„Jetzt abgleichen“** lädt Änderungen hoch und zeigt im **Abgleich-Dialog**, was aus der
@@ -467,13 +467,13 @@ Ballistik-Rechner – Anfrage an `api.open-meteo.com` mit dem auf ~1 km gerundet
 Auf der GitHub-Seite hält ein Service Worker die App offline bereit. Die App-Seite selbst wird bei
 Internetverbindung immer frisch geladen, Updates sind also nach einmal Neuladen sichtbar.
 
-**Über die App** (Startseite unten bzw. Einstellungen → „Über die App“) zeigt in Klapp-Karten
-Version & Update (Prüfsumme der App, Stand = Datum des Commits, Änderung = Commit/PR mit Link),
-Datenformat (Einträge, Backup, Datenbank) und Umgebung & Hilfe (Browser, Läuft als, Offline, Quellcode), je Angabe eine Zeile; dazu Urheberrecht & Nutzung,
-Datenschutz und Fremde Bestandteile (mit allen Lizenztexten, auch offline). „Nach Update suchen“
+**Über die App** (Startseite unten bzw. Einstellungen → „Über die App“) zeigt oben Stand und Update-Status,
+darunter je eine Seite: **Hilfe** (App installieren, Problem melden, Schnittstellen), **Rechtliches** (Datenschutz, Urheberrecht und Nutzung,
+Verwendete Software mit allen Lizenztexten, auch offline) und **Technik** (Technische Angaben: Version = Prüfsumme der App, Stand = Datum des
+Commits, letzte Änderung = Commit/PR mit Link, Datenformat, Browser). „Nach Update suchen“
 vergleicht mit der veröffentlichten `version.json`; auf der GitHub-Seite geschieht das automatisch beim Start
 (höchstens alle 30 Minuten) und ein Hinweis bietet „Neu laden“ an. Die lokale Datei prüft nur auf Knopfdruck
-und verweist bei einer neueren Version auf die Webseite. „Infos kopieren“ liefert alle Angaben als Text für
+und verweist bei einer neueren Version auf die Webseite. „Problem melden“ → „Angaben kopieren“ liefert alle Angaben als Text für
 Fehlermeldungen. JSON-Backups enthalten die App-Version (`appVersion`, `appBuildDate`), die MantisX-IDs gelöschter Einträge (`mantisDeletedIds`)
 und die Einstellungen (`settings`: MantisX- und Laser-Academy-Freigabe, Nachweis-Optionen, Startseite; beim Import nur
 übernommen, wo auf dem Gerät noch nichts eingestellt ist).
@@ -634,7 +634,7 @@ src/
       appointments.js Termine: holen (Link, Datei), Startseite, Liste, einzelner Termin, Eintrag starten, Einstellungen
       githubStore.js  GitHub-Ablage: Verbindung des Geräts, Kalender lesen, Hinweis-Symbol; githubPage.js Seite Verbindungen → GitHub;
                       githubBackup.js sichern und Stände öffnen, githubBackupCard.js Seite „GitHub-Backup“;
-                      githubCalendar.js Termine → „Von selbst“ (Schalter, Zeitplan);
+                      githubCalendar.js Termine → „Automatische Aktualisierung“ (Schalter, Zeitplan);
                       githubCloud.js neues Gerät einrichten (Firebase-Projekt aus dem Repo)
       connections.js  Kurzinfos zu GitHub und Cloud (Übersicht, Verbindungen); settingsLink.js springt auf eine Einstellungsseite und merkt sich,
                       woher man kam („Zurück“)
@@ -676,10 +676,10 @@ docs/                 Anleitungen und Konzepte (siehe „Dokumentation“)
 
 ## Urheberrecht & Nutzung
 
-© 2026 eWiesmair. Alle Rechte vorbehalten. Die App darf privat kostenlos genutzt werden. Code und Gestaltung kopieren,
+© 2026 eWiesmair. Alle Rechte vorbehalten. Die App darf privat kostenlos genutzt werden. Den Link zur App darfst du gerne weitergeben. Code und Gestaltung kopieren,
 ändern oder weiterverbreiten nur mit schriftlicher Zustimmung. Die in der App unter „Über die App“ → „Schnittstellen“
 beschriebenen Link- und Textformate darf jeder für eigene Programme verwenden. Einzelheiten in [LICENSE](LICENSE). Kontakt über
 [GitHub Issues](https://github.com/eWiesmair/Schiesstagebuch/issues).
 
-Fremde Bestandteile unter eigenen Lizenzen: Inter und Barlow Condensed (OFL 1.1), Firebase (Apache 2.0), idb (ISC),
+Verwendete Software unter eigenen Lizenzen: Inter und Barlow Condensed (OFL 1.1), Firebase (Apache 2.0), idb (ISC),
 tslib (0BSD), qrcode-generator und Tailwind CSS (MIT), Wetterdaten von [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).

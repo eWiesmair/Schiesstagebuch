@@ -3,6 +3,7 @@ Schießtagebuch
 
 Erlaubt ist:
 - die App privat und kostenlos zu nutzen, auch als gespeicherte Datei oder installierte App,
+- den Link zur App weiterzugeben,
 - die in der App unter „Über die App“ → „Schnittstellen“ beschriebenen Link- und Textformate für eigene Programme zu verwenden.
 
 Nur mit schriftlicher Zustimmung erlaubt ist:
@@ -14,13 +15,14 @@ dadurch nicht. Was du in der App erfasst oder mit ihr erzeugst (z. B. Einträge,
 
 Alle Angaben ohne Gewähr, Nutzung auf eigene Verantwortung. Ballistik-Werte immer am Stand prüfen.
 
-Fremde Bestandteile (Schriften, Bibliotheken, Wetterdaten) stehen unter ihren eigenen Lizenzen: siehe
-scripts/licenses.mjs und in der App „Über die App“ → „Fremde Bestandteile“.
+Die verwendete Software (Schriften, Bibliotheken, Wetterdaten) steht unter eigenen Lizenzen: siehe
+scripts/licenses.mjs und in der App „Über die App“ → „Verwendete Software“.
 
 Kontakt: https://github.com/eWiesmair/Schiesstagebuch/issues
 
 ---
 
-English summary: © 2026 eWiesmair. All rights reserved. Free for private use of the app. Copying, modifying or
+English summary: © 2026 eWiesmair. All rights reserved. Free for private use of the app; you may share
+the link to it. Copying, modifying or
 redistributing the code or design requires written permission. The link and text formats documented in the app
 (“Schnittstellen”) may be used freely in your own programs. Third-party components keep their own licenses.

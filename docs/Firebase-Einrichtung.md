@@ -181,9 +181,9 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 | „N nicht übernommen (Name bereits vergeben, bitte einen Datensatz umbenennen)“ | gleichnamige Stammdaten wurden auf zwei Geräten getrennt angelegt: auf einem Gerät umbenennen (oder löschen), dann erneut abgleichen |
 | „N nicht übernommen (in dieser App-Version unbekannt, bitte aktualisiere die App)“ | ein Gerät mit neuerer App hat eine neue Datenart oder Einstellung hochgeladen: Seite neu laden („Nach Update suchen“); der nächste Abgleich übernimmt sie |
 | „N aus neuerer App-Version, bitte aktualisiere die App“ | dieses Gerät hat eine ältere App: Seite neu laden („Nach Update suchen“) |
-| „N fehlgeschlagen, bitte erneut abgleichen“ | erneut abgleichen; bleibt es: „Über die App → Infos kopieren“ und melden |
+| „N fehlgeschlagen, bitte erneut abgleichen“ | erneut abgleichen; bleibt es: „Über die App → Problem melden → Angaben kopieren“ und melden |
 | „N Datensatz ist zu groß für die Cloud – nur lokal …“ | der Eintrag (verschlüsselt ≥ 700.000 Zeichen) liegt nur auf diesem Gerät: JSON-Backup sichern, Eintrag verkleinern oder aufteilen (z. B. weniger Durchgänge je Eintrag) |
-| „Unerwarteter Fehler (…)“ | erneut versuchen; sonst „Über die App → Infos kopieren“ und melden |
+| „Unerwarteter Fehler (…)“ | erneut versuchen; sonst „Über die App → Problem melden → Angaben kopieren“ und melden |
 
 ## Pflege (im eingerichteten Zustand)
 
