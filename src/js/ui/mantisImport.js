@@ -204,8 +204,8 @@ function createLaserExtras() {
       line(list.length === 1 ? 'Neue Scheibe im Export' : `${list.length} neue Scheiben im Export`, { className: 'font-semibold text-gold-300' }),
       ...list.map(t => line(`Scheibe ${t.id}: aufgestellt in ${plural(t.sessions, 'Session', 'Sessions')} (${t.shots} Schüsse)`)),
       line('So wird importiert: Alle Schüsse werden mit Punkten, Zeit und Lage gespeichert. '
-        + 'Die App kennt alle Scheiben, die die Laser Academy bisher anbietet – diese ist neu. Bitte die Kennung melden: '
-        + 'Sobald sie eingebaut ist, erscheint sie samt Treffern auch für diesen Import.', { className: 'text-slate-300' })
+        + 'Diese Scheibe der Laser Academy ist der App noch nicht bekannt. Bitte melde die Kennung: '
+        + 'Sobald sie ergänzt ist, wird sie mit den Treffern auch für diesen Import angezeigt.', { className: 'text-slate-300' })
     );
   }
 

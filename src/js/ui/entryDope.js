@@ -55,8 +55,8 @@ function updateNeed(ctx) {
   const p = readPoint(ctx);
   const atZero = ctx.group.distanceM === ctx.combo.zeroDistanceM;
   byId('entryDopeNeed').textContent = atZero
-    ? 'Distanz = Fleck-Entfernung – dort ist die Höhe immer 0, ein Messpunkt sagt hier nichts aus.'
-    : p ? `Nötig: ${formatFixed(p.upMrad, 2)} mrad${ctx.unit === 'moa' ? ` (${formatFixed(p.upMrad * MOA_PER_MRAD, 2)} MOA)` : ''}` : 'Bitte die Höhe als Zahl eingeben.';
+    ? 'Die Distanz entspricht der Fleck-Entfernung. Die Höhe ist dort immer 0, ein Messpunkt ist daher nicht aussagekräftig.'
+    : p ? `Nötig: ${formatFixed(p.upMrad, 2)} mrad${ctx.unit === 'moa' ? ` (${formatFixed(p.upMrad * MOA_PER_MRAD, 2)} MOA)` : ''}` : 'Bitte gib die Höhe als Zahl ein.';
   byId('btnEntryDope').disabled = !p || atZero;
 }
 
@@ -78,7 +78,7 @@ function renderInfo(ctx) {
     `${g.distanceM} m`,
     g.offsetCm ? `Gruppe ${formatFixed(Math.abs(g.offsetCm), 1)} cm ${g.offsetCm > 0 ? 'hoch' : 'tief'} (${g.count} Treffer)` : `Gruppe mittig (${g.count} Treffer)`,
     `Wetter: Fleck-Wetter der Kombination (${wx})`,
-    ctx.existing ? `schon übernommen: nötig ${formatFixed(ctx.existing.upMrad, 2)} mrad – Speichern ersetzt ihn` : ''
+    ctx.existing ? `bereits übernommen: nötig ${formatFixed(ctx.existing.upMrad, 2)} mrad – Speichern ersetzt ihn` : ''
   ].filter(Boolean).join(' · ');
   byId('btnEntryDope').textContent = ctx.existing ? 'Messpunkt ersetzen' : 'Als Messpunkt übernehmen';
 }
@@ -110,8 +110,8 @@ export function renderEntryDope() {
   byId('entryDopeForm').classList.toggle('hidden', !!missing);
   if (missing) {
     byId('entryDopeMissing').textContent = missing === 'distance'
-      ? 'Für einen Messpunkt die Distanz des Trainings eintragen (z. B. „100 m“).'
-      : 'Für einen Messpunkt mindestens 3 Treffer mit Lage im Trefferbild eintragen.';
+      ? 'Trage für einen Messpunkt die Distanz des Trainings ein (z. B. „100 m“).'
+      : 'Für einen Messpunkt sind mindestens 3 Treffer mit Lage im Trefferbild erforderlich.';
     return;
   }
   fillForm(ctx);

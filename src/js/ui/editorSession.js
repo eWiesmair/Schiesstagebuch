@@ -50,8 +50,8 @@ async function storeCurrentSession(asCopy = false) {
 function showSaveError(err) {
   console.error('Fehler beim Speichern:', err);
   showToast(/nicht offen/i.test(String(err && err.message))
-    ? 'Speichern nicht möglich: Dieser Browser erlaubt hier keine Datenbank (z. B. privater Modus).'
-    : 'Speichern fehlgeschlagen – bitte Backup sichern.');
+    ? 'Speichern nicht möglich. Der Browser lässt hier keine Datenbank zu, zum Beispiel im privaten Modus.'
+    : 'Speichern fehlgeschlagen. Bitte erstelle ein Backup.');
 }
 
 /** Offenen Eintrag vor dem Wechsel zu einem anderen sichern (Scheibenkarte). false = nicht gespeichert, dann nicht wechseln. */
@@ -108,7 +108,7 @@ export function returnFromEditorToEntry() {
     openEntryView(id);
   }, {
     title: 'Änderungen verwerfen?',
-    message: 'Die Änderungen an diesem Eintrag sind noch nicht gespeichert. Verwerfen und zurück zur Ansicht?',
+    message: 'Die Änderungen an diesem Eintrag sind nicht gespeichert. Möchtest du sie verwerfen und zur Ansicht zurückkehren?',
     okLabel: 'Verwerfen',
     cancelLabel: 'Weiter bearbeiten'
   });
@@ -119,7 +119,7 @@ export function duplicateSessionAsTemplate(id) {
   if (!found) return;
   confirmDiscard(() => {
     const template = cloneSessionToEditor(found);
-    openInEditor(createNewEditorState({ ...pickTemplateFields(template, { sensor: store.mantisEnabled }), date: getTodayIso() }), { tab: 'hits', toast: 'Vorlage übernommen – bereit für neue Treffer' });
+    openInEditor(createNewEditorState({ ...pickTemplateFields(template, { sensor: store.mantisEnabled }), date: getTodayIso() }), { tab: 'hits', toast: 'Vorlage übernommen. Du kannst neue Treffer erfassen.' });
   });
 }
 
@@ -139,7 +139,7 @@ export function openCaptureFromHome() {
     openInEditor(state, { tab: 'setup' }); // zuerst Waffe, Stand, Wertung wählen
   }, {
     title: 'Ungespeicherter Eintrag',
-    message: 'Es ist noch ein ungespeicherter Eintrag offen. Fortsetzen oder verwerfen und mit einem leeren Eintrag beginnen?',
+    message: 'Ein ungespeicherter Eintrag ist noch geöffnet. Möchtest du ihn fortsetzen oder verwerfen und mit einem leeren Eintrag beginnen?',
     okLabel: 'Verwerfen & neu',
     cancelLabel: 'Fortsetzen',
     onCancel: () => switchView('editor')

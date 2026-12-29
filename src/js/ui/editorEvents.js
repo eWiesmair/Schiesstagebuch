@@ -51,7 +51,7 @@ export function bindEditorEvents() {
     const before = st.rounds;
     deleteWithUndo({
       title: 'Alle Treffer leeren?',
-      message: 'Alle eingetragenen Treffer dieses Eintrags leeren?',
+      message: 'Alle eingetragenen Treffer dieses Eintrags entfernen?',
       okLabel: 'Treffer leeren',
       done: 'Treffer geleert',
       undone: 'Treffer wiederhergestellt',

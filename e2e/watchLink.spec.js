@@ -119,6 +119,6 @@ test('Einstellungen → Funktionen → Garmin → IPSC: kein Beispiel ohne Demo-
   await expect(page.locator('#watchModal')).toBeHidden();
   await page.fill('#inputWatchLink', 'Uhr: https://x.test/Schiesstagebuch.html#uhr?datum=2999-01-01&s=7,8');
   await page.press('#inputWatchLink', 'Enter');
-  await expect(page.locator('#watchNote')).toContainText('passt nicht');
+  await expect(page.locator('#watchNote')).toContainText('ist ungültig');
   await expect(page.locator('#watchTotal')).toHaveText('15 Schuss');
 });

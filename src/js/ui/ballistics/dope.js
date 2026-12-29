@@ -88,8 +88,8 @@ function renderDopeDialog() {
   byId('balDopeModalTitle').textContent = `Treffer bestätigen · ${ctx.dist} m`;
   const o = ctx.row ? holdOutput(ctx.row, ctx.optic, { mode: 'turret' }).elevation : null;
   byId('balDopeCalc').textContent = ctx.atZero
-    ? 'Das ist die Fleck-Entfernung – dort ist die Höhe immer 0, ein Messpunkt sagt hier nichts aus.'
-    : o ? `Rechner: ${dopeCalcText(o)}` : 'Für diese Entfernung gibt es keine Rechnung.';
+    ? 'Dies ist die Fleck-Entfernung. Die Höhe ist dort immer 0, ein Messpunkt ist daher nicht aussagekräftig.'
+    : o ? `Rechner: ${dopeCalcText(o)}` : 'Für diese Entfernung ist keine Rechnung möglich.';
   // Ohne Klicks bleibt nur der Winkel: keine Umschaltung, Eingabe = Korrektur (gedreht + gehalten)
   byId('balDopeUnit').classList.toggle('hidden', !ctx.click);
   byId('balDopeValueName').textContent = ctx.click ? 'Gedreht' : `Korrektur in ${u} (gedreht + gehalten)`;
@@ -112,7 +112,7 @@ function updateDopeNeed(ctx = dopeContext()) {
   const u = unitShort(ctx ? ctx.unit : 'mrad');
   byId('balDopeNeed').textContent = r
     ? `Nötig: ${formatFixed(r.upMrad, 2)} mrad${ctx.unit === 'moa' ? ` (${formatFixed(r.upMrad * MOA_PER_MRAD, 2)} ${u})` : ''}${ctx.click ? ` · ${formatFixed(r.upMrad / (ctx.click * unitMrad(ctx.unit)), 1)} Klicks` : ''}`
-    : 'Bitte die Höhe als Zahl eingeben.';
+    : 'Bitte gib die Höhe als Zahl ein.';
   byId('btnBalDopeSave').disabled = !r || ctx.atZero;
 }
 

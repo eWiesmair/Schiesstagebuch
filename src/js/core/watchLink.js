@@ -30,13 +30,13 @@ export function parseWatchLink(hash) {
   if (!isWatchLink(hash)) return { ok: false, error: 'Kein Link von der Uhr.' };
   const params = new URLSearchParams(String(hash).slice(WATCH_LINK_PREFIX.length + 1));
   if (Number(params.get('v') || WATCH_LINK_VERSION) > WATCH_LINK_VERSION) {
-    return { ok: false, error: 'Der Link stammt von einer neueren Uhr-App – bitte das Schießtagebuch aktualisieren.' };
+    return { ok: false, error: 'Der Link stammt von einer neueren Uhr-App. Bitte aktualisiere das Schießtagebuch.' };
   }
   const raw = String(params.get('s') || '').trim();
-  if (!raw) return { ok: false, error: 'Im Link von der Uhr stehen keine Schüsse.' };
+  if (!raw) return { ok: false, error: 'Der Link von der Uhr enthält keine Schüsse.' };
   const shots = raw.split(',').map(normalizeShotCount);
-  if (shots.includes('')) return { ok: false, error: 'Der Link von der Uhr ist beschädigt – bitte noch einmal senden.' };
-  if (!shots.some(n => n > 0)) return { ok: false, error: 'Im Link von der Uhr stehen keine Schüsse.' };
+  if (shots.includes('')) return { ok: false, error: 'Der Link von der Uhr ist beschädigt. Bitte sende ihn erneut.' };
+  if (!shots.some(n => n > 0)) return { ok: false, error: 'Der Link von der Uhr enthält keine Schüsse.' };
   return {
     ok: true, shots: shots.slice(0, MAX_STAGES), dropped: Math.max(0, shots.length - MAX_STAGES),
     duration: normalizeDuration(params.get('dauer')), date: cleanText(params.get('datum'), 20)
@@ -46,7 +46,7 @@ export function parseWatchLink(hash) {
 /** Tag des Links; ungültig oder in der Zukunft → heute mit Hinweis (note) */
 export function getWatchDay(link, today) {
   const { day } = getLinkDay(link, today);
-  return { day, note: link.date && link.date !== day ? `Datum „${link.date}“ aus dem Link passt nicht, genommen wird heute.` : '' };
+  return { day, note: link.date && link.date !== day ? `Datum „${link.date}“ aus dem Link ist ungültig. Das heutige Datum wird verwendet.` : '' };
 }
 
 export const sumShots = (link) => link.shots.reduce((a, b) => a + b, 0);

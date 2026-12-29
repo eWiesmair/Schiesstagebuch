@@ -121,9 +121,9 @@ function readWeaponBarrels() {
     const data = weaponFormBarrels.get(normalizeCaliber(caliber));
     if (!data) continue;
     const length = parseBarrelLength(data.length);
-    if (!length) return { error: `Lauflänge für ${caliber} bitte in mm oder Zoll angeben (z. B. 457 oder 18″).` };
+    if (!length) return { error: `Lauflänge für ${caliber}: Bitte gib sie in mm oder Zoll an (z. B. 457 oder 18″).` };
     const twist = parseTwist(data.twist);
-    if (!twist) return { error: `Drall für ${caliber} bitte als 1:16 (Zoll je Umdrehung) angeben.` };
+    if (!twist) return { error: `Drall für ${caliber}: Bitte gib ihn als 1:16 (Zoll je Umdrehung) an.` };
     barrels.push({ caliber, lengthMm: length.value, twistIn: twist.value, twistDir: data.dir });
   }
   return { barrels };
@@ -146,7 +146,7 @@ function renderWeaponList() {
   setMasterSummary('masterWeapons', String(store.customWeapons.length));
   renderHeaderHints();
   if (!store.customWeapons.length) {
-    wrap.appendChild(emptyHint('Noch keine Waffen. Über „+ Neue Waffe“ anlegen – im Eintrag wählst du sie dann nur noch aus.'));
+    wrap.appendChild(emptyHint('Noch keine Waffen angelegt. Tippe auf „+ Neue Waffe“. Im Eintrag wählst du sie dann aus.'));
     return;
   }
   const due = new Set(weaponsDue().map(w => w.id));
@@ -201,7 +201,7 @@ async function saveWeaponForm() {
     maintenance: existing && existing.maintenance, // Wartungen stehen nicht im Formular
     ...wear.values
   });
-  if (!rec) return setError('weaponFormError', 'Bitte einen Namen angeben.');
+  if (!rec) return setError('weaponFormError', 'Bitte gib einen Namen an.');
   await saveMasterRecord({
     storeKey: 'customWeapons', rec, label: 'Waffe', errorId: 'weaponFormError', sanitizeList: sanitizeWeaponList,
     // Name und Waffenart in alle Einträge übernehmen, die diese Waffe verwenden (über die ID)

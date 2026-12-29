@@ -17,7 +17,7 @@ function renderOpticList() {
   wrap.innerHTML = '';
   setMasterSummary('masterOptics', String(store.customOptics.length));
   if (!store.customOptics.length) {
-    wrap.appendChild(emptyHint('Noch keine Optiken. Über „+ Neue Optik“ aus dem Katalog wählen oder selbst eingeben.'));
+    wrap.appendChild(emptyHint('Noch keine Optiken angelegt. Tippe auf „+ Neue Optik“, um eine aus dem Katalog auszuwählen oder selbst einzugeben.'));
     return;
   }
   store.customOptics.forEach(o => wrap.appendChild(createMasterRow({
@@ -70,7 +70,7 @@ function updateOpticFormVisibility() {
     if (reticle.focalPlane !== byId('opticFormPlane').value) hints.push(`Achtung: Das Absehen sitzt laut Katalog in der ${reticle.focalPlane === 'ffp' ? '1.' : '2.'} Bildebene.`);
   }
   if (sfp && reticle && reticle.holdMarks && !byId('opticFormCalMag').value.trim()) {
-    hints.push('Für Haltepunkte im SFP-Absehen bitte die Kalibrier-Vergrößerung angeben.');
+    hints.push('Bitte gib für Haltepunkte im SFP-Absehen die Kalibrier-Vergrößerung an.');
   }
   byId('opticFormHint').textContent = hints.join(' ');
 }
@@ -90,7 +90,7 @@ function readOpticForm(id) {
     reticleName: byId('opticFormReticleName').value,
     remark: byId('opticFormRemark').value
   };
-  if (!raw.name.trim()) return { error: 'Bitte einen Namen angeben.' };
+  if (!raw.name.trim()) return { error: 'Bitte gib einen Namen an.' };
   const numbers = [
     ['calibrationMag', 'opticFormCalMag', 0.5, 100, 'Kalibrier-Vergrößerung'],
     ['magMin', 'opticFormMagMin', 0.5, 100, 'Vergrößerung von'],
@@ -99,7 +99,7 @@ function readOpticForm(id) {
   for (const [key, inputId, min, max, label] of numbers) {
     const text = byId(inputId).value.trim();
     raw[key] = toNumberOrNull(text, min, max);
-    if (text && raw[key] === null && !(key === 'calibrationMag' && raw.focalPlane !== 'sfp')) return { error: `${label} bitte als Zahl angeben (z. B. 10).` };
+    if (text && raw[key] === null && !(key === 'calibrationMag' && raw.focalPlane !== 'sfp')) return { error: `${label}: Bitte gib eine Zahl an (z. B. 10).` };
   }
   const angles = [
     ['clickValue', 'opticFormClick', 0.001, 10, 'Klickwert'],
@@ -111,7 +111,7 @@ function readOpticForm(id) {
     if (key === 'travelAboveZero' && !raw.zeroStop) continue;
     const parsed = parseAngleText(byId(inputId).value, unit);
     const ok = parsed && (parsed.value === null || (parsed.value >= min && parsed.value <= max));
-    if (!ok) return { error: `${label} bitte als Zahl in ${unitShort(unit)} angeben (oder in cm auf 100 m, z. B. 1 cm/100 m).` };
+    if (!ok) return { error: `${label}: Bitte gib eine Zahl in ${unitShort(unit)} an (oder in cm auf 100 m, z. B. 1 cm/100 m).` };
     raw[key] = parsed.value;
   }
   return { rec: sanitizeOptic(raw) };

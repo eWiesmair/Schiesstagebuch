@@ -176,7 +176,7 @@ function describeHitRows(entry, type, ipsc) {
       ['Punkte', hasIpscPoints(st) ? `${st.totalScore}${pointsNote(st)}` : ''],
       ['Strafen', st.penalties ? `${st.misses} M • ${st.noShoots} NS • ${st.procedurals} VF` : ''],
       ['Zeit', st.time ? `${formatSeconds(st.time)} s` : ''],
-      ['Hit Factor', st.hitFactorManual ? `${formatHitFactor(st.hitFactor)} (von Hand)` : formatHitFactor(st.hitFactor)]
+      ['Hit Factor', st.hitFactorManual ? `${formatHitFactor(st.hitFactor)} (manuell)` : formatHitFactor(st.hitFactor)]
     ];
   }
   if (entry.scoringMode === 'plates') {

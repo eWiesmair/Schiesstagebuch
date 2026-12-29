@@ -235,11 +235,11 @@ function renderDrillDatalist() {
 }
 
 // Sichtbarkeit der Karte steuert renderDisciplineUI; hier Häkchen, Durchgänge und Summen.
-const HINT_DRYFIRE = 'Werte aus der MantisX-App je Übung übernehmen. Score = Ø Score 0–100 (Ruhe beim Abziehen, keine Trefferquote); '
+const HINT_DRYFIRE = 'Übernimm die Werte je Übung aus der MantisX-App. Score = Ø Score 0–100 (Ruhe beim Abziehen, keine Trefferquote); '
   + 'Summen werden berechnet. Trockenschüsse zählen nicht als abgegebene Schuss.';
-const HINT_TRAINING = 'Werte aus der MantisX-App (Modus „Scharf“) je Übung übernehmen – zusätzlich zu den Treffern. '
+const HINT_TRAINING = 'Übernimm die Werte je Übung aus der MantisX-App (Modus „Scharf“), zusätzlich zu den Treffern. '
   + 'Score = Ø Score 0–100 (Ruhe beim Abziehen, keine Trefferquote); Summen werden berechnet.';
-const HINT_LASER = 'Werte aus dem CSV-Import der Laser Academy. Weitere Sessions kommen über Einstellungen → Funktionen dazu.';
+const HINT_LASER = 'Werte aus dem CSV-Import der Laser Academy. Weitere Sessions importierst du unter Einstellungen → Funktionen.';
 const HINT_LASER_DRYFIRE = `${HINT_LASER} Trockenschüsse zählen nicht als abgegebene Schuss.`;
 
 export function renderSensorUI() {
@@ -287,8 +287,8 @@ export function renderSensorMoveUI() {
   byId('btnSensorMoveRun').disabled = !ready;
   const hint = byId('sensorMoveHint');
   hint.textContent = ready ? '' : saved
-    ? 'Ungespeicherte Änderungen – erst speichern, dann verschieben.'
-    : 'Erst speichern, dann verschieben.';
+    ? 'Ungespeicherte Änderungen vorhanden. Speichere sie vor dem Verschieben.'
+    : 'Speichere den Eintrag vor dem Verschieben.';
   hint.classList.toggle('hidden', ready);
 }
 

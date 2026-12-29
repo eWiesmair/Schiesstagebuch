@@ -84,8 +84,8 @@ Jede Kombination hat ihre **eigene, getrennte Datenbank**:
 - Beim Start `navigator.storage.persist()` anfordern → Browser löscht nicht mehr von selbst.
 - Status in „Einstellungen → Daten & Sicherung → Dieses Gerät → Speicher“ anzeigen: **Geschützt** (grün) / **Nicht geschützt** (gelb + Hinweis „Zum Home-Bildschirm hinzufügen“).
 - Belegten Speicher anzeigen (`navigator.storage.estimate()`).
-- Verständliche Fehlermeldung, wenn Speichern scheitert: „Speichern nicht möglich: Dieser Browser erlaubt hier keine
-  Datenbank (z. B. privater Modus).“ bzw. „Speichern fehlgeschlagen – bitte Backup sichern.“ (`ui/editorSession.js` `saveCurrentSession`).
+- Verständliche Fehlermeldung, wenn Speichern scheitert: „Speichern nicht möglich. Der Browser lässt hier keine
+  Datenbank zu, zum Beispiel im privaten Modus.“ bzw. „Speichern fehlgeschlagen. Bitte erstelle ein Backup.“ (`ui/editorSession.js` `saveCurrentSession`).
 
 ### Ebene 2 – Interne Schnappschüsse & Papierkorb
 - **Papierkorb** ✅: Löschen und „Tagebuch leeren“ verschieben Einträge in den Papierkorb (Einstellungen → Daten & Sicherung → Wiederherstellen → Papierkorb); 30 Tage wiederherstellbar, danach endgültig entfernt. „Rückgängig“ steht auch direkt im Hinweis nach dem Löschen.

@@ -75,7 +75,7 @@ export function deleteWithUndo({ title = '', message = '', okLabel = 'Löschen',
     }
     showToast(done, { action: { label: 'Rückgängig', run: runUndo } });
   };
-  if (title) openConfirm(title, `${message} Danach kurz rückgängig machbar.`.trim(), run, { okLabel });
+  if (title) openConfirm(title, `${message} Du kannst dies danach kurz rückgängig machen.`.trim(), run, { okLabel });
   else run();
 }
 

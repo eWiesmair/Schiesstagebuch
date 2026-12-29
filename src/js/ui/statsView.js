@@ -148,7 +148,7 @@ function renderPlot(discipline, trend, items) {
   byId('statsPlotMissing').classList.toggle('hidden', !missing);
   byId('statsPlotMissing').textContent = has
     ? `${formatCount(missing)} von ${formatCount(plot.shots)} Treffern haben keine Lage und fehlen hier.`
-    : 'Keine Trefferlage: Diese Einträge haben kein Trefferbild.';
+    : 'Keine Trefferlage vorhanden, da diese Einträge kein Trefferbild enthalten.';
 
   const metric = getMetric(discipline);
   const value = averageValue(items);
@@ -184,7 +184,7 @@ function renderTrendChart(discipline) {
   byId('statsChartTitle').textContent = `Verlauf: ${metric.label} je Eintrag`;
   if (!items.length) {
     container.innerHTML = '';
-    byId('chartHint').textContent = discipline.mode === 'ipsc' ? 'Den Hit Factor gibt es nur bei Einträgen mit Zeit.' : 'Keine Treffer eingetragen.';
+    byId('chartHint').textContent = discipline.mode === 'ipsc' ? 'Der Hit Factor wird nur bei Einträgen mit Zeit berechnet.' : 'Keine Treffer eingetragen.';
     return;
   }
   // Viele Einträge über mehrere Jahre: Jahresmittel statt einzelner Punkte
@@ -199,7 +199,7 @@ function renderTrendChart(discipline) {
     return;
   }
   const points = items.map(i => entryPoint(metric, i));
-  byId('chartHint').textContent = `Punkt antippen öffnet den Eintrag.${points.some(p => p.diamond) ? ' Raute = Bewerb.' : ''}${points.some(p => p.icon) ? ' Gesicht = Gefühl.' : ''}`;
+  byId('chartHint').textContent = `Tippe auf einen Punkt, um den Eintrag zu öffnen.${points.some(p => p.diamond) ? ' Raute = Bewerb.' : ''}${points.some(p => p.icon) ? ' Gesicht = Gefühl.' : ''}`;
   drawChart(container, discipline, points, `Verlauf ${metric.label} je Eintrag`);
 }
 

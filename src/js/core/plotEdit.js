@@ -14,7 +14,7 @@ import { getShotValueForMode } from './stats.js';
  * edit = {
  *   face, ringMax,       Maße der Scheibe, Höchstwert
  *   rounds, labels,      Werte je Runde und ihre Bezeichnungen („Runde 01“)
- *   shots,               Map 'r:s' → { r, s, x, y, manual } – manual: Wert von Hand gewählt, wird nicht neu gewertet
+ *   shots,               Map 'r:s' → { r, s, x, y, manual } – manual: Wert manuell gewählt, wird nicht neu gewertet
  *   round, selected,     gewählte Runde, gewählter Schuss (oder null)
  *   caliber, note        Kaliber (mm), Hinweis nach dem Import
  *   added                Runde angehängt (Scheibenkarte, alle Runden voll) – der Eintrag bekommt sie erst mit „Übernehmen“
@@ -118,7 +118,7 @@ export function insertLinkShots(edit, { shots, ringMax, caliberMm, series, dropp
   const notes = [];
   if (caliberMm) edit.caliber = caliberMm;
   if (ringMax && ringMax !== edit.ringMax) {
-    notes.push(`Wertung bis ${ringMax} aus dem Link nicht übernommen – es gilt „${targetName}“ (bis ${edit.ringMax}).`);
+    notes.push(`Wertung bis ${ringMax} aus dem Link nicht übernommen. Es gilt „${targetName}“ (bis ${edit.ringMax}).`);
   }
   let r;
   if (series && series <= rounds.length) {
@@ -136,7 +136,7 @@ export function insertLinkShots(edit, { shots, ringMax, caliberMm, series, dropp
   }
   const row = rounds[r];
   const label = edit.labels[r];
-  if (row.some(Boolean)) notes.push(`${label} hatte schon Treffer – sie werden ersetzt.`);
+  if (row.some(Boolean)) notes.push(`${label} enthält bereits Treffer. Sie werden ersetzt.`);
   if (shots.length > row.length) notes.push(`${shots.length} Treffer erkannt, die Runde hat ${row.length} Schuss – ${shots.length - row.length} nicht übernommen.`);
   else if (shots.length < row.length) notes.push(`${shots.length} von ${row.length} Schuss erkannt.`);
   if (dropped) notes.push(`${dropped} ungültige Angabe(n) im Link übersprungen.`);
@@ -145,7 +145,7 @@ export function insertLinkShots(edit, { shots, ringMax, caliberMm, series, dropp
   edit.round = r;
   shots.slice(0, row.length).forEach((p, s) => placeShot(edit, s, p));
   edit.selected = null;
-  edit.note = [intro, `Treffer für ${label} aus dem Link – bitte prüfen, dann „Übernehmen“.`, ...notes].filter(Boolean).join(' ');
+  edit.note = [intro, `Treffer für ${label} aus dem Link geladen. Bitte prüfe sie und tippe auf „Übernehmen“.`, ...notes].filter(Boolean).join(' ');
 }
 
 /**
@@ -166,7 +166,7 @@ export function describePlotEdit(edit) {
   const sum = row.reduce((a, t) => a + (getShotValueForMode(t, 'rings', '', edit.ringMax) || 0), 0);
   const stats = [`${edit.labels[edit.round]}: ${sum} Ringe`];
   if (isGroup) stats.push(`Treffpunkt ${describeOffset(group.meanX, group.meanY)}`, `Streuung ${Math.round(group.spread)} mm`);
-  if (borders) stats.push(`⚠ ${borders} ${borders === 1 ? 'Grenzfall' : 'Grenzfälle'} (gelb) – antippen und Wert wählen`);
+  if (borders) stats.push(`⚠ ${borders} ${borders === 1 ? 'Grenzfall' : 'Grenzfälle'} (gelb): antippen und Wert auswählen`);
   return {
     title: `${edit.labels[edit.round]} (${row.filter(Boolean).length}/${row.length})`,
     shots, group, mean: isGroup ? { x: group.meanX, y: group.meanY } : null,
@@ -182,7 +182,7 @@ export function describeSelected(edit) {
   const { distance, borderline } = scoreShot(edit.face, shot.x, shot.y, edit.caliber);
   const info = [`Schuss ${shot.s + 1}: ${token || '–'}`, `${formatMm1(distance)} mm von der Mitte`];
   if (borderline) info.push(`${formatMm1(borderline.gap)} mm an der Linie ${borderline.options.join('/')}`);
-  if (shot.manual) info.push('von Hand gewählt');
+  if (shot.manual) info.push('manuell gewählt');
   return { token, text: info.join(' · '), options: borderline ? borderline.options : [] };
 }
 

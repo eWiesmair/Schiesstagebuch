@@ -83,7 +83,7 @@ function closeTargetForm() {
 
 async function saveTargetForm() {
   const rec = sanitizeTarget({ ...readForm(), id: currentRecordId() || undefined });
-  if (!rec) return setError('targetFormError', 'Bitte einen Namen angeben.');
+  if (!rec) return setError('targetFormError', 'Bitte gib einen Namen an.');
   await saveMasterRecord({
     storeKey: 'targets', rec, label: 'Scheibe', errorId: 'targetFormError',
     // Offener Eintrag mit dieser Scheibe übernimmt die Änderung (gespeicherte behalten ihre Kopie)

@@ -245,7 +245,7 @@ test('Stammdaten: Waffe bearbeiten und löschen', async ({ page }) => {
   // Löschen auf der Detailseite; danach zurück in der Liste
   await page.click('#btnItemDelete');
   await visible(page, 'confirmModal');
-  await expect(page.locator('#confirmMessage')).toContainText('Danach kurz rückgängig machbar.');
+  await expect(page.locator('#confirmMessage')).toContainText('Du kannst dies danach kurz rückgängig machen.');
   await page.click('#btnConfirmOk');
   await visible(page, 'viewMaster');
   await expect(page.locator('#weaponList')).not.toContainText('Neuname');
@@ -269,7 +269,7 @@ test('Stammdaten: Verein löschen mit Rückfrage und Rückgängig', async ({ pag
   await expect(page.locator('#clubList')).toContainText('Testverein');
   await removeItem(page, 'clubList', 'Testverein');
   await expect(page.locator('#confirmTitle')).toHaveText('Verein löschen?');
-  await expect(page.locator('#confirmMessage')).toHaveText('„Testverein“ löschen? Danach kurz rückgängig machbar.');
+  await expect(page.locator('#confirmMessage')).toHaveText('„Testverein“ löschen? Du kannst dies danach kurz rückgängig machen.');
   await page.click('#btnConfirmOk');
   await expect(page.locator('#clubList')).not.toContainText('Testverein');
   await page.click('#toastAction');

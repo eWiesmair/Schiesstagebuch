@@ -73,7 +73,7 @@ function readAmmoBallistics() {
   for (const [key, [id, min, max, label]] of Object.entries(AMMO_BALLISTICS_FIELDS)) {
     const text = byId(id).value.trim();
     raw[key] = text;
-    if (text && toNumberOrNull(text, min, max) === null) return { error: `${label} bitte als Zahl angeben.` };
+    if (text && toNumberOrNull(text, min, max) === null) return { error: `${label}: Bitte gib eine Zahl an.` };
   }
   return { ballistics: sanitizeAmmoBallistics(raw) };
 }
@@ -126,14 +126,14 @@ function closeAmmoForm() {
 // asNew: bearbeiteten Datensatz als Vorlage für einen neuen nutzen (z. B. neues Los)
 async function saveAmmoForm({ asNew = false } = {}) {
   const d = readAmmoForm();
-  if (!d.manufacturer.trim()) return setError('ammoFormError', 'Bitte einen Hersteller angeben.');
-  if (!d.caliber.trim()) return setError('ammoFormError', 'Bitte ein Kaliber angeben.');
+  if (!d.manufacturer.trim()) return setError('ammoFormError', 'Bitte gib einen Hersteller an.');
+  if (!d.caliber.trim()) return setError('ammoFormError', 'Bitte gib ein Kaliber an.');
   const weight = normalizeBulletWeight(d.bulletWeight);
-  if (weight === null) return setError('ammoFormError', 'Gewicht bitte als Zahl in grain angeben (z. B. 124 oder 40,5).');
+  if (weight === null) return setError('ammoFormError', 'Bitte gib das Gewicht als Zahl in Grain an (z. B. 124 oder 40,5).');
   const velocity = normalizeVelocity(d.velocity);
-  if (velocity === null) return setError('ammoFormError', 'V0 bitte als Zahl angeben (z. B. 1240 fps oder 378 m/s).');
+  if (velocity === null) return setError('ammoFormError', 'Bitte gib die V0 als Zahl an (z. B. 1240 fps oder 378 m/s).');
   const packSize = normalizePackSize(d.packSize);
-  if (packSize === null) return setError('ammoFormError', 'Stück pro Packung bitte als ganze Zahl angeben (z. B. 50).');
+  if (packSize === null) return setError('ammoFormError', 'Bitte gib die Stückzahl pro Packung als ganze Zahl an (z. B. 50).');
   const { ballistics, error } = readAmmoBallistics();
   if (error) return setError('ammoFormError', error);
 
@@ -142,7 +142,7 @@ async function saveAmmoForm({ asNew = false } = {}) {
   if (editId && !existing) return setError('ammoFormError', 'Dieser Datensatz ist nicht mehr vorhanden.');
 
   const rec = sanitizeAmmoRecord({ ...d, id: existing ? existing.id : createAmmoId(), bulletWeight: weight, velocity, velocityUnit: normalizeVelocityUnit(d.velocityUnit, d.velocity), packSize, ballistics });
-  if (!rec) return setError('ammoFormError', 'Bitte die Munition genauer beschreiben.');
+  if (!rec) return setError('ammoFormError', 'Bitte beschreibe die Munition genauer.');
   await saveMasterRecord({
     storeKey: 'customAmmo', rec, label: 'Munition', errorId: 'ammoFormError', persistList: persistCustomAmmo,
     duplicateText: (r) => `„${r.name}“ ist bereits als Datensatz vorhanden.`, updatedText: 'Munitions-Datensatz aktualisiert',
@@ -157,7 +157,7 @@ function renderAmmoList() {
   setMasterSummary('masterAmmo', String(store.customAmmo.length));
   const sorted = getSortedAmmo();
   if (!sorted.length) {
-    wrap.appendChild(emptyHint('Noch keine Munition. Über „+ Neue Munition“ anlegen.'));
+    wrap.appendChild(emptyHint('Noch keine Munition angelegt. Tippe auf „+ Neue Munition“.'));
     return;
   }
   groupAmmoByCaliber(sorted).forEach(g => {

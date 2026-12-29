@@ -18,8 +18,8 @@ export function renderChoiceButtons(cls, key, value) {
 }
 
 // Fehlertexte der Kontaktfelder (Schießstand, Verein, Schütze)
-export const EMAIL_ERROR = 'Bitte eine gültige E-Mail-Adresse angeben.';
-export const HOMEPAGE_ERROR = 'Bitte eine gültige Homepage angeben (z. B. www.verein.at).';
+export const EMAIL_ERROR = 'Bitte gib eine gültige E-Mail-Adresse an.';
+export const HOMEPAGE_ERROR = 'Bitte gib eine gültige Webseite an (z. B. www.verein.at).';
 
 export function setError(id, message) {
   const el = byId(id);

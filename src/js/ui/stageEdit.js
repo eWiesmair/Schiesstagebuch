@@ -136,7 +136,7 @@ export function clearStage() {
   const index = store.activeStage;
   const label = stageLabel(store.state, getActiveStage(), index);
   changeWithUndo({
-    title: `${stageWords(store.state).one} leeren?`, message: 'Schuss, Zeit, Treffer, Strafen und Hit Factor zurücksetzen? Name und Ziele bleiben.', okLabel: 'Leeren',
+    title: `${stageWords(store.state).one} leeren?`, message: 'Schuss, Zeit, Treffer, Strafen und Hit Factor zurücksetzen? Name und Ziele bleiben erhalten.', okLabel: 'Leeren',
     done: `„${label}“ geleert`, undone: `„${label}“ wiederhergestellt`
   }, (st) => { st.stages[index] = copyStageSetup(st.stages[index]); });
 }

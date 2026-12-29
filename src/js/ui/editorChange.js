@@ -31,7 +31,7 @@ export function openInEditor(state, { tab = null, toast = '' } = {}) {
  */
 export function confirmDiscard(action, {
   title = 'Ungespeicherte Änderungen',
-  message = 'Das aktuelle Training enthält ungespeicherte Änderungen. Möchtest du diese verwerfen und fortfahren?',
+  message = 'Der aktuelle Eintrag enthält ungespeicherte Änderungen. Möchtest du sie verwerfen und fortfahren?',
   ...options
 } = {}) {
   if (!store.isDirty) { action(); return; }

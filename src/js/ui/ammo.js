@@ -102,6 +102,6 @@ export function renderAmmoPresetsUI() {
 
   const warnEl = byId('ammoCaliberWarning');
   const mismatch = Boolean(current && filtered && !list.some(a => a.id === current.id));
-  warnEl.textContent = mismatch ? `⚠ Kaliber der Munition (${current.caliber}) passt nicht zur Waffe (${weaponCaliber}).` : '';
+  warnEl.textContent = mismatch ? `⚠ Das Kaliber der Munition (${current.caliber}) passt nicht zur Waffe (${weaponCaliber}).` : '';
   warnEl.classList.toggle('hidden', !mismatch);
 }

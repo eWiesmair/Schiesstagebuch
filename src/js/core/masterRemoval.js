@@ -55,16 +55,16 @@ export function planMasterRemoval(kind, id, data = {}) {
   return { blockers, sessions };
 }
 
-// Hinweis, wenn gesperrt: „X“ wird noch verwendet: Kombination „A“ – dort zuerst ändern oder löschen.
+// Hinweis, wenn gesperrt: „X“ wird noch verwendet: Kombination „A“ (bitte zuerst dort ändern oder löschen).
 export function describeRemovalBlock(name, plan) {
   const uses = plan.blockers.map(b => `${b.label} ${quoted(b.names)}`).join('; ');
-  return `„${name}“ wird noch verwendet: ${uses} – dort zuerst ändern oder löschen.`;
+  return `„${name}“ wird noch verwendet: ${uses} (bitte zuerst dort ändern oder löschen).`;
 }
 
 // Text der Rückfrage; note: Zusatz der Art (z. B. „Waffe, Optik und Munition bleiben erhalten.“)
 export function describeRemovalQuestion(name, plan, note = '') {
   const used = plan.sessions
-    ? ` In ${plural(plan.sessions, 'Eintrag', 'Einträgen')} verwendet – gespeicherte Einträge behalten ihre Angaben.`
+    ? ` In ${plural(plan.sessions, 'Eintrag', 'Einträgen')} verwendet. Gespeicherte Einträge behalten ihre Angaben.`
     : '';
   return `„${name}“ löschen?${used}${note ? ` ${note}` : ''}`;
 }

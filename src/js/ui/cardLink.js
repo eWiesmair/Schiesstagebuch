@@ -29,7 +29,7 @@ async function openEntryForCard(card, day, { forceNew = false, shots = 0 } = {})
   const refs = cardRefs();
   const { missing } = resolveCard(card, refs);
   if (missing.length) {
-    showToast(`Karte ${card.name}: ${missing.join(', ')} fehlt – unter Stammdaten → Scheibenkarten ergänzen.`, { ms: 6000 });
+    showToast(`Karte ${card.name}: ${missing.join(', ')} fehlt. Bitte ergänze die Angaben unter Stammdaten → Scheibenkarten.`, { ms: 6000 });
     return null;
   }
   if (!forceNew && matchesCardOn(store.state, card, refs, day)) {
@@ -55,7 +55,7 @@ async function openShotsForCard(card, link, on, { forceNew = false } = {}) {
   if (!result) return;
   const { target } = store.state;
   if (!target) { // IPSC, Fallscheiben: kein Trefferbild, der Eintrag ist trotzdem der richtige
-    return showToast(`Karte ${card.name}: Treffer aus dem Foto gibt es nur mit Ringscheibe – bitte von Hand eintragen.${result.saved ? ` ${SAVED_NOTE}` : ''}`, { ms: 6000 });
+    return showToast(`Karte ${card.name}: Treffer aus einem Foto sind nur bei Ringscheiben möglich. Bitte trage sie manuell ein.${result.saved ? ` ${SAVED_NOTE}` : ''}`, { ms: 6000 });
   }
   const intro = [`Karte ${card.name}: ${result.isNew ? 'neuer Eintrag angelegt' : 'passender Eintrag gefunden'}.`, on.note];
   if (result.saved) intro.push(SAVED_NOTE);
@@ -96,12 +96,12 @@ const closeCardPick = () => { hideModal('cardPickModal'); onNone = null; };
 // Kürzel unbekannt (falsch gelesen, Karte gelöscht): Karte wählen oder ohne Karte weiter
 function pickCard(code, onPick, withoutCard) {
   if (!store.targetCards.length) {
-    showToast(`Karte „${code}“ ist hier nicht angelegt (Stammdaten → Scheibenkarten).`, { ms: 6000 });
+    showToast(`Karte „${code}“ ist auf diesem Gerät nicht angelegt (Stammdaten → Scheibenkarten).`, { ms: 6000 });
     if (withoutCard) withoutCard();
     return;
   }
   onNone = withoutCard;
-  byId('cardPickText').textContent = `Das Kürzel „${code}“ gibt es in den Stammdaten nicht.`;
+  byId('cardPickText').textContent = `Das Kürzel „${code}“ ist in den Stammdaten nicht vorhanden.`;
   byId('btnCardPickNone').classList.toggle('hidden', !withoutCard);
   byId('cardPickList').replaceChildren(...store.targetCards.map(card => createMasterRow({
     title: card.name, subtitle: describeCard(card, cardRefs()), label: `Karte ${card.name}`,

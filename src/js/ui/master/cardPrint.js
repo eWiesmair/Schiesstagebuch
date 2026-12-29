@@ -65,7 +65,7 @@ function renderCount() {
   const count = chosenCards().length;
   byId('cardPrintCount').textContent = count
     ? `${plural(count, 'Karte', 'Karten')} · ${plural(Math.ceil(count / CARDS_PER_SHEET), 'Bogen', 'Bögen')}`
-    : store.targetCards.some(isCardUnprinted) ? 'Keine Karte gewählt' : 'Alle schon gedruckt';
+    : store.targetCards.some(isCardUnprinted) ? 'Keine Karte ausgewählt' : 'Alle bereits gedruckt';
   byId('btnCardPrintPreview').disabled = !count;
 }
 
@@ -149,7 +149,7 @@ async function savePng(cards, index, total) {
   if (!blob) return showToast('Druckbogen konnte nicht erstellt werden.');
   const result = await shareOrDownload(blob, `${fileTitle()}${total > 1 ? `_${index + 1}` : ''}.png`, 'Scheibenkarten');
   if (result === 'aborted') return undefined;
-  showToast(total > 1 ? `Bogen ${index + 1} von ${total} gespeichert` : 'Druckbogen gespeichert – in A4 drucken');
+  showToast(total > 1 ? `Bogen ${index + 1} von ${total} gespeichert` : 'Druckbogen gespeichert. Bitte im Format A4 drucken.');
   return rememberPrinted(cards);
 }
 

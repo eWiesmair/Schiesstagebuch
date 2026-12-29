@@ -67,7 +67,7 @@ export function openDatabase() {
       }
       if (event.oldVersion >= 1 && event.oldVersion < 2) migrateJournalAndTrash(req.transaction);
     };
-    req.onblocked = () => console.warn('Datenbank-Update wartet: Die App ist noch in einem anderen Tab geöffnet.');
+    req.onblocked = () => console.warn('Die Datenbank kann nicht aktualisiert werden, da die App in einem anderen Tab geöffnet ist. Bitte schließe ihn.');
     req.onsuccess = () => {
       db = req.result;
       // Neuere Version in einem anderen Tab: Verbindung freigeben (sonst wartet das Update dort)

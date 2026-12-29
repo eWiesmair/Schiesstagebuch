@@ -285,7 +285,7 @@ function describeFeelingTrend(trend) {
   if (Math.min(before.length, now.length) < MIN_FEELING_ENTRIES) return '';
   const mean = (list) => list.reduce((a, v) => a + v, 0) / list.length;
   const change = mean(now) - mean(before);
-  if (Math.abs(change) < 0.5) return 'Du hast dich zuletzt etwa gleich gefühlt wie davor.';
+  if (Math.abs(change) < 0.5) return 'Dein Gefühl war zuletzt etwa gleich wie davor.';
   return `Du hast dich zuletzt ${change > 0 ? 'besser' : 'schlechter'} gefühlt als davor.`;
 }
 
@@ -324,8 +324,8 @@ function describePlot(discipline, trend) {
   if (!enough(now)) {
     if (now && trend.count) {
       lines.push(now.center
-        ? `Für eine Aussage zur Trefferlage braucht es ${MIN_PLOT_SHOTS} Treffer mit Lage (aktuell ${now.center.count}).`
-        : 'Ohne Trefferbild in den Einträgen gibt es keine Aussage zur Trefferlage.');
+        ? `Für eine Aussage zur Trefferlage sind erforderlich: ${MIN_PLOT_SHOTS} Treffer mit Lage (aktuell ${now.center.count}).`
+        : 'Ohne Trefferbild ist keine Aussage zur Trefferlage möglich.');
     }
     return lines;
   }
@@ -333,7 +333,7 @@ function describePlot(discipline, trend) {
   const spread = compareSpread(before, now);
   if (spread) {
     const range = `(${mm(before.center.meanRadius)} → ${mm(now.center.meanRadius)})`;
-    lines.push({ tighter: `Die Gruppe ist enger geworden ${range}.`, wider: `Die Gruppe streut mehr ${range}.`, same: `Die Streuung ist etwa gleich ${range}.` }[spread]);
+    lines.push({ tighter: `Die Streuung ist kleiner geworden ${range}.`, wider: `Die Streuung ist größer geworden ${range}.`, same: `Die Streuung ist etwa gleich ${range}.` }[spread]);
   }
   const shift = compareCenters(before, now);
   const offset = describeOffset(now.center.meanX, now.center.meanY);
@@ -341,7 +341,7 @@ function describePlot(discipline, trend) {
     ? `Dein Treffpunkt ist ${mm(shift.distance)} gewandert und liegt jetzt ${offset}.`
     : `Dein Treffpunkt liegt ${offset}${shift ? ', keine klare Veränderung zu davor' : ''}.`);
   const gain = centeringGain(now, discipline.ringMax);
-  if (gain !== null && gain >= 0.1) lines.push(`Mittig gesetzt wären es ${formatFixed(gain * 10, 1)} Ringe mehr auf 10 Schuss.`);
+  if (gain !== null && gain >= 0.1) lines.push(`Bei mittiger Trefferlage wären es ${formatFixed(gain * 10, 1)} Ringe mehr auf 10 Schuss.`);
   const latest = trend.recent[trend.recent.length - 1].session;
   const correction = isOffCenter(now) ? getSightCorrection(latest, now.center) : null;
   if (correction) lines.push(describeSightCorrection(correction));

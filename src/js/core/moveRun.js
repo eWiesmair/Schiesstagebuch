@@ -97,6 +97,6 @@ export const MOVE_RUN_REASONS = {
   same: 'Ziel ist derselbe Eintrag',
   type: 'Ziel hat keine Sensor-Daten (nur Training und DryFire)',
   sensor: 'Ziel hat Durchgänge eines anderen Programms',
-  full: `Ziel hat schon ${MAX_SENSOR_RUNS} Durchgänge`,
-  duplicate: 'Ziel enthält diesen Durchgang schon'
+  full: `Ziel enthält bereits ${MAX_SENSOR_RUNS} Durchgänge`,
+  duplicate: 'Ziel enthält diesen Durchgang bereits'
 };

@@ -9,7 +9,7 @@ export async function persist(key, value) {
     return true;
   } catch (err) {
     console.error(`Speichern fehlgeschlagen (${key}):`, err);
-    showToast('Konnte nicht dauerhaft gespeichert werden.');
+    showToast('Die Änderung konnte nicht dauerhaft gespeichert werden.');
     return false;
   }
 }
