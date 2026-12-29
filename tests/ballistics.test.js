@@ -380,7 +380,7 @@ describe('Aerodynamischer Sprung', () => {
     expect(b.dropM - noSpinRight.dropM).toBeCloseTo(b.jumpM, 10);
     expect(right.jumpMradPerMs).toBeGreaterThan(0.01);
     expect(right.jumpMradPerMs).toBeLessThan(0.05);
-    const kkNote = 'Sprung bei Seitenwind für KK bzw. unter Schall nur genähert – deine Treffer zeigen, wie viel es wirklich ist';
+    const kkNote = 'Sprung bei Seitenwind für KK bzw. unter Schall nur genähert. Deine Treffer zeigen, wie groß er wirklich ist';
     expect(resultNotes(right, setup)).toContain(kkNote);
     expect(resultNotes(calm, setup)).not.toContain(kkNote);
     const noSpin = computeShots({ ...setup, spin: null }, { ranges, wind: { speed: 3, clock: 3 } });

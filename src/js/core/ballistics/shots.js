@@ -212,7 +212,7 @@ export function resultNotes(result, setup) {
   if (result.coriolis && result.coriolis.azimuthDeg === null) notes.push('Erddrehung ohne Schussrichtung: nur seitlich gerechnet');
   // Sprung nach Litz gilt für Langgeschosse über Schall (Entscheidung E5 A: bei KK trotzdem, mit Hinweis)
   const jumped = result.jumpMradPerMs !== null && result.rows.some(r => r && r.jumpM);
-  if (jumped && (setup.dragModel === 'kk' || result.startMach < 1)) notes.push('Sprung bei Seitenwind für KK bzw. unter Schall nur genähert – deine Treffer zeigen, wie viel es wirklich ist');
+  if (jumped && (setup.dragModel === 'kk' || result.startMach < 1)) notes.push('Sprung bei Seitenwind für KK bzw. unter Schall nur genähert. Deine Treffer zeigen, wie groß er wirklich ist');
   return notes;
 }
 

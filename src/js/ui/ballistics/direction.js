@@ -50,9 +50,9 @@ function setLatitude(abs, south) {
 }
 
 const LAT_ERRORS = {
-  denied: 'Standort nicht freigegeben. Trage den Breitengrad von Hand ein.',
-  position: 'Standort nicht ermittelbar. Trage den Breitengrad von Hand ein.',
-  unsupported: 'Dieser Browser kann den Standort nicht bestimmen. Trage den Breitengrad von Hand ein.'
+  denied: 'Standort nicht freigegeben. Trage den Breitengrad manuell ein.',
+  position: 'Standort nicht ermittelbar. Trage den Breitengrad manuell ein.',
+  unsupported: 'Dieser Browser kann den Standort nicht bestimmen. Trage den Breitengrad manuell ein.'
 };
 
 async function latitudeFromHere() {
@@ -89,8 +89,8 @@ function stopCompass() {
 }
 
 const COMPASS_FAIL = {
-  none: 'Dieses Gerät liefert keine Kompass-Richtung. Gib die Richtung von Hand ein.',
-  denied: 'Kompass nicht freigegeben. Erlaube „Bewegung und Ausrichtung“ im Browser oder gib die Richtung von Hand ein.'
+  none: 'Dieses Gerät liefert keine Kompass-Richtung. Gib die Richtung manuell ein.',
+  denied: 'Kompass nicht freigegeben. Erlaube „Bewegung und Ausrichtung“ im Browser oder gib die Richtung manuell ein.'
 };
 
 function failCompass(reason) {
