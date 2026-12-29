@@ -160,7 +160,7 @@ export function viewFrame(drawable, view = 'auto', focus = null) {
 
 /**
  * Hinweis, wenn der Haltepunkt außerhalb der Teilung liegt (Entscheidung 5A): bis zu welcher Vergrößerung er passt
- * (SFP) bzw. ab wie vielen Turm-Klicks (Kombiniert). o = holdOutput, null = passt.
+ * (SFP) bzw. ab wie vielen Turm-Klicks (Absehen) bzw. Grenze kleiner (Kombiniert). o = holdOutput, null = passt.
  */
 export function outsideAdvice(drawable, o, optic) {
   if (!drawable || !o || o.mode === 'turret') return null;
@@ -186,7 +186,7 @@ export function outsideAdvice(drawable, o, optic) {
     const click = (optic.unit || 'mrad') === ret.unit ? optic.clickValue
       : ret.unit === 'moa' ? optic.clickValue * MOA_PER_MRAD : optic.clickValue / MOA_PER_MRAD;
     const n = Math.ceil((o.full.up - ext.down) / f / click - 1e-9);
-    parts.push(o.mode === 'combined' ? `ab ${n} Klicks am Turm` : `oder „Kombiniert“ ab ${n} Klicks am Turm`);
+    parts.push(o.mode === 'combined' ? '„Absehen bis“ kleiner stellen' : `oder „Kombiniert“ ab ${n} Klicks am Turm`);
   }
   if (sideOut && !parts.length) parts.push('Seite am Turm drehen');
   return `Haltepunkt außerhalb der Teilung – ${parts.join(' · ')}`;

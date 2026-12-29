@@ -3,7 +3,7 @@
 // Grundlage der Teilmodule: Sie importieren nie view.js; neu gezeichnet wird über den Router (refreshView).
 import { STANDARD_WEATHER } from '../../core/ballistics/atmosphere.js';
 import {
-  availableModes, defaultGrid, defaultMode, magRange, opticReticle, sanitizeCalcState, sanitizeGrid, sessionStartState
+  availableModes, cleanHoldLimit, defaultGrid, defaultMode, magRange, opticReticle, sanitizeCalcState, sanitizeGrid, sessionStartState
 } from '../../core/ballistics/hold.js';
 import { drawableReticle, markScale } from '../../core/ballistics/reticleDraw.js';
 import { azimuthText, latitudeText } from '../../core/ballistics/direction.js';
@@ -60,8 +60,8 @@ export function magOf(combo, optic) {
   return m !== undefined ? Math.min(range.max, Math.max(range.min, m)) : range.start;
 }
 
-// Kombiniert: gemerkte Turm-Klicks; fehlt = alles am Turm (Startwert, Entscheidung 1A)
-export const clicksOf = (combo) => (state.clicks[combo.id] !== undefined ? state.clicks[combo.id] : null);
+// Kombiniert: gemerkte Grenze „Absehen bis“ (Strich im Glas); fehlt = Startwert 6 mrad (Nutzer 2026-12-29, 4A)
+export const holdLimitOf = (combo, optic) => cleanHoldLimit(optic, state.holdLimits[combo.id] ?? null);
 // SFP mit Kalibrier-Vergrößerung: Vergrößerung wirkt auf den Haltepunkt
 export const sfpOf = (optic) => {
   const ret = optic ? opticReticle(optic) : null;

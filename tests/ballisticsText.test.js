@@ -4,7 +4,7 @@ import { holdOutput } from '../src/js/core/ballistics/hold.js';
 import { drawableReticle, markScale } from '../src/js/core/ballistics/reticleDraw.js';
 import {
   baseValueText, bdcText, clickText, dirMark, dopeCalcText, dopePointText, heightCauseText, holdBoxText, holdOnlyText, holdTag,
-  holdText, magText, markTag, pointsText, sideCauseText, signed, truingValueText, turretBoxText, turretClicksText, turretTag, windShortText, huntMagText
+  combinedTurretTag, holdLimitText, holdText, magText, markTag, pointsText, sideCauseText, signed, truingValueText, turretBoxText, turretClicksText, turretTag, windPerMsText, windShortText, huntMagText
 } from '../src/js/core/ballistics/text.js';
 import { OPTIC_CATALOG, sanitizeOptic } from '../src/js/core/optics.js';
 
@@ -141,11 +141,32 @@ describe('Ergebnis-Kästen', () => {
     expect(heightCauseText({ range: 600, jumpM: null, coriolisUpM: null })).toBeNull();
   });
 
-  it('Kombiniert: Klicks am Turm, Rest im Absehen', () => {
-    const o = holdOutput(row(5.1, 0.9), PARAGON, { mode: 'combined', mag: 10, turretClicks: 30 });
+  it('Kombiniert: Höhe auf dem Strich + Rest am Turm, Seite am Turm', () => {
+    const o = holdOutput(row(4.37, 0.6, 150), PARAGON, { mode: 'combined', mag: 10 });
     expect(holdBoxText(o, 10)).toMatchObject({
-      title: 'Turm + Absehen bei 10×', big: '▲ 30 Kl. + Marke 2,1 · 0,9 L', sub: 'Turm 3,0 mrad · Rest 2,1 mrad im Absehen · wahr 5,1 mrad hoch'
+      title: 'Turm + Absehen bei 10×', big: '▲ 4 Kl. + Marke 4,0 · R 6 Kl.',
+      sub: 'Turm 0,4 mrad · 4,0 mrad im Absehen · Seite 0,6 mrad rechts · wahr 4,4 mrad hoch'
     });
+    expect(combinedTurretTag(o)).toBe('Turm ▲ 4 · R 6');
+    // nur Turm-Rest unter dem ersten Strich → Mitte; genau auf dem Strich ohne Wind → nur die Marke
+    expect(holdBoxText(holdOutput(row(0.2), PARAGON, { mode: 'combined', mag: 10 }), 10).big).toBe('▲ 2 Kl. + Mitte');
+    const on = holdOutput(row(4), PARAGON, { mode: 'combined', mag: 10 });
+    expect(holdBoxText(on, 10).big).toBe('Marke 4,0');
+    expect(combinedTurretTag(on)).toBeNull();
+    // echte mrad bei 15×: Marke in echten mrad, Strich auf der Strichplatte
+    const real = holdOutput(row(2.6, 0, 150), PARAGON, { mode: 'combined', mag: 15 });
+    expect(holdBoxText(real, 15, { div: 1.5, real: true })).toMatchObject({
+      big: '▲ 3 Kl. + Marke 2,3 mrad', sub: 'Turm 0,3 mrad · Strich 3,5 auf der Strichplatte · Seite 0 · wahr 2,6 mrad hoch'
+    });
+    expect(holdLimitText(6)).toBe('Strich 6,0');
+    expect(holdLimitText(20, 1)).toBe('Strich 20');
+    expect(holdLimitText(0)).toBe('0 – alles am Turm');
+    expect(windPerMsText(0.14, 'mrad', 0.1)).toBe('Wind je 1 m/s ≈ 1,4 Kl. (0,14 mrad)');
+    expect(windPerMsText(0.5, 'moa')).toBe('Wind je 1 m/s ≈ 0,50 MOA');
+  });
+
+  it('Kombiniert mit Fallpunkten: Zeile zum Fallpunkt', () => {
+    expect(holdBoxText(holdOutput(row(3, 0, 500), VCO1, { mode: 'combined' }))).toMatchObject({ big: '▲ 2 Kl. + Marke 2,8', bdc: 'Fallpunkt 5 genau' });
   });
 
   it('Absehen mit Fallpunkten (FFP): Zeile zur Haltemarke', () => {

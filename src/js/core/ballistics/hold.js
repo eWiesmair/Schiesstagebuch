@@ -154,25 +154,27 @@ function reticlePart(mrad, optic, factor, range, withBdc) {
 /**
  * Ausgabe für eine Zeile des Rechenkerns ({ range, upMrad, rightMrad }).
  * mode: turret | reticle | combined; mag: eingestellte Vergrößerung (SFP);
- * turretClicks (nur combined): so viele Klicks höchstens am Turm, Rest der Höhe im Absehen (null = alles am Turm).
+ * holdLimit (nur combined): Höhe im Absehen bis zu diesem Strich (Ablesung im Glas, null = Startwert holdLimitRange).
  * Liefert { mode, elevation, windage, warnings[], factor, full };
  * elevation/windage je { kind, unit, value, clicks?, cm, bdc? };
  * elevation.stop = { value, clicks, rest, restCm }, wenn der Zero-Stop-Weg nicht reicht (Anschlag, Rest halten);
- * elevation.turret (combined) = { clicks, value, unit, need, max }: gedrehter Anteil, Klicks für alles, Höchstwert.
+ * elevation.turret (combined) = { clicks, value, unit, need, limit, onMark }: gedrehter Anteil der Höhe, Klicks für alles,
+ * Grenze im Absehen, gehalten genau auf einem Strich.
  * full = ganze Korrektur als Ablesung im Absehen ({ up, right }, Absehen-Einheit) – „ohne Korrektur“ in der Grafik.
  * Vorzeichen: elevation.value + = höher (Turm hoch drehen bzw. höher halten), windage.value + = nach rechts.
  */
-export function holdOutput(row, optic, { mode = 'turret', mag = null, turretClicks = null } = {}) {
+export function holdOutput(row, optic, { mode = 'turret', mag = null, holdLimit = null } = {}) {
   const modes = availableModes(optic);
   const m = modes.includes(mode) ? mode : 'turret';
   const { factor, exact } = reticleFactor(optic, mag);
   let elevation = m === 'reticle'
     ? reticlePart(row.upMrad, optic, factor, row.range, true)
     : turretPart(row.upMrad, optic, row.range);
-  if (m === 'combined' && elevation.clicks !== null) elevation = combinedElevation(row, optic, factor, elevation, turretClicks);
-  const windage = m === 'turret'
-    ? turretPart(row.rightMrad, optic, row.range)
-    : reticlePart(row.rightMrad, optic, factor, row.range, false);
+  if (m === 'combined' && elevation.clicks !== null) elevation = combinedElevation(row, optic, factor, elevation, holdLimit);
+  // Seite: Absehen nur im Modus „Absehen“; Turm und Kombiniert klicken sie (Nutzer 2026-12-29, Wind A)
+  const windage = m === 'reticle'
+    ? reticlePart(row.rightMrad, optic, factor, row.range, false)
+    : turretPart(row.rightMrad, optic, row.range);
   // Zero-Stop: über den Weg über Null hinaus lässt sich nicht drehen → Anschlag, Rest halten
   if (elevation.kind === 'turret' && optic && optic.zeroStop && finite(optic.travelAboveZero)) {
     const half = finite(optic.clickValue) ? optic.clickValue / 2 : 0.05;
@@ -191,19 +193,78 @@ export function holdOutput(row, optic, { mode = 'turret', mag = null, turretClic
   return { mode: m, elevation, windage, warnings: travelWarnings(row, optic, m, exact), factor, full };
 }
 
-// Kombiniert (Entscheidung 1A): höchstens turretClicks am Turm (nie mehr als nötig, Zero-Stop beachtet), Rest halten
-function combinedElevation(row, optic, factor, turret, turretClicks) {
-  const need = turret.clicks;
-  let max = Math.abs(need);
-  if (optic.zeroStop && need < 0) max = 0;
-  if (optic.zeroStop && need > 0 && finite(optic.travelAboveZero)) max = Math.min(max, Math.round(optic.travelAboveZero / optic.clickValue));
-  const n = finite(turretClicks) ? Math.min(Math.max(0, Math.round(turretClicks)), max) : max;
-  const clicks = n === 0 ? 0 : Math.sign(need) * n;
-  const value = clicks * optic.clickValue;
-  const valueMrad = turret.unit === 'moa' ? value / MOA_PER_MRAD : value;
-  const rest = reticlePart(row.upMrad - valueMrad, optic, factor, row.range, true);
-  rest.turret = { clicks, value, unit: turret.unit, need, max };
-  return rest;
+/* ------------------------------- Kombiniert ------------------------------- */
+const r4 = (v) => Math.round(v * 1e4) / 1e4;
+const unitToMrad = (v, unit) => (unit === 'moa' ? v / MOA_PER_MRAD : v);
+
+/**
+ * Striche des Absehens für die Höhe (Ablesung im Glas, Absehen-Einheit, aufsteigend): below = unter der Mitte (Treffer
+ * tief, Turm hoch), above = über der Mitte. Teilung (VPA-2: alle 0,5) bzw. Fallpunkte (VCO-1); null = Striche
+ * unbekannt (eigenes Absehen) – dann wird nicht auf einen Strich gerundet.
+ */
+export function elevationMarks(optic) {
+  const r = optic ? findReticle(optic.reticleId) : null;
+  if (!r || r.holdOnly || r.freeHold || r.holdMarks !== true) return null;
+  const steps = (to, step) => Array.from({ length: Math.floor(to / step + 1e-9) }, (_, i) => r4((i + 1) * step));
+  if (r.scale && r.scale.step > 0) return { below: steps(r.scale.down, r.scale.step), above: steps(r.scale.up, r.scale.step) };
+  if (Array.isArray(r.bdc) && r.bdc.length) return { below: r.bdc.map(b => b.mrad).sort((a, b) => a - b), above: [] };
+  return null;
+}
+
+/**
+ * Grenze „Absehen bis“ im Modus „Kombiniert“ (Strich im Glas, Absehen-Einheit): Schritt, Bereich und Startwert
+ * (Nutzer 2026-12-29: 6 mrad; bei MOA 20). Höchstens bis zum letzten Strich des Absehens.
+ */
+export function holdLimitRange(optic) {
+  const moa = opticReticle(optic).unit === 'moa';
+  const step = moa ? 1 : 0.5;
+  const marks = elevationMarks(optic);
+  const last = marks && marks.below.length ? marks.below[marks.below.length - 1] : null;
+  const max = last !== null ? Math.ceil(last / step - 1e-9) * step : (moa ? 60 : 20);
+  return { min: 0, max, step, start: Math.min(moa ? 20 : 6, max) };
+}
+
+/** Grenze aus der Eingabe auf Schritt und Bereich bringen; null/ungültig = Startwert. */
+export function cleanHoldLimit(optic, limit) {
+  const { min, max, step, start } = holdLimitRange(optic);
+  if (!finite(limit)) return start;
+  return Math.min(max, Math.max(min, Math.round(limit / step) * step));
+}
+
+// Kombiniert (Nutzer 2026-12-29, 1A–5A): Höhe im Absehen bis zur Grenze, auf den Strich darunter gerundet, den Rest
+// (und alles über der Grenze) am Turm in Richtung der Korrektur; Zero-Stop beachtet (dann ohne Rundung auf einen Strich)
+function combinedElevation(row, optic, factor, turret, holdLimit) {
+  const ret = opticReticle(optic);
+  const limit = cleanHoldLimit(optic, holdLimit);
+  const reading = mradToUnit(row.upMrad, ret.unit) * factor;
+  const sign = reading < 0 ? -1 : 1;
+  const need = Math.abs(reading);
+  // ein Klick als Ablesung im Glas
+  const clickReading = mradToUnit(unitToMrad(optic.clickValue, turret.unit), ret.unit) * factor;
+  const tol = clickReading / 2;
+  const marks = elevationMarks(optic);
+  const list = marks ? (sign > 0 ? marks.below : marks.above) : null;
+  const cap = Math.min(need, limit);
+  let hold = list ? Math.max(0, ...list.filter(v => v <= cap + tol)) : cap;
+  let clicks = Math.max(0, Math.round((need - hold) / clickReading));
+  let onMark = Boolean(list);
+  // Zero-Stop: unter den Fleck gar nicht drehbar, darüber höchstens bis zum Anschlag – Rest halten
+  if (optic.zeroStop) {
+    const maxClicks = sign < 0 ? 0 : finite(optic.travelAboveZero) ? Math.round(optic.travelAboveZero / optic.clickValue) : Infinity;
+    if (clicks > maxClicks) {
+      clicks = maxClicks;
+      hold = need - clicks * clickReading;
+      onMark = false;
+    }
+  }
+  const signedClicks = clicks === 0 ? 0 : sign * clicks;
+  const value = signedClicks * optic.clickValue;
+  // Haltepunkt genau auf dem Strich; der Rest unter einem halben Klick fällt wie beim Turm weg
+  const holdMrad = onMark ? unitToMrad((sign * hold) / factor, ret.unit) : row.upMrad - unitToMrad(value, turret.unit);
+  const part = reticlePart(holdMrad, optic, factor, row.range, true);
+  if (onMark) part.value = r4(sign * hold);
+  part.turret = { clicks: signedClicks, value, unit: turret.unit, need: turret.clicks, limit, onMark };
+  return part;
 }
 
 function travelWarnings(row, optic, mode, exact) {
@@ -224,7 +285,7 @@ function travelWarnings(row, optic, mode, exact) {
     }
     if (!finite(optic.clickValue)) out.push('Klickwert der Optik fehlt – Turm nur als Winkel.');
   }
-  if (mode === 'turret' && finite(optic.travelWindage) && optic.travelWindage > 0 && Math.abs(right) > optic.travelWindage / 2) {
+  if (mode !== 'reticle' && finite(optic.travelWindage) && optic.travelWindage > 0 && Math.abs(right) > optic.travelWindage / 2) {
     out.push(`Seite über der Hälfte des Verstellwegs (${formatFixed(optic.travelWindage, 0)} ${u}).`);
   }
   if (mode !== 'turret' && !exact) {
@@ -263,7 +324,7 @@ export function gridRanges(grid) {
 
 /* ----------------------- gemerkte Eingaben (Gerät) ----------------------- */
 // Meta „ballisticsCalc“ (nur dieses Gerät, Entscheidung 4A): letzte Kombination, Entfernung, Wind, Wetter,
-// Schussrichtung und Breitengrad (Erddrehung), je Kombination Ausgabe, Vergrößerung und Tafel-Raster.
+// Schussrichtung und Breitengrad (Erddrehung), je Kombination Ausgabe, Vergrößerung, Grenze „Absehen bis“ und Tafel-Raster.
 // Wetter null = Fleck-Wetter der Kombination; Breitengrad null = ohne Erddrehung.
 const MAX_MAP_ENTRIES = 200;
 const num = (v, min, max) => (typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? Math.round(v * 100) / 100 : null);
@@ -304,8 +365,9 @@ export function sanitizeCalcState(raw) {
     latitudeDeg: typeof s.latitudeDeg === 'number' ? intIn(s.latitudeDeg, -90, 90) : null,
     modes: cleanMap(s.modes, v => (OUTPUT_MODES.includes(v) ? v : null)),
     mags: cleanMap(s.mags, v => num(v, 0.5, 100)),
-    // Kombiniert: Turm-Klicks (fest bzw. höchstens) je Kombination; fehlt = alles am Turm
-    clicks: cleanMap(s.clicks, v => intIn(v, 0, 2000)),
+    // Kombiniert: Grenze „Absehen bis“ (Strich im Glas) je Kombination; fehlt = Startwert (6 mrad). Die früheren
+    // Turm-Klicks („clicks“) gelten nicht mehr und fallen weg.
+    holdLimits: cleanMap(s.holdLimits, v => num(v, 0, 100)),
     // Absehen-Grafik: Zahlen echte mrad bzw. Aufdruck (SFP); Nacht im Vollbild „Groß“ (Standard an, Nutzer 2026-12-29 E3 A –
     // die Übersicht zeigt immer Nacht)
     retLabels: s.retLabels === 'print' ? 'print' : 'real',
