@@ -342,19 +342,6 @@
                     </span>
                   </label>
                 </div>
-                <!-- Für Uhr kopieren: Kombinationen als Text für die Uhr-App (ui/ballistics/watchCopy.js) -->
-                <div id="balWatch" class="hidden p-3 rounded-xl bg-tactical-900 border border-white/10 space-y-2.5">
-                  <span class="block">
-                    <span class="block text-sm font-semibold text-slate-100">Garmin-Uhr</span>
-                    <span class="block text-[11px] text-slate-400">Alle Kombinationen für die Uhr-App „Ballistik“ kopieren und in Garmin Connect bei den Einstellungen der App ins Feld „Daten“ einfügen. Nur nötig, wenn sich etwas ändert.</span>
-                  </span>
-                  <button id="btnBalWatchCopy" type="button" class="w-full min-h-[44px] rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-sm font-bold transition active:scale-95 disabled:opacity-40">Für Uhr kopieren</button>
-                  <div id="balWatchResult" class="hidden p-2.5 rounded-xl bg-tactical-950 border border-white/10 text-xs text-slate-300 space-y-0.5" role="status">
-                    <span id="balWatchTitle" class="block font-semibold text-slate-100"></span>
-                    <span id="balWatchNames" class="block"></span>
-                    <span id="balWatchSkipped" class="block text-amber-300"></span>
-                  </div>
-                </div>
                 <p class="text-[11px] text-slate-500">Ausschalten blendet die Angaben nur aus – gespeicherte Optiken und Ballistik-Daten bleiben erhalten. Rechner und Schusstafel folgen.</p>
               </div>
             </section>
@@ -470,6 +457,25 @@
                         <input id="inputWatchLink" type="text" inputmode="url" autocomplete="off" placeholder="…#uhr?v=1&amp;s=…" class="min-w-0 flex-1 px-2.5 py-2 rounded-lg bg-tactical-950 border border-white/10 text-xs text-slate-200 placeholder:text-slate-600">
                         <button id="btnOpenWatchLink" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Übernehmen</button>
                       </div>
+                    </div>
+                  </div>
+                </section>
+                <!-- Ballistik: Kombinationen als Text für die Uhr-App (ui/ballistics/watchCopy.js); nur mit der Funktion „Ballistik“ -->
+                <section id="garminBallistics" class="hidden rounded-xl bg-tactical-900 border border-white/10">
+                  <h4>
+                    <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="garminBallisticsBody">
+                      <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Ballistik</span><span class="block text-[11px] text-slate-400 leading-snug">Kombinationen für die Uhr kopieren</span></span>
+                      <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
+                      <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                  </h4>
+                  <div id="garminBallisticsBody" class="master-body hidden px-3 pb-3 space-y-2.5">
+                    <p class="text-[11px] text-slate-400 leading-snug">Alle Kombinationen für die Uhr-App „Ballistik“ kopieren und in Garmin Connect bei den Einstellungen der App ins Feld „Daten“ einfügen. Nur nötig, wenn sich etwas ändert.</p>
+                    <button id="btnBalWatchCopy" type="button" class="w-full min-h-[44px] rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-sm font-bold transition active:scale-95 disabled:opacity-40">Für Uhr kopieren</button>
+                    <div id="balWatchResult" class="hidden p-2.5 rounded-xl bg-tactical-950 border border-white/10 text-xs text-slate-300 space-y-0.5" role="status">
+                      <span id="balWatchTitle" class="block font-semibold text-slate-100"></span>
+                      <span id="balWatchNames" class="block"></span>
+                      <span id="balWatchSkipped" class="block text-amber-300"></span>
                     </div>
                   </div>
                 </section>

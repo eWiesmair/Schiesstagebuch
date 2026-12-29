@@ -72,7 +72,7 @@ welche Datei was macht in der [README](../README.md#struktur).
   - E9 B: Steht im Eintrag schon eine Schusszahl, überschreibt die Uhr sie, mit „Rückgängig“ (verworfen: nur leere Stages füllen). Das Fenster sagt vorher,
     wie viele. Zuordnung nach der Reihenfolge, die Uhr kennt keine Namen.
   - Eine unlesbare Zahl verwirft den ganzen Link, sonst rückten die folgenden Schüsse zur falschen Stage.
-  - Einstellungen → Funktionen → **Garmin** ist der Hauptpunkt für alles zur Uhr, darin je Uhr-App ein Klapp-Punkt (bisher „IPSC“); weitere Apps kommen dort dazu.
+  - Einstellungen → Funktionen → **Garmin** ist der Hauptpunkt für alles zur Uhr, darin je Uhr-App ein Klapp-Punkt („IPSC“, „Ballistik“ nur mit der Funktion Ballistik); weitere Apps kommen dort dazu.
   - Die gewertete Zeit je Stage kommt vom Shot-Timer, nicht aus dem Link. Neu ist nur die Dauer des Eintrags (`duration`): Datenformat 15.
 
 ## Analyse
@@ -229,7 +229,7 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Abgleich mit einem Wert (V0 **oder** BC). Verworfen: beide gemeinsam, auf den geschossenen Distanzen nicht trennbar.
 - Abgelehnt (Nutzer 2026-12-18): Warnhinweis bei unplausibel niedrigem G1-BC, Fallpunkt-Beschriftung am X.
 - Garmin-Uhr (Nutzer 2026-12-29): eigene Uhr-App mit Aufzeichnung, getrennt vom Schusszähler; Daten per „Für Uhr kopieren“ (Einstellungen ›
-  Funktionen › Ballistik), Format „STB1“. Ändert sich ein Wert, den die Uhr braucht, `core/ballistics/watchExport.js` und das Format in
+  Funktionen › Garmin › Ballistik), Format „STB1“. Ändert sich ein Wert, den die Uhr braucht, `core/ballistics/watchExport.js` und das Format in
   [Garmin-Ballistik-Konzept.md](Garmin-Ballistik-Konzept.md) mitziehen (neue Kennung). Alle Entscheidungen und Verworfenes dort, Abschnitt 2.
 - Constantine 1-8x24 (`core/optics.js`, #272): Sehfeld 4,5 m/100 m bei 8× laut Hersteller; Absehen VCO-1 anhand der Maßzeichnung nachgemessen.
 
