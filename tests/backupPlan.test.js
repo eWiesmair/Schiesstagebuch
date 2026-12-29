@@ -312,14 +312,20 @@ describe('Backup wiederherstellen: Schützendaten, Einstellungen, MantisX', () =
   });
 
   it('Startseite (homeOptions): Änderungen je Block, Übernahme; fehlt in älteren Backups', () => {
-    const file = backup({ homeOptions: { entries: 5, trends: 0 } });
+    const file = backup({ homeOptions: { appointments: 1, entries: 5, trends: 0 } });
     const fresh = planBackupRestore(empty({ settings: { homeOptions: null } }), file, { nowIso: NOW });
     expect(cat(fresh, 'settings').items[0]).toMatchObject({ name: 'Startseite', status: 'new', changes: [
+      { field: 'appointments', label: 'Termine', from: 'nicht gesetzt', to: '1' },
       { field: 'entries', label: 'Tagebuch', from: 'nicht gesetzt', to: '5' }, { field: 'trends', label: 'Analyse', from: 'nicht gesetzt', to: 'aus' }
     ] });
-    expect(apply(empty(), file, fresh, defaultShareSelection(fresh.plan)).settings).toEqual({ homeOptions: { entries: 5, trends: 0 } });
-    const res = planBackupRestore(empty({ settings: { homeOptions: { entries: 5, trends: 3 } } }), file, { nowIso: NOW });
+    expect(apply(empty(), file, fresh, defaultShareSelection(fresh.plan)).settings).toEqual({ homeOptions: { appointments: 1, entries: 5, trends: 0 } });
+    const res = planBackupRestore(empty({ settings: { homeOptions: { appointments: 1, entries: 5, trends: 3 } } }), file, { nowIso: NOW });
     expect(cat(res, 'settings').items[0].changes).toEqual([{ field: 'trends', label: 'Analyse', from: '3', to: 'aus' }]);
+    // vor #297 gespeichert (ohne Termine): gleich, wenn sonst nichts abweicht – in beide Richtungen
+    const older = { entries: 5, trends: 0 };
+    const newer = { appointments: 3, ...older };
+    [[older, newer], [newer, older], [older, older]].forEach(([mine, theirs]) => expect(
+      cat(planBackupRestore(empty({ settings: { homeOptions: mine } }), backup({ homeOptions: theirs }), { nowIso: NOW }), 'settings').items[0].status).toBe('same'));
     // Standardwerte: nichts zu übernehmen
     expect(cat(planBackupRestore(empty({ settings: { homeOptions: null } }), backup({ homeOptions: { entries: 3, trends: 3 } }), { nowIso: NOW }), 'settings')).toBeUndefined();
   });

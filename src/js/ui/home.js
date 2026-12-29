@@ -110,13 +110,15 @@ function renderBlock(id, rows) {
   rows.forEach(row => addRow(list, row));
 }
 
-// Termine aus dem Kalender (Funktion „Termine“): nächster Termin und nächster Bewerb
+// Termine aus dem Kalender (Funktion „Termine“): die nächsten der Reihe nach; „Aus“: nur die Überschrift
 function renderAppointments() {
   const rows = homeAppointmentRows();
   byId('homeAppointments').classList.toggle('hidden', !rows);
   const list = byId('homeAppointmentsList');
+  const off = !store.homeOptions.appointments;
+  list.classList.toggle('hidden', off);
   list.replaceChildren(...(rows || []).map(createAppointmentRow));
-  if (rows && !rows.length) addRow(list, { left: leftCell(), title: 'Keine kommenden Termine', subtitle: appointmentsEmptyText(), wrap: true, onClick: () => switchView('backup:feature-appointments') });
+  if (rows && !rows.length && !off) addRow(list, { left: leftCell(), title: 'Keine kommenden Termine', subtitle: appointmentsEmptyText(), wrap: true, onClick: () => switchView('backup:feature-appointments') });
 }
 
 // Tagebuch: die neuesten Einträge

@@ -41,11 +41,11 @@ Details: [docs/Speicherkonzept.md](docs/Speicherkonzept.md); Performance bei vie
 ## Funktionen
 
 Beim Start erscheint ein **Home-Screen**: oben groß **Erfassen** (mit der Funktion „Ballistik“ daneben **Ballistik**), mit der Funktion „Termine“
-darunter der nächste **Termin** und der nächste Bewerb, dann drei
+darunter die nächsten **Termine** der Reihe nach, dann drei
 Blöcke mit gleich aufgebauten Zeilen: **Tagebuch** (die neuesten Einträge, antippen öffnet den Eintrag, „Zurück“ führt zur
 Startseite), **Analyse** (zuletzt geschossene Disziplinen ab 6 Einträgen mit Kurve, Ø der letzten Einträge und Ø davor, antippen
 öffnet die Disziplin; hat noch keine so viele Einträge mit Treffern, steht dort ein Hinweis, was dafür fehlt) und **Nachweis · 12 Monate** (Einträge, Schuss und Termine mit Balken je Monat, Ø im Monat und Summe über
-alle Jahre). „Alle ›“ öffnet den jeweiligen Bereich; die Überschriften stehen deshalb immer da, auch ohne Einträge. Wie viele Zeilen Tagebuch und Analyse
+alle Jahre). „Alle ›“ öffnet den jeweiligen Bereich; die Überschriften stehen deshalb immer da, auch ohne Einträge. Wie viele Zeilen Termine, Tagebuch und Analyse
 zeigen (Aus, 1, 3, 5), steht unter **Einstellungen → Startseite** (`homeOptions`, mit Cloud-Abgleich und Backup; „Aus“: nur die Überschrift). Darunter
 **Verwalten** (Stammdaten, Einstellungen) mit Abzeichen „⚠ Reinigung“ und „⚠ Backup“; eine fällige Behörden-Frist zeigt das Symbol im App-Kopf. Eine Navigationsleiste gibt es nicht – das Logo links oben
 führt aus jedem Bereich zurück zum Home-Screen (mehr Platz für die Inhalte). Die Zurück-Taste des Handys bzw.
@@ -232,7 +232,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   erinnert wird im Kalender. Titel `Typ - Schießstand - Name` (nur die ersten beiden „ - “ trennen), Typ = Training, Bewerb,
   Weiterbildung, Siegerehrung, DryFire oder **Veranstaltung** (Weihnachtsfeier, Reinigungstag …: steht nur da, startet keinen Eintrag,
   der Ort darf frei sein), Schießstand als Kürzel oder Name, statt des Stands auch der ganze Schlüssel
-  (`Training - CS2-K-FSV-25-P10`). Bei Weiterbildung, DryFire und Siegerehrung darf der Stand fehlen (`Weiterbildung - Jagdkurs`). Unbekanntes wird mit Hinweis gezeigt. Startseite: nächster Termin und nächster Bewerb, „Alle ›“ öffnet
+  (`Training - CS2-K-FSV-25-P10`). Bei Weiterbildung, DryFire und Siegerehrung darf der Stand fehlen (`Weiterbildung - Jagdkurs`). Unbekanntes wird mit Hinweis gezeigt. Startseite: die nächsten Termine (Anzahl einstellbar), „Alle ›“ öffnet
   die Liste nach Monaten (400 Tage voraus). Ein Termin startet den Eintrag mit Tag, Art, Stand und Name, mit Schlüssel auch Waffe, Kaliber,
   Distanz und Wertungsmodus; am Tag selbst gleich aus der Zeile, danach öffnet sie den Eintrag. **Notiz des Termins:** Jeder Eintrag ist ein
   durchgängiger Schlüssel mit Ablauf (`CS2-K-FSV-25-P10-3x10` = Runden x Schuss, IPSC `CS2-K-FSV-IPMI-8+4` = Papier + Stahl; der Ablauf darf

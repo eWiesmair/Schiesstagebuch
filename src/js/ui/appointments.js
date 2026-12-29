@@ -5,7 +5,7 @@
 // nur ein Zwischenspeicher dieses Geräts (Meta appointmentsCache), jedes Gerät holt sie selbst.
 import {
   APPOINTMENT_DAYS, buildCalendarInstructions, createStateFromAppointment, describeAppointment, describeDaysUntil, describePlannedEntry, EVENT_TYPE, findSessionForAppointment,
-  homeAppointments, normalizeCalendarUrl, sanitizeAppointments, upcomingAppointments
+  normalizeCalendarUrl, sanitizeAppointments, upcomingAppointments
 } from '../core/appointments.js';
 import { dbGetMeta } from '../core/db.js';
 import { describeCard } from '../core/cards.js';
@@ -260,10 +260,10 @@ function appointmentRow(a) {
   };
 }
 
-/** Zeilen der Startseite: null = Funktion aus; [] = keine Termine (Hinweis in emptyText) */
+/** Zeilen der Startseite: die nächsten Termine der Reihe nach, so viele wie eingestellt; null = Funktion aus; [] = keine Termine (Hinweis in emptyText) */
 export function homeAppointmentRows() {
   if (!store.appointmentsEnabled) return null;
-  return homeAppointments(listAppointments()).map(appointmentRow);
+  return listAppointments().slice(0, store.homeOptions.appointments).map(appointmentRow);
 }
 
 /** Hinweis, wenn keine Termine da sind */

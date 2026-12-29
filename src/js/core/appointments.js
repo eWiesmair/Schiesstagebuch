@@ -89,13 +89,6 @@ export function describeAppointment(raw, codes, refs) {
 /** Termine ab heute (day: JJJJ-MM-TT), auch schon begonnene von heute */
 export const upcomingAppointments = (list, day) => (list || []).filter(e => e.date >= day);
 
-/** Startseite: nächster Termin und dazu der nächste Bewerb, falls das ein anderer ist. list: verstanden, sortiert, ab heute */
-export function homeAppointments(list) {
-  const next = list[0];
-  const competition = list.find(e => e.type === 'competition');
-  return [next, competition !== next ? competition : null].filter(Boolean);
-}
-
 /** Tage von day bis zum Termin: „Heute“, „Morgen“, „in 4 Tagen“ */
 export function describeDaysUntil(date, day) {
   const days = Math.round((Date.parse(date) - Date.parse(day)) / MS_DAY);

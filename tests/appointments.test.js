@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildCalendarInstructions, createStateFromAppointment, describeAppointment, describeDaysUntil, describePlannedEntry, entryName, findSessionForAppointment, homeAppointments,
+  buildCalendarInstructions, createStateFromAppointment, describeAppointment, describeDaysUntil, describePlannedEntry, entryName, findSessionForAppointment,
   normalizeCalendarUrl, sanitizeAppointments, sanitizeCalendarSource, upcomingAppointments
 } from '../src/js/core/appointments.js';
 import { sanitizeShortCodes } from '../src/js/core/shortCodes.js';
@@ -56,10 +56,10 @@ describe('Titel des Termins', () => {
 
 describe('Auswahl und Anzeige', () => {
   const list = [event('Training - FSV', { id: 'a', date: '2026-12-24' }), event('Training - FSV', { id: 'b', date: '2026-12-25' }), event('Bewerb - FSV - X', { id: 'c' }), event('Bewerb - FSV - Y', { id: 'd' })];
-  const next = (from) => homeAppointments(upcomingAppointments(list, from).map(e => describeAppointment(e, codes, refs))).map(e => e.id);
-  it('Startseite: nächster Termin und nächster Bewerb, falls ein anderer', () => {
-    expect(next('2026-12-25')).toEqual(['b', 'c']);
-    expect(next('2026-12-26')).toEqual(['c']);
+  const next = (from) => upcomingAppointments(list, from).map(e => e.id);
+  it('kommende Termine: ab dem Tag selbst, der Reihe nach, jede Art', () => {
+    expect(next('2026-12-25')).toEqual(['b', 'c', 'd']);
+    expect(next('2026-12-26')).toEqual(['c', 'd']);
     expect(next('2028-01-01')).toEqual([]);
   });
   it('Tage bis zum Termin', () => {
