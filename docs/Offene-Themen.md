@@ -18,6 +18,8 @@ Stand: 2026-12-29. Es ist kein konkreter Fehler bekannt.
 | IPSC-Stages | Eingabe je Stage am Stand (Größe der Felder, Zurück-Taste führt zur Liste), Ergebnisbild eines ganzen Matches |
 | Link von der Uhr | Auf dem iPhone öffnet ein Link immer Safari; eine App auf dem Startbildschirm hat dort ein eigenes Tagebuch. Android: Öffnet er die installierte App? Aus der Uhr heraus erst mit der Uhr-App prüfbar |
 | KI-Auftrag (#291) | neuer Text, nur am Aufbau geprüft: mit 2–3 echten Fotos gegen den alten vergleichen, auch ein unbrauchbares Foto (soll ohne Link zurückkommen). Vor dem Verteilen der App |
+| Termine (#277, #279) | Notiz am echten Kalender: Neujahrsschießen zeigt zwei Einträge, Training „Statisch“ drei (KI-Auftrag neu kopieren); nach Aktualisieren aller Geräte „GroßkaliberCup - Runde 1“ (`2x30`) ohne Hinweis |
+| Ballistik-Rechner (#300, #304) | ohne Scrollen bis zum Absehen, „Details“, Steiner 4A-I: Zeichnung gegen das Glas (Bedeutung der Abdeckmaße A/B/W/D angenommen) |
 | Scheibenkarten, Kürzel am Foto | Größe passt (Probedruck des Nutzers 2026-12-26); fünfteiliges Kürzel ist kleiner gedruckt: Liest die KI es am Foto sicher? |
 
 Am Handy (Android) geprüft und in Ordnung (Nutzer 2026-12-25): „Wetter holen“, PNG teilen, Zurück-Taste, Datensatz-Seite,

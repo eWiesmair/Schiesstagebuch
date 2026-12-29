@@ -14,7 +14,7 @@ import { bindDopeEvents } from './ballistics/dope.js';
 import { bindDopeCardEvents } from './ballistics/dopeCardExport.js';
 import { bindReticleEvents } from './ballistics/reticle.js';
 import { bindTruingEvents } from './ballistics/truing.js';
-import { renderBallisticsView } from './ballistics/view.js';
+import { renderBallisticsView, toggleResultDetails } from './ballistics/view.js';
 import { bindWatchCopyEvents } from './ballistics/watchCopy.js';
 import { bindWeatherEvents } from './ballistics/weatherDialog.js';
 import { comboRefs } from './comboStore.js';
@@ -97,6 +97,10 @@ export function bindBallisticsEvents() {
     state.humidity = null;
     state.weatherAt = null;
   }));
+  // Ergebnis: „Details ▾“ bzw. Tippen auf einen Kasten klappt die Details auf und zu (nur wenn es welche gibt)
+  byId('balOut').addEventListener('click', (e) => {
+    if (byId('btnBalDetails') && e.target.closest('[data-result], #btnBalDetails')) toggleResultDetails();
+  });
   byId('balMode').addEventListener('click', (e) => {
     const b = e.target.closest('[data-mode]');
     const combo = currentCombo();

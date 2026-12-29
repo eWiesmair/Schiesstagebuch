@@ -24,12 +24,12 @@ describe('Absehen und Ausgabe-Art', () => {
     expect(opticReticle(CUSTOM_MOA)).toMatchObject({ name: 'Eigenes', unit: 'moa', holdMarks: null });
   });
 
-  it('Entscheidung 2A: Kappe + Haltemarken → Absehen, sonst Turm; ohne Haltemarken nur Turm', () => {
+  it('Entscheidung 2A: Kappe + Haltemarken → Absehen, sonst Turm; 4A-I (ohne Marken, frei halten) Turm oder Absehen', () => {
     expect(defaultMode(CONSTANTINE)).toBe('reticle');
     expect(defaultMode(PARAGON)).toBe('turret');
     expect(defaultMode(RANGER)).toBe('turret');
     expect(defaultMode(CUSTOM_MOA)).toBe('turret');
-    expect(availableModes(RANGER)).toEqual(['turret']);
+    expect(availableModes(RANGER)).toEqual(['turret', 'reticle']);
     expect(availableModes(PARAGON)).toEqual(['turret', 'reticle', 'combined']);
     expect(availableModes(CUSTOM_MOA)).toEqual(['turret', 'reticle', 'combined']);
   });
@@ -68,7 +68,9 @@ describe('SFP-Umrechnung', () => {
     expect(reticleFactor(PARAGON, 10)).toEqual({ factor: 1, exact: true });
     expect(reticleFactor(PARAGON, 5)).toEqual({ factor: 0.5, exact: true });
     expect(reticleFactor(PARAGON, 15).factor).toBeCloseTo(1.5);
-    expect(reticleFactor(RANGER, 6)).toEqual({ factor: 1, exact: false });
+    // 4A-I frei halten: echter Winkel bei jeder Vergrößerung; eigenes SFP-Absehen ohne Kalibrier-Vergrößerung ungenau
+    expect(reticleFactor(RANGER, 6)).toEqual({ factor: 1, exact: true });
+    expect(reticleFactor({ ...PARAGON, reticleId: null, calibrationMag: null }, 6)).toEqual({ factor: 1, exact: false });
   });
 
   it('Paragon bei 5×: 2,0 mrad wahre Korrektur → Ablesung 1,0 Strich', () => {
@@ -131,8 +133,12 @@ describe('Turm, kombiniert, Richtungen', () => {
     expect(low.warnings.join(' ')).not.toContain('Zero-Stop');
   });
 
-  it('Absehen ohne Haltemarken: Wunsch „Absehen“ wird Turm', () => {
-    expect(holdOutput({ range: 100, upMrad: 1, rightMrad: 0 }, RANGER, { mode: 'reticle' }).mode).toBe('turret');
+  it('4A-I ohne Marken: Wunsch „Kombiniert“ wird Turm; „Absehen“ hält frei im echten Winkel ohne Warnung', () => {
+    expect(holdOutput({ range: 100, upMrad: 1, rightMrad: 0 }, RANGER, { mode: 'combined' }).mode).toBe('turret');
+    const o = holdOutput({ range: 300, upMrad: 1.6, rightMrad: 0.2 }, RANGER, { mode: 'reticle', mag: 6 });
+    expect(o).toMatchObject({ mode: 'reticle', factor: 1, warnings: [] });
+    expect(o.elevation).toMatchObject({ kind: 'reticle', value: 1.6, bdc: null });
+    expect(o.elevation.cm).toBeCloseTo(48);
   });
 });
 
@@ -238,7 +244,7 @@ describe('gemerkte Eingaben', () => {
   it('Standard ohne Daten; Werte im Bereich, Unbekanntes fällt weg', () => {
     expect(sanitizeCalcState(null)).toEqual({
       comboId: '', distanceM: null, windSpeed: 0, windClock: 3, tempC: null, pressureHpa: null, humidity: null,
-      weatherAt: null, weatherConsent: false, lookAngleDeg: 0, azimuthDeg: null, latitudeDeg: null, modes: {}, mags: {}, clicks: {}, retLabels: 'real', retNight: false, grids: {}
+      weatherAt: null, weatherConsent: false, lookAngleDeg: 0, azimuthDeg: null, latitudeDeg: null, modes: {}, mags: {}, clicks: {}, retLabels: 'real', retNight: true, grids: {}
     });
     const s = sanitizeCalcState({
       comboId: 'cmb_1', distanceM: 150, windSpeed: 4.5, windClock: 9, tempC: -5, pressureHpa: 960, lookAngleDeg: 99,
@@ -247,7 +253,9 @@ describe('gemerkte Eingaben', () => {
       clicks: { cmb_1: 30, cmb_2: -4, cmb_3: 'x' }, retLabels: 'print', retNight: true,
       extra: 1
     });
-    expect(sanitizeCalcState({ retLabels: 'quatsch', retNight: 'ja' })).toMatchObject({ retLabels: 'real', retNight: false });
+    // Nacht im Vollbild ist Standard (Nutzer 2026-12-29, E3 A): nur ausdrücklich false schaltet sie aus
+    expect(sanitizeCalcState({ retLabels: 'quatsch', retNight: 'ja' })).toMatchObject({ retLabels: 'real', retNight: true });
+    expect(sanitizeCalcState({ retNight: false })).toMatchObject({ retNight: false });
     expect(sanitizeCalcState({ humidity: 120, weatherAt: '14:30', weatherConsent: 'ja' })).toMatchObject({ humidity: null, weatherAt: null, weatherConsent: false });
     expect(s).toEqual({
       comboId: 'cmb_1', distanceM: 150, windSpeed: 4.5, windClock: 9, tempC: -5, pressureHpa: 960, humidity: 82,

@@ -344,17 +344,21 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   4 = 1,63 · 5 = 2,76 · 6 = 4,25 · 7 = 5,56 · 8 = 7,33 mil) oder **Kombiniert** (feste bzw. höchstens so viele
   **Turm-Klicks** wie eingestellt – Start: alle nötigen, gemerkt je Kombination –, Rest der Höhe und Wind im Absehen;
   mit Zero-Stop höchstens bis zum Anschlag); voreingestellt nach der Optik:
-  Türme mit Kappe und Absehen mit Haltemarken → Absehen, sonst Turm, Absehen ohne Haltemarken (4A-I) nur Turm.
-  Bei Turm zwei Kästen (Höhe/Seite), bei Absehen und Kombiniert eine große Zeile („Marke 3,1 · 0,6 links“ bzw.
+  Türme mit Kappe und Absehen mit Haltemarken → Absehen, sonst Turm; Jagdabsehen ohne Haltemarken (4A-I) Turm oder Absehen (frei halten), nie Kombiniert.
+  Bei Turm zwei Kästen (Höhe/Seite, „▲ 30 Klicks“), bei Absehen und Kombiniert eine große Zeile („Marke 3,1 · 0,6 links“ bzw.
   „▲ 30 Kl. + Marke 1,3 · 0,6 L“), beim Absehen darunter der Treffer ohne Korrektur („112 cm zu tief, 2 cm zu weit rechts“).
+  Zu sehen sind zuerst nur Überschrift und große Zeile; **Details ▾** (bzw. Tippen auf den Kasten) zeigt die Zeilen darunter
+  (bei jedem App-Start zugeklappt, Zero-Stop-Rest bleibt immer stehen).
   Bei seitlichem Versatz in allen drei Modi die Ursache: „Grund seitlich: Wind 0, Drall 2 cm rechts, Coriolis 1 cm rechts“, ab
   0,05 mrad auch „Grund Höhe: Sprung 5 cm tief, Coriolis 3 cm hoch“ (Lage des Treffers). SFP: **Vergrößerung** unter dem Absehen per Schnellwahl
   aus dem Bereich der Optik in einer Reihe (Kalibrierung markiert) mit der Zeile „1 Strich = … mrad · … cm/100 m · Skala unten bis …“;
   eingeklappt „Feinstellung und SFP-Tabelle“ mit ±0,5, Regler und der **SFP-Tabelle** (echter Wert der Striche 1–10 je Vergrößerung, Spaltenkopf setzt die Vergrößerung).
-  In allen drei Modi zeigt eine **Absehen-Grafik** (groß; am PC links fest neben den Eingaben) das echte Absehen
+  In allen drei Modi zeigt eine **Absehen-Grafik** (immer sichtbar; am PC links fest neben den Eingaben) das echte Absehen
   (VPA-2 nach der Werkszeichnung wie die Vorlage: Mitte offen mit Leuchtpunkt, Zahlen rechts der Achse, 0,2-mil-Striche
   zwischen den Wind-Punkten ab dem 2. Punkt, Balken 1 mil nach der Skala; VCO-1 komplett mit Hufeisen, Stamm,
-  Fallpunkten 4–8 und Wind-Punkten, Seitenskala 3–10 mil, Entfernungsmesser für 45 cm Schulterbreite und 1×-Ring; eigenes
+  Fallpunkten 4–8 und Wind-Punkten, Seitenskala 3–10 mil, Entfernungsmesser für 45 cm Schulterbreite und 1×-Ring; 4A-I
+  nach den Abdeckmaßen der Anleitung mit feinem Kreuz, drei Balken und Leuchtpunkt – SFP ohne Marken: die Schnellwahl
+  3×–18× (Start 18×) verschiebt nur die Balkenspitzen („Balkenspitzen bei 4,0 mrad“), die Haltewerte bleiben gleich; eigenes
   Absehen als beschriftetes Hilfsraster in mrad/MOA) mit einem **X** und Schildern im Bild: Absehen = „Marke …“ am X
   (Fall → unter der Mitte, Wind von rechts → links); Kombiniert = grüner Kreis „Turm ▲ n Kl.“ in der Mitte, X für den
   Rest, grau „ohne Korrektur“ mit Linie; Turm = X in der Mitte mit den Klicks und grau „ohne Korrektur“. VPA-2 schreibt
@@ -362,10 +366,11 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   die Beschriftung folgt diesem Schalter: bei „echte mrad“ nennen große Zeile, Schild am X und Bildunterschrift die
   Marke in echten mrad (Strich-Ablesung dazu, z. B. „Marke 2,1 mrad“ · „Strich 3,2“), bei „Aufdruck“ in Strichen
   („Marke 3,2“ · „3,2 Striche unter der Mitte“); die Zahlen stehen mittig neben ihrem Strich und über dem X, das X liegt hinter den Strichen, das Schild steht links der Achse.
-  **Nacht** zeigt dunkles Glas mit hellen Strichen (beides gemerkt auf dem Gerät). Ansicht VPA-2: **Haltebereich**
-  (ganzer Vorhalte-Baum), **Strichplatte**, **Gesamt**, **Mitte**. Liegt der Haltepunkt außerhalb der Teilung: X rot am
+  Im Rechner steht das Absehen immer im Haltebereich und in **Nacht** (dunkles Glas, helle Striche), ohne Knöpfe; die Knöpfe
+  gibt es im Vollbild „Groß“: Zahlen echte mrad/Aufdruck (gilt auch im Rechner), Nacht/Tag (nur Vollbild, Standard Nacht,
+  beides gemerkt auf dem Gerät) und die Ansicht VPA-2: **Haltebereich** (ganzer Vorhalte-Baum), **Strichplatte**, **Gesamt**, **Mitte**. Liegt der Haltepunkt außerhalb der Teilung: X rot am
   Rand mit Pfeil und Hinweis „passt bis 11,5×“ bzw. „ab 20 Klicks am Turm“ („Kombiniert“). Bei FFP-Optiken mit Sehfeld
-  im Katalog (Constantine, 4,5 m/100 m bei 8× laut Hersteller) wählt
+  im Katalog (Constantine, 4,5 m/100 m bei 8× laut Hersteller) wählt im Vollbild
   **Ansicht „Auto · 1× · 2× · 4× · 6× · 8×“** den Ausschnitt wie im Glas (Auto = um das X); die Haltewerte bleiben gleich,
   die Ansicht gilt nur für die laufende Sitzung. Antippen bzw. „Groß“ öffnet das Vollbild (zwei Finger zoomen, ziehen verschiebt, Doppeltipp zeigt
   alles, + / −, Vergrößerung; Zurück-Taste und Escape schließen). Die Optik-Stammdaten zeigen das gewählte Absehen als Vorschau.

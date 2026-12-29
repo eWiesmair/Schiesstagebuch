@@ -95,7 +95,11 @@ export const RETICLES = [
     focalPlane: 'sfp',
     calibrationMag: null,
     holdMarks: false,
-    // Abdeckmaße in cm auf 100 m bei der kleinsten / größten Vergrößerung der Ranger 6 3-18x56
+    // Ohne Haltemarken, aber frei halten erlaubt (Nutzer 2026-12-29, E4 A): Modus „Absehen“ zeigt das X frei im Absehen
+    // in echten mrad (wie beim VEP-CDR), Kombiniert bleibt aus
+    freeHold: true,
+    // Abdeckmaße in cm auf 100 m bei der kleinsten / größten Vergrößerung der Ranger 6 3-18x56 (Anleitung). Gedeutet als
+    // A = feiner Strich, B = dicker Balken, W = Abstand der Balkenspitzen, D = Leuchtpunkt (SFP: ~ 1 / Vergrößerung)
     subtensions: { mags: [3, 18], cm100: { A: [2.5, 0.42], B: [12.0, 2.0], W: [480, 80], D: [2.2, 0.4] } },
     note: 'Jagdabsehen ohne Haltemarken, Leuchtpunkt'
   }
