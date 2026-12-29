@@ -1,5 +1,5 @@
 // Schusstafel zum Mitnehmen (Phase 2, Entscheidung 5A): als Bild (PNG) zum Teilen und als Druckblatt.
-// Kopf mit Kombination, Fleck, Wetter, Wind, Winkel und Datum; Zusatzspalte „je 1 m/s“ = Seitenwinkel
+// Kopf mit Kombination, Fleck, Wetter, Wind, Winkel, Schussrichtung/Breitengrad (Erddrehung) und Datum; Zusatzspalte „je 1 m/s“ = Seitenwinkel
 // für 1 m/s Wind voll von der Seite (3 bzw. 9 Uhr), damit man bei Windwechsel am Stand nachrechnen kann.
 import { measureWith, wrapText } from '../canvas/text.js';
 import { holdOutput, opticReticle, windText } from './hold.js';
@@ -32,7 +32,7 @@ export function dopeTableRow(row, optic) {
  * rows: Zeilen von computeShots mit dem eingestellten Wind; calm: ohne Wind; perMs: 1 m/s von 3 Uhr –
  * alle drei für dieselben ranges. „je 1 m/s“ = |perMs − calm| (nur der Wind, ohne Drall-Abdrift).
  */
-export function buildDopeCard({ title, zeroM = null, trued = null, weather, wind, lookAngleDeg = 0, date, optic = null, ranges, rows, calm, perMs }) {
+export function buildDopeCard({ title, zeroM = null, trued = null, weather, wind, lookAngleDeg = 0, direction = '', date, optic = null, ranges, rows, calm, perMs }) {
   const unit = opticUnit(optic);
   const u = unitShort(unit);
   const w = weather || {};
@@ -43,6 +43,7 @@ export function buildDopeCard({ title, zeroM = null, trued = null, weather, wind
       + (w.source === 'zero' ? ' (Fleck-Wetter)' : w.source === 'online' && w.at ? ` (Open-Meteo.com ${w.at})` : ''),
     wind.speed > 0 ? `Wind ${windText(wind.speed, wind.clock)}` : 'kein Wind',
     lookAngleDeg ? `Winkel ${formatFixed(lookAngleDeg, 0)}°` : null,
+    direction || null, // z. B. „Richtung O 92° · 48° N“
     formatShortDate(toIsoDate(date))
   ].filter(Boolean);
 

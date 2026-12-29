@@ -1,5 +1,6 @@
 // Flugbahn als Punktmasse: Luftwiderstand über Normtabelle (G1/G7) und ballistischen Koeffizienten,
-// Schwerkraft, Wind, Schusswinkel; Integration nach Runge-Kutta (4. Ordnung) in festen Zeitschritten.
+// Schwerkraft, Wind, Schusswinkel, auf Wunsch Erddrehung (Coriolis); Integration nach Runge-Kutta (4. Ordnung)
+// in festen Zeitschritten.
 //
 // Koordinaten: Ursprung Laufmündung, x waagrecht in Schussrichtung, y nach oben, z nach rechts.
 // Die Visierlinie beginnt in Visierhöhe über der Seelenachse und ist um den Schusswinkel geneigt.
@@ -7,6 +8,8 @@ import { airDensity, speedOfSound } from './atmosphere.js';
 import { dragCoefficient, dragTableFor } from './dragTables.js';
 
 export const GRAVITY = 9.80665;
+// Winkelgeschwindigkeit der Erde (rad/s, Sterntag)
+export const EARTH_OMEGA = 7.2921159e-5;
 // BC in lb/in² → kg/m²
 const BC_TO_KG_M2 = 0.45359237 / (0.0254 * 0.0254);
 const DEFAULT_STEP_S = 0.0005;
@@ -26,19 +29,36 @@ export function windVector(wind) {
 }
 
 /**
+ * Erddrehung im Koordinatensystem der Flugbahn (x Schussrichtung waagrecht, y oben, z rechts), rad/s.
+ * coriolis: { latitudeDeg (+ = Nord), azimuthDeg (Schussrichtung, 0 = Nord, 90 = Ost; null = unbekannt) }.
+ * Ohne Schussrichtung zählt nur der senkrechte Anteil: Er lenkt seitlich ab, unabhängig von der Richtung
+ * (Nordhalbkugel nach rechts). null = ohne Erddrehung.
+ */
+export function earthRotation(coriolis) {
+  if (!coriolis || !Number.isFinite(coriolis.latitudeDeg)) return null;
+  const lat = rad(coriolis.latitudeDeg);
+  const vertical = EARTH_OMEGA * Math.sin(lat);
+  if (!Number.isFinite(coriolis.azimuthDeg)) return [0, vertical, 0];
+  const az = rad(coriolis.azimuthDeg);
+  const north = EARTH_OMEGA * Math.cos(lat);
+  return [north * Math.cos(az), vertical, -north * Math.sin(az)];
+}
+
+/**
  * Eine Flugbahn rechnen und an den gewünschten Entfernungen (entlang der Visierlinie, in m) auswerten.
  * opts: { v0, bc, dragModel, elevation (rad, Seelenachse gegen Visierlinie), sightHeight (m), lookAngle (rad),
- *         weather, wind, ranges: number[], step }
+ *         weather, wind, coriolis (siehe earthRotation, leer = ohne), ranges: number[], step }
  * Liefert je Entfernung { range, time, velocity, mach, up, right } – up/right = Lage des Geschosses zur
  * Visierlinie in m (positiv = oberhalb/rechts); null, wenn die Entfernung nicht erreicht wird.
  */
 export function flyTrajectory(opts) {
-  const { v0, bc, dragModel, elevation = 0, sightHeight = 0, lookAngle = 0, weather, wind, ranges = [], step = DEFAULT_STEP_S } = opts;
+  const { v0, bc, dragModel, elevation = 0, sightHeight = 0, lookAngle = 0, weather, wind, coriolis = null, ranges = [], step = DEFAULT_STEP_S } = opts;
   const table = dragTableFor(dragModel);
   const rho = airDensity(weather);
   const sound = speedOfSound(weather);
   const k = (rho * Math.PI) / (8 * bc * BC_TO_KG_M2);
   const [wx, wy, wz] = windVector(wind);
+  const omega = earthRotation(coriolis);
   const ux = Math.cos(lookAngle);
   const uy = Math.sin(lookAngle);
   // Visierlinie: Richtung u, Startpunkt s0 (senkrecht zur Visierlinie um die Visierhöhe versetzt)
@@ -53,7 +73,15 @@ export function flyTrajectory(opts) {
     const rz = vz - wz;
     const speed = Math.hypot(rx, ry, rz);
     const f = k * dragCoefficient(table, speed / sound) * speed;
-    return [-f * rx, -f * ry - GRAVITY, -f * rz];
+    const a = [-f * rx, -f * ry - GRAVITY, -f * rz];
+    if (!omega) return a;
+    // Coriolis-Beschleunigung −2 Ω × v (Geschwindigkeit über Grund)
+    const [ox, oy, oz] = omega;
+    return [
+      a[0] - 2 * (oy * vz - oz * vy),
+      a[1] - 2 * (oz * vx - ox * vz),
+      a[2] - 2 * (ox * vy - oy * vx)
+    ];
   };
 
   const launch = lookAngle + elevation;

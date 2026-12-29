@@ -316,10 +316,16 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
 - **Ballistik** (nur mit der Funktion „Ballistik“; Kachel neben Erfassen auf der Startseite, ohne Kombination führt sie zu Stammdaten →
   Kombinationen) – **Rechner**: Kombination wählen, Entfernung (Zahl mit − / + und Schnellwahl aus dem Tafel-Raster),
   Wind in m/s mit Richtung als Uhrzeit (3 Uhr = von rechts), Wetter (Temperatur, Luftdruck am Ort, Luftfeuchte; Start mit dem
-  Fleck-Wetter) und Schusswinkel. **Wetter abrufen** (nur auf Knopfdruck): beim ersten Mal ein Hinweis, dann Standort des
+  Fleck-Wetter) und Schusswinkel. **Erddrehung (Coriolis)**: im Wetter-Block **Schussrichtung** (Schnellwahl N … NW, Grad-Feld
+  oder **Mit Kompass messen**: Handy flach, Oberkante zum Ziel, Live-Anzeige, „Übernehmen“ nur flach gehalten; ohne Kompass bzw.
+  Freigabe ein Hinweis) und **Breitengrad** auf ganze Grad (N/S, **vom Standort** ohne Übertragung; leer = ohne Coriolis,
+  ohne Schussrichtung nur seitlich). Gerechnet in der Flugbahn (−2 Ω × v), auf der Fleck-Entfernung 0. **Aerodynamischer
+  Sprung** bei Seitenwind nach Litz (aus Sg und Geschosslänge, nur mit Drall-Angaben; Rechtsdrall + Wind von rechts = tiefer;
+  bei KK bzw. unter Schall mit Hinweis „nur genähert“). **Wetter abrufen** (nur auf Knopfdruck): beim ersten Mal ein Hinweis, dann Standort des
   Handys, auf 2 Nachkommastellen (~1 km) gerundet an den freien Wetterdienst Open-Meteo; Anzeige von Temperatur, Luftdruck
   am Ort, Feuchte und Wind in 10 m Höhe (Stärke, Himmelsrichtung, Böen) – „Übernehmen“ setzt Temperatur, Luftdruck und
-  Feuchte, die Windstärke nur per Haken (die Richtung bleibt an der Uhr). Der Ort wird nicht gespeichert; ohne Freigabe,
+  Feuchte und den Breitengrad (ganze Grad), die Windstärke nur per Haken; mit Schussrichtung zusätzlich per Haken die Windrichtung
+  als Uhrzeit („kommt etwa von 3 Uhr“). Der Ort wird nicht gespeichert; ohne Freigabe,
   ohne Netz oder nach 10 s ein Hinweis, die Felder bleiben. Ausgabe **Turm** (Klicks ▲/▼ und R/L, Winkel, cm), **Absehen** (Haltepunkt; bei SFP
   für die eingestellte Vergrößerung umgerechnet, Start bei der Kalibrier-Vergrößerung; bei Fallpunkt-Absehen wie VCO-1
   der nächste Punkt plus Rest – VCO-1 nach der Maßzeichnung des Herstellers: 0,7 mil = Querstrich ohne Zahl, Fallpunkte
@@ -329,7 +335,8 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Türme mit Kappe und Absehen mit Haltemarken → Absehen, sonst Turm, Absehen ohne Haltemarken (4A-I) nur Turm.
   Bei Turm zwei Kästen (Höhe/Seite), bei Absehen und Kombiniert eine große Zeile („Marke 3,1 · 0,6 links“ bzw.
   „▲ 30 Kl. + Marke 1,3 · 0,6 L“), beim Absehen darunter der Treffer ohne Korrektur („112 cm zu tief, 2 cm zu weit rechts“).
-  Bei seitlichem Versatz in allen drei Modi die Ursache: „Grund seitlich: Wind 0, Drall 2 cm rechts“. SFP: **Vergrößerung** per Schnellwahl aus dem Bereich der
+  Bei seitlichem Versatz in allen drei Modi die Ursache: „Grund seitlich: Wind 0, Drall 2 cm rechts, Coriolis 1 cm rechts“, ab
+  0,05 mrad auch „Grund Höhe: Sprung 5 cm tief, Coriolis 3 cm hoch“ (Lage des Treffers). SFP: **Vergrößerung** per Schnellwahl aus dem Bereich der
   Optik (Kalibrierung markiert), ±0,5 und Regler, dazu „1 Strich = … mrad“, „auf 100 m“ und „Skala unten bis …“ sowie
   eine einklappbare **SFP-Tabelle** (echter Wert der Striche 1–10 je Vergrößerung, Spaltenkopf setzt die Vergrößerung).
   In allen drei Modi zeigt eine **Absehen-Grafik** (groß; am PC links fest neben den Eingaben) das echte Absehen
@@ -358,7 +365,8 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Fleck (bis 75 m: 25–200 m alle 25 m, sonst 100–600 m alle 50 m; von/bis/Schritt änderbar, je Kombination), Höhe und
   Seite in mrad/MOA mit Klicks, Geschwindigkeit und Energie für den eingegebenen Wind und das Wetter; Antippen übernimmt
   die Entfernung. **Bild teilen** (Handy: Teilen-Menü, PC: PNG-Download) und **Drucken** (Kartengröße oben auf A4, mit
-  Schnittkante) geben die Tafel mit Kopfzeile (Kombination, Fleck, Wetter samt Quelle, Wind, Winkel, Datum) und der
+  Schnittkante) geben die Tafel mit Kopfzeile (Kombination, Fleck, Wetter samt Quelle, Wind, Winkel, Schussrichtung und Breitengrad,
+  Datum) und der
   Zusatzspalte „je 1 m/s“ aus (Seite für 1 m/s Wind voll von der Seite, ohne Drall-Abdrift – für Windwechsel am Stand
   mal Windstärke nehmen). **Messpunkte**: „Treffer bestätigen“ speichert zur gewählten Entfernung die tatsächlich
   nötige Höhe (gedrehte Klicks bzw. Winkel, vorbelegt mit dem Rechnerwert, plus Lage der Gruppe in cm hoch/tief) samt
@@ -543,7 +551,8 @@ src/
       combos.js       Stammdaten Kombination (Ballistik): Waffe + Kaliber + Optik + Munition, Visierhöhe, Fleck, V0,
                       Messpunkte (`dope`) und Abgleich (`truing`)
       ballistics/     Rechenkern: dragTables (G1/G7-Normtabellen), atmosphere (Luftdichte, Schall), trajectory
-                      (Punktmasse, Runge-Kutta, Wind, Schusswinkel, Fleck), stability (Miller, Drall-Abdrift),
+                      (Punktmasse, Runge-Kutta, Wind, Schusswinkel, Erddrehung, Fleck), stability (Miller, Drall-Abdrift,
+                      aerodynamischer Sprung), direction (Schussrichtung, Breitengrad, Kompass-Werte, Windrichtung als Uhrzeit),
                       shots (Kombination → Korrekturen in mrad/MOA/Klicks, V, Energie; gespeicherter Abgleich), hold (Turm/Absehen,
                       SFP-Umrechnung, Fallpunkte, Verstellweg, Tafel-Raster, gemerkte Eingaben),
                       reticleDraw (Absehen als SVG mit X-Haltepunkt, Hilfsraster, Teilung),

@@ -106,6 +106,9 @@ Die Werte 2–13 sind die Rechengrundlage von `buildSetup` (`core/ballistics/sho
 und rechnet damit wie die App (`tests/ballisticsWatch.test.js`). Start-Ausgabe und Tafel-Raster kommen aus den gemerkten Eingaben des Rechners
 auf diesem Gerät. Ändert sich das Format, wird die Kennung erhöht (`STB2`) und die Uhr-App liest beide.
 
+Erddrehung (Coriolis) und aerodynamischer Sprung (App seit 2026-12-29): `STB1` bleibt. Der Sprung braucht nur die Drall-Angaben (Wert 13) und den
+Wind auf der Uhr; die Erddrehung bräuchte Breitengrad und Schussrichtung und ist auf der Uhr vorerst nicht vorgesehen (Uhr-Kompass möglich, offen).
+
 ## 6. Nicht verändert
 
 Keine neue Datenstruktur: kein Feld, kein Meta-Schlüssel, nichts in Backup oder Cloud-Abgleich. Die Uhr schickt nichts zurück.

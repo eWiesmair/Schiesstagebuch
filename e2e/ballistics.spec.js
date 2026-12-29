@@ -284,7 +284,7 @@ test('Kombination: Auswahl nach Kaliber, Kontrolltabelle, Löschhinweis – blei
 });
 
 // Stammdaten für eine KK-Kombination über die Oberfläche anlegen (Paragon aus dem Katalog, erfundene Munition)
-async function createKkCombo(page) {
+async function createKkCombo(page, { bullet = false } = {}) {
   if (await page.locator('#viewMaster').isHidden()) await openMaster(page);
   await page.click('#btnNewWeapon');
   await page.fill('#weaponFormName', 'Testbüchse KK');
@@ -309,6 +309,10 @@ async function createKkCombo(page) {
   await page.selectOption('#ammoFormVelocityUnit', 'm/s');
   await page.selectOption('#ammoFormDrag', 'kk');
   await page.fill('#ammoFormBc', '0,12');
+  if (bullet) {
+    await page.fill('#ammoFormBulletLength', '12,6');
+    await page.fill('#ammoFormBulletDiameter', '5,7');
+  }
   await page.click('#btnAmmoFormSave');
   await backToList(page);
   await openSection(page, 'masterCombos');
@@ -728,6 +732,8 @@ test('Wetter per Knopf: Hinweis beim ersten Mal, Standort gerundet, Werte übern
   expect(asked[0]).toContain('latitude=47.51&longitude=13.25');
   await expect(page.locator('#balWxBody')).toContainText('968 hPa');
   await expect(page.locator('#balWxBody')).toContainText('4,2 m/s aus WSW (250°)');
+  await expect(page.locator('#balWxBody')).toContainText('Breitengrad 48° N wird für die Erddrehung übernommen.');
+  await expect(page.locator('#balWxTakeClockWrap')).toBeHidden(); // ohne Schussrichtung keine Uhrzeit
   await expect(page.locator('#balWxBody dt', { hasText: 'Böen' }).locator('xpath=following-sibling::dd[1]')).toHaveText('7,8 m/s');
   await page.check('#balWxTakeWind');
   await page.click('#btnBalWxOk');
@@ -736,7 +742,7 @@ test('Wetter per Knopf: Hinweis beim ersten Mal, Standort gerundet, Werte übern
   await expect(page.locator('#balPressure')).toHaveValue('968');
   await expect(page.locator('#balHumidity')).toHaveValue('82');
   await expect(page.locator('#balWindSpeed')).toHaveValue('4,0');
-  await expect(page.locator('#balWeatherSummary')).toHaveText('Wetter 6 °C · 968 hPa · 82 % (online 14:30)');
+  await expect(page.locator('#balWeatherSummary')).toHaveText('Wetter 6 °C · 968 hPa · 82 % (online 14:30) · 48° N');
   await expect(page.locator('#balWeatherSource')).toContainText('Wetter von 14:30 Uhr (~1 km)');
   await expect(page.locator('#balWeatherCredit a')).toHaveAttribute('href', 'https://open-meteo.com/');
   await expect(page.locator('#balWeatherCredit')).toBeVisible();
@@ -746,7 +752,7 @@ test('Wetter per Knopf: Hinweis beim ersten Mal, Standort gerundet, Werte übern
   // gemerkt nur auf dem Gerät, ohne Standort
   await expect.poll(async () => ((await readMeta(page, 'ballisticsCalc')) || {}).humidity).toBe(82);
   const saved = await readMeta(page, 'ballisticsCalc');
-  expect(saved).toMatchObject({ tempC: 6.1, pressureHpa: 968, weatherAt: '2026-05-01T14:30', weatherConsent: true });
+  expect(saved).toMatchObject({ tempC: 6.1, pressureHpa: 968, weatherAt: '2026-05-01T14:30', weatherConsent: true, latitudeDeg: 48 });
   expect(JSON.stringify(saved)).not.toMatch(/47\.5|13\.2/);
 
   // unbrauchbare Antwort: Fehlertext, Werte bleiben; Zurück-Taste schließt den Dialog
@@ -763,8 +769,124 @@ test('Wetter per Knopf: Hinweis beim ersten Mal, Standort gerundet, Werte übern
   await expect(page.locator('#balWeatherSource')).toHaveText('Eigene Eingabe.');
   await expect(page.locator('#balWeatherCredit')).toBeHidden();
   await page.click('#btnBalZeroWeather');
-  await expect(page.locator('#balWeatherSummary')).toHaveText('Wetter 15 °C · 1013 hPa (Fleck)');
+  await expect(page.locator('#balWeatherSummary')).toHaveText('Wetter 15 °C · 1013 hPa (Fleck) · 48° N');
   await expect(page.locator('#balHumidity')).toHaveValue('0');
+});
+
+// Kompass des Handys nachstellen: Orientierungs-Ereignisse (Chrome: „deviceorientationabsolute“ mit absolute = true)
+async function compassEvent(page, alpha, { beta = 3, gamma = -2 } = {}) {
+  await page.evaluate(([a, b, g]) => {
+    ['deviceorientationabsolute', 'deviceorientation'].forEach(type => {
+      window.dispatchEvent(new DeviceOrientationEvent(type, { alpha: a, beta: b, gamma: g, absolute: true }));
+    });
+  }, [alpha, beta, gamma]);
+}
+
+test('Erddrehung und Sprung: Schussrichtung von Hand und mit dem Kompass, Breitengrad vom Standort, Windrichtung vom Wetterdienst', async ({ page, context }) => {
+  await page.route('https://api.open-meteo.com/**', route => route.fulfill({
+    status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' },
+    body: JSON.stringify({ current: { time: '2026-05-01T14:30', temperature_2m: 15, relative_humidity_2m: 50, surface_pressure: 1000, wind_speed_10m: 3, wind_direction_10m: 180, wind_gusts_10m: 5 } })
+  }));
+  await enableBallistics(page);
+  await createKkCombo(page, { bullet: true });
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await visible(page, 'viewBallistics');
+  await page.fill('#balDistance', '200');
+  await page.press('#balDistance', 'Enter');
+  await page.fill('#balWindSpeed', '3');
+  await page.press('#balWindSpeed', 'Enter');
+  await page.click('#balWeather summary');
+  // ohne Breitengrad: kein Coriolis, aber der Sprung bei Seitenwind (Rechtsdrall, Wind von rechts → tiefer)
+  await expect(page.locator('#balOut')).toContainText('Grund Höhe: Sprung');
+  await expect(page.locator('#balOut')).toContainText('tief');
+  await expect(page.locator('#balOut')).not.toContainText('Coriolis');
+  await expect(page.locator('#balNotes')).toContainText('Sprung bei Seitenwind für KK');
+  const before = await page.locator('#balTableBody').innerText();
+
+  // Breitengrad vom Standort: ganze Grad, nichts wird gesendet
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 47.6123, longitude: 13.2468 });
+  await page.click('#btnBalLatHere');
+  await expect(page.locator('#balLatitude')).toHaveValue('48');
+  await expect(page.locator('#balLatHemi [data-hemi="N"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#balWeatherSummary')).toContainText('· 48° N');
+  await expect(page.locator('#balOut')).toContainText('Coriolis');
+  await expect(page.locator('#balNotes')).toContainText('Erddrehung ohne Schussrichtung');
+
+  // Schussrichtung von Hand: Schnellwahl und Grad-Feld
+  await page.click('#balAzChips [data-azimuth="90"]');
+  await expect(page.locator('#balAzimuth')).toHaveValue('90');
+  await expect(page.locator('#balAzChips [data-azimuth="90"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#balWeatherSummary')).toContainText('Richtung O 90° · 48° N');
+  await expect(page.locator('#balNotes')).not.toContainText('Erddrehung ohne Schussrichtung');
+  await expect(page.locator('#balOut')).toContainText(/Grund Höhe: Sprung [\d,]+ cm tief, Coriolis [\d,]+ cm hoch/);
+  await expect.poll(() => page.locator('#balTableBody').innerText()).not.toBe(before);
+  await page.fill('#balAzimuth', '275');
+  await page.press('#balAzimuth', 'Enter');
+  await expect(page.locator('#balAzText')).toHaveText('° = W');
+  await expect(page.locator('#balAzChips [aria-pressed="true"]')).toHaveCount(0);
+
+  // Kompass ohne Freigabe der Bewegungssensoren: Hinweis, nichts übernommen
+  await page.click('#btnBalCompass');
+  await visible(page, 'balCompassModal');
+  await expect(page.locator('#balCompassState')).toContainText('Kompass nicht freigegeben');
+  await expect(page.locator('#btnBalCompassOk')).toBeDisabled();
+  await page.click('#btnBalCompassClose');
+  await expect(page.locator('#balCompassModal')).toBeHidden();
+
+  // mit Freigabe: Live-Wert, schräg gehalten nicht übernehmbar, flach übernehmen
+  await context.grantPermissions(['geolocation', 'accelerometer', 'gyroscope', 'magnetometer']);
+  await page.click('#btnBalCompass');
+  await visible(page, 'balCompassModal');
+  await expect(page.locator('#btnBalCompassOk')).toBeDisabled();
+  for (let i = 0; i < 4; i += 1) await compassEvent(page, 268);
+  await expect(page.locator('#balCompassValue')).toHaveText('92° O');
+  await expect(page.locator('#balCompassState')).toHaveText('Live vom Kompass des Handys');
+  await expect(page.locator('#btnBalCompassOk')).toBeEnabled();
+  await compassEvent(page, 268, { beta: 70 });
+  await expect(page.locator('#balCompassState')).toHaveText('Handy flacher halten');
+  await expect(page.locator('#btnBalCompassOk')).toBeDisabled();
+  await compassEvent(page, 268);
+  await page.click('#btnBalCompassOk');
+  await expect(page.locator('#balCompassModal')).toBeHidden();
+  await expect(page.locator('#balAzimuth')).toHaveValue('92');
+  await expect(page.locator('#balTableHead')).toContainText('Richtung O 92° · 48° N');
+
+  // ohne Kompass-Werte: Hinweis nach kurzer Zeit, Feld bleibt
+  await page.click('#btnBalCompass');
+  await expect(page.locator('#balCompassState')).toContainText('keine Kompass-Richtung', { timeout: 6000 });
+  await page.click('#btnBalCompassCancel');
+  await expect(page.locator('#balAzimuth')).toHaveValue('92');
+
+  // Wetterdienst: Wind aus Süd bei Schussrichtung 92° → etwa 3 Uhr, per Häkchen übernommen
+  await page.click('#balClock [data-clock="9"]');
+  await page.click('#btnBalFetchWeather');
+  await page.click('#btnBalWxOk'); // Hinweis zum Standort
+  await expect(page.locator('#balWxBody')).toContainText('kommt er etwa von 3 Uhr');
+  await expect(page.locator('#balWxTakeClockText')).toHaveText('Windrichtung 3 Uhr auch übernehmen');
+  await page.check('#balWxTakeClock');
+  await page.click('#btnBalWxOk');
+  await expect(page.locator('#balWxModal')).toBeHidden();
+  await expect(page.locator('#balClock [data-clock="3"]')).toHaveAttribute('aria-pressed', 'true');
+
+  // gemerkt nur auf dem Gerät: Richtung und ganze Grad, nie der Ort
+  await expect.poll(async () => ((await readMeta(page, 'ballisticsCalc')) || {}).windClock).toBe(3);
+  const saved = await readMeta(page, 'ballisticsCalc');
+  expect(saved).toMatchObject({ azimuthDeg: 92, latitudeDeg: 48 });
+  expect(JSON.stringify(saved)).not.toMatch(/47\.6|13\.2/);
+  await page.reload();
+  await page.click('#homeTileBallistics');
+  await page.click('#balWeather summary');
+  await expect(page.locator('#balAzimuth')).toHaveValue('92');
+
+  // Südhalbkugel und Leeren: ohne Breitengrad wieder ohne Coriolis
+  await page.click('#balLatHemi [data-hemi="S"]');
+  await expect(page.locator('#balWeatherSummary')).toContainText('48° S');
+  await page.fill('#balLatitude', '');
+  await page.press('#balLatitude', 'Enter');
+  await expect(page.locator('#balWeatherSummary')).not.toContainText('48°');
+  await expect(page.locator('#balOut')).not.toContainText('Coriolis');
 });
 
 test('Schusstafel als Bild und zum Drucken: Kopfzeile, Spalte „je 1 m/s“, im Druck nur die Tafel', async ({ page }) => {

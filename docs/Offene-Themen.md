@@ -52,7 +52,8 @@ Angaben, die fehlen:
 - Einstieg: Fragen in Abschnitt 6 klären, der Nutzer richtet den SDK-Manager am PC ein (Abschnitt 7).
 
 ### Ballistik Phase 4
-- Offen aus Phase 2 und 3: Abgleich auch für Seite/Wind (heute nur Höhe), Turm-Faktor, V0-Messreihen (Chrono), Coriolis, aerodynamischer Sprung, Handy-Sensoren.
+- Offen aus Phase 2 und 3: Abgleich auch für Seite/Wind (heute nur Höhe), Turm-Faktor, V0-Messreihen (Chrono), weitere Handy-Sensoren (Neigung für den Schusswinkel).
+- Coriolis und aerodynamischer Sprung gebaut (2026-12-29); Kompass und „Wetter abrufen“ mit Windrichtung am echten Handy (Android/iPhone) noch nicht geprüft. Messpunkte speichern weder Wind noch Richtung, der Abgleich rechnet ohne beides.
 - Erst sinnvoll, wenn der Höhen-Abgleich mit echten Treffern erprobt ist.
 
 ### Cloud
