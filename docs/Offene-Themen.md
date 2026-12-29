@@ -15,6 +15,7 @@ Stand: 2026-12-28. Es ist kein konkreter Fehler bekannt.
 |---|---|
 | Cloud-Abgleich mit dem echten Firebase-Projekt | automatische Tests laufen nur gegen den Emulator; wichtigster Fall: derselbe Datensatz auf zwei Geräten geändert → Fenster „Cloud abgleichen“. Verschoben, bis der Nutzer ein zweites Gerät einsetzt (2026-12-25) |
 | Ballistik-Abgleich an Messpunkten | noch nie mit echten Treffern geprüft (Treffer bestätigen → Abgleichen) |
+| IPSC-Stages | Eingabe je Stage am Stand (Größe der Felder, Zurück-Taste führt zur Liste), Ergebnisbild eines ganzen Matches |
 | Scheibenkarten, Kürzel am Foto | Größe passt (Probedruck des Nutzers 2026-12-26); fünfteiliges Kürzel ist kleiner gedruckt: Liest die KI es am Foto sicher? |
 
 Am Handy (Android) geprüft und in Ordnung (Nutzer 2026-12-25): „Wetter holen“, PNG teilen, Zurück-Taste, Datensatz-Seite,
@@ -42,6 +43,10 @@ Angaben, die fehlen:
 ### Ballistik-Rechner auf der Garmin-Uhr
 - Erkenntnisse vom 2026-12-28: [Garmin-Ballistik-Konzept.md](Garmin-Ballistik-Konzept.md). Kommt vor dem Schusszähler (Nutzer 2026-12-28), nichts gebaut.
 - Einstieg: Zusammenspiel von Uhr und Handy klären (Abschnitt 2), dann Entwurf der Uhr-Bildschirme.
+
+### Schusszähler auf der Garmin-Uhr
+- Entscheide des Nutzers 2026-12-28: eine Serie der Uhr = eine Stage bzw. ein Durchgang; die Uhr liefert die Schusszahl (`stages[].shots`), die gewertete Zeit kommt vom
+  Shot-Timer. Das Schießtagebuch ist dafür vorbereitet, die Uhr-App und die Übernahme (Link über das Handy) sind nicht gebaut.
 
 ### Ballistik Phase 4
 - Offen aus Phase 2 und 3: Abgleich auch für Seite/Wind (heute nur Höhe), Turm-Faktor, V0-Messreihen (Chrono), Coriolis, aerodynamischer Sprung, Handy-Sensoren.
