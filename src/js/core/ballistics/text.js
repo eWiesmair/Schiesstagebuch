@@ -31,6 +31,9 @@ export const signed = (n, digits = 2) => (Math.abs(n) < 0.5 * 10 ** -digits ? fo
 /** Vergrößerung: „10×“, „12,5×“. */
 export const magText = (m) => `${formatFixed(m, m % 1 ? 1 : 0)}×`;
 
+/** Grenze „Absehen bis“ im Modus „Kombiniert“: „Strich 6,0“ (Schritt 0,5) bzw. „Strich 20“ (MOA, Schritt 1); 0 = alles am Turm. */
+export const holdLimitText = (limit, step = 0.5) => (limit > 0 ? `Strich ${formatFixed(limit, step % 1 ? 1 : 0)}` : '0 – alles am Turm');
+
 /** Gedrehter Anteil im Modus „Kombiniert“ (elevation.turret): „▲ 30 Kl.“. */
 export const turretClicksText = (t) => `${dirMark(t.clicks)} ${Math.abs(t.clicks)} Kl.`;
 
@@ -64,6 +67,18 @@ export function turretTag({ elevation: e, windage }) {
   return `Turm ${part(e.stop ? { clicks: e.stop.clicks, value: e.stop.value } : e, false)} · ${part(windage, true)}`;
 }
 
+/** Schild im Modus „Kombiniert“ (Kreis in der Mitte): „Turm ▲ 4 · R 6“; nichts zu drehen → null. */
+export function combinedTurretTag({ elevation: e, windage: w }) {
+  const t = e.turret;
+  const parts = [
+    t && t.clicks ? `${dirMark(t.clicks)} ${Math.abs(t.clicks)}` : null,
+    w.clicks !== null && w.clicks !== undefined
+      ? (w.clicks ? `${dirMark(w.clicks, true)} ${Math.abs(w.clicks)}` : null)
+      : (isZero(w.value) ? null : `${abs(w.value)} ${dirMark(w.value, true)}`)
+  ].filter(Boolean);
+  return parts.length ? `Turm ${parts.join(' · ')}` : null;
+}
+
 /* ---------------------------- Ergebnis-Kästen ---------------------------- */
 /** Strecke auf der Scheibe ohne Vorzeichen: „22 cm“, unter 1 cm mit einer Nachkommastelle „0,3 cm“. */
 const cmText = (cm) => `${abs(cm, Math.abs(cm) < 0.95 ? 1 : 0)} cm`;
@@ -95,12 +110,18 @@ export function heightCauseText(row) {
 
 // Jeder Kasten: { title, big, sub, bdc } – bdc = Zeile zur Haltemarke oder null
 
+/** Seite am Turm kurz: „R 6 Kl.“, ohne Klickwert „R 0,6 mrad“; nichts zu drehen → null. */
+export function sideTurretText(w) {
+  if (w.clicks !== null && w.clicks !== undefined) return w.clicks === 0 ? null : `${dirMark(w.clicks, true)} ${Math.abs(w.clicks)} Kl.`;
+  return isZero(w.value) ? null : `${dirMark(w.value, true)} ${abs(w.value)} ${unitShort(w.unit)}`;
+}
+
 /**
- * Absehen bzw. Kombiniert als eine Zeile: „Marke 5,4 · 0,9 links“ bzw. „▲ 30 Kl. + Marke 2,1“.
+ * Absehen bzw. Kombiniert als eine Zeile: „Marke 5,4 · 0,9 links“ bzw. „▲ 4 Kl. + Marke 4,0 · R 6 Kl.“.
  * Marke = Ablesung an der Skala (SFP bei der eingestellten Vergrößerung mag, sonst null). Unterzeile = wo der Treffer
  * ohne Korrektur läge, also in dieselbe Richtung wie die Marke; „wahr“ (Winkel unabhängig von der Vergrößerung) nur,
  * wenn er von der Marke abweicht. scale (markScale) folgt dem Zahlen-Schalter: „echte mrad“ → Marke in echten mrad,
- * Strich-Ablesung in der Unterzeile.
+ * Strich-Ablesung in der Unterzeile. Kombiniert (Nutzer 2026-12-29): Höhe auf einem Strich + Rest am Turm, Seite am Turm.
  */
 export function holdBoxText(o, mag = null, scale = { div: 1, real: false }) {
   const u = unitShort(o.elevation.unit);
@@ -111,14 +132,25 @@ export function holdBoxText(o, mag = null, scale = { div: 1, real: false }) {
   const k = scale.div || 1;
   const upTrue = o.full.up / f;
   const rightTrue = o.full.right / f;
-  // Seite der Marke im Absehen: nach rechts halten → Marke links der Mitte
-  const sideOf = (v, left, rightWord) => (isZero(right) ? '' : ` · ${abs(v)} ${right > 0 ? left : rightWord}`);
-  const markText = `Marke ${formatFixed(y / k)}${scale.real ? ` ${u}` : ''}${t ? sideOf(right / k, 'L', 'R') : sideOf(right / k, 'links', 'rechts')}`;
-  const strokes = `Strich ${formatFixed(y)}${sideOf(right, 'L', 'R')} auf der Strichplatte`;
   const trueUp = `wahr ${abs(upTrue)} ${u} ${upTrue >= 0 ? 'hoch' : 'tief'}`;
+  if (t) {
+    const w = o.windage;
+    const mark = isZero(y) ? 'Mitte' : `Marke ${formatFixed(y / k)}${scale.real ? ` ${u}` : ''}`;
+    const side = sideTurretText(w);
+    const held = scale.real ? `Strich ${formatFixed(y)} auf der Strichplatte` : `${formatFixed(y / f)} ${u} im Absehen`;
+    const sideSub = isZero(w.value) ? 'Seite 0' : `Seite ${abs(w.value)} ${unitShort(w.unit)} ${w.value > 0 ? 'rechts' : 'links'}`;
+    return {
+      title: `Turm + Absehen${mag !== null ? ` bei ${magText(mag)}` : ''}`,
+      big: `${[t.clicks ? turretClicksText(t) : null, mark].filter(Boolean).join(' + ')}${side ? ` · ${side}` : ''}`,
+      sub: `Turm ${abs(t.value)} ${unitShort(t.unit)} · ${held} · ${sideSub} · ${trueUp}`,
+      bdc: bdcText(o.elevation.bdc)
+    };
+  }
+  // Seite der Marke im Absehen: nach rechts halten → Marke links der Mitte
+  const sideOf = (v) => (isZero(right) ? '' : ` · ${abs(v)} ${right > 0 ? 'links' : 'rechts'}`);
+  const markText = `Marke ${formatFixed(y / k)}${scale.real ? ` ${u}` : ''}${sideOf(right / k)}`;
   let sub;
-  if (t) sub = `Turm ${abs(t.value)} ${unitShort(t.unit)} · ${scale.real ? strokes : `Rest ${formatFixed(y / f)} ${u} im Absehen`} · ${trueUp}`;
-  else if (scale.real) sub = `${strokes} · ${cmText(o.elevation.cm)}`;
+  if (scale.real) sub = `Strich ${formatFixed(y)}${isZero(right) ? '' : ` · ${abs(right)} ${right > 0 ? 'L' : 'R'}`} auf der Strichplatte · ${cmText(o.elevation.cm)}`;
   else {
     const miss = [
       isZero(y) ? null : `${cmText(o.elevation.cm)} zu ${y > 0 ? 'tief' : 'hoch'}`,
@@ -128,11 +160,20 @@ export function holdBoxText(o, mag = null, scale = { div: 1, real: false }) {
     sub = `Ohne Korrektur: ${miss.length ? miss.join(', ') : 'Treffer passt'}${angle}`;
   }
   return {
-    title: `${t ? 'Turm + Absehen' : 'Absehen'}${mag !== null ? ` bei ${magText(mag)}` : ''}`,
-    big: t ? `${turretClicksText(t)} + ${markText}` : markText,
+    title: `Absehen${mag !== null ? ` bei ${magText(mag)}` : ''}`,
+    big: markText,
     sub,
     bdc: bdcText(o.elevation.bdc)
   };
+}
+
+/**
+ * Wind je 1 m/s Seitenwind (von 3 Uhr) auf der Entfernung, für Böen: „Wind je 1 m/s ≈ 1,4 Kl. (0,14 mrad)“; ohne
+ * Klickwert nur der Winkel. value = Winkel in der Einheit des Turms, click = Klickwert (null = keiner).
+ */
+export function windPerMsText(value, unit, click = null) {
+  const angle = `${formatFixed(value, 2)} ${unitShort(unit)}`;
+  return click ? `Wind je 1 m/s ≈ ${formatFixed(value / click)} Kl. (${angle})` : `Wind je 1 m/s ≈ ${angle}`;
 }
 
 /** Absehen „nur halten“ (Prisma, Entscheidung E1): „X 4,2 MOA tief · 3,3 L“, darunter in cm halten. */

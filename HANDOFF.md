@@ -1,25 +1,24 @@
 # HANDOFF
-- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/blissful-galileo-go4w8x` (Basis main nach #305) | **Status:** `stabil`, Stand inkl. #306
+- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/kind-einstein-reszv3` (Basis main nach #306) | **Status:** `stabil`, Stand inkl. #307
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Ballistik: Kombiniert neu (#307, Nutzer 2026-12-29, 1A–5A, Wind A):** Höhe im Absehen bis „Absehen bis“ (Start Strich 6, je Kombination, `holdLimits`), immer auf dem Strich
+  darunter, Rest ▲ und Seite am Turm, „Wind je 1 m/s“ im Kasten; ersetzt die festen Turm-Klicks. Regeln: `docs/Entscheidungen.md`, Ballistik.
 - **Trefferbild: Grenzfälle durchklicken (#305, Nutzer 2026-12-29, E1–E3 A):** Kachel gelb (offen) / grün (bestätigt), Auswahl weiß; „Grenzfälle prüfen (N)“,
   jede Wertwahl springt zum nächsten offenen, auch in die nächste Runde; gespeichert als `shotPlots[].ok`. Regeln: `docs/Entscheidungen.md`, Einträge und Treffer.
 - **Ballistik: Ergebnis aufklappbar, Absehen schlank (#304, Nutzer 2026-12-29, E1–E5 A):** Kasten zeigt Überschrift + große Zeile, „Details ▾“ (zu bei App-Start); Absehen im Rechner Haltebereich + Nacht ohne Knöpfe, Wahl nur in „Groß“;
   Steiner 4A-I gezeichnet, Modus Absehen (frei halten), Vergrößerung nur für die Zeichnung; Abdeckmaße A/B/W/D laut Handbuch bestätigt (#306); Regeln: `docs/Entscheidungen.md`.
-- **KI-Munitionsdaten (#303, Nutzer 2026-12-29, E1–E7 A):** Link `#munition?…` der KI öffnet „Neue Munition“ vorausgefüllt (gold, Speichern von Hand);
-  gleiche Bezeichnung → „Vorhandene ergänzen“ / „Als neue anlegen“. Regeln: `docs/Entscheidungen.md`, Stammdaten.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
 - Hilfeseiten: `src/views/help.html`, `ui/help.js`, `ui/settingsNav.js` (`anywhere`); Tests `tests/help.test.js`, `e2e/help.spec.js`.
 - KI-Auftrag: `build…Instructions` in `core/shotLink.js`, `core/appointments.js`, `core/ammoLink.js`; Karte `ui/kiInstructions.js`.
-- KI-Munitionsdaten: `core/ammoLink.js`, `ui/ammoLink.js`, `ui/master/ammo.js` (`openAmmoPrefilled`), `ui/itemPage.js` (`unsaved`); Tests `tests/ammoLink.test.js`, `e2e/ammoLink.spec.js`.
 - Grenzfälle: `core/plotEdit.js` (`getBorderStatus`, `selectNextBorder`), `ui/shotPlot.js` (Kacheln); Tests wie Treffer-Link + `tests/backup.test.js`.
 - Treffer-Link: `core/shotLink.js` (`parseShotLink`, `planLinkFormat`, `describeLinkFormat`), `core/plotEdit.js` (`insertLinkShots`, Verteilung), `ui/shotLink.js` (Frage), `ui/dialogs.js` (`openConfirm` mit `alt`); Tests `tests/plotEdit.test.js`, `tests/shotPlot.test.js`, `e2e/shotPlot.spec.js`.
 - Schüsse von der Uhr: `core/watchLink.js`, `ui/watchLink.js`, Einstellungen → Funktionen → Garmin → IPSC; Tests `tests/watchLink.test.js`, `e2e/watchLink.spec.js`.
 - IPSC-Stages: `core/stages.js` (Format, Umwandlung), `core/rounds.js` (Raster), `core/stats.js`, `core/canvas/stageTable.js`, `ui/stages.js` (Anzeige), `ui/stageEdit.js` (Bedienung); Tests `tests/stages.test.js`, `e2e/stages.spec.js`.
-- Ballistik: `core/ballistics/shots.js` (Rechnung), `trajectory.js` (Flugbahn, Coriolis), `stability.js` (Drall, Sprung), `direction.js` + `ui/ballistics/direction.js` (Schussrichtung, Kompass, Breitengrad), `core/ballistics/text.js` (Texte), `hold.js` (`sessionStartState`, `freeHold`), `reticleDraw.js` (Absehen, `drawHunt`), `ui/ballistics/reticle.js` (Vollbild-Knöpfe), `ui/ballistics/view.js` + `src/views/ballistics.html` (Anordnung); Uhr: `core/ballistics/watchExport.js` (Format STB1), `ui/ballistics/watchCopy.js`; Tests `tests/ballistics*.test.js`, `e2e/ballistics.spec.js`.
+- Ballistik: `core/ballistics/shots.js` (Rechnung), `trajectory.js` (Flugbahn, Coriolis), `stability.js` (Drall, Sprung), `direction.js` + `ui/ballistics/direction.js` (Schussrichtung, Kompass, Breitengrad), `core/ballistics/text.js` (Texte), `hold.js` (`sessionStartState`, `freeHold`, Kombiniert: `combinedElevation`, `elevationMarks`, `holdLimitRange`), `reticleDraw.js` (Absehen, `drawHunt`), `ui/ballistics/reticle.js` (Vollbild-Knöpfe), `ui/ballistics/view.js` + `src/views/ballistics.html` (Anordnung); Uhr: `core/ballistics/watchExport.js` (Format STB1), `ui/ballistics/watchCopy.js`; Tests `tests/ballistics*.test.js`, `e2e/ballistics.spec.js`.
 - Gefühl: `core/feeling.js`, `core/disciplines.js` (`compareFeelings`), `ui/feeling.js`, `ui/feelingFace.js`; Tests `tests/feeling.test.js`, `e2e/feeling.spec.js`, `e2e/stats.spec.js`.
 - Verbindungen: `ui/githubPage.js`, `ui/cloud.js`, `ui/githubCalendar.js`, `ui/connections.js`, `ui/settingsLink.js` (Zurück-Ziel), `core/connections.js`; Tests `tests/connections.test.js`, `e2e/help.spec.js`, `e2e/githubStore.spec.js`.
 - Daten & Sicherung: `ui/settingsNav.js` (Seiten), `ui/dataPage.js`, `ui/restorePage.js`, `core/dataStatus.js`, `core/backupPlan.js` (`restoreModes`), `core/share.js`, `src/views/backup.html`; Tests `tests/dataStatus.test.js`, `e2e/backup.spec.js`, `e2e/githubBackup.spec.js`.
@@ -41,7 +40,7 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - Am echten Gerät zu prüfen (KI-Auftrag, IPSC-Stages, Kalender, Backup im echten Repo), Ideen, Einschränkungen: `docs/Offene-Themen.md`.
 
 ## Nächster Schritt
-- KI-Munitionsdaten (#303) mit der eigenen KI-App am Handy ausprobieren: Auftrag kopieren, 2–3 Munitionen (Name und Packungsfoto), Werte gegen das Datenblatt prüfen.
+- „Kombiniert“ neu (#307) am Stand mit der Paragon prüfen (Marke + ▲ Klicks, Seite am Turm, „Wind je 1 m/s“, Grenze bei 6× und 15×); Liste in `docs/Offene-Themen.md`, Abschnitt 1.
 - Grenzfälle (#305) am Handy mit einer echten Sammelscheibe durchklicken: Rahmen gut sichtbar, Sprung in die nächste Runde, nach dem Speichern grün.
 - Rechner (#300, #304) am Handy prüfen: ohne Scrollen, „Details“, Steiner 4A-I in Turm/Absehen, Vollbild-Knöpfe.
 - Kompass „Mit Kompass messen“ und „Wetter abrufen“ mit Windrichtung am echten Handy prüfen (Android Chrome, iPhone Safari), siehe `docs/Offene-Themen.md`.

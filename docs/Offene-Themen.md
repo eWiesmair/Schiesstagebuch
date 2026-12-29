@@ -21,6 +21,8 @@ Stand: 2026-12-29. Es ist kein konkreter Fehler bekannt.
 | KI-Auftrag (#291) | neuer Text, nur am Aufbau geprüft: mit 2–3 echten Fotos gegen den alten vergleichen, auch ein unbrauchbares Foto (soll ohne Link zurückkommen). Vor dem Verteilen der App |
 | Termine (#277, #279) | Notiz am echten Kalender: Neujahrsschießen zeigt zwei Einträge, Training „Statisch“ drei (KI-Auftrag neu kopieren); nach Aktualisieren aller Geräte „GroßkaliberCup - Runde 1“ (`2x30`) ohne Hinweis |
 | Ballistik-Rechner (#300, #304) | ohne Scrollen bis zum Absehen, „Details“, Steiner 4A-I in Turm und Absehen |
+| KI-Munitionsdaten (#303) | mit der eigenen KI-App: Auftrag kopieren, 2–3 Munitionen (Name und Packungsfoto), Werte gegen das Datenblatt prüfen |
+| Ballistik „Kombiniert“ neu | am Stand mit der Paragon: Marke auf dem Strich + ▲ Klicks, Seite am Turm, „Wind je 1 m/s“ bei Böen, Grenze „Absehen bis“ bei 6× und 15× |
 | Scheibenkarten, Kürzel am Foto | Größe passt (Probedruck des Nutzers 2026-12-26); fünfteiliges Kürzel ist kleiner gedruckt: Liest die KI es am Foto sicher? |
 
 Am Handy (Android) geprüft und in Ordnung (Nutzer 2026-12-25): „Wetter holen“, PNG teilen, Zurück-Taste, Datensatz-Seite,

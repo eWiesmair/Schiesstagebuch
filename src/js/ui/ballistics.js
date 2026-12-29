@@ -4,7 +4,7 @@
 // Aufgeteilt nach Themen in ui/ballistics/ (calcState, view, reticle, dopeCardExport, dope, truing, weatherDialog, direction,
 // watchCopy);
 // jedes Teilmodul verbindet seine Knöpfe selbst. Hier: Bedienung des Rechners und Info der Startseite.
-import { magRange, sanitizeGrid } from '../core/ballistics/hold.js';
+import { cleanHoldLimit, magRange, sanitizeGrid } from '../core/ballistics/hold.js';
 import { comboLabel } from '../core/combos.js';
 import { toNumberOrNull } from '../core/util.js';
 import { store } from '../store.js';
@@ -124,13 +124,16 @@ export function bindBallisticsEvents() {
     const b = e.target.closest('[data-mag]');
     if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setMag(Number(b.dataset.mag)); }
   });
-  const setClicks = (n) => {
+  // Kombiniert: Grenze „Absehen bis“ in Strichen (Schritt 0,5 bzw. 1 MOA), je Kombination gemerkt
+  const setHoldLimit = (v) => {
     const combo = currentCombo();
-    if (combo && Number.isFinite(n)) update(() => { state.clicks[combo.id] = Math.max(0, Math.min(Number(byId('balClicks').max), Math.round(n))); });
+    const optic = combo ? opticOf(combo) : null;
+    if (combo && optic && Number.isFinite(v)) update(() => { state.holdLimits[combo.id] = cleanHoldLimit(optic, v); });
   };
-  byId('balClicks').addEventListener('input', (e) => setClicks(Number(e.target.value)));
-  byId('btnBalClicksMinus').addEventListener('click', () => setClicks(Number(byId('balClicks').value) - 1));
-  byId('btnBalClicksPlus').addEventListener('click', () => setClicks(Number(byId('balClicks').value) + 1));
+  const stepOf = () => Number(byId('balHoldLimit').step) || 0.5;
+  byId('balHoldLimit').addEventListener('input', (e) => setHoldLimit(Number(e.target.value)));
+  byId('btnBalHoldLimitMinus').addEventListener('click', () => setHoldLimit(Number(byId('balHoldLimit').value) - stepOf()));
+  byId('btnBalHoldLimitPlus').addEventListener('click', () => setHoldLimit(Number(byId('balHoldLimit').value) + stepOf()));
   // Zahlenfelder: beim Verlassen bzw. Enter übernehmen; ungültige Eingaben stellt die Anzeige wieder her
   const fields = {
     balDistance: () => { const n = readNumber('balDistance', 5, 2000); if (n !== null) state.distanceM = Math.round(n); },

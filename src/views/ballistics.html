@@ -143,14 +143,14 @@
               </div>
             </details>
           </div>
-          <div id="balClickBox" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 px-3 py-2 space-y-1">
-            <label for="balClicks" class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Turm-Klicks <span id="balClicksText" class="normal-case text-sm text-gold-300 text-right"></span></label>
+          <div id="balHoldBox" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 px-3 py-2 space-y-1">
+            <label for="balHoldLimit" class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Absehen bis <span id="balHoldLimitText" class="normal-case text-sm text-gold-300 text-right"></span></label>
             <div class="grid grid-cols-[44px_minmax(0,1fr)_44px] gap-2 items-center">
-              <button id="btnBalClicksMinus" type="button" class="h-10 rounded-xl bg-tactical-900 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Ein Klick weniger">−</button>
-              <input id="balClicks" type="range" min="0" step="1" class="w-full h-8 accent-[#D8B46E]" />
-              <button id="btnBalClicksPlus" type="button" class="h-10 rounded-xl bg-tactical-900 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Ein Klick mehr">+</button>
+              <button id="btnBalHoldLimitMinus" type="button" class="h-10 rounded-xl bg-tactical-900 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Grenze einen Schritt tiefer">−</button>
+              <input id="balHoldLimit" type="range" min="0" step="0.5" class="w-full h-8 accent-[#D8B46E]" />
+              <button id="btnBalHoldLimitPlus" type="button" class="h-10 rounded-xl bg-tactical-900 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Grenze einen Schritt höher">+</button>
             </div>
-            <p class="text-[11px] text-slate-400">Fest bzw. höchstens so viele Klicks am Turm, den Rest der Höhe und den Wind hältst du im Absehen.</p>
+            <p id="balHoldLimitHint" class="text-[11px] text-slate-400">Höhe im Absehen bis zu diesem Strich, immer genau auf einem Strich. Den Rest der Höhe und die Seite drehst du am Turm.</p>
           </div>
           <div id="balWarn" class="space-y-1"></div>
           <div id="balFacts" class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300 tabular-nums"></div>
