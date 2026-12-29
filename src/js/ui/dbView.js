@@ -64,13 +64,13 @@ function describeCompare(cmp) {
   const wait = waitingKeys(cmp).length;
   if (!up && !down && !wait) {
     return cmp.totals.local
-      ? { text: 'Alle Daten dieses Geräts liegen aktuell in der Cloud.', tone: 'ok' }
-      : { text: 'Weder hier noch in der Cloud sind Daten vorhanden.', tone: '' };
+      ? { text: 'Alle Daten dieses Geräts sind in der Cloud aktuell.', tone: 'ok' }
+      : { text: 'Auf diesem Gerät und in der Cloud sind keine Daten vorhanden.', tone: '' };
   }
   const parts = [];
   if (up) parts.push(`${plural(up, 'Datensatz ist', 'Datensätze sind')} hier neuer oder fehlen in der Cloud`);
   if (down) parts.push(`${plural(down, 'Datensatz ist', 'Datensätze sind')} in der Cloud neuer oder fehlen hier`);
-  if (wait) parts.push(`${plural(wait, 'Datensatz wartet', 'Datensätze warten')} auf deine Entscheidung (beide geändert bzw. in der Cloud gelöscht)`);
+  if (wait) parts.push(`${plural(wait, 'Datensatz wartet', 'Datensätze warten')} auf deine Entscheidung (auf beiden Seiten geändert oder in der Cloud gelöscht)`);
   return { text: `${parts.join('; ')}. „Jetzt abgleichen“ (Cloud-Abgleich) bringt beide auf den gleichen Stand.`, tone: 'warn' };
 }
 
@@ -78,7 +78,7 @@ function renderDbCloud() {
   const { ready, busy, compareBusy, compare, error, projectId } = getCompareState(); // compare nur eingerichtet
   // nicht eingerichtet: Menüpunkt ist ausgeblendet (renderCloudSection)
   byId('btnCloudCompare').disabled = !ready || compareBusy || busy;
-  byId('btnCloudCompare').querySelector('span').textContent = compareBusy ? 'Prüfe …' : 'Cloud-Stand prüfen';
+  byId('btnCloudCompare').querySelector('span').textContent = compareBusy ? 'Wird geprüft …' : 'Cloud-Stand prüfen';
 
   byId('dbCloudTableWrap').classList.toggle('hidden', !compare);
   byId('dbCloudSummary').classList.toggle('hidden', !compare);

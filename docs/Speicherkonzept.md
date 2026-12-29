@@ -105,7 +105,7 @@ Die Idee, beim Speichern automatisch zu exportieren, ist richtig – die beste U
 
 **Umgesetzt:** Einstellungen → „Daten & Sicherung“: Zustand der Sicherung, **„Jetzt sichern“** (GitHub-Backup und Cloud-Abgleich in einem, ohne GitHub
 eine Backup-Datei; Handy: Teilen-Menü, PC: Download) und **„Wiederherstellen“** (frühere Stände, Backup-Datei, Papierkorb, letzter Import); darunter
-die Orte der Daten: Dieses Gerät, Cloud-Abgleich, GitHub, Datei (mit Schalter „Ans Backup erinnern“). Der frühere Schalter
+die Orte der Daten: Dieses Gerät, Cloud-Abgleich, GitHub, Datei (mit Schalter „Backup-Erinnerung“). Der frühere Schalter
 „Nach dem Speichern Backup & PNG anbieten“ (Meta `afterSaveOffer`) ist entfernt; der Meta-Wert wird beim Start gelöscht
 (`main.js`: `removeLegacyData`). Variante C (automatischer Download) wurde nicht umgesetzt.
 
@@ -142,7 +142,7 @@ Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `impo
   „Unterschied“ (ohne Zeiten, nicht angehakt); **gleich** und **„Nur hier“** (nur auf diesem Gerät) nur zur Info – es wird
   nichts gelöscht. Name schon vergeben → nicht wählbar.
 - **Vorauswahl umschalten** (`restoreModes`, nur wenn sie sich unterscheidet): „Fehlendes ergänzen“ (Vorgabe, wie oben) oder
-  „Alles wie damals“ (hakt auch „Gerät neuer“ und „Unterschied“ an). Setzt nur die Häkchen; Übernommenes gilt als Änderung
+  „Vollständig zurücksetzen“ (hakt auch „Gerät neuer“ und „Unterschied“ an). Setzt nur die Häkchen; Übernommenes gilt als Änderung
   von jetzt und geht mit dem Cloud-Abgleich auf die anderen Geräte.
 - **Immer zusammengeführt** (ohne Häkchen, nur Info): fehlende Messpunkte der Kombinationen, MantisX-IDs gelöschter Einträge.
 - **Zählung:** „12 neu · 3 geändert · 5 gleich · 2 nur auf diesem Gerät“ (`describePlanCounts`, `core/importPlan.js`, gleich für Stammdaten-Datei und Vorlage); nichts Neues → nur Hinweis, kein Dialog.
@@ -158,7 +158,7 @@ Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `impo
 `SchiessTagebuch_Stammdaten_<Datum>.json`) nur mit den gewählten Listen (Schießstände, Munition, Scheiben, Wertungsmodi,
 Vereine ohne Mitglieds-Nr., „Mitglied seit“ und Lizenz-Nr.) – keine Trainings, Waffen, Scheibenkarten, Kürzel, Schützendaten oder Behördenkontakte. Hier gilt
 die Datei als maßgeblich: gleiche ID, sonst gleicher Name → Felder aus der Datei, eigene ID und eigene
-Mitgliedsdaten bleiben; neue Datensätze werden ergänzt, nichts wird gelöscht. Der gemeinsame Import (jeder Knopf „Datei wählen“)
+Mitgliedsdaten bleiben; neue Datensätze werden ergänzt, nichts wird gelöscht. Der gemeinsame Import (jeder Knopf „Datei auswählen“)
 erkennt die Datei (`core/share.js`: `isShareFile`) und führt sie wie oben zusammen; ein eigener Stammdaten-Import-Knopf entfällt.
 Vor dem Übernehmen zeigt die Vorschau „Stammdaten übernehmen“ (`ui/sharedImport.js`) je Datensatz Neu/Geändert/Gleich/
 Name vergeben und die geänderten Felder; eigene Datensätze, die in der Datei fehlen (weder gleiche ID noch gleicher Name),
@@ -221,4 +221,4 @@ erscheint jedes Mal ein leeres Tagebuch). Test: Eintrag speichern, Browser kompl
 - Automatisch: **Cloud-Abgleich** mit eigenem Firebase-Projekt (nur GitHub-Seite/installierte App) –
   [Anleitung](Firebase-Einrichtung.md).
 - Ohne Cloud: Einstellungen → Daten & Sicherung → „Jetzt sichern“ → z. B. in Google Drive/iCloud Drive ablegen → am anderen Gerät
-  „Wiederherstellen → Backup-Datei wählen“. Der Import führt zusammen, nichts geht verloren.
+  „Wiederherstellen → Datei auswählen“. Der Import führt zusammen, nichts geht verloren.

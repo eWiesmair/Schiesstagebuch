@@ -178,7 +178,7 @@ test('Veranstaltung: steht nur da, mit Ort und Notiz aus dem Kalender; auch am T
   await expect(page.locator('#appointmentsList button').nth(1)).toContainText('Gasthaus Huber');
 });
 
-test('Link nicht direkt ladbar: Kalenderdatei wählen; falscher Link und falsche Datei; Auftrag für die KI', async ({ page }) => {
+test('Link nicht direkt ladbar: Kalenderdatei wählen; falscher Link und falsche Datei; KI-Auftrag', async ({ page }) => {
   // Abruf vom Kalender-Server abgelehnt (CORS): fetch schlägt fehl, ohne echten Netzfehler in der Konsole
   await page.evaluate(() => { window.fetch = (url, { mode }) => (mode === 'no-cors' ? Promise.resolve() : Promise.reject(new TypeError('Failed to fetch'))); });
   await setup(page, { url: 'http://unsicher.example/calendar.ics' });

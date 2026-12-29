@@ -46,7 +46,7 @@ function renderConnection() {
   byId('githubStatus').textContent = !connected ? '' : busy && !formOpen ? 'Bitte warten …' : failed ? 'Bitte prüfen'
     : describeGithubProblem(problem) || (message.bad && message.text) || 'Verbunden · privat';
   byId('githubStatus').className = tone(busy && !formOpen ? 'text-slate-400' : failed || problem || message.bad ? 'text-amber-300' : 'text-emerald-300');
-  byId('githubRepoInfo').textContent = `Privates Repo: ${repo}`;
+  byId('githubRepoInfo').textContent = `Privates Repository: ${repo}`;
   byId('btnGithubTest').disabled = busy;
   show('btnGithubEdit', !formOpen);
 
@@ -83,7 +83,7 @@ async function request(action) {
     return true;
   } catch (err) {
     if (!(err instanceof GithubError)) console.error('GitHub-Ablage:', err);
-    message = { text: err instanceof GithubError ? err.message : 'Das hat nicht geklappt. Bitte noch einmal versuchen.', bad: true };
+    message = { text: err instanceof GithubError ? err.message : 'Vorgang fehlgeschlagen. Bitte versuche es erneut.', bad: true };
     return false;
   } finally {
     busy = false;
@@ -97,9 +97,9 @@ async function onConnect(e) {
   const field = byId('inputGithubToken');
   const typed = field.value.trim();
   const known = isGithubConnected();
-  const problem = !repo ? 'Bitte das Repo als „name/repo“ eintragen.'
-    : !typed && !(known && repo === store.githubStore.repo) ? 'Bitte den GitHub-Schlüssel einfügen.'
-      : typed && !isGithubToken(typed) ? 'Das sieht nicht nach einem GitHub-Schlüssel aus (beginnt mit github_pat_).' : '';
+  const problem = !repo ? 'Bitte gib das Repository als „name/repository“ ein.'
+    : !typed && !(known && repo === store.githubStore.repo) ? 'Bitte füge den GitHub-Schlüssel ein.'
+      : typed && !isGithubToken(typed) ? 'Ungültiger GitHub-Schlüssel. Er beginnt mit github_pat_.' : '';
   if (problem) {
     message = { text: problem, bad: true };
     renderGithubPage();
@@ -130,7 +130,7 @@ async function verify(connect) {
 
 async function onTest() {
   if (!(await verify(checkGithub))) return;
-  showToast('Die Verbindung funktioniert');
+  showToast('Verbindung erfolgreich geprüft');
   await refreshGithubCalendar({ quiet: true });
 }
 
@@ -161,7 +161,7 @@ export function bindGithubEvents() {
     byId('inputGithubToken').focus();
   });
   byId('btnGithubDisconnect').addEventListener('click', () => openConfirm(
-    'GitHub trennen?', 'Die App vergisst Repo und Schlüssel auf diesem Gerät. Bei GitHub bleibt beides bestehen, dort kannst du es selbst löschen.',
+    'GitHub trennen?', 'Repository und Schlüssel werden von diesem Gerät entfernt. Bei GitHub bleiben beide bestehen und können dort gelöscht werden.',
     async () => {
       message = { text: '', bad: false };
       await disconnectGithub();

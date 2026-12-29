@@ -199,11 +199,13 @@ welche Datei was macht in der [README](../README.md#struktur).
   Bereinigung blieben verstreut).
 - „Jetzt sichern“ macht alles Eingerichtete auf einmal. Ohne GitHub-Backup speichert es immer eine Datei, auch mit Cloud: Die Cloud zählt nicht als Backup,
   sonst bliebe „Backup fällig“ stehen. Die Datei kommt zuerst, das Teilen-Menü öffnet sich nur direkt nach dem Tippen.
-- Früheren Stand zurückholen (Nutzer 2026-12-26): „Fehlendes ergänzen“ (Vorgabe) oder „Alles wie damals“ (auch Geändertes angehakt). Später Angelegtes bleibt
+- Früheren Stand zurückholen (Nutzer 2026-12-26): „Fehlendes ergänzen“ (Vorgabe) oder „Vollständig zurücksetzen“ (auch Geändertes angehakt). Später Angelegtes bleibt
   immer, gelöscht wird nichts; mit Cloud gilt der Stand danach auf allen Geräten (Hinweis im Dialog).
 - „Daten & Sicherung“ neu geordnet (Nutzer 2026-12-29, E1–E4 je A): „Wiederherstellen“ und „Teilen“ sind zwei eigene Zeilen und heißen auch so, „Vorlage und Demo-Daten“ hat
   eine eigene Zeile, der Schalter der Backup-Erinnerung steht direkt auf der Seite, die Anleitungen stehen kurz in der App. Grund: „Weitergeben und laden“ mischte Teilen, Vorlage
   und Demo-Daten; die Erinnerung war unter „Datei“ nicht zu finden. Eine Backup-Datei spielt man nur unter „Wiederherstellen“ ein (kein zweiter Knopf bei „Backup-Datei“).
+- Reihenfolge und Namen der Seite (Nutzer 2026-12-29, E1–E3 je A): Zustand · Speicherorte · Datenverwaltung (Wiederherstellen, Teilen, Vorlage) · Erinnerung · Hilfe.
+  Verworfen, weil umgangssprachlich: „Wo deine Daten liegen“, „Zurückholen und weitergeben“, „Zum Einstieg“, „Das Original“, „Alles wie damals“.
 - „Bereinigung“ aufgelöst (Nutzer 2026-12-26): Papierkorb unter Wiederherstellen, Tagebuch leeren bei „Dieses Gerät“, Cloud-Daten löschen beim Cloud-Abgleich.
 - Wörter: sichern = Backup, abgleichen = Cloud, teilen = Stammdaten für andere, übernehmen = Stammdaten von anderen. „GitHub-Ablage“ heißt es nur noch in Doku und Code; in der App heißt die Verbindung
   „GitHub“ bzw. „Cloud“, die Verwendung „GitHub-Backup“ bzw. „Cloud-Abgleich“.
@@ -218,8 +220,11 @@ welche Datei was macht in der [README](../README.md#struktur).
   „Verfügbar“ als Status.
 - Texte und Hilfe (Nutzer 2026-12-29, E1–E4 je A):
   - KI-Funktionen heißen immer „KI“, nie nach einem Anbieter (`tests/help.test.js`). In App-Texten nur neutrale Beispiele (Kürzel der Demo-Daten), keine eigenen Namen oder Kürzel.
-  - Jede Funktion hat unten „Hilfe“ mit „Anleitung“ (Wofür · Einrichten · Verwenden · Wenn etwas nicht klappt); wo es Links, Kopiertexte oder Dateien gibt, zusätzlich „Schnittstelle“
+  - Jede Funktion hat unten „Hilfe“ mit „Anleitung“ (Zweck · Einrichten · Verwenden · Fehlerbehebung); wo es Links, Kopiertexte oder Dateien gibt, zusätzlich „Schnittstelle“
     (Zweck · Beispiel · Angaben · Bei Fehlern). Alle Schnittstellen gesammelt unter „Über die App“. Verworfen: nur eine Sammelseite, nur Doku im Repo.
+  - Wortwahl in Seiten, Anleitungen und Meldungen: sachlich, Anrede „du“, ganze Sätze ohne Gedankenstrich. „automatisch“ statt „von selbst“, „manuell“ statt „von Hand“,
+    „fehlgeschlagen“ statt „klappt nicht“, „wiederherstellen“ statt „zurückholen“, „Repository“ statt „Repo“, „Frühere Backups“ statt „Stände“,
+    „Ausgewählt / Nicht ausgewählt“ statt „Häkchen / Ohne Häkchen“. Fehlermeldung: was passiert ist, dann was zu tun ist („Bitte versuche es erneut.“).
   - Neues oder geändertes Link- oder Textformat: Schnittstellenseite in `src/views/help.html` im selben PR anpassen. Die Formate darf jeder verwenden (App, LICENSE, README gleich).
     Der Geräte-Link `#stb1.…` ist nicht dabei, er enthält Cloud-Angaben des Nutzers.
   - Seiten, die man von mehreren Stellen erreicht (`anywhere` in `SETTINGS_PAGES`, `openSettings`), führen mit „Zurück“ dorthin, woher man kam.

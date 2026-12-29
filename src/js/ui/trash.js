@@ -87,7 +87,7 @@ async function saveTrash(trash, message) {
     showToast(message);
   } catch (err) {
     console.error('Papierkorb nicht gespeichert:', err);
-    showToast('Konnte nicht gespeichert werden.');
+    showToast('Die Änderung konnte nicht gespeichert werden.');
   }
 }
 

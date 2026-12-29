@@ -30,7 +30,7 @@ import { confirmEmptyTrash, moveSessionsToTrash, restoreSessionsFromTrash } from
 
 // Seite „Backup-Datei“: letztes Backup
 export function renderBackupStatus() {
-  byId('backupLastExport').textContent = store.lastBackupAt ? formatDateTime(store.lastBackupAt) : 'Noch keines';
+  byId('backupLastExport').textContent = store.lastBackupAt ? formatDateTime(store.lastBackupAt) : 'Keines vorhanden';
 }
 
 // Backup mit Änderungszeiten aus dem Änderungsprotokoll (für „Backup neuer / Gerät neuer“ beim Einspielen)
@@ -58,7 +58,7 @@ async function importJsonBackup(file) {
     parsed = JSON.parse(await file.text());
   } catch (err) {
     console.error('Import fehlgeschlagen:', err);
-    return showToast('Die Datei lässt sich nicht lesen. Sie ist kein gültiges JSON.');
+    return showToast('Die Datei konnte nicht gelesen werden. Sie enthält kein gültiges JSON.');
   }
   if (isShareFile(parsed)) return importSharedMasterData(parsed);
   return restoreBackup(parsed);
@@ -75,10 +75,10 @@ export async function restoreBackup(file) {
   const { plan, invalid, choices, merges } = planBackupRestore(current, parsed, { localTimes: journalTimes(await dbGetJournal()) });
   if (!choices && !merges) {
     const summary = describePlanCounts(plan);
-    return showToast(`Nichts Neues im Backup${summary ? ` (${summary})` : ''}.`);
+    return showToast(`Das Backup enthält keine neuen Daten${summary ? ` (${summary})` : ''}.`);
   }
   openSharedImportModal(plan, describeBackupSource(parsed, invalid), (p, selection) => applyImport(parsed, current, p, selection), {
-    title: 'Backup einspielen',
+    title: 'Backup wiederherstellen',
     hint: RESTORE_HINT,
     modes: restoreModes(plan, { cloud: store.cloudActive }),
     okLabel: (n) => (n ? `Übernehmen (${n})` : 'Nur Ergänzungen übernehmen'),
@@ -152,7 +152,7 @@ async function applyImport(parsed, current, plan, selection) {
     showImportToast(`Backup: ${result.added} neu, ${result.updated} aktualisiert`, undo);
   } catch (err) {
     console.error('Import fehlgeschlagen:', err);
-    showToast('Import fehlgeschlagen – es wurde nichts geändert.');
+    showToast('Import fehlgeschlagen. Es wurde nichts geändert.');
   }
 }
 
@@ -181,11 +181,11 @@ export function bindBackupEvents() {
     let ids = [];
     deleteWithUndo({
       title: 'Tagebuch leeren?',
-      message: `Alle ${store.sessions.length} Einträge kommen in den Papierkorb und können dort 30 Tage lang wiederhergestellt werden. Stammdaten bleiben erhalten.`,
+      message: `Alle ${store.sessions.length} Einträge werden in den Papierkorb verschoben und lassen sich 30 Tage lang wiederherstellen. Die Stammdaten bleiben erhalten.`,
       okLabel: 'Leeren',
-      done: 'Tagebuch geleert – Einträge im Papierkorb',
+      done: 'Tagebuch geleert, Einträge im Papierkorb',
       undone: 'Einträge wiederhergestellt',
-      failed: 'Tagebuch leeren fehlgeschlagen.',
+      failed: 'Das Tagebuch konnte nicht geleert werden.',
       remove: async () => {
         ids = store.sessions.map(s => s.id);
         await moveSessionsToTrash(ids);

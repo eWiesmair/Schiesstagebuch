@@ -44,7 +44,7 @@ export function renderGithubCloud() {
   show('githubCloudDone', state.done && store.cloudActive);
   byId('btnGithubCloud').disabled = state.busy;
   byId('btnGithubCloudSkip').disabled = state.busy;
-  byId('githubCloudMessage').textContent = state.busy ? 'Bitte warten, deine Daten werden geladen …' : state.error;
+  byId('githubCloudMessage').textContent = state.busy ? 'Deine Daten werden geladen …' : state.error;
   byId('githubCloudMessage').className = `text-xs font-semibold leading-snug ${state.busy ? 'text-slate-400' : 'text-amber-300'}${state.busy || state.error ? '' : ' hidden'}`;
   byId('githubCloudDoneData').textContent = plural(store.sessions.length, 'Eintrag', 'Einträge');
   show('githubCloudDoneCalendar', store.appointmentsEnabled);
@@ -90,7 +90,7 @@ async function onSubmit(e) {
   const mine = state;
   const value = (id) => byId(id).value;
   if (!value('inputGithubCloudEmail').trim() || !value('inputGithubCloudLogin') || !value('inputGithubCloudPass')) {
-    mine.error = 'Bitte E-Mail und beide Passwörter eingeben.';
+    mine.error = 'Bitte gib E-Mail und beide Passwörter ein.';
     renderPage();
     return;
   }

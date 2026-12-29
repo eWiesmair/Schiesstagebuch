@@ -129,7 +129,7 @@ test('Vorlage laden: Vorschau mit Auswahl, nur angehakte Datensätze werden übe
   // (Netzfehler/404 selbst nicht hier: der Browser meldet sie als Konsolenfehler)
   await page.context().setOffline(true);
   await page.click('#btnLoadMasterTemplate');
-  await expect(page.locator('#toast')).toContainText('Vorlage nur mit Internet abrufbar.');
+  await expect(page.locator('#toast')).toContainText('Zum Laden der Vorlage ist eine Internetverbindung erforderlich.');
   await page.context().setOffline(false);
   await page.unroute(TEMPLATE_URL);
   await page.route(TEMPLATE_URL, route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ sessions: [] }) }));

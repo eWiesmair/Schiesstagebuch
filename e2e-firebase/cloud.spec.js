@@ -135,7 +135,7 @@ test('Einrichtung: Konfiguration, Anmeldung, Regeln, Sync-Passwort; zweites Ger�
   await expect(page.locator('#cloudStepRules')).toBeVisible();
   await expect(page.locator('#cloudUserEmail')).toHaveText(email);
   await expect(page.locator('#cloudRulesStatus')).toContainText('noch nicht veröffentlicht');
-  await expect(summary(page)).toHaveText('Regeln fehlen');
+  await expect(summary(page)).toHaveText('Sicherheitsregeln fehlen');
   const rules = await page.inputValue('#cloudRulesText');
   expect(rules).toContain(`uid == '${uid}'`);
 
@@ -330,7 +330,7 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   // Cloud-Abgleich → Cloud-Stand prüfen: gleicher Stand
   await openBackupSection(page, 'backupDbCloud');
   await page.click('#btnCloudCompare');
-  await expect(page.locator('#dbCloudSummary')).toHaveText('Alle Daten dieses Geräts liegen aktuell in der Cloud.');
+  await expect(page.locator('#dbCloudSummary')).toHaveText('Alle Daten dieses Geräts sind in der Cloud aktuell.');
   await expect(page.locator('#backupDbCloud .collapse-summary')).toHaveText('Gleicher Stand');
   await expect(page.locator('#dbCloudRows tr', { hasText: 'Einträge' })).toContainText('11');
   await openBackupSection(page, 'backupDbLocal');
@@ -460,7 +460,7 @@ test('Automatischer Abgleich liest nur Änderungen seit dem letzten Abgleich, �
   await clickSync(page2);
   await expect(syncResult(page2)).toHaveText('Alles aktuell');
   await expandCloudItem(page2, 'backupDbCloud');
-  await expect(page2.locator('#dbCloudSummary')).toHaveText('Alle Daten dieses Geräts liegen aktuell in der Cloud.');
+  await expect(page2.locator('#dbCloudSummary')).toHaveText('Alle Daten dieses Geräts sind in der Cloud aktuell.');
   await context2.close();
 });
 
@@ -599,7 +599,7 @@ test('Kontowechsel: anderes Konto angemeldet → erst Rückfrage, „Nicht abgle
   await expect(page.locator('#confirmTitle')).toHaveText('Anderes Konto angemeldet');
   await expect(page.locator('#confirmMessage')).toContainText(emailB);
   await page.click('#btnConfirmCancel');
-  await expect(syncResult(page)).toContainText('Abgleich angehalten – anderes Konto');
+  await expect(syncResult(page)).toContainText('Abgleich angehalten: Das Konto weicht vom letzten Abgleich ab');
   expect(await sessionDocs(uidB)).toHaveLength(0);
   // Nach dem Speichern wird auch nichts hochgeladen
   await captureAndSave(page, ['8']);
@@ -626,7 +626,7 @@ test('Abgleich ohne Verbindung: erst wenn das Gerät wieder online ist', async (
   await expect(syncResult(page)).toContainText('hochgeladen');
 
   await context.setOffline(true);
-  await expect(page.locator('#cloudSyncInfo')).toContainText('offline – Abgleich folgt bei Verbindung');
+  await expect(page.locator('#cloudSyncInfo')).toContainText('offline, Abgleich folgt bei Verbindung');
   await captureAndSave(page, ['9']);
   await page.waitForTimeout(3000);
   expect(await sessionDocs(uid)).toHaveLength(0);
@@ -683,7 +683,7 @@ test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import 
   await openFeatures(page2);
   await page2.setInputFiles('#inputMantisCsv', mantisFiles());
   await expect(page2.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
-  await expect(page2.locator('#mantisImportDays li').nth(1)).toContainText('30.10.2026 · Training – schon importiert, gelöscht');
+  await expect(page2.locator('#mantisImportDays li').nth(1)).toContainText('30.10.2026 · Training – bereits importiert, gelöscht');
   await expect(page2.locator('#btnMantisImport')).toBeDisabled();
   await page2.click('#btnMantisImportCancel');
 
@@ -717,8 +717,8 @@ test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import 
   await expect(syncResult(page3)).toContainText('heruntergeladen');
   await openFeatures(page3);
   await expect(page3.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
-  await expect(page3.locator('#mantisImportDays li').nth(0)).toContainText('12.11.2026 · DryFire – schon importiert, gelöscht');
-  await expect(page3.locator('#mantisImportDays li').nth(1)).toContainText('30.10.2026 · Training – schon importiert, gelöscht');
+  await expect(page3.locator('#mantisImportDays li').nth(0)).toContainText('12.11.2026 · DryFire – bereits importiert, gelöscht');
+  await expect(page3.locator('#mantisImportDays li').nth(1)).toContainText('30.10.2026 · Training – bereits importiert, gelöscht');
   await expect(page3.locator('#btnMantisImport')).toBeDisabled();
   await context3.close();
 
@@ -734,8 +734,8 @@ test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import 
   await openFeatures(page);
   await page.setInputFiles('#inputMantisCsv', mantisFiles());
   const days = page.locator('#mantisImportDays li');
-  await expect(days.nth(0)).toContainText('12.11.2026 · DryFire – schon importiert, gelöscht');
-  await expect(days.nth(1)).toContainText('30.10.2026 · Training – schon importiert, gelöscht');
+  await expect(days.nth(0)).toContainText('12.11.2026 · DryFire – bereits importiert, gelöscht');
+  await expect(days.nth(1)).toContainText('30.10.2026 · Training – bereits importiert, gelöscht');
   await expect(page.locator('#btnMantisImport')).toBeDisabled();
 });
 
@@ -1056,7 +1056,7 @@ test('Weiteres Gerät verbinden: Link/QR vom eingerichteten Gerät, zweites Ger�
 
   // Gerät A öffnet den eigenen Link: schon verbunden, nichts wird ersetzt
   await page.goto(link);
-  await expect(page.locator('#toast')).toContainText(`schon mit dem Projekt „${PROJECT}“ verbunden`);
+  await expect(page.locator('#toast')).toContainText(`bereits mit dem Projekt „${PROJECT}“ verbunden`);
   await expect(page.locator('#confirmModal')).toBeHidden();
   expect(new URL(page.url()).hash).toBe('');
 
@@ -1258,8 +1258,8 @@ test('GitHub-Ablage: Backup mit dem Sync-Schlüssel; auf einem Gerät ohne Cloud
     // „Jetzt sichern“: Cloud-Abgleich und Backup in einem
     await gotoSettingsPage(page, 'data');
     await page.click('#btnSaveAll');
-    await expect(page.locator('#toast')).toContainText('Backup liegt bei GitHub · Cloud abgeglichen');
-    await expect(page.locator('#dataStatusTitle')).toHaveText('Alles gesichert');
+    await expect(page.locator('#toast')).toContainText('Backup bei GitHub gespeichert · Cloud abgeglichen');
+    await expect(page.locator('#dataStatusTitle')).toHaveText('Alle Daten gesichert');
   };
   await saveBackup();
   await gotoSettingsPage(page, 'cloud');
@@ -1295,7 +1295,7 @@ test('GitHub-Ablage: Backup mit dem Sync-Schlüssel; auf einem Gerät ohne Cloud
   await context2.close();
 });
 
-test('Früherer Stand „Alles wie damals“: gilt nach dem Abgleich auch auf dem zweiten Gerät', async ({ page, browser }) => {
+test('Frühere Backups „Vollständig zurücksetzen“: gilt nach dem Abgleich auch auf dem zweiten Gerät', async ({ page, browser }) => {
   const email = `damals-${Date.now()}@example.com`;
   await createUser(email);
   const fake = createGithubFake();
@@ -1309,7 +1309,7 @@ test('Früherer Stand „Alles wie damals“: gilt nach dem Abgleich auch auf de
   await expect(page.locator('#githubStatus')).toHaveText('Verbunden · privat');
   await gotoSettingsPage(page, 'data');
   await page.click('#btnSaveAll');
-  await expect(page.locator('#toast')).toContainText('Backup liegt bei GitHub');
+  await expect(page.locator('#toast')).toContainText('Backup bei GitHub gespeichert');
 
   // Danach geändert (Stammdaten und Eintrag), zweites Gerät hat den neuen Stand
   const openEntry = async (p) => {
@@ -1340,7 +1340,7 @@ test('Früherer Stand „Alles wie damals“: gilt nach dem Abgleich auch auf de
   await gotoSettingsPage(page, 'restore');
   await page.locator('#githubVersions button').first().click();
   await expect(page.locator('#sharedImportModal')).toBeVisible();
-  await page.getByRole('radio', { name: 'Alles wie damals' }).click();
+  await page.getByRole('radio', { name: 'Vollständig zurücksetzen' }).click();
   await expect(page.locator('#sharedImportModeText')).toContainText('auf allen Geräten');
   await page.click('#btnSharedImportOk');
   await expect(page.locator('#toast')).toContainText('2 aktualisiert');
@@ -1397,7 +1397,7 @@ test('Neues Gerät über die GitHub-Ablage: Projekt aus dem Repo, Zugangsdaten e
   await fillIn(LOGIN_PASSWORD, SYNC_PASSWORD);
   await expect(page2.locator('#githubCloudDone')).toBeVisible();
   await expect(page2.locator('#githubCloudDoneData')).toHaveText('1 Eintrag');
-  await expect(page2.locator('#githubCloudDoneBackup')).toContainText('sichert von selbst');
+  await expect(page2.locator('#githubCloudDoneBackup')).toContainText('erfolgt automatisch');
   await expect(page2.locator('#githubCloudDoneCalendar')).toBeHidden(); // Termine nicht eingeschaltet
   await expect(page2.locator('#githubCloud')).toBeHidden();
   await expect(page2.locator('#inputGithubCloudPass')).toHaveValue('');

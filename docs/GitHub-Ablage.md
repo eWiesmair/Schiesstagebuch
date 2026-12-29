@@ -17,7 +17,7 @@ In der App: **Einstellungen → Verbindungen → GitHub**. Die Knöpfe dort öff
    - *Permissions* → **Contents: Read and write** (ausgefüllt), sonst nichts
    - *Expiration*: höchstens ein Jahr ist ausgefüllt
    - „Generate token“, den Schlüssel (`github_pat_…`) kopieren. GitHub zeigt ihn nur einmal.
-3. **Verbinden:** Repo und Schlüssel in der App eintragen, „Verbinden“ tippen.
+3. **Verbinden:** Repository und Schlüssel in der App eintragen, „Verbinden“ tippen.
 4. **Termine:** Einstellungen → Funktionen → Termine einschalten und den ICS-Link eintragen.
 5. **Zeitplan anlegen:** Auf der Seite Termine unter „Von selbst“ den Knopf „Zeitplan anlegen“ tippen, bei GitHub „Commit changes“, zurück in der App
    „Erledigt“. Ist das Textfeld bei GitHub leer: „Text kopieren“ und dort einfügen, Dateiname `.github/workflows/termine.yml`.
@@ -32,9 +32,9 @@ steht dort „Keine Änderung gefunden“: Dann hat sich im Kalender nichts geä
 ## Weiteres oder neues Gerät
 
 1. Dort unter **Einstellungen → Verbindungen → GitHub** dasselbe Repo und einen Schlüssel eintragen (am besten einen eigenen für jedes Gerät).
-2. **Mit Cloud-Abgleich:** Die App findet dein Firebase-Projekt im Repo. E-Mail, Anmelde-Passwort und Sync-Passwort eingeben, „Alles einrichten“.
+2. **Mit Cloud-Abgleich:** Die App findet dein Firebase-Projekt im Repo. E-Mail, Anmelde-Passwort und Sync-Passwort eingeben, „Einrichten“.
    Danach sind Daten, Termine und Backup da. Das geht nur auf der Webseite oder in der installierten App, nicht in der lokalen HTML-Datei.
-3. **Ohne Cloud-Abgleich** (oder „Ohne Cloud weiter“): das Passwort des Backups eingeben; danach zeigt „Wiederherstellen“ die Stände, den neuesten öffnen.
+3. **Ohne Cloud-Abgleich** (oder „Ohne Cloud fortfahren“): das Passwort des Backups eingeben; danach zeigt „Wiederherstellen“ die Stände, den neuesten öffnen.
 
 Das bisherige Gerät legt das Firebase-Projekt beim Verbinden oder beim nächsten Backup von selbst ab.
 
@@ -52,9 +52,9 @@ Das bisherige Gerät legt das Firebase-Projekt beim Verbinden oder beim nächste
 - **Passwort:** mit Cloud-Abgleich dein Sync-Passwort, du musst nichts eingeben. Ohne Cloud legst du unter Daten & Sicherung → GitHub-Backup eines fest (mindestens 10 Zeichen).
   Ohne das Passwort ist das Backup nicht lesbar, und es lässt sich nicht zurücksetzen.
 - **Früheren Stand zurückholen:** Daten & Sicherung → „Wiederherstellen“ zeigt die letzten 30 Backups. „Öffnen“ zeigt zuerst, was sich ändert;
-  nichts muss heruntergeladen werden. „Fehlendes ergänzen“ lässt, was du seither geändert hast; „Alles wie damals“ holt auch das zurück.
+  nichts muss heruntergeladen werden. „Fehlendes ergänzen“ lässt, was du seither geändert hast; „Vollständig zurücksetzen“ setzt auch das zurück.
 - **Mehrere Geräte ohne Cloud:** Jedes sichert seinen eigenen Stand in dieselbe Datei. Alle Stände bleiben in der Liste.
-- **Passwort geändert:** Frühere Stände öffnet weiterhin das alte Passwort. Geräte, die schon entsperrt sind, brauchen keines.
+- **Passwort geändert:** Frühere Backups öffnet weiterhin das alte Passwort. Geräte, die schon entsperrt sind, brauchen keines.
 - **Passwort vergessen (ohne Cloud):** `backup.json` im Repo löschen, in der App unter Verbindungen → GitHub „Trennen“ und neu verbinden, dann ein neues festlegen.
 
 ## Was im Repo liegt
@@ -85,7 +85,7 @@ GitHub behält ältere Stände dieser Dateien im Verlauf. Ganz weg sind sie erst
 | „darf hier nicht schreiben“ | dem Schlüssel *Contents: Read and write* geben |
 | „Repo nicht gefunden“ | Name prüfen; der Schlüssel muss für dieses Repo gelten |
 | „Keine Änderung gefunden“ oder „Noch kein Kalender angekommen“, obwohl etwas da sein müsste | im Repo unter *Actions* nachsehen, ob „Termine holen“ rot ist; meist stimmt der ICS-Link nicht mehr |
-| „Backup fällig“ trotz Ablage | Das Backup klappt seit mindestens 3 Tagen nicht; „Jetzt sichern“ nennt den Grund |
+| „Backup fällig“ trotz Ablage | Das Backup schlägt seit mindestens 3 Tagen fehl; „Jetzt sichern“ nennt den Grund |
 | Termine veraltet | wie oben; GitHub schickt bei einem fehlgeschlagenen Lauf in der Regel eine E-Mail |
 
 Kostenlos sind bei privaten Repos 2.000 Minuten im Monat, der Zeitplan braucht rund 30, jedes „Aktualisieren“ etwa eine.

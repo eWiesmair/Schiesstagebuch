@@ -15,10 +15,10 @@ async function backupAndExpectNoReminder(page) {
   await page.click('#homeTileBackup');
   await expect(page.locator('#settingsRow-data [data-hub-summary]')).toHaveText('Kein Backup'); // schon in der Übersicht sichtbar
   await openSettingsPage(page, 'data');
-  await expect(page.locator('#dataStatusText')).toHaveText('Noch kein Backup. 6 Einträge liegen nur hier.');
+  await expect(page.locator('#dataStatusText')).toHaveText('Kein Backup für 6 Einträge vorhanden.');
   await Promise.all([page.waitForEvent('download'), page.click('#btnSaveAll')]);
   await expect(page.locator('#toast')).toContainText('Backup gespeichert');
-  await expect(page.locator('#dataStatusTitle')).toHaveText('Alles gesichert');
+  await expect(page.locator('#dataStatusTitle')).toHaveText('Alle Daten gesichert');
   await goHome(page);
   await expect(page.locator('#homeBackupBadge')).toBeHidden();
   await expect(page.locator('#homeBackupInfo')).toContainText('Backup:');

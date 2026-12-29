@@ -42,7 +42,7 @@ export async function renderDemoImport() {
 }
 
 async function fetchDemo() {
-  if (navigator.onLine === false) return showToast('Demo-Daten nur mit Internet abrufbar.');
+  if (navigator.onLine === false) return showToast('Zum Laden der Demo-Daten ist eine Internetverbindung erforderlich.');
   try {
     const res = await fetch(getDemoUrl(location), { cache: 'no-store' });
     if (!res.ok) return showToast(res.status === 404 ? 'Keine Demo-Daten verfügbar.' : 'Demo-Daten konnten nicht geladen werden.');
@@ -50,7 +50,7 @@ async function fetchDemo() {
     return isDemoFile(parsed) ? parsed : showToast('Demo-Daten sind ungültig.');
   } catch (err) {
     console.warn('Demo-Daten nicht geladen:', err);
-    return showToast('Demo-Daten nur mit Internet abrufbar.');
+    return showToast('Zum Laden der Demo-Daten ist eine Internetverbindung erforderlich.');
   }
 }
 
@@ -78,14 +78,14 @@ export async function loadDemo() {
 function confirmRemoveDemo() {
   openConfirm(
     'Demo-Daten entfernen?',
-    'Alles auf diesem Gerät wird gelöscht, auch selbst angelegte und importierte Einträge, Stammdaten und Einstellungen. Das lässt sich nicht rückgängig machen. Danach ist die App leer.',
+    'Alle Daten auf diesem Gerät werden gelöscht, auch eigene und importierte Einträge, Stammdaten und Einstellungen. Dieser Vorgang lässt sich nicht rückgängig machen.',
     async () => {
       try {
         await dbClearAll();
         restart();
       } catch (err) {
         console.error('Demo-Daten nicht entfernt:', err);
-        showToast('Entfernen fehlgeschlagen.');
+        showToast('Die Demo-Daten konnten nicht entfernt werden.');
       }
     },
     { okLabel: 'Alles löschen' }

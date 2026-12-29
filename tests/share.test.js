@@ -123,7 +123,7 @@ describe('Vorschau: Unterschiede je Datensatz', () => {
   it('liefert Status und geänderte Felder mit lesbaren Werten', () => {
     const [p] = planSharedImport({ customRanges: local }, file);
     const byName = Object.fromEntries(p.items.map(it => [`${it.name}#${it.index}`, it]));
-    // sortiert wie beim Backup einspielen: neu, geändert, Name vergeben, gleich
+    // sortiert wie beim Backup wiederherstellen: neu, geändert, Name vergeben, gleich
     expect(p.items.map(it => it.status)).toEqual(['new', 'changed', 'conflict', 'same']);
     expect(p.items.find(it => it.status === 'same').sub).toBe('gleicher Stand');
     const changed = p.items.find(it => it.status === 'changed');

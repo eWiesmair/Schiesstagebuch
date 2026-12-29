@@ -433,18 +433,18 @@ export function describeSyncBadge({
   waiting = 0
 } = {}) {
   if (!configured || step === 'unavailable') return null;
-  if (step !== 'ready') return { state: 'attention', label: 'Cloud-Abgleich: Einrichtung nicht abgeschlossen – antippen' };
-  if (busy) return { state: 'busy', label: 'Gleiche mit der Cloud ab …' };
+  if (step !== 'ready') return { state: 'attention', label: 'Cloud-Abgleich: Einrichtung nicht abgeschlossen' };
+  if (busy) return { state: 'busy', label: 'Cloud-Abgleich läuft …' };
   const changes = `${plural(pending, 'Änderung', 'Änderungen')} ausstehend`;
   if (resultTone === 'error') {
     return unreachable
-      ? { state: 'offline', label: `Cloud nicht erreichbar – Abgleich folgt automatisch${pending ? ` (${changes})` : ''}` }
-      : { state: 'attention', label: 'Letzter Abgleich fehlgeschlagen – antippen' };
+      ? { state: 'offline', label: `Cloud nicht erreichbar, Abgleich folgt automatisch${pending ? ` (${changes})` : ''}` }
+      : { state: 'attention', label: 'Letzter Abgleich fehlgeschlagen' };
   }
-  if (!online) return { state: 'offline', label: `Offline – Abgleich folgt bei Verbindung${pending ? ` (${changes})` : ''}` };
+  if (!online) return { state: 'offline', label: `Offline, Abgleich folgt bei Verbindung${pending ? ` (${changes})` : ''}` };
   // Strittiges wartet auf den Abgleich-Dialog (Nutzer D2 A)
-  if (waiting > 0) return { state: 'attention', label: `${plural(waiting, 'Datensatz wartet', 'Datensätze warten')} auf deine Entscheidung – antippen` };
-  if (resultTone === 'warn') return { state: 'attention', label: 'Abgleich mit Hinweis – antippen' };
+  if (waiting > 0) return { state: 'attention', label: `${plural(waiting, 'Datensatz wartet', 'Datensätze warten')} auf deine Entscheidung` };
+  if (resultTone === 'warn') return { state: 'attention', label: 'Abgleich mit Hinweis' };
   if (pending > 0) return { state: 'pending', label: changes };
   if (!lastSynced) return { state: 'pending', label: 'Noch nicht abgeglichen' };
   return { state: 'ok', label: 'Mit der Cloud abgeglichen' };
@@ -460,15 +460,15 @@ export function describeSyncResult({
   if (downloaded) parts.push(`${downloaded} heruntergeladen`);
   if (trashed) parts.push(`${trashed} in den Papierkorb`);
   if (waiting) parts.push(`${plural(waiting, 'Datensatz wartet', 'Datensätze warten')} auf deine Entscheidung („Jetzt abgleichen“)`);
-  if (conflicted) parts.push(`${conflicted} inzwischen in der Cloud geändert – folgt beim nächsten Abgleich`);
-  if (skippedName) parts.push(`${skippedName} nicht übernommen (gleicher Name, andere ID – bitte einen umbenennen)`);
-  if (skippedKind) parts.push(`${skippedKind} nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)`);
-  if (newerApp) parts.push(`${newerApp} aus neuerer App-Version – bitte App aktualisieren`);
+  if (conflicted) parts.push(`${conflicted} inzwischen in der Cloud geändert, Übertragung beim nächsten Abgleich`);
+  if (skippedName) parts.push(`${skippedName} nicht übernommen (Name bereits vergeben, bitte einen Datensatz umbenennen)`);
+  if (skippedKind) parts.push(`${skippedKind} nicht übernommen (in dieser App-Version unbekannt, bitte aktualisiere die App)`);
+  if (newerApp) parts.push(`${newerApp} aus neuerer App-Version, bitte aktualisiere die App`);
   // Früher nicht übernommen und zu viele, um sie bei jedem Abgleich einzeln zu lesen (planCloudRead)
-  if (open) parts.push(`${plural(open, 'Datensatz', 'Datensätze')} noch nicht übernommen – „Jetzt abgleichen“ versucht es erneut`);
+  if (open) parts.push(`${plural(open, 'Datensatz', 'Datensätze')} noch nicht übernommen, bitte erneut abgleichen`);
   // Zu groß (verschlüsselt ≥ MAX_ENC_LENGTH): ein erneuter Abgleich hilft nicht – der Eintrag bleibt nur lokal
-  if (tooLarge) parts.push(`${plural(tooLarge, 'Datensatz ist', 'Datensätze sind')} zu groß für die Cloud – nur lokal, bitte per JSON-Backup sichern (Einträge mit weniger Durchgängen/Daten aufteilen)`);
-  if (failed) parts.push(`${failed} fehlgeschlagen – bitte erneut abgleichen`);
+  if (tooLarge) parts.push(`${plural(tooLarge, 'Datensatz ist', 'Datensätze sind')} zu groß für die Cloud (nur auf diesem Gerät gespeichert, bitte mit einem Backup sichern oder den Eintrag aufteilen)`);
+  if (failed) parts.push(`${failed} fehlgeschlagen, bitte erneut abgleichen`);
   return parts.join(' · ') || 'Alles aktuell';
 }
 

@@ -47,7 +47,7 @@ test('Passwort festlegen, sichern, am nächsten Tag von selbst; neues Gerät öf
   expect(backups(fake)).toHaveLength(1);
   expect(fake.files['backup.json']).not.toMatch(/sessions|scoringProfiles/);
   await openSettingsPage(page, 'data');
-  await expect(page.locator('#dataStatusTitle')).toHaveText('Alles gesichert'); // zählt als Backup
+  await expect(page.locator('#dataStatusTitle')).toHaveText('Alle Daten gesichert'); // zählt als Backup
   await expect(page.locator('#settingsRow-github [data-hub-summary]')).toHaveText(/^heute /);
   await goHome(page);
 
@@ -71,7 +71,7 @@ test('Passwort festlegen, sichern, am nächsten Tag von selbst; neues Gerät öf
   await expect(status(page)).toContainText('2 Einträge');
   await openSettingsPage(page, 'data');
   await page.click('#btnSaveAll');
-  await expect(page.locator('#toast')).toContainText('Backup liegt bei GitHub');
+  await expect(page.locator('#toast')).toContainText('Backup bei GitHub gespeichert');
   expect(backups(fake)).toHaveLength(3);
 
   // Neues, leeres Gerät: Passwort des vorhandenen Backups, dann der älteste Stand über den Abgleich-Dialog
@@ -80,7 +80,7 @@ test('Passwort festlegen, sichern, am nächsten Tag von selbst; neues Gerät öf
   await startEmpty(page2);
   await useGithubFake(page2, fake);
   await connectFromBackup(page2, fake);
-  await expect(page2.locator('#githubBackupPasswordTitle')).toHaveText('Hier liegt schon ein Backup');
+  await expect(page2.locator('#githubBackupPasswordTitle')).toHaveText('Vorhandenes Backup gefunden');
   await expect(page2.locator('#githubBackupPass2Row')).toBeHidden();
   await unlock(page2, 'falsches Passwort');
   await expect(message(page2)).toHaveText('Das Passwort ist falsch.');
@@ -94,7 +94,7 @@ test('Passwort festlegen, sichern, am nächsten Tag von selbst; neues Gerät öf
   await expect(page2.locator('#toast')).toContainText('Backup: ');
   await openSettingsPage(page2, 'data');
   await page2.click('#btnSaveAll');
-  await expect(page2.locator('#dataStatusTitle')).toHaveText('Alles gesichert');
+  await expect(page2.locator('#dataStatusTitle')).toHaveText('Alle Daten gesichert');
   await openSettingsPage(page2, 'github');
   await expect(status(page2)).toContainText('· 1 Eintrag');
   await page2.context().close();
@@ -107,15 +107,15 @@ test('Leere App sichert nicht von selbst; Schalter aus; Fehler erscheinen auf �
   await connectFromBackup(page, fake);
   await page.fill('#inputGithubBackupPass2', PASS);
   await unlock(page, PASS);
-  await expect(status(page)).toHaveText('Noch nicht gesichert');
+  await expect(status(page)).toHaveText('Kein Backup vorhanden');
   await page.clock.runFor(30000);
   expect(backups(fake)).toHaveLength(0);
   fake.readOnly = true;
   await openSettingsPage(page, 'data');
-  await expect(page.locator('#dataStatusTitle')).toHaveText('Noch nichts zu sichern');
+  await expect(page.locator('#dataStatusTitle')).toHaveText('Keine Daten zu sichern');
   await page.click('#btnSaveAll');
   await expect(page.locator('#dataMessage')).toContainText('Read and write');
-  await expect(page.locator('#dataStatusTitle')).toHaveText('Backup klappt nicht');
+  await expect(page.locator('#dataStatusTitle')).toHaveText('Backup fehlgeschlagen');
   await expect(page.locator('#btnSaveAll')).toBeHidden();
   await expect(page.locator('#headerHint-github')).toBeVisible();
   fake.readOnly = false;
@@ -125,7 +125,7 @@ test('Leere App sichert nicht von selbst; Schalter aus; Fehler erscheinen auf �
   await expect(page.locator('#githubStatus')).toHaveText('Verbunden · privat');
   await openSettingsPage(page, 'data');
   await page.click('#btnSaveAll');
-  await expect(page.locator('#toast')).toContainText('Backup liegt bei GitHub');
+  await expect(page.locator('#toast')).toContainText('Backup bei GitHub gespeichert');
   await openSettingsPage(page, 'github');
   await expect(status(page)).toContainText('Zuletzt');
   await expect(page.locator('#headerHint-github')).toBeHidden();
@@ -188,7 +188,7 @@ test('Wiederherstellen: drei Stände, weitere auf Tippen; ein Stand mit anderem 
   await page2.context().close();
 });
 
-test('Früheren Stand öffnen: „Fehlendes ergänzen“ lässt Geändertes, „Alles wie damals“ holt es zurück, Rückgängig nimmt es wieder weg', async ({ page }) => {
+test('Früheren Stand öffnen: „Fehlendes ergänzen“ lässt Geändertes, „Vollständig zurücksetzen“ holt es zurück, Rückgängig nimmt es wieder weg', async ({ page }) => {
   const fake = createGithubFake();
   await useGithubFake(page, fake);
   await captureHits(page, ['9']);
@@ -225,12 +225,12 @@ test('Früheren Stand öffnen: „Fehlendes ergänzen“ lässt Geändertes, „
   await expect(row).toContainText('Gerät neuer');
   await expect(row.locator('input')).not.toBeChecked();
   await expect(page.locator('#btnSharedImportOk')).toBeDisabled(); // hier fehlt nichts
-  await mode('Alles wie damals').click();
-  await expect(page.locator('#sharedImportModeText')).toContainText('Seither neu Angelegtes bleibt.');
+  await mode('Vollständig zurücksetzen').click();
+  await expect(page.locator('#sharedImportModeText')).toContainText('Später angelegte Daten bleiben erhalten.');
   await expect(row.locator('input')).toBeChecked();
   await mode('Fehlendes ergänzen').click();
   await expect(row.locator('input')).not.toBeChecked();
-  await mode('Alles wie damals').click();
+  await mode('Vollständig zurücksetzen').click();
   await page.click('#btnSharedImportOk');
   await expect(page.locator('#toast')).toContainText('Backup: 0 neu');
   await expectDbCounts(page, { Sessions: '2' }); // der zweite Eintrag bleibt

@@ -116,9 +116,9 @@ describe('Hilfe an jeder Funktion', () => {
     const read = (file, name) => Number(fs.readFileSync(path.join(root, 'src/js/core', file), 'utf8').match(new RegExp(`${name} = (\\d+)`))[1]);
     const html = section('settingsInfoBackup');
     expect(html).toContain(`nach ${read('storage.js', 'BACKUP_REMINDER_DAYS')} Tagen oder ${read('storage.js', 'BACKUP_REMINDER_ENTRIES')} Änderungen`);
-    expect(html).toContain(`seit ${read('storage.js', 'BACKUP_FAILED_DAYS')} Tagen nicht`);
-    expect(html).toContain(`Sie bleiben ${read('trash.js', 'TRASH_DAYS')} Tage`);
-    expect(html).toContain(`höchstens ${read('importUndo.js', 'IMPORT_UNDO_DAYS')} Tage`);
+    expect(html).toContain(`seit ${read('storage.js', 'BACKUP_FAILED_DAYS')} Tagen fehlschlägt`);
+    expect(html).toContain(`Gelöschte Einträge bleiben ${read('trash.js', 'TRASH_DAYS')} Tage`);
+    expect(html).toContain(`Der letzte Import lässt sich ${read('importUndo.js', 'IMPORT_UNDO_DAYS')} Tage lang rückgängig machen`);
   });
 
   it('nennt nirgends einen KI-Anbieter', () => {

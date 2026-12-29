@@ -101,21 +101,21 @@ export function showImportToast(message, undo) {
 
 function confirmImportUndo() {
   const undo = store.importUndo;
-  if (!undo) return showToast('Kein Import zum Rückgängigmachen.');
+  if (!undo) return showToast('Kein Import vorhanden, der rückgängig gemacht werden kann.');
   const plan = planImportUndo(undo, captureState());
   if (!plan.reverted) {
-    openConfirm('Nichts zurückzusetzen',
-      `Alle ${plan.kept} Datensätze dieses Imports wurden inzwischen bearbeitet und bleiben so. Schnappschuss verwerfen?`,
+    openConfirm('Keine Änderungen zum Zurücksetzen',
+      `Alle ${plan.kept} Datensätze dieses Imports wurden inzwischen bearbeitet und bleiben erhalten. Gespeicherten Stand verwerfen?`,
       clearImportUndo, { okLabel: 'Verwerfen' });
     return;
   }
   const lines = [
-    plan.sessions.trash.length && undo.trashNew ? `${plural(plan.sessions.trash.length, 'neuer Eintrag kommt', 'neue Einträge kommen')} in den Papierkorb.` : '',
+    plan.sessions.trash.length && undo.trashNew ? `${plural(plan.sessions.trash.length, 'neuer Eintrag wird', 'neue Einträge werden')} in den Papierkorb verschoben.` : '',
     plan.sessions.trash.length && !undo.trashNew ? `${plural(plan.sessions.trash.length, 'neuer Eintrag wird', 'neue Einträge werden')} entfernt (die Datei lässt sich danach erneut importieren).` : '',
-    plan.sessions.put.length ? `${plural(plan.sessions.put.length, 'Eintrag bekommt', 'Einträge bekommen')} den alten Stand.` : '',
-    Object.keys(plan.meta).length ? 'Stammdaten und Einstellungen bekommen den alten Stand.' : '',
-    plan.kept ? `${plural(plan.kept, 'Datensatz wurde', 'Datensätze wurden')} seit dem Import bearbeitet und ${plan.kept === 1 ? 'bleibt' : 'bleiben'} so.` : '',
-    store.cloudActive ? 'Mit Cloud-Abgleich gilt das auch auf deinen anderen Geräten.' : ''
+    plan.sessions.put.length ? `${plural(plan.sessions.put.length, 'Eintrag wird', 'Einträge werden')} auf den vorherigen Stand zurückgesetzt.` : '',
+    Object.keys(plan.meta).length ? 'Stammdaten und Einstellungen werden auf den vorherigen Stand zurückgesetzt.' : '',
+    plan.kept ? `${plural(plan.kept, 'Datensatz wurde', 'Datensätze wurden')} seit dem Import bearbeitet und ${plan.kept === 1 ? 'bleibt' : 'bleiben'} erhalten.` : '',
+    store.cloudActive ? 'Mit Cloud-Abgleich gilt dies auch für deine anderen Geräte.' : ''
   ].filter(Boolean).join(' ');
   openConfirm('Import rückgängig machen?', `Stand vor dem Import vom ${formatDateTime(undo.at)} (${undo.label}): ${lines}`,
     () => runUndo(plan, undo.trashNew), { okLabel: 'Rückgängig' });
@@ -127,12 +127,12 @@ async function runUndo(plan, toTrash) {
     await clearImportUndo();
     const parts = [
       plan.sessions.trash.length ? `${plan.sessions.trash.length} ${toTrash ? 'im Papierkorb' : 'entfernt'}` : '',
-      plan.kept ? `${plan.kept} bearbeitete blieben` : ''
+      plan.kept ? `${plan.kept} bearbeitete erhalten` : ''
     ].filter(Boolean).join(' · ');
     showToast(`Import rückgängig gemacht${parts ? ` · ${parts}` : ''}`);
   } catch (err) {
     console.error('Rückgängig fehlgeschlagen:', err);
-    showToast('Rückgängig fehlgeschlagen.');
+    showToast('Der Import konnte nicht rückgängig gemacht werden.');
   }
 }
 

@@ -126,8 +126,8 @@ test('MantisX-CSV-Import: nach dem Import geändert, entfernt oder gelöscht →
   await importFiles();
   await expect(page.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
   const days = page.locator('#mantisImportDays li');
-  await expect(days.nth(0)).toContainText('12.11.2026 · DryFire – schon importiert (1 entfernt)');
-  await expect(days.nth(1)).toContainText('30.10.2026 · DryFire – schon importiert');
+  await expect(days.nth(0)).toContainText('12.11.2026 · DryFire – bereits importiert (1 entfernt)');
+  await expect(days.nth(1)).toContainText('30.10.2026 · DryFire – bereits importiert');
   await expect(page.locator('#btnMantisImport')).toBeDisabled();
   await page.click('#btnMantisImportCancel');
   await goHome(page);
@@ -147,7 +147,7 @@ test('MantisX-CSV-Import: nach dem Import geändert, entfernt oder gelöscht →
   await openFeatures(page);
   await importFiles();
   await expect(page.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
-  await expect(days.nth(1)).toContainText('30.10.2026 · Training – schon importiert, gelöscht');
+  await expect(days.nth(1)).toContainText('30.10.2026 · Training – bereits importiert, gelöscht');
   await expect(page.locator('#btnMantisImport')).toBeDisabled();
 });
 
@@ -174,7 +174,7 @@ test('MantisX: gelöschte Sessions und Einstellungen stehen im JSON-Backup – n
   expect(backup.settings).toMatchObject({ mantisEnabled: true });
   expect(backup.settings).not.toHaveProperty('afterSaveOffer'); // entfernte Einstellung
 
-  // Neues Gerät (leerer Speicher): Backup einspielen, dann denselben MantisX-Export wählen
+  // Neues Gerät (leerer Speicher): Backup wiederherstellen, dann denselben MantisX-Export wählen
   const context2 = await browser.newContext();
   const page2 = await context2.newPage();
   await page2.goto(APP_URL);
@@ -191,7 +191,7 @@ test('MantisX: gelöschte Sessions und Einstellungen stehen im JSON-Backup – n
   await expect(page2.locator('#toast')).toContainText('Backup: 2 neu'); // Eintrag + Einstellung MantisX
   // Erneut einspielen: nichts Neues (auch nicht die Löschliste)
   await page2.setInputFiles('#inputImportJson', file);
-  await expect(page2.locator('#toast')).toContainText('Nichts Neues im Backup');
+  await expect(page2.locator('#toast')).toContainText('Das Backup enthält keine neuen Daten');
   await goHome(page2);
   await openFeatures(page2);
   // MantisX kam mit dem Backup (Einstellung war auf dem neuen Gerät noch nicht gesetzt)
@@ -199,7 +199,7 @@ test('MantisX: gelöschte Sessions und Einstellungen stehen im JSON-Backup – n
   await visible(page2, 'mantisImportCard');
   await page2.setInputFiles('#inputMantisCsv', mantisFiles());
   await expect(page2.locator('#mantisImportHint')).toContainText('Vorschau: 2 unverändert');
-  await expect(page2.locator('#mantisImportDays li').nth(1)).toContainText('30.10.2026 · Training – schon importiert, gelöscht');
+  await expect(page2.locator('#mantisImportDays li').nth(1)).toContainText('30.10.2026 · Training – bereits importiert, gelöscht');
   await expect(page2.locator('#btnMantisImport')).toBeDisabled();
   await context2.close();
 });
@@ -306,7 +306,7 @@ test('MantisX-CSV-Import: Einzelschüsse bei schon importierten Durchgängen nac
   await page.setInputFiles('#inputMantisCsv', mantisFiles());
   await expect(page.locator('#mantisImportHint')).toContainText('2 ergänzt · Einzelschüsse bei 3 Durchgängen nachgetragen');
   const days = page.locator('#mantisImportDays li');
-  await expect(days.nth(0)).toContainText('12.11.2026 · DryFire – schon importiert, Einzelschüsse bei 2 Durchgängen nachgetragen');
+  await expect(days.nth(0)).toContainText('12.11.2026 · DryFire – bereits importiert, Einzelschüsse bei 2 Durchgängen nachgetragen');
   await page.click('#btnMantisImport');
   await expect(page.locator('#toast')).toContainText('Einzelschüsse bei 3 Durchgängen nachgetragen');
 

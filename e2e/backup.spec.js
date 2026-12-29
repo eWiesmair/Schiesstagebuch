@@ -28,7 +28,7 @@ test('Backup: JSON-Backup', async ({ page }) => {
   await expectDbCounts(page, { Sessions: '1' });
 
   await openSection(page, 'backupJson');
-  await expect(page.locator('#backupLastExport')).toHaveText('Noch keines');
+  await expect(page.locator('#backupLastExport')).toHaveText('Keines vorhanden');
   const [json] = await Promise.all([page.waitForEvent('download'), page.click('#btnExportJson')]);
   const backup = JSON.parse(fs.readFileSync(await json.path(), 'utf8'));
   expect(backup.sessions).toHaveLength(1);
@@ -47,18 +47,18 @@ test('Einstellungen: Übersicht mit Kurzinfo, Unterseiten mit Zurück', async ({
   await expect(page.locator('#settingsRow-connections [data-hub-summary]')).toBeHidden(); // nichts verbunden
   await expect(page.locator('#settingsRow-about [data-hub-summary]')).toHaveText('Nicht geprüft');
 
-  // Daten & Sicherung: Zustand mit einem Knopf, darunter Wiederherstellen und Teilen getrennt, die Orte der Daten, Erinnerung
+  // Daten & Sicherung: Zustand mit einem Knopf, darunter Speicherorte, Datenverwaltung (Wiederherstellen, Teilen, Vorlage), Erinnerung
   await openSection(page, 'settingsData');
   await expect(page.locator('#settingsPageTitle')).toHaveText('Daten & Sicherung');
   await expect(page.locator('#settingsHub')).toBeHidden();
-  await expect(page.locator('#dataStatusTitle')).toHaveText('Noch nichts zu sichern');
+  await expect(page.locator('#dataStatusTitle')).toHaveText('Keine Daten zu sichern');
   await visible(page, 'btnSaveAll');
-  await expect(page.locator('#settingsData h3')).toHaveText(['Zurückholen und weitergeben', 'Wo deine Daten liegen', 'Erinnerung', 'Zum Einstieg', 'Hilfe']);
+  await expect(page.locator('#settingsData h3')).toHaveText(['Speicherorte', 'Datenverwaltung', 'Erinnerung', 'Hilfe']);
   await expect(page.locator('#settingsRow-device [data-hub-summary]')).toHaveText(/^(Geschützt|Nicht geschützt|Unbekannt)$/);
   await expect(page.locator('#settingsRow-cloud [data-hub-summary]')).toHaveText('Nur über die Webseite');
   await expect(page.locator('#settingsRow-github [data-hub-summary]')).toHaveText('Aus');
   for (const key of ['restore', 'share', 'file', 'template']) await visible(page, `settingsRow-${key}`);
-  await expect(page.locator('#settingsRow-device .set-sub')).toHaveText('Das Original: 0 Einträge, Stammdaten');
+  await expect(page.locator('#settingsRow-device .set-sub')).toHaveText('0 Einträge und alle Stammdaten');
   await expect(page.locator('#toggleBackupReminder')).toBeChecked();
 
   // Jede Seite zeigt genau einen Bereich
@@ -192,7 +192,7 @@ test('Start: entfernt Reste des früheren Direkt-Sync und von „Nach dem Speich
 test('Cloud-Abgleich: als lokale Datei nur Hinweis (Einrichtung über die Webseite)', async ({ page }) => {
   await openBackup(page);
   await openSection(page, 'backupCloud');
-  await expect(page.locator('#cloudSetupTitle')).toHaveText('Hier nicht verfügbar');
+  await expect(page.locator('#cloudSetupTitle')).toHaveText('Nicht verfügbar');
   await expect(page.locator('#btnCloudSetup')).toBeHidden();
   await expect(page.locator('#cloudStepReady')).toBeHidden();
   await expect(page.locator('#cleanupCloud')).toBeHidden(); // Cloud-Daten löschen nur bei eingerichteter Cloud

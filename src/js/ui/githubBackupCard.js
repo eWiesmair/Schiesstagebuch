@@ -26,8 +26,8 @@ function passwordMode(keyState) {
 }
 
 const PASSWORD_TEXT = {
-  existing: ['Hier liegt schon ein Backup', 'Gib das Passwort dazu ein. Verwendest du die Cloud, ist es dein Sync-Passwort.', 'Entsperren'],
-  new: ['Passwort für das Backup festlegen', 'Mindestens 10 Zeichen. Niemand kann es zurücksetzen, und ohne das Passwort lässt sich das Backup nicht öffnen. Bewahre es gut auf.', 'Festlegen']
+  existing: ['Vorhandenes Backup gefunden', 'Gib das zugehörige Passwort ein. Mit Cloud-Abgleich ist es dein Sync-Passwort.', 'Entsperren'],
+  new: ['Passwort für das Backup festlegen', 'Mindestens 10 Zeichen. Das Passwort lässt sich nicht zurücksetzen und ist zum Öffnen des Backups erforderlich. Bewahre es sicher auf.', 'Festlegen']
 };
 
 /** Pille der Zeile „GitHub-Backup“: letztes Backup, sonst Zustand */
@@ -36,7 +36,7 @@ export function renderGithubSummary() {
   const mode = githubBackupState();
   if (mode === 'off') setSectionSummary('settingsGithub', 'Aus');
   else if (problem) setSectionSummary('settingsGithub', 'Bitte prüfen', 'warn');
-  else if (mode === 'locked') setSectionSummary('settingsGithub', 'Nicht fertig', 'warn');
+  else if (mode === 'locked') setSectionSummary('settingsGithub', 'Unvollständig', 'warn');
   else setSectionSummary('settingsGithub', backupAt ? formatWhen(backupAt) : 'An', 'ok');
 }
 
@@ -63,7 +63,7 @@ export function renderGithubBackup() {
   }
   const ready = backup && !demoActive && ['cloud', 'own'].includes(keyState);
   show('githubBackupReady', ready);
-  byId('githubBackupStatus').textContent = backupAt ? `Zuletzt ${formatDateTime(backupAt)} · ${plural(backupEntries, 'Eintrag', 'Einträge')}` : 'Noch nicht gesichert';
+  byId('githubBackupStatus').textContent = backupAt ? `Zuletzt ${formatDateTime(backupAt)} · ${plural(backupEntries, 'Eintrag', 'Einträge')}` : 'Kein Backup vorhanden';
   byId('btnGithubBackupPassword').disabled = state.busy;
   byId('githubBackupMessage').textContent = state.busy ? 'Bitte warten …' : state.error;
   byId('githubBackupMessage').className = `px-1 text-xs font-semibold leading-snug ${state.busy ? 'text-slate-400' : 'text-amber-300'}`;
@@ -84,7 +84,7 @@ async function request(action) {
     const known = err instanceof GithubError || err instanceof CryptoError;
     if (!known) console.error('Backup in der GitHub-Ablage:', err);
     mine.error = err instanceof CryptoError && err.code === 'wrong-passphrase' ? 'Das Passwort ist falsch.'
-      : known ? err.message : 'Das hat nicht geklappt. Bitte noch einmal versuchen.';
+      : known ? err.message : 'Vorgang fehlgeschlagen. Bitte versuche es erneut.';
     return false;
   } finally {
     mine.busy = false;

@@ -34,7 +34,7 @@ const restore = (current, parsed, opts) => {
   return apply(current, parsed, res, selectAll(res));
 };
 
-describe('Backup einspielen: Einträge', () => {
+describe('Backup wiederherstellen: Einträge', () => {
   const local = [
     stored('a', '2026-11-01T00:00:00.000Z'), stored('b', '2026-11-05T00:00:00.000Z', { location: 'lokal' }),
     stored('c', '2026-11-05T00:00:00.000Z'), stored('e', '2026-11-05T00:00:00.000Z')
@@ -98,7 +98,7 @@ describe('Backup einspielen: Einträge', () => {
   });
 });
 
-describe('Backup einspielen: „Fehlendes ergänzen“ oder „Alles wie damals“', () => {
+describe('Backup wiederherstellen: „Fehlendes ergänzen“ oder „Vollständig zurücksetzen“', () => {
   const older = '2026-11-01T00:00:00.000Z';
   const later = '2026-11-05T00:00:00.000Z';
   const current = empty({
@@ -112,9 +112,9 @@ describe('Backup einspielen: „Fehlendes ergänzen“ oder „Alles wie damals�
   const res = planBackupRestore(current, file, { nowIso: NOW });
   const run = (mode) => apply(current, file, res, defaultShareSelection(res.plan, { all: Boolean(mode.all) }));
 
-  it('ergänzen lässt Geändertes, „wie damals“ holt es zurück; später Angelegtes bleibt, nichts wird gelöscht', () => {
+  it('ergänzen lässt Geändertes, „zurücksetzen“ stellt den Stand des Backups her; später Angelegtes bleibt, nichts wird gelöscht', () => {
     const [add, all] = restoreModes(res.plan);
-    expect([add.label, all.label]).toEqual(['Fehlendes ergänzen', 'Alles wie damals']);
+    expect([add.label, all.label]).toEqual(['Fehlendes ergänzen', 'Vollständig zurücksetzen']);
     const added = run(add);
     expect(added.sessions.map(s => s.id)).toEqual(['fehlt']);
     expect(added.meta).toEqual({});
@@ -131,7 +131,7 @@ describe('Backup einspielen: „Fehlendes ergänzen“ oder „Alles wie damals�
   });
 });
 
-describe('Backup einspielen: Stammdaten', () => {
+describe('Backup wiederherstellen: Stammdaten', () => {
   const weapons = sanitizeWeaponList([{ id: 'w1', name: 'Glock 17', calibers: ['9×19'] }, { id: 'w2', name: 'Tikka T3x', calibers: ['.308'] }]);
 
   it('Backup neuer / Gerät neuer aus changedAt (Backup) und Journal (Gerät); ohne Zeiten „Unterschied“', () => {
@@ -225,7 +225,7 @@ describe('Backup einspielen: Stammdaten', () => {
   });
 });
 
-describe('Backup einspielen: Kombinationen (Messpunkte und Abgleich)', () => {
+describe('Backup wiederherstellen: Kombinationen (Messpunkte und Abgleich)', () => {
   const point = (id, use = true) => ({ id, date: '2026-12-02', distanceM: 100, upMrad: 2.5, use });
   const base = { id: 'cmb_1', weaponId: 'w_1', caliber: '.22 lr', opticId: 'opt_1', ammoId: 'ammo_1', zeroDistanceM: 50 };
   const local = sanitizeComboList([{ ...base, name: 'Lokal', dope: [point('dp_1'), point('dp_2')], truing: { kind: 'v0', v0: 312.4, at: '2026-12-02', points: 2 } }]);
@@ -243,7 +243,7 @@ describe('Backup einspielen: Kombinationen (Messpunkte und Abgleich)', () => {
     expect(combo.changes.map(c => c.label)).toEqual(['Name', 'Abgleich', 'Im Abgleich verwendet']);
     expect(combo.changes[1]).toMatchObject({ from: 'V0 312,4 m/s (02.12.2026)', to: 'V0 309,8 m/s (16.12.2026)' });
     expect(combo.changes[2]).toMatchObject({ from: '2 von 2', to: '1 von 2' });
-    expect(combo.note).toBe('1 neuer Messpunkt kommt in jedem Fall dazu.');
+    expect(combo.note).toBe('1 neuer Messpunkt wird immer ergänzt.');
     // zählt als Ergänzung: „Nur Ergänzungen übernehmen“ bleibt ohne Häkchen möglich
     expect(combo.adds).toBe(1);
     expect(res).toMatchObject({ choices: 1, merges: 1 });
@@ -275,13 +275,13 @@ describe('Backup einspielen: Kombinationen (Messpunkte und Abgleich)', () => {
   it('nur neue Messpunkte: „Ergänzt“ (nicht wählbar), wird immer übernommen', () => {
     const fileOnlyDope = backup({ customCombos: [{ ...local[0], dope: [...local[0].dope, point('dp_4')] }] });
     const r = planBackupRestore(empty({ customCombos: local }), fileOnlyDope, { nowIso: NOW });
-    expect(cat(r, 'customCombos').items[0]).toMatchObject({ status: 'merge', note: '1 neuer Messpunkt kommt in jedem Fall dazu.' });
+    expect(cat(r, 'customCombos').items[0]).toMatchObject({ status: 'merge', note: '1 neuer Messpunkt wird immer ergänzt.' });
     expect(r).toMatchObject({ choices: 0, merges: 1 });
     expect(apply(empty({ customCombos: local }), fileOnlyDope, r, new Set()).meta.customCombos[0].dope).toHaveLength(3);
   });
 });
 
-describe('Backup einspielen: Schützendaten, Einstellungen, MantisX', () => {
+describe('Backup wiederherstellen: Schützendaten, Einstellungen, MantisX', () => {
   it('Schützendaten: neu, wenn hier leer; sonst Unterschied (ohne Zeiten nicht angehakt)', () => {
     const file = backup({ shooter: { name: 'Max Muster', city: 'Wels' } });
     const fresh = planBackupRestore(empty(), file, { nowIso: NOW });

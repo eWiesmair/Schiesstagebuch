@@ -37,9 +37,9 @@ test('Verbinden, Zeitplan anlegen, Termine kommen danach beim Öffnen von selbst
   await expect(page.locator('#githubSteps')).toBeHidden();
   const use = (key) => page.locator(`#githubUses [data-settings-page="${key}"] [data-hub-summary]`);
   await expect(use('feature-appointments')).toHaveText('Aus'); // „Termine“ noch aus
-  await expect(use('github')).toHaveText('Nicht fertig'); // Passwort fehlt
+  await expect(use('github')).toHaveText('Unvollständig'); // Passwort fehlt
   await page.click('#btnGithubTest');
-  await expect(page.locator('#toast')).toContainText('Verbindung funktioniert');
+  await expect(page.locator('#toast')).toContainText('Verbindung erfolgreich geprüft');
   expect(fake.files['kalender.json']).toBeUndefined();
 
   await page.click('#btnSettingsBack');
