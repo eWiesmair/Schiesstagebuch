@@ -39,7 +39,7 @@ describe('Abgleich: welcher Wert, Anwenden', () => {
     const stale = buildSetup(combo({ measuredV0: 315, truing: { kind: 'v0', v0: 312.4, at: '2026-11-08', points: 2 } }), refs);
     expect(stale.setup.v0Ref).toBe(315);
     expect(stale.truing).toBeNull();
-    expect(stale.hints).toContain('Abgleich passt nicht mehr (V0 gemessen bzw. entfernt) – bitte neu abgleichen.');
+    expect(stale.hints).toContain('Der Abgleich passt nicht mehr, da sich die gemessene V0 geändert hat. Bitte gleiche neu ab.');
     const bc = buildSetup(combo({ measuredV0: 315, truing: { kind: 'bc', bcFactor: 0.9, at: '2026-11-08', points: 1 } }), refs);
     expect(bc.setup.bc).toBeCloseTo(0.108, 10);
     expect(applyTruing(bc.baseSetup, null, 'bc')).toBe(bc.baseSetup);

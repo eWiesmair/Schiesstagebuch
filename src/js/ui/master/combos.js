@@ -22,7 +22,7 @@ function renderComboList() {
   wrap.innerHTML = '';
   setMasterSummary('masterCombos', String(store.customCombos.length));
   if (!store.customCombos.length) {
-    wrap.appendChild(emptyHint('Noch keine Kombinationen. Lege zuerst Waffe, Optik und Munition an, dann „+ Neue Kombination“.'));
+    wrap.appendChild(emptyHint('Noch keine Kombinationen angelegt. Lege zuerst Waffe, Optik und Munition an und tippe dann auf „+ Neue Kombination“.'));
     return;
   }
   const r = comboRefs();
@@ -80,10 +80,10 @@ function writeComboForm(c) {
 }
 
 const NUMBER_FIELDS = [
-  ['comboFormSightHeight', 'sightHeightMm', 5, 200, 'Visierhöhe bitte in mm angeben (z. B. 55).'],
-  ['comboFormZero', 'zeroDistanceM', 5, 2000, 'Fleck bitte als Entfernung in m angeben (z. B. 50).'],
-  ['comboFormZeroTemp', 'zeroTempC', -40, 60, 'Fleck-Temperatur bitte in °C angeben (−40 bis 60).'],
-  ['comboFormZeroPressure', 'zeroPressureHpa', 500, 1100, 'Fleck-Luftdruck bitte in hPa angeben (z. B. 1013).']
+  ['comboFormSightHeight', 'sightHeightMm', 5, 200, 'Bitte gib die Visierhöhe in mm an (z. B. 55).'],
+  ['comboFormZero', 'zeroDistanceM', 5, 2000, 'Bitte gib den Fleck als Entfernung in m an (z. B. 50).'],
+  ['comboFormZeroTemp', 'zeroTempC', -40, 60, 'Bitte gib die Fleck-Temperatur in °C an (−40 bis 60).'],
+  ['comboFormZeroPressure', 'zeroPressureHpa', 500, 1100, 'Bitte gib den Fleck-Luftdruck in hPa an (z. B. 1013).']
 ];
 
 // Formular lesen: { rec } oder { error }
@@ -100,10 +100,10 @@ function readComboForm(id, existing = null) {
     name: byId('comboFormName').value,
     remark: byId('comboFormRemark').value
   };
-  if (!raw.weaponId) return { error: 'Bitte eine Waffe wählen (zuerst unter „Waffen“ anlegen).' };
-  if (!raw.caliber) return { error: 'Die Waffe hat kein Kaliber – bitte bei der Waffe ergänzen.' };
-  if (!raw.opticId) return { error: 'Bitte eine Optik wählen (zuerst unter „Optiken“ anlegen).' };
-  if (!raw.ammoId) return { error: 'Bitte eine Munition in diesem Kaliber wählen (zuerst unter „Munition“ anlegen).' };
+  if (!raw.weaponId) return { error: 'Bitte wähle eine Waffe aus. Lege sie bei Bedarf unter „Waffen“ an.' };
+  if (!raw.caliber) return { error: 'Für die Waffe ist kein Kaliber angelegt. Bitte ergänze es bei der Waffe.' };
+  if (!raw.opticId) return { error: 'Bitte wähle eine Optik aus. Lege sie bei Bedarf unter „Optiken“ an.' };
+  if (!raw.ammoId) return { error: 'Bitte wähle eine Munition in diesem Kaliber aus. Lege sie bei Bedarf unter „Munition“ an.' };
   for (const [inputId, key, min, max, message] of NUMBER_FIELDS) {
     const text = byId(inputId).value.trim();
     const n = toNumberOrNull(text, min, max);
@@ -111,7 +111,7 @@ function readComboForm(id, existing = null) {
     raw[key] = n;
   }
   const v0 = parseVelocityText(byId('comboFormV0').value);
-  if (!v0) return { error: 'V0 bitte als Geschwindigkeit angeben (z. B. 327 oder 1073 fps).' };
+  if (!v0) return { error: 'Bitte gib die V0 als Geschwindigkeit an (z. B. 327 oder 1073 fps).' };
   raw.measuredV0 = v0.value;
   return { rec: sanitizeCombo(raw) };
 }
@@ -158,7 +158,7 @@ function renderComboCheck() {
   table.appendChild(tbody);
   body.appendChild(table);
   const saved = store.customCombos.find(c => c.id === currentRecordId());
-  const extra = saved && saved.truing ? ['Mit den Ausgangswerten gerechnet – der Abgleich aus Messpunkten gilt im Rechner.'] : [];
+  const extra = saved && saved.truing ? ['Berechnet mit den Ausgangswerten. Der Abgleich aus Messpunkten gilt im Rechner.'] : [];
   [...resultNotes(result, setup), ...hints, ...extra].forEach(text => {
     addLine(body, text, 'text-[11px] text-slate-400');
   });

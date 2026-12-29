@@ -75,7 +75,7 @@ export function setWithFormat(on) {
       store.activeRound = 0;
       store.activeShot = 0;
     }
-    commitEditorChange(next ? `Ablauf: ${describeFormatLong(st)}` : 'Ohne Ablauf – keine Treffererfassung');
+    commitEditorChange(next ? `Ablauf: ${describeFormatLong(st)}` : 'Ohne Ablauf ist keine Treffererfassung möglich');
   };
   const hits = next ? 0 : countHits(st.rounds);
   confirmHitLoss({
@@ -230,8 +230,8 @@ export function renderDisciplineUI() {
   byId('formatSummary').classList.toggle('hidden', Boolean(cfg.noFormat));
   byId('shotCountWrap').classList.toggle('hidden', !cfg.shotCount);
   const shotHint = cfg.noFormat
-    ? 'Ohne Ablauf keine Treffererfassung – im Nachweis erscheinen weder Ablauf noch Ergebnis.'
-    : (cfg.counted ? '' : 'Gesamtzahl des Cups – nur zur Info, zählt nicht in die Schuss-Summen (die Runden sind als Bewerbe erfasst).');
+    ? 'Ohne Ablauf ist keine Treffererfassung möglich. Im Nachweis erscheinen weder Ablauf noch Ergebnis.'
+    : (cfg.counted ? '' : 'Gesamtzahl des Cups, nur zur Information. Sie zählt nicht zu den Schuss-Summen, da die Runden als Bewerbe erfasst sind.');
   byId('shotCountHint').textContent = shotHint;
   byId('shotCountHint').classList.toggle('hidden', !shotHint);
   byId('inputShotCount').placeholder = cfg.noFormat ? 'z. B. 50' : 'z. B. 120';

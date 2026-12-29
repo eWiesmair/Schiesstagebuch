@@ -25,7 +25,7 @@ describe('Arbeitsstand anlegen', () => {
     expect(state.rounds[2]).toEqual(['', '', '']); // Eintrag bleibt bis „Übernehmen“ unverändert
     expect(createPlotEdit(createNewEditorState({ scoringMode: 'ipsc' }))).toBeNull();
   });
-  it('Wert, der nicht zur Lage passt, gilt als von Hand gewählt', () => {
+  it('Wert, der nicht zur Lage passt, gilt als manuell gewählt', () => {
     const work = edit({ rounds: [['X', '7', ''], ['', '', ''], ['', '', '']], shotPlots: [{ r: 0, s: 0, x: 0, y: 0 }, { r: 0, s: 1, x: 60, y: 0 }] });
     expect(getEditShot(work, 0).manual).toBe(false);
     expect(getEditShot(work, 1).manual).toBe(true);
@@ -105,7 +105,7 @@ describe('Kaliber und Grenzfälle', () => {
     expect(sel.text).toContain('55 mm von der Mitte · 0,5 mm an der Linie');
     chooseToken(work, '9');
     expect(describeSelected(work)).toMatchObject({ token: '9' });
-    expect(describeSelected(work).text).toMatch(/von Hand gewählt$/);
+    expect(describeSelected(work).text).toMatch(/manuell gewählt$/);
   });
 });
 
@@ -143,20 +143,20 @@ describe('Treffer aus dem Link', () => {
     insertLinkShots(work, link({ caliberMm: 5.6 }));
     expect(work).toMatchObject({ round: 1, selected: null, caliber: 5.6 });
     expect(work.rounds).toEqual([['9', '9', '9'], ['X', '9', '8'], ['', '', '']]);
-    expect(work.note).toBe('Treffer für Runde 02 aus dem Link – bitte prüfen, dann „Übernehmen“.');
+    expect(work.note).toBe('Treffer für Runde 02 aus dem Link geladen. Bitte prüfe sie und tippe auf „Übernehmen“.');
   });
   it('Serie aus dem Link ersetzt vorhandene Treffer samt Lage', () => {
     const work = edit({ rounds: full, shotPlots: [{ r: 0, s: 2, x: 40, y: 0 }] });
     insertLinkShots(work, link({ series: 1, shots: [at(0)], dropped: 1 }));
     expect(work.rounds[0]).toEqual(['X', '', '']);
     expect(work.shots.size).toBe(1);
-    expect(work.note).toContain('Runde 01 hatte schon Treffer – sie werden ersetzt. 1 von 3 Schuss erkannt. 1 ungültige Angabe(n)');
+    expect(work.note).toContain('Runde 01 enthält bereits Treffer. Sie werden ersetzt. 1 von 3 Schuss erkannt. 1 ungültige Angabe(n)');
   });
   it('unbekannte Serie, zu viele Treffer, andere Wertung: Hinweise', () => {
     const work = edit();
     insertLinkShots(work, link({ series: 9, ringMax: 11, shots: [at(0), at(0), at(0), at(0)] }), { targetName: 'Präzision' });
     expect(work.round).toBe(0);
-    expect(work.note).toContain('Wertung bis 11 aus dem Link nicht übernommen – es gilt „Präzision“ (bis 10).');
+    expect(work.note).toContain('Wertung bis 11 aus dem Link nicht übernommen. Es gilt „Präzision“ (bis 10).');
     expect(work.note).toContain('Serie 9 gibt es im Ablauf nicht (3 Runden).');
     expect(work.note).toContain('4 Treffer erkannt, die Runde hat 3 Schuss – 1 nicht übernommen.');
   });

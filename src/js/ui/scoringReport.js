@@ -13,7 +13,7 @@ export async function showScoringReport() {
   if (!lines.length || hasOpenModal()) return; // anderes Fenster offen: beim nächsten Start
   const done = () => dbDeleteMeta(SCORING_REPORT_META_KEY);
   openConfirm('Scheiben und Wertung getrennt',
-    ['Eine Scheibe beschreibt jetzt nur noch die Maße, die Punkte legt der Wertungsmodus fest. Ergebnisse und Trefferbilder sind unverändert.',
+    ['Eine Scheibe beschreibt nur die Maße. Die Punkte legt der Wertungsmodus fest. Ergebnisse und Trefferbilder sind unverändert.',
       ...lines.map(l => `• ${l}`)].join('\n\n'),
     async () => {
       await done();

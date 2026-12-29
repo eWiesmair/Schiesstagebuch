@@ -27,8 +27,8 @@ export function renderBallisticsView() {
     empty.classList.remove('hidden');
     main.classList.add('hidden');
     byId('balEmptyText').textContent = store.ballisticsEnabled
-      ? 'Noch keine Kombination. Lege in den Stammdaten Waffe, Optik und Munition an und verbinde sie zu einer Kombination.'
-      : 'Die Funktion „Ballistik“ ist aus. Du kannst sie unter Einstellungen → Funktionen einschalten.';
+      ? 'Noch keine Kombination angelegt. Lege in den Stammdaten Waffe, Optik und Munition an und verbinde sie zu einer Kombination.'
+      : 'Die Funktion „Ballistik“ ist ausgeschaltet. Du kannst sie unter Einstellungen → Funktionen einschalten.';
     byId('btnBalEmptyGo').textContent = store.ballisticsEnabled ? 'Kombination anlegen' : 'Zu den Funktionen';
     hideReticle();
     return;
@@ -76,7 +76,7 @@ function renderInputs(combo) {
     + (state.lookAngleDeg ? ` · Winkel ${formatFixed(state.lookAngleDeg, 0)}°` : '');
   byId('balWeatherSource').textContent = state.weatherAt
     ? `Wetter von ${weatherClock(state.weatherAt)} Uhr (~1 km) – änderbar.`
-    : w.fromZero ? 'Fleck-Wetter der Kombination. „Wetter holen“ fragt den Wetterdienst für deinen Standort.' : 'Eigene Eingabe.';
+    : w.fromZero ? 'Fleck-Wetter der Kombination. „Wetter abrufen“ lädt die aktuellen Werte für deinen Standort.' : 'Eigene Eingabe.';
   byId('balWeatherCredit').classList.toggle('hidden', !state.weatherAt);
   byId('btnBalZeroWeather').classList.toggle('hidden', w.fromZero);
 

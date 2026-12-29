@@ -57,7 +57,7 @@ function readTitle(title, codes, refs) {
     return { type, typeLabel: SESSION_TYPES[type].label, name: place, place: '', range, card, problem: '' };
   }
   const problem = !place ? 'Schießstand fehlt' : !range && !card ? `Schießstand „${cleanText(place, 40)}“ unbekannt`
-    : !named && !card ? `Schlüssel „${cleanText(place, 40)}“ nicht ganz bekannt`
+    : !named && !card ? `Schlüssel „${cleanText(place, 40)}“ nicht vollständig bekannt`
       : rawFormat && !format ? describeFormatProblem(rawFormat) : '';
   return { type, typeLabel: SESSION_TYPES[type].label, name, place: range ? range.name : '', range, card, format, problem };
 }

@@ -44,10 +44,10 @@ export function buildSetup(combo, refs) {
   if (missing.length) return { ok: false, missing, hints, setup: null };
 
   const dragModel = b.dragModel || 'g1';
-  if (!b.dragModel) hints.push('Widerstandsmodell nicht angegeben – G1 angenommen.');
+  if (!b.dragModel) hints.push('Widerstandsmodell nicht angegeben, G1 wird verwendet.');
   // Mit Abgleich aus Messpunkten entfallen die Hinweise auf spätere Treffer und auf die geschätzte V0
   const trued = !!combo.truing && combo.truing.kind === truingKind(combo);
-  if (dragModel === 'kk' && !trued) hints.push('KK-Modell rechnet wie G1 mit dem BC der Packung; deine Treffer gleichen es später ab.');
+  if (dragModel === 'kk' && !trued) hints.push('Das KK-Modell rechnet wie G1 mit dem BC der Packung. Mit deinen Treffern gleichst du es später ab.');
   const barrel = weapon ? getBarrel(weapon, combo.caliber) : null;
   if (combo.measuredV0 === null && !trued && barrel && b.testBarrelMm && barrel.lengthMm < b.testBarrelMm - BARREL_HINT_MM) {
     hints.push(`Lauf (${formatFixed(barrel.lengthMm, 0)} mm) kürzer als der Testlauf (${formatFixed(b.testBarrelMm, 0)} mm): V0 möglichst messen.`);
@@ -78,7 +78,7 @@ export function buildSetup(combo, refs) {
   // Kombination (V0 inzwischen gemessen oder gelöscht), gilt er nicht
   const kind = truingKind(combo);
   const truing = combo.truing || null;
-  if (truing && truing.kind !== kind) hints.push('Abgleich passt nicht mehr (V0 gemessen bzw. entfernt) – bitte neu abgleichen.');
+  if (truing && truing.kind !== kind) hints.push('Der Abgleich passt nicht mehr, da sich die gemessene V0 geändert hat. Bitte gleiche neu ab.');
   const setup = applyTruing(baseSetup, truing, kind);
   return { ok: true, missing, hints, setup, baseSetup, truing: setup === baseSetup ? null : truing };
 }

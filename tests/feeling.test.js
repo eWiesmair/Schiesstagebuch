@@ -86,7 +86,7 @@ describe('Gefühl in der Analyse', () => {
     const six = (feelings) => lines(feelings.map(f => entry('9', f))).at(-1);
     expect(six([2, 3, 2, 4, 4, 3])).toBe('Du hast dich zuletzt besser gefühlt als davor.');
     expect(six([4, 4, 4, 2, 2, 3])).toBe('Du hast dich zuletzt schlechter gefühlt als davor.');
-    expect(six([3, 4, 3, 3, 4, 4])).toBe('Du hast dich zuletzt etwa gleich gefühlt wie davor.');
+    expect(six([3, 4, 3, 3, 4, 4])).toBe('Dein Gefühl war zuletzt etwa gleich wie davor.');
     expect(lines([2, 2, undefined, 4, 4, 4].map(f => entry('9', f))).join()).not.toContain('gefühlt');
     expect(lines([2, 4].map(f => entry('9', f))).join()).not.toContain('gefühlt');
   });

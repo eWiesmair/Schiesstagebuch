@@ -76,19 +76,19 @@ Munition – Kombinationen und Anzahl der Einträge, Optik – Kombinationen, Sc
 Schießstand – Anzahl der Einträge; Waffe, Wertungsmodus und Schießstand auch Scheibenkarten. Einträge zählen beim
 Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu angelegt wurde). Schützendaten lassen sich nicht löschen.
 
-- **Erfassen** – Training, Bewerb, DryFire, Weiterbildung oder Siegerehrung erfassen (Tabs *Treffer* und *Setup*). Vom Home-Screen startet immer eine
+- **Erfassen** – Training, Bewerb, DryFire, Weiterbildung oder Siegerehrung erfassen (Tabs *Treffer* und *Angaben*). Vom Home-Screen startet immer eine
   leerer Eintrag (bei ungespeichertem Eintrag: *Fortsetzen* oder *Verwerfen & neu*). Aktionen als Icons oben in der
   Statusleiste: Speichern, PNG erstellen, Neu, Als Kopie, Löschen
-  - Setup mit **fester Kartenfolge für alle Arten** (nicht benötigte Felder fallen weg, die übrigen behalten ihre
+  - Angaben mit **fester Kartenfolge für alle Arten** (nicht benötigte Felder fallen weg, die übrigen behalten ihre
     Reihenfolge): **Allgemein** (Art als Auswahlpunkte in 3 Spalten – Training/DryFire, Bewerb/Siegerehrung,
     Weiterbildung –, Datum, Schießstand aus den Stammdaten, Name/Titel) → **Waffe & Munition**
     (Auswahl aus den Stammdaten; es wird **nur Munition im Kaliber der Waffe** angeboten, beim Waffenwechsel wird
     unpassende Munition entfernt) → **Wertung** (Wertungsmodus, Distanz – Schnellauswahl aus den Distanzen des
-    Schießstands –, Ablauf; am Ende „Abgegebene Schuss“, wo von Hand; Weiterbildung: Karte „Schuss“) →
-    **Ergebnis** (Platz/Teilnehmer, Gesamtergebnis, IPSC Match-Prozent und Hit Factor von Hand) → **MantisX** → **Notiz** bzw. Bewerbsbericht
-  - Jede Setup-Karte ist per Kopf **auf- und zuklappbar** (Pfeil); zugeklappt zeigt der Kopf eine Kurzinfo
+    Schießstands –, Ablauf; am Ende „Abgegebene Schuss“, wo manuell; Weiterbildung: Karte „Schuss“) →
+    **Ergebnis** (Platz/Teilnehmer, Gesamtergebnis, IPSC Match-Prozent und Hit Factor manuell) → **MantisX** → **Notiz** bzw. Bewerbsbericht
+  - Jede Karte unter „Angaben“ ist per Kopf **auf- und zuklappbar** (Pfeil); zugeklappt zeigt der Kopf eine Kurzinfo
     (z. B. „Bewerb · 01.06. · SV Musterstadt“, „Ringwertung · 25m · 4 × 5“, „Platz 3 / 20“), offen den
-    „Stammdaten“-Knopf. Beim Öffnen oder Neuanlegen eines Eintrags sind alle Karten offen; beim Wechsel Treffer ↔ Setup
+    „Stammdaten“-Knopf. Beim Öffnen oder Neuanlegen eines Eintrags sind alle Karten offen; beim Wechsel Treffer ↔ Angaben
     bleiben zugeklappte Karten zu. Ablauf-Kurzform im Kopf von „Ablauf festlegen“: „4 × 5 = 20 Schuss“
   - **Einstellungen → Funktionen**: Liste mit den Gruppen Allgemein (Ballistik, Termine, KI-Trefferauswertung), Mantis DryFire (MantisX, Laser Academy) und Garmin (IPSC,
     Ballistik), rechts „An“/„Aus“; jede Funktion hat eine eigene Seite mit gleichem Aufbau: Schalter, Verwenden, Ausweichweg, Anleitung
@@ -150,11 +150,11 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     den Durchgängen): Durchgang und Ziel wählen (anderer Trainings-/DryFire-Eintrag ohne Durchgänge des anderen Programms,
     nach Datumsnähe; voll bei 30 Durchgängen oder gleicher MantisX-ID). Beide Einträge werden zusammen gespeichert (Journal → Cloud-Abgleich); die MantisX-ID wandert
     mit (der CSV-Import legt den Durchgang nicht erneut an). Training ohne Ablauf: entsprach die Schusszahl der Summe
-    der Durchgänge, wird sie nachgeführt. Gesperrt (Hinweis „Erst speichern, dann verschieben“), solange der Eintrag
+    der Durchgänge, wird sie nachgeführt. Gesperrt (Hinweis „Speichere den Eintrag vor dem Verschieben.“), solange der Eintrag
     neu ist oder ungespeicherte Änderungen hat; der Editor zeigt danach sofort den neuen Stand
   - Ablauf Ringe/Punkte: Runden × Schuss (Standard 10 × 5, höchstens 20 × 30; ab 11 Schuss je Runde mehrere Zeilen zu höchstens 10,
     in der Eingabe und im Ergebnisbild); Scheibe und Punkte (Höchstwert, Innenzehner) kommen aus dem
-    **Wertungsmodus** (Anzeige im Setup mit Bild, z. B. „Präzision · Wertung 1–10 + X“);
+    **Wertungsmodus** (Anzeige unter „Angaben“ mit Bild, z. B. „Präzision · Wertung 1–10 + X“);
     IPSC: Ziele je Stage, siehe unten – ohne Distanz und ohne „Ablauf festlegen“; **Fallscheiben**: Runden × Fallscheiben je Runde, je Scheibe
     S = getroffen (1 Treffer) oder M = Fehler (0, ohne Abzug) – Ergebnis in Treffern, Fehler und Trefferquote
   - **IPSC-Stages**: Ein Eintrag enthält das ganze Match bzw. Training. Der Reiter „Treffer“ heißt dann **„Stages“** (Bewerb) oder
@@ -188,7 +188,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     erfasst); ihre Schusszahl (Gesamtzahl des Cups) ist nur Info in Eintrag und Grafik und zählt **nicht** zu den
     Schüssen (Nachweis, Startseite) – sonst doppelt mit den Runden. Schuss je Cup-Runde im Bewerb pflegen. Die Analyse wertet nur Training und Bewerb aus.
   - **Gefühl** (Training, Bewerb, DryFire; freiwillig): „Wie hast du dich gefühlt?“ mit fünf Gesichtern von „Sehr schwach“ bis
-    „Sehr stark“, unter dem Tastenfeld (IPSC: unter der Liste der Stages) bzw. ohne Treffer am Ende des Setups; nochmal tippen löscht die Angabe. Steht im Eintrag und in der
+    „Sehr stark“, unter dem Tastenfeld (IPSC: unter der Liste der Stages) bzw. ohne Treffer am Ende der Angaben; nochmal tippen löscht die Angabe. Steht im Eintrag und in der
     Analyse, nicht auf Bildern und nicht im Nachweis; „Als Vorlage“ übernimmt es nicht
   - Treffer per Touch-Tastenfeld oder Tastatur (0–9, T = 10, E = 11, X; IPSC: A/C/D/M bzw. S/M;
     Fallscheiben: S/T/1 = Treffer, M/F/0 = Fehler)
@@ -205,7 +205,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     Klicks (vorbelegt mit dem Rechnerwert) → **Als Messpunkt übernehmen** (Distanz und Lage der Gruppe aus dem Eintrag,
     Fleck-Wetter der Kombination; ab 3 Treffern; ein zweites Mal ersetzt den Punkt dieses Eintrags).
     Öffnen über den goldenen Knopf **Trefferbild** in der Wertungs-Zeile des Treffer-Tabs (neben „Treffer leeren“;
-    die Zeile zeigt nur den Wertungsmodus, der Ablauf steht im Setup)
+    die Zeile zeigt nur den Wertungsmodus, der Ablauf steht unter „Angaben“)
   - **Scheibenfoto mit KI auswerten**: Foto je Serie an eine beliebige KI-App schicken, in der der Auftrag als feste Anweisung
     hinterlegt ist, die Antwort enthält einen Link „Im Schießtagebuch übernehmen“ (`…/Schiesstagebuch.html#treffer?…`) – er
     öffnet das Trefferbild mit den Treffern zum Prüfen; Rückfallweg: Antwort/Link unter **Einstellungen → Funktionen →
@@ -253,7 +253,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   „Backup fällig“ erscheint dann nur, wenn es seit 3 Tagen fehlschlägt.
   **Neues Gerät:** Nach dem Verbinden kommt das Firebase-Projekt aus dem Repo, mit E-Mail, Anmelde- und Sync-Passwort ist alles eingerichtet.
   Ohne Kalender-Link zeigt die App eine selbst abgelegte `termine.ics`
-- **Stammdaten** – Waffen (Name, ein oder mehrere Kaliber – z. B. Wechselsystem 9×19 + .22lr, im Setup per
+- **Stammdaten** – Waffen (Name, ein oder mehrere Kaliber – z. B. Wechselsystem 9×19 + .22lr, unter „Angaben“ per
   Schnellauswahl; Waffenart → Waffen-Icon; nach Waffenart gruppiert; **Wartung** auf der Detailseite, siehe unten), Munition
   (Hersteller, Produktlinie, Kaliber, Geschosstyp, Gewicht in gr mit Umrechnung in g, **Geschwindigkeitsklasse**
   Subsonic/SV/HV/Hyper, V0 in fps oder m/s mit Umrechnung, Stück je Packung, Artikel-Nr., **Los-Nr.** – das Los
@@ -316,7 +316,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
 - **Ballistik** (nur mit der Funktion „Ballistik“; Kachel neben Erfassen auf der Startseite, ohne Kombination führt sie zu Stammdaten →
   Kombinationen) – **Rechner**: Kombination wählen, Entfernung (Zahl mit − / + und Schnellwahl aus dem Tafel-Raster),
   Wind in m/s mit Richtung als Uhrzeit (3 Uhr = von rechts), Wetter (Temperatur, Luftdruck am Ort, Luftfeuchte; Start mit dem
-  Fleck-Wetter) und Schusswinkel. **Wetter holen** (nur auf Knopfdruck): beim ersten Mal ein Hinweis, dann Standort des
+  Fleck-Wetter) und Schusswinkel. **Wetter abrufen** (nur auf Knopfdruck): beim ersten Mal ein Hinweis, dann Standort des
   Handys, auf 2 Nachkommastellen (~1 km) gerundet an den freien Wetterdienst Open-Meteo; Anzeige von Temperatur, Luftdruck
   am Ort, Feuchte und Wind in 10 m Höhe (Stärke, Himmelsrichtung, Böen) – „Übernehmen“ setzt Temperatur, Luftdruck und
   Feuchte, die Windstärke nur per Haken (die Richtung bleibt an der Uhr). Der Ort wird nicht gespeichert; ohne Freigabe,
@@ -461,7 +461,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
 
 `Schiesstagebuch.html` ist vollständig eigenständig: JavaScript, CSS (Tailwind) und die Schriften
 Inter und Barlow Condensed (SIL Open Font License) sind eingebettet. Zur Laufzeit wird nichts aus dem
-Internet geladen (Ausnahmen nur auf Knopfdruck: „Nach Update suchen“, siehe unten, und „Wetter holen“ im
+Internet geladen (Ausnahmen nur auf Knopfdruck: „Nach Update suchen“, siehe unten, und „Wetter abrufen“ im
 Ballistik-Rechner – Anfrage an `api.open-meteo.com` mit dem auf ~1 km gerundeten Standort, ohne Kennung).
 
 Auf der GitHub-Seite hält ein Service Worker die App offline bereit. Die App-Seite selbst wird bei

@@ -39,7 +39,7 @@ function closeShotPlot() {
  */
 export function openShotPlot(imported = null, { addRound = false, intro = '', onNewEntry = null } = {}) {
   const edit = createPlotEdit(store.state, store.activeRound);
-  if (!edit) return showToast('Trefferbild nur mit einer Scheibe mit Maßen (Stammdaten → Scheiben, im Wertungsmodus wählen).');
+  if (!edit) return showToast('Für das Trefferbild ist eine Scheibe mit Maßen erforderlich (Stammdaten → Scheiben). Wähle sie im Wertungsmodus aus.');
   work = edit;
   full = false;
   if (imported) insertLinkShots(work, imported, { activeRound: store.activeRound, targetName: store.state.target.name, addRound, intro });
@@ -172,7 +172,7 @@ function onPointerUp(e) {
   } else {
     const p = toMm(e);
     const result = p && addShot(work, p);
-    if (result === 'full') showToast('Die Runde ist voll – erst einen Treffer löschen oder die Runde wechseln.');
+    if (result === 'full') showToast('Die Runde ist vollständig. Lösche zuerst einen Treffer oder wechsle die Runde.');
     if (result !== 'added') return;
   }
   renderShotPlot();

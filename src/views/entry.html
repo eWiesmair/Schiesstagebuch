@@ -5,7 +5,7 @@
       <div class="rounded-2xl bg-tactical-900 border border-white/10 p-2.5 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <button id="btnEntryBack" type="button" title="Zurück zum Tagebuch" aria-label="Zurück zum Tagebuch" class="w-9 h-9 shrink-0 rounded-xl border flex items-center justify-center transition active:scale-95 touch-manipulation bg-tactical-800 hover:bg-tactical-700 border-white/15 text-slate-200"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <div title="Ansicht – schreibgeschützt" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border bg-white/5 border-white/15 text-slate-300 min-w-0">
+          <div title="Ansicht, schreibgeschützt" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border bg-white/5 border-white/15 text-slate-300 min-w-0">
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
             <span id="entryStatusText" class="truncate">Ansicht</span>
           </div>
@@ -22,7 +22,7 @@
         <section class="lg:col-span-7 space-y-3">
           <div class="relative rounded-2xl overflow-hidden bg-tactical-900 border border-white/10 shadow-2xl">
             <div class="aspect-video w-full relative bg-[#12151a]">
-              <canvas id="entryCanvas" width="1920" height="1080" class="w-full h-full block cursor-pointer" title="Tippen für Vollbild-Vorschau"></canvas>
+              <canvas id="entryCanvas" width="1920" height="1080" class="w-full h-full block cursor-pointer" title="Für die Vollbild-Vorschau tippen"></canvas>
             </div>
           </div>
           <div class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-2">
@@ -81,9 +81,9 @@
             <p id="entryLaserWallHint" class="hidden text-xs text-slate-400"></p>
           </div>
           <div id="entryLaserTimes" class="hidden rounded-xl bg-tactical-900 border border-white/10 p-3 space-y-2">
-            <div class="text-xs font-bold uppercase tracking-wider text-gold-400">Einzelschüsse · Zeit zum vorigen</div>
+            <div class="text-xs font-bold uppercase tracking-wider text-gold-400">Einzelschüsse · Zeit zum vorherigen Schuss</div>
             <div id="entryLaserTimesSvg" class="space-y-1"></div>
-            <p class="text-xs text-slate-400">Farbe wie oben. Lange Balken = lange Pause vor dem Schuss.</p>
+            <p class="text-xs text-slate-400">Farben wie oben. Je länger der Balken, desto länger die Pause vor dem Schuss.</p>
           </div>
         </section>
         <!-- MantisX: Einzelschüsse je importiertem Durchgang (nur mit Einzelschüssen aus dem CSV-Import) -->

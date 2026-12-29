@@ -54,7 +54,7 @@ export function renderShooterView() {
   byId('btnEditShooter').classList.toggle('hidden', hasShooter(s)); // „+ Anlegen“; sonst über die Zeile zur Detailseite
   setMasterSummary('masterShooter', hasShooter(s) ? 'erfasst' : 'leer');
   if (!hasShooter(s)) {
-    wrap.appendChild(emptyHint('Noch keine Schützendaten. Name, Geburtsdatum und Anschrift erscheinen auf dem Trainingsnachweis.'));
+    wrap.appendChild(emptyHint('Noch keine Schützendaten angelegt. Name, Geburtsdatum und Anschrift erscheinen auf dem Trainingsnachweis.'));
     return;
   }
   wrap.appendChild(createMasterRow({
@@ -81,7 +81,7 @@ function closeShooterForm() {
 async function saveShooterForm() {
   const raw = readForm(SHOOTER_FIELDS);
   const rec = sanitizeShooter(raw);
-  if (!rec.name) return setError('shooterFormError', 'Bitte den Namen angeben.');
+  if (!rec.name) return setError('shooterFormError', 'Bitte gib den Namen an.');
   if (!isValidEmail(raw.email)) return setError('shooterFormError', EMAIL_ERROR);
   store.shooter = rec;
   recordSaved(SHOOTER_ID);
@@ -97,7 +97,7 @@ function renderClubList() {
   wrap.innerHTML = '';
   setMasterSummary('masterClubs', String(store.clubs.length));
   if (!store.clubs.length) {
-    wrap.appendChild(emptyHint('Noch keine Vereine. Über „+ Neuer Verein“ anlegen – bei mehreren Mitgliedschaften jeden Verein einzeln.'));
+    wrap.appendChild(emptyHint('Noch keine Vereine angelegt. Tippe auf „+ Neuer Verein“. Lege bei mehreren Mitgliedschaften jeden Verein einzeln an.'));
     return;
   }
   sortByName(store.clubs).forEach(c => wrap.appendChild(createMasterRow({
@@ -125,7 +125,7 @@ async function saveClubForm() {
   const raw = readForm(CLUB_FIELDS);
   if (!isValidEmail(raw.email)) return setError('clubFormError', EMAIL_ERROR);
   const rec = sanitizeClub({ ...raw, id: currentRecordId() || undefined });
-  if (!rec) return setError('clubFormError', 'Bitte einen Namen angeben.');
+  if (!rec) return setError('clubFormError', 'Bitte gib einen Namen an.');
   if (!isValidHomepage(raw.homepage)) return setError('clubFormError', HOMEPAGE_ERROR);
   await saveMasterRecord({ storeKey: 'clubs', rec, label: 'Verein', errorId: 'clubFormError', sanitizeList: sanitizeClubList });
 }

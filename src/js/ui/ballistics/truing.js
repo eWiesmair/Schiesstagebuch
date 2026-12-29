@@ -35,9 +35,9 @@ export function renderTrueBox(combo) {
   const usable = s.ok ? usablePoints(combo.dope, combo.zeroDistanceM).length : 0;
   byId('btnBalTrue').disabled = !s.ok || (!usable && !combo.truing);
   byId('btnBalTrue').textContent = combo.truing ? 'Abgleich ansehen' : 'Abgleichen';
-  if (!s.ok) info.textContent = 'Abgleich erst, wenn die Kombination vollständig ist.';
+  if (!s.ok) info.textContent = 'Ein Abgleich ist erst mit einer vollständigen Kombination möglich.';
   else if (s.truing) info.textContent = `Abgeglichen am ${formatShortDate(s.truing.at)} aus ${pointsText(s.truing.points)}: rechnet mit ${truingValueText(s.truing, s.baseSetup)} statt ${baseValueText(s.truing.kind, s.baseSetup)}.`;
-  else if (combo.truing) info.textContent = 'Der gespeicherte Abgleich passt nicht mehr zur Kombination (V0 gemessen bzw. entfernt) – bitte neu abgleichen.';
+  else if (combo.truing) info.textContent = 'Der gespeicherte Abgleich passt nicht mehr zur Kombination, da sich die gemessene V0 geändert hat. Bitte gleiche neu ab.';
   else if (usable) info.textContent = `Noch nicht abgeglichen – die Rechnung nutzt ${truingKind(combo) === 'bc' ? 'deine gemessene V0 und den BC der Packung' : 'V0 und BC der Packung'}.`;
   else info.textContent = 'Abgleich ab einem Messpunkt außerhalb der Fleck-Entfernung.';
 }
@@ -93,8 +93,8 @@ function renderTrueResult(ctx, fit) {
   const line = (text, cls = 'text-slate-300') => addLine(box, text, cls);
   if (!fit.ok) {
     line(fit.reason === 'unreachable'
-      ? 'Mit diesen Messpunkten ist keine Rechnung möglich – bitte die Punkte prüfen.'
-      : 'Für den Abgleich braucht es mindestens einen Messpunkt mit Haken außerhalb der Fleck-Entfernung.', 'text-slate-400 text-xs');
+      ? 'Mit diesen Messpunkten ist keine Rechnung möglich. Bitte prüfe die Punkte.'
+      : 'Für den Abgleich ist mindestens ein ausgewählter Messpunkt außerhalb der Fleck-Entfernung erforderlich.', 'text-slate-400 text-xs');
     return;
   }
   const record = truingRecord(fit, null, getTodayIso());
@@ -114,8 +114,8 @@ function renderTrueResult(ctx, fit) {
     : 'V0 und BC wirken auf Stand-Entfernungen fast gleich, deshalb wird nur ein Wert angepasst: die V0, mit der die Rechnung deine Treffer trifft. Am meisten bringt ein Punkt auf deiner weitesten Entfernung.', 'text-[11px] text-slate-400');
   if (fit.warn) {
     line(fit.atLimit
-      ? 'Der Wert liegt am Rand des Suchbereichs – die Messpunkte passen nicht zur Rechnung. Bitte Visierhöhe, Fleck-Entfernung und Klickwert der Optik prüfen.'
-      : 'Große Abweichung – bitte Visierhöhe, Fleck-Entfernung und Klickwert der Optik prüfen, bevor du übernimmst.', 'text-amber-300 text-xs');
+      ? 'Der Wert liegt am Rand des Suchbereichs. Die Messpunkte passen nicht zur Rechnung. Bitte prüfe Visierhöhe, Fleck-Entfernung und Klickwert der Optik.'
+      : 'Große Abweichung. Bitte prüfe vor dem Übernehmen Visierhöhe, Fleck-Entfernung und Klickwert der Optik.', 'text-amber-300 text-xs');
   }
   if (ctx.truing && sameTruing(ctx.truing, record)) line('Dieser Abgleich ist bereits übernommen.', 'text-emerald-300 text-xs');
 }
@@ -212,7 +212,7 @@ async function undoTrue() {
   const saved = saveCombo({ ...combo, truing: prev });
   refreshView('ballistics');
   if (isTrueDialogOpen()) renderTrueDialog();
-  showToast(prev ? 'Vorheriger Abgleich wiederhergestellt' : 'Abgleich zurückgenommen – rechnet wieder ohne Abgleich');
+  showToast(prev ? 'Vorheriger Abgleich wiederhergestellt' : 'Abgleich entfernt. Die Rechnung erfolgt wieder ohne Abgleich.');
   await saved;
 }
 

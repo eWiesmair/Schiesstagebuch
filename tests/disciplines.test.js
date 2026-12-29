@@ -160,7 +160,7 @@ describe('Trefferlage über mehrere Einträge', () => {
     expect(title).toMatch(/^▼ Zuletzt schwächer: Ø Ringe \d+,\d\d → \d+,\d\d$/);
     expect(lines[0]).toMatch(/^Die Streuung ist etwa gleich/);
     expect(lines[1]).toBe('Dein Treffpunkt ist 57 mm gewandert und liegt jetzt 40 mm links, 40 mm tief.');
-    expect(lines[2]).toMatch(/^Mittig gesetzt wären es \d+,\d Ringe mehr auf 10 Schuss\.$/);
+    expect(lines[2]).toMatch(/^Bei mittiger Trefferlage wären es \d+,\d Ringe mehr auf 10 Schuss\.$/);
     expect(lines[3]).toBe('Visier (100 m): ↑ 0,40 mrad (1,4 MOA) · → 0,40 mrad (1,4 MOA)');
   });
 
@@ -168,10 +168,10 @@ describe('Trefferlage über mehrere Einträge', () => {
     const one = only([plotted(0, 0)]);
     expect(describeDiscipline(one, disciplineTrend(one))).toEqual({
       title: 'Einschätzung ab 6 Einträgen (aktuell 1)',
-      lines: ['Für eine Aussage zur Trefferlage braucht es 15 Treffer mit Lage (aktuell 10).']
+      lines: ['Für eine Aussage zur Trefferlage sind erforderlich: 15 Treffer mit Lage (aktuell 10).']
     });
     const none = only([session()]);
-    expect(describeDiscipline(none, disciplineTrend(none)).lines).toEqual(['Ohne Trefferbild in den Einträgen gibt es keine Aussage zur Trefferlage.']);
+    expect(describeDiscipline(none, disciplineTrend(none)).lines).toEqual(['Ohne Trefferbild ist keine Aussage zur Trefferlage möglich.']);
     const plates = only([session({ scoringMode: 'plates', rounds: [['S']] })]);
     expect(collectPlot(plates, plates.items)).toBeNull();
     expect(describeDiscipline(plates, disciplineTrend(plates)).lines).toEqual([]);

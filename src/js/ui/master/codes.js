@@ -30,7 +30,7 @@ export async function saveShortCodes(codes) {
   return renamed.length;
 }
 
-const renamedNote = (n) => (n ? ` – ${plural(n, 'Karte', 'Karten')} mit neuem Kürzel: neu drucken, KI-Auftrag neu kopieren` : '');
+const renamedNote = (n) => (n ? ` – ${plural(n, 'Karte', 'Karten')} mit neuem Kürzel. Bitte neu drucken und den KI-Auftrag erneut kopieren.` : '');
 const note = (text, renamed) => showToast(text + renamedNote(renamed), renamed ? { ms: 6000 } : {});
 
 async function onCodeChange(input, { kind, id, name }) {
@@ -150,7 +150,7 @@ function renderCodes() {
 }
 
 export function bindCodeEvents() {
-  const empty = emptyHint('Noch keine Stammdaten. Lege zuerst Waffen, Schießstände und Wertungsmodi an.');
+  const empty = emptyHint('Noch keine Stammdaten vorhanden. Lege zuerst Waffen, Schießstände und Wertungsmodi an.');
   empty.id = 'codeEmpty';
   byId('codeList').append(empty, ...SHORT_CODE_KINDS.map(createGroup));
   registerRenderer('shortCodes', renderCodes, 'master');

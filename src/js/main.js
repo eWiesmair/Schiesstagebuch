@@ -83,7 +83,7 @@ async function init() {
 
   // Neuere App-Version in einem anderen Tab hat die Datenbank aktualisiert: hier nicht weiter speichern
   window.addEventListener(DB_OUTDATED_EVENT, () => {
-    showToast('Die App wurde in einem anderen Tab aktualisiert – bitte diese Seite neu laden.');
+    showToast('Die App wurde in einem anderen Tab aktualisiert. Bitte lade diese Seite neu.');
   });
 
   try {
@@ -110,7 +110,7 @@ async function init() {
     await initCloud();
   } catch (err) {
     console.error('Datenbank-Initialisierung fehlgeschlagen:', err);
-    showToast('Warnung: IndexedDB blockiert – nur Sitzungsspeicher aktiv.');
+    showToast('Der Browser blockiert die Datenbank. Daten bleiben nur bis zum Schließen der App erhalten.');
   }
 
   // Letzten Entwurf wiederherstellen oder den aktuellsten Eintrag laden

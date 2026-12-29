@@ -54,7 +54,7 @@ describe('Link von der Uhr lesen', () => {
     expect(day('')).toEqual({ day: TODAY, note: '' });
     expect(day(TODAY)).toEqual({ day: TODAY, note: '' });
     expect(day('2026-12-27')).toEqual({ day: '2026-12-27', note: '' });
-    ['2026-12-30', '2026-02-31', 'gestern'].forEach(d => expect(day(d)).toEqual({ day: TODAY, note: `Datum „${d}“ aus dem Link passt nicht, genommen wird heute.` }));
+    ['2026-12-30', '2026-02-31', 'gestern'].forEach(d => expect(day(d)).toEqual({ day: TODAY, note: `Datum „${d}“ aus dem Link ist ungültig. Das heutige Datum wird verwendet.` }));
     expect(['0', '-5', 'x', '1441'].map(d => parseWatchLink(`#uhr?s=1&dauer=${d}`).duration)).toEqual([null, null, null, null]);
   });
 });

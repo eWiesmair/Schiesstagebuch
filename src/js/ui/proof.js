@@ -90,7 +90,7 @@ function renderAuthorityList() {
   const wrap = byId('authorityList');
   wrap.innerHTML = '';
   if (!store.authorityLog.length) {
-    wrap.appendChild(emptyHint('Noch keine Einträge. Über „+ Neuer Eintrag“ z. B. eine Verwahrungskontrolle, eine Verlässlichkeitsprüfung oder ein Schreiben der Behörde festhalten.'));
+    wrap.appendChild(emptyHint('Noch keine Einträge vorhanden. Tippe auf „+ Neuer Eintrag“, um zum Beispiel eine Verwahrungskontrolle, eine Verlässlichkeitsprüfung oder ein Schreiben der Behörde zu erfassen.'));
     return;
   }
   const today = getTodayIso();
@@ -122,10 +122,10 @@ function closeAuthorityForm() {
 
 async function saveAuthorityForm() {
   const raw = Object.fromEntries(Object.entries(FIELDS).map(([key, id]) => [key, byId(id).value]));
-  if (!raw.date) return setError('authorityFormError', 'Bitte das Datum angeben.');
-  if (!raw.authority.trim()) return setError('authorityFormError', 'Bitte die Behörde bzw. Stelle angeben.');
+  if (!raw.date) return setError('authorityFormError', 'Bitte gib das Datum an.');
+  if (!raw.authority.trim()) return setError('authorityFormError', 'Bitte gib die Behörde oder Stelle an.');
   const rec = sanitizeAuthorityEntry({ ...raw, id: currentRecordId() || undefined, updatedAt: new Date().toISOString() });
-  if (!rec) return setError('authorityFormError', 'Bitte ein gültiges Datum angeben.');
+  if (!rec) return setError('authorityFormError', 'Bitte gib ein gültiges Datum an.');
   await saveMasterRecord({
     storeKey: 'authorityLog', rec, label: 'Behördenkontakt', errorId: 'authorityFormError', sanitizeList: sanitizeAuthorityLog,
     uniqueName: false, createdText: () => 'Eintrag gespeichert', updatedText: 'Eintrag aktualisiert'

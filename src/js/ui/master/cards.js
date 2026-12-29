@@ -28,7 +28,7 @@ function copyButton(card, cls, text = '') {
   if (text) btn.append(text);
   else btn.setAttribute('aria-label', `Schlüssel ${card.name} kopieren`);
   btn.addEventListener('click', async () => {
-    showToast(await copyText(card.name) ? `${card.name} kopiert` : 'Kopieren nicht möglich – Schlüssel bitte abtippen');
+    showToast(await copyText(card.name) ? `${card.name} kopiert` : 'Kopieren nicht möglich. Bitte gib den Schlüssel manuell ein.');
   });
   return btn;
 }
@@ -50,7 +50,7 @@ function renderCardList() {
   byId('btnPrintCards').classList.toggle('hidden', !cards.length);
   wrap.replaceChildren(...(cards.length
     ? cards.map(cardRow)
-    : [emptyHint('Noch keine Karten. Lege zuerst Schießstand, Waffe und einen Wertungsmodus an, dann „+ Neue Karte“.')]));
+    : [emptyHint('Noch keine Karten angelegt. Lege zuerst Schießstand, Waffe und Wertungsmodus an und tippe dann auf „+ Neue Karte“.')]));
 }
 
 /* -------------------------------- Formular -------------------------------- */
@@ -130,18 +130,18 @@ function readCard() {
 // { rec, codes } (codes: Kürzel samt den dabei neu vergebenen, null = keine neuen) oder { error }
 function readCardForm() {
   const raw = readCard();
-  if (!raw.rangeId) return { error: 'Bitte einen Schießstand wählen (zuerst unter „Schießstände“ anlegen).' };
-  if (!raw.weaponId) return { error: 'Bitte eine Waffe wählen (zuerst unter „Waffen“ anlegen).' };
-  if (!raw.caliber) return { error: 'Bitte ein Kaliber wählen (zuerst bei der Waffe eintragen).' };
-  if (!raw.profileId) return { error: 'Bitte einen Wertungsmodus wählen (zuerst unter „Wertungsmodi“ anlegen).' };
-  if (!raw.distance && profileHasDistance(selectedProfile())) return { error: 'Distanz bitte in Metern angeben (z. B. 25).' };
+  if (!raw.rangeId) return { error: 'Bitte wähle einen Schießstand aus. Lege ihn bei Bedarf unter „Schießstände“ an.' };
+  if (!raw.weaponId) return { error: 'Bitte wähle eine Waffe aus. Lege sie bei Bedarf unter „Waffen“ an.' };
+  if (!raw.caliber) return { error: 'Bitte wähle ein Kaliber aus. Trage es bei Bedarf bei der Waffe ein.' };
+  if (!raw.profileId) return { error: 'Bitte wähle einen Wertungsmodus aus. Lege ihn bei Bedarf unter „Wertungsmodi“ an.' };
+  if (!raw.distance && profileHasDistance(selectedProfile())) return { error: 'Bitte gib die Distanz in Metern an (z. B. 25).' };
   const same = findSameCard(store.targetCards, raw);
-  if (same) return { error: `Diese Karte gibt es schon: „${same.name}“.` };
+  if (same) return { error: `Diese Karte ist bereits vorhanden: „${same.name}“.` };
   const resolved = currentShortCodes();
   const { key, added } = buildCardKey(raw, resolved, store.scoringProfiles);
-  if (!key) return { error: 'Waffe, Kaliber, Stand oder Wertungsmodus gibt es nicht mehr – bitte neu wählen.' };
+  if (!key) return { error: 'Waffe, Kaliber, Schießstand oder Wertungsmodus ist nicht mehr vorhanden. Bitte wähle neu aus.' };
   const similar = findCardByCode(store.targetCards.filter(c => c.id !== raw.id), key);
-  if (similar) return { error: `Das Kürzel ${key} ist zu ähnlich zu „${similar.name}“ – bitte unter Stammdaten → Kürzel ändern.` };
+  if (similar) return { error: `Das Kürzel ${key} ist zu ähnlich zu „${similar.name}“ (bitte unter Stammdaten → Kürzel ändern).` };
   const { printedAs } = store.targetCards.find(c => c.id === raw.id) || {};
   return { rec: sanitizeCard({ ...raw, name: key, printedAs }), codes: added.length ? adoptSuggestions(store.shortCodes, resolved, cardCodeIds(raw)) : null };
 }
@@ -150,7 +150,7 @@ async function saveCardForm() {
   const { rec, codes, error } = readCardForm();
   if (error) return setError('cardFormError', error);
   if (codes) await saveShortCodes(codes);
-  const photo = isPhotoProfile(rec.profileId) ? ' – KI-Auftrag neu kopieren' : ''; // der Auftrag nennt nur Karten mit Ringscheibe
+  const photo = isPhotoProfile(rec.profileId) ? '. Bitte kopiere den KI-Auftrag erneut.' : ''; // der Auftrag nennt nur Karten mit Ringscheibe
   await saveMasterRecord({
     storeKey: 'targetCards', rec, label: 'Karte', errorId: 'cardFormError', sanitizeList: sanitizeCardList,
     createdText: (r) => `Karte ${r.name} angelegt${photo}`, updatedText: `Karte aktualisiert${photo}`

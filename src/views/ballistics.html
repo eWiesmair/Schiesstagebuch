@@ -49,7 +49,7 @@
               <p class="text-[11px] text-slate-400 min-w-0 flex-1"><span id="balWeatherSource"></span>
                 <span id="balWeatherCredit" class="hidden">Wetterdaten: <a class="font-semibold text-gold-300 hover:text-white hover:underline" href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), gerundet.</span></p>
               <button id="btnBalFetchWeather" type="button" class="min-h-[40px] inline-flex items-center gap-1.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-sm font-bold transition active:scale-95">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v3M4.9 4.9l2.1 2.1M2 12h3M19.1 4.9 17 7"/><path d="M7 17a5 5 0 1 1 9.6-2H18a3 3 0 0 1 0 6H8a3 3 0 0 1-1-5.8"/></svg>Wetter holen</button>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v3M4.9 4.9l2.1 2.1M2 12h3M19.1 4.9 17 7"/><path d="M7 17a5 5 0 1 1 9.6-2H18a3 3 0 0 1 0 6H8a3 3 0 0 1-1-5.8"/></svg>Wetter abrufen</button>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
               <div class="space-y-1 min-w-0">
@@ -99,7 +99,7 @@
             <details id="balSfpTable" class="rounded-lg bg-tactical-900 border border-white/10 px-2 py-1">
               <summary class="cursor-pointer min-h-[36px] flex items-center text-xs font-semibold text-white">SFP-Tabelle: Striche je Vergrößerung</summary>
               <div class="overflow-x-auto -mx-1 pb-1"><table class="w-full text-[11px] tabular-nums"><tbody id="balSfpBody"></tbody></table></div>
-              <p class="text-[11px] text-slate-400 pb-1">Echter Wert der ganzen Striche in mrad. Spaltenkopf antippen setzt die Vergrößerung.</p>
+              <p class="text-[11px] text-slate-400 pb-1">Tatsächlicher Wert der ganzen Striche in mrad. Tippe auf einen Spaltenkopf, um die Vergrößerung einzustellen.</p>
             </details>
           </div>
 
@@ -136,7 +136,7 @@
             <h2 id="balDopeTitle" class="text-base font-bold text-white">Messpunkte</h2>
             <span id="balDopeCount" class="text-xs text-slate-400"></span>
           </div>
-          <p class="text-xs text-slate-400">Gruppe sitzt bei dieser Entfernung? Halte fest, was du wirklich gedreht hast – damit lässt sich die Rechnung an deine Waffe anpassen.</p>
+          <p class="text-xs text-slate-400">Sitzt die Gruppe auf dieser Entfernung? Erfasse die tatsächlich gedrehte Korrektur. Damit passt du die Rechnung an deine Waffe an.</p>
           <button id="btnBalDopeAdd" type="button" class="w-full min-h-[44px] rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-sm font-bold transition active:scale-95">Treffer bestätigen</button>
           <ul id="balDopeList" class="divide-y divide-white/[0.06] text-sm"></ul>
           <div id="balTrueBox" class="rounded-xl bg-tactical-950 border border-white/10 p-3 space-y-2">
@@ -169,8 +169,8 @@
               <tbody id="balTableBody"></tbody>
             </table>
           </div>
-          <p class="text-[11px] text-slate-400">Antippen übernimmt die Entfernung in den Rechner. Klicks: ▲ hoch / ▼ tief, R rechts / L links.</p>
-          <p id="balTableStopNote" class="hidden text-[11px] text-amber-300">„+“: Zero-Stop erreicht – bis zum Anschlag drehen, den Rest höher halten.</p>
+          <p class="text-[11px] text-slate-400">Tippe auf eine Zeile, um die Entfernung in den Rechner zu übernehmen. Klicks: ▲ hoch / ▼ tief, R rechts / L links.</p>
+          <p id="balTableStopNote" class="hidden text-[11px] text-amber-300">„+“: Zero-Stop erreicht. Bis zum Anschlag drehen und den Rest höher halten.</p>
           <div class="grid grid-cols-2 gap-2 pt-1">
             <button id="btnBalShareTable" type="button" class="min-h-[44px] rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-sm font-bold transition active:scale-95">Bild teilen</button>
             <button id="btnBalPrintTable" type="button" class="min-h-[44px] rounded-xl bg-tactical-950 border border-white/15 hover:border-gold-400 text-white text-sm font-semibold transition active:scale-95">Drucken</button>

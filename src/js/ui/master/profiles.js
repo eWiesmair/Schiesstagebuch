@@ -56,7 +56,7 @@ function renderProfileFormButtons() {
   byId('profileFormTargetPreview').innerHTML = renderTargetPreview(target, resolveScoring(null, { ringMax: byId('profileFormRingMax').value }));
   byId('profileFormTargetHint').textContent = !rings ? 'nur bei Ringwertung'
     : target ? `${describeTarget(target)}. Maße unter Stammdaten → Scheiben.`
-      : profileFormTargetId ? 'Diese Scheibe gibt es nicht mehr.' : 'Nur Punkte, kein Trefferbild.';
+      : profileFormTargetId ? 'Diese Scheibe ist nicht mehr vorhanden.' : 'Nur Punkte, kein Trefferbild.';
   renderProfilePoints(rings);
   setFieldOff(byId('profileFormShowXWrap'), !rings);
 }
@@ -109,7 +109,7 @@ async function saveProfileForm() {
     sortRoundHitsDesc: byId('profileFormSort').checked,
     showXCount: profileFormMode === 'rings' && byId('profileFormShowX').checked
   });
-  if (!rec) return setError('profileFormError', 'Bitte einen Namen angeben.');
+  if (!rec) return setError('profileFormError', 'Bitte gib einen Namen an.');
   await saveMasterRecord({
     storeKey: 'scoringProfiles', rec, label: 'Wertungsmodus', errorId: 'profileFormError',
     // Wertungsmodus des offenen Eintrags: Änderung gleich übernehmen

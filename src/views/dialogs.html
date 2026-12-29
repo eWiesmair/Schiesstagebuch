@@ -9,7 +9,7 @@
         <img id="zoomPreviewImg" src="" alt="Vollbild-Vorschau der Trainingsgrafik" class="w-full h-auto block" />
       </div>
       <div class="flex flex-wrap items-center justify-end gap-2">
-        <span class="mr-auto text-[11px] text-slate-400">Download blockiert? Bild lange drücken → „Bild herunterladen“.</span>
+        <span class="mr-auto text-[11px] text-slate-400">Falls der Download blockiert ist: Halte das Bild gedrückt und wähle „Bild herunterladen“.</span>
         <button id="btnZoomDownload" type="button" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition">Speichern</button>
       </div>
     </div>
@@ -35,7 +35,7 @@
         <label for="balRetModalMag" class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">Vergrößerung <span id="balRetModalMagText" class="normal-case text-sm text-gold-300"></span></label>
         <input id="balRetModalMag" type="range" step="0.5" class="w-full h-8 accent-[#D8B46E]" />
       </div>
-      <p class="text-[11px] text-slate-400 text-center">Zwei Finger: zoomen · ziehen: verschieben · Doppeltipp: ganz zeigen</p>
+      <p class="text-[11px] text-slate-400 text-center">Zwei Finger: zoomen · Ziehen: verschieben · Doppeltippen: ganze Scheibe</p>
     </div>
   </div>
 
@@ -69,7 +69,7 @@
       <div class="overflow-x-auto">
         <table id="balTruePts" class="w-full text-sm tabular-nums"></table>
       </div>
-      <p class="text-[11px] text-slate-400">„bisher“ / „danach“: um so viel mrad lag die Rechnung neben dem Messpunkt (+ = Rechnung zu hoch). Haken weg = Punkt nicht verwenden (z. B. Ausreißer). Nur die Höhe zählt, die Seite hängt am Wind.</p>
+      <p class="text-[11px] text-slate-400">„bisher“ / „danach“: um so viel mrad lag die Rechnung neben dem Messpunkt (+ = Rechnung zu hoch). Nicht ausgewählte Punkte werden nicht verwendet, zum Beispiel Ausreißer. Berücksichtigt wird nur die Höhe, da die Seite vom Wind abhängt.</p>
       <div id="balTrueRes" class="rounded-xl bg-tactical-950 border border-white/10 p-3 space-y-1.5 text-sm" aria-live="polite"></div>
       <div id="balTrueTable" class="space-y-1.5"></div>
       <div class="grid grid-cols-3 gap-2">
@@ -138,7 +138,7 @@
       <div class="space-y-1">
         <label for="maintenanceDate" class="field-label">Datum</label>
         <input id="maintenanceDate" type="date" aria-describedby="maintenanceDateHint" class="field-input bg-tactical-950 [color-scheme:dark]" />
-        <span id="maintenanceDateHint" class="field-hint">Schüsse vom selben Tag zählen als vor der Wartung.</span>
+        <span id="maintenanceDateHint" class="field-hint">Schüsse vom selben Tag werden der Zeit vor der Wartung zugerechnet.</span>
       </div>
       <div class="space-y-1">
         <label for="maintenanceNote" class="field-label">Notiz (optional)</label>
@@ -169,7 +169,7 @@
       <!-- Scheibenkarte: Treffer kämen zu einem vorhandenen Eintrag -->
       <button id="btnPlotNewEntry" type="button" class="hidden w-full py-2 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs font-semibold text-slate-200 transition">Stattdessen neuer Eintrag</button>
       <div id="plotTargetWrap" class="relative w-full aspect-square rounded-xl overflow-hidden border border-white/10 touch-none select-none"></div>
-      <p class="text-[11px] text-slate-400">Antippen = Treffer setzen · Treffer ziehen = verschieben · Treffer antippen = auswählen</p>
+      <p class="text-[11px] text-slate-400">Tippen: Treffer setzen · Treffer ziehen: verschieben · Treffer antippen: auswählen</p>
       <div id="plotSelected" class="hidden flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl bg-tactical-950 border border-white/10">
         <span id="plotSelectedText" class="text-xs text-slate-200 flex-1 min-w-[9rem]"></span>
         <div id="plotSelectedOptions" class="flex gap-1.5"></div>
@@ -198,7 +198,7 @@
       <div class="flex items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-white">Scheibenkarten drucken</h2>
-          <p class="text-[11px] text-slate-400">Neue Karten sind vorgewählt. 10 Karten je A4-Bogen.</p>
+          <p class="text-[11px] text-slate-400">Neue Karten sind vorausgewählt. 10 Karten je A4-Bogen.</p>
         </div>
         <button id="btnCardPrintClose" type="button" class="modal-close" aria-label="Schließen">✕</button>
       </div>
@@ -223,7 +223,7 @@
     <div class="record-toolbar flex flex-wrap items-center gap-2 px-3 py-2.5 border-b border-white/10 bg-tactical-900">
       <button id="btnCardPrintBack" type="button" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-sm font-semibold text-white transition">‹ Auswahl</button>
       <button id="btnCardPrintStart" type="button" class="ml-auto px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition">Drucken / PDF</button>
-      <p class="w-full text-[11px] text-slate-400">Karte 85 × 55 mm: im Druckdialog Skalierung „100 %“ bzw. „Tatsächliche Größe“ wählen, nicht „An Seite anpassen“.</p>
+      <p class="w-full text-[11px] text-slate-400">Kartengröße 85 × 55 mm. Wähle im Druckdialog die Skalierung „100 %“ oder „Tatsächliche Größe“, nicht „An Seite anpassen“.</p>
     </div>
     <div id="cardPrintScroll" class="flex-1 overflow-auto p-3 sm:p-6">
       <div id="cardPrintSheets" class="mx-auto w-max"></div>
@@ -316,7 +316,7 @@
       </div>
       <!-- Vorauswahl beim Einspielen eines Backups: „Fehlendes ergänzen“ | „Alles wie damals“ -->
       <div id="sharedImportModes" class="hidden px-5 pb-3 space-y-1.5">
-        <div id="sharedImportModeButtons" class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Was soll zurückkommen?"></div>
+        <div id="sharedImportModeButtons" class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Art der Wiederherstellung"></div>
         <p id="sharedImportModeText" class="text-[11px] text-slate-300 leading-snug" aria-live="polite"></p>
       </div>
       <div id="sharedImportCats" class="shrink-0 px-5 flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Bereiche"></div>
@@ -328,7 +328,7 @@
         </span>
       </div>
       <ul id="sharedImportList" class="px-5 flex-1 min-h-0 overflow-y-auto space-y-1.5 pb-2"></ul>
-      <p id="sharedImportHint" class="px-5 text-[11px] text-slate-500">Häkchen = übernehmen. Geänderte Datensätze werden auf den Stand der Datei gebracht; Trainings, Waffen und persönliche Daten bleiben unberührt.</p>
+      <p id="sharedImportHint" class="px-5 text-[11px] text-slate-500">Ausgewählte Datensätze werden übernommen, geänderte auf den Stand der Datei gebracht. Einträge, Waffen und persönliche Daten bleiben unverändert.</p>
       <div class="grid grid-cols-2 gap-2.5 p-5 pt-3">
         <button id="btnSharedImportCancel" type="button" class="py-2.5 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-sm font-semibold text-slate-200 transition">Abbrechen</button>
         <button id="btnSharedImportOk" type="button" class="py-2.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-sm font-bold text-slate-950 transition">Übernehmen</button>
@@ -343,7 +343,7 @@
         <h2 class="text-base font-bold text-white">Weiteres Gerät verbinden</h2>
         <button id="btnDeviceLinkClose" type="button" class="modal-close" aria-label="Schließen">✕</button>
       </div>
-      <p class="text-[11px] text-slate-400">Auf dem anderen Gerät diesen QR-Code mit der Kamera scannen oder den Link öffnen. Er enthält nur die Projekt-Konfiguration – kein Passwort, keine Daten. Dort folgen Anmeldung und Sync-Passwort.</p>
+      <p class="text-[11px] text-slate-400">Scanne diesen QR-Code auf dem anderen Gerät mit der Kamera oder öffne dort den Link. Er enthält nur die Projekt-Konfiguration, kein Passwort und keine Daten. Danach folgen Anmeldung und Sync-Passwort.</p>
       <div id="deviceLinkQr" class="mx-auto w-full max-w-[18rem] rounded-xl overflow-hidden bg-white" role="img" aria-label="QR-Code mit dem Geräte-Link"></div>
       <p id="deviceLinkError" class="hidden text-[11px] text-red-300 break-words" role="alert"></p>
       <textarea id="deviceLinkText" rows="3" readonly spellcheck="false" aria-label="Geräte-Link" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 text-[11px] font-mono text-slate-300"></textarea>
@@ -382,7 +382,7 @@
           <button id="btnPlotPngView" type="button" class="py-3 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-slate-100 font-semibold text-sm transition active:scale-[0.98]">Ansehen</button>
         </div>
       </div>
-      <p id="pngHint" class="text-[11px] text-slate-500">„Speichern“ öffnet am Handy das Teilen-Menü (z. B. „Bild sichern“, Fotos, Drive, Messenger), am PC landet die PNG im Download-Ordner. „Ansehen“ zeigt das Bild groß – lange drücken → „Bild herunterladen“, kopieren oder teilen.</p>
+      <p id="pngHint" class="text-[11px] text-slate-500">„Speichern“ öffnet am Handy das Teilen-Menü. Am PC wird die PNG-Datei im Download-Ordner gespeichert. „Ansehen“ zeigt das Bild groß. Halte es gedrückt, um es herunterzuladen, zu kopieren oder zu teilen.</p>
       <p id="pngAppVersion" class="text-[10px] text-slate-600 text-right"></p>
     </div>
   </div>
@@ -393,13 +393,13 @@
       <div class="flex items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-white">Trainingsnachweis</h2>
-          <p class="text-[11px] text-slate-400">Zum Ausdrucken oder als PDF – Nachweis über deine Trainings, Bewerbe und weiteren Einträge.</p>
+          <p class="text-[11px] text-slate-400">Nachweis über deine Trainings, Bewerbe und weiteren Einträge, zum Ausdrucken oder als PDF.</p>
         </div>
         <button id="btnRecordClose" type="button" class="modal-close" aria-label="Schließen">✕</button>
       </div>
 
       <div id="recordShooterHint" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/35 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <p class="text-xs text-amber-200">Schützendaten fehlen – sie erscheinen sonst als leere Zeilen.</p>
+        <p class="text-xs text-amber-200">Schützendaten fehlen und erscheinen als leere Zeilen.</p>
         <button type="button" data-goto-master="shooter" class="record-goto-master px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition">Jetzt anlegen</button>
       </div>
 
@@ -415,7 +415,7 @@
       <div class="space-y-2">
         <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Art</div>
         <div id="recordTypes" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
-        <p class="text-[11px] text-slate-500">Mehrere Einträge an einem Tag zählen als ein Termin – außer bei anderem Bewerb (Name) bzw. anderer Waffe. Siegerehrungen erscheinen in der Liste, zählen aber nicht als Termin.</p>
+        <p class="text-[11px] text-slate-500">Mehrere Einträge an einem Tag zählen als ein Termin, außer bei anderem Bewerb (Name) oder anderer Waffe. Siegerehrungen erscheinen in der Liste, zählen aber nicht als Termin.</p>
       </div>
 
       <div class="space-y-2">
@@ -455,7 +455,7 @@
   <div id="recordPreview" class="hidden fixed inset-0 z-50 bg-tactical-950 flex flex-col">
     <div class="record-toolbar flex flex-wrap items-center gap-2 px-3 py-2.5 border-b border-white/10 bg-tactical-900">
       <button id="btnRecordBack" type="button" class="px-3 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 text-sm font-semibold text-white transition">‹ Optionen</button>
-      <span class="mr-auto text-[11px] text-slate-400 min-w-0">Im Druckdialog „Als PDF speichern“ wählen, um eine PDF-Datei zu erhalten.</span>
+      <span class="mr-auto text-[11px] text-slate-400 min-w-0">Wähle im Druckdialog „Als PDF speichern“, um eine PDF-Datei zu erhalten.</span>
       <button id="btnRecordPrint" type="button" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition">Drucken / PDF</button>
     </div>
     <div id="recordScroll" class="flex-1 overflow-auto p-3 sm:p-6">

@@ -109,7 +109,7 @@ function leaveEdit() {
   goBack(def);
 }
 
-const DISCARD_QUESTION = ['Änderungen verwerfen?', 'Die Änderungen sind noch nicht gespeichert und gehen verloren.'];
+const DISCARD_QUESTION = ['Änderungen verwerfen?', 'Die Änderungen sind nicht gespeichert und gehen verloren.'];
 const DISCARD_LABELS = { okLabel: 'Verwerfen', cancelLabel: 'Weiter bearbeiten' };
 
 /** Sprung aus dem App-Kopf zu einem anderen Datensatz: offenes Formular mit Änderungen erst nach Rückfrage verlassen */
@@ -215,7 +215,7 @@ function renderUsage(kind, id) {
     if (plan.sessions) parts.push(plural(plan.sessions, 'Eintrag', 'Einträge'));
   }
   if (!body.childElementCount) {
-    addLine(body, 'Noch nirgends verwendet.', 'text-sm text-slate-400');
+    addLine(body, 'Noch nicht verwendet.', 'text-sm text-slate-400');
   }
   setSectionSummary('itemUsage', parts.length ? parts.join(' · ') : 'nirgends');
   setSectionOpen('itemUsage', false);

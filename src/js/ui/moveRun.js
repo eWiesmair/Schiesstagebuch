@@ -55,7 +55,7 @@ function renderState() {
   const source = findSession(currentId);
   const run = source && filledRuns(source.sensorRuns)[Number(byId('selectMoveRun').value) || 0];
   byId('moveRunHint').textContent = blocked
-    ? 'Einer der Einträge ist im Editor mit ungespeicherten Änderungen offen – erst speichern oder verwerfen.'
+    ? 'Einer der Einträge ist mit ungespeicherten Änderungen geöffnet. Bitte speichere oder verwirf sie zuerst.'
     : `Nur Training und DryFire${isLaserRun(run) ? ', nicht mit MantisX-Durchgängen' : ''}. Beide Einträge werden gespeichert (auch im Cloud-Abgleich).`;
   byId('moveRunHint').classList.toggle('text-amber-300', blocked);
   byId('btnMoveRunOk').disabled = !targetId || blocked;
@@ -88,7 +88,7 @@ async function runMove() {
     await dbPutSessions(written); // beide oder keiner
   } catch (err) {
     console.error('Durchgang verschieben fehlgeschlagen:', err);
-    showToast('Verschieben fehlgeschlagen – es wurde nichts geändert.');
+    showToast('Verschieben fehlgeschlagen. Es wurde nichts geändert.');
     return;
   }
   upsertStoreSessions(written);
@@ -101,7 +101,7 @@ async function runMove() {
   }
   closeMoveRunModal();
   const left = plan.source.sensorRuns.length;
-  showToast(`Verschoben nach ${formatShortDate(target.date)} · ${getSessionTypeLabel(target)}${left ? '' : ' – hier keine Durchgänge mehr'}`);
+  showToast(`Verschoben nach ${formatShortDate(target.date)} · ${getSessionTypeLabel(target)}${left ? '' : '. Hier sind keine Durchgänge mehr vorhanden.'}`);
 }
 
 export function bindMoveRunEvents() {

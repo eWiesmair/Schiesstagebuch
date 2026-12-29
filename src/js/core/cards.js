@@ -184,8 +184,8 @@ export function parseCardLink(hash) {
   if (!isCardLink(hash)) return { ok: false, error: 'Kein Karten-Link.' };
   const params = new URLSearchParams(String(hash).slice(CARD_LINK_PREFIX.length + 1));
   if (Number(params.get('v') || CARD_LINK_VERSION) > CARD_LINK_VERSION) {
-    return { ok: false, error: 'Der Karten-Link stammt aus einer neueren App-Version – bitte die App aktualisieren.' };
+    return { ok: false, error: 'Der Karten-Link stammt aus einer neueren App-Version. Bitte aktualisiere die App.' };
   }
   const code = normalizeCardCode(params.get('karte'));
-  return code ? { ok: true, code } : { ok: false, error: 'Im Karten-Link steht kein Kürzel.' };
+  return code ? { ok: true, code } : { ok: false, error: 'Der Karten-Link enthält kein Kürzel.' };
 }

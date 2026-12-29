@@ -15,7 +15,7 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Vorschläge abgelehnt (Nutzer 2026-12-25): Munitionsbestand (Pflege zu aufwendig, bei IPSC keine genauen Schusszahlen); Bestleistung/Ziel je
   Disziplin (eher uninteressant).
 - Neuer Auswahl-Knopf = Klasse `chip` + `setChipOn` (`ui/dom.js`), Kachel mit Häkchen = `check-tile`; keine eigenen Farben. Volles Gold nur für
-  Aktionen. Ausgenommen: Status-Farben, Reiter „Treffer/Setup“, Eintragsart, Wind-Uhr, Tabellenzeilen (Nutzer 2026-12-25).
+  Aktionen. Ausgenommen: Status-Farben, Reiter „Treffer/Angaben“, Eintragsart, Wind-Uhr, Tabellenzeilen (Nutzer 2026-12-25).
 - Fenster immer über `showModal(id, { dismiss })`/`hideModal(id)`, ✕ mit `class="modal-close"`. Tippen auf den Hintergrund schließt nicht
   (Fehltipps verwerfen Eingaben); eine Rückmeldung beim Tippen daneben ist verworfen.
 - Escape = Zurück-Taste. Verworfen: feste Navigationsleiste unten; ein einzelner „Wächter“-Eintrag im Verlauf (Chrome überspringt ihn).
@@ -230,7 +230,8 @@ welche Datei was macht in der [README](../README.md#struktur).
     (Zweck · Beispiel · Angaben · Bei Fehlern). Alle Schnittstellen gesammelt unter „Über die App“. Verworfen: nur eine Sammelseite, nur Doku im Repo.
   - Wortwahl in Seiten, Anleitungen und Meldungen: sachlich, Anrede „du“, ganze Sätze ohne Gedankenstrich. „automatisch“ statt „von selbst“, „manuell“ statt „von Hand“,
     „fehlgeschlagen“ statt „klappt nicht“, „wiederherstellen“ statt „zurückholen“, „Repository“ statt „Repo“, „Frühere Backups“ statt „Stände“,
-    „Ausgewählt / Nicht ausgewählt“ statt „Häkchen / Ohne Häkchen“. Fehlermeldung: was passiert ist, dann was zu tun ist („Bitte versuche es erneut.“).
+    „Ausgewählt / Nicht ausgewählt“ statt „Häkchen / Ohne Häkchen“, „Angaben“ statt „Setup“, „Startseite“ statt „Home“ (Nutzer 2026-12-29, gilt in der ganzen App).
+    Fehlermeldung: was passiert ist, dann was zu tun ist („Bitte versuche es erneut.“).
   - Neues oder geändertes Link- oder Textformat: Schnittstellenseite in `src/views/help.html` im selben PR anpassen. Die Formate darf jeder verwenden (App, LICENSE, README gleich).
     Der Geräte-Link `#stb1.…` ist nicht dabei, er enthält Cloud-Angaben des Nutzers.
   - Seiten, die man von mehreren Stellen erreicht (`anywhere` in `SETTINGS_PAGES`, `openSettings`), führen mit „Zurück“ dorthin, woher man kam.

@@ -70,7 +70,7 @@ test('Papierkorb: Eintrag löschen, wiederherstellen und Änderungsprotokoll', a
   await page.click('#homeRecentAll');
   await page.locator('#logbookList > *').first().click();
   await page.click('#btnEntryDelete');
-  await expect(page.locator('#confirmMessage')).toContainText('Danach kurz rückgängig machbar.');
+  await expect(page.locator('#confirmMessage')).toContainText('Du kannst dies danach kurz rückgängig machen.');
   await page.click('#btnConfirmOk');
   await expect(page.locator('#toastText')).toHaveText('Eintrag in den Papierkorb verschoben');
   await page.click('#toastAction');

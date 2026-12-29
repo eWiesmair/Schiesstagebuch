@@ -36,7 +36,7 @@ function renderWall(wall) {
   const hint = byId('entryLaserWallHint');
   hint.classList.toggle('hidden', !unknown.length);
   hint.textContent = unknown.length
-    ? `${unknown.map(t => `${t.id} (${plural(t.shots.length, 'Schuss', 'Schüsse')})`).join(', ')}: neue Scheibe der Laser Academy, der App noch nicht bekannt – die Schüsse sind gespeichert und erscheinen, sobald sie eingebaut ist (Kennung bitte melden).`
+    ? `${unknown.map(t => `${t.id} (${plural(t.shots.length, 'Schuss', 'Schüsse')})`).join(', ')}: Diese Scheibe der Laser Academy ist der App noch nicht bekannt. Die Schüsse sind gespeichert und werden angezeigt, sobald die Scheibe ergänzt ist. Bitte melde die Kennung.`
     : '';
 }
 
