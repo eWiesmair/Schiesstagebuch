@@ -1,14 +1,14 @@
 # HANDOFF
-- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/kind-einstein-reszv3` (Basis main nach #306) | **Status:** `stabil`, Stand inkl. #307
+- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/loving-babbage-8tt5yq` (Basis main nach #307) | **Status:** `stabil`, Stand inkl. #308
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Knopf-Regel (#308, Nutzer 2026-12-29, A):** je Karte höchstens ein goldener Knopf (Hauptaktion, mit Symbol), sonst grau ohne Symbol;
+  Termine „Auftrag kopieren“ jetzt golden. Regel, Dateien, Tests: `docs/Entscheidungen.md`, Allgemein und Bedienung.
 - **Ballistik: Kombiniert neu (#307, Nutzer 2026-12-29, 1A–5A, Wind A):** Höhe im Absehen bis „Absehen bis“ (Start Strich 6, je Kombination, `holdLimits`), immer auf dem Strich
   darunter, Rest ▲ und Seite am Turm, „Wind je 1 m/s“ im Kasten; ersetzt die festen Turm-Klicks. Regeln: `docs/Entscheidungen.md`, Ballistik.
 - **Trefferbild: Grenzfälle durchklicken (#305, Nutzer 2026-12-29, E1–E3 A):** Kachel gelb (offen) / grün (bestätigt), Auswahl weiß; „Grenzfälle prüfen (N)“,
   jede Wertwahl springt zum nächsten offenen, auch in die nächste Runde; gespeichert als `shotPlots[].ok`. Regeln: `docs/Entscheidungen.md`, Einträge und Treffer.
-- **Ballistik: Ergebnis aufklappbar, Absehen schlank (#304, Nutzer 2026-12-29, E1–E5 A):** Kasten zeigt Überschrift + große Zeile, „Details ▾“ (zu bei App-Start); Absehen im Rechner Haltebereich + Nacht ohne Knöpfe, Wahl nur in „Groß“;
-  Steiner 4A-I gezeichnet, Modus Absehen (frei halten), Vergrößerung nur für die Zeichnung; Abdeckmaße A/B/W/D laut Handbuch bestätigt (#306); Regeln: `docs/Entscheidungen.md`.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
@@ -35,11 +35,12 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - Dauerhaftes je Bereich in `docs/Entscheidungen.md`; vor Arbeiten an einem Bereich dessen Abschnitt lesen.
 
 ## Offene Punkte & bekannte Bugs
-- `e2e/githubBackup.spec.js:103` scheitert lokal in der Claude-Umgebung, auch ohne #304; in der CI grün.
+- `e2e/githubBackup.spec.js:103` scheitert lokal in der Claude-Umgebung, auch auf `main`; in der CI grün.
 - Laufzeit-Test (`playwright.perf.config.js`) scheitert in der Claude-Umgebung an `#panelHits`, auch auf `main` (#299 nicht ursächlich).
 - Am echten Gerät zu prüfen (KI-Auftrag, IPSC-Stages, Kalender, Backup im echten Repo), Ideen, Einschränkungen: `docs/Offene-Themen.md`.
 
 ## Nächster Schritt
+- Knöpfe (#308) am Handy ansehen: passt die goldene Hauptaktion je Karte?
 - „Kombiniert“ neu (#307) am Stand mit der Paragon prüfen (Marke + ▲ Klicks, Seite am Turm, „Wind je 1 m/s“, Grenze bei 6× und 15×); Liste in `docs/Offene-Themen.md`, Abschnitt 1.
 - Grenzfälle (#305) am Handy mit einer echten Sammelscheibe durchklicken: Rahmen gut sichtbar, Sprung in die nächste Runde, nach dem Speichern grün.
 - Rechner (#300, #304) am Handy prüfen: ohne Scrollen, „Details“, Steiner 4A-I in Turm/Absehen, Vollbild-Knöpfe.

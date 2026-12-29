@@ -21,9 +21,6 @@ export function renderGithubCalendar() {
   byId('toggleGithubCalendar').checked = calendar;
   byId('githubCalendarConnection').textContent = connected ? 'Verbindung anzeigen' : 'Verbinden, um Termine einmal täglich zu aktualisieren';
   show('githubSchedule', needsSchedule);
-  // Höchstens ein goldener Knopf je Seite: fehlt der Zeitplan, ist er der nächste Schritt
-  byId('btnFetchAppointments').classList.toggle('btn-gold', !needsSchedule);
-  byId('btnFetchAppointments').classList.toggle('btn-grey', needsSchedule);
   if (connected) byId('githubScheduleLink').href = newScheduleUrl(repo);
   show('githubCalendarNoLink', on && !url);
   // „Verwendet für“ auf der Verbindungsseite

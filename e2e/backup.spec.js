@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { captureHits, expect, expectDbCounts, goHome, saveSession, featureRow, featureStatus, openCard, openFeature, openSettingsPage, test, visible } from './helpers.js';
+import { captureHits, expect, expectButtonRule, expectDbCounts, goHome, saveSession, featureRow, featureStatus, openCard, openFeature, openSettingsPage, test, visible } from './helpers.js';
 
 // Bereich → Seite der Einstellungen
 const PAGE_OF = {
@@ -147,11 +147,11 @@ test('Einstellungen → Funktionen: Liste mit „An“/„Aus“, jede Funktion 
   await expect(featureStatus(page, 'featureMantis')).toHaveText('An');
   await expect(featureStatus(page, 'featureLaser')).toHaveText('Aus');
 
-  // Jede Seite: genau ihr Bereich, höchstens ein goldener Knopf, nichts breiter als der Bildschirm
+  // Jede Seite: genau ihr Bereich, höchstens ein goldener Knopf je Karte, nichts breiter als der Bildschirm
   for (const id of ['featureBallistics', 'featureAppointments', 'featureKi', 'featureAmmoKi', 'featureMantis', 'featureLaser', 'garminIpsc']) {
     await openSection(page, id);
     await expect(page.locator('#settingsPages > section:visible')).toHaveCount(1);
-    expect(await page.locator(`#${id} .btn-gold:visible`).count()).toBeLessThanOrEqual(1);
+    await expectButtonRule(page, id);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.click('#btnSettingsBack');
     await visible(page, 'backupFeatures');

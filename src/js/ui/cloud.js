@@ -22,7 +22,7 @@ import { bindDbViewEvents, renderDbSections } from './dbView.js';
 import { setSectionSummary } from './collapsible.js';
 import { renderConnectionSummaries } from './connections.js';
 import { openConfirm, showToast } from './dialogs.js';
-import { byId } from './dom.js';
+import { byId, setButtonText } from './dom.js';
 import { renderHeaderHints } from './headerHints.js';
 import { switchView } from './router.js';
 import { store } from '../store.js';
@@ -190,7 +190,7 @@ function renderCloudSetupCard(step, demo) {
   byId('cloudSetup').classList.toggle('hidden', step === 'ready');
   byId('cloudSetupTitle').textContent = title;
   byId('cloudSetupText').textContent = text;
-  byId('btnCloudSetup').textContent = action;
+  setButtonText(byId('btnCloudSetup'), action);
   byId('btnCloudSetup').classList.toggle('hidden', !action);
 }
 

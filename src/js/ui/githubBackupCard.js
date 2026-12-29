@@ -5,7 +5,7 @@ import { formatDateTime, formatWhen, plural } from '../core/format.js';
 import { GithubError } from '../core/githubStore.js';
 import { store } from '../store.js';
 import { setSectionSummary } from './collapsible.js';
-import { byId } from './dom.js';
+import { byId, setButtonText } from './dom.js';
 import {
   adoptBackupKey, backupKeyState, bindGithubBackup, createBackupKey, githubBackupState, readLatestBackup, requestGithubBackup, saveGithubBackup
 } from './githubBackup.js';
@@ -58,7 +58,10 @@ export function renderGithubBackup() {
   show('githubBackupCloudLocked', backup && !demoActive && keyState === 'cloudLocked');
   show('githubBackupPassword', Boolean(mode));
   if (mode) {
-    [byId('githubBackupPasswordTitle').textContent, byId('githubBackupPasswordHint').textContent, byId('btnGithubBackupPassword').textContent] = PASSWORD_TEXT[mode];
+    const [title, hint, action] = PASSWORD_TEXT[mode];
+    byId('githubBackupPasswordTitle').textContent = title;
+    byId('githubBackupPasswordHint').textContent = hint;
+    setButtonText(byId('btnGithubBackupPassword'), action);
     show('githubBackupPass2Row', mode === 'new');
   }
   const ready = backup && !demoActive && ['cloud', 'own'].includes(keyState);
