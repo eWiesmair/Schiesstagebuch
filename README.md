@@ -90,11 +90,11 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     (z. B. „Bewerb · 01.06. · SV Musterstadt“, „Ringwertung · 25m · 4 × 5“, „Platz 3 / 20“), offen den
     „Stammdaten“-Knopf. Beim Öffnen oder Neuanlegen eines Eintrags sind alle Karten offen; beim Wechsel Treffer ↔ Setup
     bleiben zugeklappte Karten zu. Ablauf-Kurzform im Kopf von „Ablauf festlegen“: „4 × 5 = 20 Schuss“
-  - **Einstellungen → Funktionen**: jede Funktion (MantisX, Laser Academy, Ballistik, Termine, KI-Scheibenfoto, Garmin) als eigener Klapp-Punkt, beim Öffnen
+  - **Einstellungen → Funktionen**: Mantis DryFire (MantisX, Laser Academy), Ballistik, Termine, KI-Scheibenfoto und Garmin (IPSC, Ballistik) als Klapp-Punkte, beim Öffnen
     immer zugeklappt; der Kopf zeigt den Status („Aktiviert“/„Aus“ bzw. „Verfügbar“), je Funktion ein ⓘ
   - **MantisX** (Training und DryFire, Häkchen „MantisX-Daten“) erst nach Freischalten unter **Einstellungen →
-    Funktionen → MantisX** (Standard: aus; mit Cloud-Abgleich auf allen Geräten gleich); Einträge mit MantisX-Daten zeigen die Karte immer
-  - **MantisX-Export importieren** (Einstellungen → Funktionen → MantisX, bei freigeschaltetem MantisX): beide CSV-Dateien des
+    Funktionen → Mantis DryFire → MantisX** (Standard: aus; mit Cloud-Abgleich auf allen Geräten gleich); Einträge mit MantisX-Daten zeigen die Karte immer
+  - **MantisX-Export importieren** (Einstellungen → Funktionen → Mantis DryFire → MantisX, bei freigeschaltetem MantisX): beide CSV-Dateien des
     MantisX-Exports (`…-sessions.csv`, `…-shots.csv`) wählen → Waffe je MantisX-Waffe zuordnen (Vorschlag über den
     Namen) → Vorschau je Tag → Importieren. Je Tag und Waffe ein DryFire-Eintrag (neu angelegt mit „Übung / Programm“ = „MantisX“); Sessions „live fire“ kommen zum
     Training des Tages mit dieser Waffe (sonst neues Training ohne Ablauf, Schusszahl = Summe). Je MantisX-Session ein
@@ -109,7 +109,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     Durchgang entfernt (✕, gemerkt im Eintrag als `mantisSkipped`) oder der Eintrag gelöscht wurde (Papierkorb bzw.
     Liste `mantisDeletedIds`, per Cloud-Abgleich auf allen Geräten und im JSON-Backup; Import vereinigt, entfernt nie); ein von Hand eingetragener Durchgang mit gleicher Übung und Schusszahl wird ersetzt; nichts
     wird gelöscht; ein im Editor offener Eintrag wird übersprungen
-  - **Laser Academy** (eigene Funktion unter **Einstellungen → Funktionen → Laser Academy**, Standard: aus; Freigabe
+  - **Laser Academy** (eigene Funktion unter **Einstellungen → Funktionen → Mantis DryFire → Laser Academy**, Standard: aus; Freigabe
     `laserEnabled` mit Cloud-Abgleich und Backup): beide CSV-Dateien des Exports der Mantis Laser Academy
     (`…-sessions.csv`, `…-shots.csv`) wählen → Waffe zuordnen → Vorschau je Tag → Importieren. Eigene
     DryFire-Einträge (neu angelegt mit „Übung / Programm“ = „Laser Academy“), getrennt von MantisX-Einträgen am selben Tag (je Tag und Waffe ein Eintrag, je Session ein

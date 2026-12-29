@@ -259,6 +259,7 @@ const dialogRow = (page, text) => page.locator('#sharedImportList li', { hasText
 async function openBackupSection(page, id) {
   const pageKey = { featureMantis: 'features', backupDbLocal: 'device', backupDbCloud: 'cloud' }[id];
   await gotoSettingsPage(page, pageKey);
+  if (id === 'featureMantis') await expandCloudItem(page, 'featureDryFire'); // Hauptpunkt
   await expandCloudItem(page, id);
 }
 

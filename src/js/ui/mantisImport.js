@@ -1,4 +1,4 @@
-// Einstellungen → Funktionen: CSV-Import je Export, jeweils nur bei freigeschalteter Funktion:
+// Einstellungen → Funktionen → Mantis DryFire: CSV-Import je Export, jeweils nur bei freigeschalteter Funktion:
 // - „MantisX“ (Sensor): beide CSV-Dateien wählen, Waffe je MantisX-Waffe zuordnen, Vorschau je Tag, importieren.
 // - „Laser Academy“ (Laser-Trockentraining): gleicher Ablauf, eigene Karte und eigene DryFire-Einträge (nie im selben
 //   Eintrag wie MantisX-Sensor-Daten); unbekannte Scheiben werden vor dem Import gemeldet (Umgang: Schüsse mit Punkten,
@@ -229,8 +229,21 @@ const laserImport = createCsvImport({
   extras: createLaserExtras()
 });
 
-export const renderMantisImport = () => mantisImport.render();
-export const renderLaserImport = () => laserImport.render();
+// Kopf des Hauptpunkts „Mantis DryFire“: aktiviert, sobald eine der beiden Funktionen an ist
+function renderDryFireSummary() {
+  const on = store.mantisEnabled || store.laserEnabled;
+  setSectionSummary('featureDryFire', on ? 'Aktiviert' : 'Aus', on ? 'ok' : '');
+}
+
+export function renderMantisImport() {
+  mantisImport.render();
+  renderDryFireSummary();
+}
+
+export function renderLaserImport() {
+  laserImport.render();
+  renderDryFireSummary();
+}
 
 export function bindMantisImportEvents() {
   mantisImport.bind();
