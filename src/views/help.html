@@ -1,139 +1,139 @@
       <!-- Hilfeseiten der Einstellungen (Nutzer 2026-12-29): Anleitungen (settingsInfo…) und Schnittstellen (api…).
-           Aufbau einer Anleitung: Wofür, Einrichten, Verwenden, Wenn etwas nicht klappt. Aufbau einer Schnittstelle: Zweck, Beispiel, Angaben, Bei Fehlern.
+           Aufbau einer Anleitung: Zweck, Einrichten, Verwenden, Fehlerbehebung. Aufbau einer Schnittstelle: Zweck, Beispiel, Angaben, Bei Fehlern.
            data-app-link: ui/help.js setzt die Adresse dieser App davor. Grenzwerte und Beispiele prüft tests/help.test.js. -->
       <!-- Anleitung: KI-Trefferauswertung -->
       <section id="settingsInfoKi" class="help-page hidden">
         <div class="set-card">
-          <h3>Wofür ist das?</h3>
-          <p>Du fotografierst die Scheibe, eine KI erkennt die Treffer, und das Schießtagebuch trägt sie ein. Du brauchst dafür eine KI-App, die Fotos auswerten kann. Welche, ist dir überlassen.</p>
+          <h3>Zweck</h3>
+          <p>Du fotografierst die Scheibe, eine KI erkennt die Treffer, und das Schießtagebuch trägt sie ein. Voraussetzung ist eine KI-App deiner Wahl, die Fotos auswerten kann.</p>
         </div>
         <div class="set-card">
-          <h3>Einmal einrichten</h3>
+          <h3>Einrichten</h3>
           <ol><li>Tippe auf „Auftrag kopieren“.</li><li>Lege in deiner KI-App eine feste Anweisung an. Je nach App heißt das Projekt, Assistent oder Skill.</li><li>Füge den Auftrag dort ein und speichere.</li></ol>
-          <p>Änderst du Scheiben oder Scheibenkarten in den Stammdaten, kopiere den Auftrag neu.</p>
+          <p>Kopiere den Auftrag erneut, wenn du Scheiben oder Scheibenkarten in den Stammdaten änderst.</p>
         </div>
         <div class="set-card">
-          <h3>Bei jeder Serie</h3>
-          <ol><li>Fotografiere die Scheibe, bevor du sie abklebst.</li><li>Schicke das Foto an die KI. Hilfreich sind Serie, Kaliber und Schusszahl.</li><li>Tippe in der Antwort auf „Im Schießtagebuch übernehmen“.</li><li>Prüfe das Trefferbild. Gelbe Treffer liegen knapp an einer Ringlinie. Du kannst Treffer verschieben, löschen und ergänzen.</li><li>Tippe auf „Übernehmen“. Nach der letzten Serie speicherst du den Eintrag.</li></ol>
+          <h3>Verwenden</h3>
+          <ol><li>Fotografiere die Scheibe vor dem Abkleben.</li><li>Sende das Foto an die KI, möglichst mit Serie, Kaliber und Schusszahl.</li><li>Tippe in der Antwort auf „Im Schießtagebuch übernehmen“.</li><li>Prüfe das Trefferbild. Gelbe Treffer liegen knapp an einer Ringlinie. Treffer lassen sich verschieben, löschen und ergänzen.</li><li>Tippe auf „Übernehmen“. Speichere den Eintrag nach der letzten Serie.</li></ol>
         </div>
         <div class="set-card">
-          <h3>Das kannst du dazuschreiben</h3>
-          <dl class="is-text"><dt>„Serie 2, 9 mm“</dt><dd>Runde und Kaliber</dd><dt>„5 Schuss“</dt><dd>Die KI vergleicht die Anzahl</dd><dt>„bis 11“</dt><dd>Der Innenzehner zählt 11</dd><dt>„von gestern“</dt><dd>Foto von einem anderen Tag</dd></dl>
+          <h3>Optionale Angaben</h3>
+          <dl class="is-text"><dt>„Serie 2, 9 mm“</dt><dd>Runde und Kaliber</dd><dt>„5 Schuss“</dt><dd>Die KI prüft die Anzahl</dd><dt>„bis 11“</dt><dd>Der Innenzehner zählt 11</dd><dt>„von gestern“</dt><dd>Foto von einem anderen Tag</dd></dl>
         </div>
         <div class="set-card">
-          <h3>So gelingt das Foto</h3>
-          <ul><li>Möglichst gerade von vorne</li><li>Der ganze schwarze Spiegel ist im Bild</li><li>Gleichmäßiges Licht, keine Schatten</li><li>Alte Treffer sind sauber abgeklebt</li></ul>
+          <h3>Anforderungen an das Foto</h3>
+          <ul><li>Aufnahme möglichst gerade von vorne</li><li>Der schwarze Spiegel ist vollständig im Bild</li><li>Gleichmäßiges Licht ohne Schatten</li><li>Alte Treffer sind sauber abgeklebt</li></ul>
         </div>
         <div class="set-card">
-          <h3>Wenn etwas nicht klappt</h3>
-          <ul><li><b>Der Link öffnet die App nicht:</b> Kopiere die ganze Antwort und füge sie unter „Antwort einfügen“ ein. Am iPhone ist das der übliche Weg, weil der Link dort Safari öffnet.</li><li><b>Treffer fehlen oder sitzen falsch:</b> Korrigiere sie im Trefferbild oder mache ein neues Foto.</li><li><b>Falscher Eintrag:</b> Mit einer Scheibenkarte im Bild findet die App den richtigen selbst.</li></ul>
+          <h3>Fehlerbehebung</h3>
+          <ul><li><b>Der Link öffnet die App nicht:</b> Kopiere die vollständige Antwort und füge sie unter „Antwort einfügen“ ein. Am iPhone ist dies der übliche Weg, da der Link dort Safari öffnet.</li><li><b>Treffer fehlen oder liegen falsch:</b> Korrigiere sie im Trefferbild oder wiederhole die Aufnahme.</li><li><b>Falscher Eintrag:</b> Mit einer Scheibenkarte im Bild ordnet die App die Treffer automatisch zu.</li></ul>
         </div>
         <div class="set-card">
           <h3>Datenschutz</h3>
-          <p>Das Foto schickst du selbst an deinen KI-Anbieter, dafür gelten dessen Bedingungen. Das Schießtagebuch erhält nur die Lage der Treffer.</p>
+          <p>Du sendest das Foto selbst an deinen KI-Anbieter, es gelten dessen Bedingungen. Das Schießtagebuch erhält nur die Lage der Treffer.</p>
         </div>
       </section>
 
-      <!-- Anleitung: Sichern und wiederherstellen -->
+      <!-- Anleitung: Datensicherung und wiederherstellen -->
       <section id="settingsInfoBackup" class="help-page hidden">
         <div class="set-card">
-          <h3>Wofür ist das?</h3>
-          <p>Deine Daten liegen auf diesem Gerät. Ein Backup schützt sie, wenn das Gerät verloren geht oder der Browser den Speicher leert.</p>
+          <h3>Zweck</h3>
+          <p>Deine Daten werden auf diesem Gerät gespeichert. Ein Backup schützt sie bei Verlust des Geräts oder wenn der Browser den Speicher leert.</p>
         </div>
         <div class="set-card">
           <h3>Sichern</h3>
-          <ol><li>Tippe auf „Jetzt sichern“.</li><li>Ohne GitHub-Backup speichert die App eine Datei. Lege sie dort ab, wo du sie wiederfindest, nicht nur auf diesem Gerät.</li><li>Mit GitHub-Backup sichert die App von selbst, höchstens einmal am Tag.</li></ol>
+          <ol><li>Tippe auf „Jetzt sichern“.</li><li>Ohne GitHub-Backup speichert die App eine Datei. Bewahre sie zusätzlich außerhalb dieses Geräts auf.</li><li>Mit GitHub-Backup sichert die App automatisch, höchstens einmal täglich.</li></ol>
         </div>
         <div class="set-card">
           <h3>Wiederherstellen</h3>
-          <ol><li>Öffne „Wiederherstellen“ und wähle einen früheren Stand oder deine Backup-Datei.</li><li>Prüfe, was sich ändert, und hake an, was du übernehmen willst.</li><li>„Fehlendes ergänzen“ holt nur Verlorenes zurück. „Alles wie damals“ setzt auch Geändertes zurück.</li></ol>
-          <p>Beim Wiederherstellen wird nichts gelöscht. Was du später angelegt hast, bleibt.</p>
+          <ol><li>Öffne „Wiederherstellen“ und wähle ein früheres Backup oder deine Backup-Datei.</li><li>Prüfe die Unterschiede und wähle aus, was übernommen wird.</li><li>„Fehlendes ergänzen“ stellt verlorene Daten wieder her. „Vollständig zurücksetzen“ setzt auch spätere Änderungen zurück.</li></ol>
+          <p>Beim Wiederherstellen wird nichts gelöscht. Später angelegte Daten bleiben erhalten.</p>
         </div>
         <div class="set-card">
           <h3>Gelöschte Einträge</h3>
-          <p>Sie bleiben 30 Tage im Papierkorb und lassen sich dort wiederherstellen.</p>
+          <p>Gelöschte Einträge bleiben 30 Tage im Papierkorb und lassen sich dort wiederherstellen.</p>
         </div>
         <div class="set-card">
           <h3>Import rückgängig machen</h3>
-          <p>Vor jedem Import merkt sich die App den bisherigen Stand. Das gilt für Backup, Stammdaten-Datei, Vorlage, MantisX und Laser Academy. Zurücknehmen kannst du den letzten Import höchstens 30 Tage lang. Was du seitdem bearbeitet hast, bleibt.</p>
+          <p>Vor jedem Import speichert die App den bisherigen Stand. Das gilt für Backup, Stammdaten-Datei, Vorlage, MantisX und Laser Academy. Der letzte Import lässt sich 30 Tage lang rückgängig machen. Seither bearbeitete Daten bleiben erhalten.</p>
         </div>
         <div class="set-card">
           <h3>Erinnerung</h3>
-          <p>Die App erinnert, wenn sich seit dem letzten Backup etwas geändert hat:</p>
-          <ul><li><b>Ohne Cloud:</b> nach 14 Tagen oder 5 Änderungen.</li><li><b>Mit Cloud:</b> höchstens einmal im Monat.</li><li><b>Mit GitHub-Backup:</b> nur, wenn es seit 3 Tagen nicht klappt.</li></ul>
-          <p>Gibt es noch gar kein Backup, erinnert sie ab dem ersten Eintrag.</p>
+          <p>Die App erinnert dich bei Änderungen seit dem letzten Backup:</p>
+          <ul><li><b>Ohne Cloud:</b> nach 14 Tagen oder 5 Änderungen.</li><li><b>Mit Cloud:</b> höchstens einmal im Monat.</li><li><b>Mit GitHub-Backup:</b> nur, wenn es seit 3 Tagen fehlschlägt.</li></ul>
+          <p>Ist noch kein Backup vorhanden, erinnert sie ab dem ersten Eintrag.</p>
         </div>
         <div class="set-card">
-          <h3>Gut zu wissen</h3>
-          <ul><li>Die Cloud ersetzt kein Backup. Sie hält nur den letzten Stand.</li><li>Die Backup-Datei ist nicht verschlüsselt. Bewahre sie sicher auf.</li><li>Nicht im Backup sind der Papierkorb, die Zugangsdaten zu GitHub und Cloud und Einstellungen, die nur für dieses Gerät gelten.</li></ul>
+          <h3>Hinweise</h3>
+          <ul><li>Die Cloud enthält nur den aktuellen Stand und ersetzt kein Backup.</li><li>Die Backup-Datei ist nicht verschlüsselt. Bewahre sie sicher auf.</li><li>Nicht im Backup enthalten sind der Papierkorb, die Zugangsdaten zu GitHub und Cloud sowie Einstellungen, die nur für dieses Gerät gelten.</li></ul>
         </div>
       </section>
 
       <!-- Anleitung: Stammdaten teilen -->
       <section id="settingsInfoShare" class="help-page hidden">
         <div class="set-card">
-          <h3>Wofür ist das?</h3>
-          <p>Einer pflegt die Stammdaten, zum Beispiel für den Verein. Alle anderen übernehmen sie.</p>
+          <h3>Zweck</h3>
+          <p>Eine Person pflegt die Stammdaten, zum Beispiel für den Verein. Alle anderen übernehmen sie als Datei.</p>
         </div>
         <div class="set-card">
-          <h3>Weitergeben</h3>
-          <ol><li>Hake an, was du teilen willst.</li><li>Tippe auf „Stammdaten teilen“. Am Handy öffnet sich das Teilen-Menü, am PC wird die Datei gespeichert.</li><li>Verschicke die Datei.</li></ol>
+          <h3>Exportieren</h3>
+          <ol><li>Wähle die gewünschten Stammdaten aus.</li><li>Tippe auf „Stammdaten teilen“. Am Handy öffnet sich das Teilen-Menü, am PC wird eine Datei gespeichert.</li><li>Sende die Datei an die Empfänger.</li></ol>
         </div>
         <div class="set-card">
-          <h3>Übernehmen</h3>
-          <ol><li>Speichere die erhaltene Datei auf deinem Gerät.</li><li>Tippe unter „Übernehmen“ auf „Datei wählen“.</li><li>Prüfe die Unterschiede und hake an, was du haben willst.</li></ol>
+          <h3>Importieren</h3>
+          <ol><li>Speichere die erhaltene Datei auf deinem Gerät.</li><li>Tippe unter „Importieren“ auf „Datei auswählen“.</li><li>Prüfe die Unterschiede und wähle aus, was übernommen wird.</li></ol>
         </div>
         <div class="set-card">
-          <h3>Neuer Stand</h3>
-          <p>Schickt dir jemand später eine neue Datei, erkennt die App bereits übernommene Datensätze und bringt sie auf den neuen Stand. Gelöscht wird nichts.</p>
+          <h3>Aktualisieren</h3>
+          <p>Bei einer neueren Datei erkennt die App bereits übernommene Datensätze und aktualisiert sie. Es wird nichts gelöscht.</p>
         </div>
         <div class="set-card">
-          <h3>Was nie geteilt wird</h3>
+          <h3>Nicht enthalten</h3>
           <p>Einträge, Waffen, Optiken, Kombinationen, Schützendaten, Behördenkontakte sowie Mitglieds- und Lizenznummern.</p>
         </div>
         <div class="set-card">
-          <h3>Wenn etwas nicht klappt</h3>
-          <ul><li><b>Knopf gesperrt:</b> In der Auswahl gibt es noch keine Stammdaten.</li><li><b>„Stammdaten sind bereits aktuell“:</b> Die Datei enthält nichts Neues.</li><li><b>Falsch übernommen:</b> Unter Daten &amp; Sicherung → Wiederherstellen kannst du den letzten Import zurücknehmen.</li></ul>
+          <h3>Fehlerbehebung</h3>
+          <ul><li><b>Knopf gesperrt:</b> Die Auswahl enthält keine Stammdaten.</li><li><b>„Stammdaten sind bereits aktuell“:</b> Die Datei enthält keine neuen Daten.</li><li><b>Falsch übernommen:</b> Unter Daten &amp; Sicherung → Wiederherstellen lässt sich der letzte Import rückgängig machen.</li></ul>
         </div>
       </section>
 
       <!-- Anleitung: Verbindungen -->
       <section id="settingsInfoConnections" class="help-page hidden">
         <div class="set-card">
-          <h3>Brauche ich das?</h3>
-          <p>Nein. Die App speichert alles auf diesem Gerät, und ein Backup geht auch als Datei.</p>
+          <h3>Zweck</h3>
+          <p>Externe Dienste sind optional. Ohne sie speichert die App alle Daten auf diesem Gerät, Backups erstellst du als Datei.</p>
         </div>
         <div class="set-card">
           <h3>GitHub</h3>
-          <p>Sinnvoll, wenn Backups von selbst laufen sollen oder dein Kalender sich nicht direkt laden lässt. Du brauchst ein kostenloses GitHub-Konto.</p>
+          <p>Für automatische Backups und für Kalender, die sich nicht direkt laden lassen. Voraussetzung ist ein kostenloses GitHub-Konto.</p>
         </div>
         <div class="set-card">
           <h3>Cloud</h3>
-          <p>Sinnvoll, wenn du die App auf mehreren Geräten verwendest, zum Beispiel auf Handy und PC. Du brauchst ein kostenloses Google-Konto für ein Firebase-Projekt.</p>
+          <p>Für die Verwendung auf mehreren Geräten, zum Beispiel Handy und PC. Voraussetzung ist ein kostenloses Google-Konto für ein Firebase-Projekt.</p>
         </div>
         <div class="set-card">
           <h3>Reihenfolge</h3>
-          <p>Beides ist unabhängig. Richtest du ein weiteres Gerät ein, beginne mit GitHub: Die App findet dort auch die Angaben zu deiner Cloud.</p>
+          <p>Beide Dienste sind voneinander unabhängig. Beginne auf einem weiteren Gerät mit GitHub: Die App findet dort auch die Angaben zu deiner Cloud.</p>
         </div>
         <div class="set-card">
-          <h3>Deine Daten</h3>
-          <p>Beide Konten gehören dir. Backup und Cloud-Daten verschlüsselt die App, bevor sie dieses Gerät verlassen. Der Kalender liegt unverschlüsselt in deinem privaten Repo.</p>
+          <h3>Datenschutz</h3>
+          <p>Beide Konten gehören dir. Backup und Cloud-Daten werden verschlüsselt, bevor sie dieses Gerät verlassen. Der Kalender wird unverschlüsselt in deinem privaten Repository gespeichert.</p>
         </div>
       </section>
 
       <!-- Anleitung: GitHub -->
       <section id="settingsInfoGithub" class="help-page hidden">
         <div class="set-card">
-          <h3>Wofür ist das?</h3>
-          <p>Die App sichert dein Tagebuch einmal am Tag in ein eigenes, privates Repo bei GitHub. Auf Wunsch holt GitHub dort auch deinen Kalender ab. Ein Repo ist ein Ordner in deinem GitHub-Konto.</p>
+          <h3>Zweck</h3>
+          <p>Die App sichert dein Tagebuch einmal täglich in einem eigenen, privaten Repository bei GitHub. Optional ruft GitHub dort auch deinen Kalender ab. Ein Repository ist ein Ordner in deinem GitHub-Konto.</p>
         </div>
         <div class="set-card">
           <h3>Verbinden</h3>
-          <ol><li>Tippe unter Verbindungen → GitHub auf „Repo anlegen“. Achte darauf, dass „Private“ gewählt ist.</li><li>Tippe auf „Schlüssel erstellen“. Wähle „Only select repositories“ und nur dieses Repo.</li><li>Tippe auf „Generate token“ und kopiere den Schlüssel. GitHub zeigt ihn nur einmal.</li><li>Trage Repo und Schlüssel in der App ein und tippe auf „Verbinden“.</li></ol>
+          <ol><li>Tippe unter Verbindungen → GitHub auf „Repository anlegen“. Achte darauf, dass „Private“ ausgewählt ist.</li><li>Tippe auf „Schlüssel erstellen“. Wähle „Only select repositories“ und nur dieses Repository.</li><li>Tippe auf „Generate token“ und kopiere den Schlüssel. GitHub zeigt ihn nur einmal.</li><li>Gib Repository und Schlüssel in der App ein und tippe auf „Verbinden“.</li></ol>
         </div>
         <div class="set-card">
           <h3>Backup</h3>
-          <p>Nach dem Verbinden legst du unter Daten &amp; Sicherung → GitHub-Backup ein Passwort fest. Verwendest du die Cloud, gilt dein Sync-Passwort. Danach sichert die App von selbst.</p>
+          <p>Nach dem Verbinden legst du unter Daten &amp; Sicherung → GitHub-Backup ein Passwort fest. Mit Cloud-Abgleich gilt dein Sync-Passwort. Danach sichert die App automatisch.</p>
         </div>
         <div class="set-card">
           <h3>Termine</h3>
@@ -141,11 +141,11 @@
         </div>
         <div class="set-card">
           <h3>Weiteres Gerät</h3>
-          <p>Trage dort dasselbe Repo ein, am besten mit einem eigenen Schlüssel. Danach findest du deine Backups unter „Wiederherstellen“.</p>
+          <p>Gib dort dasselbe Repository ein, möglichst mit einem eigenen Schlüssel. Danach findest du deine Backups unter „Wiederherstellen“.</p>
         </div>
         <div class="set-card">
-          <h3>Wenn etwas nicht klappt</h3>
-          <ul><li><b>Schlüssel ungültig oder abgelaufen:</b> Ein Schlüssel gilt höchstens ein Jahr. Erstelle einen neuen und füge ihn unter Verbindungen → GitHub ein.</li><li><b>Repo nicht gefunden:</b> Prüfe den Namen. Der Schlüssel muss für dieses Repo gelten.</li><li><b>Schlüssel darf nicht schreiben:</b> Gib ihm bei GitHub die Berechtigung „Contents: Read and write“.</li><li><b>Gerät verloren:</b> Lösche den Schlüssel bei GitHub.</li></ul>
+          <h3>Fehlerbehebung</h3>
+          <ul><li><b>Schlüssel ungültig oder abgelaufen:</b> Ein Schlüssel gilt höchstens ein Jahr. Erstelle einen neuen und füge ihn unter Verbindungen → GitHub ein.</li><li><b>Repository nicht gefunden:</b> Prüfe den Namen. Der Schlüssel muss für dieses Repository gelten.</li><li><b>Keine Schreibberechtigung:</b> Erteile dem Schlüssel bei GitHub die Berechtigung „Contents: Read and write“.</li><li><b>Gerät verloren:</b> Lösche den Schlüssel bei GitHub.</li></ul>
           <p><a href="https://github.com/eWiesmair/Schiesstagebuch/blob/main/docs/GitHub-Ablage.md" target="_blank" rel="noopener noreferrer">Ausführliche Anleitung öffnen</a></p>
         </div>
       </section>
@@ -153,16 +153,16 @@
       <!-- Anleitung: Cloud -->
       <section id="settingsInfoCloud" class="help-page hidden">
         <div class="set-card">
-          <h3>Wofür ist das?</h3>
-          <p>Die Cloud hält dein Tagebuch auf allen Geräten gleich. Sie ist dein eigenes Firebase-Projekt bei Google. Ein Backup ersetzt sie nicht.</p>
+          <h3>Zweck</h3>
+          <p>Die Cloud synchronisiert dein Tagebuch zwischen allen Geräten. Sie ist dein eigenes Firebase-Projekt bei Google und ersetzt kein Backup.</p>
         </div>
         <div class="set-card">
           <h3>Projekt anlegen</h3>
-          <ol><li>Öffne <b>console.firebase.google.com</b> und erstelle ein Projekt. Google Analytics brauchst du nicht.</li><li>Aktiviere unter Authentication die Anmeldung mit E-Mail und Passwort. Lege dort einen Nutzer an.</li><li>Erstelle unter Firestore Database eine Datenbank im Produktionsmodus.</li><li>Registriere in den Projekteinstellungen eine Web-App und kopiere die Konfiguration.</li></ol>
+          <ol><li>Öffne <b>console.firebase.google.com</b> und erstelle ein Projekt. Google Analytics ist nicht erforderlich.</li><li>Aktiviere unter Authentication die Anmeldung mit E-Mail und Passwort. Lege dort einen Nutzer an.</li><li>Erstelle unter Firestore Database eine Datenbank im Produktionsmodus.</li><li>Registriere in den Projekteinstellungen eine Web-App und kopiere die Konfiguration.</li></ol>
         </div>
         <div class="set-card">
           <h3>In der App verbinden</h3>
-          <ol><li>Füge die Konfiguration unter Verbindungen → Cloud ein.</li><li>Melde dich mit dem angelegten Nutzer an.</li><li>Kopiere die Sicherheitsregeln in die Firebase-Konsole und veröffentliche sie.</li><li>Lege dein Sync-Passwort fest und bewahre es gut auf. Niemand kann es zurücksetzen.</li></ol>
+          <ol><li>Füge die Konfiguration unter Verbindungen → Cloud ein.</li><li>Melde dich mit dem angelegten Nutzer an.</li><li>Kopiere die Sicherheitsregeln in die Firebase-Konsole und veröffentliche sie.</li><li>Lege dein Sync-Passwort fest und bewahre es sicher auf. Es lässt sich nicht zurücksetzen.</li></ol>
         </div>
         <div class="set-card">
           <h3>Weiteres Gerät</h3>
@@ -170,11 +170,12 @@
         </div>
         <div class="set-card">
           <h3>Verwenden</h3>
-          <p>Die App gleicht von selbst ab. Wurde derselbe Eintrag auf zwei Geräten geändert, fragt sie dich, welcher Stand gelten soll. Die Wolke im App-Kopf zeigt den Zustand: grün ist aktuell, gelb wartet, rot braucht dich, grau ist offline.</p>
+          <p>Der Abgleich erfolgt automatisch. Wurde derselbe Eintrag auf zwei Geräten geändert, entscheidest du, welcher Stand gilt. Das Wolkensymbol im App-Kopf zeigt den Zustand:</p>
+          <ul><li>Grün: aktuell</li><li>Gelb: Abgleich ausstehend</li><li>Rot: Eingriff erforderlich</li><li>Grau: offline</li></ul></p>
         </div>
         <div class="set-card">
-          <h3>Wenn etwas nicht klappt</h3>
-          <ul><li><b>Regeln noch nicht aktiv:</b> Warte nach dem Veröffentlichen bis zu einer Minute und tippe erneut auf „Prüfen“.</li><li><b>Anmelde-Passwort vergessen:</b> Setze es in der Firebase-Konsole zurück.</li><li><b>Sync-Passwort vergessen:</b> Die Daten auf deinen Geräten bleiben erhalten, die Kopie in der Cloud ist nicht mehr lesbar.</li></ul>
+          <h3>Fehlerbehebung</h3>
+          <ul><li><b>Regeln noch nicht aktiv:</b> Warte nach dem Veröffentlichen bis zu einer Minute und tippe erneut auf „Prüfen“.</li><li><b>Anmelde-Passwort vergessen:</b> Setze es in der Firebase-Konsole zurück.</li><li><b>Sync-Passwort vergessen:</b> Die Daten auf deinen Geräten bleiben erhalten. Die Kopie in der Cloud ist nicht mehr lesbar.</li></ul>
           <p><a href="https://github.com/eWiesmair/Schiesstagebuch/blob/main/docs/Firebase-Einrichtung.md" target="_blank" rel="noopener noreferrer">Ausführliche Anleitung öffnen</a></p>
         </div>
       </section>
@@ -182,8 +183,8 @@
       <!-- Anleitung: Ballistik -->
       <section id="settingsInfoBallistics" class="help-page hidden">
         <div class="set-card">
-          <h3>Wofür ist das?</h3>
-          <p>Der Rechner zeigt dir für jede Entfernung, wie weit du den Turm verstellst oder wo du im Absehen anhältst.</p>
+          <h3>Zweck</h3>
+          <p>Der Rechner ermittelt für jede Entfernung die Turmverstellung oder den Haltepunkt im Absehen.</p>
         </div>
         <div class="set-card">
           <h3>Einrichten</h3>
@@ -194,112 +195,112 @@
           <ol><li>Öffne die Ballistik auf der Startseite und wähle die Kombination.</li><li>Stelle Entfernung, Wind und Wetter ein.</li><li>Lies Höhe und Seite ab, als Klicks oder als Haltepunkt.</li></ol>
         </div>
         <div class="set-card">
-          <h3>Genauer werden</h3>
-          <p>Sitzt die Gruppe am Stand, tippe auf „Treffer bestätigen“ und halte fest, was du wirklich verstellt hast. Mit diesen Messpunkten passt du die Rechnung an deine Waffe an.</p>
+          <h3>Genauigkeit verbessern</h3>
+          <p>Tippe am Stand nach einer bestätigten Gruppe auf „Treffer bestätigen“ und erfasse die tatsächliche Verstellung. Mit diesen Messpunkten passt du die Berechnung an deine Waffe an.</p>
         </div>
         <div class="set-card">
-          <h3>Wichtig</h3>
-          <p>Die Werte sind berechnet. Prüfe sie immer am Stand, bevor du dich darauf verlässt.</p>
+          <h3>Hinweise</h3>
+          <p>Alle Werte sind berechnet. Prüfe sie vor der Verwendung immer am Stand.</p>
         </div>
       </section>
 
       <!-- Anleitung: MantisX -->
       <section id="settingsInfoMantis" class="help-page hidden">
         <div class="set-card">
-          <h3>Wofür ist das?</h3>
-          <p>Übernimmt deine Sessions aus der MantisX-App, mit Score, Zeiten und Fehlerbildern je Durchgang. Bei Training und DryFire kannst du die Werte auch von Hand eintragen.</p>
+          <h3>Zweck</h3>
+          <p>Übernimmt deine Sessions aus der MantisX-App, mit Score, Zeiten und Fehlerbildern je Durchgang. Bei Training und DryFire lassen sich die Werte auch manuell eintragen.</p>
         </div>
         <div class="set-card">
           <h3>Importieren</h3>
-          <ol><li>Schalte die Funktion ein.</li><li>Erstelle in MantisX den CSV-Export. Du erhältst zwei Dateien: <b class="whitespace-nowrap">…-sessions.csv</b> und <b class="whitespace-nowrap">…-shots.csv</b>.</li><li>Tippe auf „CSV-Dateien wählen“ und wähle beide Dateien.</li><li>Prüfe die Vorschau und tippe auf „Importieren“.</li></ol>
+          <ol><li>Schalte die Funktion ein.</li><li>Erstelle in MantisX den CSV-Export. Du erhältst zwei Dateien: <b class="whitespace-nowrap">…-sessions.csv</b> und <b class="whitespace-nowrap">…-shots.csv</b>.</li><li>Tippe auf „CSV-Dateien auswählen“ und wähle beide Dateien.</li><li>Prüfe die Vorschau und tippe auf „Importieren“.</li></ol>
         </div>
         <div class="set-card">
-          <h3>Das passiert mit den Daten</h3>
-          <ul><li>Trockentraining wird je Tag und Waffe ein DryFire-Eintrag.</li><li>Scharfes Training kommt zum Training desselben Tages. Gibt es keines, legt die App eines an.</li><li>Bereits importierte Sessions werden übersprungen, auch wenn du den Eintrag geändert oder gelöscht hast.</li><li>Vorhandene Einträge werden nie gelöscht.</li></ul>
+          <h3>Zuordnung der Daten</h3>
+          <ul><li>Trockentraining ergibt je Tag und Waffe einen DryFire-Eintrag.</li><li>Scharfes Training wird dem Training desselben Tages zugeordnet. Ist keines vorhanden, legt die App es an.</li><li>Bereits importierte Sessions werden übersprungen, auch wenn du den Eintrag geändert oder gelöscht hast.</li><li>Vorhandene Einträge werden nie gelöscht.</li></ul>
         </div>
         <div class="set-card">
           <h3>Rückgängig machen</h3>
-          <p>Unter Daten &amp; Sicherung → Wiederherstellen kannst du den letzten Import zurücknehmen, höchstens 30 Tage lang.</p>
+          <p>Unter Daten &amp; Sicherung → Wiederherstellen lässt sich der letzte Import 30 Tage lang rückgängig machen.</p>
         </div>
       </section>
 
       <!-- Anleitung: Laser Academy -->
       <section id="settingsInfoLaser" class="help-page hidden">
         <div class="set-card">
-          <h3>Wofür ist das?</h3>
+          <h3>Zweck</h3>
           <p>Übernimmt deine Sessions aus der Mantis Laser Academy, mit Treffern auf den Laser-Scheiben.</p>
         </div>
         <div class="set-card">
           <h3>Importieren</h3>
-          <ol><li>Schalte die Funktion ein.</li><li>Erstelle in der Laser Academy den CSV-Export. Du erhältst zwei Dateien: <b class="whitespace-nowrap">…-sessions.csv</b> und <b class="whitespace-nowrap">…-shots.csv</b>.</li><li>Tippe auf „CSV-Dateien wählen“ und wähle beide Dateien.</li><li>Prüfe die Vorschau und tippe auf „Importieren“. Tutorials werden übersprungen, außer du nimmst das Häkchen weg.</li></ol>
+          <ol><li>Schalte die Funktion ein.</li><li>Erstelle in der Laser Academy den CSV-Export. Du erhältst zwei Dateien: <b class="whitespace-nowrap">…-sessions.csv</b> und <b class="whitespace-nowrap">…-shots.csv</b>.</li><li>Tippe auf „CSV-Dateien auswählen“ und wähle beide Dateien.</li><li>Prüfe die Vorschau und tippe auf „Importieren“. Tutorials werden standardmäßig übersprungen.</li></ol>
         </div>
         <div class="set-card">
-          <h3>Gut zu wissen</h3>
-          <ul><li>Sessions werden eigene DryFire-Einträge.</li><li>Die Punkte vergibt die Laser Academy, die App rechnet sie nicht um.</li><li>Hast du mehrere Scheiben aufgestellt, steht im Export nicht immer, welche getroffen wurde. Solche Treffer sind als unklar gekennzeichnet.</li></ul>
+          <h3>Hinweise</h3>
+          <ul><li>Sessions werden als eigene DryFire-Einträge angelegt.</li><li>Die Punkte stammen aus der Laser Academy und werden nicht umgerechnet.</li><li>Bei mehreren aufgestellten Scheiben enthält der Export nicht immer die getroffene Scheibe. Solche Treffer sind als unklar gekennzeichnet.</li></ul>
         </div>
         <div class="set-card">
           <h3>Rückgängig machen</h3>
-          <p>Unter Daten &amp; Sicherung → Wiederherstellen kannst du den letzten Import zurücknehmen, höchstens 30 Tage lang.</p>
+          <p>Unter Daten &amp; Sicherung → Wiederherstellen lässt sich der letzte Import 30 Tage lang rückgängig machen.</p>
         </div>
       </section>
 
       <!-- Anleitung: Garmin IPSC -->
       <section id="settingsInfoIpsc" class="help-page hidden">
         <div class="set-card">
-          <h3>Wofür ist das?</h3>
+          <h3>Zweck</h3>
           <p>Eine Uhr-App zählt die Schüsse je Stage und übergibt sie als Link. Das Schießtagebuch trägt sie in den IPSC-Eintrag ein.</p>
         </div>
         <div class="set-card">
           <h3>Stand</h3>
-          <p>Die Uhr-App ist in Vorbereitung. Das Schießtagebuch kann den Link schon übernehmen. Eigene Programme können ihn nutzen, der Aufbau steht unter Hilfe → Schnittstelle.</p>
+          <p>Die Uhr-App ist in Vorbereitung. Das Schießtagebuch kann den Link bereits übernehmen. Der Aufbau für eigene Programme steht unter Hilfe → Schnittstelle.</p>
         </div>
         <div class="set-card">
           <h3>Verwenden</h3>
           <ol><li>Öffne den Link von der Uhr am Handy.</li><li>Prüfe die Schüsse je Stage.</li><li>Wähle den Eintrag vom selben Tag oder lege einen neuen an.</li><li>Speichere den Eintrag.</li></ol>
         </div>
         <div class="set-card">
-          <h3>Wenn etwas nicht klappt</h3>
-          <p>Öffnet der Link die App nicht, kopiere ihn und füge ihn unter „Link einfügen“ ein.</p>
+          <h3>Fehlerbehebung</h3>
+          <p>Falls der Link die App nicht öffnet, füge ihn unter „Link einfügen“ ein.</p>
         </div>
       </section>
 
       <!-- Anleitung: Garmin Ballistik -->
       <section id="settingsInfoWatchBallistics" class="help-page hidden">
         <div class="set-card">
-          <h3>Wofür ist das?</h3>
-          <p>Überträgt deine Kombinationen auf die Uhr. Dort rechnet die Uhr-App ohne Handy.</p>
+          <h3>Zweck</h3>
+          <p>Überträgt deine Kombinationen auf die Uhr. Die Uhr-App berechnet die Werte ohne Handy.</p>
         </div>
         <div class="set-card">
           <h3>Stand</h3>
-          <p>Die Uhr-App ist in Vorbereitung. Der Text lässt sich schon kopieren, sein Aufbau steht unter Hilfe → Schnittstelle.</p>
+          <p>Die Uhr-App ist in Vorbereitung. Der Text lässt sich bereits kopieren. Sein Aufbau steht unter Hilfe → Schnittstelle.</p>
         </div>
         <div class="set-card">
-          <h3>So wird es funktionieren</h3>
+          <h3>Geplanter Ablauf</h3>
           <ol><li>Tippe auf „Für Uhr kopieren“. Fehlen bei einer Kombination Angaben, nennt die App sie.</li><li>Öffne in Garmin Connect die Einstellungen der Uhr-App.</li><li>Füge den Text ins Feld „Daten“ ein und speichere.</li></ol>
         </div>
         <div class="set-card">
-          <h3>Wann neu kopieren?</h3>
-          <p>Immer wenn du Waffe, Optik, Munition oder Kombination geändert hast.</p>
+          <h3>Aktualisieren</h3>
+          <p>Kopiere den Text nach jeder Änderung an Waffe, Optik, Munition oder Kombination erneut.</p>
         </div>
       </section>
 
       <!-- Anleitung: Scheibenkarten (Stammdaten → Scheibenkarten) -->
       <section id="settingsInfoCards" class="help-page hidden">
         <div class="set-card">
-          <h3>Wofür ist das?</h3>
-          <p>Eine Scheibenkarte steht für Waffe, Kaliber, Schießstand, Distanz und Wertungsmodus. Liegt sie neben der Scheibe, landet das Foto im richtigen Eintrag.</p>
+          <h3>Zweck</h3>
+          <p>Eine Scheibenkarte steht für Waffe, Kaliber, Schießstand, Distanz und Wertungsmodus. Liegt sie neben der Scheibe, werden die Treffer aus dem Foto dem richtigen Eintrag zugeordnet.</p>
         </div>
         <div class="set-card">
           <h3>Anlegen und drucken</h3>
-          <ol><li>Tippe unter Stammdaten → Scheibenkarten auf „Neue Karte“ und wähle die Angaben. Das Kürzel entsteht von selbst.</li><li>Drucke die Karten in Originalgröße, also mit 100&nbsp;%. Auf ein Blatt passen zehn.</li><li>Kopiere den KI-Auftrag neu, damit die KI deine Karten kennt.</li></ol>
+          <ol><li>Tippe unter Stammdaten → Scheibenkarten auf „Neue Karte“ und wähle die Angaben. Das Kürzel wird automatisch erzeugt.</li><li>Drucke die Karten in Originalgröße, also mit 100&nbsp;%. Auf ein Blatt passen zehn.</li><li>Kopiere den KI-Auftrag erneut, damit er deine Karten enthält.</li></ol>
         </div>
         <div class="set-card">
           <h3>Am Stand</h3>
           <ul><li>Lege die Karte so neben die Scheibe, dass sie keinen Ring verdeckt.</li><li>Fotografiere beides zusammen.</li><li>Ohne Foto: Scanne den QR-Code, die App öffnet den passenden Eintrag.</li></ul>
         </div>
         <div class="set-card">
-          <h3>Gut zu wissen</h3>
-          <ul><li>Passt kein Eintrag von diesem Tag, legt die App einen neuen an.</li><li>Andere Munition ergibt keinen eigenen Eintrag, ein anderes Kaliber schon.</li><li>Bei IPSC und Fallscheiben öffnet der QR-Code den Eintrag. Treffer aus einem Foto gibt es dort nicht.</li><li>Änderst du ein Kürzel in den Stammdaten, musst du die betroffenen Karten neu drucken.</li><li>Den Schlüssel einer Karte kannst du kopieren und in die Notiz eines Termins einfügen.</li></ul>
+          <h3>Hinweise</h3>
+          <ul><li>Ist kein passender Eintrag von diesem Tag vorhanden, legt die App einen neuen an.</li><li>Andere Munition ergibt keinen eigenen Eintrag, ein anderes Kaliber schon.</li><li>Bei IPSC und Fallscheiben öffnet der QR-Code den Eintrag. Treffer aus einem Foto gibt es dort nicht.</li><li>Drucke die betroffenen Karten neu, wenn du ein Kürzel in den Stammdaten änderst.</li><li>Den Schlüssel einer Karte kannst du kopieren und in die Notiz eines Termins einfügen.</li></ul>
         </div>
       </section>
 

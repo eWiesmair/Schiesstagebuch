@@ -34,7 +34,7 @@ function showResult(out) {
 async function copyForWatch() {
   const out = buildWatchText(combos().map(x => x.c), comboRefs(), { calc: state, date: toIsoDate(new Date()) });
   if (out.text && !(await copyText(out.text))) {
-    showToast('Kopieren hat nicht geklappt');
+    showToast('Kopieren fehlgeschlagen');
     return;
   }
   showResult(out);

@@ -241,16 +241,16 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   bleibt er auch, mit Hinweis. Ein zu großer Ablauf nennt die Grenze (`2x40`: „max. 30 Schuss je Runde“). Weiter verstanden: Ablauf mit Leerzeichen (`… 3x10`) und einzelne Angaben `Waffe:`, `Kaliber:`, `Distanz:`, `Munition:`,
   `Wertung:` (Kürzel oder Name, auch IPSC und Fallscheiben, z. B. `IPMI`; `Scheibe:` versteht dasselbe und den Namen der Scheibe) und `Ablauf: 3x10` für alle Schlüssel ohne eigenen. Geholt wird mit „Termine holen“ und von selbst
   beim Öffnen der App, wenn der Stand älter als 6 Stunden ist. Lässt der Kalender-Server das Laden im Browser nicht zu: Datei
-  herunterladen und wählen, oder über das eigene Repo bei **GitHub** von selbst holen. „Auftrag für die KI“ erklärt ihr die Schreibweise und die Kürzel der Stände. Die geholten Termine bleiben auf
+  herunterladen und wählen, oder über das eigene Repo bei **GitHub** von selbst holen. „KI-Auftrag“ erklärt ihr die Schreibweise und die Kürzel der Stände. Die geholten Termine bleiben auf
   dem Gerät (`appointmentsCache`)
 - **Verbindungen** – Einstellungen → Verbindungen: GitHub und Cloud einmal einrichten, prüfen und trennen, dazu je eine Anleitung.
   Verwendet werden sie dort, wo sie wirken: Daten & Sicherung → GitHub-Backup und Cloud-Abgleich, Funktionen → Termine
 - **GitHub-Ablage** (Einstellungen → Verbindungen → GitHub, anfangs aus, Einrichtung: [docs/GitHub-Ablage.md](docs/GitHub-Ablage.md)) – eigenes privates
   Repo des Nutzers: Ein Zeitplan holt dort einmal am Tag den Kalender, die App liest ihn beim Öffnen, wenn ihr Stand älter als 6 Stunden
-  ist. „Aktualisieren“ bei den Terminen lässt GitHub sofort holen, Neues erscheint von selbst. Repo und Schlüssel bleiben auf dem Gerät (`githubStore`), öffentliche Repos werden abgelehnt.
+  ist. „Aktualisieren“ bei den Terminen lässt GitHub sofort holen, Neues erscheint von selbst. Repository und Schlüssel bleiben auf dem Gerät (`githubStore`), öffentliche Repos werden abgelehnt.
   **Backup dorthin** von selbst nach Änderungen, höchstens einmal am Tag, dazu „Jetzt sichern“; frühere Stände stehen unter „Wiederherstellen“ (öffnen den Abgleich-Dialog).
   Verschlüsselt mit dem Sync-Schlüssel der Cloud, ohne Cloud mit eigenem Passwort; das Passwort allein öffnet die Datei. Zählt als Backup,
-  „Backup fällig“ erscheint dann nur, wenn es seit 3 Tagen nicht klappt.
+  „Backup fällig“ erscheint dann nur, wenn es seit 3 Tagen fehlschlägt.
   **Neues Gerät:** Nach dem Verbinden kommt das Firebase-Projekt aus dem Repo, mit E-Mail, Anmelde- und Sync-Passwort ist alles eingerichtet.
   Ohne Kalender-Link zeigt die App eine selbst abgelegte `termine.ics`
 - **Stammdaten** – Waffen (Name, ein oder mehrere Kaliber – z. B. Wechselsystem 9×19 + .22lr, im Setup per
@@ -302,12 +302,12 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   App die betroffenen Datensätze; „Rückgängig“ im Hinweis danach oder unter Daten & Sicherung → Wiederherstellen (letzter Import,
   30 Tage; seitdem bearbeitete Datensätze bleiben, neue Einträge gehen in den Papierkorb – bei MantisX/Laser werden sie
   entfernt, damit die CSV erneut importierbar bleibt). Meta `importUndo`, gerätebezogen (nicht abgeglichen, nicht im Backup).
-  **Backup einspielen – Abgleich-Dialog** (`core/backupPlan.js`): vor dem Übernehmen je Bereich (Einträge, Waffen, Munition,
+  **Backup wiederherstellen – Abgleich-Dialog** (`core/backupPlan.js`): vor dem Übernehmen je Bereich (Einträge, Waffen, Munition,
   Optiken, Kombinationen, Schießstände, Scheiben, Wertungsmodi, Scheibenkarten, Vereine, Behördenkontakte, Schütze, Einstellungen) alle
   Datensätze mit Status und kurzem Unterschied (Einträge: Datum, Disziplin); Häkchen je Datensatz und „Alle/Keine“.
   Keine automatische Entscheidung: neu angehakt, geändert mit „Backup neuer“ (angehakt) / „Gerät neuer“ / „Unterschied“
   (ältere Backups ohne Zeiten; nicht angehakt), „Nur hier“ bleibt, gelöscht wird nichts. Ist hier etwas neuer, stehen oben
-  zwei Vorauswahlen: **„Fehlendes ergänzen“** (Vorgabe) und **„Alles wie damals“** (hakt auch Geändertes an). Immer ergänzt (nur Info):
+  zwei Vorauswahlen: **„Fehlendes ergänzen“** (Vorgabe) und **„Vollständig zurücksetzen“** (hakt auch Geändertes an). Immer ergänzt (nur Info):
   neue Messpunkte der Kombinationen und MantisX-IDs gelöschter Einträge. Ab Backup-Format 2 mit Änderungszeiten (`changedAt`).
   Außerdem **Schütze** (Name, Geburtsdatum, Waffendokument-Nr., Adresse & Kontakt) und **Vereine** (mehrere möglich;
   wie bei den Schießständen Adresse, Homepage, Telefon, E-Mail, Ansprechperson mit Navigation, dazu Mitglieds-Nr.,
@@ -394,24 +394,24 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Ergebnis (ohne/mit Beanstandung, offen), Frist/Wiedervorlage und Notiz; fällige Fristen werden hervorgehoben
   (auch auf der Startseite). Im JSON-Backup enthalten; beim Einspielen Auswahl im Abgleich-Dialog.
 - **Daten & Sicherung** (Einstellungen) – eine Seite für alles, was mit den Daten zu tun hat:
-  - **Oben der Zustand** („Alles gesichert“, „Backup fällig“, „Nur auf diesem Gerät“ …) mit **„Jetzt sichern“** (alles Eingerichtete auf einmal: Backup zu
+  - **Oben der Zustand** („Alle Daten gesichert“, „Backup fällig“, „Nur auf diesem Gerät gespeichert“ …) mit **„Jetzt sichern“** (alles Eingerichtete auf einmal: Backup zu
     GitHub und Cloud-Abgleich; ohne GitHub eine Backup-Datei).
-  - **Wiederherstellen:** frühere Stände von GitHub (drei, „Weitere Stände zeigen“ bis 30), Backup-Datei wählen (**ein** Import für alle
-    Dateiarten, erkennt Backup bzw. Stammdaten am Inhalt), Papierkorb (gelöschte Einträge und „Tagebuch leeren“ – 30 Tage wiederherstellbar,
-    einzeln endgültig löschen oder leeren), letzten Import rückgängig machen.
-  - **Wo deine Daten liegen:** **Dieses Gerät** (das Original: Gespeicherte Daten – Tagebuch und Stammdaten je Art –, Speicher mit Ort, Schutz vor
+  - **Speicherorte:** **Dieses Gerät** (lokaler Datenbestand: Gespeicherte Daten – Tagebuch und Stammdaten je Art –, Speicher mit Ort, Schutz vor
     Löschen und Belegung, Tagebuch leeren), **Cloud-Abgleich**, **GitHub-Backup** (Pille: letztes Backup), **Backup-Datei** („Backup speichern“:
     vollständiges Tagebuch als JSON, am Handy über das Teilen-Menü).
+  - **Wiederherstellen:** frühere Stände von GitHub (drei, „Weitere Backups anzeigen“ bis 30), Backup-Datei (**ein** Import für alle
+    Dateiarten, erkennt Backup bzw. Stammdaten am Inhalt), Papierkorb (gelöschte Einträge und „Tagebuch leeren“ – 30 Tage wiederherstellbar,
+    einzeln endgültig löschen oder leeren), letzten Import rückgängig machen.
   - **Teilen:** „Stammdaten teilen“ mit Auswahl (nur Schießstände, Munition, Scheiben, Wertungsmodi, Vereine – ohne Trainings,
-    Waffen und persönliche Daten; einer pflegt, die anderen übernehmen: neue Datensätze kommen dazu, gleichnamige werden aktualisiert) und „Stammdaten von anderen“
-    („Datei wählen“).
+    Waffen und persönliche Daten; einer pflegt, die anderen übernehmen: neue Datensätze kommen dazu, gleichnamige werden aktualisiert) und „Stammdaten-Datei“
+    („Datei auswählen“).
   - **Vorlage und Demo-Daten:** Stammdaten-Vorlage der App und Demo-Daten (beides s. u.).
   - **Hilfe:** Anleitungen zum Sichern und zum Teilen, Schnittstelle „Stammdaten-Datei“ (alle Felder, auch unter „Über die App“ → Schnittstellen).
   - Wörter überall gleich: **sichern** = Backup, **abgleichen** = Cloud, **teilen** = für andere.
   - **Vorschau „Stammdaten übernehmen“** bei Stammdaten-Dateien und Vorlage: je Art (Schießstände, Munition …) alle
     Datensätze mit Neu/Geändert/Gleich/Name vergeben, bei Geändert die Felder alt → neu; Häkchen je Datensatz (Neu und
     Geändert vorausgewählt), übernommen werden nur die angehakten. Eigene Datensätze, die in der Datei bzw. Vorlage fehlen,
-    stehen als „Nur hier“ dabei (bleiben, nicht wählbar); Zählzeile und Begriffe wie beim Backup einspielen.
+    stehen als „Nur hier“ dabei (bleiben, nicht wählbar); Zählzeile und Begriffe wie beim Wiederherstellen eines Backups.
   - **Backup-Erinnerung:** Abzeichen auf der Startseite; zählt alle Daten – Einträge und Stammdaten – seit dem letzten
     Backup: ohne Cloud-Abgleich nach 14 Tagen oder 5 Änderungen, mit Cloud-Abgleich höchstens einmal im Monat; je Gerät
     abschaltbar (Schalter direkt auf „Daten & Sicherung“). Nach dem Speichern eines Eintrags erscheint nur ein Hinweis (kein Backup-/PNG-Angebot mehr).
@@ -574,7 +574,7 @@ src/
       stats.js        Wertung & Statistik (Ringe, IPSC Minor/Major, Fallscheiben)
       session.js      gespeichertes Format, Kennzahlen, Schema-Version
       backup.js       JSON-Backup, Import-Normalisierung, Änderungszeiten (changedAt)
-      backupPlan.js   Backup einspielen: Abgleich-Plan je Bereich (neu/geändert/gleich/nur hier), Auswahl anwenden
+      backupPlan.js   Backup wiederherstellen: Abgleich-Plan je Bereich (neu/geändert/gleich/nur hier), Auswahl anwenden
       importPlan.js   Gemeinsame Vergleichslogik für Backup und Stammdaten-Datei: Feldnamen, Werte, Unterschiede, Sortierung, Zählzeile
       sensorCsv.js    CSV-Export von MantisX bzw. Laser Academy: Datei erkennen, Zeilen, Zeiten, Sessions mit ihren Schüssen
       mantisImport.js MantisX: Session → Durchgang (laserImport.js: Laser Academy)
@@ -605,13 +605,13 @@ src/
       cards.js        Scheibenkarten: Kürzel, passender Eintrag, neuer Eintrag aus der Karte, Link im QR-Code (#start?…)
       shortCodes.js   Kürzel der Stammdaten: Vorschläge, Schlüssel der Karten bauen/lesen, Karten umbenennen
       ics.js          Kalenderdatei (.ics) lesen: Termine, Serien, Ausnahmen; appointments.js Titel der Termine verstehen, Auswahl, Eintrag dazu,
-                      Kalender-Link, Auftrag für die KI; appointmentNote.js Angaben und Schlüssel aus der Notiz
+                      Kalender-Link, KI-Auftrag; appointmentNote.js Angaben und Schlüssel aus der Notiz
       connections.js  Kurzinfo der Zeile „Verbindungen“ (Anzahl aktiv, „Bitte prüfen“)
       dataStatus.js   Zustand der Sicherung in Worten (Karte und Pille „Daten & Sicherung“)
       githubBackup.js GitHub-Ablage: Backup-Datei packen, verschlüsseln und lesen, Fälligkeit
       githubStore.js  GitHub-Ablage: Zugriff auf das private Repo (REST-API), Zeitplan-Datei, Fehlertexte
       plotEdit.js     Trefferbild-Dialog: Arbeitsstand (setzen, verschieben, werten, aus dem Link einsetzen, Ergebnis)
-      shotLink.js     Treffer-Link (#treffer?…) lesen/bauen/aus Text holen, Eintrag dafür vorbereiten, Auftrag für die KI-App
+      shotLink.js     Treffer-Link (#treffer?…) lesen/bauen/aus Text holen, Eintrag dafür vorbereiten, KI-Auftrag
       watchLink.js    Link von der Uhr (#uhr?…, Schüsse je Stage) lesen/bauen/aus Text holen, in Einträge schreiben
       format.js       Datums-/Zahlenformat, Mehrzahl (plural), Text säubern (cleanText), Escaping, Dateinamen
       util.js         kleine Helfer: createId, Zahl mit Komma/CSV einlesen, toNumberOrNull (Zahl im Bereich), MS_PER_FPS, runden, Mittelwert, clampInt, sanitizeList (Stammdaten-Listen prüfen)
@@ -643,7 +643,7 @@ src/
       master/         common (Listenzeile, Löschen), weapons, maintenance (Wartung der Waffe: Karte, Fenster, Formular-Felder), optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), combos (Kombinationen + Kontrolltabelle), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, cards (Scheibenkarten), cardPrint (Karten wählen, Vorschau, drucken), codes (Kürzel), people, ranges, ammo (Munition); Auswahl der Munition im Editor: ui/ammo.js
       dom.js          byId, Auswahlfelder füllen (fillSelect, „nicht in den Stammdaten“); persist.js Speichern mit Fehlerhinweis;
                       export.js = PNG-Export der drei Bilder, Vollbild-Vorschau (Zoom); download.js = Teilen-Menü bzw. Download; print.js = Druckdialog und Blatt-Vorschau;
-                      shotPlot.js = Trefferbild-Dialog, shotLink.js = Treffer per Link und Auftrag für die KI-App;
+                      shotPlot.js = Trefferbild-Dialog, shotLink.js = Treffer per Link und KI-Auftrag;
                       cardLink.js = Scheibenkarte → passender oder neuer Eintrag, Karte wählen;
                       watchLink.js = Fenster „Schüsse von der Uhr“;
                       router.js = Wechsel der Ansichten (switchView); jede Ansicht meldet ihr Zeichnen mit registerView an,

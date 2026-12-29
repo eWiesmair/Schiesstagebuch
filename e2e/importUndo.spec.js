@@ -29,7 +29,7 @@ async function importBackup(page) {
   await visible(page, 'viewBackup');
   await page.setInputFiles('#inputImportJson', file(backup));
   await visible(page, 'sharedImportModal');
-  await expect(page.locator('#sharedImportTitle')).toHaveText('Backup einspielen');
+  await expect(page.locator('#sharedImportTitle')).toHaveText('Backup wiederherstellen');
   await expect(page.locator('#btnSharedImportOk')).toHaveText('Übernehmen (3)'); // 2 Einträge + 1 Waffe, alle neu
   await page.click('#btnSharedImportOk');
   await expectDbCounts(page, { Sessions: '2', Weapons: '1' });
@@ -44,8 +44,8 @@ test('JSON-Backup: „Rückgängig“ im Hinweis legt neue Einträge in den Papi
   await page.click('#toastAction');
   await visible(page, 'confirmModal');
   await expect(page.locator('#confirmTitle')).toHaveText('Import rückgängig machen?');
-  await expect(page.locator('#confirmMessage')).toContainText('2 neue Einträge kommen in den Papierkorb.');
-  await expect(page.locator('#confirmMessage')).toContainText('Stammdaten und Einstellungen bekommen den alten Stand.');
+  await expect(page.locator('#confirmMessage')).toContainText('2 neue Einträge werden in den Papierkorb verschoben.');
+  await expect(page.locator('#confirmMessage')).toContainText('Stammdaten und Einstellungen werden auf den vorherigen Stand zurückgesetzt.');
   await page.click('#btnConfirmOk');
   await expect(page.locator('#toastText')).toHaveText('Import rückgängig gemacht · 2 im Papierkorb');
   await expect(page.locator('#toastAction')).toBeHidden();
@@ -77,10 +77,10 @@ test('Rückgängig später unter Importieren: bearbeitete Einträge bleiben, Zei
   await expect(page.locator('#importUndoInfo')).toContainText('JSON-Backup · 2 neu, 1 Stammdaten-Änderung');
 
   await page.click('#btnImportUndo');
-  await expect(page.locator('#confirmMessage')).toContainText('1 neuer Eintrag kommt in den Papierkorb.');
-  await expect(page.locator('#confirmMessage')).toContainText('1 Datensatz wurde seit dem Import bearbeitet und bleibt so.');
+  await expect(page.locator('#confirmMessage')).toContainText('1 neuer Eintrag wird in den Papierkorb verschoben.');
+  await expect(page.locator('#confirmMessage')).toContainText('1 Datensatz wurde seit dem Import bearbeitet und bleibt erhalten.');
   await page.click('#btnConfirmOk');
-  await expect(page.locator('#toastText')).toHaveText('Import rückgängig gemacht · 1 im Papierkorb · 1 bearbeitete blieben');
+  await expect(page.locator('#toastText')).toHaveText('Import rückgängig gemacht · 1 im Papierkorb · 1 bearbeitete erhalten');
   await expect(page.locator('#importUndoBox')).toBeHidden();
   expect((await readDb(page)).sessions).toEqual(['imp-2']);
 });
@@ -132,7 +132,7 @@ async function importBoth(page) {
   await expectDbCounts(page, { Combos: '1' });
   await page.setInputFiles('#inputImportJson', file(otherDevice()));
   await visible(page, 'sharedImportModal');
-  await expect(page.locator('#sharedImportTitle')).toHaveText('Backup einspielen');
+  await expect(page.locator('#sharedImportTitle')).toHaveText('Backup wiederherstellen');
   await expect(page.locator('#sharedImportCats [data-category="customCombos"]')).toHaveAttribute('aria-selected', 'true');
   const row = page.locator('#sharedImportList li');
   await expect(row).toHaveCount(1);
@@ -142,7 +142,7 @@ async function importBoth(page) {
   await expect(row).toContainText('V0 309,8 m/s (16.12.2026)');
   await expect(row).toContainText('2 von 2');
   await expect(row).toContainText('1 von 2');
-  await expect(row).toContainText('1 neuer Messpunkt kommt in jedem Fall dazu.');
+  await expect(row).toContainText('1 neuer Messpunkt wird immer ergänzt.');
   await expect(row.locator('input[type=checkbox]')).toBeChecked(); // Backup neuer → vorausgewählt
   return row;
 }

@@ -232,7 +232,7 @@ describe('Treffer-Link', () => {
     expect(r.shots).toHaveLength(30);
     expect(r.dropped).toBe(5);
   });
-  it('Auftrag für die KI enthält App-Adresse, Link-Format, Codeblock-Rückfall und die Regeln gegen erfundene Treffer', () => {
+  it('KI-Auftrag enthält App-Adresse, Link-Format, Codeblock-Rückfall und die Regeln gegen erfundene Treffer', () => {
     const text = buildPhotoInstructions(base);
     expect(text).toContain(`${base}#treffer?v=1&scheibe=SCHEIBE&max=HOECHSTWERT`);
     expect(text).toContain('Pflaster');

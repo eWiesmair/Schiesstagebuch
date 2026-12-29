@@ -211,7 +211,7 @@ function planList(def, localList, incomingList, { fileTimes, localTimes, refs })
       equal = same(mine, rec);
       changes = equal ? [] : describeChanges(mine, rec, { refs });
     }
-    const note = fresh ? `${plural(fresh, 'neuer Messpunkt kommt', 'neue Messpunkte kommen')} in jedem Fall dazu.` : '';
+    const note = fresh ? `${plural(fresh, 'neuer Messpunkt wird', 'neue Messpunkte werden')} immer ergänzt.` : '';
     if (equal) {
       items.push(fresh
         ? { name, sub: 'Messpunkte ergänzt', status: 'merge', changes: [], note }
@@ -219,7 +219,7 @@ function planList(def, localList, incomingList, { fileTimes, localTimes, refs })
       return;
     }
     if (!accepted) {
-      items.push({ name, sub: 'neuer Name gehört schon einem anderen Datensatz', status: 'conflict', changes, note: note || 'Bleibt unverändert.', ...(fresh ? { adds: fresh } : {}) });
+      items.push({ name, sub: 'neuer Name ist bereits an einen anderen Datensatz vergeben', status: 'conflict', changes, note: note || 'Bleibt unverändert.', ...(fresh ? { adds: fresh } : {}) });
       return;
     }
     const fileAt = stampOf(rec, fileTimes);
@@ -347,7 +347,7 @@ export function planBackupRestore(current, parsed, { localTimes = {}, nowIso = n
   if (mantisAdded) {
     push('info', 'info', 'Info', [{
       name: 'Gelöschte MantisX-Sessions', sub: `+${formatCount(mantisAdded)} ${mantisAdded === 1 ? 'ID' : 'IDs'}`, status: 'merge', changes: [],
-      note: 'Wird immer ergänzt (nichts geht verloren), damit gelöschte Sessions beim nächsten MantisX-Import nicht wiederkommen.'
+      note: 'Wird immer ergänzt, damit gelöschte Sessions beim nächsten MantisX-Import nicht erneut angelegt werden.'
     }]);
   }
   const all = plan.flatMap(p => p.items);
@@ -417,18 +417,18 @@ export function applyRestoreSelection(current, parsed, plan, selection, keyOf) {
 
 /**
  * Zwei Vorauswahlen für den Abgleich-Dialog (Nutzer 2026-12-26, 3A): „Fehlendes ergänzen“ (Vorgabe) wie im Grundsatz oben,
- * „Alles wie damals“ hakt auch an, was auf diesem Gerät neuer ist. Danach entscheiden weiter die Häkchen je Datensatz.
+ * „Vollständig zurücksetzen“ hakt auch an, was auf diesem Gerät neuer ist. Danach entscheiden weiter die Häkchen je Datensatz.
  * Liefert [], wenn beide dasselbe anhaken würden. cloud: Cloud-Abgleich eingerichtet.
  */
 export function restoreModes(plan, { cloud = false } = {}) {
   if (!plan.some(p => p.items.some(it => it.status === 'changed' && it.preselect === false))) return [];
   return [
-    { id: 'add', label: 'Fehlendes ergänzen', text: 'Bringt zurück, was hier fehlt oder im Backup neuer ist. Was du seither geändert hast, bleibt.' },
+    { id: 'add', label: 'Fehlendes ergänzen', text: 'Ergänzt Daten, die hier fehlen oder im Backup neuer sind. Spätere Änderungen bleiben erhalten.' },
     {
-      id: 'all', label: 'Alles wie damals', all: true,
-      text: `Bringt auch Geändertes auf den Stand von damals. Seither neu Angelegtes bleibt.${cloud ? ' Mit dem Cloud-Abgleich gilt das danach auf allen Geräten.' : ''}`
+      id: 'all', label: 'Vollständig zurücksetzen', all: true,
+      text: `Setzt auch spätere Änderungen auf den Stand des Backups zurück. Später angelegte Daten bleiben erhalten.${cloud ? ' Mit Cloud-Abgleich gilt dies danach auf allen Geräten.' : ''}`
     }
   ];
 }
 
-export const RESTORE_HINT = 'Häkchen = Stand aus dem Backup übernehmen. Ohne Häkchen bleibt der Stand dieses Geräts. Es wird nichts gelöscht; Messpunkte und gelöschte MantisX-Sessions werden immer ergänzt.';
+export const RESTORE_HINT = 'Ausgewählt: Stand aus dem Backup wird übernommen. Nicht ausgewählt: Der Stand dieses Geräts bleibt erhalten. Es wird nichts gelöscht. Messpunkte und gelöschte MantisX-Sessions werden immer ergänzt.';

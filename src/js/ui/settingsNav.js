@@ -68,7 +68,7 @@ const SETTINGS_PAGES = {
   'info-cards': { section: 'settingsInfoCards', title: 'Anleitung: Scheibenkarten', anywhere: true, render: [] },
   'info-appointments': { section: 'settingsInfoAppointments', title: 'Anleitung: Termine', parent: 'feature-appointments', render: [] },
   'info-ki': { section: 'settingsInfoKi', title: 'Anleitung: KI-Trefferauswertung', parent: 'feature-ki', render: [] },
-  'info-backup': { section: 'settingsInfoBackup', title: 'Anleitung: Sichern', parent: 'data', anywhere: true, render: [] },
+  'info-backup': { section: 'settingsInfoBackup', title: 'Anleitung: Datensicherung', parent: 'data', anywhere: true, render: [] },
   'info-share': { section: 'settingsInfoShare', title: 'Anleitung: Teilen', parent: 'share', render: [] },
   'info-connections': { section: 'settingsInfoConnections', title: 'Anleitung: Verbindungen', parent: 'connections', render: [] },
   'info-github': { section: 'settingsInfoGithub', title: 'Anleitung: GitHub', parent: 'conn-github', anywhere: true, render: [] },

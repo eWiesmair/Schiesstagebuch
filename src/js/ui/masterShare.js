@@ -36,7 +36,7 @@ export function renderShareSelection() {
 
 async function exportSharedMasterData() {
   const categories = getSelectedShareCategories();
-  if (!countSelectedShareRecords()) return showToast('Keine Stammdaten in der Auswahl.');
+  if (!countSelectedShareRecords()) return showToast('Die Auswahl enthält keine Stammdaten.');
   const json = JSON.stringify(buildShareObject(store, categories, store.buildInfo), null, 2);
   const filename = `SchiessTagebuch_Stammdaten_${getTodayIso()}.json`;
   const result = await shareOrDownload(new Blob([json], { type: 'application/json' }), filename, 'Schießtagebuch-Stammdaten');
@@ -87,7 +87,7 @@ const TEMPLATE_BUTTONS = ['btnLoadMasterTemplate', 'btnWelcomeTemplate'];
 const setTemplateButtonsDisabled = (disabled) => TEMPLATE_BUTTONS.forEach(id => { byId(id).disabled = disabled; });
 
 export async function loadMasterTemplate() {
-  if (navigator.onLine === false) return showToast('Vorlage nur mit Internet abrufbar.');
+  if (navigator.onLine === false) return showToast('Zum Laden der Vorlage ist eine Internetverbindung erforderlich.');
   setTemplateButtonsDisabled(true);
   let parsed;
   try {
@@ -99,7 +99,7 @@ export async function loadMasterTemplate() {
     parsed = await res.json();
   } catch (err) {
     console.warn('Vorlage nicht geladen:', err);
-    showToast('Vorlage nur mit Internet abrufbar.');
+    showToast('Zum Laden der Vorlage ist eine Internetverbindung erforderlich.');
     return;
   } finally {
     setTemplateButtonsDisabled(false);

@@ -52,10 +52,10 @@ export function renderDataPage() {
   byId('btnDataFix').textContent = status.fix ? status.fix.label : '';
   byId('btnSaveAll').classList.toggle('hidden', Boolean(status.fix));
   byId('btnSaveAll').disabled = busy;
-  byId('btnSaveAll').textContent = busy ? 'Sichere …' : 'Jetzt sichern';
+  byId('btnSaveAll').textContent = busy ? 'Wird gesichert …' : 'Jetzt sichern';
   byId('dataMessage').textContent = message;
   byId('dataMessage').className = `text-xs font-semibold leading-snug text-amber-300${message && !busy ? '' : ' hidden'}`;
-  byId('dataDeviceInfo').textContent = `Das Original: ${plural(store.sessions.length, 'Eintrag', 'Einträge')}, Stammdaten`;
+  byId('dataDeviceInfo').textContent = `${plural(store.sessions.length, 'Eintrag', 'Einträge')} und alle Stammdaten`;
   byId('toggleBackupReminder').checked = store.backupReminderEnabled;
   renderCloudSection();
   renderGithubSummary();
@@ -63,8 +63,8 @@ export function renderDataPage() {
 }
 
 const CLOUD_RESULT = {
-  ok: 'Cloud abgeglichen', dialog: '', busy: 'Cloud gleicht gerade ab',
-  warn: 'Cloud-Abgleich braucht dich, bitte dort nachsehen', error: 'Cloud-Abgleich hat nicht geklappt, bitte dort nachsehen'
+  ok: 'Cloud abgeglichen', dialog: '', busy: 'Cloud-Abgleich läuft',
+  warn: 'Der Cloud-Abgleich meldet Hinweise. Details unter Cloud-Abgleich.', error: 'Cloud-Abgleich fehlgeschlagen. Details unter Cloud-Abgleich.'
 };
 
 /**
@@ -90,12 +90,12 @@ async function saveAll() {
     else if (CLOUD_RESULT[cloud]) problems.push(CLOUD_RESULT[cloud]);
     if (github) {
       await saveGithubBackup();
-      done.unshift('Backup liegt bei GitHub');
+      done.unshift('Backup bei GitHub gespeichert');
     }
   } catch (err) {
     const known = err instanceof GithubError || err instanceof CryptoError;
     if (!known) console.error('Jetzt sichern:', err);
-    problems.push(known ? err.message : 'Das Backup hat nicht geklappt. Bitte noch einmal versuchen.');
+    problems.push(known ? err.message : 'Backup fehlgeschlagen. Bitte versuche es erneut.');
   } finally {
     busy = false;
     message = problems.join(' ');

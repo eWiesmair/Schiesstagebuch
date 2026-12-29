@@ -50,7 +50,7 @@ function createCsvImport({ source, prefix, name, feature, enabled, read, needsSh
       if (!parsed) { showToast(`Keine CSV von ${label}: ${file.name}`); continue; }
       if (parsed.source !== source) {
         const other = MANTIS_SOURCE_LABELS[parsed.source];
-        showToast(`${file.name} stammt aus ${other} – bitte unter „${other}“ importieren.`);
+        showToast(`${file.name} stammt aus ${other}. Bitte importiere die Datei unter „${other}“.`);
         continue;
       }
       pending[parsed.kind] = { name: file.name, rows: parsed.rows };
@@ -119,7 +119,7 @@ function createCsvImport({ source, prefix, name, feature, enabled, read, needsSh
       btn.disabled = true;
       lastPlan = null;
     };
-    if (!pending.sessions) return stop('Die Datei …-sessions.csv fehlt noch (Übung, Art und Waffe stehen nur dort).');
+    if (!pending.sessions) return stop('Die Datei …-sessions.csv fehlt. Sie enthält Übung, Art und Waffe.');
     if (needsShots && !pending.shots) return stop(needsShots);
     const all = read(pending.sessions.rows, pending.shots ? pending.shots.rows : []);
     const items = extras ? extras.select(all) : all;
@@ -157,7 +157,7 @@ function createCsvImport({ source, prefix, name, feature, enabled, read, needsSh
       showImportToast(`${label} importiert: ${describeMantisPlan(stats)}`, undo);
     } catch (err) {
       console.error(`${label}-Import fehlgeschlagen:`, err);
-      showToast('Import fehlgeschlagen – es wurde nichts geändert.');
+      showToast('Import fehlgeschlagen. Es wurde nichts geändert.');
     }
   }
 
@@ -228,7 +228,7 @@ const mantisImport = createCsvImport({
 const laserImport = createCsvImport({
   source: 'laser', prefix: 'laser', name: 'Laser', feature: 'featureLaser', enabled: () => store.laserEnabled,
   read: readLaserSessions,
-  needsShots: 'Die Datei …-shots.csv fehlt noch (Schüsse, Punkte und Trefferlagen stehen nur dort).',
+  needsShots: 'Die Datei …-shots.csv fehlt. Sie enthält Schüsse, Punkte und Trefferlagen.',
   extras: createLaserExtras()
 });
 

@@ -252,8 +252,8 @@ export function describeImportDay(day) {
   const atRuns = (n) => plural(n, 'Durchgang', 'Durchgängen');
   const detail = [describeDayAction(day)];
   if (day.action === 'new' || day.action === 'update') {
-    if (day.replaced) detail.push(`${day.replaced} von Hand eingetragene ersetzt`);
-    if (day.unchanged) detail.push(`${day.unchanged} schon importiert`);
+    if (day.replaced) detail.push(`${day.replaced} manuell eingetragene ersetzt`);
+    if (day.unchanged) detail.push(`${day.unchanged} bereits importiert`);
   }
   if (day.skipped) detail.push(`${day.skipped} über dem Höchstwert von ${MAX_SENSOR_RUNS} entfallen`);
   if (day.filled) detail.push(`Einzelschüsse bei ${atRuns(day.filled)} nachgetragen`);
@@ -264,12 +264,12 @@ export function describeImportDay(day) {
 function describeDayAction(day) {
   const added = plural(day.added, 'Durchgang', 'Durchgänge');
   switch (day.action) {
-    case 'blocked': return 'im Editor offen – erst speichern oder schließen';
+    case 'blocked': return 'im Editor geöffnet, bitte zuerst speichern oder schließen';
     case 'new': return `neu, ${added}`;
     case 'update': return `ergänzt: +${added}`;
     default: // unchanged, filled
-      if (day.action === 'unchanged' && day.deleted) return 'schon importiert, gelöscht';
-      return day.action === 'unchanged' && day.removed ? `schon importiert (${day.removed} entfernt)` : 'schon importiert';
+      if (day.action === 'unchanged' && day.deleted) return 'bereits importiert, gelöscht';
+      return day.action === 'unchanged' && day.removed ? `bereits importiert (${day.removed} entfernt)` : 'bereits importiert';
   }
 }
 

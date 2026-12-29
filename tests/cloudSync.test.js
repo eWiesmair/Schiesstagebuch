@@ -404,17 +404,17 @@ describe('Hilfen', () => {
   it('describeSyncResult', () => {
     expect(describeSyncResult({})).toBe('Alles aktuell');
     expect(describeSyncResult({ uploaded: 2, downloaded: 1, trashed: 1 })).toBe('2 hochgeladen · 1 heruntergeladen · 1 in den Papierkorb');
-    expect(describeSyncResult({ failed: 1 })).toBe('1 fehlgeschlagen – bitte erneut abgleichen');
-    expect(describeSyncResult({ tooLarge: 1 })).toContain('1 Datensatz ist zu groß für die Cloud – nur lokal');
+    expect(describeSyncResult({ failed: 1 })).toBe('1 fehlgeschlagen, bitte erneut abgleichen');
+    expect(describeSyncResult({ tooLarge: 1 })).toContain('1 Datensatz ist zu groß für die Cloud (nur auf diesem Gerät gespeichert');
     expect(describeSyncResult({ uploaded: 1, tooLarge: 2 })).toContain('2 Datensätze sind zu groß');
     expect(describeSyncResult({ tooLarge: 1 })).not.toContain('fehlgeschlagen');
-    expect(describeSyncResult({ skippedName: 1 })).toBe('1 nicht übernommen (gleicher Name, andere ID – bitte einen umbenennen)');
-    expect(describeSyncResult({ skippedKind: 2 })).toBe('2 nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)');
+    expect(describeSyncResult({ skippedName: 1 })).toBe('1 nicht übernommen (Name bereits vergeben, bitte einen Datensatz umbenennen)');
+    expect(describeSyncResult({ skippedKind: 2 })).toBe('2 nicht übernommen (in dieser App-Version unbekannt, bitte aktualisiere die App)');
     expect(describeSyncResult({ downloaded: 1, waiting: 2 })).toBe('1 heruntergeladen · 2 Datensätze warten auf deine Entscheidung („Jetzt abgleichen“)');
     expect(describeSyncResult({ waiting: 1 })).toBe('1 Datensatz wartet auf deine Entscheidung („Jetzt abgleichen“)');
-    expect(describeSyncResult({ uploaded: 1, conflicted: 1 })).toBe('1 hochgeladen · 1 inzwischen in der Cloud geändert – folgt beim nächsten Abgleich');
+    expect(describeSyncResult({ uploaded: 1, conflicted: 1 })).toBe('1 hochgeladen · 1 inzwischen in der Cloud geändert, Übertragung beim nächsten Abgleich');
     expect(describeSyncResult({ downloaded: 1, skippedName: 1, skippedKind: 1 }))
-      .toBe('1 heruntergeladen · 1 nicht übernommen (gleicher Name, andere ID – bitte einen umbenennen) · 1 nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)');
+      .toBe('1 heruntergeladen · 1 nicht übernommen (Name bereits vergeben, bitte einen Datensatz umbenennen) · 1 nicht übernommen (in dieser App-Version unbekannt, bitte aktualisiere die App)');
   });
 
   it('countSkipped: nicht übernommene Stände je Grund', () => {
@@ -432,7 +432,7 @@ describe('Hilfen', () => {
     const counts = countSkipped(plan.skipped);
     expect(counts).toEqual({ name: 1, kind: 2 });
     const text = describeSyncResult({ skippedName: counts.name, skippedKind: counts.kind });
-    expect(text).toContain('1 nicht übernommen (gleicher Name');
+    expect(text).toContain('1 nicht übernommen (Name bereits vergeben');
     expect(text).toContain('2 nicht übernommen (in dieser App-Version unbekannt');
   });
 });
@@ -591,7 +591,7 @@ describe('Lesezeiger (nur Änderungen lesen)', () => {
   });
 
   it('describeSyncResult: noch offene Datensätze sind nicht „Alles aktuell“', () => {
-    expect(describeSyncResult({ open: 25 })).toBe('25 Datensätze noch nicht übernommen – „Jetzt abgleichen“ versucht es erneut');
+    expect(describeSyncResult({ open: 25 })).toBe('25 Datensätze noch nicht übernommen, bitte erneut abgleichen');
   });
 
   it('withUploaded: Vergleich nach dem Hochladen ohne erneutes Lesen', () => {
@@ -660,8 +660,8 @@ describe('Status-Symbol im App-Kopf (describeSyncBadge)', () => {
 
   it('Datensätze warten auf eine Entscheidung → rot (vor ausstehenden Änderungen und Hinweisen, nach offline)', () => {
     expect(describeSyncBadge({ ...ready, waiting: 2, pending: 1, resultTone: 'warn' }))
-      .toEqual({ state: 'attention', label: '2 Datensätze warten auf deine Entscheidung – antippen' });
-    expect(describeSyncBadge({ ...ready, waiting: 1 }).label).toBe('1 Datensatz wartet auf deine Entscheidung – antippen');
+      .toEqual({ state: 'attention', label: '2 Datensätze warten auf deine Entscheidung' });
+    expect(describeSyncBadge({ ...ready, waiting: 1 }).label).toBe('1 Datensatz wartet auf deine Entscheidung');
     expect(describeSyncBadge({ ...ready, waiting: 1, online: false })).toMatchObject({ state: 'offline' });
   });
 

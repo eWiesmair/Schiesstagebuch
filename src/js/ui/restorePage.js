@@ -27,8 +27,8 @@ export function renderRestorePage() {
   const { busy, error, versions, all, locked } = state;
   const connected = isGithubConnected();
   show('restoreNoGithub', !connected);
-  const text = connected && store.demoActive ? 'Stände von GitHub: gesperrt, solange Demo-Daten geladen sind.'
-    : busy ? 'Bitte warten …' : error || (versions && !versions.length ? 'Bei GitHub liegt noch kein Stand.' : '');
+  const text = connected && store.demoActive ? 'GitHub-Backups sind nicht verfügbar, solange Demo-Daten geladen sind.'
+    : busy ? 'Bitte warten …' : error || (versions && !versions.length ? 'Bei GitHub ist noch kein Backup vorhanden.' : '');
   byId('restoreMessage').textContent = text;
   byId('restoreMessage').className = `px-3.5 py-3 text-xs font-semibold leading-snug border-b border-white/10 ${error && !busy ? 'text-amber-300' : 'text-slate-400'}${text ? '' : ' hidden'}`;
   const list = connected && versions ? versions : [];
@@ -77,7 +77,7 @@ async function request(action) {
     const known = err instanceof GithubError || err instanceof CryptoError;
     if (!known) console.error('Stände aus der GitHub-Ablage:', err);
     mine.error = err instanceof CryptoError && err.code === 'wrong-passphrase' ? 'Das Passwort ist falsch.'
-      : known ? err.message : 'Das hat nicht geklappt. Bitte noch einmal versuchen.';
+      : known ? err.message : 'Vorgang fehlgeschlagen. Bitte versuche es erneut.';
     return false;
   } finally {
     mine.busy = false;

@@ -106,16 +106,16 @@ export function sanitizeGithubStore(raw) {
 
 // Fehler, die der Nutzer beheben muss: bleiben gemerkt und stehen als Symbol im App-Kopf
 const PROBLEM_TEXT = {
-  key: 'Der GitHub-Schlüssel ist ungültig oder abgelaufen. Bitte einen neuen erstellen und einfügen.',
-  denied: 'Der GitHub-Schlüssel darf hier nicht schreiben. Er braucht für dieses Repo die Berechtigung „Contents: Read and write“.',
-  missing: 'Repo nicht gefunden, oder der GitHub-Schlüssel gilt nicht dafür.',
-  public: 'Dieses Repo ist öffentlich. Bitte ein privates verwenden.'
+  key: 'Der GitHub-Schlüssel ist ungültig oder abgelaufen. Bitte erstelle einen neuen und füge ihn ein.',
+  denied: 'Der GitHub-Schlüssel hat keine Schreibberechtigung. Er benötigt für dieses Repository die Berechtigung „Contents: Read and write“.',
+  missing: 'Repository nicht gefunden oder der GitHub-Schlüssel gilt nicht dafür.',
+  public: 'Dieses Repository ist öffentlich. Bitte verwende ein privates.'
 };
 const PASSING_TEXT = {
-  offline: 'GitHub nicht erreichbar – Internet prüfen.',
-  limit: 'GitHub nimmt gerade keine weiteren Anfragen an. Bitte später noch einmal.',
-  busy: 'GitHub antwortet gerade nicht richtig. Bitte später noch einmal.',
-  cloud: 'Der Cloud-Abgleich ist gerade nicht erreichbar. Er liefert den Schlüssel für das Backup.',
+  offline: 'GitHub ist nicht erreichbar. Bitte prüfe die Internetverbindung.',
+  limit: 'GitHub nimmt derzeit keine weiteren Anfragen an. Bitte versuche es später erneut.',
+  busy: 'GitHub antwortet derzeit nicht korrekt. Bitte versuche es später erneut.',
+  cloud: 'Die Cloud ist derzeit nicht erreichbar. Sie stellt den Schlüssel für das Backup bereit.',
   unreadable: 'Dieses Backup ist beschädigt oder stammt von einer neueren App-Version.'
 };
 

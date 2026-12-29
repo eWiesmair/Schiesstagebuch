@@ -85,10 +85,10 @@ function recordChanges(kind, id, local, remote, refs) {
 
 const when = (cloudAt, localAt) => `Cloud ${formatDateTime(cloudAt)} · Gerät ${formatDateTime(localAt)}`;
 const deleteNote = (kind) => (kind === 'session'
-  ? 'Häkchen = hier in den Papierkorb. Ohne Häkchen bleibt er und kommt wieder in die Cloud.'
-  : 'Häkchen = hier entfernen. Ohne Häkchen bleibt er und kommt wieder in die Cloud.');
-const KEEP_NOTE = 'Ohne Häkchen gilt der Stand dieses Geräts überall.';
-const TAKE_NOTE = 'Häkchen = Cloud-Stand übernehmen. Ohne Häkchen gilt der Stand dieses Geräts überall.';
+  ? 'Ausgewählt: wird hier in den Papierkorb verschoben. Nicht ausgewählt: bleibt erhalten und wird wieder in die Cloud geladen.'
+  : 'Ausgewählt: wird hier entfernt. Nicht ausgewählt: bleibt erhalten und wird wieder in die Cloud geladen.');
+const KEEP_NOTE = 'Nicht ausgewählt: Der Stand dieses Geräts gilt überall.';
+const TAKE_NOTE = 'Ausgewählt: Cloud-Stand wird übernommen. Nicht ausgewählt: Der Stand dieses Geräts gilt überall.';
 
 /**
  * Plan für den Dialog „Cloud abgleichen“.
@@ -166,7 +166,7 @@ export function planCloudDialog(cmp, records, state) {
       label = 'In der Cloud gelöscht · hier geändert'; tone = 'deleted'; preselect = false; note = deleteNote(r.kind);
     } else if (r.local.d) {
       label = 'Hier gelöscht · Cloud geändert'; tone = 'both';
-      note = 'Häkchen = Cloud-Stand wiederherstellen. Ohne Häkchen bleibt er gelöscht – auch in der Cloud.';
+      note = 'Ausgewählt: Cloud-Stand wird wiederhergestellt. Nicht ausgewählt: bleibt gelöscht, auch in der Cloud.';
     } else {
       label = `Beide geändert · ${cloudNewer ? 'Cloud neuer' : 'Gerät neuer'}`; tone = cloudNewer ? 'both' : 'device';
     }
@@ -186,8 +186,8 @@ export function planCloudDialog(cmp, records, state) {
     const reason = skipped.get(it.index);
     if (!reason || (it.remote && it.remote.deletedAt)) return;
     Object.assign(it, reason === 'name'
-      ? { status: 'conflict', statusLabel: 'Name vergeben', note: 'Gleicher Name, andere ID – bitte einen umbenennen.', cat: 'name' }
-      : { status: 'conflict', statusLabel: 'Unbekannt', note: 'In dieser App-Version unbekannt – bitte App aktualisieren.', cat: 'name' });
+      ? { status: 'conflict', statusLabel: 'Name vergeben', note: 'Dieser Name ist bereits vergeben. Bitte benenne einen Datensatz um.', cat: 'name' }
+      : { status: 'conflict', statusLabel: 'Unbekannt', note: 'In dieser App-Version unbekannt. Bitte aktualisiere die App.', cat: 'name' });
     delete it.choice;
     delete it.remote;
   }));
@@ -239,4 +239,4 @@ export function resolveCloudSelection(result, selection, keyFn) {
   return { apply, keep };
 }
 
-export const CLOUD_HINT = 'Häkchen = Cloud-Stand übernehmen. Ohne Häkchen gilt der Stand dieses Geräts überall und wird hochgeladen. Neues aus der Cloud kommt immer dazu, eigene Änderungen werden hochgeladen.';
+export const CLOUD_HINT = 'Ausgewählt: Cloud-Stand wird übernommen. Nicht ausgewählt: Der Stand dieses Geräts gilt überall und wird hochgeladen. Neue Daten aus der Cloud und eigene Änderungen werden immer übertragen.';

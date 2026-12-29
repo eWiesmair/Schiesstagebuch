@@ -66,8 +66,8 @@ test('Verbindungen: jede Seite führt zu ihrer Anleitung, „Zurück“ läuft n
 
 test('Daten & Sicherung: Anleitung zum Sichern und zum Teilen, Schnittstelle, „Zurück“ führt an die Ausgangsseite', async ({ page }) => {
   for (const [key, name, headings] of [
-    ['data', 'Daten & Sicherung', ['Anleitung: Sichern']], ['restore', 'Wiederherstellen', ['Anleitung: Sichern']], ['device', 'Dieses Gerät', ['Anleitung: Sichern']],
-    ['file', 'Backup-Datei', ['Anleitung: Sichern']], ['share', 'Teilen', ['Anleitung: Teilen', 'Stammdaten-Datei']]
+    ['data', 'Daten & Sicherung', ['Anleitung: Datensicherung']], ['restore', 'Wiederherstellen', ['Anleitung: Datensicherung']], ['device', 'Dieses Gerät', ['Anleitung: Datensicherung']],
+    ['file', 'Backup-Datei', ['Anleitung: Datensicherung']], ['share', 'Teilen', ['Anleitung: Teilen', 'Stammdaten-Datei']]
   ]) {
     await openSettingsPage(page, key);
     await expect(title(page)).toHaveText(name);

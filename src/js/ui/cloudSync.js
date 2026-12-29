@@ -63,7 +63,7 @@ const auto = {
 
 // Kontowechsel (Entscheidung F1 A): je angemeldetem Konto höchstens einmal je Sitzung von selbst fragen
 const accountGate = { askedFor: '' };
-const ACCOUNT_PAUSED = 'Abgleich angehalten – anderes Konto als beim letzten Abgleich. „Jetzt abgleichen“ fragt erneut.';
+const ACCOUNT_PAUSED = 'Abgleich angehalten: Das Konto weicht vom letzten Abgleich ab. „Jetzt abgleichen“ fragt erneut nach.';
 
 const isOnline = () => navigator.onLine !== false;
 
@@ -142,7 +142,7 @@ export function renderCloudSyncPanel(cloudBusy = false) {
   const ctx = getCloudContext();
   btn.disabled = cloudBusy || sync.busy || !isReady(ctx);
   byId('btnCloudReupload').disabled = btn.disabled;
-  btn.querySelector('span').textContent = sync.busy ? 'Gleiche ab …' : 'Jetzt abgleichen';
+  btn.querySelector('span').textContent = sync.busy ? 'Abgleich läuft …' : 'Jetzt abgleichen';
   renderSyncInfo();
   byId('inputCloudAutoSync').checked = auto.enabled;
   const result = byId('cloudSyncResult');
@@ -160,9 +160,9 @@ function renderSyncInfo() {
   const last = lastSyncForContext(getCloudContext());
   const parts = [last ? `Zuletzt abgeglichen: ${formatDateTime(last.at)}` : 'Noch nicht abgeglichen'];
   const waiting = waitingNow(getCloudContext()).length;
-  if (waiting) parts.push(`⚠ ${plural(waiting, 'Datensatz wartet', 'Datensätze warten')} auf deine Entscheidung – „Jetzt abgleichen“`);
+  if (waiting) parts.push(`⚠ ${plural(waiting, 'Datensatz wartet', 'Datensätze warten')} auf deine Entscheidung: „Jetzt abgleichen“`);
   if (last && sync.pending) parts.push(`${plural(sync.pending, 'Änderung', 'Änderungen')} ausstehend`);
-  if (auto.enabled && !isOnline()) parts.push('offline – Abgleich folgt bei Verbindung');
+  if (auto.enabled && !isOnline()) parts.push('offline, Abgleich folgt bei Verbindung');
   el.textContent = parts.join(' · ');
 }
 
@@ -530,7 +530,7 @@ function confirmAccountSwitch(ctx, cmp) {
   const plan = describeSyncPlan(cmp);
   openConfirm(
     'Anderes Konto angemeldet',
-    `Dieses Gerät wurde bisher mit einem anderen Konto abgeglichen. Sollen die Daten dieses Geräts mit dem Konto ${ctx.user.email || ctx.user.uid} abgeglichen werden?${plan ? ` (${plan})` : ''} Was aus der Cloud kommt, zeigt danach der Abgleich-Dialog. Ohne Abgleich bleibt alles, wie es ist.`,
+    `Dieses Gerät wurde bisher mit einem anderen Konto abgeglichen. Sollen die Daten dieses Geräts mit dem Konto ${ctx.user.email || ctx.user.uid} abgeglichen werden?${plan ? ` (${plan})` : ''} Der Abgleich-Dialog zeigt danach alle Änderungen aus der Cloud. Ohne Abgleich bleiben die Daten unverändert.`,
     () => startCloudSync({ accountConfirmed: true }),
     { okLabel: 'Ja, abgleichen', cancelLabel: 'Nicht abgleichen', onCancel: () => renderCloudSyncPanel() }
   );
@@ -552,7 +552,7 @@ async function autoFullSync(ctx) {
   auto.readAll = false;
   const { cmp } = prepared;
   if (!lastSyncForContext(ctx) && cmp.upload.length && (cmp.download.length || waitingKeys(cmp).length)) {
-    sync.result = `Erster Abgleich dieses Geräts (${describeSyncPlan(cmp)}): bitte „Jetzt abgleichen“ antippen.`;
+    sync.result = `Erster Abgleich dieses Geräts (${describeSyncPlan(cmp)}): Bitte tippe auf „Jetzt abgleichen“.`;
     sync.resultTone = 'warn';
     return;
   }
@@ -671,7 +671,7 @@ function startCloudReupload() {
       await dbDeleteMeta(CLOUD_SYNC_META_KEY);
       sync.last = null;
       sync.compare = null;
-      showToast(`${removed} Cloud-Datensätze gelöscht – lade neu hoch …`);
+      showToast(`${removed} Cloud-Datensätze gelöscht, Daten werden neu hochgeladen …`);
       await executeSync(now);
     }),
     { okLabel: 'Neu aufbauen' }

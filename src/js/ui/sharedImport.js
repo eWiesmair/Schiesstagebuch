@@ -10,7 +10,7 @@ import { hideModal, showModal } from './modal.js';
 
 // Hinweis unter dem Titel; source: „Datei“ bzw. „Vorlage“
 export const sharedImportHint = (source = 'Datei') =>
-  `Häkchen = übernehmen. Geänderte Datensätze werden auf den Stand der ${source} gebracht; Trainings, Waffen und persönliche Daten bleiben unberührt.`;
+  `Ausgewählte Datensätze werden übernommen, geänderte auf den Stand der ${source} gebracht. Einträge, Waffen und persönliche Daten bleiben unverändert.`;
 
 const DEFAULTS = {
   title: 'Stammdaten übernehmen',
@@ -98,7 +98,7 @@ function renderRow(p, item) {
     });
     li.append(dl);
   }
-  const note = item.note || (item.status === 'conflict' ? 'Ein anderer eigener Datensatz trägt schon diesen Namen – bleibt unverändert.' : '');
+  const note = item.note || (item.status === 'conflict' ? 'Ein eigener Datensatz trägt bereits diesen Namen und bleibt unverändert.' : '');
   if (note) li.append(el('p', 'pl-10 pr-3 pb-2 text-[11px] text-amber-200/80', note));
   return li;
 }

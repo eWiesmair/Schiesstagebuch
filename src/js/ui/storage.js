@@ -50,8 +50,8 @@ export async function renderStorageStatus() {
     el.textContent = store.storagePersisted === false ? 'Nein' : 'Unbekannt';
     el.className = 'font-semibold text-amber-300';
     hint.textContent = isIos
-      ? 'iPhone/iPad: Seite über „Teilen → Zum Home-Bildschirm“ als App installieren – sonst löscht Safari die Daten nach ca. 7 Tagen ohne Nutzung. Regelmäßig Backups sichern.'
-      : 'Der Browser kann die Daten bei Speicherknappheit löschen. Seite als App installieren (Menü → „App installieren“/„Zum Startbildschirm“) und regelmäßig Backups sichern.';
+      ? 'Installiere die App über „Teilen“ → „Zum Home-Bildschirm“. Andernfalls kann Safari die Daten nach etwa 7 Tagen ohne Nutzung löschen. Erstelle regelmäßig Backups.'
+      : 'Der Browser kann die Daten bei Speicherknappheit löschen. Installiere die App über das Browser-Menü („App installieren“ oder „Zum Startbildschirm“) und erstelle regelmäßig Backups.';
     hint.classList.remove('hidden');
   }
 

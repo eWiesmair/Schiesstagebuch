@@ -29,7 +29,7 @@ function openDeviceLinkModal() {
     byId('deviceLinkQr').innerHTML = qrSvg(link).svg;
   } catch (err) {
     byId('deviceLinkQr').innerHTML = '';
-    error.textContent = `QR-Code nicht möglich (${err && err.message ? err.message : 'Fehler'}). Bitte den Link verwenden.`;
+    error.textContent = `QR-Code nicht möglich (${err && err.message ? err.message : 'Fehler'}). Bitte verwende den Link.`;
     error.classList.remove('hidden');
   }
   byId('deviceLinkText').value = link;
@@ -57,7 +57,7 @@ export function acceptDeviceLink(hash) {
     return;
   }
   if (location.protocol === 'file:') {
-    showToast('Der Cloud-Abgleich braucht die Webseite (nicht die lokale Datei). Bitte den Link dort öffnen.');
+    showToast('Der Cloud-Abgleich ist nur über die Webseite möglich, nicht über die lokale Datei. Bitte öffne den Link dort.');
     return;
   }
   if (store.demoActive) {
@@ -66,7 +66,7 @@ export function acceptDeviceLink(hash) {
   }
   const current = getCloudContext().config;
   if (current && current.projectId === config.projectId) {
-    showToast(`Dieses Gerät ist schon mit dem Projekt „${config.projectId}“ verbunden.`);
+    showToast(`Dieses Gerät ist bereits mit dem Projekt „${config.projectId}“ verbunden.`);
     showCloudSettings();
     return;
   }
@@ -97,7 +97,7 @@ export function bindDeviceLinkEvents() {
   byId('btnDeviceLinkClose').addEventListener('click', closeDeviceLinkModal);
   byId('btnDeviceLinkCopy').addEventListener('click', async () => {
     const ok = await copyText(byId('deviceLinkText').value);
-    showToast(ok ? 'Link kopiert' : 'Kopieren nicht möglich – bitte markieren und kopieren.');
+    showToast(ok ? 'Link kopiert' : 'Kopieren nicht möglich. Bitte markiere und kopiere den Link.');
   });
   byId('btnDeviceLinkShare').addEventListener('click', shareLink);
 }

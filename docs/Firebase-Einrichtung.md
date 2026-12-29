@@ -72,7 +72,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
    installierten App aufgeht, genügt: Die Verbindung gilt für die App, in der du ihn bestätigst – sonst die
    Konfiguration (Schritt 2 unten) dort einfügen; der Code `stb1.…` aus dem Link geht auch im Eingabefeld.
 
-**Oder über GitHub** (falls eingerichtet): Repo und Schlüssel am neuen Gerät eintragen, dann E-Mail, Anmelde- und Sync-Passwort. Siehe
+**Oder über GitHub** (falls eingerichtet): Repository und Schlüssel am neuen Gerät eintragen, dann E-Mail, Anmelde- und Sync-Passwort. Siehe
 [GitHub-Ablage.md](GitHub-Ablage.md).
 
 **Oder von Hand:**
@@ -105,7 +105,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 | Zur App zurückkehren | Abgleich, höchstens alle 2 Minuten |
 
 - **Ohne Internet** (am Stand) wird ganz normal lokal gespeichert. Unter „Jetzt abgleichen“ steht dann
-  „offline – Abgleich folgt bei Verbindung“ bzw. „N Änderungen ausstehend“.
+  „offline, Abgleich folgt bei Verbindung“ bzw. „N Änderungen ausstehend“.
 - **Jetzt abgleichen** startet jederzeit von Hand einen Abgleich, der **alle** Cloud-Daten liest (gründlicher, etwas
   langsamer). Kommt etwas aus der Cloud, zeigt der **Abgleich-Dialog** je Datenart, was neu ist und was sich ändert
   (Häkchen = Cloud-Stand übernehmen); gibt es nur Eigenes hochzuladen, läuft er ohne Dialog. Danach das Ergebnis, z. B.
@@ -132,7 +132,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
   gelöschter oder überschriebener Eintrag wird mit abgeglichen). Deshalb erinnert die App auch mit Cloud-Abgleich
   **höchstens einmal im Monat** an ein JSON-Backup – und nur, wenn sich Einträge oder Stammdaten seit dem letzten Backup
   geändert haben (ohne Cloud: nach 14 Tagen oder 5 Änderungen). Abschaltbar unter Einstellungen → Daten & Sicherung →
-  „Ans Backup erinnern“ (gilt je Gerät).
+  „Backup-Erinnerung“ (gilt je Gerät).
 
 ## Abmelden, Projekt entfernen, Gerät wechseln
 
@@ -166,7 +166,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 | „Die Regeln sind noch nicht veröffentlicht oder noch nicht aktiv.“ | Schritt 6; nach dem Veröffentlichen bis zu 1 min warten, erneut **Prüfen** |
 | „Die Datenbank erlaubt mehr als vorgesehen (z. B. „Testmodus“)“ | genau die Regeln aus der App einfügen und veröffentlichen |
 | „Im Projekt gibt es noch keine Firestore-Datenbank“ | Schritt 3 |
-| „Zugriff verweigert – sind die Sicherheitsregeln veröffentlicht?“ | Regeln prüfen; wurde der Benutzer neu angelegt, hat er eine neue Benutzer-ID → Regeln neu kopieren und veröffentlichen |
+| „Zugriff verweigert. Bitte prüfe, ob die Sicherheitsregeln veröffentlicht sind.“ | Regeln prüfen; wurde der Benutzer neu angelegt, hat er eine neue Benutzer-ID → Regeln neu kopieren und veröffentlichen |
 | „Das Sync-Passwort braucht mindestens 10 Zeichen.“ / „… stimmen nicht überein“ | Eingabe korrigieren |
 | „Für dieses Projekt wurde inzwischen auf einem anderen Gerät ein Sync-Passwort festgelegt.“ | dort festgelegtes Sync-Passwort eingeben |
 | „Das Sync-Passwort ist falsch.“ | richtiges Sync-Passwort eingeben (Groß-/Kleinschreibung) |
@@ -174,14 +174,14 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 | „Der Schlüsselbund in der Cloud ist beschädigt oder stammt von einer neueren App-Version.“ | App neu laden (Update); sonst Notfall „Sync-Passwort vergessen“ |
 | „Keine Verbindung zu Firebase.“ / „Firebase antwortet nicht.“ | Internet prüfen; der Abgleich folgt automatisch |
 | „Tageskontingent des Firebase-Projekts erreicht.“ | morgen geht es weiter; lokal wird normal gespeichert |
-| „Erster Abgleich dieses Geräts (…): bitte „Jetzt abgleichen“ antippen.“ | „Jetzt abgleichen“ → im Abgleich-Dialog prüfen und übernehmen (Schritt 8.4) |
+| „Erster Abgleich dieses Geräts (…): Bitte tippe auf „Jetzt abgleichen“.“ | „Jetzt abgleichen“ → im Abgleich-Dialog prüfen und übernehmen (Schritt 8.4) |
 | „N Datensätze warten auf deine Entscheidung („Jetzt abgleichen“)“ | auf zwei Geräten geändert bzw. anderswo gelöscht: „Jetzt abgleichen“ → je Datensatz wählen |
-| „N inzwischen in der Cloud geändert – folgt beim nächsten Abgleich“ | ein anderes Gerät war schneller; der nächste Abgleich zeigt den Datensatz zur Entscheidung |
-| „Abgleich angehalten – anderes Konto als beim letzten Abgleich …“ | Gerät war mit einem anderen Konto abgeglichen: „Jetzt abgleichen“ → „Ja, abgleichen“, wenn die Daten dieses Geräts in das angemeldete Konto sollen; sonst abmelden und mit dem bisherigen Konto anmelden |
-| „N nicht übernommen (gleicher Name, andere ID – bitte einen umbenennen)“ | gleichnamige Stammdaten wurden auf zwei Geräten getrennt angelegt: auf einem Gerät umbenennen (oder löschen), dann erneut abgleichen |
-| „N nicht übernommen (in dieser App-Version unbekannt – bitte App aktualisieren)“ | ein Gerät mit neuerer App hat eine neue Datenart oder Einstellung hochgeladen: Seite neu laden („Nach Update suchen“); der nächste Abgleich übernimmt sie |
-| „N aus neuerer App-Version – bitte App aktualisieren“ | dieses Gerät hat eine ältere App: Seite neu laden („Nach Update suchen“) |
-| „N fehlgeschlagen – bitte erneut abgleichen“ | erneut abgleichen; bleibt es: „Über die App → Infos kopieren“ und melden |
+| „N inzwischen in der Cloud geändert, Übertragung beim nächsten Abgleich“ | ein anderes Gerät war schneller; der nächste Abgleich zeigt den Datensatz zur Entscheidung |
+| „Abgleich angehalten: Das Konto weicht vom letzten Abgleich ab. …“ | Gerät war mit einem anderen Konto abgeglichen: „Jetzt abgleichen“ → „Ja, abgleichen“, wenn die Daten dieses Geräts in das angemeldete Konto sollen; sonst abmelden und mit dem bisherigen Konto anmelden |
+| „N nicht übernommen (Name bereits vergeben, bitte einen Datensatz umbenennen)“ | gleichnamige Stammdaten wurden auf zwei Geräten getrennt angelegt: auf einem Gerät umbenennen (oder löschen), dann erneut abgleichen |
+| „N nicht übernommen (in dieser App-Version unbekannt, bitte aktualisiere die App)“ | ein Gerät mit neuerer App hat eine neue Datenart oder Einstellung hochgeladen: Seite neu laden („Nach Update suchen“); der nächste Abgleich übernimmt sie |
+| „N aus neuerer App-Version, bitte aktualisiere die App“ | dieses Gerät hat eine ältere App: Seite neu laden („Nach Update suchen“) |
+| „N fehlgeschlagen, bitte erneut abgleichen“ | erneut abgleichen; bleibt es: „Über die App → Infos kopieren“ und melden |
 | „N Datensatz ist zu groß für die Cloud – nur lokal …“ | der Eintrag (verschlüsselt ≥ 700.000 Zeichen) liegt nur auf diesem Gerät: JSON-Backup sichern, Eintrag verkleinern oder aufteilen (z. B. weniger Durchgänge je Eintrag) |
 | „Unerwarteter Fehler (…)“ | erneut versuchen; sonst „Über die App → Infos kopieren“ und melden |
 

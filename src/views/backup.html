@@ -85,7 +85,7 @@
         <!-- Verbindungen (Nutzer 2026-12-29): GitHub und Cloud einmal einrichten; verwendet werden sie bei Backup, Termine und Cloud-Abgleich (ui/connections.js) -->
         <section id="settingsConnections" class="space-y-4">
           <div class="set-card">
-            <div><span class="set-title">Einmal einrichten</span><p class="set-text">Hier verbindest du die App mit deinen eigenen Konten. Beides ist freiwillig, die App funktioniert auch ohne.</p></div>
+            <div><span class="set-title">Externe Dienste</span><p class="set-text">Verbinde die App mit deinen eigenen Konten. Beide Dienste sind optional.</p></div>
           </div>
           <div>
             <h3 class="set-group">Dienste</h3>
@@ -109,25 +109,25 @@
             <div class="set-list">
               <button type="button" data-settings-page="info-connections" class="set-row">
                 <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Was brauche ich wofür?</span></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Dienste im Überblick</span></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
             </div>
           </div>
         </section>
 
-        <!-- Verbindung zu GitHub: eigenes privates Repo und Schlüssel (ui/githubPage.js, docs/GitHub-Ablage.md) -->
+        <!-- Verbindung zu GitHub: eigenes privates Repository und Schlüssel (ui/githubPage.js, docs/GitHub-Ablage.md) -->
         <section id="connGithub" class="space-y-4">
           <!-- Einrichten: nur solange nicht verbunden -->
           <div id="githubSteps" class="space-y-4">
             <div class="set-card">
-              <div><span class="set-title">1. Privates Repo anlegen</span><p class="set-text">Du brauchst ein kostenloses GitHub-Konto. Name und „Private“ sind schon ausgefüllt. Tippe unten auf „Create repository“.</p></div>
+              <div><span class="set-title">1. Privates Repository anlegen</span><p class="set-text">Voraussetzung ist ein kostenloses GitHub-Konto. Name und „Private“ sind bereits ausgefüllt. Tippe unten auf „Create repository“.</p></div>
               <div class="flex flex-wrap gap-2">
-                <a id="githubNewRepo" target="_blank" rel="noopener noreferrer" class="btn-grey"><span>Repo anlegen</span></a>
+                <a id="githubNewRepo" target="_blank" rel="noopener noreferrer" class="btn-grey"><span>Repository anlegen</span></a>
               </div>
             </div>
             <div class="set-card">
-              <div><span class="set-title">2. Schlüssel erstellen</span><p class="set-text">Wähle bei „Repository access“ den Punkt <b class="text-slate-200">Only select repositories</b> und nur das neue Repo. Tippe auf „Generate token“ und kopiere den Schlüssel.</p></div>
+              <div><span class="set-title">2. Schlüssel erstellen</span><p class="set-text">Wähle bei „Repository access“ den Punkt <b class="text-slate-200">Only select repositories</b> und nur das neue Repository. Tippe auf „Generate token“ und kopiere den Schlüssel.</p></div>
               <div class="flex flex-wrap gap-2">
                 <a id="githubNewToken" target="_blank" rel="noopener noreferrer" class="btn-grey"><span>Schlüssel erstellen</span></a>
               </div>
@@ -143,13 +143,13 @@
           <form id="githubForm" class="set-card" novalidate>
             <p id="githubFormTitle" class="set-title"></p>
             <div class="space-y-1">
-              <label for="inputGithubRepo" class="field-label">Privates Repo</label>
+              <label for="inputGithubRepo" class="field-label">Privates Repository</label>
               <input id="inputGithubRepo" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="name/schiesstagebuch-ablage" class="field-input bg-tactical-950" />
             </div>
             <div class="space-y-1">
               <label for="inputGithubToken" class="field-label">GitHub-Schlüssel</label>
               <input id="inputGithubToken" type="password" autocomplete="off" spellcheck="false" aria-describedby="githubTokenHint" class="field-input bg-tactical-950" />
-              <span id="githubTokenHint" class="field-hint">Bleibt auf diesem Gerät, kommt weder ins Backup noch in die Cloud.</span>
+              <span id="githubTokenHint" class="field-hint">Wird nur auf diesem Gerät gespeichert, nicht im Backup und nicht in der Cloud.</span>
             </div>
             <div class="flex flex-wrap gap-2">
               <button id="btnGithubConnect" type="submit" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Verbinden</span></button>
@@ -159,7 +159,7 @@
           </form>
           <!-- Neues Gerät: Firebase-Projekt aus dem Repo, Zugangsdaten von Hand (ui/githubCloud.js) -->
           <form id="githubCloud" class="hidden set-card" novalidate>
-            <div><span class="set-title">Cloud gleich mit einrichten</span><p class="set-text">Dein Cloud-Projekt liegt schon in deinem Repo. Melde dich an, dann lädt die App deine Daten.</p></div>
+            <div><span class="set-title">Cloud einrichten</span><p class="set-text">Dein Repository enthält bereits dein Cloud-Projekt. Nach der Anmeldung lädt die App deine Daten.</p></div>
             <div class="space-y-1">
               <label for="inputGithubCloudEmail" class="field-label">E-Mail</label>
               <input id="inputGithubCloudEmail" type="email" autocomplete="username" class="field-input bg-tactical-950" />
@@ -173,17 +173,17 @@
               <input id="inputGithubCloudPass" type="password" autocomplete="off" class="field-input bg-tactical-950" />
             </div>
             <div class="flex flex-wrap gap-2">
-              <button id="btnGithubCloud" type="submit" class="btn-gold"><span>Alles einrichten</span></button>
-              <button id="btnGithubCloudSkip" type="button" class="btn-grey"><span>Ohne Cloud weiter</span></button>
+              <button id="btnGithubCloud" type="submit" class="btn-gold"><span>Einrichten</span></button>
+              <button id="btnGithubCloudSkip" type="button" class="btn-grey"><span>Ohne Cloud fortfahren</span></button>
             </div>
             <p id="githubCloudMessage" role="status" class="hidden"></p>
           </form>
           <div id="githubCloudDone" class="hidden set-card">
-            <p class="set-title">Fertig eingerichtet</p>
+            <p class="set-title">Einrichtung abgeschlossen</p>
             <p class="flex items-start gap-2.5"><span class="text-sm font-bold text-emerald-300" aria-hidden="true">✓</span><span><span class="set-title">Cloud</span><span class="set-sub">angemeldet und entsperrt</span></span></p>
             <p class="flex items-start gap-2.5"><span class="text-sm font-bold text-emerald-300" aria-hidden="true">✓</span><span><span class="set-title">Daten geladen</span><span id="githubCloudDoneData" class="set-sub"></span></span></p>
-            <p id="githubCloudDoneCalendar" class="hidden flex items-start gap-2.5"><span class="text-sm font-bold text-emerald-300" aria-hidden="true">✓</span><span><span class="set-title">Termine</span><span class="set-sub">kommen von selbst</span></span></p>
-            <p id="githubCloudDoneBackup" class="hidden flex items-start gap-2.5"><span class="text-sm font-bold text-emerald-300" aria-hidden="true">✓</span><span><span class="set-title">Backup</span><span class="set-sub">sichert von selbst</span></span></p>
+            <p id="githubCloudDoneCalendar" class="hidden flex items-start gap-2.5"><span class="text-sm font-bold text-emerald-300" aria-hidden="true">✓</span><span><span class="set-title">Termine</span><span class="set-sub">werden automatisch aktualisiert</span></span></p>
+            <p id="githubCloudDoneBackup" class="hidden flex items-start gap-2.5"><span class="text-sm font-bold text-emerald-300" aria-hidden="true">✓</span><span><span class="set-title">Backup</span><span class="set-sub">erfolgt automatisch</span></span></p>
             <div class="flex flex-wrap gap-2">
               <button id="btnGithubCloudHome" type="button" class="btn-gold"><span>Zur Startseite</span></button>
             </div>
@@ -199,7 +199,7 @@
               </button>
               <button type="button" data-settings-page="feature-appointments" class="set-row">
                 <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">Termine abholen</span><span class="set-sub">Funktionen → Termine</span></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Termine aktualisieren</span><span class="set-sub">Funktionen → Termine</span></span>
                 <span data-hub-summary="githubCalendar" class="hidden set-pill bg-white/5 border-white/10 text-slate-400"></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
@@ -208,7 +208,7 @@
           <div id="githubLeave" class="hidden">
             <h3 class="set-group">Verbindung beenden</h3>
             <div class="set-card">
-              <div><span class="set-title">GitHub trennen</span><p class="set-text">Backup und Termine laufen dann nicht mehr von selbst. Dein Repo bei GitHub bleibt erhalten.</p></div>
+              <div><span class="set-title">GitHub trennen</span><p class="set-text">Backup und Termine werden danach nicht mehr automatisch aktualisiert. Dein Repository bei GitHub bleibt erhalten.</p></div>
               <div class="flex flex-wrap gap-2">
                 <button id="btnGithubDisconnect" type="button" class="btn-red"><span>Trennen</span></button>
               </div>
@@ -229,13 +229,13 @@
         <!-- Verbindung zur Cloud: eigenes Firebase-Projekt, Ende-zu-Ende verschlüsselt (ui/cloud.js, docs/Firebase-Einrichtung.md) -->
         <section id="connCloud" class="flex flex-col gap-4">
           <div id="cloudIntro" class="hidden set-card">
-            <div><span class="set-title">Dein eigenes Firebase-Projekt</span><p class="set-text">Die Cloud gleicht dein Tagebuch zwischen Handy und PC ab. Du brauchst ein kostenloses Google-Konto und etwa 20 Minuten. Alle Daten werden auf diesem Gerät verschlüsselt, bevor sie hochgeladen werden.</p></div>
+            <div><span class="set-title">Dein eigenes Firebase-Projekt</span><p class="set-text">Die Cloud synchronisiert dein Tagebuch zwischen deinen Geräten. Voraussetzung ist ein kostenloses Google-Konto, die Einrichtung dauert etwa 20 Minuten. Alle Daten werden vor dem Hochladen auf diesem Gerät verschlüsselt.</p></div>
           </div>
           <div id="cloudDemoLocked" class="hidden set-card">
-            <div><span class="set-title">Gesperrt</span><p class="set-text">Solange Demo-Daten geladen sind, kannst du keine Cloud verbinden. Entfernen kannst du sie auf der Startseite.</p></div>
+            <div><span class="set-title">Gesperrt</span><p class="set-text">Solange Demo-Daten geladen sind, lässt sich keine Cloud verbinden. Du kannst sie auf der Startseite entfernen.</p></div>
           </div>
           <div id="cloudUnavailable" class="hidden set-card">
-            <div><span class="set-title">Hier nicht verfügbar</span><p class="set-text">Als lokal geöffnete HTML-Datei kann die App keine Cloud verwenden. Öffne die Webseite oder die installierte App.</p></div>
+            <div><span class="set-title">Nicht verfügbar</span><p class="set-text">Die lokal geöffnete HTML-Datei unterstützt keine Cloud. Verwende die Webseite oder die installierte App.</p></div>
           </div>
           <form id="cloudStepConfig" class="hidden set-card" novalidate>
             <div><span class="set-title">1. Konfiguration einfügen</span><p class="set-text">In der Firebase-Konsole: Projekteinstellungen → Meine Apps → Web-App → „Konfiguration“ kopieren.</p></div>
@@ -259,7 +259,7 @@
             </div>
           </form>
           <div id="cloudStepRules" class="hidden set-card">
-            <div><span class="set-title">3. Sicherheitsregeln veröffentlichen</span><p class="set-text">In der Firebase-Konsole: Firestore Database → Regeln. Ersetze den gesamten Inhalt durch diese Regeln und tippe auf „Veröffentlichen“. Sie lassen nur deinen Benutzer zu.</p></div>
+            <div><span class="set-title">3. Sicherheitsregeln veröffentlichen</span><p class="set-text">In der Firebase-Konsole: Firestore Database → Regeln. Ersetze den gesamten Inhalt durch diese Regeln und tippe auf „Veröffentlichen“. Sie erlauben nur deinem Benutzer den Zugriff.</p></div>
             <textarea id="cloudRulesText" rows="6" readonly spellcheck="false" aria-label="Sicherheitsregeln" class="field-input bg-tactical-950 font-mono text-[11px] text-slate-300"></textarea>
             <div class="flex flex-wrap gap-2">
               <button id="btnCloudCheckRules" type="button" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Prüfen</span></button>
@@ -268,8 +268,8 @@
             <p id="cloudRulesStatus" class="text-xs text-amber-300 leading-snug"></p>
           </div>
           <form id="cloudStepCreate" class="hidden set-card" novalidate>
-            <div><span class="set-title">4. Sync-Passwort festlegen</span><p class="set-text">Damit werden deine Daten verschlüsselt. Mindestens 10 Zeichen und nicht das Anmelde-Passwort.</p></div>
-            <p class="text-xs text-amber-300 leading-snug">Das Passwort kann niemand zurücksetzen. Ohne es sind die Daten in der Cloud verloren. Bewahre es gut auf, zum Beispiel in einem Passwort-Manager.</p>
+            <div><span class="set-title">4. Sync-Passwort festlegen</span><p class="set-text">Es verschlüsselt deine Daten. Verwende mindestens 10 Zeichen und nicht das Anmelde-Passwort.</p></div>
+            <p class="text-xs text-amber-300 leading-snug">Das Passwort lässt sich nicht zurücksetzen. Ohne Passwort sind die Daten in der Cloud nicht mehr lesbar. Bewahre es sicher auf, zum Beispiel in einem Passwort-Manager.</p>
             <div class="space-y-1">
               <label for="inputCloudPass1" class="field-label">Sync-Passwort</label>
               <input id="inputCloudPass1" type="password" autocomplete="new-password" class="field-input bg-tactical-950" />
@@ -323,13 +323,13 @@
                 <h3>
                   <button type="button" class="collapse-toggle set-row" aria-expanded="false" aria-controls="cloudPasswordBody">
                     <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>
-                    <span class="min-w-0 flex-1"><span class="set-title">Sync-Passwort ändern</span><span class="set-sub">Verschlüsselt deine Daten</span></span>
+                    <span class="min-w-0 flex-1"><span class="set-title">Sync-Passwort ändern</span><span class="set-sub">Passwort für die Verschlüsselung</span></span>
                     <svg class="collapse-chevron set-chevron transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                   </button>
                 </h3>
                 <div id="cloudPasswordBody" class="master-body hidden px-3.5 pb-3.5 space-y-3">
                   <form id="cloudChangePass" class="space-y-3" novalidate>
-                    <p class="set-text">Deine Daten bleiben unverändert. Andere Geräte brauchen das neue Passwort erst, wenn du sie neu anmeldest. Auch das neue Passwort kann niemand zurücksetzen.</p>
+                    <p class="set-text">Deine Daten bleiben unverändert. Andere Geräte benötigen das neue Passwort erst bei der nächsten Anmeldung. Auch das neue Passwort lässt sich nicht zurücksetzen.</p>
                     <div class="space-y-1">
                       <label for="inputCloudPassOld" class="field-label">Bisheriges Sync-Passwort</label>
                       <input id="inputCloudPassOld" type="password" autocomplete="current-password" class="field-input bg-tactical-950" />
@@ -365,7 +365,7 @@
                     <button id="btnCloudSignOut" type="button" class="hidden btn-grey"><span>Abmelden</span></button>
                     <button id="btnCloudRemove" type="button" class="btn-grey"><span>Projekt entfernen</span></button>
                   </div>
-                  <p class="set-text">Beides trennt nur dieses Gerät. Deine Daten hier und in der Cloud bleiben erhalten.</p>
+                  <p class="set-text">Beide Aktionen betreffen nur dieses Gerät. Deine Daten auf dem Gerät und in der Cloud bleiben erhalten.</p>
                 </div>
               </section>
             </div>
@@ -385,29 +385,29 @@
         <!-- Daten & Sicherung → GitHub-Backup (ui/githubBackupCard.js) -->
         <section id="settingsGithub" class="space-y-4">
           <div id="githubBackupConnect" class="hidden set-card">
-            <div><span class="set-title">Noch nicht verbunden</span><p class="set-text">Die App sichert dein Tagebuch verschlüsselt in dein eigenes, privates Repo bei GitHub. Frühere Stände kannst du jederzeit zurückholen.</p></div>
+            <div><span class="set-title">Noch nicht verbunden</span><p class="set-text">Die App sichert dein Tagebuch verschlüsselt in deinem eigenen, privaten Repository bei GitHub. Frühere Backups kannst du jederzeit wiederherstellen.</p></div>
             <div class="flex flex-wrap gap-2">
               <button id="btnBackupConnect" type="button" data-settings-page="conn-github" class="btn-gold"><span>GitHub verbinden</span></button>
             </div>
           </div>
           <div id="githubBackupPending" class="hidden set-card">
-            <div><span class="set-title">Zuerst die Verbindung abschließen</span><p class="set-text">In deinem Repo liegt schon dein Cloud-Projekt. Richte es ein oder fahre dort ohne Cloud fort.</p></div>
+            <div><span class="set-title">Einrichtung nicht abgeschlossen</span><p class="set-text">Dein Repository enthält bereits dein Cloud-Projekt. Richte es ein oder fahre ohne Cloud fort.</p></div>
             <div class="flex flex-wrap gap-2">
-              <button id="btnBackupFinish" type="button" data-settings-page="conn-github" class="btn-gold"><span>Weiter einrichten</span></button>
+              <button id="btnBackupFinish" type="button" data-settings-page="conn-github" class="btn-gold"><span>Einrichtung fortsetzen</span></button>
             </div>
           </div>
           <div id="githubBackup" class="hidden space-y-4">
             <label class="set-list set-switch">
-              <span class="min-w-0 flex-1"><span class="set-title">Von selbst sichern</span><span class="set-text">Nach Änderungen, höchstens einmal am Tag, verschlüsselt</span></span>
+              <span class="min-w-0 flex-1"><span class="set-title">Automatisches Backup</span><span class="set-text">Nach Änderungen, höchstens einmal täglich, verschlüsselt</span></span>
               <span class="relative shrink-0">
                 <input id="toggleGithubBackup" type="checkbox" class="sr-only peer" />
                 <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 peer-focus-visible:ring-2 peer-focus-visible:ring-gold-300 transition-colors"></span>
                 <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
               </span>
             </label>
-            <p id="githubBackupDemo" class="hidden px-1 text-xs text-amber-300 leading-snug">Gesperrt, solange Demo-Daten geladen sind.</p>
+            <p id="githubBackupDemo" class="hidden px-1 text-xs text-amber-300 leading-snug">Nicht verfügbar, solange Demo-Daten geladen sind.</p>
             <div id="githubBackupCloudLocked" class="hidden set-card">
-              <div><span class="set-title">Cloud noch nicht fertig</span><p class="set-text">Das Backup verwendet dein Sync-Passwort. Schließe zuerst die Einrichtung der Cloud ab.</p></div>
+              <div><span class="set-title">Cloud-Einrichtung nicht abgeschlossen</span><p class="set-text">Das Backup wird mit deinem Sync-Passwort verschlüsselt. Schließe zuerst die Einrichtung der Cloud ab.</p></div>
               <div class="flex flex-wrap gap-2">
                 <button id="btnGithubToCloud" type="button" data-settings-page="conn-cloud" class="btn-gold"><span>Cloud einrichten</span></button>
               </div>
@@ -430,7 +430,7 @@
               <div class="set-list">
                 <button type="button" data-settings-page="restore" class="set-row">
                   <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500M12 8v4l3 2"/></svg></span>
-                  <span class="min-w-0 flex-1"><span class="set-title">Frühere Stände</span><span id="githubBackupStatus" class="set-sub"></span></span>
+                  <span class="min-w-0 flex-1"><span class="set-title">Frühere Backups</span><span id="githubBackupStatus" class="set-sub"></span></span>
                   <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                 </button>
               </div>
@@ -441,7 +441,7 @@
             <div class="set-list">
               <button type="button" data-settings-page="conn-github" class="set-row">
                 <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4-8-4zM4 7v10l8 4 8-4V7M12 11v10"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">GitHub</span><span class="set-sub">Repo und Schlüssel</span></span>
+                <span class="min-w-0 flex-1"><span class="set-title">GitHub</span><span class="set-sub">Repository und Schlüssel</span></span>
                 <span data-hub-summary="connGithub" class="hidden set-pill bg-white/5 border-white/10 text-slate-400"></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
@@ -452,7 +452,7 @@
             <div class="set-list">
               <button type="button" data-settings-page="info-github" class="set-row">
                 <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Einrichten und verwenden</span></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Einrichtung und Verwendung</span></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
             </div>
@@ -611,7 +611,7 @@
           <div>
             <h3 class="set-group">KI</h3>
             <div class="set-card">
-              <div><span class="set-title">Auftrag für die KI</span><p class="set-text">Damit trägt deine KI Termine in der Schreibweise ein, die das Schießtagebuch versteht.</p></div>
+              <div><span class="set-title">KI-Auftrag</span><p class="set-text">Damit trägt deine KI Termine in der Schreibweise ein, die das Schießtagebuch versteht.</p></div>
               <div class="flex flex-wrap gap-2">
                 <button id="btnCopyCalendarInstructions" type="button" class="btn-grey">Auftrag kopieren</button>
                 <button id="btnShowCalendarInstructions" type="button" class="btn-grey">Anzeigen</button>
@@ -642,7 +642,7 @@
           <div>
             <h3 class="set-group">Einrichten</h3>
             <div class="set-card">
-              <div><span class="set-title">Auftrag für die KI</span><p class="set-text">Er erklärt der KI deine Scheiben und die Form der Antwort. Du hinterlegst ihn einmal, danach genügt pro Serie ein Foto.</p></div>
+              <div><span class="set-title">KI-Auftrag</span><p class="set-text">Der Auftrag beschreibt deine Scheiben und das Format der Antwort. Nach dem einmaligen Hinterlegen genügt pro Serie ein Foto.</p></div>
               <div class="flex flex-wrap gap-2">
                 <button id="btnCopyPhotoInstructions" type="button" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg><span>Auftrag kopieren</span></button>
                 <button id="btnShowPhotoInstructions" type="button" class="btn-grey">Anzeigen</button>
@@ -653,7 +653,7 @@
           <div>
             <h3 class="set-group">Antwort einfügen</h3>
             <div class="set-card">
-              <label for="inputShotLink" class="set-text block">Öffnet der Link die App nicht, kopiere die ganze Antwort der KI und füge sie hier ein.</label>
+              <label for="inputShotLink" class="set-text block">Falls der Link die App nicht öffnet, füge hier die vollständige Antwort der KI ein.</label>
               <input id="inputShotLink" type="text" inputmode="url" autocomplete="off" placeholder="Antwort oder Link" class="field-input bg-tactical-950">
               <div class="flex flex-wrap gap-2"><button id="btnOpenShotLink" type="button" class="btn-grey">Übernehmen</button></div>
             </div>
@@ -690,7 +690,7 @@
             <div class="set-card">
               <div><span class="set-title">CSV-Export</span><p class="set-text">Wähle beide Dateien aus MantisX: <b class="whitespace-nowrap">…-sessions.csv</b> und <b class="whitespace-nowrap">…-shots.csv</b>.</p></div>
               <div class="flex flex-wrap gap-2">
-                <label class="btn-gold cursor-pointer"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span>CSV-Dateien wählen</span><input id="inputMantisCsv" type="file" accept=".csv,text/csv,text/comma-separated-values" multiple class="hidden" /></label>
+                <label class="btn-gold cursor-pointer"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span>CSV-Dateien auswählen</span><input id="inputMantisCsv" type="file" accept=".csv,text/csv,text/comma-separated-values" multiple class="hidden" /></label>
               </div>
               <div id="mantisImportPreview" class="hidden pt-3 border-t border-white/10 space-y-2">
                 <div id="mantisImportFiles" class="text-[11px] text-slate-300 space-y-0.5"></div>
@@ -736,7 +736,7 @@
             <div class="set-card">
               <div><span class="set-title">CSV-Export</span><p class="set-text">Wähle beide Dateien aus der Laser Academy: <b class="whitespace-nowrap">…-sessions.csv</b> und <b class="whitespace-nowrap">…-shots.csv</b>.</p></div>
               <div class="flex flex-wrap gap-2">
-                <label class="btn-gold cursor-pointer"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span>CSV-Dateien wählen</span><input id="inputLaserCsv" type="file" accept=".csv,text/csv,text/comma-separated-values" multiple class="hidden" /></label>
+                <label class="btn-gold cursor-pointer"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span>CSV-Dateien auswählen</span><input id="inputLaserCsv" type="file" accept=".csv,text/csv,text/comma-separated-values" multiple class="hidden" /></label>
               </div>
               <div id="laserImportPreview" class="hidden pt-3 border-t border-white/10 space-y-2">
                 <div id="laserImportFiles" class="text-[11px] text-slate-300 space-y-0.5"></div>
@@ -782,7 +782,7 @@
           <div>
             <h3 class="set-group">Link einfügen</h3>
             <div class="set-card">
-              <label for="inputWatchLink" class="set-text block">Öffnet der Link die App nicht, kopiere ihn und füge ihn hier ein.</label>
+              <label for="inputWatchLink" class="set-text block">Falls der Link die App nicht öffnet, füge ihn hier ein.</label>
               <input id="inputWatchLink" type="text" inputmode="url" autocomplete="off" placeholder="Link von der Uhr" class="field-input bg-tactical-950">
               <div class="flex flex-wrap gap-2"><button id="btnOpenWatchLink" type="button" class="btn-grey">Übernehmen</button></div>
             </div>
@@ -835,7 +835,7 @@
           </div>
         </section>
 
-        <!-- Daten & Sicherung (Nutzer 2026-12-26): Zustand, Jetzt sichern, Wiederherstellen; darunter, wo die Daten liegen (ui/dataPage.js) -->
+        <!-- Daten & Sicherung: Zustand mit „Jetzt sichern“, Speicherorte, Datenverwaltung, Erinnerung, Hilfe (Reihenfolge: Nutzer 2026-12-29; ui/dataPage.js) -->
         <section id="settingsData" class="space-y-4">
           <div class="set-card">
             <div class="flex items-center gap-3">
@@ -849,44 +849,49 @@
             <p id="dataMessage" role="status" class="hidden"></p>
           </div>
           <div>
-            <h3 class="set-group">Zurückholen und weitergeben</h3>
-            <div class="set-list">
-              <button type="button" id="settingsRow-restore" data-settings-page="restore" class="set-row">
-                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.800L4 8.500"/><path d="M4 4v4.500h4.500M12 8v4.500l3 1.500"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">Wiederherstellen</span><span class="set-sub">Früheren Stand, Backup-Datei oder Gelöschtes zurückholen</span></span>
-                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-              </button>
-              <button type="button" id="settingsRow-share" data-settings-page="share" class="set-row">
-                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">Teilen</span><span class="set-sub">Stammdaten weitergeben oder übernehmen</span></span>
-                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-              </button>
-            </div>
-          </div>
-          <div>
-            <h3 class="set-group">Wo deine Daten liegen</h3>
+            <h3 class="set-group">Speicherorte</h3>
             <div class="set-list">
               <button type="button" id="settingsRow-device" data-settings-page="device" class="set-row">
                 <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M11 17.500h2"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">Dieses Gerät</span><span id="dataDeviceInfo" class="set-sub">Das Original</span></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Dieses Gerät</span><span id="dataDeviceInfo" class="set-sub">Einträge und Stammdaten</span></span>
                 <span data-hub-summary="backupDevice" class="hidden set-pill bg-white/5 border-white/10 text-slate-400"></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
               <button type="button" id="settingsRow-cloud" data-settings-page="cloud" class="set-row">
                 <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 010-8 5 5 0 019.6-1A4.5 4.5 0 0117 18z"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">Cloud-Abgleich</span><span class="set-sub">Gleicher Stand auf Handy und PC</span></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Cloud-Abgleich</span><span class="set-sub">Synchronisiert deine Geräte</span></span>
                 <span data-hub-summary="backupCloud" class="hidden set-pill bg-white/5 border-white/10 text-slate-400"></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
               <button type="button" id="settingsRow-github" data-settings-page="github" class="set-row">
                 <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4-8-4zM4 7v10l8 4 8-4V7M12 11v10"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">GitHub-Backup</span><span class="set-sub">Verschlüsselt, einmal am Tag von selbst</span></span>
+                <span class="min-w-0 flex-1"><span class="set-title">GitHub-Backup</span><span class="set-sub">Automatisch und verschlüsselt</span></span>
                 <span data-hub-summary="settingsGithub" class="hidden set-pill bg-white/5 border-white/10 text-slate-400"></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
               <button type="button" id="settingsRow-file" data-settings-page="file" class="set-row">
                 <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">Backup-Datei</span><span class="set-sub">Von Hand speichern und selbst ablegen</span></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Backup-Datei</span><span class="set-sub">Manuelle Sicherung als Datei</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+          <div>
+            <h3 class="set-group">Datenverwaltung</h3>
+            <div class="set-list">
+              <button type="button" id="settingsRow-restore" data-settings-page="restore" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.800L4 8.500"/><path d="M4 4v4.500h4.500M12 8v4.500l3 1.500"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Wiederherstellen</span><span class="set-sub">Daten aus Backup oder Papierkorb</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button type="button" id="settingsRow-share" data-settings-page="share" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Teilen</span><span class="set-sub">Stammdaten exportieren und importieren</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button type="button" id="settingsRow-template" data-settings-page="template" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11.500l4 3.500 4-3.500"/><path d="M5 19h14"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Vorlage und Demo-Daten</span><span class="set-sub">Standardscheiben und Beispieldaten laden</span></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
             </div>
@@ -894,7 +899,7 @@
           <div>
             <h3 class="set-group">Erinnerung</h3>
             <label class="set-list set-switch">
-              <span class="min-w-0 flex-1"><span class="set-title">Ans Backup erinnern</span><span class="set-sub">Meldet sich, wenn ein Backup fällig ist. Gilt nur für dieses Gerät.</span></span>
+              <span class="min-w-0 flex-1"><span class="set-title">Backup-Erinnerung</span><span class="set-sub">Hinweis bei fälligem Backup, nur auf diesem Gerät</span></span>
               <span class="relative shrink-0">
                 <input id="toggleBackupReminder" type="checkbox" class="sr-only peer" />
                 <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></span>
@@ -903,21 +908,11 @@
             </label>
           </div>
           <div>
-            <h3 class="set-group">Zum Einstieg</h3>
-            <div class="set-list">
-              <button type="button" id="settingsRow-template" data-settings-page="template" class="set-row">
-                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11.500l4 3.500 4-3.500"/><path d="M5 19h14"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">Vorlage und Demo-Daten</span><span class="set-sub">Fertige Scheiben laden oder die App ausprobieren</span></span>
-                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-              </button>
-            </div>
-          </div>
-          <div>
             <h3 class="set-group">Hilfe</h3>
             <div class="set-list">
               <button type="button" data-settings-page="info-backup" class="set-row">
                 <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Sichern und wiederherstellen</span></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Datensicherung und Wiederherstellung</span></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
             </div>
@@ -927,18 +922,18 @@
         <!-- Wiederherstellen: frühere Stände (GitHub), Backup-Datei, Papierkorb, letzter Import (ui/restorePage.js) -->
         <section id="settingsRestore" class="space-y-4">
           <div>
-            <h3 class="set-group">Früherer Stand</h3>
+            <h3 class="set-group">Frühere Backups</h3>
             <div class="set-list"><div class="-mb-px"><!-- letzte Trennlinie abgeschnitten -->
               <button type="button" id="restoreNoGithub" data-settings-page="github" class="hidden set-row">
                 <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4-8-4zM4 7v10l8 4 8-4V7M12 11v10"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">Noch keine Stände</span><span class="set-sub">Mit GitHub hebt die App deine Backups auf</span></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Keine Backups vorhanden</span><span class="set-sub">GitHub-Backup einrichten</span></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
               <p id="restoreMessage" role="status" class="hidden"></p>
               <div id="githubVersions" class="hidden"></div>
-              <button id="btnMoreVersions" type="button" class="hidden set-row text-xs font-semibold text-gold-300">Weitere Stände zeigen</button>
+              <button id="btnMoreVersions" type="button" class="hidden set-row text-xs font-semibold text-gold-300">Weitere Backups anzeigen</button>
               <form id="restorePassword" class="hidden p-3.5 space-y-3 border-b border-white/10" novalidate>
-                <div><span class="set-title">Dieser Stand braucht ein Passwort</span><p class="set-text">Gib das Passwort ein, das damals gegolten hat. Verwendest du die Cloud, ist es dein Sync-Passwort.</p></div>
+                <div><span class="set-title">Passwort erforderlich</span><p class="set-text">Gib das Passwort ein, das zum Zeitpunkt des Backups gültig war. Mit Cloud-Abgleich ist es dein damaliges Sync-Passwort.</p></div>
                 <div class="space-y-1">
                   <label for="inputRestorePass" class="field-label">Passwort</label>
                   <input id="inputRestorePass" type="password" autocomplete="off" class="field-input bg-tactical-950" />
@@ -951,18 +946,18 @@
             </div></div>
           </div>
           <div>
-            <h3 class="set-group">Aus einer Datei</h3>
+            <h3 class="set-group">Backup-Datei</h3>
             <div class="set-list">
               <label class="set-row cursor-pointer">
                 <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">Backup-Datei wählen</span><span class="set-sub">Du siehst vorher, was sich ändert</span></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Datei auswählen</span><span class="set-sub">Mit Vorschau vor der Übernahme</span></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                 <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
               </label>
             </div>
           </div>
           <div>
-            <h3 class="set-group">Gelöschtes und Importiertes</h3>
+            <h3 class="set-group">Löschungen und Importe</h3>
             <div class="set-list">
               <!-- Schnappschuss vor dem letzten Import (ui/importUndo.js): nur sichtbar, solange „Rückgängig“ möglich ist -->
               <div id="importUndoBox" class="hidden border-b border-white/10">
@@ -985,7 +980,7 @@
             <div class="set-list">
               <button type="button" data-settings-page="info-backup" class="set-row">
                 <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Sichern und wiederherstellen</span></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Datensicherung und Wiederherstellung</span></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
             </div>
@@ -996,7 +991,7 @@
         <section id="backupTrash" class="space-y-4">
           <div class="set-card">
             <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0"><span class="set-title">Gelöschte Einträge</span><p class="set-text">Sie bleiben <span id="trashDays">30</span> Tage hier und werden danach endgültig entfernt.</p></div>
+              <div class="min-w-0"><span class="set-title">Gelöschte Einträge</span><p class="set-text">Einträge bleiben <span id="trashDays">30</span> Tage im Papierkorb und werden danach endgültig entfernt.</p></div>
               <span id="trashCount" class="hidden set-pill bg-white/5 border-white/10 text-slate-300"></span>
             </div>
             <div id="trashList" class="space-y-2"></div>
@@ -1008,10 +1003,10 @@
         <!-- Dieses Gerät: Datenbank (IndexedDB), Inhalt und Speicher je zugeklappt; Tagebuch leeren -->
         <section id="backupDevice" class="space-y-4">
           <div class="set-card">
-            <div><span class="set-title">Das Original</span><p class="set-text">Die App arbeitet immer mit den Daten auf diesem Gerät, auch ohne Internet. Cloud, GitHub und Datei sind Kopien.</p></div>
+            <div><span class="set-title">Lokaler Datenbestand</span><p class="set-text">Die App arbeitet immer mit den Daten auf diesem Gerät, auch ohne Internetverbindung. Cloud, GitHub und Backup-Datei enthalten Kopien davon.</p></div>
           </div>
           <div>
-            <h3 class="set-group">Einzelheiten</h3>
+            <h3 class="set-group">Details</h3>
             <div class="set-list">
               <!-- Gespeicherte Daten: Tagebuch, dann Stammdaten in der Reihenfolge der Stammdaten-Ansicht -->
               <section id="backupDbLocal" class="border-b border-white/10 last:border-b-0">
@@ -1050,7 +1045,7 @@
                 <h3>
                   <button type="button" class="collapse-toggle set-row" aria-expanded="false" aria-controls="backupDbStorageBody">
                     <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.6-3.4 7.9-8 9-4.6-1.1-8-4.4-8-9V6z"/></svg></span>
-                    <span class="min-w-0 flex-1"><span class="set-title">Speicher</span><span class="set-sub">Ort, Schutz vor Löschen, Belegung</span></span>
+                    <span class="min-w-0 flex-1"><span class="set-title">Speicher</span><span class="set-sub">Ort, Löschschutz und Belegung</span></span>
                     <span class="collapse-summary hidden set-pill bg-white/5 border-white/10 text-slate-400"></span>
                     <svg class="collapse-chevron set-chevron transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                   </button>
@@ -1062,7 +1057,7 @@
               </div>
               <p id="storageLocationDetail" class="text-[11px] text-slate-500"></p>
               <div class="flex items-center justify-between gap-3">
-                <span class="text-slate-400">Vor automatischem Löschen geschützt</span>
+                <span class="text-slate-400">Schutz vor automatischem Löschen</span>
                 <span id="storagePersisted" class="font-semibold text-slate-300">–</span>
               </div>
               <p id="storagePersistHint" class="hidden text-[11px] text-amber-300"></p>
@@ -1075,9 +1070,9 @@
             </div>
           </div>
           <div>
-            <h3 class="set-group">Löschen</h3>
+            <h3 class="set-group">Daten löschen</h3>
             <div id="backupReset" class="set-card">
-              <div><span class="set-title">Tagebuch leeren</span><p class="set-text">Verschiebt alle Einträge in den Papierkorb. Dort bleiben sie 30 Tage. Die Stammdaten bleiben erhalten.</p></div>
+              <div><span class="set-title">Tagebuch leeren</span><p class="set-text">Verschiebt alle Einträge für 30 Tage in den Papierkorb. Die Stammdaten bleiben erhalten.</p></div>
               <div class="flex flex-wrap gap-2"><button id="btnWipeDatabase" type="button" class="btn-red"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg><span>Tagebuch leeren</span></button></div>
             </div>
           </div>
@@ -1086,7 +1081,7 @@
             <div class="set-list">
               <button type="button" data-settings-page="info-backup" class="set-row">
                 <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Sichern und wiederherstellen</span></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Datensicherung und Wiederherstellung</span></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
             </div>
@@ -1096,16 +1091,16 @@
         <!-- Backup-Datei: Backup von Hand (ui/backup.js) -->
         <section id="backupJson" class="space-y-4">
           <div class="set-card">
-            <div><span class="set-title">Backup speichern</span><p class="set-text">Enthält alle Einträge, Stammdaten und Einstellungen. Die Datei ist nicht verschlüsselt, bewahre sie sicher auf.</p></div>
-              <p class="set-text">Letztes Backup (Datei oder GitHub): <span id="backupLastExport" class="font-semibold text-slate-200">Noch keines</span></p>
+            <div><span class="set-title">Backup speichern</span><p class="set-text">Enthält alle Einträge, Stammdaten und Einstellungen. Die Datei ist nicht verschlüsselt. Bewahre sie sicher auf.</p></div>
+              <p class="set-text">Letztes Backup (Datei oder GitHub): <span id="backupLastExport" class="font-semibold text-slate-200">Keines vorhanden</span></p>
               <div class="flex flex-wrap gap-2"><button id="btnExportJson" type="button" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Backup speichern</span></button></div>
           </div>
           <div>
-            <h3 class="set-group">Zurückholen</h3>
+            <h3 class="set-group">Wiederherstellung</h3>
             <div class="set-list">
               <button type="button" data-settings-page="restore" class="set-row">
                 <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.800L4 8.500"/><path d="M4 4v4.500h4.500M12 8v4.500l3 1.500"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">Wiederherstellen</span><span class="set-sub">Backup-Datei wieder einspielen</span></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Wiederherstellen</span><span class="set-sub">Daten aus einer Backup-Datei übernehmen</span></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
             </div>
@@ -1115,7 +1110,7 @@
             <div class="set-list">
               <button type="button" data-settings-page="info-backup" class="set-row">
                 <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Sichern und wiederherstellen</span></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Datensicherung und Wiederherstellung</span></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
             </div>
@@ -1125,9 +1120,9 @@
         <!-- Teilen: Stammdaten-Datei weitergeben und übernehmen (core/share.js, ui/masterShare.js) -->
         <section id="settingsShare" class="space-y-4">
           <div>
-            <h3 class="set-group">Weitergeben</h3>
+            <h3 class="set-group">Exportieren</h3>
             <div id="backupShare" class="set-card">
-              <div><span class="set-title">Stammdaten teilen</span><p class="set-text">Zum Beispiel für deinen Verein. Einträge, Waffen und persönliche Daten sind nie dabei.</p></div>
+              <div><span class="set-title">Stammdaten teilen</span><p class="set-text">Zum Beispiel für deinen Verein. Einträge, Waffen und persönliche Daten sind nicht enthalten.</p></div>
               <fieldset class="grid grid-cols-2 gap-2">
               <legend class="sr-only">Welche Stammdaten teilen?</legend>
               <label class="check-tile text-sm"><input type="checkbox" name="shareCategory" value="ranges" checked class="w-4 h-4 accent-gold-500 shrink-0" /><span class="flex-1">Schießstände</span><span id="shareCountRanges" class="text-xs text-slate-400">0</span></label>
@@ -1141,10 +1136,10 @@
             </div>
           </div>
           <div>
-            <h3 class="set-group">Übernehmen</h3>
+            <h3 class="set-group">Importieren</h3>
             <div id="backupImport" class="set-card">
-              <div><span class="set-title">Stammdaten von anderen</span><p class="set-text">Du siehst alle Unterschiede und übernimmst nur, was du anhakst. Deine Einträge bleiben verknüpft.</p></div>
-              <div class="flex flex-wrap gap-2"><button type="button" data-choose-file class="btn-grey"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg><span>Datei wählen</span></button></div>
+              <div><span class="set-title">Stammdaten-Datei</span><p class="set-text">Du prüfst alle Unterschiede und wählst aus, was übernommen wird. Verknüpfungen mit deinen Einträgen bleiben erhalten.</p></div>
+              <div class="flex flex-wrap gap-2"><button type="button" data-choose-file class="btn-grey"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg><span>Datei auswählen</span></button></div>
             </div>
           </div>
           <div>
@@ -1152,7 +1147,7 @@
             <div class="set-list">
               <button type="button" data-settings-page="info-share" class="set-row">
                 <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Stammdaten teilen und übernehmen</span></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Stammdaten exportieren und importieren</span></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
               <button type="button" data-settings-page="api-share" class="set-row">
@@ -1167,20 +1162,20 @@
         <!-- Vorlage und Demo-Daten (ui/masterShare.js, ui/demo.js) -->
         <section id="settingsTemplate" class="space-y-4">
           <div class="set-card">
-            <div><span class="set-title">Vorlage laden</span><p class="set-text">Scheiben und Wertungsmodi, die mit der App gepflegt werden. Du wählst aus, was du übernimmst.</p></div>
+            <div><span class="set-title">Vorlage laden</span><p class="set-text">Standardscheiben und Wertungsmodi, die mit der App aktualisiert werden. Du wählst aus, was übernommen wird.</p></div>
               <div class="flex flex-wrap gap-2"><button id="btnLoadMasterTemplate" type="button" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Vorlage laden</span></button></div>
           </div>
           <div class="set-card">
-            <div><span class="set-title">Demo-Daten</span><p id="demoText" class="set-text">Erfundene Einträge zum Ausprobieren. Das geht nur, solange die App leer ist. Beim Entfernen wird alles gelöscht, auch selbst Angelegtes.</p></div>
+            <div><span class="set-title">Demo-Daten</span><p id="demoText" class="set-text">Fiktive Einträge zum Testen der App. Sie lassen sich nur laden, solange die App keine Daten enthält. Beim Entfernen werden alle Daten gelöscht, auch eigene.</p></div>
             <p id="demoBlockedHint" class="hidden text-xs font-semibold leading-snug text-slate-300"></p>
             <div class="flex flex-wrap gap-2"><button id="btnLoadDemo" type="button" class="btn-grey"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Demo-Daten laden</span></button></div>
             <!-- Demo-Daten geladen (ui/demo.js) -->
             <div id="demoImportBox" class="hidden space-y-3">
-              <p class="text-xs font-semibold leading-snug text-gold-300">Demo-Daten sind geladen. Beim Entfernen wird alles gelöscht, auch selbst Angelegtes und Importiertes. Bis dahin ist der Cloud-Abgleich gesperrt.</p>
+              <p class="text-xs font-semibold leading-snug text-gold-300">Demo-Daten sind geladen. Beim Entfernen werden alle Daten gelöscht, auch eigene und importierte. Bis dahin ist der Cloud-Abgleich gesperrt.</p>
               <button id="btnRemoveDemo" type="button" class="btn-red">Demo-Daten entfernen</button>
             </div>
           </div>
-          <p class="px-1 set-sub">Beides braucht Internet.</p>
+          <p class="px-1 set-sub">Für beide Funktionen ist eine Internetverbindung erforderlich.</p>
         </section>
 
         <!-- Daten & Sicherung → Cloud-Abgleich: abgleichen, prüfen, neu aufbauen; eingerichtet wird unter „Verbindungen“ -->
@@ -1199,7 +1194,7 @@
               <p id="cloudSyncResult" class="hidden text-xs break-words leading-snug" role="status"></p>
             </div>
             <label class="set-list set-switch">
-              <span class="min-w-0 flex-1"><span class="set-title">Automatisch abgleichen</span><span class="set-text">Beim Öffnen, nach dem Speichern und sobald wieder Internet da ist</span></span>
+              <span class="min-w-0 flex-1"><span class="set-title">Automatisch abgleichen</span><span class="set-text">Beim Öffnen, nach dem Speichern und bei wiederhergestellter Verbindung</span></span>
               <span class="relative shrink-0">
                 <input id="inputCloudAutoSync" type="checkbox" class="sr-only peer" checked />
                 <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 peer-focus-visible:ring-2 peer-focus-visible:ring-gold-300 transition-colors"></span>
@@ -1219,7 +1214,7 @@
                     </button>
                   </h3>
                   <div id="backupDbCloudBody" class="master-body hidden px-3.5 pb-3.5 space-y-3">
-                    <p class="set-text">Zeigt je Datenart, wie viele Datensätze hier und in der Cloud liegen und was der nächste Abgleich überträgt. Wurde ein Datensatz auf zwei Geräten geändert oder anderswo gelöscht, fragt dich die App vorher.</p>
+                    <p class="set-text">Zeigt je Datenart die Anzahl der Datensätze auf diesem Gerät und in der Cloud sowie den Umfang des nächsten Abgleichs. Bei Änderungen auf zwei Geräten oder Löschungen auf einem anderen Gerät entscheidest du vor der Übernahme.</p>
                     <div class="flex flex-wrap gap-2">
                       <button id="btnCloudCompare" type="button" class="btn-grey"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M21 16l-4 4-4-4"/></svg><span>Jetzt prüfen</span></button>
                     </div>
@@ -1258,9 +1253,9 @@
           </div>
           <!-- Cloud neu aufbauen: nur bei eingerichteter, entsperrter Cloud (cloud.js: renderCloudSection); Rückfrage per Dialog -->
           <div id="cleanupCloud" class="hidden">
-            <h3 class="set-group">Fehler beheben</h3>
+            <h3 class="set-group">Fehlerbehebung</h3>
             <div class="set-card">
-              <div><span class="set-title">Cloud neu aufbauen</span><p class="set-text">Löscht alle Datensätze in der Cloud und lädt die Daten dieses Geräts neu hoch. Sync-Passwort und Anmeldung bleiben.</p></div>
+              <div><span class="set-title">Cloud neu aufbauen</span><p class="set-text">Löscht alle Datensätze in der Cloud und lädt die Daten dieses Geräts neu hoch. Sync-Passwort und Anmeldung bleiben erhalten.</p></div>
               <div class="flex flex-wrap gap-2">
                 <button id="btnCloudReupload" type="button" class="btn-red"><span>Löschen und neu hochladen</span></button>
               </div>
@@ -1273,7 +1268,7 @@
             <div class="set-list">
               <button type="button" data-settings-page="info-cloud" class="set-row">
                 <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Einrichten und verwenden</span></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Einrichtung und Verwendung</span></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
             </div>

@@ -65,7 +65,7 @@ test('Laden füllt Tagebuch, Analyse und Nachweis; Entfernen löscht alles, auch
   await expect(page.locator('#btnLoadDemo')).toBeHidden();
   await expect(page.locator('#inputImportJson')).toBeEnabled(); // Importieren bleibt möglich
   await page.click('#btnRemoveDemo');
-  await expect(page.locator('#confirmMessage')).toContainText('auch selbst angelegte und importierte Einträge');
+  await expect(page.locator('#confirmMessage')).toContainText('auch eigene und importierte Einträge');
   await page.click('#btnConfirmCancel');
   expect((await dbContent(page)).sessions).toBe(COUNT + 1);
 
@@ -136,7 +136,7 @@ test('Ohne Internet bzw. ungültige Datei: Hinweis, nichts geändert', async ({ 
   await openImport(page);
   await page.context().setOffline(true);
   await page.click('#btnLoadDemo');
-  await expect(page.locator('#toast')).toContainText('nur mit Internet');
+  await expect(page.locator('#toast')).toContainText('Internetverbindung erforderlich');
   await page.context().setOffline(false);
   await page.route(DEMO_URL, route => route.fulfill({ contentType: 'application/json', body: '{"entries":[]}' }));
   await expect(page.locator('#btnLoadDemo')).toBeEnabled();

@@ -209,7 +209,7 @@ describe('MantisX-Import planen', () => {
     ...x, updatedAt: '2026-11-13T08:00:00.000Z', sensorRuns: x.sensorRuns.map(({ mantisShots, ...r }) => r) // eslint-disable-line no-unused-vars
   }));
 
-  it('schon importierte Durchgänge ohne Einzelschüsse: nur diese werden nachgetragen', () => {
+  it('bereits importierte Durchgänge ohne Einzelschüsse: nur diese werden nachgetragen', () => {
     const old = withoutShots(plan().toWrite);
     const { toWrite, days, stats } = plan(old);
     expect(stats).toMatchObject({ created: 0, updated: 3, unchanged: 0, runsAdded: 0, runsFilled: 4 });
@@ -335,20 +335,20 @@ describe('Vorschau-Zeile je Tag', () => {
   it('neu und ergänzt, mit ersetzten, schon importierten und entfallenen Durchgängen', () => {
     expect(day({ added: 1 })).toMatchObject({ detail: 'neu, 1 Durchgang', muted: false });
     expect(day({ action: 'update', added: 2, replaced: 1, unchanged: 3, skipped: 4 }).detail)
-      .toBe(`ergänzt: +2 Durchgänge, 1 von Hand eingetragene ersetzt, 3 schon importiert, 4 über dem Höchstwert von ${MAX_SENSOR_RUNS} entfallen`);
+      .toBe(`ergänzt: +2 Durchgänge, 1 manuell eingetragene ersetzt, 3 bereits importiert, 4 über dem Höchstwert von ${MAX_SENSOR_RUNS} entfallen`);
   });
 
   it('nichts zu tun: schon importiert, entfernt oder gelöscht', () => {
-    expect(day({ action: 'unchanged', unchanged: 2 })).toMatchObject({ detail: 'schon importiert', muted: true });
-    expect(day({ action: 'unchanged', unchanged: 2, removed: 1 }).detail).toBe('schon importiert (1 entfernt)');
-    expect(day({ action: 'unchanged', unchanged: 2, removed: 2, deleted: true }).detail).toBe('schon importiert, gelöscht');
+    expect(day({ action: 'unchanged', unchanged: 2 })).toMatchObject({ detail: 'bereits importiert', muted: true });
+    expect(day({ action: 'unchanged', unchanged: 2, removed: 1 }).detail).toBe('bereits importiert (1 entfernt)');
+    expect(day({ action: 'unchanged', unchanged: 2, removed: 2, deleted: true }).detail).toBe('bereits importiert, gelöscht');
   });
 
   it('im Editor offen; Einzelschüsse nachgetragen bzw. nicht', () => {
-    expect(day({ action: 'blocked', unchanged: 1 }).detail).toBe('im Editor offen – erst speichern oder schließen');
-    expect(day({ action: 'filled', unchanged: 2, filled: 2 })).toMatchObject({ detail: 'schon importiert, Einzelschüsse bei 2 Durchgängen nachgetragen', muted: false });
+    expect(day({ action: 'blocked', unchanged: 1 }).detail).toBe('im Editor geöffnet, bitte zuerst speichern oder schließen');
+    expect(day({ action: 'filled', unchanged: 2, filled: 2 })).toMatchObject({ detail: 'bereits importiert, Einzelschüsse bei 2 Durchgängen nachgetragen', muted: false });
     expect(day({ action: 'unchanged', unchanged: 1, fillBlocked: 1 }).detail)
-      .toBe('schon importiert, Einzelschüsse bei 1 Durchgang nicht nachgetragen (im Editor offen)');
+      .toBe('bereits importiert, Einzelschüsse bei 1 Durchgang nicht nachgetragen (im Editor offen)');
   });
 });
 

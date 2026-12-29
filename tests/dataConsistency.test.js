@@ -43,7 +43,7 @@ const LOCAL_ONLY_META_KEYS = {
   backupFileSync: 'entfernte Datei-Verknüpfung (wird beim Start gelöscht)',
   importNamesFilled: 'Merker „Import-Namen einmal nachgetragen“ je Gerät (Einträge selbst reisen per Sync)',
   appointmentsCache: 'geholte Termine, Kopie des Outlook-Kalenders: jedes Gerät holt sie selbst über den geteilten Link (nicht abgeglichen, nicht im Backup)',
-  [githubStore.GITHUB_STORE_META_KEY]: 'GitHub-Ablage: Repo und Schlüssel dieses Geräts (Zugangsdaten gehören weder ins Backup noch in die Cloud)',
+  [githubStore.GITHUB_STORE_META_KEY]: 'GitHub-Ablage: Repository und Schlüssel dieses Geräts (Zugangsdaten gehören weder ins Backup noch in die Cloud)',
   ballisticsCalc: 'letzte Eingaben des Ballistik-Rechners je Gerät (Entscheidung 4A: nicht abgeglichen, nicht im Backup)',
   [constants.IMPORT_UNDO_META_KEY]: 'Schnappschuss vor dem letzten Import (Rückgängig je Gerät; 30 Tage, nicht abgeglichen, nicht im Backup)',
   [constants.SCORING_REPORT_META_KEY]: 'Übersicht der Umstellung „Scheibe und Wertung trennen“, bis sie auf diesem Gerät bestätigt ist (nicht abgeglichen, nicht im Backup)',

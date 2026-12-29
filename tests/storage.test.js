@@ -32,7 +32,7 @@ describe('Backup-Erinnerung', () => {
   it('erinnert, wenn noch nie gesichert wurde', () => {
     const r = getBackupReminder(null, [stored('a', '2026-12-01T00:00:00Z')], now);
     expect(r.due).toBe(true);
-    expect(r.reason).toContain('Noch kein Backup');
+    expect(r.reason).toContain('Kein Backup vorhanden');
   });
 
   it('erinnert nach 14 Tagen nur bei ungesicherten Änderungen', () => {
@@ -95,7 +95,7 @@ describe('Backup-Erinnerung: alle Daten, mit/ohne Cloud, abschaltbar', () => {
     expect(getBackupReminder(LAST, sessions, now, { ...cloud, changes: 0 }).due).toBe(false);
     const due = getBackupReminder(LAST, sessions, now, { ...cloud, changes: 2 });
     expect(due).toMatchObject({ due: true, unsaved: 2, daysSince: 36 });
-    expect(due.reason).toContain('Die Cloud ersetzt kein eigenes Backup');
+    expect(due.reason).toContain('Die Cloud ersetzt kein Backup');
   });
 
   it('noch nie gesichert: auch mit Cloud einmal – aber nur mit Einträgen (Standard-Vorlagen allein nicht)', () => {

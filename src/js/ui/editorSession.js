@@ -154,7 +154,7 @@ export function confirmDeleteSession(id) {
   let editorBefore = null;
   deleteWithUndo({
     title: 'Eintrag löschen?',
-    message: `Der Eintrag vom ${formatShortDate(found.date)}${getWeaponLabel(found) ? ` (${getWeaponLabel(found)})` : ''} kommt in den Papierkorb und kann dort ${TRASH_DAYS} Tage lang wiederhergestellt werden (Einstellungen → Bereinigung → Papierkorb).`,
+    message: `Der Eintrag vom ${formatShortDate(found.date)}${getWeaponLabel(found) ? ` (${getWeaponLabel(found)})` : ''} wird in den Papierkorb verschoben und lässt sich dort ${TRASH_DAYS} Tage lang wiederherstellen (Einstellungen → Daten & Sicherung → Wiederherstellen).`,
     done: 'Eintrag in den Papierkorb verschoben',
     undone: 'Eintrag wiederhergestellt',
     remove: async () => {

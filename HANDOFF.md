@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/determined-franklin-hfhk7j` (Basis main nach #292) | **Status:** `stabil`, Stand inkl. #293
+- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/determined-franklin-hfhk7j` (Basis main nach #293) | **Status:** `stabil`, Stand inkl. #294
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Einstellungstexte sachlich, „Daten & Sicherung“ neu gereiht (#294, Nutzer 2026-12-29, E1–E3 A; Schritt 2, Teil 3):** Zustand · Speicherorte · Datenverwaltung · Erinnerung · Hilfe; alle Einstellungsseiten, Anleitungen und Meldungen neu formuliert (Wortwahl: `docs/Entscheidungen.md`).
 - **„Daten & Sicherung“ neu geordnet (#293, Nutzer 2026-12-29, E1–E4 A; Schritt 2, Teil 2):** „Wiederherstellen“ und „Teilen“ getrennt, neue Seite „Vorlage und Demo-Daten“, Erinnerung direkt auf der Seite, Anleitungen „Sichern“ und „Teilen“, Schnittstelle „Stammdaten-Datei“.
 - **Bereich „Verbindungen“ (#292, Nutzer 2026-12-29, E5/E6 A; Schritt 2, Teil 1):** GitHub und Cloud einmal einrichten; „GitHub-Backup“ und „Cloud-Abgleich“ unter Daten & Sicherung, Zeitplan für Termine auf der Seite „Termine“, je Verbindung eine Anleitung.
-- **KI, Anleitungen, Schnittstellen (#291, Nutzer 2026-12-29, E1–E4 A; Schritt 1 von 3):** KI ohne Anbieternamen, „KI-Scheibenfoto“ heißt „KI-Trefferauswertung“, KI-Auftrag neu aufgebaut (Link-Format gleich), je Funktion „Hilfe“ mit Anleitung/Schnittstelle, Sammelseite „Schnittstellen“ unter „Über die App“, Formate frei nutzbar.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
@@ -34,7 +34,7 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - Am echten Gerät zu prüfen, Ideen, bekannte Einschränkungen: `docs/Offene-Themen.md`.
 
 ## Nächster Schritt
-- Rest von **Schritt 2** (Startseite, Über die App, Anleitung zu den Terminen), dann **Schritt 3** (Texte im Rest der App), dann Verteilen; Konzept-Karte vor dem Bau, je PR Vorher/Nachher-Textliste. Regeln: `docs/Entscheidungen.md`, „Einstellungen, Sicherung und Cloud“.
+- Rest von **Schritt 2** in einem PR, Konzept freigegeben (alles A): **Startseite** (Zeilen Tagebuch/Analyse, eigene Anleitung), **Über die App** (Gruppen Hilfe, Rechtliches, Technik mit Unterseiten), **Termine** (zwei Anleitungen „Kalender verbinden“ mit Outlook und Google, „Termine eintragen“). Danach **Schritt 3** (Texte im Rest der App; Konzept vor dem Bau), dann Verteilen; je PR Vorher/Nachher-Textliste. Regeln: `docs/Entscheidungen.md`, „Einstellungen, Sicherung und Cloud“.
 - Nutzer vergleicht den neuen KI-Auftrag mit 2–3 echten Fotos; Bilder vom CSV-Export in MantisX/Laser Academy erbeten.
 - Rückmeldung zu den IPSC-Stages (#283) am Stand (Eingabe am Handy, Bild mit vielen Stages).
 - Schusszähler auf der Garmin-Uhr: `docs/Garmin-Schusszaehler-Konzept.md`, Fragen in Abschnitt 6 klären; der Nutzer richtet am PC den SDK-Manager ein (Abschnitt 7). Danach Entwurf der Uhr-Bildschirme, Bau erst nach Freigabe. Das Link-Format steht in Abschnitt 1.
@@ -42,7 +42,7 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - Garmin Connect nur auf Wunsch wieder aufnehmen: Einstieg `docs/Garmin-Konzept.md`, Abschnitte 6 und 7.
 - Rückmeldung des Nutzers zu den neuen Texten im Ballistik-Rechner (#280) angekündigt.
 - Am echten Gerät: alle Geräte aktualisieren, dann „GroßkaliberCup - Runde 1“ (`2x30`) ohne Hinweis (#279).
-- Notiz am echten Kalender prüfen (#277): Neujahrsschießen zeigt zwei Einträge, Training „Statisch“ drei; Auftrag für die KI neu kopieren.
+- Notiz am echten Kalender prüfen (#277): Neujahrsschießen zeigt zwei Einträge, Training „Statisch“ drei; KI-Auftrag neu kopieren.
 - „Aktualisieren“ am echten Kalender prüfen: Dauer, und ob Outlook Änderungen sofort in den ICS-Link stellt.
 - Rückmeldung zum Backup und zum Einrichten eines zweiten Geräts im echten Repo.
 - Rückmeldungen des Nutzers abwarten: Startseite und Analyse (trägt fehlende Treffer nach), Ballistik-Abgleich mit echten Treffern am Stand (danach Ballistik Phase 4 möglich), Cloud-Abgleich mit zwei Geräten, sobald ein zweites im Einsatz ist.

@@ -183,10 +183,10 @@ export function renderCloudSection() {
 // Seite „Cloud-Abgleich“, solange nichts abzugleichen ist: warum, und der Weg zur Einrichtung
 function renderCloudSetupCard(step, demo) {
   const [title, text, action] = step === 'unavailable'
-    ? ['Hier nicht verfügbar', 'Als lokal geöffnete HTML-Datei kann die App nicht abgleichen. Öffne die Webseite oder die installierte App.', '']
-    : demo ? ['Gesperrt', 'Solange Demo-Daten geladen sind, gibt es keinen Abgleich. Entfernen kannst du sie auf der Startseite.', '']
-      : step === 'config' ? ['Noch nicht verbunden', 'Die Cloud hält dein Tagebuch auf Handy und PC gleich. Alle Daten werden vorher auf diesem Gerät verschlüsselt.', 'Cloud verbinden']
-        : ['Einrichtung nicht abgeschlossen', `Nächster Schritt: ${describeCloudStep(step).text}.`, 'Weiter einrichten'];
+    ? ['Nicht verfügbar', 'Die lokal geöffnete HTML-Datei unterstützt keinen Cloud-Abgleich. Verwende die Webseite oder die installierte App.', '']
+    : demo ? ['Gesperrt', 'Solange Demo-Daten geladen sind, ist kein Abgleich möglich. Du kannst sie auf der Startseite entfernen.', '']
+      : step === 'config' ? ['Noch nicht verbunden', 'Die Cloud synchronisiert dein Tagebuch zwischen deinen Geräten. Alle Daten werden vor dem Hochladen auf diesem Gerät verschlüsselt.', 'Cloud verbinden']
+        : ['Einrichtung nicht abgeschlossen', `Nächster Schritt: ${describeCloudStep(step).text}.`, 'Einrichtung fortsetzen'];
   byId('cloudSetup').classList.toggle('hidden', step === 'ready');
   byId('cloudSetupTitle').textContent = title;
   byId('cloudSetupText').textContent = text;
@@ -267,7 +267,7 @@ function createSyncKey() {
         dataKey = await unlockKeyring(result.keyring, pass);
       } catch (err) {
         if (err instanceof CryptoError && err.code === 'wrong-passphrase') {
-          throw userError('Für dieses Projekt wurde inzwischen auf einem anderen Gerät ein Sync-Passwort festgelegt. Bitte dieses eingeben.');
+          throw userError('Für dieses Projekt wurde inzwischen auf einem anderen Gerät ein Sync-Passwort festgelegt. Bitte gib dieses ein.');
         }
         throw err;
       }
@@ -283,14 +283,14 @@ async function unlockWith(passphrase) {
   const keyring = await readKeyring(cloud.user.uid);
   if (!keyring) {
     cloud.keyring = false;
-    throw userError('In der Cloud ist kein Sync-Passwort mehr hinterlegt. Bitte neu festlegen.');
+    throw userError('In der Cloud ist kein Sync-Passwort mehr hinterlegt. Bitte lege es neu fest.');
   }
   await storeLocalKey(await unlockKeyring(keyring, passphrase));
 }
 
 /** Weiteres Gerät in einem Schritt einrichten (GitHub-Ablage): Projekt, Anmeldung, Sync-Passwort, erster Abgleich. Liefert '' oder den Hinweis. */
 export async function setUpCloudDevice({ config, email, password, passphrase }) {
-  if (cloud.busy) return 'Der Cloud-Abgleich ist gerade beschäftigt. Bitte gleich noch einmal.';
+  if (cloud.busy) return 'Der Cloud-Abgleich läuft bereits. Bitte versuche es in Kürze erneut.';
   await run(async () => {
     if (!cloud.config || cloud.config.projectId !== config.projectId) await adoptConfig(config);
     if (cloud.connecting) await cloud.connecting;
@@ -326,11 +326,11 @@ function changeSyncPassword() {
     const keyring = await readKeyring(cloud.user.uid);
     if (!keyring) {
       cloud.keyring = false;
-      throw userError('In der Cloud ist kein Sync-Passwort mehr hinterlegt. Bitte abmelden und neu einrichten.');
+      throw userError('In der Cloud ist kein Sync-Passwort mehr hinterlegt. Bitte melde dich ab und richte die Cloud neu ein.');
     }
     const next = await changePassphrase(keyring, oldPass, pass); // falsches altes Passwort → 'wrong-passphrase'
     const result = await replaceKeyring(cloud.user.uid, keyring.wrapped, next);
-    if (!result.replaced) throw userError('Das Sync-Passwort wurde inzwischen auf einem anderen Gerät geändert. Bitte erneut versuchen.');
+    if (!result.replaced) throw userError('Das Sync-Passwort wurde inzwischen auf einem anderen Gerät geändert. Bitte versuche es erneut.');
     for (const id of ['inputCloudPassOld', 'inputCloudPassNew1', 'inputCloudPassNew2']) byId(id).value = '';
     showToast('Sync-Passwort geändert');
   });
@@ -370,7 +370,7 @@ function removeProject() {
 
 async function copyRules() {
   const ok = await copyText(byId('cloudRulesText').value);
-  showToast(ok ? 'Regeln kopiert' : 'Kopieren nicht möglich – bitte markieren und kopieren.');
+  showToast(ok ? 'Regeln kopiert' : 'Kopieren nicht möglich. Bitte markiere und kopiere den Text.');
 }
 
 const onSubmit = (id, handler) => byId(id).addEventListener('submit', (e) => { e.preventDefault(); handler(); });

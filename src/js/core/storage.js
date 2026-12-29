@@ -14,20 +14,20 @@ export function describeStorageLocation(loc) {
     return {
       kind: 'file',
       label: 'Lokale Datei',
-      detail: 'Datenbank gehört zu dieser lokalen Datei in diesem Browser – getrennt von der GitHub-Seite.'
+      detail: 'Die Datenbank gehört zu dieser lokalen Datei in diesem Browser und ist von der Webseite getrennt.'
     };
   }
   if (/\.github\.io$/i.test(host)) {
     return {
       kind: 'github',
       label: 'GitHub-Seite',
-      detail: `Datenbank gehört zu ${host} in diesem Browser – getrennt von der lokalen Datei.`
+      detail: `Die Datenbank gehört zu ${host} in diesem Browser und ist von der lokalen Datei getrennt.`
     };
   }
   return {
     kind: 'web',
     label: host || 'Webseite',
-    detail: `Datenbank gehört zu ${host || 'dieser Adresse'} in diesem Browser.`
+    detail: `Die Datenbank gehört zu ${host || 'dieser Adresse'} in diesem Browser.`
   };
 }
 
@@ -87,22 +87,22 @@ export function getBackupReminder(lastBackupAt, sessions, now = new Date(), { en
   if (github) {
     const failedDays = failedAt ? Math.floor((now.getTime() - Date.parse(failedAt)) / 86400000) : 0;
     due = enabled && hasData && failedDays >= BACKUP_FAILED_DAYS;
-    if (due) reason = `Das Backup zu GitHub klappt seit ${failedDays} Tagen nicht.`;
+    if (due) reason = `Das GitHub-Backup schlägt seit ${failedDays} Tagen fehl.`;
   } else if (enabled && hasData) {
     if (!hasBackup) {
       due = true;
-      reason = `Noch kein Backup – ${plural(list.length, 'Eintrag ist', 'Einträge sind')} nur in diesem Browser gespeichert.`;
+      reason = `Kein Backup vorhanden: ${plural(list.length, 'Eintrag ist', 'Einträge sind')} nur in diesem Browser gespeichert.`;
     } else if (cloud) {
       if (unsaved > 0 && daysSince >= BACKUP_REMINDER_DAYS_CLOUD) {
         due = true;
-        reason = `Letztes Backup vor ${daysSince} Tagen – ${plural(unsaved, 'Änderung', 'Änderungen')} seitdem. Die Cloud ersetzt kein eigenes Backup.`;
+        reason = `Letztes Backup vor ${daysSince} Tagen, seitdem ${plural(unsaved, 'Änderung', 'Änderungen')}. Die Cloud ersetzt kein Backup.`;
       }
     } else if (unsaved > 0 && daysSince >= BACKUP_REMINDER_DAYS) {
       due = true;
-      reason = `Letztes Backup vor ${daysSince} Tagen – ${plural(unsaved, 'Änderung', 'Änderungen')} seitdem nicht gesichert.`;
+      reason = `Letztes Backup vor ${daysSince} Tagen, seitdem ${plural(unsaved, 'ungesicherte Änderung', 'ungesicherte Änderungen')}.`;
     } else if (unsaved >= BACKUP_REMINDER_ENTRIES) {
       due = true;
-      reason = `${unsaved} Änderungen seit dem letzten Backup nicht gesichert.`;
+      reason = `${unsaved} Änderungen seit dem letzten Backup sind nicht gesichert.`;
     }
   }
   return { due, reason, unsaved, daysSince, github };

@@ -34,9 +34,9 @@ test('Backup fällig: Symbol führt zum Backup und verschwindet nach dem Sichern
   await seed(page, { sessions: [{ ...createNewEditorState({ withFormat: false, shotCount: 50 }), id: 's1', date: iso(-1), createdAt: at, updatedAt: at }] });
   await expect(backup(page)).toBeVisible();
   await expect(backup(page)).toHaveText('');
-  await expect(backup(page)).toHaveAttribute('aria-label', /^Backup fällig: Noch kein Backup/);
+  await expect(backup(page)).toHaveAttribute('aria-label', /^Backup fällig: Kein Backup vorhanden/);
   await backup(page).click();
-  await expect(page.locator('#dataStatusTitle')).toHaveText('Nur auf diesem Gerät');
+  await expect(page.locator('#dataStatusTitle')).toHaveText('Nur auf diesem Gerät gespeichert');
   await expect(page.locator('#btnSaveAll')).toBeVisible();
 
   await openSettingsPage(page, 'data');

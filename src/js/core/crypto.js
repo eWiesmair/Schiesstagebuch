@@ -48,7 +48,7 @@ export function base64ToBytes(b64) {
 // '' = in Ordnung, sonst Hinweistext
 export function validatePassphrase(passphrase) {
   const p = String(passphrase || '');
-  if (p.trim().length < MIN_PASSPHRASE_LENGTH) return `Das Sync-Passwort braucht mindestens ${MIN_PASSPHRASE_LENGTH} Zeichen.`;
+  if (p.trim().length < MIN_PASSPHRASE_LENGTH) return `Das Sync-Passwort benötigt mindestens ${MIN_PASSPHRASE_LENGTH} Zeichen.`;
   return '';
 }
 
