@@ -60,6 +60,7 @@ export const store = {
   statsDetail: { key: null, span: 'recent', type: '' }, // Analyse: geöffnete Disziplin, Auswahl 'recent' | 'previous' | 'all', Art
 
   confirmCallback: null,
+  confirmAltCallback: null,
   confirmCancelCallback: null,
   toastTimer: null,
 };

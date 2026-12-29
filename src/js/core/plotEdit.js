@@ -1,7 +1,7 @@
 // Arbeitsstand des Trefferbild-Dialogs: Kopie der Runden und Lagen eines Eintrags. Treffer setzen, verschieben,
 // werten und aus einem Treffer-Link einsetzen; erst plotEditResult liefert die Werte für den Eintrag.
 import { MAX_ROUNDS } from './constants.js';
-import { getTargetPlan } from './model.js';
+import { createEmptyRounds, getTargetPlan } from './model.js';
 import { formatMm1 } from './format.js';
 import { getRowLabel } from './scoring.js';
 import {
@@ -18,10 +18,12 @@ import { getShotValueForMode } from './stats.js';
  *   round, selected,     gewählte Runde, gewählter Schuss (oder null)
  *   caliber, note        Kaliber (mm), Hinweis nach dem Import
  *   added                Runde angehängt (Scheibenkarte, alle Runden voll) – der Eintrag bekommt sie erst mit „Übernehmen“
+ *   format               neuer Ablauf { roundsCount, shotsPerRound } aus dem Treffer-Link (Eintrag ohne Treffer)
  * }
  */
 const key = (r, s) => `${r}:${s}`;
 const clampIndex = (i, list) => Math.max(0, Math.min(list.length - 1, i));
+const roundLabel = (i) => getRowLabel({ kind: 'round', index: i + 1 }).long;
 
 /** Arbeitsstand aus einem Eintrag; null ohne Scheibe mit Maßen. */
 export function createPlotEdit(state, round = 0) {
@@ -109,43 +111,79 @@ export function findShotAt(edit, p, R) {
 
 /**
  * Treffer aus einem Link (parseShotLink) einsetzen: Serie aus dem Link, sonst die erste leere Runde, sonst activeRound.
- * Vorhandene Treffer der Runde werden ersetzt; edit.note nennt, was zu prüfen ist.
- * addRound: sind alle Runden belegt, eine neue anhängen (bis MAX_ROUNDS); intro: Text vor dem Hinweis.
+ * Vorhandene Treffer dieser Runde werden ersetzt. Passen nicht alle hinein, folgen die nächsten leeren Runden (Treffer
+ * anderer Runden bleiben immer); edit.note nennt, was zu prüfen ist.
+ * addRound: fehlen leere Runden, neue anhängen (bis MAX_ROUNDS; nur mit Scheibenkarte); intro: Text vor dem Hinweis.
+ * format: { roundsCount, shotsPerRound } – neuer Ablauf für einen Eintrag ohne Treffer (planLinkFormat), erst mit
+ * „Übernehmen“ im Eintrag.
  */
-export function insertLinkShots(edit, { shots, ringMax, caliberMm, series, dropped }, { activeRound = 0, targetName = '', addRound = false, intro = '' } = {}) {
+export function insertLinkShots(edit, { shots, ringMax, caliberMm, series, dropped, extra = 0 }, { activeRound = 0, targetName = '', addRound = false, intro = '', format = null } = {}) {
+  if (format) {
+    edit.rounds = createEmptyRounds(format.roundsCount, format.shotsPerRound);
+    edit.labels = edit.rounds.map((_, i) => roundLabel(i));
+    edit.shots.clear();
+    edit.format = { roundsCount: format.roundsCount, shotsPerRound: format.shotsPerRound };
+  }
   const { rounds } = edit;
   const planned = rounds.length;
   const notes = [];
+  const appendRound = () => {
+    rounds.push(rounds[0].map(() => ''));
+    edit.labels.push(roundLabel(rounds.length - 1));
+    edit.added = true;
+    return rounds.length - 1;
+  };
   if (caliberMm) edit.caliber = caliberMm;
   if (ringMax && ringMax !== edit.ringMax) {
     notes.push(`Wertung bis ${ringMax} aus dem Link nicht übernommen. Es gilt „${targetName}“ (bis ${edit.ringMax}).`);
   }
+  const isEmpty = (row) => row.every(v => !v);
   let r;
   if (series && series <= rounds.length) {
     r = series - 1;
   } else {
-    r = rounds.findIndex(row => row.every(v => !v));
-    if (r < 0 && addRound && rounds.length < MAX_ROUNDS) {
-      r = rounds.length;
-      rounds.push(rounds[0].map(() => ''));
-      edit.labels.push(getRowLabel({ kind: 'round', index: r + 1 }).long);
-      edit.added = true;
-    }
+    r = rounds.findIndex(isEmpty);
+    if (r < 0 && addRound && rounds.length < MAX_ROUNDS) r = appendRound();
     if (r < 0) r = clampIndex(activeRound, rounds);
     if (series && series !== r + 1) notes.push(`Serie ${series} gibt es im Ablauf nicht (${planned} Runden).`);
   }
-  const row = rounds[r];
-  const label = edit.labels[r];
-  if (row.some(Boolean)) notes.push(`${label} enthält bereits Treffer. Sie werden ersetzt.`);
-  if (shots.length > row.length) notes.push(`${shots.length} Treffer erkannt, die Runde hat ${row.length} Schuss – ${shots.length - row.length} nicht übernommen.`);
-  else if (shots.length < row.length) notes.push(`${shots.length} von ${row.length} Schuss erkannt.`);
+  if (rounds[r].some(Boolean)) notes.push(`${edit.labels[r]} enthält bereits Treffer. Sie werden ersetzt.`);
+
+  // Runden für die Treffer: die gewählte, dann die nächsten leeren (mit Karte auch neue)
+  const used = [r];
+  let room = rounds[r].length;
+  for (let i = r + 1; room < shots.length && i < rounds.length; i++) {
+    if (isEmpty(rounds[i])) { used.push(i); room += rounds[i].length; }
+  }
+  while (room < shots.length && addRound && rounds.length < MAX_ROUNDS) {
+    used.push(appendRound());
+    room += rounds[0].length;
+  }
+  let next = 0;
+  used.forEach(i => {
+    const row = rounds[i];
+    row.forEach((_, s) => { row[s] = ''; edit.shots.delete(key(i, s)); });
+    edit.round = i;
+    shots.slice(next, next + row.length).forEach((p, s) => placeShot(edit, s, p));
+    next += row.length;
+  });
+  const placed = Math.min(shots.length, room);
+  const total = shots.length + extra;
+  const size = rounds[r].length;
+  if (total > placed) {
+    notes.push(`${total} Treffer erkannt, ${placed} übernommen. Für ${total - placed} ist im Ablauf (${rounds.length} Runden × ${size} Schuss) keine leere Runde mehr frei.`);
+  } else if (used.length === 1 && shots.length < size) {
+    notes.push(`${shots.length} von ${size} Schuss erkannt.`);
+  }
+  if (used.length > 1) {
+    notes.push('Die Reihenfolge im Link sagt nichts über die Serien: Die Aufteilung auf die Runden ist willkürlich. Summe, Trefferbild und Streuung stimmen.');
+  }
   if (dropped) notes.push(`${dropped} ungültige Angabe(n) im Link übersprungen.`);
 
-  row.forEach((_, s) => { row[s] = ''; edit.shots.delete(key(r, s)); });
   edit.round = r;
-  shots.slice(0, row.length).forEach((p, s) => placeShot(edit, s, p));
   edit.selected = null;
-  edit.note = [intro, `Treffer für ${label} aus dem Link geladen. Bitte prüfe sie und tippe auf „Übernehmen“.`, ...notes].filter(Boolean).join(' ');
+  const where = used.length === 1 ? edit.labels[r] : `${edit.labels[r]} bis ${edit.labels[used[used.length - 1]]} (${used.length} Runden)`;
+  edit.note = [intro, `Treffer für ${where} aus dem Link geladen. Bitte prüfe sie und tippe auf „Übernehmen“.`, ...notes].filter(Boolean).join(' ');
 }
 
 /**
@@ -193,7 +231,9 @@ export function plotEditResult(edit) {
   const freeIn = (r) => rounds[r].findIndex(v => !v);
   const open = freeIn(edit.round) >= 0 ? edit.round : rounds.findIndex(row => row.some(v => !v));
   return {
-    fields: { rounds, ...(edit.added ? { roundsCount: rounds.length } : {}), shotPlots, plotCaliberMm: shotPlots.length ? edit.caliber : '' },
+    fields: {
+      rounds, ...(edit.format || {}), ...(edit.added ? { roundsCount: rounds.length } : {}), shotPlots, plotCaliberMm: shotPlots.length ? edit.caliber : ''
+    },
     next: open >= 0 ? { round: open, shot: freeIn(open) } : { round: edit.round, shot: 0 }
   };
 }

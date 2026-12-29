@@ -12,12 +12,15 @@ import { createNewEditorState, pickTemplateFields } from './model.js';
 import { applyTargetToState } from './profiles.js';
 import { isShootingSession } from './sessionType.js';
 import { getPlotFace, MAX_PLOT_MM, normalizeCaliberMm, ringRadius } from './shotPlot.js';
+import { getRoundsCount, getShotsPerRound } from './scoring.js';
 import { defaultTargets, describeScoring, getTargetGeometry, scoringOptions, targetCodeFromName } from './targets.js';
-import { cleanText, formatMm1, formatShortDate, isIsoDate } from './format.js';
+import { cleanText, formatMm1, formatShortDate, isIsoDate, plural } from './format.js';
 import { parseDecimal } from './util.js';
 
 const SHOT_LINK_PREFIX = '#treffer';
 const SHOT_LINK_VERSION = 1;
+// Höchstens so viele Treffer, wie in einen Eintrag passen (20 Runden × 30 Schuss); der Rest zählt als „extra“
+const MAX_LINK_SHOTS = MAX_ROUNDS * MAX_SHOTS_PER_ROUND;
 
 // Andere Schreibweisen der Kürzel der Vorlagen
 const CODE_ALIASES = {
@@ -58,7 +61,8 @@ export function extractShotLink(text) {
 /**
  * Link-Teil nach „#“ auslesen. Ergebnis:
  * { ok: true, code: Kürzel der Scheibe | '', ringMax: Zahl | null, caliberMm: Zahl | null, series: 1… | null,
- *   shots: [{ x, y }], dropped, card?: Kürzel der Scheibenkarte, date?: Tag des Fotos (ungeprüft, siehe getLinkDay) }
+ *   shots: [{ x, y }], dropped: ungültige Angaben, extra?: Treffer über MAX_LINK_SHOTS, card?: Kürzel der Scheibenkarte,
+ *   date?: Tag des Fotos (ungeprüft, siehe getLinkDay) }
  * oder { ok: false, error: 'Text' }.
  */
 export function parseShotLink(hash) {
@@ -83,12 +87,17 @@ export function parseShotLink(hash) {
 
   const shots = [];
   let dropped = 0;
+  let extra = 0;
   String(params.get('t') || '').split(/[;|_]/).map(s => s.trim()).filter(Boolean).forEach(pair => {
     const m = pair.match(/^(-?\d+(?:\.\d+)?)\s*[,:/]\s*(-?\d+(?:\.\d+)?)$/);
     const x = m ? Number(m[1]) : NaN;
     const y = m ? Number(m[2]) : NaN;
-    if (!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > MAX_PLOT_MM || Math.abs(y) > MAX_PLOT_MM || shots.length >= MAX_SHOTS_PER_ROUND) {
+    if (!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > MAX_PLOT_MM || Math.abs(y) > MAX_PLOT_MM) {
       dropped += 1;
+      return;
+    }
+    if (shots.length >= MAX_LINK_SHOTS) {
+      extra += 1;
       return;
     }
     shots.push({ x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 });
@@ -96,7 +105,7 @@ export function parseShotLink(hash) {
   if (!shots.length) return { ok: false, error: 'Der Treffer-Link enthält keine gültigen Treffer.' };
   const card = normalizeCardCode(params.get('karte'));
   const date = cleanText(params.get('datum'), 20);
-  return { ok: true, code, ringMax, caliberMm, series, shots, dropped, ...(card ? { card } : {}), ...(date ? { date } : {}) };
+  return { ok: true, code, ringMax, caliberMm, series, shots, dropped, ...(extra ? { extra } : {}), ...(card ? { card } : {}), ...(date ? { date } : {}) };
 }
 
 /* ------------------------------- Eintrag für den Import ------------------------------- */
@@ -134,6 +143,45 @@ export function prepareStateForLink(state, link, { targets = [], profiles = [], 
   });
   if (!fits(next) && !next.rounds.some(row => row.some(Boolean))) setLinkTarget(next, link, targets, profiles);
   return next;
+}
+
+/**
+ * Mehr Treffer als Schuss je Runde in einem Eintrag ohne Treffer: Ablauf zur Wahl (Nutzer 2026-12-29), sonst null.
+ * Ergebnis: { count: Treffer, perRound: Schuss je Runde jetzt, options: [{ roundsCount, shotsPerRound, lost }] } –
+ * zuerst „erhöhen“ (so viele Schuss wie Treffer, höchstens 30), dann „bleiben“; die Rundenzahl genau so groß wie nötig
+ * (ab der Serie aus dem Link, höchstens 20), lost: Treffer, die auch dann nicht hineinpassen.
+ */
+export function planLinkFormat(state, { shots, series, extra = 0 }) {
+  if (!getPlotFace(state) || (state.rounds || []).some(row => row.some(Boolean))) return null;
+  const perRound = getShotsPerRound(state);
+  const count = shots.length + extra;
+  if (shots.length <= perRound) return null;
+  const start = series ? series - 1 : 0;
+  const option = (shotsPerRound) => {
+    const roundsCount = Math.min(MAX_ROUNDS, start + Math.ceil(shots.length / shotsPerRound));
+    return { roundsCount, shotsPerRound, lost: Math.max(0, count - (roundsCount - start) * shotsPerRound) };
+  };
+  const bigger = Math.min(shots.length, MAX_SHOTS_PER_ROUND);
+  const options = bigger > perRound ? [option(bigger), option(perRound)] : [option(perRound)];
+  // Nur „bleiben“ und nichts ändert sich: keine Frage
+  if (options.length === 1 && options[0].roundsCount === getRoundsCount(state)) return null;
+  return { count, perRound, options };
+}
+
+/** Texte der Frage zu planLinkFormat: { title, message, choices: [{ label, format }] } (erste Wahl = Empfehlung). */
+export function describeLinkFormat({ count, perRound, options }) {
+  const choices = options.map(o => {
+    const rounds = plural(o.roundsCount, 'Runde', 'Runden');
+    const lost = o.lost ? `, ${o.lost} Treffer fehlen` : '';
+    const verb = o.shotsPerRound === perRound ? `Bei ${o.shotsPerRound} Schuss bleiben` : `Auf ${o.shotsPerRound} Schuss erhöhen`;
+    return { label: `${verb} (${rounds}${lost})`, format: { roundsCount: o.roundsCount, shotsPerRound: o.shotsPerRound } };
+  });
+  return {
+    title: 'Mehr Treffer als Schuss je Runde',
+    message: `Der Link enthält ${count} Treffer, eine Runde hat ${perRound} Schuss. Wie viele Schuss soll eine Runde haben?\n\n`
+      + 'Die Treffer werden der Reihe nach auf die Runden verteilt. Die Aufteilung ist willkürlich, Summe, Trefferbild und Streuung stimmen.',
+    choices
+  };
 }
 
 /**

@@ -10,6 +10,7 @@ import { describeGroupAngles, getGroupAngles, getViewRadius } from '../core/shot
 import { store } from '../store.js';
 import { showToast } from './dialogs.js';
 import { byId, setChipOn } from './dom.js';
+import { renderDisciplineUI } from './discipline.js';
 import { markDirty } from './draft.js';
 import { renderRoundsUI } from './hits.js';
 import { hideModal, showModal } from './modal.js';
@@ -33,16 +34,16 @@ function closeShotPlot() {
 }
 
 /**
- * Dialog öffnen. imported: Ergebnis von parseShotLink (Treffer werden in eine Runde eingesetzt).
+ * Dialog öffnen. imported: Ergebnis von parseShotLink (Treffer werden in eine Runde eingesetzt, bei mehr Treffern in die folgenden leeren).
  * Mit Scheibenkarte (ui/cardLink.js): addRound (volle Einträge um eine Runde erweitern), intro (Text vor dem Hinweis),
- * onNewEntry (Knopf „Stattdessen neuer Eintrag“, sonst ausgeblendet).
+ * onNewEntry (Knopf „Stattdessen neuer Eintrag“, sonst ausgeblendet). format: neuer Ablauf für die Treffer (ui/shotLink.js).
  */
-export function openShotPlot(imported = null, { addRound = false, intro = '', onNewEntry = null } = {}) {
+export function openShotPlot(imported = null, { addRound = false, intro = '', onNewEntry = null, format = null } = {}) {
   const edit = createPlotEdit(store.state, store.activeRound);
   if (!edit) return showToast('Für das Trefferbild ist eine Scheibe mit Maßen erforderlich (Stammdaten → Scheiben). Wähle sie im Wertungsmodus aus.');
   work = edit;
   full = false;
-  if (imported) insertLinkShots(work, imported, { activeRound: store.activeRound, targetName: store.state.target.name, addRound, intro });
+  if (imported) insertLinkShots(work, imported, { activeRound: store.activeRound, targetName: store.state.target.name, addRound, intro, format });
   newEntry = onNewEntry;
   byId('btnPlotNewEntry').classList.toggle('hidden', !newEntry);
   byId('inputPlotCaliber').value = formatMm1(work.caliber);
@@ -188,6 +189,7 @@ function applyShotPlot() {
   markDirty();
   renderCanvas();
   renderRoundsUI();
+  if (fields.shotsPerRound) renderDisciplineUI(); // Ablauf aus dem Treffer-Link
   showToast('Trefferbild übernommen');
 }
 

@@ -158,7 +158,27 @@ describe('Treffer aus dem Link', () => {
     expect(work.round).toBe(0);
     expect(work.note).toContain('Wertung bis 11 aus dem Link nicht übernommen. Es gilt „Präzision“ (bis 10).');
     expect(work.note).toContain('Serie 9 gibt es im Ablauf nicht (3 Runden).');
-    expect(work.note).toContain('4 Treffer erkannt, die Runde hat 3 Schuss – 1 nicht übernommen.');
+    expect(work.rounds).toEqual([['X', 'X', 'X'], ['X', '', ''], ['', '', '']]);
+    expect(work.note).toMatch(/^Treffer für Runde 01 bis Runde 02 \(2 Runden\) aus dem Link geladen/);
+    expect(work.note).toContain('Die Aufteilung auf die Runden ist willkürlich');
+  });
+  it('mehr Treffer als eine Runde: folgende leere Runden, belegte bleiben, Rest im Hinweis', () => {
+    const work = edit({ rounds: [['', '', ''], ['9', '', ''], ['', '', '']] });
+    insertLinkShots(work, link({ shots: Array.from({ length: 8 }, () => at(0)), extra: 2 }));
+    expect(work.rounds).toEqual([['X', 'X', 'X'], ['9', '', ''], ['X', 'X', 'X']]);
+    expect(work.round).toBe(0);
+    expect(work.shots.size).toBe(6);
+    expect(work.note).toContain('Treffer für Runde 01 bis Runde 03 (2 Runden)');
+    expect(work.note).toContain('10 Treffer erkannt, 6 übernommen. Für 4 ist im Ablauf (3 Runden × 3 Schuss) keine leere Runde mehr frei.');
+    expect(plotEditResult(work).fields).not.toHaveProperty('roundsCount');
+  });
+  it('neuer Ablauf aus dem Link: erst im Ergebnis, letzte Runde unvollständig', () => {
+    const work = edit();
+    insertLinkShots(work, link({ shots: Array.from({ length: 7 }, () => at(40)) }), { format: { roundsCount: 2, shotsPerRound: 4 } });
+    expect(work.rounds).toEqual([['9', '9', '9', '9'], ['9', '9', '9', '']]);
+    expect(work.labels).toEqual(['Runde 01', 'Runde 02']);
+    expect(plotEditResult(work).fields).toMatchObject({ roundsCount: 2, shotsPerRound: 4, rounds: work.rounds });
+    expect(plotEditResult(work).fields.shotPlots).toHaveLength(7);
   });
   it('keine leere Runde: die aktive Runde', () => {
     const work = edit({ rounds: [['9', '', ''], ['9', '', ''], ['9', '', '']] });

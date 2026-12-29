@@ -3,11 +3,14 @@
 import { PAGES_URL } from '../core/appinfo.js';
 import { isCardLink } from '../core/cards.js';
 import { getTodayIso } from '../core/model.js';
-import { acceptsLinkShots, buildPhotoInstructions, extractShotLink, getLinkDay, isShotLink, parseShotLink, prepareStateForLink } from '../core/shotLink.js';
+import {
+  acceptsLinkShots, buildPhotoInstructions, describeLinkFormat, extractShotLink, getLinkDay, isShotLink, parseShotLink, planLinkFormat,
+  prepareStateForLink
+} from '../core/shotLink.js';
 import { isWatchLink } from '../core/watchLink.js';
 import { store } from '../store.js';
 import { openCardLink, openCardShots } from './cardLink.js';
-import { showToast } from './dialogs.js';
+import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI } from './editor.js';
@@ -16,7 +19,8 @@ import { switchView } from './router.js';
 import { openShotPlot } from './shotPlot.js';
 import { openWatchLink } from './watchLink.js';
 
-// Eintrag vorbereiten (offenen fortsetzen oder neuen anlegen), Editor öffnen und Trefferbild mit den Treffern zeigen
+// Eintrag vorbereiten (offenen fortsetzen oder neuen anlegen), Editor öffnen und Trefferbild mit den Treffern zeigen.
+// Mehr Treffer als Schuss je Runde (Eintrag ohne Treffer): erst fragen, wie viele Schuss eine Runde haben soll.
 // on: { day, note } aus getLinkDay
 function openLinkShots(link, on) {
   const next = prepareStateForLink(store.state, link, {
@@ -27,7 +31,13 @@ function openLinkShots(link, on) {
   store.activeTab = 'hits';
   if (store.activeView !== 'editor') switchView('editor'); // im Editor bleiben, ohne nach oben zu springen
   renderAllEditorUI();
-  openShotPlot(link, { intro: on.note });
+  const plan = planLinkFormat(store.state, link);
+  if (!plan) return openShotPlot(link, { intro: on.note });
+  const { title, message, choices: [first, second] } = describeLinkFormat(plan);
+  const open = (format) => () => openShotPlot(link, { intro: on.note, format });
+  openConfirm(title, message, open(first.format), {
+    okLabel: first.label, danger: false, ...(second ? { alt: { label: second.label, run: open(second.format) } } : {})
+  });
 }
 
 /** Treffer-Link, Karten-Link (QR-Code) oder Link von der Uhr übernehmen; bei ungespeichertem Eintrag, in den die Treffer nicht passen, erst nachfragen. */
