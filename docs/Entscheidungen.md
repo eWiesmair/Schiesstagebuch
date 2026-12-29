@@ -236,7 +236,8 @@ welche Datei was macht in der [README](../README.md#struktur).
 ## Sensor und Import
 
 - Laser Academy und MantisX sind zwei verschiedene Programme (Nutzer 2026-12-23): Importe und Einträge getrennt halten, eigene Karten. Schon
-  vermischte Einträge bleiben stehen, nicht automatisch trennen.
+  vermischte Einträge bleiben stehen, nicht automatisch trennen. In den Einstellungen stehen beide als eigene Klapp-Punkte unter dem Hauptpunkt
+  „Mantis DryFire“ (Nutzer 2026-12-29), jede mit eigenem Schalter.
 - Eingetragene Durchgänge immer über `filledRuns`; Datensätze nach einer Änderung im Kern über `rebuildSession`.
 - Durchgang verschieben nur im Editor, bei offenen Änderungen gesperrt. Verworfen: vorher automatisch speichern.
 - CSV direkt in der App. Verworfen: Umweg über ein KI-Projekt (Rechenfehler, Daten verlassen das Gerät).

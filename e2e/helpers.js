@@ -97,8 +97,12 @@ export async function openCard(page, id) {
   await visible(page, `${id}Body`);
 }
 
-// Einstellungen → Funktionen: eine Funktion aufklappen (id: featureMantis | featureKi)
-export const openFeature = openCard;
+// Einstellungen → Funktionen: eine Funktion aufklappen (id: featureMantis | featureKi); Unterpunkte samt ihrem Hauptpunkt
+const FEATURE_PARENT = { featureMantis: 'featureDryFire', featureLaser: 'featureDryFire' };
+export async function openFeature(page, id) {
+  if (FEATURE_PARENT[id]) await openCard(page, FEATURE_PARENT[id]);
+  await openCard(page, id);
+}
 
 // Einstellungen → Funktionen: MantisX freischalten (Standard: aus) und zurück zur Startseite
 export async function enableMantis(page) {

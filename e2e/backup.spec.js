@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { captureHits, expect, expectDbCounts, goHome, saveSession, openCard, openSettingsPage, test, visible } from './helpers.js';
+import { captureHits, expect, expectDbCounts, goHome, saveSession, openFeature, openSettingsPage, test, visible } from './helpers.js';
 
 // Bereich → Seite der Einstellungen
 const PAGE_OF = {
@@ -15,7 +15,7 @@ async function openBackup(page) {
 // Bereiche sind Unterseiten der Einstellungen; Unterpunkte klappen auf der Seite auf
 async function openSection(page, id) {
   if (PAGE_OF[id]) { await openSettingsPage(page, PAGE_OF[id]); await visible(page, id); return; }
-  await openCard(page, id);
+  await openFeature(page, id);
 }
 
 test('Backup: JSON-Backup', async ({ page }) => {
@@ -125,6 +125,12 @@ test('Einstellungen: ⓘ öffnet Info-Unterseite, Zurück führt zu Funktionen; 
 test('Einstellungen → Funktionen: jede Funktion zugeklappt mit Status, nur ein ⓘ je Funktion', async ({ page }) => {
   await openBackup(page);
   await openSection(page, 'backupFeatures');
+  // Mantis DryFire: MantisX und Laser Academy als Unterpunkte; der Kopf zeigt, ob eine davon an ist
+  const dryFire = page.locator('[aria-controls="featureDryFireBody"] .collapse-summary');
+  await expect(page.locator('#featureDryFireBody')).toBeHidden();
+  await expect(dryFire).toHaveText('Aus');
+  await openSection(page, 'featureDryFire');
+  await visible(page, 'featureLaser');
   await expect(page.locator('#featureMantisBody')).toBeHidden();
   await expect(page.locator('#featureKiBody')).toBeHidden();
   await expect(page.locator('#featureMantis .collapse-summary')).toHaveText('Aus');
@@ -139,6 +145,7 @@ test('Einstellungen → Funktionen: jede Funktion zugeklappt mit Status, nur ein
   await visible(page, 'mantisImportCard');
   await expect(page.locator('#mantisImportLocked')).toBeHidden();
   await expect(page.locator('#featureMantis .collapse-summary')).toHaveText('Aktiviert');
+  await expect(dryFire).toHaveText('Aktiviert');
 
   // Erneutes Öffnen der Seite: wieder alles zugeklappt, Status bleibt sichtbar
   await page.click('#btnSettingsBack');
