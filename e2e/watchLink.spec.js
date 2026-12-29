@@ -1,4 +1,4 @@
-import { APP_URL, expect, goHome, openFeature, openSettingsPage, saveSession, test, visible } from './helpers.js';
+import { APP_URL, expect, goHome, openFeature, openSettingsPage, test, visible } from './helpers.js';
 
 // Schüsse von der Uhr per Link (#uhr?…), nur IPSC; die Uhr überschreibt Schusszahlen, mit „Rückgängig“ (Nutzer 2026-12-29)
 test.use({ masterData: 'defaults' });
@@ -7,6 +7,12 @@ const today = (page) => page.evaluate(() => { const d = new Date(); return [d.ge
 const openLink = (page, params) => page.evaluate((p) => { location.hash = `uhr?${p}`; }, params);
 const rows = (page) => page.locator('#stageRows [data-stage]');
 const totals = (page) => page.locator('#stageTotals');
+
+// Auf den Hinweis nach dem Speichern warten; „noch nicht gespeichert“ vom Übernehmen kann noch dastehen
+async function save(page) {
+  await page.click('#btnSaveSession');
+  await expect(page.locator('#toast')).toContainText('Im Tagebuch gespeichert');
+}
 
 async function newFromLink(page, params) {
   await openLink(page, params);
@@ -34,7 +40,7 @@ test('Link öffnet das Fenster, Training/Bewerb wählen, neuer Eintrag mit Dauer
   await expect(totals(page)).toContainText('4Stages87Schuss');
   await expect(page.locator('#inputDuration')).toHaveValue('42');
   await page.fill('#inputDuration', '55');
-  await saveSession(page);
+  await save(page);
   await page.reload(); // aus der Datenbank gelesen
   await page.click('#homeRecentAll');
   await page.locator('#logbookList > button').first().click();
@@ -48,7 +54,7 @@ test('In den Eintrag von heute: überschreibt Schusszahlen, behält Zeit und Nam
   await page.fill('#inputStageName', 'Lange Bahn');
   await page.fill('#inputStageTime', '18,5');
   await page.locator('#inputStageTime').blur();
-  await saveSession(page);
+  await save(page);
   await goHome(page);
 
   await openLink(page, 'dauer=30&s=24,11,32');
