@@ -126,4 +126,12 @@ describe('Hilfe an jeder Funktion', () => {
     const hits = files.filter(f => /\b(Claude|Gemini|ChatGPT|OpenAI)\b/.test(fs.readFileSync(path.join(root, 'src', f), 'utf8')));
     expect(hits).toEqual([]);
   });
+
+  it('KI-Auftrag heißt auf jeder Seite gleich: Überschrift über der Karte, kein zweiter Titel darin', () => {
+    for (const id of ['btnCopyCalendarInstructions', 'btnCopyPhotoInstructions']) {
+      const card = template.slice(template.lastIndexOf('<h3 class="set-group">', template.indexOf(`id="${id}"`)), template.indexOf(`id="${id}"`));
+      expect(card, id).toMatch(/^<h3 class="set-group">KI-Auftrag<\/h3>/);
+      expect(card, id).not.toContain('set-title');
+    }
+  });
 });
