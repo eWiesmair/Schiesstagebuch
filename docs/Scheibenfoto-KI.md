@@ -25,7 +25,7 @@ abgeleitet (5-mm-Raster) – mit Lineal prüfen. Am Android-Handy öffnet der Li
 
 ## Einmalig einrichten
 
-1. Schießtagebuch → **Einstellungen → Funktionen → „KI-Scheibenfoto“ → „Auftrag kopieren“**.
+1. Schießtagebuch → **Einstellungen → Funktionen → „KI-Trefferauswertung“ → „Auftrag kopieren“**.
 2. Den Text als feste Anweisung in der KI-App hinterlegen, je nach App als Projekt, Assistent oder Skill (z. B. „Scheibenauswertung“). Der Auftrag ist für alle
    KI-Apps derselbe.
 
@@ -42,7 +42,7 @@ Text in einem Codeblock. „Anzeigen“ zeigt den Text zum Nachlesen.
    bei der Prüfung.
 4. Die Antwort enthält eine Zeile je Treffer (Grenzfälle mit ⚠) und den Link **„Im Schießtagebuch übernehmen“**.
 5. Link antippen. Lässt er sich nicht antippen oder öffnet er nicht die App (Weiterleitung, Browser), die Adresse aus dem
-   Codeblock – oder die ganze Antwort – kopieren und unter **Einstellungen → Funktionen → „KI-Scheibenfoto“ → „Antwort einfügen“** einfügen, dann **Übernehmen**. Der Editor öffnet sich mit dem Trefferbild:
+   Codeblock – oder die ganze Antwort – kopieren und unter **Einstellungen → Funktionen → „KI-Trefferauswertung“ → „Antwort einfügen“** einfügen, dann **Übernehmen**. Der Editor öffnet sich mit dem Trefferbild:
    - Die Treffer stehen in der angegebenen Serie bzw. in der nächsten freien Runde.
    - **Gelbe** Treffer sind Grenzfälle (näher als ein Zehntel der Ringbreite, höchstens 2 mm, an einer Ringlinie):
      antippen und den Wert wählen.
@@ -71,7 +71,7 @@ Kürzel vergeben. Der Schlüssel gilt auch ohne angelegte Karte (Link, QR-Code),
 1. **Stammdaten → Scheibenkarten → „+ Neue Karte“**: Stand, Waffe, Kaliber, Distanz und Wertungsmodus wählen. Das Kürzel
    steht darunter; noch nicht vergebene Teile legt die App beim Speichern an.
 2. **„Druckbogen speichern“**: A4-Bild mit bis zu 10 Karten (85 × 55 mm) und Schnittlinien. In Originalgröße drucken.
-3. **Auftrag neu kopieren** (Einstellungen → Funktionen → KI-Scheibenfoto) und in der KI-App ersetzen – nach
+3. **Auftrag neu kopieren** (Einstellungen → Funktionen → KI-Trefferauswertung) und in der KI-App ersetzen – nach
    jeder neuen oder geänderten Karte. Der Auftrag enthält nur Kürzel und Scheibe der Karten, nicht Waffe oder Stand.
 4. Am Stand die Karte so hinlegen, dass sie keinen Ring und keinen Treffer verdeckt, und mitfotografieren.
 

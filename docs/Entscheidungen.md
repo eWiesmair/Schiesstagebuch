@@ -163,6 +163,7 @@ welche Datei was macht in der [README](../README.md#struktur).
 - **Kartengröße 85 × 55 mm nicht ändern** (Nutzer 2026-12-26: passt genau in seine Laminierfolie für Visitenkarten). Gedruckt wird nur der 170 mm breite Kartenblock,
   damit kein Browser die Seite verkleinert. Die Skalierung im Druckdialog kann die App nicht erzwingen, deshalb bleibt die PNG-Datei als zweiter Weg.
 - Karten werden nicht geteilt (Stammdaten-Datei), weil persönlich.
+- Name der Funktion: „KI-Trefferauswertung“ (Nutzer 2026-12-29, vorher „KI-Scheibenfoto“). Verworfen: „KI-Trefferanalyse“ (Verwechslung mit dem Bereich „Analyse“).
 - Auftrag für die KI (Nutzer 2026-12-29, E2 A): Aufgabe · Scheiben · Vorgehen · Antwort · Link · Kontrolle. Genauigkeit vor Vollständigkeit: schlechtes Foto ohne Link zurückweisen,
   Unsicheres getrennt nennen, nichts ergänzen, um auf die Schusszahl zu kommen. Das Link-Format blieb gleich, ältere Aufträge gelten weiter.
 - Foto über eine beliebige KI-App und einen Link. Verworfen: Aufruf der KI-Schnittstelle (Kosten, Schlüssel), eigener Server als Posteingang

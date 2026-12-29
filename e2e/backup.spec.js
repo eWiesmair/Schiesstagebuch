@@ -105,11 +105,11 @@ test('Einstellungen: Anleitung einer Funktion, Zurück führt Schritt für Schri
   await openBackup(page);
   await openSection(page, 'backupFeatures');
   await openSection(page, 'featureKi');
-  await expect(page.locator('#settingsPageTitle')).toHaveText('KI-Scheibenfoto');
+  await expect(page.locator('#settingsPageTitle')).toHaveText('KI-Trefferauswertung');
   await expect(page.locator('#backupFeatures')).toBeHidden();
   await expect(page.locator('#photoInstructionsText')).toBeHidden();
   await page.click('#featureKi [data-settings-page="info-ki"]');
-  await expect(page.locator('#settingsPageTitle')).toHaveText('Anleitung: KI-Scheibenfoto');
+  await expect(page.locator('#settingsPageTitle')).toHaveText('Anleitung: KI-Trefferauswertung');
   await visible(page, 'settingsInfoKi');
   await page.click('#btnSettingsBack');
   await visible(page, 'featureKi');

@@ -90,7 +90,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     (z. B. „Bewerb · 01.06. · SV Musterstadt“, „Ringwertung · 25m · 4 × 5“, „Platz 3 / 20“), offen den
     „Stammdaten“-Knopf. Beim Öffnen oder Neuanlegen eines Eintrags sind alle Karten offen; beim Wechsel Treffer ↔ Setup
     bleiben zugeklappte Karten zu. Ablauf-Kurzform im Kopf von „Ablauf festlegen“: „4 × 5 = 20 Schuss“
-  - **Einstellungen → Funktionen**: Liste mit den Gruppen Allgemein (Ballistik, Termine, KI-Scheibenfoto), Mantis DryFire (MantisX, Laser Academy) und Garmin (IPSC,
+  - **Einstellungen → Funktionen**: Liste mit den Gruppen Allgemein (Ballistik, Termine, KI-Trefferauswertung), Mantis DryFire (MantisX, Laser Academy) und Garmin (IPSC,
     Ballistik), rechts „An“/„Aus“; jede Funktion hat eine eigene Seite mit gleichem Aufbau: Schalter, Verwenden, Ausweichweg, Anleitung
   - **MantisX** (Training und DryFire, Häkchen „MantisX-Daten“) erst nach Freischalten unter **Einstellungen →
     Funktionen → Mantis DryFire → MantisX** (Standard: aus; mit Cloud-Abgleich auf allen Geräten gleich); Einträge mit MantisX-Daten zeigen die Karte immer
@@ -209,7 +209,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   - **Scheibenfoto mit KI auswerten**: Foto je Serie an eine beliebige KI-App schicken, in der der Auftrag als feste Anweisung
     hinterlegt ist, die Antwort enthält einen Link „Im Schießtagebuch übernehmen“ (`…/Schiesstagebuch.html#treffer?…`) – er
     öffnet das Trefferbild mit den Treffern zum Prüfen; Rückfallweg: Antwort/Link unter **Einstellungen → Funktionen →
-    KI-Scheibenfoto** einfügen ([Anleitung](docs/Scheibenfoto-KI.md); Auftrag ebenda)
+    KI-Trefferauswertung** einfügen ([Anleitung](docs/Scheibenfoto-KI.md); Auftrag ebenda)
   - **Hilfe an jeder Funktion**: „Anleitung“ und, wo es Links oder Kopiertexte gibt, „Schnittstelle“ mit Aufbau, Beispiel und Grenzwerten; gesammelt unter
     **Über die App → Schnittstellen**, damit auch andere Programme Daten übergeben können (`src/views/help.html`, geprüft durch `tests/help.test.js`)
   - **Scheibenkarten** (Stammdaten → Scheibenkarten): gedruckte Karte mit Kürzel und QR-Code für Waffe, Kaliber, Stand, Distanz und

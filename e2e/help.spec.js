@@ -7,7 +7,7 @@ const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth 
 const FEATURES = [
   ['featureBallistics', 'Ballistik', ['Anleitung: Ballistik']],
   ['featureAppointments', 'Termine', ['Anleitung: Termine', 'Termin-Schlüssel']],
-  ['featureKi', 'KI-Scheibenfoto', ['Anleitung: KI-Scheibenfoto', 'Treffer-Link']],
+  ['featureKi', 'KI-Trefferauswertung', ['Anleitung: KI-Trefferauswertung', 'Treffer-Link']],
   ['featureMantis', 'MantisX', ['Anleitung: MantisX', 'CSV-Dateien']],
   ['featureLaser', 'Laser Academy', ['Anleitung: Laser Academy', 'CSV-Dateien']],
   ['garminIpsc', 'Garmin: IPSC', ['Anleitung: Garmin IPSC', 'Uhr-Link']],
