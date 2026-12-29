@@ -195,3 +195,18 @@ export function truingValueText(truing, baseSetup) {
 
 /** Wert ohne Abgleich: „V0 327 m/s“ bzw. „BC 0,120“. */
 export const baseValueText = (kind, baseSetup) => (kind === 'bc' ? `BC ${formatFixed(baseSetup.bc, 3)}` : `V0 ${formatFixed(baseSetup.v0Ref, 0)} m/s`);
+
+/* ------------------------------ Für Uhr kopieren ------------------------------ */
+/**
+ * Rückmeldung nach „Für Uhr kopieren“ (Ergebnis von buildWatchText): { title, names, skipped }.
+ * „Kopiert: 2 Kombinationen · 0,5 KB“, Namen der kopierten, „Nicht dabei: Jagdgewehr: Visierhöhe fehlt“ (skipped leer, wenn alle dabei).
+ */
+export function watchCopyText({ included, skipped, bytes }) {
+  const kb = formatFixed(Math.max(0.1, bytes / 1024), 1);
+  const missing = skipped.map(s => `${s.name}: ${s.missing.join(', ')} ${s.missing.length > 1 ? 'fehlen' : 'fehlt'}`).join('; ');
+  return {
+    title: included.length ? `Kopiert: ${plural(included.length, 'Kombination', 'Kombinationen')} · ${kb} KB` : 'Nichts kopiert: keine Kombination vollständig',
+    names: included.join(' · '),
+    skipped: missing ? `Nicht dabei: ${missing}` : ''
+  };
+}

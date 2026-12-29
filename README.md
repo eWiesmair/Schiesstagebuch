@@ -30,7 +30,7 @@ Details: [docs/Speicherkonzept.md](docs/Speicherkonzept.md); Performance bei vie
 | [docs/Speicherkonzept.md](docs/Speicherkonzept.md) | beide | Wo die Daten liegen, Risiken, Schutzebenen (Backup, Papierkorb, Import), Gerätehinweise |
 | [docs/Performance-Konzept.md](docs/Performance-Konzept.md) | Entwicklung | Performance bei vielen Einträgen: Analyse, Entscheidungen, Messungen (`npm run test:perf`) |
 | [docs/Garmin-Konzept.md](docs/Garmin-Konzept.md) | Entwicklung | Idee, nicht gebaut: Garmin Connect anbinden (Bild hochladen, Puls und Dauer holen), Wege, Risiken, offene Fragen |
-| [docs/Garmin-Ballistik-Konzept.md](docs/Garmin-Ballistik-Konzept.md) | Entwicklung | Idee, nicht gebaut: Ballistik-Rechner auf der Garmin-Uhr, Erkenntnisse, Messung, offene Fragen |
+| [docs/Garmin-Ballistik-Konzept.md](docs/Garmin-Ballistik-Konzept.md) | Entwicklung | Konzept: Ballistik-Rechner auf der Garmin-Uhr, Entscheidungen, Garmin-Befunde, Textformat „STB1“ (gebaut: „Für Uhr kopieren“; Uhr-App fehlt) |
 | [docs/Garmin-Schusszaehler-Konzept.md](docs/Garmin-Schusszaehler-Konzept.md) | Entwicklung | Konzept, nicht gebaut: Schusszähler auf der Garmin-Uhr, Entscheidungen, geprüfter Bauweg, Vorbereitung, offene Fragen |
 | [docs/Code-Analyse-2.md](docs/Code-Analyse-2.md) | Entwicklung | Code-Analyse 2: Wartbarkeit je Bereich (Aufteilung, Wiederverwendung, Sonderlösungen) mit Befunden, Entscheidungen und Status |
 | [docs/Scheibenfoto-KI.md](docs/Scheibenfoto-KI.md) | beide | Scheibenfoto mit Claude oder Gemini auswerten: Einrichtung, Ablauf am Stand, Link-Format, Ringberechnung, Trefferbild-PNG |
@@ -256,7 +256,9 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   bei der Munition (Luftwiderstand G1/G7/KK-Modell, BC, Geschosslänge, Ø, Testlauf, Temperatur-Einfluss der V0) sowie
   **Kombinationen** (Waffe + Kaliber + Optik + Munition mit Visierhöhe, Fleck, optional Fleck-Wetter und gemessener V0;
   Kontrolltabelle aus dem Rechenkern: Höhe in mrad/MOA, Klicks, Geschwindigkeit; Hinweise zu Drallstabilität,
-  Schallgrenze und kurzem Lauf), **Schießstände** (Adresse mit Länderauswahl – Standard Österreich –, Homepage,
+  Schallgrenze und kurzem Lauf; unter Einstellungen → Funktionen → Ballistik → „Garmin-Uhr“ kopiert **Für Uhr kopieren** alle vollständigen
+  Kombinationen samt Abgleich als kurzen Text für die geplante Uhr-App, mit Anzahl, Größe und den fehlenden Angaben der übrigen – Format und
+  Stand der Uhr-App: [Garmin-Ballistik-Konzept.md](docs/Garmin-Ballistik-Konzept.md)), **Schießstände** (Adresse mit Länderauswahl – Standard Österreich –, Homepage,
   Telefon, E-Mail, Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC, Öffnungszeiten je Wochentag mit
   Von/Bis – in den Details jeder Tag eine Zeile –, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps), **Scheiben** (Maße – höchster Ring, Ø, Ringbreite, Ø Innenzone, Spiegel, übliches Kaliber 4–13 mm, leer = 9 mm; gezeichnetes Bild;
   Vorlagen Präzision, Schnellfeuer (Duell-Maße), Luftpistole, Luftpistole 10 m ISSF; eine von einem Wertungsmodus
@@ -534,7 +536,8 @@ src/
                       weather (Wetter per Knopf: Open-Meteo-Anfrage mit gerundetem Standort, Antwort prüfen)
                       dopeCard (Schusstafel zum Mitnehmen: Inhalt, PNG-Zeichnung, Druckblatt),
                       truing (Abgleich an Messpunkten: ein Wert – V0 oder BC-Faktor –, Rest je Punkt),
-                      entryDope (Messpunkt aus einem Tagebuch-Eintrag: Distanz, Lage der Gruppe, Kombination)
+                      entryDope (Messpunkt aus einem Tagebuch-Eintrag: Distanz, Lage der Gruppe, Kombination),
+                      watchExport (Text „STB1“ für die Uhr-App: Kombinationen samt Abgleich, Gegenrichtung zum Testen)
       ranges.js       Stammdaten: Schießstände (Öffnungszeiten, Distanzen)
       contact.js      Adresse und Kontakt für Stände, Vereine, Schütze: Land, Homepage, Telefon, Anschrift, Google-Maps-Route
       people.js       Stammdaten: Schütze und Vereine; authority.js Behördenkontakte & Kontrollen
@@ -610,7 +613,8 @@ src/
       feeling.js      Karte „Wie hast du dich gefühlt?“ im Editor; feelingFace.js Gesichter als SVG
       ballistics.js   Ballistik-Ansicht (Einstieg: Bedienung binden, Startseiten-Info)
       ballistics/     calcState (gemerkte Eingaben), view (Rechner, Ergebnis, Schusstafel), reticle (Absehen-Grafik, Vollbild),
-                      dopeCardExport (Tafel als Bild/Druck), dope (Messpunkte), truing (Abgleich), weatherDialog (Wetter per Knopf)
+                      dopeCardExport (Tafel als Bild/Druck), dope (Messpunkte), truing (Abgleich), weatherDialog (Wetter per Knopf),
+                      watchCopy (Einstellungen › Funktionen › Ballistik: „Für Uhr kopieren“)
       appointments.js Termine: holen (Link, Datei), Startseite, Liste, einzelner Termin, Eintrag starten, Einstellungen
       githubStore.js  GitHub-Ablage: Verbindung des Geräts, Kalender lesen, Hinweis-Symbol; githubPage.js Seite in den Einstellungen;
                       githubBackup.js sichern und Stände öffnen, githubBackupCard.js Karte „Backup“;

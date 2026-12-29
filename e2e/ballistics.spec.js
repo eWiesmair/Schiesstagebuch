@@ -1093,3 +1093,37 @@ test('Messpunkt aus dem Trefferbild: ohne Funktion „Ballistik“ kein Block, o
   await expect(page.locator('#entryDopeMissing')).toHaveText('Für einen Messpunkt die Distanz des Trainings eintragen (z. B. „100 m“).');
   await expect(page.locator('#entryDopeForm')).toBeHidden();
 });
+
+test('Für Uhr kopieren: Einstellungen › Funktionen › Ballistik kopiert alle vollständigen Kombinationen und nennt die übrigen', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const openWatch = async () => {
+    await openSettingsPage(page, 'features');
+    await openFeature(page, 'featureBallistics');
+  };
+  await openWatch();
+  await expect(page.locator('#balWatch')).toBeHidden();
+  await goHome(page);
+  await enableBallistics(page);
+  await openWatch();
+  await expect(page.locator('#btnBalWatchCopy')).toBeDisabled();
+  await expect(page.locator('#btnBalWatchCopy')).toHaveText('Noch keine Kombination');
+  await goHome(page);
+  await createKkCombo(page);
+  // zweite Kombination ohne Visierhöhe: wird nicht kopiert
+  await page.click('#btnNewCombo');
+  await page.fill('#comboFormName', 'Ohne Visierhöhe');
+  await page.fill('#comboFormZero', '50');
+  await page.click('#btnComboFormSave');
+  await backToList(page);
+  await goHome(page);
+  await openWatch();
+  await page.click('#btnBalWatchCopy');
+  await expect(page.locator('#balWatchTitle')).toHaveText(/^Kopiert: 1 Kombination · 0,\d KB$/);
+  await expect(page.locator('#balWatchNames')).toHaveText('Testbüchse KK');
+  await expect(page.locator('#balWatchSkipped')).toHaveText('Nicht dabei: Ohne Visierhöhe: Visierhöhe fehlt');
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toMatch(/^STB1;\d{4}-\d{2}-\d{2};1\|Testbüchse KK;Vector Optics Paragon 3-15x50;kk;0\.12;327;/);
+  // Funktion aus: Bereich verschwindet
+  await page.locator('#toggleBallistics').uncheck({ force: true });
+  await expect(page.locator('#balWatch')).toBeHidden();
+});

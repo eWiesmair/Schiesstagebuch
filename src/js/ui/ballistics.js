@@ -1,7 +1,7 @@
 // Ansicht „Ballistik“ (Funktion „Ballistik“): Rechner und Schusstafel für eine Kombination.
 // Eingaben (Kombination, Entfernung, Wind, Wetter, je Kombination Ausgabe/Vergrößerung/Raster) merkt sich nur
 // dieses Gerät (Meta „ballisticsCalc“, nicht abgeglichen, nicht im Backup).
-// Aufgeteilt nach Themen in ui/ballistics/ (calcState, view, reticle, dopeCardExport, dope, truing, weatherDialog);
+// Aufgeteilt nach Themen in ui/ballistics/ (calcState, view, reticle, dopeCardExport, dope, truing, weatherDialog, watchCopy);
 // jedes Teilmodul verbindet seine Knöpfe selbst. Hier: Bedienung des Rechners und Info der Startseite.
 import { magRange, sanitizeGrid } from '../core/ballistics/hold.js';
 import { comboLabel } from '../core/combos.js';
@@ -13,6 +13,7 @@ import { bindDopeCardEvents } from './ballistics/dopeCardExport.js';
 import { bindReticleEvents } from './ballistics/reticle.js';
 import { bindTruingEvents } from './ballistics/truing.js';
 import { renderBallisticsView } from './ballistics/view.js';
+import { bindWatchCopyEvents } from './ballistics/watchCopy.js';
 import { bindWeatherEvents } from './ballistics/weatherDialog.js';
 import { comboRefs } from './comboStore.js';
 import { byId } from './dom.js';
@@ -72,6 +73,7 @@ export function bindBallisticsEvents() {
   bindReticleEvents();
   bindTruingEvents();
   bindWeatherEvents();
+  bindWatchCopyEvents();
   byId('btnBalEmptyGo').addEventListener('click', () => {
     if (store.ballisticsEnabled) editCombo(null);
     else switchView('backup:features');

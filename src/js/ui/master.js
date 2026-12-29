@@ -18,6 +18,7 @@ import { bindCardEvents } from './master/cards.js';
 import { bindCodeEvents } from './master/codes.js';
 import { bindComboEvents, closeComboForm } from './master/combos.js';
 import { bindOpticEvents, closeOpticForm } from './master/optics.js';
+import { renderWatchCopy } from './ballistics/watchCopy.js';
 
 // Schalter und Bereiche der Funktion „Ballistik“ (Optiken, Kombinationen, Ballistik-Block der Munition)
 function renderBallisticsSwitch() {
@@ -28,6 +29,7 @@ function renderBallisticsSwitch() {
   byId('masterCombos').classList.toggle('hidden', !on);
   byId('ammoFormBallistics').classList.toggle('hidden', !on);
   if (!on) { closeOpticForm(); closeComboForm(); }
+  renderWatchCopy();
 }
 
 /** Funktion „Ballistik“ umgeschaltet: Bereiche ein-/ausblenden, Listen mit Ballistik-Angaben neu zeichnen */
