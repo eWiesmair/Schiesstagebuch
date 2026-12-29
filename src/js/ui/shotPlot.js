@@ -3,7 +3,7 @@
 import { formatMm1 } from '../core/format.js';
 import {
   addShot, changeRound, chooseToken, createPlotEdit, describePlotEdit, describeSelected, findShotAt, getEditShot,
-  insertLinkShots, placeShot, plotEditResult, removeSelected, setCaliber, toggleSelected
+  insertLinkShots, placeShot, plotEditResult, removeSelected, selectNextBorder, setCaliber, toggleSelected
 } from '../core/plotEdit.js';
 import { getTileStyle } from '../core/scoring.js';
 import { describeGroupAngles, getGroupAngles, getViewRadius } from '../core/shotPlot.js';
@@ -70,9 +70,12 @@ function renderShotPlot() {
   });
   byId('btnPlotFull').textContent = full ? 'Spiegel' : 'Ganze Scheibe';
   renderSelected();
-  renderSlots();
+  renderSlots(view.slots);
 
   byId('plotStats').textContent = view.stats;
+  const borders = byId('btnPlotBorders');
+  borders.classList.toggle('hidden', !view.openTotal);
+  borders.textContent = `Grenzfälle prüfen (${view.openTotal})`;
   // Visierkorrektur und Streuung als Winkel (Distanz des Eintrags, aktuelle Runde)
   const angles = describeGroupAngles(getGroupAngles(store.state, view.group));
   byId('plotAngles').textContent = angles.join('\n');
@@ -91,12 +94,19 @@ function renderSelected() {
     btn.className = 'chip min-w-[2.5rem] px-2.5 py-1.5 text-sm font-bold font-condensed';
     setChipOn(btn, t === sel.token);
     btn.textContent = t;
-    btn.addEventListener('click', change(() => chooseToken(work, t)));
+    btn.addEventListener('click', change(() => {
+      if (chooseToken(work, t) === 'done') showToast('Alle Grenzfälle geprüft');
+    }));
     return btn;
   }));
 }
 
-function renderSlots() {
+// Kachel-Markierung je Grenzfall-Stand: Rahmen und Punkt (ausgewählt: weißer Rahmen, der Punkt zeigt den Stand)
+const SLOT_RING = { open: 'ring-2 ring-yellow-400', ok: 'ring-2 ring-emerald-500' };
+const SLOT_DOT = { open: 'bg-yellow-400', ok: 'bg-emerald-400' };
+const SLOT_TITLE = { open: 'Grenzfall offen', ok: 'Grenzfall bestätigt' };
+
+function renderSlots(status = []) {
   const wrap = byId('plotSlots');
   const row = work.rounds[work.round];
   wrap.style.gridTemplateColumns = `repeat(${Math.min(row.length, 10)}, minmax(0, 1fr))`;
@@ -105,7 +115,10 @@ function renderSlots() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.plotSlot = String(s);
-    btn.className = `relative h-8 rounded-lg font-condensed font-bold text-sm flex items-center justify-center ${s === work.selected ? 'ring-2 ring-gold-400' : ''}`;
+    const state = status[s] || null;
+    const ring = s === work.selected ? 'ring-2 ring-white' : (SLOT_RING[state] || '');
+    btn.className = `relative h-8 rounded-lg font-condensed font-bold text-sm flex items-center justify-center ${ring}`;
+    if (state) btn.dataset.border = state;
     const style = getTileStyle(token, 'rings', work.ringMax);
     if (style) {
       applyTileStyle(btn, style);
@@ -116,10 +129,10 @@ function renderSlots() {
     }
     if (hasPlot) {
       const dot = document.createElement('span');
-      dot.className = 'absolute top-0.5 right-1 w-1.5 h-1.5 rounded-full bg-sky-400';
+      dot.className = `absolute top-0.5 right-1 ${state ? 'w-2 h-2' : 'w-1.5 h-1.5'} rounded-full ${SLOT_DOT[state] || 'bg-sky-400'}`;
       btn.appendChild(dot);
     }
-    btn.title = hasPlot ? `Schuss ${s + 1} (auf der Scheibe)` : `Schuss ${s + 1}`;
+    btn.title = [`Schuss ${s + 1}`, hasPlot ? 'auf der Scheibe' : '', SLOT_TITLE[state] || ''].filter(Boolean).join(' · ');
     btn.addEventListener('click', change(() => toggleSelected(work, s)));
     return btn;
   }));
@@ -208,6 +221,7 @@ export function bindShotPlotEvents() {
   onClick('btnPlotNextRound', change(() => changeRound(work, 1)));
   onClick('btnPlotFull', change(() => { full = !full; }));
   onClick('btnPlotDelete', change(() => removeSelected(work)));
+  onClick('btnPlotBorders', change(() => selectNextBorder(work)));
 
   const caliberInput = byId('inputPlotCaliber');
   caliberInput.addEventListener('input', () => {

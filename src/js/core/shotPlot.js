@@ -115,7 +115,7 @@ export function getPlotCaliberMm(state) {
 }
 
 /**
- * Treffer-Lagen prüfen: [{ r, s, x, y }] – nur gültige Felder mit eingetragenem Wert, je Feld einmal,
+ * Treffer-Lagen prüfen: [{ r, s, x, y, ok? }] (ok: Grenzfall bestätigt) – nur gültige Felder mit eingetragenem Wert, je Feld einmal,
  * Koordinaten auf 0,1 mm gerundet und auf ±MAX_PLOT_MM begrenzt.
  */
 export function normalizeShotPlots(raw, rounds) {
@@ -134,7 +134,8 @@ export function normalizeShotPlots(raw, rounds) {
     if (seen.has(key)) return;
     seen.add(key);
     const clamp = (v) => round1(Math.max(-MAX_PLOT_MM, Math.min(MAX_PLOT_MM, v)));
-    out.push({ r, s, x: clamp(x), y: clamp(y) });
+    // ok: Grenzfall bestätigt (nur true wird gespeichert, damit sich bestehende Einträge nicht ändern)
+    out.push({ r, s, x: clamp(x), y: clamp(y), ...(p.ok === true ? { ok: true } : {}) });
   });
   return out.sort((a, b) => a.r - b.r || a.s - b.s);
 }

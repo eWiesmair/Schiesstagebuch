@@ -7,6 +7,7 @@ import {
   upgradeSessionSummary
 } from '../src/js/core/session.js';
 import { computeStatistics } from '../src/js/core/stats.js';
+import { sanitizeTarget, TARGET_TEMPLATES } from '../src/js/core/targets.js';
 
 function sampleSession(overrides = {}) {
   const st = createNewEditorState({ date: '2026-11-02', weaponName: 'CZ SHADOW 2 - 9×19', distance: '15m', ...overrides });
@@ -43,6 +44,17 @@ describe('Gespeichertes Format', () => {
     const s = toStoredSession(st, { id: 'id-30', createdAt: '2027-02-27T14:00:00.000Z', updatedAt: '2027-02-27T14:00:00.000Z' });
     const back = normalizeImportedSession(JSON.parse(JSON.stringify(s)));
     expect(back).toMatchObject({ roundsCount: 2, shotsPerRound: 30, rounds: [row, row], summary: { totalShots: 60 } });
+  });
+
+  it('bestätigte Grenzfälle im Trefferbild (shotPlots[].ok) bleiben über Speichern und Backup erhalten', () => {
+    const target = sanitizeTarget(TARGET_TEMPLATES.find(t => t.id === 'tg_precision'));
+    const st = createNewEditorState({ date: '2027-03-01', scoringMode: 'rings', targetType: 'target', target, withFormat: true, roundsCount: 1, shotsPerRound: 2, plotCaliberMm: 9 });
+    st.rounds = [['9', 'X']];
+    st.shotPlots = [{ r: 0, s: 0, x: 55, y: 0, ok: true }, { r: 0, s: 1, x: 0, y: 0 }];
+    const s = toStoredSession(st, { id: 'id-ok', createdAt: '2027-03-01T10:00:00.000Z', updatedAt: '2027-03-01T10:00:00.000Z' });
+    expect(s.shotPlots).toEqual(st.shotPlots);
+    const [raw] = extractBackupSessions(JSON.parse(JSON.stringify(buildBackupObject({ customWeapons: [], customAmmo: [], sessions: [s] }))));
+    expect(normalizeImportedSession(raw).shotPlots).toEqual([{ r: 0, s: 0, x: 55, y: 0, ok: true }, { r: 0, s: 1, x: 0, y: 0 }]);
   });
 
   it('berechnet fehlende Kennzahlen bei alten Einträgen nach', () => {

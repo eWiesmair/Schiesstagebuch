@@ -156,6 +156,11 @@ describe('Lagen im Datenmodell', () => {
     ], rounds);
     expect(out).toEqual([{ r: 0, s: 0, x: 1.2, y: -5.7 }, { r: 1, s: 0, x: 400, y: 0 }]);
   });
+  it('behält „Grenzfall bestätigt“ nur als true', () => {
+    const rounds = [['9', '8', '7']];
+    const out = normalizeShotPlots([{ r: 0, s: 0, x: 1, y: 1, ok: true }, { r: 0, s: 1, x: 2, y: 2, ok: false }, { r: 0, s: 2, x: 3, y: 3, ok: 'ja' }], rounds);
+    expect(out).toEqual([{ r: 0, s: 0, x: 1, y: 1, ok: true }, { r: 0, s: 1, x: 2, y: 2 }, { r: 0, s: 2, x: 3, y: 3 }]);
+  });
   it('cloneSessionToEditor übernimmt Lagen nur bei passender Scheibe', () => {
     const src = { ...ringState({ roundsCount: 2, shotsPerRound: 2 }), rounds: [['9', '8'], ['', '']], shotPlots: [{ r: 0, s: 0, x: 40, y: 10 }], plotCaliberMm: 5.6 };
     const st = cloneSessionToEditor(src);

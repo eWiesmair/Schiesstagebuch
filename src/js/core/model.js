@@ -120,7 +120,7 @@ export function cloneSessionToEditor(src = {}) {
   // Dauer in Minuten: nur IPSC mit Stages und nur mit Angabe
   const duration = getDuration({ ...src, scoringMode, sessionType });
   if (duration !== null) out.duration = duration;
-  // Trefferbild: Lage je Treffer in mm [{ r, s, x, y }] (nur Ringwertung mit Scheibe)
+  // Trefferbild: Lage je Treffer in mm [{ r, s, x, y, ok? }] (ok: Grenzfall bestätigt; nur Ringwertung mit Scheibe)
   // und das Kaliber für die Linienberührung (mm, '' = aus Waffe/Munition)
   out.shotPlots = getPlotFace(out) ? normalizeShotPlots(src.shotPlots, out.rounds) : [];
   out.plotCaliberMm = out.shotPlots.length && src.plotCaliberMm ? normalizeCaliberMm(src.plotCaliberMm) : '';

@@ -195,7 +195,10 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   - **Trefferbild** (Training und Bewerb mit Ablauf; Ringwertung mit einer Scheibe aus den Stammdaten, z. B.
     Präzision/Schnellfeuer „1–10 + X“ oder „1–11“, Luftpistole „1–11 + X“ oder „1–12“): Treffer auf einer maßstabsgetreuen Scheibe
     antippen bzw. verschieben – die App rechnet den Ring aus Lage und **Kaliber** (Linienberührung zählt); Grenzfälle
-    (< 1/10 Ringbreite, höchstens 2 mm an der Linie) gelb, Wert per Antippen wählen. Zeigt mittleren Treffpunkt und Streuung, auch in der Ansicht des Eintrags.
+    (< 1/10 Ringbreite, höchstens 2 mm an der Linie) gelb, auf der Scheibe und als Rahmen der Kachel; **„Grenzfälle prüfen“** wählt
+    den ersten offenen, jede Wertwahl bestätigt ihn (Kachel grün) und springt zum nächsten, auch in die nächste Runde. Die Bestätigung
+    wird mit der Lage gespeichert (`shotPlots[].ok`). Blauer Punkt auf der Kachel: Treffer liegt auf der Scheibe.
+    Zeigt mittleren Treffpunkt und Streuung, auch in der Ansicht des Eintrags.
     **Winkel:** Ist die Distanz lesbar („50m“, „50 m“, „25“, „100 yd“; sonst keine Winkel), zeigen Trefferbild, Eintrag und
     Trefferbild-PNG die Streuung zusätzlich in mrad und MOA (mrad = mm ÷ m, 1 MOA = 1/60°) und – ab 3 Treffern, bei
     Langwaffen (AR, Präzision) und Einträge ohne Waffe – die **Visierkorrektur** in mrad und MOA, z. B. „Visier (50 m):

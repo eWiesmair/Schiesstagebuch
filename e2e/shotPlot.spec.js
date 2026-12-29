@@ -22,17 +22,32 @@ test('Treffer-Link öffnet das Trefferbild, Grenzfall wählen, zweite Serie, Ein
   await expect(page.locator('#inputPlotCaliber')).toHaveValue('9');
   await expect(page).not.toHaveURL(/#treffer/); // Link aus der Adresse entfernt
 
-  // Grenzfall auswählen und als 9 werten
-  await page.click('#plotSlots > button[data-plot-slot="4"]');
+  // Grenzfall: Kachel gelb, „Grenzfälle prüfen“ wählt ihn, Wert 9 bestätigt ihn (grün)
+  await expect(page.locator('#plotSlots > button[data-plot-slot="4"]')).toHaveAttribute('data-border', 'open');
+  await expect(page.locator('#plotSlots > button[data-border]')).toHaveCount(1);
+  await expect(page.locator('#btnPlotBorders')).toHaveText('Grenzfälle prüfen (1)');
+  await page.click('#btnPlotBorders');
   await visible(page, 'plotSelected');
   await expect(page.locator('#plotSelectedText')).toContainText('an der Linie 9/8');
+  await expect(page.locator('#plotSelectedText')).toContainText('Grenzfall 1 von 1');
   await page.click('#plotSelectedOptions button[data-plot-option="9"]');
+  await expect(page.locator('#toast')).toContainText('Alle Grenzfälle geprüft');
   expect((await slotTexts(page)).map(t => t.trim())).toEqual(['X', '9', '8', '9', '9']);
+  await expect(page.locator('#plotSlots > button[data-plot-slot="4"]')).toHaveAttribute('data-border', 'ok');
+  await expect(page.locator('#btnPlotBorders')).toBeHidden();
   await expect(page.locator('#plotStats')).not.toContainText('Grenzfall');
   await expect(page.locator('#plotStats')).toContainText('Runde 01: 45 Ringe');
   await page.click('#btnPlotApply');
   await expect(page.locator('#shotPlotModal')).toBeHidden();
   expect((await rowTiles(page, 0)).map(t => t.trim()).sort()).toEqual(['8', '9', '9', '9', 'X']);
+  // Wieder geöffnet: Grenzfall bleibt bestätigt
+  await page.click('#btnOpenShotPlot');
+  await visible(page, 'shotPlotModal');
+  await expect(page.locator('#plotRoundLabel')).toContainText('Runde 02'); // nächstes freies Feld
+  await page.click('#btnPlotPrevRound');
+  await expect(page.locator('#plotSlots > button[data-plot-slot="4"]')).toHaveAttribute('data-border', 'ok');
+  await expect(page.locator('#btnPlotBorders')).toBeHidden();
+  await page.click('#btnPlotCancel');
 
   // Zweite Serie ohne Seriennummer → nächste freie Runde
   await page.evaluate((h) => { location.hash = h; }, LINK_SERIES_2);
