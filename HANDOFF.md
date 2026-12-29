@@ -1,16 +1,18 @@
 # HANDOFF
-- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/upbeat-darwin-cae597` (Basis main nach #301) | **Status:** `stabil`, Stand inkl. #302
+- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/magical-newton-lpmn51` (Basis main nach #302) | **Status:** `stabil`, Stand inkl. #303
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **KI-Munitionsdaten (#303, Nutzer 2026-12-29, E1–E7 A):** Link `#munition?…` der KI öffnet „Neue Munition“ vorausgefüllt (gold, Speichern von Hand);
+  gleiche Bezeichnung → „Vorhandene ergänzen“ / „Als neue anlegen“. Regeln: `docs/Entscheidungen.md`, Stammdaten.
 - **Treffer-Link: mehr Treffer als eine Runde (#302, Nutzer 2026-12-29, 1–4 je A):** Sammelscheibe (61 Treffer, vorher nur 5 übernommen): Eintrag ohne Treffer fragt „Auf N Schuss erhöhen“ / „Bei 5 Schuss bleiben“, sonst folgende leere Runden; Link bis 600 Treffer. Regeln: `docs/Entscheidungen.md`, Scheibenkarten und Scheibenfoto.
 - **Sprache Deutsch (#301, Nutzer 2026-12-29):** `CLAUDE.md` legt Deutsch als Kommunikationssprache fest (Chat, Commits, PRs, Doku).
-- **Ballistik: Rechner kompakt (#300, Nutzer 2026-12-29, E1–E5 A):** ohne Überschrift und Entfernungs-Schnellwahl; Wind/Wetter/Winkel/Erddrehung als zugeklappte Zeile (gold bei Wind/Winkel ≠ 0), Wind und Winkel bei jedem App-Start 0; Vergrößerung unter dem Absehen; VPA-2-Zahlen einheitlich, X hinter den Strichen.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
 - Hilfeseiten: `src/views/help.html`, `ui/help.js`, `ui/settingsNav.js` (`anywhere`); Tests `tests/help.test.js`, `e2e/help.spec.js`.
-- KI-Auftrag: `core/shotLink.js` (`buildPhotoInstructions`), `core/appointments.js` (`buildCalendarInstructions`).
+- KI-Auftrag: `build…Instructions` in `core/shotLink.js`, `core/appointments.js`, `core/ammoLink.js`; Karte `ui/kiInstructions.js`.
+- KI-Munitionsdaten: `core/ammoLink.js`, `ui/ammoLink.js`, `ui/master/ammo.js` (`openAmmoPrefilled`), `ui/itemPage.js` (`unsaved`); Tests `tests/ammoLink.test.js`, `e2e/ammoLink.spec.js`.
 - Treffer-Link: `core/shotLink.js` (`parseShotLink`, `planLinkFormat`, `describeLinkFormat`), `core/plotEdit.js` (`insertLinkShots`, Verteilung), `ui/shotLink.js` (Frage), `ui/dialogs.js` (`openConfirm` mit `alt`); Tests `tests/plotEdit.test.js`, `tests/shotPlot.test.js`, `e2e/shotPlot.spec.js`.
 - Schüsse von der Uhr: `core/watchLink.js`, `ui/watchLink.js`, Einstellungen → Funktionen → Garmin → IPSC; Tests `tests/watchLink.test.js`, `e2e/watchLink.spec.js`.
 - IPSC-Stages: `core/stages.js` (Format, Umwandlung), `core/rounds.js` (Raster), `core/stats.js`, `core/canvas/stageTable.js`, `ui/stages.js` (Anzeige), `ui/stageEdit.js` (Bedienung); Tests `tests/stages.test.js`, `e2e/stages.spec.js`.
@@ -35,6 +37,7 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - Am echten Gerät zu prüfen, Ideen, bekannte Einschränkungen: `docs/Offene-Themen.md`.
 
 ## Nächster Schritt
+- KI-Munitionsdaten (#303) mit der eigenen KI-App am Handy ausprobieren: Auftrag kopieren, 2–3 Munitionen (Name und Packungsfoto), Werte gegen das Datenblatt prüfen.
 - Sammelscheiben-Link (#302) am Handy mit einem echten KI-Link prüfen: Frage, drei Runden, Ablauf nach „Übernehmen“.
 - Kompakten Rechner (#300) am Handy prüfen: Ergebnis und Absehen ohne Scrollen, Zeile „Ändern“, Vergrößerung unter dem Absehen.
 - Kompass „Mit Kompass messen“ und „Wetter abrufen“ mit Windrichtung am echten Handy prüfen (Android Chrome, iPhone Safari), siehe `docs/Offene-Themen.md`.
