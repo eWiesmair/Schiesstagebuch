@@ -189,6 +189,12 @@ welche Datei was macht in der [README](../README.md#struktur).
   Ablauf) und Weiterbildung.
 - Detailseite (Nutzer 2026-12-19): Bearbeiten auf derselben Seite, nach dem Speichern zurück zu den Details, Rückfrage bei ungespeicherten
   Änderungen, „Verwendet in“ zugeklappt, in der Liste nur „›“.
+- **KI-Munitionsdaten** (Nutzer 2026-12-29, E1–E7 A): Link `#munition?…` statt Importdatei (kein Herunterladen und Importieren). Der Link füllt nur das
+  Formular, gespeichert wird mit „Speichern“ (verworfen: Abgleich-Dialog, sofort speichern). Gleiche Bezeichnung → Rückfrage „Vorhandene ergänzen“ / „Als
+  neue Munition anlegen“; ohne Los im Link zählt auch die einzige Munition, die sich nur im Los unterscheidet. Ein Link je Munition. Die KI nimmt nur
+  Herstellerangaben, nichts Geschätztes; die Quelle kommt als „Daten: … (KI)“ in die Bemerkung. Der Auftrag nennt die eigenen Kaliber und Hersteller
+  (keine Waffen); die App übernimmt bekannte Schreibweisen zusätzlich selbst (`adoptSpelling`), damit ein älterer Auftrag weiter passt. Keine neue
+  Datenstruktur: alle Felder gab es schon.
 - IDs der Detailseite heißen `item*`, nicht `record*` (kollidiert mit dem Trainingsnachweis). Gemeinsam ist nur der Ablauf (`ui/itemPage.js`); Lesen,
   Füllen und Prüfen der Felder bleibt je Formular.
 - Ein-/Ausblenden nur für ganze Abschnitte, einzelne abhängige Felder ausgrauen. Einheit im Feld statt in der Beschriftung (brach zweizeilig um).

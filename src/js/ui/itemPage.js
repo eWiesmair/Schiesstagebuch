@@ -17,7 +17,8 @@ import { registerView, switchView } from './router.js';
 import { previousView } from './navHistory.js';
 
 const KINDS = new Map();
-// Offener Datensatz: { kind, id (null = neu), editing, snapshot (Formularstand beim Öffnen) }
+// Offener Datensatz: { kind, id (null = neu), editing, snapshot (Formularstand beim Öffnen),
+// unsaved (Formular ist von außen vorausgefüllt, z. B. Munitions-Link: gilt bis zum Speichern als geändert) }
 let current = null;
 // Arten mit „Verwendet in“ (Regeln: core/masterRemoval.js) – Kombination, Verein, Behördenkontakt haben keine
 const USAGE_KINDS = new Set(['weapon', 'ammo', 'optic', 'target', 'profile', 'range']);
@@ -55,7 +56,7 @@ function formState(form) {
 
 function isRecordDirty() {
   const def = currentDef();
-  return Boolean(def && current.editing && formState(byId(def.formId)) !== current.snapshot);
+  return Boolean(def && current.editing && (current.unsaved || formState(byId(def.formId)) !== current.snapshot));
 }
 
 // Formulare stehen je Art in views/forms/ im Halter #itemFormHost (views/item.html); open() zeigt das eigene
@@ -67,9 +68,9 @@ function startForm(def, id) {
 }
 
 // Anderen Datensatz öffnen; ein noch offenes Formular wird vorher geschlossen (es ist immer höchstens eines sichtbar)
-function setCurrent(kind, id) {
+function setCurrent(kind, id, unsaved = false) {
   if (current && current.editing) currentDef().close();
-  current = { kind, id, editing: false, snapshot: null };
+  current = { kind, id, editing: false, snapshot: null, unsaved };
 }
 
 /** Liste → Details eines Datensatzes */
@@ -78,15 +79,18 @@ export function openRecord(kind, id) {
   switchView('item');
 }
 
-/** „+ Neu“: gleich im Bearbeiten-Modus (das Formular füllt renderItemPage, sobald die Seite sichtbar ist) */
-export function newRecord(kind) {
-  setCurrent(kind, null);
+/**
+ * „+ Neu“: gleich im Bearbeiten-Modus (das Formular füllt renderItemPage, sobald die Seite sichtbar ist).
+ * unsaved: Formular wird vorausgefüllt (z. B. Munitions-Link) – Verlassen ohne Speichern fragt nach.
+ */
+export function newRecord(kind, { unsaved = false } = {}) {
+  setCurrent(kind, null, unsaved);
   switchView('item:edit');
 }
 
-/** Gleich das Formular eines Datensatzes (z. B. aus dem Ballistik-Rechner); Zurück führt dorthin */
-export function openRecordEditor(kind, id) {
-  setCurrent(kind, id);
+/** Gleich das Formular eines Datensatzes (z. B. aus dem Ballistik-Rechner); Zurück führt dorthin. unsaved wie newRecord */
+export function openRecordEditor(kind, id, { unsaved = false } = {}) {
+  setCurrent(kind, id, unsaved);
   switchView('item:edit');
 }
 
@@ -105,7 +109,7 @@ function goBack(def) {
 function leaveEdit() {
   const def = currentDef();
   def.close();
-  current.editing = false;
+  Object.assign(current, { editing: false, unsaved: false });
   goBack(def);
 }
 

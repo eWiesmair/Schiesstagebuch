@@ -132,6 +132,7 @@ test('Einstellungen → Funktionen: Liste mit „An“/„Aus“, jede Funktion 
   await expect(page.locator('#backupFeatures h3')).toHaveText(['Allgemein', 'Mantis DryFire', 'Garmin']);
   await expect(page.locator('#backupFeatures [data-hub-summary]')).toHaveText(['Aus', 'Aus', 'Aus', 'Aus']);
   await expect(featureStatus(page, 'featureKi')).toHaveCount(0); // ohne Schalter kein Status
+  await expect(featureStatus(page, 'featureAmmoKi')).toHaveCount(0);
   await expect(featureRow(page, 'garminBallistics')).toBeHidden(); // nur mit der Funktion Ballistik
 
   await openSection(page, 'featureMantis');
@@ -147,7 +148,7 @@ test('Einstellungen → Funktionen: Liste mit „An“/„Aus“, jede Funktion 
   await expect(featureStatus(page, 'featureLaser')).toHaveText('Aus');
 
   // Jede Seite: genau ihr Bereich, höchstens ein goldener Knopf, nichts breiter als der Bildschirm
-  for (const id of ['featureBallistics', 'featureAppointments', 'featureKi', 'featureMantis', 'featureLaser', 'garminIpsc']) {
+  for (const id of ['featureBallistics', 'featureAppointments', 'featureKi', 'featureAmmoKi', 'featureMantis', 'featureLaser', 'garminIpsc']) {
     await openSection(page, id);
     await expect(page.locator('#settingsPages > section:visible')).toHaveCount(1);
     expect(await page.locator(`#${id} .btn-gold:visible`).count()).toBeLessThanOrEqual(1);

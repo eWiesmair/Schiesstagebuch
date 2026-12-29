@@ -34,6 +34,40 @@
         </div>
       </section>
 
+      <!-- Anleitung: KI-Munitionsdaten (ui/ammoLink.js) -->
+      <section id="settingsInfoAmmoKi" class="help-page hidden">
+        <div class="set-card">
+          <h3>Zweck</h3>
+          <p>Du nennst eine Munition oder fotografierst die Packung. Eine KI sucht die Angaben des Herstellers und antwortet mit einem Link. Der Link öffnet das Formular „Neue Munition“ mit den gefundenen Werten. Voraussetzung ist eine KI-App deiner Wahl, die im Internet suchen kann.</p>
+        </div>
+        <div class="set-card">
+          <h3>Einrichten</h3>
+          <ol><li>Tippe auf „Auftrag kopieren“.</li><li>Lege in deiner KI-App eine feste Anweisung an. Je nach App heißt das Projekt, Assistent oder Skill.</li><li>Füge den Auftrag dort ein und speichere.</li></ol>
+          <p>Der Auftrag enthält die Schreibweisen deiner Kaliber und Hersteller. Kopiere ihn erneut, wenn du neue anlegst. Ein älterer Auftrag funktioniert weiter: Die App übernimmt bekannte Schreibweisen beim Öffnen des Links selbst, zum Beispiel „9mm Luger“ als „9×19“.</p>
+        </div>
+        <div class="set-card">
+          <h3>Verwenden</h3>
+          <ol><li>Schreibe der KI die Munition, zum Beispiel „Hersteller 9mm 124gr FMJ“, oder sende ein Foto der Packung. Vom Foto übernimmt die KI auch Artikel- und Los-Nr.</li><li>Prüfe die Liste der KI. Unter „Nicht gefunden“ stehen Werte, die der Hersteller nicht angibt.</li><li>Tippe auf „Im Schießtagebuch anlegen“.</li><li>Das Formular ist ausgefüllt, die Werte der KI sind gold umrandet. Prüfe und ergänze sie.</li><li>Tippe auf „Speichern“. Vorher ist nichts gespeichert.</li></ol>
+          <p>Mehrere Munitionen in einer Nachricht ergeben je Munition einen eigenen Link.</p>
+        </div>
+        <div class="set-card">
+          <h3>Munition bereits vorhanden</h3>
+          <p>Gibt es eine Munition mit derselben Bezeichnung, fragt die App nach. „Vorhandene ergänzen“ öffnet deren Formular mit den Werten der KI, geänderte Felder sind gold umrandet. „Als neue Munition anlegen“ ist für ein neues Los gedacht. Nennt der Link kein Los, gilt auch eine Munition als vorhanden, die sich nur im Los unterscheidet.</p>
+        </div>
+        <div class="set-card">
+          <h3>Genauigkeit</h3>
+          <ul><li>Der Auftrag lässt nur Angaben des Herstellers oder seiner Händler zu. Geschätzte Werte kommen nicht in den Link.</li><li>Die Quelle steht in der Bemerkung, zum Beispiel „Daten: example.com (KI)“.</li><li>Prüfe vor allem BC und V0 auf der Packung oder der Seite des Herstellers, bevor du sie im Ballistik-Rechner verwendest.</li></ul>
+        </div>
+        <div class="set-card">
+          <h3>Fehlerbehebung</h3>
+          <ul><li><b>Der Link öffnet die App nicht:</b> Kopiere die vollständige Antwort und füge sie unter „Antwort einfügen“ ein. Am iPhone ist dies der übliche Weg, da der Link dort Safari öffnet.</li><li><b>Werte fehlen:</b> Die KI hat keine verlässliche Angabe gefunden. Ergänze sie von Hand oder nenne der KI die Produktseite.</li><li><b>„Nicht übernommen, weil ungültig“:</b> Ein Wert lag außerhalb der Grenzen des Formulars. Trage ihn von Hand ein.</li></ul>
+        </div>
+        <div class="set-card">
+          <h3>Datenschutz</h3>
+          <p>Du sendest Namen oder Foto selbst an deinen KI-Anbieter, es gelten dessen Bedingungen. Der Auftrag enthält nur Kaliber und Hersteller, keine Waffen und keine Einträge.</p>
+        </div>
+      </section>
+
       <!-- Anleitung: Startseite -->
       <section id="settingsInfoHome" class="help-page hidden">
         <div class="set-card">
@@ -426,6 +460,11 @@
               <span class="min-w-0 flex-1"><span class="set-title">Uhr-Link</span><span class="set-sub">Schusszahlen je Stage übernehmen</span></span>
               <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
             </button>
+            <button type="button" data-settings-page="api-ammo" class="set-row">
+              <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
+              <span class="min-w-0 flex-1"><span class="set-title">Munitions-Link</span><span class="set-sub">Munition vorausgefüllt anlegen</span></span>
+              <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
             <button type="button" data-settings-page="api-card" class="set-row">
               <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
               <span class="min-w-0 flex-1"><span class="set-title">Karten-Link</span><span class="set-sub">Eintrag mit fertiger Kombination öffnen</span></span>
@@ -482,6 +521,28 @@
         <div class="set-card">
           <h3>Bei Fehlern</h3>
           <ul><li>Ungültige Treffer werden ausgelassen.</li><li>Ohne gültigen Treffer erscheint eine Meldung, es ändert sich nichts.</li><li>Ein ungültiges Datum oder eines in der Zukunft wird durch heute ersetzt, mit Hinweis.</li><li>Eine höhere Version lehnt die App ab und bittet um ein Update.</li></ul>
+        </div>
+      </section>
+
+      <!-- Schnittstelle: Munitions-Link (core/ammoLink.js) -->
+      <section id="apiAmmo" class="help-page hidden">
+        <div class="set-card">
+          <h3>Zweck</h3>
+          <p>Öffnet das Formular „Neue Munition“ mit den übergebenen Werten. Gibt es eine Munition mit derselben Bezeichnung, fragt die App zuerst, ob sie ergänzt werden soll. Gespeichert wird erst mit „Speichern“.</p>
+        </div>
+        <div class="set-card">
+          <h3>Beispiel</h3>
+          <code data-app-link="#munition?v=1&amp;hersteller=Hersteller&amp;kaliber=9%C3%9719&amp;typ=FMJ&amp;gr=124&amp;v0=360&amp;einheit=ms&amp;testlauf=150&amp;modell=g1&amp;bc=0.145&amp;stk=50&amp;quelle=example.com">…/Schiesstagebuch.html#munition?v=1&amp;hersteller=Hersteller&amp;kaliber=9%C3%9719&amp;typ=FMJ&amp;gr=124&amp;v0=360&amp;einheit=ms&amp;testlauf=150&amp;modell=g1&amp;bc=0.145&amp;stk=50&amp;quelle=example.com</code>
+          <button type="button" data-copy-example class="btn-grey">Beispiel kopieren</button>
+        </div>
+        <div class="set-card">
+          <h3>Angaben</h3>
+          <p>Alle Angaben sind optional, mindestens Hersteller oder Kaliber muss vorhanden sein. Texte sind URL-kodiert, Zahlen haben einen Punkt als Dezimalzeichen und keine Einheit.</p>
+          <dl><dt>v</dt><dd>Version des Formats, derzeit 1.</dd><dt>hersteller</dt><dd>Hersteller, bis 60 Zeichen.</dd><dt>produkt</dt><dd>Produktlinie, bis 60 Zeichen.</dd><dt>kaliber</dt><dd>Kaliber, bis 40 Zeichen. Eine bekannte Schreibweise aus den Stammdaten wird übernommen.</dd><dt>typ</dt><dd>Geschosstyp, zum Beispiel FMJ.</dd><dt>gr</dt><dd>Geschossgewicht in grain, bis 1000.</dd><dt>klasse</dt><dd>Geschwindigkeitsklasse: subsonic, standard, high oder hyper.</dd><dt>v0</dt><dd>Mündungsgeschwindigkeit, bis 5000.</dd><dt>einheit</dt><dd>Einheit der V0: fps oder ms. Ohne Angabe fps.</dd><dt>stk</dt><dd>Stück je Packung, 1 bis 10000.</dd><dt>artnr</dt><dd>Artikel-Nr., bis 40 Zeichen.</dd><dt>los</dt><dd>Los-Nr., bis 40 Zeichen.</dd><dt>bem</dt><dd>Bemerkung, bis 160 Zeichen.</dd><dt>quelle</dt><dd>Website der Angaben, zum Beispiel example.com. Kommt als „Daten: example.com (KI)“ in die Bemerkung.</dd><dt>modell</dt><dd>Luftwiderstand: g1, g7 oder kk (eigenes Modell für .22 lr).</dd><dt>bc</dt><dd>Ballistischer Koeffizient, 0.01 bis 2.</dd><dt>laenge</dt><dd>Geschosslänge in mm, 1 bis 100.</dd><dt>d</dt><dd>Geschossdurchmesser in mm, 1 bis 30.</dd><dt>testlauf</dt><dd>Lauflänge der V0-Messung in mm, 50 bis 2000.</dd><dt>tk</dt><dd>Temperatureinfluss in m/s je °C, 0 bis 10.</dd></dl>
+        </div>
+        <div class="set-card">
+          <h3>Bei Fehlern</h3>
+          <ul><li>Ungültige Werte werden ausgelassen und im Formular genannt.</li><li>Ohne Hersteller und Kaliber erscheint eine Meldung, es ändert sich nichts.</li><li>Eine höhere Version lehnt die App ab und bittet um ein Update.</li></ul>
         </div>
       </section>
 
