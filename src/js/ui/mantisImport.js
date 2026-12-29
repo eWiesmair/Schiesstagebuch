@@ -15,7 +15,7 @@ import { store } from '../store.js';
 import { showToast } from './dialogs.js';
 import { runImportWithUndo, showImportToast } from './importUndo.js';
 import { setSectionSummary } from './collapsible.js';
-import { byId } from './dom.js';
+import { byId, setButtonRole } from './dom.js';
 import { refreshSessionsFromDb } from './sessionStore.js';
 
 /**
@@ -97,10 +97,8 @@ function createCsvImport({ source, prefix, name, feature, enabled, read, needsSh
     const preview = id('ImportPreview');
     const loaded = Boolean(pending.sessions || pending.shots);
     preview.classList.toggle('hidden', !loaded);
-    // Je Seite nur ein goldener Knopf: mit Vorschau ist das „Importieren“
-    const choose = byId(`input${name}Csv`).closest('label');
-    choose.classList.toggle('btn-gold', !loaded);
-    choose.classList.toggle('btn-grey', loaded);
+    // Ein goldener Knopf je Karte: mit Vorschau ist das „Importieren“
+    setButtonRole(byId(`input${name}Csv`).closest('label'), !loaded);
     if (!loaded) return;
 
     id('ImportFiles').replaceChildren(...[

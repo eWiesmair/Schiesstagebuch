@@ -29,6 +29,23 @@ export { expect, seedDefaultMasterData, startEmpty };
 
 export const visible = (page, id) => expect(page.locator(`#${id}`)).toBeVisible();
 
+// Knopf-Regel (docs/Entscheidungen.md): je sichtbarer Karte höchstens ein goldener Knopf, sichtbare graue Knöpfe ohne Symbol
+export async function expectButtonRule(page, id) {
+  const problems = await page.locator(`#${id}`).evaluate(root => {
+    const shown = el => el.getClientRects().length > 0;
+    const out = [];
+    root.querySelectorAll('.set-card, .set-list').forEach(card => {
+      const gold = [...card.querySelectorAll('.btn-gold')].filter(shown);
+      if (gold.length > 1) out.push(`mehrere goldene Knöpfe: ${gold.map(b => b.textContent.trim()).join(', ')}`);
+    });
+    root.querySelectorAll('.btn-grey').forEach(btn => {
+      if (shown(btn) && [...btn.querySelectorAll('svg')].some(shown)) out.push(`grauer Knopf mit Symbol: ${btn.textContent.trim()}`);
+    });
+    return out;
+  });
+  expect(problems).toEqual([]);
+}
+
 export async function goHome(page) {
   await page.click('#btnHeaderHome');
   await visible(page, 'viewHome');

@@ -1,7 +1,7 @@
 import { SCHEDULE_FILE, SCHEDULE_TEXT } from '../src/js/core/githubStore.js';
 import { createGithubFake } from '../tests/githubFake.js';
 import { connectGithub, useGithubFake } from './githubHelpers.js';
-import { expect, goHome, openFeature, openSettingsPage, test, visible } from './helpers.js';
+import { expect, expectButtonRule, goHome, openFeature, openSettingsPage, test, visible } from './helpers.js';
 
 // Einstellungen → Verbindungen → GitHub: verbinden, ungültiger Schlüssel, trennen; Funktionen → Termine: Zeitplan, von selbst holen. GitHub ist nachgebaut (tests/githubFake.js).
 test.use({ masterData: 'defaults' });
@@ -47,7 +47,7 @@ test('Verbinden, Zeitplan anlegen, Termine kommen danach beim Öffnen von selbst
   await enableAppointments(page);
   await expect.poll(() => fake.files['kalender.json']).toContain(LINK);
   await visible(page, 'githubSchedule');
-  await expect(page.locator('#featureAppointments .btn-gold:visible')).toHaveCount(1); // nur der nächste Schritt ist golden
+  await expectButtonRule(page, 'featureAppointments'); // je Karte höchstens ein goldener Knopf
   await expect(page.locator('#githubScheduleLink')).toHaveAttribute('href', new RegExp(`^https://github.com/${fake.repo}/new/HEAD\\?filename=`));
   await page.click('#btnGithubScheduleDone');
   await expect(page.locator('#toast')).toContainText('noch nicht im Repository');

@@ -6,7 +6,7 @@ import {
 import { store } from '../store.js';
 import { setSectionSummary } from './collapsible.js';
 import { showToast } from './dialogs.js';
-import { byId } from './dom.js';
+import { byId, setButtonRole } from './dom.js';
 
 const UPDATE_TIMEOUT_MS = 8000;
 const isWebPage = () => /^https?:$/.test(location.protocol);
@@ -31,13 +31,6 @@ function environmentInput() {
 }
 
 const currentEnvironment = () => describeEnvironment(environmentInput());
-
-// Höchstens ein goldener Knopf: gold = Hauptaktion (mit Symbol), grau = Nebenaktion
-function setButtonRole(btn, primary) {
-  btn.classList.toggle('btn-gold', primary);
-  btn.classList.toggle('btn-grey', !primary);
-  btn.querySelector('svg')?.classList.toggle('hidden', !primary);
-}
 
 function updateLabel() {
   const { status, remote } = store.update;
