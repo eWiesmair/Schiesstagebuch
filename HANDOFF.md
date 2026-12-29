@@ -1,9 +1,9 @@
 # HANDOFF
-- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/sweet-dijkstra-mrk7ec` (Basis main nach #284) | **Status:** `stabil`, Stand inkl. #285
+- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/sweet-dijkstra-mrk7ec` (Basis main nach #284) | **Status:** `stabil`, Stand inkl. #286
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
-- **Schüsse von der Uhr per Link (#285, Nutzer 2026-12-29, E9 B):** `#uhr?…` füllt IPSC-Stages (neuer Eintrag oder Eintrag vom selben Tag, Uhr überschreibt, „Rückgängig“); neues Feld Dauer (`duration`). Datenformat 15, alle Geräte aktualisieren. Uhr-App noch nicht gebaut.
+- **Schüsse von der Uhr per Link (#286, Nutzer 2026-12-29, E9 B):** `#uhr?…` füllt IPSC-Stages (neuer Eintrag oder Eintrag vom selben Tag, Uhr überschreibt, „Rückgängig“); neues Feld Dauer (`duration`). Datenformat 15, alle Geräte aktualisieren. Uhr-App noch nicht gebaut.
 - **Konzept Schusszähler auf der Garmin-Uhr (#284, 2026-12-29):** `docs/Garmin-Schusszaehler-Konzept.md`, nur Doku. Grundsätze E1–E6 entschieden, Bauweg geprüft: Gerätedatei der Instinct 2 nur mit Garmin-Anmeldung, SDK nie ins öffentliche Repo. Auf der Uhr nichts ausprobiert.
 - **IPSC-Stages (#283, Nutzer 2026-12-28, E1–E4 A):** ein Eintrag je Match/Training mit `stages` (bis 30): Schuss und Zeit genügen, Ziele/Treffer/Strafen freiwillig, Hit Factor je Stage auch von Hand, Match-Prozent beim Bewerb. Datenformat 14, Kennzahlen-Version 3; alte Einträge werden beim Lesen zu einer Stage. Alle Geräte aktualisieren.
 
