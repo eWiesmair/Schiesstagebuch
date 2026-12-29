@@ -221,6 +221,9 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Kombinations-Auswahl bleibt, wie sie ist (Nutzer 2026-12-27): Gegen lange Namen hilft „Name (optional)“ an der Kombination.
 - Abgleich mit einem Wert (V0 **oder** BC). Verworfen: beide gemeinsam, auf den geschossenen Distanzen nicht trennbar.
 - Abgelehnt (Nutzer 2026-12-18): Warnhinweis bei unplausibel niedrigem G1-BC, Fallpunkt-Beschriftung am X.
+- Garmin-Uhr (Nutzer 2026-12-29): eigene Uhr-App mit Aufzeichnung, getrennt vom Schusszähler; Daten per „Für Uhr kopieren“ (Einstellungen ›
+  Funktionen › Ballistik), Format „STB1“. Ändert sich ein Wert, den die Uhr braucht, `core/ballistics/watchExport.js` und das Format in
+  [Garmin-Ballistik-Konzept.md](Garmin-Ballistik-Konzept.md) mitziehen (neue Kennung). Alle Entscheidungen und Verworfenes dort, Abschnitt 2.
 - Constantine 1-8x24 (`core/optics.js`, #272): Sehfeld 4,5 m/100 m bei 8× laut Hersteller; Absehen VCO-1 anhand der Maßzeichnung nachgemessen.
 
 ## Sensor und Import
