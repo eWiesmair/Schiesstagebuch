@@ -22,6 +22,7 @@ import { confirmDiscard, openInEditor } from './editorChange.js';
 import { openEntryView } from './entryView.js';
 import { isGithubCalendarOn, readGithubCalendar, readNewGithubCalendar, startGithubCalendarRun } from './githubStore.js';
 import { emptyHint, groupHeading } from './master/common.js';
+import { bindInstructionsCard } from './kiInstructions.js';
 import { persist } from './persist.js';
 import { refreshView, registerView, switchView } from './router.js';
 
@@ -488,20 +489,6 @@ export function bindAppointmentEvents() {
   byId('inputCalendarUrl').addEventListener('change', (e) => onUrlChange(e.target));
   byId('btnFetchAppointments').addEventListener('click', () => fetchAppointments());
   byId('inputCalendarFile').addEventListener('change', (e) => readCalendarFile(e.target));
-  const text = byId('calendarInstructionsText');
-  byId('btnCopyCalendarInstructions').addEventListener('click', async () => {
-    text.value = buildCalendarInstructions(store.shortCodes, store.customRanges);
-    try {
-      await navigator.clipboard.writeText(text.value);
-      showToast('Auftrag kopiert. Füge ihn in deiner KI-App ein.');
-    } catch {
-      text.classList.remove('hidden');
-      text.select();
-      showToast('Kopieren nicht möglich. Bitte markiere und kopiere den Text.');
-    }
-  });
-  byId('btnShowCalendarInstructions').addEventListener('click', () => {
-    text.value = buildCalendarInstructions(store.shortCodes, store.customRanges);
-    text.classList.toggle('hidden');
-  });
+  bindInstructionsCard({ copy: 'btnCopyCalendarInstructions', show: 'btnShowCalendarInstructions', text: 'calendarInstructionsText' },
+    () => buildCalendarInstructions(store.shortCodes, store.customRanges), 'Auftrag kopiert. Füge ihn in deiner KI-App ein.');
 }

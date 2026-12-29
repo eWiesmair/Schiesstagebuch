@@ -1,5 +1,6 @@
 // Treffer per Link („#treffer?…“, z. B. aus einer Fotoauswertung in einer KI-App): Link übernehmen,
 // eingefügten Text öffnen und der Auftrag für die KI-App (Einstellungen → Funktionen).
+import { isAmmoLink } from '../core/ammoLink.js';
 import { PAGES_URL } from '../core/appinfo.js';
 import { isCardLink } from '../core/cards.js';
 import { getTodayIso } from '../core/model.js';
@@ -9,6 +10,7 @@ import {
 } from '../core/shotLink.js';
 import { isWatchLink } from '../core/watchLink.js';
 import { store } from '../store.js';
+import { openAmmoLink } from './ammoLink.js';
 import { openCardLink, openCardShots } from './cardLink.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
@@ -16,6 +18,7 @@ import { saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI } from './editor.js';
 import { confirmDiscard } from './editorChange.js';
 import { switchView } from './router.js';
+import { bindInstructionsCard } from './kiInstructions.js';
 import { openShotPlot } from './shotPlot.js';
 import { openWatchLink } from './watchLink.js';
 
@@ -40,8 +43,12 @@ function openLinkShots(link, on) {
   });
 }
 
-/** Treffer-Link, Karten-Link (QR-Code) oder Link von der Uhr übernehmen; bei ungespeichertem Eintrag, in den die Treffer nicht passen, erst nachfragen. */
+/**
+ * Treffer-Link, Karten-Link (QR-Code), Link von der Uhr oder Munitions-Link übernehmen; bei ungespeichertem Eintrag, in den die
+ * Treffer nicht passen, erst nachfragen.
+ */
 export function importShotLink(hash) {
+  if (isAmmoLink(hash)) return openAmmoLink(hash);
   if (isCardLink(hash)) return openCardLink(hash);
   if (isWatchLink(hash)) return openWatchLink(hash);
   const link = parseShotLink(hash);
@@ -65,9 +72,9 @@ function importWithoutCard(link, on) {
   });
 }
 
-/** Treffer-, Karten- oder Uhr-Link aus der Adresse nehmen (danach entfernt, damit er beim Neuladen nicht erneut übernommen wird) oder null. */
+/** Treffer-, Karten-, Uhr- oder Munitions-Link aus der Adresse nehmen (danach entfernt, damit er beim Neuladen nicht erneut übernommen wird) oder null. */
 export function takeShotLinkFromAddress() {
-  if (![isShotLink, isCardLink, isWatchLink].some(is => is(location.hash))) return null;
+  if (![isShotLink, isCardLink, isWatchLink, isAmmoLink].some(is => is(location.hash))) return null;
   const hash = location.hash;
   try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* Verlauf nicht verfügbar */ }
   return hash;
@@ -81,23 +88,8 @@ export function getAppUrl() {
 
 // Einstellungen → Funktionen: Auftrag für die KI, Antwort einfügen
 export function bindShotLinkEvents() {
-  const textEl = byId('photoInstructionsText');
-  const fillText = () => { textEl.value = buildPhotoInstructions(getAppUrl(), store.targets, store.targetCards, store.scoringProfiles); };
-  byId('btnShowPhotoInstructions').addEventListener('click', () => {
-    fillText();
-    textEl.classList.toggle('hidden');
-  });
-  byId('btnCopyPhotoInstructions').addEventListener('click', async () => {
-    fillText();
-    try {
-      await navigator.clipboard.writeText(textEl.value);
-      showToast('Auftrag kopiert. Hinterlege ihn in deiner KI-App als feste Anweisung.');
-    } catch {
-      textEl.classList.remove('hidden');
-      textEl.select();
-      showToast('Kopieren nicht möglich. Bitte markiere und kopiere den Text.');
-    }
-  });
+  bindInstructionsCard({ copy: 'btnCopyPhotoInstructions', show: 'btnShowPhotoInstructions', text: 'photoInstructionsText' },
+    () => buildPhotoInstructions(getAppUrl(), store.targets, store.targetCards, store.scoringProfiles));
   // Rückfallweg: Link bzw. ganze KI-Antwort einfügen
   const linkInput = byId('inputShotLink');
   const openPasted = () => {

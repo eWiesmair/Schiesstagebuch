@@ -15,6 +15,7 @@ import { sanitizeScoringProfileList } from '../src/js/core/profiles.js';
 import { SHARE_CATEGORIES, isShareFile, planSharedImport } from '../src/js/core/share.js';
 import { defaultTargets } from '../src/js/core/targets.js';
 import { parseWatchLink } from '../src/js/core/watchLink.js';
+import { parseAmmoLink } from '../src/js/core/ammoLink.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const help = fs.readFileSync(path.join(root, 'src/views/help.html'), 'utf8');
@@ -40,6 +41,8 @@ describe('Schnittstellen', () => {
     expect(parseShotLink(example('apiShot'))).toMatchObject({ ok: true, code: 'praezision', caliberMm: 9, series: 2, dropped: 0, shots: { length: 3 } });
     expect(parseWatchLink(example('apiWatch'))).toMatchObject({ ok: true, shots: [24, 12, 32, 19], duration: 42, date: '2026-12-29' });
     expect(parseCardLink(example('apiCard'))).toEqual({ ok: true, code: 'DP-9-DS-25-P10' });
+    expect(parseAmmoLink(example('apiAmmo'))).toMatchObject({ ok: true, dropped: [], source: 'example.com',
+      values: { caliber: '9×19', velocityUnit: 'm/s', ballistics: { dragModel: 'g1', bc: 0.145, testBarrelMm: 150 } } });
     // Kürzel der Demo-Daten: ohne angelegte Karte lesbar
     const demo = JSON.parse(fs.readFileSync(path.join(root, 'public/vorlagen/demo.json'), 'utf8'));
     const refs = { ranges: demo.customRanges, weapons: demo.customWeapons, ammo: demo.customAmmo, profiles: sanitizeScoringProfileList(demo.scoringProfiles), targets: defaultTargets() };
@@ -52,6 +55,7 @@ describe('Schnittstellen', () => {
     expect(terms(section('apiShot')).sort()).toEqual(read('shotLink.js'));
     expect(terms(section('apiWatch')).sort()).toEqual(read('watchLink.js'));
     expect(terms(section('apiCard')).sort()).toEqual(read('cards.js'));
+    expect(terms(section('apiAmmo')).sort()).toEqual(read('ammoLink.js'));
   });
 
   it('nennt die Grenzwerte des Codes', () => {
@@ -104,7 +108,7 @@ describe('Hilfe an jeder Funktion', () => {
   it('jeder Bereich, jede Funktion und jede Verbindung hat eine Anleitung, jede Zeile führt zu einer vorhandenen Seite', () => {
     const nav = fs.readFileSync(path.join(root, 'src/js/ui/settingsNav.js'), 'utf8');
     const pages = Object.fromEntries([...nav.matchAll(/^ {2}'?([\w-]+)'?: \{ section: '(\w+)'/gm)].map(m => [m[1], m[2]]));
-    ['settingsHome', 'featureBallistics', 'featureAppointments', 'featureKi', 'featureMantis', 'featureLaser', 'garminIpsc', 'garminBallistics', 'masterCards',
+    ['settingsHome', 'featureBallistics', 'featureAppointments', 'featureKi', 'featureAmmoKi', 'featureMantis', 'featureLaser', 'garminIpsc', 'garminBallistics', 'masterCards',
       'settingsConnections', 'connGithub', 'connCloud', 'settingsGithub', 'backupCloud', 'settingsData', 'settingsRestore', 'backupDevice', 'backupJson', 'settingsShare'].forEach(id => {
       const html = wholeSection(id);
       expect(html, id).toMatch(/data-settings-page="info-/);
@@ -128,7 +132,7 @@ describe('Hilfe an jeder Funktion', () => {
   });
 
   it('KI-Auftrag heißt auf jeder Seite gleich: Überschrift über der Karte, kein zweiter Titel darin', () => {
-    for (const id of ['btnCopyCalendarInstructions', 'btnCopyPhotoInstructions']) {
+    for (const id of ['btnCopyCalendarInstructions', 'btnCopyPhotoInstructions', 'btnCopyAmmoInstructions']) {
       const card = template.slice(template.lastIndexOf('<h3 class="set-group">', template.indexOf(`id="${id}"`)), template.indexOf(`id="${id}"`));
       expect(card, id).toMatch(/^<h3 class="set-group">KI-Auftrag<\/h3>/);
       expect(card, id).not.toContain('set-title');

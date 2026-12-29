@@ -18,6 +18,8 @@
   .field-off .field-hint { @apply text-slate-400; }
   /* Eingabefeld; Hintergrund passend zur Fläche dazu: bg-tactical-900 (Formular) bzw. bg-tactical-950 (Karte) */
   .field-input { @apply w-full px-3 py-2 rounded-xl border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-medium text-white placeholder-slate-500; }
+  /* Wert aus einem Link der KI, noch nicht gespeichert (Munitionsformular, ui/master/ammo.js) */
+  .field-ki { @apply !border-gold-400 ring-1 ring-gold-400/50; }
   /* Auswahl „gewählt / nicht gewählt“, überall gleich (Nutzer 2026-12-25): Knopf .chip, gewählt zusätzlich .chip-on
      (setzen mit setChipOn in ui/dom.js). Größe, Abstand und Schriftgröße stehen an der jeweiligen Stelle.
      .check-tile: dieselben Farben für Kacheln mit Häkchen (gewählt = angehakt) */
