@@ -8,10 +8,11 @@ import { byId } from './dom.js';
 import { isGithubConnected, runGithub, saveGithubStore } from './githubStore.js';
 import { switchView } from './router.js';
 
-const EMPTY = { remote: undefined, loading: false, busy: false, error: '', skipped: false, done: false };
-// remote: Konfiguration aus dem Repo (undefined = noch nicht nachgesehen, null = keine)
+const EMPTY = { remote: undefined, loading: null, busy: false, error: '', skipped: false, done: false };
+// remote: Konfiguration aus dem Repo (undefined = noch nicht nachgesehen, null = keine); loading: laufende Abfrage (Promise)
 let state = { ...EMPTY };
 let renderPage = () => {};
+let onSkipped = () => {};
 
 const show = (id, visible) => byId(id).classList.toggle('hidden', !visible);
 
@@ -33,12 +34,13 @@ function isOffered() {
   return canSetUp() && Boolean(state.remote) && (!config || config.projectId === state.remote.projectId);
 }
 
-/** Zuerst den Cloud-Abgleich einrichten? Solange zeigt die Seite weder Termine noch Backup. */
-export const isCloudSetupPending = () => state.busy || isOffered() || (canSetUp() && !getCloudContext().config && state.remote === undefined);
+/** Wird die Cloud aus dem Repo gerade angeboten bzw. eingerichtet? */
+export const isCloudOffered = () => state.busy || isOffered();
+/** Zuerst die Cloud einrichten (oder noch nicht nachgesehen)? Solange bietet die App kein eigenes Backup-Passwort an. */
+export const isCloudSetupPending = () => isCloudOffered() || (canSetUp() && !getCloudContext().config && state.remote === undefined);
 
 export function renderGithubCloud() {
-  const offered = state.busy || isOffered();
-  show('githubCloud', offered);
+  show('githubCloud', isCloudOffered());
   show('githubCloudDone', state.done && store.cloudActive);
   byId('btnGithubCloud').disabled = state.busy;
   byId('btnGithubCloudSkip').disabled = state.busy;
@@ -47,19 +49,23 @@ export function renderGithubCloud() {
   byId('githubCloudDoneData').textContent = plural(store.sessions.length, 'Eintrag', 'Einträge');
   show('githubCloudDoneCalendar', store.appointmentsEnabled);
   show('githubCloudDoneBackup', store.githubStore.backup);
-  if (canSetUp() && state.remote === undefined && !state.loading) load();
+  loadCloudOffer();
 }
 
-async function load() {
-  const mine = state; // nach dem Trennen gilt ein neuer Stand
-  mine.loading = true;
+/** Einmal nachsehen, ob im Repo eine Cloud-Einrichtung liegt */
+export async function loadCloudOffer() {
+  if (canSetUp() && state.remote === undefined && !state.loading) state.loading = load(state);
+  await state.loading;
+}
+
+async function load(mine) { // nach dem Trennen gilt ein neuer Stand
   try {
     mine.remote = await runGithub(readCloudConfig);
   } catch (err) {
     if (!(err instanceof GithubError)) console.error('GitHub-Ablage:', err);
     mine.remote = null; // Grund steht schon bei der Verbindung; „Verbindung testen“ sieht erneut nach
   }
-  mine.loading = false;
+  mine.loading = null;
   renderPage();
 }
 
@@ -67,6 +73,11 @@ async function load() {
 export function resetGithubCloud() {
   state = { ...EMPTY };
   clearInputs();
+}
+
+/** „Fertig eingerichtet“ gilt nur, bis die Seite verlassen wird */
+export function resetGithubCloudDone() {
+  state.done = false;
 }
 
 function clearInputs() {
@@ -96,12 +107,15 @@ async function onSubmit(e) {
   renderPage();
 }
 
-export function bindGithubCloud(render) {
+/** render: Seite neu zeichnen; skipped: „Ohne Cloud weiter“ */
+export function bindGithubCloud({ render, skipped }) {
   renderPage = render;
+  onSkipped = skipped;
   byId('githubCloud').addEventListener('submit', onSubmit);
   byId('btnGithubCloudSkip').addEventListener('click', () => {
     state.skipped = true;
     renderPage();
+    onSkipped();
   });
   byId('btnGithubCloudHome').addEventListener('click', () => {
     state.done = false;

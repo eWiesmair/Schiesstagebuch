@@ -62,10 +62,10 @@ Handy / PC (App im Browser)                                Eigenes Firebase-Proj
 | `src/js/core/cloudPlan.js` | Abgleich-Dialog: Posten je Art (`planCloudDialog`), gleiche Inhalte (`settleEqualConflicts`), Auswahl umsetzen (`resolveCloudSelection`) | rein |
 | `src/js/core/cloudSync.js` | Vergleich (`compareSyncState`, wartende `waitingKeys`), Lesezeiger (`planCloudRead`, `nextReadCursor`), Einspielen (`planRemoteApply`), Hochlade-Plan, Entscheidung Auto-Abgleich | rein |
 | `src/js/core/db.js` | IndexedDB; Journal nach jeder Änderung (nur betroffene Datensätze); `dbReadSyncState`, `dbGetJournal`, `dbApplyRemoteChanges`, `dbMarkSynced`, `dbKeepLocal`, `onJournalChange` | IndexedDB |
-| `src/js/ui/cloud.js` | Abschnitt „Cloud-Abgleich“: Einrichtung, Sync-Passwort ändern, Abmelden, Projekt entfernen | DOM |
+| `src/js/ui/cloud.js` | Seite Verbindungen → „Cloud“: Einrichtung, Sync-Passwort ändern, Abmelden, Projekt entfernen | DOM |
 | `src/js/ui/cloudSync.js` | „Jetzt abgleichen“, automatischer Abgleich, Cloud neu aufbauen, Status-Symbol, „Cloud-Stand prüfen“ | DOM |
 | `src/js/ui/dbView.js` | Anzeige „Gespeicherte Daten“ und Vergleich lokal ↔ Cloud (Seite Datenbank) | DOM |
-| `src/views/backup.html` | Oberfläche (Abschnitte `#backupCloud`, `#backupDb…`) | – |
+| `src/views/backup.html` | Oberfläche (Abschnitte `#connCloud`, `#backupCloud`, `#backupDb…`) | – |
 
 Reine Module (`core/`) sind per Vitest getestet; Netz/Oberfläche per Emulator (Abschnitt 14).
 
@@ -316,7 +316,7 @@ Voraussetzungen: Häkchen „Automatisch abgleichen“ an (Meta `cloudAutoSync`)
   verpackt denselben Datenschlüssel mit neuem Salz) → `replaceKeyring` (Transaktion: nur wenn `wrapped` seit dem Lesen
   unverändert, sonst Hinweis „inzwischen auf einem anderen Gerät geändert“). Datensätze bleiben unberührt; Geräte mit
   entsperrtem Schlüssel arbeiten weiter, nur ein neues Entsperren braucht das neue Passwort.
-- **Cloud-Daten löschen und neu hochladen** (`startCloudReupload`, Rückfrage): `deleteAllRecords` (alle Dokumente unter
+- **Cloud neu aufbauen** (`startCloudReupload`, Rückfrage): `deleteAllRecords` (alle Dokumente unter
   `records`, in Stapeln zu 400; der Schlüsselbund bleibt) → `dbClearSyncedMarks` (entfernt `y` in allen Journal-Zeilen:
   alles gilt als nicht abgeglichen; Löschungen nie abgeglichener Datensätze entfallen) → Lesezeiger/`cloudSync`-Meta
   verwerfen → voller Abgleich (`executeSync`) lädt alles hoch. Andere Geräte: gleiche Stände gelten als gleich; nur
@@ -388,7 +388,7 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
   `updatedAt` ≤ jetzt + 5 min (falsch gestellte Geräte-Uhr); `enc` < 700.000 Zeichen.
 - **Ändern** nur mit **neuerem** `updatedAt` und **nicht kleinerer** `schemaVersion` → Schutz vor veralteten Ständen
   und älteren App-Versionen (die Basis-Prüfung „beide geändert“ macht die App selbst per Transaktion, 8.2 Schritt 5;
-  keine Regeländerung nötig). Löschen von Dokumenten erlaubt dem Besitzer (die App löscht nur bei „Cloud-Daten löschen und neu hochladen“, sonst schreibt sie
+  keine Regeländerung nötig). Löschen von Dokumenten erlaubt dem Besitzer (die App löscht nur bei „Cloud neu aufbauen“, sonst schreibt sie
   Grabsteine).
 - **Regelprüfung** (`probeRules`): 1. eigener Schlüsselbund lesbar (sonst `missing`), 2. fremder Bereich
   (`users/stb-regelpruefung`) gesperrt und 3. absichtlich ungültiger Datensatz abgelehnt (sonst `too-open`).
@@ -399,22 +399,23 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
 ## 11. Oberfläche (Einstellungen)
 
 - Seite „Cloud-Abgleich“ (`#backupCloud`) unter „Daten & Sicherung“; die Zeile dort zeigt den letzten Abgleich bzw. den offenen Schritt.
-  Status-Symbol und Geräte-Link öffnen die Seite (`switchView('backup:cloud')`). „Jetzt sichern“ (`ui/dataPage.js`) stößt denselben Abgleich an (`syncNow`).
-- **„Cloud-Abgleich“** (`#backupCloud`): je Schritt ein Formular (`#cloudStepConfig`, `…Login`, `…Rules`, `…Create`, `…Unlock`, `…Ready`).
-  In `ready`: **„Jetzt abgleichen“** (`#btnCloudSync`), Stand (`#cloudSyncInfo`: „Zuletzt abgeglichen …“,
-  „N Änderungen ausstehend“, „offline – Abgleich folgt bei Verbindung“), Ergebnis (`#cloudSyncResult`), Häkchen
-  „Automatisch abgleichen“ (`#inputCloudAutoSync`).
-- **Menüpunkte** (`#cloudMenu`, untereinander, beim Öffnen der Seite zugeklappt; sichtbar ab hinterlegtem Projekt):
-  „Cloud-Stand prüfen“ (`#backupDbCloud`, nur `ready`; `#btnCloudCompare`: Tabelle je Art lokal / Cloud / ↑ Hoch /
-  ↓ Herunter; liest nur die unverschlüsselten Zeitstempel, entschlüsselt nichts), „Weiteres Gerät verbinden“
-  (`#btnCloudDeviceLink`, Dialog), „Sync-Passwort ändern“ (`#cloudPassword`, nur `ready`), „Konto & Projekt“
+  Eingerichtet wird unter „Verbindungen“ → „Cloud“ (`#connCloud`, Nutzer 2026-12-29). Das Status-Symbol öffnet den Cloud-Abgleich, vor dem Ende der
+  Einrichtung die Verbindung; der Geräte-Link immer die Verbindung (`openSettings` in `ui/settingsLink.js`). „Jetzt sichern“ (`ui/dataPage.js`) stößt denselben Abgleich an (`syncNow`).
+- **„Cloud“** (`#connCloud`): je Schritt ein Formular (`#cloudStepConfig`, `…Login`, `…Rules`, `…Create`, `…Unlock`). Nach dem letzten Schritt
+  öffnet die App „Cloud-Abgleich“.
+- **„Cloud-Abgleich“** (`#backupCloud`): vor der Einrichtung nur der Weg dorthin (`#cloudSetup`), in `ready` (`#cloudStepReady`): **„Jetzt abgleichen“** (`#btnCloudSync`), Stand (`#cloudSyncInfo`: „Zuletzt abgeglichen …“,
+  „N Änderungen ausstehend“, „offline – Abgleich folgt bei Verbindung“), Ergebnis (`#cloudSyncResult`), Schalter
+  „Automatisch abgleichen“ (`#inputCloudAutoSync`), „Cloud-Stand prüfen“ (`#backupDbCloud`, zugeklappt; `#btnCloudCompare`: Tabelle je Art lokal / Cloud /
+  ↑ Hoch / ↓ Herunter; liest nur die unverschlüsselten Zeitstempel, entschlüsselt nichts).
+- **Menüpunkte** der Verbindung (`#cloudMenu`, beim Öffnen der Seite zugeklappt; sichtbar ab hinterlegtem Projekt): „Weiteres Gerät verbinden“
+  (`#btnCloudDeviceLink`, Dialog), „Sync-Passwort ändern“ (`#cloudPassword`, nur `ready`), „Konto und Projekt“
   (`#cloudStatus`: Projekt, Benutzer, Abmelden, Projekt entfernen).
-- **„Cloud-Daten löschen und neu hochladen“** (`#btnCloudReupload`) steht ganz unten in einer eigenen Karte (nur im Schritt `ready`, Rückfrage per
+- **„Cloud neu aufbauen“** (`#btnCloudReupload`) steht ganz unten in einer eigenen Karte (nur im Schritt `ready`, Rückfrage per
   Dialog; Abschnitt 8.6).
 - **Daten dieses Geräts** stehen auf der Seite „Dieses Gerät“ (`#backupDevice`): „Gespeicherte Daten“ (`#backupDbLocal`, Kurzinfo: Anzahl Datensätze)
   und „Speicher“ (`#backupDbStorage`, Kurzinfo: geschützt/nicht geschützt).
 - **Status-Symbol im App-Kopf** (`#syncBadge`, `describeSyncBadge` in `core/cloudSync.js`, `renderSyncBadge` in `ui/cloudSync.js`; nur mit
-  gespeicherter Konfiguration und nicht über `file://`; Tippen → Einstellungen mit geöffnetem Cloud-Abgleich):
+  gespeicherter Konfiguration und nicht über `file://`; Tippen → Cloud-Abgleich bzw. offene Einrichtung):
   Wolke, Zustand nur über die Farbe, keine Zahlen (Nutzer 2026-12-25; Anzahl und nächster Schritt im Titel):
   grün synchron · gelb ausstehend oder noch nicht abgeglichen, pulsiert beim Abgleichen · grau durchgestrichen offline bzw. Cloud nicht
   erreichbar (normal, kein Fehler; Abgleich folgt automatisch) · rot Handlung nötig (Datensätze warten auf eine Entscheidung (8.8),
@@ -490,7 +491,7 @@ sich selbst ein Konto anlegen könnte. Kennung im Regeltext: `schiesstagebuch-re
 | B | Abgleich-Dialog: keine automatische Entscheidung bei Strittigem, Basis `c`, Prüfung vor dem Hochladen, rote Wolke (Abschnitt 8.8) | ✅ |
 | B-Rest | gleichnamige Stammdaten zusammenführen statt überspringen; Timer „alle 5 min“; Wiederholen mit wachsendem Abstand | offen |
 | B | Backup-Erinnerung getrennt vom Cloud-Abgleich: Cloud zählt **nicht** als Backup; mit Cloud höchstens monatlich, ohne Cloud 14 Tage/5 Änderungen, Zählung über alle Daten (Journal), Schalter je Gerät (`core/storage.js`, `ui/backupReminder.js`) | ✅ |
-| C | „Sync-Passwort ändern“, „Cloud-Daten löschen und neu hochladen“ (Abschnitt 8.6) | ✅ |
+| C | „Sync-Passwort ändern“, „Cloud neu aufbauen“ (Abschnitt 8.6) | ✅ |
 | C | „Weiteres Gerät verbinden“ (Link/QR, Abschnitt 8.7) | ✅ |
 | D (optional) | Live-Abgleich (volles SDK) | offen |
 

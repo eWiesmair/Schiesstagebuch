@@ -33,6 +33,7 @@ export const store = {
   backupReminderEnabled: true, // Einstellungen: Backup-Erinnerung anzeigen (je Gerät, Meta backupReminderEnabled)
   changedSinceBackup: null, // Datensätze seit dem letzten Backup laut Änderungsprotokoll (null = noch nicht gezählt)
   githubStore: EMPTY_GITHUB_STORE, // GitHub-Ablage dieses Geräts (Meta githubStore, core/githubStore.js)
+  cloudStep: 'config',      // Schritt der Cloud-Einrichtung (core/cloudSetup.js getCloudStep), für die Zeile „Verbindungen“
   cloudActive: false,       // Cloud-Abgleich auf diesem Gerät eingerichtet (Konfiguration + Schlüssel)? Bestimmt die Backup-Erinnerung
   isDirty: false,           // Ungespeicherte Änderungen im Editor?
   storagePersisted: null,   // true = Browser löscht die Daten nicht von selbst

@@ -1,5 +1,5 @@
 // GitHub-Ablage: Verbindung dieses Geräts (Meta githubStore), Kalender von dort lesen, Hinweis-Symbol bei ungültigem Schlüssel.
-// Regeln und Zugriff: core/githubStore.js; Einstellungen-Seite: ui/githubPage.js.
+// Regeln und Zugriff: core/githubStore.js; Einstellungen-Seiten: ui/githubPage.js (Verbindung), ui/githubBackupCard.js, ui/githubCalendar.js.
 import { dbGetMeta } from '../core/db.js';
 import {
   CALENDAR_FILE, connectRepo, createGithubClient, describeGithubProblem, EMPTY_GITHUB_STORE, GITHUB_STORE_META_KEY, GithubError, hasSchedule,
@@ -8,7 +8,7 @@ import {
 import { store } from '../store.js';
 import { registerHeaderHint, renderHeaderHints } from './headerHints.js';
 import { persist } from './persist.js';
-import { switchView } from './router.js';
+import { openSettings } from './settingsLink.js';
 
 export async function loadGithubStore() {
   store.githubStore = sanitizeGithubStore(await dbGetMeta(GITHUB_STORE_META_KEY, null));
@@ -85,6 +85,6 @@ export function bindGithubHint() {
   registerHeaderHint({
     id: 'github', icon: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M17 6l3 3M15 8l2 2"/>',
     check: () => describeGithubProblem(store.githubStore.problem),
-    open: () => switchView('backup:github')
+    open: () => openSettings('conn-github')
   });
 }

@@ -243,7 +243,9 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   beim Öffnen der App, wenn der Stand älter als 6 Stunden ist. Lässt der Kalender-Server das Laden im Browser nicht zu: Datei
   herunterladen und wählen, oder über das eigene Repo bei **GitHub** von selbst holen. „Auftrag für die KI“ erklärt ihr die Schreibweise und die Kürzel der Stände. Die geholten Termine bleiben auf
   dem Gerät (`appointmentsCache`)
-- **GitHub-Ablage** (Einstellungen → Daten & Sicherung → GitHub, anfangs aus, Einrichtung: [docs/GitHub-Ablage.md](docs/GitHub-Ablage.md)) – eigenes privates
+- **Verbindungen** – Einstellungen → Verbindungen: GitHub und Cloud einmal einrichten, prüfen und trennen, dazu je eine Anleitung.
+  Verwendet werden sie dort, wo sie wirken: Daten & Sicherung → GitHub-Backup und Cloud-Abgleich, Funktionen → Termine
+- **GitHub-Ablage** (Einstellungen → Verbindungen → GitHub, anfangs aus, Einrichtung: [docs/GitHub-Ablage.md](docs/GitHub-Ablage.md)) – eigenes privates
   Repo des Nutzers: Ein Zeitplan holt dort einmal am Tag den Kalender, die App liest ihn beim Öffnen, wenn ihr Stand älter als 6 Stunden
   ist. „Aktualisieren“ bei den Terminen lässt GitHub sofort holen, Neues erscheint von selbst. Repo und Schlüssel bleiben auf dem Gerät (`githubStore`), öffentliche Repos werden abgelehnt.
   **Backup dorthin** von selbst nach Änderungen, höchstens einmal am Tag, dazu „Jetzt sichern“; frühere Stände stehen unter „Wiederherstellen“ (öffnen den Abgleich-Dialog).
@@ -278,7 +280,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Cloud, Backup, Stammdaten-Datei – wandelt die App von selbst um (gleiche Scheiben zusammengelegt, `core/scoringSplit.js`) und zeigt einmal eine Übersicht.
   **Neue App startet leer:** Es werden keine Wertungsmodi oder Scheiben mehr automatisch angelegt (nichts zum Abgleichen,
   nach dem Löschen der Browserdaten überschreibt nichts den Cloud-Stand). Solange nichts angelegt ist, steht statt der
-  Startseite die Auswahl **„Willkommen“**: mit GitHub oder Firebase verbinden, Backup-Datei öffnen, mit Vorlage starten (s. u.), Demo-Daten
+  Startseite die Auswahl **„Willkommen“**: mit GitHub oder der Cloud verbinden, Backup-Datei öffnen, mit Vorlage starten (s. u.), Demo-Daten
   ansehen oder „Leer starten“ (gilt bis zum nächsten Öffnen; sie kommt wieder, solange nichts angelegt ist). Erfassen geht auch ohne (Ringe 0–10). Treffer-Links nutzen ohne eigene Scheibe der Art
   die eingebaute Vorlage (nur im Eintrag). Bestehende Wertungsmodi und Scheiben bleiben unverändert.
   Ältere Wertungsmodi und Einträge (Art der Zielscheibe + Höchstwert) werden der passenden Vorlage zugeordnet;
@@ -431,9 +433,9 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
 - **Einstellungen – Aufbau:** **Übersicht** mit einer Zeile je Bereich (Funktionen, Startseite, Daten & Sicherung, Über die App; Kurzinfo als
   Pille, z. B. „Gesichert“, „Backup fällig“) und je Bereich eine **Unterseite** mit Zurück-Knopf (auch Android-Zurück); lange Erklärungen
   (MantisX, Termine, KI-Auswertung) stehen hinter einem ⓘ auf einer eigenen Info-Seite.
-- **Cloud-Abgleich** – Einstellungen → Daten & Sicherung → Cloud-Abgleich: **eigenes, kostenloses Firebase-Projekt**
+- **Cloud-Abgleich** – Einstellungen → Verbindungen → Cloud: **eigenes, kostenloses Firebase-Projekt**
   verbinden, anmelden, Sicherheitsregeln prüfen, Sync-Passwort festlegen (Ende-zu-Ende-verschlüsselt; nur
-  Webseite/installierte App). **„Jetzt abgleichen“** lädt Änderungen hoch und zeigt im **Abgleich-Dialog**, was aus der
+  Webseite/installierte App). Unter Daten & Sicherung → Cloud-Abgleich: **„Jetzt abgleichen“** lädt Änderungen hoch und zeigt im **Abgleich-Dialog**, was aus der
   Cloud kommt (je Datenart; Häkchen = Cloud-Stand, ohne Häkchen gilt der Stand dieses Geräts überall). **Keine
   automatische Entscheidung bei Strittigem:** auf zwei Geräten geändert oder anderswo gelöscht → wartet (rote Wolke im
   App-Kopf, Hinweis einmal je Sitzung); Löschungen nie vorausgewählt (angehakt → Papierkorb). Vor dem Hochladen prüft
@@ -443,14 +445,14 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   besteht und beim Zurückkehren in die App (beides höchstens alle 2 min); nach dem Speichern werden die Änderungen nach ~2 s
   hochgeladen; automatisch gelesen werden nur die seit dem letzten Abgleich geänderten Datensätze („Jetzt abgleichen“
   und spätestens alle 7 Tage: alle). Offline wird nur lokal gespeichert und später abgeglichen; noch nicht hochgeladene
-  Änderungen stehen unter „Jetzt abgleichen“. Im eingerichteten Zustand: **Sync-Passwort ändern**; **Cloud-Daten
-  löschen und neu hochladen** (für einen fehlerhaften Cloud-Stand) ganz unten. **Weiteres Gerät verbinden:** Link/QR-Code (nur Projekt-Konfiguration,
+  Änderungen stehen unter „Jetzt abgleichen“. **Cloud neu aufbauen** (für einen fehlerhaften Cloud-Stand) steht dort ganz unten,
+  **Sync-Passwort ändern** bei der Verbindung. **Weiteres Gerät verbinden:** Link/QR-Code (nur Projekt-Konfiguration,
   kein Passwort) am eingerichteten Gerät erzeugen, am anderen öffnen und bestätigen. **Wolke rechts oben im App-Kopf** (nur mit eingerichteter Cloud;
   grün = abgeglichen · gelb = Änderungen ausstehend oder noch nicht abgeglichen, pulsiert beim Abgleichen · rot = du bist gefragt:
   Entscheidung, Fehler, Hinweis oder Einrichtung offen · grau durchgestrichen = offline/nicht erreichbar, holt es nach; Tippen öffnet die Cloud-Einstellungen) ([Anleitung](docs/Firebase-Einrichtung.md),
   [Technik](docs/Firebase-Sync-Konzept.md))
-  Aufbau der Seite: „Jetzt abgleichen“ und „Automatisch abgleichen“, darunter die Menüpunkte (zugeklappt): **Cloud-Stand prüfen** (je Datenart Anzahl
-  lokal/Cloud und was hoch- bzw. heruntergeladen würde), **Weiteres Gerät verbinden** (QR/Link), **Sync-Passwort ändern**, **Konto & Projekt**
+  Aufbau: „Cloud-Abgleich“ zeigt „Jetzt abgleichen“, „Automatisch abgleichen“ und **Cloud-Stand prüfen** (je Datenart Anzahl lokal/Cloud und was
+  hoch- bzw. heruntergeladen würde); Verbindungen → Cloud zeigt **Weiteres Gerät verbinden** (QR/Link), **Sync-Passwort ändern**, **Konto und Projekt**
   (Abmelden, Projekt entfernen).
 
 ## Offline & Abhängigkeiten
@@ -602,6 +604,7 @@ src/
       shortCodes.js   Kürzel der Stammdaten: Vorschläge, Schlüssel der Karten bauen/lesen, Karten umbenennen
       ics.js          Kalenderdatei (.ics) lesen: Termine, Serien, Ausnahmen; appointments.js Titel der Termine verstehen, Auswahl, Eintrag dazu,
                       Kalender-Link, Auftrag für die KI; appointmentNote.js Angaben und Schlüssel aus der Notiz
+      connections.js  Kurzinfo der Zeile „Verbindungen“ (Anzahl aktiv, „Bitte prüfen“)
       dataStatus.js   Zustand der Sicherung in Worten (Karte und Pille „Daten & Sicherung“)
       githubBackup.js GitHub-Ablage: Backup-Datei packen, verschlüsseln und lesen, Fälligkeit
       githubStore.js  GitHub-Ablage: Zugriff auf das private Repo (REST-API), Zeitplan-Datei, Fehlertexte
@@ -627,9 +630,12 @@ src/
                       dopeCardExport (Tafel als Bild/Druck), dope (Messpunkte), truing (Abgleich), weatherDialog (Wetter per Knopf),
                       watchCopy (Einstellungen › Funktionen › Garmin › Ballistik: „Für Uhr kopieren“)
       appointments.js Termine: holen (Link, Datei), Startseite, Liste, einzelner Termin, Eintrag starten, Einstellungen
-      githubStore.js  GitHub-Ablage: Verbindung des Geräts, Kalender lesen, Hinweis-Symbol; githubPage.js Seite in den Einstellungen;
-                      githubBackup.js sichern und Stände öffnen, githubBackupCard.js Karte „Backup“;
+      githubStore.js  GitHub-Ablage: Verbindung des Geräts, Kalender lesen, Hinweis-Symbol; githubPage.js Seite Verbindungen → GitHub;
+                      githubBackup.js sichern und Stände öffnen, githubBackupCard.js Seite „GitHub-Backup“;
+                      githubCalendar.js Termine → „Von selbst“ (Schalter, Zeitplan);
                       githubCloud.js neues Gerät einrichten (Firebase-Projekt aus dem Repo)
+      connections.js  Kurzinfos zu GitHub und Cloud (Übersicht, Verbindungen); settingsLink.js springt auf eine Einstellungsseite und merkt sich,
+                      woher man kam („Zurück“)
       master.js       Stammdaten-Ansicht (Einstieg)
       itemPage.js     Datensatz-Seite: Details, Bearbeiten, Zurück/Rückfrage, „Verwendet in“ (Arten melden sich mit registerRecordKind an)
       master/         common (Listenzeile, Löschen), weapons, maintenance (Wartung der Waffe: Karte, Fenster, Formular-Felder), optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), combos (Kombinationen + Kontrolltabelle), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, cards (Scheibenkarten), cardPrint (Karten wählen, Vorschau, drucken), codes (Kürzel), people, ranges, ammo (Munition); Auswahl der Munition im Editor: ui/ammo.js

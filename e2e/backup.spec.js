@@ -4,7 +4,8 @@ import { captureHits, expect, expectDbCounts, goHome, saveSession, featureRow, f
 // Bereich → Seite der Einstellungen
 const PAGE_OF = {
   backupFeatures: 'features', settingsData: 'data', settingsRestore: 'restore', backupTrash: 'trash', backupDevice: 'device',
-  backupCloud: 'cloud', settingsGithub: 'github', backupJson: 'file', settingsShare: 'share', aboutCard: 'about'
+  backupCloud: 'cloud', settingsGithub: 'github', backupJson: 'file', settingsShare: 'share',
+  settingsConnections: 'connections', connGithub: 'conn-github', connCloud: 'conn-cloud', aboutCard: 'about'
 };
 
 async function openBackup(page) {
@@ -42,7 +43,8 @@ test('Einstellungen: Übersicht mit Kurzinfo, Unterseiten mit Zurück', async ({
   await visible(page, 'settingsHub');
   await expect(page.locator('#settingsPageHeader')).toBeHidden();
   for (const id of Object.keys(PAGE_OF)) await expect(page.locator(`#${id}`)).toBeHidden();
-  await expect(page.locator('#settingsHub [data-settings-page]')).toHaveCount(4); // Funktionen, Startseite, Daten & Sicherung, Über die App
+  await expect(page.locator('#settingsHub [data-settings-page]')).toHaveCount(5); // Funktionen, Startseite, Daten & Sicherung, Verbindungen, Über die App
+  await expect(page.locator('#settingsRow-connections [data-hub-summary]')).toBeHidden(); // nichts verbunden
   await expect(page.locator('#settingsRow-about [data-hub-summary]')).toHaveText('Nicht geprüft');
 
   // Daten & Sicherung: Zustand, zwei Knöpfe, darunter die Orte der Daten
@@ -189,9 +191,13 @@ test('Start: entfernt Reste des früheren Direkt-Sync und von „Nach dem Speich
 test('Cloud-Abgleich: als lokale Datei nur Hinweis (Einrichtung über die Webseite)', async ({ page }) => {
   await openBackup(page);
   await openSection(page, 'backupCloud');
-  await visible(page, 'cloudUnavailable');
+  await expect(page.locator('#cloudSetupTitle')).toHaveText('Hier nicht verfügbar');
+  await expect(page.locator('#btnCloudSetup')).toBeHidden();
+  await expect(page.locator('#cloudStepReady')).toBeHidden();
   await expect(page.locator('#cleanupCloud')).toBeHidden(); // Cloud-Daten löschen nur bei eingerichteter Cloud
-  for (const id of ['cloudMenu', 'cloudStatus', 'cloudStepConfig', 'cloudStepLogin', 'cloudStepRules', 'cloudStepCreate', 'cloudStepUnlock', 'cloudStepReady']) {
+  await openSection(page, 'connCloud');
+  await visible(page, 'cloudUnavailable');
+  for (const id of ['cloudIntro', 'cloudConnected', 'cloudUses', 'cloudMenu', 'cloudStatus', 'cloudStepConfig', 'cloudStepLogin', 'cloudStepRules', 'cloudStepCreate', 'cloudStepUnlock']) {
     await expect(page.locator(`#${id}`)).toBeHidden();
   }
 });

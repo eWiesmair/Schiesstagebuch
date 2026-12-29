@@ -36,7 +36,7 @@ export function setSectionSummary(sectionId, text, tone = '') {
     Object.values(SUMMARY_TONES).flat().forEach(cls => el.classList.toggle(cls, active.includes(cls)));
   };
   fill(document.querySelector(`[aria-controls="${sectionId}Body"] .collapse-summary`)); // nur der eigene Kopf, nicht der eines Unterpunkts
-  fill(document.querySelector(`[data-hub-summary="${sectionId}"]`));
+  document.querySelectorAll(`[data-hub-summary="${sectionId}"]`).forEach(fill); // z. B. Cloud: Zeile und „Verwendet für“
 }
 
 // Alle Klapp-Knöpfe einer Ansicht verbinden (z. B. '#viewMaster').

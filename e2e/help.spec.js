@@ -1,5 +1,5 @@
 // Hilfe: Anleitung und Schnittstelle an jeder Funktion, Zurück führt dorthin, woher man kam (Nutzer 2026-12-29)
-import { expect, openFeature, openSettingsPage, test, visible } from './helpers.js';
+import { expect, goHome, openFeature, openSettingsPage, test, visible } from './helpers.js';
 
 const title = (page) => page.locator('#settingsPageTitle');
 const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
@@ -20,7 +20,7 @@ test('Jede Funktion führt zu ihrer Hilfe und zurück', async ({ page }) => {
   await page.locator('#toggleBallistics').check({ force: true }); // sonst fehlt Garmin → Ballistik
   for (const [id, name, pages] of FEATURES) {
     await openFeature(page, id);
-    const rows = page.locator(`#${id} [data-settings-page]`);
+    const rows = page.locator(`#${id} [data-settings-page^="info-"], #${id} [data-settings-page^="api-"]`);
     await expect(rows).toHaveCount(pages.length);
     for (const [i, heading] of pages.entries()) {
       await rows.nth(i).click();
@@ -29,6 +29,38 @@ test('Jede Funktion führt zu ihrer Hilfe und zurück', async ({ page }) => {
       await page.click('#btnSettingsBack');
       await expect(title(page)).toHaveText(name);
     }
+  }
+});
+
+test('Verbindungen: jede Seite führt zu ihrer Anleitung, „Zurück“ läuft nicht im Kreis', async ({ page }) => {
+  for (const [key, name, heading] of [
+    ['connections', 'Verbindungen', 'Anleitung: Verbindungen'], ['conn-github', 'GitHub', 'Anleitung: GitHub'], ['conn-cloud', 'Cloud', 'Anleitung: Cloud'],
+    ['github', 'GitHub-Backup', 'Anleitung: GitHub'], ['cloud', 'Cloud-Abgleich', 'Anleitung: Cloud']
+  ]) {
+    await openSettingsPage(page, key);
+    await expect(title(page)).toHaveText(name);
+    expect(await fits(page), name).toBe(true);
+    await page.locator('#settingsPages > section:not(.hidden) [data-settings-page^="info-"]').click();
+    await expect(title(page)).toHaveText(heading);
+    expect(await fits(page), heading).toBe(true);
+    await page.click('#btnSettingsBack');
+    await expect(title(page)).toHaveText(name);
+  }
+  // Vom Backup zur Verbindung, dort in die Anleitung und Schritt für Schritt zurück
+  await openSettingsPage(page, 'github');
+  await page.click('#btnBackupConnect');
+  await page.click('#connGithub [data-settings-page="info-github"]');
+  for (const name of ['GitHub', 'GitHub-Backup', 'Daten & Sicherung']) {
+    await page.click('#btnSettingsBack');
+    await expect(title(page)).toHaveText(name);
+  }
+  // Vom Startbildschirm aus führt „Zurück“ wieder dorthin
+  await goHome(page);
+  if (await page.locator('#btnWelcomeGithub').isVisible()) {
+    await page.click('#btnWelcomeGithub');
+    await expect(title(page)).toHaveText('GitHub');
+    await page.click('#btnSettingsBack');
+    await visible(page, 'homeWelcome');
   }
 });
 

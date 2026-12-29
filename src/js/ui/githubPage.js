@@ -1,64 +1,74 @@
-// Einstellungen → Daten & Sicherung → GitHub: privates Repo verbinden, Termine von dort holen, Zeitplan anlegen (core/githubStore.js).
+// Einstellungen → Verbindungen → GitHub: privates Repo und Schlüssel eintragen, prüfen, trennen (core/githubStore.js).
+// Verwendet wird die Verbindung beim Backup (ui/githubBackupCard.js) und bei den Terminen (ui/githubCalendar.js).
 import {
-  describeGithubProblem, GithubError, isGithubToken, NEW_REPO_URL, NEW_TOKEN_URL, newScheduleUrl, parseRepo, SCHEDULE_TEXT
+  describeGithubProblem, GithubError, isGithubToken, NEW_REPO_URL, NEW_TOKEN_URL, parseRepo
 } from '../core/githubStore.js';
 import { store } from '../store.js';
-import { formatWhen } from '../core/format.js';
-import { copyText } from './about.js';
-import { calendarStatusText, fetchAppointments, renderFetchButton } from './appointments.js';
-import { setSectionSummary } from './collapsible.js';
+import { renderConnectionSummaries } from './connections.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { bindGithubBackupEvents, refreshGithubBackup, renderGithubBackup, resetGithubBackup } from './githubBackupCard.js';
-import { bindGithubCloud, isCloudSetupPending, renderGithubCloud, resetGithubCloud, shareCloudConfig } from './githubCloud.js';
+import { bindGithubCalendar, refreshGithubCalendar, renderGithubCalendar } from './githubCalendar.js';
 import {
-  bindGithubHint, checkGithub, checkSchedule, connectGithub, disconnectGithub, isGithubCalendarOn, isGithubConnected, saveGithubStore
-} from './githubStore.js';
+  bindGithubCloud, isCloudSetupPending, loadCloudOffer, renderGithubCloud, resetGithubCloud, resetGithubCloudDone, shareCloudConfig
+} from './githubCloud.js';
+import { bindGithubHint, checkGithub, checkSchedule, connectGithub, disconnectGithub, isGithubConnected } from './githubStore.js';
 import { switchView } from './router.js';
+import { forgetOrigin, settingsOrigin } from './settingsLink.js';
+
+const PAGE = 'conn-github';
 
 let busy = false;
+let editing = false; // „Schlüssel ändern“ getippt
 let message = { text: '', bad: false }; // Ergebnis der letzten Prüfung
 
 const show = (id, visible) => byId(id).classList.toggle('hidden', !visible);
+const tone = (color) => `text-xs font-semibold leading-snug ${color}`;
 
-/** Pille der Zeile „GitHub“ unter „Daten & Sicherung“: letztes Backup, sonst Zustand der Verbindung */
-export function renderGithubSummary() {
-  const { problem, backup, backupAt } = store.githubStore;
-  if (!isGithubConnected()) setSectionSummary('settingsGithub', 'Aus');
-  else if (problem) setSectionSummary('settingsGithub', 'Bitte prüfen', 'warn');
-  else setSectionSummary('settingsGithub', backup && backupAt ? formatWhen(backupAt) : 'Verbunden', 'ok');
+/** Beide Seiten zu GitHub: Verbindung und Backup */
+export function renderGithubPage() {
+  renderConnection();
+  renderGithubCloud();
+  renderGithubBackup();
+  renderConnectionSummaries();
 }
 
-export function renderGithubPage() {
-  const { repo, calendar, scheduled, problem } = store.githubStore;
+function renderConnection() {
+  const { repo, problem } = store.githubStore;
   const connected = isGithubConnected();
-  renderGithubSummary();
-  // Läuft alles, steht die Verbindung unten; oben nur beim Einrichten und wenn sie Hilfe braucht
-  byId('githubForm').classList.toggle('order-last', connected && !problem && !isCloudSetupPending());
+  const pending = isCloudSetupPending();
+  const formOpen = !connected || editing || Boolean(problem);
   show('githubSteps', !connected);
-  if (byId('inputGithubRepo') !== document.activeElement && (connected || !byId('inputGithubRepo').value)) byId('inputGithubRepo').value = repo;
-  byId('inputGithubToken').placeholder = connected ? 'Gespeichert – zum Ändern neuen einfügen' : 'github_pat_…';
-  byId('btnGithubConnectText').textContent = connected ? 'Verbindung testen' : 'Verbinden';
-  byId('btnGithubConnect').disabled = busy;
-  show('btnGithubDisconnect', connected);
-  const text = message.text || describeGithubProblem(problem) || (connected ? 'Verbunden · privat' : '');
-  const bad = message.text ? message.bad : Boolean(problem);
-  byId('githubStatus').textContent = busy ? 'Bitte warten …' : text;
-  byId('githubStatus').className = `text-xs font-semibold leading-snug ${busy ? 'text-slate-400' : bad ? 'text-amber-300' : 'text-emerald-300'}`;
 
-  renderGithubCloud();
-  show('githubCalendar', connected && !isCloudSetupPending());
-  byId('toggleGithubCalendar').checked = calendar;
-  const on = calendar && store.appointmentsEnabled;
-  const { url } = store.calendarSource; // ohne Link zeigt die App, was als termine.ics im Repo liegt
-  show('githubCalendarOff', calendar && !store.appointmentsEnabled);
-  show('githubSchedule', on && Boolean(url) && !scheduled);
-  if (connected) byId('githubScheduleLink').href = newScheduleUrl(repo);
-  show('githubCalendarReady', on && (scheduled || !url));
-  show('githubCalendarNoLink', on && !url);
-  byId('githubCalendarStatus').textContent = calendarStatusText();
-  renderFetchButton(byId('btnGithubFetch'), 'Termine holen');
-  renderGithubBackup();
+  // Steht unten schon, woran es liegt, bleibt der Hinweis in der Karte weg
+  show('githubConnected', connected);
+  const failed = formOpen && message.bad;
+  byId('githubStatus').textContent = !connected ? '' : busy && !formOpen ? 'Bitte warten …' : failed ? 'Bitte prüfen'
+    : describeGithubProblem(problem) || (message.bad && message.text) || 'Verbunden · privat';
+  byId('githubStatus').className = tone(busy && !formOpen ? 'text-slate-400' : failed || problem || message.bad ? 'text-amber-300' : 'text-emerald-300');
+  byId('githubRepoInfo').textContent = `Privates Repo: ${repo}`;
+  byId('btnGithubTest').disabled = busy;
+  show('btnGithubEdit', !formOpen);
+
+  show('githubForm', formOpen);
+  byId('githubFormTitle').textContent = connected ? 'Neuen Schlüssel eintragen' : '3. Eintragen';
+  if (byId('inputGithubRepo') !== document.activeElement && (connected || !byId('inputGithubRepo').value)) byId('inputGithubRepo').value = repo;
+  byId('inputGithubToken').placeholder = 'github_pat_…';
+  byId('btnGithubConnect').disabled = busy;
+  show('githubRenewToken', connected);
+  const formText = !formOpen ? '' : busy ? 'Bitte warten …' : message.text;
+  byId('githubFormStatus').textContent = formText;
+  byId('githubFormStatus').className = `${tone(busy ? 'text-slate-400' : 'text-amber-300')}${formText ? '' : ' hidden'}`;
+
+  show('githubUses', connected && !pending);
+  show('githubLeave', connected && !pending);
+}
+
+/** Seite geöffnet: Formular und „Fertig eingerichtet“ vom letzten Mal nicht mehr zeigen */
+export function openGithubConnection() {
+  editing = false;
+  if (!busy) message = { text: '', bad: false };
+  resetGithubCloudDone();
 }
 
 // Eine Anfrage nach der anderen; liefert true, wenn sie geklappt hat
@@ -69,6 +79,7 @@ async function request(action) {
   renderGithubPage();
   try {
     await action();
+    editing = false;
     return true;
   } catch (err) {
     if (!(err instanceof GithubError)) console.error('GitHub-Ablage:', err);
@@ -85,50 +96,70 @@ async function onConnect(e) {
   const repo = parseRepo(byId('inputGithubRepo').value);
   const field = byId('inputGithubToken');
   const typed = field.value.trim();
+  const known = isGithubConnected();
   const problem = !repo ? 'Bitte das Repo als „name/repo“ eintragen.'
-    : !typed && !(isGithubConnected() && repo === store.githubStore.repo) ? 'Bitte den GitHub-Schlüssel einfügen.'
+    : !typed && !(known && repo === store.githubStore.repo) ? 'Bitte den GitHub-Schlüssel einfügen.'
       : typed && !isGithubToken(typed) ? 'Das sieht nicht nach einem GitHub-Schlüssel aus (beginnt mit github_pat_).' : '';
   if (problem) {
     message = { text: problem, bad: true };
     renderGithubPage();
     return;
   }
+  if (!(await verify(() => (typed ? connectGithub({ repo, token: typed }) : checkGithub())))) return;
+  field.value = '';
+  byId('inputGithubRepo').value = store.githubStore.repo;
+  showToast('Mit GitHub verbunden');
+  if (!known) {
+    await loadCloudOffer();
+    continueSetup();
+  }
+  await refreshGithubCalendar({ quiet: true });
+}
+
+// Verbinden bzw. prüfen und gleich nachsehen, was im Repo liegt
+async function verify(connect) {
   const ok = await request(async () => {
-    if (typed) await connectGithub({ repo, token: typed }); else await checkGithub();
+    await connect();
     await checkSchedule();
     await shareCloudConfig();
     resetGithubCloud();
   });
-  if (!ok) return;
-  field.value = '';
-  byId('inputGithubRepo').value = store.githubStore.repo;
-  showToast('Mit GitHub verbunden');
-  await refreshGithubBackup();
-  await refreshCalendar({ quiet: true });
+  if (ok) refreshGithubBackup();
+  return ok;
 }
 
-// Termine gleich holen (legt dabei auch den Kalender-Link ab)
-async function refreshCalendar(options) {
-  if (isGithubCalendarOn() && store.appointmentsEnabled) await fetchAppointments(options);
-  renderGithubPage();
+async function onTest() {
+  if (!(await verify(checkGithub))) return;
+  showToast('Die Verbindung funktioniert');
+  await refreshGithubCalendar({ quiet: true });
 }
 
-async function onScheduleDone() {
-  if (!(await request(checkSchedule))) return;
-  if (!store.githubStore.scheduled) {
-    showToast('Der Zeitplan ist noch nicht im Repo.');
-    return;
-  }
-  await refreshCalendar();
+// Frisch verbunden: zurück zu der Funktion, von der man kam; vom Startbildschirm weiter zum Backup, um Daten zu holen.
+// Aus der Übersicht „Verbindungen“ und solange die Cloud angeboten wird, bleibt die Seite stehen.
+function continueSetup() {
+  if (store.activeView !== 'backup' || store.settingsPage !== PAGE || isCloudSetupPending()) return;
+  const origin = settingsOrigin(PAGE);
+  if (!origin || origin === 'backup:connections') return;
+  forgetOrigin(PAGE);
+  switchView(origin.startsWith('backup:') ? origin : 'backup:github');
 }
 
 export function bindGithubEvents() {
   bindGithubHint();
   bindGithubBackupEvents();
-  bindGithubCloud(renderGithubPage);
+  bindGithubCalendar();
+  bindGithubCloud({ render: renderGithubPage, skipped: continueSetup });
   byId('githubNewRepo').href = NEW_REPO_URL;
   byId('githubNewToken').href = NEW_TOKEN_URL;
+  byId('githubRenewToken').href = NEW_TOKEN_URL;
   byId('githubForm').addEventListener('submit', onConnect);
+  byId('btnGithubTest').addEventListener('click', onTest);
+  byId('btnGithubEdit').addEventListener('click', () => {
+    editing = true;
+    message = { text: '', bad: false };
+    renderGithubPage();
+    byId('inputGithubToken').focus();
+  });
   byId('btnGithubDisconnect').addEventListener('click', () => openConfirm(
     'GitHub trennen?', 'Die App vergisst Repo und Schlüssel auf diesem Gerät. Bei GitHub bleibt beides bestehen, dort kannst du es selbst löschen.',
     async () => {
@@ -139,16 +170,7 @@ export function bindGithubEvents() {
       byId('inputGithubRepo').value = '';
       byId('inputGithubToken').value = '';
       renderGithubPage();
+      renderGithubCalendar();
     }, { okLabel: 'Trennen' }
   ));
-  byId('toggleGithubCalendar').addEventListener('change', async (e) => {
-    await saveGithubStore({ calendar: e.target.checked });
-    await refreshCalendar({ quiet: true });
-  });
-  byId('btnGithubToFeatures').addEventListener('click', () => switchView('backup:feature-appointments'));
-  byId('btnGithubCopySchedule').addEventListener('click', async () => {
-    showToast(await copyText(SCHEDULE_TEXT) ? 'Zeitplan kopiert' : 'Kopieren nicht möglich');
-  });
-  byId('btnGithubScheduleDone').addEventListener('click', onScheduleDone);
-  byId('btnGithubFetch').addEventListener('click', () => refreshCalendar());
 }

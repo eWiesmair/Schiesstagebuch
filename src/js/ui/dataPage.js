@@ -12,8 +12,8 @@ import { setSectionSummary } from './collapsible.js';
 import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { githubBackupState, saveGithubBackup } from './githubBackup.js';
-import { renderGithubSummary } from './githubPage.js';
-import { switchView } from './router.js';
+import { renderGithubSummary } from './githubBackupCard.js';
+import { openSettings } from './settingsLink.js';
 import { renderStorageStatus } from './storage.js';
 
 const icon = (paths) => `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
@@ -105,5 +105,5 @@ async function saveAll() {
 
 export function bindDataPageEvents() {
   byId('btnSaveAll').addEventListener('click', saveAll);
-  byId('btnDataFix').addEventListener('click', () => switchView(`backup:${currentStatus().fix?.page || 'data'}`));
+  byId('btnDataFix').addEventListener('click', () => openSettings(currentStatus().fix?.page || 'data'));
 }

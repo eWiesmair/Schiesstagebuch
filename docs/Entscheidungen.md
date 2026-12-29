@@ -202,7 +202,12 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Früheren Stand zurückholen (Nutzer 2026-12-26): „Fehlendes ergänzen“ (Vorgabe) oder „Alles wie damals“ (auch Geändertes angehakt). Später Angelegtes bleibt
   immer, gelöscht wird nichts; mit Cloud gilt der Stand danach auf allen Geräten (Hinweis im Dialog).
 - „Bereinigung“ aufgelöst (Nutzer 2026-12-26): Papierkorb unter Wiederherstellen, Tagebuch leeren bei „Dieses Gerät“, Cloud-Daten löschen beim Cloud-Abgleich.
-- Wörter: sichern = Backup, abgleichen = Cloud, weitergeben = für andere. „GitHub-Ablage“ heißt es nur noch in Doku und Code, in der App „GitHub“.
+- Wörter: sichern = Backup, abgleichen = Cloud, weitergeben = für andere. „GitHub-Ablage“ heißt es nur noch in Doku und Code; in der App heißt die Verbindung
+  „GitHub“ bzw. „Cloud“, die Verwendung „GitHub-Backup“ bzw. „Cloud-Abgleich“.
+- „Verbindungen“ (Nutzer 2026-12-29, E5/E6 je A): eigener Punkt in der Übersicht, dort richtet man GitHub und Cloud einmal ein. Grund: GitHub gehört zu Backup und Terminen,
+  stand aber nur unter Daten & Sicherung. Die Verbindungsseite kennt nur Konto, Schlüssel, Prüfen, Trennen und „Verwendet für“; Schalter und Zeitplan stehen bei der Funktion.
+  Der Kalender-Link bleibt bei „Termine“, er dient nur dieser Funktion. Nach dem Verbinden geht es zu der Seite weiter, von der man kam. Verworfen: Einrichtung
+  bei jeder Funktion einzeln (doppelt), bei Daten & Sicherung lassen (für Termine nicht zu finden).
 - Jede Einstellungsseite ist genau ein Bereich (`<section>`); der Titel steht im Seitenkopf, zuklappbar sind nur Unterpunkte (`SETTINGS_PAGES`).
 - Seite „Funktionen“ (Nutzer 2026-12-29, E1–E3 je A): Liste mit Gruppen (Allgemein, Mantis DryFire, Garmin), rechts „An“/„Aus“, ohne Schalter kein Status. Jede Funktion
   hat eine eigene Seite: Schalter · Verwenden · Ausweichweg · Hilfe („Anleitung“ statt ⓘ). Höchstens ein goldener Knopf je Seite, keine Karte in einer Karte, Überschrift
@@ -214,7 +219,7 @@ welche Datei was macht in der [README](../README.md#struktur).
     (Zweck · Beispiel · Angaben · Bei Fehlern). Alle Schnittstellen gesammelt unter „Über die App“. Verworfen: nur eine Sammelseite, nur Doku im Repo.
   - Neues oder geändertes Link- oder Textformat: Schnittstellenseite in `src/views/help.html` im selben PR anpassen. Die Formate darf jeder verwenden (App, LICENSE, README gleich).
     Der Geräte-Link `#stb1.…` ist nicht dabei, er enthält Cloud-Angaben des Nutzers.
-  - Hilfeseiten, die man von mehreren Stellen erreicht (`anywhere` in `SETTINGS_PAGES`), führen mit „Zurück“ dorthin, woher man kam.
+  - Seiten, die man von mehreren Stellen erreicht (`anywhere` in `SETTINGS_PAGES`, `openSettings`), führen mit „Zurück“ dorthin, woher man kam.
 - Verworfene Cloud- und Speicherwege: [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md), Abschnitt 16.
 - Abgleich bei Backup, Datei, Vorlage und Cloud: keine automatische Entscheidung, Löschungen nie vorausgewählt (Nutzer 2026-12-19).
 - Cloud lesen (Nutzer 2026-12-26): so wenig wie nötig, Kontingent 50.000 je Tag. „Jetzt abgleichen“ liest alles, aber nur einmal (verworfen: nur Änderungen).

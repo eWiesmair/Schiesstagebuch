@@ -19,6 +19,16 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const help = fs.readFileSync(path.join(root, 'src/views/help.html'), 'utf8');
 const template = loadTemplate();
 const section = (id) => help.match(new RegExp(`<section id="${id}"[\\s\\S]*?</section>`))[0];
+// Abschnitt samt Unterabschnitten (Klapp-Punkte)
+const wholeSection = (id) => {
+  const rest = template.slice(template.indexOf(`<section id="${id}"`));
+  let depth = 0;
+  for (const m of rest.matchAll(/<section\b|<\/section>/g)) {
+    depth += m[0] === '</section>' ? -1 : 1;
+    if (!depth) return rest.slice(0, m.index);
+  }
+  return rest;
+};
 const example = (id) => section(id).match(/data-app-link="([^"]+)"/)[1].replace(/&amp;/g, '&');
 const terms = (html) => [...html.matchAll(/<dt>([^<]+)<\/dt>/g)].map(m => m[1]);
 const codes = (html) => [...html.matchAll(/<code>([^<]+)<\/code>/g)].map(m => m[1]);
@@ -73,11 +83,12 @@ describe('Schnittstellen', () => {
 });
 
 describe('Hilfe an jeder Funktion', () => {
-  it('jede Funktion hat eine Anleitung, jede Zeile führt zu einer vorhandenen Seite', () => {
+  it('jede Funktion und jede Verbindung hat eine Anleitung, jede Zeile führt zu einer vorhandenen Seite', () => {
     const nav = fs.readFileSync(path.join(root, 'src/js/ui/settingsNav.js'), 'utf8');
     const pages = Object.fromEntries([...nav.matchAll(/^ {2}'?([\w-]+)'?: \{ section: '(\w+)'/gm)].map(m => [m[1], m[2]]));
-    ['featureBallistics', 'featureAppointments', 'featureKi', 'featureMantis', 'featureLaser', 'garminIpsc', 'garminBallistics', 'masterCards'].forEach(id => {
-      const html = template.match(new RegExp(`<section id="${id}"[\\s\\S]*?</section>`))[0];
+    ['featureBallistics', 'featureAppointments', 'featureKi', 'featureMantis', 'featureLaser', 'garminIpsc', 'garminBallistics', 'masterCards',
+      'settingsConnections', 'connGithub', 'connCloud', 'settingsGithub', 'backupCloud'].forEach(id => {
+      const html = wholeSection(id);
       expect(html, id).toMatch(/data-settings-page="info-/);
     });
     [...template.matchAll(/data-settings-page="([^"]+)"/g)].forEach(([, page]) => expect(template, page).toContain(`<section id="${pages[page]}"`));

@@ -11,6 +11,14 @@ const message = (page) => page.locator('#githubBackupMessage');
 const status = (page) => page.locator('#githubBackupStatus');
 const backups = (fake) => fake.commits.filter(c => c.path === 'backup.json');
 
+// Vom GitHub-Backup aus verbinden; danach steht man wieder dort
+async function connectFromBackup(page, fake) {
+  await openSettingsPage(page, 'github');
+  await page.click('#btnBackupConnect');
+  await connectGithub(page, fake);
+  await expect(page.locator('#settingsPageTitle')).toHaveText('GitHub-Backup');
+}
+
 async function unlock(page, pass) {
   await page.fill('#inputGithubBackupPass', pass);
   await page.click('#btnGithubBackupPassword');
@@ -24,7 +32,7 @@ test('Passwort festlegen, sichern, am nächsten Tag von selbst; neues Gerät öf
   await goHome(page);
   await openSettingsPage(page, 'github');
   await expect(page.locator('#githubBackup')).toBeHidden();
-  await connectGithub(page, fake);
+  await connectFromBackup(page, fake);
   await expect(page.locator('#githubBackupPasswordTitle')).toHaveText('Passwort für das Backup festlegen');
   await unlock(page, 'kurz');
   await expect(message(page)).toContainText('mindestens 10 Zeichen');
@@ -71,8 +79,7 @@ test('Passwort festlegen, sichern, am nächsten Tag von selbst; neues Gerät öf
   await page2.goto(APP_URL);
   await startEmpty(page2);
   await useGithubFake(page2, fake);
-  await openSettingsPage(page2, 'github');
-  await connectGithub(page2, fake);
+  await connectFromBackup(page2, fake);
   await expect(page2.locator('#githubBackupPasswordTitle')).toHaveText('Hier liegt schon ein Backup');
   await expect(page2.locator('#githubBackupPass2Row')).toBeHidden();
   await unlock(page2, 'falsches Passwort');
@@ -97,8 +104,7 @@ test('Leere App sichert nicht von selbst; Schalter aus; Fehler erscheinen auf �
   const fake = createGithubFake();
   await useGithubFake(page, fake);
   await page.clock.install({ time: Date.now() });
-  await openSettingsPage(page, 'github');
-  await connectGithub(page, fake);
+  await connectFromBackup(page, fake);
   await page.fill('#inputGithubBackupPass2', PASS);
   await unlock(page, PASS);
   await expect(status(page)).toHaveText('Noch nicht gesichert');
@@ -114,6 +120,7 @@ test('Leere App sichert nicht von selbst; Schalter aus; Fehler erscheinen auf �
   await expect(page.locator('#headerHint-github')).toBeVisible();
   fake.readOnly = false;
   await page.click('#btnDataFix'); // „Beheben“ führt zur Verbindung
+  await expect(page.locator('#githubStatus')).toContainText('Read and write');
   await page.click('#btnGithubConnect');
   await expect(page.locator('#githubStatus')).toHaveText('Verbunden · privat');
   await openSettingsPage(page, 'data');
@@ -139,6 +146,7 @@ test('Wiederherstellen: drei Stände, weitere auf Tippen; ein Stand mit anderem 
   await openSettingsPage(page, 'restore');
   await expect(page.locator('#restoreNoGithub')).toBeVisible(); // ohne GitHub nur der Weg dorthin
   await page.click('#restoreNoGithub');
+  await page.click('#btnBackupConnect');
   await connectGithub(page, fake);
   await page.fill('#inputGithubBackupPass2', OTHER);
   await unlock(page, OTHER);
@@ -151,8 +159,7 @@ test('Wiederherstellen: drei Stände, weitere auf Tippen; ein Stand mit anderem 
   await page2.goto(APP_URL);
   await startEmpty(page2);
   await useGithubFake(page2, fake);
-  await openSettingsPage(page2, 'github');
-  await connectGithub(page2, fake);
+  await connectFromBackup(page2, fake);
   await page2.fill('#inputGithubBackupPass2', PASS);
   await unlock(page2, PASS);
   await expect(status(page2)).toBeVisible();
@@ -187,8 +194,7 @@ test('Früheren Stand öffnen: „Fehlendes ergänzen“ lässt Geändertes, „
   await captureHits(page, ['9']);
   await saveSession(page);
   await goHome(page);
-  await openSettingsPage(page, 'github');
-  await connectGithub(page, fake);
+  await connectFromBackup(page, fake);
   await page.fill('#inputGithubBackupPass2', PASS);
   await unlock(page, PASS);
   await expect(status(page)).toContainText('Zuletzt');

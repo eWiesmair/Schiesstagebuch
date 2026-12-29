@@ -34,6 +34,88 @@
         </div>
       </section>
 
+      <!-- Anleitung: Verbindungen -->
+      <section id="settingsInfoConnections" class="help-page hidden">
+        <div class="set-card">
+          <h3>Brauche ich das?</h3>
+          <p>Nein. Die App speichert alles auf diesem Gerät, und ein Backup geht auch als Datei.</p>
+        </div>
+        <div class="set-card">
+          <h3>GitHub</h3>
+          <p>Sinnvoll, wenn Backups von selbst laufen sollen oder dein Kalender sich nicht direkt laden lässt. Du brauchst ein kostenloses GitHub-Konto.</p>
+        </div>
+        <div class="set-card">
+          <h3>Cloud</h3>
+          <p>Sinnvoll, wenn du die App auf mehreren Geräten verwendest, zum Beispiel auf Handy und PC. Du brauchst ein kostenloses Google-Konto für ein Firebase-Projekt.</p>
+        </div>
+        <div class="set-card">
+          <h3>Reihenfolge</h3>
+          <p>Beides ist unabhängig. Richtest du ein weiteres Gerät ein, beginne mit GitHub: Die App findet dort auch die Angaben zu deiner Cloud.</p>
+        </div>
+        <div class="set-card">
+          <h3>Deine Daten</h3>
+          <p>Beide Konten gehören dir. Backup und Cloud-Daten verschlüsselt die App, bevor sie dieses Gerät verlassen. Der Kalender liegt unverschlüsselt in deinem privaten Repo.</p>
+        </div>
+      </section>
+
+      <!-- Anleitung: GitHub -->
+      <section id="settingsInfoGithub" class="help-page hidden">
+        <div class="set-card">
+          <h3>Wofür ist das?</h3>
+          <p>Die App sichert dein Tagebuch einmal am Tag in ein eigenes, privates Repo bei GitHub. Auf Wunsch holt GitHub dort auch deinen Kalender ab. Ein Repo ist ein Ordner in deinem GitHub-Konto.</p>
+        </div>
+        <div class="set-card">
+          <h3>Verbinden</h3>
+          <ol><li>Tippe unter Verbindungen → GitHub auf „Repo anlegen“. Achte darauf, dass „Private“ gewählt ist.</li><li>Tippe auf „Schlüssel erstellen“. Wähle „Only select repositories“ und nur dieses Repo.</li><li>Tippe auf „Generate token“ und kopiere den Schlüssel. GitHub zeigt ihn nur einmal.</li><li>Trage Repo und Schlüssel in der App ein und tippe auf „Verbinden“.</li></ol>
+        </div>
+        <div class="set-card">
+          <h3>Backup</h3>
+          <p>Nach dem Verbinden legst du unter Daten &amp; Sicherung → GitHub-Backup ein Passwort fest. Verwendest du die Cloud, gilt dein Sync-Passwort. Danach sichert die App von selbst.</p>
+        </div>
+        <div class="set-card">
+          <h3>Termine</h3>
+          <p>Schalte unter Funktionen → Termine „Über GitHub holen“ ein und lege einmal den Zeitplan an. Die App öffnet ihn fertig ausgefüllt.</p>
+        </div>
+        <div class="set-card">
+          <h3>Weiteres Gerät</h3>
+          <p>Trage dort dasselbe Repo ein, am besten mit einem eigenen Schlüssel. Danach findest du deine Backups unter „Wiederherstellen“.</p>
+        </div>
+        <div class="set-card">
+          <h3>Wenn etwas nicht klappt</h3>
+          <ul><li><b>Schlüssel ungültig oder abgelaufen:</b> Ein Schlüssel gilt höchstens ein Jahr. Erstelle einen neuen und füge ihn unter Verbindungen → GitHub ein.</li><li><b>Repo nicht gefunden:</b> Prüfe den Namen. Der Schlüssel muss für dieses Repo gelten.</li><li><b>Schlüssel darf nicht schreiben:</b> Gib ihm bei GitHub die Berechtigung „Contents: Read and write“.</li><li><b>Gerät verloren:</b> Lösche den Schlüssel bei GitHub.</li></ul>
+          <p><a href="https://github.com/eWiesmair/Schiesstagebuch/blob/main/docs/GitHub-Ablage.md" target="_blank" rel="noopener noreferrer">Ausführliche Anleitung öffnen</a></p>
+        </div>
+      </section>
+
+      <!-- Anleitung: Cloud -->
+      <section id="settingsInfoCloud" class="help-page hidden">
+        <div class="set-card">
+          <h3>Wofür ist das?</h3>
+          <p>Die Cloud hält dein Tagebuch auf allen Geräten gleich. Sie ist dein eigenes Firebase-Projekt bei Google. Ein Backup ersetzt sie nicht.</p>
+        </div>
+        <div class="set-card">
+          <h3>Projekt anlegen</h3>
+          <ol><li>Öffne <b>console.firebase.google.com</b> und erstelle ein Projekt. Google Analytics brauchst du nicht.</li><li>Aktiviere unter Authentication die Anmeldung mit E-Mail und Passwort. Lege dort einen Nutzer an.</li><li>Erstelle unter Firestore Database eine Datenbank im Produktionsmodus.</li><li>Registriere in den Projekteinstellungen eine Web-App und kopiere die Konfiguration.</li></ol>
+        </div>
+        <div class="set-card">
+          <h3>In der App verbinden</h3>
+          <ol><li>Füge die Konfiguration unter Verbindungen → Cloud ein.</li><li>Melde dich mit dem angelegten Nutzer an.</li><li>Kopiere die Sicherheitsregeln in die Firebase-Konsole und veröffentliche sie.</li><li>Lege dein Sync-Passwort fest und bewahre es gut auf. Niemand kann es zurücksetzen.</li></ol>
+        </div>
+        <div class="set-card">
+          <h3>Weiteres Gerät</h3>
+          <p>Tippe auf dem eingerichteten Gerät auf „Weiteres Gerät verbinden“ und scanne den QR-Code. Danach meldest du dich an und gibst das Sync-Passwort ein.</p>
+        </div>
+        <div class="set-card">
+          <h3>Verwenden</h3>
+          <p>Die App gleicht von selbst ab. Wurde derselbe Eintrag auf zwei Geräten geändert, fragt sie dich, welcher Stand gelten soll. Die Wolke im App-Kopf zeigt den Zustand: grün ist aktuell, gelb wartet, rot braucht dich, grau ist offline.</p>
+        </div>
+        <div class="set-card">
+          <h3>Wenn etwas nicht klappt</h3>
+          <ul><li><b>Regeln noch nicht aktiv:</b> Warte nach dem Veröffentlichen bis zu einer Minute und tippe erneut auf „Prüfen“.</li><li><b>Anmelde-Passwort vergessen:</b> Setze es in der Firebase-Konsole zurück.</li><li><b>Sync-Passwort vergessen:</b> Die Daten auf deinen Geräten bleiben erhalten, die Kopie in der Cloud ist nicht mehr lesbar.</li></ul>
+          <p><a href="https://github.com/eWiesmair/Schiesstagebuch/blob/main/docs/Firebase-Einrichtung.md" target="_blank" rel="noopener noreferrer">Ausführliche Anleitung öffnen</a></p>
+        </div>
+      </section>
+
       <!-- Anleitung: Ballistik -->
       <section id="settingsInfoBallistics" class="help-page hidden">
         <div class="set-card">
