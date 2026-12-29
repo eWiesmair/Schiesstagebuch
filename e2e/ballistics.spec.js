@@ -325,6 +325,11 @@ async function createKkCombo(page, { bullet = false } = {}) {
 }
 
 // Zahl im Ergebnis: Turm-Kasten (große Zahl) bzw. Absehen-Zeile (Ablesung der Höhe aus data-up)
+// Leiste „Wind, Wetter, Winkel, Erddrehung“ aufklappen (bleibt offen, wenn sie es schon ist)
+async function openExtras(page) {
+  if (!(await page.locator('#balWeather').evaluate(d => d.open))) await page.click('#balWeather summary');
+}
+
 async function outNumber(page, i) {
   const box = page.locator('#balOut > div').nth(i);
   const up = await box.getAttribute('data-up');
@@ -361,25 +366,34 @@ test('Ballistik-Rechner: Kachel, Turm/Absehen mit SFP, Wind als Uhrzeit, Schusst
 
   // Fleck 50 m: Start 100 m, Raster 25–200 m; offene Türme → Turm
   await expect(page.locator('#balDistance')).toHaveValue('100');
-  await expect(page.locator('#balDistChips button')).toHaveCount(8);
   await expect(page.locator('#balTableBody tr')).toHaveCount(8);
   await expect(page.locator('#balTableBody tr[aria-current="true"]')).toHaveAttribute('data-range', '100');
   await expect(page.locator('#balMode [data-mode="turret"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#balOut')).toContainText('Höhe · Turm');
   await expect(page.locator('#balOut > div').first()).toContainText('▲');
   await expect(page.locator('#balWeatherSummary')).toHaveText('Wetter 15 °C · 1013 hPa (Fleck)');
+  // kompakt: keine Überschrift und keine Entfernungs-Schnellwahl, Wind & Co. zugeklappt in einer Zeile, Ergebnis gleich darunter
+  await expect(page.locator('#balCalc h2')).toHaveCount(0);
+  await expect(page.locator('#balDistChips')).toHaveCount(0);
+  await expect(page.locator('#balWindSummary')).toHaveText('Wind 0');
+  await expect(page.locator('#balWindSpeed')).toBeHidden();
+  await expect(page.locator('#balWeather')).toHaveClass(/border-white\/10/);
+  await expect(page.locator('#balOut')).toBeInViewport();
 
   // Wind 3 m/s von 9 Uhr (links) → Korrektur nach links
+  await openExtras(page);
   for (let i = 0; i < 6; i++) await page.click('#btnBalWindPlus');
   await page.click('#balClock [data-clock="9"]');
   await expect(page.locator('#balWindText')).toHaveText('3,0 m/s voll von links (9 Uhr)');
+  await expect(page.locator('#balWindSummary')).toHaveText('Wind 3,0 m/s von 9 Uhr');
+  await expect(page.locator('#balWeather')).toHaveClass(/border-gold-500\/50/);
   await expect(page.locator('#balOut > div').nth(1)).toContainText('L ');
 
   // Absehen (SFP): bei 10× stimmt das Absehen, bei 5× halbe Ablesung
   await page.click('#balMode [data-mode="reticle"]');
   await expect(page.locator('#balMagText')).toHaveText('10× – Absehen stimmt');
   const at10 = await outNumber(page, 0);
-  await page.locator('#balMag').fill('5');
+  await page.click('#balMagChips [data-mag="5"]');
   await expect(page.locator('#balMagText')).toHaveText('5×');
   const at5 = await outNumber(page, 0);
   expect(Math.abs(at5 - at10 / 2)).toBeLessThanOrEqual(0.1);
@@ -390,7 +404,7 @@ test('Ballistik-Rechner: Kachel, Turm/Absehen mit SFP, Wind als Uhrzeit, Schusst
   await page.fill('#balGridStep', '50');
   await page.press('#balGridStep', 'Enter');
   await expect(page.locator('#balTableBody tr')).toHaveCount(4);
-  await page.click('#balWeather summary');
+  await openExtras(page);
   await page.fill('#balTemp', '-10');
   await page.press('#balTemp', 'Enter');
   await expect(page.locator('#balWeatherSummary')).toHaveText('Wetter −10 °C · 1013 hPa');
@@ -404,7 +418,10 @@ test('Ballistik-Rechner: Kachel, Turm/Absehen mit SFP, Wind als Uhrzeit, Schusst
   await expect(page.locator('#balMode [data-mode="reticle"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#balMagText')).toHaveText('5×');
   await expect(page.locator('#balTableBody tr')).toHaveCount(4);
-  await expect(page.locator('#balWindText')).toHaveText('3,0 m/s voll von links (9 Uhr)');
+  // Wind und Winkel beginnen bei jedem App-Start bei 0 (12 Uhr), die Leiste ist zu
+  await expect(page.locator('#balWindText')).toHaveText('kein Wind');
+  await expect(page.locator('#balWindSummary')).toHaveText('Wind 0');
+  await expect(page.locator('#balWeather')).not.toHaveAttribute('open', '');
 
   // Zurück-Taste → Startseite; Funktion aus → Kachel weg, Erfassen wieder über die ganze Breite
   await page.goBack();
@@ -433,6 +450,7 @@ test('Absehen-Grafik: X an der richtigen Stelle, Vollbild mit Zoom, Zurück schl
   await expect(page.locator('#balOut')).not.toContainText('Grund seitlich');
 
   // Wind von links (9 Uhr) → nach links halten → X rechts der Mitte; Fall auf 100 m → X unter der Mitte
+  await openExtras(page);
   for (let i = 0; i < 6; i++) await page.click('#btnBalWindPlus');
   await page.click('#balClock [data-clock="9"]');
   await expect(page.locator('#balOut > p')).toHaveText(/^Grund seitlich: Wind \d+ cm rechts$/); // Turm: unter beiden Kästen
@@ -449,7 +467,7 @@ test('Absehen-Grafik: X an der richtigen Stelle, Vollbild mit Zoom, Zurück schl
   await expect(page.locator('#balRetCap')).toContainText(/^X aufs Ziel legen: \d+,\d mrad unter der Mitte, \d+,\d rechts$/);
 
   // SFP: bei 5× halbe Ablesung
-  await page.locator('#balMag').fill('5');
+  await page.click('#balMagChips [data-mag="5"]');
   await expect(page.locator('#balRetName')).toHaveText('Absehen VPA-2 MIL · 5×');
   await expect.poll(async () => Number(await mark.getAttribute('data-y'))).toBeCloseTo(at10.y / 2, 1);
 
@@ -498,9 +516,10 @@ test('VPA-2 wie Vorlage: Kombiniert mit fester Klickzahl, Schnellwahl, echte mra
   await page.click('#balMagChips [data-mag="5"]');
   await expect(page.locator('#balMagText')).toHaveText('5×');
   await expect(page.locator('#balMagFacts')).toContainText('2,00 mrad');
+  await expect(page.locator('#btnBalMagPlus')).toBeHidden(); // Feinstellung und SFP-Tabelle eingeklappt
+  await page.click('#balMagFine summary');
   await page.click('#btnBalMagPlus');
   await expect(page.locator('#balMagText')).toHaveText('5,5×');
-  await page.click('#balSfpTable summary');
   await page.click('#balSfpBody th[data-mag="6"]');
   await expect(page.locator('#balMagText')).toHaveText('6×');
   await expect(page.locator('#balRetName')).toHaveText('Absehen VPA-2 MIL · 6×');
@@ -707,11 +726,12 @@ test('Wetter per Knopf: Hinweis beim ersten Mal, Standort gerundet, Werte übern
   await goHome(page);
   await page.click('#homeTileBallistics');
   await visible(page, 'viewBallistics');
-  await page.click('#balWeather summary');
+  await openExtras(page);
   await expect(page.locator('#balWeatherSource')).toContainText('Fleck-Wetter');
   const before = await page.locator('#balTableBody').innerText();
 
   // ohne Standort-Freigabe: Hinweis, dann Fehlertext, Felder bleiben
+  await openExtras(page);
   await page.click('#btnBalFetchWeather');
   await expect(page.locator('#balWxTitle')).toHaveText('Wetter online abrufen?');
   await expect(page.locator('#balWxBody')).toContainText('etwa 1 km gerundet');
@@ -726,6 +746,7 @@ test('Wetter per Knopf: Hinweis beim ersten Mal, Standort gerundet, Werte übern
   // mit Freigabe: kein zweiter Hinweis, Abfrage mit gerundetem Standort
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({ latitude: 47.512345, longitude: 13.246789 });
+  await openExtras(page);
   await page.click('#btnBalFetchWeather');
   await expect(page.locator('#balWxTitle')).toHaveText('Wetter um 14:30 Uhr');
   expect(asked).toHaveLength(1);
@@ -756,6 +777,7 @@ test('Wetter per Knopf: Hinweis beim ersten Mal, Standort gerundet, Werte übern
   expect(JSON.stringify(saved)).not.toMatch(/47\.5|13\.2/);
 
   // unbrauchbare Antwort: Fehlertext, Werte bleiben; Zurück-Taste schließt den Dialog
+  await openExtras(page);
   await page.click('#btnBalFetchWeather');
   await expect(page.locator('#balWxBody')).toContainText('ungültig');
   await page.goBack();
@@ -764,10 +786,12 @@ test('Wetter per Knopf: Hinweis beim ersten Mal, Standort gerundet, Werte übern
   await expect(page.locator('#balTemp')).toHaveValue('6');
 
   // eigene Eingabe ersetzt den Online-Stand; Fleck-Wetter setzt alles zurück
+  await openExtras(page);
   await page.fill('#balHumidity', '40');
   await page.press('#balHumidity', 'Enter');
   await expect(page.locator('#balWeatherSource')).toHaveText('Eigene Eingabe.');
   await expect(page.locator('#balWeatherCredit')).toBeHidden();
+  await openExtras(page);
   await page.click('#btnBalZeroWeather');
   await expect(page.locator('#balWeatherSummary')).toHaveText('Wetter 15 °C · 1013 hPa (Fleck) · 48° N');
   await expect(page.locator('#balHumidity')).toHaveValue('0');
@@ -794,9 +818,10 @@ test('Erddrehung und Sprung: Schussrichtung von Hand und mit dem Kompass, Breite
   await visible(page, 'viewBallistics');
   await page.fill('#balDistance', '200');
   await page.press('#balDistance', 'Enter');
+  await openExtras(page);
   await page.fill('#balWindSpeed', '3');
   await page.press('#balWindSpeed', 'Enter');
-  await page.click('#balWeather summary');
+  await page.click('#balClock [data-clock="3"]');
   // ohne Breitengrad: kein Coriolis, aber der Sprung bei Seitenwind (Rechtsdrall, Wind von rechts → tiefer)
   await expect(page.locator('#balOut')).toContainText('Grund Höhe: Sprung');
   await expect(page.locator('#balOut')).toContainText('tief');
@@ -807,6 +832,7 @@ test('Erddrehung und Sprung: Schussrichtung von Hand und mit dem Kompass, Breite
   // Breitengrad vom Standort: ganze Grad, nichts wird gesendet
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({ latitude: 47.6123, longitude: 13.2468 });
+  await openExtras(page);
   await page.click('#btnBalLatHere');
   await expect(page.locator('#balLatitude')).toHaveValue('48');
   await expect(page.locator('#balLatHemi [data-hemi="N"]')).toHaveAttribute('aria-pressed', 'true');
@@ -815,6 +841,7 @@ test('Erddrehung und Sprung: Schussrichtung von Hand und mit dem Kompass, Breite
   await expect(page.locator('#balNotes')).toContainText('Erddrehung ohne Schussrichtung');
 
   // Schussrichtung von Hand: Schnellwahl und Grad-Feld
+  await openExtras(page);
   await page.click('#balAzChips [data-azimuth="90"]');
   await expect(page.locator('#balAzimuth')).toHaveValue('90');
   await expect(page.locator('#balAzChips [data-azimuth="90"]')).toHaveAttribute('aria-pressed', 'true');
@@ -822,21 +849,25 @@ test('Erddrehung und Sprung: Schussrichtung von Hand und mit dem Kompass, Breite
   await expect(page.locator('#balNotes')).not.toContainText('Erddrehung ohne Schussrichtung');
   await expect(page.locator('#balOut')).toContainText(/Grund Höhe: Sprung [\d,]+ cm tief, Coriolis [\d,]+ cm hoch/);
   await expect.poll(() => page.locator('#balTableBody').innerText()).not.toBe(before);
+  await openExtras(page);
   await page.fill('#balAzimuth', '275');
   await page.press('#balAzimuth', 'Enter');
   await expect(page.locator('#balAzText')).toHaveText('° = W');
   await expect(page.locator('#balAzChips [aria-pressed="true"]')).toHaveCount(0);
 
   // Kompass ohne Freigabe der Bewegungssensoren: Hinweis, nichts übernommen
+  await openExtras(page);
   await page.click('#btnBalCompass');
   await visible(page, 'balCompassModal');
   await expect(page.locator('#balCompassState')).toContainText('Kompass nicht freigegeben');
   await expect(page.locator('#btnBalCompassOk')).toBeDisabled();
+  await openExtras(page);
   await page.click('#btnBalCompassClose');
   await expect(page.locator('#balCompassModal')).toBeHidden();
 
   // mit Freigabe: Live-Wert, schräg gehalten nicht übernehmbar, flach übernehmen
   await context.grantPermissions(['geolocation', 'accelerometer', 'gyroscope', 'magnetometer']);
+  await openExtras(page);
   await page.click('#btnBalCompass');
   await visible(page, 'balCompassModal');
   await expect(page.locator('#btnBalCompassOk')).toBeDisabled();
@@ -848,18 +879,22 @@ test('Erddrehung und Sprung: Schussrichtung von Hand und mit dem Kompass, Breite
   await expect(page.locator('#balCompassState')).toHaveText('Handy flacher halten');
   await expect(page.locator('#btnBalCompassOk')).toBeDisabled();
   await compassEvent(page, 268);
+  await openExtras(page);
   await page.click('#btnBalCompassOk');
   await expect(page.locator('#balCompassModal')).toBeHidden();
   await expect(page.locator('#balAzimuth')).toHaveValue('92');
   await expect(page.locator('#balTableHead')).toContainText('Richtung O 92° · 48° N');
 
   // ohne Kompass-Werte: Hinweis nach kurzer Zeit, Feld bleibt
+  await openExtras(page);
   await page.click('#btnBalCompass');
   await expect(page.locator('#balCompassState')).toContainText('keine Kompass-Richtung', { timeout: 6000 });
+  await openExtras(page);
   await page.click('#btnBalCompassCancel');
   await expect(page.locator('#balAzimuth')).toHaveValue('92');
 
   // Wetterdienst: Wind aus Süd bei Schussrichtung 92° → etwa 3 Uhr, per Häkchen übernommen
+  await openExtras(page);
   await page.click('#balClock [data-clock="9"]');
   await page.click('#btnBalFetchWeather');
   await page.click('#btnBalWxOk'); // Hinweis zum Standort
@@ -877,12 +912,14 @@ test('Erddrehung und Sprung: Schussrichtung von Hand und mit dem Kompass, Breite
   expect(JSON.stringify(saved)).not.toMatch(/47\.6|13\.2/);
   await page.reload();
   await page.click('#homeTileBallistics');
-  await page.click('#balWeather summary');
+  await openExtras(page);
   await expect(page.locator('#balAzimuth')).toHaveValue('92');
 
   // Südhalbkugel und Leeren: ohne Breitengrad wieder ohne Coriolis
+  await openExtras(page);
   await page.click('#balLatHemi [data-hemi="S"]');
   await expect(page.locator('#balWeatherSummary')).toContainText('48° S');
+  await openExtras(page);
   await page.fill('#balLatitude', '');
   await page.press('#balLatitude', 'Enter');
   await expect(page.locator('#balWeatherSummary')).not.toContainText('48°');
@@ -896,6 +933,7 @@ test('Schusstafel als Bild und zum Drucken: Kopfzeile, Spalte „je 1 m/s“, im
   await page.click('#homeTileBallistics');
   await visible(page, 'viewBallistics');
   // Wind 2 m/s von 3 Uhr
+  await openExtras(page);
   for (let i = 0; i < 4; i++) await page.click('#btnBalWindPlus');
   await page.click('#balClock [data-clock="3"]');
   const name = /^\d{4}-\d{2}-\d{2}_Schusstafel_Testbuechse-KK-.+\.png$/;

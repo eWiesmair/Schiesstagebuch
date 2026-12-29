@@ -11,10 +11,9 @@
 
       <div id="balMain" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
         <!-- Rechner -->
-        <section id="balCalc" class="lg:col-span-2 rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3.5" aria-labelledby="balCalcTitle">
-          <h2 id="balCalcTitle" class="text-base font-bold text-white">Rechner</h2>
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-x-5 gap-y-3.5 items-start">
-          <div id="balInputs" class="space-y-3.5 min-w-0 lg:order-2">
+        <section id="balCalc" class="lg:col-span-2 rounded-2xl bg-tactical-900 border border-white/10 p-3 sm:p-5" aria-label="Rechner">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-x-5 gap-y-2.5 items-start">
+          <div id="balInputs" class="space-y-2.5 min-w-0 lg:order-2">
           <div class="space-y-1 min-w-0">
             <label for="balCombo" class="field-label">Kombination</label>
             <select id="balCombo" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white"></select>
@@ -27,103 +26,82 @@
               <input id="balDistance" type="text" inputmode="numeric" autocomplete="off" maxlength="6" class="bal-input h-11 w-full px-3 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-center text-base font-bold text-white" />
               <button id="btnBalDistPlus" type="button" class="h-11 rounded-xl bg-tactical-950 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Entfernung größer">+</button>
             </div>
-            <div id="balDistChips" class="flex gap-1.5 overflow-x-auto pt-1.5 pb-0.5" aria-label="Entfernung aus der Schusstafel"></div>
           </div>
 
-          <div class="grid grid-cols-[minmax(0,1fr)_132px] gap-3 items-center">
-            <div class="space-y-1 min-w-0">
-              <label for="balWindSpeed" class="field-label">Wind <span class="normal-case font-normal text-slate-500">(m/s)</span></label>
-              <div class="grid grid-cols-[44px_minmax(0,1fr)_44px] gap-2">
-                <button id="btnBalWindMinus" type="button" class="h-11 rounded-xl bg-tactical-950 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Wind schwächer">−</button>
-                <input id="balWindSpeed" type="text" inputmode="decimal" autocomplete="off" maxlength="5" class="bal-input h-11 w-full px-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-center text-base font-bold text-white" />
-                <button id="btnBalWindPlus" type="button" class="h-11 rounded-xl bg-tactical-950 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Wind stärker">+</button>
-              </div>
-              <p id="balWindText" class="text-xs text-slate-400 pt-1"></p>
-            </div>
-            <svg id="balClock" class="w-[132px] h-[132px]" viewBox="0 0 132 132" role="group" aria-label="Windrichtung als Uhrzeit: woher der Wind kommt"></svg>
-          </div>
-
-          <details id="balWeather" class="rounded-xl bg-tactical-950 border border-white/10 px-3 py-2">
-            <summary class="cursor-pointer min-h-[36px] flex items-center text-sm font-semibold text-white"><span id="balWeatherSummary"></span></summary>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-              <p class="text-[11px] text-slate-400 min-w-0 flex-1"><span id="balWeatherSource"></span>
-                <span id="balWeatherCredit" class="hidden">Wetterdaten: <a class="font-semibold text-gold-300 hover:text-white hover:underline" href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), gerundet.</span></p>
-              <button id="btnBalFetchWeather" type="button" class="min-h-[40px] inline-flex items-center gap-1.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-sm font-bold transition active:scale-95">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v3M4.9 4.9l2.1 2.1M2 12h3M19.1 4.9 17 7"/><path d="M7 17a5 5 0 1 1 9.6-2H18a3 3 0 0 1 0 6H8a3 3 0 0 1-1-5.8"/></svg>Wetter abrufen</button>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+          <!-- Wind, Wetter, Winkel und Erddrehung: zu = eine Zeile mit allen Werten (gold, sobald Wind oder Winkel nicht 0 sind) -->
+          <details id="balWeather" class="group rounded-xl bg-tactical-950 border border-white/10 px-3 py-1">
+            <summary class="cursor-pointer min-h-[40px] flex items-center justify-between gap-2 text-sm list-none [&::-webkit-details-marker]:hidden">
+              <span class="min-w-0 leading-snug"><b id="balWindSummary" class="font-semibold text-white"></b><span class="text-slate-500"> · </span><span id="balWeatherSummary" class="text-slate-300"></span></span>
+              <span class="shrink-0 text-xs font-semibold text-gold-400"><span class="group-open:hidden">Ändern ▾</span><span class="hidden group-open:inline">Fertig ▴</span></span>
+            </summary>
+            <div class="space-y-2 pt-1 pb-2">
+              <h3 class="bal-sub">Wind</h3>
+            <div class="grid grid-cols-[minmax(0,1fr)_132px] gap-3 items-center">
               <div class="space-y-1 min-w-0">
-                <label for="balTemp" class="field-label">Temp. <span class="normal-case font-normal text-slate-500">°C</span></label>
-                <input id="balTemp" type="text" inputmode="decimal" autocomplete="off" maxlength="6" class="bal-input w-full px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white" />
+                <label for="balWindSpeed" class="field-label">Stärke <span class="normal-case font-normal text-slate-500">(m/s)</span></label>
+                <div class="grid grid-cols-[44px_minmax(0,1fr)_44px] gap-2">
+                  <button id="btnBalWindMinus" type="button" class="h-11 rounded-xl bg-tactical-950 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Wind schwächer">−</button>
+                  <input id="balWindSpeed" type="text" inputmode="decimal" autocomplete="off" maxlength="5" class="bal-input h-11 w-full px-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-center text-base font-bold text-white" />
+                  <button id="btnBalWindPlus" type="button" class="h-11 rounded-xl bg-tactical-950 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Wind stärker">+</button>
+                </div>
+                <p id="balWindText" class="text-xs text-slate-400 pt-1"></p>
               </div>
-              <div class="space-y-1 min-w-0">
-                <label for="balPressure" class="field-label">hPa <span class="normal-case font-normal text-slate-500">am Ort</span></label>
-                <input id="balPressure" type="text" inputmode="decimal" autocomplete="off" maxlength="7" class="bal-input w-full px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white" />
-              </div>
-              <div class="space-y-1 min-w-0">
-                <label for="balHumidity" class="field-label">Feuchte <span class="normal-case font-normal text-slate-500">%</span></label>
-                <input id="balHumidity" type="text" inputmode="decimal" autocomplete="off" maxlength="5" class="bal-input w-full px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white" />
-              </div>
-              <div class="space-y-1 min-w-0">
-                <label for="balAngle" class="field-label">Winkel <span class="normal-case font-normal text-slate-500">°</span></label>
-                <input id="balAngle" type="text" inputmode="decimal" autocomplete="off" maxlength="5" class="bal-input w-full px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white" />
-              </div>
+              <svg id="balClock" class="w-[132px] h-[132px]" viewBox="0 0 132 132" role="group" aria-label="Windrichtung als Uhrzeit: woher der Wind kommt"></svg>
             </div>
-            <!-- Erddrehung (Coriolis, Phase 4): Schussrichtung manuell oder mit dem Kompass, Breitengrad auf ganze Grad -->
-            <div id="balDirection" class="space-y-1 pt-3 min-w-0">
-              <span class="field-label">Schussrichtung <span class="normal-case font-normal text-slate-500">(wohin du schießt)</span></span>
-              <div id="balAzChips" class="grid grid-cols-8 gap-1" role="group" aria-label="Schussrichtung wählen"></div>
-              <div class="flex flex-wrap items-center gap-2 pt-1">
-                <input id="balAzimuth" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="–" aria-label="Schussrichtung in Grad (0 = Nord, 90 = Ost)" class="bal-input w-20 px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-center text-base sm:text-sm font-medium text-white" />
-                <span id="balAzText" class="text-xs text-slate-400 min-w-0 flex-1">Grad</span>
-                <button id="btnBalCompass" type="button" class="text-xs font-semibold text-gold-400 hover:text-gold-300 min-h-[36px] inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95 whitespace-nowrap">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Mit Kompass messen</button>
+              <h3 class="bal-sub">Wetter und Winkel</h3>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                <p class="text-[11px] text-slate-400 min-w-0 flex-1"><span id="balWeatherSource"></span>
+                  <span id="balWeatherCredit" class="hidden">Wetterdaten: <a class="font-semibold text-gold-300 hover:text-white hover:underline" href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), gerundet.</span></p>
+                <button id="btnBalFetchWeather" type="button" class="min-h-[40px] inline-flex items-center gap-1.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-sm font-bold transition active:scale-95">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v3M4.9 4.9l2.1 2.1M2 12h3M19.1 4.9 17 7"/><path d="M7 17a5 5 0 1 1 9.6-2H18a3 3 0 0 1 0 6H8a3 3 0 0 1-1-5.8"/></svg>Wetter abrufen</button>
               </div>
-            </div>
-            <div class="space-y-1 pt-2 min-w-0">
-              <label for="balLatitude" class="field-label">Breitengrad <span class="normal-case font-normal text-slate-500">(ganze Grad)</span></label>
-              <div class="flex flex-wrap items-center gap-2">
-                <input id="balLatitude" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="–" class="bal-input w-20 px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-center text-base sm:text-sm font-medium text-white" />
-                <div id="balLatHemi" class="flex gap-1" role="group" aria-label="Halbkugel"></div>
-                <span class="flex-1"></span>
-                <button id="btnBalLatHere" type="button" class="text-xs font-semibold text-gold-400 hover:text-gold-300 min-h-[36px] inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95 whitespace-nowrap">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>vom Standort</button>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+                <div class="space-y-1 min-w-0">
+                  <label for="balTemp" class="field-label">Temp. <span class="normal-case font-normal text-slate-500">°C</span></label>
+                  <input id="balTemp" type="text" inputmode="decimal" autocomplete="off" maxlength="6" class="bal-input w-full px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white" />
+                </div>
+                <div class="space-y-1 min-w-0">
+                  <label for="balPressure" class="field-label">hPa <span class="normal-case font-normal text-slate-500">am Ort</span></label>
+                  <input id="balPressure" type="text" inputmode="decimal" autocomplete="off" maxlength="7" class="bal-input w-full px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white" />
+                </div>
+                <div class="space-y-1 min-w-0">
+                  <label for="balHumidity" class="field-label">Feuchte <span class="normal-case font-normal text-slate-500">%</span></label>
+                  <input id="balHumidity" type="text" inputmode="decimal" autocomplete="off" maxlength="5" class="bal-input w-full px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white" />
+                </div>
+                <div class="space-y-1 min-w-0">
+                  <label for="balAngle" class="field-label">Winkel <span class="normal-case font-normal text-slate-500">°</span></label>
+                  <input id="balAngle" type="text" inputmode="decimal" autocomplete="off" maxlength="5" class="bal-input w-full px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white" />
+                </div>
               </div>
-              <p class="text-[11px] text-slate-400">Für die Erddrehung (Coriolis). Nur auf diesem Gerät gemerkt, auf ganze Grad gerundet (~100 km). Leer = ohne Coriolis.</p>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 pb-1">
-              <p class="text-[11px] text-slate-400">Luftdruck am Stand (nicht auf Meereshöhe umgerechnet). Winkel: + bergauf, − bergab.</p>
-              <button id="btnBalZeroWeather" type="button" class="text-xs font-semibold text-gold-400 hover:text-gold-300 px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">Fleck-Wetter</button>
+              <h3 class="bal-sub">Erddrehung</h3>
+              <!-- Erddrehung (Coriolis, Phase 4): Schussrichtung manuell oder mit dem Kompass, Breitengrad auf ganze Grad -->
+              <div id="balDirection" class="space-y-1 min-w-0">
+                <span class="field-label">Schussrichtung <span class="normal-case font-normal text-slate-500">(wohin du schießt)</span></span>
+                <div id="balAzChips" class="grid grid-cols-8 gap-1" role="group" aria-label="Schussrichtung wählen"></div>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <input id="balAzimuth" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="–" aria-label="Schussrichtung in Grad (0 = Nord, 90 = Ost)" class="bal-input w-20 px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-center text-base sm:text-sm font-medium text-white" />
+                  <span id="balAzText" class="text-xs text-slate-400 min-w-0 flex-1">Grad</span>
+                  <button id="btnBalCompass" type="button" class="text-xs font-semibold text-gold-400 hover:text-gold-300 min-h-[36px] inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95 whitespace-nowrap">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Mit Kompass messen</button>
+                </div>
+              </div>
+              <div class="space-y-1 pt-2 min-w-0">
+                <label for="balLatitude" class="field-label">Breitengrad <span class="normal-case font-normal text-slate-500">(ganze Grad)</span></label>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input id="balLatitude" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="–" class="bal-input w-20 px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-center text-base sm:text-sm font-medium text-white" />
+                  <div id="balLatHemi" class="flex gap-1" role="group" aria-label="Halbkugel"></div>
+                  <span class="flex-1"></span>
+                  <button id="btnBalLatHere" type="button" class="text-xs font-semibold text-gold-400 hover:text-gold-300 min-h-[36px] inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95 whitespace-nowrap">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>vom Standort</button>
+                </div>
+                <p class="text-[11px] text-slate-400">Für die Erddrehung (Coriolis). Nur auf diesem Gerät gemerkt, auf ganze Grad gerundet (~100 km). Leer = ohne Coriolis.</p>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 pb-1">
+                <p class="text-[11px] text-slate-400">Luftdruck am Stand (nicht auf Meereshöhe umgerechnet). Winkel: + bergauf, − bergab.</p>
+                <button id="btnBalZeroWeather" type="button" class="text-xs font-semibold text-gold-400 hover:text-gold-300 px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">Fleck-Wetter</button>
+              </div>
             </div>
           </details>
-
-          <div id="balMode" class="grid grid-cols-3 gap-1.5" role="group" aria-label="Ausgabe"></div>
-
-          <div id="balClickBox" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 px-3 py-2 space-y-1">
-            <label for="balClicks" class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Turm-Klicks <span id="balClicksText" class="normal-case text-sm text-gold-300 text-right"></span></label>
-            <div class="grid grid-cols-[44px_minmax(0,1fr)_44px] gap-2 items-center">
-              <button id="btnBalClicksMinus" type="button" class="h-10 rounded-xl bg-tactical-900 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Ein Klick weniger">−</button>
-              <input id="balClicks" type="range" min="0" step="1" class="w-full h-8 accent-[#D8B46E]" />
-              <button id="btnBalClicksPlus" type="button" class="h-10 rounded-xl bg-tactical-900 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Ein Klick mehr">+</button>
-            </div>
-            <p class="text-[11px] text-slate-400">Fest bzw. höchstens so viele Klicks am Turm, den Rest der Höhe und den Wind hältst du im Absehen.</p>
-          </div>
-
-          <div id="balMagBox" class="hidden rounded-xl bg-tactical-950 border border-white/10 px-3 py-2 space-y-2">
-            <label for="balMag" class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">Vergrößerung <span id="balMagText" class="normal-case text-sm text-gold-300"></span></label>
-            <div id="balMagChips" class="flex gap-1.5 overflow-x-auto pb-0.5" role="group" aria-label="Vergrößerung wählen"></div>
-            <div class="grid grid-cols-[52px_minmax(0,1fr)_52px] gap-2 items-center">
-              <button id="btnBalMagMinus" type="button" class="h-10 rounded-xl bg-tactical-900 border border-white/15 text-sm font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Vergrößerung 0,5 kleiner">−0,5</button>
-              <input id="balMag" type="range" step="0.5" class="w-full h-8 accent-[#D8B46E]" />
-              <button id="btnBalMagPlus" type="button" class="h-10 rounded-xl bg-tactical-900 border border-white/15 text-sm font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Vergrößerung 0,5 größer">+0,5</button>
-            </div>
-            <div id="balMagFacts" class="grid grid-cols-3 gap-1.5 text-center"></div>
-            <details id="balSfpTable" class="rounded-lg bg-tactical-900 border border-white/10 px-2 py-1">
-              <summary class="cursor-pointer min-h-[36px] flex items-center text-xs font-semibold text-white">SFP-Tabelle: Striche je Vergrößerung</summary>
-              <div class="overflow-x-auto -mx-1 pb-1"><table class="w-full text-[11px] tabular-nums"><tbody id="balSfpBody"></tbody></table></div>
-              <p class="text-[11px] text-slate-400 pb-1">Tatsächlicher Wert der ganzen Striche in mrad. Tippe auf einen Spaltenkopf, um die Vergrößerung einzustellen.</p>
-            </details>
-          </div>
 
           <div id="balMissing" class="hidden rounded-xl bg-amber-400/10 border border-amber-400/35 p-3 space-y-2">
             <p id="balMissingText" class="text-sm text-amber-200"></p>
@@ -133,7 +111,8 @@
           </div>
 
           <!-- Ergebnis und Absehen: am Handy unter den Eingaben, am PC links fest -->
-          <div id="balShow" class="space-y-3 min-w-0 lg:order-1 lg:sticky lg:top-4">
+          <div id="balShow" class="space-y-2.5 min-w-0 lg:order-1 lg:sticky lg:top-4">
+          <div id="balMode" class="grid grid-cols-3 gap-1.5" role="group" aria-label="Ausgabe"></div>
           <div id="balOut" class="grid grid-cols-2 gap-2" aria-live="polite"></div>
           <div id="balRetBox" class="hidden rounded-xl bg-tactical-950 border border-white/10 p-2.5 sm:p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
@@ -144,6 +123,33 @@
             <p id="balRetCap" class="text-xs text-slate-200 text-center leading-snug"></p>
             <div id="balRetView" class="hidden space-y-1"></div>
             <div id="balRetOpts" class="flex flex-wrap justify-center gap-1.5" role="group" aria-label="Darstellung"></div>
+          </div>
+          <!-- Vergrößerung (SFP): Schnellwahl und „1 Strich = …“ sichtbar, Feinstellung und SFP-Tabelle eingeklappt -->
+          <div id="balMagBox" class="hidden rounded-xl bg-tactical-950 border border-white/10 px-3 py-2 space-y-1.5">
+            <div class="flex items-baseline justify-between gap-2"><span class="field-label">Vergrößerung</span><span id="balMagText" class="text-sm font-bold text-gold-300 tabular-nums"></span></div>
+            <div id="balMagChips" class="grid grid-flow-col auto-cols-fr gap-1" role="group" aria-label="Vergrößerung wählen"></div>
+            <p id="balMagFacts" class="text-xs text-slate-300 tabular-nums"></p>
+            <details id="balMagFine" class="rounded-lg bg-tactical-900 border border-white/10 px-2 py-0.5">
+              <summary class="cursor-pointer min-h-[34px] flex items-center text-xs font-semibold text-white">Feinstellung und SFP-Tabelle</summary>
+              <div class="space-y-2 pb-1.5">
+                <div class="grid grid-cols-[52px_minmax(0,1fr)_52px] gap-2 items-center">
+                  <button id="btnBalMagMinus" type="button" class="h-10 rounded-xl bg-tactical-950 border border-white/15 text-sm font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Vergrößerung 0,5 kleiner">−0,5</button>
+                  <input id="balMag" type="range" step="0.5" class="w-full h-8 accent-[#D8B46E]" aria-label="Vergrößerung" />
+                  <button id="btnBalMagPlus" type="button" class="h-10 rounded-xl bg-tactical-950 border border-white/15 text-sm font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Vergrößerung 0,5 größer">+0,5</button>
+                </div>
+                <div class="overflow-x-auto -mx-1"><table class="w-full text-[11px] tabular-nums"><tbody id="balSfpBody"></tbody></table></div>
+                <p class="text-[11px] text-slate-400">Tatsächlicher Wert der ganzen Striche in mrad. Tippe auf einen Spaltenkopf, um die Vergrößerung einzustellen.</p>
+              </div>
+            </details>
+          </div>
+          <div id="balClickBox" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 px-3 py-2 space-y-1">
+            <label for="balClicks" class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Turm-Klicks <span id="balClicksText" class="normal-case text-sm text-gold-300 text-right"></span></label>
+            <div class="grid grid-cols-[44px_minmax(0,1fr)_44px] gap-2 items-center">
+              <button id="btnBalClicksMinus" type="button" class="h-10 rounded-xl bg-tactical-900 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Ein Klick weniger">−</button>
+              <input id="balClicks" type="range" min="0" step="1" class="w-full h-8 accent-[#D8B46E]" />
+              <button id="btnBalClicksPlus" type="button" class="h-10 rounded-xl bg-tactical-900 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Ein Klick mehr">+</button>
+            </div>
+            <p class="text-[11px] text-slate-400">Fest bzw. höchstens so viele Klicks am Turm, den Rest der Höhe und den Wind hältst du im Absehen.</p>
           </div>
           <div id="balWarn" class="space-y-1"></div>
           <div id="balFacts" class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300 tabular-nums"></div>

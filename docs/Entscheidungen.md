@@ -274,6 +274,12 @@ welche Datei was macht in der [README](../README.md#struktur).
   auf ganze Grad, gerätebezogen (`ballisticsCalc`), „vom Standort“ und „Wetter abrufen“ setzen ihn. Sprung nach Litz nur mit Drall-Angaben, auch
   bei KK (Hinweis „nur genähert“); nicht vom Fleck abgezogen (eingeschossen ohne Wind). „Wetter abrufen“ bietet mit Schussrichtung die Windrichtung
   als Uhrzeit an (Haken, Standard aus). Verworfen: Breitengrad je Schießstand in den Stammdaten (Datenstruktur, Backup, Cloud), fester 48°.
+- Rechner kompakt (Nutzer 2026-12-29, E1–E5 je A): ohne Überschrift „Rechner“, Feldnamen bleiben („lieber ein paar Überschriften“);
+  Entfernung nur − / + und Eintippen (Schnellwahl entfernt, die Tafel-Zeile setzt die Entfernung weiter). Wind, Wetter, Winkel und Erddrehung
+  in einer zugeklappten Zeile direkt unter der Entfernung (gold bei Wind/Winkel ≠ 0). Wind 0 aus 12 Uhr und Winkel 0 bei jedem App-Start
+  (`sessionStartState`), Wetter, Schussrichtung und Breitengrad bleiben gemerkt. Ausgabe-Wahl schmal über dem Ergebnis; SFP-Vergrößerung und
+  Turm-Klicks unter dem Absehen, Feinstellung und SFP-Tabelle eingeklappt. VPA-2 „echte mrad“: alle Zahlen mittig am Strich; X hinter den Strichen.
+  Verworfen: Wind bei jedem Öffnen des Rechners auf 0 (E2 B), Leiste ganz unten (E1 B).
 - Constantine 1-8x24 (`core/optics.js`, #272): Sehfeld 4,5 m/100 m bei 8× laut Hersteller; Absehen VCO-1 anhand der Maßzeichnung nachgemessen.
 
 ## Sensor und Import

@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/magical-hypatia-8zwg7h` (Basis main nach #298) | **Status:** `stabil`, Stand inkl. #299
+- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/magical-hypatia-8zwg7h` (Basis main nach #299) | **Status:** `stabil`, Stand inkl. #300
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Ballistik: Rechner kompakt (#300, Nutzer 2026-12-29, E1–E5 A):** ohne Überschrift und Entfernungs-Schnellwahl; Wind/Wetter/Winkel/Erddrehung als zugeklappte Zeile (gold bei Wind/Winkel ≠ 0), Wind und Winkel bei jedem App-Start 0; Vergrößerung unter dem Absehen; VPA-2-Zahlen einheitlich, X hinter den Strichen.
 - **Ballistik Phase 4: Coriolis und aerodynamischer Sprung (#299, Nutzer 2026-12-29: E1, E3–E7 A, E2 = A + B):** Erddrehung in der Flugbahn (geprüft gegen py-ballisticcalc), Schussrichtung von Hand oder per Handy-Kompass, Breitengrad auf ganze Grad (gerätebezogen); Sprung nach Litz bei Seitenwind; Zeile „Grund Höhe“.
 - **KI-Auftrag einheitlich (#298, Nutzer 2026-12-29, A):** „Termine“ und „KI-Trefferauswertung“ zeigen dieselbe Überschrift „KI-Auftrag“ (vorher „KI“ bzw. „Einrichten“), gleich aufgebauten Text und gleichen Knopf.
-- **Termine auf der Startseite: Anzahl einstellbar (#297, Nutzer 2026-12-29, E1/E2 A):** die nächsten Termine der Reihe nach statt nächster Termin und nächster Bewerb; Einstellungen → Startseite: Aus, 1, 3, 5, Standard 3 (`homeOptions.appointments`).
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
@@ -13,7 +13,7 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - KI-Auftrag: `core/shotLink.js` (`buildPhotoInstructions`), `core/appointments.js` (`buildCalendarInstructions`).
 - Schüsse von der Uhr: `core/watchLink.js`, `ui/watchLink.js`, Einstellungen → Funktionen → Garmin → IPSC; Tests `tests/watchLink.test.js`, `e2e/watchLink.spec.js`.
 - IPSC-Stages: `core/stages.js` (Format, Umwandlung), `core/rounds.js` (Raster), `core/stats.js`, `core/canvas/stageTable.js`, `ui/stages.js` (Anzeige), `ui/stageEdit.js` (Bedienung); Tests `tests/stages.test.js`, `e2e/stages.spec.js`.
-- Ballistik: `core/ballistics/shots.js` (Rechnung), `trajectory.js` (Flugbahn, Coriolis), `stability.js` (Drall, Sprung), `direction.js` + `ui/ballistics/direction.js` (Schussrichtung, Kompass, Breitengrad), `core/ballistics/text.js` (Texte), `ui/ballistics/view.js`; Uhr: `core/ballistics/watchExport.js` (Format STB1), `ui/ballistics/watchCopy.js`; Tests `tests/ballistics*.test.js`, `e2e/ballistics.spec.js`.
+- Ballistik: `core/ballistics/shots.js` (Rechnung), `trajectory.js` (Flugbahn, Coriolis), `stability.js` (Drall, Sprung), `direction.js` + `ui/ballistics/direction.js` (Schussrichtung, Kompass, Breitengrad), `core/ballistics/text.js` (Texte), `hold.js` (`sessionStartState`), `reticleDraw.js` (Absehen), `ui/ballistics/view.js` + `src/views/ballistics.html` (Anordnung); Uhr: `core/ballistics/watchExport.js` (Format STB1), `ui/ballistics/watchCopy.js`; Tests `tests/ballistics*.test.js`, `e2e/ballistics.spec.js`.
 - Gefühl: `core/feeling.js`, `core/disciplines.js` (`compareFeelings`), `ui/feeling.js`, `ui/feelingFace.js`; Tests `tests/feeling.test.js`, `e2e/feeling.spec.js`, `e2e/stats.spec.js`.
 - Verbindungen: `ui/githubPage.js`, `ui/cloud.js`, `ui/githubCalendar.js`, `ui/connections.js`, `ui/settingsLink.js` (Zurück-Ziel), `core/connections.js`; Tests `tests/connections.test.js`, `e2e/help.spec.js`, `e2e/githubStore.spec.js`.
 - Daten & Sicherung: `ui/settingsNav.js` (Seiten), `ui/dataPage.js`, `ui/restorePage.js`, `core/dataStatus.js`, `core/backupPlan.js` (`restoreModes`), `core/share.js`, `src/views/backup.html`; Tests `tests/dataStatus.test.js`, `e2e/backup.spec.js`, `e2e/githubBackup.spec.js`.
@@ -34,6 +34,7 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - Am echten Gerät zu prüfen, Ideen, bekannte Einschränkungen: `docs/Offene-Themen.md`.
 
 ## Nächster Schritt
+- Kompakten Rechner (#300) am Handy prüfen: Ergebnis und Absehen ohne Scrollen, Zeile „Ändern“, Vergrößerung unter dem Absehen.
 - Kompass „Mit Kompass messen“ und „Wetter abrufen“ mit Windrichtung am echten Handy prüfen (Android Chrome, iPhone Safari) (#299).
 - Der Nutzer verteilt die App an andere; Rückmeldungen abwarten. Textüberarbeitung (Schritte 1–3) ist abgeschlossen.
 - Google-Kalender-Schritte in „Kalender verbinden“ am echten Konto ansehen (nicht geprüft).

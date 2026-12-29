@@ -10,6 +10,9 @@ const isZero = (v) => Math.abs(v) < 0.05;
 const abs = (v, digits = 1) => formatFixed(Math.abs(v), digits);
 
 /* ------------------------------ Formatierer ------------------------------ */
+/** Wind kurz für die zugeklappte Leiste: „Wind 0“ bzw. „Wind 3,0 m/s von 3 Uhr“. */
+export const windShortText = (speed, clock) => (Number.isFinite(speed) && speed > 0 ? `Wind ${formatFixed(speed)} m/s von ${clock} Uhr` : 'Wind 0');
+
 /** Richtung: Höhe ▲/▼, Seite R/L (0 zählt als ▲ bzw. R – „keine Richtung“ entscheidet der Aufrufer). */
 export const dirMark = (v, side = false) => (side ? (v < 0 ? 'L' : 'R') : (v < 0 ? '▼' : '▲'));
 

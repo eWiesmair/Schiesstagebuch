@@ -309,6 +309,10 @@ export function sanitizeCalcState(raw) {
   };
 }
 
+// Beim App-Start (Nutzer 2026-12-29, E2 A): Wind 0 m/s aus 12 Uhr und Winkel 0°, damit die Entfernung allein schnell eine Verstellung
+// ergibt; während der Sitzung bleibt, was eingestellt wird. Wetter, Schussrichtung und Breitengrad bleiben gemerkt (E3 A).
+export const sessionStartState = (s) => ({ ...s, windSpeed: 0, windClock: 12, lookAngleDeg: 0 });
+
 /* --------------------------------- Texte --------------------------------- */
 const CLOCK_WORDS = {
   12: 'von vorn', 1: 'von vorn rechts', 2: 'von rechts vorn', 3: 'voll von rechts', 4: 'von rechts hinten',

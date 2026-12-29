@@ -5,6 +5,8 @@
 @layer components {
   /* Beschriftung über einem Eingabefeld */
   .field-label { @apply block truncate text-[11px] font-bold uppercase tracking-wider text-slate-400; }
+  /* Ballistik-Rechner: Zwischenüberschrift in der aufklappbaren Leiste (Wind, Wetter, Erddrehung) */
+  .bal-sub { @apply pt-2 pb-1 border-t border-white/10 text-xs font-bold uppercase tracking-wider text-gold-400 first:border-t-0 first:pt-0; }
   /* Einheit im Feld: <div class="field-affix"><input class="field-input …"><span class="field-suffix">mm</span></div> */
   .field-affix { @apply relative block; }
   .field-affix > .field-input { @apply pr-12; }

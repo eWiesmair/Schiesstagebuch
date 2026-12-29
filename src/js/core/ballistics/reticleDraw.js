@@ -215,11 +215,15 @@ function drawVpa2(r, half, labels) {
     .replace('>', ` stroke="${pal.bg0}" stroke-width="${r3(size * 0.4)}" stroke-linejoin="round" paint-order="stroke">`));
   if (labels && labels.mode === 'real' && finite(labels.factor) && labels.factor > 0) {
     const v = (i) => realText(i / labels.factor);
-    for (let i = 1; i <= down; i++) num(0.33, i - (i % 2 ? 0.25 : 0), v(i), fs, pal.label);
-    for (let i = 1; i <= up; i++) num(0.33, -i, v(i), fs, pal.label);
+    // alle Zahlen gleich (Nutzer 2026-12-29; vorher die ungeraden versetzt): mittig neben ihrem Strich, so klein, dass die
+    // längste Zahl vor dem ersten Wind-Punkt (1 Strich neben der Achse) endet
+    const lengths = Array.from({ length: Math.max(up, down) }, (_, i) => labelWidth(v(i + 1)));
+    const size = Math.min(fs, 0.5 / Math.max(1, ...lengths));
+    for (let i = 1; i <= down; i++) num(0.33, i, v(i), size, pal.label);
+    for (let i = 1; i <= up; i++) num(0.33, -i, v(i), size, pal.label);
     for (let i = 1; i <= Math.min(left, right); i++) {
-      num(i, -0.5, v(i), fs, pal.label, 'middle');
-      num(-i, -0.5, v(i), fs, pal.label, 'middle');
+      num(i, -0.5, v(i), size, pal.label, 'middle');
+      num(-i, -0.5, v(i), size, pal.label, 'middle');
     }
   } else {
     for (let n = 2; n <= down; n += 2) num(0.5, n, String(n), fs * 1.25, pal.ink);
@@ -231,6 +235,9 @@ function drawVpa2(r, half, labels) {
   out.push(dot(0, 0, Math.max(r.centerDot / 2, minDot * 1.2), pal.illum));
   return { body: out, top };
 }
+
+// Breite einer Zahl in Schriftgrößen (Ziffern ~0,6, Komma ~0,3)
+const labelWidth = (t) => [...t].reduce((w, c) => w + (c === ',' ? 0.3 : 0.6), 0);
 
 // echter Strichwert: ganze Zahl ohne, sonst mit bis zu zwei Nachkommastellen (2 · 1,5 · 1,25 · 0,83)
 function realText(n) {
@@ -453,8 +460,9 @@ export function reticleSvg(drawable, {
     `<rect x="${r3(view.x0)}" y="${r3(view.y0)}" width="${r3(2 * h)}" height="${r3(2 * h)}" fill="${night ? '#020409' : '#1b2029'}"/>`,
     `<circle cx="${r3(gx)}" cy="${r3(gy)}" r="${r3(gr)}" fill="url(#${id}-bg)"/>`,
     `<g clip-path="url(#${clip})">`,
-    ...body,
+    // X und Linie hinter den Strichen des Absehens: man sieht, an welchem Strich man anhält (Nutzer 2026-12-29)
     ...m.clip,
+    ...body,
     ...top,
     '</g>',
     ...m.over,

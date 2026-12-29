@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   availableModes, cleanAzimuth, defaultGrid, defaultMode, fieldOfView, gridRanges, holdOutput, magRange, MAX_TABLE_ROWS, nearestBdc,
-  opticReticle, reticleFactor, sanitizeCalcState, sanitizeGrid, sfpMags, sfpTable, usableClick, viewMags, windText
+  opticReticle, reticleFactor, sanitizeCalcState, sanitizeGrid, sessionStartState, sfpMags, sfpTable, usableClick, viewMags, windText
 } from '../src/js/core/ballistics/hold.js';
 import { OPTIC_CATALOG, sanitizeOptic } from '../src/js/core/optics.js';
 import { MOA_PER_MRAD } from '../src/js/core/shotPlot.js';
@@ -264,6 +264,12 @@ describe('gemerkte Eingaben', () => {
     expect(sanitizeCalcState({ azimuthDeg: 0, latitudeDeg: 0 })).toMatchObject({ azimuthDeg: 0, latitudeDeg: 0 });
     expect(cleanAzimuth(360)).toBe(0);
     expect(cleanAzimuth(-1)).toBeNull();
+  });
+
+  it('App-Start: Wind 0 aus 12 Uhr und Winkel 0, der Rest bleibt gemerkt', () => {
+    const saved = sanitizeCalcState({ distanceM: 450, windSpeed: 4, windClock: 9, lookAngleDeg: 12, tempC: 3, azimuthDeg: 90, latitudeDeg: 48 });
+    expect(sessionStartState(saved)).toEqual({ ...saved, windSpeed: 0, windClock: 12, lookAngleDeg: 0 });
+    expect(saved.windSpeed).toBe(4); // gemerkter Stand unverändert
   });
 
   it('Wind als Text', () => {

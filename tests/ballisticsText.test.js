@@ -4,7 +4,7 @@ import { holdOutput } from '../src/js/core/ballistics/hold.js';
 import { drawableReticle, markScale } from '../src/js/core/ballistics/reticleDraw.js';
 import {
   baseValueText, bdcText, clickText, dirMark, dopeCalcText, dopePointText, heightCauseText, holdBoxText, holdOnlyText, holdTag,
-  holdText, magText, markTag, pointsText, sideCauseText, signed, truingValueText, turretBoxText, turretClicksText, turretTag
+  holdText, magText, markTag, pointsText, sideCauseText, signed, truingValueText, turretBoxText, turretClicksText, turretTag, windShortText
 } from '../src/js/core/ballistics/text.js';
 import { OPTIC_CATALOG, sanitizeOptic } from '../src/js/core/optics.js';
 
@@ -116,6 +116,12 @@ describe('Ergebnis-Kästen', () => {
     expect(cause(0.02, -0.02)).toBe('Grund seitlich: Wind 2 cm rechts, Drall 2 cm links');
     expect(cause(0, 0.005)).toBeNull();
     expect(cause(0, null)).toBeNull();
+  });
+
+  it('Wind kurz für die zugeklappte Leiste', () => {
+    expect(windShortText(0, 12)).toBe('Wind 0');
+    expect(windShortText(3, 3)).toBe('Wind 3,0 m/s von 3 Uhr');
+    expect(windShortText(null, 3)).toBe('Wind 0');
   });
 
   it('Grund seitlich mit Erddrehung; Grund Höhe: Sprung und Coriolis, unter 0,05 mrad keine Zeile', () => {
