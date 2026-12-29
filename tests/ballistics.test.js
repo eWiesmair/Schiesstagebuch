@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { airDensity, normalizeWeather, speedOfSound, STANDARD_WEATHER } from '../src/js/core/ballistics/atmosphere.js';
 import { dragCoefficient, dragTableFor, G1, G7 } from '../src/js/core/ballistics/dragTables.js';
-import { buildSetup, checkRanges, computeShots, muzzleVelocity } from '../src/js/core/ballistics/shots.js';
-import { millerStability, spinDrift, stabilityRating } from '../src/js/core/ballistics/stability.js';
-import { findZeroElevation, flyTrajectory, GRAVITY, sonicCrossing, windVector } from '../src/js/core/ballistics/trajectory.js';
+import { buildSetup, checkRanges, computeShots, muzzleVelocity, resultNotes } from '../src/js/core/ballistics/shots.js';
+import { aerodynamicJump, millerStability, spinDrift, stabilityRating } from '../src/js/core/ballistics/stability.js';
+import {
+  EARTH_OMEGA, earthRotation, findZeroElevation, flyTrajectory, GRAVITY, sonicCrossing, windVector
+} from '../src/js/core/ballistics/trajectory.js';
 import {
   comboLabel, comboRowText, countCombosUsing, describeCombo, parseVelocityText, resolveCombo, sanitizeCombo, sanitizeComboList
 } from '../src/js/core/combos.js';
@@ -291,5 +293,98 @@ describe('Kombination: Rechnung', () => {
     expect(checkRanges(50)).toEqual([25, 50, 100]);
     expect(checkRanges(100)).toEqual([100, 200, 300]);
     expect(checkRanges(null)).toEqual([100, 200, 300]);
+  });
+});
+
+/* ---------------------- Erddrehung und Sprung (Phase 4) ---------------------- */
+// Unabhängige Referenz: py-ballisticcalc 3.1.1 (Shot mit latitude/azimuth gegen ohne, gleicher Abgangswinkel,
+// G7 0,223 · 838 m/s · Visierhöhe 50 mm · Fleck 100 m · ICAO-Standardatmosphäre). Werte: [Entfernung m, Höhe cm, Seite cm].
+describe('Erddrehung (Coriolis)', () => {
+  const GUN = { bc: 0.223, dragModel: 'g7', v0: 838, sightHeight: 0.05 };
+  const RANGES = [300, 600, 1000];
+  const elevation = findZeroElevation({ ...GUN, zeroRange: 100, weather: STANDARD_WEATHER });
+  const base = flyTrajectory({ ...GUN, elevation, weather: STANDARD_WEATHER, ranges: RANGES });
+  const REF = [
+    ['48° N, nach Ost', 48, 90, [[300, 0.57, 0.64], [600, 2.52, 2.8], [1000, 8.17, 9.08]]],
+    ['48° N, nach Nord', 48, 0, [[300, 0, 0.64], [600, 0, 2.81], [1000, 0, 9.15]]],
+    ['48° N, nach West', 48, 270, [[300, -0.57, 0.64], [600, -2.52, 2.8], [1000, -8.17, 9.08]]],
+    ['30° S, nach Nordost', -30, 45, [[300, 0.52, -0.43], [600, 2.31, -1.88], [1000, 7.48, -6.04]]]
+  ];
+  it.each(REF)('%s: Abweichung wie die Referenz (±0,05 cm)', (_, latitudeDeg, azimuthDeg, rows) => {
+    const turned = flyTrajectory({ ...GUN, elevation, weather: STANDARD_WEATHER, ranges: RANGES, coriolis: { latitudeDeg, azimuthDeg } });
+    rows.forEach(([, up, right], i) => {
+      expect(Math.abs((turned[i].up - base[i].up) * 100 - up)).toBeLessThan(0.05);
+      expect(Math.abs((turned[i].right - base[i].right) * 100 - right)).toBeLessThan(0.05);
+    });
+  });
+
+  it('Drehvektor: Pol nur senkrecht, Äquator nach Nord ohne Wirkung; ohne Richtung nur seitlich; ohne Breite aus', () => {
+    expect(earthRotation({ latitudeDeg: 90, azimuthDeg: 0 })[1]).toBeCloseTo(EARTH_OMEGA, 12);
+    const eq = earthRotation({ latitudeDeg: 0, azimuthDeg: 0 });
+    expect(eq[0]).toBeCloseTo(EARTH_OMEGA, 12);
+    expect(Math.abs(eq[1]) + Math.abs(eq[2])).toBeLessThan(1e-12);
+    expect(earthRotation({ latitudeDeg: 48, azimuthDeg: null })).toEqual([0, EARTH_OMEGA * Math.sin((48 * Math.PI) / 180), 0]);
+    expect(earthRotation({ latitudeDeg: null, azimuthDeg: 90 })).toBeNull();
+    expect(earthRotation(null)).toBeNull();
+  });
+
+  it('Rechner: auf dem Fleck 0, Treffer nach Ost höher und rechts; ohne Breitengrad wie bisher', () => {
+    const { setup } = buildSetup(combo({ zeroDistanceM: 50 }), refs);
+    const plain = computeShots(setup, { ranges: [50, 200] });
+    const east = computeShots(setup, { ranges: [50, 200], coriolis: { latitudeDeg: 48, azimuthDeg: 90 } });
+    expect(plain.rows[1].coriolisUpM).toBeNull();
+    expect(plain.rows[1].coriolisRightM).toBeNull();
+    const [zero, far] = east.rows;
+    expect(Math.abs(zero.coriolisUpM)).toBeLessThan(1e-9);
+    expect(Math.abs(zero.coriolisRightM)).toBeLessThan(1e-9);
+    expect(far.coriolisUpM).toBeGreaterThan(0.002);
+    expect(far.coriolisRightM).toBeGreaterThan(0.002);
+    // Summe der Gründe = Lage des Treffers; die Höhe ändert sich um den Coriolis-Anteil
+    expect(far.windM + far.spinM + far.coriolisRightM).toBeCloseTo(far.driftM, 12);
+    expect(far.dropM - plain.rows[1].dropM).toBeCloseTo(far.coriolisUpM, 12);
+    expect(far.upMrad).toBeLessThan(plain.rows[1].upMrad);
+    // ohne Schussrichtung: nur seitlich, mit Hinweis
+    const blind = computeShots(setup, { ranges: [200], coriolis: { latitudeDeg: 48, azimuthDeg: null } });
+    expect(Math.abs(blind.rows[0].coriolisUpM)).toBeLessThan(1e-5); // nur über die winzige Längs-Ablenkung
+    expect(blind.rows[0].coriolisRightM).toBeCloseTo(far.coriolisRightM, 3);
+    expect(resultNotes(blind, setup)).toContain('Erddrehung ohne Schussrichtung: nur seitlich gerechnet');
+    expect(computeShots(setup, { ranges: [200], coriolis: { latitudeDeg: null, azimuthDeg: 90 } }).rows[0]).toEqual(plain.rows[1]);
+  });
+});
+
+describe('Aerodynamischer Sprung', () => {
+  const SPIN = { lengthMm: 31, diameterMm: 7.82, twistDir: 'right' };
+  it('Litz: Formel, Rechtsdrall + Wind von links → höher, Linksdrall umgekehrt, ohne Angaben 0', () => {
+    const perMs = (0.01 * 2 - 0.0024 * (31 / 7.82) + 0.032) * (Math.PI / 10.8) / 0.44704; // mrad je m/s
+    expect(aerodynamicJump(2, SPIN, 1) * 1000).toBeCloseTo(perMs, 10);
+    expect(aerodynamicJump(2, SPIN, 3)).toBeCloseTo(3 * aerodynamicJump(2, SPIN, 1), 12);
+    expect(aerodynamicJump(2, SPIN, -2)).toBeLessThan(0);
+    expect(aerodynamicJump(2, { ...SPIN, twistDir: 'left' }, 2)).toBeCloseTo(-aerodynamicJump(2, SPIN, 2), 12);
+    expect(aerodynamicJump(null, SPIN, 2)).toBe(0);
+    expect(aerodynamicJump(2, { ...SPIN, lengthMm: null }, 2)).toBe(0);
+    expect(aerodynamicJump(2, SPIN, 0)).toBe(0);
+  });
+
+  it('Rechner: Wind von rechts → Treffer tiefer (Winkel gleich auf jeder Entfernung), ohne Wind 0, KK mit Hinweis', () => {
+    const { setup } = buildSetup(combo(), refs);
+    const ranges = [100, 200];
+    const calm = computeShots(setup, { ranges });
+    const right = computeShots(setup, { ranges, wind: { speed: 3, clock: 3 } });
+    const left = computeShots(setup, { ranges, wind: { speed: 3, clock: 9 } });
+    calm.rows.forEach(r => expect(r.jumpM).toBe(0));
+    const [a, b] = right.rows;
+    expect(a.jumpM).toBeLessThan(0);
+    expect(b.jumpM / b.range).toBeCloseTo(a.jumpM / a.range, 12);
+    expect(left.rows[1].jumpM).toBeCloseTo(-b.jumpM, 12);
+    const noSpinRight = computeShots({ ...setup, spin: null }, { ranges, wind: { speed: 3, clock: 3 } }).rows[1];
+    expect(b.dropM - noSpinRight.dropM).toBeCloseTo(b.jumpM, 10);
+    expect(right.jumpMradPerMs).toBeGreaterThan(0.01);
+    expect(right.jumpMradPerMs).toBeLessThan(0.05);
+    const kkNote = 'Sprung bei Seitenwind für KK bzw. unter Schall nur genähert. Deine Treffer zeigen, wie groß er wirklich ist';
+    expect(resultNotes(right, setup)).toContain(kkNote);
+    expect(resultNotes(calm, setup)).not.toContain(kkNote);
+    const noSpin = computeShots({ ...setup, spin: null }, { ranges, wind: { speed: 3, clock: 3 } });
+    expect(noSpin.rows[1].jumpM).toBeNull();
+    expect(noSpin.jumpMradPerMs).toBeNull();
   });
 });

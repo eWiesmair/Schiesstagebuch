@@ -1,13 +1,15 @@
 // Ansicht „Ballistik“ (Funktion „Ballistik“): Rechner und Schusstafel für eine Kombination.
-// Eingaben (Kombination, Entfernung, Wind, Wetter, je Kombination Ausgabe/Vergrößerung/Raster) merkt sich nur
+// Eingaben (Kombination, Entfernung, Wind, Wetter, Schussrichtung/Breitengrad, je Kombination Ausgabe/Vergrößerung/Raster) merkt sich nur
 // dieses Gerät (Meta „ballisticsCalc“, nicht abgeglichen, nicht im Backup).
-// Aufgeteilt nach Themen in ui/ballistics/ (calcState, view, reticle, dopeCardExport, dope, truing, weatherDialog, watchCopy);
+// Aufgeteilt nach Themen in ui/ballistics/ (calcState, view, reticle, dopeCardExport, dope, truing, weatherDialog, direction,
+// watchCopy);
 // jedes Teilmodul verbindet seine Knöpfe selbst. Hier: Bedienung des Rechners und Info der Startseite.
 import { magRange, sanitizeGrid } from '../core/ballistics/hold.js';
 import { comboLabel } from '../core/combos.js';
 import { toNumberOrNull } from '../core/util.js';
 import { store } from '../store.js';
 import { currentCombo, distanceOf, gridOf, opticOf, state, update } from './ballistics/calcState.js';
+import { bindDirectionEvents } from './ballistics/direction.js';
 import { bindDopeEvents } from './ballistics/dope.js';
 import { bindDopeCardEvents } from './ballistics/dopeCardExport.js';
 import { bindReticleEvents } from './ballistics/reticle.js';
@@ -73,6 +75,7 @@ export function bindBallisticsEvents() {
   bindReticleEvents();
   bindTruingEvents();
   bindWeatherEvents();
+  bindDirectionEvents();
   bindWatchCopyEvents();
   byId('btnBalEmptyGo').addEventListener('click', () => {
     if (store.ballisticsEnabled) editCombo(null);

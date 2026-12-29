@@ -5,7 +5,7 @@ import {
 } from '../../core/ballistics/hold.js';
 import { drawableReticle, reticleExtent } from '../../core/ballistics/reticleDraw.js';
 import { resultNotes } from '../../core/ballistics/shots.js';
-import { holdBoxText, holdOnlyText, magText, pointsText, sideCauseText, truingValueText, turretBoxText, turretClicksText } from '../../core/ballistics/text.js';
+import { heightCauseText, holdBoxText, holdOnlyText, magText, pointsText, sideCauseText, truingValueText, turretBoxText, turretClicksText } from '../../core/ballistics/text.js';
 import { weatherClock } from '../../core/ballistics/weather.js';
 import { comboLabel } from '../../core/combos.js';
 import { formatFixed, formatShortDate } from '../../core/format.js';
@@ -13,7 +13,8 @@ import { unitShort } from '../../core/optics.js';
 import { store } from '../../store.js';
 import { comboRefs } from '../comboStore.js';
 import { addLine, byId, setChipOn } from '../dom.js';
-import { clicksOf, combos, compute, currentCombo, distanceOf, gridOf, magOf, modeOf, opticOf, scaleOf, sfpOf, state, weatherLine, weatherOf, weatherText } from './calcState.js';
+import { clicksOf, combos, compute, currentCombo, directionLine, distanceOf, gridOf, magOf, modeOf, opticOf, scaleOf, sfpOf, state, weatherLine, weatherOf, weatherText } from './calcState.js';
+import { renderDirectionInputs } from './direction.js';
 import { renderDope } from './dope.js';
 import { hideReticle, renderReticle } from './reticle.js';
 import { renderTrueBox } from './truing.js';
@@ -72,8 +73,11 @@ function renderInputs(combo) {
   byId('balPressure').value = formatFixed(w.pressureHpa, 0);
   byId('balHumidity').value = formatFixed(w.humidity, 0);
   byId('balAngle').value = formatFixed(state.lookAngleDeg, 0);
+  const direction = directionLine();
   byId('balWeatherSummary').textContent = `Wetter ${weatherText(w)}`
-    + (state.lookAngleDeg ? ` · Winkel ${formatFixed(state.lookAngleDeg, 0)}°` : '');
+    + (state.lookAngleDeg ? ` · Winkel ${formatFixed(state.lookAngleDeg, 0)}°` : '')
+    + (direction ? ` · ${direction}` : '');
+  renderDirectionInputs();
   byId('balWeatherSource').textContent = state.weatherAt
     ? `Wetter von ${weatherClock(state.weatherAt)} Uhr (~1 km) – änderbar.`
     : w.fromZero ? 'Fleck-Wetter der Kombination. „Wetter abrufen“ lädt die aktuellen Werte für deinen Standort.' : 'Eigene Eingabe.';
@@ -240,10 +244,13 @@ function renderResult(combo) {
     if (o.mode === 'turret') out.append(resultBox(turretBoxText('Höhe', o.elevation), o), resultBox(turretBoxText('Seite', o.windage, true), o));
     else if (opticReticle(optic).holdOnly) out.append(resultBox(holdOnlyText(o, drawableReticle(optic)), o, { wide: true }));
     else out.append(resultBox(holdBoxText(o, sfpOf(optic) ? mag : null, scaleOf(optic, o)), o, { wide: true, small: Boolean(o.elevation.turret) }));
-    // Grund für die Seite: im breiten Kasten, im Modus „Turm“ unter beiden Kästen
-    const cause = sideCauseText(row, o);
-    if (cause && o.mode === 'turret') addLine(out, cause, 'col-span-2 px-1 text-xs text-slate-300 leading-snug');
-    else if (cause) addLine(out.lastElementChild, cause, 'text-xs text-slate-300 leading-snug pt-0.5');
+    // Grund für die Seite: im breiten Kasten, im Modus „Turm“ unter beiden Kästen;
+    // dazu, was die Höhe außer dem Fall verschiebt (Sprung, Erddrehung)
+    const box = out.lastElementChild;
+    [sideCauseText(row, o), heightCauseText(row)].filter(Boolean).forEach(cause => {
+      if (o.mode === 'turret') addLine(out, cause, 'col-span-2 px-1 text-xs text-slate-300 leading-snug');
+      else addLine(box, cause, 'text-xs text-slate-300 leading-snug pt-0.5');
+    });
     renderClickBox(combo, o);
     const advice = renderReticle(combo, optic, o);
     if (advice) addLine(warn, `${advice}.`, 'text-red-300 text-sm font-semibold');
@@ -293,8 +300,10 @@ function renderTable(combo, rows, ranges, dist, optic = null) {
   head.innerHTML = '';
   body.innerHTML = '';
   const w = weatherOf(combo);
+  const direction = directionLine();
   byId('balTableHead').textContent = `${comboLabel(combo, comboRefs())} · ${windText(state.windSpeed, state.windClock)} · ${weatherLine(w)}`
-    + (state.lookAngleDeg ? ` · Winkel ${formatFixed(state.lookAngleDeg, 0)}°` : '');
+    + (state.lookAngleDeg ? ` · Winkel ${formatFixed(state.lookAngleDeg, 0)}°` : '')
+    + (direction ? ` · ${direction}` : '');
   const tr = document.createElement('tr');
   tr.className = 'text-slate-400';
   const cols = holdOnly ? ['m', `Höhe ${unit}`, `Seite ${unit}`, 'm/s', 'J'] : ['m', `Höhe ${unit}`, 'Klicks', `Seite ${unit}`, 'Klicks', 'm/s', 'J'];

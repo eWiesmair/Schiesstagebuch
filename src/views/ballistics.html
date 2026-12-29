@@ -69,6 +69,28 @@
                 <input id="balAngle" type="text" inputmode="decimal" autocomplete="off" maxlength="5" class="bal-input w-full px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white" />
               </div>
             </div>
+            <!-- Erddrehung (Coriolis, Phase 4): Schussrichtung manuell oder mit dem Kompass, Breitengrad auf ganze Grad -->
+            <div id="balDirection" class="space-y-1 pt-3 min-w-0">
+              <span class="field-label">Schussrichtung <span class="normal-case font-normal text-slate-500">(wohin du schießt)</span></span>
+              <div id="balAzChips" class="grid grid-cols-8 gap-1" role="group" aria-label="Schussrichtung wählen"></div>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <input id="balAzimuth" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="–" aria-label="Schussrichtung in Grad (0 = Nord, 90 = Ost)" class="bal-input w-20 px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-center text-base sm:text-sm font-medium text-white" />
+                <span id="balAzText" class="text-xs text-slate-400 min-w-0 flex-1">Grad</span>
+                <button id="btnBalCompass" type="button" class="text-xs font-semibold text-gold-400 hover:text-gold-300 min-h-[36px] inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95 whitespace-nowrap">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Mit Kompass messen</button>
+              </div>
+            </div>
+            <div class="space-y-1 pt-2 min-w-0">
+              <label for="balLatitude" class="field-label">Breitengrad <span class="normal-case font-normal text-slate-500">(ganze Grad)</span></label>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="balLatitude" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="–" class="bal-input w-20 px-2.5 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-center text-base sm:text-sm font-medium text-white" />
+                <div id="balLatHemi" class="flex gap-1" role="group" aria-label="Halbkugel"></div>
+                <span class="flex-1"></span>
+                <button id="btnBalLatHere" type="button" class="text-xs font-semibold text-gold-400 hover:text-gold-300 min-h-[36px] inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95 whitespace-nowrap">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>vom Standort</button>
+              </div>
+              <p class="text-[11px] text-slate-400">Für die Erddrehung (Coriolis). Nur auf diesem Gerät gemerkt, auf ganze Grad gerundet (~100 km). Leer = ohne Coriolis.</p>
+            </div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 pb-1">
               <p class="text-[11px] text-slate-400">Luftdruck am Stand (nicht auf Meereshöhe umgerechnet). Winkel: + bergauf, − bergab.</p>
               <button id="btnBalZeroWeather" type="button" class="text-xs font-semibold text-gold-400 hover:text-gold-300 px-2.5 py-1 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95">Fleck-Wetter</button>

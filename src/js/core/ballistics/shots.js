@@ -4,8 +4,8 @@ import { resolveCombo } from '../combos.js';
 import { getBarrel } from '../weapons.js';
 import { MOA_PER_MRAD } from '../shotPlot.js';
 import { normalizeWeather, speedOfSound, STANDARD_WEATHER } from './atmosphere.js';
-import { millerStability, spinDrift, stabilityRating } from './stability.js';
-import { findZeroElevation, flyTrajectory, sonicCrossing } from './trajectory.js';
+import { aerodynamicJump, millerStability, spinDrift, stabilityRating } from './stability.js';
+import { findZeroElevation, flyTrajectory, sonicCrossing, windVector } from './trajectory.js';
 import { formatFixed } from '../format.js';
 import { MS_PER_FPS } from '../util.js';
 
@@ -106,11 +106,21 @@ export function muzzleVelocity(setup, tempC) {
   return Math.max(30, setup.v0Ref + setup.tempCoef * (tempC - setup.v0RefTempC));
 }
 
+// Erddrehung nur mit Breitengrad; Schussrichtung darf fehlen (dann nur seitlich)
+function coriolisOf(c) {
+  if (!c || !Number.isFinite(c.latitudeDeg)) return null;
+  return { latitudeDeg: c.latitudeDeg, azimuthDeg: Number.isFinite(c.azimuthDeg) ? c.azimuthDeg : null };
+}
+
 /**
- * Korrekturen für eine Rechen-Grundlage. conditions: { ranges, weather, wind: { speed, clock }, lookAngleDeg }
+ * Korrekturen für eine Rechen-Grundlage. conditions: { ranges, weather, wind: { speed, clock }, lookAngleDeg,
+ * coriolis: { latitudeDeg, azimuthDeg } (leer = ohne Erddrehung) }
  * Je Entfernung: { range, upMrad (+ = höher), rightMrad (+ = nach rechts), upClicks, rightClicks, velocity, mach,
- * energyJ, time, dropM, driftM, windM, spinM } bzw. null, wenn das Geschoss die Entfernung nicht erreicht.
- * driftM = windM + spinM (Lage des Treffers, + = rechts); spinM = null ohne Angaben zu Drall bzw. Geschoss.
+ * energyJ, time, dropM, driftM, windM, spinM, jumpM, coriolisUpM, coriolisRightM } bzw. null, wenn das Geschoss
+ * die Entfernung nicht erreicht. Lage des Treffers (+ = höher bzw. rechts): driftM = windM + spinM + coriolisRightM,
+ * dropM enthält jumpM und coriolisUpM. spinM/jumpM = null ohne Angaben zu Drall bzw. Geschoss, coriolis… = null ohne
+ * Breitengrad. Drall-Abdrift und Erddrehung sind auf der Fleck-Entfernung 0 (dort eingeschossen), der Sprung nicht
+ * (eingeschossen ohne Wind).
  */
 export function computeShots(setup, conditions = {}) {
   const ranges = conditions.ranges || [];
@@ -125,24 +135,39 @@ export function computeShots(setup, conditions = {}) {
   // dazu alle 5 m bis zur größten Entfernung, um den Übergang unter Schall zu finden
   const maxRange = Math.max(0, ...ranges);
   const dense = Array.from({ length: Math.floor(maxRange / 5) }, (_, i) => (i + 1) * 5);
-  const all = flyTrajectory({ ...base, v0, elevation, lookAngle, weather, wind: conditions.wind, ranges: [...ranges, ...dense] });
+  const coriolis = coriolisOf(conditions.coriolis);
+  const flight = { ...base, v0, elevation, lookAngle, weather, wind: conditions.wind };
+  const all = flyTrajectory({ ...flight, coriolis, ranges: [...ranges, ...dense] });
   const samples = all.slice(0, ranges.length);
+  // ohne Erddrehung zum Vergleich: so viel macht Coriolis aus
+  const plain = coriolis ? flyTrajectory({ ...flight, ranges }) : samples;
   // Drall-Abdrift: auf der Fleck-Entfernung eingeschossen (Seite dort 0)
   const sg = setup.spin ? millerStability(setup.spin, v0, weather) : null;
   const zeroSg = setup.spin ? millerStability(setup.spin, zeroV0, setup.zeroWeather) : null;
-  const [zeroPoint] = setup.spin
-    ? flyTrajectory({ ...base, v0: zeroV0, elevation, weather: setup.zeroWeather, ranges: [setup.zeroRange] })
-    : [null];
-  const zeroDrift = zeroPoint ? spinDrift(zeroSg, zeroPoint.time, setup.spin.twistDir) : 0;
+  const zeroFlight = { ...base, v0: zeroV0, elevation, weather: setup.zeroWeather, ranges: [setup.zeroRange] };
+  const [zeroPoint] = setup.spin || coriolis ? flyTrajectory(zeroFlight) : [null];
+  const zeroDrift = zeroPoint && setup.spin ? spinDrift(zeroSg, zeroPoint.time, setup.spin.twistDir) : 0;
+  // Erddrehung auf der Fleck-Entfernung (als Winkel abgezogen: dort eingeschossen)
+  const [zeroTurn] = coriolis ? flyTrajectory({ ...zeroFlight, coriolis }) : [null];
+  const zeroCor = zeroTurn && zeroPoint
+    ? { up: (zeroTurn.up - zeroPoint.up) / setup.zeroRange, right: (zeroTurn.right - zeroPoint.right) / setup.zeroRange }
+    : { up: 0, right: 0 };
+  // Aerodynamischer Sprung: Winkel aus dem Seitenwind (+ = weht nach rechts)
+  const jumpAngle = sg === null ? null : aerodynamicJump(sg, setup.spin, windVector(conditions.wind)[2]);
   const massKg = setup.massGr ? (setup.massGr * GRAMS_PER_GRAIN) / 1000 : null;
   const factor = setup.optic.unit === 'moa' ? MOA_PER_MRAD : 1;
   const clicks = (mrad) => (setup.optic.clickValue ? Math.round((mrad * factor) / setup.optic.clickValue) : null);
 
-  const rows = samples.map(p => {
+  const rows = samples.map((p, i) => {
     if (!p) return null;
+    const q = plain[i] || p;
     const drift = setup.spin ? spinDrift(sg, p.time, setup.spin.twistDir) - (zeroDrift * p.range) / setup.zeroRange : 0;
-    const right = p.right + drift;
-    const upMrad = (-Math.atan2(p.up, p.range)) * 1000;
+    const corUp = coriolis ? p.up - q.up - zeroCor.up * p.range : 0;
+    const corRight = coriolis ? p.right - q.right - zeroCor.right * p.range : 0;
+    const jump = jumpAngle === null ? 0 : jumpAngle * p.range;
+    const right = q.right + drift + corRight;
+    const up = q.up + corUp + jump;
+    const upMrad = (-Math.atan2(up, p.range)) * 1000;
     const rightMrad = (-Math.atan2(right, p.range)) * 1000;
     return {
       range: p.range,
@@ -154,10 +179,13 @@ export function computeShots(setup, conditions = {}) {
       mach: p.mach,
       energyJ: massKg ? 0.5 * massKg * p.velocity * p.velocity : null,
       time: p.time,
-      dropM: p.up,
+      dropM: up,
       driftM: right,
-      windM: p.right,
-      spinM: sg === null ? null : drift
+      windM: q.right,
+      spinM: sg === null ? null : drift,
+      jumpM: jumpAngle === null ? null : jump,
+      coriolisUpM: coriolis ? corUp : null,
+      coriolisRightM: coriolis ? corRight : null
     };
   });
   return {
@@ -168,7 +196,9 @@ export function computeShots(setup, conditions = {}) {
     stability: stabilityRating(sg),
     startMach: v0 / speedOfSound(weather),
     sonicAt: sonicCrossing(all.slice(ranges.length)),
-    elevationMrad: elevation * 1000
+    elevationMrad: elevation * 1000,
+    coriolis,
+    jumpMradPerMs: jumpAngle === null ? null : Math.abs(aerodynamicJump(sg, setup.spin, 1)) * 1000
   };
 }
 
@@ -179,6 +209,10 @@ export function resultNotes(result, setup) {
   if (result.sg !== null) notes.push(`Drallstabilität ${result.stability} (Sg ${formatFixed(result.sg, 2)} nach Miller)`);
   if (result.startMach >= 1 && result.sonicAt !== null) notes.push(`unter Schall ab ${result.sonicAt} m – um die Schallgrenze ist die Rechnung ungenauer`);
   else if (result.startMach >= 1 && setup.dragModel === 'kk') notes.push('startet über Schall – um die Schallgrenze ist die Rechnung ungenauer');
+  if (result.coriolis && result.coriolis.azimuthDeg === null) notes.push('Erddrehung ohne Schussrichtung: nur seitlich gerechnet');
+  // Sprung nach Litz gilt für Langgeschosse über Schall (Entscheidung E5 A: bei KK trotzdem, mit Hinweis)
+  const jumped = result.jumpMradPerMs !== null && result.rows.some(r => r && r.jumpM);
+  if (jumped && (setup.dragModel === 'kk' || result.startMach < 1)) notes.push('Sprung bei Seitenwind für KK bzw. unter Schall nur genähert. Deine Treffer zeigen, wie groß er wirklich ist');
   return notes;
 }
 

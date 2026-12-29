@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  availableModes, defaultGrid, defaultMode, fieldOfView, gridRanges, holdOutput, magRange, MAX_TABLE_ROWS, nearestBdc,
+  availableModes, cleanAzimuth, defaultGrid, defaultMode, fieldOfView, gridRanges, holdOutput, magRange, MAX_TABLE_ROWS, nearestBdc,
   opticReticle, reticleFactor, sanitizeCalcState, sanitizeGrid, sfpMags, sfpTable, usableClick, viewMags, windText
 } from '../src/js/core/ballistics/hold.js';
 import { OPTIC_CATALOG, sanitizeOptic } from '../src/js/core/optics.js';
@@ -238,11 +238,11 @@ describe('gemerkte Eingaben', () => {
   it('Standard ohne Daten; Werte im Bereich, Unbekanntes fällt weg', () => {
     expect(sanitizeCalcState(null)).toEqual({
       comboId: '', distanceM: null, windSpeed: 0, windClock: 3, tempC: null, pressureHpa: null, humidity: null,
-      weatherAt: null, weatherConsent: false, lookAngleDeg: 0, modes: {}, mags: {}, clicks: {}, retLabels: 'real', retNight: false, grids: {}
+      weatherAt: null, weatherConsent: false, lookAngleDeg: 0, azimuthDeg: null, latitudeDeg: null, modes: {}, mags: {}, clicks: {}, retLabels: 'real', retNight: false, grids: {}
     });
     const s = sanitizeCalcState({
       comboId: 'cmb_1', distanceM: 150, windSpeed: 4.5, windClock: 9, tempC: -5, pressureHpa: 960, lookAngleDeg: 99,
-      humidity: 82, weatherAt: '2026-05-01T14:30', weatherConsent: true,
+      humidity: 82, weatherAt: '2026-05-01T14:30', weatherConsent: true, azimuthDeg: 359.6, latitudeDeg: 47.6,
       modes: { cmb_1: 'reticle', cmb_2: 'quatsch' }, mags: { cmb_1: 6, cmb_2: 0 }, grids: { cmb_1: { from: 50, to: 300, step: 50 } },
       clicks: { cmb_1: 30, cmb_2: -4, cmb_3: 'x' }, retLabels: 'print', retNight: true,
       extra: 1
@@ -251,10 +251,19 @@ describe('gemerkte Eingaben', () => {
     expect(sanitizeCalcState({ humidity: 120, weatherAt: '14:30', weatherConsent: 'ja' })).toMatchObject({ humidity: null, weatherAt: null, weatherConsent: false });
     expect(s).toEqual({
       comboId: 'cmb_1', distanceM: 150, windSpeed: 4.5, windClock: 9, tempC: -5, pressureHpa: 960, humidity: 82,
-      weatherAt: '2026-05-01T14:30', weatherConsent: true, lookAngleDeg: 0,
+      weatherAt: '2026-05-01T14:30', weatherConsent: true, lookAngleDeg: 0, azimuthDeg: 0, latitudeDeg: 48,
       modes: { cmb_1: 'reticle' }, mags: { cmb_1: 6 }, clicks: { cmb_1: 30 }, retLabels: 'print', retNight: true,
       grids: { cmb_1: { from: 50, to: 300, step: 50 } }
     });
+  });
+
+  it('Schussrichtung und Breitengrad: ganze Grad, ungültig bzw. leer = null', () => {
+    expect(sanitizeCalcState({ azimuthDeg: 92.4, latitudeDeg: -33 })).toMatchObject({ azimuthDeg: 92, latitudeDeg: -33 });
+    expect(sanitizeCalcState({ azimuthDeg: 361, latitudeDeg: 91 })).toMatchObject({ azimuthDeg: null, latitudeDeg: null });
+    expect(sanitizeCalcState({ azimuthDeg: '90', latitudeDeg: null })).toMatchObject({ azimuthDeg: null, latitudeDeg: null });
+    expect(sanitizeCalcState({ azimuthDeg: 0, latitudeDeg: 0 })).toMatchObject({ azimuthDeg: 0, latitudeDeg: 0 });
+    expect(cleanAzimuth(360)).toBe(0);
+    expect(cleanAzimuth(-1)).toBeNull();
   });
 
   it('Wind als Text', () => {

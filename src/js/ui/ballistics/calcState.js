@@ -6,6 +6,7 @@ import {
   availableModes, defaultGrid, defaultMode, magRange, opticReticle, sanitizeCalcState, sanitizeGrid
 } from '../../core/ballistics/hold.js';
 import { drawableReticle, markScale } from '../../core/ballistics/reticleDraw.js';
+import { azimuthText, latitudeText } from '../../core/ballistics/direction.js';
 import { buildSetup, computeShots } from '../../core/ballistics/shots.js';
 import { weatherClock } from '../../core/ballistics/weather.js';
 import { comboLabel } from '../../core/combos.js';
@@ -89,10 +90,19 @@ export const weatherLine = (w) => `${formatFixed(w.tempC, 0)} °C · ${formatFix
 // … mit Herkunft: „(Fleck)“ bzw. „(online 14:30)“
 export const weatherText = (w) => `${weatherLine(w)}${w.fromZero ? ' (Fleck)' : state.weatherAt ? ` (online ${weatherClock(state.weatherAt)})` : ''}`;
 
-// Bedingungen des Rechners für computeShots: Wetter und Winkel, dazu der Wind (null = ohne Wind)
+// Schussrichtung und Breitengrad (Erddrehung): „Richtung O 92° · 48° N“; leer = ohne
+export const directionLine = () => [
+  state.azimuthDeg !== null ? `Richtung ${azimuthText(state.azimuthDeg)}` : '',
+  latitudeText(state.latitudeDeg)
+].filter(Boolean).join(' · ');
+
+// Erddrehung für computeShots: nur mit Breitengrad (Schussrichtung darf fehlen)
+export const coriolisOf = () => (state.latitudeDeg !== null ? { latitudeDeg: state.latitudeDeg, azimuthDeg: state.azimuthDeg } : null);
+
+// Bedingungen des Rechners für computeShots: Wetter, Winkel und Erddrehung, dazu der Wind (null = ohne Wind)
 export function shotConditions(combo, ranges, wind = null) {
   const { tempC, pressureHpa, humidity } = weatherOf(combo);
-  return { ranges, weather: { tempC, pressureHpa, humidity }, wind, lookAngleDeg: state.lookAngleDeg };
+  return { ranges, weather: { tempC, pressureHpa, humidity }, wind, lookAngleDeg: state.lookAngleDeg, coriolis: coriolisOf() };
 }
 export const calcWind = () => ({ speed: state.windSpeed, clock: state.windClock });
 

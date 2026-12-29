@@ -37,6 +37,7 @@ describe('Schusstafel zum Mitnehmen: Inhalt', () => {
     expect(base({ weather: { ...WEATHER, humidity: null, source: 'zero' }, wind: { speed: 0, clock: 3 }, lookAngleDeg: -8 }).meta)
       .toEqual(['Fleck 100 m', '6 °C · 968 hPa (Fleck-Wetter)', 'kein Wind', 'Winkel −8°', '18.12.2026']);
     expect(base({ weather: { ...WEATHER, source: 'own' }, zeroM: null }).meta[0]).toBe('6 °C · 968 hPa · 82 %');
+    expect(base({ direction: 'Richtung O 92° · 48° N' }).meta.slice(-2)).toEqual(['Richtung O 92° · 48° N', '18.12.2026']);
     expect(base({ trued: 'abgeglichen 08.11.2026 (V0 310 m/s)' }).meta.slice(0, 2)).toEqual(['Fleck 100 m', 'abgeglichen 08.11.2026 (V0 310 m/s)']);
   });
 

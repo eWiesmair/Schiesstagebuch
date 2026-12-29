@@ -49,9 +49,32 @@
       <div id="balWxBody" class="text-sm text-slate-200 space-y-2" aria-live="polite"></div>
       <p id="balWxCredit" class="hidden text-xs text-slate-400">Wetterdaten: <a class="font-semibold text-gold-300 hover:text-white hover:underline" href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), gerundet.</p>
       <label id="balWxTakeWindWrap" class="hidden flex items-center gap-2 text-sm text-slate-200 min-h-[40px]"><input id="balWxTakeWind" type="checkbox" class="w-5 h-5 accent-[#D8B46E]" /> <span id="balWxTakeWindText"></span></label>
+      <label id="balWxTakeClockWrap" class="hidden flex items-center gap-2 text-sm text-slate-200 min-h-[40px]"><input id="balWxTakeClock" type="checkbox" class="w-5 h-5 accent-[#D8B46E]" /> <span id="balWxTakeClockText"></span></label>
       <div class="grid grid-cols-2 gap-2">
         <button id="btnBalWxCancel" type="button" class="py-2.5 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-sm font-semibold text-slate-200 transition active:scale-95">Abbrechen</button>
         <button id="btnBalWxOk" type="button" class="py-2.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition active:scale-95 disabled:opacity-50"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= BALLISTIK: SCHUSSRICHTUNG MIT DEM KOMPASS ================= -->
+  <div id="balCompassModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="balCompassTitle">
+    <div class="w-full max-w-md rounded-2xl bg-tactical-900 border border-gold-500/30 p-4 shadow-2xl space-y-3">
+      <div class="flex items-start justify-between gap-3">
+        <h3 id="balCompassTitle" class="text-base font-bold text-white">Schussrichtung messen</h3>
+        <button id="btnBalCompassClose" type="button" class="modal-close" aria-label="Schließen">✕</button>
+      </div>
+      <div class="flex items-center gap-4">
+        <svg id="balCompassRose" class="w-[104px] h-[104px] shrink-0" viewBox="0 0 104 104" aria-hidden="true"></svg>
+        <div class="min-w-0">
+          <div id="balCompassValue" class="text-4xl font-condensed font-bold text-gold-300 leading-none tabular-nums">–</div>
+          <p id="balCompassState" class="text-xs text-slate-400 pt-1.5" aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="text-xs text-slate-300">Handy flach halten, die Oberkante zeigt zum Ziel. Halte etwas Abstand zur Waffe, Metall lenkt den Kompass ab. Die Genauigkeit liegt bei etwa ±10°, das reicht für die Erddrehung.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnBalCompassCancel" type="button" class="py-2.5 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-sm font-semibold text-slate-200 transition active:scale-95">Abbrechen</button>
+        <button id="btnBalCompassOk" type="button" class="py-2.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition active:scale-95 disabled:opacity-50" disabled>Übernehmen</button>
       </div>
     </div>
   </div>

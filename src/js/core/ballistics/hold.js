@@ -259,9 +259,16 @@ export function gridRanges(grid) {
 
 /* ----------------------- gemerkte Eingaben (Gerät) ----------------------- */
 // Meta „ballisticsCalc“ (nur dieses Gerät, Entscheidung 4A): letzte Kombination, Entfernung, Wind, Wetter,
-// je Kombination Ausgabe, Vergrößerung und Tafel-Raster. Wetter null = Fleck-Wetter der Kombination.
+// Schussrichtung und Breitengrad (Erddrehung), je Kombination Ausgabe, Vergrößerung und Tafel-Raster.
+// Wetter null = Fleck-Wetter der Kombination; Breitengrad null = ohne Erddrehung.
 const MAX_MAP_ENTRIES = 200;
 const num = (v, min, max) => (typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? Math.round(v * 100) / 100 : null);
+
+// Schussrichtung: Zahl → ganze Grad 0–359 (360 = 0); sonst null
+export function cleanAzimuth(v) {
+  if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > 360) return null;
+  return Math.round(v) % 360;
+}
 
 function cleanMap(raw, clean) {
   const out = {};
@@ -288,6 +295,9 @@ export function sanitizeCalcState(raw) {
     weatherAt: typeof s.weatherAt === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s.weatherAt) ? s.weatherAt : null,
     weatherConsent: s.weatherConsent === true,
     lookAngleDeg: num(s.lookAngleDeg, -60, 60) ?? 0,
+    // Schussrichtung in Grad (0 = Nord, 90 = Ost), ganze Grad; Breitengrad auf ganze Grad (+ = Nord), nie der Ort
+    azimuthDeg: cleanAzimuth(s.azimuthDeg),
+    latitudeDeg: typeof s.latitudeDeg === 'number' ? intIn(s.latitudeDeg, -90, 90) : null,
     modes: cleanMap(s.modes, v => (OUTPUT_MODES.includes(v) ? v : null)),
     mags: cleanMap(s.mags, v => num(v, 0.5, 100)),
     // Kombiniert: Turm-Klicks (fest bzw. höchstens) je Kombination; fehlt = alles am Turm

@@ -3,8 +3,8 @@ import { dopeTableRow } from '../src/js/core/ballistics/dopeCard.js';
 import { holdOutput } from '../src/js/core/ballistics/hold.js';
 import { drawableReticle, markScale } from '../src/js/core/ballistics/reticleDraw.js';
 import {
-  baseValueText, bdcText, clickText, dirMark, dopeCalcText, dopePointText, holdBoxText, holdOnlyText, holdTag, holdText,
-  magText, markTag, pointsText, sideCauseText, signed, truingValueText, turretBoxText, turretClicksText, turretTag
+  baseValueText, bdcText, clickText, dirMark, dopeCalcText, dopePointText, heightCauseText, holdBoxText, holdOnlyText, holdTag,
+  holdText, magText, markTag, pointsText, sideCauseText, signed, truingValueText, turretBoxText, turretClicksText, turretTag
 } from '../src/js/core/ballistics/text.js';
 import { OPTIC_CATALOG, sanitizeOptic } from '../src/js/core/optics.js';
 
@@ -116,6 +116,17 @@ describe('Ergebnis-Kästen', () => {
     expect(cause(0.02, -0.02)).toBe('Grund seitlich: Wind 2 cm rechts, Drall 2 cm links');
     expect(cause(0, 0.005)).toBeNull();
     expect(cause(0, null)).toBeNull();
+  });
+
+  it('Grund seitlich mit Erddrehung; Grund Höhe: Sprung und Coriolis, unter 0,05 mrad keine Zeile', () => {
+    const r = { ...row(5.8, 1.07, 600), windM: -0.758, spinM: 0.09, coriolisRightM: 0.026 };
+    expect(sideCauseText(r, holdOutput(r, PARAGON, { mode: 'turret' }))).toBe('Grund seitlich: Wind 76 cm links, Drall 9 cm rechts, Coriolis 3 cm rechts');
+    expect(heightCauseText({ range: 600, jumpM: -0.05, coriolisUpM: 0.023 })).toBe('Grund Höhe: Sprung 5 cm tief, Coriolis 2 cm hoch');
+    expect(heightCauseText({ range: 100, jumpM: -0.004, coriolisUpM: null })).toBeNull(); // 0,04 mrad
+    expect(heightCauseText({ range: 100, jumpM: 0.006, coriolisUpM: null })).toBe('Grund Höhe: Sprung 0,6 cm hoch');
+    expect(heightCauseText({ range: 600, jumpM: null, coriolisUpM: 0.04 })).toBe('Grund Höhe: Coriolis 4 cm hoch');
+    expect(heightCauseText({ range: 600, jumpM: 0, coriolisUpM: 0.04 })).toBe('Grund Höhe: Sprung 0, Coriolis 4 cm hoch');
+    expect(heightCauseText({ range: 600, jumpM: null, coriolisUpM: null })).toBeNull();
   });
 
   it('Kombiniert: Klicks am Turm, Rest im Absehen', () => {

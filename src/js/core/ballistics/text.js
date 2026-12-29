@@ -66,15 +66,28 @@ export function turretTag({ elevation: e, windage }) {
 const cmText = (cm) => `${abs(cm, Math.abs(cm) < 0.95 ? 1 : 0)} cm`;
 
 /**
- * Warum der Treffer seitlich wandert: „Grund seitlich: Wind 22 cm links, Drall 2 cm rechts“ (Lage des Treffers, nicht
- * die Korrektur). row: Zeile von computeShots, o: holdOutput. null, wenn seitlich nichts zu korrigieren ist (unter 0,05);
- * heben sich Wind und Drall auf, bleibt die Zeile stehen. Ohne Angaben zum Drall nur der Wind.
+ * Warum der Treffer seitlich wandert: „Grund seitlich: Wind 22 cm links, Drall 2 cm rechts, Coriolis 3 cm rechts“ (Lage
+ * des Treffers, nicht die Korrektur). row: Zeile von computeShots, o: holdOutput. null, wenn seitlich nichts zu korrigieren
+ * ist (unter 0,05); heben sich die Gründe auf, bleibt die Zeile stehen. Ohne Angaben zum Drall bzw. ohne Breitengrad
+ * fehlen Drall bzw. Coriolis.
  */
 export function sideCauseText(row, o) {
-  const causes = [['Wind', row.windM], ['Drall', row.spinM]].filter(([, m]) => Number.isFinite(m));
+  const causes = [['Wind', row.windM], ['Drall', row.spinM], ['Coriolis', row.coriolisRightM]].filter(([, m]) => Number.isFinite(m));
   if (!causes.length || (isZero(o.windage.value) && causes.every(([, m]) => isZero((m / row.range) * 1000)))) return null;
   const part = ([name, m]) => (isZero(m * 100) ? `${name} 0` : `${name} ${cmText(m * 100)} ${m > 0 ? 'rechts' : 'links'}`);
   return `Grund seitlich: ${causes.map(part).join(', ')}`;
+}
+
+/**
+ * Was die Höhe außer dem Fall verschiebt: „Grund Höhe: Sprung 5 cm tief, Coriolis 3 cm hoch“ (Lage des Treffers).
+ * Nur, wenn beides zusammen mindestens 0,05 mrad ausmacht; sonst bzw. ohne Angaben null.
+ */
+export function heightCauseText(row) {
+  const causes = [['Sprung', row.jumpM], ['Coriolis', row.coriolisUpM]].filter(([, m]) => Number.isFinite(m));
+  const total = causes.reduce((sum, [, m]) => sum + Math.abs((m / row.range) * 1000), 0);
+  if (!causes.length || total < 0.05) return null;
+  const part = ([name, m]) => (isZero(m * 100) ? `${name} 0` : `${name} ${cmText(m * 100)} ${m > 0 ? 'hoch' : 'tief'}`);
+  return `Grund Höhe: ${causes.map(part).join(', ')}`;
 }
 
 // Jeder Kasten: { title, big, sub, bdc } – bdc = Zeile zur Haltemarke oder null

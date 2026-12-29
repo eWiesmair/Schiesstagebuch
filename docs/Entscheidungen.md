@@ -268,6 +268,12 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Garmin-Uhr (Nutzer 2026-12-29): eigene Uhr-App mit Aufzeichnung, getrennt vom Schusszähler; Daten per „Für Uhr kopieren“ (Einstellungen ›
   Funktionen › Garmin › Ballistik), Format „STB1“. Ändert sich ein Wert, den die Uhr braucht, `core/ballistics/watchExport.js` und das Format in
   [Garmin-Ballistik-Konzept.md](Garmin-Ballistik-Konzept.md) mitziehen (neue Kennung). Alle Entscheidungen und Verworfenes dort, Abschnitt 2.
+- Erddrehung und Sprung (Phase 4, Nutzer 2026-12-29: E1, E3–E7 je A, E2 = A + B): Coriolis als −2 Ω × v in der Flugbahn (geprüft gegen
+  py-ballisticcalc 3.1.1), auf der Fleck-Entfernung 0 wie der Drall; ohne Breitengrad aus, ohne Schussrichtung nur seitlich. Schussrichtung
+  von Hand (8 Richtungen + Grad) und per Kompass des Handys (flach, Oberkante zum Ziel; nur beim Tippen, nur die Richtung gemerkt). Breitengrad
+  auf ganze Grad, gerätebezogen (`ballisticsCalc`), „vom Standort“ und „Wetter abrufen“ setzen ihn. Sprung nach Litz nur mit Drall-Angaben, auch
+  bei KK (Hinweis „nur genähert“); nicht vom Fleck abgezogen (eingeschossen ohne Wind). „Wetter abrufen“ bietet mit Schussrichtung die Windrichtung
+  als Uhrzeit an (Haken, Standard aus). Verworfen: Breitengrad je Schießstand in den Stammdaten (Datenstruktur, Backup, Cloud), fester 48°.
 - Constantine 1-8x24 (`core/optics.js`, #272): Sehfeld 4,5 m/100 m bei 8× laut Hersteller; Absehen VCO-1 anhand der Maßzeichnung nachgemessen.
 
 ## Sensor und Import

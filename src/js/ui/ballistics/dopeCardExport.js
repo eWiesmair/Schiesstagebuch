@@ -12,11 +12,11 @@ import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
 import { canvasToBlobSync, shareOrDownload } from '../download.js';
 import { printPage } from '../print.js';
-import { calcWind, currentCombo, gridOf, opticOf, shotConditions, state, weatherOf } from './calcState.js';
+import { calcWind, currentCombo, directionLine, gridOf, opticOf, shotConditions, state, weatherOf } from './calcState.js';
 import { formatShortDate } from '../../core/format.js';
 
 /* ------------------------ Schusstafel als Bild / Druck ------------------------ */
-// Tafel wie am Schirm (Raster, Wetter, Wind, Winkel), dazu „je 1 m/s“: ohne Wind und mit 1 m/s von 3 Uhr gerechnet
+// Tafel wie am Schirm (Raster, Wetter, Wind, Winkel, Erddrehung), dazu „je 1 m/s“: ohne Wind und mit 1 m/s von 3 Uhr gerechnet
 function currentDopeCard() {
   const combo = currentCombo();
   if (!combo) return null;
@@ -45,6 +45,7 @@ function currentDopeCard() {
     },
     wind,
     lookAngleDeg: state.lookAngleDeg,
+    direction: directionLine(),
     date,
     optic: opticOf(combo),
     ranges,
