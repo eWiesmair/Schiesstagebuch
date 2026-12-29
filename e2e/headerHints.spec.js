@@ -39,7 +39,7 @@ test('Backup fällig: Symbol führt zum Backup und verschwindet nach dem Sichern
   await expect(page.locator('#dataStatusTitle')).toHaveText('Nur auf diesem Gerät');
   await expect(page.locator('#btnSaveAll')).toBeVisible();
 
-  await openSettingsPage(page, 'file');
+  await openSettingsPage(page, 'data');
   await page.locator('#toggleBackupReminder').uncheck({ force: true });
   await expect(backup(page)).toBeHidden();
   await page.locator('#toggleBackupReminder').check({ force: true });

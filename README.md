@@ -395,30 +395,32 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   (auch auf der Startseite). Im JSON-Backup enthalten; beim Einspielen Auswahl im Abgleich-Dialog.
 - **Daten & Sicherung** (Einstellungen) – eine Seite für alles, was mit den Daten zu tun hat:
   - **Oben der Zustand** („Alles gesichert“, „Backup fällig“, „Nur auf diesem Gerät“ …) mit **„Jetzt sichern“** (alles Eingerichtete auf einmal: Backup zu
-    GitHub und Cloud-Abgleich; ohne GitHub eine Backup-Datei) und **„Wiederherstellen“**.
+    GitHub und Cloud-Abgleich; ohne GitHub eine Backup-Datei).
   - **Wiederherstellen:** frühere Stände von GitHub (drei, „Weitere Stände zeigen“ bis 30), Backup-Datei wählen (**ein** Import für alle
     Dateiarten, erkennt Backup bzw. Stammdaten am Inhalt), Papierkorb (gelöschte Einträge und „Tagebuch leeren“ – 30 Tage wiederherstellbar,
     einzeln endgültig löschen oder leeren), letzten Import rückgängig machen.
   - **Wo deine Daten liegen:** **Dieses Gerät** (das Original: Gespeicherte Daten – Tagebuch und Stammdaten je Art –, Speicher mit Ort, Schutz vor
-    Löschen und Belegung, Tagebuch leeren), **Cloud-Abgleich**, **GitHub** (Pille: letztes Backup), **Datei** („Backup speichern“: vollständiges
-    Tagebuch als JSON, am Handy über das Teilen-Menü; Schalter Backup-Erinnerung).
-  - **Weitergeben und laden:** „Stammdaten speichern“ mit Auswahl (nur Schießstände, Munition, Scheiben, Wertungsmodi, Vereine – ohne Trainings,
-    Waffen und persönliche Daten; einer pflegt, die anderen laden: neue Datensätze kommen dazu, gleichnamige werden aktualisiert), „Datei wählen“,
-    „Vorlage laden“ (Stammdaten-Vorlage der App, s. u.) und Demo-Daten.
-  - Wörter überall gleich: **sichern** = Backup, **abgleichen** = Cloud, **weitergeben** = für andere.
+    Löschen und Belegung, Tagebuch leeren), **Cloud-Abgleich**, **GitHub-Backup** (Pille: letztes Backup), **Backup-Datei** („Backup speichern“:
+    vollständiges Tagebuch als JSON, am Handy über das Teilen-Menü).
+  - **Teilen:** „Stammdaten teilen“ mit Auswahl (nur Schießstände, Munition, Scheiben, Wertungsmodi, Vereine – ohne Trainings,
+    Waffen und persönliche Daten; einer pflegt, die anderen übernehmen: neue Datensätze kommen dazu, gleichnamige werden aktualisiert) und „Stammdaten von anderen“
+    („Datei wählen“).
+  - **Vorlage und Demo-Daten:** Stammdaten-Vorlage der App und Demo-Daten (beides s. u.).
+  - **Hilfe:** Anleitungen zum Sichern und zum Teilen, Schnittstelle „Stammdaten-Datei“ (alle Felder, auch unter „Über die App“ → Schnittstellen).
+  - Wörter überall gleich: **sichern** = Backup, **abgleichen** = Cloud, **teilen** = für andere.
   - **Vorschau „Stammdaten übernehmen“** bei Stammdaten-Dateien und Vorlage: je Art (Schießstände, Munition …) alle
     Datensätze mit Neu/Geändert/Gleich/Name vergeben, bei Geändert die Felder alt → neu; Häkchen je Datensatz (Neu und
     Geändert vorausgewählt), übernommen werden nur die angehakten. Eigene Datensätze, die in der Datei bzw. Vorlage fehlen,
     stehen als „Nur hier“ dabei (bleiben, nicht wählbar); Zählzeile und Begriffe wie beim Backup einspielen.
   - **Backup-Erinnerung:** Abzeichen auf der Startseite; zählt alle Daten – Einträge und Stammdaten – seit dem letzten
     Backup: ohne Cloud-Abgleich nach 14 Tagen oder 5 Änderungen, mit Cloud-Abgleich höchstens einmal im Monat; je Gerät
-    abschaltbar. Nach dem Speichern eines Eintrags erscheint nur ein Hinweis (kein Backup-/PNG-Angebot mehr).
-- **Stammdaten-Vorlage** – `public/vorlagen/stammdaten.json` (eine mit „Stammdaten speichern“ erzeugte Datei; nur
+    abschaltbar (Schalter direkt auf „Daten & Sicherung“). Nach dem Speichern eines Eintrags erscheint nur ein Hinweis (kein Backup-/PNG-Angebot mehr).
+- **Stammdaten-Vorlage** – `public/vorlagen/stammdaten.json` (eine mit „Stammdaten teilen“ erzeugte Datei; nur
   Scheiben – alle eingebauten – und die Wertungsmodi Ringwertung, IPSC Minor, Fallscheiben; keine
   Personennamen oder Mitgliedsdaten, da öffentlich abrufbar) liegt neben
   der App auf GitHub Pages und wird nur auf Knopfdruck geladen (nicht im App-HTML, nicht im Offline-Cache; nur mit
   Internet). Aktualisieren: Datei im Git ersetzen und mergen – kein App-Update nötig.
-- **Demo-Daten** – Einstellungen → Daten & Sicherung → Weitergeben und laden → „Demo-Daten laden“: 50 erfundene Einträge samt Stammdaten
+- **Demo-Daten** – Einstellungen → Daten & Sicherung → Vorlage und Demo-Daten → „Demo-Daten laden“: 50 erfundene Einträge samt Stammdaten
   (Training, Bewerb, DryFire mit MantisX/Laser Academy, Fallscheiben, IPSC, Weiterbildung, Siegerehrung, Ballistik) mit
   gezielten Fällen für die Analyse, Datum immer ab dem Tag des Ladens zurück, dazu 8 Termine ab diesem Tag (ein eigener
   Kalender-Link ersetzt sie). Nur in einer leeren App ohne Cloud-Verbindung
@@ -583,7 +585,7 @@ src/
       laserWall.js    Laser Academy: Schuss → Scheibe (Felder, Trefferflächen), Ringscheibe in mm, Scheibenwand
       laserCatalog.js Laser Academy: weitere 24 Scheiben (vereinfachte Zeichnung + Trefferflächen)
       moveRun.js      Durchgang zwischen Einträgen verschieben: Ziele, Plan mit beiden Einträgen
-      share.js        Stammdaten speichern/weitergeben: Export der Auswahl, Import mit Aktualisierung (ID/Name),
+      share.js        Stammdaten teilen: Export der Auswahl, Import mit Aktualisierung (ID/Name),
                       Plan mit „Nur hier“-Zeilen und Übernahme nur der Auswahl
       trash.js        Papierkorb (30 Tage)
       welcome.js      leere App erkennen: Auswahl „Willkommen“ statt der Startseite (Oberfläche: ui/welcome.js)

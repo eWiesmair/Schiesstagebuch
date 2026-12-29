@@ -59,7 +59,7 @@ export async function expectPngDownload(page, trigger, namePattern = /\.png$/) {
 }
 
 // Unterseiten von „Daten & Sicherung“ und „Verbindungen“: über welche Seite sie erreichbar sind
-const PARENT_PAGE = { device: 'data', cloud: 'data', github: 'data', file: 'data', share: 'data', restore: 'data', trash: 'restore', 'conn-github': 'connections', 'conn-cloud': 'connections' };
+const PARENT_PAGE = { device: 'data', cloud: 'data', github: 'data', file: 'data', share: 'data', restore: 'data', template: 'data', trash: 'restore', 'conn-github': 'connections', 'conn-cloud': 'connections' };
 // Einstellungen → Funktionen: Bereich → Seite
 const FEATURE_PAGE = {
   featureBallistics: 'feature-ballistics', featureAppointments: 'feature-appointments', featureKi: 'feature-ki', featureMantis: 'feature-mantis',
@@ -75,14 +75,14 @@ export async function backToHub(page) {
   }
 }
 
-// Unterseite der Einstellungen öffnen wie der Nutzer: features | home | data | restore | trash | device | cloud | github | file | share | connections | conn-github | conn-cloud | about
+// Unterseite der Einstellungen öffnen wie der Nutzer: features | home | data | restore | trash | device | cloud | github | file | share | template | connections | conn-github | conn-cloud | about
 export async function openSettingsPage(page, key) {
   if (await page.locator('#viewBackup').isHidden()) await page.click('#homeTileBackup');
   await visible(page, 'viewBackup');
   await backToHub(page);
   const path = [key];
   while (PARENT_PAGE[path[0]]) path.unshift(PARENT_PAGE[path[0]]);
-  for (const step of path) await page.click(step === 'restore' ? '#btnToRestore' : `#settingsRow-${step}`);
+  for (const step of path) await page.click(`#settingsRow-${step}`);
   await expect(page.locator('#settingsPageTitle')).toBeVisible();
 }
 

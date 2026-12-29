@@ -154,7 +154,7 @@ Nicht im Backup (gerätebezogen): `lastBackupAt`, `backupReminderEnabled`, `impo
 - **Prüfung der Daten:** Datum, Zahlen, Texte und Symbole werden validiert (schützt auch vor manipulierten Dateien).
 - Damit funktioniert der Weg *Handy → Backup teilen → PC → Import* ohne Datenverlust in beide Richtungen.
 
-**Stammdaten speichern** (Einstellungen → Daten & Sicherung → „Weitergeben und laden“): eigene Datei (`kind: "stammdaten"`,
+**Stammdaten teilen** (Einstellungen → Daten & Sicherung → „Teilen“): eigene Datei (`kind: "stammdaten"`,
 `SchiessTagebuch_Stammdaten_<Datum>.json`) nur mit den gewählten Listen (Schießstände, Munition, Scheiben, Wertungsmodi,
 Vereine ohne Mitglieds-Nr., „Mitglied seit“ und Lizenz-Nr.) – keine Trainings, Waffen, Scheibenkarten, Kürzel, Schützendaten oder Behördenkontakte. Hier gilt
 die Datei als maßgeblich: gleiche ID, sonst gleicher Name → Felder aus der Datei, eigene ID und eigene
@@ -164,7 +164,7 @@ Vor dem Übernehmen zeigt die Vorschau „Stammdaten übernehmen“ (`ui/sharedI
 Name vergeben und die geänderten Felder; eigene Datensätze, die in der Datei fehlen (weder gleiche ID noch gleicher Name),
 als „Nur hier“ (bleiben, nicht wählbar). Übernommen werden nur angehakte Datensätze (`applySharedSelection`).
 **Stammdaten-Vorlage:** dieselbe Dateiart unter `public/vorlagen/stammdaten.json` (Scheiben und Wertungsmodi), auf
-Knopfdruck („Vorlage laden“ unter „Weitergeben und laden“ bzw. „Mit Vorlage starten“ in der leeren App) von der Webseite geladen (lokale Datei: von
+Knopfdruck („Vorlage laden“ unter „Vorlage und Demo-Daten“ bzw. „Mit Vorlage starten“ in der leeren App) von der Webseite geladen (lokale Datei: von
 der GitHub-Seite), nur online, nicht im Offline-Cache; keine neue Datenstruktur, kein neuer Meta-Schlüssel.
 **Demo-Daten:** `public/vorlagen/demo.json` (`kind: "demo"`, Einträge unter `entries`, Termine unter `appointments`, Datumswerte als `@-<Tage>` bzw. `@+<Tage>`), auf Knopfdruck
 geladen (`core/demo.js`, `ui/demo.js`), nur in einer leeren App ohne Cloud-Verbindung. Geschrieben wird in einer Transaktion

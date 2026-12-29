@@ -194,15 +194,18 @@ welche Datei was macht in der [README](../README.md#struktur).
 
 ## Einstellungen, Sicherung und Cloud
 
-- Eine Seite „Daten & Sicherung“ (Nutzer 2026-12-26) statt Sicherung, Cloud & Datenbank, GitHub-Ablage und Bereinigung: oben Zustand, „Jetzt sichern“ und
-  „Wiederherstellen“, darunter, wo die Daten liegen. Verworfen: drei Zeilen nach Zweck in der Übersicht (kein Gesamtbild), nur das Backup zusammenlegen (Cloud und
+- Eine Seite „Daten & Sicherung“ (Nutzer 2026-12-26) statt Sicherung, Cloud & Datenbank, GitHub-Ablage und Bereinigung: oben Zustand und „Jetzt sichern“,
+  darunter die Bereiche. Verworfen: drei Zeilen nach Zweck in der Übersicht (kein Gesamtbild), nur das Backup zusammenlegen (Cloud und
   Bereinigung blieben verstreut).
 - „Jetzt sichern“ macht alles Eingerichtete auf einmal. Ohne GitHub-Backup speichert es immer eine Datei, auch mit Cloud: Die Cloud zählt nicht als Backup,
   sonst bliebe „Backup fällig“ stehen. Die Datei kommt zuerst, das Teilen-Menü öffnet sich nur direkt nach dem Tippen.
 - Früheren Stand zurückholen (Nutzer 2026-12-26): „Fehlendes ergänzen“ (Vorgabe) oder „Alles wie damals“ (auch Geändertes angehakt). Später Angelegtes bleibt
   immer, gelöscht wird nichts; mit Cloud gilt der Stand danach auf allen Geräten (Hinweis im Dialog).
+- „Daten & Sicherung“ neu geordnet (Nutzer 2026-12-29, E1–E4 je A): „Wiederherstellen“ und „Teilen“ sind zwei eigene Zeilen und heißen auch so, „Vorlage und Demo-Daten“ hat
+  eine eigene Zeile, der Schalter der Backup-Erinnerung steht direkt auf der Seite, die Anleitungen stehen kurz in der App. Grund: „Weitergeben und laden“ mischte Teilen, Vorlage
+  und Demo-Daten; die Erinnerung war unter „Datei“ nicht zu finden. Eine Backup-Datei spielt man nur unter „Wiederherstellen“ ein (kein zweiter Knopf bei „Backup-Datei“).
 - „Bereinigung“ aufgelöst (Nutzer 2026-12-26): Papierkorb unter Wiederherstellen, Tagebuch leeren bei „Dieses Gerät“, Cloud-Daten löschen beim Cloud-Abgleich.
-- Wörter: sichern = Backup, abgleichen = Cloud, weitergeben = für andere. „GitHub-Ablage“ heißt es nur noch in Doku und Code; in der App heißt die Verbindung
+- Wörter: sichern = Backup, abgleichen = Cloud, teilen = Stammdaten für andere, übernehmen = Stammdaten von anderen. „GitHub-Ablage“ heißt es nur noch in Doku und Code; in der App heißt die Verbindung
   „GitHub“ bzw. „Cloud“, die Verwendung „GitHub-Backup“ bzw. „Cloud-Abgleich“.
 - „Verbindungen“ (Nutzer 2026-12-29, E5/E6 je A): eigener Punkt in der Übersicht, dort richtet man GitHub und Cloud einmal ein. Grund: GitHub gehört zu Backup und Terminen,
   stand aber nur unter Daten & Sicherung. Die Verbindungsseite kennt nur Konto, Schlüssel, Prüfen, Trennen und „Verwendet für“; Schalter und Zeitplan stehen bei der Funktion.
@@ -233,7 +236,7 @@ welche Datei was macht in der [README](../README.md#struktur).
   mehr auf einen fehlenden Wertungsmodus. Verworfen: Auswahl über der leeren Startseite.
   „Leer starten“ gilt nur bis zum nächsten Öffnen (Nutzer 2026-12-26): Wer nur reinschaut, bekommt die Auswahl wieder, solange die App leer ist.
   Verworfen: dauerhaft merken (`welcomeDone`, wird beim Start gelöscht).
-- Demo-Daten (Nutzer 2026-12-25): Knopf unter „Weitergeben und laden“ und in der Auswahl „Willkommen“; nur in leerer App ohne Cloud; Importieren bleibt während der
+- Demo-Daten (Nutzer 2026-12-25): Knopf unter „Vorlage und Demo-Daten“ und in der Auswahl „Willkommen“; nur in leerer App ohne Cloud; Importieren bleibt während der
   Demo erlaubt; Entfernen löscht alles („nur Demo-Daten löschen“ und Nachfrage verworfen). Ändert sich das Format der Einträge: `npm run demo` und
   die Datei committen. Termine (Nutzer 2026-12-26): verschiedene Arten, einer am Tag des Ladens zum Starten, keiner mit Schreibfehler. Sie liegen ohne
   Kalender-Link im Zwischenspeicher (`appointmentsCache`).

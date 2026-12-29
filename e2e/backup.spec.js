@@ -47,18 +47,19 @@ test('Einstellungen: Übersicht mit Kurzinfo, Unterseiten mit Zurück', async ({
   await expect(page.locator('#settingsRow-connections [data-hub-summary]')).toBeHidden(); // nichts verbunden
   await expect(page.locator('#settingsRow-about [data-hub-summary]')).toHaveText('Nicht geprüft');
 
-  // Daten & Sicherung: Zustand, zwei Knöpfe, darunter die Orte der Daten
+  // Daten & Sicherung: Zustand mit einem Knopf, darunter Wiederherstellen und Teilen getrennt, die Orte der Daten, Erinnerung
   await openSection(page, 'settingsData');
   await expect(page.locator('#settingsPageTitle')).toHaveText('Daten & Sicherung');
   await expect(page.locator('#settingsHub')).toBeHidden();
   await expect(page.locator('#dataStatusTitle')).toHaveText('Noch nichts zu sichern');
   await visible(page, 'btnSaveAll');
-  await visible(page, 'btnToRestore');
+  await expect(page.locator('#settingsData h3')).toHaveText(['Zurückholen und weitergeben', 'Wo deine Daten liegen', 'Erinnerung', 'Zum Einstieg', 'Hilfe']);
   await expect(page.locator('#settingsRow-device [data-hub-summary]')).toHaveText(/^(Geschützt|Nicht geschützt|Unbekannt)$/);
   await expect(page.locator('#settingsRow-cloud [data-hub-summary]')).toHaveText('Nur über die Webseite');
   await expect(page.locator('#settingsRow-github [data-hub-summary]')).toHaveText('Aus');
-  await visible(page, 'settingsRow-file');
-  await visible(page, 'settingsRow-share');
+  for (const key of ['restore', 'share', 'file', 'template']) await visible(page, `settingsRow-${key}`);
+  await expect(page.locator('#settingsRow-device .set-sub')).toHaveText('Das Original: 0 Einträge, Stammdaten');
+  await expect(page.locator('#toggleBackupReminder')).toBeChecked();
 
   // Jede Seite zeigt genau einen Bereich
   for (const [id, key] of Object.entries(PAGE_OF)) {
@@ -93,7 +94,7 @@ test('Einstellungen: Übersicht mit Kurzinfo, Unterseiten mit Zurück', async ({
 test('Datei wählen: jeder Knopf öffnet denselben Import', async ({ page }) => {
   const file = { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ sessions: [{ id: 'x1', date: '2026-05-01', rounds: [['9']] }] })) };
   await openBackup(page);
-  for (const [key, button] of [['restore', 'label:has(#inputImportJson)'], ['file', '#backupJson [data-choose-file]'], ['share', '#backupImport [data-choose-file]']]) {
+  for (const [key, button] of [['restore', 'label:has(#inputImportJson)'], ['share', '#backupImport [data-choose-file]']]) {
     await openSettingsPage(page, key);
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click(button)]);
     await chooser.setFiles(file);

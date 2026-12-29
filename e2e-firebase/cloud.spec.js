@@ -79,7 +79,7 @@ async function openCloud(page, options) {
 // ist sie schon offen, bleibt sie, wie sie ist (Zustand der Unterpunkte)
 const SETTINGS_SECTION = {
   features: 'backupFeatures', home: 'settingsHome', data: 'settingsData', cloud: 'backupCloud', github: 'settingsGithub', 'conn-cloud': 'connCloud', 'conn-github': 'connGithub',
-  device: 'backupDevice', restore: 'settingsRestore', trash: 'backupTrash', share: 'settingsShare'
+  device: 'backupDevice', restore: 'settingsRestore', trash: 'backupTrash', template: 'settingsTemplate'
 };
 async function gotoSettingsPage(page, key) {
   if (await page.locator(`#${SETTINGS_SECTION[key]}`).isHidden()) await openSettingsPage(page, key);
@@ -1206,7 +1206,7 @@ test('Kombination mit Messpunkten und Abgleich, Kürzel und Scheibenkarte kommen
 
 test('Demo-Daten geladen: Verbinden ist gesperrt (Einstellungen, Geräte-Link), nach dem Entfernen wieder möglich', async ({ page }) => {
   await openApp(page, { empty: true });
-  await gotoSettingsPage(page, 'share');
+  await gotoSettingsPage(page, 'template');
   await page.click('#btnLoadDemo'); // Datei liegt neben der Webseite
   await expect(page.locator('#homeDemoHint')).toBeVisible();
 

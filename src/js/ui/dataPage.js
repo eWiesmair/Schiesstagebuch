@@ -56,6 +56,7 @@ export function renderDataPage() {
   byId('dataMessage').textContent = message;
   byId('dataMessage').className = `text-xs font-semibold leading-snug text-amber-300${message && !busy ? '' : ' hidden'}`;
   byId('dataDeviceInfo').textContent = `Das Original: ${plural(store.sessions.length, 'Eintrag', 'Einträge')}, Stammdaten`;
+  byId('toggleBackupReminder').checked = store.backupReminderEnabled;
   renderCloudSection();
   renderGithubSummary();
   renderStorageStatus();

@@ -11,7 +11,7 @@ export function describeDataStatus({ reminder, lastBackupAt = '', entries = 0, g
   if (demo) {
     return {
       tone: '', title: 'Demo-Daten geladen', text: 'Sie brauchen kein Backup. Der Cloud-Abgleich ist gesperrt, bis du sie entfernst.',
-      pill: 'Demo-Daten', fix: { label: 'Zu den Demo-Daten', page: 'share' }
+      pill: 'Demo-Daten', fix: { label: 'Zu den Demo-Daten', page: 'template' }
     };
   }
   if (github !== 'off' && (problem || (github === 'ready' && reminder.due))) {

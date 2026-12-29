@@ -64,6 +64,32 @@ test('Verbindungen: jede Seite führt zu ihrer Anleitung, „Zurück“ läuft n
   }
 });
 
+test('Daten & Sicherung: Anleitung zum Sichern und zum Teilen, Schnittstelle, „Zurück“ führt an die Ausgangsseite', async ({ page }) => {
+  for (const [key, name, headings] of [
+    ['data', 'Daten & Sicherung', ['Anleitung: Sichern']], ['restore', 'Wiederherstellen', ['Anleitung: Sichern']], ['device', 'Dieses Gerät', ['Anleitung: Sichern']],
+    ['file', 'Backup-Datei', ['Anleitung: Sichern']], ['share', 'Teilen', ['Anleitung: Teilen', 'Stammdaten-Datei']]
+  ]) {
+    await openSettingsPage(page, key);
+    await expect(title(page)).toHaveText(name);
+    expect(await fits(page), name).toBe(true);
+    const rows = page.locator('#settingsPages > section:not(.hidden)').locator('[data-settings-page^="info-"], [data-settings-page^="api-"]');
+    await expect(rows).toHaveCount(headings.length);
+    for (const [i, heading] of headings.entries()) {
+      await rows.nth(i).click();
+      await expect(title(page)).toHaveText(heading);
+      expect(await fits(page), heading).toBe(true);
+      await page.click('#btnSettingsBack');
+      await expect(title(page)).toHaveText(name);
+    }
+  }
+  // Von der Backup-Datei zum Wiederherstellen und wieder zurück
+  await openSettingsPage(page, 'file');
+  await page.click('#backupJson [data-settings-page="restore"]');
+  await expect(title(page)).toHaveText('Wiederherstellen');
+  await page.click('#btnSettingsBack');
+  await expect(title(page)).toHaveText('Backup-Datei');
+});
+
 test('Schnittstellen unter „Über die App“: Übersicht, Beispiel kopieren, Zurück zur Übersicht', async ({ page }) => {
   await page.evaluate(() => { navigator.clipboard.writeText = async (t) => { window.copied = t; }; });
   // Erst über die Funktion öffnen: „Zurück“ darf danach nicht dort landen, wenn man über die Übersicht kommt
@@ -74,7 +100,7 @@ test('Schnittstellen unter „Über die App“: Übersicht, Beispiel kopieren, Z
   await openSettingsPage(page, 'about');
   await page.click('#aboutCard [data-settings-page="api"]');
   await expect(title(page)).toHaveText('Schnittstellen');
-  for (const [key, heading] of [['shot', 'Treffer-Link'], ['watch', 'Uhr-Link'], ['card', 'Karten-Link'], ['stb1', 'Ballistik-Text STB1'], ['key', 'Termin-Schlüssel'], ['csv', 'CSV-Dateien']]) {
+  for (const [key, heading] of [['shot', 'Treffer-Link'], ['watch', 'Uhr-Link'], ['card', 'Karten-Link'], ['stb1', 'Ballistik-Text STB1'], ['key', 'Termin-Schlüssel'], ['share', 'Stammdaten-Datei'], ['csv', 'CSV-Dateien']]) {
     await page.click(`#apiOverview [data-settings-page="api-${key}"]`);
     await expect(title(page)).toHaveText(heading);
     expect(await fits(page), heading).toBe(true);

@@ -1,4 +1,4 @@
-// Einstellungen → Sicherung: Stammdaten-Datei (nur Stammdaten speichern und weitergeben) und Vorlage der App laden.
+// Einstellungen → Daten & Sicherung → Teilen: Stammdaten-Datei weitergeben; „Vorlage und Demo-Daten“: Vorlage der App laden.
 import { dbSetMeta } from '../core/db.js';
 import { formatDateTime } from '../core/format.js';
 import { getTodayIso } from '../core/model.js';
@@ -82,7 +82,7 @@ async function applySharedImport(plan, selection, undoLabel) {
 }
 
 // Vorlage der App (public/vorlagen/stammdaten.json) laden – nur mit Internet, nicht im Offline-Cache
-// (Knöpfe: Einstellungen → Weitergeben und laden und Startseite der leeren App)
+// (Knöpfe: Einstellungen → Daten & Sicherung → Vorlage und Demo-Daten und Startseite der leeren App)
 const TEMPLATE_BUTTONS = ['btnLoadMasterTemplate', 'btnWelcomeTemplate'];
 const setTemplateButtonsDisabled = (disabled) => TEMPLATE_BUTTONS.forEach(id => { byId(id).disabled = disabled; });
 

@@ -30,7 +30,7 @@ describe('describeDataStatus', () => {
     expect(status({ github: 'off', problem: 'Schlüssel abgelaufen' }).title).toBe('Alles gesichert'); // Backup dort ausgeschaltet
   });
   it('Demo-Daten gehen vor', () => {
-    expect(status({ demo: true, github: 'ready', reminder: due })).toMatchObject({ tone: '', title: 'Demo-Daten geladen', fix: { page: 'share' } });
+    expect(status({ demo: true, github: 'ready', reminder: due })).toMatchObject({ tone: '', title: 'Demo-Daten geladen', fix: { page: 'template' } });
   });
 });
 

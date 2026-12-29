@@ -11,7 +11,7 @@ import {
 } from './githubBackup.js';
 import { isCloudOffered, isCloudSetupPending } from './githubCloud.js';
 import { isGithubConnected, saveGithubStore } from './githubStore.js';
-import { switchView } from './router.js';
+import { openSettings } from './settingsLink.js';
 
 const EMPTY = { busy: false, error: '', latest: undefined };
 // latest: letztes Backup der Ablage (undefined = noch nicht nachgesehen)
@@ -134,7 +134,7 @@ async function onPassword(e) {
   });
   if (!ok) return;
   clearPasswords();
-  if (mode === 'existing' && store.settingsPage === 'github') switchView('backup:restore'); // neues Gerät: gleich die Stände zum Öffnen zeigen
+  if (mode === 'existing' && store.settingsPage === 'github') openSettings('restore'); // neues Gerät: gleich die Stände zum Öffnen zeigen
 }
 
 export function bindGithubBackupEvents() {
