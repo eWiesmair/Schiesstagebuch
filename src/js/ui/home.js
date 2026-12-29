@@ -116,7 +116,7 @@ function renderAppointments() {
   byId('homeAppointments').classList.toggle('hidden', !rows);
   const list = byId('homeAppointmentsList');
   list.replaceChildren(...(rows || []).map(createAppointmentRow));
-  if (rows && !rows.length) addRow(list, { left: leftCell(), title: 'Keine kommenden Termine', subtitle: appointmentsEmptyText(), wrap: true, onClick: () => switchView('backup:features', { openSection: 'featureAppointments' }) });
+  if (rows && !rows.length) addRow(list, { left: leftCell(), title: 'Keine kommenden Termine', subtitle: appointmentsEmptyText(), wrap: true, onClick: () => switchView('backup:feature-appointments') });
 }
 
 // Tagebuch: die neuesten Einträge

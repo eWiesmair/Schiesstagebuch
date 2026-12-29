@@ -90,7 +90,6 @@ test('Laden füllt Tagebuch, Analyse und Nachweis; Entfernen löscht alles, auch
 test('Garmin → IPSC: „Beispiel ansehen“ nur, solange Demo-Daten geladen sind', async ({ page }) => {
   const openIpsc = async () => {
     await openSettingsPage(page, 'features');
-    await openFeature(page, 'featureGarmin');
     await openFeature(page, 'garminIpsc');
   };
   await loadDemo(page);

@@ -430,7 +430,7 @@ function runStatusText() {
 export function renderFetchButton(button, label, disabled = false) {
   const pending = isCalendarRunPending();
   button.disabled = pending || disabled;
-  button.textContent = pending ? 'Wird geholt …' : label;
+  (button.querySelector('span') || button).textContent = pending ? 'Wird geholt …' : label;
 }
 
 /** Stand der geholten Termine (auch für Einstellungen → Daten & Sicherung → GitHub) */
@@ -445,7 +445,7 @@ export function renderAppointmentSettings() {
   const on = store.appointmentsEnabled;
   const { url } = store.calendarSource;
   const { blocked } = cache();
-  setSectionSummary('featureAppointments', on ? 'Aktiviert' : 'Aus', on ? 'ok' : '');
+  setSectionSummary('featureAppointments', on ? 'An' : 'Aus', on ? 'ok' : '');
   byId('toggleAppointments').checked = on;
   byId('appointmentsSetup').classList.toggle('hidden', !on);
   if (byId('inputCalendarUrl') !== document.activeElement) byId('inputCalendarUrl').value = url;
@@ -479,7 +479,7 @@ export function bindAppointmentEvents() {
   });
   byId('homeAppointmentsAll').addEventListener('click', () => switchView('appointments'));
   byId('btnAppointmentsRefresh').addEventListener('click', () => (!isGithubCalendarOn() && (cache().blocked || !store.calendarSource.url)
-    ? switchView('backup:features', { openSection: 'featureAppointments' }) : fetchAppointments()));
+    ? switchView('backup:feature-appointments') : fetchAppointments()));
   byId('btnAppointmentBack').addEventListener('click', () => switchView('appointments'));
   byId('btnAppointmentStart').addEventListener('click', () => {
     const a = openAppointmentRecord();

@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { captureHits, expect, expectDbCounts, goHome, saveSession, openFeature, openSettingsPage, test, visible } from './helpers.js';
+import { captureHits, expect, expectDbCounts, goHome, saveSession, featureRow, featureStatus, openCard, openFeature, openSettingsPage, test, visible } from './helpers.js';
 
 // Bereich → Seite der Einstellungen
 const PAGE_OF = {
@@ -12,10 +12,11 @@ async function openBackup(page) {
   await visible(page, 'viewBackup');
 }
 
-// Bereiche sind Unterseiten der Einstellungen; Unterpunkte klappen auf der Seite auf
+// Bereiche sind Unterseiten der Einstellungen, jede Funktion eine Unterseite von „Funktionen“
 async function openSection(page, id) {
   if (PAGE_OF[id]) { await openSettingsPage(page, PAGE_OF[id]); await visible(page, id); return; }
-  await openFeature(page, id);
+  if (id.startsWith('backupDb')) await openCard(page, id); // Klapp-Karte auf „Dieses Gerät“
+  else await openFeature(page, id);
 }
 
 test('Backup: JSON-Backup', async ({ page }) => {
@@ -100,59 +101,57 @@ test('Datei wählen: jeder Knopf öffnet denselben Import', async ({ page }) => 
   }
 });
 
-test('Einstellungen: ⓘ öffnet Info-Unterseite, Zurück führt zu Funktionen; Zurück-Taste des Browsers', async ({ page }) => {
+test('Einstellungen: Anleitung einer Funktion, Zurück führt Schritt für Schritt; Zurück-Taste des Browsers', async ({ page }) => {
   await openBackup(page);
   await openSection(page, 'backupFeatures');
   await openSection(page, 'featureKi');
-  await expect(page.locator('#photoInstructionsText')).toBeHidden();
-  await page.click('#photoEvalCard [data-settings-page="info-ki"]');
-  await expect(page.locator('#settingsPageTitle')).toHaveText('Scheibenfoto mit KI auswerten');
-  await visible(page, 'settingsInfoKi');
+  await expect(page.locator('#settingsPageTitle')).toHaveText('KI-Scheibenfoto');
   await expect(page.locator('#backupFeatures')).toBeHidden();
+  await expect(page.locator('#photoInstructionsText')).toBeHidden();
+  await page.click('#featureKi [data-settings-page="info-ki"]');
+  await expect(page.locator('#settingsPageTitle')).toHaveText('Anleitung: KI-Scheibenfoto');
+  await visible(page, 'settingsInfoKi');
   await page.click('#btnSettingsBack');
+  await visible(page, 'featureKi');
+  // Browser-/Android-Zurück: Funktion → Funktionen → Übersicht → Startseite
+  await page.goBack();
   await visible(page, 'backupFeatures');
   await expect(page.locator('#settingsPageTitle')).toHaveText('Funktionen');
-  // Zurück vom ⓘ: die zuvor aufgeklappte Funktion bleibt offen
-  await visible(page, 'featureKiBody');
-  await expect(page.locator('#featureMantisBody')).toBeHidden();
-  // Browser-/Android-Zurück: Funktionen → Übersicht → Startseite
   await page.goBack();
   await visible(page, 'settingsHub');
   await page.goBack();
   await visible(page, 'viewHome');
 });
 
-test('Einstellungen → Funktionen: jede Funktion zugeklappt mit Status, nur ein ⓘ je Funktion', async ({ page }) => {
+test('Einstellungen → Funktionen: Liste mit „An“/„Aus“, jede Funktion auf eigener Seite mit gleichem Aufbau', async ({ page }) => {
   await openBackup(page);
   await openSection(page, 'backupFeatures');
-  // Mantis DryFire: MantisX und Laser Academy als Unterpunkte; der Kopf zeigt, ob eine davon an ist
-  const dryFire = page.locator('[aria-controls="featureDryFireBody"] .collapse-summary');
-  await expect(page.locator('#featureDryFireBody')).toBeHidden();
-  await expect(dryFire).toHaveText('Aus');
-  await openSection(page, 'featureDryFire');
-  await visible(page, 'featureLaser');
-  await expect(page.locator('#featureMantisBody')).toBeHidden();
-  await expect(page.locator('#featureKiBody')).toBeHidden();
-  await expect(page.locator('#featureMantis .collapse-summary')).toHaveText('Aus');
-  await expect(page.locator('#featureKi .collapse-summary')).toHaveText('Verfügbar');
-  await expect(page.locator('#featureMantis [data-settings-page]')).toHaveCount(1);
-  await expect(page.locator('#featureKi [data-settings-page]')).toHaveCount(1);
+  await expect(page.locator('#backupFeatures h3')).toHaveText(['Allgemein', 'Mantis DryFire', 'Garmin']);
+  await expect(page.locator('#backupFeatures [data-hub-summary]')).toHaveText(['Aus', 'Aus', 'Aus', 'Aus']);
+  await expect(featureStatus(page, 'featureKi')).toHaveCount(0); // ohne Schalter kein Status
+  await expect(featureRow(page, 'garminBallistics')).toBeHidden(); // nur mit der Funktion Ballistik
 
   await openSection(page, 'featureMantis');
-  await visible(page, 'mantisImportLocked');
+  await expect(page.locator('#settingsPageTitle')).toHaveText('MantisX');
   await expect(page.locator('#mantisImportCard')).toBeHidden();
+  await visible(page, 'featureMantis'); // Anleitung auch vor dem Einschalten
+  await expect(page.locator('#featureMantis [data-settings-page="info-mantis"]')).toBeVisible();
   await page.locator('#toggleMantis').check({ force: true });
   await visible(page, 'mantisImportCard');
-  await expect(page.locator('#mantisImportLocked')).toBeHidden();
-  await expect(page.locator('#featureMantis .collapse-summary')).toHaveText('Aktiviert');
-  await expect(dryFire).toHaveText('Aktiviert');
 
-  // Erneutes Öffnen der Seite: wieder alles zugeklappt, Status bleibt sichtbar
   await page.click('#btnSettingsBack');
-  await expect(page.locator('#settingsRow-features [data-hub-summary]')).toHaveCount(0);
-  await openSection(page, 'backupFeatures');
-  await expect(page.locator('#featureMantisBody')).toBeHidden();
-  await expect(page.locator('#featureMantis .collapse-summary')).toHaveText('Aktiviert');
+  await expect(featureStatus(page, 'featureMantis')).toHaveText('An');
+  await expect(featureStatus(page, 'featureLaser')).toHaveText('Aus');
+
+  // Jede Seite: genau ihr Bereich, höchstens ein goldener Knopf, nichts breiter als der Bildschirm
+  for (const id of ['featureBallistics', 'featureAppointments', 'featureKi', 'featureMantis', 'featureLaser', 'garminIpsc']) {
+    await openSection(page, id);
+    await expect(page.locator('#settingsPages > section:visible')).toHaveCount(1);
+    expect(await page.locator(`#${id} .btn-gold:visible`).count()).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.click('#btnSettingsBack');
+    await visible(page, 'backupFeatures');
+  }
 });
 
 const metaKeys = (page) => page.evaluate(() => new Promise((resolve, reject) => {

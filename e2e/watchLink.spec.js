@@ -106,8 +106,6 @@ test('Link beim Start; Verwerfen und Zurück-Taste schließen das Fenster ohne �
 
 test('Einstellungen → Funktionen → Garmin → IPSC: kein Beispiel ohne Demo-Daten, eingefügter Link; beschädigter Link nur mit Hinweis', async ({ page }) => {
   await openSettingsPage(page, 'features');
-  await openFeature(page, 'featureGarmin');
-  await expect(page.locator('#garminIpscBody')).toBeHidden();
   await openFeature(page, 'garminIpsc');
   await visible(page, 'inputWatchLink');
   await expect(page.locator('#btnWatchExample')).toBeHidden(); // nur mit Demo-Daten (e2e/demo.spec.js)

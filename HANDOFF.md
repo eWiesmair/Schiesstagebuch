@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/determined-franklin-hfhk7j` (Basis main nach #288) | **Status:** `stabil`, Stand inkl. #289
+- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/determined-franklin-hfhk7j` (Basis main nach #289) | **Status:** `stabil`, Stand inkl. #290
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Seite „Funktionen“ einheitlich (#290, Nutzer 2026-12-29, E1–E3 A):** Liste mit Gruppen und „An“/„Aus“, je Funktion eine eigene Seite (`feature-…`, `garmin-…` in `ui/settingsNav.js`) statt Klapp-Punkten. Bausteine `.set-…`, `.btn-gold`/`.btn-grey` in `styles.css`.
 - **Garmin → IPSC: „Beispiel ansehen“ nur mit Demo-Daten (#289, Nutzer 2026-12-29):** Knopf und Satz dazu sonst ausgeblendet (`renderWatchExample` in `ui/watchLink.js`); Link antippen und einfügen unverändert.
-- **Einstellungen → Funktionen gruppiert (#287, #288, Nutzer 2026-12-29):** Hauptpunkt „Garmin“ mit IPSC und Ballistik („Für Uhr kopieren“, nur mit Funktion Ballistik), Hauptpunkt „Mantis DryFire“ mit MantisX und Laser Academy. Nur Anordnung, Schalter und Daten unverändert.
-- **Schüsse von der Uhr per Link (#286, Nutzer 2026-12-29, E9 B):** `#uhr?…` füllt IPSC-Stages (neuer Eintrag oder Eintrag vom selben Tag, Uhr überschreibt, „Rückgängig“); neues Feld Dauer (`duration`). Datenformat 15, alle Geräte aktualisieren. Uhr-App noch nicht gebaut.
+- **Einstellungen → Funktionen gruppiert (#287, #288, Nutzer 2026-12-29):** Gruppen „Garmin“ und „Mantis DryFire“; Aufbau seit #290 neu.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
@@ -31,6 +31,7 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - Am echten Gerät zu prüfen, Ideen, bekannte Einschränkungen: `docs/Offene-Themen.md`.
 
 ## Nächster Schritt
+- Rückmeldung des Nutzers zum neuen Stil der Seite „Funktionen“ (#290) am Handy; danach die übrigen Einstellungsseiten (`src/views/backup.html`) auf dieselben Bausteine umstellen, eigener PR (E3 A). Regeln: `docs/Entscheidungen.md`, „Einstellungen, Sicherung und Cloud“.
 - Rückmeldung zu den IPSC-Stages (#283) am Stand (Eingabe am Handy, Bild mit vielen Stages).
 - Schusszähler auf der Garmin-Uhr: `docs/Garmin-Schusszaehler-Konzept.md`, Fragen in Abschnitt 6 klären; der Nutzer richtet am PC den SDK-Manager ein (Abschnitt 7). Danach Entwurf der Uhr-Bildschirme, Bau erst nach Freigabe. Das Link-Format steht in Abschnitt 1.
 - Ballistik auf der Garmin-Uhr, PR 2 (Uhr-App): `docs/Garmin-Ballistik-Konzept.md`, Abschnitt 7; zuerst Beta-App zur Länge des Felds „Daten“, Bau am PC des Nutzers. Konzept-Karte vor dem Bau. Reihenfolge zum Schusszähler: dort Abschnitt 6, Frage 3.

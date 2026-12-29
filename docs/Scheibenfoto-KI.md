@@ -25,7 +25,7 @@ abgeleitet (5-mm-Raster) – mit Lineal prüfen. Am Android-Handy öffnet der Li
 
 ## Einmalig einrichten
 
-1. Schießtagebuch → **Einstellungen → Funktionen → „KI-Scheibenfoto“ (aufklappen) → „Auftrag kopieren“**.
+1. Schießtagebuch → **Einstellungen → Funktionen → „KI-Scheibenfoto“ → „Auftrag kopieren“**.
 2. Den Text als feste Anweisung hinterlegen – derselbe Auftrag für beide:
    - **Claude:** in der Claude-App ein **Projekt** anlegen (z. B. „Scheibenauswertung“), Text als **Projekt-Anweisung**.
    - **Gemini:** einen **Skill** anlegen (z. B. „Scheibenauswertung“; am einfachsten im Browser unter gemini.google.com),

@@ -90,8 +90,8 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     (z. B. „Bewerb · 01.06. · SV Musterstadt“, „Ringwertung · 25m · 4 × 5“, „Platz 3 / 20“), offen den
     „Stammdaten“-Knopf. Beim Öffnen oder Neuanlegen eines Eintrags sind alle Karten offen; beim Wechsel Treffer ↔ Setup
     bleiben zugeklappte Karten zu. Ablauf-Kurzform im Kopf von „Ablauf festlegen“: „4 × 5 = 20 Schuss“
-  - **Einstellungen → Funktionen**: Mantis DryFire (MantisX, Laser Academy), Ballistik, Termine, KI-Scheibenfoto und Garmin (IPSC, Ballistik) als Klapp-Punkte, beim Öffnen
-    immer zugeklappt; der Kopf zeigt den Status („Aktiviert“/„Aus“ bzw. „Verfügbar“), je Funktion ein ⓘ
+  - **Einstellungen → Funktionen**: Liste mit den Gruppen Allgemein (Ballistik, Termine, KI-Scheibenfoto), Mantis DryFire (MantisX, Laser Academy) und Garmin (IPSC,
+    Ballistik), rechts „An“/„Aus“; jede Funktion hat eine eigene Seite mit gleichem Aufbau: Schalter, Verwenden, Ausweichweg, Anleitung
   - **MantisX** (Training und DryFire, Häkchen „MantisX-Daten“) erst nach Freischalten unter **Einstellungen →
     Funktionen → Mantis DryFire → MantisX** (Standard: aus; mit Cloud-Abgleich auf allen Geräten gleich); Einträge mit MantisX-Daten zeigen die Karte immer
   - **MantisX-Export importieren** (Einstellungen → Funktionen → Mantis DryFire → MantisX, bei freigeschaltetem MantisX): beide CSV-Dateien des

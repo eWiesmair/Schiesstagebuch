@@ -72,7 +72,7 @@ welche Datei was macht in der [README](../README.md#struktur).
   - E9 B: Steht im Eintrag schon eine Schusszahl, überschreibt die Uhr sie, mit „Rückgängig“ (verworfen: nur leere Stages füllen). Das Fenster sagt vorher,
     wie viele. Zuordnung nach der Reihenfolge, die Uhr kennt keine Namen.
   - Eine unlesbare Zahl verwirft den ganzen Link, sonst rückten die folgenden Schüsse zur falschen Stage.
-  - Einstellungen → Funktionen → **Garmin** ist der Hauptpunkt für alles zur Uhr, darin je Uhr-App ein Klapp-Punkt („IPSC“, „Ballistik“ nur mit der Funktion Ballistik); weitere Apps kommen dort dazu.
+  - Einstellungen → Funktionen → **Garmin** ist die Gruppe für alles zur Uhr, je Uhr-App eine Zeile mit eigener Seite („IPSC“, „Ballistik“ nur mit der Funktion Ballistik); weitere Apps kommen dort dazu.
     „Beispiel ansehen“ (IPSC) gibt es nur, solange Demo-Daten geladen sind (Nutzer 2026-12-29).
   - Die gewertete Zeit je Stage kommt vom Shot-Timer, nicht aus dem Link. Neu ist nur die Dauer des Eintrags (`duration`): Datenformat 15.
 
@@ -201,6 +201,10 @@ welche Datei was macht in der [README](../README.md#struktur).
 - „Bereinigung“ aufgelöst (Nutzer 2026-12-26): Papierkorb unter Wiederherstellen, Tagebuch leeren bei „Dieses Gerät“, Cloud-Daten löschen beim Cloud-Abgleich.
 - Wörter: sichern = Backup, abgleichen = Cloud, weitergeben = für andere. „GitHub-Ablage“ heißt es nur noch in Doku und Code, in der App „GitHub“.
 - Jede Einstellungsseite ist genau ein Bereich (`<section>`); der Titel steht im Seitenkopf, zuklappbar sind nur Unterpunkte (`SETTINGS_PAGES`).
+- Seite „Funktionen“ (Nutzer 2026-12-29, E1–E3 je A): Liste mit Gruppen (Allgemein, Mantis DryFire, Garmin), rechts „An“/„Aus“, ohne Schalter kein Status. Jede Funktion
+  hat eine eigene Seite: Schalter · Verwenden · Ausweichweg · Hilfe („Anleitung“ statt ⓘ). Höchstens ein goldener Knopf je Seite, keine Karte in einer Karte, Überschrift
+  über der Karte. Bausteine `.set-…` und `.btn-gold`/`.btn-grey` (`styles.css`) statt eigener Klassenlisten. Verworfen: Klapp-Punkte in Klapp-Punkten, Schalter in der Liste,
+  „Verfügbar“ als Status.
 - Verworfene Cloud- und Speicherwege: [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md), Abschnitt 16.
 - Abgleich bei Backup, Datei, Vorlage und Cloud: keine automatische Entscheidung, Löschungen nie vorausgewählt (Nutzer 2026-12-19).
 - Cloud lesen (Nutzer 2026-12-26): so wenig wie nötig, Kontingent 50.000 je Tag. „Jetzt abgleichen“ liest alles, aber nur einmal (verworfen: nur Änderungen).
@@ -237,7 +241,7 @@ welche Datei was macht in der [README](../README.md#struktur).
 ## Sensor und Import
 
 - Laser Academy und MantisX sind zwei verschiedene Programme (Nutzer 2026-12-23): Importe und Einträge getrennt halten, eigene Karten. Schon
-  vermischte Einträge bleiben stehen, nicht automatisch trennen. In den Einstellungen stehen beide als eigene Klapp-Punkte unter dem Hauptpunkt
+  vermischte Einträge bleiben stehen, nicht automatisch trennen. In den Einstellungen stehen beide als eigene Zeilen in der Gruppe
   „Mantis DryFire“ (Nutzer 2026-12-29), jede mit eigenem Schalter.
 - Eingetragene Durchgänge immer über `filledRuns`; Datensätze nach einer Änderung im Kern über `rebuildSession`.
 - Durchgang verschieben nur im Editor, bei offenen Änderungen gesperrt. Verworfen: vorher automatisch speichern.

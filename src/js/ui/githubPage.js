@@ -145,7 +145,7 @@ export function bindGithubEvents() {
     await saveGithubStore({ calendar: e.target.checked });
     await refreshCalendar({ quiet: true });
   });
-  byId('btnGithubToFeatures').addEventListener('click', () => switchView('backup:features', { openSection: 'featureAppointments' }));
+  byId('btnGithubToFeatures').addEventListener('click', () => switchView('backup:feature-appointments'));
   byId('btnGithubCopySchedule').addEventListener('click', async () => {
     showToast(await copyText(SCHEDULE_TEXT) ? 'Zeitplan kopiert' : 'Kopieren nicht möglich');
   });

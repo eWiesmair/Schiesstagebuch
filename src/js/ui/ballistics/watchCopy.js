@@ -13,12 +13,12 @@ import { combos, state } from './calcState.js';
 
 export function renderWatchCopy() {
   const on = store.ballisticsEnabled;
-  byId('garminBallistics').classList.toggle('hidden', !on);
+  byId('settingsRow-garmin-ballistics').classList.toggle('hidden', !on);
   if (!on) byId('balWatchResult').classList.add('hidden');
   const any = store.customCombos.length > 0;
   const btn = byId('btnBalWatchCopy');
   btn.disabled = !any;
-  btn.textContent = any ? 'Für Uhr kopieren' : 'Noch keine Kombination';
+  btn.querySelector('span').textContent = any ? 'Für Uhr kopieren' : 'Noch keine Kombination';
 }
 
 function showResult(out) {
