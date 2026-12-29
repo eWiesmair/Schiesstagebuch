@@ -31,6 +31,7 @@ Details: [docs/Speicherkonzept.md](docs/Speicherkonzept.md); Performance bei vie
 | [docs/Performance-Konzept.md](docs/Performance-Konzept.md) | Entwicklung | Performance bei vielen Einträgen: Analyse, Entscheidungen, Messungen (`npm run test:perf`) |
 | [docs/Garmin-Konzept.md](docs/Garmin-Konzept.md) | Entwicklung | Idee, nicht gebaut: Garmin Connect anbinden (Bild hochladen, Puls und Dauer holen), Wege, Risiken, offene Fragen |
 | [docs/Garmin-Ballistik-Konzept.md](docs/Garmin-Ballistik-Konzept.md) | Entwicklung | Idee, nicht gebaut: Ballistik-Rechner auf der Garmin-Uhr, Erkenntnisse, Messung, offene Fragen |
+| [docs/Garmin-Schusszaehler-Konzept.md](docs/Garmin-Schusszaehler-Konzept.md) | Entwicklung | Konzept, nicht gebaut: Schusszähler auf der Garmin-Uhr, Entscheidungen, geprüfter Bauweg, Vorbereitung, offene Fragen |
 | [docs/Code-Analyse-2.md](docs/Code-Analyse-2.md) | Entwicklung | Code-Analyse 2: Wartbarkeit je Bereich (Aufteilung, Wiederverwendung, Sonderlösungen) mit Befunden, Entscheidungen und Status |
 | [docs/Scheibenfoto-KI.md](docs/Scheibenfoto-KI.md) | beide | Scheibenfoto mit Claude oder Gemini auswerten: Einrichtung, Ablauf am Stand, Link-Format, Ringberechnung, Trefferbild-PNG |
 | [docs/Offene-Themen.md](docs/Offene-Themen.md) | Entwicklung | Offene Themen mit Einzelheiten: am Gerät zu prüfen, mögliche nächste Schritte, Umbauten prüfen |

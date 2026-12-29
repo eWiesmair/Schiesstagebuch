@@ -1,6 +1,6 @@
 # Ballistik-Rechner auf der Garmin-Uhr (Konzept)
 
-**Stand:** 2026-12-28 · **Status:** Erkenntnisse gesammelt, nichts gebaut. Ein Entwurf der Uhr-Bildschirme und die Freigabe fehlen noch.
+**Stand:** 2026-12-29 · **Status:** Zusammenspiel und Art der App entschieden, nichts gebaut.
 
 **Wunsch des Nutzers:** Das Ergebnis des Ballistik-Rechners auf der Garmin Instinct 2 Solar sehen und die Daten dort auswählen, damit das
 Handy am Stand weggesteckt bleibt.
@@ -18,11 +18,12 @@ Handy am Stand weggesteckt bleibt.
 
 | # | Frage | Stand |
 |---|---|---|
-| 1 | Zusammenspiel von Uhr und Handy | **offen**, siehe unten |
-| 2 | Reihenfolge | **entschieden** (Nutzer 2026-12-28): Ballistik vor dem Schusszähler |
+| 1 | Zusammenspiel von Uhr und Handy | **entschieden** (Nutzer 2026-12-29): A, siehe unten |
+| 2 | Reihenfolge | **entschieden** (Nutzer 2026-12-28): Ballistik vor dem Schusszähler; Tausch vorgeschlagen, siehe [Garmin-Schusszaehler-Konzept.md](Garmin-Schusszaehler-Konzept.md), Abschnitt 6 |
+| 3 | Art der App | **entschieden** (Nutzer 2026-12-29): Widget mit Kurzansicht in der Widget-Liste |
 
-Zu Frage 1 stehen im Raum:
-- **A (Empfehlung):** In der App „Für Uhr kopieren“ tippen und den Text in Garmin Connect bei den Einstellungen der Uhr-App einfügen. Nur bei
+Zu Frage 1 standen im Raum:
+- **A (gewählt):** In der App „Für Uhr kopieren“ tippen und den Text in Garmin Connect bei den Einstellungen der Uhr-App einfügen. Nur bei
   Änderungen nötig, ohne Schlüssel. Ob das auf der Instinct 2 so geht, ist vor dem Bauen zu prüfen.
 - **B:** Die Uhr holt die Daten über das Handy aus der [GitHub-Ablage](GitHub-Ablage.md). Bequemer, aber der GitHub-Schlüssel läge auf der Uhr.
 - **Idee des Nutzers:** Die Uhr schickt nur die Anfrage (Kombination, Entfernung, Wind), die App am Handy rechnet und antwortet. Machbarkeit nicht geklärt.
@@ -57,9 +58,8 @@ Garmins Seiten waren gesperrt, vor dem Bauen an der Quelle nachlesen:
 
 ## 6. Nächste Schritte
 
-1. Frage 1 klären.
-2. Klickbaren Entwurf der Uhr-Bildschirme zeigen, Freigabe abwarten.
-3. Erst danach bauen.
+1. Auf der Uhr testen, ob sich ein Connect-IQ-Widget während einer laufenden Aktivität öffnen lässt (für die Instinct 2 nicht belegt).
+2. Freigabe für den Bau abwarten; der Entwurf der Uhr-Bildschirme liegt dem Nutzer vor (2026-12-29).
 
 ## 7. Quellen
 
