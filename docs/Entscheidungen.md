@@ -160,6 +160,10 @@ welche Datei was macht in der [README](../README.md#struktur).
   die Formulare sie überschreiben. Die „Kennung“ der Scheibe (`code`, für `scheibe=` im Link) ist etwas anderes und nicht eindeutig.
 - Kürzel, die sich nur durch O/0 oder I/1 unterscheiden, sind je Art gesperrt. Importierte doppelte bleiben, werden aber nicht geraten.
 - Neue Runde bei vollem Eintrag und „Stattdessen neuer Eintrag“ nur mit Karte; ohne Karte bleibt der Ablauf des Treffer-Links.
+- **Mehr Treffer als eine Runde** (Nutzer 2026-12-29, Sammelscheibe mit 61 Treffern, vorher nur die ersten 5 übernommen; 1–4 je A): Eintrag ohne Treffer → Frage
+  „Auf N Schuss erhöhen (K Runden)“ (N = Treffer, höchstens 30) / „Bei 5 Schuss bleiben (M Runden)“; Rundenzahl genau wie nötig, auch kleiner. Der Reihe nach
+  verteilt (letzte Runde unvollständig; verworfen: gleichmäßig). Mit Treffern keine Frage: in die folgenden leeren Runden, vorhandene nie überschrieben, ohne Karte
+  keine neuen Runden. Link bis 600 Treffer (20 × 30), vorher 30; „ungültig“ heißen nur noch wirklich ungültige Angaben.
 - Vor dem Wechsel zum Eintrag der Karte wird der offene Eintrag gespeichert, auch wenn er geändert, aber ohne Treffer ist. `datum=` ohne Karte sucht
   nicht im Tagebuch, sondern legt einen neuen Eintrag an, wenn der offene nicht von diesem Tag ist.
 - Die KI liest das gedruckte Kürzel, nicht den QR-Code (Chat-KIs lesen QR-Codes nicht verlässlich). Der KI-Auftrag nennt nur Kürzel und Scheibe,
