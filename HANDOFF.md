@@ -1,12 +1,12 @@
 # HANDOFF
-- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/dazzling-keller-4sooq8` (Basis main nach #304) | **Status:** `stabil`, Stand inkl. #305
+- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/blissful-galileo-go4w8x` (Basis main nach #305) | **Status:** `stabil`, Stand inkl. #306
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - **Trefferbild: Grenzfälle durchklicken (#305, Nutzer 2026-12-29, E1–E3 A):** Kachel gelb (offen) / grün (bestätigt), Auswahl weiß; „Grenzfälle prüfen (N)“,
   jede Wertwahl springt zum nächsten offenen, auch in die nächste Runde; gespeichert als `shotPlots[].ok`. Regeln: `docs/Entscheidungen.md`, Einträge und Treffer.
 - **Ballistik: Ergebnis aufklappbar, Absehen schlank (#304, Nutzer 2026-12-29, E1–E5 A):** Kasten zeigt Überschrift + große Zeile, „Details ▾“ (zu bei App-Start); Absehen im Rechner Haltebereich + Nacht ohne Knöpfe, Wahl nur in „Groß“;
-  Steiner 4A-I gezeichnet, Modus Absehen (frei halten), Vergrößerung nur für die Zeichnung; Regeln: `docs/Entscheidungen.md`.
+  Steiner 4A-I gezeichnet, Modus Absehen (frei halten), Vergrößerung nur für die Zeichnung; Abdeckmaße A/B/W/D laut Handbuch bestätigt (#306); Regeln: `docs/Entscheidungen.md`.
 - **KI-Munitionsdaten (#303, Nutzer 2026-12-29, E1–E7 A):** Link `#munition?…` der KI öffnet „Neue Munition“ vorausgefüllt (gold, Speichern von Hand);
   gleiche Bezeichnung → „Vorhandene ergänzen“ / „Als neue anlegen“. Regeln: `docs/Entscheidungen.md`, Stammdaten.
 
@@ -43,7 +43,7 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 ## Nächster Schritt
 - KI-Munitionsdaten (#303) mit der eigenen KI-App am Handy ausprobieren: Auftrag kopieren, 2–3 Munitionen (Name und Packungsfoto), Werte gegen das Datenblatt prüfen.
 - Grenzfälle (#305) am Handy mit einer echten Sammelscheibe durchklicken: Rahmen gut sichtbar, Sprung in die nächste Runde, nach dem Speichern grün.
-- Rechner (#300, #304) am Handy prüfen: ohne Scrollen, „Details“, Steiner 4A-I in Turm/Absehen (Zeichnung gegen das Glas), Vollbild-Knöpfe.
+- Rechner (#300, #304) am Handy prüfen: ohne Scrollen, „Details“, Steiner 4A-I in Turm/Absehen, Vollbild-Knöpfe.
 - Kompass „Mit Kompass messen“ und „Wetter abrufen“ mit Windrichtung am echten Handy prüfen (Android Chrome, iPhone Safari), siehe `docs/Offene-Themen.md`.
 - Der Nutzer verteilt die App an andere; Rückmeldungen abwarten. Textüberarbeitung (Schritte 1–3) ist abgeschlossen.
 - Google-Kalender-Schritte in „Kalender verbinden“ am echten Konto ansehen (nicht geprüft).
