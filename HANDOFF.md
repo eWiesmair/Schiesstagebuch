@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/determined-franklin-hfhk7j` (Basis main nach #290) | **Status:** `stabil`, Stand inkl. #291
+- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/determined-franklin-hfhk7j` (Basis main nach #291) | **Status:** `stabil`, Stand inkl. #292
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Bereich „Verbindungen“ (#292, Nutzer 2026-12-29, E5/E6 A; Schritt 2, Teil 1):** GitHub und Cloud einmal einrichten; „GitHub-Backup“ und „Cloud-Abgleich“ unter Daten & Sicherung, Zeitplan für Termine auf der Seite „Termine“, je Verbindung eine Anleitung.
 - **KI, Anleitungen, Schnittstellen (#291, Nutzer 2026-12-29, E1–E4 A; Schritt 1 von 3):** KI ohne Anbieternamen, „KI-Scheibenfoto“ heißt „KI-Trefferauswertung“, KI-Auftrag neu aufgebaut (Link-Format gleich), je Funktion „Hilfe“ mit Anleitung/Schnittstelle, Sammelseite „Schnittstellen“ unter „Über die App“, Formate frei nutzbar.
 - **Seite „Funktionen“ einheitlich (#290, Nutzer 2026-12-29, E1–E3 A):** Liste mit Gruppen und „An“/„Aus“, je Funktion eine eigene Seite (`feature-…`, `garmin-…` in `ui/settingsNav.js`) statt Klapp-Punkten. Bausteine `.set-…`, `.btn-gold`/`.btn-grey` in `styles.css`.
-- **Garmin → IPSC: „Beispiel ansehen“ nur mit Demo-Daten (#289, Nutzer 2026-12-29):** Knopf und Satz dazu sonst ausgeblendet (`renderWatchExample` in `ui/watchLink.js`); Link antippen und einfügen unverändert.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
@@ -15,6 +15,7 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - IPSC-Stages: `core/stages.js` (Format, Umwandlung), `core/rounds.js` (Raster), `core/stats.js`, `core/canvas/stageTable.js`, `ui/stages.js` (Anzeige), `ui/stageEdit.js` (Bedienung); Tests `tests/stages.test.js`, `e2e/stages.spec.js`.
 - Ballistik: `core/ballistics/shots.js` (Rechnung), `core/ballistics/text.js` (Texte), `ui/ballistics/view.js`; Uhr: `core/ballistics/watchExport.js` (Format STB1), `ui/ballistics/watchCopy.js`; Tests `tests/ballistics*.test.js`, `e2e/ballistics.spec.js`.
 - Gefühl: `core/feeling.js`, `core/disciplines.js` (`compareFeelings`), `ui/feeling.js`, `ui/feelingFace.js`; Tests `tests/feeling.test.js`, `e2e/feeling.spec.js`, `e2e/stats.spec.js`.
+- Verbindungen: `ui/githubPage.js`, `ui/cloud.js`, `ui/githubCalendar.js`, `ui/connections.js`, `ui/settingsLink.js` (Zurück-Ziel), `core/connections.js`; Tests `tests/connections.test.js`, `e2e/help.spec.js`, `e2e/githubStore.spec.js`.
 - Daten & Sicherung: `ui/settingsNav.js` (Seiten), `ui/dataPage.js`, `ui/restorePage.js`, `core/dataStatus.js`, `core/backupPlan.js` (`restoreModes`), `src/views/backup.html`; Tests `tests/dataStatus.test.js`, `e2e/backup.spec.js`, `e2e/githubBackup.spec.js`.
 - Scheibe/Wertung: `core/targets.js` (Regeln), `core/scoringSplit.js` (Umstellung), `ui/storeLoad.js`, `ui/scoringReport.js`; Tests `tests/scoringSplit.test.js`, `e2e/scoringSplit.spec.js`.
 - Cloud-Abgleich: `core/cloudSync.js` (`planCloudRead`, `nextReadCursor`), `ui/cloudSync.js`, `cloud/firebase.js`; Tests `tests/cloudSync.test.js`, `e2e-firebase/cloud.spec.js`.
@@ -33,7 +34,8 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - Am echten Gerät zu prüfen, Ideen, bekannte Einschränkungen: `docs/Offene-Themen.md`.
 
 ## Nächster Schritt
-- **Schritt 2** (freigegeben): übrige Einstellungsseiten (`src/views/backup.html`) auf `.set-…`/`.btn-…` und professionelle Texte, eigener PR, mit Vorher/Nachher-Textliste. **Schritt 3:** Texte im Rest der App, danach Verteilen. Regeln: `docs/Entscheidungen.md`, „Einstellungen, Sicherung und Cloud“.
+- **„Daten & Sicherung“** (freigegeben, E1–E4 A, eigener PR): „Wiederherstellen“ und „Teilen“ als zwei Zeilen, Karte oben nur „Jetzt sichern“; eigene Zeile „Vorlage und Demo-Daten“; Backup-Erinnerung direkt auf der Seite; Anleitungen in der App. Entwurf: https://claude.ai/artifact/2MTJbYi4WRKFwZLpfnqpr9 (privat).
+- Danach Rest von **Schritt 2** (Startseite, Über die App, Anleitung zu den Terminen), dann **Schritt 3** (Texte im Rest der App), dann Verteilen; je PR Vorher/Nachher-Textliste. Regeln: `docs/Entscheidungen.md`, „Einstellungen, Sicherung und Cloud“.
 - Nutzer vergleicht den neuen KI-Auftrag mit 2–3 echten Fotos; Bilder vom CSV-Export in MantisX/Laser Academy erbeten.
 - Rückmeldung zu den IPSC-Stages (#283) am Stand (Eingabe am Handy, Bild mit vielen Stages).
 - Schusszähler auf der Garmin-Uhr: `docs/Garmin-Schusszaehler-Konzept.md`, Fragen in Abschnitt 6 klären; der Nutzer richtet am PC den SDK-Manager ein (Abschnitt 7). Danach Entwurf der Uhr-Bildschirme, Bau erst nach Freigabe. Das Link-Format steht in Abschnitt 1.
