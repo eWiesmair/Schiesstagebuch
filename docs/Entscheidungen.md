@@ -290,6 +290,13 @@ welche Datei was macht in der [README](../README.md#struktur).
   (`sessionStartState`), Wetter, Schussrichtung und Breitengrad bleiben gemerkt. Ausgabe-Wahl schmal über dem Ergebnis; SFP-Vergrößerung und
   Turm-Klicks unter dem Absehen, Feinstellung und SFP-Tabelle eingeklappt. VPA-2 „echte mrad“: alle Zahlen mittig am Strich; X hinter den Strichen.
   Verworfen: Wind bei jedem Öffnen des Rechners auf 0 (E2 B), Leiste ganz unten (E1 B).
+- Rechner schlanker (Nutzer 2026-12-29, E1–E5 je A): Ergebnis-Kasten zeigt Überschrift + große Zeile, „Details ▾“ (rechts oben, im Modus
+  Turm ein Pfeil für beide Kästen; Tippen auf den Kasten) zeigt den Rest, bei jedem App-Start zu; Zero-Stop-Rest bleibt stehen. Das Absehen
+  bleibt immer sichtbar (zuerst als „Absehen einklappen“ missverstanden), im Rechner fest Haltebereich in Nacht ohne Knöpfe; Ansicht,
+  Zahlen und Nacht/Tag nur im Vollbild (Nacht Standard, Tag gilt nur dort, Zahlen überall). 4A-I (`freeHold`): Zeichnung aus den
+  Abdeckmaßen (A Strich, B Balken, W Abstand der Spitzen, D Punkt – Deutung der Buchstaben angenommen), Modus „Absehen“ frei halten in
+  echten mrad, Kombiniert aus; Vergrößerung 3–18× (Start 18×) nur für die Zeichnung. Verworfen: Wahl in „Groß“ auch für den Rechner (E3 B),
+  Details auf dem Gerät merken (E2 B).
 - Constantine 1-8x24 (`core/optics.js`, #272): Sehfeld 4,5 m/100 m bei 8× laut Hersteller; Absehen VCO-1 anhand der Maßzeichnung nachgemessen.
 
 ## Sensor und Import

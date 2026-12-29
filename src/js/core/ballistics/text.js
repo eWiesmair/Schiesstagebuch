@@ -152,28 +152,42 @@ export function holdOnlyText(o, drawable = null) {
   };
 }
 
-/** Modus „Turm“, ein Kasten je Höhe und Seite (part = elevation bzw. windage): „▲ 30“, „Klicks hoch · 3,0 mrad · 30 cm“. */
+/**
+ * Modus „Turm“, ein Kasten je Höhe und Seite (part = elevation bzw. windage): „▲ 30 Klicks“, darunter (eingeklappt)
+ * „hoch · 3,0 mrad · 30 cm“. keep = die Zeile bleibt auch zugeklappt stehen (Zero-Stop: Rest halten).
+ */
 export function turretBoxText(title, part, side = false) {
   const u = unitShort(part.unit);
   const cm = `${formatFixed(part.cm, 0)} cm`;
   const dir = side ? (part.value >= 0 ? 'rechts' : 'links') : (part.value >= 0 ? 'hoch' : 'tief');
   let big;
   let sub;
+  let keep = false;
   if (part.stop) {
     const { clicks, value, rest, restCm } = part.stop;
-    big = `▲ ${clicks !== null ? clicks : formatFixed(value)}`;
-    sub = `${clicks !== null ? 'Klicks hoch' : u} bis zum Anschlag (Zero-Stop) · Rest ${formatFixed(rest)} ${u} ≈ ${formatFixed(restCm, 0)} cm höher halten`;
+    big = `▲ ${clicks !== null ? `${clicks} Klicks` : `${formatFixed(value)} ${u}`}`;
+    sub = `bis zum Anschlag (Zero-Stop) · Rest ${formatFixed(rest)} ${u} ≈ ${formatFixed(restCm, 0)} cm höher halten`;
+    keep = true;
   } else if (part.clicks !== null) {
-    big = isZero(part.value) || part.clicks === 0 ? '0' : `${dirMark(part.clicks, side)} ${Math.abs(part.clicks)}`;
-    sub = part.clicks === 0 ? 'Klicks · bleibt auf Null' : `Klicks ${dir} · ${abs(part.value)} ${u} · ${cm}`;
+    big = isZero(part.value) || part.clicks === 0 ? '0 Klicks' : `${dirMark(part.clicks, side)} ${Math.abs(part.clicks)} Klicks`;
+    sub = part.clicks === 0 ? 'bleibt auf Null' : `${dir} · ${abs(part.value)} ${u} · ${cm}`;
   } else if (isZero(part.value)) {
-    big = '0';
-    sub = `${u} · bleibt auf Null`;
+    big = `0 ${u}`;
+    sub = 'bleibt auf Null';
   } else {
-    big = abs(part.value);
-    sub = `${u} ${dir} · ${cm}`;
+    big = `${abs(part.value)} ${u}`;
+    sub = `${dir} · ${cm}`;
   }
-  return { title: `${title} · Turm`, big, sub, bdc: null };
+  return { title: `${title} · Turm`, big, sub, bdc: null, keep };
+}
+
+/**
+ * Vergrößerung beim Jagdabsehen ohne Marken (4A-I): wirkt nur auf die Zeichnung. sub = Abdeckmaße in mrad (huntSubtensions).
+ * „Balkenspitzen bei 4,0 mrad (40 cm/100 m) · Haltewerte gelten bei jeder Vergrößerung“
+ */
+export function huntMagText(sub) {
+  const tip = sub.gap / 2;
+  return `Balkenspitzen bei ${formatFixed(tip)} mrad (${formatFixed(tip * 10, 0)} cm/100 m) · Haltewerte gelten bei jeder Vergrößerung`;
 }
 
 /* ------------------------- Messpunkte und Abgleich ------------------------- */

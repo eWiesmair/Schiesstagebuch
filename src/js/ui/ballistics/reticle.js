@@ -1,4 +1,5 @@
-// Ballistik-Ansicht: Absehen-Grafik mit X, Ansichten, Vollbild mit Zoom und Gesten.
+// Ballistik-Ansicht: Absehen-Grafik mit X, Vollbild mit Ansichten, Zoom und Gesten. Im Rechner immer der Haltebereich in
+// Nacht ohne Knöpfe; Ansicht, Zahlen und Nacht/Tag wählt man im Vollbild „Groß“ (Nutzer 2026-12-29, E3 A).
 import { fieldOfView, magRange, viewMags } from '../../core/ballistics/hold.js';
 import {
   drawableReticle, markCaption, outsideAdvice, reticleMark, reticleSvg, reticleViews, viewFrame
@@ -15,8 +16,8 @@ import { currentCombo, magOf, opticOf, scaleOf, sfpOf, state, update } from './c
 let retView = null;
 const retZoom = { z: 1, cx: 0, cy: 0 };
 const MAX_RET_ZOOM = 8;
-// Ansicht je Kombination: 'auto' (Haltebereich bzw. Ausschnitt um das X), VPA-2 'ret' | 'all' | 'mid',
-// FFP eine Vergrößerung (Sehfeld wie im Glas); nur für diese Sitzung, nicht gespeichert
+// Ansicht im Vollbild je Kombination: 'auto' (Haltebereich bzw. Ausschnitt um das X), VPA-2 'ret' | 'all' | 'mid',
+// FFP eine Vergrößerung (Sehfeld wie im Glas); nur für diese Sitzung, nicht gespeichert. Im Rechner immer 'auto'.
 const retViews = {};
 
 /* ------------------------------ Absehen-Grafik ------------------------------ */
@@ -40,9 +41,9 @@ function frameOf(drawable, ffp, view, focus) {
   return viewFrame(drawable, ffp ? 'auto' : view, focus);
 }
 
-// Knöpfe der Ansicht (Rechner und Vollbild): VPA-2 Haltebereich/Strichplatte/Gesamt/Mitte, FFP Auto/1×–8×
-function renderViewChips(wrapId) {
-  const wrap = byId(wrapId);
+// Knöpfe der Ansicht (nur Vollbild): VPA-2 Haltebereich/Strichplatte/Gesamt/Mitte, FFP Auto/1×–8×
+function renderViewChips() {
+  const wrap = byId('balRetModalView');
   const options = !retView ? null
     : retView.ffp ? ['auto', ...retView.ffp.mags].map(v => ({ key: v, label: v === 'auto' ? 'Auto' : magText(v) }))
       : reticleViews(retView.drawable);
@@ -72,9 +73,9 @@ function renderViewChips(wrapId) {
   wrap.appendChild(note);
 }
 
-// Zahlen im SFP-Absehen (echte mrad / Aufdruck) und Tag/Nacht – gemerkt auf dem Gerät
+// Zahlen im SFP-Absehen (echte mrad / Aufdruck) und Nacht im Vollbild – gemerkt auf dem Gerät
 function renderReticleOpts() {
-  const wrap = byId('balRetOpts');
+  const wrap = byId('balRetModalOpts');
   wrap.innerHTML = '';
   if (!retView) return;
   const btn = (key, label, on) => {
@@ -119,11 +120,13 @@ function svgOpts(extra) {
  * Liefert den Hinweis, wenn der Haltepunkt außerhalb der Teilung liegt (sonst null).
  */
 export function renderReticle(combo, optic, o) {
-  const drawable = drawableReticle(optic);
+  const mag = magOf(combo, optic);
+  // Jagdabsehen (4A-I): Abdeckmaße bei der eingestellten Vergrößerung
+  const drawable = drawableReticle(optic, mag);
   if (!drawable) { hideReticle(); return null; }
+  const hunt = drawable.kind === 'hunt';
   const mark = reticleMark(o);
   const ghost = { x: -o.full.right, y: o.full.up };
-  const mag = magOf(combo, optic);
   const sfp = sfpOf(optic);
   const grid = drawable.kind === 'grid';
   const ffp = ffpViews(optic);
@@ -143,7 +146,7 @@ export function renderReticle(combo, optic, o) {
     const turned = t ? `Turm ${turretClicksText(t)}` : null;
     marks = {
       ghost: o.mode === 'combined' ? ghost : null,
-      tag: drawable.kind === 'cdr' ? holdTag(mark) : markTag(mark, scale),
+      tag: drawable.kind === 'cdr' || hunt ? holdTag(mark) : markTag(mark, scale),
       turretTag: turned,
       // VPA-2: Zahlen stehen rechts der Achse → Schild links, damit es sie nicht verdeckt
       tagSide: drawable.kind === 'vpa2' ? -1 : null,
@@ -153,6 +156,8 @@ export function renderReticle(combo, optic, o) {
     caption = markCaption(mark, drawable.unit, { turret: turned, outside: Boolean(advice), scale });
   }
   const focus = o.mode === 'turret' ? ghost : mark;
+  const miniFrame = frameOf(drawable, ffp, 'auto', focus);
+  const name = `${grid ? `Hilfsraster (${u})` : `Absehen ${drawable.name}`}${sfp || hunt ? ` · ${magText(mag)}` : ''}`;
   retView = {
     comboId: combo.id,
     drawable,
@@ -163,24 +168,26 @@ export function renderReticle(combo, optic, o) {
     frame: frameOf(drawable, ffp, view, focus),
     label: grid ? 'Hilfsraster – nicht dein Absehen' : '',
     caption,
-    title: `${grid ? `Hilfsraster (${u})` : `Absehen ${drawable.name}`}${sfp ? ` · ${magText(mag)}` : ''}${ffp && view !== 'auto' ? ` · Ansicht ${magText(view)}` : ''}`,
+    title: `${name}${ffp && view !== 'auto' ? ` · Ansicht ${magText(view)}` : ''}`,
     sfp,
-    magBox: sfp && o.mode !== 'turret',
+    magBox: (sfp && o.mode !== 'turret') || hunt,
     ffp,
     view
   };
-  const f = retView.frame;
   byId('balRetBox').classList.remove('hidden');
-  byId('balRetName').textContent = retView.title;
+  byId('balRetName').textContent = name;
+  // Rechner: Haltebereich in Nacht, unabhängig von der Wahl im Vollbild
   byId('balRetMini').innerHTML = reticleSvg(drawable, svgOpts({
-    half: f.half, cx: f.cx, cy: f.cy, glass: f.glass, id: 'balRetMiniSvg', label: retView.label, smallMark: (Boolean(ffp) && view !== 'auto') || drawable.kind === 'cdr'
+    half: miniFrame.half, cx: miniFrame.cx, cy: miniFrame.cy, glass: miniFrame.glass, id: 'balRetMiniSvg', label: retView.label,
+    smallMark: smallMarkOf(drawable, miniFrame.half), night: true
   }));
   byId('balRetCap').textContent = caption;
-  renderViewChips('balRetView');
-  renderReticleOpts();
   if (isReticleModalOpen()) renderReticleModal();
   return advice;
 }
+
+// X kleiner, wo das Absehen selbst klein im Bild ist: VEP-CDR, Jagdabsehen weit draußen, FFP-Ansicht mit ganzem Sehfeld
+const smallMarkOf = (drawable, half) => drawable.kind === 'cdr' || (drawable.kind === 'hunt' && half > 14);
 
 const isReticleModalOpen = () => !byId('balRetModal').classList.contains('hidden');
 
@@ -192,9 +199,10 @@ function renderReticleModal() {
   byId('balRetModalTitle').textContent = retView.title;
   byId('balRetStage').innerHTML = reticleSvg(retView.drawable, svgOpts({
     half, cx: retZoom.cx, cy: retZoom.cy, glass: f.glass, id: 'balRetBigSvg', label: retZoom.z === 1 ? retView.label : '',
-    smallMark: ((Boolean(retView.ffp) && retView.view !== 'auto') || retView.drawable.kind === 'cdr') && retZoom.z < 3
+    smallMark: ((Boolean(retView.ffp) && retView.view !== 'auto') || smallMarkOf(retView.drawable, half)) && retZoom.z < 3
   }));
-  renderViewChips('balRetModalView');
+  renderViewChips();
+  renderReticleOpts();
   byId('balRetModalCap').textContent = retView.caption;
   byId('btnBalRetZoomIn').disabled = retZoom.z >= MAX_RET_ZOOM;
   byId('btnBalRetZoomOut').disabled = retZoom.z <= 1;
@@ -331,7 +339,7 @@ function bindReticleGestures() {
 }
 
 export function bindReticleEvents() {
-  byId('balRetOpts').addEventListener('click', (e) => {
+  byId('balRetModalOpts').addEventListener('click', (e) => {
     const b = e.target.closest('[data-opt]');
     if (!b) return;
     update(() => {
@@ -339,10 +347,10 @@ export function bindReticleEvents() {
       else state.retLabels = b.dataset.opt;
     });
   });
-  ['balRetView', 'balRetModalView'].forEach(id => byId(id).addEventListener('click', (e) => {
+  byId('balRetModalView').addEventListener('click', (e) => {
     const b = e.target.closest('[data-view]');
     if (b) setReticleView(b.dataset.view);
-  }));
+  });
   byId('btnBalRetBig').addEventListener('click', openReticleModal);
   byId('balRetMini').addEventListener('click', openReticleModal);
   byId('btnBalRetClose').addEventListener('click', closeReticleModal);

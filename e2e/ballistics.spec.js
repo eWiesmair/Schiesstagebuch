@@ -80,12 +80,12 @@ test('Optik aus dem Katalog und eigene Eingabe (cm auf 100 m) – bleibt nach Ne
   await expect(page.locator('#opticFormReticleNameWrap')).toHaveClass(/field-off/);
   await expect(page.locator('#opticFormReticleName')).toBeDisabled();
   await expect(page.locator('#opticFormCalMag')).toBeEnabled();
-  // Vorschau nur für gezeichnete Absehen mit Haltemarken (4A-I hat keine)
-  await expect(page.locator('#opticFormReticlePreview')).toBeHidden();
+  // Vorschau für gezeichnete Katalog-Absehen: 4A-I nach Abdeckmaßen, VPA-2
+  await expect(page.locator('#opticFormReticlePreview svg[data-kind="hunt"]')).toBeVisible();
   await page.selectOption('#opticFormReticle', 'vpa2');
   await expect(page.locator('#opticFormReticlePreview svg[data-kind="vpa2"]')).toBeVisible();
   await page.selectOption('#opticFormReticle', '4a-i');
-  await expect(page.locator('#opticFormReticlePreview')).toBeHidden();
+  await expect(page.locator('#opticFormReticlePreview svg[data-kind="hunt"]')).toBeVisible();
   await page.click('#btnOpticFormSave');
   await backToList(page);
   await expect(page.locator('#opticList')).toContainText('SFP · 0,1 mrad/Klick · 3–18× · 4A-I · Zero-Stop');
@@ -334,7 +334,7 @@ async function outNumber(page, i) {
   const box = page.locator('#balOut > div').nth(i);
   const up = await box.getAttribute('data-up');
   if (up !== null) return Math.abs(Number(up));
-  return Number((await box.locator('div').nth(1).innerText()).replace(/[^\d,]/g, '').replace(',', '.'));
+  return Number((await box.locator('[data-big]').innerText()).replace(/[^\d,]/g, '').replace(',', '.'));
 }
 
 test('Ballistik-Rechner: Kachel, Turm/Absehen mit SFP, Wind als Uhrzeit, Schusstafel – Eingaben bleiben auf dem Gerät', async ({ page }) => {
@@ -457,7 +457,22 @@ test('Absehen-Grafik: X an der richtigen Stelle, Vollbild mit Zoom, Zurück schl
   await page.click('#balMode [data-mode="reticle"]');
   // Treffer ohne Korrektur liegt auf derselben Seite wie die Marke
   await expect(page.locator('#balOut > div')).toContainText(/Marke \d+,\d · \d+,\d rechts\s*Ohne Korrektur: \d+ cm zu tief, \d+ cm zu weit rechts\s*Grund seitlich: Wind \d+ cm rechts$/);
+  // Details zugeklappt (große Zeile bleibt), „Details ▾“ bzw. Tippen auf den Kasten klappt auf und wieder zu
+  const details = page.locator('#balOut [data-detail]');
+  await expect(details.first()).toBeHidden();
+  await expect(page.locator('#balOut [data-big]')).toBeVisible();
+  await expect(page.locator('#btnBalDetails')).toHaveText('Details ▾');
+  await page.click('#btnBalDetails');
+  await expect(details).toHaveCount(2);
+  await expect(details.nth(0)).toBeVisible();
+  await expect(details.nth(1)).toBeVisible();
+  await expect(page.locator('#btnBalDetails')).toHaveAttribute('aria-expanded', 'true');
+  await page.click('#balOut [data-big]');
+  await expect(details.first()).toBeHidden();
+  // Absehen immer sichtbar, im Rechner Haltebereich in Nacht und ohne Knöpfe (die gibt es nur im Vollbild)
   await expect(page.locator('#balRetBox')).toBeVisible();
+  await expect(page.locator('#balRetMini svg')).toHaveAttribute('data-night', 'true');
+  await expect(page.locator('#balRetBox [data-view], #balRetBox [data-opt]')).toHaveCount(0);
   await expect(page.locator('#balRetName')).toHaveText('Absehen VPA-2 MIL · 10×');
   const mark = page.locator('#balRetMini [data-mark="x"]');
   const at10 = { x: Number(await mark.getAttribute('data-x')), y: Number(await mark.getAttribute('data-y')) };
@@ -532,7 +547,10 @@ test('VPA-2 wie Vorlage: Kombiniert mit fester Klickzahl, Schnellwahl, echte mra
   await expect(page.locator('#balOut > div').first()).toContainText(`Strich ${String(reading.toFixed(1)).replace('.', ',')}`);
   await expect(page.locator('#balRetMini [data-tag^="Marke"]')).toHaveAttribute('data-tag', new RegExp(`^Marke ${realText}`));
   await expect(page.locator('#balRetCap')).toContainText(new RegExp(`^X aufs Ziel legen: ${realText} mrad unter der Mitte \\(Strich \\d+,\\d\\)`));
-  await page.click('#balRetOpts [data-opt="print"]');
+  // Zahlen-Schalter im Vollbild, gilt auch für den Rechner (ändert die Marke)
+  await page.click('#btnBalRetBig');
+  await page.click('#balRetModalOpts [data-opt="print"]');
+  await page.keyboard.press('Escape');
   await expect(page.locator('#balRetCap')).toContainText(/^X aufs Ziel legen: \d+,\d Striche unter der Mitte/);
   await expect(page.locator('#balRetMini text', { hasText: /^1,67$/ })).toHaveCount(0);
   await expect(page.locator('#balRetMini text', { hasText: /^10$/ })).toHaveCount(1);
@@ -554,17 +572,24 @@ test('VPA-2 wie Vorlage: Kombiniert mit fester Klickzahl, Schnellwahl, echte mra
   await page.click('#btnBalClicksMinus');
   await expect(page.locator('#balClicksText')).toContainText('▲ 19 Kl.');
 
-  // Ansichten: Haltebereich (ganzer Baum), Gesamt, Mitte
+  // Ansichten nur im Vollbild: Haltebereich (ganzer Baum), Gesamt, Mitte; der Rechner bleibt beim Haltebereich
   const mini = page.locator('#balRetMini svg');
-  await expect(page.locator('#balRetView [data-view]')).toHaveText(['Haltebereich', 'Strichplatte', 'Gesamt', 'Mitte']);
-  await page.click('#balRetView [data-view="all"]');
-  await expect(mini).toHaveAttribute('data-half', '12.6');
-  await page.click('#balRetView [data-view="mid"]');
-  await expect(mini).toHaveAttribute('data-half', '3.2');
-  await page.click('#balRetView [data-view="auto"]');
-  // Nacht
-  await page.click('#balRetOpts [data-opt="night"]');
+  const miniHalf = await mini.getAttribute('data-half');
+  const stage = page.locator('#balRetStage svg');
+  await page.click('#btnBalRetBig');
+  await expect(page.locator('#balRetModalView [data-view]')).toHaveText(['Haltebereich', 'Strichplatte', 'Gesamt', 'Mitte']);
+  await page.click('#balRetModalView [data-view="all"]');
+  await expect(stage).toHaveAttribute('data-half', '12.6');
+  await page.click('#balRetModalView [data-view="mid"]');
+  await expect(stage).toHaveAttribute('data-half', '3.2');
+  await expect(mini).toHaveAttribute('data-half', miniHalf);
+  await page.click('#balRetModalView [data-view="auto"]');
+  // Nacht ist Standard; Tag gilt nur im Vollbild
+  await expect(stage).toHaveAttribute('data-night', 'true');
+  await page.click('#balRetModalOpts [data-opt="night"]');
+  await expect(stage).toHaveAttribute('data-night', 'false');
   await expect(mini).toHaveAttribute('data-night', 'true');
+  await page.keyboard.press('Escape');
 
   // außerhalb der Teilung: 200 m bei 15× im Absehen → rote Zeile mit Lösung
   await page.click('#balMode [data-mode="reticle"]');
@@ -578,7 +603,7 @@ test('VPA-2 wie Vorlage: Kombiniert mit fester Klickzahl, Schnellwahl, echte mra
   await expect.poll(async () => {
     const m = (await readMeta(page, 'ballisticsCalc')) || {};
     return [Object.values(m.clicks || {})[0], m.retLabels, m.retNight];
-  }).toEqual([19, 'print', true]);
+  }).toEqual([19, 'print', false]);
 });
 
 // AR-Kombination mit der Constantine aus dem Katalog (FFP, VCO-1), erfundene .223-Munition
@@ -633,13 +658,14 @@ test('Prisma 1x18 mit VEP-CDR: nur Absehen mit X, keine Klicks, Tafel zum Halten
   await page.press('#balDistance', 'Enter');
   const box = page.locator('#balOut > div').first();
   await expect(box).toHaveAttribute('data-mode', 'reticle');
-  await expect(box).toContainText(/^Absehen · VEP-CDR MOAX \d+,\d MOA tief/);
+  await expect(box).toContainText(/^Absehen · VEP-CDR MOA/);
+  await expect(box.locator('[data-big]')).toHaveText(/^X \d+,\d MOA tief/);
   await expect(box).toContainText('X aufs Ziel · ≈');
   await expect(box).toContainText('Punkt = 2 MOA');
   await expect(box).not.toContainText('Kl.');
   // Grafik: ganzes Absehen (Ring) im Bild, X darin, Schild ohne „Marke“
   await expect(page.locator('#balRetName')).toHaveText('Absehen VEP-CDR MOA');
-  await expect(page.locator('#balRetView [data-view]')).toHaveCount(0);
+  await expect(page.locator('#balRetBox [data-view]')).toHaveCount(0);
   expect(Number(await page.locator('#balRetMini svg').getAttribute('data-half'))).toBeGreaterThanOrEqual(48);
   const mark = page.locator('#balRetMini [data-mark="x"]');
   expect(Math.abs(Number(await mark.getAttribute('data-y')) - await outNumber(page, 0))).toBeLessThanOrEqual(0.06);
@@ -678,37 +704,80 @@ test('VCO-1 (FFP): Fallpunkte nach Herstellerzeichnung, komplettes Absehen, Ansi
   await expect(page.locator('#balOut > div').first()).toContainText(`Fallpunkt ${near[0]}`);
 
   await expect(page.locator('#balRetName')).toHaveText('Absehen VCO-1 MIL');
-  const chips = page.locator('#balRetView [data-view]');
-  await expect(chips).toHaveText(['Auto', '1×', '2×', '4×', '6×', '8×']);
-  await expect(page.locator('#balRetView [data-view="auto"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#balRetView')).toContainText('FFP: Haltewerte gelten bei jeder Vergrößerung');
   // Absehen komplett: Wind-Punkte der Reihe 6 bei 4,25
   await expect(page.locator('#balRetMini circle[cy="4.25"]')).toHaveCount(4);
   const mini = page.locator('#balRetMini svg');
   const auto = Number(await mini.getAttribute('data-half'));
-
-  // Ansicht 8×: Sehfeld ≈ 45 mil, Werte und X bleiben gleich
   const markY = await page.locator('#balRetMini [data-mark="x"]').getAttribute('data-y');
-  await page.click('#balRetView [data-view="8"]');
-  await expect(page.locator('#balRetName')).toHaveText('Absehen VCO-1 MIL · Ansicht 8×');
-  await expect(mini).toHaveAttribute('data-half', '22.5');
-  await expect(page.locator('#balRetView')).toContainText('Sehfeld bei 8× ≈ 45 mrad');
-  await expect(page.locator('#balRetMini [data-mark="x"]')).toHaveAttribute('data-y', markY);
+
+  // Ansicht nach Vergrößerung nur im Vollbild
+  await page.click('#btnBalRetBig');
+  const chips = page.locator('#balRetModalView [data-view]');
+  await expect(chips).toHaveText(['Auto', '1×', '2×', '4×', '6×', '8×']);
+  await expect(page.locator('#balRetModalView [data-view="auto"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#balRetModalView')).toContainText('FFP: Haltewerte gelten bei jeder Vergrößerung');
+  const stage = page.locator('#balRetStage svg');
+  await expect(stage).toHaveAttribute('data-half', String(auto));
+
+  // Ansicht 8×: Sehfeld ≈ 45 mil, Werte und X bleiben gleich; der Rechner bleibt bei „Auto“
+  await page.click('#balRetModalView [data-view="8"]');
+  await expect(page.locator('#balRetModalTitle')).toHaveText('Absehen VCO-1 MIL · Ansicht 8×');
+  await expect(stage).toHaveAttribute('data-half', '22.5');
+  await expect(page.locator('#balRetModalView')).toContainText('Sehfeld bei 8× ≈ 45 mrad');
+  await expect(page.locator('#balRetStage [data-mark="x"]')).toHaveAttribute('data-y', markY);
+  await expect(page.locator('#balRetName')).toHaveText('Absehen VCO-1 MIL');
+  await expect(mini).toHaveAttribute('data-half', String(auto));
   expect(await outNumber(page, 0)).toBe(hold);
 
-  // Vollbild übernimmt die Ansicht; 1× zeigt das ganze Sehfeld, Zoom geht weiter
-  await page.click('#btnBalRetBig');
-  await expect(page.locator('#balRetModalTitle')).toHaveText('Absehen VCO-1 MIL · Ansicht 8×');
-  await expect(page.locator('#balRetModalView [data-view="8"]')).toHaveAttribute('aria-pressed', 'true');
+  // 1× zeigt das ganze Sehfeld, Zoom geht weiter
   await page.click('#balRetModalView [data-view="1"]');
-  await expect(page.locator('#balRetStage svg')).toHaveAttribute('data-half', '180');
+  await expect(stage).toHaveAttribute('data-half', '180');
   await page.click('#btnBalRetZoomIn');
-  await expect.poll(async () => Number(await page.locator('#balRetStage svg').getAttribute('data-half'))).toBeLessThan(180);
+  await expect.poll(async () => Number(await stage.getAttribute('data-half'))).toBeLessThan(180);
   await page.click('#balRetModalView [data-view="auto"]');
-  await expect(page.locator('#balRetStage svg')).toHaveAttribute('data-half', String(auto));
+  await expect(stage).toHaveAttribute('data-half', String(auto));
   await expect(page.locator('#balRetModalTitle')).toHaveText('Absehen VCO-1 MIL');
   await page.keyboard.press('Escape');
   await expect(page.locator('#balRetModal')).toBeHidden();
+});
+
+test('Steiner 4A-I: Absehen nach Abdeckmaßen, „ohne Korrektur“ bei Turm, frei halten bei Absehen, Vergrößerung nur für die Zeichnung', async ({ page }) => {
+  await enableBallistics(page);
+  await createArCombo(page, 'steiner-ranger6-3-18x56');
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await visible(page, 'viewBallistics');
+  await page.fill('#balDistance', '300');
+  await page.press('#balDistance', 'Enter');
+  // Turm (Standard): Kombiniert gesperrt, Absehen wählbar
+  await expect(page.locator('#balMode [data-mode="turret"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#balMode [data-mode="reticle"]')).toBeEnabled();
+  await expect(page.locator('#balMode [data-mode="combined"]')).toBeDisabled();
+  await expect(page.locator('#balOut [data-big]').first()).toHaveText(/^▲ \d+ Klicks$/);
+  // Grafik mit grauem „ohne Korrektur“ unter der Mitte; Vergrößerung 3–18×, Start 18×
+  await expect(page.locator('#balRetName')).toHaveText('Absehen 4A-I · 18×');
+  await expect(page.locator('#balRetMini svg')).toHaveAttribute('data-kind', 'hunt');
+  const ghost = page.locator('#balRetMini [data-ghost="x"]');
+  await expect(ghost).toHaveCount(1);
+  const up = Number(await ghost.getAttribute('data-y'));
+  expect(up).toBeGreaterThan(0.5);
+  await expect(page.locator('#balMagChips [data-mag]')).toHaveText(['3×', '4×', '5×', '6×', '8×', '10×', '12×', '15×', '16×', '18×']);
+  await expect(page.locator('#balMagFacts')).toHaveText('Balkenspitzen bei 4,0 mrad (40 cm/100 m) · Haltewerte gelten bei jeder Vergrößerung');
+  await expect(page.locator('#balMagFine')).toBeHidden();
+  // kleinere Vergrößerung: Balken weiter draußen, größerer Ausschnitt, Werte gleich
+  const half18 = Number(await page.locator('#balRetMini svg').getAttribute('data-half'));
+  await page.click('#balMagChips [data-mag="6"]');
+  await expect(page.locator('#balMagFacts')).toContainText('Balkenspitzen bei 12,0 mrad');
+  await expect.poll(async () => Number(await page.locator('#balRetMini svg').getAttribute('data-half'))).toBeGreaterThan(half18);
+  await expect(ghost).toHaveAttribute('data-y', String(up));
+  // Absehen: X frei unter der Mitte (so weit hält man über das Ziel), ohne Hinweis zur Kalibrier-Vergrößerung
+  await page.click('#balMode [data-mode="reticle"]');
+  const box = page.locator('#balOut > div').first();
+  await expect(box.locator('[data-big]')).toHaveText(/^X \d+,\d mrad tief/);
+  await expect(page.locator('#balRetMini [data-mark="x"]')).toHaveAttribute('data-y', String(up));
+  await expect(page.locator('#balRetCap')).toHaveText(/^X aufs Ziel legen: \d+,\d mrad unter der Mitte/);
+  await expect(page.locator('#balWarn')).not.toContainText('Kalibrier');
+  await expect(page.locator('#balMagBox')).toBeVisible();
 });
 
 test('Wetter per Knopf: Hinweis beim ersten Mal, Standort gerundet, Werte übernehmen, Fehler ohne Änderung', async ({ page, context }) => {

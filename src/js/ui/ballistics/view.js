@@ -6,7 +6,7 @@ import {
 } from '../../core/ballistics/hold.js';
 import { drawableReticle, reticleExtent } from '../../core/ballistics/reticleDraw.js';
 import { resultNotes } from '../../core/ballistics/shots.js';
-import { heightCauseText, holdBoxText, holdOnlyText, magText, pointsText, sideCauseText, truingValueText, turretBoxText, turretClicksText, windShortText } from '../../core/ballistics/text.js';
+import { heightCauseText, holdBoxText, holdOnlyText, huntMagText, magText, pointsText, sideCauseText, truingValueText, turretBoxText, turretClicksText, windShortText } from '../../core/ballistics/text.js';
 import { weatherClock } from '../../core/ballistics/weather.js';
 import { comboLabel } from '../../core/combos.js';
 import { formatFixed, formatShortDate } from '../../core/format.js';
@@ -99,25 +99,29 @@ function renderInputs(combo) {
     modeWrap.appendChild(b);
   });
 
-  const showMag = sfpOf(optic) && mode !== 'turret';
+  // Jagdabsehen ohne Marken (4A-I): Vergrößerung nur für die Zeichnung, in jedem Modus (Nutzer 2026-12-29, E5 A)
+  const huntMag = Boolean(optic) && opticReticle(optic).freeHold && drawableReticle(optic) !== null;
+  const showMag = (sfpOf(optic) && mode !== 'turret') || huntMag;
   byId('balMagBox').classList.toggle('hidden', !showMag);
-  if (showMag) renderMagBox(combo, optic);
+  if (showMag) renderMagBox(combo, optic, huntMag);
 
   byId('balGridFrom').value = String(grid.from);
   byId('balGridTo').value = String(grid.to);
   byId('balGridStep').value = String(grid.step);
 }
 
-// Vergrößerung (SFP): Schnellwahl, ±0,5, Regler, „1 Strich = …“, SFP-Tabelle (Entscheidung 4)
-function renderMagBox(combo, optic) {
+// Vergrößerung (SFP): Schnellwahl, ±0,5, Regler, „1 Strich = …“, SFP-Tabelle (Entscheidung 4);
+// hunt: Jagdabsehen ohne Marken – nur Schnellwahl und wo die Balkenspitzen liegen
+function renderMagBox(combo, optic, hunt = false) {
   const ret = opticReticle(optic);
   const range = magRange(optic);
   const mag = magOf(combo, optic);
-  const f = mag / ret.calibrationMag;
+  const f = hunt ? 1 : mag / ret.calibrationMag;
   const input = byId('balMag');
   input.min = String(range.min);
   input.max = String(range.max);
   input.value = String(mag);
+  byId('balMagFine').classList.toggle('hidden', hunt);
   byId('balMagText').textContent = `${magText(mag)}${mag === ret.calibrationMag ? ' – Absehen stimmt' : ''}`;
   byId('btnBalMagMinus').disabled = mag <= range.min;
   byId('btnBalMagPlus').disabled = mag >= range.max;
@@ -134,6 +138,10 @@ function renderMagBox(combo, optic) {
     b.firstChild.textContent = magText(m);
     chips.appendChild(b);
   });
+  if (hunt) {
+    byId('balMagFacts').textContent = huntMagText(drawableReticle(optic, mag).sub);
+    return;
+  }
   const u = unitShort(ret.unit);
   const ext = reticleExtent(drawableReticle(optic));
   // eine Zeile: „1 Strich = 1,00 mrad · 10,0 cm/100 m · Skala unten bis 10,0“
@@ -228,16 +236,18 @@ function renderResult(combo) {
     const mag = magOf(combo, optic);
     const o = holdOutput(row, optic, { mode, mag, turretClicks: clicksOf(combo) });
     // Turm: zwei Kästen; Absehen/Kombiniert: eine große Zeile über dem Absehen (Entscheidung 3A)
+    const ret = opticReticle(optic);
     if (o.mode === 'turret') out.append(resultBox(turretBoxText('Höhe', o.elevation), o), resultBox(turretBoxText('Seite', o.windage, true), o));
-    else if (opticReticle(optic).holdOnly) out.append(resultBox(holdOnlyText(o, drawableReticle(optic)), o, { wide: true }));
+    else if (ret.holdOnly || ret.freeHold) out.append(resultBox(holdOnlyText(o, drawableReticle(optic)), o, { wide: true }));
     else out.append(resultBox(holdBoxText(o, sfpOf(optic) ? mag : null, scaleOf(optic, o)), o, { wide: true, small: Boolean(o.elevation.turret) }));
     // Grund für die Seite: im breiten Kasten, im Modus „Turm“ unter beiden Kästen;
-    // dazu, was die Höhe außer dem Fall verschiebt (Sprung, Erddrehung)
+    // dazu, was die Höhe außer dem Fall verschiebt (Sprung, Erddrehung) – beides gehört zu den Details
     const box = out.lastElementChild;
     [sideCauseText(row, o), heightCauseText(row)].filter(Boolean).forEach(cause => {
-      if (o.mode === 'turret') addLine(out, cause, 'col-span-2 px-1 text-xs text-slate-300 leading-snug');
-      else addLine(box, cause, 'text-xs text-slate-300 leading-snug pt-0.5');
+      if (o.mode === 'turret') detailLine(out, cause, 'col-span-2 px-1 text-xs text-slate-300 leading-snug');
+      else detailLine(box, cause, 'text-xs text-slate-300 leading-snug pt-0.5');
     });
+    addDetailsToggle(out);
     renderClickBox(combo, o);
     const advice = renderReticle(combo, optic, o);
     if (advice) addLine(warn, `${advice}.`, 'text-red-300 text-sm font-semibold');
@@ -262,20 +272,67 @@ function renderResult(combo) {
 
 // Ergebnis-Kasten (Texte: core/ballistics/text.js). wide: eine Zeile über die ganze Breite (Absehen, Kombiniert),
 // dazu der Haltepunkt als data-up/data-right (Ablesung); small: kleinere große Zeile (Turm + Absehen).
-function resultBox({ title, big, sub, bdc }, o, { wide = false, small = false } = {}) {
+// Überschrift und große Zeile stehen immer da; sub und bdc sind Details (Nutzer 2026-12-29, E1 A), keep: sub bleibt stehen.
+function resultBox({ title, big, sub, bdc, keep = false }, o, { wide = false, small = false } = {}) {
   const box = document.createElement('div');
   box.className = `${wide ? 'col-span-2 ' : ''}rounded-xl bg-tactical-950 border ${wide ? 'border-gold-500/30' : 'border-white/10'} px-3 py-2.5 min-w-0`;
-  box.innerHTML = '<div class="text-[11px] font-bold uppercase tracking-wider text-slate-400"></div>'
-    + `<div class="${small ? 'text-[26px]' : 'text-3xl'} font-condensed font-bold text-gold-300 leading-tight"></div>`
-    + '<div class="text-xs text-slate-300 leading-snug"></div>';
-  [title, big, sub].forEach((text, i) => { box.children[i].textContent = text; });
-  if (bdc) addLine(box, bdc, 'text-xs text-gold-200 pt-0.5');
+  box.innerHTML = '<div class="flex items-center justify-between gap-2 min-h-[28px]"><div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 min-w-0"></div></div>'
+    + `<div class="${small ? 'text-[26px]' : 'text-3xl'} font-condensed font-bold text-gold-300 leading-tight"></div>`;
+  box.firstChild.firstChild.textContent = title;
+  box.children[1].textContent = big;
+  box.children[1].dataset.big = '';
+  if (sub) {
+    if (keep) addLine(box, sub, 'text-xs text-slate-300 leading-snug');
+    else detailLine(box, sub, 'text-xs text-slate-300 leading-snug');
+  }
+  if (bdc) detailLine(box, bdc, 'text-xs text-gold-200 pt-0.5');
   box.dataset.mode = o.mode;
+  box.dataset.result = 'box';
   if (wide) {
     box.dataset.up = String(Math.round(o.elevation.value * 100) / 100);
     box.dataset.right = String(Math.round(o.windage.value * 100) / 100);
   }
   return box;
+}
+
+// Details im Ergebnis: bei jedem App-Start zu, bleiben offen, solange die App läuft (E2 A)
+let detailsOpen = false;
+function detailLine(parent, text, cls) {
+  const el = addLine(parent, text, cls);
+  el.dataset.detail = '';
+  el.classList.toggle('hidden', !detailsOpen);
+  return el;
+}
+
+// Knopf „Details ▾“ rechts oben im (letzten) Kasten, nur wenn es Details gibt; Tippen auf einen Kasten klappt auch
+function addDetailsToggle(out) {
+  if (!out.querySelector('[data-detail]')) return;
+  const boxes = out.querySelectorAll('[data-result]');
+  boxes.forEach(box => box.classList.add('cursor-pointer'));
+  const head = boxes[boxes.length - 1].firstChild;
+  const compact = boxes.length > 1;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.id = 'btnBalDetails';
+  b.className = `shrink-0 -mr-1 h-7 ${compact ? 'min-w-[28px] px-1.5' : 'px-2.5'} rounded-lg bg-gold-500/10 border border-gold-500/25 text-xs font-semibold text-gold-400 active:scale-95`;
+  head.appendChild(b);
+  renderDetailsToggle();
+}
+
+function renderDetailsToggle() {
+  const b = byId('btnBalDetails');
+  if (!b) return;
+  const compact = byId('balOut').querySelectorAll('[data-result]').length > 1;
+  b.textContent = compact ? (detailsOpen ? '▴' : '▾') : `Details ${detailsOpen ? '▴' : '▾'}`;
+  b.setAttribute('aria-expanded', String(detailsOpen));
+  if (compact) b.setAttribute('aria-label', detailsOpen ? 'Details ausblenden' : 'Details zeigen');
+}
+
+/** Details im Ergebnis auf- bzw. zuklappen (Knopf oder Tippen auf einen Ergebnis-Kasten). */
+export function toggleResultDetails() {
+  detailsOpen = !detailsOpen;
+  byId('balOut').querySelectorAll('[data-detail]').forEach(el => el.classList.toggle('hidden', !detailsOpen));
+  renderDetailsToggle();
 }
 
 function renderTable(combo, rows, ranges, dist, optic = null) {

@@ -27,14 +27,17 @@ export function opticReticle(optic) {
     holdMarks: r ? r.holdMarks === true : null,
     // nur halten (z. B. Prisma mit VEP-CDR): keine Klicks im Gebrauch
     holdOnly: Boolean(r && r.holdOnly === true),
+    // ohne Haltemarken, aber frei halten (4A-I): Turm oder Absehen, Haltewert in echten Winkeln
+    freeHold: Boolean(r && r.freeHold === true),
     bdc: r && Array.isArray(r.bdc) ? r.bdc : null
   };
 }
 
-// Absehen ohne Haltemarken (z. B. 4A-I) → nur Turm; Absehen „nur halten“ (VEP-CDR) → nur Absehen
+// Absehen ohne Haltemarken → nur Turm, frei halten (4A-I) → Turm oder Absehen; „nur halten“ (VEP-CDR) → nur Absehen
 export function availableModes(optic) {
   const ret = opticReticle(optic);
   if (ret.holdOnly) return ['reticle'];
+  if (ret.freeHold) return ['turret', 'reticle'];
   return ret.holdMarks === false ? ['turret'] : OUTPUT_MODES.slice();
 }
 
@@ -63,7 +66,8 @@ export function magRange(optic) {
  */
 export function reticleFactor(optic, mag) {
   const ret = opticReticle(optic);
-  if (ret.focalPlane !== 'sfp') return { factor: 1, exact: true };
+  // frei halten ohne Marken: der Haltewert ist der echte Winkel, die Vergrößerung ändert nichts daran
+  if (ret.focalPlane !== 'sfp' || ret.freeHold) return { factor: 1, exact: true };
   if (ret.calibrationMag === null) return { factor: 1, exact: false };
   if (!finite(mag) || mag <= 0) return { factor: 1, exact: true };
   return { factor: mag / ret.calibrationMag, exact: true };
@@ -302,9 +306,10 @@ export function sanitizeCalcState(raw) {
     mags: cleanMap(s.mags, v => num(v, 0.5, 100)),
     // Kombiniert: Turm-Klicks (fest bzw. höchstens) je Kombination; fehlt = alles am Turm
     clicks: cleanMap(s.clicks, v => intIn(v, 0, 2000)),
-    // Absehen-Grafik: Zahlen echte mrad bzw. Aufdruck (SFP), Nacht-Darstellung
+    // Absehen-Grafik: Zahlen echte mrad bzw. Aufdruck (SFP); Nacht im Vollbild „Groß“ (Standard an, Nutzer 2026-12-29 E3 A –
+    // die Übersicht zeigt immer Nacht)
     retLabels: s.retLabels === 'print' ? 'print' : 'real',
-    retNight: s.retNight === true,
+    retNight: s.retNight !== false,
     grids: cleanMap(s.grids, v => (v && typeof v === 'object' ? sanitizeGrid(v) : null))
   };
 }
