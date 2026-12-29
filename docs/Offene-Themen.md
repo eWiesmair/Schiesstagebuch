@@ -16,6 +16,7 @@ Stand: 2026-12-29. Es ist kein konkreter Fehler bekannt.
 | Cloud-Abgleich mit dem echten Firebase-Projekt | automatische Tests laufen nur gegen den Emulator; wichtigster Fall: derselbe Datensatz auf zwei Geräten geändert → Fenster „Cloud abgleichen“. Verschoben, bis der Nutzer ein zweites Gerät einsetzt (2026-12-25) |
 | Ballistik-Abgleich an Messpunkten | noch nie mit echten Treffern geprüft (Treffer bestätigen → Abgleichen) |
 | IPSC-Stages | Eingabe je Stage am Stand (Größe der Felder, Zurück-Taste führt zur Liste), Ergebnisbild eines ganzen Matches |
+| Link von der Uhr | Auf dem iPhone öffnet ein Link immer Safari; eine App auf dem Startbildschirm hat dort ein eigenes Tagebuch. Android: Öffnet er die installierte App? Aus der Uhr heraus erst mit der Uhr-App prüfbar |
 | Scheibenkarten, Kürzel am Foto | Größe passt (Probedruck des Nutzers 2026-12-26); fünfteiliges Kürzel ist kleiner gedruckt: Liest die KI es am Foto sicher? |
 
 Am Handy (Android) geprüft und in Ordnung (Nutzer 2026-12-25): „Wetter holen“, PNG teilen, Zurück-Taste, Datensatz-Seite,
@@ -45,7 +46,7 @@ Angaben, die fehlen:
 - Einstieg: Abschnitt 6 (Widget während einer Aktivität auf der Uhr testen, dann Freigabe).
 
 ### Schusszähler auf der Garmin-Uhr
-- Konzept vom 2026-12-29: [Garmin-Schusszaehler-Konzept.md](Garmin-Schusszaehler-Konzept.md). Die Stages im Schießtagebuch sind vorbereitet, Uhr-App und Übernahme (Link über das Handy) nicht gebaut.
+- Konzept vom 2026-12-29: [Garmin-Schusszaehler-Konzept.md](Garmin-Schusszaehler-Konzept.md). Im Schießtagebuch ist alles vorbereitet (Stages, Übernahme per Link), die Uhr-App ist nicht gebaut.
 - Einstieg: Fragen in Abschnitt 6 klären, der Nutzer richtet den SDK-Manager am PC ein (Abschnitt 7).
 
 ### Ballistik Phase 4

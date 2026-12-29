@@ -7,6 +7,7 @@ import { findProfileForState } from './profiles.js';
 import { getShotsFired, getWeaponLabel } from './model.js';
 import { describeFormatLong, describeScoring, getXLabel } from './scoring.js';
 import { getSessionTypeConfig, getSessionTypeLabel } from './sessionType.js';
+import { formatDuration, getDuration } from './stages.js';
 import { computeStatistics } from './stats.js';
 
 // Name des Wertungsmodus, sonst technische Beschreibung ("Ringe 0–10", "IPSC Minor")
@@ -49,6 +50,9 @@ export function summarizeEntry(entry, profiles = []) {
     subtitle: details.filter(Boolean).join(' · ')
   };
 }
+
+/** „von heute“ bzw. „vom 28.12.2026“ */
+export const getEntryDayLabel = (day, today) => (day === today ? 'von heute' : `vom ${formatShortDate(day)}`);
 
 // Titel natürlich sortiert: „Runde 3“ vor „Runde 10“, Groß-/Kleinschreibung egal
 const TITLE_COLLATOR = new Intl.Collator('de', { numeric: true, sensitivity: 'base' });
@@ -110,7 +114,7 @@ const shotCountText = (entry, type) => (type.shotCount && entry.shotCount !== ''
 
 // Eckdaten für die schreibgeschützte Ansicht: [{ label, value }] (leere Werte entfallen); beim Gefühl zusätzlich feeling (1–5) für das Gesicht.
 // Für alle Arten dieselbe Reihenfolge wie auf der Karte: Datum, Art, Platzierung, Waffe, Munition, Distanz,
-// Wertung, Ablauf, Schießstand, Gefühl – danach das Ergebnis.
+// Wertung, Ablauf, Dauer (IPSC), Schießstand, Gefühl – danach das Ergebnis.
 export function describeEntryDetails(entry, profiles = []) {
   const type = getSessionTypeConfig(entry);
   const ipsc = entry.scoringMode === 'ipsc';
@@ -124,6 +128,7 @@ export function describeEntryDetails(entry, profiles = []) {
     ['Distanz', type.distance && !ipsc ? entry.distance : ''],
     ['Wertung', type.live || type.result ? getScoringLabel(entry, profiles) : sensorLabel(entry)],
     ['Ablauf', type.shooting ? describeFormatLong(entry) : ''],
+    ['Dauer', formatDuration(getDuration(entry))],
     ['Schießstand', entry.location],
     ['Gefühl', feelingLabel(getFeeling(entry)), { feeling: getFeeling(entry) }],
     ...describeResultRows(entry, type, ipsc)

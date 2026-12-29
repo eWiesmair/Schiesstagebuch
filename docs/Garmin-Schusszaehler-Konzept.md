@@ -1,8 +1,9 @@
 # Schusszähler auf der Garmin-Uhr (Konzept)
 
-**Stand:** 2026-12-29 · **Status:** Grundsätze entschieden, Bauweg geprüft, nichts gebaut. Offen sind die Fragen in Abschnitt 6.
+**Stand:** 2026-12-29 · **Status:** Übernahme per Link im Schießtagebuch gebaut, Uhr-App nicht. Offen sind die Fragen in Abschnitt 6.
 
-**Wunsch des Nutzers:** Die Garmin Instinct 2 Solar zählt die Schüsse mit, das Ergebnis kommt ohne Abtippen ins Schießtagebuch.
+**Wunsch des Nutzers:** Die Garmin Instinct 2 Solar zählt die Schüsse mit, das Ergebnis kommt ohne Abtippen ins Schießtagebuch. Nur für IPSC;
+statisches Training läuft über die KI-Bilderkennung.
 
 **Ergebnis bisher:** Müsste gehen. Ungeklärt ist, ob die Uhr jeden Schuss erkennt. Deshalb als Erstes eine kleine Mess-App (Empfehlung).
 
@@ -10,15 +11,28 @@
 
 1. **Start:** Die Uhr-App statt der Aktivität „Taktisch“ starten. Sie zeichnet selbst als Aktivität auf, ohne GPS.
 2. **Schießen:** Die Uhr zählt über den Rückstoß, falsche Zählungen lassen sich per Taste korrigieren. Je Stage bzw. Durchgang eine Serie.
-3. **Ende:** Die Uhr schickt einen Link an das Handy. Er öffnet das Schießtagebuch und übernimmt die Werte.
+3. **Ende:** Die Uhr schickt einen Link an das Handy. Er öffnet das Schießtagebuch, dort entscheidet der Nutzer: neuer Eintrag, Eintrag vom selben Tag oder verwerfen.
 
 | Ziel | Was ankommt |
 |---|---|
-| Schießtagebuch (Link) | Datum, Dauer, Schüsse gesamt und je Stage (`stages[].shots`) |
+| Schießtagebuch (Link) | Datum, Dauer (`duration`), Schüsse je Stage (`stages[].shots`), daraus die Summe |
 | Garmin Connect (Aktivität) | Dauer, Puls, Kalorien, Schüsse gesamt und je Stage (Stage = Runde) |
 
-Die gewertete Zeit je Stage kommt weiter vom Shot-Timer, nicht von der Uhr. Stages gibt es im Schießtagebuch seit #283; der Link und seine
-Übernahme fehlen noch.
+Die gewertete Zeit je Stage kommt weiter vom Shot-Timer, nicht von der Uhr. Stages gibt es im Schießtagebuch seit #283.
+
+### Link-Format (gebaut, `src/js/core/watchLink.js`)
+
+`https://ewiesmair.github.io/Schiesstagebuch/Schiesstagebuch.html#uhr?v=1&datum=2026-12-29&dauer=42&s=24,12,32,19`
+
+| Teil | Bedeutung |
+|---|---|
+| `v` | Version des Formats, derzeit 1. Eine höhere Version lehnt das Schießtagebuch mit dem Hinweis „aktualisieren“ ab |
+| `datum` | Tag des Trainings (JJJJ-MM-TT), optional; fehlt er oder liegt er in der Zukunft, gilt heute |
+| `dauer` | Minuten, ganze Zahl von 1 bis 1440, optional |
+| `s` | Schüsse je Stage in der Reihenfolge der Uhr, mit Komma getrennt; höchstens 30 Stages, 0 ist erlaubt |
+
+- Alles nach dem `#` bleibt am Handy und geht nicht an den Server. Eine unlesbare Zahl in `s` verwirft den ganzen Link.
+- Ausprobieren ohne Uhr: Einstellungen → Funktionen → Garmin → IPSC → „Beispiel ansehen“, oder dort einen Link einfügen.
 
 ## 2. Entscheidungen des Nutzers
 
@@ -30,6 +44,8 @@ Die gewertete Zeit je Stage kommt weiter vom Shot-Timer, nicht von der Uhr. Stag
 | E4 | Umfang | Schusszahl, Serien und Zeiten; eine Serie = eine Stage | 2026-12-28 |
 | E5 | Art der App | Uhr-App mit eigener Aufzeichnung | 2026-12-29 |
 | E6 | GPS | aus | 2026-12-29 |
+| E7, E8 | Dynamisch oder statisch auf der Uhr | entfallen: Die Uhr-App zählt nur IPSC | 2026-12-29 |
+| E9 | Eintrag hat schon Schusszahlen | Die Uhr überschreibt sie, mit „Rückgängig“ | 2026-12-29 |
 
 Verworfen bei E5: **Widget** (darf nicht aufzeichnen und schließt sich nach Inaktivität) und **Datenfeld** (stürzt beim Zugriff auf den Bewegungssensor ab).
 
@@ -86,10 +102,9 @@ Ein Entwicklerkonto im Connect-IQ-Store ist erst nötig, wenn die Schüsse auch 
 ## 8. Nächste Schritte
 
 1. Fragen aus Abschnitt 6 klären, Vorbereitung 1 und 2.
-2. Entwurf der Uhr-Bildschirme und des Link-Formats zeigen, Freigabe abwarten.
+2. Entwurf der Uhr-Bildschirme zeigen, Freigabe abwarten.
 3. Mess-App bauen, am Stand messen, Schusserkennung aus den Messdaten ableiten.
-4. Zähler-App bauen.
-5. Übernahme des Links im Schießtagebuch bauen. Kommen dabei neue Felder dazu (z. B. Dauer), gilt die Datenkonsistenz-Regel in `CLAUDE.md`.
+4. Zähler-App bauen; sie öffnet am Ende den Link aus Abschnitt 1. Danach am Handy prüfen, wo er aufgeht (iPhone: Safari statt der App am Startbildschirm).
 
 ## 9. Quellen
 

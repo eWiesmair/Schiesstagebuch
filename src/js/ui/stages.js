@@ -77,6 +77,7 @@ function renderStageList() {
   byId('btnStageAdd').disabled = full;
   byId('btnStageRepeat').disabled = full;
   byId('stageResult').classList.toggle('hidden', st.sessionType !== 'competition');
+  setValue('inputDuration', st.duration === undefined ? '' : String(st.duration));
 }
 
 function setValue(id, value) {

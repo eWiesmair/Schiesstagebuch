@@ -42,6 +42,7 @@ import { bindGithubEvents } from './ui/githubPage.js';
 import { loadGithubStore } from './ui/githubStore.js';
 import { bindShotLinkEvents, importShotLink, takeShotLinkFromAddress } from './ui/shotLink.js';
 import { bindShotPlotEvents } from './ui/shotPlot.js';
+import { bindWatchLinkEvents } from './ui/watchLink.js';
 import { bindMantisImportEvents } from './ui/mantisImport.js';
 import { bindDemoEvents, loadDemoState } from './ui/demo.js';
 import { bindWelcomeEvents } from './ui/welcome.js';
@@ -69,7 +70,7 @@ async function removeLegacyData() {
 const BIND_EVENTS = [
   bindNavigationEvents, bindDialogEvents, bindEditorEvents, bindExportEvents, bindLogbookEvents, bindStatsEvents,
   bindBackupEvents, bindDataPageEvents, bindRestorePageEvents, bindSettingsNav, bindStorageEvents, bindAboutEvents, bindMasterEvents, bindEntryEvents, bindRecordEvents, bindProofEvents,
-  bindCloudEvents, bindShotPlotEvents, bindShotLinkEvents, bindCardLinkEvents, bindMantisImportEvents, bindMoveRunEvents, bindSharedImportEvents, bindDeviceLinkEvents,
+  bindCloudEvents, bindShotPlotEvents, bindShotLinkEvents, bindCardLinkEvents, bindWatchLinkEvents, bindMantisImportEvents, bindMoveRunEvents, bindSharedImportEvents, bindDeviceLinkEvents,
   bindSuggestEvents, bindItemPageEvents, bindBallisticsEvents, bindDemoEvents, bindWelcomeEvents, bindAppointmentEvents, bindGithubEvents
 ];
 
@@ -145,7 +146,7 @@ async function init() {
   refreshAppointmentsIfStale();
   requestGithubBackup();
 
-  // Treffer- oder Karten-Link beim Start bzw. bei bereits offener App (nur der Teil nach „#“ ändert sich)
+  // Treffer-, Karten- oder Uhr-Link beim Start bzw. bei bereits offener App (nur der Teil nach „#“ ändert sich)
   if (pendingShotLink) importShotLink(pendingShotLink);
   if (pendingDeviceLink) acceptDeviceLink(pendingDeviceLink);
   await showScoringReport();

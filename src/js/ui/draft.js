@@ -28,8 +28,9 @@ export function loadDraftFromLocal() {
 let dirtyChanged = () => {};
 export function onDirtyChange(render) { dirtyChanged = render; }
 
-export function markDirty() {
-  store.isDirty = true;
+/** Eintrag als geändert kennzeichnen (false: wieder wie gespeichert, nach „Rückgängig“) */
+export function markDirty(dirty = true) {
+  store.isDirty = dirty;
   saveDraftToLocal();
   dirtyChanged();
 }
