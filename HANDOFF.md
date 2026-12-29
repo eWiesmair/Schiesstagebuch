@@ -1,9 +1,9 @@
 # HANDOFF
-- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/sharp-clarke-43gnfj` (Basis main nach #282) | **Status:** `stabil`, Stand inkl. IPSC-Stages
+- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/sharp-clarke-43gnfj` (Basis main nach #282) | **Status:** `stabil`, Stand inkl. #283
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
-- **IPSC-Stages (Nutzer 2026-12-28, E1–E4 A):** ein Eintrag je Match/Training mit `stages` (bis 30): Schuss und Zeit genügen, Ziele/Treffer/Strafen freiwillig, Hit Factor je Stage auch von Hand, Match-Prozent beim Bewerb. Datenformat 14, Kennzahlen-Version 3; alte Einträge werden beim Lesen zu einer Stage. Alle Geräte aktualisieren.
+- **IPSC-Stages (#283, Nutzer 2026-12-28, E1–E4 A):** ein Eintrag je Match/Training mit `stages` (bis 30): Schuss und Zeit genügen, Ziele/Treffer/Strafen freiwillig, Hit Factor je Stage auch von Hand, Match-Prozent beim Bewerb. Datenformat 14, Kennzahlen-Version 3; alte Einträge werden beim Lesen zu einer Stage. Alle Geräte aktualisieren.
 - **Konzept Ballistik auf der Garmin-Uhr (#282, Nutzer 2026-12-28):** `docs/Garmin-Ballistik-Konzept.md`, nur Doku. Ballistik kommt vor dem Schusszähler; offen ist das Zusammenspiel von Uhr und Handy. Auf der Uhr nichts ausprobiert.
 - **Konzept Garmin Connect (#281, Nutzer 2026-12-28):** `docs/Garmin-Konzept.md`, nur Doku, zurückgestellt. Bild hochladen und Puls/Dauer holen kostenlos möglich, Schreiben nur inoffiziell und mit echtem Konto nicht ausprobiert.
 
@@ -30,7 +30,7 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - Am echten Gerät zu prüfen, Ideen, bekannte Einschränkungen: `docs/Offene-Themen.md`.
 
 ## Nächster Schritt
-- Rückmeldung zu den IPSC-Stages am Stand (Eingabe am Handy, Bild mit vielen Stages).
+- Rückmeldung zu den IPSC-Stages (#283) am Stand (Eingabe am Handy, Bild mit vielen Stages).
 - Ballistik auf der Garmin-Uhr: `docs/Garmin-Ballistik-Konzept.md`, Abschnitt 2, Frage 1 klären, dann Entwurf der Uhr-Bildschirme; Bau erst nach Freigabe.
 - Garmin Connect nur auf Wunsch wieder aufnehmen: Einstieg `docs/Garmin-Konzept.md`, Abschnitte 6 und 7.
 - Rückmeldung des Nutzers zu den neuen Texten im Ballistik-Rechner (#280) angekündigt.
