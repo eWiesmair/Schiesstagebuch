@@ -129,6 +129,9 @@ Scheibe gehen nicht auf eine Karte.
   „.45 ACP“ → 11,5), sonst 9 mm. Es lässt sich im Trefferbild ändern.
 - Ein von Hand gewählter Wert (Grenzfall oder Tastenfeld) bleibt bestehen; die Lage bleibt erhalten. Wird ein Feld im
   Raster geleert, verschwindet auch seine Lage.
+- **Grenzfälle durchklicken:** Offene Grenzfälle sind auf der Scheibe und in den Kacheln gelb. „Grenzfälle prüfen“ wählt den
+  ersten; jede Wertwahl bestätigt ihn (Kachel grün) und springt zum nächsten offenen, auch in die nächste Runde. Bestätigte
+  Grenzfälle bleiben gespeichert grün und behalten ihren Wert bei einem anderen Kaliber; ein verschobener Treffer ist wieder offen.
 
 ## Trefferbild als PNG
 

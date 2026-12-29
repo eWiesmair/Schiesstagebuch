@@ -14,7 +14,8 @@ import { getShotValueForMode } from './stats.js';
  * edit = {
  *   face, ringMax,       Maße der Scheibe, Höchstwert
  *   rounds, labels,      Werte je Runde und ihre Bezeichnungen („Runde 01“)
- *   shots,               Map 'r:s' → { r, s, x, y, manual } – manual: Wert manuell gewählt, wird nicht neu gewertet
+ *   shots,               Map 'r:s' → { r, s, x, y, manual, ok } – manual: Wert weicht von der Lage ab (von Hand gewählt),
+ *                        ok: Grenzfall bestätigt (wird gespeichert); beide werden nicht neu gewertet
  *   round, selected,     gewählte Runde, gewählter Schuss (oder null)
  *   caliber, note        Kaliber (mm), Hinweis nach dem Import
  *   added                Runde angehängt (Scheibenkarte, alle Runden voll) – der Eintrag bekommt sie erst mit „Übernehmen“
@@ -34,7 +35,7 @@ export function createPlotEdit(state, round = 0) {
   const caliber = getPlotCaliberMm(state);
   // Treffer, deren Wert nicht zur Lage passt (Grenzfall von Hand entschieden), bleiben unverändert
   const shots = new Map(normalizeShotPlots(state.shotPlots, rounds).map(p => [
-    key(p.r, p.s), { ...p, manual: !isSamePlotValue(face, scoreShot(face, p.x, p.y, caliber).token, rounds[p.r][p.s]) }
+    key(p.r, p.s), { ...p, manual: !isSamePlotValue(face, scoreShot(face, p.x, p.y, caliber).token, rounds[p.r][p.s]), ok: p.ok === true }
   ]));
   return {
     face, ringMax: face.ringMax, rounds, shots, caliber, note: '', selected: null, round: clampIndex(round, rounds),
@@ -45,12 +46,35 @@ export function createPlotEdit(state, round = 0) {
 export const getEditShot = (edit, s) => edit.shots.get(key(edit.round, s)) || null;
 
 const rescore = (edit, shot) => {
-  if (!shot.manual) edit.rounds[shot.r][shot.s] = scoreShot(edit.face, shot.x, shot.y, edit.caliber).token;
+  if (!shot.manual && !shot.ok) edit.rounds[shot.r][shot.s] = scoreShot(edit.face, shot.x, shot.y, edit.caliber).token;
 };
+
+/** Grenzfall-Stand eines Treffers: 'open' (gelb, offen), 'ok' (grün, bestätigt oder von Hand gewählt), null = kein Grenzfall. */
+export function getBorderStatus(edit, shot) {
+  if (!shot || !scoreShot(edit.face, shot.x, shot.y, edit.caliber).borderline) return null;
+  return shot.manual || shot.ok ? 'ok' : 'open';
+}
+
+// Alle Grenzfälle aller Runden in der Reihenfolge Runde, Schuss
+const listBorders = (edit) => [...edit.shots.values()]
+  .map(shot => ({ r: shot.r, s: shot.s, status: getBorderStatus(edit, shot) }))
+  .filter(b => b.status)
+  .sort((a, b) => a.r - b.r || a.s - b.s);
+
+/** Nächsten offenen Grenzfall wählen (nach dem gewählten Treffer, sonst von vorn; auch in anderen Runden). false = keiner offen. */
+export function selectNextBorder(edit) {
+  const open = listBorders(edit).filter(b => b.status === 'open');
+  if (!open.length) return false;
+  const pos = edit.selected === null ? -1 : edit.selected;
+  const next = open.find(b => b.r > edit.round || (b.r === edit.round && b.s > pos)) || open[0];
+  edit.round = next.r;
+  edit.selected = next.s;
+  return true;
+}
 
 /** Schuss s der gewählten Runde an die Stelle { x, y } setzen (neu oder verschoben), werten und auswählen. */
 export function placeShot(edit, s, { x, y }) {
-  const shot = { r: edit.round, s, x, y, manual: false };
+  const shot = { r: edit.round, s, x, y, manual: false, ok: false };
   edit.shots.set(key(edit.round, s), shot);
   rescore(edit, shot);
   edit.selected = s;
@@ -77,12 +101,19 @@ export function toggleSelected(edit, s) {
   edit.selected = getEditShot(edit, s) && edit.selected !== s ? s : null;
 }
 
-/** Wert des gewählten Treffers von Hand (Grenzfall). */
+/**
+ * Wert des gewählten Treffers von Hand (Grenzfall): gilt als bestätigt, danach ist der nächste offene Grenzfall gewählt.
+ * Ergebnis: 'next' (weiter zum nächsten), 'done' (das war der letzte offene, Auswahl bleibt), 'stay' (keiner offen, Auswahl bleibt).
+ */
 export function chooseToken(edit, token) {
   const shot = getEditShot(edit, edit.selected);
-  if (!shot) return;
-  shot.manual = true;
+  if (!shot) return 'stay';
+  const wasOpen = getBorderStatus(edit, shot) === 'open';
+  shot.manual = !isSamePlotValue(edit.face, scoreShot(edit.face, shot.x, shot.y, edit.caliber).token, token);
+  shot.ok = true;
   edit.rounds[shot.r][shot.s] = token;
+  if (selectNextBorder(edit)) return 'next';
+  return wasOpen ? 'done' : 'stay';
 }
 
 export function changeRound(edit, step) {
@@ -194,19 +225,24 @@ export function describePlotEdit(edit) {
   const all = [...edit.shots.values()];
   const group = computeGroupStats(all.filter(shot => shot.r === edit.round));
   const isGroup = Boolean(group) && group.count >= 2;
-  const shots = all.map(({ r, s, x, y, manual }) => {
+  const shots = all.map((shot) => {
+    const { r, s, x, y } = shot;
     if (r !== edit.round) return { x, y, kind: 'other' };
-    const border = !manual && Boolean(scoreShot(edit.face, x, y, edit.caliber).borderline);
+    const border = getBorderStatus(edit, shot) === 'open';
     return { x, y, kind: border ? 'border' : 'active', selected: s === edit.selected, label: String(s + 1), slot: s };
   });
   const row = edit.rounds[edit.round];
   const borders = shots.filter(shot => shot.kind === 'border').length;
+  const openTotal = listBorders(edit).filter(b => b.status === 'open').length;
   const sum = row.reduce((a, t) => a + (getShotValueForMode(t, 'rings', '', edit.ringMax) || 0), 0);
   const stats = [`${edit.labels[edit.round]}: ${sum} Ringe`];
   if (isGroup) stats.push(`Treffpunkt ${describeOffset(group.meanX, group.meanY)}`, `Streuung ${Math.round(group.spread)} mm`);
-  if (borders) stats.push(`⚠ ${borders} ${borders === 1 ? 'Grenzfall' : 'Grenzfälle'} (gelb): antippen und Wert auswählen`);
+  if (borders) stats.push(`⚠ ${borders} ${borders === 1 ? 'Grenzfall' : 'Grenzfälle'} offen (gelb)`);
   return {
     title: `${edit.labels[edit.round]} (${row.filter(Boolean).length}/${row.length})`,
+    // Grenzfall-Stand je Feld der Runde für die Kacheln: 'open' | 'ok' | null
+    slots: row.map((_, s) => getBorderStatus(edit, getEditShot(edit, s))),
+    openTotal,
     shots, group, mean: isGroup ? { x: group.meanX, y: group.meanY } : null,
     stats: stats.join(' · ')
   };
@@ -220,14 +256,19 @@ export function describeSelected(edit) {
   const { distance, borderline } = scoreShot(edit.face, shot.x, shot.y, edit.caliber);
   const info = [`Schuss ${shot.s + 1}: ${token || '–'}`, `${formatMm1(distance)} mm von der Mitte`];
   if (borderline) info.push(`${formatMm1(borderline.gap)} mm an der Linie ${borderline.options.join('/')}`);
+  const borders = borderline ? listBorders(edit) : [];
+  const index = borders.findIndex(b => b.r === shot.r && b.s === shot.s);
+  if (index >= 0) info.push(`Grenzfall ${index + 1} von ${borders.length}`);
   if (shot.manual) info.push('manuell gewählt');
+  else if (borderline && shot.ok) info.push('bestätigt');
   return { token, text: info.join(' · '), options: borderline ? borderline.options : [] };
 }
 
 /** Werte für den Eintrag und das nächste freie Feld (erst in der gewählten Runde, dann in der ersten mit Platz). */
 export function plotEditResult(edit) {
   const { rounds } = edit;
-  const shotPlots = normalizeShotPlots([...edit.shots.values()], rounds);
+  // ok nur bei Grenzfällen speichern, sonst bliebe ein bedeutungsloses Kennzeichen im Eintrag
+  const shotPlots = normalizeShotPlots([...edit.shots.values()].map(shot => ({ ...shot, ok: shot.ok && getBorderStatus(edit, shot) !== null })), rounds);
   const freeIn = (r) => rounds[r].findIndex(v => !v);
   const open = freeIn(edit.round) >= 0 ? edit.round : rounds.findIndex(row => row.some(v => !v));
   return {

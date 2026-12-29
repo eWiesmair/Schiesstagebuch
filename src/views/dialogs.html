@@ -199,6 +199,7 @@
         <button id="btnPlotDelete" type="button" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 border border-red-500/40 text-xs font-semibold text-red-300">Löschen</button>
       </div>
       <div id="plotSlots" class="grid gap-1.5"></div>
+      <p class="text-[11px] text-slate-400"><span class="text-yellow-300">Gelb</span>: Grenzfall offen · <span class="text-emerald-400">Grün</span>: bestätigt · <span class="text-sky-400">blauer Punkt</span>: Treffer liegt auf der Scheibe</p>
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
         <label class="flex items-center gap-2">Kaliber
           <input id="inputPlotCaliber" type="text" inputmode="decimal" class="w-16 px-2 py-1 rounded-lg bg-tactical-950 border border-white/15 text-white text-sm text-right" aria-label="Kaliber in mm" />
@@ -206,7 +207,10 @@
         </label>
         <button id="btnPlotFull" type="button" class="px-2.5 py-1 rounded-lg bg-tactical-800 border border-white/10 text-xs font-semibold text-slate-200">Ganze Scheibe</button>
       </div>
-      <p id="plotStats" class="text-xs text-slate-400"></p>
+      <div class="flex flex-wrap items-center gap-2">
+        <p id="plotStats" class="flex-1 min-w-[12rem] text-xs text-slate-400"></p>
+        <button id="btnPlotBorders" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-yellow-400/10 border border-yellow-400/60 text-xs font-bold text-yellow-300">Grenzfälle prüfen</button>
+      </div>
       <p id="plotAngles" class="hidden text-xs font-semibold text-gold-300 whitespace-pre-line"></p>
       <div class="grid grid-cols-2 gap-2.5 pt-1">
         <button id="btnPlotCancel" type="button" class="py-2.5 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-sm font-semibold text-slate-200 transition">Abbrechen</button>

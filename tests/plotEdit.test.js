@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createNewEditorState } from '../src/js/core/model.js';
 import {
   addShot, changeRound, chooseToken, createPlotEdit, describePlotEdit, describeSelected, findShotAt, getEditShot, insertLinkShots,
-  placeShot, plotEditResult, removeSelected, setCaliber, toggleSelected
+  placeShot, plotEditResult, removeSelected, selectNextBorder, setCaliber, toggleSelected
 } from '../src/js/core/plotEdit.js';
 import { MAX_PLOT_MM } from '../src/js/core/shotPlot.js';
 import { sanitizeTarget, TARGET_TEMPLATES } from '../src/js/core/targets.js';
@@ -126,11 +126,70 @@ describe('Anzeige', () => {
   it('Grenzfälle in Ein- und Mehrzahl, von Hand entschiedene zählen nicht', () => {
     const work = edit();
     addShot(work, at(55));
-    expect(describePlotEdit(work).stats).toContain('⚠ 1 Grenzfall (gelb)');
+    expect(describePlotEdit(work).stats).toContain('⚠ 1 Grenzfall offen (gelb)');
     addShot(work, at(-55));
-    expect(describePlotEdit(work).stats).toContain('⚠ 2 Grenzfälle (gelb)');
+    expect(describePlotEdit(work).stats).toContain('⚠ 2 Grenzfälle offen (gelb)');
     chooseToken(work, '9');
-    expect(describePlotEdit(work).stats).toContain('⚠ 1 Grenzfall (gelb)');
+    expect(describePlotEdit(work).stats).toContain('⚠ 1 Grenzfall offen (gelb)');
+  });
+});
+
+describe('Grenzfälle durchklicken und bestätigen', () => {
+  // Runde 1: Grenzfall, X, Grenzfall · Runde 2: Grenzfall
+  const work3 = () => {
+    const work = edit();
+    [at(55), at(0), at(-55)].forEach(p => addShot(work, p));
+    changeRound(work, 1);
+    addShot(work, at(0, 55));
+    changeRound(work, -1);
+    work.selected = null;
+    return work;
+  };
+  it('Stand je Kachel und offene Grenzfälle aller Runden', () => {
+    const work = work3();
+    expect(describePlotEdit(work)).toMatchObject({ slots: ['open', null, 'open'], openTotal: 3 });
+  });
+  it('Wahl bestätigt und springt zum nächsten offenen, auch in die nächste Runde; am Ende bleibt die Auswahl', () => {
+    const work = work3();
+    expect(selectNextBorder(work)).toBe(true);
+    expect([work.round, work.selected]).toEqual([0, 0]);
+    expect(describeSelected(work).text).toContain('Grenzfall 1 von 3');
+    const auto = work.rounds[0][0];
+    expect(chooseToken(work, auto)).toBe('next');
+    expect(getEditShot(work, 0)).toMatchObject({ ok: true, manual: false });
+    expect([work.round, work.selected]).toEqual([0, 2]);
+    expect(describePlotEdit(work).slots).toEqual(['ok', null, 'open']);
+    expect(chooseToken(work, '8')).toBe('next');
+    expect([work.round, work.selected]).toEqual([1, 0]);
+    expect(describeSelected(work).text).toContain('Grenzfall 3 von 3');
+    expect(chooseToken(work, '9')).toBe('done');
+    expect([work.round, work.selected]).toEqual([1, 0]);
+    expect(describePlotEdit(work).openTotal).toBe(0);
+    expect(selectNextBorder(work)).toBe(false);
+    expect(chooseToken(work, '8')).toBe('stay'); // bereits bestätigt, nochmal geändert
+  });
+  it('bestätigter Wert bleibt beim Kaliber-Wechsel und nach dem Speichern bestätigt; Verschieben öffnet ihn wieder', () => {
+    const work = edit();
+    addShot(work, at(55));
+    const auto = work.rounds[0][0];
+    chooseToken(work, auto);
+    expect(describeSelected(work).text).toMatch(/bestätigt$/);
+    addShot(work, at(0));
+    const { fields } = plotEditResult(work);
+    expect(fields.shotPlots).toEqual([{ r: 0, s: 0, x: 55, y: 0, ok: true }, { r: 0, s: 1, x: 0, y: 0 }]);
+    const again = createPlotEdit({ ...entry(), ...fields });
+    expect(describePlotEdit(again)).toMatchObject({ openTotal: 0, slots: ['ok', null, null] });
+    setCaliber(again, 4.5);
+    expect(again.rounds[0][0]).toBe(auto);
+    placeShot(again, 0, at(56));
+    expect(getEditShot(again, 0).ok).toBe(false);
+  });
+  it('ok wird nur bei Grenzfällen gespeichert', () => {
+    const work = edit();
+    addShot(work, at(55));
+    chooseToken(work, work.rounds[0][0]);
+    getEditShot(work, 0).x = 0; // kein Grenzfall mehr
+    expect(plotEditResult(work).fields.shotPlots).toEqual([{ r: 0, s: 0, x: 0, y: 0 }]);
   });
 });
 
