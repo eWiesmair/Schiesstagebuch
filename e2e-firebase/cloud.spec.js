@@ -3,7 +3,7 @@
 import { expect, test as base } from '@playwright/test';
 import { buildDeviceLink } from '../src/js/core/deviceLink.js';
 import { connectGithub, useGithubFake } from '../e2e/githubHelpers.js';
-import { openSettingsPage } from '../e2e/helpers.js';
+import { openFeature, openSettingsPage } from '../e2e/helpers.js';
 import { seedDefaultMasterData, startEmpty } from '../e2e/seed.js';
 import { mantisFiles } from '../e2e/mantisCsv.js';
 import { createGithubFake } from '../tests/githubFake.js';
@@ -257,9 +257,13 @@ const dialogRow = (page, text) => page.locator('#sharedImportList li', { hasText
 
 // Unterpunkt einer Seite aufklappen
 async function openBackupSection(page, id) {
-  const pageKey = { featureMantis: 'features', backupDbLocal: 'device', backupDbCloud: 'cloud' }[id];
+  if (id === 'featureMantis') { // Seite der Funktion statt Klapp-Punkt
+    await openSettingsPage(page, 'features');
+    await openFeature(page, id);
+    return;
+  }
+  const pageKey = { backupDbLocal: 'device', backupDbCloud: 'cloud' }[id];
   await gotoSettingsPage(page, pageKey);
-  if (id === 'featureMantis') await expandCloudItem(page, 'featureDryFire'); // Hauptpunkt
   await expandCloudItem(page, id);
 }
 

@@ -1,7 +1,7 @@
 // Ballistik Phase 1: Funktion „Ballistik“, Stammdaten Optiken (Katalog/eigene Eingabe), Laufdaten je Kaliber,
 // Ballistik-Angaben der Munition. Nur erfundene Testdaten.
 import fs from 'node:fs';
-import { backToList, editItem, expect, goHome, openFeature, openSettingsPage, saveSession, removeItem, seedDefaultMasterData, test, visible } from './helpers.js';
+import { backToList, editItem, expect, featureRow, featureStatus, goHome, openFeature, openSettingsPage, saveSession, removeItem, seedDefaultMasterData, test, visible } from './helpers.js';
 
 async function enableBallistics(page, on = true) {
   if (await page.locator('#viewHome').isHidden()) await goHome(page);
@@ -10,7 +10,8 @@ async function enableBallistics(page, on = true) {
   const toggle = page.locator('#toggleBallistics');
   if (on) await toggle.check({ force: true });
   else await toggle.uncheck({ force: true });
-  await expect(page.locator('#featureBallistics .collapse-summary')).toHaveText(on ? 'Aktiviert' : 'Aus');
+  await page.click('#btnSettingsBack');
+  await expect(featureStatus(page, 'featureBallistics')).toHaveText(on ? 'An' : 'Aus');
   await goHome(page);
 }
 
@@ -1096,18 +1097,14 @@ test('Messpunkt aus dem Trefferbild: ohne Funktion „Ballistik“ kein Block, o
 
 test('Für Uhr kopieren: Einstellungen › Funktionen › Garmin › Ballistik kopiert alle vollständigen Kombinationen und nennt die übrigen', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  const openWatch = async () => {
-    await openSettingsPage(page, 'features');
-    await openFeature(page, 'featureGarmin');
-  };
+  const openWatch = () => openSettingsPage(page, 'features');
   await openWatch();
-  await visible(page, 'garminIpsc');
-  await expect(page.locator('#garminBallistics')).toBeHidden();
+  await expect(featureRow(page, 'garminIpsc')).toBeVisible();
+  await expect(featureRow(page, 'garminBallistics')).toBeHidden();
   await goHome(page);
   await enableBallistics(page);
   await openWatch();
   await openFeature(page, 'garminBallistics');
-  await expect(page.locator('#garminIpscBody')).toBeHidden(); // jeder Punkt klappt für sich
   await expect(page.locator('#btnBalWatchCopy')).toBeDisabled();
   await expect(page.locator('#btnBalWatchCopy')).toHaveText('Noch keine Kombination');
   await goHome(page);
@@ -1127,8 +1124,10 @@ test('Für Uhr kopieren: Einstellungen › Funktionen › Garmin › Ballistik k
   await expect(page.locator('#balWatchSkipped')).toHaveText('Nicht dabei: Ohne Visierhöhe: Visierhöhe fehlt');
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toMatch(/^STB1;\d{4}-\d{2}-\d{2};1\|Testbüchse KK;Vector Optics Paragon 3-15x50;kk;0\.12;327;/);
-  // Funktion aus: Punkt verschwindet
+  // Funktion aus: Zeile verschwindet
   await openFeature(page, 'featureBallistics');
   await page.locator('#toggleBallistics').uncheck({ force: true });
-  await expect(page.locator('#garminBallistics')).toBeHidden();
+  await page.click('#btnSettingsBack');
+  await visible(page, 'backupFeatures');
+  await expect(featureRow(page, 'garminBallistics')).toBeHidden();
 });

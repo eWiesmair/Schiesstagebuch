@@ -6,7 +6,7 @@ import { renderAboutCard } from './about.js';
 import { renderBackupStatus } from './backup.js';
 import { renderAppointmentSettings } from './appointments.js';
 import { renderCloudSection } from './cloud.js';
-import { setSectionOpen, setSectionSummary } from './collapsible.js';
+import { setSectionOpen } from './collapsible.js';
 import { renderDataPage, renderDataStatus } from './dataPage.js';
 import { renderDbCounts, renderDbSections } from './dbView.js';
 import { renderDemoImport } from './demo.js';
@@ -22,24 +22,25 @@ import { renderShareSelection } from './masterShare.js';
 import { renderFeatureToggles, renderStorageStatus } from './storage.js';
 import { renderTrashSection } from './trash.js';
 import { renderWatchExample } from './watchLink.js';
+import { renderWatchCopy } from './ballistics/watchCopy.js';
 
-// Funktionen: Schalter, Ballistik (Schalter und Status), KI-Scheibenfoto und Garmin (ohne Schalter, immer nutzbar), MantisX/Laser-Import
-function renderFeaturesPage() {
-  renderFeatureToggles();
-  renderBallisticsUI();
-  renderAppointmentSettings();
-  setSectionSummary('featureKi', 'Verfügbar', 'ok');
-  setSectionSummary('featureGarmin', 'Verfügbar', 'ok');
-  renderWatchExample();
-  renderMantisImport();
-  renderLaserImport();
-}
+// Funktionen: Liste mit „An“/„Aus“ je Funktion; dieselben Aufrufe füllen auch die Seite der Funktion
+const renderBallisticsFeature = () => { renderFeatureToggles(); renderBallisticsUI(); };
+const renderMantisFeature = () => { renderFeatureToggles(); renderMantisImport(); };
+const renderLaserFeature = () => { renderFeatureToggles(); renderLaserImport(); };
 
 // Seite → Bereich der Ansicht (section), Titel; parent: Seite, zu der „Zurück“ führt (sonst Übersicht);
-// info: Text-Seite hinter einem ⓘ; render: Zeichnen der Seite (renderBackupView); opened: einmal beim Öffnen
+// render: Zeichnen der Seite (renderBackupView); opened: einmal beim Öffnen
 // Daten & Sicherung (Nutzer 2026-12-26): nach dem geordnet, was man tun will, und danach, wo die Daten liegen
 const SETTINGS_PAGES = {
-  features: { section: 'backupFeatures', title: 'Funktionen', render: [renderFeaturesPage] },
+  features: { section: 'backupFeatures', title: 'Funktionen', render: [renderBallisticsFeature, renderAppointmentSettings, renderMantisImport, renderLaserImport] },
+  'feature-ballistics': { section: 'featureBallistics', title: 'Ballistik', parent: 'features', render: [renderBallisticsFeature] },
+  'feature-appointments': { section: 'featureAppointments', title: 'Termine', parent: 'features', render: [renderAppointmentSettings] },
+  'feature-ki': { section: 'featureKi', title: 'KI-Scheibenfoto', parent: 'features', render: [] },
+  'feature-mantis': { section: 'featureMantis', title: 'MantisX', parent: 'features', render: [renderMantisFeature] },
+  'feature-laser': { section: 'featureLaser', title: 'Laser Academy', parent: 'features', render: [renderLaserFeature] },
+  'garmin-ipsc': { section: 'garminIpsc', title: 'Garmin: IPSC', parent: 'features', render: [renderWatchExample] },
+  'garmin-ballistics': { section: 'garminBallistics', title: 'Garmin: Ballistik', parent: 'features', render: [renderWatchCopy] },
   home: { section: 'settingsHome', title: 'Startseite', render: [renderHomeOptions] },
   data: { section: 'settingsData', title: 'Daten & Sicherung', render: [renderDataPage] },
   restore: { section: 'settingsRestore', title: 'Wiederherstellen', parent: 'data', render: [renderRestorePage, renderTrashSection, renderImportUndo], opened: openRestorePage },
@@ -50,9 +51,9 @@ const SETTINGS_PAGES = {
   file: { section: 'backupJson', title: 'Datei', parent: 'data', render: [renderBackupStatus] },
   share: { section: 'settingsShare', title: 'Weitergeben und laden', parent: 'data', render: [renderShareSelection, renderDemoImport] },
   about: { section: 'aboutCard', title: 'Über die App', render: [renderAboutCard] },
-  'info-mantis': { section: 'settingsInfoMantis', title: 'MantisX', parent: 'features', info: true, render: [] },
-  'info-appointments': { section: 'settingsInfoAppointments', title: 'Termine', parent: 'features', info: true, render: [] },
-  'info-ki': { section: 'settingsInfoKi', title: 'Scheibenfoto mit KI auswerten', parent: 'features', info: true, render: [] }
+  'info-mantis': { section: 'settingsInfoMantis', title: 'Anleitung: MantisX', parent: 'feature-mantis', render: [] },
+  'info-appointments': { section: 'settingsInfoAppointments', title: 'Anleitung: Termine', parent: 'feature-appointments', render: [] },
+  'info-ki': { section: 'settingsInfoKi', title: 'Anleitung: KI-Scheibenfoto', parent: 'feature-ki', render: [] }
 };
 
 // Übersicht: Kurzinfos (Pillen) der Zeilen Daten & Sicherung, Über die App (setSectionSummary)
@@ -70,18 +71,15 @@ export function settingsBackTarget(page = store.settingsPage) {
   return parent ? `backup:${parent}` : 'backup';
 }
 
-// openSection: Unterpunkt, der beim Öffnen der Seite aufgeklappt ist (sonst alle zugeklappt)
-export function applySettingsPage(page, { openSection = null } = {}) {
-  // Zurück von einer Info-Unterseite (ⓘ) zur Elternseite: Klapp-Zustand der Unterpunkte beibehalten
-  const previous = SETTINGS_PAGES[store.settingsPage];
-  const fromChildInfo = Boolean(page) && Boolean(previous?.info) && previous.parent === page;
+// Seite zeigen (null = Übersicht); Klapp-Punkte einer Seite sind beim Öffnen zugeklappt
+export function applySettingsPage(page) {
   store.settingsPage = page || null;
   const current = page ? SETTINGS_PAGES[page] : null;
   byId('settingsHub').classList.toggle('hidden', Boolean(current));
   byId('settingsPageHeader').classList.toggle('hidden', !current);
   if (current) byId('settingsPageTitle').textContent = current.title;
   Object.values(SETTINGS_PAGES).forEach(def => byId(def.section).classList.toggle('hidden', def !== current));
-  if (current && !fromChildInfo) byId(current.section).querySelectorAll('section[id]').forEach(sub => setSectionOpen(sub.id, sub.id === openSection));
+  if (current) byId(current.section).querySelectorAll('section[id]').forEach(sub => setSectionOpen(sub.id, false));
   byId('settingsPages').classList.toggle('hidden', !current);
   current?.opened?.();
 }
@@ -90,7 +88,7 @@ export function bindSettingsNav() {
   bindHomeOptions();
   registerView('backup', {
     render: renderBackupView,
-    open: (page, { openSection }) => { applySettingsPage(page, { openSection }); renderBackupView(); },
+    open: (page) => { applySettingsPage(page); renderBackupView(); },
     page: (name) => (SETTINGS_PAGES[name] ? name : null)
   });
   document.querySelectorAll('[data-settings-page]').forEach(el => el.addEventListener('click', () => switchView(`backup:${el.dataset.settingsPage}`)));

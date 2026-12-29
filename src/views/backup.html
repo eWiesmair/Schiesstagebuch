@@ -56,7 +56,8 @@
            - kein Einleitungstext oben auf der Seite, Abstand zwischen Karten 10 px (space-y-2.5)
            - in einer Karte erst Erklärtext, darunter die Knöpfe (links, nebeneinander: flex flex-wrap gap-2)
            - je Karte genau ein Hauptknopf: gold, klein, Symbol + Text (wie „Jetzt abgleichen“)
-           - Zweitknöpfe: grau mit hellem Rand, gleiche Höhe, ohne Symbol -->
+           - Zweitknöpfe: grau mit hellem Rand, gleiche Höhe, ohne Symbol
+           Funktionen und ihre Seiten nutzen dafür schon die Bausteine .set-… und .btn-… (styles.css); die übrigen Seiten folgen (Nutzer 2026-12-29) -->
       <div id="settingsPages" class="max-w-3xl space-y-2.5">
 
         <!-- Startseite: Zahl der Zeilen je Block (Knöpfe: ui/homeOptions.js; mit Cloud-Abgleich auf allen Geräten) -->
@@ -217,283 +218,278 @@
           </div>
         </section>
 
-        <!-- Funktionen: optionale Bereiche der App freischalten (mit Cloud-Abgleich auf allen Geräten) -->
-        <section id="backupFeatures" class="space-y-3.5">
-          <!-- Jede Funktion als eigener Klapp-Unterpunkt (Standard: zugeklappt, Status als Pille im Kopf); je Funktion genau ein ⓘ -->
-          <div id="backupFeaturesBody" class="space-y-2.5">
-            <!-- Mantis DryFire: MantisX und Laser Academy als eigene Klapp-Punkte (Nutzer 2026-12-29) -->
-            <section id="featureDryFire" class="rounded-xl bg-tactical-950 border border-white/10">
-              <h3>
-                <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="featureDryFireBody">
-                  <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Mantis DryFire</span><span class="block text-[11px] text-slate-400 leading-snug">MantisX &amp; Laser Academy</span></span>
-                  <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                  <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-                </button>
-              </h3>
-              <div id="featureDryFireBody" class="master-body hidden px-3 pb-3 space-y-2">
-                <!-- MantisX: Schalter + CSV-Import (Import nur bei freigeschaltetem MantisX) -->
-                <section id="featureMantis" class="rounded-xl bg-tactical-900 border border-white/10">
-                  <h4>
-                    <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="featureMantisBody">
-                      <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">MantisX</span><span class="block text-[11px] text-slate-400 leading-snug">Sensor-Daten &amp; CSV-Import</span></span>
-                      <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                      <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-                    </button>
-                  </h4>
-                  <div id="featureMantisBody" class="master-body hidden px-3 pb-3 space-y-3">
-                    <div class="flex items-center gap-2 p-3 rounded-xl bg-tactical-950 border border-white/10">
-                      <label class="flex-1 min-w-0 flex items-center justify-between gap-3 cursor-pointer select-none">
-                        <span class="min-w-0">
-                          <span class="block text-sm font-semibold text-slate-100">MantisX verwenden</span>
-                          <span class="block text-[11px] text-slate-400">Zeigt bei Training und DryFire das Häkchen „MantisX-Daten“.</span>
-                        </span>
-                        <span class="relative shrink-0">
-                          <input id="toggleMantis" type="checkbox" class="sr-only peer" />
-                          <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></span>
-                          <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
-                        </span>
-                      </label>
-                      <button type="button" data-settings-page="info-mantis" aria-label="Info zu MantisX" title="Info zu MantisX" class="shrink-0 w-8 h-8 rounded-full border border-white/15 hover:bg-white/10 flex items-center justify-center transition active:scale-95"><svg class="w-5 h-5 shrink-0 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
-                    </div>
-                    <p id="mantisImportLocked" class="text-[11px] text-slate-500">CSV-Import des MantisX-Exports ist nach dem Einschalten verfügbar.</p>
-                    <div id="mantisImportCard" class="hidden space-y-2">
-                      <div class="text-sm font-semibold text-slate-100">Export importieren (CSV)</div>
-                      <div class="text-[11px] text-slate-400">Beide CSV-Dateien des MantisX-Exports wählen (<b>…-sessions.csv</b> und <b>…-shots.csv</b>).</div>
-                      <div class="flex flex-wrap gap-2">
-                        <label class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95 cursor-pointer">
-                          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-                          <span>CSV-Dateien wählen</span>
-                          <input id="inputMantisCsv" type="file" accept=".csv,text/csv,text/comma-separated-values" multiple class="hidden" />
-                        </label>
-                      </div>
-                      <div id="mantisImportPreview" class="hidden pt-2 border-t border-white/10 space-y-2">
-                        <div id="mantisImportFiles" class="text-[11px] text-slate-300 space-y-0.5"></div>
-                        <div id="mantisImportWeapons" class="space-y-1.5"></div>
-                        <p id="mantisImportHint" class="text-[11px] text-slate-400"></p>
-                        <ul id="mantisImportDays" class="max-h-64 overflow-y-auto text-[11px] space-y-1"></ul>
-                        <div class="flex flex-wrap gap-2">
-                          <button id="btnMantisImport" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Importieren</span></button>
-                          <button id="btnMantisImportCancel" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Abbrechen</button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </section>
-                <!-- Mantis Laser Academy: Schalter + CSV-Import (Import nur bei freigeschalteter Laser Academy) -->
-                <section id="featureLaser" class="rounded-xl bg-tactical-900 border border-white/10">
-                  <h4>
-                    <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="featureLaserBody">
-                      <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Laser Academy</span><span class="block text-[11px] text-slate-400 leading-snug">Laser-Trockentraining &amp; CSV-Import</span></span>
-                      <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                      <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-                    </button>
-                  </h4>
-                  <div id="featureLaserBody" class="master-body hidden px-3 pb-3 space-y-3">
-                    <div class="flex items-center gap-2 p-3 rounded-xl bg-tactical-950 border border-white/10">
-                      <label class="flex-1 min-w-0 flex items-center justify-between gap-3 cursor-pointer select-none">
-                        <span class="min-w-0">
-                          <span class="block text-sm font-semibold text-slate-100">Laser Academy verwenden</span>
-                          <span class="block text-[11px] text-slate-400">Importiert Sessions der Mantis Laser Academy als eigene DryFire-Einträge mit Laser-Treffern.</span>
-                        </span>
-                        <span class="relative shrink-0">
-                          <input id="toggleLaser" type="checkbox" class="sr-only peer" />
-                          <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></span>
-                          <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
-                        </span>
-                      </label>
-                    </div>
-                    <p id="laserImportLocked" class="text-[11px] text-slate-500">CSV-Import des Laser-Academy-Exports ist nach dem Einschalten verfügbar.</p>
-                    <div id="laserImportCard" class="hidden space-y-2">
-                      <div class="text-sm font-semibold text-slate-100">Export importieren (CSV)</div>
-                      <div class="text-[11px] text-slate-400">Beide CSV-Dateien des Laser-Academy-Exports wählen (<b>…-sessions.csv</b> und <b>…-shots.csv</b>).</div>
-                      <div class="flex flex-wrap gap-2">
-                        <label class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95 cursor-pointer">
-                          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-                          <span>CSV-Dateien wählen</span>
-                          <input id="inputLaserCsv" type="file" accept=".csv,text/csv,text/comma-separated-values" multiple class="hidden" />
-                        </label>
-                      </div>
-                      <div id="laserImportPreview" class="hidden pt-2 border-t border-white/10 space-y-2">
-                        <div id="laserImportFiles" class="text-[11px] text-slate-300 space-y-0.5"></div>
-                        <div id="laserImportWeapons" class="space-y-1.5"></div>
-                        <!-- neue (unbekannte) Scheiben vor dem Import melden, mit Umgang -->
-                        <div id="laserNewTargets" class="hidden p-2.5 rounded-lg bg-gold-500/10 border border-gold-400/40 text-[11px] text-slate-200 space-y-1"></div>
-                        <label id="laserTutorialsWrap" class="hidden check-tile text-xs"><input id="inputLaserSkipTutorials" type="checkbox" checked class="w-4 h-4 accent-gold-500 shrink-0" /><span id="laserTutorialsLabel" class="flex-1">Tutorials überspringen</span></label>
-                        <p id="laserImportHint" class="text-[11px] text-slate-400"></p>
-                        <ul id="laserImportDays" class="max-h-64 overflow-y-auto text-[11px] space-y-1"></ul>
-                        <div class="flex flex-wrap gap-2">
-                          <button id="btnLaserImport" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Importieren</span></button>
-                          <button id="btnLaserImportCancel" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Abbrechen</button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </section>
+        <!-- Funktionen (Nutzer 2026-12-29): Liste mit Gruppen, je Funktion eine eigene Seite mit gleichem Aufbau:
+             Schalter · Verwenden · Ausweichweg · Hilfe; höchstens ein goldener Knopf je Seite. Bausteine .set-… und .btn-… in styles.css -->
+        <section id="backupFeatures">
+          <div id="backupFeaturesBody" class="space-y-4">
+          <div>
+            <h3 class="set-group">Allgemein</h3>
+            <div class="set-list">
+              <button type="button" id="settingsRow-feature-ballistics" data-settings-page="feature-ballistics" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="7"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Ballistik</span><span class="set-sub">Rechner, Optiken, Lauf- und Geschossdaten</span></span>
+                <span data-hub-summary="featureBallistics" class="set-pill hidden"></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button type="button" id="settingsRow-feature-appointments" data-settings-page="feature-appointments" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Termine</span><span class="set-sub">Aus deinem Kalender</span></span>
+                <span data-hub-summary="featureAppointments" class="set-pill hidden"></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button type="button" id="settingsRow-feature-ki" data-settings-page="feature-ki" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">KI-Scheibenfoto</span><span class="set-sub">Auswertung mit Claude oder Gemini</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+          <div>
+            <h3 class="set-group">Mantis DryFire</h3>
+            <div class="set-list">
+              <button type="button" id="settingsRow-feature-mantis" data-settings-page="feature-mantis" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">MantisX</span><span class="set-sub">Sensor-Daten und CSV-Import</span></span>
+                <span data-hub-summary="featureMantis" class="set-pill hidden"></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button type="button" id="settingsRow-feature-laser" data-settings-page="feature-laser" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20L14 10"/><circle cx="17" cy="7" r="3"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Laser Academy</span><span class="set-sub">Laser-Trockentraining und CSV-Import</span></span>
+                <span data-hub-summary="featureLaser" class="set-pill hidden"></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+            <!-- Garmin: je Uhr-App eine Zeile, weitere Apps hier ergänzen; Ballistik nur mit der Funktion „Ballistik“ (ui/ballistics/watchCopy.js) -->
+          <div>
+            <h3 class="set-group">Garmin</h3>
+            <div class="set-list">
+              <button type="button" id="settingsRow-garmin-ipsc" data-settings-page="garmin-ipsc" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M9 6l1-4h4l1 4M9 18l1 4h4l1-4M12 9v3l2 1"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">IPSC</span><span class="set-sub">Schusszähler: Schüsse je Stage</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button type="button" id="settingsRow-garmin-ballistics" data-settings-page="garmin-ballistics" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M9 6l1-4h4l1 4M9 18l1 4h4l1-4M12 9v3l2 1"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Ballistik</span><span class="set-sub">Kombinationen für die Uhr</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+          </div>
+        </section>
+
+        <!-- Ballistik: Schalter (Rechner, Stammdaten Optiken, Laufdaten je Kaliber, Ballistik-Angaben der Munition) -->
+        <section id="featureBallistics" class="space-y-4">
+          <label class="set-list set-switch">
+            <span class="min-w-0 flex-1"><span class="set-title">Ballistik verwenden</span><span class="set-text">Zeigt den Rechner auf der Startseite und in den Stammdaten Optiken, Laufdaten und Ballistik-Angaben der Munition. Ausschalten blendet nur aus, nichts wird gelöscht.</span></span>
+            <span class="relative shrink-0">
+              <input id="toggleBallistics" type="checkbox" class="sr-only peer" />
+              <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 peer-focus-visible:ring-2 peer-focus-visible:ring-gold-300 transition-colors"></span>
+              <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
+            </span>
+          </label>
+        </section>
+
+        <!-- Termine aus dem Kalender: Link, Holen, Datei wählen, Auftrag für Gemini (ui/appointments.js) -->
+        <section id="featureAppointments" class="space-y-4">
+          <label class="set-list set-switch">
+            <span class="min-w-0 flex-1"><span class="set-title">Termine anzeigen</span><span class="set-text">Nächster Termin und nächster Bewerb auf der Startseite.</span></span>
+            <span class="relative shrink-0">
+              <input id="toggleAppointments" type="checkbox" class="sr-only peer" />
+              <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 peer-focus-visible:ring-2 peer-focus-visible:ring-gold-300 transition-colors"></span>
+              <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
+            </span>
+          </label>
+          <div id="appointmentsSetup" class="hidden space-y-4">
+          <div>
+            <h3 class="set-group">Kalender</h3>
+            <div class="set-card">
+              <div class="space-y-1">
+                <label for="inputCalendarUrl" class="field-label">Kalender-Link (ICS)</label>
+                <input id="inputCalendarUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://outlook.live.com/…/calendar.ics" aria-describedby="calendarUrlHint" class="field-input bg-tactical-950" />
+                <span id="calendarUrlError" class="hidden block text-xs font-semibold text-red-300" role="alert">Bitte den ganzen ICS-Link einfügen (beginnt mit https://).</span>
+                <span id="calendarUrlHint" class="field-hint">Wer den Link kennt, sieht den ganzen Kalender.</span>
               </div>
-            </section>
-            <!-- Ballistik: Schalter (Stammdaten Optiken, Laufdaten je Kaliber, Ballistik-Angaben der Munition) -->
-            <section id="featureBallistics" class="rounded-xl bg-tactical-950 border border-white/10">
-              <h3>
-                <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="featureBallisticsBody">
-                  <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Ballistik</span><span class="block text-[11px] text-slate-400 leading-snug">Optiken, Lauf- &amp; Geschossdaten</span></span>
-                  <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                  <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-                </button>
-              </h3>
-              <div id="featureBallisticsBody" class="master-body hidden px-3 pb-3 space-y-3">
-                <div class="flex items-center gap-2 p-3 rounded-xl bg-tactical-900 border border-white/10">
-                  <label class="flex-1 min-w-0 flex items-center justify-between gap-3 cursor-pointer select-none">
-                    <span class="min-w-0">
-                      <span class="block text-sm font-semibold text-slate-100">Ballistik verwenden</span>
-                      <span class="block text-[11px] text-slate-400">Zeigt in den Stammdaten die Optiken, die Laufdaten je Kaliber und die Ballistik-Angaben der Munition.</span>
-                    </span>
-                    <span class="relative shrink-0">
-                      <input id="toggleBallistics" type="checkbox" class="sr-only peer" />
-                      <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></span>
-                      <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
-                    </span>
-                  </label>
-                </div>
-                <p class="text-[11px] text-slate-500">Ausschalten blendet die Angaben nur aus – gespeicherte Optiken und Ballistik-Daten bleiben erhalten. Rechner und Schusstafel folgen.</p>
+              <div class="flex flex-wrap gap-2"><button id="btnFetchAppointments" type="button" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L4 8M4 4v4h4M4 13a8 8 0 0 0 14 5l2-2M20 20v-4h-4"/></svg><span>Termine holen</span></button></div>
+              <p id="calendarStatus" class="set-text"></p>
+            </div>
+          </div>
+          <div>
+            <h3 class="set-group">Von Hand laden</h3>
+            <div class="set-card">
+              <div><span class="set-title">Kalenderdatei</span><p id="calendarFileHint" class="set-text"></p></div>
+              <div class="flex flex-wrap gap-2">
+                <a id="calendarDownload" target="_blank" rel="noopener noreferrer" class="btn-grey">Herunterladen</a>
+                <label class="btn-grey cursor-pointer"><span>Datei wählen</span><input id="inputCalendarFile" type="file" accept=".ics,text/calendar" class="hidden" /></label>
               </div>
-            </section>
-            <!-- Termine aus dem Kalender: Link, Holen, Datei wählen, Auftrag für Gemini (ui/appointments.js) -->
-            <section id="featureAppointments" class="rounded-xl bg-tactical-950 border border-white/10">
-              <h3>
-                <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="featureAppointmentsBody">
-                  <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Termine</span><span class="block text-[11px] text-slate-400 leading-snug">Aus deinem Kalender</span></span>
-                  <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                  <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-                </button>
-              </h3>
-              <div id="featureAppointmentsBody" class="master-body hidden px-3 pb-3 space-y-3">
-                <div class="flex items-center gap-3 p-3 rounded-xl bg-tactical-900 border border-white/10">
-                  <label class="flex-1 min-w-0 flex items-center justify-between gap-3 cursor-pointer select-none">
-                    <span class="min-w-0">
-                      <span class="block text-sm font-semibold text-slate-100">Termine anzeigen</span>
-                      <span class="block text-[11px] text-slate-400">Nächster Termin und nächster Bewerb auf der Startseite.</span>
-                    </span>
-                    <span class="relative shrink-0">
-                      <input id="toggleAppointments" type="checkbox" class="sr-only peer" />
-                      <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></span>
-                      <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
-                    </span>
-                  </label>
-                  <button type="button" data-settings-page="info-appointments" aria-label="Info zu den Terminen" title="Info zu den Terminen" class="shrink-0 w-8 h-8 rounded-full border border-white/15 hover:bg-white/10 flex items-center justify-center transition active:scale-95"><svg class="w-5 h-5 shrink-0 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
-                </div>
-                <div id="appointmentsSetup" class="hidden space-y-3">
-                  <div class="space-y-1">
-                    <label for="inputCalendarUrl" class="field-label">Kalender-Link (ICS)</label>
-                    <input id="inputCalendarUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://outlook.live.com/…/calendar.ics" aria-describedby="calendarUrlHint" class="field-input bg-tactical-900" />
-                    <span id="calendarUrlError" class="hidden block text-xs font-semibold text-red-300" role="alert">Bitte den ganzen ICS-Link einfügen (beginnt mit https://).</span>
-                    <span id="calendarUrlHint" class="field-hint">Wer den Link kennt, sieht den ganzen Kalender.</span>
-                  </div>
-                  <div class="space-y-2">
-                    <button id="btnFetchAppointments" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95">Termine holen</button>
-                    <p id="calendarStatus" class="text-[11px] text-slate-400"></p>
-                  </div>
-                  <div class="pt-3 border-t border-white/10 space-y-2">
-                    <p id="calendarFileHint" class="text-[11px] text-slate-400"></p>
-                    <div class="flex flex-wrap gap-2">
-                      <a id="calendarDownload" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Datei herunterladen ↗</a>
-                      <label class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95 cursor-pointer"><span>Kalenderdatei wählen</span><input id="inputCalendarFile" type="file" accept=".ics,text/calendar" class="hidden" /></label>
-                    </div>
-                  </div>
-                  <div class="pt-3 border-t border-white/10 space-y-2">
-                    <span class="block text-xs font-semibold text-slate-300">Auftrag für Gemini</span>
-                    <p class="text-[11px] text-slate-400 leading-snug">Damit Gemini Termine gleich richtig in den Kalender schreibt.</p>
-                    <div class="flex flex-wrap gap-2">
-                      <button id="btnCopyCalendarInstructions" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95">Auftrag kopieren</button>
-                      <button id="btnShowCalendarInstructions" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Anzeigen</button>
-                    </div>
-                    <textarea id="calendarInstructionsText" readonly rows="10" aria-label="Auftrag für Gemini" class="hidden w-full px-2.5 py-2 rounded-lg bg-tactical-900 border border-white/10 text-[11px] text-slate-300 font-mono"></textarea>
-                  </div>
-                </div>
+            </div>
+          </div>
+          <div>
+            <h3 class="set-group">Gemini</h3>
+            <div class="set-card">
+              <div><span class="set-title">Auftrag für Gemini</span><p class="set-text">Damit Gemini Termine gleich richtig in den Kalender schreibt.</p></div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btnCopyCalendarInstructions" type="button" class="btn-grey">Auftrag kopieren</button>
+                <button id="btnShowCalendarInstructions" type="button" class="btn-grey">Anzeigen</button>
               </div>
-            </section>
-            <!-- Fotoauswertung über ein Claude-Projekt / Gemini-Skill: Antwort enthält einen Treffer-Link (#treffer?…); immer verfügbar (kein Schalter) -->
-            <section id="featureKi" class="rounded-xl bg-tactical-950 border border-white/10">
-              <h3>
-                <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="featureKiBody">
-                  <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">KI-Scheibenfoto</span><span class="block text-[11px] text-slate-400 leading-snug">Auswertung mit Claude oder Gemini</span></span>
-                  <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                  <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-                </button>
-              </h3>
-              <div id="featureKiBody" class="master-body hidden px-3 pb-3">
-                <div id="photoEvalCard" class="space-y-2">
-                  <div class="flex items-center gap-2 p-3 rounded-xl bg-tactical-900 border border-white/10">
-                    <span class="flex-1 min-w-0 text-[11px] text-slate-400">Foto jeder Serie an Claude oder Gemini schicken, Antwort-Link antippen.</span>
-                    <button type="button" data-settings-page="info-ki" aria-label="Info zur KI-Auswertung" title="Info zur KI-Auswertung" class="shrink-0 w-8 h-8 rounded-full border border-white/15 hover:bg-white/10 flex items-center justify-center transition active:scale-95"><svg class="w-5 h-5 shrink-0 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
-                  </div>
-                  <div class="flex flex-wrap gap-2">
-                    <button id="btnCopyPhotoInstructions" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>Auftrag kopieren</span></button>
-                    <button id="btnShowPhotoInstructions" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Anzeigen</button>
-                  </div>
-                  <textarea id="photoInstructionsText" readonly rows="10" class="hidden w-full px-2.5 py-2 rounded-lg bg-tactical-900 border border-white/10 text-[11px] text-slate-300 font-mono"></textarea>
-                  <div class="pt-2 border-t border-white/10 space-y-1.5">
-                    <label for="inputShotLink" class="block text-[11px] text-slate-400">Link lässt sich nicht antippen? Antwort oder Link hier einfügen:</label>
-                    <div class="flex gap-2">
-                      <input id="inputShotLink" type="text" inputmode="url" autocomplete="off" placeholder="…#treffer?v=1&amp;t=…" class="min-w-0 flex-1 px-2.5 py-2 rounded-lg bg-tactical-900 border border-white/10 text-xs text-slate-200 placeholder:text-slate-600">
-                      <button id="btnOpenShotLink" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Übernehmen</button>
-                    </div>
-                  </div>
+              <textarea id="calendarInstructionsText" readonly rows="10" aria-label="Auftrag für Gemini" class="hidden w-full px-2.5 py-2 rounded-lg bg-tactical-950 border border-white/10 text-[11px] text-slate-300 font-mono"></textarea>
+            </div>
+          </div>
+          </div>
+          <div>
+            <h3 class="set-group">Hilfe</h3>
+            <div class="set-list">
+              <button type="button" data-settings-page="info-appointments" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Schreibweise der Termine</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Fotoauswertung über ein Claude-Projekt / Gemini-Skill: Antwort enthält einen Treffer-Link (#treffer?…); immer verfügbar (kein Schalter) -->
+        <section id="featureKi" class="space-y-4">
+          <div>
+            <h3 class="set-group">Einrichten</h3>
+            <div class="set-card">
+              <div><span class="set-title">Auftrag für Claude oder Gemini</span><p class="set-text">Einmal hinterlegen. Danach das Foto jeder Serie schicken und den Link in der Antwort antippen.</p></div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btnCopyPhotoInstructions" type="button" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg><span>Auftrag kopieren</span></button>
+                <button id="btnShowPhotoInstructions" type="button" class="btn-grey">Anzeigen</button>
+              </div>
+              <textarea id="photoInstructionsText" readonly rows="10" aria-label="Auftrag für Claude oder Gemini" class="hidden w-full px-2.5 py-2 rounded-lg bg-tactical-950 border border-white/10 text-[11px] text-slate-300 font-mono"></textarea>
+            </div>
+          </div>
+          <div>
+            <h3 class="set-group">Link einfügen</h3>
+            <div class="set-card">
+              <label for="inputShotLink" class="set-text block">Lässt er sich nicht antippen? Antwort oder Link hier einfügen:</label>
+              <input id="inputShotLink" type="text" inputmode="url" autocomplete="off" placeholder="…#treffer?v=1&amp;t=…" class="field-input bg-tactical-950">
+              <div class="flex flex-wrap gap-2"><button id="btnOpenShotLink" type="button" class="btn-grey">Übernehmen</button></div>
+            </div>
+          </div>
+          <div>
+            <h3 class="set-group">Hilfe</h3>
+            <div class="set-list">
+              <button type="button" data-settings-page="info-ki" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Einrichten und Foto auswerten</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- MantisX: Schalter + CSV-Import (Import nur bei freigeschaltetem MantisX) -->
+        <section id="featureMantis" class="space-y-4">
+          <label class="set-list set-switch">
+            <span class="min-w-0 flex-1"><span class="set-title">MantisX verwenden</span><span class="set-text">Zeigt bei Training und DryFire das Häkchen „MantisX-Daten“ und hier den CSV-Import.</span></span>
+            <span class="relative shrink-0">
+              <input id="toggleMantis" type="checkbox" class="sr-only peer" />
+              <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 peer-focus-visible:ring-2 peer-focus-visible:ring-gold-300 transition-colors"></span>
+              <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
+            </span>
+          </label>
+          <div id="mantisImportCard" class="hidden">
+            <h3 class="set-group">Importieren</h3>
+            <div class="set-card">
+              <div><span class="set-title">CSV-Export</span><p class="set-text">Beide Dateien aus MantisX wählen: <b class="whitespace-nowrap">…-sessions.csv</b> und <b class="whitespace-nowrap">…-shots.csv</b>.</p></div>
+              <div class="flex flex-wrap gap-2">
+                <label class="btn-gold cursor-pointer"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span>CSV-Dateien wählen</span><input id="inputMantisCsv" type="file" accept=".csv,text/csv,text/comma-separated-values" multiple class="hidden" /></label>
+              </div>
+              <div id="mantisImportPreview" class="hidden pt-3 border-t border-white/10 space-y-2">
+                <div id="mantisImportFiles" class="text-[11px] text-slate-300 space-y-0.5"></div>
+                <div id="mantisImportWeapons" class="space-y-1.5"></div>
+                <p id="mantisImportHint" class="text-[11px] text-slate-400"></p>
+                <ul id="mantisImportDays" class="max-h-64 overflow-y-auto text-[11px] space-y-1"></ul>
+                <div class="flex flex-wrap gap-2">
+                  <button id="btnMantisImport" type="button" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>Importieren</span></button>
+                  <button id="btnMantisImportCancel" type="button" class="btn-grey">Abbrechen</button>
                 </div>
               </div>
-            </section>
-            <!-- Garmin: je Uhr-App ein eigener Klapp-Punkt (Nutzer 2026-12-29), weitere Apps hier ergänzen; immer verfügbar (kein Schalter) -->
-            <section id="featureGarmin" class="rounded-xl bg-tactical-950 border border-white/10">
-              <h3>
-                <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="featureGarminBody">
-                  <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Garmin</span><span class="block text-[11px] text-slate-400 leading-snug">Apps für die Garmin-Uhr</span></span>
-                  <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                  <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-                </button>
-              </h3>
-              <div id="featureGarminBody" class="master-body hidden px-3 pb-3 space-y-2">
-                <!-- IPSC: Schusszähler, Link mit den Schüssen je Stage (#uhr?…, ui/watchLink.js) -->
-                <section id="garminIpsc" class="rounded-xl bg-tactical-900 border border-white/10">
-                  <h4>
-                    <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="garminIpscBody">
-                      <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">IPSC</span><span class="block text-[11px] text-slate-400 leading-snug">Schusszähler: Schüsse je Stage übernehmen</span></span>
-                      <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                      <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-                    </button>
-                  </h4>
-                  <div id="garminIpscBody" class="master-body hidden px-3 pb-3 space-y-2">
-                    <p class="text-[11px] text-slate-400 leading-snug">Ein Link von der Uhr füllt die Stages bzw. Durchgänge eines IPSC-Eintrags mit Schusszahlen. Die App für die Garmin-Uhr gibt es noch nicht.<span id="watchExampleHint" class="hidden"> Das Beispiel zeigt den Ablauf.</span></p>
-                    <!-- Beispiel nur mit Demo-Daten (Nutzer 2026-12-29) -->
-                    <button id="btnWatchExample" type="button" class="hidden px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Beispiel ansehen</button>
-                    <div class="pt-2 border-t border-white/10 space-y-1.5">
-                      <label for="inputWatchLink" class="block text-[11px] text-slate-400">Link lässt sich nicht antippen? Hier einfügen:</label>
-                      <div class="flex gap-2">
-                        <input id="inputWatchLink" type="text" inputmode="url" autocomplete="off" placeholder="…#uhr?v=1&amp;s=…" class="min-w-0 flex-1 px-2.5 py-2 rounded-lg bg-tactical-950 border border-white/10 text-xs text-slate-200 placeholder:text-slate-600">
-                        <button id="btnOpenWatchLink" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Übernehmen</button>
-                      </div>
-                    </div>
-                  </div>
-                </section>
-                <!-- Ballistik: Kombinationen als Text für die Uhr-App (ui/ballistics/watchCopy.js); nur mit der Funktion „Ballistik“ -->
-                <section id="garminBallistics" class="hidden rounded-xl bg-tactical-900 border border-white/10">
-                  <h4>
-                    <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="garminBallisticsBody">
-                      <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Ballistik</span><span class="block text-[11px] text-slate-400 leading-snug">Kombinationen für die Uhr kopieren</span></span>
-                      <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                      <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-                    </button>
-                  </h4>
-                  <div id="garminBallisticsBody" class="master-body hidden px-3 pb-3 space-y-2.5">
-                    <p class="text-[11px] text-slate-400 leading-snug">Alle Kombinationen für die Uhr-App „Ballistik“ kopieren und in Garmin Connect bei den Einstellungen der App ins Feld „Daten“ einfügen. Nur nötig, wenn sich etwas ändert.</p>
-                    <button id="btnBalWatchCopy" type="button" class="w-full min-h-[44px] rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-sm font-bold transition active:scale-95 disabled:opacity-40">Für Uhr kopieren</button>
-                    <div id="balWatchResult" class="hidden p-2.5 rounded-xl bg-tactical-950 border border-white/10 text-xs text-slate-300 space-y-0.5" role="status">
-                      <span id="balWatchTitle" class="block font-semibold text-slate-100"></span>
-                      <span id="balWatchNames" class="block"></span>
-                      <span id="balWatchSkipped" class="block text-amber-300"></span>
-                    </div>
-                  </div>
-                </section>
+            </div>
+          </div>
+          <div>
+            <h3 class="set-group">Hilfe</h3>
+            <div class="set-list">
+              <button type="button" data-settings-page="info-mantis" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">So kommen die Daten aus MantisX</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Mantis Laser Academy: Schalter + CSV-Import (Import nur bei freigeschalteter Laser Academy) -->
+        <section id="featureLaser" class="space-y-4">
+          <label class="set-list set-switch">
+            <span class="min-w-0 flex-1"><span class="set-title">Laser Academy verwenden</span><span class="set-text">Zeigt hier den CSV-Import. Sessions werden eigene DryFire-Einträge mit Laser-Treffern.</span></span>
+            <span class="relative shrink-0">
+              <input id="toggleLaser" type="checkbox" class="sr-only peer" />
+              <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 peer-focus-visible:ring-2 peer-focus-visible:ring-gold-300 transition-colors"></span>
+              <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
+            </span>
+          </label>
+          <div id="laserImportCard" class="hidden">
+            <h3 class="set-group">Importieren</h3>
+            <div class="set-card">
+              <div><span class="set-title">CSV-Export</span><p class="set-text">Beide Dateien aus der Laser Academy wählen: <b class="whitespace-nowrap">…-sessions.csv</b> und <b class="whitespace-nowrap">…-shots.csv</b>.</p></div>
+              <div class="flex flex-wrap gap-2">
+                <label class="btn-gold cursor-pointer"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span>CSV-Dateien wählen</span><input id="inputLaserCsv" type="file" accept=".csv,text/csv,text/comma-separated-values" multiple class="hidden" /></label>
               </div>
-            </section>
+              <div id="laserImportPreview" class="hidden pt-3 border-t border-white/10 space-y-2">
+                <div id="laserImportFiles" class="text-[11px] text-slate-300 space-y-0.5"></div>
+                <div id="laserImportWeapons" class="space-y-1.5"></div>
+                <!-- neue (unbekannte) Scheiben vor dem Import melden, mit Umgang -->
+                <div id="laserNewTargets" class="hidden p-2.5 rounded-lg bg-gold-500/10 border border-gold-400/40 text-[11px] text-slate-200 space-y-1"></div>
+                <label id="laserTutorialsWrap" class="hidden check-tile text-xs"><input id="inputLaserSkipTutorials" type="checkbox" checked class="w-4 h-4 accent-gold-500 shrink-0" /><span id="laserTutorialsLabel" class="flex-1">Tutorials überspringen</span></label>
+                <p id="laserImportHint" class="text-[11px] text-slate-400"></p>
+                <ul id="laserImportDays" class="max-h-64 overflow-y-auto text-[11px] space-y-1"></ul>
+                <div class="flex flex-wrap gap-2">
+                  <button id="btnLaserImport" type="button" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>Importieren</span></button>
+                  <button id="btnLaserImportCancel" type="button" class="btn-grey">Abbrechen</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Garmin → IPSC: Schusszähler, Link mit den Schüssen je Stage (#uhr?…, ui/watchLink.js); Beispiel nur mit Demo-Daten (Nutzer 2026-12-29) -->
+        <section id="garminIpsc" class="space-y-4">
+          <div>
+            <h3 class="set-group">Verwenden</h3>
+            <div class="set-card">
+              <div><span class="set-title">Schüsse von der Uhr</span><p class="set-text">Ein Link von der Uhr füllt die Stages bzw. Durchgänge eines IPSC-Eintrags mit Schusszahlen. Die App für die Garmin-Uhr gibt es noch nicht.<span id="watchExampleHint" class="hidden"> Das Beispiel zeigt den Ablauf.</span></p></div>
+              <button id="btnWatchExample" type="button" class="btn-grey hidden">Beispiel ansehen</button>
+            </div>
+          </div>
+          <div>
+            <h3 class="set-group">Link einfügen</h3>
+            <div class="set-card">
+              <label for="inputWatchLink" class="set-text block">Lässt er sich nicht antippen? Link hier einfügen:</label>
+              <input id="inputWatchLink" type="text" inputmode="url" autocomplete="off" placeholder="…#uhr?v=1&amp;s=…" class="field-input bg-tactical-950">
+              <div class="flex flex-wrap gap-2"><button id="btnOpenWatchLink" type="button" class="btn-grey">Übernehmen</button></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Garmin → Ballistik: Kombinationen als Text für die Uhr-App (ui/ballistics/watchCopy.js) -->
+        <section id="garminBallistics" class="space-y-4">
+          <div>
+            <h3 class="set-group">Verwenden</h3>
+            <div class="set-card">
+              <div><span class="set-title">Kombinationen kopieren</span><p class="set-text">Alle Kombinationen für die Uhr-App „Ballistik“ kopieren und in Garmin Connect bei den Einstellungen der App ins Feld „Daten“ einfügen. Nur nötig, wenn sich etwas ändert.</p></div>
+              <div class="flex flex-wrap gap-2"><button id="btnBalWatchCopy" type="button" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg><span>Für Uhr kopieren</span></button></div>
+              <div id="balWatchResult" class="hidden pt-3 border-t border-white/10 text-xs text-slate-300 space-y-0.5" role="status">
+                <span id="balWatchTitle" class="block font-semibold text-slate-100"></span>
+                <span id="balWatchNames" class="block"></span>
+                <span id="balWatchSkipped" class="block text-amber-300"></span>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -1143,7 +1139,7 @@
         </div>
       </section>
 
-      <!-- Info-Unterseite (über ⓘ): reiner Text, ohne Aufklappen -->
+      <!-- Info-Unterseite (Zeile „Anleitung“ der Funktion): reiner Text, ohne Aufklappen -->
       <section id="settingsInfoMantis" class="hidden rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3 max-w-3xl">
         <p class="text-sm text-slate-200 leading-relaxed">Zeigt bei Training und DryFire das Häkchen „MantisX-Daten“ (Score &amp; Zeit je Durchgang). Einträge mit MantisX-Daten zeigen sie immer. Mit Cloud-Abgleich gilt die Einstellung auf allen Geräten.</p>
         <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 pt-1">Export importieren (CSV)</h3>
@@ -1153,7 +1149,7 @@
                 Schon importierte Sessions werden übersprungen – auch wenn du den Eintrag danach geändert, einen Durchgang entfernt oder den Eintrag gelöscht hast. Nichts wird gelöscht.</p>
       </section>
 
-      <!-- Info-Unterseite (über ⓘ): Schreibweise der Termine (core/appointments.js, core/appointmentNote.js) -->
+      <!-- Info-Unterseite (Zeile „Anleitung“ der Funktion): Schreibweise der Termine (core/appointments.js, core/appointmentNote.js) -->
       <section id="settingsInfoAppointments" class="hidden rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-5 max-w-3xl">
         <div class="space-y-3">
           <h3 class="text-base font-bold text-white">1. Titel des Termins</h3>
@@ -1212,7 +1208,7 @@
         </div>
       </section>
 
-      <!-- Info-Unterseite (über ⓘ): reiner Text, ohne Aufklappen -->
+      <!-- Info-Unterseite (Zeile „Anleitung“ der Funktion): reiner Text, ohne Aufklappen -->
       <section id="settingsInfoKi" class="hidden rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3 max-w-3xl">
         <p class="text-sm text-slate-300 leading-relaxed">Einmalig in der Claude-App ein <b>Projekt</b> bzw. in der Gemini-App einen <b>Skill</b> anlegen und diesen Auftrag als Anweisung einfügen.
                 Danach das Foto jeder Serie (vor dem Abkleben) dorthin schicken, z.&nbsp;B. mit „Serie 2, 9 mm“ –

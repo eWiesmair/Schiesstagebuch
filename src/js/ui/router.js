@@ -18,7 +18,7 @@ const registered = new Map();
 /**
  * Zeichnen einer Ansicht anmelden.
  * - render(): neu zeichnen (beim Öffnen, sofern kein open, und über refreshView, solange die Ansicht offen ist)
- * - open(page, { openSection }): beim Öffnen (z. B. Seite wählen, Blättern zurücksetzen)
+ * - open(page): beim Öffnen (z. B. Seite wählen, Blättern zurücksetzen)
  * - page(name): gültige Unterseite („backup:cloud“, „item:edit“) oder null
  */
 export function registerView(view, { render = () => {}, open = null, page = () => null } = {}) {
@@ -35,8 +35,7 @@ function parseViewName(name) {
 
 // viewName: Ansicht, bei den Einstellungen auch „backup:<Seite>“ (Unterseite, eigener Verlaufseintrag)
 // fromHistory: Wechsel kam über die Zurück-/Vor-Taste → Verlauf nicht erneut ändern
-// openSection: auf einer Einstellungsseite diesen Unterpunkt aufgeklappt öffnen
-export function switchView(viewName, { fromHistory = false, openSection = null } = {}) {
+export function switchView(viewName, { fromHistory = false } = {}) {
   const parsed = parseViewName(viewName);
   store.activeView = VIEWS.includes(parsed.view) ? parsed.view : 'home';
   const view = store.activeView;
@@ -46,7 +45,7 @@ export function switchView(viewName, { fromHistory = false, openSection = null }
   byId('headerHomeHint').classList.toggle('hidden', view === 'home');
   byId('headerTitle').textContent = VIEW_TITLES[view];
   byId('headerSummaryBadge').classList.toggle('hidden', view !== 'editor');
-  registered.get(view)?.open(parsed.page, { openSection });
+  registered.get(view)?.open(parsed.page);
   window.scrollTo({ top: 0 });
 }
 

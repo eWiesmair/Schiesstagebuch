@@ -23,7 +23,7 @@ import { renderWatchCopy } from './ballistics/watchCopy.js';
 // Schalter und Bereiche der Funktion „Ballistik“ (Optiken, Kombinationen, Ballistik-Block der Munition)
 function renderBallisticsSwitch() {
   const on = store.ballisticsEnabled;
-  setSectionSummary('featureBallistics', on ? 'Aktiviert' : 'Aus', on ? 'ok' : '');
+  setSectionSummary('featureBallistics', on ? 'An' : 'Aus', on ? 'ok' : '');
   byId('toggleBallistics').checked = on;
   byId('masterOptics').classList.toggle('hidden', !on);
   byId('masterCombos').classList.toggle('hidden', !on);

@@ -60,6 +60,11 @@ export async function expectPngDownload(page, trigger, namePattern = /\.png$/) {
 
 // Unterseiten von „Daten & Sicherung“: über welche Seite sie erreichbar sind
 const PARENT_PAGE = { device: 'data', cloud: 'data', github: 'data', file: 'data', share: 'data', restore: 'data', trash: 'restore' };
+// Einstellungen → Funktionen: Bereich → Seite
+const FEATURE_PAGE = {
+  featureBallistics: 'feature-ballistics', featureAppointments: 'feature-appointments', featureKi: 'feature-ki', featureMantis: 'feature-mantis',
+  featureLaser: 'feature-laser', garminIpsc: 'garmin-ipsc', garminBallistics: 'garmin-ballistics'
+};
 
 // Von einer Unterseite Schritt für Schritt zurück zur Einstellungen-Übersicht
 export async function backToHub(page) {
@@ -97,11 +102,13 @@ export async function openCard(page, id) {
   await visible(page, `${id}Body`);
 }
 
-// Einstellungen → Funktionen: eine Funktion aufklappen (id: featureMantis | featureKi); Unterpunkte samt ihrem Hauptpunkt
-const FEATURE_PARENT = { featureMantis: 'featureDryFire', featureLaser: 'featureDryFire' };
+// Einstellungen → Funktionen: Seite einer Funktion öffnen (id: Bereich aus FEATURE_PAGE), auch von der Seite einer anderen Funktion aus
+export const featureRow = (page, id) => page.locator(`#settingsRow-${FEATURE_PAGE[id]}`);
+export const featureStatus = (page, id) => featureRow(page, id).locator('[data-hub-summary]');
 export async function openFeature(page, id) {
-  if (FEATURE_PARENT[id]) await openCard(page, FEATURE_PARENT[id]);
-  await openCard(page, id);
+  if (await page.locator('#backupFeatures').isHidden()) await openSettingsPage(page, 'features');
+  await featureRow(page, id).click();
+  await visible(page, id);
 }
 
 // Einstellungen → Funktionen: MantisX freischalten (Standard: aus) und zurück zur Startseite

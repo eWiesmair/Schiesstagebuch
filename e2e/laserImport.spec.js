@@ -1,4 +1,4 @@
-import { expect, goHome, openFeature, openSettingsPage, test, visible } from './helpers.js';
+import { expect, featureStatus, goHome, openFeature, openSettingsPage, test, visible } from './helpers.js';
 import { laserCsv, laserFiles, LASER_SESSIONS, LASER_SHOTS } from './laserCsv.js';
 import { csv, mantisFiles, SESSIONS } from './mantisCsv.js';
 
@@ -10,12 +10,13 @@ async function openLaser(page) {
 
 test('Laser Academy: eigene Funktion, neue Scheibe gemeldet, Tutorials übersprungen, Import und Eintrag', async ({ page }) => {
   await openLaser(page);
-  await expect(page.locator('#featureLaser .collapse-summary')).toHaveText('Aus');
   await expect(page.locator('#laserImportCard')).toBeHidden(); // erst mit Laser Academy
   await page.locator('#toggleLaser').check({ force: true });
   await visible(page, 'laserImportCard');
-  await expect(page.locator('#featureLaser .collapse-summary')).toHaveText('Aktiviert');
-  await expect(page.locator('#mantisImportCard')).toBeHidden(); // MantisX bleibt eigenständig aus
+  await page.click('#btnSettingsBack');
+  await expect(featureStatus(page, 'featureLaser')).toHaveText('An');
+  await expect(featureStatus(page, 'featureMantis')).toHaveText('Aus'); // MantisX bleibt eigenständig aus
+  await openFeature(page, 'featureLaser');
 
   // MantisX-Datei in der Laser-Karte: abgelehnt mit Hinweis auf die richtige Karte
   await page.setInputFiles('#inputLaserCsv', [csv('mx-sessions.csv', SESSIONS)]);

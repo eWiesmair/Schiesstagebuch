@@ -92,12 +92,15 @@ function createCsvImport({ source, prefix, name, feature, enabled, read, needsSh
   function render() {
     const on = enabled();
     id('ImportCard').classList.toggle('hidden', !on);
-    id('ImportLocked').classList.toggle('hidden', on);
-    // Status im Kopf der (zugeklappten) Funktion
-    setSectionSummary(feature, on ? 'Aktiviert' : 'Aus', on ? 'ok' : '');
+    // Status in der Liste der Funktionen
+    setSectionSummary(feature, on ? 'An' : 'Aus', on ? 'ok' : '');
     const preview = id('ImportPreview');
     const loaded = Boolean(pending.sessions || pending.shots);
     preview.classList.toggle('hidden', !loaded);
+    // Je Seite nur ein goldener Knopf: mit Vorschau ist das „Importieren“
+    const choose = byId(`input${name}Csv`).closest('label');
+    choose.classList.toggle('btn-gold', !loaded);
+    choose.classList.toggle('btn-grey', loaded);
     if (!loaded) return;
 
     id('ImportFiles').replaceChildren(...[
@@ -229,20 +232,12 @@ const laserImport = createCsvImport({
   extras: createLaserExtras()
 });
 
-// Kopf des Hauptpunkts „Mantis DryFire“: aktiviert, sobald eine der beiden Funktionen an ist
-function renderDryFireSummary() {
-  const on = store.mantisEnabled || store.laserEnabled;
-  setSectionSummary('featureDryFire', on ? 'Aktiviert' : 'Aus', on ? 'ok' : '');
-}
-
 export function renderMantisImport() {
   mantisImport.render();
-  renderDryFireSummary();
 }
 
 export function renderLaserImport() {
   laserImport.render();
-  renderDryFireSummary();
 }
 
 export function bindMantisImportEvents() {
