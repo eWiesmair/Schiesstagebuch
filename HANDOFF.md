@@ -1,14 +1,16 @@
 # HANDOFF
-- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/determined-franklin-hfhk7j` (Basis main nach #289) | **Status:** `stabil`, Stand inkl. #290
+- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/determined-franklin-hfhk7j` (Basis main nach #290) | **Status:** `stabil`, Stand inkl. #291
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **KI, Anleitungen, Schnittstellen (#291, Nutzer 2026-12-29, E1–E4 A; Schritt 1 von 3):** KI ohne Anbieternamen, KI-Auftrag neu aufgebaut (Link-Format gleich), je Funktion „Hilfe“ mit Anleitung/Schnittstelle, Sammelseite „Schnittstellen“ unter „Über die App“, Formate frei nutzbar.
 - **Seite „Funktionen“ einheitlich (#290, Nutzer 2026-12-29, E1–E3 A):** Liste mit Gruppen und „An“/„Aus“, je Funktion eine eigene Seite (`feature-…`, `garmin-…` in `ui/settingsNav.js`) statt Klapp-Punkten. Bausteine `.set-…`, `.btn-gold`/`.btn-grey` in `styles.css`.
 - **Garmin → IPSC: „Beispiel ansehen“ nur mit Demo-Daten (#289, Nutzer 2026-12-29):** Knopf und Satz dazu sonst ausgeblendet (`renderWatchExample` in `ui/watchLink.js`); Link antippen und einfügen unverändert.
-- **Einstellungen → Funktionen gruppiert (#287, #288, Nutzer 2026-12-29):** Gruppen „Garmin“ und „Mantis DryFire“; Aufbau seit #290 neu.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
+- Hilfeseiten: `src/views/help.html`, `ui/help.js`, `ui/settingsNav.js` (`anywhere`); Tests `tests/help.test.js`, `e2e/help.spec.js`.
+- KI-Auftrag: `core/shotLink.js` (`buildPhotoInstructions`), `core/appointments.js` (`buildCalendarInstructions`).
 - Schüsse von der Uhr: `core/watchLink.js`, `ui/watchLink.js`, Einstellungen → Funktionen → Garmin → IPSC; Tests `tests/watchLink.test.js`, `e2e/watchLink.spec.js`.
 - IPSC-Stages: `core/stages.js` (Format, Umwandlung), `core/rounds.js` (Raster), `core/stats.js`, `core/canvas/stageTable.js`, `ui/stages.js` (Anzeige), `ui/stageEdit.js` (Bedienung); Tests `tests/stages.test.js`, `e2e/stages.spec.js`.
 - Ballistik: `core/ballistics/shots.js` (Rechnung), `core/ballistics/text.js` (Texte), `ui/ballistics/view.js`; Uhr: `core/ballistics/watchExport.js` (Format STB1), `ui/ballistics/watchCopy.js`; Tests `tests/ballistics*.test.js`, `e2e/ballistics.spec.js`.
@@ -31,14 +33,15 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - Am echten Gerät zu prüfen, Ideen, bekannte Einschränkungen: `docs/Offene-Themen.md`.
 
 ## Nächster Schritt
-- Rückmeldung des Nutzers zum neuen Stil der Seite „Funktionen“ (#290) am Handy; danach die übrigen Einstellungsseiten (`src/views/backup.html`) auf dieselben Bausteine umstellen, eigener PR (E3 A). Regeln: `docs/Entscheidungen.md`, „Einstellungen, Sicherung und Cloud“.
+- **Schritt 2** (freigegeben): übrige Einstellungsseiten (`src/views/backup.html`) auf `.set-…`/`.btn-…` und professionelle Texte, eigener PR, mit Vorher/Nachher-Textliste. **Schritt 3:** Texte im Rest der App, danach Verteilen. Regeln: `docs/Entscheidungen.md`, „Einstellungen, Sicherung und Cloud“.
+- Nutzer vergleicht den neuen KI-Auftrag mit 2–3 echten Fotos; Bilder vom CSV-Export in MantisX/Laser Academy erbeten.
 - Rückmeldung zu den IPSC-Stages (#283) am Stand (Eingabe am Handy, Bild mit vielen Stages).
 - Schusszähler auf der Garmin-Uhr: `docs/Garmin-Schusszaehler-Konzept.md`, Fragen in Abschnitt 6 klären; der Nutzer richtet am PC den SDK-Manager ein (Abschnitt 7). Danach Entwurf der Uhr-Bildschirme, Bau erst nach Freigabe. Das Link-Format steht in Abschnitt 1.
 - Ballistik auf der Garmin-Uhr, PR 2 (Uhr-App): `docs/Garmin-Ballistik-Konzept.md`, Abschnitt 7; zuerst Beta-App zur Länge des Felds „Daten“, Bau am PC des Nutzers. Konzept-Karte vor dem Bau. Reihenfolge zum Schusszähler: dort Abschnitt 6, Frage 3.
 - Garmin Connect nur auf Wunsch wieder aufnehmen: Einstieg `docs/Garmin-Konzept.md`, Abschnitte 6 und 7.
 - Rückmeldung des Nutzers zu den neuen Texten im Ballistik-Rechner (#280) angekündigt.
 - Am echten Gerät: alle Geräte aktualisieren, dann „GroßkaliberCup - Runde 1“ (`2x30`) ohne Hinweis (#279).
-- Notiz am echten Kalender prüfen (#277): Neujahrsschießen zeigt zwei Einträge, Training „Statisch“ drei; „Auftrag für Gemini“ neu kopieren.
+- Notiz am echten Kalender prüfen (#277): Neujahrsschießen zeigt zwei Einträge, Training „Statisch“ drei; Auftrag für die KI neu kopieren.
 - „Aktualisieren“ am echten Kalender prüfen: Dauer, und ob Outlook Änderungen sofort in den ICS-Link stellt.
 - Rückmeldung zum Backup und zum Einrichten eines zweiten Geräts im echten Repo.
 - Rückmeldungen des Nutzers abwarten: Startseite und Analyse (trägt fehlende Treffer nach), Ballistik-Abgleich mit echten Treffern am Stand (danach Ballistik Phase 4 möglich), Cloud-Abgleich mit zwei Geräten, sobald ein zweites im Einsatz ist.
