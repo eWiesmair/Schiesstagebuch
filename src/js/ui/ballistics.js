@@ -85,10 +85,6 @@ export function bindBallisticsEvents() {
   byId('balCombo').addEventListener('change', (e) => update(() => { state.comboId = e.target.value; }));
   byId('btnBalDistMinus').addEventListener('click', () => stepDistance(-1));
   byId('btnBalDistPlus').addEventListener('click', () => stepDistance(1));
-  byId('balDistChips').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-range]');
-    if (b) setDistance(Number(b.dataset.range));
-  });
   byId('btnBalWindMinus').addEventListener('click', () => update(() => { state.windSpeed = Math.max(0, Math.round((state.windSpeed - 0.5) * 2) / 2); }));
   byId('btnBalWindPlus').addEventListener('click', () => update(() => { state.windSpeed = Math.min(30, Math.round((state.windSpeed + 0.5) * 2) / 2); }));
   byId('balClock').addEventListener('click', (e) => pickClock(e.target));

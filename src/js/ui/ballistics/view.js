@@ -1,11 +1,12 @@
 // Ballistik-Ansicht: Rechner (Eingaben, Vergrößerung, Klicks, Wind-Uhr), Ergebnis-Kästen und Schusstafel.
+// Oben Kombination und Entfernung, darunter Wind/Wetter/Erddrehung als eine zugeklappte Zeile, dann Ausgabe, Ergebnis und Absehen.
 import { dopeTableRow } from '../../core/ballistics/dopeCard.js';
 import {
   availableModes, gridRanges, holdOutput, magRange, OUTPUT_MODE_LABELS, opticReticle, sfpMags, sfpTable, windText
 } from '../../core/ballistics/hold.js';
 import { drawableReticle, reticleExtent } from '../../core/ballistics/reticleDraw.js';
 import { resultNotes } from '../../core/ballistics/shots.js';
-import { heightCauseText, holdBoxText, holdOnlyText, magText, pointsText, sideCauseText, truingValueText, turretBoxText, turretClicksText } from '../../core/ballistics/text.js';
+import { heightCauseText, holdBoxText, holdOnlyText, magText, pointsText, sideCauseText, truingValueText, turretBoxText, turretClicksText, windShortText } from '../../core/ballistics/text.js';
 import { weatherClock } from '../../core/ballistics/weather.js';
 import { comboLabel } from '../../core/combos.js';
 import { formatFixed, formatShortDate } from '../../core/format.js';
@@ -50,19 +51,7 @@ function renderInputs(combo) {
   sel.value = combo.id;
 
   const grid = gridOf(combo);
-  const dist = distanceOf(combo);
-  byId('balDistance').value = String(dist);
-  const chips = byId('balDistChips');
-  chips.innerHTML = '';
-  gridRanges(grid).forEach(r => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.dataset.range = String(r);
-    b.className = 'chip shrink-0 px-3 text-xs';
-    b.textContent = String(r);
-    setChipOn(b, r === dist);
-    chips.appendChild(b);
-  });
+  byId('balDistance').value = String(distanceOf(combo));
 
   byId('balWindSpeed').value = formatFixed(state.windSpeed);
   byId('balWindText').textContent = windText(state.windSpeed, state.windClock);
@@ -77,6 +66,13 @@ function renderInputs(combo) {
   byId('balWeatherSummary').textContent = `Wetter ${weatherText(w)}`
     + (state.lookAngleDeg ? ` · Winkel ${formatFixed(state.lookAngleDeg, 0)}°` : '')
     + (direction ? ` · ${direction}` : '');
+  // Zeile gold, sobald Wind oder Winkel vom Startwert 0 abweichen: dann rechnet der Rechner mehr als die Entfernung
+  const changed = state.windSpeed > 0 || state.lookAngleDeg !== 0;
+  byId('balWindSummary').textContent = windShortText(state.windSpeed, state.windClock);
+  byId('balWindSummary').classList.toggle('text-gold-300', state.windSpeed > 0);
+  byId('balWindSummary').classList.toggle('text-white', !(state.windSpeed > 0));
+  byId('balWeather').classList.toggle('border-gold-500/50', changed);
+  byId('balWeather').classList.toggle('border-white/10', !changed);
   renderDirectionInputs();
   byId('balWeatherSource').textContent = state.weatherAt
     ? `Wetter von ${weatherClock(state.weatherAt)} Uhr (~1 km) – änderbar.`
@@ -96,7 +92,7 @@ function renderInputs(combo) {
     b.type = 'button';
     b.dataset.mode = key;
     b.disabled = !modes.includes(key);
-    b.className = 'chip min-h-[44px] text-sm';
+    b.className = 'chip !min-h-[36px] text-sm';
     setChipOn(b, key === mode);
     b.textContent = label;
     if (b.disabled) b.title = 'Absehen ohne Haltemarken';
@@ -132,7 +128,7 @@ function renderMagBox(combo, optic) {
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.mag = String(m);
-    b.className = 'chip shrink-0 min-w-[44px] px-2.5 text-xs leading-none';
+    b.className = 'chip min-w-0 px-1 text-xs leading-none';
     setChipOn(b, m === mag);
     b.innerHTML = `<span></span>${m === ret.calibrationMag ? '<small class="block text-[9px] font-bold text-emerald-300">Kal.</small>' : ''}`;
     b.firstChild.textContent = magText(m);
@@ -140,21 +136,12 @@ function renderMagBox(combo, optic) {
   });
   const u = unitShort(ret.unit);
   const ext = reticleExtent(drawableReticle(optic));
-  const facts = [
-    ['1 Strich =', `${formatFixed(1 / f, 2)} ${u}`],
-    ['auf 100 m', ret.unit === 'mrad' ? `${formatFixed(10 / f, 1)} cm` : `${formatFixed(2.908 / f, 1)} cm`],
-    ['Skala unten', ext && ext.down ? `bis ${formatFixed(ext.down / f, 1)}` : '–']
-  ];
-  const wrap = byId('balMagFacts');
-  wrap.innerHTML = '';
-  facts.forEach(([k, v]) => {
-    const d = document.createElement('div');
-    d.className = 'rounded-lg bg-tactical-900 border border-white/10 px-1.5 py-1 min-w-0';
-    d.innerHTML = '<small class="block text-[10px] font-semibold text-slate-400"></small><b class="block text-sm text-white tabular-nums"></b>';
-    d.firstChild.textContent = k;
-    d.lastChild.textContent = v;
-    wrap.appendChild(d);
-  });
+  // eine Zeile: „1 Strich = 1,00 mrad · 10,0 cm/100 m · Skala unten bis 10,0“
+  byId('balMagFacts').textContent = [
+    `1 Strich = ${formatFixed(1 / f, 2)} ${u}`,
+    `${ret.unit === 'mrad' ? formatFixed(10 / f, 1) : formatFixed(2.908 / f, 1)} cm/100 m`,
+    ext && ext.down ? `Skala unten bis ${formatFixed(ext.down / f, 1)}` : ''
+  ].filter(Boolean).join(' · ');
   const cols = mags.includes(mag) ? mags : [...mags, mag].sort((a, b) => a - b);
   const table = sfpTable(optic, cols);
   const body = byId('balSfpBody');

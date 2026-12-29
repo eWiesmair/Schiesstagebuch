@@ -242,7 +242,7 @@ describe('SVG', () => {
     expect(out).toContain('data-tag="→ Marke 16,0"');
   });
 
-  it('VPA-2: Zahlen liegen über dem X (mit Rand), Schild am X wahlweise links', () => {
+  it('VPA-2: Zahlen über dem X (mit Rand) mittig am Strich, X hinter den Strichen, Schild am X wahlweise links', () => {
     const svg = reticleSvg(drawableReticle(PARAGON), {
       mark: { x: 0, y: 3.2 }, half: 6.35, cy: 5.05, glass: 12.4, id: 'z', labels: { mode: 'real', factor: 1.5 },
       marks: { tag: 'Marke 2,1', tagSide: -1, line: 'center' }
@@ -250,7 +250,10 @@ describe('SVG', () => {
     // „2“ = Strich 3 bei 15× steht nach dem X im Bild, also darüber, mit Rand in Glasfarbe
     const two = svg.indexOf('>2</text>');
     expect(two).toBeGreaterThan(svg.indexOf('data-mark="x"'));
-    expect(svg).toMatch(/<text x="0.33" y="2.75"[^>]*stroke="#eef0ea"[^>]*paint-order="stroke">2<\/text>/);
+    expect(svg).toMatch(/<text x="0.33" y="3"[^>]*stroke="#eef0ea"[^>]*paint-order="stroke">2<\/text>/);
+    // alle Zahlen mittig neben ihrem Strich, das X liegt hinter den Strichen
+    expect(svg).toMatch(/<text x="0.33" y="1"[^>]*>0,67<\/text>/);
+    expect(svg.indexOf('data-mark="x"')).toBeLessThan(svg.indexOf('<line'));
     // Schild links des X (endet vor der Achse, wo rechts die Zahlen stehen)
     const rect = svg.match(/<g data-tag="Marke 2,1"><rect x="([-\d.]+)" y="[-\d.]+" width="([\d.]+)"/);
     expect(Number(rect[1]) + Number(rect[2])).toBeLessThan(0);

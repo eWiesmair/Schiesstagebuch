@@ -3,7 +3,7 @@
 // Grundlage der Teilmodule: Sie importieren nie view.js; neu gezeichnet wird über den Router (refreshView).
 import { STANDARD_WEATHER } from '../../core/ballistics/atmosphere.js';
 import {
-  availableModes, defaultGrid, defaultMode, magRange, opticReticle, sanitizeCalcState, sanitizeGrid
+  availableModes, defaultGrid, defaultMode, magRange, opticReticle, sanitizeCalcState, sanitizeGrid, sessionStartState
 } from '../../core/ballistics/hold.js';
 import { drawableReticle, markScale } from '../../core/ballistics/reticleDraw.js';
 import { azimuthText, latitudeText } from '../../core/ballistics/direction.js';
@@ -21,9 +21,9 @@ export let state = sanitizeCalcState(null);
 let loaded = false;
 let saveTimer = null;
 
-// Gemerkte Eingaben beim Start laden (gerätebezogen)
+// Gemerkte Eingaben beim Start laden (gerätebezogen); Wind und Winkel beginnen bei 0
 export async function loadBallisticsCalc() {
-  state = sanitizeCalcState(await dbGetMeta('ballisticsCalc', null));
+  state = sessionStartState(sanitizeCalcState(await dbGetMeta('ballisticsCalc', null)));
   loaded = true;
 }
 

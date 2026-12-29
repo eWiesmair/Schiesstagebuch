@@ -314,9 +314,13 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Mitglied seit, Verband, Lizenz-Nr.) für den Trainingsnachweis (Nachweis) – Formulare einspaltig (eine Zeile je Feld).
   Reihenfolge: Munition, Waffen, Scheiben, Wertungsmodi, Schütze, Vereine, Schießstände.
 - **Ballistik** (nur mit der Funktion „Ballistik“; Kachel neben Erfassen auf der Startseite, ohne Kombination führt sie zu Stammdaten →
-  Kombinationen) – **Rechner**: Kombination wählen, Entfernung (Zahl mit − / + und Schnellwahl aus dem Tafel-Raster),
-  Wind in m/s mit Richtung als Uhrzeit (3 Uhr = von rechts), Wetter (Temperatur, Luftdruck am Ort, Luftfeuchte; Start mit dem
-  Fleck-Wetter) und Schusswinkel. **Erddrehung (Coriolis)**: im Wetter-Block **Schussrichtung** (Schnellwahl N … NW, Grad-Feld
+  Kombinationen) – **Rechner** (kompakt: oben Kombination und Entfernung, gleich darunter Ausgabe, Ergebnis und Absehen):
+  Kombination wählen, Entfernung (Zahl mit − / + im Schritt des Tafel-Raster, Zahl eintippbar). Darunter eine zugeklappte Zeile
+  „Wind 0 · Wetter 15 °C · 980 hPa (Fleck)“ mit **Ändern** (gold, sobald Wind oder Winkel nicht 0 sind); aufgeklappt mit den
+  Überschriften Wind, Wetter und Winkel, Erddrehung: Wind in m/s mit Richtung als Uhrzeit (3 Uhr = von rechts), Wetter
+  (Temperatur, Luftdruck am Ort, Luftfeuchte; Start mit dem Fleck-Wetter) und Schusswinkel. Wind und Winkel beginnen bei jedem
+  App-Start bei 0 (12 Uhr), damit die Entfernung allein schnell eine Verstellung ergibt; Wetter, Schussrichtung und Breitengrad
+  bleiben gemerkt. **Erddrehung (Coriolis)**: **Schussrichtung** (Schnellwahl N … NW, Grad-Feld
   oder **Mit Kompass messen**: Handy flach, Oberkante zum Ziel, Live-Anzeige, „Übernehmen“ nur flach gehalten; ohne Kompass bzw.
   Freigabe ein Hinweis) und **Breitengrad** auf ganze Grad (N/S, **vom Standort** ohne Übertragung; leer = ohne Coriolis,
   ohne Schussrichtung nur seitlich). Gerechnet in der Flugbahn (−2 Ω × v), auf der Fleck-Entfernung 0. **Aerodynamischer
@@ -336,9 +340,9 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Bei Turm zwei Kästen (Höhe/Seite), bei Absehen und Kombiniert eine große Zeile („Marke 3,1 · 0,6 links“ bzw.
   „▲ 30 Kl. + Marke 1,3 · 0,6 L“), beim Absehen darunter der Treffer ohne Korrektur („112 cm zu tief, 2 cm zu weit rechts“).
   Bei seitlichem Versatz in allen drei Modi die Ursache: „Grund seitlich: Wind 0, Drall 2 cm rechts, Coriolis 1 cm rechts“, ab
-  0,05 mrad auch „Grund Höhe: Sprung 5 cm tief, Coriolis 3 cm hoch“ (Lage des Treffers). SFP: **Vergrößerung** per Schnellwahl aus dem Bereich der
-  Optik (Kalibrierung markiert), ±0,5 und Regler, dazu „1 Strich = … mrad“, „auf 100 m“ und „Skala unten bis …“ sowie
-  eine einklappbare **SFP-Tabelle** (echter Wert der Striche 1–10 je Vergrößerung, Spaltenkopf setzt die Vergrößerung).
+  0,05 mrad auch „Grund Höhe: Sprung 5 cm tief, Coriolis 3 cm hoch“ (Lage des Treffers). SFP: **Vergrößerung** unter dem Absehen per Schnellwahl
+  aus dem Bereich der Optik in einer Reihe (Kalibrierung markiert) mit der Zeile „1 Strich = … mrad · … cm/100 m · Skala unten bis …“;
+  eingeklappt „Feinstellung und SFP-Tabelle“ mit ±0,5, Regler und der **SFP-Tabelle** (echter Wert der Striche 1–10 je Vergrößerung, Spaltenkopf setzt die Vergrößerung).
   In allen drei Modi zeigt eine **Absehen-Grafik** (groß; am PC links fest neben den Eingaben) das echte Absehen
   (VPA-2 nach der Werkszeichnung wie die Vorlage: Mitte offen mit Leuchtpunkt, Zahlen rechts der Achse, 0,2-mil-Striche
   zwischen den Wind-Punkten ab dem 2. Punkt, Balken 1 mil nach der Skala; VCO-1 komplett mit Hufeisen, Stamm,
@@ -349,7 +353,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   an die Striche wahlweise die **echten mrad** bei der eingestellten Vergrößerung oder den **Aufdruck** (2, 4 … 10);
   die Beschriftung folgt diesem Schalter: bei „echte mrad“ nennen große Zeile, Schild am X und Bildunterschrift die
   Marke in echten mrad (Strich-Ablesung dazu, z. B. „Marke 2,1 mrad“ · „Strich 3,2“), bei „Aufdruck“ in Strichen
-  („Marke 3,2“ · „3,2 Striche unter der Mitte“); die Zahlen liegen über dem X, das Schild steht links der Achse.
+  („Marke 3,2“ · „3,2 Striche unter der Mitte“); die Zahlen stehen mittig neben ihrem Strich und über dem X, das X liegt hinter den Strichen, das Schild steht links der Achse.
   **Nacht** zeigt dunkles Glas mit hellen Strichen (beides gemerkt auf dem Gerät). Ansicht VPA-2: **Haltebereich**
   (ganzer Vorhalte-Baum), **Strichplatte**, **Gesamt**, **Mitte**. Liegt der Haltepunkt außerhalb der Teilung: X rot am
   Rand mit Pfeil und Hinweis „passt bis 11,5×“ bzw. „ab 20 Klicks am Turm“ („Kombiniert“). Bei FFP-Optiken mit Sehfeld
