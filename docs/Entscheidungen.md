@@ -225,7 +225,7 @@ welche Datei was macht in der [README](../README.md#struktur).
   über der Karte. Bausteine `.set-…` und `.btn-gold`/`.btn-grey` (`styles.css`) statt eigener Klassenlisten. Verworfen: Klapp-Punkte in Klapp-Punkten, Schalter in der Liste,
   „Verfügbar“ als Status.
 - Texte und Hilfe (Nutzer 2026-12-29, E1–E4 je A):
-  - KI-Funktionen heißen immer „KI“, nie nach einem Anbieter (`tests/help.test.js`). In App-Texten nur neutrale Beispiele (Kürzel der Demo-Daten), keine eigenen Namen oder Kürzel.
+  - KI-Funktionen heißen immer „KI“, nie nach einem Anbieter (`tests/help.test.js`). Die Karte zum Kopieren heißt überall „KI-Auftrag“ (Nutzer 2026-12-29; verworfen: „Einrichten“, „KI“). In App-Texten nur neutrale Beispiele (Kürzel der Demo-Daten), keine eigenen Namen oder Kürzel.
   - Jede Funktion hat unten „Hilfe“ mit „Anleitung“ (Zweck · Einrichten · Verwenden · Fehlerbehebung); wo es Links, Kopiertexte oder Dateien gibt, zusätzlich „Schnittstelle“
     (Zweck · Beispiel · Angaben · Bei Fehlern). Alle Schnittstellen gesammelt unter „Über die App“. Verworfen: nur eine Sammelseite, nur Doku im Repo.
   - Wortwahl in Seiten, Anleitungen und Meldungen: sachlich, Anrede „du“, ganze Sätze ohne Gedankenstrich. „automatisch“ statt „von selbst“, „manuell“ statt „von Hand“,
