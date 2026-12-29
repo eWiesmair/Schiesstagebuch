@@ -6,7 +6,7 @@ import { getCloudContext } from './cloud.js';
 import { loadDemo } from './demo.js';
 import { byId } from './dom.js';
 import { loadMasterTemplate } from './masterShare.js';
-import { refreshView, switchView } from './router.js';
+import { refreshView } from './router.js';
 
 let done = false; // „Leer starten“ gewählt; nicht gespeichert: solange die App leer ist, kommt die Auswahl beim nächsten Öffnen wieder
 
@@ -24,8 +24,6 @@ function startEmpty() {
 }
 
 export function bindWelcomeEvents() {
-  byId('btnWelcomeGithub').addEventListener('click', () => switchView('backup:github'));
-  byId('btnWelcomeCloud').addEventListener('click', () => switchView('backup:cloud'));
   byId('btnWelcomeFile').addEventListener('click', () => byId('inputImportJson').click());
   byId('btnWelcomeTemplate').addEventListener('click', loadMasterTemplate);
   byId('btnWelcomeDemo').addEventListener('click', loadDemo);

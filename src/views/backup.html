@@ -1,5 +1,5 @@
     <!-- =================================================================== -->
-    <!-- ANSICHT: EINSTELLUNGEN (intern „backup“: Funktionen, Startseite, Daten & Sicherung mit ihren Orten, Über die App) -->
+    <!-- ANSICHT: EINSTELLUNGEN (intern „backup“: Funktionen, Startseite, Daten & Sicherung mit ihren Orten, Verbindungen, Über die App) -->
     <!-- =================================================================== -->
     <main id="viewBackup" class="hidden space-y-4">
       <!-- Übersicht (Hub): je Zeile eine Unterseite; die Pille spiegelt die Kurzinfo des Bereichs (setSectionSummary) -->
@@ -26,6 +26,12 @@
   <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-850 flex items-center justify-center"><svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
   <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Daten &amp; Sicherung</span><span class="block text-[11px] text-slate-400 leading-snug">Sichern, wiederherstellen, abgleichen</span></span>
   <span data-hub-summary="settingsData" class="hidden shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-semibold bg-white/5 border-white/10 text-slate-400"></span>
+  <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+</button>
+<button type="button" id="settingsRow-connections" data-settings-page="connections" class="w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] text-left hover:bg-white/5 transition border-b border-white/10 last:border-b-0">
+  <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-850 flex items-center justify-center"><svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8V4M15 8V4M7 8h10v4a5 5 0 0 1-10 0zM12 17v4"/></svg></span>
+  <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Verbindungen</span><span class="block text-[11px] text-slate-400 leading-snug">GitHub und Cloud einrichten</span></span>
+  <span data-hub-summary="settingsConnections" class="hidden shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-semibold bg-white/5 border-white/10 text-slate-400"></span>
   <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
 </button>
         </div>
@@ -57,7 +63,7 @@
            - in einer Karte erst Erklärtext, darunter die Knöpfe (links, nebeneinander: flex flex-wrap gap-2)
            - je Karte genau ein Hauptknopf: gold, klein, Symbol + Text (wie „Jetzt abgleichen“)
            - Zweitknöpfe: grau mit hellem Rand, gleiche Höhe, ohne Symbol
-           Funktionen und ihre Seiten nutzen dafür schon die Bausteine .set-… und .btn-… (styles.css); die übrigen Seiten folgen (Nutzer 2026-12-29) -->
+           Funktionen, Verbindungen, GitHub-Backup und Cloud-Abgleich nutzen dafür schon die Bausteine .set-… und .btn-… (styles.css); die übrigen Seiten folgen (Nutzer 2026-12-29) -->
       <div id="settingsPages" class="max-w-3xl space-y-2.5">
 
         <!-- Startseite: Zahl der Zeilen je Block (Knöpfe: ui/homeOptions.js; mit Cloud-Abgleich auf allen Geräten) -->
@@ -76,145 +82,380 @@
           </div>
         </section>
 
-        <!-- GitHub-Ablage: eigenes privates Repo; GitHub holt dort den Outlook-Kalender nach Zeitplan (core/githubStore.js, docs/GitHub-Ablage.md) -->
-        <section id="settingsGithub">
-          <div id="settingsGithubBody" class="flex flex-col gap-2.5">
-            <!-- Einrichten: nur solange nicht verbunden -->
-            <div id="githubSteps" class="p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
-              <p class="text-[11px] text-slate-400 leading-snug">Ein eigenes, privates Repo bei GitHub nimmt dein verschlüsseltes Backup auf und holt deinen Kalender einmal am Tag ab. Du brauchst ein kostenloses GitHub-Konto. <a href="https://github.com/eWiesmair/Schiesstagebuch/blob/main/docs/GitHub-Ablage.md" target="_blank" rel="noopener noreferrer" class="text-gold-300 underline">Anleitung</a></p>
-              <div class="space-y-2">
-                <p class="text-xs font-semibold text-slate-200">1. Privates Repo anlegen</p>
-                <p class="text-[11px] text-slate-400 leading-snug">Name und „Private“ sind ausgefüllt, unten auf „Create repository“ tippen.</p>
-                <div class="flex"><a id="githubNewRepo" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Repo anlegen</a></div>
-              </div>
-              <div class="space-y-2">
-                <p class="text-xs font-semibold text-slate-200">2. Schlüssel erstellen</p>
-                <p class="text-[11px] text-slate-400 leading-snug">Bei „Repository access“ auf <b class="text-slate-200">Only select repositories</b> stellen und nur das neue Repo wählen. Danach „Generate token“ und den Schlüssel kopieren.</p>
-                <div class="flex"><a id="githubNewToken" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Schlüssel erstellen</a></div>
-              </div>
-              <p class="text-xs font-semibold text-slate-200">3. Beides hier eintragen</p>
+        <!-- Verbindungen (Nutzer 2026-12-29): GitHub und Cloud einmal einrichten; verwendet werden sie bei Backup, Termine und Cloud-Abgleich (ui/connections.js) -->
+        <section id="settingsConnections" class="space-y-4">
+          <div class="set-card">
+            <div><span class="set-title">Einmal einrichten</span><p class="set-text">Hier verbindest du die App mit deinen eigenen Konten. Beides ist freiwillig, die App funktioniert auch ohne.</p></div>
+          </div>
+          <div>
+            <h3 class="set-group">Dienste</h3>
+            <div class="set-list">
+              <button type="button" id="settingsRow-conn-github" data-settings-page="conn-github" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4-8-4zM4 7v10l8 4 8-4V7M12 11v10"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">GitHub</span><span class="set-sub">Für Backup und Termine</span></span>
+                <span data-hub-summary="connGithub" class="hidden set-pill bg-white/5 border-white/10 text-slate-400"></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button type="button" id="settingsRow-conn-cloud" data-settings-page="conn-cloud" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 010-8 5 5 0 019.6-1A4.5 4.5 0 0117 18z"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Cloud</span><span class="set-sub">Für den Abgleich zwischen Geräten</span></span>
+                <span data-hub-summary="connCloud" class="hidden set-pill bg-white/5 border-white/10 text-slate-400"></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
             </div>
+          </div>
+          <div>
+            <h3 class="set-group">Hilfe</h3>
+            <div class="set-list">
+              <button type="button" data-settings-page="info-connections" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Was brauche ich wofür?</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
 
-            <form id="githubForm" class="p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3" novalidate>
-              <div class="space-y-1">
-                <label for="inputGithubRepo" class="field-label">Privates Repo</label>
-                <input id="inputGithubRepo" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="name/schiesstagebuch-ablage" class="field-input bg-tactical-900" />
-              </div>
-              <div class="space-y-1">
-                <label for="inputGithubToken" class="field-label">GitHub-Schlüssel</label>
-                <input id="inputGithubToken" type="password" autocomplete="off" spellcheck="false" aria-describedby="githubTokenHint" class="field-input bg-tactical-900" />
-                <span id="githubTokenHint" class="field-hint">Bleibt auf diesem Gerät, kommt weder ins Backup noch in die Cloud.</span>
-              </div>
+        <!-- Verbindung zu GitHub: eigenes privates Repo und Schlüssel (ui/githubPage.js, docs/GitHub-Ablage.md) -->
+        <section id="connGithub" class="space-y-4">
+          <!-- Einrichten: nur solange nicht verbunden -->
+          <div id="githubSteps" class="space-y-4">
+            <div class="set-card">
+              <div><span class="set-title">1. Privates Repo anlegen</span><p class="set-text">Du brauchst ein kostenloses GitHub-Konto. Name und „Private“ sind schon ausgefüllt. Tippe unten auf „Create repository“.</p></div>
               <div class="flex flex-wrap gap-2">
-                <button id="btnGithubConnect" type="submit" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span id="btnGithubConnectText">Verbinden</span></button>
-                <button id="btnGithubDisconnect" type="button" class="hidden px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Trennen</button>
+                <a id="githubNewRepo" target="_blank" rel="noopener noreferrer" class="btn-grey"><span>Repo anlegen</span></a>
               </div>
-              <p id="githubStatus" role="status"></p>
-            </form>
-
-            <!-- Neues Gerät: Firebase-Projekt aus dem Repo, Zugangsdaten von Hand (ui/githubCloud.js) -->
-            <form id="githubCloud" class="hidden p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3" novalidate>
-              <div class="space-y-1">
-                <p class="text-sm font-semibold text-slate-100">Cloud-Abgleich gleich mit einrichten</p>
-                <p class="text-[11px] text-slate-400 leading-snug">Dein Firebase-Projekt liegt schon in der Ablage. Melde dich an, dann lädt die App deine Daten.</p>
-              </div>
-              <div class="space-y-1">
-                <label for="inputGithubCloudEmail" class="field-label">E-Mail</label>
-                <input id="inputGithubCloudEmail" type="email" autocomplete="username" class="field-input bg-tactical-900" />
-              </div>
-              <div class="space-y-1">
-                <label for="inputGithubCloudLogin" class="field-label">Anmelde-Passwort</label>
-                <input id="inputGithubCloudLogin" type="password" autocomplete="current-password" class="field-input bg-tactical-900" />
-              </div>
-              <div class="space-y-1">
-                <label for="inputGithubCloudPass" class="field-label">Sync-Passwort</label>
-                <input id="inputGithubCloudPass" type="password" autocomplete="off" class="field-input bg-tactical-900" />
-              </div>
+            </div>
+            <div class="set-card">
+              <div><span class="set-title">2. Schlüssel erstellen</span><p class="set-text">Wähle bei „Repository access“ den Punkt <b class="text-slate-200">Only select repositories</b> und nur das neue Repo. Tippe auf „Generate token“ und kopiere den Schlüssel.</p></div>
               <div class="flex flex-wrap gap-2">
-                <button id="btnGithubCloud" type="submit" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95">Alles einrichten</button>
-                <button id="btnGithubCloudSkip" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Ohne Cloud weiter</button>
+                <a id="githubNewToken" target="_blank" rel="noopener noreferrer" class="btn-grey"><span>Schlüssel erstellen</span></a>
               </div>
-              <p id="githubCloudMessage" role="status" class="hidden"></p>
+            </div>
+          </div>
+          <div id="githubConnected" class="hidden set-card">
+            <div><p id="githubStatus" role="status"></p><p id="githubRepoInfo" class="set-text break-all"></p></div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnGithubTest" type="button" class="btn-grey"><span>Verbindung testen</span></button>
+              <button id="btnGithubEdit" type="button" class="btn-grey"><span>Schlüssel ändern</span></button>
+            </div>
+          </div>
+          <form id="githubForm" class="set-card" novalidate>
+            <p id="githubFormTitle" class="set-title"></p>
+            <div class="space-y-1">
+              <label for="inputGithubRepo" class="field-label">Privates Repo</label>
+              <input id="inputGithubRepo" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="name/schiesstagebuch-ablage" class="field-input bg-tactical-950" />
+            </div>
+            <div class="space-y-1">
+              <label for="inputGithubToken" class="field-label">GitHub-Schlüssel</label>
+              <input id="inputGithubToken" type="password" autocomplete="off" spellcheck="false" aria-describedby="githubTokenHint" class="field-input bg-tactical-950" />
+              <span id="githubTokenHint" class="field-hint">Bleibt auf diesem Gerät, kommt weder ins Backup noch in die Cloud.</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnGithubConnect" type="submit" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Verbinden</span></button>
+              <a id="githubRenewToken" target="_blank" rel="noopener noreferrer" class="hidden btn-grey"><span>Neuen Schlüssel erstellen</span></a>
+            </div>
+            <p id="githubFormStatus" role="status" class="hidden"></p>
+          </form>
+          <!-- Neues Gerät: Firebase-Projekt aus dem Repo, Zugangsdaten von Hand (ui/githubCloud.js) -->
+          <form id="githubCloud" class="hidden set-card" novalidate>
+            <div><span class="set-title">Cloud gleich mit einrichten</span><p class="set-text">Dein Cloud-Projekt liegt schon in deinem Repo. Melde dich an, dann lädt die App deine Daten.</p></div>
+            <div class="space-y-1">
+              <label for="inputGithubCloudEmail" class="field-label">E-Mail</label>
+              <input id="inputGithubCloudEmail" type="email" autocomplete="username" class="field-input bg-tactical-950" />
+            </div>
+            <div class="space-y-1">
+              <label for="inputGithubCloudLogin" class="field-label">Anmelde-Passwort</label>
+              <input id="inputGithubCloudLogin" type="password" autocomplete="current-password" class="field-input bg-tactical-950" />
+            </div>
+            <div class="space-y-1">
+              <label for="inputGithubCloudPass" class="field-label">Sync-Passwort</label>
+              <input id="inputGithubCloudPass" type="password" autocomplete="off" class="field-input bg-tactical-950" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnGithubCloud" type="submit" class="btn-gold"><span>Alles einrichten</span></button>
+              <button id="btnGithubCloudSkip" type="button" class="btn-grey"><span>Ohne Cloud weiter</span></button>
+            </div>
+            <p id="githubCloudMessage" role="status" class="hidden"></p>
+          </form>
+          <div id="githubCloudDone" class="hidden set-card">
+            <p class="set-title">Fertig eingerichtet</p>
+            <p class="flex items-start gap-2.5"><span class="text-sm font-bold text-emerald-300" aria-hidden="true">✓</span><span><span class="set-title">Cloud</span><span class="set-sub">angemeldet und entsperrt</span></span></p>
+            <p class="flex items-start gap-2.5"><span class="text-sm font-bold text-emerald-300" aria-hidden="true">✓</span><span><span class="set-title">Daten geladen</span><span id="githubCloudDoneData" class="set-sub"></span></span></p>
+            <p id="githubCloudDoneCalendar" class="hidden flex items-start gap-2.5"><span class="text-sm font-bold text-emerald-300" aria-hidden="true">✓</span><span><span class="set-title">Termine</span><span class="set-sub">kommen von selbst</span></span></p>
+            <p id="githubCloudDoneBackup" class="hidden flex items-start gap-2.5"><span class="text-sm font-bold text-emerald-300" aria-hidden="true">✓</span><span><span class="set-title">Backup</span><span class="set-sub">sichert von selbst</span></span></p>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnGithubCloudHome" type="button" class="btn-gold"><span>Zur Startseite</span></button>
+            </div>
+          </div>
+          <div id="githubUses" class="hidden">
+            <h3 class="set-group">Verwendet für</h3>
+            <div class="set-list">
+              <button type="button" data-settings-page="github" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Backup</span><span class="set-sub">Daten &amp; Sicherung</span></span>
+                <span data-hub-summary="settingsGithub" class="hidden set-pill bg-white/5 border-white/10 text-slate-400"></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button type="button" data-settings-page="feature-appointments" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Termine abholen</span><span class="set-sub">Funktionen → Termine</span></span>
+                <span data-hub-summary="githubCalendar" class="hidden set-pill bg-white/5 border-white/10 text-slate-400"></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="githubLeave" class="hidden">
+            <h3 class="set-group">Verbindung beenden</h3>
+            <div class="set-card">
+              <div><span class="set-title">GitHub trennen</span><p class="set-text">Backup und Termine laufen dann nicht mehr von selbst. Dein Repo bei GitHub bleibt erhalten.</p></div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btnGithubDisconnect" type="button" class="btn-red"><span>Trennen</span></button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h3 class="set-group">Hilfe</h3>
+            <div class="set-list">
+              <button type="button" data-settings-page="info-github" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">GitHub einrichten</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Verbindung zur Cloud: eigenes Firebase-Projekt, Ende-zu-Ende verschlüsselt (ui/cloud.js, docs/Firebase-Einrichtung.md) -->
+        <section id="connCloud" class="flex flex-col gap-4">
+          <div id="cloudIntro" class="hidden set-card">
+            <div><span class="set-title">Dein eigenes Firebase-Projekt</span><p class="set-text">Die Cloud gleicht dein Tagebuch zwischen Handy und PC ab. Du brauchst ein kostenloses Google-Konto und etwa 20 Minuten. Alle Daten werden auf diesem Gerät verschlüsselt, bevor sie hochgeladen werden.</p></div>
+          </div>
+          <div id="cloudDemoLocked" class="hidden set-card">
+            <div><span class="set-title">Gesperrt</span><p class="set-text">Solange Demo-Daten geladen sind, kannst du keine Cloud verbinden. Entfernen kannst du sie auf der Startseite.</p></div>
+          </div>
+          <div id="cloudUnavailable" class="hidden set-card">
+            <div><span class="set-title">Hier nicht verfügbar</span><p class="set-text">Als lokal geöffnete HTML-Datei kann die App keine Cloud verwenden. Öffne die Webseite oder die installierte App.</p></div>
+          </div>
+          <form id="cloudStepConfig" class="hidden set-card" novalidate>
+            <div><span class="set-title">1. Konfiguration einfügen</span><p class="set-text">In der Firebase-Konsole: Projekteinstellungen → Meine Apps → Web-App → „Konfiguration“ kopieren.</p></div>
+            <textarea id="inputCloudConfig" rows="5" spellcheck="false" autocomplete="off" aria-label="Konfiguration des Projekts" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, authDomain: &quot;…&quot;, projectId: &quot;…&quot;, appId: &quot;…&quot; };" class="field-input bg-tactical-950 font-mono text-xs"></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnCloudConfigSave" type="submit" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Übernehmen</span></button>
+            </div>
+          </form>
+          <form id="cloudStepLogin" class="hidden set-card" novalidate>
+            <div><span class="set-title">2. Anmelden</span><p class="set-text">Mit dem Benutzer, den du im Projekt unter Authentication angelegt hast.</p></div>
+            <div class="space-y-1">
+              <label for="inputCloudEmail" class="field-label">E-Mail</label>
+              <input id="inputCloudEmail" type="email" autocomplete="username" class="field-input bg-tactical-950" />
+            </div>
+            <div class="space-y-1">
+              <label for="inputCloudPassword" class="field-label">Anmelde-Passwort</label>
+              <input id="inputCloudPassword" type="password" autocomplete="current-password" class="field-input bg-tactical-950" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnCloudSignIn" type="submit" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg><span>Anmelden</span></button>
+            </div>
+          </form>
+          <div id="cloudStepRules" class="hidden set-card">
+            <div><span class="set-title">3. Sicherheitsregeln veröffentlichen</span><p class="set-text">In der Firebase-Konsole: Firestore Database → Regeln. Ersetze den gesamten Inhalt durch diese Regeln und tippe auf „Veröffentlichen“. Sie lassen nur deinen Benutzer zu.</p></div>
+            <textarea id="cloudRulesText" rows="6" readonly spellcheck="false" aria-label="Sicherheitsregeln" class="field-input bg-tactical-950 font-mono text-[11px] text-slate-300"></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnCloudCheckRules" type="button" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Prüfen</span></button>
+              <button id="btnCloudCopyRules" type="button" class="btn-grey"><span>Regeln kopieren</span></button>
+            </div>
+            <p id="cloudRulesStatus" class="text-xs text-amber-300 leading-snug"></p>
+          </div>
+          <form id="cloudStepCreate" class="hidden set-card" novalidate>
+            <div><span class="set-title">4. Sync-Passwort festlegen</span><p class="set-text">Damit werden deine Daten verschlüsselt. Mindestens 10 Zeichen und nicht das Anmelde-Passwort.</p></div>
+            <p class="text-xs text-amber-300 leading-snug">Das Passwort kann niemand zurücksetzen. Ohne es sind die Daten in der Cloud verloren. Bewahre es gut auf, zum Beispiel in einem Passwort-Manager.</p>
+            <div class="space-y-1">
+              <label for="inputCloudPass1" class="field-label">Sync-Passwort</label>
+              <input id="inputCloudPass1" type="password" autocomplete="new-password" class="field-input bg-tactical-950" />
+            </div>
+            <div class="space-y-1">
+              <label for="inputCloudPass2" class="field-label">Sync-Passwort wiederholen</label>
+              <input id="inputCloudPass2" type="password" autocomplete="new-password" class="field-input bg-tactical-950" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnCloudCreateKey" type="submit" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M17 6l3 3M15 8l2 2"/></svg><span>Festlegen</span></button>
+            </div>
+          </form>
+          <form id="cloudStepUnlock" class="hidden set-card" novalidate>
+            <div><span class="set-title">4. Sync-Passwort eingeben</span><p class="set-text">Du hast es auf einem anderen Gerät festgelegt.</p></div>
+            <div class="space-y-1">
+              <label for="inputCloudPassUnlock" class="field-label">Sync-Passwort</label>
+              <input id="inputCloudPassUnlock" type="password" autocomplete="current-password" class="field-input bg-tactical-950" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnCloudUnlock" type="submit" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg><span>Entsperren</span></button>
+            </div>
+          </form>
+          <div id="cloudConnected" class="hidden set-card">
+            <div><span class="set-title">Verbunden</span><p class="set-text">Dein eigenes Firebase-Projekt. Alle Daten sind mit deinem Sync-Passwort verschlüsselt.</p></div>
+          </div>
+          <div id="cloudFeedback" class="px-1 empty:hidden">
+            <p id="cloudBusy" class="hidden text-xs text-slate-400">Bitte warten …</p>
+            <p id="cloudError" class="hidden text-xs text-red-300 break-words" role="alert"></p>
+          </div>
+          <div id="cloudUses" class="hidden">
+            <h3 class="set-group">Verwendet für</h3>
+            <div class="set-list">
+              <button type="button" data-settings-page="cloud" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 010-8 5 5 0 019.6-1A4.5 4.5 0 0117 18z"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Cloud-Abgleich</span><span class="set-sub">Daten &amp; Sicherung</span></span>
+                <span data-hub-summary="backupCloud" class="hidden set-pill bg-white/5 border-white/10 text-slate-400"></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+          <!-- Verwalten: sichtbar, sobald ein Projekt hinterlegt ist; Sync-Passwort ändern erst im eingerichteten Zustand -->
+          <div id="cloudMenu" class="hidden">
+            <h3 class="set-group">Verwalten</h3>
+            <div class="set-list">
+              <button id="btnCloudDeviceLink" type="button" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 20h2M20 14v2"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Weiteres Gerät verbinden</span><span class="set-sub">Mit QR-Code oder Link</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <section id="cloudPassword" class="hidden border-b border-white/10 last:border-b-0">
+                <h3>
+                  <button type="button" class="collapse-toggle set-row" aria-expanded="false" aria-controls="cloudPasswordBody">
+                    <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>
+                    <span class="min-w-0 flex-1"><span class="set-title">Sync-Passwort ändern</span><span class="set-sub">Verschlüsselt deine Daten</span></span>
+                    <svg class="collapse-chevron set-chevron transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  </button>
+                </h3>
+                <div id="cloudPasswordBody" class="master-body hidden px-3.5 pb-3.5 space-y-3">
+                  <form id="cloudChangePass" class="space-y-3" novalidate>
+                    <p class="set-text">Deine Daten bleiben unverändert. Andere Geräte brauchen das neue Passwort erst, wenn du sie neu anmeldest. Auch das neue Passwort kann niemand zurücksetzen.</p>
+                    <div class="space-y-1">
+                      <label for="inputCloudPassOld" class="field-label">Bisheriges Sync-Passwort</label>
+                      <input id="inputCloudPassOld" type="password" autocomplete="current-password" class="field-input bg-tactical-950" />
+                    </div>
+                    <div class="space-y-1">
+                      <label for="inputCloudPassNew1" class="field-label">Neues Sync-Passwort, mindestens 10 Zeichen</label>
+                      <input id="inputCloudPassNew1" type="password" autocomplete="new-password" class="field-input bg-tactical-950" />
+                    </div>
+                    <div class="space-y-1">
+                      <label for="inputCloudPassNew2" class="field-label">Neues Sync-Passwort wiederholen</label>
+                      <input id="inputCloudPassNew2" type="password" autocomplete="new-password" class="field-input bg-tactical-950" />
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                      <button id="btnCloudChangePass" type="submit" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M17 6l3 3M15 8l2 2"/></svg><span>Passwort ändern</span></button>
+                    </div>
+                  </form>
+                </div>
+              </section>
+              <section id="cloudStatus" class="hidden border-b border-white/10 last:border-b-0">
+                <h3>
+                  <button type="button" class="collapse-toggle set-row" aria-expanded="false" aria-controls="cloudStatusBody">
+                    <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0"/></svg></span>
+                    <span class="min-w-0 flex-1"><span class="set-title">Konto und Projekt</span><span id="cloudAccountInfo" class="set-sub">–</span></span>
+                    <svg class="collapse-chevron set-chevron transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  </button>
+                </h3>
+                <div id="cloudStatusBody" class="master-body hidden px-3.5 pb-3.5 space-y-3">
+                  <div class="space-y-1.5 text-xs">
+                    <div class="flex items-start justify-between gap-3"><span class="text-slate-400">Projekt</span><span id="cloudProjectId" class="text-right font-semibold text-slate-200 break-all font-mono">–</span></div>
+                    <div id="cloudUserRow" class="hidden flex items-start justify-between gap-3"><span class="text-slate-400">Angemeldet</span><span id="cloudUserEmail" class="text-right font-semibold text-slate-200 break-all">–</span></div>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button id="btnCloudSignOut" type="button" class="hidden btn-grey"><span>Abmelden</span></button>
+                    <button id="btnCloudRemove" type="button" class="btn-grey"><span>Projekt entfernen</span></button>
+                  </div>
+                  <p class="set-text">Beides trennt nur dieses Gerät. Deine Daten hier und in der Cloud bleiben erhalten.</p>
+                </div>
+              </section>
+            </div>
+          </div>
+          <div>
+            <h3 class="set-group">Hilfe</h3>
+            <div class="set-list">
+              <button type="button" data-settings-page="info-cloud" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Cloud einrichten</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Daten & Sicherung → GitHub-Backup (ui/githubBackupCard.js) -->
+        <section id="settingsGithub" class="space-y-4">
+          <div id="githubBackupConnect" class="hidden set-card">
+            <div><span class="set-title">Noch nicht verbunden</span><p class="set-text">Die App sichert dein Tagebuch verschlüsselt in dein eigenes, privates Repo bei GitHub. Frühere Stände kannst du jederzeit zurückholen.</p></div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnBackupConnect" type="button" data-settings-page="conn-github" class="btn-gold"><span>GitHub verbinden</span></button>
+            </div>
+          </div>
+          <div id="githubBackupPending" class="hidden set-card">
+            <div><span class="set-title">Zuerst die Verbindung abschließen</span><p class="set-text">In deinem Repo liegt schon dein Cloud-Projekt. Richte es ein oder fahre dort ohne Cloud fort.</p></div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnBackupFinish" type="button" data-settings-page="conn-github" class="btn-gold"><span>Weiter einrichten</span></button>
+            </div>
+          </div>
+          <div id="githubBackup" class="hidden space-y-4">
+            <label class="set-list set-switch">
+              <span class="min-w-0 flex-1"><span class="set-title">Von selbst sichern</span><span class="set-text">Nach Änderungen, höchstens einmal am Tag, verschlüsselt</span></span>
+              <span class="relative shrink-0">
+                <input id="toggleGithubBackup" type="checkbox" class="sr-only peer" />
+                <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 peer-focus-visible:ring-2 peer-focus-visible:ring-gold-300 transition-colors"></span>
+                <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
+              </span>
+            </label>
+            <p id="githubBackupDemo" class="hidden px-1 text-xs text-amber-300 leading-snug">Gesperrt, solange Demo-Daten geladen sind.</p>
+            <div id="githubBackupCloudLocked" class="hidden set-card">
+              <div><span class="set-title">Cloud noch nicht fertig</span><p class="set-text">Das Backup verwendet dein Sync-Passwort. Schließe zuerst die Einrichtung der Cloud ab.</p></div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btnGithubToCloud" type="button" data-settings-page="conn-cloud" class="btn-gold"><span>Cloud einrichten</span></button>
+              </div>
+            </div>
+            <form id="githubBackupPassword" class="hidden set-card" novalidate>
+              <div><p id="githubBackupPasswordTitle" class="set-title"></p><p id="githubBackupPasswordHint" class="set-text"></p></div>
+              <div class="space-y-1">
+                <label for="inputGithubBackupPass" class="field-label">Passwort</label>
+                <input id="inputGithubBackupPass" type="password" autocomplete="off" class="field-input bg-tactical-950" />
+              </div>
+              <div id="githubBackupPass2Row" class="space-y-1">
+                <label for="inputGithubBackupPass2" class="field-label">Passwort wiederholen</label>
+                <input id="inputGithubBackupPass2" type="password" autocomplete="off" class="field-input bg-tactical-950" />
+              </div>
+              <div class="flex"><button id="btnGithubBackupPassword" type="submit" class="btn-gold">Festlegen</button></div>
             </form>
-            <div id="githubCloudDone" class="hidden p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
-              <p class="text-sm font-semibold text-slate-100">Fertig eingerichtet</p>
-              <p class="flex items-start gap-2.5"><span class="text-sm font-bold text-emerald-300" aria-hidden="true">✓</span><span><span class="block text-sm font-semibold text-slate-100">Cloud-Abgleich</span><span class="block text-[11px] text-slate-400">angemeldet und entsperrt</span></span></p>
-              <p class="flex items-start gap-2.5"><span class="text-sm font-bold text-emerald-300" aria-hidden="true">✓</span><span><span class="block text-sm font-semibold text-slate-100">Daten geladen</span><span id="githubCloudDoneData" class="block text-[11px] text-slate-400"></span></span></p>
-              <p id="githubCloudDoneCalendar" class="hidden flex items-start gap-2.5"><span class="text-sm font-bold text-emerald-300" aria-hidden="true">✓</span><span><span class="block text-sm font-semibold text-slate-100">Termine</span><span class="block text-[11px] text-slate-400">kommen von selbst</span></span></p>
-              <p id="githubCloudDoneBackup" class="hidden flex items-start gap-2.5"><span class="text-sm font-bold text-emerald-300" aria-hidden="true">✓</span><span><span class="block text-sm font-semibold text-slate-100">Backup</span><span class="block text-[11px] text-slate-400">sichert von selbst</span></span></p>
-              <div class="flex"><button id="btnGithubCloudHome" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95">Zur Startseite</button></div>
-            </div>
-
-            <div id="githubBackup" class="hidden p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
-              <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
-                <span class="min-w-0">
-                  <span class="block text-sm font-semibold text-slate-100">Backup</span>
-                  <span class="block text-[11px] text-slate-400 leading-snug">Von selbst nach Änderungen, höchstens einmal am Tag, verschlüsselt</span>
-                </span>
-                <span class="relative shrink-0">
-                  <input id="toggleGithubBackup" type="checkbox" class="sr-only peer" />
-                  <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></span>
-                  <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
-                </span>
-              </label>
-              <p id="githubBackupDemo" class="hidden text-[11px] text-amber-300 leading-snug">Gesperrt, solange Demo-Daten geladen sind.</p>
-              <div id="githubBackupCloudLocked" class="hidden space-y-2">
-                <p class="text-[11px] text-amber-300 leading-snug">Das Backup verwendet dein Sync-Passwort. Bitte zuerst den Cloud-Abgleich fertig einrichten.</p>
-                <button id="btnGithubToCloud" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Zum Cloud-Abgleich</button>
-              </div>
-              <div id="githubBackupReady" class="hidden space-y-2">
-                <p id="githubBackupStatus" class="text-[11px] text-slate-400"></p>
-                <div class="flex flex-wrap gap-2">
-                  <button type="button" data-settings-page="restore" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Frühere Stände</button>
-                </div>
-              </div>
-              <form id="githubBackupPassword" class="hidden space-y-2.5" novalidate>
-                <p id="githubBackupPasswordTitle" class="text-xs font-semibold text-slate-200"></p>
-                <p id="githubBackupPasswordHint" class="text-[11px] text-slate-400 leading-snug"></p>
-                <div class="space-y-1">
-                  <label for="inputGithubBackupPass" class="field-label">Passwort</label>
-                  <input id="inputGithubBackupPass" type="password" autocomplete="off" class="field-input bg-tactical-900" />
-                </div>
-                <div id="githubBackupPass2Row" class="space-y-1">
-                  <label for="inputGithubBackupPass2" class="field-label">Passwort wiederholen</label>
-                  <input id="inputGithubBackupPass2" type="password" autocomplete="off" class="field-input bg-tactical-900" />
-                </div>
-                <div class="flex"><button id="btnGithubBackupPassword" type="submit" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95">Festlegen</button></div>
-              </form>
-              <p id="githubBackupMessage" role="status" class="hidden"></p>
-            </div>
-            <div id="githubCalendar" class="hidden p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
-              <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
-                <span class="min-w-0">
-                  <span class="block text-sm font-semibold text-slate-100">Termine von dort holen</span>
-                  <span class="block text-[11px] text-slate-400 leading-snug">GitHub fragt deinen Kalender einmal am Tag ab</span>
-                </span>
-                <span class="relative shrink-0">
-                  <input id="toggleGithubCalendar" type="checkbox" class="sr-only peer" />
-                  <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></span>
-                  <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
-                </span>
-              </label>
-              <div id="githubCalendarOff" class="hidden space-y-2">
-                <p class="text-[11px] text-amber-300 leading-snug">Dafür „Termine“ einschalten und dort deinen Kalender-Link eintragen.</p>
-                <button id="btnGithubToFeatures" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Zu den Terminen</button>
-              </div>
-              <div id="githubSchedule" class="hidden space-y-2">
-                <p class="text-xs font-semibold text-slate-200">Letzter Schritt: Zeitplan anlegen</p>
-                <p class="text-[11px] text-slate-400 leading-snug">GitHub öffnet sich mit der fertigen Datei: „Commit changes“ tippen, dann hier auf „Erledigt“. Ist das Textfeld dort leer: „Text kopieren“ und einfügen.</p>
-                <div class="flex flex-wrap gap-2">
-                  <a id="githubScheduleLink" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Zeitplan anlegen</span></a>
-                  <button id="btnGithubCopySchedule" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Text kopieren</button>
-                  <button id="btnGithubScheduleDone" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Erledigt</button>
-                </div>
-              </div>
-              <div id="githubCalendarReady" class="hidden space-y-2">
-                <p id="githubCalendarNoLink" class="hidden text-[11px] text-slate-400 leading-snug">Ohne Kalender-Link zeigt die App die Datei <b class="text-slate-200">termine.ics</b> aus deinem Repo. Mit Link (Einstellungen → Funktionen → Termine) holt GitHub sie von selbst.</p>
-                <p id="githubCalendarStatus" class="text-[11px] text-slate-400"></p>
-                <button id="btnGithubFetch" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95">Termine holen</button>
+            <p id="githubBackupMessage" role="status" class="hidden"></p>
+            <div id="githubBackupReady" class="hidden">
+              <h3 class="set-group">Letztes Backup</h3>
+              <div class="set-list">
+                <button type="button" data-settings-page="restore" class="set-row">
+                  <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500M12 8v4l3 2"/></svg></span>
+                  <span class="min-w-0 flex-1"><span class="set-title">Frühere Stände</span><span id="githubBackupStatus" class="set-sub"></span></span>
+                  <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                </button>
               </div>
             </div>
-
+          </div>
+          <div id="githubBackupConnection" class="hidden">
+            <h3 class="set-group">Verbindung</h3>
+            <div class="set-list">
+              <button type="button" data-settings-page="conn-github" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4-8-4zM4 7v10l8 4 8-4V7M12 11v10"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">GitHub</span><span class="set-sub">Repo und Schlüssel</span></span>
+                <span data-hub-summary="connGithub" class="hidden set-pill bg-white/5 border-white/10 text-slate-400"></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+          <div>
+            <h3 class="set-group">Hilfe</h3>
+            <div class="set-list">
+              <button type="button" data-settings-page="info-github" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Einrichten und verwenden</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
           </div>
         </section>
 
@@ -324,6 +565,37 @@
               </div>
               <div class="flex flex-wrap gap-2"><button id="btnFetchAppointments" type="button" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L4 8M4 4v4h4M4 13a8 8 0 0 0 14 5l2-2M20 20v-4h-4"/></svg><span>Termine holen</span></button></div>
               <p id="calendarStatus" class="set-text"></p>
+            </div>
+          </div>
+          <!-- Von selbst: GitHub holt den Kalender einmal am Tag ab (ui/githubCalendar.js) -->
+          <div id="githubCalendar">
+            <h3 class="set-group">Von selbst</h3>
+            <div class="space-y-2.5">
+              <div class="set-list">
+                <label id="githubCalendarSwitch" class="set-switch border-b border-white/10">
+                  <span class="min-w-0 flex-1"><span class="set-title">Über GitHub holen</span><span class="set-text">GitHub fragt deinen Kalender einmal am Tag ab</span></span>
+                  <span class="relative shrink-0">
+                    <input id="toggleGithubCalendar" type="checkbox" class="sr-only peer" />
+                    <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 peer-focus-visible:ring-2 peer-focus-visible:ring-gold-300 transition-colors"></span>
+                    <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
+                  </span>
+                </label>
+                <button type="button" data-settings-page="conn-github" class="set-row">
+                  <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4-8-4zM4 7v10l8 4 8-4V7M12 11v10"/></svg></span>
+                  <span class="min-w-0 flex-1"><span class="set-title">GitHub</span><span id="githubCalendarConnection" class="set-sub"></span></span>
+                  <span data-hub-summary="connGithub" class="hidden set-pill bg-white/5 border-white/10 text-slate-400"></span>
+                  <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                </button>
+              </div>
+              <div id="githubSchedule" class="hidden set-card">
+                <div><span class="set-title">Letzter Schritt: Zeitplan anlegen</span><p class="set-text">GitHub öffnet sich mit der fertigen Datei. Tippe dort auf „Commit changes“ und danach hier auf „Erledigt“. Ist das Textfeld bei GitHub leer, kopiere den Text und füge ihn dort ein.</p></div>
+                <div class="flex flex-wrap gap-2">
+                  <a id="githubScheduleLink" target="_blank" rel="noopener noreferrer" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Zeitplan anlegen</span></a>
+                  <button id="btnGithubCopySchedule" type="button" class="btn-grey"><span>Text kopieren</span></button>
+                  <button id="btnGithubScheduleDone" type="button" class="btn-grey"><span>Erledigt</span></button>
+                </div>
+              </div>
+              <p id="githubCalendarNoLink" class="hidden px-1 set-text">Ohne Kalender-Link zeigt die App die Datei <b class="text-slate-200">termine.ics</b> aus deinem Repo.</p>
             </div>
           </div>
           <div>
@@ -594,7 +866,7 @@
               </button>
               <button type="button" id="settingsRow-github" data-settings-page="github" class="w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] text-left hover:bg-white/5 transition border-b border-white/10 last:border-b-0">
                 <span class="shrink-0 w-9 h-9 rounded-xl bg-tactical-850 flex items-center justify-center"><svg class="w-5 h-5 shrink-0 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4-8-4zM4 7v10l8 4 8-4V7M12 11v10"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">GitHub</span><span class="block text-[11px] text-slate-400 leading-snug">Backup, einmal am Tag von selbst</span></span>
+                <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">GitHub-Backup</span><span class="block text-[11px] text-slate-400 leading-snug">Verschlüsselt, einmal am Tag von selbst</span></span>
                 <span data-hub-summary="settingsGithub" class="hidden shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-semibold bg-white/5 border-white/10 text-slate-400"></span>
                 <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
@@ -828,179 +1100,100 @@
           </div>
         </section>
 
-        <!-- Cloud-Abgleich: eigenes Firebase-Projekt, Ende-zu-Ende verschlüsselt (docs/Firebase-Einrichtung.md).
-             Oben Status/Einrichtung und „Jetzt abgleichen“, darunter die Menüpunkte untereinander (zugeklappt). -->
-        <section id="backupCloud" class="space-y-2.5">
-          <div id="backupCloudBody" class="p-3.5 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
-            <p id="cloudIntro" class="text-[11px] text-slate-400">Gleicht das Tagebuch über ein <strong class="text-slate-200">eigenes</strong> Firebase-Projekt zwischen Handy und PC ab. Die Daten werden vor dem Hochladen auf diesem Gerät verschlüsselt – in der Cloud liegt nur Unlesbares. Einrichtung: <a class="text-gold-300 hover:text-white hover:underline" href="https://github.com/eWiesmair/Schiesstagebuch/blob/main/docs/Firebase-Einrichtung.md" target="_blank" rel="noopener">Anleitung</a>.</p>
-            <p id="cloudDemoLocked" class="hidden text-xs text-amber-300">Gesperrt, solange Demo-Daten geladen sind. Zum Entfernen: Einstellungen → Daten &amp; Sicherung → Weitergeben und laden oder Hinweis auf der Startseite.</p>
-            <p id="cloudUnavailable" class="hidden text-xs text-amber-300">Als lokal geöffnete HTML-Datei nicht verfügbar. Bitte die Webseite bzw. die installierte App verwenden.</p>
-
-            <!-- Schritt 1: Konfiguration -->
-            <form id="cloudStepConfig" class="hidden space-y-2" novalidate>
-              <label for="inputCloudConfig" class="block text-xs font-semibold text-slate-200">1. Konfiguration des Projekts einfügen</label>
-              <p class="text-[11px] text-slate-400">Firebase-Konsole → Projekteinstellungen → Meine Apps → Web-App → „Konfiguration“ kopieren (das Schnipsel mit <code class="text-slate-200">apiKey</code>, <code class="text-slate-200">projectId</code> …).</p>
-              <textarea id="inputCloudConfig" rows="5" spellcheck="false" autocomplete="off" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, authDomain: &quot;…&quot;, projectId: &quot;…&quot;, appId: &quot;…&quot; };" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-xs font-mono text-white placeholder-slate-600"></textarea>
-              <button id="btnCloudConfigSave" type="submit" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Übernehmen</span></button>
-            </form>
-
-            <!-- Schritt 2: Anmelden -->
-            <form id="cloudStepLogin" class="hidden space-y-2" novalidate>
-              <p class="text-xs font-semibold text-slate-200">2. Anmelden</p>
-              <p class="text-[11px] text-slate-400">Mit dem Benutzer, den du im Projekt unter Authentication angelegt hast.</p>
-              <input id="inputCloudEmail" type="email" autocomplete="username" placeholder="E-Mail" aria-label="E-Mail" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
-              <input id="inputCloudPassword" type="password" autocomplete="current-password" placeholder="Anmelde-Passwort" aria-label="Anmelde-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
-              <button id="btnCloudSignIn" type="submit" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg><span>Anmelden</span></button>
-            </form>
-
-            <!-- Schritt 3: Sicherheitsregeln -->
-            <div id="cloudStepRules" class="hidden space-y-2">
-              <p class="text-xs font-semibold text-slate-200">3. Sicherheitsregeln veröffentlichen</p>
-              <p class="text-[11px] text-slate-400">Firebase-Konsole → Firestore Database → Regeln: den gesamten Inhalt durch diese Regeln ersetzen und „Veröffentlichen“. Sie erlauben nur deinem Benutzer den Zugriff.</p>
-              <textarea id="cloudRulesText" rows="6" readonly spellcheck="false" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 text-[11px] font-mono text-slate-300"></textarea>
-              <div class="flex flex-wrap gap-2">
-                <button id="btnCloudCopyRules" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Regeln kopieren</button>
-                <button id="btnCloudCheckRules" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Prüfen</span></button>
-              </div>
-              <p id="cloudRulesStatus" class="text-[11px] text-amber-300"></p>
-            </div>
-
-            <!-- Schritt 4a: Sync-Passwort festlegen -->
-            <form id="cloudStepCreate" class="hidden space-y-2" novalidate>
-              <p class="text-xs font-semibold text-slate-200">4. Sync-Passwort festlegen</p>
-              <p class="text-[11px] text-amber-300">Damit werden deine Daten verschlüsselt. Es wird nirgends gespeichert und kann nicht zurückgesetzt werden – ohne es sind die Cloud-Daten verloren. Bitte notieren (z. B. Passwort-Manager). Mindestens 10 Zeichen, nicht das Anmelde-Passwort.</p>
-              <input id="inputCloudPass1" type="password" autocomplete="new-password" placeholder="Sync-Passwort" aria-label="Sync-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
-              <input id="inputCloudPass2" type="password" autocomplete="new-password" placeholder="Sync-Passwort wiederholen" aria-label="Sync-Passwort wiederholen" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
-              <button id="btnCloudCreateKey" type="submit" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M17 6l3 3M15 8l2 2"/></svg><span>Festlegen</span></button>
-            </form>
-
-            <!-- Schritt 4b: Sync-Passwort eingeben (weiteres Gerät) -->
-            <form id="cloudStepUnlock" class="hidden space-y-2" novalidate>
-              <p class="text-xs font-semibold text-slate-200">4. Sync-Passwort eingeben</p>
-              <p class="text-[11px] text-slate-400">Für dieses Projekt wurde bereits ein Sync-Passwort festgelegt (z. B. auf einem anderen Gerät).</p>
-              <input id="inputCloudPassUnlock" type="password" autocomplete="current-password" placeholder="Sync-Passwort" aria-label="Sync-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
-              <button id="btnCloudUnlock" type="submit" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg><span>Entsperren</span></button>
-            </form>
-
-            <!-- Fertig: manueller und automatischer Abgleich -->
-            <div id="cloudStepReady" class="hidden space-y-2.5">
-              <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <button id="btnCloudSync" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4M6 22v-4h4"/></svg>
-                  <span>Jetzt abgleichen</span>
-                </button>
-                <span id="cloudSyncInfo" class="text-[11px] text-slate-400">Noch nicht abgeglichen</span>
-              </div>
-              <p id="cloudSyncResult" class="hidden text-[11px] break-words" role="status"></p>
-              <label class="flex items-start gap-2.5 cursor-pointer select-none">
-                <input id="inputCloudAutoSync" type="checkbox" class="mt-0.5 w-4 h-4 accent-gold-500 shrink-0" checked />
-                <span class="min-w-0"><span class="block text-xs font-semibold text-slate-200">Automatisch abgleichen</span><span class="block text-[11px] text-slate-400">Beim Öffnen der App, nach dem Speichern und sobald wieder eine Verbindung besteht.</span></span>
-              </label>
-            </div>
-
-            <!-- Menüpunkte untereinander, zugeklappt (sichtbar, sobald ein Projekt hinterlegt ist; manche erst im eingerichteten Zustand) -->
-            <div id="cloudMenu" class="hidden space-y-2">
-              <!-- Cloud-Stand prüfen: Vergleich mit dem Stand im eigenen Firebase-Projekt -->
-              <section id="backupDbCloud" class="hidden rounded-xl bg-tactical-900 border border-white/10">
-                <h3>
-                  <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="backupDbCloudBody">
-                    <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-800 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v15m0 0l-3-3m3 3l3-3M16 20V5m0 0l-3 3m3-3l3 3"/></svg></span>
-                    <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Cloud-Stand prüfen</span><span class="block text-[11px] text-slate-400 leading-snug">Datenbank dieses Geräts mit der Cloud vergleichen</span></span>
-                    <span class="collapse-summary hidden shrink-0 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-400"></span>
-                    <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-                  </button>
-                </h3>
-                <div id="backupDbCloudBody" class="master-body hidden px-3 pb-3 space-y-3">
-                  <p class="text-[11px] text-slate-400">Zeigt je Datenart, wie viele Datensätze hier und in der Cloud liegen und was beim nächsten Abgleich hoch- bzw. heruntergeladen wird. Gelesen werden nur die unverschlüsselten Zeitstempel. Beim Abgleich gewinnt bei gleichen Datensätzen der neuere Stand; anderswo gelöschte Einträge kommen hier in den Papierkorb.</p>
-                  <div class="flex flex-wrap gap-2"><button id="btnCloudCompare" type="button" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M21 16l-4 4-4-4"/></svg><span>Cloud-Stand prüfen</span></button></div>
-                  <p id="dbCloudSummary" class="hidden text-xs font-semibold"></p>
-                  <div id="dbCloudTableWrap" class="hidden overflow-x-auto rounded-xl border border-white/10">
-                    <table class="w-full text-xs">
-                      <thead class="bg-tactical-950 text-slate-400">
-                        <tr>
-                          <th scope="col" class="px-2.5 py-2 text-left font-semibold">Art</th>
-                          <th scope="col" class="px-2 py-2 text-right font-semibold">Lokal</th>
-                          <th scope="col" class="px-2 py-2 text-right font-semibold">Cloud</th>
-                          <th scope="col" class="px-2 py-2 text-right font-semibold" title="Hier neuer oder nur hier – wird hochgeladen">↑ Hoch</th>
-                          <th scope="col" class="px-2.5 py-2 text-right font-semibold" title="In der Cloud neuer oder nur dort – wird heruntergeladen">↓ Herunter</th>
-                        </tr>
-                      </thead>
-                      <tbody id="dbCloudRows" class="divide-y divide-white/5 text-slate-200"></tbody>
-                    </table>
-                  </div>
-                  <p id="dbCloudChecked" class="hidden text-[11px] text-slate-500"></p>
-                  <p id="dbCloudError" class="hidden text-[11px] text-red-300 break-words" role="alert"></p>
-                </div>
-              </section>
-
-              <!-- Weiteres Gerät verbinden: öffnet den Dialog mit QR-Code und Link -->
-              <button id="btnCloudDeviceLink" type="button" class="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left rounded-xl bg-tactical-900 border border-white/10 hover:bg-white/5 transition">
-                <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-800 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 20h2M20 14v2"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Weiteres Gerät verbinden</span><span class="block text-[11px] text-slate-400 leading-snug">QR-Code oder Link für Handy/PC</span></span>
-                <svg class="w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-              </button>
-
-              <!-- Sync-Passwort ändern -->
-              <section id="cloudPassword" class="hidden rounded-xl bg-tactical-900 border border-white/10">
-                <h3>
-                  <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="cloudPasswordBody">
-                    <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-800 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>
-                    <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Sync-Passwort ändern</span><span class="block text-[11px] text-slate-400 leading-snug">Passwort für die Verschlüsselung</span></span>
-                    <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-                  </button>
-                </h3>
-                <div id="cloudPasswordBody" class="master-body hidden px-3 pb-3">
-                  <form id="cloudChangePass" class="space-y-2" novalidate>
-                    <p class="text-[11px] text-slate-400">Die Daten bleiben unverändert; nur der Datenschlüssel wird neu verpackt. Andere Geräte bleiben entsperrt und brauchen das neue Passwort erst beim nächsten Entsperren. Das Passwort kann nicht zurückgesetzt werden – bitte notieren.</p>
-                    <input id="inputCloudPassOld" type="password" autocomplete="current-password" placeholder="Bisheriges Sync-Passwort" aria-label="Bisheriges Sync-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
-                    <input id="inputCloudPassNew1" type="password" autocomplete="new-password" placeholder="Neues Sync-Passwort (mind. 10 Zeichen)" aria-label="Neues Sync-Passwort" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
-                    <input id="inputCloudPassNew2" type="password" autocomplete="new-password" placeholder="Neues Sync-Passwort wiederholen" aria-label="Neues Sync-Passwort wiederholen" class="w-full px-3 py-2 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-600" />
-                    <button id="btnCloudChangePass" type="submit" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-40 disabled:pointer-events-none text-xs font-bold text-slate-950 flex items-center gap-2 transition active:scale-95"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M17 6l3 3M15 8l2 2"/></svg><span>Passwort ändern</span></button>
-                  </form>
-                </div>
-              </section>
-
-              <!-- Konto & Projekt: Projekt-ID, Anmeldung, Abmelden, Projekt entfernen -->
-              <section id="cloudStatus" class="hidden rounded-xl bg-tactical-900 border border-white/10">
-                <h3>
-                  <button type="button" class="collapse-toggle collapse-row" aria-expanded="false" aria-controls="cloudStatusBody">
-                    <span class="shrink-0 w-8 h-8 rounded-lg bg-tactical-800 flex items-center justify-center"><svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0"/></svg></span>
-                    <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-100">Konto &amp; Projekt</span><span id="cloudAccountInfo" class="block text-[11px] text-slate-400 leading-snug break-all">–</span></span>
-                    <svg class="collapse-chevron w-4 h-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-                  </button>
-                </h3>
-                <div id="cloudStatusBody" class="master-body hidden px-3 pb-3 space-y-2.5 text-xs">
-                  <div class="space-y-1.5">
-                    <div class="flex items-start justify-between gap-3">
-                      <span class="text-slate-400">Projekt</span>
-                      <span id="cloudProjectId" class="text-right font-semibold text-slate-200 break-all font-mono">–</span>
-                    </div>
-                    <div id="cloudUserRow" class="hidden flex items-start justify-between gap-3">
-                      <span class="text-slate-400">Angemeldet</span>
-                      <span id="cloudUserEmail" class="text-right font-semibold text-slate-200 break-all">–</span>
-                    </div>
-                  </div>
-                  <div class="flex flex-wrap gap-2">
-                    <button id="btnCloudSignOut" type="button" class="hidden px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Abmelden</button>
-                    <button id="btnCloudRemove" type="button" class="px-3.5 py-2 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/15 disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold text-white flex items-center gap-2 transition active:scale-95">Projekt entfernen</button>
-                  </div>
-                  <p class="text-[11px] text-slate-500">Abmelden bzw. Projekt entfernen trennt nur dieses Gerät – die Daten hier und in der Cloud bleiben erhalten.</p>
-                </div>
-              </section>
-            </div>
-
-            <p id="cloudBusy" class="hidden text-[11px] text-slate-400">Bitte warten …</p>
-            <p id="cloudError" class="hidden text-[11px] text-red-300 break-words" role="alert"></p>
+        <!-- Daten & Sicherung → Cloud-Abgleich: abgleichen, prüfen, neu aufbauen; eingerichtet wird unter „Verbindungen“ -->
+        <section id="backupCloud" class="space-y-4">
+          <div id="cloudSetup" class="hidden set-card">
+            <div><span id="cloudSetupTitle" class="set-title"></span><p id="cloudSetupText" class="set-text"></p></div>
+            <div class="flex flex-wrap gap-2"><button id="btnCloudSetup" type="button" data-settings-page="conn-cloud" class="btn-gold"></button></div>
           </div>
-          <!-- Cloud-Daten löschen und neu hochladen: nur bei eingerichteter, entsperrter Cloud (cloud.js: renderCloudSection); Rückfrage per Dialog -->
-          <div id="cleanupCloud" class="hidden p-3 rounded-xl bg-tactical-950 border border-white/10 space-y-3">
-            <div>
-              <div class="text-sm font-semibold text-slate-100">Cloud-Daten löschen und neu hochladen</div>
-              <div class="text-[11px] text-slate-400">Für einen fehlerhaften Cloud-Stand: löscht alle Datensätze in der Cloud und lädt den Stand dieses Geräts vollständig neu hoch. Sync-Passwort und Anmeldung bleiben.</div>
+          <!-- Eingerichtet: manueller und automatischer Abgleich -->
+          <div id="cloudStepReady" class="hidden space-y-4">
+            <div class="set-card">
+              <div><span class="set-title">Abgleich</span><p id="cloudSyncInfo" class="set-text">Noch nicht abgeglichen</p></div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btnCloudSync" type="button" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4M6 22v-4h4"/></svg><span>Jetzt abgleichen</span></button>
+              </div>
+              <p id="cloudSyncResult" class="hidden text-xs break-words leading-snug" role="status"></p>
             </div>
-            <button id="btnCloudReupload" type="button" class="w-full sm:w-auto py-2.5 px-3.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/35 text-red-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 010-8 5 5 0 019.6-1A4.5 4.5 0 0117 18z"/><path d="M12 16v-5m0 0l-2 2m2-2l2 2"/></svg><span>Löschen &amp; neu hochladen</span></button>
-            <p id="cleanupCloudBusy" class="hidden text-[11px] text-slate-400">Bitte warten …</p>
-            <p id="cleanupCloudError" class="hidden text-[11px] text-red-300 break-words" role="alert"></p>
+            <label class="set-list set-switch">
+              <span class="min-w-0 flex-1"><span class="set-title">Automatisch abgleichen</span><span class="set-text">Beim Öffnen, nach dem Speichern und sobald wieder Internet da ist</span></span>
+              <span class="relative shrink-0">
+                <input id="inputCloudAutoSync" type="checkbox" class="sr-only peer" checked />
+                <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 peer-focus-visible:ring-2 peer-focus-visible:ring-gold-300 transition-colors"></span>
+                <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
+              </span>
+            </label>
+            <div>
+              <h3 class="set-group">Prüfen</h3>
+              <div class="set-list">
+                <section id="backupDbCloud" class="hidden border-b border-white/10 last:border-b-0">
+                  <h3>
+                    <button type="button" class="collapse-toggle set-row" aria-expanded="false" aria-controls="backupDbCloudBody">
+                      <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M21 16l-4 4-4-4"/></svg></span>
+                      <span class="min-w-0 flex-1"><span class="set-title">Cloud-Stand prüfen</span><span class="set-sub">Dieses Gerät mit der Cloud vergleichen</span></span>
+                      <span class="collapse-summary hidden set-pill bg-white/5 border-white/10 text-slate-400"></span>
+                      <svg class="collapse-chevron set-chevron transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                  </h3>
+                  <div id="backupDbCloudBody" class="master-body hidden px-3.5 pb-3.5 space-y-3">
+                    <p class="set-text">Zeigt je Datenart, wie viele Datensätze hier und in der Cloud liegen und was der nächste Abgleich überträgt. Wurde ein Datensatz auf zwei Geräten geändert oder anderswo gelöscht, fragt dich die App vorher.</p>
+                    <div class="flex flex-wrap gap-2">
+                      <button id="btnCloudCompare" type="button" class="btn-grey"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M21 16l-4 4-4-4"/></svg><span>Jetzt prüfen</span></button>
+                    </div>
+                    <p id="dbCloudSummary" class="hidden text-xs font-semibold"></p>
+                    <div id="dbCloudTableWrap" class="hidden overflow-x-auto rounded-xl border border-white/10">
+                      <table class="w-full text-xs">
+                        <thead class="bg-tactical-950 text-slate-400">
+                          <tr>
+                            <th scope="col" class="px-2.5 py-2 text-left font-semibold">Art</th>
+                            <th scope="col" class="px-2 py-2 text-right font-semibold">Lokal</th>
+                            <th scope="col" class="px-2 py-2 text-right font-semibold">Cloud</th>
+                            <th scope="col" class="px-2 py-2 text-right font-semibold" title="Hier neuer oder nur hier – wird hochgeladen">↑ Hoch</th>
+                            <th scope="col" class="px-2.5 py-2 text-right font-semibold" title="In der Cloud neuer oder nur dort – wird heruntergeladen">↓ Herunter</th>
+                          </tr>
+                        </thead>
+                        <tbody id="dbCloudRows" class="divide-y divide-white/5 text-slate-200"></tbody>
+                      </table>
+                    </div>
+                    <p id="dbCloudChecked" class="hidden text-[11px] text-slate-500"></p>
+                    <p id="dbCloudError" class="hidden text-[11px] text-red-300 break-words" role="alert"></p>
+                  </div>
+                </section>
+              </div>
+            </div>
+            <div>
+              <h3 class="set-group">Verbindung</h3>
+              <div class="set-list">
+                <button type="button" data-settings-page="conn-cloud" class="set-row">
+                  <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 010-8 5 5 0 019.6-1A4.5 4.5 0 0117 18z"/></svg></span>
+                  <span class="min-w-0 flex-1"><span class="set-title">Cloud</span><span class="set-sub">Konto, Passwort, weiteres Gerät</span></span>
+                  <span data-hub-summary="connCloud" class="hidden set-pill bg-white/5 border-white/10 text-slate-400"></span>
+                  <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <!-- Cloud neu aufbauen: nur bei eingerichteter, entsperrter Cloud (cloud.js: renderCloudSection); Rückfrage per Dialog -->
+          <div id="cleanupCloud" class="hidden">
+            <h3 class="set-group">Fehler beheben</h3>
+            <div class="set-card">
+              <div><span class="set-title">Cloud neu aufbauen</span><p class="set-text">Löscht alle Datensätze in der Cloud und lädt die Daten dieses Geräts neu hoch. Sync-Passwort und Anmeldung bleiben.</p></div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btnCloudReupload" type="button" class="btn-red"><span>Löschen und neu hochladen</span></button>
+              </div>
+              <p id="cleanupCloudBusy" class="hidden text-xs text-slate-400">Bitte warten …</p>
+              <p id="cleanupCloudError" class="hidden text-xs text-red-300 break-words" role="alert"></p>
+            </div>
+          </div>
+          <div>
+            <h3 class="set-group">Hilfe</h3>
+            <div class="set-list">
+              <button type="button" data-settings-page="info-cloud" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Einrichten und verwenden</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
           </div>
         </section>
 

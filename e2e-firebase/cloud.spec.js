@@ -69,15 +69,16 @@ async function openApp(page, { empty = false } = {}) {
   await seedDefaultMasterData(page);
 }
 
+// Verbindung zur Cloud (Einrichtung); abgeglichen wird auf der Seite „cloud“
 async function openCloud(page, options) {
   await openApp(page, options);
-  await gotoSettingsPage(page, 'cloud');
+  await gotoSettingsPage(page, 'conn-cloud');
 }
 
 // Einstellungen: Unterseite öffnen (Bezeichnungen wie openSettingsPage), von der Startseite, der Übersicht oder einer anderen Unterseite aus;
 // ist sie schon offen, bleibt sie, wie sie ist (Zustand der Unterpunkte)
 const SETTINGS_SECTION = {
-  features: 'backupFeatures', home: 'settingsHome', data: 'settingsData', cloud: 'backupCloud', github: 'settingsGithub',
+  features: 'backupFeatures', home: 'settingsHome', data: 'settingsData', cloud: 'backupCloud', github: 'settingsGithub', 'conn-cloud': 'connCloud', 'conn-github': 'connGithub',
   device: 'backupDevice', restore: 'settingsRestore', trash: 'backupTrash', share: 'settingsShare'
 };
 async function gotoSettingsPage(page, key) {
@@ -88,8 +89,9 @@ async function gotoSettingsPage(page, key) {
 // Kurzinfo der Zeile „Cloud-Abgleich“ unter Daten & Sicherung (auf der Cloud-Seite selbst verdeckt)
 const summary = (page) => page.locator('#settingsRow-cloud [data-hub-summary]');
 
-// Menüpunkt der Cloud-Seite aufklappen (Cloud-Stand prüfen, Sync-Passwort ändern, Konto & Projekt starten zugeklappt)
+// Menüpunkt aufklappen (starten zugeklappt): Cloud-Stand prüfen beim Cloud-Abgleich, Sync-Passwort und Konto bei der Verbindung
 async function expandCloudItem(page, id) {
+  if (['cloudPassword', 'cloudStatus'].includes(id)) await gotoSettingsPage(page, 'conn-cloud');
   if (await page.locator(`#${id}Body`).isHidden()) await page.click(`[aria-controls="${id}Body"]`);
   await expect(page.locator(`#${id}Body`)).toBeVisible();
 }
@@ -169,6 +171,8 @@ test('Einrichtung: Konfiguration, Anmeldung, Regeln, Sync-Passwort; zweites Ger�
   // Nach dem Neuladen weiterhin eingerichtet (Anmeldung und Schlüssel bleiben auf dem Gerät)
   await openCloud(page);
   await expect(summary(page)).toHaveText(/^heute |^Eingerichtet$/);
+  await expect(page.locator('#cloudConnected')).toBeVisible();
+  await gotoSettingsPage(page, 'cloud');
   await expect(page.locator('#cloudStepReady')).toBeVisible();
 
   // Zweites Gerät: gleiches Projekt und Benutzer → Sync-Passwort eingeben
@@ -380,7 +384,8 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   await expect(syncResult(page)).toHaveText('1 hochgeladen');
 
   // Automatisch aus: Speichern bleibt lokal
-  await page.locator('#inputCloudAutoSync').uncheck();
+  await page.locator('label:has(#inputCloudAutoSync)').click(); // Schiebeschalter
+  await expect(page.locator('#inputCloudAutoSync')).not.toBeChecked();
   await captureAndSave(page, ['7']);
   await page.click('#btnHeaderHome');
   await gotoSettingsPage(page, 'cloud');
@@ -389,7 +394,8 @@ test('Abgleich: automatisch hochladen, zweites Gerät holt die Daten, Löschung 
   expect(await sessionDocs(uid)).toHaveLength(2);
 
   // Wieder an → holt es sofort nach; neu laden: Abgleich beim Start
-  await page.locator('#inputCloudAutoSync').check();
+  await page.locator('label:has(#inputCloudAutoSync)').click(); // Schiebeschalter
+  await expect(page.locator('#inputCloudAutoSync')).toBeChecked();
   await expect(page.locator('#cloudSyncInfo')).not.toContainText('ausstehend', { timeout: 15000 });
   expect(await sessionDocs(uid)).toHaveLength(3);
   await page.reload();
@@ -703,7 +709,7 @@ test('MantisX: IDs gelöschter Einträge kommen auf alle Geräte – CSV-Import 
   await page3.setInputFiles('#inputMantisCsv', mantisFiles());
   await expect(page3.locator('#mantisImportHint')).toContainText('Vorschau: 2 neu');
   await expect(page3.locator('#btnMantisImport')).toBeEnabled();
-  await gotoSettingsPage(page3, 'cloud');
+  await gotoSettingsPage(page3, 'conn-cloud');
   await enterConfigAndSignIn(page3, email);
   await page3.fill('#inputCloudPassUnlock', SYNC_PASSWORD);
   await page3.click('#btnCloudUnlock');
@@ -994,7 +1000,7 @@ test('Beide geändert / in der Cloud gelöscht: nichts wird automatisch entschie
   await context2.close();
 });
 
-test('Cloud-Daten löschen und neu hochladen: Altlasten verschwinden, der Stand dieses Geräts liegt vollständig in der Cloud', async ({ page }) => {
+test('Cloud neu aufbauen: Altlasten verschwinden, der Stand dieses Geräts liegt vollständig in der Cloud', async ({ page }) => {
   const email = `neu-hochladen-${Date.now()}@example.com`;
   const uid = await createUser(email);
   await openApp(page);
@@ -1016,7 +1022,7 @@ test('Cloud-Daten löschen und neu hochladen: Altlasten verschwinden, der Stand 
 
   // Cloud-Daten löschen steht unten auf der Cloud-Seite (nur bei eingerichteter Cloud)
   await gotoSettingsPage(page, 'cloud');
-  await expect(page.locator('#cleanupCloud')).toContainText('Cloud-Daten löschen und neu hochladen');
+  await expect(page.locator('#cleanupCloud')).toContainText('Cloud neu aufbauen');
   await page.click('#btnCloudReupload');
   await expect(page.locator('#confirmMessage')).toContainText('Alle Datensätze in der Cloud werden gelöscht');
   await page.click('#btnConfirmOk');
@@ -1037,6 +1043,7 @@ test('Weiteres Gerät verbinden: Link/QR vom eingerichteten Gerät, zweites Ger�
   await setUpDevice(page, email, { first: true });
 
   // Gerät A: Link und QR-Code (kein Passwort, keine Daten im Link)
+  await gotoSettingsPage(page, 'conn-cloud');
   await page.click('#btnCloudDeviceLink');
   await expect(page.locator('#deviceLinkModal')).toBeVisible();
   await expect(page.locator('#deviceLinkQr svg')).toBeVisible();
@@ -1205,6 +1212,8 @@ test('Demo-Daten geladen: Verbinden ist gesperrt (Einstellungen, Geräte-Link), 
 
   await gotoSettingsPage(page, 'cloud');
   await expect(summary(page)).toHaveText('Gesperrt (Demo-Daten)');
+  await expect(page.locator('#btnCloudSetup')).toBeHidden();
+  await gotoSettingsPage(page, 'conn-cloud');
   await expect(page.locator('#cloudDemoLocked')).toBeVisible();
   await expect(page.locator('#cloudStepConfig')).toBeHidden();
   // Geräte-Link bei offener App: keine Rückfrage, nur der Hinweis
@@ -1219,6 +1228,7 @@ test('Demo-Daten geladen: Verbinden ist gesperrt (Einstellungen, Geräte-Link), 
   await expect(page.locator('#homeWelcome')).toBeVisible();
   await startEmpty(page);
   await gotoSettingsPage(page, 'cloud');
+  await page.click('#btnCloudSetup');
   await expect(page.locator('#cloudStepConfig')).toBeVisible();
 });
 
@@ -1234,8 +1244,10 @@ test('GitHub-Ablage: Backup mit dem Sync-Schlüssel; auf einem Gerät ohne Cloud
   await expect(page.locator('#cloudStepRules')).toBeVisible();
 
   // Cloud begonnen, aber noch kein Sync-Passwort: kein zweites Passwort anbieten
-  await gotoSettingsPage(page, 'github');
+  await gotoSettingsPage(page, 'conn-github');
   await connectGithub(page, fake);
+  await expect(page.locator('#githubStatus')).toHaveText('Verbunden · privat');
+  await gotoSettingsPage(page, 'github');
   await expect(page.locator('#githubBackupCloudLocked')).toBeVisible();
   await expect(page.locator('#githubBackupPassword')).toBeHidden();
   await page.click('#btnGithubToCloud');
@@ -1263,9 +1275,13 @@ test('GitHub-Ablage: Backup mit dem Sync-Schlüssel; auf einem Gerät ohne Cloud
   const page2 = await context2.newPage();
   await openApp(page2, { empty: true });
   await useGithubFake(page2, fake);
-  await gotoSettingsPage(page2, 'github');
+  await gotoSettingsPage(page2, 'conn-github');
   await connectGithub(page2, fake);
+  await expect(page2.locator('#githubCloud')).toBeVisible();
+  await gotoSettingsPage(page2, 'github');
+  await page2.click('#btnBackupFinish'); // erst die angebotene Cloud: einrichten oder überspringen
   await page2.click('#btnGithubCloudSkip'); // das Backup öffnet auch ohne Firebase
+  await expect(page2.locator('#settingsPageTitle')).toHaveText('GitHub-Backup');
   await page2.fill('#inputGithubBackupPass', SYNC_PASSWORD);
   await page2.click('#btnGithubBackupPassword');
   await expect(page2.locator('#githubBackupMessage')).toHaveText('Das Passwort ist falsch.');
@@ -1288,7 +1304,7 @@ test('Früherer Stand „Alles wie damals“: gilt nach dem Abgleich auch auf de
   await captureAndSave(page, ['9', 'T']);
   await setUpDevice(page, email, { first: true });
   await expect(syncResult(page)).toContainText('hochgeladen');
-  await gotoSettingsPage(page, 'github');
+  await gotoSettingsPage(page, 'conn-github');
   await connectGithub(page, fake);
   await expect(page.locator('#githubStatus')).toHaveText('Verbunden · privat');
   await gotoSettingsPage(page, 'data');
@@ -1350,7 +1366,7 @@ test('Neues Gerät über die GitHub-Ablage: Projekt aus dem Repo, Zugangsdaten e
   await captureAndSave(page, ['9', 'T']);
   await setUpDevice(page, email, { first: true });
   await expect(syncResult(page)).toContainText('hochgeladen');
-  await gotoSettingsPage(page, 'github');
+  await gotoSettingsPage(page, 'conn-github');
   await connectGithub(page, fake);
   await expect(page.locator('#githubStatus')).toHaveText('Verbunden · privat');
   await expect(page.locator('#githubCloud')).toBeHidden();
@@ -1362,7 +1378,7 @@ test('Neues Gerät über die GitHub-Ablage: Projekt aus dem Repo, Zugangsdaten e
   const page2 = await context2.newPage();
   await openApp(page2, { empty: true });
   await useGithubFake(page2, fake);
-  await gotoSettingsPage(page2, 'github');
+  await gotoSettingsPage(page2, 'conn-github');
   await connectGithub(page2, fake);
   await expect(page2.locator('#githubCloud')).toBeVisible();
   await expect(page2.locator('#githubBackup')).toBeHidden();
@@ -1384,9 +1400,10 @@ test('Neues Gerät über die GitHub-Ablage: Projekt aus dem Repo, Zugangsdaten e
   await expect(page2.locator('#githubCloudDoneBackup')).toContainText('sichert von selbst');
   await expect(page2.locator('#githubCloudDoneCalendar')).toBeHidden(); // Termine nicht eingeschaltet
   await expect(page2.locator('#githubCloud')).toBeHidden();
-  await expect(page2.locator('#githubBackupReady')).toBeVisible(); // Schlüssel kommt aus der Cloud, kein weiteres Passwort
   await expect(page2.locator('#inputGithubCloudPass')).toHaveValue('');
   await page2.click('#btnGithubCloudHome');
   await expect(page2.locator('#viewHome')).toBeVisible();
+  await gotoSettingsPage(page2, 'github');
+  await expect(page2.locator('#githubBackupReady')).toBeVisible(); // Schlüssel kommt aus der Cloud, kein weiteres Passwort
   await context2.close();
 });

@@ -16,7 +16,7 @@ export function describeDataStatus({ reminder, lastBackupAt = '', entries = 0, g
   }
   if (github !== 'off' && (problem || (github === 'ready' && reminder.due))) {
     // ohne dauerhaften Fehler hilft ein neuer Versuch: „Jetzt sichern“ bleibt
-    return { tone: 'warn', title: 'Backup klappt nicht', text: problem || reminder.reason, pill: 'Bitte prüfen', fix: problem ? { label: 'Beheben', page: 'github' } : null };
+    return { tone: 'warn', title: 'Backup klappt nicht', text: problem || reminder.reason, pill: 'Bitte prüfen', fix: problem ? { label: 'Beheben', page: 'conn-github' } : null };
   }
   if (github === 'locked') {
     return {

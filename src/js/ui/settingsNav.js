@@ -7,13 +7,16 @@ import { renderBackupStatus } from './backup.js';
 import { renderAppointmentSettings } from './appointments.js';
 import { renderCloudSection } from './cloud.js';
 import { setSectionOpen } from './collapsible.js';
+import { renderConnectionSummaries } from './connections.js';
 import { renderDataPage, renderDataStatus } from './dataPage.js';
 import { renderDbCounts, renderDbSections } from './dbView.js';
 import { renderDemoImport } from './demo.js';
 import { byId } from './dom.js';
-import { renderGithubPage } from './githubPage.js';
+import { renderGithubCalendar } from './githubCalendar.js';
+import { openGithubConnection, renderGithubPage } from './githubPage.js';
 import { bindHomeOptions, renderHomeOptions } from './homeOptions.js';
 import { registerView, switchView } from './router.js';
+import { forgetOrigin, openSettings, settingsOrigin } from './settingsLink.js';
 import { renderImportUndo } from './importUndo.js';
 import { openRestorePage, renderRestorePage } from './restorePage.js';
 import { renderLaserImport, renderMantisImport } from './mantisImport.js';
@@ -35,7 +38,7 @@ const renderLaserFeature = () => { renderFeatureToggles(); renderLaserImport(); 
 const SETTINGS_PAGES = {
   features: { section: 'backupFeatures', title: 'Funktionen', render: [renderBallisticsFeature, renderAppointmentSettings, renderMantisImport, renderLaserImport] },
   'feature-ballistics': { section: 'featureBallistics', title: 'Ballistik', parent: 'features', render: [renderBallisticsFeature] },
-  'feature-appointments': { section: 'featureAppointments', title: 'Termine', parent: 'features', render: [renderAppointmentSettings] },
+  'feature-appointments': { section: 'featureAppointments', title: 'Termine', parent: 'features', render: [renderAppointmentSettings, renderGithubCalendar] },
   'feature-ki': { section: 'featureKi', title: 'KI-Trefferauswertung', parent: 'features', render: [] },
   'feature-mantis': { section: 'featureMantis', title: 'MantisX', parent: 'features', render: [renderMantisFeature] },
   'feature-laser': { section: 'featureLaser', title: 'Laser Academy', parent: 'features', render: [renderLaserFeature] },
@@ -47,9 +50,13 @@ const SETTINGS_PAGES = {
   trash: { section: 'backupTrash', title: 'Papierkorb', parent: 'restore', render: [renderTrashSection] },
   device: { section: 'backupDevice', title: 'Dieses Gerät', parent: 'data', render: [renderDbCounts, renderDbSections, renderStorageStatus] },
   cloud: { section: 'backupCloud', title: 'Cloud-Abgleich', parent: 'data', render: [renderCloudSection] },
-  github: { section: 'settingsGithub', title: 'GitHub', parent: 'data', render: [renderGithubPage] },
+  github: { section: 'settingsGithub', title: 'GitHub-Backup', parent: 'data', render: [renderGithubPage] },
   file: { section: 'backupJson', title: 'Datei', parent: 'data', render: [renderBackupStatus] },
   share: { section: 'settingsShare', title: 'Weitergeben und laden', parent: 'data', render: [renderShareSelection, renderDemoImport] },
+  // Verbindungen (Nutzer 2026-12-29): Dienste einmal einrichten; verwendet werden sie unter github, cloud und feature-appointments
+  connections: { section: 'settingsConnections', title: 'Verbindungen', render: [renderCloudSection, renderConnectionSummaries] },
+  'conn-github': { section: 'connGithub', title: 'GitHub', parent: 'connections', anywhere: true, render: [renderGithubPage, renderGithubCalendar], opened: openGithubConnection },
+  'conn-cloud': { section: 'connCloud', title: 'Cloud', parent: 'connections', anywhere: true, render: [renderCloudSection] },
   about: { section: 'aboutCard', title: 'Über die App', render: [renderAboutCard] },
   // Hilfe (src/views/help.html): Anleitungen und Schnittstellen. anywhere: von mehreren Stellen erreichbar, „Zurück“ führt dorthin, woher man kam
   'info-ballistics': { section: 'settingsInfoBallistics', title: 'Anleitung: Ballistik', parent: 'feature-ballistics', render: [] },
@@ -60,6 +67,9 @@ const SETTINGS_PAGES = {
   'info-cards': { section: 'settingsInfoCards', title: 'Anleitung: Scheibenkarten', anywhere: true, render: [] },
   'info-appointments': { section: 'settingsInfoAppointments', title: 'Anleitung: Termine', parent: 'feature-appointments', render: [] },
   'info-ki': { section: 'settingsInfoKi', title: 'Anleitung: KI-Trefferauswertung', parent: 'feature-ki', render: [] },
+  'info-connections': { section: 'settingsInfoConnections', title: 'Anleitung: Verbindungen', parent: 'connections', render: [] },
+  'info-github': { section: 'settingsInfoGithub', title: 'Anleitung: GitHub', parent: 'conn-github', anywhere: true, render: [] },
+  'info-cloud': { section: 'settingsInfoCloud', title: 'Anleitung: Cloud', parent: 'conn-cloud', anywhere: true, render: [] },
   api: { section: 'apiOverview', title: 'Schnittstellen', parent: 'about', render: [] },
   'api-shot': { section: 'apiShot', title: 'Treffer-Link', parent: 'api', anywhere: true, render: [] },
   'api-watch': { section: 'apiWatch', title: 'Uhr-Link', parent: 'api', anywhere: true, render: [] },
@@ -69,11 +79,8 @@ const SETTINGS_PAGES = {
   'api-csv': { section: 'apiCsv', title: 'CSV-Dateien', parent: 'api', anywhere: true, render: [] }
 };
 
-// Seiten mit anywhere: Ansicht, von der aus sie zuletzt geöffnet wurden (Name für switchView)
-const cameFrom = new Map();
-
-// Übersicht: Kurzinfos (Pillen) der Zeilen Daten & Sicherung, Über die App (setSectionSummary)
-const HUB_RENDER = [renderDataStatus, renderAboutCard];
+// Übersicht: Kurzinfos (Pillen) der Zeilen Daten & Sicherung, Verbindungen, Über die App (setSectionSummary)
+const HUB_RENDER = [renderDataStatus, renderConnectionSummaries, renderAboutCard];
 
 // Offene Seite (bzw. Übersicht) neu zeichnen
 export function renderBackupView() {
@@ -82,9 +89,9 @@ export function renderBackupView() {
 }
 
 // Ziel des Zurück-Knopfs einer Unterseite (Name für switchView)
-export function settingsBackTarget(page = store.settingsPage) {
-  if (cameFrom.has(page)) return cameFrom.get(page);
-  const parent = SETTINGS_PAGES[page]?.parent;
+function settingsBackTarget(page) {
+  const { anywhere = false, parent = '' } = SETTINGS_PAGES[page] || {};
+  if (anywhere && settingsOrigin(page)) return settingsOrigin(page);
   return parent ? `backup:${parent}` : 'backup';
 }
 
@@ -101,12 +108,6 @@ export function applySettingsPage(page) {
   current?.opened?.();
 }
 
-function openFrom(page) {
-  const { activeView, settingsPage } = store;
-  if (SETTINGS_PAGES[page]?.anywhere) cameFrom.set(page, activeView === 'backup' ? `backup:${settingsPage}` : activeView);
-  switchView(`backup:${page}`);
-}
-
 export function bindSettingsNav() {
   bindHomeOptions();
   registerView('backup', {
@@ -114,6 +115,11 @@ export function bindSettingsNav() {
     open: (page) => { applySettingsPage(page); renderBackupView(); },
     page: (name) => (SETTINGS_PAGES[name] ? name : null)
   });
-  document.querySelectorAll('[data-settings-page]').forEach(el => el.addEventListener('click', () => openFrom(el.dataset.settingsPage)));
-  byId('btnSettingsBack').addEventListener('click', () => switchView(settingsBackTarget()));
+  document.querySelectorAll('[data-settings-page]').forEach(el => el.addEventListener('click', () => openSettings(el.dataset.settingsPage)));
+  byId('btnSettingsBack').addEventListener('click', () => {
+    const page = store.settingsPage;
+    const target = settingsBackTarget(page);
+    forgetOrigin(page);
+    switchView(target);
+  });
 }

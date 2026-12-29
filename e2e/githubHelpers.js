@@ -15,7 +15,7 @@ export async function useGithubFake(page, fake) {
   await page.evaluate(install);
 }
 
-// Seite Einstellungen → GitHub-Ablage ist offen
+// Seite Einstellungen → Verbindungen → GitHub ist offen
 export async function connectGithub(page, { repo, token }) {
   await page.fill('#inputGithubRepo', repo);
   await page.fill('#inputGithubToken', token);

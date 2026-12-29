@@ -1,7 +1,7 @@
 # Cloud-Abgleich: Anleitung (eigenes Firebase-Projekt)
 
 > **Stand 2026-12-12:** Einrichtung, „Jetzt abgleichen“, automatischer Abgleich, „Sync-Passwort ändern“ und
-> „Cloud-Daten löschen und neu hochladen“ sind in der App verfügbar (Abschnitt „Pflege“ unten), ebenso
+> „Cloud neu aufbauen“ sind in der App verfügbar (Abschnitt „Pflege“ unten), ebenso
 > „Weiteres Gerät verbinden“ per Link/QR-Code (Abschnitt 8). Technik: [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md).
 
 Mit einem eigenen, kostenlosen Firebase-Projekt (Google) gleicht das Schießtagebuch Handy und PC ab und
@@ -41,7 +41,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
    (Später wieder zu finden unter Projekteinstellungen → Allgemein → Meine Apps – dort holst du ihn auch für weitere Geräte.)
 
 ## 5. In der App verbinden
-1. Schießtagebuch → **Einstellungen → Daten & Sicherung → Cloud-Abgleich** öffnen →
+1. Schießtagebuch → **Einstellungen → Verbindungen → Cloud** öffnen →
    Konfiguration einfügen → **Übernehmen**.
    Die App prüft den Block sofort (Pflicht: `apiKey`, `authDomain`, `projectId`, `appId`; JSON oder JavaScript).
 2. Mit E-Mail und **Anmelde-Passwort** aus Schritt 2 anmelden.
@@ -54,7 +54,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
    aufgebaute, verschlüsselte Datensätze, die neuer sind als der Stand in der Cloud.
 
 ## 7. Sync-Passwort festlegen
-- Zweimal eingeben → **Festlegen**. Danach zeigt der Abschnitt „Eingerichtet“ und den Knopf **Jetzt abgleichen**;
+- Zweimal eingeben → **Festlegen**. Danach öffnet die App **Daten & Sicherung → Cloud-Abgleich** mit dem Knopf **Jetzt abgleichen**;
   bei eingeschaltetem „Automatisch abgleichen“ startet der erste Abgleich sofort.
 - Mindestens 10 Zeichen, **anders** als das Anmelde-Passwort.
 - **Gut aufbewahren** (z. B. Passwort-Manager): Es kann **nicht** zurückgesetzt werden – auch nicht von Google.
@@ -63,7 +63,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 ## 8. Weiteres Gerät verbinden
 
 **Am einfachsten per Link/QR-Code:**
-1. Am eingerichteten Gerät: **Einstellungen → Daten & Sicherung → Cloud-Abgleich → Weiteres Gerät verbinden** (QR-Code,
+1. Am eingerichteten Gerät: **Einstellungen → Verbindungen → Cloud → Weiteres Gerät verbinden** (QR-Code,
    Link kopieren oder teilen). Der Link enthält nur die Projekt-Konfiguration – **kein** Anmelde- oder Sync-Passwort und keine Daten.
 2. Am zweiten Gerät den QR-Code mit der Kamera scannen bzw. den Link öffnen und **Verbinden** bestätigen (die App
    fragt immer nach und nennt das Projekt – nur bestätigen, wenn du den Link selbst erzeugt hast). Ist das Gerät schon
@@ -77,7 +77,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 
 **Oder von Hand:**
 1. Am zweiten Gerät die App über die GitHub-Seite öffnen (am Handy am besten installieren, siehe README).
-2. **Einstellungen → Daten & Sicherung → Cloud-Abgleich** → dieselbe Konfiguration einfügen (aus der Firebase-Konsole, Schritt 4) →
+2. **Einstellungen → Verbindungen → Cloud** → dieselbe Konfiguration einfügen (aus der Firebase-Konsole, Schritt 4) →
    mit **demselben** Benutzer anmelden. Die Regeln sind schon gesetzt, die App prüft sie selbst.
 3. Die App fragt nach dem **Sync-Passwort** → **Entsperren**.
 4. Liegen auf diesem Gerät **und** in der Cloud verschiedene Daten, wartet der Abgleich: **„Jetzt abgleichen“** zeigt
@@ -86,7 +86,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 
 ## Im Alltag
 
-**Wolke oben rechts** (erscheint, sobald die Cloud verbunden ist; Tippen öffnet Einstellungen → Cloud-Abgleich):
+**Wolke oben rechts** (erscheint, sobald die Cloud verbunden ist; Tippen öffnet Daten & Sicherung → Cloud-Abgleich, vor dem Ende der Einrichtung Verbindungen → Cloud):
 
 | Farbe | Bedeutung |
 |---|---|
@@ -95,7 +95,7 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 | Rot | du bist gefragt: Datensätze warten auf deine Entscheidung („Jetzt abgleichen“), Einrichtung nicht abgeschlossen (z. B. neu anmelden/entsperren) oder der letzte Abgleich meldete einen Hinweis/Fehler – Text im Abschnitt „Cloud-Abgleich“ |
 | Grau, durchgestrichen | offline bzw. Cloud nicht erreichbar (normal – der Abgleich folgt automatisch) |
 
-**Automatisch abgleichen** (Häkchen im Abschnitt, Standard: an, gilt je Gerät):
+**Automatisch abgleichen** (Schalter auf der Seite „Cloud-Abgleich“, Standard: an, gilt je Gerät):
 
 | Wann | Was passiert |
 |---|---|
@@ -187,15 +187,15 @@ gespeicherte HTML-Datei (dort ist der Abschnitt ausgeblendet).
 
 ## Pflege (im eingerichteten Zustand)
 
-Beides unter Einstellungen → Daten & Sicherung → Cloud-Abgleich: „Sync-Passwort ändern“ als Menüpunkt unter „Jetzt abgleichen“,
-„Cloud-Daten löschen und neu hochladen“ ganz unten.
+„Sync-Passwort ändern“ steht unter Einstellungen → Verbindungen → Cloud, „Cloud neu aufbauen“ unter Einstellungen →
+Daten & Sicherung → Cloud-Abgleich ganz unten.
 
 - **Sync-Passwort ändern:** bisheriges Passwort, neues Passwort (mind. 10 Zeichen) und Wiederholung eingeben. Die
   Datensätze bleiben unverändert – nur der Datenschlüssel wird mit dem neuen Passwort neu verpackt. Andere Geräte
   bleiben entsperrt und brauchen das neue Passwort erst, wenn sie neu entsperrt werden (z. B. nach Abmelden). Das
   Passwort lässt sich auch hier nicht zurücksetzen. Wurde es inzwischen auf einem anderen Gerät geändert, erscheint
   ein Hinweis – dann erneut versuchen.
-- **Cloud-Daten löschen und neu hochladen:** für einen fehlerhaften Cloud-Stand. Löscht **alle Datensätze in der
+- **Cloud neu aufbauen:** für einen fehlerhaften Cloud-Stand. Löscht **alle Datensätze in der
   Cloud** und lädt danach den Stand **dieses Geräts** vollständig neu hoch. Sync-Passwort und Anmeldung bleiben.
   Was nur in der Cloud oder auf einem anderen Gerät liegt und hier fehlt, ist weg, bis das andere Gerät es beim
   nächsten Abgleich wieder hochlädt – deshalb am besten auf dem Gerät mit dem vollständigsten Stand ausführen, vorher

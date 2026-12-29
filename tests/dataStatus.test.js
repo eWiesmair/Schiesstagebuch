@@ -24,7 +24,7 @@ describe('describeDataStatus', () => {
     expect(status({ reminder: due })).toMatchObject({ tone: 'warn', title: 'Backup fällig', text: due.reason, fix: null });
   });
   it('GitHub: dauerhafter Fehler führt zur Verbindung, sonst bleibt „Jetzt sichern“', () => {
-    expect(status({ github: 'ready', problem: 'Schlüssel abgelaufen' })).toMatchObject({ title: 'Backup klappt nicht', text: 'Schlüssel abgelaufen', fix: { page: 'github' } });
+    expect(status({ github: 'ready', problem: 'Schlüssel abgelaufen' })).toMatchObject({ title: 'Backup klappt nicht', text: 'Schlüssel abgelaufen', fix: { page: 'conn-github' } });
     expect(status({ github: 'ready', reminder: due })).toMatchObject({ title: 'Backup klappt nicht', text: due.reason, fix: null });
     expect(status({ github: 'locked' })).toMatchObject({ tone: 'warn', title: 'Backup noch nicht fertig', fix: { page: 'github' } });
     expect(status({ github: 'off', problem: 'Schlüssel abgelaufen' }).title).toBe('Alles gesichert'); // Backup dort ausgeschaltet

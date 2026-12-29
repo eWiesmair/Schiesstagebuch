@@ -42,14 +42,16 @@
   .set-text { @apply block text-xs text-slate-400 leading-snug; }
   .set-pill { @apply shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-semibold; }
   .set-chevron { @apply w-4 h-4 shrink-0 text-slate-400; }
-  /* Knöpfe: Hauptknopf gold mit Symbol, alle anderen grau ohne Symbol; gleiche Höhe */
-  .btn-gold, .btn-grey { @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl text-xs transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none; }
+  /* Knöpfe: Hauptknopf gold mit Symbol, alle anderen grau ohne Symbol, rot für Trennen und Löschen; gleiche Höhe */
+  .btn-gold, .btn-grey, .btn-red { @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl text-xs transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none; }
   .btn-gold { @apply bg-gold-500 hover:bg-gold-400 font-bold text-slate-950; }
+  .btn-red { @apply bg-red-500/10 hover:bg-red-500/20 border border-red-500/35 font-bold text-red-300; }
   .btn-grey { @apply bg-tactical-800 hover:bg-tactical-700 border border-white/15 font-semibold text-white; }
   /* Hilfeseiten (views/help.html): nur Karten mit h3, p, Listen, dl (Angabe – Bedeutung) und code */
   .help-page { @apply space-y-3 max-w-3xl; }
   .help-page .set-card { @apply text-sm text-slate-300 leading-relaxed; }
   .help-page .set-card h3 { @apply text-base font-bold text-white; }
+  .help-page a { @apply font-semibold text-gold-300 underline; }
   .help-page ol, .help-page ul { @apply pl-5 space-y-1.5; }
   .help-page ol { @apply list-decimal; }
   .help-page ul { @apply list-disc; }

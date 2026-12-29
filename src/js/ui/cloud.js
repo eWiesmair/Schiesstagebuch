@@ -1,4 +1,4 @@
-// Cloud-Abgleich (eigenes Firebase-Projekt): Einrichtung in den Einstellungen (intern „backup“).
+// Cloud (eigenes Firebase-Projekt): Einrichtung unter Einstellungen → Verbindungen → Cloud, Seite „Cloud-Abgleich“ unter Daten & Sicherung.
 // Schritte: Konfiguration → Anmelden → Sicherheitsregeln → Sync-Passwort → eingerichtet (dann Abgleich, ui/cloudSync.js).
 // Siehe docs/Firebase-Sync-Konzept.md und docs/Firebase-Einrichtung.md.
 import { buildRules } from '../core/cloudRules.js';
@@ -20,13 +20,15 @@ import {
 } from './cloudSync.js';
 import { bindDbViewEvents, renderDbSections } from './dbView.js';
 import { setSectionSummary } from './collapsible.js';
+import { renderConnectionSummaries } from './connections.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { renderHeaderHints } from './headerHints.js';
+import { switchView } from './router.js';
 import { store } from '../store.js';
 
 const SECTION = 'backupCloud'; // Seite „Cloud-Abgleich“ und ihre Zeile unter „Daten & Sicherung“
-const STEP_PANELS = { config: 'cloudStepConfig', login: 'cloudStepLogin', rules: 'cloudStepRules', create: 'cloudStepCreate', unlock: 'cloudStepUnlock', ready: 'cloudStepReady' };
+const STEP_PANELS = { config: 'cloudStepConfig', login: 'cloudStepLogin', rules: 'cloudStepRules', create: 'cloudStepCreate', unlock: 'cloudStepUnlock' };
 
 const cloud = {
   config: null,     // Konfiguration des eigenen Projekts
@@ -132,14 +134,19 @@ export function renderCloudSection() {
   for (const [name, id] of Object.entries(STEP_PANELS)) byId(id).classList.toggle('hidden', step !== name || demo);
   byId('cloudDemoLocked').classList.toggle('hidden', !demo);
 
-  // Einführung nur bis zur Einrichtung; Menüpunkte (Gerät verbinden, Konto & Projekt) sobald ein Projekt hinterlegt ist,
-  // Cloud-Stand prüfen und Sync-Passwort ändern erst im eingerichteten Zustand
+  // Einführung nur vor dem ersten Schritt; Menüpunkte (Gerät verbinden, Konto und Projekt) sobald ein Projekt hinterlegt ist,
+  // Sync-Passwort ändern erst im eingerichteten Zustand
+  const ready = step === 'ready';
   const showStatus = step !== 'unavailable' && Boolean(cloud.config);
-  byId('cloudIntro').classList.toggle('hidden', step === 'ready' || demo);
+  byId('cloudIntro').classList.toggle('hidden', step !== 'config' || demo);
+  byId('cloudConnected').classList.toggle('hidden', !ready);
+  byId('cloudUses').classList.toggle('hidden', !ready);
+  byId('cloudStepReady').classList.toggle('hidden', !ready);
+  renderCloudSetupCard(step, demo);
   byId('cloudMenu').classList.toggle('hidden', !showStatus);
   byId('cloudStatus').classList.toggle('hidden', !showStatus);
-  byId('backupDbCloud').classList.toggle('hidden', step !== 'ready');
-  byId('cloudPassword').classList.toggle('hidden', step !== 'ready');
+  byId('backupDbCloud').classList.toggle('hidden', !ready);
+  byId('cloudPassword').classList.toggle('hidden', !ready);
   const userLabel = cloud.user ? (cloud.user.email || cloud.user.uid) : '';
   byId('cloudProjectId').textContent = cloud.config ? cloud.config.projectId : '–';
   byId('cloudUserRow').classList.toggle('hidden', !cloud.user);
@@ -154,7 +161,10 @@ export function renderCloudSection() {
   }
 
   const waiting = cloud.busy || Boolean(cloud.connecting);
-  byId('cloudBusy').classList.toggle('hidden', !waiting || step === 'unavailable');
+  const showBusy = waiting && step !== 'unavailable';
+  byId('cloudBusy').classList.toggle('hidden', !showBusy);
+  byId('cloudFeedback').classList.toggle('hidden', !showBusy && !cloud.error);
+  byId('cloudFeedback').classList.toggle('order-last', ready); // eingerichtet: Meldungen betreffen die Punkte unter „Verwalten“
   byId('cleanupCloud').classList.toggle('hidden', step !== 'ready');
   byId('cleanupCloudBusy').classList.toggle('hidden', !waiting || step !== 'ready');
   for (const id of ['btnCloudConfigSave', 'btnCloudSignIn', 'btnCloudCheckRules', 'btnCloudCreateKey', 'btnCloudUnlock', 'btnCloudSignOut', 'btnCloudRemove', 'btnCloudChangePass']) {
@@ -164,8 +174,24 @@ export function renderCloudSection() {
   byId('cloudError').classList.toggle('hidden', !cloud.error);
   byId('cleanupCloudError').textContent = cloud.error;
   byId('cleanupCloudError').classList.toggle('hidden', !cloud.error);
+  store.cloudStep = step;
+  renderConnectionSummaries();
   renderCloudSyncPanel(cloud.busy);
   renderDbSections();
+}
+
+// Seite „Cloud-Abgleich“, solange nichts abzugleichen ist: warum, und der Weg zur Einrichtung
+function renderCloudSetupCard(step, demo) {
+  const [title, text, action] = step === 'unavailable'
+    ? ['Hier nicht verfügbar', 'Als lokal geöffnete HTML-Datei kann die App nicht abgleichen. Öffne die Webseite oder die installierte App.', '']
+    : demo ? ['Gesperrt', 'Solange Demo-Daten geladen sind, gibt es keinen Abgleich. Entfernen kannst du sie auf der Startseite.', '']
+      : step === 'config' ? ['Noch nicht verbunden', 'Die Cloud hält dein Tagebuch auf Handy und PC gleich. Alle Daten werden vorher auf diesem Gerät verschlüsselt.', 'Cloud verbinden']
+        : ['Einrichtung nicht abgeschlossen', `Nächster Schritt: ${describeCloudStep(step).text}.`, 'Weiter einrichten'];
+  byId('cloudSetup').classList.toggle('hidden', step === 'ready');
+  byId('cloudSetupTitle').textContent = title;
+  byId('cloudSetupText').textContent = text;
+  byId('btnCloudSetup').textContent = action;
+  byId('btnCloudSetup').classList.toggle('hidden', !action);
 }
 
 /* ---------- Aktionen ---------- */
@@ -219,6 +245,12 @@ async function storeLocalKey(key) {
   cloud.localKey = localKey;
 }
 
+// Einrichtung abgeschlossen: weiter zum Cloud-Abgleich, dort steht das Ergebnis des ersten Abgleichs
+function startFirstSync() {
+  if (currentCloudStep() === 'ready' && store.activeView === 'backup' && store.settingsPage === 'conn-cloud') switchView('backup:cloud');
+  return requestAutoSync('setup');
+}
+
 function createSyncKey() {
   return run(async () => {
     const pass = byId('inputCloudPass1').value;
@@ -244,7 +276,7 @@ function createSyncKey() {
     byId('inputCloudPass1').value = '';
     byId('inputCloudPass2').value = '';
     showToast('Sync-Passwort festgelegt');
-  }).then(() => requestAutoSync('setup'));
+  }).then(startFirstSync);
 }
 
 async function unlockWith(passphrase) {
@@ -278,7 +310,7 @@ function unlockSyncKey() {
     await unlockWith(byId('inputCloudPassUnlock').value);
     byId('inputCloudPassUnlock').value = '';
     showToast('Cloud-Abgleich entsperrt');
-  }).then(() => requestAutoSync('setup'));
+  }).then(startFirstSync);
 }
 
 // Sync-Passwort ändern: derselbe Datenschlüssel wird mit dem neuen Passwort neu verpackt (Datensätze bleiben

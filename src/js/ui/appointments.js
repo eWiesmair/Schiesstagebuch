@@ -107,7 +107,7 @@ async function fetchFromGithub(url) {
     if (text === null) {
       if (!url) return 'Bei GitHub liegt noch keine termine.ics.';
       return store.githubStore.scheduled ? 'GitHub holt den Kalender gerade. Bitte in ein paar Minuten noch einmal.'
-        : 'Es fehlt noch der Zeitplan: Einstellungen → Daten & Sicherung → GitHub.';
+        : 'Es fehlt noch der Zeitplan: Einstellungen → Funktionen → Termine.';
     }
     const count = await applyIcs(text);
     return count === null ? NO_ICS_TEXT : countText(count);
@@ -433,8 +433,8 @@ export function renderFetchButton(button, label, disabled = false) {
   (button.querySelector('span') || button).textContent = pending ? 'Wird geholt …' : label;
 }
 
-/** Stand der geholten Termine (auch für Einstellungen → Daten & Sicherung → GitHub) */
-export function calendarStatusText() {
+/** Stand der geholten Termine */
+function calendarStatusText() {
   const { fetchedAt, events } = cache();
   return runStatusText() || (fetchedAt
     ? `Stand ${formatDateTime(fetchedAt)} · ${plural(upcomingAppointments(events, getTodayIso()).length, 'kommender Termin', 'kommende Termine')}` : 'Noch keine Termine geholt.');
@@ -453,7 +453,7 @@ export function renderAppointmentSettings() {
   byId('calendarDownload').classList.toggle('hidden', !url);
   if (url) byId('calendarDownload').href = url;
   byId('calendarFileHint').textContent = isGithubCalendarOn() ? 'Kommt aus deinem Repo bei GitHub. Falls das einmal nicht geht: Datei herunterladen, dann hier wählen.' : blocked
-    ? 'Direkt laden geht auf diesem Gerät nicht: Datei herunterladen, dann hier wählen. Von selbst geht es über Einstellungen → Daten & Sicherung → GitHub.'
+    ? 'Direkt laden geht auf diesem Gerät nicht: Datei herunterladen, dann hier wählen. Von selbst geht es über GitHub.'
     : 'Falls „Termine holen“ nicht geht: Datei herunterladen, dann hier wählen.';
   byId('calendarStatus').textContent = calendarStatusText();
 }
@@ -467,7 +467,7 @@ async function onUrlChange(input) {
   if (url === store.calendarSource.url) return;
   store.calendarSource = { url };
   await persist('calendarSource', store.calendarSource);
-  renderAppointmentSettings();
+  refreshCalendarViews(); // auch „Von selbst“ (ui/githubCalendar.js): Zeitplan nötig?
   if (isGithubCalendarOn()) fetchAppointments({ quiet: true }); // Link gleich in der Ablage hinterlegen bzw. entfernen
 }
 

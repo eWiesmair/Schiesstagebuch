@@ -28,6 +28,7 @@ import { getCloudContext, waitForCloud } from './cloud.js';
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { refreshView, switchView } from './router.js';
+import { openSettings } from './settingsLink.js';
 import { applyIncomingRecordOptions } from './record.js';
 import { showScoringReport } from './scoringReport.js';
 import { openSharedImportModal } from './sharedImport.js';
@@ -115,7 +116,7 @@ const BADGE_TONES = {
   attention: 'bg-red-500/15 border-red-500/45 text-red-300'
 };
 
-// Wolke im App-Kopf, Zustand über die Farbe (nur mit eingerichteter Cloud); Tippen öffnet Einstellungen → Cloud-Abgleich
+// Wolke im App-Kopf, Zustand über die Farbe (nur mit eingerichteter Cloud); Tippen öffnet den Cloud-Abgleich, vor dem Ende der Einrichtung die Verbindung
 function renderSyncBadge() {
   const el = byId('syncBadge');
   if (!el) return;
@@ -650,7 +651,7 @@ export async function syncNow() {
 }
 
 /**
- * „Cloud-Daten löschen und neu hochladen“: alle Datensätze in der Cloud löschen (Schlüsselbund/Sync-Passwort bleiben),
+ * „Cloud neu aufbauen“: alle Datensätze in der Cloud löschen (Schlüsselbund/Sync-Passwort bleiben),
  * die Abgleich-Markierungen und den Lesezeiger dieses Geräts zurücksetzen und danach alles von diesem Gerät hochladen.
  * Andere Geräte laden beim nächsten Abgleich nichts Neues: gleiche Stände gelten als gleich, nur dort noch vorhandene
  * (hier fehlende) Datensätze laden sie wieder hoch.
@@ -659,7 +660,7 @@ function startCloudReupload() {
   const ctx = getCloudContext();
   if (!isReady(ctx) || sync.busy) return;
   openConfirm(
-    'Cloud-Daten löschen und neu hochladen?',
+    'Cloud neu aufbauen?',
     'Alle Datensätze in der Cloud werden gelöscht und anschließend vollständig von diesem Gerät neu hochgeladen. Nur sinnvoll, wenn der Cloud-Stand fehlerhaft ist. Änderungen, die nur auf einem anderen Gerät oder in der Cloud liegen und hier fehlen, gehen verloren, bis dieses andere Gerät sie wieder hochlädt. Sync-Passwort und Anmeldung bleiben. Tipp: vorher ein JSON-Backup sichern.',
     () => runSyncTask(async () => {
       const now = getCloudContext();
@@ -673,13 +674,13 @@ function startCloudReupload() {
       showToast(`${removed} Cloud-Datensätze gelöscht – lade neu hoch …`);
       await executeSync(now);
     }),
-    { okLabel: 'Löschen & hochladen' }
+    { okLabel: 'Neu aufbauen' }
   );
 }
 
 export function bindCloudSyncEvents() {
   byId('syncBadge').addEventListener('click', () => {
-    switchView('backup:cloud');
+    openSettings(getCloudContext().step === 'ready' ? 'cloud' : 'conn-cloud'); // nicht fertig eingerichtet: gleich dorthin
   });
   byId('btnCloudReupload').addEventListener('click', startCloudReupload);
   byId('btnCloudSync').addEventListener('click', startCloudSync);

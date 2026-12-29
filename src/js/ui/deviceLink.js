@@ -8,7 +8,7 @@ import { adoptCloudConfigFromLink, CLOUD_DEMO_LOCKED, getCloudContext } from './
 import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { hideModal, showModal } from './modal.js';
-import { switchView } from './router.js';
+import { openSettings } from './settingsLink.js';
 import { store } from '../store.js';
 
 
@@ -46,7 +46,7 @@ export function takeDeviceLinkFromAddress() {
 }
 
 function showCloudSettings() {
-  switchView('backup:cloud');
+  openSettings('conn-cloud');
 }
 
 // Geräte-Link übernehmen: immer erst nachfragen (der Link bestimmt, mit welchem Projekt sich die App verbindet)
