@@ -1094,17 +1094,20 @@ test('Messpunkt aus dem Trefferbild: ohne Funktion „Ballistik“ kein Block, o
   await expect(page.locator('#entryDopeForm')).toBeHidden();
 });
 
-test('Für Uhr kopieren: Einstellungen › Funktionen › Ballistik kopiert alle vollständigen Kombinationen und nennt die übrigen', async ({ page, context }) => {
+test('Für Uhr kopieren: Einstellungen › Funktionen › Garmin › Ballistik kopiert alle vollständigen Kombinationen und nennt die übrigen', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const openWatch = async () => {
     await openSettingsPage(page, 'features');
-    await openFeature(page, 'featureBallistics');
+    await openFeature(page, 'featureGarmin');
   };
   await openWatch();
-  await expect(page.locator('#balWatch')).toBeHidden();
+  await visible(page, 'garminIpsc');
+  await expect(page.locator('#garminBallistics')).toBeHidden();
   await goHome(page);
   await enableBallistics(page);
   await openWatch();
+  await openFeature(page, 'garminBallistics');
+  await expect(page.locator('#garminIpscBody')).toBeHidden(); // jeder Punkt klappt für sich
   await expect(page.locator('#btnBalWatchCopy')).toBeDisabled();
   await expect(page.locator('#btnBalWatchCopy')).toHaveText('Noch keine Kombination');
   await goHome(page);
@@ -1117,13 +1120,15 @@ test('Für Uhr kopieren: Einstellungen › Funktionen › Ballistik kopiert alle
   await backToList(page);
   await goHome(page);
   await openWatch();
+  await openFeature(page, 'garminBallistics');
   await page.click('#btnBalWatchCopy');
   await expect(page.locator('#balWatchTitle')).toHaveText(/^Kopiert: 1 Kombination · 0,\d KB$/);
   await expect(page.locator('#balWatchNames')).toHaveText('Testbüchse KK');
   await expect(page.locator('#balWatchSkipped')).toHaveText('Nicht dabei: Ohne Visierhöhe: Visierhöhe fehlt');
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toMatch(/^STB1;\d{4}-\d{2}-\d{2};1\|Testbüchse KK;Vector Optics Paragon 3-15x50;kk;0\.12;327;/);
-  // Funktion aus: Bereich verschwindet
+  // Funktion aus: Punkt verschwindet
+  await openFeature(page, 'featureBallistics');
   await page.locator('#toggleBallistics').uncheck({ force: true });
-  await expect(page.locator('#balWatch')).toBeHidden();
+  await expect(page.locator('#garminBallistics')).toBeHidden();
 });

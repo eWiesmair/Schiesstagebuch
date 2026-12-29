@@ -263,7 +263,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   bei der Munition (Luftwiderstand G1/G7/KK-Modell, BC, Geschosslänge, Ø, Testlauf, Temperatur-Einfluss der V0) sowie
   **Kombinationen** (Waffe + Kaliber + Optik + Munition mit Visierhöhe, Fleck, optional Fleck-Wetter und gemessener V0;
   Kontrolltabelle aus dem Rechenkern: Höhe in mrad/MOA, Klicks, Geschwindigkeit; Hinweise zu Drallstabilität,
-  Schallgrenze und kurzem Lauf; unter Einstellungen → Funktionen → Ballistik → „Garmin-Uhr“ kopiert **Für Uhr kopieren** alle vollständigen
+  Schallgrenze und kurzem Lauf; unter Einstellungen → Funktionen → Garmin → Ballistik kopiert **Für Uhr kopieren** alle vollständigen
   Kombinationen samt Abgleich als kurzen Text für die geplante Uhr-App, mit Anzahl, Größe und den fehlenden Angaben der übrigen – Format und
   Stand der Uhr-App: [Garmin-Ballistik-Konzept.md](docs/Garmin-Ballistik-Konzept.md)), **Schießstände** (Adresse mit Länderauswahl – Standard Österreich –, Homepage,
   Telefon, E-Mail, Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC, Öffnungszeiten je Wochentag mit
@@ -622,7 +622,7 @@ src/
       ballistics.js   Ballistik-Ansicht (Einstieg: Bedienung binden, Startseiten-Info)
       ballistics/     calcState (gemerkte Eingaben), view (Rechner, Ergebnis, Schusstafel), reticle (Absehen-Grafik, Vollbild),
                       dopeCardExport (Tafel als Bild/Druck), dope (Messpunkte), truing (Abgleich), weatherDialog (Wetter per Knopf),
-                      watchCopy (Einstellungen › Funktionen › Ballistik: „Für Uhr kopieren“)
+                      watchCopy (Einstellungen › Funktionen › Garmin › Ballistik: „Für Uhr kopieren“)
       appointments.js Termine: holen (Link, Datei), Startseite, Liste, einzelner Termin, Eintrag starten, Einstellungen
       githubStore.js  GitHub-Ablage: Verbindung des Geräts, Kalender lesen, Hinweis-Symbol; githubPage.js Seite in den Einstellungen;
                       githubBackup.js sichern und Stände öffnen, githubBackupCard.js Karte „Backup“;

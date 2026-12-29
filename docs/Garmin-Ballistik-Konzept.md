@@ -8,7 +8,7 @@ Handy am Stand weggesteckt bleibt.
 
 ## 1. Ablauf
 
-1. **Zu Hause, nur bei Änderungen:** In der App unter Einstellungen › Funktionen › Ballistik › „Garmin-Uhr“ auf **Für Uhr kopieren** tippen.
+1. **Zu Hause, nur bei Änderungen:** In der App unter Einstellungen › Funktionen › Garmin › Ballistik auf **Für Uhr kopieren** tippen.
    Den Text in Garmin Connect bei den Einstellungen der Uhr-App „Ballistik“ ins Feld „Daten“ einfügen; die Uhr übernimmt ihn beim nächsten
    Abgleich mit dem Handy.
 2. **Am Stand:** Auf der Uhr Aktivitäten › Ballistik, Kombination wählen. Die Seiten rechnen sofort; GPS startet die Aufzeichnung.
@@ -37,7 +37,7 @@ Alle vom Nutzer am 2026-12-29, sofern nicht anders genannt.
 | E11 | Start der Aufzeichnung | Mit GPS wie bei jeder Garmin-Aktivität (folgt aus E10); vorher rechnen die Seiten schon |
 | E12 | Sportart in Garmin Connect | „Schießen“ |
 | E13 | Entfernung schneller ändern | Nur über das Menü (UP halten, Entfernung, Hoch/Runter, GPS) oder Menü › Tafel. Verworfen: BACK auf Seite 1 = Entfernung |
-| P1 | Ort des Knopfs „Für Uhr kopieren“ | Einstellungen › Funktionen › Ballistik (selten gebraucht, kopiert alle). Verworfen: im Rechner; an beiden Stellen |
+| P1 | Ort des Knopfs „Für Uhr kopieren“ | Einstellungen › Funktionen › Garmin › Ballistik (selten gebraucht, kopiert alle; zuerst unter Ballistik, verschoben am 2026-12-29). Verworfen: im Rechner; an beiden Stellen |
 | P2 | Textformat | Eigenes Format „STB1“ (Abschnitt 5). Verworfen: JSON (etwa doppelt so lang) |
 | P3 | Inhalt je Kombination | Alles für Rechnung und Anzeige, samt Drall und Fallpunkten |
 

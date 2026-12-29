@@ -1,4 +1,4 @@
-// Einstellungen → Funktionen → Ballistik → „Garmin-Uhr“: alle Kombinationen als Text für die Uhr-App kopieren
+// Einstellungen → Funktionen → Garmin → Ballistik: alle Kombinationen als Text für die Uhr-App kopieren
 // (core/ballistics/watchExport.js, Format STB1) und zeigen, was kopiert wurde und was fehlt.
 // Nur mit der Funktion „Ballistik“; Ausgabe und Tafel-Raster je Kombination kommen aus den gemerkten Eingaben des Rechners.
 import { watchCopyText } from '../../core/ballistics/text.js';
@@ -13,7 +13,7 @@ import { combos, state } from './calcState.js';
 
 export function renderWatchCopy() {
   const on = store.ballisticsEnabled;
-  byId('balWatch').classList.toggle('hidden', !on);
+  byId('garminBallistics').classList.toggle('hidden', !on);
   if (!on) byId('balWatchResult').classList.add('hidden');
   const any = store.customCombos.length > 0;
   const btn = byId('btnBalWatchCopy');

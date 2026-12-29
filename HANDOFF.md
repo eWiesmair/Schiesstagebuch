@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/sweet-dijkstra-mrk7ec` (Basis main nach #285) | **Status:** `stabil`, Stand inkl. #286
+- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/sweet-dijkstra-mrk7ec` (Basis main nach #286) | **Status:** `stabil`, Stand inkl. #287
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **„Für Uhr kopieren“ unter Garmin (#287, Nutzer 2026-12-29):** jetzt Einstellungen → Funktionen → Garmin → Ballistik, neben IPSC; nur sichtbar mit eingeschalteter Funktion Ballistik. Inhalt unverändert.
 - **Schüsse von der Uhr per Link (#286, Nutzer 2026-12-29, E9 B):** `#uhr?…` füllt IPSC-Stages (neuer Eintrag oder Eintrag vom selben Tag, Uhr überschreibt, „Rückgängig“); neues Feld Dauer (`duration`). Datenformat 15, alle Geräte aktualisieren. Uhr-App noch nicht gebaut.
-- **Ballistik: „Für Uhr kopieren“ (#285, Nutzer 2026-12-29, P1–P3 A):** Einstellungen › Funktionen › Ballistik › „Garmin-Uhr“ kopiert alle vollständigen Kombinationen samt Abgleich als Text „STB1“ für die geplante Uhr-App. Keine neue Datenstruktur. Konzept mit E1–E13 (eigene Uhr-App mit Aufzeichnung als „Schießen“, Garmin-Tasten) in `docs/Garmin-Ballistik-Konzept.md`.
-- **Konzept Schusszähler auf der Garmin-Uhr (#284, 2026-12-29):** `docs/Garmin-Schusszaehler-Konzept.md`, nur Doku. Grundsätze E1–E6 entschieden, Bauweg geprüft: Gerätedatei der Instinct 2 nur mit Garmin-Anmeldung, SDK nie ins öffentliche Repo. Auf der Uhr nichts ausprobiert.
+- **Ballistik: „Für Uhr kopieren“ (#285, Nutzer 2026-12-29, P1–P3 A):** kopiert alle vollständigen Kombinationen samt Abgleich als Text „STB1“ für die geplante Uhr-App. Keine neue Datenstruktur. Konzept mit E1–E13 (eigene Uhr-App mit Aufzeichnung als „Schießen“, Garmin-Tasten) in `docs/Garmin-Ballistik-Konzept.md`.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
@@ -34,7 +34,6 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - Rückmeldung zu den IPSC-Stages (#283) am Stand (Eingabe am Handy, Bild mit vielen Stages).
 - Schusszähler auf der Garmin-Uhr: `docs/Garmin-Schusszaehler-Konzept.md`, Fragen in Abschnitt 6 klären; der Nutzer richtet am PC den SDK-Manager ein (Abschnitt 7). Danach Entwurf der Uhr-Bildschirme, Bau erst nach Freigabe. Das Link-Format steht in Abschnitt 1.
 - Ballistik auf der Garmin-Uhr, PR 2 (Uhr-App): `docs/Garmin-Ballistik-Konzept.md`, Abschnitt 7; zuerst Beta-App zur Länge des Felds „Daten“, Bau am PC des Nutzers. Konzept-Karte vor dem Bau. Reihenfolge zum Schusszähler: dort Abschnitt 6, Frage 3.
-- Offene Frage an den Nutzer (2026-12-29): „Für Uhr kopieren“ (heute unter Ballistik) als Punkt „Ballistik“ in den neuen Hauptpunkt „Garmin“ verschieben (Empfehlung) oder dort lassen.
 - Garmin Connect nur auf Wunsch wieder aufnehmen: Einstieg `docs/Garmin-Konzept.md`, Abschnitte 6 und 7.
 - Rückmeldung des Nutzers zu den neuen Texten im Ballistik-Rechner (#280) angekündigt.
 - Am echten Gerät: alle Geräte aktualisieren, dann „GroßkaliberCup - Runde 1“ (`2x30`) ohne Hinweis (#279).
