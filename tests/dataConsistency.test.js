@@ -303,7 +303,7 @@ describe('Datenkonsistenz: Stores, localStorage, Teilen, Papierkorb', () => {
   it.each([
     ['Ringe', { note: 'Notiz' }],
     ['IPSC-Bewerb mit Stages', {
-      scoringMode: 'ipsc', sessionType: 'competition', competitionName: 'Match', matchPercent: 71.4,
+      scoringMode: 'ipsc', sessionType: 'competition', competitionName: 'Match', matchPercent: 71.4, duration: 240,
       stages: [
         { name: 'Bahn', shots: 14, time: 20.5, paperTargets: 5, hitsPerPaper: 2, steelTargets: 2, rounds: [['A', 'C']], noShoots: 1, procedurals: 2 },
         { shots: 12, time: 9.87, hitFactor: 5.1 }

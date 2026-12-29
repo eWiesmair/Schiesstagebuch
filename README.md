@@ -31,7 +31,7 @@ Details: [docs/Speicherkonzept.md](docs/Speicherkonzept.md); Performance bei vie
 | [docs/Performance-Konzept.md](docs/Performance-Konzept.md) | Entwicklung | Performance bei vielen Einträgen: Analyse, Entscheidungen, Messungen (`npm run test:perf`) |
 | [docs/Garmin-Konzept.md](docs/Garmin-Konzept.md) | Entwicklung | Idee, nicht gebaut: Garmin Connect anbinden (Bild hochladen, Puls und Dauer holen), Wege, Risiken, offene Fragen |
 | [docs/Garmin-Ballistik-Konzept.md](docs/Garmin-Ballistik-Konzept.md) | Entwicklung | Konzept: Ballistik-Rechner auf der Garmin-Uhr, Entscheidungen, Garmin-Befunde, Textformat „STB1“ (gebaut: „Für Uhr kopieren“; Uhr-App fehlt) |
-| [docs/Garmin-Schusszaehler-Konzept.md](docs/Garmin-Schusszaehler-Konzept.md) | Entwicklung | Konzept, nicht gebaut: Schusszähler auf der Garmin-Uhr, Entscheidungen, geprüfter Bauweg, Vorbereitung, offene Fragen |
+| [docs/Garmin-Schusszaehler-Konzept.md](docs/Garmin-Schusszaehler-Konzept.md) | Entwicklung | Übernahme per Link gebaut, Uhr-App nicht: Schusszähler auf der Garmin-Uhr, Entscheidungen, geprüfter Bauweg, Vorbereitung, offene Fragen |
 | [docs/Code-Analyse-2.md](docs/Code-Analyse-2.md) | Entwicklung | Code-Analyse 2: Wartbarkeit je Bereich (Aufteilung, Wiederverwendung, Sonderlösungen) mit Befunden, Entscheidungen und Status |
 | [docs/Scheibenfoto-KI.md](docs/Scheibenfoto-KI.md) | beide | Scheibenfoto mit Claude oder Gemini auswerten: Einrichtung, Ablauf am Stand, Link-Format, Ringberechnung, Trefferbild-PNG |
 | [docs/Offene-Themen.md](docs/Offene-Themen.md) | Entwicklung | Offene Themen mit Einzelheiten: am Gerät zu prüfen, mögliche nächste Schritte, Umbauten prüfen |
@@ -90,7 +90,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     (z. B. „Bewerb · 01.06. · SV Musterstadt“, „Ringwertung · 25m · 4 × 5“, „Platz 3 / 20“), offen den
     „Stammdaten“-Knopf. Beim Öffnen oder Neuanlegen eines Eintrags sind alle Karten offen; beim Wechsel Treffer ↔ Setup
     bleiben zugeklappte Karten zu. Ablauf-Kurzform im Kopf von „Ablauf festlegen“: „4 × 5 = 20 Schuss“
-  - **Einstellungen → Funktionen**: jede Funktion (MantisX, Laser Academy, Ballistik, KI-Scheibenfoto) als eigener Klapp-Punkt, beim Öffnen
+  - **Einstellungen → Funktionen**: jede Funktion (MantisX, Laser Academy, Ballistik, Termine, KI-Scheibenfoto, Garmin) als eigener Klapp-Punkt, beim Öffnen
     immer zugeklappt; der Kopf zeigt den Status („Aktiviert“/„Aus“ bzw. „Verfügbar“), je Funktion ein ⓘ
   - **MantisX** (Training und DryFire, Häkchen „MantisX-Daten“) erst nach Freischalten unter **Einstellungen →
     Funktionen → MantisX** (Standard: aus; mit Cloud-Abgleich auf allen Geräten gleich); Einträge mit MantisX-Daten zeigen die Karte immer
@@ -166,6 +166,13 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     (Startseite, Analyse, Nachweis). Je Fehler (M), No-Shoot und Verfahrensfehler 10 Punkte Abzug (je Stage nie unter 0),
     **Hit Factor** = Punkte ÷ Zeit. Für den Eintrag: alle Punkte ÷ alle Zeiten der Stages mit Hit Factor und Zeit. Beim Bewerb dazu
     **Match-Prozent** von Hand. Ergebnisbild: eine Zeile je Stage, mit nur einer Stage deren Treffer
+  - **Dauer** (nur IPSC, freiwillig): Minuten des ganzen Trainings oder Matches, unter der Liste der Stages; steht im Eintrag, nicht auf
+    Bildern und nicht im Nachweis; „Als Vorlage“ übernimmt sie nicht
+  - **Schüsse von der Uhr** (nur IPSC; vorbereitet für den [Schusszähler auf der Garmin-Uhr](docs/Garmin-Schusszaehler-Konzept.md), die Uhr-App
+    gibt es noch nicht): Ein Link `…/Schiesstagebuch.html#uhr?v=1&datum=2026-12-29&dauer=42&s=24,12,32,19` öffnet ein Fenster mit den Schüssen je
+    Stage bzw. Durchgang. Von dort in einen neuen Eintrag (Training oder Bewerb; Waffe, Munition, Schießstand und Wertung vom letzten IPSC-Eintrag)
+    oder in einen IPSC-Eintrag desselben Tages: Dort überschreibt die Uhr die Schusszahlen, mit „Rückgängig“; Name, Zeit, Ziele und Treffer
+    bleiben. Gespeichert wird nichts von allein. Beispiel und Einfügefeld: **Einstellungen → Funktionen → Garmin → IPSC**
   - Bewerb: Name und Platzierung erscheinen in der Grafik; der Bewerbsbericht ist ein eigenes PNG
   - **Ohne Ablauf** (Häkchen „Ablauf festlegen“ aus, Training/Bewerb, nicht bei IPSC): keine Treffer, Schusszahl von Hand; beim
     **Bewerb** zusätzlich Gesamtergebnis von Hand wie bei der Siegerehrung (optional „von max.“) –
@@ -556,7 +563,7 @@ src/
       appinfo.js      Über die App: Version/Stand, Update-Vergleich, Umgebung, kopierbarer Info-Text
       model.js        Datenmodell eines Eintrags
       rounds.js       Treffer-Raster und Ablauf (Runden, Ziele), Zeit, Schusszahl prüfen
-      stages.js       IPSC-Stages/Durchgänge: Format, Schüsse laut Zielen, Umwandlung älterer Einträge, Vorlage
+      stages.js       IPSC-Stages/Durchgänge: Format, Schüsse laut Zielen, Umwandlung älterer Einträge, Vorlage; Dauer des Eintrags
       stats.js        Wertung & Statistik (Ringe, IPSC Minor/Major, Fallscheiben)
       session.js      gespeichertes Format, Kennzahlen, Schema-Version
       backup.js       JSON-Backup, Import-Normalisierung, Änderungszeiten (changedAt)
@@ -597,6 +604,7 @@ src/
       githubStore.js  GitHub-Ablage: Zugriff auf das private Repo (REST-API), Zeitplan-Datei, Fehlertexte
       plotEdit.js     Trefferbild-Dialog: Arbeitsstand (setzen, verschieben, werten, aus dem Link einsetzen, Ergebnis)
       shotLink.js     Treffer-Link (#treffer?…) lesen/bauen/aus Text holen, Eintrag dafür vorbereiten, Auftrag für Claude-Projekt/Gemini-Skill
+      watchLink.js    Link von der Uhr (#uhr?…, Schüsse je Stage) lesen/bauen/aus Text holen, in Einträge schreiben
       format.js       Datums-/Zahlenformat, Mehrzahl (plural), Text säubern (cleanText), Escaping, Dateinamen
       util.js         kleine Helfer: createId, Zahl mit Komma/CSV einlesen, toNumberOrNull (Zahl im Bereich), MS_PER_FPS, runden, Mittelwert, clampInt, sanitizeList (Stammdaten-Listen prüfen)
       canvas.js       Zeichnen der 1920×1080-Grafik (Einstieg)
@@ -626,6 +634,7 @@ src/
                       export.js = PNG-Export der drei Bilder, Vollbild-Vorschau (Zoom); download.js = Teilen-Menü bzw. Download; print.js = Druckdialog und Blatt-Vorschau;
                       shotPlot.js = Trefferbild-Dialog, shotLink.js = Treffer per Link und Auftrag für die KI-App;
                       cardLink.js = Scheibenkarte → passender oder neuer Eintrag, Karte wählen;
+                      watchLink.js = Fenster „Schüsse von der Uhr“;
                       router.js = Wechsel der Ansichten (switchView); jede Ansicht meldet ihr Zeichnen mit registerView an,
                       refreshView zeichnet eine offene Ansicht neu (der Router importiert keine Ansicht);
                       headerHints.js = Hinweis-Symbole im App-Kopf, nur solange etwas ansteht (Anmeldung mit registerHeaderHint);

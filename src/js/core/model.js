@@ -10,7 +10,7 @@ import { iconFaceForTarget } from './targets.js';
 import { resolveSessionScoring } from './scoringSplit.js';
 import { getPlotFace, normalizeCaliberMm, normalizeShotPlots } from './shotPlot.js';
 import { canDefineFormat, getSessionTypeConfig, normalizeSessionType } from './sessionType.js';
-import { copyStages, normalizeStages, usesStages } from './stages.js';
+import { copyStages, getDuration, normalizeStages, usesStages } from './stages.js';
 
 export {
   clearRows, countHits, countHitsOutside, createEmptyRounds, getSlotColumns, getTargetPlan, normalizeIpscTime, normalizeRounds, normalizeRows,
@@ -117,6 +117,9 @@ export function cloneSessionToEditor(src = {}) {
   // Gefühl (1–5): nur mit Angabe und nur bei Arten mit Gefühl
   const feeling = getFeeling({ ...src, sessionType });
   if (feeling) out.feeling = feeling;
+  // Dauer in Minuten: nur IPSC mit Stages und nur mit Angabe
+  const duration = getDuration({ ...src, scoringMode, sessionType });
+  if (duration !== null) out.duration = duration;
   // Trefferbild: Lage je Treffer in mm [{ r, s, x, y }] (nur Ringwertung mit Scheibe)
   // und das Kaliber für die Linienberührung (mm, '' = aus Waffe/Munition)
   out.shotPlots = getPlotFace(out) ? normalizeShotPlots(src.shotPlots, out.rounds) : [];

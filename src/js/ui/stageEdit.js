@@ -2,7 +2,7 @@
 // (gezeichnet wird in ui/stages.js, Treffer in ui/hits.js).
 import { MAX_IPSC_PENALTY_COUNT, MAX_STAGES } from '../core/constants.js';
 import { plural } from '../core/format.js';
-import { changeStageTargets, copyStageSetup, hasTargets, normalizeStage, stageHasData, stageLabel, stageWords, usesStages } from '../core/stages.js';
+import { changeStageTargets, copyStageSetup, hasTargets, normalizeDuration, normalizeStage, stageHasData, stageLabel, stageWords, usesStages } from '../core/stages.js';
 import { store } from '../store.js';
 import { getActiveStage } from './activeStage.js';
 import { isSectionOpen, setSectionOpen } from './collapsible.js';
@@ -66,6 +66,14 @@ function updateStage(field, value) {
   markDirty();
   renderCanvas();
   renderStageInfo();
+}
+
+// Dauer des ganzen Eintrags; ohne gültige Angabe fehlt das Feld
+function updateDuration(value) {
+  const minutes = normalizeDuration(value);
+  if (minutes === null) delete store.state.duration;
+  else store.state.duration = minutes;
+  markDirty();
 }
 
 function stepPenalty(field, delta) {
@@ -140,6 +148,8 @@ export function bindStageEvents() {
   });
   byId('btnStageAdd').addEventListener('click', () => addStage(normalizeStage()));
   byId('btnStageRepeat').addEventListener('click', () => addStage(copyStageSetup(store.state.stages[store.state.stages.length - 1])));
+  byId('inputDuration').addEventListener('input', (e) => updateDuration(e.target.value));
+  byId('inputDuration').addEventListener('change', (e) => { e.target.value = store.state.duration === undefined ? '' : String(store.state.duration); }); // bereinigt anzeigen
   byId('btnStageBack').addEventListener('click', closeStage);
   byId('btnStagePrev').addEventListener('click', () => openStage(store.activeStage - 1));
   byId('btnStageNext').addEventListener('click', () => openStage(store.activeStage + 1));

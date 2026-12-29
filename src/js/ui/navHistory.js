@@ -6,6 +6,7 @@ import { planNavigation } from '../core/navStack.js';
 import { isDeviceLink } from '../core/deviceLink.js';
 import { isCardLink } from '../core/cards.js';
 import { isShotLink } from '../core/shotLink.js';
+import { isWatchLink } from '../core/watchLink.js';
 
 const LOAD_ID = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 let stack = [];
@@ -96,7 +97,7 @@ export function bindNavHistory(handler, { guardBack } = {}) {
   if (guardBack) onGuardBack = guardBack;
   window.addEventListener('popstate', (e) => {
     // Treffer-Link bei offener App (nur „#treffer?…“ neu): übernimmt main.js über „hashchange“
-    if (isShotLink(location.hash) || isDeviceLink(location.hash) || isCardLink(location.hash)) return;
+    if ([isShotLink, isDeviceLink, isCardLink, isWatchLink].some(is => is(location.hash))) return;
     const state = e.state;
     if (!state || state.stbLoad !== LOAD_ID || !Array.isArray(state.stbNav) || !state.stbNav.length) {
       // Eintrag aus einer früheren Sitzung (vor dem Neuladen): überspringen

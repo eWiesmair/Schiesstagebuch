@@ -121,6 +121,11 @@
                   <input id="inputStageMatchPercent" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 71,4" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-600" />
                 </label>
               </div>
+              <!-- Dauer des ganzen Eintrags: von Hand oder aus dem Link der Uhr (ui/watchLink.js) -->
+              <label class="flex items-center justify-between gap-3 rounded-2xl bg-tactical-900 border border-white/10 p-3">
+                <span class="min-w-0 text-[11px] text-slate-400">Dauer (Minuten, optional)</span>
+                <input id="inputDuration" type="number" inputmode="numeric" step="1" min="1" max="1440" placeholder="z. B. 90" class="w-28 shrink-0 px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-sm font-semibold text-white placeholder-slate-600" />
+              </label>
             </div>
 
             <!-- IPSC: eine Stage -->

@@ -1,13 +1,13 @@
 // Stages (Bewerb) bzw. Durchgänge (Training) eines IPSC-Eintrags: ein Eintrag je Match oder Training, darin eine Liste
 // (Nutzer 2026-12-28). Je Stage genügen Schüsse und Zeit; Ziele, Treffer und Strafen sind freiwillig. Reine Funktionen.
 import {
-  DEFAULT_IPSC_PAPER_TARGETS, IPSC_NOT_SCORED, MAX_IPSC_PENALTY_COUNT, MAX_STAGES, STAGE_NAME_MAX
+  DEFAULT_IPSC_PAPER_TARGETS, IPSC_NOT_SCORED, MAX_DURATION, MAX_IPSC_PENALTY_COUNT, MAX_STAGES, STAGE_NAME_MAX
 } from './constants.js';
 import {
   countHits, getTargetPlan, normalizeAwardResult, normalizeIpscTime, normalizeRows, normalizeShotCount, reshapeIpscRows, resolveFormat
 } from './rounds.js';
 import { canDefineFormat, getSessionType } from './sessionType.js';
-import { clampInt } from './util.js';
+import { clampInt, parseDecimal } from './util.js';
 
 /** Hat der Eintrag Stages bzw. Durchgänge? Training und Bewerb mit IPSC-Wertung. */
 export const usesStages = (state) => Boolean(state) && state.scoringMode === 'ipsc' && canDefineFormat(state);
@@ -24,6 +24,18 @@ export const countStages = (state, n = getStages(state).length) => `${n} ${n ===
 
 /** Name der Stage, sonst „Stage 2“ bzw. „Durchgang 2“ */
 export const stageLabel = (state, stage, index) => stage.name || `${stageWords(state).one} ${index + 1}`;
+
+/** Dauer in ganzen Minuten (1 … 1440), alles andere null */
+export function normalizeDuration(value) {
+  const n = Math.round(parseDecimal(value));
+  return n >= 1 && n <= MAX_DURATION ? n : null;
+}
+
+/** Dauer des ganzen Trainings oder Matches in Minuten (von Hand oder von der Uhr), null ohne Angabe oder ohne Stages. Ohne Angabe fehlt das Feld im Eintrag. */
+export const getDuration = (state) => (usesStages(state) ? normalizeDuration(state.duration) : null);
+
+/** „42 min“ bzw. '' */
+export const formatDuration = (minutes) => (minutes === null ? '' : `${minutes} min`);
 
 const targetsOf = (stage) => resolveFormat({ ...stage, scoringMode: 'ipsc' });
 

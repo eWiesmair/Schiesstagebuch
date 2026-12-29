@@ -57,7 +57,7 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Ablauf bis 20 Runden × 30 Schuss (Nutzer 2026-12-26, vorher 20). Höchstens 10 Schuss je Zeile, in der Eingabe und im Ergebnisbild. Verworfen: im Ergebnisbild
   bei vielen Runden eine Zeile zu lassen, obwohl die Kacheln dort größer wären (z. B. 6 × 20). Datenformat 13, weil ältere App-Versionen ab dem 21. Schuss abschneiden.
 - **IPSC-Stages** (Nutzer 2026-12-28): ein Eintrag je Match oder Training, darin `stages` (`core/stages.js`; Bewerb „Stage“, Training „Durchgang“). Schuss und
-  Zeit genügen, Ziele, Treffer und Strafen sind freiwillig. Schüsse laut Zielen sind ein Vorschlag; eine eingetragene Zahl (von Hand, später Uhr) gilt überall.
+  Zeit genügen, Ziele, Treffer und Strafen sind freiwillig. Schüsse laut Zielen sind ein Vorschlag; eine eingetragene Zahl (von Hand oder von der Uhr) gilt überall.
   - E1 A: Hit Factor je Stage auch von Hand, geht vor. E3 A: Ergebnisbild eine Zeile je Stage, bei einer Stage mit Treffern das Raster (verworfen: zusätzlich
     ein Bild je Stage). E4 A: getrennt erfasste Einträge bleiben, kein Zusammenlegen.
   - Kein „Ablauf festlegen“ bei IPSC: Eine Stage ohne Ziele ersetzt es. Alte Einträge: eine Stage mit ihren Werten, ohne Ablauf die Zeile „Gesamt“ mit der
@@ -67,6 +67,13 @@ welche Datei was macht in der [README](../README.md#struktur).
   - „Neuer Eintrag“ und Karten übernehmen Ziele nur, wenn es genau eine Stage gibt: Die Ziele eines Matches zählten sonst gleich als Schüsse.
     „Als Vorlage“ übernimmt alle Stages.
   - Datenformat 14, weil ältere App-Versionen die Stages verwerfen.
+- **Schüsse von der Uhr** (`core/watchLink.js`, Nutzer 2026-12-29): Link `#uhr?…`, nur IPSC. Statisches Training kommt nur über die KI-Bilderkennung
+  (Treffer-Link); verworfen: ein Kennzeichen „Dynamisch/Statisch“ im Link.
+  - E9 B: Steht im Eintrag schon eine Schusszahl, überschreibt die Uhr sie, mit „Rückgängig“ (verworfen: nur leere Stages füllen). Das Fenster sagt vorher,
+    wie viele. Zuordnung nach der Reihenfolge, die Uhr kennt keine Namen.
+  - Eine unlesbare Zahl verwirft den ganzen Link, sonst rückten die folgenden Schüsse zur falschen Stage.
+  - Einstellungen → Funktionen → **Garmin** ist der Hauptpunkt für alles zur Uhr, darin je Uhr-App ein Klapp-Punkt (bisher „IPSC“); weitere Apps kommen dort dazu.
+  - Die gewertete Zeit je Stage kommt vom Shot-Timer, nicht aus dem Link. Neu ist nur die Dauer des Eintrags (`duration`): Datenformat 15.
 
 ## Analyse
 
