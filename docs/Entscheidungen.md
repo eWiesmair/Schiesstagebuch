@@ -16,6 +16,11 @@ welche Datei was macht in der [README](../README.md#struktur).
   Disziplin (eher uninteressant).
 - Neuer Auswahl-Knopf = Klasse `chip` + `setChipOn` (`ui/dom.js`), Kachel mit Häkchen = `check-tile`; keine eigenen Farben. Volles Gold nur für
   Aktionen. Ausgenommen: Status-Farben, Reiter „Treffer/Angaben“, Eintragsart, Wind-Uhr, Tabellenzeilen (Nutzer 2026-12-25).
+- Knöpfe (Nutzer 2026-12-29, A): Höchstens ein goldener Knopf je Karte (`.set-card`/`.set-list`), keine Pflicht. Golden mit Symbol = Hauptaktion der Karte
+  (wofür man sie öffnet: abrufen, kopieren, sichern, importieren, verbinden). Grau ohne Symbol = Ausweichweg („Manueller Import“, „Antwort einfügen“), Nebenaktion
+  (Anzeigen, Abbrechen, Erledigt, Text kopieren), Prüfen/Fehlerbehebung, „Verbindung beenden“. Wechselt die Rolle je Zustand: `setButtonRole`, Beschriftung mit
+  Symbol: `setButtonText` (`ui/dom.js`). Geprüft: `tests/buttons.test.js`, `expectButtonRule` (`e2e/helpers.js`). Verworfen: ein goldener Knopf je Seite (die
+  Karte „KI-Auftrag“ sah je Seite anders aus), Entscheidung von Fall zu Fall.
 - Fenster immer über `showModal(id, { dismiss })`/`hideModal(id)`, ✕ mit `class="modal-close"`. Tippen auf den Hintergrund schließt nicht
   (Fehltipps verwerfen Eingaben); eine Rückmeldung beim Tippen daneben ist verworfen.
 - Escape = Zurück-Taste. Verworfen: feste Navigationsleiste unten; ein einzelner „Wächter“-Eintrag im Verlauf (Chrome überspringt ihn).
@@ -235,7 +240,7 @@ welche Datei was macht in der [README](../README.md#struktur).
   bei jeder Funktion einzeln (doppelt), bei Daten & Sicherung lassen (für Termine nicht zu finden).
 - Jede Einstellungsseite ist genau ein Bereich (`<section>`); der Titel steht im Seitenkopf, zuklappbar sind nur Unterpunkte (`SETTINGS_PAGES`).
 - Seite „Funktionen“ (Nutzer 2026-12-29, E1–E3 je A): Liste mit Gruppen (Allgemein, Mantis DryFire, Garmin), rechts „An“/„Aus“, ohne Schalter kein Status. Jede Funktion
-  hat eine eigene Seite: Schalter · Verwenden · Ausweichweg · Hilfe („Anleitung“ statt ⓘ). Höchstens ein goldener Knopf je Seite, keine Karte in einer Karte, Überschrift
+  hat eine eigene Seite: Schalter · Verwenden · Ausweichweg · Hilfe („Anleitung“ statt ⓘ). Knöpfe nach der Regel unter „Allgemein und Bedienung“, keine Karte in einer Karte, Überschrift
   über der Karte. Bausteine `.set-…` und `.btn-gold`/`.btn-grey` (`styles.css`) statt eigener Klassenlisten. Verworfen: Klapp-Punkte in Klapp-Punkten, Schalter in der Liste,
   „Verfügbar“ als Status.
 - Texte und Hilfe (Nutzer 2026-12-29, E1–E4 je A):

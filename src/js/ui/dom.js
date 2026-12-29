@@ -1,6 +1,21 @@
 // Kurzform für den Zugriff auf Elemente mit id (alle ids stehen in src/index.html und src/views/) und Helfer für Absätze und Auswahlfelder.
 export const byId = (id) => document.getElementById(id);
 
+/**
+ * Rolle eines Knopfs (Regel „ein goldener Knopf je Karte“, docs/Entscheidungen.md): Hauptaktion golden mit Symbol,
+ * Nebenaktion grau ohne Symbol.
+ */
+export function setButtonRole(btn, primary) {
+  btn.classList.toggle('btn-gold', primary);
+  btn.classList.toggle('btn-grey', !primary);
+  btn.querySelector('svg')?.classList.toggle('hidden', !primary);
+}
+
+/** Beschriftung eines Knopfs mit Symbol ändern (Text steht im <span>, das Symbol bleibt). */
+export function setButtonText(btn, text) {
+  btn.querySelector('span').textContent = text;
+}
+
 /** Absatz mit Text anhängen. */
 export function addLine(parent, text, cls = '') {
   const p = document.createElement('p');
