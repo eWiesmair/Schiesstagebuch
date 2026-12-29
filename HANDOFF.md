@@ -3,7 +3,7 @@
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
-- **KI, Anleitungen, Schnittstellen (#291, Nutzer 2026-12-29, E1–E4 A; Schritt 1 von 3):** KI ohne Anbieternamen, KI-Auftrag neu aufgebaut (Link-Format gleich), je Funktion „Hilfe“ mit Anleitung/Schnittstelle, Sammelseite „Schnittstellen“ unter „Über die App“, Formate frei nutzbar.
+- **KI, Anleitungen, Schnittstellen (#291, Nutzer 2026-12-29, E1–E4 A; Schritt 1 von 3):** KI ohne Anbieternamen, „KI-Scheibenfoto“ heißt „KI-Trefferauswertung“, KI-Auftrag neu aufgebaut (Link-Format gleich), je Funktion „Hilfe“ mit Anleitung/Schnittstelle, Sammelseite „Schnittstellen“ unter „Über die App“, Formate frei nutzbar.
 - **Seite „Funktionen“ einheitlich (#290, Nutzer 2026-12-29, E1–E3 A):** Liste mit Gruppen und „An“/„Aus“, je Funktion eine eigene Seite (`feature-…`, `garmin-…` in `ui/settingsNav.js`) statt Klapp-Punkten. Bausteine `.set-…`, `.btn-gold`/`.btn-grey` in `styles.css`.
 - **Garmin → IPSC: „Beispiel ansehen“ nur mit Demo-Daten (#289, Nutzer 2026-12-29):** Knopf und Satz dazu sonst ausgeblendet (`renderWatchExample` in `ui/watchLink.js`); Link antippen und einfügen unverändert.
 
