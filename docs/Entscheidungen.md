@@ -301,6 +301,13 @@ welche Datei was macht in der [README](../README.md#struktur).
   Abdeckmaßen (A Strich, B Balken, W Abstand der Spitzen, D Punkt – laut Zeichnung im Handbuch, vom Nutzer 2026-12-29 geliefert), Modus „Absehen“ frei halten in
   echten mrad, Kombiniert aus; Vergrößerung 3–18× (Start 18×) nur für die Zeichnung. Verworfen: Wahl in „Groß“ auch für den Rechner (E3 B),
   Details auf dem Gerät merken (E2 B).
+- **Kombiniert** (Nutzer 2026-12-29, 1A–5A, Wind A): Höhe im Absehen bis zur Grenze „Absehen bis“ (je Kombination, Start 6 mrad
+  bzw. 20 MOA, gezählt in Strichen im Glas, also bei SFP abhängig von der Vergrößerung), immer auf den Strich bzw. Fallpunkt darunter;
+  Rest ▲ am Turm (unter einem halben Klick wird nicht gedreht), über der Grenze auf dem Grenz-Strich halten. Seite ganz am Turm, dazu
+  „Wind je 1 m/s“ im Kasten. Ersetzt die festen Turm-Klicks (Regler „Turm-Klicks“, gemerkt `clicks`, entfällt). Kein „ohne Korrektur“
+  im Bild (läge dicht am X). Verworfen: nächster Strich mit ▼-Klicks (1B), über der Grenze alles am Turm (2B), Grenze in echten mrad
+  (3B), feste 6 (4B), eigener Modus neben dem alten (5B); Wind gemischt (Drall/Coriolis klicken, Wind auf einem Windpunkt halten), weil
+  das VPA-2 Windpunkte nur in den Reihen 1/3/5/7/9 hat und die Anzeige je Entfernung wechseln würde; Wind frei halten (C).
 - Constantine 1-8x24 (`core/optics.js`, #272): Sehfeld 4,5 m/100 m bei 8× laut Hersteller; Absehen VCO-1 anhand der Maßzeichnung nachgemessen.
 
 ## Sensor und Import

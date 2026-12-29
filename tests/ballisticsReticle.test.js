@@ -73,14 +73,15 @@ describe('X = Stelle des Absehens, die aufs Ziel kommt', () => {
     expect(markCaption(m, 'mrad')).toBe('X aufs Ziel legen: 1,5 mrad unter der Mitte, 0,6 links');
   });
 
-  it('Kombiniert: Turm-Klicks gedreht → X für den Rest der Höhe und den Wind', () => {
-    const o = holdOutput(ROW, CONSTANTINE, { mode: 'combined', turretClicks: 10 });
+  it('Kombiniert: X auf dem Strich darunter, Rest der Höhe und Seite am Turm', () => {
+    const o = holdOutput(ROW, CONSTANTINE, { mode: 'combined' });
     const m = reticleMark(o);
-    expect(m.y).toBeCloseTo(0.5, 6);
-    expect(m.x).toBeCloseTo(-0.6, 6);
-    expect(markCaption(m, 'mrad', { turret: 'Turm ▲ 10 Kl.' })).toBe('X aufs Ziel legen: 0,5 mrad unter der Mitte, 0,6 links · Turm ▲ 10 Kl.');
-    // ohne Vorgabe alles am Turm → X nur seitlich
-    expect(reticleMark(holdOutput(ROW, CONSTANTINE, { mode: 'combined' })).y).toBe(0);
+    // 1,5 mrad → Querstrich 0,7, Rest 8 Klicks; Wind am Turm → X mittig
+    expect(m).toEqual({ x: 0, y: 0.7 });
+    expect(o.elevation.turret.clicks).toBe(8);
+    expect(markCaption(m, 'mrad', { turret: 'Turm ▲ 8 · R 6' })).toBe('X aufs Ziel legen: 0,7 mrad unter der Mitte · Turm ▲ 8 · R 6');
+    // Grenze 0 → alles am Turm, X in der Mitte
+    expect(reticleMark(holdOutput(ROW, CONSTANTINE, { mode: 'combined', holdLimit: 0 }))).toEqual({ x: 0, y: 0 });
   });
 
   it('Turm: nichts im Absehen → Mitte', () => {
@@ -129,8 +130,8 @@ describe('X = Stelle des Absehens, die aufs Ziel kommt', () => {
     // bei 15× 12,9 abgelesen → passt bis 11,5× (10 × 10 / 8,6 = 11,6); Turm ab 20 Klicks ((8,6 − 10 / 1,5) / 0,1 = 19,3)
     const r = holdOutput(row, PARAGON, { mode: 'reticle', mag: 15 });
     expect(outsideAdvice(vpa, r, PARAGON)).toBe('Haltepunkt außerhalb der Teilung – passt bis 11,5× · oder „Kombiniert“ ab 20 Klicks am Turm');
-    const c = holdOutput(row, PARAGON, { mode: 'combined', mag: 15, turretClicks: 10 });
-    expect(outsideAdvice(vpa, c, PARAGON)).toBe('Haltepunkt außerhalb der Teilung – passt bis 13× · ab 20 Klicks am Turm');
+    // Kombiniert hält höchstens bis zur Grenze auf einem Strich der Teilung → nie außerhalb
+    expect(outsideAdvice(vpa, holdOutput(row, PARAGON, { mode: 'combined', mag: 15 }), PARAGON)).toBeNull();
     expect(outsideAdvice(vpa, holdOutput(row, PARAGON, { mode: 'reticle', mag: 10 }), PARAGON)).toBeNull();
     expect(outsideAdvice(vpa, holdOutput(row, PARAGON, { mode: 'turret' }), PARAGON)).toBeNull();
     // seitlich: 7 mrad Wind bei 10× → passt bis 7×

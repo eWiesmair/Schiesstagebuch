@@ -4,7 +4,7 @@ import { fieldOfView, magRange, viewMags } from '../../core/ballistics/hold.js';
 import {
   drawableReticle, markCaption, outsideAdvice, reticleMark, reticleSvg, reticleViews, viewFrame
 } from '../../core/ballistics/reticleDraw.js';
-import { holdTag, magText, markTag, turretClicksText, turretTag } from '../../core/ballistics/text.js';
+import { combinedTurretTag, holdTag, magText, markTag, turretTag } from '../../core/ballistics/text.js';
 import { formatFixed } from '../../core/format.js';
 import { findCatalogOptic, unitShort } from '../../core/optics.js';
 import { byId, setChipOn } from '../dom.js';
@@ -116,7 +116,7 @@ function svgOpts(extra) {
 
 /**
  * Absehen mit X in allen Modi (Entscheidung 2/3): Turm = X in der Mitte mit den Klicks, „ohne Korrektur“ grau;
- * Absehen = X mit „Marke …“; Kombiniert = Kreis in der Mitte mit den Turm-Klicks, X für den Rest.
+ * Absehen = X mit „Marke …“; Kombiniert = Kreis in der Mitte mit den Turm-Klicks (Höhe und Seite), X auf dem Strich.
  * Liefert den Hinweis, wenn der Haltepunkt außerhalb der Teilung liegt (sonst null).
  */
 export function renderReticle(combo, optic, o) {
@@ -143,15 +143,16 @@ export function renderReticle(combo, optic, o) {
     marks = { ghost, tag: turretTag(o), line: null };
     caption = markCaption(mark, drawable.unit, { turret: true });
   } else {
-    const turned = t ? `Turm ${turretClicksText(t)}` : null;
+    const turned = t ? combinedTurretTag(o) : null;
     marks = {
-      ghost: o.mode === 'combined' ? ghost : null,
+      // „ohne Korrektur“ nur im Modus Turm: im Modus Kombiniert liegt es dicht am X und verdeckt Marke und Schild
+      ghost: null,
       tag: drawable.kind === 'cdr' || hunt ? holdTag(mark) : markTag(mark, scale),
       turretTag: turned,
       // VPA-2: Zahlen stehen rechts der Achse → Schild links, damit es sie nicht verdeckt
       tagSide: drawable.kind === 'vpa2' ? -1 : null,
       outside: Boolean(advice),
-      line: o.mode === 'combined' ? 'ghost' : 'center'
+      line: 'center'
     };
     caption = markCaption(mark, drawable.unit, { turret: turned, outside: Boolean(advice), scale });
   }

@@ -106,6 +106,10 @@ Die Werte 2–13 sind die Rechengrundlage von `buildSetup` (`core/ballistics/sho
 und rechnet damit wie die App (`tests/ballisticsWatch.test.js`). Start-Ausgabe und Tafel-Raster kommen aus den gemerkten Eingaben des Rechners
 auf diesem Gerät. Ändert sich das Format, wird die Kennung erhöht (`STB2`) und die Uhr-App liest beide.
 
+„Kombiniert“ rechnet seit 2026-12-29 neu (Höhe auf dem Strich darunter bis zur Grenze „Absehen bis“, Rest und Seite am Turm,
+`docs/Entscheidungen.md`, Ballistik). Für die Uhr fehlen dazu im Text die Teilung des Absehens (VPA-2: 0,5; Fallpunkte stehen in Wert 21)
+und die Grenze; beim Bau der Uhr-App mit `STB2` ergänzen, bis dahin bleibt `STB1`.
+
 Erddrehung (Coriolis) und aerodynamischer Sprung (App seit 2026-12-29): `STB1` bleibt. Der Sprung braucht nur die Drall-Angaben (Wert 13) und den
 Wind auf der Uhr; die Erddrehung bräuchte Breitengrad und Schussrichtung und ist auf der Uhr vorerst nicht vorgesehen (Uhr-Kompass möglich, offen).
 

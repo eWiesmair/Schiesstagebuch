@@ -2,19 +2,21 @@
 // Oben Kombination und Entfernung, darunter Wind/Wetter/Erddrehung als eine zugeklappte Zeile, dann Ausgabe, Ergebnis und Absehen.
 import { dopeTableRow } from '../../core/ballistics/dopeCard.js';
 import {
-  availableModes, gridRanges, holdOutput, magRange, OUTPUT_MODE_LABELS, opticReticle, sfpMags, sfpTable, windText
+  availableModes, elevationMarks, gridRanges, holdLimitRange, holdOutput, magRange, OUTPUT_MODE_LABELS, opticReticle, sfpMags, sfpTable, usableClick, windText
 } from '../../core/ballistics/hold.js';
 import { drawableReticle, reticleExtent } from '../../core/ballistics/reticleDraw.js';
-import { resultNotes } from '../../core/ballistics/shots.js';
-import { heightCauseText, holdBoxText, holdOnlyText, huntMagText, magText, pointsText, sideCauseText, truingValueText, turretBoxText, turretClicksText, windShortText } from '../../core/ballistics/text.js';
+import { computeShots, resultNotes } from '../../core/ballistics/shots.js';
+import {
+  heightCauseText, holdBoxText, holdLimitText, holdOnlyText, huntMagText, magText, pointsText, sideCauseText, truingValueText, turretBoxText, windPerMsText, windShortText
+} from '../../core/ballistics/text.js';
 import { weatherClock } from '../../core/ballistics/weather.js';
 import { comboLabel } from '../../core/combos.js';
 import { formatFixed, formatShortDate } from '../../core/format.js';
-import { unitShort } from '../../core/optics.js';
+import { mradToUnit, unitShort } from '../../core/optics.js';
 import { store } from '../../store.js';
 import { comboRefs } from '../comboStore.js';
 import { addLine, byId, setChipOn } from '../dom.js';
-import { clicksOf, combos, compute, currentCombo, directionLine, distanceOf, gridOf, magOf, modeOf, opticOf, scaleOf, sfpOf, state, weatherLine, weatherOf, weatherText } from './calcState.js';
+import { combos, compute, currentCombo, directionLine, distanceOf, gridOf, holdLimitOf, magOf, modeOf, opticOf, scaleOf, sfpOf, shotConditions, state, weatherLine, weatherOf, weatherText } from './calcState.js';
 import { renderDirectionInputs } from './direction.js';
 import { renderDope } from './dope.js';
 import { hideReticle, renderReticle } from './reticle.js';
@@ -167,19 +169,23 @@ function renderMagBox(combo, optic, hunt = false) {
   });
 }
 
-// Kombiniert: Turm-Klicks (fest bzw. höchstens), Regler bis „alles am Turm“
-function renderClickBox(combo, o) {
+// Kombiniert: Grenze „Absehen bis“ (Strich im Glas), Schritt 0,5 bzw. 1 MOA
+function renderHoldBox(optic, o) {
   const t = o && o.mode === 'combined' && o.elevation.turret ? o.elevation.turret : null;
-  byId('balClickBox').classList.toggle('hidden', !t);
+  byId('balHoldBox').classList.toggle('hidden', !t);
   if (!t) return;
-  const wanted = clicksOf(combo);
-  const n = Math.abs(t.clicks);
-  const input = byId('balClicks');
-  input.max = String(Math.max(t.max, wanted ?? 0, 1));
-  input.value = String(wanted ?? n);
-  byId('btnBalClicksMinus').disabled = (wanted ?? n) <= 0;
-  byId('btnBalClicksPlus').disabled = (wanted ?? n) >= Number(input.max);
-  byId('balClicksText').textContent = `${turretClicksText(t)} = ${formatFixed(Math.abs(t.value))} ${unitShort(t.unit)}${n < Math.abs(t.need) ? ` (alles: ${Math.abs(t.need)})` : ''}`;
+  const { min, max, step } = holdLimitRange(optic);
+  const input = byId('balHoldLimit');
+  input.min = String(min);
+  input.max = String(max);
+  input.step = String(step);
+  input.value = String(t.limit);
+  byId('btnBalHoldLimitMinus').disabled = t.limit <= min;
+  byId('btnBalHoldLimitPlus').disabled = t.limit >= max;
+  byId('balHoldLimitText').textContent = holdLimitText(t.limit, step);
+  byId('balHoldLimitHint').textContent = elevationMarks(optic)
+    ? 'Höhe im Absehen bis zu diesem Strich, immer genau auf einem Strich. Den Rest der Höhe und die Seite drehst du am Turm.'
+    : 'Höhe im Absehen bis zu diesem Strich. Die Striche deines Absehens kennt die App nicht, darum ohne Runden auf einen Strich. Den Rest der Höhe und die Seite drehst du am Turm.';
 }
 
 const CLOCK_C = 66;
@@ -205,6 +211,17 @@ function renderClock() {
     + hours;
 }
 
+// Seitenwinkel von 1 m/s Wind von 3 Uhr auf der Entfernung (ohne Drall und Erddrehung: Differenz zu ohne Wind)
+function windPerMs(setup, combo, dist, optic) {
+  const calm = computeShots(setup, shotConditions(combo, [dist], null));
+  const one = computeShots(setup, shotConditions(combo, [dist], { speed: 1, clock: 3 }));
+  const [a] = calm.ok ? calm.rows : [];
+  const [b] = one.ok ? one.rows : [];
+  if (!a || !b) return null;
+  const unit = optic.unit || 'mrad';
+  return windPerMsText(mradToUnit(Math.abs(b.rightMrad - a.rightMrad), unit), unit, usableClick(optic));
+}
+
 function renderResult(combo) {
   const optic = opticOf(combo);
   const dist = distanceOf(combo);
@@ -221,7 +238,7 @@ function renderResult(combo) {
     if (calc.missing) byId('balMissingText').textContent = `Für die Rechnung fehlt: ${calc.missing.join(', ')}.`;
     else addLine(warn, calc.error || 'Keine Rechnung möglich.', 'text-amber-300 text-sm');
     hideReticle();
-    renderClickBox(combo, null);
+    renderHoldBox(optic, null);
     renderTable(combo, null, ranges, dist);
     return;
   }
@@ -230,16 +247,19 @@ function renderResult(combo) {
   if (!row) {
     addLine(warn, `Das Geschoss erreicht ${dist} m nicht.`, 'text-amber-300 text-sm');
     hideReticle();
-    renderClickBox(combo, null);
+    renderHoldBox(optic, null);
   } else {
     const mode = modeOf(combo, optic);
     const mag = magOf(combo, optic);
-    const o = holdOutput(row, optic, { mode, mag, turretClicks: clicksOf(combo) });
+    const o = holdOutput(row, optic, { mode, mag, holdLimit: holdLimitOf(combo, optic) });
     // Turm: zwei Kästen; Absehen/Kombiniert: eine große Zeile über dem Absehen (Entscheidung 3A)
     const ret = opticReticle(optic);
     if (o.mode === 'turret') out.append(resultBox(turretBoxText('Höhe', o.elevation), o), resultBox(turretBoxText('Seite', o.windage, true), o));
     else if (ret.holdOnly || ret.freeHold) out.append(resultBox(holdOnlyText(o, drawableReticle(optic)), o, { wide: true }));
     else out.append(resultBox(holdBoxText(o, sfpOf(optic) ? mag : null, scaleOf(optic, o)), o, { wide: true, small: Boolean(o.elevation.turret) }));
+    // Kombiniert: Seite am Turm → für Böen immer sichtbar, wie viel 1 m/s Seitenwind ausmacht (Nutzer 2026-12-29)
+    const perMs = o.mode === 'combined' ? windPerMs(setup, combo, dist, optic) : null;
+    if (perMs) addLine(out.lastElementChild, perMs, 'text-xs text-gold-200 leading-snug');
     // Grund für die Seite: im breiten Kasten, im Modus „Turm“ unter beiden Kästen;
     // dazu, was die Höhe außer dem Fall verschiebt (Sprung, Erddrehung) – beides gehört zu den Details
     const box = out.lastElementChild;
@@ -248,7 +268,7 @@ function renderResult(combo) {
       else detailLine(box, cause, 'text-xs text-slate-300 leading-snug pt-0.5');
     });
     addDetailsToggle(out);
-    renderClickBox(combo, o);
+    renderHoldBox(optic, o);
     const advice = renderReticle(combo, optic, o);
     if (advice) addLine(warn, `${advice}.`, 'text-red-300 text-sm font-semibold');
     [

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  availableModes, cleanAzimuth, defaultGrid, defaultMode, fieldOfView, gridRanges, holdOutput, magRange, MAX_TABLE_ROWS, nearestBdc,
+  availableModes, cleanAzimuth, cleanHoldLimit, defaultGrid, elevationMarks, defaultMode, fieldOfView, gridRanges, holdLimitRange, holdOutput, magRange, MAX_TABLE_ROWS, nearestBdc,
   opticReticle, reticleFactor, sanitizeCalcState, sanitizeGrid, sessionStartState, sfpMags, sfpTable, usableClick, viewMags, windText
 } from '../src/js/core/ballistics/hold.js';
 import { OPTIC_CATALOG, sanitizeOptic } from '../src/js/core/optics.js';
@@ -98,39 +98,76 @@ describe('Turm, kombiniert, Richtungen', () => {
     expect(out.elevation.clicks).toBe(Math.round(MOA_PER_MRAD / 0.25));
   });
 
-  it('kombiniert ohne Vorgabe: alles am Turm (Startwert), Rundungsrest und Wind im Absehen', () => {
-    const out = holdOutput({ range: 200, upMrad: 1.23, rightMrad: 0.4 }, PARAGON, { mode: 'combined', mag: 10 });
-    expect(out.elevation.kind).toBe('reticle');
-    expect(out.elevation.turret).toMatchObject({ clicks: 12, need: 12, max: 12, unit: 'mrad' });
-    expect(out.elevation.turret.value).toBeCloseTo(1.2);
-    expect(out.elevation.value).toBeCloseTo(0.03);
-    expect(out.windage.kind).toBe('reticle');
+  it('kombiniert (Nutzer 2026-12-29): Höhe auf dem Strich darunter, Rest ▲ am Turm, Seite ganz am Turm', () => {
+    const out = holdOutput({ range: 150, upMrad: 4.37, rightMrad: 0.6 }, PARAGON, { mode: 'combined', mag: 10 });
+    expect(out.elevation).toMatchObject({ kind: 'reticle', value: 4 });
+    expect(out.elevation.cm).toBeCloseTo(60);
+    expect(out.elevation.turret).toMatchObject({ clicks: 4, need: 44, limit: 6, onMark: true, unit: 'mrad' });
+    expect(out.elevation.turret.value).toBeCloseTo(0.4);
+    expect(out.windage).toMatchObject({ kind: 'turret', clicks: 6 });
+    // knapp unter einem Strich (weniger als ein halber Klick) → genau der Strich, nichts drehen
+    expect(holdOutput({ range: 150, upMrad: 3.98, rightMrad: 0 }, PARAGON, { mode: 'combined', mag: 10 }).elevation)
+      .toMatchObject({ value: 4, turret: { clicks: 0 } });
   });
 
-  it('kombiniert (Entscheidung 1A): feste Turm-Klicks, Rest im Absehen – SFP umgerechnet, nie mehr als nötig', () => {
-    const row = { range: 150, upMrad: 5.2, rightMrad: 0.9 };
-    const out = holdOutput(row, PARAGON, { mode: 'combined', mag: 6, turretClicks: 30 });
-    expect(out.elevation.turret.clicks).toBe(30);
-    // Rest 2,2 mrad, bei 6× (Faktor 0,6) abgelesen 1,32; Wind 0,9 → 0,54
-    expect(out.elevation.value).toBeCloseTo(1.32);
-    expect(out.windage.value).toBeCloseTo(0.54);
-    expect(out.full.up).toBeCloseTo(3.12);
-    expect(out.factor).toBeCloseTo(0.6);
-    // mehr Klicks als nötig → nur so viele wie nötig
-    expect(holdOutput(row, PARAGON, { mode: 'combined', mag: 6, turretClicks: 90 }).elevation.turret.clicks).toBe(52);
-    // Hochschuss (unter dem Fleck): Klicks nach unten
-    const low = holdOutput({ range: 25, upMrad: -0.35, rightMrad: 0 }, PARAGON, { mode: 'combined', mag: 10, turretClicks: 2 });
-    expect(low.elevation.turret.clicks).toBe(-2);
-    expect(low.elevation.value).toBeCloseTo(-0.15);
+  it('kombiniert: über der Grenze auf dem Grenz-Strich halten, Rest drehen; Grenze je Kombination', () => {
+    const row = { range: 200, upMrad: 7.33, rightMrad: 0 };
+    expect(holdOutput(row, PARAGON, { mode: 'combined', mag: 10 }).elevation).toMatchObject({ value: 6, turret: { clicks: 13, limit: 6 } });
+    expect(holdOutput(row, PARAGON, { mode: 'combined', mag: 10, holdLimit: 2.5 }).elevation).toMatchObject({ value: 2.5, turret: { clicks: 48 } });
+    // Grenze 0 = alles am Turm, X in der Mitte
+    expect(holdOutput(row, PARAGON, { mode: 'combined', mag: 10, holdLimit: 0 }).elevation).toMatchObject({ value: 0, turret: { clicks: 73 } });
   });
 
-  it('kombiniert mit Zero-Stop: höchstens bis zum Anschlag, unter den Fleck gar nicht', () => {
-    const high = holdOutput({ range: 400, upMrad: 9, rightMrad: 0 }, RANGER_HOLD, { mode: 'combined', mag: 18 });
-    expect(high.elevation.turret).toMatchObject({ clicks: 74, need: 90, max: 74 });
-    expect(high.elevation.value).toBeCloseTo(1.6);
+  it('kombiniert SFP: Grenze und Striche im Glas, Klicks für den echten Rest', () => {
+    // 15× (Faktor 1,5): 2,6 mrad → Ablesung 3,9 → Strich 3,5 (= 2,33 echt), Rest 0,27 mrad = 3 Klicks
+    const a = holdOutput({ range: 150, upMrad: 2.6, rightMrad: 0 }, PARAGON, { mode: 'combined', mag: 15 });
+    expect(a.elevation).toMatchObject({ value: 3.5, turret: { clicks: 3 } });
+    expect(a.elevation.cm).toBeCloseTo(35);
+    // 3,45 liegt weniger als einen halben Klick (0,075 im Glas) unter Strich 3,5 → genau dort, nichts drehen
+    expect(holdOutput({ range: 150, upMrad: 2.3, rightMrad: 0 }, PARAGON, { mode: 'combined', mag: 15 }).elevation)
+      .toMatchObject({ value: 3.5, turret: { clicks: 0 } });
+    // 15×: 5,0 mrad → Ablesung 7,5 über der Grenze 6 → Strich 6 (= 4,0 echt), Rest 10 Klicks
+    expect(holdOutput({ range: 200, upMrad: 5, rightMrad: 0 }, PARAGON, { mode: 'combined', mag: 15 }).elevation)
+      .toMatchObject({ value: 6, turret: { clicks: 10 } });
+  });
+
+  it('kombiniert unter dem Fleck: Strich über der Mitte, Rest ▼ am Turm', () => {
+    const low = holdOutput({ range: 25, upMrad: -0.62, rightMrad: 0 }, PARAGON, { mode: 'combined', mag: 10 });
+    expect(low.elevation).toMatchObject({ value: -0.5, turret: { clicks: -1 } });
+    expect(low.elevation.turret.value).toBeCloseTo(-0.1);
+  });
+
+  it('kombiniert mit Fallpunkten (VCO-1): auf dem Fallpunkt darunter halten', () => {
+    const o = holdOutput({ range: 500, upMrad: 3, rightMrad: 0 }, CONSTANTINE, { mode: 'combined' });
+    expect(o.elevation).toMatchObject({ value: 2.76, turret: { clicks: 2 }, bdc: { name: 'Fallpunkt 5', rest: 0 } });
+    // Grenze 6 → höchstens Fallpunkt 7 (5,56)
+    expect(holdOutput({ range: 700, upMrad: 7.3, rightMrad: 0 }, CONSTANTINE, { mode: 'combined' }).elevation)
+      .toMatchObject({ value: 5.56, turret: { clicks: 17 } });
+  });
+
+  it('kombiniert mit Zero-Stop (Striche unbekannt): bis zur Grenze halten, höchstens bis zum Anschlag drehen, unter den Fleck gar nicht', () => {
+    const mid = holdOutput({ range: 400, upMrad: 9, rightMrad: 0 }, RANGER_HOLD, { mode: 'combined', mag: 18 });
+    expect(mid.elevation).toMatchObject({ value: 6, turret: { clicks: 30, need: 90, onMark: false } });
+    const high = holdOutput({ range: 600, upMrad: 14, rightMrad: 0 }, RANGER_HOLD, { mode: 'combined', mag: 18 });
+    expect(high.elevation.turret.clicks).toBe(74);
+    expect(high.elevation.value).toBeCloseTo(6.6);
     const low = holdOutput({ range: 30, upMrad: -0.5, rightMrad: 0 }, RANGER_HOLD, { mode: 'combined', mag: 18 });
     expect(low.elevation.turret.clicks).toBe(0);
+    expect(low.elevation.value).toBeCloseTo(-0.5);
     expect(low.warnings.join(' ')).not.toContain('Zero-Stop');
+  });
+
+  it('Grenze „Absehen bis“: Schritt, Bereich und Startwert je Absehen', () => {
+    expect(holdLimitRange(PARAGON)).toEqual({ min: 0, max: 10, step: 0.5, start: 6 });
+    expect(holdLimitRange(CONSTANTINE)).toEqual({ min: 0, max: 7.5, step: 0.5, start: 6 });
+    expect(holdLimitRange(CUSTOM_MOA)).toEqual({ min: 0, max: 60, step: 1, start: 20 });
+    expect(cleanHoldLimit(PARAGON, 6.3)).toBe(6.5);
+    expect(cleanHoldLimit(PARAGON, 99)).toBe(10);
+    expect(cleanHoldLimit(PARAGON, null)).toBe(6);
+    expect(elevationMarks(PARAGON).below).toHaveLength(20);
+    expect(elevationMarks(PARAGON).above.at(-1)).toBe(5);
+    expect(elevationMarks(CONSTANTINE)).toEqual({ below: [0.7, 1.63, 2.76, 4.25, 5.56, 7.33], above: [] });
+    expect(elevationMarks(CUSTOM_MOA)).toBeNull();
   });
 
   it('4A-I ohne Marken: Wunsch „Kombiniert“ wird Turm; „Absehen“ hält frei im echten Winkel ohne Warnung', () => {
@@ -244,13 +281,13 @@ describe('gemerkte Eingaben', () => {
   it('Standard ohne Daten; Werte im Bereich, Unbekanntes fällt weg', () => {
     expect(sanitizeCalcState(null)).toEqual({
       comboId: '', distanceM: null, windSpeed: 0, windClock: 3, tempC: null, pressureHpa: null, humidity: null,
-      weatherAt: null, weatherConsent: false, lookAngleDeg: 0, azimuthDeg: null, latitudeDeg: null, modes: {}, mags: {}, clicks: {}, retLabels: 'real', retNight: true, grids: {}
+      weatherAt: null, weatherConsent: false, lookAngleDeg: 0, azimuthDeg: null, latitudeDeg: null, modes: {}, mags: {}, holdLimits: {}, retLabels: 'real', retNight: true, grids: {}
     });
     const s = sanitizeCalcState({
       comboId: 'cmb_1', distanceM: 150, windSpeed: 4.5, windClock: 9, tempC: -5, pressureHpa: 960, lookAngleDeg: 99,
       humidity: 82, weatherAt: '2026-05-01T14:30', weatherConsent: true, azimuthDeg: 359.6, latitudeDeg: 47.6,
       modes: { cmb_1: 'reticle', cmb_2: 'quatsch' }, mags: { cmb_1: 6, cmb_2: 0 }, grids: { cmb_1: { from: 50, to: 300, step: 50 } },
-      clicks: { cmb_1: 30, cmb_2: -4, cmb_3: 'x' }, retLabels: 'print', retNight: true,
+      holdLimits: { cmb_1: 4.5, cmb_2: -4, cmb_3: 'x' }, clicks: { cmb_1: 30 }, retLabels: 'print', retNight: true,
       extra: 1
     });
     // Nacht im Vollbild ist Standard (Nutzer 2026-12-29, E3 A): nur ausdrücklich false schaltet sie aus
@@ -260,7 +297,7 @@ describe('gemerkte Eingaben', () => {
     expect(s).toEqual({
       comboId: 'cmb_1', distanceM: 150, windSpeed: 4.5, windClock: 9, tempC: -5, pressureHpa: 960, humidity: 82,
       weatherAt: '2026-05-01T14:30', weatherConsent: true, lookAngleDeg: 0, azimuthDeg: 0, latitudeDeg: 48,
-      modes: { cmb_1: 'reticle' }, mags: { cmb_1: 6 }, clicks: { cmb_1: 30 }, retLabels: 'print', retNight: true,
+      modes: { cmb_1: 'reticle' }, mags: { cmb_1: 6 }, holdLimits: { cmb_1: 4.5 }, retLabels: 'print', retNight: true,
       grids: { cmb_1: { from: 50, to: 300, step: 50 } }
     });
   });
